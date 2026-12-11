@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import { bodyKeyOf, sectionByKey, sectionKeys, sectionPlain } from '@book/editor/index.js';
+import { bodyKeyOf, notesOnly, sectionByKey, sectionKeys, sectionPlain } from '@book/editor/index.js';
 import { bookState, closureIfLoaded, pageEnv, structEnv, styleEnv, writeEnv, type Closure, type State } from '../closure/index';
 import { ValueSession, patchValue, plainCopy } from '../book/valueSession';
 import { placeKey } from '../notebook/notebook';
@@ -77,6 +77,8 @@ function verOf(ydoc: Y.Doc): Ver {
     // section's own fields, the blobs); a transaction of a body doc (bodies.ts bodyKeyOf) is that chapter's text alone
     watchBook(ydoc, (_docKey, tr: Y.Transaction) => {
       if (flushing && session?.ydoc === ydoc) return;
+      // a chapter's comments and suggestions never reach the output (normalizeSection keeps none): nothing to redo
+      if (notesOnly(ydoc, tr)) return;
       box.n++;
       if (box.full) return;
       const body = tr.doc === ydoc ? null : bodyKeyOf(tr.doc);

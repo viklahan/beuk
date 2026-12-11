@@ -1,11 +1,13 @@
 import * as Y from 'yjs';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
+import { foldStrayNotes, isNoteField, readNoteField, writeNoteField } from '@book/editor/index.js';
 import { BookExportError, PENDING, bodyDoc, bodyFragment, escKey, getMetaValue, sectionByKey, setMetaValue, sectionFields, sectionKeys, sectionMapHasBody, sectionPlain, toDoc } from '@book/editor/index.js';
 import { textArrived } from '../book/store';
 import { pageToast, type Closure, type HistoryEntry } from '../closure/index';
 import { arrivingRefusal } from '../book/notArrived';
 import { live, takeSnapshot, writeHistory } from '../history/history';
 import { writeOrdered } from '../structure/structure';
+import { freshNoteIds, mergeChapterNotes, setChapterNotes, splitChapterNotes } from '../revision/model';
 
 /* BEUK:chapterops — 1.0's structural edits on the section list (inventory
    B2; client/index.html chopRun / chopUndo / chopDelete / chopDuplicate /
@@ -96,7 +98,10 @@ const numbersOf = (secs: Rec[]): Record<string, string> => {
  *  section's map). The section's fields are walked through sectionFields (R10): its text marker is never read as a
  *  field, so never deleted. A text that has not arrived in this tab is never written (it would merge with the real
  *  text when it comes): refused with BookExportError before anything of this section is written. */
-export function writeFields(spine: Y.Doc, key: string, plain: Rec, prev: Rec | undefined): void {
+export function writeFields(spine: Y.Doc, key: string, plain0: Rec, prev0: Rec | undefined): void {
+  // an older build's copies of notes ("c:<id>" fields, re-review I-1) folded into the notes, both sides alike
+  const plain = foldStrayNotes(plain0);
+  const prev = prev0 && foldStrayNotes(prev0);
   if (prev && same(prev, plain)) return; // untouched (the common case: every section the operation did not change)
   const map = sectionByKey(spine, key);
   if (!(map instanceof Y.Map)) return;
@@ -117,12 +122,22 @@ export function writeFields(spine: Y.Doc, key: string, plain: Rec, prev: Rec | u
       if (was !== v) bodyDoc(spine, key)!.transact(() => prosemirrorToYXmlFragment(toDoc(v), frag), spine._transaction?.origin ?? null);
       continue;
     }
+    // a chapter's comments and suggestions: through their own door, one entry per note (notes.ts), only what this
+    // operation changed since what it read
+    if (isNoteField(k)) {
+      writeNoteField(spine, map, k, prev ? prev[k] : readNoteField(map, k), v);
+      continue;
+    }
     const sk = escKey(k);
     const cur = map.get(sk);
     const curPlain = cur instanceof Y.AbstractType ? cur.toJSON() : cur;
     if (!map.has(sk) || !same(curPlain, v)) map.set(sk, clone(v));
   }
-  for (const [k] of sectionFields(map)) if (!Object.hasOwn(plain, k)) map.delete(escKey(k));
+  for (const [k] of sectionFields(map)) {
+    if (Object.hasOwn(plain, k)) continue;
+    if (isNoteField(k)) writeNoteField(spine, map, k, prev ? prev[k] : readNoteField(map, k), undefined);
+    else map.delete(escKey(k));
+  }
 }
 
 /** True when every section has its own, unique string id (the writer below matches sections by id). */
@@ -386,6 +401,9 @@ export function chopDuplicate(env: ChopEnv, id: string): ChopDone | null {
       const copy = clone(secs[i]!);
       copy.id = c.api.uid();
       copy.title = t('chop.copyTitle', { title: name });
+      // the copy's comments and suggestions are new notes, with ids of their own (an id is a note's key, notes.ts)
+      if (Object.hasOwn(copy, 'comments')) copy.comments = freshNoteIds(copy.comments, 'cmt');
+      if (Object.hasOwn(copy, 'revisions')) copy.revisions = freshNoteIds(copy.revisions, 'sug');
       secs.splice(i + 1, 0, copy);
       return { copyId: copy.id, origId: id, activeId: String(copy.id) };
     },
@@ -405,6 +423,21 @@ export function chopDuplicate(env: ChopEnv, id: string): ChopDone | null {
       return true;
     },
   });
+}
+
+/** Where 1.0's chopSplitPlan cuts `val` for a split at `pos`: the first offset of the second part (the block the
+ *  offset stands in goes to the second part, unless the offset is at the end of a block with words in it). */
+function splitCut(c: Closure, val: string, pos: number): number {
+  const blocks = c.api.editorBlocks(val);
+  for (let i = 0; i < blocks.length; i++) {
+    const b = blocks[i]!;
+    if (pos < b.start) return b.start;
+    if (pos <= b.end) {
+      if (pos === b.end && pos > b.start && b.text.trim()) return blocks[i + 1] ? blocks[i + 1]!.start : val.length;
+      return b.start;
+    }
+  }
+  return val.length;
 }
 
 /** 1.0's chopSplit at text offset `pos` of the section's content. */
@@ -432,6 +465,11 @@ export function chopSplit(env: ChopEnv, id: string, pos: number): ChopDone | nul
       });
       if (plan.cards2 && plan.cards2.length) b.sceneCards = plan.cards2;
       else delete b.sceneCards;
+      // the revision studio's notes go with their words (revision/model.ts), as the scene cards do
+      const was = String(a.content || '');
+      const notes = splitChapterNotes(was, splitCut(c, was, pos), plan.c1, plan.c2, a.comments, a.revisions);
+      setChapterNotes(a, notes.a);
+      setChapterNotes(b, notes.b);
       a.content = plan.c1;
       a.scenes = plan.sc1;
       if (plan.cards1 && plan.cards1.length) a.sceneCards = plan.cards1;
@@ -480,6 +518,8 @@ export function chopMerge(env: ChopEnv, id: string): ChopDone | null {
       const A = secs[i], B = secs[i + 1];
       if (!A || !B || B.id !== b.id) return null;
       const d: Rec & { activeId: string | null } = { aBefore: clone(A), bSec: clone(B), aId: A.id, activeId: env.activeId === B.id ? String(A.id) : env.activeId };
+      // the second chapter's notes join the first's, re-anchored in the joined text (revision/model.ts)
+      setChapterNotes(A, mergeChapterNotes(String(A.content || ''), String(B.content || ''), String(plan.content || ''), A, B));
       A.content = plan.content;
       A.scenes = plan.scenes;
       if (plan.sceneCards && plan.sceneCards.length) A.sceneCards = plan.sceneCards;

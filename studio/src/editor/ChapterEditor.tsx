@@ -33,6 +33,12 @@ import { afterLocalEdit, LangBar, leaveSection, WordBar } from '../environment/E
 import { useSpine } from '../book/hooks';
 import { attachSceneCardRemap } from './sceneCardRemap';
 import { attachTypewriterScroll, bookResumeId, saveBookPlace, takePendingResume, useTypewriter } from './deskComfort';
+import { addOrMergeSectionRevision, useSectionEditorial } from '../revision/model';
+import { syncEditorialEditor } from '../revision/plugin';
+import { RevisionBar } from '../revision/RevisionBar';
+import { focusEditorialItem, useEditorialUi } from '../revision/state';
+import { SelectionToolbar } from './SelectionToolbar';
+import type { ToolKind } from './tools';
 
 /* The open chapter: 1.0's insert toolbar (#insertToolbar, EditorToolbar:
    Bold and Italic as the editor's marks, every other button 1.0's own text
@@ -60,6 +66,8 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
   const toast = useToast();
   const host = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
+  // the toolbar's own tool runner, shared with the floating selection toolbar (the same dialogs and edits)
+  const toolbarActionRef = useRef<((kind: ToolKind) => void) | null>(null);
   // 1.0's toolbar layout: whole groups on even rows, labels folding to icons when they would need more than two
   useEffect(() => (bar.current ? tbLayoutInit(bar.current) : undefined), []);
   const [editor, setEditor] = useState<Editor | null>(null);
@@ -86,10 +94,36 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
   const spacing = useDeskSpacing();
   const typewriter = useTypewriter();
   const { kerning } = useKerningState(ydoc);
+  /* The Editorial Revision Studio (src/revision): the section's comments and suggestions (its own Y map's `comments`
+     and `revisions`, never the chapter's text), drawn on the page, and Suggest mode's typing captured as suggestions */
+  const { comments, revisions } = useSectionEditorial(sectionMap);
+  const revUi = useEditorialUi();
+  const revActiveRef = useRef(revUi.activeId);
+  revActiveRef.current = revUi.activeId;
   const ghost = poem.on ? [t('poem.ghost1'), t('poem.ghost2'), t('poem.ghost3')].join('\n') : '';
   useEffect(() => {
     if (editor) setEditorPoem(editor, { on: poem.on, ghost });
   }, [editor, poem.on, ghost]);
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    syncEditorialEditor(editor, {
+      mode: revUi.mode,
+      comments,
+      revisions,
+      activeId: revUi.activeId,
+      onFocusItem: (id) => focusEditorialItem(id),
+      onRefuse: () => toast(t('next.rev.suggestKeepsWords'), 'Info'),
+      onSuggest: (ev) => {
+        if (!ydoc || !sectionMap || editor.isDestroyed) return;
+        const text = editorText(editor).text;
+        const created = addOrMergeSectionRevision(ydoc, sectionMap, text, {
+          ...ev,
+          activeSuggestionId: revActiveRef.current,
+        });
+        focusEditorialItem(created.id);
+      },
+    });
+  }, [editor, revUi.mode, comments, revisions, revUi.activeId, ydoc, sectionMap, t]);
 
   useEffect(() => {
     if (!host.current) return;
@@ -101,7 +135,7 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
     };
     ed.on('selectionUpdate', sync);
     ed.on('transaction', ({ transaction }) => {
-      if (transaction.storedMarksSet) sync();
+      if (transaction.storedMarksSet || transaction.docChanged) sync();
       // wave 3a: 1.0's editor input handler — a local edit of the page is writing activity (the streak, the shelf's
       // heartbeat); a change arriving from Yjs (another tab, an undo of a remote change) is not
       if (transaction.docChanged && transaction.getMeta(ySyncPluginKey) === undefined) {
@@ -191,9 +225,10 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
   return (
     <>
       {ydoc && sectionMap && <EditorMeta ydoc={ydoc} section={sectionMap} />}
-      <EditorToolbar ref={bar} editor={editor} marks={marks} onMark={press} sectionType={sectionType} sectionTexts={sectionTexts} ydoc={ydoc} sectionMap={sectionMap} poem={poem} />
+      <EditorToolbar ref={bar} actionRef={toolbarActionRef} editor={editor} marks={marks} onMark={press} sectionType={sectionType} sectionTexts={sectionTexts} ydoc={ydoc} sectionMap={sectionMap} poem={poem} />
       {/* BEUK:findreplace — the find bar, above the page (src/findreplace/FindBar.tsx) */}
       <FindBar editor={editor} ydoc={ydoc} sectionMap={sectionMap} sectionType={sectionType} />
+      {showArea && <RevisionBar ydoc={ydoc} sectionMap={sectionMap} editor={editor} comments={comments} revisions={revisions} />}
       {ydoc && sectionMap && showArea && <PoemStrip ydoc={ydoc} section={sectionMap} poem={poem} dir={dir} />}
       {ydoc && sectionMap && <SceneBar editor={editor} ydoc={ydoc} sectionId={sectionMap.get('id')} sectionType={sectionType} />}
       <LangBar />
@@ -203,7 +238,8 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
       {/* BEUK:indentruler — the book's first-line indent, over the page (and the page told what to draw) */}
       <IndentRuler page={host} editor={editor} dir={dir} section={sectionMap} shown={showArea && !poem.on} />
       {/* BEUK:deskspacing / BEUK:deskcomfort — line spacing & typewriter scroll (device-only) */}
-      <div className={'ms-page ms-editing' + (poem.on ? ' ms-poem ms-poem-' + poem.align : '')} id="manuscript" dir={dir} lang={lang} data-section={section} data-desk-spacing={spacing === 'standard' ? undefined : spacing} data-typewriter={typewriter ? 'on' : undefined} data-kerning={kerning === 'off' ? 'off' : undefined} ref={host} style={showArea ? undefined : { display: 'none' }} />
+      <div className={'ms-page ms-editing' + (poem.on ? ' ms-poem ms-poem-' + poem.align : '')} id="manuscript" dir={dir} lang={lang} data-section={section} data-desk-spacing={spacing === 'standard' ? undefined : spacing} data-typewriter={typewriter ? 'on' : undefined} data-kerning={kerning === 'off' ? 'off' : undefined} data-suggest-mode={revUi.mode === 'suggest' ? 'on' : undefined} ref={host} style={showArea ? undefined : { display: 'none' }} />
+      <SelectionToolbar editor={editor} host={host} marks={marks} onMark={press} onTool={(k) => toolbarActionRef.current?.(k)} shown={showArea} />
       {ydoc && <SectionImages editor={editor} ydoc={ydoc} sectionType={sectionType} />}
     </>
   );

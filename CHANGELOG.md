@@ -4,6 +4,33 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-10 — Comments and a side-by-side view on the desk
+
+Gemini's Editorial Revision Studio, taken in by V (2026-12-10), the first of two parts. Two new buttons on the
+writer's toolbar. Comment pins a note to the selected words, with a kind (general, prose, plot, continuity, fact),
+replies, and Resolve; Delete puts the note away with an Undo, as a chapter's delete does. The split view opens a
+second pane beside the page: the chapter's comments, another chapter to read from, the Covenant and the Outline;
+the line between the two moves with the mouse or the arrow keys. Selecting words brings up a small bar with Bold,
+Italic, Link, Redact, Quote and Comment; Alt+F10 reaches it from the keyboard and Escape puts it away. Shortcuts:
+Ctrl/Cmd+Alt+M for a comment, Ctrl/Cmd+\ for the split view. They are the desk's own: typing in the comment box or
+any other field leaves them alone, and none fires while AltGr is held, so AltGr's characters still type. Comments
+move with their words when a chapter is split, join when two are merged, and come back with Undo. Two tabs on one
+device adding, answering or resolving comments on one chapter at once all keep their changes. Two devices do not
+merge: as for any change to the book, when both save at once the shelf asks which copy to keep, and the other is
+kept as a snapshot in History (or, with Keep mine, replaced). Typing does not redraw a chapter's comment highlights
+from scratch at each key. A Beuk tab still open from before this change does not see the new comments, and its saves
+carry them in a form this version reads back; but it can bring back a comment deleted here, so reload open tabs after
+updating.
+
+The notes are the writer's own. They sit beside the chapter, never in it, so the EPUB, the print PDF, Word,
+Markdown, the standalone HTML and the preview build exactly as they would without them, and a beta reader's share,
+its look and an ARC copy never show them (tested byte for byte). A backup keeps them both ways. Writing a comment
+does not redraw the preview. Every new control has its tooltip, and the numbers use the interface's own digits.
+The new interface strings are in all 15 languages; the 14 translations wait for V's sign-off (section 53).
+
+Suggest mode (tracked changes) is not in this part. It is held back until it is reworked, and comes in its own
+change.
+
 ## 2026-12-10 — Import keeps superscript, subscript and strikethrough
 
 The last of three steps (V, 2026-12-09: "keep what arrives"). A manuscript imported from Word, OpenDocument, RTF, a

@@ -15,6 +15,7 @@ import './styles/outline.css';
 import './styles/workshop.css';
 import './styles/findreplace.css';
 import './styles/charpalette.css';
+import './styles/revision.css';
 import './styles/goals.css';
 import './generated/environment.css';
 import './styles/environment.css';

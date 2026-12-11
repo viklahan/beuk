@@ -14,8 +14,10 @@ export type { PendingMode } from './sections.js';
 export {
   SECTIONS, SECS, ORDER, LAYOUT, BODY, TEXT, MODEL, MIGRATE_ORIGIN, PENDING, escKey, BookExportError, fragmentText, sectionPlain, sectionKeys, sectionByKey,
   sectionAt, sectionList, sectionsCount, sectionHasBody, sectionMapHasBody, sectionFields, keyOfId, sectionTypes, placeOrder, insertSectionsAt, removeSection, moveSection,
-  setSectionOrder, observeSections,
+  setSectionOrder, observeSections, notesOnly,
 } from './sections.js';
+export { NOTE_FIELDS, foldStrayNotes, isNoteField, noteFieldOfEntry, noteFieldOfKey, readNoteField, writeNoteField } from './notes.js';
+export type { NoteField } from './notes.js';
 export { BODY_ROOT, BODY_MADE, bodyDocName, attachBody, detachBody, bodyDoc, bodyFragment, bodyEntries, bodyKeyOf, onBodyAttached, markBodyKnown, isBodyKnown } from './bodies.js';
 export { LIST, KEYS, ABSENT, MISSING, KEYED_PATHS, isKeyedList, toStored, fromStored, applyChange, absentContainer, deepEqual } from './values.js';
 export { splitHistory, combineHistory, stableJson, chopSameObj } from './historyStore.js';

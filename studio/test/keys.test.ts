@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
+import { translate, type PluralForms, type Tables } from '../src/i18n/translate';
 
 /* Every t("…") key studio/src uses must exist in 1.0's English pack. The
    UiKey type already makes tsc (and so the build) fail on a renamed or
@@ -60,21 +61,31 @@ const DROP_1209_KEYS = [
   'next.ws.imageMood', 'next.ws.mood.auto', 'next.ws.mood.atmospheric', 'next.ws.mood.dramatic', 'next.ws.mood.quiet',
   'next.ws.mood.luminous', 'next.ws.mood.noir', 'next.ws.useBook', 'next.ws.useBookTip', 'next.ws.noBookContext',
 ] as const;
+/** The 80 keys of the Editorial Revision Studio (2026-12-10): Gemini's 74 for Suggest mode, comments, the split view
+ *  (`next.rev.*`) and the selection toolbar's name (`next.selBar.aria`), in their own source
+ *  src/i18n/strings/revision.json, less the one summary line and plus 7 of the fix pass (the counts in plural forms, the
+ *  Suggest-mode refusal); listed for V's sign-off in docs/strings-pending-signoff.md section 53. */
+const REVISION_KEYS = Object.keys(
+  (JSON.parse(readFileSync(path.join(import.meta.dirname, '..', '..', 'src', 'i18n', 'strings', 'revision.json'), 'utf8')) as { strings: { en: Record<string, string> } }).strings.en,
+);
 const PACKS = path.join(import.meta.dirname, '..', 'src', 'generated', 'packs');
 const pack = (code: string): Record<string, string> => JSON.parse(readFileSync(path.join(PACKS, `${code}.json`), 'utf8'));
 const holes = (s: string): string[] => [...s.matchAll(/\{[A-Za-z]+\}/g)].map((m) => m[0]).sort();
 
 describe('the next.* keys are in the catalog (step 6)', () => {
-  it('there are 22, plus the 15 Agora 0B added, plus the 19 of 2026-12-09, and en.json has exactly them under next.', () => {
+  it('there are 22, plus the 15 Agora 0B added, plus the 19 of 2026-12-09, plus the 80 of the revision studio and the 23 of its split pass (2026-12-10: tips, the Delete toast, two lines for the held mode), and en.json has exactly them under next.', () => {
     expect(NEXT_KEYS.length).toBe(22);
     expect(AGORA_0B_KEYS.length).toBe(15);
     expect(DROP_1209_KEYS.length).toBe(19);
-    expect(Object.keys(en).filter((k) => k.startsWith('next.')).sort()).toEqual([...NEXT_KEYS, ...AGORA_0B_KEYS, ...DROP_1209_KEYS].sort());
+    expect(REVISION_KEYS.length).toBe(103);
+    expect(REVISION_KEYS.every((k) => k.startsWith('next.rev.') || k === 'next.selBar.aria')).toBe(true);
+    expect(Object.keys(en).filter((k) => k.startsWith('next.')).sort()).toEqual([...NEXT_KEYS, ...AGORA_0B_KEYS, ...DROP_1209_KEYS, ...REVISION_KEYS].sort());
   });
   it('every interface language has every key, as non-empty text, with the English placeholders byte for byte', () => {
     const e = pack('en');
     for (const code of meta.order) {
       const p = pack(code);
+      // (the revision studio's keys: editorial-revision.test.tsx, which names the four that are the same word in English)
       for (const k of [...NEXT_KEYS, ...DROP_1209_KEYS]) {
         expect(typeof p[k] === 'string' && p[k] !== '', `${code} ${k}`).toBe(true);
         expect(holes(p[k]!), `${code} ${k}`).toEqual(holes(e[k]!));
@@ -98,5 +109,37 @@ describe('the next.* keys are in the catalog (step 6)', () => {
     expect(doc.toLowerCase()).toContain('not approved');
     for (const k of [...NEXT_KEYS, ...DROP_1209_KEYS]) expect(doc, k).toContain('`' + k + '`');
     expect(doc.toLowerCase()).not.toMatch(/\bapproved by\b|\bsigned off by v\b/);
+  });
+});
+
+/* The revision studio's counts read right in every language (fix pass, 2026-12-10): t's count picks the CLDR
+   category (UI_PLURAL_FORMS' extra forms for Polish, Russian and Arabic), then the key for "one", then its Plural twin. */
+describe("the revision studio's counts are in each language's plural forms", () => {
+  const tr = (code: string, key: string, count: number) =>
+    translate({ packs: { en: pack('en'), [code]: pack(code) } as Tables['packs'], pluralForms: meta.pluralForms as PluralForms }, code, key, { count, n: count });
+  it.each([
+    ['en', 'next.rev.summarySug', 1, '1 suggestion'],
+    ['en', 'next.rev.summarySug', 2, '2 suggestions'],
+    ['en', 'next.rev.summaryCom', 1, '1 comment'],
+    ['en', 'next.rev.summaryCom', 0, '0 comments'],
+    ['en', 'next.rev.acceptedToast', 1, 'Accepted 1 suggestion'],
+    ['en', 'next.rev.rejectedToast', 3, 'Dismissed 3 suggestions'],
+    ['fr', 'next.rev.summaryCom', 0, '0 commentaire'],
+    ['fr', 'next.rev.summaryCom', 2, '2 commentaires'],
+    ['de', 'next.rev.summarySug', 2, '2 Vorschläge'],
+    ['pl', 'next.rev.summarySug', 1, '1 sugestia'],
+    ['pl', 'next.rev.summarySug', 3, '3 sugestie'],
+    ['pl', 'next.rev.summarySug', 5, '5 sugestii'],
+    ['pl', 'next.rev.summaryCom', 22, '22 komentarze'],
+    ['pl', 'next.rev.summaryCom', 25, '25 komentarzy'],
+    ['ru', 'next.rev.summarySug', 1, '1 предложение'],
+    ['ru', 'next.rev.summarySug', 3, '3 предложения'],
+    ['ru', 'next.rev.summarySug', 5, '5 предложений'],
+    ['ru', 'next.rev.summaryCom', 21, '21 комментарий'],
+    ['ar', 'next.rev.summarySug', 2, 'مقترحان'],
+    ['ar', 'next.rev.summarySug', 4, '4 مقترحات'],
+    ['ar', 'next.rev.summaryCom', 11, '11 تعليقًا'],
+  ] as const)('%s %s × %d → %s', (code, key, count, want) => {
+    expect(tr(code, key, count)).toBe(want);
   });
 });

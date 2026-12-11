@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 52 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
+**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 53 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 52 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 53 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-10 (section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-10 (section 53 added: the Editorial Revision Studio, 103 keys: Gemini's English and 14 UNSIGNED drafts, from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, and from the split pass the tooltips, the Delete toast and the held mode's two lines, all UNSIGNED; Suggest mode held, its 30 keys marked "held with Suggest mode (not shown)"; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -22851,3 +22851,2156 @@ Claude's drafts, "lo-fi" kept as each language commonly writes it. No native spe
 - **mr** मराठी: `लो-फाय बीट्स`
 - **ja** 日本語: `ローファイ・ビート`
 - **zh-Hans** 简体中文: `低保真节拍`
+
+## 53. The Editorial Revision Studio: comments, the split view and the selection toolbar; Suggest mode held (103 keys, 2026-12-10) — unapproved
+
+UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "Integrate it"), taken from Gemini's `src/i18n/strings/next-strings.json` as received, into their own source `src/i18n/strings/revision.json`: the `next.rev.*` keys and `next.selBar.aria`. No native reader has read any of them; English wording is for V to confirm.
+
+Whose words each key holds (said again under each key):
+
+- Gemini's, as received: every key not named below (67 keys).
+- Rewritten by Claude in the fix pass of 2026-12-10:
+  - the four shortcut labels (`next.rev.writeTitle`, `suggestTitle`, `commentTitle`, `splitTitle`). Only the shortcut in brackets changed: Suggest mode moved from Ctrl+Shift+E to Ctrl/Cmd+Alt+Shift+X, and each label now says Ctrl/Cmd, as the studio's other shortcut tooltips do (`tool.boldTitle` "Bold (Ctrl/Cmd+B)", in every language). Gemini's German and Italian had Strg+Umschalt and Ctrl+Maiusc, and they now read Ctrl/Cmd like the rest of the German and Italian studio. The rest of each label is Gemini's.
+  - `next.rev.acceptedToast` and `next.rev.rejectedToast`: these were "Accepted {n} suggestion(s)". They are now the singular of a plural pair (`…Plural` holds the other form). Claude rewrote English, es, fr, de, it, pt, nl, ar, hi and mr. Gemini's pl, ru, tr, ja and zh-Hans were already right for any number, so they are kept as Gemini wrote them, the same text in both keys of the pair.
+- New in the fix pass, Claude's drafts: `next.rev.suggestKeepsWords` (the toast when Suggest mode refuses a change of form or an undo) and the summary's counts, `next.rev.summarySug` / `…Plural` and `next.rev.summaryCom` / `…Plural`. These replace Gemini's `next.rev.summary` ("{s} suggestions · {c} comments"), which read "1 suggestions".
+- New in the split pass of 2026-12-10, Claude's drafts (23 keys): the held mode's own empty line and pane tip (`next.rev.emptyComments`, `next.rev.openFeedTipComments`), the Delete toast (`next.rev.deletedToast`; its Undo is the chapter operations' `chop.undo`), and a tooltip for every control that ships (`next.rev.catTip` to `next.rev.openForEditTip`). Three of them are tips of held controls.
+
+Suggest mode is held back (V, 2026-12-10, "Split it"; the switch `SUGGEST_MODE_AVAILABLE` in `studio/src/revision/state.ts`). The 30 keys marked *held with Suggest mode (not shown)* are shown only by it: they stay in the packs and wait for its rework, and can be signed with it. Two keys, `next.rev.barSuggesting` and `next.rev.barEditing`, are used nowhere (Gemini's, as received); they are marked so.
+
+How the counts read: `t(key, { count })` picks the CLDR plural category. The key itself is "one"; the `…Plural` twin is the rest. Polish, Russian and Arabic have extra forms, which are in `src/i18n/strings/plurals-side.json` (UI_PLURAL_FORMS) and listed under their keys below. `studio/test/keys.test.ts` checks one count of each form in en, fr, de, pl, ru and ar.
+
+Portuguese: Beuk's Portuguese pack is European, and Gemini's Portuguese has been Brazilian before (section 32). Following the coordinator's ruling, Gemini's `pt` text is left as written. Claude's new `pt` drafts follow Gemini's usage ("aceita"/"aceitas"; European Portuguese would say "aceite"/"aceites"). No key has been checked against European usage.
+
+Not plural forms, on purpose: `next.rev.timeMinAgo` / `timeHrAgo` ("{n}m ago", "{n}h ago") are abbreviations in every language, with no noun to agree with the number.
+
+### `next.rev.writeMode`
+
+*Gemini's*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Write
+- **es** Español: `Escribir`
+- **fr** Français: `Écrire`
+- **de** Deutsch: `Schreiben`
+- **it** Italiano: `Scrivi`
+- **pt** Português: `Escrever`
+- **nl** Nederlands: `Schrijven`
+- **pl** Polski: `Pisz`
+- **ru** Русский: `Правка`
+- **tr** Türkçe: `Yaz`
+- **ar** العربية: `كتابة`
+- **hi** हिन्दी: `लिखें`
+- **mr** मराठी: `लिहा`
+- **ja** 日本語: `執筆`
+- **zh-Hans** 简体中文: `写作`
+
+### `next.rev.writeTitle`
+
+*Gemini's, its shortcut rewritten by Claude in the fix pass*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Write mode — edits change the chapter directly (Ctrl/Cmd+Alt+Shift+X)
+- **es** Español: `Modo escritura — los cambios modifican el capítulo directamente (Ctrl/Cmd+Alt+Shift+X)`
+- **fr** Français: `Mode écriture — les modifications changent le chapitre directement (Ctrl/Cmd+Alt+Shift+X)`
+- **de** Deutsch: `Schreibmodus — Änderungen bearbeiten das Kapitel direkt (Ctrl/Cmd+Alt+Shift+X)`
+- **it** Italiano: `Modalità scrittura — le modifiche cambiano direttamente il capitolo (Ctrl/Cmd+Alt+Shift+X)`
+- **pt** Português: `Modo escrita — as alterações modificam o capítulo diretamente (Ctrl/Cmd+Alt+Shift+X)`
+- **nl** Nederlands: `Schrijfmodus — bewerkingen wijzigen het hoofdstuk rechtstreeks (Ctrl/Cmd+Alt+Shift+X)`
+- **pl** Polski: `Tryb pisania — zmiany modyfikują rozdział bezpośrednio (Ctrl/Cmd+Alt+Shift+X)`
+- **ru** Русский: `Режим правки — изменения вносятся в главу напрямую (Ctrl/Cmd+Alt+Shift+X)`
+- **tr** Türkçe: `Yazma modu — düzenlemeler bölümü doğrudan değiştirir (Ctrl/Cmd+Alt+Shift+X)`
+- **ar** العربية: `وضع الكتابة — التعديلات تُغيّر الفصل مباشرةً (Ctrl/Cmd+Alt+Shift+X)`
+- **hi** हिन्दी: `लेखन मोड — संपादन सीधे अध्याय को बदलते हैं (Ctrl/Cmd+Alt+Shift+X)`
+- **mr** मराठी: `लेखन मोड — संपादने थेट प्रकरणात बदल करतात (Ctrl/Cmd+Alt+Shift+X)`
+- **ja** 日本語: `執筆モード — 編集内容を章に直接反映します (Ctrl/Cmd+Alt+Shift+X)`
+- **zh-Hans** 简体中文: `写作模式 — 编辑将直接修改章节正文 (Ctrl/Cmd+Alt+Shift+X)`
+
+### `next.rev.suggestMode`
+
+*Gemini's*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Suggest
+- **es** Español: `Sugerir`
+- **fr** Français: `Suggérer`
+- **de** Deutsch: `Vorschlagen`
+- **it** Italiano: `Suggerisci`
+- **pt** Português: `Sugerir`
+- **nl** Nederlands: `Voorstellen`
+- **pl** Polski: `Sugeruj`
+- **ru** Русский: `Предложить`
+- **tr** Türkçe: `Öner`
+- **ar** العربية: `اقتراح`
+- **hi** हिन्दी: `सुझाव`
+- **mr** मराठी: `सुचवा`
+- **ja** 日本語: `提案`
+- **zh-Hans** 简体中文: `建议`
+
+### `next.rev.suggestTitle`
+
+*Gemini's, its shortcut rewritten by Claude in the fix pass*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Suggesting mode — track edits as reviewable suggestions (Ctrl/Cmd+Alt+Shift+X)
+- **es** Español: `Modo sugerencia — registra cambios como sugerencias revisables (Ctrl/Cmd+Alt+Shift+X)`
+- **fr** Français: `Mode suggestion — suit les modifications comme suggestions révisables (Ctrl/Cmd+Alt+Shift+X)`
+- **de** Deutsch: `Vorschlagsmodus — Änderungen als prüfbare Vorschläge verfolgen (Ctrl/Cmd+Alt+Shift+X)`
+- **it** Italiano: `Modalità suggerimento — traccia le modifiche come proposte da approvare (Ctrl/Cmd+Alt+Shift+X)`
+- **pt** Português: `Modo sugestão — registra alterações como sugestões revisáveis (Ctrl/Cmd+Alt+Shift+X)`
+- **nl** Nederlands: `Voorstelmodus — volg bewerkingen als controleerbare voorstellen (Ctrl/Cmd+Alt+Shift+X)`
+- **pl** Polski: `Tryb sugestii — śledź zmiany jako propozycje do akceptacji (Ctrl/Cmd+Alt+Shift+X)`
+- **ru** Русский: `Режим предложений — отслеживать правки для последующей проверки (Ctrl/Cmd+Alt+Shift+X)`
+- **tr** Türkçe: `Öneri modu — düzenlemeleri incelenebilir öneriler olarak izle (Ctrl/Cmd+Alt+Shift+X)`
+- **ar** العربية: `وضع الاقتراح — تتبّع التعديلات كمقترحات قابلة للمراجعة (Ctrl/Cmd+Alt+Shift+X)`
+- **hi** हिन्दी: `सुझाव मोड — संपादनों को समीक्षा योग्य सुझावों के रूप में ट्रैक करें (Ctrl/Cmd+Alt+Shift+X)`
+- **mr** मराठी: `सुचवणी मोड — संपादने तपासण्यायोग्य सूचनांप्रमाणे नोंदवा (Ctrl/Cmd+Alt+Shift+X)`
+- **ja** 日本語: `提案モード — 編集内容をレビュー可能な提案として記録します (Ctrl/Cmd+Alt+Shift+X)`
+- **zh-Hans** 简体中文: `建议模式 — 将修改记录为可审阅的修订建议 (Ctrl/Cmd+Alt+Shift+X)`
+
+### `next.rev.comment`
+
+*Gemini's*
+
+- **en** (source, unapproved): Comment
+- **es** Español: `Comentar`
+- **fr** Français: `Commenter`
+- **de** Deutsch: `Kommentar`
+- **it** Italiano: `Commenta`
+- **pt** Português: `Comentar`
+- **nl** Nederlands: `Opmerking`
+- **pl** Polski: `Komentarz`
+- **ru** Русский: `Комментарий`
+- **tr** Türkçe: `Yorum`
+- **ar** العربية: `تعليق`
+- **hi** हिन्दी: `टिप्पणी`
+- **mr** मराठी: `टीप`
+- **ja** 日本語: `コメント`
+- **zh-Hans** 简体中文: `批注`
+
+### `next.rev.commentTitle`
+
+*Gemini's, its shortcut rewritten by Claude in the fix pass*
+
+- **en** (source, unapproved): Add an inline comment on the selected passage (Ctrl/Cmd+Alt+M)
+- **es** Español: `Añadir un comentario en línea al pasaje seleccionado (Ctrl/Cmd+Alt+M)`
+- **fr** Français: `Ajouter un commentaire en ligne sur le passage sélectionné (Ctrl/Cmd+Alt+M)`
+- **de** Deutsch: `Einen Inline-Kommentar zur markierten Stelle hinzufügen (Ctrl/Cmd+Alt+M)`
+- **it** Italiano: `Aggiungi un commento in linea al brano selezionato (Ctrl/Cmd+Alt+M)`
+- **pt** Português: `Adicionar um comentário em linha ao trecho selecionado (Ctrl/Cmd+Alt+M)`
+- **nl** Nederlands: `Voeg een opmerking toe aan de geselecteerde passage (Ctrl/Cmd+Alt+M)`
+- **pl** Polski: `Dodaj komentarz w tekście do zaznaczonego fragmentu (Ctrl/Cmd+Alt+M)`
+- **ru** Русский: `Добавить встроенный комментарий к выделенному фрагменту (Ctrl/Cmd+Alt+M)`
+- **tr** Türkçe: `Seçili pasaja satır içi yorum ekle (Ctrl/Cmd+Alt+M)`
+- **ar** العربية: `أضف تعليقًا مضمّنًا على المقطع المحدد (Ctrl/Cmd+Alt+M)`
+- **hi** हिन्दी: `चयनित अंश पर इनलाइन टिप्पणी जोड़ें (Ctrl/Cmd+Alt+M)`
+- **mr** मराठी: `निवडलेल्या उताऱ्यावर इनलाइन टीप जोडा (Ctrl/Cmd+Alt+M)`
+- **ja** 日本語: `選択した箇所にインラインコメントを追加 (Ctrl/Cmd+Alt+M)`
+- **zh-Hans** 简体中文: `为选中段落添加行内批注 (Ctrl/Cmd+Alt+M)`
+
+### `next.rev.split`
+
+*Gemini's*
+
+- **en** (source, unapproved): Split
+- **es** Español: `Dividir`
+- **fr** Français: `Scinder`
+- **de** Deutsch: `Teilen`
+- **it** Italiano: `Dividi`
+- **pt** Português: `Dividir`
+- **nl** Nederlands: `Splitsen`
+- **pl** Polski: `Podziel`
+- **ru** Русский: `Разделить`
+- **tr** Türkçe: `Böl`
+- **ar** العربية: `تقسيم`
+- **hi** हिन्दी: `विभाजित`
+- **mr** मराठी: `विभागणी`
+- **ja** 日本語: `分割`
+- **zh-Hans** 简体中文: `分屏`
+
+### `next.rev.splitTitle`
+
+*Gemini's, its shortcut rewritten by Claude in the fix pass*
+
+- **en** (source, unapproved): Toggle side-by-side reference pane (Ctrl/Cmd+\)
+- **es** Español: `Alternar panel de referencia en paralelo (Ctrl/Cmd+\)`
+- **fr** Français: `Afficher ou masquer le volet de référence côte à côte (Ctrl/Cmd+\)`
+- **de** Deutsch: `Referenzbereich nebeneinander ein- oder ausblenden (Ctrl/Cmd+\)`
+- **it** Italiano: `Mostra o nascondi il pannello di riferimento affiancato (Ctrl/Cmd+\)`
+- **pt** Português: `Alternar painel de referência lado a lado (Ctrl/Cmd+\)`
+- **nl** Nederlands: `Referentiepaneel naast elkaar tonen of verbergen (Ctrl/Cmd+\)`
+- **pl** Polski: `Przełącz boczny panel odniesienia obok tekstu (Ctrl/Cmd+\)`
+- **ru** Русский: `Открыть или скрыть боковую панель сравнения (Ctrl/Cmd+\)`
+- **tr** Türkçe: `Yan yana referans bölmesini aç/kapat (Ctrl/Cmd+\)`
+- **ar** العربية: `إظهار أو إخفاء لوحة المرجع الجانبية (Ctrl/Cmd+\)`
+- **hi** हिन्दी: `साथ-साथ संदर्भ पैनल टॉगल करें (Ctrl/Cmd+\)`
+- **mr** मराठी: `शेजारील संदर्भ पटल उघडा किंवा बंद करा (Ctrl/Cmd+\)`
+- **ja** 日本語: `左右分割の参照ペインを切り替え (Ctrl/Cmd+\)`
+- **zh-Hans** 简体中文: `切换并排参考面板 (Ctrl/Cmd+\)`
+
+### `next.rev.barSuggesting`
+
+*Gemini's*
+
+*used nowhere in the studio (not shown)*
+
+- **en** (source, unapproved): Suggesting mode — edits stay reviewable until accepted
+- **es** Español: `Modo sugerencia — los cambios siguen revisables hasta aceptarlos`
+- **fr** Français: `Mode suggestion — les modifications restent révisables jusqu’à acceptation`
+- **de** Deutsch: `Vorschlagsmodus — Änderungen bleiben bis zur Annahme prüfbar`
+- **it** Italiano: `Modalità suggerimento — le modifiche restano in sospeso finché non le accetti`
+- **pt** Português: `Modo sugestão — as edições permanecem revisáveis até serem aceitas`
+- **nl** Nederlands: `Voorstelmodus — bewerkingen blijven controleerbaar tot ze zijn geaccepteerd`
+- **pl** Polski: `Tryb sugestii — zmiany czekają na akceptację`
+- **ru** Русский: `Режим предложений — правки ожидают принятия`
+- **tr** Türkçe: `Öneri modu — düzenlemeler kabul edilene kadar incelenebilir kalır`
+- **ar** العربية: `وضع الاقتراح — تبقى التعديلات قيد المراجعة حتى قبولها`
+- **hi** हिन्दी: `सुझाव मोड — स्वीकार करने तक संपादन समीक्षा योग्य रहते हैं`
+- **mr** मराठी: `सुचवणी मोड — स्वीकारेपर्यंत संपादने तपासण्यायोग्य राहतात`
+- **ja** 日本語: `提案モード — 承認するまで編集は提案として保持されます`
+- **zh-Hans** 简体中文: `建议模式 — 修改在接受前保持可审阅状态`
+
+### `next.rev.barEditing`
+
+*Gemini's*
+
+*used nowhere in the studio (not shown)*
+
+- **en** (source, unapproved): Editorial notes
+- **es** Español: `Notas editoriales`
+- **fr** Français: `Notes éditoriales`
+- **de** Deutsch: `Redaktionsnotizen`
+- **it** Italiano: `Note editoriali`
+- **pt** Português: `Notas editoriais`
+- **nl** Nederlands: `Redactienotities`
+- **pl** Polski: `Notatki redakcyjne`
+- **ru** Русский: `Редакторские заметки`
+- **tr** Türkçe: `Editör notları`
+- **ar** العربية: `ملاحظات تحريرية`
+- **hi** हिन्दी: `संपादकीय टिप्पणियाँ`
+- **mr** मराठी: `संपादकीय नोंदी`
+- **ja** 日本語: `編集ノート`
+- **zh-Hans** 简体中文: `编辑批注`
+
+### `next.rev.summarySug`
+
+*new in the fix pass: Claude's draft*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): {n} suggestion
+- **es** Español: `{n} sugerencia`
+- **fr** Français: `{n} suggestion`
+- **de** Deutsch: `{n} Vorschlag`
+- **it** Italiano: `{n} suggerimento`
+- **pt** Português: `{n} sugestão`
+- **nl** Nederlands: `{n} voorstel`
+- **pl** Polski: `{n} sugestia`
+- **ru** Русский: `{n} предложение`
+- **tr** Türkçe: `{n} öneri`
+- **ar** العربية: `{n} مقترح`
+- **hi** हिन्दी: `{n} सुझाव`
+- **mr** मराठी: `{n} सूचना`
+- **ja** 日本語: `提案 {n}件`
+- **zh-Hans** 简体中文: `{n} 条建议`
+- **pl** extra plural forms (plurals-side.json, Claude's draft): many `{n} sugestii`
+- **ru** extra plural forms (plurals-side.json, Claude's draft): few `{n} предложения`
+- **ar** extra plural forms (plurals-side.json, Claude's draft): two `مقترحان`, few `{n} مقترحات`
+
+### `next.rev.summarySugPlural`
+
+*new in the fix pass: Claude's draft*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): {n} suggestions
+- **es** Español: `{n} sugerencias`
+- **fr** Français: `{n} suggestions`
+- **de** Deutsch: `{n} Vorschläge`
+- **it** Italiano: `{n} suggerimenti`
+- **pt** Português: `{n} sugestões`
+- **nl** Nederlands: `{n} voorstellen`
+- **pl** Polski: `{n} sugestie`
+- **ru** Русский: `{n} предложений`
+- **tr** Türkçe: `{n} öneri`
+- **ar** العربية: `{n} مقترحًا`
+- **hi** हिन्दी: `{n} सुझाव`
+- **mr** मराठी: `{n} सूचना`
+- **ja** 日本語: `提案 {n}件`
+- **zh-Hans** 简体中文: `{n} 条建议`
+
+### `next.rev.summaryCom`
+
+*new in the fix pass: Claude's draft*
+
+- **en** (source, unapproved): {n} comment
+- **es** Español: `{n} comentario`
+- **fr** Français: `{n} commentaire`
+- **de** Deutsch: `{n} Kommentar`
+- **it** Italiano: `{n} commento`
+- **pt** Português: `{n} comentário`
+- **nl** Nederlands: `{n} opmerking`
+- **pl** Polski: `{n} komentarz`
+- **ru** Русский: `{n} комментарий`
+- **tr** Türkçe: `{n} yorum`
+- **ar** العربية: `{n} تعليق`
+- **hi** हिन्दी: `{n} टिप्पणी`
+- **mr** मराठी: `{n} टीप`
+- **ja** 日本語: `コメント {n}件`
+- **zh-Hans** 简体中文: `{n} 条批注`
+- **pl** extra plural forms (plurals-side.json, Claude's draft): many `{n} komentarzy`
+- **ru** extra plural forms (plurals-side.json, Claude's draft): few `{n} комментария`
+- **ar** extra plural forms (plurals-side.json, Claude's draft): two `تعليقان`, few `{n} تعليقات`
+
+### `next.rev.summaryComPlural`
+
+*new in the fix pass: Claude's draft*
+
+- **en** (source, unapproved): {n} comments
+- **es** Español: `{n} comentarios`
+- **fr** Français: `{n} commentaires`
+- **de** Deutsch: `{n} Kommentare`
+- **it** Italiano: `{n} commenti`
+- **pt** Português: `{n} comentários`
+- **nl** Nederlands: `{n} opmerkingen`
+- **pl** Polski: `{n} komentarze`
+- **ru** Русский: `{n} комментариев`
+- **tr** Türkçe: `{n} yorum`
+- **ar** العربية: `{n} تعليقًا`
+- **hi** हिन्दी: `{n} टिप्पणियाँ`
+- **mr** मराठी: `{n} टीपा`
+- **ja** 日本語: `コメント {n}件`
+- **zh-Hans** 简体中文: `{n} 条批注`
+
+### `next.rev.prev`
+
+*Gemini's*
+
+- **en** (source, unapproved): Previous item
+- **es** Español: `Elemento anterior`
+- **fr** Français: `Élément précédent`
+- **de** Deutsch: `Vorheriger Eintrag`
+- **it** Italiano: `Elemento precedente`
+- **pt** Português: `Item anterior`
+- **nl** Nederlands: `Vorig item`
+- **pl** Polski: `Poprzedni element`
+- **ru** Русский: `Предыдущий элемент`
+- **tr** Türkçe: `Önceki öğe`
+- **ar** العربية: `العنصر السابق`
+- **hi** हिन्दी: `पिछला आइटम`
+- **mr** मराठी: `मागील नोंद`
+- **ja** 日本語: `前の項目`
+- **zh-Hans** 简体中文: `上一项`
+
+### `next.rev.next`
+
+*Gemini's*
+
+- **en** (source, unapproved): Next item
+- **es** Español: `Siguiente elemento`
+- **fr** Français: `Élément suivant`
+- **de** Deutsch: `Nächster Eintrag`
+- **it** Italiano: `Elemento successivo`
+- **pt** Português: `Próximo item`
+- **nl** Nederlands: `Volgend item`
+- **pl** Polski: `Następny element`
+- **ru** Русский: `Следующий элемент`
+- **tr** Türkçe: `Sonraki öğe`
+- **ar** العربية: `العنصر التالي`
+- **hi** हिन्दी: `अगला आइटम`
+- **mr** मराठी: `पुढील नोंद`
+- **ja** 日本語: `次の項目`
+- **zh-Hans** 简体中文: `下一项`
+
+### `next.rev.accept`
+
+*Gemini's*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Accept
+- **es** Español: `Aceptar`
+- **fr** Français: `Accepter`
+- **de** Deutsch: `Annehmen`
+- **it** Italiano: `Accetta`
+- **pt** Português: `Aceitar`
+- **nl** Nederlands: `Accepteren`
+- **pl** Polski: `Akceptuj`
+- **ru** Русский: `Принять`
+- **tr** Türkçe: `Kabul et`
+- **ar** العربية: `قبول`
+- **hi** हिन्दी: `स्वीकार करें`
+- **mr** मराठी: `स्वीकारा`
+- **ja** 日本語: `承認`
+- **zh-Hans** 简体中文: `接受`
+
+### `next.rev.acceptTip`
+
+*Gemini's*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Apply this suggested edit to the chapter
+- **es** Español: `Aplicar esta sugerencia al capítulo`
+- **fr** Français: `Appliquer cette suggestion au chapitre`
+- **de** Deutsch: `Diesen Vorschlag auf das Kapitel anwenden`
+- **it** Italiano: `Applica questa modifica suggerita al capitolo`
+- **pt** Português: `Aplicar esta sugestão ao capítulo`
+- **nl** Nederlands: `Pas dit voorstel toe op het hoofdstuk`
+- **pl** Polski: `Zastosuj tę sugestię w rozdziale`
+- **ru** Русский: `Применить это предложение к тексту главы`
+- **tr** Türkçe: `Bu önerilen düzenlemeyi bölüme uygula`
+- **ar** العربية: `تطبيق هذا الاقتراح على الفصل`
+- **hi** हिन्दी: `इस सुझाए गए संपादन को अध्याय में लागू करें`
+- **mr** मराठी: `हे सुचवलेले संपादन प्रकरणात लागू करा`
+- **ja** 日本語: `この提案を章の本文に反映します`
+- **zh-Hans** 简体中文: `将此建议应用到章节正文`
+
+### `next.rev.reject`
+
+*Gemini's*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Reject
+- **es** Español: `Rechazar`
+- **fr** Français: `Refuser`
+- **de** Deutsch: `Ablehnen`
+- **it** Italiano: `Rifiuta`
+- **pt** Português: `Rejeitar`
+- **nl** Nederlands: `Afwijzen`
+- **pl** Polski: `Odrzuć`
+- **ru** Русский: `Отклонить`
+- **tr** Türkçe: `Reddet`
+- **ar** العربية: `رفض`
+- **hi** हिन्दी: `अस्वीकार करें`
+- **mr** मराठी: `नाकारा`
+- **ja** 日本語: `却下`
+- **zh-Hans** 简体中文: `拒绝`
+
+### `next.rev.rejectTip`
+
+*Gemini's*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Dismiss this suggestion without changing the chapter
+- **es** Español: `Descartar esta sugerencia sin cambiar el capítulo`
+- **fr** Français: `Ignorer cette suggestion sans modifier le chapitre`
+- **de** Deutsch: `Diesen Vorschlag verwerfen, ohne das Kapitel zu ändern`
+- **it** Italiano: `Scarta questo suggerimento senza modificare il capitolo`
+- **pt** Português: `Descartar esta sugestão sem alterar o capítulo`
+- **nl** Nederlands: `Wijs dit voorstel af zonder het hoofdstuk te wijzigen`
+- **pl** Polski: `Odrzuć tę sugestię bez zmieniania rozdziału`
+- **ru** Русский: `Отклонить предложение без изменения главы`
+- **tr** Türkçe: `Bölümü değiştirmeden bu öneriyi reddet`
+- **ar** العربية: `تجاهل هذا الاقتراح دون تغيير الفصل`
+- **hi** हिन्दी: `अध्याय बदले बिना इस सुझाव को खारिज करें`
+- **mr** मराठी: `प्रकरणात बदल न करता ही सूचना नाकारा`
+- **ja** 日本語: `章を変更せずにこの提案を却下します`
+- **zh-Hans** 简体中文: `忽略此建议且不修改章节正文`
+
+### `next.rev.acceptAll`
+
+*Gemini's*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Accept all
+- **es** Español: `Aceptar todo`
+- **fr** Français: `Tout accepter`
+- **de** Deutsch: `Alle annehmen`
+- **it** Italiano: `Accetta tutto`
+- **pt** Português: `Aceitar tudo`
+- **nl** Nederlands: `Alles accepteren`
+- **pl** Polski: `Akceptuj wszystko`
+- **ru** Русский: `Принять все`
+- **tr** Türkçe: `Tümünü kabul et`
+- **ar** العربية: `قبول الكل`
+- **hi** हिन्दी: `सभी स्वीकार करें`
+- **mr** मराठी: `सर्व स्वीकारा`
+- **ja** 日本語: `すべて承認`
+- **zh-Hans** 简体中文: `全部接受`
+
+### `next.rev.acceptAllTip`
+
+*Gemini's*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Apply every open suggestion in this chapter
+- **es** Español: `Aplicar todas las sugerencias abiertas de este capítulo`
+- **fr** Français: `Appliquer toutes les suggestions ouvertes de ce chapitre`
+- **de** Deutsch: `Alle offenen Vorschläge in diesem Kapitel übernehmen`
+- **it** Italiano: `Applica tutti i suggerimenti aperti in questo capitolo`
+- **pt** Português: `Aplicar todas as sugestões abertas neste capítulo`
+- **nl** Nederlands: `Pas alle openstaande voorstellen in dit hoofdstuk toe`
+- **pl** Polski: `Zastosuj wszystkie otwarte sugestie w tym rozdziale`
+- **ru** Русский: `Применить все открытые предложения в этой главе`
+- **tr** Türkçe: `Bu bölümdeki tüm açık önerileri uygula`
+- **ar** العربية: `تطبيق جميع المقترحات المفتوحة في هذا الفصل`
+- **hi** हिन्दी: `इस अध्याय के सभी खुले सुझाव लागू करें`
+- **mr** मराठी: `या प्रकरणातील सर्व उघड्या सूचना लागू करा`
+- **ja** 日本語: `この章の未処理の提案をすべて反映します`
+- **zh-Hans** 简体中文: `应用本章中所有待处理建议`
+
+### `next.rev.rejectAll`
+
+*Gemini's*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Reject all
+- **es** Español: `Rechazar todo`
+- **fr** Français: `Tout refuser`
+- **de** Deutsch: `Alle ablehnen`
+- **it** Italiano: `Rifiuta tutto`
+- **pt** Português: `Rejeitar tudo`
+- **nl** Nederlands: `Alles afwijzen`
+- **pl** Polski: `Odrzuć wszystko`
+- **ru** Русский: `Отклонить все`
+- **tr** Türkçe: `Tümünü reddet`
+- **ar** العربية: `رفض الكل`
+- **hi** हिन्दी: `सभी अस्वीकार करें`
+- **mr** मराठी: `सर्व नाकारा`
+- **ja** 日本語: `すべて却下`
+- **zh-Hans** 简体中文: `全部拒绝`
+
+### `next.rev.rejectAllTip`
+
+*Gemini's*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Dismiss every open suggestion in this chapter
+- **es** Español: `Descartar todas las sugerencias abiertas de este capítulo`
+- **fr** Français: `Ignorer toutes les suggestions ouvertes de ce chapitre`
+- **de** Deutsch: `Alle offenen Vorschläge in diesem Kapitel verwerfen`
+- **it** Italiano: `Scarta tutti i suggerimenti aperti in questo capitolo`
+- **pt** Português: `Descartar todas as sugestões abertas neste capítulo`
+- **nl** Nederlands: `Wijs alle openstaande voorstellen in dit hoofdstuk af`
+- **pl** Polski: `Odrzuć wszystkie otwarte sugestie w tym rozdziale`
+- **ru** Русский: `Отклонить все открытые предложения в этой главе`
+- **tr** Türkçe: `Bu bölümdeki tüm açık önerileri reddet`
+- **ar** العربية: `تجاهل جميع المقترحات المفتوحة في هذا الفصل`
+- **hi** हिन्दी: `इस अध्याय के सभी खुले सुझाव खारिज करें`
+- **mr** मराठी: `या प्रकरणातील सर्व उघड्या सूचना नाकारा`
+- **ja** 日本語: `この章の未処理の提案をすべて却下します`
+- **zh-Hans** 简体中文: `忽略本章中所有待处理建议`
+
+### `next.rev.acceptedToast`
+
+*rewritten by Claude in the fix pass as the singular of a plural pair*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Accepted {n} suggestion
+- **es** Español: `Se aceptó {n} sugerencia`
+- **fr** Français: `{n} suggestion acceptée`
+- **de** Deutsch: `{n} Vorschlag angenommen`
+- **it** Italiano: `Accettato {n} suggerimento`
+- **pt** Português: `{n} sugestão aceita`
+- **nl** Nederlands: `{n} voorstel geaccepteerd`
+- **pl** Polski: `Zaakceptowano sugestii: {n}` *(Gemini's, kept)*
+- **ru** Русский: `Принято предложений: {n}` *(Gemini's, kept)*
+- **tr** Türkçe: `{n} öneri kabul edildi` *(Gemini's, kept)*
+- **ar** العربية: `تم قبول {n} مقترح`
+- **hi** हिन्दी: `{n} सुझाव स्वीकार किया गया`
+- **mr** मराठी: `{n} सूचना स्वीकारली`
+- **ja** 日本語: `{n}件の提案を承認しました` *(Gemini's, kept)*
+- **zh-Hans** 简体中文: `已接受 {n} 条建议` *(Gemini's, kept)*
+- **ar** extra plural forms (plurals-side.json, Claude's draft): two `تم قبول مقترحين`, few `تم قبول {n} مقترحات`
+
+### `next.rev.acceptedToastPlural`
+
+*new in the fix pass: Claude's draft*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Accepted {n} suggestions
+- **es** Español: `Se aceptaron {n} sugerencias`
+- **fr** Français: `{n} suggestions acceptées`
+- **de** Deutsch: `{n} Vorschläge angenommen`
+- **it** Italiano: `Accettati {n} suggerimenti`
+- **pt** Português: `{n} sugestões aceitas`
+- **nl** Nederlands: `{n} voorstellen geaccepteerd`
+- **pl** Polski: `Zaakceptowano sugestii: {n}` *(Gemini's, kept)*
+- **ru** Русский: `Принято предложений: {n}` *(Gemini's, kept)*
+- **tr** Türkçe: `{n} öneri kabul edildi` *(Gemini's, kept)*
+- **ar** العربية: `تم قبول {n} مقترحًا`
+- **hi** हिन्दी: `{n} सुझाव स्वीकार किए गए`
+- **mr** मराठी: `{n} सूचना स्वीकारल्या`
+- **ja** 日本語: `{n}件の提案を承認しました` *(Gemini's, kept)*
+- **zh-Hans** 简体中文: `已接受 {n} 条建议` *(Gemini's, kept)*
+
+### `next.rev.rejectedToast`
+
+*rewritten by Claude in the fix pass as the singular of a plural pair*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Dismissed {n} suggestion
+- **es** Español: `Se descartó {n} sugerencia`
+- **fr** Français: `{n} suggestion refusée`
+- **de** Deutsch: `{n} Vorschlag abgelehnt`
+- **it** Italiano: `Scartato {n} suggerimento`
+- **pt** Português: `{n} sugestão descartada`
+- **nl** Nederlands: `{n} voorstel afgewezen`
+- **pl** Polski: `Odrzucono sugestii: {n}` *(Gemini's, kept)*
+- **ru** Русский: `Отклонено предложений: {n}` *(Gemini's, kept)*
+- **tr** Türkçe: `{n} öneri reddedildi` *(Gemini's, kept)*
+- **ar** العربية: `تم رفض {n} مقترح`
+- **hi** हिन्दी: `{n} सुझाव खारिज किया गया`
+- **mr** मराठी: `{n} सूचना नाकारली`
+- **ja** 日本語: `{n}件の提案を却下しました` *(Gemini's, kept)*
+- **zh-Hans** 简体中文: `已拒绝 {n} 条建议` *(Gemini's, kept)*
+- **ar** extra plural forms (plurals-side.json, Claude's draft): two `تم رفض مقترحين`, few `تم رفض {n} مقترحات`
+
+### `next.rev.rejectedToastPlural`
+
+*new in the fix pass: Claude's draft*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Dismissed {n} suggestions
+- **es** Español: `Se descartaron {n} sugerencias`
+- **fr** Français: `{n} suggestions refusées`
+- **de** Deutsch: `{n} Vorschläge abgelehnt`
+- **it** Italiano: `Scartati {n} suggerimenti`
+- **pt** Português: `{n} sugestões descartadas`
+- **nl** Nederlands: `{n} voorstellen afgewezen`
+- **pl** Polski: `Odrzucono sugestii: {n}` *(Gemini's, kept)*
+- **ru** Русский: `Отклонено предложений: {n}` *(Gemini's, kept)*
+- **tr** Türkçe: `{n} öneri reddedildi` *(Gemini's, kept)*
+- **ar** العربية: `تم رفض {n} مقترحًا`
+- **hi** हिन्दी: `{n} सुझाव खारिज किए गए`
+- **mr** मराठी: `{n} सूचना नाकारल्या`
+- **ja** 日本語: `{n}件の提案を却下しました` *(Gemini's, kept)*
+- **zh-Hans** 简体中文: `已拒绝 {n} 条建议` *(Gemini's, kept)*
+
+### `next.rev.openFeed`
+
+*Gemini's*
+
+- **en** (source, unapproved): Review pane
+- **es** Español: `Panel de revisión`
+- **fr** Français: `Volet de révision`
+- **de** Deutsch: `Prüfbereich`
+- **it** Italiano: `Pannello revisione`
+- **pt** Português: `Painel de revisão`
+- **nl** Nederlands: `Revisiepaneel`
+- **pl** Polski: `Panel recenzji`
+- **ru** Русский: `Панель правок`
+- **tr** Türkçe: `İnceleme bölmesi`
+- **ar** العربية: `لوحة المراجعة`
+- **hi** हिन्दी: `समीक्षा पैनल`
+- **mr** मराठी: `पुनरावलोकन पटल`
+- **ja** 日本語: `レビューペイン`
+- **zh-Hans** 简体中文: `审阅面板`
+
+### `next.rev.openFeedTip`
+
+*Gemini's*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Open the side-by-side Revisions & Comments feed
+- **es** Español: `Abrir el panel lateral de revisiones y comentarios`
+- **fr** Français: `Ouvrir le volet latéral des révisions et commentaires`
+- **de** Deutsch: `Seitenbereich für Überarbeitungen und Kommentare öffnen`
+- **it** Italiano: `Apri il pannello laterale di revisioni e commenti`
+- **pt** Português: `Abrir o painel lateral de revisões e comentários`
+- **nl** Nederlands: `Open het zijpaneel voor revisies en opmerkingen`
+- **pl** Polski: `Otwórz boczny panel poprawek i komentarzy`
+- **ru** Русский: `Открыть боковую ленту правок и комментариев`
+- **tr** Türkçe: `Yan yana düzeltmeler ve yorumlar bölmesini aç`
+- **ar** العربية: `افتح اللوحة الجانبية للمراجعات والتعليقات`
+- **hi** हिन्दी: `संशोधन और टिप्पणियों का साइड पैनल खोलें`
+- **mr** मराठी: `सुधारणा आणि टीपांचे शेजारील पटल उघडा`
+- **ja** 日本語: `校正とコメントのサイドペインを開きます`
+- **zh-Hans** 简体中文: `打开并排的修订与批注列表`
+
+### `next.rev.closeSplit`
+
+*Gemini's*
+
+- **en** (source, unapproved): Close split view
+- **es** Español: `Cerrar vista dividida`
+- **fr** Français: `Fermer la vue scindée`
+- **de** Deutsch: `Geteilte Ansicht schließen`
+- **it** Italiano: `Chiudi vista divisa`
+- **pt** Português: `Fechar vista dividida`
+- **nl** Nederlands: `Gesplitste weergave sluiten`
+- **pl** Polski: `Zamknij widok podzielony`
+- **ru** Русский: `Закрыть разделённый вид`
+- **tr** Türkçe: `Bölünmüş görünümü kapat`
+- **ar** العربية: `إغلاق العرض المقسّم`
+- **hi** हिन्दी: `विभाजित दृश्य बंद करें`
+- **mr** मराठी: `विभागलेले दृश्य बंद करा`
+- **ja** 日本語: `分割ビューを閉じる`
+- **zh-Hans** 简体中文: `关闭分屏视图`
+
+### `next.rev.resizeSplit`
+
+*Gemini's*
+
+- **en** (source, unapproved): Drag to resize split pane · double-click to reset
+- **es** Español: `Arrastra para cambiar el tamaño · doble clic para restablecer`
+- **fr** Français: `Glisser pour redimensionner · double-cliquer pour réinitialiser`
+- **de** Deutsch: `Ziehen zum Ändern der Breite · Doppelklick zum Zurücksetzen`
+- **it** Italiano: `Trascina per ridimensionare · doppio clic per ripristinare`
+- **pt** Português: `Arraste para redimensionar · clique duas vezes para redefinir`
+- **nl** Nederlands: `Sleep om te schalen · dubbelklik om te herstellen`
+- **pl** Polski: `Przeciągnij, aby zmienić rozmiar · kliknij dwukrotnie, aby zresetować`
+- **ru** Русский: `Потяните для изменения ширины · двойной щелчок для сброса`
+- **tr** Türkçe: `Boyutlandırmak için sürükleyin · sıfırlamak için çift tıklayın`
+- **ar** العربية: `اسحب لتغيير العرض · انقر مرتين لإعادة الضبط`
+- **hi** हिन्दी: `आकार बदलने के लिए खींचें · रीसेट करने के लिए डबल-क्लिक करें`
+- **mr** मराठी: `आकार बदलण्यासाठी ओढा · रीसेटसाठी डबल-क्लिक करा`
+- **ja** 日本語: `ドラッグで幅を調整 · ダブルクリックでリセット`
+- **zh-Hans** 简体中文: `拖动调整分屏宽度 · 双击重置`
+
+### `next.rev.tabRevisions`
+
+*Gemini's*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Revisions
+- **es** Español: `Revisiones`
+- **fr** Français: `Révisions`
+- **de** Deutsch: `Änderungen`
+- **it** Italiano: `Revisioni`
+- **pt** Português: `Revisões`
+- **nl** Nederlands: `Revisies`
+- **pl** Polski: `Poprawki`
+- **ru** Русский: `Правки`
+- **tr** Türkçe: `Düzeltmeler`
+- **ar** العربية: `المراجعات`
+- **hi** हिन्दी: `संशोधन`
+- **mr** मराठी: `सुधारणा`
+- **ja** 日本語: `校正`
+- **zh-Hans** 简体中文: `修订`
+
+### `next.rev.tabChapter`
+
+*Gemini's*
+
+- **en** (source, unapproved): Chapter
+- **es** Español: `Capítulo`
+- **fr** Français: `Chapitre`
+- **de** Deutsch: `Kapitel`
+- **it** Italiano: `Capitolo`
+- **pt** Português: `Capítulo`
+- **nl** Nederlands: `Hoofdstuk`
+- **pl** Polski: `Rozdział`
+- **ru** Русский: `Глава`
+- **tr** Türkçe: `Bölüm`
+- **ar** العربية: `الفصل`
+- **hi** हिन्दी: `अध्याय`
+- **mr** मराठी: `प्रकरण`
+- **ja** 日本語: `章`
+- **zh-Hans** 简体中文: `章节`
+
+### `next.rev.tabBible`
+
+*Gemini's*
+
+- **en** (source, unapproved): Bible
+- **es** Español: `Biblia`
+- **fr** Français: `Bible`
+- **de** Deutsch: `Bibel`
+- **it** Italiano: `Bibbia`
+- **pt** Português: `Bíblia`
+- **nl** Nederlands: `Bijbel`
+- **pl** Polski: `Biblia`
+- **ru** Русский: `Справочник`
+- **tr** Türkçe: `Evren`
+- **ar** العربية: `المرجع`
+- **hi** हिन्दी: `कथाकोश`
+- **mr** मराठी: `कथाकोश`
+- **ja** 日本語: `設定集`
+- **zh-Hans** 简体中文: `设定集`
+
+### `next.rev.tabNotes`
+
+*Gemini's*
+
+- **en** (source, unapproved): Outline
+- **es** Español: `Esquema`
+- **fr** Français: `Plan`
+- **de** Deutsch: `Gliederung`
+- **it** Italiano: `Scaletta`
+- **pt** Português: `Estrutura`
+- **nl** Nederlands: `Overzicht`
+- **pl** Polski: `Konspekt`
+- **ru** Русский: `План`
+- **tr** Türkçe: `Taslak`
+- **ar** العربية: `المخطط`
+- **hi** हिन्दी: `रूपरेखा`
+- **mr** मराठी: `आराखडा`
+- **ja** 日本語: `構成`
+- **zh-Hans** 简体中文: `大纲`
+
+### `next.rev.filterAll`
+
+*Gemini's*
+
+- **en** (source, unapproved): All
+- **es** Español: `Todo`
+- **fr** Français: `Tout`
+- **de** Deutsch: `Alle`
+- **it** Italiano: `Tutti`
+- **pt** Português: `Todos`
+- **nl** Nederlands: `Alles`
+- **pl** Polski: `Wszystko`
+- **ru** Русский: `Все`
+- **tr** Türkçe: `Tümü`
+- **ar** العربية: `الكل`
+- **hi** हिन्दी: `सभी`
+- **mr** मराठी: `सर्व`
+- **ja** 日本語: `すべて`
+- **zh-Hans** 简体中文: `全部`
+
+### `next.rev.filterSuggestions`
+
+*Gemini's*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Suggestions
+- **es** Español: `Sugerencias`
+- **fr** Français: `Suggestions`
+- **de** Deutsch: `Vorschläge`
+- **it** Italiano: `Suggerimenti`
+- **pt** Português: `Sugestões`
+- **nl** Nederlands: `Voorstellen`
+- **pl** Polski: `Sugestie`
+- **ru** Русский: `Предложения`
+- **tr** Türkçe: `Öneriler`
+- **ar** العربية: `مقترحات`
+- **hi** हिन्दी: `सुझाव`
+- **mr** मराठी: `सूचना`
+- **ja** 日本語: `提案`
+- **zh-Hans** 简体中文: `建议`
+
+### `next.rev.filterComments`
+
+*Gemini's*
+
+- **en** (source, unapproved): Comments
+- **es** Español: `Comentarios`
+- **fr** Français: `Commentaires`
+- **de** Deutsch: `Kommentare`
+- **it** Italiano: `Commenti`
+- **pt** Português: `Comentários`
+- **nl** Nederlands: `Opmerkingen`
+- **pl** Polski: `Komentarze`
+- **ru** Русский: `Комментарии`
+- **tr** Türkçe: `Yorumlar`
+- **ar** العربية: `تعليقات`
+- **hi** हिन्दी: `टिप्पणियाँ`
+- **mr** मराठी: `टीपा`
+- **ja** 日本語: `コメント`
+- **zh-Hans** 简体中文: `批注`
+
+### `next.rev.filterResolved`
+
+*Gemini's*
+
+- **en** (source, unapproved): Resolved
+- **es** Español: `Resueltos`
+- **fr** Français: `Résolus`
+- **de** Deutsch: `Erledigt`
+- **it** Italiano: `Risolti`
+- **pt** Português: `Resolvidos`
+- **nl** Nederlands: `Opgelost`
+- **pl** Polski: `Rozwiązane`
+- **ru** Русский: `Решённые`
+- **tr** Türkçe: `Çözülen`
+- **ar** العربية: `محلول`
+- **hi** हिन्दी: `सुलझाए गए`
+- **mr** मराठी: `सोडवलेल्या`
+- **ja** 日本語: `解決済み`
+- **zh-Hans** 简体中文: `已解决`
+
+### `next.rev.emptyRevisions`
+
+*Gemini's*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): No revision notes in this chapter yet. Highlight any passage to add a comment, or switch to Suggest mode to track edits.
+- **es** Español: `Aún no hay notas de revisión en este capítulo. Selecciona un pasaje para comentar o activa el modo Sugerir.`
+- **fr** Français: `Aucune note de révision dans ce chapitre. Sélectionnez un passage pour commenter ou passez en mode Suggestion.`
+- **de** Deutsch: `Noch keine Überarbeitungsnotizen in diesem Kapitel. Markieren Sie eine Stelle für einen Kommentar oder wechseln Sie in den Vorschlagsmodus.`
+- **it** Italiano: `Nessuna nota di revisione in questo capitolo. Evidenzia un brano per commentare o passa alla modalità Suggerisci.`
+- **pt** Português: `Ainda não há notas de revisão neste capítulo. Selecione um trecho para comentar ou ative o modo Sugerir.`
+- **nl** Nederlands: `Nog geen revisienotities in dit hoofdstuk. Selecteer een passage voor een opmerking of schakel naar Voorstelmodus.`
+- **pl** Polski: `Brak uwag redakcyjnych w tym rozdziale. Zaznacz fragment, aby dodać komentarz, lub włącz tryb Sugestii.`
+- **ru** Русский: `В этой главе пока нет заметок. Выделите фрагмент для комментария или переключитесь в режим предложений.`
+- **tr** Türkçe: `Bu bölümde henüz düzeltme notu yok. Yorum eklemek için bir pasaj seçin veya Öner moduna geçin.`
+- **ar** العربية: `لا توجد ملاحظات مراجعة في هذا الفصل بعد. حدد أي مقطع لإضافة تعليق أو بدّل إلى وضع الاقتراح.`
+- **hi** हिन्दी: `इस अध्याय में अभी कोई संशोधन नोट नहीं है। टिप्पणी जोड़ने के लिए कोई अंश चुनें या सुझाव मोड चालू करें।`
+- **mr** मराठी: `या प्रकरणात अद्याप कोणत्याही सुधारणा नोंदी नाहीत. टीप जोडण्यासाठी उतारा निवडा किंवा सुचवणी मोड सुरू करा.`
+- **ja** 日本語: `この章にはまだ校正ノートがありません。箇所を選択してコメントを追加するか、提案モードに切り替えてください。`
+- **zh-Hans** 简体中文: `本章暂无修订记录。选中任意段落即可添加批注，或切换到建议模式跟踪修改。`
+
+### `next.rev.composerTitle`
+
+*Gemini's*
+
+- **en** (source, unapproved): Add inline comment
+- **es** Español: `Añadir comentario en línea`
+- **fr** Français: `Ajouter un commentaire en ligne`
+- **de** Deutsch: `Inline-Kommentar hinzufügen`
+- **it** Italiano: `Aggiungi commento in linea`
+- **pt** Português: `Adicionar comentário em linha`
+- **nl** Nederlands: `Opmerking toevoegen`
+- **pl** Polski: `Dodaj komentarz w tekście`
+- **ru** Русский: `Добавить комментарий`
+- **tr** Türkçe: `Satır içi yorum ekle`
+- **ar** العربية: `إضافة تعليق مضمّن`
+- **hi** हिन्दी: `इनलाइन टिप्पणी जोड़ें`
+- **mr** मराठी: `इनलाइन टीप जोडा`
+- **ja** 日本語: `インラインコメントを追加`
+- **zh-Hans** 简体中文: `添加行内批注`
+
+### `next.rev.composerPh`
+
+*Gemini's*
+
+- **en** (source, unapproved): Write a revision note or continuity reminder…
+- **es** Español: `Escribe una nota de revisión o recordatorio de continuidad…`
+- **fr** Français: `Écrivez une note de révision ou un rappel de continuité…`
+- **de** Deutsch: `Überarbeitungsnotiz oder Kontinuitätshinweis schreiben…`
+- **it** Italiano: `Scrivi una nota di revisione o un promemoria di continuità…`
+- **pt** Português: `Escreva uma nota de revisão ou lembrete de continuidade…`
+- **nl** Nederlands: `Schrijf een revisienotitie of continuïteitsherinnering…`
+- **pl** Polski: `Napisz uwagę redakcyjną lub przypomnienie o spójności…`
+- **ru** Русский: `Напишите заметку для правки или напоминание о связности…`
+- **tr** Türkçe: `Bir düzeltme notu veya süreklilik hatırlatması yazın…`
+- **ar** العربية: `اكتب ملاحظة مراجعة أو تذكيرًا بالاستمرارية…`
+- **hi** हिन्दी: `संशोधन नोट या निरंतरता अनुस्मारक लिखें…`
+- **mr** मराठी: `सुधारणा टीप किंवा सातत्याची आठवण लिहा…`
+- **ja** 日本語: `修正メモや整合性の確認事項を入力…`
+- **zh-Hans** 简体中文: `输入修订笔记或连贯性提醒…`
+
+### `next.rev.saveComment`
+
+*Gemini's*
+
+- **en** (source, unapproved): Save comment
+- **es** Español: `Guardar comentario`
+- **fr** Français: `Enregistrer`
+- **de** Deutsch: `Kommentar speichern`
+- **it** Italiano: `Salva commento`
+- **pt** Português: `Salvar comentário`
+- **nl** Nederlands: `Opmerking opslaan`
+- **pl** Polski: `Zapisz komentarz`
+- **ru** Русский: `Сохранить`
+- **tr** Türkçe: `Yorumu kaydet`
+- **ar** العربية: `حفظ التعليق`
+- **hi** हिन्दी: `टिप्पणी सहेजें`
+- **mr** मराठी: `टीप जतन करा`
+- **ja** 日本語: `コメントを保存`
+- **zh-Hans** 简体中文: `保存批注`
+
+### `next.rev.cancel`
+
+*Gemini's*
+
+- **en** (source, unapproved): Cancel
+- **es** Español: `Cancelar`
+- **fr** Français: `Annuler`
+- **de** Deutsch: `Abbrechen`
+- **it** Italiano: `Annulla`
+- **pt** Português: `Cancelar`
+- **nl** Nederlands: `Annuleren`
+- **pl** Polski: `Anuluj`
+- **ru** Русский: `Отмена`
+- **tr** Türkçe: `İptal`
+- **ar** العربية: `إلغاء`
+- **hi** हिन्दी: `रद्द करें`
+- **mr** मराठी: `रद्द करा`
+- **ja** 日本語: `キャンセル`
+- **zh-Hans** 简体中文: `取消`
+
+### `next.rev.replyPh`
+
+*Gemini's*
+
+- **en** (source, unapproved): Add a follow-up note…
+- **es** Español: `Añadir una respuesta…`
+- **fr** Français: `Ajouter une réponse…`
+- **de** Deutsch: `Antwort hinzufügen…`
+- **it** Italiano: `Aggiungi una risposta…`
+- **pt** Português: `Adicionar uma resposta…`
+- **nl** Nederlands: `Voeg een reactie toe…`
+- **pl** Polski: `Dodaj odpowiedź…`
+- **ru** Русский: `Добавить ответ…`
+- **tr** Türkçe: `Yanıt ekle…`
+- **ar** العربية: `أضف ردًا…`
+- **hi** हिन्दी: `उत्तर जोड़ें…`
+- **mr** मराठी: `प्रतिसाद जोडा…`
+- **ja** 日本語: `返信を追加…`
+- **zh-Hans** 简体中文: `添加跟进回复…`
+
+### `next.rev.reply`
+
+*Gemini's*
+
+- **en** (source, unapproved): Reply
+- **es** Español: `Responder`
+- **fr** Français: `Répondre`
+- **de** Deutsch: `Antworten`
+- **it** Italiano: `Rispondi`
+- **pt** Português: `Responder`
+- **nl** Nederlands: `Reageren`
+- **pl** Polski: `Odpowiedz`
+- **ru** Русский: `Ответить`
+- **tr** Türkçe: `Yanıtla`
+- **ar** العربية: `رد`
+- **hi** हिन्दी: `उत्तर दें`
+- **mr** मराठी: `उत्तर द्या`
+- **ja** 日本語: `返信`
+- **zh-Hans** 简体中文: `回复`
+
+### `next.rev.resolve`
+
+*Gemini's*
+
+- **en** (source, unapproved): Resolve
+- **es** Español: `Resolver`
+- **fr** Français: `Résoudre`
+- **de** Deutsch: `Erledigen`
+- **it** Italiano: `Risolvi`
+- **pt** Português: `Resolver`
+- **nl** Nederlands: `Oplossen`
+- **pl** Polski: `Rozwiąż`
+- **ru** Русский: `Решить`
+- **tr** Türkçe: `Çözüldü`
+- **ar** العربية: `حل`
+- **hi** हिन्दी: `सुलझाएँ`
+- **mr** मराठी: `सोडवा`
+- **ja** 日本語: `解決`
+- **zh-Hans** 简体中文: `解决`
+
+### `next.rev.reopen`
+
+*Gemini's*
+
+- **en** (source, unapproved): Reopen
+- **es** Español: `Reabrir`
+- **fr** Français: `Rouvrir`
+- **de** Deutsch: `Wieder öffnen`
+- **it** Italiano: `Riapri`
+- **pt** Português: `Reabrir`
+- **nl** Nederlands: `Heropenen`
+- **pl** Polski: `Otwórz ponownie`
+- **ru** Русский: `Открыть снова`
+- **tr** Türkçe: `Yeniden aç`
+- **ar** العربية: `إعادة فتح`
+- **hi** हिन्दी: `पुनः खोलें`
+- **mr** मराठी: `पुन्हा उघडा`
+- **ja** 日本語: `再開`
+- **zh-Hans** 简体中文: `重新打开`
+
+### `next.rev.delete`
+
+*Gemini's*
+
+- **en** (source, unapproved): Delete
+- **es** Español: `Eliminar`
+- **fr** Français: `Supprimer`
+- **de** Deutsch: `Löschen`
+- **it** Italiano: `Elimina`
+- **pt** Português: `Excluir`
+- **nl** Nederlands: `Verwijderen`
+- **pl** Polski: `Usuń`
+- **ru** Русский: `Удалить`
+- **tr** Türkçe: `Sil`
+- **ar** العربية: `حذف`
+- **hi** हिन्दी: `हटाएँ`
+- **mr** मराठी: `हटवा`
+- **ja** 日本語: `削除`
+- **zh-Hans** 简体中文: `删除`
+
+### `next.rev.jump`
+
+*Gemini's*
+
+- **en** (source, unapproved): Jump to passage
+- **es** Español: `Ir al pasaje`
+- **fr** Français: `Aller au passage`
+- **de** Deutsch: `Zur Stelle springen`
+- **it** Italiano: `Vai al brano`
+- **pt** Português: `Ir ao trecho`
+- **nl** Nederlands: `Ga naar passage`
+- **pl** Polski: `Przejdź do fragmentu`
+- **ru** Русский: `Перейти к фрагменту`
+- **tr** Türkçe: `Pasaja git`
+- **ar** العربية: `انتقل إلى المقطع`
+- **hi** हिन्दी: `अंश पर जाएँ`
+- **mr** मराठी: `उताऱ्यावर जा`
+- **ja** 日本語: `該当箇所へ移動`
+- **zh-Hans** 简体中文: `跳转到段落`
+
+### `next.rev.detached`
+
+*Gemini's*
+
+- **en** (source, unapproved): Anchor edited — original context kept
+- **es** Español: `Ancla editada — se conserva el contexto original`
+- **fr** Français: `Ancre modifiée — contexte d’origine conservé`
+- **de** Deutsch: `Anker geändert — ursprünglicher Kontext erhalten`
+- **it** Italiano: `Ancora modificata — contesto originale conservato`
+- **pt** Português: `Âncora editada — contexto original mantido`
+- **nl** Nederlands: `Anker bewerkt — oorspronkelijke context behouden`
+- **pl** Polski: `Zmieniono fragment — zachowano pierwotny kontekst`
+- **ru** Русский: `Фрагмент изменён — исходный контекст сохранён`
+- **tr** Türkçe: `Bağlantı düzenlendi — özgün bağlam korundu`
+- **ar** العربية: `تم تعديل الموضع — تم الاحتفاظ بالسياق الأصلي`
+- **hi** हिन्दी: `एंकर संपादित — मूल संदर्भ सुरक्षित है`
+- **mr** मराठी: `संदर्भ बदलला — मूळ मजकूर जतन केला आहे`
+- **ja** 日本語: `対象箇所が編集されました — 元の文脈を保持しています`
+- **zh-Hans** 简体中文: `锚点已修改 — 已保留原始上下文`
+
+### `next.rev.kindInsert`
+
+*Gemini's*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Insert
+- **es** Español: `Insertar`
+- **fr** Français: `Insertion`
+- **de** Deutsch: `Einfügen`
+- **it** Italiano: `Inserimento`
+- **pt** Português: `Inserir`
+- **nl** Nederlands: `Invoegen`
+- **pl** Polski: `Wstawienie`
+- **ru** Русский: `Вставка`
+- **tr** Türkçe: `Ekleme`
+- **ar** العربية: `إدراج`
+- **hi** हिन्दी: `जोड़ें`
+- **mr** मराठी: `समाविष्ट`
+- **ja** 日本語: `挿入`
+- **zh-Hans** 简体中文: `插入`
+
+### `next.rev.kindDelete`
+
+*Gemini's*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Delete
+- **es** Español: `Eliminar`
+- **fr** Français: `Suppression`
+- **de** Deutsch: `Löschen`
+- **it** Italiano: `Eliminazione`
+- **pt** Português: `Excluir`
+- **nl** Nederlands: `Verwijderen`
+- **pl** Polski: `Usunięcie`
+- **ru** Русский: `Удаление`
+- **tr** Türkçe: `Silme`
+- **ar** العربية: `حذف`
+- **hi** हिन्दी: `हटाना`
+- **mr** मराठी: `वगळणे`
+- **ja** 日本語: `削除`
+- **zh-Hans** 简体中文: `删除`
+
+### `next.rev.kindReplace`
+
+*Gemini's*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Replace
+- **es** Español: `Reemplazar`
+- **fr** Français: `Remplacement`
+- **de** Deutsch: `Ersetzen`
+- **it** Italiano: `Sostituzione`
+- **pt** Português: `Substituir`
+- **nl** Nederlands: `Vervangen`
+- **pl** Polski: `Zamiana`
+- **ru** Русский: `Замена`
+- **tr** Türkçe: `Değiştirme`
+- **ar** العربية: `استبدال`
+- **hi** हिन्दी: `बदलें`
+- **mr** मराठी: `बदल`
+- **ja** 日本語: `置換`
+- **zh-Hans** 简体中文: `替换`
+
+### `next.rev.cat.general`
+
+*Gemini's*
+
+- **en** (source, unapproved): General
+- **es** Español: `General`
+- **fr** Français: `Général`
+- **de** Deutsch: `Allgemein`
+- **it** Italiano: `Generale`
+- **pt** Português: `Geral`
+- **nl** Nederlands: `Algemeen`
+- **pl** Polski: `Ogólne`
+- **ru** Русский: `Общее`
+- **tr** Türkçe: `Genel`
+- **ar** العربية: `عام`
+- **hi** हिन्दी: `सामान्य`
+- **mr** मराठी: `सामान्य`
+- **ja** 日本語: `一般`
+- **zh-Hans** 简体中文: `常规`
+
+### `next.rev.cat.prose`
+
+*Gemini's*
+
+- **en** (source, unapproved): Prose
+- **es** Español: `Prosa`
+- **fr** Français: `Style`
+- **de** Deutsch: `Stil`
+- **it** Italiano: `Prosa`
+- **pt** Português: `Prosa`
+- **nl** Nederlands: `Stijl`
+- **pl** Polski: `Styl`
+- **ru** Русский: `Стиль`
+- **tr** Türkçe: `Üslup`
+- **ar** العربية: `الأسلوب`
+- **hi** हिन्दी: `शैली`
+- **mr** मराठी: `शैली`
+- **ja** 日本語: `文体`
+- **zh-Hans** 简体中文: `文笔`
+
+### `next.rev.cat.plot`
+
+*Gemini's*
+
+- **en** (source, unapproved): Plot
+- **es** Español: `Trama`
+- **fr** Français: `Intrigue`
+- **de** Deutsch: `Handlung`
+- **it** Italiano: `Trama`
+- **pt** Português: `Enredo`
+- **nl** Nederlands: `Plot`
+- **pl** Polski: `Fabuła`
+- **ru** Русский: `Сюжет`
+- **tr** Türkçe: `Kurgu`
+- **ar** العربية: `الحبكة`
+- **hi** हिन्दी: `कथानक`
+- **mr** मराठी: `कथानक`
+- **ja** 日本語: `プロット`
+- **zh-Hans** 简体中文: `情节`
+
+### `next.rev.cat.continuity`
+
+*Gemini's*
+
+- **en** (source, unapproved): Continuity
+- **es** Español: `Continuidad`
+- **fr** Français: `Continuité`
+- **de** Deutsch: `Kontinuität`
+- **it** Italiano: `Continuità`
+- **pt** Português: `Continuidade`
+- **nl** Nederlands: `Continuïteit`
+- **pl** Polski: `Spójność`
+- **ru** Русский: `Связность`
+- **tr** Türkçe: `Süreklilik`
+- **ar** العربية: `الاستمرارية`
+- **hi** हिन्दी: `निरंतरता`
+- **mr** मराठी: `सातत्य`
+- **ja** 日本語: `整合性`
+- **zh-Hans** 简体中文: `连贯性`
+
+### `next.rev.cat.fact`
+
+*Gemini's*
+
+- **en** (source, unapproved): Fact-check
+- **es** Español: `Verificación`
+- **fr** Français: `Vérification`
+- **de** Deutsch: `Faktencheck`
+- **it** Italiano: `Verifica fatti`
+- **pt** Português: `Checagem`
+- **nl** Nederlands: `Feitencheck`
+- **pl** Polski: `Weryfikacja`
+- **ru** Русский: `Проверка фактов`
+- **tr** Türkçe: `Doğrulama`
+- **ar** العربية: `تحقق من الحقائق`
+- **hi** हिन्दी: `तथ्य जाँच`
+- **mr** मराठी: `तथ्य पडताळणी`
+- **ja** 日本語: `事実確認`
+- **zh-Hans** 简体中文: `事实核查`
+
+### `next.rev.pickChapter`
+
+*Gemini's*
+
+- **en** (source, unapproved): Reference chapter
+- **es** Español: `Capítulo de referencia`
+- **fr** Français: `Chapitre de référence`
+- **de** Deutsch: `Referenzkapitel`
+- **it** Italiano: `Capitolo di riferimento`
+- **pt** Português: `Capítulo de referência`
+- **nl** Nederlands: `Referentiehoofdstuk`
+- **pl** Polski: `Rozdział odniesienia`
+- **ru** Русский: `Глава для сравнения`
+- **tr** Türkçe: `Referans bölüm`
+- **ar** العربية: `فصل مرجعي`
+- **hi** हिन्दी: `संदर्भ अध्याय`
+- **mr** मराठी: `संदर्भ प्रकरण`
+- **ja** 日本語: `参照する章`
+- **zh-Hans** 简体中文: `参考章节`
+
+### `next.rev.openForEdit`
+
+*Gemini's*
+
+- **en** (source, unapproved): Edit chapter
+- **es** Español: `Editar capítulo`
+- **fr** Français: `Modifier le chapitre`
+- **de** Deutsch: `Kapitel bearbeiten`
+- **it** Italiano: `Modifica capitolo`
+- **pt** Português: `Editar capítulo`
+- **nl** Nederlands: `Hoofdstuk bewerken`
+- **pl** Polski: `Edytuj rozdział`
+- **ru** Русский: `Редактировать главу`
+- **tr** Türkçe: `Bölümü düzenle`
+- **ar** العربية: `تحرير الفصل`
+- **hi** हिन्दी: `अध्याय संपादित करें`
+- **mr** मराठी: `प्रकरण संपादित करा`
+- **ja** 日本語: `この章を編集`
+- **zh-Hans** 简体中文: `编辑此章`
+
+### `next.rev.searchChapterPh`
+
+*Gemini's*
+
+- **en** (source, unapproved): Filter paragraphs…
+- **es** Español: `Filtrar párrafos…`
+- **fr** Français: `Filtrer les paragraphes…`
+- **de** Deutsch: `Absätze filtern…`
+- **it** Italiano: `Filtra paragrafi…`
+- **pt** Português: `Filtrar parágrafos…`
+- **nl** Nederlands: `Alinea’s filteren…`
+- **pl** Polski: `Filtruj akapity…`
+- **ru** Русский: `Фильтр абзацев…`
+- **tr** Türkçe: `Paragrafları filtrele…`
+- **ar** العربية: `تصفية الفقرات…`
+- **hi** हिन्दी: `अनुच्छेद फ़िल्टर करें…`
+- **mr** मराठी: `परिच्छेद गाळा…`
+- **ja** 日本語: `段落を絞り込む…`
+- **zh-Hans** 简体中文: `筛选段落…`
+
+### `next.rev.emptyChapter`
+
+*Gemini's*
+
+- **en** (source, unapproved): This chapter has no prose yet.
+- **es** Español: `Este capítulo aún no tiene texto.`
+- **fr** Français: `Ce chapitre ne contient pas encore de texte.`
+- **de** Deutsch: `Dieses Kapitel enthält noch keinen Text.`
+- **it** Italiano: `Questo capitolo non contiene ancora testo.`
+- **pt** Português: `Este capítulo ainda não tem texto.`
+- **nl** Nederlands: `Dit hoofdstuk bevat nog geen tekst.`
+- **pl** Polski: `Ten rozdział nie ma jeszcze tekstu.`
+- **ru** Русский: `В этой главе пока нет текста.`
+- **tr** Türkçe: `Bu bölümde henüz metin yok.`
+- **ar** العربية: `لا يحتوي هذا الفصل على نص بعد.`
+- **hi** हिन्दी: `इस अध्याय में अभी कोई पाठ नहीं है।`
+- **mr** मराठी: `या प्रकरणात अद्याप मजकूर नाही.`
+- **ja** 日本語: `この章にはまだ本文がありません。`
+- **zh-Hans** 简体中文: `本章暂无正文内容。`
+
+### `next.rev.searchBiblePh`
+
+*Gemini's*
+
+- **en** (source, unapproved): Search characters, places, items…
+- **es** Español: `Buscar personajes, lugares, objetos…`
+- **fr** Français: `Rechercher personnages, lieux, objets…`
+- **de** Deutsch: `Figuren, Orte, Gegenstände suchen…`
+- **it** Italiano: `Cerca personaggi, luoghi, oggetti…`
+- **pt** Português: `Buscar personagens, lugares, itens…`
+- **nl** Nederlands: `Zoek personages, plaatsen, voorwerpen…`
+- **pl** Polski: `Szukaj postaci, miejsc, przedmiotów…`
+- **ru** Русский: `Поиск персонажей, мест, предметов…`
+- **tr** Türkçe: `Karakter, yer, nesne ara…`
+- **ar** العربية: `ابحث عن الشخصيات والأماكن والأشياء…`
+- **hi** हिन्दी: `पात्र, स्थान, वस्तुएँ खोजें…`
+- **mr** मराठी: `पात्रे, ठिकाणे, वस्तू शोधा…`
+- **ja** 日本語: `登場人物・場所・アイテムを検索…`
+- **zh-Hans** 简体中文: `搜索角色、地点、物品…`
+
+### `next.rev.emptyBible`
+
+*Gemini's*
+
+- **en** (source, unapproved): No Story Bible entries match yet.
+- **es** Español: `No hay entradas de la Biblia que coincidan.`
+- **fr** Français: `Aucune entrée de la Bible ne correspond.`
+- **de** Deutsch: `Keine passenden Einträge in der Story-Bibel.`
+- **it** Italiano: `Nessuna voce della Bibbia corrisponde.`
+- **pt** Português: `Nenhuma entrada da Bíblia corresponde.`
+- **nl** Nederlands: `Geen overeenkomende items in de Verhaalbijbel.`
+- **pl** Polski: `Brak pasujących wpisów w Biblii opowieści.`
+- **ru** Русский: `Подходящих записей в справочнике нет.`
+- **tr** Türkçe: `Eşleşen Evren kaydı bulunamadı.`
+- **ar** العربية: `لا توجد عناصر مطابقة في مرجع القصة بعد.`
+- **hi** हिन्दी: `कथाकोश में कोई मिलान प्रविष्टि नहीं है।`
+- **mr** मराठी: `कथाकोशात जुळणारी नोंद सापडली नाही.`
+- **ja** 日本語: `一致する設定集の項目がありません。`
+- **zh-Hans** 简体中文: `暂无匹配的故事设定集条目。`
+
+### `next.rev.synopsisLabel`
+
+*Gemini's*
+
+- **en** (source, unapproved): Chapter synopsis
+- **es** Español: `Sinopsis del capítulo`
+- **fr** Français: `Synopsis du chapitre`
+- **de** Deutsch: `Kapitelzusammenfassung`
+- **it** Italiano: `Sinossi del capitolo`
+- **pt** Português: `Sinopse do capítulo`
+- **nl** Nederlands: `Hoofdstuksamenvatting`
+- **pl** Polski: `Streszczenie rozdziału`
+- **ru** Русский: `Синопсис главы`
+- **tr** Türkçe: `Bölüm özeti`
+- **ar** العربية: `ملخص الفصل`
+- **hi** हिन्दी: `अध्याय सारांश`
+- **mr** मराठी: `प्रकरण सारांश`
+- **ja** 日本語: `章のあらすじ`
+- **zh-Hans** 简体中文: `章节梗概`
+
+### `next.rev.sceneCardsLabel`
+
+*Gemini's*
+
+- **en** (source, unapproved): Scene cards
+- **es** Español: `Fichas de escena`
+- **fr** Français: `Fiches de scène`
+- **de** Deutsch: `Szenenkarten`
+- **it** Italiano: `Schede scena`
+- **pt** Português: `Cartões de cena`
+- **nl** Nederlands: `Scènekaarten`
+- **pl** Polski: `Karty scen`
+- **ru** Русский: `Карточки сцен`
+- **tr** Türkçe: `Sahne kartları`
+- **ar** العربية: `بطاقات المشاهد`
+- **hi** हिन्दी: `दृश्य कार्ड`
+- **mr** मराठी: `दृश्य कार्डे`
+- **ja** 日本語: `シーンカード`
+- **zh-Hans** 简体中文: `场景卡片`
+
+### `next.rev.notebookLabel`
+
+*Gemini's*
+
+- **en** (source, unapproved): Notebook
+- **es** Español: `Cuaderno`
+- **fr** Français: `Carnet`
+- **de** Deutsch: `Notizbuch`
+- **it** Italiano: `Taccuino`
+- **pt** Português: `Caderno`
+- **nl** Nederlands: `Notitieboek`
+- **pl** Polski: `Notatnik`
+- **ru** Русский: `Блокнот`
+- **tr** Türkçe: `Not defteri`
+- **ar** العربية: `المفكرة`
+- **hi** हिन्दी: `नोटबुक`
+- **mr** मराठी: `नोंदवही`
+- **ja** 日本語: `ノート`
+- **zh-Hans** 简体中文: `笔记本`
+
+### `next.rev.emptyNotes`
+
+*Gemini's*
+
+- **en** (source, unapproved): No synopsis, scene cards, or notebook notes yet.
+- **es** Español: `Aún no hay sinopsis, fichas de escena ni notas.`
+- **fr** Français: `Aucun synopsis, fiche de scène ou note pour le moment.`
+- **de** Deutsch: `Noch keine Zusammenfassung, Szenenkarten oder Notizen.`
+- **it** Italiano: `Nessuna sinossi, scheda scena o nota nel taccuino.`
+- **pt** Português: `Ainda não há sinopse, cartões de cena ou notas.`
+- **nl** Nederlands: `Nog geen samenvatting, scènekaarten of notities.`
+- **pl** Polski: `Brak streszczenia, kart scen i notatek.`
+- **ru** Русский: `Пока нет синопсиса, карточек сцен и заметок.`
+- **tr** Türkçe: `Henüz özet, sahne kartı veya not yok.`
+- **ar** العربية: `لا يوجد ملخص أو بطاقات مشاهد أو ملاحظات بعد.`
+- **hi** हिन्दी: `अभी कोई सारांश, दृश्य कार्ड या नोटबुक नोट नहीं है।`
+- **mr** मराठी: `अद्याप सारांश, दृश्य कार्डे किंवा नोंदी नाहीत.`
+- **ja** 日本語: `あらすじ・シーンカード・ノートはまだありません。`
+- **zh-Hans** 简体中文: `暂无梗概、场景卡片或笔记本笔记。`
+
+### `next.rev.sceneFallback`
+
+*Gemini's*
+
+- **en** (source, unapproved): Scene {n}
+- **es** Español: `Escena {n}`
+- **fr** Français: `Scène {n}`
+- **de** Deutsch: `Szene {n}`
+- **it** Italiano: `Scena {n}`
+- **pt** Português: `Cena {n}`
+- **nl** Nederlands: `Scène {n}`
+- **pl** Polski: `Scena {n}`
+- **ru** Русский: `Сцена {n}`
+- **tr** Türkçe: `Sahne {n}`
+- **ar** العربية: `المشهد {n}`
+- **hi** हिन्दी: `दृश्य {n}`
+- **mr** मराठी: `दृश्य {n}`
+- **ja** 日本語: `シーン {n}`
+- **zh-Hans** 简体中文: `场景 {n}`
+
+### `next.rev.timeJustNow`
+
+*Gemini's*
+
+- **en** (source, unapproved): just now
+- **es** Español: `ahora mismo`
+- **fr** Français: `à l’instant`
+- **de** Deutsch: `gerade eben`
+- **it** Italiano: `proprio ora`
+- **pt** Português: `agora mesmo`
+- **nl** Nederlands: `zojuist`
+- **pl** Polski: `przed chwilą`
+- **ru** Русский: `только что`
+- **tr** Türkçe: `az önce`
+- **ar** العربية: `الآن`
+- **hi** हिन्दी: `अभी-अभी`
+- **mr** मराठी: `आत्ताच`
+- **ja** 日本語: `たった今`
+- **zh-Hans** 简体中文: `刚刚`
+
+### `next.rev.timeMinAgo`
+
+*Gemini's*
+
+- **en** (source, unapproved): {n}m ago
+- **es** Español: `hace {n} min`
+- **fr** Français: `il y a {n} min`
+- **de** Deutsch: `vor {n} Min.`
+- **it** Italiano: `{n} min fa`
+- **pt** Português: `há {n} min`
+- **nl** Nederlands: `{n} min geleden`
+- **pl** Polski: `{n} min temu`
+- **ru** Русский: `{n} мин назад`
+- **tr** Türkçe: `{n} dk önce`
+- **ar** العربية: `منذ {n} د`
+- **hi** हिन्दी: `{n} मि पहले`
+- **mr** मराठी: `{n} मि पूर्वी`
+- **ja** 日本語: `{n}分前`
+- **zh-Hans** 简体中文: `{n} 分钟前`
+
+### `next.rev.timeHrAgo`
+
+*Gemini's*
+
+- **en** (source, unapproved): {n}h ago
+- **es** Español: `hace {n} h`
+- **fr** Français: `il y a {n} h`
+- **de** Deutsch: `vor {n} Std.`
+- **it** Italiano: `{n} h fa`
+- **pt** Português: `há {n} h`
+- **nl** Nederlands: `{n} u geleden`
+- **pl** Polski: `{n} godz. temu`
+- **ru** Русский: `{n} ч назад`
+- **tr** Türkçe: `{n} sa önce`
+- **ar** العربية: `منذ {n} س`
+- **hi** हिन्दी: `{n} घं पहले`
+- **mr** मराठी: `{n} ता पूर्वी`
+- **ja** 日本語: `{n}時間前`
+- **zh-Hans** 简体中文: `{n} 小时前`
+
+### `next.rev.clickComment`
+
+*Gemini's*
+
+- **en** (source, unapproved): Inline comment — click to view or reply
+- **es** Español: `Comentario en línea — haz clic para ver o responder`
+- **fr** Français: `Commentaire en ligne — cliquer pour voir ou répondre`
+- **de** Deutsch: `Inline-Kommentar — zum Ansehen oder Antworten klicken`
+- **it** Italiano: `Commento in linea — clicca per leggere o rispondere`
+- **pt** Português: `Comentário em linha — clique para ver ou responder`
+- **nl** Nederlands: `Opmerking — klik om te bekijken of te reageren`
+- **pl** Polski: `Komentarz w tekście — kliknij, aby wyświetlić lub odpowiedzieć`
+- **ru** Русский: `Комментарий — нажмите, чтобы открыть или ответить`
+- **tr** Türkçe: `Satır içi yorum — görüntülemek veya yanıtlamak için tıklayın`
+- **ar** العربية: `تعليق مضمّن — انقر للعرض أو الرد`
+- **hi** हिन्दी: `इनलाइन टिप्पणी — देखने या उत्तर देने के लिए क्लिक करें`
+- **mr** मराठी: `इनलाइन टीप — पाहण्यासाठी किंवा उत्तर देण्यासाठी क्लिक करा`
+- **ja** 日本語: `インラインコメント — クリックして表示・返信`
+- **zh-Hans** 简体中文: `行内批注 — 点击查看或回复`
+
+### `next.rev.clickSuggestion`
+
+*Gemini's*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Suggested edit — click to accept or reject
+- **es** Español: `Edición sugerida — haz clic para aceptar o rechazar`
+- **fr** Français: `Modification suggérée — cliquer pour accepter ou refuser`
+- **de** Deutsch: `Vorgeschlagene Änderung — zum Annehmen oder Ablehnen klicken`
+- **it** Italiano: `Modifica suggerita — clicca per accettare o rifiutare`
+- **pt** Português: `Edição sugerida — clique para aceitar ou rejeitar`
+- **nl** Nederlands: `Voorgestelde bewerking — klik om te accepteren of af te wijzen`
+- **pl** Polski: `Sugerowana zmiana — kliknij, aby zaakceptować lub odrzucić`
+- **ru** Русский: `Предложенная правка — нажмите, чтобы принять или отклонить`
+- **tr** Türkçe: `Önerilen düzenleme — kabul veya reddetmek için tıklayın`
+- **ar** العربية: `تعديل مقترح — انقر للقبول أو الرفض`
+- **hi** हिन्दी: `सुझाया गया संपादन — स्वीकार या अस्वीकार करने के लिए क्लिक करें`
+- **mr** मराठी: `सुचवलेले संपादन — स्वीकारण्यासाठी किंवा नाकारण्यासाठी क्लिक करा`
+- **ja** 日本語: `提案された編集 — クリックして承認または却下`
+- **zh-Hans** 简体中文: `修订建议 — 点击接受或拒绝`
+
+### `next.selBar.aria`
+
+*Gemini's*
+
+- **en** (source, unapproved): Selection formatting
+- **es** Español: `Formato de selección`
+- **fr** Français: `Mise en forme de la sélection`
+- **de** Deutsch: `Auswahlformatierung`
+- **it** Italiano: `Formattazione selezione`
+- **pt** Português: `Formatação da seleção`
+- **nl** Nederlands: `Selectie-opmaak`
+- **pl** Polski: `Formatowanie zaznaczenia`
+- **ru** Русский: `Форматирование выделения`
+- **tr** Türkçe: `Seçim biçimlendirme`
+- **ar** العربية: `تنسيق التحديد`
+- **hi** हिन्दी: `चयन फ़ॉर्मैटिंग`
+- **mr** मराठी: `निवड स्वरूपण`
+- **ja** 日本語: `選択範囲の書式`
+- **zh-Hans** 简体中文: `选中文本格式`
+
+### `next.rev.openInCovenant`
+
+*Gemini's*
+
+- **en** (source, unapproved): Open in Covenant
+- **es** Español: `Abrir en el Pacto`
+- **fr** Français: `Ouvrir dans le Pacte`
+- **de** Deutsch: `Im Bund öffnen`
+- **it** Italiano: `Apri nel Patto`
+- **pt** Português: `Abrir no Pacto`
+- **nl** Nederlands: `Openen in Verbond`
+- **pl** Polski: `Otwórz w Przymierzu`
+- **ru** Русский: `Открыть в Завете`
+- **tr** Türkçe: `Ahit’te aç`
+- **ar** العربية: `فتح في العهد`
+- **hi** हिन्दी: `कवनंट में खोलें`
+- **mr** मराठी: `कव्हनंटमध्ये उघडा`
+- **ja** 日本語: `コヴナントで開く`
+- **zh-Hans** 简体中文: `在契约中打开`
+
+### `next.rev.openInCovenantTip`
+
+*Gemini's*
+
+- **en** (source, unapproved): Edit this entry in the Covenant story bible
+- **es** Español: `Editar esta entrada en la biblia de historia El Pacto`
+- **fr** Français: `Modifier cette fiche dans la bible d’histoire Le Pacte`
+- **de** Deutsch: `Diesen Eintrag in der Geschichtenbibel Der Bund bearbeiten`
+- **it** Italiano: `Modifica questa voce nella bibbia della storia Il Patto`
+- **pt** Português: `Editar esta entrada na bíblia da história O Pacto`
+- **nl** Nederlands: `Dit item bewerken in de verhaalbijbel Het Verbond`
+- **pl** Polski: `Edytuj ten wpis w biblii historii Przymierze`
+- **ru** Русский: `Редактировать эту запись в библии истории Завет`
+- **tr** Türkçe: `Bu kaydı Ahit hikâye ansiklopedisinde düzenle`
+- **ar** العربية: `تحرير هذا الإدخال في مرجع القصة العهد`
+- **hi** हिन्दी: `कवनंट कहानी संदर्भ में इस प्रविष्टि को संपादित करें`
+- **mr** मराठी: `कव्हनंट कथा संदर्भात ही नोंद संपादित करा`
+- **ja** 日本語: `物語設定集（コヴナント）でこの項目を編集`
+- **zh-Hans** 简体中文: `在故事设定集「契约」中编辑此条目`
+
+### `next.rev.suggestKeepsWords`
+
+*new in the fix pass: Claude's draft*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Suggest mode keeps the words as they are. To undo, or to change formatting or layout, turn Suggest off.
+- **es** Español: `El modo Sugerir deja las palabras como están. Para deshacer, o para cambiar el formato o la disposición, desactiva Sugerir.`
+- **fr** Français: `Le mode Suggestion laisse les mots tels quels. Pour annuler, ou pour changer la mise en forme ou la mise en page, désactivez le mode Suggestion.`
+- **de** Deutsch: `Im Vorschlagsmodus bleiben die Wörter, wie sie sind. Zum Rückgängigmachen oder um Formatierung oder Layout zu ändern, schalten Sie den Vorschlagsmodus aus.`
+- **it** Italiano: `La modalità Suggerisci lascia le parole come sono. Per annullare, o per cambiare formattazione o impaginazione, disattiva Suggerisci.`
+- **pt** Português: `O modo Sugerir mantém as palavras como estão. Para desfazer, ou para alterar a formatação ou o esquema, desative o modo Sugerir.`
+- **nl** Nederlands: `De Voorstelmodus laat de woorden zoals ze zijn. Zet de Voorstelmodus uit om iets ongedaan te maken of de opmaak of indeling te wijzigen.`
+- **pl** Polski: `Tryb Sugeruj zostawia słowa bez zmian. Aby cofnąć albo zmienić formatowanie lub układ, wyłącz tryb Sugeruj.`
+- **ru** Русский: `В режиме «Предложить» слова остаются как есть. Чтобы отменить действие или изменить оформление или макет, выключите режим «Предложить».`
+- **tr** Türkçe: `Öner modu sözcükleri olduğu gibi bırakır. Geri almak ya da biçimi veya düzeni değiştirmek için Öner modunu kapatın.`
+- **ar** العربية: `يُبقي وضع الاقتراح الكلمات كما هي. للتراجع، أو لتغيير التنسيق أو التخطيط، أوقف وضع الاقتراح.`
+- **hi** हिन्दी: `सुझाव मोड शब्दों को जैसा है वैसा ही रखता है। पूर्ववत करने, या फ़ॉर्मैटिंग या लेआउट बदलने के लिए सुझाव मोड बंद करें।`
+- **mr** मराठी: `सुचवा मोड शब्द आहेत तसेच ठेवतो. पूर्ववत करण्यासाठी, किंवा स्वरूपण किंवा मांडणी बदलण्यासाठी सुचवा मोड बंद करा.`
+- **ja** 日本語: `提案モードでは文章は変わりません。元に戻す、または書式やレイアウトを変えるには、提案モードをオフにしてください。`
+- **zh-Hans** 简体中文: `建议模式不会改动文字。要撤销，或更改格式或版式，请先关闭建议模式。`
+
+### `next.rev.emptyComments`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): No comments in this chapter yet. Select a passage and choose Comment to add one.
+- **es** Español: `Aún no hay comentarios en este capítulo. Selecciona un pasaje y elige Comentar para añadir uno.`
+- **fr** Français: `Aucun commentaire dans ce chapitre pour l’instant. Sélectionnez un passage et choisissez Commenter pour en ajouter un.`
+- **de** Deutsch: `In diesem Kapitel gibt es noch keine Kommentare. Markieren Sie eine Stelle und wählen Sie Kommentar, um einen hinzuzufügen.`
+- **it** Italiano: `Ancora nessun commento in questo capitolo. Seleziona un brano e scegli Commenta per aggiungerne uno.`
+- **pt** Português: `Ainda não há comentários neste capítulo. Selecione um trecho e escolha Comentar para adicionar um.`
+- **nl** Nederlands: `Nog geen opmerkingen in dit hoofdstuk. Selecteer een passage en kies Opmerking om er een toe te voegen.`
+- **pl** Polski: `W tym rozdziale nie ma jeszcze komentarzy. Zaznacz fragment i wybierz Komentarz, aby go dodać.`
+- **ru** Русский: `В этой главе пока нет комментариев. Выделите фрагмент и выберите «Комментарий», чтобы добавить его.`
+- **tr** Türkçe: `Bu bölümde henüz yorum yok. Eklemek için bir pasaj seçip Yorum'u seçin.`
+- **ar** العربية: `لا توجد تعليقات في هذا الفصل بعد. حدّد مقطعًا واختر «تعليق» لإضافة تعليق.`
+- **hi** हिन्दी: `इस अध्याय में अभी कोई टिप्पणी नहीं है। टिप्पणी जोड़ने के लिए कोई अंश चुनें और ‘टिप्पणी’ चुनें।`
+- **mr** मराठी: `या प्रकरणात अद्याप एकही टीप नाही. टीप जोडण्यासाठी एखादा उतारा निवडा आणि ‘टीप’ निवडा.`
+- **ja** 日本語: `この章にはまだコメントがありません。箇所を選択して「コメント」を選ぶと追加できます。`
+- **zh-Hans** 简体中文: `本章还没有批注。选中一段文字，再选择“批注”即可添加。`
+
+### `next.rev.openFeedTipComments`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): Open this chapter's comments in the side-by-side pane
+- **es** Español: `Abrir los comentarios de este capítulo en el panel lateral`
+- **fr** Français: `Ouvrir les commentaires de ce chapitre dans le volet latéral`
+- **de** Deutsch: `Die Kommentare dieses Kapitels im Seitenbereich öffnen`
+- **it** Italiano: `Apri i commenti di questo capitolo nel pannello laterale`
+- **pt** Português: `Abrir os comentários deste capítulo no painel lateral`
+- **nl** Nederlands: `Open de opmerkingen van dit hoofdstuk in het zijpaneel`
+- **pl** Polski: `Otwórz komentarze tego rozdziału w panelu bocznym`
+- **ru** Русский: `Открыть комментарии этой главы на боковой панели`
+- **tr** Türkçe: `Bu bölümün yorumlarını yan bölmede aç`
+- **ar** العربية: `افتح تعليقات هذا الفصل في اللوحة الجانبية`
+- **hi** हिन्दी: `इस अध्याय की टिप्पणियाँ साइड पैनल में खोलें`
+- **mr** मराठी: `या प्रकरणाच्या टीपा शेजारील पटलात उघडा`
+- **ja** 日本語: `この章のコメントをサイドペインで開きます`
+- **zh-Hans** 简体中文: `在侧边栏中打开本章的批注`
+
+### `next.rev.deletedToast`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): Comment deleted
+- **es** Español: `Comentario eliminado`
+- **fr** Français: `Commentaire supprimé`
+- **de** Deutsch: `Kommentar gelöscht`
+- **it** Italiano: `Commento eliminato`
+- **pt** Português: `Comentário excluído`
+- **nl** Nederlands: `Opmerking verwijderd`
+- **pl** Polski: `Komentarz usunięty`
+- **ru** Русский: `Комментарий удалён`
+- **tr** Türkçe: `Yorum silindi`
+- **ar** العربية: `حُذف التعليق`
+- **hi** हिन्दी: `टिप्पणी हटा दी गई`
+- **mr** मराठी: `टीप हटवली`
+- **ja** 日本語: `コメントを削除しました`
+- **zh-Hans** 简体中文: `批注已删除`
+
+### `next.rev.catTip`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): The kind of note this is; it shows on the comment
+- **es** Español: `El tipo de nota; se muestra en el comentario`
+- **fr** Français: `Le type de note ; il s’affiche sur le commentaire`
+- **de** Deutsch: `Die Art der Notiz; sie steht am Kommentar`
+- **it** Italiano: `Il tipo di nota; compare sul commento`
+- **pt** Português: `O tipo de nota; aparece no comentário`
+- **nl** Nederlands: `Het soort notitie; het staat bij de opmerking`
+- **pl** Polski: `Rodzaj notatki; widać go przy komentarzu`
+- **ru** Русский: `Тип заметки; он показан у комментария`
+- **tr** Türkçe: `Notun türü; yorumun üzerinde görünür`
+- **ar** العربية: `نوع الملاحظة؛ يظهر على التعليق`
+- **hi** हिन्दी: `यह किस तरह की टिप्पणी है; यह टिप्पणी पर दिखता है`
+- **mr** मराठी: `ही कोणत्या प्रकारची टीप आहे; ते टीपेवर दिसते`
+- **ja** 日本語: `メモの種類です。コメントに表示されます`
+- **zh-Hans** 简体中文: `批注的类型，会显示在批注上`
+
+### `next.rev.cancelCommentTip`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): Close without saving this comment (Esc)
+- **es** Español: `Cerrar sin guardar este comentario (Esc)`
+- **fr** Français: `Fermer sans enregistrer ce commentaire (Esc)`
+- **de** Deutsch: `Schließen, ohne den Kommentar zu speichern (Esc)`
+- **it** Italiano: `Chiudi senza salvare questo commento (Esc)`
+- **pt** Português: `Fechar sem guardar este comentário (Esc)`
+- **nl** Nederlands: `Sluiten zonder deze opmerking op te slaan (Esc)`
+- **pl** Polski: `Zamknij bez zapisywania komentarza (Esc)`
+- **ru** Русский: `Закрыть, не сохраняя комментарий (Esc)`
+- **tr** Türkçe: `Bu yorumu kaydetmeden kapat (Esc)`
+- **ar** العربية: `أغلق دون حفظ هذا التعليق (Esc)`
+- **hi** हिन्दी: `यह टिप्पणी सहेजे बिना बंद करें (Esc)`
+- **mr** मराठी: `ही टीप जतन न करता बंद करा (Esc)`
+- **ja** 日本語: `このコメントを保存せずに閉じます（Esc）`
+- **zh-Hans** 简体中文: `不保存此批注并关闭（Esc）`
+
+### `next.rev.saveCommentTip`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): Save this comment beside the passage (Ctrl/Cmd+Enter)
+- **es** Español: `Guardar este comentario junto al pasaje (Ctrl/Cmd+Enter)`
+- **fr** Français: `Enregistrer ce commentaire à côté du passage (Ctrl/Cmd+Enter)`
+- **de** Deutsch: `Diesen Kommentar neben der Stelle speichern (Ctrl/Cmd+Enter)`
+- **it** Italiano: `Salva questo commento accanto al brano (Ctrl/Cmd+Enter)`
+- **pt** Português: `Guardar este comentário junto ao trecho (Ctrl/Cmd+Enter)`
+- **nl** Nederlands: `Sla deze opmerking op naast de passage (Ctrl/Cmd+Enter)`
+- **pl** Polski: `Zapisz ten komentarz obok fragmentu (Ctrl/Cmd+Enter)`
+- **ru** Русский: `Сохранить комментарий рядом с фрагментом (Ctrl/Cmd+Enter)`
+- **tr** Türkçe: `Bu yorumu pasajın yanına kaydet (Ctrl/Cmd+Enter)`
+- **ar** العربية: `احفظ هذا التعليق بجانب المقطع (Ctrl/Cmd+Enter)`
+- **hi** हिन्दी: `यह टिप्पणी अंश के साथ सहेजें (Ctrl/Cmd+Enter)`
+- **mr** मराठी: `ही टीप उताऱ्याशेजारी जतन करा (Ctrl/Cmd+Enter)`
+- **ja** 日本語: `このコメントを箇所の横に保存します（Ctrl/Cmd+Enter）`
+- **zh-Hans** 简体中文: `将此批注保存在该段旁边（Ctrl/Cmd+Enter）`
+
+### `next.rev.replyTip`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): Add your reply under this comment (Enter)
+- **es** Español: `Añadir tu respuesta bajo este comentario (Enter)`
+- **fr** Français: `Ajouter votre réponse sous ce commentaire (Enter)`
+- **de** Deutsch: `Ihre Antwort unter diesem Kommentar hinzufügen (Enter)`
+- **it** Italiano: `Aggiungi la tua risposta sotto questo commento (Enter)`
+- **pt** Português: `Adicionar a sua resposta a este comentário (Enter)`
+- **nl** Nederlands: `Voeg je reactie toe onder deze opmerking (Enter)`
+- **pl** Polski: `Dodaj odpowiedź pod tym komentarzem (Enter)`
+- **ru** Русский: `Добавить ответ под этим комментарием (Enter)`
+- **tr** Türkçe: `Yanıtınızı bu yorumun altına ekleyin (Enter)`
+- **ar** العربية: `أضف ردّك تحت هذا التعليق (Enter)`
+- **hi** हिन्दी: `इस टिप्पणी के नीचे अपना उत्तर जोड़ें (Enter)`
+- **mr** मराठी: `या टीपेखाली तुमचे उत्तर जोडा (Enter)`
+- **ja** 日本語: `このコメントの下に返信を追加します（Enter）`
+- **zh-Hans** 简体中文: `在此批注下添加你的回复（Enter）`
+
+### `next.rev.resolveTip`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): Mark this comment done; it moves to Resolved
+- **es** Español: `Marcar este comentario como hecho; pasa a Resueltos`
+- **fr** Français: `Marquer ce commentaire comme traité ; il passe dans Résolus`
+- **de** Deutsch: `Diesen Kommentar als erledigt markieren; er wandert zu Erledigt`
+- **it** Italiano: `Segna questo commento come fatto; passa in Risolti`
+- **pt** Português: `Marcar este comentário como feito; passa para Resolvidos`
+- **nl** Nederlands: `Markeer deze opmerking als afgehandeld; ze gaat naar Opgelost`
+- **pl** Polski: `Oznacz komentarz jako załatwiony; trafi do Rozwiązanych`
+- **ru** Русский: `Отметить комментарий как решённый; он перейдёт в «Решённые»`
+- **tr** Türkçe: `Bu yorumu tamamlandı olarak işaretle; Çözülen'e taşınır`
+- **ar** العربية: `علّم هذا التعليق كمُنجز؛ ينتقل إلى «محلول»`
+- **hi** हिन्दी: `इस टिप्पणी को पूरा हुआ चिह्नित करें; यह ‘सुलझाए गए’ में चली जाएगी`
+- **mr** मराठी: `ही टीप पूर्ण म्हणून खूण करा; ती ‘सोडवलेल्या’मध्ये जाईल`
+- **ja** 日本語: `このコメントを対応済みにします。「解決済み」に移ります`
+- **zh-Hans** 简体中文: `将此批注标为已处理，它会移到“已解决”`
+
+### `next.rev.reopenTip`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): Move this comment back among the open ones
+- **es** Español: `Devolver este comentario a los abiertos`
+- **fr** Français: `Remettre ce commentaire parmi les ouverts`
+- **de** Deutsch: `Diesen Kommentar wieder zu den offenen verschieben`
+- **it** Italiano: `Riporta questo commento tra quelli aperti`
+- **pt** Português: `Devolver este comentário aos abertos`
+- **nl** Nederlands: `Zet deze opmerking terug bij de open opmerkingen`
+- **pl** Polski: `Przywróć komentarz do otwartych`
+- **ru** Русский: `Вернуть комментарий к открытым`
+- **tr** Türkçe: `Bu yorumu açık yorumlara geri taşı`
+- **ar** العربية: `أعد هذا التعليق إلى التعليقات المفتوحة`
+- **hi** हिन्दी: `इस टिप्पणी को फिर से खुली टिप्पणियों में ले जाएँ`
+- **mr** मराठी: `ही टीप पुन्हा उघड्या टीपांमध्ये हलवा`
+- **ja** 日本語: `このコメントを未解決に戻します`
+- **zh-Hans** 简体中文: `将此批注移回未解决的批注中`
+
+### `next.rev.deleteTip`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): Delete this comment and its replies; Undo brings it back
+- **es** Español: `Eliminar este comentario y sus respuestas; Deshacer lo recupera`
+- **fr** Français: `Supprimer ce commentaire et ses réponses ; Annuler le rétablit`
+- **de** Deutsch: `Diesen Kommentar mit seinen Antworten löschen; Rückgängig holt ihn zurück`
+- **it** Italiano: `Elimina questo commento e le sue risposte; Annulla lo ripristina`
+- **pt** Português: `Excluir este comentário e as respostas; Anular repõe-no`
+- **nl** Nederlands: `Verwijder deze opmerking en de reacties; Ongedaan maken zet ze terug`
+- **pl** Polski: `Usuń komentarz wraz z odpowiedziami; Cofnij go przywraca`
+- **ru** Русский: `Удалить комментарий вместе с ответами; «Отменить» вернёт его`
+- **tr** Türkçe: `Bu yorumu yanıtlarıyla sil; Geri al ile geri gelir`
+- **ar** العربية: `احذف هذا التعليق وردوده؛ «تراجع» يعيده`
+- **hi** हिन्दी: `यह टिप्पणी और इसके उत्तर हटाएँ; ‘पहले जैसा करें’ से यह वापस आ जाएगी`
+- **mr** मराठी: `ही टीप आणि तिची उत्तरे हटवा; ‘पूर्ववत करा’ने ती परत येईल`
+- **ja** 日本語: `このコメントと返信を削除します。「元に戻す」で戻せます`
+- **zh-Hans** 简体中文: `删除此批注及其回复；“撤销”可恢复`
+
+### `next.rev.jumpTip`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): Select the passage this note is on, in the chapter
+- **es** Español: `Seleccionar en el capítulo el pasaje de esta nota`
+- **fr** Français: `Sélectionner dans le chapitre le passage de cette note`
+- **de** Deutsch: `Die Stelle dieser Notiz im Kapitel markieren`
+- **it** Italiano: `Seleziona nel capitolo il brano di questa nota`
+- **pt** Português: `Selecionar no capítulo o trecho desta nota`
+- **nl** Nederlands: `Selecteer de passage van deze notitie in het hoofdstuk`
+- **pl** Polski: `Zaznacz w rozdziale fragment tej notatki`
+- **ru** Русский: `Выделить в главе фрагмент этой заметки`
+- **tr** Türkçe: `Bu notun pasajını bölümde seç`
+- **ar** العربية: `حدّد في الفصل المقطع الذي تخصّه هذه الملاحظة`
+- **hi** हिन्दी: `अध्याय में वह अंश चुनें जिस पर यह टिप्पणी है`
+- **mr** मराठी: `प्रकरणात ही टीप ज्या उताऱ्यावर आहे तो निवडा`
+- **ja** 日本語: `章の中で、このメモの箇所を選択します`
+- **zh-Hans** 简体中文: `在章节中选中这条批注所在的段落`
+
+### `next.rev.tabRevisionsTip`
+
+*new in the split pass: Claude's draft*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): This chapter's suggestions and comments
+- **es** Español: `Sugerencias y comentarios de este capítulo`
+- **fr** Français: `Suggestions et commentaires de ce chapitre`
+- **de** Deutsch: `Vorschläge und Kommentare dieses Kapitels`
+- **it** Italiano: `Suggerimenti e commenti di questo capitolo`
+- **pt** Português: `Sugestões e comentários deste capítulo`
+- **nl** Nederlands: `Voorstellen en opmerkingen in dit hoofdstuk`
+- **pl** Polski: `Sugestie i komentarze w tym rozdziale`
+- **ru** Русский: `Предложения и комментарии этой главы`
+- **tr** Türkçe: `Bu bölümün önerileri ve yorumları`
+- **ar** العربية: `اقتراحات هذا الفصل وتعليقاته`
+- **hi** हिन्दी: `इस अध्याय के सुझाव और टिप्पणियाँ`
+- **mr** मराठी: `या प्रकरणातील सूचना आणि टीपा`
+- **ja** 日本語: `この章の提案とコメント`
+- **zh-Hans** 简体中文: `本章的建议与批注`
+
+### `next.rev.tabCommentsTip`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): This chapter's comments
+- **es** Español: `Comentarios de este capítulo`
+- **fr** Français: `Commentaires de ce chapitre`
+- **de** Deutsch: `Kommentare dieses Kapitels`
+- **it** Italiano: `Commenti di questo capitolo`
+- **pt** Português: `Comentários deste capítulo`
+- **nl** Nederlands: `Opmerkingen in dit hoofdstuk`
+- **pl** Polski: `Komentarze w tym rozdziale`
+- **ru** Русский: `Комментарии этой главы`
+- **tr** Türkçe: `Bu bölümün yorumları`
+- **ar** العربية: `تعليقات هذا الفصل`
+- **hi** हिन्दी: `इस अध्याय की टिप्पणियाँ`
+- **mr** मराठी: `या प्रकरणातील टीपा`
+- **ja** 日本語: `この章のコメント`
+- **zh-Hans** 简体中文: `本章的批注`
+
+### `next.rev.tabChapterTip`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): Read another chapter beside this one
+- **es** Español: `Leer otro capítulo junto a este`
+- **fr** Français: `Lire un autre chapitre à côté de celui-ci`
+- **de** Deutsch: `Ein anderes Kapitel neben diesem lesen`
+- **it** Italiano: `Leggi un altro capitolo accanto a questo`
+- **pt** Português: `Ler outro capítulo ao lado deste`
+- **nl** Nederlands: `Lees een ander hoofdstuk naast dit hoofdstuk`
+- **pl** Polski: `Czytaj inny rozdział obok tego`
+- **ru** Русский: `Читать другую главу рядом с этой`
+- **tr** Türkçe: `Bu bölümün yanında başka bir bölüm oku`
+- **ar** العربية: `اقرأ فصلًا آخر بجانب هذا الفصل`
+- **hi** हिन्दी: `इस अध्याय के साथ कोई और अध्याय पढ़ें`
+- **mr** मराठी: `या प्रकरणाशेजारी दुसरे प्रकरण वाचा`
+- **ja** 日本語: `この章の横で別の章を読みます`
+- **zh-Hans** 简体中文: `在本章旁边阅读另一章`
+
+### `next.rev.tabBibleTip`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): Search the story bible beside the page
+- **es** Español: `Buscar en la biblia de la historia junto a la página`
+- **fr** Français: `Chercher dans la bible de l’histoire à côté de la page`
+- **de** Deutsch: `Die Bibel der Geschichte neben der Seite durchsuchen`
+- **it** Italiano: `Cerca nella bibbia della storia accanto alla pagina`
+- **pt** Português: `Pesquisar a bíblia da história ao lado da página`
+- **nl** Nederlands: `Doorzoek de verhaalbijbel naast de pagina`
+- **pl** Polski: `Przeszukuj biblię opowieści obok strony`
+- **ru** Русский: `Искать в справочнике истории рядом со страницей`
+- **tr** Türkçe: `Sayfanın yanında öykü evreninde ara`
+- **ar** العربية: `ابحث في مرجع القصة بجانب الصفحة`
+- **hi** हिन्दी: `पेज के साथ कथाकोश में खोजें`
+- **mr** मराठी: `पानाशेजारी कथाकोशात शोधा`
+- **ja** 日本語: `ページの横で設定集を検索します`
+- **zh-Hans** 简体中文: `在页面旁边搜索设定集`
+
+### `next.rev.tabNotesTip`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): This chapter's synopsis and scene cards, and the notebook
+- **es** Español: `Sinopsis y fichas de escena de este capítulo, y el cuaderno`
+- **fr** Français: `Synopsis et fiches de scène de ce chapitre, et le carnet`
+- **de** Deutsch: `Zusammenfassung und Szenenkarten dieses Kapitels und das Notizbuch`
+- **it** Italiano: `Sinossi e schede scena di questo capitolo, e il taccuino`
+- **pt** Português: `Sinopse e cartões de cena deste capítulo, e o caderno`
+- **nl** Nederlands: `Samenvatting en scènekaarten van dit hoofdstuk, en het notitieboek`
+- **pl** Polski: `Streszczenie i karty scen tego rozdziału oraz notatnik`
+- **ru** Русский: `Синопсис и карточки сцен этой главы, а также блокнот`
+- **tr** Türkçe: `Bu bölümün özeti, sahne kartları ve not defteri`
+- **ar** العربية: `ملخص هذا الفصل وبطاقات مشاهده، والمفكرة`
+- **hi** हिन्दी: `इस अध्याय का सारांश और दृश्य कार्ड, और नोटबुक`
+- **mr** मराठी: `या प्रकरणाचा सारांश आणि दृश्य कार्डे, आणि नोंदवही`
+- **ja** 日本語: `この章のあらすじとシーンカード、そしてノート`
+- **zh-Hans** 简体中文: `本章的梗概、场景卡片，以及笔记本`
+
+### `next.rev.filterAllTip`
+
+*new in the split pass: Claude's draft*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Show every open suggestion and comment
+- **es** Español: `Mostrar todas las sugerencias y comentarios abiertos`
+- **fr** Français: `Afficher toutes les suggestions et tous les commentaires ouverts`
+- **de** Deutsch: `Alle offenen Vorschläge und Kommentare zeigen`
+- **it** Italiano: `Mostra tutti i suggerimenti e i commenti aperti`
+- **pt** Português: `Mostrar todas as sugestões e comentários abertos`
+- **nl** Nederlands: `Toon alle open voorstellen en opmerkingen`
+- **pl** Polski: `Pokaż wszystkie otwarte sugestie i komentarze`
+- **ru** Русский: `Показать все открытые предложения и комментарии`
+- **tr** Türkçe: `Tüm açık önerileri ve yorumları göster`
+- **ar** العربية: `اعرض كل الاقتراحات والتعليقات المفتوحة`
+- **hi** हिन्दी: `सभी खुले सुझाव और टिप्पणियाँ दिखाएँ`
+- **mr** मराठी: `सर्व उघड्या सूचना आणि टीपा दाखवा`
+- **ja** 日本語: `未解決の提案とコメントをすべて表示します`
+- **zh-Hans** 简体中文: `显示所有未处理的建议和批注`
+
+### `next.rev.filterSuggestionsTip`
+
+*new in the split pass: Claude's draft*
+
+*held with Suggest mode (not shown)*
+
+- **en** (source, unapproved): Show only the suggestions
+- **es** Español: `Mostrar solo las sugerencias`
+- **fr** Français: `Afficher seulement les suggestions`
+- **de** Deutsch: `Nur die Vorschläge zeigen`
+- **it** Italiano: `Mostra solo i suggerimenti`
+- **pt** Português: `Mostrar só as sugestões`
+- **nl** Nederlands: `Toon alleen de voorstellen`
+- **pl** Polski: `Pokaż tylko sugestie`
+- **ru** Русский: `Показать только предложения`
+- **tr** Türkçe: `Yalnızca önerileri göster`
+- **ar** العربية: `اعرض الاقتراحات فقط`
+- **hi** हिन्दी: `सिर्फ़ सुझाव दिखाएँ`
+- **mr** मराठी: `फक्त सूचना दाखवा`
+- **ja** 日本語: `提案だけを表示します`
+- **zh-Hans** 简体中文: `只显示建议`
+
+### `next.rev.filterOpenTip`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): Show the open comments
+- **es** Español: `Mostrar los comentarios abiertos`
+- **fr** Français: `Afficher les commentaires ouverts`
+- **de** Deutsch: `Die offenen Kommentare zeigen`
+- **it** Italiano: `Mostra i commenti aperti`
+- **pt** Português: `Mostrar os comentários abertos`
+- **nl** Nederlands: `Toon de open opmerkingen`
+- **pl** Polski: `Pokaż otwarte komentarze`
+- **ru** Русский: `Показать открытые комментарии`
+- **tr** Türkçe: `Açık yorumları göster`
+- **ar** العربية: `اعرض التعليقات المفتوحة`
+- **hi** हिन्दी: `खुली टिप्पणियाँ दिखाएँ`
+- **mr** मराठी: `उघड्या टीपा दाखवा`
+- **ja** 日本語: `未解決のコメントを表示します`
+- **zh-Hans** 简体中文: `显示未解决的批注`
+
+### `next.rev.filterResolvedTip`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): Show the resolved comments
+- **es** Español: `Mostrar los comentarios resueltos`
+- **fr** Français: `Afficher les commentaires résolus`
+- **de** Deutsch: `Die erledigten Kommentare zeigen`
+- **it** Italiano: `Mostra i commenti risolti`
+- **pt** Português: `Mostrar os comentários resolvidos`
+- **nl** Nederlands: `Toon de opgeloste opmerkingen`
+- **pl** Polski: `Pokaż rozwiązane komentarze`
+- **ru** Русский: `Показать решённые комментарии`
+- **tr** Türkçe: `Çözülen yorumları göster`
+- **ar** العربية: `اعرض التعليقات المحلولة`
+- **hi** हिन्दी: `सुलझाई गई टिप्पणियाँ दिखाएँ`
+- **mr** मराठी: `सोडवलेल्या टीपा दाखवा`
+- **ja** 日本語: `解決済みのコメントを表示します`
+- **zh-Hans** 简体中文: `显示已解决的批注`
+
+### `next.rev.filterAllEntriesTip`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): Show every entry
+- **es** Español: `Mostrar todas las entradas`
+- **fr** Français: `Afficher toutes les entrées`
+- **de** Deutsch: `Alle Einträge zeigen`
+- **it** Italiano: `Mostra tutte le voci`
+- **pt** Português: `Mostrar todas as entradas`
+- **nl** Nederlands: `Toon alle items`
+- **pl** Polski: `Pokaż wszystkie wpisy`
+- **ru** Русский: `Показать все записи`
+- **tr** Türkçe: `Tüm girdileri göster`
+- **ar** العربية: `اعرض كل المدخلات`
+- **hi** हिन्दी: `सभी प्रविष्टियाँ दिखाएँ`
+- **mr** मराठी: `सर्व नोंदी दाखवा`
+- **ja** 日本語: `すべての項目を表示します`
+- **zh-Hans** 简体中文: `显示全部条目`
+
+### `next.rev.filterKindTip`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): Show only entries of this kind
+- **es** Español: `Mostrar solo las entradas de este tipo`
+- **fr** Français: `Afficher seulement les entrées de ce type`
+- **de** Deutsch: `Nur Einträge dieser Art zeigen`
+- **it** Italiano: `Mostra solo le voci di questo tipo`
+- **pt** Português: `Mostrar só as entradas deste tipo`
+- **nl** Nederlands: `Toon alleen items van deze soort`
+- **pl** Polski: `Pokaż tylko wpisy tego rodzaju`
+- **ru** Русский: `Показать только записи этого вида`
+- **tr** Türkçe: `Yalnızca bu türdeki girdileri göster`
+- **ar** العربية: `اعرض مدخلات هذا النوع فقط`
+- **hi** हिन्दी: `सिर्फ़ इस तरह की प्रविष्टियाँ दिखाएँ`
+- **mr** मराठी: `फक्त या प्रकारच्या नोंदी दाखवा`
+- **ja** 日本語: `この種類の項目だけを表示します`
+- **zh-Hans** 简体中文: `只显示此类条目`
+
+### `next.rev.openForEditTip`
+
+*new in the split pass: Claude's draft*
+
+- **en** (source, unapproved): Open this chapter on the desk to edit it
+- **es** Español: `Abrir este capítulo en el escritorio para editarlo`
+- **fr** Français: `Ouvrir ce chapitre sur le bureau pour le modifier`
+- **de** Deutsch: `Dieses Kapitel zum Bearbeiten auf dem Schreibtisch öffnen`
+- **it** Italiano: `Apri questo capitolo sulla scrivania per modificarlo`
+- **pt** Português: `Abrir este capítulo na secretária para o editar`
+- **nl** Nederlands: `Open dit hoofdstuk op het bureau om het te bewerken`
+- **pl** Polski: `Otwórz ten rozdział na biurku, aby go edytować`
+- **ru** Русский: `Открыть эту главу на рабочем столе для правки`
+- **tr** Türkçe: `Düzenlemek için bu bölümü masada aç`
+- **ar** العربية: `افتح هذا الفصل على المكتب لتحريره`
+- **hi** हिन्दी: `इसे संपादित करने के लिए यह अध्याय डेस्क पर खोलें`
+- **mr** मराठी: `संपादनासाठी हे प्रकरण डेस्कवर उघडा`
+- **ja** 日本語: `この章をデスクで開いて編集します`
+- **zh-Hans** 简体中文: `在书桌上打开本章进行编辑`
