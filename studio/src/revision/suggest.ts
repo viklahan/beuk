@@ -19,6 +19,8 @@ import { bookSchema } from '@book/editor/index.js';
    - deleted: the plain text of the range it replaces (textBetween, "\n" between blocks, U+FFFC for a picture), for
      display and as the check Accept makes before it writes;
    - context: up to 24 characters of the same plain text on each side, for the rescue;
+   - occ: { n, k }: how many times its deleted words with that whole context stood in the chapter when it was recorded
+     or carried, and which of them it is (occOf); the whole-chapter search places it only on the k-th of exactly n;
    - detached: true when it cannot be placed again (its range was cut by a chapter split): kept, shown, never applied.
    No offset into the chapter's markup text is kept. A record without from/to/slice (Gemini's form: kind, anchor,
    original, proposed) is read only as detached (normalizeRevisions in model.ts): shown, never accepted blind. */
@@ -419,18 +421,20 @@ function blockEnd(place: YPlace, doc: PMNode, block: RelPosJSON | null): End {
  *    for only in the block(s) they were in, by its deleted words with its WHOLE stored context on both sides, and
  *    placed only when that stands there exactly once. A repeat of the same words elsewhere in the chapter is never
  *    a candidate. An end that cannot be located: detached.
- *  - Both name nothing this document held (a record from another copy of the chapter; positions cleared by a split,
- *    merge or duplicate): the whole chapter is searched the same way, exactly once.
+ *  - Both name nothing this document held (a record from another copy of the chapter: a backup opened; positions
+ *    cleared by a split, merge or duplicate): the whole chapter is searched the same way, and the record's `occ` says
+ *    which place is its own: the k-th, only when the chapter holds exactly the n it held (any other count, a copy
+ *    rewritten or one added: detached). A record without `occ` is placed only when it stands exactly once.
  *  A context shorter than CONTEXT_CHARS must reach the chapter's start or end. Null: detached. `index` is built only
  *  when a search runs. The decorations, Accept and the carry all place a suggestion here. */
 export function placeSuggestion(
   doc: PMNode,
-  rec: { deleted: string; context: SuggestContext },
+  rec: { deleted: string; context: SuggestContext; occ?: Occ | null },
   ends: { from: End; to: End } | null,
   index?: () => PlainIndex,
 ): Placed | null {
   const idx = () => (index ? index() : plainIndex(doc));
-  if (!ends) return findByContext(doc, rec, idx(), null);
+  if (!ends) return wholeChapter(doc, rec, idx());
   const { from, to } = ends;
   if (!from || !to) return null;
   if (from.at === 'live' && to.at === 'live') {
@@ -439,7 +443,7 @@ export function placeSuggestion(
     if (f >= 0 && t >= f && t <= doc.content.size && plainBetween(doc, f, t) === rec.deleted) return { from: f, to: t, rescued: false };
     return null;
   }
-  if (from.at === 'foreign' && to.at === 'foreign') return findByContext(doc, rec, idx(), null);
+  if (from.at === 'foreign' && to.at === 'foreign') return wholeChapter(doc, rec, idx());
   if (from.at === 'foreign' || to.at === 'foreign') return null; // half known: nothing to trust
   const regionOf = (e: { at: 'live'; pos: number } | { at: 'gap'; region: [number, number] }) => (e.at === 'gap' ? e.region : blockAround(doc, e.pos));
   const a = regionOf(from);
@@ -448,13 +452,13 @@ export function placeSuggestion(
   return findByContext(doc, rec, idx(), [Math.min(a[0], b[0]), Math.max(a[1], b[1])]);
 }
 
-/** The only place in `doc` (within `region`, when given: the deleted words inside it) where `rec`'s deleted words
- *  stand with its whole context (null: none, or more than one). */
-function findByContext(doc: PMNode, rec: { deleted: string; context: SuggestContext }, idx: PlainIndex, region: [number, number] | null): Placed | null {
+/** Every place in `doc` (within `region`, when given: the deleted words inside it) where `rec`'s deleted words stand
+ *  with its whole context, in document order. */
+function candidates(doc: PMNode, rec: { deleted: string; context: SuggestContext }, idx: PlainIndex, region: [number, number] | null): Placed[] {
   const { before, after } = rec.context;
   const key = before + rec.deleted + after;
-  if (!key) return null;
   const found: Placed[] = [];
+  if (!key) return found;
   for (const h of allIndexes(idx.text, key)) {
     // a context cut short by the chapter's start or end must be at the chapter's start or end still
     if (before.length < CONTEXT_CHARS && h !== 0) continue;
@@ -469,7 +473,43 @@ function findByContext(doc: PMNode, rec: { deleted: string; context: SuggestCont
     if (c.before !== before || c.after !== after) continue;
     found.push({ from: f, to: t, rescued: true });
   }
+  return found;
+}
+
+/** The only place within `region` where `rec`'s deleted words stand with its whole context (null: none, or more than
+ *  one). */
+function findByContext(doc: PMNode, rec: { deleted: string; context: SuggestContext }, idx: PlainIndex, region: [number, number]): Placed | null {
+  const found = candidates(doc, rec, idx, region);
   return found.length === 1 ? found[0]! : null;
+}
+
+/** Which of how many (BEUK:suggest, re-review C1, 2026-12-11): `n`, how many times a suggestion's deleted words with
+ *  its whole context stood in the chapter when it was recorded (or carried), and `k`, which of them (0-based, in
+ *  document order) it is. Kept in the record for the one search that is not kept to a block: a record whose positions
+ *  name nothing this copy of the chapter held (a backup opened, a split, merge or duplicate). */
+export type Occ = { n: number; k: number };
+
+/** A stored `occ`, read (null: none, or not one). */
+export function occFrom(v: unknown): Occ | null {
+  if (typeof v !== 'object' || v === null) return null;
+  const { n, k } = v as Record<string, unknown>;
+  return Number.isInteger(n) && Number.isInteger(k) && (k as number) >= 0 && (k as number) < (n as number) ? { n: n as number, k: k as number } : null;
+}
+
+/** The `occ` of a suggestion standing at `at` in `doc` with `rec`'s words and context (null: the search does not find
+ *  it there, so nothing can be said of its copies). */
+export function occOf(doc: PMNode, rec: { deleted: string; context: SuggestContext }, at: { from: number; to: number }, idx: PlainIndex = plainIndex(doc)): Occ | null {
+  const all = candidates(doc, rec, idx, null);
+  const k = all.findIndex((p) => p.from === at.from && p.to === at.to);
+  return k < 0 ? null : { n: all.length, k };
+}
+
+/** The whole-chapter search: with `occ`, the k-th place only when the chapter holds exactly n now; without (a record
+ *  from before it was kept), the one place only when it stands exactly once. */
+function wholeChapter(doc: PMNode, rec: { deleted: string; context: SuggestContext; occ?: Occ | null }, idx: PlainIndex): Placed | null {
+  const all = candidates(doc, rec, idx, null);
+  if (rec.occ) return all.length === rec.occ.n ? (all[rec.occ.k] ?? null) : null;
+  return all.length === 1 ? all[0]! : null;
 }
 
 /** A plain-text offset as a position: at a block boundary the start of the next block ('start') or the end of the one

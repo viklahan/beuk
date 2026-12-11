@@ -370,7 +370,7 @@ export function placedSuggestions(state: EditorState): ReadonlyMap<string, { fro
 }
 
 const recKey = (r: TextSuggestion, active: boolean): string =>
-  JSON.stringify([r.from, r.to, r.blocks, r.slice, r.deleted, r.context, r.detached, active]);
+  JSON.stringify([r.from, r.to, r.blocks, r.occ, r.slice, r.deleted, r.context, r.detached, active]);
 
 /** The words of a slice, with their marks, for the insertion widget: each block's inline content, a pilcrow between
  *  blocks (the widget sits inside a line: no block of its own). */

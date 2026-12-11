@@ -3,7 +3,7 @@ import type * as Y from 'yjs';
 import { noteFieldOfKey, readNoteField, writeNoteField } from '@book/editor/index.js';
 import { suggestModeAvailable } from './state';
 import { isNewFormSuggestion, mergeSuggestions, splitSuggestions, type ChapterBody } from './carry';
-import { sliceText, type RelPosJSON, type SliceJSON, type SuggestContext } from './suggest';
+import { occFrom, sliceText, type Occ, type RelPosJSON, type SliceJSON, type SuggestContext } from './suggest';
 
 /* Local-first Editorial Revision Studio data model & Yjs persistence.
    Comments and suggestions are the section's book-format arrays `comments` and `revisions`, kept on its Y.Map one
@@ -58,6 +58,9 @@ export type TextSuggestion = {
   /** The blocks its two ends are in, as relative positions naming each block (suggest.ts blockRelOf; null: none kept).
    *  Read for placing it exactly as Accept reads the stored record (re-review R1). */
   blocks: [RelPosJSON | null, RelPosJSON | null] | null;
+  /** Which of how many places with its words and whole context it is (suggest.ts Occ; null: none kept). Read for
+   *  placing it exactly as Accept reads the stored record (re-review C1). */
+  occ: Occ | null;
   slice: SliceJSON | null;
   deleted: string;
   context: SuggestContext;
@@ -300,6 +303,7 @@ export function normalizeRevisions(raw: unknown): TextSuggestion[] {
         from: isRec(item.from) ? (item.from as RelPosJSON) : null,
         to: isRec(item.to) ? (item.to as RelPosJSON) : null,
         blocks: Array.isArray(item.blocks) ? [isRec(item.blocks[0]) ? (item.blocks[0] as RelPosJSON) : null, isRec(item.blocks[1]) ? (item.blocks[1] as RelPosJSON) : null] : null,
+        occ: occFrom(item.occ),
         slice,
         deleted,
         context: { before: str(ctx.before), after: str(ctx.after) },
@@ -325,6 +329,7 @@ export function normalizeRevisions(raw: unknown): TextSuggestion[] {
       from: null,
       to: null,
       blocks: null,
+      occ: null,
       slice: null,
       deleted: original,
       context: { before: anchor.prefix, after: anchor.suffix },

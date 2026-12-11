@@ -7,6 +7,8 @@ import {
   blockRelOf,
   contextAround,
   endOf,
+  occFrom,
+  occOf,
   plainBetween,
   placeSuggestion,
   relOf,
@@ -50,6 +52,8 @@ const now = () => new Date().toISOString();
 /** A new record for `e` in `doc`. */
 function newRecord(doc: PMNode, place: YPlace, e: Edit, author: string): Rec {
   const t = now();
+  const deleted = plainBetween(doc, e.from, e.to);
+  const context = contextAround(doc, e.from, e.to);
   return {
     id: makeEditorialId('sug'),
     author,
@@ -59,8 +63,9 @@ function newRecord(doc: PMNode, place: YPlace, e: Edit, author: string): Rec {
     to: e.to === e.from ? relOf(place, e.from) : relOf(place, e.to),
     blocks: [blockRelOf(place, doc, e.from), blockRelOf(place, doc, e.to)],
     slice: sliceToJSON(e.slice),
-    deleted: plainBetween(doc, e.from, e.to),
-    context: contextAround(doc, e.from, e.to),
+    deleted,
+    context,
+    occ: occOf(doc, { deleted, context }, e),
   };
 }
 
@@ -81,7 +86,7 @@ export function placedEdit(doc: PMNode, schema: Schema, place: YPlace, r: Rec, i
   const ctx = r.context as Rec;
   const p = placeSuggestion(
     doc,
-    { deleted: r.deleted, context: { before: String(ctx.before ?? ''), after: String(ctx.after ?? '') } },
+    { deleted: r.deleted, context: { before: String(ctx.before ?? ''), after: String(ctx.after ?? '') }, occ: occFrom(r.occ) },
     endsOf(place, doc, r),
     index,
   );
@@ -95,8 +100,11 @@ function grown(doc: PMNode, place: YPlace, r: Rec, at: { from: number; to: numbe
     out.from = relOf(place, nf);
     out.to = nt === nf ? out.from : relOf(place, nt);
     out.blocks = [blockRelOf(place, doc, nf), blockRelOf(place, doc, nt)];
-    out.deleted = plainBetween(doc, nf, nt);
-    out.context = contextAround(doc, nf, nt);
+    const deleted = plainBetween(doc, nf, nt);
+    const context = contextAround(doc, nf, nt);
+    out.deleted = deleted;
+    out.context = context;
+    out.occ = occOf(doc, { deleted, context }, { from: nf, to: nt });
   }
   return out;
 }

@@ -3,7 +3,7 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import { initProseMirrorDoc } from '@tiptap/y-tiptap';
 import { bookSchema, toDoc } from '@book/editor/index.js';
 import { placedEdit } from './record';
-import { contextAround, placeSuggestion, plainBetween, sliceFromJSON, type Placed, type YPlace } from './suggest';
+import { contextAround, occFrom, occOf, placeSuggestion, plainBetween, plainIndex, sliceFromJSON, type Placed, type YPlace } from './suggest';
 
 /* BEUK:suggest — a chapter's suggestions through a split, a merge or a duplicate (design: "Splits, merges, old builds";
    review fix pass C1, 2026-12-11: carried by mapping, never placed by searching).
@@ -13,12 +13,13 @@ import { contextAround, placeSuggestion, plainBetween, sliceFromJSON, type Place
    suggest.ts placeSuggestion). Then its place is MAPPED into the text it goes to, block by block: a top-level block
    maps only to the one block of the new text with the same content, and only when that content stands exactly once in
    the old chapter and once in the new text (a repeated paragraph maps nowhere). Its context is read there, its
-   positions cleared, and it must be found there by the editor's own rule (its words and whole context, once), so what
-   is carried is what the page will draw. Anything else is detached, its words kept, never applied:
+   positions cleared, its `occ` counted there (which of how many places holding its words and whole context it is),
+   and it must be found there by the editor's own rule (the k-th of exactly n), so what is carried is what the page
+   will draw. Anything else is detached, its words kept, never applied:
    - a record the chapter as it was could not place (it was detached already);
    - a record across a split's cut (it stays on the first chapter);
    - a record in a block the operation rewrote (a heading lifted into the title, a note label renumbered);
-   - a record in a repeated block, or whose context stands twice where it goes.
+   - a record in a repeated block (a paragraph that stands twice maps nowhere).
    A record in the old offset form is not carried here (the anchor path in model.ts keeps it; it reads as detached). */
 
 type Rec = Record<string, unknown>;
@@ -53,7 +54,7 @@ function placedIn(ch: { doc: PMNode; place: YPlace | null }, r: Rec): Placed | n
   if (r.detached === true || typeof r.deleted !== 'string' || !isRec(r.context)) return null;
   if (!sliceFromJSON(ch.doc.type.schema, (r.slice ?? null) as never)) return null;
   const c = r.context;
-  return placeSuggestion(ch.doc, { deleted: r.deleted, context: { before: String(c.before ?? ''), after: String(c.after ?? '') } }, null);
+  return placeSuggestion(ch.doc, { deleted: r.deleted, context: { before: String(c.before ?? ''), after: String(c.after ?? '') }, occ: occFrom(r.occ) }, null);
 }
 
 /* ---- Blocks ---- */
@@ -116,13 +117,18 @@ function mapped(from: PMNode, to: PMNode, map: Map<number, number>, p: Placed, d
   return { from: f, to: t, rescued: false };
 }
 
-/** `r` carried to `doc` at `at`: its context read there, its positions cleared; detached unless the editor's own rule
- *  (its words with that whole context, once) finds it exactly there. */
+/** `r` carried to `doc` at `at`: its context read there, its `occ` counted there (which of how many places with those
+ *  words and that whole context is `at`), its positions cleared; detached unless the editor's own rule (the k-th of
+ *  exactly n) finds it exactly there. */
 function carried(r: Rec, doc: PMNode, at: Placed): Rec {
+  const deleted = String(r.deleted);
   const context = contextAround(doc, at.from, at.to);
-  const found = placeSuggestion(doc, { deleted: String(r.deleted), context }, null);
+  const idx = plainIndex(doc);
+  const occ = occOf(doc, { deleted, context }, at, idx);
+  if (!occ) return detached(r);
+  const found = placeSuggestion(doc, { deleted, context, occ }, null, () => idx);
   if (!found || found.from !== at.from || found.to !== at.to) return detached(r);
-  return { ...r, from: null, to: null, blocks: null, context };
+  return { ...r, from: null, to: null, blocks: null, context, occ };
 }
 const detached = (r: Rec): Rec => ({ ...r, detached: true });
 

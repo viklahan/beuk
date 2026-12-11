@@ -7,6 +7,7 @@ import { bodyDoc, exportBook, importBook, sectionByKey, sectionKeys, toDoc } fro
 import { loadClosure, type Closure } from '../src/closure/index';
 import { chopDuplicate, chopMerge, chopSplit } from '../src/chapters/chop';
 import { applyTextEdit, editorText } from '../src/editor/insert';
+import { backupJson, parseBackup } from '../src/book/backup';
 import { acceptSuggestions } from '../src/revision/accept';
 import { placedSuggestions } from '../src/revision/plugin';
 import { stubLayout } from './caret-pair';
@@ -273,5 +274,140 @@ describe('a suggestion whose words were rewritten is detached, never moved onto 
     const [a, b] = exportBook(ydoc).sections as Rec[];
     expect(Object.hasOwn(b!, 'revisions')).toBe(false);
     expect(((a!.revisions as Rec[]) ?? []).every((r) => r.detached === true)).toBe(true);
+  });
+});
+
+/* Re-review C1, the copies' count (2026-12-11): a record whose positions name nothing this copy of the chapter ever
+   held (a backup opened, an import, a split, merge or duplicate) is found by its words and whole context over the
+   whole chapter. It carries `occ`: how many times that stood in the chapter when it was recorded (n) and which of
+   them it is (k). It is placed only when the chapter holds exactly n now, on the k-th; any other count: detached.
+   The refrain here repeats the words and context, not the paragraph (a repeated paragraph is never mapped by a
+   carry at all). */
+const CORE = 'Again and again the old man smiled at the dog and the boy in the yard today';
+const REF = ['Opening words of the chapter.', `First time: ${CORE}.`, `Second time, ${CORE}, once more.`, 'Closing words of the chapter.'].join('\n\n');
+const ONE = ['Opening words of the chapter.', `First time: ${CORE}.`, 'Closing words of the chapter.'].join('\n\n');
+
+function bookWith(content: string): Y.Doc {
+  const f = structuredClone(fixtures('real').find((x) => x.name === 'real/salt-road-standalone')!.book) as Rec;
+  const base = { kind: 'body', type: 'chapter', subtitle: '', included: true, scenes: [] };
+  f.sections = [
+    { ...base, id: 'ch1', title: 'Chapter 1', number: '1', content },
+    { ...base, id: 'ch2', title: 'Chapter 2', number: '2', content: 'Another chapter here.' },
+  ];
+  return importBook(f).ydoc;
+}
+const keyOf = (ydoc: Y.Doc, id: string) => sectionKeys(ydoc).find((x) => String((sectionByKey(ydoc, x) as unknown as Y.Map<unknown>).get('id')) === id)!;
+/** An editor on the book's own body of section `id`, as the studio has it. */
+function mountOn(ydoc: Y.Doc, id: string) {
+  const k = keyOf(ydoc, id);
+  return mountChapter('', { body: bodyDoc(ydoc, k)!, spine: ydoc, sec: sectionByKey(ydoc, k) as unknown as Y.Map<unknown> });
+}
+/** The book through a backup file and back (backupJson, parseBackup, opened as a new book): every body written anew,
+ *  so the records' positions name nothing in it. */
+const throughBackup = (ydoc: Y.Doc): Y.Doc => importBook(parseBackup(backupJson(exportBook(ydoc)))!).ydoc;
+const sectionsOf = (ydoc: Y.Doc) => exportBook(ydoc).sections as Rec[];
+const recsOf = (s: Rec) => (s.revisions as Rec[] | undefined) ?? [];
+/** REF with the `n`-th "smiled" (0-based) as `w`. */
+const nthReplaced = (text: string, n: number, w: string) => {
+  let at = -1;
+  for (let i = 0; i <= n; i++) at = text.indexOf('smiled', at + 1);
+  return text.slice(0, at) + w + text.slice(at + 'smiled'.length);
+};
+/** A suggestion "XX" for the `n`-th "smiled" of ch1, made in an editor on the book's body. */
+async function suggestOn(ydoc: Y.Doc, n: number) {
+  const ch = mountOn(ydoc, 'ch1');
+  ch.setMode('suggest');
+  sel(ch.ed, nth(ch.ed, 'smiled', n), nth(ch.ed, 'smiled', n, 6));
+  await type(ch.ed, 'XX');
+  await tick();
+  return ch;
+}
+const chop = (ydoc: Y.Doc, op: 'split' | 'merge' | 'duplicate', cutBefore: string) => {
+  const env = { c, ydoc, t: (s: string) => s, activeId: 'ch1' };
+  const content = String(sectionsOf(ydoc)[0]!.content);
+  return op === 'split' ? chopSplit(env, 'ch1', content.indexOf(cutBefore)) : op === 'merge' ? chopMerge(env, 'ch1') : chopDuplicate(env, 'ch1');
+};
+
+describe('the copies\' count: a record its positions cannot place is placed only on its own copy, of as many as there were (re-review C1, occ)', () => {
+  it('a refrain, the suggested copy rewritten, then a backup round trip: detached, the other copy untouched', async () => {
+    const ydoc = bookWith(REF);
+    const ch = await suggestOn(ydoc, 0);
+    ch.setMode('write');
+    sel(ch.ed, nth(ch.ed, 'smiled', 0), nth(ch.ed, 'smiled', 0, 6));
+    await type(ch.ed, 'beamed');
+    await tick();
+    cleanupChapters();
+    const next = nthReplaced(REF, 0, 'beamed');
+    const y2 = throughBackup(ydoc);
+    expect(String(sectionsOf(y2)[0]!.content)).toBe(next);
+    const back = mountOn(y2, 'ch1');
+    back.setMode('suggest');
+    await drawnIsAccepted(back, { accepted: 0 });
+    expect(back.text()).toBe(next);
+  });
+
+  for (const op of ['split', 'merge', 'duplicate'] as const) {
+    it(`the same, then a ${op}: detached, never carried onto the other copy`, async () => {
+      const ydoc = bookWith(REF);
+      const ch = await suggestOn(ydoc, 0);
+      ch.setMode('write');
+      sel(ch.ed, nth(ch.ed, 'smiled', 0), nth(ch.ed, 'smiled', 0, 6));
+      await type(ch.ed, 'beamed');
+      await tick();
+      cleanupChapters();
+      const y2 = throughBackup(ydoc);
+      expect(chop(y2, op, 'Second time'), op).not.toBeNull();
+      const all = sectionsOf(y2).flatMap((s) => recsOf(s).map((r) => ({ s: String(s.id), r })));
+      const recs = op === 'duplicate' ? all.filter(({ s }) => s !== 'ch1') : all;
+      expect(recs.length, op).toBe(1);
+      expect(recs[0]!.r.detached, `${op}: ${JSON.stringify(recs.map(({ s, r }) => [s, r.detached]))}`).toBe(true);
+    });
+  }
+
+  it('a refrain where nothing was rewritten: after a backup round trip it is placed on its own copy (the second), drawn where Accept applies it', async () => {
+    const ydoc = bookWith(REF);
+    await suggestOn(ydoc, 1);
+    cleanupChapters();
+    const back = mountOn(throughBackup(ydoc), 'ch1');
+    back.setMode('suggest');
+    await drawnIsAccepted(back, { accepted: 1, word: 'smiled', proposed: 'XX' });
+    expect(back.text()).toBe(nthReplaced(REF, 1, 'XX'));
+  });
+
+  for (const via of ['in the session', 'after a backup round trip'] as const)
+    for (const op of ['split', 'merge', 'duplicate'] as const) {
+      it(`a refrain where nothing was rewritten, a ${op} ${via}: carried to its own copy, drawn where Accept applies it`, async () => {
+        let ydoc = bookWith(REF);
+        await suggestOn(ydoc, 1);
+        cleanupChapters();
+        if (via !== 'in the session') ydoc = throughBackup(ydoc);
+        // the split's cut after both copies: the first part holds both, and the suggestion is still the second of two
+        expect(chop(ydoc, op, 'Closing words'), op).not.toBeNull();
+        const holding = sectionsOf(ydoc).filter((s) => recsOf(s).length && !(op === 'duplicate' && s.id === 'ch1'));
+        expect(holding.length, op).toBe(1);
+        const s = holding[0]!;
+        expect(recsOf(s).map((r) => r.detached === true), op).toEqual([false]);
+        expect(recsOf(s)[0]!.occ, op).toEqual({ n: 2, k: 1 });
+        const ch = mountOn(ydoc, String(s.id));
+        ch.setMode('suggest');
+        const before = ch.text();
+        await drawnIsAccepted(ch, { accepted: 1, word: 'smiled', proposed: 'XX' });
+        expect(ch.text()).toBe(nthReplaced(before, 1, 'XX'));
+      });
+    }
+
+  it('another copy added after the record, then a backup round trip: two where it was made on one, so detached', async () => {
+    const ydoc = bookWith(ONE);
+    const ch = await suggestOn(ydoc, 0);
+    ch.setMode('write');
+    applyTextEdit(ch.ed, { text: editorText(ch.ed).text.replace('Closing words', `Second time, ${CORE}, once more.\n\nClosing words`), start: 0, end: 0 });
+    await tick();
+    cleanupChapters();
+    const y2 = throughBackup(ydoc);
+    expect(String(sectionsOf(y2)[0]!.content)).toBe(REF);
+    const back = mountOn(y2, 'ch1');
+    back.setMode('suggest');
+    await drawnIsAccepted(back, { accepted: 0 });
+    expect(back.text()).toBe(REF);
   });
 });
