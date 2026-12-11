@@ -519,7 +519,7 @@ export function splitChapterNotes(oldText: string, cut: number, text1: string, t
     }
   };
   place(notesOf(comments), 'comments');
-  // suggestions in the new form go by their words and context (carry.ts); the old offset form as comments do
+  // suggestions in the new form are placed where they were and mapped block by block (carry.ts); the old offset form as comments do
   const revs = notesOf(revisions);
   place(revs.filter((r) => !isNewFormSuggestion(r)), 'revisions');
   const s = splitSuggestions(oldText, cut, text1, text2, revs.filter(isNewFormSuggestion), body);
@@ -560,7 +560,7 @@ export function mergeChapterNotes(
     return b.map((n) => (isRec(n) && typeof n.id === 'string' && seen.has(n.id) ? { ...n, id: makeEditorialId(prefix) } : n));
   };
   const ca = move(notesOf(first.comments), textA, 0);
-  // suggestions in the new form go by their words and context (carry.ts); the old offset form as comments do
+  // suggestions in the new form are placed where they were and mapped block by block (carry.ts); the old offset form as comments do
   const nA = notesOf(first.revisions), nB = notesOf(second.revisions);
   const m = mergeSuggestions(textA, textB, joined, nA.filter(isNewFormSuggestion), nB.filter(isNewFormSuggestion), bodies.a, bodies.b);
   const ra = [...move(nA.filter((r) => !isNewFormSuggestion(r)), textA, 0), ...m.a];

@@ -5,6 +5,7 @@ import { acceptSuggestions } from '../src/revision/accept';
 import { placedSuggestions, suggestDecoStats } from '../src/revision/plugin';
 import { cleanupChapters, key, mountChapter, posOf, tick, type } from './suggest-harness';
 import { stubLayout } from './caret-pair';
+import { ghostKey, ghostPlugin, insertGhost, showGhost } from '../src/aris/ghost';
 
 /* BEUK:suggest, step 4 (design: "Showing it"). The decorations are placed from the records and mapped through
    transactions: typing costs no full re-placing however many suggestions are open (counted: suggestDecoStats.full is
@@ -121,5 +122,23 @@ describe('a join is shown', () => {
     expect(c.revisions()).toHaveLength(1);
     expect(c.ed.view.dom.querySelector('.ms-rev-pilcrow')?.textContent).toBe('¶');
     expect(c.text()).toBe('First para.\n\nSecond para.');
+  });
+});
+
+describe("the assistant's proposal inserted in Suggest mode (review m5)", () => {
+  it('is one suggestion and the proposal goes: a second Insert finds none', async () => {
+    const TWO = ['First para.', 'Second para.'].join('\n\n');
+    const c = mountChapter(TWO);
+    c.ed.registerPlugin(ghostPlugin(c.ed));
+    c.setMode('suggest');
+    showGhost(c.ed, posOf(c.ed, 'para', 4), ' Added words.', () => undefined);
+    expect(ghostKey.getState(c.ed.state)).not.toBeNull();
+    expect(insertGhost(c.ed, ' Added words.')).not.toBeNull();
+    await tick();
+    expect(c.text()).toBe(TWO);
+    expect(c.revisions().map((r) => r.proposed)).toEqual([' Added words.']);
+    expect(ghostKey.getState(c.ed.state)).toBeNull();
+    expect(insertGhost(c.ed, ' Added words.')).toBeNull();
+    expect(c.revisions()).toHaveLength(1);
   });
 });

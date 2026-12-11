@@ -8,7 +8,8 @@ import { placedEdit } from './record';
 import { applyEdits, plainIndex, type Edit, type PlainIndex, type YPlace } from './suggest';
 
 /* BEUK:suggest — Accept and its Undo (design: "Accept"). Accept places each suggestion (its relative positions, checked
-   against its deleted text, else the rescue by context), then dispatches ONE real ProseMirror transaction that replaces
+   holding exactly its deleted words, else detached; only positions that name nothing are searched for, by its words
+   and whole context, once: suggest.ts placeSuggestion), then dispatches ONE real ProseMirror transaction that replaces
    each range with its slice, in document order, each mapped through the ones before (applyEdits): exactly the change
    the writer would have made in Write mode. The transaction goes into the editor's undo as its own step
    (stopCapturing either side), and the records it took are hung on that step: undoing it puts the words back (Yjs)

@@ -27,11 +27,12 @@ import type { WriteMode } from './state';
      that leaves the book's text as it was;
    - refused with a word to the writer (onRefuse): a change of form only (Bold, Italic, a link, a heading, a list), and
      undo or redo, unless the step they would undo is an Accept (accept.ts);
-   - an IME composes in the view, undisturbed, kept out of the undo; when it ends, its net change is put back and
-     recorded as one suggestion.
+   - an IME composes in the view, undisturbed, kept out of the undo; when it ends, this editor's own composing is
+     undone in Yjs (endComposition: never another tab's words) and its net change recorded as one suggestion.
    Suggestions are drawn by their own plugin: placed from their records when the records change (one by one: only
    the record that changed is placed again) or when the chapter arrives from Yjs (all, since Yjs replaces whole blocks),
-   and mapped through every other edit. An insertion is a widget showing its words with their marks, drawn before the
+   and mapped through every other edit that does not touch them; one a local edit touches is placed again from Yjs on
+   the next turn, as Accept places it (never a mapped guess). An insertion is a widget showing its words with their marks, drawn before the
    caret; clicking it never takes focus. A deletion is struck. */
 
 export type EditorialPluginConfig = {
