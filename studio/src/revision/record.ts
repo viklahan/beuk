@@ -1,0 +1,265 @@
+import type { Node as PMNode, Schema } from '@tiptap/pm/model';
+import { Fragment, Mark, Slice } from '@tiptap/pm/model';
+import { ReplaceStep, Transform } from '@tiptap/pm/transform';
+import { makeEditorialId } from './model';
+import {
+  absOf,
+  applyEdits,
+  contextAround,
+  plainBetween,
+  placeSuggestion,
+  relOf,
+  sliceFromJSON,
+  sliceToJSON,
+  type Edit,
+  type Placed,
+  type PlainIndex,
+  type YPlace,
+} from './suggest';
+
+/* BEUK:suggest — making and growing suggestions from the editor's own changes (plugin.ts stops the change and hands
+   its edits here). The merge rules (the design left them to the builder; docs/ENGINEERING.md, "Suggest mode"):
+   - one insertion (typing, a paste, Enter's "\n") at either end of the suggestion this editor made or grew last, by
+     this author, still placed, goes onto the end of that suggestion's words (typed after a deletion it makes the
+     deletion a replacement, as typing after Backspace does in Write mode);
+   - one deletion next to (or overlapping) that suggestion widens its range; one wholly inside a pending deletion
+     changes nothing;
+   - Backspace straight after a pending insertion takes its last character back (shrink), never the writer's own;
+   - anything else is a new suggestion per edit (a drag-move: a deletion and an insertion, each its own).
+   Every merge is checked: the merged suggestion, applied alone, must give exactly what applying the two would. When it
+   does not, the edit is its own suggestion. */
+
+type Rec = Record<string, unknown>;
+
+/** Where the suggestions live: the section's raw records (model.ts readRawRevisions / writeRawRevisions). */
+export type SuggestStore = {
+  author: string;
+  read: () => Rec[];
+  write: (fn: (list: Rec[]) => Rec[]) => void;
+};
+
+/** The suggestion this editor made or grew last, as placed in the document it was made against. */
+export type LastSuggestion = { id: string; from: number; to: number };
+
+export type RecordResult = { id: string; caret: number } | null;
+
+const now = () => new Date().toISOString();
+
+/** A new record for `e` in `doc`. */
+function newRecord(doc: PMNode, place: YPlace, e: Edit, author: string): Rec {
+  const t = now();
+  return {
+    id: makeEditorialId('sug'),
+    author,
+    createdAt: t,
+    updatedAt: t,
+    from: relOf(place, e.from),
+    to: e.to === e.from ? relOf(place, e.from) : relOf(place, e.to),
+    slice: sliceToJSON(e.slice),
+    deleted: plainBetween(doc, e.from, e.to),
+    context: contextAround(doc, e.from, e.to),
+  };
+}
+
+/** `r`'s range and slice where it is now in `doc` (null: not placed, or its slice does not read in this schema). */
+export function placedEdit(doc: PMNode, schema: Schema, place: YPlace, r: Rec, index?: () => PlainIndex): (Edit & Placed) | null {
+  if (r.detached === true || typeof r.deleted !== 'string' || typeof r.context !== 'object' || r.context === null) return null;
+  const slice = sliceFromJSON(schema, (r.slice ?? null) as never);
+  if (!slice) return null;
+  const ctx = r.context as Rec;
+  const p = placeSuggestion(
+    doc,
+    { deleted: r.deleted, context: { before: String(ctx.before ?? ''), after: String(ctx.after ?? '') } },
+    { from: absOf(place, (r.from ?? null) as never), to: absOf(place, (r.to ?? null) as never) },
+    index,
+  );
+  return p ? { ...p, slice } : null;
+}
+
+/** The record `r` (placed at [from, to] in `doc`) with its words now `slice` and its range [nf, nt]. */
+function grown(doc: PMNode, place: YPlace, r: Rec, at: { from: number; to: number }, nf: number, nt: number, slice: Slice): Rec {
+  const out: Rec = { ...r, updatedAt: now(), slice: sliceToJSON(slice) };
+  if (nf !== at.from || nt !== at.to) {
+    out.from = relOf(place, nf);
+    out.to = nt === nf ? out.from : relOf(place, nt);
+    out.deleted = plainBetween(doc, nf, nt);
+    out.context = contextAround(doc, nf, nt);
+  }
+  return out;
+}
+
+/** `doc` with `edits` applied (null when one does not apply). */
+function applied(doc: PMNode, edits: Edit[]): PMNode | null {
+  try {
+    const t = new Transform(doc);
+    return applyEdits(t, edits).length === edits.length ? t.doc : null;
+  } catch {
+    return null;
+  }
+}
+
+const same = (a: PMNode | null, b: PMNode | null): boolean => !!a && !!b && a.eq(b);
+
+/** `s`'s words with `add` put on their end (s replaces [from, to] of doc). Null when the result is not exactly the two
+ *  applied one after the other. */
+function append(doc: PMNode, s: Edit, add: Slice, at: number): Slice | null {
+  try {
+    const st1 = new ReplaceStep(s.from, s.to, s.slice);
+    const r1 = st1.apply(doc);
+    if (!r1.doc) return null;
+    const end = st1.getMap().map(s.to, 1);
+    const st2 = new ReplaceStep(end, end, typedOn(add, doc.resolve(at).marks(), r1.doc.resolve(end).marks()));
+    const r2 = st2.apply(r1.doc);
+    if (!r2.doc) return null;
+    const end2 = st2.getMap().map(end, 1);
+    const merged = r2.doc.slice(s.from, end2);
+    return doc.replace(s.from, s.to, merged).eq(r2.doc) ? merged : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Typed text takes the marks at the caret (ProseMirror's insertText). The editor's caret is in the writer's words,
+ *  where Write mode's caret would be after the suggestion's own words: text typed there, marked as the real caret's
+ *  place is (`real`), is marked as the place after the suggestion's words is (`virtual`) — what typing it in Write mode
+ *  gives. Anything else (a paste, a drop: its own marks) is kept as it is. */
+function typedOn(add: Slice, real: readonly Mark[], virtual: readonly Mark[]): Slice {
+  if (add.openStart !== 0 || add.openEnd !== 0 || !add.content.childCount) return add;
+  let typed = true;
+  add.content.forEach((n) => {
+    if (!n.isText || !Mark.sameSet(n.marks, real)) typed = false;
+  });
+  if (!typed || Mark.sameSet(real, virtual)) return add;
+  const kids: PMNode[] = [];
+  add.content.forEach((n) => void kids.push(n.mark(virtual)));
+  return new Slice(Fragment.from(kids), 0, 0);
+}
+
+/** `s`'s words less their last character (or picture, or block break). Null when there is nothing to take back or the
+ *  result does not check. */
+export function shrink(doc: PMNode, s: Edit): Slice | null {
+  if (s.slice.size === 0) return null;
+  try {
+    const st1 = new ReplaceStep(s.from, s.to, s.slice);
+    const r1 = st1.apply(doc);
+    if (!r1.doc) return null;
+    const v = r1.doc;
+    const end = st1.getMap().map(s.to, 1);
+    if (end <= s.from) return null;
+    const $e = v.resolve(end);
+    const before = $e.nodeBefore;
+    let cut: number;
+    if (before?.isText) {
+      const t = before.text!;
+      const last = t.charCodeAt(t.length - 1);
+      cut = last >= 0xdc00 && last <= 0xdfff && t.length > 1 ? 2 : 1;
+    } else if (before) cut = before.nodeSize;
+    else cut = 2; // at a block's start: the break before it (a join)
+    const from = end - cut;
+    if (from < s.from) return null;
+    const st2 = new ReplaceStep(from, end, Slice.empty);
+    const r2 = st2.apply(v);
+    if (!r2.doc) return null;
+    const end2 = st2.getMap().map(end, -1);
+    const merged = r2.doc.slice(s.from, end2);
+    return doc.replace(s.from, s.to, merged).eq(r2.doc) ? merged : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Record `edits` (positions in `doc`) as suggestions in `store`, merging per the rules above. `backward`: the edit was
+ *  a deletion toward the caret's start (Backspace), so the caret goes to its start. Returns the suggestion made or grown
+ *  and where the caret goes (null when nothing was written). */
+export function recordEdits(
+  doc: PMNode,
+  schema: Schema,
+  place: YPlace,
+  store: SuggestStore,
+  edits: Edit[],
+  last: LastSuggestion | null,
+  backward: boolean,
+): RecordResult {
+  if (!edits.length) return null;
+  const list = store.read();
+  if (edits.length === 1) {
+    const e = edits[0]!;
+    const merged = last ? mergeInto(doc, schema, place, store, list, last, e, backward) : null;
+    if (merged) return merged;
+  }
+  const made = edits.map((e) => newRecord(doc, place, e, store.author));
+  store.write((cur) => [...cur, ...made]);
+  const e = edits[edits.length - 1]!;
+  const caret = e.slice.size > 0 ? e.to : backward ? e.from : e.to;
+  return { id: String(made[made.length - 1]!.id), caret };
+}
+
+function mergeInto(
+  doc: PMNode,
+  schema: Schema,
+  place: YPlace,
+  store: SuggestStore,
+  list: Rec[],
+  last: LastSuggestion,
+  e: Edit,
+  backward: boolean,
+): RecordResult {
+  const r = list.find((x) => x.id === last.id);
+  if (!r || r.author !== store.author || r.detached === true) return null;
+  const at = placedEdit(doc, schema, place, r);
+  // where Yjs and the rescue put it must be where this editor last saw it (else it moved: a new suggestion is safer)
+  if (!at || at.from !== last.from || at.to !== last.to) return null;
+  const write = (next: Rec | null) =>
+    store.write((cur) => (next ? cur.map((x) => (x.id === r.id ? next : x)) : cur.filter((x) => x.id !== r.id)));
+
+  // an insertion at either end: onto the end of its words
+  if (e.from === e.to && e.slice.size > 0 && (e.from === at.to || e.from === at.from)) {
+    // at the start of a replacement whose words are already written, the insertion would go before those words: its
+    // own suggestion. At the start of a pending deletion (after Backspace) or its end (after Delete) it is what typing
+    // there after deleting is in Write mode: the range's replacement.
+    if (e.from === at.from && at.from !== at.to && at.slice.size > 0) return null;
+    const slice = append(doc, at, e.slice, e.from);
+    if (!slice) return null;
+    write(grown(doc, place, r, at, at.from, at.to, slice));
+    return { id: String(r.id), caret: at.to };
+  }
+
+  // a deletion next to it, or overlapping it: one wider range, its words kept
+  if (e.slice.size === 0 && e.to > e.from) {
+    if (e.from >= at.from && e.to <= at.to) return { id: String(r.id), caret: backward ? at.from : at.to };
+    const touches = e.to >= at.from && e.from <= at.to;
+    if (!touches) return null;
+    const nf = Math.min(e.from, at.from);
+    const nt = Math.max(e.to, at.to);
+    // only when the wider range does what the two do (an overlap has no "two": the struck words simply widen)
+    const overlap = e.to > at.from && e.from < at.to;
+    if (!overlap) {
+      const both = applied(doc, [{ from: at.from, to: at.to, slice: at.slice }, e]);
+      const one = applied(doc, [{ from: nf, to: nt, slice: at.slice }]);
+      if (!same(both, one)) return null;
+    }
+    write(grown(doc, place, r, at, nf, nt, at.slice));
+    return { id: String(r.id), caret: backward ? nf : nt };
+  }
+  return null;
+}
+
+/** Backspace with the caret straight after the suggestion this editor made last (its words drawn just before the
+ *  caret): take back its last character. Returns the caret, or null when this is not that case (the writer's own
+ *  character is then suggested for deletion as usual). */
+export function shrinkLast(doc: PMNode, schema: Schema, place: YPlace, store: SuggestStore, last: LastSuggestion | null, caret: number): RecordResult {
+  if (!last || caret !== last.to) return null;
+  const list = store.read();
+  const r = list.find((x) => x.id === last.id);
+  if (!r || r.author !== store.author || r.detached === true) return null;
+  const at = placedEdit(doc, schema, place, r);
+  if (!at || at.from !== last.from || at.to !== last.to || at.slice.size === 0) return null;
+  const slice = shrink(doc, at);
+  if (!slice) return null;
+  if (slice.size === 0 && at.from === at.to) {
+    store.write((cur) => cur.filter((x) => x.id !== r.id));
+    return { id: String(r.id), caret: at.from };
+  }
+  store.write((cur) => cur.map((x) => (x.id === r.id ? grown(doc, place, r, at, at.from, at.to, slice) : x)));
+  return { id: String(r.id), caret: at.to };
+}

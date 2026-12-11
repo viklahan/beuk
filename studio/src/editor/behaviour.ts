@@ -7,7 +7,7 @@ import { LINE_BLOCKS, canApplyMark, normalizeBlock } from '@book/editor/index.js
 import { markToBook, toBook, toEditor } from './bridge';
 import { poemPlugin, poemState } from './poem';
 import { trackingGuardPlugin } from './tracking';
-import { editorialDecorationsPlugin, editorialRevisionPlugin } from '../revision/plugin';
+import { editorialDecorationsPlugin, editorialRevisionPlugin, suggestDecorationsPlugin } from '../revision/plugin';
 
 /* How the book's text behaves in the editor (Part B's contract):
 
@@ -329,5 +329,5 @@ export const BookBehaviour = Extension.create<BehaviourOptions>({
       'Mod-i': () => toggleBookMark(this.editor, 'em', this.options.onRefuse) || true,
     };
   },
-  addProseMirrorPlugins: () => [normalizePlugin(), breakMarkPlugin(), poemPlugin(), trackingGuardPlugin(), editorialRevisionPlugin(), editorialDecorationsPlugin()],
+  addProseMirrorPlugins: () => [normalizePlugin(), breakMarkPlugin(), poemPlugin(), trackingGuardPlugin(), editorialRevisionPlugin(), editorialDecorationsPlugin(), suggestDecorationsPlugin()],
 });

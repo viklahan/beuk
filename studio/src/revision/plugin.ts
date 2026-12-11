@@ -1,92 +1,56 @@
 import type { Editor } from '@tiptap/core';
-import type { Node as PMNode } from '@tiptap/pm/model';
-import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
+import { DOMSerializer, Fragment, Slice, type Node as PMNode, type Schema } from '@tiptap/pm/model';
+import { Plugin, PluginKey, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import { ySyncPluginKey } from '@tiptap/y-tiptap';
-import { posToTextOffset, textOffsetToPos, toText } from '@book/editor/index.js';
+import { textOffsetToPos, toText } from '@book/editor/index.js';
 import { toBook } from '../editor/bridge';
 import { REVISION_PASS_META, resolveAnchor, type AuthorComment, type TextSuggestion } from './model';
+import { revisionStepNext, yPlaceOf } from './accept';
+import { placedEdit, recordEdits, shrinkLast, type LastSuggestion, type SuggestStore } from './record';
+import { changesWords, diffEdit, editsOf, plainIndex, type Edit, type PlainIndex } from './suggest';
 import type { WriteMode } from './state';
 
-/* ProseMirror Editorial Revision Plugin:
-   - Draws live inline amber highlights for unresolved author comments.
-   - Draws live inline strikethroughs + proposed-text widgets for open suggestions.
-   - When WriteMode === 'suggest', intercepts typing, Backspace/Delete, Enter, and
-     plain-text Paste so edits are captured as non-destructive suggestions instead of
-     mutating the underlying chapter prose.
-   - Clicks on any decorated highlight/redline focus the matching revision item.
+/* The Editorial Revision plugins.
 
-   SUGGEST MODE'S GUARD (fix pass, 2026-12-10): the handlers above catch the usual keys; every other way into the text
-   is caught where they all meet, the transaction (filterTransaction). In Suggest mode a transaction that changes the
-   document is
-   - let through when it is the revision studio's own edit (REVISION_PASS_META: Accept, Accept all, an IME's words
-     put back), when it comes from Yjs (ySyncPluginKey: another tab, the book arriving; refusing it would
-     part the editor from the book), or when the book's text reads the same after it (toText: the editor's own
-     normalizing);
-   - turned into a suggestion when it changes the words (a cut, a drop, a paste with no plain text, the toolbar's text
-     tools through applyTextEdit, anything typed that slipped past handleTextInput): the net change, as the writer's
-     words before and after, in 1.0's text offsets, exactly as a typed edit is;
-   - refused, with a word to the writer (onRefuse), when the words stay and only their form changes (Bold, Italic, a
-     link, a heading, a list, a picture);
-   - and while an IME is composing it is let through untouched (blocking mid-composition would break the IME): the
-     document as it was when the composition began is kept, and when the composition ends the net change is taken
-     back and made a suggestion.
-   Undo and redo (Ctrl/Cmd+Z, Ctrl/Cmd+Y, Ctrl/Cmd+Shift+Z) are refused in Suggest mode with the same word: Yjs's
-   undo changes the book before the editor sees it, so it cannot be caught as a transaction. */
+   Comments: amber highlights, built from the comments' anchors (1.0 text offsets) when the comments change or the
+   chapter arrives from Yjs, mapped through every other edit.
 
-export type SuggestEvent = {
-  start: number;
-  end: number;
-  proposed: string;
-  backspace?: boolean;
-};
+   Suggest mode (BEUK:suggest, design 2026-12-11, approach B): a transaction that would change the chapter is stopped
+   before it is dispatched (filterTransaction) and what it would have done is recorded as suggestions (record.ts):
+   - its replace steps, each as an edit of the document as it stands (a drag-move: a deletion and an insertion), or its
+     net change as one edit; each checked to give exactly what the transaction gives;
+   - let through: the revision studio's own edits (REVISION_PASS_META: Accept, and putting back what an IME wrote),
+     what Yjs brings (ySyncPluginKey: another tab, an undo, the book arriving), a transaction appended to one that was
+     let through or that changed nothing (the editor's own normalising when the caret leaves a block), and a change
+     that leaves the book's text as it was;
+   - refused with a word to the writer (onRefuse): a change of form only (Bold, Italic, a link, a heading, a list), and
+     undo or redo, unless the step they would undo is an Accept (accept.ts);
+   - an IME composes in the view, undisturbed, kept out of the undo; when it ends, its net change is put back and
+     recorded as one suggestion.
+   Suggestions are drawn by their own plugin: placed from their records when the records change (one by one: only
+   the record that changed is placed again) or when the chapter arrives from Yjs (all, since Yjs replaces whole blocks),
+   and mapped through every other edit. An insertion is a widget showing its words with their marks, drawn before the
+   caret; clicking it never takes focus. A deletion is struck. */
 
 export type EditorialPluginConfig = {
   mode: WriteMode;
   comments: AuthorComment[];
   revisions: TextSuggestion[];
   activeId: string | null;
-  onSuggest?: (ev: SuggestEvent) => void;
+  /** Where Suggest mode writes (null: Suggest mode records nothing: the editor is not on a section). */
+  store?: SuggestStore | null;
   onFocusItem?: (id: string) => void;
   /** Suggest mode refused a change of form, or an undo: tell the writer (a toast in the interface's words). */
   onRefuse?: () => void;
 };
 
-/** What a change from `a` to `b` is, to Suggest mode: the same book text, a change of form only, or a change of words
- *  (as a suggestion: 1.0 text offsets in `a`, and the plain words that take their place). */
-type Verdict = { kind: 'same' } | { kind: 'form' } | { kind: 'words'; ev: SuggestEvent };
-
-const plainOf = (doc: PMNode): string => doc.textBetween(0, doc.content.size, '\n', '\n');
-
-export function suggestVerdict(a: PMNode, b: PMNode): Verdict {
-  if (a.eq(b)) return { kind: 'same' };
-  const bookA = toBook(a);
-  if (toText(bookA) === toText(toBook(b))) return { kind: 'same' };
-  if (plainOf(a) === plainOf(b)) return { kind: 'form' };
-  const start = a.content.findDiffStart(b.content);
-  const end = a.content.findDiffEnd(b.content);
-  if (start == null || end == null) return { kind: 'form' };
-  let endA = end.a;
-  let endB = end.b;
-  const overlap = start - Math.min(endA, endB);
-  if (overlap > 0) {
-    endA += overlap;
-    endB += overlap;
-  }
-  return {
-    kind: 'words',
-    ev: {
-      start: posToTextOffset(bookA, start),
-      end: posToTextOffset(bookA, Math.max(start, endA)),
-      proposed: b.textBetween(start, Math.max(start, endB), '\n', '\n'),
-    },
-  };
-}
-
-const isUndoKey = (e: KeyboardEvent): boolean => {
-  if (!(e.ctrlKey || e.metaKey) || e.altKey) return false;
+const isUndoKey = (e: KeyboardEvent): 'undo' | 'redo' | null => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return null;
   const k = e.key.toLowerCase();
-  return k === 'z' || k === 'y' || e.code === 'KeyZ' || e.code === 'KeyY';
+  if (k === 'y' || e.code === 'KeyY') return 'redo';
+  if (k === 'z' || e.code === 'KeyZ') return e.shiftKey ? 'redo' : 'undo';
+  return null;
 };
 
 const EMPTY_CFG: EditorialPluginConfig = {
@@ -98,29 +62,188 @@ const EMPTY_CFG: EditorialPluginConfig = {
 
 export const editorialPluginKey = new PluginKey<EditorialPluginConfig>('beukEditorialRevision');
 
-/** How many times the notes' highlights were built from scratch (each anchor found again in the chapter's text): the
- *  typing-cost test (revision-deco-cost) reads it. */
+/** How many times the comments' highlights were built from scratch: the typing-cost test (revision-deco-cost) reads it. */
 export const editorialDecoStats = { builds: 0 };
+/** Suggestions placed: `full` counts the times every one was placed again (the chapter from Yjs, the mode), `one` the
+ *  single records placed again because that record changed (revision-suggest-cost reads it). */
+export const suggestDecoStats = { full: 0, one: 0 };
 
 export function syncEditorialEditor(editor: Editor, cfg: EditorialPluginConfig): void {
   if (editor.isDestroyed) return;
   editor.view.dispatch(editor.state.tr.setMeta(editorialPluginKey, cfg).setMeta('addToHistory', false));
 }
 
-/** The notes' highlights, built from scratch: each open comment's and suggestion's anchor found in the chapter's
- *  text. */
-function buildEditorialDecorations(doc: PMNode, cfg: EditorialPluginConfig): DecorationSet {
-  const openComments = cfg.comments.filter((c) => !c.resolved);
-  if (openComments.length === 0 && cfg.revisions.length === 0) return DecorationSet.empty;
-  editorialDecoStats.builds += 1;
+/* ---- Recording ---- */
 
+const passed = (tr: Transaction): boolean => !!tr.getMeta(REVISION_PASS_META) || tr.getMeta(ySyncPluginKey) !== undefined;
+
+export function editorialRevisionPlugin(): Plugin<EditorialPluginConfig> {
+  let view: EditorView | null = null;
+  /** The document as it was when an IME composition began in Suggest mode (null when none is open). */
+  let composeBase: PMNode | null = null;
+  /** The suggestion this editor made or grew last (record.ts merges into it), mapped through local edits. */
+  let last: LastSuggestion | null = null;
+  const later = (fn: () => void) => queueMicrotask(fn);
+
+  /** Write `edits` of `doc` as suggestions; the caret and the focused item follow on the next turn. */
+  const record = (state: EditorState, edits: Edit[], backward: boolean): boolean => {
+    const cfg = editorialPluginKey.getState(state);
+    const place = yPlaceOf(state);
+    if (!cfg?.store || !place) return false;
+    const res = recordEdits(state.doc, state.schema, place, cfg.store, edits, last, backward);
+    if (!res) return false;
+    const doc = state.doc;
+    last = { id: res.id, ...placedNow(state, res.id, cfg.store) };
+    const { onFocusItem } = cfg;
+    later(() => {
+      const v = view;
+      if (!v || v.isDestroyed || v.state.doc !== doc) return;
+      const at = Math.max(0, Math.min(res.caret, v.state.doc.content.size));
+      v.dispatch(v.state.tr.setSelection(TextSelection.near(v.state.doc.resolve(at))).setMeta('addToHistory', false).scrollIntoView());
+      onFocusItem?.(res.id);
+    });
+    return true;
+  };
+
+  /** The composition is over: put back what it wrote, and record its net change. */
+  const endComposition = () => {
+    const v = view;
+    const base = composeBase;
+    if (!v || !base || v.composing || v.isDestroyed) return;
+    composeBase = null;
+    const cfg = editorialPluginKey.getState(v.state);
+    const cur = v.state.doc;
+    const back = diffEdit(cur, base);
+    if (!back) return;
+    const tr = v.state.tr.replace(back.from, back.to, back.slice);
+    tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(back.from, tr.doc.content.size))));
+    v.dispatch(tr.setMeta(REVISION_PASS_META, true).setMeta('addToHistory', false));
+    if (!cfg || cfg.mode !== 'suggest') return;
+    const st = v.state;
+    if (st.doc !== base && !st.doc.eq(base)) return; // something else changed meanwhile: nothing recorded blind
+    if (!changesWords(base, cur)) {
+      cfg.onRefuse?.();
+      return;
+    }
+    const e = diffEdit(st.doc, cur);
+    if (e) record(st, [e], false);
+  };
+
+  return new Plugin<EditorialPluginConfig>({
+    key: editorialPluginKey,
+    view(v) {
+      view = v;
+      return {
+        update(v2) {
+          view = v2;
+          if (composeBase && !v2.composing) later(endComposition);
+        },
+        destroy() {
+          view = null;
+          composeBase = null;
+          last = null;
+        },
+      };
+    },
+    filterTransaction(tr, state) {
+      if (!tr.docChanged) return true;
+      const cfg = editorialPluginKey.getState(state);
+      if (!cfg || cfg.mode !== 'suggest' || !cfg.store) return true;
+      if (passed(tr)) return true;
+      // a plugin's appended transaction (the normalising of a block, the spacing guard) is filtered against the state
+      // its root made, before ProseMirror marks it "appendedTransaction": it follows a root this filter let through
+      // (an Accept, Yjs, a caret move, a flush), and is the editor's own consequence of it, as in Write mode
+      if (view && state !== view.state) return true;
+      if (tr.getMeta('composition') !== undefined || view?.composing) {
+        if (!composeBase) composeBase = state.doc;
+        tr.setMeta('addToHistory', false); // the IME's interim words never enter the undo
+        return true;
+      }
+      if (!changesWords(state.doc, tr.doc)) {
+        // the same book text (the editor's own tidying) passes; a change of form is refused
+        if (toText(toBook(state.doc)) === toText(toBook(tr.doc))) return true;
+        if (cfg.onRefuse) later(cfg.onRefuse);
+        return false;
+      }
+      const edits = editsOf(state.doc, tr);
+      const sel = state.selection;
+      const backward = !!edits && edits.length === 1 && edits[0]!.slice.size === 0 && sel.empty && sel.head === edits[0]!.to;
+      if (!edits || !record(state, edits, backward)) {
+        if (cfg.onRefuse) later(cfg.onRefuse);
+      }
+      return false;
+    },
+    state: {
+      init: () => EMPTY_CFG,
+      apply(tr, prev) {
+        const meta = tr.getMeta(editorialPluginKey) as EditorialPluginConfig | undefined;
+        if (tr.docChanged && last) {
+          // Yjs replaces whole blocks: a mapped position there is a guess, so the next edit starts its own suggestion
+          if (tr.getMeta(ySyncPluginKey) !== undefined) last = null;
+          else {
+            const f = tr.mapping.mapResult(last.from, -1);
+            const t = tr.mapping.mapResult(last.to, 1);
+            last = f.deleted || t.deleted ? null : { id: last.id, from: f.pos, to: t.pos };
+          }
+        }
+        if (meta && meta.mode !== 'suggest') last = null;
+        return meta ?? prev;
+      },
+    },
+    props: {
+      handleDOMEvents: {
+        compositionend: () => {
+          // ProseMirror reads the composition's last change a moment after the event (its compose-end flush)
+          if (composeBase) setTimeout(endComposition, 40);
+          return false;
+        },
+        keydown: (v, event) => {
+          const cfg = editorialPluginKey.getState(v.state);
+          if (!cfg || cfg.mode !== 'suggest' || !cfg.store) return false;
+          const undo = isUndoKey(event);
+          if (undo) {
+            // an Accept's own step is the writer's to take back; anything else would change the words
+            if (revisionStepNext({ state: v.state }, undo)) return false;
+            event.preventDefault();
+            cfg.onRefuse?.();
+            return true;
+          }
+          if (event.key !== 'Backspace' || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return false;
+          const sel = v.state.selection;
+          const place = yPlaceOf(v.state);
+          if (!sel.empty || !place) return false;
+          const res = shrinkLast(v.state.doc, v.state.schema, place, cfg.store, last, sel.head);
+          if (!res) return false;
+          event.preventDefault();
+          last = res.caret === sel.head ? { id: res.id, ...placedNow(v.state, res.id, cfg.store) } : null;
+          if (last && last.from === -1) last = null;
+          return true;
+        },
+      },
+    },
+  });
+}
+
+/** Where the record `id` is in `state` now (from/to -1 when it is not placed). */
+function placedNow(state: EditorState, id: string, store: SuggestStore): { from: number; to: number } {
+  const place = yPlaceOf(state);
+  const r = store.read().find((x) => x.id === id);
+  const p = place && r ? placedEdit(state.doc, state.schema, place, r) : null;
+  return p ? { from: p.from, to: p.to } : { from: -1, to: -1 };
+}
+
+/* ---- Comments ---- */
+
+/** The comments' highlights, built from scratch: each open comment's anchor found in the chapter's text. */
+function buildCommentDecorations(doc: PMNode, cfg: EditorialPluginConfig): DecorationSet {
+  const openComments = cfg.comments.filter((c) => !c.resolved);
+  if (openComments.length === 0) return DecorationSet.empty;
+  editorialDecoStats.builds += 1;
   const bookDoc = toBook(doc);
   const text = toText(bookDoc);
   const maxPos = doc.content.size;
   const decos: Decoration[] = [];
-
   const clampPos = (p: number) => Math.max(0, Math.min(maxPos, p));
-
   for (const c of openComments) {
     const res = resolveAnchor(text, c.anchor);
     if (res.detached || res.end <= res.start) continue;
@@ -136,259 +259,247 @@ function buildEditorialDecorations(doc: PMNode, cfg: EditorialPluginConfig): Dec
       }),
     );
   }
-
-  for (const r of cfg.revisions) {
-    const res = resolveAnchor(text, r.anchor);
-    if (res.detached) continue;
-    const from = clampPos(textOffsetToPos(bookDoc, res.start));
-    const to = clampPos(textOffsetToPos(bookDoc, res.end));
-    const active = cfg.activeId === r.id;
-
-    if (res.end > res.start && to > from) {
-      decos.push(
-        Decoration.inline(from, to, {
-          class: 'ms-rev-del' + (active ? ' is-active' : ''),
-          'data-rev-sug': r.id,
-          'data-tip': 'next.rev.clickSuggestion',
-        }),
-      );
-    }
-
-    if (r.proposed.length > 0) {
-      const widgetPos = Math.max(from, to);
-      const id = r.id;
-      const proposedText = r.proposed;
-      decos.push(
-        Decoration.widget(
-          widgetPos,
-          () => {
-            const span = document.createElement('span');
-            span.className = 'ms-rev-ins' + (active ? ' is-active' : '');
-            span.setAttribute('data-rev-sug', id);
-            span.setAttribute('data-tip', 'next.rev.clickSuggestion');
-            span.setAttribute('role', 'button');
-            span.setAttribute('tabindex', '-1');
-            span.textContent = proposedText;
-            return span;
-          },
-          { side: 1, key: `sug:${r.id}:${r.proposed.length}:${active ? 1 : 0}` },
-        ),
-      );
-    }
-  }
-
   return decos.length ? DecorationSet.create(doc, decos) : DecorationSet.empty;
 }
 
-export function editorialRevisionPlugin(): Plugin<EditorialPluginConfig> {
-  let view: EditorView | null = null;
-  /** The document as it was when an IME composition began in Suggest mode (null when none is open). */
-  let composeBase: PMNode | null = null;
-  const later = (fn: () => void) => queueMicrotask(fn);
+const editorialDecoKey = new PluginKey<{ set: DecorationSet; key: string }>('beukEditorialDecorations');
 
-  /** The composition is over: take back what it wrote, and make it a suggestion. */
-  const endComposition = () => {
-    const v = view;
-    const base = composeBase;
-    if (!v || !base || v.composing || v.isDestroyed) return;
-    composeBase = null;
-    const cfg = editorialPluginKey.getState(v.state);
-    const cur = v.state.doc;
-    const verdict = suggestVerdict(base, cur);
-    if (verdict.kind === 'same') return;
-    const start = cur.content.findDiffStart(base.content);
-    const end = cur.content.findDiffEnd(base.content);
-    if (start != null && end != null) {
-      let endCur = end.a;
-      let endBase = end.b;
-      const overlap = start - Math.min(endCur, endBase);
-      if (overlap > 0) {
-        endCur += overlap;
-        endBase += overlap;
-      }
-      const tr = v.state.tr.replace(start, Math.max(start, endCur), base.slice(start, Math.max(start, endBase)));
-      tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(start, tr.doc.content.size))));
-      v.dispatch(tr.setMeta(REVISION_PASS_META, true));
-    }
-    if (!cfg || cfg.mode !== 'suggest') return;
-    if (verdict.kind === 'words') cfg.onSuggest?.(verdict.ev);
-    else cfg.onRefuse?.();
-  };
+/** What the comment highlights depend on, as a key: rebuilt only when it changes (a suggestion's write is not one). */
+const commentsKey = (cfg: EditorialPluginConfig): string =>
+  JSON.stringify([cfg.activeId, cfg.comments.filter((c) => !c.resolved).map((c) => [c.id, c.anchor])]);
 
-  return new Plugin<EditorialPluginConfig>({
-    key: editorialPluginKey,
-    view(v) {
-      view = v;
-      return {
-        update(v2) {
-          view = v2;
-          if (composeBase && !v2.composing) later(endComposition);
-        },
-        destroy() {
-          view = null;
-          composeBase = null;
-        },
-      };
-    },
-    filterTransaction(tr, state) {
-      if (!tr.docChanged) return true;
-      const cfg = editorialPluginKey.getState(state);
-      if (!cfg || cfg.mode !== 'suggest' || !cfg.onSuggest) return true;
-      if (tr.getMeta(REVISION_PASS_META) || tr.getMeta(ySyncPluginKey) !== undefined) return true;
-      if (tr.getMeta('composition') !== undefined || view?.composing) {
-        if (!composeBase) composeBase = state.doc;
-        return true;
-      }
-      const verdict = suggestVerdict(state.doc, tr.doc);
-      if (verdict.kind === 'same') return true;
-      const { onSuggest, onRefuse } = cfg;
-      if (verdict.kind === 'words') later(() => onSuggest(verdict.ev));
-      else if (onRefuse) later(onRefuse);
-      return false;
-    },
+/** The comments' highlights (re-review I-2, 2026-12-10). Built from scratch only when the comments change (or which one
+ *  is focused), or the chapter's content comes from Yjs (y-prosemirror replaces the blocks that changed; mapping a
+ *  highlight through a replaced block drops it), and otherwise carried through each edit by ProseMirror's mapping. */
+export function editorialDecorationsPlugin(): Plugin<{ set: DecorationSet; key: string }> {
+  return new Plugin({
+    key: editorialDecoKey,
     state: {
-      init: () => EMPTY_CFG,
-      apply(tr, prev) {
-        const meta = tr.getMeta(editorialPluginKey) as EditorialPluginConfig | undefined;
-        return meta ?? prev;
+      init: () => ({ set: DecorationSet.empty, key: '' }),
+      apply(tr, prev, old) {
+        const cfg = tr.getMeta(editorialPluginKey) as EditorialPluginConfig | undefined;
+        if (cfg) {
+          const key = commentsKey(cfg);
+          if (key === prev.key) return tr.docChanged ? { set: prev.set.map(tr.mapping, tr.doc), key } : prev;
+          return { set: buildCommentDecorations(tr.doc, cfg), key };
+        }
+        if (!tr.docChanged) return prev;
+        if (tr.getMeta(ySyncPluginKey) !== undefined) return { set: buildCommentDecorations(tr.doc, editorialPluginKey.getState(old) ?? EMPTY_CFG), key: prev.key };
+        return { set: prev.set.map(tr.mapping, tr.doc), key: prev.key };
       },
     },
     props: {
-      handleClick(view, _pos, event) {
-        const cfg = editorialPluginKey.getState(view.state);
-        if (!cfg?.onFocusItem) return false;
-        const target = event.target as HTMLElement | null;
-        if (!target) return false;
-        const el = target.closest<HTMLElement>('[data-rev-sug], [data-rev-comment]');
-        if (!el) return false;
-        const id = el.getAttribute('data-rev-sug') || el.getAttribute('data-rev-comment');
-        if (id) {
-          cfg.onFocusItem(id);
-          return false;
-        }
-        return false;
-      },
-
-      handleDOMEvents: {
-        compositionend: () => {
-          // ProseMirror reads the composition's last change a moment after the event (its compose-end flush)
-          if (composeBase) setTimeout(endComposition, 40);
-          return false;
-        },
-        keydown: (v, event) => {
-          const cfg = editorialPluginKey.getState(v.state);
-          if (!cfg || cfg.mode !== 'suggest' || !cfg.onSuggest || !isUndoKey(event)) return false;
-          event.preventDefault();
-          cfg.onRefuse?.();
-          return true;
-        },
-      },
-
-      handleTextInput(view, from, to, text) {
-        const cfg = editorialPluginKey.getState(view.state);
-        if (!cfg || cfg.mode !== 'suggest' || !cfg.onSuggest) return false;
-        if (view.composing) return false; // an IME's words: taken whole when the composition ends (the guard above)
-        const bookDoc = toBook(view.state.doc);
-        const start = posToTextOffset(bookDoc, from);
-        const end = posToTextOffset(bookDoc, to);
-        cfg.onSuggest({ start, end, proposed: text });
-        return true;
-      },
-
-      handlePaste(view, event) {
-        const cfg = editorialPluginKey.getState(view.state);
-        if (!cfg || cfg.mode !== 'suggest' || !cfg.onSuggest) return false;
-        const plain = event.clipboardData?.getData('text/plain');
-        if (!plain) return false;
-        event.preventDefault();
-        const bookDoc = toBook(view.state.doc);
-        const { from, to } = view.state.selection;
-        cfg.onSuggest({
-          start: posToTextOffset(bookDoc, from),
-          end: posToTextOffset(bookDoc, to),
-          proposed: plain.replace(/\r\n?/g, '\n'),
-        });
-        return true;
-      },
-
-      handleKeyDown(view, event) {
-        const cfg = editorialPluginKey.getState(view.state);
-        if (!cfg || cfg.mode !== 'suggest' || !cfg.onSuggest) return false;
-        if (event.ctrlKey || event.metaKey || event.altKey) return false;
-
-        if (event.key === 'Backspace' || event.key === 'Delete') {
-          event.preventDefault();
-          const bookDoc = toBook(view.state.doc);
-          const fullText = toText(bookDoc);
-          const { from, to } = view.state.selection;
-          let start = posToTextOffset(bookDoc, from);
-          let end = posToTextOffset(bookDoc, to);
-          if (start === end) {
-            // If Backspace hits right after an active insertion suggestion, let model trim proposed text first
-            if (event.key === 'Backspace') {
-              const hasActiveInsAtCaret = cfg.activeId && cfg.revisions.some((r) => {
-                if (r.id !== cfg.activeId || r.proposed.length === 0) return false;
-                const res = resolveAnchor(fullText, r.anchor);
-                return !res.detached && res.end === start;
-              });
-              if (hasActiveInsAtCaret) {
-                cfg.onSuggest({ start, end, proposed: '', backspace: true });
-                return true;
-              }
-              if (start === 0) return true;
-              start = start - 1;
-            } else {
-              if (end >= fullText.length) return true;
-              end = end + 1;
-            }
-          }
-          cfg.onSuggest({ start, end, proposed: '' });
-          return true;
-        }
-
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          const bookDoc = toBook(view.state.doc);
-          const { from, to } = view.state.selection;
-          cfg.onSuggest({
-            start: posToTextOffset(bookDoc, from),
-            end: posToTextOffset(bookDoc, to),
-            proposed: '\n',
-          });
-          return true;
-        }
-
-        return false;
-      },
+      decorations: (state) => editorialDecoKey.getState(state)?.set,
     },
   });
 }
 
-const editorialDecoKey = new PluginKey<DecorationSet>('beukEditorialDecorations');
+/* ---- Suggestions ---- */
 
-/** The notes' highlights (re-review I-2, 2026-12-10). Built from scratch only when
- *  - the notes change (syncEditorialEditor's config: a note added, answered, resolved, deleted, focused, the mode), or
- *  - the chapter's content comes from Yjs (ySyncPluginKey: the chapter opening, another tab's edit, an undo or redo,
- *    which Yjs makes and y-prosemirror lays into the editor by replacing the blocks that changed; mapping a highlight
- *    through a replaced block drops it, so those are built again);
- *  and otherwise carried through each edit by ProseMirror's mapping, which follows the words as they are typed around
- *  (an edit inside a highlight widens it; one that deletes all its words removes it until the next build). Before, every
- *  keystroke found every open note's anchor again in the whole chapter's text. */
-export function editorialDecorationsPlugin(): Plugin<DecorationSet> {
-  return new Plugin<DecorationSet>({
-    key: editorialDecoKey,
+type SugState = {
+  set: DecorationSet;
+  /** Each drawn suggestion: where it is, and the key of what it was drawn from. */
+  placed: Map<string, { from: number; to: number; key: string }>;
+};
+
+const sugDecoKey = new PluginKey<SugState>('beukSuggestDecorations');
+
+/** Where each suggestion is drawn now (the interface's order and Jump; absent: detached). */
+export function placedSuggestions(state: EditorState): ReadonlyMap<string, { from: number; to: number }> {
+  return sugDecoKey.getState(state)?.placed ?? new Map();
+}
+
+const recKey = (r: TextSuggestion, active: boolean): string =>
+  JSON.stringify([r.from, r.to, r.slice, r.deleted, r.context, r.detached, active]);
+
+/** The words of a slice, with their marks, for the insertion widget: each block's inline content, a pilcrow between
+ *  blocks (the widget sits inside a line: no block of its own). */
+function sliceDom(schema: Schema, r: TextSuggestion, into: HTMLElement): void {
+  let s: Slice | null = null;
+  try {
+    s = r.slice ? Slice.fromJSON(schema, r.slice as never) : null;
+  } catch {
+    s = null;
+  }
+  if (!s) {
+    into.textContent = r.proposed;
+    return;
+  }
+  const ser = DOMSerializer.fromSchema(schema);
+  let blocks = 0;
+  const walk = (frag: Fragment) => {
+    let run: PMNode[] = [];
+    const flush = () => {
+      if (run.length) into.appendChild(ser.serializeFragment(Fragment.from(run), { document }));
+      run = [];
+    };
+    frag.forEach((n) => {
+      if (n.isInline) {
+        run.push(n);
+        return;
+      }
+      flush();
+      if (n.isTextblock) {
+        if (blocks++ > 0) {
+          const p = document.createElement('span');
+          p.className = 'ms-rev-pilcrow';
+          p.textContent = '¶';
+          into.appendChild(p);
+        }
+        into.appendChild(ser.serializeFragment(n.content, { document }));
+      } else if (n.isLeaf) into.appendChild(document.createTextNode('￼'));
+      else walk(n.content);
+    });
+    flush();
+  };
+  walk(s.content);
+}
+
+/** One suggestion's decorations at [from, to]. */
+function decosFor(state: { schema: Schema; doc: PMNode }, r: TextSuggestion, from: number, to: number, active: boolean, onFocus: ((id: string) => void) | undefined): Decoration[] {
+  const out: Decoration[] = [];
+  const spec = { sug: r.id };
+  if (to > from) {
+    out.push(
+      Decoration.inline(
+        from,
+        to,
+        { class: 'ms-rev-del' + (active ? ' is-active' : ''), 'data-rev-sug': r.id, 'data-tip': 'next.rev.clickSuggestion' },
+        spec,
+      ),
+    );
+    // a block break taken out (a join) has no text to strike: a struck ¶ shows it
+    if (state.doc.resolve(from).parent !== state.doc.resolve(to).parent) {
+      out.push(
+        Decoration.widget(
+          to,
+          () => {
+            const s = document.createElement('span');
+            s.className = 'ms-rev-del ms-rev-pilcrow' + (active ? ' is-active' : '');
+            s.setAttribute('data-rev-sug', r.id);
+            s.textContent = '¶';
+            return s;
+          },
+          { side: -2, key: `sugj:${r.id}:${active ? 1 : 0}`, ...spec, ignoreSelection: true },
+        ),
+      );
+    }
+  }
+  if (r.slice) {
+    const schema = state.schema;
+    out.push(
+      Decoration.widget(
+        to,
+        (view, getPos) => {
+          const span = document.createElement('span');
+          span.className = 'ms-rev-ins' + (active ? ' is-active' : '');
+          span.setAttribute('data-rev-sug', r.id);
+          span.setAttribute('data-tip', 'next.rev.clickSuggestion');
+          // the words' own direction inside the line, never reordering the writer's words around them
+          span.setAttribute('dir', 'auto');
+          sliceDom(schema, r, span);
+          // the widget-focus fix: a click never takes focus onto the widget (it is not editable); the caret goes just
+          // after the words, in the page, and the suggestion is focused in the bar
+          span.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            const p = getPos();
+            if (typeof p === 'number') {
+              view.dispatch(view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(p))));
+            }
+            view.focus();
+            onFocus?.(r.id);
+          });
+          return span;
+        },
+        // drawn before a caret at `to` (side < 0): typing there grows these words, and they read just before the caret
+        { side: -1, key: `sug:${r.id}:${r.updatedAt}:${active ? 1 : 0}`, ...spec, ignoreSelection: true, stopEvent: () => true },
+      ),
+    );
+  }
+  return out;
+}
+
+/** The suggestions' decorations (BEUK:suggest). */
+export function suggestDecorationsPlugin(): Plugin<SugState> {
+  /** Place every record again (the chapter from Yjs, the plugin's first config). */
+  // the Yjs binding is read from the state before the transaction: in the state being built, the ySync plugin's field
+  // (a later plugin) is not set yet. It is one object for the editor's life, its mapping already current.
+  const full = (state: EditorState, cfg: EditorialPluginConfig, old: EditorState): SugState => {
+    suggestDecoStats.full += 1;
+    const place = yPlaceOf(state) ?? yPlaceOf(old);
+    const decos: Decoration[] = [];
+    const placed = new Map<string, { from: number; to: number; key: string }>();
+    let index: PlainIndex | null = null;
+    const idx = () => (index ??= plainIndex(state.doc));
+    for (const r of cfg.revisions) {
+      const active = cfg.activeId === r.id;
+      const p = place && !r.detached ? placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>, idx) : null;
+      if (!p) continue;
+      placed.set(r.id, { from: p.from, to: p.to, key: recKey(r, active) });
+      decos.push(...decosFor(state, r, p.from, p.to, active, cfg.onFocusItem));
+    }
+    return { set: decos.length ? DecorationSet.create(state.doc, decos) : DecorationSet.empty, placed };
+  };
+
+  return new Plugin<SugState>({
+    key: sugDecoKey,
     state: {
-      init: () => DecorationSet.empty,
-      apply(tr, prev, old) {
+      init: () => ({ set: DecorationSet.empty, placed: new Map() }),
+      apply(tr, prev, old, state) {
         const cfg = tr.getMeta(editorialPluginKey) as EditorialPluginConfig | undefined;
-        if (cfg) return buildEditorialDecorations(tr.doc, cfg);
-        if (!tr.docChanged) return prev;
-        if (tr.getMeta(ySyncPluginKey) !== undefined) return buildEditorialDecorations(tr.doc, editorialPluginKey.getState(old) ?? EMPTY_CFG);
-        return prev.map(tr.mapping, tr.doc);
+        let cur = prev;
+        if (tr.docChanged) {
+          if (tr.getMeta(ySyncPluginKey) !== undefined) {
+            const c = editorialPluginKey.getState(state) ?? EMPTY_CFG;
+            return c.revisions.length || prev.placed.size ? full(state, cfg ?? c, old) : prev;
+          }
+          const placed = new Map<string, { from: number; to: number; key: string }>();
+          for (const [id, p] of prev.placed) {
+            const f = tr.mapping.mapResult(p.from, 1);
+            const t = tr.mapping.mapResult(p.to, -1);
+            placed.set(id, { from: f.pos, to: Math.max(f.pos, t.pos), key: p.key });
+          }
+          cur = { set: prev.set.map(tr.mapping, tr.doc), placed };
+        }
+        if (!cfg) return cur;
+        // the records changed (or which one is focused): place again only the ones that changed
+        const ids = new Set(cfg.revisions.map((r) => r.id));
+        let set = cur.set;
+        const placed = new Map(cur.placed);
+        const drop = (id: string) => {
+          set = set.remove(set.find(undefined, undefined, (spec) => spec.sug === id));
+          placed.delete(id);
+        };
+        for (const id of [...placed.keys()]) if (!ids.has(id)) drop(id);
+        const place = yPlaceOf(state) ?? yPlaceOf(old);
+        let index: PlainIndex | null = null;
+        const idx = () => (index ??= plainIndex(state.doc));
+        for (const r of cfg.revisions) {
+          const active = cfg.activeId === r.id;
+          const key = recKey(r, active);
+          const was = placed.get(r.id);
+          if (was && was.key === key) continue;
+          if (was) drop(r.id);
+          if (r.detached || !place) continue;
+          suggestDecoStats.one += 1;
+          const p = placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>, idx);
+          if (!p) continue;
+          placed.set(r.id, { from: p.from, to: p.to, key });
+          set = set.add(state.doc, decosFor(state, r, p.from, p.to, active, cfg.onFocusItem));
+        }
+        return { set, placed };
       },
     },
     props: {
-      decorations: (state) => editorialDecoKey.getState(state),
+      decorations: (state) => sugDecoKey.getState(state)?.set,
+      handleClick(view, _pos, event) {
+        const cfg = editorialPluginKey.getState(view.state);
+        if (!cfg?.onFocusItem) return false;
+        const el = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-rev-sug], [data-rev-comment]');
+        const id = el?.getAttribute('data-rev-sug') || el?.getAttribute('data-rev-comment');
+        if (id) cfg.onFocusItem(id);
+        return false;
+      },
     },
   });
 }

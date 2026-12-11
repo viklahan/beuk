@@ -14,12 +14,12 @@ import { loadPreview, type PreviewClosure } from '../src/preview/preview';
 import { loadPrint, printRun } from '../src/print/print';
 import {
   addCommentReply,
-  addOrMergeSectionRevision,
   addSectionComment,
   buildAnchor,
   readSectionComments,
   readSectionRevisions,
   setCommentResolved,
+  writeRawRevisions,
 } from '../src/revision/model';
 import { styleEnter, styleRelease, styleState } from '../src/style/session';
 import { fixtures } from './fixtures';
@@ -68,9 +68,21 @@ function addNotes(y: Y.Doc): number {
     addCommentReply(y, sec, kept.id, `${MARK} reply`);
     const done = addSectionComment(y, sec, { anchor: buildAnchor(text, 20, 30), body: `${MARK} resolved`, category: 'fact' });
     setCommentResolved(y, sec, done.id, true);
-    addOrMergeSectionRevision(y, sec, text, { start: 0, end: 5, proposed: `${MARK} replace`, note: `${MARK} why` });
-    addOrMergeSectionRevision(y, sec, text, { start: 10, end: 10, proposed: `${MARK} insert` });
-    addOrMergeSectionRevision(y, sec, text, { start: 32, end: 38, proposed: '' });
+    // the stored form Suggest mode writes (BEUK:suggest): the words proposed are a slice, the words it would replace
+    // are `deleted`, placed by context (relative positions left out: this book has no editor open)
+    const sug = (start: number, end: number, proposed: string, note?: string) => ({
+      id: `sug_${n}_${start}`,
+      author: 'dev_test',
+      createdAt: '2026-12-10T00:00:00.000Z',
+      updatedAt: '2026-12-10T00:00:00.000Z',
+      from: null,
+      to: null,
+      slice: proposed ? { content: [{ type: 'text', text: proposed }] } : null,
+      deleted: text.slice(start, end),
+      context: { before: text.slice(Math.max(0, start - 24), start), after: text.slice(end, end + 24) },
+      ...(note ? { note } : {}),
+    });
+    writeRawRevisions(y, sec, (list) => [...list, sug(0, 5, `${MARK} replace`, `${MARK} why`), sug(10, 10, `${MARK} insert`), sug(32, 38, '')]);
     n++;
   }
   return n;

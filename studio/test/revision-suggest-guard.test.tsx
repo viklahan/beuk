@@ -12,6 +12,7 @@ import { applyTextEdit, editorText } from '../src/editor/insert';
 import { desk } from '../src/environment/page';
 import { writeChapterText } from '../src/findreplace/book';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
+import { acceptSuggestions } from '../src/revision/accept';
 import { readSectionRevisions } from '../src/revision/model';
 import { resetEditorialUi, setSuggestModeForTests, setWriteMode } from '../src/revision/state';
 import { fixtures } from './fixtures';
@@ -135,12 +136,13 @@ describe('Suggest mode: no path changes the words', () => {
     });
     await settle();
     expect(s.text()).toBe(before);
-    expect(s.revisions()).toHaveLength(1);
-    const r = s.revisions()[0]!;
-    // accepted, it gives exactly the text the drop would have made
-    expect(before.slice(0, (r.anchor as { start: number }).start) + r.proposed + before.slice((r.anchor as { end: number }).end)).toBe(
-      before.slice(3, 20) + before.slice(0, 3) + before.slice(20),
-    );
+    // a move is two suggestions (design, "Left to the builder"): the words out where they were, and in where dropped
+    expect(s.revisions().map((r) => r.kind).sort()).toEqual(['delete', 'insert']);
+    // accepted, they give exactly the text the drop would have made
+    await act(async () => {
+      acceptSuggestions(s.ed, s.ydoc, s.sec as never, null);
+    });
+    expect(s.text()).toBe(before.slice(3, 20) + before.slice(0, 3) + before.slice(20));
   });
 
   it("the toolbar's text tools (applyTextEdit) become a suggestion; the words stay, and the editor's text reads true after", async () => {

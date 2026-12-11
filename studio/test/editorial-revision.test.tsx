@@ -13,12 +13,13 @@ import stringsMeta from '../src/generated/strings-meta.json';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
 import { loadPack } from '../src/i18n/strings';
 import {
-  addOrMergeSectionRevision,
   buildAnchor,
   readSectionComments,
   readSectionRevisions,
   resolveAnchor,
+  writeRawRevisions,
 } from '../src/revision/model';
+import { cleanupChapters, key as pressKey, mountChapter, posOf, type as typeIn } from './suggest-harness';
 import { resetEditorialUi, setSuggestModeForTests } from '../src/revision/state';
 import { fixtures } from './fixtures';
 
@@ -97,34 +98,23 @@ describe('Editorial Revision Studio — anchor engine & coalescing', () => {
     expect(detached.detached).toBe(true);
   });
 
-  it('coalesces consecutive suggested insertions and backspaces cleanly', () => {
-    const ydoc = new Y.Doc();
-    const sec = new Y.Map<unknown>();
-    ydoc.getMap('root').set('sec', sec);
-    const text = 'The harbor was silent.';
-    const at = text.indexOf('silent');
-
-    const first = addOrMergeSectionRevision(ydoc, sec, text, { start: at, end: at, proposed: 'deeply ' });
-    const merged = addOrMergeSectionRevision(ydoc, sec, text, {
-      start: at,
-      end: at,
-      proposed: 'and eerily ',
-      activeSuggestionId: first.id,
-    });
-
-    expect(merged.id).toBe(first.id);
-    expect(merged.proposed).toBe('deeply and eerily ');
-    expect(readSectionRevisions(sec)).toHaveLength(1);
-
-    // Backspace inside the active insertion trims proposed text instead of spawning a delete
-    const trimmed = addOrMergeSectionRevision(ydoc, sec, text, {
-      start: at,
-      end: at,
-      proposed: '',
-      backspace: true,
-      activeSuggestionId: first.id,
-    });
-    expect(trimmed.proposed).toBe('deeply and eerily');
+  it('coalesces consecutive suggested insertions and backspaces cleanly', async () => {
+    // typed in Suggest mode, as the writer types it (BEUK:suggest record.ts): one suggestion grows, Backspace trims it
+    const c = mountChapter('The harbor was silent.');
+    c.setMode('suggest');
+    c.ed.commands.setTextSelection(posOf(c.ed, 'silent'));
+    await typeIn(c.ed, 'deeply ');
+    expect(c.revisions()).toHaveLength(1);
+    const id = c.revisions()[0]!.id;
+    await typeIn(c.ed, 'and eerily ');
+    expect(c.revisions()).toHaveLength(1);
+    expect(c.revisions()[0]).toMatchObject({ id, kind: 'insert', proposed: 'deeply and eerily ' });
+    // Backspace inside the active insertion trims the proposed text instead of spawning a delete
+    await pressKey(c.ed, 'Backspace');
+    expect(c.revisions()).toHaveLength(1);
+    expect(c.revisions()[0]!.proposed).toBe('deeply and eerily');
+    expect(c.text()).toBe('The harbor was silent.');
+    cleanupChapters();
   });
 });
 
@@ -146,13 +136,12 @@ describe('Editorial Revision Studio — Suggesting Mode, Comments & Split View',
     expect(host.getAttribute('data-suggest-mode')).toBe('on');
     expect(document.getElementById('revisionBar')).not.toBeNull();
 
-    // Simulate typing a replacement over the first 4 characters via ProseMirror handleTextInput
+    // Typing a replacement over the first 4 characters (the transaction ProseMirror makes for typed text)
     const bookDoc = toBook(ed.state.doc);
     const from = textOffsetToPos(bookDoc, 0);
     const to = textOffsetToPos(bookDoc, 4);
     await act(async () => {
-      const handled = ed.view.someProp('handleTextInput', (fn) => fn(ed.view, from, to, 'HOLD', () => ed.state.tr));
-      expect(handled).toBe(true);
+      ed.view.dispatch(ed.state.tr.insertText('HOLD', from, to));
     });
 
     // Original chapter prose must remain completely untouched until accepted
@@ -179,11 +168,16 @@ describe('Editorial Revision Studio — Suggesting Mode, Comments & Split View',
     const afterAccept = host.beukText!.read().text;
     const pos0 = textOffsetToPos(toBook(ed.state.doc), 0);
     await act(async () => {
-      ed.view.someProp('handleTextInput', (fn) => fn(ed.view, pos0, pos0, 'DRAFT ', () => ed.state.tr));
+      ed.view.dispatch(ed.state.tr.insertText('DRAFT ', pos0, pos0));
     });
     await waitFor(() => expect(host.querySelector('.ms-rev-ins')).not.toBeNull());
     await act(async () => {
       fireEvent.click(document.getElementById('btnRevRejectAll')!);
+    });
+    // Reject all asks first (review I4)
+    await waitFor(() => expect(document.getElementById('btnConfirmYes')).not.toBeNull());
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnConfirmYes')!);
     });
     await waitFor(() => expect(host.querySelector('.ms-rev-ins')).toBeNull());
     expect(host.beukText!.read().text).toBe(afterAccept);
@@ -318,7 +312,10 @@ describe('Editorial Revision Studio — Suggesting Mode, Comments & Split View',
     const exportedBefore = exportBook(ydoc) as { sections: { content: string }[] };
     const cleanText = exportedBefore.sections[0]!.content;
 
-    addOrMergeSectionRevision(ydoc, sec, cleanText, { start: 0, end: 5, proposed: 'UNACCEPTED_SUGGESTION' });
+    writeRawRevisions(ydoc, sec, (l) => [
+      ...l,
+      { id: 'sug_u', author: 'dev_t', createdAt: '', updatedAt: '', from: null, to: null, slice: { content: [{ type: 'text', text: 'UNACCEPTED_SUGGESTION' }] }, deleted: cleanText.slice(0, 5), context: { before: '', after: cleanText.slice(5, 29) } },
+    ]);
     expect(readSectionRevisions(sec)).toHaveLength(1);
     expect(readSectionComments(sec)).toHaveLength(0);
 
@@ -461,7 +458,8 @@ describe('Editorial Revision Studio — localization & unified tooltips', () => 
     const ch = book.sections.find((s) => s.kind === 'body' && s.type === 'chapter' && String(s.content || '').length > 40)!;
     const text = String(ch.content);
     ch.comments = [{ id: 'cmt_x', category: 'plot', anchor: buildAnchor(text, 0, 12), body: 'From the backup', replies: [], resolved: false, createdAt: '', updatedAt: '' }];
-    ch.revisions = [{ id: 'sug_x', kind: 'replace', anchor: buildAnchor(text, 0, 4), original: text.slice(0, 4), proposed: 'KEPT', createdAt: '' }];
+    // the stored form (BEUK:suggest): placed by its context, as a backup carries no relative positions that mean anything here
+    ch.revisions = [{ id: 'sug_x', author: 'dev_x', createdAt: '', updatedAt: '', from: null, to: null, slice: { content: [{ type: 'text', text: 'KEPT' }] }, deleted: text.slice(0, 4), context: { before: '', after: text.slice(4, 28) } }];
     await openStudio(book);
     const host = document.getElementById('manuscript') as MsHost;
     // the first chapter with words opens; make sure it is this one

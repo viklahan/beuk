@@ -252,9 +252,20 @@ export function editsOf(a: PMNode, tr: Transaction): Edit[] | null {
     steps.forEach((s, i) => {
       if (!ok) return;
       const st = s as ReplaceStep;
-      const back = tr.mapping.slice(0, i).invert();
-      const f = back.mapResult(st.from, 1);
-      const t = back.mapResult(st.to, -1);
+      // back through the steps before it, one map at a time (Mapping.slice(0, i).invert() inverts every map of the
+      // transaction in this prosemirror-transform: seen 2026-12-11, a deletion read five characters late)
+      const back = (pos: number, assoc: number) => {
+        let p = pos;
+        let deleted = false;
+        for (let j = i - 1; j >= 0; j--) {
+          const r = tr.mapping.maps[j]!.invert().mapResult(p, assoc);
+          p = r.pos;
+          deleted ||= r.deleted;
+        }
+        return { pos: p, deleted };
+      };
+      const f = back(st.from, 1);
+      const t = back(st.to, -1);
       if (f.deleted || t.deleted || t.pos < f.pos) {
         ok = false;
         return;

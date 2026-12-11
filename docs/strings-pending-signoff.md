@@ -25341,3 +25341,25 @@ Claude's draft: the toast when spacing cannot be set on the selected words (a br
 - **mr** मराठी: `येथे अंतर लावता येत नाही: या शब्दांत असे काही आहे जे ते बदलेल (“{”, “}” किंवा जसा लिहिला तसा ठेवलेला मजकूर).`
 - **ja** 日本語: `ここには字間を設定できません。この語には字間設定で変わってしまうもの（「{」「}」や入力どおりに保たれた文字）が含まれています。`
 - **zh-Hans** 简体中文: `此处无法设置字距：这些文字中含有会被它改变的内容（“{”“}”或按原样保留的文字）。`
+
+## 55. Suggest mode rebuilt: Reject all asks first (1 key, 2026-12-11) — unapproved
+
+UNSIGNED drafts. The rework of Suggest mode (design 2026-12-11, approach B; review I4) puts a confirm before Reject all. English is Claude's, for V to confirm; the 14 other languages are Claude's drafts, each naming Undo as that language's existing `chop.undo` does. No native speaker has read them. Suggest mode is still held (SUGGEST_MODE_AVAILABLE = false): no writer sees this string until it is turned on.
+
+### `next.rev.rejectAllConfirm`
+
+- **en** (source, Claude's): Reject every suggestion in this chapter? The chapter's words do not change, and Undo brings the suggestions back.
+- **es** Español: `¿Rechazar todas las sugerencias de este capítulo? Las palabras del capítulo no cambian, y Deshacer devuelve las sugerencias.`
+- **fr** Français: `Refuser toutes les suggestions de ce chapitre ? Les mots du chapitre ne changent pas, et Annuler rétablit les suggestions.`
+- **de** Deutsch: `Alle Vorschläge in diesem Kapitel ablehnen? Die Wörter des Kapitels ändern sich nicht, und Rückgängig holt die Vorschläge zurück.`
+- **it** Italiano: `Rifiutare tutti i suggerimenti di questo capitolo? Le parole del capitolo non cambiano, e Annulla ripristina i suggerimenti.`
+- **pt** Português: `Rejeitar todas as sugestões deste capítulo? As palavras do capítulo não mudam, e Anular repõe as sugestões.`
+- **nl** Nederlands: `Alle voorstellen in dit hoofdstuk afwijzen? De woorden van het hoofdstuk veranderen niet, en Ongedaan maken zet de voorstellen terug.`
+- **pl** Polski: `Odrzucić wszystkie sugestie w tym rozdziale? Słowa rozdziału się nie zmienią, a Cofnij przywróci sugestie.`
+- **ru** Русский: `Отклонить все предложения в этой главе? Слова главы не изменятся, а «Отменить» вернёт предложения.`
+- **tr** Türkçe: `Bu bölümdeki tüm öneriler reddedilsin mi? Bölümün sözcükleri değişmez; Geri al önerileri geri getirir.`
+- **ar** العربية: `رفض كل المقترحات في هذا الفصل؟ لا تتغيّر كلمات الفصل، ويعيد «تراجع» المقترحات.`
+- **hi** हिन्दी: `इस अध्याय के सभी सुझाव अस्वीकार करें? अध्याय के शब्द नहीं बदलते, और «पहले जैसा करें» सुझाव वापस ले आता है।`
+- **mr** मराठी: `या प्रकरणातील सर्व सूचना नाकारायच्या? प्रकरणातील शब्द बदलत नाहीत, आणि «पूर्ववत करा» सूचना परत आणते.`
+- **ja** 日本語: `この章の提案をすべて却下しますか？章の文章は変わりません。「元に戻す」で提案を戻せます。`
+- **zh-Hans** 简体中文: `拒绝本章的全部建议？章节文字不会改变，“撤销”可恢复这些建议。`

@@ -9,7 +9,9 @@ import {
   sectionByKey,
   sectionKeys,
   sectionMapHasBody,
+  textOffsetToPos,
 } from '@book/editor/index.js';
+import { toBook } from '../editor/bridge';
 import { useBook } from '../book/BookProvider';
 import { textArrived, watchBook } from '../book/store';
 import { activeEditor } from '../editor/active';
@@ -20,9 +22,10 @@ import type { UiKey } from '../i18n/strings';
 import { Icon } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
 import { openCovenant } from '../covenant/CovenantDialog';
-import { CATEGORY_KEY, deletedToast, jumpToEditorialAnchor } from './RevisionBar';
+import { acceptedToast, CATEGORY_KEY, deletedToast, jumpToEditorialAnchor, jumpToSuggestion, rejectedToast } from './RevisionBar';
+import { acceptSuggestions } from './accept';
+import { placedSuggestions } from './plugin';
 import {
-  acceptSuggestionInEditor,
   addCommentReply,
   deleteSectionComment,
   expandAnchorForComment,
@@ -325,17 +328,22 @@ function RevisionsTab({
 
   const feed = useMemo<FeedItem[]>(() => {
     const out: FeedItem[] = [];
+    const book = ed && !ed.isDestroyed ? toBook(ed.state.doc) : null;
+    const toPos = (off: number) => (book ? textOffsetToPos(book, off) : off);
     if (filter === 'all' || filter === 'suggestions') {
+      // where the page draws each suggestion (its position, mapped to the text's order through the comments' scale:
+      // both are positions in the open chapter's document); one that is not drawn goes last, as detached
+      const placed = ed && !ed.isDestroyed ? placedSuggestions(ed.state) : new Map<string, { from: number; to: number }>();
       for (const s of revisions) {
-        const res = currentText ? resolveAnchor(currentText, s.anchor) : { start: s.anchor.start, detached: false };
-        out.push({ type: 'suggestion', sortOffset: res.start, detached: res.detached, item: s });
+        const p = placed.get(s.id);
+        out.push({ type: 'suggestion', sortOffset: p ? p.from : Infinity, detached: s.detached, item: s });
       }
     }
     if (filter === 'all' || filter === 'comments') {
       for (const c of comments) {
         if (c.resolved) continue;
         const res = currentText ? resolveAnchor(currentText, c.anchor) : { start: c.anchor.start, detached: false };
-        out.push({ type: 'comment', sortOffset: res.start, detached: res.detached, item: c });
+        out.push({ type: 'comment', sortOffset: toPos(res.start), detached: res.detached, item: c });
       }
     }
     if (filter === 'resolved') {
@@ -410,7 +418,7 @@ function RevisionsTab({
                   data-rev-card={s.id}
                   onClick={() => {
                     focusEditorialItem(s.id);
-                    jumpToEditorialAnchor(activeEditor()?.editor ?? null, s.anchor);
+                    jumpToSuggestion(activeEditor()?.editor ?? null, s.id);
                   }}
                 >
                   <div className="rev-card-top">
@@ -425,7 +433,7 @@ function RevisionsTab({
                       onClick={(e) => {
                         e.stopPropagation();
                         focusEditorialItem(s.id);
-                        jumpToEditorialAnchor(activeEditor()?.editor ?? null, s.anchor);
+                        jumpToSuggestion(activeEditor()?.editor ?? null, s.id);
                       }}
                     >
                       {t('next.rev.jump')}
@@ -447,10 +455,10 @@ function RevisionsTab({
                         disabled={entry.detached}
                         onClick={() => {
                           const live = activeEditor()?.editor ?? null;
-                          if (live && acceptSuggestionInEditor(ydoc, sectionMap, live, s.id)) {
-                            focusEditorialItem(null);
-                            toast(t('next.rev.acceptedToast', { count: 1, n: fmtNum(1, lang) }), 'Check');
-                          }
+                          if (!live) return;
+                          const r = acceptSuggestions(live, ydoc, sectionMap, [s.id]);
+                          if (r.accepted > 0) focusEditorialItem(null);
+                          acceptedToast(toast, t, lang, r);
                         }}
                       >
                         <Icon name="Check" />
@@ -462,8 +470,9 @@ function RevisionsTab({
                         data-sug-reject={s.id}
                         data-tip="next.rev.rejectTip"
                         onClick={() => {
-                          rejectSectionRevision(ydoc, sectionMap, s.id);
+                          const restore = rejectSectionRevision(ydoc, sectionMap, s.id);
                           focusEditorialItem(null);
+                          if (restore) rejectedToast(toast, t, lang, 1, restore);
                         }}
                       >
                         <Icon name="X" />
