@@ -32051,7 +32051,12 @@
         s = esc(s);
         /* BEUK:supsubs (V, 2026-12-09) — "\<s>", "\</s>", "\<sup>" … are the writer's characters, never a mark: the
            escaped "<" is written as its numeric reference here, which no mark reads, and back as "&lt;" at the end. */
-        s = s.replace(/\\&lt;(\/?(?:sup|sub|s))&gt;/g, "&#60;$1&gt;");
+        /* BEUK:tracking (V, 2026-12-10) — "\{trk:" is the writer's characters, never a span: its "{" is written as its
+           numeric reference here, which no span reads, and back as "{" at the end. */
+        /* Review fix pass (2026-12-11), I1 — a RUN of backslashes right before one of them: each two are one backslash
+           the writer typed, shown; an odd one over is the escape (the same rule as convert.ts's ESCAPE_RE, and
+           inlineTagsStrip's, Word's, Markdown's and the share's) */
+        if (s.indexOf("\\") !== -1) s = s.replace(/(\\+)(&lt;\/?(?:sup|sub|s)&gt;|\{trk:)/g, (m, b, f) => "\\".repeat(b.length >> 1) + (b.length % 2 ? (f.charAt(0) === "&" ? "&#60;" + f.slice(4) : "&#123;" + f.slice(1)) : f));
         /* Links first, each set aside whole: its words take their own
            bold / italic, and its address can never be read as emphasis
            or a note ref. The text is escaped already, so the address
@@ -32059,7 +32064,9 @@
         const links = [];
         /* BEUK:supsubs — the three marks, read after bold and italic: exactly <sup>…</sup>, <sub>…</sub>, <s>…</s>,
            lowercase, no attribute, something inside. Anything else stays the text it is. */
-        const emph = (h) => inlineMarksRead(h.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*\n]+)\*/g, "<em>$1</em>"), true);
+        /* BEUK:tracking — then a spaced span, last: "{trk:STEP|WORDS}", set where the elements inside it close in the
+           order they open (inlineTrackRead) */
+        const emph = (h) => inlineTrackRead(inlineMarksRead(h.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*\n]+)\*/g, "<em>$1</em>"), true));
         s = s.replace(mdLinkRe(), (m, label, url) => {
           links.push('<a class="ext-link" href="' + url + '">' + emph(label) + "</a>");
           return "" + (links.length - 1) + "";
@@ -32097,6 +32104,7 @@
         s = s.replace(/\[([^\]]+)\]\(note:([a-z0-9-]+)\)/g, '<span class="note-link" data-note="$2">$1</span>');
         if (links.length) s = s.replace(/(\d+)/g, (m, i) => links[+i]);
         if (bars.length) s = s.replace(/(\d+)/g, (m, i) => bars[+i]);
+        if (s.indexOf("&#123;") !== -1) s = s.replace(/&#123;/g, "{"); /* BEUK:tracking — the escape, shown */
         return s.indexOf("&#60;") === -1 ? s : s.replace(/&#60;/g, "&lt;"); /* BEUK:supsubs — the escape, shown */
       }
       /* BEUK:supsubs — the stored text with the three marks taken off and each escape shown as its characters: what a
@@ -32111,10 +32119,21 @@
         }
         return open.length === 0;
       }
+      /* Review fix pass (2026-12-11), I1 — the stored text's backslash runs right before a form, read once, as inlineMd
+         reads them: each two are one backslash the writer typed (kept); an odd one over is the escape, and the form
+         becomes its sentinel (U+E09F for the "<" of a tag, U+E09E for "{trk:"), so no later reading takes it for a
+         mark or a span. `tags` false: "{trk:" only. */
+      function inlineEscRead(t, tags) {
+        if (t.indexOf("\\") === -1) return t;
+        return t.replace(tags ? /(\\+)(<(?=\/?(?:sup|sub|s)>)|\{trk:)/g : /(\\+)(\{trk:)/g, (m, b, f) => "\\".repeat(b.length >> 1) + (b.length % 2 ? (f === "<" ? "" : "") : f));
+      }
       function inlineTagsStrip(text) {
-        const t = String(text == null ? "" : text);
-        if (t.indexOf("<") === -1) return t;
-        return inlineMarksRead(t.replace(/\\<(\/?(?:sup|sub|s))>/g, "$1>"), false).replace(//g, "<");
+        let t = String(text == null ? "" : text);
+        if (t.indexOf("{trk:") === -1 && t.indexOf("<") === -1) return t;
+        t = inlineEscRead(t, true);
+        if (t.indexOf("{trk:") !== -1) t = t.replace(TRK_STRIP_RE, "$1"); /* BEUK:tracking — a span's words, never its syntax */
+        if (t.indexOf("<") !== -1) t = inlineMarksRead(t, false);
+        return t.replace(//g, "{trk:").replace(//g, "<");
       }
       /* BEUK:supsubs — the one reading of a pair, for the two shapes the text comes in: escaped (inlineMd: "&lt;s&gt;",
          set as the element) and as stored (inlineTagsStrip: "<s>", taken off). A pair inside another pair ("<s><sup>4
@@ -32127,6 +32146,30 @@
         for (let i = 0; i < 8; i++) { const n = t.replace(re, to); if (n === t) break; t = n; }
         return t;
       }
+      /* ==== BEUK:tracking (V, 2026-12-10; docs/superpowers/specs/2026-12-10-letter-spacing-design.md) ====
+         Letter spacing on chosen words, stored with the text as "{trk:STEP|WORDS}": STEP one of the five below (Gemini's
+         steps and values: em added to the words' letter-spacing), WORDS one or more characters holding no "{", "}" or
+         line break. Anything else is the text it is. "\{trk:" (a backslash before it) is the writer's characters
+         "{trk:" on every surface. The page sets a span as <span class="trk trk-STEP"> with its spacing in the book's CSS
+         (bookCss.ts: a book file carries the rules only when it holds a span), Word as w:spacing, and every plain
+         reading (counts, insights, the narration script, Markdown) as its words. Bold, italic, the marks and a link may
+         sit inside one; a link may hold one; a span never holds another. */
+      const TRK_EM = { tight: -0.02, snug: -0.01, open: 0.05, wide: 0.12, display: 0.2 };
+      /* inlineMd's reading, on its escaped text, after bold, italic and the marks: the span, where the elements already
+         set inside it close in the order they open (one that would cross bold, italic or a mark stays the text it is) */
+      function inlineTrackRead(h) {
+        if (h.indexOf("{trk:") === -1) return h;
+        return h.replace(/\{trk:(tight|snug|open|wide|display)\|([^{}\n]+)\}/g, (m, k, words) => (inlineBalanced(words) ? '<span class="trk trk-' + k + '">' + words + "</span>" : m));
+      }
+      /* The span's syntax as every plain reading takes it off (inlineTagsStrip: counts, insights, the narration
+         script, a bare cell, a redaction's width), the escapes read first. Review fix pass (2026-12-11), C1: the editor
+         never stores a line break inside a span, but an older text may hold one (a paragraph's lines are joined before
+         inlineMd reads them, so the page sets it): its words are read here too; a blank line still ends any span. */
+      const TRK_STRIP_RE = /\{trk:(?:tight|snug|open|wide|display)\|((?:[^{}\n]|\n(?![ \t]*\n))+)\}/g;
+      /* Word's w:spacing for a step, in twentieths of a point: the step's em of the Word file's body size, 12 pt (Normal's
+         w:sz 24: the Word export sets the body at that size whatever the book's own), rounded to the nearest twentieth */
+      const docxTrackTwips = (k) => Math.round(TRK_EM[k] * 12 * 20);
+      /* ==== /BEUK:tracking ==== */
 
       /* ---- Images in the text ----
          An image is a one-line marker in the manuscript text:
@@ -32732,8 +32775,8 @@
                  becomes the drop-cap span. */
               /* A paragraph that opens on a link keeps the link whole:
                  the drop cap would split its "[" from its words. */
-              const m = /^\*{0,3}\[[^\]\n]+\]\((?:https?:|mailto:)/i.test(plain) ? null : plain.match(/^(\*{0,3}(?:<(?:sup|sub|s)>\*{0,3})*)([“"'‘(\[]?)([A-Za-zÀ-ÖØ-öø-ÿ])/); /* BEUK:supsubs — past a leading mark too, when it closes */
-              const unclosed = !!m && (m[1].match(/<(sup|sub|s)>/g) || []).some((o) => plain.indexOf("</" + o.slice(1)) === -1); /* BEUK:supsubs — an unclosed tag is text */
+              const m = /^\*{0,3}\[[^\]\n]+\]\((?:https?:|mailto:)/i.test(plain) ? null : plain.match(/^(\*{0,3}(?:(?:<(?:sup|sub|s)>|\{trk:(?:tight|snug|open|wide|display)\|)\*{0,3})*)([“"'‘(\[]?)([A-Za-zÀ-ÖØ-öø-ÿ])/); /* BEUK:supsubs — past a leading mark too, when it closes. BEUK:tracking — and a leading span's opening */
+              const unclosed = !!m && ((m[1].match(/<(sup|sub|s)>/g) || []).some((o) => plain.indexOf("</" + o.slice(1)) === -1) || (m[1].indexOf("{trk:") !== -1 && !/^[^{}\n]+\}/.test(plain.slice(m[1].indexOf("|") + 1)))); /* BEUK:supsubs — an unclosed tag is text. BEUK:tracking — so is a span that never closes */
               if (m && !unclosed && plain.indexOf("") < 0 && plain.indexOf("") < 0) {
                 const marks = m[1] || "";
                 const lead = m[2] || "";
@@ -33156,6 +33199,23 @@
         const sections = input.sections;
         const boxSetVolumes = input.boxSetVolumes;
         const INSERT_CARD_LOOK = input.insertCardLook, MARGIN_INKS = input.marginInks, CHAPTER_TITLE_EM = input.chapterTitleEm;
+        /* BEUK:tracking, review fix pass (2026-12-11) — whether a section's stored text holds a span the page sets, read as
+           inlineMd reads it: a log's lines left out (M2: a log is as typed, holdRawContainers); a span after an even run of
+           backslashes (I1: each two are one the writer typed, an odd one over is the escape); a line break inside one (C1:
+           an older text, the page joins a paragraph's lines), never a blank line. inlineMd also leaves as text a span whose
+           words would cross bold or italic: such a book carries the rules too (five lines more), never the other way round. */
+        const holdsTrackSpan = (content) => {
+          const s = String(content || "");
+          if (s.indexOf("{trk:") === -1) return false;
+          const span = /(?<!\\)(?:\\\\)*\{trk:(?:tight|snug|open|wide|display)\|(?:[^{}\n]|\n(?![ \t]*\n))+\}/;
+          if (s.indexOf(":::") === -1) return span.test(s);
+          let raw = false;
+          return span.test(s.split("\n").map((l) => {
+            const om = /^[ \t]*:::[ \t]+([A-Za-z][A-Za-z0-9-]*)(?:[ \t]+.*)?$/.exec(l);
+            if (om || /^[ \t]*:::[ \t]*$/.test(l)) { raw = !!om && String(om[1]).toLowerCase() === "log"; return ""; }
+            return raw ? "" : l;
+          }).join("\n"));
+        };
         const para = t.paraMode === "indent"
           ? S + "p { margin: 0; text-indent: " + (t.indentDepth || "1.5em") + "; }\n" + S + "p.first, " + S + "blockquote + p, " + S + ".scene-break + p, " + S + "h2 + p, " + S + "h3 + p { text-indent: 0; }"
           : S + "p { margin: 0 0 0.85em 0; text-indent: 0; }";
@@ -33445,6 +33505,13 @@
              struck word, struck. */
           S + "sup.wmark, " + S + "sub.wmark { font-size: 0.72em; line-height: 0; }",
           S + "s { text-decoration: line-through; }",
+          /* BEUK:tracking (V, 2026-12-10) — a span of words the writer spaced ("{trk:STEP|WORDS}", inlineMd's
+             <span class="trk trk-STEP">): the step's em added to its letter-spacing. In a file made of the book (no scope)
+             written only for a book that holds a span, so every other book's stylesheet is byte for byte what it was; on the
+             studio's own page (a scope) always there, as the depths below are, since its stylesheet is not written again
+             each time the text changes. */
+          ...(scope || (Array.isArray(sections) ? sections : []).concat(...(Array.isArray(boxSetVolumes) ? boxSetVolumes : []).map((v) => (v && Array.isArray(v.sections) ? v.sections : []))).some((s) => s && holdsTrackSpan(s.content))
+            ? [S + ".trk-tight { letter-spacing: -0.02em; }", S + ".trk-snug { letter-spacing: -0.01em; }", S + ".trk-open { letter-spacing: 0.05em; }", S + ".trk-wide { letter-spacing: 0.12em; }", S + ".trk-display { letter-spacing: 0.2em; }"] : []),
           S + ".endnote-ref { font-size: 0.72em; line-height: 0; }",
           S + ".endnotes { margin-top: 2em; border-top: 1px solid currentColor; padding-top: 0.8em; font-size: 0.85em; }",
           S + ".endnotes-h { text-indent: 0; font-family: " + headFf + "; letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.8em; }",
@@ -43617,7 +43684,7 @@
               if (subs.get(b) === "sub") {
                 /* BEUK:headlevels — a Heading 2 inside a Heading 1 chapter stays in it, as its sub-heading */
                 /* BEUK:headdepths — and every level under it, at its depth: with the italic, bold and links it kept when it was set as a paragraph (a first sub-heading's words come across plain, as they did) */
-                { const dp = subs.depths.get(b); const bt = b.text.replace(/<\/?(?:sup|sub|s)>/g, "\\$&"); parts.push(irSubHold(ir, dp > 1 ? carry(b.runs) || bt : bt, dp)); } /* BEUK:supsubs — a heading inside a section is read by inlineMd: its words that spell a tag take the escape */
+                { const dp = subs.depths.get(b); const bt = b.text.replace(/(\\*)(<\/?(?:sup|sub|s)>)/g, "$1$1\\$2"); parts.push(irSubHold(ir, dp > 1 ? carry(b.runs) || bt : bt, dp)); } /* BEUK:supsubs — a heading inside a section is read by inlineMd: its words that spell a tag take the escape */
               } else if (subs.get(b) === "open") {
                 /* A chapter title is set in the book's heading style:
                    its words come across plain, its italic/bold counted. */
@@ -47594,7 +47661,7 @@
             if (tag === "img") { image(c, ""); return; }
             if ((tag === "figure" && c.querySelector("img")) || has("plate-full")) {
               const cap = c.querySelector("figcaption, .plate-caption");
-              c.querySelectorAll("img").forEach((img) => image(img, cap ? epubNoMarks(cap.textContent, null).replace(/\s+/g, " ").trim().replace(/<\/?(?:sup|sub|s)>/g, "\\$&") : "")); /* BEUK:supsubs — a caption is read by inlineMd: the escape */
+              c.querySelectorAll("img").forEach((img) => image(img, cap ? epubNoMarks(cap.textContent, null).replace(/\s+/g, " ").trim().replace(/(\\*)(<\/?(?:sup|sub|s)>)/g, "$1$1\\$2") : "")); /* BEUK:supsubs — a caption is read by inlineMd: the escape */
               return;
             }
             if (tag === "header" || tag === "hgroup") {
@@ -47631,7 +47698,7 @@
                 h = made;
               }
               if (ctx.heads) { ctx.heads.push({ level: Number(tag.slice(1)), text: h, rank: 0, role: "" }); out.push(irSent("EH", ctx.heads.length - 1)); }
-              else out.push("#".repeat(Math.max(1, Math.min(IR_HEAD_DEEPEST, Number(tag.slice(1)) - 1))) + " " + h.replace(/<\/?(?:sup|sub|s)>/g, "\\$&")); /* BEUK:supsubs — the escape, as render() gives it */ /* BEUK:headdepths — by its own tag: h1 and h2 "# ", h3 "## ", h4 to h6 the depths below */
+              else out.push("#".repeat(Math.max(1, Math.min(IR_HEAD_DEEPEST, Number(tag.slice(1)) - 1))) + " " + h.replace(/(\\*)(<\/?(?:sup|sub|s)>)/g, "$1$1\\$2")); /* BEUK:supsubs — the escape, as render() gives it */ /* BEUK:headdepths — by its own tag: h1 and h2 "# ", h3 "## ", h4 to h6 the depths below */
               return;
             }
             if (tag === "blockquote") {
@@ -47941,9 +48008,9 @@
           const m = IR_SENT_RE.exec(b);
           if (!m || m[1] !== "EH") return b;
           const h = ir.epubHeads[Number(m[2])];
-          if (!byHeadings || !h.role) return "#".repeat(Math.max(1, Math.min(IR_HEAD_DEEPEST, h.level - 1))) + " " + h.text.replace(/<\/?(?:sup|sub|s)>/g, "\\$&"); /* BEUK:supsubs — a heading line of the page's text, read by inlineMd: the escape (a matter page's first one, taken as its title below, comes back plain) */
+          if (!byHeadings || !h.role) return "#".repeat(Math.max(1, Math.min(IR_HEAD_DEEPEST, h.level - 1))) + " " + h.text.replace(/(\\*)(<\/?(?:sup|sub|s)>)/g, "$1$1\\$2"); /* BEUK:supsubs — a heading line of the page's text, read by inlineMd: the escape (a matter page's first one, taken as its title below, comes back plain) */
           if (h.role === "chapter") { ir.headings.push({ level: h.rank, key: irLoose(h.text) }); return "# " + h.text; }
-          return irSubHold(ir, irJoinGiven(h.text).replace(/<\/?(?:sup|sub|s)>/g, "\\$&"), h.depth); /* BEUK:joinsgiven — a sub-heading is never parted. BEUK:supsubs — read by inlineMd: its words that spell a tag take the escape */
+          return irSubHold(ir, irJoinGiven(h.text).replace(/(\\*)(<\/?(?:sup|sub|s)>)/g, "$1$1\\$2"), h.depth); /* BEUK:joinsgiven — a sub-heading is never parted. BEUK:supsubs — read by inlineMd: its words that spell a tag take the escape */
         });
         /* 5. The sections. Pages that say what they are become that
            section, one by one. The pages between them that say nothing
@@ -48286,7 +48353,7 @@
           if (!hit) return null;
           const idx = ir.images.length, ext = hit.mime === "image/png" ? "png" : "jpg";
           const image = { id: uid(), name: hit.name, mediaType: hit.mime, ext, data: hit.data };
-          ir.images.push({ idx, alt: String(alt || "").replace(/[\[\]\r\n]+/g, " ").replace(/\s+/g, " ").trim(), mediaType: hit.mime, imported: true, secId: null, imgId: image.id, image, caption: cleanCaption(caption || "").replace(/<\/?(?:sup|sub|s)>/g, "\\$&") }); /* BEUK:supsubs — the title is the writer's words, read by inlineMd as a caption: the escape */
+          ir.images.push({ idx, alt: String(alt || "").replace(/[\[\]\r\n]+/g, " ").replace(/\s+/g, " ").trim(), mediaType: hit.mime, imported: true, secId: null, imgId: image.id, image, caption: cleanCaption(caption || "").replace(/(\\*)(<\/?(?:sup|sub|s)>)/g, "$1$1\\$2") }); /* BEUK:supsubs — the title is the writer's words, read by inlineMd as a caption: the escape */
           return "\n\n" + irSent("IMG", idx) + "\n\n";
         };
         const placeTable = (rec) => "\n\n" + irTablePush(ir, rec) + "\n\n";
@@ -48296,7 +48363,7 @@
         /* -- code spans: their inside is as typed, so it is set aside while the rest is read -- */
         const held = [];
         const hold = (s) => s.replace(/(?<!`)(`+)([^`\n](?:[^\n]*?[^`\n])?)\1(?!`)/g, (m, ticks, inner) => { bump("mono"); held.push(inner.trim()); return "" + (held.length - 1) + ""; });
-        const unhold = (s) => s.replace(/(\d+)/g, (m, k) => held[Number(k)].replace(/<\/?(?:sup|sub|s)>/g, "\\$&")); /* BEUK:supsubs — a code span's inside is the writer's words: a tag in it takes the escape */
+        const unhold = (s) => s.replace(/(\d+)/g, (m, k) => held[Number(k)].replace(/(\\*)(<\/?(?:sup|sub|s)>)/g, "$1$1\\$2")); /* BEUK:supsubs — a code span's inside is the writer's words: a tag in it takes the escape */
         /* -- HTML set inside the text -- */
         const KNOWN = /^(?:a|abbr|address|article|aside|audio|b|bdi|bdo|big|blockquote|br|caption|center|cite|code|col|colgroup|dd|del|details|dfn|div|dl|dt|em|embed|figcaption|figure|font|footer|h[1-6]|header|hr|i|iframe|img|ins|kbd|li|main|mark|nav|object|ol|p|picture|pre|q|rp|rt|ruby|s|samp|script|section|small|source|span|strike|strong|style|sub|summary|sup|table|tbody|td|tfoot|th|thead|time|tr|tt|u|ul|var|video|wbr)$/;
         const VOID = /^(?:br|hr|img|wbr|col|source|embed)$/;
@@ -48416,7 +48483,7 @@
           while ((m = re.exec(s))) {
             const name = m[2].toLowerCase();
             if (!KNOWN.test(name)) continue;
-            if (asWords(m[0]) !== m[0] && m.index > 0 && s.charAt(m.index - 1) === "\\") continue; /* BEUK:supsubs — "\<s>": Markdown's own escape, the stored one, left as typed */
+            if (asWords(m[0]) !== m[0] && m.index > 0 && s.charAt(m.index - 1) === "\\" && (s.slice(0, m.index).match(/\\+$/)[0].length % 2)) continue; /* BEUK:supsubs — "\<s>": Markdown's own escape, the stored one, left as typed (review fix pass, I1: an odd run of backslashes; an even run is Markdown's own backslashes, "\\" one, and the tag is read) */
             if (m[1]) {
               let k = stack.length - 1;
               while (k >= 0 && stack[k].name !== name) k--;
@@ -48931,7 +48998,7 @@
         /* Trailing spaces of a run move out of its marks; a run that is
            only space after a merge carries none. */
         let hadEm = false, em = 0, strong = 0, strike = 0, subsup = 0;
-        const words = (t) => (plainEm ? t : t.replace(/<\/?(?:sup|sub|s)>/g, "\\$&")); /* BEUK:supsubs — the escape */
+        const words = (t) => (plainEm ? t : t.replace(/(\\*)(<\/?(?:sup|sub|s)>)/g, "$1$1\\$2")); /* BEUK:supsubs — the escape */
         /* BEUK:supsubs (the whole-branch review, 2026-12-10) — a stretch of runs (one link's words, or the words between
            links) is written as one: the marks a run wants stand in the book's order, outer to inner bold, italic, s,
            sup/sub (the link is the stretch's own, outside them all). Between two runs only the marks that end are closed
@@ -49296,7 +49363,7 @@
           if (tag === "p" && !node.querySelector("img")) {
             const v = node.textContent.replace(/\s+/g, " ").trim();
             const capRec = v && !alignRun ? captionFor(v) : null;
-            if (capRec) { capRec.caption = cleanCaption(v).replace(/<\/?(?:sup|sub|s)>/g, "\\$&"); /* BEUK:supsubs — a caption is read by inlineMd: its tag-shaped words take the escape */ ir.captions = (ir.captions || 0) + 1; return; }
+            if (capRec) { capRec.caption = cleanCaption(v).replace(/(\\*)(<\/?(?:sup|sub|s)>)/g, "$1$1\\$2"); /* BEUK:supsubs — a caption is read by inlineMd: its tag-shaped words take the escape */ ir.captions = (ir.captions || 0) + 1; return; }
             if (v && !IR_BREAK_RE.test(v)) {
               const al = alignOf(v);
               /* BEUK:wordback — a short, centred, wholly italic line straight under a heading is that section's subtitle (Beuk's Word export sets one so) */
@@ -49345,7 +49412,7 @@
           const htxt = txt.replace(/\s+/g, " ").trim();
           if (isH && normHeading(htxt) === "endnotes") { inEndnotes = true; irAside("labels", htxt); return; }
           if (tag === "h2" && htxt && subHeads.has(node)) {
-            ir.subs.push(htxt.replace(/<\/?(?:sup|sub|s)>/g, "\\$&")); /* BEUK:supsubs — a heading inside a section is read by inlineMd: its words that spell a tag take the escape */
+            ir.subs.push(htxt.replace(/(\\*)(<\/?(?:sup|sub|s)>)/g, "$1$1\\$2")); /* BEUK:supsubs — a heading inside a section is read by inlineMd: its words that spell a tag take the escape */
             parts.push(irSent("SUB", ir.subs.length - 1));
             pushImages(node); /* a picture set in a sub-heading follows it, as one in any other heading does */
             return;
@@ -49367,7 +49434,7 @@
             /* BEUK:headdepths — and each level below a sub-heading is a heading at its depth. Set as a paragraph it kept its
                italic, bold and links (the run walk), so as a heading it keeps them still; a first sub-heading's words
                come across plain, as they did. */
-            { const dp = deepSubs.get(node); parts.push(irSubHold(ir, dp > 1 ? carry(irRunsToMd(irInlineRuns(node, ir), ir, false)).replace(/\s+/g, " ").trim() || htxt.replace(/<\/?(?:sup|sub|s)>/g, "\\$&") : htxt.replace(/<\/?(?:sup|sub|s)>/g, "\\$&"), dp)); }
+            { const dp = deepSubs.get(node); parts.push(irSubHold(ir, dp > 1 ? carry(irRunsToMd(irInlineRuns(node, ir), ir, false)).replace(/\s+/g, " ").trim() || htxt.replace(/(\\*)(<\/?(?:sup|sub|s)>)/g, "$1$1\\$2") : htxt.replace(/(\\*)(<\/?(?:sup|sub|s)>)/g, "$1$1\\$2"), dp)); }
             pushImages(node);
           } else if (/^h[3-6]$/.test(tag)) {
             const v = txt.replace(/\s+/g, " ").trim();
@@ -49429,7 +49496,7 @@
               if (firstBoundary < 0) firstBoundary = parts.length;
               push(pr.md);
             } else {
-              if (r.hadEm && r.md && wordCountOf(plain) <= 12) frontLines.push({ at: parts.length, r, plain: irRunsToMd(runs, ir, true).md.replace(/<\/?(?:sup|sub|s)>/g, "\\$&") }); /* BEUK:supsubs — written plain, but it is text of the book (a dedication, a title page's line) read by inlineMd: the escape */
+              if (r.hadEm && r.md && wordCountOf(plain) <= 12) frontLines.push({ at: parts.length, r, plain: irRunsToMd(runs, ir, true).md.replace(/(\\*)(<\/?(?:sup|sub|s)>)/g, "$1$1\\$2") }); /* BEUK:supsubs — written plain, but it is text of the book (a dedication, a title page's line) read by inlineMd: the escape */
               if (lined) { const v = carry(r); if (v) parts.push(v); } /* BEUK:breaksgiven — set down with its line breaks (push closes white space up) */
               else push(carry(r));
             }
@@ -49473,13 +49540,40 @@
            "||…||", a bar again, never counted as words. */
         return structureText(parts.join("\n\n").replace(/(\|\|)?(█+(?:[  ]█+)*)(\|\|)?/g, (m, a, body, b) => (a && b) ? m : (a || "") + "||" + body.replace(/ /g, " ") + "||" + (b || ""))); /* BEUK:asgiven — as the file gives it */
       }
+      /* BEUK:tracking (V, 2026-12-10; the design's "The escape") — an import makes no spacing, so a "{trk:" a file brings
+         is the writer's words: stored as "\{trk:", which every surface shows as "{trk:". Written into every text this
+         import places (its sections, what each piece placed, and what is held aside for them: paragraphs, sub-headings,
+         notes, table cells, captions), before anything reads them, so the report's records match the page. Never in a
+         log block (raw: as typed) and never in a title (a plain field, never read as a span). Markdown writes "\{" for a
+         "{" that is words: that is the escape already. Any other file's backslash before it is its own character: kept,
+         and the escape added. Review fix pass (2026-12-11), I1: a run of backslashes before it is read as every surface
+         reads it, two for one the writer typed: any other file's run is written doubled before the escape (n → 2n + 1);
+         in Markdown an odd run is the escape already (its "\\" pairs are Markdown's own one backslash), an even run takes
+         one more. */
+      function irTrackWords(ir, pieces, placedIds) {
+        const md = ir.format === "md";
+        const e = (v) => (typeof v === "string" && v.indexOf("{trk:") !== -1 ? v.replace(/(\\*)\{trk:/g, (m, b) => (md ? (b.length % 2 ? m : b + "\\{trk:") : b + b + "\\{trk:")) : v);
+        const text = (c) => {
+          if (typeof c !== "string" || c.indexOf("{trk:") === -1) return c;
+          if (c.indexOf(":::") === -1) return e(c);
+          const held = [];
+          return e(holdRawContainers(c, held)).replace(/(\d+)/g, (m, i) => held[+i]);
+        };
+        state.sections.forEach((s) => { if (placedIds.has(s.id)) s.content = text(s.content); });
+        (pieces || []).forEach((p) => { if (p._placed) p._placed.content = text(p._placed.content); });
+        if (ir.paras) ir.paras = ir.paras.map(text);
+        if (ir.subs) ir.subs = ir.subs.map(e);
+        (ir.docNotes || []).forEach((nt) => { nt.text = e(nt.text); if (nt.plain != null) nt.plain = e(nt.plain); });
+        (ir.tables || []).forEach((tb) => { if (Array.isArray(tb.rows)) tb.rows = tb.rows.map((r) => (Array.isArray(r) ? r.map(e) : r)); if (tb.caption) tb.caption = e(tb.caption); });
+        (ir.images || []).forEach((rec) => { if (rec && rec.caption) rec.caption = e(rec.caption); });
+      }
       /* BEUK:supsubs (V, 2026-12-09) — a plain-text file and a PDF mark nothing: every "<s>", "</sup>" … in them is the
          writer's words. Where the book reads its text through inlineMd (a section's text, a heading inside it, a note,
          a table's cell) each takes the escape; a section's title is a plain field and keeps its characters as they are.
          Called on the parsed pieces, before they are set in the book. A raw container's lines (a log: nothing in it is
          a mark, every character shown as typed) are left as they are. */
       function irTagWords(pieces, ir) {
-        const e = (v) => String(v == null ? "" : v).replace(/<\/?(?:sup|sub|s)>/g, "\\$&");
+        const e = (v) => String(v == null ? "" : v).replace(/(\\*)(<\/?(?:sup|sub|s)>)/g, "$1$1\\$2");
         (pieces || []).forEach((p) => {
           if (!Array.isArray(p.body)) return;
           let raw = false;
@@ -49537,7 +49631,7 @@
           if (!fence) line = line.replace(/^[ \t]*\u00A0[\u00A0 \t]*/, "");
           /* BEUK:supsubs \u2014 a Markdown file's fenced block is the writer's words, stored as paragraphs the book reads: a tag
              in it takes the escape (in a log container nothing is a mark, and nothing is escaped) */
-          if (fence && ir.format === "md" && !lit) return line.replace(/<\/?(?:sup|sub|s)>/g, "\\$&");
+          if (fence && ir.format === "md" && !lit) return line.replace(/(\\*)(<\/?(?:sup|sub|s)>)/g, "$1$1\\$2");
           if (fence || !(IR_BREAK_RE.test(line) || (ir.format === "txt" && line.trim() === "#"))) return line; /* BEUK:tallysaid — a plain-text file's lone "#": the scene break of standard manuscript format */
           const idx = ir.breaks.length;
           ir.breaks.push({ idx, marker: line.trim(), secId: null, prev: "", next: "" });
@@ -49896,6 +49990,7 @@
             if (told.kept || told.unsure) txtLines.push(told);
           });
           (pieces || []).forEach((p) => { if (p._placed && p._placed.content) p._placed.content = irMarkLineEnds(ir, p._placed.content); });
+          irTrackWords(ir, pieces, placedIds); /* 0c. BEUK:tracking — a "{trk:" the file brings is its words: escaped */
         }
         /* 1. Placeholders → real text, remembering where each landed. */
         state.sections.forEach((s) => {
@@ -57345,8 +57440,15 @@
            its lines, every other kind's content exports as blocks. */
         return parseContainers(text).map((seg) => {
           const k = containerKind(seg.kind);
-          if (!k && poem) return verseParts(seg).map((pt) => (pt.block != null ? mdBlocks(pt.block) : pt.lines.join("\n"))).filter(Boolean).join("\n\n"); /* BEUK:poemmode */
-          const body = containerKeepsLines(k, seg) ? containerStanzas(seg).map((st) => st.join("\n")).join("\n\n") : mdBlocks(seg.text);
+          /* BEUK:tracking — Markdown has no letter spacing, and "{trk:" is no other tool's: a span is written as its words.
+             An escape ("\{trk:") stays as stored, which Markdown reads as the characters "{trk:"; a raw block (a log) is as typed.
+             Review fix pass (2026-12-11): I1, a span after an even run of backslashes is a span (each two are one
+             backslash, Markdown's own "\\" too), after an odd run the escape; C1, an older span holding a line break
+             (no blank line) is written as its words too; a poem's lines as well. */
+          const trkWords = (b) => (b.indexOf("{trk:") === -1 ? b : b.replace(/(?<!\\)((?:\\\\)*)\{trk:(?:tight|snug|open|wide|display)\|((?:[^{}\n]|\n(?![ \t]*\n))+)\}/g, "$1$2"));
+          if (!k && poem) return trkWords(verseParts(seg).map((pt) => (pt.block != null ? mdBlocks(pt.block) : pt.lines.join("\n"))).filter(Boolean).join("\n\n")); /* BEUK:poemmode */
+          let body = containerKeepsLines(k, seg) ? containerStanzas(seg).map((st) => st.join("\n")).join("\n\n") : mdBlocks(seg.text);
+          if (!(k && k.raw)) body = trkWords(body);
           if (!seg.kind) return body;
           return "::: " + seg.kind + (seg.arg ? " " + seg.arg : "") + "\n" + body + "\n:::";
         }).filter(Boolean).join("\n\n");
@@ -60313,7 +60415,8 @@
       function docxRun(text, opts) {
         opts = opts || {};
         /* BEUK:asgiven — opts.caps: the run is SHOWN in capitals (Word's all-capitals character property, w:caps); its text stays the letters it was given. In w:rPr's own order: rStyle, b, i, caps, smallCaps, strike, vertAlign. BEUK:supsubs — opts.strike, opts.sub (a writer's struck word, a lowered figure). */
-        const rPr = (opts.b || opts.i || opts.sup || opts.sub || opts.strike || opts.link || opts.sc || opts.caps) ? "<w:rPr>" + (opts.link ? '<w:rStyle w:val="Hyperlink"/>' : "") + (opts.b ? "<w:b/>" : "") + (opts.i ? "<w:i/>" : "") + (opts.caps ? "<w:caps/>" : "") + (opts.sc ? "<w:smallCaps/>" : "") + (opts.strike ? "<w:strike/>" : "") + (opts.sup ? '<w:vertAlign w:val="superscript"/>' : opts.sub ? '<w:vertAlign w:val="subscript"/>' : "") + "</w:rPr>" : "";
+        /* BEUK:tracking — opts.track: a spaced span's w:spacing, in twentieths of a point (docxTrackTwips), after strike and before vertAlign, in w:rPr's order */
+        const rPr = (opts.b || opts.i || opts.sup || opts.sub || opts.strike || opts.link || opts.sc || opts.caps || opts.track) ? "<w:rPr>" + (opts.link ? '<w:rStyle w:val="Hyperlink"/>' : "") + (opts.b ? "<w:b/>" : "") + (opts.i ? "<w:i/>" : "") + (opts.caps ? "<w:caps/>" : "") + (opts.sc ? "<w:smallCaps/>" : "") + (opts.strike ? "<w:strike/>" : "") + (opts.track ? '<w:spacing w:val="' + opts.track + '"/>' : "") + (opts.sup ? '<w:vertAlign w:val="superscript"/>' : opts.sub ? '<w:vertAlign w:val="subscript"/>' : "") + "</w:rPr>" : "";
         /* BEUK:breaksshown — a line break the writer made, held in the text as U+E070 (paraBreaksHeld): a real Word break between two runs of the one look.
            (The character is written out here, not read from the constant the other surfaces share: the server's EPUB build lifts this function by name, src/book/epub/closure.ts, and its list of names stays as it is.) */
         const held = String.fromCharCode(0xE070);
@@ -60345,7 +60448,7 @@
         /* A redaction first, behind its own sentinel (U+E050 n U+E051),
            so nothing below can read its words. */
         const reds = [];
-        const s = splitRedactions(String(text)).map((p) => p.redacted != null ? (reds.push(p.redacted), "" + (reds.length - 1) + "") : p.text).join("")
+        const s = splitRedactions(docxEscRuns(String(text))).map((p) => p.redacted != null ? (reds.push(p.redacted), "" + (reds.length - 1) + "") : p.text).join("")
           .replace(mdLinkRe(), (m, label, url) => { links.push({ label: reds.length ? label.replace(/(\d+)/g, (x, i) => redactBlocks(reds[+i])) : label, url }); return "" + (links.length - 1) + ""; });
         /* Plain text: the sentinels become hyperlinks, carrying the
            surrounding bold / italic (inh) onto the link's runs. */
@@ -60365,7 +60468,7 @@
              export reads each section through notesAsShown, so the mark holds the number the note shows */
           /* BEUK:supsubs (the whole-branch review, 2026-12-10) — a bold holds an italic and an italic a bold ("**All *of* it**", as
              the editor writes them and the import now does): the inner one is read by the recursion */
-          const re = /(\*\*\*[^*]+\*\*\*)|(\*\*(?:[^*]|\*(?!\*)[^*\n]+?\*(?!\*))+\*\*)|(\*(?:[^*\n]|\*\*[^*\n]+?\*\*)+\*)|(\[(?:\^\d+|\^[^\]\s]+\uE080\d+|\d{1,3})\])|(\[\^[^\]\s]+\])|(\\<\/?(?:sup|sub|s)>)|<(s|sup|sub)>((?:(?!<\/?\7>)[\s\S])+?)(?<!\\)<\/\7>/g; /* BEUK:supsubs — the sixth: an escaped tag, the writer's characters; the seventh and eighth: a mark and its words. The fourth: noteNumberRe's pattern. BEUK:notemarks — a mark of the writer's ("[^*]", keyed by notesAsShown) is found where its bracket opens, before its "*" can be read as an italic's; the fifth is a mark no note answers ("[^*]", "[^nowhere]"), the writer's text exactly as typed, found the same way */
+          const re = /(\*\*\*[^*]+\*\*\*)|(\*\*(?:[^*]|\*(?!\*)[^*\n]+?\*(?!\*))+\*\*)|(\*(?:[^*\n]|\*\*[^*\n]+?\*\*)+\*)|(\[(?:\^\d+|\^[^\]\s]+\uE080\d+|\d{1,3})\])|(\[\^[^\]\s]+\])|(\\<\/?(?:sup|sub|s)>)|<(s|sup|sub)>((?:(?!<\/?\7>)[\s\S])+?)(?<!\\)<\/\7>|(\\\{trk:)|\{trk:(tight|snug|open|wide|display)\|([^{}\n]+)\}/g; /* BEUK:tracking — the ninth: an escaped span's opening, the writer's characters; the tenth and eleventh: a spaced span's step and its words. BEUK:supsubs — the sixth: an escaped tag, the writer's characters; the seventh and eighth: a mark and its words. The fourth: noteNumberRe's pattern. BEUK:notemarks — a mark of the writer's ("[^*]", keyed by notesAsShown) is found where its bracket opens, before its "*" can be read as an italic's; the fifth is a mark no note answers ("[^*]", "[^nowhere]"), the writer's text exactly as typed, found the same way */
           let out = "", last = 0, mm;
           while ((mm = re.exec(t)) !== null) {
             if (mm.index > last) out += plain(t.slice(last, mm.index), inh);
@@ -60375,25 +60478,33 @@
             else if (mm[4]) out += docxRun("[" + noteMarkShown(noteLabelOf(mm[4].slice(1, -1))) + "]", Object.assign({}, inh, { sup: true })); /* BEUK:notemarks — the writer's mark as typed, where a number would stand */
             else if (mm[5]) out += plain(mm[5], inh);
             else if (mm[6]) out += plain(mm[6].slice(1), inh); /* BEUK:supsubs — "\<s>" is "<s>" */
-            else out += emit(mm[8], Object.assign({}, inh, docxMarkOpt(mm[7]))); /* BEUK:supsubs */
+            else if (mm[8]) out += emit(mm[8], Object.assign({}, inh, docxMarkOpt(mm[7]))); /* BEUK:supsubs */
+            else if (mm[9]) out += plain(mm[9].slice(1), inh); /* BEUK:tracking — "\{trk:" is "{trk:" */
+            else out += emit(mm[11], Object.assign({}, inh, { track: docxTrackTwips(mm[10]) })); /* BEUK:tracking */
             last = mm.index + mm[0].length;
           }
           if (last < t.length) out += plain(t.slice(last), inh);
           return out;
         };
-        return emit(s, inh0 || {}) || docxRun("", {});
+        const xml = emit(s, inh0 || {}) || docxRun("", {});
+        return xml.indexOf("") === -1 ? xml : xml.replace(//g, "\\");
       }
+      /* Review fix pass (2026-12-11), I1 — a backslash run right before a form ("{trk:" or one of the six tags), as
+         inlineMd reads it: each two are one backslash the writer typed, set aside as U+E0A1 (back as "\" in the runs
+         docxInlineRuns writes) so the readings below never take it for the escape; an odd one over stays, the escape */
+      const docxEscRuns = (t) => (t.indexOf("\\") === -1 ? t : t.replace(/(\\+)(?=<\/?(?:sup|sub|s)>|\{trk:)/g, (b) => "".repeat(b.length >> 1) + (b.length % 2 ? "\\" : "")));
       /* BEUK:supsubs — a mark's Word run property, by its tag */
       function docxMarkOpt(tag) { return tag === "s" ? { strike: true } : tag === "sup" ? { sup: true } : { sub: true }; }
       function docxLinkWordRuns(label, plain, inh) {
-        const re = /(\*\*\*[^*]+\*\*\*)|(\*\*(?:[^*]|\*(?!\*)[^*\n]+?\*(?!\*))+\*\*)|(\*(?:[^*\n]|\*\*[^*\n]+?\*\*)+\*)|(\\<\/?(?:sup|sub|s)>)|<(s|sup|sub)>((?:(?!<\/?\5>)[\s\S])+?)(?<!\\)<\/\5>/g; /* BEUK:supsubs — a bold holding an italic, an italic holding a bold, as docxInlineRuns reads them */
+        const re = /(\*\*\*[^*]+\*\*\*)|(\*\*(?:[^*]|\*(?!\*)[^*\n]+?\*(?!\*))+\*\*)|(\*(?:[^*\n]|\*\*[^*\n]+?\*\*)+\*)|(\\<\/?(?:sup|sub|s)>)|<(s|sup|sub)>((?:(?!<\/?\5>)[\s\S])+?)(?<!\\)<\/\5>|(\\\{trk:)|\{trk:(tight|snug|open|wide|display)\|([^{}\n]+)\}/g; /* BEUK:supsubs — a bold holding an italic, an italic holding a bold, as docxInlineRuns reads them. BEUK:tracking — an escaped span's opening, a spaced span */
         let out = "", last = 0, mm;
         const run = (t, o) => docxRun(t, Object.assign({ link: !plain }, inh || {}, o));
         const again = (t, o) => docxLinkWordRuns(t, plain, Object.assign({}, inh || {}, o)); /* BEUK:supsubs — a mark inside bold, bold inside a mark */
         while ((mm = re.exec(label)) !== null) {
           if (mm.index > last) out += run(label.slice(last, mm.index), {});
           out += mm[1] ? again(mm[1].slice(3, -3), { b: true, i: true }) : mm[2] ? again(mm[2].slice(2, -2), { b: true }) : mm[3] ? again(mm[3].slice(1, -1), { i: true })
-            : mm[4] ? run(mm[4].slice(1), {}) : again(mm[6], docxMarkOpt(mm[5]));
+            : mm[4] ? run(mm[4].slice(1), {}) : mm[6] ? again(mm[6], docxMarkOpt(mm[5]))
+            : mm[7] ? run(mm[7].slice(1), {}) : again(mm[9], { track: docxTrackTwips(mm[8]) }); /* BEUK:tracking */
           last = mm.index + mm[0].length;
         }
         if (last < label.length) out += run(label.slice(last), {});
@@ -61949,7 +62060,12 @@
         return f.lines.map(acxLineTxt).join("\n\n") + "\n";
       }
       function acxDocxRunsWithNotes(text) {
-        return String(text || "").split(ACX_NOTE_MARK).map((piece, i) => (i % 2 ? docxRun("[NOTE " + noteMarkShown(noteLabelOf(piece)) + "]", { b: true }) /* BEUK:notemarks */ : (piece ? docxInlineRuns(piece) : ""))).join("");
+        /* Review fix pass (2026-12-11), I2 — a note's mark inside spaced words: the span is closed before the mark and
+           opened again after it, so the split below never parts a span from its close (the words spaced, never the
+           syntax); an escaped span (an odd backslash run before it) is the writer's characters and stays as it is */
+        let t = String(text || "");
+        if (t.indexOf("{trk:") !== -1) t = t.replace(/(\\*)\{trk:(tight|snug|open|wide|display)\|([^{}\n]+)\}/g, (m, b, k, w) => (b.length % 2 || !w.match(ACX_NOTE_MARK) ? m : b + w.split(ACX_NOTE_MARK).map((p, i) => (i % 2 ? "[" + p + "]" : p ? "{trk:" + k + "|" + p + "}" : "")).join("")));
+        return t.split(ACX_NOTE_MARK).map((piece, i) => (i % 2 ? docxRun("[NOTE " + noteMarkShown(noteLabelOf(piece)) + "]", { b: true }) /* BEUK:notemarks */ : (piece ? docxInlineRuns(piece) : ""))).join("");
       }
       function acxDocxXml(lines) {
         const parts = lines.map((l) => {
@@ -93921,7 +94037,24 @@
         "next.ws.mood.dramatic": "Dramatic",
         "next.ws.mood.quiet": "Quiet & intimate",
         "next.ws.mood.luminous": "Luminous",
-        "next.ws.mood.noir": "Low-key & moody"
+        "next.ws.mood.noir": "Low-key & moody",
+        "next.kerning.popTitle": "Kerning & tracking",
+        "next.kerning.close": "Close",
+        "next.kerning.specimenLabel": "Heading specimen",
+        "next.kerning.specimenReadout": "Kern {state} · {em}",
+        "next.kerning.fallbackTitle": "Chapter One",
+        "next.kerning.opticalLabel": "Optical kerning",
+        "next.kerning.opticalDesc": "OpenType pair spacing for AV, To, Wa",
+        "next.kerning.headingsLabel": "Chapter headings",
+        "next.kerning.selectedLabel": "Selected text",
+        "next.kerning.highlightHint": "Highlight text to track",
+        "next.kerning.trackedState": "{label} · {em}",
+        "next.kerning.stepSnug": "Snug",
+        "next.kerning.stepDisplay": "Display",
+        "next.kerning.clear": "Clear",
+        "next.kerning.selBtn": "Letter spacing",
+        "next.kerning.selBtnTitle": "Letter spacing — set the selected words tighter or wider",
+        "next.kerning.refused": "Spacing can’t be set here: these words hold something it would change (a “{”, a “}”, or text kept as typed)."
       });
       Object.assign(UI_STRINGS.es, {
         "next.textWarning": "{n} carácter dañado en «{chapter}» no pudo conservarse y se convirtió en �.",
@@ -93979,7 +94112,24 @@
         "next.ws.mood.dramatic": "Dramática",
         "next.ws.mood.quiet": "Íntima y serena",
         "next.ws.mood.luminous": "Luminosa",
-        "next.ws.mood.noir": "Sombría"
+        "next.ws.mood.noir": "Sombría",
+        "next.kerning.popTitle": "Interletraje y tracking",
+        "next.kerning.close": "Cerrar",
+        "next.kerning.specimenLabel": "Muestra de título",
+        "next.kerning.specimenReadout": "Kern {state} · {em}",
+        "next.kerning.fallbackTitle": "Capítulo uno",
+        "next.kerning.opticalLabel": "Interletraje óptico",
+        "next.kerning.opticalDesc": "Espaciado OpenType para pares AV, To, Wa",
+        "next.kerning.headingsLabel": "Títulos de capítulo",
+        "next.kerning.selectedLabel": "Texto seleccionado",
+        "next.kerning.highlightHint": "Selecciona texto para espaciar",
+        "next.kerning.trackedState": "{label} · {em}",
+        "next.kerning.stepSnug": "Ceñido",
+        "next.kerning.stepDisplay": "Titular",
+        "next.kerning.clear": "Quitar",
+        "next.kerning.selBtn": "Espaciado entre letras",
+        "next.kerning.selBtnTitle": "Espaciado entre letras: junta o separa las letras de las palabras seleccionadas",
+        "next.kerning.refused": "Aquí no se puede aplicar el espaciado: estas palabras contienen algo que cambiaría (una «{», una «}» o texto conservado tal cual)."
       });
       Object.assign(UI_STRINGS.fr, {
         "next.textWarning": "{n} caractère illisible dans « {chapter} » n’a pas pu être conservé et est devenu �.",
@@ -94037,7 +94187,24 @@
         "next.ws.mood.dramatic": "Dramatique",
         "next.ws.mood.quiet": "Calme et intime",
         "next.ws.mood.luminous": "Lumineuse",
-        "next.ws.mood.noir": "Sombre et contrastée"
+        "next.ws.mood.noir": "Sombre et contrastée",
+        "next.kerning.popTitle": "Crénage et approche",
+        "next.kerning.close": "Fermer",
+        "next.kerning.specimenLabel": "Spécimen de titre",
+        "next.kerning.specimenReadout": "Crén. {state} · {em}",
+        "next.kerning.fallbackTitle": "Chapitre premier",
+        "next.kerning.opticalLabel": "Crénage optique",
+        "next.kerning.opticalDesc": "Approche de paires OpenType pour AV, To, Wa",
+        "next.kerning.headingsLabel": "Titres de chapitre",
+        "next.kerning.selectedLabel": "Texte sélectionné",
+        "next.kerning.highlightHint": "Sélectionnez du texte à espacer",
+        "next.kerning.trackedState": "{label} · {em}",
+        "next.kerning.stepSnug": "Rapproché",
+        "next.kerning.stepDisplay": "Affiche",
+        "next.kerning.clear": "Effacer",
+        "next.kerning.selBtn": "Espacement des lettres",
+        "next.kerning.selBtnTitle": "Espacement des lettres : resserrer ou espacer les mots sélectionnés",
+        "next.kerning.refused": "Impossible d’appliquer l’espacement ici : ces mots contiennent quelque chose qu’il modifierait (un « { », un « } » ou du texte gardé tel quel)."
       });
       Object.assign(UI_STRINGS.de, {
         "next.textWarning": "{n} beschädigtes Zeichen in „{chapter}“ konnte nicht erhalten werden und wurde zu �.",
@@ -94095,7 +94262,24 @@
         "next.ws.mood.dramatic": "Dramatisch",
         "next.ws.mood.quiet": "Ruhig & intim",
         "next.ws.mood.luminous": "Lichtdurchflutet",
-        "next.ws.mood.noir": "Dunkel & kontrastreich"
+        "next.ws.mood.noir": "Dunkel & kontrastreich",
+        "next.kerning.popTitle": "Kerning & Laufweite",
+        "next.kerning.close": "Schließen",
+        "next.kerning.specimenLabel": "Überschrift-Vorschau",
+        "next.kerning.specimenReadout": "Kern {state} · {em}",
+        "next.kerning.fallbackTitle": "Kapitel eins",
+        "next.kerning.opticalLabel": "Optisches Kerning",
+        "next.kerning.opticalDesc": "OpenType-Paarausgleich für AV, To, Wa",
+        "next.kerning.headingsLabel": "Kapitelüberschriften",
+        "next.kerning.selectedLabel": "Ausgewählter Text",
+        "next.kerning.highlightHint": "Text markieren zum Sperren",
+        "next.kerning.trackedState": "{label} · {em}",
+        "next.kerning.stepSnug": "Knapp",
+        "next.kerning.stepDisplay": "Display",
+        "next.kerning.clear": "Leeren",
+        "next.kerning.selBtn": "Laufweite",
+        "next.kerning.selBtnTitle": "Laufweite: die ausgewählten Wörter enger oder weiter setzen",
+        "next.kerning.refused": "Der Abstand lässt sich hier nicht setzen: Diese Wörter enthalten etwas, das er verändern würde (ein „{“, ein „}“ oder unverändert übernommenen Text)."
       });
       Object.assign(UI_STRINGS.it, {
         "next.textWarning": "{n} carattere danneggiato in «{chapter}» non ha potuto essere conservato ed è diventato �.",
@@ -94153,7 +94337,24 @@
         "next.ws.mood.dramatic": "Drammatica",
         "next.ws.mood.quiet": "Quieta e intima",
         "next.ws.mood.luminous": "Luminosa",
-        "next.ws.mood.noir": "Cupa e contrastata"
+        "next.ws.mood.noir": "Cupa e contrastata",
+        "next.kerning.popTitle": "Crenatura e spaziatura",
+        "next.kerning.close": "Chiudi",
+        "next.kerning.specimenLabel": "Campione titolo",
+        "next.kerning.specimenReadout": "Kern {state} · {em}",
+        "next.kerning.fallbackTitle": "Capitolo uno",
+        "next.kerning.opticalLabel": "Crenatura ottica",
+        "next.kerning.opticalDesc": "Spaziatura OpenType per coppie AV, To, Wa",
+        "next.kerning.headingsLabel": "Titoli di capitolo",
+        "next.kerning.selectedLabel": "Testo selezionato",
+        "next.kerning.highlightHint": "Seleziona testo da spaziare",
+        "next.kerning.trackedState": "{label} · {em}",
+        "next.kerning.stepSnug": "Compatta",
+        "next.kerning.stepDisplay": "Display",
+        "next.kerning.clear": "Cancella",
+        "next.kerning.selBtn": "Spaziatura tra le lettere",
+        "next.kerning.selBtnTitle": "Spaziatura tra le lettere: stringi o allarga le parole selezionate",
+        "next.kerning.refused": "Qui non si può applicare la spaziatura: queste parole contengono qualcosa che cambierebbe (una «{», una «}» o testo mantenuto così com’è)."
       });
       Object.assign(UI_STRINGS.pt, {
         "next.textWarning": "{n} carácter danificado em «{chapter}» não pôde ser mantido e passou a �.",
@@ -94211,7 +94412,24 @@
         "next.ws.mood.dramatic": "Dramático",
         "next.ws.mood.quiet": "Sereno e íntimo",
         "next.ws.mood.luminous": "Luminoso",
-        "next.ws.mood.noir": "Sombrio"
+        "next.ws.mood.noir": "Sombrio",
+        "next.kerning.popTitle": "Kerning e espaçamento",
+        "next.kerning.close": "Fechar",
+        "next.kerning.specimenLabel": "Amostra de título",
+        "next.kerning.specimenReadout": "Kern {state} · {em}",
+        "next.kerning.fallbackTitle": "Capítulo um",
+        "next.kerning.opticalLabel": "Kerning ótico",
+        "next.kerning.opticalDesc": "Espaçamento OpenType para pares AV, To, Wa",
+        "next.kerning.headingsLabel": "Títulos de capítulo",
+        "next.kerning.selectedLabel": "Texto selecionado",
+        "next.kerning.highlightHint": "Selecione texto para ajustar",
+        "next.kerning.trackedState": "{label} · {em}",
+        "next.kerning.stepSnug": "Próximo",
+        "next.kerning.stepDisplay": "Destaque",
+        "next.kerning.clear": "Limpar",
+        "next.kerning.selBtn": "Espaçamento entre letras",
+        "next.kerning.selBtnTitle": "Espaçamento entre letras: aproximar ou afastar as letras das palavras selecionadas",
+        "next.kerning.refused": "Não é possível aplicar o espaçamento aqui: estas palavras contêm algo que ele alteraria (uma «{», uma «}» ou texto mantido tal como foi escrito)."
       });
       Object.assign(UI_STRINGS.nl, {
         "next.textWarning": "{n} beschadigd teken in „{chapter}” kon niet worden behouden en werd �.",
@@ -94269,7 +94487,24 @@
         "next.ws.mood.dramatic": "Dramatisch",
         "next.ws.mood.quiet": "Rustig & intiem",
         "next.ws.mood.luminous": "Licht & helder",
-        "next.ws.mood.noir": "Donker & stemmig"
+        "next.ws.mood.noir": "Donker & stemmig",
+        "next.kerning.popTitle": "Kerning & spatiëring",
+        "next.kerning.close": "Sluiten",
+        "next.kerning.specimenLabel": "Kopvoorbeeld",
+        "next.kerning.specimenReadout": "Kern {state} · {em}",
+        "next.kerning.fallbackTitle": "Hoofdstuk een",
+        "next.kerning.opticalLabel": "Optische kerning",
+        "next.kerning.opticalDesc": "OpenType-paarspatiëring voor AV, To, Wa",
+        "next.kerning.headingsLabel": "Hoofdstukkoppen",
+        "next.kerning.selectedLabel": "Geselecteerde tekst",
+        "next.kerning.highlightHint": "Selecteer tekst om te spatiëren",
+        "next.kerning.trackedState": "{label} · {em}",
+        "next.kerning.stepSnug": "Dicht",
+        "next.kerning.stepDisplay": "Display",
+        "next.kerning.clear": "Wissen",
+        "next.kerning.selBtn": "Letterafstand",
+        "next.kerning.selBtnTitle": "Letterafstand: de geselecteerde woorden krapper of ruimer zetten",
+        "next.kerning.refused": "Letterafstand kan hier niet: deze woorden bevatten iets wat erdoor zou veranderen (een ‘{’, een ‘}’ of tekst die is bewaard zoals getypt)."
       });
       Object.assign(UI_STRINGS.pl, {
         "next.textWarning": "{n} uszkodzony znak w „{chapter}” nie mógł zostać zachowany i zamienił się w �.",
@@ -94327,7 +94562,24 @@
         "next.ws.mood.dramatic": "Dramatyczny",
         "next.ws.mood.quiet": "Cichy i kameralny",
         "next.ws.mood.luminous": "Świetlisty",
-        "next.ws.mood.noir": "Mroczny"
+        "next.ws.mood.noir": "Mroczny",
+        "next.kerning.popTitle": "Kerning i tracking",
+        "next.kerning.close": "Zamknij",
+        "next.kerning.specimenLabel": "Próbka nagłówka",
+        "next.kerning.specimenReadout": "Kern {state} · {em}",
+        "next.kerning.fallbackTitle": "Rozdział pierwszy",
+        "next.kerning.opticalLabel": "Kerning optyczny",
+        "next.kerning.opticalDesc": "Odstępy par OpenType dla AV, To, Wa",
+        "next.kerning.headingsLabel": "Nagłówki rozdziałów",
+        "next.kerning.selectedLabel": "Zaznaczony tekst",
+        "next.kerning.highlightHint": "Zaznacz tekst, aby zmienić światło",
+        "next.kerning.trackedState": "{label} · {em}",
+        "next.kerning.stepSnug": "Zwarty",
+        "next.kerning.stepDisplay": "Ekspozycja",
+        "next.kerning.clear": "Wyczyść",
+        "next.kerning.selBtn": "Odstępy między literami",
+        "next.kerning.selBtnTitle": "Odstępy między literami: zagęść lub rozstrzel zaznaczone słowa",
+        "next.kerning.refused": "Nie można tu ustawić odstępów: te słowa zawierają coś, co by się zmieniło („{”, „}” lub tekst zachowany tak, jak wpisano)."
       });
       Object.assign(UI_STRINGS.ru, {
         "next.textWarning": "{n} повреждённый символ в «{chapter}» не удалось сохранить, и он превратился в �.",
@@ -94385,7 +94637,24 @@
         "next.ws.mood.dramatic": "Драматичное",
         "next.ws.mood.quiet": "Тихое и камерное",
         "next.ws.mood.luminous": "Светлое",
-        "next.ws.mood.noir": "Тёмное и контрастное"
+        "next.ws.mood.noir": "Тёмное и контрастное",
+        "next.kerning.popTitle": "Кернинг и трекинг",
+        "next.kerning.close": "Закрыть",
+        "next.kerning.specimenLabel": "Образец заголовка",
+        "next.kerning.specimenReadout": "Керн {state} · {em}",
+        "next.kerning.fallbackTitle": "Глава первая",
+        "next.kerning.opticalLabel": "Оптический кернинг",
+        "next.kerning.opticalDesc": "Парные интервалы OpenType для AV, To, Wa",
+        "next.kerning.headingsLabel": "Заголовки глав",
+        "next.kerning.selectedLabel": "Выделенный текст",
+        "next.kerning.highlightHint": "Выделите текст для трекинга",
+        "next.kerning.trackedState": "{label} · {em}",
+        "next.kerning.stepSnug": "Плотный",
+        "next.kerning.stepDisplay": "Акцидент.",
+        "next.kerning.clear": "Снять",
+        "next.kerning.selBtn": "Межбуквенный интервал",
+        "next.kerning.selBtnTitle": "Межбуквенный интервал: плотнее или свободнее для выделенных слов",
+        "next.kerning.refused": "Здесь нельзя задать интервал: в этих словах есть то, что он изменил бы («{», «}» или текст, сохранённый как набран)."
       });
       Object.assign(UI_STRINGS.tr, {
         "next.textWarning": "“{chapter}” içindeki {n} bozuk karakter korunamadı ve � oldu.",
@@ -94443,7 +94712,24 @@
         "next.ws.mood.dramatic": "Dramatik",
         "next.ws.mood.quiet": "Sakin ve samimi",
         "next.ws.mood.luminous": "Aydınlık",
-        "next.ws.mood.noir": "Karanlık ve gizemli"
+        "next.ws.mood.noir": "Karanlık ve gizemli",
+        "next.kerning.popTitle": "Kerning ve harf aralığı",
+        "next.kerning.close": "Kapat",
+        "next.kerning.specimenLabel": "Başlık örneği",
+        "next.kerning.specimenReadout": "Kern {state} · {em}",
+        "next.kerning.fallbackTitle": "Birinci Bölüm",
+        "next.kerning.opticalLabel": "Optik kerning",
+        "next.kerning.opticalDesc": "AV, To, Wa için OpenType çift aralığı",
+        "next.kerning.headingsLabel": "Bölüm başlıkları",
+        "next.kerning.selectedLabel": "Seçili metin",
+        "next.kerning.highlightHint": "Aralık için metin seçin",
+        "next.kerning.trackedState": "{label} · {em}",
+        "next.kerning.stepSnug": "Sıkıca",
+        "next.kerning.stepDisplay": "Vitrin",
+        "next.kerning.clear": "Temizle",
+        "next.kerning.selBtn": "Harf aralığı",
+        "next.kerning.selBtnTitle": "Harf aralığı: seçili sözcükleri daha sıkı ya da daha geniş dizin",
+        "next.kerning.refused": "Burada aralık verilemez: bu sözcüklerde aralığın değiştireceği bir şey var (bir “{”, bir “}” ya da yazıldığı gibi tutulan metin)."
       });
       Object.assign(UI_STRINGS.ar, {
         "next.textWarning": "{n} حرف تالف في «{chapter}» تعذّر حفظه وصار �.",
@@ -94501,7 +94787,24 @@
         "next.ws.mood.dramatic": "درامي",
         "next.ws.mood.quiet": "هادئ وحميمي",
         "next.ws.mood.luminous": "مُشرِق",
-        "next.ws.mood.noir": "قاتم ومظلل"
+        "next.ws.mood.noir": "قاتم ومظلل",
+        "next.kerning.popTitle": "تقارب الأحرف والتباعد",
+        "next.kerning.close": "إغلاق",
+        "next.kerning.specimenLabel": "نموذج العنوان",
+        "next.kerning.specimenReadout": "التقارب {state} · {em}",
+        "next.kerning.fallbackTitle": "الفصل الأول",
+        "next.kerning.opticalLabel": "تقارب بصري للأحرف",
+        "next.kerning.opticalDesc": "مسافات OpenType لأزواج AV وTo وWa",
+        "next.kerning.headingsLabel": "عناوين الفصول",
+        "next.kerning.selectedLabel": "النص المحدد",
+        "next.kerning.highlightHint": "ظلّل نصاً لضبط تباعده",
+        "next.kerning.trackedState": "{label} · {em}",
+        "next.kerning.stepSnug": "متقارب قليلًا",
+        "next.kerning.stepDisplay": "عرض",
+        "next.kerning.clear": "مسح",
+        "next.kerning.selBtn": "تباعد الأحرف",
+        "next.kerning.selBtnTitle": "تباعد الأحرف: قرّب أحرف الكلمات المحددة أو باعد بينها",
+        "next.kerning.refused": "لا يمكن ضبط التباعد هنا: في هذه الكلمات ما سيغيّره («{» أو «}» أو نص محفوظ كما كُتب)."
       });
       Object.assign(UI_STRINGS.ja, {
         "next.textWarning": "「{chapter}」の壊れた文字 {n} 個を保持できず、� になりました。",
@@ -94559,7 +94862,24 @@
         "next.ws.mood.dramatic": "劇的",
         "next.ws.mood.quiet": "静かで親密",
         "next.ws.mood.luminous": "光に満ちた",
-        "next.ws.mood.noir": "陰影の深い"
+        "next.ws.mood.noir": "陰影の深い",
+        "next.kerning.popTitle": "カーニングとトラッキング",
+        "next.kerning.close": "閉じる",
+        "next.kerning.specimenLabel": "見出しプレビュー",
+        "next.kerning.specimenReadout": "カーン {state} · {em}",
+        "next.kerning.fallbackTitle": "第一章",
+        "next.kerning.opticalLabel": "オプティカルカーニング",
+        "next.kerning.opticalDesc": "AV・To・Wa の OpenType ペア間隔",
+        "next.kerning.headingsLabel": "章見出し",
+        "next.kerning.selectedLabel": "選択テキスト",
+        "next.kerning.highlightHint": "文字を選択して調整",
+        "next.kerning.trackedState": "{label} · {em}",
+        "next.kerning.stepSnug": "やや詰め",
+        "next.kerning.stepDisplay": "ディスプレイ",
+        "next.kerning.clear": "解除",
+        "next.kerning.selBtn": "文字間隔",
+        "next.kerning.selBtnTitle": "文字間隔：選択した語の字間を詰める・広げる",
+        "next.kerning.refused": "ここには字間を設定できません。この語には字間設定で変わってしまうもの（「{」「}」や入力どおりに保たれた文字）が含まれています。"
       });
       Object.assign(UI_STRINGS["zh-Hans"], {
         "next.textWarning": "“{chapter}”中有 {n} 个损坏的字符无法保留，已变成 �。",
@@ -94617,7 +94937,24 @@
         "next.ws.mood.dramatic": "戏剧张力",
         "next.ws.mood.quiet": "静谧私密",
         "next.ws.mood.luminous": "明亮通透",
-        "next.ws.mood.noir": "低光冷峻"
+        "next.ws.mood.noir": "低光冷峻",
+        "next.kerning.popTitle": "字偶间距与字距调整",
+        "next.kerning.close": "关闭",
+        "next.kerning.specimenLabel": "标题样本",
+        "next.kerning.specimenReadout": "字偶 {state} · {em}",
+        "next.kerning.fallbackTitle": "第一章",
+        "next.kerning.opticalLabel": "光学字偶间距",
+        "next.kerning.opticalDesc": "适用于 AV、To、Wa 的 OpenType 字对间距",
+        "next.kerning.headingsLabel": "章节标题",
+        "next.kerning.selectedLabel": "所选文本",
+        "next.kerning.highlightHint": "选中文字以调整字距",
+        "next.kerning.trackedState": "{label} · {em}",
+        "next.kerning.stepSnug": "略紧",
+        "next.kerning.stepDisplay": "展示",
+        "next.kerning.clear": "清除",
+        "next.kerning.selBtn": "字距",
+        "next.kerning.selBtnTitle": "字距：收紧或放宽所选文字的字距",
+        "next.kerning.refused": "此处无法设置字距：这些文字中含有会被它改变的内容（“{”“}”或按原样保留的文字）。"
       });
       /* ==== /BEUK:next-strings ==== */
       /* ==== BEUK:ui-hi-mr ==== Hindi and Marathi interface packs, every key of UI_STRINGS.en (drafts awaiting V's
@@ -98453,6 +98790,23 @@
         "next.ws.mood.quiet": "शांत और आत्मीय",
         "next.ws.mood.luminous": "उज्ज्वल",
         "next.ws.mood.noir": "गहरा और छायादार",
+        "next.kerning.popTitle": "कर्निंग और ट्रैकिंग",
+        "next.kerning.close": "बंद करें",
+        "next.kerning.specimenLabel": "शीर्षक नमूना",
+        "next.kerning.specimenReadout": "कर्न {state} · {em}",
+        "next.kerning.fallbackTitle": "अध्याय एक",
+        "next.kerning.opticalLabel": "ऑप्टिकल कर्निंग",
+        "next.kerning.opticalDesc": "AV, To, Wa के लिए OpenType अक्षर-जोड़ी दूरी",
+        "next.kerning.headingsLabel": "अध्याय शीर्षक",
+        "next.kerning.selectedLabel": "चयनित पाठ",
+        "next.kerning.highlightHint": "ट्रैक करने के लिए पाठ चुनें",
+        "next.kerning.trackedState": "{label} · {em}",
+        "next.kerning.stepSnug": "निकट",
+        "next.kerning.stepDisplay": "डिस्प्ले",
+        "next.kerning.clear": "हटाएँ",
+        "next.kerning.selBtn": "अक्षर-अंतराल",
+        "next.kerning.selBtnTitle": "अक्षर-अंतराल: चुने गए शब्दों के अक्षर पास या दूर रखें",
+        "next.kerning.refused": "यहाँ अंतराल नहीं लगाया जा सकता: इन शब्दों में कुछ ऐसा है जिसे यह बदल देगा (“{”, “}”, या जैसा लिखा वैसा रखा गया पाठ)।",
         /* BEUK:reportcopy (section 27 of docs/strings-pending-signoff.md, UNSIGNED drafts) */
         "rpt.copy": "रिपोर्ट कॉपी करें",
         "rpt.download": "रिपोर्ट डाउनलोड करें",
@@ -102595,6 +102949,23 @@
         "next.ws.mood.quiet": "शांत आणि जिव्हाळ्याचे",
         "next.ws.mood.luminous": "प्रकाशमान",
         "next.ws.mood.noir": "गडद आणि छायामय",
+        "next.kerning.popTitle": "कर्निंग आणि ट्रॅकिंग",
+        "next.kerning.close": "बंद करा",
+        "next.kerning.specimenLabel": "शीर्षक नमुना",
+        "next.kerning.specimenReadout": "कर्न {state} · {em}",
+        "next.kerning.fallbackTitle": "प्रकरण एक",
+        "next.kerning.opticalLabel": "ऑप्टिकल कर्निंग",
+        "next.kerning.opticalDesc": "AV, To, Wa साठी OpenType अक्षर-जोडी अंतर",
+        "next.kerning.headingsLabel": "प्रकरण शीर्षके",
+        "next.kerning.selectedLabel": "निवडलेला मजकूर",
+        "next.kerning.highlightHint": "ट्रॅक करण्यासाठी मजकूर निवडा",
+        "next.kerning.trackedState": "{label} · {em}",
+        "next.kerning.stepSnug": "जवळचे",
+        "next.kerning.stepDisplay": "डिस्प्ले",
+        "next.kerning.clear": "काढा",
+        "next.kerning.selBtn": "अक्षर-अंतर",
+        "next.kerning.selBtnTitle": "अक्षर-अंतर: निवडलेल्या शब्दांची अक्षरे जवळ किंवा दूर ठेवा",
+        "next.kerning.refused": "येथे अंतर लावता येत नाही: या शब्दांत असे काही आहे जे ते बदलेल (“{”, “}” किंवा जसा लिहिला तसा ठेवलेला मजकूर).",
         /* BEUK:reportcopy (section 27 of docs/strings-pending-signoff.md, UNSIGNED drafts) */
         "rpt.copy": "अहवाल कॉपी करा",
         "rpt.download": "अहवाल डाउनलोड करा",

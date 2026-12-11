@@ -400,7 +400,7 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
           {/* BEUK:snippets — reusable Notebook snippets inserted verbatim at the caret */}
           <SnippetButton ydoc={ydoc} editor={live} sectionType={sectionType} />
           {/* Kerning control — shown when Project Settings enables meta.kerningToolbar */}
-          <KerningButton ydoc={ydoc} />
+          <KerningButton ydoc={ydoc} editor={live()} sectionMap={sectionMap} />
           {/* The Editorial Revision Studio (src/revision): Suggest mode, an inline comment, the split reference view */}
           {suggestModeAvailable() && <button
             type="button"

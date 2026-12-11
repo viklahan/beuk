@@ -28,8 +28,9 @@ test('word round trip: the structure check is registered client-only with a reas
 test('word round trip: the walk, the parser and the export carry the fixes', async () => {
   const html = await clientHtml();
   /* which Heading 2s those are is the one rule's to say (BEUK:headlevels, tests/import-headlevels.test.ts); "more Heading 1 than Heading 2" is still in it */
-  /* the sub-heading's words take the tag-word escape since sup/sub/strike are marks (BEUK:supsubs) */
-  assert.match(html, /if \(tag === "h2" && htxt && subHeads\.has\(node\)\) \{\s*ir\.subs\.push\(htxt\.replace\(\/<\\\/\?\(\?:sup\|sub\|s\)>\/g, "\\\\\$&"\)\);/, 'a Heading 2 under Heading 1 chapters is a sub-heading');
+  /* the sub-heading's words take the tag-word escape since sup/sub/strike are marks (BEUK:supsubs); since the one
+     backslash rule (letter spacing, PR #236) a run of the writer's own backslashes before a tag is doubled first */
+  assert.match(html, /if \(tag === "h2" && htxt && subHeads\.has\(node\)\) \{\s*ir\.subs\.push\(htxt\.replace\(\/\(\\\\\*\)\(<\\\/\?\(\?:sup\|sub\|s\)>\)\/g, "\$1\$1\\\\\$2"\)\);/, 'a Heading 2 under Heading 1 chapters is a sub-heading');
   assert.match(html, /const byHeadingOne = holders\.size >= 2 \|\| h1n > h2n;/, 'the rule the Word import always had still holds');
   assert.match(html, /if \(inContents\) \{ ir\.tocLines/, 'the contents list is left out whole');
   assert.match(html, /normHeading\(htxt\) === "endnotes"/, "Beuk's Endnotes are read back");

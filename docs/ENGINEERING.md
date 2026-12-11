@@ -3753,6 +3753,52 @@ of 781c0e43, 2026-12-10):
   mouse. The split tabs have no arrow keys and no `aria-controls`. The
   kind row still reuses `composerTitle` as its group label.
 
+## Studio: letter spacing on chosen words (BEUK:tracking)
+
+Stored with the text as `{trk:STEP|WORDS}`, STEP one of tight, snug, open,
+wide, display (em −0.02, −0.01, 0.05, 0.12, 0.2). The 2.0 editor reads it
+as the mark `tracking` (`src/book/editor/convert.ts`, `schema.ts`); 1.0's
+page reads it in `inlineMd` (`inlineTrackRead`), every plain reading in
+`inlineTagsStrip`, Word in `docxInlineRuns`, Markdown in
+`contentToMarkdown`, the share in `src/shares/render.ts`. A book file's
+stylesheet carries the five rules only when a section holds a span
+(`holdsTrackSpan` in `src/book/css/bookCss.ts`: log blocks left out, the
+backslash rule below, a line break inside an older span allowed).
+
+**A span per line** (review fix pass, 2026-12-11). The editor never stores
+a line break inside a span: the guard in `studio/src/editor/tracking.ts`
+takes the mark off every line break and off a hard break's backslash, in
+every block, and `setTracking` sets one span per line. 1.0 joins a
+paragraph's lines before reading it, so an older span holding a line
+break is still drawn; every plain reading and the stylesheet's test read
+it too (a blank line ends any span).
+
+**Backslashes before a form** (review fix pass, 2026-12-11; the same rule
+for `{trk:` and the six tags `<s>`, `</s>`, `<sup>`, `</sup>`, `<sub>`,
+`</sub>`). A run of n backslashes right before a form is n >> 1 backslashes
+the writer typed; when n is odd the form is the writer's characters (the
+escape), when even it is the span or the mark. A backslash anywhere else is
+a character. The converter writes a backslash of the writer's that ends
+right before a form doubled (`inlinePlan` in `convert.ts`, shared with
+`positions.ts` and the find, so text and offsets agree), and every reader
+uses the rule: `ESCAPE_RE` in `convert.ts`; `inlineMd`, `inlineEscRead`
+(under `inlineTagsStrip`), `docxEscRuns` (Word) and the Markdown export
+in `client/index.html`; `inline` and `escRead` in `src/shares/render.ts`;
+`holdsTrackSpan`. Imports write a file's own backslash run doubled before
+the escape (n → 2n + 1); in Markdown an odd run is already the escape and
+an even run takes one more (`irTrackWords`, the tag-escape sites, the
+Markdown tag reader). What changed meaning: a stored `\\` (two) before a
+form used to be a backslash and the escape; it is now a backslash and the
+span or mark. A read-only count of prod (2026-12-11, counts only): 45
+books; none holds a backslash, single or double, immediately before `<`
+or `{trk:`; one holds sup/sub/s tags, with no backslash next to them. So
+the rule changes the meaning of nothing stored.
+
+**Known, not changed: Word spaces a heading's span at the body size.**
+`docxTrackTwips` measures the step on the Word file's 12 pt body (Normal's
+`w:sz 24`, `src/book/docx/docx.ts`), so a span in a heading (Heading 2 at
+14 pt, the title at 26 pt) gets less than its em there. For V to decide.
+
 ## Studio: Outline — cards, list, status, tags and saved filters (client-only)
 
 A third tab beside **Chapter Content** and **Typography Studio**:

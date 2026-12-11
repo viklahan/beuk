@@ -38,6 +38,9 @@ import { syncEditorialEditor } from '../revision/plugin';
 import { RevisionBar } from '../revision/RevisionBar';
 import { focusEditorialItem, useEditorialUi } from '../revision/state';
 import { SelectionToolbar } from './SelectionToolbar';
+import { setTracking, trackingInfo, type TrackingInfo } from './tracking';
+import { refusalKey } from './trackingUi';
+import type { TrackingStep } from '@book/editor/index.js';
 import type { ToolKind } from './tools';
 
 /* The open chapter: 1.0's insert toolbar (#insertToolbar, EditorToolbar:
@@ -72,6 +75,7 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
   useEffect(() => (bar.current ? tbLayoutInit(bar.current) : undefined), []);
   const [editor, setEditor] = useState<Editor | null>(null);
   const [marks, setMarks] = useState({ strong: false, em: false });
+  const [trk, setTrk] = useState<TrackingInfo>({ selected: false, step: null, any: false }); // BEUK:tracking
   const refuse = useRef(() => undefined as void);
   refuse.current = () => toast(t('next.markRefused'), 'Info');
   // the keystroke rescue's report (one per remote change that touched this writer's own letters): letters that could
@@ -132,6 +136,9 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
     const sync = () => {
       const next = { strong: markActive(ed.state, 'strong'), em: markActive(ed.state, 'em') };
       setMarks((m) => (m.strong === next.strong && m.em === next.em ? m : next));
+      // BEUK:tracking — and the selection's letter spacing (the bar's Spacing menu), as rarely
+      const k = trackingInfo(ed.state);
+      setTrk((c) => (c.selected === k.selected && c.step === k.step && c.any === k.any ? c : k));
     };
     ed.on('selectionUpdate', sync);
     ed.on('transaction', ({ transaction }) => {
@@ -215,6 +222,12 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
     if (bar.current) bar.current.style.display = showArea ? '' : 'none';
   }, [editor, showArea]);
 
+  // BEUK:tracking — letter spacing on the selected words: a step, or null to clear; a refusal is a toast
+  const space = (step: TrackingStep | null) => {
+    if (!editor) return;
+    setTracking(editor, step, (why) => toast(t(refusalKey(why)), 'Info'));
+  };
+
   const press = (name: 'strong' | 'em') => {
     if (!editor) return;
     toggleBookMark(editor, name, () => refuse.current());
@@ -239,7 +252,7 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
       <IndentRuler page={host} editor={editor} dir={dir} section={sectionMap} shown={showArea && !poem.on} />
       {/* BEUK:deskspacing / BEUK:deskcomfort — line spacing & typewriter scroll (device-only) */}
       <div className={'ms-page ms-editing' + (poem.on ? ' ms-poem ms-poem-' + poem.align : '')} id="manuscript" dir={dir} lang={lang} data-section={section} data-desk-spacing={spacing === 'standard' ? undefined : spacing} data-typewriter={typewriter ? 'on' : undefined} data-kerning={kerning === 'off' ? 'off' : undefined} data-suggest-mode={revUi.mode === 'suggest' ? 'on' : undefined} ref={host} style={showArea ? undefined : { display: 'none' }} />
-      <SelectionToolbar editor={editor} host={host} marks={marks} onMark={press} onTool={(k) => toolbarActionRef.current?.(k)} shown={showArea} />
+      <SelectionToolbar editor={editor} host={host} marks={marks} onMark={press} onTool={(k) => toolbarActionRef.current?.(k)} shown={showArea} tracking={trk} onTracking={space} />
       {ydoc && <SectionImages editor={editor} ydoc={ydoc} sectionType={sectionType} />}
     </>
   );

@@ -79,6 +79,23 @@ export function composeBookCss(input: BookCssInput): string {
   const sections = input.sections as readonly BookCssSection[] | null | undefined;
   const boxSetVolumes = input.boxSetVolumes as readonly ({ sections?: unknown } | null | undefined)[] | null | undefined;
   const INSERT_CARD_LOOK = input.insertCardLook, MARGIN_INKS = input.marginInks, CHAPTER_TITLE_EM = input.chapterTitleEm;
+  /* BEUK:tracking, review fix pass (2026-12-11) — whether a section's stored text holds a span the page sets, read as
+     inlineMd reads it: a log's lines left out (M2: a log is as typed, holdRawContainers); a span after an even run of
+     backslashes (I1: each two are one the writer typed, an odd one over is the escape); a line break inside one (C1:
+     an older text, the page joins a paragraph's lines), never a blank line. inlineMd also leaves as text a span whose
+     words would cross bold or italic: such a book carries the rules too (five lines more), never the other way round. */
+  const holdsTrackSpan = (content: unknown): boolean => {
+    const s = String(content || "");
+    if (s.indexOf("{trk:") === -1) return false;
+    const span = /(?<!\\)(?:\\\\)*\{trk:(?:tight|snug|open|wide|display)\|(?:[^{}\n]|\n(?![ \t]*\n))+\}/;
+    if (s.indexOf(":::") === -1) return span.test(s);
+    let raw = false;
+    return span.test(s.split("\n").map((l) => {
+      const om = /^[ \t]*:::[ \t]+([A-Za-z][A-Za-z0-9-]*)(?:[ \t]+.*)?$/.exec(l);
+      if (om || /^[ \t]*:::[ \t]*$/.test(l)) { raw = !!om && String(om[1]).toLowerCase() === "log"; return ""; }
+      return raw ? "" : l;
+    }).join("\n"));
+  };
   const para = t.paraMode === "indent"
     ? S + "p { margin: 0; text-indent: " + (t.indentDepth || "1.5em") + "; }\n" + S + "p.first, " + S + "blockquote + p, " + S + ".scene-break + p, " + S + "h2 + p, " + S + "h3 + p { text-indent: 0; }"
     : S + "p { margin: 0 0 0.85em 0; text-indent: 0; }";
@@ -368,6 +385,13 @@ export function composeBookCss(input: BookCssInput): string {
        struck word, struck. */
     S + "sup.wmark, " + S + "sub.wmark { font-size: 0.72em; line-height: 0; }",
     S + "s { text-decoration: line-through; }",
+    /* BEUK:tracking (V, 2026-12-10) — a span of words the writer spaced ("{trk:STEP|WORDS}", inlineMd's
+       <span class="trk trk-STEP">): the step's em added to its letter-spacing. In a file made of the book (no scope)
+       written only for a book that holds a span, so every other book's stylesheet is byte for byte what it was; on the
+       studio's own page (a scope) always there, as the depths below are, since its stylesheet is not written again
+       each time the text changes. */
+    ...(scope || (Array.isArray(sections) ? sections : []).concat(...(Array.isArray(boxSetVolumes) ? boxSetVolumes : []).map((v) => (v && Array.isArray(v.sections) ? v.sections : []))).some((s) => s && holdsTrackSpan(s.content))
+      ? [S + ".trk-tight { letter-spacing: -0.02em; }", S + ".trk-snug { letter-spacing: -0.01em; }", S + ".trk-open { letter-spacing: 0.05em; }", S + ".trk-wide { letter-spacing: 0.12em; }", S + ".trk-display { letter-spacing: 0.2em; }"] : []),
     S + ".endnote-ref { font-size: 0.72em; line-height: 0; }",
     S + ".endnotes { margin-top: 2em; border-top: 1px solid currentColor; padding-top: 0.8em; font-size: 0.85em; }",
     S + ".endnotes-h { text-indent: 0; font-family: " + headFf + "; letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.8em; }",

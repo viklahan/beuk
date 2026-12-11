@@ -2,7 +2,8 @@
    ProseMirror schema, the lossless text <-> document converter, and the
    book model (v3: a spine Y.Doc plus one Y.Doc per chapter body) with import
    and export. The React app imports it through its `@book` alias. */
-export { bookSchema, DELIMITED_MARKS, LINE_BLOCKS, textblockPrefix, listMark, headingLevel } from './schema.js';
+export { bookSchema, DELIMITED_MARKS, LINE_BLOCKS, TRACKING_EM, TRACKING_STEPS, textblockPrefix, listMark, headingLevel } from './schema.js';
+export type { TrackingStep } from './schema.js';
 export { toDoc, toText, blockText, blocksText, inlineText, blockCoverage, normalizeBlock, normalizeDoc, canApplyMark, canSetLink } from './convert.js';
 export type { ConvertStats, BlockFix } from './convert.js';
 export {

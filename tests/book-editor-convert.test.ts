@@ -604,8 +604,11 @@ test('convert supsubs: the escape "\\<s>" is the characters "<s>", and a tag for
   // an escaped tag is no mark's tag: "\<s>" opens nothing, and inside a mark it is the mark's words
   assert.deepEqual(runs(modelled('\\<s>x</s>')), [['<s>x', []], ['</s>', ['rawInline']]]);
   assert.deepEqual(runs(modelled('<s>a\\</s>b</s>')), [['a</s>b', ['s']]]);
-  // a backslash before anything else is what it always was; two backslashes: the first is a character
-  assert.deepEqual(runs(modelled('a\\b \\<b> \\\\<s>')), [['a\\b \\<b> \\<s>', []]]);
+  // a backslash before anything else is what it always was. Before a tag (review fix pass, 2026-12-11, I1): each two
+  // are one backslash the writer typed, an odd one over is the escape; so two before "<s>" are a backslash and the
+  // tag (here unclosed: kept as typed), three a backslash and the characters "<s>"
+  assert.deepEqual(runs(modelled('a\\b \\<b> \\\\<s>')), [['a\\b \\<b> \\', []], ['<s>', ['rawInline']]]);
+  assert.deepEqual(runs(modelled('a\\b \\<b> \\\\\\<s>')), [['a\\b \\<b> \\<s>', []]]);
   // a tag form the writer types in plain text stays words: written back escaped, read back as the same text
   for (const typed of ['a <sup> b', '<s>x</s>', 'x</sub>', '\\<s>', 'a\\']) {
     const doc = S.node('doc', null, [S.node('paragraph', null, [S.text(typed)])]);
