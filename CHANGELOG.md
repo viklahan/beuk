@@ -14,7 +14,9 @@ Enter, two paragraphs joined by Backspace. Accept makes exactly the change typin
 editor's Undo takes the Accept back, suggestion and all. Accept all is one step to undo. Reject has an Undo; Reject
 all asks first, then offers Undo too. Accept only ever changes the words a suggestion was made on: if those words
 were rewritten, by the writer or in another tab, the suggestion is shown with its words, to copy or reject, and
-cannot be accepted. It is never moved onto the same words somewhere else.
+cannot be accepted. It is never moved onto the same words somewhere else in the chapter. (One exception, noted for
+the engineers: a book opened from a backup or import, whose suggested words had been rewritten before the copy was
+made, and which holds the same words with the same surroundings elsewhere.)
 
 While Suggest is on, the chapter's words change only by Accept, with one exception: an input method's interim
 letters (Japanese, Chinese, Korean and others) reach other tabs while they are being composed, and are taken back

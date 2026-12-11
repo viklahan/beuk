@@ -3690,23 +3690,37 @@ editor's own appended transactions (its normalising) pass. An IME
 composition writes in the view as before. At its end (review fix C2) a
 `Y.UndoManager` over the chapter's body, made as the composition starts
 and tracking only the binding's own origin (`ySyncPluginKey`), undoes
-this editor's composing; another tab's words, even typed inside the
-composed ones, stay. The composed change is recorded only when it is
+this editor's composing (only the writes the filter kept out of the
+undo, `addToHistory` false: an Accept made meanwhile stays accepted);
+another tab's words, even typed inside the composed ones, stay. A tool
+or dictation that changes words during a composition is recorded as a
+suggestion like any other edit; only the IME's own changes (ProseMirror's
+`composition` meta) pass. The composed change is recorded only when it is
 apart from everything another tab changed meanwhile; touching it,
 nothing is recorded (refused; the writer composes again)
 (`revision-suggest-compose`, two Y.Docs).
 
 **Accept and Reject** (`accept.ts`, `RevisionBar.tsx`). Accept places the
-record (`suggest.ts` `placeSuggestion`, review fix C1: it fails closed).
-Positions that name Yjs items still alive (`absOf`; a deleted item, or
-one never held, names nothing) must hold exactly `deleted`, else the
-suggestion is detached: it is never moved, so words rewritten under it,
-in Write mode or by another tab, detach it. Only positions that name
-nothing (the words written anew: another tab's whole-chapter write, a
-split, merge or duplicate) are searched for, by `deleted` with the whole
-stored context on both sides, and placed only where that stands exactly
-once (a context shorter than 24 characters must reach the chapter's start
-or end); else detached (`revision-suggest-failclosed`). Then it dispatches a real
+record (`suggest.ts` `endOf` and `placeSuggestion`; review fix C1 and
+the re-review's R1: it fails closed). Each end is one of:
+- live (its Yjs item is there): both live, the words between must be
+  exactly `deleted`, else detached; it is never moved;
+- a tombstone (the words since deleted: rewritten here or in another
+  tab): Yjs still resolves it to the gap they left; the search is kept to
+  the block of that gap. When the block itself was replaced whole (a
+  tool's whole-paragraph rewrite in another tab; its words' items are
+  then collected), the record's `blocks` (relative positions naming each
+  end's block) find the one live block whose right origin is the deleted
+  block, the block inserted where it stood. Two such, none, or no
+  `blocks`: detached;
+- foreign (an id this copy never held: a record from another copy of the
+  chapter, or positions a split, merge or duplicate cleared): the whole
+  chapter is searched.
+A search looks for `deleted` with the whole stored context on both
+sides, exactly once in its region (a context shorter than 24 characters
+must reach the chapter's start or end). A repeat elsewhere in the chapter
+(a refrain) is never a candidate for a tombstone
+(`revision-suggest-failclosed`, R1a–R1c). Then it dispatches a real
 `tr.replace(from, to, slice)` that the editor's Undo takes back, the
 record with it. Accept all is one transaction in document order: one
 Undo. Reject has an Undo toast; Reject all asks first
@@ -3724,7 +3738,13 @@ once and mapped through each transaction that does not touch them; only a
 record that changed is placed again. One a local edit touches is taken
 off the page and placed again on the next turn, from Yjs (the binding
 writes a local edit after the transaction), exactly as Accept places it:
-the page never draws a mapped guess (review m4). Counted with 20 open (`suggestDecoStats`):
+the page never draws a mapped guess (review m4). After a change from Yjs
+(another tab, the book arriving) all are placed again on the next turn,
+not inside that transaction: there the binding's map from Yjs to the page
+is not settled, and a placing there differed from Accept's (re-review
+R1a). The decorations read the parsed record (`TextSuggestion`), which
+carries every field placing reads (`blocks` included); the tests assert
+the drawn range is the range Accept changes. Counted with 20 open (`suggestDecoStats`):
 typing elsewhere places none again, typing into one places that one, once
 per keystroke. A Suggest keystroke is a note write, which neither the
 Style session nor the preview redraws for: 0 builds, 0 patches, 0 preview
@@ -3791,15 +3811,33 @@ the widget-focus bug is fixed.
   its own writes are undone (C2). A composition that never ends cleanly
   leaves its words. A composition touching another tab's change made
   meanwhile is not recorded: the writer's composed words are gone and
-  must be composed again (refused, with the mode's message). A toolbar
-  tool or dictation fired during a composition (review m6) is undone with
-  it, its words (if any) recorded with the composed change (read from the
-  code, not run). Not tested in a real browser with an IME; jsdom has
-  none.
+  must be composed again (refused, with the mode's message). A plugin
+  that handles text input itself during a composition (an input rule)
+  dispatches without the `composition` meta and is recorded, not let
+  through: TipTap's input rules are read to skip while composing, not
+  checked in a browser. Not tested in a real browser with an IME; jsdom
+  has none.
+- **A remote whole-block rewrite near a suggestion detaches it** (P6c):
+  another tab's tool, dictation or Replace that rewrites the paragraph
+  through `applyTextEdit` and changes a word within the 24 characters of
+  context leaves no exact context to find it by. Safe, a loss of use.
+- **Unplaceable records are retried on every local edit** (R5): with 20
+  of them on a 64k-character chapter, 9.3 ms a keystroke in jsdom against
+  15.0 ms with none (no harm seen); a record flagged `detached` is
+  retried too.
+- **Records from another copy of the chapter** (positions it never held:
+  a backup opened, a book imported) are still found by the whole-chapter
+  search. A suggestion whose words were rewritten before the copy was
+  made, with a refrain of the same words and context elsewhere, can be
+  placed on the refrain there: the record holds nothing that says where
+  it was in that copy.
 - **Detached, not placed, by design:** a suggestion in a repeated
   paragraph carried through a split, merge or duplicate; one whose words
-  and whole context stand twice after the chapter is written anew; one
-  in a paragraph a split rewrote (a heading lifted into the title).
+  and whole context stand twice in its region; one in a paragraph a
+  split rewrote (a heading lifted into the title); every suggestion when
+  another tab writes the whole chapter anew (no block took a deleted
+  block's place alone); one whose block, replaced whole, has two blocks
+  inserted where it stood.
 - **A split, merge or duplicate undone** puts the records back as they
   were, positions included, over words written anew: their positions name
   nothing, so they are found by their words and whole context, once, or
