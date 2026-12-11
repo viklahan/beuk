@@ -21,7 +21,10 @@ import { contextAround, occFrom, occOf, placeSuggestion, plainBetween, plainInde
    - a record in a block the operation rewrote (a heading lifted into the title, a note label renumbered);
    - a record in a repeated block (a paragraph that stands twice maps nowhere), or whose words and whole context stand
      more than once where it goes.
-   A record in the old offset form is not carried here (the anchor path in model.ts keeps it; it reads as detached). */
+   A record in the old offset form is not carried here (the anchor path in model.ts keeps it; it reads as detached).
+   Task 6 (design "Carry, History restore, copies"): a carried record is flagged `place: 'search'`, and its anchor
+   entry is deleted (chop.ts writeFields, in the body-doc transaction that writes the chapter's new text): the first
+   placing places it once, by the unique rule, when the chapter is next opened. */
 
 type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -137,7 +140,7 @@ function carried(r: Rec, doc: PMNode, at: Placed): Rec {
   if (!occ || occ.n !== 1) return detached(r);
   const found = placeSuggestion(doc, { deleted, context, occ }, null, () => idx);
   if (!found || found.from !== at.from || found.to !== at.to) return detached(r);
-  return { ...r, from: null, to: null, blocks: null, context, occ };
+  return { ...r, from: null, to: null, blocks: null, place: 'search', context, occ };
 }
 const detached = (r: Rec): Rec => ({ ...r, detached: true });
 
@@ -217,4 +220,27 @@ export function copiedSuggestions(list: unknown, text = '', body: ChapterBody = 
     const q = mapped(ch.doc, copy, map, p, String(r.deleted));
     return q ? carried(r, copy, q) : detached(r);
   });
+}
+
+/* ---- Records whose body is written anew ---- */
+
+/** `list` (a section's records) as they come back with a body written anew (History's one-chapter restore,
+ *  history.ts restoreSection): each new-form record not detached is flagged for its first placing
+ *  (`place: 'search'`); its anchors named the body it leaves. Detached ones stay detached. (Split/merge Undo needs
+ *  no call: its copies are sealed when taken, chop.ts sealUndoCopies.) */
+export function searchAgain(list: unknown): unknown {
+  if (!Array.isArray(list)) return list;
+  return list.map((r) => (isNewFormSuggestion(r) && r.detached !== true && r.place !== 'search' ? { ...r, place: 'search' } : r));
+}
+
+/** The ids whose anchor entries a chapter's body drops when its text is written anew with the records `after` in place
+ *  of `before`: the ones flagged for search or detached (carried, restored), and the ones that left it (moved to
+ *  another chapter by a split). */
+export function anchorsToDrop(before: unknown, after: unknown): string[] {
+  const ids = (l: unknown) => (Array.isArray(l) ? l.filter(isRec).filter((r) => typeof r.id === 'string') : []);
+  const now = ids(after);
+  const kept = new Set(now.map((r) => String(r.id)));
+  const out = now.filter((r) => r.place === 'search' || r.detached === true).map((r) => String(r.id));
+  for (const r of ids(before)) if (!kept.has(String(r.id))) out.push(String(r.id));
+  return out;
 }

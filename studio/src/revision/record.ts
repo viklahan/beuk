@@ -5,7 +5,6 @@ import { deleteAnchors, encodeAnchors, placedRange, readAnchor, writeAnchor, typ
 import { makeEditorialId } from './model';
 import {
   applyEdits,
-  blockRelOf,
   contextAround,
   endOf,
   occFrom,
@@ -13,7 +12,6 @@ import {
   plainBetween,
   placeSuggestion,
   plainIndex,
-  relOf,
   sliceFromJSON,
   sliceToJSON,
   type Edit,
@@ -318,9 +316,9 @@ export function resolveOne(doc: PMNode, schema: Schema, place: YPlace, r: Rec, i
  *  now), never by its spine positions (Review Focus 3: an older build's tab has no ride, so they may sit on other
  *  words). Its anchor entry is written (detached when not found: never a guess) with its `rev` (1 when it has none),
  *  then its spine record's `place: 'anchors'` and `rev`. Two tabs doing it at once write the same answer (one place
- *  only). `seal`: the copy's seal, below (Task 6 moves it onto the copy). Returns how many records were written. */
-export function resolveRecords(doc: PMNode, schema: Schema, place: YPlace, store: SuggestStore, ids: ReadonlySet<string> | null = null, opts: { seal?: boolean } = {}): number {
-  if (opts.seal) return sealRecords(doc, schema, place, store, ids);
+ *  only). A copy's seal is seal.ts's (Task 6: it reads this doc and writes only the copy). Returns how many records
+ *  were written. */
+export function resolveRecords(doc: PMNode, schema: Schema, place: YPlace, store: SuggestStore, ids: ReadonlySet<string> | null = null): number {
   const body = place.ydoc;
   let index: PlainIndex | null = null;
   const idx = () => (index ??= plainIndex(doc));
@@ -341,87 +339,6 @@ export function resolveRecords(doc: PMNode, schema: Schema, place: YPlace, store
     for (const [id, e] of entries) writeAnchor(body, id, e);
   });
   store.write((cur) => cur.map((x) => (typeof x.id === 'string' && out.has(x.id) && x.place !== 'anchors' && x.detached !== true ? { ...x, ...out.get(x.id)! } : x)));
-  return out.size;
-}
-
-/** BEUK:suggest, re-checks 3 to 5 and 8 — the seal (seal.ts; Task 6 moves it onto the copy). For each record
- *  of `ids` (null: all) that is not detached:
- *  - its own words followed (`hints`: this editor's mapping, when it disagrees with the positions or a change here
- *    touched them; or one of its earlier positions, `was`, live again with its words and context after an undo): its
- *    new positions and context are written, and the ones it leaves go first in its `was`;
- *  - its words where this editor's mapping and its positions agree, the text around them changed: its new context
- *    (and `occ`) is written, the old one first in its `was`; `refresh: 'defer'` only notes it as owed (plugin.ts
- *    writes it after a pause in typing);
- *  - else, when its positions lost its words and this tab decides it (`decide`; see resolveOne for what is always
- *    decided): found by the search (unique when recorded, unique now): its new positions are written; not found, or
- *    its positions hold other words: `detached: true` is written. Nothing un-detaches a record. `seal`: no search,
- *    held and not standing on its words in their context is detached.
- *  Each outcome is a write of only those fields of the record's own entry (notes.ts), so two tabs meeting merge
- *  field by field: a re-anchor never writes `detached`, a detach writes only `detached`, and a record with both reads
- *  as detached everywhere (detached wins). A re-anchor is written only onto a record whose positions are still the
- *  ones it was decided from. Returns how many records were written. */
-function sealRecords(doc: PMNode, schema: Schema, place: YPlace, store: SuggestStore, ids: ReadonlySet<string> | null): number {
-  const opts: { hints?: ReadonlyMap<string, { from: number; to: number }>; decide?: (id: string) => boolean; seal: true; cut?: ReadonlySet<string>; refresh?: 'defer' } = { seal: true };
-  const list = store.read();
-  let index: PlainIndex | null = null;
-  const idx = () => (index ??= plainIndex(doc));
-  const owed = owedOf(place);
-  const out = new Map<string, Rec>();
-  const from0 = new Map<string, string>();
-  for (const r of list) {
-    if (typeof r.id !== 'string' || (ids && !ids.has(r.id))) continue;
-    const res = resolveOne(doc, schema, place, r, idx, true, {
-      hint: opts.seal ? null : (opts.hints?.get(r.id) ?? null),
-      decide: opts.decide ? opts.decide(r.id) : true,
-      seal: opts.seal === true,
-      cut: opts.cut?.has(r.id) === true,
-    });
-    if (!res || res.k === 'live' || res.k === 'pending') {
-      owed.delete(r.id);
-      continue;
-    }
-    if (res.k === 'refresh' && opts.refresh === 'defer') {
-      owed.set(r.id, posKey(r));
-      continue;
-    }
-    if (res.k === 'detach') {
-      out.set(r.id, { detached: true });
-      continue;
-    }
-    const { from, to } = res.at;
-    const context = contextAround(doc, from, to);
-    const moved: Rec = { context, occ: occOf(doc, { deleted: r.deleted as string, context }, { from, to }, idx()) };
-    if (res.k !== 'refresh') {
-      const f = relOf(place, from);
-      const t = to === from ? f : relOf(place, to);
-      if (!f || !t) {
-        out.set(r.id, { detached: true }); // no positions can be written here: detached, never searched again
-        continue;
-      }
-      moved.from = f;
-      moved.to = t;
-      moved.blocks = [blockRelOf(place, doc, from), blockRelOf(place, doc, to)];
-    }
-    if (res.k === 'follow' || res.k === 'refresh') {
-      const skip = res.k === 'follow' ? res.was : null;
-      const left: PosSet = { from: r.from ?? null, to: r.to ?? null, blocks: r.blocks ?? null, context: r.context ?? null };
-      moved.was = [left, ...wasOf(r).filter((_, i) => i !== skip)].slice(0, WAS_KEPT);
-    }
-    out.set(r.id, moved);
-    from0.set(r.id, posKey(r));
-  }
-  for (const id of out.keys()) owed.delete(id);
-  if (!out.size) return 0;
-  // each change is made to the record as stored at the write (another tab's fields kept), and only its own fields; a
-  // re-anchor or a new context only while its positions are the ones it was decided from
-  store.write((cur) =>
-    cur.map((x) => {
-      if (typeof x.id !== 'string' || !out.has(x.id) || x.detached === true) return x;
-      const o = out.get(x.id)!;
-      if (o.detached !== true && posKey(x) !== from0.get(x.id)) return x;
-      return { ...x, ...o };
-    }),
-  );
   return out.size;
 }
 

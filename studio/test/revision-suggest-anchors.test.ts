@@ -1,13 +1,21 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
-import { ySyncPluginKey, type ProsemirrorBinding } from '@tiptap/y-tiptap';
+import { initProseMirrorDoc, ySyncPluginKey, type ProsemirrorBinding } from '@tiptap/y-tiptap';
 import type { Editor } from '@tiptap/core';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { TextSelection } from '@tiptap/pm/state';
 import { dropPoint } from '@tiptap/pm/transform';
 import { applyTextEdit, editorText, undoManager } from '../src/editor/insert';
 import { prosemirrorToYXmlFragment as ypPmToFrag } from 'y-prosemirror';
-import { BODY_ROOT, fragmentText, isBodyKnown, markBodyKnown, toDoc } from '@book/editor/index.js';
+import { BODY_ROOT, bodyDoc, bookSchema, fragmentText, importBook, isBodyKnown, markBodyKnown, sectionByKey, sectionKeys, toDoc } from '@book/editor/index.js';
+import { loadClosure, type Closure } from '../src/closure/index';
+import { chopMerge, chopSplit } from '../src/chapters/chop';
+import { restoreSection, saveNamed } from '../src/history/history';
+import { exportOf } from '../src/book/store';
+import { backupJson, parseBackup } from '../src/book/backup';
+import { chapterText, writeChapterText } from '../src/findreplace/book';
+import { sealSuggestions } from '../src/revision/seal';
+import { fixtures } from './fixtures';
 import { createChapterEditor } from '../src/editor/createEditor';
 import { applyRemoteUpdate } from '../src/editor/rescueCore';
 import type { RescueReport } from '../src/editor/rescueEditor';
@@ -15,7 +23,7 @@ import { ANCHORS, anchorMap, anchorsOnly, deleteAnchors, encodeAnchors, placedRa
 import { acceptSuggestions, placeInEditor, revisionStepNext, yPlaceOf } from '../src/revision/accept';
 import { UNDO_META } from '../src/revision/ride';
 import { placedSuggestions } from '../src/revision/plugin';
-import { writeRawRevisions } from '../src/revision/model';
+import { readRawRevisions, writeRawRevisions } from '../src/revision/model';
 import { blockRelOf, contextAround, placeSuggestion, plainBetween, relOf, type YPlace } from '../src/revision/suggest';
 import { stubLayout } from './caret-pair';
 import { SUGGEST_MODE_AVAILABLE, suggestModeAvailable } from '../src/revision/state';
@@ -1731,5 +1739,346 @@ describe('undo: undo and redo put a suggestion back on the words they bring back
     w.placedIn(t3, 's', 'tab 1 reloaded');
     expect(onB(t3.ed.state.doc, w.at(t3, 's')!), 'on the B line').toBe(true);
     expect(w.at(t3, 's')).toEqual(before.at);
+  });
+});
+
+/* Task 6 (design "Carry, History restore, copies"): a split, a join and History's one-chapter restore delete the moved
+   or restored records' anchor entries in the body-doc transaction that writes their text, and flag them `place:
+   'search'`; every copy is sealed on the COPY (placed: `place: 'search'` with the context and occ read now; unplaced:
+   detached), and making it never changes the live book. A record flagged for search is placed once, by the unique
+   rule, when its chapter is first opened. */
+describe('Task 6: carry, History restore and copies place a moved suggestion once; a copy never changes the live book', () => {
+  type Rec = Record<string, unknown>;
+  let cl: Closure;
+  beforeAll(async () => {
+    cl = await loadClosure();
+  });
+  const CORE6 = 'Again and again the old man smiled at the dog and the boy in the yard today';
+  const ONE6 = ['Opening words of the chapter.', `First time: ${CORE6}.`, 'Closing words of the chapter.'].join('\n\n');
+  const TWICE6 = ['Opening words of the chapter.', `First time: ${CORE6}.`, `Then: ${CORE6}.`, 'Closing words of the chapter.'].join('\n\n');
+  const t = (s: string) => s;
+  function book6(sections: [string, string][]): Y.Doc {
+    const f = structuredClone(fixtures('real').find((x) => x.name === 'real/salt-road-standalone')!.book) as Rec;
+    const base = { kind: 'body', type: 'chapter', subtitle: '', included: true, scenes: [] };
+    f.sections = sections.map(([id, content], i) => ({ ...base, id, title: `Chapter ${i + 1}`, number: String(i + 1), content }));
+    return importBook(f).ydoc;
+  }
+  const keyOf6 = (ydoc: Y.Doc, id: string) => sectionKeys(ydoc).find((k) => String((sectionByKey(ydoc, k) as unknown as Y.Map<unknown>).get('id')) === id)!;
+  const secOf6 = (ydoc: Y.Doc, id: string) => sectionByKey(ydoc, keyOf6(ydoc, id)) as unknown as Y.Map<unknown>;
+  const bodyOf6 = (ydoc: Y.Doc, id: string) => bodyDoc(ydoc, keyOf6(ydoc, id))!;
+  const mountOn6 = (ydoc: Y.Doc, id: string) => mountChapter('', { body: bodyOf6(ydoc, id), spine: ydoc, sec: secOf6(ydoc, id) });
+  const recOf6 = (ydoc: Y.Doc, secId: string, id: string) => readRawRevisions(secOf6(ydoc, secId)).find((r) => r.id === id) ?? null;
+  const sv = (d: Y.Doc) => Buffer.from(Y.encodeStateVector(d)).toString('hex');
+  const throughBackup6 = (book: Rec): Y.Doc => importBook(parseBackup(backupJson(book))!).ydoc;
+  const copyRecs = (book: Rec, secId: string) => ((book.sections as Rec[]).find((s) => s.id === secId)!.revisions as Rec[] | undefined) ?? [];
+  /** A suggestion "XX" on the `n`-th "smiled" of section `secId`, made in an editor on the book's body; the editor is
+   *  closed after. Returns its id. */
+  async function suggested6(ydoc: Y.Doc, secId = 'ch1', n = 0): Promise<string> {
+    const ch = mountOn6(ydoc, secId);
+    await tick();
+    const id = await suggestIn(ch, nth(ch.ed, 'smiled', n), nth(ch.ed, 'smiled', n, 6), 'XX');
+    expect(drawnIn(ch, id), 'placed where it was made').toEqual({ from: nth(ch.ed, 'smiled', n), to: nth(ch.ed, 'smiled', n, 6) });
+    cleanupChapters();
+    return id;
+  }
+  /** Each body-doc transaction during `fn` that touched the anchor map: whether it also wrote the chapter's text. */
+  function anchorWrites(body: Y.Doc, fn: () => void): { text: boolean }[] {
+    const map = body.share.get(ANCHORS);
+    const out: { text: boolean }[] = [];
+    const on = (tr: Y.Transaction) => {
+      let anchors = false;
+      let text = false;
+      for (const ty of tr.changed.keys()) {
+        let x = ty as Y.AbstractType<unknown>;
+        while (x._item) x = x._item.parent as Y.AbstractType<unknown>;
+        if (map && x === map) anchors = true;
+        else text = true;
+      }
+      if (anchors) out.push({ text });
+    };
+    body.on('afterTransaction', on);
+    try {
+      fn();
+    } finally {
+      body.off('afterTransaction', on);
+    }
+    return out;
+  }
+  /** Section `secId` opened in an editor: record `id` placed once by the unique rule (one search, its anchor entry and
+   *  `place: 'anchors'`), drawn and acceptable on the `n`-th "smiled", and never searched again (told again, typed
+   *  elsewhere); Accept gives the Write-mode text. */
+  async function placedOnce(ydoc: Y.Doc, secId: string, id: string, n = 0): Promise<void> {
+    vi.mocked(placeSuggestion).mockClear();
+    const ch = mountOn6(ydoc, secId);
+    await tick();
+    await tick();
+    const at = { from: nth(ch.ed, 'smiled', n), to: nth(ch.ed, 'smiled', n, 6) };
+    expect(searches(), 'one search, at the first placing').toBe(1);
+    expect(recIn(ch, id), 'anchored').toMatchObject({ place: 'anchors' });
+    expect(resolveAnchors(placeOf(ch.ed), ch.ed.state.doc, readAnchor(ch.body, id))).toEqual(at);
+    expect(drawnIn(ch, id)).toEqual(at);
+    expect(acceptableIn(ch, id)).toEqual(at);
+    ch.setMode('suggest');
+    await tick();
+    ch.setMode('write');
+    sel(ch.ed, posOf(ch.ed, 'words'));
+    await type(ch.ed, 'Z');
+    await tick();
+    expect(searches(), 'never searched again').toBe(1);
+    const before = ch.text();
+    expect(acceptSuggestions(ch.ed, ch.spine, ch.sec, [id])).toMatchObject({ accepted: 1 });
+    const i = before.split('smiled', n + 1).join('smiled').length;
+    expect(ch.text()).toBe(before.slice(0, i) + 'XX' + before.slice(i + 6));
+    cleanupChapters();
+  }
+  /** Section `secId` opened: record `id` is detached, never drawn, Accept refuses and changes nothing. */
+  async function detachedOnOpen(ydoc: Y.Doc, secId: string, id: string): Promise<void> {
+    const ch = mountOn6(ydoc, secId);
+    await tick();
+    await tick();
+    const r = recIn(ch, id)!;
+    const e = readAnchor(ch.body, id) as { detached?: boolean } | undefined;
+    expect(r.detached === true || e?.detached === true, 'detached').toBe(true);
+    expect(drawnIn(ch, id)).toBeNull();
+    expect(acceptableIn(ch, id)).toBeNull();
+    const before = ch.text();
+    expect(acceptSuggestions(ch.ed, ch.spine, ch.sec, [id])).toMatchObject({ accepted: 0 });
+    expect(ch.text()).toBe(before);
+    cleanupChapters();
+  }
+
+  it('carry.split-places-once: the kept chapter drops the entry in the text\'s own transaction; flagged for search, placed once on its own words', async () => {
+    const ydoc = book6([['ch1', ONE6], ['ch2', 'Another chapter here.']]);
+    const id = await suggested6(ydoc);
+    expect(readAnchor(bodyOf6(ydoc, 'ch1'), id), 'an entry before the split').toBeDefined();
+    const content = chapterText(ydoc, keyOf6(ydoc, 'ch1'))!;
+    let done: ReturnType<typeof chopSplit> = null;
+    const writes = anchorWrites(bodyOf6(ydoc, 'ch1'), () => {
+      done = chopSplit({ c: cl, ydoc, t, activeId: 'ch1' }, 'ch1', content.indexOf('Closing words'));
+    });
+    expect(done).not.toBeNull();
+    expect(writes, 'the entry deleted in the transaction that writes the text').toEqual([{ text: true }]);
+    expect(readAnchor(bodyOf6(ydoc, 'ch1'), id)).toBeUndefined();
+    expect(recOf6(ydoc, 'ch1', id)).toMatchObject({ place: 'search' });
+    expect(recOf6(ydoc, 'ch1', id)!.detached).not.toBe(true);
+    await placedOnce(ydoc, 'ch1', id);
+  });
+
+  it('carry.split-places-once, two copies of its words in the part it goes to: detached, never drawn', async () => {
+    const ydoc = book6([['ch1', TWICE6], ['ch2', 'Another chapter here.']]);
+    const id = await suggested6(ydoc);
+    const content = chapterText(ydoc, keyOf6(ydoc, 'ch1'))!;
+    expect(chopSplit({ c: cl, ydoc, t, activeId: 'ch1' }, 'ch1', content.indexOf('Closing words'))).not.toBeNull();
+    expect(readAnchor(bodyOf6(ydoc, 'ch1'), id)).toBeUndefined();
+    await detachedOnOpen(ydoc, 'ch1', id);
+  });
+
+  it('carry.join-places-once: the joined chapter drops the entry in the text\'s own transaction; flagged for search, placed once on its own words', async () => {
+    const ydoc = book6([['ch1', ONE6], ['ch2', 'Another chapter here.']]);
+    const id = await suggested6(ydoc);
+    let done: ReturnType<typeof chopMerge> = null;
+    const writes = anchorWrites(bodyOf6(ydoc, 'ch1'), () => {
+      done = chopMerge({ c: cl, ydoc, t, activeId: 'ch1' }, 'ch1');
+    });
+    expect(done).not.toBeNull();
+    expect(writes, 'the entry deleted in the transaction that writes the text').toEqual([{ text: true }]);
+    expect(readAnchor(bodyOf6(ydoc, 'ch1'), id)).toBeUndefined();
+    expect(recOf6(ydoc, 'ch1', id)).toMatchObject({ place: 'search' });
+    await placedOnce(ydoc, 'ch1', id);
+  });
+
+  it('carry.join-places-once, the chapter joined to it holds a copy of its words: detached, never drawn', async () => {
+    const ydoc = book6([['ch1', ONE6], ['ch2', `Then: ${CORE6}.`]]);
+    const id = await suggested6(ydoc);
+    expect(chopMerge({ c: cl, ydoc, t, activeId: 'ch1' }, 'ch1')).not.toBeNull();
+    await detachedOnOpen(ydoc, 'ch1', id);
+  });
+
+  it('restore.section-places-once: the live record untouched by the snapshot; restored flagged for search with no entry; placed once on its own words', async () => {
+    const ydoc = book6([['ch1', ONE6], ['ch2', 'Another chapter here.']]);
+    const id = await suggested6(ydoc);
+    const live = { rec: JSON.stringify(recOf6(ydoc, 'ch1', id)), entry: JSON.stringify(readAnchor(bodyOf6(ydoc, 'ch1'), id)), body: sv(bodyOf6(ydoc, 'ch1')) };
+    const snap = saveNamed(cl, ydoc, 'Before');
+    expect({ rec: JSON.stringify(recOf6(ydoc, 'ch1', id)), entry: JSON.stringify(readAnchor(bodyOf6(ydoc, 'ch1'), id)), body: sv(bodyOf6(ydoc, 'ch1')) }, 'the snapshot changed nothing live').toEqual(live);
+    expect(restoreSection(cl, ydoc, snap.id, 'ch1')).not.toBeNull();
+    expect(recOf6(ydoc, 'ch1', id)).toMatchObject({ place: 'search' });
+    expect(readAnchor(bodyOf6(ydoc, 'ch1'), id)).toBeUndefined();
+    await placedOnce(ydoc, 'ch1', id);
+  });
+
+  it('restore.section-places-once, two copies of its words in the chapter: detached, never drawn', async () => {
+    const ydoc = book6([['ch1', TWICE6], ['ch2', 'Another chapter here.']]);
+    const id = await suggested6(ydoc);
+    const snap = saveNamed(cl, ydoc, 'Before');
+    expect(restoreSection(cl, ydoc, snap.id, 'ch1')).not.toBeNull();
+    await detachedOnOpen(ydoc, 'ch1', id);
+  });
+
+  it('copy.open-places-once: a backup of a book with three placed suggestions, opened: all three drawn on their words, each placed once', async () => {
+    const ydoc = book6([['ch1', ONE6], ['ch2', `Elsewhere: ${CORE6}.`]]);
+    const ch = mountOn6(ydoc, 'ch1');
+    await tick();
+    const ids = [
+      await suggestIn(ch, posOf(ch.ed, 'Opening'), posOf(ch.ed, 'Opening', 7), 'Starting'),
+      await suggestIn(ch, nth(ch.ed, 'smiled', 0), nth(ch.ed, 'smiled', 0, 6), 'XX'),
+      await suggestIn(ch, posOf(ch.ed, 'Closing'), posOf(ch.ed, 'Closing', 7), 'Final'),
+    ];
+    expect(ids.map((id) => drawnIn(ch, id) !== null)).toEqual([true, true, true]);
+    cleanupChapters();
+    const live = sv(ydoc) + sv(bodyOf6(ydoc, 'ch1'));
+    const book = exportOf(ydoc);
+    expect(sv(ydoc) + sv(bodyOf6(ydoc, 'ch1')), 'the copy changed nothing live').toBe(live);
+    expect(copyRecs(book, 'ch1').map((r) => [r.place, r.detached === true])).toEqual([['search', false], ['search', false], ['search', false]]);
+    const y2 = throughBackup6(book);
+    vi.mocked(placeSuggestion).mockClear();
+    const back = mountOn6(y2, 'ch1');
+    await tick();
+    await tick();
+    expect(searches(), 'each placed once').toBe(3);
+    const want = [
+      [posOf(back.ed, 'Opening'), posOf(back.ed, 'Opening', 7)],
+      [nth(back.ed, 'smiled', 0), nth(back.ed, 'smiled', 0, 6)],
+      [posOf(back.ed, 'Closing'), posOf(back.ed, 'Closing', 7)],
+    ].map(([from, to]) => ({ from, to }));
+    expect(ids.map((id) => drawnIn(back, id))).toEqual(want);
+    expect(ids.map((id) => recIn(back, id)!.place)).toEqual(['anchors', 'anchors', 'anchors']);
+    expect(acceptSuggestions(back.ed, back.spine, back.sec, null)).toMatchObject({ accepted: 3 });
+    expect(back.text()).toBe(ONE6.replace('Opening', 'Starting').replace('smiled', 'XX').replace('Closing', 'Final'));
+    expect(searches(), 'never searched again').toBe(3);
+  });
+
+  it('rc9.backup-live-unchanged: a backup while tab 2 is mid-edit near a suggestion: nothing live changes; the copy holds it placed', async () => {
+    const ydoc = book6([['ch1', ONE6], ['ch2', 'Another chapter here.']]);
+    const k = keyOf6(ydoc, 'ch1');
+    const body1 = bodyOf6(ydoc, 'ch1');
+    const t1 = mountOn6(ydoc, 'ch1');
+    await tick();
+    const id = await suggestIn(t1, nth(t1.ed, 'smiled', 0), nth(t1.ed, 'smiled', 0, 6), 'XX');
+    // tab 2: its own copy of the spine and of the chapter's body, linked both ways; tab 2's messages can be held
+    const spine2 = new Y.Doc();
+    Y.applyUpdate(spine2, Y.encodeStateAsUpdate(ydoc));
+    const body2 = new Y.Doc();
+    Y.applyUpdate(body2, Y.encodeStateAsUpdate(body1));
+    const held: [Y.Doc, Uint8Array][] = [];
+    let hold = false;
+    const link = (x: Y.Doc, y: Y.Doc, fromTab2: boolean) =>
+      x.on('update', (u: Uint8Array, origin: unknown) => {
+        if (origin === 'remote') return;
+        if (fromTab2 && hold) held.push([y, u]);
+        else Y.applyUpdate(y, u, 'remote');
+      });
+    link(ydoc, spine2, false);
+    link(spine2, ydoc, true);
+    link(body1, body2, false);
+    link(body2, body1, true);
+    const t2 = mountChapter('', { author: 'dev_b', body: body2, spine: spine2, sec: sectionByKey(spine2, k) as unknown as Y.Map<unknown> });
+    await tick();
+    // tab 2 types inside its context (delivered), then goes on typing (held: mid-edit)
+    sel(t2.ed, nth(t2.ed, 'dog', 0));
+    await type(t2.ed, 'old ');
+    await tick();
+    hold = true;
+    sel(t2.ed, nth(t2.ed, 'boy', 0));
+    await type(t2.ed, 'little ');
+    await tick();
+    expect(held.length, 'tab 2 mid-edit').toBeGreaterThan(0);
+    const state = () => ({
+      spine1: sv(ydoc),
+      body1: sv(body1),
+      spine2: sv(spine2),
+      body2: sv(body2),
+      rec: JSON.stringify(recIn(t1, id)),
+      entry: JSON.stringify(readAnchor(body1, id)),
+    });
+    const before = state();
+    const book = exportOf(ydoc);
+    expect(state(), 'nothing live changed').toEqual(before);
+    const [r] = copyRecs(book, 'ch1');
+    expect(r).toMatchObject({ id, place: 'search' });
+    expect(r!.detached).not.toBe(true);
+    expect(String((r!.context as Rec).after), 'its context read now, with tab 2\'s delivered words').toContain('old dog');
+    // released: both tabs still on its own words
+    hold = false;
+    for (const [d, u] of held.splice(0)) Y.applyUpdate(d, u, 'remote');
+    await tick();
+    for (const ch of [t1, t2]) expect(gateIn(ch, id), ch === t1 ? 'tab 1' : 'tab 2').toEqual({ from: nth(ch.ed, 'smiled', 0), to: nth(ch.ed, 'smiled', 0, 6) });
+    cleanupChapters();
+    // the copy, opened: on its own words
+    await placedOnce(throughBackup6(book), 'ch1', id);
+  });
+
+  it('rc9.backup-live-unchanged, an older build\'s record in a closed chapter, its context rewritten: the live record unchanged; the copy left to its own first placing (detached there)', async () => {
+    const ydoc = book6([['ch1', 'Another chapter here.'], ['ch2', ONE6]]);
+    // the record as 72b505f3 wrote it (spine positions, no place, no anchor entry), on ch2's "smiled"
+    const k2 = keyOf6(ydoc, 'ch2');
+    const frag = bodyOf6(ydoc, 'ch2').getXmlFragment(BODY_ROOT);
+    const init = initProseMirrorDoc(frag as never, bookSchema as never);
+    const doc = init.doc as unknown as PMNode;
+    const place: YPlace = { ydoc: bodyOf6(ydoc, 'ch2'), fragment: frag, mapping: init.mapping as never };
+    const from = nthIn(doc, 'smiled', 0);
+    const old = {
+      id: 'sug_old6', author: 'dev_old', createdAt: '2026-12-11T09:00:00.000Z', updatedAt: '2026-12-11T09:00:00.000Z',
+      from: relOf(place, from), to: relOf(place, from + 6), blocks: [blockRelOf(place, doc, from), blockRelOf(place, doc, from + 6)],
+      slice: { content: [{ type: 'text', text: 'XX' }], openStart: 0, openEnd: 0 }, deleted: 'smiled',
+      context: contextAround(doc, from, from + 6), occ: { n: 1 }, marks: [],
+    };
+    writeRawRevisions(ydoc, secOf6(ydoc, 'ch2'), (list) => [...list, old]);
+    // a writer outside the editor (Find & Replace) changes a word inside its context; no editor is open
+    writeChapterText(ydoc, k2, chapterText(ydoc, k2)!.replace('boy', 'girl'));
+    const before = { spine: sv(ydoc), body: sv(bodyOf6(ydoc, 'ch2')), rec: JSON.stringify(recOf6(ydoc, 'ch2', old.id)) };
+    const book = exportOf(ydoc);
+    expect({ spine: sv(ydoc), body: sv(bodyOf6(ydoc, 'ch2')), rec: JSON.stringify(recOf6(ydoc, 'ch2', old.id)) }, 'nothing live changed').toEqual(before);
+    const [r] = copyRecs(book, 'ch2');
+    expect(r, 'still flagged for its first placing (no place "anchors"): left exactly as it is, for the copy\'s own').toEqual(recOf6(ydoc, 'ch2', old.id));
+    expect(r!.place).toBeUndefined();
+    // the copy, opened: its stored context is not there any more, so the first placing detaches it (never a guess)
+    await detachedOnOpen(throughBackup6(book), 'ch2', old.id);
+  });
+
+  it('sealSuggestions(source, copy): writes only into the copy built from the live doc\'s encoded state; the live doc\'s state vector is unchanged', async () => {
+    const ydoc = book6([['ch1', ONE6], ['ch2', 'Another chapter here.']]);
+    const ch = mountOn6(ydoc, 'ch1');
+    await tick();
+    const placed = await suggestIn(ch, nth(ch.ed, 'smiled', 0), nth(ch.ed, 'smiled', 0, 6), 'XX');
+    const lost = await suggestIn(ch, posOf(ch.ed, 'Closing'), posOf(ch.ed, 'Closing', 7), 'Final');
+    ch.setMode('write');
+    sel(ch.ed, posOf(ch.ed, 'Closing'), posOf(ch.ed, 'Closing', 7));
+    await type(ch.ed, 'Ending');
+    await tick();
+    expect(drawnIn(ch, lost), 'its words rewritten: unplaced').toBeNull();
+    cleanupChapters();
+    const copy = new Y.Doc();
+    Y.applyUpdate(copy, Y.encodeStateAsUpdate(ydoc));
+    const live = { spine: sv(ydoc), body: sv(bodyOf6(ydoc, 'ch1')), recs: JSON.stringify(readRawRevisions(secOf6(ydoc, 'ch1'))) };
+    expect(sealSuggestions(ydoc, copy)).toBe(2);
+    expect({ spine: sv(ydoc), body: sv(bodyOf6(ydoc, 'ch1')), recs: JSON.stringify(readRawRevisions(secOf6(ydoc, 'ch1'))) }).toEqual(live);
+    const out = readRawRevisions(sectionByKey(copy, keyOf6(ydoc, 'ch1')) as unknown as Y.Map<unknown>);
+    expect(out.find((r) => r.id === placed)).toMatchObject({ place: 'search' });
+    expect(out.find((r) => r.id === placed)!.detached).not.toBe(true);
+    expect(out.find((r) => r.id === lost)).toMatchObject({ detached: true });
+  });
+
+  it('cloud.other-device: the body the shelf sends (exportOf), opened on a second device: anchored once opened, or detached; never "not arrived"', async () => {
+    const ydoc = book6([['ch1', ONE6], ['ch2', 'Another chapter here.']]);
+    const ch = mountOn6(ydoc, 'ch1');
+    await tick();
+    const kept = await suggestIn(ch, nth(ch.ed, 'smiled', 0), nth(ch.ed, 'smiled', 0, 6), 'XX');
+    const lost = await suggestIn(ch, posOf(ch.ed, 'Opening'), posOf(ch.ed, 'Opening', 7), 'Starting');
+    ch.setMode('write');
+    sel(ch.ed, posOf(ch.ed, 'Opening'), posOf(ch.ed, 'Opening', 7));
+    await type(ch.ed, 'Leading');
+    await tick();
+    cleanupChapters();
+    const live = sv(ydoc) + sv(bodyOf6(ydoc, 'ch1'));
+    // what cloud save reads (cloud.ts deskBook: exportOf), over the wire
+    const sent = JSON.parse(JSON.stringify(exportOf(ydoc))) as Rec;
+    expect(sv(ydoc) + sv(bodyOf6(ydoc, 'ch1')), 'the save changed nothing live').toBe(live);
+    const recs = copyRecs(sent, 'ch1');
+    expect(recs.filter((r) => r.place === 'anchors' && r.detached !== true), 'no record waits for anchors that never travel').toEqual([]);
+    expect(recs.map((r) => [r.id, r.place === 'search' && r.detached !== true, r.detached === true])).toEqual([[kept, true, false], [lost, false, true]]);
+    // the second device
+    const y2 = importBook(sent).ydoc;
+    await placedOnce(y2, 'ch1', kept);
+    await detachedOnOpen(y2, 'ch1', lost);
   });
 });

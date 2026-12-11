@@ -1,7 +1,9 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { TextSelection } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/core';
-import { exportBook, importBook } from '@book/editor/index.js';
+import type * as Y from 'yjs';
+import { bodyDoc, exportBook, importBook, sectionByKey, sectionKeys } from '@book/editor/index.js';
+import { exportOf } from '../src/book/store';
 import { loadClosure, type Closure } from '../src/closure/index';
 import { chopDuplicate, chopMerge, chopSplit, chopUndo } from '../src/chapters/chop';
 import { acceptSuggestions } from '../src/revision/accept';
@@ -40,14 +42,23 @@ const replaceWord = async (ed: Editor, word: string, by: string) => {
   await type(ed, by);
 };
 
-/** The records the editor makes for `edits` on `text`, in Suggest mode (the chapter's words unchanged). */
+/** The records the editor makes for `edits` on `text`, in Suggest mode (the chapter's words unchanged), as a copy of
+ *  the book carries them (store.ts exportOf). Task 6: a record's anchors live in its chapter's body doc and no copy
+ *  carries them, so the copy is sealed (revision/seal.ts): each record drawn here leaves flagged for its first placing
+ *  (`place: 'search'`), which is how records reach another book. (Before Task 4 the raw records travelled with their
+ *  spine positions; raw records with `place: 'anchors'` in a book without their anchors would wait for them forever.) */
 async function recordsFor(text: string, edits: (ed: Editor) => Promise<void>): Promise<Rec[]> {
-  const ch = mountChapter(text);
+  const { ydoc } = importBook(makeBook([{ id: 'src', content: text }]));
+  const k = sectionKeys(ydoc)[0]!;
+  const ch = mountChapter('', { body: bodyDoc(ydoc, k)!, spine: ydoc, sec: sectionByKey(ydoc, k) as unknown as Y.Map<unknown> });
   ch.setMode('suggest');
   await edits(ch.ed);
   await tick();
   expect(ch.text()).toBe(text);
-  return ch.raw();
+  const made = ch.raw();
+  const copy = ((exportOf(ydoc).sections as Rec[])[0]!.revisions ?? []) as Rec[];
+  expect(copy.map((r) => [r.id, r.place, r.detached === true]), 'each drawn, so flagged for search in the copy').toEqual(made.map((r) => [r.id, 'search', false]));
+  return copy;
 }
 
 /** A chapter with `text` holding `recs`, opened: how many of them are placed, and the text once all are accepted. */

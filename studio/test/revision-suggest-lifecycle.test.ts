@@ -155,6 +155,14 @@ async function opened(ydoc: Y.Doc, id = 'ch1'): Promise<Ch> {
 }
 
 const recsLen = (s: Rec) => ((s.revisions as unknown[] | undefined) ?? []).length;
+/** Its first placing has run in `ch` and found it (Task 4/6: a found record's positions are its anchor entry in the
+ *  chapter's body, `place: 'anchors'`; the spine's `from` is no longer written, so reading it proved nothing). */
+function anchoredIn(ch: Ch, where: string) {
+  const r = ch.raw()[0]!;
+  expect(r.place, where).toBe('anchors');
+  const e = readAnchor(ch.body, String(r.id));
+  expect(e !== undefined && !('detached' in e), `${where}: an anchor entry in this copy`).toBe(true);
+}
 
 describe('in the session: a copy never takes a suggestion (re-check 3: S1, S1r, S4, S7)', () => {
   it('S1: a copy pasted into the same paragraph, then the original rewritten: detached (written), the copy untouched', async () => {
@@ -242,7 +250,7 @@ describe('a copy whose bodies are new: searched once when first placed, never ag
     const back = await opened(throughBackup(ydoc));
     const r = back.raw()[0]!;
     expect(r.detached === true).toBe(false);
-    expect(r.from, 're-anchored: positions in this copy').not.toBeNull();
+    anchoredIn(back, 're-anchored');
     await pasteAfter(back, 'chapter', 1);
     await rewrite(back, 0);
     expect(flags(back)).toEqual([true]);
@@ -281,7 +289,7 @@ describe('a copy whose bodies are new: searched once when first placed, never ag
     expect(restoreSection(c, ydoc, snap.id, 'ch1')).not.toBeNull();
     expect((exportBook(ydoc).sections as Rec[]).map((s) => [s.id, recsLen(s)]), 'the suggestion restored with its chapter').toEqual([['ch1', 1], ['ch2', 0]]);
     const ch = await opened(ydoc);
-    expect(ch.raw()[0]!.from, 're-anchored').not.toBeNull();
+    anchoredIn(ch, 're-anchored');
     await pasteAfter(ch, 'chapter', 1);
     expect(flags(ch)).toEqual([false]);
     await rewrite(ch, 0);
@@ -308,7 +316,7 @@ describe('a copy whose bodies are new: searched once when first placed, never ag
     const content = String((exportBook(ydoc).sections as Rec[])[0]!.content);
     expect(chopSplit({ c, ydoc, t: (s: string) => s, activeId: 'ch1' }, 'ch1', content.indexOf('Closing words'))).not.toBeNull();
     const ch = await opened(ydoc);
-    expect(ch.raw()[0]!.from, 're-anchored').not.toBeNull();
+    anchoredIn(ch, 're-anchored');
     // the copy before the original: the original is the second "smiled" now
     await pasteAfter(ch, 'chapter', 0);
     await rewrite(ch, 1);
@@ -577,7 +585,9 @@ describe('a record without occ (a shape no build writes now)', () => {
     const ydoc = bookWith(ONE);
     await suggested(ydoc);
     cleanupChapters();
-    const book = exportBook(ydoc) as Rec & { sections: Rec[] };
+    // the copy the studio takes (store.ts exportOf, sealed on the copy: Task 6; exportBook alone carries the records
+    // with `place: 'anchors'` and none of their anchors), its records then stripped of `occ`
+    const book = exportOf(ydoc) as Rec & { sections: Rec[] };
     for (const s of book.sections) for (const r of (s.revisions as Rec[] | undefined) ?? []) delete r.occ;
     const back = await opened(importBook(parseBackup(backupJson(book))!).ydoc);
     expect(back.raw().map((r) => r.occ ?? null)).toEqual([null]);
@@ -733,7 +743,9 @@ describe('a writer outside the editor rewrites the suggested words (re-check 5: 
     expect(a.text()).toContain(`Then: ${CORE}`);
   });
 
-  it('sealed: another tab (no editor there) removes its paragraph, a copy elsewhere: left to that tab here, and a backup is sealed', async () => {
+  // Task 6 (design "The seal moves onto the copy"; re-check 9): the seal reads this doc and writes only the copy, so
+  // the live record is left as it was (this used to expect it written detached here); the copy holds it detached
+  it('sealed: another tab (no editor there) removes its paragraph, a copy elsewhere: left to that tab here; a backup holds it detached, the live record unchanged', async () => {
     const ydoc = bookWith(ONE);
     const a = await suggested(ydoc);
     await pasteAfter(a, 'chapter', 1);
@@ -742,8 +754,10 @@ describe('a writer outside the editor rewrites the suggested words (re-check 5: 
     expect(a.text()).not.toContain('First time:');
     expect(flags(a), 'not decided here: another tab made the loss').toEqual([false]);
     expect(drawn(a.ed), 'not drawn meanwhile').toEqual([]);
+    const live = JSON.stringify([a.raw(), readAnchor(a.body, String(a.raw()[0]!.id))]);
     const back = await opened(throughBackup(ydoc));
-    expect(flags(a), 'sealed').toEqual([true]);
+    expect(JSON.stringify([a.raw(), readAnchor(a.body, String(a.raw()[0]!.id))]), 'the live record unchanged by the copy').toBe(live);
+    expect(flags(a), 'not sealed here').toEqual([false]);
     expect(flags(back)).toEqual([true]);
     await nothingApplies(back);
     expect(back.text()).toContain(`Then: ${CORE}`);
@@ -779,8 +793,11 @@ async function tabHeldNotes(ydoc: Y.Doc) {
   return { b, st, release };
 }
 
+/* Task 6 (design "The seal moves onto the copy"): this used to expect the History seal to detach the live record (it
+   could not tell the join from a loss). The seal now reads the live doc and writes only the snapshot, and B's
+   correction of the anchors came in the join's own update (the ride), so A holds the record on its own words. */
 describe('a copy taken while another tab joins (re-check 5)', () => {
-  it('a History snapshot in A after B joined, before B\'s follow arrives: fails closed (detached in both, nothing applies)', async () => {
+  it('a History snapshot in A after B joined, before B\'s spine arrives: the live record unchanged and on its own words in both; the snapshot holds it placed', async () => {
     const ydoc = bookWith(ONE);
     const a = await suggested(ydoc);
     const { b, st, release } = await tabHeldNotes(ydoc);
@@ -788,11 +805,16 @@ describe('a copy taken while another tab joins (re-check 5)', () => {
     await join(b);
     expect(flags(b), 'B followed').toEqual([false]);
     expect(a.text(), 'A has the join').toMatch(/[.]First time:/);
-    saveNamed(c, ydoc, 'Mid-join');
+    const id = String(a.raw()[0]!.id);
+    const live = JSON.stringify([a.raw(), readAnchor(a.body, id)]);
+    const snap = saveNamed(c, ydoc, 'Mid-join');
+    expect(JSON.stringify([a.raw(), readAnchor(a.body, id)]), 'the snapshot changed nothing live').toBe(live);
+    const kept = ((snap.doc.sections as Rec[]).find((s) => s.id === 'ch1')!.revisions as Rec[])[0]!;
+    expect([kept.id, kept.place, kept.detached === true], 'the snapshot holds it placed').toEqual([id, 'search', false]);
     await release();
-    expect(flags(a)).toEqual([true]);
-    expect(flags(b)).toEqual([true]);
-    await nothingApplies(a);
+    expect(flags(a)).toEqual([false]);
+    expect(flags(b)).toEqual([false]);
+    await appliesOn(a, 0);
   });
 });
 

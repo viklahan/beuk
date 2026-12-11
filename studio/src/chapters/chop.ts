@@ -8,7 +8,9 @@ import { arrivingRefusal } from '../book/notArrived';
 import { live, takeSnapshot, writeHistory } from '../history/history';
 import { writeOrdered } from '../structure/structure';
 import { freshNoteIds, mergeChapterNotes, setChapterNotes, splitChapterNotes } from '../revision/model';
-import { copiedSuggestions, type ChapterBody } from '../revision/carry';
+import { anchorsToDrop, copiedSuggestions, type ChapterBody } from '../revision/carry';
+import { deleteAnchors } from '../revision/anchors';
+import { sealBook } from '../revision/seal';
 
 /** The body (Yjs) of the section with this 1.0 id, as it is before an operation writes it: its suggestions' positions
  *  name its words (revision/carry.ts). */
@@ -133,7 +135,17 @@ export function writeFields(spine: Y.Doc, key: string, plain0: Rec, prev0: Rec |
       const was = prev ? prev.content : (sectionPlain(spine, key) as Rec).content;
       // in the body doc, under the origin of the spine's write this is part of (an operation's own origin, e.g. the
       // picture library's, is not taken for the writer's typing by a watcher of the whole book)
-      if (was !== v) bodyDoc(spine, key)!.transact(() => prosemirrorToYXmlFragment(toDoc(v), frag), spine._transaction?.origin ?? null);
+      if (was !== v) {
+        const body = bodyDoc(spine, key)!;
+        // BEUK:suggest (Task 6): the anchor entries of the records carried, restored or moved out drop in the same
+        // transaction as the text they named (revision/carry.ts anchorsToDrop): one update, so no tab ever reads an
+        // entry against the new text; those records are placed once, by the unique rule, when the chapter is opened
+        const drop = anchorsToDrop(prev ? prev.revisions : readNoteField(map, 'revisions'), plain.revisions);
+        body.transact(() => {
+          prosemirrorToYXmlFragment(toDoc(v), frag);
+          deleteAnchors(body, drop);
+        }, spine._transaction?.origin ?? null);
+      }
       continue;
     }
     // a chapter's comments and suggestions: through their own door, one entry per note (notes.ts), only what this
@@ -180,6 +192,23 @@ function audioInclude(ydoc: Y.Doc): Rec | null {
 }
 
 /* ---- the shared path ---- */
+
+/** The sections an operation keeps for its Undo (and a deleted one's Recently removed entry). */
+const UNDO_COPIES = ['sec', 'before', 'aBefore', 'bSec'] as const;
+/** BEUK:suggest (Task 6): what an operation keeps of a section for its Undo is a copy of it as it stood: its records
+ *  sealed (revision/seal.ts: drawn ones flagged for their first placing with their context now, unplaced ones
+ *  detached), never the open book. An Undo writes that text back and the records come with it, their anchors gone
+ *  with the text they named (writeFields), so each is placed once, by the unique rule, when the chapter is opened. */
+function sealUndoCopies(ydoc: Y.Doc, before: Rec[], data: Rec): void {
+  const kept = UNDO_COPIES.map((k) => data[k]).filter((v): v is Rec => isRec(v) && Object.hasOwn(v, 'revisions'));
+  if (!kept.length) return;
+  const ids = new Set(kept.map((v) => String(v.id)));
+  const sealed = sealBook(ydoc, { sections: before.filter((s) => ids.has(String(s.id))) }).sections as Rec[];
+  for (const v of kept) {
+    const s = sealed.find((x) => String(x.id) === String(v.id));
+    if (s && Object.hasOwn(s, 'revisions')) v.revisions = clone(s.revisions);
+  }
+}
 
 type Spec = {
   op: ChopOp;
@@ -239,6 +268,7 @@ function chopRun(env: ChopEnv, spec: Spec): ChopDone | null {
   const data = spec.apply(secs, w);
   if (!data) return null;
   if (!idsOk(secs)) return null;
+  sealUndoCopies(ydoc, before, data);
   const snap = takeSnapshot(c, L, '', 'chapterop');
   snap.chop = { op: spec.op, a: spec.a || '', b: spec.b || '' };
   if (pre.style) chaptersOf(secs).forEach((s, i) => { s.number = pre.style!(i + 1); });

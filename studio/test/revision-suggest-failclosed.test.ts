@@ -8,6 +8,7 @@ import { loadClosure, type Closure } from '../src/closure/index';
 import { chopDuplicate, chopMerge, chopSplit } from '../src/chapters/chop';
 import { applyTextEdit, editorText } from '../src/editor/insert';
 import { backupJson, parseBackup } from '../src/book/backup';
+import { exportOf } from '../src/book/store';
 import { acceptSuggestions } from '../src/revision/accept';
 import { readAnchor } from '../src/revision/anchors';
 import { placedSuggestions } from '../src/revision/plugin';
@@ -319,8 +320,10 @@ function mountOn(ydoc: Y.Doc, id: string) {
   return mountChapter('', { body: bodyDoc(ydoc, k)!, spine: ydoc, sec: sectionByKey(ydoc, k) as unknown as Y.Map<unknown> });
 }
 /** The book through a backup file and back (backupJson, parseBackup, opened as a new book): every body written anew,
- *  so the records' positions name nothing in it. */
-const throughBackup = (ydoc: Y.Doc): Y.Doc => importBook(parseBackup(backupJson(exportBook(ydoc)))!).ydoc;
+ *  so the records' positions name nothing in it. Taken the way the studio takes one (store.ts exportOf: the copy
+ *  that leaves the tab, sealed on the copy, Task 6): a record's anchors live in its chapter's body and no copy carries
+ *  them, so a drawn record leaves flagged for its first placing and an unplaced one detached (revision/seal.ts). */
+const throughBackup = (ydoc: Y.Doc): Y.Doc => importBook(parseBackup(backupJson(exportOf(ydoc)))!).ydoc;
 const sectionsOf = (ydoc: Y.Doc) => exportBook(ydoc).sections as Rec[];
 const recsOf = (s: Rec) => (s.revisions as Rec[] | undefined) ?? [];
 /** `text` with the `n`-th `word` (0-based) as `w`. */

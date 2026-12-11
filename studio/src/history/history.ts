@@ -3,7 +3,8 @@ import { getMetaValue, insertSectionsAt, removeSection, sectionKeys, setMetaValu
 import { TOP_LEVEL_KEYS } from '@book/schema.js';
 import { bookState, stateFromBook, type Closure, type HistoryEntry, type SnapDoc, type State } from '../closure/index';
 import { setMetaMany } from '../book/hooks';
-import { sealSuggestions } from '../revision/seal';
+import { sealBook } from '../revision/seal';
+import { searchAgain } from '../revision/carry';
 
 /* Version history (1.0: "Version history & snapshots", client/index.html
    BEUK:chapterops / BEUK:goalshist / BEUK:bugs), ported onto the Y.Doc.
@@ -44,8 +45,9 @@ type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
-/** The open book as 1.0's state, with History unpacked (1.0's applyBookDoc: normalizeHistory(doc.history, doc.historyPool)). */
-export type Live = { book: Rec; state: State & { history: HistoryEntry[] } };
+/** The open book as 1.0's state, with History unpacked (1.0's applyBookDoc: normalizeHistory(doc.history, doc.historyPool)).
+ *  `ydoc`: the book it was read from (a snapshot of it is sealed against it, revision/seal.ts). */
+export type Live = { book: Rec; state: State & { history: HistoryEntry[] }; ydoc?: Y.Doc };
 
 /** Book history entries as normalizeHistory should see them: an entry without an id gets one from its place in the
  *  stored list ("hist-<n>"), so the same entry has the same id on every read (1.0 mints a random uid() on each load,
@@ -66,12 +68,10 @@ export function withStableIds(list: unknown): unknown {
 /** History's state of the open book. `display`: for showing it only (bookState's display read: a chapter not arrived
  *  in this tab comes back pending, never refused); every History action reads it strictly. */
 export function live(c: Closure, ydoc: Y.Doc, opts: { display?: boolean } = {}): Live {
-  // BEUK:suggest, re-check 5: a snapshot is a copy; it never carries an undecided rewrite to a later restore's search
-  if (!opts.display) sealSuggestions(ydoc);
   const { book, state } = bookState(c, ydoc, opts);
   c.setState(state);
   state.history = c.api.normalizeHistory(withStableIds(book.history), book.historyPool);
-  return { book, state: state as Live['state'] };
+  return { book, state: state as Live['state'], ydoc };
 }
 
 /** 1.0's chopSnapDoc, over the exported book: the book less its History and import report; pictures, fonts, cover and
@@ -106,7 +106,8 @@ export function takeSnapshot(c: Closure, L: Live, name: string, autoKind: string
     auto: autoKind || null,
     at: new Date().toISOString(),
     words: c.api.bookWordTotal(),
-    doc: snapshotDoc(L.book),
+    // BEUK:suggest: a snapshot is a copy; it is sealed, never the open book (revision/seal.ts; re-check 9)
+    doc: snapshotDoc(L.ydoc ? sealBook(L.ydoc, L.book) : L.book),
   };
   L.state.history = [snap].concat(L.state.history || []);
   c.api.pruneAutoSnapshots();
@@ -228,6 +229,10 @@ export function restoreSection(c: Closure, ydoc: Y.Doc, snapId: string, secId: s
   // chapter's comments and suggestions (found 2026-12-11, re-check 3); restoreDoc and backups keep them
   const snapSec = snap.doc.sections[sIdx] as Rec;
   for (const f of ['comments', 'revisions'] as const) if (Array.isArray(snapSec[f]) && (snapSec[f] as unknown[]).length) (restored as Rec)[f] = clone(snapSec[f]);
+  // BEUK:suggest: its suggestions come back flagged for their first placing (revision/carry.ts searchAgain): the section
+  // is inserted with a body written anew (insertSectionsAt), which holds no anchor entry for them, so none is left to
+  // delete; a snapshot taken by this build holds them sealed already, an older one may not
+  if (Array.isArray((restored as Rec).revisions)) (restored as Rec).revisions = searchAgain((restored as Rec).revisions);
   const now = L.state.sections;
   const cur = now.findIndex((s) => s.id === secId);
   let at = cur;
