@@ -2,6 +2,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { ySyncPluginKey, type ProsemirrorBinding } from '@tiptap/y-tiptap';
 import type { Editor } from '@tiptap/core';
+import { TextSelection } from '@tiptap/pm/state';
 import { prosemirrorToYXmlFragment as ypPmToFrag } from 'y-prosemirror';
 import { BODY_ROOT, fragmentText, isBodyKnown, markBodyKnown, toDoc } from '@book/editor/index.js';
 import { createChapterEditor } from '../src/editor/createEditor';
@@ -165,8 +166,10 @@ describe('the store', () => {
 
 /* Task 2: anchors encoded on the suggestion's own characters (design, "Where things live"): `from` assoc ≥ 0 on its
    first character, `to` assoc < 0 on its last, a pure insertion point assoc ≥ 0 on the character after it, and, with
-   no character after (a paragraph's or the chapter's end), the end of that Y.XmlText, assoc < 0. Resolved with
-   Beuk's deleted-item check (P7): an anchor on a deleted character is unplaced, never the gap.
+   no character after (a paragraph's or the chapter's end), the end of that Y.XmlText itself, assoc ≥ 0 (fix round 1:
+   sticky at the end, so letters typed there land before the point). A textblock position in no Y.XmlText (an empty
+   paragraph) is encoded on the paragraph's own Y.XmlElement children the same way. Resolved with Beuk's deleted-item
+   check (P7): an anchor on a deleted character, or in a deleted paragraph, is unplaced, never the gap.
    Typed letters are Z, never a letter of the words beside them: the binding writes a paragraph as a start/end text
    diff, and a typed letter equal to its neighbour would be written as that neighbour's item (the design's root). */
 
@@ -180,12 +183,28 @@ const typeAt = async (ed: Editor, pos: number, s: string) => {
 };
 const resolveIn = (ed: Editor, e: { from: Record<string, unknown>; to: Record<string, unknown> } | null) =>
   resolveAnchors(placeOf(ed), ed.state.doc, e ? { ...e, rev: 1 } : undefined);
+/** An empty paragraph put in after the first block, through the editor (so the binding writes it), with the selection
+ *  in it: the normalising plugin removes an empty paragraph the writer is not in (behaviour.ts), so outside an empty
+ *  chapter that is the only place one stands. Returns its inside. */
+const addEmpty = async (ed: Editor): Promise<number> => {
+  const at = ed.state.doc.child(0).nodeSize;
+  const tr = ed.state.tr.insert(at, ed.schema.nodes.paragraph.create());
+  ed.view.dispatch(tr.setSelection(TextSelection.create(tr.doc, at + 1)));
+  await tick();
+  expect(ed.state.doc.child(1).type.name).toBe('paragraph');
+  expect(ed.state.doc.child(1).content.size).toBe(0);
+  return at + 1;
+};
 
 describe('encode.round-trip: every range over three paragraphs resolves to itself', () => {
   it('each (from, to) inside paragraphs, a range across a paragraph break included; any end between blocks: null', async () => {
-    const a = mountChapter(THREE);
+    // an empty paragraph (fix round 1) and a picture (a block in Beuk's schema: beside it is between blocks)
+    const a = mountChapter('Alpha omega here.\n\n![a](img:p1)\n\nSecond para now.\n\nThird one ends.');
     await tick();
+    const empty = await addEmpty(a.ed);
     const doc = a.ed.state.doc;
+    expect(doc.child(2).type.name).toBe('image');
+    let emptyPairs = 0;
     const place = placeOf(a.ed);
     const inText = (p: number) => doc.resolve(p).parent.isTextblock;
     let pairs = 0;
@@ -199,18 +218,23 @@ describe('encode.round-trip: every range over three paragraphs resolves to itsel
         }
         expect(resolveAnchors(place, doc, enc ? { ...enc, rev: 1 } : undefined), `${from}..${to}`).toEqual({ from, to });
         pairs++;
+        if (from === empty || to === empty) emptyPairs++;
         if (doc.resolve(from).index(0) !== doc.resolve(to).index(0)) across++;
       }
     }
     expect(pairs).toBeGreaterThan(500);
     expect(across).toBeGreaterThan(0);
+    expect(emptyPairs).toBeGreaterThan(0);
     // across a paragraph break, `from` and `to` sit in different Y.XmlText types; the whole text between them comes back
-    const from = posOf(a.ed, 'omega');
-    const to = posOf(a.ed, 'para', 4);
+    const from = posOf(a.ed, 'para');
+    const to = posOf(a.ed, 'Third', 5);
     const enc = encodeAnchors(place, doc, from, to)!;
     expect(enc.from).not.toEqual(enc.to);
     const r = resolveIn(a.ed, enc)!;
-    expect(plainBetween(doc, r.from, r.to)).toBe('omega here.\nSecond para');
+    expect(plainBetween(doc, r.from, r.to)).toBe('para now.\nThird');
+    // and across the empty paragraph and the picture
+    const wide = resolveIn(a.ed, encodeAnchors(place, doc, posOf(a.ed, 'omega'), posOf(a.ed, 'Second', 6)))!;
+    expect(plainBetween(doc, wide.from, wide.to)).toBe('omega here.\n\n￼\nSecond');
   });
 });
 
@@ -267,13 +291,14 @@ describe('encode.insertion-point: a point is encoded on the character after it',
 });
 
 describe('encode.end-of-chapter: a point with no character after it (Review Focus 1)', () => {
-  it('at the chapter’s last position: the end of its Y.XmlText, assoc < 0; five letters typed before it, still at the end', async () => {
+  it('at the chapter’s last position: the end of its Y.XmlText, assoc ≥ 0; five letters typed before it, still at the end', async () => {
     const a = mountChapter(THREE);
     await tick();
     const end = a.ed.state.doc.content.size - 1; // the last paragraph's end
     const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, end, end)!;
     expect(enc).not.toBeNull();
-    expect(enc.from).toMatchObject({ assoc: -1 });
+    expect(enc.from).toMatchObject({ assoc: 0 });
+    expect(enc.from).not.toHaveProperty('item'); // the text itself, not its last character
     expect(enc.from).toEqual(enc.to);
     await typeAt(a.ed, posOf(a.ed, 'Third'), 'ZZZZZ');
     expect(a.ed.state.doc.textContent).toContain('ZZZZZThird one ends.');
@@ -287,10 +312,96 @@ describe('encode.end-of-chapter: a point with no character after it (Review Focu
     await tick();
     const end = posOf(a.ed, 'here.', 5);
     const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, end, end)!;
-    expect(enc.from).toMatchObject({ assoc: -1 });
+    expect(enc.from).toMatchObject({ assoc: 0 });
+    expect(enc.from).not.toHaveProperty('item');
     await typeAt(a.ed, posOf(a.ed, 'here.'), 'ZZZZZ');
     expect(resolveIn(a.ed, enc)).toEqual({ from: end + 5, to: end + 5 });
     expect(a.ed.state.doc.resolve(end + 5).parentOffset).toBe(a.ed.state.doc.resolve(end + 5).parent.content.size);
+  });
+});
+
+describe('encode.paragraph-end (fix round 1): the end of a paragraph is sticky', () => {
+  it('letters typed exactly at an end-of-paragraph point land before it: the point is after them', async () => {
+    const a = mountChapter(THREE);
+    await tick();
+    const end = posOf(a.ed, 'here.', 5);
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, end, end)!;
+    await typeAt(a.ed, end, 'ZZZZZ');
+    expect(a.ed.state.doc.textContent).toContain('here.ZZZZZSecond');
+    expect(resolveIn(a.ed, enc)).toEqual({ from: end + 5, to: end + 5 });
+  });
+
+  it('a range starting at a paragraph’s end: letters typed at that end stay outside it', async () => {
+    const a = mountChapter(THREE);
+    await tick();
+    const from = posOf(a.ed, 'here.', 5);
+    const to = posOf(a.ed, 'Second', 6);
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, from, to)!;
+    expect(plainBetween(a.ed.state.doc, from, to)).toBe('\nSecond');
+    await typeAt(a.ed, from, 'ZZZZZ');
+    const r = resolveIn(a.ed, enc)!;
+    expect(r).toEqual({ from: from + 5, to: to + 5 });
+    expect(plainBetween(a.ed.state.doc, r.from, r.to)).toBe('\nSecond');
+  });
+
+  it('the paragraph’s last character deleted: the point is still placed, at the new end', async () => {
+    const a = mountChapter(THREE);
+    await tick();
+    const end = posOf(a.ed, 'here.', 5);
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, end, end)!;
+    a.ed.view.dispatch(a.ed.state.tr.delete(end - 1, end));
+    await tick();
+    expect(a.ed.state.doc.textContent).toContain('Alpha omega hereSecond');
+    expect(resolveIn(a.ed, enc)).toEqual({ from: end - 1, to: end - 1 });
+  });
+});
+
+describe('encode.empty-paragraph (fix round 1): a point in a paragraph with no text is placed', () => {
+  it('round-trips, and survives letters typed elsewhere', async () => {
+    const a = mountChapter(THREE);
+    await tick();
+    const at = await addEmpty(a.ed);
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, at, at)!;
+    expect(enc).not.toBeNull();
+    expect(resolveIn(a.ed, enc)).toEqual({ from: at, to: at });
+    await typeAt(a.ed, posOf(a.ed, 'omega'), 'ZZZZZ');
+    expect(resolveIn(a.ed, enc)).toEqual({ from: at + 5, to: at + 5 });
+    expect(a.ed.state.doc.resolve(at + 5).parent.content.size).toBe(0);
+  });
+
+  it('letters typed into the empty paragraph land before the point', async () => {
+    const a = mountChapter(THREE);
+    await tick();
+    const at = await addEmpty(a.ed);
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, at, at)!;
+    await typeAt(a.ed, at, 'ZZZZZ');
+    expect(a.ed.state.doc.child(1).textContent).toBe('ZZZZZ');
+    expect(resolveIn(a.ed, enc)).toEqual({ from: at + 5, to: at + 5 });
+  });
+
+  it('the empty chapter (one empty paragraph): the point round-trips; letters typed into it land before it', async () => {
+    const a = mountChapter('');
+    await tick();
+    expect(a.ed.state.doc.childCount).toBe(1);
+    expect(a.ed.state.doc.child(0).content.size).toBe(0);
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, 1, 1)!;
+    expect(enc).not.toBeNull();
+    expect(resolveIn(a.ed, enc)).toEqual({ from: 1, to: 1 });
+    await typeAt(a.ed, 1, 'ZZZZZ');
+    expect(a.ed.state.doc.textContent).toBe('ZZZZZ');
+    expect(resolveIn(a.ed, enc)).toEqual({ from: 6, to: 6 });
+  });
+
+  it('the empty paragraph deleted: null', async () => {
+    const a = mountChapter(THREE);
+    await tick();
+    const at = await addEmpty(a.ed);
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, at, at)!;
+    expect(resolveIn(a.ed, enc)).toEqual({ from: at, to: at });
+    a.ed.view.dispatch(a.ed.state.tr.delete(at - 1, at + 1));
+    await tick();
+    expect(a.ed.state.doc.childCount).toBe(3);
+    expect(resolveIn(a.ed, enc)).toBeNull();
   });
 });
 

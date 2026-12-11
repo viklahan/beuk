@@ -49,44 +49,54 @@ export function writeAnchor(body: Y.Doc, id: string, e: AnchorEntry): void {
 
 /* ---- Encoding on the suggestion's own characters, and resolving ---- */
 
-/** The Y.XmlText the binding maps `pos` into, and the character index in it; null when `pos` lies in no Y.XmlText
- *  (between blocks, in an empty paragraph, beside a picture with no text on that side). The binding's own walk finds
- *  it (absolutePositionToRelativePosition, the caret keeper's), read back as its type and index. */
-function textIndexOf(place: YPlace, pos: number): { text: Y.XmlText; index: number } | null {
+/** Where the binding puts `pos`, as a Yjs type and an index in it: the Y.XmlText and the character index in it; or,
+ *  for a textblock position in no Y.XmlText (an empty paragraph: the writer's own, which the normalising keeps while
+ *  the selection is in it, or an empty chapter), that textblock's own Y.XmlElement and the index among its children.
+ *  The binding's own walk finds it (absolutePositionToRelativePosition, the caret keeper's), read back as its type and
+ *  index. Null outside a textblock (between blocks). */
+function yIndexOf(place: YPlace, doc: PMNode, pos: number): { type: Y.XmlText | Y.XmlElement; index: number } | null {
+  const block = doc.resolve(pos).parent;
+  if (!block.isTextblock) return null;
   try {
     const r = absolutePositionToRelativePosition(pos, place.fragment, place.mapping as never);
     const at = Y.createAbsolutePositionFromRelativePosition(r, place.ydoc);
-    return at && at.type instanceof Y.XmlText ? { text: at.type, index: at.index } : null;
+    if (!at) return null;
+    if (at.type instanceof Y.XmlText) return { type: at.type, index: at.index };
+    if (at.type instanceof Y.XmlElement && at.type.nodeName === block.type.name) return { type: at.type, index: at.index };
+    return null;
   } catch {
     return null;
   }
 }
 
-const relJSON = (t: Y.XmlText, index: number, assoc: number): RelPosJSON =>
+const relJSON = (t: Y.XmlText | Y.XmlElement, index: number, assoc: number): RelPosJSON =>
   Y.relativePositionToJSON(Y.createRelativePositionFromTypeIndex(t, index, assoc)) as RelPosJSON;
 
-/** The character after a place, assoc ≥ 0 on it; with none in its text (a paragraph's or the chapter's end, or a
- *  picture next), the end of that Y.XmlText, assoc < 0 (on its last character). */
-const onAfter = (x: { text: Y.XmlText; index: number }): RelPosJSON =>
-  x.index < x.text.length ? relJSON(x.text, x.index, 0) : relJSON(x.text, x.text.length, -1);
-
 /** [from, to]'s anchors, encoded on the suggestion's own characters (design, "Where things live"), so that typing
- *  next to it moves neither: `from` assoc ≥ 0 on the character at `from`, `to` assoc < 0 on the character before `to`
- *  (at a paragraph's start, none before it: that text's start, assoc < 0). A pure insertion point (`from === to`):
- *  both assoc ≥ 0 on the character after it, so letters typed at the point land before it. Null when either end lies
- *  in no Y.XmlText. */
+ *  next to it moves neither:
+ *  - `from`: assoc ≥ 0 on the character at `from`;
+ *  - `to`: assoc < 0 on the character before `to` (at a paragraph's start, none before it: that text's start);
+ *  - a pure insertion point (`from === to`): both assoc ≥ 0 on the character after it, so letters typed at the point
+ *    land before it;
+ *  - with no character after (a paragraph's or the chapter's end): the end of that Y.XmlText itself, assoc ≥ 0
+ *    (Yjs: a type's position with no item, assoc ≥ 0, resolves to the type's length). Sticky: letters typed there land
+ *    before it, and deleting the last character leaves it placed;
+ *  - in an empty paragraph: the same, on that paragraph's Y.XmlElement children (its end, assoc ≥ 0).
+ *  Null when either end lies outside a textblock. */
 export function encodeAnchors(place: YPlace, doc: PMNode, from: number, to: number): { from: RelPosJSON; to: RelPosJSON } | null {
   if (from < 0 || from > to || to > doc.content.size) return null;
-  const a = textIndexOf(place, from);
+  const a = yIndexOf(place, doc, from);
   if (!a) return null;
-  if (from === to) return { from: onAfter(a), to: onAfter(a) };
-  const b = textIndexOf(place, to);
+  if (from === to) return { from: relJSON(a.type, a.index, 0), to: relJSON(a.type, a.index, 0) };
+  const b = yIndexOf(place, doc, to);
   if (!b) return null;
-  return { from: onAfter(a), to: relJSON(b.text, b.index, -1) };
+  return { from: relJSON(a.type, a.index, 0), to: relJSON(b.type, b.index, -1) };
 }
 
 /** Where an anchor entry's range is in `doc`: null when there is no entry, it is detached, either anchor's character
- *  is deleted (P7: never the gap; suggest.ts absOf's check), or its ends come out of order. */
+ *  (or, for one on a type's end, that Y.XmlText or paragraph) is deleted (P7: never the gap; suggest.ts absOf's
+ *  check), or its ends come out of order. absOf turns a type-level position back into a ProseMirror one through the
+ *  binding (relativePositionToAbsolutePosition: a Y.XmlElement's index is summed over its children's sizes). */
 export function resolveAnchors(place: YPlace, doc: PMNode, e: AnchorEntry | undefined): { from: number; to: number } | null {
   if (!e || 'detached' in e) return null;
   const from = absOf(place, e.from);
