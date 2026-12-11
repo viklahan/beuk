@@ -13,9 +13,9 @@ A suggestion is now the edit itself: the words with their bold, italics and othe
 Enter, two paragraphs joined by Backspace. Accept makes exactly the change typing it would have made, and the
 editor's Undo takes the Accept back, suggestion and all. Accept all is one step to undo. Reject has an Undo; Reject
 all asks first, then offers Undo too. Accept only ever changes the words a suggestion was made on: if those words
-were rewritten, by the writer or in another tab, the suggestion is shown with its words, to copy or reject, and
-cannot be accepted, even if the same words are typed again or pasted elsewhere later. It is never moved onto the
-same words somewhere else in the chapter. A suggestion on words that repeat (a refrain, a repeated line of a poem)
+were rewritten, by the writer (typing, Find & Replace, Rename) or in another tab, the suggestion is shown with its
+words, to copy or reject, and cannot be accepted, even if the same words are typed again or pasted elsewhere
+later. It is never moved onto the same words somewhere else in the chapter. A suggestion on words that repeat (a refrain, a repeated line of a poem)
 keeps its place only in the chapter as you have it open: opening a backup, restoring from History, splitting,
 joining or duplicating the chapter, or another tab rewriting its paragraph shows it with its words, to copy or
 reject, and it cannot be accepted. Joining a paragraph to the one before (Backspace at its start) keeps its

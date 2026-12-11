@@ -3749,16 +3749,38 @@ own fields of the record's entry (notes.ts), so two tabs deciding the
 same loss merge field by field: a re-anchor never writes `detached`, a
 detach writes only `detached`, and a record with both is detached
 everywhere (the two-tab race test).
-**Who decides, and words followed** (re-check 4, the paragraph join):
-a loss is decided by the tab that made it: a record its own edit touched
-(`lost` in the decorations' state), or one this editor has not decided
-before (its first placing). A loss that arrives from another tab is left
-to that tab; its write arrives. Positions never held are always decided.
+**Who decides, and words followed** (re-checks 4 and 5): a loss is
+decided by the tab that made it: a record its own edit touched (`lost`
+in the decorations' state); every record after a change this tab wrote
+into the chapter's Yjs body without the editor (Find & Replace, Rename,
+a placement, the toolbar's undo of a closed chapter, Undo: Yjs marks the
+transaction `local` and its origin is not the binding's); or one this
+editor has not decided before (its first placing). A loss that arrives
+from another tab is left to that tab; its write arrives. Always decided,
+by any tab, at once: positions never held (searched), and words
+rewritten inside a paragraph still there (both ends still name items
+but other words stand between them, or the ends' own items are deleted
+inside a live block) in a record never followed: detached, never
+searched (rule 1, re-check 5). A join never makes that case (it deletes
+the joined paragraph); an undo of a join in another tab does, to a
+record that tab followed (one with `was`), so such a record is left to
+that tab, which follows it back.
+**Every copy is sealed** (re-check 5, `seal.ts` `sealSuggestions`):
+before a copy of the book leaves the doc, every record whose positions
+the doc holds and that does not stand on its own words (now, or through
+its `was`) is written `detached: true`, with no search; positions the
+doc never held are left to the copy's own search. Sealed: the shelf's
+and cloud's save, the backup download and the Project Archive
+(`store.ts` `OpenBook.export`, `exportOf`), every History snapshot and
+restore (`history.ts` `live`, the strict read every History action
+makes), and a split, merge or duplicate (`carry.ts`: a held record that
+lost its words is not carried).
 Before any search, the record's own words are followed when they can
 be: through this editor's own mapping of a range its edit did not touch
-(the decorations' range), or back to its previous positions (`was`,
-written on each follow) when an undo brought those words back (Yjs
-follows the undo's redone items). Backspace at a paragraph's start is
+(the decorations' range), or back to one of its earlier positions
+(`was`, newest first, at most 8, written on each follow) when an undo
+brought those words back (Yjs follows the undo's redone items; one undo
+can take back several joins at once). Backspace at a paragraph's start is
 the case: the binding deletes the joined paragraph and appends its text
 to the one before, so the positions name a deleted block, but the
 joining tab's mapping knows where the words went. Join, undo and redo
@@ -3890,24 +3912,24 @@ the widget-focus bug is fixed.
   positions and no editor has decided it yet, and it places only words
   that stood once when recorded and stand once now. It can still take a
   copy in two cases:
-  - any copy of the book taken between the change and an editor's
-    decision (another device's sync, a server-side write) can carry the
-    suggestion onto an identical copy: the suggested words rewritten and
-    one identical copy (the words and the 24 characters either side)
-    made, then the copy of the book taken (a backup, a History snapshot,
-    a cloud save, a body and its notes persisted apart) before the
-    `detached` write reached it. An open editor decides on its next
-    turn; the reviewer drove it inside that turn (re-check 4, L2e);
+  - a copy made by something without the Suggest code (server write,
+    older build);
   - one whole-paragraph replace (another tab's tool) that both rewrites
     the suggested words and writes one identical copy of them into the
     paragraph that replaces theirs.
-- **A loss nobody's editor made stays undecided in open tabs.** A
-  change from a writer with no Suggest editor (a server-side write, an
-  older build) that loses a record's positions is left to the tab that
-  made it, and there is none: open tabs neither draw it nor accept it,
-  and write nothing. It is decided in full when an editor first places
-  it (a reload, another chapter opened and this one again). Not driven by
-  a test.
+- **A loss from another tab, of a kind rule 1 does not decide, waits.**
+  Its paragraph deleted or replaced whole by another tab (or a server
+  write, an older build) that writes no outcome: open tabs neither draw
+  it nor accept it, and write nothing, until that tab's outcome
+  arrives, an editor first places it (decided in full), or a copy is
+  taken (sealed: detached). Driven: another tab with no editor removes
+  the paragraph, a copy elsewhere, a backup (`revision-suggest-lifecycle`,
+  "sealed").
+- **A copy taken while another tab is mid-join fails closed.** The
+  snapshot's seal sees the joined-away paragraph before the joining
+  tab's follow arrives and writes `detached`, which wins
+  (`revision-suggest-lifecycle`, "a History snapshot in A after B
+  joined").
 - **A pending insertion where two paragraphs meet is detached by the
   join.** A suggestion typed at the very start of a paragraph, then that
   paragraph joined to the one before: the join deletes the boundary
