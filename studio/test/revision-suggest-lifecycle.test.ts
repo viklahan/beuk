@@ -340,12 +340,13 @@ describe('two tabs at one loss: detached wins', () => {
     expect(flags(b), 'B detached').toEqual([true]);
     // A: the same paragraph replaced by a tool, no copy: one place, so A re-anchors
     a.setMode('write');
-    const fromBefore = JSON.stringify(a.raw()[0]!.from);
+    // Task 4: a live record's positions are its anchor entry (design "Where things live"; spine `from` no longer written)
+    const fromBefore = JSON.stringify(readAnchor(a.body, String(a.raw()[0]!.id)));
     applyTextEdit(a.ed, { text: editorText(a.ed).text.replace('First time:', 'The first time:'), start: 0, end: 0 });
     await tick();
     await tick();
     expect(flags(a), 'A re-anchored, not detached').toEqual([false]);
-    expect(JSON.stringify(a.raw()[0]!.from), 'A wrote new positions').not.toBe(fromBefore);
+    expect(JSON.stringify(readAnchor(a.body, String(a.raw()[0]!.id))), 'A wrote new positions').not.toBe(fromBefore);
     // they meet
     held = false;
     for (const [d, u] of queue.splice(0)) Y.applyUpdate(d, u, 'remote');
