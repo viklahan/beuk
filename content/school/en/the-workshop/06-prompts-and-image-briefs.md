@@ -20,8 +20,8 @@ The Prompts group gives you two kinds of starting point. Writing prompts are for
 5. Accept one and press **Copy prompt** to paste it wherever your picture is made. Keep the alt text: when the picture comes back, put that text with it.
    say: Accept one and press Copy prompt to paste it wherever your picture is made. Keep the alt text. When the picture comes back, put that text with it.
    do: click "Accept"; wait 1; show "Copy prompt"
-6. **Insert brief in chapter** puts the prompt at the end of the open chapter, as a reminder to yourself. Take it out before you export: the EPUB and Word files print it as ordinary text.
-   say: Insert brief in chapter puts the prompt at the end of the open chapter, as a reminder to yourself. Take it out before you export, because the EPUB and Word files print it as ordinary text.
+6. **Insert brief in chapter** puts the prompt at the end of the open chapter, as a note to yourself. The writing view shows it under **Note for you · never in the book**, and no exported book carries it, so you can leave it there until the picture comes back.
+   say: Insert brief in chapter puts the prompt at the end of the open chapter, as a note to yourself. The writing view shows it as a note that never goes in the book, and no exported book carries it, so you can leave it there until the picture comes back.
    do: show "Insert brief in chapter"
 
 ## Takeaway
