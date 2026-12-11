@@ -82,7 +82,22 @@ function addNotes(y: Y.Doc): number {
       context: { before: text.slice(Math.max(0, start - 24), start), after: text.slice(end, end + 24) },
       ...(note ? { note } : {}),
     });
-    writeRawRevisions(y, sec, (list) => [...list, sug(0, 5, `${MARK} replace`, `${MARK} why`), sug(10, 10, `${MARK} insert`), sug(32, 38, '')]);
+    // and the richer forms: words in two paragraphs with their marks (a paragraph split suggested), and a record
+    // carried across a chapter's cut (detached: shown, never applied)
+    const split = {
+      ...sug(14, 14, ''),
+      id: `sug_${n}_split`,
+      slice: {
+        content: [
+          { type: 'paragraph', content: [{ type: 'text', text: `${MARK} strong`, marks: [{ type: 'strong' }] }] },
+          { type: 'paragraph', content: [{ type: 'text', text: `${MARK} em`, marks: [{ type: 'em' }] }] },
+        ],
+        openStart: 1,
+        openEnd: 1,
+      },
+    };
+    const gone = { ...sug(20, 26, `${MARK} detached`), id: `sug_${n}_gone`, detached: true };
+    writeRawRevisions(y, sec, (list) => [...list, sug(0, 5, `${MARK} replace`, `${MARK} why`), sug(10, 10, `${MARK} insert`), sug(32, 38, ''), split, gone]);
     n++;
   }
   return n;
@@ -162,7 +177,7 @@ describe("the writer's own backup keeps every comment and suggestion", () => {
       const m = sectionByKey(y, k) as Y.Map<unknown>;
       return { id: m.get('id'), comments: readSectionComments(m), revisions: readSectionRevisions(m) };
     });
-    expect(before.filter((s) => s.comments.length === 2 && s.revisions.length === 3).length).toBeGreaterThanOrEqual(5);
+    expect(before.filter((s) => s.comments.length === 2 && s.revisions.length === 5 && s.revisions.some((r) => r.detached)).length).toBeGreaterThanOrEqual(5);
     const text = String(await c.api.backupExportText(exportBook(y), ''));
     expect(text).toContain(MARK);
     const back = (await c.api.backupReadAsking(text)) as { book: unknown } | null;

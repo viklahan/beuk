@@ -4,6 +4,27 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-11 — Suggest mode rebuilt (still switched off)
+
+Suggest mode, held back on 2026-12-10, is rebuilt. It is still switched off: nothing a writer sees changes
+until V turns it on. Here is what it does when it is on.
+
+A suggestion is now the edit itself: the words with their bold, italics and other marks, a new paragraph from
+Enter, two paragraphs joined by Backspace. Accept makes exactly the change typing it would have made, and the
+editor's Undo takes the Accept back, suggestion and all. Accept all is one step to undo. Reject has an Undo; Reject
+all asks first, then offers Undo too. A suggestion whose words can no longer be found is shown with its words, to
+copy or reject, and cannot be accepted.
+
+While Suggest is on, the chapter's words change only by Accept. Replace all in the chapter makes one suggestion
+per match. Find and Replace across the book, the dash replacer, Auto-format, the Workshop's inserts, take-backs
+and renames, and removing a picture in use say why they wait, and change nothing. Splitting, joining or
+duplicating a chapter takes its suggestions with their words; one that spans the split stays on the first part,
+shown but never applied in half. Typing a suggestion does not redraw the preview, and a click on suggested words
+leaves the cursor in the page. The words read in their own direction in a right-to-left book.
+
+Reject all's question is a new interface string, in all 15 languages; the 14 translations wait for V's sign-off
+(section 55).
+
 ## 2026-12-10 — Letter spacing on chosen words
 
 Select words and set how closely their letters sit: Tight, Snug, Open, Wide or Display. The Spacing button is on

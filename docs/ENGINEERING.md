@@ -3594,7 +3594,7 @@ Gemini's Editorial Revision Studio, taken in by V on 2026-12-10 and split
 the same day ("Split it"). What ships: comments on the chapter's words
 (kind, replies, Resolve/Reopen, Delete with Undo), the split reference
 view (the chapter's comments, another chapter, the Covenant, the
-Outline), and the selection toolbar. Suggest mode is held back (below).
+Outline), and the selection toolbar. Suggest mode is rebuilt and still held (below).
 The notes never reach anything that builds the book or shows it to
 someone else (`docs/book-format.md`, `section.comments`).
 
@@ -3656,62 +3656,122 @@ someone else (`docs/book-format.md`, `section.comments`).
   AltGr is held. The divider moves from the keyboard (arrows, Home, End,
   Enter).
 
-### Held: Suggest mode
+### Suggest mode: rebuilt, still held
 
-Held back by V on 2026-12-10, hidden, not deleted, until a rework in its
-own PR. The switch is `SUGGEST_MODE_AVAILABLE` in
-`studio/src/revision/state.ts`. Off, nothing in the interface turns
-Suggest on, makes a suggestion or accepts one: no toolbar button, no
-shortcut, no selection-bar control, no Write/Suggest switch; the state
-stays in Write; `useSectionEditorial` hands the interface no
-suggestions. A book that already holds `revisions` (a backup could)
-opens with none of them shown and keeps them untouched
-(`studio/test/revision-held.test.tsx`). The code, its strings and its
-tests stay; the tests turn it on with `setSuggestModeForTests(true)`.
+Held back by V on 2026-12-10 and rebuilt on 2026-12-11 (design
+`docs/superpowers/specs/2026-12-11-suggest-mode-rework-design.md`,
+approach B, on the wild-fixes worktree). It is still hidden: the switch
+`SUGGEST_MODE_AVAILABLE` in `studio/src/revision/state.ts` stays false
+until V turns it on. Off, nothing in the interface turns Suggest on,
+makes, shows or accepts a suggestion, and a book's stored `revisions` are
+kept as they are (`studio/test/revision-held.test.tsx`). The tests turn it
+on with `setSuggestModeForTests(true)`.
 
-What the rework must fix before the switch is turned on (from the review
-of 781c0e43, 2026-12-10):
+**The record** (`studio/src/revision/record.ts`, `suggest.ts`). A
+suggestion is an edit of the editor's document, not of 1.0 markup text:
+`from` / `to` are Yjs relative positions on the chapter's body fragment,
+`slice` is the ProseMirror slice the writer's words would put there
+(marks, paragraph splits and joins included), `deleted` is the plain text
+it would replace, `context` up to 24 characters either side, `author` the
+device's own id. `detached: true` marks one that can never be placed.
+Gemini's offset form (`anchor`, `original`, `proposed`) reads only as
+detached, its words kept, never accepted (`revision-suggest-record`).
 
-- **C2.** A suggestion's range is a pair of 1.0 markup-text offsets, so a
-  range that starts or ends inside formatted text takes in half a
-  markup pair, and Accept writes the stray `**` into the words and drops
-  the bold.
-- **C3.** A change the guard turns into a suggestion records `proposed` as
-  plain text against a markup `original`; Accept then strips formatting
-  and joins paragraphs (Replace all, Auto-format, a drag of formatted
-  words, any multi-block tool edit).
-- **I1, the Suggest part.** Every Suggest keystroke is a note write: one
-  Yjs update per keystroke for the note, a re-read of the notes, a
-  decoration pass over the chapter (`toBook` + `toText`). Measure on a
-  long book.
-- **I2, Accept and Reject.** Accept is a text step plus a separate spine
-  write, so undoing it brings the words back but not the suggestion;
-  Reject and Reject all are spine-only and out of Ctrl+Z's reach; Reject
-  all has no Undo toast.
-- **I3.** Enter and Backspace at a paragraph start are suggested and
-  accepted as a line break, not as the paragraph split or join the writer
-  made.
-- **I4.** The writers that bypass Suggest mode and change the open
-  chapter's words directly: Find & replace in all chapters and the
-  em-dash replacer (even scoped to this chapter) and their Undo
-  (`findreplace/book.ts` `writeChapterText`); Auto-format's Undo after a
-  remount; the Workshop's insert, take-back and its undo
-  (`generators/model.ts` `appendToSection`, `generators/placements.ts`);
-  Rename a character and its undo (`generators/rename.ts`); chapter
-  split/merge and the picture library's removal (`chapters/chop.ts`
-  `writeFields`); a whole-book replace (History restore, opening a backup
-  or cloud copy); an MCP `update_chapter` arriving by sync (V: the MCP
-  stays as is).
-- **M1.** Accept re-parses the whole paragraph from 1.0 markup, so
-  literal `*` or `_` the writer typed in that paragraph are reinterpreted.
-- **M2.** Chapter Replace all and Auto-format report success, with an
-  Undo that does nothing, when the guard refused the edit.
-- **M3.** An input method's interim text is written to the Y doc and
-  synced, then reverted; a composition that never ends cleanly leaves
-  the words.
-- **The pending-insert widget takes focus** (`plugin.ts`, `role=button`,
-  `tabindex=-1` inside a `contenteditable=false` widget), and the writer's
-  typing goes nowhere.
+**Recording** (`plugin.ts` filterTransaction, `record.ts`). In Suggest
+mode a transaction that changes the chapter is refused and recorded:
+each step becomes, or merges into, a suggestion. Typing at either end of
+the last suggestion (same author, exact place) grows it, its marks
+continued; Backspace shrinks its own letters. Enter records a paragraph
+split, Backspace at a paragraph start a join, paste, drop and cut their
+slices with marks. Mark changes are refused with the mode's message. The
+editor's own appended transactions (its normalising) pass. An IME
+composition writes in the view as before; at its end the view is put back
+and the net change recorded.
+
+**Accept and Reject** (`accept.ts`, `RevisionBar.tsx`). Accept places the
+record (its positions, checked against `deleted` and `context`; failing
+that, the rescue by context) and dispatches a real
+`tr.replace(from, to, slice)` that the editor's Undo takes back, the
+record with it. Accept all is one transaction in document order: one
+Undo. Reject has an Undo toast; Reject all asks first
+(`next.rev.rejectAllConfirm`), then a toast with Undo. A detached
+suggestion cannot be accepted; it is shown with its words, to copy or
+reject. Accept equals Write mode on 30 documents and edits
+(`revision-suggest-equivalence`, the property test the design asks for).
+
+**Showing it** (`plugin.ts`). The decorations are placed from the records
+once and mapped through each transaction after; only a record that
+changed is placed again. Counted with 20 open (`suggestDecoStats`):
+typing elsewhere places none again, typing into one places that one, once
+per keystroke. A Suggest keystroke is a note write, which neither the
+Style session nor the preview redraws for: 0 builds, 0 patches, 0 preview
+reads over ten keystrokes (`revision-notes-cost`; the preview's guard is
+the one that test can fail on: with the Style tab closed the session is
+not built, so its own guard, `notesOnly`, is not exercised there). An insertion is a
+widget with the words in their marks and `dir=auto`; a click on it keeps
+focus in the page (the widget-focus bug). A join shows a struck pilcrow.
+
+**Every other writer** asks one guard, `suggestModeActive()`
+(`studio/src/revision/gate.ts`; no imports, so the root suite's
+generators can ask it). In Suggest mode each writer of a chapter's words
+outside the editor refuses before reading or writing, with
+`next.rev.suggestKeepsWords`:
+
+| Writer | Where | In Suggest mode |
+|---|---|---|
+| Find & Replace in all chapters, the dash replacer | `findreplace/book.ts` `applyPlan` | refused (`ReplaceError('suggest')`) |
+| their Undo | `findreplace/book.ts` `undoApplied` | refused |
+| Replace all in the chapter | `findreplace/FindBar.tsx` `replaceAll` | one suggestion per match, a count, no Undo (Reject is the way back) |
+| Workshop insert | `generators/model.ts` `appendToSection` | refused |
+| Workshop take-back of an insert, its Undo | `generators/placements.ts` `removeInsert`, `undoTakeBack` | refused (a title's take-back is not the words: allowed) |
+| Rename a character, its Undo | `generators/rename.ts` `applyRename`, `undoRename` | refused, before History's snapshot |
+| Auto-format, its late Undo | `editor/EditorToolbar.tsx` | refused |
+| Removing a picture in use, its Undo | `pictures/imagelib.ts` `removePictures`, `undoRemoval` | refused; an unused picture goes as always |
+| Chapter split, merge, duplicate | `chapters/chop.ts` | allowed: the suggestions are carried (below) |
+| History restore, opening a backup or cloud copy, import | `history/`, `book/`, `import/` | allowed: a whole book or chapter replaced |
+| An MCP `update_chapter` arriving by sync | the server | allowed (V: the MCP stays as is) |
+| The keystroke rescue, storage migration | `editor/rescueCore.ts`, `book/migrate.ts` | allowed: they replay writes already made |
+
+Edits inside the editor (the toolbar's tools, dictation, an inserted
+picture) are transactions, recorded or refused as above.
+
+**Split, merge and duplicate** (`studio/src/revision/carry.ts`). Each
+writes the chapter's words anew, so a record's positions name nothing
+there. Each record is placed in the chapter as it was by its words and
+context, sided by the cut, and placed again in the text it goes to, its
+context read there and its positions cleared; the editor places it by
+context until a keystroke records new ones. A record across a split's cut
+stays on the first chapter, detached, never applied half; one that cannot
+be placed again is detached where it went. A duplicate's records get new
+ids and no positions (`revision-suggest-chop`).
+
+What the review of 781c0e43 asked, and where it stands: C2 and C3 (markup
+offsets, plain-text proposals) are gone with the record form; I1's
+Suggest part is counted above; I2 (Accept, Reject, Reject all, Undo) and
+I3 (split and join) are done as described; I4 is the table; M1 (Accept
+re-parsing the paragraph) is gone with `tr.replace`; M2 (Replace all and
+Auto-format reporting a success that did nothing) is the table's rows;
+the widget-focus bug is fixed.
+
+### Known, not fixed: Suggest mode (2026-12-11)
+
+- **M3, in part.** An input method's interim text is still written to the
+  Y doc while it composes (and synced), then put back at its end; a
+  composition that never ends cleanly leaves its words. Not tested in a
+  real browser with an IME; jsdom has none.
+- **The rescue by context can choose wrongly** where the same words and
+  context stand twice and the positions name nothing (after a split,
+  merge, duplicate or chapter Undo): with no position to choose by, it
+  places only on the full context, else the suggestion is detached.
+- **A split, merge or duplicate undone** puts the records back as they
+  were, positions included, over words written anew: they are placed by
+  the rescue, as above.
+- **Old-form records in prod.** On 2026-12-11 prod held none (0 of 46
+  books hold any suggestion). The count must be taken again before the
+  switch is turned on; this build did not take it (it needs prod).
+- **Marks are refused**, not suggested: bold, italic and the rest are a
+  change of form, which Suggest mode does not record (the design's stated
+  limit).
 
 ### Known, not fixed: comments (re-review of 781c0e43..7736b301, 2026-12-10)
 
