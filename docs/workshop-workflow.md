@@ -27,7 +27,11 @@ key; it was taken out before this shipped.
      exports print the manuscript as it is: nothing is substituted when you export;
    - a book title can be **applied** as the book's title (and subtitle) or saved to the Notebook;
    - a chapter name can be **applied** to the chapter open on the desk;
-   - an epigraph can be **attached** under the open chapter's title (and taken off again);
+   - an epigraph can be **attached** under the open chapter's title (and taken off again). Replacing a different
+     epigraph asks first, showing the one there and the one coming; the same one again changes nothing. Every attach,
+     replace and remove saves History's snapshot first (`wsepigraph`) and offers Undo, which puts the previous epigraph
+     back only while the chapter still holds what was written (2026-12-11; `studio/src/workshop/EpigraphDialog.tsx`,
+     `undoEpigraphChange` in `studio/src/generators/model.ts`);
    - a frame can be **inserted** at the end of the open chapter as a `::: insert` block;
    - a writing prompt can be saved to the Notebook;
    - an image prompt can be copied, saved to the Notebook, or inserted at the end of the open chapter as a
@@ -81,7 +85,7 @@ interface language; the generated names, quotes and fields are in the generator'
   chapter's title, subtitle and `epigraph` on its section map; a chapter's text in its body doc, diffed in as the
   chapter operations write it, and refused while that chapter's text has not arrived in the tab. The snapshots before
   a rename, before removing a name and before taking a write back are the studio's own `autoSnapshot` (kinds
-  `wsrename`, `wsremove`, `wstakeback`). Until 2026-12-02 1.0's `normalizeHistory`, the reader and the schema knew
+  `wsrename`, `wsremove`, `wstakeback`, and since 2026-12-11 `wsepigraph`). Until 2026-12-02 1.0's `normalizeHistory`, the reader and the schema knew
   none of these kinds and turned them into `null` on History's next read (shown without a name, never pruned); all
   three now keep their kind.
 - **Placements: what a saved item wrote into the book.** Each insert and each applied title made from a saved item is

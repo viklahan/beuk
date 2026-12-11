@@ -4,6 +4,17 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-11 — Fixed: the Workshop asks before it replaces a chapter's epigraph, and can undo it
+
+Fixed: in the Workshop, "Attach to current chapter" on a chapter that already had a different epigraph replaced it
+without a word, and neither attaching nor "Remove chapter epigraph" could be undone. Now replacing one asks first,
+showing the epigraph there and the one coming; Cancel changes nothing. Every attach, replace and remove saves a
+snapshot in History first ("Before changing a chapter’s epigraph") and the message after it offers Undo. Undo puts
+the previous epigraph back only while the chapter still holds what the Workshop wrote; if it has changed since, Undo
+leaves it alone and says so, and the snapshot in History still holds the book as it was. Attaching the epigraph a
+chapter already has changes nothing. The new interface words are English with unsigned drafts in the other 14
+languages.
+
 ## 2026-12-11 — Fixed: a chapter restored from History keeps its comments
 
 Fixed: restoring one chapter from History brought back its words but not the comments it had in that snapshot;
