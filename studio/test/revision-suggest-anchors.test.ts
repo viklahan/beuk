@@ -23,7 +23,7 @@ import { ANCHORS, anchorMap, anchorsOnly, deleteAnchors, encodeAnchors, placedRa
 import { acceptSuggestions, placeInEditor, revisionStepNext, yPlaceOf } from '../src/revision/accept';
 import { UNDO_META } from '../src/revision/ride';
 import { placedSuggestions } from '../src/revision/plugin';
-import { readRawRevisions, writeRawRevisions } from '../src/revision/model';
+import { readRawRevisions, rejectSectionRevisions, writeRawRevisions } from '../src/revision/model';
 import { blockRelOf, contextAround, placeSuggestion, plainBetween, relOf, type YPlace } from '../src/revision/suggest';
 import { stubLayout } from './caret-pair';
 import { SUGGEST_MODE_AVAILABLE, suggestModeAvailable } from '../src/revision/state';
@@ -659,12 +659,13 @@ async function twoTabs(text: string, opts: { spines?: boolean } = {}) {
       }
   };
   let n = 0;
-  /** Deliver the queued messages one at a time, both tabs checked after each (a bound catches a loop). */
-  const drain = async (when: string) => {
+  /** Deliver the queued messages one at a time, both tabs checked after each (a bound catches a loop). `hold`: the
+   *  messages it picks stay queued, in order (a spine message held back, Task 7 fix round 1). */
+  const drain = async (when: string, hold: (m: Msg) => boolean = () => false) => {
     let k = 0;
-    while (queue.length) {
+    for (let i = queue.findIndex((m) => !hold(m)); i >= 0; i = queue.findIndex((m) => !hold(m))) {
       if (++k > 500) throw new Error('more than 500 messages: a loop');
-      const m = queue.shift()!;
+      const m = queue.splice(i, 1)[0]!;
       Y.applyUpdate(m.to, m.u, 'remote');
       await tick();
       check(`${when}, message #${++n} (${m.label})`);
@@ -675,7 +676,7 @@ async function twoTabs(text: string, opts: { spines?: boolean } = {}) {
    *  (Task 4) its spine record, `rev` 1 and `place: 'anchors'`, in each tab's section (the tabs' spines are not linked
    *  here: the same record is written to each). A deletion: no slice. */
   /** `also`: other texts its own characters may read (a break between them deleted), named by the test. */
-  const suggest = async (id: string, t: Chapter, from: number, to: number, own: Own, also: string[] = []) => {
+  const suggest = async (id: string, t: Chapter, from: number, to: number, own: Own, also: string[] = [], hold?: (m: Msg) => boolean) => {
     const doc = t.ed.state.doc;
     const enc = encodeAnchors(placeOf(t.ed), doc, from, to);
     expect(enc).not.toBeNull();
@@ -684,7 +685,7 @@ async function twoTabs(text: string, opts: { spines?: boolean } = {}) {
     const rec = { id, author: 'dev_a', createdAt: '2026-12-11T10:00:00.000Z', updatedAt: '2026-12-11T10:00:00.000Z', rev: 1, place: 'anchors', slice: null, deleted, context: contextAround(doc, from, to), occ: null, marks: [] };
     for (const c of shared ? [t1] : [t1, t2]) writeRawRevisions(c.spine, c.sec, (list) => [...list, { ...rec }]);
     sugs.push({ id, words: [deleted, ...also], own });
-    await drain('setup');
+    await drain('setup', hold);
   };
   /** Placed on its words in both tabs (not only "not wrong"): its anchors resolve, and (Task 4) the gate passes, the
    *  page draws it there and Accept places it there. */
@@ -932,11 +933,6 @@ describe('ride.growth: typing right beside a suggestion writes no anchor', () =>
     writeAnchor(a.body, 's', { ...encodeAnchors(placeOf(a.ed), a.ed.state.doc, from, from + 5)!, rev: 1 });
     const end = posOf(a.ed, 'now.', 4);
     writeAnchor(a.body, 'p', { ...encodeAnchors(placeOf(a.ed), a.ed.state.doc, end, end)!, rev: 1 });
-    // their records in the section (Task 7: the ride holds the section's records and gets each one's entry by id; an
-    // entry no record names is never drawn, so it is not ridden)
-    const rec = (id: string, deleted: string) => ({ id, author: 'dev_a', createdAt: '2026-12-11T10:00:00.000Z', updatedAt: '2026-12-11T10:00:00.000Z', rev: 1, place: 'anchors', slice: null, deleted, context: { before: '', after: '' }, occ: null, marks: [] });
-    writeRawRevisions(a.spine, a.sec, (list) => [...list, rec('s', 'omega'), rec('p', '')]);
-    await tick();
     let writes = 0;
     anchorMap(a.body).observe((e, tr) => {
       if (tr.local) writes += e.keysChanged.size;
@@ -1221,6 +1217,49 @@ describe('create: the spine record carries rev 1 and place "anchors", and its an
     expect(gateIn(c, id)).toEqual(at);
     expect(drawnIn(c, id)).toEqual(at);
     expect(acceptableIn(c, id)).toEqual(at);
+  });
+});
+
+/* Task 7 fix round 1 (review): an anchor entry can outlive its record (Reject, then the toast's Undo puts back a clone
+   with the same rev and place 'anchors') or precede it (the body's message before the spine's). The ride re-points every
+   entry, record or not: an entry left on the items of the B line's "she said." reads the A line's after the A line is
+   dragged past it (the binding keeps the common end), and the record coming back would pass the gate there. */
+describe('ride.no-record: an entry without its record in this tab is ridden too (Task 7 fix round 1)', () => {
+  it('Reject, the A line dragged past the suggested B line, then the Undo from the toast: never drawn or acceptable on the A line; on its own words', async () => {
+    const w = await twoTabs(OPT, { spines: true });
+    await w.suggest('s', w.t1, nth(w.t1.ed, 'said', 1), nth(w.t1.ed, 'said', 1, 4), onB);
+    w.placedInBoth('s');
+    const back = rejectSectionRevisions(w.t1.spine, w.t1.sec);
+    expect(back.n).toBe(1);
+    await tick();
+    await w.drain('the reject');
+    w.refusedInBoth('s');
+    dragA(w.t1.ed);
+    await tick();
+    expect(w.t1.ed.state.doc.child(1).textContent).toContain('said.A: "Go home now," she said.');
+    w.check('the drag, tab 1');
+    await w.drain('the drag');
+    expect(back.restore()).toBe(true);
+    await tick();
+    w.check('the undo, tab 1');
+    await w.drain('the undo');
+    w.placedInBoth('s');
+  });
+
+  it('two tabs, the spine held: tab 2 has the entry, not the record, and drags the A line; released, after every message never on the A line; on its own words', async () => {
+    const w = await twoTabs(OPT, { spines: true });
+    const spine = (m: Msg) => m.label.startsWith('s');
+    await w.suggest('s', w.t1, nth(w.t1.ed, 'said', 1), nth(w.t1.ed, 'said', 1, 4), onB, [], spine);
+    expect(readAnchor(w.t2.body, 's')).toMatchObject({ rev: 1 });
+    expect(readRawRevisions(w.t2.sec).map((r) => r.id)).toEqual([]);
+    expect(w.queue.map((m) => m.label)).toEqual(['s1>2']);
+    dragA(w.t2.ed);
+    await tick();
+    expect(w.t2.ed.state.doc.child(1).textContent).toContain('said.A: "Go home now," she said.');
+    w.check('the drag, tab 2');
+    await w.drain('the drag, the spine released');
+    expect(readRawRevisions(w.t2.sec).map((r) => r.id)).toEqual(['s']);
+    w.placedInBoth('s');
   });
 });
 
