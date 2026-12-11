@@ -13,13 +13,14 @@ import { contextAround, occFrom, occOf, placeSuggestion, plainBetween, plainInde
    suggest.ts placeSuggestion). Then its place is MAPPED into the text it goes to, block by block: a top-level block
    maps only to the one block of the new text with the same content, and only when that content stands exactly once in
    the old chapter and once in the new text (a repeated paragraph maps nowhere). Its context is read there, its
-   positions cleared, its `occ` counted there (which of how many places holding its words and whole context it is),
-   and it must be found there by the editor's own rule (the k-th of exactly n), so what is carried is what the page
-   will draw. Anything else is detached, its words kept, never applied:
+   positions cleared, its `occ` counted there (how many places hold its words and whole context: it must be one), and
+   it must be found there by the editor's own rule (unique when carried, unique now), so what is carried is what the
+   page will draw. Anything else is detached, its words kept, never applied:
    - a record the chapter as it was could not place (it was detached already);
    - a record across a split's cut (it stays on the first chapter);
    - a record in a block the operation rewrote (a heading lifted into the title, a note label renumbered);
-   - a record in a repeated block (a paragraph that stands twice maps nowhere).
+   - a record in a repeated block (a paragraph that stands twice maps nowhere), or whose words and whole context stand
+     more than once where it goes.
    A record in the old offset form is not carried here (the anchor path in model.ts keeps it; it reads as detached). */
 
 type Rec = Record<string, unknown>;
@@ -117,15 +118,16 @@ function mapped(from: PMNode, to: PMNode, map: Map<number, number>, p: Placed, d
   return { from: f, to: t, rescued: false };
 }
 
-/** `r` carried to `doc` at `at`: its context read there, its `occ` counted there (which of how many places with those
- *  words and that whole context is `at`), its positions cleared; detached unless the editor's own rule (the k-th of
- *  exactly n) finds it exactly there. */
+/** `r` carried to `doc` at `at`: its context read there, its `occ` counted there (how many places hold those words
+ *  with that whole context), its positions cleared; detached unless that is one and the editor's own rule (unique
+ *  when carried, unique now) finds it exactly there. Its positions are gone, so a search is all that will ever place
+ *  it: words that stand twice are detached here, never carried to be guessed at. */
 function carried(r: Rec, doc: PMNode, at: Placed): Rec {
   const deleted = String(r.deleted);
   const context = contextAround(doc, at.from, at.to);
   const idx = plainIndex(doc);
   const occ = occOf(doc, { deleted, context }, at, idx);
-  if (!occ) return detached(r);
+  if (!occ || occ.n !== 1) return detached(r);
   const found = placeSuggestion(doc, { deleted, context, occ }, null, () => idx);
   if (!found || found.from !== at.from || found.to !== at.to) return detached(r);
   return { ...r, from: null, to: null, blocks: null, context, occ };

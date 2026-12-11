@@ -19,8 +19,8 @@ import { bookSchema } from '@book/editor/index.js';
    - deleted: the plain text of the range it replaces (textBetween, "\n" between blocks, U+FFFC for a picture), for
      display and as the check Accept makes before it writes;
    - context: up to 24 characters of the same plain text on each side, for the rescue;
-   - occ: { n, k }: how many times its deleted words with that whole context stood in the chapter when it was recorded
-     or carried, and which of them it is (occOf); the whole-chapter search places it only on the k-th of exactly n;
+   - occ: { n }: how many times its deleted words with that whole context stood in the chapter when it was recorded,
+     widened or carried (occOf). A search places it only when that was 1 and is 1 now;
    - detached: true when it cannot be placed again (its range was cut by a chapter split): kept, shown, never applied.
    No offset into the chapter's markup text is kept. A record without from/to/slice (Gemini's form: kind, anchor,
    original, proposed) is read only as detached (normalizeRevisions in model.ts): shown, never accepted blind. */
@@ -418,13 +418,14 @@ function blockEnd(place: YPlace, doc: PMNode, block: RelPosJSON | null): End {
  *  - Both name words still there: the words between must be its deleted words, exactly; else it is detached. It is
  *    never moved.
  *  - Either names words since deleted (rewritten here or in another tab, or their block replaced whole): it is looked
- *    for only in the block(s) they were in, by its deleted words with its WHOLE stored context on both sides, and
- *    placed only when that stands there exactly once. A repeat of the same words elsewhere in the chapter is never
- *    a candidate. An end that cannot be located: detached.
+ *    for by its deleted words with its WHOLE stored context on both sides, and placed only inside the block(s) they
+ *    were in. An end that cannot be located: detached.
  *  - Both name nothing this document held (a record from another copy of the chapter: a backup opened; positions
- *    cleared by a split, merge or duplicate): the whole chapter is searched the same way, and the record's `occ` says
- *    which place is its own: the k-th, only when the chapter holds exactly the n it held (any other count, a copy
- *    rewritten or one added: detached). A record without `occ` is placed only when it stands exactly once.
+ *    cleared by a split, merge or duplicate): the whole chapter is searched the same way.
+ *  Every search follows one rule (re-review C1, re-check 2): the record was unique when recorded, widened or carried
+ *  (`occ.n === 1`) AND its words with that whole context stand exactly once in the chapter now. A search cannot tell
+ *  the suggested copy, rewritten, from another copy, so a record on repeated text, or without `occ`, is placed only by
+ *  its own positions; a search for it is detached.
  *  A context shorter than CONTEXT_CHARS must reach the chapter's start or end. Null: detached. `index` is built only
  *  when a search runs. The decorations, Accept and the carry all place a suggestion here. */
 export function placeSuggestion(
@@ -434,7 +435,7 @@ export function placeSuggestion(
   index?: () => PlainIndex,
 ): Placed | null {
   const idx = () => (index ? index() : plainIndex(doc));
-  if (!ends) return wholeChapter(doc, rec, idx());
+  if (!ends) return searchOnce(doc, rec, idx(), null);
   const { from, to } = ends;
   if (!from || !to) return null;
   if (from.at === 'live' && to.at === 'live') {
@@ -443,13 +444,13 @@ export function placeSuggestion(
     if (f >= 0 && t >= f && t <= doc.content.size && plainBetween(doc, f, t) === rec.deleted) return { from: f, to: t, rescued: false };
     return null;
   }
-  if (from.at === 'foreign' && to.at === 'foreign') return wholeChapter(doc, rec, idx());
+  if (from.at === 'foreign' && to.at === 'foreign') return searchOnce(doc, rec, idx(), null);
   if (from.at === 'foreign' || to.at === 'foreign') return null; // half known: nothing to trust
   const regionOf = (e: { at: 'live'; pos: number } | { at: 'gap'; region: [number, number] }) => (e.at === 'gap' ? e.region : blockAround(doc, e.pos));
   const a = regionOf(from);
   const b = regionOf(to);
   if (!a || !b) return null;
-  return findByContext(doc, rec, idx(), [Math.min(a[0], b[0]), Math.max(a[1], b[1])]);
+  return searchOnce(doc, rec, idx(), [Math.min(a[0], b[0]), Math.max(a[1], b[1])]);
 }
 
 /** Every place in `doc` (within `region`, when given: the deleted words inside it) where `rec`'s deleted words stand
@@ -476,40 +477,35 @@ function candidates(doc: PMNode, rec: { deleted: string; context: SuggestContext
   return found;
 }
 
-/** The only place within `region` where `rec`'s deleted words stand with its whole context (null: none, or more than
- *  one). */
-function findByContext(doc: PMNode, rec: { deleted: string; context: SuggestContext }, idx: PlainIndex, region: [number, number]): Placed | null {
-  const found = candidates(doc, rec, idx, region);
-  return found.length === 1 ? found[0]! : null;
-}
-
-/** Which of how many (BEUK:suggest, re-review C1, 2026-12-11): `n`, how many times a suggestion's deleted words with
- *  its whole context stood in the chapter when it was recorded (or carried), and `k`, which of them (0-based, in
- *  document order) it is. Kept in the record for the one search that is not kept to a block: a record whose positions
- *  name nothing this copy of the chapter held (a backup opened, a split, merge or duplicate). */
-export type Occ = { n: number; k: number };
+/** How many times a suggestion's deleted words with its whole context stood in the chapter when it was recorded,
+ *  widened or carried (BEUK:suggest, re-review C1, re-check 2, 2026-12-11). A search may place a record only when this
+ *  was 1: a search cannot tell the suggested copy, rewritten, from another copy, so a record made on repeated text is
+ *  placed only by its own positions. (Stored by an earlier build of this rework as { n, k }; k is not read.) */
+export type Occ = { n: number };
 
 /** A stored `occ`, read (null: none, or not one). */
 export function occFrom(v: unknown): Occ | null {
   if (typeof v !== 'object' || v === null) return null;
-  const { n, k } = v as Record<string, unknown>;
-  return Number.isInteger(n) && Number.isInteger(k) && (k as number) >= 0 && (k as number) < (n as number) ? { n: n as number, k: k as number } : null;
+  const { n } = v as Record<string, unknown>;
+  return Number.isInteger(n) && (n as number) >= 1 ? { n: n as number } : null;
 }
 
 /** The `occ` of a suggestion standing at `at` in `doc` with `rec`'s words and context (null: the search does not find
  *  it there, so nothing can be said of its copies). */
 export function occOf(doc: PMNode, rec: { deleted: string; context: SuggestContext }, at: { from: number; to: number }, idx: PlainIndex = plainIndex(doc)): Occ | null {
   const all = candidates(doc, rec, idx, null);
-  const k = all.findIndex((p) => p.from === at.from && p.to === at.to);
-  return k < 0 ? null : { n: all.length, k };
+  return all.some((p) => p.from === at.from && p.to === at.to) ? { n: all.length } : null;
 }
 
-/** The whole-chapter search: with `occ`, the k-th place only when the chapter holds exactly n now; without (a record
- *  from before it was kept), the one place only when it stands exactly once. */
-function wholeChapter(doc: PMNode, rec: { deleted: string; context: SuggestContext; occ?: Occ | null }, idx: PlainIndex): Placed | null {
+/** The one search (block or whole chapter): the record was unique when recorded (`occ.n === 1`) and its words with
+ *  their whole context stand exactly once in the chapter now, inside `region` when one is given. Else null. */
+function searchOnce(doc: PMNode, rec: { deleted: string; context: SuggestContext; occ?: Occ | null }, idx: PlainIndex, region: [number, number] | null): Placed | null {
+  if (!rec.occ || rec.occ.n !== 1) return null;
   const all = candidates(doc, rec, idx, null);
-  if (rec.occ) return all.length === rec.occ.n ? (all[rec.occ.k] ?? null) : null;
-  return all.length === 1 ? all[0]! : null;
+  if (all.length !== 1) return null;
+  const p = all[0]!;
+  if (region && (p.from < region[0] || p.to > region[1])) return null;
+  return p;
 }
 
 /** A plain-text offset as a position: at a block boundary the start of the next block ('start') or the end of the one

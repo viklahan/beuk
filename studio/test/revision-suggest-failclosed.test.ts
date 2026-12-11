@@ -277,15 +277,20 @@ describe('a suggestion whose words were rewritten is detached, never moved onto 
   });
 });
 
-/* Re-review C1, the copies' count (2026-12-11): a record whose positions name nothing this copy of the chapter ever
-   held (a backup opened, an import, a split, merge or duplicate) is found by its words and whole context over the
-   whole chapter. It carries `occ`: how many times that stood in the chapter when it was recorded (n) and which of
-   them it is (k). It is placed only when the chapter holds exactly n now, on the k-th; any other count: detached.
-   The refrain here repeats the words and context, not the paragraph (a repeated paragraph is never mapped by a
-   carry at all). */
+/* Re-review C1, one rule for every search (2026-12-11, re-check 2). A search cannot tell "my copy, rewritten" from
+   "another copy": the k-th of n relocated the ambiguity (a refrain within one paragraph; two refrain paragraphs
+   swapped before a backup). So a record is placed by a search (the block search after its words were deleted, the
+   whole-chapter search for positions this copy never held) only when it was unique when recorded, widened or
+   carried (`occ.n === 1`) AND its words with their whole context stand exactly once in the chapter now. Anything else
+   is detached, never moved. Positions that name the words still there are unaffected. The cost, stated: a
+   suggestion on repeated text survives only while its own positions live (a backup round trip, a split, merge or
+   duplicate, another tab's paragraph replace: detached). */
 const CORE = 'Again and again the old man smiled at the dog and the boy in the yard today';
 const REF = ['Opening words of the chapter.', `First time: ${CORE}.`, `Second time, ${CORE}, once more.`, 'Closing words of the chapter.'].join('\n\n');
 const ONE = ['Opening words of the chapter.', `First time: ${CORE}.`, 'Closing words of the chapter.'].join('\n\n');
+/* The reviewer's stanza: one paragraph (Poem mode's lines, joined by a line break), the same line three times. */
+const LINE = 'And the rain fell on the roof all night long';
+const POEM = ['Opening words of the chapter.', ['The first line is here.', LINE, LINE, LINE, 'The last line is here.'].join('\n'), 'Closing words of the chapter.'].join('\n\n');
 
 function bookWith(content: string): Y.Doc {
   const f = structuredClone(fixtures('real').find((x) => x.name === 'real/salt-road-standalone')!.book) as Rec;
@@ -307,11 +312,11 @@ function mountOn(ydoc: Y.Doc, id: string) {
 const throughBackup = (ydoc: Y.Doc): Y.Doc => importBook(parseBackup(backupJson(exportBook(ydoc)))!).ydoc;
 const sectionsOf = (ydoc: Y.Doc) => exportBook(ydoc).sections as Rec[];
 const recsOf = (s: Rec) => (s.revisions as Rec[] | undefined) ?? [];
-/** REF with the `n`-th "smiled" (0-based) as `w`. */
-const nthReplaced = (text: string, n: number, w: string) => {
+/** `text` with the `n`-th `word` (0-based) as `w`. */
+const nthReplaced = (text: string, n: number, w: string, word = 'smiled') => {
   let at = -1;
-  for (let i = 0; i <= n; i++) at = text.indexOf('smiled', at + 1);
-  return text.slice(0, at) + w + text.slice(at + 'smiled'.length);
+  for (let i = 0; i <= n; i++) at = text.indexOf(word, at + 1);
+  return text.slice(0, at) + w + text.slice(at + word.length);
 };
 /** A suggestion "XX" for the `n`-th "smiled" of ch1, made in an editor on the book's body. */
 async function suggestOn(ydoc: Y.Doc, n: number) {
@@ -327,8 +332,81 @@ const chop = (ydoc: Y.Doc, op: 'split' | 'merge' | 'duplicate', cutBefore: strin
   const content = String(sectionsOf(ydoc)[0]!.content);
   return op === 'split' ? chopSplit(env, 'ch1', content.indexOf(cutBefore)) : op === 'merge' ? chopMerge(env, 'ch1') : chopDuplicate(env, 'ch1');
 };
+/** The one section holding the record after `op` (a duplicate's copy, not the original). */
+const holdingAfter = (ydoc: Y.Doc, op: 'split' | 'merge' | 'duplicate') => {
+  const holding = sectionsOf(ydoc).filter((s) => recsOf(s).length && !(op === 'duplicate' && s.id === 'ch1'));
+  expect(holding.length, op).toBe(1);
+  return holding[0]!;
+};
 
-describe('the copies\' count: a record its positions cannot place is placed only on its own copy, of as many as there were (re-review C1, occ)', () => {
+describe('one rule for every search: placed only when unique when recorded and unique now (re-review C1, re-check 2)', () => {
+  /* the reviewer's route 1: a refrain inside one block; the block search took the other line */
+  for (const rewrite of ['fall', 'fills'] as const) {
+    it(`a stanza with the line three times: Write mode rewrites the suggested line's word ("${rewrite}"): detached, the other lines untouched`, async () => {
+      const ch = mountChapter(POEM);
+      ch.setMode('suggest');
+      sel(ch.ed, nth(ch.ed, 'fell', 1), nth(ch.ed, 'fell', 1, 4));
+      await type(ch.ed, 'XX');
+      ch.setMode('write');
+      sel(ch.ed, nth(ch.ed, 'fell', 1), nth(ch.ed, 'fell', 1, 4));
+      await type(ch.ed, rewrite);
+      ch.setMode('suggest');
+      await tick();
+      const next = nthReplaced(POEM, 1, rewrite, 'fell');
+      expect(ch.text()).toBe(next);
+      await drawnIsAccepted(ch, { accepted: 0 });
+      expect(ch.text()).toBe(next);
+    });
+  }
+
+  it("the stanza: another tab rewrites the suggested line's word: detached, the other lines untouched", async () => {
+    const t = twoTabs(POEM);
+    t.a.setMode('suggest');
+    sel(t.a.ed, nth(t.a.ed, 'fell', 1), nth(t.a.ed, 'fell', 1, 4));
+    await key(t.a.ed, 'Backspace');
+    sel(t.b.ed, nth(t.b.ed, 'fell', 1), nth(t.b.ed, 'fell', 1, 4));
+    await type(t.b.ed, 'fall');
+    await tick();
+    const next = nthReplaced(POEM, 1, 'fall', 'fell');
+    expect(t.a.text()).toBe(next);
+    await drawnIsAccepted(t.a, { accepted: 0 });
+    expect(t.a.text()).toBe(next);
+  });
+
+  it("the stanza: another tab's tool rewrites the paragraph (the suggested line's word changed): detached, the other lines untouched", async () => {
+    const t = twoTabs(POEM);
+    t.a.setMode('suggest');
+    sel(t.a.ed, nth(t.a.ed, 'fell', 1), nth(t.a.ed, 'fell', 1, 4));
+    await type(t.a.ed, 'XX');
+    const cur = editorText(t.b.ed).text;
+    const at = cur.indexOf('fell', cur.indexOf('fell') + 1);
+    applyTextEdit(t.b.ed, { text: cur.slice(0, at) + 'fall' + cur.slice(at + 4), start: 0, end: 0 });
+    await tick();
+    await tick();
+    const next = nthReplaced(POEM, 1, 'fall', 'fell');
+    expect(t.a.text()).toBe(next);
+    await drawnIsAccepted(t.a, { accepted: 0 });
+    expect(t.a.text()).toBe(next);
+  });
+
+  /* the reviewer's route 2: two refrain paragraphs swapped, then a backup; the count was right, k named the other */
+  it('two refrain paragraphs swapped in Write mode, then a backup round trip: detached, both copies untouched', async () => {
+    const ydoc = bookWith(REF);
+    const ch = await suggestOn(ydoc, 1);
+    ch.setMode('write');
+    const parts = editorText(ch.ed).text.split('\n\n');
+    applyTextEdit(ch.ed, { text: [parts[0], parts[2], parts[1], parts[3]].join('\n\n'), start: 0, end: 0 });
+    await tick();
+    cleanupChapters();
+    const y2 = throughBackup(ydoc);
+    const swapped = String(sectionsOf(y2)[0]!.content);
+    expect(swapped.indexOf('Second time')).toBeLessThan(swapped.indexOf('First time'));
+    const back = mountOn(y2, 'ch1');
+    back.setMode('suggest');
+    await drawnIsAccepted(back, { accepted: 0 });
+    expect(back.text()).toBe(swapped);
+  });
+
   it('a refrain, the suggested copy rewritten, then a backup round trip: detached, the other copy untouched', async () => {
     const ydoc = bookWith(REF);
     const ch = await suggestOn(ydoc, 0);
@@ -364,39 +442,77 @@ describe('the copies\' count: a record its positions cannot place is placed only
     });
   }
 
-  it('a refrain where nothing was rewritten: after a backup round trip it is placed on its own copy (the second), drawn where Accept applies it', async () => {
+  /* The price of the one rule, pinned so it is seen: a suggestion on repeated text whose words were NOT rewritten is
+     detached once its own positions are gone (it was placed on its own copy by the k-th rule; that rule is gone
+     because a reorder makes the k-th another copy, and nothing in the text tells the two apart). */
+  it('a refrain where nothing was rewritten: after a backup round trip it is detached (repeated text survives only on its own positions)', async () => {
     const ydoc = bookWith(REF);
-    await suggestOn(ydoc, 1);
+    const ch = await suggestOn(ydoc, 1);
+    expect(ch.raw().map((r) => (r.occ as Rec | undefined)?.n)).toEqual([2]);
+    cleanupChapters();
+    const back = mountOn(throughBackup(ydoc), 'ch1');
+    back.setMode('suggest');
+    await drawnIsAccepted(back, { accepted: 0 });
+    expect(back.text()).toBe(REF);
+  });
+
+  for (const op of ['split', 'merge', 'duplicate'] as const) {
+    it(`a refrain where nothing was rewritten, a ${op}: detached (the same price)`, async () => {
+      const ydoc = bookWith(REF);
+      await suggestOn(ydoc, 1);
+      cleanupChapters();
+      expect(chop(ydoc, op, 'Closing words'), op).not.toBeNull();
+      const s = holdingAfter(ydoc, op);
+      expect(recsOf(s).map((r) => r.detached === true), op).toEqual([true]);
+    });
+  }
+
+  /* what the rule keeps: a suggestion on words that stand once */
+  it('a suggestion on words that stand once survives a backup round trip: placed, drawn where Accept applies it', async () => {
+    const ydoc = bookWith(ONE);
+    const ch = await suggestOn(ydoc, 0);
+    expect(ch.raw().map((r) => (r.occ as Rec | undefined)?.n)).toEqual([1]);
     cleanupChapters();
     const back = mountOn(throughBackup(ydoc), 'ch1');
     back.setMode('suggest');
     await drawnIsAccepted(back, { accepted: 1, word: 'smiled', proposed: 'XX' });
-    expect(back.text()).toBe(nthReplaced(REF, 1, 'XX'));
+    expect(back.text()).toBe(nthReplaced(ONE, 0, 'XX'));
   });
 
   for (const via of ['in the session', 'after a backup round trip'] as const)
     for (const op of ['split', 'merge', 'duplicate'] as const) {
-      it(`a refrain where nothing was rewritten, a ${op} ${via}: carried to its own copy, drawn where Accept applies it`, async () => {
-        let ydoc = bookWith(REF);
-        await suggestOn(ydoc, 1);
+      it(`a suggestion on words that stand once, a ${op} ${via}: carried, drawn where Accept applies it`, async () => {
+        let ydoc = bookWith(ONE);
+        await suggestOn(ydoc, 0);
         cleanupChapters();
         if (via !== 'in the session') ydoc = throughBackup(ydoc);
-        // the split's cut after both copies: the first part holds both, and the suggestion is still the second of two
         expect(chop(ydoc, op, 'Closing words'), op).not.toBeNull();
-        const holding = sectionsOf(ydoc).filter((s) => recsOf(s).length && !(op === 'duplicate' && s.id === 'ch1'));
-        expect(holding.length, op).toBe(1);
-        const s = holding[0]!;
+        const s = holdingAfter(ydoc, op);
         expect(recsOf(s).map((r) => r.detached === true), op).toEqual([false]);
-        expect(recsOf(s)[0]!.occ, op).toEqual({ n: 2, k: 1 });
+        expect((recsOf(s)[0]!.occ as Rec).n, op).toBe(1);
         const ch = mountOn(ydoc, String(s.id));
         ch.setMode('suggest');
         const before = ch.text();
         await drawnIsAccepted(ch, { accepted: 1, word: 'smiled', proposed: 'XX' });
-        expect(ch.text()).toBe(nthReplaced(before, 1, 'XX'));
+        expect(ch.text()).toBe(nthReplaced(before, 0, 'XX'));
       });
     }
 
-  it('another copy added after the record, then a backup round trip: two where it was made on one, so detached', async () => {
+  it("a suggestion on words that stand once, another tab's tool replacing its paragraph: placed in the paragraph that took its place", async () => {
+    const t = twoTabs(ONE);
+    t.a.setMode('suggest');
+    sel(t.a.ed, nth(t.a.ed, 'smiled', 0), nth(t.a.ed, 'smiled', 0, 6));
+    await type(t.a.ed, 'XX');
+    applyTextEdit(t.b.ed, { text: editorText(t.b.ed).text.replace('First time:', 'The first time:'), start: 0, end: 0 });
+    await tick();
+    await tick();
+    const next = ONE.replace('First time:', 'The first time:');
+    expect(t.a.text()).toBe(next);
+    await drawnIsAccepted(t.a, { accepted: 1, word: 'smiled', proposed: 'XX' });
+    expect(t.a.text()).toBe(nthReplaced(next, 0, 'XX'));
+  });
+
+  it('another copy added after the record, then a backup round trip: two now, so detached', async () => {
     const ydoc = bookWith(ONE);
     const ch = await suggestOn(ydoc, 0);
     ch.setMode('write');
