@@ -499,8 +499,8 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
   const changedRanges = (tr: Transaction): [number, number][] => {
     const out: [number, number][] = [];
     const maps = tr.mapping.maps;
-    maps.forEach((m, i) =>
-      m.forEach((_os, _oe, ns, ne) => {
+    maps.forEach((sm, i) =>
+      sm.forEach((_os, _oe, ns, ne) => {
         let a = ns;
         let b = ne;
         for (let j = i + 1; j < maps.length; j++) {
