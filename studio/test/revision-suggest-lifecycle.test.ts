@@ -910,3 +910,43 @@ describe('a tool replaces the paragraph (re-check 6: R2)', () => {
     await nothingApplies(ch);
   });
 });
+
+/* Re-check 6: a suggestion on repeated text (its words and whole context stand twice) is placed only by its own
+   positions; a tool's paragraph replace in another tab leaves them to the tab that made it, which follows them by
+   the paragraph's exact difference (no search, so the other copy is never read). */
+describe('repeated text and a tool replace in another tab (re-check 6)', () => {
+  const TWICE = ['Opening words of the chapter.', `First time: ${CORE}.`, `Second time: ${CORE}.`, 'Closing words.'].join('\n\n');
+  async function onFirst(ydoc: Y.Doc): Promise<Ch> {
+    const ch = mountOn(ydoc, 'ch1');
+    ch.setMode('suggest');
+    sel(ch.ed, nth(ch.ed, 'smiled', 0), nth(ch.ed, 'smiled', 0, 6));
+    await type(ch.ed, 'XX');
+    await tick();
+    expect(ch.raw().map((r) => (r.occ as Rec | undefined)?.n)).toEqual([2]);
+    return ch;
+  }
+
+  it('another tab replaces a word of its paragraph away from it: followed, accepted on its own copy, the other untouched', async () => {
+    const ydoc = bookWith(TWICE);
+    const a = await onFirst(ydoc);
+    const b = await tabB(ydoc);
+    await toolEdit(b, (t) => t.replace('First time:', 'The first time:'));
+    await settle();
+    expect(flags(a)).toEqual([false]);
+    expect(flags(b)).toEqual([false]);
+    await appliesOn(a, 0);
+    expect(a.text()).toContain(`Second time: ${CORE}.`);
+  });
+
+  it('another tab replaces the suggested word itself: detached, the other copy untouched', async () => {
+    const ydoc = bookWith(TWICE);
+    const a = await onFirst(ydoc);
+    const b = await tabB(ydoc);
+    await toolReplace(b, 'smiled', 0, 'beamed');
+    await settle();
+    expect(flags(a)).toEqual([true]);
+    expect(flags(b)).toEqual([true]);
+    await nothingApplies(a);
+    expect(a.text()).toContain(`Second time: ${CORE}.`);
+  });
+});
