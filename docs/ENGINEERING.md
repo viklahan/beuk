@@ -3714,8 +3714,14 @@ the re-review's R1: it fails closed). Each end is one of:
   block, the block inserted where it stood. Two such, none, or no
   `blocks`: detached;
 - foreign (an id this copy never held: a record from another copy of the
-  chapter, or positions a split, merge or duplicate cleared): the whole
-  chapter is searched.
+  chapter, such as a backup opened, or positions a split, merge or
+  duplicate cleared): the whole chapter is searched, and the record's
+  `occ` decides. `occ` is `{ n, k }`: how many times its deleted words
+  with the whole context stood in the chapter when it was recorded (or
+  widened, or carried), and which of them it is. It is placed on the
+  k-th only when the chapter holds exactly n now; any other count (its
+  copy rewritten, another copy added, anywhere in the chapter) is
+  detached. A record without `occ` is placed only when it stands once.
 A search looks for `deleted` with the whole stored context on both
 sides, exactly once in its region (a context shorter than 24 characters
 must reach the chapter's start or end). A repeat elsewhere in the chapter
@@ -3785,9 +3791,10 @@ record is placed in the chapter as it was exactly as the editor places it
 (its positions against the chapter's body, `chop.ts` `bodyOfId`), then
 mapped block by block into the text it goes to: a top-level block maps
 only to the one block there with the same content, and only when that
-content stands once on both sides. Its context is read there and its
-positions cleared, and the editor's own search (its words and whole
-context, once) must find it at exactly that place. Anything else is
+content stands once on both sides. Its context and `occ` are read
+there and its positions cleared, and the editor's own search (the k-th
+of exactly n) must find it at exactly that place, so words that stand
+twice in different paragraphs go with their own copy. Anything else is
 detached, its words kept: a record across a split's cut (on the first
 chapter, never applied half), one in a block the operation rewrote (a
 heading lifted into the title, a renumbered note label), one in a
@@ -3825,14 +3832,26 @@ the widget-focus bug is fixed.
   of them on a 64k-character chapter, 9.3 ms a keystroke in jsdom against
   15.0 ms with none (no harm seen); a record flagged `detached` is
   retried too.
-- **Records from another copy of the chapter** (positions it never held:
-  a backup opened, a book imported) are still found by the whole-chapter
-  search. A suggestion whose words were rewritten before the copy was
-  made, with a refrain of the same words and context elsewhere, can be
-  placed on the refrain there: the record holds nothing that says where
-  it was in that copy.
+- **The copies' count can be kept by two edits** (`occ`, a record from
+  another copy of the chapter): if, before the copy was made, the
+  suggested words were rewritten AND the same words with the same
+  context were typed once more elsewhere, the chapter holds n again and
+  the k-th can be the new one. The count is never refreshed while the
+  record's own positions hold, so an added copy made in the session
+  detaches the record in the next copy, whether or not it would have
+  been placed right (a loss of use, safe).
+- **A record without `occ`** (made by a build of this rework before
+  2026-12-11's count; Suggest was never on, so only on test books) is
+  placed by the whole-chapter search only when its words and context
+  stand once. Such a record whose words were rewritten before the copy
+  was made, with a refrain elsewhere, can be placed on the refrain.
+- **The count costs a read of the whole chapter** on each new
+  suggestion and each Backspace or Delete that widens one (`occOf`
+  builds the plain-text index; typing onto a suggestion does not).
 - **Detached, not placed, by design:** a suggestion in a repeated
-  paragraph carried through a split, merge or duplicate; one whose words
+  paragraph carried through a split, merge or duplicate; a record from
+  another copy whose words and context stand a different number of
+  times than when it was recorded; one whose words
   and whole context stand twice in its region; one in a paragraph a
   split rewrote (a heading lifted into the title); every suggestion when
   another tab writes the whole chapter anew (no block took a deleted
