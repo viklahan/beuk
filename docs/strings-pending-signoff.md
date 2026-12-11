@@ -25224,7 +25224,7 @@ Gemini's, as received: a pattern with no words, the same in every language. {lab
 
 ### `next.kerning.stepSnug`
 
-Gemini's, as received. Noticed, not changed: pt "Próximo" usually reads as "next", not "close together". ar "متقارب" is the same word as the existing Arabic for Tight (`type.titleSpacingTight`), so the Spacing menu shows two items with one name in Arabic (each still has its own tooltip with its em, and is drawn at its own spacing; seen in the 390 px Arabic screenshot, 2026-12-10). Needs a distinct Arabic word; the existing Tight translation is not changed.
+Gemini's, as received except ar (below). Noticed, not changed: pt "Próximo" usually reads as "next", not "close together". ar: Gemini's "متقارب" was the same word as the existing Arabic for Tight (`type.titleSpacingTight`), which gave the Spacing menu two items with one name; Claude changed this new draft to "متقارب قليلًا" ("slightly close") on 2026-12-11 so the two differ. Still UNSIGNED; the existing Tight string is unchanged.
 
 - **en** (source, unapproved): Snug
 - **es** Español: `Ceñido`
@@ -25236,7 +25236,7 @@ Gemini's, as received. Noticed, not changed: pt "Próximo" usually reads as "nex
 - **pl** Polski: `Zwarty`
 - **ru** Русский: `Плотный`
 - **tr** Türkçe: `Sıkıca`
-- **ar** العربية: `متقارب`
+- **ar** العربية: `متقارب قليلًا`
 - **hi** हिन्दी: `निकट`
 - **mr** मराठी: `जवळचे`
 - **ja** 日本語: `やや詰め`

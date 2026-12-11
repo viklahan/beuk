@@ -819,7 +819,7 @@
       "next.kerning.selectedLabel": "النص المحدد",
       "next.kerning.highlightHint": "ظلّل نصاً لضبط تباعده",
       "next.kerning.trackedState": "{label} · {em}",
-      "next.kerning.stepSnug": "متقارب",
+      "next.kerning.stepSnug": "متقارب قليلًا",
       "next.kerning.stepDisplay": "عرض",
       "next.kerning.clear": "مسح",
       "next.kerning.selBtn": "تباعد الأحرف",
