@@ -12,14 +12,19 @@ until V turns it on. Here is what it does when it is on.
 A suggestion is now the edit itself: the words with their bold, italics and other marks, a new paragraph from
 Enter, two paragraphs joined by Backspace. Accept makes exactly the change typing it would have made, and the
 editor's Undo takes the Accept back, suggestion and all. Accept all is one step to undo. Reject has an Undo; Reject
-all asks first, then offers Undo too. A suggestion whose words can no longer be found is shown with its words, to
-copy or reject, and cannot be accepted.
+all asks first, then offers Undo too. Accept only ever changes the words a suggestion was made on: if those words
+were rewritten, by the writer or in another tab, the suggestion is shown with its words, to copy or reject, and
+cannot be accepted. It is never moved onto the same words somewhere else.
 
-While Suggest is on, the chapter's words change only by Accept. Replace all in the chapter makes one suggestion
+While Suggest is on, the chapter's words change only by Accept, with one exception: an input method's interim
+letters (Japanese, Chinese, Korean and others) reach other tabs while they are being composed, and are taken back
+when the composition ends. Only the writer's own letters are taken back; what another tab typed meanwhile stays.
+Replace all in the chapter makes one suggestion
 per match. Find and Replace across the book, the dash replacer, Auto-format, the Workshop's inserts, take-backs
 and renames, and removing a picture in use say why they wait, and change nothing. Splitting, joining or
-duplicating a chapter takes its suggestions with their words; one that spans the split stays on the first part,
-shown but never applied in half. Typing a suggestion does not redraw the preview, and a click on suggested words
+duplicating a chapter takes its suggestions with their words, to the same place; one that spans the split stays on
+the first part, shown but never applied in half, and one whose paragraph the operation changed (a heading lifted
+into the title) or that repeats word for word is shown but not applied. Typing a suggestion does not redraw the preview, and a click on suggested words
 leaves the cursor in the page. The words read in their own direction in a right-to-left book.
 
 Reject all's question is a new interface string, in all 15 languages; the 14 translations wait for V's sign-off

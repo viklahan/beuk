@@ -3681,33 +3681,56 @@ detached, its words kept, never accepted (`revision-suggest-record`).
 mode a transaction that changes the chapter is refused and recorded:
 each step becomes, or merges into, a suggestion. Typing at either end of
 the last suggestion (same author, exact place) grows it, its marks
-continued; Backspace shrinks its own letters. Enter records a paragraph
+continued; Backspace right after any of the writer's own pending
+insertions shrinks it (review fix I1; Delete there takes the next letter,
+as in Write mode: the caret is always after an insertion's words). Enter records a paragraph
 split, Backspace at a paragraph start a join, paste, drop and cut their
 slices with marks. Mark changes are refused with the mode's message. The
 editor's own appended transactions (its normalising) pass. An IME
-composition writes in the view as before; at its end the view is put back
-and the net change recorded.
+composition writes in the view as before. At its end (review fix C2) a
+`Y.UndoManager` over the chapter's body, made as the composition starts
+and tracking only the binding's own origin (`ySyncPluginKey`), undoes
+this editor's composing; another tab's words, even typed inside the
+composed ones, stay. The composed change is recorded only when it is
+apart from everything another tab changed meanwhile; touching it,
+nothing is recorded (refused; the writer composes again)
+(`revision-suggest-compose`, two Y.Docs).
 
 **Accept and Reject** (`accept.ts`, `RevisionBar.tsx`). Accept places the
-record (its positions, checked against `deleted` and `context`; failing
-that, the rescue by context) and dispatches a real
+record (`suggest.ts` `placeSuggestion`, review fix C1: it fails closed).
+Positions that name Yjs items still alive (`absOf`; a deleted item, or
+one never held, names nothing) must hold exactly `deleted`, else the
+suggestion is detached: it is never moved, so words rewritten under it,
+in Write mode or by another tab, detach it. Only positions that name
+nothing (the words written anew: another tab's whole-chapter write, a
+split, merge or duplicate) are searched for, by `deleted` with the whole
+stored context on both sides, and placed only where that stands exactly
+once (a context shorter than 24 characters must reach the chapter's start
+or end); else detached (`revision-suggest-failclosed`). Then it dispatches a real
 `tr.replace(from, to, slice)` that the editor's Undo takes back, the
 record with it. Accept all is one transaction in document order: one
 Undo. Reject has an Undo toast; Reject all asks first
 (`next.rev.rejectAllConfirm`), then a toast with Undo. A detached
 suggestion cannot be accepted; it is shown with its words, to copy or
-reject. Accept equals Write mode on 30 documents and edits
-(`revision-suggest-equivalence`, the property test the design asks for).
+reject. Accept equals Write mode on 32 hand-written cases over three
+texts, kept as named regressions (`revision-suggest-equivalence`), and on
+300 generated ones a run (`revision-suggest-property`: a seeded generator
+written for the test, mulberry32, no dependency; a fresh seed each run,
+`BEUK_PROP_SEED` fixes it, printed with the case's seed, edit and
+document on a failure; shown to fail with Backspace-shrink switched off).
 
 **Showing it** (`plugin.ts`). The decorations are placed from the records
-once and mapped through each transaction after; only a record that
-changed is placed again. Counted with 20 open (`suggestDecoStats`):
+once and mapped through each transaction that does not touch them; only a
+record that changed is placed again. One a local edit touches is taken
+off the page and placed again on the next turn, from Yjs (the binding
+writes a local edit after the transaction), exactly as Accept places it:
+the page never draws a mapped guess (review m4). Counted with 20 open (`suggestDecoStats`):
 typing elsewhere places none again, typing into one places that one, once
 per keystroke. A Suggest keystroke is a note write, which neither the
 Style session nor the preview redraws for: 0 builds, 0 patches, 0 preview
-reads over ten keystrokes (`revision-notes-cost`; the preview's guard is
-the one that test can fail on: with the Style tab closed the session is
-not built, so its own guard, `notesOnly`, is not exercised there). An insertion is a
+reads over ten keystrokes, and the Style session's next read after them
+is no rebuild (`revision-notes-cost`; each guard shown to fail it: the
+preview's `observeSections`, and the session's `notesOnly` by that read). An insertion is a
 widget with the words in their marks and `dir=auto`; a click on it keeps
 focus in the page (the widget-focus bug). A join shows a struck pilcrow.
 
@@ -3735,15 +3758,21 @@ outside the editor refuses before reading or writing, with
 Edits inside the editor (the toolbar's tools, dictation, an inserted
 picture) are transactions, recorded or refused as above.
 
-**Split, merge and duplicate** (`studio/src/revision/carry.ts`). Each
-writes the chapter's words anew, so a record's positions name nothing
-there. Each record is placed in the chapter as it was by its words and
-context, sided by the cut, and placed again in the text it goes to, its
-context read there and its positions cleared; the editor places it by
-context until a keystroke records new ones. A record across a split's cut
-stays on the first chapter, detached, never applied half; one that cannot
-be placed again is detached where it went. A duplicate's records get new
-ids and no positions (`revision-suggest-chop`).
+**Split, merge and duplicate** (`studio/src/revision/carry.ts`, review
+fix C1: carried by mapping, never placed by searching). Each writes the
+chapter's words anew, so a record's positions name nothing there. Each
+record is placed in the chapter as it was exactly as the editor places it
+(its positions against the chapter's body, `chop.ts` `bodyOfId`), then
+mapped block by block into the text it goes to: a top-level block maps
+only to the one block there with the same content, and only when that
+content stands once on both sides. Its context is read there and its
+positions cleared, and the editor's own search (its words and whole
+context, once) must find it at exactly that place. Anything else is
+detached, its words kept: a record across a split's cut (on the first
+chapter, never applied half), one in a block the operation rewrote (a
+heading lifted into the title, a renumbered note label), one in a
+repeated block. A duplicate's records get new ids and no positions
+(`revision-suggest-chop`, `revision-suggest-failclosed`).
 
 What the review of 781c0e43 asked, and where it stands: C2 and C3 (markup
 offsets, plain-text proposals) are gone with the record form; I1's
@@ -3755,17 +3784,36 @@ the widget-focus bug is fixed.
 
 ### Known, not fixed: Suggest mode (2026-12-11)
 
-- **M3, in part.** An input method's interim text is still written to the
-  Y doc while it composes (and synced), then put back at its end; a
-  composition that never ends cleanly leaves its words. Not tested in a
-  real browser with an IME; jsdom has none.
-- **The rescue by context can choose wrongly** where the same words and
-  context stand twice and the positions name nothing (after a split,
-  merge, duplicate or chapter Undo): with no position to choose by, it
-  places only on the full context, else the suggestion is detached.
+- **An input method's interim text still syncs.** It is written to the
+  Y doc while it composes (y-tiptap writes every view transaction; keeping
+  it local would mean intercepting the binding or the providers), so
+  other tabs see it for the composition's length plus about 40 ms, until
+  its own writes are undone (C2). A composition that never ends cleanly
+  leaves its words. A composition touching another tab's change made
+  meanwhile is not recorded: the writer's composed words are gone and
+  must be composed again (refused, with the mode's message). A toolbar
+  tool or dictation fired during a composition (review m6) is undone with
+  it, its words (if any) recorded with the composed change (read from the
+  code, not run). Not tested in a real browser with an IME; jsdom has
+  none.
+- **Detached, not placed, by design:** a suggestion in a repeated
+  paragraph carried through a split, merge or duplicate; one whose words
+  and whole context stand twice after the chapter is written anew; one
+  in a paragraph a split rewrote (a heading lifted into the title).
 - **A split, merge or duplicate undone** puts the records back as they
-  were, positions included, over words written anew: they are placed by
-  the rescue, as above.
+  were, positions included, over words written anew: their positions name
+  nothing, so they are found by their words and whole context, once, or
+  detached.
+- **m2: a pending insertion is edited only at its end.** Its words are a
+  widget, not editable: typing grows the latest suggestion at its end,
+  Backspace shrinks any own one from its end; the design's "typing inside
+  a pending insertion" is not built.
+- **m3: the bar's card reads the record's own `detached` flag.** A
+  suggestion that cannot be placed but is not flagged shows as live in the
+  focused card; Accept then gives the detached toast and changes nothing.
+  The page and the bar's order already use the placement
+  (`placedSuggestions`); the card needs the bar to follow the editor's
+  transactions, which it does not today.
 - **Old-form records in prod.** On 2026-12-11 prod held none (0 of 46
   books hold any suggestion). The count must be taken again before the
   switch is turned on; this build did not take it (it needs prod).
