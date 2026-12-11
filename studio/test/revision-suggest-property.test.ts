@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { Editor } from '@tiptap/core';
 import { TextSelection } from '@tiptap/pm/state';
+import { Mapping } from '@tiptap/pm/transform';
 import { acceptSuggestions } from '../src/revision/accept';
 import { cleanupChapters, key, mountChapter, tick, type } from './suggest-harness';
 import { stubLayout } from './caret-pair';
@@ -53,7 +54,13 @@ function genDoc(r: Rng): string {
 }
 
 /** `caret`: put the caret at `w` in Write mode, `s` in Suggest mode (the words move in one and not the other). */
-type Action = { k: 'type'; s: string } | { k: 'key'; name: 'Backspace' | 'Delete' | 'Enter' } | { k: 'caret'; w: number; s: number };
+/** `caret`: in Suggest mode the words do not move, so the caret goes to `s` (a position in the document as it was);
+ *  in Write mode it goes where the editor's own mapping takes that place ('orig': `s` mapped through every change
+ *  since the edit began, the normaliser's appended ones included; 'mark': the place `mark` noted after typing, mapped
+ *  the same way). Never by adding lengths: a space typed at a paragraph's start is kept in the paragraph's `pre`, not
+ *  as a character (property run seed 404433948, case 54: the sum put Write mode's caret one past the typed words, and
+ *  Write mode deleted the next letter but one). */
+type Action = { k: 'type'; s: string } | { k: 'key'; name: 'Backspace' | 'Delete' | 'Enter' } | { k: 'mark' } | { k: 'caret'; w: 'orig' | 'mark'; s: number };
 type Edit = { from: number; to: number; actions: Action[]; label: string };
 
 /** Positions inside textblocks (a caret can be there), in document order. */
@@ -92,17 +99,19 @@ function genEdit(r: Rng, ed: Editor): Edit {
       const p1 = at;
       const others = places.filter((x) => x !== p1);
       const p2 = pick(r, others.length ? others : places);
-      const a = word(r);
+      // the older suggestion's words: no space at either end and none doubled. The normaliser rewrites a block whole
+      // when the caret leaves it (a leading space goes into the paragraph's `pre`), and a place inside a block
+      // rewritten whole maps to its edge: Write mode's caret could not come back to the end of these words. Spaces
+      // at a block's edges are still typed by every other kind of case, whose caret never comes back.
+      const a = word(r).split(' ').filter(Boolean).join(' ') || 'q';
       const b = word(r);
-      const p2w = p2 + (p2 > p1 ? a.length : 0);
-      const backW = p1 + a.length + (p2 < p1 ? b.length : 0);
       const last = pick(r, ['Backspace', 'Delete', 'type'] as const);
       const c = word(r);
       const tail: Action[] = last === 'type' ? [{ k: 'type', s: c }] : [{ k: 'key', name: last }];
       return {
         from: p1,
         to: p1,
-        actions: [{ k: 'type', s: a }, { k: 'caret', w: p2w, s: p2 }, { k: 'type', s: b }, { k: 'caret', w: backW, s: p1 }, ...tail],
+        actions: [{ k: 'type', s: a }, { k: 'mark' }, { k: 'caret', w: 'orig', s: p2 }, { k: 'type', s: b }, { k: 'caret', w: 'mark', s: p1 }, ...tail],
         label: `type "${a}" at ${p1}, "${b}" at ${p2}, then ${last === 'type' ? `type "${c}"` : last} at the end of "${a}"`,
       };
     }
@@ -142,12 +151,27 @@ function genEdit(r: Rng, ed: Editor): Edit {
 
 async function run(ed: Editor, e: Edit, mode: 'write' | 'suggest'): Promise<void> {
   ed.view.dispatch(ed.state.tr.setSelection(TextSelection.create(ed.state.doc, e.from, e.to)));
-  for (const a of e.actions) {
-    if (a.k === 'caret') ed.view.dispatch(ed.state.tr.setSelection(TextSelection.create(ed.state.doc, mode === 'write' ? a.w : a.s)));
-    else if (a.k === 'type') await type(ed, a.s);
-    else await key(ed, a.name);
+  // every change since the edit began, as the editor maps it (Write mode's carets follow it)
+  const maps = new Mapping();
+  const onTr = ({ transaction, appendedTransactions }: { transaction: { mapping: Mapping }; appendedTransactions: { mapping: Mapping }[] }) => {
+    maps.appendMapping(transaction.mapping);
+    for (const t of appendedTransactions) maps.appendMapping(t.mapping);
+  };
+  ed.on('transaction', onTr);
+  let mark = { pos: 0, from: 0 };
+  try {
+    for (const a of e.actions) {
+      if (a.k === 'mark') mark = { pos: ed.state.selection.head, from: maps.maps.length };
+      else if (a.k === 'caret') {
+        const w = a.w === 'orig' ? maps.map(a.s, -1) : maps.slice(mark.from).map(mark.pos, -1);
+        ed.view.dispatch(ed.state.tr.setSelection(TextSelection.create(ed.state.doc, mode === 'write' ? w : a.s)));
+      } else if (a.k === 'type') await type(ed, a.s);
+      else await key(ed, a.name);
+    }
+    await tick();
+  } finally {
+    ed.off('transaction', onTr);
   }
-  await tick();
 }
 
 const RUN_SEED = process.env.BEUK_PROP_SEED ? Number(process.env.BEUK_PROP_SEED) : (Math.random() * 2 ** 32) >>> 0;
