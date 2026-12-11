@@ -122,6 +122,31 @@ const CASES: Case[] = [
   { name: 'type in a quote line', text: RICH, select: (ed) => sel(ed, posOf(ed, 'quoted', 0)), act: (ed) => type(ed, 'well ') },
   { name: 'delete from a paragraph into a list', text: RICH, select: (ed) => sel(ed, posOf(ed, 'Before the', 7), posOf(ed, 'first item', 5)), act: (ed) => key(ed, 'Delete') },
   {
+    // review fix pass I1: the caret back after an older pending insertion (another typed since), Backspace shrinks it
+    name: 'Backspace right after an older pending insertion (review I1)',
+    select: (ed) => sel(ed, posOf(ed, 'omega', 0)),
+    act: async (ed) => {
+      await type(ed, 'abc');
+      sel(ed, posOf(ed, 'Third', 0));
+      await type(ed, 'X');
+      sel(ed, posOf(ed, 'omega', 0)); // right after "abc" in Write mode; the insertion's place in Suggest mode
+      await key(ed, 'Backspace');
+    },
+  },
+  {
+    // its mirror: Delete there takes the next letter in both modes (the caret is always after a pending insertion's
+    // words, the widget sitting before its place: Delete never reaches them, as in Write mode with the caret after them)
+    name: 'Delete right after an older pending insertion (review I1 mirror)',
+    select: (ed) => sel(ed, posOf(ed, 'omega', 0)),
+    act: async (ed) => {
+      await type(ed, 'abc');
+      sel(ed, posOf(ed, 'Third', 0));
+      await type(ed, 'X');
+      sel(ed, posOf(ed, 'omega', 0));
+      await key(ed, 'Delete');
+    },
+  },
+  {
     name: 'an IME composition',
     select: (ed) => sel(ed, posOf(ed, 'omega', 0)),
     act: async (ed) => {

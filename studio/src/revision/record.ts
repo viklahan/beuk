@@ -255,12 +255,21 @@ function mergeInto(
  *  caret): take back its last character. Returns the caret, or null when this is not that case (the writer's own
  *  character is then suggested for deletion as usual). */
 export function shrinkLast(doc: PMNode, schema: Schema, place: YPlace, store: SuggestStore, last: LastSuggestion | null, caret: number): RecordResult {
-  if (!last || caret !== last.to) return null;
+  // BEUK:suggest, review fix pass I1: any of this writer's own pending insertions the caret is right after (its words
+  // are drawn there), not only the latest; the latest first when more than one ends there
   const list = store.read();
-  const r = list.find((x) => x.id === last.id);
-  if (!r || r.author !== store.author || r.detached === true) return null;
-  const at = placedEdit(doc, schema, place, r);
-  if (!at || at.from !== last.from || at.to !== last.to || at.slice.size === 0) return null;
+  const own = list.filter((x) => x.author === store.author && x.detached !== true);
+  if (last) own.sort((a, b) => Number(b.id === last.id) - Number(a.id === last.id));
+  let r: Rec | null = null;
+  let at: ReturnType<typeof placedEdit> = null;
+  for (const x of own) {
+    const p = placedEdit(doc, schema, place, x);
+    if (!p || p.to !== caret || p.slice.size === 0) continue;
+    r = x;
+    at = p;
+    break;
+  }
+  if (!r || !at) return null;
   const slice = shrink(doc, at);
   if (!slice) return null;
   if (slice.size === 0 && at.from === at.to) {
