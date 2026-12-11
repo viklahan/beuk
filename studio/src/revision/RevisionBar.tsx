@@ -84,9 +84,33 @@ export function acceptedToast(toast: ReturnType<typeof useToast>, t: (k: UiKey, 
 /** Shown as detached: marked detached, or drawn nowhere by the open editor (`placed`: its placedSuggestions; null when
  *  no editor is open here, where only the stored mark is known). Design "Draw and Accept": a suggestion that is not
  *  drawn "is listed in the bar with its words, unplaced, to copy or reject", the same state as detached. */
-export function listedDetached(s: { id: string; detached: boolean }, placed: ReadonlyMap<string, unknown> | null): boolean {
+export function listedDetached(s: { id: string; detached: boolean }, placed: { has(id: string): boolean } | null): boolean {
   return s.detached || (!!placed && !placed.has(s.id));
 }
+
+/** The ids the open editor draws (placedSuggestions), as React state. Drawing ('place', 'anchors': a suggestion's anchors
+ *  arriving alone) changes no doc and no React state, so the bar listens to the editor's transactions; the state changes
+ *  only when the set of ids does (not on each keystroke, whose mapping makes a new map). null: no editor open here. */
+export function usePlacedIds(editor: Editor | null): ReadonlySet<string> | null {
+  const live = editor && !editor.isDestroyed ? editor : null;
+  const [sig, setSig] = useState<string | null>(() => (live ? placedSig(live) : null));
+  useEffect(() => {
+    if (!live) {
+      setSig(null);
+      return;
+    }
+    const on = () => {
+      if (!live.isDestroyed) setSig(placedSig(live));
+    };
+    on();
+    live.on('transaction', on);
+    return () => {
+      live.off('transaction', on);
+    };
+  }, [live]);
+  return useMemo(() => (sig === null ? null : new Set(sig ? sig.split('\n') : [])), [sig]);
+}
+const placedSig = (e: Editor): string => [...placedSuggestions(e.state).keys()].sort().join('\n');
 
 /** Select and scroll to a suggestion where the page draws it. False when it is not placed (detached). */
 export function jumpToSuggestion(editor: Editor | null, id: string): boolean {
@@ -153,6 +177,8 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
     setReplyDraft('');
   }, [ui.activeId]);
 
+  // the ids the page draws, kept current (drawing alone changes no prop): the card's detached line and the order
+  const placedIds = usePlacedIds(editor);
   const orderedItems = useMemo(() => {
     // in the page's order: a suggestion where it is drawn, a comment where its anchor is (a detached one last)
     const live = editor && !editor.isDestroyed ? editor : null;
@@ -170,7 +196,7 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
     ];
     entries.sort((a, b) => a.pos - b.pos);
     return entries;
-  }, [editor, revisions, openComments]);
+  }, [editor, revisions, openComments, placedIds]);
 
   const showBar = ui.mode === 'suggest' || revisions.length > 0 || openComments.length > 0 || ui.composer !== null;
   if (!showBar || !ydoc || !sectionMap) return null;
@@ -200,7 +226,7 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
   const focusedSuggestion = !ui.splitOpen && ui.activeId ? revisions.find((r) => r.id === ui.activeId) ?? null : null;
   const focusedComment = !ui.splitOpen && ui.activeId ? comments.find((c) => c.id === ui.activeId) ?? null : null;
   // drawn nowhere (unplaced) or marked detached: one state to the writer, shown as detached (listedDetached)
-  const focusedDetached = !!focusedSuggestion && listedDetached(focusedSuggestion, editor && !editor.isDestroyed ? placedSuggestions(editor.state) : null);
+  const focusedDetached = !!focusedSuggestion && listedDetached(focusedSuggestion, placedIds);
 
   return (
     <div className="rev-wrap" id="revisionBarWrap">

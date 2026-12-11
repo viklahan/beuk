@@ -22,7 +22,7 @@ import type { UiKey } from '../i18n/strings';
 import { Icon } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
 import { openCovenant } from '../covenant/CovenantDialog';
-import { acceptedToast, CATEGORY_KEY, deletedToast, jumpToEditorialAnchor, jumpToSuggestion, listedDetached, rejectedToast } from './RevisionBar';
+import { acceptedToast, CATEGORY_KEY, deletedToast, jumpToEditorialAnchor, jumpToSuggestion, listedDetached, rejectedToast, usePlacedIds } from './RevisionBar';
 import { acceptSuggestions } from './accept';
 import { placedSuggestions } from './plugin';
 import {
@@ -321,6 +321,8 @@ function RevisionsTab({
 
   const ed = activeEditor()?.editor ?? null;
   const currentText = ed && !ed.isDestroyed ? editorText(ed).text : '';
+  // the ids the page draws, kept current (drawing alone changes no prop): each entry's detached line and the order
+  const placedIds = usePlacedIds(ed);
 
   type FeedItem =
     | { type: 'suggestion'; sortOffset: number; detached: boolean; item: TextSuggestion }
@@ -337,7 +339,7 @@ function RevisionsTab({
       for (const s of revisions) {
         const p = placed.get(s.id);
         // drawn nowhere (unplaced) is listed as detached: one state to the writer (RevisionBar listedDetached)
-        out.push({ type: 'suggestion', sortOffset: p ? p.from : Infinity, detached: listedDetached(s, ed && !ed.isDestroyed ? placed : null), item: s });
+        out.push({ type: 'suggestion', sortOffset: p ? p.from : Infinity, detached: listedDetached(s, placedIds), item: s });
       }
     }
     if (filter === 'all' || filter === 'comments') {
@@ -356,7 +358,7 @@ function RevisionsTab({
     }
     out.sort((a, b) => a.sortOffset - b.sortOffset);
     return out;
-  }, [comments, revisions, filter, currentText]);
+  }, [comments, revisions, filter, currentText, placedIds]);
 
   const resolvedCount = comments.filter((c) => c.resolved).length;
   const openCommentsCount = comments.length - resolvedCount;
