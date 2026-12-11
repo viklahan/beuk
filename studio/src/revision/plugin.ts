@@ -360,7 +360,19 @@ type SugState = {
   unplaced: Map<string, string>;
   /** Records a local edit touched: taken off the page until they are placed again from Yjs (the next turn). */
   stale: boolean;
+  /** Records an edit in this editor touched and that have not been placed since: if their positions are lost, this
+   *  tab made the loss, and decides it (record.ts resolveRecords). A loss from another tab is decided there. */
+  lost: ReadonlySet<string>;
 };
+const without = (lost: ReadonlySet<string>, placed: ReadonlyMap<string, unknown>): ReadonlySet<string> => {
+  if (!lost.size) return lost;
+  const out = new Set([...lost].filter((id) => !placed.has(id)));
+  return out.size === lost.size ? lost : out;
+};
+/** The suggestions an edit in this editor touched and that are not placed since (BEUK:suggest; for Accept). */
+export function lostSuggestions(state: EditorState): ReadonlySet<string> {
+  return sugDecoKey.getState(state)?.lost ?? new Set();
+}
 
 const sugDecoKey = new PluginKey<SugState>('beukSuggestDecorations');
 
@@ -484,7 +496,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
   /** Place every record again (the chapter from Yjs, the plugin's first config). */
   // the Yjs binding is read from the state before the transaction: in the state being built, the ySync plugin's field
   // (a later plugin) is not set yet. It is one object for the editor's life, its mapping already current.
-  const full = (state: EditorState, cfg: EditorialPluginConfig, old: EditorState): SugState => {
+  const full = (state: EditorState, cfg: EditorialPluginConfig, old: EditorState, lost: ReadonlySet<string>): SugState => {
     suggestDecoStats.full += 1;
     const place = yPlaceOf(state) ?? yPlaceOf(old);
     const decos: Decoration[] = [];
@@ -502,7 +514,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
       placed.set(r.id, { from: p.from, to: p.to, key: recKey(r, active) });
       decos.push(...decosFor(state, r, p.from, p.to, active, cfg.onFocusItem));
     }
-    return { set: decos.length ? DecorationSet.create(state.doc, decos) : DecorationSet.empty, placed, unplaced, stale: false };
+    return { set: decos.length ? DecorationSet.create(state.doc, decos) : DecorationSet.empty, placed, unplaced, stale: false, lost: without(lost, placed) };
   };
 
   /** The ranges `tr` changed, in its new document. */
@@ -526,7 +538,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
   return new Plugin<SugState>({
     key: sugDecoKey,
     state: {
-      init: () => ({ set: DecorationSet.empty, placed: new Map(), unplaced: new Map(), stale: false }),
+      init: () => ({ set: DecorationSet.empty, placed: new Map(), unplaced: new Map(), stale: false, lost: new Set<string>() }),
       apply(tr, prev, old, state) {
         const cfg = tr.getMeta(editorialPluginKey) as EditorialPluginConfig | undefined;
         let cur = prev;
@@ -538,7 +550,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
             // binding's map from Yjs to the page is not settled yet, and a suggestion placed here can differ from where
             // Accept places it (re-review R1: drawn nowhere, accepted). All are placed again on the next turn (view
             // update, before the page is painted), by the one function Accept uses.
-            return { set: DecorationSet.empty, placed: new Map(), unplaced: new Map(), stale: true };
+            return { set: DecorationSet.empty, placed: new Map(), unplaced: new Map(), stale: true, lost: prev.lost };
           }
           // a local edit (Write mode, an Accept, a composition): Yjs holds it only after this transaction (the binding
           // writes it in its view update), so a suggestion the edit touched cannot be placed again here. Mapping it
@@ -552,6 +564,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           // only the suggestions this edit took off the page are placed again (re-check 3: one not placed is never
           // retried on an edit; it lost its positions, and resolveRecords decides it once, below in the view)
           let stale = prev.stale;
+          let lost = prev.lost;
           for (const [id, p] of prev.placed) {
             const f = tr.mapping.mapResult(p.from, 1);
             const t = tr.mapping.mapResult(p.to, -1);
@@ -560,17 +573,18 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
             if (f.deleted || t.deleted || touched(nf, nt)) {
               set = set.remove(set.find(undefined, undefined, (spec) => spec.sug === id));
               stale = true;
+              if (!lost.has(id)) lost = new Set([...lost, id]);
               continue;
             }
             placed.set(id, { from: nf, to: nt, key: p.key });
           }
-          cur = { set, placed, unplaced: prev.unplaced, stale };
+          cur = { set, placed, unplaced: prev.unplaced, stale, lost };
         }
         if (tr.getMeta(sugDecoKey) === 'place' && cur.stale) {
           // the next turn after a local edit: every suggestion not drawn is placed again from Yjs (after a change from
           // Yjs, none is drawn: all are placed again, as one full placing)
           const c = editorialPluginKey.getState(state) ?? EMPTY_CFG;
-          if (cur.placed.size === 0) return full(state, c, old);
+          if (cur.placed.size === 0) return full(state, c, old, cur.lost);
           const place = yPlaceOf(state);
           let set = cur.set;
           const placed = new Map(cur.placed);
@@ -590,7 +604,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
             placed.set(r.id, { from: p.from, to: p.to, key });
             set = set.add(state.doc, decosFor(state, r, p.from, p.to, active, c.onFocusItem));
           }
-          cur = { set, placed, unplaced, stale: false };
+          cur = { set, placed, unplaced, stale: false, lost: without(cur.lost, placed) };
         }
         if (!cfg) return cur;
         // the records changed (or which one is focused): place again only the ones that changed
@@ -630,7 +644,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           placed.set(r.id, { from: p.from, to: p.to, key });
           set = set.add(state.doc, decosFor(state, r, p.from, p.to, active, cfg.onFocusItem));
         }
-        return { set, placed, unplaced, stale: cur.stale };
+        return { set, placed, unplaced, stale: cur.stale, lost: without(cur.lost, placed) };
       },
     },
     view(v0) {
@@ -639,7 +653,11 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
       // change that deleted its words (here or from another tab), on the next turn, when Yjs and the page agree.
       // Never during a composition (its end is a change, and comes back here). While Suggest is held back the
       // interface hands the editor no suggestions (model.ts useSectionEditorial), so nothing is decided or written.
+      // A record this editor has not decided before is decided in full (searched or detached) the first time; after
+      // that, a loss is decided here only when this editor's own edit made it (`lost`), and its words, when no edit
+      // here touched them, are followed by this editor's own mapping (`placed`: re-check 4, the paragraph join).
       let queued = false;
+      const seen = new Set<string>();
       const resolveSoon = (v: EditorView) => {
         if (queued) return;
         queued = true;
@@ -650,7 +668,14 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           const place = yPlaceOf(v.state);
           if (!c?.store || !place) return;
           const ids = new Set(c.revisions.filter((r) => !r.detached).map((r) => r.id));
-          if (ids.size) resolveRecords(v.state.doc, v.state.schema, place, c.store, ids);
+          if (!ids.size) return;
+          const sug = sugDecoKey.getState(v.state);
+          const lost = sug?.lost ?? new Set<string>();
+          resolveRecords(v.state.doc, v.state.schema, place, c.store, ids, {
+            hints: sug?.placed,
+            decide: (id) => !seen.has(id) || lost.has(id),
+          });
+          for (const id of ids) seen.add(id);
         });
       };
       resolveSoon(v0);

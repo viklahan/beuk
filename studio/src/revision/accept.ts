@@ -5,6 +5,8 @@ import type * as Y from 'yjs';
 import { undoManager } from '../editor/insert';
 import { REVISION_PASS_META, readRawRevisions, restoreRevisions, takeRevisions, writeRawRevisions } from './model';
 import { placedEdit, resolveRecords } from './record';
+// (plugin.ts imports this module too: these two are read only when Accept runs, never while the modules load)
+import { lostSuggestions, placedSuggestions } from './plugin';
 import { applyEdits, plainIndex, type Edit, type PlainIndex, type YPlace } from './suggest';
 
 /* BEUK:suggest — Accept and its Undo (design: "Accept"). Accept places each suggestion by its relative positions,
@@ -81,7 +83,13 @@ export function acceptSuggestions(editor: Editor, ydoc: Y.Doc, sectionMap: Y.Map
   const want = ids ? new Set(ids) : null;
   // a record that lost its positions and has not been decided yet (the editor decides on its next turn) is decided
   // now, the same way and once (record.ts resolveRecords): Accept never searches on its own
-  resolveRecords(state.doc, state.schema, place, { author: '', read: () => readRawRevisions(sectionMap), write: (fn) => writeRawRevisions(ydoc, sectionMap, fn) }, want);
+  // (a loss another tab made is left to that tab: decide only the ones an edit here touched; positions never held
+  // here are always decided; words no edit here touched follow this editor's mapping)
+  const lost = lostSuggestions(state);
+  resolveRecords(state.doc, state.schema, place, { author: '', read: () => readRawRevisions(sectionMap), write: (fn) => writeRawRevisions(ydoc, sectionMap, fn) }, want, {
+    hints: placedSuggestions(state),
+    decide: (id) => lost.has(id),
+  });
   const recs = readRawRevisions(sectionMap).filter((r) => typeof r.id === 'string' && (!want || want.has(r.id)));
   let index: PlainIndex | null = null;
   const idx = () => (index ??= plainIndex(state.doc));

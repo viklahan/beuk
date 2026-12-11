@@ -347,3 +347,128 @@ describe('two tabs at one loss: detached wins', () => {
     await nothingApplies(b);
   });
 });
+
+/* Re-check 4, Minor 1: Backspace at a paragraph's start joins it to the one before. Yjs then holds its words as new
+   items in the paragraph before (the binding deletes the joined paragraph and appends its text), so the record's
+   positions name a deleted paragraph. The tab that joined knows where the words went (the editor's own mapping of an
+   untouched range): it writes their new positions. No search runs: a copy in the joined paragraph never takes it. */
+async function tabB(ydoc: Y.Doc): Promise<Ch> {
+  const k = keyOf(ydoc, 'ch1');
+  const bodyA = bodyDoc(ydoc, k)!;
+  const spineB = new Y.Doc();
+  Y.applyUpdate(spineB, Y.encodeStateAsUpdate(ydoc));
+  const bodyB = new Y.Doc();
+  Y.applyUpdate(bodyB, Y.encodeStateAsUpdate(bodyA));
+  const link = (x: Y.Doc, y: Y.Doc) =>
+    x.on('update', (u: Uint8Array, origin: unknown) => {
+      if (origin !== 'remote') Y.applyUpdate(y, u, 'remote');
+    });
+  link(ydoc, spineB);
+  link(spineB, ydoc);
+  link(bodyA, bodyB);
+  link(bodyB, bodyA);
+  const b = mountChapter('', { author: 'dev_b', body: bodyB, spine: spineB, sec: sectionByKey(spineB, k) as unknown as Y.Map<unknown> });
+  await tick();
+  return b;
+}
+/** Backspace at the start of the paragraph holding the n-th "First" (Write mode): joined to the one before. */
+async function join(ch: Ch) {
+  ch.setMode('write');
+  sel(ch.ed, nth(ch.ed, 'First', 0));
+  await key(ch.ed, 'Backspace');
+  await tick();
+  await tick();
+  expect(ch.text()).toMatch(/[.]First time:/);
+}
+const paraEnd = (ed: Editor, word: string) => ed.state.doc.resolve(nth(ed, word, 0)).end();
+
+describe('a paragraph joined to the one before (re-check 4, Minor 1)', () => {
+  it('its suggestion stays on its own words: drawn there and accepted there, as Write mode would', async () => {
+    const ch = await suggested(bookWith(ONE));
+    await join(ch);
+    expect(flags(ch)).toEqual([false]);
+    await appliesOn(ch, 0);
+  });
+
+  it('the joined paragraph holds an identical copy: the suggestion stays on its own words, the copy untouched', async () => {
+    const ch = await suggested(bookWith(ONE));
+    await pasteAfter(ch, 'chapter', 0); // into the paragraph it joins: the copy is the first "smiled"
+    await join(ch);
+    expect(flags(ch)).toEqual([false]);
+    await appliesOn(ch, 1);
+    expect(ch.text()).toContain(`Then: ${CORE}`);
+  });
+
+  it('adversarial: one keystroke deletes its words and joins the paragraphs, a copy in the joined one: detached', async () => {
+    const ch = await suggested(bookWith(ONE));
+    await pasteAfter(ch, 'chapter', 0);
+    ch.setMode('write');
+    sel(ch.ed, paraEnd(ch.ed, 'Opening'), nth(ch.ed, 'smiled', 1, 6));
+    await type(ch.ed, 'x');
+    await tick();
+    await tick();
+    expect(ch.text()).toContain('x at the dog');
+    expect(flags(ch)).toEqual([true]);
+    await nothingApplies(ch);
+    expect(ch.text()).toContain(`Then: ${CORE}`);
+  });
+
+  it('adversarial, in another tab: the same keystroke there: detached in both, the copy untouched', async () => {
+    const ydoc = bookWith(ONE);
+    const a = await suggested(ydoc);
+    const b = await tabB(ydoc);
+    await pasteAfter(b, 'chapter', 0);
+    b.setMode('write');
+    sel(b.ed, paraEnd(b.ed, 'Opening'), nth(b.ed, 'smiled', 1, 6));
+    await type(b.ed, 'x');
+    await tick();
+    await tick();
+    expect(flags(a)).toEqual([true]);
+    expect(flags(b)).toEqual([true]);
+    await nothingApplies(a);
+    expect(a.text()).toContain(`Then: ${CORE}`);
+  });
+
+  it('the join undone: on its own words again; redone: still', async () => {
+    const ch = await suggested(bookWith(ONE));
+    await join(ch);
+    ch.ed.commands.undo();
+    await tick();
+    await tick();
+    expect(ch.text()).not.toMatch(/[.]First/);
+    expect(flags(ch)).toEqual([false]);
+    ch.setMode('suggest');
+    await tick();
+    expect(drawn(ch.ed)).toEqual(['smiled']);
+    ch.setMode('write');
+    ch.ed.commands.redo();
+    await tick();
+    await tick();
+    expect(ch.text()).toMatch(/[.]First time:/);
+    expect(flags(ch)).toEqual([false]);
+    await appliesOn(ch, 0);
+  });
+
+  it('joined in another tab: on its own words in both tabs', async () => {
+    const ydoc = bookWith(ONE);
+    const a = await suggested(ydoc);
+    const b = await tabB(ydoc);
+    await join(b);
+    await tick();
+    expect(flags(a)).toEqual([false]);
+    expect(flags(b)).toEqual([false]);
+    expect(a.text()).toMatch(/[.]First time:/);
+    await appliesOn(a, 0);
+    expect(b.text()).toBe(a.text());
+  });
+
+  it('joined, then a backup: on its own words in the copy', async () => {
+    const ydoc = bookWith(ONE);
+    const ch = await suggested(ydoc);
+    await join(ch);
+    cleanupChapters();
+    const back = await opened(throughBackup(ydoc));
+    expect(flags(back)).toEqual([false]);
+    await appliesOn(back, 0);
+  });
+});
