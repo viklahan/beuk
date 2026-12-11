@@ -11,6 +11,7 @@ import { backupJson, parseBackup } from '../src/book/backup';
 import { acceptSuggestions } from '../src/revision/accept';
 import { readAnchor } from '../src/revision/anchors';
 import { placedSuggestions } from '../src/revision/plugin';
+import { listedDetached } from '../src/revision/RevisionBar';
 import { stubLayout } from './caret-pair';
 import { fixtures } from './fixtures';
 import { cleanupChapters, key, mountChapter, tick, type } from './suggest-harness';
@@ -229,7 +230,12 @@ describe('a suggestion whose words were rewritten is detached, never moved onto 
     anew(t.b, text);
     await tick();
     expect(drawn(t.a.ed)).toEqual([]);
-    expect(acceptSuggestions(t.a.ed, t.a.spine, t.a.sec, null)).toEqual({ accepted: 0, detached: 1 });
+    // what the writer sees (Task 4 ruling; design "Draw and Accept": "listed in the bar with its words, unplaced"):
+    // listed with its words, shown as detached (unplaced and detached are one state), Accept refused and told as detached
+    expect(t.a.revisions().map((s) => [s.original, listedDetached(s, placedSuggestions(t.a.ed.state))])).toEqual([['smiled', true]]);
+    const res = acceptSuggestions(t.a.ed, t.a.spine, t.a.sec, null);
+    expect(res.accepted).toBe(0);
+    expect(res.detached + (res.pending ?? 0), 'told as detached (acceptedToast)').toBe(1);
     expect(t.a.text()).toBe(text);
   });
 

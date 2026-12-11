@@ -17,6 +17,7 @@ import { applyRename, findOccurrences } from '../src/generators/rename';
 import { acceptSuggestions, yPlaceOf } from '../src/revision/accept';
 import { placedRange, readAnchor } from '../src/revision/anchors';
 import { placedSuggestions } from '../src/revision/plugin';
+import { listedDetached } from '../src/revision/RevisionBar';
 import { stubLayout } from './caret-pair';
 import { fixtures } from './fixtures';
 import { cleanupChapters, key, mountChapter, tick, type } from './suggest-harness';
@@ -79,6 +80,18 @@ const drawn = (ed: Editor) => [...placedSuggestions(ed.state).values()].map((p) 
 // Task 4 (design "Where things live"): a live record's detached state is its anchor entry's (`{detached: true, rev}`,
 // written by the writing tab's ride); the spine's `detached` is no longer written (still read for older records)
 const flags = (ch: Ch) => ch.raw().map((r) => r.detached === true || (readAnchor(ch.body, String(r.id)) as { detached?: boolean } | undefined)?.detached === true);
+
+/** What the writer sees of a suggestion that lost its words (Task 4 ruling; design "Draw and Accept": "listed in the bar
+ *  with its words, unplaced, to copy or reject"): listed with its words ("smiled" out, "XX" in), shown as detached by
+ *  the bar and the Split pane (RevisionBar listedDetached: unplaced and detached are one state), never drawn; then
+ *  Accept refuses and not one word changes (nothingApplies). */
+async function shownDetached(ch: Ch, where = '') {
+  ch.setMode('suggest');
+  await tick();
+  const placed = placedSuggestions(ch.ed.state);
+  expect(ch.revisions().map((s) => [s.original, s.proposed, listedDetached(s, placed)]), where).toEqual([['smiled', 'XX', true]]);
+  await nothingApplies(ch);
+}
 
 /** Nothing drawn and Accept changes nothing (the chapter, a pasted copy included, stays as it is). */
 async function nothingApplies(ch: Ch) {
@@ -595,11 +608,11 @@ describe('a writer outside the editor rewrites the suggested words (re-check 5: 
     await pasteAfter(ch, 'chapter', 1);
     frRewrite(ydoc, 0);
     await settle();
-    expect(flags(ch), 'in the tab').toEqual([true]);
+    await shownDetached(ch, 'in the tab');
+    expect(ch.text()).toContain(`Then: ${CORE}`);
     cleanupChapters();
     const back = await opened(throughBackup(ydoc));
-    expect(flags(back)).toEqual([true]);
-    await nothingApplies(back);
+    await shownDetached(back, 'in a backup');
     expect(back.text()).toContain(`Then: ${CORE}`);
   });
 
@@ -609,13 +622,12 @@ describe('a writer outside the editor rewrites the suggested words (re-check 5: 
     await pasteAfter(ch, 'today', 0);
     frRewrite(ydoc, 0);
     await settle();
-    expect(flags(ch), 'in the tab').toEqual([true]);
-    await nothingApplies(ch);
+    await shownDetached(ch, 'in the tab');
     expect(ch.text()).toContain(`Then: ${CORE}`);
     cleanupChapters();
     const back = await opened(throughBackup(ydoc));
-    expect(flags(back)).toEqual([true]);
-    await nothingApplies(back);
+    await shownDetached(back, 'in a backup');
+    expect(back.text()).toContain(`Then: ${CORE}`);
   });
 
   it('N1p, opened afresh: the same rewrite made while the chapter was closed: detached when first placed, never searched', async () => {
@@ -625,8 +637,7 @@ describe('a writer outside the editor rewrites the suggested words (re-check 5: 
     cleanupChapters();
     frRewrite(ydoc, 0);
     const again = await opened(ydoc);
-    expect(flags(again)).toEqual([true]);
-    await nothingApplies(again);
+    await shownDetached(again);
     expect(again.text()).toContain(`Then: ${CORE}`);
   });
 
@@ -665,11 +676,12 @@ describe('a writer outside the editor rewrites the suggested words (re-check 5: 
     const first = found.occurrences.filter((o) => o.field === 'content' && o.sectionId === 'ch1').sort((x, y) => x.start - y.start)[0]!;
     applyRename(ydoc, found, new Set([first.id]), 'beamed', null);
     await settle();
-    expect(flags(ch), 'in the tab').toEqual([true]);
+    await shownDetached(ch, 'in the tab');
+    expect(ch.text()).toContain(`Then: ${CORE}`);
     cleanupChapters();
     const back = await opened(throughBackup(ydoc));
-    expect(flags(back)).toEqual([true]);
-    await nothingApplies(back);
+    await shownDetached(back, 'in a backup');
+    expect(back.text()).toContain(`Then: ${CORE}`);
   });
 
   it('a followed record (joined) rewritten by Find & Replace: decided by the tab that wrote it (detached), and in a backup', async () => {
@@ -712,8 +724,7 @@ describe('a writer outside the editor rewrites the suggested words (re-check 5: 
     otherTabWrites(ydoc, (t) => t.replace('smiled', 'beamed'));
     await settle();
     expect(a.text()).toContain('beamed');
-    expect(flags(a)).toEqual([true]);
-    await nothingApplies(a);
+    await shownDetached(a);
     expect(a.text()).toContain(`Then: ${CORE}`);
   });
 
