@@ -474,8 +474,11 @@ function decosFor(state: { schema: Schema; doc: PMNode }, r: TextSuggestion, fro
           });
           return span;
         },
-        // drawn before a caret at `to` (side < 0): typing there grows these words, and they read just before the caret
-        { side: -1, key: `sug:${r.id}:${r.updatedAt}:${active ? 1 : 0}`, ...spec, ignoreSelection: true, stopEvent: () => true },
+        // drawn before a caret at `to` (side < 0): typing there grows these words, and they read just before the caret.
+        // The key is what the widget is drawn from (its words, and the fallback text), never a time: ProseMirror keeps
+        // a widget whose key is unchanged, and updatedAt (millisecond ISO) stayed the same across two keystrokes in one
+        // millisecond, so the old words stayed drawn (the Arabic flake, 2026-12-11)
+        { side: -1, key: `sug:${r.id}:${active ? 1 : 0}:${JSON.stringify([r.slice, r.proposed])}`, ...spec, ignoreSelection: true, stopEvent: () => true },
       ),
     );
   }

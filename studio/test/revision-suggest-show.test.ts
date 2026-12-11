@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { TextSelection } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/core';
 import { acceptSuggestions } from '../src/revision/accept';
@@ -109,6 +109,24 @@ describe('right to left', () => {
     expect(s.text()).toBe(AR);
     acceptSuggestions(s.ed, s.spine, s.sec, null);
     expect(s.text()).toBe(want);
+  });
+
+  /* The flake the case above had (2026-12-11: 'جدا' drawn for 'جدا '): the insertion widget was keyed on the record's
+     updatedAt, a millisecond ISO time. Two keystrokes in one millisecond left the key unchanged, so ProseMirror kept
+     the old widget and its old words. The clock pinned makes every keystroke land in one millisecond. */
+  it('the words drawn follow every keystroke, however many land in one millisecond (the clock pinned)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-11T12:00:00.000Z') });
+    try {
+      const s = mountChapter('كان البحر هادئا.', { dir: 'rtl' });
+      s.setMode('suggest');
+      sel(s.ed, posOf(s.ed, 'هادئا', 0));
+      await type(s.ed, 'جدا ');
+      await tick();
+      expect(s.revisions().map((r) => r.proposed)).toEqual(['جدا ']);
+      expect([...s.ed.view.dom.querySelectorAll('.ms-rev-ins')].map((x) => x.textContent)).toEqual(['جدا ']);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
