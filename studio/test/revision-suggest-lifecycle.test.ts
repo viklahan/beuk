@@ -15,6 +15,7 @@ import { restoreDoc, restoreSection, saveNamed } from '../src/history/history';
 import { chapterText, writeChapterText } from '../src/findreplace/book';
 import { applyRename, findOccurrences } from '../src/generators/rename';
 import { acceptSuggestions } from '../src/revision/accept';
+import { readAnchor } from '../src/revision/anchors';
 import { placedSuggestions } from '../src/revision/plugin';
 import { stubLayout } from './caret-pair';
 import { fixtures } from './fixtures';
@@ -75,7 +76,9 @@ async function rewrite(ch: Ch, n = 0) {
   await tick();
 }
 const drawn = (ed: Editor) => [...placedSuggestions(ed.state).values()].map((p) => ed.state.doc.textBetween(p.from, p.to));
-const flags = (ch: Ch) => ch.raw().map((r) => r.detached === true);
+// Task 4 (design "Where things live"): a live record's detached state is its anchor entry's (`{detached: true, rev}`,
+// written by the writing tab's ride); the spine's `detached` is no longer written (still read for older records)
+const flags = (ch: Ch) => ch.raw().map((r) => r.detached === true || (readAnchor(ch.body, String(r.id)) as { detached?: boolean } | undefined)?.detached === true);
 
 /** Nothing drawn and Accept changes nothing (the chapter, a pasted copy included, stays as it is). */
 async function nothingApplies(ch: Ch) {

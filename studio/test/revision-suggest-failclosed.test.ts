@@ -9,6 +9,7 @@ import { chopDuplicate, chopMerge, chopSplit } from '../src/chapters/chop';
 import { applyTextEdit, editorText } from '../src/editor/insert';
 import { backupJson, parseBackup } from '../src/book/backup';
 import { acceptSuggestions } from '../src/revision/accept';
+import { readAnchor } from '../src/revision/anchors';
 import { placedSuggestions } from '../src/revision/plugin';
 import { stubLayout } from './caret-pair';
 import { fixtures } from './fixtures';
@@ -169,7 +170,9 @@ describe('a refrain: rewriting the suggested copy never moves the suggestion to 
       const recs = op === 'duplicate' ? all.filter(({ s }) => s !== 'ch1') : all;
       // re-check 3: the editor wrote `detached` on the original's record when its words were rewritten (before the
       // duplicate); the duplicate leaves it as it is
-      if (op === 'duplicate') expect(all.filter(({ s }) => s === 'ch1').map(({ r }) => r.detached === true), 'the original as the editor left it').toEqual([true]);
+      // Task 4: the editor writes it into the record's anchor entry (design "Where things live"), no longer the spine
+      const entryDetached = (r: Rec) => (readAnchor(bodyDoc(ydoc, k)!, String(r.id)) as { detached?: boolean } | undefined)?.detached === true;
+      if (op === 'duplicate') expect(all.filter(({ s }) => s === 'ch1').map(({ r }) => r.detached === true || entryDetached(r)), 'the original as the editor left it').toEqual([true]);
       expect(recs.length, op).toBeGreaterThan(0);
       expect(recs.every(({ r }) => r.detached === true), `${op}: ${JSON.stringify(recs.map(({ s, r }) => [s, r.detached]))}`).toBe(true);
     };
