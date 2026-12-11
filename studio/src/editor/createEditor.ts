@@ -67,7 +67,7 @@ export function createChapterEditor(o: ChapterEditorOptions): Editor {
   editor.on('destroy', held.release);
   // BEUK:suggest — suggestions' anchors re-pointed in the binding's own write of each of this editor's changes
   // (revision/ride.ts); off again on destroy
-  if (o.fragment.doc) editor.on('destroy', installAnchorRide(editor, o.fragment.doc));
+  editor.on('destroy', installAnchorRide(editor));
   // behaviour registered by modules that load later (editor/extras.ts): this editor gets it now and as it arrives
   attachEditorExtras(editor);
   return editor;

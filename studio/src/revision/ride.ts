@@ -94,11 +94,13 @@ type Held = { from: number; to: number; e: Extract<AnchorEntry, { from: unknown 
 const placeOf = (b: Binding): YPlace => ({ ydoc: b.doc, fragment: b.type, mapping: b.mapping });
 const assocOf = (rel: Record<string, unknown>): number => (typeof rel.assoc === 'number' ? rel.assoc : 0);
 
-/** Wrap `editor`'s binding's _prosemirrorChanged so that each write of this editor's change to `body` re-points the
- *  anchors it moved, in the same transaction. Returns the unwrap. */
-export function installAnchorRide(editor: Editor, body: Y.Doc): () => void {
+/** Wrap `editor`'s binding's _prosemirrorChanged so that each write of this editor's change re-points the anchors it
+ *  moved, in the same transaction. The anchors are written into the binding's own doc (the chapter's body doc): the
+ *  doc its write goes to, so both travel in one update. Returns the unwrap. */
+export function installAnchorRide(editor: Editor): () => void {
   const binding = bindingOf(editor.state);
-  if (!binding || binding.doc !== body) return () => undefined;
+  if (!binding) return () => undefined;
+  const body: Y.Doc = binding.doc;
   const original = binding._prosemirrorChanged;
   /** The ranges as they stood where the current mapping starts (kept across an IME composition's writes). */
   let held: { start: PMNode; ranges: Map<string, Held> } | null = null;
