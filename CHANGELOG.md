@@ -19,9 +19,12 @@ later. It is never moved onto the same words somewhere else in the chapter. A su
 keeps its place only in the chapter as you have it open: opening a backup, restoring from History, splitting,
 joining or duplicating the chapter, or another tab rewriting its words shows it with its words, to copy or
 reject, and it cannot be accepted. Joining a paragraph to the one before (Backspace at its start) keeps its
-suggestions on their words, and so does undoing the join. A tool that rewrites other words of the paragraph (the
-Find bar's Replace, the toolbar) keeps its suggestions on their words too. (One narrow gap remains, noted for the
-engineers in docs/ENGINEERING.md.)
+suggestions on their words, and so does undoing the join. A tool that rewrites other words of that one paragraph
+(the Find bar's Replace, the toolbar) keeps its suggestions on their words too; a tool change that reaches more
+than one paragraph (a footnote added above it, for one), or dragging the words to another place, shows them with
+their words, to copy or reject. If a word is made bold or italic after a suggestion was made on it, accepting the
+suggestion keeps that, as typing over the word would. (Two narrow gaps remain, noted for the engineers in
+docs/ENGINEERING.md.)
 
 While Suggest is on, the chapter's words change only by Accept, with one exception: an input method's interim
 letters (Japanese, Chinese, Korean and others) reach other tabs while they are being composed, and are taken back

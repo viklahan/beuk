@@ -3800,29 +3800,73 @@ A tool's whole-paragraph replace (re-check 6, `follow.ts`):
 `applyTextEdit` replaces each changed paragraph with one step, so the
 editor's mapping sends every position inside it to its edge, and the
 binding may write it to Yjs as a new paragraph. The tab whose edit it
-was holds the paragraph before and after, and compares them: top-level
-blocks aligned by their common start and end (changed blocks paired one
-to one, else nothing), then the characters of the paired block the same
-way. A suggestion wholly inside the unchanged start or end is followed
-by offset arithmetic (its new positions written, the ones it left put in
-`was`); one touching the changed part is detached. Both readings
-(common start first, common end first) must put it in the same place,
-else it is detached ("smiled" becoming "smiled smiled" could be either
-word). Nothing is looked for, so a copy anywhere, in that paragraph or
-another, is never read. The same comparison runs for any edit in this
-editor that touches a suggestion; it is used only when the record's own
-positions no longer hold its words. Another tab writes nothing for such
-a loss and waits for this tab's write. Driven
-(`revision-suggest-lifecycle`, "a tool replaces the paragraph"): R2a and
-R2b both ways (a copy pasted into the paragraph, then the Find bar's
-Replace of the suggested word, or of the copy's), R2c (a word 18
-characters away: stays, drawn where Accept applies it), R2d (an
-insertion at the paragraph's start with a copy in it: stays), one edit
-over three paragraphs, a split by a tool (detached), the doubled word
-(detached; with one reading only, that test goes red). `applyTextEdit`
-itself is unchanged: making it emit minimal steps would let the
-editor's own mapping follow these words, but it touches every tool, undo
-granularity and the caret keeper (a decision for V).
+was holds the chapter before and after, and follows the words only when
+it is certain (re-check 7):
+- the transaction's steps all replace whole top-level blocks (as
+  `applyTextEdit`'s do; `wholeBlocks`); a drop, typing or a cut is left to
+  its own mapping;
+- both chapters have the same number of top-level blocks, and every
+  block but one is identical (`Node.eq`: type, attributes, marks,
+  content) at the same index; the changed one is a plain paragraph in
+  both. A block at the same index is then the same block;
+- inside that paragraph, the words lie wholly inside the characters the
+  old and new text share at their start or at their end, by both
+  readings (common start first, common end first: "smiled" becoming
+  "smiled smiled" could be either word);
+- and the words (for an insertion's point, the 24 characters either side)
+  do not occur overlapping what the edit wrote: two sentences of one
+  paragraph swapped by a tool share their end (`," she said.`), and the
+  common end alone would carry the second sentence's suggestion onto the
+  first's "said".
+Then the new positions are written by offset arithmetic (the ones left
+go into `was`). Anything else is not followed and is detached: blocks
+added or removed (the toolbar's footnote above it: its definition adds a
+paragraph, and `applyTextEdit`'s one step replaces every paragraph from
+the marker to the end), two or more blocks changed (a move or a swap
+changes two; re-check 6's version paired changed blocks by order, so a
+dialogue line moved past `"Stay here tonight," she said.` took its
+suggestion onto that line's "said": re-check 7, Critical), a heading, a
+list item, a quote. Nothing is looked for, so a copy is never read. It
+is used only when the record's own positions no longer hold its words.
+Another tab writes nothing for such a loss and waits for this tab's
+write. Driven (`revision-suggest-lifecycle`, "a tool replaces the
+paragraph" and "a paragraph moved past a similar one"): R2a and R2b both
+ways, R2c (a word 18 characters away: stays, drawn where Accept applies
+it), R2d (an insertion at the paragraph's start with a copy in it:
+stays); detached: one tool edit over three paragraphs, the footnote
+above, a split by a tool, the doubled word, dialogue and shared-sentence
+lines dragged (ProseMirror's drop), moved in one transaction and swapped
+by a tool, two sentences of one paragraph swapped by a tool. With one
+reading only, or without the overlap check, a test goes red.
+**Words this editor's edit deleted** (`cut`, re-check 7). The binding
+writes a changed paragraph to Yjs by its own difference of the old and
+new text (a common start and end), so a sentence dragged within its
+paragraph past one that ends the same way leaves the Yjs items of its
+words under the other sentence's words: the record's own positions then
+read as its words there, live, and Accept changed the other sentence
+(observed, also at 0701aa68: the binding, not the follow). Only the
+mapping of the edit knows. A record whose words this editor's mapping
+deleted, and that it cannot follow, is never placed and is detached on
+the next turn, and by Accept, whatever its positions read (the
+decorations' `cut`; cleared by any change from Yjs, so an Accept undone
+brings its record back). Driven: the second sentence dragged to the
+paragraph's start. Another tab draws by positions until the detach
+arrives (the move's body update first, then the record's): a moment in
+which it can draw the suggestion on the other sentence.
+`applyTextEdit` itself is unchanged: making it emit minimal steps is the
+real root fix (the editor's own mapping would then follow these words,
+and a paragraph between two changed ones would not be replaced), but it
+touches every tool, undo granularity and the caret keeper (V's call).
+**Marks gained or lost after the suggestion** (re-check 7, M1). A record
+keeps `marks`, the marks typing over its words gave when it was made
+(ProseMirror's insertText: the marks shared across the range, or the
+marks at a point). Accept adds to the suggested words the marks the
+replaced words gained since and takes off the ones they lost
+(`record.ts` `restyled`), as Write mode typing over them does: a word
+made bold after the suggestion is replaced by bold words (before: plain).
+A record without `marks` (an earlier build) is applied as made. Driven:
+bold added after, bold removed after, each compared with Write mode.
+The drawn preview of the suggested words still shows them as made.
 Accept dispatches a real
 `tr.replace(from, to, slice)` that the editor's Undo takes back, the
 record with it. Accept all is one transaction in document order: one
@@ -3951,6 +3995,13 @@ the widget-focus bug is fixed.
   take a copy in one case:
   - a copy made by something without the Suggest code (server write,
     older build).
+  And one moment outside the search: a sentence dragged within its
+  paragraph past one that ends the same way leaves the record's Yjs
+  positions on the other sentence's words (the binding's difference,
+  above). The tab that dragged it detaches it at once (`cut`); another
+  tab, between the move's arrival and the detach's, draws it there, and
+  an Accept in that moment would change the other sentence. Not driven
+  in two tabs; the detach follows the move in the same relay order.
   The second case of re-checks 4 and 5 (one whole-paragraph replace that
   both rewrites the suggested words and leaves one identical copy of
   them in the paragraph that replaces theirs) is gone: no search runs
@@ -4011,9 +4062,23 @@ the widget-focus bug is fixed.
   hand, or by a tool and followed) leaves it live in the tab, but a
   backup's search (positions that copy never held) looks for the old
   context and detaches it (`revision-suggest-lifecycle`, "R2c, then a
-  backup", and the same edit typed by hand). Fail closed, a loss of use.
-  Not changed here; the seal could read `context` and `occ` again for
-  records standing on their words (a possible follow-up).
+  backup", and the same edit typed by hand). The same after a History
+  snapshot and restore, and for a split, merge or duplicate's carry: any
+  change within 24 characters on either side between the suggestion and
+  the copy, an Accept of a neighbouring suggestion included. Known, fail
+  closed, a loss of use; not changed. A refresh at the seal is safe only
+  (re-check 7, the reviewer's conditions) for a record placed `live` by
+  its own items (never one placed by a hint, `was` or a follow), with
+  `context` and `occ` read again there, and kept only when `occ.n` is 1
+  and the copy's search lands exactly on that range; written only when it
+  changes, or only into the copy.
+- **A footnote added above a suggestion detaches it.** The toolbar's
+  footnote writes the marker and a definition at the chapter's end in
+  one `applyTextEdit`, whose one step replaces every paragraph between
+  them; the block count changes, so nothing is followed. Known, fail
+  closed (`revision-suggest-lifecycle`). A footnote below it keeps it.
+- **One tool edit that changes two paragraphs detaches a suggestion
+  between them** (the same one step). Known, fail closed.
 - **A split, merge or duplicate undone** puts the records back as they
   were, positions included (`revision-suggest-chop`, `revision-chop`).
   A record whose positions are lost then is decided once, as above.
