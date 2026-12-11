@@ -160,11 +160,9 @@ describe('two tabs at once', () => {
     await type(t.b.ed, ' early');
     await tick();
     expect(t.a.text()).toContain('Alpha early **bold words** omega');
-    // re-check 8: within 24 characters of the words, so A waits until B, whose editor followed them, writes their new
-    // context (after a pause in typing); never accepted meanwhile
-    expect(acceptSuggestions(t.a.ed, t.a.spine, t.a.sec, null)).toEqual({ accepted: 0, detached: 0, pending: 1 });
-    await new Promise<void>((r) => setTimeout(r, 450));
-    await tick();
+    // anchors ride with the text (Task 4): B's edit leaves the suggestion's anchors on its own words (B's ride writes
+    // nothing for words its edit did not touch), so A accepts at once, through its anchors and its own words; no
+    // context to wait for (re-check 8's pending rule is replaced by the anchors)
     expect(acceptSuggestions(t.a.ed, t.a.spine, t.a.sec, null)).toEqual({ accepted: 1, detached: 0 });
     expect(t.a.text()).toContain('Alpha early **bold words** X and more.');
     await tick();
