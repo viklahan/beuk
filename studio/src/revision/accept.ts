@@ -34,7 +34,9 @@ const META = 'beukRevisionStep';
 type StepMeta = { undo: () => void; redo: () => void };
 type StackItem = { meta: Map<unknown, unknown> };
 type UM = {
-  on: (ev: string, fn: (e: { stackItem: StackItem; type: 'undo' | 'redo' }) => void) => void;
+  /** `changedParentTypes`: the transaction's own map, one per transaction (Yjs 13.6.33): an added and a popped event
+   *  of one pop carry the same one, in both orders (a bare pop: the pop's transaction; a wrapped one: the outer one). */
+  on: (ev: string, fn: (e: { stackItem: StackItem; type: 'undo' | 'redo'; changedParentTypes: object }) => void) => void;
   undoStack: StackItem[];
   redoStack: StackItem[];
   undoing: boolean;
@@ -48,19 +50,21 @@ function hook(um: UM): void {
   if (hooked.has(um)) return;
   hooked.add(um);
   /** The reverse step an undo (redo) added, when Yjs added it before the pop (a bare undo). */
-  let added: { stackItem: StackItem; type: 'undo' | 'redo' } | null = null;
+  let added: { stackItem: StackItem; type: 'undo' | 'redo'; tr: object } | null = null;
   /** A pop whose reverse step is not added yet (an undo run inside an outer transaction: wrapUndoInTransaction, or
    *  the anchor ride's undo of a step carrying suggestions' anchors, ride.ts): the record goes on it when it is. */
-  let carry: { m: StepMeta; type: 'undo' | 'redo' } | null = null;
+  let carry: { m: StepMeta; type: 'undo' | 'redo'; tr: object } | null = null;
+  // Each is taken only by the other event of its own pop (`tr`, the same transaction): a wrapped pop's reverse step is
+  // added after its popped event, and nothing clears `added` then; the next pop must not take that stale step.
   um.on('stack-item-added', (e) => {
     if (pending && e.type === 'undo') {
       e.stackItem.meta.set(META, pending);
       pending = null;
     }
     const popping = um.undoing || um.redoing;
-    if (popping && carry && carry.type === e.type) e.stackItem.meta.set(META, carry.m);
+    if (popping && carry && carry.type === e.type && carry.tr === e.changedParentTypes) e.stackItem.meta.set(META, carry.m);
     carry = null;
-    added = popping ? { stackItem: e.stackItem, type: e.type } : null;
+    added = popping ? { stackItem: e.stackItem, type: e.type, tr: e.changedParentTypes } : null;
   });
   um.on('stack-item-popped', (e) => {
     const a = added;
@@ -72,8 +76,8 @@ function hook(um: UM): void {
     // the step on the other stack is this one's reverse: it carries the record on (added before this event on a bare
     // undo; after it, once the outer transaction ends, on a wrapped one)
     const type = e.type === 'undo' ? 'redo' : 'undo';
-    if (a && a.type === type) a.stackItem.meta.set(META, m);
-    else carry = { m, type };
+    if (a && a.type === type && a.tr === e.changedParentTypes) a.stackItem.meta.set(META, m);
+    else carry = { m, type, tr: e.changedParentTypes };
   });
 }
 

@@ -12,7 +12,7 @@ import { createChapterEditor } from '../src/editor/createEditor';
 import { applyRemoteUpdate } from '../src/editor/rescueCore';
 import type { RescueReport } from '../src/editor/rescueEditor';
 import { ANCHORS, anchorMap, anchorsOnly, deleteAnchors, encodeAnchors, placedRange, readAnchor, resolveAnchors, writeAnchor, type AnchorEntry } from '../src/revision/anchors';
-import { acceptSuggestions, placeInEditor, yPlaceOf } from '../src/revision/accept';
+import { acceptSuggestions, placeInEditor, revisionStepNext, yPlaceOf } from '../src/revision/accept';
 import { UNDO_META } from '../src/revision/ride';
 import { placedSuggestions } from '../src/revision/plugin';
 import { writeRawRevisions } from '../src/revision/model';
@@ -1640,6 +1640,81 @@ describe('undo: undo and redo put a suggestion back on the words they bring back
       expect(docText(w.t1.ed), `${s}: the words back`).toBe(before);
       w.placedInBoth('s');
     }
+  });
+
+  /** The records in a tab's section, by id. */
+  const ids = (t: Chapter) => t.raw().map((r) => r.id as string).sort();
+  /** Undo / redo in tab 1, tab 2 checked after every message, then the text and the records in both tabs. */
+  const walk = async (w: Awaited<ReturnType<typeof twoTabs>>, steps: readonly { s: 'undo' | 'redo'; text: string; recs: string[]; next?: 'undo' | 'redo' }[]) => {
+    for (const [i, { s, text, recs, next }] of steps.entries()) {
+      const name = `${s} #${i + 1}`;
+      if (next) expect(revisionStepNext(w.t1.ed, next), `${name}: an Accept next on ${next}`).toBe(true);
+      step(w.t1.ed, s);
+      await tick();
+      w.check(`${name}, tab 1`);
+      await w.drain(name);
+      for (const t of [w.t1, w.t2]) {
+        expect(docText(t.ed), `${name}: the text`).toBe(text);
+        expect(ids(t), `${name}: the records`).toEqual(recs);
+      }
+      for (const id of recs) w.placedInBoth(id);
+    }
+  };
+
+  it('accept.undo.after-a-letter, two tabs: Accept, a letter in its own step, then undo, undo, redo, redo: the record back after the second undo, the Accept next on redo, the record taken again after the last redo', async () => {
+    const w = await twoTabs(OPT, { spines: true });
+    await w.suggest('s', w.t1, nth(w.t1.ed, 'said', 1), nth(w.t1.ed, 'said', 1, 4), onB);
+    w.placedInBoth('s');
+    const um = undoManager(w.t1.ed)!;
+    const before = docText(w.t1.ed);
+    um.stopCapturing();
+    expect(acceptSuggestions(w.t1.ed, w.t1.spine, w.t1.sec, null)).toEqual({ accepted: 1, detached: 0 });
+    await tick();
+    w.check('Accept, tab 1');
+    await w.drain('Accept');
+    um.stopCapturing();
+    const accepted = docText(w.t1.ed);
+    sel(w.t1.ed, w.t1.ed.state.doc.content.size - 1);
+    await type(w.t1.ed, 'Z');
+    w.check('the letter, tab 1');
+    await w.drain('the letter');
+    um.stopCapturing();
+    const typed = docText(w.t1.ed);
+    expect(typed, 'the letter typed').toBe(accepted + 'Z');
+    expect(ids(w.t2), 'the record taken').toEqual([]);
+    await walk(w, [
+      { s: 'undo', text: accepted, recs: [] },
+      { s: 'undo', text: before, recs: ['s'], next: 'undo' },
+      { s: 'redo', text: accepted, recs: [], next: 'redo' },
+      { s: 'redo', text: typed, recs: [] },
+    ]);
+  });
+
+  it('accept.undo.two-accepts, two tabs: two Accepts in a row, undone and redone: each record back after its own undo and taken again after its own redo', async () => {
+    const w = await twoTabs(OPT, { spines: true });
+    await w.suggest('s', w.t1, nth(w.t1.ed, 'said', 1), nth(w.t1.ed, 'said', 1, 4), onB);
+    await w.suggest('t', w.t1, nth(w.t1.ed, 'Closing', 0), nth(w.t1.ed, 'Closing', 0, 7), () => true);
+    w.placedInBoth('s');
+    w.placedInBoth('t');
+    const um = undoManager(w.t1.ed)!;
+    const before = docText(w.t1.ed);
+    const texts: string[] = [];
+    for (const id of ['s', 't']) {
+      um.stopCapturing();
+      expect(acceptSuggestions(w.t1.ed, w.t1.spine, w.t1.sec, [id]), id).toEqual({ accepted: 1, detached: 0 });
+      await tick();
+      w.check(`Accept ${id}, tab 1`);
+      await w.drain(`Accept ${id}`);
+      texts.push(docText(w.t1.ed));
+    }
+    um.stopCapturing();
+    expect(ids(w.t2), 'both records taken').toEqual([]);
+    await walk(w, [
+      { s: 'undo', text: texts[0], recs: ['t'], next: 'undo' },
+      { s: 'undo', text: before, recs: ['s', 't'], next: 'undo' },
+      { s: 'redo', text: texts[0], recs: ['t'], next: 'redo' },
+      { s: 'redo', text: texts[1], recs: [], next: 'redo' },
+    ]);
   });
 
   it.each(ops)('%s, undo.reload: tab 1 rebuilt from its encoded state (no `redone`) after the undo: drawn on its words', async (_n, op) => {
