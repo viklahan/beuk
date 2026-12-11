@@ -21,8 +21,8 @@ import { plainBetween, type YPlace } from './suggest';
    this tab's own steps since the last write, and its anchors are written again only where they now resolve elsewhere.
    The correction reaches every other tab in the same update as the text (test/revision-suggest-anchors.test.ts).
 
-   - Placed, for now: the record's anchor entry in the body exists and is not detached (Task 4 gates on the spine's
-     `place` and `rev`). `rev` is kept from the entry.
+   - Placed, for now: a record of the section (the editor's store) whose anchor entry in the body exists and is not
+     detached (Task 4 gates on the spine's `place` and `rev`). `rev` is kept from the entry.
    - Each end is mapped with the same side as it is encoded, so typing beside a suggestion agrees with its anchors and
      writes nothing: `from` right-biased, `to` left-biased; a point right-biased, except one at a paragraph's or the
      chapter's end, anchored on the character before it (assoc < 0), which is left-biased (letters typed there land
@@ -130,13 +130,19 @@ export function installAnchorRide(editor: Editor): () => void {
   let held: { start: PMNode; ranges: Map<string, Held> } | null = null;
 
   const heldAt = (start: PMNode): Map<string, Held> => {
-    // Yjs still holds `start` here: the binding has not written since the mapping started (or this is held)
+    // Yjs still holds `start` here: the binding has not written since the mapping started (or this is held). The ids
+    // are the section's records (the editor's store), each entry got by its id: the anchor map is never walked
     const place = placeOf(binding);
     const out = new Map<string, Held>();
-    for (const [id, e] of anchorMap(body)) {
+    const view = binding.prosemirrorView;
+    const store = view ? editorialPluginKey.getState(view.state)?.store : null;
+    if (!store) return out;
+    for (const rec of store.read()) {
+      if (typeof rec.id !== 'string') continue;
+      const e = readAnchor(body, rec.id);
       if (!e || 'detached' in e) continue;
       const r = resolveAnchors(place, start, e);
-      if (r) out.set(id, { ...r, e });
+      if (r) out.set(rec.id, { ...r, e });
     }
     return out;
   };

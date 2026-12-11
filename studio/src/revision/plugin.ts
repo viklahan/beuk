@@ -9,8 +9,7 @@ import { toBook } from '../editor/bridge';
 import { anchorMap, readAnchor } from './anchors';
 import { REVISION_PASS_META, resolveAnchor, type AuthorComment, type TextSuggestion } from './model';
 import { revisionStepNext, yPlaceOf } from './accept';
-import { contextsOwed, oweContexts, placedEdit, recordEdits, resolveRecords, shrinkLast, type LastSuggestion, type SuggestStore } from './record';
-import { followByText, wholeBlocks } from './follow';
+import { placedEdit, recordEdits, resolveRecords, shrinkLast, type LastSuggestion, type SuggestStore } from './record';
 import { changesWords, diffEdit, editsOf, type Edit } from './suggest';
 import type { WriteMode } from './state';
 
@@ -71,9 +70,6 @@ export const editorialDecoStats = { builds: 0 };
 /** Suggestions placed: `full` counts the times every one was placed again (the chapter from Yjs, the mode), `one` the
  *  single records placed again because that record changed (revision-suggest-cost reads it). */
 export const suggestDecoStats = { full: 0, one: 0 };
-/** BEUK:suggest, re-check 8: the pause in typing after which a tab writes the new context of the suggestions whose
- *  words its own editor followed (typing nearby). Until then the other tabs wait for it (pending); this one draws them. */
-export const SUGGEST_CONTEXT_PAUSE_MS = 300;
 
 export function syncEditorialEditor(editor: Editor, cfg: EditorialPluginConfig): void {
   if (editor.isDestroyed) return;
@@ -100,7 +96,6 @@ export function editorialRevisionPlugin(): Plugin<EditorialPluginConfig> {
     const res = recordEdits(state.doc, state.schema, place, cfg.store, edits, last, backward);
     if (!res) return false;
     const doc = state.doc;
-    if (composeBase) composedIds.add(res.id);
     last = { id: res.id, ...placedNow(state, res.id, cfg.store) };
     const { onFocusItem } = cfg;
     later(() => {
@@ -118,10 +113,6 @@ export function editorialRevisionPlugin(): Plugin<EditorialPluginConfig> {
    *  device's (they arrive with their provider's origin). Made when a composition starts, before the binding writes its
    *  first interim words (the binding writes in its view update, after the filter). */
   let composeUndo: Y.UndoManager | null = null;
-  /** Suggestions made while an IME composed (a tool's edit meanwhile): their context was read with the interim letters
-   *  in it, which the composition's end takes back (this editor's own undo of its own letters only). This tab vouches
-   *  for them, and writes their context anew (re-check 8, record.ts oweContexts). */
-  let composedIds = new Set<string>();
   const dropComposeUndo = () => {
     composeUndo?.destroy();
     composeUndo = null;
@@ -142,10 +133,6 @@ export function editorialRevisionPlugin(): Plugin<EditorialPluginConfig> {
     const um = composeUndo;
     composeUndo = null;
     const cfg = editorialPluginKey.getState(v.state);
-    const made = composedIds;
-    composedIds = new Set();
-    const madePlace = yPlaceOf(v.state);
-    if (made.size && madePlace && cfg?.store) oweContexts(madePlace, cfg.store, made);
     const cur = v.state.doc;
     if (um) {
       try {
@@ -374,57 +361,13 @@ type SugState = {
   unplaced: Map<string, string>;
   /** Records a local edit touched: taken off the page until they are placed again from Yjs (the next turn). */
   stale: boolean;
-  /** Records an edit in this editor touched and that have not been placed since: if their positions are lost, this
-   *  tab made the loss, and decides it (record.ts resolveRecords). A loss from another tab is decided there. */
-  lost: ReadonlySet<string>;
-  /** Records an edit in this editor touched whose words it can still name: the edit replaced their paragraph whole
-   *  (applyTextEdit) and they lie in what it left unchanged (follow.ts). Their place in the page now, carried through
-   *  later edits here, until they are placed again; resolveRecords follows them there (re-check 6). Never drawn. */
-  follow: ReadonlyMap<string, { from: number; to: number }>;
-  /** Records whose words an edit in this editor deleted, by its own mapping, and that it could not follow: detached
-   *  on the next turn even when their Yjs positions still read as their words, and never placed meanwhile
-   *  (re-check 7). The binding writes a changed paragraph to Yjs by its own difference of the old and new text (a
-   *  common start and end), so a sentence moved inside its paragraph by one drop leaves the items of its words
-   *  under the same words of the sentence it passed; only the mapping of the edit knows. Cleared by any change
-   *  from Yjs (an undo of an Accept brings a record back). */
-  cut: ReadonlySet<string>;
 };
-const without = (lost: ReadonlySet<string>, placed: ReadonlyMap<string, unknown>): ReadonlySet<string> => {
-  if (!lost.size) return lost;
-  const out = new Set([...lost].filter((id) => !placed.has(id)));
-  return out.size === lost.size ? lost : out;
-};
-const notPlaced = <T,>(follow: ReadonlyMap<string, T>, placed: ReadonlyMap<string, unknown>): ReadonlyMap<string, T> => {
-  if (!follow.size || ![...follow.keys()].some((id) => placed.has(id))) return follow;
-  return new Map([...follow].filter(([id]) => !placed.has(id)));
-};
-const NO_FOLLOW: ReadonlyMap<string, { from: number; to: number }> = new Map();
-const NO_CUT: ReadonlySet<string> = new Set();
-/** The suggestions an edit in this editor touched and that are not placed since (BEUK:suggest; for Accept). */
-export function lostSuggestions(state: EditorState): ReadonlySet<string> {
-  return sugDecoKey.getState(state)?.lost ?? new Set();
-}
 
 const sugDecoKey = new PluginKey<SugState>('beukSuggestDecorations');
 
 /** Where each suggestion is drawn now (the interface's order and Jump; absent: detached). */
 export function placedSuggestions(state: EditorState): ReadonlyMap<string, { from: number; to: number }> {
   return sugDecoKey.getState(state)?.placed ?? new Map();
-}
-
-/** Where this editor can follow each suggestion's own words: the drawn ones, and the ones an edit here touched but
- *  left in an unchanged part of their paragraph (`follow`). resolveRecords' hints (BEUK:suggest, re-checks 4 and 6). */
-/** The suggestions whose words an edit in this editor deleted and could not follow (BEUK:suggest re-check 7; for
- *  Accept): detached, whatever their positions read. */
-export function cutSuggestions(state: EditorState): ReadonlySet<string> {
-  return sugDecoKey.getState(state)?.cut ?? NO_CUT;
-}
-
-export function followedSuggestions(state: EditorState): ReadonlyMap<string, { from: number; to: number }> {
-  const s = sugDecoKey.getState(state);
-  if (!s) return new Map();
-  if (!s.follow.size) return s.placed;
-  return new Map<string, { from: number; to: number }>([...s.follow, ...s.placed]);
 }
 
 /** What a suggestion is drawn from, as a key: its spine record (with `rev` and `place`) and its anchor entry in the
@@ -544,7 +487,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
   /** Place every record again (the chapter from Yjs, the plugin's first config). */
   // the Yjs binding is read from the state before the transaction: in the state being built, the ySync plugin's field
   // (a later plugin) is not set yet. It is one object for the editor's life, its mapping already current.
-  const full = (state: EditorState, cfg: EditorialPluginConfig, old: EditorState, lost: ReadonlySet<string>, follow: SugState['follow'], cut: ReadonlySet<string>): SugState => {
+  const full = (state: EditorState, cfg: EditorialPluginConfig, old: EditorState): SugState => {
     suggestDecoStats.full += 1;
     const place = yPlaceOf(state) ?? yPlaceOf(old);
     const decos: Decoration[] = [];
@@ -561,7 +504,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
       placed.set(r.id, { from: p.from, to: p.to, key: recKey(r, active, place?.ydoc) });
       decos.push(...decosFor(state, r, p.from, p.to, active, cfg.onFocusItem));
     }
-    return { set: decos.length ? DecorationSet.create(state.doc, decos) : DecorationSet.empty, placed, unplaced, stale: false, lost: without(lost, placed), follow: notPlaced(follow, placed), cut };
+    return { set: decos.length ? DecorationSet.create(state.doc, decos) : DecorationSet.empty, placed, unplaced, stale: false };
   };
 
   /** The ranges `tr` changed, in its new document. */
@@ -585,7 +528,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
   return new Plugin<SugState>({
     key: sugDecoKey,
     state: {
-      init: () => ({ set: DecorationSet.empty, placed: new Map(), unplaced: new Map(), stale: false, lost: new Set<string>(), follow: NO_FOLLOW, cut: NO_CUT }),
+      init: () => ({ set: DecorationSet.empty, placed: new Map(), unplaced: new Map(), stale: false }),
       apply(tr, prev, old, state) {
         const cfg = tr.getMeta(editorialPluginKey) as EditorialPluginConfig | undefined;
         let cur = prev;
@@ -597,69 +540,38 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
             // binding's map from Yjs to the page is not settled yet, and a suggestion placed here can differ from where
             // Accept places it (re-review R1: drawn nowhere, accepted). All are placed again on the next turn (view
             // update, before the page is painted), by the one function Accept uses.
-            // (the words this editor was following are no longer named by its own edit: the binding's map is new)
-            return { set: DecorationSet.empty, placed: new Map(), unplaced: new Map(), stale: true, lost: prev.lost, follow: NO_FOLLOW, cut: NO_CUT };
+            return { set: DecorationSet.empty, placed: new Map(), unplaced: new Map(), stale: true };
           }
           // a local edit (Write mode, an Accept, a composition): Yjs holds it only after this transaction (the binding
-          // writes it in its view update), so a suggestion the edit touched cannot be placed again here. Mapping it
-          // would be a guess the page draws and Accept never applies (review m4): it is taken off the page, and placed
-          // again from Yjs on the next turn (below, `stale`), the way Accept places it. One the edit did not touch only
-          // moves, which is what its positions say too.
+          // writes it in its view update, and the anchor ride re-points the anchors in that same write), so a
+          // suggestion the edit touched cannot be placed again here. Mapping it would be a guess the page draws and
+          // Accept never applies (review m4): it is taken off the page, and placed again from its anchors on the next
+          // turn (below, `stale`), the way Accept places it. One the edit did not touch only moves, which is what its
+          // anchors say too (the ride writes nothing for it).
           const changed = changedRanges(tr);
           const touched = (f: number, t: number) => changed.some(([a, b]) => a <= t && b >= f);
           let set = prev.set.map(tr.mapping, tr.doc);
           const placed = new Map<string, { from: number; to: number; key: string }>();
-          // only the suggestions this edit took off the page are placed again (re-check 3: one not placed is never
-          // retried on an edit; it lost its positions, and resolveRecords decides it once, below in the view)
           let stale = prev.stale;
-          let lost = prev.lost;
-          // re-check 6: a suggestion the edit touched is followed only by the exact difference of its paragraph before
-          // and after (follow.ts), never by a search; one it cannot be followed by is decided as lost
-          // (re-check 7: only for a transaction of whole-block replaces, as applyTextEdit makes; any other's mapping
-          // has already said what became of the words)
-          const follow = new Map<string, { from: number; to: number }>();
-          let whole: boolean | null = null;
-          let cut = prev.cut;
-          const carry = (id: string, p: { from: number; to: number }): boolean => {
+          for (const [id, p] of prev.placed) {
             const f = tr.mapping.mapResult(p.from, 1);
             const t = tr.mapping.mapResult(p.to, -1);
             const nf = f.pos;
             const nt = Math.max(f.pos, t.pos);
-            if (!f.deleted && !t.deleted && !touched(nf, nt)) return true;
-            const by = (whole ??= wholeBlocks(tr)) ? followByText(old.doc, tr.doc, p.from, p.to) : null;
-            if (by) follow.set(id, by);
-            else {
-              // its words deleted by this edit (a drop, a cut, a tool's replace it cannot follow): detached, even if
-              // the binding's own difference leaves Yjs items reading as its words elsewhere (re-check 7)
-              const words = p.to > p.from ? f.deleted || t.deleted : tr.mapping.mapResult(p.from).deletedAcross;
-              if (words) {
-                if (!cut.has(id)) cut = new Set([...cut, id]);
-              } else follow.set(id, { from: nf, to: nt }); // re-check 8: not deleted, only touched: its own words, by this mapping
-            }
-            if (!lost.has(id)) lost = new Set([...lost, id]);
-            return false;
-          };
-          for (const [id, p] of prev.follow) {
-            if (!carry(id, p)) continue;
-            const f = tr.mapping.map(p.from, 1);
-            follow.set(id, { from: f, to: Math.max(f, tr.mapping.map(p.to, -1)) });
-          }
-          for (const [id, p] of prev.placed) {
-            if (!carry(id, p)) {
+            if (f.deleted || t.deleted || touched(nf, nt)) {
               set = set.remove(set.find(undefined, undefined, (spec) => spec.sug === id));
               stale = true;
               continue;
             }
-            const nf = tr.mapping.map(p.from, 1);
-            placed.set(id, { from: nf, to: Math.max(nf, tr.mapping.map(p.to, -1)), key: p.key });
+            placed.set(id, { from: nf, to: nt, key: p.key });
           }
-          cur = { set, placed, unplaced: prev.unplaced, stale, lost, follow: follow.size ? follow : NO_FOLLOW, cut };
+          cur = { set, placed, unplaced: prev.unplaced, stale };
         }
         if (tr.getMeta(sugDecoKey) === 'place' && cur.stale) {
           // the next turn after a local edit: every suggestion not drawn is placed again from Yjs (after a change from
           // Yjs, none is drawn: all are placed again, as one full placing)
           const c = editorialPluginKey.getState(state) ?? EMPTY_CFG;
-          if (cur.placed.size === 0) return full(state, c, old, cur.lost, cur.follow, cur.cut);
+          if (cur.placed.size === 0) return full(state, c, old);
           const place = yPlaceOf(state);
           let set = cur.set;
           const placed = new Map(cur.placed);
@@ -677,7 +589,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
             placed.set(r.id, { from: p.from, to: p.to, key });
             set = set.add(state.doc, decosFor(state, r, p.from, p.to, active, c.onFocusItem));
           }
-          cur = { set, placed, unplaced, stale: false, lost: without(cur.lost, placed), follow: notPlaced(cur.follow, placed), cut: cur.cut };
+          cur = { set, placed, unplaced, stale: false };
         }
         // Task 4: another tab's anchor entries arrived (plugin view, below): the records whose entry changed are placed
         // again, as when the records change (the key holds the entry)
@@ -718,35 +630,18 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           placed.set(r.id, { from: p.from, to: p.to, key });
           set = set.add(state.doc, decosFor(state, r, p.from, p.to, active, told.onFocusItem));
         }
-        return { set, placed, unplaced, stale: cur.stale, lost: without(cur.lost, placed), follow: notPlaced(cur.follow, placed), cut: cur.cut };
+        return { set, placed, unplaced, stale: cur.stale };
       },
     },
     view(v0) {
-      // BEUK:suggest, re-check 3: a record that lost its positions is decided once (record.ts resolveRecords), when
-      // the editor first places it (a backup, a restore, a carry: positions this copy never held) and after the
-      // change that deleted its words (here or from another tab), on the next turn, when Yjs and the page agree.
-      // Never during a composition (its end is a change, and comes back here). While Suggest is held back the
-      // interface hands the editor no suggestions (model.ts useSectionEditorial), so nothing is decided or written.
-      // A record this editor has not decided before is decided in full (searched or detached) the first time; after
-      // that, a loss is decided here only when this editor's own edit made it (`lost`), and its words, when no edit
-      // here touched them, are followed by this editor's own mapping (`placed`: re-check 4, the paragraph join).
-      // A change written into this chapter's Yjs body by this tab but not through this editor (book-wide Find &
-      // Replace, Rename, a placement, the toolbar's undo of a closed chapter, the editor's own Undo: Yjs marks it
-      // `local`, and its origin is not the binding's) was made here: every lost record is decided here (re-check 5).
-      // A change from another tab is not local.
+      // BEUK:suggest (Task 4): the one search left, the first placing of records flagged for it (record.ts
+      // resolveRecords: `place` not 'anchors', no anchor entry here), runs when the editor first has them and after
+      // each change of the page or the records, on the next turn, when Yjs and the page agree. Never during a
+      // composition (its end is a change, and comes back here). While Suggest is held back the interface hands the
+      // editor no suggestions (model.ts useSectionEditorial), so nothing is placed or written. Everything else is the
+      // anchors' (ride.ts writes them in this tab's own changes; other tabs only read them): no context is compared,
+      // nothing waits for another tab, no timer runs.
       let queued = false;
-      let direct = false;
-      let watched: Y.Doc | null = null;
-      const onTr = (tr: Y.Transaction) => {
-        if (tr.local && tr.origin !== ySyncPluginKey) direct = true;
-      };
-      const watch = (v: EditorView) => {
-        const d = yPlaceOf(v.state)?.ydoc ?? null;
-        if (d === watched) return;
-        watched?.off('afterTransaction', onTr);
-        watched = d;
-        d?.on('afterTransaction', onTr);
-      };
       const resolveSoon = (v: EditorView) => {
         if (queued) return;
         queued = true;
@@ -758,29 +653,8 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           if (!c?.store || !place) return;
           const ids = new Set(c.revisions.filter((r) => !r.detached).map((r) => r.id));
           if (!ids.size) return;
-          direct = false;
-          // Task 4: the first placing only, of records flagged for it with no anchor entry here (record.ts)
           resolveRecords(v.state.doc, v.state.schema, place, c.store, ids);
-          // re-check 8: a new context this tab owes is written once typing pauses, not at each key
-          if (contextsOwed(place).size) owe(v);
         });
-      };
-      let timer: ReturnType<typeof setTimeout> | null = null;
-      /** Write the contexts this tab owes (resolveRecords: positions unchanged since this tab saw them agree with its
-       *  own mapping, its words still there; the context read where they stand now). */
-      const pay = (v: EditorView) => {
-        timer = null;
-        if (v.isDestroyed) return;
-        if (v.composing) return owe(v);
-        const c = editorialPluginKey.getState(v.state);
-        const place = yPlaceOf(v.state);
-        if (!c?.store || !place) return;
-        const ids = contextsOwed(place);
-        if (ids.size) resolveRecords(v.state.doc, v.state.schema, place, c.store, ids);
-      };
-      const owe = (v: EditorView) => {
-        if (timer !== null) clearTimeout(timer);
-        timer = setTimeout(() => pay(v), SUGGEST_CONTEXT_PAUSE_MS);
       };
       // Task 4: another tab's anchor entries arriving on their own (a record placed there, a grow's body half after its
       // spine half): the records are placed again. This tab's own writes come with its own record or text change.
@@ -801,28 +675,14 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
         anchorsOf = d;
         if (d) anchorMap(d).observe(onAnchors);
       };
-      watch(v0);
       watchAnchors(v0);
       resolveSoon(v0);
       return {
         destroy() {
-          watched?.off('afterTransaction', onTr);
-          watched = null;
           if (anchorsOf) anchorMap(anchorsOf).unobserve(onAnchors);
           anchorsOf = null;
-          if (timer !== null) clearTimeout(timer);
-          timer = null;
-          // the chapter is closing: what this tab owes is written now (a later mount of it here writes it otherwise)
-          try {
-            const c = editorialPluginKey.getState(v0.state);
-            const place = yPlaceOf(v0.state);
-            if (c?.store && place && contextsOwed(place).size) resolveRecords(v0.state.doc, v0.state.schema, place, c.store, contextsOwed(place));
-          } catch {
-            // the binding is gone already: the owed context stays owed
-          }
         },
         update(v, prevState) {
-          watch(v);
           watchAnchors(v);
           if (v.state.doc !== prevState.doc || editorialPluginKey.getState(v.state) !== editorialPluginKey.getState(prevState)) resolveSoon(v);
           // a local edit took suggestions off the page: place them again once Yjs holds the edit (the binding's own

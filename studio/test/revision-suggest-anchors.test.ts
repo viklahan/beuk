@@ -932,6 +932,11 @@ describe('ride.growth: typing right beside a suggestion writes no anchor', () =>
     writeAnchor(a.body, 's', { ...encodeAnchors(placeOf(a.ed), a.ed.state.doc, from, from + 5)!, rev: 1 });
     const end = posOf(a.ed, 'now.', 4);
     writeAnchor(a.body, 'p', { ...encodeAnchors(placeOf(a.ed), a.ed.state.doc, end, end)!, rev: 1 });
+    // their records in the section (Task 7: the ride holds the section's records and gets each one's entry by id; an
+    // entry no record names is never drawn, so it is not ridden)
+    const rec = (id: string, deleted: string) => ({ id, author: 'dev_a', createdAt: '2026-12-11T10:00:00.000Z', updatedAt: '2026-12-11T10:00:00.000Z', rev: 1, place: 'anchors', slice: null, deleted, context: { before: '', after: '' }, occ: null, marks: [] });
+    writeRawRevisions(a.spine, a.sec, (list) => [...list, rec('s', 'omega'), rec('p', '')]);
+    await tick();
     let writes = 0;
     anchorMap(a.body).observe((e, tr) => {
       if (tr.local) writes += e.keysChanged.size;

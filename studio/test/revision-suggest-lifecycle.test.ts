@@ -699,15 +699,18 @@ describe('a writer outside the editor rewrites the suggested words (re-check 5: 
     expect(back.text()).toContain(`Then: ${CORE}`);
   });
 
-  it('a followed record (joined) rewritten by Find & Replace: decided by the tab that wrote it (detached), and in a backup', async () => {
+  // Task 7: the join is followed by the ride (its anchors re-pointed in the join's own update), not by a `was` stack;
+  // and Find & Replace writes Yjs straight (no editor, no ride), so in the tab the record is unplaced, which the writer
+  // sees as detached (Task 4 ruling, N-class), and the backup's seal detaches it
+  it('a followed record (joined) rewritten by Find & Replace: unplaced in the tab (shown as detached), detached in a backup', async () => {
     const ydoc = bookWith(ONE);
     const ch = await suggested(ydoc);
     await join(ch);
-    expect(ch.raw()[0]!.was, 'followed').toBeTruthy();
+    expect(drawn(ch.ed), 'followed by the ride').toEqual(['smiled']);
     await pasteAfter(ch, 'chapter', 1);
     frRewrite(ydoc, 0);
     await settle();
-    expect(flags(ch), 'in the tab').toEqual([true]);
+    await shownDetached(ch, 'in the tab');
     cleanupChapters();
     const back = await opened(throughBackup(ydoc));
     expect(flags(back)).toEqual([true]);
@@ -877,7 +880,8 @@ describe('undo after more than one join (re-check 5: J3, J4)', () => {
    snippets, the starter bar...) replaces every changed paragraph whole, so the record's positions name a replaced
    block. The block search found a copy pasted into that paragraph. Now no search runs inside a session: the tab
    whose tool replaced the paragraph follows the suggestion by the exact difference between the old and the new
-   paragraph (their common start and end), or detaches it when it touches what changed; other tabs wait for that. */
+   paragraph (their common start and end), or detaches it when it touches what changed. Since Task 7 that is the
+   anchor ride (ride.ts, follow.ts followByText), in the tool's own update: other tabs only read the anchors. */
 /** The Find bar's single Replace (FindBar.tsx replaceOne): the n-th `word` of the chapter's text as `to`. */
 async function toolReplace(ch: Ch, word: string, n: number, to: string) {
   ch.setMode('write');
@@ -943,20 +947,19 @@ describe('a tool replaces the paragraph (re-check 6: R2)', () => {
   it('R2c: the Find bar replaces a word 18 characters away (inside its context), no copy: stays, accepted on its words', async () => {
     const ch = await suggested(bookWith(ONE));
     await toolReplace(ch, 'boy', 0, 'girl');
+    // followed by the paragraph's unchanged start (the ride's followByText): its anchors stay on its own words
     expect(flags(ch)).toEqual([false]);
-    // followed by the paragraph's unchanged start: its positions written again, the ones it left kept in `was`
-    expect(ch.raw()[0]!.was).toHaveLength(1);
     await appliesOn(ch, 0);
   });
 
-  // re-check 8: the tab that followed the words writes their context anew (with the follow; after typing, at the
-  // pause or when the chapter closes), so a backup's search, for positions the copy never held, finds them there
+  // Task 7: no context is written in session (the owed refresh and its pause are gone: the anchors place it); the
+  // copy's seal reads its context where it stands now (seal.ts), so the backup's first placing finds it there
   it('R2c, then a backup: found in the copy by its new context, accepted on its words', async () => {
     const ydoc = bookWith(ONE);
     const ch = await suggested(ydoc);
     await toolReplace(ch, 'boy', 0, 'girl');
     expect(flags(ch)).toEqual([false]);
-    expect(String((ch.raw()[0]!.context as Rec).after)).toContain('girl');
+    expect(String((ch.raw()[0]!.context as Rec).after), 'the live record: its context as recorded').toContain('boy');
     cleanupChapters();
     const back = await opened(throughBackup(ydoc));
     expect(flags(back)).toEqual([false]);
@@ -973,7 +976,8 @@ describe('a tool replaces the paragraph (re-check 6: R2)', () => {
     await tick();
     expect(flags(ch)).toEqual([false]);
     cleanupChapters();
-    expect(String((ch.raw()[0]!.context as Rec).after)).toContain('girl');
+    // Task 7: nothing written when the chapter closes (no owed context); the backup's seal reads it where it stands
+    expect(String((ch.raw()[0]!.context as Rec).after), 'the live record: its context as recorded').toContain('boy');
     const back = await opened(throughBackup(ydoc));
     expect(flags(back)).toEqual([false]);
     await appliesOn(back, 0);
@@ -1256,13 +1260,13 @@ describe('marks changed on the suggested words after the suggestion (re-check 7,
   });
 });
 
-/* BEUK:suggest, re-check 8 (2026-12-11): the check at the point of use. The Yjs binding writes a changed paragraph as
-   its own start/end difference of the text, so a sentence dragged inside its paragraph can leave a suggestion's Yjs
-   items under another sentence's words (the same ending: a dialogue tag). That binding is not ours to patch, so every
-   tab checks at the point of use: a record is drawn or accepted only where its words AND its whole stored context
-   stand, right now. Otherwise it waits (pending: not drawn, not accepted, not detached). The tab whose own editor
-   followed the words writes their new positions and context (at once when its mapping and Yjs disagree; after a
-   pause in typing when only the context changed), and the record is drawable again everywhere. */
+/* BEUK:suggest, re-check 8 (2026-12-11), as the anchors answer it (Task 7). The Yjs binding writes a changed paragraph
+   as its own start/end difference of the text, so a sentence dragged inside its paragraph can leave a suggestion's Yjs
+   items under another sentence's words (the same ending: a dialogue tag). Re-check 8 had every tab compare the
+   stored context at the point of use and wait (pending) until the tab that followed the words wrote it anew. Now the
+   tab whose editor made the change re-points the anchors in the same update as the text (ride.ts), so another tab
+   draws the suggestion on its own words from the message that brings the text, or nowhere; nothing waits, and no
+   context is written in session. */
 describe('a record is drawn and accepted only where its words and their whole context stand (re-check 8)', () => {
   const NL = String.fromCharCode(10);
   const OP = 'A: "Go home now," she said. B: "Stay here tonight," she said.';
@@ -1358,8 +1362,6 @@ describe('a record is drawn and accepted only where its words and their whole co
     };
     return { b, st, one, rest, bodies };
   }
-  /** Longer than the pause after which a tab that followed a suggestion's words writes their new context. */
-  const pause = () => new Promise<void>((r) => setTimeout(r, 450));
   /** Accept in `ch` refused: nothing accepted, not one word of the chapter changed. */
   function refuses(ch: Ch) {
     const before = ch.text();
@@ -1379,15 +1381,14 @@ describe('a record is drawn and accepted only where its words and their whole co
     expect(line(a)).toBe(AFTER_A);
     await settle();
     expect(marked(a)).toEqual([ON_B_DRAWN]);
-    // the body alone has arrived in B: the positions there read the A line's "said", whose context is not the record's
+    // the body alone has arrived in B: it brought the text and the dragging tab's re-pointed anchors in one update
+    // (Task 7: no longer "waits" for a context written later), so B draws it on the B line at once, never the A line
     expect(await one('A>B body')).toBe('A>B body');
     expect(line(b)).toBe(AFTER_A);
-    expect(marked(b)).toEqual([]);
-    refuses(b);
+    expect(marked(b)).toEqual([ON_B_DRAWN]);
     expect(flags(b)).toEqual([false]);
-    // and the rest: the dragging tab's own words, written by it
+    // and the rest (the spine: nothing for this record, no context written)
     await rest();
-    await pause();
     await settle();
     expect(flags(b)).toEqual([false]);
     expect(marked(b)).toEqual([ON_B_DRAWN]);
@@ -1474,7 +1475,9 @@ describe('a record is drawn and accepted only where its words and their whole co
     expect(line(a)).toBe(moved);
   });
 
-  it('typing near a suggestion in one tab: live there at once; the other tab waits, then draws it once that tab writes', async () => {
+  // Task 7: typing beside it moves no anchor and writes nothing (no owed context, no pause): the other tab draws it on
+  // its words from the first message on, and its record is never written in session
+  it('typing near a suggestion in one tab: drawn there at once, and in the other tab from the body alone; nothing written', async () => {
     const ydoc = bookWith(ONE);
     const a = await suggested(ydoc);
     const { b, st, bodies, rest } = await heldTab(ydoc);
@@ -1488,16 +1491,14 @@ describe('a record is drawn and accepted only where its words and their whole co
     await settle();
     // in the tab that typed: drawn on its words at once
     expect(drawn(a.ed)).toEqual(['smiled']);
-    // in the other tab, with the body alone: it waits (never drawn anywhere else), and Accept refuses
+    // in the other tab, with the body alone: drawn on its words
     expect(await bodies()).toBeGreaterThan(0);
     expect(b.text()).toContain('smiled at the big dog');
-    expect(drawn(b.ed)).toEqual([]);
-    refuses(b);
+    expect(drawn(b.ed)).toEqual(['smiled']);
     expect(flags(b)).toEqual([false]);
-    // the typing tab writes the new context after the pause
-    await pause();
-    await settle();
-    expect(a.raw()[0]!.context).not.toEqual(was);
+    // nothing to wait for: the record's context is as it was recorded, and no spine message was held
+    expect(a.raw()[0]!.context).toEqual(was);
+    expect(st.queue.filter((m) => m[0].includes('spine')), 'no spine write').toEqual([]);
     await rest();
     expect(drawn(b.ed)).toEqual(['smiled']);
     expect(acceptSuggestions(b.ed, b.spine, b.sec, null)).toEqual({ accepted: 1, detached: 0 });
@@ -1517,7 +1518,10 @@ describe('a record is drawn and accepted only where its words and their whole co
     expect(a.text()).toContain('old man XX at the big dog');
   });
 
-  it('a change written into Yjs by no editor (a server) inside the context: it waits, never placed elsewhere, not detached', async () => {
+  // Task 7: a writer with no editor does not move the anchors of words it leaves (y-prosemirror updates the fragment by
+  // its difference): the suggestion stays drawn on its own words, never elsewhere, and is accepted there (no longer
+  // "waits" for a context nobody writes)
+  it('a change written into Yjs by no editor (a server) inside the context: still on its own words, never elsewhere, not detached', async () => {
     const ydoc = bookWith(ONE);
     const a = await suggested(ydoc);
     // the server's copy of the body takes the change and sends it
@@ -1528,13 +1532,13 @@ describe('a record is drawn and accepted only where its words and their whole co
     srv.transact(() => prosemirrorToYXmlFragment(toDoc(ONE.replace('the dog', 'the cat')), srv.getXmlFragment(BODY_ROOT)));
     Y.applyUpdate(body, Y.encodeStateAsUpdate(srv, sv), 'remote');
     await settle();
-    await pause();
-    await settle();
     expect(a.text()).toContain('smiled at the cat');
     a.setMode('suggest');
     await tick();
-    expect(drawn(a.ed)).toEqual([]);
-    refuses(a);
+    expect(drawn(a.ed)).toEqual(['smiled']);
     expect(flags(a)).toEqual([false]);
+    expect(acceptSuggestions(a.ed, a.spine, a.sec, null)).toEqual({ accepted: 1, detached: 0 });
+    await settle();
+    expect(a.text()).toContain('old man XX at the cat');
   });
 });

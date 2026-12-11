@@ -22,10 +22,10 @@ describe('the bar: an unplaced suggestion is shown as detached, never waiting', 
   it("Accept's toast: the ones it could not place are told as detached, never as waiting", () => {
     const told: string[] = [];
     const toast = ((m: string) => told.push(m)) as unknown as Parameters<typeof acceptedToast>[0];
-    acceptedToast(toast, t as Parameters<typeof acceptedToast>[1], 'en', { accepted: 0, detached: 0, pending: 1 });
+    acceptedToast(toast, t as Parameters<typeof acceptedToast>[1], 'en', { accepted: 0, detached: 0, unplaced: 1 });
     expect(told).toEqual(['next.rev.detached']);
     told.length = 0;
-    acceptedToast(toast, t as Parameters<typeof acceptedToast>[1], 'en', { accepted: 1, detached: 1, pending: 2 });
+    acceptedToast(toast, t as Parameters<typeof acceptedToast>[1], 'en', { accepted: 1, detached: 1, unplaced: 2 });
     expect(told).toEqual(['next.rev.acceptedToast', 'next.rev.detached']);
   });
 

@@ -74,11 +74,11 @@ export function rejectedToast(
 }
 
 /** Accept's toast: how many were accepted, and a word when some could not be placed. Detached and unplaced (anchors
- *  that do not stand on its words: Accept's `pending`) are one state to the writer (design "Draw and Accept": "listed
+ *  that do not stand on its words: Accept's `unplaced`) are one state to the writer (design "Draw and Accept": "listed
  *  in the bar with its words, unplaced, to copy or reject"): both are told as detached. */
-export function acceptedToast(toast: ReturnType<typeof useToast>, t: (k: UiKey, v?: Record<string, string | number>) => string, lang: string, r: { accepted: number; detached: number; pending?: number }): void {
+export function acceptedToast(toast: ReturnType<typeof useToast>, t: (k: UiKey, v?: Record<string, string | number>) => string, lang: string, r: { accepted: number; detached: number; unplaced?: number }): void {
   if (r.accepted > 0) toast(t('next.rev.acceptedToast', { count: r.accepted, n: fmtNum(r.accepted, lang) }), 'Check');
-  if (r.detached + (r.pending ?? 0) > 0) toast(t('next.rev.detached'), 'Info');
+  if (r.detached + (r.unplaced ?? 0) > 0) toast(t('next.rev.detached'), 'Info');
 }
 
 /** Shown as detached: marked detached, or drawn nowhere by the open editor (`placed`: its placedSuggestions; null when

@@ -236,7 +236,7 @@ describe('a suggestion whose words were rewritten is detached, never moved onto 
     expect(t.a.revisions().map((s) => [s.original, listedDetached(s, placedSuggestions(t.a.ed.state))])).toEqual([['smiled', true]]);
     const res = acceptSuggestions(t.a.ed, t.a.spine, t.a.sec, null);
     expect(res.accepted).toBe(0);
-    expect(res.detached + (res.pending ?? 0), 'told as detached (acceptedToast)').toBe(1);
+    expect(res.detached + (res.unplaced ?? 0), 'told as detached (acceptedToast)').toBe(1);
     expect(t.a.text()).toBe(text);
   });
 

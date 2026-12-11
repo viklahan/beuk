@@ -167,29 +167,6 @@ function inContext(doc: PMNode, at: { from: number; to: number }, ctx: Ctx): boo
   return c.before === ctx.before && c.after === ctx.after;
 }
 
-/* BEUK:suggest, re-check 8 — the records whose new context this tab owes. When this tab's own editor follows a
-   record's words (its mapping, through its own edits) to where its positions say they are, but the text around them
-   changed (typing nearby), the new context is written after a pause (plugin.ts), not at each key. Meanwhile this tab
-   alone still places the record there: the words its own mapping followed, at positions it saw agree. Per body doc
-   (one chapter's words); keyed by the record's id, holding its positions as they were when this tab saw them agree. */
-const owedByDoc = new WeakMap<object, Map<string, string>>();
-function owedOf(place: YPlace): Map<string, string> {
-  let m = owedByDoc.get(place.ydoc);
-  if (!m) owedByDoc.set(place.ydoc, (m = new Map()));
-  return m;
-}
-const posKey = (r: Rec): string => JSON.stringify([r.from ?? null, r.to ?? null]);
-/** This tab vouches for the records `ids` as they stand now (plugin.ts: ones it made while an IME composed, whose
- *  context held the interim letters its own undo then took back): their context is owed, as above. */
-export function oweContexts(place: YPlace, store: SuggestStore, ids: ReadonlySet<string>): void {
-  const owed = owedOf(place);
-  for (const r of store.read()) if (typeof r.id === 'string' && ids.has(r.id) && r.detached !== true) owed.set(r.id, posKey(r));
-}
-/** The records whose new context this tab still owes for this chapter (plugin.ts writes them after the pause). */
-export function contextsOwed(place: YPlace): ReadonlySet<string> {
-  return new Set(owedOf(place).keys());
-}
-
 /** `r`'s range and slice where it is drawn or accepted in `doc` (null: not, now): only through its anchors and its own
  *  words (anchors.ts placedRange, the one gate; design "Draw and Accept"). Never a search: a record flagged for its
  *  first placing is placed by resolveRecords, once, which writes its anchors. */
@@ -200,60 +177,22 @@ export function placedEdit(doc: PMNode, schema: Schema, place: YPlace, r: Rec): 
   return slice ? { ...at, rescued: false, slice } : null;
 }
 
-/** A record's earlier positions, newest first (`was`; one object in a build of 2026-12-11): each time its words are
- *  followed to new positions, or its context is written anew, the ones it leaves are put first (with the context they
- *  had, since re-check 8), at most WAS_KEPT. An undo (of one change or of several at once) brings back the words and
- *  the context one of them names, and it is followed back there. */
-export const WAS_KEPT = 8;
-type PosSet = { from: unknown; to: unknown; blocks: unknown; context?: unknown };
-export function wasOf(r: Rec): PosSet[] {
-  const w = r.was;
-  const list = Array.isArray(w) ? w : w && typeof w === 'object' ? [w] : [];
-  return list.filter((x): x is PosSet => !!x && typeof x === 'object').slice(0, WAS_KEPT);
-}
-
-/** What a record's positions say now:
- *  - `live`: they hold its words in their whole stored context (re-check 8); or, `search` false, this editor's own
- *    mapping followed its words there (`hint`: drawn by this editor's own mapping);
- *  - `refresh`: they hold its words where this editor's own mapping followed them, but the text around changed (typing
- *    nearby): its new context is to be written (now, or after the pause: resolveRecords `refresh`);
- *  - `follow`: its own words followed to where they stand now: through this editor's own edit (`hint`; and, re-check
- *    8, whenever that mapping and the positions disagree, the mapping wins: the Yjs binding writes a changed paragraph
- *    as its own text difference and can leave the positions under other words), or back to earlier positions, `was[i]`,
- *    when an undo brought those words and that context back;
- *  - `move`: they were lost, and the search found its words once;
- *  - `pending` (re-check 8): they hold its words, but not in their stored context, and nothing here followed them:
- *    not drawn, not accepted, not detached; it waits for the tab whose editor followed them to write the new context
- *    (a copy taken meanwhile, `seal`, detaches it);
- *  - `detach`: lost and not found, or they hold other words.
- *  Null: nothing to decide (detached already, a record that does not read, a loss left to the tab that made it).
- *  `search` false: drawn or not only (never `follow`, `move`, `pending` or `detach`). */
-export type Resolution =
-  | { k: 'live' | 'move' | 'refresh'; at: Edit & Placed }
-  | { k: 'follow'; at: Edit & Placed; was: number | null }
-  | { k: 'detach' }
-  | { k: 'pending' }
-  | null;
-export type ResolveOpts = {
-  /** This editor's own edit deleted the words and could not follow them (plugin.ts `cut`, re-check 7): detached,
-   *  whatever its positions read now. */
-  cut?: boolean;
-  /** Where this editor's own mapping took the record's words through its local edits since they were placed (the
-   *  drawn ones, and the ones an edit here touched without deleting their words). */
-  hint?: { from: number; to: number } | null;
-  /** Whether a lost record is decided here (searched, or detached). False: the loss came from another tab, which
-   *  decides it and writes the outcome. Always decided anyway: positions this copy never held (searched), and words
-   *  deleted inside a block still there in a record never followed (detached: rule 1 of re-check 5). */
-  decide?: boolean;
-  /** A copy of the book is about to leave this doc (re-check 5): a held record that does not stand on its own words
-   *  in their context is detached here, never searched for; positions never held are left to the copy's own search. */
-  seal?: boolean;
-};
+/** Where a record stands in `doc`, for a carry (carry.ts: a split, a merge, a duplicate), never for drawing:
+ *  - `live`: placed by its anchors (a record with `place: 'anchors'`, or whose anchor entry is here: anchors.ts
+ *    placedRange, its own words or nothing; never searched for); or, a record of an older build that still holds spine
+ *    positions, its words where they say, in their whole stored context;
+ *  - `move`: positions this copy never held (carried, restored, copied: `place: 'search'`), found once by the unique
+ *    rule (suggest.ts placeSuggestion);
+ *  - `detach`: its own words deleted or rewritten where its spine positions stood, or not found.
+ *  Null: nothing to decide (detached already, a record that does not read) or, `seal`, positions never held (left to
+ *  the copy's own first placing). `search` false: `live` or null only. `seal`: a copy of the book is about to leave
+ *  this doc (re-check 5): a held record not on its own words in their context is detached, never searched for. */
+export type Resolution = { k: 'live' | 'move'; at: Edit & Placed } | { k: 'detach' } | null;
+export type ResolveOpts = { seal?: boolean };
 export function resolveOne(doc: PMNode, schema: Schema, place: YPlace, r: Rec, index?: () => PlainIndex, search = true, opts: ResolveOpts = {}): Resolution {
   if (r.detached === true || typeof r.deleted !== 'string') return null;
   const ctx = ctxOf(r.context);
   if (!ctx) return null;
-  if (opts.cut && search && !opts.seal) return { k: 'detach' };
   const slice = sliceFromJSON(schema, (r.slice ?? null) as never);
   if (!slice) return null;
   // Task 4: a record placed by its anchors (or one whose anchor entry is here) stands where they put its own words, or
@@ -265,45 +204,12 @@ export function resolveOne(doc: PMNode, schema: Schema, place: YPlace, r: Rec, i
   const rec = { deleted: r.deleted, context: ctx, occ: occFrom(r.occ) };
   const ends = endsOf(place, doc, r);
   const at = wordsAt(doc, ends, r.deleted);
-  // its own words, followed by this editor's mapping: never a search, so a copy anywhere never takes it (re-check 4,
-  // the paragraph join); and where the positions say otherwise, the mapping wins (re-check 8)
-  const h = opts.seal ? null : opts.hint;
-  if (h && h.from >= 0 && h.to >= h.from && h.to <= doc.content.size && plainBetween(doc, h.from, h.to) === r.deleted) {
-    const here = { from: h.from, to: h.to, rescued: false, slice };
-    if (at && at.from === h.from && at.to === h.to) return { k: inContext(doc, at, ctx) ? 'live' : 'refresh', at: here };
-    return search ? { k: 'follow', at: here, was: null } : { k: 'live', at: here };
-  }
-  if (at) {
-    const here = { ...at, rescued: false, slice };
-    if (inContext(doc, at, ctx)) return { k: 'live', at: here };
-    // this tab saw these positions agree with its own mapping, and owes the new context
-    if (owedOf(place).get(String(r.id)) === posKey(r)) return { k: 'refresh', at: here };
-  }
+  if (at && inContext(doc, at, ctx)) return { k: 'live', at: { ...at, rescued: false, slice } };
   if (!search) return null;
-  const was = wasOf(r);
-  for (let i = 0; i < was.length; i++) {
-    const back = wordsAt(doc, endsOf(place, doc, was[i] as Rec), r.deleted);
-    if (back && inContext(doc, back, ctxOf(was[i]!.context) ?? ctx)) return { k: 'follow', at: { ...back, rescued: false, slice }, was: i };
-  }
-  // its words where its positions say, the text around them not what it was, and nothing here followed them: it waits
-  // (another tab's edit, its new context not here yet; or a writer no editor follows). Never searched for, never
-  // detached here; a copy taken now cannot check it, so the seal detaches it
-  if (at) return opts.seal ? { k: 'detach' } : { k: 'pending' };
   const neverHeld = ends.from?.at === 'foreign' || ends.to?.at === 'foreign';
   if (neverHeld) {
     if (opts.seal) return null; // the copy's own first placing searches for it
-  } else if (opts.seal) {
-    return { k: 'detach' };
-  } else if (ends.from?.at === 'gone' || ends.to?.at === 'gone' || (ends.from?.at === 'live' && ends.to?.at === 'live')) {
-    // its own words deleted where they stood, in a paragraph still there (a rewrite, by the editor or straight into Yjs
-    // by Find & Replace, Rename, a placement: Yjs keeps the ends and the words between them differ, or the ends
-    // themselves are deleted): detached by whichever tab sees it, at once, never searched (re-check 5, rule 1). A join
-    // never does this (it deletes the joined paragraph). An undo of a join in another tab does, to a record that tab
-    // followed: such a record (one with `was`) is left to that tab, which follows it back; a copy taken meanwhile is
-    // sealed
-    if (!was.length) return { k: 'detach' };
-    if (opts.decide === false) return null;
-  } else if (opts.decide === false) return null;
+  } else return { k: 'detach' }; // held positions that no longer hold its words in their context: never searched for
   const p = placeSuggestion(doc, rec, ends, index, true);
   if (p) return { k: 'move', at: { ...p, slice } };
   return { k: 'detach' };

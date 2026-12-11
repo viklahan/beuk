@@ -92,10 +92,10 @@ export function revisionStepNext(editor: { state: EditorState } | null, which: '
 
 /* ---- Accept ---- */
 
-/** `detached`: marked detached (its anchor entry, or an older spine record). `pending` (present only when some are):
- *  placed nowhere now and not detached (its anchors or the record not all here, its words not the ones its anchors
- *  hold). Neither is ever applied. */
-export type AcceptResult = { accepted: number; detached: number; pending?: number };
+/** `detached`: marked detached (its anchor entry, or an older spine record). `unplaced` (present only when some are):
+ *  placed nowhere now and not marked detached (its anchors or the record not all here, its words not the ones its
+ *  anchors hold). Neither is ever applied; the writer is told both as detached (RevisionBar acceptedToast). */
+export type AcceptResult = { accepted: number; detached: number; unplaced?: number };
 
 /** Accept the suggestions `ids` (null: every one the section holds), in one transaction and one undo step. */
 export function acceptSuggestions(editor: Editor, ydoc: Y.Doc, sectionMap: Y.Map<unknown>, ids: readonly string[] | null): AcceptResult {
@@ -110,19 +110,19 @@ export function acceptSuggestions(editor: Editor, ydoc: Y.Doc, sectionMap: Y.Map
   const recs = readRawRevisions(sectionMap).filter((r) => typeof r.id === 'string' && (!want || want.has(r.id)));
   const edits: (Edit & { id: string })[] = [];
   let detached = 0;
-  let waiting = 0;
+  let unplaced = 0;
   for (const r of recs) {
     const p = placedEdit(state.doc, state.schema, place, r);
     if (!p) {
       const e = readAnchor(place.ydoc, String(r.id));
       if (r.detached === true || (e && 'detached' in e)) detached++;
-      else waiting++;
+      else unplaced++;
       continue;
     }
     // the words as typing them there now would give them (re-check 7, M1: marks the replaced words gained or lost)
     edits.push({ from: p.from, to: p.to, slice: restyled(state.doc, p.from, p.to, p.slice, r), id: String(r.id) });
   }
-  const waits = waiting ? { pending: waiting } : {};
+  const waits = unplaced ? { unplaced } : {};
   if (!edits.length) return { accepted: 0, detached, ...waits };
   const tr = state.tr;
   const done = applyEdits(tr, edits);
