@@ -11,7 +11,7 @@ import { LocaleProvider } from '../src/i18n/LocaleProvider';
 import { previewMounted, previewSafety } from '../src/preview/preview';
 import { addCommentReply, addSectionComment, buildAnchor, deleteSectionComment, readSectionRevisions, setCommentResolved } from '../src/revision/model';
 import { resetEditorialUi, setSuggestModeForTests, setWriteMode } from '../src/revision/state';
-import { styleStats } from '../src/style/session';
+import { styleEnter, styleStats } from '../src/style/session';
 import { fixtures } from './fixtures';
 
 /* Review I1, the part that ships (2026-12-10): a comment never changes the book's output, so writing one (add, reply,
@@ -113,6 +113,12 @@ describe('typing in Suggest mode rebuilds nothing and redraws nothing (BEUK:sugg
     const s = await open();
     await settle(800);
     expect(previewMounted()).toBe(true);
+    // the Style tab, opened once, then back to the words: the session (the preview built it already) watches the book
+    await act(async () => void fireEvent.click(document.getElementById('tabBtnType')!));
+    await settle(800);
+    expect(styleStats.builds, 'the session is built').toBeGreaterThan(0);
+    await act(async () => void fireEvent.click(document.getElementById('tabBtnContent')!));
+    await settle(400);
     act(() => setWriteMode('suggest'));
     await settle(200);
     const stored = s.text();
@@ -129,5 +135,11 @@ describe('typing in Suggest mode rebuilds nothing and redraws nothing (BEUK:sugg
     expect(s.text()).toBe(stored);
     expect(readSectionRevisions(s.sec)).toHaveLength(1);
     expect({ builds: t1.builds - t0.builds, patches: t1.patches - t0.patches, reads: t1.reads - t0.reads }).toEqual({ builds: 0, patches: 0, reads: 0 });
+    // the session's next read (the Style tab, the preview, an export) finds the book unchanged: no rebuild, no patch.
+    // Review fix pass: the counts above stay 0 even without the session's own guard (notesOnly), since nothing reads
+    // the session meanwhile; this read is where a missing guard shows (a full rebuild)
+    act(() => void styleEnter());
+    const t2 = snap();
+    expect({ builds: t2.builds - t1.builds, patches: t2.patches - t1.patches }).toEqual({ builds: 0, patches: 0 });
   });
 });

@@ -1,0 +1,179 @@
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import type { Editor } from '@tiptap/core';
+import { TextSelection } from '@tiptap/pm/state';
+import { acceptSuggestions } from '../src/revision/accept';
+import { cleanupChapters, key, mountChapter, tick, type } from './suggest-harness';
+import { stubLayout } from './caret-pair';
+
+/* Accept equivalence as a property (BEUK:suggest, review fix pass I2/m1, 2026-12-11). The design's promise: an edit
+   made in Write mode gives exactly the chapter that the same edit made in Suggest mode and then accepted gives (as the
+   stored text and as the ProseMirror document), and in Suggest mode the words do not move until Accept.
+   Here the documents and the edits are generated, from a seeded generator written for this test (mulberry32; no
+   dependency): paragraphs (a heading now and then) of words, some bold or em; an edit is a selection made before
+   anything changes (the same positions in both editors), then keys and typed letters one event at a time.
+   The seed is fresh each run (BEUK_PROP_SEED fixes it) and printed on a failure with the case's own seed, document
+   and edit, so a failure is reproduced exactly. The hand-written cases (revision-suggest-equivalence) stay as named
+   regressions. */
+
+beforeAll(stubLayout);
+afterEach(cleanupChapters);
+
+/** mulberry32: a small seeded generator (32-bit state), enough to spread cases; not for anything but tests. */
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+type Rng = () => number;
+const int = (r: Rng, lo: number, hi: number) => lo + Math.floor(r() * (hi - lo + 1));
+const pick = <T,>(r: Rng, xs: readonly T[]): T => xs[Math.floor(r() * xs.length)]!;
+
+const WORDS = ['the', 'harbour', 'boat', 'salt', 'road', 'old', 'man', 'smiled', 'at', 'a', 'dog', 'light', 'was', 'grey', 'and', 'we', 'left'] as const;
+const LETTERS = 'abcdefghijklmnopqrstuvwxyz ';
+
+function genDoc(r: Rng): string {
+  const blocks: string[] = [];
+  if (r() < 0.25) blocks.push('# ' + Array.from({ length: int(r, 1, 3) }, () => pick(r, WORDS)).join(' '));
+  const n = int(r, 2, 4);
+  for (let b = 0; b < n; b++) {
+    const words = Array.from({ length: int(r, 3, 8) }, () => {
+      const w = pick(r, WORDS);
+      const m = r();
+      return m < 0.12 ? `**${w}**` : m < 0.22 ? `*${w}*` : w;
+    });
+    words[0] = words[0]!.replace(/[a-z]/, (c) => c.toUpperCase());
+    blocks.push(words.join(' ') + '.');
+  }
+  return blocks.join('\n\n');
+}
+
+type Action = { k: 'type'; s: string } | { k: 'key'; name: 'Backspace' | 'Delete' | 'Enter' };
+type Edit = { from: number; to: number; actions: Action[]; label: string };
+
+/** Positions inside textblocks (a caret can be there), in document order. */
+function caretPlaces(ed: Editor): number[] {
+  const out: number[] = [];
+  ed.state.doc.descendants((node, pos) => {
+    if (!node.isTextblock) return true;
+    for (let i = 0; i <= node.content.size; i++) out.push(pos + 1 + i);
+    return false;
+  });
+  return out;
+}
+/** Starts of textblocks after the first (a Backspace there joins). */
+function blockStarts(ed: Editor): number[] {
+  const out: number[] = [];
+  ed.state.doc.descendants((node, pos) => {
+    if (node.isTextblock) out.push(pos + 1);
+    return !node.isTextblock;
+  });
+  return out.slice(1);
+}
+const word = (r: Rng) => Array.from({ length: int(r, 1, 4) }, () => LETTERS[int(r, 0, LETTERS.length - 1)]!).join('');
+
+function genEdit(r: Rng, ed: Editor): Edit {
+  const places = caretPlaces(ed);
+  const at = pick(r, places);
+  const range = () => {
+    const a = pick(r, places);
+    const b = pick(r, places);
+    return a <= b ? [a, b] : [b, a];
+  };
+  switch (int(r, 0, 7)) {
+    case 0: {
+      const s = word(r);
+      return { from: at, to: at, actions: [{ k: 'type', s }], label: `type "${s}" at ${at}` };
+    }
+    case 1: {
+      const [f, t] = range();
+      return { from: f!, to: t!, actions: [{ k: 'key', name: 'Backspace' }], label: `Backspace over ${f}-${t}` };
+    }
+    case 2: {
+      const [f, t] = range();
+      const s = word(r);
+      return { from: f!, to: t!, actions: [{ k: 'type', s }], label: `type "${s}" over ${f}-${t}` };
+    }
+    case 3:
+      return { from: at, to: at, actions: [{ k: 'key', name: 'Enter' }], label: `Enter at ${at}` };
+    case 4: {
+      const s = blockStarts(ed);
+      const p = s.length ? pick(r, s) : at;
+      return { from: p, to: p, actions: [{ k: 'key', name: 'Backspace' }], label: `Backspace at ${p}` };
+    }
+    case 5:
+      return { from: at, to: at, actions: [{ k: 'key', name: 'Delete' }], label: `Delete at ${at}` };
+    case 6: {
+      const s = word(r) + 'q';
+      return { from: at, to: at, actions: [{ k: 'type', s }, { k: 'key', name: 'Backspace' }], label: `type "${s}", Backspace at ${at}` };
+    }
+    default: {
+      const a = word(r);
+      const b = word(r);
+      return { from: at, to: at, actions: [{ k: 'type', s: a }, { k: 'key', name: 'Enter' }, { k: 'type', s: b }], label: `type "${a}", Enter, "${b}" at ${at}` };
+    }
+  }
+}
+
+async function run(ed: Editor, e: Edit): Promise<void> {
+  ed.view.dispatch(ed.state.tr.setSelection(TextSelection.create(ed.state.doc, e.from, e.to)));
+  for (const a of e.actions) {
+    if (a.k === 'type') await type(ed, a.s);
+    else await key(ed, a.name);
+  }
+  await tick();
+}
+
+const RUN_SEED = process.env.BEUK_PROP_SEED ? Number(process.env.BEUK_PROP_SEED) : (Math.random() * 2 ** 32) >>> 0;
+const CASES = Number(process.env.BEUK_PROP_CASES ?? 300);
+const BATCHES = 6;
+
+describe(`Accept gives what Write mode gives: generated cases (seed ${RUN_SEED})`, () => {
+  let made = 0;
+  let noChange = 0;
+  for (let b = 0; b < BATCHES; b++) {
+    it(`batch ${b + 1} of ${BATCHES}`, async () => {
+      const per = Math.ceil(CASES / BATCHES);
+      for (let i = b * per; i < Math.min(CASES, (b + 1) * per); i++) {
+        const caseSeed = (RUN_SEED + Math.imul(i, 0x9e3779b1)) >>> 0;
+        const r = mulberry32(caseSeed);
+        const text = genDoc(r);
+        const w = mountChapter(text);
+        const edit = genEdit(r, w.ed);
+        const where = `run seed ${RUN_SEED}, case ${i} (seed ${caseSeed}): ${edit.label} in ${JSON.stringify(text)}`;
+        await run(w.ed, edit);
+        const wantText = w.text();
+        const wantDoc = w.ed.state.doc.toJSON();
+        if (wantText === text) {
+          noChange++; // the edit changes nothing in Write mode (Backspace at the very start): nothing to compare
+          cleanupChapters();
+          continue;
+        }
+        const s = mountChapter(text);
+        s.setMode('suggest');
+        const stamp = s.stamp();
+        await run(s.ed, edit);
+        expect(s.text(), `${where}: the words stay until Accept`).toBe(text);
+        expect(s.stamp(), `${where}: not one Yjs change reached the chapter`).toBe(stamp);
+        expect(s.revisions().length, `${where}: recorded`).toBeGreaterThan(0);
+        const res = acceptSuggestions(s.ed, s.spine, s.sec, null);
+        expect(res.detached, `${where}: none detached`).toBe(0);
+        await tick();
+        expect(s.text(), `${where}: the stored text`).toBe(wantText);
+        expect(s.ed.state.doc.toJSON(), `${where}: the document`).toEqual(wantDoc);
+        expect(s.revisions(), `${where}: all accepted`).toHaveLength(0);
+        made++;
+        cleanupChapters();
+      }
+    }, 600_000);
+  }
+  it('compared enough cases', () => {
+    // an edit that changes nothing in Write mode is skipped, with its count; the rest must be most of them
+    expect(made + noChange).toBe(CASES);
+    expect(made, `seed ${RUN_SEED}: ${noChange} of ${CASES} changed nothing`).toBeGreaterThan(CASES * 0.8);
+  });
+});
