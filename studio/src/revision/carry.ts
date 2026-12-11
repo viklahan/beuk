@@ -2,7 +2,7 @@ import type * as Y from 'yjs';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { initProseMirrorDoc } from '@tiptap/y-tiptap';
 import { bookSchema, toDoc } from '@book/editor/index.js';
-import { placedEdit } from './record';
+import { resolveOne } from './record';
 import { contextAround, occFrom, occOf, placeSuggestion, plainBetween, plainIndex, sliceFromJSON, type Placed, type YPlace } from './suggest';
 
 /* BEUK:suggest — a chapter's suggestions through a split, a merge or a duplicate (design: "Splits, merges, old builds";
@@ -51,7 +51,11 @@ function chapterOf(text: string, body: ChapterBody): { doc: PMNode; place: YPlac
 
 /** `r` placed in the chapter as it was, as the editor places it (null: detached). */
 function placedIn(ch: { doc: PMNode; place: YPlace | null }, r: Rec): Placed | null {
-  if (ch.place) return placedEdit(ch.doc, ch.doc.type.schema, ch.place, r);
+  if (ch.place) {
+    // by its positions; one that lost them is searched for here, once (re-check 3), and carried only when found
+    const res = resolveOne(ch.doc, ch.doc.type.schema, ch.place, r);
+    return res && res.k !== 'detach' ? res.at : null;
+  }
   if (r.detached === true || typeof r.deleted !== 'string' || !isRec(r.context)) return null;
   if (!sliceFromJSON(ch.doc.type.schema, (r.slice ?? null) as never)) return null;
   const c = r.context;

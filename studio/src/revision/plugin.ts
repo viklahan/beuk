@@ -8,7 +8,7 @@ import { textOffsetToPos, toText } from '@book/editor/index.js';
 import { toBook } from '../editor/bridge';
 import { REVISION_PASS_META, resolveAnchor, type AuthorComment, type TextSuggestion } from './model';
 import { revisionStepNext, yPlaceOf } from './accept';
-import { placedEdit, recordEdits, shrinkLast, type LastSuggestion, type SuggestStore } from './record';
+import { placedEdit, recordEdits, resolveRecords, shrinkLast, type LastSuggestion, type SuggestStore } from './record';
 import { changesWords, diffEdit, editsOf, plainIndex, type Edit, type PlainIndex } from './suggest';
 import type { WriteMode } from './state';
 
@@ -549,7 +549,9 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           const touched = (f: number, t: number) => changed.some(([a, b]) => a <= t && b >= f);
           let set = prev.set.map(tr.mapping, tr.doc);
           const placed = new Map<string, { from: number; to: number; key: string }>();
-          let stale = prev.stale || prev.unplaced.size > 0;
+          // only the suggestions this edit took off the page are placed again (re-check 3: one not placed is never
+          // retried on an edit; it lost its positions, and resolveRecords decides it once, below in the view)
+          let stale = prev.stale;
           for (const [id, p] of prev.placed) {
             const f = tr.mapping.mapResult(p.from, 1);
             const t = tr.mapping.mapResult(p.to, -1);
@@ -609,7 +611,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           const key = recKey(r, active);
           const was = placed.get(r.id);
           if (was && was.key === key) continue;
-          // not placeable, and nothing it was decided from has changed: still not (a local edit retries it, `stale`)
+          // not placeable, and nothing it was decided from has changed: still not (resolveRecords writes its outcome)
           if (!was && cur.unplaced.get(r.id) === key) {
             unplaced.set(r.id, key);
             continue;
@@ -631,9 +633,30 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
         return { set, placed, unplaced, stale: cur.stale };
       },
     },
-    view() {
+    view(v0) {
+      // BEUK:suggest, re-check 3: a record that lost its positions is decided once (record.ts resolveRecords), when
+      // the editor first places it (a backup, a restore, a carry: positions this copy never held) and after the
+      // change that deleted its words (here or from another tab), on the next turn, when Yjs and the page agree.
+      // Never during a composition (its end is a change, and comes back here). While Suggest is held back the
+      // interface hands the editor no suggestions (model.ts useSectionEditorial), so nothing is decided or written.
+      let queued = false;
+      const resolveSoon = (v: EditorView) => {
+        if (queued) return;
+        queued = true;
+        queueMicrotask(() => {
+          queued = false;
+          if (v.isDestroyed || v.composing) return;
+          const c = editorialPluginKey.getState(v.state);
+          const place = yPlaceOf(v.state);
+          if (!c?.store || !place) return;
+          const ids = new Set(c.revisions.filter((r) => !r.detached).map((r) => r.id));
+          if (ids.size) resolveRecords(v.state.doc, v.state.schema, place, c.store, ids);
+        });
+      };
+      resolveSoon(v0);
       return {
-        update(v) {
+        update(v, prevState) {
+          if (v.state.doc !== prevState.doc || editorialPluginKey.getState(v.state) !== editorialPluginKey.getState(prevState)) resolveSoon(v);
           // a local edit took suggestions off the page: place them again once Yjs holds the edit (the binding's own
           // view update, this same turn), in a transaction of their own
           if (!sugDecoKey.getState(v.state)?.stale) return;

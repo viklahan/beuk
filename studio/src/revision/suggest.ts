@@ -319,12 +319,12 @@ function allIndexes(hay: string, needle: string): number[] {
 
 /** One end of a suggestion, as its relative position gives it in `doc` (BEUK:suggest, re-review R1, 2026-12-11):
  *  - `live`: it names words still there, at `pos`;
- *  - `gap`: it names words since deleted (a tombstone). Yjs knows where they were: the search for the suggestion is
- *    kept to `region`, the block they were in (or, when that block itself was replaced whole, the one block that took
- *    its place), never the rest of the chapter;
+ *  - `gap`: it names words whose whole block was replaced (another tab's tool rewriting the paragraph: the same words
+ *    written again as new items). The search is kept to `region`, the one block that took its place;
  *  - `foreign`: it names nothing this document ever held (a record carried from another copy of the chapter, or its
  *    positions cleared by a split, merge or duplicate): only then is the whole chapter searched;
- *  - null: it names a deletion that cannot be located (the block that replaced it is not one block): detached. */
+ *  - null: it names words deleted inside a block that is still there (rewritten, typed over: never searched for, see
+ *    below), or a block replaced by more or fewer than one block: detached. */
 export type End = { at: 'live'; pos: number } | { at: 'gap'; region: [number, number] } | { at: 'foreign' } | null;
 
 const sameId = (a: Y.ID | null, b: Y.ID): boolean => !!a && a.client === b.client && a.clock === b.clock;
@@ -372,12 +372,10 @@ export function endOf(place: YPlace, doc: PMNode, rel: RelPosJSON | null, block:
     const pi = (x.parent as Y.AbstractType<unknown>)._item;
     return pi === null || !pi.deleted;
   };
-  if (r.item && parentLive(it)) {
-    // words deleted inside a block still there: Yjs resolves the position to the gap they left, in that block
-    const p = absAt(place, r);
-    const region = p === null ? null : blockAround(doc, p);
-    return region ? { at: 'gap', region } : null;
-  }
+  // words deleted inside a block still there: the words it was made on were deleted or rewritten (here, or typed
+  // over in another tab). Nothing could tell them from a copy (re-check 3, S1: a copy pasted beside them, then
+  // they were rewritten: the one place left was the copy), so it is never searched for: detached.
+  if (r.item && parentLive(it)) return null;
   return blockEnd(place, doc, block); // its block was deleted: go by the block
 }
 
@@ -426,16 +424,19 @@ function blockEnd(place: YPlace, doc: PMNode, block: RelPosJSON | null): End {
  *  (`occ.n === 1`) AND its words with that whole context stand exactly once in the chapter now. A search cannot tell
  *  the suggested copy, rewritten, from another copy, so a record on repeated text, or without `occ`, is placed only by
  *  its own positions; a search for it is detached.
- *  A context shorter than CONTEXT_CHARS must reach the chapter's start or end. Null: detached. `index` is built only
- *  when a search runs. The decorations, Accept and the carry all place a suggestion here. */
+ *  A context shorter than CONTEXT_CHARS must reach the chapter's start or end. Null: not placed. `index` is built only
+ *  when a search runs. A place found by a search is `rescued`. `search` false: by its positions only, never a search
+ *  (re-check 3: a search runs only when a record loses its positions, once, and its outcome is written: record.ts
+ *  resolveRecords; the decorations, Accept and the merge rules place by positions alone). */
 export function placeSuggestion(
   doc: PMNode,
   rec: { deleted: string; context: SuggestContext; occ?: Occ | null },
   ends: { from: End; to: End } | null,
   index?: () => PlainIndex,
+  search = true,
 ): Placed | null {
   const idx = () => (index ? index() : plainIndex(doc));
-  if (!ends) return searchOnce(doc, rec, idx(), null);
+  if (!ends) return search ? searchOnce(doc, rec, idx(), null) : null;
   const { from, to } = ends;
   if (!from || !to) return null;
   if (from.at === 'live' && to.at === 'live') {
@@ -444,6 +445,7 @@ export function placeSuggestion(
     if (f >= 0 && t >= f && t <= doc.content.size && plainBetween(doc, f, t) === rec.deleted) return { from: f, to: t, rescued: false };
     return null;
   }
+  if (!search) return null;
   if (from.at === 'foreign' && to.at === 'foreign') return searchOnce(doc, rec, idx(), null);
   if (from.at === 'foreign' || to.at === 'foreign') return null; // half known: nothing to trust
   const regionOf = (e: { at: 'live'; pos: number } | { at: 'gap'; region: [number, number] }) => (e.at === 'gap' ? e.region : blockAround(doc, e.pos));

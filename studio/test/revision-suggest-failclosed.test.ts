@@ -167,7 +167,9 @@ describe('a refrain: rewriting the suggested copy never moves the suggestion to 
       const all = (exportBook(ydoc).sections as Rec[]).flatMap((s) => ((s.revisions as Rec[] | undefined) ?? []).map((r) => ({ s: String(s.id), r })));
       // a duplicate leaves the original's record as it was (still not placeable there); the copy's is the one carried
       const recs = op === 'duplicate' ? all.filter(({ s }) => s !== 'ch1') : all;
-      if (op === 'duplicate') expect(all.filter(({ s }) => s === 'ch1').map(({ r }) => r.detached === true), 'the original untouched').toEqual([false]);
+      // re-check 3: the editor wrote `detached` on the original's record when its words were rewritten (before the
+      // duplicate); the duplicate leaves it as it is
+      if (op === 'duplicate') expect(all.filter(({ s }) => s === 'ch1').map(({ r }) => r.detached === true), 'the original as the editor left it').toEqual([true]);
       expect(recs.length, op).toBeGreaterThan(0);
       expect(recs.every(({ r }) => r.detached === true), `${op}: ${JSON.stringify(recs.map(({ s, r }) => [s, r.detached]))}`).toBe(true);
     };

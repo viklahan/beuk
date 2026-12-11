@@ -3,13 +3,13 @@ import type { EditorState } from '@tiptap/pm/state';
 import { ySyncPluginKey } from '@tiptap/y-tiptap';
 import type * as Y from 'yjs';
 import { undoManager } from '../editor/insert';
-import { REVISION_PASS_META, readRawRevisions, restoreRevisions, takeRevisions } from './model';
-import { placedEdit } from './record';
+import { REVISION_PASS_META, readRawRevisions, restoreRevisions, takeRevisions, writeRawRevisions } from './model';
+import { placedEdit, resolveRecords } from './record';
 import { applyEdits, plainIndex, type Edit, type PlainIndex, type YPlace } from './suggest';
 
-/* BEUK:suggest — Accept and its Undo (design: "Accept"). Accept places each suggestion (its relative positions, checked
-   holding exactly its deleted words, else detached; only positions that name nothing are searched for, by its words
-   and whole context, once: suggest.ts placeSuggestion), then dispatches ONE real ProseMirror transaction that replaces
+/* BEUK:suggest — Accept and its Undo (design: "Accept"). Accept places each suggestion by its relative positions,
+   checked holding exactly its deleted words (one that lost them is first decided once, re-anchored or detached:
+   record.ts resolveRecords), then dispatches ONE real ProseMirror transaction that replaces
    each range with its slice, in document order, each mapped through the ones before (applyEdits): exactly the change
    the writer would have made in Write mode. The transaction goes into the editor's undo as its own step
    (stopCapturing either side), and the records it took are hung on that step: undoing it puts the words back (Yjs)
@@ -79,6 +79,9 @@ export function acceptSuggestions(editor: Editor, ydoc: Y.Doc, sectionMap: Y.Map
   const place = yPlaceOf(state);
   if (!place) return { accepted: 0, detached: 0 };
   const want = ids ? new Set(ids) : null;
+  // a record that lost its positions and has not been decided yet (the editor decides on its next turn) is decided
+  // now, the same way and once (record.ts resolveRecords): Accept never searches on its own
+  resolveRecords(state.doc, state.schema, place, { author: '', read: () => readRawRevisions(sectionMap), write: (fn) => writeRawRevisions(ydoc, sectionMap, fn) }, want);
   const recs = readRawRevisions(sectionMap).filter((r) => typeof r.id === 'string' && (!want || want.has(r.id)));
   let index: PlainIndex | null = null;
   const idx = () => (index ??= plainIndex(state.doc));
