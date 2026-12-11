@@ -17,10 +17,11 @@ were rewritten, by the writer (typing, Find & Replace, Rename) or in another tab
 words, to copy or reject, and cannot be accepted, even if the same words are typed again or pasted elsewhere
 later. It is never moved onto the same words somewhere else in the chapter. A suggestion on words that repeat (a refrain, a repeated line of a poem)
 keeps its place only in the chapter as you have it open: opening a backup, restoring from History, splitting,
-joining or duplicating the chapter, or another tab rewriting its paragraph shows it with its words, to copy or
+joining or duplicating the chapter, or another tab rewriting its words shows it with its words, to copy or
 reject, and it cannot be accepted. Joining a paragraph to the one before (Backspace at its start) keeps its
-suggestions on their words, and so does undoing the join. (Two narrow gaps remain, noted for the engineers in
-docs/ENGINEERING.md.)
+suggestions on their words, and so does undoing the join. A tool that rewrites other words of the paragraph (the
+Find bar's Replace, the toolbar) keeps its suggestions on their words too. (One narrow gap remains, noted for the
+engineers in docs/ENGINEERING.md.)
 
 While Suggest is on, the chapter's words change only by Accept, with one exception: an input method's interim
 letters (Japanese, Chinese, Korean and others) reach other tabs while they are being composed, and are taken back

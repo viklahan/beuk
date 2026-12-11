@@ -3710,22 +3710,26 @@ the re-review's R1: it fails closed). Each end is one of:
   A search could not tell them from a copy pasted beside them
   (re-check 3, S1);
 - a tombstone whose block was replaced whole (a tool's whole-paragraph
-  rewrite in another tab; its words' items are then collected): the
-  record's `blocks` (relative positions naming each end's block) find
-  the one live block whose right origin is the deleted block, the block
-  inserted where it stood, and the search is kept to it. Two such, none,
-  or no `blocks`: detached;
+  rewrite: `applyTextEdit`, used by the Find bar's Replace, the toolbar,
+  snippets and the starter bar; its words' items are then collected):
+  never searched for, not even in the block that took its place
+  (re-check 6, R2a: a copy pasted into that paragraph was the one match
+  there). The tab whose edit it was follows the words by the exact
+  difference of the paragraph ("Words followed", below); otherwise it
+  is detached. Another tab waits for that tab's write. (The record's
+  `blocks` still tell this case from a block with nothing in its place;
+  they no longer bound a search);
 - foreign (an id this copy never held: a record from another copy of the
   chapter, such as a backup opened, or positions a split, merge or
   duplicate cleared): the whole chapter is searched.
-Every search, the block search and the whole-chapter one, follows one
-rule (re-review C1, re-check 2): it looks for `deleted` with the whole
-stored context on both sides (a context shorter than 24 characters must
-reach the chapter's start or end), and places the record only when it
-was unique when recorded, widened or carried (`occ` `{ n }`, n === 1)
-AND that stands exactly once in the whole chapter now, inside the block
-when there is one. Anything else is detached; a record without `occ` is
-detached on any search. A search cannot tell the suggested copy,
+That whole-chapter search is the only search left (re-check 6), and it
+follows one rule (re-review C1, re-check 2): it looks for `deleted` with
+the whole stored context on both sides (a context shorter than 24
+characters must reach the chapter's start or end), and places the
+record only when it was unique when recorded, widened or carried (`occ`
+`{ n }`, n === 1) AND that stands exactly once in the whole chapter now.
+Anything else is detached; a record without `occ` is detached on any
+search. A search cannot tell the suggested copy,
 rewritten, from another copy: the earlier rules (the one match in the
 block; then the k-th of n) each sent a suggestion to another copy (a
 line of a stanza; two refrain paragraphs swapped before a backup). So a
@@ -3738,7 +3742,8 @@ Accept and the merge rules place by positions alone. The editor decides
 each shown record that lost them on its next turn after a change, or
 after a record change, or when it is first mounted: positions this copy
 never held (a backup, a History restore, `restoreSection` included, a
-carry) are searched for then, before the writer can edit. Never during
+carry) are searched for then, before the writer can edit; no other loss
+is ever searched for (re-check 6). Never during
 a composition. Accept decides any undecided record the same way before
 it places. Found: its new positions (`from`, `to`, `blocks`) are written
 and it is a positioned record again. Not found: `detached: true` is
@@ -3790,7 +3795,35 @@ search runs for a join: one keystroke that selects from the end of the
 paragraph before through the suggested word and types deletes the words
 and joins the paragraphs, and a copy in the paragraph before would be
 the one match in the joined block. That keystroke detaches it, here and
-in another tab. Then it dispatches a real
+in another tab.
+A tool's whole-paragraph replace (re-check 6, `follow.ts`):
+`applyTextEdit` replaces each changed paragraph with one step, so the
+editor's mapping sends every position inside it to its edge, and the
+binding may write it to Yjs as a new paragraph. The tab whose edit it
+was holds the paragraph before and after, and compares them: top-level
+blocks aligned by their common start and end (changed blocks paired one
+to one, else nothing), then the characters of the paired block the same
+way. A suggestion wholly inside the unchanged start or end is followed
+by offset arithmetic (its new positions written, the ones it left put in
+`was`); one touching the changed part is detached. Both readings
+(common start first, common end first) must put it in the same place,
+else it is detached ("smiled" becoming "smiled smiled" could be either
+word). Nothing is looked for, so a copy anywhere, in that paragraph or
+another, is never read. The same comparison runs for any edit in this
+editor that touches a suggestion; it is used only when the record's own
+positions no longer hold its words. Another tab writes nothing for such
+a loss and waits for this tab's write. Driven
+(`revision-suggest-lifecycle`, "a tool replaces the paragraph"): R2a and
+R2b both ways (a copy pasted into the paragraph, then the Find bar's
+Replace of the suggested word, or of the copy's), R2c (a word 18
+characters away: stays, drawn where Accept applies it), R2d (an
+insertion at the paragraph's start with a copy in it: stays), one edit
+over three paragraphs, a split by a tool (detached), the doubled word
+(detached; with one reading only, that test goes red). `applyTextEdit`
+itself is unchanged: making it emit minimal steps would let the
+editor's own mapping follow these words, but it touches every tool, undo
+granularity and the caret keeper (a decision for V).
+Accept dispatches a real
 `tr.replace(from, to, slice)` that the editor's Undo takes back, the
 record with it. Accept all is one transaction in document order: one
 Undo. Reject has an Undo toast; Reject all asks first
@@ -3902,21 +3935,27 @@ the widget-focus bug is fixed.
   stand more than once in the chapter (a refrain, a stanza's repeated
   line, a repeated sentence) are placed only by the record's positions.
   A backup round trip, a book imported, a split, merge or duplicate, a
-  split or merge undone, another tab's paragraph replace, or the
-  suggested words rewritten: detached, its words kept, never misplaced.
-  A loss of use, by design.
+  split or merge undone, a paragraph replace no editor followed (straight
+  into Yjs, or touching its words), or the suggested words rewritten:
+  detached, its words kept, never misplaced. A loss of use, by design. A
+  tool's replace of its paragraph that leaves its words unchanged, in
+  this tab or another, follows it by the paragraph's exact difference,
+  never a search (`revision-suggest-lifecycle`, "repeated text and a tool
+  replace in another tab").
 - **Retyping the same words detaches.** Words deleted inside a standing
   paragraph are never searched for, so rewriting a suggested word with
   the same word in Write mode detaches it (it was placed before).
-- **What remains of C1.** A search runs only when a record has lost its
-  positions and no editor has decided it yet, and it places only words
-  that stood once when recorded and stand once now. It can still take a
-  copy in two cases:
+- **What remains of C1.** A search runs only for positions a copy of the
+  chapter never held (a backup, a restore, a carry), and it places only
+  words that stood once when recorded and stand once now. It can still
+  take a copy in one case:
   - a copy made by something without the Suggest code (server write,
-    older build);
-  - one whole-paragraph replace (another tab's tool) that both rewrites
-    the suggested words and writes one identical copy of them into the
-    paragraph that replaces theirs.
+    older build).
+  The second case of re-checks 4 and 5 (one whole-paragraph replace that
+  both rewrites the suggested words and leaves one identical copy of
+  them in the paragraph that replaces theirs) is gone: no search runs
+  in the replacing block any more (re-check 6). It was reachable by an
+  ordinary tool in one tab, the Find bar's single Replace (R2a).
 - **A loss from another tab, of a kind rule 1 does not decide, waits.**
   Its paragraph deleted or replaced whole by another tab (or a server
   write, an older build) that writes no outcome: open tabs neither draw
@@ -3961,9 +4000,20 @@ the widget-focus bug is fixed.
   words and whole context stood, or stand, more than once (above); any
   record whose words were deleted inside a paragraph still there; one in a paragraph a
   split rewrote (a heading lifted into the title); every suggestion when
-  another tab writes the whole chapter anew (no block took a deleted
-  block's place alone); one whose block, replaced whole, has two blocks
-  inserted where it stood.
+  another tab writes the whole chapter anew straight into Yjs (no editor
+  followed the words); one whose block was replaced whole and that the
+  replacing tab could not follow (the change touched its words, its
+  paragraph became more or fewer paragraphs, the two readings disagree,
+  or the replace came from a writer with no editor on the chapter).
+- **A nearby edit, then a backup: detached in the copy.** A record's
+  `context` is read when it is made, widened or carried, not after
+  later edits. A word changed within 24 characters of a suggestion (by
+  hand, or by a tool and followed) leaves it live in the tab, but a
+  backup's search (positions that copy never held) looks for the old
+  context and detaches it (`revision-suggest-lifecycle`, "R2c, then a
+  backup", and the same edit typed by hand). Fail closed, a loss of use.
+  Not changed here; the seal could read `context` and `occ` again for
+  records standing on their words (a possible follow-up).
 - **A split, merge or duplicate undone** puts the records back as they
   were, positions included (`revision-suggest-chop`, `revision-chop`).
   A record whose positions are lost then is decided once, as above.
