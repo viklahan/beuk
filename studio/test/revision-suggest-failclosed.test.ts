@@ -243,7 +243,7 @@ describe('a suggestion whose words were rewritten is detached, never moved onto 
     expect(t.a.text()).toBe(next);
   });
 
-  it('another tab rewrites a word of its paragraph far from it (the paragraph replaced whole): found in that paragraph, drawn where Accept applies it', async () => {
+  it('another tab rewrites a word of its paragraph far from it (the paragraph replaced whole): followed by that tab (the unchanged start of the paragraph), drawn where Accept applies it', async () => {
     const LONG = 'The old man smiled at the dog and the boy, while far away along the quiet shore the boats came in.';
     const text = ['First para here.', LONG, 'Last para.'].join('\n\n');
     const t = twoTabs(text);
@@ -500,7 +500,7 @@ describe('one rule for every search: placed only when unique when recorded and u
       });
     }
 
-  it("a suggestion on words that stand once, another tab's tool replacing its paragraph: placed in the paragraph that took its place", async () => {
+  it("a suggestion on words that stand once, another tab's tool replacing its paragraph: followed by that tab (the paragraph's unchanged end), placed there", async () => {
     const t = twoTabs(ONE);
     t.a.setMode('suggest');
     sel(t.a.ed, nth(t.a.ed, 'smiled', 0), nth(t.a.ed, 'smiled', 0, 6));

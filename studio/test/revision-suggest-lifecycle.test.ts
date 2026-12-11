@@ -326,9 +326,10 @@ describe('two tabs at one loss: detached wins', () => {
     await tick();
     expect(flags(b)).toEqual([false]);
     held = true;
-    // B: a copy of the words elsewhere, then its paragraph replaced by a tool: two places, so B detaches
+    // B: a copy of the words elsewhere, then a tool rewrites the suggested words themselves (re-check 6: what changed
+    // touches them, so B cannot follow them, and nothing searches): B detaches
     await pasteAfter(b, 'chapter', 1);
-    applyTextEdit(b.ed, { text: editorText(b.ed).text.replace('First time:', 'The first time:'), start: 0, end: 0 });
+    applyTextEdit(b.ed, { text: editorText(b.ed).text.replace('smiled', 'beamed'), start: 0, end: 0 });
     await tick();
     await tick();
     expect(flags(b), 'B detached').toEqual([true]);
@@ -770,5 +771,142 @@ describe('undo after more than one join (re-check 5: J3, J4)', () => {
     expect(flags(a)).toEqual([false]);
     expect(flags(b)).toEqual([false]);
     await appliesOn(a, 0);
+  });
+});
+
+/* Re-check 6 (Important): residue 2 reached by an ordinary tool. applyTextEdit (the Find bar's Replace, the toolbar,
+   snippets, the starter bar...) replaces every changed paragraph whole, so the record's positions name a replaced
+   block. The block search found a copy pasted into that paragraph. Now no search runs inside a session: the tab
+   whose tool replaced the paragraph follows the suggestion by the exact difference between the old and the new
+   paragraph (their common start and end), or detaches it when it touches what changed; other tabs wait for that. */
+/** The Find bar's single Replace (FindBar.tsx replaceOne): the n-th `word` of the chapter's text as `to`. */
+async function toolReplace(ch: Ch, word: string, n: number, to: string) {
+  ch.setMode('write');
+  const text = editorText(ch.ed).text;
+  let i = -1;
+  for (let j = 0; j <= n; j++) i = text.indexOf(word, i + 1);
+  expect(i, `${word} #${n}`).toBeGreaterThanOrEqual(0);
+  const at = i + to.length;
+  applyTextEdit(ch.ed, { text: text.slice(0, i) + to + text.slice(i + word.length), start: at, end: at });
+  await settle();
+}
+/** A tool's edit of the chapter's whole text (applyTextEdit), from `edit`. */
+async function toolEdit(ch: Ch, edit: (text: string) => string) {
+  ch.setMode('write');
+  const next = edit(editorText(ch.ed).text);
+  applyTextEdit(ch.ed, { text: next, start: 0, end: 0 });
+  await settle();
+}
+
+describe('a tool replaces the paragraph (re-check 6: R2)', () => {
+  it('R2a: a copy pasted into the same paragraph, the Find bar replaces the original: detached, the copy untouched', async () => {
+    const ch = await suggested(bookWith(ONE));
+    await pasteAfter(ch, 'today', 0);
+    await toolReplace(ch, 'smiled', 0, 'beamed');
+    expect(flags(ch)).toEqual([true]);
+    await nothingApplies(ch);
+    expect(ch.text()).toContain(`Then: ${CORE}`);
+  });
+
+  it('R2a, the other way: the Find bar replaces the COPY\'s word: the suggestion follows its own words, accepted there', async () => {
+    const ch = await suggested(bookWith(ONE));
+    await pasteAfter(ch, 'today', 0);
+    await toolReplace(ch, 'smiled', 1, 'beamed');
+    expect(flags(ch)).toEqual([false]);
+    await appliesOn(ch, 0);
+  });
+
+  it('R2b: the same in another tab: detached in both, the copy untouched', async () => {
+    const ydoc = bookWith(ONE);
+    const a = await suggested(ydoc);
+    const b = await tabB(ydoc);
+    await pasteAfter(b, 'today', 0);
+    await toolReplace(b, 'smiled', 0, 'beamed');
+    await settle();
+    expect(flags(a)).toEqual([true]);
+    expect(flags(b)).toEqual([true]);
+    await nothingApplies(a);
+    expect(a.text()).toContain(`Then: ${CORE}`);
+  });
+
+  it('R2b, the other way: another tab replaces the copy\'s word: followed there, and on its own words here', async () => {
+    const ydoc = bookWith(ONE);
+    const a = await suggested(ydoc);
+    const b = await tabB(ydoc);
+    await pasteAfter(b, 'today', 0);
+    await toolReplace(b, 'smiled', 1, 'beamed');
+    await settle();
+    expect(flags(a)).toEqual([false]);
+    expect(flags(b)).toEqual([false]);
+    await appliesOn(a, 0);
+  });
+
+  it('R2c: the Find bar replaces a word 18 characters away (inside its context), no copy: stays, accepted on its words', async () => {
+    const ch = await suggested(bookWith(ONE));
+    await toolReplace(ch, 'boy', 0, 'girl');
+    expect(flags(ch)).toEqual([false]);
+    // followed by the paragraph's unchanged start: its positions written again, the ones it left kept in `was`
+    expect(ch.raw()[0]!.was).toHaveLength(1);
+    await appliesOn(ch, 0);
+  });
+
+  // its context is not read again when it is followed (nor when the same edit is typed by hand: the stored context
+  // then still reads the old word), so a backup's search, for positions the copy never held, does not find it
+  it('R2c, then a backup: detached in the copy, the same as the same edit typed by hand (fail closed)', async () => {
+    const ydoc = bookWith(ONE);
+    const ch = await suggested(ydoc);
+    await toolReplace(ch, 'boy', 0, 'girl');
+    expect(flags(ch)).toEqual([false]);
+    cleanupChapters();
+    const back = await opened(throughBackup(ydoc));
+    expect(flags(back)).toEqual([true]);
+    await nothingApplies(back);
+  });
+
+  it('the same edit typed by hand, then a backup: detached in the copy too (its context as it was made)', async () => {
+    const ydoc = bookWith(ONE);
+    const ch = await suggested(ydoc);
+    ch.setMode('write');
+    sel(ch.ed, nth(ch.ed, 'boy', 0), nth(ch.ed, 'boy', 0, 3));
+    await type(ch.ed, 'girl');
+    await tick();
+    await tick();
+    expect(flags(ch)).toEqual([false]);
+    cleanupChapters();
+    const back = await opened(throughBackup(ydoc));
+    expect(flags(back)).toEqual([true]);
+    await nothingApplies(back);
+  });
+
+  it('R2d: a tool inserts at the paragraph\'s start, a copy in the same paragraph: stays, accepted on its words', async () => {
+    const ch = await suggested(bookWith(ONE));
+    await pasteAfter(ch, 'today', 0);
+    await toolEdit(ch, (t) => t.replace('First time:', '(snippet) First time:'));
+    expect(flags(ch)).toEqual([false]);
+    await appliesOn(ch, 0);
+    expect(ch.text()).toContain(`Then: ${CORE}`);
+  });
+
+  it('one tool edit over three paragraphs (the first and last changed): the suggestion in the middle one stays', async () => {
+    const ch = await suggested(bookWith(ONE));
+    await toolEdit(ch, (t) => t.replace('Opening words', 'Starting words').replace('Closing words', 'Ending words'));
+    expect(ch.text()).toContain('Starting words');
+    expect(flags(ch)).toEqual([false]);
+    await appliesOn(ch, 0);
+  });
+
+  it('a tool writes the same word again beside it (which of the two it was cannot be read from the text): detached', async () => {
+    // the common start puts the new word after it, the common end before it: the two readings disagree (follow.ts)
+    const ch = await suggested(bookWith(ONE));
+    await toolEdit(ch, (t) => t.replace('man smiled', 'man smiled smiled'));
+    expect(flags(ch)).toEqual([true]);
+    await nothingApplies(ch);
+  });
+
+  it('a tool edit that splits its paragraph in two (the blocks do not pair): detached (fail closed)', async () => {
+    const ch = await suggested(bookWith(ONE));
+    await toolEdit(ch, (t) => t.replace('First time: ', 'First time:\n\n'));
+    expect(flags(ch)).toEqual([true]);
+    await nothingApplies(ch);
   });
 });

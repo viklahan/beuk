@@ -9,6 +9,7 @@ import { toBook } from '../editor/bridge';
 import { REVISION_PASS_META, resolveAnchor, type AuthorComment, type TextSuggestion } from './model';
 import { revisionStepNext, yPlaceOf } from './accept';
 import { placedEdit, recordEdits, resolveRecords, shrinkLast, type LastSuggestion, type SuggestStore } from './record';
+import { followByText } from './follow';
 import { changesWords, diffEdit, editsOf, plainIndex, type Edit, type PlainIndex } from './suggest';
 import type { WriteMode } from './state';
 
@@ -363,12 +364,21 @@ type SugState = {
   /** Records an edit in this editor touched and that have not been placed since: if their positions are lost, this
    *  tab made the loss, and decides it (record.ts resolveRecords). A loss from another tab is decided there. */
   lost: ReadonlySet<string>;
+  /** Records an edit in this editor touched whose words it can still name: the edit replaced their paragraph whole
+   *  (applyTextEdit) and they lie in what it left unchanged (follow.ts). Their place in the page now, carried through
+   *  later edits here, until they are placed again; resolveRecords follows them there (re-check 6). Never drawn. */
+  follow: ReadonlyMap<string, { from: number; to: number }>;
 };
 const without = (lost: ReadonlySet<string>, placed: ReadonlyMap<string, unknown>): ReadonlySet<string> => {
   if (!lost.size) return lost;
   const out = new Set([...lost].filter((id) => !placed.has(id)));
   return out.size === lost.size ? lost : out;
 };
+const notPlaced = <T,>(follow: ReadonlyMap<string, T>, placed: ReadonlyMap<string, unknown>): ReadonlyMap<string, T> => {
+  if (!follow.size || ![...follow.keys()].some((id) => placed.has(id))) return follow;
+  return new Map([...follow].filter(([id]) => !placed.has(id)));
+};
+const NO_FOLLOW: ReadonlyMap<string, { from: number; to: number }> = new Map();
 /** The suggestions an edit in this editor touched and that are not placed since (BEUK:suggest; for Accept). */
 export function lostSuggestions(state: EditorState): ReadonlySet<string> {
   return sugDecoKey.getState(state)?.lost ?? new Set();
@@ -379,6 +389,15 @@ const sugDecoKey = new PluginKey<SugState>('beukSuggestDecorations');
 /** Where each suggestion is drawn now (the interface's order and Jump; absent: detached). */
 export function placedSuggestions(state: EditorState): ReadonlyMap<string, { from: number; to: number }> {
   return sugDecoKey.getState(state)?.placed ?? new Map();
+}
+
+/** Where this editor can follow each suggestion's own words: the drawn ones, and the ones an edit here touched but
+ *  left in an unchanged part of their paragraph (`follow`). resolveRecords' hints (BEUK:suggest, re-checks 4 and 6). */
+export function followedSuggestions(state: EditorState): ReadonlyMap<string, { from: number; to: number }> {
+  const s = sugDecoKey.getState(state);
+  if (!s) return new Map();
+  if (!s.follow.size) return s.placed;
+  return new Map<string, { from: number; to: number }>([...s.follow, ...s.placed]);
 }
 
 const recKey = (r: TextSuggestion, active: boolean): string =>
@@ -496,7 +515,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
   /** Place every record again (the chapter from Yjs, the plugin's first config). */
   // the Yjs binding is read from the state before the transaction: in the state being built, the ySync plugin's field
   // (a later plugin) is not set yet. It is one object for the editor's life, its mapping already current.
-  const full = (state: EditorState, cfg: EditorialPluginConfig, old: EditorState, lost: ReadonlySet<string>): SugState => {
+  const full = (state: EditorState, cfg: EditorialPluginConfig, old: EditorState, lost: ReadonlySet<string>, follow: SugState['follow']): SugState => {
     suggestDecoStats.full += 1;
     const place = yPlaceOf(state) ?? yPlaceOf(old);
     const decos: Decoration[] = [];
@@ -514,7 +533,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
       placed.set(r.id, { from: p.from, to: p.to, key: recKey(r, active) });
       decos.push(...decosFor(state, r, p.from, p.to, active, cfg.onFocusItem));
     }
-    return { set: decos.length ? DecorationSet.create(state.doc, decos) : DecorationSet.empty, placed, unplaced, stale: false, lost: without(lost, placed) };
+    return { set: decos.length ? DecorationSet.create(state.doc, decos) : DecorationSet.empty, placed, unplaced, stale: false, lost: without(lost, placed), follow: notPlaced(follow, placed) };
   };
 
   /** The ranges `tr` changed, in its new document. */
@@ -538,7 +557,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
   return new Plugin<SugState>({
     key: sugDecoKey,
     state: {
-      init: () => ({ set: DecorationSet.empty, placed: new Map(), unplaced: new Map(), stale: false, lost: new Set<string>() }),
+      init: () => ({ set: DecorationSet.empty, placed: new Map(), unplaced: new Map(), stale: false, lost: new Set<string>(), follow: NO_FOLLOW }),
       apply(tr, prev, old, state) {
         const cfg = tr.getMeta(editorialPluginKey) as EditorialPluginConfig | undefined;
         let cur = prev;
@@ -550,7 +569,8 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
             // binding's map from Yjs to the page is not settled yet, and a suggestion placed here can differ from where
             // Accept places it (re-review R1: drawn nowhere, accepted). All are placed again on the next turn (view
             // update, before the page is painted), by the one function Accept uses.
-            return { set: DecorationSet.empty, placed: new Map(), unplaced: new Map(), stale: true, lost: prev.lost };
+            // (the words this editor was following are no longer named by its own edit: the binding's map is new)
+            return { set: DecorationSet.empty, placed: new Map(), unplaced: new Map(), stale: true, lost: prev.lost, follow: NO_FOLLOW };
           }
           // a local edit (Write mode, an Accept, a composition): Yjs holds it only after this transaction (the binding
           // writes it in its view update), so a suggestion the edit touched cannot be placed again here. Mapping it
@@ -565,26 +585,41 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           // retried on an edit; it lost its positions, and resolveRecords decides it once, below in the view)
           let stale = prev.stale;
           let lost = prev.lost;
-          for (const [id, p] of prev.placed) {
+          // re-check 6: a suggestion the edit touched is followed only by the exact difference of its paragraph before
+          // and after (follow.ts), never by a search; one it cannot be followed by is decided as lost
+          const follow = new Map<string, { from: number; to: number }>();
+          const carry = (id: string, p: { from: number; to: number }): boolean => {
             const f = tr.mapping.mapResult(p.from, 1);
             const t = tr.mapping.mapResult(p.to, -1);
             const nf = f.pos;
             const nt = Math.max(f.pos, t.pos);
-            if (f.deleted || t.deleted || touched(nf, nt)) {
+            if (!f.deleted && !t.deleted && !touched(nf, nt)) return true;
+            const by = followByText(old.doc, tr.doc, p.from, p.to);
+            if (by) follow.set(id, by);
+            if (!lost.has(id)) lost = new Set([...lost, id]);
+            return false;
+          };
+          for (const [id, p] of prev.follow) {
+            if (!carry(id, p)) continue;
+            const f = tr.mapping.map(p.from, 1);
+            follow.set(id, { from: f, to: Math.max(f, tr.mapping.map(p.to, -1)) });
+          }
+          for (const [id, p] of prev.placed) {
+            if (!carry(id, p)) {
               set = set.remove(set.find(undefined, undefined, (spec) => spec.sug === id));
               stale = true;
-              if (!lost.has(id)) lost = new Set([...lost, id]);
               continue;
             }
-            placed.set(id, { from: nf, to: nt, key: p.key });
+            const nf = tr.mapping.map(p.from, 1);
+            placed.set(id, { from: nf, to: Math.max(nf, tr.mapping.map(p.to, -1)), key: p.key });
           }
-          cur = { set, placed, unplaced: prev.unplaced, stale, lost };
+          cur = { set, placed, unplaced: prev.unplaced, stale, lost, follow: follow.size ? follow : NO_FOLLOW };
         }
         if (tr.getMeta(sugDecoKey) === 'place' && cur.stale) {
           // the next turn after a local edit: every suggestion not drawn is placed again from Yjs (after a change from
           // Yjs, none is drawn: all are placed again, as one full placing)
           const c = editorialPluginKey.getState(state) ?? EMPTY_CFG;
-          if (cur.placed.size === 0) return full(state, c, old, cur.lost);
+          if (cur.placed.size === 0) return full(state, c, old, cur.lost, cur.follow);
           const place = yPlaceOf(state);
           let set = cur.set;
           const placed = new Map(cur.placed);
@@ -604,7 +639,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
             placed.set(r.id, { from: p.from, to: p.to, key });
             set = set.add(state.doc, decosFor(state, r, p.from, p.to, active, c.onFocusItem));
           }
-          cur = { set, placed, unplaced, stale: false, lost: without(cur.lost, placed) };
+          cur = { set, placed, unplaced, stale: false, lost: without(cur.lost, placed), follow: notPlaced(cur.follow, placed) };
         }
         if (!cfg) return cur;
         // the records changed (or which one is focused): place again only the ones that changed
@@ -644,7 +679,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           placed.set(r.id, { from: p.from, to: p.to, key });
           set = set.add(state.doc, decosFor(state, r, p.from, p.to, active, cfg.onFocusItem));
         }
-        return { set, placed, unplaced, stale: cur.stale, lost: without(cur.lost, placed) };
+        return { set, placed, unplaced, stale: cur.stale, lost: without(cur.lost, placed), follow: notPlaced(cur.follow, placed) };
       },
     },
     view(v0) {
@@ -690,7 +725,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           const here = direct;
           direct = false;
           resolveRecords(v.state.doc, v.state.schema, place, c.store, ids, {
-            hints: sug?.placed,
+            hints: followedSuggestions(v.state),
             decide: (id) => here || !seen.has(id) || lost.has(id),
           });
           for (const id of ids) seen.add(id);

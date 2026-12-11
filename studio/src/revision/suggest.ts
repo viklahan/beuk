@@ -319,8 +319,10 @@ function allIndexes(hay: string, needle: string): number[] {
 
 /** One end of a suggestion, as its relative position gives it in `doc` (BEUK:suggest, re-review R1, 2026-12-11):
  *  - `live`: it names words still there, at `pos`;
- *  - `gap`: it names words whose whole block was replaced (another tab's tool rewriting the paragraph: the same words
- *    written again as new items). The search is kept to `region`, the one block that took its place;
+ *  - `gap`: it names words whose whole block was replaced (a tool rewriting the paragraph: the same words written
+ *    again as new items); `region` is the one block that took its place. Never searched, not even there (re-check
+ *    6: a copy pasted into that paragraph was found): the tab whose edit it was follows the words by the exact
+ *    difference of the paragraph (follow.ts), and otherwise it is detached;
  *  - `foreign`: it names nothing this document ever held (a record carried from another copy of the chapter, or its
  *    positions cleared by a split, merge or duplicate): only then is the whole chapter searched;
  *  - `gone`: it names words deleted inside a block that is still there (rewritten, typed over, by the editor or by a
@@ -380,7 +382,7 @@ export function endOf(place: YPlace, doc: PMNode, rel: RelPosJSON | null, block:
   return blockEnd(place, doc, block); // its block was deleted: go by the block
 }
 
-/** The search region for an end whose own words cannot be traced: its block (`blocks` in the record), when still
+/** The block for an end whose own words cannot be traced: its block (`blocks` in the record), when still
  *  there; when the block was replaced whole, the one live block whose right origin is the deleted block (inserted
  *  where it stood): the block that took its place. Anything else (no block kept, two such blocks, none): null. */
 function blockEnd(place: YPlace, doc: PMNode, block: RelPosJSON | null): End {
@@ -437,7 +439,7 @@ export function placeSuggestion(
   search = true,
 ): Placed | null {
   const idx = () => (index ? index() : plainIndex(doc));
-  if (!ends) return search ? searchOnce(doc, rec, idx(), null) : null;
+  if (!ends) return search ? searchOnce(doc, rec, idx()) : null;
   const { from, to } = ends;
   if (!from || !to) return null;
   if (from.at === 'live' && to.at === 'live') {
@@ -448,18 +450,16 @@ export function placeSuggestion(
   }
   if (!search) return null;
   if (from.at === 'gone' || to.at === 'gone') return null; // its own words deleted where they stood: never searched for
-  if (from.at === 'foreign' && to.at === 'foreign') return searchOnce(doc, rec, idx(), null);
-  if (from.at === 'foreign' || to.at === 'foreign') return null; // half known: nothing to trust
-  const regionOf = (e: { at: 'live'; pos: number } | { at: 'gap'; region: [number, number] }) => (e.at === 'gap' ? e.region : blockAround(doc, e.pos));
-  const a = regionOf(from);
-  const b = regionOf(to);
-  if (!a || !b) return null;
-  return searchOnce(doc, rec, idx(), [Math.min(a[0], b[0]), Math.max(a[1], b[1])]);
+  if (from.at === 'foreign' && to.at === 'foreign') return searchOnce(doc, rec, idx());
+  // half known: nothing to trust. And positions this copy holds that no longer hold its words (their paragraph
+  // replaced, or one end deleted) are never searched for, not even in the paragraph that replaced theirs: a copy of
+  // the words pasted there would be found (re-check 6, R2a). The tab whose edit replaced the paragraph follows them by
+  // the exact difference of the paragraph before and after (follow.ts), or they are detached.
+  return null;
 }
 
-/** Every place in `doc` (within `region`, when given: the deleted words inside it) where `rec`'s deleted words stand
- *  with its whole context, in document order. */
-function candidates(doc: PMNode, rec: { deleted: string; context: SuggestContext }, idx: PlainIndex, region: [number, number] | null): Placed[] {
+/** Every place in `doc` where `rec`'s deleted words stand with its whole context, in document order. */
+function candidates(doc: PMNode, rec: { deleted: string; context: SuggestContext }, idx: PlainIndex): Placed[] {
   const { before, after } = rec.context;
   const key = before + rec.deleted + after;
   const found: Placed[] = [];
@@ -472,7 +472,6 @@ function candidates(doc: PMNode, rec: { deleted: string; context: SuggestContext
     const f = posOfOffset(idx, fOff, doc, 'start');
     const t = rec.deleted ? posOfOffset(idx, fOff + rec.deleted.length, doc, 'end') : f;
     if (t < f || plainBetween(doc, f, t) !== rec.deleted) continue;
-    if (region && (f < region[0] || t > region[1])) continue;
     // the words either side read from the place found are the stored context, exactly
     const c = contextAround(doc, f, t);
     if (c.before !== before || c.after !== after) continue;
@@ -497,19 +496,17 @@ export function occFrom(v: unknown): Occ | null {
 /** The `occ` of a suggestion standing at `at` in `doc` with `rec`'s words and context (null: the search does not find
  *  it there, so nothing can be said of its copies). */
 export function occOf(doc: PMNode, rec: { deleted: string; context: SuggestContext }, at: { from: number; to: number }, idx: PlainIndex = plainIndex(doc)): Occ | null {
-  const all = candidates(doc, rec, idx, null);
+  const all = candidates(doc, rec, idx);
   return all.some((p) => p.from === at.from && p.to === at.to) ? { n: all.length } : null;
 }
 
-/** The one search (block or whole chapter): the record was unique when recorded (`occ.n === 1`) and its words with
- *  their whole context stand exactly once in the chapter now, inside `region` when one is given. Else null. */
-function searchOnce(doc: PMNode, rec: { deleted: string; context: SuggestContext; occ?: Occ | null }, idx: PlainIndex, region: [number, number] | null): Placed | null {
+/** The one search, of the whole chapter, only for positions this copy never held (a backup, a restore, a carry): the
+ *  record was unique when recorded (`occ.n === 1`) and its words with their whole context stand exactly once in the
+ *  chapter now. Else null. (Re-check 6: no other search is left; nothing inside a session searches.) */
+function searchOnce(doc: PMNode, rec: { deleted: string; context: SuggestContext; occ?: Occ | null }, idx: PlainIndex): Placed | null {
   if (!rec.occ || rec.occ.n !== 1) return null;
-  const all = candidates(doc, rec, idx, null);
-  if (all.length !== 1) return null;
-  const p = all[0]!;
-  if (region && (p.from < region[0] || p.to > region[1])) return null;
-  return p;
+  const all = candidates(doc, rec, idx);
+  return all.length === 1 ? all[0]! : null;
 }
 
 /** A plain-text offset as a position: at a block boundary the start of the next block ('start') or the end of the one

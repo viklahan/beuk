@@ -6,7 +6,7 @@ import { undoManager } from '../editor/insert';
 import { REVISION_PASS_META, readRawRevisions, restoreRevisions, takeRevisions, writeRawRevisions } from './model';
 import { placedEdit, resolveRecords } from './record';
 // (plugin.ts imports this module too: these two are read only when Accept runs, never while the modules load)
-import { lostSuggestions, placedSuggestions } from './plugin';
+import { followedSuggestions, lostSuggestions } from './plugin';
 import { applyEdits, plainIndex, type Edit, type PlainIndex, type YPlace } from './suggest';
 
 /* BEUK:suggest — Accept and its Undo (design: "Accept"). Accept places each suggestion by its relative positions,
@@ -87,7 +87,7 @@ export function acceptSuggestions(editor: Editor, ydoc: Y.Doc, sectionMap: Y.Map
   // here are always decided; words no edit here touched follow this editor's mapping)
   const lost = lostSuggestions(state);
   resolveRecords(state.doc, state.schema, place, { author: '', read: () => readRawRevisions(sectionMap), write: (fn) => writeRawRevisions(ydoc, sectionMap, fn) }, want, {
-    hints: placedSuggestions(state),
+    hints: followedSuggestions(state),
     decide: (id) => lost.has(id),
   });
   const recs = readRawRevisions(sectionMap).filter((r) => typeof r.id === 'string' && (!want || want.has(r.id)));
