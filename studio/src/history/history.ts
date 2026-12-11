@@ -222,7 +222,7 @@ export function restoreSection(c: Closure, ydoc: Y.Doc, snapId: string, secId: s
   if (!c.api.isEmptyDesk() && !untouchedSample) takeSnapshot(c, L, '', 'restore'); // 1.0's autoSnapshot("restore")
   const restored = c.api.normalizeSection(clone(snap.doc.sections[sIdx]));
   // the writer's notes on the chapter come back with it: 1.0's normalizeSection keeps only 1.0's keys, and dropped the
-  // chapter's comments (and held suggestions) (found 2026-12-11); restoreDoc and backups keep them
+  // chapter's comments and suggestions (found 2026-12-11, re-check 3); restoreDoc and backups keep them
   const snapSec = snap.doc.sections[sIdx] as Rec;
   for (const f of ['comments', 'revisions'] as const) if (Array.isArray(snapSec[f]) && (snapSec[f] as unknown[]).length) (restored as Rec)[f] = clone(snapSec[f]);
   const now = L.state.sections;
