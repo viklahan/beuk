@@ -3,11 +3,12 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state';
 import { Mapping, type MapResult } from '@tiptap/pm/transform';
 import type { EditorView } from '@tiptap/pm/view';
-import { ySyncPluginKey } from '@tiptap/y-tiptap';
+import { initProseMirrorDoc, ySyncPluginKey, yUndoPluginKey } from '@tiptap/y-tiptap';
 import type * as Y from 'yjs';
-import { anchorMap, encodeAnchors, resolveAnchors, writeAnchor, type AnchorEntry } from './anchors';
+import { anchorMap, encodeAnchors, readAnchor, resolveAnchors, writeAnchor, type AnchorEntry } from './anchors';
 import { followByText, wholeBlocks } from './follow';
-import type { YPlace } from './suggest';
+import { editorialPluginKey } from './plugin';
+import { plainBetween, type YPlace } from './suggest';
 
 /* BEUK:suggest — the writing tab rides the anchors with the text (design: docs/superpowers/specs/2026-12-11-suggest-
    anchors-ride-with-text-design.md, "The writing tab"). The y-tiptap binding writes a changed paragraph to Yjs by its
@@ -33,7 +34,26 @@ import type { YPlace } from './suggest';
    - Never during an IME composition: the mapping keeps accumulating, and the ranges are held as they stood before its
      first write; the first write after the composition settles them all.
    - Changes from Yjs (another tab, an undo, Find & Replace) reset the mapping and never write: the other tabs only read.
+   - Undo and redo (design "Undo and redo [call]"; Task 5). An undo deletes the items a change wrote, the ones the ride
+     re-pointed the anchors onto, and brings back the old words as NEW items (Yjs `redone`: set in this tab only, never
+     encoded, P4). So each undo stack item of this editor carries, under the meta key UNDO_META, the anchor entries as
+     they were before its change (the first value seen per id: a merged item keeps the earliest). When it is popped,
+     this tab resolves those entries (absOf follows `redone`), and only where they hold exactly the suggestion's own
+     words (its spine record's `deleted`, the same `rev`) writes them again on the items now there (encodeAnchors),
+     INSIDE the undo's own transaction, so every other tab gets them in the undo's own update (watchUndo). Not in the
+     update after it, as the design's P5 allowed: in that window the anchors can name items that survived the undo
+     under other, identical words (a drag's redo: the binding had kept the paragraph's common end, "she said.", for the
+     line dragged over it), and another tab drew the suggestion there for one message
+     (test/revision-suggest-anchors.test.ts, Task 5's two-tab undo.drag, observed before the write moved inside). The
+     opposite step (the redo item an undo adds, the undo item a redo adds) is given the entries as they stood before
+     the pop, so redo, and undo again, come back the same way.
    Nothing here waits on a timer. */
+
+/** The undo stack item's meta key: Map<record id, the anchor entry before the item's change (null: none)>. */
+export const UNDO_META = 'beukSuggestAnchors';
+type Before = Map<string, AnchorEntry | null>;
+type StackItem = { meta: Map<unknown, unknown> };
+type StackEvent = { stackItem: StackItem; type: 'undo' | 'redo' };
 
 /** One transaction's part of the mapping: its steps are `mapping.maps[from, to)`. */
 type Seg = { before: PMNode; after: PMNode; from: number; to: number; whole: boolean };
@@ -176,9 +196,124 @@ export function installAnchorRide(editor: Editor): () => void {
   // what this editor did before the ride was on is written already: its steps start here
   const st = rideKey.getState(editor.state);
   if (st) consumed.add(st);
+  const offUndo = watchUndo(editor, binding);
   return () => {
     ridden.delete(binding);
     if (binding._prosemirrorChanged === ride) binding._prosemirrorChanged = original;
     held = null;
+    offUndo();
+  };
+}
+
+const metaOf = (item: StackItem): Before => {
+  let m = item.meta.get(UNDO_META) as Before | undefined;
+  if (!m) item.meta.set(UNDO_META, (m = new Map()));
+  return m;
+};
+/** Add `entries` to `item`'s, an id already there keeping its earlier value. */
+const keepFirst = (item: StackItem, entries: Before) => {
+  const m = metaOf(item);
+  for (const [id, e] of entries) if (!m.has(id)) m.set(id, e);
+};
+
+/** Undo and redo put the anchors back on the words they bring back (the header, "Undo and redo"), in the undo's own
+ *  transaction. The manager's undo and redo are wrapped on the instance (over wrapUndoInTransaction's, as y-tiptap's
+ *  restorePositionHistory wraps them): when a stack item carries entries, the undo runs inside one transaction of the
+ *  body (origin the manager, its undoing / redoing flag held to the end, so the item it adds is the opposite one), and
+ *  once it has run the entries are resolved and written in that same transaction, so they reach every other tab in the
+ *  undo's own update. The page does not show the undo yet there (the binding renders in the transaction's observers),
+ *  so the chapter is read from Yjs as it stands (y-tiptap initProseMirrorDoc, with its own map from Yjs to positions).
+ *  Without entries, the call is left as it was. What each item carries is read from the anchor map's own observer and
+ *  the manager's events (the doc itself is not watched by hand): yjs 13.6.33 calls a transaction's observers, then its
+ *  afterTransaction, where the manager adds (or, merged, updates) the item. Returns the off. */
+function watchUndo(editor: Editor, binding: Binding): () => void {
+  const um = (yUndoPluginKey.getState(editor.state) as { undoManager?: Y.UndoManager } | undefined)?.undoManager;
+  const body: Y.Doc = binding.doc;
+  if (!um || um.doc !== body) return () => undefined;
+  const map = anchorMap(body);
+  /** Per transaction (its changedParentTypes: one object per transaction, handed on in the stack item's event), the
+   *  anchor entries it changed, as they were before it. */
+  const beforeOf = new WeakMap<object, Before>();
+  const onMap = (ev: Y.YMapEvent<AnchorEntry>) => {
+    const key = ev.transaction.changedParentTypes;
+    const b: Before = beforeOf.get(key) ?? new Map();
+    for (const [id, ch] of ev.changes.keys) if (!b.has(id)) b.set(id, (ch.oldValue as AnchorEntry | undefined) ?? null);
+    beforeOf.set(key, b);
+  };
+  /** During a wrapped undo (redo): the popped item's entries as they stood before it, for the opposite item. */
+  let popped: Before | null = null;
+  const onAdded = (e: StackEvent & { changedParentTypes: object }) => {
+    const b = beforeOf.get(e.changedParentTypes);
+    if (b) keepFirst(e.stackItem, b);
+    if (popped && (um.undoing || um.redoing)) keepFirst(e.stackItem, popped);
+    popped = null;
+  };
+
+  /** Write again, inside the open transaction, the entries `item` carries that hold their suggestion's own words. */
+  const repoint = (item: StackItem) => {
+    const before = item.meta.get(UNDO_META) as Before | undefined;
+    if (!before?.size) return;
+    // the entries as they stand now, before this pop's writes: what the opposite step brings back
+    popped = new Map([...before.keys()].map((id) => [id, readAnchor(body, id) ?? null]));
+    const view = binding.prosemirrorView;
+    const store = view ? editorialPluginKey.getState(view.state)?.store : null;
+    if (!view || !store) return;
+    let doc: PMNode;
+    let place: YPlace;
+    try {
+      const init = initProseMirrorDoc(binding.type, view.state.schema);
+      doc = init.doc;
+      place = { ydoc: body, fragment: binding.type, mapping: init.mapping as YPlace['mapping'] };
+    } catch {
+      return; // the chapter cannot be read here: the anchors stay as they are (unplaced where they name deleted words)
+    }
+    const recs = new Map(store.read().map((r) => [r.id, r]));
+    for (const [id, was] of before) {
+      if (!was || 'detached' in was) continue;
+      const r = recs.get(id);
+      if (!r || r.detached === true || r.rev !== was.rev || typeof r.deleted !== 'string') continue;
+      // only on its own words, exactly: never a guess (absOf follows `redone` to the words the undo brought back)
+      const at = resolveAnchors(place, doc, was);
+      if (!at || plainBetween(doc, at.from, at.to) !== r.deleted) continue;
+      const enc = encodeAnchors(place, doc, at.from, at.to);
+      if (enc) writeAnchor(body, id, { ...enc, rev: was.rev }); // only what differs; joins the undo's transaction
+    }
+  };
+
+  const unwrap: (() => void)[] = [];
+  for (const [action, flag, stack] of [
+    ['undo', 'undoing', () => um.undoStack],
+    ['redo', 'redoing', () => um.redoStack],
+  ] as const) {
+    const inner = um[action];
+    const wrapped = (): ReturnType<typeof inner> => {
+      // the item popped is the top one that still changes something (yjs popStackItem): any of them may be it
+      if (!stack().some((it) => (it.meta.get(UNDO_META) as Before | undefined)?.size)) return inner.call(um);
+      let result: ReturnType<typeof inner> = null;
+      try {
+        body.transact(() => {
+          result = inner.call(um);
+          um[flag] = true; // (an inner wrapper's finally has cleared it: the item this transaction adds is the opposite)
+          if (result) repoint(result as unknown as StackItem);
+        }, um);
+      } finally {
+        um[flag] = false;
+        popped = null;
+      }
+      return result;
+    };
+    um[action] = wrapped;
+    unwrap.push(() => {
+      if (um[action] === wrapped) um[action] = inner;
+    });
+  }
+  map.observe(onMap);
+  um.on('stack-item-added', onAdded);
+  um.on('stack-item-updated', onAdded);
+  return () => {
+    map.unobserve(onMap);
+    um.off('stack-item-added', onAdded);
+    um.off('stack-item-updated', onAdded);
+    for (const f of unwrap.splice(0)) f();
   };
 }

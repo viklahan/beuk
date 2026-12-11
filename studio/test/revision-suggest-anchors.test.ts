@@ -11,7 +11,7 @@ import { BODY_ROOT, fragmentText, isBodyKnown, markBodyKnown, toDoc } from '@boo
 import { createChapterEditor } from '../src/editor/createEditor';
 import { applyRemoteUpdate } from '../src/editor/rescueCore';
 import type { RescueReport } from '../src/editor/rescueEditor';
-import { ANCHORS, anchorMap, deleteAnchors, encodeAnchors, placedRange, readAnchor, resolveAnchors, writeAnchor, type AnchorEntry } from '../src/revision/anchors';
+import { ANCHORS, anchorMap, anchorsOnly, deleteAnchors, encodeAnchors, placedRange, readAnchor, resolveAnchors, writeAnchor, type AnchorEntry } from '../src/revision/anchors';
 import { acceptSuggestions, placeInEditor, yPlaceOf } from '../src/revision/accept';
 import { placedSuggestions } from '../src/revision/plugin';
 import { writeRawRevisions } from '../src/revision/model';
@@ -661,13 +661,14 @@ async function twoTabs(text: string) {
   };
   /** Placed on its words in both tabs (not only "not wrong"): its anchors resolve, and (Task 4) the gate passes, the
    *  page draws it there and Accept places it there. */
+  const placedIn = (t: Chapter, id: string, name = t === t1 ? 'tab 1' : 'tab 2') => {
+    expect(at(t, id), `${name}: ${id} placed`).not.toBeNull();
+    expect(gate(t, id), `${name}: ${id} through the gate`).toEqual(at(t, id));
+    expect(drawn(t, id), `${name}: ${id} drawn`).toEqual(at(t, id));
+    expect(acceptable(t, id), `${name}: ${id} acceptable`).toEqual(at(t, id));
+  };
   const placedInBoth = (id: string) => {
-    for (const [name, t] of tabs) {
-      expect(at(t, id), `${name}: ${id} placed`).not.toBeNull();
-      expect(gate(t, id), `${name}: ${id} through the gate`).toEqual(at(t, id));
-      expect(drawn(t, id), `${name}: ${id} drawn`).toEqual(at(t, id));
-      expect(acceptable(t, id), `${name}: ${id} acceptable`).toEqual(at(t, id));
-    }
+    for (const [name, t] of tabs) placedIn(t, id, name);
     check('placed');
   };
   /** Neither drawn nor acceptable in either tab, and the gate refuses it. */
@@ -678,7 +679,7 @@ async function twoTabs(text: string) {
       expect(acceptable(t, id), `${name}: ${id} acceptable`).toBeNull();
     }
   };
-  return { t1, t2, queue, at, gate, drawn, check, drain, suggest, placedInBoth, refusedInBoth };
+  return { t1, t2, queue, at, gate, drawn, check, drain, suggest, placedIn, placedInBoth, refusedInBoth };
 }
 
 /** ProseMirror's own drop of a dragged selection (prosemirror-view input.ts, a move): the selection deleted and the
@@ -1443,5 +1444,112 @@ describe('the gate without the ride (carried pins)', () => {
     expect(gateIn(c, 'r')).toBeNull();
     expect(drawnIn(c, 'r')).toBeNull();
     expect(acceptableIn(c, 'r')).toBeNull();
+  });
+});
+
+/* ---- Task 5: undo and redo re-point a suggestion's anchors onto the words they bring back (design "Undo and redo
+   [call]", P4, P5). The writing tab's ride re-points an anchor onto the items a change wrote; an undo deletes those and
+   brings back the old words as new items (Yjs `redone`, local only, never encoded). Each undo stack item of this tab
+   carries the anchors as they were before its change; when it is popped the tab resolves them (following `redone`)
+   and, when they hold the suggestion's own words, writes them again on the items now there, in the undo's own update.
+   (Not the update after it, as the design's P5 allowed: in that window the drag's redo left the anchors on items the
+   binding had kept for the A line's identical "she said.", so tab 2 drew the suggestion on the A line for one
+   message. Observed in this file's two-tab undo.drag before the write moved into the undo's transaction.) ---- */
+
+describe('undo: undo and redo put a suggestion back on the words they bring back (Task 5)', () => {
+  const ops: [string, (ed: Editor) => void][] = [
+    ['undo.drag', (ed) => dragA(ed)],
+    [
+      'undo.split',
+      // ProseMirror's split of the paragraph (splitBlock's step; the studio's Enter writes a new line inside it, and
+      // a second one is split by the normalising when the caret leaves: a whole-block replace)
+      (ed) => ed.view.dispatch(ed.state.tr.split(nth(ed, ' B:', 0))),
+    ],
+    [
+      'undo.join',
+      (ed) => {
+        sel(ed, pStart(ed));
+        press(ed, 'Backspace');
+      },
+    ],
+  ];
+  const docText = (ed: Editor) => ed.state.doc.textBetween(0, ed.state.doc.content.size, '\n');
+  const step = (ed: Editor, s: 'undo' | 'redo') => expect(ed.commands[s](), s).toBe(true);
+  /** Two tabs on OPT, a suggestion on the B line's "said", placed in both; then `op` in tab 1, its own undo step. */
+  async function changed(op: (ed: Editor) => void) {
+    const w = await twoTabs(OPT);
+    await w.suggest('s', w.t1, nth(w.t1.ed, 'said', 1), nth(w.t1.ed, 'said', 1, 4), onB);
+    w.placedInBoth('s');
+    const before = { text: docText(w.t1.ed), at: w.at(w.t1, 's') };
+    undoManager(w.t1.ed)?.stopCapturing();
+    op(w.t1.ed);
+    await tick();
+    undoManager(w.t1.ed)?.stopCapturing();
+    const after = { text: docText(w.t1.ed), at: w.at(w.t1, 's') };
+    expect(after.text, 'the change made').not.toBe(before.text);
+    w.placedIn(w.t1, 's'); // the ride: on its words after the change (Task 3)
+    return { w, before, after };
+  }
+
+  it.each(ops)('%s, single-tab: after undo drawn on its words; after redo where the redo put them (twice)', async (_n, op) => {
+    const { w, before, after } = await changed(op);
+    const t = w.t1;
+    for (const round of [1, 2]) {
+      step(t.ed, 'undo');
+      await tick();
+      expect(docText(t.ed), `undo ${round}: the text`).toBe(before.text);
+      w.placedIn(t, 's');
+      expect(w.at(t, 's'), `undo ${round}: where`).toEqual(before.at);
+      step(t.ed, 'redo');
+      await tick();
+      expect(docText(t.ed), `redo ${round}: the text`).toBe(after.text);
+      w.placedIn(t, 's');
+      expect(w.at(t, 's'), `redo ${round}: where`).toEqual(after.at);
+    }
+  });
+
+  it.each(ops)('%s, two tabs: tab 2 on its own words or nothing after every message; drawn on them after the last', async (_n, op) => {
+    const { w } = await changed(op);
+    const kinds: string[] = [];
+    w.t2.body.on('afterTransaction', (tr: Y.Transaction) => {
+      if (tr.origin === 'remote') kinds.push(anchorsOnly(tr) ? 'anchors' : 'text');
+    });
+    w.check('the change, tab 1');
+    await w.drain('the change');
+    w.placedInBoth('s');
+    for (const s of ['undo', 'redo', 'undo', 'redo'] as const) {
+      kinds.length = 0;
+      step(w.t1.ed, s);
+      await tick();
+      w.check(`${s}, tab 1`);
+      // the undo's (redo's) own update carries the anchors: tab 2 draws it on its words from that message on
+      const first = w.queue.shift()!;
+      expect(first.label).toBe('1>2');
+      Y.applyUpdate(first.to, first.u, 'remote');
+      await tick();
+      w.check(`${s}, its own message`);
+      w.placedIn(w.t2, 's');
+      await w.drain(s);
+      expect(docText(w.t2.ed), `${s}: the same text in both tabs`).toBe(docText(w.t1.ed));
+      // one message: the text and the anchors together (no anchors-only message after it)
+      expect(kinds, `${s}: the messages tab 2 got`).toEqual(['text']);
+      w.placedInBoth('s');
+    }
+  });
+
+  it.each(ops)('%s, undo.reload: tab 1 rebuilt from its encoded state (no `redone`) after the undo: drawn on its words', async (_n, op) => {
+    const { w, before } = await changed(op);
+    step(w.t1.ed, 'undo');
+    await tick();
+    const d = new Y.Doc();
+    Y.applyUpdate(d, Y.encodeStateAsUpdate(w.t1.body));
+    const t3 = mountChapter('', { body: d });
+    writeRawRevisions(t3.spine, t3.sec, () => w.t1.raw().map((r) => ({ ...r })));
+    await tick();
+    await tick();
+    expect(docText(t3.ed)).toBe(before.text);
+    w.placedIn(t3, 's', 'tab 1 reloaded');
+    expect(onB(t3.ed.state.doc, w.at(t3, 's')!), 'on the B line').toBe(true);
+    expect(w.at(t3, 's')).toEqual(before.at);
   });
 });
