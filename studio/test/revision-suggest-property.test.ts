@@ -92,7 +92,7 @@ function genEdit(r: Rng, ed: Editor): Edit {
     const b = pick(r, places);
     return a <= b ? [a, b] : [b, a];
   };
-  switch (int(r, 0, 9)) {
+  switch (int(r, 0, 10)) {
     case 8:
     case 9: {
       // two suggestions, then an edit at the end of the OLDER one (re-review: the property test never reached it)
@@ -113,6 +113,28 @@ function genEdit(r: Rng, ed: Editor): Edit {
         to: p1,
         actions: [{ k: 'type', s: a }, { k: 'mark' }, { k: 'caret', w: 'orig', s: p2 }, { k: 'type', s: b }, { k: 'caret', w: 'mark', s: p1 }, ...tail],
         label: `type "${a}" at ${p1}, "${b}" at ${p2}, then ${last === 'type' ? `type "${c}"` : last} at the end of "${a}"`,
+      };
+    }
+    case 10: {
+      // the same as above with the older words' spaces kept: at their edges or doubled (re-check 3, the Minor). The
+      // other suggestion goes in the same paragraph, so the caret never leaves it before it comes back: the
+      // normaliser rewrites a paragraph only when the caret leaves it, and until then the editor's mapping follows
+      // every change exactly
+      const p1 = at;
+      const $p = ed.state.doc.resolve(p1);
+      const same = places.filter((x) => x !== p1 && x >= $p.start() && x <= $p.end());
+      const a = pick(r, [' ', '  ', '']) + word(r) + pick(r, [' ', '  ', '']);
+      if (!same.length) return { from: p1, to: p1, actions: [{ k: 'type', s: a }], label: `type "${a}" at ${p1}` };
+      const p2 = pick(r, same);
+      const b = word(r);
+      const last = pick(r, ['Backspace', 'Delete', 'type'] as const);
+      const c = word(r);
+      const tail: Action[] = last === 'type' ? [{ k: 'type', s: c }] : [{ k: 'key', name: last }];
+      return {
+        from: p1,
+        to: p1,
+        actions: [{ k: 'type', s: a }, { k: 'mark' }, { k: 'caret', w: 'orig', s: p2 }, { k: 'type', s: b }, { k: 'caret', w: 'mark', s: p1 }, ...tail],
+        label: `type "${a}" at ${p1}, "${b}" at ${p2} (same paragraph), then ${last === 'type' ? `type "${c}"` : last} at the end of "${a}"`,
       };
     }
     case 0: {
