@@ -24,7 +24,12 @@ function book(epigraph?: unknown): Y.Doc {
 }
 const stored = (ydoc: Y.Doc) => (exportBook(ydoc).sections as { epigraph?: unknown }[])[0]!.epigraph;
 /** A change by another door: the section map written directly, as a sync or another tab would. */
-const elsewhere = (ydoc: Y.Doc, v: unknown) => ydoc.transact(() => sectionByKey(ydoc, keyOfId(ydoc, 's1')!)!.set('epigraph', v));
+const elsewhere = (ydoc: Y.Doc, v: unknown) => {
+  // sectionByKey answers unknown: a section is a Y.Map on the spine (WorkshopPanel reads it the same way)
+  const map = sectionByKey(ydoc, keyOfId(ydoc, 's1')!);
+  if (!(map instanceof Y.Map)) throw new Error('section s1 is not a Y.Map');
+  ydoc.transact(() => map.set('epigraph', v));
+};
 
 describe('the Undo of a Workshop epigraph change', () => {
   it('attach, replace and remove each come back exactly, the book byte for byte', () => {
