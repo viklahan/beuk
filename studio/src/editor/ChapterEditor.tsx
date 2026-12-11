@@ -27,6 +27,7 @@ import { IndentRuler } from './IndentRuler';
 import { useDeskSpacing } from './deskSpacing';
 import { useKerningState } from './KerningControl';
 import { setEditorPoem } from './poem';
+import { setEditorNoteLabel } from './writerNote';
 import { ySyncPluginKey } from '@tiptap/y-tiptap';
 import { noteWriting } from '../goals/goals';
 import { afterLocalEdit, LangBar, leaveSection, WordBar } from '../environment/EditorEnv';
@@ -108,6 +109,11 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
   useEffect(() => {
     if (editor) setEditorPoem(editor, { on: poem.on, ghost });
   }, [editor, poem.on, ghost]);
+  // BEUK:writernote — a "::: note" block is drawn as a note, under a label in the writer's language (writerNote.ts)
+  const noteLabel = t('ws.note.label');
+  useEffect(() => {
+    if (editor) setEditorNoteLabel(editor, noteLabel);
+  }, [editor, noteLabel]);
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
     syncEditorialEditor(editor, {
