@@ -14,8 +14,8 @@ import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import { restoreDoc, restoreSection, saveNamed } from '../src/history/history';
 import { chapterText, writeChapterText } from '../src/findreplace/book';
 import { applyRename, findOccurrences } from '../src/generators/rename';
-import { acceptSuggestions } from '../src/revision/accept';
-import { readAnchor } from '../src/revision/anchors';
+import { acceptSuggestions, yPlaceOf } from '../src/revision/accept';
+import { placedRange, readAnchor } from '../src/revision/anchors';
 import { placedSuggestions } from '../src/revision/plugin';
 import { stubLayout } from './caret-pair';
 import { fixtures } from './fixtures';
@@ -304,17 +304,44 @@ describe('a copy whose bodies are new: searched once when first placed, never ag
   });
 });
 
-describe('two tabs at one loss: detached wins', () => {
-  it('one tab re-anchors while the other (holding a copy) detaches: detached in both once they meet', async () => {
+/* Two tabs at one loss (design, "What remains": two tabs' overlapping structural edits to one paragraph within one sync
+   interval: "Both write corrections, the last writer wins, and the anchor may point at an item the other tab deleted,
+   so it is unplaced"). A re-anchors its suggestion's words after a tool edit while B, holding a copy, detaches it: two
+   writes to one key of the anchor map, ordered by Yjs's clientIDs. Nothing keeps "detached wins". What holds whichever
+   write stands, in both tabs after every message: drawn on its own words or not at all, Accept's gate (placedRange)
+   admits only its own words, and Accept refuses unless it is there. Both clientID orders, forced. */
+describe('two tabs at one loss: the last writer wins, never other words', () => {
+  /** Every range drawn, and every range Accept's gate admits, in `ch`: "smiled" in its own sentence, never the copy. */
+  function ownOrNothing(ch: Ch, where: string): number {
+    const ed = ch.ed;
+    const place = yPlaceOf(ed.state);
+    const gated = place ? ch.raw().map((r) => placedRange(place, ed.state.doc, ch.body, r)).filter((x): x is { from: number; to: number } => !!x) : [];
+    const ranges = [...placedSuggestions(ed.state).values(), ...gated];
+    for (const p of ranges) {
+      const $f = ed.state.doc.resolve(p.from);
+      expect(ed.state.doc.textBetween(p.from, p.to), where).toBe('smiled');
+      expect($f.parent.textContent.slice(0, $f.parentOffset), where).toMatch(/[Ff]irst time: Again and again the old man $/);
+    }
+    return gated.length;
+  }
+  it.each([
+    ['above', 1],
+    ['below', -1],
+  ] as const)("one tab re-anchors while the other (holding a copy) detaches, B's clientIDs %s A's: own words or nothing", async (_o, dir) => {
     const ydoc = bookWith(ONE);
     const a = await suggested(ydoc);
     const k = keyOf(ydoc, 'ch1');
     const bodyA = bodyDoc(ydoc, k)!;
     const spineB = new Y.Doc();
-    Y.applyUpdate(spineB, Y.encodeStateAsUpdate(ydoc));
     const bodyB = new Y.Doc();
+    // B's clientIDs forced next to A's (before B writes anything), above or below: Yjs orders the two concurrent writes
+    // to one map key by clientID, so each order makes the other write stand
+    spineB.clientID = ydoc.clientID + dir;
+    bodyB.clientID = bodyA.clientID + dir;
+    for (const [d, id] of [[ydoc, spineB.clientID], [bodyA, bodyB.clientID]] as const) expect(Y.decodeStateVector(Y.encodeStateVector(d)).has(id), 'a fresh clientID').toBe(false);
+    Y.applyUpdate(spineB, Y.encodeStateAsUpdate(ydoc));
     Y.applyUpdate(bodyB, Y.encodeStateAsUpdate(bodyA));
-    // the two tabs' link, held while each handles the loss on its own
+    // the two tabs' link, held while each handles the loss on its own; then delivered one message at a time
     let held = false;
     const queue: [Y.Doc, Uint8Array][] = [];
     const link = (x: Y.Doc, y: Y.Doc) =>
@@ -331,32 +358,54 @@ describe('two tabs at one loss: detached wins', () => {
     await tick();
     expect(flags(b)).toEqual([false]);
     held = true;
-    // B: a copy of the words elsewhere, then a tool rewrites the suggested words themselves (re-check 6: what changed
-    // touches them, so B cannot follow them, and nothing searches): B detaches
+    // B: a copy of the words elsewhere, then a tool rewrites the suggested words themselves: B detaches
     await pasteAfter(b, 'chapter', 1);
     applyTextEdit(b.ed, { text: editorText(b.ed).text.replace('smiled', 'beamed'), start: 0, end: 0 });
     await tick();
     await tick();
     expect(flags(b), 'B detached').toEqual([true]);
+    ownOrNothing(b, 'B before meeting');
     // A: the same paragraph replaced by a tool, no copy: one place, so A re-anchors
     a.setMode('write');
-    // Task 4: a live record's positions are its anchor entry (design "Where things live"; spine `from` no longer written)
-    const fromBefore = JSON.stringify(readAnchor(a.body, String(a.raw()[0]!.id)));
+    const before = JSON.stringify(readAnchor(a.body, String(a.raw()[0]!.id)));
     applyTextEdit(a.ed, { text: editorText(a.ed).text.replace('First time:', 'The first time:'), start: 0, end: 0 });
     await tick();
     await tick();
     expect(flags(a), 'A re-anchored, not detached').toEqual([false]);
-    expect(JSON.stringify(readAnchor(a.body, String(a.raw()[0]!.id))), 'A wrote new positions').not.toBe(fromBefore);
-    // they meet
+    expect(JSON.stringify(readAnchor(a.body, String(a.raw()[0]!.id))), 'A wrote new positions').not.toBe(before);
+    expect(ownOrNothing(a, 'A before meeting'), 'A placed on its own words').toBe(1);
+    // they meet, one message at a time, both tabs checked after each
     held = false;
-    for (const [d, u] of queue.splice(0)) Y.applyUpdate(d, u, 'remote');
-    await tick();
-    await tick();
-    expect(flags(a), 'A after meeting').toEqual([true]);
-    expect(flags(b), 'B after meeting').toEqual([true]);
+    let n = 0;
+    while (queue.length) {
+      const [d, u] = queue.shift()!;
+      Y.applyUpdate(d, u, 'remote');
+      n++;
+      await tick();
+      await tick();
+      ownOrNothing(a, `A after message ${n}`);
+      ownOrNothing(b, `B after message ${n}`);
+    }
     expect(a.raw()).toEqual(b.raw());
-    await nothingApplies(a);
-    await nothingApplies(b);
+    expect(readAnchor(a.body, String(a.raw()[0]!.id))).toEqual(readAnchor(b.body, String(b.raw()[0]!.id)));
+    console.log(`two tabs at one loss, B ${_o}: entry ${JSON.stringify(readAnchor(a.body, String(a.raw()[0]!.id)))}; A drawn ${JSON.stringify(drawn(a.ed))}, B drawn ${JSON.stringify(drawn(b.ed))}; A text ${JSON.stringify(a.text())}`);
+    // Accept, in each tab: refused (not one word changed) unless placed on its own words; there, on them alone
+    for (const ch of [a, b]) {
+      ch.setMode('suggest');
+      await tick();
+      const placed = ownOrNothing(ch, 'before Accept');
+      const was = ch.text();
+      const res = acceptSuggestions(ch.ed, ch.spine, ch.sec, null);
+      await tick();
+      if (!placed) {
+        expect(res.accepted).toBe(0);
+        expect(ch.text()).toBe(was);
+      } else {
+        expect(res.accepted).toBe(1);
+        expect(ch.text()).toContain(`Then: ${CORE}`);
+        expect(ch.text()).toMatch(/[Ff]irst time: Again and again the old man XX at/);
+      }
+    }
   });
 });
 
