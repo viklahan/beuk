@@ -1,5 +1,6 @@
 ---
 title: Paperback on Amazon
+cover: /site/school/paperback-on-amazon.webp
 blurb: KDP's print side, step by step: the two files Beuk makes, the ISBN, ink and paper, the proof, the price, and bookshops beyond Amazon.
 order: 9
 stages: [ship]

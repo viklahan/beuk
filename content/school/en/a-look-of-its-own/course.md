@@ -1,5 +1,6 @@
 ---
 title: A look of its own
+cover: /site/school/a-look-of-its-own.webp
 blurb: The Typography Studio, section by section: themes, faces, size and leading, chapter headings, paragraphs, colour, ornaments, and fonts and themes of your own.
 order: 14
 stages: [draft, ship]

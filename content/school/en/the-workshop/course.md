@@ -1,5 +1,6 @@
 ---
 title: The Workshop
+cover: /site/school/the-workshop.webp
 blurb: Names, titles, chapter names, epigraphs, documents and prompts, five at a time: what each part of the Workshop makes, and how to take back what you put in.
 order: 16
 stages: [idea, draft]

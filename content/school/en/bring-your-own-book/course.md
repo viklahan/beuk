@@ -1,5 +1,6 @@
 ---
 title: Bring your own book
+cover: /site/school/bring-your-own-book.webp
 blurb: Your manuscript, in whole: the headings Beuk reads, the file to bring, the import report, every change undone if you want, and a repair for a file with no styles.
 order: 12
 stages: [draft, ship]

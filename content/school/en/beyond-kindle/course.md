@@ -1,5 +1,6 @@
 ---
 title: Beyond Kindle
+cover: /site/school/beyond-kindle.webp
 blurb: The same ebook in Apple Books, Kobo and Google Play: the file for each store, the account, the listing, the price, and what each store pays.
 order: 10
 stages: [ship]

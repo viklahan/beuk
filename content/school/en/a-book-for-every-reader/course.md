@@ -1,5 +1,6 @@
 ---
 title: A book for every reader
+cover: /site/school/a-book-for-every-reader.webp
 blurb: Pictures in words, headings in order, a declared language and the accessibility label in the file: Beuk's accessibility check, and the standard behind it.
 order: 11
 stages: [draft, ship]

@@ -1,5 +1,6 @@
 ---
 title: Plan on the board
+cover: /site/school/plan-on-the-board.webp
 blurb: The Outline as a planning desk: notes on every card, tags in colour, filters you can keep, scene cards, plot threads in detail and an outline to take away.
 order: 15
 stages: [idea, draft]

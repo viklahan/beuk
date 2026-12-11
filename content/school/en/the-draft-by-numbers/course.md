@@ -1,5 +1,6 @@
 ---
 title: The draft by numbers
+cover: /site/school/the-draft-by-numbers.webp
 blurb: Story Insights and Goals, room by room: what each count shows, how Beuk works it out, and the plan that keeps a long draft moving.
 order: 13
 stages: [draft]
