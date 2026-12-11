@@ -15,19 +15,27 @@ editor's Undo takes the Accept back, suggestion and all. Accept all is one step 
 all asks first, then offers Undo too. Accept only ever changes the words a suggestion was made on: if those words
 were rewritten, by the writer (typing, Find & Replace, Rename) or in another tab, the suggestion is shown with its
 words, to copy or reject, and cannot be accepted, even if the same words are typed again or pasted elsewhere
-later. It is never moved onto the same words somewhere else in the chapter. A suggestion on words that repeat (a refrain, a repeated line of a poem)
-keeps its place only in the chapter as you have it open: opening a backup, restoring from History, splitting,
-joining or duplicating the chapter, or another tab rewriting its words shows it with its words, to copy or
-reject, and it cannot be accepted. Joining a paragraph to the one before (Backspace at its start) keeps its
-suggestions on their words, and so does undoing the join. A tool that rewrites other words of that one paragraph
-(the Find bar's Replace, the toolbar) keeps its suggestions on their words too; a tool change that reaches more
-than one paragraph (a footnote added above it, for one), or dragging the words to another place, shows them with
-their words, to copy or reject. If a word is made bold or italic after a suggestion was made on it, accepting the
-suggestion keeps that, as typing over the word would. A suggestion is shown and accepted only where its words
-stand with the same text around them as when it was made: when another tab changes the words next to it, this tab
-shows it as waiting for its place, and cannot accept it, until that tab has caught up (a moment after its typing
-pauses); a change near it that no open chapter made (Find and Replace across the book, a rename) leaves it waiting,
-to copy or reject. (Two narrow gaps remain, noted for the engineers in docs/ENGINEERING.md.)
+later. It is never moved onto the same words somewhere else in the chapter. A suggestion's place travels with the
+text: the tab that makes a change writes where the suggestion went in the same update as the change, so no other
+tab or device tab shows or accepts it on other words, even identical ones (a sentence dragged past a similar one, Enter,
+joining paragraphs, Undo and Redo, in this tab or another). Joining a paragraph to the one before (Backspace at its
+start) keeps its suggestions on their words, and so does undoing the join. A tool that rewrites other words of that
+one paragraph (the Find bar's Replace, the toolbar) keeps its suggestions on their words too; a tool change that
+reaches more than one paragraph (a footnote added above it, for one), or dragging the suggested words to another
+place, shows them with their words, to copy or reject. If a word is made bold or italic after a suggestion was made
+on it, accepting the suggestion keeps that, as typing over the word would. A backup, History, the shelf, or
+splitting, joining or duplicating a chapter takes each suggestion with its words and places it again once, where
+those words stand exactly once with the same text around them; words that repeat (a refrain, a repeated line of
+a poem) are shown with their words, to copy or reject, and cannot be accepted. Making a copy never changes the
+suggestions in the book you have open. A suggestion is drawn and accepted only where its own words stand, or is
+listed with its words, unplaced. What remains, for the engineers in
+docs/ENGINEERING.md: two tabs making overlapping structural edits to one paragraph at the same moment can leave a
+suggestion unplaced (last writer wins); a copy of the book made by something without this code (a server write, an
+older build) can leave suggestions unplaced; the toolbar's and the Find bar's edits detach a suggestion unless the
+studio is certain where its words went; a tab left open on an older build can still move a suggestion onto identical
+words; undoing a split or merge cannot put back a suggestion whose words and context stand twice; a copy taken
+at the wrong instant holds a suggestion detached; and the shelf's cloud save carries suggestions only once its own
+change (PR #242) is in.
 
 While Suggest is on, the chapter's words change only by Accept, with one exception: an input method's interim
 letters (Japanese, Chinese, Korean and others) reach other tabs while they are being composed, and are taken back

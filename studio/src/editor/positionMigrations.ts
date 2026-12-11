@@ -18,7 +18,8 @@ import * as Y from 'yjs';
    THE UPGRADE GATE: a candidate y-tiptap is taken only when test/insert.test.ts, test/undo-storm.test.ts,
    test/undo-caret.test.ts, the caret-keeper*.test.ts suites, the keystroke rescue's test/rescue-core.test.ts,
    test/keystroke-rescue.test.ts, test/keystroke-rescue-controls.test.ts, test/keystroke-rescue-hard.test.ts and
-   test/keystroke-rescue-ui.test.tsx, and `E2E_ONLY=caret node e2e/book.mjs` are green on it, before merge.
+   test/keystroke-rescue-ui.test.tsx, the Suggest anchors' test/revision-suggest-anchors.test.ts (the ride wraps the
+   binding's _prosemirrorChanged, a y-tiptap internal, and the undo manager's undo and redo), and `E2E_ONLY=caret node e2e/book.mjs` are green on it, before merge.
    Watch yjs#810.
 
    Undo storms (studio-2 cutover, task 5): y-tiptap 3's "position migrations".
