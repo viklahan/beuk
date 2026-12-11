@@ -3,7 +3,7 @@ title: Three files, three stores
 blurb: One manuscript, a preset for each store, and the identifier each store uses when you have no ISBN.
 guide: platform-presets
 ---
-Each store takes an EPUB, and Beuk builds one for each from the same manuscript. Before you export, check one thing: an ebook enrolled in KDP Select can be sold only through Amazon while it is enrolled, so Live on Kindle's lesson *KDP Select, or not* comes first.
+Each store takes an EPUB, and Beuk builds one for each from the same manuscript. Before you export, check one thing: an ebook enrolled in KDP Select can be distributed only through KDP and public libraries while it is enrolled, so Live on Kindle's lesson *KDP Select, or not* comes first.
 
 ## Steps
 1. Open **Export**, then **E-book (EPUB)**. Under **EPUB 3.2 — Platform Presets**, choose the store you're uploading to next.
@@ -23,8 +23,9 @@ Each store takes an EPUB, and Beuk builds one for each from the same manuscript.
 Export one file per store and keep the suffix: the file you upload to Apple should be the one built for Apple.
 
 ## Sources
+- KDP: [KDP Select Enrollment](https://kdp.amazon.com/en_US/help/topic/GD9PMU58BV24QFZ7)
 - Apple: [How to publish your book from the web](https://itunespartner.apple.com/books/support/21-publish-from-web)
 - Kobo: [Details needed for your new eBook](https://kobowritinglife.zendesk.com/hc/en-us/articles/360058975732)
 - Google: [Quickstart guide to add a new book](https://support.google.com/books/partner/answer/9261664)
 
-Checked against Apple's, Kobo's and Google's help pages on 11 December 2026.
+Checked against KDP's, Apple's, Kobo's and Google's help pages on 11 December 2026.

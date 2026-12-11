@@ -15,7 +15,7 @@ An ebook can go without an ISBN. A paperback can't. The choice you make here is 
    say: Once the paperback is published, the I S B N choice and the imprint are locked. Changing either means publishing a new edition.
 
 ## Takeaway
-Free keeps it simple on Amazon. Your own costs money, but it carries your imprint and it can go to other printers too.
+Free keeps it simple on Amazon. Your own may cost money, but it carries your imprint and it can go to other printers too.
 
 ## Sources
 - KDP: [What is an ISBN and Imprint?](https://kdp.amazon.com/en_US/help/topic/G201834170)

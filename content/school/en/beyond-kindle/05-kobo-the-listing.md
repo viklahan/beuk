@@ -11,8 +11,8 @@ Kobo Writing Life puts the whole listing on one page, in sections you fill from 
    say: In the other details, leave Imprint blank if you have none, and don't put Kobo in the publisher name. Release Date is required. It's the day the book goes on sale. The e I S B N must be unique, and if you have none, Kobo assigns one. Leave the print I S B N blank if there's no print edition.
 3. Choose subject categories; Kobo recommends all three. Drag in a .jpg or .png cover; Kobo recommends 300 DPI and no more than 5 MB.
    say: Choose subject categories. Kobo recommends all three. Drag in a J P G or P N G cover. Kobo recommends three hundred D P I and no more than five megabytes.
-4. Add the file. Kobo takes ePub, DOC, DOCX, ODT and MOBI, and converts anything that isn't ePub; upload your Kobo EPUB so nothing is converted. If Kobo reports validation errors, fix them before you publish.
-   say: Add the file. Kobo takes E PUB, Word, O D T and MOBI, and converts anything that isn't E PUB. Upload your Kobo E PUB, so nothing is converted. If Kobo reports validation errors, fix them before you publish.
+4. Add the file. Kobo takes ePub only, so upload your Kobo EPUB. If Kobo reports validation errors, fix them before you publish.
+   say: Add the file. Kobo takes E PUB only, so upload your Kobo E PUB. If Kobo reports validation errors, fix them before you publish.
 
 ## Takeaway
 Fill the listing once, carefully: the title and author go into the store exactly as you type them.
