@@ -9,7 +9,7 @@ import { toBook } from '../editor/bridge';
 import { REVISION_PASS_META, resolveAnchor, type AuthorComment, type TextSuggestion } from './model';
 import { revisionStepNext, yPlaceOf } from './accept';
 import { placedEdit, recordEdits, resolveRecords, shrinkLast, type LastSuggestion, type SuggestStore } from './record';
-import { followByText } from './follow';
+import { followByText, wholeBlocks } from './follow';
 import { changesWords, diffEdit, editsOf, plainIndex, type Edit, type PlainIndex } from './suggest';
 import type { WriteMode } from './state';
 
@@ -368,6 +368,13 @@ type SugState = {
    *  (applyTextEdit) and they lie in what it left unchanged (follow.ts). Their place in the page now, carried through
    *  later edits here, until they are placed again; resolveRecords follows them there (re-check 6). Never drawn. */
   follow: ReadonlyMap<string, { from: number; to: number }>;
+  /** Records whose words an edit in this editor deleted, by its own mapping, and that it could not follow: detached
+   *  on the next turn even when their Yjs positions still read as their words, and never placed meanwhile
+   *  (re-check 7). The binding writes a changed paragraph to Yjs by its own difference of the old and new text (a
+   *  common start and end), so a sentence moved inside its paragraph by one drop leaves the items of its words
+   *  under the same words of the sentence it passed; only the mapping of the edit knows. Cleared by any change
+   *  from Yjs (an undo of an Accept brings a record back). */
+  cut: ReadonlySet<string>;
 };
 const without = (lost: ReadonlySet<string>, placed: ReadonlyMap<string, unknown>): ReadonlySet<string> => {
   if (!lost.size) return lost;
@@ -379,6 +386,7 @@ const notPlaced = <T,>(follow: ReadonlyMap<string, T>, placed: ReadonlyMap<strin
   return new Map([...follow].filter(([id]) => !placed.has(id)));
 };
 const NO_FOLLOW: ReadonlyMap<string, { from: number; to: number }> = new Map();
+const NO_CUT: ReadonlySet<string> = new Set();
 /** The suggestions an edit in this editor touched and that are not placed since (BEUK:suggest; for Accept). */
 export function lostSuggestions(state: EditorState): ReadonlySet<string> {
   return sugDecoKey.getState(state)?.lost ?? new Set();
@@ -393,6 +401,12 @@ export function placedSuggestions(state: EditorState): ReadonlyMap<string, { fro
 
 /** Where this editor can follow each suggestion's own words: the drawn ones, and the ones an edit here touched but
  *  left in an unchanged part of their paragraph (`follow`). resolveRecords' hints (BEUK:suggest, re-checks 4 and 6). */
+/** The suggestions whose words an edit in this editor deleted and could not follow (BEUK:suggest re-check 7; for
+ *  Accept): detached, whatever their positions read. */
+export function cutSuggestions(state: EditorState): ReadonlySet<string> {
+  return sugDecoKey.getState(state)?.cut ?? NO_CUT;
+}
+
 export function followedSuggestions(state: EditorState): ReadonlyMap<string, { from: number; to: number }> {
   const s = sugDecoKey.getState(state);
   if (!s) return new Map();
@@ -515,7 +529,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
   /** Place every record again (the chapter from Yjs, the plugin's first config). */
   // the Yjs binding is read from the state before the transaction: in the state being built, the ySync plugin's field
   // (a later plugin) is not set yet. It is one object for the editor's life, its mapping already current.
-  const full = (state: EditorState, cfg: EditorialPluginConfig, old: EditorState, lost: ReadonlySet<string>, follow: SugState['follow']): SugState => {
+  const full = (state: EditorState, cfg: EditorialPluginConfig, old: EditorState, lost: ReadonlySet<string>, follow: SugState['follow'], cut: ReadonlySet<string>): SugState => {
     suggestDecoStats.full += 1;
     const place = yPlaceOf(state) ?? yPlaceOf(old);
     const decos: Decoration[] = [];
@@ -525,7 +539,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
     const idx = () => (index ??= plainIndex(state.doc));
     for (const r of cfg.revisions) {
       const active = cfg.activeId === r.id;
-      const p = place && !r.detached ? placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>, idx) : null;
+      const p = place && !r.detached && !cut.has(r.id) ? placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>, idx) : null;
       if (!p) {
         unplaced.set(r.id, recKey(r, active));
         continue;
@@ -533,7 +547,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
       placed.set(r.id, { from: p.from, to: p.to, key: recKey(r, active) });
       decos.push(...decosFor(state, r, p.from, p.to, active, cfg.onFocusItem));
     }
-    return { set: decos.length ? DecorationSet.create(state.doc, decos) : DecorationSet.empty, placed, unplaced, stale: false, lost: without(lost, placed), follow: notPlaced(follow, placed) };
+    return { set: decos.length ? DecorationSet.create(state.doc, decos) : DecorationSet.empty, placed, unplaced, stale: false, lost: without(lost, placed), follow: notPlaced(follow, placed), cut };
   };
 
   /** The ranges `tr` changed, in its new document. */
@@ -557,7 +571,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
   return new Plugin<SugState>({
     key: sugDecoKey,
     state: {
-      init: () => ({ set: DecorationSet.empty, placed: new Map(), unplaced: new Map(), stale: false, lost: new Set<string>(), follow: NO_FOLLOW }),
+      init: () => ({ set: DecorationSet.empty, placed: new Map(), unplaced: new Map(), stale: false, lost: new Set<string>(), follow: NO_FOLLOW, cut: NO_CUT }),
       apply(tr, prev, old, state) {
         const cfg = tr.getMeta(editorialPluginKey) as EditorialPluginConfig | undefined;
         let cur = prev;
@@ -570,7 +584,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
             // Accept places it (re-review R1: drawn nowhere, accepted). All are placed again on the next turn (view
             // update, before the page is painted), by the one function Accept uses.
             // (the words this editor was following are no longer named by its own edit: the binding's map is new)
-            return { set: DecorationSet.empty, placed: new Map(), unplaced: new Map(), stale: true, lost: prev.lost, follow: NO_FOLLOW };
+            return { set: DecorationSet.empty, placed: new Map(), unplaced: new Map(), stale: true, lost: prev.lost, follow: NO_FOLLOW, cut: NO_CUT };
           }
           // a local edit (Write mode, an Accept, a composition): Yjs holds it only after this transaction (the binding
           // writes it in its view update), so a suggestion the edit touched cannot be placed again here. Mapping it
@@ -587,15 +601,25 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           let lost = prev.lost;
           // re-check 6: a suggestion the edit touched is followed only by the exact difference of its paragraph before
           // and after (follow.ts), never by a search; one it cannot be followed by is decided as lost
+          // (re-check 7: only for a transaction of whole-block replaces, as applyTextEdit makes; any other's mapping
+          // has already said what became of the words)
           const follow = new Map<string, { from: number; to: number }>();
+          let whole: boolean | null = null;
+          let cut = prev.cut;
           const carry = (id: string, p: { from: number; to: number }): boolean => {
             const f = tr.mapping.mapResult(p.from, 1);
             const t = tr.mapping.mapResult(p.to, -1);
             const nf = f.pos;
             const nt = Math.max(f.pos, t.pos);
             if (!f.deleted && !t.deleted && !touched(nf, nt)) return true;
-            const by = followByText(old.doc, tr.doc, p.from, p.to);
+            const by = (whole ??= wholeBlocks(tr)) ? followByText(old.doc, tr.doc, p.from, p.to) : null;
             if (by) follow.set(id, by);
+            else {
+              // its words deleted by this edit (a drop, a cut, a tool's replace it cannot follow): detached, even if
+              // the binding's own difference leaves Yjs items reading as its words elsewhere (re-check 7)
+              const words = p.to > p.from ? f.deleted || t.deleted : tr.mapping.mapResult(p.from).deletedAcross;
+              if (words && !cut.has(id)) cut = new Set([...cut, id]);
+            }
             if (!lost.has(id)) lost = new Set([...lost, id]);
             return false;
           };
@@ -613,13 +637,13 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
             const nf = tr.mapping.map(p.from, 1);
             placed.set(id, { from: nf, to: Math.max(nf, tr.mapping.map(p.to, -1)), key: p.key });
           }
-          cur = { set, placed, unplaced: prev.unplaced, stale, lost, follow: follow.size ? follow : NO_FOLLOW };
+          cur = { set, placed, unplaced: prev.unplaced, stale, lost, follow: follow.size ? follow : NO_FOLLOW, cut };
         }
         if (tr.getMeta(sugDecoKey) === 'place' && cur.stale) {
           // the next turn after a local edit: every suggestion not drawn is placed again from Yjs (after a change from
           // Yjs, none is drawn: all are placed again, as one full placing)
           const c = editorialPluginKey.getState(state) ?? EMPTY_CFG;
-          if (cur.placed.size === 0) return full(state, c, old, cur.lost, cur.follow);
+          if (cur.placed.size === 0) return full(state, c, old, cur.lost, cur.follow, cur.cut);
           const place = yPlaceOf(state);
           let set = cur.set;
           const placed = new Map(cur.placed);
@@ -631,7 +655,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
             const active = c.activeId === r.id;
             const key = recKey(r, active);
             suggestDecoStats.one += 1;
-            const p = place && !r.detached ? placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>, idx) : null;
+            const p = place && !r.detached && !cur.cut.has(r.id) ? placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>, idx) : null;
             if (!p) {
               unplaced.set(r.id, key);
               continue;
@@ -639,7 +663,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
             placed.set(r.id, { from: p.from, to: p.to, key });
             set = set.add(state.doc, decosFor(state, r, p.from, p.to, active, c.onFocusItem));
           }
-          cur = { set, placed, unplaced, stale: false, lost: without(cur.lost, placed), follow: notPlaced(cur.follow, placed) };
+          cur = { set, placed, unplaced, stale: false, lost: without(cur.lost, placed), follow: notPlaced(cur.follow, placed), cut: cur.cut };
         }
         if (!cfg) return cur;
         // the records changed (or which one is focused): place again only the ones that changed
@@ -666,7 +690,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
             continue;
           }
           if (was) drop(r.id);
-          if (r.detached || !place) {
+          if (r.detached || !place || cur.cut.has(r.id)) {
             unplaced.set(r.id, key);
             continue;
           }
@@ -679,7 +703,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           placed.set(r.id, { from: p.from, to: p.to, key });
           set = set.add(state.doc, decosFor(state, r, p.from, p.to, active, cfg.onFocusItem));
         }
-        return { set, placed, unplaced, stale: cur.stale, lost: without(cur.lost, placed), follow: notPlaced(cur.follow, placed) };
+        return { set, placed, unplaced, stale: cur.stale, lost: without(cur.lost, placed), follow: notPlaced(cur.follow, placed), cut: cur.cut };
       },
     },
     view(v0) {
@@ -727,6 +751,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           resolveRecords(v.state.doc, v.state.schema, place, c.store, ids, {
             hints: followedSuggestions(v.state),
             decide: (id) => here || !seen.has(id) || lost.has(id),
+            cut: sug?.cut,
           });
           for (const id of ids) seen.add(id);
         });

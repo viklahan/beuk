@@ -4,9 +4,9 @@ import { ySyncPluginKey } from '@tiptap/y-tiptap';
 import type * as Y from 'yjs';
 import { undoManager } from '../editor/insert';
 import { REVISION_PASS_META, readRawRevisions, restoreRevisions, takeRevisions, writeRawRevisions } from './model';
-import { placedEdit, resolveRecords } from './record';
+import { placedEdit, resolveRecords, restyled } from './record';
 // (plugin.ts imports this module too: these two are read only when Accept runs, never while the modules load)
-import { followedSuggestions, lostSuggestions } from './plugin';
+import { cutSuggestions, followedSuggestions, lostSuggestions } from './plugin';
 import { applyEdits, plainIndex, type Edit, type PlainIndex, type YPlace } from './suggest';
 
 /* BEUK:suggest — Accept and its Undo (design: "Accept"). Accept places each suggestion by its relative positions,
@@ -89,6 +89,7 @@ export function acceptSuggestions(editor: Editor, ydoc: Y.Doc, sectionMap: Y.Map
   resolveRecords(state.doc, state.schema, place, { author: '', read: () => readRawRevisions(sectionMap), write: (fn) => writeRawRevisions(ydoc, sectionMap, fn) }, want, {
     hints: followedSuggestions(state),
     decide: (id) => lost.has(id),
+    cut: cutSuggestions(state),
   });
   const recs = readRawRevisions(sectionMap).filter((r) => typeof r.id === 'string' && (!want || want.has(r.id)));
   let index: PlainIndex | null = null;
@@ -101,7 +102,8 @@ export function acceptSuggestions(editor: Editor, ydoc: Y.Doc, sectionMap: Y.Map
       detached++;
       continue;
     }
-    edits.push({ from: p.from, to: p.to, slice: p.slice, id: String(r.id) });
+    // the words as typing them there now would give them (re-check 7, M1: marks the replaced words gained or lost)
+    edits.push({ from: p.from, to: p.to, slice: restyled(state.doc, p.from, p.to, p.slice, r), id: String(r.id) });
   }
   if (!edits.length) return { accepted: 0, detached };
   const tr = state.tr;

@@ -6,6 +6,8 @@ import { bodyDoc, exportBook, importBook, sectionByKey, sectionKeys, toDoc } fro
 import { loadClosure, type Closure } from '../src/closure/index';
 import { chopSplit } from '../src/chapters/chop';
 import { applyTextEdit, editorText } from '../src/editor/insert';
+import { footnoteEdit } from '../src/editor/tools';
+import { dropPoint } from '@tiptap/pm/transform';
 import { backupJson, parseBackup } from '../src/book/backup';
 import { exportOf } from '../src/book/store';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
@@ -887,12 +889,149 @@ describe('a tool replaces the paragraph (re-check 6: R2)', () => {
     expect(ch.text()).toContain(`Then: ${CORE}`);
   });
 
-  it('one tool edit over three paragraphs (the first and last changed): the suggestion in the middle one stays', async () => {
+  // re-check 7: followed only when exactly one paragraph changed; this edit changes two, and the one step that
+  // replaces them replaces the suggestion's paragraph between them too (fail closed, a loss of use)
+  it('one tool edit over three paragraphs (the first and last changed): detached (two paragraphs changed)', async () => {
     const ch = await suggested(bookWith(ONE));
     await toolEdit(ch, (t) => t.replace('Opening words', 'Starting words').replace('Closing words', 'Ending words'));
     expect(ch.text()).toContain('Starting words');
-    expect(flags(ch)).toEqual([false]);
-    await appliesOn(ch, 0);
+    expect(flags(ch)).toEqual([true]);
+    await nothingApplies(ch);
+  });
+
+  it('the toolbar footnote in a paragraph above it: detached (the definition adds a paragraph; known, fail closed)', async () => {
+    const ch = await suggested(bookWith(ONE));
+    ch.setMode('write');
+    const cur = editorText(ch.ed);
+    const at = cur.text.indexOf('Opening words') + 'Opening'.length;
+    applyTextEdit(ch.ed, footnoteEdit(c.api as never, { text: cur.text, start: at, end: at }, 1, 'A note.'));
+    await settle();
+    expect(ch.text()).toContain('[^1]');
+    expect(flags(ch)).toEqual([true]);
+    await nothingApplies(ch);
+  });
+});
+
+/* Re-check 7 (Critical, a regression from re-check 6): a paragraph moved past a similar one. follow.ts paired the
+   changed paragraphs by order, so the suggestion's paragraph, moved, was paired with the paragraph it passed, and the
+   two lines' shared end ("she said.") carried the suggestion onto the other line's words. Now a suggestion is
+   followed only when the change is confined to its one paragraph; a move changes two. */
+describe('a paragraph moved past a similar one (re-check 7)', () => {
+  const DIAL = ['Opening words of the chapter.', '"Go home now," she said.', '"Stay here tonight," she said.', 'Closing words of the chapter.'].join('\n\n');
+  const SHARE = ['Opening words of the chapter.', 'She said: come in now, my friend, before the rain.', 'He said: come in now, my friend, before the rain.', 'Closing words of the chapter.'].join('\n\n');
+  async function onWord(text: string, word: string): Promise<Ch> {
+    const ch = mountOn(bookWith(text), 'ch1');
+    ch.setMode('suggest');
+    sel(ch.ed, nth(ch.ed, word, 0), nth(ch.ed, word, 0, word.length));
+    await type(ch.ed, 'XX');
+    await tick();
+    expect(ch.raw()).toHaveLength(1);
+    return ch;
+  }
+  /** ProseMirror's own drop of a dragged selection (prosemirror-view input.ts, a move): the selection deleted and the
+   *  slice put at the drop point, mapped through the delete, in one transaction. */
+  function dragDrop(ch: Ch, a: number, b: number, dropAt: number) {
+    const d = ch.ed.state.doc;
+    const slice = d.slice(a, b);
+    const insertPos = dropPoint(d, dropAt, slice) ?? dropAt;
+    const tr = ch.ed.state.tr;
+    tr.setSelection(TextSelection.create(d, a, b));
+    tr.deleteSelection();
+    const pos = tr.mapping.map(insertPos);
+    const isNode = slice.openStart === 0 && slice.openEnd === 0 && slice.content.childCount === 1;
+    if (isNode) tr.replaceRangeWith(pos, pos, slice.content.firstChild!);
+    else tr.replaceRange(pos, pos, slice);
+    ch.ed.view.dispatch(tr);
+  }
+  /** The second paragraph dragged (from the end of the first) and dropped at the end of the third. */
+  function dragSecondBelowThird(ch: Ch) {
+    const d = ch.ed.state.doc;
+    const e0 = d.child(0).nodeSize - 1;
+    const e1 = d.child(0).nodeSize + d.child(1).nodeSize - 1;
+    dragDrop(ch, e0, e1, e1 + d.child(2).nodeSize);
+  }
+  /** One transaction: the second paragraph deleted and put back after the third. */
+  function moveSecondBelowThird(ch: Ch) {
+    const d = ch.ed.state.doc;
+    const s1 = d.child(0).nodeSize;
+    const node = d.child(1);
+    const e1 = s1 + node.nodeSize;
+    const e2 = e1 + d.child(2).nodeSize;
+    const tr = ch.ed.state.tr.delete(s1, e1);
+    tr.insert(tr.mapping.map(e2), node.copy(node.content));
+    ch.ed.view.dispatch(tr);
+  }
+  const swapped = (t: string) => {
+    const p = t.split('\n\n');
+    return [p[0], p[2], p[1], ...p.slice(3)].join('\n\n');
+  };
+
+  for (const [name, text, word, other] of [
+    ['dialogue', DIAL, 'said', '"Stay here tonight," she said.'],
+    ['shared sentence', SHARE, 'come', 'He said: come in now, my friend, before the rain.'],
+  ] as const) {
+    it(`${name}: dragged and dropped below the other line (ProseMirror's drop): detached, the other line untouched`, async () => {
+      const ch = await onWord(text, word);
+      ch.setMode('write');
+      dragSecondBelowThird(ch);
+      await settle();
+      expect(flags(ch)).toEqual([true]);
+      await nothingApplies(ch);
+      expect(ch.text()).toContain(other);
+    });
+
+    it(`${name}: moved below the other line in one transaction: detached, the other line untouched`, async () => {
+      const ch = await onWord(text, word);
+      ch.setMode('write');
+      moveSecondBelowThird(ch);
+      await settle();
+      expect(flags(ch)).toEqual([true]);
+      await nothingApplies(ch);
+      expect(ch.text()).toContain(other);
+    });
+
+    it(`${name}: a tool swaps the two lines (applyTextEdit): detached, the other line untouched`, async () => {
+      const ch = await onWord(text, word);
+      await toolEdit(ch, swapped);
+      expect(flags(ch)).toEqual([true]);
+      await nothingApplies(ch);
+      expect(ch.text()).toContain(other);
+    });
+  }
+
+  // two lines of one paragraph: one paragraph changes, and the two share their end, so the common end alone would
+  // carry the second line's suggestion onto the first line's "said" (follow.ts movedInto, and the drop's own mapping)
+  const ONE_PARA = ['Opening words of the chapter.', 'A: "Go home now," she said. B: "Stay here tonight," she said.', 'Closing words of the chapter.'].join('\n\n');
+  const B_LINE = ' B: "Stay here tonight," she said.';
+  it('two sentences of one paragraph swapped by a tool: detached, the other sentence untouched', async () => {
+    const ydoc = bookWith(ONE_PARA);
+    const ch = mountOn(ydoc, 'ch1');
+    ch.setMode('suggest');
+    sel(ch.ed, nth(ch.ed, 'said', 1), nth(ch.ed, 'said', 1, 4));
+    await type(ch.ed, 'XX');
+    await tick();
+    await toolEdit(ch, (t) => t.replace('A: "Go home now," she said. B: "Stay here tonight," she said.', 'B: "Stay here tonight," she said. A: "Go home now," she said.'));
+    expect(flags(ch)).toEqual([true]);
+    await nothingApplies(ch);
+    expect(ch.text()).toContain('A: "Go home now," she said.');
+  });
+
+  it('the second sentence dragged to the paragraph’s start (an inline drop): detached, the other sentence untouched', async () => {
+    const ydoc = bookWith(ONE_PARA);
+    const ch = mountOn(ydoc, 'ch1');
+    ch.setMode('suggest');
+    sel(ch.ed, nth(ch.ed, 'said', 1), nth(ch.ed, 'said', 1, 4));
+    await type(ch.ed, 'XX');
+    await tick();
+    ch.setMode('write');
+    const start = ch.ed.state.doc.child(0).nodeSize + 1;
+    const a = nth(ch.ed, ' B:', 0);
+    dragDrop(ch, a, a + B_LINE.length, start);
+    await settle();
+    expect(ch.text()).toContain(`${B_LINE.trimStart()}A:`);
+    expect(flags(ch)).toEqual([true]);
+    await nothingApplies(ch);
+    expect(ch.text()).toContain('A: "Go home now," she said.');
   });
 
   it('a tool writes the same word again beside it (which of the two it was cannot be read from the text): detached', async () => {
@@ -948,5 +1087,72 @@ describe('repeated text and a tool replace in another tab (re-check 6)', () => {
     expect(flags(b)).toEqual([true]);
     await nothingApplies(a);
     expect(a.text()).toContain(`Second time: ${CORE}.`);
+  });
+});
+
+/* Re-check 7, M1: marks the suggested words gain or lose after the suggestion was made. Write mode types over them
+   with the marks they carry then (ProseMirror's insertText); Accept now does the same (record.ts restyled). */
+describe('marks changed on the suggested words after the suggestion (re-check 7, M1)', () => {
+  const NL = String.fromCharCode(10);
+  const bold = (ch: Ch, on: boolean) => {
+    const a = nth(ch.ed, 'smiled', 0);
+    const b = nth(ch.ed, 'smiled', 0, 6);
+    const m = ch.ed.schema.marks.strong!;
+    ch.ed.view.dispatch(on ? ch.ed.state.tr.addMark(a, b, m.create()) : ch.ed.state.tr.removeMark(a, b, m));
+  };
+  const line = (ch: Ch) => editorText(ch.ed).text.split(NL)[2];
+  /** The same chapter in Write mode: the marks changed, then "XX" typed over the word. */
+  async function writeMode(text: string, first: boolean | null, then: boolean): Promise<string> {
+    const ch = mountOn(bookWith(text), 'ch1');
+    ch.setMode('write');
+    if (first !== null) bold(ch, first);
+    bold(ch, then);
+    await settle();
+    sel(ch.ed, nth(ch.ed, 'smiled', 0), nth(ch.ed, 'smiled', 0, 6));
+    await type(ch.ed, 'XX');
+    await settle();
+    const out = line(ch);
+    cleanupChapters();
+    return out;
+  }
+
+  it('made bold after the suggestion: Accept writes bold words, as Write mode does', async () => {
+    const ch = await suggested(bookWith(ONE));
+    ch.setMode('write');
+    bold(ch, true);
+    await settle();
+    expect(flags(ch)).toEqual([false]);
+    ch.setMode('suggest');
+    await tick();
+    expect(acceptSuggestions(ch.ed, ch.spine, ch.sec, null)).toEqual({ accepted: 1, detached: 0 });
+    await tick();
+    const accepted = line(ch);
+    cleanupChapters();
+    expect(accepted).toContain('**XX**');
+    expect(accepted).toBe(await writeMode(ONE, null, true));
+  });
+
+  it('a bold word made plain after the suggestion: Accept writes plain words, as Write mode does', async () => {
+    const ydoc = bookWith(ONE);
+    const ch = mountOn(ydoc, 'ch1');
+    ch.setMode('write');
+    bold(ch, true);
+    await settle();
+    ch.setMode('suggest');
+    sel(ch.ed, nth(ch.ed, 'smiled', 0), nth(ch.ed, 'smiled', 0, 6));
+    await type(ch.ed, 'XX');
+    await tick();
+    ch.setMode('write');
+    bold(ch, false);
+    await settle();
+    expect(flags(ch)).toEqual([false]);
+    ch.setMode('suggest');
+    await tick();
+    expect(acceptSuggestions(ch.ed, ch.spine, ch.sec, null)).toEqual({ accepted: 1, detached: 0 });
+    await tick();
+    const accepted = line(ch);
+    cleanupChapters();
+    expect(accepted).not.toContain('**');
+    expect(accepted).toBe(await writeMode(ONE, true, false));
   });
 });

@@ -50,6 +50,65 @@ export type RecordResult = { id: string; caret: number } | null;
 
 const now = () => new Date().toISOString();
 
+/** The marks typing over [from, to] of `doc` gives the typed words (ProseMirror's insertText: the marks shared
+ *  across the range, or the marks at a point), as JSON (BEUK:suggest re-check 7, M1). */
+function typedMarks(doc: PMNode, from: number, to: number): unknown[] {
+  try {
+    const $f = doc.resolve(from);
+    const ms = from === to ? $f.marks() : $f.marksAcross(doc.resolve(to));
+    return (ms ?? []).map((m) => m.toJSON());
+  } catch {
+    return [];
+  }
+}
+
+/** `slice`, the words a suggestion puts at [from, to] of `doc`, as typing them there now would give them (re-check 7,
+ *  M1): the marks the replaced words carry now and did not carry when the suggestion was made (`r.marks`) are added
+ *  to its words, and the ones they carried then and no longer carry are taken off. So a word made bold after the
+ *  suggestion was made is replaced by bold words, as Write mode does. A record without `marks` (made before it was
+ *  kept) is applied as it was made. */
+export function restyled(doc: PMNode, from: number, to: number, slice: Slice, r: Record<string, unknown>): Slice {
+  if (!Array.isArray(r.marks) || !slice.content.size) return slice;
+  const schema = doc.type.schema;
+  const read = (js: unknown[]): Mark[] => {
+    const out: Mark[] = [];
+    for (const j of js) {
+      try {
+        out.push(schema.markFromJSON(j as never));
+      } catch {
+        return [];
+      }
+    }
+    return out;
+  };
+  const was = read(r.marks as unknown[]);
+  const now = read(typedMarks(doc, from, to));
+  const added = now.filter((m) => !m.isInSet(was));
+  const removed = was.filter((m) => !m.isInSet(now));
+  if (!added.length && !removed.length) return slice;
+  const fix = (f: Fragment, parent: PMNode['type'] | null): Fragment => {
+    const kids: PMNode[] = [];
+    f.forEach((n) => {
+      if (!n.isInline) {
+        kids.push(n.copy(fix(n.content, n.type)));
+        return;
+      }
+      let ms = n.marks;
+      for (const m of removed) ms = m.removeFromSet(ms);
+      for (const m of added) if (!parent || parent.allowsMarkType(m.type)) ms = m.addToSet(ms);
+      kids.push(n.mark(ms));
+    });
+    return Fragment.from(kids);
+  };
+  let top: PMNode['type'] | null = null;
+  try {
+    top = doc.resolve(from).parent.type;
+  } catch {
+    top = null;
+  }
+  return new Slice(fix(slice.content, slice.content.firstChild?.isInline ? top : null), slice.openStart, slice.openEnd);
+}
+
 /** A new record for `e` in `doc`. */
 function newRecord(doc: PMNode, place: YPlace, e: Edit, author: string): Rec {
   const t = now();
@@ -67,6 +126,7 @@ function newRecord(doc: PMNode, place: YPlace, e: Edit, author: string): Rec {
     deleted,
     context,
     occ: occOf(doc, { deleted, context }, e),
+    marks: typedMarks(doc, e.from, e.to),
   };
 }
 
@@ -105,6 +165,9 @@ export function wasOf(r: Rec): PosSet[] {
  *  read, a loss left to the tab that made it). `search` false: positions only (never `follow`, `move` or `detach`). */
 export type Resolution = { k: 'live' | 'move'; at: Edit & Placed } | { k: 'follow'; at: Edit & Placed; was: number | null } | { k: 'detach' } | null;
 export type ResolveOpts = {
+  /** This editor's own edit deleted the words and could not follow them (plugin.ts `cut`, re-check 7): detached,
+   *  whatever its positions read now. */
+  cut?: boolean;
   /** Where this editor's own mapping took the record's words through its local edits since they were placed (the
    *  decorations' range of a suggestion no edit touched). */
   hint?: { from: number; to: number } | null;
@@ -118,6 +181,7 @@ export type ResolveOpts = {
 };
 export function resolveOne(doc: PMNode, schema: Schema, place: YPlace, r: Rec, index?: () => PlainIndex, search = true, opts: ResolveOpts = {}): Resolution {
   if (r.detached === true || typeof r.deleted !== 'string' || typeof r.context !== 'object' || r.context === null) return null;
+  if (opts.cut && search && !opts.seal) return { k: 'detach' };
   const slice = sliceFromJSON(schema, (r.slice ?? null) as never);
   if (!slice) return null;
   const ctx = r.context as Rec;
@@ -172,7 +236,7 @@ export function resolveRecords(
   place: YPlace,
   store: SuggestStore,
   ids: ReadonlySet<string> | null = null,
-  opts: { hints?: ReadonlyMap<string, { from: number; to: number }>; decide?: (id: string) => boolean; seal?: boolean } = {},
+  opts: { hints?: ReadonlyMap<string, { from: number; to: number }>; decide?: (id: string) => boolean; seal?: boolean; cut?: ReadonlySet<string> } = {},
 ): number {
   const list = store.read();
   let index: PlainIndex | null = null;
@@ -184,6 +248,7 @@ export function resolveRecords(
       hint: opts.seal ? null : (opts.hints?.get(r.id) ?? null),
       decide: opts.decide ? opts.decide(r.id) : true,
       seal: opts.seal === true,
+      cut: opts.cut?.has(r.id) === true,
     });
     if (!res || res.k === 'live') continue;
     if (res.k === 'detach') {
@@ -223,6 +288,7 @@ function grown(doc: PMNode, place: YPlace, r: Rec, at: { from: number; to: numbe
     out.deleted = deleted;
     out.context = context;
     out.occ = occOf(doc, { deleted, context }, { from: nf, to: nt });
+    out.marks = typedMarks(doc, nf, nt);
   }
   return out;
 }
