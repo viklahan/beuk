@@ -21,6 +21,20 @@ export function anchorMap(body: Y.Doc): Y.Map<AnchorEntry> {
   return body.getMap<AnchorEntry>(ANCHORS);
 }
 
+/** True when `tr` changed nothing but its doc's anchor map: a suggestion's placing, never the chapter's text, so the
+    book's output (the Style session, the preview) has nothing to redo. Like notesOnly for the spine's notes. */
+export function anchorsOnly(tr: Y.Transaction): boolean {
+  if (!tr.changed.size) return false;
+  const map = tr.doc.share.get(ANCHORS);
+  if (!map) return false;
+  for (const t of tr.changed.keys()) {
+    let x = t as Y.AbstractType<unknown>;
+    while (x._item) x = x._item.parent as Y.AbstractType<unknown>;
+    if (x !== map) return false;
+  }
+  return true;
+}
+
 /** Record `id`'s anchor entry in `body`, or undefined when it has none. */
 export function readAnchor(body: Y.Doc, id: string): AnchorEntry | undefined {
   return anchorMap(body).get(id);
