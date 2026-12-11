@@ -49512,6 +49512,30 @@
            "||…||", a bar again, never counted as words. */
         return structureText(parts.join("\n\n").replace(/(\|\|)?(█+(?:[  ]█+)*)(\|\|)?/g, (m, a, body, b) => (a && b) ? m : (a || "") + "||" + body.replace(/ /g, " ") + "||" + (b || ""))); /* BEUK:asgiven — as the file gives it */
       }
+      /* BEUK:tracking (V, 2026-12-10; the design's "The escape") — an import makes no spacing, so a "{trk:" a file brings
+         is the writer's words: stored as "\{trk:", which every surface shows as "{trk:". Written into every text this
+         import places (its sections, what each piece placed, and what is held aside for them: paragraphs, sub-headings,
+         notes, table cells, captions), before anything reads them, so the report's records match the page. Never in a
+         log block (raw: as typed) and never in a title (a plain field, never read as a span). Markdown writes "\{" for a
+         "{" that is words: that is the escape already. Any other file's backslash before it is its own character: kept,
+         and the escape added. */
+      function irTrackWords(ir, pieces, placedIds) {
+        const re = ir.format === "md" ? /(?<!\\)\{trk:/g : /\{trk:/g;
+        const e = (v) => (typeof v === "string" && v.indexOf("{trk:") !== -1 ? v.replace(re, "\\{trk:") : v);
+        const text = (c) => {
+          if (typeof c !== "string" || c.indexOf("{trk:") === -1) return c;
+          if (c.indexOf(":::") === -1) return e(c);
+          const held = [];
+          return e(holdRawContainers(c, held)).replace(/(\d+)/g, (m, i) => held[+i]);
+        };
+        state.sections.forEach((s) => { if (placedIds.has(s.id)) s.content = text(s.content); });
+        (pieces || []).forEach((p) => { if (p._placed) p._placed.content = text(p._placed.content); });
+        if (ir.paras) ir.paras = ir.paras.map(text);
+        if (ir.subs) ir.subs = ir.subs.map(e);
+        (ir.docNotes || []).forEach((nt) => { nt.text = e(nt.text); if (nt.plain != null) nt.plain = e(nt.plain); });
+        (ir.tables || []).forEach((tb) => { if (Array.isArray(tb.rows)) tb.rows = tb.rows.map((r) => (Array.isArray(r) ? r.map(e) : r)); if (tb.caption) tb.caption = e(tb.caption); });
+        (ir.images || []).forEach((rec) => { if (rec && rec.caption) rec.caption = e(rec.caption); });
+      }
       /* BEUK:supsubs (V, 2026-12-09) — a plain-text file and a PDF mark nothing: every "<s>", "</sup>" … in them is the
          writer's words. Where the book reads its text through inlineMd (a section's text, a heading inside it, a note,
          a table's cell) each takes the escape; a section's title is a plain field and keeps its characters as they are.
@@ -49935,6 +49959,7 @@
             if (told.kept || told.unsure) txtLines.push(told);
           });
           (pieces || []).forEach((p) => { if (p._placed && p._placed.content) p._placed.content = irMarkLineEnds(ir, p._placed.content); });
+          irTrackWords(ir, pieces, placedIds); /* 0c. BEUK:tracking — a "{trk:" the file brings is its words: escaped */
         }
         /* 1. Placeholders → real text, remembering where each landed. */
         state.sections.forEach((s) => {

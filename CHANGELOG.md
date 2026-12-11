@@ -15,7 +15,8 @@ the EPUB, the standalone HTML, Word and a beta reader's share. Word counts, Insi
 Markdown export give the words alone. A book with no spaced words builds exactly as before. Typing in or beside
 spaced words never breaks them; a brace typed inside them is set outside the spacing. Find and Replace finds words
 inside spaced words and keeps their spacing. Spacing is a change of form, so Suggest mode refuses it, as it refuses
-any other.
+any other. An import never makes spacing: characters in a file that spell its form ("{trk:") stay the
+words they are.
 
 The Kerning popover also sets the spacing of the chapter headings: Tight, Standard, Open or Wide, the steps the book
 already draws and the Style tab offers. A live specimen of the heading shows the choice. Every new control has its
