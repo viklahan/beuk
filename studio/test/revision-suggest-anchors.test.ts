@@ -15,7 +15,8 @@ import { ANCHORS, anchorMap, deleteAnchors, encodeAnchors, readAnchor, resolveAn
 import { yPlaceOf } from '../src/revision/accept';
 import { plainBetween, type YPlace } from '../src/revision/suggest';
 import { stubLayout } from './caret-pair';
-import { cleanupChapters, mountChapter, posOf, tick, type Chapter } from './suggest-harness';
+import { SUGGEST_MODE_AVAILABLE, suggestModeAvailable } from '../src/revision/state';
+import { cleanupChapters, mountChapter, posOf, press, tick, type Chapter } from './suggest-harness';
 
 /* BEUK:suggest, anchors ride with the text (plan 2026-12-11, Task 1): a suggestion's anchors live in its chapter's
    body doc, in the Y.Map `suggest-anchors`. The premises the design stands on, checked end to end here: a write made
@@ -577,7 +578,7 @@ async function twoTabs(text: string) {
     });
   link(t1, t2, '1>2');
   link(t2, t1, '2>1');
-  const sugs: { id: string; words: string; own: Own }[] = [];
+  const sugs: { id: string; words: string[]; own: Own }[] = [];
   const tabs = [
     ['tab 1', t1],
     ['tab 2', t2],
@@ -592,7 +593,7 @@ async function twoTabs(text: string) {
         if (!r) continue;
         const doc = t.ed.state.doc;
         const where = JSON.stringify(doc.resolve(r.from).parent.textContent);
-        expect(plainBetween(doc, r.from, r.to), `${when}: ${name}, ${s.id}'s words (in ${where})`).toBe(s.words);
+        expect(s.words, `${when}: ${name}, ${s.id}'s words (in ${where})`).toContain(plainBetween(doc, r.from, r.to));
         expect(s.own(doc, r), `${when}: ${name}, ${s.id} on its own words (in ${where})`).toBe(true);
       }
   };
@@ -610,11 +611,12 @@ async function twoTabs(text: string) {
     return k;
   };
   /** A suggestion over [from, to] of tab `t`'s page: its anchor entry written as creation writes it, then sent. */
-  const suggest = async (id: string, t: Chapter, from: number, to: number, own: Own) => {
+  /** `also`: other texts its own characters may read (a break between them deleted), named by the test. */
+  const suggest = async (id: string, t: Chapter, from: number, to: number, own: Own, also: string[] = []) => {
     const enc = encodeAnchors(placeOf(t.ed), t.ed.state.doc, from, to);
     expect(enc).not.toBeNull();
     writeAnchor(t.body, id, { ...enc!, rev: 1 });
-    sugs.push({ id, words: plainBetween(t.ed.state.doc, from, to), own });
+    sugs.push({ id, words: [plainBetween(t.ed.state.doc, from, to), ...also], own });
     await drain('setup');
   };
   /** Placed on its words in both tabs (not only "not wrong"). */
@@ -703,6 +705,21 @@ describe('ride.rc8-sentence-drag: the A line dragged past the suggested B line (
     w.check('Find & Replace, tab 1');
     await w.drain('Find & Replace');
     expect(fragmentText(w.t2.frag)).toContain('Final');
+    w.placedInBoth('s');
+    // Find & Replace in the suggestion's own paragraph, its words left alone (the A line, after it since the drag)
+    findReplace(w.t1, 'Go home', 'Go back home');
+    await tick();
+    w.check('Find & Replace in its paragraph, tab 1');
+    await w.drain('Find & Replace in its paragraph');
+    expect(w.t2.ed.state.doc.child(1).textContent).toContain('A: "Go back home now," she said.');
+    w.placedInBoth('s');
+    // Find & Replace rewriting its own words: never followed (a change from Yjs: the ride writes nothing), unplaced
+    findReplace(w.t1, 'tonight," she said', 'tonight," she whispered');
+    await tick();
+    w.check('Find & Replace of its words, tab 1');
+    await w.drain('Find & Replace of its words');
+    expect(w.t2.ed.state.doc.child(1).textContent).toContain('B: "Stay here tonight," she whispered.A: "Go back home now," she said.');
+    for (const t of [w.t1, w.t2]) expect(w.at(t, 's')).toBeNull();
   });
 });
 
@@ -924,5 +941,103 @@ describe('ride.ime: an IME composing next to and over a suggestion (Review Focus
     expect(w.t1.ed.state.doc.child(0).textContent).toBe('Alpha 漢字 here.');
     expect(writes.n).toBe(1);
     for (const t of [w.t1, w.t2]) expect(readAnchor(t.body, 's')).toEqual({ detached: true, rev: 1 });
+  });
+});
+
+/* Fix round 1 (review of Task 3). The ride ships dark: it is installed on every chapter editor (createChapterEditor,
+   which ChapterEditor uses), whatever Suggest mode's switch says, so a tab of this build keeps any record's anchors
+   right while an older build's tab, which has no ride, is the documented residue. */
+describe('ride.dark: installed on every chapter editor, Suggest mode held back or not', () => {
+  it('with SUGGEST_MODE_AVAILABLE false, a drift is re-pointed in the same update as the text', async () => {
+    expect(SUGGEST_MODE_AVAILABLE).toBe(false);
+    expect(suggestModeAvailable()).toBe(false);
+    const w = await twoTabs(OPT);
+    // the binding instance's own write is wrapped (an own property over y-tiptap's method)
+    expect(Object.hasOwn(binding(w.t1.ed), '_prosemirrorChanged')).toBe(true);
+    await w.suggest('s', w.t1, nth(w.t1.ed, 'said', 1), nth(w.t1.ed, 'said', 1, 4), onB);
+    const was = readAnchor(w.t1.body, 's');
+    dragA(w.t1.ed);
+    await tick();
+    expect(w.queue).toHaveLength(1); // the text and the re-pointed anchors: one update
+    expect(readAnchor(w.t1.body, 's')).not.toEqual(was);
+    await w.drain('the drag');
+    w.placedInBoth('s');
+  });
+});
+
+/* Review Focus 1, with the ride: a point at the chapter's end (anchored on the last character, assoc < 0). The tab
+   that makes the edit re-points it; without the ride a split or the last character deleted leaves it unplaced
+   (encode.end above). */
+describe('ride.chapter-end: a point at the chapter’s end', () => {
+  const atEnd: Own = (doc, r) => r.from === r.to && r.from === doc.content.size - 1;
+  const setup = async () => {
+    const w = await twoTabs(THREE);
+    const end = w.t1.ed.state.doc.content.size - 1;
+    await w.suggest('p', w.t1, end, end, atEnd);
+    let writes = 0;
+    anchorMap(w.t1.body).observe((e, tr) => {
+      if (tr.local) writes += e.keysChanged.size;
+    });
+    return { w, writes: () => writes };
+  };
+
+  it('letters typed before it: nothing written; still at the end in both tabs', async () => {
+    const { w, writes } = await setup();
+    await typeAt(w.t1.ed, posOf(w.t1.ed, 'one'), 'ZZZZZ');
+    await w.drain('typed');
+    expect(w.t2.ed.state.doc.child(2).textContent).toBe('Third ZZZZZone ends.');
+    expect(writes()).toBe(0);
+    w.placedInBoth('p');
+  });
+
+  it('its paragraph split before it: detached in that update (fail closed), in both tabs', async () => {
+    // the split leaves "Third " | "one ends."; the normalising appended to it moves the space into the new paragraph's
+    // `pre`, rewriting both blocks whole in one step, which followByText never follows (two blocks changed): the
+    // point's place is deleted by that transaction's own mapping, so it is detached, never moved
+    const { w, writes } = await setup();
+    w.t1.ed.view.dispatch(w.t1.ed.state.tr.split(posOf(w.t1.ed, 'one')));
+    await tick();
+    expect(w.queue).toHaveLength(1);
+    expect(w.t1.ed.state.doc.child(3).attrs.pre).toBe(' \n\n');
+    w.check('the split, tab 1');
+    await w.drain('the split');
+    expect(w.t2.ed.state.doc.childCount).toBe(4);
+    expect(w.t2.ed.state.doc.child(3).textContent).toBe('one ends.');
+    expect(writes()).toBe(1);
+    for (const t of [w.t1, w.t2]) expect(readAnchor(t.body, 'p')).toEqual({ detached: true, rev: 1 });
+  });
+
+  it('its last character deleted: re-pointed in that update; at the new end in both tabs', async () => {
+    const { w, writes } = await setup();
+    const end = w.t1.ed.state.doc.content.size - 1;
+    w.t1.ed.view.dispatch(w.t1.ed.state.tr.delete(end - 1, end));
+    await tick();
+    expect(w.queue).toHaveLength(1);
+    w.check('the delete, tab 1');
+    await w.drain('the delete');
+    expect(w.t2.ed.state.doc.child(2).textContent).toBe('Third one ends');
+    expect(writes()).toBe(1);
+    w.placedInBoth('p');
+  });
+});
+
+/* Review Focus 2, with the ride: a range across two paragraphs, and Backspace at the second one's start joins them
+   (the break inside the range is deleted; its first and last characters stand). The ride keeps it on its own
+   characters, which now read without the break; drawing them is Task 4's words-equal check to refuse. */
+describe('ride.join: Backspace joins the two paragraphs a range spans', () => {
+  it('on its own characters (the break between them gone) in both tabs, never other words', async () => {
+    const w = await twoTabs(THREE);
+    const own: Own = (doc, r) => r.from === nthIn(doc, 'omega', 0) && r.to === nthIn(doc, 'Second', 0, 6);
+    await w.suggest('r', w.t1, posOf(w.t1.ed, 'omega'), posOf(w.t1.ed, 'Second', 6), own, ['omega here.Second']);
+    expect(w.at(w.t1, 'r')).not.toBeNull();
+    const at = w.t1.ed.state.doc.child(0).nodeSize + 1;
+    w.t1.ed.view.dispatch(w.t1.ed.state.tr.setSelection(TextSelection.create(w.t1.ed.state.doc, at)));
+    press(w.t1.ed, 'Backspace');
+    await tick();
+    expect(w.t1.ed.state.doc.child(0).textContent).toBe('Alpha omega here.Second para now.');
+    w.check('the join, tab 1');
+    await w.drain('the join');
+    w.placedInBoth('r');
+    expect(plainBetween(w.t2.ed.state.doc, w.at(w.t2, 'r')!.from, w.at(w.t2, 'r')!.to)).toBe('omega here.Second');
   });
 });
