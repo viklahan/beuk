@@ -7,7 +7,9 @@ import { BODY_ROOT, fragmentText, isBodyKnown, markBodyKnown, toDoc } from '@boo
 import { createChapterEditor } from '../src/editor/createEditor';
 import { applyRemoteUpdate } from '../src/editor/rescueCore';
 import type { RescueReport } from '../src/editor/rescueEditor';
-import { ANCHORS, anchorMap, deleteAnchors, readAnchor, writeAnchor, type AnchorEntry } from '../src/revision/anchors';
+import { ANCHORS, anchorMap, deleteAnchors, encodeAnchors, readAnchor, resolveAnchors, writeAnchor, type AnchorEntry } from '../src/revision/anchors';
+import { yPlaceOf } from '../src/revision/accept';
+import { plainBetween, type YPlace } from '../src/revision/suggest';
 import { stubLayout } from './caret-pair';
 import { cleanupChapters, mountChapter, posOf, tick } from './suggest-harness';
 
@@ -158,5 +160,160 @@ describe('the store', () => {
     expect([...anchorMap(d).keys()]).toEqual(['b']);
     deleteAnchors(d, ['missing']);
     expect(ups.length).toBe(1);
+  });
+});
+
+/* Task 2: anchors encoded on the suggestion's own characters (design, "Where things live"): `from` assoc ≥ 0 on its
+   first character, `to` assoc < 0 on its last, a pure insertion point assoc ≥ 0 on the character after it, and, with
+   no character after (a paragraph's or the chapter's end), the end of that Y.XmlText, assoc < 0. Resolved with
+   Beuk's deleted-item check (P7): an anchor on a deleted character is unplaced, never the gap.
+   Typed letters are Z, never a letter of the words beside them: the binding writes a paragraph as a start/end text
+   diff, and a typed letter equal to its neighbour would be written as that neighbour's item (the design's root). */
+
+const THREE = 'Alpha omega here.\n\nSecond para now.\n\nThird one ends.';
+const placeOf = (ed: Editor): YPlace => yPlaceOf(ed.state)!;
+const typeAt = async (ed: Editor, pos: number, s: string) => {
+  for (const ch of s) {
+    ed.view.dispatch(ed.state.tr.insertText(ch, pos));
+    await tick();
+  }
+};
+const resolveIn = (ed: Editor, e: { from: Record<string, unknown>; to: Record<string, unknown> } | null) =>
+  resolveAnchors(placeOf(ed), ed.state.doc, e ? { ...e, rev: 1 } : undefined);
+
+describe('encode.round-trip: every range over three paragraphs resolves to itself', () => {
+  it('each (from, to) inside paragraphs, a range across a paragraph break included; any end between blocks: null', async () => {
+    const a = mountChapter(THREE);
+    await tick();
+    const doc = a.ed.state.doc;
+    const place = placeOf(a.ed);
+    const inText = (p: number) => doc.resolve(p).parent.isTextblock;
+    let pairs = 0;
+    let across = 0;
+    for (let from = 0; from <= doc.content.size; from++) {
+      for (let to = from; to <= doc.content.size; to++) {
+        const enc = encodeAnchors(place, doc, from, to);
+        if (!inText(from) || !inText(to)) {
+          expect(enc, `${from}..${to}`).toBeNull();
+          continue;
+        }
+        expect(resolveAnchors(place, doc, enc ? { ...enc, rev: 1 } : undefined), `${from}..${to}`).toEqual({ from, to });
+        pairs++;
+        if (doc.resolve(from).index(0) !== doc.resolve(to).index(0)) across++;
+      }
+    }
+    expect(pairs).toBeGreaterThan(500);
+    expect(across).toBeGreaterThan(0);
+    // across a paragraph break, `from` and `to` sit in different Y.XmlText types; the whole text between them comes back
+    const from = posOf(a.ed, 'omega');
+    const to = posOf(a.ed, 'para', 4);
+    const enc = encodeAnchors(place, doc, from, to)!;
+    expect(enc.from).not.toEqual(enc.to);
+    const r = resolveIn(a.ed, enc)!;
+    expect(plainBetween(doc, r.from, r.to)).toBe('omega here.\nSecond para');
+  });
+});
+
+describe('encode.typing-outside-left: letters typed at `from` stay outside the range', () => {
+  it('ten letters at the boundary, then ten one character further out: the range still covers exactly “omega”', async () => {
+    const a = mountChapter(THREE);
+    await tick();
+    const from = posOf(a.ed, 'omega');
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, from, from + 5)!;
+    expect(enc.from).toMatchObject({ assoc: 0 });
+    expect(enc.to).toMatchObject({ assoc: -1 });
+    await typeAt(a.ed, from, 'ZZZZZZZZZZ');
+    expect(a.ed.state.doc.textContent).toContain('Alpha ZZZZZZZZZZomega');
+    let r = resolveIn(a.ed, enc)!;
+    expect(r).toEqual({ from: posOf(a.ed, 'omega'), to: posOf(a.ed, 'omega') + 5 });
+    expect(plainBetween(a.ed.state.doc, r.from, r.to)).toBe('omega');
+    await typeAt(a.ed, posOf(a.ed, 'Alpha', 5), 'ZZZZZZZZZZ');
+    expect(a.ed.state.doc.textContent).toContain('AlphaZZZZZZZZZZ ZZZZZZZZZZomega');
+    r = resolveIn(a.ed, enc)!;
+    expect(r).toEqual({ from: posOf(a.ed, 'omega'), to: posOf(a.ed, 'omega') + 5 });
+  });
+});
+
+describe('encode.typing-outside-right: letters typed at `to` stay outside the range', () => {
+  it('ten letters at the boundary, then ten one character further out: the range still covers exactly “omega”', async () => {
+    const a = mountChapter(THREE);
+    await tick();
+    const from = posOf(a.ed, 'omega');
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, from, from + 5)!;
+    await typeAt(a.ed, from + 5, 'ZZZZZZZZZZ');
+    expect(a.ed.state.doc.textContent).toContain('omegaZZZZZZZZZZ here');
+    let r = resolveIn(a.ed, enc)!;
+    expect(r).toEqual({ from: posOf(a.ed, 'omega'), to: posOf(a.ed, 'omega') + 5 });
+    expect(plainBetween(a.ed.state.doc, r.from, r.to)).toBe('omega');
+    await typeAt(a.ed, posOf(a.ed, 'here'), 'ZZZZZZZZZZ');
+    expect(a.ed.state.doc.textContent).toContain('omegaZZZZZZZZZZ ZZZZZZZZZZhere');
+    r = resolveIn(a.ed, enc)!;
+    expect(r).toEqual({ from: posOf(a.ed, 'omega'), to: posOf(a.ed, 'omega') + 5 });
+  });
+});
+
+describe('encode.insertion-point: a point is encoded on the character after it', () => {
+  it('both ends assoc ≥ 0 on that character; letters typed at the point leave it after them', async () => {
+    const a = mountChapter(THREE);
+    await tick();
+    const at = posOf(a.ed, 'omega');
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, at, at)!;
+    expect(enc.from).toEqual(enc.to);
+    expect(enc.from).toMatchObject({ assoc: 0 });
+    await typeAt(a.ed, at, 'ZZZZZZZZZZ');
+    expect(resolveIn(a.ed, enc)).toEqual({ from: at + 10, to: at + 10 });
+    expect(a.ed.state.doc.textBetween(at, at + 10)).toBe('ZZZZZZZZZZ');
+  });
+});
+
+describe('encode.end-of-chapter: a point with no character after it (Review Focus 1)', () => {
+  it('at the chapter’s last position: the end of its Y.XmlText, assoc < 0; five letters typed before it, still at the end', async () => {
+    const a = mountChapter(THREE);
+    await tick();
+    const end = a.ed.state.doc.content.size - 1; // the last paragraph's end
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, end, end)!;
+    expect(enc).not.toBeNull();
+    expect(enc.from).toMatchObject({ assoc: -1 });
+    expect(enc.from).toEqual(enc.to);
+    await typeAt(a.ed, posOf(a.ed, 'Third'), 'ZZZZZ');
+    expect(a.ed.state.doc.textContent).toContain('ZZZZZThird one ends.');
+    const now = a.ed.state.doc.content.size - 1;
+    expect(now).toBe(end + 5);
+    expect(resolveIn(a.ed, enc)).toEqual({ from: now, to: now });
+  });
+
+  it('at a paragraph’s end, the same: five letters typed before it, still at that paragraph’s end', async () => {
+    const a = mountChapter(THREE);
+    await tick();
+    const end = posOf(a.ed, 'here.', 5);
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, end, end)!;
+    expect(enc.from).toMatchObject({ assoc: -1 });
+    await typeAt(a.ed, posOf(a.ed, 'here.'), 'ZZZZZ');
+    expect(resolveIn(a.ed, enc)).toEqual({ from: end + 5, to: end + 5 });
+    expect(a.ed.state.doc.resolve(end + 5).parentOffset).toBe(a.ed.state.doc.resolve(end + 5).parent.content.size);
+  });
+});
+
+describe('resolve.deleted-item: an anchor on a deleted character is unplaced (P7)', () => {
+  it('the anchored first character deleted: null, not the gap', async () => {
+    const a = mountChapter(THREE);
+    await tick();
+    const from = posOf(a.ed, 'omega');
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, from, from + 5)!;
+    expect(resolveIn(a.ed, enc)).toEqual({ from, to: from + 5 });
+    a.ed.view.dispatch(a.ed.state.tr.delete(from, from + 1));
+    await tick();
+    expect(a.ed.state.doc.textContent).toContain('Alpha mega here.');
+    expect(resolveIn(a.ed, enc)).toBeNull();
+  });
+
+  it('no entry, a detached entry, and ends that resolve out of order: null', async () => {
+    const a = mountChapter(THREE);
+    await tick();
+    const from = posOf(a.ed, 'omega');
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, from, from + 5)!;
+    expect(resolveAnchors(placeOf(a.ed), a.ed.state.doc, undefined)).toBeNull();
+    expect(resolveAnchors(placeOf(a.ed), a.ed.state.doc, { detached: true, rev: 1 })).toBeNull();
+    expect(resolveAnchors(placeOf(a.ed), a.ed.state.doc, { from: enc.to, to: enc.from, rev: 1 })).toBeNull();
   });
 });
