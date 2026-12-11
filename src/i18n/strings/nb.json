@@ -4,7 +4,7 @@
     "en": {
       "nb.open": "Notebook",
       "nb.title": "Notebook",
-      "nb.sub": "Research, ideas and scraps, kept with the book. They are notes for you: never exported, never counted as words.",
+      "nb.sub": "Research, ideas and scraps, kept with the book. They are notes for you: never in the book (its EPUB, print or Word files), never counted as words. They leave Beuk only in the Project archive and backups.",
       "nb.new": "New note",
       "nb.search": "Find in notes",
       "nb.close": "Close",
@@ -39,7 +39,7 @@
     "es": {
       "nb.open": "Cuaderno",
       "nb.title": "Cuaderno",
-      "nb.sub": "Documentación, ideas y retazos, guardados con el libro. Son notas para ti: nunca se exportan ni cuentan como palabras.",
+      "nb.sub": "Documentación, ideas y retazos, guardados con el libro. Son notas para ti: nunca entran en el libro (sus archivos EPUB, de impresión o de Word) ni cuentan como palabras. Solo salen de Beuk con el archivo del proyecto y las copias de seguridad.",
       "nb.new": "Nueva nota",
       "nb.search": "Buscar en las notas",
       "nb.close": "Cerrar",
@@ -74,7 +74,7 @@
     "fr": {
       "nb.open": "Carnet",
       "nb.title": "Carnet",
-      "nb.sub": "Recherches, idées et bribes, gardées avec le livre. Ce sont des notes pour vous : jamais exportées, jamais comptées comme mots.",
+      "nb.sub": "Recherches, idées et bribes, gardées avec le livre. Ce sont des notes pour vous : jamais dans le livre (ses fichiers EPUB, d’impression ou Word), jamais comptées comme mots. Elles ne quittent Beuk que par l’archive du projet et les sauvegardes.",
       "nb.new": "Nouvelle note",
       "nb.search": "Chercher dans les notes",
       "nb.close": "Fermer",
@@ -109,7 +109,7 @@
     "de": {
       "nb.open": "Notizbuch",
       "nb.title": "Notizbuch",
-      "nb.sub": "Recherche, Ideen und Schnipsel, beim Buch aufbewahrt. Es sind Notizen für Sie: nie exportiert, nie als Wörter gezählt.",
+      "nb.sub": "Recherche, Ideen und Schnipsel, beim Buch aufbewahrt. Es sind Notizen für Sie: nie im Buch (seinen EPUB-, Druck- oder Word-Dateien), nie als Wörter gezählt. Aus Beuk heraus gelangen sie nur über das Projektarchiv und Sicherungskopien.",
       "nb.new": "Neue Notiz",
       "nb.search": "In Notizen suchen",
       "nb.close": "Schließen",
@@ -144,7 +144,7 @@
     "it": {
       "nb.open": "Taccuino",
       "nb.title": "Taccuino",
-      "nb.sub": "Ricerche, idee e frammenti, tenuti con il libro. Sono note per te: mai esportate, mai contate come parole.",
+      "nb.sub": "Ricerche, idee e frammenti, tenuti con il libro. Sono note per te: mai nel libro (i suoi file EPUB, di stampa o Word), mai contate come parole. Escono da Beuk solo con l’archivio del progetto e i backup.",
       "nb.new": "Nuova nota",
       "nb.search": "Cerca nelle note",
       "nb.close": "Chiudi",
@@ -179,7 +179,7 @@
     "pt": {
       "nb.open": "Caderno",
       "nb.title": "Caderno",
-      "nb.sub": "Pesquisa, ideias e fragmentos, guardados com o livro. São notas para si: nunca exportadas, nunca contadas como palavras.",
+      "nb.sub": "Pesquisa, ideias e fragmentos, guardados com o livro. São notas para si: nunca entram no livro (os seus ficheiros EPUB, de impressão ou Word), nunca são contadas como palavras. Só saem do Beuk no arquivo do projeto e nas cópias de segurança.",
       "nb.new": "Nova nota",
       "nb.search": "Procurar nas notas",
       "nb.close": "Fechar",
@@ -214,7 +214,7 @@
     "nl": {
       "nb.open": "Notitieboek",
       "nb.title": "Notitieboek",
-      "nb.sub": "Onderzoek, ideeën en snippers, bewaard bij het boek. Het zijn notities voor jou: nooit geëxporteerd, nooit als woorden geteld.",
+      "nb.sub": "Onderzoek, ideeën en snippers, bewaard bij het boek. Het zijn notities voor jou: nooit in het boek (de EPUB-, druk- of Word-bestanden), nooit als woorden geteld. Ze verlaten Beuk alleen via het projectarchief en back-ups.",
       "nb.new": "Nieuwe notitie",
       "nb.search": "Zoeken in notities",
       "nb.close": "Sluiten",
@@ -249,7 +249,7 @@
     "pl": {
       "nb.open": "Notatnik",
       "nb.title": "Notatnik",
-      "nb.sub": "Materiały, pomysły i skrawki, przechowywane razem z książką. To notatki dla ciebie: nigdy nie trafiają do eksportu ani do liczby słów.",
+      "nb.sub": "Materiały, pomysły i skrawki, przechowywane razem z książką. To notatki dla ciebie: nigdy nie trafiają do książki (jej plików EPUB, do druku ani Word) ani do liczby słów. Opuszczają Beuk tylko w archiwum projektu i kopiach zapasowych.",
       "nb.new": "Nowa notatka",
       "nb.search": "Szukaj w notatkach",
       "nb.close": "Zamknij",
@@ -284,7 +284,7 @@
     "ru": {
       "nb.open": "Записная книжка",
       "nb.title": "Записная книжка",
-      "nb.sub": "Материалы, идеи и обрывки, хранящиеся вместе с книгой. Это заметки для вас: они не попадают в экспорт и в подсчёт слов.",
+      "nb.sub": "Материалы, идеи и обрывки, хранящиеся вместе с книгой. Это заметки для вас: они не попадают в книгу (её файлы EPUB, для печати или Word) и в подсчёт слов. Из Beuk они выходят только в архиве проекта и резервных копиях.",
       "nb.new": "Новая заметка",
       "nb.search": "Искать в заметках",
       "nb.close": "Закрыть",
@@ -319,7 +319,7 @@
     "tr": {
       "nb.open": "Defter",
       "nb.title": "Defter",
-      "nb.sub": "Araştırma, fikirler ve kırıntılar, kitapla birlikte saklanır. Bunlar sizin için notlardır: asla dışa aktarılmaz, sözcük olarak sayılmaz.",
+      "nb.sub": "Araştırma, fikirler ve kırıntılar, kitapla birlikte saklanır. Bunlar sizin için notlardır: asla kitaba (EPUB, baskı veya Word dosyalarına) girmez, sözcük olarak sayılmaz. Beuk’tan yalnızca proje arşivi ve yedeklerle çıkarlar.",
       "nb.new": "Yeni not",
       "nb.search": "Notlarda ara",
       "nb.close": "Kapat",
@@ -354,7 +354,7 @@
     "ar": {
       "nb.open": "الدفتر",
       "nb.title": "الدفتر",
-      "nb.sub": "بحوث وأفكار وقصاصات، محفوظة مع الكتاب. إنها ملاحظات لك: لا تُصدَّر أبدًا ولا تُعدّ كلماتٍ.",
+      "nb.sub": "بحوث وأفكار وقصاصات، محفوظة مع الكتاب. إنها ملاحظات لك: لا تدخل الكتاب أبدًا (ملفات EPUB أو الطباعة أو Word) ولا تُعدّ كلماتٍ. لا تخرج من Beuk إلا في أرشيف المشروع والنسخ الاحتياطية.",
       "nb.new": "ملاحظة جديدة",
       "nb.search": "ابحث في الملاحظات",
       "nb.close": "إغلاق",
@@ -389,7 +389,7 @@
     "hi": {
       "nb.open": "नोटबुक",
       "nb.title": "नोटबुक",
-      "nb.sub": "रिसर्च, विचार और छोटे-मोटे टुकड़े, किताब के साथ रखे हुए। ये आपके लिए नोट्स हैं: कभी एक्सपोर्ट नहीं होते, कभी शब्दों में नहीं गिने जाते।",
+      "nb.sub": "रिसर्च, विचार और छोटे-मोटे टुकड़े, किताब के साथ रखे हुए। ये आपके लिए नोट्स हैं: कभी किताब (उसकी EPUB, प्रिंट या Word फ़ाइलों) में नहीं जाते, कभी शब्दों में नहीं गिने जाते। ये Beuk से सिर्फ़ प्रोजेक्ट संग्रह और बैकअप में बाहर जाते हैं।",
       "nb.new": "नया नोट",
       "nb.search": "नोट्स में खोजें",
       "nb.close": "बंद करें",
@@ -424,7 +424,7 @@
     "mr": {
       "nb.open": "नोटबुक",
       "nb.title": "नोटबुक",
-      "nb.sub": "संशोधन, कल्पना आणि सुटे तुकडे, पुस्तकासोबत ठेवलेले. या तुमच्यासाठी टिपा आहेत: कधीही एक्सपोर्ट होत नाहीत, कधीही शब्दांत मोजल्या जात नाहीत.",
+      "nb.sub": "संशोधन, कल्पना आणि सुटे तुकडे, पुस्तकासोबत ठेवलेले. या तुमच्यासाठी टिपा आहेत: कधीही पुस्तकात (त्याच्या EPUB, छपाई किंवा Word फाइलींमध्ये) जात नाहीत, कधीही शब्दांत मोजल्या जात नाहीत. त्या Beuk मधून फक्त प्रकल्प संग्रह आणि बॅकअपमध्येच बाहेर जातात.",
       "nb.new": "नवी टीप",
       "nb.search": "टिपांमध्ये शोधा",
       "nb.close": "बंद करा",
@@ -459,7 +459,7 @@
     "ja": {
       "nb.open": "ノート",
       "nb.title": "ノート",
-      "nb.sub": "資料、アイデア、断片を本と一緒に保管します。あなたのためのメモなので、書き出されることも語数に数えられることもありません。",
+      "nb.sub": "資料、アイデア、断片を本と一緒に保管します。あなたのためのメモなので、本（EPUB、印刷用、Word のファイル）に入ることも、語数に数えられることもありません。Beuk の外に出るのは、プロジェクトアーカイブとバックアップだけです。",
       "nb.new": "新しいメモ",
       "nb.search": "メモを検索",
       "nb.close": "閉じる",
@@ -494,7 +494,7 @@
     "zh-Hans": {
       "nb.open": "笔记本",
       "nb.title": "笔记本",
-      "nb.sub": "资料、想法和片段，与书一起保存。这些是写给你自己的笔记：不会被导出，也不计入字数。",
+      "nb.sub": "资料、想法和片段，与书一起保存。这些是写给你自己的笔记：从不进入书中（EPUB、印刷或 Word 文件），也不计入字数。只有项目归档和备份会把它们带出 Beuk。",
       "nb.new": "新建笔记",
       "nb.search": "在笔记中查找",
       "nb.close": "关闭",

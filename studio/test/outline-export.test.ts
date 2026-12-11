@@ -495,6 +495,53 @@ describe('B — the book itself does not change', () => {
   });
 });
 
+/* 2026-12-11: the Outline, its fields, the Notebook and the scene cards said their notes were "never exported", which
+   stopped being true when the Outline export and the Project archive came in (#229). What each one carries is run
+   here; the words in the four places that make the claim must say the same. */
+describe('B — what the notes say about where they go matches what the exports carry', () => {
+  const LANGS = ['en', 'es', 'fr', 'de', 'it', 'pt', 'nl', 'pl', 'ru', 'tr', 'ar', 'hi', 'mr', 'ja', 'zh-Hans'];
+  const KEYS = ['ol.sub', 'ol.fieldsNone', 'nb.sub', 'sc.dialogSub'];
+  const packs = Object.fromEntries(
+    LANGS.map((l) => [l, createRequire(import.meta.url)(`../src/generated/packs/${l}.json`) as Record<string, string>]),
+  );
+
+  it('the Outline export carries synopses, fields and scene cards but no Notebook note; the Project archive carries the note', () => {
+    const book = planBook();
+    (book.sections as Rec[])[1]!.sceneCards = [{ at: 0, title: 'QQCARDQQ', synopsis: 'QQCARDSYNQQ' }];
+    book.notebook = { notes: [{ id: 'n1', title: 'Note', body: 'QQNOTEBOOKQQ' }] };
+    const stored = viaStudio(book);
+    const md = buildOutlineMarkdown(c, stored, t);
+    expect(md).toContain('Ana & the cart leave at dawn.');
+    expect(md).toContain('**Weather:** Drizzle');
+    expect(md).toContain('QQCARDSYNQQ');
+    expect(md).not.toContain('QQNOTEBOOKQQ');
+    const archive = buildProjectArchiveEntries(c, stored, t, NOW).map((e) => (typeof e.content === 'string' ? e.content : '')).join('\n');
+    expect(archive).toContain('QQNOTEBOOKQQ');
+    expect(archive).toContain('QQCARDSYNQQ');
+  });
+
+  it('in English, each of the four says the notes never go into the book and names what does carry them', () => {
+    const en = packs.en!;
+    for (const k of KEYS) {
+      expect(en[k], k).not.toMatch(/never exported|or exported/i);
+      expect(en[k], k).toContain('never in the book');
+      expect(en[k], k).toContain('(its EPUB, print or Word files)');
+      expect(en[k], k).toContain('the Project archive and backups');
+    }
+    for (const k of ['ol.sub', 'ol.fieldsNone', 'sc.dialogSub']) expect(en[k], k).toContain('the Outline export');
+    expect(en['nb.sub'], 'the Outline export does not carry Notebook notes').not.toContain('Outline export');
+  });
+
+  it('every language names the book’s EPUB and Word files in all four (the old wording named neither)', () => {
+    for (const l of LANGS) {
+      for (const k of KEYS) {
+        expect(packs[l]![k], `${l} ${k}`).toContain('EPUB');
+        expect(packs[l]![k], `${l} ${k}`).toContain('Word');
+      }
+    }
+  });
+});
+
 describe('B — where the two sections live in the Export window', () => {
   let groups: ExportGroups | null = null;
   afterEach(() => {
