@@ -7,6 +7,8 @@ import { prosemirrorToYXmlFragment as ypPmToFrag } from 'y-prosemirror';
 import { fragmentText, toDoc } from '@book/editor/index.js';
 import { createChapterEditor } from '../src/editor/createEditor';
 import { flushNormalize } from '../src/editor/behaviour';
+import { setTracking, trackingInfo } from '../src/editor/tracking';
+import { resetEditorialUi, setSuggestModeForTests, setWriteMode } from '../src/revision/state';
 
 /* BEUK:tracking (V, 2026-12-10) — the chapter editor shows a spaced span as spaced words (span.trk.trk-STEP with its
    letter-spacing), writes it back byte for byte, and typing can never break one: a "{" or "}" typed inside spaced
@@ -123,5 +125,79 @@ describe('spaced words in the chapter editor', () => {
     ed.view.dispatch(ed.state.tr.insertText('}{', after(ed, 'Plain')));
     flushNormalize(ed);
     expect(fragmentText(frag)).toBe('Plain}{ {curly} words, *it* and **bold**.\n\n# A {heading}');
+  });
+});
+
+/* ---- step 3: setting spacing on the selection (the controls' one command) ---- */
+
+describe('setting spacing on the selected words', () => {
+  const select = (ed: Editor, a: number, b: number) => ed.view.dispatch(ed.state.tr.setSelection(TextSelection.create(ed.state.doc, a, b)));
+  afterEach(() => {
+    setSuggestModeForTests(null);
+    resetEditorialUi();
+  });
+
+  it('each step is set, changed and cleared through the editor\'s own transactions, and reads back', () => {
+    const { ed, frag } = mount('One two three.');
+    select(ed, after(ed, 'One '), after(ed, 'One two'));
+    const refused: string[] = [];
+    for (const step of ['tight', 'snug', 'open', 'wide', 'display'] as const) {
+      expect(setTracking(ed, step, (w) => refused.push(w))).toBe(true);
+      expect(readsBack(ed, frag)).toBe('One {trk:' + step + '|two} three.');
+      expect(trackingInfo(ed.state)).toEqual({ selected: true, step, any: true });
+    }
+    expect(setTracking(ed, null, (w) => refused.push(w))).toBe(true);
+    expect(readsBack(ed, frag)).toBe('One two three.');
+    expect(trackingInfo(ed.state)).toEqual({ selected: true, step: null, any: false });
+    expect(refused).toEqual([]);
+  });
+
+  it('over spaced and plain words the selection has no one step; over two paragraphs each is spaced', () => {
+    const { ed, frag } = mount('a {trk:wide|bc} de\n\nfg h');
+    select(ed, after(ed, 'a '), after(ed, 'a bc d'));
+    expect(trackingInfo(ed.state)).toEqual({ selected: true, step: null, any: true });
+    select(ed, after(ed, 'a bc '), after(ed, 'fg'));
+    expect(setTracking(ed, 'open', () => undefined)).toBe(true);
+    expect(readsBack(ed, frag)).toBe('a {trk:wide|bc} {trk:open|de}\n\n{trk:open|fg} h');
+  });
+
+  it('words the span could not hold (a brace) are refused, with the reason, and nothing changes', () => {
+    const { ed, frag } = mount('a {b} c');
+    select(ed, after(ed, 'a'), after(ed, 'a {b}'));
+    const refused: string[] = [];
+    expect(setTracking(ed, 'wide', (w) => refused.push(w))).toBe(false);
+    expect(refused).toEqual(['text']);
+    expect(fragmentText(frag)).toBe('a {b} c');
+  });
+
+  it('Suggest mode refuses spacing (it is a change of form, never suggested), and nothing changes', () => {
+    setSuggestModeForTests(true);
+    setWriteMode('suggest');
+    const { ed, frag } = mount('One two three.');
+    select(ed, after(ed, 'One '), after(ed, 'One two'));
+    const refused: string[] = [];
+    expect(setTracking(ed, 'wide', (w) => refused.push(w))).toBe(false);
+    expect(setTracking(ed, null, (w) => refused.push(w))).toBe(false);
+    expect(refused).toEqual(['suggest', 'suggest']);
+    expect(fragmentText(frag)).toBe('One two three.');
+  });
+
+  it('one Undo takes a step off, and Redo puts it back (the chapter editor\'s own undo)', () => {
+    const { ed, frag } = mount('One two three.');
+    select(ed, after(ed, 'One '), after(ed, 'One two'));
+    expect(setTracking(ed, 'wide', () => undefined)).toBe(true);
+    expect(fragmentText(frag)).toBe('One {trk:wide|two} three.');
+    expect(ed.commands.undo()).toBe(true);
+    expect(fragmentText(frag)).toBe('One two three.');
+    expect(ed.commands.redo()).toBe(true);
+    expect(readsBack(ed, frag)).toBe('One {trk:wide|two} three.');
+  });
+
+  it('a caret with no words selected sets nothing', () => {
+    const { ed, frag } = mount('One two.');
+    select(ed, after(ed, 'One'), after(ed, 'One'));
+    expect(trackingInfo(ed.state)).toEqual({ selected: false, step: null, any: false });
+    expect(setTracking(ed, 'wide', () => undefined)).toBe(false);
+    expect(fragmentText(frag)).toBe('One two.');
   });
 });

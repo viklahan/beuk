@@ -6,6 +6,9 @@ import { Icon } from '../shell/Icon';
 import { expandAnchorForComment } from '../revision/model';
 import { openCommentComposer, suggestModeAvailable, toggleWriteMode, useEditorialUi } from '../revision/state';
 import { editorText } from './insert';
+import { TRACKING_EM, TRACKING_STEPS, type TrackingStep } from '@book/editor/index.js';
+import type { TrackingInfo } from './tracking';
+import { TRACKING_LABEL, trackingTitle } from './trackingUi';
 
 /* Floating mini format toolbar that appears cleanly above (or below) any non-empty
    text selection inside #manuscript on the writing desk. Positioned via CSS custom
@@ -22,6 +25,9 @@ type Props = {
   onMark: (name: 'strong' | 'em') => void;
   onTool: (kind: SelectionToolKind) => void;
   shown: boolean;
+  /** BEUK:tracking — the selection's letter spacing, and setting it (a step, or null to clear). */
+  tracking?: TrackingInfo;
+  onTracking?: (step: TrackingStep | null) => void;
 };
 
 type RectBox = { x0: number; x1: number; y0: number; y1: number };
@@ -71,14 +77,18 @@ function hasTextSelected(editor: Editor): boolean {
   return editor.state.doc.textBetween(from, to, ' ').trim().length > 0;
 }
 
-export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown }: Props) {
-  const { t, dir } = useLocale();
+export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown, tracking, onTracking }: Props) {
+  const { t, dir, lang } = useLocale();
   const revUi = useEditorialUi();
   const barRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
   const dismissedRef = useRef(false);
   const lastSelKeyRef = useRef('');
   const [placed, setPlaced] = useState<Placed | null>(null);
+  /* BEUK:tracking — the Spacing menu: open or not, and whether to move the focus into it (opened from the keyboard) */
+  const [trkMenu, setTrkMenu] = useState<null | { focus: boolean }>(null);
+  const trkBtnRef = useRef<HTMLButtonElement>(null);
+  const trkMenuRef = useRef<HTMLDivElement>(null);
 
   const measure = useCallback(() => {
     if (!shown || !editor || editor.isDestroyed) {
@@ -101,6 +111,7 @@ export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown }:
     if (selKey !== lastSelKeyRef.current) {
       lastSelKeyRef.current = selKey;
       dismissedRef.current = false;
+      setTrkMenu(null); // another selection: the Spacing menu was about the last one
     }
     if (dismissedRef.current) {
       setPlaced(null);
@@ -207,13 +218,23 @@ export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown }:
     };
   }, [editor, host, shown, measure, placed]);
 
+  // the bar gone, its Spacing menu with it; opened from the keyboard, the menu takes the focus (the checked step, else the first)
+  useEffect(() => {
+    if (!placed) setTrkMenu(null);
+  }, [placed]);
+  useEffect(() => {
+    if (!trkMenu?.focus) return;
+    const items = Array.from(trkMenuRef.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []);
+    (items.find((b) => b.getAttribute('aria-checked') === 'true') ?? items[0])?.focus();
+  }, [trkMenu]);
+
   if (!placed || !editor || !shown || typeof document === 'undefined') return null;
 
   const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault();
 
   /** The arrows walk the bar's buttons (in reading order: mirrored right to left), Home and End go to its ends. */
   const walk = (e: { key: string; preventDefault: () => void }) => {
-    const btns = Array.from(barRef.current?.querySelectorAll<HTMLButtonElement>('button') ?? []);
+    const btns = Array.from(barRef.current?.querySelectorAll<HTMLButtonElement>(':scope > button') ?? []); // the bar's own, not its menu's
     const at = btns.indexOf(document.activeElement as HTMLButtonElement);
     if (at < 0 || !btns.length) return;
     const fwd = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
@@ -226,6 +247,38 @@ export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown }:
     if (to < 0) return;
     e.preventDefault();
     btns[to]!.focus();
+  };
+
+  /* BEUK:tracking — the Spacing menu (role menu): the five steps as radio items, each drawn at its own spacing, and
+     Clear. Up and Down walk it (wrapping), Home and End go to its ends, Escape closes it and gives Spacing the focus
+     back (the bar stays); choosing closes it, the focus going back to Spacing when it was in the menu. */
+  const openTrkMenu = (focus: boolean) => setTrkMenu((cur) => (cur ? null : { focus }));
+  const closeTrkMenu = (refocus: boolean) => {
+    setTrkMenu(null);
+    if (refocus) trkBtnRef.current?.focus();
+  };
+  const chooseTrk = (step: TrackingStep | null) => {
+    const inMenu = !!trkMenuRef.current && trkMenuRef.current.contains(document.activeElement);
+    onTracking?.(step);
+    closeTrkMenu(inMenu);
+  };
+  const trkMenuKeys = (e: { key: string; preventDefault: () => void; stopPropagation: () => void }) => {
+    const items = Array.from(trkMenuRef.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []);
+    const at = items.indexOf(document.activeElement as HTMLButtonElement);
+    let to = -1;
+    if (e.key === 'ArrowDown') to = (at + 1) % items.length;
+    else if (e.key === 'ArrowUp') to = (at - 1 + items.length) % items.length;
+    else if (e.key === 'Home') to = 0;
+    else if (e.key === 'End') to = items.length - 1;
+    else if (e.key === 'Escape' || e.key === 'Tab') {
+      e.stopPropagation(); // the menu, not the bar
+      if (e.key === 'Escape') e.preventDefault();
+      closeTrkMenu(e.key === 'Escape');
+      return;
+    } else if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    e.stopPropagation(); // the bar's own arrows do not walk the menu
+    if (to >= 0 && items[to]) items[to]!.focus();
   };
 
   const startComment = () => {
@@ -306,6 +359,34 @@ export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown }:
       >
         <Icon name="Quote" />
       </button>
+      {onTracking && (
+        <button
+          ref={trkBtnRef}
+          type="button"
+          id="selBtnSpacing"
+          className="sel-btn sel-btn-trk"
+          aria-label={t('next.kerning.selBtn')}
+          aria-haspopup="menu"
+          aria-expanded={!!trkMenu}
+          aria-controls={trkMenu ? 'selTrkMenu' : undefined}
+          data-tip="next.kerning.selBtnTitle"
+          data-trk={tracking?.step ?? undefined}
+          onMouseDown={keepFocus}
+          // a click from the keyboard (Space; detail 0) moves into the menu, as Enter and Down do below
+          onClick={(e) => openTrkMenu(e.detail === 0)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              e.stopPropagation();
+              setTrkMenu({ focus: true });
+            }
+          }}
+        >
+          <span className="sel-trk-glyph" aria-hidden="true">
+            AV
+          </span>
+        </button>
+      )}
       <span className="sel-sep" aria-hidden="true" />
       <button
         type="button"
@@ -330,6 +411,38 @@ export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown }:
       >
         <Icon name="FilePenLine" />
       </button>}
+      {trkMenu && onTracking && (
+        <div ref={trkMenuRef} id="selTrkMenu" className="sel-trk-menu" role="menu" aria-label={t('next.kerning.selBtn')} onKeyDown={trkMenuKeys}>
+          {TRACKING_STEPS.map((step) => (
+            <button
+              key={step}
+              type="button"
+              role="menuitemradio"
+              aria-checked={tracking?.step === step}
+              className="sel-trk-item"
+              data-trk-step={step}
+              title={trackingTitle(t, lang, step)}
+              onMouseDown={keepFocus}
+              onClick={() => chooseTrk(step)}
+            >
+              <span style={{ letterSpacing: TRACKING_EM[step] + 'em' }}>{t(TRACKING_LABEL[step])}</span>
+            </button>
+          ))}
+          <span className="sel-trk-rule" aria-hidden="true" />
+          <button
+            type="button"
+            role="menuitem"
+            className="sel-trk-item"
+            data-trk-clear=""
+            title={t('next.kerning.clear')}
+            disabled={!tracking?.any}
+            onMouseDown={keepFocus}
+            onClick={() => chooseTrk(null)}
+          >
+            {t('next.kerning.clear')}
+          </button>
+        </div>
+      )}
     </div>,
     document.body,
   );

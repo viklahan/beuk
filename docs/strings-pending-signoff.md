@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 53 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
+**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 54 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 53 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 54 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-10 (section 53 added: the Editorial Revision Studio, 103 keys: Gemini's English and 14 UNSIGNED drafts, from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, and from the split pass the tooltips, the Delete toast and the held mode's two lines, all UNSIGNED; Suggest mode held, its 30 keys marked "held with Suggest mode (not shown)"; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-10 (section 54 added: letter spacing on chosen words, 17 keys: 14 of Gemini's and 3 of Claude's, all UNSIGNED; before it, section 53 added: the Editorial Revision Studio, 103 keys: Gemini's English and 14 UNSIGNED drafts, from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, and from the split pass the tooltips, the Delete toast and the held mode's two lines, all UNSIGNED; Suggest mode held, its 30 keys marked "held with Suggest mode (not shown)"; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -25004,3 +25004,340 @@ Not plural forms, on purpose: `next.rev.timeMinAgo` / `timeHrAgo` ("{n}m ago", "
 - **mr** मराठी: `संपादनासाठी हे प्रकरण डेस्कवर उघडा`
 - **ja** 日本語: `この章をデスクで開いて編集します`
 - **zh-Hans** 简体中文: `在书桌上打开本章进行编辑`
+
+## 54. Letter spacing on chosen words: the selection bar's Spacing menu and the Kerning popover (17 keys, 2026-12-10) — unapproved
+
+UNSIGNED drafts. Added with letter spacing on chosen words (V, 2026-12-10; docs/superpowers/specs/2026-12-10-letter-spacing-design.md), in `src/i18n/strings/next-strings.json` beside the four `next.kerning.*` keys of section 51. No native reader has read any of them; English wording is for V to confirm.
+
+Whose words the keys hold (a key with something more to say has a note under it):
+
+- Gemini's, as received from its `next-strings.json` (14 keys): every key below but the last three. Gemini's drop held 17 new `next.kerning.*` keys; three are not taken because nothing shows them: `next.kerning.btnLabel` ("Kern": the toolbar button keeps its name, `type.kerning`), `next.kerning.selectedCount` ("{n} chars selected", which has no plural form) and `next.kerning.reset` (a second label under Clear).
+- Claude's drafts (3 keys): `next.kerning.selBtn`, `next.kerning.selBtnTitle`, `next.kerning.refused`.
+
+Reused, not new: the step names Tight, Open, Wide and Standard are the Fine-tune keys `type.titleSpacing*` (section 44 and before), and the Suggest-mode refusal is `next.rev.suggestKeepsWords` (section 53). No existing translation was changed.
+
+### `next.kerning.popTitle`
+
+Gemini's, as received. "tracking" is the typesetter's word; the selection bar says "Letter spacing".
+
+- **en** (source, unapproved): Kerning & tracking
+- **es** Español: `Interletraje y tracking`
+- **fr** Français: `Crénage et approche`
+- **de** Deutsch: `Kerning & Laufweite`
+- **it** Italiano: `Crenatura e spaziatura`
+- **pt** Português: `Kerning e espaçamento`
+- **nl** Nederlands: `Kerning & spatiëring`
+- **pl** Polski: `Kerning i tracking`
+- **ru** Русский: `Кернинг и трекинг`
+- **tr** Türkçe: `Kerning ve harf aralığı`
+- **ar** العربية: `تقارب الأحرف والتباعد`
+- **hi** हिन्दी: `कर्निंग और ट्रैकिंग`
+- **mr** मराठी: `कर्निंग आणि ट्रॅकिंग`
+- **ja** 日本語: `カーニングとトラッキング`
+- **zh-Hans** 简体中文: `字偶间距与字距调整`
+
+### `next.kerning.close`
+
+- **en** (source, unapproved): Close
+- **es** Español: `Cerrar`
+- **fr** Français: `Fermer`
+- **de** Deutsch: `Schließen`
+- **it** Italiano: `Chiudi`
+- **pt** Português: `Fechar`
+- **nl** Nederlands: `Sluiten`
+- **pl** Polski: `Zamknij`
+- **ru** Русский: `Закрыть`
+- **tr** Türkçe: `Kapat`
+- **ar** العربية: `إغلاق`
+- **hi** हिन्दी: `बंद करें`
+- **mr** मराठी: `बंद करा`
+- **ja** 日本語: `閉じる`
+- **zh-Hans** 简体中文: `关闭`
+
+### `next.kerning.specimenLabel`
+
+- **en** (source, unapproved): Heading specimen
+- **es** Español: `Muestra de título`
+- **fr** Français: `Spécimen de titre`
+- **de** Deutsch: `Überschrift-Vorschau`
+- **it** Italiano: `Campione titolo`
+- **pt** Português: `Amostra de título`
+- **nl** Nederlands: `Kopvoorbeeld`
+- **pl** Polski: `Próbka nagłówka`
+- **ru** Русский: `Образец заголовка`
+- **tr** Türkçe: `Başlık örneği`
+- **ar** العربية: `نموذج العنوان`
+- **hi** हिन्दी: `शीर्षक नमूना`
+- **mr** मराठी: `शीर्षक नमुना`
+- **ja** 日本語: `見出しプレビュー`
+- **zh-Hans** 简体中文: `标题样本`
+
+### `next.kerning.specimenReadout`
+
+Gemini's, as received. es, de, it, pt, nl, pl and tr keep the English "Kern" (not translated). {em} is the heading step's em ("+0.03 em") or, for Standard, the word Standard.
+
+- **en** (source, unapproved): Kern {state} · {em}
+- **es** Español: `Kern {state} · {em}`
+- **fr** Français: `Crén. {state} · {em}`
+- **de** Deutsch: `Kern {state} · {em}`
+- **it** Italiano: `Kern {state} · {em}`
+- **pt** Português: `Kern {state} · {em}`
+- **nl** Nederlands: `Kern {state} · {em}`
+- **pl** Polski: `Kern {state} · {em}`
+- **ru** Русский: `Керн {state} · {em}`
+- **tr** Türkçe: `Kern {state} · {em}`
+- **ar** العربية: `التقارب {state} · {em}`
+- **hi** हिन्दी: `कर्न {state} · {em}`
+- **mr** मराठी: `कर्न {state} · {em}`
+- **ja** 日本語: `カーン {state} · {em}`
+- **zh-Hans** 简体中文: `字偶 {state} · {em}`
+
+### `next.kerning.fallbackTitle`
+
+- **en** (source, unapproved): Chapter One
+- **es** Español: `Capítulo uno`
+- **fr** Français: `Chapitre premier`
+- **de** Deutsch: `Kapitel eins`
+- **it** Italiano: `Capitolo uno`
+- **pt** Português: `Capítulo um`
+- **nl** Nederlands: `Hoofdstuk een`
+- **pl** Polski: `Rozdział pierwszy`
+- **ru** Русский: `Глава первая`
+- **tr** Türkçe: `Birinci Bölüm`
+- **ar** العربية: `الفصل الأول`
+- **hi** हिन्दी: `अध्याय एक`
+- **mr** मराठी: `प्रकरण एक`
+- **ja** 日本語: `第一章`
+- **zh-Hans** 简体中文: `第一章`
+
+### `next.kerning.opticalLabel`
+
+- **en** (source, unapproved): Optical kerning
+- **es** Español: `Interletraje óptico`
+- **fr** Français: `Crénage optique`
+- **de** Deutsch: `Optisches Kerning`
+- **it** Italiano: `Crenatura ottica`
+- **pt** Português: `Kerning ótico`
+- **nl** Nederlands: `Optische kerning`
+- **pl** Polski: `Kerning optyczny`
+- **ru** Русский: `Оптический кернинг`
+- **tr** Türkçe: `Optik kerning`
+- **ar** العربية: `تقارب بصري للأحرف`
+- **hi** हिन्दी: `ऑप्टिकल कर्निंग`
+- **mr** मराठी: `ऑप्टिकल कर्निंग`
+- **ja** 日本語: `オプティカルカーニング`
+- **zh-Hans** 简体中文: `光学字偶间距`
+
+### `next.kerning.opticalDesc`
+
+- **en** (source, unapproved): OpenType pair spacing for AV, To, Wa
+- **es** Español: `Espaciado OpenType para pares AV, To, Wa`
+- **fr** Français: `Approche de paires OpenType pour AV, To, Wa`
+- **de** Deutsch: `OpenType-Paarausgleich für AV, To, Wa`
+- **it** Italiano: `Spaziatura OpenType per coppie AV, To, Wa`
+- **pt** Português: `Espaçamento OpenType para pares AV, To, Wa`
+- **nl** Nederlands: `OpenType-paarspatiëring voor AV, To, Wa`
+- **pl** Polski: `Odstępy par OpenType dla AV, To, Wa`
+- **ru** Русский: `Парные интервалы OpenType для AV, To, Wa`
+- **tr** Türkçe: `AV, To, Wa için OpenType çift aralığı`
+- **ar** العربية: `مسافات OpenType لأزواج AV وTo وWa`
+- **hi** हिन्दी: `AV, To, Wa के लिए OpenType अक्षर-जोड़ी दूरी`
+- **mr** मराठी: `AV, To, Wa साठी OpenType अक्षर-जोडी अंतर`
+- **ja** 日本語: `AV・To・Wa の OpenType ペア間隔`
+- **zh-Hans** 简体中文: `适用于 AV、To、Wa 的 OpenType 字对间距`
+
+### `next.kerning.headingsLabel`
+
+- **en** (source, unapproved): Chapter headings
+- **es** Español: `Títulos de capítulo`
+- **fr** Français: `Titres de chapitre`
+- **de** Deutsch: `Kapitelüberschriften`
+- **it** Italiano: `Titoli di capitolo`
+- **pt** Português: `Títulos de capítulo`
+- **nl** Nederlands: `Hoofdstukkoppen`
+- **pl** Polski: `Nagłówki rozdziałów`
+- **ru** Русский: `Заголовки глав`
+- **tr** Türkçe: `Bölüm başlıkları`
+- **ar** العربية: `عناوين الفصول`
+- **hi** हिन्दी: `अध्याय शीर्षक`
+- **mr** मराठी: `प्रकरण शीर्षके`
+- **ja** 日本語: `章見出し`
+- **zh-Hans** 简体中文: `章节标题`
+
+### `next.kerning.selectedLabel`
+
+- **en** (source, unapproved): Selected text
+- **es** Español: `Texto seleccionado`
+- **fr** Français: `Texte sélectionné`
+- **de** Deutsch: `Ausgewählter Text`
+- **it** Italiano: `Testo selezionato`
+- **pt** Português: `Texto selecionado`
+- **nl** Nederlands: `Geselecteerde tekst`
+- **pl** Polski: `Zaznaczony tekst`
+- **ru** Русский: `Выделенный текст`
+- **tr** Türkçe: `Seçili metin`
+- **ar** العربية: `النص المحدد`
+- **hi** हिन्दी: `चयनित पाठ`
+- **mr** मराठी: `निवडलेला मजकूर`
+- **ja** 日本語: `選択テキスト`
+- **zh-Hans** 简体中文: `所选文本`
+
+### `next.kerning.highlightHint`
+
+Gemini's, as received. Noticed, not changed: English "to track" is jargon; hi and mr "ट्रैक/ट्रॅक" read as "track" in the sense of following.
+
+- **en** (source, unapproved): Highlight text to track
+- **es** Español: `Selecciona texto para espaciar`
+- **fr** Français: `Sélectionnez du texte à espacer`
+- **de** Deutsch: `Text markieren zum Sperren`
+- **it** Italiano: `Seleziona testo da spaziare`
+- **pt** Português: `Selecione texto para ajustar`
+- **nl** Nederlands: `Selecteer tekst om te spatiëren`
+- **pl** Polski: `Zaznacz tekst, aby zmienić światło`
+- **ru** Русский: `Выделите текст для трекинга`
+- **tr** Türkçe: `Aralık için metin seçin`
+- **ar** العربية: `ظلّل نصاً لضبط تباعده`
+- **hi** हिन्दी: `ट्रैक करने के लिए पाठ चुनें`
+- **mr** मराठी: `ट्रॅक करण्यासाठी मजकूर निवडा`
+- **ja** 日本語: `文字を選択して調整`
+- **zh-Hans** 简体中文: `选中文字以调整字距`
+
+### `next.kerning.trackedState`
+
+Gemini's, as received: a pattern with no words, the same in every language. {label} is a step's name, {em} its em in the interface's digits.
+
+- **en** (source, unapproved): {label} · {em}
+- **es** Español: `{label} · {em}`
+- **fr** Français: `{label} · {em}`
+- **de** Deutsch: `{label} · {em}`
+- **it** Italiano: `{label} · {em}`
+- **pt** Português: `{label} · {em}`
+- **nl** Nederlands: `{label} · {em}`
+- **pl** Polski: `{label} · {em}`
+- **ru** Русский: `{label} · {em}`
+- **tr** Türkçe: `{label} · {em}`
+- **ar** العربية: `{label} · {em}`
+- **hi** हिन्दी: `{label} · {em}`
+- **mr** मराठी: `{label} · {em}`
+- **ja** 日本語: `{label} · {em}`
+- **zh-Hans** 简体中文: `{label} · {em}`
+
+### `next.kerning.stepSnug`
+
+Gemini's, as received. Noticed, not changed: pt "Próximo" usually reads as "next", not "close together". ar "متقارب" is the same word as the existing Arabic for Tight (`type.titleSpacingTight`), so the Spacing menu shows two items with one name in Arabic (each still has its own tooltip with its em, and is drawn at its own spacing; seen in the 390 px Arabic screenshot, 2026-12-10). Needs a distinct Arabic word; the existing Tight translation is not changed.
+
+- **en** (source, unapproved): Snug
+- **es** Español: `Ceñido`
+- **fr** Français: `Rapproché`
+- **de** Deutsch: `Knapp`
+- **it** Italiano: `Compatta`
+- **pt** Português: `Próximo`
+- **nl** Nederlands: `Dicht`
+- **pl** Polski: `Zwarty`
+- **ru** Русский: `Плотный`
+- **tr** Türkçe: `Sıkıca`
+- **ar** العربية: `متقارب`
+- **hi** हिन्दी: `निकट`
+- **mr** मराठी: `जवळचे`
+- **ja** 日本語: `やや詰め`
+- **zh-Hans** 简体中文: `略紧`
+
+### `next.kerning.stepDisplay`
+
+Gemini's, as received (de, it and nl keep the English "Display"). Noticed, not changed: ru "Акцидент." is a clipped abbreviation.
+
+- **en** (source, unapproved): Display
+- **es** Español: `Titular`
+- **fr** Français: `Affiche`
+- **de** Deutsch: `Display`
+- **it** Italiano: `Display`
+- **pt** Português: `Destaque`
+- **nl** Nederlands: `Display`
+- **pl** Polski: `Ekspozycja`
+- **ru** Русский: `Акцидент.`
+- **tr** Türkçe: `Vitrin`
+- **ar** العربية: `عرض`
+- **hi** हिन्दी: `डिस्प्ले`
+- **mr** मराठी: `डिस्प्ले`
+- **ja** 日本語: `ディスプレイ`
+- **zh-Hans** 简体中文: `展示`
+
+### `next.kerning.clear`
+
+Gemini's, as received. Noticed, not changed: de "Leeren" is "to empty" (as a container); "Entfernen" or "Zurücksetzen" may read better.
+
+- **en** (source, unapproved): Clear
+- **es** Español: `Quitar`
+- **fr** Français: `Effacer`
+- **de** Deutsch: `Leeren`
+- **it** Italiano: `Cancella`
+- **pt** Português: `Limpar`
+- **nl** Nederlands: `Wissen`
+- **pl** Polski: `Wyczyść`
+- **ru** Русский: `Снять`
+- **tr** Türkçe: `Temizle`
+- **ar** العربية: `مسح`
+- **hi** हिन्दी: `हटाएँ`
+- **mr** मराठी: `काढा`
+- **ja** 日本語: `解除`
+- **zh-Hans** 简体中文: `清除`
+
+### `next.kerning.selBtn`
+
+Claude's draft: the selection bar's Spacing button (its accessible name) and its menu's name.
+
+- **en** (source, unapproved): Letter spacing
+- **es** Español: `Espaciado entre letras`
+- **fr** Français: `Espacement des lettres`
+- **de** Deutsch: `Laufweite`
+- **it** Italiano: `Spaziatura tra le lettere`
+- **pt** Português: `Espaçamento entre letras`
+- **nl** Nederlands: `Letterafstand`
+- **pl** Polski: `Odstępy między literami`
+- **ru** Русский: `Межбуквенный интервал`
+- **tr** Türkçe: `Harf aralığı`
+- **ar** العربية: `تباعد الأحرف`
+- **hi** हिन्दी: `अक्षर-अंतराल`
+- **mr** मराठी: `अक्षर-अंतर`
+- **ja** 日本語: `文字間隔`
+- **zh-Hans** 简体中文: `字距`
+
+### `next.kerning.selBtnTitle`
+
+Claude's draft: the Spacing button's tooltip.
+
+- **en** (source, unapproved): Letter spacing — set the selected words tighter or wider
+- **es** Español: `Espaciado entre letras: junta o separa las letras de las palabras seleccionadas`
+- **fr** Français: `Espacement des lettres : resserrer ou espacer les mots sélectionnés`
+- **de** Deutsch: `Laufweite: die ausgewählten Wörter enger oder weiter setzen`
+- **it** Italiano: `Spaziatura tra le lettere: stringi o allarga le parole selezionate`
+- **pt** Português: `Espaçamento entre letras: aproximar ou afastar as letras das palavras selecionadas`
+- **nl** Nederlands: `Letterafstand: de geselecteerde woorden krapper of ruimer zetten`
+- **pl** Polski: `Odstępy między literami: zagęść lub rozstrzel zaznaczone słowa`
+- **ru** Русский: `Межбуквенный интервал: плотнее или свободнее для выделенных слов`
+- **tr** Türkçe: `Harf aralığı: seçili sözcükleri daha sıkı ya da daha geniş dizin`
+- **ar** العربية: `تباعد الأحرف: قرّب أحرف الكلمات المحددة أو باعد بينها`
+- **hi** हिन्दी: `अक्षर-अंतराल: चुने गए शब्दों के अक्षर पास या दूर रखें`
+- **mr** मराठी: `अक्षर-अंतर: निवडलेल्या शब्दांची अक्षरे जवळ किंवा दूर ठेवा`
+- **ja** 日本語: `文字間隔：選択した語の字間を詰める・広げる`
+- **zh-Hans** 简体中文: `字距：收紧或放宽所选文字的字距`
+
+### `next.kerning.refused`
+
+Claude's draft: the toast when spacing cannot be set on the selected words (a brace, a line break where the page does not join lines, or text kept as typed). In Suggest mode the existing `next.rev.suggestKeepsWords` is shown instead.
+
+- **en** (source, unapproved): Spacing can’t be set here: these words hold something it would change (a “{”, a “}”, a line break, or text kept as typed).
+- **es** Español: `Aquí no se puede aplicar el espaciado: estas palabras contienen algo que cambiaría (una «{», una «}», un salto de línea o texto conservado tal cual).`
+- **fr** Français: `Impossible d’appliquer l’espacement ici : ces mots contiennent quelque chose qu’il modifierait (un « { », un « } », un saut de ligne ou du texte gardé tel quel).`
+- **de** Deutsch: `Der Abstand lässt sich hier nicht setzen: Diese Wörter enthalten etwas, das er verändern würde (ein „{“, ein „}“, einen Zeilenumbruch oder unverändert übernommenen Text).`
+- **it** Italiano: `Qui non si può applicare la spaziatura: queste parole contengono qualcosa che cambierebbe (una «{», una «}», un a capo o testo mantenuto così com’è).`
+- **pt** Português: `Não é possível aplicar o espaçamento aqui: estas palavras contêm algo que ele alteraria (uma «{», uma «}», uma quebra de linha ou texto mantido tal como foi escrito).`
+- **nl** Nederlands: `Letterafstand kan hier niet: deze woorden bevatten iets wat erdoor zou veranderen (een ‘{’, een ‘}’, een regeleinde of tekst die is bewaard zoals getypt).`
+- **pl** Polski: `Nie można tu ustawić odstępów: te słowa zawierają coś, co by się zmieniło („{”, „}”, podział wiersza lub tekst zachowany tak, jak wpisano).`
+- **ru** Русский: `Здесь нельзя задать интервал: в этих словах есть то, что он изменил бы («{», «}», перенос строки или текст, сохранённый как набран).`
+- **tr** Türkçe: `Burada aralık verilemez: bu sözcüklerde aralığın değiştireceği bir şey var (bir “{”, bir “}”, bir satır sonu ya da yazıldığı gibi tutulan metin).`
+- **ar** العربية: `لا يمكن ضبط التباعد هنا: في هذه الكلمات ما سيغيّره («{» أو «}» أو فاصل سطر أو نص محفوظ كما كُتب).`
+- **hi** हिन्दी: `यहाँ अंतराल नहीं लगाया जा सकता: इन शब्दों में कुछ ऐसा है जिसे यह बदल देगा (“{”, “}”, पंक्ति-विराम, या जैसा लिखा वैसा रखा गया पाठ)।`
+- **mr** मराठी: `येथे अंतर लावता येत नाही: या शब्दांत असे काही आहे जे ते बदलेल (“{”, “}”, ओळ-खंड किंवा जसा लिहिला तसा ठेवलेला मजकूर).`
+- **ja** 日本語: `ここには字間を設定できません。この語には字間設定で変わってしまうもの（「{」「}」、改行、入力どおりに保たれた文字）が含まれています。`
+- **zh-Hans** 简体中文: `此处无法设置字距：这些文字中含有会被它改变的内容（“{”“}”、换行或按原样保留的文字）。`

@@ -4,6 +4,24 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-10 — Letter spacing on chosen words
+
+Select words and set how closely their letters sit: Tight, Snug, Open, Wide or Display. The Spacing button is on
+the small bar that comes up over a selection; its menu shows each step at its own spacing, and Clear takes the
+spacing away. The same steps are in the Kerning popover, when Project Settings shows it on the toolbar.
+
+The words are the writer's own and never change; only their spacing does. They are spaced in the preview, print,
+the EPUB, the standalone HTML, Word and a beta reader's share. Word counts, Insights, the narrator's script and the
+Markdown export give the words alone. A book with no spaced words builds exactly as before. Typing in or beside
+spaced words never breaks them; a brace typed inside them is set outside the spacing. Find and Replace finds words
+inside spaced words and keeps their spacing. Spacing is a change of form, so Suggest mode refuses it, as it refuses
+any other.
+
+The Kerning popover also sets the spacing of the chapter headings: Tight, Standard, Open or Wide, the steps the book
+already draws and the Style tab offers. A live specimen of the heading shows the choice. Every new control has its
+tooltip and can be reached from the keyboard. The new interface strings are in all 15 languages; the 14
+translations wait for V's sign-off (section 54).
+
 ## 2026-12-10 — Comments and a side-by-side view on the desk
 
 Gemini's Editorial Revision Studio, taken in by V (2026-12-10), the first of two parts. Two new buttons on the

@@ -68,18 +68,47 @@ const DROP_1209_KEYS = [
 const REVISION_KEYS = Object.keys(
   (JSON.parse(readFileSync(path.join(import.meta.dirname, '..', '..', 'src', 'i18n', 'strings', 'revision.json'), 'utf8')) as { strings: { en: Record<string, string> } }).strings.en,
 );
+/** The 17 keys of letter spacing on chosen words (BEUK:tracking, 2026-12-10): 14 of Gemini's 17 new `next.kerning.*`
+ *  keys as received (the Kerning popover's heading spacing, specimen and selected text) and 3 of Claude's (the
+ *  selection bar's Spacing button, its tooltip, the refusal); listed for V's sign-off in
+ *  docs/strings-pending-signoff.md section 54. */
+const TRACKING_1210_KEYS = [
+  'next.kerning.popTitle', 'next.kerning.close', 'next.kerning.specimenLabel', 'next.kerning.specimenReadout', 'next.kerning.fallbackTitle',
+  'next.kerning.opticalLabel', 'next.kerning.opticalDesc', 'next.kerning.headingsLabel', 'next.kerning.selectedLabel', 'next.kerning.highlightHint',
+  'next.kerning.trackedState', 'next.kerning.stepSnug', 'next.kerning.stepDisplay', 'next.kerning.clear',
+  'next.kerning.selBtn', 'next.kerning.selBtnTitle', 'next.kerning.refused',
+] as const;
+/** Drafts that are the English text: "{label} · {em}" holds no words; Gemini kept "Kern {state} · {em}" and "Display"
+ *  in these packs (flagged for V in section 54, not changed). */
+const TRACKING_SAME_AS_ENGLISH = new Set([
+  ...['es', 'fr', 'de', 'it', 'pt', 'nl', 'pl', 'ru', 'tr', 'ar', 'hi', 'mr', 'ja', 'zh-Hans'].map((c) => c + ' next.kerning.trackedState'),
+  ...['es', 'de', 'it', 'pt', 'nl', 'pl', 'tr'].map((c) => c + ' next.kerning.specimenReadout'),
+  ...['de', 'it', 'nl'].map((c) => c + ' next.kerning.stepDisplay'),
+]);
 const PACKS = path.join(import.meta.dirname, '..', 'src', 'generated', 'packs');
 const pack = (code: string): Record<string, string> => JSON.parse(readFileSync(path.join(PACKS, `${code}.json`), 'utf8'));
 const holes = (s: string): string[] => [...s.matchAll(/\{[A-Za-z]+\}/g)].map((m) => m[0]).sort();
 
 describe('the next.* keys are in the catalog (step 6)', () => {
-  it('there are 22, plus the 15 Agora 0B added, plus the 19 of 2026-12-09, plus the 80 of the revision studio and the 23 of its split pass (2026-12-10: tips, the Delete toast, two lines for the held mode), and en.json has exactly them under next.', () => {
+  it('there are 22, plus the 15 Agora 0B added, plus the 19 of 2026-12-09, plus the 80 of the revision studio and the 23 of its split pass (2026-12-10: tips, the Delete toast, two lines for the held mode), plus the 17 of letter spacing (2026-12-10), and en.json has exactly them under next.', () => {
     expect(NEXT_KEYS.length).toBe(22);
     expect(AGORA_0B_KEYS.length).toBe(15);
     expect(DROP_1209_KEYS.length).toBe(19);
     expect(REVISION_KEYS.length).toBe(103);
+    expect(TRACKING_1210_KEYS.length).toBe(17);
     expect(REVISION_KEYS.every((k) => k.startsWith('next.rev.') || k === 'next.selBar.aria')).toBe(true);
-    expect(Object.keys(en).filter((k) => k.startsWith('next.')).sort()).toEqual([...NEXT_KEYS, ...AGORA_0B_KEYS, ...DROP_1209_KEYS, ...REVISION_KEYS].sort());
+    expect(Object.keys(en).filter((k) => k.startsWith('next.')).sort()).toEqual([...NEXT_KEYS, ...AGORA_0B_KEYS, ...DROP_1209_KEYS, ...REVISION_KEYS, ...TRACKING_1210_KEYS].sort());
+  });
+  it('letter spacing\'s 17: every interface language has each, as non-empty text with the English placeholders, its own text but where named', () => {
+    const e = pack('en');
+    for (const code of meta.order) {
+      const p = pack(code);
+      for (const k of TRACKING_1210_KEYS) {
+        expect(typeof p[k] === 'string' && p[k] !== '', `${code} ${k}`).toBe(true);
+        expect(holes(p[k]!), `${code} ${k}`).toEqual(holes(e[k]!));
+        if (code !== 'en') expect(p[k] === e[k], `${code} ${k} is the English text`).toBe(TRACKING_SAME_AS_ENGLISH.has(code + ' ' + k));
+      }
+    }
   });
   it('every interface language has every key, as non-empty text, with the English placeholders byte for byte', () => {
     const e = pack('en');
@@ -107,7 +136,7 @@ describe('the next.* keys are in the catalog (step 6)', () => {
   it('docs/strings-pending-signoff.md lists every key as a draft, and approves none of them', () => {
     const doc = readFileSync(path.join(import.meta.dirname, '..', '..', 'docs', 'strings-pending-signoff.md'), 'utf8');
     expect(doc.toLowerCase()).toContain('not approved');
-    for (const k of [...NEXT_KEYS, ...DROP_1209_KEYS]) expect(doc, k).toContain('`' + k + '`');
+    for (const k of [...NEXT_KEYS, ...DROP_1209_KEYS, ...TRACKING_1210_KEYS]) expect(doc, k).toContain('`' + k + '`');
     expect(doc.toLowerCase()).not.toMatch(/\bapproved by\b|\bsigned off by v\b/);
   });
 });
