@@ -401,7 +401,12 @@ describe('two tabs at one loss: the last writer wins, never other words', () => 
     }
     expect(a.raw()).toEqual(b.raw());
     expect(readAnchor(a.body, String(a.raw()[0]!.id))).toEqual(readAnchor(b.body, String(b.raw()[0]!.id)));
-    console.log(`two tabs at one loss, B ${_o}: entry ${JSON.stringify(readAnchor(a.body, String(a.raw()[0]!.id)))}; A drawn ${JSON.stringify(drawn(a.ed))}, B drawn ${JSON.stringify(drawn(b.ed))}; A text ${JSON.stringify(a.text())}`);
+    // which write stands is the clientID order's (observed 2026-12-11): B above A, B's {detached}; B below, A's
+    // re-anchor, drawn in both tabs on A's own sentence (ownOrNothing checked it after every message)
+    const entry = readAnchor(a.body, String(a.raw()[0]!.id))!;
+    expect('detached' in entry, `B ${_o} A: whose write stands`).toBe(dir === 1);
+    expect(drawn(a.ed), 'A draws').toEqual(dir === 1 ? [] : ['smiled']);
+    expect(drawn(b.ed), 'B draws').toEqual(dir === 1 ? [] : ['smiled']);
     // Accept, in each tab: refused (not one word changed) unless placed on its own words; there, on them alone
     for (const ch of [a, b]) {
       ch.setMode('suggest');
