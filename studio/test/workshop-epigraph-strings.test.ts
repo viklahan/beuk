@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import meta from '../src/generated/strings-meta.json';
-import { docSection } from './signoff-doc';
+import { docSection, expectHeaderNotApproved } from './signoff-doc';
 
 /* The Workshop's epigraph question and its messages (src/i18n/strings/wsepigraph.json -> client/index.html
    BEUK:wsepigraph): English and UNSIGNED drafts in the 14 other interface languages, listed for V in
@@ -43,6 +43,6 @@ describe("the Workshop's epigraph question: its words", () => {
       expect(sec).toContain(`- **en** (source, unapproved): ${en[k]}`);
       for (const code of meta.order) if (code !== 'en') expect(sec, `${code} ${k}`).toContain(': `' + pack(code)[k] + '`');
     }
-    expect(doc).toContain('40 to 57 are not approved.');
+    expectHeaderNotApproved(doc, 57);
   });
 });
