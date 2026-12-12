@@ -28,6 +28,8 @@ type Props = {
   /** BEUK:tracking — the selection's letter spacing, and setting it (a step, or null to clear). */
   tracking?: TrackingInfo;
   onTracking?: (step: TrackingStep | null) => void;
+  /** BEUK:poemmode — the chapter is a poem: Redact, the quotation and Suggest mode step aside, as on the toolbar. */
+  poemOn?: boolean;
 };
 
 type RectBox = { x0: number; x1: number; y0: number; y1: number };
@@ -77,7 +79,7 @@ function hasTextSelected(editor: Editor): boolean {
   return editor.state.doc.textBetween(from, to, ' ').trim().length > 0;
 }
 
-export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown, tracking, onTracking }: Props) {
+export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown, tracking, onTracking, poemOn = false }: Props) {
   const { t, dir, lang } = useLocale();
   const revUi = useEditorialUi();
   const barRef = useRef<HTMLDivElement>(null);
@@ -361,28 +363,32 @@ export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown, t
       >
         <Icon name="Link" />
       </button>
-      <button
-        type="button"
-        id="selBtnRedact"
-        className="sel-btn"
-        aria-label={t('tool.redact')}
-        data-tip="tool.redactTitle"
-        onMouseDown={keepFocus}
-        onClick={() => onTool('redact')}
-      >
-        <Icon name="EyeOff" />
-      </button>
-      <button
-        type="button"
-        id="selBtnQuote"
-        className="sel-btn"
-        aria-label={t('tool.blockquote')}
-        data-tip="tool.blockquoteTitle"
-        onMouseDown={keepFocus}
-        onClick={() => onTool('blockquote')}
-      >
-        <Icon name="Quote" />
-      </button>
+      {!poemOn && (
+        <>
+          <button
+            type="button"
+            id="selBtnRedact"
+            className="sel-btn"
+            aria-label={t('tool.redact')}
+            data-tip="tool.redactTitle"
+            onMouseDown={keepFocus}
+            onClick={() => onTool('redact')}
+          >
+            <Icon name="EyeOff" />
+          </button>
+          <button
+            type="button"
+            id="selBtnQuote"
+            className="sel-btn"
+            aria-label={t('tool.blockquote')}
+            data-tip="tool.blockquoteTitle"
+            onMouseDown={keepFocus}
+            onClick={() => onTool('blockquote')}
+          >
+            <Icon name="Quote" />
+          </button>
+        </>
+      )}
       {onTracking && (
         <button
           ref={trkBtnRef}
@@ -423,7 +429,7 @@ export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown, t
       >
         <Icon name="MessageSquareQuote" />
       </button>
-      {suggestModeAvailable() && <button
+      {suggestModeAvailable() && !poemOn && <button
         type="button"
         id="selBtnSuggest"
         className="sel-btn"
