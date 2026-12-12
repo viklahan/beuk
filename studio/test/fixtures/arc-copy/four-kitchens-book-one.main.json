@@ -360,7 +360,9 @@
   "carried": {
    "em": 0,
    "strong": 2,
-   "links": 3
+   "links": 3,
+   "strike": 0,
+   "subsup": 0
   },
   "undo": {
    "snapId": null,

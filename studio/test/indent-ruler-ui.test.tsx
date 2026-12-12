@@ -110,6 +110,7 @@ function ydoc(): Y.Doc {
 const stored = (): Rec => exportBook(ydoc());
 /** The book's theme as the spine holds it (read directly: a whole-book read waits while a chapter is on its way). */
 const theme = (): Rec => getMetaValue(ydoc(), 'theme') as Rec;
+const iso = (v: string) => '\u2068' + v + '\u2069'; // the ruler's toast isolates each depth (bidi)
 const toasts = () => Array.from(document.querySelectorAll('#toasts .toast')).map((x) => x.textContent || '');
 /** Another tab adds a chapter at the end: this tab gets the spine's update now and the chapter's body later (main's
  *  test/model-door-ui.test.tsx). Returns the new section's key and its body's update, to deliver it. */
@@ -246,6 +247,53 @@ describe('the indent ruler sets the book’s first-line indent through the Style
     await settle();
     expect(theme().indentDepth).toBe('1.75em');
     expect(page().style.getPropertyValue('--book-indent')).toBe('1.75em');
+  });
+
+  // V 2026-12-02 (invitee: "a way to go back in case the paragraphs are accidentally moved"; Ctrl+Z does not)
+  it('a move says what it did, book-wide, with an Undo; a run of moves is one toast from where it began', async () => {
+    await openStudio(BOOK(THEME({ indentDepth: '1.5em' })));
+    const said = (from: string, to: string) => t('rulerUndo.changed', { from: iso(from), to: iso(to) });
+    const fromStart = said('1.5 em', '@@TO@@').split('@@TO@@')[0]!; // the toast's text up to the new depth
+    await key('ArrowRight');
+    await paused();
+    expect(theme().indentDepth).toBe('1.75em');
+    await waitFor(() => expect(toasts()).toContain(said('1.5 em', '1.75 em') + E['chop.undo']));
+    // more presses while the toast is up: still one toast, still from 1.5 em
+    await key('ArrowRight');
+    await key('ArrowRight');
+    await paused();
+    expect(theme().indentDepth).toBe('2.25em');
+    await waitFor(() => expect(toasts().filter((x) => x.startsWith(fromStart))).toEqual([said('1.5 em', '2.25 em') + E['chop.undo']]));
+    // Undo: the whole run goes back, through the same path, and says so
+    const spy = vi.spyOn(c.api, 'setIndentDepth');
+    await act(async () => {
+      fireEvent.click(document.querySelector('#toasts .toast-action') as HTMLElement);
+    });
+    await settle();
+    expect(spy).toHaveBeenCalledWith('1.5em');
+    expect(theme().indentDepth).toBe('1.5em');
+    expect(marker().getAttribute('aria-valuenow')).toBe('1.5');
+    expect(page().style.getPropertyValue('--book-indent')).toBe('1.5em');
+    await waitFor(() => expect(toasts()).toContain(E['chop.undone']));
+    expect(toasts().some((x) => x.startsWith(fromStart))).toBe(false); // the change toast is gone
+    // nothing else in the book moved
+    expect((stored().sections as Rec[]).map((s) => s.content)).toEqual([PROSE, 'For the keepers.']);
+  });
+
+  it('a drag that ends where its run began shows no Undo (nothing to take back)', async () => {
+    await openStudio(BOOK(THEME({ indentDepth: '1.5em' })));
+    await pointer('pointerDown', 100);
+    await pointer('pointerMove', 100 + 19 * 0.5);
+    await pointer('pointerUp', 100 + 19 * 0.5);
+    await settle();
+    expect(theme().indentDepth).toBe('2em');
+    await waitFor(() => expect(toasts()).toContain(t('rulerUndo.changed', { from: iso('1.5 em'), to: iso('2 em') }) + E['chop.undo']));
+    await pointer('pointerDown', 200);
+    await pointer('pointerMove', 200 - 19 * 0.5);
+    await pointer('pointerUp', 200 - 19 * 0.5);
+    await settle();
+    expect(theme().indentDepth).toBe('1.5em');
+    await waitFor(() => expect(document.querySelector('#toasts .toast-action')).toBeNull());
   });
 
   it('a press that does not move (a click, a tap) writes nothing, even off the quarter grid', async () => {

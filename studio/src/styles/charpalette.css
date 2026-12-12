@@ -1,0 +1,130 @@
+/* ==== BEUK:charpalette ==== the Em dash tool's split button and the special-characters palette it opens
+   (src/editor/CharPalette.tsx). The palette wears the studio's menu look (the row menu's .chop-menu: panel, line,
+   radius, shadow); its characters are drawn in the page's own type, so a writer sees the glyph the book will show. */
+
+/* The split button: the Em dash tool as it was, and its ▾ joined to it. Both parts are one item of the toolbar's
+   layout (toolbarLayout.ts counts the wrap as one button). */
+#insertToolbar > .tool-group > .cp-wrap { display: flex; align-items: center; gap: 0; flex: 1 1 auto; }
+#insertToolbar .cp-wrap > .tool-btn[data-insert] { flex: 1 1 auto; border-start-end-radius: 0; border-end-end-radius: 0; }
+#insertToolbar.tb-measure > .tool-group > .cp-wrap,
+#insertToolbar.tb-measure .cp-wrap > .tool-btn[data-insert] { flex: 0 0 auto; }
+.tool-btn.cp-more {
+  flex: 0 0 auto; min-width: 20px; padding: 0 3px;
+  border-start-start-radius: 0; border-end-start-radius: 0;
+}
+.tool-btn.cp-more svg { width: 12px; height: 12px; }
+/* hovering either part shows the two as one button with a seam between them */
+#insertToolbar .cp-wrap:hover > .tool-btn { background: var(--panel-3); border-color: var(--line); color: var(--ink); }
+#insertToolbar .cp-wrap:hover > .tool-btn.cp-more { border-inline-start-color: var(--line-2); }
+.tool-btn.cp-more[aria-expanded="true"] { background: var(--accent-soft); color: var(--ink); }
+/* a generated page: the ▾ is off (its tooltip says why) */
+.tool-btn.cp-more[aria-disabled="true"],
+#insertToolbar .cp-wrap:hover > .tool-btn.cp-more[aria-disabled="true"] { color: var(--muted); opacity: .55; cursor: default; }
+
+/* The palette. Placed by CharPalette.tsx (fixed, against the split button, kept inside the window). */
+.cp-pop {
+  --cp-cell: 34px;
+  position: fixed; z-index: 75; box-sizing: border-box; width: max-content; max-width: calc(100vw - 16px);
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 10px; box-shadow: var(--shadow);
+  padding: 8px 10px 10px; font-family: var(--ui-font, inherit); color: var(--ink-2);
+}
+.cp-group + .cp-group { margin-block-start: 8px; padding-block-start: 8px; border-block-start: 1px solid var(--line); }
+.cp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; margin-block-end: 5px; }
+.cp-gname { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.cp-grid { --cp-cols: 8; display: grid; grid-template-columns: repeat(var(--cp-cols), var(--cp-cell)); gap: 3px; }
+/* the dashes and spaces: four to a row, as a space's label needs the room */
+.cp-group[data-group="dashes"] .cp-grid { grid-template-columns: repeat(var(--cp-cols), calc(var(--cp-cell) * 2 - 2px)); }
+.cp-ch {
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  height: var(--cp-cell); min-width: 0; padding: 0; margin: 0;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--ink);
+  font-family: "EB Garamond", Georgia, serif; font-size: 20px; font-weight: 400; line-height: 1; cursor: pointer;
+}
+.cp-ch:hover { background: var(--accent-soft); border-color: var(--line-2); }
+.cp-ch:focus-visible { background: var(--accent-soft); outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+/* a space cannot be seen: its short name in a dashed box stands in for it */
+.cp-inv {
+  display: inline-block; padding: 2px 4px; border: 1px dashed var(--muted); border-radius: 4px;
+  font-family: var(--mono-font); font-size: 10px; font-weight: 700; letter-spacing: .02em; line-height: 1.2; color: var(--ink-2);
+}
+.cp-caps {
+  display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; margin: 0;
+  border: 1px solid var(--line-2); border-radius: 6px; background: transparent; color: var(--ink-2);
+  font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+}
+.cp-caps:hover { background: var(--panel-3); color: var(--ink); }
+.cp-caps[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+.cp-caps:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 420px) {
+  .cp-pop { --cp-cell: 31px; padding: 7px 8px 8px; }
+}
+
+/* ==== BEUK:deskspacing ==== the desk's line spacing (src/editor/deskSpacing.ts): this device's view of the page in
+   the editor, never the book. #manuscript takes data-desk-spacing only when the setting is not Standard, so Standard
+   is the desk exactly as before (shell.css .ms-page: 1.6). "Lines" as a word processor counts them, single spacing
+   being 1.2 times the type size: 1.5 lines = 1.8, Double = 2.4. A poem keeps its own proportion (poem.css: its line
+   gap is 1.4 times the prose page's, and a stanza's space below is one more of its lines). The raw-markup block
+   (.ms-raw) keeps its own small mono setting. */
+.ms-page.ms-editing[data-desk-spacing="1.5"] { --desk-lh: 1.8; }
+.ms-page.ms-editing[data-desk-spacing="2"] { --desk-lh: 2.4; }
+.ms-page.ms-editing[data-desk-spacing] .ms-editor { line-height: var(--desk-lh, 1.6); }
+.ms-page.ms-poem[data-desk-spacing] .ms-editor { line-height: calc(var(--desk-lh, 1.6) * 1.4); }
+.ms-page.ms-poem[data-desk-spacing] .ms-editor > :not(.bm-dotmark):not(:last-child) { padding-block-end: calc(var(--desk-lh, 1.6) * 1.4em); }
+.ms-page.ms-poem[data-desk-spacing] .ms-editor > .ms-poem-ghost::after { margin-block-start: calc(var(--desk-lh, 1.6) * -1.4em); margin-block-start: -1lh; }
+
+/* Kerning toolbar popover + live writing-page kerning */
+#insertToolbar > .tool-group > .kn-wrap { display: flex; align-items: center; flex: 1 1 auto; }
+#insertToolbar > .tool-group > .kn-wrap > .tool-btn { flex: 1 1 auto; }
+#insertToolbar.tb-measure > .tool-group > .kn-wrap,
+#insertToolbar.tb-measure > .tool-group > .kn-wrap > .tool-btn { flex: 0 0 auto; }
+.kn-pop { width: 264px; padding: 12px 14px; }
+.kn-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-block-end: 8px; }
+.kn-state { font-family: var(--mono-font); font-size: 11px; color: var(--muted); }
+.kn-seg { width: 100%; }
+.kn-seg button { flex: 1 1 0; }
+.kn-sample-box { margin-block-start: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); text-align: center; }
+.kn-sample-lab { display: block; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-block-end: 4px; }
+.kn-specimen { font-family: "EB Garamond", Georgia, serif; font-size: 24px; line-height: 1.2; color: var(--ink); font-kerning: normal; font-feature-settings: "kern" 1; }
+.kn-specimen[data-kerning="off"] { font-kerning: none; font-feature-settings: "kern" 0; }
+.kn-hint { margin: 8px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+/* BEUK:tracking — the popover's book-wide part (heading spacing, its specimen) and the selected words' spacing */
+.kn-pop { width: 300px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; }
+.kn-close { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+.kn-close:hover { background: var(--panel-3); border-color: var(--line); color: var(--ink); }
+.kn-close:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.kn-close svg { width: 14px; height: 14px; }
+.kn-heading-box { margin-block: 0 4px; text-align: start; }
+.kn-sample-row, .kn-sec-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; }
+.kn-readout { margin-inline-start: auto; font-family: var(--mono-font); font-size: 11px; color: var(--muted); text-align: end; } /* a long readout wraps to its own line, never clipped */
+.kn-heading-specimen { font-family: "EB Garamond", Georgia, serif; font-size: 22px; line-height: 1.25; color: var(--ink); text-align: center; overflow-wrap: anywhere; font-kerning: normal; font-feature-settings: "kern" 1; }
+.kn-heading-specimen[data-kerning="off"] { font-kerning: none; font-feature-settings: "kern" 0; }
+.kn-sec { display: flex; flex-direction: column; gap: 6px; margin-block-start: 12px; padding-block-start: 10px; border-block-start: 1px solid var(--line); }
+.kn-sec-h { font-size: 12px; font-weight: 700; color: var(--ink); }
+.kn-sec-sub { font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+.kn-tiles { display: grid; gap: 4px; }
+.kn-tiles-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kn-tiles-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kn-tile { min-width: 0; min-height: 30px; padding: 4px 3px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--ink-2); font: inherit; font-size: 12px; line-height: 1.2; cursor: pointer; overflow-wrap: anywhere; } /* a long label wraps, never clipped */
+.kn-tile:hover:not(:disabled) { background: var(--panel-3); color: var(--ink); }
+.kn-tile.active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); }
+.kn-tile:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.kn-tile:disabled { color: var(--muted); cursor: default; opacity: .6; }
+.ms-page.ms-editing[data-kerning="off"] .ms-editor { font-kerning: none; font-feature-settings: "kern" 0; }
+
+/* BEUK:snippets — editor toolbar popover and Notebook controls */
+.sn-pop { width: 310px; max-width: calc(100vw - 16px); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.sn-search { width: 100%; font-size: 13px; }
+.sn-list { display: flex; flex-direction: column; gap: 3px; max-height: 260px; overflow-y: auto; }
+.sn-item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 7px 9px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--ink); text-align: start; cursor: pointer; }
+.sn-item:hover, .sn-item.is-active { background: var(--panel); border-color: var(--line); }
+.sn-item-title { font-size: 13px; font-weight: 600; color: var(--ink); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sn-item-line { font-size: 11.5px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sn-empty { margin: 4px 2px; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.nb-filter-bar { display: flex; gap: 6px; margin-bottom: 8px; }
+.nb-filter-bar .tb-btn { flex: 1 1 0; justify-content: center; font-size: 12px; padding: 4px 8px; }
+.nb-filter-bar .tb-btn.active { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.nb-snippet-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); }
+.nb-snippet-toggle { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer; }
+/* BEUK:deskcomfort — bottom room so the last line of a chapter can sit comfortably at ~40% from top */
+#manuscript[data-typewriter="on"] .ProseMirror { padding-bottom: 55vh; }

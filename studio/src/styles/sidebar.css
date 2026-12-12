@@ -28,6 +28,9 @@ html[dir="rtl"] .group-toggle[aria-expanded="false"] .og-chev { transform: rotat
 .sec-item .mini:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
 .sec-item .mini svg { width: 13px; height: 13px; }
 .sec-tools { display: none; align-items: center; gap: 1px; flex: 0 0 auto; }
+/* Batch 1: Recently removed (chapters/ChapterOps.tsx), the outline's own rows; Restore always shown (no hover on touch) */
+.rm-item { cursor: default; }
+.rm-item .sec-name .rm-when { display: block; font-size: 10.5px; font-weight: 400; color: var(--muted); }
 .sec-tools:empty { display: none !important; }
 .sec-item.active .sec-tools, .sec-item:hover .sec-tools { display: inline-flex; }
 
@@ -45,6 +48,8 @@ html[dir="rtl"] .group-toggle[aria-expanded="false"] .og-chev { transform: rotat
 .side-status-sum { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-variant-numeric: tabular-nums; }
 .side-status-chev { width: 14px; height: 14px; flex: 0 0 auto; transition: transform .15s ease; }
 .side-status-head[aria-expanded="true"] .side-status-chev { transform: rotate(180deg); }
+/* the build the writer is running (book/buildLabel.ts), small and quiet under the stats line */
+.side-build { flex: 0 0 auto; margin: 0; padding: 0 6px 2px; font-size: 10.5px; line-height: 1.4; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; }
 .side-status-body { padding: 6px 6px 8px; max-height: 46vh; overflow-y: auto; min-height: 0; flex: 0 1 auto; }
 .side-status-body[hidden] { display: none; }
 .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }

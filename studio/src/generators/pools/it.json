@@ -1,0 +1,378 @@
+{
+  "language": "it",
+  "script": "latin",
+  "given": {
+    "f": [
+      {
+        "display": "Chiara",
+        "transliteration": null,
+        "meaning": "luminosa e limpida"
+      },
+      {
+        "display": "Beatrice",
+        "transliteration": null,
+        "meaning": "portatrice di gioia"
+      },
+      {
+        "display": "Livia",
+        "transliteration": null,
+        "meaning": "serena come olivo"
+      },
+      {
+        "display": "Ginevra",
+        "transliteration": null,
+        "meaning": "onda bianca"
+      },
+      {
+        "display": "Viola",
+        "transliteration": null,
+        "meaning": "fiore modesto"
+      },
+      {
+        "display": "Elena",
+        "transliteration": null,
+        "meaning": "fiaccola chiara"
+      }
+    ],
+    "m": [
+      {
+        "display": "Lorenzo",
+        "transliteration": null,
+        "meaning": "coronato d’alloro"
+      },
+      {
+        "display": "Matteo",
+        "transliteration": null,
+        "meaning": "dono gradito"
+      },
+      {
+        "display": "Ettore",
+        "transliteration": null,
+        "meaning": "saldo difensore"
+      },
+      {
+        "display": "Filippo",
+        "transliteration": null,
+        "meaning": "amico dei cavalli"
+      },
+      {
+        "display": "Davide",
+        "transliteration": null,
+        "meaning": "amato"
+      },
+      {
+        "display": "Tommaso",
+        "transliteration": null,
+        "meaning": "gemello fedele"
+      }
+    ],
+    "n": [
+      {
+        "display": "Andrea",
+        "transliteration": null,
+        "meaning": "coraggioso"
+      },
+      {
+        "display": "Celeste",
+        "transliteration": null,
+        "meaning": "colore del cielo"
+      },
+      {
+        "display": "Sasha",
+        "transliteration": null,
+        "meaning": "protettore"
+      },
+      {
+        "display": "Fiore",
+        "transliteration": null,
+        "meaning": "fiore di campo"
+      },
+      {
+        "display": "Elia",
+        "transliteration": null,
+        "meaning": "testimone saldo"
+      },
+      {
+        "display": "Noemi",
+        "transliteration": null,
+        "meaning": "dolce quiete"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Bellini",
+      "transliteration": null,
+      "meaning": "di bella grazia"
+    },
+    {
+      "display": "Ferraro",
+      "transliteration": null,
+      "meaning": "fabbro"
+    },
+    {
+      "display": "Moretti",
+      "transliteration": null,
+      "meaning": "bruno"
+    },
+    {
+      "display": "Conti",
+      "transliteration": null,
+      "meaning": "custode di contea"
+    },
+    {
+      "display": "Lombardi",
+      "transliteration": null,
+      "meaning": "della pianura"
+    },
+    {
+      "display": "Valenti",
+      "transliteration": null,
+      "meaning": "valoroso"
+    }
+  ],
+  "places": [
+    {
+      "display": "Montechiaro",
+      "transliteration": null,
+      "meaning": "monte luminoso"
+    },
+    {
+      "display": "Porto Velo",
+      "transliteration": null,
+      "meaning": "porto nella foschia"
+    },
+    {
+      "display": "Valscura",
+      "transliteration": null,
+      "meaning": "valle ombrosa"
+    },
+    {
+      "display": "Pietralba",
+      "transliteration": null,
+      "meaning": "pietra dell’alba"
+    },
+    {
+      "display": "Borgo Nuovo",
+      "transliteration": null,
+      "meaning": "nuovo borgo"
+    },
+    {
+      "display": "Acquaviva",
+      "transliteration": null,
+      "meaning": "sorgente viva"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Ogni molo ricorda il peso delle casse meglio dei nomi dei capitani.",
+      "attributedTo": "Aurelio Ferraro, Quaderni di Porto Velo"
+    },
+    {
+      "text": "Una lettera non spedita invecchia più in fretta di chi l’ha scritta.",
+      "attributedTo": "Costanza Bellini, Epistolario"
+    },
+    {
+      "text": "La nebbia sul fiume non nasconde la strada, ne cambia soltanto il passo.",
+      "attributedTo": "Nereo Valenti, Diario fluviale"
+    },
+    {
+      "text": "I registri dicono la cifra esatta e tacciono il motivo.",
+      "attributedTo": "Ottavia Conti, Memorie d’ufficio"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Ufficio",
+            "value": "Capitaneria di Porto, {place}"
+          },
+          {
+            "label": "Protocollo",
+            "value": "{ref}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Mittente",
+            "value": "{person}"
+          },
+          {
+            "label": "Oggetto",
+            "value": "Nulla osta d’ormeggio e inventario"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Ufficio",
+            "value": "Archivio Notarile, {place}"
+          },
+          {
+            "label": "Protocollo",
+            "value": "{ref}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Mittente",
+            "value": "{person}"
+          },
+          {
+            "label": "Oggetto",
+            "value": "Verifica trimestrale dei registri"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Ufficio Telegrafico",
+            "value": "{place}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Destinatario",
+            "value": "{person}"
+          },
+          {
+            "label": "Dispaccio",
+            "value": "PIROSCAFO RITARDATO DA NEBBIA STOP ATTENDERE AL MOLO STOP"
+          },
+          {
+            "label": "Protocollo",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Ufficio Telegrafico",
+            "value": "{place}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Destinatario",
+            "value": "{person}"
+          },
+          {
+            "label": "Dispaccio",
+            "value": "PLICO GIUNTO INTEGRO STOP CONFERMARE RICEVUTA STOP"
+          },
+          {
+            "label": "Protocollo",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Lettera di vettura",
+            "value": "{ref}"
+          },
+          {
+            "label": "Provenienza",
+            "value": "{place}"
+          },
+          {
+            "label": "Destinatario",
+            "value": "{person}"
+          },
+          {
+            "label": "Merce",
+            "value": "Nove casse di strumenti nautici e carte"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Lettera di vettura",
+            "value": "{ref}"
+          },
+          {
+            "label": "Provenienza",
+            "value": "{place}"
+          },
+          {
+            "label": "Destinatario",
+            "value": "{person}"
+          },
+          {
+            "label": "Merce",
+            "value": "Sette balle di carta bambagina"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Autorità",
+            "value": "Dogana Marittima — {place}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Funzionario",
+            "value": "{person}"
+          },
+          {
+            "label": "Protocollo",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Autorità",
+            "value": "Ufficio del Registro — {place}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Funzionario",
+            "value": "{person}"
+          },
+          {
+            "label": "Protocollo",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -5,6 +5,7 @@ import path from 'node:path';
 import { PDFDocument } from 'pdf-lib';
 import type { BookV1 } from '../schema.js';
 import { MAX_WRAP_PIXELS } from './limits.js';
+import { STUDIO_FONT_CSS } from '../studio/fonts.js';
 import { type BuildFailure, type ClosureSource, extractStudioSource, runStudioWorker, siblingWorkerUrl } from '../studio/closure.js';
 import type { FontFile, FontsGiven, FontsWanted, GivenFace, WrapRefusal, WrapWorkerJob, WrapWorkerOut } from './worker.js';
 
@@ -39,21 +40,21 @@ export const WRAP_ROOTS: readonly string[] = ['renderWrapCanvas', 'wrapDims', 'n
 export const WRAP_SUPPLIED: readonly string[] = ['state', 'document', 'Image', 'window'];
 
 export const WRAP_CLOSURE: readonly string[] = [
-  'AUTO_TYPES', 'BACKDROP_STRENGTHS', 'BODY_FONTS', 'CM_ELEMENTS', 'COVER_ART_SCRIM', 'COVER_BG_TYPES',
+  'AUTO_TYPES', 'BACKDROP_STRENGTHS', 'BODY_FONTS', 'CM_ELEMENTS', 'CONTAINER_CLOSE_RE', 'CONTAINER_OPEN_RE', 'COVER_ART_SCRIM', 'COVER_BG_TYPES',
   'COVER_FONTS', 'COVER_FREE_POS', 'COVER_LAYOUTS', 'COVER_TEXTURES', 'COVER_ZOOM_MAX', 'DISPLAY_FONTS', 'FONT_MEDIA',
   'HC_BINDINGS', 'HC_GUIDE_STYLE', 'HC_SPEC', 'HEAD_FONTS', 'IMAGE_LINE_RE', 'KDP_SPINE_IN', 'LANG_PACKS', 'OL_FIELDS_MAX',
-  'OL_STATUSES', 'OL_THREADS_MAX', 'OL_THREAD_ID', 'PLATE_FITS', 'PRINT_PICTURE_BOOK_PT', 'SANS_FONTS', 'SANS_STACK',
-  'SCRIPT_FONTS', 'SCRIPT_STACK', 'SERIF_STACK', 'SPINE_CLEAR_IN', 'SPINE_ICON_GAP_IN', 'SPINE_ICON_INSET_IN',
+  'OL_STATUSES', 'OL_THREADS_MAX', 'OL_THREAD_ID', 'PLATE_FITS', 'POEM_ALIGNS', 'POEM_BGS', 'POEM_GAPS', 'PRINT_PICTURE_BOOK_PT', 'SANS_FONTS', 'SANS_STACK',
+  'SCRIPT_FONTS', 'SCRIPT_STACK', 'SC_TITLE_MAX', 'SERIF_STACK', 'SPINE_CLEAR_IN', 'SPINE_ICON_GAP_IN', 'SPINE_ICON_INSET_IN',
   'SPINE_ICON_MIN_IN', 'SPINE_IMPRINT_FLOOR_IN', 'SPINE_MARGIN_IN', 'SPINE_TEXT_ROOM_IN', 'SPINE_TTB_LANGS',
-  'TEXT_HEAD_FONTS', 'TRIM_CUSTOM_MAX_IN', 'TRIM_CUSTOM_MIN_IN', 'TRIM_CUSTOM_RE', 'TRIM_CUSTOM_UNITS', 'TRIM_SIZES', 'UI_PLURAL_FORMS', 'UI_STRINGS', 'WRAP_BG_DIRS', 'WRAP_BG_MODES',
+  'TEXT_HEAD_FONTS', 'TRIM_CUSTOM_MAX_IN', 'TRIM_CUSTOM_MIN_IN', 'TRIM_CUSTOM_RE', 'TRIM_CUSTOM_UNITS', 'TRIM_SIZES', 'TRK_STRIP_RE', 'UI_PLURAL_FORMS', 'UI_STRINGS', 'WRAP_BG_DIRS', 'WRAP_BG_MODES',
   'WRAP_BLEED', 'WRAP_HEX', 'WRAP_PANEL_COLOR', 'WRAP_PANEL_COLOR2', 'WRAP_PAPERS', 'WRAP_PATTERNS',
   'WRAP_SPINE_DIRS', 'WRAP_SPINE_MIN', 'WRAP_SPINE_SHOW', 'countWords', 'countWordsClean', 'countWordsFresh', 'countWordsRaw',
   'countWordsShort', 'coverArtPlace', 'coverArtRect', 'coverBgSource', 'coverImgCache', 'coverLines', 'defaultCoverRecipe', 'displayFontOf',
-  'drawCoverTo', 'drawImageCover', 'drawLucideIcon', 'drawUploadedIcon', 'drawWrapTo', 'fontStack',
+  'drawCoverTo', 'drawImageCover', 'drawLucideIcon', 'drawUploadedIcon', 'drawWrapTo', 'dropWriterNotes', 'fontStack',
   'frontispieceCaption', 'hcAboutAuthorText', 'hcDrawFlaps', 'hcDrawGuides', 'hcFlapBackText',
   'hcFlapFrontText', 'hcLayout', 'hcTrimOffered', 'hexToRgb', 'imIsPlaceholderTitle', 'imMetaValue',
-  'imRealTitle', 'imageTokensIn', 'langPack', 'lucideKey', 'mdLinkRe', 'normalizeCoverRecipe',
-  'normalizeCustomFont', 'normalizeScenes', 'normalizeSection', 'normalizeWrap', 'normalizeWrapBack',
+  'imRealTitle', 'imageTokensIn', 'inlineBalanced', 'inlineEscRead', 'inlineMarksRead', 'inlineTagsStrip', 'langPack', 'lucideKey', 'mdLinkRe', 'normalizeCoverRecipe',
+  'normalizeCustomFont', 'normalizeScenes', 'normalizeSceneCard', 'normalizeSceneCards', 'normalizeSection', 'normalizeWrap', 'normalizeWrapBack',
   'normalizeWrapBg', 'normalizeWrapColor', 'normalizeWrapFont', 'normalizeWrapIcon', 'normalizeWrapSpine',
   'noteLeadRe', 'noteMarkRe', 'olCleanTag', 'olSectionFields', 'olTagKey', 'paintCoverBackground', 'paintCoverScene',
   'paintCoverTexture', 'paintPanelBackground', 'parseImageLine', 'printBaseFontPt', 'printMargins',
@@ -152,9 +153,9 @@ export function faceSubset(file: string): string {
   return m ? m[1]! : '';
 }
 
-/** The font stylesheets the studio links (client/index.html <link rel="stylesheet" href="assets/fonts/…">);
- *  tests/book-wrap-parity.test.ts holds this list to the studio's links. */
-export const STUDIO_FONT_CSS: readonly string[] = ['fonts.css', 'fonts-scripts.css', 'fonts-display.css'];
+/* The font stylesheets the studio links: the list lives in a leaf module (src/book/studio/fonts.ts)
+   so the reader's look page can link them without loading this file; re-exported for its users here. */
+export { STUDIO_FONT_CSS };
 
 /** A face's @font-face descriptors: its style and the weights it is declared at. */
 export type FaceDescriptor = { italic: boolean; weights: number[] };

@@ -40,58 +40,58 @@ export const EPUB_SUPPLIED: readonly string[] = ['state', 'toast', 'samplePicsRe
 
 export const EPUB_CLOSURE: readonly string[] = [
   '$', 'A11Y_CONFORMS_VALUE', 'APPLE_DISPLAY_OPTIONS', 'ARC_META_PROPERTY', 'ARC_OPF_PREFIX', 'ARC_PUBLIC_ID_RE', 'AUTO_TYPES', 'BACKDROP_STRENGTHS', 'BODY_FONTS',
-  'BOOK_ACCENT_TARGETS', 'CC_LICENCES', 'CM_ELEMENTS', 'COLOUR_DARK_SURFACES', 'COLOUR_MIN_LARGE',
+  'BOOK_ACCENT_TARGETS', 'CC_LICENCES', 'CHAPTER_TITLE_EM', 'CM_ELEMENTS', 'COLOUR_DARK_SURFACES', 'COLOUR_KICKER_FADE', 'COLOUR_KICKER_TARGETS', 'COLOUR_MIN_LARGE',
   'COLOUR_MIN_TEXT', 'COLOUR_PAGE', 'COLOUR_TEXT', 'CONTAINER_BREAK_RE', 'CONTAINER_CLOSE_RE',
   'CONTAINER_KINDS', 'CONTAINER_NOTEDEF_RE', 'CONTAINER_OPEN_RE', 'COVER_BG_TYPES', 'COVER_FONTS',
-  'COVER_LAYOUTS', 'COVER_TEXTURES', 'COVER_ZOOM_MAX', 'CP_FICTION', 'CP_NO_PART', 'DISPLAY_FONTS', 'DROPCAP_METRICS', 'EPUB_DETECTED_PROPS',
+  'COVER_LAYOUTS', 'COVER_TEXTURES', 'COVER_ZOOM_MAX', 'CP_FICTION', 'CP_NO_PART', 'DISPLAY_FONTS', 'EPUB_DETECTED_PROPS',
   'EPUB_NS', 'EPUB_TYPES', 'FLOURISH_PREFIX', 'FONT_FORMAT', 'FONT_MEDIA', 'HC_BINDINGS', 'HD_KEYS',
-  'HEAD_FONTS', 'IMAGE_LINE_RE', 'INSERT_CARD_LOOK', 'INSERT_LONG_ROWS', 'INSERT_ROW_CHARS', 'LANG_PACKS',
+  'HEAD_FONTS', 'IMAGE_LINE_RE', 'INSERT_CARD_LOOK', 'INSERT_LONG_ROWS', 'INSERT_ROW_CHARS', 'KERNINGS', 'LANG_PACKS',
   'LIST_BULLET', 'LIST_NUMBER', 'LIST_TYPED', 'LOG_RTL_CH', 'MARGIN_INKS', 'MARGIN_OPEN_RE', 'MN_GAP', 'MN_NOTE',
   'MN_NO_INDENT_AFTER_RE', 'NOTE_DEF_RE', 'NOTE_KEY', 'NOTE_NAMED_RE', 'OL_FIELDS_MAX', 'OL_STATUSES', 'OL_THREADS_MAX', 'OL_THREAD_ID', 'ORNAMENTS',
-  'PIV_PX', 'PLATE_FITS', 'PLATFORM_PRESETS', 'PRESETS', 'PRINT_BLEED_IN', 'PRINT_INK', 'PRINT_PAGE',
+  'PIV_PX', 'PLATE_FITS', 'PLATFORM_PRESETS', 'POEM_ALIGNS', 'POEM_BGS', 'POEM_BG_SPEC', 'POEM_GAPS', 'PRESETS', 'PRINT_BLEED_IN', 'PRINT_INK', 'PRINT_PAGE',
   'PRINT_PICTURE_BOOK_PT', 'QUOTE_ATTR_RE', 'QUOTE_DASH_LINE_RE', 'REDACT_RE', 'SANS_FONTS', 'SANS_STACK',
-  'SCRIPT_FONTS', 'SCRIPT_MIN_CHARS', 'SCRIPT_STACK', 'SERIF_STACK', 'SW_MIN_ZOOM', 'TABLE_BAR_RE', 'TABLE_NUM_RE',
+  'SCRIPT_FONTS', 'SCRIPT_MIN_CHARS', 'SCRIPT_STACK', 'SC_TITLE_MAX', 'SERIF_STACK', 'SW_MIN_ZOOM', 'TABLE_BAR_RE', 'TABLE_NUM_RE',
   'TEXTS_LINE_RE',
-  'TEXT_HEAD_FONTS', 'TRANSCRIPT_DIR_RE', 'TRANSCRIPT_LINE_RE', 'TRIM_CUSTOM_MAX_IN', 'TRIM_CUSTOM_MIN_IN', 'TRIM_CUSTOM_RE', 'TRIM_CUSTOM_UNITS', 'TRIM_SIZES', 'UI_PLURAL_FORMS', 'UI_STRINGS',
+  'TEXT_HEAD_FONTS', 'TITLE_SCALES', 'TITLE_TRACKINGS', 'TRANSCRIPT_DIR_RE', 'TRANSCRIPT_LINE_RE', 'TRIM_CUSTOM_MAX_IN', 'TRIM_CUSTOM_MIN_IN', 'TRIM_CUSTOM_RE', 'TRIM_CUSTOM_UNITS', 'TRIM_SIZES', 'TRK_STRIP_RE', 'UI_PLURAL_FORMS', 'UI_STRINGS',
   'WRAP_BG_DIRS', 'WRAP_BG_MODES', 'WRAP_HEX', 'WRAP_PANEL_COLOR', 'WRAP_PANEL_COLOR2', 'WRAP_PATTERNS',
   'WRAP_SPINE_DIRS', 'WRAP_SPINE_SHOW', 'a11yFacts', 'a11yMetaBlock', 'a11yStampConformance',
   'a11ySummaryDefault', 'a11ySummaryText', 'acrossSetsBackdropAside', 'altSaid', 'applyLeadIn', 'auditAccessibility', 'backdropImage',
   'backdropInEffect', 'backdropLayerHtml', 'bodyFaceOf', 'bookColour', 'bookColourNormalize', 'bookColourRules',
   'bookDirAttr', 'bookHasWholePlate', 'bookLang', 'bookLeading', 'bookScripts', 'bufToBase64', 'buildBookCss', 'buildEpubBlob',
-  'chapterOpeningHtml', 'clampNum', 'colourContrast', 'colourForDark', 'colourHex', 'colourLum',
-  'columnsHanging', 'containerIndent', 'containerKind', 'containerPassThrough', 'containerStanzas',
+  'chapterOpeningHtml', 'clampNum', 'colourContrast', 'colourForDark', 'colourKickerOnPage', 'colourKickerRatio', 'colourKickerShade', 'colourHex', 'colourLum',
+  'columnsHanging', 'composeBookCss', 'containerIndent', 'containerKind', 'containerPassThrough', 'containerStanzas',
   'contentBlocksToHtml', 'copyrightPageParas', 'copyrightRightsParas', 'countWords', 'countWordsFresh',
   'countWordsClean', 'countWordsRaw', 'countWordsShort', 'defaultCoverRecipe', 'defaultHeaderDesign',
   'displayFaceRules', 'displayFontData', 'displayFontOf', 'displayFontOfl', 'displayFontsFor',
-  'docxRedactRun', 'docxRedactedPlainRuns', 'docxRun', 'dcNum', 'dropcapFaceMetrics', 'dropcapRule', 'dropcapSfntCache', 'dropcapSfntMetrics', 'dropcapSize', 'emptyOut', 'ensureDisplayFonts', 'ensureScriptFonts',
+  'docxRedactRun', 'docxRedactedPlainRuns', 'docxRun', 'dropWriterNotes', 'emptyOut', 'ensureDisplayFonts', 'ensureScriptFonts',
   'epubApplyManifestProperties', 'epubAttr', 'epubCssHasRemote', 'epubDetectProps', 'epubFiles', 'epubFilesOf', 'epubFonts',
   'epubIsRemoteRef', 'epubManifestPropertyReport', 'epubNoBackdrops', 'epubOpfPathOf', 'epubPlan', 'epubPlanPage', 'epubTocHrefOf', 'epubTocTarget', 'esc',
-  'escRedacted', 'flourishOf', 'flourishSrc', 'fontFaceCss', 'fontFileName', 'fontStack', 'frontBackHtml',
+  'escRedacted', 'fineStep', 'flourishOf', 'flourishSrc', 'fontFaceCss', 'fontFileName', 'fontStack', 'frontBackHtml',
   'frontispieceCaption', 'frontispiecePlateHtml', 'halfTitleLine1', 'halfTitleLine2', 'hangingDocx',
   'hangingHtml', 'hangingParts', 'headerDesignRules', 'headingFlourishHtml', 'heartPath',
   'holdContainerIndents', 'holdRawContainers', 'imIsPlaceholderTitle', 'imMetaValue', 'imRealTitle',
-  'imageById', 'imageFigure', 'imageFileName', 'imageTokensIn', 'inBook', 'inCss', 'inlineMd', 'insertIsLong',
-  'isContainerMarkLine', 'isRtlLang', 'labelFaceOf', 'langPack', 'layoutStyled', 'letterRoles', 'listItemsOf', 'listMarkShown', 'listRoman', 'listSeriesOf', 'listToRoman', 'listTypedOf',
+  'imageById', 'imageFigure', 'imageFileName', 'imageTokensIn', 'inBook', 'inCss', 'inlineBalanced', 'inlineEscRead', 'inlineMarksRead', 'inlineMd', 'inlineTagsStrip', 'inlineTrackRead', 'insertIsLong',
+  'isContainerMarkLine', 'isRtlLang', 'kerningOf', 'labelFaceOf', 'langPack', 'layoutStyled', 'letterRoles', 'listItemsOf', 'listMarkShown', 'listRoman', 'listSeriesOf', 'listToRoman', 'listTypedOf',
   'logIsDark', 'logLineDir', 'logLineHtml', 'logLines', 'looseListBlocks', 'lucideKey', 'marginColumnRules', 'marginInkCache',
   'marginInkOf', 'marginNamesCache', 'marginNamesOf', 'marginNoteHtml', 'marginNoteParas', 'mdLinkRe',
   'normalizeCoverRecipe', 'normalizeCustomFont', 'normalizeHeaderDesign', 'normalizeHeaderElement',
-  'normalizeScenes', 'normalizeSection', 'normalizeWrap', 'normalizeWrapBack', 'normalizeWrapBg',
+  'normalizeScenes', 'normalizeSceneCard', 'normalizeSceneCards', 'normalizeSection', 'normalizeWrap', 'normalizeWrapBack', 'normalizeWrapBg',
   'normalizeWrapColor', 'normalizeWrapFont', 'normalizeWrapIcon', 'normalizeWrapSpine',
   'noteAsTyped', 'noteBookShown', 'noteDefLabel', 'noteDefOf', 'noteIdOf', 'noteIsMark', 'noteLabelOf', 'noteLeadRe', 'noteMarkRe', 'noteMarkShown', 'noteMarksIn', 'noteNumberRe', 'notesAsShown', 'notesShownCache', 'olCleanTag',
   'olSectionFields', 'olTagKey', 'ornamentHtml', 'ornamentSvg', 'packagedContentImages', 'packagedImages',
   'packagedImagesImpl', 'parseContainers', 'parseImageLine', 'parseXmlDoc', 'partDividerHtml',
   'picDataSrc', 'pivEnsureStyle', 'pivFootnoteCutCss', 'pivGeometry', 'plateFitOf', 'plateHtml', 'plateImage', 'platformFilename',
-  'platformPreset', 'poemAlignOf', 'poemSeg', 'printAccent', 'printBaseFontPt', 'printBigLead', 'printBigType', 'printBleedOn',
+  'platformPreset', 'poemAlignOf', 'poemBgOf', 'poemCssUse', 'poemGapOf', 'poemKeepOf', 'poemSeg', 'printAccent', 'printBaseFontPt', 'printBigLead', 'printBigType', 'printBleedOn',
   'printBlendHex', 'printColourCss', 'printFootnoteCss', 'printHexRgb', 'printInkFor', 'printLayoutCss',
   'printLayoutNow', 'printMargins', 'printMarginsAuto', 'printNoteFontPt', 'printNoteLinePt',
-  'printNotesAtFootNow', 'printPageEstimate', 'printPictureBookOn', 'printSolidTintCss', 'printTextArea',
+  'printNotesAtFootNow', 'printPageEstimate', 'printPictureBookOn', 'printPoemUse', 'printSolidTintCss', 'printTextArea',
   'printTypeCss', 'quoteAttribution', 'quoteAttributionDash', 'redactBarHtml', 'redactBlocks', 'redactCharEm', 'resolvePkgPath',
   'rightsLine', 'rightsModeOf', 'rightsYear', 'sceneEntryAt', 'sceneFigureHtml', 'sceneImageAt',
   'scriptFontData', 'scriptFontOfl', 'scriptFontsFor', 'scriptStack', 'sectionHtml', 'sectionLabel', 'sectionProseWords',
   'sectionWords', 'sectionWordsById', 'sectionWordsMemo', 'sectionWordsRecounts', 'sidewaysGroups', 'sidewaysPrintPages', 'slug', 'splitRedactions',
   'starPath', 'stripContainerMarks', 'structureText', 'swPageHtml', 'swPrintCache', 't', 'tCountForm', 'tableCellBare', 'tableCellHtml',
   'tableCellShort', 'tableHasHeader', 'tableNumericCols', 'tableParts', 'tableRowCells', 'textsItems',
-  'themeFlourishImages', 'tocHeadingOf', 'tocTree', 'transcriptItems', 'trimCustomOf', 'trimNum', 'trimSize', 'uiLangState',
+  'themeFlourishImages', 'titleFineTuneRules', 'titleScaleOf', 'titleScaledEm', 'titleTrackingOf', 'tocHeadingOf', 'tocTree', 'transcriptItems', 'trimCustomOf', 'trimNum', 'trimSize', 'uiLangState',
   'uiPluralCategory', 'uiPluralRulesCache', 'uid', 'unredactForReading', 'uploadedFontByFamily',
   'uploadedFonts', 'usedDisplayFonts', 'usedUploadedFonts', 'verseParts', 'wordsOfClean', 'wrapDefaults', 'xhtmlDoc',
 ];
@@ -102,8 +102,9 @@ export const EPUB_CLOSURE: readonly string[] = [
  *  readBook already gives meta, print choices and missing keys 1.0's
  *  defaults; these are the per-item normalizations it leaves as stored
  *  (a section without `included`, say). Held to the studio by the parity
- *  test. `colour` arrives as state.bookColour (epubState). */
-const ARRIVE = `(s) => {
+ *  test. `colour` arrives as state.bookColour (epubState). The share's
+ *  look (src/book/look/closure.ts) enters a book the same way. */
+export const ARRIVE = `(s) => {
   s.theme = Object.assign({}, PRESETS[0].theme, s.theme);
   s.theme.header = s.theme.header ? normalizeHeaderDesign(s.theme.header, s.theme) : null;
   if (!s.theme.header) delete s.theme.header;
@@ -120,10 +121,13 @@ const ARRIVE = `(s) => {
   return s;
 }`;
 
+/** The interface language's arrival, run inside the context: t() reads uiLangState. */
+export const SET_UI_LANG = '(l) => { uiLangState = UI_STRINGS[l] ? l : "en"; }';
+
 /** Lift EPUB_CLOSURE (plus the string tables) out of the studio, in
  *  studio order. Throws naming every declaration that is missing. */
 export function extractEpubSource(studioHtml: string, names: readonly string[] = EPUB_CLOSURE): ClosureSource {
-  const api = `\n;globalThis.__beukEpub = { buildEpubBlob, epubFiles, ensureScriptFonts, platformFilename, t, setUiLang: (l) => { uiLangState = UI_STRINGS[l] ? l : "en"; }, arrive: ${ARRIVE} };\n`;
+  const api = `\n;globalThis.__beukEpub = { buildEpubBlob, epubFiles, ensureScriptFonts, platformFilename, t, setUiLang: ${SET_UI_LANG}, arrive: ${ARRIVE} };\n`;
   return extractStudioSource(studioHtml, names, { listRef: 'src/book/epub/closure.ts EPUB_CLOSURE', api, stringTables: true });
 }
 

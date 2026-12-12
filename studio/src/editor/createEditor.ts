@@ -7,6 +7,7 @@ import { CovenantMarks } from '../covenant/marks';
 import { attachEditorExtras } from './extras';
 import { holdPositionMigrations, wrapUndoInTransaction } from './positionMigrations';
 import { CaretKeeper, type KeeperResult } from './caretKeeper';
+import { WriterNotes } from './writerNote';
 import type { RescueReport } from './rescueEditor';
 
 export { positionMigrationStore } from './positionMigrations';
@@ -46,7 +47,7 @@ export function createChapterEditor(o: ChapterEditorOptions): Editor {
   const held = holdPositionMigrations(o.fragment);
   const editor = new Editor({
     element: o.element,
-    extensions: [...bookExtensions(o.pictures), Collaboration.configure({ fragment: o.fragment }), CaretKeeper.configure({ fragment: o.fragment, onResult: o.onCaretResult, onRescue: o.onRescueResult }), BookBehaviour.configure({ onRefuse: o.onRefuse }), CovenantMarks],
+    extensions: [...bookExtensions(o.pictures), Collaboration.configure({ fragment: o.fragment }), CaretKeeper.configure({ fragment: o.fragment, onResult: o.onCaretResult, onRescue: o.onRescueResult }), BookBehaviour.configure({ onRefuse: o.onRefuse }), CovenantMarks, WriterNotes],
     injectCSS: false,
     enableInputRules: false,
     enablePasteRules: false,

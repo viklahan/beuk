@@ -25,6 +25,7 @@ it, and that nothing else ships in this folder).
 | `rain.mp3` | `cbae93f1898d752af13a21ae17dac35fc8641e92acc660d0fc892be5fc7fa35d` | 977187 | 61.0 s |
 | `waves.mp3` | `059c5890d0c335ae23e2b1a341f8f9c76c70e9475d5d48bd41ff70f050707ddb` | 977187 | 61.0 s |
 | `wind.mp3` | `2578760042c9439b1f0f54a0d2f792f0fa45ce6027e87f3ed1a67053ed8942c9` | 977187 | 61.0 s |
+| `lofi.mp3` | `890818fe718eeb0037b475e71f92441408bfd7b4ad510330cb957ea2dcc17fea` | 1416462 | 177.0 s |
 
 Every file has the same shape: **0.5 s pad + 60 s loop + 0.5 s pad**, 44.1 kHz
 stereo MP3 at 128 kb/s CBR (LAME via FFmpeg 5.1.9, Xing/LAME header, no
@@ -85,6 +86,32 @@ were replaced, so a returning writer never keeps the old files).
 - Analysis (shipped file, decoded): −27.4 LUFS, LRA 7.2 LU, peak −13.6 dBFS, 2 s RMS −38.7 to −29.6 dBFS (the gusts), no 10 ms transient over +10 dB, <200 Hz energy ≈ 6 % (the low rumble that reads as “blowing into a microphone” is what this avoids), spectral centroid 907 Hz, no tonal lines 300 Hz–15.9 kHz (the only flagged line sits on the MP3 encoder's ~16 kHz cut-off edge), stereo correlation 0.0.
 - Edits: none after rendering — gain −18.1 dB to −27 LUFS (true peak −13.1 dBTP), 0.5 s periodic pads and the MP3 128 kb/s CBR encode all happen inside the script.
 - Seam (decoded shipped file): sample step 0.0080 vs typical 0.0031 (p99 0.0101); RMS step +0.32 dB; the padded tail repeats the head with r = 0.984. Before encoding the step is 0.0021 vs typical 0.0032 — the loop is periodic.
+
+## lofi.mp3
+
+- What it is: a three-minute lo-fi music track, not a field recording. Made by V for Beuk with Muse AI
+  (V, 2026-12-10: "I generated it", "I made it with Muse AI").
+- Licence: not cleared. Muse AI's terms have not been read: several products share the name, and the only
+  "MuseAI" music terms found (2026-12-10) are on an unofficial-looking page, which ties commercial use to a
+  paid plan. Shipped for testing on V's ruling (2026-12-10: "we are not selling anything yet, just
+  testing"). Clear it before Beuk sells anything: read the tool's own terms for the plan it was made on and
+  quote the licence line here, or take the file out. `tests/sound.test.ts` names this file as the one
+  exception to the CC0/public-domain rule.
+- Original: `Lofi.mp3`, 180.0 s, mono, 44.1 kHz, MP3 ~115 kb/s (Lavf 62 encoder tag), −21.2 LUFS integrated; its
+  last 4 s are its own fade-out (−36.6 dB mean against ~−19 dB elsewhere).
+- Edits: `build_loop.py`'s recipe, in an FFmpeg filter graph (the Legion has no numpy for the script):
+  the whole track is the loop (V, 2026-12-10: the whole track with a crossfade, not a 60 s cut), less its last
+  4 s, which are equal-power crossfaded (sin/cos, `afade` `qsin`) into the loop head, so the 176 s loop plays
+  the track end to end and its fade-out blends into its opening; the same 0.5 s periodic pads; gain set so the
+  file played on both speakers measures −27 LUFS like the others (−8.8 dB measured on a two-channel copy, then
+  −2.5 dB for FFmpeg's mono downmix, which came out 3 dB hot); MP3 **mono 64 kb/s** CBR (V, 2026-12-10, to fit
+  the 1.5 MB per-file budget: the whole track at 128 kb/s stereo was 2.83 MB; the source is mono), Xing
+  header, no ID3 tags.
+- Analysis (shipped file, decoded, mono on both channels as the player plays it): −26.9 LUFS integrated,
+  LRA 1.2 LU, peak −11.1 dBFS, 177.0 s = 0.5 + 176 + 0.5. Across the loop point the 100 ms mean level
+  (measured on the 128 kb/s build, same gain staging) steps by about 4 dB, within the music's own
+  beat-to-beat range; no sample-level seam measurement was made.
+- The studio loops `[0.5 s, 176.5 s)` (`ZEN_SOUND_FILES.lofi`, `loop: 176`).
 
 ## How the files were made
 

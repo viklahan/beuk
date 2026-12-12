@@ -398,6 +398,26 @@ or still credited to E. Marlowe gets the current cover and author on the
 cover recipe, the About the Author page and the portrait's name; an
 edited sample keeps every word and is snapshotted into History first.
 
+On 3 December 2026 the packaged cover became the 2.0 Cover Maker's own
+render of the sample's recipe: the Ornate Framed layout over the Chapter
+One ferry plate (`SAMPLE_COVER_FRONT`: `framed`, `sample-img-ferry-left`),
+exactly the JPEG "Use as My Cover" wrote (1600 × 2560, quality 0.92).
+Before, the packaged JPEG was a hand-lettered lighthouse painting while the
+recipe drew the Classic layout over the flat cover art, so the maker, the
+print wrap and the 3D book showed a different front from the e-book cover.
+The lighthouse cover is the third `SAMPLE_COVER_STALE` entry. When the sweep
+swaps a stale cover, `sampleCoverFrontUpdate` also moves a recipe still on a
+front the sample packaged before (`SAMPLE_COVER_FRONT_OLD`) to the current
+one, layout and painting only; the wrap's blurb, spine and back stay the
+writer's, and a front of the writer's own is never touched. The
+untouched-sample fingerprint (`samplePicsStrip`, 1.0 and 2.0) strips a stale
+packaged cover like the current one, so an untouched sample stays untouched
+across cover versions and is swept with no snapshot. The landing page's 3D
+book (`client/site/lantern-coast.webp`) wears the same painting, unlettered,
+because the page sets the visitor's title over it; the painting darkens softly
+toward the top and the bottom there, so the page's light title and author keep
+their contrast (measured 2026-12-03: author median about 6.7:1 with its shadow).
+
 **A book that exists only on this device is never replaced silently.**
 `deskHoldsUnshelvedWork()` is true when the desk's book exists nowhere
 else: not an empty desk, not the untouched sample, and either not linked
@@ -2551,6 +2571,72 @@ heartbeat after a missed day, consuming the user's freeze balance —
 new accounts start with 1). Current/longest streaks are computed server-side
 from activity + freeze days.
 
+## Shares: the book's Contents page, tappable (BEUK:sharecontents)
+
+V, 2026-12-09: "we want it tappable and easier. Lets not cut corners, these beta readers could be potential future
+Beuk subscribers". V chose "Both": the book's own Contents page comes into the share, each entry a link, and a new
+reader starts there; a Contents link in the reader bar leads back from every page; the folded chapter menu stays.
+
+- **The engine** (`src/book/look/closure.ts`): the look's Contents section is built with the HTML export's targets
+  (`tocHrefOf(tocAnchors())`, `#sec-…`), and every raw section names its own target (`anchor`, "" when unlisted).
+- **The stored look** (`src/shares/look.ts` `prepareLook`): front pages are the title page, the copyright page and
+  now the Contents page, the last at its place in the book (before the first reading-copy section after it). It is
+  stored with `contents: true` and takes no comments. `pointContents` turns each `#sec-X` into `#c-<i>` (i = the
+  index in the stored look of the section whose anchor is X); an entry whose section the share does not carry (a
+  Part with only a title) or which has no words (an untitled title page) is set as text, never a link that leads
+  nowhere or says nothing.
+- **The reader page** (`src/shares/reader.ts`): the share shows one page per request, and the sanitizer keeps an
+  href only as an in-page fragment, so `#c-<i>` becomes `/read/<token>?c=<i>` after the second sanitize, on the
+  Contents page only. No `?c=` (the route passes `chapter: null`): the Contents page, else the first page. The
+  header has `<a class="rd-contents">` (aria-current on the Contents page); a share without a Contents page (the
+  plain copy, or a look stored before this) has `<button id="rdContents" hidden>`, which the page's script reveals
+  and which opens the chapter menu (`#rdNav`) and focuses its current entry.
+- **Tap and keyboard**: each entry is a real link (Tab, Enter); `.rd-booklook a.toc-link` gets padding .65rem with
+  the same negative margin, so the tap target is 47px high and no line of the book's layout moves (measured in
+  Chromium at 1280 and 390 wide); a focus ring; an underline under a mouse only.
+- **Page turns (2a)**: every jump is a plain `?c=` link, so a paged view can take the same links.
+- **Old shares**: a look stored before this has no Contents page and keeps opening on its first page; it gets the
+  Contents button for the chapter menu. Not rebuilt.
+- Tests: `tests/share-look-prepare.test.ts` (place, flags, every entry's target, a share that carries one chapter),
+  `tests/share-look-routes.test.ts` (opens on Contents, entry links, the way back, the no-Contents button),
+  `tests/share-look-closure.test.ts` (the look's sections equal the standalone page's with the section ids taken
+  out). The reader pages' pins (`tests/fixtures/reader-open-page.html`, `site-pages-identity.json`, 8 reader pages)
+  were re-recorded after a proof that each new page is the old one plus exactly these additions.
+
+## Studio: Contents links in every output (BEUK:toclinks)
+
+V, 2026-12-08: the Contents page links to the sections it lists in the studio preview, the print PDF, the Word file
+and the HTML export. The EPUB has linked its entries since #101 (`epubFiles` hands `sectionHtml` an `opts.tocHref`
+that names each section's file). The other outputs now hand in their own targets the same way. The label, its
+order and the dots leader are unchanged; only an `<a class="toc-link">` wraps the label.
+
+- **Targets.** `tocAnchors()` (after `tocTree()` in client/index.html) maps each section the Contents page lists, a
+  part and its children included, to `sec-<its id>`. It returns `null` when no Contents page is in the book, so such a
+  book gets no id, link or bookmark and is written byte for byte as before.
+- **HTML export** (`buildStandaloneHtml`): each listed `<section class="book-section">` gets `id="sec-…"` and each entry
+  `href="#sec-…"`.
+- **Preview** (`renderPreview`, `initPreview`): the Contents page is drawn with `href="#sec-…"`. A click on
+  `a.toc-link` in `#pageFlow` is taken and opens the section through `deskGoToSection`, as the desk rail does. The
+  studio's `syncEditor` hook then selects it in the editor.
+- **Word** (src/book/docx/docx.ts, generated into the page by `npm run engine`): `docxTocMarks` numbers the sections
+  Word's Contents page lists (`docxTocListed`). `composeDocxDocumentSection` writes the section
+  (`composeDocxSectionBody`), then `docxMarkSection` puts `<w:bookmarkStart w:id="N" w:name="_BeukSecN"/><w:bookmarkEnd
+  w:id="N"/>` at the start of its first paragraph, after its properties. Each Contents entry's runs, unchanged, sit
+  inside `<w:hyperlink w:anchor="_BeukSecN">`. A name starting with `_` hides the bookmark from Word's list.
+- **Print** (`buildPrintHtml`): only with `state.printTocLinks === true`, the book's "Clickable contents (for a PDF
+  read on screen)" switch. The entries then link to the print sections' own `id="ps-<k>"`. Chromium's PDF keeps them
+  as link annotations with named destinations (measured on Chromium 149 with Playwright's `page.pdf()`, 2026-12-09;
+  the browser's Save as PDF uses the same backend, not measured separately). The press file never carries them:
+  `storeMakePrintJob` builds through `buildPrintHtmlForPress()` (`printForPressNow`), the switch on or off. PDF/X-1a
+  allows no annotation inside the page, and printer acceptance of links was not verified (V's ruling: opt-in).
+  `serializeBook` writes `printTocLinks: true` only when on (`OPTIONAL_TOP_LEVEL`), so every book saved before reads
+  and writes as it did.
+- **Baselines.** The outputs recorded on main before this (`docx-standard`, `fine-tune-standard`, `across-onepage`,
+  the copyright baseline) are compared with exactly the links taken out (studio/test/toc-links-strip.ts); a `.docx`
+  size is main's plus the links' bytes. The print interior needs no strip: with the switch off it carries no link.
+- **Tests:** studio/test/toc-links.test.ts (HTML, Word, print), studio/test/toc-links-preview.test.tsx (the preview),
+  studio/test/print-ui.test.tsx and print-data.test.ts (the switch, the saved key).
+
 ## Studio: ACX audio script export (client-only)
 
 Export → **Audio Script for ACX (Audible)** opens a summary screen and
@@ -3502,6 +3588,217 @@ copyright, contents) have no menu.
   (`del`, `duplicate`, `split`, `merge`, `undo`, `last`, `mergeWhy`,
   `splitPlan`, `menu`, `closeMenu`).
 
+## Studio: comments and the split view (the Editorial Revision Studio, `studio/src/revision`)
+
+Gemini's Editorial Revision Studio, taken in by V on 2026-12-10 and split
+the same day ("Split it"). What ships: comments on the chapter's words
+(kind, replies, Resolve/Reopen, Delete with Undo), the split reference
+view (the chapter's comments, another chapter, the Covenant, the
+Outline), and the selection toolbar. Suggest mode is held back (below).
+The notes never reach anything that builds the book or shows it to
+someone else (`docs/book-format.md`, `section.comments`).
+
+- **Storage (`src/book/editor/notes.ts`, review C1).** In the shared doc
+  each note is its own key on its section's map (`~c:<id>`, `~r:<id>`),
+  holding the note in values.ts's stored form (one key per field; a
+  comment's `replies` a keyed list, `section.comments[].replies` in
+  `KEYED_PATHS`) and an order.ts position (`~pos`). Writes go through
+  `applyChange` against what the writer read, so two tabs on one device
+  adding, replying, resolving or deleting at once all keep their changes
+  (`studio/test/revision-concurrent.test.ts`). Only a note's creator makes
+  its key, so there is no container to race for. The book's JSON is
+  unchanged: `sections.ts` converts at the Y boundary, and an array
+  stored whole (by this branch before entries, or a list that is not
+  keyable) still reads and becomes entries on the next write.
+- **Across devices: no merge.** The Yjs sync is one device's (IndexedDB
+  and a BroadcastChannel, `studio/src/book/store.ts`); nothing applies a
+  Yjs update from another device (`studio/src/cloud` has no
+  `applyUpdate`). The shelf saves the whole book with If-Match; two
+  devices' concurrent saves meet as 1.0's three-way conflict
+  (`resolveConflict`, run by `studio/src/cloud/cloud.ts`): "Use the shelf
+  copy" opens the shelf's book and keeps this device's as a History
+  snapshot, "Keep both" saves this device's and keeps the shelf's as a
+  snapshot, "Keep mine" saves this device's over the shelf's. Either way
+  one copy's notes are the book's; the other's survive only in a snapshot
+  (or, with "Keep mine", not at all). Read from the code; not run
+  across two devices.
+- **Older builds (re-review I-1).** A tab still running the build before
+  this one (main) reads an entry `~c:<id>` as a field `c:<id>` holding
+  the raw stored form. Its backups, shelf saves, History snapshots and
+  Project Archives carry such fields and no `comments`; its chapter and
+  structure writes copy them into the live doc; a section it inserts
+  holds them only as fields. This build folds them back wherever it reads
+  a section (`foldStrayNotes`: `importBook`'s `stored()`, `chop.ts`
+  `writeFields`; `readNoteField` for a section map): a note it does not
+  hold is added after the others; a note it holds is replaced when the
+  field's copy is newer (`updatedAt`, else `createdAt`); a tie keeps its
+  own. The fields are never exported and are deleted from the map on the
+  next write of that note list. A value that only looks like one (not a
+  note whose id is the key's) stays a field, as does every such field
+  beside a note field that is not a list (`studio/test/revision-old-build.test.ts`,
+  main's read and write layer reproduced from its code).
+- **Cost (review I1).** A note write is not a change to the output:
+  `observeSections` does not call for it and the Style session does not
+  rebuild for it (`notesOnly`; `studio/test/revision-notes-cost.test.tsx`).
+- **Cost of the highlights (re-review I-2).** The comment highlights are
+  their own plugin's `DecorationSet` (`editorialDecorationsPlugin`), built
+  from scratch only when the notes change (the config
+  `syncEditorialEditor` sends) or the chapter's content comes from Yjs
+  (`ySyncPluginKey`: y-prosemirror replaces the changed blocks, and a
+  mapped highlight in a replaced block is dropped), and mapped through
+  every other edit. 30 keystrokes with 20 open comments build them 0
+  times (`studio/test/revision-deco-cost.test.tsx`). jsdom, 64k-character
+  chapter, 20 open comments: about 12–13 ms a keystroke before, 3–6 ms
+  after (3–4 ms with none).
+- **Keys.** Ctrl/Cmd+Alt+M (a comment) and Ctrl/Cmd+\ (the split, by the
+  character \ only) are the desk's: they do nothing from an input,
+  textarea, select or editable field outside the chapter's page, nor while
+  AltGr is held. The divider moves from the keyboard (arrows, Home, End,
+  Enter).
+
+### Held: Suggest mode
+
+Held back by V on 2026-12-10, hidden, not deleted, until a rework in its
+own PR. The switch is `SUGGEST_MODE_AVAILABLE` in
+`studio/src/revision/state.ts`. Off, nothing in the interface turns
+Suggest on, makes a suggestion or accepts one: no toolbar button, no
+shortcut, no selection-bar control, no Write/Suggest switch; the state
+stays in Write; `useSectionEditorial` hands the interface no
+suggestions. A book that already holds `revisions` (a backup could)
+opens with none of them shown and keeps them untouched
+(`studio/test/revision-held.test.tsx`). The code, its strings and its
+tests stay; the tests turn it on with `setSuggestModeForTests(true)`.
+
+What the rework must fix before the switch is turned on (from the review
+of 781c0e43, 2026-12-10):
+
+- **C2.** A suggestion's range is a pair of 1.0 markup-text offsets, so a
+  range that starts or ends inside formatted text takes in half a
+  markup pair, and Accept writes the stray `**` into the words and drops
+  the bold.
+- **C3.** A change the guard turns into a suggestion records `proposed` as
+  plain text against a markup `original`; Accept then strips formatting
+  and joins paragraphs (Replace all, Auto-format, a drag of formatted
+  words, any multi-block tool edit).
+- **I1, the Suggest part.** Every Suggest keystroke is a note write: one
+  Yjs update per keystroke for the note, a re-read of the notes, a
+  decoration pass over the chapter (`toBook` + `toText`). Measure on a
+  long book.
+- **I2, Accept and Reject.** Accept is a text step plus a separate spine
+  write, so undoing it brings the words back but not the suggestion;
+  Reject and Reject all are spine-only and out of Ctrl+Z's reach; Reject
+  all has no Undo toast.
+- **I3.** Enter and Backspace at a paragraph start are suggested and
+  accepted as a line break, not as the paragraph split or join the writer
+  made.
+- **I4.** The writers that bypass Suggest mode and change the open
+  chapter's words directly: Find & replace in all chapters and the
+  em-dash replacer (even scoped to this chapter) and their Undo
+  (`findreplace/book.ts` `writeChapterText`); Auto-format's Undo after a
+  remount; the Workshop's insert, take-back and its undo
+  (`generators/model.ts` `appendToSection`, `generators/placements.ts`);
+  Rename a character and its undo (`generators/rename.ts`); chapter
+  split/merge and the picture library's removal (`chapters/chop.ts`
+  `writeFields`); a whole-book replace (History restore, opening a backup
+  or cloud copy); an MCP `update_chapter` arriving by sync (V: the MCP
+  stays as is).
+- **M1.** Accept re-parses the whole paragraph from 1.0 markup, so
+  literal `*` or `_` the writer typed in that paragraph are reinterpreted.
+- **M2.** Chapter Replace all and Auto-format report success, with an
+  Undo that does nothing, when the guard refused the edit.
+- **M3.** An input method's interim text is written to the Y doc and
+  synced, then reverted; a composition that never ends cleanly leaves
+  the words.
+- **The pending-insert widget takes focus** (`plugin.ts`, `role=button`,
+  `tabindex=-1` inside a `contenteditable=false` widget), and the writer's
+  typing goes nowhere.
+
+### Known, not fixed: comments (re-review of 781c0e43..7736b301, 2026-12-10)
+
+- **Deploying this: reload every open studio tab.** A tab still running
+  the build before this one keeps writing what it reads (above, "Older
+  builds"). This build folds its fields back, but cannot tell a field
+  that tab re-wrote from a note it never saw: a note deleted here comes
+  back if a stale tab writes the chapter afterwards with its old copy
+  (its `c:<id>` field, folded back as a note this build does not hold).
+  Nor can it keep such a tab's saves off the server: the server stores
+  the book it is sent, so a stale tab's shelf save puts `c:` / `r:`
+  fields in the stored book, where the MCP connector's `get_chapter`
+  (it reads the stored book; outside this repo) may show them, until
+  this build saves the book again (its export folds them). The outputs
+  built from such a book are the same as without notes
+  (`tests/revision-privacy.test.ts`, the older-build case). The
+  mitigation is the reload: once no tab runs the old build, nothing
+  writes those fields.
+- **M-1. Delete-with-Undo and delete-vs-edit lose another tab's change
+  to that comment, silently** (`studio/src/revision/model.ts`,
+  `src/book/editor/notes.ts`). Three cases, all run by the reviewer:
+  Undo writes the comment back as a new entry map built from the copy
+  taken at Delete, so a reply or resolve that another tab made to the
+  comment between the Delete and the Undo is gone after the Undo;
+  Delete then an immediate Undo on A, while B replies before syncing:
+  B's reply lands in the replaced map and is lost; a reply racing a
+  delete loses the reply. Each needs two live tabs on the same comment
+  inside a sync window, so the reach is small. Delete winning is a
+  defensible rule; losing a reply after the deleting side has Undone is
+  not.
+- **M-2. A chapter whose notes are stored the old way (one array) can
+  resurrect a deleted note** (`notes.ts`). If one tab deletes a note
+  while another adds one, the result is `["c1","c2","cmt_…"]`, with c1
+  back. Both writers turn the whole value into entries, and the adder
+  writes an entry for every old note, the deleted one included. The
+  whole form arises only from builds of this branch before this pass, or
+  from a list that is not keyable. Prod never wrote it.
+- **M-5. M6 is partly done.** The divider's tip still names only the
+  mouse. The split tabs have no arrow keys and no `aria-controls`. The
+  kind row still reuses `composerTitle` as its group label.
+
+## Studio: letter spacing on chosen words (BEUK:tracking)
+
+Stored with the text as `{trk:STEP|WORDS}`, STEP one of tight, snug, open,
+wide, display (em −0.02, −0.01, 0.05, 0.12, 0.2). The 2.0 editor reads it
+as the mark `tracking` (`src/book/editor/convert.ts`, `schema.ts`); 1.0's
+page reads it in `inlineMd` (`inlineTrackRead`), every plain reading in
+`inlineTagsStrip`, Word in `docxInlineRuns`, Markdown in
+`contentToMarkdown`, the share in `src/shares/render.ts`. A book file's
+stylesheet carries the five rules only when a section holds a span
+(`holdsTrackSpan` in `src/book/css/bookCss.ts`: log blocks left out, the
+backslash rule below, a line break inside an older span allowed).
+
+**A span per line** (review fix pass, 2026-12-11). The editor never stores
+a line break inside a span: the guard in `studio/src/editor/tracking.ts`
+takes the mark off every line break and off a hard break's backslash, in
+every block, and `setTracking` sets one span per line. 1.0 joins a
+paragraph's lines before reading it, so an older span holding a line
+break is still drawn; every plain reading and the stylesheet's test read
+it too (a blank line ends any span).
+
+**Backslashes before a form** (review fix pass, 2026-12-11; the same rule
+for `{trk:` and the six tags `<s>`, `</s>`, `<sup>`, `</sup>`, `<sub>`,
+`</sub>`). A run of n backslashes right before a form is n >> 1 backslashes
+the writer typed; when n is odd the form is the writer's characters (the
+escape), when even it is the span or the mark. A backslash anywhere else is
+a character. The converter writes a backslash of the writer's that ends
+right before a form doubled (`inlinePlan` in `convert.ts`, shared with
+`positions.ts` and the find, so text and offsets agree), and every reader
+uses the rule: `ESCAPE_RE` in `convert.ts`; `inlineMd`, `inlineEscRead`
+(under `inlineTagsStrip`), `docxEscRuns` (Word) and the Markdown export
+in `client/index.html`; `inline` and `escRead` in `src/shares/render.ts`;
+`holdsTrackSpan`. Imports write a file's own backslash run doubled before
+the escape (n → 2n + 1); in Markdown an odd run is already the escape and
+an even run takes one more (`irTrackWords`, the tag-escape sites, the
+Markdown tag reader). What changed meaning: a stored `\\` (two) before a
+form used to be a backslash and the escape; it is now a backslash and the
+span or mark. A read-only count of prod (2026-12-11, counts only): 45
+books; none holds a backslash, single or double, immediately before `<`
+or `{trk:`; one holds sup/sub/s tags, with no backslash next to them. So
+the rule changes the meaning of nothing stored.
+
+**Known, not changed: Word spaces a heading's span at the body size.**
+`docxTrackTwips` measures the step on the Word file's 12 pt body (Normal's
+`w:sz 24`, `src/book/docx/docx.ts`), so a span in a heading (Heading 2 at
+14 pt, the title at 26 pt) gets less than its em there. For V to decide.
+
 ## Studio: Outline — cards, list, status, tags and saved filters (client-only)
 
 A third tab beside **Chapter Content** and **Typography Studio**:
@@ -4350,6 +4647,81 @@ on the page is the nonce'd helper); the per-IP and per-share comment
 limits; and the owner's email absent from every public page and the
 public comment API.
 
+### Node 24's wasm crash and `--no-wasm-code-gc`
+
+Both test scripts start node with `--no-wasm-code-gc`, and the test runner
+passes it on to every file's process. Running one file by hand, pass it
+too: `node --no-wasm-code-gc --import tsx --test tests/x.test.ts`.
+
+The studio suite and the e2e run carry it as well, since both run the real
+app on PGlite under Node 24: `studio/vite.config.ts` gives it to the vitest
+workers (`test.execArgv`; Node refuses the flag in `NODE_OPTIONS`), and CI
+starts `node --no-wasm-code-gc studio/e2e/book.mjs`. Run by hand, the e2e
+takes the flag the same way. Neither had shown the crash in its CI logs by
+2026-12-04; the flag is there because the same V8 runs the same wasm.
+
+**What it stops.** Without it, about one server-test run in 33 on CI lost
+a whole file to a V8 abort: 6 of 202 completed server-test jobs, 2026-12-01 to 12-04, node
+24.22.3, in account-portal, aris-draft, aris-editorial-route, aris-insert
+(twice) and book-observe. The file's tests pass, or never start, and the
+runner says only `'test failed'`. The log says `# Check failed:
+jit_page.has_value().` or `# Check failed: jit_page_->allocations_.erase(addr)
+== 1.`. Symbolized against the official node 24.22.3 binary, all six have
+one stack: `Runtime_TierUpWasmToJSWrapper → ~WasmCodeRefScope →
+WasmCode::DecrementRefCount → WasmEngine::FreeDeadCode →
+FreeDeadCodeLocked → WasmImportWrapperCache::Free →
+WasmCodeAllocator::FreeCode → ThreadIsolation::UnregisterWasmAllocation`.
+That is V8 freeing a wasm-to-JS import wrapper that was already freed.
+
+**The bug is V8's** (crbug 409379692). A wrapper that wasm code GC has
+marked dying can still be found in the wrapper cache, and the lookup takes
+a reference before it checks `is_dying()`. When a GC finishing on another
+thread frees the wrapper, that reference frees it a second time. V8 fixed
+it in [9b8ca54d5a](https://github.com/v8/v8/commit/9b8ca54d5a) (April
+2025). Node 24 ships V8 13.6 without the fix, 24.23.0 included (its
+`WasmImportWrapperCache::MaybeGet` is unchanged). The backport,
+nodejs/node#66376, is still open (nodejs/node#66366, #67556 report the
+same crash). Node 26's V8 has the fix (`AddRefIfNotDying`). The other
+thread in our processes is esbuild's worker: with a cold tsx cache (a CI
+runner starts with none), tsx calls esbuild's `transformSync`, which
+starts a worker thread. All six crashed files are among the first 23 of
+the 71 PGlite files to start, while the cache is still filling. That is a second V8 isolate, and it takes part in every
+wasm code GC (`--trace-wasm-code-gc` shows two isolates reporting, and
+the worker finishing some GCs). The app's own workers can do the same.
+PGlite is only the wasm that runs; the bug isn't PGlite's, and upgrading
+PGlite doesn't avoid it (#67556 is PGlite 0.5.16).
+
+**Why the flag works.** With wasm code GC off, a dying wrapper is never
+freed, so it cannot be freed twice. Turning the GC off is a mitigation:
+the V8 bug is still in Node 24. The cost is that dead wasm code stays
+until its module dies or the process ends. In a test process that showed
+no cost: 20 PGlite rounds (one run each, on the Legion) peaked at
+1,111 MB without the flag and 1,098 MB with it, and the suite's run time
+on CI stayed within the runners' own spread.
+
+**The repro.** `tools/wasm-crash/micro.mjs` runs the bare V8 path without
+PGlite. It churns wasm instances whose JS imports are tiered up at once
+(`--wasm-wrapper-tiering-budget=1`), under `--stress-wasm-code-gc`, with
+an idle worker isolate. `tools/wasm-crash/stress.mjs` runs it in many
+fresh processes and counts the endings:
+
+    node tools/wasm-crash/stress.mjs --procs 400 --concurrency 4 --mode idle
+    node tools/wasm-crash/stress.mjs --procs 400 --concurrency 4 --mode idle --node-flag=--no-wasm-code-gc
+
+On Linux node 24.22.3 its crash stack has the same frame addresses as
+the CI crashes. Counts on GitHub runners (2026-12-04, 400 processes a
+job): node 24.22.3, 45 of 1,200 processes ended badly (33 `Check failed`,
+9 signal deaths, those inspected on the same frames, and 3 hangs), and 0 of 1,200 with
+`--no-wasm-code-gc`; node 24.23.0, 12 of 400; node 26.14.0, 0 of 800. On the Legion (node 24.15.0), 24 of 200 against 0 of 200. A worker
+that churns wasm too (`--mode churn`) did not reproduce it (0 of 400).
+The real suite under the same two V8 flags lost a file in 3 of 16 runs
+without `--no-wasm-code-gc` (one printed the check; two died with nothing
+in the log) and in 0 of 16 with it. That alone is weak (p ≈ 0.11); the
+micro counts carry the weight.
+**The flag can go** when the suite runs on a Node whose V8 has the fix
+(a Node 24 with the backport, or Node 26): run the first command there,
+and expect no `Check failed` in 400 processes.
+
 ### CI on GitHub (Linux)
 
 `.github/workflows/ci.yml` runs the gates on GitHub-hosted `ubuntu-latest`
@@ -4359,11 +4731,18 @@ repo) on every pull request, on every push to `main`, and by hand
 
 - **server tests**: `npm ci`, then plain `npm test` (node's default
   concurrency is fine on a Linux runner; `test:bench` is the 16 GB Windows
-  cap).
+  cap). Both scripts carry `--no-wasm-code-gc`: see "Node 24's wasm crash
+  and `--no-wasm-code-gc`" above.
 - **studio suite**: `npm ci` at the root (studio tests import server code),
   `npm ci` in `studio/`, then `npx vitest run`. The DOCX oracle venv
   (msoffcrypto-tool 6.1.0) is installed and `BEUK_DOCX_ORACLE=required` is
   set, so a missing oracle is a red, not a condition-skip.
+- **blog tools (Python)**: the Beuk editor's tests
+  (`tools/blog/editor/test_beuk_editor.py`) and the blog importer's
+  (`tools/blog/test_import_post.py`), each run as
+  `python -I -X utf8 <file>` on Python 3.14, the version the editor runs on
+  at the Legion. They need only the standard library and no network: each
+  test puts its source page in a throwaway cache (V, 2026-12-07).
 - **page self-checks**: `node tools/page-selfchecks/run.mjs` with
   playwright-core 1.61.1 installed outside the checkout
   (`.github/actions/browser`, which exports `PLAYWRIGHT_CORE`) and
@@ -5690,7 +6069,7 @@ Payment Links.
 
 ## Features and comparison pages: `/features`, `/compare`, `/compare/<name>`
 
-- **`/features`** (`client/site/features.html`) shows the studio feature by feature in eleven real screenshots and one captioned illustration under `client/site/shots/` (WebP, 600–1280 px wide, all under 100 KB, each with alt text and its real size). They were taken in the studio with the bundled sample, *The Lantern Coast*, on 26 October 2026: the writing desk with the device preview, the Typography Studio, the Print Interior View, the cover maker and print wrap, the export dialog with its store presets, Story Insights, the Goals habit calendar and a History snapshot. Every line describes the studio as it is today. The beta-reader section has two real screenshots taken on 29 October 2026 on a throwaway local test account with the sample on its shelf: the reader page at the end of Chapter Three with two posted comments and a third being written, and the studio's Reader comments window. Beside them, under the section's text, sits the page's one illustration (`readers-illustration.webp`, a watercolour supplied by the owner), captioned as an illustration, not a screenshot. The road-so-far chart isn't pictured because the browser had logged the sample's length on only one day.
+- **`/features`** (`client/site/features.html`) shows the studio feature by feature in eleven real screenshots and one captioned illustration under `client/site/shots/` (WebP, 600–1280 px wide, all under 100 KB, each with alt text and its real size). They were retaken on 3 December 2026 in the 2.0 studio's production build (served locally by `studio/e2e/serve.mjs`, light theme), each from a fresh browser with the bundled sample, *The Lantern Coast*, under its new packaged cover: the writing desk with the device preview, the Typography Studio, the Print Interior View, the cover maker on the sample's own cover and the print wrap, the export dialog as it opens, Story Insights, Goals and a History snapshot. Each is the screen cropped, never resized or painted over. Every line describes the studio as it is today (checked against the 2.0 code the same day). The beta-reader section has two real screenshots, taken the same day against the real server on embedded Postgres (`serve.mjs` with `api: true`) on a throwaway local test account with the sample on its shelf: the reader page below the end of Chapter Three with two posted comments and a third being written, and the studio's Reader comments window. The comment bodies are stand-ins written for the picture. (The October 2026 set showed the retired 1.0 studio.) Beside them, under the section's text, sits the page's one illustration (`readers-illustration.webp`, a watercolour supplied by the owner), captioned as an illustration, not a screenshot. The road-so-far chart isn't pictured because the browser had logged the sample's length on only one day.
 - **`/compare`** (`client/site/compare/index.html`) and **`/compare/atticus`, `/compare/vellum`, `/compare/reedsy-studio`, `/compare/dabble`, `/compare/scrivener`, `/compare/novelcrafter`**: one page per tool. Each page states the date its sources were checked (26 October 2026 for the first four, 27 October 2026 for Scrivener and Novelcrafter); the test reads that date from the page and requires every source to carry it.
   - Each has a side-by-side table, "Where <tool> is stronger", "Where Beuk is different" and "What Beuk doesn't do".
   - Every fact about the other tool carries a `[n]` mark that links into a visible **Sources** list. Each source is a page on that tool's own website, with the date it was checked (26 October 2026). Anything we could not confirm from a source is left out.
@@ -6245,6 +6624,46 @@ address: a bare `www.…` or `shop.example.com/…` is taken as https, a bare
 e-mail address as mailto, parentheses are percent-encoded, and an unsafe or
 spaced address is refused in the dialog. Self-checks: `chapter.links`,
 `export.links`.
+
+## Studio: the import repair, opt-in (BEUK:importrepair)
+
+A manuscript with no styles at all (every heading typed as plain text, running headers left in, lines broken at the
+page's width, mojibake, invisible characters) can be repaired on import. It is **opt-in** (V, 2026-12-09): the import
+card offers it when the file has no `#` heading lines once read (a styled file is never offered it), and the writer
+presses **Repair the structure**; the file is then read again with the repair.
+
+**Where it runs.** `src/import/manuscript-repair.mjs` (v1, the module as handed over, pure functions) and
+`src/import/repair-for-import.mjs` (Beuk's wrapper, which reads the module's ledger). The closure supplies
+`repairForImport` (`studio/scripts/extract-closure.mjs` BROWSER_SUPPLIED, `studio/src/closure/index.ts`). The page calls
+it once, as the first statement of `parseManuscript` (`irRepairAtParse`), so every reader (docx, odt, rtf, html, epub,
+md, txt) goes through the same one. Not asked, the text passes through untouched: the book is byte for byte what it was.
+
+**What it changes (V's ruling, 2026-12-08).** Structure only: headings, parts, running headers, joined lines, scene
+breaks, front matter. Chapter and part numbers, heading case, dashes and quotes stay as typed (`IR_REPAIR_OPTS`).
+Mojibake and invisible characters (soft hyphen, zero-width space, word joiner, byte-order mark) are still fixed.
+Scene breaks are counted, not drawn: the reader's own placeholder takes them.
+
+**What it reports.** Every applied entry is a counted line in the full account's part **What the repair changed**
+(`repairFix`), with an example; every flagged entry (editor notes, repeated sentences, letter blocks, broken links, …)
+is a counted line under **For you to look at** (`repairFlag`). None is undone on its own: Undo the whole import holds the book
+before. Editor notes, repeats and letter blocks stay flag-only (V, 2026-12-08: Beuk never removes words on its own).
+The tally names the repair's rows: running headers, scene breaks and invisible characters set aside; lines joined into
+their paragraphs as the paragraphs row's reason. Mojibake is a character change and stays in the comparison, so a
+repaired file's unaccounted count is not 0 by design.
+
+**Known limits of the module (v1).**
+- One specimen family. The wrap width (45 to 80 characters) and the header rule (the same words beside a climbing
+  number, three times or more) are fitted to it.
+- English only: number words, "chapter", "part", named pages, dash and quote conventions.
+- Not tested: tables, pictures, footnotes, right-to-left text, a file mixing real heading styles with typed headings.
+- The answer key lists no parts and does not list the seeded defects one by one, so parts and defect counts were
+  checked against the file, not the key.
+
+**Tests.** `tests/manuscript-repair.test.ts` (the module's own 21); `studio/test/import-repair.test.ts`: not asked,
+nothing changes; the offer; the specimen's counts; the seed-42 set format by format against its answer key (the
+owner's untracked set: `GLASS_HARBOR_SET`, else `tools/Testbooks/valhalla-vol1-en-reference-full-seed42`; a missing
+file skips and says so); a clean Word file and a verse chapter come through untouched (with a wrapped-prose control
+that is joined).
 
 ## Studio: PDF import (BEUK:pdfimport)
 
@@ -7136,6 +7555,24 @@ matter untouched) and undoes it.
 
 **Not verified.** Firefox and Safari. What a screen reader speaks. The
 14 translations are drafts no native speaker has read.
+
+## Gemini drops: the first pass (tools/gemini-drop)
+
+Features V builds with Gemini in Google AI Studio arrive as a whole copy of
+the repository, on an older main, with AI Studio's preview scaffolding mixed
+in. Before any of a drop is ported, run
+
+    node --import tsx tools/gemini-drop/check.mjs <drop-folder> --out report.md
+
+It finds the drop's base and sorts every changed file: never taken (server,
+auth, deploy, manifests, AI Studio's own), older than main, already on main,
+or the drop's own work. It also lists empty test files, changed translations
+and new dependencies. It walks the drop's page from the server's EPUB and
+cover roots with the server's own walker, and names anything reached that no
+list names. Its leads (new `{token:` syntax in stored text, weakened cookie
+or browser safeguards) need a person. The report is where an integration
+starts, not a verdict: the suites, the page self-checks and a review decide.
+Details and the known answers from both 2026-12 drops: `tools/gemini-drop/README.md`.
 
 ## What is deliberately NOT here yet
 

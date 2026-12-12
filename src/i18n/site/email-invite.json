@@ -1,0 +1,36 @@
+{
+  "feature": "email-invite",
+  "strings": {
+    "en": {
+      "email.invite.subject": "You're one of the first into Beuk",
+      "email.invite.there": "there",
+      "email.invite.greeting": "Hey {name},",
+      "email.invite.kickerHtml": "Founding Reader &middot; By Invitation",
+      "email.invite.headlineHtml": "You&rsquo;re one of the first.",
+      "email.invite.p1Html": "I&rsquo;ve been building something on nights and weekends, and you&rsquo;re one of a small handful of people I&rsquo;m handing it to before anyone else &mdash; because I trust your eye.",
+      "email.invite.p1": "I've been building something on nights and weekends, and you're one of a small handful of people I'm handing it to before anyone else — because I trust your eye.",
+      "email.invite.p2Html": "{beuk} takes a manuscript and turns it into a properly typeset book &mdash; print-ready and ebook &mdash; in minutes, with an AI editor riding along.",
+      "email.invite.p2": "Beuk takes a manuscript and turns it into a properly typeset book — print-ready and ebook — in minutes, with an AI editor riding along.",
+      "email.invite.p3Html": "What I want from you isn&rsquo;t a compliment. It&rsquo;s <strong style=\"color:#22333a;\">the feel of the journey</strong>: bring a draft in, typeset it, send it out as a book &mdash; and notice where it glides and where it snags.",
+      "email.invite.p3": "What I want from you isn't a compliment. It's the feel of the journey: bring a draft in, typeset it, send it out as a book — and notice where it glides and where it snags.",
+      "email.invite.ctaHtml": "Step into Beuk &rarr;",
+      "email.invite.cta": "Step into Beuk: {url}",
+      "email.invite.askHtml": "When you&rsquo;re done, just hit reply and tell me three things:",
+      "email.invite.ask": "When you're done, just hit reply and tell me three things:",
+      "email.invite.q1": "What made you smile?",
+      "email.invite.q2": "Where did the flow snag or lose you?",
+      "email.invite.q3": "What felt missing?",
+      "email.invite.inbox": "It lands straight in my inbox.",
+      "email.invite.footHtml": "{site} &middot; you&rsquo;re here because I trust your taste, not a mailing list",
+      "email.invite.foot": "{site} · you're here because I trust your taste, not a mailing list"
+    }
+  },
+  "notes": {
+    "email.invite.subject": "V's founding-reader invitation, sent by hand from the owner-only page /account/invite. First person, V's own voice.",
+    "email.invite.there": "Greets someone whose name is not known: Hey there,",
+    "email.invite.p1Html": "Each ...Html line is the HTML version of the plain-text line without Html (p1, p2, ...): they say the same words and change together.",
+    "email.invite.p2Html": "{beuk} is the word Beuk in the email's serif face: keep it.",
+    "email.invite.p3Html": "Keep the <strong style=...> tag as it is.",
+    "email.invite.footHtml": "{site} is the site's address, e.g. beuk.studio."
+  }
+}

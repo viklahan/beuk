@@ -98,6 +98,8 @@
 
     "GET /read/:token": { "look": "share-reader", "samples": [{ "path": "/read/{shareToken}", "status": 200 }, { "path": "/read/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "status": 404 }], "reason": "The beta readers' reading copy (and its gone / not-found pages), on warmth.css with its own style; readers with no account see it." },
     "GET /read/:token/img/:imageId": { "look": "not-a-page", "reason": "A picture from the shared book." },
+    "GET /read/:token/book.css": { "look": "not-a-page", "reason": "The book's own stylesheet, for a share shown in the book's look (BEUK:booklook); 404 while the share has no ready look." },
+    "GET /read/:token/font/:file": { "look": "not-a-page", "reason": "One of the book's uploaded fonts (font bytes, BEUK:booklook-fonts), for a share shown in the book's look; 404 unless the ready look serves that font." },
     "GET /read/:token/comments": { "look": "not-a-page", "reason": "The reader's comments (JSON)." },
     "POST /read/:token/comments": { "look": "not-a-page", "reason": "Posting a comment (JSON)." },
 
@@ -126,6 +128,9 @@
     "GET /school/weekly": { "look": "site", "samples": [{ "path": "/school/weekly", "status": 200 }], "reason": "Beuk Weekly's stand: the site shell plus school.css, fonts-weekly.css and weekly.css." },
     "GET /school/weekly/:n": { "look": "site", "samples": [{ "path": "/school/weekly/{issue}", "status": 200 }], "reason": "One Weekly issue." },
     "GET /school/weekly/:n/img/:file": { "look": "not-a-page", "reason": "A Weekly picture." },
+    "GET /blog": { "look": "site", "samples": [{ "path": "/blog", "status": 200 }], "reason": "The Beuk Blog's index (src/blog/render.ts): the site shell plus blog.css, every article as a tile." },
+    "GET /blog/:slug": { "look": "site", "samples": [{ "path": "/blog/{post}", "status": 200 }], "reason": "One Beuk Blog article: the site shell plus blog.css, the article as a sheet of paper as /privacy and /terms." },
+    "GET /blog/:slug/:file": { "look": "not-a-page", "reason": "A Beuk Blog article's picture." },
     "GET /school/weekly/:n/:story": { "look": "site", "samples": [{ "path": "/school/weekly/{issue}/{story}", "status": 200 }], "reason": "A Weekly story with a page of its own." },
     "GET /school/bowmarket": { "look": "site", "samples": [{ "path": "/school/bowmarket", "status": 200 }], "reason": "Bowmarket: the site shell plus school.css and bowmarket.css." },
     "GET /school/bowmarket/img/:file": { "look": "not-a-page", "reason": "A Bowmarket picture." },

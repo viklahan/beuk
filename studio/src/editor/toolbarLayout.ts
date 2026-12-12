@@ -74,7 +74,7 @@ export function tbLayout(tb: HTMLElement): string {
   const groups = groupsOf(tb);
   if (!groups.length) return '';
   groups.forEach((g) => {
-    if (!g.style.getPropertyValue('--tg-grow')) g.style.setProperty('--tg-grow', String(g.querySelectorAll(':scope > .tool-btn, :scope > .ra-wrap').length || 1));
+    if (!g.style.getPropertyValue('--tg-grow')) g.style.setProperty('--tg-grow', String(g.querySelectorAll(':scope > .tool-btn, :scope > .ra-wrap, :scope > .cp-wrap, :scope > .kn-wrap').length || 1));
   });
   const gap = parseFloat(getComputedStyle(tb).columnGap) || 0;
   tb.classList.add('tb-measure');
@@ -132,7 +132,7 @@ export function tbLayoutInit(tb: HTMLElement): () => void {
   }
   if (typeof MutationObserver === 'function') {
     const mo = new MutationObserver((list) => {
-      if (list.some((m) => !(m.target instanceof Element ? m.target : m.target.parentElement)?.closest('#raPop'))) queue();
+      if (list.some((m) => !(m.target instanceof Element ? m.target : m.target.parentElement)?.closest('#raPop, #knPop'))) queue();
     });
     mo.observe(tb, { childList: true, characterData: true, subtree: true });
     let wasZen = document.body.classList.contains('zen');

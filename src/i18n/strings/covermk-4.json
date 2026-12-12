@@ -1,0 +1,380 @@
+{
+  "feature": "covermk-4",
+  "strings": {
+    "en": {
+      "covermk.wrap3d.showingSample": "On the stand — The Lantern Coast, the bundled sample in its full print wrap. Compose your own cover and the stand is yours.",
+      "covermk.wrap3d.showingOwn": "On the stand — {title}",
+      "covermk.wrap3d.hint": "Drag to spin it — when the stand is selected, the left and right arrow keys turn it too.",
+      "covermk.wrap3d.aria": "A rotatable 3D model of the book wearing its print wrap, with the trim and spine dimensions marked on its edges.",
+      "covermk.wrap3d.height": "Height",
+      "covermk.wrap3d.width": "Width",
+      "covermk.wrap3d.spine": "Spine",
+      "covermk.wrap3d.dim": "{name} {v} in · {mm} mm"
+    },
+    "es": {
+      "covermk.wrap3d.showingSample": "En el atril — The Lantern Coast, la muestra incluida con su cubierta completa para imprimir. Compón tu propia portada y el atril será tuyo.",
+      "covermk.wrap3d.showingOwn": "En el atril — {title}",
+      "covermk.wrap3d.hint": "Arrastra para girarlo — cuando el atril está seleccionado, las flechas izquierda y derecha también lo giran.",
+      "covermk.wrap3d.aria": "Un modelo 3D giratorio del libro con su cubierta completa, con las dimensiones de corte y de lomo marcadas en sus bordes.",
+      "covermk.wrap3d.height": "Altura",
+      "covermk.wrap3d.width": "Anchura",
+      "covermk.wrap3d.spine": "Lomo",
+      "covermk.wrap3d.dim": "{name} {v} in · {mm} mm"
+    },
+    "fr": {
+      "covermk.wrap3d.showingSample": "Sur le présentoir — The Lantern Coast, l'exemple fourni avec sa jaquette complète. Composez votre propre couverture et le présentoir est à vous.",
+      "covermk.wrap3d.showingOwn": "Sur le présentoir — {title}",
+      "covermk.wrap3d.hint": "Faites glisser pour le faire tourner — quand le présentoir est sélectionné, les flèches gauche et droite le font aussi tourner.",
+      "covermk.wrap3d.aria": "Un modèle 3D rotatif du livre portant sa jaquette complète, avec les dimensions de coupe et de tranche marquées sur ses bords.",
+      "covermk.wrap3d.height": "Hauteur",
+      "covermk.wrap3d.width": "Largeur",
+      "covermk.wrap3d.spine": "Tranche",
+      "covermk.wrap3d.dim": "{name} {v} in · {mm} mm"
+    },
+    "de": {
+      "covermk.wrap3d.showingSample": "Auf dem Ständer — The Lantern Coast, das mitgelieferte Beispiel in seinem vollständigen Druckumschlag. Gestalten Sie Ihr eigenes Cover, und der Ständer gehört Ihnen.",
+      "covermk.wrap3d.showingOwn": "Auf dem Ständer — {title}",
+      "covermk.wrap3d.hint": "Ziehen, um es zu drehen — ist der Ständer ausgewählt, drehen ihn auch die Pfeiltasten links und rechts.",
+      "covermk.wrap3d.aria": "Ein drehbares 3D-Modell des Buches in seinem vollständigen Druckumschlag, mit den Beschnitt- und Rückenmaßen an seinen Kanten.",
+      "covermk.wrap3d.height": "Höhe",
+      "covermk.wrap3d.width": "Breite",
+      "covermk.wrap3d.spine": "Rücken",
+      "covermk.wrap3d.dim": "{name} {v} in · {mm} mm"
+    },
+    "it": {
+      "covermk.wrap3d.showingSample": "Sul leggio — The Lantern Coast, l'esempio incluso con la sua copertina completa per la stampa. Componi la tua copertina e il leggio sarà tuo.",
+      "covermk.wrap3d.showingOwn": "Sul leggio — {title}",
+      "covermk.wrap3d.hint": "Trascina per girarlo — quando il leggio è selezionato, lo girano anche le frecce sinistra e destra.",
+      "covermk.wrap3d.aria": "Un modello 3D ruotabile del libro con la sua copertina completa, con le misure di taglio e di dorso segnate sui bordi.",
+      "covermk.wrap3d.height": "Altezza",
+      "covermk.wrap3d.width": "Larghezza",
+      "covermk.wrap3d.spine": "Dorso",
+      "covermk.wrap3d.dim": "{name} {v} in · {mm} mm"
+    },
+    "pt": {
+      "covermk.wrap3d.showingSample": "No expositor — The Lantern Coast, a amostra incluída com a sua capa completa para impressão. Componha a sua própria capa e o expositor é seu.",
+      "covermk.wrap3d.showingOwn": "No expositor — {title}",
+      "covermk.wrap3d.hint": "Arraste para rodar — quando o expositor está selecionado, as setas esquerda e direita também o rodam.",
+      "covermk.wrap3d.aria": "Um modelo 3D giratório do livro com a sua capa completa, com as dimensões de corte e de lombada marcadas nas bordas.",
+      "covermk.wrap3d.height": "Altura",
+      "covermk.wrap3d.width": "Largura",
+      "covermk.wrap3d.spine": "Lombada",
+      "covermk.wrap3d.dim": "{name} {v} in · {mm} mm"
+    },
+    "nl": {
+      "covermk.wrap3d.showingSample": "Op de standaard — The Lantern Coast, het meegeleverde voorbeeld in zijn volledige drukomslag. Maak je eigen omslag en de standaard is van jou.",
+      "covermk.wrap3d.showingOwn": "Op de standaard — {title}",
+      "covermk.wrap3d.hint": "Sleep om te draaien — als de standaard geselecteerd is, draaien de pijltjestoetsen links en rechts ook.",
+      "covermk.wrap3d.aria": "Een draaibaar 3D-model van het boek in zijn volledige drukomslag, met de snij- en rugmaten aan de randen gemarkeerd.",
+      "covermk.wrap3d.height": "Hoogte",
+      "covermk.wrap3d.width": "Breedte",
+      "covermk.wrap3d.spine": "Rug",
+      "covermk.wrap3d.dim": "{name} {v} in · {mm} mm"
+    },
+    "pl": {
+      "covermk.wrap3d.showingSample": "Na stojaku — The Lantern Coast, dołączona próbka w pełnej obwolutce do druku. Skomponuj własną okładkę, a stojak będzie twój.",
+      "covermk.wrap3d.showingOwn": "Na stojaku — {title}",
+      "covermk.wrap3d.hint": "Przeciągnij, aby obrócić — gdy stojak jest zaznaczony, obracają go też strzałki w lewo i w prawo.",
+      "covermk.wrap3d.aria": "Obracalny model 3D książki w pełnej obwolutce, z wymiarami cięcia i grzbietu zaznaczonymi na krawędziach.",
+      "covermk.wrap3d.height": "Wysokość",
+      "covermk.wrap3d.width": "Szerokość",
+      "covermk.wrap3d.spine": "Grzbiet",
+      "covermk.wrap3d.dim": "{name} {v} in · {mm} mm"
+    },
+    "ru": {
+      "covermk.wrap3d.showingSample": "На подставке — The Lantern Coast, прилагаемый образец в полной печатной обложке. Создайте свою обложку — и подставка станет вашей.",
+      "covermk.wrap3d.showingOwn": "На подставке — {title}",
+      "covermk.wrap3d.hint": "Перетаскивайте, чтобы повернуть — когда подставка выбрана, её поворачивают и стрелки влево и вправо.",
+      "covermk.wrap3d.aria": "Вращаемая 3D-модель книги в полной печатной обложке, с размерами обрезного формата и корешка, отмеченными на её гранях.",
+      "covermk.wrap3d.height": "Высота",
+      "covermk.wrap3d.width": "Ширина",
+      "covermk.wrap3d.spine": "Корешок",
+      "covermk.wrap3d.dim": "{name} {v} in · {mm} mm"
+    },
+    "tr": {
+      "covermk.wrap3d.showingSample": "Standda — The Lantern Coast, eksiksiz baskı kapağıyla birlikte gelen örnek. Kendi kapağınızı oluşturun, stant sizin olsun.",
+      "covermk.wrap3d.showingOwn": "Standda — {title}",
+      "covermk.wrap3d.hint": "Çevirmek için sürükleyin — stant seçiliyken sol ve sağ ok tuşları da çevirir.",
+      "covermk.wrap3d.aria": "Kitabın, tam baskı kapağıyla, kesim ve sırt ölçüleri kenarlarında işaretli, döndürülebilir bir 3D modeli.",
+      "covermk.wrap3d.height": "Yükseklik",
+      "covermk.wrap3d.width": "Genişlik",
+      "covermk.wrap3d.spine": "Sırt",
+      "covermk.wrap3d.dim": "{name} {v} in · {mm} mm"
+    },
+    "ar": {
+      "covermk.wrap3d.showingSample": "على الحامل — The Lantern Coast، العيّنة المرفقة بغلافها الكامل للطباعة. صمّم غلافك وسيصبح الحامل لك.",
+      "covermk.wrap3d.showingOwn": "على الحامل — {title}",
+      "covermk.wrap3d.hint": "اسحب للتدوير — وعند تحديد الحامل، تُديره أيضاً الأسهم يساراً ويميناً.",
+      "covermk.wrap3d.aria": "نموذج ثلاثي الأبعاد قابل للتدوير للكتاب بغلافه الكامل للطباعة، مع مقاسات القص والكعب محدّدة على حوافه.",
+      "covermk.wrap3d.height": "الارتفاع",
+      "covermk.wrap3d.width": "العرض",
+      "covermk.wrap3d.spine": "الكعب",
+      "covermk.wrap3d.dim": "{name} {v} in · {mm} mm"
+    },
+    "hi": {
+      "covermk.wrap3d.showingSample": "स्टैंड पर — The Lantern Coast, साथ में दी गई नमूना किताब, अपने पूरे प्रिंट रैप में। अपना कवर बनाइए, फिर स्टैंड आपका है।",
+      "covermk.wrap3d.showingOwn": "स्टैंड पर — {title}",
+      "covermk.wrap3d.hint": "घुमाने के लिए खींचें — स्टैंड चुना हो, तो बाएँ और दाएँ तीर वाली कुंजियों से भी यह घूमता है।",
+      "covermk.wrap3d.aria": "प्रिंट रैप पहने किताब का घुमाया जा सकने वाला 3D मॉडल, जिसके किनारों पर ट्रिम और स्पाइन के माप लिखे हैं।",
+      "covermk.wrap3d.height": "ऊँचाई",
+      "covermk.wrap3d.width": "चौड़ाई",
+      "covermk.wrap3d.spine": "स्पाइन",
+      "covermk.wrap3d.dim": "{name} {v} in · {mm} mm"
+    },
+    "mr": {
+      "covermk.wrap3d.showingSample": "स्टँडवर — The Lantern Coast, सोबत आलेले नमुना पुस्तक, त्याच्या संपूर्ण प्रिंट रॅपसह. तुमचे स्वतःचे मुखपृष्ठ तयार करा, मग स्टँड तुमचा.",
+      "covermk.wrap3d.showingOwn": "स्टँडवर — {title}",
+      "covermk.wrap3d.hint": "फिरवण्यासाठी ओढा — स्टँड निवडलेला असताना डावी आणि उजवी ॲरो की वापरूनही ते फिरते.",
+      "covermk.wrap3d.aria": "प्रिंट रॅप घातलेल्या पुस्तकाचे फिरवता येणारे 3D मॉडेल, त्याच्या कडांवर ट्रिम आणि कण्याची मापे दाखवलेली.",
+      "covermk.wrap3d.height": "उंची",
+      "covermk.wrap3d.width": "रुंदी",
+      "covermk.wrap3d.spine": "कणा",
+      "covermk.wrap3d.dim": "{name} {v} in · {mm} mm"
+    },
+    "ja": {
+      "covermk.wrap3d.showingSample": "スタンドの上 — 完全な印刷カバー付きのバンドルサンプル『The Lantern Coast』。自分のカバーを作れば、スタンドはあなたのもの。",
+      "covermk.wrap3d.showingOwn": "スタンドの上 — {title}",
+      "covermk.wrap3d.hint": "ドラッグで回転 — スタンドが選択されているときは、左右の矢印キーでも回せます。",
+      "covermk.wrap3d.aria": "印刷カバーをまとった本の回転できる3Dモデル。判型と背幅の寸法が縁に示されています。",
+      "covermk.wrap3d.height": "高さ",
+      "covermk.wrap3d.width": "幅",
+      "covermk.wrap3d.spine": "背",
+      "covermk.wrap3d.dim": "{name} {v} in · {mm} mm"
+    },
+    "zh-Hans": {
+      "covermk.wrap3d.showingSample": "展架上 — 《The Lantern Coast》，附带完整印刷封面的内置样本。创作你自己的封面，展架就是你的了。",
+      "covermk.wrap3d.showingOwn": "展架上 — {title}",
+      "covermk.wrap3d.hint": "拖动即可旋转 — 选中展架时，左右方向键也能旋转它。",
+      "covermk.wrap3d.aria": "一本裹着完整印刷封面的书的可旋转 3D 模型，开本与书脊尺寸标在它的边缘上。",
+      "covermk.wrap3d.height": "高",
+      "covermk.wrap3d.width": "宽",
+      "covermk.wrap3d.spine": "书脊",
+      "covermk.wrap3d.dim": "{name} {v} in · {mm} mm"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 156,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["covermk.wrap3d.showingSample"],
+            ["covermk.wrap3d.showingOwn"],
+            ["covermk.wrap3d.hint"],
+            ["covermk.wrap3d.aria"],
+            ["covermk.wrap3d.height", "covermk.wrap3d.width", "covermk.wrap3d.spine"],
+            ["covermk.wrap3d.dim"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 157,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["covermk.wrap3d.showingSample"],
+            ["covermk.wrap3d.showingOwn"],
+            ["covermk.wrap3d.hint"],
+            ["covermk.wrap3d.aria"],
+            ["covermk.wrap3d.height", "covermk.wrap3d.width", "covermk.wrap3d.spine"],
+            ["covermk.wrap3d.dim"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 158,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["covermk.wrap3d.showingSample"],
+            ["covermk.wrap3d.showingOwn"],
+            ["covermk.wrap3d.hint"],
+            ["covermk.wrap3d.aria"],
+            ["covermk.wrap3d.height", "covermk.wrap3d.width", "covermk.wrap3d.spine"],
+            ["covermk.wrap3d.dim"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 159,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["covermk.wrap3d.showingSample"],
+            ["covermk.wrap3d.showingOwn"],
+            ["covermk.wrap3d.hint"],
+            ["covermk.wrap3d.aria"],
+            ["covermk.wrap3d.height", "covermk.wrap3d.width", "covermk.wrap3d.spine"],
+            ["covermk.wrap3d.dim"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 160,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["covermk.wrap3d.showingSample"],
+            ["covermk.wrap3d.showingOwn"],
+            ["covermk.wrap3d.hint"],
+            ["covermk.wrap3d.aria"],
+            ["covermk.wrap3d.height", "covermk.wrap3d.width", "covermk.wrap3d.spine"],
+            ["covermk.wrap3d.dim"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 161,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["covermk.wrap3d.showingSample"],
+            ["covermk.wrap3d.showingOwn"],
+            ["covermk.wrap3d.hint"],
+            ["covermk.wrap3d.aria"],
+            ["covermk.wrap3d.height", "covermk.wrap3d.width", "covermk.wrap3d.spine"],
+            ["covermk.wrap3d.dim"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 162,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["covermk.wrap3d.showingSample"],
+            ["covermk.wrap3d.showingOwn"],
+            ["covermk.wrap3d.hint"],
+            ["covermk.wrap3d.aria"],
+            ["covermk.wrap3d.height", "covermk.wrap3d.width", "covermk.wrap3d.spine"],
+            ["covermk.wrap3d.dim"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 163,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["covermk.wrap3d.showingSample"],
+            ["covermk.wrap3d.showingOwn"],
+            ["covermk.wrap3d.hint"],
+            ["covermk.wrap3d.aria"],
+            ["covermk.wrap3d.height", "covermk.wrap3d.width", "covermk.wrap3d.spine"],
+            ["covermk.wrap3d.dim"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 164,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["covermk.wrap3d.showingSample"],
+            ["covermk.wrap3d.showingOwn"],
+            ["covermk.wrap3d.hint"],
+            ["covermk.wrap3d.aria"],
+            ["covermk.wrap3d.height", "covermk.wrap3d.width", "covermk.wrap3d.spine"],
+            ["covermk.wrap3d.dim"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 165,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["covermk.wrap3d.showingSample"],
+            ["covermk.wrap3d.showingOwn"],
+            ["covermk.wrap3d.hint"],
+            ["covermk.wrap3d.aria"],
+            ["covermk.wrap3d.height", "covermk.wrap3d.width", "covermk.wrap3d.spine"],
+            ["covermk.wrap3d.dim"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 166,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["covermk.wrap3d.showingSample"],
+            ["covermk.wrap3d.showingOwn"],
+            ["covermk.wrap3d.hint"],
+            ["covermk.wrap3d.aria"],
+            ["covermk.wrap3d.height", "covermk.wrap3d.width", "covermk.wrap3d.spine"],
+            ["covermk.wrap3d.dim"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 167,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["covermk.wrap3d.showingSample"],
+            ["covermk.wrap3d.showingOwn"],
+            ["covermk.wrap3d.hint"],
+            ["covermk.wrap3d.aria"],
+            ["covermk.wrap3d.height", "covermk.wrap3d.width", "covermk.wrap3d.spine"],
+            ["covermk.wrap3d.dim"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 168,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["covermk.wrap3d.showingSample"],
+            ["covermk.wrap3d.showingOwn"],
+            ["covermk.wrap3d.hint"],
+            ["covermk.wrap3d.aria"],
+            ["covermk.wrap3d.height", "covermk.wrap3d.width", "covermk.wrap3d.spine"],
+            ["covermk.wrap3d.dim"]
+          ],
+          "tail": "\n      "
+        }
+      }
+    ]
+  }
+}

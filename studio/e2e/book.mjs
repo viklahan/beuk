@@ -1015,6 +1015,9 @@ async function screenshots(origin) {
           const d = await pixelDiff(diffPage, await la.screenshot(), await lb.screenshot());
           const msg = `screenshots ${tag}: ${sel} differs in ${(d.ratio * 100).toFixed(2)}% of pixels [${d.size}]`;
           if (sel2) note(msg.replace(sel, `${sel} (1.0) vs ${sel2} (2.0)`) + ' (the editor surface: reported, not gated)');
+          // 2.0's tab row has a fourth tab, the Workshop, that 1.0 never had (V 2026-11-20: 2.0 is the base, no visual
+          // back-compat); the row cannot match 1.0's, so it is reported, not gated
+          else if (sel === '.center-tabs') note(msg + ' (2.0 has the Workshop tab, 1.0 has not: reported, not gated)');
           else check(d.ratio <= PIXEL_TOLERANCE, msg + ` (max ${PIXEL_TOLERANCE * 100}%)`);
         }
         await harvestCsp(one);
@@ -2441,7 +2444,7 @@ const ZEN_SOUND_CHECKS = async () => {
   try {
     if (proto) spied.forEach((k) => { if (typeof proto[k] === 'function') { orig[k] = proto[k]; calls[k] = 0; proto[k] = function (...a) { calls[k]++; return orig[k].apply(this, a); }; } });
     const scenes = snd.scenes(), files = snd.files();
-    const filesOk = scenes.join(',') === 'rain,waves,wind' && scenes.every((s) => { const f = files[s]; const u = new URL(snd.url(s)); return !!f && f.file === 'assets/sound/' + s + '.mp3' && u.origin === location.origin && /\/assets\/sound\/(rain|waves|wind)\.mp3$/.test(u.pathname) && f.pad > 0 && f.pad < 2 && f.loop >= 45 && f.loop <= 90; });
+    const filesOk = scenes.join(',') === 'rain,waves,wind,lofi' && scenes.every((s) => { const f = files[s]; const u = new URL(snd.url(s)); return !!f && f.file === 'assets/sound/' + s + '.mp3' && u.origin === location.origin && /\/assets\/sound\/(rain|waves|wind|lofi)\.mp3$/.test(u.pathname) && f.pad > 0 && f.pad < 2 && (s === "lofi" ? f.loop === 176 : f.loop >= 45 && f.loop <= 90); });
     const mig = [snd.migrate('rain-drum'), snd.migrate('nonsense'), snd.migrate(null), snd.migrate('waves'), snd.migrate('wind'), snd.migrate('rain')].join(',');
     localStorage.setItem('beuk.zenScene.v1', 'rain-drum');
     const migStored = snd.scene() === 'rain' && localStorage.getItem('beuk.zenScene.v1') === 'rain';
@@ -2451,7 +2454,7 @@ const ZEN_SOUND_CHECKS = async () => {
     caret.click();
     const pop = $('zenScenePop');
     const rows = pop ? [...pop.querySelectorAll('.zs-opt[data-scene]')] : [];
-    const popOk = !!pop && pop.classList.contains('open') && rows.map((r) => r.getAttribute('data-scene')).join(',') === 'rain,waves,wind';
+    const popOk = !!pop && pop.classList.contains('open') && rows.map((r) => r.getAttribute('data-scene')).join(',') === 'rain,waves,wind,lofi';
     rows.find((r) => r.getAttribute('data-scene') === 'waves')?.click();
     const pickedWaves = snd.scene() === 'waves' && !snd.hasContext();
     $('btnZenSound').click();
@@ -8672,7 +8675,9 @@ async function namedLinksWatermark(srv, samUrl, want, one) {
     const c = await newContext({ serviceWorkers: 'block' });
     try {
       let best = { i: 0, len: -1 };
-      const n = ((await (await c.request.get(samUrl)).text()).match(/<details class="rd-nav"><summary>Chapters \((\d+)\)/) || [])[1];
+      // (the menu carries attributes since BEUK:sharecontents, id="rdNav"; a count not found is a red, never page 0 alone)
+      const n = ((await (await c.request.get(samUrl)).text()).match(/<details class="rd-nav"[^>]*><summary>Chapters \((\d+)\)/) || [])[1];
+      check(Number(n) > 0, `namedlinks watermark (print): the reader page's chapter menu gives its count (${n})`);
       for (let i = 0; i < Number(n || 1); i++) {
         const html = await (await c.request.get(samUrl + '?c=' + i)).text();
         const main = (html.split('id="rdRoot"')[1] || '').split('</main>')[0].replace(/<[^>]+>/g, '');

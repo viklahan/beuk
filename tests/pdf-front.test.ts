@@ -44,7 +44,7 @@ test('pdf front: names never come in with their words run together (BEUK:gluefix
   assert.doesNotMatch(id, /else if \(irLoose\(title\) === irLoose\(ft\)\) title = ft;/);
   assert.match(html, /const txt = \(isH \? irTextBr\(node\) : node\.textContent\)/, 'a Word heading reads a line break as a space');
   assert.match(html, /const t = irTextBr\(c\)\.replace/, 'an EPUB heading reads a line break as a space');
-  assert.match(html, /\.replace\(\/\\\.\(docx\|md\|markdown\|txt\|rtf\|pdf\|epub\)\$\/i, ""\)/, 'every manuscript extension leaves the file-name title');
+  assert.match(html, /\.replace\(\/\\\.\(docx\|odt\|md\|markdown\|txt\|rtf\|pdf\|epub\|html\?\)\$\/i, ""\)/, 'every manuscript extension leaves the file-name title');
   assert.match(html, /irGluedNames\(\)\.forEach\(\(g\) => add\(\{ kind: "glued"/, 'every import checks its names');
   for (const k of ['ir.k.pdfSpaced', 'ir.k.pdfSpacedUnsure', 'ir.k.glued.title', 'ir.k.glued.subtitle', 'ir.k.glued.author', 'ir.k.gluedChapter']) {
     const n = [...html.matchAll(new RegExp(`"${k.replace(/\./g, '\\.')}": "`, 'g'))].length;

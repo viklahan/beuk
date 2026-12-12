@@ -61,8 +61,13 @@ test('every named accent passes 3:1 on white and on every named tint; every tint
 });
 
 test('the colour flows through the one generator, and only when set (unset = the CSS it always was)', () => {
-  // buildBookCss appends the colour and display rules last; both return [] when unused
-  assert.ok(html.includes('css.push(...displayFaceRules(S, t, hd, bodyFf), ...bookColourRules(S, root, scope));\n        return css.join("\\n");'));
+  // buildBookCss appends the colour and display rules last; both return [] when unused. Since engine extraction step 2
+  // the stylesheet is composeBookCss (src/book/css/bookCss.ts, generated into the page): buildBookCss hands it the two
+  // lists, and it pushes them last
+  // BEUK:poemmode: Poem Mode's look inputs follow the colour list; the push order below is unchanged
+  assert.ok(html.includes('displayRules: displayFaceRules(S, t, hd, bodyFf),\n          colourRules: bookColourRules(S, root, scope),\n          poemLooks: poemCssUse(state.sections, state.boxSetVolumes) /* BEUK:poemmode */\n'));
+  assert.ok(html.includes('css.push(...displayRules, ...colourRules);\n        return css.join("\\n");'));
+  assert.ok(readFileSync(path.join(ROOT, 'src', 'book', 'css', 'bookCss.ts'), 'utf8').includes('css.push(...displayRules, ...colourRules);\n  return css.join("\\n");'));
   const rules = /function bookColourRules\(S, root, scope\) \{([\s\S]*?)\n      \}/.exec(html)![1];
   assert.ok(rules.includes('if (c.accent) {'));
   assert.ok(rules.includes('BOOK_ACCENT_TARGETS.map((x) => S + x).join(", ") + " { color: " + c.accent + "; }"'));

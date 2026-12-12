@@ -1,0 +1,378 @@
+{
+  "language": "ko",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "서연",
+        "transliteration": "Seoyeon",
+        "meaning": "auspicious grace"
+      },
+      {
+        "display": "지민",
+        "transliteration": "Jimin",
+        "meaning": "bright wisdom"
+      },
+      {
+        "display": "하은",
+        "transliteration": "Haeun",
+        "meaning": "summer grace"
+      },
+      {
+        "display": "소윤",
+        "transliteration": "Soyun",
+        "meaning": "gentle luster"
+      },
+      {
+        "display": "다인",
+        "transliteration": "Dain",
+        "meaning": "warm kindness"
+      },
+      {
+        "display": "수진",
+        "transliteration": "Sujin",
+        "meaning": "precious clarity"
+      }
+    ],
+    "m": [
+      {
+        "display": "민준",
+        "transliteration": "Minjun",
+        "meaning": "clever and tall"
+      },
+      {
+        "display": "서준",
+        "transliteration": "Seojun",
+        "meaning": "auspicious talent"
+      },
+      {
+        "display": "도현",
+        "transliteration": "Dohyun",
+        "meaning": "virtuous path"
+      },
+      {
+        "display": "지훈",
+        "transliteration": "Jihun",
+        "meaning": "wise merit"
+      },
+      {
+        "display": "현우",
+        "transliteration": "Hyunwoo",
+        "meaning": "bright shelter"
+      },
+      {
+        "display": "태윤",
+        "transliteration": "Taeyun",
+        "meaning": "great harmony"
+      }
+    ],
+    "n": [
+      {
+        "display": "하늘",
+        "transliteration": "Haneul",
+        "meaning": "open sky"
+      },
+      {
+        "display": "바다",
+        "transliteration": "Bada",
+        "meaning": "wide sea"
+      },
+      {
+        "display": "지우",
+        "transliteration": "Jiwoo",
+        "meaning": "wise house"
+      },
+      {
+        "display": "시우",
+        "transliteration": "Siwoo",
+        "meaning": "timely rain"
+      },
+      {
+        "display": "윤슬",
+        "transliteration": "Yunseul",
+        "meaning": "sunlight on water"
+      },
+      {
+        "display": "가람",
+        "transliteration": "Garam",
+        "meaning": "flowing river"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "김",
+      "transliteration": "Kim",
+      "meaning": "gold"
+    },
+    {
+      "display": "이",
+      "transliteration": "Lee",
+      "meaning": "plum tree"
+    },
+    {
+      "display": "박",
+      "transliteration": "Park",
+      "meaning": "bright gourd"
+    },
+    {
+      "display": "최",
+      "transliteration": "Choi",
+      "meaning": "lofty"
+    },
+    {
+      "display": "정",
+      "transliteration": "Jeong",
+      "meaning": "upright"
+    },
+    {
+      "display": "한",
+      "transliteration": "Han",
+      "meaning": "great"
+    }
+  ],
+  "places": [
+    {
+      "display": "흰안개항",
+      "transliteration": "Huinangae-hang",
+      "meaning": "white mist harbor"
+    },
+    {
+      "display": "돌다리읍",
+      "transliteration": "Doldari-eup",
+      "meaning": "stone bridge town"
+    },
+    {
+      "display": "고요만",
+      "transliteration": "Goyoman",
+      "meaning": "quiet bay"
+    },
+    {
+      "display": "맑은호수",
+      "transliteration": "Malgeunhosu",
+      "meaning": "clear lake"
+    },
+    {
+      "display": "솔곶",
+      "transliteration": "Solgot",
+      "meaning": "pine cape"
+    },
+    {
+      "display": "옛나루",
+      "transliteration": "Yetnaru",
+      "meaning": "old ferry crossing"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "겨울 폭풍을 피해 정박한 배를 잊는 항구는 없다.",
+      "attributedTo": "한도현, 흰안개항 일지"
+    },
+    {
+      "text": "바다 안개 속에서는 등대도 손전등도 같은 거리에 놓인다.",
+      "attributedTo": "정서연, 고요만 서한"
+    },
+    {
+      "text": "세관 장부는 상자의 무게만 적을 뿐 사연은 적지 않는다.",
+      "attributedTo": "최지훈, 부두 기록"
+    },
+    {
+      "text": "서랍 속에 남은 편지가 부친 편지보다 더 무겁다.",
+      "attributedTo": "박소윤, 겨울 수첩"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "기관",
+            "value": "항만 세관 사무소, {place}"
+          },
+          {
+            "label": "문서번호",
+            "value": "{ref}"
+          },
+          {
+            "label": "날짜",
+            "value": "{date}"
+          },
+          {
+            "label": "발신",
+            "value": "{person}"
+          },
+          {
+            "label": "제목",
+            "value": "접안 허가 및 적하 목록"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "기관",
+            "value": "우편 전신국, {place}"
+          },
+          {
+            "label": "문서번호",
+            "value": "{ref}"
+          },
+          {
+            "label": "날짜",
+            "value": "{date}"
+          },
+          {
+            "label": "발신",
+            "value": "{person}"
+          },
+          {
+            "label": "제목",
+            "value": "분기 운송 보고서"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "전신국",
+            "value": "{place}"
+          },
+          {
+            "label": "날짜",
+            "value": "{date}"
+          },
+          {
+            "label": "수신",
+            "value": "{person}"
+          },
+          {
+            "label": "전문",
+            "value": "짙은 안개로 선박 지연 정지 북부 부두에서 대기 바람 정지"
+          },
+          {
+            "label": "문서번호",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "전신국",
+            "value": "{place}"
+          },
+          {
+            "label": "날짜",
+            "value": "{date}"
+          },
+          {
+            "label": "수신",
+            "value": "{person}"
+          },
+          {
+            "label": "전문",
+            "value": "서류 이상 없이 수령 정지 출발 일시 회신 바람 정지"
+          },
+          {
+            "label": "문서번호",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "운송장 번호",
+            "value": "{ref}"
+          },
+          {
+            "label": "출발지",
+            "value": "{place}"
+          },
+          {
+            "label": "수하인",
+            "value": "{person}"
+          },
+          {
+            "label": "화물",
+            "value": "측량 기구 및 해도 열 상자"
+          },
+          {
+            "label": "날짜",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "운송장 번호",
+            "value": "{ref}"
+          },
+          {
+            "label": "출발지",
+            "value": "{place}"
+          },
+          {
+            "label": "수하인",
+            "value": "{person}"
+          },
+          {
+            "label": "화물",
+            "value": "돛감 여섯 필"
+          },
+          {
+            "label": "날짜",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "발행기관",
+            "value": "세관 검인 — {place}"
+          },
+          {
+            "label": "날짜",
+            "value": "{date}"
+          },
+          {
+            "label": "담당자",
+            "value": "{person}"
+          },
+          {
+            "label": "문서번호",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "발행기관",
+            "value": "시청 문서과 — {place}"
+          },
+          {
+            "label": "날짜",
+            "value": "{date}"
+          },
+          {
+            "label": "담당자",
+            "value": "{person}"
+          },
+          {
+            "label": "문서번호",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

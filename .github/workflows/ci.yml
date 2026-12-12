@@ -4,6 +4,8 @@
 #                Linux/CI, the --test-concurrency=2 cap is for the 16 GB Windows bench)
 #   studio       studio/: npm ci, npx vitest run (the 2.0 suite; test/global-setup.ts runs the extraction first)
 #   typecheck    studio/: npm run typecheck (tsconfig.json, tests included; the build's tsconfig.build.json leaves them out)
+#   blog-tools   the Python tests of the Beuk editor (tools/blog/editor/test_beuk_editor.py) and the blog importer
+#                (tools/blog/test_import_post.py), on Python 3.14
 #   selfchecks   tools/page-selfchecks/run.mjs: client/index.html's own checks in headless Chromium, held against
 #                tools/page-selfchecks/known-not-passing.json (run.mjs exits 1 unless the result is exactly the ledger)
 #   e2e          studio/e2e/book.mjs, one job per group (E2E_ONLY=<group>), against ONE production build of the
@@ -47,6 +49,38 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npm test
+
+  # docs/engine-extraction-plan.md, step 0: every real test book's EPUB, for every export platform, built by the server
+  # and held file by file to tools/golden/epub-golden.json. Moving engine code out of client/index.html must keep it
+  # identical; a deliberate export change re-records it in its own commit (`npx tsx tools/golden/epub-golden.mts --write`).
+  golden:
+    name: golden exports
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npx tsx tools/golden/epub-golden.mts
+
+  # The blog tools' Python tests (V, 2026-12-07: "wire the editor tests into CI"): the Beuk editor's source check and
+  # the importer's pull-quote rule. Standard library only and no network: each test puts its page in a throwaway
+  # cache. Python 3.14, the version the editor runs on at the Legion. unittest exits 1 on any failure.
+  blog-tools:
+    name: blog tools (Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - run: python -I -X utf8 tools/blog/editor/test_beuk_editor.py
+      - run: python -I -X utf8 tools/blog/test_import_post.py
 
   studio:
     name: studio suite
@@ -126,6 +160,11 @@ jobs:
       # budget tuned to the Legion (bible.editor.perf, insights.perf, perf.typing.longbook) print MEASURED with their
       # times and budgets when everything else in them held, and count neither as a pass nor as a failure. Set here only.
       - run: node tools/page-selfchecks/run.mjs --out "$RUNNER_TEMP/selfchecks.json" --timing report
+      # docs/engine-extraction-plan.md, step 0, the page's half: every real test book's Word parts, print HTML,
+      # standalone HTML and Markdown, as the page's engine builds them, held to tools/golden/page-golden.json.
+      # It hashes text, not pixels, so this image's fonts don't enter it. Runs even when the self-checks are red.
+      - if: always()
+        run: node tools/golden/page-golden.mjs
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -264,7 +303,8 @@ jobs:
           uv pip install --python studio/e2e/oracles/.venv/bin/python msoffcrypto-tool==6.1.0
           studio/e2e/oracles/.venv/bin/python studio/e2e/oracles/docx-decrypt.py --probe
       - name: book.mjs (E2E_ONLY=${{ matrix.group }})
-        run: node studio/e2e/book.mjs
+        # The e2e server runs the real app on PGlite in this process: Node 24's wasm crash (ENGINEERING.md).
+        run: node --no-wasm-code-gc studio/e2e/book.mjs
         env:
           E2E_ONLY: ${{ matrix.group }}
           E2E_OUT: ${{ runner.temp }}/e2e-out

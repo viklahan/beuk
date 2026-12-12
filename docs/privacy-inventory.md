@@ -223,7 +223,14 @@ are left out (src/account/data.ts `writeAccountExport`, `securityExport`).
   and desk ("1" once the writer has written on this device, so the landing
   page at / sends them straight back to the studio; no content, no id),
   and tour.v1 ("done" or "skipped" once the first-run quick tour has
-  ended, so it is not shown again; never sent to the server).
+  ended, so it is not shown again; never sent to the server),
+  charRecent.v1 (the studio's special-characters palette: the characters
+  this device inserted from it last, newest first, at most 8, only
+  characters the palette offers; no text around them, no book id), and
+  deskSpacing.v1 ("1.5" or "2" while the desk's line spacing is not
+  Standard; absent = Standard). Both are this device's view settings,
+  never in the book and never sent to the server
+  (studio/src/editor/specialChars.ts, studio/src/editor/deskSpacing.ts).
   For a signed-in writer whose book names a series, also
   `beuk.bible.series.<account id>`: the series keys this device left or
   renamed on purpose (so a late save never makes them again), the series

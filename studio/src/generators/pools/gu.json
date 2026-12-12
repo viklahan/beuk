@@ -1,0 +1,378 @@
+{
+  "language": "gu",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "મીરા",
+        "transliteration": "Meera",
+        "meaning": "devoted"
+      },
+      {
+        "display": "કાવ્યા",
+        "transliteration": "Kavya",
+        "meaning": "verse"
+      },
+      {
+        "display": "ધારા",
+        "transliteration": "Dhara",
+        "meaning": "steady stream"
+      },
+      {
+        "display": "હેતલ",
+        "transliteration": "Hetal",
+        "meaning": "affectionate"
+      },
+      {
+        "display": "નિધિ",
+        "transliteration": "Nidhi",
+        "meaning": "treasure"
+      },
+      {
+        "display": "કૃપા",
+        "transliteration": "Krupa",
+        "meaning": "grace"
+      }
+    ],
+    "m": [
+      {
+        "display": "આરવ",
+        "transliteration": "Aarav",
+        "meaning": "calm tone"
+      },
+      {
+        "display": "દેવ",
+        "transliteration": "Dev",
+        "meaning": "bright"
+      },
+      {
+        "display": "મીત",
+        "transliteration": "Meet",
+        "meaning": "friend"
+      },
+      {
+        "display": "પાર્થ",
+        "transliteration": "Parth",
+        "meaning": "steadfast"
+      },
+      {
+        "display": "હર્ષ",
+        "transliteration": "Harsh",
+        "meaning": "joy"
+      },
+      {
+        "display": "કબીર",
+        "transliteration": "Kabir",
+        "meaning": "great"
+      }
+    ],
+    "n": [
+      {
+        "display": "કિરણ",
+        "transliteration": "Kiran",
+        "meaning": "ray of light"
+      },
+      {
+        "display": "કમળ",
+        "transliteration": "Kamal",
+        "meaning": "lotus"
+      },
+      {
+        "display": "હેત",
+        "transliteration": "Het",
+        "meaning": "warmth"
+      },
+      {
+        "display": "પવન",
+        "transliteration": "Pavan",
+        "meaning": "breeze"
+      },
+      {
+        "display": "શશી",
+        "transliteration": "Shashi",
+        "meaning": "moon"
+      },
+      {
+        "display": "સોનલ",
+        "transliteration": "Sonal",
+        "meaning": "golden"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "પટેલ",
+      "transliteration": "Patel",
+      "meaning": "land keeper"
+    },
+    {
+      "display": "મહેતા",
+      "transliteration": "Mehta",
+      "meaning": "accountant"
+    },
+    {
+      "display": "શાહ",
+      "transliteration": "Shah",
+      "meaning": "merchant"
+    },
+    {
+      "display": "દેસાઈ",
+      "transliteration": "Desai",
+      "meaning": "steward"
+    },
+    {
+      "display": "પરીખ",
+      "transliteration": "Parikh",
+      "meaning": "assayer"
+    },
+    {
+      "display": "ભટ્ટ",
+      "transliteration": "Bhatt",
+      "meaning": "scholar"
+    }
+  ],
+  "places": [
+    {
+      "display": "ધવલબંદર",
+      "transliteration": "Dhavalbandar",
+      "meaning": "white harbor"
+    },
+    {
+      "display": "પથ્થરપુલ",
+      "transliteration": "Pattharpul",
+      "meaning": "stone bridge"
+    },
+    {
+      "display": "મીઠાવાવ",
+      "transliteration": "Mithavav",
+      "meaning": "sweet stepwell"
+    },
+    {
+      "display": "ધુમ્મસગામ",
+      "transliteration": "Dhummasgam",
+      "meaning": "misty village"
+    },
+    {
+      "display": "નીલતળાવ",
+      "transliteration": "Neeltalav",
+      "meaning": "blue lake"
+    },
+    {
+      "display": "જૂનો ધક્કો",
+      "transliteration": "Juno Dhakko",
+      "meaning": "old pier"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "વાવાઝોડામાં આશરો લેનાર વહાણને કોઈ બંદર ભૂલતું નથી.",
+      "attributedTo": "મગનલાલ પરીખ, બંદર ચોપડો"
+    },
+    {
+      "text": "ધુમ્મસમાં દીવાદાંડી અને હાથની ફાનસ એક સરખી લાગે છે.",
+      "attributedTo": "હંસાબેન મહેતા, કાંઠાના પત્રો"
+    },
+    {
+      "text": "જકાતનો ચોપડો પેટીનું વજન નોંધે છે, અંદરની વાત નહીં.",
+      "attributedTo": "રમણભાઈ દેસાઈ, જૂની નોંધ"
+    },
+    {
+      "text": "ખાનામાં રહી ગયેલો પત્ર મોકલેલા પત્ર કરતાં ભારે હોય છે.",
+      "attributedTo": "કુસુમબેન ભટ્ટ, નગર દફતર"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "કચેરી",
+            "value": "બંદર અને જકાત કચેરી, {place}"
+          },
+          {
+            "label": "સંદર્ભ નં.",
+            "value": "{ref}"
+          },
+          {
+            "label": "તારીખ",
+            "value": "{date}"
+          },
+          {
+            "label": "મોકલનાર",
+            "value": "{person}"
+          },
+          {
+            "label": "વિષય",
+            "value": "લાંગરવાની મંજૂરી અને માલ યાદી"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "કચેરી",
+            "value": "ટપાલ અને તાર ખાતું, {place}"
+          },
+          {
+            "label": "સંદર્ભ નં.",
+            "value": "{ref}"
+          },
+          {
+            "label": "તારીખ",
+            "value": "{date}"
+          },
+          {
+            "label": "મોકલનાર",
+            "value": "{person}"
+          },
+          {
+            "label": "વિષય",
+            "value": "ત્રિમાસિક વહાણવટા અહેવાલ"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "તાર ઓફિસ",
+            "value": "{place}"
+          },
+          {
+            "label": "તારીખ",
+            "value": "{date}"
+          },
+          {
+            "label": "મેળવનાર",
+            "value": "{person}"
+          },
+          {
+            "label": "સંદેશ",
+            "value": "ધુમ્મસને લીધે વહાણ મોડું છે સ્ટોપ ધક્કે રાહ જુઓ સ્ટોપ"
+          },
+          {
+            "label": "સંદર્ભ નં.",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "તાર ઓફિસ",
+            "value": "{place}"
+          },
+          {
+            "label": "તારીખ",
+            "value": "{date}"
+          },
+          {
+            "label": "મેળવનાર",
+            "value": "{person}"
+          },
+          {
+            "label": "સંદેશ",
+            "value": "દસ્તાવેજો સલામત મળ્યા છે સ્ટોપ રવાનગી જણાવો સ્ટોપ"
+          },
+          {
+            "label": "સંદર્ભ નં.",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "બિલ્ટી નં.",
+            "value": "{ref}"
+          },
+          {
+            "label": "રવાનગી સ્થળ",
+            "value": "{place}"
+          },
+          {
+            "label": "લેનાર",
+            "value": "{person}"
+          },
+          {
+            "label": "માલ વિગત",
+            "value": "દસ પેટી હોકાયંત્ર અને નકશા"
+          },
+          {
+            "label": "તારીખ",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "બિલ્ટી નં.",
+            "value": "{ref}"
+          },
+          {
+            "label": "રવાનગી સ્થળ",
+            "value": "{place}"
+          },
+          {
+            "label": "લેનાર",
+            "value": "{person}"
+          },
+          {
+            "label": "માલ વિગત",
+            "value": "છ ગાંસડી સઢનું કાપડ"
+          },
+          {
+            "label": "તારીખ",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "સત્તાધિકારી",
+            "value": "જકાત મહોર — {place}"
+          },
+          {
+            "label": "તારીખ",
+            "value": "{date}"
+          },
+          {
+            "label": "કારકુન",
+            "value": "{person}"
+          },
+          {
+            "label": "સંદર્ભ નં.",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "સત્તાધિકારી",
+            "value": "નગર નોંધણી — {place}"
+          },
+          {
+            "label": "તારીખ",
+            "value": "{date}"
+          },
+          {
+            "label": "કારકુન",
+            "value": "{person}"
+          },
+          {
+            "label": "સંદર્ભ નં.",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

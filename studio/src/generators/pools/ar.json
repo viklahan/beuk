@@ -1,0 +1,378 @@
+{
+  "language": "ar",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "ليلى",
+        "transliteration": "Layla",
+        "meaning": "night beauty"
+      },
+      {
+        "display": "سلمى",
+        "transliteration": "Salma",
+        "meaning": "safe and serene"
+      },
+      {
+        "display": "نادية",
+        "transliteration": "Nadia",
+        "meaning": "morning dew"
+      },
+      {
+        "display": "ياسمين",
+        "transliteration": "Yasmin",
+        "meaning": "jasmine flower"
+      },
+      {
+        "display": "مريم",
+        "transliteration": "Maryam",
+        "meaning": "steadfast"
+      },
+      {
+        "display": "أمينة",
+        "transliteration": "Amina",
+        "meaning": "trustworthy"
+      }
+    ],
+    "m": [
+      {
+        "display": "طارق",
+        "transliteration": "Tariq",
+        "meaning": "morning star"
+      },
+      {
+        "display": "كريم",
+        "transliteration": "Karim",
+        "meaning": "generous"
+      },
+      {
+        "display": "نديم",
+        "transliteration": "Nadim",
+        "meaning": "confidant"
+      },
+      {
+        "display": "سامي",
+        "transliteration": "Sami",
+        "meaning": "elevated"
+      },
+      {
+        "display": "رامي",
+        "transliteration": "Rami",
+        "meaning": "archer"
+      },
+      {
+        "display": "وليد",
+        "transliteration": "Walid",
+        "meaning": "newborn"
+      }
+    ],
+    "n": [
+      {
+        "display": "نور",
+        "transliteration": "Nour",
+        "meaning": "radiant light"
+      },
+      {
+        "display": "سلام",
+        "transliteration": "Salam",
+        "meaning": "peace"
+      },
+      {
+        "display": "شمس",
+        "transliteration": "Shams",
+        "meaning": "sun"
+      },
+      {
+        "display": "نسيم",
+        "transliteration": "Nasim",
+        "meaning": "gentle breeze"
+      },
+      {
+        "display": "وفاء",
+        "transliteration": "Wafa",
+        "meaning": "loyalty"
+      },
+      {
+        "display": "ربيع",
+        "transliteration": "Rabi",
+        "meaning": "springtime"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "الحداد",
+      "transliteration": "Al-Haddad",
+      "meaning": "blacksmith"
+    },
+    {
+      "display": "المنصور",
+      "transliteration": "Al-Mansour",
+      "meaning": "victorious"
+    },
+    {
+      "display": "النجار",
+      "transliteration": "Al-Najjar",
+      "meaning": "carpenter"
+    },
+    {
+      "display": "البحري",
+      "transliteration": "Al-Bahri",
+      "meaning": "of the sea"
+    },
+    {
+      "display": "الشامي",
+      "transliteration": "Al-Shami",
+      "meaning": "of the Levant"
+    },
+    {
+      "display": "العطار",
+      "transliteration": "Al-Attar",
+      "meaning": "spice merchant"
+    }
+  ],
+  "places": [
+    {
+      "display": "ميناء الفجر",
+      "transliteration": "Mina al-Fajr",
+      "meaning": "harbor of dawn"
+    },
+    {
+      "display": "وادي السكون",
+      "transliteration": "Wadi al-Sukun",
+      "meaning": "valley of stillness"
+    },
+    {
+      "display": "برج الملح",
+      "transliteration": "Burj al-Milh",
+      "meaning": "salt tower"
+    },
+    {
+      "display": "عين الصفا",
+      "transliteration": "Ayn al-Safa",
+      "meaning": "clear spring"
+    },
+    {
+      "display": "جسر الرمل",
+      "transliteration": "Jisr al-Raml",
+      "meaning": "sand bridge"
+    },
+    {
+      "display": "رأس النسيم",
+      "transliteration": "Ras al-Nasim",
+      "meaning": "cape of breeze"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "لا ينسى الميناء سفينةً احتمت برصيفه في عاصفة الشتاء.",
+      "attributedTo": "رشدي البحري، دفتر الميناء"
+    },
+    {
+      "text": "الضباب فوق البحر يجعل المنارة والفانوس الصغير سواء.",
+      "attributedTo": "سميرة العطار، رسائل المرفأ"
+    },
+    {
+      "text": "دفاتر الجمارك تزن الصناديق وتصمت عن حكاياتها.",
+      "attributedTo": "منير الحداد، سجلات الرصيف"
+    },
+    {
+      "text": "المفتاح في الجيب أثقل أحياناً من الباب المغلق.",
+      "attributedTo": "فريدة النجار، أوراق قديمة"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "المكتب",
+            "value": "إدارة الميناء والجمارك, {place}"
+          },
+          {
+            "label": "المرجع",
+            "value": "{ref}"
+          },
+          {
+            "label": "التاريخ",
+            "value": "{date}"
+          },
+          {
+            "label": "المرسل",
+            "value": "{person}"
+          },
+          {
+            "label": "الموضوع",
+            "value": "تصريح رسو وبيان حمولة"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "المكتب",
+            "value": "مصلحة البريد والبرق, {place}"
+          },
+          {
+            "label": "المرجع",
+            "value": "{ref}"
+          },
+          {
+            "label": "التاريخ",
+            "value": "{date}"
+          },
+          {
+            "label": "المرسل",
+            "value": "{person}"
+          },
+          {
+            "label": "الموضوع",
+            "value": "التقرير الفصلي للحركة"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "مكتب البرق",
+            "value": "{place}"
+          },
+          {
+            "label": "التاريخ",
+            "value": "{date}"
+          },
+          {
+            "label": "المرسل إليه",
+            "value": "{person}"
+          },
+          {
+            "label": "البرقية",
+            "value": "تأخرت الباخرة بسبب الضباب قف انتظر عند الرصيف قف"
+          },
+          {
+            "label": "المرجع",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "مكتب البرق",
+            "value": "{place}"
+          },
+          {
+            "label": "التاريخ",
+            "value": "{date}"
+          },
+          {
+            "label": "المرسل إليه",
+            "value": "{person}"
+          },
+          {
+            "label": "البرقية",
+            "value": "وصلت الأوراق سليمة قف أكد الاستلام قف"
+          },
+          {
+            "label": "المرجع",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "بوليصة شحن",
+            "value": "{ref}"
+          },
+          {
+            "label": "المصدر",
+            "value": "{place}"
+          },
+          {
+            "label": "المستلم",
+            "value": "{person}"
+          },
+          {
+            "label": "الشحنة",
+            "value": "عشرة صناديق من أدوات الملاحة والخرائط"
+          },
+          {
+            "label": "التاريخ",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "بوليصة شحن",
+            "value": "{ref}"
+          },
+          {
+            "label": "المصدر",
+            "value": "{place}"
+          },
+          {
+            "label": "المستلم",
+            "value": "{person}"
+          },
+          {
+            "label": "الشحنة",
+            "value": "ست رزم من قماش الأشرعة"
+          },
+          {
+            "label": "التاريخ",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "الجهة",
+            "value": "ختم الجمارك — {place}"
+          },
+          {
+            "label": "التاريخ",
+            "value": "{date}"
+          },
+          {
+            "label": "الموظف",
+            "value": "{person}"
+          },
+          {
+            "label": "المرجع",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "الجهة",
+            "value": "السجل البلدي — {place}"
+          },
+          {
+            "label": "التاريخ",
+            "value": "{date}"
+          },
+          {
+            "label": "الموظف",
+            "value": "{person}"
+          },
+          {
+            "label": "المرجع",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

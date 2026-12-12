@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { Client, createTestDb, registerUser, startTestServer, type TestServer } from './helpers.js';
 import type { Db } from '../src/db.js';
@@ -480,6 +481,61 @@ test('render unit: a redaction in a picture\'s alt text or caption (inline, scen
   assert.match(html, /alt="Scene redacted"><figcaption>Cap <span class="redacted">█{9}<\/span><\/figcaption>/);
 });
 
+/* A redaction in the BOOK's own title, subtitle or author: the reader page's header and its <title> show the bars,
+   never the words. Barred when the page is served, so a copy frozen before this (its snapshot holds the words) is
+   barred too. The page's own script has "||" in it, so the "||" check reads the head and the header only. */
+const TITLE_REDACTED_META = { title: 'The ||Secret|| Book', subtitle: 'A ||Hidden|| tale', author: '||Jane Roe||', language: 'en' };
+function assertTitleBarred(html: string) {
+  for (const w of ['Secret', 'Hidden', 'Jane', 'Roe']) assert.equal(html.includes(w), false, `"${w}" leaked`);
+  const head = /<head>[\s\S]*?<\/head>/.exec(html)?.[0] ?? '';
+  const header = /<header class="rd-head">[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
+  assert.ok(head && header, 'the page has its head and header');
+  for (const part of [head, header]) assert.equal(part.includes('||'), false, `"||" leaked: ${part.slice(0, 300)}`);
+  assert.ok(head.includes('<title>The ██████ Book — a reading copy</title>'), head);
+  assert.ok(header.includes('<h1 class="rd-book">The <span class="redacted">██████</span> Book</h1>'), header);
+  assert.ok(header.includes('<p class="rd-by"><em>A <span class="redacted">██████</span> tale</em></p>'), header);
+  assert.ok(header.includes('<p class="rd-by">by <span class="redacted">████ ███</span></p>'), header);
+}
+
+test('a redaction in the book title, subtitle or author reaches the reader page as bars, never its words', async () => {
+  const mid = await newManuscript(alice, { ...studioDoc, meta: TITLE_REDACTED_META });
+  const created = await newShare(alice, mid);
+  const page = await getHtml(created.path);
+  assert.equal(page.status, 200);
+  assertTitleBarred(page.html);
+  // A named link's page too.
+  const named = await alice.post(`/api/shares/${created.share.id}/readers`, { name: 'Rhea' });
+  assert.equal(named.status, 201, JSON.stringify(named.body));
+  const namedPage = await getHtml(`/read/${named.body.token as string}`);
+  assert.equal(namedPage.status, 200);
+  assertTitleBarred(namedPage.html);
+  // The writer's own list keeps the title as the writer typed it.
+  const list = await alice.get('/api/shares');
+  const mine = (list.body.shares as Array<Record<string, unknown>>).find((s) => s.id === created.share.id)!;
+  assert.equal(mine.title, 'The ||Secret|| Book');
+});
+
+test('a copy frozen before the fix (its stored snapshot holds the words) is barred when served', async () => {
+  const owner = (await db.query<{ id: string }>('select id from users where email = $1', ['alice-owner@example.com'])).rows[0].id;
+  const token = 'OldFrozenCopyToken_0123456789abc';
+  const snapshot = {
+    v: 1,
+    title: 'The ||Secret|| Book',
+    subtitle: 'A ||Hidden|| tale',
+    author: '||Jane Roe||',
+    language: 'en',
+    sections: [{ id: 'sec-one', kind: 'body', type: 'chapter', label: 'One', html: '<p data-p="0">It began.</p>' }],
+  };
+  await db.query(
+    `insert into shares (owner_id, manuscript_id, token_hash, title, snapshot, images, allow_comments, reader_name_required)
+     values ($1, null, $2, $3, $4, '{}'::jsonb, true, false)`,
+    [owner, createHash('sha256').update(token).digest('hex'), snapshot.title, JSON.stringify(snapshot)],
+  );
+  const page = await getHtml(`/read/${token}`);
+  assert.equal(page.status, 200);
+  assertTitleBarred(page.html);
+});
+
 test('comment rate limit: per IP per share, then per share overall', async () => {
   const mid = await newManuscript(alice, studioDoc);
   const { token } = await newShare(alice, mid);
@@ -529,4 +585,26 @@ test('comments can be turned off and names made optional', async () => {
   const upd = await alice.put(`/api/shares/${share.id}`, { allowComments: true, readerNameRequired: false });
   assert.equal(upd.status, 200);
   assert.equal((await postComment(token, { sectionId: 'sec-one', body: 'anonymous thought' })).status, 201);
+});
+
+/* BEUK:supsubs (V, 2026-12-09) — the stored text's three marks, <sup>, <sub> and <s>, are set on the reading copy as
+   the studio sets them, and survive the sanitiser; an escaped tag ("\<s>", a backslash before it) is the writer's
+   characters. Nothing writes the marks yet: this pins the showing. */
+test('render unit: superscript, subscript and strikethrough are set and kept; an escaped tag is its characters', () => {
+  const BS = String.fromCharCode(92);
+  const doc = {
+    meta: { title: 'Marks', author: 'A. Writer', language: 'en' },
+    sections: [{ id: 'sec-m', kind: 'body', type: 'chapter', number: '1', title: 'Marks',
+      content: 'Ten<sup>3</sup> of H<sub>2</sub>O, <s>gone</s>, **<s><sup>4</sup></s>**.\n\nTyped ' + BS + '<s>x' + BS + '</s> and <SUP>1</SUP>.\n\nA ||<s>secret</s>|| bar.' }],
+  };
+  const { snapshot } = renderSnapshot(doc, 'x');
+  const html = sanitizeHtml(snapshot.sections.map((s) => s.html).join(''));
+  assert.match(html, /Ten<sup class="wmark">3<\/sup> of H<sub class="wmark">2<\/sub>O, <s>gone<\/s>, <strong><s><sup class="wmark">4<\/sup><\/s><\/strong>\./);
+  // a mark that crosses bold stays the text it is: never misnested
+  const crossed = sanitizeHtml(renderSnapshot({ ...doc, sections: [{ ...doc.sections[0]!, content: '**a <s>b** c</s>' }] }, 'x').snapshot.sections.map((s) => s.html).join(''));
+  assert.match(crossed, /<strong>a &lt;s&gt;b<\/strong> c&lt;\/s&gt;/);
+  assert.match(html, /Typed &lt;s&gt;x&lt;\/s&gt; and &lt;SUP&gt;1&lt;\/SUP&gt;\./);
+  assert.equal(html.includes(BS), false, 'a backslash was set');
+  assert.match(html, /A <span class="redacted">█{6}<\/span> bar\./);
+  assert.equal(html.includes('secret'), false);
 });

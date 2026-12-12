@@ -258,7 +258,8 @@ describe('the Style tab in the studio', { timeout: 60_000 }, () => {
     expect($('colourMsg').textContent).toBe(t('colour.okAccent', { hex: '#1f62a8', ratio: okRatio }));
     // colour.accent.reaches-every-output (the preview and EPUB CSS) and colour.dark-surfaces.readable (CSS)
     expect(css('')).toMatch(/\.chapter-title[^{]*\{ color: #1f62a8; \}/);
-    expect(css('.fc-page')).not.toContain('.frame-phone .fc-page'); // azure already reads 3:1 on the phone's black
+    expect(css('.fc-page')).not.toContain('.frame-phone .fc-page .chapter-title'); // azure already reads 3:1 on the phone's black: the accent gets no phone rule of its own
+    expect(css('.fc-page')).toMatch(/\.frame-phone \.fc-page \.chapter-number, \.frame-phone \.fc-page \.part-kicker, \.frame-phone \.fc-page \.vol-kicker \{ color: #[0-9a-f]{6}; \}/); // the small lines still get their own 4.5:1 shade there
     await click(document.querySelector('#colourAccentRow [data-colour="#1f3a64"]'));
     expect(css('.fc-page')).toMatch(/\.frame-phone \.fc-page \.chapter-number[^{]*\{ color: #[0-9a-f]{6}; \}/); // ink is lightened there
     expect(css('')).not.toContain('.frame-phone'); // the EPUB keeps the colour chosen

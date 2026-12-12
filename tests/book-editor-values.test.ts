@@ -277,6 +277,14 @@ test('KEYED_PATHS names the decided lists', () => {
   assert.deepStrictEqual([...KEYED_PATHS].sort(), [
     'bible.entries', 'bible.entries[].changes', 'bible.fields.<type>', 'customThemes', 'fonts', 'history', 'images',
     'notebook.notes', 'outline.fields', 'outline.filters', 'outline.threads', 'research.files',
+    // the Workshop's accepted items (book.generated): each list merges per item, by its id
+    'generated.chapters', 'generated.epigraphs', 'generated.frames', 'generated.imagePrompts', 'generated.names',
+    'generated.prompts', 'generated.titles',
+    // Recently removed (2026-12-08, final review): each entry keyed by its section's id, so two tabs' deletes both stand
+    'removed',
+    // a chapter comment's replies (2026-12-10, review C1: notes.ts stores each comment as its own entry of its section,
+    // its replies merging reply by reply)
+    'section.comments[].replies',
   ].sort());
 });
 

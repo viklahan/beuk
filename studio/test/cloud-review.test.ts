@@ -656,6 +656,10 @@ describe('Minor', () => {
     await bootCloud();
     cloudUi.confirm = async () => false;
     cm.api.openAuth();
+    /* openAuth focuses the e-mail field 60 ms later (a timer): wait for it, so the timer runs while this test's page
+       exists. Ended sooner, the file could tear the page down first and the timer threw "document is not defined". */
+    for (let i = 0; i < 50 && document.activeElement?.id !== 'authEmail'; i++) await tick(10);
+    expect(document.activeElement?.id).toBe('authEmail');
     cm.api.setAuthMode('register');
     (document.getElementById('authEmail') as HTMLInputElement).value = `m5-${Date.now()}@example.test`;
     (document.getElementById('authPassword') as HTMLInputElement).value = 'correct horse battery';

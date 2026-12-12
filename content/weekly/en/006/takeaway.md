@@ -4,8 +4,8 @@ section: Takeaway
 place: takeaway
 deck: Three instructions from the composing room
 ---
-Put launch effort into readers who already know you, your list and your series, since loyalty is the cushion the AI-dilution study points to.
+Search your name and book titles on Google; if an AI Overview gets you wrong, screenshot it with the date and the sources it links.
 
-Before you sign a publishing contract, ask what happens if your book is accused of AI use: what evidence counts, and how long you have to respond.
+If your ebook sells on Kindle in the US, open it on an updated Kindle or the iOS app, see whether “Read recap” appears, and check what the summary says.
 
-Ask your ebook distributor whether it will supply Libro.fm when ebooks launch this fall, and on what terms.
+Before choosing ACX exclusive distribution, decide whether you want the audiobook available to libraries and schools; that takes non-exclusive.

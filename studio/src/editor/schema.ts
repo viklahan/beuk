@@ -1,7 +1,7 @@
 import { Mark, Node, type AnyExtension, type Attributes } from '@tiptap/core';
 import type { MarkSpec, NodeSpec, DOMOutputSpec, Node as PMNode, Mark as PMMark } from '@tiptap/pm/model';
 import type { NodeView } from '@tiptap/pm/view';
-import { bookSchema, headingLevel, listMark } from '@book/editor/index.js';
+import { TRACKING_EM, TRACKING_STEPS, bookSchema, headingLevel, listMark, type TrackingStep } from '@book/editor/index.js';
 
 /* The TipTap editor's schema, GENERATED from Part B's bookSchema
    (src/book/editor/schema.ts) so the two cannot drift: the same node and
@@ -105,6 +105,17 @@ const MARK_DOM: Record<string, (mark: PMMark) => DOMOutputSpec> = {
   link: (m) => ['a', { href: safeHref(m.attrs.href), rel: 'noopener noreferrer nofollow', target: '_blank' }, 0],
   em: () => ['em', 0],
   strong: () => ['strong', 0],
+  // BEUK:supsubs — the elements the preview sets (inlineMd), each classed "wmark" here (the book CSS sizes sup.wmark and
+  // sub.wmark; the paste rules below know the editor's own by it)
+  s: () => ['s', { class: 'wmark' }, 0],
+  sup: () => ['sup', { class: 'wmark' }, 0],
+  sub: () => ['sub', { class: 'wmark' }, 0],
+  // BEUK:tracking — the span the preview sets (inlineMd: span.trk.trk-STEP), spaced here by its own em (the editor does
+  // not load the book's stylesheet); the class is what the paste rule below knows the editor's own by
+  tracking: (m) => {
+    const step = (TRACKING_STEPS as readonly string[]).includes(String(m.attrs.step)) ? (String(m.attrs.step) as TrackingStep) : 'wide';
+    return ['span', { class: 'trk trk-' + step, style: 'letter-spacing: ' + TRACKING_EM[step] + 'em' }, 0];
+  },
   footnoteRef: () => ['span', { class: 'ms-fnref' }, 0],
   rawInline: () => ['span', { class: 'ms-rawinline' }, 0],
 };
@@ -114,9 +125,16 @@ const NODE_PARSE: Record<string, { tag: string; preserveWhitespace?: 'full' }[]>
   paragraph: [{ tag: 'p' }],
   rawBlock: [{ tag: 'pre', preserveWhitespace: 'full' }],
 };
-const MARK_PARSE: Record<string, { tag: string }[]> = {
+const MARK_PARSE: Record<string, { tag: string; getAttrs?: (el: HTMLElement) => Record<string, string> | false }[]> = {
   em: [{ tag: 'em' }, { tag: 'i' }],
   strong: [{ tag: 'strong' }, { tag: 'b' }],
+  // BEUK:supsubs — the editor's own elements only (classed "wmark"): a cut or copy inside the editor pastes them back;
+  // a plain <s>, <sup> or <sub> from elsewhere stays plain text (R5)
+  s: [{ tag: 's.wmark' }],
+  sup: [{ tag: 'sup.wmark' }],
+  sub: [{ tag: 'sub.wmark' }],
+  // BEUK:tracking — a cut or copy of spaced words pastes them back spaced, with their step; any other span is plain text
+  tracking: [{ tag: 'span.trk', getAttrs: (el) => { const k = /\btrk-(tight|snug|open|wide|display)\b/.exec(el.className)?.[1]; return k ? { step: k } : false; } }],
 };
 
 /* A picture marker on the page (V on prod, 2026-12-01: the Frontispiece showed "s71fcgx3", its stored text being

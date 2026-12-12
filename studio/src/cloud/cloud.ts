@@ -163,19 +163,37 @@ function stateOfBook(c: Closure, book: Rec): State {
 }
 /** Run `fn` on the main closure with 1.0's state of the desk; the main closure's state is put back after. `display`:
  *  a read for showing or comparing only (a chapter not arrived in this tab is pending, never refused). */
-function onDesk<T>(fn: (c: Closure, st: State) => T, fallback: T, display = false): T {
+function onDesk<T>(fn: (c: Closure, st: State, book: Rec) => T, fallback: T, display = false): T {
   const c = closureIfLoaded();
   const book = deskBook(display);
   if (!c || !book) return fallback;
   const prev = c.getState();
   try {
-    return fn(c, stateOfBook(c, book));
+    return fn(c, stateOfBook(c, book), book);
   } finally {
     c.setState(prev);
   }
 }
 
-/** 1.0's serializeBook of the desk (cached for an unchanged book). */
+/* The Revision Studio's notes on a chapter, `comments` and `revisions` (found 2026-12-11): 1.0's serializeBook writes
+   each section through its normalizeSection, a fixed list of 1.0's fields, so the shelf's copy carried none of them and
+   opening that copy (another device, or this one's newer copy) gave the book back without them. They are put back into
+   the body here, on the same sections, exactly as the desk's book holds them (its export, the book format), and only
+   where a chapter has some: a book without notes sends exactly 1.0's body. History's one-chapter restore does the same
+   for the same cause (history.ts restoreSection). 1.0's normalizeSection itself is left as it is: the export bodies and
+   the box set read it too, and a writer's notes have no place in those. */
+const NOTE_FIELDS = ['comments', 'revisions'] as const;
+function withNotes(out: Rec, book: Rec): Rec {
+  const put = (to: unknown, from: unknown) => {
+    if (!isRec(to) || !isRec(from)) return;
+    for (const f of NOTE_FIELDS) if (Array.isArray(from[f]) && (from[f] as unknown[]).length) to[f] = structuredClone(from[f]);
+  };
+  const secs = new Map((Array.isArray(book.sections) ? book.sections : []).filter(isRec).map((s) => [s.id, s] as const));
+  if (Array.isArray(out.sections)) for (const s of out.sections) if (isRec(s)) put(s, secs.get(s.id));
+  return out;
+}
+
+/** 1.0's serializeBook of the desk (cached for an unchanged book), with the chapters' notes (withNotes). */
 let serCache: { key: unknown; ver: number; out: Rec; partial: boolean } | null = null;
 const versions = new WeakMap<Y.Doc, number>();
 const verOf = (y: Y.Doc) => versions.get(y) ?? 0;
@@ -201,7 +219,7 @@ export function deskSerialize(): Rec {
      serialization (that chapter pending, no content): it is never the shelf's copy, so 1.0 takes its "not the same"
      path instead of an unhandled throw — and nothing of it is ever uploaded. R42: that path's conflict notice waits for
      the chapter, and 1.0's compare then runs again on the whole book (raiseWhenWhole). */
-  const out = onDesk((c) => (ser ? ser(c) : {}), {} as Rec, display);
+  const out = onDesk((c, _st, book) => (ser ? withNotes(ser(c), book) : {}), {} as Rec, display);
   serCache = { key, ver, out, partial: display };
   return handOut(out, display);
 }
@@ -865,6 +883,8 @@ export function loadCloud(): Promise<CloudClosure> {
         shelfBusyEnd: (job: DeskJob | null) => job?.release(),
         // the print file storeMakePrintJob uploads: print's own code, on the open book's export state
         buildPrintHtml: () => printRun((pc) => (pc.vars.buildPrintHtml as () => string)()),
+        // BEUK:toclinks: the print-ready PDF's file, built with no Contents links whatever the switch says
+        buildPrintHtmlForPress: () => printRun((pc) => (pc.api.buildPrintHtmlForPress as () => string)()),
         preparePrintPress: () => printRun((pc) => pc.api.preparePrintPress()),
         printFilename: () => printRun((pc) => pc.api.printFilename()),
         Worker: PageWorker,
