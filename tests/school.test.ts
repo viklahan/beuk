@@ -251,7 +251,7 @@ test('Housekeeping self-checks: School content parses clean, the progress table 
   const config = testConfig();
   const ctx = buildCheckContext(db, config);
   const run = (id: string) => SELF_CHECK_CASES.find((c) => c.id === id)!.run!(ctx);
-  assert.match(await run('school.content.parses-clean'), /8 course\(s\), 56 lesson\(s\)/);
+  assert.match(await run('school.content.parses-clean'), /16 course\(s\), 119 lesson\(s\)/);
   assert.match(await run('school.schema.progress-table'), /0 lesson\(s\) marked done/);
   // No media on this server: reported as not configured, never as a pass.
   await assert.rejects(run('school.media.manifests-whole'), (e: unknown) => e instanceof NotConfigured);
@@ -260,7 +260,7 @@ test('Housekeeping self-checks: School content parses clean, the progress table 
   writeFileSync(path.join(dir, 'video.mp4'), 'x');
   writeFileSync(path.join(dir, 'step-1.jpg'), 'x');
   writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ video: { file: 'video.mp4', seconds: 60 }, shots: ['step-1.jpg'] }));
-  assert.match(await run('school.media.manifests-whole'), /1 of 56 lessons have video, 0 have audio/);
+  assert.match(await run('school.media.manifests-whole'), /1 of 119 lessons have video, 0 have audio/);
   // A manifest naming a screenshot that is not there fails the check.
   writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ video: { file: 'video.mp4', seconds: 60 }, shots: ['step-1.jpg', 'step-2.jpg'] }));
   await new Promise((r) => setTimeout(r, 20));
