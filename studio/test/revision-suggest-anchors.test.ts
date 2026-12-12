@@ -28,6 +28,7 @@ import { blockRelOf, contextAround, placeSuggestion, plainBetween, relOf, type Y
 import { stubLayout } from './caret-pair';
 import { SUGGEST_MODE_AVAILABLE, suggestModeAvailable } from '../src/revision/state';
 import { cleanupChapters, mountChapter, posOf, press, tick, type, type Chapter } from './suggest-harness';
+import { holeOnly } from './step-writer-harness';
 
 // the first placing's search, counted (Task 4: it runs only for a record flagged `place: 'search'` with no anchor
 // entry); every caller gets the real one
@@ -804,6 +805,31 @@ describe('ride.rc8-sentence-drag: the A line dragged past the suggested B line (
     expect(w.t2.ed.state.doc.child(1).textContent).toContain('B: "Stay here tonight," she whispered.A: "Go back home now," she said.');
     for (const t of [w.t1, w.t2]) expect(w.at(t, 's')).toBeNull();
     w.refusedInBoth('s'); // Task 4: neither drawn nor acceptable anywhere
+  });
+});
+
+/* Property two-tab seed 954479277, shrunk: the suggestion's entry made in tab 1 has not reached tab 2 when tab 2 drags
+   the A line past the suggested B line. Tab 2's ride re-points only the entries it holds; the binding keeps the
+   paragraph's common end ("she said."), whose items, the entry's, now read the A line's words; tab 1 rides no change
+   from Yjs. */
+describe('ride.concurrent-entry: tab 2 drags before the entry made in tab 1 reaches it (property seed 954479277)', () => {
+  const run = async () => {
+    const w = await twoTabs(OPT);
+    const held = (m: Msg) => m.label === '1>2';
+    await w.suggest('s', w.t1, nth(w.t1.ed, 'said', 1), nth(w.t1.ed, 'said', 1, 4), onB, [], held);
+    expect(readAnchor(w.t2.body, 's'), 'tab 2 has no entry yet').toBeUndefined();
+    dragA(w.t2.ed);
+    await tick();
+    expect(w.t2.ed.state.doc.child(1).textContent).toContain('said.A: "Go home now," she said.');
+    w.check('the drag, tab 2');
+    await w.drain('the drag, tab 2’s message first', held);
+    await w.drain('the entry released');
+    expect(w.t2.ed.state.doc.child(1).textContent).toBe(w.t1.ed.state.doc.child(1).textContent);
+  };
+  // red until Task 4 (step writer): observed 2026-12-11, "the drag, tab 2’s message first, message #1 (2>1): tab 1, s on
+  // its own words (in " B: \"Stay here tonight,\" she said.A: \"Go home now,\" she said."): expected false to be true"
+  it.fails('after every message, neither tab draws or accepts it on the A line (y-tiptap\'s diff path: red until Task 4 (step writer))', async () => {
+    await holeOnly(/: tab [12], s('s words| on its own words| gate| drawn| acceptable)/, run);
   });
 });
 
