@@ -280,6 +280,8 @@ export async function convertManuscriptToAgora(
 /** Debounced per-book store + mirror coordinator used by the Hocuspocus storage hooks. */
 export class DebouncedAgoraStore {
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
+  /** The state each waiting timer would store, so flushAll can store it instead of dropping it. */
+  private readonly queued = new Map<string, { bookId: string; docName: string; state: Uint8Array }>();
   private readonly pending = new Map<string, Promise<void>>();
 
   constructor(
@@ -297,23 +299,33 @@ export class DebouncedAgoraStore {
     const key = `${bookId}:${docName}`;
     const prev = this.timers.get(key);
     if (prev) clearTimeout(prev);
-    const timer = setTimeout(() => {
-      this.timers.delete(key);
-      const job = this.storeNow(bookId, docName, state).catch((err) => {
-        console.error('[agora] debounced store failed', { bookId, docName, err });
-      });
-      this.pending.set(key, job);
-      void job.finally(() => {
-        if (this.pending.get(key) === job) this.pending.delete(key);
-      });
-    }, this.debounceMs);
+    this.queued.set(key, { bookId, docName, state });
+    const timer = setTimeout(() => this.runQueued(key), this.debounceMs);
     timer.unref?.();
     this.timers.set(key, timer);
   }
 
+  private runQueued(key: string): void {
+    this.timers.delete(key);
+    const q = this.queued.get(key);
+    this.queued.delete(key);
+    if (!q) return;
+    const job = this.storeNow(q.bookId, q.docName, q.state).catch((err) => {
+      console.error('[agora] debounced store failed', { bookId: q.bookId, docName: q.docName, err });
+    });
+    this.pending.set(key, job);
+    void job.finally(() => {
+      if (this.pending.get(key) === job) this.pending.delete(key);
+    });
+  }
+
+  /** Stores every state still waiting for its timer (the drop cleared those timers and dropped their writes),
+   *  then waits for every store in flight. */
   async flushAll(): Promise<void> {
-    for (const timer of this.timers.values()) clearTimeout(timer);
-    this.timers.clear();
+    for (const [key, timer] of [...this.timers]) {
+      clearTimeout(timer);
+      this.runQueued(key);
+    }
     await Promise.allSettled([...this.pending.values()]);
   }
 }
