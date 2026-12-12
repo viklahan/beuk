@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type * as Y from 'yjs';
+import { Doc as YDoc, UndoManager as YUndoManager, XmlElement as YXmlElement, XmlText as YXmlText, type Text as YType } from 'yjs';
 import type { Editor } from '@tiptap/core';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { TextSelection } from '@tiptap/pm/state';
@@ -525,3 +526,145 @@ describe('step writer: a text-neutral edit', () => {
   });
 });
 
+
+/* Class D, minimised (2026-12-11; task-5-report.md "Class D investigation"). Root cause, OBSERVED in plain Yjs 13.6.33
+   (no editor): Y.UndoManager's popStackItem (node_modules/yjs/src/utils/UndoManager.js:75-88) undoes an insertion
+   whose characters were deleted and brought back by an earlier undo (a "redone" copy) by following followRedone from
+   the struct's first character and deleting the one item found there. When a later edit split that copy (a letter
+   typed or deleted inside it, or a move's insert), the rest of the copy is never deleted: the chapter does not come
+   back. This is "bug F" of the unmerged yjs PR #810. y-tiptap's diff often rewrites the span holding the copy with fresh
+   items (a move becomes one delete and one insert over the whole span), so the copy is replaced whole and the chain
+   ends on one unsplit item; the step writer keeps the copy and splits it. Both paths meet the hole when a single
+   letter is typed inside the copy. */
+describe('class D: undo through a split redone copy (open; root cause in Yjs)', () => {
+  const plainYjs = (second: (t: YType) => void): string => {
+    const d = new YDoc();
+    const t = d.getText('t');
+    t.insert(0, 'Dog a smiled said the and left.');
+    const um = new YUndoManager(t, { trackedOrigins: new Set(['w']), captureTimeout: Number.MAX_SAFE_INTEGER });
+    d.transact(() => t.insert(21, ' man l'), 'w'); // an insertion
+    um.stopCapturing();
+    d.transact(() => t.delete(7, 18), 'w'); // part of it deleted
+    um.undo(); // and brought back: a redone copy
+    d.transact(() => second(t), 'w'); // an edit that splits the copy
+    um.undo();
+    um.undo(); // the insertion undone: all of " man l" should go
+    return t.toString();
+  };
+  it.fails('plain Yjs: a move into the redone copy, undone, then the insertion undone: the text comes back', () => {
+    expect(plainYjs((t) => {
+      t.delete(5, 3);
+      t.insert(21, ' sm');
+    })).toBe('Dog a smiled said the and left.'); // observed: "Dog a smiled said then and left."
+  });
+  it.fails('plain Yjs: one letter typed inside the redone copy, undone, then the insertion undone: the text comes back', () => {
+    expect(plainYjs((t) => t.insert(23, 'x'))).toBe('Dog a smiled said the and left.'); // observed: "…said thean and left."
+  });
+  it('plain Yjs: the same edit just after the copy: the text comes back (the copy is not split)', () => {
+    expect(plainYjs((t) => t.insert(25, 'x'))).toBe('Dog a smiled said the and left.');
+  });
+
+  /** The 8 ops of run seed 3200130304 case 32, minimised (greedy, one op at a time), in one editor, then undo to the
+   *  bottom: the chapter text it ends with. */
+  const minimal = async (flag: boolean): Promise<{ text: string; orig: string }> => {
+    setStepWriterForTests(flag);
+    const c = mountChapter('[Said](https://example.com/said) man left said salt old.\n\nDog **a** smiled **said** the **and** left.');
+    await tick();
+    um(c).captureTimeout = Number.MAX_SAFE_INTEGER;
+    const orig = fragmentText(c.frag);
+    const ops: Op[] = [
+      { k: 'paste', at: 51, a: 4, b: 11 },
+      { k: 'emoji', at: 14 },
+      { k: 'stop' },
+      { k: 'selectType', from: 9, to: 12, ch: 'b' },
+      { k: 'dragIn', a: 38, b: 56, drop: 34 },
+      { k: 'undo' },
+      { k: 'dragIn', a: 38, b: 41, drop: 57 },
+      { k: 'dragIn', a: 63, b: 66, drop: 53 },
+    ];
+    for (const op of ops) {
+      apply(op, c.ed);
+      await tick();
+    }
+    for (let u = 0; stacks(c).undo > 0 && u < 50; u++) {
+      c.ed.commands.undo();
+      await tick();
+    }
+    const text = fragmentText(c.frag);
+    cleanupChapters();
+    return { text, orig };
+  };
+  it('the minimised case, writer off: undo to the bottom gives the chapter back', async () => {
+    wasFlag = setStepWriterForTests(null);
+    const r = await minimal(false);
+    expect(r.text).toBe(r.orig);
+  });
+  it.fails('the minimised case, writer on: undo to the bottom gives the chapter back (open: "the" comes back as "thane")', async () => {
+    wasFlag = setStepWriterForTests(null);
+    await holeOnly(/thane/, async () => {
+      const r = await minimal(true);
+      if (r.text !== r.orig) throw new Error('undo to the bottom left ' + JSON.stringify(r.text)); // vitest cuts long strings in its message
+    });
+  });
+});
+
+/* LEAD 1 (writer OFF, the shipped path): reproduced by the controller in a real browser on main a56cef59 (drag "led road
+   was" to "S|miled", pause, Backspace at paragraph 2's start, Ctrl+Z, select "d road " and type "m", Ctrl+Z twice →
+   "Smiled road wasd road wasmi grey."). The same Yjs path as class D: the drag's insertion is deleted with the
+   paragraph (the join), brought back by the undo as a redone copy, split by the select-and-type, and the last undo
+   deletes only the copy's first item (popStackItem, UndoManager.js:75-88). */
+describe('LEAD 1: undo after a drag, a join undone and a select-and-type (writer off; root cause in Yjs)', () => {
+  it.fails('plain Yjs: the paragraph deleted and restored, a delete inside the restored copy undone, the insertion undone: the text comes back', () => {
+    const d = new YDoc();
+    const f = d.getXmlFragment('body');
+    const p1 = new YXmlElement('paragraph');
+    const p2 = new YXmlElement('paragraph');
+    f.insert(0, [p1, p2]);
+    const t1 = new YXmlText();
+    const t2 = new YXmlText();
+    p1.insert(0, [t1]);
+    p2.insert(0, [t2]);
+    t1.insert(0, 'We road at.');
+    t2.insert(0, 'Smiled road was grey.');
+    const um = new YUndoManager(f, { trackedOrigins: new Set(['w']), captureTimeout: Number.MAX_SAFE_INTEGER });
+    d.transact(() => t2.insert(1, 'led road wasmi'), 'w'); // the drag's insertion, as y-tiptap's diff writes it
+    um.stopCapturing();
+    d.transact(() => f.delete(1, 1), 'w'); // the join's deletion of paragraph 2
+    um.undo();
+    d.transact(() => ((f.get(1) as YXmlElement).get(0) as YXmlText).delete(3, 7), 'w'); // inside the restored copy
+    um.undo();
+    um.undo();
+    expect((f.get(1) as YXmlElement).toString()).toBe('<paragraph>Smiled road was grey.</paragraph>'); // observed: "Sd road wasmimiled road was grey."
+  });
+  /* jsdom ends on a different wrong text from the browser's ("…**was**d road  **grey**." here): the ops are this harness's
+     encoding of the real keys and drag, and the pause is a stopCapturing, not 500 ms of wall clock. */
+  it.fails('the editor, writer off: the controller\'s browser sequence; undo to the bottom gives the chapter back', async () => {
+    wasFlag = setStepWriterForTests(null);
+    setStepWriterForTests(false);
+    await holeOnly(/\*\*was\*\*d road/, async () => {
+      const c = mountChapter('We road at.\n\nSmiled road **was** **grey**.');
+      await tick();
+      um(c).captureTimeout = Number.MAX_SAFE_INTEGER;
+      const orig = fragmentText(c.frag);
+      const ops: Op[] = [
+        { k: 'dragIn', a: 17, b: 29, drop: 15 }, // "led road was" to "S|miled"
+        { k: 'stop' }, // the pause
+        { k: 'backspace', at: 14 }, // at paragraph 2's start: the join
+        { k: 'undo' },
+        { k: 'stop' },
+        { k: 'selectType', from: 17, to: 24, ch: 'm' }, // "d road " in "Sle|d road |wasmi"
+      ];
+      for (const op of ops) {
+        apply(op, c.ed);
+        await tick();
+      }
+      for (let u = 0; stacks(c).undo > 0 && u < 50; u++) {
+        c.ed.commands.undo();
+        await tick();
+      }
+      const text = fragmentText(c.frag);
+      cleanupChapters();
+      if (text !== orig) throw new Error('undo to the bottom left ' + JSON.stringify(text)); // observed: "…**was**d road  **grey**."
+    });
+  });
+});
