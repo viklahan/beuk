@@ -10,6 +10,7 @@ import { useLocale } from '../i18n/LocaleProvider';
 import { sampleLoaded } from '../sample/sample';
 import { useToast } from '../shell/Toasts';
 import { tourInit, tourOnLangChange, type TourHost as Host } from './tour';
+import { isActiveAgoraDeskBook } from '../agora/state';
 
 /* Mounts 1.0's quick tour (tour.ts) once this device's book is known — 1.0
    runs tourInit after localInit has restored the book — and gives it what
@@ -92,6 +93,7 @@ export function TourHost({ onWrite }: { onWrite: () => void }) {
       },
       canWrite: () => !!document.querySelector('#manuscript.ms-editing'),
       loadSample: () => {
+        if (isActiveAgoraDeskBook()) return;
         // 1.0's loadSampleStory: the sample bar's own Load (its confirm, snapshot and replace)
         if (!sampleLoaded(live.current.bk.book?.ydoc ?? null)) document.getElementById('btnSampleStory')?.click();
       },

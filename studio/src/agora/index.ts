@@ -14,4 +14,5 @@ export { SyncLine } from './SyncLine';
 export { CircleDrawer } from './CircleDrawer';
 export { StartCircleDialog } from './StartCircleDialog';
 export { RemovalNoticeModal } from './RemovalNoticeModal';
-export { AgoraHost, getActiveAgoraController } from './AgoraHost';
+export { AgoraExportSection } from './AgoraExportSection';
+export { AgoraHost, AgoraModeStrip, getActiveAgoraController } from './AgoraHost';

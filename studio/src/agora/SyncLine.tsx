@@ -2,7 +2,8 @@
  * Agora Part 1 — Honest sync line for an open Agora book.
  *
  * Never claims "Saved to the circle" until the server explicitly acknowledges
- * storage. Surfaces connecting, live, offline-with-count, and removed states.
+ * storage. Surfaces connecting, live, offline-with-count, oversized-update
+ * warning, and removed states.
  */
 
 import { useLocale } from '../i18n/LocaleProvider';
@@ -21,8 +22,9 @@ export function SyncLine({ sync }: SyncLineProps) {
     t as (k: string, p?: Record<string, unknown>) => string,
   );
 
-  const iconName =
-    sync.state === 'saved'
+  const iconName = sync.oversizedError
+    ? 'TriangleAlert'
+    : sync.state === 'saved'
       ? 'CheckCircle2'
       : sync.state === 'offline'
         ? 'CloudOff'
@@ -39,8 +41,9 @@ export function SyncLine({ sync }: SyncLineProps) {
       role="status"
       aria-live="polite"
       aria-label={ariaLabel}
-      data-sync-state={sync.state}
+      data-sync-state={sync.oversizedError ? 'offline' : sync.state}
       data-unsynced={sync.unsyncedCount}
+      data-oversized={sync.oversizedError ? 'true' : undefined}
     >
       <Icon name={iconName} />
       <span>{label}</span>

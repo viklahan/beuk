@@ -18,8 +18,30 @@ import {
   type AgoraSyncState,
 } from './types';
 
+import type { SaveShelfResult } from './conversion';
+
+export interface AgoraHostActions {
+  saveShelfFirst: () => Promise<SaveShelfResult>;
+  refreshStatus: () => Promise<void>;
+  openDrawer: (initialPrompt?: 'close' | 'leave' | null) => void;
+}
+
+let hostActions: AgoraHostActions | null = null;
+
+export function registerAgoraActions(actions: AgoraHostActions | null): void {
+  hostActions = actions;
+}
+
+export function getAgoraActions(): AgoraHostActions | null {
+  return hostActions;
+}
+
 export interface AgoraRuntimeState {
   loaded: boolean;
+  /** True when the server answered /api/agora/status with 200 or 401 (false on 404 / AGORA_ENABLED=false). */
+  serverAvailable: boolean;
+  /** True when Agora is enabled on the server, but the visitor is signed out (401). */
+  authRequired: boolean;
   status: AgoraStatusResponse | null;
   books: AgoraBookSummary[];
   /** Currently open Agora book, if the desk holds an Agora book. */
@@ -46,10 +68,13 @@ const INITIAL_SYNC: AgoraSyncSnapshot = {
   lastSavedAt: null,
   serverAcked: false,
   errorMessage: null,
+  oversizedError: null,
 };
 
 let state: AgoraRuntimeState = {
   loaded: false,
+  serverAvailable: false,
+  authRequired: false,
   status: null,
   books: [],
   activeBook: null,
@@ -89,6 +114,8 @@ export function resetAgoraState(): void {
   knownAgoraBookIds.clear();
   state = {
     loaded: false,
+    serverAvailable: false,
+    authRequired: false,
     status: null,
     books: [],
     activeBook: null,
@@ -102,7 +129,26 @@ export function resetAgoraState(): void {
   emit();
 }
 
-export function setAgoraStatus(status: AgoraStatusResponse | null, books: AgoraBookSummary[] = []): void {
+export function setAgoraAuthRequired(): void {
+  knownAgoraManuscriptIds.clear();
+  knownAgoraBookIds.clear();
+  state = {
+    ...state,
+    loaded: true,
+    serverAvailable: true,
+    authRequired: true,
+    status: null,
+    books: [],
+    activeBook: null,
+  };
+  emit();
+}
+
+export function setAgoraStatus(
+  status: AgoraStatusResponse | null,
+  books: AgoraBookSummary[] = [],
+  serverAvailable = Boolean(status?.enabled),
+): void {
   knownAgoraManuscriptIds.clear();
   knownAgoraBookIds.clear();
   for (const b of books) {
@@ -112,10 +158,19 @@ export function setAgoraStatus(status: AgoraStatusResponse | null, books: AgoraB
   state = {
     ...state,
     loaded: true,
+    serverAvailable,
+    authRequired: false,
     status,
     books,
   };
   emit();
+}
+
+/** True when the Export -> Archiving and Sharing Agora section should be mounted. */
+export function isAgoraExportVisible(s: AgoraRuntimeState = state): boolean {
+  if (!s.serverAvailable) return false;
+  if (s.authRequired) return true;
+  return Boolean(s.status?.enabled && s.status?.allowed);
 }
 
 export function registerAgoraBookMapping(agoraBookId: string, manuscriptId: string): void {
@@ -140,8 +195,8 @@ export function setActiveAgoraBook(book: AgoraBookDetails | null): void {
 
 export function updateAgoraSync(patch: Partial<AgoraSyncSnapshot>): void {
   const next: AgoraSyncSnapshot = { ...state.sync, ...patch };
-  // Enforce honesty invariant: "saved" is ONLY permitted when explicitly server-acked.
-  if (next.state === 'saved' && !next.serverAcked) {
+  // Enforce honesty invariant: "saved" is ONLY permitted when explicitly server-acked and nothing oversized is waiting.
+  if (next.state === 'saved' && (!next.serverAcked || next.unsyncedCount > 0 || next.oversizedError)) {
     next.state = next.unsyncedCount > 0 ? 'offline' : 'connected';
   }
   state = { ...state, sync: next };
@@ -150,12 +205,19 @@ export function updateAgoraSync(patch: Partial<AgoraSyncSnapshot>): void {
 
 export function setAgoraSyncState(
   syncState: AgoraSyncState,
-  opts: { unsyncedCount?: number; serverAcked?: boolean; errorMessage?: string | null } = {},
+  opts: {
+    unsyncedCount?: number;
+    serverAcked?: boolean;
+    errorMessage?: string | null;
+    oversizedError?: string | null;
+  } = {},
 ): void {
   const serverAcked = opts.serverAcked ?? (syncState === 'saved');
   const unsyncedCount = opts.unsyncedCount ?? state.sync.unsyncedCount;
+  const oversizedError =
+    opts.oversizedError !== undefined ? opts.oversizedError : state.sync.oversizedError;
   const resolvedState: AgoraSyncState =
-    syncState === 'saved' && !serverAcked
+    syncState === 'saved' && (!serverAcked || unsyncedCount > 0 || Boolean(oversizedError))
       ? unsyncedCount > 0
         ? 'offline'
         : 'connected'
@@ -168,6 +230,7 @@ export function setAgoraSyncState(
       serverAcked,
       lastSavedAt: resolvedState === 'saved' ? Date.now() : state.sync.lastSavedAt,
       errorMessage: opts.errorMessage ?? null,
+      oversizedError,
     },
   };
   emit();
@@ -194,6 +257,7 @@ export function setBlockingRemoval(notice: AgoraRemovalNotice | null, unsyncedCo
           lastSavedAt: state.sync.lastSavedAt,
           serverAcked: false,
           errorMessage: notice.headline,
+          oversizedError: state.sync.oversizedError,
         }
       : state.sync,
   };

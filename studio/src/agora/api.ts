@@ -1,11 +1,12 @@
 /**
- * Agora Part 1 — Typed HTTP client matching the Part 1a server contract
- * in `src/agora/routes.ts`.
+ * Agora Part 1 — Typed HTTP client matching `src/agora/routes.ts` via the
+ * shared wire types in `@book/agoraWire.js`.
  */
 
 import type {
   AgoraBookDetails,
   AgoraBookSummary,
+  AgoraCloseCircleResponse,
   AgoraInviteCreated,
   AgoraRemovalNotice,
   AgoraRole,
@@ -97,6 +98,13 @@ export async function startAgoraCircle(
     headers: { 'If-Match': `"${revision}"` },
     body: JSON.stringify({ revision }),
   });
+}
+
+export async function closeAgoraCircle(bookId: string): Promise<AgoraCloseCircleResponse> {
+  return request<AgoraCloseCircleResponse>(
+    `/api/agora/books/${encodeURIComponent(bookId)}/close`,
+    { method: 'POST' },
+  );
 }
 
 export async function getAgoraBook(bookId: string): Promise<AgoraBookDetails> {

@@ -11,11 +11,13 @@
  *   unsynced solo edits, those solo edits are preserved as a SEPARATE solo
  *   book on device (never blindly merged into the circle, never dropped).
  * - Removing a book from a removed member's device wipes every
- *   `agora:<agoraBookId>*` IndexedDB database and calls ack-removal.
+ *   `agora:<agoraBookId>*` IndexedDB database, clears persisted pending
+ *   updates, and calls ack-removal.
  */
 
 import { ackAgoraRemoval, getAgoraBook, startAgoraCircle } from './api';
 import { registerAgoraBookMapping, setActiveAgoraBook, setBlockingRemoval } from './state';
+import { clearPersistedAgoraBookState } from './transport';
 import { agoraDeviceStorageKey, type AgoraBookDetails } from './types';
 
 export interface SaveShelfResult {
@@ -116,15 +118,13 @@ export function buildPreservedSoloCopy(
   };
 }
 
-/**
- * Deletes every local IndexedDB database belonging to `agora:<agoraBookId>`
- * (both spine and every chapter body), then acknowledges removal with the
- * server so the blocking notice is cleared permanently.
- */
-export async function wipeRemovedAgoraBookFromDevice(
+/** Delete all local `agora:<agoraBookId>*` IndexedDB databases & persisted pending state on device. */
+export async function wipeAgoraLocalDatabases(
   agoraBookId: string,
   knownSectionKeys: readonly string[] = [],
-): Promise<{ deletedDatabases: string[]; acknowledged: boolean }> {
+): Promise<string[]> {
+  clearPersistedAgoraBookState(agoraBookId);
+
   const prefix = agoraDeviceStorageKey(agoraBookId);
   const toDelete = new Set<string>([prefix]);
   for (const key of knownSectionKeys) {
@@ -163,6 +163,19 @@ export async function wipeRemovedAgoraBookFromDevice(
       });
     }
   }
+  return deletedDatabases;
+}
+
+/**
+ * Deletes every local IndexedDB database belonging to `agora:<agoraBookId>`
+ * (both spine and every chapter body), clears persisted pending updates,
+ * then acknowledges removal with the server so the blocking notice is cleared permanently.
+ */
+export async function wipeRemovedAgoraBookFromDevice(
+  agoraBookId: string,
+  knownSectionKeys: readonly string[] = [],
+): Promise<{ deletedDatabases: string[]; acknowledged: boolean }> {
+  const deletedDatabases = await wipeAgoraLocalDatabases(agoraBookId, knownSectionKeys);
 
   let acknowledged = false;
   try {

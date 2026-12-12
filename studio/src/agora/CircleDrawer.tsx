@@ -9,19 +9,21 @@
  * - Shows a clear read-only banner for viewers and paused/lapsed members.
  * - Owner can invite by email + role (`co_author` | `viewer`), view the
  *   one-time invite link with Copy button, revoke pending invites, change
- *   member roles, or remove a member with the exact required confirmation:
- *   "<Name> loses access now. Beuk removes the book from their devices the
- *   next time they open it. What they wrote stays in the book."
+ *   member roles, or remove a member with a labeled Remove button and
+ *   localized confirmation.
+ * - Owner can close the circle (returning the book to solo mode and notifying
+ *   all members).
  * - Displays the server's 25-member cap refusal verbatim.
  * - Non-owner members can leave the circle cleanly.
  */
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Dialog } from '../shell/Dialog';
 import { Icon } from '../shell/Icon';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useToast } from '../shell/Toasts';
 import {
+  closeAgoraCircle,
   createAgoraInvite,
   getAgoraBook,
   leaveAgoraCircle,
@@ -29,7 +31,7 @@ import {
   revokeAgoraInvite,
   updateAgoraMemberRole,
 } from './api';
-import { wipeRemovedAgoraBookFromDevice } from './conversion';
+import { wipeAgoraLocalDatabases, wipeRemovedAgoraBookFromDevice } from './conversion';
 import { setActiveAgoraBook } from './state';
 import {
   peerColorIndex,
@@ -48,10 +50,14 @@ export interface CircleDrawerProps {
   currentUserId: string | null;
   chapterTitleByKey?: (sectionKey: string) => string | null;
   knownSectionKeys?: readonly string[];
+  initialPrompt?: 'close' | 'leave' | null;
   onLeftCircle?: () => void;
+  onClosedCircle?: () => void;
 }
 
-function roleLabelKey(role: AgoraRole): 'agora.role.owner' | 'agora.role.co_author' | 'agora.role.viewer' {
+function roleLabelKey(
+  role: AgoraRole,
+): 'agora.role.owner' | 'agora.role.co_author' | 'agora.role.viewer' {
   if (role === 'owner') return 'agora.role.owner';
   if (role === 'viewer') return 'agora.role.viewer';
   return 'agora.role.co_author';
@@ -70,7 +76,9 @@ export function CircleDrawer({
   currentUserId,
   chapterTitleByKey,
   knownSectionKeys = [],
+  initialPrompt = null,
   onLeftCircle,
+  onClosedCircle,
 }: CircleDrawerProps) {
   const { t } = useLocale();
   const toast = useToast();
@@ -82,6 +90,24 @@ export function CircleDrawer({
   const [createdInvite, setCreatedInvite] = useState<AgoraInviteCreated | null>(null);
   const [confirmRemove, setConfirmRemove] = useState<AgoraMember | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      setConfirmRemove(null);
+      setConfirmLeave(false);
+      setConfirmClose(false);
+      setError(null);
+      return;
+    }
+    if (initialPrompt === 'close') {
+      setConfirmClose(true);
+      setConfirmLeave(false);
+    } else if (initialPrompt === 'leave') {
+      setConfirmLeave(true);
+      setConfirmClose(false);
+    }
+  }, [open, initialPrompt]);
 
   if (!book) return null;
 
@@ -116,10 +142,9 @@ export function CircleDrawer({
 
   const handleCopyInvite = async () => {
     if (!createdInvite) return;
-    const url =
-      createdInvite.inviteUrl.startsWith('http')
-        ? createdInvite.inviteUrl
-        : `${window.location.origin}${createdInvite.inviteUrl}`;
+    const url = createdInvite.inviteUrl.startsWith('http')
+      ? createdInvite.inviteUrl
+      : `${window.location.origin}${createdInvite.inviteUrl}`;
     try {
       await navigator.clipboard.writeText(url);
       toast(t('agora.inviteSend'), 'Check');
@@ -188,12 +213,34 @@ export function CircleDrawer({
     }
   };
 
+  const handleConfirmCloseCircle = async () => {
+    if (busy) return;
+    setError(null);
+    setBusy(true);
+    try {
+      await closeAgoraCircle(book.agoraBookId);
+      await wipeAgoraLocalDatabases(book.agoraBookId, knownSectionKeys);
+      setActiveAgoraBook(null);
+      setConfirmClose(false);
+      toast(t('agora.closeCircleSuccess'), 'Check');
+      onClose();
+      onClosedCircle?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const bookDisplayTitle = book.title || t('misc.untitledBook');
+
   return (
     <Dialog
       open={open}
       onClose={() => {
         setConfirmRemove(null);
         setConfirmLeave(false);
+        setConfirmClose(false);
         setError(null);
         onClose();
       }}
@@ -209,7 +256,7 @@ export function CircleDrawer({
             <span>{t('agora.circleDrawerTitle')}</span>
           </h2>
           <p className="agora-drawer-sub">
-            {book.title || t('misc.untitledBook')} · {t('agora.badgeCount', { n: book.members.length })}
+            {bookDisplayTitle} · {t('agora.badgeCount', { n: book.members.length })}
           </p>
         </div>
         <button type="button" className="tb-btn" aria-label={t('history.close')} onClick={onClose}>
@@ -245,6 +292,7 @@ export function CircleDrawer({
           {book.members.map((member) => {
             const livePeer = peerByUser.get(member.userId);
             const isSelf = currentUserId !== null && member.userId === currentUserId;
+            const memberDisplay = member.name || member.email;
             const liveChapter =
               livePeer?.chapterKey && chapterTitleByKey
                 ? chapterTitleByKey(livePeer.chapterKey)
@@ -262,7 +310,7 @@ export function CircleDrawer({
                   </span>
                   <div className="agora-member-meta">
                     <div className="agora-member-name">
-                      <span>{member.name || member.email}</span>
+                      <span>{memberDisplay}</span>
                       {(livePeer || isSelf) && (
                         <span className="agora-member-here">
                           · {liveChapter ? liveChapter : t('agora.status.connected')}
@@ -292,12 +340,13 @@ export function CircleDrawer({
                       </select>
                       <button
                         type="button"
-                        className="tb-btn"
-                        aria-label={`Remove ${member.name || member.email}`}
+                        className="tb-btn agora-remove-btn"
+                        aria-label={t('agora.removeMemberAria', { name: memberDisplay })}
                         disabled={busy}
                         onClick={() => setConfirmRemove(member)}
                       >
                         <Icon name="Trash2" />
+                        <span>{t('agora.removeMember')}</span>
                       </button>
                     </>
                   ) : (
@@ -328,7 +377,7 @@ export function CircleDrawer({
                 disabled={busy}
                 onClick={() => void handleConfirmRemove()}
               >
-                {t('history.delete')}
+                {t('agora.removeMember')}
               </button>
             </div>
           </div>
@@ -415,6 +464,7 @@ export function CircleDrawer({
                   <button
                     type="button"
                     className="tb-btn"
+                    aria-label={t('history.close')}
                     disabled={busy}
                     onClick={() => void handleRevokeInvite(inv.id)}
                   >
@@ -427,7 +477,45 @@ export function CircleDrawer({
         </div>
       )}
 
-      {!isOwner && (
+      {isOwner ? (
+        <div className="agora-section">
+          {!confirmClose ? (
+            <button
+              type="button"
+              className="tb-btn agora-close-circle-btn"
+              id="btnAgoraCloseCircle"
+              title={t('agora.closeCircleTitle')}
+              onClick={() => setConfirmClose(true)}
+            >
+              <Icon name="X" />
+              <span>{t('agora.closeCircle')}</span>
+            </button>
+          ) : (
+            <div className="agora-confirm-box" role="alertdialog" id="agoraCloseConfirmBox">
+              <p>{t('agora.closeCircleConfirm', { book: bookDisplayTitle })}</p>
+              <div className="agora-confirm-actions">
+                <button
+                  type="button"
+                  className="tb-btn"
+                  disabled={busy}
+                  onClick={() => setConfirmClose(false)}
+                >
+                  {t('set.cancel')}
+                </button>
+                <button
+                  type="button"
+                  className="tb-btn primary"
+                  id="btnAgoraConfirmClose"
+                  disabled={busy}
+                  onClick={() => void handleConfirmCloseCircle()}
+                >
+                  {t('agora.closeCircle')}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      ) : (
         <div className="agora-section">
           {!confirmLeave ? (
             <button
@@ -441,7 +529,7 @@ export function CircleDrawer({
             </button>
           ) : (
             <div className="agora-confirm-box" role="alertdialog" id="agoraLeaveConfirmBox">
-              <p>{t('agora.leaveConfirm', { book: book.title || t('misc.untitledBook') })}</p>
+              <p>{t('agora.leaveConfirm', { book: bookDisplayTitle })}</p>
               <div className="agora-confirm-actions">
                 <button
                   type="button"

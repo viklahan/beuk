@@ -4,22 +4,32 @@
  * Design invariants:
  * - ONE shared WebSocket to `/agora` carries the spine (`book/<id>/spine`)
  *   and every chapter body (`book/<id>/sec/<sectionKey>`), matching the
- *   Hocuspocus v4 multiplexed protocol and Part 1a server (`src/agora/hocuspocus.ts`).
+ *   Part 1 server protocol (`src/agora/wsServer.ts`, `src/agora/hub.ts`, and
+ *   shared wire types in `src/book/agoraWire.ts`).
  * - Every remote Yjs update passes through `applyRemoteUpdate(doc, bytes, origin)`
  *   so client-side Keystroke Rescue + CaretKeeper run on every remote change.
  * - Local persistence uses `agora:<agoraBookId>` (and `agora:<agoraBookId>~<key>`),
  *   never rewriting `meta.bookId`.
+ * - Pending unsynced updates are persisted alongside the book so the unsynced
+ *   counter survives a page reload and is never reset to 0 before server ack.
+ * - Updates larger than `MAX_WS_UPDATE_BYTES` (4 MB) are NEVER silently dropped:
+ *   they remain counted as unsynced and surface a clear oversized warning until
+ *   cleared or synced.
  * - Honest sync line: `"Saved to the circle"` is set ONLY after an explicit
- *   server acknowledgement (`stored` / `sync_ack`), NEVER on a local write or
- *   local IndexedDB commit.
+ *   server acknowledgement (`stored`) when no unsynced or oversized updates
+ *   remain — NEVER on a local write or local IndexedDB commit.
+ * - Initial spine hydration replaces solo-clock section keys cleanly with the
+ *   server's canonical spine so converting a solo book never doubles chapters.
  * - Pictures in Agora books are fetched on demand by SHA-256 and uploaded to
- *   the owner's picture store; client-side picture deletion (`collectBlobs`)
- *   does not run for Agora books (the server's 30-day sweep owns cleanup).
+ *   the owner's picture store; the `blobs` map is never pushed over the socket,
+ *   and client-side picture deletion (`collectBlobs`) does not run for Agora
+ *   books (the server's 30-day sweep owns cleanup).
  */
 
 import * as Y from 'yjs';
 import { IndexeddbPersistence } from 'y-indexeddb';
 import {
+  BLOB_MARKS,
   BLOB_ORIGIN,
   BLOBS,
   META,
@@ -27,10 +37,13 @@ import {
   attachBody,
   bodyDoc,
   bodyEntries,
+  detachBody,
   fromStored,
   isPicRef,
   observeSections,
   onBodyAttached,
+  removeSection,
+  sectionByKey,
   sectionHasBody,
   sectionKeys,
 } from '@book/editor/index.js';
@@ -47,38 +60,206 @@ import {
   agoraDeviceStorageKey,
   peerColorIndex,
   type AgoraPeerPresence,
+  type AgoraReadOnlyReason,
   type AgoraRemovalNotice,
   type AgoraRole,
   type AgoraSyncSnapshot,
+  type AgoraWireMessage,
 } from './types';
+
+export type { AgoraWireMessage } from './types';
 
 export const AGORA_REMOTE_ORIGIN = 'agora-remote';
 export const AGORA_PICTURE_ORIGIN = BLOB_ORIGIN;
 
-export interface AgoraWireMessage {
-  type:
-    | 'auth'
-    | 'sync_step_1'
-    | 'sync_step_2'
-    | 'update'
-    | 'stored'
-    | 'awareness'
-    | 'status'
-    | 'removed'
-    | 'error';
-  documentName: string;
-  /** Base64-encoded Yjs update or state vector. */
-  payload?: string;
-  /** Monotonic sequence id for explicit server storage acknowledgements. */
-  seq?: number;
-  /** Awareness payload. */
-  awareness?: Partial<AgoraPeerPresence> & { offline?: boolean };
-  /** Plan / permission update pushed by server mid-session. */
-  readOnly?: boolean;
-  readOnlyReason?: 'viewer' | 'plan_lapsed' | null;
-  removal?: AgoraRemovalNotice;
-  code?: string;
-  message?: string;
+/** Maximum single Yjs update payload pushed over the WebSocket (4 MiB). */
+export const MAX_WS_UPDATE_BYTES = 4 * 1024 * 1024;
+
+export interface AgoraStorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+interface PersistedPendingEntry {
+  docName: string;
+  seq: number;
+  oversized?: boolean;
+}
+
+function pendingStorageKey(agoraBookId: string): string {
+  return `beuk.agora.pending.${agoraBookId}`;
+}
+
+function hydratedStorageKey(agoraBookId: string): string {
+  return `beuk.agora.hydrated.${agoraBookId}`;
+}
+
+function spineExcludedSvStorageKey(agoraBookId: string): string {
+  return `beuk.agora.spineSv.${agoraBookId}`;
+}
+
+function loadSpineExcludedSv(
+  agoraBookId: string,
+  storage: AgoraStorageLike | null,
+): Map<number, number> {
+  if (!storage) return new Map();
+  try {
+    const raw = storage.getItem(spineExcludedSvStorageKey(agoraBookId));
+    if (!raw) return new Map();
+    return Y.decodeStateVector(base64ToBytes(raw));
+  } catch {
+    return new Map();
+  }
+}
+
+function saveSpineExcludedSv(
+  agoraBookId: string,
+  storage: AgoraStorageLike | null,
+  sv: Map<number, number>,
+): void {
+  if (!storage) return;
+  try {
+    if (sv.size === 0) {
+      storage.removeItem(spineExcludedSvStorageKey(agoraBookId));
+    } else {
+      storage.setItem(
+        spineExcludedSvStorageKey(agoraBookId),
+        bytesToBase64(Y.encodeStateVector(sv)),
+      );
+    }
+  } catch {
+    /* ignore storage quota failures */
+  }
+}
+
+function mergeStateVectorMaps(
+  base: Map<number, number>,
+  extra: Map<number, number>,
+): Map<number, number> {
+  const out = new Map<number, number>(base);
+  for (const [client, clock] of extra) {
+    const cur = out.get(client) ?? 0;
+    if (clock > cur) out.set(client, clock);
+  }
+  return out;
+}
+
+function loadHydratedCanonicalKeys(
+  agoraBookId: string,
+  storage: AgoraStorageLike | null,
+): string[] {
+  if (!storage) return [];
+  try {
+    const raw = storage.getItem(hydratedStorageKey(agoraBookId));
+    if (!raw || raw === '1') return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((k): k is string => typeof k === 'string' && k.length > 0);
+  } catch {
+    return [];
+  }
+}
+
+function saveHydratedCanonicalKeys(
+  agoraBookId: string,
+  storage: AgoraStorageLike | null,
+  keys: readonly string[],
+): void {
+  if (!storage || keys.length === 0) return;
+  try {
+    storage.setItem(hydratedStorageKey(agoraBookId), JSON.stringify(keys.slice(0, 16)));
+  } catch {
+    /* ignore */
+  }
+}
+
+function sectionIdOf(doc: Y.Doc, key: string): string | null {
+  const sec = sectionByKey(doc, key);
+  if (sec instanceof Y.Map) {
+    const id = sec.get('id');
+    return typeof id === 'string' && id.length > 0 ? id : null;
+  }
+  if (sec && typeof sec === 'object' && 'id' in sec) {
+    const id = (sec as { id?: unknown }).id;
+    return typeof id === 'string' && id.length > 0 ? id : null;
+  }
+  return null;
+}
+
+function resolveStorage(explicit?: AgoraStorageLike | null): AgoraStorageLike | null {
+  if (explicit !== undefined) return explicit;
+  if (typeof localStorage !== 'undefined') return localStorage;
+  return null;
+}
+
+function loadPendingEntries(
+  agoraBookId: string,
+  storage: AgoraStorageLike | null,
+): PersistedPendingEntry[] {
+  if (!storage) return [];
+  try {
+    const raw = storage.getItem(pendingStorageKey(agoraBookId));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (item): item is PersistedPendingEntry =>
+          Boolean(item) &&
+          typeof item === 'object' &&
+          typeof (item as PersistedPendingEntry).docName === 'string' &&
+          typeof (item as PersistedPendingEntry).seq === 'number',
+      )
+      .map((item) => ({
+        docName: item.docName,
+        seq: item.seq,
+        ...(item.oversized ? { oversized: true } : {}),
+      }));
+  } catch {
+    return [];
+  }
+}
+
+function savePendingEntries(
+  agoraBookId: string,
+  storage: AgoraStorageLike | null,
+  entries: readonly PersistedPendingEntry[],
+): void {
+  if (!storage) return;
+  try {
+    if (entries.length === 0) {
+      storage.removeItem(pendingStorageKey(agoraBookId));
+    } else {
+      storage.setItem(pendingStorageKey(agoraBookId), JSON.stringify(entries));
+    }
+  } catch {
+    /* ignore storage quota failures */
+  }
+}
+
+/** Reads persisted unsynced edit count for an Agora book across reloads. */
+export function readPersistedUnsyncedCount(
+  agoraBookId: string,
+  storage?: AgoraStorageLike | null,
+): number {
+  return loadPendingEntries(agoraBookId, resolveStorage(storage)).length;
+}
+
+/** Clears all persisted pending-update and hydration state for an Agora book. */
+export function clearPersistedAgoraBookState(
+  agoraBookId: string,
+  storage?: AgoraStorageLike | null,
+): void {
+  const s = resolveStorage(storage);
+  if (!s) return;
+  try {
+    s.removeItem(pendingStorageKey(agoraBookId));
+    s.removeItem(hydratedStorageKey(agoraBookId));
+    s.removeItem(spineExcludedSvStorageKey(agoraBookId));
+  } catch {
+    /* ignore */
+  }
 }
 
 export interface AgoraSocketLike {
@@ -104,9 +285,11 @@ export interface AgoraTransportOptions {
   socketFactory?: AgoraSocketFactory;
   /** Disable IndexedDB in headless unit tests if desired. */
   persistLocal?: boolean;
+  /** Injectable key/value storage for persisted pending queue & hydration flag (defaults to localStorage). */
+  storage?: AgoraStorageLike | null;
   onPresenceChange?: (peers: AgoraPeerPresence[]) => void;
   onRemoved?: (notice: AgoraRemovalNotice | null, unsyncedCount: number) => void;
-  onReadOnlyChange?: (readOnly: boolean, reason: 'viewer' | 'plan_lapsed' | null) => void;
+  onReadOnlyChange?: (readOnly: boolean, reason: AgoraReadOnlyReason) => void;
 }
 
 function bytesToBase64(bytes: Uint8Array): string {
@@ -124,6 +307,8 @@ function base64ToBytes(b64: string): Uint8Array {
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return out;
 }
+
+const EMPTY_STATE_VECTOR = Y.encodeStateVector(new Y.Doc());
 
 export function agoraSpineDocName(agoraBookId: string): string {
   return `book/${agoraBookId}/spine`;
@@ -149,22 +334,26 @@ interface TrackedDoc {
 
 /**
  * Coordinates one multiplexed WebSocket, spine + chapter Y.Docs, local
- * `agora:<id>` IndexedDB persistence, honest server-acked sync state,
- * live peer awareness, and picture proxy syncing.
+ * `agora:<id>` IndexedDB persistence, persisted pending-update tracking,
+ * honest server-acked sync state, live peer awareness, and picture proxy syncing.
  */
 export class AgoraSyncController {
   readonly agoraBookId: string;
   readonly spine: Y.Doc;
   private readonly opts: AgoraTransportOptions;
+  private readonly storage: AgoraStorageLike | null;
   private readonly tracked = new Map<string, TrackedDoc>();
   private readonly peers = new Map<string, AgoraPeerPresence>();
-  private readonly pendingSeqs = new Set<number>();
   private readonly fetchedPictures = new Set<string>();
   private readonly uploadedPictures = new Set<string>();
 
+  private pendingEntries: PersistedPendingEntry[] = [];
+  private spineExcludedSv: Map<number, number> = new Map();
   private socket: AgoraSocketLike | null = null;
   private seq = 0;
   private unsyncedCount = 0;
+  private oversizedError: string | null = null;
+  private spineHydrated = false;
   private destroyed = false;
   private removed = false;
   private readOnly: boolean;
@@ -183,29 +372,83 @@ export class AgoraSyncController {
     this.agoraBookId = opts.agoraBookId;
     this.spine = opts.spine;
     this.readOnly = opts.readOnly;
+    this.storage = resolveStorage(opts.storage);
+
+    this.pendingEntries = loadPendingEntries(this.agoraBookId, this.storage);
+    for (const entry of this.pendingEntries) {
+      if (entry.seq > this.seq) this.seq = entry.seq;
+    }
+    this.syncCountersFromPending();
+
+    // A spine is already hydrated ONLY if THIS Y.Doc already holds at least one
+    // canonical server section key from an earlier hydration. A freshly imported
+    // solo Y.Doc (e.g. second tab opening ?book=&agora= via cloudOpenBook) mints
+    // brand-new random 12-char keys and MUST hydrate cleanly from the server so
+    // solo-clock and server-clock sections never double up.
+    this.spineExcludedSv = loadSpineExcludedSv(this.agoraBookId, this.storage);
+    const storedCanonicalKeys = loadHydratedCanonicalKeys(this.agoraBookId, this.storage);
+    const localKeys = new Set(sectionKeys(this.spine));
+    this.spineHydrated =
+      storedCanonicalKeys.length > 0 &&
+      localKeys.size > 0 &&
+      storedCanonicalKeys.some((k) => localKeys.has(k));
+  }
+
+  private syncCountersFromPending(): void {
+    this.unsyncedCount = this.pendingEntries.length;
+    const hasOversized = this.pendingEntries.some((e) => e.oversized === true);
+    this.oversizedError = hasOversized ? 'oversized' : null;
+  }
+
+  private persistPending(): void {
+    this.syncCountersFromPending();
+    savePendingEntries(this.agoraBookId, this.storage, this.pendingEntries);
+  }
+
+  private markSpineHydrated(canonicalKeys: readonly string[]): void {
+    this.spineHydrated = true;
+    saveHydratedCanonicalKeys(this.agoraBookId, this.storage, canonicalKeys);
+  }
+
+  private enableDocPersistence(docName: string): void {
+    const entry = this.tracked.get(docName);
+    if (!entry || entry.persistence !== null) return;
+    const persistLocal = this.opts.persistLocal !== false && typeof indexedDB !== 'undefined';
+    if (!persistLocal) return;
+    const baseKey = agoraDeviceStorageKey(this.agoraBookId);
+    const dbName = entry.sectionKey ? `${baseKey}~${entry.sectionKey}` : baseKey;
+    entry.persistence = new IndexeddbPersistence(dbName, entry.doc);
   }
 
   /** Starts local persistence, attaches spine & bodies, and opens the socket. */
   start(): void {
     if (this.destroyed) return;
     const spineName = agoraSpineDocName(this.agoraBookId);
-    this.attachDoc(spineName, null, this.spine);
+    // Never attach IndexedDB persistence to an unhydrated solo spine before
+    // canonical hydration completes, or y-indexeddb would merge stored server
+    // keys directly on top of solo-clock keys and double every page.
+    this.attachDoc(spineName, null, this.spine, this.spineHydrated);
 
-    for (const [key, doc] of bodyEntries(this.spine)) {
-      this.attachDoc(agoraSectionDocName(this.agoraBookId, key), key, doc);
+    if (this.spineHydrated) {
+      for (const [key, doc] of bodyEntries(this.spine)) {
+        this.attachDoc(agoraSectionDocName(this.agoraBookId, key), key, doc, true);
+      }
+      this.ensureSectionDocs();
     }
 
     this.offBodyAttach = onBodyAttached(this.spine, (key, doc) => {
+      if (!this.spineHydrated) return;
       const name = agoraSectionDocName(this.agoraBookId, key);
       this.attachDoc(name, key, doc);
       this.sendSyncStep1(name, doc);
     });
 
     this.offSections = observeSections(this.spine, () => {
-      this.ensureSectionDocs();
+      if (this.spineHydrated) {
+        this.ensureSectionDocs();
+      }
       void this.reconcilePictures();
     });
-    this.ensureSectionDocs();
     void this.reconcilePictures();
 
     if (typeof window !== 'undefined') {
@@ -217,6 +460,7 @@ export class AgoraSyncController {
           setAgoraSyncState('offline', {
             unsyncedCount: this.unsyncedCount,
             serverAcked: false,
+            oversizedError: this.oversizedError,
           });
         }
       };
@@ -245,21 +489,67 @@ export class AgoraSyncController {
     }
   }
 
-  private attachDoc(docName: string, sectionKey: string | null, doc: Y.Doc): void {
+  private untrackDoc(docName: string): void {
+    const entry = this.tracked.get(docName);
+    if (!entry) return;
+    entry.offUpdate();
+    if (entry.persistence) {
+      void entry.persistence.destroy().catch(() => undefined);
+    }
+    this.tracked.delete(docName);
+  }
+
+  private isBlobsOnlyTransaction(doc: Y.Doc, tr: Y.Transaction | undefined): boolean {
+    if (!tr || !tr.changed || tr.changed.size === 0) return false;
+    const blobsMap = doc.share.get(BLOBS);
+    const marksMap = doc.share.get(BLOB_MARKS);
+    for (const changedType of tr.changed.keys()) {
+      if (changedType !== blobsMap && changedType !== marksMap) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private attachDoc(
+    docName: string,
+    sectionKey: string | null,
+    doc: Y.Doc,
+    enablePersistence = true,
+  ): void {
     if (this.tracked.has(docName)) return;
 
-    const persistLocal = this.opts.persistLocal !== false && typeof indexedDB !== 'undefined';
+    const persistLocal =
+      enablePersistence && this.opts.persistLocal !== false && typeof indexedDB !== 'undefined';
     const baseKey = agoraDeviceStorageKey(this.agoraBookId);
     const dbName = sectionKey ? `${baseKey}~${sectionKey}` : baseKey;
-    const persistence = persistLocal ? new IndexeddbPersistence(dbName, doc) : null;
+    const initialPersistence = persistLocal ? new IndexeddbPersistence(dbName, doc) : null;
 
-    const onUpdate = (update: Uint8Array, origin: unknown) => {
+    const entry: TrackedDoc = {
+      docName,
+      sectionKey,
+      doc,
+      persistence: initialPersistence,
+      offUpdate: () => undefined,
+    };
+
+    const onUpdate = (update: Uint8Array, origin: unknown, _doc: Y.Doc, tr?: Y.Transaction) => {
       if (this.destroyed || this.removed) return;
-      // Ignore remote updates and local IndexedDB hydration; only real local edits count.
+      // Ignore remote updates, local IndexedDB hydration, and picture blob-store writes.
+      const isPictureOrBlobWrite =
+        origin === AGORA_PICTURE_ORIGIN || (sectionKey === null && this.isBlobsOnlyTransaction(doc, tr));
+      if (isPictureOrBlobWrite && sectionKey === null && tr?.afterState) {
+        const hasPendingSpine = this.pendingEntries.some((e) => e.docName === docName && !e.oversized);
+        if (!hasPendingSpine) {
+          this.spineExcludedSv = mergeStateVectorMaps(this.spineExcludedSv, tr.afterState);
+          saveSpineExcludedSv(this.agoraBookId, this.storage, this.spineExcludedSv);
+        }
+        return;
+      }
       if (
         origin === AGORA_REMOTE_ORIGIN ||
-        (persistence !== null && origin === persistence) ||
-        origin === AGORA_PICTURE_ORIGIN
+        (entry.persistence !== null && origin === entry.persistence) ||
+        isPictureOrBlobWrite
       ) {
         return;
       }
@@ -268,9 +558,22 @@ export class AgoraSyncController {
         return;
       }
 
-      this.unsyncedCount += 1;
       const nextSeq = ++this.seq;
-      this.pendingSeqs.add(nextSeq);
+      if (update.byteLength > MAX_WS_UPDATE_BYTES) {
+        // Never silently drop oversized updates: persist as unsynced & surface a clear warning.
+        this.pendingEntries.push({ docName, seq: nextSeq, oversized: true });
+        this.persistPending();
+        updateAgoraSync({
+          state: this.isSocketOpen() ? 'connected' : 'offline',
+          unsyncedCount: this.unsyncedCount,
+          serverAcked: false,
+          oversizedError: this.oversizedError,
+        });
+        return;
+      }
+
+      this.pendingEntries.push({ docName, seq: nextSeq });
+      this.persistPending();
 
       if (this.isSocketOpen()) {
         // Sent to server, but NOT yet "Saved to the circle" until server acks!
@@ -278,6 +581,7 @@ export class AgoraSyncController {
           state: 'connected',
           unsyncedCount: this.unsyncedCount,
           serverAcked: false,
+          oversizedError: this.oversizedError,
         });
         this.sendMessage({
           type: 'update',
@@ -289,6 +593,7 @@ export class AgoraSyncController {
         setAgoraSyncState('offline', {
           unsyncedCount: this.unsyncedCount,
           serverAcked: false,
+          oversizedError: this.oversizedError,
         });
       }
 
@@ -297,14 +602,9 @@ export class AgoraSyncController {
       }
     };
 
+    entry.offUpdate = () => doc.off('update', onUpdate);
     doc.on('update', onUpdate);
-    this.tracked.set(docName, {
-      docName,
-      sectionKey,
-      doc,
-      persistence,
-      offUpdate: () => doc.off('update', onUpdate),
-    });
+    this.tracked.set(docName, entry);
   }
 
   private isSocketOpen(): boolean {
@@ -320,13 +620,41 @@ export class AgoraSyncController {
     }
   }
 
-  private sendSyncStep1(docName: string, doc: Y.Doc): void {
+  private sendSyncStep1(docName: string, doc: Y.Doc, empty = false): void {
     if (!this.isSocketOpen()) return;
-    const sv = Y.encodeStateVector(doc);
+    const sv = empty ? EMPTY_STATE_VECTOR : Y.encodeStateVector(doc);
     this.sendMessage({
       type: 'sync_step_1',
       documentName: docName,
       payload: bytesToBase64(sv),
+    });
+  }
+
+  private sendFullOrDiffUpdate(
+    docName: string,
+    payloadBytes: Uint8Array,
+    type: 'update' | 'sync_step_2',
+  ): void {
+    const seq = ++this.seq;
+    if (payloadBytes.byteLength > MAX_WS_UPDATE_BYTES) {
+      this.pendingEntries.push({ docName, seq, oversized: true });
+      this.persistPending();
+      updateAgoraSync({
+        state: this.isSocketOpen() ? 'connected' : 'offline',
+        unsyncedCount: this.unsyncedCount,
+        serverAcked: false,
+        oversizedError: this.oversizedError,
+      });
+      return;
+    }
+
+    this.pendingEntries.push({ docName, seq });
+    this.persistPending();
+    this.sendMessage({
+      type,
+      documentName: docName,
+      payload: bytesToBase64(payloadBytes),
+      seq,
     });
   }
 
@@ -344,6 +672,7 @@ export class AgoraSyncController {
     setAgoraSyncState(this.unsyncedCount > 0 ? 'offline' : 'connecting', {
       unsyncedCount: this.unsyncedCount,
       serverAcked: false,
+      oversizedError: this.oversizedError,
     });
 
     const url = this.opts.wsUrl ?? defaultAgoraWsUrl();
@@ -366,37 +695,39 @@ export class AgoraSyncController {
       setAgoraSyncState('connected', {
         unsyncedCount: this.unsyncedCount,
         serverAcked: false,
+        oversizedError: this.oversizedError,
       });
 
-      // Reconnect order: spine first, then every chapter body, then flush unsynced state.
       const spineName = agoraSpineDocName(this.agoraBookId);
       const spineTracked = this.tracked.get(spineName);
+
+      if (!this.spineHydrated) {
+        // First connection for this book on this device: request the server's
+        // canonical spine cleanly so solo-clock section keys never double up.
+        if (spineTracked) {
+          this.sendSyncStep1(spineTracked.docName, spineTracked.doc, true);
+        }
+        this.broadcastLocalPresence();
+        return;
+      }
+
+      // Reconnect order (already hydrated): spine first, then every chapter body.
+      const hadUnsynced = this.pendingEntries.some((e) => !e.oversized);
       if (spineTracked) {
         this.sendSyncStep1(spineTracked.docName, spineTracked.doc);
-        if (!this.readOnly && this.unsyncedCount > 0) {
-          const seq = ++this.seq;
-          this.pendingSeqs.add(seq);
-          this.sendMessage({
-            type: 'update',
-            documentName: spineTracked.docName,
-            payload: bytesToBase64(Y.encodeStateAsUpdate(spineTracked.doc)),
-            seq,
-          });
+        if (!this.readOnly && hadUnsynced) {
+          const spineDiff = this.encodeDocDiffForServer(spineTracked, null);
+          if (spineDiff.byteLength > 2) {
+            this.sendFullOrDiffUpdate(spineTracked.docName, spineDiff, 'update');
+          }
         }
       }
 
       for (const entry of this.tracked.values()) {
         if (entry.docName === spineName) continue;
         this.sendSyncStep1(entry.docName, entry.doc);
-        if (!this.readOnly && this.unsyncedCount > 0) {
-          const seq = ++this.seq;
-          this.pendingSeqs.add(seq);
-          this.sendMessage({
-            type: 'update',
-            documentName: entry.docName,
-            payload: bytesToBase64(Y.encodeStateAsUpdate(entry.doc)),
-            seq,
-          });
+        if (!this.readOnly && hadUnsynced) {
+          this.sendFullOrDiffUpdate(entry.docName, Y.encodeStateAsUpdate(entry.doc), 'update');
         }
       }
 
@@ -419,6 +750,7 @@ export class AgoraSyncController {
       setAgoraSyncState('offline', {
         unsyncedCount: this.unsyncedCount,
         serverAcked: false,
+        oversizedError: this.oversizedError,
       });
       this.scheduleReconnect();
     };
@@ -436,6 +768,81 @@ export class AgoraSyncController {
       this.reconnectTimer = null;
       this.connect();
     }, delay);
+  }
+
+  /** Replaces pre-hydration solo-clock sections with the canonical server spine. */
+  private hydrateInitialSpine(serverBytes: Uint8Array): void {
+    const existingKeys = sectionKeys(this.spine);
+    let serverKeys: string[] = [];
+    const serverSectionIds = new Set<string>();
+    try {
+      const probe = new Y.Doc();
+      Y.applyUpdate(probe, serverBytes);
+      serverKeys = sectionKeys(probe);
+      for (const sk of serverKeys) {
+        const sid = sectionIdOf(probe, sk);
+        if (sid) serverSectionIds.add(sid);
+      }
+      probe.destroy();
+    } catch {
+      serverKeys = [];
+    }
+
+    if (existingKeys.length > 0 && serverKeys.length > 0) {
+      const serverKeySet = new Set(serverKeys);
+      const hasAnyCanonicalKey = existingKeys.some((k) => serverKeySet.has(k));
+      const keysToRemove = hasAnyCanonicalKey
+        ? existingKeys.filter((k) => {
+            if (serverKeySet.has(k)) return false;
+            const localId = sectionIdOf(this.spine, k);
+            return localId !== null && serverSectionIds.has(localId);
+          })
+        : existingKeys;
+
+      if (keysToRemove.length > 0) {
+        this.spine.transact(() => {
+          for (const oldKey of keysToRemove) {
+            removeSection(this.spine, oldKey);
+            detachBody(this.spine, oldKey);
+            this.untrackDoc(agoraSectionDocName(this.agoraBookId, oldKey));
+          }
+        }, AGORA_REMOTE_ORIGIN);
+      }
+    }
+
+    applyRemoteUpdate(this.spine, serverBytes, AGORA_REMOTE_ORIGIN);
+    // Record the complete post-hydration spine state vector as excluded baseline so
+    // pre-hydration solo-import history and local picture `blobs` (> 4 MB) are NEVER
+    // pushed back to the server in response to sync_step_1 or on reconnect.
+    this.spineExcludedSv = mergeStateVectorMaps(
+      this.spineExcludedSv,
+      Y.decodeStateVector(Y.encodeStateVector(this.spine)),
+    );
+    saveSpineExcludedSv(this.agoraBookId, this.storage, this.spineExcludedSv);
+    const canonicalKeys = serverKeys.length > 0 ? serverKeys : sectionKeys(this.spine);
+    this.markSpineHydrated(canonicalKeys);
+    this.enableDocPersistence(agoraSpineDocName(this.agoraBookId));
+    this.ensureSectionDocs();
+    void this.reconcilePictures();
+  }
+
+  /**
+   * Encodes the update diff to push to the server for a tracked doc.
+   * For the spine, merges `spineExcludedSv` into `remoteSv` so pre-hydration
+   * solo-import history and local `blobs` binary payloads are never pushed over WS.
+   */
+  private encodeDocDiffForServer(target: TrackedDoc, remoteSvBytes: Uint8Array | null): Uint8Array {
+    if (target.sectionKey === null && this.spineExcludedSv.size > 0) {
+      const base =
+        remoteSvBytes && remoteSvBytes.byteLength > 0
+          ? Y.decodeStateVector(remoteSvBytes)
+          : new Map<number, number>();
+      const merged = mergeStateVectorMaps(base, this.spineExcludedSv);
+      return Y.encodeStateAsUpdate(target.doc, Y.encodeStateVector(merged));
+    }
+    return remoteSvBytes && remoteSvBytes.byteLength > 0
+      ? Y.encodeStateAsUpdate(target.doc, remoteSvBytes)
+      : Y.encodeStateAsUpdate(target.doc);
   }
 
   /** Processes an incoming server wire message (public for deterministic tests). */
@@ -460,23 +867,33 @@ export class AgoraSyncController {
 
     if (msg.type === 'stored') {
       if (typeof msg.seq === 'number') {
-        this.pendingSeqs.delete(msg.seq);
+        const ackSeq = msg.seq;
+        const matched = this.pendingEntries.find((e) => !e.oversized && e.seq === ackSeq);
+        if (matched) {
+          // Acknowledging a full-state/doc update clears earlier non-oversized entries for that doc too.
+          this.pendingEntries = this.pendingEntries.filter(
+            (e) => e.oversized || (e.seq !== ackSeq && !(e.docName === matched.docName && e.seq <= ackSeq)),
+          );
+        }
       } else {
-        this.pendingSeqs.clear();
+        this.pendingEntries = this.pendingEntries.filter((e) => e.oversized);
       }
-      if (this.pendingSeqs.size === 0) {
-        this.unsyncedCount = 0;
-        // ONLY here — after explicit server acknowledgement — may we say "Saved to the circle".
+      this.persistPending();
+
+      if (this.pendingEntries.length === 0) {
+        // ONLY here — after explicit server acknowledgement with zero unsynced/oversized items —
+        // may we claim "Saved to the circle".
         setAgoraSyncState('saved', {
           unsyncedCount: 0,
           serverAcked: true,
+          oversizedError: null,
         });
       } else {
-        this.unsyncedCount = this.pendingSeqs.size;
         updateAgoraSync({
           state: 'connected',
           unsyncedCount: this.unsyncedCount,
           serverAcked: false,
+          oversizedError: this.oversizedError,
         });
       }
       return;
@@ -491,16 +908,23 @@ export class AgoraSyncController {
       const target = this.tracked.get(msg.documentName);
       if (!target) return;
       const bytes = base64ToBytes(msg.payload);
-      // CRITICAL: route every remote update through applyRemoteUpdate so Keystroke Rescue runs!
-      applyRemoteUpdate(target.doc, bytes, AGORA_REMOTE_ORIGIN);
-      if (target.sectionKey === null) {
-        this.ensureSectionDocs();
-        void this.reconcilePictures();
+
+      if (target.sectionKey === null && !this.spineHydrated && msg.type === 'sync_step_2') {
+        this.hydrateInitialSpine(bytes);
+      } else {
+        // CRITICAL: route every remote update through applyRemoteUpdate so Keystroke Rescue runs!
+        applyRemoteUpdate(target.doc, bytes, AGORA_REMOTE_ORIGIN);
+        if (target.sectionKey === null) {
+          this.ensureSectionDocs();
+          void this.reconcilePictures();
+        }
       }
-      if (msg.type === 'sync_step_2' && this.pendingSeqs.size === 0 && this.unsyncedCount === 0) {
+
+      if (msg.type === 'sync_step_2' && this.pendingEntries.length === 0) {
         setAgoraSyncState('connected', {
           unsyncedCount: 0,
           serverAcked: false,
+          oversizedError: null,
         });
       }
       return;
@@ -509,17 +933,12 @@ export class AgoraSyncController {
     if (msg.type === 'sync_step_1' && msg.payload) {
       const target = this.tracked.get(msg.documentName);
       if (!target || this.readOnly) return;
+      // Never push solo-clock spine entries to the server before initial canonical hydration.
+      if (!this.spineHydrated) return;
       const remoteSv = base64ToBytes(msg.payload);
-      const diff = Y.encodeStateAsUpdate(target.doc, remoteSv);
+      const diff = this.encodeDocDiffForServer(target, remoteSv);
       if (diff.byteLength > 2) {
-        const seq = ++this.seq;
-        this.pendingSeqs.add(seq);
-        this.sendMessage({
-          type: 'sync_step_2',
-          documentName: msg.documentName,
-          payload: bytesToBase64(diff),
-          seq,
-        });
+        this.sendFullOrDiffUpdate(msg.documentName, diff, 'sync_step_2');
       }
     }
   }
@@ -569,6 +988,7 @@ export class AgoraSyncController {
       unsyncedCount: this.unsyncedCount,
       serverAcked: false,
       errorMessage: notice?.headline ?? null,
+      oversizedError: this.oversizedError,
     });
     if (notice) {
       setBlockingRemoval(notice, this.unsyncedCount);
@@ -636,12 +1056,30 @@ export class AgoraSyncController {
 
     for (const sha of referencedShas) {
       const existing = blobs.get(sha);
+      let existingData: string | null = null;
+      let existingMediaType = 'image/png';
       if (typeof existing === 'string' && existing.length > 0) {
+        existingData = existing;
+      } else if (
+        existing &&
+        typeof existing === 'object' &&
+        typeof (existing as { data?: unknown }).data === 'string' &&
+        ((existing as { data: string }).data.length > 0)
+      ) {
+        existingData = (existing as { data: string }).data;
+        if (typeof (existing as { mediaType?: unknown }).mediaType === 'string') {
+          existingMediaType = (existing as { mediaType: string }).mediaType;
+        }
+      }
+
+      if (existingData) {
         if (!this.readOnly && !this.uploadedPictures.has(sha)) {
           this.uploadedPictures.add(sha);
-          void uploadAgoraPicture(this.agoraBookId, sha, 'image/png', existing).catch(() => {
-            this.uploadedPictures.delete(sha);
-          });
+          void uploadAgoraPicture(this.agoraBookId, sha, existingMediaType, existingData).catch(
+            () => {
+              this.uploadedPictures.delete(sha);
+            },
+          );
         }
       } else if (!this.fetchedPictures.has(sha)) {
         this.fetchedPictures.add(sha);
@@ -649,7 +1087,10 @@ export class AgoraSyncController {
           const fetched = await fetchAgoraPicture(this.agoraBookId, sha);
           if (!this.destroyed && fetched.data) {
             this.spine.transact(() => {
-              blobs.set(sha, fetched.data);
+              blobs.set(sha, {
+                mediaType: fetched.mediaType || 'image/png',
+                data: fetched.data,
+              });
             }, AGORA_PICTURE_ORIGIN);
           }
         } catch {
@@ -663,11 +1104,19 @@ export class AgoraSyncController {
     return this.unsyncedCount;
   }
 
+  getOversizedError(): string | null {
+    return this.oversizedError;
+  }
+
+  isReadOnly(): boolean {
+    return this.readOnly;
+  }
+
   setReadOnly(readOnly: boolean): void {
     this.readOnly = readOnly;
   }
 
-  /** Cleanly disconnects the socket and local persistence without deleting data. */
+  /** Cleanly disconnects the socket and local persistence without deleting persisted unsynced queue. */
   async destroy(): Promise<void> {
     if (this.destroyed) return;
     this.destroyed = true;
@@ -715,7 +1164,8 @@ export class AgoraSyncController {
 
 /**
  * Formats the honest sync-line label and accessible name for any sync state.
- * Never claims "Saved to the circle" unless `sync.serverAcked` is true.
+ * Never claims "Saved to the circle" unless `sync.serverAcked` is true and
+ * there are no unsynced or oversized updates pending.
  */
 export function formatSyncLine(
   sync: AgoraSyncSnapshot,
@@ -723,6 +1173,13 @@ export function formatSyncLine(
 ): { label: string; ariaLabel: string } {
   if (sync.state === 'removed') {
     const label = t('agora.status.removed');
+    return { label, ariaLabel: `Agora: ${label}` };
+  }
+  if (sync.oversizedError) {
+    const label =
+      sync.unsyncedCount <= 1
+        ? t('agora.updateTooLargeOne')
+        : t('agora.updateTooLarge', { n: sync.unsyncedCount });
     return { label, ariaLabel: `Agora: ${label}` };
   }
   if (sync.state === 'saved' && sync.serverAcked && sync.unsyncedCount === 0) {

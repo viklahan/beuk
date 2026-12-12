@@ -416,6 +416,7 @@ function writeLink(): void {
   } catch {
     /* storage refused: the link is this session's only */
   }
+  notifyShelfLinkChanged();
 }
 /** A follower tab takes the link the leader wrote: no save, no conflict of its own. */
 function takeLink(l: Link | null): void {
@@ -441,6 +442,7 @@ function takeLink(l: Link | null): void {
   }
   cm.api.renderSyncLine();
   cm.api.renderAccountButton();
+  notifyShelfLinkChanged();
 }
 
 /* ---- one writer per book on this device (decision 3) ---- */
@@ -851,11 +853,13 @@ export function loadCloud(): Promise<CloudClosure> {
         localWriteLinkNow: () => {
           clearTimeout(linkTimer);
           writeLink();
+          notifyShelfLinkChanged();
         },
         // 1.0's localNoteLinkChanged: the link written after a 120 ms pause (localWriteLinkNow writes at once)
         localNoteLinkChanged: () => {
           clearTimeout(linkTimer);
           linkTimer = setTimeout(writeLink, 120);
+          notifyShelfLinkChanged();
         },
         localNoteSignedOut: () => {
           local.signedOut = true;
@@ -1025,12 +1029,30 @@ const userId = (): string | null => ((cloudFacts.user as { id?: string } | null)
 /* A module that must act when the account changes (it re-asks the server who it is talking to) subscribes here;
    Shell wires it. A Set, so the same listener subscribed twice hears once. */
 const authListeners = new Set<() => void>();
-export function onAuthChange(l: () => void): void {
+export function onAuthChange(l: () => void): () => void {
   authListeners.add(l);
+  return () => {
+    authListeners.delete(l);
+  };
 }
 const authChanged = (): void => {
   for (const l of [...authListeners]) l();
 };
+/* Modules that react when the desk's shelf link (`cloudFacts.linkedId`) changes subscribe here. */
+const shelfLinkListeners = new Set<() => void>();
+let lastKnownLinkedId: string | null = null;
+export function onShelfLinkChange(l: () => void): () => void {
+  shelfLinkListeners.add(l);
+  return () => {
+    shelfLinkListeners.delete(l);
+  };
+}
+export function notifyShelfLinkChanged(): void {
+  const cur = typeof cloudFacts.linkedId === 'string' && cloudFacts.linkedId ? cloudFacts.linkedId : null;
+  if (cur === lastKnownLinkedId) return;
+  lastKnownLinkedId = cur;
+  for (const l of [...shelfLinkListeners]) l();
+}
 /** After 1.0's sign-in, sign-out or sign-out-everywhere in this tab: tell the other tabs when the account changed. */
 export function authAnnounce(): void {
   const now = userId();

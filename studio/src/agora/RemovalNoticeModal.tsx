@@ -1,9 +1,10 @@
 /**
  * Agora Part 1 — Blocking Removal Notice Modal.
  *
- * Shown before a removed book can be opened on a member's device:
- * - Headline: "<owner> removed you from <book> on <date>. It will be removed from this device."
- * - If unsyncedCount > 0: "<N> changes made on this device never reached the circle and will be lost."
+ * Shown before a removed/closed/deleted book can be opened on a member's device:
+ * - Headline derived from server notice or localized fallback by `notice.reason`.
+ * - If unsynced edits exist (combining live + persisted unsynced count):
+ *   "<N> changes made on this device never reached the circle and will be lost."
  * - ONE button: "Remove from this device" (no "keep a copy" route).
  * - Closing the tab without clicking only postpones this notice; the server
  *   keeps it pending until `ack-removal` succeeds after local wipe.
@@ -14,6 +15,7 @@ import { Dialog } from '../shell/Dialog';
 import { Icon } from '../shell/Icon';
 import { useLocale } from '../i18n/LocaleProvider';
 import { wipeRemovedAgoraBookFromDevice } from './conversion';
+import { readPersistedUnsyncedCount } from './transport';
 import type { AgoraRemovalNotice } from './types';
 
 export interface RemovalNoticeModalProps {
@@ -37,6 +39,21 @@ function formatRemovalDate(iso: string, lang: string): string {
   }
 }
 
+function fallbackHeadlineKey(
+  reason: AgoraRemovalNotice['reason'],
+): 'agora.closedHeadline' | 'agora.bookDeletedHeadline' | 'agora.ownerDeletedHeadline' | 'agora.removedHeadline' {
+  switch (reason) {
+    case 'circle_closed':
+      return 'agora.closedHeadline';
+    case 'book_deleted':
+      return 'agora.bookDeletedHeadline';
+    case 'owner_deleted':
+      return 'agora.ownerDeletedHeadline';
+    default:
+      return 'agora.removedHeadline';
+  }
+}
+
 export function RemovalNoticeModal({
   notice,
   unsyncedCount,
@@ -48,19 +65,24 @@ export function RemovalNoticeModal({
 
   if (!notice) return null;
 
+  const effectiveUnsynced = Math.max(
+    unsyncedCount,
+    readPersistedUnsyncedCount(notice.agoraBookId),
+  );
+
   const dateText = formatRemovalDate(notice.removedAt, lang);
   const headline =
     notice.headline ||
-    t('agora.removedHeadline', {
+    t(fallbackHeadlineKey(notice.reason), {
       owner: notice.ownerName,
       book: notice.bookTitle,
       date: dateText,
     });
 
   const unsyncedText =
-    unsyncedCount === 1
+    effectiveUnsynced === 1
       ? t('agora.removedUnsyncedOne')
-      : t('agora.removedUnsynced', { n: unsyncedCount });
+      : t('agora.removedUnsynced', { n: effectiveUnsynced });
 
   const handleConfirmRemoval = async () => {
     if (busy) return;
@@ -91,7 +113,7 @@ export function RemovalNoticeModal({
       <p className="m-sub" id="agoraRemovalBody">
         {headline}
       </p>
-      {unsyncedCount > 0 && (
+      {effectiveUnsynced > 0 && (
         <p className="agora-removal-unsynced" id="agoraRemovalUnsynced">
           {unsyncedText}
         </p>

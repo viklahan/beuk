@@ -1,35 +1,16 @@
-# Agora Part 1b (Studio 2.0) — Wiring Diffs
+# Agora Part 1 (Studio 2.0) — Wiring Notes
 
-Per hand-off rules, `studio/package.json` was **not** modified directly.
-Apply the unified diff below when wiring Agora Part 1b dependencies into Studio 2.0.
+Studio 2.0 requires **no extra npm packages** for Agora Part 1:
 
-> Compatibility note: stock `yjs@13.6.33` and `@tiptap/y-tiptap@3.0.10` remain untouched.
-> `@hocuspocus/provider@4.8.0` and `@tiptap/extension-collaboration-caret@3.32.0` work cleanly alongside them.
-> Until these two packages are installed, `studio/src/agora/transport.ts` and `studio/src/agora/presence.ts`
-> provide a full zero-extra-dependency multiplexed WebSocket + ProseMirror caret/tint implementation matching
-> the exact Part 1a server protocol and visual spec.
+- `studio/src/agora/transport.ts` speaks the native multiplexed JSON WebSocket protocol implemented by `src/agora/wsServer.ts` and `src/agora/hub.ts`, sharing exact wire types from `src/book/agoraWire.ts` (`@book/agoraWire.js`).
+- `studio/src/agora/presence.ts` renders remote carets, name labels, and faint non-locking paragraph tints directly in ProseMirror using Beuk's existing tokens.
+- Stock `yjs` and `@tiptap/y-tiptap` remain completely untouched.
 
----
-
-## 1. `studio/package.json`
-
-```diff
---- a/studio/package.json
-+++ b/studio/package.json
-@@ -22,6 +22,8 @@
-   "dependencies": {
-+    "@hocuspocus/provider": "4.8.0",
-     "@tiptap/core": "3.26.2",
-     "@tiptap/extension-collaboration": "3.26.2",
-+    "@tiptap/extension-collaboration-caret": "3.32.0",
-     "@tiptap/pm": "3.26.2",
-     "@tiptap/y-tiptap": "3.0.10",
-     "lucide-react": "1.12.0",
-```
+See `src/agora/WIRING.md` for the exact diff that removes the unused packages from `studio/package.json`.
 
 ---
 
-## 2. Optional Wordmark Asset
+## Optional Wordmark Asset
 
 Drop the official Agora wordmark image at:
 

@@ -16,6 +16,7 @@ import { allTextArrived, whenAllArrived } from '../book/store';
 import { serializeIfLoaded } from '../export/state';
 import { leavesDialog } from '../export/ExportModal';
 import { ImportWaits, deskSettled, importBegin, importPending, importRun, importUi, importWire } from './import';
+import { isActiveAgoraDeskBook } from '../agora/state';
 
 /** A chapter of the open book has not arrived in this tab (an import session would refuse: ImportWaits). */
 const importWaits = (): boolean => !!desk.ydoc && !allTextArrived(desk.ydoc);
@@ -134,10 +135,14 @@ function setBuilt(v: boolean): void {
 export const IMPORT_SLOT = 'importSlot';
 
 export function ImportHost() {
-  const { lang } = useLocale();
+  const { t, lang } = useLocale();
   const bk = useBook();
   const confirm = useConfirm();
   const toast = useToast();
+  const tRef = useRef(t);
+  tRef.current = t;
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
   // 1.0's import toasts outside any part's call (its refusals, "Imported …") reach the page's toaster — also on a device
   // with no book yet, where nothing else has set it (the cover maker sets the same toaster once a book is open)
   pageToast.fn = (msg, icon) => toast(msg, toastIcon(icon));
@@ -153,6 +158,10 @@ export function ImportHost() {
   }
   importUi.confirm = (o) => confirm(o as never);
   importUi.replace = async (doc, from) => {
+    if (isActiveAgoraDeskBook()) {
+      toastRef.current(tRef.current('agora.guardImportTitle'), 'Info');
+      return null;
+    }
     // BEUK:deskbusy: the import's own overlay (#importBusy) is up; its write takes the desk's lock without a second one
     const b = await live.current.replaceWith(doc, from, undefined, { quiet: true });
     return b ? b.ydoc : null;
@@ -177,6 +186,16 @@ export function ImportHost() {
     document.body.appendChild(el);
     let alive = true;
     const off: (() => void)[] = [];
+    // Capture clicks on #btnImport before 1.0's native listener so an active Agora circle cannot be replaced by an import.
+    const onImportCapture = (e: Event) => {
+      const target = e.target instanceof Element ? e.target.closest('#btnImport') : null;
+      if (!target || !isActiveAgoraDeskBook()) return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      toastRef.current(tRef.current('agora.guardImportTitle'), 'Info');
+    };
+    document.addEventListener('click', onImportCapture, true);
+    off.push(() => document.removeEventListener('click', onImportCapture, true));
     void importWire()
       .then((c) => {
         if (!alive) return;

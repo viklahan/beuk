@@ -39,7 +39,8 @@ import { onAuthChange } from '../cloud/cloud';
 import { LangMenu } from './LangMenu';
 import { ThemeButton } from './ThemeButton';
 import { useEditorialUi } from '../revision/state';
-import { AgoraHost } from '../agora/AgoraHost';
+import { AgoraHost, AgoraModeStrip } from '../agora/AgoraHost';
+import { useAgoraState } from '../agora/state';
 
 /* The studio's frame, with 1.0's structure and ids (client/index.html
    <div id="app">): the top bar, the phone tab row, and the three panes —
@@ -85,6 +86,7 @@ export function Shell() {
   // 1.0's code in the closure reads t() and the interface language at call time
   syncClosureLocale(t as (k: string, p?: Record<string, unknown>) => string, lang);
   const bk = useBook();
+  const inAgora = useAgoraState().activeBook !== null;
   const [mobile, setMobile] = useState<MobilePane>('structure');
   const [folds, setFolds] = useState<Folds>(readFolds);
   const revUi = useEditorialUi();
@@ -200,6 +202,7 @@ export function Shell() {
 
   return (
     <div id="app" dir={dir}>
+      <AgoraModeStrip />
       <header id="topbar">
         <div className="brand">
           <svg className="brand-mark" width="24" height="31" viewBox="0 0 703 916" aria-hidden="true" focusable="false">
@@ -311,7 +314,13 @@ export function Shell() {
           <div className="side-actions">
             {/* wave 6: 1.0's Import Document (#btnImport), wired by 1.0's own initImport (src/import/ImportHost.tsx): it opens
                 1.0's #fileInput */}
-            <button type="button" className="side-btn" id="btnImport" aria-disabled={importReady ? undefined : 'true'} title={t('side.importTitle')}>
+            <button
+              type="button"
+              className="side-btn"
+              id="btnImport"
+              aria-disabled={importReady && !inAgora ? undefined : 'true'}
+              title={inAgora ? t('agora.guardImportTitle') : t('side.importTitle')}
+            >
               <Icon name="FileUp" />
               {t('side.import')}
             </button>

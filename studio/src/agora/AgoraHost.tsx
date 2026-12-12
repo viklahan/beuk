@@ -8,17 +8,32 @@
  *   remains completely untouched and visually identical.
  * - When Agora is enabled & allowed:
  *   - On an Agora book: renders the Olive & Cream `<AgoraBadge />`, honest
- *     `<SyncLine />`, live `<AgoraSyncController />`, `<CircleDrawer />`,
- *     quiet join/leave presence banner, and blocking `<RemovalNoticeModal />`.
- *   - On a solo shelf book: renders the quiet `"Start a circle…"` trigger
- *     and `<StartCircleDialog />`.
+ *     `<SyncLine />`, a top-bar close/leave button, live `<AgoraSyncController />`,
+ *     `<CircleDrawer />`, quiet join/leave presence banner, and blocking
+ *     `<RemovalNoticeModal />`.
+ *   - On a solo book: renders the quiet `"Start a circle…"` trigger and
+ *     `<StartCircleDialog />`, saving the book to the shelf first (and refusing
+ *     cleanly if the save fails).
  */
 
-import { useCallback, useEffect, useRef } from 'react';
-import { sectionKeys } from '@book/editor/index.js';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  PIC_MIN,
+  PIC_REF,
+  isPicRef,
+  picSwapValue,
+  sectionKeys,
+  shaOfData,
+} from '@book/editor/index.js';
 import { useBook } from '../book/BookProvider';
 import { cloudFacts } from '../closure/index';
-import { onAuthChange } from '../cloud/cloud';
+import {
+  cloudIfLoaded,
+  deskSerialize,
+  notifyShelfLinkChanged,
+  onAuthChange,
+  onShelfLinkChange,
+} from '../cloud/cloud';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Icon } from '../shell/Icon';
 import { AgoraBadge } from './AgoraBadge';
@@ -30,8 +45,11 @@ import { AgoraApiError, getAgoraBook, getAgoraStatus, listAgoraBooks } from './a
 import type { SaveShelfResult } from './conversion';
 import { diffPeerPresence } from './presence';
 import {
+  getAgoraActions,
   getAgoraState,
+  registerAgoraActions,
   setActiveAgoraBook,
+  setAgoraAuthRequired,
   setAgoraDrawerOpen,
   setAgoraPresenceBanner,
   setAgoraStartDialogOpen,
@@ -39,13 +57,75 @@ import {
   setBlockingRemoval,
   useAgoraState,
 } from './state';
-import { AgoraSyncController } from './transport';
+import { AgoraSyncController, readPersistedUnsyncedCount } from './transport';
 import type { AgoraPeerPresence } from './types';
+import { AgoraWordmark } from './wordmark';
 
 let activeController: AgoraSyncController | null = null;
 
 export function getActiveAgoraController(): AgoraSyncController | null {
   return activeController;
+}
+
+function currentLinkedManuscriptId(): string | null {
+  return typeof cloudFacts.linkedId === 'string' && cloudFacts.linkedId
+    ? cloudFacts.linkedId
+    : null;
+}
+
+/**
+ * Unmistakable Olive & Cream top indicator strip rendered above Studio's top bar
+ * ONLY while the active tab is in Agora mode. Zero footprint in solo Beuk.
+ */
+export function AgoraModeStrip() {
+  const { t } = useLocale();
+  const ag = useAgoraState();
+  const bk = useBook();
+  if (!ag.activeBook) return null;
+
+  const memberCount = Math.max(ag.activeBook.members.length, ag.peers.length + 1);
+  const title = ag.activeBook.title || bk.title || t('misc.untitledBook');
+  const isOwner = ag.activeBook.role === 'owner';
+
+  return (
+    <div className="agora-mode-strip" id="agoraModeStrip" role="region" aria-label={t('agora.modeIndicator')}>
+      <div className="agora-mode-strip-left">
+        <span className="agora-mode-pill">
+          <span className="agora-badge-dot" aria-hidden="true" />
+          <AgoraWordmark />
+          <span>· {t('agora.modeIndicator')}</span>
+        </span>
+        <span className="agora-mode-title" title={title}>
+          {title}
+        </span>
+        <span className="agora-mode-count">
+          · {t('agora.badgeCount', { n: memberCount })}
+        </span>
+      </div>
+      <div className="agora-mode-strip-right">
+        <SyncLine sync={ag.sync} />
+        <button
+          type="button"
+          className="agora-strip-btn"
+          id="btnAgoraStripDrawer"
+          onClick={() => getAgoraActions()?.openDrawer(null)}
+        >
+          <Icon name="Users" />
+          <span>{t('agora.exportManageCircle')}</span>
+        </button>
+        <button
+          type="button"
+          className="agora-strip-btn agora-strip-btn-close"
+          id="btnAgoraStripClose"
+          title={isOwner ? t('agora.closeCircleTitle') : t('agora.leaveCircle')}
+          onClick={() => getAgoraActions()?.openDrawer(isOwner ? 'close' : 'leave')}
+        >
+          <Icon name="X" />
+          <span>{isOwner ? t('agora.closeCircleTitle') : t('agora.leaveCircle')}</span>
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export function AgoraHost() {
@@ -54,41 +134,89 @@ export function AgoraHost() {
   const ag = useAgoraState();
   const prevPeersRef = useRef<AgoraPeerPresence[]>([]);
   const bannerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [linkedManuscriptId, setLinkedManuscriptId] = useState<string | null>(
+    currentLinkedManuscriptId,
+  );
+  const [drawerInitialPrompt, setDrawerInitialPrompt] = useState<'close' | 'leave' | null>(null);
+  const savedTitleRef = useRef<string | null>(null);
+
+  const syncLinkedId = useCallback(() => {
+    setLinkedManuscriptId(currentLinkedManuscriptId());
+  }, []);
+
+  const openDrawer = useCallback((initialPrompt: 'close' | 'leave' | null = null) => {
+    setDrawerInitialPrompt(initialPrompt);
+    setAgoraDrawerOpen(true);
+  }, []);
 
   const refreshStatus = useCallback(async () => {
+    syncLinkedId();
     try {
       const status = await getAgoraStatus();
       if (!status.enabled || !status.allowed) {
-        setAgoraStatus(status, []);
+        setAgoraStatus(status, [], Boolean(status.enabled));
         setActiveAgoraBook(null);
         return;
       }
       const { books } = await listAgoraBooks();
-      setAgoraStatus(status, books);
+      setAgoraStatus(status, books, true);
 
       if (status.removalNotices && status.removalNotices.length > 0) {
         const first = status.removalNotices[0]!;
-        setBlockingRemoval(first, getAgoraState().sync.unsyncedCount);
+        const unsynced = Math.max(
+          getAgoraState().sync.unsyncedCount,
+          readPersistedUnsyncedCount(first.agoraBookId),
+        );
+        setBlockingRemoval(first, unsynced);
       }
-    } catch {
-      // 404 when AGORA_ENABLED is off, or unauthenticated: stay completely invisible.
-      setAgoraStatus(null, []);
+    } catch (err) {
+      if (err instanceof AgoraApiError && err.status === 401) {
+        // Server has Agora enabled, but visitor is signed out: show sign-in prompt in Export -> Archiving & Sharing.
+        setAgoraAuthRequired();
+        setActiveAgoraBook(null);
+        return;
+      }
+      // 404 when AGORA_ENABLED is off: stay completely invisible.
+      setAgoraStatus(null, [], false);
       setActiveAgoraBook(null);
     }
-  }, []);
+  }, [syncLinkedId]);
 
   useEffect(() => {
     void refreshStatus();
-    return onAuthChange(() => {
+    const offAuth = onAuthChange(() => {
       void refreshStatus();
     });
-  }, [refreshStatus]);
+    const offLink = onShelfLinkChange(() => {
+      syncLinkedId();
+    });
+    return () => {
+      offAuth();
+      offLink();
+    };
+  }, [refreshStatus, syncLinkedId]);
 
-  // Detect whether the currently open desk book is an Agora book.
-  const linkedManuscriptId =
-    typeof cloudFacts.linkedId === 'string' && cloudFacts.linkedId ? cloudFacts.linkedId : null;
   const openBookId = bk.book?.id ?? null;
 
+  // Keep linkedManuscriptId fresh whenever the open desk book changes.
+  useEffect(() => {
+    syncLinkedId();
+  }, [openBookId, bk.phase, syncLinkedId]);
+
+  // Prefix the browser tab title while in Agora mode so the separate tab is unmistakable.
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (ag.activeBook) {
+      if (savedTitleRef.current === null) savedTitleRef.current = document.title;
+      const title = ag.activeBook.title || bk.title || t('misc.untitledBook');
+      document.title = `Agora · ${title}`;
+    } else if (savedTitleRef.current !== null) {
+      document.title = savedTitleRef.current;
+      savedTitleRef.current = null;
+    }
+  }, [ag.activeBook, bk.title, t]);
+
+  // Detect whether the currently open desk book is an Agora book.
   useEffect(() => {
     if (!ag.status?.enabled || !ag.status?.allowed || bk.phase !== 'open' || !bk.book) {
       setActiveAgoraBook(null);
@@ -114,14 +242,26 @@ export function AgoraHost() {
       .catch((err) => {
         if (cancelled) return;
         if (err instanceof AgoraApiError && err.code === 'removed' && err.removal) {
-          setBlockingRemoval(err.removal, getAgoraState().sync.unsyncedCount);
+          const unsynced = Math.max(
+            getAgoraState().sync.unsyncedCount,
+            readPersistedUnsyncedCount(err.removal.agoraBookId),
+          );
+          setBlockingRemoval(err.removal, unsynced);
         }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [ag.status?.enabled, ag.status?.allowed, ag.books, bk.phase, bk.book, openBookId, linkedManuscriptId]);
+  }, [
+    ag.status?.enabled,
+    ag.status?.allowed,
+    ag.books,
+    bk.phase,
+    bk.book,
+    openBookId,
+    linkedManuscriptId,
+  ]);
 
   // Manage live multiplexed AgoraSyncController lifecycle for an active Agora book.
   useEffect(() => {
@@ -184,26 +324,159 @@ export function AgoraHost() {
     };
   }, [ag.activeBook?.agoraBookId, ag.activeBook?.readOnly, ag.blockingRemoval, bk.spine, t]);
 
-  // Invisible when Agora is off or account is not allowed.
-  if (!ag.status?.enabled || !ag.status?.allowed) {
-    return null;
-  }
+  const saveShelfFirstRef = useRef<() => Promise<SaveShelfResult>>(async () => ({
+    ok: false,
+    error: t('agora.startSaveFirst'),
+  }));
+
+  useEffect(() => {
+    registerAgoraActions({
+      saveShelfFirst: () => saveShelfFirstRef.current(),
+      refreshStatus,
+      openDrawer,
+    });
+    return () => {
+      registerAgoraActions(null);
+    };
+  }, [refreshStatus, openDrawer]);
 
   const currentUserId =
     cloudFacts.user && typeof (cloudFacts.user as { id?: unknown }).id === 'string'
-      ? ((cloudFacts.user as { id: string }).id)
+      ? (cloudFacts.user as { id: string }).id
       : null;
 
   const knownKeys = bk.spine ? sectionKeys(bk.spine) : [];
 
-  const saveShelfFirst = async (): Promise<SaveShelfResult> => {
-    const id = typeof cloudFacts.linkedId === 'string' ? cloudFacts.linkedId : null;
-    const rev = typeof cloudFacts.baseRevision === 'number' ? cloudFacts.baseRevision : null;
-    if (!id || rev === null) {
-      return { ok: false, error: t('agora.startSaveFirst') };
+  /** Upload any inline pictures to the shelf store and replace them with lightweight beuk-pic:<sha256> refs. */
+  const prepareShelfDoc = async (
+    rawDoc: Record<string, unknown>,
+  ): Promise<Record<string, unknown>> => {
+    const blobs = new Map<string, { mediaType: string; data: string }>();
+    const swapped = picSwapValue(rawDoc, (data, owner) => {
+      if (data.length < PIC_MIN || isPicRef(data)) return null;
+      const mediaType = typeof owner.mediaType === 'string' ? owner.mediaType : '';
+      if (!mediaType) return null;
+      const sha = shaOfData(data);
+      if (!sha) return null;
+      if (!blobs.has(sha)) blobs.set(sha, { mediaType, data });
+      return PIC_REF + sha;
+    }) as Record<string, unknown>;
+
+    if (blobs.size > 0) {
+      const hashes = Array.from(blobs.keys());
+      const missRes = await fetch('/api/pictures/missing', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hashes }),
+      });
+      if (!missRes.ok) return rawDoc;
+      const missData = (await missRes.json().catch(() => ({}))) as { missing?: string[] };
+      const missing = Array.isArray(missData.missing) ? missData.missing : [];
+      for (const sha of missing) {
+        const entry = blobs.get(sha);
+        if (!entry) continue;
+        const putRes = await fetch(`/api/pictures/${encodeURIComponent(sha)}`, {
+          method: 'PUT',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mediaType: entry.mediaType, data: entry.data }),
+        });
+        if (!putRes.ok) return rawDoc;
+      }
     }
+    return swapped;
+  };
+
+  /**
+   * Forces the open book onto the shelf BEFORE starting a circle.
+   * Any network error, HTTP failure, or missing revision refuses conversion
+   * with a clear reason — never falling through with a stale revision.
+   */
+  const saveShelfFirst = async (): Promise<SaveShelfResult> => {
+    const cm = cloudIfLoaded();
+    let id = currentLinkedManuscriptId();
+    let rev = typeof cloudFacts.baseRevision === 'number' ? cloudFacts.baseRevision : null;
+
+    if (!id || rev === null) {
+      try {
+        const doc = await prepareShelfDoc(deskSerialize());
+        const title = bk.title || (typeof doc.title === 'string' ? doc.title : '') || t('misc.untitledBook');
+        const res = await fetch('/api/manuscripts', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ title, doc }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          manuscript?: { id?: string; revision?: number; updatedAt?: string };
+          error?: string;
+        };
+        if (!res.ok || !data.manuscript?.id || typeof data.manuscript.revision !== 'number') {
+          return { ok: false, error: data.error ?? t('agora.startSaveFirst') };
+        }
+        id = data.manuscript.id;
+        rev = data.manuscript.revision;
+        cloudFacts.linkedId = id;
+        cloudFacts.linkState = 'linked';
+        cloudFacts.baseRevision = rev;
+        cloudFacts.baseUpdatedAt = data.manuscript.updatedAt ?? new Date().toISOString();
+        cloudFacts.shelfUpdatedAt = cloudFacts.baseUpdatedAt;
+        if (cm) {
+          cm.vars.cloudDirty = false;
+          cm.api.renderSyncLine?.();
+          cm.api.cloudLoadShelf?.();
+        }
+        notifyShelfLinkChanged();
+        syncLinkedId();
+      } catch (err) {
+        const detail = err instanceof Error && err.message ? err.message : t('agora.startSaveFirst');
+        return { ok: false, error: detail };
+      }
+    } else if (cm && cm.vars.cloudDirty) {
+      try {
+        const doc = await prepareShelfDoc(deskSerialize());
+        const title = bk.title || (typeof doc.title === 'string' ? doc.title : '') || t('misc.untitledBook');
+        const res = await fetch(`/api/manuscripts/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            'If-Match': `"${rev}"`,
+            Prefer: 'return=minimal',
+          },
+          body: JSON.stringify({ title, doc }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          manuscript?: { revision?: number; updatedAt?: string };
+          error?: string;
+        };
+        if (!res.ok || typeof data.manuscript?.revision !== 'number') {
+          return { ok: false, error: data.error ?? t('agora.startSaveFirst') };
+        }
+        rev = data.manuscript.revision;
+        cloudFacts.baseRevision = rev;
+        if (data.manuscript.updatedAt) {
+          cloudFacts.baseUpdatedAt = data.manuscript.updatedAt;
+          cloudFacts.shelfUpdatedAt = data.manuscript.updatedAt;
+        }
+        cm.vars.cloudDirty = false;
+        cm.api.renderSyncLine?.();
+      } catch (err) {
+        const detail = err instanceof Error && err.message ? err.message : t('agora.startSaveFirst');
+        return { ok: false, error: detail };
+      }
+    }
+
     return { ok: true, manuscriptId: id, revision: rev };
   };
+
+  saveShelfFirstRef.current = saveShelfFirst;
+
+  // Invisible when Agora is off or account is not allowed.
+  if (!ag.status?.enabled || !ag.status?.allowed) {
+    return null;
+  }
 
   const chapterTitleByKey = (secKey: string): string | null => {
     if (!bk.spine) return null;
@@ -219,24 +492,33 @@ export function AgoraHost() {
         <>
           <AgoraBadge
             inCircleCount={Math.max(ag.activeBook.members.length, ag.peers.length + 1)}
-            onClick={() => setAgoraDrawerOpen(true)}
+            onClick={() => openDrawer(null)}
           />
           <SyncLine sync={ag.sync} />
+          <button
+            type="button"
+            className="tb-btn agora-top-close"
+            id="btnAgoraTopClose"
+            title={
+              ag.activeBook.role === 'owner'
+                ? t('agora.closeCircleTitle')
+                : t('agora.leaveCircle')
+            }
+            onClick={() => openDrawer(ag.activeBook?.role === 'owner' ? 'close' : 'leave')}
+          >
+            <Icon name="X" />
+            <span className="tb-label">{t('history.close')}</span>
+          </button>
         </>
-      ) : bk.phase === 'open' && linkedManuscriptId ? (
-        <button
-          type="button"
-          className="tb-btn agora-start-btn"
-          id="btnAgoraStartCircle"
-          onClick={() => setAgoraStartDialogOpen(true)}
-        >
-          <Icon name="Users" />
-          <span className="tb-label">{t('agora.startCircle')}</span>
-        </button>
       ) : null}
 
       {ag.presenceBanner && (
-        <div className="agora-presence-banner" role="status" aria-live="polite" id="agoraPresenceBanner">
+        <div
+          className="agora-presence-banner"
+          role="status"
+          aria-live="polite"
+          id="agoraPresenceBanner"
+        >
           <Icon name="Users" />
           <span>{ag.presenceBanner}</span>
         </div>
@@ -244,13 +526,18 @@ export function AgoraHost() {
 
       <CircleDrawer
         open={ag.drawerOpen}
-        onClose={() => setAgoraDrawerOpen(false)}
+        onClose={() => {
+          setDrawerInitialPrompt(null);
+          setAgoraDrawerOpen(false);
+        }}
         book={ag.activeBook}
         peers={ag.peers}
         currentUserId={currentUserId}
         chapterTitleByKey={chapterTitleByKey}
         knownSectionKeys={knownKeys}
+        initialPrompt={drawerInitialPrompt}
         onLeftCircle={() => void refreshStatus()}
+        onClosedCircle={() => void refreshStatus()}
       />
 
       <StartCircleDialog
