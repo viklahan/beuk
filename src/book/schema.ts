@@ -385,7 +385,7 @@ const HistoryDoc = obj({
 const HistoryEntry = obj({
   id: str, name: str, at: str, words: num,
   // enforced on load: applyBookDoc -> normalizeHistory (CI:50310, CI:32192) maps any value outside this list to null
-  auto: z.enum(['import', 'sample', 'restore', 'conflict', 'bookid', 'backup', 'sampleupdate', 'chapterop', 'imgremove', 'wsrename', 'wsremove', 'wstakeback', 'replace']).nullable().optional(),
+  auto: z.enum(['import', 'sample', 'restore', 'conflict', 'bookid', 'backup', 'sampleupdate', 'chapterop', 'imgremove', 'wsrename', 'wsremove', 'wstakeback', 'wsepigraph', 'replace']).nullable().optional(),
   chop: obj({ op: z.enum(['delete', 'duplicate', 'split', 'merge']), a: str, b: str }).optional(),
   doc: HistoryDoc.optional(), // older form
   chopDoc: HistoryDoc.optional(), // packed form

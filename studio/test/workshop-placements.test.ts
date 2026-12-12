@@ -147,7 +147,7 @@ describe("the History snapshot's kind", () => {
   /* Found 2026-12-02: 1.0's normalizeHistory (and the reader, src/book/read.ts, and the schema) knew no Workshop kind, so
      "wsrename" and "wsremove" became null on the next read of History: shown without their name, and kept as if the
      writer had named them. The Workshop's three kinds now survive both reads. */
-  for (const kind of ['wsrename', 'wsremove', 'wstakeback']) {
+  for (const kind of ['wsrename', 'wsremove', 'wstakeback', 'wsepigraph']) {
     it(`"${kind}" survives History's next read and the book's reader`, () => {
       const ydoc = book();
       expect(autoSnapshot(c, ydoc, kind, false)?.auto).toBe(kind);

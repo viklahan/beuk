@@ -75,7 +75,7 @@ const VERSE_ALIGNS = ['left', 'right'] as const; // BEUK:poemmode; normalizeSect
 const STANZA_GAPS = ['tight', 'airy'] as const; // BEUK:poemmode; stanzaGap kept only as one of POEM_GAPS (absent reads as the verse block's own)
 const POEM_BGS = ['parchment', 'moonlight', 'blossom', 'sage', 'dusk', 'linen'] as const; // BEUK:poemmode; poemBg kept only as one of POEM_BGS (absent: the book's page)
 const OL_STATUSES = ['todo', 'draft', 'revised', 'final'] as const; // OL_STATUSES, CI:32919; olSectionFields keeps status only from this list
-const HISTORY_AUTO = ['import', 'sample', 'restore', 'conflict', 'bookid', 'backup', 'sampleupdate', 'chapterop', 'imgremove', 'wsrename', 'wsremove', 'wstakeback', 'replace'] as const; // normalizeHistory, CI:32192 (the Workshop's three kinds added 2026-12-02)
+const HISTORY_AUTO = ['import', 'sample', 'restore', 'conflict', 'bookid', 'backup', 'sampleupdate', 'chapterop', 'imgremove', 'wsrename', 'wsremove', 'wstakeback', 'wsepigraph', 'replace'] as const; // normalizeHistory, CI:32192 (the Workshop's three kinds added 2026-12-02)
 const STORE_IDS = ['kdp', 'ingramspark'] as const; // STORE_IDS, CI:49074
 /** Every ink id of STORE_RULES.kdp.inks and .ingramspark.inks, or "" (CI:48970-48973, CI:49008-49010; normalizeStoreCheck blanks the rest). */
 const STORE_INKS = ['', 'bw_white', 'bw_cream', 'bw_groundwood', 'std_color', 'premium_color', 'bw_white70', 'std_color70'] as const;
