@@ -55,21 +55,39 @@ function attrsOf(marks: readonly Mark[]): Record<string, unknown> {
 /** One touched textblock: its index path from the doc down, and its Y element. */
 type Touched = { path: readonly number[]; el: Y.XmlElement };
 
-/** The Y element at `path`, every level an XmlElement named as the PM node there (`$from.node(d + 1)`), or null. */
-function yElementAt(frag: Y.XmlFragment, path: readonly number[], nameAt: (depth: number) => string): Y.XmlElement | null {
+/** The Y element at `path`, or null. Index and name alone are not enough: if Yjs moved on structurally since `start`
+ *  (a block inserted or removed above), the same index names another block, and a block with the same text would take
+ *  the steps (a misplacement). So at every level the element must be an XmlElement named as `start`'s node there AND
+ *  the binding's mapping must hold exactly that node for it. O(depth), no walk. */
+function yElementAt(frag: Y.XmlFragment, mapping: ProsemirrorMapping, start: PMNode, path: readonly number[]): Y.XmlElement | null {
   let y: Y.XmlFragment | Y.XmlElement = frag;
-  for (let d = 0; d < path.length; d++) {
-    const c: unknown = y.get(path[d]!);
-    if (!(c instanceof Y.XmlElement) || c.nodeName !== nameAt(d)) return null;
+  let n = start;
+  for (const i of path) {
+    if (i >= n.childCount) return null;
+    n = n.child(i);
+    const c: unknown = y.get(i);
+    if (!(c instanceof Y.XmlElement) || c.nodeName !== n.type.name || mapping.get(c) !== n) return null;
     y = c;
   }
   return y instanceof Y.XmlElement ? y : null;
 }
 
-/** The node at `path` from `doc` down. */
-function nodeAt(doc: PMNode, path: readonly number[]): PMNode {
+/** Every child of `block` is a text node. Beuk's textblocks are all `text*` (src/book/editor/schema.ts), so this
+ *  always holds there; a schema with inline nodes would put them in their own Y children, which the offsets below
+ *  do not count. Checked, not assumed: such a block is refused. */
+function textOnly(block: PMNode | null): boolean {
+  if (!block) return false;
+  for (let i = 0; i < block.childCount; i++) if (!block.child(i).isText) return false;
+  return true;
+}
+
+/** The node at `path` from `doc` down, or null when `doc` has no such path. */
+function nodeAt(doc: PMNode, path: readonly number[]): PMNode | null {
   let n = doc;
-  for (const i of path) n = n.child(i);
+  for (const i of path) {
+    if (i >= n.childCount) return null;
+    n = n.child(i);
+  }
   return n;
 }
 
@@ -91,8 +109,10 @@ function plainOf(el: Y.XmlElement): string | null {
  *  binding's open transaction). Classifies first and writes nothing on a refusal. Each touched textblock must hold, in
  *  Yjs, exactly the batch start's text (no child, or one XmlText); if every one does, the steps are written in order
  *  (`translated`); if any does not, every touched textblock is rewritten with all-new items from `end` (`fresh`).
- *  PM and Yjs both count UTF-16 units. `mapping`: the binding's; not touched here (the refresh of the elements below the
- *  top-level block is the plan's next step). */
+ *  PM and Yjs both count UTF-16 units. `mapping`: the binding's; read (every level of a touched path must map to
+ *  `start`'s node there), not written here (the refresh of the elements below the top-level block is the plan's next
+ *  step). Refused as `unexpected`, nothing written: a touched block Yjs does not hold as `start`'s, or one holding a
+ *  non-text child in `start` or `end`. */
 export function writeTextSteps(ydoc: Y.Doc, frag: Y.XmlFragment, mapping: ProsemirrorMapping, batch: StepBatch): WriteOutcome {
   const { steps, docs, start, end } = batch;
   if (batch.broken || steps.length === 0 || docs.length !== steps.length) return 'unexpected';
@@ -113,8 +133,8 @@ export function writeTextSteps(ydoc: Y.Doc, frag: Y.XmlFragment, mapping: Prosem
     const key = path.join('/');
     let t = touched.get(key);
     if (!t) {
-      const el = yElementAt(frag, path, (d) => $from.node(d + 1).type.name);
-      if (!el) return 'unexpected';
+      const el = yElementAt(frag, mapping, start, path);
+      if (!el || !textOnly(nodeAt(start, path)) || !textOnly(nodeAt(end, path))) return 'unexpected';
       t = { path, el };
       touched.set(key, t);
     }
@@ -124,7 +144,7 @@ export function writeTextSteps(ydoc: Y.Doc, frag: Y.XmlFragment, mapping: Prosem
   }
 
   let held = true;
-  for (const t of touched.values()) if (plainOf(t.el) !== nodeAt(start, t.path).textContent) held = false;
+  for (const t of touched.values()) if (plainOf(t.el) !== nodeAt(start, t.path)!.textContent) held = false;
 
   ydoc.transact(() => {
     if (held) {
@@ -145,7 +165,7 @@ export function writeTextSteps(ydoc: Y.Doc, frag: Y.XmlFragment, mapping: Prosem
     }
     for (const t of touched.values()) {
       if (t.el.length) t.el.delete(0, t.el.length);
-      const block = nodeAt(end, t.path);
+      const block = nodeAt(end, t.path)!; // its path checked above
       if (block.content.size === 0) continue;
       const yt = new Y.XmlText();
       t.el.insert(0, [yt]);
