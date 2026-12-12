@@ -498,7 +498,10 @@ describe('BEUK:scenecards — data, normalization, remap, split/merge, editor un
       expect(b.epub.length).toBe(a.epub.length);
       for (let i = 0; i < a.epub.length; i++) {
         expect(b.epub[i]!.path).toBe(a.epub[i]!.path);
-        expect(b.epub[i]!.content).toEqual(a.epub[i]!.content);
+        /* The two builds run a moment apart, so dcterms:modified (stamped to the second) can differ: masked, as the
+           page's own EPUB comparison and the server parity test mask it. Every other byte is compared. */
+        const unstamp = (x: unknown) => (typeof x === 'string' && /\.opf$/i.test(a.epub[i]!.path) ? x.replace(/<meta property="dcterms:modified">[^<]*<\/meta>/, '') : x);
+        expect(unstamp(b.epub[i]!.content)).toEqual(unstamp(a.epub[i]!.content));
       }
       expect(b.md).not.toContain('SECRET_');
       expect(b.html).not.toContain('SECRET_');
