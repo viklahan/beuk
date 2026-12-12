@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-11 — Fixed: comments and suggestions now travel with the shelf copy
+
+Fixed: the copy of a book saved to your shelf left out the Revision Studio's comments, their replies and the
+suggestions on each chapter. Opening that copy on another device showed none of them, and on the same device, taking
+the shelf's newer copy replaced the book with chapters that had lost them. The shelf copy now carries every chapter's
+comments, replies and suggestions exactly as the book holds them, and opening it brings them back. A book with none
+saves exactly as before.
+
 ## 2026-12-11 — Fixed: a chapter restored from History keeps its comments
 
 Fixed: restoring one chapter from History brought back its words but not the comments it had in that snapshot;
