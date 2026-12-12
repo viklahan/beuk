@@ -7,7 +7,7 @@ import { IMPORT_TRACK_STOPS, LOGIN_TRACK_STOPS } from '../src/tour/tracks';
 import { docSection, expectHeaderNotApproved } from './signoff-doc';
 
 /* The guided tour's words (src/i18n/strings/guidedtour.json, 2026-12-12): 92 new `next.tour.*` keys, Gemini's English
-   and UNSIGNED drafts in the 14 other interface languages, listed for V in docs/strings-pending-signoff.md section 62
+   and UNSIGNED drafts in the 14 other interface languages, listed for V in docs/strings-pending-signoff.md section 63
    (numbered after main's last; it may renumber when another open PR lands first). */
 const ROOT = path.join(import.meta.dirname, '..', '..');
 const SRC = path.join(import.meta.dirname, '..', 'src');
@@ -38,9 +38,9 @@ describe("the guided tour's words", () => {
       }
     }
   });
-  it('docs/strings-pending-signoff.md section 62 lists them as UNSIGNED, each draft as the packs carry it, among the sections not approved', () => {
+  it('docs/strings-pending-signoff.md section 63 lists them as UNSIGNED, each draft as the packs carry it, among the sections not approved', () => {
     const doc = readFileSync(path.join(ROOT, 'docs', 'strings-pending-signoff.md'), 'utf8');
-    const sec = docSection(doc, '## 62. The guided tour');
+    const sec = docSection(doc, '## 63. The guided tour');
     expect(sec).toContain('UNSIGNED drafts.');
     expect(sec).toContain('are not all true');
     for (const k of KEYS) {
@@ -48,6 +48,6 @@ describe("the guided tour's words", () => {
       expect(sec).toContain(`- **en** (source, unapproved): ${en[k]}`);
       for (const code of meta.order) if (code !== 'en') expect(sec, `${code} ${k}`).toContain(': `' + pack(code)[k] + '`');
     }
-    expectHeaderNotApproved(doc, 62);
+    expectHeaderNotApproved(doc, 63);
   });
 });

@@ -4418,7 +4418,7 @@ changelog, roadmap, `/reset` — gets this one):
 
 ```
 default-src 'self';
-script-src 'self' 'unsafe-inline';
+script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';
 style-src 'self' 'unsafe-inline';
 font-src 'self' data:;
 img-src 'self' data: https://images.pexels.com https://api.openverse.org;
@@ -4438,6 +4438,10 @@ What is still allowed, and why — honestly:
   **not** stop an injected inline script — it stops scripts from any
   other origin, plugins, `<base>` hijacks, foreign form targets and
   framing. Moving the studio to nonces/hashes would be the next step.
+- **`'wasm-unsafe-eval'` for scripts.** On-device dictation compiles its
+  speech engine (ONNX Runtime, WebAssembly) from `/studio/dictation-model/`,
+  Beuk's own origin. It permits WebAssembly compilation only;
+  JavaScript `eval` and `new Function` stay refused.
 - **`blob:` for frames and media.** A research file opens in the
   Notebook from an object URL made from the book's own bytes: a PDF in
   a frame, a recording or a clip in a player. The studio types each

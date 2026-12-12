@@ -8,6 +8,21 @@ import { fmtNum } from '../history/HistoryDialog';
 import { useLocale } from '../i18n/LocaleProvider';
 import { desk, envEnter, envRecognition, envRun } from './page';
 import { watchBook } from '../book/store';
+import { canRunLocalDictation } from '../dictation/device';
+import { DictationDownloadDialog } from '../dictation/DictationDownloadDialog';
+import { configureLocalEngineHooks, disposeLocalEngineResources, LocalSpeechRecognition } from '../dictation/LocalSpeechRecognition';
+import { hasModelMarker } from '../dictation/modelCache';
+import {
+  getBrowserSpeechCtor,
+  getDictLocalUiState,
+  openDownloadDialog,
+  refreshModelCachedStatus,
+  setSlowMachineNotice,
+  shouldUseLocalEngine,
+  useDictLocalUi,
+  type DictLangInfoShape,
+  type DictLocalBridge,
+} from '../dictation/router';
 
 /* Wave 3a: the page-wide half of 1.0's writing environment — its initChrome (Zen: the Exit button, Escape, the
    scene popover and the section index closing on an outside click, Alt+Arrow between sections, the day cycle's
@@ -74,6 +89,7 @@ export function EnvironmentHost({ setCenter }: Props) {
   const { t, lang } = useLocale();
   const bk = useBook();
   const stats = useStats();
+  const dictLocalUi = useDictLocalUi();
   const ydoc = bk.book?.ydoc ?? null;
 
   // the desk 1.0's code reaches (src/environment/page.ts)
@@ -94,6 +110,8 @@ export function EnvironmentHost({ setCenter }: Props) {
   useEffect(() => {
     let alive = true;
     let ownCtor: unknown = null;
+    let ownBridge: DictLocalBridge | null = null;
+    const localWrappedCtor = envRecognition(LocalSpeechRecognition as unknown as new () => unknown);
     void loadClosure()
       .then((c) => {
         if (!alive) return;
@@ -105,12 +123,47 @@ export function EnvironmentHost({ setCenter }: Props) {
         }
         installSeams(c);
         // the browser's recogniser, made through envRecognition (1.0's dictCtorOverride: a test's own stub stands)
-        const w = window as unknown as { SpeechRecognition?: new () => unknown; webkitSpeechRecognition?: new () => unknown };
-        const Real = w.SpeechRecognition || w.webkitSpeechRecognition;
+        const Real = getBrowserSpeechCtor();
         if (Real && c.vars.dictCtorOverride === undefined) {
           c.vars.dictCtorOverride = envRecognition(Real);
           ownCtor = c.vars.dictCtorOverride;
         }
+        // BEUK:dictlocal — install the on-device Whisper router bridge (respects test overrides on dictCtorOverride)
+        const hasExternalOverride = () =>
+          c.vars.dictCtorOverride !== undefined && c.vars.dictCtorOverride !== ownCtor;
+        const bridge: DictLocalBridge = {
+          canLocal: () => !hasExternalOverride() && canRunLocalDictation(),
+          usingLocal: (info?: DictLangInfoShape | null) =>
+            !hasExternalOverride() && shouldUseLocalEngine(info).useLocal,
+          needsDownload: (info?: DictLangInfoShape | null) => {
+            if (hasExternalOverride()) return false;
+            const decision = shouldUseLocalEngine(info);
+            if (!decision.useLocal) return false;
+            return !(getDictLocalUiState().modelCached || hasModelMarker());
+          },
+          requestDownload: (info, onReady) => {
+            const decision = shouldUseLocalEngine(info);
+            openDownloadDialog({
+              reason: decision.reason,
+              langCode: info?.code || info?.book || '',
+              onComplete: () => {
+                envRun(() => onReady());
+              },
+            });
+          },
+          ctorFor: (info?: DictLangInfoShape | null) => {
+            if (hasExternalOverride()) return null;
+            const decision = shouldUseLocalEngine(info);
+            if (!decision.useLocal) return null;
+            return localWrappedCtor;
+          },
+        };
+        c.vars.dictLocalBridge = bridge;
+        ownBridge = bridge;
+        configureLocalEngineHooks({
+          onSlowTranscription: () => setSlowMachineNotice(true),
+        });
+        if (canRunLocalDictation()) void refreshModelCachedStatus();
         envRun((cl) => {
           cl.api.dictSyncUi();
           cl.api.raRefresh();
@@ -212,6 +265,8 @@ export function EnvironmentHost({ setCenter }: Props) {
       }
       const cl = closureIfLoaded();
       if (cl && ownCtor && cl.vars.dictCtorOverride === ownCtor) cl.vars.dictCtorOverride = undefined;
+      if (cl && ownBridge && cl.vars.dictLocalBridge === ownBridge) cl.vars.dictLocalBridge = null;
+      disposeLocalEngineResources();
       // a studio leaving the page leaves Zen with it (its layers are 1.0's, in <body>)
       if (inZen()) {
         const c = closureIfLoaded();
@@ -280,15 +335,30 @@ export function EnvironmentHost({ setCenter }: Props) {
   const secW = stats && typeof secId === 'string' ? (stats.sections.get(secId)?.words ?? 0) : 0;
   const bookW = stats?.words ?? 0;
   const counts = stats ? t('editor.countSection', { n: fmtNum(secW, lang), count: secW }) + ' · ' + t('editor.countBook', { n: fmtNum(bookW, lang), count: bookW }) : '';
-  return createPortal(
-    <div id="zenPill" role="status">
-      <span className="zp-counts" id="zenCount">
-        {counts}
-      </span>
-      <button id="btnZenExit" type="button" onClick={() => envRun((c) => c.api.setZenMode(false))}>
-        {t('zen.exit')}
-      </button>
-    </div>,
-    document.body,
+  return (
+    <>
+      <DictationDownloadDialog />
+      {createPortal(
+        <>
+          <div id="zenPill" role="status">
+            <span className="zp-counts" id="zenCount">
+              {counts}
+            </span>
+            <button id="btnZenExit" type="button" onClick={() => envRun((c) => c.api.setZenMode(false))}>
+              {t('zen.exit')}
+            </button>
+          </div>
+          {dictLocalUi.slowNotice ? (
+            <div id="dictLocalSlowNotice" className="dictlocal-slow-banner" role="status" aria-live="polite">
+              <span>{t('dictlocal.slowNotice')}</span>
+              <button type="button" className="tb-btn" onClick={() => setSlowMachineNotice(false)}>
+                {t('dict.close')}
+              </button>
+            </div>
+          ) : null}
+        </>,
+        document.body,
+      )}
+    </>
   );
 }
