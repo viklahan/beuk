@@ -143,15 +143,23 @@ export function HistoryDialog({ open, onClose }: { open: boolean; onClose: () =>
     void loadClosure().then((x) => {
       if (!gone) setC(x);
     });
-    if (agoraBook) {
-      void listAgoraSnapshots(agoraBook.agoraBookId)
-        .then((res) => {
-          if (!gone) setAgoraSnaps(res.snapshots);
-        })
-        .catch(() => {
-          if (!gone) setAgoraSnaps([]);
-        });
-    }
+    return () => {
+      gone = true;
+    };
+  }, [open]);
+  /* Agora: the server-held list, re-read on open, on a change of circle book and after an action here. Its own
+     effect: the drop folded it into the effect above with [open, agoraBook, tick], which reset the open view, the peek
+     and the compare after every action (a section restore closed the snapshot it came from) for every book, Agora or not. */
+  useEffect(() => {
+    if (!open || !agoraBook) return;
+    let gone = false;
+    void listAgoraSnapshots(agoraBook.agoraBookId)
+      .then((res) => {
+        if (!gone) setAgoraSnaps(res.snapshots);
+      })
+      .catch(() => {
+        if (!gone) setAgoraSnaps([]);
+      });
     return () => {
       gone = true;
     };
