@@ -15,8 +15,10 @@
     "e2e": "node e2e/shell.mjs"
   },
   "dependencies": {
+    "@hocuspocus/provider": "4.8.0",
     "@tiptap/core": "3.32.0",
     "@tiptap/extension-collaboration": "3.32.0",
+    "@tiptap/extension-collaboration-caret": "3.32.0",
     "@tiptap/pm": "3.32.0",
     "@tiptap/y-tiptap": "3.0.10",
     "prosemirror-model": "1.25.12",

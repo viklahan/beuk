@@ -15,6 +15,9 @@ import type { JobRunner } from './jobs/runner.js';
 import type { BackupScheduler } from './housekeeping/offsite.js';
 import type { OpsService } from './ops/service.js';
 import type { TrialReminders } from './trial-mail.js';
+import { WebSocketServer } from 'ws';
+import { Hocuspocus, type WebSocketLike } from '@hocuspocus/server';
+import type { AgoraHub } from './agora/hocuspocus.js';
 
 const config = loadConfig();
 if (!config.databaseUrl) {
@@ -132,11 +135,68 @@ const server = applyUpstreamKeepAlive(
   }),
 );
 
+// Agora Part 1 (src/agora/WIRING.md section 5): the /agora WebSocket upgrade. app.locals.agoraHub exists only
+// while AGORA_ENABLED is on (src/app.ts), so with it off no upgrade listener is attached at all.
+const agoraHub = app.locals.agoraHub as AgoraHub | undefined;
+if (config.agora.enabled && agoraHub) {
+  const hocuspocus = new Hocuspocus(agoraHub.createHocuspocusConfig());
+  const wss = new WebSocketServer({ noServer: true, maxPayload: config.agora.maxPayloadBytes });
+  server.on('upgrade', async (req, socket, head) => {
+    const url = new URL(req.url ?? '/', config.appBaseUrl);
+    if (url.pathname !== '/agora') {
+      // No other upgrade is served here; answer instead of leaving the socket open.
+      socket.write('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n');
+      socket.destroy();
+      return;
+    }
+    let check: Awaited<ReturnType<AgoraHub['checkUpgrade']>>;
+    try {
+      check = await agoraHub.checkUpgrade(req);
+    } catch (err) {
+      // A failed session or database read refuses the upgrade; it must not become an unhandled rejection.
+      console.error('[agora] upgrade check failed', err);
+      socket.write('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n');
+      socket.destroy();
+      return;
+    }
+    if (!check.ok) {
+      socket.write(`HTTP/1.1 ${check.status} ${check.reason}\r\nConnection: close\r\n\r\n`);
+      socket.destroy();
+      return;
+    }
+    const user = check.user;
+    wss.handleUpgrade(req, socket, head, (ws) => {
+      let conn: ReturnType<AgoraHub['registerConnection']>;
+      try {
+        conn = agoraHub.registerConnection(user, { close: (code, reason) => ws.close(code, reason) });
+      } catch {
+        // The per-user cap was reached between the check and here (registerConnection throws): refuse, never crash.
+        ws.close(4429, 'Connection limit reached');
+        return;
+      }
+      // Hocuspocus 4.8.0's handleConnection reads nothing from the socket itself: its host hands it every message
+      // and the close (its own Server does so through crossws). The drop's WIRING.md left these two out.
+      const client = hocuspocus.handleConnection(ws as unknown as WebSocketLike, req as never, { agoraConnection: conn });
+      ws.on('message', (data: Buffer | ArrayBuffer | Buffer[]) => {
+        const bytes = Array.isArray(data) ? Buffer.concat(data) : Buffer.from(data as ArrayBuffer);
+        client.handleMessage(new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength));
+      });
+      ws.on('close', (code: number, reason: Buffer) => {
+        client.handleClose({ code, reason: reason.toString() });
+        agoraHub.unregisterConnection(conn.id);
+      });
+    });
+  });
+}
+
 const shutdown = createShutdown({
   server,
   graceMs: config.shutdownGraceMs,
   runner: jobsRunner,
-  closeDb: () => db.end(),
+  closeDb: async () => {
+    await agoraHub?.shutdown();
+    await db.end();
+  },
   timers: [purgeTimer, backupTimer, trialTimer],
 });
 process.on('SIGTERM', () => void shutdown('SIGTERM'));
