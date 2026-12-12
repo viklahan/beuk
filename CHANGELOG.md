@@ -18,6 +18,19 @@ interface words are English with unsigned drafts in the other 14 languages. The 
 draft it arrived as, so that it says only what the studio does today: it does not offer Suggest mode (switched off),
 and it names the Covenant, Split, Style's own controls and the "Export a backup" link where they really are.
 
+## 2026-12-12 — Added: you can add a frontispiece, and choose it again
+
+A frontispiece, the picture page that faces the title page, could until now only come in with an import, and a
+section changed away from it could not be changed back. It is now in Add a page and in the Section type menu, right
+after the half title. Added, it lands where it stands in a printed book: after the half title, before the title page.
+A book has one, like its title page: adding a second takes you to the one you have. A page you add never lands after
+your contents page, even in a book whose frontispiece stands after its contents (as Beuk's sample book's does). A
+frontispiece shows only its first picture, in the EPUB and in print. So when you change a section that has words into
+a frontispiece, Beuk now asks first, saying how many words it will not show (Cancel is the default), and a
+frontispiece's editor says the same in a quiet line above the page. Your words stay in your book, untouched, and come
+back if you change the section's type back. The new interface words are English with unsigned drafts in the other 14
+languages.
+
 ## 2026-12-12 — New: dictate on this device, with an open speech model
 
 On a desktop or tablet, dictation can now listen on your own device instead of through your browser's speech service.

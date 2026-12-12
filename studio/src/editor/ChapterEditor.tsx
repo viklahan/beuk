@@ -43,6 +43,10 @@ import { setTracking, trackingInfo, type TrackingInfo } from './tracking';
 import { refusalKey } from './trackingUi';
 import type { TrackingStep } from '@book/editor/index.js';
 import type { ToolKind } from './tools';
+import { Icon } from '../shell/Icon';
+import { fmtNum } from '../history/HistoryDialog';
+import { bookLang, frontisHiddenWords } from '../structure/frontisNotice';
+import type { Closure } from '../closure/index';
 
 /* The open chapter: 1.0's insert toolbar (#insertToolbar, EditorToolbar:
    Bold and Italic as the editor's marks, every other button 1.0's own text
@@ -259,6 +263,7 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
       <WordBar sectionId={sectionMap ? sectionMap.get('id') : undefined} hidden={!showArea} />
       {ydoc && sectionMap && <StarterBar editor={editor} ydoc={ydoc} section={sectionMap} />}
       {ydoc && sectionMap && <GenEditor ydoc={ydoc} section={sectionMap} />}
+      {ydoc && sectionMap && <FrontisNote ydoc={ydoc} fragment={fragment} sectionMap={sectionMap} />}
       {/* BEUK:indentruler — the book's first-line indent, over the page (and the page told what to draw) */}
       <IndentRuler page={host} editor={editor} dir={dir} section={sectionMap} shown={showArea && !poem.on} />
       {/* BEUK:deskspacing / BEUK:deskcomfort — line spacing & typewriter scroll (device-only) */}
@@ -266,6 +271,51 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
       <SelectionToolbar editor={editor} host={host} marks={marks} onMark={press} onTool={(k) => toolbarActionRef.current?.(k)} shown={showArea} tracking={trk} onTracking={spacingOn || trk.any ? space : undefined} poemOn={poem.on} />
       {ydoc && <SectionImages editor={editor} ydoc={ydoc} sectionType={sectionType} />}
     </>
+  );
+}
+
+/** BEUK:frontishidden — above a frontispiece's editor, while its text holds words the frontispiece does not draw (it
+ *  draws only its picture): how many, and that they stay in the book. Re-read 200 ms after the text changes, and when
+ *  the section's own keys do (its type); nothing is written. */
+function FrontisNote({ ydoc, fragment, sectionMap }: { ydoc: Y.Doc; fragment: Y.XmlFragment; sectionMap: Y.Map<unknown> }) {
+  const { t, lang } = useLocale();
+  const [c, setC] = useState<Closure | null>(() => closureIfLoaded());
+  useEffect(() => {
+    if (c) return;
+    let alive = true;
+    void loadClosure().then((cc) => alive && setC(cc));
+    return () => {
+      alive = false;
+    };
+  }, [c]);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!c) return;
+    const read = () => {
+      const type = String(sectionMap.get(escKey('type')) ?? 'chapter');
+      setN(type === 'frontispiece' ? frontisHiddenWords(c, fragmentText(fragment), bookLang(ydoc)) : 0);
+    };
+    read();
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const later = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(read, 200);
+    };
+    // any change to the section's own keys (its type among them) re-reads: cheap, and no keysChanged walk (model-door G4)
+    fragment.observeDeep(later);
+    sectionMap.observe(read);
+    return () => {
+      if (timer) clearTimeout(timer);
+      fragment.unobserveDeep(later);
+      sectionMap.unobserve(read);
+    };
+  }, [c, ydoc, fragment, sectionMap]);
+  if (!n) return null;
+  return (
+    <p className="ms-note" role="note" id="frontisHiddenNote">
+      <Icon name="Info" />
+      <span>{t('frontis.hidden', { n: fmtNum(n, lang), count: n })}</span>
+    </p>
   );
 }
 

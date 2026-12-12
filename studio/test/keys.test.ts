@@ -89,7 +89,7 @@ const TRACKING_SAME_AS_ENGLISH = new Set([
  *  listed for V's sign-off in docs/strings-pending-signoff.md section 59 (spacing-strings.test.ts). */
 const SPACING_1212_KEYS = ['next.kerning.btn', 'next.kerning.reset', 'next.kerning.resetTitle'] as const;
 /** The 92 keys of the guided tour (2026-12-12, `next.tour.*`): Gemini's, in their own source
- *  src/i18n/strings/guidedtour.json; listed for V's sign-off in docs/strings-pending-signoff.md section 63
+ *  src/i18n/strings/guidedtour.json; listed for V's sign-off in docs/strings-pending-signoff.md section 64
  *  (guided-tour-strings.test.ts). */
 const GUIDEDTOUR_KEYS = Object.keys(
   (JSON.parse(readFileSync(path.join(import.meta.dirname, '..', '..', 'src', 'i18n', 'strings', 'guidedtour.json'), 'utf8')) as { strings: { en: Record<string, string> } }).strings.en,
