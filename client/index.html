@@ -61840,7 +61840,7 @@
            (which close the links) */
         return composeDocxFiles({
           meta: m,
-          document: made != null ? made : (docxNums = [], docxLinks = [], docxMedia = [], docxMediaDrawn = 0, buildDocxDocumentXml()), /* BEUK:taskbusy — `made`: written ahead by docxDocumentXmlMade */
+          document: made != null ? made : (docxMedia = [], docxMediaDrawn = 0, docxNums = [], docxLinks = [], buildDocxDocumentXml()), /* BEUK:taskbusy — `made`: written ahead by docxDocumentXmlMade */
           numbering: buildDocxNumberingXml(),
           styles: buildDocxStylesXml(look),
           rels: docxDocumentRelsXml(),

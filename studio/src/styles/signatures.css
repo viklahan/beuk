@@ -1,6 +1,7 @@
 /* BEUK:signatures (port) — Gemini's styles, its literal colours put on the tokens (studio/test/look.test.ts): the
    pad and the specimen are paper in both themes, so they wear the poem pages' paper tokens, which 1.0 declares once
-   for both themes. */
+   for both themes. The drop's --paper, --ink-3 and --serif-font are declared nowhere (they resolved to nothing): its
+   cards take --panel-2, its borders --line, and its text the studio's own face. */
 /* Signature Font Studio & My Signatures gallery — uses Beuk's Paper & Candlelight tokens */
 
 .sig-section {
@@ -21,12 +22,12 @@
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--paper);
+  background: var(--panel-2);
   transition: border-color 140ms ease;
 }
 
 .sig-card:hover {
-  border-color: var(--ink-3, var(--line));
+  border-color: var(--line);
 }
 
 .sig-card-preview {
@@ -91,7 +92,7 @@
   padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--paper);
+  background: var(--panel-2);
 }
 
 /* Signature Font Studio modal */
@@ -115,7 +116,6 @@
 .sig-modal-head h2 {
   margin: 0;
   font-size: 18px;
-  font-family: var(--serif-font);
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -176,7 +176,6 @@
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  font-family: var(--serif-font);
   font-style: italic;
   font-size: 16px;
   color: var(--poem-bg-parchment-ink);
@@ -265,7 +264,6 @@
 }
 
 .sig-specimen-letter {
-  font-family: var(--serif-font);
   font-size: 14.5px;
   line-height: 1.65;
 }
@@ -284,7 +282,6 @@
 
 .sig-specimen-tp {
   text-align: center;
-  font-family: var(--serif-font);
 }
 
 .sig-specimen-tp .tp-t {
@@ -303,7 +300,6 @@
 
 .sig-specimen-ded {
   text-align: center;
-  font-family: var(--serif-font);
   font-style: italic;
   font-size: 14.5px;
   line-height: 1.65;
@@ -351,7 +347,7 @@
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--paper);
+  background: var(--panel-2);
   cursor: pointer;
   color: var(--ink);
   text-align: center;

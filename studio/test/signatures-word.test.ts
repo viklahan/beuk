@@ -146,7 +146,7 @@ describe('Word sets a signature block as one picture, the caption lines under it
     const doc = docOf(files);
     expect(doc).not.toContain('<w:drawing>');
     const chapter = doc.slice(doc.indexOf('Yours ever,'), doc.indexOf('The end of the letter.'));
-    expect(texts(chapter).slice(1)).toEqual(['Jane Q. Writer', 'Gullwick, 1924']); // the caption, once, after "Yours ever," 
+    expect(texts(chapter)).toEqual(['Jane Q. Writer', 'Gullwick, 1924']); // the slice opens inside "Yours ever,"'s own run: the caption, once
     expect(doc).not.toContain(FAMILY);
     expect(texts(doc)).not.toContain('Signature');
     expect(files.some((f) => f.path.startsWith('word/media/'))).toBe(false);
