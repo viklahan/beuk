@@ -46679,12 +46679,22 @@
              a fenced block is counted here. Its two mark lines ("::: log", ":::") are markup: no character, no paragraph,
              no rule, no ornament. Its lines are the writer's to the character: counted as they stand, nothing in them a
              note's mark, a heading, a link or a table's row (lit: inside a fenced block or a raw container). */
+          /* BEUK:poemimport (2026-12-11) — and so are the two mark lines of every fence of a kind Beuk knows ("::: letter",
+             "::: verse left gap=tight", ":::"): the book's side takes them off as markup (countWordsClean), so counted
+             here they were characters "in the file, not in the book" (a Markdown file with a letter and a verse fence:
+             36 unaccounted, seen 2026-12-11), and a poem the import opens from its fence (irDetectPoemSection) keeps them
+             as the chapter's fields, not its text. A closing line outside a raw container is taken as markup in a
+             Markdown file only; in a text file it is counted as it was before (not measured either way). */
           if (!fence && line.indexOf(":::") !== -1) {
             const om = line.match(CONTAINER_OPEN_RE);
-            if (om || CONTAINER_CLOSE_RE.test(line)) {
-              const k = om ? containerKind(om[1].toLowerCase()) : null, was = rawBox;
-              rawBox = !!(k && k.raw);
-              if (rawBox || was) { blockOpen = false; lastPipe = false; listOpen = false; return; }
+            if (om) {
+              const k = containerKind(om[1].toLowerCase());
+              if (k) { rawBox = !!k.raw; blockOpen = false; lastPipe = false; listOpen = false; return; }
+            } else if (CONTAINER_CLOSE_RE.test(line)) {
+              const was = rawBox;
+              rawBox = false;
+              blockOpen = false; lastPipe = false; listOpen = false;
+              if (was || isMd) return;
             }
           }
           const lit = fence || rawBox;
@@ -47907,12 +47917,33 @@
               fence("texts" + (me ? " " + me : ""), body.join("\n"));
               return;
             }
-            if (has("verse")) {
+            /* BEUK:poemimport — a poem's block too: Beuk's own ("verse poem poem-left", its look as classes, its paper on
+               the chapter's wrapper) or another book's (class "poem", epub:type "z3998:poem"). Its look goes into the
+               fence's argument ("::: verse left gap=airy keep=auto bg=sage"), which irDetectPoemSection reads back when
+               the fence is the whole chapter. A line keeps its emphasis (md, as a paragraph's words do) and the spaces
+               that indent it (the verse renderer sets them as no-break spaces). */
+            if (has("verse") || has("poem") || epubTypes(c).indexOf("z3998:poem") !== -1) {
               const st = Array.prototype.filter.call(c.children, (k) => epubTag(k) === "p").map((k) => {
                 const vl = k.querySelectorAll(".vl");
-                return vl.length ? Array.prototype.map.call(vl, (v) => v.textContent.replace(/\s+$/, "")).join("\n") : lines(k).join("\n");
-              });
-              fence("verse", st.join("\n\n"));
+                return vl.length ? Array.prototype.map.call(vl, (v) => {
+                  const lead = (String(v.textContent || "").match(/^[  ]+/) || [""])[0].replace(/ /g, " ");
+                  return (lead + md(v)).replace(/\s+$/, "");
+                }).join("\n") : lines(k).join("\n");
+              }).filter((x) => x !== "");
+              const vArgs = [];
+              const isPoem = has("poem") || epubTypes(c).indexOf("z3998:poem") !== -1;
+              if (isPoem) {
+                if (has("poem-left")) vArgs.push("left");
+                else if (has("poem-right")) vArgs.push("right");
+                if (has("poem-gap-tight")) vArgs.push("gap=tight");
+                else if (has("poem-gap-airy")) vArgs.push("gap=airy");
+                if (has("poem-break-ok")) vArgs.push("keep=auto");
+                for (let el = c; el && el.nodeType === 1; el = el.parentElement) {
+                  const bg = epubClasses(el).find((cl) => cl.indexOf("poem-bg-") === 0 && POEM_BGS.indexOf(cl.slice(8)) !== -1);
+                  if (bg) { vArgs.push("bg=" + bg.slice(8)); break; }
+                }
+              }
+              fence("verse" + (vArgs.length ? " " + vArgs.join(" ") : ""), st.join("\n\n"));
               return;
             }
             if (has("log")) { fence("log" + (has("log-dark") || has("dark") ? " dark" : ""), Array.prototype.map.call(c.children, (k) => k.textContent.replace(/\s+$/, "")).join("\n")); return; }
@@ -50088,6 +50119,87 @@
         });
         return out;
       }
+      /* ==== BEUK:poemimport ==== A chapter that arrives as a poem is opened in Poem Mode, and the report says so with
+         an undo of its own (IR_UNDO.poemDetected).
+         irParsePoemFenceArgs: a verse fence's argument as Poem Mode's fields ("left" or "right"; "gap=tight|airy"; "keep=auto"; "bg=<paper>"), anything else not read.
+         irDetectPoemSection: whether a chapter this import made is a poem, and if so, marks it (mode "verse" and its
+         look). Two ways:
+         - "markup": its whole running text is ONE "::: verse" fence (Beuk's own Markdown and EPUB write a poem chapter
+           so; notes' definitions may follow it). The fence's two lines go and the fields say what they said: the lines
+           inside are the chapter's text, character for character. The text as it arrived is kept on the report's
+           item, so the undo puts the fence back exactly while the chapter is unchanged.
+         - "structure": a chapter with no fence at all whose blocks read as stanzas (lines of at most ~62 characters,
+           at least four in stanzas of two lines or more, few quotation marks, speaker labels or lines in capitals).
+           The text is not touched at all: a line break the file marked stays as it is (the poem's renderer sets it
+           as the end of its line and shows no backslash, poemSeg), so switching back to prose gives the chapter back
+           exactly as it arrived.
+         A Part, front or back matter is never a poem. */
+      function irParsePoemFenceArgs(argStr) {
+        const out = { align: "", gap: "", keep: true, bg: "" };
+        String(argStr || "").trim().split(/\s+/).filter(Boolean).forEach((tok) => {
+          const t = tok.toLowerCase();
+          if (t === "left" || t === "right") out.align = t;
+          else if (t === "gap=tight" || t === "gap=airy") out.gap = t.slice(4);
+          else if (t === "keep=auto") out.keep = false;
+          else if (t.indexOf("bg=") === 0 && POEM_BGS.indexOf(t.slice(3)) !== -1) out.bg = t.slice(3);
+        });
+        return out;
+      }
+      function irDetectPoemSection(sec) {
+        if (!sec || sec.kind !== "body" || sec.type !== "chapter" || sec.mode === "verse") return null;
+        const given = String(sec.content || "");
+        const raw = given.replace(/\r\n?/g, "\n").trim();
+        if (!raw) return null;
+        const open = /^:::[ \t]*verse(?:[ \t]+([^\n]*))?\n/i.exec(raw);
+        if (open) {
+          const ls = raw.slice(open[0].length).split("\n");
+          let closeAt = -1;
+          for (let i = 0; i < ls.length; i++) {
+            if (CONTAINER_CLOSE_RE.test(ls[i])) { closeAt = i; break; }
+            if (CONTAINER_OPEN_RE.test(ls[i])) break;
+          }
+          if (closeAt < 1) return null;
+          const after = ls.slice(closeAt + 1).join("\n").trim();
+          if (after && !after.split(/\n[ \t]*\n/).every((b) => /^\[\^[^\]\s]+\]:/.test(b.trim()))) return null;
+          const inner = ls.slice(0, closeAt).join("\n").replace(/\s+$/, "");
+          if (!inner.trim()) return null;
+          const o = irParsePoemFenceArgs(open[1]);
+          sec.content = after ? inner + "\n\n" + after : inner;
+          sec.mode = "verse";
+          if (o.align) sec.verseAlign = o.align; else delete sec.verseAlign;
+          if (o.gap) sec.stanzaGap = o.gap; else delete sec.stanzaGap;
+          if (!o.keep) sec.stanzaKeep = false; else delete sec.stanzaKeep;
+          if (o.bg) sec.poemBg = o.bg; else delete sec.poemBg;
+          return { reason: "markup", was: given, now: sec.content };
+        }
+        if (raw.indexOf(":::") !== -1) return null;
+        const blocks = raw.split(/\n[ \t]*\n+/).map((b) => b.trim()).filter(Boolean);
+        const stanzaBlocks = [];
+        for (const b of blocks) {
+          if (/^\[\^[^\]\s]+\]:/.test(b) || /^!\[[^\]]*\]\(img:/.test(b) || /^(\*\*\*|❦|⁂)$/.test(b)) continue;
+          if (/^(#{1,6}\s|>\s|\|)/.test(b) || /^(?:[-*+]|\d{1,3}[.)])\s+\S/.test(b)) return null;
+          stanzaBlocks.push(b);
+        }
+        if (!stanzaBlocks.length) return null;
+        const stanzas = stanzaBlocks.map((b) => b.split("\n").map((l) => l.replace(/\\$/, "").trim()).filter(Boolean)).filter((st) => st.length > 0);
+        const lines = [];
+        let multi = 0;
+        stanzas.forEach((st) => { if (st.length >= 2) multi += st.length; st.forEach((l) => lines.push(l)); });
+        if (lines.length < 4 || multi < 4 || multi / lines.length < 0.6) return null;
+        const lens = lines.map((l) => l.length).sort((a, b) => a - b);
+        const median = lens[Math.floor(lens.length / 2)];
+        const p85 = lens[Math.min(lens.length - 1, Math.floor(lens.length * 0.85))];
+        if (median > 52 || p85 > 68 || lens[lens.length - 1] > 85 || lines.filter((l) => l.length <= 62).length / lines.length < 0.85) return null;
+        const avgWords = lines.reduce((a, l) => a + wordCountOf(l), 0) / lines.length;
+        if (avgWords < 2 || avgWords > 11) return null;
+        const share = (re) => lines.filter((l) => re.test(l)).length / lines.length;
+        if (share(/["“”«»]/) >= 0.35 || share(/^[A-Z][A-Za-z .]{1,24}:\s/) >= 0.35) return null;
+        if (lines.filter((l) => /^[\d\s.,/:;-]+$/.test(l) || (l.length >= 4 && l === l.toUpperCase() && /[A-Z]/.test(l))).length / lines.length >= 0.4) return null;
+        sec.mode = "verse";
+        sec.verseAlign = "left";
+        return { reason: "structure" };
+      }
+      /* ==== /BEUK:poemimport ==== */
       function irFinish(ir, pieces, det) {
         IR_REC = null;
         const secById = (id) => state.sections.find((s) => s.id === id) || null;
@@ -50305,10 +50417,18 @@
           noteStats.orphanRefs = noteStats.orphanRefs.map((n) => (labels[n] != null ? labels[n] : n));
         }
         /* 3. (BEUK:asgiven — the typography step is gone: the import changes no quote, dash or ellipsis.) */
+        /* 3b. BEUK:poemimport — the chapters that arrive as poems, opened in Poem Mode */
+        const detectedPoems = [];
+        bodySecs.forEach((s) => { const res = irDetectPoemSection(s); if (res) detectedPoems.push({ sec: s, res: res }); });
         /* 4. The changes, as records. */
         const items = [];
         let seq = 0;
         const add = (o) => { o.id = "c" + (++seq); o.state = "applied"; items.push(o); return o; };
+        detectedPoems.forEach((dp) => {
+          const d = { secId: dp.sec.id, reason: dp.res.reason };
+          if (dp.res.reason === "markup") { d.was = dp.res.was; d.now = dp.res.now; }
+          add({ kind: "poemDetected", group: "structure", where: { secId: dp.sec.id, label: secName(dp.sec) }, before: "", after: "", reversible: true, data: d });
+        });
         const firstBodyId = bodySecs.length ? bodySecs[0].id : null;
         const headingLevelOf = (raw) => {
           const k = irLoose(String(raw || "").replace(/^#{1,2}\s+/, ""));
@@ -50798,6 +50918,16 @@
           if (each.length && !done) return { ok: false, why: "gone" };
           return { ok: true, partial: done < each.length ? { done, total: each.length } : null };
         },
+        /* BEUK:poemimport — a chapter the import opened in Poem Mode, set back as prose: its look goes with the mode, and
+           a chapter that arrived as one "::: verse" fence gets the fence back as it was, while its text is unchanged */
+        poemDetected(it) {
+          const d = it.data || {};
+          const sec = state.sections.find((x) => x.id === d.secId);
+          if (!sec || sec.mode !== "verse") return { ok: false, why: "gone" };
+          if (d.reason === "markup" && typeof d.was === "string" && sec.content === d.now) sec.content = d.was;
+          delete sec.mode; delete sec.verseAlign; delete sec.stanzaGap; delete sec.stanzaKeep; delete sec.poemBg;
+          return { ok: true, into: sec.id };
+        },
         /* BEUK:dedicationchoice — a page joined to the dedication from the card, given back */
         dedicationLike(it) {
           const j = it.data && it.data.joined;
@@ -50908,6 +51038,7 @@
           case "glued": return t(d.secId ? "ir.k.gluedChapter" : "ir.k.glued." + d.field, { kept: d.kept, offered: d.offered }); /* BEUK:gluefix */
           case "toc": return t("ir.k.toc");
           case "dedicationLike": return t("ir.k.dedicationLike", { type: t("import.type." + d.type), text: irClip(d.text, 90) }); /* BEUK:dedicationlike */
+          case "poemDetected": return t("ir.k.poemDetected", { title: (it.where && it.where.label) || "" }); /* BEUK:poemimport */
           case "repairOffer": return t("ir.k.repairOffer"); /* BEUK:importrepair */
           case "repairFix": case "repairFlag": return irRepairLabel(it);
           case "emptyHeading": return t("ir.k.emptyHeading");
@@ -50997,6 +51128,7 @@
         noteMark: "look", /* a note the book shows under a number that is not the mark the writer's file gives it: for the writer to see, and counted on the card */
         pdfNoText: "look", pdfBadGlyphs: "look", pdfBadGlyphsMany: "look", pdfRtl: "look", pdfSpacedUnsure: "look", /* each asks the writer to check something: a page with no text layer, glyphs with no letter, a page read right to left, spaced capitals not parted with certainty */
         lifted: "aside", /* a title-page line taken as the book's credit: set aside, with the button that puts it back */
+        poemDetected: "filed", /* BEUK:poemimport — a chapter opened in Poem Mode, with the undo that sets it back as prose */
         imageDropped: "notes", imageLost: "notes", tablePics: "notes", table: "notes", pdfImagesLost: "notes", pdfBackdrops: "notes", pdfMasks: "notes", pdfDupImages: "notes" };
       /* BEUK:importrepair — a line of the repair's, by the repair's own name for it; a kind of dash or quote is one line
          each, under the one label; a name the report does not know is said with the name itself, never left out */
@@ -51236,6 +51368,18 @@
             '<button type="button" class="ir-seelist" data-irdedmake="' + esc(s.id) + '">' + esc(t("ir.card.dedMake")) + "</button> " +
             '<button type="button" class="ir-seelist" data-irsec="' + esc(s.id) + '">' + esc(t("ir.card.dedOpen", { page: pageName(s) })) + "</button></p></div>";
         });
+        /* BEUK:poemimport — the chapters this import opened in Poem Mode, each with its page and the undo that sets it back
+           as prose (the item's own undo, irUndoItem); one set back already is not listed */
+        const poemItems = (rep.items || []).filter((it) => it.kind === "poemDetected" && it.state === "applied" && it.data && state.sections.some((x) => x.id === it.data.secId));
+        if (poemItems.length) {
+          html += '<div class="ir-looks ir-poems"><h3 class="ir-h3">' + esc(irSay("ir.card.poemHead", poemItems.length)) + "</h3><p>" + esc(t("ir.card.poemLede")) + "</p>";
+          poemItems.forEach((it) => {
+            const s = state.sections.find((x) => x.id === it.data.secId);
+            html += '<p class="ir-poem-row"><button type="button" class="ir-seelist" data-irsec="' + esc(s.id) + '">' + esc(pageName(s)) + "</button> " +
+              '<button type="button" class="ir-btn ir-undo" data-irundo="' + esc(it.id) + '">' + esc(t("ir.card.poemToProse")) + "</button></p>";
+          });
+          html += "</div>";
+        }
         /* looks your book does not carry: one sentence with the counts, and a link to that part of the account; left out when there is none */
         const looks = irLooksOf(rep);
         if (looks.length) {
@@ -57566,8 +57710,23 @@
       const yamlQ = (s) => '"' + String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, " ") + '"';
       /* BEUK:poemmode — `section`: the section the text is of. A poem chapter's running text is written line for
          line as the book stores it (a blank line between stanzas, a mark the writer typed left where it is): the
-         lines are never run together into paragraphs, as prose lines are. The file carries no sign that the
-         chapter is a poem (Markdown has none), so a Markdown reader will still show a stanza's lines run on. */
+         lines are never run together into paragraphs, as prose lines are. Each stretch of it outside a fence is
+         written inside a "::: verse" fence (the fenced-div syntax Pandoc reads too), whose argument carries the
+         poem's look where it is not the default (poemFenceArgs: "left" or "right", "gap=tight|airy", "keep=auto",
+         "bg=<paper>"), so the file says the chapter is a poem and Beuk's import reads it back as one
+         (irDetectPoemSection). The lines inside the fence are the same characters as before; only the fence lines
+         are added (Poem Mode's second round, 2026-12-11; before it the file carried no sign of the poem). */
+      function poemFenceArgs(section) {
+        const parts = [];
+        const align = poemAlignOf(section);
+        if (align === "left" || align === "right") parts.push(align);
+        const gap = poemGapOf(section);
+        if (gap !== "normal") parts.push("gap=" + gap);
+        if (!poemKeepOf(section)) parts.push("keep=auto");
+        const bg = poemBgOf(section);
+        if (bg) parts.push("bg=" + bg);
+        return parts.join(" ");
+      }
       function contentToMarkdown(raw, section) {
         const poem = poemAlignOf(section);
         const text = structureText(raw || "", !!poem); /* BEUK:asgiven — the characters as stored: no surface tidies */
@@ -57583,7 +57742,12 @@
              backslash, Markdown's own "\\" too), after an odd run the escape; C1, an older span holding a line break
              (no blank line) is written as its words too; a poem's lines as well. */
           const trkWords = (b) => (b.indexOf("{trk:") === -1 ? b : b.replace(/(?<!\\)((?:\\\\)*)\{trk:(?:tight|snug|open|wide|display)\|((?:[^{}\n]|\n(?![ \t]*\n))+)\}/g, "$1$2"));
-          if (!k && poem) return trkWords(verseParts(seg).map((pt) => (pt.block != null ? mdBlocks(pt.block) : pt.lines.join("\n"))).filter(Boolean).join("\n\n")); /* BEUK:poemmode */
+          if (!k && poem) { /* BEUK:poemmode */
+            const inner = trkWords(verseParts(seg).map((pt) => (pt.block != null ? mdBlocks(pt.block) : pt.lines.join("\n"))).filter(Boolean).join("\n\n"));
+            if (!inner) return "";
+            const args = poemFenceArgs(section);
+            return "::: verse" + (args ? " " + args : "") + "\n" + inner + "\n:::";
+          }
           let body = containerKeepsLines(k, seg) ? containerStanzas(seg).map((st) => st.join("\n")).join("\n\n") : mdBlocks(seg.text);
           if (!(k && k.raw)) body = trkWords(body);
           if (!seg.kind) return body;
@@ -74642,8 +74806,11 @@
               if (dl.length !== 2 || !dl.every((p) => p.indexOf(WV + "</w:pPr>") === 0) || (dl[0].match(/<w:br\/>/g) || []).length !== 2 || dl.join("").indexOf(BSL) !== -1) bad.push("Word, left poem: " + JSON.stringify(dl.join("").slice(0, 400)));
               if (dp.indexOf('w:val="Verse"') !== -1 || (dp.match(/<w:br\/>/g) || []).length !== 1) bad.push("Word, the prose twin changed: " + JSON.stringify(dp.slice(0, 300)));
               if (msDress(dc).some((p) => (p.match(/<w:ind /g) || []).length !== 1)) bad.push("the submission manuscript gave a centred stanza two indents");
-              /* Markdown: a poem's lines as the book stores them (the mark too); prose lines run on, as they did */
-              if (contentToMarkdown(src, centred) !== src || contentToMarkdown(src, left) !== src) bad.push("Markdown did not write the poem's lines as stored: " + JSON.stringify(contentToMarkdown(src, centred)));
+              /* Markdown: a poem's lines as the book stores them (the mark too), inside a "::: verse" fence that says the
+                 chapter is a poem and its look (BEUK:poemmode, 2026-12-11: only the fence lines are added); prose lines
+                 run on, as they did */
+              if (contentToMarkdown(src, centred) !== "::: verse\n" + src + "\n:::" || contentToMarkdown(src, left) !== "::: verse left\n" + src + "\n:::") bad.push("Markdown did not write the poem's lines as stored, fenced: " + JSON.stringify(contentToMarkdown(src, centred)));
+              if (contentToMarkdown(src, Object.assign({}, left, { verseAlign: "right", stanzaGap: "airy", stanzaKeep: false, poemBg: "linen" })) !== "::: verse right gap=airy keep=auto bg=linen\n" + src + "\n:::") bad.push("Markdown did not carry the poem's look in its fence");
               if (contentToMarkdown(src, prose) !== "The *sea* is calm tonight," + BSL + "\n the tide is full --and the moon\n\nA second stanza" && contentToMarkdown(src, prose) !== "The *sea* is calm tonight," + BSL + "\nthe tide is full --and the moon\n\nA second stanza") bad.push("Markdown, the prose twin changed: " + JSON.stringify(contentToMarkdown(src, prose)));
               /* the narration script reads paragraphs: a poem's lines are marked for it, a list or a heading left alone */
               if (poemLinesMarked("a\nb" + BSL + "\nc\n\n- x\n- y\n\n::: center\ns\n:::\n\nd\ne") !== "a" + BSL + "\nb" + BSL + "\nc\n\n- x\n- y\n\n::: center\ns\n:::\n\nd" + BSL + "\ne") bad.push("poemLinesMarked: " + JSON.stringify(poemLinesMarked("a\nb\n\n- x\n- y")));
