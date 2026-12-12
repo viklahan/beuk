@@ -85,6 +85,9 @@ const TRACKING_SAME_AS_ENGLISH = new Set([
   ...['es', 'de', 'it', 'pt', 'nl', 'pl', 'tr'].map((c) => c + ' next.kerning.specimenReadout'),
   ...['de', 'it', 'nl'].map((c) => c + ' next.kerning.stepDisplay'),
 ]);
+/** The 3 new keys of the spacing controls (2026-12-12): the toolbar button's label, Reset to default and its tooltip;
+ *  listed for V's sign-off in docs/strings-pending-signoff.md section 59 (spacing-strings.test.ts). */
+const SPACING_1212_KEYS = ['next.kerning.btn', 'next.kerning.reset', 'next.kerning.resetTitle'] as const;
 const PACKS = path.join(import.meta.dirname, '..', 'src', 'generated', 'packs');
 const pack = (code: string): Record<string, string> => JSON.parse(readFileSync(path.join(PACKS, `${code}.json`), 'utf8'));
 const holes = (s: string): string[] => [...s.matchAll(/\{[A-Za-z]+\}/g)].map((m) => m[0]).sort();
@@ -96,8 +99,9 @@ describe('the next.* keys are in the catalog (step 6)', () => {
     expect(DROP_1209_KEYS.length).toBe(19);
     expect(REVISION_KEYS.length).toBe(103);
     expect(TRACKING_1210_KEYS.length).toBe(17);
+    expect(SPACING_1212_KEYS.length).toBe(3);
     expect(REVISION_KEYS.every((k) => k.startsWith('next.rev.') || k === 'next.selBar.aria')).toBe(true);
-    expect(Object.keys(en).filter((k) => k.startsWith('next.')).sort()).toEqual([...NEXT_KEYS, ...AGORA_0B_KEYS, ...DROP_1209_KEYS, ...REVISION_KEYS, ...TRACKING_1210_KEYS].sort());
+    expect(Object.keys(en).filter((k) => k.startsWith('next.')).sort()).toEqual([...NEXT_KEYS, ...AGORA_0B_KEYS, ...DROP_1209_KEYS, ...REVISION_KEYS, ...TRACKING_1210_KEYS, ...SPACING_1212_KEYS].sort());
   });
   it('letter spacing\'s 17: every interface language has each, as non-empty text with the English placeholders, its own text but where named', () => {
     const e = pack('en');

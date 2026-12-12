@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 60 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
+**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 61 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 60 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 61 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -25,6 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
+Last updated 2026-12-12 (section 61 added: the spacing controls, 3 new keys and 3 changed, English and 14 UNSIGNED drafts by Claude; renumbered 61 at merge: main's 59 and 60 are the archive work (#248) and the .doc refusal (#247); 61 joins the sections not approved).
 Last updated 2026-12-12 (section 60 added: an older Word file (.doc) is refused, 1 key, English and 14 UNSIGNED drafts by Claude; renumbered 60 at merge (main's 59 is the archive); 60 joins the sections not approved). Before that: 2026-12-11 (section 58 added: Poem Mode's second round, 27 keys, Gemini's English and 14 UNSIGNED drafts; numbered after sections 55, 56 and 57, each on its own branch; 58 joins the sections not approved). Before that: 2026-12-11 (section 57 added: the Workshop's epigraph, a question before a replace and Undo, 9 keys, English and 14 UNSIGNED drafts by Claude; numbered after sections 55 (the Outline and Notebook notes' wording) and 56 (a note in the chapter), each on its own branch; 57 joins the sections not approved). Before that: 2026-12-11 (section 56 added: a note in the chapter shows as a note, 1 key, English and 14 UNSIGNED drafts by Claude; 56 joins the sections not approved; before it, section 55 added: the Outline, Notebook and scene-card notes say where they go, 4 changed keys, English and 14 UNSIGNED drafts by Claude; 55 joins the sections not approved). Before that: 2026-12-10 (section 54 added: letter spacing on chosen words, 17 keys: 14 of Gemini's and 3 of Claude's, all UNSIGNED; before it, section 53 added: the Editorial Revision Studio, 103 keys: Gemini's English and 14 UNSIGNED drafts, from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, and from the split pass the tooltips, the Delete toast and the held mode's two lines, all UNSIGNED; Suggest mode held, its 30 keys marked "held with Suggest mode (not shown)"; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 Last updated 2026-12-11 (section 59 added: the shelf and the archive on a large account, 25 keys, Gemini's English and 14 UNSIGNED drafts with Claude's singulars and Portuguese file words; 59 joins the sections not approved). Before that: 2026-12-11 (section 58 added: Poem Mode's second round, 27 keys, Gemini's English and 14 UNSIGNED drafts; numbered after sections 55, 56 and 57, each on its own branch; 58 joins the sections not approved). Before that: 2026-12-11 (section 57 added: the Workshop's epigraph, a question before a replace and Undo, 9 keys, English and 14 UNSIGNED drafts by Claude; numbered after sections 55 (the Outline and Notebook notes' wording) and 56 (a note in the chapter), each on its own branch; 57 joins the sections not approved). Before that: 2026-12-11 (section 56 added: a note in the chapter shows as a note, 1 key, English and 14 UNSIGNED drafts by Claude; 56 joins the sections not approved; before it, section 55 added: the Outline, Notebook and scene-card notes say where they go, 4 changed keys, English and 14 UNSIGNED drafts by Claude; 55 joins the sections not approved). Before that: 2026-12-10 (section 54 added: letter spacing on chosen words, 17 keys: 14 of Gemini's and 3 of Claude's, all UNSIGNED; before it, section 53 added: the Editorial Revision Studio, 103 keys: Gemini's English and 14 UNSIGNED drafts, from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, and from the split pass the tooltips, the Delete toast and the held mode's two lines, all UNSIGNED; Suggest mode held, its 30 keys marked "held with Suggest mode (not shown)"; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
@@ -26623,3 +26624,127 @@ Renumbered 60 at merge: main's section 59 is the archive work (#248). The key is
 - **mr** मराठी: `ही जुनी Word फाइल (.doc) आहे. Word मध्ये Save As निवडा, मग Word Document (.docx), आणि ती इम्पोर्ट करा.`
 - **ja** 日本語: `これは古い形式の Word ファイル(.doc)です。Word で「名前を付けて保存」から「Word 文書(.docx)」を選び、そのファイルを読み込んでください。`
 - **zh-Hans** 简体中文: `这是旧版 Word 文件(.doc)。请在 Word 中选择“另存为”,再选“Word 文档(.docx)”,然后导入该文件。`
+
+## 61. The spacing controls: the toolbar’s Spacing button, Reset to default, and the one box for both (3 new keys, 3 changed, 2026-12-12) — unapproved
+
+UNSIGNED drafts. The toolbar’s Kerning button is now called Spacing (its popover covers kerning and tracking), the popover gained Reset to default (only `theme.kerning` and `theme.titleTracking`), and the Project Settings box now governs the selection bar’s letter-spacing button too. English and the 14 drafts are Claude’s; the terms follow each language’s existing kerning and letter-spacing keys (`type.kerning`, `next.kerning.selBtn`). No native speaker has read them. Renumbered 61 at merge: main’s 59 and 60 are the archive work (#248) and the .doc refusal (#247).
+
+### `next.kerning.btn`
+
+New. The writer’s toolbar button’s label (it read “Kerning”, from `type.kerning`, which stays: it is the Fine-tune group’s and the On/Off group’s name).
+
+- **en** (source, unapproved): Spacing
+- **es** Español: `Espaciado`
+- **fr** Français: `Espacement`
+- **de** Deutsch: `Abstand`
+- **it** Italiano: `Spaziatura`
+- **pt** Português: `Espaçamento`
+- **nl** Nederlands: `Spatiëring`
+- **pl** Polski: `Odstępy`
+- **ru** Русский: `Интервалы`
+- **tr** Türkçe: `Aralık`
+- **ar** العربية: `التباعد`
+- **hi** हिन्दी: `अंतर`
+- **mr** मराठी: `अंतर`
+- **ja** 日本語: `字間`
+- **zh-Hans** 简体中文: `间距`
+
+### `next.kerning.reset`
+
+New. The popover’s Reset to default button.
+
+- **en** (source, unapproved): Reset to default
+- **es** Español: `Restablecer valores`
+- **fr** Français: `Rétablir par défaut`
+- **de** Deutsch: `Auf Standard zurücksetzen`
+- **it** Italiano: `Ripristina predefiniti`
+- **pt** Português: `Repor predefinições`
+- **nl** Nederlands: `Standaardwaarden herstellen`
+- **pl** Polski: `Przywróć domyślne`
+- **ru** Русский: `Сбросить по умолчанию`
+- **tr** Türkçe: `Varsayılana sıfırla`
+- **ar** العربية: `إعادة الضبط إلى الافتراضي`
+- **hi** हिन्दी: `डिफ़ॉल्ट पर रीसेट करें`
+- **mr** मराठी: `डीफॉल्टवर रीसेट करा`
+- **ja** 日本語: `初期設定に戻す`
+- **zh-Hans** 简体中文: `恢复默认`
+
+### `next.kerning.resetTitle`
+
+New. Its tooltip: it says what it puts back and what it leaves.
+
+- **en** (source, unapproved): Put kerning and the chapter headings’ spacing back to the defaults, for the whole book. Spacing on chosen words stays as it is.
+- **es** Español: `Devuelve el interletraje y el espaciado de los títulos de capítulo a sus valores por defecto, en todo el libro. El espaciado de las palabras elegidas no cambia.`
+- **fr** Français: `Remet le crénage et l’espacement des titres de chapitre à leurs valeurs par défaut, pour tout le livre. L’espacement des mots choisis ne change pas.`
+- **de** Deutsch: `Setzt Kerning und den Abstand der Kapitelüberschriften für das ganze Buch auf die Standardwerte zurück. Der Abstand ausgewählter Wörter bleibt, wie er ist.`
+- **it** Italiano: `Riporta la crenatura e la spaziatura dei titoli dei capitoli ai valori predefiniti, per tutto il libro. La spaziatura delle parole scelte non cambia.`
+- **pt** Português: `Repõe o kerning e o espaçamento dos títulos de capítulo nos valores predefinidos, para todo o livro. O espaçamento das palavras escolhidas não muda.`
+- **nl** Nederlands: `Zet de kerning en de spatiëring van de hoofdstuktitels voor het hele boek terug op de standaardwaarden. De spatiëring van gekozen woorden blijft zoals ze is.`
+- **pl** Polski: `Przywraca domyślne wartości kerningu i odstępów w tytułach rozdziałów, w całej książce. Odstępy wybranych słów pozostają bez zmian.`
+- **ru** Русский: `Возвращает кернинг и интервалы в заголовках глав к значениям по умолчанию для всей книги. Интервалы выбранных слов не меняются.`
+- **tr** Türkçe: `Kerning’i ve bölüm başlıklarının aralığını tüm kitap için varsayılan değerlere döndürür. Seçilen sözcüklerin aralığı olduğu gibi kalır.`
+- **ar** العربية: `يعيد الكيرنينغ وتباعد عناوين الفصول إلى القيم الافتراضية في الكتاب كله. أما تباعد الكلمات المختارة فيبقى كما هو.`
+- **hi** हिन्दी: `पूरी किताब के लिए केर्निंग और अध्याय-शीर्षकों के अंतर को डिफ़ॉल्ट मानों पर लौटाता है। चुने हुए शब्दों का अंतर जैसा है वैसा ही रहता है।`
+- **mr** मराठी: `संपूर्ण पुस्तकासाठी केर्निंग आणि प्रकरण-शीर्षकांचे अंतर डीफॉल्ट मूल्यांवर परत आणते. निवडलेल्या शब्दांचे अंतर आहे तसेच राहते.`
+- **ja** 日本語: `本全体のカーニングと章見出しの字間を初期設定に戻します。選んだ語の字間はそのままです。`
+- **zh-Hans** 简体中文: `把全书的字距调整和章节标题的间距恢复为默认值。所选文字的间距保持不变。`
+
+### `next.kerning.title`
+
+Changed (was “Kerning ({state}) — adjust book-wide letter-pair spacing”). The toolbar button’s tooltip.
+
+- **en** (source, unapproved): Spacing (kerning {state}) — book-wide kerning and chapter-heading spacing
+- **es** Español: `Espaciado (interletraje {state}) — interletraje del libro y espaciado de los títulos de capítulo`
+- **fr** Français: `Espacement (crénage {state}) — crénage du livre et espacement des titres de chapitre`
+- **de** Deutsch: `Abstand (Kerning {state}) — Kerning des Buchs und Abstand der Kapitelüberschriften`
+- **it** Italiano: `Spaziatura (crenatura {state}) — crenatura del libro e spaziatura dei titoli dei capitoli`
+- **pt** Português: `Espaçamento (kerning {state}) — kerning do livro e espaçamento dos títulos de capítulo`
+- **nl** Nederlands: `Spatiëring (kerning {state}) — kerning van het boek en spatiëring van de hoofdstuktitels`
+- **pl** Polski: `Odstępy (kerning {state}) — kerning książki i odstępy w tytułach rozdziałów`
+- **ru** Русский: `Интервалы (кернинг {state}) — кернинг книги и интервалы в заголовках глав`
+- **tr** Türkçe: `Aralık (kerning {state}) — kitap geneli kerning ve bölüm başlığı aralığı`
+- **ar** العربية: `التباعد (الكيرنينغ {state}) — كيرنينغ الكتاب وتباعد عناوين الفصول`
+- **hi** हिन्दी: `अंतर (केर्निंग {state}) — किताब की केर्निंग और अध्याय-शीर्षकों का अंतर`
+- **mr** मराठी: `अंतर (केर्निंग {state}) — पुस्तकाची केर्निंग आणि प्रकरण-शीर्षकांचे अंतर`
+- **ja** 日本語: `字間（カーニング {state}）— 本全体のカーニングと章見出しの字間`
+- **zh-Hans** 简体中文: `间距（字距调整 {state}）— 全书字距调整与章节标题间距`
+
+### `next.kerning.settingToggle`
+
+Changed (was “Show kerning control on the writer’s toolbar”). The Project Settings box, which now also shows the selection bar’s letter-spacing button.
+
+- **en** (source, unapproved): Show the spacing controls on the toolbar and the selection bar
+- **es** Español: `Mostrar los controles de espaciado en la barra de escritura y en la de selección`
+- **fr** Français: `Afficher les commandes d’espacement dans la barre d’écriture et la barre de sélection`
+- **de** Deutsch: `Abstandssteuerung in der Schreib- und der Auswahl-Symbolleiste anzeigen`
+- **it** Italiano: `Mostra i controlli di spaziatura nella barra di scrittura e in quella di selezione`
+- **pt** Português: `Mostrar os controlos de espaçamento na barra de escrita e na barra de seleção`
+- **nl** Nederlands: `De spatiëringsknoppen tonen in de schrijfbalk en de selectiebalk`
+- **pl** Polski: `Pokaż ustawienia odstępów na pasku pisania i na pasku zaznaczenia`
+- **ru** Русский: `Показывать настройки интервалов на панели письма и панели выделения`
+- **tr** Türkçe: `Aralık denetimlerini yazma çubuğunda ve seçim çubuğunda göster`
+- **ar** العربية: `إظهار أدوات التباعد في شريط الكتابة وشريط التحديد`
+- **hi** हिन्दी: `लेखन पट्टी और चयन पट्टी में अंतर के नियंत्रण दिखाएँ`
+- **mr** मराठी: `लेखन पट्टी आणि निवड पट्टीत अंतराची नियंत्रणे दाखवा`
+- **ja** 日本語: `書き込みバーと選択バーに字間の操作を表示する`
+- **zh-Hans** 简体中文: `在写作工具栏和选择栏中显示间距控件`
+
+### `next.kerning.settingDesc`
+
+Changed. The box’s help text.
+
+- **en** (source, unapproved): Spacing covers kerning (the space between letter pairs such as AV and To), the chapter headings’ spacing, and letter spacing on chosen words. Turn this on to show the Spacing button on the writer’s toolbar and the letter-spacing button on the selection bar. Spacing already in the book stays either way.
+- **es** Español: `El espaciado abarca el interletraje (el espacio entre pares de letras como AV y To), el espaciado de los títulos de capítulo y el espaciado entre letras de las palabras elegidas. Actívalo para mostrar el botón Espaciado en la barra del escritor y el botón de espaciado entre letras en la barra de selección. El espaciado que el libro ya tiene se conserva en ambos casos.`
+- **fr** Français: `L’espacement couvre le crénage (l’espace entre les paires de lettres comme AV et To), l’espacement des titres de chapitre et l’espacement des lettres des mots choisis. Activez-le pour afficher le bouton Espacement dans la barre d’outils et le bouton d’espacement des lettres dans la barre de sélection. L’espacement déjà présent dans le livre est conservé dans les deux cas.`
+- **de** Deutsch: `Abstand umfasst das Kerning (den Abstand zwischen Buchstabenpaaren wie AV und To), den Abstand der Kapitelüberschriften und die Laufweite ausgewählter Wörter. Aktivieren Sie die Option, um die Schaltfläche „Abstand“ in der Schreib-Symbolleiste und die Laufweiten-Schaltfläche in der Auswahlleiste anzuzeigen. Abstände, die das Buch schon enthält, bleiben in beiden Fällen erhalten.`
+- **it** Italiano: `La spaziatura comprende la crenatura (lo spazio tra coppie di lettere come AV e To), la spaziatura dei titoli dei capitoli e la spaziatura delle lettere nelle parole scelte. Attivala per mostrare il pulsante Spaziatura nella barra dello scrittore e il pulsante di spaziatura delle lettere nella barra di selezione. La spaziatura già presente nel libro resta in entrambi i casi.`
+- **pt** Português: `O espaçamento abrange o kerning (o espaço entre pares de letras como AV e To), o espaçamento dos títulos de capítulo e o espaçamento entre letras nas palavras escolhidas. Ative para mostrar o botão Espaçamento na barra do escritor e o botão de espaçamento entre letras na barra de seleção. O espaçamento que o livro já tem mantém-se nos dois casos.`
+- **nl** Nederlands: `Spatiëring omvat kerning (de ruimte tussen letterparen zoals AV en To), de spatiëring van hoofdstuktitels en de letterspatiëring van gekozen woorden. Zet dit aan om de knop Spatiëring in de schrijfbalk en de knop voor letterspatiëring in de selectiebalk te tonen. Spatiëring die al in het boek staat, blijft in beide gevallen behouden.`
+- **pl** Polski: `Odstępy obejmują kerning (przestrzeń między parami liter, jak AV i To), odstępy w tytułach rozdziałów oraz rozstrzelenie liter w wybranych słowach. Włącz tę opcję, aby pokazać przycisk Odstępy na pasku pisania i przycisk rozstrzelenia liter na pasku zaznaczenia. Odstępy, które książka już zawiera, zostają w obu przypadkach.`
+- **ru** Русский: `Интервалы включают кернинг (расстояние между парами букв вроде AV и To), интервалы в заголовках глав и разрядку выбранных слов. Включите, чтобы показать кнопку «Интервалы» на панели письма и кнопку разрядки на панели выделения. Интервалы, уже заданные в книге, сохраняются в любом случае.`
+- **tr** Türkçe: `Aralık; kerning’i (AV ve To gibi harf çiftleri arasındaki boşluk), bölüm başlıklarının aralığını ve seçilen sözcüklerin harf aralığını kapsar. Yazarın araç çubuğunda Aralık düğmesini, seçim çubuğunda harf aralığı düğmesini göstermek için bunu açın. Kitapta zaten bulunan aralıklar her iki durumda da korunur.`
+- **ar** العربية: `يشمل التباعد الكيرنينغ (المسافة بين أزواج الحروف مثل AV وTo) وتباعد عناوين الفصول وتباعد حروف الكلمات المختارة. فعّل هذا الخيار لإظهار زر التباعد في شريط أدوات الكاتب وزر تباعد الحروف في شريط التحديد. يبقى التباعد الموجود في الكتاب في الحالتين.`
+- **hi** हिन्दी: `अंतर में केर्निंग (AV और To जैसे अक्षर-जोड़ों के बीच की जगह), अध्याय-शीर्षकों का अंतर और चुने हुए शब्दों का अक्षर-अंतर शामिल हैं। लेखक की टूलबार में अंतर बटन और चयन पट्टी में अक्षर-अंतर बटन दिखाने के लिए इसे चालू करें। किताब में पहले से मौजूद अंतर दोनों स्थितियों में बना रहता है।`
+- **mr** मराठी: `अंतरात केर्निंग (AV आणि To सारख्या अक्षर-जोड्यांमधील जागा), प्रकरण-शीर्षकांचे अंतर आणि निवडलेल्या शब्दांचे अक्षर-अंतर यांचा समावेश आहे. लेखकाच्या टूलबारवर अंतर बटण आणि निवड पट्टीत अक्षर-अंतर बटण दाखवण्यासाठी हे चालू करा. पुस्तकात आधीपासून असलेले अंतर दोन्ही स्थितींत तसेच राहते.`
+- **ja** 日本語: `字間には、カーニング（AV や To のような文字ペアの間隔）、章見出しの字間、選んだ語の字間が含まれます。オンにすると、書き込みツールバーに「字間」ボタン、選択バーに文字間隔ボタンが表示されます。本にすでにある字間は、どちらの場合も残ります。`
+- **zh-Hans** 简体中文: `间距包括字距调整（AV、To 这类字母对之间的空隙）、章节标题的间距，以及所选文字的字间距。开启后，写作工具栏会显示“间距”按钮，选择栏会显示字间距按钮。书中已有的间距在两种情况下都会保留。`
