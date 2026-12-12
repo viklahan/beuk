@@ -66,6 +66,8 @@ export const BACKUP_TABLES = [
   'streak_days',
   'streak_freezes',
   'school_progress',
+  // Guided tour progress (migration 033): each track's outcome per account. Only FK parent is users.
+  'user_tour_state',
   'exports',
   'jobs',
   'sessions',

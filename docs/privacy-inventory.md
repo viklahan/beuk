@@ -26,6 +26,7 @@ That is a fact about the code, not a policy decision.
 | Series Covenants | the shared Covenant (story bible) of a series as one JSON document, the series name as the writer typed it, a key derived from it (lower-cased, spaces collapsed), revision, timestamps. One row per account and series | migrations/019_series_covenants.sql; src/routes/series-covenants.ts | Until the writer deletes it (DELETE /api/series-covenants/:key) or deletes the account (src/account/data.ts `deleteAccount`). Included in "Download all my data" as series-covenants.json |
 | Writing streak | the days the server saw activity, freeze ledger, freeze balance | migrations/003_streaks.sql:8-30; heartbeat every ≥10 min while signed in: client/index.html `cloudHeartbeat` (~27494) | No limit (with the account) |
 | Beuk School progress | which School lessons the writer marked done (course slug, lesson slug, when). Signed-in writers only; nothing is stored for a visitor who is not signed in | migrations/018_school_progress.sql; src/routes/school.ts `POST /api/school/progress` | No limit (with the account); removed by "Delete my account", included in "Download all my data" as school.json |
+| Guided tour progress | per account, whether the writer finished, skipped or has not yet taken each of the studio's two guided tours (the first-login tour and the post-import tour), and when that last changed. Signed-in writers only; a visitor who is not signed in keeps it on the device alone (`beuk.tour.v2`, below) | migrations/033_tour_progress.sql; src/tour-state.ts; src/routes/auth.ts `PATCH /api/auth/tour`, read back on `GET /api/auth/me` | No limit (with the account); removed by "Delete my account" (also `on delete cascade`), included in "Download all my data" as tour.json. In backups (BACKUP_TABLES) |
 | Export archive | metadata row (format, preset, filename, size, sha256, manuscript id) + the export **bytes** on the exportdata volume at EXPORT_DIR/<user_id>/<export_id> | migrations/004_exports.sql:1-17; src/routes/exports.ts:107; client uploads on export/store-check: client/index.html `storeUpload` (~26911) | Until the writer deletes it (src/routes/exports.ts:191-193). Survives deleting the manuscript (manuscript_id set null). |
 | Server jobs (EPUBCheck, PDF/X) | kind, status, result JSON (tool output about the writer's own file), source/artifact export ids | migrations/008_jobs.sql:7-29 | No limit (with the account) |
 | Jobs processing | EPUBCheck runs on the server (java + jar, src/config.ts `epubcheckJar`); PDF/X rendering runs in an isolated renderer container with no network egress, every outgoing request aborted (deploy/renderer/server.mjs:8-30,141-159; deploy/docker-compose.tools.yml:14,74-76) | — | — |
@@ -224,6 +225,10 @@ are left out (src/account/data.ts `writeAccountExport`, `securityExport`).
   page at / sends them straight back to the studio; no content, no id),
   and tour.v1 ("done" or "skipped" once the first-run quick tour has
   ended, so it is not shown again; never sent to the server),
+  tour.v2 (the guided tours' outcome on this device, one of "pending",
+  "done" or "skipped" for each of the two tours, as JSON; for a signed-in
+  writer the same outcome is also kept with the account, see "Guided
+  tour progress" above),
   charRecent.v1 (the studio's special-characters palette: the characters
   this device inserted from it last, newest first, at most 8, only
   characters the palette offers; no text around them, no book id), and
