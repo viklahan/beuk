@@ -83,7 +83,7 @@ export function OutlineExportSection() {
 
   return (
     <>
-      <h3>{t('oe.outlineH')}</h3>
+      <h3><Icon name="ListTree" />{t('oe.outlineH')}</h3>
       <p className="fmt-desc">{t('oe.outlineDesc')}</p>
       <div className="fmt-actions">
         <button className="tb-btn" id="btnOutlineMd" type="button" disabled={busy !== null} onClick={() => void onMarkdown()}>
@@ -130,7 +130,7 @@ export function ProjectArchiveSection() {
 
   return (
     <>
-      <h3>{t('oe.archiveH')}</h3>
+      <h3><Icon name="Archive" />{t('oe.archiveH')}</h3>
       <p className="fmt-desc">{t('oe.archiveDesc')}</p>
       <div className="fmt-actions">
         <button className="tb-btn" id="btnProjectArchiveZip" type="button" disabled={busy} onClick={() => void onDownload()}>

@@ -265,7 +265,7 @@ describe('the Fine-tune controls in the Style tab (1.0\'s handlers on the 2.0 fr
   const click = (el: Element) => styleRun(() => fireEvent.click(el));
   const pressed = (root: HTMLElement, id: string) => Array.from(root.querySelectorAll('#' + id + ' button')).filter((b) => b.classList.contains('active')).map((b) => [b.textContent, b.getAttribute('aria-pressed')]);
 
-  it('closed by default; its steps are named, Standard pressed; a step is the theme\'s; Standard takes it away; a preset resets both', () => {
+  it('closed by default; its steps are named, Standard pressed; a step is the theme\'s; Standard takes it away; a preset keeps all three', () => {
     const book = Object.assign(fixture('real/lantern-coast-book-one'), { theme: preset0(), activePreset: 'classic' });
     const y = onDesk(book);
     const root = tab();
@@ -299,16 +299,26 @@ describe('the Fine-tune controls in the Style tab (1.0\'s handlers on the 2.0 fr
     const back = exportBook(y);
     expect(JSON.stringify(back.theme)).toBe(JSON.stringify(JSON.parse(before).theme));
 
-    // a preset is a whole look: both back to Standard
+    // (V's report, 2026-12-11, fixed in Gemini's drop of that day) a typography preset keeps the writer's Fine-tune
+    // choices (title size, title spacing, kerning): before, it put all three back to Standard without a word
     click(root.querySelector('#segTitleScale [data-scale="smaller"]')!);
     click(root.querySelector('#segTitleTracking [data-tracking="open"]')!);
-    expect(getMetaValue(y, 'theme')).toMatchObject({ titleScale: 'smaller', titleTracking: 'open' });
+    click(root.querySelector('#segKerning [data-kerning="off"]')!);
+    expect(getMetaValue(y, 'theme')).toMatchObject({ titleScale: 'smaller', titleTracking: 'open', kerning: 'off' });
     act(() => click(root.querySelector('#presetGrid [data-preset="' + c.api.PRESETS[1]!.id + '"]')!));
     const after = exportBook(y);
-    expect('titleScale' in (after.theme as Rec) || 'titleTracking' in (after.theme as Rec)).toBe(false);
+    expect(after.theme).toMatchObject({ ...c.api.PRESETS[1]!.theme, titleScale: 'smaller', titleTracking: 'open', kerning: 'off' });
     expect(after.activePreset).toBe(c.api.PRESETS[1]!.id);
-    expect(pressed(root, 'segTitleScale')).toEqual([[t('type.titleSizeStandard'), 'true']]);
-    expect(pressed(root, 'segTitleTracking')).toEqual([[t('type.titleSpacingStandard'), 'true']]);
+    expect(pressed(root, 'segTitleScale')).toEqual([[t('type.titleSizeSmaller'), 'true']]);
+    expect(pressed(root, 'segTitleTracking')).toEqual([[t('type.titleSpacingOpen'), 'true']]);
+    expect(pressed(root, 'segKerning')).toEqual([[t('type.kerningOff'), 'true']]);
+
+    // at Standard, a preset is exactly the preset's theme: no Fine-tune field is written for a step left at Standard
+    click(root.querySelector('#segTitleScale [data-scale="standard"]')!);
+    click(root.querySelector('#segTitleTracking [data-tracking="standard"]')!);
+    click(root.querySelector('#segKerning [data-kerning="on"]')!);
+    act(() => click(root.querySelector('#presetGrid [data-preset="' + c.api.PRESETS[0]!.id + '"]')!));
+    expect(JSON.stringify(exportBook(y).theme)).toBe(JSON.stringify(c.api.PRESETS[0]!.theme));
   });
 
   it('a book holding a value that is not a step shows Standard pressed and writes nothing on opening', () => {
