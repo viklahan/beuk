@@ -1676,6 +1676,43 @@ describe('undo: undo and redo put a suggestion back on the words they bring back
     w.refusedInBoth('s');
   });
 
+  /* The rule for a stored PLACED entry whose record is not here (Rejected) when an undo or redo pops it: written again
+     only where both its anchors' characters are ones the pop brought back (`redone`), else detached. Each op, its
+     undo and redo with a Reject in between, then the toast's Undo: after every step and every message, both tabs on
+     its own words or nothing. */
+  const noRecordOps: [string, (ed: Editor) => void][] = [...ops, ['undo.drag-own', (ed) => dragB(ed)]];
+  const orders: [string, readonly ('op' | 'undo' | 'redo' | 'reject')[]][] = [
+    ['op, Reject, undo, redo, undo', ['op', 'reject', 'undo', 'redo', 'undo']],
+    ['op, undo, Reject, redo, undo', ['op', 'undo', 'reject', 'redo', 'undo']],
+  ];
+  for (const [order, seq] of orders)
+    it.each(noRecordOps)(`no-record, %s: ${order}, then the toast’s Undo: on its own words or nothing after every message`, async (_n, op) => {
+      const w = await twoTabs(OPT, { spines: true });
+      await w.suggest('s', w.t1, nth(w.t1.ed, 'said', 1), nth(w.t1.ed, 'said', 1, 4), onB);
+      w.placedInBoth('s');
+      const um = undoManager(w.t1.ed)!;
+      let back: { n: number; restore: () => boolean } | null = null;
+      for (const s of seq) {
+        if (s === 'op') {
+          um.stopCapturing();
+          op(w.t1.ed);
+          um.stopCapturing();
+        } else if (s === 'reject') back = rejectSectionRevisions(w.t1.spine, w.t1.sec);
+        else step(w.t1.ed, s);
+        await tick();
+        w.check(`${s}, tab 1`);
+        await w.drain(s);
+      }
+      expect(back?.n).toBe(1);
+      expect(back!.restore()).toBe(true);
+      await tick();
+      w.check('the toast’s undo, tab 1');
+      await w.drain('the toast’s undo');
+      expect(docText(w.t2.ed), 'the same text in both tabs').toBe(docText(w.t1.ed));
+      // where its record is back, it is placed on its own words or refused in both tabs alike
+      expect(w.gate(w.t2, 's') !== null, 'the same verdict in both tabs').toBe(w.gate(w.t1, 's') !== null);
+    });
+
   // the ride's undo wrapper runs an undo whose item carries anchor entries inside one transaction, where the pop (and
   // y-tiptap's hand-over of the item's saved caret) comes before the page shows the undo; without entries the call is
   // left bare. The wrapper puts the caret back as the bare call places it. Compared with the same chapter holding a
