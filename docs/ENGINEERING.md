@@ -4048,6 +4048,17 @@ Must fix before Suggest is switched on (final whole-branch review, 2026-12-11):
 - **`carry`'s `placedIn` searches without `bodyCaughtUp`** (a loss; rarely a
   misplacement where the passage and its context stand twice). Fix: the
   `bodyCaughtUp` gate.
+- **An entry another tab does not hold yet is not ridden there (a
+  misplacement).** Tab 1 makes a suggestion; before its entry reaches tab 2,
+  tab 2 drags a sentence past it. Tab 2's ride re-points only the entries it
+  holds, the binding's common-end diff leaves the entry's items under the
+  other sentence's identical words, and tab 1 rides no change from Yjs: drawn
+  and acceptable there in both tabs. Red at every commit tried from c20ab707
+  (before Task 7) to the branch head (property two-tab seed 954479277; the
+  shrunk repro is in the final-fix report). So "two tabs writing at once" above is not fail-closed for ranges
+  either. The fix needs a design choice (V): a knowledge stamp so that a tab
+  can tell a structural write was made without an entry, or writing the
+  text to Yjs by the editor's own steps (forking the binding's write path).
 - **The property test's two-tab check is words-only** in about 12% of its
   placed checks: those do not check that a suggestion is on its own words.
 

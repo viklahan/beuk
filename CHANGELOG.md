@@ -36,7 +36,8 @@ studio is certain where its words went; a tab left open on an older build can st
 words; undoing a split or merge cannot put back a suggestion whose words and context stand twice; a copy taken
 at the wrong instant holds a suggestion detached; Find & Replace across the book and Rename can leave a suggestion
 on identical letters they kept; a suggestion that only adds words has no words to check, so it can stand one
-identical letter off; and the shelf's cloud save carries suggestions only once its own
+identical letter off; a sentence dragged in one tab before a suggestion just made in another tab has reached it
+can put that suggestion on identical words; and the shelf's cloud save carries suggestions only once its own
 change (PR #242) is in.
 
 While Suggest is on, the chapter's words change only by Accept, with one exception: an input method's interim
