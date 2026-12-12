@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import meta from '../src/generated/strings-meta.json';
-import { docSection, expectBlanketSignoff, expectHeaderSignedOff } from './signoff-doc';
+import { docSection, expectBlanketSignoff, expectHeaderSignedOff, expectHeaderNotApproved } from './signoff-doc';
 import { PROMPT_SUGGESTIONS } from '../../src/generators/types.js';
 
 /* The Workshop's words (client/index.html BEUK:generators strings, and BEUK:ui-hi-mr): English, and UNSIGNED drafts in the
@@ -94,6 +94,6 @@ describe("the Workshop's words", () => {
       expect(sec).toContain(`- **en** (source, unapproved): ${en[k]}`);
       for (const code of meta.order) if (code !== 'en') expect(sec, `${code} ${k}`).toContain(': `' + pack(code)[k] + '`');
     }
-    expect(doc).toContain('40 to 56 are not approved.');
+    expectHeaderNotApproved(doc, 56);
   });
 });
