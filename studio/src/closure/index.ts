@@ -469,7 +469,7 @@ export type ClosureApi = {
   dictOpenLangPicker: (anchor?: unknown) => void;
   dictPopClose: () => void;
   dictSyncUi: () => void;
-  dictLangInfo: () => { lang: string; fallback: boolean; book: string; code: string; chosen: boolean };
+  dictLangInfo: () => { lang: string; fallback: boolean; book: string; code: string; chosen: boolean; localOnly?: boolean };
   dictSetLang: (code: string) => boolean;
   dictSupported: () => boolean;
   dict: Record<string, unknown> & { want: boolean; seen: boolean; applying: boolean; spanStart: number; gen: number; rec: unknown };
@@ -1082,6 +1082,7 @@ export type ClosureVars = {
   zenReducedOverride: boolean | null;
   zdHiddenOv: boolean | null;
   dictCtorOverride: unknown;
+  dictLocalBridge: unknown;
   currentCenterTab: string;
   zdTimer: unknown;
   zdStart: number | null;
