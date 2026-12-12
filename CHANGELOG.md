@@ -4,6 +4,22 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-12 — New: My signatures
+
+You can draw your signature (or upload a photo or scan of it) in the Style tab's new My signatures section, and Beuk
+turns it into a small font of its own: one glyph, your signature. It is kept with your account when you are signed in
+(on this device when you are not), so you make it once and use it in any book. The writing toolbar's new Signature
+button puts it in a chapter, a letter or a dedication, left, centred or right, small, medium or large, with an optional
+caption under it (a printed name, a place and a date, each on its own line). The Style tab can also put it on the
+title page, below your name, above it, or in its place; in its place, your name stays the book's: in its details, in
+the EPUB's and Word's metadata, and as what a screen reader says. The preview, print, the EPUB, the standalone HTML and
+a beta reader's styled share set it in its own font (the share carries the font file). Word and the submission
+manuscript set it as a picture drawn from your signature's outline, with the caption's lines under it. The words of
+your caption are never changed; the block's first line (which signature, where, how big) is never printed, and if a
+book no longer holds the signature, only the caption is set. A font you uploaded yourself is never replaced by a
+signature of the same name: Beuk says so and leaves your font alone. Your signatures are in Download all my data and
+are deleted with your account. The new interface words are English with unsigned drafts in the other 14 languages.
+
 ## 2026-12-12 — Changed: the spacing controls are one set, called Spacing, with a Reset
 
 The button on the writing toolbar that said "Kerning" now says "Spacing", because its popover sets more than kerning:

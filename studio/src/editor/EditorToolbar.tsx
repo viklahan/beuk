@@ -12,6 +12,7 @@ import { isMac } from '../findreplace/state';
 import { activeEditor } from './active';
 import { applyTextEdit, editorText, textArea } from './insert';
 import { ImageDialog } from '../pictures/ImageDialog';
+import { InsertSignatureDialog } from '../signatures/InsertSignatureDialog';
 import { IMG_AUTO_REFUSED } from '../pictures/scene';
 import { PoemButton, type Poem } from './PoemMode';
 import { CharPaletteButton } from './CharPalette';
@@ -159,6 +160,7 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
   const [lnk, setLnk] = useState<{ words: string } | null>(null);
   const [mn, setMn] = useState<{ name: string; words: string } | null>(null);
   const [img, setImg] = useState(false);
+  const [sigOpen, setSigOpen] = useState(false); // BEUK:signatures — the Insert signature dialog
   const spacing = useDeskSpacing();
   // the Editorial Revision Studio (src/revision): Suggest mode, a comment on the selection, the split reference view
   const revUi = useEditorialUi();
@@ -377,6 +379,24 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
           >
             <Icon name="ImagePlus" />
             <span className="tl">{t('tool.insertImage')}</span>
+          </button>
+          {/* BEUK:signatures — a "::: signature" block at the caret (a generated section takes none, as it takes no picture) */}
+          <button
+            type="button"
+            className="tool-btn"
+            data-collapse={3}
+            id="btnInsertSignature"
+            title={t('sig.toolbarTitle')}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              withClosure((c) => {
+                if (c.AUTO_TYPES.includes(String(sectionType() ?? ''))) toast(IMG_AUTO_REFUSED, 'Signature');
+                else setSigOpen(true);
+              });
+            }}
+          >
+            <Icon name="Signature" />
+            <span className="tl">{t('sig.toolbarLabel')}</span>
           </button>
           {/* wave 3a: 1.0's Dictate (dictToggle; right-click: the language picker); dictSyncUi keeps its state */}
           <button
@@ -608,6 +628,26 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
           }}
         />
       )}
+      <InsertSignatureDialog
+        open={sigOpen}
+        onClose={() => {
+          setSigOpen(false);
+          back();
+        }}
+        onInsert={(blockText) => {
+          const ed = live();
+          if (!ed) return;
+          withClosure((c) => {
+            const cur = editorText(ed);
+            const area = textArea(cur.text, cur.start, cur.end);
+            const padBefore = area.selectionStart > 0 && area.value[area.selectionStart - 1] !== '\n' ? '\n\n' : '';
+            const padAfter = area.selectionEnd < area.value.length && area.value[area.selectionEnd] !== '\n' ? '\n\n' : '\n';
+            c.insertAtCursor(area, padBefore + blockText + padAfter);
+            applyTextEdit(ed, { text: area.value, start: area.selectionStart, end: area.selectionEnd });
+            ed.view.focus();
+          });
+        }}
+      />
     </>
   );
 });
