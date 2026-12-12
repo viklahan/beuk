@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 61 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
+**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 62 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 61 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 62 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -26748,3 +26748,387 @@ Changed. The box’s help text.
 - **mr** मराठी: `अंतरात केर्निंग (AV आणि To सारख्या अक्षर-जोड्यांमधील जागा), प्रकरण-शीर्षकांचे अंतर आणि निवडलेल्या शब्दांचे अक्षर-अंतर यांचा समावेश आहे. लेखकाच्या टूलबारवर अंतर बटण आणि निवड पट्टीत अक्षर-अंतर बटण दाखवण्यासाठी हे चालू करा. पुस्तकात आधीपासून असलेले अंतर दोन्ही स्थितींत तसेच राहते.`
 - **ja** 日本語: `字間には、カーニング（AV や To のような文字ペアの間隔）、章見出しの字間、選んだ語の字間が含まれます。オンにすると、書き込みツールバーに「字間」ボタン、選択バーに文字間隔ボタンが表示されます。本にすでにある字間は、どちらの場合も残ります。`
 - **zh-Hans** 简体中文: `间距包括字距调整（AV、To 这类字母对之间的空隙）、章节标题的间距，以及所选文字的字间距。开启后，写作工具栏会显示“间距”按钮，选择栏会显示字间距按钮。书中已有的间距在两种情况下都会保留。`
+
+## 62. On-device dictation: the download dialog, the Project Settings switch, the on-device error (19 keys, 2026-12-12) — unapproved
+
+UNSIGNED drafts, all of `src/i18n/strings/dictlocal.json`. The English and the 14 drafts of the first 18 keys are Gemini’s (its on-device dictation drop, where they were its section 51), ported as written; `dictlocal.errEngine` is Claude’s, English and drafts. No native speaker has read them. The number is the next free one on main when this was written (62); another branch may take it first, and whichever merges later renumbers.
+
+### `dictlocal.dlTitle`
+
+The download dialog’s heading.
+
+- **en** (source, unapproved): Download speech model for this device
+- **es** Español: `Descargar modelo de voz para este dispositivo`
+- **fr** Français: `Télécharger le modèle vocal sur cet appareil`
+- **de** Deutsch: `Sprachmodell für dieses Gerät herunterladen`
+- **it** Italiano: `Scarica il modello vocale per questo dispositivo`
+- **pt** Português: `Descarregar modelo de voz para este dispositivo`
+- **nl** Nederlands: `Spraakmodel voor dit apparaat downloaden`
+- **pl** Polski: `Pobierz model mowy na to urządzenie`
+- **ru** Русский: `Загрузить речевую модель на это устройство`
+- **tr** Türkçe: `Bu cihaz için konuşma modelini indir`
+- **ar** العربية: `تنزيل نموذج الصوت على هذا الجهاز`
+- **hi** हिन्दी: `इस डिवाइस के लिए स्पीच मॉडल डाउनलोड करें`
+- **mr** मराठी: `या डिव्हाइससाठी स्पीच मॉडेल डाउनलोड करा`
+- **ja** 日本語: `この端末用に音声モデルをダウンロード`
+- **zh-Hans** 简体中文: `为此设备下载语音模型`
+
+### `dictlocal.dlReasonFallback`
+
+The dialog’s first line when the browser has no speech recognition of its own.
+
+- **en** (source, unapproved): This browser doesn't have built-in speech recognition. You can dictate on this device instead using an open speech model.
+- **es** Español: `Este navegador no tiene reconocimiento de voz integrado. Puedes dictar en este dispositivo con un modelo de voz abierto.`
+- **fr** Français: `Ce navigateur ne dispose pas de reconnaissance vocale intégrée. Vous pouvez dicter sur cet appareil grâce à un modèle vocal ouvert.`
+- **de** Deutsch: `Dieser Browser bietet keine eingebaute Spracherkennung. Sie können stattdessen mit einem offenen Sprachmodell direkt auf diesem Gerät diktieren.`
+- **it** Italiano: `Questo browser non dispone di riconoscimento vocale integrato. Puoi dettare su questo dispositivo usando un modello vocale aperto.`
+- **pt** Português: `Este navegador não tem reconhecimento de voz integrado. Podes ditar neste dispositivo com um modelo de voz aberto.`
+- **nl** Nederlands: `Deze browser heeft geen ingebouwde spraakherkenning. U kunt in plaats daarvan op dit apparaat dicteren met een open spraakmodel.`
+- **pl** Polski: `Ta przeglądarka nie ma wbudowanego rozpoznawania mowy. Możesz dyktować na tym urządzeniu za pomocą otwartego modelu mowy.`
+- **ru** Русский: `В этом браузере нет встроенного распознавания речи. Вы можете диктовать на этом устройстве с помощью открытой речевой модели.`
+- **tr** Türkçe: `Bu tarayıcıda yerleşik konuşma tanıma yok. Bunun yerine açık bir konuşma modeliyle bu cihazda dikte edebilirsiniz.`
+- **ar** العربية: `لا يوفّر هذا المتصفح التعرّف على الصوت مدمجاً. يمكنك الإملاء على هذا الجهاز بدلاً من ذلك باستخدام نموذج صوت مفتوح.`
+- **hi** हिन्दी: `इस ब्राउज़र में अंतर्निहित वाक् पहचान नहीं है। आप एक खुले स्पीच मॉडल के साथ इसी डिवाइस पर बोलकर लिख सकते हैं।`
+- **mr** मराठी: `या ब्राउझरमध्ये अंगभूत वाक् ओळख नाही. तुम्ही खुल्या स्पीच मॉडेलसह याच डिव्हाइसवर बोलून लिहू शकता.`
+- **ja** 日本語: `このブラウザーには音声認識が組み込まれていません。代わりにオープンな音声モデルを使って、この端末上で音声入力できます。`
+- **zh-Hans** 简体中文: `此浏览器没有内置语音识别。你可以改用开放的语音模型在这台设备上听写。`
+
+### `dictlocal.dlReasonOptIn`
+
+The dialog’s first line when the writer turned on “Dictate on this device”.
+
+- **en** (source, unapproved): You chose to dictate on this device. Download the speech model once to transcribe locally.
+- **es** Español: `Elegiste dictar en este dispositivo. Descarga el modelo de voz una sola vez para transcribir localmente.`
+- **fr** Français: `Vous avez choisi de dicter sur cet appareil. Téléchargez le modèle vocal une seule fois pour transcrire localement.`
+- **de** Deutsch: `Sie haben das Diktieren auf diesem Gerät gewählt. Laden Sie das Sprachmodell einmalig herunter, um lokal zu transkribieren.`
+- **it** Italiano: `Hai scelto di dettare su questo dispositivo. Scarica il modello vocale una sola volta per trascrivere in locale.`
+- **pt** Português: `Escolheste ditar neste dispositivo. Descarrega o modelo de voz uma única vez para transcrever localmente.`
+- **nl** Nederlands: `U hebt ervoor gekozen op dit apparaat te dicteren. Download het spraakmodel eenmalig om lokaal te transcriberen.`
+- **pl** Polski: `Wybrano dyktowanie na tym urządzeniu. Pobierz model mowy raz, aby transkrybować lokalnie.`
+- **ru** Русский: `Вы выбрали диктовку на этом устройстве. Загрузите речевую модель один раз для локальной расшифровки.`
+- **tr** Türkçe: `Bu cihazda dikte etmeyi seçtiniz. Yerel olarak yazıya dökmek için konuşma modelini bir kez indirin.`
+- **ar** العربية: `اخترت الإملاء على هذا الجهاز. نزّل نموذج الصوت مرة واحدة للتحويل محلياً.`
+- **hi** हिन्दी: `आपने इसी डिवाइस पर बोलकर लिखना चुना है। स्थानीय रूप से लिखने के लिए स्पीच मॉडल एक बार डाउनलोड करें।`
+- **mr** मराठी: `तुम्ही याच डिव्हाइसवर बोलून लिहिणे निवडले आहे. स्थानिक पातळीवर लिहिण्यासाठी स्पीच मॉडेल एकदा डाउनलोड करा.`
+- **ja** 日本語: `この端末での音声入力を選択しました。ローカルで文字起こしするために音声モデルを一度だけダウンロードしてください。`
+- **zh-Hans** 简体中文: `你选择了在这台设备上听写。只需下载一次语音模型即可本地转写。`
+
+### `dictlocal.dlReasonLang`
+
+The dialog’s first line when the book’s language has no browser recogniser but the on-device model takes it (Punjabi, Assamese).
+
+- **en** (source, unapproved): This browser has no dictation voice for this language, so Beuk can listen on this device instead.
+- **es** Español: `Este navegador no tiene voz de dictado para este idioma, así que Beuk puede escuchar en este dispositivo.`
+- **fr** Français: `Ce navigateur n'a pas de voix de dictée pour cette langue : Beuk peut écouter sur cet appareil à la place.`
+- **de** Deutsch: `Dieser Browser hat keine Diktierstimme für diese Sprache — Beuk kann stattdessen auf diesem Gerät zuhören.`
+- **it** Italiano: `Questo browser non ha una voce di dettatura per questa lingua: Beuk può ascoltare su questo dispositivo.`
+- **pt** Português: `Este navegador não tem voz de ditado para este idioma, por isso o Beuk pode ouvir neste dispositivo.`
+- **nl** Nederlands: `Deze browser heeft geen dicteerstem voor deze taal; Beuk kan in plaats daarvan op dit apparaat meeluisteren.`
+- **pl** Polski: `Ta przeglądarka nie ma głosu dyktowania dla tego języka — Beuk może zamiast tego słuchać na tym urządzeniu.`
+- **ru** Русский: `В этом браузере нет голоса диктовки для этого языка — Beuk может распознавать речь прямо на этом устройстве.`
+- **tr** Türkçe: `Bu tarayıcıda bu dil için dikte sesi yok; Beuk bunun yerine bu cihazda dinleyebilir.`
+- **ar** العربية: `لا يملك هذا المتصفح صوت إملاء لهذه اللغة، لذا يمكن لـ Beuk الاستماع على هذا الجهاز بدلاً منه.`
+- **hi** हिन्दी: `इस ब्राउज़र में इस भाषा के लिए बोलकर लिखने की सुविधा नहीं है, इसलिए Beuk इसी डिवाइस पर सुन सकता है।`
+- **mr** मराठी: `या ब्राउझरमध्ये या भाषेसाठी बोलून लिहिण्याची सुविधा नाही, म्हणून Beuk याच डिव्हाइसवर ऐकू शकते.`
+- **ja** 日本語: `このブラウザーはこの言語の音声入力に対応していないため、代わりに Beuk がこの端末上で聞き取れます。`
+- **zh-Hans** 简体中文: `此浏览器不支持该语言的听写语音，Beuk 可以改在这台设备上为你收听。`
+
+### `dictlocal.dlBody`
+
+The size and what happens after the download. {mb} is the download in MiB, rounded (about 105 on most browsers, 92 on Safari before 26).
+
+- **en** (source, unapproved): This is a one-time download of about {mb} MB from Beuk. Once saved in this browser, dictation works offline without downloading again.
+- **es** Español: `Es una descarga única de unos {mb} MB desde Beuk. Una vez guardado en este navegador, el dictado funciona sin conexión y sin volver a descargarlo.`
+- **fr** Français: `Il s'agit d'un téléchargement unique d'environ {mb} Mo depuis Beuk. Une fois enregistré dans ce navigateur, la dictée fonctionne hors ligne sans nouveau téléchargement.`
+- **de** Deutsch: `Dies ist ein einmaliger Download von etwa {mb} MB von Beuk. Einmal im Browser gespeichert, funktioniert das Diktieren offline ohne erneutes Herunterladen.`
+- **it** Italiano: `È un download unico di circa {mb} MB da Beuk. Una volta salvato in questo browser, la dettatura funziona offline senza scaricarlo di nuovo.`
+- **pt** Português: `Trata-se de uma transferência única de cerca de {mb} MB a partir do Beuk. Depois de guardado neste navegador, o ditado funciona offline sem voltar a descarregar.`
+- **nl** Nederlands: `Dit is een eenmalige download van ongeveer {mb} MB vanaf Beuk. Eenmaal opgeslagen in deze browser werkt dicteren offline zonder opnieuw te downloaden.`
+- **pl** Polski: `To jednorazowe pobranie około {mb} MB z Beuk. Po zapisaniu w tej przeglądarce dyktowanie działa offline bez ponownego pobierania.`
+- **ru** Русский: `Это разовая загрузка около {mb} МБ с сервера Beuk. После сохранения в браузере диктовка работает офлайн без повторной загрузки.`
+- **tr** Türkçe: `Bu, Beuk'tan yaklaşık {mb} MB boyutunda tek seferlik bir indirmedir. Bu tarayıcıya kaydedildikten sonra dikte yeniden indirilmeden çevrimdışı çalışır.`
+- **ar** العربية: `هذا تنزيل لمرة واحدة بحجم نحو {mb} ميغابايت من Beuk. بعد حفظه في هذا المتصفح، يعمل الإملاء دون اتصال ودون إعادة تنزيل.`
+- **hi** हिन्दी: `यह Beuk से लगभग {mb} MB का एक बार का डाउनलोड है। इस ब्राउज़र में सहेजे जाने के बाद, बोलकर लिखना बिना दोबारा डाउनलोड किए ऑफ़लाइन काम करता है।`
+- **mr** मराठी: `हे Beuk कडून सुमारे {mb} MB चे एकदाच होणारे डाउनलोड आहे. या ब्राउझरमध्ये जतन झाल्यावर पुन्हा डाउनलोड न करता ऑफलाइन बोलून लिहिता येते.`
+- **ja** 日本語: `Beuk から約 {mb} MB を一度だけダウンロードします。このブラウザーに保存されると、再ダウンロードなしでオフラインでも音声入力できます。`
+- **zh-Hans** 简体中文: `这是从 Beuk 进行的一次性下载，约 {mb} MB。保存到此浏览器后，听写即可离线使用，无需再次下载。`
+
+### `dictlocal.privacy`
+
+The privacy line, in the dialog and in the dictation popover when the on-device engine is the one listening.
+
+- **en** (source, unapproved): Dictation runs on this device. Your voice is never sent to Beuk or any other server.
+- **es** Español: `El dictado se ejecuta en este dispositivo. Tu voz nunca se envía a Beuk ni a ningún otro servidor.`
+- **fr** Français: `La dictée s'exécute sur cet appareil. Votre voix n'est jamais envoyée à Beuk ni à aucun autre serveur.`
+- **de** Deutsch: `Das Diktieren läuft auf diesem Gerät. Ihre Stimme wird niemals an Beuk oder einen anderen Server gesendet.`
+- **it** Italiano: `La dettatura gira su questo dispositivo. La tua voce non viene mai inviata a Beuk né ad altri server.`
+- **pt** Português: `O ditado corre neste dispositivo. A tua voz nunca é enviada para o Beuk nem para qualquer outro servidor.`
+- **nl** Nederlands: `Dicteren draait op dit apparaat. Uw stem wordt nooit naar Beuk of een andere server verzonden.`
+- **pl** Polski: `Dyktowanie działa na tym urządzeniu. Twój głos nigdy nie jest wysyłany do Beuk ani na żaden inny serwer.`
+- **ru** Русский: `Диктовка работает на этом устройстве. Ваш голос никогда не отправляется в Beuk или на какой-либо другой сервер.`
+- **tr** Türkçe: `Dikte bu cihazda çalışır. Sesiniz asla Beuk'a veya başka bir sunucuya gönderilmez.`
+- **ar** العربية: `يعمل الإملاء على هذا الجهاز. لا يُرسل صوتك أبداً إلى Beuk أو أي خادم آخر.`
+- **hi** हिन्दी: `बोलकर लिखना इसी डिवाइस पर चलता है। आपकी आवाज़ कभी Beuk या किसी अन्य सर्वर को नहीं भेजी जाती।`
+- **mr** मराठी: `बोलून लिहिणे याच डिव्हाइसवर चालते. तुमचा आवाज कधीही Beuk किंवा इतर कोणत्याही सर्व्हरवर पाठवला जात नाही.`
+- **ja** 日本語: `音声入力はこの端末上で行われます。音声が Beuk や他のサーバーに送信されることはありません。`
+- **zh-Hans** 简体中文: `听写在这台设备上本地运行。你的声音绝不会发送到 Beuk 或任何其他服务器。`
+
+### `dictlocal.download`
+
+The dialog’s Download button, and Project Settings’ download button.
+
+- **en** (source, unapproved): Download ({mb} MB)
+- **es** Español: `Descargar ({mb} MB)`
+- **fr** Français: `Télécharger ({mb} Mo)`
+- **de** Deutsch: `Herunterladen ({mb} MB)`
+- **it** Italiano: `Scarica ({mb} MB)`
+- **pt** Português: `Descarregar ({mb} MB)`
+- **nl** Nederlands: `Downloaden ({mb} MB)`
+- **pl** Polski: `Pobierz ({mb} MB)`
+- **ru** Русский: `Загрузить ({mb} МБ)`
+- **tr** Türkçe: `İndir ({mb} MB)`
+- **ar** العربية: `تنزيل ({mb} ميغابايت)`
+- **hi** हिन्दी: `डाउनलोड करें ({mb} MB)`
+- **mr** मराठी: `डाउनलोड करा ({mb} MB)`
+- **ja** 日本語: `ダウンロード（{mb} MB）`
+- **zh-Hans** 简体中文: `下载（{mb} MB）`
+
+### `dictlocal.retry`
+
+The Download button after a failed download.
+
+- **en** (source, unapproved): Try again
+- **es** Español: `Volver a intentarlo`
+- **fr** Français: `Réessayer`
+- **de** Deutsch: `Erneut versuchen`
+- **it** Italiano: `Riprova`
+- **pt** Português: `Tentar novamente`
+- **nl** Nederlands: `Opnieuw proberen`
+- **pl** Polski: `Spróbuj ponownie`
+- **ru** Русский: `Повторить`
+- **tr** Türkçe: `Tekrar dene`
+- **ar** العربية: `حاول مجدداً`
+- **hi** हिन्दी: `फिर से कोशिश करें`
+- **mr** मराठी: `पुन्हा प्रयत्न करा`
+- **ja** 日本語: `再試行`
+- **zh-Hans** 简体中文: `重试`
+
+### `dictlocal.cancel`
+
+The dialog’s Cancel button.
+
+- **en** (source, unapproved): Cancel
+- **es** Español: `Cancelar`
+- **fr** Français: `Annuler`
+- **de** Deutsch: `Abbrechen`
+- **it** Italiano: `Annulla`
+- **pt** Português: `Cancelar`
+- **nl** Nederlands: `Annuleren`
+- **pl** Polski: `Anuluj`
+- **ru** Русский: `Отмена`
+- **tr** Türkçe: `İptal`
+- **ar** العربية: `إلغاء`
+- **hi** हिन्दी: `रद्द करें`
+- **mr** मराठी: `रद्द करा`
+- **ja** 日本語: `キャンセル`
+- **zh-Hans** 简体中文: `取消`
+
+### `dictlocal.dlProgress`
+
+The progress line while downloading.
+
+- **en** (source, unapproved): Downloading… {pct}%
+- **es** Español: `Descargando… {pct}%`
+- **fr** Français: `Téléchargement… {pct} %`
+- **de** Deutsch: `Wird heruntergeladen… {pct} %`
+- **it** Italiano: `Download… {pct}%`
+- **pt** Português: `A descarregar… {pct}%`
+- **nl** Nederlands: `Downloaden… {pct}%`
+- **pl** Polski: `Pobieranie… {pct}%`
+- **ru** Русский: `Загрузка… {pct}%`
+- **tr** Türkçe: `İndiriliyor… %{pct}`
+- **ar** العربية: `جارٍ التنزيل… {pct}%`
+- **hi** हिन्दी: `डाउनलोड हो रहा है… {pct}%`
+- **mr** मराठी: `डाउनलोड होत आहे… {pct}%`
+- **ja** 日本語: `ダウンロード中… {pct}%`
+- **zh-Hans** 简体中文: `正在下载… {pct}%`
+
+### `dictlocal.dlSize`
+
+The size beside the progress line.
+
+- **en** (source, unapproved): About {mb} MB
+- **es** Español: `Unos {mb} MB`
+- **fr** Français: `Environ {mb} Mo`
+- **de** Deutsch: `Etwa {mb} MB`
+- **it** Italiano: `Circa {mb} MB`
+- **pt** Português: `Cerca de {mb} MB`
+- **nl** Nederlands: `Ongeveer {mb} MB`
+- **pl** Polski: `Około {mb} MB`
+- **ru** Русский: `Около {mb} МБ`
+- **tr** Türkçe: `Yaklaşık {mb} MB`
+- **ar** العربية: `نحو {mb} ميغابايت`
+- **hi** हिन्दी: `लगभग {mb} MB`
+- **mr** मराठी: `सुमारे {mb} MB`
+- **ja** 日本語: `約 {mb} MB`
+- **zh-Hans** 简体中文: `约 {mb} MB`
+
+### `dictlocal.dlError`
+
+A failed download (no connection, a full disk, or the server without the model).
+
+- **en** (source, unapproved): The speech model could not be downloaded. Check your connection and free space, then try again.
+- **es** Español: `No se pudo descargar el modelo de voz. Comprueba tu conexión y el espacio libre, y vuelve a intentarlo.`
+- **fr** Français: `Impossible de télécharger le modèle vocal. Vérifiez votre connexion et l'espace disponible, puis réessayez.`
+- **de** Deutsch: `Das Sprachmodell konnte nicht heruntergeladen werden. Prüfen Sie Ihre Verbindung und den freien Speicherplatz und versuchen Sie es erneut.`
+- **it** Italiano: `Impossibile scaricare il modello vocale. Controlla la connessione e lo spazio disponibile, poi riprova.`
+- **pt** Português: `Não foi possível descarregar o modelo de voz. Verifica a tua ligação e o espaço livre e tenta novamente.`
+- **nl** Nederlands: `Het spraakmodel kon niet worden gedownload. Controleer uw verbinding en vrije schijfruimte en probeer het opnieuw.`
+- **pl** Polski: `Nie udało się pobrać modelu mowy. Sprawdź połączenie oraz wolne miejsce i spróbuj ponownie.`
+- **ru** Русский: `Не удалось загрузить речевую модель. Проверьте соединение и свободное место и попробуйте снова.`
+- **tr** Türkçe: `Konuşma modeli indirilemedi. Bağlantınızı ve boş alanı kontrol edip tekrar deneyin.`
+- **ar** العربية: `تعذّر تنزيل نموذج الصوت. تحقّق من اتصالك والمساحة المتاحة ثم حاول مجدداً.`
+- **hi** हिन्दी: `स्पीच मॉडल डाउनलोड नहीं हो सका। अपना कनेक्शन और खाली जगह जांचें, फिर दोबारा कोशिश करें।`
+- **mr** मराठी: `स्पीच मॉडेल डाउनलोड होऊ शकले नाही. तुमचे कनेक्शन आणि मोकळी जागा तपासा, नंतर पुन्हा प्रयत्न करा.`
+- **ja** 日本語: `音声モデルをダウンロードできませんでした。接続と空き容量を確認して、もう一度お試しください。`
+- **zh-Hans** 简体中文: `无法下载语音模型。请检查网络连接和可用空间后再试。`
+
+### `dictlocal.settingLabel`
+
+Project Settings: the per-device switch (desktop and tablet only).
+
+- **en** (source, unapproved): Dictate on this device
+- **es** Español: `Dictar en este dispositivo`
+- **fr** Français: `Dicter sur cet appareil`
+- **de** Deutsch: `Auf diesem Gerät diktieren`
+- **it** Italiano: `Detta su questo dispositivo`
+- **pt** Português: `Ditar neste dispositivo`
+- **nl** Nederlands: `Op dit apparaat dicteren`
+- **pl** Polski: `Dyktuj na tym urządzeniu`
+- **ru** Русский: `Диктовать на этом устройстве`
+- **tr** Türkçe: `Bu cihazda dikte et`
+- **ar** العربية: `الإملاء على هذا الجهاز`
+- **hi** हिन्दी: `इसी डिवाइस पर बोलकर लिखें`
+- **mr** मराठी: `याच डिव्हाइसवर बोलून लिहा`
+- **ja** 日本語: `この端末で音声入力する`
+- **zh-Hans** 简体中文: `在这台设备上听写`
+
+### `dictlocal.settingDesc`
+
+Project Settings: what the switch does.
+
+- **en** (source, unapproved): Use the on-device speech model (about {mb} MB, downloaded once) instead of your browser's speech service. Stored on this device only, never in the book.
+- **es** Español: `Usa el modelo de voz local (unos {mb} MB, descarga única) en lugar del servicio de voz de tu navegador. Solo se guarda en este dispositivo, nunca en el libro.`
+- **fr** Français: `Utiliser le modèle vocal local (environ {mb} Mo, téléchargé une fois) au lieu du service vocal du navigateur. Enregistré sur cet appareil uniquement, jamais dans le livre.`
+- **de** Deutsch: `Das lokale Sprachmodell (etwa {mb} MB, einmaliger Download) statt des Sprachdienstes Ihres Browsers verwenden. Nur auf diesem Gerät gespeichert, nie im Buch.`
+- **it** Italiano: `Usa il modello vocale locale (circa {mb} MB, scaricato una volta) al posto del servizio vocale del browser. Salvato solo su questo dispositivo, mai nel libro.`
+- **pt** Português: `Usar o modelo de voz local (cerca de {mb} MB, descarregado uma vez) em vez do serviço de voz do navegador. Guardado apenas neste dispositivo, nunca no livro.`
+- **nl** Nederlands: `Gebruik het lokale spraakmodel (ongeveer {mb} MB, eenmalig gedownload) in plaats van de spraakdienst van uw browser. Alleen op dit apparaat opgeslagen, nooit in het boek.`
+- **pl** Polski: `Używaj lokalnego modelu mowy (około {mb} MB, pobierany raz) zamiast usługi mowy przeglądarki. Zapisywane tylko na tym urządzeniu, nigdy w książce.`
+- **ru** Русский: `Использовать локальную речевую модель (около {mb} МБ, загружается один раз) вместо речевой службы браузера. Хранится только на этом устройстве, никогда не попадает в книгу.`
+- **tr** Türkçe: `Tarayıcınızın konuşma hizmeti yerine cihaz içi konuşma modelini (yaklaşık {mb} MB, bir kez indirilir) kullanın. Yalnızca bu cihazda saklanır, asla kitapta saklanmaz.`
+- **ar** العربية: `استخدم نموذج الصوت المحلي (نحو {mb} ميغابايت، يُنزّل مرة واحدة) بدلاً من خدمة الصوت في المتصفح. يُحفظ على هذا الجهاز فقط، ولا يُحفظ في الكتاب أبداً.`
+- **hi** हिन्दी: `ब्राउज़र की वाक् सेवा के बजाय इसी डिवाइस का स्पीच मॉडल (लगभग {mb} MB, एक बार डाउनलोड) उपयोग करें। केवल इस डिवाइस पर सहेजा जाता है, किताब में कभी नहीं।`
+- **mr** मराठी: `ब्राउझरच्या वाक् सेवेऐवजी डिव्हाइसवरील स्पीच मॉडेल (सुमारे {mb} MB, एकदा डाउनलोड) वापरा. फक्त या डिव्हाइसवर जतन होते, पुस्तकात कधीच नाही.`
+- **ja** 日本語: `ブラウザーの音声サービスの代わりに、端末内の音声モデル（約 {mb} MB、一度だけダウンロード）を使います。この端末にのみ保存され、書籍には保存されません。`
+- **zh-Hans** 简体中文: `使用本地语音模型（约 {mb} MB，仅下载一次），代替浏览器的语音服务。仅保存在此设备，绝不写入书稿。`
+
+### `dictlocal.modelReady`
+
+Project Settings: the model is saved on this device.
+
+- **en** (source, unapproved): Speech model saved on this device (~{mb} MB).
+- **es** Español: `Modelo de voz guardado en este dispositivo (~{mb} MB).`
+- **fr** Français: `Modèle vocal enregistré sur cet appareil (~{mb} Mo).`
+- **de** Deutsch: `Sprachmodell auf diesem Gerät gespeichert (~{mb} MB).`
+- **it** Italiano: `Modello vocale salvato su questo dispositivo (~{mb} MB).`
+- **pt** Português: `Modelo de voz guardado neste dispositivo (~{mb} MB).`
+- **nl** Nederlands: `Spraakmodel opgeslagen op dit apparaat (~{mb} MB).`
+- **pl** Polski: `Model mowy zapisany na tym urządzeniu (~{mb} MB).`
+- **ru** Русский: `Речевая модель сохранена на этом устройстве (~{mb} МБ).`
+- **tr** Türkçe: `Konuşma modeli bu cihaza kaydedildi (~{mb} MB).`
+- **ar** العربية: `نموذج الصوت محفوظ على هذا الجهاز (~{mb} ميغابايت).`
+- **hi** हिन्दी: `स्पीच मॉडल इस डिवाइस पर सहेजा गया है (~{mb} MB)।`
+- **mr** मराठी: `स्पीच मॉडेल या डिव्हाइसवर जतन आहे (~{mb} MB).`
+- **ja** 日本語: `音声モデルはこの端末に保存されています（約 {mb} MB）。`
+- **zh-Hans** 简体中文: `语音模型已保存在此设备（约 {mb} MB）。`
+
+### `dictlocal.removeModel`
+
+Project Settings: the button that deletes the saved model.
+
+- **en** (source, unapproved): Remove speech model
+- **es** Español: `Eliminar modelo de voz`
+- **fr** Français: `Supprimer le modèle vocal`
+- **de** Deutsch: `Sprachmodell entfernen`
+- **it** Italiano: `Rimuovi modello vocale`
+- **pt** Português: `Remover modelo de voz`
+- **nl** Nederlands: `Spraakmodel verwijderen`
+- **pl** Polski: `Usuń model mowy`
+- **ru** Русский: `Удалить речевую модель`
+- **tr** Türkçe: `Konuşma modelini kaldır`
+- **ar** العربية: `إزالة نموذج الصوت`
+- **hi** हिन्दी: `स्पीच मॉडल हटाएं`
+- **mr** मराठी: `स्पीच मॉडेल काढा`
+- **ja** 日本語: `音声モデルを削除`
+- **zh-Hans** 简体中文: `移除语音模型`
+
+### `dictlocal.removedToast`
+
+The toast after Remove.
+
+- **en** (source, unapproved): Speech model removed from this device.
+- **es** Español: `Modelo de voz eliminado de este dispositivo.`
+- **fr** Français: `Modèle vocal supprimé de cet appareil.`
+- **de** Deutsch: `Sprachmodell von diesem Gerät entfernt.`
+- **it** Italiano: `Modello vocale rimosso da questo dispositivo.`
+- **pt** Português: `Modelo de voz removido deste dispositivo.`
+- **nl** Nederlands: `Spraakmodel van dit apparaat verwijderd.`
+- **pl** Polski: `Usunięto model mowy z tego urządzenia.`
+- **ru** Русский: `Речевая модель удалена с этого устройства.`
+- **tr** Türkçe: `Konuşma modeli bu cihazdan kaldırıldı.`
+- **ar** العربية: `أُزيل نموذج الصوت من هذا الجهاز.`
+- **hi** हिन्दी: `इस डिवाइस से स्पीच मॉडल हटा दिया गया।`
+- **mr** मराठी: `या डिव्हाइसवरून स्पीच मॉडेल काढले.`
+- **ja** 日本語: `この端末から音声モデルを削除しました。`
+- **zh-Hans** 简体中文: `已从此设备移除语音模型。`
+
+### `dictlocal.slowNotice`
+
+The notice when one phrase took more than 8 seconds to transcribe.
+
+- **en** (source, unapproved): On-device dictation is taking a while on this machine. Pause briefly between sentences to let it catch up.
+- **es** Español: `El dictado en este dispositivo está tardando un poco. Haz una breve pausa entre frases para darle tiempo.`
+- **fr** Français: `La dictée sur cet appareil prend un peu de temps. Marquez une courte pause entre vos phrases pour le laisser suivre.`
+- **de** Deutsch: `Das lokale Diktieren dauert auf diesem Gerät etwas länger. Machen Sie zwischen Sätzen eine kurze Pause.`
+- **it** Italiano: `La dettatura su questo dispositivo richiede un po' di tempo. Fai una breve pausa tra le frasi.`
+- **pt** Português: `O ditado neste dispositivo está a demorar um pouco. Faz uma breve pausa entre frases para acompanhar.`
+- **nl** Nederlands: `Lokaal dicteren duurt even op dit apparaat. Pauzeer kort tussen zinnen om het bij te laten blijven.`
+- **pl** Polski: `Lokalne dyktowanie działa wolniej na tym urządzeniu. Rób krótkie przerwy między zdaniami.`
+- **ru** Русский: `Локальная диктовка на этом устройстве работает медленно. Делайте короткие паузы между фразами.`
+- **tr** Türkçe: `Cihaz içi dikte bu bilgisayarda biraz zaman alıyor. Yetişebilmesi için cümleler arasında kısa duraklamalar yapın.`
+- **ar** العربية: `يستغرق الإملاء على هذا الجهاز بعض الوقت. توقّف قليلاً بين الجمل ليتمكّن من المتابعة.`
+- **hi** हिन्दी: `इस मशीन पर डिवाइस में बोलकर लिखना थोड़ा समय ले रहा है। वाक्यों के बीच थोड़ा रुकें।`
+- **mr** मराठी: `या मशीनवर डिव्हाइसमधील बोलून लिहिण्याला थोडा वेळ लागत आहे. वाक्यांदरम्यान थोडा विराम घ्या.`
+- **ja** 日本語: `この端末での音声入力に時間がかかっています。文と文の間で少し間を置いてください。`
+- **zh-Hans** 简体中文: `本地听写在这台设备上速度较慢。请在句间稍作停顿以便跟上。`
+
+### `dictlocal.errEngine`
+
+New in the port (Claude’s English and drafts, not Gemini’s). The toast when the on-device engine fails (the model or its runtime would not load or run); before, that failure showed `dict.errNetwork`, which blames the browser’s speech service.
+
+- **en** (source, unapproved): On-device dictation stopped: the speech model couldn't run in this browser. Try again in a moment.
+- **es** Español: `El dictado en este dispositivo se detuvo: el modelo de voz no pudo ejecutarse en este navegador. Vuelve a intentarlo en un momento.`
+- **fr** Français: `La dictée sur cet appareil s'est arrêtée : le modèle vocal n'a pas pu fonctionner dans ce navigateur. Réessayez dans un instant.`
+- **de** Deutsch: `Das lokale Diktieren wurde beendet: Das Sprachmodell konnte in diesem Browser nicht ausgeführt werden. Versuchen Sie es gleich noch einmal.`
+- **it** Italiano: `La dettatura su questo dispositivo si è interrotta: il modello vocale non è riuscito a funzionare in questo browser. Riprova tra un momento.`
+- **pt** Português: `O ditado neste dispositivo parou: o modelo de voz não conseguiu funcionar neste navegador. Tenta novamente daqui a pouco.`
+- **nl** Nederlands: `Lokaal dicteren is gestopt: het spraakmodel kon niet draaien in deze browser. Probeer het zo meteen opnieuw.`
+- **pl** Polski: `Lokalne dyktowanie zostało przerwane: model mowy nie mógł działać w tej przeglądarce. Spróbuj ponownie za chwilę.`
+- **ru** Русский: `Локальная диктовка остановлена: речевая модель не смогла работать в этом браузере. Попробуйте ещё раз чуть позже.`
+- **tr** Türkçe: `Cihaz içi dikte durdu: konuşma modeli bu tarayıcıda çalışamadı. Birazdan tekrar deneyin.`
+- **ar** العربية: `توقّف الإملاء على هذا الجهاز: تعذّر تشغيل نموذج الصوت في هذا المتصفح. حاول مجدداً بعد قليل.`
+- **hi** हिन्दी: `इस डिवाइस पर बोलकर लिखना रुक गया: स्पीच मॉडल इस ब्राउज़र में नहीं चल सका। थोड़ी देर में दोबारा कोशिश करें।`
+- **mr** मराठी: `या डिव्हाइसवर बोलून लिहिणे थांबले: स्पीच मॉडेल या ब्राउझरमध्ये चालू शकले नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.`
+- **ja** 日本語: `この端末での音声入力が止まりました。このブラウザでは音声モデルを実行できませんでした。少し待ってから、もう一度お試しください。`
+- **zh-Hans** 简体中文: `本地听写已停止：语音模型无法在此浏览器中运行。请稍后再试。`
