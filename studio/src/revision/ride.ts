@@ -4,7 +4,7 @@ import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state';
 import { Mapping, type MapResult } from '@tiptap/pm/transform';
 import type { EditorView } from '@tiptap/pm/view';
 import { initProseMirrorDoc, ySyncPluginKey, yUndoPluginKey } from '@tiptap/y-tiptap';
-import type * as Y from 'yjs';
+import * as Y from 'yjs';
 import { anchorMap, encodeAnchors, readAnchor, resolveAnchors, writeAnchor, type AnchorEntry } from './anchors';
 import { undoRunsWrapped } from '../editor/positionMigrations';
 import { followByText, wholeBlocks } from './follow';
@@ -47,7 +47,9 @@ import { plainBetween, type YPlace } from './suggest';
      line dragged over it), and another tab drew the suggestion there for one message
      (test/revision-suggest-anchors.test.ts, Task 5's two-tab undo.drag, observed before the write moved inside). The
      opposite step (the redo item an undo adds, the undo item a redo adds) is given the entries as they stood before
-     the pop, so redo, and undo again, come back the same way.
+     the pop, so redo, and undo again, come back the same way. A stored detached entry is written back detached, its
+     record here or not; a stored placed entry whose record is not here (Rejected: the entry outlives it) is written
+     again only where both its anchors' characters are ones the pop brought back (`redone`), otherwise detached.
    Nothing here waits on a timer. */
 
 /** The undo stack item's meta key: Map<record id, the anchor entry before the item's change (null: none)>. */
@@ -277,22 +279,50 @@ function watchUndo(editor: Editor, binding: Binding): () => void {
       return; // the chapter cannot be read here: the anchors stay as they are (unplaced where they name deleted words)
     }
     const recs = new Map(store.read().map((r) => [r.id, r]));
+    /** The anchor's character is one this pop brought back: deleted, its `redone` set (this tab only). */
+    const restored = (rel: Record<string, unknown>): boolean => {
+      try {
+        const rp = Y.createRelativePositionFromJSON(rel);
+        const yid = rp.item ?? rp.type;
+        if (!yid || yid.clock >= Y.getState(body.store, yid.client)) return false;
+        const it = Y.getItem(body.store, yid);
+        return it instanceof Y.Item && it.deleted && it.redone !== null;
+      } catch {
+        return false;
+      }
+    };
     for (const [id, was] of before) {
       if (!was) continue;
       const r = recs.get(id);
-      if (!r || r.detached === true || r.rev !== was.rev || typeof r.deleted !== 'string') continue;
+      if (r && r.rev !== was.rev) continue; // its record at another version: not this step's entry
+      const now = readAnchor(body, id);
+      const detach = () => {
+        if (now && !('detached' in now)) writeAnchor(body, id, { detached: true, rev: was.rev });
+      };
       if ('detached' in was) {
         // detached before the step this pop brings back (a redo of a drag of the suggestion's own line: its words moved,
-        // the binding's kept items now read another line's identical words): detached again, never left placed there
-        const now = readAnchor(body, id);
-        if (now && !('detached' in now)) writeAnchor(body, id, { detached: true, rev: was.rev });
+        // the binding's kept items now read another line's identical words): detached again, never left placed there.
+        // With or without its record: an entry outlives its record (Reject), and the record coming back (the toast's
+        // Undo, the same rev) would pass the words check on those identical words (final review I1)
+        detach();
         continue;
       }
-      // only on its own words, exactly: never a guess (absOf follows `redone` to the words the undo brought back)
       const at = resolveAnchors(place, doc, was);
-      if (!at || plainBetween(doc, at.from, at.to) !== r.deleted) continue;
-      const enc = encodeAnchors(place, doc, at.from, at.to);
-      if (enc) writeAnchor(body, id, { ...enc, rev: was.rev }); // only what differs; joins the undo's transaction
+      if (r) {
+        if (r.detached === true || typeof r.deleted !== 'string') continue;
+        // only on its own words, exactly: never a guess (absOf follows `redone` to the words the undo brought back)
+        if (!at || plainBetween(doc, at.from, at.to) !== r.deleted) continue;
+        const enc = encodeAnchors(place, doc, at.from, at.to);
+        if (enc) writeAnchor(body, id, { ...enc, rev: was.rev }); // only what differs; joins the undo's transaction
+        continue;
+      }
+      // no record here (Rejected, or its spine message not arrived): no words to check against. Re-encoded only where
+      // both anchors' characters are ones this pop brought back (`redone`: the suggestion's own characters, put back
+      // where they stood); on characters the binding kept (they may now read another line's identical words), or
+      // unresolved, it is written detached. Never a guess: a loss, never a misplacement
+      const enc = at && restored(was.from) && restored(was.to) ? encodeAnchors(place, doc, at.from, at.to) : null;
+      if (enc) writeAnchor(body, id, { ...enc, rev: was.rev });
+      else detach();
     }
   };
 

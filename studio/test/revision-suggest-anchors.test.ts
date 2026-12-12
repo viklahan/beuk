@@ -1635,6 +1635,47 @@ describe('undo: undo and redo put a suggestion back on the words they bring back
     }
   });
 
+  /* Final review I1: the redo of undo.drag-own after a Reject. The redo item carries the entry as it stood before the
+     undo (detached by the drag's ride); with the record gone (Reject leaves the entry) the redo used to skip the id, so
+     the entry stayed on the items the binding kept, which the redo puts under the A line's identical "said"; the
+     toast's Undo brings the record back at the same rev, the words check passes, and it was drawn and acceptable on
+     the A line. A stored detached entry is written back detached, record or not. */
+  it.each([
+    ['single tab', false],
+    ['two tabs', true],
+  ] as const)('undo.drag-own after a Reject, %s: drag, undo, Reject, redo, the toast’s Undo: never drawn or acceptable on the A line', async (_n, deliverEach) => {
+    const w = await twoTabs(OPT, { spines: true });
+    await w.suggest('s', w.t1, nth(w.t1.ed, 'said', 1), nth(w.t1.ed, 'said', 1, 4), onB);
+    w.placedInBoth('s');
+    const um = undoManager(w.t1.ed)!;
+    const after = async (when: string) => {
+      await tick();
+      w.check(`${when}, tab 1`);
+      if (deliverEach) await w.drain(when);
+    };
+    um.stopCapturing();
+    dragB(w.t1.ed);
+    um.stopCapturing();
+    await after('the drag');
+    expect(readAnchor(w.t1.body, 's'), 'the drag detached it').toEqual({ detached: true, rev: 1 });
+    step(w.t1.ed, 'undo');
+    await after('the undo');
+    w.placedIn(w.t1, 's');
+    const back = rejectSectionRevisions(w.t1.spine, w.t1.sec);
+    expect(back.n).toBe(1);
+    await after('the reject');
+    expect(readAnchor(w.t1.body, 's'), 'Reject leaves the entry').toMatchObject({ rev: 1 });
+    step(w.t1.ed, 'redo');
+    await after('the redo');
+    expect(w.t1.ed.state.doc.child(1).textContent, 'the B line at the start again').toMatch(/^ ?B:/);
+    expect(readAnchor(w.t1.body, 's'), 'the redo writes the stored detached entry back').toEqual({ detached: true, rev: 1 });
+    expect(back.restore()).toBe(true);
+    await after('the toast’s undo');
+    await w.drain('the rest');
+    expect(docText(w.t2.ed), 'the same text in both tabs').toBe(docText(w.t1.ed));
+    w.refusedInBoth('s');
+  });
+
   // the ride's undo wrapper runs an undo whose item carries anchor entries inside one transaction, where the pop (and
   // y-tiptap's hand-over of the item's saved caret) comes before the page shows the undo; without entries the call is
   // left bare. The wrapper puts the caret back as the bare call places it. Compared with the same chapter holding a
