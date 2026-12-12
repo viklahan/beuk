@@ -11,7 +11,7 @@ import { toBook } from '../src/editor/bridge';
 import { resetStepWriterStats, setStepWriterForTests, stepWriterStats } from '../src/editor/stepWriter';
 import { undoManager } from '../src/editor/insert';
 import { cleanupChapters, mountChapter, press, tick, type Chapter } from './suggest-harness';
-import { dragDrop, holeOnly, identityOf } from './step-writer-harness';
+import { dragDrop, identityOf } from './step-writer-harness';
 import { stubLayout } from './caret-pair';
 
 /* The step writer's binding goal as a seeded property (plan 2026-12-11 fork-binding-text-steps, Task 5): every writer
@@ -425,17 +425,12 @@ async function equivalenceCase(runSeed: number, i: number): Promise<CaseResult> 
 
 /* Pinned cases: [run seed, case] pairs that were red once, re-run whatever the run's own seed. Seed 1 case 37: the
    runs the steps left split at a format boundary (`<strong>ligh</strong><strong>vog</strong>`), fixed by
-   mergeSplitRuns. BEUK_STEPW_DEBUG='[[seed,case],...]' runs those instead, printing both editors after every step. */
-const PINNED: [runSeed: number, i: number][] = process.env.BEUK_STEPW_DEBUG ? (JSON.parse(process.env.BEUK_STEPW_DEBUG) as [number, number][]) : [[1, 37]];
-
-/* OPEN (2026-12-11, awaiting a ruling; task-5-report.md, class D): undo through moved text, with no structural change
-   and no text-neutral edit, lands differently on the two paths. Rulings A and C do not cover it. In this case the
-   writer-off editor undoes back to the original chapter and the writer-on editor does not ("said the and left."
-   comes back as "said thn e and left."). In others neither does (seed 2678317448 case 59 at this commit). Pinned as
-   the hole it is: it.fails passes only while the case fails at the undo-to-bottom document comparison (holeOnly).
-   Any other failure turns it red, and so does a fix (then move the case to PINNED). Until a ruling, the generated run
-   below can meet the same hole on other seeds (the 300-case run, seed 3200130304, met it at case 32). */
-const OPEN_UNDO_THROUGH_MOVES: [runSeed: number, i: number][] = process.env.BEUK_STEPW_DEBUG ? [] : [[3200130304, 32]];
+   mergeSplitRuns. Seed 3200130304 case 32 (class D): undo through moved text, with no structural change and no
+   text-neutral edit; the writer-off editor undid back to the original chapter and the writer-on editor did not ("said
+   the and left." came back as "said thn e and left."). Root cause in Yjs 13.6.33's UndoManager (popStackItem, yjs
+   PR #810's bug F; the class D tests below); green since the vendored yjs carries #810 (vendor/yjs, PR #249).
+   BEUK_STEPW_DEBUG='[[seed,case],...]' runs those instead, printing both editors after every step. */
+const PINNED: [runSeed: number, i: number][] = process.env.BEUK_STEPW_DEBUG ? (JSON.parse(process.env.BEUK_STEPW_DEBUG) as [number, number][]) : [[1, 37], [3200130304, 32]];
 
 const FAULTS = () => ({ unexpected: stepWriterStats.unexpected, unverified: stepWriterStats.unverified, repairs: stepWriterStats.repairs, fresh: stepWriterStats.fresh });
 const NO_FAULTS = { unexpected: 0, unverified: 0, repairs: 0, fresh: 0 };
@@ -448,15 +443,6 @@ describe('step writer: flag on and off give the same chapter, marks and undo his
       resetStepWriterStats();
       await equivalenceCase(seed, i);
       expect(FAULTS()).toEqual(NO_FAULTS);
-    }, 120_000);
-
-  for (const [seed, i] of OPEN_UNDO_THROUGH_MOVES)
-    it.fails(`open hole (class D): run seed ${seed}, case ${i}: undo through moved text lands differently with the writer on`, async () => {
-      wasFlag = setStepWriterForTests(null);
-      setStepWriterForTests(wasFlag);
-      await holeOnly(/undo \d+ to the bottom: the document/, async () => {
-        await equivalenceCase(seed, i);
-      });
     }, 120_000);
 
   it(`${CASES} generated cases of ${OPS} ops (seed ${RUN_SEED}): the same edits give the same chapter, marks and undo history`, async () => {
@@ -534,9 +520,10 @@ describe('step writer: a text-neutral edit', () => {
    typed or deleted inside it, or a move's insert), the rest of the copy is never deleted: the chapter does not come
    back. This is "bug F" of the unmerged yjs PR #810. y-tiptap's diff often rewrites the span holding the copy with fresh
    items (a move becomes one delete and one insert over the whole span), so the copy is replaced whole and the chain
-   ends on one unsplit item; the step writer keeps the copy and splits it. Both paths meet the hole when a single
-   letter is typed inside the copy. */
-describe('class D: undo through a split redone copy (open; root cause in Yjs)', () => {
+   ends on one unsplit item; the step writer keeps the copy and splits it. Both paths met the hole when a single
+   letter was typed inside the copy. Fixed at the source: the vendored yjs (vendor/yjs, 13.6.33 + #810's 5 commits,
+   PR #249) undoes the whole copy, so these were it.fails pins and are now plain tests. */
+describe('class D: undo through a split redone copy (root cause in Yjs; fixed by the vendored yjs with #810)', () => {
   const plainYjs = (second: (t: YType) => void): string => {
     const d = new YDoc();
     const t = d.getText('t');
@@ -551,14 +538,14 @@ describe('class D: undo through a split redone copy (open; root cause in Yjs)', 
     um.undo(); // the insertion undone: all of " man l" should go
     return t.toString();
   };
-  it.fails('plain Yjs: a move into the redone copy, undone, then the insertion undone: the text comes back', () => {
+  it('plain Yjs: a move into the redone copy, undone, then the insertion undone: the text comes back', () => {
     expect(plainYjs((t) => {
       t.delete(5, 3);
       t.insert(21, ' sm');
-    })).toBe('Dog a smiled said the and left.'); // observed: "Dog a smiled said then and left."
+    })).toBe('Dog a smiled said the and left.'); // yjs 13.6.33 unpatched gave "Dog a smiled said then and left."
   });
-  it.fails('plain Yjs: one letter typed inside the redone copy, undone, then the insertion undone: the text comes back', () => {
-    expect(plainYjs((t) => t.insert(23, 'x'))).toBe('Dog a smiled said the and left.'); // observed: "…said thean and left."
+  it('plain Yjs: one letter typed inside the redone copy, undone, then the insertion undone: the text comes back', () => {
+    expect(plainYjs((t) => t.insert(23, 'x'))).toBe('Dog a smiled said the and left.'); // unpatched: "…said thean and left."
   });
   it('plain Yjs: the same edit just after the copy: the text comes back (the copy is not split)', () => {
     expect(plainYjs((t) => t.insert(25, 'x'))).toBe('Dog a smiled said the and left.');
@@ -599,12 +586,10 @@ describe('class D: undo through a split redone copy (open; root cause in Yjs)', 
     const r = await minimal(false);
     expect(r.text).toBe(r.orig);
   });
-  it.fails('the minimised case, writer on: undo to the bottom gives the chapter back (open: "the" comes back as "thane")', async () => {
+  it('the minimised case, writer on: undo to the bottom gives the chapter back (unpatched yjs: "the" came back as "thane")', async () => {
     wasFlag = setStepWriterForTests(null);
-    await holeOnly(/thane/, async () => {
-      const r = await minimal(true);
-      if (r.text !== r.orig) throw new Error('undo to the bottom left ' + JSON.stringify(r.text)); // vitest cuts long strings in its message
-    });
+    const r = await minimal(true);
+    expect(r.text).toBe(r.orig);
   });
 });
 
@@ -612,9 +597,9 @@ describe('class D: undo through a split redone copy (open; root cause in Yjs)', 
    was" to "S|miled", pause, Backspace at paragraph 2's start, Ctrl+Z, select "d road " and type "m", Ctrl+Z twice →
    "Smiled road wasd road wasmi grey."). The same Yjs path as class D: the drag's insertion is deleted with the
    paragraph (the join), brought back by the undo as a redone copy, split by the select-and-type, and the last undo
-   deletes only the copy's first item (popStackItem, UndoManager.js:75-88). */
-describe('LEAD 1: undo after a drag, a join undone and a select-and-type (writer off; root cause in Yjs)', () => {
-  it.fails('plain Yjs: the paragraph deleted and restored, a delete inside the restored copy undone, the insertion undone: the text comes back', () => {
+   deletes only the copy's first item (popStackItem, UndoManager.js:75-88). Green since the vendored yjs carries #810. */
+describe('LEAD 1: undo after a drag, a join undone and a select-and-type (writer off; root cause in Yjs; fixed by the vendored yjs with #810)', () => {
+  it('plain Yjs: the paragraph deleted and restored, a delete inside the restored copy undone, the insertion undone: the text comes back', () => {
     const d = new YDoc();
     const f = d.getXmlFragment('body');
     const p1 = new YXmlElement('paragraph');
@@ -634,37 +619,35 @@ describe('LEAD 1: undo after a drag, a join undone and a select-and-type (writer
     d.transact(() => ((f.get(1) as YXmlElement).get(0) as YXmlText).delete(3, 7), 'w'); // inside the restored copy
     um.undo();
     um.undo();
-    expect((f.get(1) as YXmlElement).toString()).toBe('<paragraph>Smiled road was grey.</paragraph>'); // observed: "Sd road wasmimiled road was grey."
+    expect((f.get(1) as YXmlElement).toString()).toBe('<paragraph>Smiled road was grey.</paragraph>'); // unpatched: "Sd road wasmimiled road was grey."
   });
-  /* jsdom ends on a different wrong text from the browser's ("…**was**d road  **grey**." here): the ops are this harness's
-     encoding of the real keys and drag, and the pause is a stopCapturing, not 500 ms of wall clock. */
-  it.fails('the editor, writer off: the controller\'s browser sequence; undo to the bottom gives the chapter back', async () => {
+  /* With unpatched yjs, jsdom ended on a different wrong text from the browser's ("…**was**d road  **grey**."): the ops are
+     this harness's encoding of the real keys and drag, and the pause is a stopCapturing, not 500 ms of wall clock. */
+  it('the editor, writer off: the controller\'s browser sequence; undo to the bottom gives the chapter back', async () => {
     wasFlag = setStepWriterForTests(null);
     setStepWriterForTests(false);
-    await holeOnly(/\*\*was\*\*d road/, async () => {
-      const c = mountChapter('We road at.\n\nSmiled road **was** **grey**.');
+    const c = mountChapter('We road at.\n\nSmiled road **was** **grey**.');
+    await tick();
+    um(c).captureTimeout = Number.MAX_SAFE_INTEGER;
+    const orig = fragmentText(c.frag);
+    const ops: Op[] = [
+      { k: 'dragIn', a: 17, b: 29, drop: 15 }, // "led road was" to "S|miled"
+      { k: 'stop' }, // the pause
+      { k: 'backspace', at: 14 }, // at paragraph 2's start: the join
+      { k: 'undo' },
+      { k: 'stop' },
+      { k: 'selectType', from: 17, to: 24, ch: 'm' }, // "d road " in "Sle|d road |wasmi"
+    ];
+    for (const op of ops) {
+      apply(op, c.ed);
       await tick();
-      um(c).captureTimeout = Number.MAX_SAFE_INTEGER;
-      const orig = fragmentText(c.frag);
-      const ops: Op[] = [
-        { k: 'dragIn', a: 17, b: 29, drop: 15 }, // "led road was" to "S|miled"
-        { k: 'stop' }, // the pause
-        { k: 'backspace', at: 14 }, // at paragraph 2's start: the join
-        { k: 'undo' },
-        { k: 'stop' },
-        { k: 'selectType', from: 17, to: 24, ch: 'm' }, // "d road " in "Sle|d road |wasmi"
-      ];
-      for (const op of ops) {
-        apply(op, c.ed);
-        await tick();
-      }
-      for (let u = 0; stacks(c).undo > 0 && u < 50; u++) {
-        c.ed.commands.undo();
-        await tick();
-      }
-      const text = fragmentText(c.frag);
-      cleanupChapters();
-      if (text !== orig) throw new Error('undo to the bottom left ' + JSON.stringify(text)); // observed: "…**was**d road  **grey**."
-    });
+    }
+    for (let u = 0; stacks(c).undo > 0 && u < 50; u++) {
+      c.ed.commands.undo();
+      await tick();
+    }
+    const text = fragmentText(c.frag);
+    cleanupChapters();
+    expect(text).toBe(orig);
   });
 });
