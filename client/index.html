@@ -44782,9 +44782,13 @@
            it, and used to read its bytes as Markdown (the writer got garbage): it is refused, whatever the name, with
            the way to a .docx. A .docx is exempt (a locked one is a compound file too and has its own path below). A
            ".doc" that is not a compound file is what Word also writes under that name, RTF or HTML: it is read as that. */
+        let srcBuf = null; /* the file's bytes, read ONCE here for the check and the count below (a PDF is only sniffed: no master copy, BEUK:importlock) */
         if (!lower.endsWith(".docx")) {
           let head = null;
-          try { head = new Uint8Array(await (typeof file.slice === "function" ? file.slice(0, 2048) : file).arrayBuffer()).subarray(0, 2048); } catch (e) { /* unreadable: the readers below say so */ }
+          try {
+            if (lower.endsWith(".pdf")) { if (typeof file.slice === "function") head = new Uint8Array(await file.slice(0, 2048).arrayBuffer()); }
+            else { srcBuf = await file.arrayBuffer(); head = new Uint8Array(srcBuf, 0, Math.min(2048, srcBuf.byteLength)); }
+          } catch (e) { srcBuf = null; /* unreadable: the readers below say so */ }
           if (head && head.length >= 8 && head[0] === 0xD0 && head[1] === 0xCF && head[2] === 0x11 && head[3] === 0xE0 && head[4] === 0xA1 && head[5] === 0xB1 && head[6] === 0x1A && head[7] === 0xE1)
             throw importRefusal(t("import.legacyOffice"));
           if (head && lower.endsWith(".doc")) {
@@ -44802,11 +44806,13 @@
           const kind = (/\.(docx|odt|rtf|epub|pdf|txt)$/.exec(lower) || [])[1] || (/\.html?$/.test(lower) ? "html" : "md");
           let src = { kind, counted: false };
           try {
-            if (kind === "docx" || kind === "odt" || kind === "epub") src = await irTallySource(kind, await file.arrayBuffer());
-            else if (kind === "rtf") src = await irTallySource(kind, rtfBytesToString(await file.arrayBuffer()));
-            else if (kind !== "pdf") src = await irTallySource(kind, await file.text());
+            if (kind === "docx") src = await irTallySource(kind, await file.arrayBuffer());
+            else if (kind === "odt" || kind === "epub") { if (srcBuf) src = await irTallySource(kind, srcBuf); }
+            else if (kind === "rtf") { if (srcBuf) src = await irTallySource(kind, rtfBytesToString(srcBuf)); }
+            else if (kind !== "pdf") { if (srcBuf) src = await irTallySource(kind, new TextDecoder("utf-8").decode(srcBuf)); } /* the same text Blob.text() gives: UTF-8, a BOM dropped */
           } catch (e) { /* the count is a witness, never a blocker */ }
           IR_TALLY_SRC = { name, src };
+          srcBuf = null;
         }
         if (lower.endsWith(".pdf")) { /* BEUK:pdfimport */
           let lib;
