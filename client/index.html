@@ -2290,19 +2290,64 @@
       .auth-err { display: none; font-size: 12.5px; color: var(--bad); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; line-height: 1.45; margin-top: 14px; }
       .bring-box { border: 1px dashed var(--line-2); border-radius: 9px; padding: 13px 14px; margin: 0 0 14px; background: var(--panel); }
       .bring-box p { font-size: 12.5px; color: var(--ink-2); margin: 0 0 10px; line-height: 1.55; }
-      .shelf-list { display: flex; flex-direction: column; gap: 7px; margin: 2px 0 4px; }
-      .shelf-row { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 10px 12px; }
-      .shelf-row.current { border-color: var(--accent); }
+      /* BEUK:archiveux — a large shelf and archive (Gemini's drop, 2026-12-11): the shelf's count and filter, the
+         archive's scope (this book / all books), its summary, filter, per-book groups, Show older and Remove. The
+         count, filter and scope show only when there is something to choose among (renderShelfList, renderArchiveList). */
+      .shelf-list { display: flex; flex-direction: column; gap: 8px; margin: 2px 0 4px; }
+      .shelf-bar { display: flex; flex-direction: column; gap: 7px; }
+      .shelf-bar[hidden] { display: none; }
+      .shelf-count { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .shelf-search-wrap { position: relative; display: flex; align-items: center; }
+      .shelf-search-wrap[hidden] { display: none; }
+      .shelf-search-ico { position: absolute; inset-inline-start: 10px; width: 14px; height: 14px; color: var(--muted); pointer-events: none; }
+      .shelf-search { width: 100%; box-sizing: border-box; padding-block: 7px; padding-inline: 31px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; font-size: 12.5px; }
+      .shelf-search:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+      .shelf-items { display: flex; flex-direction: column; gap: 7px; max-height: min(44dvh, 360px); overflow-y: auto; padding-inline-end: 2px; }
+      .shelf-row { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 10px 12px; transition: border-color .15s; }
+      .shelf-row:hover { border-color: var(--line-2); }
+      .shelf-row.current { border-color: var(--accent); border-inline-start-width: 3px; }
       .shelf-row .sh-main { flex: 1 1 auto; min-width: 0; }
       .shelf-row .sh-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .shelf-row .sh-meta { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+      .shelf-row .sh-meta { font-size: 11.5px; color: var(--muted); margin-top: 1px; font-variant-numeric: tabular-nums; }
       .shelf-empty { font-size: 12.5px; color: var(--muted); border: 1px dashed var(--line-2); border-radius: 9px; padding: 13px 14px; line-height: 1.55; margin: 0; }
-      .arc-list { display: flex; flex-direction: column; gap: 7px; margin-top: 12px; }
-      .arc-row { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 9px 12px; }
-      .arc-row .a-main { flex: 1 1 auto; min-width: 0; }
+      .arc-list { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+      .arc-bar { display: flex; flex-direction: column; gap: 8px; }
+      .arc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+      .arc-scope { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+      .arc-scope[hidden] { display: none; }
+      .arc-scope-btn { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-variant-numeric: tabular-nums; }
+      .arc-scope-btn:hover { color: var(--ink); }
+      .arc-scope-btn[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px var(--shadow); }
+      .arc-scope-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+      .arc-summary { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .arc-search-wrap { position: relative; display: flex; align-items: center; }
+      .arc-search-wrap[hidden] { display: none; }
+      .arc-search-ico { position: absolute; inset-inline-start: 10px; width: 14px; height: 14px; color: var(--muted); pointer-events: none; }
+      .arc-search { width: 100%; box-sizing: border-box; padding-block: 7px; padding-inline: 31px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; font-size: 12.5px; }
+      .arc-search:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+      .arc-items { display: flex; flex-direction: column; gap: 7px; max-height: min(44dvh, 360px); overflow-y: auto; padding-inline-end: 2px; }
+      .arc-book-group { border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); overflow: hidden; }
+      .arc-book-group[open] { border-color: var(--line-2); }
+      .arc-book-head { display: flex; align-items: center; gap: 8px; padding: 9px 11px; cursor: pointer; list-style: none; user-select: none; }
+      .arc-book-head::-webkit-details-marker { display: none; }
+      .arc-book-head:hover { background: var(--panel); }
+      .arc-book-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 9px; }
+      .arc-book-title { font-size: 13px; font-weight: 700; color: var(--ink); flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .arc-book-cur { font-size: 11px; font-weight: 600; color: var(--accent); flex: 0 0 auto; }
+      .arc-book-meta { font-size: 11.5px; color: var(--muted); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+      .arc-book-chev { width: 14px; height: 14px; color: var(--muted); flex: 0 0 auto; transition: transform .15s ease-out; }
+      .arc-book-group[open] .arc-book-chev { transform: rotate(180deg); }
+      .arc-book-rows { display: flex; flex-direction: column; gap: 6px; padding: 0 8px 8px; }
+      .arc-row { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 9px 11px; }
+      .arc-row .a-main { flex: 1 1 210px; min-width: 0; }
       .arc-row .a-name { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--mono-font); }
-      .arc-row .a-meta { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+      .arc-row .a-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+      .arc-actions { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; flex-wrap: wrap; }
       .arc-row .tb-btn { padding: 6px 10px; font-size: 12px; text-decoration: none; }
+      .arc-row .arc-del { padding: 6px 8px; color: var(--muted); }
+      .arc-row .arc-del:hover { color: var(--bad); border-color: var(--bad); }
+      .arc-row .arc-del svg { width: 13px; height: 13px; }
+      .arc-more { align-self: flex-start; font-size: 12px; padding: 5px 10px; font-variant-numeric: tabular-nums; }
       .cr-box { font-size: 12.5px; color: var(--ink-2); background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 11px 13px; line-height: 1.55; margin-top: 12px; }
       .cr-box b { color: var(--ink); }
       .cr-box .cr-counts { font-family: var(--mono-font); font-size: 11.5px; }
@@ -2314,6 +2359,7 @@
       @media (prefers-reduced-motion: reduce) {
         .modal-back.open .modal { animation: none; }
         .sync-dot.saving { animation: none; }
+        .arc-book-chev { transition: none; }
       }
 
       /* ---------- Images in the text (feature 3) ---------- */
@@ -9673,6 +9719,24 @@
       };
       Object.keys(ARCCOPY_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], ARCCOPY_STRINGS[code]); });
       /* ==== /BEUK:arccopystrings ==== */
+      /* ==== BEUK:archiveux strings ==== — the source is src/i18n/strings/archiveux.json (docs/strings.md) */
+      const ARCHIVEUX_STRINGS = {
+        "en": { "arc.scopeBook": "This book ({n})", "arc.scopeAll": "All books ({n})", "arc.summaryBooks": "{files} files · {books} books · {size}", "arc.summaryOneBook": "{n} file · {size}", "arc.summaryOneBookPlural": "{n} files · {size}", "arc.searchPh": "Filter archived files or books…", "arc.searchAria": "Filter archived files", "arc.noMatch": "No archived files match “{q}”.", "arc.thisBook": "Open in studio", "arc.otherBook": "Other book", "arc.groupMeta": "{n} file · {size}", "arc.groupMetaPlural": "{n} files · {size}", "arc.showMore": "Show {n} older", "arc.removeBtn": "Remove", "arc.removeAria": "Remove “{name}” from your archive", "arc.removeTitle": "Remove from archive", "arc.removeBody": "Remove “{name}” from your cloud archive? The file leaves your shelf permanently; your manuscript is not touched.", "arc.removeYes": "Remove file", "arc.removeKeep": "Keep it", "arc.removed": "Removed “{name}” from your archive", "arc.removeFail": "“{name}” couldn’t be removed from your archive just now", "shelf.count": "{n} books on your shelf", "shelf.searchPh": "Filter books on your shelf…", "shelf.searchAria": "Filter books on your shelf", "shelf.noMatch": "No books on your shelf match “{q}”." },
+        "es": { "arc.scopeBook": "Este libro ({n})", "arc.scopeAll": "Todos los libros ({n})", "arc.summaryBooks": "{files} archivos · {books} libros · {size}", "arc.summaryOneBook": "{n} archivo · {size}", "arc.summaryOneBookPlural": "{n} archivos · {size}", "arc.searchPh": "Filtrar archivos o libros archivados…", "arc.searchAria": "Filtrar archivos archivados", "arc.noMatch": "Ningún archivo archivado coincide con «{q}».", "arc.thisBook": "Abierto en el estudio", "arc.otherBook": "Otro libro", "arc.groupMeta": "{n} archivo · {size}", "arc.groupMetaPlural": "{n} archivos · {size}", "arc.showMore": "Mostrar {n} anteriores", "arc.removeBtn": "Quitar", "arc.removeAria": "Quitar «{name}» del archivo", "arc.removeTitle": "Quitar del archivo", "arc.removeBody": "¿Quitar «{name}» de tu archivo en la nube? El archivo saldrá de tu estantería de forma permanente; tu manuscrito no se toca.", "arc.removeYes": "Quitar archivo", "arc.removeKeep": "Conservarlo", "arc.removed": "«{name}» quitado del archivo", "arc.removeFail": "No se ha podido quitar «{name}» del archivo ahora mismo", "shelf.count": "{n} libros en tu estantería", "shelf.searchPh": "Filtrar libros de tu estantería…", "shelf.searchAria": "Filtrar libros de tu estantería", "shelf.noMatch": "Ningún libro de tu estantería coincide con «{q}»." },
+        "fr": { "arc.scopeBook": "Ce livre ({n})", "arc.scopeAll": "Tous les livres ({n})", "arc.summaryBooks": "{files} fichiers · {books} livres · {size}", "arc.summaryOneBook": "{n} fichier · {size}", "arc.summaryOneBookPlural": "{n} fichiers · {size}", "arc.searchPh": "Filtrer les fichiers ou livres archivés…", "arc.searchAria": "Filtrer les fichiers archivés", "arc.noMatch": "Aucun fichier archivé ne correspond à « {q} ».", "arc.thisBook": "Ouvert dans le studio", "arc.otherBook": "Autre livre", "arc.groupMeta": "{n} fichier · {size}", "arc.groupMetaPlural": "{n} fichiers · {size}", "arc.showMore": "Afficher {n} plus anciens", "arc.removeBtn": "Retirer", "arc.removeAria": "Retirer « {name} » de vos archives", "arc.removeTitle": "Retirer des archives", "arc.removeBody": "Retirer « {name} » de vos archives en ligne ? Le fichier quittera définitivement votre étagère ; votre manuscrit n’est pas touché.", "arc.removeYes": "Retirer le fichier", "arc.removeKeep": "Le garder", "arc.removed": "« {name} » retiré de vos archives", "arc.removeFail": "Impossible de retirer « {name} » de vos archives pour le moment", "shelf.count": "{n} livres sur votre étagère", "shelf.searchPh": "Filtrer les livres sur votre étagère…", "shelf.searchAria": "Filtrer les livres sur votre étagère", "shelf.noMatch": "Aucun livre sur votre étagère ne correspond à « {q} »." },
+        "de": { "arc.scopeBook": "Dieses Buch ({n})", "arc.scopeAll": "Alle Bücher ({n})", "arc.summaryBooks": "{files} Dateien · {books} Bücher · {size}", "arc.summaryOneBook": "{n} Datei · {size}", "arc.summaryOneBookPlural": "{n} Dateien · {size}", "arc.searchPh": "Archivierte Dateien oder Bücher filtern…", "arc.searchAria": "Archivierte Dateien filtern", "arc.noMatch": "Keine archivierte Datei passt zu „{q}“.", "arc.thisBook": "Im Studio geöffnet", "arc.otherBook": "Anderes Buch", "arc.groupMeta": "{n} Datei · {size}", "arc.groupMetaPlural": "{n} Dateien · {size}", "arc.showMore": "{n} ältere anzeigen", "arc.removeBtn": "Entfernen", "arc.removeAria": "„{name}“ aus dem Archiv entfernen", "arc.removeTitle": "Aus dem Archiv entfernen", "arc.removeBody": "„{name}“ aus dem Cloud-Archiv entfernen? Die Datei wird dauerhaft vom Regal gelöscht; Ihr Manuskript bleibt unberührt.", "arc.removeYes": "Datei entfernen", "arc.removeKeep": "Behalten", "arc.removed": "„{name}“ aus dem Archiv entfernt", "arc.removeFail": "„{name}“ konnte gerade nicht aus dem Archiv entfernt werden", "shelf.count": "{n} Bücher in Ihrem Regal", "shelf.searchPh": "Bücher im Regal filtern…", "shelf.searchAria": "Bücher im Regal filtern", "shelf.noMatch": "Kein Buch im Regal passt zu „{q}“." },
+        "it": { "arc.scopeBook": "Questo libro ({n})", "arc.scopeAll": "Tutti i libri ({n})", "arc.summaryBooks": "{files} file · {books} libri · {size}", "arc.summaryOneBook": "{n} file · {size}", "arc.summaryOneBookPlural": "{n} file · {size}", "arc.searchPh": "Filtra file o libri archiviati…", "arc.searchAria": "Filtra file archiviati", "arc.noMatch": "Nessun file archiviato corrisponde a «{q}».", "arc.thisBook": "Aperto nello studio", "arc.otherBook": "Altro libro", "arc.groupMeta": "{n} file · {size}", "arc.groupMetaPlural": "{n} file · {size}", "arc.showMore": "Mostra {n} precedenti", "arc.removeBtn": "Rimuovi", "arc.removeAria": "Rimuovi «{name}» dall’archivio", "arc.removeTitle": "Rimuovi dall’archivio", "arc.removeBody": "Rimuovere «{name}» dall’archivio cloud? Il file lascia definitivamente lo scaffale; il manoscritto non viene toccato.", "arc.removeYes": "Rimuovi file", "arc.removeKeep": "Conservalo", "arc.removed": "«{name}» rimosso dall’archivio", "arc.removeFail": "Impossibile rimuovere «{name}» dall’archivio in questo momento", "shelf.count": "{n} libri sullo scaffale", "shelf.searchPh": "Filtra i libri sullo scaffale…", "shelf.searchAria": "Filtra i libri sullo scaffale", "shelf.noMatch": "Nessun libro sullo scaffale corrisponde a «{q}»." },
+        "pt": { "arc.scopeBook": "Este livro ({n})", "arc.scopeAll": "Todos os livros ({n})", "arc.summaryBooks": "{files} ficheiros · {books} livros · {size}", "arc.summaryOneBook": "{n} ficheiro · {size}", "arc.summaryOneBookPlural": "{n} ficheiros · {size}", "arc.searchPh": "Filtrar ficheiros ou livros arquivados…", "arc.searchAria": "Filtrar ficheiros arquivados", "arc.noMatch": "Nenhum ficheiro arquivado corresponde a “{q}”.", "arc.thisBook": "Aberto no estúdio", "arc.otherBook": "Outro livro", "arc.groupMeta": "{n} ficheiro · {size}", "arc.groupMetaPlural": "{n} ficheiros · {size}", "arc.showMore": "Mostrar {n} anteriores", "arc.removeBtn": "Remover", "arc.removeAria": "Remover “{name}” do arquivo", "arc.removeTitle": "Remover do arquivo", "arc.removeBody": "Remover “{name}” do arquivo na nuvem? O ficheiro sai permanentemente da estante; o manuscrito não é alterado.", "arc.removeYes": "Remover ficheiro", "arc.removeKeep": "Manter", "arc.removed": "“{name}” removido do arquivo", "arc.removeFail": "Não foi possível remover “{name}” do arquivo agora", "shelf.count": "{n} livros na sua estante", "shelf.searchPh": "Filtrar livros na sua estante…", "shelf.searchAria": "Filtrar livros na sua estante", "shelf.noMatch": "Nenhum livro na sua estante corresponde a “{q}”." },
+        "nl": { "arc.scopeBook": "Dit boek ({n})", "arc.scopeAll": "Alle boeken ({n})", "arc.summaryBooks": "{files} bestanden · {books} boeken · {size}", "arc.summaryOneBook": "{n} bestand · {size}", "arc.summaryOneBookPlural": "{n} bestanden · {size}", "arc.searchPh": "Gearchiveerde bestanden of boeken filteren…", "arc.searchAria": "Gearchiveerde bestanden filteren", "arc.noMatch": "Geen gearchiveerd bestand komt overeen met ‘{q}’.", "arc.thisBook": "Open in de studio", "arc.otherBook": "Ander boek", "arc.groupMeta": "{n} bestand · {size}", "arc.groupMetaPlural": "{n} bestanden · {size}", "arc.showMore": "{n} oudere tonen", "arc.removeBtn": "Verwijderen", "arc.removeAria": "‘{name}’ uit je archief verwijderen", "arc.removeTitle": "Uit archief verwijderen", "arc.removeBody": "‘{name}’ uit je cloudarchief verwijderen? Het bestand verdwijnt definitief van je plank; je manuscript blijft onaangeroerd.", "arc.removeYes": "Bestand verwijderen", "arc.removeKeep": "Bewaren", "arc.removed": "‘{name}’ uit je archief verwijderd", "arc.removeFail": "‘{name}’ kon nu niet uit je archief worden verwijderd", "shelf.count": "{n} boeken op je plank", "shelf.searchPh": "Boeken op je plank filteren…", "shelf.searchAria": "Boeken op je plank filteren", "shelf.noMatch": "Geen boek op je plank komt overeen met ‘{q}’." },
+        "pl": { "arc.scopeBook": "Ta książka ({n})", "arc.scopeAll": "Wszystkie książki ({n})", "arc.summaryBooks": "{files} plików · {books} książek · {size}", "arc.summaryOneBook": "{n} plik · {size}", "arc.summaryOneBookPlural": "{n} plików · {size}", "arc.searchPh": "Filtruj zarchiwizowane pliki lub książki…", "arc.searchAria": "Filtruj zarchiwizowane pliki", "arc.noMatch": "Żaden zarchiwizowany plik nie pasuje do „{q}”.", "arc.thisBook": "Otwarta w pracowni", "arc.otherBook": "Inna książka", "arc.groupMeta": "{n} plik · {size}", "arc.groupMetaPlural": "{n} plików · {size}", "arc.showMore": "Pokaż {n} starszych", "arc.removeBtn": "Usuń", "arc.removeAria": "Usuń „{name}” z archiwum", "arc.removeTitle": "Usuń z archiwum", "arc.removeBody": "Usunąć „{name}” z archiwum w chmurze? Plik zniknie z półki na stałe; Twój maszynopis pozostanie nietknięty.", "arc.removeYes": "Usuń plik", "arc.removeKeep": "Zostaw", "arc.removed": "Usunięto „{name}” z archiwum", "arc.removeFail": "Nie udało się teraz usunąć „{name}” z archiwum", "shelf.count": "{n} książek na Twojej półce", "shelf.searchPh": "Filtruj książki na półce…", "shelf.searchAria": "Filtruj książki na półce", "shelf.noMatch": "Żadna książka na półce nie pasuje do „{q}”." },
+        "ru": { "arc.scopeBook": "Эта книга ({n})", "arc.scopeAll": "Все книги ({n})", "arc.summaryBooks": "{files} файлов · {books} книг · {size}", "arc.summaryOneBook": "{n} файл · {size}", "arc.summaryOneBookPlural": "{n} файлов · {size}", "arc.searchPh": "Фильтр по файлам или книгам в архиве…", "arc.searchAria": "Фильтр по файлам в архиве", "arc.noMatch": "В архиве нет файлов, подходящих под «{q}».", "arc.thisBook": "Открыта в студии", "arc.otherBook": "Другая книга", "arc.groupMeta": "{n} файл · {size}", "arc.groupMetaPlural": "{n} файлов · {size}", "arc.showMore": "Показать ещё {n}", "arc.removeBtn": "Удалить", "arc.removeAria": "Удалить «{name}» из архива", "arc.removeTitle": "Удалить из архива", "arc.removeBody": "Удалить «{name}» из облачного архива? Файл навсегда исчезнет с полки; сама рукопись не пострадает.", "arc.removeYes": "Удалить файл", "arc.removeKeep": "Оставить", "arc.removed": "«{name}» удалён из архива", "arc.removeFail": "Не удалось сейчас удалить «{name}» из архива", "shelf.count": "{n} книг на вашей полке", "shelf.searchPh": "Фильтр книг на полке…", "shelf.searchAria": "Фильтр книг на полке", "shelf.noMatch": "На полке нет книг, подходящих под «{q}»." },
+        "tr": { "arc.scopeBook": "Bu kitap ({n})", "arc.scopeAll": "Tüm kitaplar ({n})", "arc.summaryBooks": "{files} dosya · {books} kitap · {size}", "arc.summaryOneBook": "{n} dosya · {size}", "arc.summaryOneBookPlural": "{n} dosya · {size}", "arc.searchPh": "Arşivlenmiş dosya veya kitapları filtrele…", "arc.searchAria": "Arşivlenmiş dosyaları filtrele", "arc.noMatch": "“{q}” ile eşleşen arşivlenmiş dosya yok.", "arc.thisBook": "Stüdyoda açık", "arc.otherBook": "Diğer kitap", "arc.groupMeta": "{n} dosya · {size}", "arc.groupMetaPlural": "{n} dosya · {size}", "arc.showMore": "{n} eski dosyayı göster", "arc.removeBtn": "Kaldır", "arc.removeAria": "“{name}” dosyasını arşivden kaldır", "arc.removeTitle": "Arşivden kaldır", "arc.removeBody": "“{name}” bulut arşivinizden kaldırılsın mı? Dosya rafınızdan kalıcı olarak silinir; kitabınıza dokunulmaz.", "arc.removeYes": "Dosyayı kaldır", "arc.removeKeep": "Kalsın", "arc.removed": "“{name}” arşivden kaldırıldı", "arc.removeFail": "“{name}” şu an arşivden kaldırılamadı", "shelf.count": "Rafınızda {n} kitap", "shelf.searchPh": "Rafınızdaki kitapları filtrele…", "shelf.searchAria": "Rafınızdaki kitapları filtrele", "shelf.noMatch": "Rafınızda “{q}” ile eşleşen kitap yok." },
+        "ar": { "arc.scopeBook": "هذا الكتاب ({n})", "arc.scopeAll": "كل الكتب ({n})", "arc.summaryBooks": "{files} ملفات · {books} كتب · {size}", "arc.summaryOneBook": "{n} ملف · {size}", "arc.summaryOneBookPlural": "{n} ملفات · {size}", "arc.searchPh": "تصفية الملفات أو الكتب المؤرشفة…", "arc.searchAria": "تصفية الملفات المؤرشفة", "arc.noMatch": "لا توجد ملفات مؤرشفة تطابق «{q}».", "arc.thisBook": "مفتوح في الاستوديو", "arc.otherBook": "كتاب آخر", "arc.groupMeta": "{n} ملف · {size}", "arc.groupMetaPlural": "{n} ملفات · {size}", "arc.showMore": "إظهار {n} أقدم", "arc.removeBtn": "إزالة", "arc.removeAria": "إزالة «{name}» من الأرشيف", "arc.removeTitle": "إزالة من الأرشيف", "arc.removeBody": "هل تريد إزالة «{name}» من الأرشيف السحابي؟ سيغادر الملف رفّك نهائياً؛ ولن يُمسّ مخطوطك.", "arc.removeYes": "إزالة الملف", "arc.removeKeep": "الاحتفاظ به", "arc.removed": "أُزيل «{name}» من الأرشيف", "arc.removeFail": "تعذّرت إزالة «{name}» من الأرشيف الآن", "shelf.count": "{n} كتاباً على رفّك", "shelf.searchPh": "تصفية الكتب على رفّك…", "shelf.searchAria": "تصفية الكتب على رفّك", "shelf.noMatch": "لا توجد كتب على رفّك تطابق «{q}»." },
+        "ja": { "arc.scopeBook": "この本 ({n})", "arc.scopeAll": "すべての本 ({n})", "arc.summaryBooks": "{files} 件のファイル · {books} 冊の本 · {size}", "arc.summaryOneBook": "{n} 件のファイル · {size}", "arc.summaryOneBookPlural": "{n} 件のファイル · {size}", "arc.searchPh": "アーカイブのファイルや書名で絞り込む…", "arc.searchAria": "アーカイブのファイルを絞り込む", "arc.noMatch": "「{q}」に一致するアーカイブファイルはありません。", "arc.thisBook": "スタジオで開いています", "arc.otherBook": "ほかの本", "arc.groupMeta": "{n} 件 · {size}", "arc.groupMetaPlural": "{n} 件 · {size}", "arc.showMore": "さらに {n} 件の古いファイルを表示", "arc.removeBtn": "削除", "arc.removeAria": "「{name}」をアーカイブから削除", "arc.removeTitle": "アーカイブから削除", "arc.removeBody": "「{name}」をクラウドアーカイブから削除しますか？ファイルは本棚から完全に削除されますが、原稿はそのまま残ります。", "arc.removeYes": "ファイルを削除", "arc.removeKeep": "残す", "arc.removed": "「{name}」をアーカイブから削除しました", "arc.removeFail": "今は「{name}」をアーカイブから削除できませんでした", "shelf.count": "本棚に {n} 冊の本", "shelf.searchPh": "本棚の本を絞り込む…", "shelf.searchAria": "本棚の本を絞り込む", "shelf.noMatch": "本棚に「{q}」に一致する本はありません。" },
+        "zh-Hans": { "arc.scopeBook": "本书 ({n})", "arc.scopeAll": "全部书籍 ({n})", "arc.summaryBooks": "{files} 个文件 · {books} 本书 · {size}", "arc.summaryOneBook": "{n} 个文件 · {size}", "arc.summaryOneBookPlural": "{n} 个文件 · {size}", "arc.searchPh": "筛选归档文件或书名…", "arc.searchAria": "筛选归档文件", "arc.noMatch": "没有与“{q}”匹配的归档文件。", "arc.thisBook": "当前打开", "arc.otherBook": "其他书籍", "arc.groupMeta": "{n} 个文件 · {size}", "arc.groupMetaPlural": "{n} 个文件 · {size}", "arc.showMore": "显示更早的 {n} 个", "arc.removeBtn": "移除", "arc.removeAria": "从归档中移除“{name}”", "arc.removeTitle": "从归档中移除", "arc.removeBody": "要从云端归档中移除“{name}”吗？该文件会从书架永久删除，书稿本身不会受影响。", "arc.removeYes": "移除文件", "arc.removeKeep": "保留", "arc.removed": "已从归档中移除“{name}”", "arc.removeFail": "暂时无法从归档中移除“{name}”", "shelf.count": "书架上共有 {n} 本书", "shelf.searchPh": "筛选书架上的书籍…", "shelf.searchAria": "筛选书架上的书籍", "shelf.noMatch": "书架上没有与“{q}”匹配的书籍。" }
+      };
+      Object.keys(ARCHIVEUX_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], ARCHIVEUX_STRINGS[code]); });
+      /* ==== /BEUK:archiveux ==== */
       /* ==== BEUK:everychapter ==== — Studio 2.0's "Use on every chapter…" (studio/src/chapters/EveryChapter.tsx, everych.ts): one chapter's
          backdrop, drop cap, lead-in or plate fit copied to every other chapter, and "Remove from every chapter…" (2026-12-01,
          the everych.rm* keys): the backdrop, drop cap or lead-in taken off every chapter (everych.*: 41 keys). 1.0's own page
@@ -68733,12 +68797,43 @@
       }
 
       /* ---- shelf: list, open, first-login import ---- */
+      /* BEUK:archiveux — the shelf's filter text, kept across re-renders (the field is made once, so it keeps focus
+         while the writer types); emptied on sign-out and when the shelf has too few books to show the field */
+      var shelfUi = { query: "" };
       function cloudLoadShelf() {
         if (!cloud.user || !cloud.available) return null;
         return apiFetch("/api/manuscripts", {}).then((r) => {
-          if (r && Array.isArray(r.manuscripts)) { cloud.shelf = r.manuscripts; renderShelfList(); }
+          if (r && Array.isArray(r.manuscripts)) {
+            cloud.shelf = r.manuscripts;
+            renderShelfList();
+            /* BEUK:archiveux — the archive's groups are named by their books' titles, which the shelf holds */
+            if (Array.isArray(cloud.archive) && cloud.archive.length && $("archiveList")) renderArchiveList();
+          }
           return cloud.shelf;
         });
+      }
+      /* BEUK:archiveux — the shelf's rows: the book open here first, then the shelf's own order; only those whose
+         title holds the filter text, when there is one */
+      function renderShelfRows(itemsEl) {
+        const qRaw = (shelfUi.query || "").trim();
+        const q = qRaw.toLowerCase();
+        const ordered = cloud.shelf.slice().sort((a, b) => (a && a.id === cloud.linkedId ? 0 : 1) - (b && b.id === cloud.linkedId ? 0 : 1));
+        const visible = q ? ordered.filter((m) => String((m && m.title) || t("misc.untitledBook")).toLowerCase().includes(q)) : ordered;
+        if (!visible.length) {
+          itemsEl.innerHTML = '<p class="shelf-empty">' + esc(t("shelf.noMatch", { q: qRaw })) + "</p>";
+          return;
+        }
+        itemsEl.innerHTML = visible.map((m) => {
+          const when = m.updatedAt ? fmtDateIntl(new Date(m.updatedAt)) : "";
+          const isCurrent = m.id === cloud.linkedId;
+          return '<div class="shelf-row' + (isCurrent ? " current" : "") + '"><div class="sh-main"><div class="sh-title" title="' + esc(m.title || "Untitled Book") + '">' + esc(m.title || "Untitled Book") + '</div><div class="sh-meta">' + (isCurrent ? t("shelf.openInStudio") : "") + t("shelf.lastTended", { date: when }) + '</div></div>' +
+            (isCurrent ? '<span class="tb-btn" style="pointer-events:none; opacity:.65;">' + t("shelf.openBtn") + '</span>' : '<button class="tb-btn" type="button" data-open-book="' + esc(m.id) + '"><i data-lucide="book-open"></i>' + t("shelf.openBtn") + '</button>') +
+            /* BEUK:shelfremove — every book can be removed from the shelf; the button is named by its book, and all of them rest while one removal is being asked or sent */
+            '<button class="tb-btn" type="button" data-remove-book="' + esc(m.id) + '" aria-label="' + esc(t("shelf.removeAria", { title: m.title || t("misc.untitledBook") })) + '"' + (shelfRemove.busy ? " disabled" : "") + '><i data-lucide="trash-2"></i>' + esc(t("shelf.removeBtn")) + '</button>' + "</div>";
+        }).join("");
+        itemsEl.querySelectorAll("[data-open-book]").forEach((b) => b.addEventListener("click", () => cloudOpenBook(b.getAttribute("data-open-book"))));
+        itemsEl.querySelectorAll("[data-remove-book]").forEach((b) => b.addEventListener("click", () => cloudRemoveBook(b.getAttribute("data-remove-book")))); /* BEUK:shelfremove */
+        icons();
       }
       function renderShelfList() {
         const list = $("shelfList"); if (!list) return;
@@ -68749,20 +68844,40 @@
         const bring = $("shelfBring");
         if (bring) bring.style.display = (cloud.user && cloud.linkState !== "linked") ? "" : "none";
         if (!cloud.shelf.length) {
+          shelfUi.query = "";
           list.innerHTML = '<p class="shelf-empty">' + t("shelf.empty") + "</p>";
           return;
         }
-        list.innerHTML = cloud.shelf.map((m) => {
-          const when = m.updatedAt ? fmtDateIntl(new Date(m.updatedAt)) : "";
-          const isCurrent = m.id === cloud.linkedId;
-          return '<div class="shelf-row' + (isCurrent ? " current" : "") + '"><div class="sh-main"><div class="sh-title">' + esc(m.title || "Untitled Book") + '</div><div class="sh-meta">' + (isCurrent ? t("shelf.openInStudio") : "") + t("shelf.lastTended", { date: when }) + '</div></div>' +
-            (isCurrent ? '<span class="tb-btn" style="pointer-events:none; opacity:.65;">' + t("shelf.openBtn") + '</span>' : '<button class="tb-btn" type="button" data-open-book="' + esc(m.id) + '"><i data-lucide="book-open"></i>' + t("shelf.openBtn") + '</button>') +
-            /* BEUK:shelfremove — every book can be removed from the shelf; the button is named by its book, and all of them rest while one removal is being asked or sent */
-            '<button class="tb-btn" type="button" data-remove-book="' + esc(m.id) + '" aria-label="' + esc(t("shelf.removeAria", { title: m.title || t("misc.untitledBook") })) + '"' + (shelfRemove.busy ? " disabled" : "") + '><i data-lucide="trash-2"></i>' + esc(t("shelf.removeBtn")) + '</button>' + "</div>";
-        }).join("");
-        list.querySelectorAll("[data-open-book]").forEach((b) => b.addEventListener("click", () => cloudOpenBook(b.getAttribute("data-open-book"))));
-        list.querySelectorAll("[data-remove-book]").forEach((b) => b.addEventListener("click", () => cloudRemoveBook(b.getAttribute("data-remove-book")))); /* BEUK:shelfremove */
-        icons();
+        /* BEUK:archiveux — the bar (the count from 2 books, the filter from 6) and the rows' box are made once and
+           kept: a re-render while the writer types in the filter leaves the field, and its focus, where it is */
+        let bar = list.querySelector(".shelf-bar");
+        let itemsEl = list.querySelector(".shelf-items");
+        if (!bar || !itemsEl) {
+          list.innerHTML =
+            '<div class="shelf-bar" hidden>' +
+              '<div class="shelf-count"></div>' +
+              '<div class="shelf-search-wrap" hidden>' +
+                '<i data-lucide="search" class="shelf-search-ico"></i>' +
+                '<input type="search" class="shelf-search" autocomplete="off" />' +
+              "</div>" +
+            "</div>" +
+            '<div class="shelf-items"></div>';
+          bar = list.querySelector(".shelf-bar");
+          itemsEl = list.querySelector(".shelf-items");
+          const field = bar.querySelector(".shelf-search");
+          field.addEventListener("input", () => { shelfUi.query = field.value; renderShelfRows(itemsEl); });
+          icons();
+        }
+        bar.hidden = cloud.shelf.length < 2;
+        bar.querySelector(".shelf-count").textContent = t("shelf.count", { n: cloud.shelf.length });
+        const showSearch = cloud.shelf.length > 5;
+        const inp = bar.querySelector(".shelf-search");
+        bar.querySelector(".shelf-search-wrap").hidden = !showSearch;
+        if (!showSearch) shelfUi.query = "";
+        inp.placeholder = t("shelf.searchPh");
+        inp.setAttribute("aria-label", t("shelf.searchAria"));
+        if (inp.value !== shelfUi.query) inp.value = shelfUi.query;
+        renderShelfRows(itemsEl);
       }
       /* ==== BEUK:shelfremove ==== — a book leaves the shelf for good (V, 2026-11-20: no trash for now), behind the calm
          confirm. Only the shelf copy goes: DELETE /api/manuscripts/:id (its pictures go with it, server side). 204, or 404
@@ -69163,6 +69278,8 @@
         if (typeof printReadyUi !== "undefined") { printReadyUi.pending = null; printReadyUi.sig = ""; } /* BEUK:printready — a job belongs to the account that made it */
         cloud.linkedId = null; cloud.linkState = "unlinked";
         cloud.shelf = []; cloud.archive = []; cloudDirty = false;
+        shelfUi.query = ""; /* BEUK:archiveux — the filters, scope and open groups were this account's */
+        arcUi.scope = "auto"; arcUi.query = ""; arcUi.expandedBooks = {}; arcUi.expandedAll = {}; arcUi.removing = null;
         cloud.pendingSyncs = 0; cloud.baseUpdatedAt = null; cloud.shelfUpdatedAt = null; cloud.conflict = null;
         cloud.baseRevision = null; if (typeof localNoteSignedOut === "function") localNoteSignedOut(); /* BEUK:local */
         if (typeof bibleSeriesSignOut === "function") bibleSeriesSignOut(); /* BEUK:bible */
@@ -69179,13 +69296,141 @@
       }
 
       /* ---- export archive + EPUBCheck jobs ---- */
+      /* ==== BEUK:archiveux ==== (Gemini's drop, 2026-12-11) an archive that holds many books' files: "This book" and
+         "All books" (shown only when the account has another book's files; "This book" first while it has any), a
+         summary line, a filter (from 6 files), each book's files in a group of its own under "All books" (the book open
+         here first, then by its newest file; with more than 3 books only the first is open), the newest 6 (or a
+         group's 5) then "Show N older", and Remove: behind the calm confirm, DELETE /api/exports/:id (204, or 404:
+         already gone), the file leaves the list; any other answer leaves it and says so. The archived file is all that
+         goes: no book is touched. The bar and the rows' box are made once, so the filter keeps its focus. */
+      var arcUi = { scope: "auto", query: "", expandedBooks: {}, expandedAll: {}, removing: null };
+      var ARC_FMT_NAMES = { epub: "EPUB", markdown: "Markdown", html: "HTML", "print-html": "Print HTML", docx: "Word", pdfx: "PDF/X" };
+      function arcBookTitle(manuscriptId) {
+        if (manuscriptId && manuscriptId === cloud.linkedId) {
+          const live = state && state.meta && state.meta.title ? String(state.meta.title).trim() : "";
+          if (live) return live;
+        }
+        const hit = manuscriptId && Array.isArray(cloud.shelf) ? cloud.shelf.find((b) => b && b.id === manuscriptId) : null;
+        if (hit && hit.title) return String(hit.title);
+        return manuscriptId && manuscriptId === cloud.linkedId ? t("misc.untitledBook") : t("arc.otherBook");
+      }
+      function arcRowHtml(x) {
+        const when = x.createdAt ? fmtDateIntl(new Date(x.createdAt)) : "";
+        const name = x.filename || "";
+        return '<div class="arc-row"><div class="a-main"><div class="a-name" title="' + esc(name) + '">' + esc(name) + '</div><div class="a-meta">' +
+          esc(ARC_FMT_NAMES[x.format] || x.format) + (x.preset ? " · " + esc(x.preset) : "") + " · " + fmtBytes(x.byteSize || 0) + " · " + esc(when) + '</div></div>' +
+          '<div class="arc-actions">' +
+          '<a class="tb-btn" href="/api/exports/' + esc(x.id) + '/download">Download</a>' +
+          (x.format === "epub" ? '<button class="tb-btn" type="button" data-epubcheck="' + esc(x.id) + '"><i data-lucide="shield-check"></i>Run EPUBCheck</button>' : "") +
+          '<button class="tb-btn arc-del" type="button" data-arc-remove="' + esc(x.id) + '" aria-label="' + esc(t("arc.removeAria", { name: name })) + '" title="' + esc(t("arc.removeBtn")) + '"' + (arcUi.removing ? " disabled" : "") + '><i data-lucide="trash-2"></i></button>' +
+          "</div></div>";
+      }
+      function arcEffectiveScope(mineCount, otherCount) {
+        if (!cloud.linkedId || !otherCount) return "all";
+        if (arcUi.scope === "book" || arcUi.scope === "all") return arcUi.scope;
+        return mineCount > 0 ? "book" : "all";
+      }
+      function renderArchiveItems(itemsEl, scope) {
+        const all = Array.isArray(cloud.archive) ? cloud.archive : [];
+        const scoped = scope === "book" && cloud.linkedId ? all.filter((x) => x && x.manuscriptId === cloud.linkedId) : all;
+        const qRaw = (arcUi.query || "").trim();
+        const q = qRaw.toLowerCase();
+        const filtered = q ? scoped.filter((x) => [x.filename || "", ARC_FMT_NAMES[x.format] || x.format || "", x.preset || "", arcBookTitle(x.manuscriptId)].join(" ").toLowerCase().includes(q)) : scoped;
+        if (!filtered.length) {
+          itemsEl.innerHTML = '<p class="shelf-empty">' + (qRaw ? esc(t("arc.noMatch", { q: qRaw })) : "Nothing archived yet. Save a finished file here and it will be waiting on your shelf, on any device.") + "</p>";
+          return;
+        }
+        const byBook = new Map();
+        filtered.forEach((x) => {
+          const key = x.manuscriptId || "__other__";
+          if (!byBook.has(key)) byBook.set(key, []);
+          byBook.get(key).push(x);
+        });
+        if (!(scope === "all" && byBook.size > 1)) {
+          const limit = q || arcUi.expandedAll.__flat__ ? filtered.length : 6;
+          const rest = filtered.length - Math.min(limit, filtered.length);
+          itemsEl.innerHTML = filtered.slice(0, limit).map(arcRowHtml).join("") +
+            (rest > 0 ? '<button class="tb-btn arc-more" type="button" data-arc-more="__flat__">' + esc(t("arc.showMore", { n: rest })) + "</button>" : "");
+        } else {
+          const groups = Array.from(byBook.entries()).map(([gid, items]) => ({
+            id: gid,
+            isCurrent: !!cloud.linkedId && gid === cloud.linkedId,
+            title: arcBookTitle(gid === "__other__" ? "" : gid),
+            items: items,
+            totalBytes: items.reduce((sum, x) => sum + (x.byteSize || 0), 0),
+            latest: items.reduce((mx, x) => Math.max(mx, x.createdAt ? Date.parse(x.createdAt) || 0 : 0), 0)
+          }));
+          groups.sort((a, b) => (a.isCurrent !== b.isCurrent ? (a.isCurrent ? -1 : 1) : b.latest - a.latest));
+          itemsEl.innerHTML = groups.map((g, idx) => {
+            const saved = Object.prototype.hasOwnProperty.call(arcUi.expandedBooks, g.id);
+            const isOpen = q ? true : (saved ? !!arcUi.expandedBooks[g.id] : (groups.length <= 3 || g.isCurrent || idx === 0));
+            const limit = q || arcUi.expandedAll[g.id] ? g.items.length : 5;
+            const rest = g.items.length - Math.min(limit, g.items.length);
+            return '<details class="arc-book-group" data-arc-book="' + esc(g.id) + '"' + (isOpen ? " open" : "") + ">" +
+              '<summary class="arc-book-head">' +
+                '<span class="arc-book-title" title="' + esc(g.title) + '">' + esc(g.title) + "</span>" +
+                (g.isCurrent ? '<span class="arc-book-cur">' + esc(t("arc.thisBook")) + "</span>" : "") +
+                '<span class="arc-book-meta">' + esc(t("arc.groupMeta", { n: g.items.length, size: fmtBytes(g.totalBytes) })) + "</span>" +
+                '<i data-lucide="chevron-down" class="arc-book-chev"></i>' +
+              "</summary>" +
+              '<div class="arc-book-rows">' +
+                g.items.slice(0, limit).map(arcRowHtml).join("") +
+                (rest > 0 ? '<button class="tb-btn arc-more" type="button" data-arc-more="' + esc(g.id) + '">' + esc(t("arc.showMore", { n: rest })) + "</button>" : "") +
+              "</div></details>";
+          }).join("");
+        }
+        itemsEl.querySelectorAll("[data-epubcheck]").forEach((b) => b.addEventListener("click", () => cloudRunEpubCheck(b.getAttribute("data-epubcheck"))));
+        itemsEl.querySelectorAll("[data-arc-remove]").forEach((b) => b.addEventListener("click", () => cloudDeleteArchive(b.getAttribute("data-arc-remove"))));
+        itemsEl.querySelectorAll("[data-arc-more]").forEach((b) => b.addEventListener("click", () => {
+          arcUi.expandedAll[b.getAttribute("data-arc-more")] = true;
+          renderArchiveItems(itemsEl, scope);
+        }));
+        itemsEl.querySelectorAll("details.arc-book-group").forEach((d) => d.addEventListener("toggle", () => {
+          if (!(arcUi.query || "").trim()) arcUi.expandedBooks[d.getAttribute("data-arc-book")] = d.open;
+        }));
+        icons();
+      }
       function cloudLoadArchive() {
         if (!cloud.user || !cloud.available) return null;
         return apiFetch("/api/exports", {}).then((r) => {
-          if (r && Array.isArray(r.exports)) { cloud.archive = r.exports; renderArchiveList(); }
+          if (r && Array.isArray(r.exports)) {
+            cloud.archive = r.exports;
+            renderArchiveList();
+            /* a file of a book the shelf list does not hold yet: the shelf, for its title */
+            const shelfIds = new Set((cloud.shelf || []).map((b) => b && b.id));
+            if (cloud.archive.some((x) => x && x.manuscriptId && x.manuscriptId !== cloud.linkedId && !shelfIds.has(x.manuscriptId))) cloudLoadShelf();
+          }
           return cloud.archive;
         });
       }
+      async function cloudDeleteArchive(id) {
+        if (!cloud.user || !id || arcUi.removing) return false;
+        const item = (cloud.archive || []).find((x) => x && x.id === id);
+        if (!item) return false;
+        const name = item.filename || "";
+        arcUi.removing = id;
+        try {
+          const ok = await cloudConfirm({
+            title: t("arc.removeTitle"),
+            body: t("arc.removeBody", { name: name }),
+            yes: t("arc.removeYes"), no: t("arc.removeKeep"), defaultNo: true
+          });
+          if (ok !== true || !cloud.user) return false;
+          renderArchiveList(); /* the Remove buttons rest while the answer is on its way */
+          const res = await apiFetch("/api/exports/" + encodeURIComponent(id), { method: "DELETE" });
+          if (!(!!res && (!res.__status || res.__status === 404))) {
+            toast(t("arc.removeFail", { name: name }), "alert-triangle");
+            return false;
+          }
+          cloud.archive = (cloud.archive || []).filter((x) => !(x && x.id === id));
+          toast(t("arc.removed", { name: name }), "trash-2");
+          return true;
+        } finally {
+          arcUi.removing = null;
+          renderArchiveList();
+        }
+      }
+      /* ==== /BEUK:archiveux ==== */
       function renderArchiveList() {
         const list = $("archiveList"); if (!list) return;
         const note = $("archiveNote");
@@ -69196,19 +69441,63 @@
           } else note.style.display = "none";
         }
         if (!cloud.archive.length) {
+          arcUi.query = "";
           list.innerHTML = '<p class="shelf-empty">Nothing archived yet. Save a finished file here and it will be waiting on your shelf, on any device.</p>';
           return;
         }
-        const fmtName = { epub: "EPUB", markdown: "Markdown", html: "HTML", "print-html": "Print HTML", docx: "Word", pdfx: "PDF/X" };
-        list.innerHTML = cloud.archive.map((x) => {
-          const when = x.createdAt ? fmtDateIntl(new Date(x.createdAt)) : "";
-          return '<div class="arc-row"><div class="a-main"><div class="a-name">' + esc(x.filename) + '</div><div class="a-meta">' +
-            esc(fmtName[x.format] || x.format) + (x.preset ? " · " + esc(x.preset) : "") + " · " + fmtBytes(x.byteSize || 0) + " · " + esc(when) + '</div></div>' +
-            '<a class="tb-btn" href="/api/exports/' + esc(x.id) + '/download">Download</a>' +
-            (x.format === "epub" ? '<button class="tb-btn" type="button" data-epubcheck="' + esc(x.id) + '"><i data-lucide="shield-check"></i>Run EPUBCheck</button>' : "") + "</div>";
-        }).join("");
-        list.querySelectorAll("[data-epubcheck]").forEach((b) => b.addEventListener("click", () => cloudRunEpubCheck(b.getAttribute("data-epubcheck"))));
-        icons();
+        const mineCount = cloud.linkedId ? cloud.archive.filter((x) => x && x.manuscriptId === cloud.linkedId).length : 0;
+        const otherCount = cloud.archive.length - mineCount;
+        const books = new Set(cloud.archive.map((x) => (x && x.manuscriptId) || "__other__")).size;
+        const totalBytes = cloud.archive.reduce((sum, x) => sum + ((x && x.byteSize) || 0), 0);
+        const scope = arcEffectiveScope(mineCount, otherCount);
+        let bar = list.querySelector(".arc-bar");
+        let itemsEl = list.querySelector(".arc-items");
+        if (!bar || !itemsEl) {
+          list.innerHTML =
+            '<div class="arc-bar">' +
+              '<div class="arc-top">' +
+                '<div class="arc-scope" role="group" hidden>' +
+                  '<button class="arc-scope-btn" type="button" data-arc-scope="book" aria-pressed="false"></button>' +
+                  '<button class="arc-scope-btn" type="button" data-arc-scope="all" aria-pressed="false"></button>' +
+                "</div>" +
+                '<span class="arc-summary"></span>' +
+              "</div>" +
+              '<div class="arc-search-wrap" hidden>' +
+                '<i data-lucide="search" class="arc-search-ico"></i>' +
+                '<input type="search" class="arc-search" autocomplete="off" />' +
+              "</div>" +
+            "</div>" +
+            '<div class="arc-items"></div>';
+          bar = list.querySelector(".arc-bar");
+          itemsEl = list.querySelector(".arc-items");
+          bar.querySelectorAll("[data-arc-scope]").forEach((b) => b.addEventListener("click", () => {
+            arcUi.scope = b.getAttribute("data-arc-scope");
+            renderArchiveList();
+          }));
+          const field = bar.querySelector(".arc-search");
+          field.addEventListener("input", () => {
+            arcUi.query = field.value;
+            const mc = cloud.linkedId ? cloud.archive.filter((x) => x && x.manuscriptId === cloud.linkedId).length : 0;
+            renderArchiveItems(itemsEl, arcEffectiveScope(mc, cloud.archive.length - mc));
+          });
+          icons();
+        }
+        const scopeWrap = bar.querySelector(".arc-scope");
+        scopeWrap.hidden = !(cloud.linkedId && otherCount > 0);
+        const bBook = scopeWrap.querySelector('[data-arc-scope="book"]'), bAll = scopeWrap.querySelector('[data-arc-scope="all"]');
+        bBook.textContent = t("arc.scopeBook", { n: mineCount }); bBook.setAttribute("aria-pressed", String(scope === "book"));
+        bAll.textContent = t("arc.scopeAll", { n: cloud.archive.length }); bAll.setAttribute("aria-pressed", String(scope === "all"));
+        bar.querySelector(".arc-summary").textContent = books > 1
+          ? t("arc.summaryBooks", { files: cloud.archive.length, books: books, size: fmtBytes(totalBytes) })
+          : t("arc.summaryOneBook", { n: cloud.archive.length, size: fmtBytes(totalBytes) });
+        const showSearch = cloud.archive.length > 5;
+        const inp = bar.querySelector(".arc-search");
+        bar.querySelector(".arc-search-wrap").hidden = !showSearch;
+        if (!showSearch) arcUi.query = "";
+        inp.placeholder = t("arc.searchPh");
+        inp.setAttribute("aria-label", t("arc.searchAria"));
+        if (inp.value !== arcUi.query) inp.value = arcUi.query;
+        renderArchiveItems(itemsEl, scope);
       }
       async function cloudEnsureLinked() {
         if (cloud.linkedId) return true;
@@ -97387,6 +97676,31 @@
         "ir.k.arcCopyNameless": "यह रिलीज़ से पहले की प्रति है, पर इसकी कोई भी पंक्ति यह नहीं बताती कि यह किसके लिए तैयार की गई थी।",
         "arcp.arcCopyRefused": "यह किताब खुद रिलीज़ से पहले की एक प्रति है, इसलिए इसे वैसी प्रति के रूप में नहीं भेजा जा सकता।",
         "arcp.detailsRedactedRefused": "आपकी किताब के शीर्षक, उपशीर्षक, लेखक, विवरण या पीछे के कवर के ब्लर्ब में छिपे हुए शब्द हैं (||…||)। ARC पाठक उन्हें EPUB में या साइन अप पेज पर देख लेंगे, इसलिए अभियान शुरू करने के लिए वहाँ से || चिह्न हटा दें।",
+        "arc.scopeBook": "यह पुस्तक ({n})",
+        "arc.scopeAll": "सभी पुस्तकें ({n})",
+        "arc.summaryBooks": "{files} फ़ाइलें · {books} पुस्तकें · {size}",
+        "arc.summaryOneBook": "{n} फ़ाइल · {size}",
+        "arc.summaryOneBookPlural": "{n} फ़ाइलें · {size}",
+        "arc.searchPh": "संग्रहीत फ़ाइलें या पुस्तकें छानें…",
+        "arc.searchAria": "संग्रहीत फ़ाइलें छानें",
+        "arc.noMatch": "“{q}” से मेल खाने वाली कोई संग्रहीत फ़ाइल नहीं है।",
+        "arc.thisBook": "स्टूडियो में खुली है",
+        "arc.otherBook": "अन्य पुस्तक",
+        "arc.groupMeta": "{n} फ़ाइल · {size}",
+        "arc.groupMetaPlural": "{n} फ़ाइलें · {size}",
+        "arc.showMore": "{n} पुरानी और दिखाएँ",
+        "arc.removeBtn": "हटाएँ",
+        "arc.removeAria": "अपने संग्रह से “{name}” हटाएँ",
+        "arc.removeTitle": "संग्रह से हटाएँ",
+        "arc.removeBody": "क्या अपने क्लाउड संग्रह से “{name}” हटाना है? यह फ़ाइल शेल्फ़ से स्थायी रूप से हट जाएगी; आपकी पांडुलिपि सुरक्षित रहेगी।",
+        "arc.removeYes": "फ़ाइल हटाएँ",
+        "arc.removeKeep": "बनाए रखें",
+        "arc.removed": "“{name}” को संग्रह से हटा दिया गया",
+        "arc.removeFail": "“{name}” को अभी संग्रह से नहीं हटाया जा सका",
+        "shelf.count": "आपके शेल्फ़ पर {n} पुस्तकें",
+        "shelf.searchPh": "शेल्फ़ की पुस्तकें छानें…",
+        "shelf.searchAria": "शेल्फ़ की पुस्तकें छानें",
+        "shelf.noMatch": "आपके शेल्फ़ पर “{q}” से मेल खाने वाली कोई पुस्तक नहीं है।",
         "everych.open": "हर अध्याय पर लागू करें…",
         "everych.title": "इस अध्याय की सेटिंग्स हर अध्याय पर लागू करें",
         "everych.scope": "हर अध्याय का मतलब है किताब के मुख्य हिस्से का हर सेक्शन, भाग-विभाजकों को छोड़कर। जो अध्याय एक्सपोर्ट में शामिल नहीं हैं, वे भी बदलेंगे। शुरुआती पन्ने और आखिरी पन्ने नहीं बदलेंगे।",
@@ -101583,6 +101897,31 @@
         "ir.k.arcCopyNameless": "ही प्रकाशनापूर्वीची प्रत आहे, पण ती कोणासाठी तयार केली हे तिच्यातली कोणतीही ओळ सांगत नाही.",
         "arcp.arcCopyRefused": "हे पुस्तक स्वतःच प्रकाशनापूर्वीची प्रत आहे, त्यामुळे ते तशी प्रत म्हणून पाठवता येत नाही.",
         "arcp.detailsRedactedRefused": "तुमच्या पुस्तकाच्या शीर्षकात, उपशीर्षकात, लेखकाच्या नावात, वर्णनात किंवा मागच्या मुखपृष्ठावरच्या पुस्तक-परिचयात लपवलेले शब्द आहेत (||…||). ARC वाचकांना ते EPUB मध्ये किंवा नोंदणी पानावर दिसतील, म्हणून मोहीम सुरू करण्यासाठी तिथली || चिन्हे काढा.",
+        "arc.scopeBook": "हे पुस्तक ({n})",
+        "arc.scopeAll": "सर्व पुस्तके ({n})",
+        "arc.summaryBooks": "{files} फाइल्स · {books} पुस्तके · {size}",
+        "arc.summaryOneBook": "{n} फाइल · {size}",
+        "arc.summaryOneBookPlural": "{n} फाइल्स · {size}",
+        "arc.searchPh": "संग्रहित फाइल्स किंवा पुस्तके शोधा…",
+        "arc.searchAria": "संग्रहित फाइल्स गाळा",
+        "arc.noMatch": "“{q}” शी जुळणारी कोणतीही संग्रहित फाइल नाही.",
+        "arc.thisBook": "स्टुडिओमध्ये उघडे",
+        "arc.otherBook": "इतर पुस्तक",
+        "arc.groupMeta": "{n} फाइल · {size}",
+        "arc.groupMetaPlural": "{n} फाइल्स · {size}",
+        "arc.showMore": "आणखी {n} जुन्या दाखवा",
+        "arc.removeBtn": "काढा",
+        "arc.removeAria": "तुमच्या संग्रहातून “{name}” काढा",
+        "arc.removeTitle": "संग्रहातून काढा",
+        "arc.removeBody": "तुमच्या क्लाउड संग्रहातून “{name}” काढायची का? ही फाइल शेल्फवरून कायमची जाईल; तुमच्या हस्तलिखिताला धक्का लागणार नाही.",
+        "arc.removeYes": "फाइल काढा",
+        "arc.removeKeep": "ठेवा",
+        "arc.removed": "तुमच्या संग्रहातून “{name}” काढली",
+        "arc.removeFail": "“{name}” सध्या संग्रहातून काढता आली नाही",
+        "shelf.count": "तुमच्या शेल्फवर {n} पुस्तके",
+        "shelf.searchPh": "शेल्फवरील पुस्तके शोधा…",
+        "shelf.searchAria": "शेल्फवरील पुस्तके गाळा",
+        "shelf.noMatch": "तुमच्या शेल्फवर “{q}” शी जुळणारे कोणतेही पुस्तक नाही.",
         "everych.open": "प्रत्येक प्रकरणाला लावा…",
         "everych.title": "या प्रकरणाची सेटिंग्ज प्रत्येक प्रकरणाला लावा",
         "everych.scope": "प्रत्येक प्रकरण म्हणजे पुस्तकाच्या मुख्य भागातील भाग-विभाजक सोडून प्रत्येक विभाग. एक्सपोर्टमध्ये समाविष्ट नसलेली प्रकरणेही बदलतात. सुरुवातीची पाने आणि शेवटची पाने बदलत नाहीत.",
