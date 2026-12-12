@@ -22907,7 +22907,10 @@
         countWordsShort.set(k, n);
         return n;
       }
-      function countWordsRaw(text, langCode) { return wordsOfClean(countWordsClean(text), langCode).length; }
+      /* BEUK:writernote — a "::: note" is the writer's, no part of the book: its words are not counted (dropWriterNotes,
+         the book outputs' own rule). Here and not in countWordsClean, which the import tally reads both sides of a file
+         through: a note an imported file holds is the file's and the book's alike. */
+      function countWordsRaw(text, langCode) { return wordsOfClean(countWordsClean(dropWriterNotes(text)), langCode).length; }
       /* The book's markup taken off a text, as countWordsRaw reads it (BEUK:importtally reads the book's text through it
          too, so that the tally's book is the studio's). */
       function countWordsClean(text, dashKept) { /* dashKept: the import tally's reading (BEUK:importtally) — a quote attribution's dash is a character the writer wrote, and stays; the studio's word count calls with one argument, as it always did */
@@ -31585,7 +31588,7 @@
          the first row. */
       function spokenContainerText(text, said) {
         const sayWord = said != null ? said : (typeof t === "function" ? t("tool.redactSpoken") : "redacted");
-        let out = unredactForReading(text, sayWord);
+        let out = unredactForReading(dropWriterNotes(text), sayWord); /* BEUK:writernote — a writer's note is never said */
         if (out.indexOf(":::") !== -1) {
           out = out.replace(/^([ \t]*:::[ \t]+insert)[ \t]+(\S[^\n]*?)[ \t]*$/gim, "$1\n\n$2\n\n");
           out = mapTableRows(out, (cells) => "\n" + cells.filter(Boolean).join("; ").replace(TABLE_BAR_RE, "|") + "\n");
