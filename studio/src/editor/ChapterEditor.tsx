@@ -98,7 +98,7 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
   const poem = usePoem(sectionMap);
   const spacing = useDeskSpacing();
   const typewriter = useTypewriter();
-  const { kerning } = useKerningState(ydoc);
+  const { kerning, toolbarOn: spacingOn } = useKerningState(ydoc);
   /* The Editorial Revision Studio (src/revision): the section's comments and suggestions (its own Y map's `comments`
      and `revisions`, never the chapter's text), drawn on the page, and Suggest mode's typing captured as suggestions */
   const { comments, revisions } = useSectionEditorial(sectionMap);
@@ -263,7 +263,7 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
       <IndentRuler page={host} editor={editor} dir={dir} section={sectionMap} shown={showArea && !poem.on} />
       {/* BEUK:deskspacing / BEUK:deskcomfort — line spacing & typewriter scroll (device-only) */}
       <div className={'ms-page ms-editing' + (poem.on ? ' ms-poem ms-poem-' + poem.align + (poem.gap !== 'normal' ? ' ms-poem-gap-' + poem.gap : '') + (poem.bg ? ' ms-poem-bg ms-poem-bg-' + poem.bg : '') : '')} id="manuscript" dir={dir} lang={lang} data-section={section} data-desk-spacing={spacing === 'standard' ? undefined : spacing} data-typewriter={typewriter ? 'on' : undefined} data-kerning={kerning === 'off' ? 'off' : undefined} data-suggest-mode={revUi.mode === 'suggest' && !poem.on ? 'on' : undefined} ref={host} style={showArea ? undefined : { display: 'none' }} />
-      <SelectionToolbar editor={editor} host={host} marks={marks} onMark={press} onTool={(k) => toolbarActionRef.current?.(k)} shown={showArea} tracking={trk} onTracking={space} poemOn={poem.on} />
+      <SelectionToolbar editor={editor} host={host} marks={marks} onMark={press} onTool={(k) => toolbarActionRef.current?.(k)} shown={showArea} tracking={trk} onTracking={spacingOn || trk.any ? space : undefined} poemOn={poem.on} />
       {ydoc && <SectionImages editor={editor} ydoc={ydoc} sectionType={sectionType} />}
     </>
   );

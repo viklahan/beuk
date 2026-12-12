@@ -749,13 +749,13 @@ body.zen .desk-split-shell.is-split > .desk-main {
   background: var(--line);
   flex: 0 0 auto;
 }
-/* BEUK:tracking — the Spacing button (a spaced "AV", no icon fits) and its menu: below the bar when the bar is below
+/* BEUK:tracking — the Spacing button (A↔V: two letters with a width between them; no icon fits) and its menu: below the bar when the bar is below
    the selection, above it otherwise, so it never covers the words it spaces */
 .sel-trk-glyph {
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: .18em;
-  margin-inline-start: .18em; /* the spacing after the V, given back so the glyph sits centred */
+  letter-spacing: .06em;
+  margin-inline-start: .06em; /* the spacing after the V, given back so the glyph sits centred */
 }
 .sel-btn-trk[data-trk] {
   background: var(--accent-soft);

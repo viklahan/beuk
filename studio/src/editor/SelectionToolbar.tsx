@@ -413,7 +413,7 @@ export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown, t
           }}
         >
           <span className="sel-trk-glyph" aria-hidden="true">
-            AV
+            A↔V
           </span>
         </button>
       )}
