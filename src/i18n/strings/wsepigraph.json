@@ -1,0 +1,170 @@
+{
+  "feature": "wsepigraph",
+  "strings": {
+    "en": {
+      "wsepi.replaceAsk": "Replace the epigraph of “{chapter}”?",
+      "wsepi.replaceScope": "This chapter already has an epigraph. The new one takes its place under the chapter title; nothing else changes.",
+      "wsepi.becomes": "New: {value}",
+      "wsepi.replace": "Replace",
+      "wsepi.attached": "Epigraph attached to “{chapter}”",
+      "wsepi.replaced": "Epigraph replaced in “{chapter}”",
+      "wsepi.removed": "Epigraph removed from “{chapter}”",
+      "wsepi.already": "“{chapter}” already has this epigraph.",
+      "history.auto.wsepigraph": "Before changing a chapter’s epigraph"
+    },
+    "es": {
+      "wsepi.replaceAsk": "¿Sustituir el epígrafe de «{chapter}»?",
+      "wsepi.replaceScope": "Este capítulo ya tiene un epígrafe. El nuevo ocupa su lugar bajo el título del capítulo; no cambia nada más.",
+      "wsepi.becomes": "Nuevo: {value}",
+      "wsepi.replace": "Sustituir",
+      "wsepi.attached": "Epígrafe añadido a «{chapter}»",
+      "wsepi.replaced": "Epígrafe sustituido en «{chapter}»",
+      "wsepi.removed": "Epígrafe quitado de «{chapter}»",
+      "wsepi.already": "«{chapter}» ya tiene este epígrafe.",
+      "history.auto.wsepigraph": "Antes de cambiar el epígrafe de un capítulo"
+    },
+    "fr": {
+      "wsepi.replaceAsk": "Remplacer l’épigraphe de « {chapter} » ?",
+      "wsepi.replaceScope": "Ce chapitre a déjà une épigraphe. La nouvelle prend sa place sous le titre du chapitre ; rien d’autre ne change.",
+      "wsepi.becomes": "Nouvelle : {value}",
+      "wsepi.replace": "Remplacer",
+      "wsepi.attached": "Épigraphe ajoutée à « {chapter} »",
+      "wsepi.replaced": "Épigraphe remplacée dans « {chapter} »",
+      "wsepi.removed": "Épigraphe retirée de « {chapter} »",
+      "wsepi.already": "« {chapter} » a déjà cette épigraphe.",
+      "history.auto.wsepigraph": "Avant de modifier l’épigraphe d’un chapitre"
+    },
+    "de": {
+      "wsepi.replaceAsk": "Das Motto von „{chapter}“ ersetzen?",
+      "wsepi.replaceScope": "Dieses Kapitel hat schon ein Motto. Das neue tritt unter dem Kapiteltitel an seine Stelle; sonst ändert sich nichts.",
+      "wsepi.becomes": "Neu: {value}",
+      "wsepi.replace": "Ersetzen",
+      "wsepi.attached": "Motto zu „{chapter}“ hinzugefügt",
+      "wsepi.replaced": "Motto in „{chapter}“ ersetzt",
+      "wsepi.removed": "Motto aus „{chapter}“ entfernt",
+      "wsepi.already": "„{chapter}“ hat dieses Motto schon.",
+      "history.auto.wsepigraph": "Vor dem Ändern des Mottos eines Kapitels"
+    },
+    "it": {
+      "wsepi.replaceAsk": "Sostituire l’epigrafe di «{chapter}»?",
+      "wsepi.replaceScope": "Questo capitolo ha già un’epigrafe. La nuova prende il suo posto sotto il titolo del capitolo; nient’altro cambia.",
+      "wsepi.becomes": "Nuova: {value}",
+      "wsepi.replace": "Sostituisci",
+      "wsepi.attached": "Epigrafe aggiunta a «{chapter}»",
+      "wsepi.replaced": "Epigrafe sostituita in «{chapter}»",
+      "wsepi.removed": "Epigrafe tolta da «{chapter}»",
+      "wsepi.already": "«{chapter}» ha già questa epigrafe.",
+      "history.auto.wsepigraph": "Prima di cambiare l’epigrafe di un capitolo"
+    },
+    "pt": {
+      "wsepi.replaceAsk": "Substituir a epígrafe de «{chapter}»?",
+      "wsepi.replaceScope": "Este capítulo já tem uma epígrafe. A nova fica no seu lugar, sob o título do capítulo; nada mais muda.",
+      "wsepi.becomes": "Nova: {value}",
+      "wsepi.replace": "Substituir",
+      "wsepi.attached": "Epígrafe acrescentada a «{chapter}»",
+      "wsepi.replaced": "Epígrafe substituída em «{chapter}»",
+      "wsepi.removed": "Epígrafe retirada de «{chapter}»",
+      "wsepi.already": "«{chapter}» já tem esta epígrafe.",
+      "history.auto.wsepigraph": "Antes de mudar a epígrafe de um capítulo"
+    },
+    "nl": {
+      "wsepi.replaceAsk": "Het motto van ‘{chapter}’ vervangen?",
+      "wsepi.replaceScope": "Dit hoofdstuk heeft al een motto. Het nieuwe komt ervoor in de plaats onder de hoofdstuktitel; verder verandert er niets.",
+      "wsepi.becomes": "Nieuw: {value}",
+      "wsepi.replace": "Vervangen",
+      "wsepi.attached": "Motto toegevoegd aan ‘{chapter}’",
+      "wsepi.replaced": "Motto vervangen in ‘{chapter}’",
+      "wsepi.removed": "Motto verwijderd uit ‘{chapter}’",
+      "wsepi.already": "‘{chapter}’ heeft dit motto al.",
+      "history.auto.wsepigraph": "Voor het wijzigen van het motto van een hoofdstuk"
+    },
+    "pl": {
+      "wsepi.replaceAsk": "Zastąpić motto rozdziału „{chapter}”?",
+      "wsepi.replaceScope": "Ten rozdział ma już motto. Nowe zajmie jego miejsce pod tytułem rozdziału; nic więcej się nie zmieni.",
+      "wsepi.becomes": "Nowe: {value}",
+      "wsepi.replace": "Zastąp",
+      "wsepi.attached": "Dodano motto do „{chapter}”",
+      "wsepi.replaced": "Zastąpiono motto w „{chapter}”",
+      "wsepi.removed": "Usunięto motto z „{chapter}”",
+      "wsepi.already": "„{chapter}” ma już to motto.",
+      "history.auto.wsepigraph": "Przed zmianą motta rozdziału"
+    },
+    "ru": {
+      "wsepi.replaceAsk": "Заменить эпиграф к «{chapter}»?",
+      "wsepi.replaceScope": "У этой главы уже есть эпиграф. Новый встанет на его место под заголовком главы; больше ничего не изменится.",
+      "wsepi.becomes": "Новый: {value}",
+      "wsepi.replace": "Заменить",
+      "wsepi.attached": "Эпиграф добавлен к «{chapter}»",
+      "wsepi.replaced": "Эпиграф к «{chapter}» заменён",
+      "wsepi.removed": "Эпиграф к «{chapter}» убран",
+      "wsepi.already": "У «{chapter}» уже есть этот эпиграф.",
+      "history.auto.wsepigraph": "Перед изменением эпиграфа главы"
+    },
+    "tr": {
+      "wsepi.replaceAsk": "“{chapter}” bölümünün epigrafı değiştirilsin mi?",
+      "wsepi.replaceScope": "Bu bölümün zaten bir epigrafı var. Yenisi bölüm başlığının altında onun yerini alır; başka hiçbir şey değişmez.",
+      "wsepi.becomes": "Yeni: {value}",
+      "wsepi.replace": "Değiştir",
+      "wsepi.attached": "Epigraf “{chapter}” bölümüne eklendi",
+      "wsepi.replaced": "“{chapter}” bölümünün epigrafı değiştirildi",
+      "wsepi.removed": "“{chapter}” bölümünün epigrafı kaldırıldı",
+      "wsepi.already": "“{chapter}” bölümünde bu epigraf zaten var.",
+      "history.auto.wsepigraph": "Bir bölümün epigrafı değiştirilmeden önce"
+    },
+    "ar": {
+      "wsepi.replaceAsk": "هل تستبدل استهلال «{chapter}»؟",
+      "wsepi.replaceScope": "لهذا الفصل استهلال بالفعل. يحل الجديد محله تحت عنوان الفصل، ولا يتغير شيء آخر.",
+      "wsepi.becomes": "الجديد: {value}",
+      "wsepi.replace": "استبدال",
+      "wsepi.attached": "أُضيف الاستهلال إلى «{chapter}»",
+      "wsepi.replaced": "استُبدل استهلال «{chapter}»",
+      "wsepi.removed": "أُزيل استهلال «{chapter}»",
+      "wsepi.already": "لـ«{chapter}» هذا الاستهلال بالفعل.",
+      "history.auto.wsepigraph": "قبل تغيير استهلال فصل"
+    },
+    "hi": {
+      "wsepi.replaceAsk": "“{chapter}” का पुरोवाक्य बदलें?",
+      "wsepi.replaceScope": "इस अध्याय में पहले से एक पुरोवाक्य है। नया पुरोवाक्य अध्याय के शीर्षक के नीचे उसकी जगह लेगा; और कुछ नहीं बदलेगा।",
+      "wsepi.becomes": "नया: {value}",
+      "wsepi.replace": "बदलें",
+      "wsepi.attached": "“{chapter}” में पुरोवाक्य जोड़ा गया",
+      "wsepi.replaced": "“{chapter}” का पुरोवाक्य बदला गया",
+      "wsepi.removed": "“{chapter}” से पुरोवाक्य हटाया गया",
+      "wsepi.already": "“{chapter}” में यही पुरोवाक्य पहले से है।",
+      "history.auto.wsepigraph": "किसी अध्याय का पुरोवाक्य बदलने से पहले"
+    },
+    "mr": {
+      "wsepi.replaceAsk": "“{chapter}” चे पुरोवाक्य बदलायचे?",
+      "wsepi.replaceScope": "या प्रकरणाला आधीच एक पुरोवाक्य आहे. नवे पुरोवाक्य प्रकरणाच्या शीर्षकाखाली त्याची जागा घेईल; बाकी काहीही बदलत नाही.",
+      "wsepi.becomes": "नवे: {value}",
+      "wsepi.replace": "बदला",
+      "wsepi.attached": "“{chapter}” ला पुरोवाक्य जोडले",
+      "wsepi.replaced": "“{chapter}” चे पुरोवाक्य बदलले",
+      "wsepi.removed": "“{chapter}” मधून पुरोवाक्य काढले",
+      "wsepi.already": "“{chapter}” ला हेच पुरोवाक्य आधीच आहे.",
+      "history.auto.wsepigraph": "प्रकरणाचे पुरोवाक्य बदलण्यापूर्वी"
+    },
+    "ja": {
+      "wsepi.replaceAsk": "「{chapter}」のエピグラフを置き換えますか？",
+      "wsepi.replaceScope": "この章にはすでにエピグラフがあります。新しいものが章タイトルの下でそれに置き換わります。ほかは何も変わりません。",
+      "wsepi.becomes": "新しいもの：{value}",
+      "wsepi.replace": "置き換える",
+      "wsepi.attached": "「{chapter}」にエピグラフを付けました",
+      "wsepi.replaced": "「{chapter}」のエピグラフを置き換えました",
+      "wsepi.removed": "「{chapter}」のエピグラフを外しました",
+      "wsepi.already": "「{chapter}」にはすでにこのエピグラフがあります。",
+      "history.auto.wsepigraph": "章のエピグラフを変更する前"
+    },
+    "zh-Hans": {
+      "wsepi.replaceAsk": "替换“{chapter}”的题辞？",
+      "wsepi.replaceScope": "本章已有题辞。新的题辞将在章节标题下取而代之，其他内容不变。",
+      "wsepi.becomes": "新的：{value}",
+      "wsepi.replace": "替换",
+      "wsepi.attached": "已为“{chapter}”添加题辞",
+      "wsepi.replaced": "已替换“{chapter}”的题辞",
+      "wsepi.removed": "已移除“{chapter}”的题辞",
+      "wsepi.already": "“{chapter}”已有这条题辞。",
+      "history.auto.wsepigraph": "更改章节题辞之前"
+    }
+  }
+}

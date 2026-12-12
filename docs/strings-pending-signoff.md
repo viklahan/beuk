@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 56 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
+**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 57 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 56 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 57 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-11 (section 56 added: a note in the chapter shows as a note, 1 key, English and 14 UNSIGNED drafts by Claude; numbered after section 55, the Outline and Notebook notes' wording, on its own branch; 56 joins the sections not approved). Before that: 2026-12-10 (section 54 added: letter spacing on chosen words, 17 keys: 14 of Gemini's and 3 of Claude's, all UNSIGNED; before it, section 53 added: the Editorial Revision Studio, 103 keys: Gemini's English and 14 UNSIGNED drafts, from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, and from the split pass the tooltips, the Delete toast and the held mode's two lines, all UNSIGNED; Suggest mode held, its 30 keys marked "held with Suggest mode (not shown)"; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-11 (section 57 added: the Workshop's epigraph, a question before a replace and Undo, 9 keys, English and 14 UNSIGNED drafts by Claude; numbered after sections 55 (the Outline and Notebook notes' wording) and 56 (a note in the chapter), each on its own branch; 57 joins the sections not approved). Before that: 2026-12-11 (section 56 added: a note in the chapter shows as a note, 1 key, English and 14 UNSIGNED drafts by Claude; 56 joins the sections not approved; before it, section 55 added: the Outline, Notebook and scene-card notes say where they go, 4 changed keys, English and 14 UNSIGNED drafts by Claude; 55 joins the sections not approved). Before that: 2026-12-10 (section 54 added: letter spacing on chosen words, 17 keys: 14 of Gemini's and 3 of Claude's, all UNSIGNED; before it, section 53 added: the Editorial Revision Studio, 103 keys: Gemini's English and 14 UNSIGNED drafts, from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, and from the split pass the tooltips, the Delete toast and the held mode's two lines, all UNSIGNED; Suggest mode held, its 30 keys marked "held with Suggest mode (not shown)"; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -25450,3 +25450,191 @@ as a note, under this label. English and the 14 drafts are Claude's. No native s
 - **mr** मराठी: `तुमच्यासाठी टीप · कधीही पुस्तकात नाही`
 - **ja** 日本語: `あなた用のメモ · 本には入りません`
 - **zh-Hans** 简体中文: `写给你自己的笔记 · 从不进入书中`
+
+## 57. The Workshop's epigraph: a question before a replace, and Undo (9 keys, 2026-12-11) — unapproved
+
+UNSIGNED drafts. "Attach to current chapter" on a chapter that already has a different epigraph now asks first, and
+every attach and remove of a chapter epigraph saves a History snapshot and offers Undo (2026-12-11). English and the
+14 drafts are Claude's; the words for epigraph follow each language's existing Workshop keys (`ws.sub.epigraphs`).
+No native speaker has read them. Reused, not new: `wsremove.isNow`, `wsremove.stale`, `wsremove.undoChanged`
+(section 35), `chop.undo`, `chop.undone`, `everych.back`, `ws.rename.cancel`. No existing translation was changed.
+
+### `wsepi.replaceAsk`
+
+The question's heading, when "Attach to current chapter" would replace a different epigraph.
+
+- **en** (source, unapproved): Replace the epigraph of “{chapter}”?
+- **es** Español: `¿Sustituir el epígrafe de «{chapter}»?`
+- **fr** Français: `Remplacer l’épigraphe de « {chapter} » ?`
+- **de** Deutsch: `Das Motto von „{chapter}“ ersetzen?`
+- **it** Italiano: `Sostituire l’epigrafe di «{chapter}»?`
+- **pt** Português: `Substituir a epígrafe de «{chapter}»?`
+- **nl** Nederlands: `Het motto van ‘{chapter}’ vervangen?`
+- **pl** Polski: `Zastąpić motto rozdziału „{chapter}”?`
+- **ru** Русский: `Заменить эпиграф к «{chapter}»?`
+- **tr** Türkçe: `“{chapter}” bölümünün epigrafı değiştirilsin mi?`
+- **ar** العربية: `هل تستبدل استهلال «{chapter}»؟`
+- **hi** हिन्दी: `“{chapter}” का पुरोवाक्य बदलें?`
+- **mr** मराठी: `“{chapter}” चे पुरोवाक्य बदलायचे?`
+- **ja** 日本語: `「{chapter}」のエピグラフを置き換えますか？`
+- **zh-Hans** 简体中文: `替换“{chapter}”的题辞？`
+
+### `wsepi.replaceScope`
+
+Under the heading: what the replace does.
+
+- **en** (source, unapproved): This chapter already has an epigraph. The new one takes its place under the chapter title; nothing else changes.
+- **es** Español: `Este capítulo ya tiene un epígrafe. El nuevo ocupa su lugar bajo el título del capítulo; no cambia nada más.`
+- **fr** Français: `Ce chapitre a déjà une épigraphe. La nouvelle prend sa place sous le titre du chapitre ; rien d’autre ne change.`
+- **de** Deutsch: `Dieses Kapitel hat schon ein Motto. Das neue tritt unter dem Kapiteltitel an seine Stelle; sonst ändert sich nichts.`
+- **it** Italiano: `Questo capitolo ha già un’epigrafe. La nuova prende il suo posto sotto il titolo del capitolo; nient’altro cambia.`
+- **pt** Português: `Este capítulo já tem uma epígrafe. A nova fica no seu lugar, sob o título do capítulo; nada mais muda.`
+- **nl** Nederlands: `Dit hoofdstuk heeft al een motto. Het nieuwe komt ervoor in de plaats onder de hoofdstuktitel; verder verandert er niets.`
+- **pl** Polski: `Ten rozdział ma już motto. Nowe zajmie jego miejsce pod tytułem rozdziału; nic więcej się nie zmieni.`
+- **ru** Русский: `У этой главы уже есть эпиграф. Новый встанет на его место под заголовком главы; больше ничего не изменится.`
+- **tr** Türkçe: `Bu bölümün zaten bir epigrafı var. Yenisi bölüm başlığının altında onun yerini alır; başka hiçbir şey değişmez.`
+- **ar** العربية: `لهذا الفصل استهلال بالفعل. يحل الجديد محله تحت عنوان الفصل، ولا يتغير شيء آخر.`
+- **hi** हिन्दी: `इस अध्याय में पहले से एक पुरोवाक्य है। नया पुरोवाक्य अध्याय के शीर्षक के नीचे उसकी जगह लेगा; और कुछ नहीं बदलेगा।`
+- **mr** मराठी: `या प्रकरणाला आधीच एक पुरोवाक्य आहे. नवे पुरोवाक्य प्रकरणाच्या शीर्षकाखाली त्याची जागा घेईल; बाकी काहीही बदलत नाही.`
+- **ja** 日本語: `この章にはすでにエピグラフがあります。新しいものが章タイトルの下でそれに置き換わります。ほかは何も変わりません。`
+- **zh-Hans** 简体中文: `本章已有题辞。新的题辞将在章节标题下取而代之，其他内容不变。`
+
+### `wsepi.becomes`
+
+The row under "Now: {value}" (`wsremove.isNow`, section 35): the epigraph that comes in.
+
+- **en** (source, unapproved): New: {value}
+- **es** Español: `Nuevo: {value}`
+- **fr** Français: `Nouvelle : {value}`
+- **de** Deutsch: `Neu: {value}`
+- **it** Italiano: `Nuova: {value}`
+- **pt** Português: `Nova: {value}`
+- **nl** Nederlands: `Nieuw: {value}`
+- **pl** Polski: `Nowe: {value}`
+- **ru** Русский: `Новый: {value}`
+- **tr** Türkçe: `Yeni: {value}`
+- **ar** العربية: `الجديد: {value}`
+- **hi** हिन्दी: `नया: {value}`
+- **mr** मराठी: `नवे: {value}`
+- **ja** 日本語: `新しいもの：{value}`
+- **zh-Hans** 简体中文: `新的：{value}`
+
+### `wsepi.replace`
+
+The question's confirm button.
+
+- **en** (source, unapproved): Replace
+- **es** Español: `Sustituir`
+- **fr** Français: `Remplacer`
+- **de** Deutsch: `Ersetzen`
+- **it** Italiano: `Sostituisci`
+- **pt** Português: `Substituir`
+- **nl** Nederlands: `Vervangen`
+- **pl** Polski: `Zastąp`
+- **ru** Русский: `Заменить`
+- **tr** Türkçe: `Değiştir`
+- **ar** العربية: `استبدال`
+- **hi** हिन्दी: `बदलें`
+- **mr** मराठी: `बदला`
+- **ja** 日本語: `置き換える`
+- **zh-Hans** 简体中文: `替换`
+
+### `wsepi.attached`
+
+The message after an attach, with Undo (`chop.undo`).
+
+- **en** (source, unapproved): Epigraph attached to “{chapter}”
+- **es** Español: `Epígrafe añadido a «{chapter}»`
+- **fr** Français: `Épigraphe ajoutée à « {chapter} »`
+- **de** Deutsch: `Motto zu „{chapter}“ hinzugefügt`
+- **it** Italiano: `Epigrafe aggiunta a «{chapter}»`
+- **pt** Português: `Epígrafe acrescentada a «{chapter}»`
+- **nl** Nederlands: `Motto toegevoegd aan ‘{chapter}’`
+- **pl** Polski: `Dodano motto do „{chapter}”`
+- **ru** Русский: `Эпиграф добавлен к «{chapter}»`
+- **tr** Türkçe: `Epigraf “{chapter}” bölümüne eklendi`
+- **ar** العربية: `أُضيف الاستهلال إلى «{chapter}»`
+- **hi** हिन्दी: `“{chapter}” में पुरोवाक्य जोड़ा गया`
+- **mr** मराठी: `“{chapter}” ला पुरोवाक्य जोडले`
+- **ja** 日本語: `「{chapter}」にエピグラフを付けました`
+- **zh-Hans** 简体中文: `已为“{chapter}”添加题辞`
+
+### `wsepi.replaced`
+
+The message after a replace, with Undo.
+
+- **en** (source, unapproved): Epigraph replaced in “{chapter}”
+- **es** Español: `Epígrafe sustituido en «{chapter}»`
+- **fr** Français: `Épigraphe remplacée dans « {chapter} »`
+- **de** Deutsch: `Motto in „{chapter}“ ersetzt`
+- **it** Italiano: `Epigrafe sostituita in «{chapter}»`
+- **pt** Português: `Epígrafe substituída em «{chapter}»`
+- **nl** Nederlands: `Motto vervangen in ‘{chapter}’`
+- **pl** Polski: `Zastąpiono motto w „{chapter}”`
+- **ru** Русский: `Эпиграф к «{chapter}» заменён`
+- **tr** Türkçe: `“{chapter}” bölümünün epigrafı değiştirildi`
+- **ar** العربية: `استُبدل استهلال «{chapter}»`
+- **hi** हिन्दी: `“{chapter}” का पुरोवाक्य बदला गया`
+- **mr** मराठी: `“{chapter}” चे पुरोवाक्य बदलले`
+- **ja** 日本語: `「{chapter}」のエピグラフを置き換えました`
+- **zh-Hans** 简体中文: `已替换“{chapter}”的题辞`
+
+### `wsepi.removed`
+
+The message after "Remove chapter epigraph", with Undo.
+
+- **en** (source, unapproved): Epigraph removed from “{chapter}”
+- **es** Español: `Epígrafe quitado de «{chapter}»`
+- **fr** Français: `Épigraphe retirée de « {chapter} »`
+- **de** Deutsch: `Motto aus „{chapter}“ entfernt`
+- **it** Italiano: `Epigrafe tolta da «{chapter}»`
+- **pt** Português: `Epígrafe retirada de «{chapter}»`
+- **nl** Nederlands: `Motto verwijderd uit ‘{chapter}’`
+- **pl** Polski: `Usunięto motto z „{chapter}”`
+- **ru** Русский: `Эпиграф к «{chapter}» убран`
+- **tr** Türkçe: `“{chapter}” bölümünün epigrafı kaldırıldı`
+- **ar** العربية: `أُزيل استهلال «{chapter}»`
+- **hi** हिन्दी: `“{chapter}” से पुरोवाक्य हटाया गया`
+- **mr** मराठी: `“{chapter}” मधून पुरोवाक्य काढले`
+- **ja** 日本語: `「{chapter}」のエピグラフを外しました`
+- **zh-Hans** 简体中文: `已移除“{chapter}”的题辞`
+
+### `wsepi.already`
+
+The message when the chapter already has this very epigraph: nothing is written.
+
+- **en** (source, unapproved): “{chapter}” already has this epigraph.
+- **es** Español: `«{chapter}» ya tiene este epígrafe.`
+- **fr** Français: `« {chapter} » a déjà cette épigraphe.`
+- **de** Deutsch: `„{chapter}“ hat dieses Motto schon.`
+- **it** Italiano: `«{chapter}» ha già questa epigrafe.`
+- **pt** Português: `«{chapter}» já tem esta epígrafe.`
+- **nl** Nederlands: `‘{chapter}’ heeft dit motto al.`
+- **pl** Polski: `„{chapter}” ma już to motto.`
+- **ru** Русский: `У «{chapter}» уже есть этот эпиграф.`
+- **tr** Türkçe: `“{chapter}” bölümünde bu epigraf zaten var.`
+- **ar** العربية: `لـ«{chapter}» هذا الاستهلال بالفعل.`
+- **hi** हिन्दी: `“{chapter}” में यही पुरोवाक्य पहले से है।`
+- **mr** मराठी: `“{chapter}” ला हेच पुरोवाक्य आधीच आहे.`
+- **ja** 日本語: `「{chapter}」にはすでにこのエピグラフがあります。`
+- **zh-Hans** 简体中文: `“{chapter}”已有这条题辞。`
+
+### `history.auto.wsepigraph`
+
+History's name for the snapshot taken before every attach, replace and remove.
+
+- **en** (source, unapproved): Before changing a chapter’s epigraph
+- **es** Español: `Antes de cambiar el epígrafe de un capítulo`
+- **fr** Français: `Avant de modifier l’épigraphe d’un chapitre`
+- **de** Deutsch: `Vor dem Ändern des Mottos eines Kapitels`
+- **it** Italiano: `Prima di cambiare l’epigrafe di un capitolo`
+- **pt** Português: `Antes de mudar a epígrafe de um capítulo`
+- **nl** Nederlands: `Voor het wijzigen van het motto van een hoofdstuk`
+- **pl** Polski: `Przed zmianą motta rozdziału`
+- **ru** Русский: `Перед изменением эпиграфа главы`
+- **tr** Türkçe: `Bir bölümün epigrafı değiştirilmeden önce`
+- **ar** العربية: `قبل تغيير استهلال فصل`
+- **hi** हिन्दी: `किसी अध्याय का पुरोवाक्य बदलने से पहले`
+- **mr** मराठी: `प्रकरणाचे पुरोवाक्य बदलण्यापूर्वी`
+- **ja** 日本語: `章のエピグラフを変更する前`
+- **zh-Hans** 简体中文: `更改章节题辞之前`
