@@ -135,9 +135,10 @@ function flatStrings(text) {
   return out;
 }
 
-/* A package.json's dependency sections; null when it is there but not valid JSON. */
+/* A package.json's dependency sections, every section present (empty when the file or the section is missing);
+   null when it is there but not valid JSON. */
 function depSections(text) {
-  if (text == null) return {};
+  if (text == null) return Object.fromEntries(DEP_SECTIONS.map((s) => [s, {}]));
   try { const j = JSON.parse(text); return Object.fromEntries(DEP_SECTIONS.map((s) => [s, (j && j[s]) || {}])); } catch { return null; }
 }
 
