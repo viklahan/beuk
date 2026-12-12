@@ -15,6 +15,33 @@ leaves it alone and says so, and the snapshot in History still holds the book as
 chapter already has changes nothing. The new interface words are English with unsigned drafts in the other 14
 languages.
 
+## 2026-12-11 — Fixed: an illustration brief stays out of the book
+
+Fixed: "Insert brief in chapter" in the Workshop puts an illustration brief (its title, the prompt and the alt text)
+into the chapter as a note, but the book printed it as part of the chapter: in the preview, the print interior, the
+EPUB and Word. A note in a chapter is now yours alone. You still see it on the desk, drawn as a note with a label
+that says it never goes into the book. No book output carries any of it: the preview, print, the EPUB (the studio's
+and the server's), Word, the standalone HTML, the Markdown export, and a beta reader's share. Around it, the
+chapter is set exactly as it is without the note. The note stays in the chapter's text, so your book file, backups
+and History keep it. Other blocks, a letter or a text-message conversation, are set as before.
+
+## 2026-12-11 — Fixed: the Outline and Notebook say where their notes go
+
+Fixed: the Outline, its custom fields, the Notebook and the scene cards said their notes were "never exported". Since
+the Outline export and the Project archive came in, that was no longer true. They now say what is: these notes never
+go into the book (its EPUB, print or Word files) and are never counted as words; they leave Beuk only in the Outline
+export, the Project archive and backups. The Notebook names only the Project archive and backups, because the Outline
+export does not carry Notebook notes. Nothing about what is exported changed, only the words that describe it. The
+course lessons and the features page that repeated the old line say the same now.
+
+## 2026-12-11 — Fixed: comments and suggestions now travel with the shelf copy
+
+Fixed: the copy of a book saved to your shelf left out the Revision Studio's comments, their replies and the
+suggestions on each chapter. Opening that copy on another device showed none of them, and on the same device, taking
+the shelf's newer copy replaced the book with chapters that had lost them. The shelf copy now carries every chapter's
+comments, replies and suggestions exactly as the book holds them, and opening it brings them back. A book with none
+saves exactly as before.
+
 ## 2026-12-11 — Fixed: a chapter restored from History keeps its comments
 
 Fixed: restoring one chapter from History brought back its words but not the comments it had in that snapshot;

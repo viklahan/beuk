@@ -35,7 +35,8 @@ key; it was taken out before this shipped.
    - a frame can be **inserted** at the end of the open chapter as a `::: insert` block;
    - a writing prompt can be saved to the Notebook;
    - an image prompt can be copied, saved to the Notebook, or inserted at the end of the open chapter as a
-     `::: note` illustration brief with its alt text.
+     `::: note` illustration brief with its alt text. A note is the writer's: the editor shows it as a note and no
+     book output prints it (docs/book-format.md, `::: note`).
 
 The headings these write into the book (a Notebook note's title, a brief's heading, a frame's heading) are in the
 interface language; the generated names, quotes and fields are in the generator's language.
