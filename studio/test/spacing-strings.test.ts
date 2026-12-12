@@ -6,7 +6,7 @@ import meta from '../src/generated/strings-meta.json';
 import { docSection, expectHeaderNotApproved } from './signoff-doc';
 
 /* The spacing controls' words (src/i18n/strings/next-strings.json, 2026-12-12): 3 new keys and 3 changed ones, English
-   and UNSIGNED drafts in the 14 other interface languages, listed for V in docs/strings-pending-signoff.md section 59
+   and UNSIGNED drafts in the 14 other interface languages, listed for V in docs/strings-pending-signoff.md section 61
    (numbered after main's last; it may renumber when another open PR lands first). */
 const SRC = path.join(import.meta.dirname, '..', 'src');
 const pack = (code: string) => JSON.parse(readFileSync(path.join(SRC, 'generated', 'packs', code + '.json'), 'utf8')) as Record<string, string>;
@@ -36,15 +36,15 @@ describe("the spacing controls' words", () => {
       }
     }
   });
-  it('docs/strings-pending-signoff.md section 59 lists them as UNSIGNED, each draft as the packs carry it, among the sections not approved', () => {
+  it('docs/strings-pending-signoff.md section 61 lists them as UNSIGNED, each draft as the packs carry it, among the sections not approved', () => {
     const doc = readFileSync(path.join(import.meta.dirname, '..', '..', 'docs', 'strings-pending-signoff.md'), 'utf8');
-    const sec = docSection(doc, '## 59. The spacing controls');
+    const sec = docSection(doc, '## 61. The spacing controls');
     expect(sec).toContain('UNSIGNED drafts.');
     for (const k of [...NEW, ...CHANGED]) {
       expect(sec, k).toContain('### `' + k + '`');
       expect(sec).toContain(`- **en** (source, unapproved): ${en[k]}`);
       for (const code of meta.order) if (code !== 'en') expect(sec, `${code} ${k}`).toContain(': `' + pack(code)[k] + '`');
     }
-    expectHeaderNotApproved(doc, 59);
+    expectHeaderNotApproved(doc, 61);
   });
 });

@@ -17,6 +17,26 @@ spacing controls on the toolbar and the selection bar"). Spacing already in your
 still shows and exports, and when you select words that carry spacing the button appears even with the box off, so you
 can clear it. The new interface words are English with unsigned drafts in the other 14 languages.
 
+## 2026-12-12 — Fixed: the small "Chapter One" line and Aris's proposals read clearly
+
+Fixed: the small line above a chapter title ("Chapter One"), and the small "Part" and "Book" lines, are set small and
+a little faded, and in some accent colours they were faint on the page: Seaglass, and any pale colour you chose, fell
+under the 4.5 to 1 that small type needs. These three lines now wear a shade of your accent made just dark enough on
+a white page or your page tint (just light enough on the phone preview and in Candlelight), in the preview, the
+EPUB, the standalone HTML and print. Your accent is untouched: titles, the drop cap, rules and ornaments keep
+exactly the colour you chose, and an accent that was already clear is not changed at all. Also: the text Aris
+proposes in the editor was drawn in a faded accent (3.91 to 1 on Paper); it is now the full accent, in italic so it
+still reads as a proposal. No interface words change.
+
+## 2026-12-11 — Fixed: Undo could leave words behind after moved text
+
+Fixed: Undo could leave words behind after you had moved text. Drag a few words to another place in a paragraph,
+join that paragraph to the one before it with Backspace, undo the join, then change something inside the moved
+words; undoing back from there could leave a stray copy of the moved words in the sentence, "Smiled road wasd road
+wasmi grey." where "Smiled road was grey." was written, and that text was saved. Now undoing those steps gives your
+words back as they were, and that is what is saved. The fix is in the shared-editing
+library the studio's editor is built on.
+
 ## 2026-12-11 — Fixed: the Workshop asks before it replaces a chapter's epigraph, and can undo it
 
 Fixed: in the Workshop, "Attach to current chapter" on a chapter that already had a different epigraph replaced it
