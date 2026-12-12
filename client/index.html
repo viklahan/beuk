@@ -21276,9 +21276,18 @@
          colour exactly; the stored choice never changes. */
       const COLOUR_KICKER_TARGETS = [".chapter-number", ".part-kicker", ".vol-kicker"];
       const COLOUR_KICKER_FADE = 0.75;
-      function colourBlendHex(fg, bg, a) {
+      /* The contrast of the faded small line on its ground: the blend measured exactly and rounded to the 8-bit
+         colour a screen or a print shows, whichever is lower (a pass by rounding luck is not a pass). */
+      function colourKickerRatio(fg, bg) {
         const f = [1, 3, 5].map((i) => parseInt(fg.slice(i, i + 2), 16)), b = [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16));
-        return "#" + f.map((v, k) => Math.round(v * a + b[k] * (1 - a)).toString(16).padStart(2, "0")).join("");
+        const mix = f.map((v, k) => v * COLOUR_KICKER_FADE + b[k] * (1 - COLOUR_KICKER_FADE));
+        const lumOf = (c) => {
+          const l = c.map((v) => v / 255).map((x) => (x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)));
+          return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+        };
+        const lb = colourLum(bg);
+        const of = (c) => { const lc = lumOf(c); return (Math.max(lc, lb) + 0.05) / (Math.min(lc, lb) + 0.05); };
+        return Math.min(of(mix), of(mix.map(Math.round)));
       }
       /* Per cent of the way from the accent to `toward` ("#000000" or "#ffffff"), in 1% steps, until the faded
          kicker reaches 4.5:1 on every ground; the accent itself when it already does. */
@@ -21287,7 +21296,7 @@
         const end = toward === "#ffffff" ? 255 : 0;
         for (let k = 0; k <= 100; k++) {
           const h = "#" + rgb.map((v) => Math.round(v + (end - v) * k / 100).toString(16).padStart(2, "0")).join("");
-          if (grounds.every((g) => colourContrast(colourBlendHex(h, g, COLOUR_KICKER_FADE), g) >= COLOUR_MIN_TEXT)) return h;
+          if (grounds.every((g) => colourKickerRatio(h, g) >= COLOUR_MIN_TEXT)) return h;
         }
         return toward;
       }
@@ -86984,7 +86993,7 @@
                   const kl = css.split("\n").find((l) => l.indexOf(d.on + d.scope + " .chapter-number, " + d.on + d.scope + " .part-kicker, " + d.on + d.scope + " .vol-kicker { color: ") === 0) || "";
                   const km = /\{ color: (#[0-9a-f]{6}); \}$/.exec(kl);
                   if (!km) bad.push(a.id + ": no small-line rule on " + d.on.trim());
-                  else d.bgs.forEach((b) => { const r = colourContrast(colourBlendHex(km[1], b, COLOUR_KICKER_FADE), b); if (r < COLOUR_MIN_TEXT) bad.push(a.id + " small lines " + km[1] + " at " + colourRatioText(r) + ":1 on " + b); });
+                  else d.bgs.forEach((b) => { const r = colourKickerRatio(km[1], b); if (r < COLOUR_MIN_TEXT) bad.push(a.id + " small lines " + km[1] + " at " + colourRatioText(r) + ":1 on " + b); });
                   const shown = m ? m[1] : a.hex;
                   if (m && (line.indexOf(d.on + d.scope + " .chapter-title, ") === -1 || line.indexOf(d.on + d.scope + " .dropcap, ") === -1 || line.indexOf(d.on + d.scope + " .scene-break, ") === -1)) bad.push(a.id + ": the dark-surface rule misses a target");
                   d.bgs.forEach((b) => { const r = colourContrast(shown, b); if (r < COLOUR_MIN_LARGE) bad.push(a.id + " shows " + shown + " at " + colourRatioText(r) + ":1 on " + b); });

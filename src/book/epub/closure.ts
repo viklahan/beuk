@@ -58,7 +58,7 @@ export const EPUB_CLOSURE: readonly string[] = [
   'a11ySummaryDefault', 'a11ySummaryText', 'acrossSetsBackdropAside', 'altSaid', 'applyLeadIn', 'auditAccessibility', 'backdropImage',
   'backdropInEffect', 'backdropLayerHtml', 'bodyFaceOf', 'bookColour', 'bookColourNormalize', 'bookColourRules',
   'bookDirAttr', 'bookHasWholePlate', 'bookLang', 'bookLeading', 'bookScripts', 'bufToBase64', 'buildBookCss', 'buildEpubBlob',
-  'chapterOpeningHtml', 'clampNum', 'colourBlendHex', 'colourContrast', 'colourForDark', 'colourKickerOnPage', 'colourKickerShade', 'colourHex', 'colourLum',
+  'chapterOpeningHtml', 'clampNum', 'colourContrast', 'colourForDark', 'colourKickerOnPage', 'colourKickerRatio', 'colourKickerShade', 'colourHex', 'colourLum',
   'columnsHanging', 'composeBookCss', 'containerIndent', 'containerKind', 'containerPassThrough', 'containerStanzas',
   'contentBlocksToHtml', 'copyrightPageParas', 'copyrightRightsParas', 'countWords', 'countWordsFresh',
   'countWordsClean', 'countWordsRaw', 'countWordsShort', 'defaultCoverRecipe', 'defaultHeaderDesign',

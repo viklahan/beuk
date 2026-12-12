@@ -33,8 +33,13 @@ const lum = (hex: string): number => {
 };
 const ratio = (a: string, b: string): number => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
 const rgb = (h: string): number[] => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const blend = (fg: string, bg: string, a: number): string =>
-  '#' + rgb(fg).map((v, i) => Math.round(v * a + rgb(bg)[i] * (1 - a)).toString(16).padStart(2, '0')).join('');
+/** The faded line on its ground, measured exactly (no rounding to 8 bits: a pass by rounding luck is not a pass). */
+const fadedRatio = (fg: string, bg: string, a: number): number => {
+  const mix = rgb(fg).map((v, i) => v * a + rgb(bg)[i] * (1 - a));
+  const l = mix.map((v) => v / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+  const lm = 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+  return (Math.max(lm, lum(bg)) + 0.05) / (Math.min(lm, lum(bg)) + 0.05);
+};
 
 const SWATCHES: Record<string, string> = {
   ember: '#b4441c', tomato: '#c23b2b', oxblood: '#7a1f2b', amber: '#8a5a12', brass: '#8a6417', paddy: '#3c7a2c',
@@ -95,7 +100,7 @@ function renderedKicker(css: string, s: Surface, target: string, tint: string): 
   expect(col, `${s.name} ${target} colour`).toMatch(/^#[0-9a-f]{6}$/);
   expect(op, `${s.name} ${target} opacity`).not.toBeNull();
   const grounds = s.grounds(tint);
-  return { shown: col!, ratios: grounds.map((g) => ratio(blend(col!, g, parseFloat(op!)), g)) };
+  return { shown: col!, ratios: grounds.map((g) => fadedRatio(col!, g, parseFloat(op!))) };
 }
 
 describe('the small accent lines reach 4.5:1 as rendered; the accent itself is untouched', () => {
