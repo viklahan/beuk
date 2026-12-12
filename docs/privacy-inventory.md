@@ -24,6 +24,7 @@ That is a fact about the code, not a policy decision.
 | Manuscripts (the shelf) | the whole book as one JSON document (text, settings, snapshot history), title, revision, timestamps. Since migration 017 a book saved by the studio names each of its pictures ("beuk-pic:<sha256>") instead of carrying the bytes; an older doc, or one saved by an older studio, still carries them inline | migrations/002_manuscripts.sql:4-11, 009_manuscript_revision.sql:9 | Until the writer deletes it (src/routes/manuscripts.ts, DELETE) or the account goes (on delete cascade) |
 | Shelf pictures | each picture a shelf book holds (images, cover, uploaded fonts, and the copies its History keeps), stored once per account: the account id, the SHA-256 of the bytes, media type, decoded size, the bytes (base64), created and last-touched times. Plus which shelf books name which picture (manuscript id, account id, hash). Per account only: two accounts with the same picture each hold their own row; another account's hash is answered "not found" | migrations/017_pictures.sql; src/pictures.ts; src/routes/pictures.ts | A picture is deleted as soon as no shelf book of that account names it and it has not been uploaded or asked about for PICTURE_GC_GRACE_SECONDS (default 1 hour): checked after every shelf save and book deletion (src/pictures.ts collectUnusedPictures). Deleting the account deletes them all (src/account/data.ts deleteAccount). Limits: PICTURE_MAX_BYTES per picture (default 32 MiB), PICTURE_QUOTA_BYTES per account (default 2 GiB) |
 | Series Covenants | the shared Covenant (story bible) of a series as one JSON document, the series name as the writer typed it, a key derived from it (lower-cased, spaces collapsed), revision, timestamps. One row per account and series | migrations/019_series_covenants.sql; src/routes/series-covenants.ts | Until the writer deletes it (DELETE /api/series-covenants/:key) or deletes the account (src/account/data.ts `deleteAccount`). Included in "Download all my data" as series-covenants.json |
+| My signatures | a writer's own signature fonts: per signature, its key, the name the writer gave it, a description (the font's family name, the SHA-256 of its .ttf, its width-to-height ratio, the glyph's code point and the signature's outline as an SVG path, with its width and height), revision and timestamps; which stored picture (the .ttf, media type font/ttf, in Shelf pictures) each signature names. The outline is the writer's own handwriting, traced from their drawing or photo; the drawing or photo itself is never sent | migrations/034_user_signatures.sql; src/routes/user-signatures.ts | Until the writer deletes it (DELETE /api/signatures/:key, which leaves books that already carry the font as they are) or deletes the account (src/account/data.ts `deleteAccount`). At most 60 per account. In backups (BACKUP_TABLES). Included in "Download all my data" as signatures.json, with each font file in signatures/fonts/ |
 | Writing streak | the days the server saw activity, freeze ledger, freeze balance | migrations/003_streaks.sql:8-30; heartbeat every ≥10 min while signed in: client/index.html `cloudHeartbeat` (~27494) | No limit (with the account) |
 | Beuk School progress | which School lessons the writer marked done (course slug, lesson slug, when). Signed-in writers only; nothing is stored for a visitor who is not signed in | migrations/018_school_progress.sql; src/routes/school.ts `POST /api/school/progress` | No limit (with the account); removed by "Delete my account", included in "Download all my data" as school.json |
 | Export archive | metadata row (format, preset, filename, size, sha256, manuscript id) + the export **bytes** on the exportdata volume at EXPORT_DIR/<user_id>/<export_id> | migrations/004_exports.sql:1-17; src/routes/exports.ts:107; client uploads on export/store-check: client/index.html `storeUpload` (~26911) | Until the writer deletes it (src/routes/exports.ts:191-193). Survives deleting the manuscript (manuscript_id set null). |
@@ -193,12 +194,19 @@ book's id, revision and dates (a stored doc with no readable chapters is
 kept as plain .json and marked), every
 archived export's bytes with exports/index.json, each share's settings,
 frozen reading copy and comments (reader names and comment text, NOT the
-comment ip_hash), streak days and freezes, School lessons marked done, server jobs and their results,
+comment ip_hash), the writer's signatures (signatures.json, each font in signatures/fonts/), streak days and freezes, School lessons marked done, server jobs and their results,
 account.json, security.json (two-step on/since/recoveryLeft and each live session's label and dates) and a README.txt. Password hash, session and link tokens, the two-step secret and every code or challenge hash
 are left out (src/account/data.ts `writeAccountExport`, `securityExport`).
 
 ## 9. Client side (the browser)
 
+- **IndexedDB "beuk-signatures"** (store "signatures"): My signatures on
+  this device, each with its .ttf (base64), kept per owner (the account
+  id when signed in, "device" when not). Signed in, a signature made here
+  is sent to the account (PUT /api/signatures, its font to /api/pictures);
+  signed out, it stays on the device. Removed when the writer deletes the
+  signature or clears the browser's site data
+  (studio/src/signatures/store.ts).
 - **IndexedDB "beuk-local"** (store "kv"): the open book ("book",
   "book-prev") and the shelf link. Stays on the device; reaches the
   server only when the writer is signed in and the book syncs to the

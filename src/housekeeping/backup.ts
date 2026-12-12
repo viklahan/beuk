@@ -26,7 +26,9 @@ import { scrubText } from './scrub.js';
  *  jobs after exports (source/artifact export ids), shares after
  *  manuscripts, share_recipients after shares, share_comments after
  *  share_recipients (recipient_id), share_readers after shares;
- *  user_theme_pictures after user_themes and pictures; authorship_stamps
+ *  user_theme_pictures after user_themes and pictures, and
+ *  user_signature_pictures (migration 034) after user_signatures and
+ *  pictures; authorship_stamps
  *  (migration 024) only references users, so it follows users, as do
  *  the two-step tables of migration 025 (user_two_step,
  *  two_step_recovery_codes, sign_in_challenges; the last holds only
@@ -59,9 +61,12 @@ export const BACKUP_TABLES = [
   'manuscripts',
   'series_covenants',
   'user_themes',
+  // My signatures (migration 034): the writer's signature fonts; only FK parent is users.
+  'user_signatures',
   'pictures',
   'manuscript_pictures',
   'user_theme_pictures',
+  'user_signature_pictures',
   'streak_state',
   'streak_days',
   'streak_freezes',

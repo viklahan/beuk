@@ -4,7 +4,7 @@ import path from 'node:path';
 import type { Config } from '../config.js';
 import type { Db } from '../db.js';
 import { getStreak, type StreakState } from '../streak.js';
-import { hydrateDoc } from '../pictures.js';
+import { hydrateDoc, SHA256_RE } from '../pictures.js';
 import { clientDir } from '../warmth/pages.js';
 import { ZIP_LIMIT_BYTES, ZipWriter } from './zip.js';
 import { twoStepStatus, type TwoStepStatus } from '../twostep/store.js';
@@ -15,7 +15,7 @@ import { twoStepStatus, type TwoStepStatus } from '../twostep/store.js';
  *
  * Owned by an account (every table with a user_id/owner_id foreign key
  * to users): sessions, password_resets, email_confirmations,
- * manuscripts, series_covenants, user_themes, exports (+ their bytes at EXPORT_DIR/<user_id>/), jobs,
+ * manuscripts, series_covenants, user_themes, user_signatures, exports (+ their bytes at EXPORT_DIR/<user_id>/), jobs,
  * streak_days, streak_freezes, streak_state, shares (+ share_recipients,
  * share_comments, share_readers), arc_campaigns (+ arc_builds, arc_events;
  * ARC readers are share_recipients of the campaign share), school_progress, authorship_stamps, user_two_step,
@@ -48,6 +48,9 @@ export const ACCOUNT_DELETED_TABLES = [
   'manuscripts',
   'series_covenants',
   'user_themes',
+  // My signatures (migration 034): the writer's signature fonts cascade with the account;
+  // user_signature_pictures goes with each signature (on delete cascade).
+  'user_signatures',
   'pictures',
   'exports',
   'jobs',
@@ -411,6 +414,10 @@ export function exportReadme(opts: { email: string; exportedAt: string; appBaseU
     `themes.json             Your own themes (My themes) (${c.user_themes}), each whole, with its`,
     `                        revision and dates; the fonts and flourishes they carry are in`,
     `                        themes/assets/, one file each, named by its SHA-256.`,
+    `signatures.json         Your signature fonts (My signatures) (${c.user_signatures}), each`,
+    `                        description whole (its name, family and outline), with its`,
+    `                        revision and dates; each font file is in signatures/fonts/,`,
+    `                        named by its SHA-256.`,
     `exports/                Every file in your export archive (${c.exports}), byte for byte,`,
     `                        and exports/index.json with each one's format, preset,`,
     `                        size, SHA-256 and date.`,
@@ -470,7 +477,7 @@ export async function writeAccountExport(
   zip: ZipWriter,
   account: Record<string, unknown>,
 ): Promise<{ counts: Record<string, number>; missingFiles: number }> {
-  const counts: Record<string, number> = { manuscripts: 0, unopenable: 0, series_covenants: 0, user_themes: 0, exports: 0, shares: 0, comments: 0, authorship_stamps: 0 };
+  const counts: Record<string, number> = { manuscripts: 0, unopenable: 0, series_covenants: 0, user_themes: 0, user_signatures: 0, exports: 0, shares: 0, comments: 0, authorship_stamps: 0 };
 
   // Manuscripts, one at a time (a book can be large).
   const ids = await db.query<{ id: string }>('select id from manuscripts where user_id = $1 order by created_at', [userId]);
@@ -571,6 +578,46 @@ export async function writeAccountExport(
     { compress: true },
   );
   counts.user_themes = themes.rows.length;
+
+  // My signatures (migration 034), whole, as stored, and each signature's font file once (signatures/fonts/<sha256>.ttf).
+  const sigs = await db.query<{ signature_key: string; name: string; doc: unknown; revision: number; created_at: string; updated_at: string }>(
+    'select signature_key, name, doc, revision, created_at, updated_at from user_signatures where user_id = $1 order by created_at, signature_key',
+    [userId],
+  );
+  const sigHashes = new Set<string>();
+  for (const r of sigs.rows) {
+    const h = r.doc && typeof r.doc === 'object' ? (r.doc as Record<string, unknown>).sha256 : undefined;
+    if (typeof h === 'string' && SHA256_RE.test(h)) sigHashes.add(h);
+  }
+  const sigFiles: { sha256: string; mediaType: string; file: string }[] = [];
+  for (const h of sigHashes) {
+    const pic = await db.query<{ media_type: string; data: string }>('select media_type, data from pictures where user_id = $1 and sha256 = $2', [userId, h]);
+    const row = pic.rows[0];
+    if (!row) continue; // gone: the doc still names it, the file is simply absent
+    const ext = ASSET_EXT[row.media_type] ?? 'bin';
+    const file = await zip.add(`signatures/fonts/${h}.${ext}`, Buffer.from(row.data, 'base64'), { compress: true });
+    sigFiles.push({ sha256: h, mediaType: row.media_type, file });
+  }
+  await zip.add(
+    'signatures.json',
+    JSON.stringify(
+      {
+        signatures: sigs.rows.map((r) => ({
+          key: r.signature_key,
+          name: r.name,
+          revision: r.revision,
+          createdAt: iso(r.created_at),
+          updatedAt: iso(r.updated_at),
+          doc: r.doc,
+        })),
+        fonts: sigFiles,
+      },
+      null,
+      2,
+    ),
+    { compress: true },
+  );
+  counts.user_signatures = sigs.rows.length;
 
   // Exports: the bytes, then an index with each file's metadata.
   const archive = await listArchive(db, userId);
@@ -858,6 +905,8 @@ export async function deleteAccount(
     await del('series_covenants', 'delete from series_covenants where user_id = $1', [userId]);
     // before pictures: a theme's user_theme_pictures rows (on delete cascade) name pictures
     await del('user_themes', 'delete from user_themes where user_id = $1', [userId]);
+    // before pictures too: a signature's user_signature_pictures row names its font
+    await del('user_signatures', 'delete from user_signatures where user_id = $1', [userId]);
     await del('pictures', 'delete from pictures where user_id = $1', [userId]);
     await del('streak_days', 'delete from streak_days where user_id = $1', [userId]);
     await del('streak_freezes', 'delete from streak_freezes where user_id = $1', [userId]);
