@@ -206,10 +206,14 @@ const Section = obj({
   // the print running head's short form; present only when set (BEUK:headfit)
   runHead: str.optional(),
   // Poem Mode (BEUK:poemmode): how the chapter is read, never a change to its text. Each present only when set:
-  // mode "verse" for a poem (absent reads as prose), verseAlign "left" when the writer chose left (absent reads as centred).
-  // enforced on load: normalizeSection keeps mode only when it is "verse" and verseAlign only when it is "left"
+  // mode "verse" for a poem (absent reads as prose), verseAlign "left" or "right" when the writer chose it (absent reads as
+  // centred), and the poem's look: stanzaGap "tight" or "airy", stanzaKeep false (a stanza may break across a page),
+  // poemBg one of the six papers. Enforced on load: normalizeSection keeps each only as one of these values.
   mode: z.enum(['verse']).optional(),
-  verseAlign: z.enum(['left']).optional(),
+  verseAlign: z.enum(['left', 'right']).optional(),
+  stanzaGap: z.enum(['tight', 'airy']).optional(),
+  stanzaKeep: z.literal(false).optional(),
+  poemBg: z.enum(['parchment', 'moonlight', 'blossom', 'sage', 'dusk', 'linen']).optional(),
   scenes: z.array(Scene),
   // outline fields: present only when set (CI:32939)
   synopsis: str.optional(),
