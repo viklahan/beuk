@@ -86976,8 +86976,15 @@
               COLOUR_ACCENTS.forEach((a) => {
                 state.bookColour = { accent: a.hex, tint: "" };
                 COLOUR_DARK_SURFACES.forEach((d) => {
-                  const line = buildBookCss(d.scope).split("\n").find((l) => l.indexOf(d.on + d.scope + " .chapter-number, ") === 0) || "";
+                  const css = buildBookCss(d.scope);
+                  /* the accent's own dark-surface rule (the one that names the titles), not the small lines' rule after it */
+                  const line = css.split("\n").find((l) => l.indexOf(d.on + d.scope + " .chapter-number, " + d.on + d.scope + " .chapter-title, ") === 0) || "";
                   const m = /\{ color: (#[0-9a-f]{6}); \}$/.exec(line);
+                  /* the small lines (chapter number, part and volume kickers): their own shade, 4.5:1 once faded to .75 */
+                  const kl = css.split("\n").find((l) => l.indexOf(d.on + d.scope + " .chapter-number, " + d.on + d.scope + " .part-kicker, " + d.on + d.scope + " .vol-kicker { color: ") === 0) || "";
+                  const km = /\{ color: (#[0-9a-f]{6}); \}$/.exec(kl);
+                  if (!km) bad.push(a.id + ": no small-line rule on " + d.on.trim());
+                  else d.bgs.forEach((b) => { const r = colourContrast(colourBlendHex(km[1], b, COLOUR_KICKER_FADE), b); if (r < COLOUR_MIN_TEXT) bad.push(a.id + " small lines " + km[1] + " at " + colourRatioText(r) + ":1 on " + b); });
                   const shown = m ? m[1] : a.hex;
                   if (m && (line.indexOf(d.on + d.scope + " .chapter-title, ") === -1 || line.indexOf(d.on + d.scope + " .dropcap, ") === -1 || line.indexOf(d.on + d.scope + " .scene-break, ") === -1)) bad.push(a.id + ": the dark-surface rule misses a target");
                   d.bgs.forEach((b) => { const r = colourContrast(shown, b); if (r < COLOUR_MIN_LARGE) bad.push(a.id + " shows " + shown + " at " + colourRatioText(r) + ":1 on " + b); });

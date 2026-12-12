@@ -4,6 +4,17 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-12 — Fixed: the small "Chapter One" line and Aris's proposals read clearly
+
+Fixed: the small line above a chapter title ("Chapter One"), and the small "Part" and "Book" lines, are set small and
+a little faded, and in some accent colours they were faint on the page: Seaglass, and any pale colour you chose, fell
+under the 4.5 to 1 that small type needs. These three lines now wear a shade of your accent made just dark enough on
+a white page or your page tint (just light enough on the phone preview and in Candlelight), in the preview, the
+EPUB, the standalone HTML and print. Your accent is untouched: titles, the drop cap, rules and ornaments keep
+exactly the colour you chose, and an accent that was already clear is not changed at all. Also: the text Aris
+proposes in the editor was drawn in a faded accent (3.91 to 1 on Paper); it is now the full accent, in italic so it
+still reads as a proposal. No interface words change.
+
 ## 2026-12-11 — Fixed: the Workshop asks before it replaces a chapter's epigraph, and can undo it
 
 Fixed: in the Workshop, "Attach to current chapter" on a chapter that already had a different epigraph replaced it
