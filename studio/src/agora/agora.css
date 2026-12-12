@@ -102,7 +102,7 @@
   padding-inline: 9px;
   border-radius: 999px;
   border: 1px solid var(--agora-olive);
-  background: #ffffff80;
+  background: color-mix(in srgb, var(--agora-cream) 50%, transparent);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -134,7 +134,7 @@
   white-space: nowrap;
 }
 .agora-strip-btn:hover {
-  background: #45450c14;
+  background: color-mix(in srgb, var(--agora-olive) 8%, transparent);
 }
 .agora-strip-btn svg {
   width: 13px;
