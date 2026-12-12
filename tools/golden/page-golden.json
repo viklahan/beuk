@@ -34,8 +34,8 @@
   "docx/word/_rels/document.xml.rels": "ff46d4403e3fc889ebeac840b2c7871c1a1a597d16f196e45d502b58b8a444a9",
   "docx/docProps/core.xml": "acbf63ecae4a781412a279bb2ebae4a0dd6075dc5567f57ef11f43c5cfcc8f3a",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "c1b0df1aa9efc5aa046c2b1dc7d21bfcd6c8d7d1e55def78592390cfe5b97639",
-  "standalone.html": "40babbf9ed5be5caaf107784fc52ab8947f4df4841d4c81e70707e259ea2bba5",
+  "print.html": "5f6561343b0958ff26aa9e229762a18f7e2c63a47c7c0b1e07d29711b4f79ff0",
+  "standalone.html": "f5742802d6d94915479ff56c1d00876e05031ff0719f1a4eab25b77f5b888a8a",
   "book.md": "8e58b0b1d4dfe5fbeb436b20f5f23d6f65a81f2c89bf1202b9fa3f7905552725"
  },
  "lantern-coast-book-one": {
@@ -73,8 +73,8 @@
   "docx/word/_rels/document.xml.rels": "b8ef2ab43ae0e80a09a79b4b3443ab8af2c8a4993cdc6d07504ed3d4eac53388",
   "docx/docProps/core.xml": "8cc94ff2e440b273546bdfcfdfbc960e1ef39772c8c9d54a15cf0189b1d304c4",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "ecb66c8c1c42f237a0cb9e8e67759fdef6798f1d86e86885305b5ff16c6f79ba",
-  "standalone.html": "9a792c301086cf07eba87b5ffb855c3384c41d8351f688df002e9ea9031e03fd",
+  "print.html": "bf0d6e5182f3adee6533078f9f63e5b986f5cc9865e62c347944db6b69d82baa",
+  "standalone.html": "4b53b7b103d2482ef7d1ee4a75f737b11c8a34f468a05260399a38d5e9bf2144",
   "book.md": "6dc16851683705722b54274b24c080588c8c7f361ef57835d5d3ecc40103b38c"
  },
  "oz-14-glinda": {
@@ -99,8 +99,8 @@
   "docx/word/_rels/document.xml.rels": "b8ef2ab43ae0e80a09a79b4b3443ab8af2c8a4993cdc6d07504ed3d4eac53388",
   "docx/docProps/core.xml": "4b29e8fe2c43749ed3785db77abced2a1d7223a94f127a65813fb35ba67dd8d4",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "adcc85e0c70aa2d5b1bb9e58f47f38816e8f1e5411c5f2fe53855726f48d7b75",
-  "standalone.html": "c59cb30e399105551b2bdedf985a10d69dd79f01c897be2f537f0c51a91d7a9a",
+  "print.html": "3e73251d3e9f61508ca43881f5e37e37e44b156e7eff17d3520a93bd20f39e26",
+  "standalone.html": "72158bc9c821822db69ba50d7a82533b4ceacffd337ce3b34a9759ffa40ebc93",
   "book.md": "f26b0c95b963dad7ba4a707ba42fe21a6cfd00e679359206b046294943b71660"
  },
  "salt-road-book-one": {
@@ -112,8 +112,8 @@
   "docx/word/_rels/document.xml.rels": "ba9810677cb9db1dd594990cb6b41747a001cb07f64e33ff8ab8c307d0041b59",
   "docx/docProps/core.xml": "4c95b52bbbf8f49cb1558fff677efe3c450b7b1e994f1b79a5e9a5dea547a50d",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "5b62dfdd6659500077e3609bcef06aff5aaa2b65ca5cf4f2a376eeac5bc46f5a",
-  "standalone.html": "4aecf912aa4ed8a2033b25201936e52ee9cdec72e47edc0d4cd0301b54147c6c",
+  "print.html": "f517cd8dbada37cb0e3826794a050faca79afc6b8e83c922449f35595ef63857",
+  "standalone.html": "be9cc430558a3d9bb8b020c2de8a99af3eced64a7c1566855683b61bdd2d4544",
   "book.md": "8e4560ada099147f2d2662955bebfbe84879135d52c9ea07bbeecd5fe1c53258"
  },
  "salt-road-standalone": {
@@ -125,8 +125,8 @@
   "docx/word/_rels/document.xml.rels": "b8ef2ab43ae0e80a09a79b4b3443ab8af2c8a4993cdc6d07504ed3d4eac53388",
   "docx/docProps/core.xml": "770373e8913c07acde7570ae21de07a28ecbbabc27b4159a87060da70636307f",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "781784adc3073149a6861544099f3394c7ff573554da87b210ebba83cacb7b11",
-  "standalone.html": "c01d5f3fb1ba5052937f1dd556600a89f611006f3572d22573f0e44385e73b99",
+  "print.html": "0989a1b1399e60bac1f1f8a6d281c501e340f226d0a0b2c9e07ddce6474a6159",
+  "standalone.html": "8c01605b5aab10a775cdb0b4d71d342b19a267fb5e0f8720c6a29bbe26156a28",
   "book.md": "787d7356b2addeb50c47ca2d89d84a1e8af2894445486424381c3a170094d2c0"
  },
  "valois-02-chicot": {

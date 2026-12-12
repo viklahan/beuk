@@ -40,7 +40,7 @@ export const EPUB_SUPPLIED: readonly string[] = ['state', 'toast', 'samplePicsRe
 
 export const EPUB_CLOSURE: readonly string[] = [
   '$', 'A11Y_CONFORMS_VALUE', 'APPLE_DISPLAY_OPTIONS', 'ARC_META_PROPERTY', 'ARC_OPF_PREFIX', 'ARC_PUBLIC_ID_RE', 'AUTO_TYPES', 'BACKDROP_STRENGTHS', 'BODY_FONTS',
-  'BOOK_ACCENT_TARGETS', 'CC_LICENCES', 'CHAPTER_TITLE_EM', 'CM_ELEMENTS', 'COLOUR_DARK_SURFACES', 'COLOUR_MIN_LARGE',
+  'BOOK_ACCENT_TARGETS', 'CC_LICENCES', 'CHAPTER_TITLE_EM', 'CM_ELEMENTS', 'COLOUR_DARK_SURFACES', 'COLOUR_KICKER_FADE', 'COLOUR_KICKER_TARGETS', 'COLOUR_MIN_LARGE',
   'COLOUR_MIN_TEXT', 'COLOUR_PAGE', 'COLOUR_TEXT', 'CONTAINER_BREAK_RE', 'CONTAINER_CLOSE_RE',
   'CONTAINER_KINDS', 'CONTAINER_NOTEDEF_RE', 'CONTAINER_OPEN_RE', 'COVER_BG_TYPES', 'COVER_FONTS',
   'COVER_LAYOUTS', 'COVER_TEXTURES', 'COVER_ZOOM_MAX', 'CP_FICTION', 'CP_NO_PART', 'DISPLAY_FONTS', 'EPUB_DETECTED_PROPS',
@@ -58,7 +58,7 @@ export const EPUB_CLOSURE: readonly string[] = [
   'a11ySummaryDefault', 'a11ySummaryText', 'acrossSetsBackdropAside', 'altSaid', 'applyLeadIn', 'auditAccessibility', 'backdropImage',
   'backdropInEffect', 'backdropLayerHtml', 'bodyFaceOf', 'bookColour', 'bookColourNormalize', 'bookColourRules',
   'bookDirAttr', 'bookHasWholePlate', 'bookLang', 'bookLeading', 'bookScripts', 'bufToBase64', 'buildBookCss', 'buildEpubBlob',
-  'chapterOpeningHtml', 'clampNum', 'colourContrast', 'colourForDark', 'colourHex', 'colourLum',
+  'chapterOpeningHtml', 'clampNum', 'colourContrast', 'colourForDark', 'colourKickerOnPage', 'colourKickerRatio', 'colourKickerShade', 'colourHex', 'colourLum',
   'columnsHanging', 'composeBookCss', 'containerIndent', 'containerKind', 'containerPassThrough', 'containerStanzas',
   'contentBlocksToHtml', 'copyrightPageParas', 'copyrightRightsParas', 'countWords', 'countWordsFresh',
   'countWordsClean', 'countWordsRaw', 'countWordsShort', 'defaultCoverRecipe', 'defaultHeaderDesign',

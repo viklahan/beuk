@@ -21331,6 +21331,41 @@
         }
         return "#ffffff";
       }
+      /* The three small accent lines (the chapter number, a part's and a
+         box set volume's kicker) are set at 0.78 to 0.8em and faded to
+         COLOUR_KICKER_FADE, so they are small text: the accent's own 3:1
+         is not enough for them. They wear a derived shade of the accent
+         that reaches 4.5:1 AS RENDERED (the fade blended onto the page).
+         Titles, rules, ornaments and the drop cap keep the writer's
+         colour exactly; the stored choice never changes. */
+      const COLOUR_KICKER_TARGETS = [".chapter-number", ".part-kicker", ".vol-kicker"];
+      const COLOUR_KICKER_FADE = 0.75;
+      /* The contrast of the faded small line on its ground: the blend measured exactly and rounded to the 8-bit
+         colour a screen or a print shows, whichever is lower (a pass by rounding luck is not a pass). */
+      function colourKickerRatio(fg, bg) {
+        const f = [1, 3, 5].map((i) => parseInt(fg.slice(i, i + 2), 16)), b = [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16));
+        const mix = f.map((v, k) => v * COLOUR_KICKER_FADE + b[k] * (1 - COLOUR_KICKER_FADE));
+        const lumOf = (c) => {
+          const l = c.map((v) => v / 255).map((x) => (x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)));
+          return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+        };
+        const lb = colourLum(bg);
+        const of = (c) => { const lc = lumOf(c); return (Math.max(lc, lb) + 0.05) / (Math.min(lc, lb) + 0.05); };
+        return Math.min(of(mix), of(mix.map(Math.round)));
+      }
+      /* Per cent of the way from the accent to `toward` ("#000000" or "#ffffff"), in 1% steps, until the faded
+         kicker reaches 4.5:1 on every ground; the accent itself when it already does. */
+      function colourKickerShade(hex, grounds, toward) {
+        const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+        const end = toward === "#ffffff" ? 255 : 0;
+        for (let k = 0; k <= 100; k++) {
+          const h = "#" + rgb.map((v) => Math.round(v + (end - v) * k / 100).toString(16).padStart(2, "0")).join("");
+          if (grounds.every((g) => colourKickerRatio(h, g) >= COLOUR_MIN_TEXT)) return h;
+        }
+        return toward;
+      }
+      /* The accent as the small lines show it on a page (white or the tint): darkened. */
+      const colourKickerOnPage = (hex, page) => colourKickerShade(hex, [page || COLOUR_PAGE], "#000000");
       function bookColourNormalize(c) {
         const o = c && typeof c === "object" ? c : {};
         let tint = colourHex(o.tint), accent = colourHex(o.accent);
@@ -21354,6 +21389,9 @@
         if (c.accent) {
           out.push(BOOK_ACCENT_TARGETS.map((x) => S + x).join(", ") + " { color: " + c.accent + "; }");
           out.push(S + ".ch-ornate_framed { border-color: " + c.accent + "; }");
+          /* The small accent lines wear a derived shade (4.5:1 as rendered); everything else keeps the accent. */
+          const kick = colourKickerOnPage(c.accent, c.tint);
+          if (kick !== c.accent) out.push(COLOUR_KICKER_TARGETS.map((x) => S + x).join(", ") + " { color: " + kick + "; }");
           /* On a dark studio surface, a shade that stays readable there. */
           COLOUR_DARK_SURFACES.forEach((d) => {
             if (d.scope !== scope) return;
@@ -21361,6 +21399,11 @@
             if (lit === c.accent) return;
             out.push(BOOK_ACCENT_TARGETS.map((x) => d.on + S + x).join(", ") + " { color: " + lit + "; }");
             out.push(d.on + S + ".ch-ornate_framed { border-color: " + lit + "; }");
+          });
+          /* ...and the small lines their own, lightened to 4.5:1 there (always stated: it must beat the page shade above). */
+          COLOUR_DARK_SURFACES.forEach((d) => {
+            if (d.scope !== scope) return;
+            out.push(COLOUR_KICKER_TARGETS.map((x) => d.on + S + x).join(", ") + " { color: " + colourKickerShade(c.accent, d.bgs, "#ffffff") + "; }");
           });
         }
         /* BEUK:dropcapcolour — after the accent, so the drop cap wears its own. On a
@@ -21391,6 +21434,8 @@
         const dc = bookColour().printBlack ? "" : bookColour().dropCap || "";
         if (dc && parts.length && parts.every((x) => x === ".dropcap")) return dc;
         if (!acc) return PRINT_INK;
+        /* The small accent lines print in their derived shade, faded as the book says, on the white paper. */
+        if (parts.length && parts.every((x) => COLOUR_KICKER_TARGETS.indexOf(x) !== -1)) return colourKickerOnPage(acc, PRINT_PAGE);
         return parts.length && parts.every((x) => BOOK_ACCENT_TARGETS.indexOf(x) !== -1) ? acc : PRINT_INK;
       };
       const printOrnamentInk = () => printAccent() || PRINT_INK;
@@ -87277,8 +87322,15 @@
               COLOUR_ACCENTS.forEach((a) => {
                 state.bookColour = { accent: a.hex, tint: "" };
                 COLOUR_DARK_SURFACES.forEach((d) => {
-                  const line = buildBookCss(d.scope).split("\n").find((l) => l.indexOf(d.on + d.scope + " .chapter-number, ") === 0) || "";
+                  const css = buildBookCss(d.scope);
+                  /* the accent's own dark-surface rule (the one that names the titles), not the small lines' rule after it */
+                  const line = css.split("\n").find((l) => l.indexOf(d.on + d.scope + " .chapter-number, " + d.on + d.scope + " .chapter-title, ") === 0) || "";
                   const m = /\{ color: (#[0-9a-f]{6}); \}$/.exec(line);
+                  /* the small lines (chapter number, part and volume kickers): their own shade, 4.5:1 once faded to .75 */
+                  const kl = css.split("\n").find((l) => l.indexOf(d.on + d.scope + " .chapter-number, " + d.on + d.scope + " .part-kicker, " + d.on + d.scope + " .vol-kicker { color: ") === 0) || "";
+                  const km = /\{ color: (#[0-9a-f]{6}); \}$/.exec(kl);
+                  if (!km) bad.push(a.id + ": no small-line rule on " + d.on.trim());
+                  else d.bgs.forEach((b) => { const r = colourKickerRatio(km[1], b); if (r < COLOUR_MIN_TEXT) bad.push(a.id + " small lines " + km[1] + " at " + colourRatioText(r) + ":1 on " + b); });
                   const shown = m ? m[1] : a.hex;
                   if (m && (line.indexOf(d.on + d.scope + " .chapter-title, ") === -1 || line.indexOf(d.on + d.scope + " .dropcap, ") === -1 || line.indexOf(d.on + d.scope + " .scene-break, ") === -1)) bad.push(a.id + ": the dark-surface rule misses a target");
                   d.bgs.forEach((b) => { const r = colourContrast(shown, b); if (r < COLOUR_MIN_LARGE) bad.push(a.id + " shows " + shown + " at " + colourRatioText(r) + ":1 on " + b); });
