@@ -34097,10 +34097,10 @@
           marginColumn: scope ? marginColumnRules(root + ".lay-wide ", rtl) : [],
           headerRules: hd ? headerDesignRules(S, hd) : [],
           fineTuneRules: titleFineTuneRules(S, t, hd),
+          dropcapFaces: dropcapFacesOf(t), /* BEUK:dropcapheight */
           displayRules: displayFaceRules(S, t, hd, bodyFf),
           colourRules: bookColourRules(S, root, scope),
-          poemLooks: poemCssUse(state.sections, state.boxSetVolumes), /* BEUK:poemmode */
-          dropcapFaces: dropcapFacesOf(t) /* BEUK:dropcapheight */
+          poemLooks: poemCssUse(state.sections, state.boxSetVolumes) /* BEUK:poemmode */
         });
       }
 
