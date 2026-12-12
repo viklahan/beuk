@@ -1,6 +1,9 @@
 import * as Y from 'yjs';
+import type { Editor } from '@tiptap/core';
 import type { Mark, Node as PMNode } from '@tiptap/pm/model';
+import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state';
 import { ReplaceStep, type Step } from '@tiptap/pm/transform';
+import type { EditorView } from '@tiptap/pm/view';
 import { ySyncPluginKey, type ProsemirrorMapping } from '@tiptap/y-tiptap';
 
 /* The step writer (plan 2026-12-11 fork-binding-text-steps; spec 2026-12-11-fork-binding-text-steps-design.md).
@@ -13,8 +16,8 @@ import { ySyncPluginKey, type ProsemirrorMapping } from '@tiptap/y-tiptap';
 
    The seam it is built for: the binding instance's `_prosemirrorChanged`, wrapped at runtime (as revision/ride.ts
    does), calling `writeTextSteps` inside the binding's own `ySyncPluginKey` transaction and then the original, whose
-   updateYFragment should then find nothing to write. Nothing in y-tiptap is edited. Not installed yet: until the wrap
-   exists, only the tests call this.
+   updateYFragment should then find nothing to write. Nothing in y-tiptap is edited. Installed on every chapter editor
+   (createChapterEditor, under the anchor ride), behind STEP_WRITER (off by default; the gate turns it on).
 
    Only text-only batches are written here (every step a closed text replace inside one textblock, exactly y-tiptap's
    own isTextReplacement). Structural batches (block replaces, open slices, ReplaceAroundSteps, mark steps) stay on
@@ -247,4 +250,137 @@ export function writeTextSteps(ydoc: Y.Doc, frag: Y.XmlFragment, mapping: Prosem
   for (const t of touched.values()) if (!holdsBlock(t.el, nodeAt(end, t.path)!)) return 'unverified';
   for (const t of touched.values()) refreshBelowTop(mapping, t, end);
   return held ? 'translated' : 'fresh';
+}
+
+/* The install (plan Task 4). The flag, the batch of this editor's own steps since Yjs last held its page, and the wrap
+   of the binding instance's _prosemirrorChanged. The anchor ride (revision/ride.ts) is installed after it, so it wraps
+   the writer: the ride reads the anchors, calls the writer, which writes the steps and calls y-tiptap's own write, all
+   in the plugin view's one doc.transact(…, ySyncPluginKey) (ySyncPlugin.ts:168-171), so the text, the ride's anchors
+   and the undo capture travel as one transaction, one update, one stack item. */
+
+/** The default: off until the gate (Task 7). */
+export const STEP_WRITER = false;
+let override: boolean | null = null;
+
+/** Whether the writer writes: the tests' override if set, else STEP_WRITER. Read per call. */
+export function stepWriterOn(): boolean {
+  return override ?? STEP_WRITER;
+}
+
+/** The tests' override (null: none). Returns the previous one, for the test to put back. */
+export function setStepWriterForTests(on: boolean | null): boolean | null {
+  const was = override;
+  override = on;
+  return was;
+}
+
+/** Each outcome of the wrap, counted; `repairs`: y-tiptap's own pass wrote something after a `translated` or `fresh`
+ *  write (it should find nothing to write). An `unverified` followed by that pass's write is expected, not a repair. */
+export type StepWriterStats = { translated: number; fresh: number; structural: number; unexpected: number; unverified: number; repairs: number };
+export const stepWriterStats: StepWriterStats = { translated: 0, fresh: 0, structural: 0, unexpected: 0, unverified: 0, repairs: 0 };
+export function resetStepWriterStats(): void {
+  for (const k of Object.keys(stepWriterStats) as (keyof StepWriterStats)[]) stepWriterStats[k] = 0;
+}
+
+type Binding = {
+  doc: Y.Doc;
+  type: Y.XmlFragment;
+  mapping: ProsemirrorMapping;
+  prosemirrorView: EditorView | null;
+  syncedDoc: PMNode | null;
+  readonly projectionError: Error | null;
+  _prosemirrorChanged: (doc: PMNode, plan?: unknown) => void;
+};
+type SyncState = { binding?: Binding; snapshot?: unknown; prevSnapshot?: unknown };
+
+const batchKey = new PluginKey<StepBatch>('beukStepWriter');
+/** Bindings the writer is installed on: other editors keep no batch. */
+const installed = new WeakSet<object>();
+/** Batches written (Yjs holds their end): the next local step starts a new batch. */
+const consumed = new WeakSet<StepBatch>();
+
+const syncOf = (state: EditorState): SyncState | undefined => ySyncPluginKey.getState(state) as SyncState | undefined;
+const emptyBatch = (doc: PMNode): StepBatch => ({ start: doc, steps: [], docs: [], end: doc, broken: false });
+
+/** This editor's own steps since Yjs last held its page (the same shape as the ride's anchorRidePlugin). Reset by any
+ *  transaction from Yjs (isChangeOrigin: another tab, an undo, the first render), by the wrap once it has written them,
+ *  and while the flag is off (nothing accumulates). A transaction that does not start where the batch ends breaks it:
+ *  the wrap then writes nothing from it. */
+export function stepWriterPlugin(): Plugin<StepBatch> {
+  return new Plugin<StepBatch>({
+    key: batchKey,
+    state: {
+      init: (_config, state) => emptyBatch(state.doc),
+      apply(tr, prev, old, state) {
+        const change = tr.getMeta(ySyncPluginKey) as { isChangeOrigin?: boolean } | undefined;
+        if (change?.isChangeOrigin) return emptyBatch(state.doc);
+        if (!stepWriterOn()) return prev.start === state.doc && !prev.steps.length ? prev : emptyBatch(state.doc);
+        if (!tr.docChanged) return prev;
+        // (the binding is one object for the editor's life; in the state being built its plugin's field is not set yet)
+        const b = syncOf(old)?.binding;
+        if (!b || !installed.has(b)) return prev;
+        const base = consumed.has(prev) ? emptyBatch(old.doc) : prev;
+        if (base.end !== tr.before) return base.broken ? base : { ...base, broken: true };
+        return { start: base.start, steps: [...base.steps, ...tr.steps], docs: [...base.docs, ...tr.docs], end: tr.doc, broken: base.broken };
+      },
+    },
+  });
+}
+
+/** What the open transaction has written so far: this client's next clock (an insert, a format, a new type each
+ *  advance it) and the lengths its delete set covers (a deletion adds to it as it happens; merged only at the end). */
+function writtenSoFar(ydoc: Y.Doc, ytr: Y.Transaction): string {
+  let deleted = 0;
+  ytr.deleteSet.clients.forEach((items) => {
+    for (const it of items) deleted += it.len;
+  });
+  return `${Y.getState(ydoc.store, ydoc.clientID)}/${deleted}`;
+}
+
+/** Wrap `editor`'s binding's _prosemirrorChanged so that a text-only batch is written from its own steps before
+ *  y-tiptap's own write runs (which should then find nothing to write). Returns the off: it restores y-tiptap's method
+ *  if the writer is still the outermost wrapper, otherwise makes the wrapper a pass-through. */
+export function installStepWriter(editor: Editor): () => void {
+  const binding = syncOf(editor.state)?.binding;
+  if (!binding) return () => undefined;
+  const original = binding._prosemirrorChanged;
+  let live = true;
+
+  const write = function (this: unknown, doc: PMNode, plan: unknown = null) {
+    const view = binding.prosemirrorView;
+    const batch = view ? batchKey.getState(view.state) : undefined;
+    const ytr = binding.doc._transaction;
+    // Only the plugin view's write: inside its doc.transact(…, ySyncPluginKey) with the addToHistory meta set
+    // (ySyncPlugin.ts:168-171). y-tiptap's re-render call after a snapshot restore (ySyncPlugin.ts:122) comes with no
+    // transaction open, or inside the one the ride opens for it: no meta either way, and the writer stands aside.
+    if (!live || !stepWriterOn() || !view || !batch || consumed.has(batch) || !batch.steps.length || !ytr || ytr.origin !== ySyncPluginKey || !ytr.meta.has('addToHistory')) {
+      original.call(binding, doc, plan);
+      return;
+    }
+    // joins the open transaction (Y.transact runs inside an open one): one origin, one meta, one update
+    binding.doc.transact((t) => {
+      const sync = syncOf(view.state);
+      if (binding.projectionError !== null || sync?.snapshot != null || sync?.prevSnapshot != null) {
+        original.call(binding, doc, plan); // it returns early itself (ProsemirrorBinding.ts:396-402)
+        return;
+      }
+      const outcome: WriteOutcome = plan != null ? 'structural' : batch.end !== doc ? 'unexpected' : writeTextSteps(binding.doc, binding.type, binding.mapping, batch);
+      stepWriterStats[outcome]++;
+      const before = writtenSoFar(binding.doc, t);
+      original.call(binding, doc, plan);
+      if ((outcome === 'translated' || outcome === 'fresh') && writtenSoFar(binding.doc, t) !== before) stepWriterStats.repairs++;
+      if (binding.syncedDoc === doc) consumed.add(batch);
+    }, ySyncPluginKey);
+  };
+
+  binding._prosemirrorChanged = write;
+  installed.add(binding);
+  // what this editor did before the writer was on is written already: its steps start here
+  const st = batchKey.getState(editor.state);
+  if (st) consumed.add(st);
+  return () => {
+    live = false;
+    installed.delete(binding);
+    if (binding._prosemirrorChanged === write) binding._prosemirrorChanged = original;
+  };
 }

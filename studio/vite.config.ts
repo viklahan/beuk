@@ -187,6 +187,8 @@ export default defineConfig({
   server: { fs: { allow: [here('.'), here('../src/book')] } },
   test: {
     globalSetup: ['test/global-setup.ts'],
+    /* BEUK_STEP_WRITER=1 runs any suite with the step writer on (=0 off) before its default changes. */
+    setupFiles: ['test/setup-step-writer.ts'],
     /* Tests import src/book/studio/closure.ts (1.0's t() beside ours, the
        extraction's failures). Its `typescript` import resolves from the
        repo root, which the studio does not install: use the studio's. */

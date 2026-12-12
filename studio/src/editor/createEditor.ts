@@ -8,6 +8,7 @@ import { attachEditorExtras } from './extras';
 import { holdPositionMigrations, wrapUndoInTransaction } from './positionMigrations';
 import { CaretKeeper, type KeeperResult } from './caretKeeper';
 import { installAnchorRide } from '../revision/ride';
+import { installStepWriter } from './stepWriter';
 import type { RescueReport } from './rescueEditor';
 
 export { positionMigrationStore } from './positionMigrations';
@@ -65,6 +66,9 @@ export function createChapterEditor(o: ChapterEditorOptions): Editor {
   });
   wrapUndoInTransaction(editor, held);
   editor.on('destroy', held.release);
+  // the step writer (editor/stepWriter.ts, behind STEP_WRITER): a text-only change written to Yjs from its own steps;
+  // installed before the ride, so the ride wraps it; off again on destroy
+  editor.on('destroy', installStepWriter(editor));
   // BEUK:suggest — suggestions' anchors re-pointed in the binding's own write of each of this editor's changes
   // (revision/ride.ts); off again on destroy
   editor.on('destroy', installAnchorRide(editor));

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import {
@@ -6,14 +6,29 @@ import {
   initProseMirrorDoc,
   relativePositionToAbsolutePosition,
   updateYFragment,
+  ySyncPluginKey,
+  type ProsemirrorBinding,
   type ProsemirrorMapping,
 } from '@tiptap/y-tiptap';
-import { EditorState, type Transaction } from '@tiptap/pm/state';
+import type { Editor } from '@tiptap/core';
+import { EditorState, TextSelection, type Transaction } from '@tiptap/pm/state';
 import { Schema, type Node as PMNode } from '@tiptap/pm/model';
 import { Mapping, ReplaceStep } from '@tiptap/pm/transform';
 import { bookSchema, fragmentText, toDoc, toText } from '@book/editor/index.js';
-import { isTextStep, writeTextSteps, type StepBatch, type WriteOutcome } from '../src/editor/stepWriter';
-import { charIds, identityBetween, ytiptapKind } from './step-writer-harness';
+import {
+  STEP_WRITER,
+  isTextStep,
+  resetStepWriterStats,
+  setStepWriterForTests,
+  stepWriterStats,
+  writeTextSteps,
+  type StepBatch,
+  type WriteOutcome,
+} from '../src/editor/stepWriter';
+import { undoManager } from '../src/editor/insert';
+import { charIds, dragDrop, identityBetween, identityOf, ytiptapKind } from './step-writer-harness';
+import { cleanupChapters, mountChapter, posOf, press, tick, type } from './suggest-harness';
+import { stubLayout } from './caret-pair';
 
 /* The step writer as a pure function (plan 2026-12-11 fork-binding-text-steps, Task 2): no editor. A chapter is put in
    Yjs the way the studio's writers put it there (y-prosemirror), read back the way the binding reads it
@@ -582,5 +597,213 @@ describe('writeTextSteps', () => {
       });
     expect(kinds.text, 'text steps seen').toBeGreaterThan(15);
     expect(kinds.structural, 'structural steps seen (mark, block replace, setNodeMarkup)').toBeGreaterThanOrEqual(3);
+  });
+});
+
+/* Task 4: the writer installed at the runtime seam (createChapterEditor: under the anchor ride), behind STEP_WRITER.
+   Each test here turns it on for itself (setStepWriterForTests) and puts back what it found. */
+describe('the step writer installed: through the editor, behind STEP_WRITER', () => {
+  const ZERO = { translated: 0, fresh: 0, structural: 0, unexpected: 0, unverified: 0, repairs: 0 };
+  const bindingOf = (ed: Editor) => (ySyncPluginKey.getState(ed.state) as { binding: ProsemirrorBinding }).binding;
+  const caret = (ed: Editor, p: number) => ed.view.dispatch(ed.state.tr.setSelection(TextSelection.create(ed.state.doc, p)));
+  let was: boolean | null = null;
+  beforeAll(stubLayout);
+  beforeEach(() => {
+    was = setStepWriterForTests(true);
+    resetStepWriterStats();
+  });
+  afterEach(() => {
+    setStepWriterForTests(was);
+    cleanupChapters();
+  });
+
+  it('the flag is off by default (Task 7 turns it on after the gate)', () => {
+    expect(STEP_WRITER).toBe(false);
+  });
+
+  it('flag off: typing goes the old way, the writer counts nothing', async () => {
+    setStepWriterForTests(false);
+    const c = mountChapter('Alpha omega and more.');
+    await tick();
+    caret(c.ed, posOf(c.ed, 'omega'));
+    await type(c.ed, 'said ');
+    expect(c.ed.state.doc.textContent).toBe('Alpha said omega and more.');
+    expect(fragmentText(c.frag)).toBe('Alpha said omega and more.');
+    expect(stepWriterStats).toEqual(ZERO);
+  });
+
+  it('one keystroke: one update on the body doc, origin ySyncPluginKey, translated, no repair', async () => {
+    const c = mountChapter('Alpha omega and more.');
+    await tick();
+    const updates: unknown[] = [];
+    c.body.on('update', (_u: Uint8Array, origin: unknown) => void updates.push(origin));
+    c.ed.view.dispatch(c.ed.state.tr.insertText('Z', posOf(c.ed, 'omega')));
+    await tick();
+    expect(updates).toEqual([ySyncPluginKey]);
+    expect(stepWriterStats).toEqual({ translated: 1, fresh: 0, structural: 0, unexpected: 0, unverified: 0, repairs: 0 });
+  });
+
+  it('typing, Backspace, Enter, an inline paste, a drag in a list item and a quote line through the editor: strict identity, no repair', async () => {
+    const strict = (label: string, r: { lost: number; misplaced: string[] }) => expect({ lost: r.lost, misplaced: r.misplaced }, label).toEqual({ lost: 0, misplaced: [] });
+    {
+      const c = mountChapter('C said. D');
+      await tick();
+      caret(c.ed, posOf(c.ed, 'said'));
+      strict('typing', await identityOf(c.ed, c.frag, () => type(c.ed, 'said. ')));
+      expect(fragmentText(c.frag)).toBe('C said. said. D');
+    }
+    {
+      const c = mountChapter('Hello said. world said.');
+      await tick();
+      caret(c.ed, posOf(c.ed, ' world'));
+      strict('Backspace', await identityOf(c.ed, c.frag, () => press(c.ed, 'Backspace')));
+      expect(fragmentText(c.frag)).toBe('Hello said world said.');
+    }
+    {
+      const c = mountChapter('Alpha said. omega said.\n\nNext.');
+      await tick();
+      caret(c.ed, posOf(c.ed, 'omega'));
+      // Beuk's Enter types "\n" in the paragraph (a text step); two make a blank line, which splits the block once the
+      // caret leaves it (the normaliser: a structural change, on y-tiptap's own path)
+      strict('Enter', await identityOf(c.ed, c.frag, () => void c.ed.commands.keyboardShortcut('Enter')));
+      expect(c.ed.state.doc.child(0).textContent).toBe('Alpha said. \nomega said.');
+      strict('Enter, Enter, the caret out', await identityOf(c.ed, c.frag, async () => {
+        c.ed.commands.keyboardShortcut('Enter');
+        await tick();
+        c.ed.view.dispatch(c.ed.state.tr.setSelection(TextSelection.atEnd(c.ed.state.doc)));
+      }));
+      expect(c.ed.state.doc.childCount).toBe(3);
+      expect(fragmentText(c.frag)).toBe('Alpha said. \n\nomega said.\n\nNext.');
+    }
+    {
+      const c = mountChapter('C said. D');
+      await tick();
+      caret(c.ed, posOf(c.ed, 'said'));
+      // the editor's own paste path (jsdom has no ClipboardEvent: a plain paste event stands in)
+      strict('an inline paste', await identityOf(c.ed, c.frag, () => expect(c.ed.view.pasteText('said. ', new Event('paste') as ClipboardEvent), 'pasted').toBe(true)));
+      expect(fragmentText(c.frag)).toBe('C said. said. D');
+    }
+    for (const [where, md] of [
+      ['a list item', '- A said. B said. C\n- other'],
+      ['a quote line', '> A said. B said. C\n> other'],
+    ] as const) {
+      const c = mountChapter(md);
+      await tick();
+      const b0 = posOf(c.ed, 'B said');
+      const r = await identityOf(c.ed, c.frag, () => dragDrop(c.ed, b0, posOf(c.ed, 'C'), posOf(c.ed, 'A said')));
+      strict(`a drag in ${where}`, r);
+      expect(c.ed.state.doc.child(0).child(0).textContent, where).toBe('B said. A said. C');
+      expect(fragmentText(c.frag), where).toBe(c.text());
+    }
+    // translated: typing (6), Backspace, Enter (2), the paste, the two drags; structural: the split (y-tiptap's path)
+    expect(stepWriterStats, 'no fresh, no refusal, no fault, no repair').toEqual({ ...ZERO, translated: 12, structural: 1 });
+  });
+
+  it('a mixed dispatch: the writer stands aside (structural), the text as the flag-off editor has it', async () => {
+    const run = async (on: boolean) => {
+      setStepWriterForTests(on);
+      resetStepWriterStats();
+      const c = mountChapter('She {trk:wide|said it} and she said it.');
+      await tick();
+      c.ed.view.dispatch(c.ed.state.tr.insertText('{', posOf(c.ed, 'said', 2)));
+      await tick();
+      return { text: c.text(), yjs: fragmentText(c.frag), stats: { ...stepWriterStats } };
+    };
+    const off = await run(false);
+    const on = await run(true);
+    expect(off.stats).toEqual(ZERO);
+    expect(on.stats).toEqual({ ...ZERO, structural: 1 });
+    expect(on.text).toBe(off.text);
+    expect(on.yjs).toBe(off.yjs);
+  });
+
+  it('remote then local in one paragraph (Review Focus 5)', async () => {
+    const seed = new Y.Doc();
+    prosemirrorToYXmlFragment(toDoc('Alpha omega and more.\n\nSecond para.'), seed.getXmlFragment('body'));
+    const copy = () => {
+      const d = new Y.Doc();
+      Y.applyUpdate(d, Y.encodeStateAsUpdate(seed));
+      return d;
+    };
+    const t1 = mountChapter('', { body: copy() });
+    const t2 = mountChapter('', { body: copy() });
+    await tick();
+    const outOf = (d: Y.Doc) => {
+      const out: Uint8Array[] = [];
+      d.on('update', (u: Uint8Array, origin: unknown) => void (origin !== 'remote' && out.push(u)));
+      return out;
+    };
+    const from1 = outOf(t1.body);
+    const from2 = outOf(t2.body);
+    t2.ed.view.dispatch(t2.ed.state.tr.insertText('X', posOf(t2.ed, 'omega')));
+    await tick();
+    expect(from2).toHaveLength(1);
+    // tab 2's change reaches tab 1, and tab 1 types in the same paragraph at once (no turn between)
+    for (const u of from2.splice(0)) Y.applyUpdate(t1.body, u, 'remote');
+    t1.ed.view.dispatch(t1.ed.state.tr.insertText('Y', posOf(t1.ed, 'more')));
+    await tick();
+    for (const u of from1.splice(0)) Y.applyUpdate(t2.body, u, 'remote');
+    await tick();
+    expect(stepWriterStats.translated).toBeGreaterThanOrEqual(1);
+    expect({ ...stepWriterStats, translated: 0 }).toEqual(ZERO);
+    expect(fragmentText(t1.frag)).toBe('Alpha Xomega and Ymore.\n\nSecond para.');
+    expect(fragmentText(t2.frag)).toBe(fragmentText(t1.frag));
+  });
+
+  it("y-tiptap's re-render call (ySyncPlugin.ts:122: not inside the plugin view's write, no addToHistory meta): the original only", async () => {
+    const c = mountChapter('Alpha omega and more.');
+    await tick();
+    const b = bindingOf(c.ed);
+    // a local change the binding has not written (its mutex held, as during a render): the batch holds its steps
+    b.mux(() => c.ed.view.dispatch(c.ed.state.tr.insertText('Z', posOf(c.ed, 'omega'))));
+    expect(fragmentText(c.frag)).toBe('Alpha omega and more.');
+    // ySyncPlugin.ts:122 calls it bare (the ride, which has steps too, opens its own transaction around it)
+    b._prosemirrorChanged(c.ed.state.doc);
+    expect(stepWriterStats).toEqual(ZERO);
+    expect(fragmentText(c.frag), "the original's write").toBe('Alpha Zomega and more.');
+  });
+
+  it("a snapshot shown or a projection error: the original only (it returns early itself), nothing written", async () => {
+    const c = mountChapter('Alpha omega and more.');
+    await tick();
+    const b = bindingOf(c.ed);
+    b.mux(() => c.ed.view.dispatch(c.ed.state.tr.insertText('Z', posOf(c.ed, 'omega'))));
+    /** The call as the plugin view makes it (ySyncPlugin.ts:168-171). */
+    const viewWrite = () =>
+      c.body.transact((tr) => {
+        tr.meta.set('addToHistory', true);
+        b._prosemirrorChanged(c.ed.state.doc, null);
+      }, ySyncPluginKey);
+    const internals = b as unknown as { _projectionError: Error | null };
+    internals._projectionError = new Error('a projection error (test)');
+    let at = Y.snapshot(c.body);
+    viewWrite();
+    expect(Y.equalSnapshots(at, Y.snapshot(c.body)), 'projection error: nothing written').toBe(true);
+    internals._projectionError = null;
+    // a snapshot shown: y-tiptap renders it on a timer, which the destroy below makes a no-op (binding.prosemirrorView null)
+    c.ed.view.dispatch(c.ed.state.tr.setMeta(ySyncPluginKey, { snapshot: Y.snapshot(c.body), prevSnapshot: Y.snapshot(c.body) }));
+    at = Y.snapshot(c.body);
+    viewWrite();
+    expect(Y.equalSnapshots(at, Y.snapshot(c.body)), 'snapshot: nothing written').toBe(true);
+    expect(stepWriterStats).toEqual(ZERO);
+    c.ed.destroy();
+  });
+
+  it('one undo after a keystroke undoes exactly that keystroke (the write joins the binding\'s transaction: one stack item)', async () => {
+    const c = mountChapter('Alpha omega and more.');
+    await tick();
+    c.ed.view.dispatch(c.ed.state.tr.insertText('X', posOf(c.ed, 'Alpha')));
+    await tick();
+    undoManager(c.ed)!.stopCapturing();
+    c.ed.view.dispatch(c.ed.state.tr.insertText('Z', posOf(c.ed, 'omega')));
+    await tick();
+    expect(stepWriterStats).toEqual({ ...ZERO, translated: 2 });
+    c.ed.commands.undo();
+    await tick();
+    expect(c.ed.state.doc.textContent).toBe('XAlpha omega and more.');
+    expect(fragmentText(c.frag)).toBe('XAlpha omega and more.');
+    c.ed.commands.undo();
+    await tick();
+    expect(fragmentText(c.frag)).toBe('Alpha omega and more.');
   });
 });

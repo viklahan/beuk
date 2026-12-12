@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 import * as Y from 'yjs';
 import { initProseMirrorDoc, ySyncPluginKey, type ProsemirrorBinding } from '@tiptap/y-tiptap';
 import type { Editor } from '@tiptap/core';
@@ -29,6 +29,7 @@ import { stubLayout } from './caret-pair';
 import { SUGGEST_MODE_AVAILABLE, suggestModeAvailable } from '../src/revision/state';
 import { cleanupChapters, mountChapter, posOf, press, tick, type, type Chapter } from './suggest-harness';
 import { holeOnly } from './step-writer-harness';
+import { setStepWriterForTests } from '../src/editor/stepWriter';
 
 // the first placing's search, counted (Task 4: it runs only for a record flagged `place: 'search'` with no anchor
 // entry); every caller gets the real one
@@ -808,6 +809,16 @@ describe('ride.rc8-sentence-drag: the A line dragged past the suggested B line (
   });
 });
 
+/** For a test whose premise is the drift itself (dragA moves the suggestion's anchors onto the A line's words): run it
+ *  on y-tiptap's diff path, the step writer off whatever the default. With the writer on, the drag keeps the B line's
+ *  items under its words, the anchors stay right and the ride writes nothing (OBSERVED 2026-12-11, BEUK_STEP_WRITER=1:
+ *  ride.dark's entry unchanged after the drag and placed on its own words in both tabs; undo.caret's drag item carries
+ *  no entry). */
+const onDiffPath = () => {
+  const was = setStepWriterForTests(false);
+  onTestFinished(() => void setStepWriterForTests(was));
+};
+
 /* Property two-tab seed 954479277, shrunk: the suggestion's entry made in tab 1 has not reached tab 2 when tab 2 drags
    the A line past the suggested B line. Tab 2's ride re-points only the entries it holds; the binding keeps the
    paragraph's common end ("she said."), whose items, the entry's, now read the A line's words; tab 1 rides no change
@@ -826,11 +837,28 @@ describe('ride.concurrent-entry: tab 2 drags before the entry made in tab 1 reac
     await w.drain('the entry released');
     expect(w.t2.ed.state.doc.child(1).textContent).toBe(w.t1.ed.state.doc.child(1).textContent);
   };
-  // red until Task 4 (step writer): observed 2026-12-11, "the drag, tab 2’s message first, message #1 (2>1): tab 1, s on
-  // its own words (in " B: \"Stay here tonight,\" she said.A: \"Go home now,\" she said."): expected false to be true"
-  it.fails('after every message, neither tab draws or accepts it on the A line (y-tiptap\'s diff path: red until Task 4 (step writer))', async () => {
-    // only a check failing on tab 2's drag message counts (a failure in setup's drain, labelled "setup, …", does not)
-    await holeOnly(/^the drag, tab 2’s message first, message #\d+ \(2>1\): tab [12], s('s words| on its own words| gate| drawn| acceptable)/, run);
+  // y-tiptap's diff path (the step writer off, whatever the default): observed 2026-12-11, "the drag, tab 2’s message
+  // first, message #1 (2>1): tab 1, s on its own words (in " B: \"Stay here tonight,\" she said.A: \"Go home now,\" she
+  // said."): expected false to be true"
+  it.fails('after every message, neither tab draws or accepts it on the A line (y-tiptap\'s diff path, the step writer off)', async () => {
+    // only a check failing on tab 2's drag message counts (a failure in setup's drain, labelled "setup, …", does not;
+    // nor one setting the flag: it is set inside holeOnly)
+    await holeOnly(/^the drag, tab 2’s message first, message #\d+ \(2>1\): tab [12], s('s words| on its own words| gate| drawn| acceptable)/, async () => {
+      const was = setStepWriterForTests(false);
+      try {
+        await run();
+      } finally {
+        setStepWriterForTests(was);
+      }
+    });
+  });
+  it('step writer on: after every message, neither tab draws or accepts it on the A line', async () => {
+    const was = setStepWriterForTests(true);
+    try {
+      await run();
+    } finally {
+      setStepWriterForTests(was);
+    }
   });
 });
 
@@ -1060,6 +1088,7 @@ describe('ride.ime: an IME composing next to and over a suggestion (Review Focus
    right while an older build's tab, which has no ride, is the documented residue. */
 describe('ride.dark: installed on every chapter editor, Suggest mode held back or not', () => {
   it('with SUGGEST_MODE_AVAILABLE false, a drift is re-pointed in the same update as the text', async () => {
+    onDiffPath();
     expect(SUGGEST_MODE_AVAILABLE).toBe(false);
     expect(suggestModeAvailable()).toBe(false);
     const w = await twoTabs(OPT);
@@ -1766,6 +1795,7 @@ describe('undo: undo and redo put a suggestion back on the words they bring back
     ],
   ];
   it.each(caretOps)('undo.caret, %s: undo and redo put the caret where the bare call puts it (a suggestion elsewhere)', async (_n, op) => {
+    if (_n === 'drag') onDiffPath(); // the item must carry an entry: the drag must move the anchors
     const w = await twoTabs(OPT);
     await w.suggest('s', w.t1, nth(w.t1.ed, 'said', 1), nth(w.t1.ed, 'said', 1, 4), onB);
     const plain = mountChapter(OPT);

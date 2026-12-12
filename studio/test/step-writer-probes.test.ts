@@ -2,6 +2,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { cleanupChapters, mountChapter, posOf, tick } from './suggest-harness';
 import { stubLayout } from './caret-pair';
 import { dragDrop, holeOnly, identityOf } from './step-writer-harness';
+import { setStepWriterForTests } from '../src/editor/stepWriter';
 
 /* Step writer, phase 0 (plan 2026-12-11 fork-binding-text-steps, Task 1): the hole, made visible before anything is
    built. y-tiptap 3.0.10 writes a text-only transaction as a start/end diff of the paragraph, so a character typed or
@@ -13,18 +14,40 @@ beforeAll(stubLayout);
 afterEach(cleanupChapters);
 
 describe('step-writer probes: identity through an edit', () => {
-  // red until Task 4 (step writer): y-tiptap's diff path writes the typed "said. " after the old one (observed 2026-12-11:
-  // s@3 own 9, a@4 own 10, i@5 own 11, d@6 own 12, .@7 own 13, " "@8 own 14)
-  it.fails('probe.typed-duplicate: "said. " typed just before "said." in "C said. D" (y-tiptap\'s diff path: red until Task 4 (step writer))', async () => {
+  const typedDuplicate = async () => {
+    const c = mountChapter('C said. D');
+    await tick();
+    const at = posOf(c.ed, 'said');
+    const r = await identityOf(c.ed, c.frag, () => c.ed.view.dispatch(c.ed.state.tr.insertText('said. ', at)));
+    expect(c.ed.state.doc.textContent).toBe('C said. said. D');
+    expect(r.dispatches).toEqual([['text']]);
+    return r;
+  };
+
+  // y-tiptap's diff path (the step writer off, whatever the default): it writes the typed "said. " after the old one
+  // (observed 2026-12-11: s@3 own 9, a@4 own 10, i@5 own 11, d@6 own 12, .@7 own 13, " "@8 own 14)
+  it.fails('probe.typed-duplicate: "said. " typed just before "said." in "C said. D" (y-tiptap\'s diff path, the step writer off)', async () => {
+    // the flag set inside holeOnly: an error there is not the hole, so it turns the pin red
     await holeOnly(/own (\d+|deleted)'.*to deeply equal \[\]/s, async () => {
-      const c = mountChapter('C said. D');
-      await tick();
-      const at = posOf(c.ed, 'said');
-      const r = await identityOf(c.ed, c.frag, () => c.ed.view.dispatch(c.ed.state.tr.insertText('said. ', at)));
-      expect(c.ed.state.doc.textContent).toBe('C said. said. D');
-      expect(r.dispatches).toEqual([['text']]);
-      expect(r.misplaced).toEqual([]); // the property
+      const was = setStepWriterForTests(false);
+      try {
+        const r = await typedDuplicate();
+        expect(r.misplaced).toEqual([]); // the property
+      } finally {
+        setStepWriterForTests(was);
+      }
     });
+  });
+
+  it('probe.typed-duplicate, step writer on: every old character keeps its own item on its own place', async () => {
+    const was = setStepWriterForTests(true);
+    try {
+      const r = await typedDuplicate();
+      expect(r.misplaced).toEqual([]); // the property
+      expect(r.lost).toBe(0);
+    } finally {
+      setStepWriterForTests(was);
+    }
   });
 
   // Phase 0 run (2026-12-11): the LEAD did not reproduce as a misplacement for this input; the mixed dispatch lost
