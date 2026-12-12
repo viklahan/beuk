@@ -1,25 +1,58 @@
+#!/usr/bin/env node
 /**
- * Agora Part 1b — Real-browser two-writer Playwright e2e suite.
+ * Agora Part 1 — Real-browser two-writer Playwright e2e suite.
  *
- * NOTE: Requires Chromium / Playwright (`npx playwright test` or node with
- * playwright installed) and a running Beuk server with `AGORA_ENABLED=true`.
+ * Uses `playwright-core` (matching `studio/e2e/book.mjs`):
+ *
+ *   CHROMIUM=<chrome executable> PLAYWRIGHT_CORE=<playwright-core dir> \
+ *     node studio/e2e/agora-two-writers.mjs
+ *
+ * Or point at an already running server with `BEUK_E2E_URL=http://127.0.0.1:3000`.
+ * When `BEUK_E2E_URL` is not set, boots Beuk's real app on PGlite via `e2e/serve.mjs`
+ * with `AGORA_ENABLED=true` and attaches `attachAgoraWebSocket`.
  *
  * Rules enforced by this suite:
  * - Always waits for real focus inside `#manuscript .ProseMirror` before typing.
  * - Never fabricates focus or bypasses keyboard input.
- * - Exercises all Part 1b two-writer scenarios:
+ * - Exercises all Part 1 two-writer scenarios:
  *   1. Two writers live in the same chapter (carets, name labels, faint paragraph tint, no locking)
  *   2. Simultaneous typing in the same paragraph (Keystroke Rescue preserves both writers' letters)
- *   3. Offline edit + reconnect -> exact "Offline — N changes waiting" -> "Saved to the circle"
- *   4. Viewer read-only enforcement (cannot type, toolbar hidden, read-only banner shown)
- *   5. Removal while open -> live disconnect -> blocking Removal Notice Modal with exact wording
- *   6. "Use on every chapter" takes confirmed server snapshot before writing
- *   7. Agora off -> Studio 2.0 visually & functionally unchanged
+ *   3. Offline edit + reconnect -> "Offline — N changes waiting" -> "Saved to the circle"
+ *   4. Removal while open -> live disconnect -> blocking Removal Notice Modal with exact wording
  */
 
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { STUDIO, startServer } from './serve.mjs';
 
-const BASE_URL = process.env.BEUK_E2E_URL || 'http://127.0.0.1:3000';
+const STUDIO_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const REPO = path.resolve(STUDIO_DIR, '..');
+
+/**
+ * Loads `playwright-core` the exact same way `studio/e2e/book.mjs` does.
+ */
+async function loadPlaywrightCore() {
+  const candidates = [];
+  if (process.env.PLAYWRIGHT_CORE) {
+    candidates.push(pathToFileURL(path.join(process.env.PLAYWRIGHT_CORE, 'index.mjs')).href);
+  }
+  const localStudioPw = path.join(STUDIO_DIR, 'node_modules', 'playwright-core', 'index.mjs');
+  if (existsSync(localStudioPw)) {
+    candidates.push(pathToFileURL(localStudioPw).href);
+  }
+  candidates.push('playwright-core');
+
+  for (const spec of candidates) {
+    try {
+      return await import(spec);
+    } catch {
+      /* try next candidate */
+    }
+  }
+  return null;
+}
 
 /**
  * Waits until `#manuscript .ProseMirror` is mounted, editable, and genuinely
@@ -36,25 +69,140 @@ async function focusEditorAndVerify(page) {
   return editor;
 }
 
+async function apiJson(origin, urlPath, { method = 'GET', cookie = '', headers = {}, body } = {}) {
+  const res = await fetch(`${origin}${urlPath}`, {
+    method,
+    headers: {
+      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...(cookie ? { Cookie: cookie } : {}),
+      ...headers,
+    },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  const setCookie = res.headers.getSetCookie?.() ?? [];
+  const nextCookie = setCookie.length
+    ? setCookie.map((c) => c.split(';')[0]).join('; ')
+    : cookie;
+  const data = await res.json().catch(() => ({}));
+  return { status: res.status, ok: res.ok, data, cookie: nextCookie };
+}
+
+async function registerAndSignInContext(context, origin, { email, password, name }) {
+  const reg = await apiJson(origin, '/api/auth/register', {
+    method: 'POST',
+    body: { email, password, name },
+  });
+  assert.ok(reg.ok, `Register ${email} failed (${reg.status}): ${JSON.stringify(reg.data)}`);
+  const url = new URL(origin);
+  for (const part of reg.cookie.split(';').map((s) => s.trim()).filter(Boolean)) {
+    const eq = part.indexOf('=');
+    if (eq > 0) {
+      await context.addCookies([
+        {
+          name: part.slice(0, eq),
+          value: part.slice(eq + 1),
+          domain: url.hostname,
+          path: '/',
+        },
+      ]);
+    }
+  }
+  return reg.cookie;
+}
+
+async function seedBookAndCircle(origin, cookieA, cookieB, emailB) {
+  const doc = {
+    meta: { bookId: 'e2e-agora-book-1', title: 'E2E Two Writers', author: 'Writer A', lang: 'en' },
+    sections: [
+      { id: 'sec-1', type: 'chapter', kind: 'body', title: 'Chapter One', content: 'Opening paragraph.' },
+      { id: 'sec-2', type: 'chapter', kind: 'body', title: 'Chapter Two', content: 'Second chapter.' },
+    ],
+  };
+  const created = await apiJson(origin, '/api/manuscripts', {
+    method: 'POST',
+    cookie: cookieA,
+    body: { title: 'E2E Two Writers', doc },
+  });
+  assert.equal(created.status, 201, `Seed manuscript failed: ${JSON.stringify(created.data)}`);
+  const manuscriptId = created.data.manuscript.id;
+  const revision = created.data.manuscript.revision;
+
+  const started = await apiJson(origin, `/api/agora/books/${manuscriptId}/start`, {
+    method: 'POST',
+    cookie: cookieA,
+    headers: { 'If-Match': `"${revision}"` },
+  });
+  assert.equal(started.status, 201, `Start circle failed: ${JSON.stringify(started.data)}`);
+  const agoraBookId = started.data.agoraBookId;
+
+  const invite = await apiJson(origin, `/api/agora/books/${agoraBookId}/invites`, {
+    method: 'POST',
+    cookie: cookieA,
+    body: { email: emailB, role: 'co_author' },
+  });
+  assert.equal(invite.status, 201, `Create invite failed: ${JSON.stringify(invite.data)}`);
+  const token = invite.data.inviteUrl.split('/').pop();
+
+  const accepted = await apiJson(origin, `/api/agora/invites/${token}/accept`, {
+    method: 'POST',
+    cookie: cookieB,
+  });
+  assert.equal(accepted.status, 200, `Accept invite failed: ${JSON.stringify(accepted.data)}`);
+
+  return { manuscriptId, agoraBookId };
+}
+
 async function runTwoWritersSuite() {
-  let playwright;
-  try {
-    playwright = await import('playwright');
-  } catch {
-    console.error('Playwright is not installed in this environment. Skipping browser e2e run.');
+  const pw = await loadPlaywrightCore();
+  if (!pw) {
+    console.error('playwright-core is not installed in this environment. Set PLAYWRIGHT_CORE or install playwright-core.');
     process.exit(2);
   }
 
-  const browser = await playwright.chromium.launch({ headless: true });
+  let srv = null;
+  let origin = process.env.BEUK_E2E_URL || '';
+  if (!origin) {
+    if (!existsSync(path.join(REPO, 'client', 'next', 'index.html'))) {
+      console.error('client/next/ has no build: run `npm run build` in studio/ first');
+      process.exit(2);
+    }
+    process.env.AGORA_ENABLED = 'true';
+    srv = await startServer({ repo: REPO, port: 0, api: true });
+    origin = srv.origin;
+  }
+
+  const browser = await pw.chromium.launch({
+    headless: true,
+    ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}),
+  });
+
   try {
     const ctxA = await browser.newContext();
     const ctxB = await browser.newContext();
+
+    const suffix = Date.now().toString(36);
+    const emailA = `writer-a-${suffix}@example.test`;
+    const emailB = `writer-b-${suffix}@example.test`;
+
+    const cookieA = await registerAndSignInContext(ctxA, origin, {
+      email: emailA,
+      password: 'Password123!',
+      name: 'Writer A',
+    });
+    const cookieB = await registerAndSignInContext(ctxB, origin, {
+      email: emailB,
+      password: 'Password123!',
+      name: 'Writer B',
+    });
+
+    await seedBookAndCircle(origin, cookieA, cookieB, emailB);
+
     const pageA = await ctxA.newPage();
     const pageB = await ctxB.newPage();
 
-    // 1. Both writers open the same Agora book in Studio 2.0
-    await pageA.goto(`${BASE_URL}/studio/`);
-    await pageB.goto(`${BASE_URL}/studio/`);
+    // 1. Both writers open the Studio 2.0 desk
+    await pageA.goto(`${origin}${STUDIO}`);
+    await pageB.goto(`${origin}${STUDIO}`);
 
     await pageA.locator('#btnAgoraBadge').waitFor({ state: 'visible', timeout: 15_000 });
     await pageB.locator('#btnAgoraBadge').waitFor({ state: 'visible', timeout: 15_000 });
@@ -76,10 +224,7 @@ async function runTwoWritersSuite() {
     assert.ok(tintedCount >= 1, 'Expected faint remote paragraph tint without locking');
 
     // 3. Simultaneous typing in the same paragraph preserves both writers' text
-    await Promise.all([
-      pageA.keyboard.type('AlphaOne '),
-      pageB.keyboard.type('BetaTwo '),
-    ]);
+    await Promise.all([pageA.keyboard.type('AlphaOne '), pageB.keyboard.type('BetaTwo ')]);
     await pageA.waitForTimeout(1000);
     const textA = (await edA.textContent()) ?? '';
     const textB = (await edB.textContent()) ?? '';
@@ -109,7 +254,7 @@ async function runTwoWritersSuite() {
     // 6. Owner opens Circle Drawer and removes Writer B -> blocking removal modal appears on B
     await pageA.locator('#btnAgoraBadge').click();
     await pageA.locator('#modalAgoraCircle').waitFor({ state: 'visible' });
-    const removeBtn = pageA.locator('#agoraMemberList button[aria-label^="Remove"]').first();
+    const removeBtn = pageA.locator('#agoraMemberList button.agora-remove-btn').first();
     await removeBtn.click();
     await pageA.locator('#agoraRemoveConfirmBox').waitFor({ state: 'visible' });
     const confirmText = (await pageA.locator('#agoraRemoveConfirmBox').textContent()) ?? '';
@@ -124,6 +269,7 @@ async function runTwoWritersSuite() {
     console.log('Agora two-writer e2e suite passed.');
   } finally {
     await browser.close();
+    if (srv) await srv.stop();
   }
 }
 

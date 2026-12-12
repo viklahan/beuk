@@ -5,7 +5,7 @@
  *  - Token: 32 URL-safe characters (`randomBytes(24).toString('base64url')`).
  *  - Returned to the creator ONCE; only its SHA-256 hex digest is stored in Postgres.
  *  - Default expiry: 14 days (`config.inviteExpiryDays`).
- *  - Single-use, email-bound (accepting account's email MUST match `invite.email`),
+ *  - Single-use, email-bound (accepting account's email MUST match the invite's `email` column),
  *    and revocable by the book owner.
  *  - Member cap: 25 active members per book (`config.maxMembers`).
  *  - Paid-member rule (V's answer 1):

@@ -157,6 +157,7 @@ function makeBookDetails(overrides: Partial<AgoraBookDetails> = {}): AgoraBookDe
     role: 'co_author',
     readOnly: false,
     readOnlyReason: null,
+    readOnlyMessage: null,
     paid: true,
     accessState: 'subscribed',
     maxMembers: 25,
@@ -209,6 +210,16 @@ describe('Agora Part 1b — Studio 2.0', () => {
   it('honest sync line: NEVER claims "Saved to the circle" until server explicitly acks', async () => {
     const spine = makeSampleSpine();
     const sock = makeFakeSocket();
+    // Round 2's transport sends a chapter's edits only once the spine is hydrated from the circle (a solo spine's
+    // keys never reach the server). This member hydrated on an earlier visit: the device remembers the circle's
+    // section keys, as the transport itself records them (beuk.agora.hydrated.<id>).
+    const mem = new Map<string, string>();
+    mem.set('beuk.agora.hydrated.ag-sync-1', JSON.stringify(sectionKeys(spine)));
+    const storage = {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => void mem.set(k, v),
+      removeItem: (k: string) => void mem.delete(k),
+    };
 
     const ctrl = new AgoraSyncController({
       agoraBookId: 'ag-sync-1',
@@ -219,6 +230,7 @@ describe('Agora Part 1b — Studio 2.0', () => {
       readOnly: false,
       persistLocal: false,
       socketFactory: () => sock,
+      storage,
     });
 
     ctrl.start();
@@ -304,6 +316,7 @@ describe('Agora Part 1b — Studio 2.0', () => {
         manuscriptId: 'ms-1',
         bookTitle: 'Tidewater',
         ownerName: 'Ada',
+        reason: 'removed',
         removedAt: '2026-12-10T00:00:00Z',
         headline: 'Ada removed you from Tidewater on December 10, 2026. It will be removed from this device.',
       },
@@ -423,6 +436,7 @@ describe('Agora Part 1b — Studio 2.0', () => {
         manuscriptId: 'ms-open-1',
         bookTitle: 'Tidewater',
         ownerName: 'Ada',
+        reason: 'removed',
         removedAt: '2026-12-10T00:00:00Z',
         headline: 'Ada removed you from Tidewater on December 10, 2026. It will be removed from this device.',
       },

@@ -4,7 +4,13 @@ import type { Server } from 'node:http';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { buildApp } from '../src/app.js';
-import { buildAgoraInviteEmail, buildAgoraRemovalEmail, buildOwnerDeletedAccountEmail } from '../src/agora/email.js';
+import {
+  buildAgoraBookDeletedEmail,
+  buildAgoraCircleClosedEmail,
+  buildAgoraInviteEmail,
+  buildAgoraRemovalEmail,
+  buildOwnerDeletedAccountEmail,
+} from '../src/agora/email.js';
 import { loadAgoraConfig } from '../src/agora/types.js';
 import { changeConfirmEmail, changeNoticeEmail, signupConfirmEmail } from '../src/account/confirm.js';
 import { arcApprovedEmail, arcAuthorWaitingEmail, arcCodeEmail, arcDeclinedEmail, arcPendingEmail, arcReadyEmail } from '../src/arc/emails.js';
@@ -389,6 +395,8 @@ function emailRenders(c: Config): Record<string, () => string | string[]> {
     'agora-invite': () => buildAgoraInviteEmail({ to: 'rhea@example.com', ownerName: 'Ada Moss', bookTitle: 'The Tide Clock', role: 'co_author', inviteUrl: `${c.appBaseUrl}/agora/invite/T` }).html ?? '',
     'agora-removed': () => buildAgoraRemovalEmail({ to: 'rhea@example.com', ownerName: 'Ada Moss', bookTitle: 'The Tide Clock' }).html ?? '',
     'agora-owner-deleted': () => buildOwnerDeletedAccountEmail({ to: 'rhea@example.com', ownerName: 'Ada Moss', bookTitle: 'The Tide Clock' }).html ?? '',
+    'agora-circle-closed': () => buildAgoraCircleClosedEmail({ to: 'rhea@example.com', ownerName: 'Ada Moss', bookTitle: 'The Tide Clock' }).html ?? '',
+    'agora-book-deleted': () => buildAgoraBookDeletedEmail({ to: 'rhea@example.com', ownerName: 'Ada Moss', bookTitle: 'The Tide Clock' }).html ?? '',
   };
 }
 /** Kinds composed inline at their send: the lines after the marker must call this. */
