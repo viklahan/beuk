@@ -9126,6 +9126,24 @@
       };
       Object.keys(SHELFREMOVE_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], SHELFREMOVE_STRINGS[code]); });
       /* ==== /BEUK:shelfremove ==== */
+      /* ==== BEUK:signatures strings ==== — the source is src/i18n/strings/signatures.json (docs/strings.md) */
+      const SIGNATURES_STRINGS = {
+        "en": { "sig.sectionH": "Signature Fonts", "sig.sectionSubAccount": "Turn a photo, scan, or hand-drawn signature into a crisp vector .ttf font kept in your account for every book.", "sig.sectionSubLocal": "Turn a photo, scan, or hand-drawn signature into a crisp vector .ttf font. Sign in to reuse your signatures across devices.", "sig.createBtn": "Create signature font", "sig.inThisBook": "Installed in this book", "sig.accountSaved": "In your account library", "sig.onTitlePage": "On Title Page", "sig.addToBook": "Add to this book", "sig.useTitlePage": "Use on Title Page", "sig.tpActive": "On Title Page", "sig.downloadTtf": "Download .ttf", "sig.downloadShort": "Download .{ext}", "sig.retrace": "Edit / retrace signature", "sig.installed": "“{name}” added to this book’s fonts", "sig.tpApplied": "“{name}” placed on the Title Page", "sig.deleteTitle": "Remove signature font?", "sig.deleteBody": "Remove “{name}” from your signature library? Books that already use it keep their embedded font.", "sig.deleteYes": "Remove signature", "sig.deleted": "“{name}” removed from your signature library", "sig.tpLabel": "Title Page author signature", "sig.tpNone": "None — plain author name", "sig.tpPlacement": "Placement", "sig.tpBelow": "Below author name", "sig.tpAbove": "Above author name", "sig.tpReplace": "In place of the author’s name (the name stays in the book’s details)", "sig.sizeLabel": "Size", "sig.sizeSm": "Small", "sig.sizeMd": "Medium", "sig.sizeLg": "Large", "sig.studioTitle": "Signature Font Studio", "sig.close": "Close", "sig.cancel": "Cancel", "sig.nameLabel": "Signature font name", "sig.namePh": "e.g. Jane Austen Signature", "sig.inputMode": "Signature input mode", "sig.modeDraw": "Draw", "sig.modeUpload": "Upload photo / scan", "sig.undo": "Undo", "sig.clear": "Clear", "sig.drawHint": "Sign smoothly on the baseline with mouse, trackpad, touch, or stylus", "sig.penWeight": "Pen weight", "sig.smoothness": "Curve smoothness", "sig.uploadedAlt": "Uploaded signature source", "sig.replacePhoto": "Click or drop another image to replace", "sig.uploadPrompt": "Drop a signature photo, scan, or SVG here", "sig.uploadFormats": "PNG, JPG, WebP, or SVG — traced locally on your device", "sig.contrast": "Ink contrast", "sig.straighten": "Straighten", "sig.despeckle": "Clean paper specks", "sig.specimenContext": "Preview context", "sig.ctxLetter": "Letter", "sig.ctxTitlePage": "Title Page", "sig.ctxDedication": "Dedication", "sig.surface": "Preview surface", "sig.surfacePaper": "Paper", "sig.surfaceDark": "Dark", "sig.specimenEmpty": "Draw your signature or upload a photo to preview the live compiled .ttf font.", "sig.statsLine": "{contours} contours · {kb} KB · {family}.ttf", "sig.verified": "TrueType verified", "sig.glyphNote": "TrueType (.ttf) vector outlines adapt automatically to ink colour, dark mode, and 300 dpi print.", "sig.usageHint": "Available in this book’s fonts, in chapters and letters, on the title page, and as a .ttf download (mapped to the signature glyph and the letter S). Word and the submission manuscript set it as a picture.", "sig.saving": "Saving…", "sig.saveAndAdd": "Save & add to book", "sig.saved": "Signature font “{name}” created and added to this book", "sig.saveFail": "Could not save signature font", "sig.toolbarLabel": "Signature", "sig.toolbarTitle": "Insert author signature glyph block", "sig.insertTitle": "Insert Signature", "sig.insertSub": "Stamp a vector signature font into this chapter, letter, dedication, or back matter.", "sig.chooseLabel": "Choose signature font", "sig.alignLabel": "Alignment", "sig.alignLeft": "Left", "sig.alignCenter": "Centre", "sig.alignRight": "Right", "sig.captionLabel": "Printed name or date underneath (optional)", "sig.captionPh": "e.g. April Carooke — Gullwick, 1924", "sig.noneYet": "You have not created a signature font yet. Open Signature Font Studio to draw or upload one.", "sig.createNewLink": "Create new signature font…", "sig.insertBtn": "Insert signature", "sig.familyTaken": "This book already has a font named “{name}” that is not a signature, so the signature was not added. Rename the signature and try again." },
+        "es": { "sig.sectionH": "Fuentes de firma", "sig.sectionSubAccount": "Convierte una foto, un escaneo o una firma hecha a mano en una fuente vectorial .ttf nítida que se guarda en tu cuenta para todos tus libros.", "sig.sectionSubLocal": "Convierte una foto, un escaneo o una firma hecha a mano en una fuente vectorial .ttf nítida. Inicia sesión para reutilizar tus firmas en todos tus dispositivos.", "sig.createBtn": "Crear fuente de firma", "sig.inThisBook": "Instalada en este libro", "sig.accountSaved": "En la biblioteca de tu cuenta", "sig.onTitlePage": "En la página de título", "sig.addToBook": "Añadir a este libro", "sig.useTitlePage": "Usar en la página de título", "sig.tpActive": "En la página de título", "sig.downloadTtf": "Descargar .ttf", "sig.downloadShort": "Descargar .{ext}", "sig.retrace": "Editar / volver a trazar la firma", "sig.installed": "«{name}» añadida a las fuentes de este libro", "sig.tpApplied": "«{name}» colocada en la página de título", "sig.deleteTitle": "¿Quitar la fuente de firma?", "sig.deleteBody": "¿Quitar «{name}» de tu biblioteca de firmas? Los libros que ya la usan conservan su fuente incrustada.", "sig.deleteYes": "Quitar firma", "sig.deleted": "«{name}» se quitó de tu biblioteca de firmas", "sig.tpLabel": "Firma del autor en la página de título", "sig.tpNone": "Ninguna — solo el nombre del autor", "sig.tpPlacement": "Ubicación", "sig.tpBelow": "Debajo del nombre del autor", "sig.tpAbove": "Encima del nombre del autor", "sig.tpReplace": "En lugar del nombre del autor (el nombre se conserva en los datos del libro)", "sig.sizeLabel": "Tamaño", "sig.sizeSm": "Pequeño", "sig.sizeMd": "Mediano", "sig.sizeLg": "Grande", "sig.studioTitle": "Estudio de fuentes de firma", "sig.close": "Cerrar", "sig.cancel": "Cancelar", "sig.nameLabel": "Nombre de la fuente de firma", "sig.namePh": "p. ej., Firma de Jane Austen", "sig.inputMode": "Modo de entrada de la firma", "sig.modeDraw": "Dibujar", "sig.modeUpload": "Subir foto / escaneo", "sig.undo": "Deshacer", "sig.clear": "Borrar", "sig.drawHint": "Firma con trazo suave sobre la línea base con el ratón, el trackpad, el dedo o un lápiz óptico", "sig.penWeight": "Grosor del trazo", "sig.smoothness": "Suavizado de curvas", "sig.uploadedAlt": "Imagen original de la firma subida", "sig.replacePhoto": "Haz clic o suelta otra imagen para reemplazarla", "sig.uploadPrompt": "Suelta aquí una foto, un escaneo o un SVG de la firma", "sig.uploadFormats": "PNG, JPG, WebP o SVG — se traza localmente en tu dispositivo", "sig.contrast": "Contraste de la tinta", "sig.straighten": "Enderezar", "sig.despeckle": "Limpiar manchas del papel", "sig.specimenContext": "Contexto de la vista previa", "sig.ctxLetter": "Carta", "sig.ctxTitlePage": "Página de título", "sig.ctxDedication": "Dedicatoria", "sig.surface": "Superficie de la vista previa", "sig.surfacePaper": "Papel", "sig.surfaceDark": "Oscuro", "sig.specimenEmpty": "Dibuja tu firma o sube una foto para ver en directo la fuente .ttf compilada.", "sig.statsLine": "{contours} contornos · {kb} KB · {family}.ttf", "sig.verified": "TrueType verificado", "sig.glyphNote": "Los contornos vectoriales TrueType (.ttf) se adaptan automáticamente al color de la tinta, al modo oscuro y a la impresión a 300 ppp.", "sig.usageHint": "Disponible en las fuentes de este libro, en capítulos y cartas, en la página de título y como descarga .ttf (asignada al glifo de la firma y a la letra S). Word y el manuscrito para envío la colocan como imagen.", "sig.saving": "Guardando…", "sig.saveAndAdd": "Guardar y añadir al libro", "sig.saved": "Fuente de firma «{name}» creada y añadida a este libro", "sig.saveFail": "No se pudo guardar la fuente de firma", "sig.toolbarLabel": "Firma", "sig.toolbarTitle": "Insertar un bloque con el glifo de la firma del autor", "sig.insertTitle": "Insertar firma", "sig.insertSub": "Estampa una fuente de firma vectorial en este capítulo, carta, dedicatoria o en las páginas finales.", "sig.chooseLabel": "Elegir fuente de firma", "sig.alignLabel": "Alineación", "sig.alignLeft": "Izquierda", "sig.alignCenter": "Centro", "sig.alignRight": "Derecha", "sig.captionLabel": "Nombre impreso o fecha debajo (opcional)", "sig.captionPh": "p. ej., April Carooke — Gullwick, 1924", "sig.noneYet": "Aún no has creado ninguna fuente de firma. Abre el Estudio de fuentes de firma para dibujar o subir una.", "sig.createNewLink": "Crear nueva fuente de firma…", "sig.insertBtn": "Insertar firma", "sig.familyTaken": "Este libro ya tiene una fuente llamada «{name}» que no es una firma, así que la firma no se añadió. Cambia el nombre de la firma e inténtalo de nuevo." },
+        "fr": { "sig.sectionH": "Polices de signature", "sig.sectionSubAccount": "Transformez une photo, un scan ou une signature manuscrite en une police vectorielle .ttf nette, conservée dans votre compte pour tous vos livres.", "sig.sectionSubLocal": "Transformez une photo, un scan ou une signature manuscrite en une police vectorielle .ttf nette. Connectez-vous pour réutiliser vos signatures sur tous vos appareils.", "sig.createBtn": "Créer une police de signature", "sig.inThisBook": "Installée dans ce livre", "sig.accountSaved": "Dans la bibliothèque de votre compte", "sig.onTitlePage": "Sur la page de titre", "sig.addToBook": "Ajouter à ce livre", "sig.useTitlePage": "Utiliser sur la page de titre", "sig.tpActive": "Sur la page de titre", "sig.downloadTtf": "Télécharger le .ttf", "sig.downloadShort": "Télécharger le .{ext}", "sig.retrace": "Modifier / retracer la signature", "sig.installed": "« {name} » ajoutée aux polices de ce livre", "sig.tpApplied": "« {name} » placée sur la page de titre", "sig.deleteTitle": "Retirer la police de signature ?", "sig.deleteBody": "Retirer « {name} » de votre bibliothèque de signatures ? Les livres qui l'utilisent déjà conservent leur police incorporée.", "sig.deleteYes": "Retirer la signature", "sig.deleted": "« {name} » retirée de votre bibliothèque de signatures", "sig.tpLabel": "Signature de l'auteur sur la page de titre", "sig.tpNone": "Aucune — nom de l'auteur seul", "sig.tpPlacement": "Emplacement", "sig.tpBelow": "Sous le nom de l'auteur", "sig.tpAbove": "Au-dessus du nom de l'auteur", "sig.tpReplace": "À la place du nom de l'auteur (le nom reste dans les informations du livre)", "sig.sizeLabel": "Taille", "sig.sizeSm": "Petite", "sig.sizeMd": "Moyenne", "sig.sizeLg": "Grande", "sig.studioTitle": "Atelier de polices de signature", "sig.close": "Fermer", "sig.cancel": "Annuler", "sig.nameLabel": "Nom de la police de signature", "sig.namePh": "ex. : Signature Jane Austen", "sig.inputMode": "Mode de saisie de la signature", "sig.modeDraw": "Dessiner", "sig.modeUpload": "Importer une photo / un scan", "sig.undo": "Annuler", "sig.clear": "Effacer", "sig.drawHint": "Signez d'un geste fluide sur la ligne de base, à la souris, au pavé tactile, au doigt ou au stylet", "sig.penWeight": "Épaisseur du trait", "sig.smoothness": "Lissage des courbes", "sig.uploadedAlt": "Image source de la signature importée", "sig.replacePhoto": "Cliquez ou déposez une autre image pour la remplacer", "sig.uploadPrompt": "Déposez ici une photo, un scan ou un SVG de signature", "sig.uploadFormats": "PNG, JPG, WebP ou SVG — vectorisé localement sur votre appareil", "sig.contrast": "Contraste de l'encre", "sig.straighten": "Redresser", "sig.despeckle": "Nettoyer les taches du papier", "sig.specimenContext": "Contexte de l'aperçu", "sig.ctxLetter": "Lettre", "sig.ctxTitlePage": "Page de titre", "sig.ctxDedication": "Dédicace", "sig.surface": "Fond de l'aperçu", "sig.surfacePaper": "Papier", "sig.surfaceDark": "Sombre", "sig.specimenEmpty": "Dessinez votre signature ou importez une photo pour voir en direct la police .ttf compilée.", "sig.statsLine": "{contours} contours · {kb} Ko · {family}.ttf", "sig.verified": "TrueType vérifié", "sig.glyphNote": "Les contours vectoriels TrueType (.ttf) s'adaptent automatiquement à la couleur de l'encre, au mode sombre et à l'impression en 300 ppp.", "sig.usageHint": "Disponible dans les polices de ce livre, dans les chapitres et les lettres, sur la page de titre et en téléchargement .ttf (associée au glyphe de signature et à la lettre S). Word et le manuscrit de soumission l'insèrent comme image.", "sig.saving": "Enregistrement…", "sig.saveAndAdd": "Enregistrer et ajouter au livre", "sig.saved": "Police de signature « {name} » créée et ajoutée à ce livre", "sig.saveFail": "Impossible d'enregistrer la police de signature", "sig.toolbarLabel": "Signature", "sig.toolbarTitle": "Insérer un bloc avec le glyphe de signature de l'auteur", "sig.insertTitle": "Insérer une signature", "sig.insertSub": "Apposez une police de signature vectorielle dans ce chapitre, cette lettre, cette dédicace ou les pages finales.", "sig.chooseLabel": "Choisir une police de signature", "sig.alignLabel": "Alignement", "sig.alignLeft": "Gauche", "sig.alignCenter": "Centre", "sig.alignRight": "Droite", "sig.captionLabel": "Nom imprimé ou date en dessous (facultatif)", "sig.captionPh": "ex. : April Carooke — Gullwick, 1924", "sig.noneYet": "Vous n'avez pas encore créé de police de signature. Ouvrez l'Atelier de polices de signature pour en dessiner ou en importer une.", "sig.createNewLink": "Créer une nouvelle police de signature…", "sig.insertBtn": "Insérer la signature", "sig.familyTaken": "Ce livre a déjà une police nommée « {name} » qui n'est pas une signature ; la signature n'a donc pas été ajoutée. Renommez la signature et réessayez." },
+        "de": { "sig.sectionH": "Unterschrift-Schriften", "sig.sectionSubAccount": "Machen Sie aus einem Foto, einem Scan oder einer handgezeichneten Unterschrift eine gestochen scharfe Vektorschrift (.ttf), die in Ihrem Konto für jedes Buch bereitliegt.", "sig.sectionSubLocal": "Machen Sie aus einem Foto, einem Scan oder einer handgezeichneten Unterschrift eine gestochen scharfe Vektorschrift (.ttf). Melden Sie sich an, um Ihre Unterschriften auf allen Geräten zu verwenden.", "sig.createBtn": "Unterschrift-Schrift erstellen", "sig.inThisBook": "In diesem Buch installiert", "sig.accountSaved": "In der Bibliothek Ihres Kontos", "sig.onTitlePage": "Auf dem Titelblatt", "sig.addToBook": "Zu diesem Buch hinzufügen", "sig.useTitlePage": "Auf dem Titelblatt verwenden", "sig.tpActive": "Auf dem Titelblatt", "sig.downloadTtf": ".ttf herunterladen", "sig.downloadShort": ".{ext} herunterladen", "sig.retrace": "Unterschrift bearbeiten / neu nachzeichnen", "sig.installed": "„{name}“ zu den Schriften dieses Buchs hinzugefügt", "sig.tpApplied": "„{name}“ auf dem Titelblatt platziert", "sig.deleteTitle": "Unterschrift-Schrift entfernen?", "sig.deleteBody": "„{name}“ aus Ihrer Unterschriften-Bibliothek entfernen? Bücher, die sie bereits verwenden, behalten ihre eingebettete Schrift.", "sig.deleteYes": "Unterschrift entfernen", "sig.deleted": "„{name}“ aus Ihrer Unterschriften-Bibliothek entfernt", "sig.tpLabel": "Unterschrift des Autors auf dem Titelblatt", "sig.tpNone": "Keine — nur der Autorenname", "sig.tpPlacement": "Platzierung", "sig.tpBelow": "Unter dem Autorennamen", "sig.tpAbove": "Über dem Autorennamen", "sig.tpReplace": "Anstelle des Autorennamens (der Name bleibt in den Buchangaben erhalten)", "sig.sizeLabel": "Größe", "sig.sizeSm": "Klein", "sig.sizeMd": "Mittel", "sig.sizeLg": "Groß", "sig.studioTitle": "Studio für Unterschrift-Schriften", "sig.close": "Schließen", "sig.cancel": "Abbrechen", "sig.nameLabel": "Name der Unterschrift-Schrift", "sig.namePh": "z. B. Unterschrift Jane Austen", "sig.inputMode": "Eingabeart der Unterschrift", "sig.modeDraw": "Zeichnen", "sig.modeUpload": "Foto / Scan hochladen", "sig.undo": "Rückgängig", "sig.clear": "Leeren", "sig.drawHint": "Unterschreiben Sie flüssig auf der Grundlinie – mit Maus, Trackpad, Finger oder Stift", "sig.penWeight": "Strichstärke", "sig.smoothness": "Kurvenglättung", "sig.uploadedAlt": "Hochgeladene Vorlage der Unterschrift", "sig.replacePhoto": "Klicken oder ein anderes Bild hier ablegen, um es zu ersetzen", "sig.uploadPrompt": "Foto, Scan oder SVG der Unterschrift hier ablegen", "sig.uploadFormats": "PNG, JPG, WebP oder SVG — wird lokal auf Ihrem Gerät nachgezeichnet", "sig.contrast": "Tintenkontrast", "sig.straighten": "Begradigen", "sig.despeckle": "Papierflecken entfernen", "sig.specimenContext": "Vorschau-Kontext", "sig.ctxLetter": "Brief", "sig.ctxTitlePage": "Titelblatt", "sig.ctxDedication": "Widmung", "sig.surface": "Vorschau-Hintergrund", "sig.surfacePaper": "Papier", "sig.surfaceDark": "Dunkel", "sig.specimenEmpty": "Zeichnen Sie Ihre Unterschrift oder laden Sie ein Foto hoch, um die fertig kompilierte .ttf-Schrift live zu sehen.", "sig.statsLine": "{contours} Konturen · {kb} KB · {family}.ttf", "sig.verified": "TrueType geprüft", "sig.glyphNote": "TrueType-Vektorkonturen (.ttf) passen sich automatisch an Tintenfarbe, Dunkelmodus und 300-dpi-Druck an.", "sig.usageHint": "Verfügbar in den Schriften dieses Buchs, in Kapiteln und Briefen, auf dem Titelblatt und als .ttf-Download (belegt auf der Unterschrift-Glyphe und dem Buchstaben S). Word und das Einsendungsmanuskript setzen sie als Bild.", "sig.saving": "Wird gespeichert…", "sig.saveAndAdd": "Speichern und zum Buch hinzufügen", "sig.saved": "Unterschrift-Schrift „{name}“ erstellt und zu diesem Buch hinzugefügt", "sig.saveFail": "Unterschrift-Schrift konnte nicht gespeichert werden", "sig.toolbarLabel": "Unterschrift", "sig.toolbarTitle": "Block mit der Unterschrift-Glyphe des Autors einfügen", "sig.insertTitle": "Unterschrift einfügen", "sig.insertSub": "Setzen Sie eine vektorielle Unterschrift-Schrift in dieses Kapitel, diesen Brief, diese Widmung oder den Anhang.", "sig.chooseLabel": "Unterschrift-Schrift wählen", "sig.alignLabel": "Ausrichtung", "sig.alignLeft": "Links", "sig.alignCenter": "Zentriert", "sig.alignRight": "Rechts", "sig.captionLabel": "Gedruckter Name oder Datum darunter (optional)", "sig.captionPh": "z. B. April Carooke — Gullwick, 1924", "sig.noneYet": "Sie haben noch keine Unterschrift-Schrift erstellt. Öffnen Sie das Studio für Unterschrift-Schriften, um eine zu zeichnen oder hochzuladen.", "sig.createNewLink": "Neue Unterschrift-Schrift erstellen…", "sig.insertBtn": "Unterschrift einfügen", "sig.familyTaken": "Dieses Buch hat bereits eine Schrift namens „{name}“, die keine Unterschrift ist, daher wurde die Unterschrift nicht hinzugefügt. Benennen Sie die Unterschrift um und versuchen Sie es erneut." },
+        "it": { "sig.sectionH": "Font firma", "sig.sectionSubAccount": "Trasforma una foto, una scansione o una firma fatta a mano in un nitido font vettoriale .ttf, conservato nel tuo account per tutti i tuoi libri.", "sig.sectionSubLocal": "Trasforma una foto, una scansione o una firma fatta a mano in un nitido font vettoriale .ttf. Accedi per riutilizzare le tue firme su tutti i dispositivi.", "sig.createBtn": "Crea font firma", "sig.inThisBook": "Installato in questo libro", "sig.accountSaved": "Nella libreria del tuo account", "sig.onTitlePage": "Sul frontespizio", "sig.addToBook": "Aggiungi a questo libro", "sig.useTitlePage": "Usa sul frontespizio", "sig.tpActive": "Sul frontespizio", "sig.downloadTtf": "Scarica .ttf", "sig.downloadShort": "Scarica .{ext}", "sig.retrace": "Modifica / ricalca la firma", "sig.installed": "«{name}» aggiunto ai font di questo libro", "sig.tpApplied": "«{name}» inserito sul frontespizio", "sig.deleteTitle": "Rimuovere il font firma?", "sig.deleteBody": "Rimuovere «{name}» dalla tua libreria di firme? I libri che lo usano già mantengono il font incorporato.", "sig.deleteYes": "Rimuovi firma", "sig.deleted": "«{name}» rimosso dalla tua libreria di firme", "sig.tpLabel": "Firma dell'autore sul frontespizio", "sig.tpNone": "Nessuna — solo il nome dell'autore", "sig.tpPlacement": "Posizione", "sig.tpBelow": "Sotto il nome dell'autore", "sig.tpAbove": "Sopra il nome dell'autore", "sig.tpReplace": "Al posto del nome dell'autore (il nome resta nei dati del libro)", "sig.sizeLabel": "Dimensione", "sig.sizeSm": "Piccola", "sig.sizeMd": "Media", "sig.sizeLg": "Grande", "sig.studioTitle": "Studio font firma", "sig.close": "Chiudi", "sig.cancel": "Annulla", "sig.nameLabel": "Nome del font firma", "sig.namePh": "es. Firma Jane Austen", "sig.inputMode": "Modalità di inserimento della firma", "sig.modeDraw": "Disegna", "sig.modeUpload": "Carica foto / scansione", "sig.undo": "Annulla", "sig.clear": "Cancella", "sig.drawHint": "Firma con un tratto fluido sulla linea di base con mouse, trackpad, dito o pennino", "sig.penWeight": "Spessore del tratto", "sig.smoothness": "Morbidezza delle curve", "sig.uploadedAlt": "Immagine originale della firma caricata", "sig.replacePhoto": "Fai clic o trascina un'altra immagine per sostituirla", "sig.uploadPrompt": "Trascina qui una foto, una scansione o un SVG della firma", "sig.uploadFormats": "PNG, JPG, WebP o SVG — vettorializzato localmente sul tuo dispositivo", "sig.contrast": "Contrasto dell'inchiostro", "sig.straighten": "Raddrizza", "sig.despeckle": "Pulisci le macchie della carta", "sig.specimenContext": "Contesto dell'anteprima", "sig.ctxLetter": "Lettera", "sig.ctxTitlePage": "Frontespizio", "sig.ctxDedication": "Dedica", "sig.surface": "Superficie dell'anteprima", "sig.surfacePaper": "Carta", "sig.surfaceDark": "Scuro", "sig.specimenEmpty": "Disegna la tua firma o carica una foto per vedere in tempo reale il font .ttf compilato.", "sig.statsLine": "{contours} contorni · {kb} KB · {family}.ttf", "sig.verified": "TrueType verificato", "sig.glyphNote": "I contorni vettoriali TrueType (.ttf) si adattano automaticamente al colore dell'inchiostro, alla modalità scura e alla stampa a 300 dpi.", "sig.usageHint": "Disponibile tra i font di questo libro, nei capitoli e nelle lettere, sul frontespizio e come download .ttf (associato al glifo della firma e alla lettera S). Word e il manoscritto per l'invio lo inseriscono come immagine.", "sig.saving": "Salvataggio…", "sig.saveAndAdd": "Salva e aggiungi al libro", "sig.saved": "Font firma «{name}» creato e aggiunto a questo libro", "sig.saveFail": "Impossibile salvare il font firma", "sig.toolbarLabel": "Firma", "sig.toolbarTitle": "Inserisci un blocco con il glifo della firma dell'autore", "sig.insertTitle": "Inserisci firma", "sig.insertSub": "Imprimi un font firma vettoriale in questo capitolo, lettera, dedica o nelle pagine finali.", "sig.chooseLabel": "Scegli il font firma", "sig.alignLabel": "Allineamento", "sig.alignLeft": "Sinistra", "sig.alignCenter": "Centro", "sig.alignRight": "Destra", "sig.captionLabel": "Nome stampato o data sotto (facoltativo)", "sig.captionPh": "es. April Carooke — Gullwick, 1924", "sig.noneYet": "Non hai ancora creato un font firma. Apri lo Studio font firma per disegnarne o caricarne uno.", "sig.createNewLink": "Crea un nuovo font firma…", "sig.insertBtn": "Inserisci firma", "sig.familyTaken": "Questo libro ha già un font chiamato «{name}» che non è una firma, quindi la firma non è stata aggiunta. Rinomina la firma e riprova." },
+        "pt": { "sig.sectionH": "Fontes de assinatura", "sig.sectionSubAccount": "Transforme uma fotografia, uma digitalização ou uma assinatura feita à mão numa fonte vetorial .ttf nítida, guardada na sua conta para todos os livros.", "sig.sectionSubLocal": "Transforme uma fotografia, uma digitalização ou uma assinatura feita à mão numa fonte vetorial .ttf nítida. Inicie sessão para reutilizar as suas assinaturas em vários dispositivos.", "sig.createBtn": "Criar fonte de assinatura", "sig.inThisBook": "Instalada neste livro", "sig.accountSaved": "Na biblioteca da sua conta", "sig.onTitlePage": "Na página de título", "sig.addToBook": "Adicionar a este livro", "sig.useTitlePage": "Usar na página de título", "sig.tpActive": "Na página de título", "sig.downloadTtf": "Descarregar .ttf", "sig.downloadShort": "Descarregar .{ext}", "sig.retrace": "Editar / voltar a traçar a assinatura", "sig.installed": "«{name}» adicionada às fontes deste livro", "sig.tpApplied": "«{name}» colocada na página de título", "sig.deleteTitle": "Remover a fonte de assinatura?", "sig.deleteBody": "Remover «{name}» da sua biblioteca de assinaturas? Os livros que já a utilizam mantêm a fonte incorporada.", "sig.deleteYes": "Remover assinatura", "sig.deleted": "«{name}» removida da sua biblioteca de assinaturas", "sig.tpLabel": "Assinatura do autor na página de título", "sig.tpNone": "Nenhuma — apenas o nome do autor", "sig.tpPlacement": "Posição", "sig.tpBelow": "Abaixo do nome do autor", "sig.tpAbove": "Acima do nome do autor", "sig.tpReplace": "Em vez do nome do autor (o nome mantém-se nos dados do livro)", "sig.sizeLabel": "Tamanho", "sig.sizeSm": "Pequeno", "sig.sizeMd": "Médio", "sig.sizeLg": "Grande", "sig.studioTitle": "Estúdio de fontes de assinatura", "sig.close": "Fechar", "sig.cancel": "Cancelar", "sig.nameLabel": "Nome da fonte de assinatura", "sig.namePh": "p. ex. Assinatura de Jane Austen", "sig.inputMode": "Modo de introdução da assinatura", "sig.modeDraw": "Desenhar", "sig.modeUpload": "Carregar fotografia / digitalização", "sig.undo": "Desfazer", "sig.clear": "Limpar", "sig.drawHint": "Assine com um traço suave sobre a linha de base com o rato, o trackpad, o dedo ou uma caneta digital", "sig.penWeight": "Espessura do traço", "sig.smoothness": "Suavidade das curvas", "sig.uploadedAlt": "Imagem original da assinatura carregada", "sig.replacePhoto": "Clique ou largue outra imagem para a substituir", "sig.uploadPrompt": "Largue aqui uma fotografia, uma digitalização ou um SVG da assinatura", "sig.uploadFormats": "PNG, JPG, WebP ou SVG — vetorizado localmente no seu dispositivo", "sig.contrast": "Contraste da tinta", "sig.straighten": "Endireitar", "sig.despeckle": "Limpar manchas do papel", "sig.specimenContext": "Contexto da pré-visualização", "sig.ctxLetter": "Carta", "sig.ctxTitlePage": "Página de título", "sig.ctxDedication": "Dedicatória", "sig.surface": "Superfície da pré-visualização", "sig.surfacePaper": "Papel", "sig.surfaceDark": "Escuro", "sig.specimenEmpty": "Desenhe a sua assinatura ou carregue uma fotografia para pré-visualizar em tempo real a fonte .ttf compilada.", "sig.statsLine": "{contours} contornos · {kb} KB · {family}.ttf", "sig.verified": "TrueType verificado", "sig.glyphNote": "Os contornos vetoriais TrueType (.ttf) adaptam-se automaticamente à cor da tinta, ao modo escuro e à impressão a 300 ppp.", "sig.usageHint": "Disponível nas fontes deste livro, em capítulos e cartas, na página de título e como transferência .ttf (associada ao glifo da assinatura e à letra S). O Word e o manuscrito para submissão inserem-na como imagem.", "sig.saving": "A guardar…", "sig.saveAndAdd": "Guardar e adicionar ao livro", "sig.saved": "Fonte de assinatura «{name}» criada e adicionada a este livro", "sig.saveFail": "Não foi possível guardar a fonte de assinatura", "sig.toolbarLabel": "Assinatura", "sig.toolbarTitle": "Inserir um bloco com o glifo da assinatura do autor", "sig.insertTitle": "Inserir assinatura", "sig.insertSub": "Aplique uma fonte de assinatura vetorial neste capítulo, carta, dedicatória ou nas páginas finais.", "sig.chooseLabel": "Escolher fonte de assinatura", "sig.alignLabel": "Alinhamento", "sig.alignLeft": "Esquerda", "sig.alignCenter": "Centro", "sig.alignRight": "Direita", "sig.captionLabel": "Nome impresso ou data por baixo (opcional)", "sig.captionPh": "p. ex. April Carooke — Gullwick, 1924", "sig.noneYet": "Ainda não criou nenhuma fonte de assinatura. Abra o Estúdio de fontes de assinatura para desenhar ou carregar uma.", "sig.createNewLink": "Criar nova fonte de assinatura…", "sig.insertBtn": "Inserir assinatura", "sig.familyTaken": "Este livro já tem uma fonte chamada «{name}» que não é uma assinatura, por isso a assinatura não foi adicionada. Mude o nome da assinatura e tente novamente." },
+        "nl": { "sig.sectionH": "Handtekeninglettertypen", "sig.sectionSubAccount": "Maak van een foto, scan of handgetekende handtekening een scherp vectorlettertype (.ttf) dat in uw account bewaard blijft voor al uw boeken.", "sig.sectionSubLocal": "Maak van een foto, scan of handgetekende handtekening een scherp vectorlettertype (.ttf). Log in om uw handtekeningen op al uw apparaten te gebruiken.", "sig.createBtn": "Handtekeninglettertype maken", "sig.inThisBook": "Geïnstalleerd in dit boek", "sig.accountSaved": "In de bibliotheek van uw account", "sig.onTitlePage": "Op de titelpagina", "sig.addToBook": "Aan dit boek toevoegen", "sig.useTitlePage": "Op de titelpagina gebruiken", "sig.tpActive": "Op de titelpagina", "sig.downloadTtf": ".ttf downloaden", "sig.downloadShort": ".{ext} downloaden", "sig.retrace": "Handtekening bewerken / opnieuw overtrekken", "sig.installed": "‘{name}’ toegevoegd aan de lettertypen van dit boek", "sig.tpApplied": "‘{name}’ op de titelpagina geplaatst", "sig.deleteTitle": "Handtekeninglettertype verwijderen?", "sig.deleteBody": "‘{name}’ uit uw handtekeningbibliotheek verwijderen? Boeken die het al gebruiken, houden hun ingesloten lettertype.", "sig.deleteYes": "Handtekening verwijderen", "sig.deleted": "‘{name}’ verwijderd uit uw handtekeningbibliotheek", "sig.tpLabel": "Handtekening van de auteur op de titelpagina", "sig.tpNone": "Geen — alleen de auteursnaam", "sig.tpPlacement": "Plaatsing", "sig.tpBelow": "Onder de auteursnaam", "sig.tpAbove": "Boven de auteursnaam", "sig.tpReplace": "In plaats van de auteursnaam (de naam blijft in de boekgegevens staan)", "sig.sizeLabel": "Grootte", "sig.sizeSm": "Klein", "sig.sizeMd": "Middel", "sig.sizeLg": "Groot", "sig.studioTitle": "Studio voor handtekeninglettertypen", "sig.close": "Sluiten", "sig.cancel": "Annuleren", "sig.nameLabel": "Naam van het handtekeninglettertype", "sig.namePh": "bijv. Handtekening Jane Austen", "sig.inputMode": "Invoermodus voor de handtekening", "sig.modeDraw": "Tekenen", "sig.modeUpload": "Foto / scan uploaden", "sig.undo": "Ongedaan maken", "sig.clear": "Wissen", "sig.drawHint": "Onderteken vloeiend op de basislijn met muis, trackpad, vinger of stylus", "sig.penWeight": "Pendikte", "sig.smoothness": "Gladheid van de curven", "sig.uploadedAlt": "Geüploade bron van de handtekening", "sig.replacePhoto": "Klik of sleep een andere afbeelding hierheen om te vervangen", "sig.uploadPrompt": "Sleep hier een foto, scan of SVG van een handtekening naartoe", "sig.uploadFormats": "PNG, JPG, WebP of SVG — lokaal op uw apparaat overgetrokken", "sig.contrast": "Inktcontrast", "sig.straighten": "Rechtzetten", "sig.despeckle": "Papiervlekjes verwijderen", "sig.specimenContext": "Voorbeeldcontext", "sig.ctxLetter": "Brief", "sig.ctxTitlePage": "Titelpagina", "sig.ctxDedication": "Opdracht", "sig.surface": "Voorbeeldondergrond", "sig.surfacePaper": "Papier", "sig.surfaceDark": "Donker", "sig.specimenEmpty": "Teken uw handtekening of upload een foto om het gecompileerde .ttf-lettertype live te bekijken.", "sig.statsLine": "{contours} contouren · {kb} KB · {family}.ttf", "sig.verified": "TrueType gecontroleerd", "sig.glyphNote": "TrueType-vectorcontouren (.ttf) passen zich automatisch aan inktkleur, donkere modus en afdrukken op 300 dpi aan.", "sig.usageHint": "Beschikbaar bij de lettertypen van dit boek, in hoofdstukken en brieven, op de titelpagina en als .ttf-download (gekoppeld aan de handtekeningglyph en de letter S). Word en het inzendmanuscript plaatsen het als afbeelding.", "sig.saving": "Opslaan…", "sig.saveAndAdd": "Opslaan en aan boek toevoegen", "sig.saved": "Handtekeninglettertype ‘{name}’ gemaakt en aan dit boek toegevoegd", "sig.saveFail": "Kan het handtekeninglettertype niet opslaan", "sig.toolbarLabel": "Handtekening", "sig.toolbarTitle": "Blok met de handtekeningglyph van de auteur invoegen", "sig.insertTitle": "Handtekening invoegen", "sig.insertSub": "Zet een vectorhandtekeninglettertype in dit hoofdstuk, deze brief, deze opdracht of achterin.", "sig.chooseLabel": "Handtekeninglettertype kiezen", "sig.alignLabel": "Uitlijning", "sig.alignLeft": "Links", "sig.alignCenter": "Midden", "sig.alignRight": "Rechts", "sig.captionLabel": "Gedrukte naam of datum eronder (optioneel)", "sig.captionPh": "bijv. April Carooke — Gullwick, 1924", "sig.noneYet": "U hebt nog geen handtekeninglettertype gemaakt. Open de studio voor handtekeninglettertypen om er een te tekenen of te uploaden.", "sig.createNewLink": "Nieuw handtekeninglettertype maken…", "sig.insertBtn": "Handtekening invoegen", "sig.familyTaken": "Dit boek heeft al een lettertype met de naam ‘{name}’ dat geen handtekening is, dus de handtekening is niet toegevoegd. Geef de handtekening een andere naam en probeer het opnieuw." },
+        "pl": { "sig.sectionH": "Czcionki podpisu", "sig.sectionSubAccount": "Zamień zdjęcie, skan lub odręczny podpis w wyraźną wektorową czcionkę .ttf przechowywaną na Twoim koncie dla wszystkich książek.", "sig.sectionSubLocal": "Zamień zdjęcie, skan lub odręczny podpis w wyraźną wektorową czcionkę .ttf. Zaloguj się, aby używać swoich podpisów na wszystkich urządzeniach.", "sig.createBtn": "Utwórz czcionkę podpisu", "sig.inThisBook": "Zainstalowana w tej książce", "sig.accountSaved": "W bibliotece Twojego konta", "sig.onTitlePage": "Na stronie tytułowej", "sig.addToBook": "Dodaj do tej książki", "sig.useTitlePage": "Użyj na stronie tytułowej", "sig.tpActive": "Na stronie tytułowej", "sig.downloadTtf": "Pobierz .ttf", "sig.downloadShort": "Pobierz .{ext}", "sig.retrace": "Edytuj / obrysuj podpis ponownie", "sig.installed": "„{name}” dodano do czcionek tej książki", "sig.tpApplied": "„{name}” umieszczono na stronie tytułowej", "sig.deleteTitle": "Usunąć czcionkę podpisu?", "sig.deleteBody": "Usunąć „{name}” z biblioteki podpisów? Książki, które już jej używają, zachowają osadzoną czcionkę.", "sig.deleteYes": "Usuń podpis", "sig.deleted": "„{name}” usunięto z biblioteki podpisów", "sig.tpLabel": "Podpis autora na stronie tytułowej", "sig.tpNone": "Brak — samo nazwisko autora", "sig.tpPlacement": "Położenie", "sig.tpBelow": "Pod nazwiskiem autora", "sig.tpAbove": "Nad nazwiskiem autora", "sig.tpReplace": "Zamiast nazwiska autora (nazwisko pozostaje w danych książki)", "sig.sizeLabel": "Rozmiar", "sig.sizeSm": "Mały", "sig.sizeMd": "Średni", "sig.sizeLg": "Duży", "sig.studioTitle": "Studio czcionek podpisu", "sig.close": "Zamknij", "sig.cancel": "Anuluj", "sig.nameLabel": "Nazwa czcionki podpisu", "sig.namePh": "np. Podpis Jane Austen", "sig.inputMode": "Sposób wprowadzania podpisu", "sig.modeDraw": "Rysuj", "sig.modeUpload": "Prześlij zdjęcie / skan", "sig.undo": "Cofnij", "sig.clear": "Wyczyść", "sig.drawHint": "Podpisz się płynnie na linii bazowej myszą, gładzikiem, palcem lub rysikiem", "sig.penWeight": "Grubość pióra", "sig.smoothness": "Wygładzanie krzywych", "sig.uploadedAlt": "Przesłany obraz źródłowy podpisu", "sig.replacePhoto": "Kliknij lub upuść inny obraz, aby go zastąpić", "sig.uploadPrompt": "Upuść tutaj zdjęcie, skan lub plik SVG z podpisem", "sig.uploadFormats": "PNG, JPG, WebP lub SVG — obrysowywane lokalnie na Twoim urządzeniu", "sig.contrast": "Kontrast atramentu", "sig.straighten": "Wyprostuj", "sig.despeckle": "Usuń plamki z papieru", "sig.specimenContext": "Kontekst podglądu", "sig.ctxLetter": "List", "sig.ctxTitlePage": "Strona tytułowa", "sig.ctxDedication": "Dedykacja", "sig.surface": "Tło podglądu", "sig.surfacePaper": "Papier", "sig.surfaceDark": "Ciemne", "sig.specimenEmpty": "Narysuj podpis lub prześlij zdjęcie, aby zobaczyć na żywo skompilowaną czcionkę .ttf.", "sig.statsLine": "Kontury: {contours} · {kb} KB · {family}.ttf", "sig.verified": "TrueType zweryfikowany", "sig.glyphNote": "Wektorowe kontury TrueType (.ttf) automatycznie dopasowują się do koloru atramentu, trybu ciemnego i druku w 300 dpi.", "sig.usageHint": "Dostępna wśród czcionek tej książki, w rozdziałach i listach, na stronie tytułowej oraz do pobrania jako .ttf (przypisana do glifu podpisu i litery S). Word i maszynopis do wysyłki wstawiają ją jako obraz.", "sig.saving": "Zapisywanie…", "sig.saveAndAdd": "Zapisz i dodaj do książki", "sig.saved": "Utworzono czcionkę podpisu „{name}” i dodano ją do tej książki", "sig.saveFail": "Nie udało się zapisać czcionki podpisu", "sig.toolbarLabel": "Podpis", "sig.toolbarTitle": "Wstaw blok z glifem podpisu autora", "sig.insertTitle": "Wstaw podpis", "sig.insertSub": "Wstaw wektorową czcionkę podpisu do tego rozdziału, listu, dedykacji lub materiałów końcowych.", "sig.chooseLabel": "Wybierz czcionkę podpisu", "sig.alignLabel": "Wyrównanie", "sig.alignLeft": "Do lewej", "sig.alignCenter": "Do środka", "sig.alignRight": "Do prawej", "sig.captionLabel": "Imię i nazwisko drukiem lub data pod spodem (opcjonalnie)", "sig.captionPh": "np. April Carooke — Gullwick, 1924", "sig.noneYet": "Nie masz jeszcze żadnej czcionki podpisu. Otwórz Studio czcionek podpisu, aby narysować lub przesłać podpis.", "sig.createNewLink": "Utwórz nową czcionkę podpisu…", "sig.insertBtn": "Wstaw podpis", "sig.familyTaken": "Ta książka ma już czcionkę o nazwie „{name}”, która nie jest podpisem, więc podpisu nie dodano. Zmień nazwę podpisu i spróbuj ponownie." },
+        "ru": { "sig.sectionH": "Шрифты-подписи", "sig.sectionSubAccount": "Превратите фото, скан или нарисованную от руки подпись в чёткий векторный шрифт .ttf, который хранится в вашем аккаунте для всех книг.", "sig.sectionSubLocal": "Превратите фото, скан или нарисованную от руки подпись в чёткий векторный шрифт .ttf. Войдите, чтобы использовать свои подписи на всех устройствах.", "sig.createBtn": "Создать шрифт-подпись", "sig.inThisBook": "Установлен в этой книге", "sig.accountSaved": "В библиотеке вашего аккаунта", "sig.onTitlePage": "На титульном листе", "sig.addToBook": "Добавить в эту книгу", "sig.useTitlePage": "Использовать на титульном листе", "sig.tpActive": "На титульном листе", "sig.downloadTtf": "Скачать .ttf", "sig.downloadShort": "Скачать .{ext}", "sig.retrace": "Изменить / обвести подпись заново", "sig.installed": "«{name}» добавлен в шрифты этой книги", "sig.tpApplied": "«{name}» размещён на титульном листе", "sig.deleteTitle": "Удалить шрифт-подпись?", "sig.deleteBody": "Удалить «{name}» из библиотеки подписей? Книги, которые уже его используют, сохранят встроенный шрифт.", "sig.deleteYes": "Удалить подпись", "sig.deleted": "«{name}» удалён из библиотеки подписей", "sig.tpLabel": "Подпись автора на титульном листе", "sig.tpNone": "Нет — только имя автора", "sig.tpPlacement": "Размещение", "sig.tpBelow": "Под именем автора", "sig.tpAbove": "Над именем автора", "sig.tpReplace": "Вместо имени автора (имя остаётся в данных книги)", "sig.sizeLabel": "Размер", "sig.sizeSm": "Маленький", "sig.sizeMd": "Средний", "sig.sizeLg": "Большой", "sig.studioTitle": "Студия шрифтов-подписей", "sig.close": "Закрыть", "sig.cancel": "Отмена", "sig.nameLabel": "Название шрифта-подписи", "sig.namePh": "например, Подпись Jane Austen", "sig.inputMode": "Способ ввода подписи", "sig.modeDraw": "Нарисовать", "sig.modeUpload": "Загрузить фото / скан", "sig.undo": "Отменить", "sig.clear": "Очистить", "sig.drawHint": "Распишитесь плавно по базовой линии мышью, тачпадом, пальцем или стилусом", "sig.penWeight": "Толщина пера", "sig.smoothness": "Сглаживание кривых", "sig.uploadedAlt": "Загруженный исходник подписи", "sig.replacePhoto": "Нажмите или перетащите другое изображение, чтобы заменить", "sig.uploadPrompt": "Перетащите сюда фото, скан или SVG подписи", "sig.uploadFormats": "PNG, JPG, WebP или SVG — обводится локально на вашем устройстве", "sig.contrast": "Контраст чернил", "sig.straighten": "Выровнять наклон", "sig.despeckle": "Убрать пятнышки бумаги", "sig.specimenContext": "Контекст предпросмотра", "sig.ctxLetter": "Письмо", "sig.ctxTitlePage": "Титульный лист", "sig.ctxDedication": "Посвящение", "sig.surface": "Фон предпросмотра", "sig.surfacePaper": "Бумага", "sig.surfaceDark": "Тёмный", "sig.specimenEmpty": "Нарисуйте подпись или загрузите фото, чтобы увидеть готовый шрифт .ttf в реальном времени.", "sig.statsLine": "Контуров: {contours} · {kb} КБ · {family}.ttf", "sig.verified": "TrueType проверен", "sig.glyphNote": "Векторные контуры TrueType (.ttf) автоматически подстраиваются под цвет чернил, тёмную тему и печать с разрешением 300 dpi.", "sig.usageHint": "Доступен в шрифтах этой книги, в главах и письмах, на титульном листе и для скачивания как .ttf (привязан к глифу подписи и букве S). Word и рукопись для подачи вставляют его как изображение.", "sig.saving": "Сохранение…", "sig.saveAndAdd": "Сохранить и добавить в книгу", "sig.saved": "Шрифт-подпись «{name}» создан и добавлен в эту книгу", "sig.saveFail": "Не удалось сохранить шрифт-подпись", "sig.toolbarLabel": "Подпись", "sig.toolbarTitle": "Вставить блок с глифом подписи автора", "sig.insertTitle": "Вставить подпись", "sig.insertSub": "Поставьте векторный шрифт-подпись в эту главу, письмо, посвящение или заключительные страницы.", "sig.chooseLabel": "Выберите шрифт-подпись", "sig.alignLabel": "Выравнивание", "sig.alignLeft": "Влево", "sig.alignCenter": "По центру", "sig.alignRight": "Вправо", "sig.captionLabel": "Имя печатными буквами или дата под подписью (необязательно)", "sig.captionPh": "например, April Carooke — Gullwick, 1924", "sig.noneYet": "Вы ещё не создали ни одного шрифта-подписи. Откройте студию шрифтов-подписей, чтобы нарисовать или загрузить подпись.", "sig.createNewLink": "Создать новый шрифт-подпись…", "sig.insertBtn": "Вставить подпись", "sig.familyTaken": "В этой книге уже есть шрифт «{name}», который не является подписью, поэтому подпись не добавлена. Переименуйте подпись и попробуйте снова." },
+        "tr": { "sig.sectionH": "İmza yazı tipleri", "sig.sectionSubAccount": "Bir fotoğrafı, taramayı veya elle çizilmiş bir imzayı, hesabınızda her kitap için saklanan net bir vektör .ttf yazı tipine dönüştürün.", "sig.sectionSubLocal": "Bir fotoğrafı, taramayı veya elle çizilmiş bir imzayı net bir vektör .ttf yazı tipine dönüştürün. İmzalarınızı tüm cihazlarda kullanmak için oturum açın.", "sig.createBtn": "İmza yazı tipi oluştur", "sig.inThisBook": "Bu kitapta yüklü", "sig.accountSaved": "Hesap kitaplığınızda", "sig.onTitlePage": "Başlık sayfasında", "sig.addToBook": "Bu kitaba ekle", "sig.useTitlePage": "Başlık sayfasında kullan", "sig.tpActive": "Başlık sayfasında", "sig.downloadTtf": ".ttf indir", "sig.downloadShort": ".{ext} indir", "sig.retrace": "İmzayı düzenle / yeniden çiz", "sig.installed": "“{name}” bu kitabın yazı tiplerine eklendi", "sig.tpApplied": "“{name}” başlık sayfasına yerleştirildi", "sig.deleteTitle": "İmza yazı tipi kaldırılsın mı?", "sig.deleteBody": "“{name}” imza kitaplığınızdan kaldırılsın mı? Onu zaten kullanan kitaplar gömülü yazı tiplerini korur.", "sig.deleteYes": "İmzayı kaldır", "sig.deleted": "“{name}” imza kitaplığınızdan kaldırıldı", "sig.tpLabel": "Başlık sayfasında yazar imzası", "sig.tpNone": "Yok — yalnızca yazar adı", "sig.tpPlacement": "Konum", "sig.tpBelow": "Yazar adının altında", "sig.tpAbove": "Yazar adının üstünde", "sig.tpReplace": "Yazar adının yerine (ad, kitabın bilgilerinde kalır)", "sig.sizeLabel": "Boyut", "sig.sizeSm": "Küçük", "sig.sizeMd": "Orta", "sig.sizeLg": "Büyük", "sig.studioTitle": "İmza Yazı Tipi Stüdyosu", "sig.close": "Kapat", "sig.cancel": "İptal", "sig.nameLabel": "İmza yazı tipi adı", "sig.namePh": "ör. Jane Austen İmzası", "sig.inputMode": "İmza giriş modu", "sig.modeDraw": "Çiz", "sig.modeUpload": "Fotoğraf / tarama yükle", "sig.undo": "Geri al", "sig.clear": "Temizle", "sig.drawHint": "Fare, dokunmatik yüzey, parmak veya kalemle taban çizgisi üzerinde akıcı biçimde imzalayın", "sig.penWeight": "Kalem kalınlığı", "sig.smoothness": "Eğri yumuşaklığı", "sig.uploadedAlt": "Yüklenen imza kaynağı", "sig.replacePhoto": "Değiştirmek için tıklayın veya başka bir görsel bırakın", "sig.uploadPrompt": "İmza fotoğrafını, taramasını veya SVG dosyasını buraya bırakın", "sig.uploadFormats": "PNG, JPG, WebP veya SVG — cihazınızda yerel olarak izlenir", "sig.contrast": "Mürekkep kontrastı", "sig.straighten": "Düzleştir", "sig.despeckle": "Kâğıt lekelerini temizle", "sig.specimenContext": "Önizleme bağlamı", "sig.ctxLetter": "Mektup", "sig.ctxTitlePage": "Başlık sayfası", "sig.ctxDedication": "İthaf", "sig.surface": "Önizleme yüzeyi", "sig.surfacePaper": "Kâğıt", "sig.surfaceDark": "Koyu", "sig.specimenEmpty": "Derlenmiş .ttf yazı tipini canlı önizlemek için imzanızı çizin veya bir fotoğraf yükleyin.", "sig.statsLine": "{contours} kontur · {kb} KB · {family}.ttf", "sig.verified": "TrueType doğrulandı", "sig.glyphNote": "TrueType (.ttf) vektör hatları mürekkep rengine, koyu moda ve 300 dpi baskıya otomatik olarak uyum sağlar.", "sig.usageHint": "Bu kitabın yazı tiplerinde, bölümlerde ve mektuplarda, başlık sayfasında ve .ttf indirmesi olarak kullanılabilir (imza glifine ve S harfine eşlenir). Word ve gönderim müsveddesi onu resim olarak yerleştirir.", "sig.saving": "Kaydediliyor…", "sig.saveAndAdd": "Kaydet ve kitaba ekle", "sig.saved": "“{name}” imza yazı tipi oluşturuldu ve bu kitaba eklendi", "sig.saveFail": "İmza yazı tipi kaydedilemedi", "sig.toolbarLabel": "İmza", "sig.toolbarTitle": "Yazar imzası glif bloğu ekle", "sig.insertTitle": "İmza ekle", "sig.insertSub": "Bu bölüme, mektuba, ithafa veya arka sayfalara vektör bir imza yazı tipi yerleştirin.", "sig.chooseLabel": "İmza yazı tipi seçin", "sig.alignLabel": "Hizalama", "sig.alignLeft": "Sol", "sig.alignCenter": "Orta", "sig.alignRight": "Sağ", "sig.captionLabel": "Altına basılı ad veya tarih (isteğe bağlı)", "sig.captionPh": "ör. April Carooke — Gullwick, 1924", "sig.noneYet": "Henüz bir imza yazı tipi oluşturmadınız. Bir tane çizmek veya yüklemek için İmza Yazı Tipi Stüdyosu'nu açın.", "sig.createNewLink": "Yeni imza yazı tipi oluştur…", "sig.insertBtn": "İmzayı ekle", "sig.familyTaken": "Bu kitapta imza olmayan “{name}” adlı bir yazı tipi zaten var, bu yüzden imza eklenmedi. İmzayı yeniden adlandırıp tekrar deneyin." },
+        "ar": { "sig.sectionH": "خطوط التوقيع", "sig.sectionSubAccount": "حوّل صورة أو مسحًا ضوئيًا أو توقيعًا مرسومًا باليد إلى خط متجهي واضح بصيغة .ttf يُحفظ في حسابك لكل كتبك.", "sig.sectionSubLocal": "حوّل صورة أو مسحًا ضوئيًا أو توقيعًا مرسومًا باليد إلى خط متجهي واضح بصيغة .ttf. سجّل الدخول لتستخدم توقيعاتك على أجهزتك كلها.", "sig.createBtn": "إنشاء خط توقيع", "sig.inThisBook": "مثبّت في هذا الكتاب", "sig.accountSaved": "في مكتبة حسابك", "sig.onTitlePage": "في صفحة العنوان", "sig.addToBook": "إضافة إلى هذا الكتاب", "sig.useTitlePage": "استخدامه في صفحة العنوان", "sig.tpActive": "في صفحة العنوان", "sig.downloadTtf": "تنزيل .ttf", "sig.downloadShort": "تنزيل .{ext}", "sig.retrace": "تعديل التوقيع / إعادة تتبّعه", "sig.installed": "أُضيف «{name}» إلى خطوط هذا الكتاب", "sig.tpApplied": "وُضع «{name}» في صفحة العنوان", "sig.deleteTitle": "إزالة خط التوقيع؟", "sig.deleteBody": "هل تريد إزالة «{name}» من مكتبة توقيعاتك؟ الكتب التي تستخدمه بالفعل تحتفظ بخطها المضمّن.", "sig.deleteYes": "إزالة التوقيع", "sig.deleted": "أُزيل «{name}» من مكتبة توقيعاتك", "sig.tpLabel": "توقيع المؤلف في صفحة العنوان", "sig.tpNone": "بلا توقيع — اسم المؤلف فقط", "sig.tpPlacement": "الموضع", "sig.tpBelow": "أسفل اسم المؤلف", "sig.tpAbove": "أعلى اسم المؤلف", "sig.tpReplace": "بدلًا من اسم المؤلف (يبقى الاسم في بيانات الكتاب)", "sig.sizeLabel": "الحجم", "sig.sizeSm": "صغير", "sig.sizeMd": "متوسط", "sig.sizeLg": "كبير", "sig.studioTitle": "استوديو خطوط التوقيع", "sig.close": "إغلاق", "sig.cancel": "إلغاء", "sig.nameLabel": "اسم خط التوقيع", "sig.namePh": "مثال: توقيع Jane Austen", "sig.inputMode": "طريقة إدخال التوقيع", "sig.modeDraw": "رسم", "sig.modeUpload": "رفع صورة / مسح ضوئي", "sig.undo": "تراجع", "sig.clear": "مسح", "sig.drawHint": "وقّع بسلاسة على خط الأساس باستخدام الفأرة أو لوحة اللمس أو الإصبع أو القلم", "sig.penWeight": "سُمك القلم", "sig.smoothness": "نعومة المنحنيات", "sig.uploadedAlt": "مصدر التوقيع المرفوع", "sig.replacePhoto": "انقر أو أفلت صورة أخرى لاستبدالها", "sig.uploadPrompt": "أفلت هنا صورة أو مسحًا ضوئيًا أو ملف SVG للتوقيع", "sig.uploadFormats": "PNG أو JPG أو WebP أو SVG — يُتتبّع محليًا على جهازك", "sig.contrast": "تباين الحبر", "sig.straighten": "تقويم الميل", "sig.despeckle": "تنظيف بقع الورق", "sig.specimenContext": "سياق المعاينة", "sig.ctxLetter": "خطاب", "sig.ctxTitlePage": "صفحة العنوان", "sig.ctxDedication": "الإهداء", "sig.surface": "سطح المعاينة", "sig.surfacePaper": "ورق", "sig.surfaceDark": "داكن", "sig.specimenEmpty": "ارسم توقيعك أو ارفع صورة لمعاينة خط .ttf المُجمَّع مباشرة.", "sig.statsLine": "المحيطات: {contours} · {kb} كيلوبايت · {family}.ttf", "sig.verified": "تم التحقق من TrueType", "sig.glyphNote": "تتكيّف المحيطات المتجهية بصيغة TrueType (.ttf) تلقائيًا مع لون الحبر والوضع الداكن والطباعة بدقة 300 نقطة في البوصة.", "sig.usageHint": "متاح ضمن خطوط هذا الكتاب، وفي الفصول والخطابات، وفي صفحة العنوان، وللتنزيل بصيغة .ttf (مربوطًا بالحرف الرسومي للتوقيع وبالحرف S). يضعه Word ومخطوطة التقديم كصورة.", "sig.saving": "جارٍ الحفظ…", "sig.saveAndAdd": "حفظ وإضافة إلى الكتاب", "sig.saved": "أُنشئ خط التوقيع «{name}» وأُضيف إلى هذا الكتاب", "sig.saveFail": "تعذّر حفظ خط التوقيع", "sig.toolbarLabel": "توقيع", "sig.toolbarTitle": "إدراج كتلة بالحرف الرسومي لتوقيع المؤلف", "sig.insertTitle": "إدراج توقيع", "sig.insertSub": "اختم بخط توقيع متجهي في هذا الفصل أو الخطاب أو الإهداء أو الصفحات الأخيرة.", "sig.chooseLabel": "اختر خط التوقيع", "sig.alignLabel": "المحاذاة", "sig.alignLeft": "يسار", "sig.alignCenter": "توسيط", "sig.alignRight": "يمين", "sig.captionLabel": "اسم مطبوع أو تاريخ أسفله (اختياري)", "sig.captionPh": "مثال: April Carooke — Gullwick، 1924", "sig.noneYet": "لم تنشئ خط توقيع بعد. افتح استوديو خطوط التوقيع لترسم توقيعًا أو ترفعه.", "sig.createNewLink": "إنشاء خط توقيع جديد…", "sig.insertBtn": "إدراج التوقيع", "sig.familyTaken": "في هذا الكتاب خط اسمه «{name}» وليس توقيعًا، لذلك لم يُضف التوقيع. غيّر اسم التوقيع وحاول مجددًا." },
+        "ja": { "sig.sectionH": "署名フォント", "sig.sectionSubAccount": "写真、スキャン、手書きの署名を、くっきりしたベクターの .ttf フォントに変換します。フォントはアカウントに保存され、どの本でも使えます。", "sig.sectionSubLocal": "写真、スキャン、手書きの署名を、くっきりしたベクターの .ttf フォントに変換します。サインインすると、署名をほかの端末でも使えます。", "sig.createBtn": "署名フォントを作成", "sig.inThisBook": "この本にインストール済み", "sig.accountSaved": "アカウントのライブラリに保存済み", "sig.onTitlePage": "扉に配置中", "sig.addToBook": "この本に追加", "sig.useTitlePage": "扉で使う", "sig.tpActive": "扉に配置中", "sig.downloadTtf": ".ttf をダウンロード", "sig.downloadShort": ".{ext} をダウンロード", "sig.retrace": "署名を編集/なぞり直す", "sig.installed": "「{name}」をこの本のフォントに追加しました", "sig.tpApplied": "「{name}」を扉に配置しました", "sig.deleteTitle": "署名フォントを削除しますか？", "sig.deleteBody": "「{name}」を署名ライブラリから削除しますか？すでに使っている本では、埋め込まれたフォントがそのまま残ります。", "sig.deleteYes": "署名を削除", "sig.deleted": "「{name}」を署名ライブラリから削除しました", "sig.tpLabel": "扉の著者署名", "sig.tpNone": "なし — 著者名のみ", "sig.tpPlacement": "配置", "sig.tpBelow": "著者名の下", "sig.tpAbove": "著者名の上", "sig.tpReplace": "著者名の代わりに（名前は本の詳細情報に残ります）", "sig.sizeLabel": "サイズ", "sig.sizeSm": "小", "sig.sizeMd": "中", "sig.sizeLg": "大", "sig.studioTitle": "署名フォントスタジオ", "sig.close": "閉じる", "sig.cancel": "キャンセル", "sig.nameLabel": "署名フォント名", "sig.namePh": "例：Jane Austen の署名", "sig.inputMode": "署名の入力方法", "sig.modeDraw": "手書き", "sig.modeUpload": "写真/スキャンをアップロード", "sig.undo": "元に戻す", "sig.clear": "クリア", "sig.drawHint": "マウス、トラックパッド、指、スタイラスで、ベースラインに沿ってなめらかに署名してください", "sig.penWeight": "ペンの太さ", "sig.smoothness": "曲線のなめらかさ", "sig.uploadedAlt": "アップロードした署名の元画像", "sig.replacePhoto": "クリックするか別の画像をドロップして置き換え", "sig.uploadPrompt": "署名の写真、スキャン、SVG をここにドロップ", "sig.uploadFormats": "PNG、JPG、WebP、SVG — お使いの端末上でトレースされます", "sig.contrast": "インクのコントラスト", "sig.straighten": "傾き補正", "sig.despeckle": "紙のシミを除去", "sig.specimenContext": "プレビューの場面", "sig.ctxLetter": "手紙", "sig.ctxTitlePage": "扉", "sig.ctxDedication": "献辞", "sig.surface": "プレビューの背景", "sig.surfacePaper": "ペーパー", "sig.surfaceDark": "ダーク", "sig.specimenEmpty": "署名を手書きするか写真をアップロードすると、生成された .ttf フォントをリアルタイムでプレビューできます。", "sig.statsLine": "輪郭 {contours} 個 · {kb} KB · {family}.ttf", "sig.verified": "TrueType 検証済み", "sig.glyphNote": "TrueType（.ttf）のベクターアウトラインは、インクの色、ダークモード、300 dpi の印刷に自動で対応します。", "sig.usageHint": "この本のフォントとして、章や手紙、扉で使え、.ttf としてダウンロードもできます（署名グリフと文字 S に割り当て）。Word と投稿用原稿では画像として配置されます。", "sig.saving": "保存中…", "sig.saveAndAdd": "保存して本に追加", "sig.saved": "署名フォント「{name}」を作成し、この本に追加しました", "sig.saveFail": "署名フォントを保存できませんでした", "sig.toolbarLabel": "署名", "sig.toolbarTitle": "著者の署名グリフのブロックを挿入", "sig.insertTitle": "署名を挿入", "sig.insertSub": "ベクターの署名フォントを、この章、手紙、献辞、後付けに押します。", "sig.chooseLabel": "署名フォントを選択", "sig.alignLabel": "配置", "sig.alignLeft": "左揃え", "sig.alignCenter": "中央揃え", "sig.alignRight": "右揃え", "sig.captionLabel": "下に入れる活字の名前または日付（任意）", "sig.captionPh": "例：April Carooke — Gullwick、1924", "sig.noneYet": "まだ署名フォントを作成していません。署名フォントスタジオを開いて、手書きするかアップロードしてください。", "sig.createNewLink": "新しい署名フォントを作成…", "sig.insertBtn": "署名を挿入", "sig.familyTaken": "この本にはすでに「{name}」という署名ではないフォントがあるため、署名は追加されませんでした。署名の名前を変えて、もう一度お試しください。" },
+        "zh-Hans": { "sig.sectionH": "签名字体", "sig.sectionSubAccount": "将照片、扫描件或手写签名转换为清晰的矢量 .ttf 字体，保存在你的账户中，供每本书使用。", "sig.sectionSubLocal": "将照片、扫描件或手写签名转换为清晰的矢量 .ttf 字体。登录后即可在多台设备上重复使用你的签名。", "sig.createBtn": "创建签名字体", "sig.inThisBook": "已安装到本书", "sig.accountSaved": "在你的账户库中", "sig.onTitlePage": "在标题页上", "sig.addToBook": "添加到本书", "sig.useTitlePage": "用于标题页", "sig.tpActive": "在标题页上", "sig.downloadTtf": "下载 .ttf", "sig.downloadShort": "下载 .{ext}", "sig.retrace": "编辑/重新描摹签名", "sig.installed": "“{name}”已添加到本书的字体", "sig.tpApplied": "“{name}”已放在标题页上", "sig.deleteTitle": "移除签名字体？", "sig.deleteBody": "要从签名库中移除“{name}”吗？已使用它的书会保留其嵌入的字体。", "sig.deleteYes": "移除签名", "sig.deleted": "已从签名库中移除“{name}”", "sig.tpLabel": "标题页作者签名", "sig.tpNone": "无——仅显示作者姓名", "sig.tpPlacement": "位置", "sig.tpBelow": "作者姓名下方", "sig.tpAbove": "作者姓名上方", "sig.tpReplace": "替代作者姓名（姓名仍保留在本书信息中）", "sig.sizeLabel": "大小", "sig.sizeSm": "小", "sig.sizeMd": "中", "sig.sizeLg": "大", "sig.studioTitle": "签名字体工作室", "sig.close": "关闭", "sig.cancel": "取消", "sig.nameLabel": "签名字体名称", "sig.namePh": "例如：Jane Austen 签名", "sig.inputMode": "签名输入方式", "sig.modeDraw": "手绘", "sig.modeUpload": "上传照片/扫描件", "sig.undo": "撤销", "sig.clear": "清除", "sig.drawHint": "使用鼠标、触控板、手指或触控笔沿基线流畅地签名", "sig.penWeight": "笔画粗细", "sig.smoothness": "曲线平滑度", "sig.uploadedAlt": "上传的签名原图", "sig.replacePhoto": "点击或拖入另一张图片以替换", "sig.uploadPrompt": "将签名照片、扫描件或 SVG 拖到此处", "sig.uploadFormats": "PNG、JPG、WebP 或 SVG——在你的设备上本地描摹", "sig.contrast": "墨迹对比度", "sig.straighten": "校正倾斜", "sig.despeckle": "清除纸面斑点", "sig.specimenContext": "预览场景", "sig.ctxLetter": "书信", "sig.ctxTitlePage": "标题页", "sig.ctxDedication": "献词", "sig.surface": "预览底色", "sig.surfacePaper": "纸面", "sig.surfaceDark": "深色", "sig.specimenEmpty": "手绘签名或上传照片，即可实时预览编译好的 .ttf 字体。", "sig.statsLine": "{contours} 个轮廓 · {kb} KB · {family}.ttf", "sig.verified": "TrueType 已验证", "sig.glyphNote": "TrueType（.ttf）矢量轮廓会自动适应墨色、深色模式和 300 dpi 印刷。", "sig.usageHint": "可在本书的字体中、章节和书信里、标题页上使用，也可作为 .ttf 下载（映射到签名字形和字母 S）。Word 和投稿稿件会将其作为图片放置。", "sig.saving": "正在保存…", "sig.saveAndAdd": "保存并添加到本书", "sig.saved": "签名字体“{name}”已创建并添加到本书", "sig.saveFail": "无法保存签名字体", "sig.toolbarLabel": "签名", "sig.toolbarTitle": "插入作者签名字形块", "sig.insertTitle": "插入签名", "sig.insertSub": "在本章、书信、献词或后置页中盖上矢量签名字体。", "sig.chooseLabel": "选择签名字体", "sig.alignLabel": "对齐", "sig.alignLeft": "左对齐", "sig.alignCenter": "居中", "sig.alignRight": "右对齐", "sig.captionLabel": "下方的印刷姓名或日期（可选）", "sig.captionPh": "例如：April Carooke — Gullwick，1924", "sig.noneYet": "你还没有创建签名字体。打开签名字体工作室，手绘或上传一个。", "sig.createNewLink": "创建新的签名字体…", "sig.insertBtn": "插入签名", "sig.familyTaken": "本书已有一个名为“{name}”的字体，且它不是签名，因此未添加签名。请重命名签名后重试。" }
+      };
+      Object.keys(SIGNATURES_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], SIGNATURES_STRINGS[code]); });
+      /* ==== /BEUK:signatures ==== */
       /* ==== BEUK:snippets strings ==== — the source is src/i18n/strings/snippets.json (docs/strings.md) */
       const SNIPPETS_STRINGS = {
         "en": { "sn.label": "Snippet", "sn.switchHelp": "Reuse this note from the editor toolbar", "sn.filterAll": "All notes", "sn.filterOnly": "Snippets", "sn.insert": "Insert at cursor", "sn.inserted": "Snippet inserted", "sn.toolbarLabel": "Snippets", "sn.toolbarTitle": "Insert a saved snippet at the cursor", "sn.searchPh": "Filter snippets…", "sn.none": "No snippets yet. Mark any note in the Notebook as a snippet to reuse it here.", "sn.noMatch": "No snippets match “{q}”.", "sn.emptyBody": "This note has no text to insert.", "sn.refusedNoChapter": "Open a chapter first to insert a snippet.", "sn.refusedAuto": "This section is generated by Beuk, so snippets can’t be inserted here.", "sn.untitled": "Untitled snippet" },
@@ -21668,11 +21686,21 @@
         if (!f || typeof f !== "object") return null;
         const ext = f.ext === "otf" ? "otf" : f.ext === "ttf" ? "ttf" : null;
         if (!ext || typeof f.data !== "string" || !f.data || typeof f.family !== "string" || !f.family.trim()) return null;
-        return {
+        const out = {
           id: typeof f.id === "string" && f.id ? f.id : uid(),
           name: typeof f.name === "string" && f.name ? f.name : f.family.trim() + "." + ext,
           family: f.family.trim(), ext: ext, mediaType: FONT_MEDIA[ext], data: f.data
         };
+        /* BEUK:signatures — a signature font keeps what makes it one: its kind, the My signatures key it came from and
+           its outline (the picture Word sets). Only on a font of kind "signature"; every other font is as it was. */
+        if (f.kind === "signature") {
+          const pos = (v) => typeof v === "number" && isFinite(v) && v > 0;
+          out.kind = "signature";
+          if (typeof f.signatureKey === "string" && f.signatureKey) out.signatureKey = f.signatureKey;
+          if (pos(f.aspectRatio)) out.aspectRatio = f.aspectRatio;
+          if (typeof f.svgPath === "string" && f.svgPath && pos(f.svgWidth) && pos(f.svgHeight)) { out.svgPath = f.svgPath; out.svgWidth = f.svgWidth; out.svgHeight = f.svgHeight; }
+        }
+        return out;
       }
       const fontFileName = (f) => f.file || ((slug(f.family) || "font") + "." + f.ext);
       /* The uploaded faces this book actually wears: the theme's
@@ -21687,6 +21715,7 @@
         add(th.bodyFont); add(th.headFont);
         if (th.header) HD_KEYS.forEach((k) => { if (th.header[k]) add(th.header[k].font); });
         if (state.coverRecipe && state.coverRecipe.elements) CM_ELEMENTS.forEach((k) => { const e = state.coverRecipe.elements[k]; if (e) add(e.font); });
+        signatureFontsUsed().forEach((f) => add(f.family)); /* BEUK:signatures — the title page's and each "::: signature" block's */
         return out;
       }
       function fontFaceCss(urlFor, list) {
@@ -21916,8 +21945,8 @@
       Object.assign(UI_STRINGS["zh-Hans"], { "sf.fetchFail": "未能加载字体 {list}，因此此 EPUB 未嵌入该字体——阅读应用将使用自己的字体显示这种文字。" });
       /* ==== /BEUK:scriptfonts ==== */
       const registeredFontIds = {};
-      function registerUploadedFont(f) {
-        if (!f || registeredFontIds[f.id]) return Promise.resolve(false);
+      function registerUploadedFont(f, force) { /* force (BEUK:signatures): a signature font whose bytes changed under the same id */
+        if (!f || (!force && registeredFontIds[f.id])) return Promise.resolve(false);
         if (typeof FontFace === "undefined" || !document.fonts || !document.fonts.add) return Promise.resolve(false);
         registeredFontIds[f.id] = true;
         try {
@@ -31169,6 +31198,191 @@
         }).join("\n\n");
       }
       /* ==== /BEUK:poemmode ==== */
+      /* ==== BEUK:signatures-engine ==== My signatures (V, 2026-12-12). A signature is a font: a single-glyph TrueType the
+         studio makes from the writer's drawing or photo (studio/src/signatures/ttfForge.ts), its glyph at U+E090. A book
+         carries it in its fonts like any uploaded face, with kind "signature" and its outline (svgPath, a Y-down SVG
+         path in a svgWidth x svgHeight box), so the book needs nothing from the account to be set.
+         Where a book sets one:
+         - "::: signature <family> | <left|center|right> | <sm|md|lg>", a block in a chapter's text, its lines the
+           caption (the writer's words, set under the signature, each line its own). No family: the book's first
+           signature font. A family the book holds no signature font of: no signature, the caption alone. No caption
+           and no font: nothing. The family is markup, never printed.
+         - theme.titlePageSignature { family, placement, size }: the title page's, below the author's name (default),
+           above it, or in its place ("replace-author"). The author's name stays the book's: in its metadata, in the
+           glyph's accessible name, and in every text export (Markdown, the narration script, the reading copy).
+         The pages (preview, print, EPUB, the standalone HTML, a beta reader's styled share) set the glyph in its own
+         face through a class (sig-f-<hash of the family>): a share keeps classes and drops style=. Word and the
+         submission manuscript set a picture of the outline (signaturePng: a PNG drawn here, no canvas), the caption's
+         lines under it. */
+      const SIG_SIZES = { sm: 0.35, md: 0.5, lg: 0.75 }; /* the picture's height in Word, inches */
+      function signatureFonts() { return uploadedFonts().filter((f) => f.kind === "signature"); }
+      /* the book's signature font of that family; with no family named, its first */
+      function signatureFontOf(fam) {
+        const name = String(fam == null ? "" : fam).trim();
+        if (!name) return signatureFonts()[0] || null;
+        const f = uploadedFontByFamily(name);
+        return f && f.kind === "signature" ? f : null;
+      }
+      function signatureArgs(seg) {
+        const parts = String(seg.arg || "").split("|").map((x) => x.trim());
+        return {
+          font: signatureFontOf(parts[0]),
+          align: parts[1] === "center" || parts[1] === "right" ? parts[1] : "left",
+          size: parts[2] === "sm" || parts[2] === "lg" ? parts[2] : "md"
+        };
+      }
+      const signatureCaptionLines = (seg) => seg.lines.map((l) => l.trim()).filter(Boolean);
+      function titlePageSignatureOf() {
+        const tps = state.theme && state.theme.titlePageSignature;
+        if (!tps || typeof tps !== "object" || typeof tps.family !== "string" || !tps.family.trim()) return null;
+        const f = signatureFontOf(tps.family);
+        if (!f) return null;
+        return {
+          font: f,
+          placement: tps.placement === "above-author" || tps.placement === "replace-author" ? tps.placement : "below-author",
+          size: tps.size === "sm" || tps.size === "lg" ? tps.size : "md"
+        };
+      }
+      /* the signature fonts the book sets: the title page's, then each block's, in the order of the sections */
+      function signatureFontsUsed() {
+        const out = [];
+        const add = (f) => { if (f && out.indexOf(f) === -1) out.push(f); };
+        const tp = titlePageSignatureOf();
+        if (tp) add(tp.font);
+        (state.sections || []).forEach((s) => {
+          const c = s && typeof s.content === "string" ? s.content : "";
+          if (c.indexOf(":::") === -1) return;
+          parseContainers(dropWriterNotes(c)).forEach((seg) => { if (seg.kind === "signature") add(signatureArgs(seg).font); });
+        });
+        return out;
+      }
+      /* the class that sets a signature font's face (FNV-1a of its family: letters and digits only, as a share keeps) */
+      function signatureFontClass(f) {
+        const s = String(f.family);
+        let h = 2166136261;
+        for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+        return "sig-f-" + h.toString(16);
+      }
+      /* the glyph; `label`, the name a screen reader says (the author's), else it is hidden from one */
+      function signatureGlyphHtml(f, label) {
+        return '<span class="sig-glyph ' + signatureFontClass(f) + '"' + (label ? ' role="img" aria-label="' + esc(label) + '"' : ' aria-hidden="true"') + ">&#xE090;</span>";
+      }
+      /* the stylesheet's rules for them: none for a book that sets no signature (its stylesheet is as it was) */
+      function signatureCssRules(S) {
+        const used = signatureFontsUsed();
+        if (!used.length) return [];
+        return [
+          S + ".sig-block { margin: 1.1em 0 1.25em 0; padding: 0; text-indent: 0; break-inside: avoid; page-break-inside: avoid; }",
+          S + ".sig-align-left { text-align: left; }",
+          S + ".sig-align-center { text-align: center; }",
+          S + ".sig-align-right { text-align: right; }",
+          S + ".sig-glyph { display: inline-block; line-height: 1.05; font-style: normal; font-weight: normal; text-indent: 0; }",
+          S + ".sig-size-sm .sig-glyph, " + S + ".tp-sig-sm .sig-glyph { font-size: 2.1em; }",
+          S + ".sig-size-md .sig-glyph, " + S + ".tp-sig-md .sig-glyph { font-size: 3.1em; }",
+          S + ".sig-size-lg .sig-glyph, " + S + ".tp-sig-lg .sig-glyph { font-size: 4.2em; }",
+          S + ".sig-caption { font-size: 0.86em; margin-top: 0.25em; text-indent: 0; }",
+          S + ".tp-sig { text-align: center; text-indent: 0; margin: 0.8em 0 0 0; line-height: 1.05; }"
+        ].concat(used.map((f) => S + "." + signatureFontClass(f) + " { font-family: " + fontStack(f.family) + "; }"));
+      }
+      /* A signature's outline as a PNG (base64), `pxH` pixels high, black ink on a clear ground: the path flattened to
+         polygons, filled nonzero (TrueType's rule) with each pixel's coverage measured across its width and sampled
+         four times down its height, written as an uncompressed (stored) zlib stream; the .docx zip compresses it.
+         Null for a path it cannot read. No canvas: the same bytes wherever it runs. */
+      function signaturePng(d, w, h, pxH) {
+        if (!/^[MmLlHhVvQqCcZzEe0-9.,+\-\s]+$/.test(String(d)) || !(w > 0) || !(h > 0)) return null; /* only the commands it draws */
+        const H = Math.max(8, Math.round(pxH || 240)), pad = 2;
+        const scale = (H - 2 * pad) / h;
+        const W = Math.max(8, Math.min(4000, Math.round(w * scale) + 2 * pad));
+        const polys = [];
+        let cur = null, x = 0, y = 0, sx = 0, sy = 0, cmd = "";
+        const toks = String(d).match(/[MmLlHhVvQqCcZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) || [];
+        let i = 0;
+        const num = () => { const v = Number(toks[i++]); if (!isFinite(v)) throw new Error("path"); return v; };
+        const pt = (px, py) => { if (!cur) { cur = [[x, y]]; polys.push(cur); } cur.push([px, py]); };
+        try {
+          while (i < toks.length) {
+            if (/[A-Za-z]/.test(toks[i])) cmd = toks[i++];
+            else if (!cmd || /[Zz]/.test(cmd)) throw new Error("path");
+            const rel = cmd === cmd.toLowerCase();
+            const C = cmd.toUpperCase();
+            if (C === "Z") { if (cur) cur.push([sx, sy]); x = sx; y = sy; cur = null; continue; }
+            if (C === "M") { let nx = num(), ny = num(); if (rel) { nx += x; ny += y; } x = sx = nx; y = sy = ny; cur = [[x, y]]; polys.push(cur); cmd = rel ? "l" : "L"; continue; }
+            if (C === "L") { let nx = num(), ny = num(); if (rel) { nx += x; ny += y; } pt(nx, ny); x = nx; y = ny; continue; }
+            if (C === "H") { let nx = num(); if (rel) nx += x; pt(nx, y); x = nx; continue; }
+            if (C === "V") { let ny = num(); if (rel) ny += y; pt(x, ny); y = ny; continue; }
+            if (C === "Q") {
+              let x1 = num(), y1 = num(), x2 = num(), y2 = num();
+              if (rel) { x1 += x; y1 += y; x2 += x; y2 += y; }
+              for (let k = 1; k <= 8; k++) { const t = k / 8, u = 1 - t; pt(u * u * x + 2 * u * t * x1 + t * t * x2, u * u * y + 2 * u * t * y1 + t * t * y2); }
+              x = x2; y = y2; continue;
+            }
+            if (C === "C") {
+              let x1 = num(), y1 = num(), x2 = num(), y2 = num(), x3 = num(), y3 = num();
+              if (rel) { x1 += x; y1 += y; x2 += x; y2 += y; x3 += x; y3 += y; }
+              for (let k = 1; k <= 12; k++) { const t = k / 12, u = 1 - t; pt(u * u * u * x + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3, u * u * u * y + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3); }
+              x = x3; y = y3; continue;
+            }
+            throw new Error("path");
+          }
+        } catch (e) { return null; }
+        /* the edges, in pixels */
+        const edges = [];
+        polys.forEach((p) => {
+          for (let k = 0; k < p.length; k++) {
+            const a = p[k], b = p[(k + 1) % p.length];
+            const ax = a[0] * scale + pad, ay = a[1] * scale + pad, bx = b[0] * scale + pad, by = b[1] * scale + pad;
+            if (ay === by) continue;
+            edges.push(ay < by ? { y0: ay, y1: by, x0: ax, dx: (bx - ax) / (by - ay), dir: 1 } : { y0: by, y1: ay, x0: bx, dx: (ax - bx) / (ay - by), dir: -1 });
+          }
+        });
+        if (!edges.length) return null;
+        const SS = 4, cov = new Float32Array(W * H);
+        for (let r = 0; r < H * SS; r++) {
+          const yy = (r + 0.5) / SS, row = Math.floor(r / SS) * W;
+          const xs = [];
+          edges.forEach((e) => { if (yy >= e.y0 && yy < e.y1) xs.push([e.x0 + (yy - e.y0) * e.dx, e.dir]); });
+          if (!xs.length) continue;
+          xs.sort((a, b) => a[0] - b[0]);
+          let wind = 0, from = 0;
+          xs.forEach((c) => {
+            const was = wind;
+            wind += c[1];
+            if (!was && wind) from = c[0];
+            else if (was && !wind) {
+              const xa = Math.max(0, from), xb = Math.min(W, c[0]);
+              for (let px = Math.floor(xa); px < xb; px++) { const o = Math.min(xb, px + 1) - Math.max(xa, px); if (o > 0) cov[row + px] += o / SS; }
+            }
+          });
+        }
+        /* the PNG: gray + alpha, 8 bits, each row led by filter 0 */
+        const raw = new Uint8Array(H * (1 + W * 2));
+        for (let r = 0, o = 0; r < H; r++) {
+          raw[o++] = 0;
+          for (let c = 0; c < W; c++) { raw[o++] = 0; raw[o++] = Math.max(0, Math.min(255, Math.round(cov[r * W + c] * 255))); }
+        }
+        const crcT = [];
+        for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crcT[n] = c >>> 0; }
+        const crc = (bytes) => { let c = 0xFFFFFFFF; for (let k = 0; k < bytes.length; k++) c = crcT[(c ^ bytes[k]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+        const u32 = (v) => [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255];
+        const zl = [0x78, 0x01];
+        for (let k = 0; k < raw.length || k === 0; k += 65535) {
+          const len = Math.min(65535, raw.length - k), last = k + len >= raw.length ? 1 : 0;
+          zl.push(last, len & 255, len >>> 8, ~len & 255, (~len >>> 8) & 255);
+          for (let j = 0; j < len; j++) zl.push(raw[k + j]);
+          if (last) break;
+        }
+        let a1 = 1, a2 = 0;
+        for (let k = 0; k < raw.length; k++) { a1 = (a1 + raw[k]) % 65521; a2 = (a2 + a1) % 65521; }
+        zl.push(...u32(((a2 << 16) | a1) >>> 0));
+        const chunk = (type, data) => {
+          const td = [type.charCodeAt(0), type.charCodeAt(1), type.charCodeAt(2), type.charCodeAt(3)].concat(data);
+          return u32(data.length).concat(td, u32(crc(td)));
+        };
+        const bytes = [137, 80, 78, 71, 13, 10, 26, 10]
+          .concat(chunk("IHDR", u32(W).concat(u32(H), [8, 4, 0, 0, 0])), chunk("IDAT", zl), chunk("IEND", []));
+        return { base64: bufToBase64(new Uint8Array(bytes)), width: W, height: H };
+      }
+      /* ==== /BEUK:signatures-engine ==== */
       const CONTAINER_KINDS = {
         /* Verse: every line break is the poet's. One <p> per stanza, a
            block-level span per line (so a long line hangs its turn-over)
@@ -31469,6 +31683,27 @@
         note: {
           html: () => "",
           docx: () => []
+        },
+        /* BEUK:signatures — "::: signature <family> | <align> | <size>": the signature (the glyph in its face; in Word,
+           a picture of its outline) and the caption's lines under it. Never the family, never a word in its place. */
+        signature: {
+          keepLines: true,
+          html(seg, cx) {
+            const a = signatureArgs(seg), cap = signatureCaptionLines(seg);
+            const mark = a.font ? signatureGlyphHtml(a.font, String((state.meta && state.meta.author) || "").trim()) : "";
+            const capHtml = cap.length ? '<figcaption class="sig-caption">' + cap.map((l) => cx.inline(l)).join("<br/>") + "</figcaption>" : "";
+            if (!mark && !capHtml) return "";
+            return '<figure class="sig-block sig-align-' + a.align + " sig-size-" + a.size + '">' + mark + capHtml + "</figure>";
+          },
+          docx(seg, cx) {
+            const a = signatureArgs(seg), cap = signatureCaptionLines(seg);
+            const look = Object.assign({ flush: true }, a.align !== "left" ? { align: a.align } : {}, cx.setApart || {});
+            const out = [];
+            const pic = a.font && cx.picture ? cx.picture(a.font, a.size) : "";
+            if (pic) out.push(cx.para("Normal", pic, look));
+            if (cap.length) out.push(cx.para("Normal", cap.map((l) => cx.runs(l)).join(cx.lineBreak), look));
+            return out;
+          }
         }
       };
       /* ---- BEUK:table ----
@@ -33333,12 +33568,18 @@
             return '<div class="halftitle"><p class="ht-title">' + esc(halfTitleLine1(section)) + "</p>" +
               (l2 ? '<p class="ht-line2">' + esc(l2) + "</p>" : "") + "</div>";
           }
-          case "titlepage":
+          case "titlepage": {
+            /* BEUK:signatures — the title page's signature, below the author's name, above it or in its place */
+            const tps = titlePageSignatureOf();
+            const authorHtml = '<p class="tp-author">' + esc(m.author) + "</p>";
+            const sigHtml = tps ? '<p class="tp-sig tp-sig-' + tps.size + '">' + signatureGlyphHtml(tps.font, String(m.author || "").trim()) + "</p>" : "";
+            const credit = !sigHtml ? authorHtml : tps.placement === "replace-author" ? sigHtml : tps.placement === "above-author" ? sigHtml + authorHtml : authorHtml + sigHtml;
             return '<div class="titlepage"><div class="tp-top">' + ornamentHtml(state.theme.ornament, forExport, dataCover) + '</div>' +
               '<h1 class="tp-title">' + esc(m.title) + '</h1>' +
               (m.subtitle ? '<p class="tp-subtitle">' + esc(m.subtitle) + "</p>" : "") +
-              '<p class="tp-author">' + esc(m.author) + "</p>" +
+              credit +
               '<p class="tp-publisher">' + esc(m.publisher || " ") + "</p></div>";
+          }
           case "copyright": {
             /* A manuscript that brought its own copyright page keeps
                its own words; the generated page stands otherwise. */
@@ -33998,7 +34239,7 @@
           marginColumn: scope ? marginColumnRules(root + ".lay-wide ", rtl) : [],
           headerRules: hd ? headerDesignRules(S, hd) : [],
           fineTuneRules: titleFineTuneRules(S, t, hd),
-          displayRules: displayFaceRules(S, t, hd, bodyFf),
+          displayRules: displayFaceRules(S, t, hd, bodyFf).concat(signatureCssRules(S)), /* BEUK:signatures — none for a book without one */
           colourRules: bookColourRules(S, root, scope),
           poemLooks: poemCssUse(state.sections, state.boxSetVolumes) /* BEUK:poemmode */
         });
@@ -40056,6 +40297,7 @@
           if (th.bodyFont === family) th.bodyFont = "EB Garamond";
           if (th.headFont === family) th.headFont = "Libre Baskerville";
           if (th.header) HD_KEYS.forEach((k) => { if (th.header[k] && th.header[k].font === family) th.header[k].font = th.headFont; });
+          if (th.titlePageSignature && th.titlePageSignature.family === family) delete th.titlePageSignature; /* BEUK:signatures */
         };
         fixTheme(state.theme);
         (state.customThemes || []).forEach((ct) => fixTheme(ct.theme));
@@ -60941,6 +61183,47 @@
          writes those relationships (the ACX script), where a link
          is set as its words alone. */
       let docxLinks = null;
+      /* BEUK:signatures — the Word package's pictures (a signature's outline, signaturePng): [{ font, name, data }], one
+         per signature font, filled while the document is written and written as word/media/<name> with a
+         relationship each. Null outside a build that writes them: a signature is then its caption alone. */
+      let docxMedia = null;
+      let docxMediaDrawn = 0;
+      /* A run holding the picture of signature font `f` at `size` (SIG_SIZES), or "" when it cannot be drawn (no
+         collector, no outline, an outline signaturePng cannot read). Its alt text is the author's name. */
+      function docxSignatureRun(f, size) {
+        if (!docxMedia || !f || typeof f.svgPath !== "string" || !f.svgPath || !(f.svgWidth > 0) || !(f.svgHeight > 0)) return "";
+        let at = docxMedia.findIndex((x) => x.font === f);
+        if (at < 0) {
+          const png = signaturePng(f.svgPath, f.svgWidth, f.svgHeight, 240);
+          if (!png) return "";
+          docxMedia.push({ font: f, name: "signature" + (docxMedia.length + 1) + ".png", data: png.base64 });
+          at = docxMedia.length - 1;
+        }
+        const n = ++docxMediaDrawn;
+        let cy = Math.round((SIG_SIZES[size] || SIG_SIZES.md) * 914400), cx = Math.round(cy * f.svgWidth / f.svgHeight);
+        const maxCx = 6 * 914400;
+        if (cx > maxCx) { cy = Math.round(cy * maxCx / cx); cx = maxCx; }
+        const alt = String((state.meta && state.meta.author) || "").trim();
+        return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">' +
+          '<wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="' + (9000 + n) + '" name="beuk-sig-' + n + '"' + (alt ? ' descr="' + esc(alt) + '"' : "") + "/>" +
+          '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+          '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="' + docxMedia[at].name + '"/><pic:cNvPicPr/></pic:nvPicPr>' +
+          '<pic:blipFill><a:blip r:embed="rIdSig' + (at + 1) + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
+          '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>' +
+          "</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>";
+      }
+      /* the collector's pictures, handed to the package once, the collector closed */
+      function docxMediaTake() {
+        const out = (docxMedia || []).map((x) => ({ name: x.name, data: x.data }));
+        docxMedia = null;
+        return out;
+      }
+      /* the title page's signature for Word (composeDocxTitlePage): its run and placement, or null */
+      function docxTitleSignature() {
+        const tps = titlePageSignatureOf();
+        const runs = tps ? docxSignatureRun(tps.font, tps.size) : "";
+        return runs ? { runs: runs, placement: tps.placement } : null;
+      }
       /* BEUK:documents — a redaction in Word: a run of full blocks
          (U+2588), one per character, carrying the surrounding bold /
          italic; the words themselves are never written. */
@@ -61118,7 +61401,16 @@
         d.firstSection = false;
         parts.push(docxPara(m.title || "Untitled Book", "Title", { align: "center" }));
         if (m.subtitle) parts.push(docxPara(m.subtitle, "Subtitle", { align: "center" }));
-        if (m.author) parts.push(docxPara(m.author, "Normal", Object.assign({ align: "center" }, ap)));
+        /* BEUK:signatures — the title page's signature, a picture of its outline: below the author's name, above it, or in
+           its place ("replace-author"; the name stays in the document's properties and the picture's alt text). With none,
+           or none that could be drawn, the author's line is as it was. */
+        const sig = input.titleSignature ? input.titleSignature() : null;
+        const author = m.author ? docxPara(m.author, "Normal", Object.assign({ align: "center" }, ap)) : "";
+        const sigP = sig ? docxPara("", "Normal", Object.assign({ align: "center", rawRuns: sig.runs }, ap)) : "";
+        if (!sig) { if (author) parts.push(author); }
+        else if (sig.placement === "replace-author") parts.push(sigP);
+        else if (sig.placement === "above-author") { parts.push(sigP); if (author) parts.push(author); }
+        else { if (author) parts.push(author); parts.push(sigP); }
         if (m.publisher) parts.push(docxPara(m.publisher, "Normal", Object.assign({ align: "center" }, ap)));
       }
       function docxTocListed(sections) {
@@ -61281,12 +61573,13 @@
         const links = input.links, esc = input.esc;
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>' +
           links.map((u, i) => '<Relationship Id="rIdLink' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="' + esc(u) + '" TargetMode="External"/>').join("") +
+          (input.media || []).map((n, i) => '<Relationship Id="rIdSig' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/' + esc(n) + '"/>').join("") +
           "</Relationships>";
       }
       function composeDocxFiles(input) {
-        const m = input.meta, esc = input.esc;
+        const m = input.meta, esc = input.esc, media = input.media || [];
         return [
-          { path: "[Content_Types].xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>' },
+          { path: "[Content_Types].xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' + (media.length ? '<Default Extension="png" ContentType="image/png"/>' : "") + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>' },
           { path: "_rels/.rels", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>' },
           { path: "word/document.xml", content: input.document },
           { path: "word/numbering.xml", content: input.numbering },
@@ -61294,7 +61587,7 @@
           { path: "word/_rels/document.xml.rels", content: input.rels },
           { path: "docProps/core.xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + esc(m.title || "") + "</dc:title>" + (m.author ? "<dc:creator>" + esc(m.author) + "</dc:creator>" : "") + "<cp:lastModifiedBy>Beuk</cp:lastModifiedBy></cp:coreProperties>" },
           { path: "docProps/app.xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Beuk</Application></Properties>' }
-        ];
+        ].concat(media.map((x) => ({ path: "word/media/" + x.name, content: x.data, base64: true }))); /* BEUK:signatures */
       }
       /* ==== /BEUK:generated:docx ==== */
       function buildDocxNumberingXml() {
@@ -61425,6 +61718,7 @@
           lineBreak: "<w:r><w:br/></w:r>",
           para: (style, runsXml, opts) => docxPara("", style, Object.assign({}, opts || {}, { rawRuns: runsXml })),
           sectionBreak: docxColumnBreak,
+          picture: docxSignatureRun, /* BEUK:signatures */
           /* BEUK:wordparas — a Normal line that is not running prose (a table's row), in an indented book: set apart */
           setApart: book ? { setApart: true } : null
         };
@@ -61466,7 +61760,8 @@
           meta: state.meta, sections: state.sections, theme: state.theme, hadColumns: docxHadColumns, pageProps: DOCX_PAGE_PROPS,
           docxPara: docxPara, docxRun: docxRun, docxInlineRuns: docxInlineRuns, docxPageBreak: docxPageBreak, docxContentParas: docxContentParas,
           collectDocxNotesFrom: collectDocxNotesFrom, notesAsShown: notesAsShown, sectionLabel: sectionLabel, halfTitleLine1: halfTitleLine1,
-          halfTitleLine2: halfTitleLine2, copyrightPageParas: copyrightPageParas, tocHeadingOf: tocHeadingOf, inBook: inBook, noteMarkShown: noteMarkShown
+          halfTitleLine2: halfTitleLine2, copyrightPageParas: copyrightPageParas, tocHeadingOf: tocHeadingOf, inBook: inBook, noteMarkShown: noteMarkShown,
+          titleSignature: docxTitleSignature /* BEUK:signatures */
         };
       }
       function docxDocumentStart() {
@@ -61517,7 +61812,7 @@
       function docxDocumentRelsXml() {
         const links = docxLinks || [];
         docxLinks = null;
-        return composeDocxDocumentRelsXml({ links: links, esc: esc });
+        return composeDocxDocumentRelsXml({ links: links, media: (docxMedia || []).map((x) => x.name), esc: esc }); /* BEUK:signatures */
       }
       /* look: buildDocxStylesXml's (BEUK:wordparas: the ACX scripts pass DOCX_PLAIN_LOOK); the book's own when none is given */
       function buildDocxFiles(look, made) {
@@ -61527,10 +61822,11 @@
            (which close the links) */
         return composeDocxFiles({
           meta: m,
-          document: made != null ? made : (docxNums = [], docxLinks = [], buildDocxDocumentXml()), /* BEUK:taskbusy — `made`: written ahead by docxDocumentXmlMade */
+          document: made != null ? made : (docxNums = [], docxLinks = [], docxMedia = [], docxMediaDrawn = 0, buildDocxDocumentXml()), /* BEUK:taskbusy — `made`: written ahead by docxDocumentXmlMade */
           numbering: buildDocxNumberingXml(),
           styles: buildDocxStylesXml(look),
           rels: docxDocumentRelsXml(),
+          media: docxMediaTake(), /* BEUK:signatures — after the relationships, which name them */
           esc: esc
         });
       }
@@ -61541,12 +61837,12 @@
         /* BEUK:taskbusy — a task's build writes the document a slice at a time (its numbering and links begin empty, as
            buildDocxFiles begins them), giving the page back between sections */
         let made = null;
-        if (job) { docxNums = []; docxLinks = []; made = await docxDocumentXmlMade(job); }
+        if (job) { docxNums = []; docxLinks = []; docxMedia = []; docxMediaDrawn = 0; made = await docxDocumentXmlMade(job); }
         buildDocxFiles(undefined, made).forEach((f) => {
           const parts = f.path.split("/");
           let folder = zip;
           for (let i = 0; i < parts.length - 1; i++) folder = folder.folder(parts[i]);
-          folder.file(parts[parts.length - 1], f.content);
+          folder.file(parts[parts.length - 1], f.content, f.base64 ? { base64: true } : undefined); /* BEUK:signatures — a picture's bytes */
         });
         return zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
       }
@@ -61832,23 +62128,25 @@
         plan = plan || msPlan();
         const m = state.meta;
         docxNums = []; docxLinks = null; /* a link is set as its words alone (no relationship) */
+        docxMedia = []; docxMediaDrawn = 0; /* BEUK:signatures — a signature's picture */
         const doc = msDocumentXml(plan);
+        const media = docxMediaTake();
         docxHadColumns = false;
         return [
-          { path: "[Content_Types].xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>' },
+          { path: "[Content_Types].xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' + (media.length ? '<Default Extension="png" ContentType="image/png"/>' : "") + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>' },
           { path: "_rels/.rels", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>' },
           { path: "word/document.xml", content: doc },
           { path: "word/numbering.xml", content: buildDocxNumberingXml() },
           { path: "word/styles.xml", content: msStylesXml() },
           { path: "word/header1.xml", content: msHeaderXml() },
-          { path: "word/_rels/document.xml.rels", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/><Relationship Id="rIdMsHeader" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/></Relationships>' },
+          { path: "word/_rels/document.xml.rels", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/><Relationship Id="rIdMsHeader" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>' + media.map((x, i) => '<Relationship Id="rIdSig' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/' + x.name + '"/>').join("") + "</Relationships>" },
           { path: "docProps/core.xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + esc(m.title || "") + "</dc:title>" + (msByline() ? "<dc:creator>" + esc(msByline()) + "</dc:creator>" : "") + "</cp:coreProperties>" },
           { path: "docProps/app.xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Beuk</Application></Properties>' }
-        ];
+        ].concat(media.map((x) => ({ path: "word/media/" + x.name, content: x.data, base64: true })));
       }
       async function msBlob(plan) {
         const zip = new JSZip();
-        msFiles(plan).forEach((f) => zip.file(f.path, f.content));
+        msFiles(plan).forEach((f) => zip.file(f.path, f.content, f.base64 ? { base64: true } : undefined)); /* BEUK:signatures — a picture's bytes */
         return zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
       }
       const msFilename = () => slug(state.meta.title || "book") + "-manuscript.docx";
@@ -97189,6 +97487,86 @@
         "toast.shelfRemovedDesk": "“{title}” आपके शेल्फ़ से हटा दी गई — यहाँ खुली किताब अब सिर्फ़ इसी डिवाइस पर सेव है",
         "toast.shelfRemoveFail": "“{title}” नहीं हटाई गई: शेल्फ़ से संपर्क नहीं हो सका। कुछ भी नहीं बदला है।",
         "toast.shelfRemoveFailWhy": "“{title}” नहीं हटाई गई। शेल्फ़ का जवाब था: {reason}। कुछ भी नहीं बदला है।",
+        "sig.sectionH": "हस्ताक्षर फ़ॉन्ट",
+        "sig.sectionSubAccount": "किसी फ़ोटो, स्कैन या हाथ से बने हस्ताक्षर को एक साफ़ वेक्टर .ttf फ़ॉन्ट में बदलें, जो हर किताब के लिए आपके खाते में रखा रहता है।",
+        "sig.sectionSubLocal": "किसी फ़ोटो, स्कैन या हाथ से बने हस्ताक्षर को एक साफ़ वेक्टर .ttf फ़ॉन्ट में बदलें। अपने हस्ताक्षर दूसरे डिवाइस पर भी इस्तेमाल करने के लिए साइन इन करें।",
+        "sig.createBtn": "हस्ताक्षर फ़ॉन्ट बनाएँ",
+        "sig.inThisBook": "इस किताब में इंस्टॉल है",
+        "sig.accountSaved": "आपके खाते की लाइब्रेरी में",
+        "sig.onTitlePage": "शीर्षक पेज पर",
+        "sig.addToBook": "इस किताब में जोड़ें",
+        "sig.useTitlePage": "शीर्षक पेज पर इस्तेमाल करें",
+        "sig.tpActive": "शीर्षक पेज पर",
+        "sig.downloadTtf": ".ttf डाउनलोड करें",
+        "sig.downloadShort": ".{ext} डाउनलोड करें",
+        "sig.retrace": "हस्ताक्षर बदलें / फिर से बनाएँ",
+        "sig.installed": "“{name}” इस किताब के फ़ॉन्ट में जोड़ा गया",
+        "sig.tpApplied": "“{name}” शीर्षक पेज पर लगाया गया",
+        "sig.deleteTitle": "हस्ताक्षर फ़ॉन्ट हटाएँ?",
+        "sig.deleteBody": "“{name}” को अपनी हस्ताक्षर लाइब्रेरी से हटाएँ? जो किताबें इसे पहले से इस्तेमाल कर रही हैं, उनमें एम्बेड किया फ़ॉन्ट बना रहेगा।",
+        "sig.deleteYes": "हस्ताक्षर हटाएँ",
+        "sig.deleted": "“{name}” आपकी हस्ताक्षर लाइब्रेरी से हटाया गया",
+        "sig.tpLabel": "शीर्षक पेज पर लेखक के हस्ताक्षर",
+        "sig.tpNone": "कोई नहीं — सिर्फ़ लेखक का नाम",
+        "sig.tpPlacement": "जगह",
+        "sig.tpBelow": "लेखक के नाम के नीचे",
+        "sig.tpAbove": "लेखक के नाम के ऊपर",
+        "sig.tpReplace": "लेखक के नाम की जगह (नाम किताब के ब्योरे में बना रहता है)",
+        "sig.sizeLabel": "साइज़",
+        "sig.sizeSm": "छोटा",
+        "sig.sizeMd": "मध्यम",
+        "sig.sizeLg": "बड़ा",
+        "sig.studioTitle": "हस्ताक्षर फ़ॉन्ट स्टूडियो",
+        "sig.close": "बंद करें",
+        "sig.cancel": "रद्द करें",
+        "sig.nameLabel": "हस्ताक्षर फ़ॉन्ट का नाम",
+        "sig.namePh": "जैसे Jane Austen हस्ताक्षर",
+        "sig.inputMode": "हस्ताक्षर देने का तरीका",
+        "sig.modeDraw": "हाथ से बनाएँ",
+        "sig.modeUpload": "फ़ोटो / स्कैन अपलोड करें",
+        "sig.undo": "पहले जैसा करें",
+        "sig.clear": "खाली करें",
+        "sig.drawHint": "माउस, ट्रैकपैड, उँगली या स्टाइलस से बेसलाइन पर आराम से हस्ताक्षर करें",
+        "sig.penWeight": "पेन की मोटाई",
+        "sig.smoothness": "घुमाव की चिकनाई",
+        "sig.uploadedAlt": "अपलोड किए गए हस्ताक्षर की मूल तस्वीर",
+        "sig.replacePhoto": "बदलने के लिए क्लिक करें या दूसरी तस्वीर यहाँ छोड़ें",
+        "sig.uploadPrompt": "हस्ताक्षर की फ़ोटो, स्कैन या SVG यहाँ छोड़ें",
+        "sig.uploadFormats": "PNG, JPG, WebP या SVG — आपके डिवाइस पर ही ट्रेस किया जाता है",
+        "sig.contrast": "स्याही का कंट्रास्ट",
+        "sig.straighten": "सीधा करें",
+        "sig.despeckle": "कागज़ के धब्बे साफ़ करें",
+        "sig.specimenContext": "प्रीव्यू का संदर्भ",
+        "sig.ctxLetter": "चिट्ठी",
+        "sig.ctxTitlePage": "शीर्षक पेज",
+        "sig.ctxDedication": "समर्पण",
+        "sig.surface": "प्रीव्यू की सतह",
+        "sig.surfacePaper": "कागज़",
+        "sig.surfaceDark": "गहरा",
+        "sig.specimenEmpty": "तैयार .ttf फ़ॉन्ट का लाइव प्रीव्यू देखने के लिए अपने हस्ताक्षर बनाएँ या फ़ोटो अपलोड करें।",
+        "sig.statsLine": "{contours} कंटूर · {kb} KB · {family}.ttf",
+        "sig.verified": "TrueType जाँचा गया",
+        "sig.glyphNote": "TrueType (.ttf) वेक्टर आउटलाइन स्याही के रंग, डार्क मोड और 300 dpi प्रिंट के हिसाब से अपने-आप ढल जाती हैं।",
+        "sig.usageHint": "इस किताब के फ़ॉन्ट में, अध्यायों और चिट्ठियों में, शीर्षक पेज पर, और .ttf डाउनलोड के रूप में उपलब्ध (हस्ताक्षर ग्लिफ़ और अक्षर S पर मैप किया गया)। Word और भेजने के लिए पांडुलिपि इसे तस्वीर के रूप में लगाते हैं।",
+        "sig.saving": "सेव हो रहा है…",
+        "sig.saveAndAdd": "सेव करें और किताब में जोड़ें",
+        "sig.saved": "हस्ताक्षर फ़ॉन्ट “{name}” बनाया गया और इस किताब में जोड़ा गया",
+        "sig.saveFail": "हस्ताक्षर फ़ॉन्ट सेव नहीं हो सका",
+        "sig.toolbarLabel": "हस्ताक्षर",
+        "sig.toolbarTitle": "लेखक के हस्ताक्षर ग्लिफ़ का ब्लॉक डालें",
+        "sig.insertTitle": "हस्ताक्षर डालें",
+        "sig.insertSub": "इस अध्याय, चिट्ठी, समर्पण या आखिरी पन्नों में वेक्टर हस्ताक्षर फ़ॉन्ट लगाएँ।",
+        "sig.chooseLabel": "हस्ताक्षर फ़ॉन्ट चुनें",
+        "sig.alignLabel": "संरेखण",
+        "sig.alignLeft": "बाएँ",
+        "sig.alignCenter": "बीच में",
+        "sig.alignRight": "दाएँ",
+        "sig.captionLabel": "नीचे छपा नाम या तारीख (वैकल्पिक)",
+        "sig.captionPh": "जैसे April Carooke — Gullwick, 1924",
+        "sig.noneYet": "आपने अभी तक कोई हस्ताक्षर फ़ॉन्ट नहीं बनाया है। उसे बनाने या अपलोड करने के लिए हस्ताक्षर फ़ॉन्ट स्टूडियो खोलें।",
+        "sig.createNewLink": "नया हस्ताक्षर फ़ॉन्ट बनाएँ…",
+        "sig.insertBtn": "हस्ताक्षर डालें",
+        "sig.familyTaken": "इस किताब में “{name}” नाम का एक फ़ॉन्ट पहले से है जो हस्ताक्षर नहीं है, इसलिए हस्ताक्षर नहीं जोड़ा गया। हस्ताक्षर का नाम बदलें और फिर कोशिश करें।",
         "sn.label": "स्निपेट",
         "sn.switchHelp": "एडिटर टूलबार से इस नोट को फिर से उपयोग करें",
         "sn.filterAll": "सभी नोट्स",
@@ -101414,6 +101792,86 @@
         "toast.shelfRemovedDesk": "“{title}” तुमच्या शेल्फवरून हटवले — इथे उघडे असलेले पुस्तक आता फक्त या डिव्हाइसवर सेव्ह आहे",
         "toast.shelfRemoveFail": "“{title}” हटवले नाही: शेल्फपर्यंत पोहोचता आले नाही. काहीही बदललेले नाही.",
         "toast.shelfRemoveFailWhy": "“{title}” हटवले नाही. शेल्फचे उत्तर: {reason}. काहीही बदललेले नाही.",
+        "sig.sectionH": "स्वाक्षरी फॉन्ट",
+        "sig.sectionSubAccount": "फोटो, स्कॅन किंवा हाताने काढलेली स्वाक्षरी एका स्पष्ट वेक्टर .ttf फॉन्टमध्ये बदला; तो प्रत्येक पुस्तकासाठी तुमच्या खात्यात जपून ठेवला जातो.",
+        "sig.sectionSubLocal": "फोटो, स्कॅन किंवा हाताने काढलेली स्वाक्षरी एका स्पष्ट वेक्टर .ttf फॉन्टमध्ये बदला. तुमच्या स्वाक्षऱ्या इतर डिव्हाइसवरही वापरण्यासाठी साइन इन करा.",
+        "sig.createBtn": "स्वाक्षरी फॉन्ट तयार करा",
+        "sig.inThisBook": "या पुस्तकात इन्स्टॉल केलेला",
+        "sig.accountSaved": "तुमच्या खात्याच्या संग्रहात",
+        "sig.onTitlePage": "शीर्षक पानावर",
+        "sig.addToBook": "या पुस्तकात जोडा",
+        "sig.useTitlePage": "शीर्षक पानावर वापरा",
+        "sig.tpActive": "शीर्षक पानावर",
+        "sig.downloadTtf": ".ttf डाउनलोड करा",
+        "sig.downloadShort": ".{ext} डाउनलोड करा",
+        "sig.retrace": "स्वाक्षरी संपादित करा / पुन्हा गिरवा",
+        "sig.installed": "“{name}” या पुस्तकाच्या फॉन्टमध्ये जोडला",
+        "sig.tpApplied": "“{name}” शीर्षक पानावर ठेवला",
+        "sig.deleteTitle": "स्वाक्षरी फॉन्ट काढायचा?",
+        "sig.deleteBody": "“{name}” तुमच्या स्वाक्षरी संग्रहातून काढायचा? जी पुस्तके तो आधीच वापरतात, त्यांच्यातील एम्बेड केलेला फॉन्ट तसाच राहील.",
+        "sig.deleteYes": "स्वाक्षरी काढा",
+        "sig.deleted": "“{name}” तुमच्या स्वाक्षरी संग्रहातून काढला",
+        "sig.tpLabel": "शीर्षक पानावरील लेखकाची स्वाक्षरी",
+        "sig.tpNone": "काहीही नाही — फक्त लेखकाचे नाव",
+        "sig.tpPlacement": "जागा",
+        "sig.tpBelow": "लेखकाच्या नावाच्या खाली",
+        "sig.tpAbove": "लेखकाच्या नावाच्या वर",
+        "sig.tpReplace": "लेखकाच्या नावाऐवजी (नाव पुस्तकाच्या तपशिलात राहते)",
+        "sig.sizeLabel": "आकार",
+        "sig.sizeSm": "लहान",
+        "sig.sizeMd": "मध्यम",
+        "sig.sizeLg": "मोठा",
+        "sig.studioTitle": "स्वाक्षरी फॉन्ट स्टुडिओ",
+        "sig.close": "बंद करा",
+        "sig.cancel": "रद्द करा",
+        "sig.nameLabel": "स्वाक्षरी फॉन्टचे नाव",
+        "sig.namePh": "उदा. Jane Austen स्वाक्षरी",
+        "sig.inputMode": "स्वाक्षरी देण्याची पद्धत",
+        "sig.modeDraw": "रेखाटा",
+        "sig.modeUpload": "फोटो / स्कॅन अपलोड करा",
+        "sig.undo": "पूर्ववत करा",
+        "sig.clear": "रिकामे करा",
+        "sig.drawHint": "माउस, ट्रॅकपॅड, बोट किंवा स्टायलसने बेसलाइनवर सहजपणे स्वाक्षरी करा",
+        "sig.penWeight": "पेनची जाडी",
+        "sig.smoothness": "वक्रांचा गुळगुळीतपणा",
+        "sig.uploadedAlt": "अपलोड केलेल्या स्वाक्षरीचे मूळ चित्र",
+        "sig.replacePhoto": "बदलण्यासाठी क्लिक करा किंवा दुसरे चित्र इथे सोडा",
+        "sig.uploadPrompt": "स्वाक्षरीचा फोटो, स्कॅन किंवा SVG इथे सोडा",
+        "sig.uploadFormats": "PNG, JPG, WebP किंवा SVG — तुमच्या डिव्हाइसवरच ट्रेस केले जाते",
+        "sig.contrast": "शाईचा कॉन्ट्रास्ट",
+        "sig.straighten": "सरळ करा",
+        "sig.despeckle": "कागदावरील ठिपके साफ करा",
+        "sig.specimenContext": "प्रीव्ह्यूचा संदर्भ",
+        "sig.ctxLetter": "पत्र",
+        "sig.ctxTitlePage": "शीर्षक पान",
+        "sig.ctxDedication": "अर्पणपत्रिका",
+        "sig.surface": "प्रीव्ह्यूचा पृष्ठभाग",
+        "sig.surfacePaper": "कागद",
+        "sig.surfaceDark": "गडद",
+        "sig.specimenEmpty": "तयार झालेल्या .ttf फॉन्टचा थेट प्रीव्ह्यू पाहण्यासाठी तुमची स्वाक्षरी रेखाटा किंवा फोटो अपलोड करा.",
+        "sig.statsLine": "{contours} कंटूर · {kb} KB · {family}.ttf",
+        "sig.verified": "TrueType तपासला",
+        "sig.glyphNote": "TrueType (.ttf) वेक्टर बाह्यरेषा शाईचा रंग, डार्क मोड आणि 300 dpi छपाईनुसार आपोआप जुळवून घेतात.",
+        "sig.usageHint": "या पुस्तकाच्या फॉन्टमध्ये, प्रकरणांत आणि पत्रांत, शीर्षक पानावर आणि .ttf डाउनलोड म्हणून उपलब्ध (स्वाक्षरी ग्लिफ आणि S अक्षराशी जोडलेला). Word आणि पाठवण्यासाठीचे हस्तलिखित तो चित्र म्हणून ठेवतात.",
+        "sig.saving": "सेव्ह होत आहे…",
+        "sig.saveAndAdd": "सेव्ह करा आणि पुस्तकात जोडा",
+        "sig.saved": "स्वाक्षरी फॉन्ट “{name}” तयार झाला आणि या पुस्तकात जोडला",
+        "sig.saveFail": "स्वाक्षरी फॉन्ट सेव्ह करता आला नाही",
+        "sig.toolbarLabel": "स्वाक्षरी",
+        "sig.toolbarTitle": "लेखकाच्या स्वाक्षरी ग्लिफचा ब्लॉक घाला",
+        "sig.insertTitle": "स्वाक्षरी घाला",
+        "sig.insertSub": "या प्रकरणात, पत्रात, अर्पणपत्रिकेत किंवा शेवटच्या पानांत वेक्टर स्वाक्षरी फॉन्ट उमटवा.",
+        "sig.chooseLabel": "स्वाक्षरी फॉन्ट निवडा",
+        "sig.alignLabel": "संरेखन",
+        "sig.alignLeft": "डावीकडे",
+        "sig.alignCenter": "मध्यभागी",
+        "sig.alignRight": "उजवीकडे",
+        "sig.captionLabel": "खाली छापलेले नाव किंवा तारीख (ऐच्छिक)",
+        "sig.captionPh": "उदा. April Carooke — Gullwick, 1924",
+        "sig.noneYet": "तुम्ही अजून एकही स्वाक्षरी फॉन्ट तयार केलेला नाही. तो रेखाटण्यासाठी किंवा अपलोड करण्यासाठी स्वाक्षरी फॉन्ट स्टुडिओ उघडा.",
+        "sig.createNewLink": "नवीन स्वाक्षरी फॉन्ट तयार करा…",
+        "sig.insertBtn": "स्वाक्षरी घाला",
+        "sig.familyTaken": "या पुस्तकात “{name}” नावाचा एक फॉन्ट आधीच आहे, जो स्वाक्षरी नाही, म्हणून स्वाक्षरी जोडली नाही. स्वाक्षरीचे नाव बदला आणि पुन्हा प्रयत्न करा.",
         "sn.label": "स्निपेट",
         "sn.switchHelp": "संपादक टूलबारवरून ही नोंद पुन्हा वापरा",
         "sn.filterAll": "सर्व नोंदी",

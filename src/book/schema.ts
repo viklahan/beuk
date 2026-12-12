@@ -170,6 +170,9 @@ const Theme = obj({
   // anything else as on)
   kerning: str.optional(),
   header: obj({ number: HeaderElement, title: HeaderElement, subtitle: HeaderElement }).optional(),
+  // BEUK:signatures: the title page's signature (a fonts[] family of kind "signature"); written only when chosen, not
+  // checked on load (titlePageSignatureOf reads any other placement as "below-author" and any other size as "md")
+  titlePageSignature: obj({ family: str, placement: str.optional(), size: str.optional() }).optional(),
 });
 
 const Colour = obj({ accent: str, tint: str, dropCap: str.optional(), printBlack: bool.optional() }); // CI:19425; dropCap: BEUK:dropcapcolour, written only when chosen
@@ -240,7 +243,13 @@ const Image = obj({
 
 const Cover = obj({ data: binaryString, mediaType: str, ext: str, name: str }); // CI:42195, 43563
 
-const Font = obj({ id: str, name: str, family: str, ext: z.enum(['ttf', 'otf']), mediaType: str, data: binaryString }); // CI:19660-19669
+const Font = obj({
+  id: str, name: str, family: str, ext: z.enum(['ttf', 'otf']), mediaType: str, data: binaryString, // CI:19660-19669
+  // BEUK:signatures: a signature font (kind "signature", the only kind; absent on any other font), the My signatures key it
+  // came from, and its outline (an SVG path, Y down, in a svgWidth x svgHeight box) for the surfaces that set a picture
+  kind: str.optional(), signatureKey: str.optional(), aspectRatio: num.optional(),
+  svgPath: str.optional(), svgWidth: num.optional(), svgHeight: num.optional(),
+});
 
 const ResearchFile = obj({ id: str, name: str, mediaType: str, data: binaryString, bytes: num, at: str.optional() }); // CI:26557-26570
 
