@@ -4,6 +4,18 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-12 — New: dictate on this device, with an open speech model
+
+On a desktop or tablet, dictation can now listen on your own device instead of through your browser's speech service.
+It uses the open Whisper Base model, which Beuk downloads only when you say so: the first time it is needed, a dialog
+says why and how big the download is (about 105 MB, from Beuk itself, once per browser), and nothing is fetched until
+you press Download. After that your voice is turned into text in your browser and is never sent to Beuk or anyone else.
+It is used when your browser has no speech recognition (Firefox, for instance), when you turn on "Dictate on this
+device" in Project Settings, and for books in Punjabi or Assamese, for which no browser recogniser is known. Odia,
+which neither a browser nor the model takes, still falls back to your interface language and says so. Project
+Settings also removes the saved model. Phones keep the browser's own dictation. The new interface words are English
+with unsigned drafts in the other 14 languages.
+
 ## 2026-12-12 — Changed: the spacing controls are one set, called Spacing, with a Reset
 
 The button on the writing toolbar that said "Kerning" now says "Spacing", because its popover sets more than kerning:

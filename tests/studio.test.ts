@@ -93,6 +93,21 @@ test('/studio/ serves the 2.0 build: index, immutable hashed assets, the app\'s 
   assert.equal((await fetch(s.base + '/studio.html', manual)).status, 404);
 });
 
+test('/studio/dictation-model/ (BEUK:dictlocal): the on-device speech model and its runtime are immutable (a downloaded model starts offline); a missing file is a 404, never the page', async (t) => {
+  const dir = fakeBuild(t);
+  mkdirSync(path.join(dir, 'dictation-model', 'ort'), { recursive: true });
+  writeFileSync(path.join(dir, 'dictation-model', 'ort', 'ort-wasm-simd-threaded.asyncify.mjs'), 'export {};');
+  const s = await serve({ dir });
+  t.after(s.close);
+  const r = await fetch(s.base + '/studio/dictation-model/ort/ort-wasm-simd-threaded.asyncify.mjs');
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('cache-control'), 'public, max-age=31536000, immutable');
+  // The model absent (a build made without studio/scripts/fetch-dictation-model.mjs): 404, which the studio's
+  // download dialog reports as a failed download (studio/src/dictation/modelCache.ts), never the page.
+  const missing = await fetch(s.base + '/studio/dictation-model/whisper-base/onnx/encoder_model_quantized.onnx', manual);
+  assert.equal(missing.status, 404);
+});
+
 test('the old /next address is gone: the studio routes answer nothing there, in either mode (no redirect, no build file)', async (t) => {
   const dir = fakeBuild(t);
   for (const classic of [false, true]) {
