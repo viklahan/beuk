@@ -48,9 +48,16 @@ import { openCommentComposer, suggestModeAvailable, toggleSplitView, toggleWrite
 
    BEUK:poemmode — the toolbar opens with the P button (PoemMode.tsx), in a
    group of its own, on a chapter that can be a poem. It is 2.0's own: 1.0
-   has no such button. While the chapter is a poem the Verse tool is off
-   (aria-disabled, with the reason as its tooltip): every line of the
-   chapter is kept already, so a verse block inside it would add nothing.
+   has no such button. While the chapter is a poem the toolbar keeps the
+   poem's tools only: Bold, Italic, Link, the Em dash (and its palette) and
+   the footnote; Redact, the quotation, attribution, lists and scene break,
+   the whole Blocks group (the Verse tool with it: every line of the chapter
+   is kept already), Suggest mode and Auto-Format step aside, and come back
+   with prose. Auto-Format's run and Suggest mode's keys, reached another
+   way in a poem, say why they do nothing (poem.autoformatBlocked,
+   poem.suggestBlocked). Nothing here changes the chapter's text. (The Verse
+   tool's off state, aria-disabled with its reason, stays for any surface
+   that still shows it.)
 
    BEUK:charpalette — the Em dash tool is a split button: its main part is
    unchanged (the same data-insert, the same 1.0 edit), its small ▾ opens the
@@ -137,7 +144,7 @@ type Props = {
    *  and makes the same edits. */
   actionRef?: MutableRefObject<((kind: ToolKind) => void) | null>;
 };
-const NO_POEM: Poem = { can: false, on: false, align: 'center' };
+const NO_POEM: Poem = { can: false, on: false, align: 'center', gap: 'normal', keep: true, bg: '' };
 
 function withClosure(fn: (c: ClosureApi, whole: Closure) => void): void {
   const c = closureIfLoaded();
@@ -190,6 +197,11 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
       if (e.shiftKey && e.altKey && (k === 'x' || e.code === 'KeyX')) {
         if (!suggestModeAvailable()) return; // held back (state.ts): the keys do what they did before
         e.preventDefault();
+        // BEUK:poemmode — Suggest mode rests in a poem; the keys say so
+        if (poem.on) {
+          toast(t('poem.suggestBlocked'), 'Info');
+          return;
+        }
         toggleWriteMode();
       } else if (e.altKey && !e.shiftKey && (k === 'm' || e.code === 'KeyM')) {
         e.preventDefault();
@@ -207,7 +219,7 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
     };
     window.addEventListener('keydown', on, true);
     return () => window.removeEventListener('keydown', on, true);
-  }, [editor]);
+  }, [editor, poem.on, t, toast]);
 
   const live = (): Editor | null => (editor && !editor.isDestroyed ? editor : null);
   const back = () => {
@@ -225,6 +237,12 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
       if (kind === 'link') return setLnk({ words: linkWordsOf(cur) });
       if (kind === 'margin') return setMn({ name: marginLastName(c, sectionTexts()), words: marginWordsOf(cur) });
       if (kind === 'autoformat') {
+        // BEUK:poemmode — Auto-Format is off in a poem (its quotes, dashes and spacing are the poem's own); it says so
+        if (poem.on) {
+          toast(t('poem.autoformatBlocked'), 'Info');
+          ed.view.focus();
+          return;
+        }
         // 1.0's state for this book: its language picks the quotes. A display read (R37): Auto-format changes only the
         // open chapter, so a chapter of another tab still arriving here never stops it
         if (ydoc) bookState(whole, ydoc, { display: true });
@@ -310,12 +328,14 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
           {showPoem && <span className="tool-sep" aria-hidden="true" />}
           {button({ kind: 'bold', icon: 'Bold', label: 'tool.bold', title: 'tool.boldTitle' }, 1)}
           {button({ kind: 'italic', icon: 'Italic', label: 'tool.italic', title: 'tool.italicTitle' }, 1)}
-          {FORMAT.map((b) => button(b, 1))}
+          {/* BEUK:poemmode — in a poem the prose-only tools step aside: of Format, Link stays */}
+          {(poem.on ? FORMAT.filter((b) => b.kind === 'link') : FORMAT).map((b) => button(b, 1))}
         </div>
         <span className="tool-break" aria-hidden="true" />
         <div className="tool-group" data-tg="structure">
           <span className="tool-sep" aria-hidden="true" />
-          {STRUCTURE.map((b) =>
+          {/* (of Structure, the Em dash and the footnote stay) */}
+          {(poem.on ? STRUCTURE.filter((b) => b.kind === 'emdash' || b.kind === 'endnote') : STRUCTURE).map((b) =>
             b.kind === 'emdash' ? (
               // BEUK:charpalette — the split button: the Em dash tool as it was, and its ▾
               <div className="cp-wrap" key={b.kind}>
@@ -327,11 +347,16 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
             ),
           )}
         </div>
-        <span className="tool-break" aria-hidden="true" />
-        <div className="tool-group" data-tg="blocks">
-          <span className="tool-sep" aria-hidden="true" />
-          {BLOCKS.map((b) => button(b, 2))}
-        </div>
+        {/* (and the Blocks group goes whole) */}
+        {!poem.on && (
+          <>
+            <span className="tool-break" aria-hidden="true" />
+            <div className="tool-group" data-tg="blocks">
+              <span className="tool-sep" aria-hidden="true" />
+              {BLOCKS.map((b) => button(b, 2))}
+            </div>
+          </>
+        )}
         <span className="tool-break" aria-hidden="true" />
         <div className="tool-group" data-tg="assist">
           <span className="tool-sep" aria-hidden="true" />
@@ -402,7 +427,7 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
           {/* Kerning control — shown when Project Settings enables meta.kerningToolbar */}
           <KerningButton ydoc={ydoc} editor={live()} sectionMap={sectionMap} />
           {/* The Editorial Revision Studio (src/revision): Suggest mode, an inline comment, the split reference view */}
-          {suggestModeAvailable() && <button
+          {suggestModeAvailable() && !poem.on && <button
             type="button"
             className="tool-btn"
             data-collapse={3}
@@ -441,10 +466,12 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
             <Icon name="Columns2" />
             <span className="tl">{t('next.rev.split')}</span>
           </button>
-          <button type="button" className="tool-btn accent" id="btnBeautify" title={t('tool.autoFormatTitle')} onMouseDown={(e) => e.preventDefault()} onClick={() => run('autoformat')}>
-            <Icon name="WandSparkles" />
-            <span className="tl">{t('tool.autoFormat')}</span>
-          </button>
+          {!poem.on && (
+            <button type="button" className="tool-btn accent" id="btnBeautify" title={t('tool.autoFormatTitle')} onMouseDown={(e) => e.preventDefault()} onClick={() => run('autoformat')}>
+              <Icon name="WandSparkles" />
+              <span className="tl">{t('tool.autoFormat')}</span>
+            </button>
+          )}
         </div>
         <span className="tool-break" aria-hidden="true" />
         {/* wave 3a: 1.0's read & focus cluster — Read Aloud (its popover, drawn by 1.0's raRefresh) and Zen */}

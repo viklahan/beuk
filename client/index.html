@@ -87,6 +87,33 @@
         --shadow: 0 10px 30px rgba(20, 44, 52, 0.15);
         --ui-font: "Karla", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Arabic", "Geeza Pro", "Nirmala UI", "Kohinoor Devanagari", "Noto Sans Devanagari", Tahoma, sans-serif;
         --mono-font: "IBM Plex Mono", ui-monospace, monospace;
+        /* BEUK:poemmode — a poem's page (section.poemBg) on the writing desk: six light papers, each with its second
+           shade (the wash), its ink and its rule. Paper only: Candlelight inherits them, as a book's page is paper in
+           both themes. The book's own copies are POEM_BG_SPEC (the poemmode block), the same colours. */
+        --poem-bg-parchment: #faf4e6;
+        --poem-bg-parchment-2: #f1e6ce;
+        --poem-bg-parchment-ink: #2b2318;
+        --poem-bg-parchment-rule: #d5c4a1;
+        --poem-bg-moonlight: #f1f5fa;
+        --poem-bg-moonlight-2: #e3ebf5;
+        --poem-bg-moonlight-ink: #1e2a38;
+        --poem-bg-moonlight-rule: #bccbdb;
+        --poem-bg-blossom: #fbf3f2;
+        --poem-bg-blossom-2: #f3e4e2;
+        --poem-bg-blossom-ink: #342124;
+        --poem-bg-blossom-rule: #d9bcbd;
+        --poem-bg-sage: #f1f6f0;
+        --poem-bg-sage-2: #e3ece1;
+        --poem-bg-sage-ink: #1f2e24;
+        --poem-bg-sage-rule: #bdd0bd;
+        --poem-bg-dusk: #f5f1f9;
+        --poem-bg-dusk-2: #e9e2f2;
+        --poem-bg-dusk-ink: #2a2135;
+        --poem-bg-dusk-rule: #c8bdd6;
+        --poem-bg-linen: #fdfcf8;
+        --poem-bg-linen-2: #f4f0e4;
+        --poem-bg-linen-ink: #22282c;
+        --poem-bg-linen-rule: #cfc7b4;
       }
       /* Candlelight theme: the same sea-blue and amber, at night — a
          harbour after dark, the lamp still lit. */
@@ -9573,26 +9600,29 @@
       Object.keys(GENERATORS_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], GENERATORS_STRINGS[code]); });
       /* ==== /BEUK:generators strings ==== */
       /* ==== BEUK:poemmode ==== — Studio 2.0's Poem Mode (studio/src/editor/PoemMode.tsx, poem.ts): the P button's name
-         and the strip's label (poem.mode), the name of the Centred / Left choice (poem.alignAria; the two choices
-         themselves are the cover maker's creator.alignCenter / creator.alignLeft, and creator.alignRight in a
-         right-to-left book), the starter lines of an empty poem (poem.titlePh, poem.ghost1 to 3: placeholders, never
-         written to the book), and what the Verse tool says while it is off in a poem (tool.verseInPoem). 1.0's own
-         editor does not use them. All 13 packs (the 12 beside English are drafts for V's sign-off:
-         docs/strings-pending-signoff.md) */
+         and the strip's label (poem.mode), the name of the Centred / Left / Right choice (poem.alignAria; the choices
+         themselves are the cover maker's creator.alignCenter / creator.alignLeft / creator.alignRight, swapped in a
+         right-to-left book), the stanza spacing (poem.gap*), Keep stanzas whole and its tip (poem.keepWhole,
+         poem.keepTip), the poem's page (poem.bg*), the line, stanza and syllable readout (poem.countLines,
+         poem.countStanzas, poem.lineSyllables), what Auto-Format and Suggest mode say in a poem
+         (poem.autoformatBlocked, poem.suggestBlocked), the starter lines of an empty poem (poem.titlePh, poem.ghost1
+         to 3: placeholders, never written to the book), what the Verse tool says while it is off in a poem
+         (tool.verseInPoem), and the import report's poems (ir.card.poem*, ir.k.poemDetected: BEUK:poemimport). All 13
+         packs (the 12 beside English are drafts for V's sign-off: docs/strings-pending-signoff.md) */
       const POEMMODE_STRINGS = {
-        "en": { "poem.mode": "Poem Mode", "poem.alignAria": "How the lines of the poem are set", "poem.titlePh": "Name your poem", "poem.ghost1": "Write your first line here…", "poem.ghost2": "…press Enter for the next one…", "poem.ghost3": "…and a blank line starts a new stanza.", "tool.verseInPoem": "Verse — not needed here: this whole chapter is a poem, so every line break is kept already" },
-        "es": { "poem.mode": "Modo poema", "poem.alignAria": "Cómo se colocan los versos del poema", "poem.titlePh": "Ponle nombre a tu poema", "poem.ghost1": "Escribe aquí tu primer verso…", "poem.ghost2": "…pulsa Intro para el siguiente…", "poem.ghost3": "…y una línea en blanco empieza una estrofa nueva.", "tool.verseInPoem": "Verso — aquí no hace falta: todo el capítulo es un poema, así que cada salto de línea ya se conserva" },
-        "fr": { "poem.mode": "Mode poème", "poem.alignAria": "Disposition des vers du poème", "poem.titlePh": "Donnez un nom à votre poème", "poem.ghost1": "Écrivez ici votre premier vers…", "poem.ghost2": "…appuyez sur Entrée pour le suivant…", "poem.ghost3": "…et une ligne vide commence une nouvelle strophe.", "tool.verseInPoem": "Vers — inutile ici : tout le chapitre est un poème, chaque retour à la ligne est donc déjà gardé" },
-        "de": { "poem.mode": "Gedichtmodus", "poem.alignAria": "Ausrichtung der Gedichtzeilen", "poem.titlePh": "Geben Sie Ihrem Gedicht einen Namen", "poem.ghost1": "Schreiben Sie hier Ihre erste Zeile…", "poem.ghost2": "…drücken Sie Eingabe für die nächste…", "poem.ghost3": "…und eine Leerzeile beginnt eine neue Strophe.", "tool.verseInPoem": "Vers — hier nicht nötig: Das ganze Kapitel ist ein Gedicht, jeder Zeilenumbruch bleibt also schon erhalten" },
-        "it": { "poem.mode": "Modalità poesia", "poem.alignAria": "Come sono disposti i versi della poesia", "poem.titlePh": "Dai un nome alla tua poesia", "poem.ghost1": "Scrivi qui il tuo primo verso…", "poem.ghost2": "…premi Invio per il successivo…", "poem.ghost3": "…e una riga vuota inizia una nuova strofa.", "tool.verseInPoem": "Versi — qui non serve: tutto il capitolo è una poesia, quindi ogni a capo è già conservato" },
-        "pt": { "poem.mode": "Modo poema", "poem.alignAria": "Como ficam dispostos os versos do poema", "poem.titlePh": "Dê um nome ao seu poema", "poem.ghost1": "Escreva aqui o seu primeiro verso…", "poem.ghost2": "…prima Enter para o seguinte…", "poem.ghost3": "…e uma linha em branco começa uma nova estrofe.", "tool.verseInPoem": "Verso — aqui não é preciso: o capítulo inteiro é um poema, por isso cada quebra de linha já é mantida" },
-        "nl": { "poem.mode": "Gedichtmodus", "poem.alignAria": "Hoe de regels van het gedicht worden gezet", "poem.titlePh": "Geef uw gedicht een naam", "poem.ghost1": "Schrijf hier uw eerste regel…", "poem.ghost2": "…druk op Enter voor de volgende…", "poem.ghost3": "…en een lege regel begint een nieuwe strofe.", "tool.verseInPoem": "Vers — hier niet nodig: het hele hoofdstuk is een gedicht, dus elke regelafbreking blijft al behouden" },
-        "pl": { "poem.mode": "Tryb wiersza", "poem.alignAria": "Układ wersów wiersza", "poem.titlePh": "Nadaj tytuł swojemu wierszowi", "poem.ghost1": "Napisz tutaj pierwszy wers…", "poem.ghost2": "…naciśnij Enter, aby zacząć następny…", "poem.ghost3": "…a pusta linia zaczyna nową strofę.", "tool.verseInPoem": "Wiersz — tutaj niepotrzebny: cały rozdział jest wierszem, więc każdy podział wiersza jest już zachowany" },
-        "ru": { "poem.mode": "Режим стихотворения", "poem.alignAria": "Как выровнены строки стихотворения", "poem.titlePh": "Дайте название своему стихотворению", "poem.ghost1": "Напишите здесь первую строку…", "poem.ghost2": "…нажмите Enter, чтобы начать следующую…", "poem.ghost3": "…а пустая строка начинает новую строфу.", "tool.verseInPoem": "Стихи — здесь не нужно: вся глава уже стихотворение, поэтому каждый перенос строки сохраняется" },
-        "tr": { "poem.mode": "Şiir Modu", "poem.alignAria": "Şiirin dizelerinin hizalanması", "poem.titlePh": "Şiirinize bir ad verin", "poem.ghost1": "İlk dizenizi buraya yazın…", "poem.ghost2": "…sonraki dize için Enter’a basın…", "poem.ghost3": "…boş bir satır da yeni bir kıta başlatır.", "tool.verseInPoem": "Şiir — burada gerekmez: bölümün tamamı bir şiir, bu yüzden her satır sonu zaten korunuyor" },
-        "ar": { "poem.mode": "وضع القصيدة", "poem.alignAria": "طريقة محاذاة أسطر القصيدة", "poem.titlePh": "سمِّ قصيدتك", "poem.ghost1": "اكتب سطرك الأول هنا…", "poem.ghost2": "…واضغط Enter للسطر التالي…", "poem.ghost3": "…وسطر فارغ يبدأ مقطعًا جديدًا.", "tool.verseInPoem": "شعر — لا حاجة إليه هنا: الفصل كله قصيدة، ولذلك فكل فاصل أسطر محفوظ أصلًا" },
-        "ja": { "poem.mode": "詩モード", "poem.alignAria": "詩の行の揃え方", "poem.titlePh": "詩に名前をつけましょう", "poem.ghost1": "ここに最初の行を書きます…", "poem.ghost2": "…Enter キーで次の行へ…", "poem.ghost3": "…空行を入れると、新しい連が始まります。", "tool.verseInPoem": "韻文 — ここでは不要です。この章全体が詩なので、改行はすべてそのまま保たれます" },
-        "zh-Hans": { "poem.mode": "诗歌模式", "poem.alignAria": "诗行的对齐方式", "poem.titlePh": "给你的诗起个名字", "poem.ghost1": "在这里写下第一行…", "poem.ghost2": "…按 Enter 写下一行…", "poem.ghost3": "…空一行就开始新的一节。", "tool.verseInPoem": "诗行 — 这里不需要：整章都是一首诗，所以每个换行都已保留" }
+        "en": { "poem.mode": "Poem Mode", "poem.alignAria": "How the lines of the poem are set", "poem.titlePh": "Name your poem", "poem.ghost1": "Write your first line here…", "poem.ghost2": "…press Enter for the next one…", "poem.ghost3": "…and a blank line starts a new stanza.", "tool.verseInPoem": "Verse — not needed here: this whole chapter is a poem, so every line break is kept already", "poem.gapAria": "Stanza spacing", "poem.gapTight": "Tight", "poem.gapStandard": "Standard", "poem.gapAiry": "Airy", "poem.keepWhole": "Keep stanzas whole", "poem.keepTip": "Keep each stanza together across page breaks in print and Word", "poem.bgAria": "Poem page background", "poem.bgLabel": "Page", "poem.bgPlain": "Plain paper", "poem.bgParchment": "Parchment", "poem.bgMoonlight": "Moonlight", "poem.bgBlossom": "Blossom", "poem.bgSage": "Sage", "poem.bgDusk": "Dusk", "poem.bgLinen": "Linen Frame", "poem.countLines": "{n} line", "poem.countLinesPlural": "{n} lines", "poem.countStanzas": "{n} stanza", "poem.countStanzasPlural": "{n} stanzas", "poem.lineSyllables": "Line {line}: {syl} syl", "poem.autoformatBlocked": "Auto-Format is turned off in Poem Mode to protect your line breaks and punctuation", "poem.suggestBlocked": "Suggest Mode is paused in Poem Mode to keep verse lines clean", "ir.card.poemHead": "{n} chapter detected in Poem Mode", "ir.card.poemHeadPlural": "{n} chapters detected in Poem Mode", "ir.card.poemLede": "Beuk set this poetry in Poem Mode so every line break and stanza stays intact. You can switch any chapter back to prose with one click.", "ir.card.poemToProse": "Switch to prose", "ir.k.poemDetected": "Detected as a poem in {title}" },
+        "es": { "poem.mode": "Modo poema", "poem.alignAria": "Cómo se colocan los versos del poema", "poem.titlePh": "Ponle nombre a tu poema", "poem.ghost1": "Escribe aquí tu primer verso…", "poem.ghost2": "…pulsa Intro para el siguiente…", "poem.ghost3": "…y una línea en blanco empieza una estrofa nueva.", "tool.verseInPoem": "Verso — aquí no hace falta: todo el capítulo es un poema, así que cada salto de línea ya se conserva", "poem.gapAria": "Espaciado entre estrofas", "poem.gapTight": "Ceñido", "poem.gapStandard": "Normal", "poem.gapAiry": "Amplio", "poem.keepWhole": "Mantener estrofas enteras", "poem.keepTip": "Mantiene cada estrofa unida ante los saltos de página en impresión y Word", "poem.bgAria": "Fondo de página del poema", "poem.bgLabel": "Página", "poem.bgPlain": "Papel liso", "poem.bgParchment": "Pergamino", "poem.bgMoonlight": "Claro de luna", "poem.bgBlossom": "Floración", "poem.bgSage": "Salvia", "poem.bgDusk": "Crepúsculo", "poem.bgLinen": "Marco de lino", "poem.countLines": "{n} verso", "poem.countLinesPlural": "{n} versos", "poem.countStanzas": "{n} estrofa", "poem.countStanzasPlural": "{n} estrofas", "poem.lineSyllables": "Verso {line}: {syl} síl.", "poem.autoformatBlocked": "El formato automático está desactivado en Modo poema para proteger tus saltos de línea y tu puntuación", "poem.suggestBlocked": "El modo sugerencias queda en pausa en Modo poema para mantener limpios los versos", "ir.card.poemHead": "{n} capítulo detectado en Modo poema", "ir.card.poemHeadPlural": "{n} capítulos detectados en Modo poema", "ir.card.poemLede": "Beuk puso esta poesía en Modo poema para que cada salto de línea y cada estrofa se conserven intactos. Puedes devolver cualquier capítulo a prosa con un clic.", "ir.card.poemToProse": "Cambiar a prosa", "ir.k.poemDetected": "Detectado como poema en {title}" },
+        "fr": { "poem.mode": "Mode poème", "poem.alignAria": "Disposition des vers du poème", "poem.titlePh": "Donnez un nom à votre poème", "poem.ghost1": "Écrivez ici votre premier vers…", "poem.ghost2": "…appuyez sur Entrée pour le suivant…", "poem.ghost3": "…et une ligne vide commence une nouvelle strophe.", "tool.verseInPoem": "Vers — inutile ici : tout le chapitre est un poème, chaque retour à la ligne est donc déjà gardé", "poem.gapAria": "Espacement des strophes", "poem.gapTight": "Serré", "poem.gapStandard": "Courant", "poem.gapAiry": "Aéré", "poem.keepWhole": "Garder chaque strophe entière", "poem.keepTip": "Garde chaque strophe d’un bloc aux sauts de page pour l’impression et Word", "poem.bgAria": "Fond de page du poème", "poem.bgLabel": "Feuille", "poem.bgPlain": "Papier uni", "poem.bgParchment": "Parchemin", "poem.bgMoonlight": "Clair de lune", "poem.bgBlossom": "Floraison", "poem.bgSage": "Sauge", "poem.bgDusk": "Crépuscule", "poem.bgLinen": "Cadre lin", "poem.countLines": "{n} vers", "poem.countLinesPlural": "{n} vers", "poem.countStanzas": "{n} strophe", "poem.countStanzasPlural": "{n} strophes", "poem.lineSyllables": "Vers {line} : {syl} syl.", "poem.autoformatBlocked": "La mise en forme automatique est désactivée en Mode poème afin de préserver vos retours à la ligne et votre ponctuation", "poem.suggestBlocked": "Le mode suggestion est en pause en Mode poème pour garder les vers nets", "ir.card.poemHead": "{n} chapitre détecté en Mode poème", "ir.card.poemHeadPlural": "{n} chapitres détectés en Mode poème", "ir.card.poemLede": "Beuk a placé cette poésie en Mode poème afin de préserver chaque retour à la ligne et chaque strophe. Vous pouvez repasser un chapitre en prose en un clic.", "ir.card.poemToProse": "Passer en prose", "ir.k.poemDetected": "Détecté comme poème dans {title}" },
+        "de": { "poem.mode": "Gedichtmodus", "poem.alignAria": "Ausrichtung der Gedichtzeilen", "poem.titlePh": "Geben Sie Ihrem Gedicht einen Namen", "poem.ghost1": "Schreiben Sie hier Ihre erste Zeile…", "poem.ghost2": "…drücken Sie Eingabe für die nächste…", "poem.ghost3": "…und eine Leerzeile beginnt eine neue Strophe.", "tool.verseInPoem": "Vers — hier nicht nötig: Das ganze Kapitel ist ein Gedicht, jeder Zeilenumbruch bleibt also schon erhalten", "poem.gapAria": "Strophenabstand", "poem.gapTight": "Eng", "poem.gapStandard": "Normal", "poem.gapAiry": "Luftig", "poem.keepWhole": "Strophen zusammenhalten", "poem.keepTip": "Hält jede Strophe bei Seitenumbrüchen im Druck und in Word zusammen", "poem.bgAria": "Seitenhintergrund des Gedichts", "poem.bgLabel": "Seite", "poem.bgPlain": "Schlichtes Papier", "poem.bgParchment": "Pergament", "poem.bgMoonlight": "Mondlicht", "poem.bgBlossom": "Blüte", "poem.bgSage": "Salbei", "poem.bgDusk": "Abendrot", "poem.bgLinen": "Leinenrahmen", "poem.countLines": "{n} Zeile", "poem.countLinesPlural": "{n} Zeilen", "poem.countStanzas": "{n} Strophe", "poem.countStanzasPlural": "{n} Strophen", "poem.lineSyllables": "Zeile {line}: {syl} Silb.", "poem.autoformatBlocked": "Die automatische Formatierung ist im Gedichtmodus aus, um Ihre Zeilenumbrüche und Zeichensetzung zu schützen", "poem.suggestBlocked": "Der Vorschlagsmodus ruht im Gedichtmodus, damit die Verszeilen sauber bleiben", "ir.card.poemHead": "{n} Kapitel im Gedichtmodus erkannt", "ir.card.poemHeadPlural": "{n} Kapitel im Gedichtmodus erkannt", "ir.card.poemLede": "Beuk hat diese Verse im Gedichtmodus angelegt, damit jeder Zeilenumbruch und jede Strophe erhalten bleibt. Sie können jedes Kapitel mit einem Klick auf Prosa umstellen.", "ir.card.poemToProse": "Auf Prosa umstellen", "ir.k.poemDetected": "Als Gedicht erkannt in {title}" },
+        "it": { "poem.mode": "Modalità poesia", "poem.alignAria": "Come sono disposti i versi della poesia", "poem.titlePh": "Dai un nome alla tua poesia", "poem.ghost1": "Scrivi qui il tuo primo verso…", "poem.ghost2": "…premi Invio per il successivo…", "poem.ghost3": "…e una riga vuota inizia una nuova strofa.", "tool.verseInPoem": "Versi — qui non serve: tutto il capitolo è una poesia, quindi ogni a capo è già conservato", "poem.gapAria": "Spaziatura tra le strofe", "poem.gapTight": "Stretta", "poem.gapStandard": "Normale", "poem.gapAiry": "Ampia", "poem.keepWhole": "Tieni intere le strofe", "poem.keepTip": "Mantiene unita ogni strofa nei cambi pagina per la stampa e Word", "poem.bgAria": "Sfondo pagina della poesia", "poem.bgLabel": "Pagina", "poem.bgPlain": "Carta semplice", "poem.bgParchment": "Pergamena", "poem.bgMoonlight": "Chiaro di luna", "poem.bgBlossom": "Fioritura", "poem.bgSage": "Salvia", "poem.bgDusk": "Crepuscolo", "poem.bgLinen": "Cornice di lino", "poem.countLines": "{n} verso", "poem.countLinesPlural": "{n} versi", "poem.countStanzas": "{n} strofa", "poem.countStanzasPlural": "{n} strofe", "poem.lineSyllables": "Verso {line}: {syl} sill.", "poem.autoformatBlocked": "La formattazione automatica è spenta in Modalità poesia per proteggere i tuoi a capo e la punteggiatura", "poem.suggestBlocked": "La modalità suggerimenti è in pausa in Modalità poesia per tenere puliti i versi", "ir.card.poemHead": "{n} capitolo rilevato in Modalità poesia", "ir.card.poemHeadPlural": "{n} capitoli rilevati in Modalità poesia", "ir.card.poemLede": "Beuk ha impostato questa poesia in Modalità poesia per conservare ogni a capo e ogni strofa. Puoi riportare qualsiasi capitolo alla prosa con un clic.", "ir.card.poemToProse": "Passa alla prosa", "ir.k.poemDetected": "Rilevato come poesia in {title}" },
+        "pt": { "poem.mode": "Modo poema", "poem.alignAria": "Como ficam dispostos os versos do poema", "poem.titlePh": "Dê um nome ao seu poema", "poem.ghost1": "Escreva aqui o seu primeiro verso…", "poem.ghost2": "…prima Enter para o seguinte…", "poem.ghost3": "…e uma linha em branco começa uma nova estrofe.", "tool.verseInPoem": "Verso — aqui não é preciso: o capítulo inteiro é um poema, por isso cada quebra de linha já é mantida", "poem.gapAria": "Espaçamento entre estrofes", "poem.gapTight": "Compacto", "poem.gapStandard": "Normal", "poem.gapAiry": "Arejado", "poem.keepWhole": "Manter estrofes inteiras", "poem.keepTip": "Mantém cada estrofe junta nas quebras de página em impressão e Word", "poem.bgAria": "Fundo da página do poema", "poem.bgLabel": "Página", "poem.bgPlain": "Papel liso", "poem.bgParchment": "Pergaminho", "poem.bgMoonlight": "Luar", "poem.bgBlossom": "Florada", "poem.bgSage": "Sálvia", "poem.bgDusk": "Crepúsculo", "poem.bgLinen": "Moldura de linho", "poem.countLines": "{n} verso", "poem.countLinesPlural": "{n} versos", "poem.countStanzas": "{n} estrofe", "poem.countStanzasPlural": "{n} estrofes", "poem.lineSyllables": "Verso {line}: {syl} síl.", "poem.autoformatBlocked": "A formatação automática fica desativada no Modo poema para proteger as suas quebras de linha e pontuação", "poem.suggestBlocked": "O modo de sugestões fica em pausa no Modo poema para manter os versos limpos", "ir.card.poemHead": "{n} capítulo detetado no Modo poema", "ir.card.poemHeadPlural": "{n} capítulos detetados no Modo poema", "ir.card.poemLede": "O Beuk colocou esta poesia no Modo poema para que cada quebra de linha e estrofe permaneça intacta. Pode voltar qualquer capítulo para prosa com um clique.", "ir.card.poemToProse": "Mudar para prosa", "ir.k.poemDetected": "Detetado como poema em {title}" },
+        "nl": { "poem.mode": "Gedichtmodus", "poem.alignAria": "Hoe de regels van het gedicht worden gezet", "poem.titlePh": "Geef uw gedicht een naam", "poem.ghost1": "Schrijf hier uw eerste regel…", "poem.ghost2": "…druk op Enter voor de volgende…", "poem.ghost3": "…en een lege regel begint een nieuwe strofe.", "tool.verseInPoem": "Vers — hier niet nodig: het hele hoofdstuk is een gedicht, dus elke regelafbreking blijft al behouden", "poem.gapAria": "Witruimte tussen strofen", "poem.gapTight": "Compact", "poem.gapStandard": "Normaal", "poem.gapAiry": "Ruim", "poem.keepWhole": "Strofen bijeenhouden", "poem.keepTip": "Houdt elke strofe samen over pagina-einden heen in druk en Word", "poem.bgAria": "Pagina-achtergrond van het gedicht", "poem.bgLabel": "Pagina", "poem.bgPlain": "Effen papier", "poem.bgParchment": "Perkament", "poem.bgMoonlight": "Maanlicht", "poem.bgBlossom": "Bloesem", "poem.bgSage": "Salie", "poem.bgDusk": "Schemering", "poem.bgLinen": "Linnen kader", "poem.countLines": "{n} regel", "poem.countLinesPlural": "{n} regels", "poem.countStanzas": "{n} strofe", "poem.countStanzasPlural": "{n} strofen", "poem.lineSyllables": "Regel {line}: {syl} lettergr.", "poem.autoformatBlocked": "Automatisch opmaken staat uit in Gedichtmodus om uw regelafbrekingen en interpunctie te beschermen", "poem.suggestBlocked": "Suggestiemodus is gepauzeerd in Gedichtmodus om dichtregels schoon te houden", "ir.card.poemHead": "{n} hoofdstuk herkend in Gedichtmodus", "ir.card.poemHeadPlural": "{n} hoofdstukken herkend in Gedichtmodus", "ir.card.poemLede": "Beuk heeft deze poëzie in Gedichtmodus gezet zodat elke regelafbreking en strofe behouden blijft. U kunt elk hoofdstuk met één klik terugzetten naar proza.", "ir.card.poemToProse": "Naar proza omzetten", "ir.k.poemDetected": "Herkend als gedicht in {title}" },
+        "pl": { "poem.mode": "Tryb wiersza", "poem.alignAria": "Układ wersów wiersza", "poem.titlePh": "Nadaj tytuł swojemu wierszowi", "poem.ghost1": "Napisz tutaj pierwszy wers…", "poem.ghost2": "…naciśnij Enter, aby zacząć następny…", "poem.ghost3": "…a pusta linia zaczyna nową strofę.", "tool.verseInPoem": "Wiersz — tutaj niepotrzebny: cały rozdział jest wierszem, więc każdy podział wiersza jest już zachowany", "poem.gapAria": "Odstęp między strofami", "poem.gapTight": "Zwarty", "poem.gapStandard": "Zwykły", "poem.gapAiry": "Przestronny", "poem.keepWhole": "Nie dziel strof", "poem.keepTip": "Utrzymuje każdą strofę w całości przy podziałach stron w druku i Wordzie", "poem.bgAria": "Tło strony wiersza", "poem.bgLabel": "Strona", "poem.bgPlain": "Zwykły papier", "poem.bgParchment": "Pergamin", "poem.bgMoonlight": "Światło księżyca", "poem.bgBlossom": "Kwiat wiśni", "poem.bgSage": "Szałwia", "poem.bgDusk": "Zmierzch", "poem.bgLinen": "Lniana ramka", "poem.countLines": "{n} wers", "poem.countLinesPlural": "{n} wersy", "poem.countStanzas": "{n} strofa", "poem.countStanzasPlural": "{n} strofy", "poem.lineSyllables": "Wers {line}: {syl} syl.", "poem.autoformatBlocked": "Automatyczne formatowanie jest wyłączone w Trybie wiersza, aby chronić podziały wersów i interpunkcję", "poem.suggestBlocked": "Tryb sugestii jest wstrzymany w Trybie wiersza, aby zachować przejrzystość wersów", "ir.card.poemHead": "Wykryto {n} rozdział w Trybie wiersza", "ir.card.poemHeadPlural": "Wykryto {n} rozdziały w Trybie wiersza", "ir.card.poemLede": "Beuk ustawił tę poezję w Trybie wiersza, aby każdy podział wiersza i każda strofa pozostały nienaruszone. Każdy rozdział możesz przełączyć na prozę jednym kliknięciem.", "ir.card.poemToProse": "Przełącz na prozę", "ir.k.poemDetected": "Wykryto jako wiersz w {title}" },
+        "ru": { "poem.mode": "Режим стихотворения", "poem.alignAria": "Как выровнены строки стихотворения", "poem.titlePh": "Дайте название своему стихотворению", "poem.ghost1": "Напишите здесь первую строку…", "poem.ghost2": "…нажмите Enter, чтобы начать следующую…", "poem.ghost3": "…а пустая строка начинает новую строфу.", "tool.verseInPoem": "Стихи — здесь не нужно: вся глава уже стихотворение, поэтому каждый перенос строки сохраняется", "poem.gapAria": "Интервал между строфами", "poem.gapTight": "Плотный", "poem.gapStandard": "Обычный", "poem.gapAiry": "Свободный", "poem.keepWhole": "Не разрывать строфы", "poem.keepTip": "Сохраняет каждую строфу целиком при разрывах страниц в печати и Word", "poem.bgAria": "Фон страницы стихотворения", "poem.bgLabel": "Страница", "poem.bgPlain": "Обычная бумага", "poem.bgParchment": "Пергамент", "poem.bgMoonlight": "Лунный свет", "poem.bgBlossom": "Цветение", "poem.bgSage": "Шалфей", "poem.bgDusk": "Сумерки", "poem.bgLinen": "Льняная рамка", "poem.countLines": "{n} строка", "poem.countLinesPlural": "{n} строк", "poem.countStanzas": "{n} строфа", "poem.countStanzasPlural": "{n} строф", "poem.lineSyllables": "Строка {line}: {syl} сл.", "poem.autoformatBlocked": "Автоформатирование отключено в Режиме стихотворения, чтобы сохранить переносы строк и пунктуацию", "poem.suggestBlocked": "Режим правок приостановлен в Режиме стихотворения, чтобы стихотворные строки оставались чистыми", "ir.card.poemHead": "Обнаружена {n} глава в Режиме стихотворения", "ir.card.poemHeadPlural": "Обнаружено глав в Режиме стихотворения: {n}", "ir.card.poemLede": "Beuk перевёл эти стихи в Режим стихотворения, чтобы каждый перенос строки и каждая строфа сохранились. Любую главу можно вернуть в прозу одним нажатием.", "ir.card.poemToProse": "Переключить в прозу", "ir.k.poemDetected": "Распознано как стихотворение в «{title}»" },
+        "tr": { "poem.mode": "Şiir Modu", "poem.alignAria": "Şiirin dizelerinin hizalanması", "poem.titlePh": "Şiirinize bir ad verin", "poem.ghost1": "İlk dizenizi buraya yazın…", "poem.ghost2": "…sonraki dize için Enter’a basın…", "poem.ghost3": "…boş bir satır da yeni bir kıta başlatır.", "tool.verseInPoem": "Şiir — burada gerekmez: bölümün tamamı bir şiir, bu yüzden her satır sonu zaten korunuyor", "poem.gapAria": "Kıta aralığı", "poem.gapTight": "Sıkı", "poem.gapStandard": "Normal", "poem.gapAiry": "Ferah", "poem.keepWhole": "Kıtaları bölme", "poem.keepTip": "Baskı ve Word’de sayfa sonlarında her kıtayı bir arada tutar", "poem.bgAria": "Şiir sayfası arka planı", "poem.bgLabel": "Sayfa", "poem.bgPlain": "Düz kâğıt", "poem.bgParchment": "Parşömen", "poem.bgMoonlight": "Ay ışığı", "poem.bgBlossom": "Çiçeklenme", "poem.bgSage": "Adaçayı", "poem.bgDusk": "Alacakaranlık", "poem.bgLinen": "Keten çerçeve", "poem.countLines": "{n} dize", "poem.countLinesPlural": "{n} dize", "poem.countStanzas": "{n} kıta", "poem.countStanzasPlural": "{n} kıta", "poem.lineSyllables": "Dize {line}: {syl} hece", "poem.autoformatBlocked": "Dize sonlarınızı ve noktalama işaretlerinizi korumak için Şiir Modunda otomatik biçimlendirme kapalıdır", "poem.suggestBlocked": "Dizeleri temiz tutmak için Şiir Modunda öneri modu duraklatılır", "ir.card.poemHead": "Şiir Modunda {n} bölüm algılandı", "ir.card.poemHeadPlural": "Şiir Modunda {n} bölüm algılandı", "ir.card.poemLede": "Beuk, her dize sonu ve kıtanın bozulmaması için bu şiiri Şiir Moduna aldı. İstediğiniz bölümü tek tıkla düzyazıya çevirebilirsiniz.", "ir.card.poemToProse": "Düzyazıya geç", "ir.k.poemDetected": "{title} içinde şiir olarak algılandı" },
+        "ar": { "poem.mode": "وضع القصيدة", "poem.alignAria": "طريقة محاذاة أسطر القصيدة", "poem.titlePh": "سمِّ قصيدتك", "poem.ghost1": "اكتب سطرك الأول هنا…", "poem.ghost2": "…واضغط Enter للسطر التالي…", "poem.ghost3": "…وسطر فارغ يبدأ مقطعًا جديدًا.", "tool.verseInPoem": "شعر — لا حاجة إليه هنا: الفصل كله قصيدة، ولذلك فكل فاصل أسطر محفوظ أصلًا", "poem.gapAria": "التباعد بين المقاطع", "poem.gapTight": "ضيق", "poem.gapStandard": "عادي", "poem.gapAiry": "واسع", "poem.keepWhole": "إبقاء كل مقطع متماسكًا", "poem.keepTip": "يبقي كل مقطع معًا عند فواصل الصفحات في الطباعة وملفات Word", "poem.bgAria": "خلفية صفحة القصيدة", "poem.bgLabel": "الصفحة", "poem.bgPlain": "ورق عادي", "poem.bgParchment": "رقّ قديم", "poem.bgMoonlight": "ضوء القمر", "poem.bgBlossom": "إزهار", "poem.bgSage": "المريمية", "poem.bgDusk": "الغسق", "poem.bgLinen": "إطار كتان", "poem.countLines": "{n} سطر", "poem.countLinesPlural": "{n} أسطر", "poem.countStanzas": "{n} مقطع", "poem.countStanzasPlural": "{n} مقاطع", "poem.lineSyllables": "السطر {line}: {syl} مقطعًا", "poem.autoformatBlocked": "التنسيق التلقائي متوقف في وضع القصيدة لحماية فواصل الأسطر وعلامات الترقيم", "poem.suggestBlocked": "وضع الاقتراحات متوقف مؤقتًا في وضع القصيدة للحفاظ على صفاء الأبيات", "ir.card.poemHead": "تم اكتشاف فصل واحد ({n}) في وضع القصيدة", "ir.card.poemHeadPlural": "تم اكتشاف {n} فصول في وضع القصيدة", "ir.card.poemLede": "ضبط Beuk هذا الشعر في وضع القصيدة ليبقى كل سطر ومقطع كما هو. يمكنك تحويل أي فصل إلى نثر بنقرة واحدة.", "ir.card.poemToProse": "تحويل إلى نثر", "ir.k.poemDetected": "تم اكتشافه كقصيدة في {title}" },
+        "ja": { "poem.mode": "詩モード", "poem.alignAria": "詩の行の揃え方", "poem.titlePh": "詩に名前をつけましょう", "poem.ghost1": "ここに最初の行を書きます…", "poem.ghost2": "…Enter キーで次の行へ…", "poem.ghost3": "…空行を入れると、新しい連が始まります。", "tool.verseInPoem": "韻文 — ここでは不要です。この章全体が詩なので、改行はすべてそのまま保たれます", "poem.gapAria": "連の間隔", "poem.gapTight": "狭め", "poem.gapStandard": "標準", "poem.gapAiry": "広め", "poem.keepWhole": "連を分割しない", "poem.keepTip": "印刷と Word で改ページをまたいで連が分断されないようにします", "poem.bgAria": "詩のページ背景", "poem.bgLabel": "ページ", "poem.bgPlain": "無地の紙", "poem.bgParchment": "羊皮紙", "poem.bgMoonlight": "月明かり", "poem.bgBlossom": "桜色", "poem.bgSage": "セージ", "poem.bgDusk": "薄暮", "poem.bgLinen": "リネン枠", "poem.countLines": "{n} 行", "poem.countLinesPlural": "{n} 行", "poem.countStanzas": "{n} 連", "poem.countStanzasPlural": "{n} 連", "poem.lineSyllables": "{line} 行目: {syl} 音節", "poem.autoformatBlocked": "改行と句読点を守るため、詩モードでは自動整形がオフになっています", "poem.suggestBlocked": "詩行をすっきり保つため、詩モードでは提案モードを一時停止しています", "ir.card.poemHead": "詩モードの章を {n} 件検出しました", "ir.card.poemHeadPlural": "詩モードの章を {n} 件検出しました", "ir.card.poemLede": "すべての改行と連がそのまま保たれるよう、Beuk はこの詩を詩モードに設定しました。どの章もワンクリックで散文に戻せます。", "ir.card.poemToProse": "散文に切り替え", "ir.k.poemDetected": "「{title}」で詩として検出" },
+        "zh-Hans": { "poem.mode": "诗歌模式", "poem.alignAria": "诗行的对齐方式", "poem.titlePh": "给你的诗起个名字", "poem.ghost1": "在这里写下第一行…", "poem.ghost2": "…按 Enter 写下一行…", "poem.ghost3": "…空一行就开始新的一节。", "tool.verseInPoem": "诗行 — 这里不需要：整章都是一首诗，所以每个换行都已保留", "poem.gapAria": "诗节间距", "poem.gapTight": "紧凑", "poem.gapStandard": "标准", "poem.gapAiry": "舒朗", "poem.keepWhole": "保持诗节完整", "poem.keepTip": "在印刷和 Word 导出中避免将同一诗节拆跨两页", "poem.bgAria": "诗歌页面背景", "poem.bgLabel": "纸面", "poem.bgPlain": "素白纸", "poem.bgParchment": "羊皮纸", "poem.bgMoonlight": "月光", "poem.bgBlossom": "花笺", "poem.bgSage": "鼠尾草", "poem.bgDusk": "暮色", "poem.bgLinen": "亚麻边框", "poem.countLines": "{n} 行", "poem.countLinesPlural": "{n} 行", "poem.countStanzas": "{n} 节", "poem.countStanzasPlural": "{n} 节", "poem.lineSyllables": "第 {line} 行：{syl} 音节", "poem.autoformatBlocked": "为保护您的换行和标点，诗歌模式下已关闭自动排版", "poem.suggestBlocked": "为保持诗行整洁，诗歌模式下已暂停建议模式", "ir.card.poemHead": "检测到 {n} 个诗歌模式章节", "ir.card.poemHeadPlural": "检测到 {n} 个诗歌模式章节", "ir.card.poemLede": "Beuk 已将这部分诗作设为诗歌模式，以完整保留每个换行和诗节。您可以一键将任意章节切回散文。", "ir.card.poemToProse": "切换为散文", "ir.k.poemDetected": "在《{title}》中识别为诗歌" }
       };
       Object.keys(POEMMODE_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], POEMMODE_STRINGS[code]); });
       /* ==== /BEUK:poemmode ==== */
@@ -30933,20 +30963,83 @@
          block inside the chapter is set as it always was.
          Only a body chapter can be a poem: never a Part, never front or back matter (the editor offers the mode
          nowhere else, and a mode stored on such a section is not read).
-         poemAlignOf: "" for a section that is no poem, else "center" or "left".
+         poemAlignOf: "" for a section that is no poem, else "center", "left" or "right" (verseAlign "right": the
+         lines ranged to the end edge; in a right-to-left book, the left).
+         The poem's look, three more fields, each stored only when it is not the default (normalizeSection) and read
+         only for a poem: stanzaGap "tight" or "airy" (the space between stanzas; absent, the verse block's own),
+         stanzaKeep false (a stanza may break across a page; absent, each stanza is kept whole where it fits, as a
+         verse block's always is), poemBg one of POEM_BGS (a light paper behind the poem; absent, the book's page).
+         None of them touches the text.
          poemSeg: a stretch of the chapter's running text as the verse block it is read as. A line break the writer
          MARKED while the chapter was prose (BEUK:breaksshown: a backslash straight before the newline) is the end of
          its line here like any other, and its backslash is not set: every line of a poem is kept already. As in a
          paragraph, only a backslash before another line of the same stanza is a mark; one at a stanza's end is a
          character the writer typed, and stays. */
+      const POEM_ALIGNS = ["left", "right"];
+      const POEM_GAPS = ["tight", "airy"];
+      const POEM_BGS = ["parchment", "moonlight", "blossom", "sage", "dusk", "linen"];
+      /* each paper: Word's shading fill and frame colour (hex, no #), the stylesheet's ink, paper, wash and rule; linen
+         is the framed one. The writing desk's copies are the --poem-bg-* tokens (the same colours). */
+      const POEM_BG_SPEC = {
+        parchment: { fill: "FAF4E6", border: "D5C4A1", ink: "#2b2318", bg: "#faf4e6", bg2: "#f1e6ce", rule: "#d5c4a1" },
+        moonlight: { fill: "F1F5FA", border: "BCCBDB", ink: "#1e2a38", bg: "#f1f5fa", bg2: "#e3ebf5", rule: "#bccbdb" },
+        blossom: { fill: "FBF3F2", border: "D9BCBD", ink: "#342124", bg: "#fbf3f2", bg2: "#f3e4e2", rule: "#d9bcbd" },
+        sage: { fill: "F1F6F0", border: "BDD0BD", ink: "#1f2e24", bg: "#f1f6f0", bg2: "#e3ece1", rule: "#bdd0bd" },
+        dusk: { fill: "F5F1F9", border: "C8BDD6", ink: "#2a2135", bg: "#f5f1f9", bg2: "#e9e2f2", rule: "#c8bdd6" },
+        linen: { fill: "FDFCF8", border: "CFC7B4", ink: "#22282c", bg: "#fdfcf8", bg2: "#f4f0e4", rule: "#cfc7b4", framed: true }
+      };
       function poemAlignOf(section) {
         if (!section || section.mode !== "verse" || (section.kind || "body") !== "body" || section.type === "part") return "";
-        return section.verseAlign === "left" ? "left" : "center";
+        return section.verseAlign === "left" ? "left" : section.verseAlign === "right" ? "right" : "center";
       }
-      function poemSeg(seg, align) {
+      function poemGapOf(section) {
+        if (!poemAlignOf(section)) return "normal";
+        return POEM_GAPS.includes(section.stanzaGap) ? section.stanzaGap : "normal";
+      }
+      function poemKeepOf(section) {
+        return !(poemAlignOf(section) && section.stanzaKeep === false);
+      }
+      function poemBgOf(section) {
+        if (!poemAlignOf(section)) return "";
+        return POEM_BGS.includes(section.poemBg) ? section.poemBg : "";
+      }
+      /* What the book's stylesheet needs for its poems (composeBookCss's poemLooks): only what some poem of the book
+         (a box set's volumes too) uses, so a book with none, or with only the poems it always could have, keeps its
+         stylesheet byte for byte. */
+      function poemCssUse(sections, boxSetVolumes) {
+        const use = { right: false, gaps: [], breakOk: false, bgs: [] };
+        const scan = (secs) => {
+          if (!Array.isArray(secs)) return;
+          secs.forEach((s) => {
+            const a = poemAlignOf(s);
+            if (!a) return;
+            if (a === "right") use.right = true;
+            const g = poemGapOf(s);
+            if (g !== "normal" && use.gaps.indexOf(g) === -1) use.gaps.push(g);
+            if (!poemKeepOf(s)) use.breakOk = true;
+            const bg = poemBgOf(s);
+            if (bg && !use.bgs.some((x) => x.id === bg)) use.bgs.push(Object.assign({ id: bg }, POEM_BG_SPEC[bg]));
+          });
+        };
+        scan(sections);
+        if (Array.isArray(boxSetVolumes)) boxSetVolumes.forEach((v) => scan(v && v.sections));
+        use.gaps.sort();
+        use.bgs.sort((a, b) => POEM_BGS.indexOf(a.id) - POEM_BGS.indexOf(b.id));
+        return use;
+      }
+      /* `section` (optional): the poem's section, whose look (gap, keep, paper) rides on the block for the renderers */
+      function poemSeg(seg, align, section) {
         const src = seg.lines;
         const lines = src.map((l, i) => (l.charAt(l.length - 1) === "\\" && i + 1 < src.length && src[i + 1].trim() ? l.slice(0, -1) : l));
-        return { kind: "verse", arg: "", lines: lines, text: lines.join("\n"), poem: align === "left" ? "left" : "center" };
+        const out = { kind: "verse", arg: "", lines: lines, text: lines.join("\n"), poem: align === "left" ? "left" : align === "right" ? "right" : "center" };
+        if (section) {
+          const g = poemGapOf(section);
+          if (g !== "normal") out.poemGap = g;
+          if (!poemKeepOf(section)) out.poemBreakOk = true;
+          const bg = poemBgOf(section);
+          if (bg) out.poemBg = bg;
+        }
+        return out;
       }
       /* A poem chapter's text for a surface that reads paragraphs and keeps only the line breaks the writer marked
          (the narration script): every line break inside a stanza written as a marked one, so each line of the poem
@@ -30969,23 +31062,36 @@
            block-level span per line (so a long line hangs its turn-over)
            with a <br/> between for readers that ignore the stylesheet.
            BEUK:poemmode — a poem chapter's own text comes through here too (poemSeg): its block carries "poem" and
-           its alignment ("poem-center", "poem-left") as classes, for the stylesheet. In Word a poem's stanzas are
-           Verse paragraphs like any verse block's; a centred poem's are centred, and set flush so that they are
-           centred on the page and not on the Verse style's inset. A verse block the writer fenced carries neither. */
+           its alignment ("poem-center", "poem-left", "poem-right") as classes, for the stylesheet, and its look:
+           "poem-gap-tight" / "poem-gap-airy" (the space between stanzas), "poem-break-ok" (a stanza may break across
+           a page). In Word a poem's stanzas are Verse paragraphs like any verse block's; a centred or right-set
+           poem's are centred or right-set, and set flush so that they stand on the page and not on the Verse style's
+           inset; the gap is each stanza's space after (5 pt tight, 17 pt airy), keep is keepLines off, and a paper is
+           each stanza's shading (linen with a frame). A verse block the writer fenced carries none of these. */
         verse: {
           keepLines: true, keepIndent: true,
           html(seg, cx) {
-            return '<div class="verse' + (seg.poem ? " poem poem-" + seg.poem : "") + '">' + verseParts(seg).map((pt) =>
+            const cls = "verse" + (seg.poem ? " poem poem-" + seg.poem : "") + (seg.poemGap ? " poem-gap-" + seg.poemGap : "") + (seg.poemBreakOk ? " poem-break-ok" : "");
+            return '<div class="' + cls + '">' + verseParts(seg).map((pt) =>
               pt.block != null
                 ? cx.blocks(pt.block)
                 : '<p class="stanza">' + pt.lines.map((l) => '<span class="vl">' + containerIndent(l) + cx.inline(l.trim()) + "</span>").join("<br/>") + "</p>"
             ).join("") + "</div>";
           },
           docx(seg, cx) {
+            let po = null;
+            if (seg.poem === "center" || seg.poem === "right") po = { align: seg.poem, flush: true };
+            if (seg.poemGap === "tight") po = Object.assign(po || {}, { after: 100 });
+            else if (seg.poemGap === "airy") po = Object.assign(po || {}, { after: 340 });
+            if (seg.poemBreakOk) po = Object.assign(po || {}, { keepLines: false });
+            if (seg.poemBg && POEM_BG_SPEC[seg.poemBg]) {
+              const sp = POEM_BG_SPEC[seg.poemBg];
+              po = Object.assign(po || {}, { shd: sp.fill }, sp.framed ? { pBdr: sp.border } : {});
+            }
             return verseParts(seg).map((pt) =>
               pt.block != null
                 ? cx.blocks(pt.block).join("")
-                : cx.para("Verse", pt.lines.map((l) => (containerIndent(l) ? cx.run(containerIndent(l)) : "") + cx.runs(l.trim())).join(cx.lineBreak), seg.poem === "center" ? { align: "center", flush: true } : null));
+                : cx.para("Verse", pt.lines.map((l) => (containerIndent(l) ? cx.run(containerIndent(l)) : "") + cx.runs(l.trim())).join(cx.lineBreak), po));
           }
         },
         /* Centre / right: the enclosed paragraphs set as they are,
@@ -31681,6 +31787,10 @@
          sideways page sized to the page area and turned clockwise, an
          upside-down block. `cols`: the view's multicol flow, where a
          page is a column. */
+      /* BEUK:poemmode — the poems of the book being printed (poemCssUse) */
+      function printPoemUse() {
+        return poemCssUse(state.sections, state.boxSetVolumes);
+      }
       function printLayoutCss(scope, trimId, cols) {
         const S = scope ? scope + " " : "";
         const tr = trimSize(trimId), mg = printMargins(trimId);
@@ -31692,6 +31802,11 @@
           /* BEUK:poemmode — a poem chapter set left: its lines range left and the block as a whole stands centred on
              the page (only as wide as its longest line, never wider than the page) */
           S + ".verse.poem-left { width: -moz-fit-content; width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }",
+          /* a right-set poem stands so too (its lines ranged to the column's end edge), and a poem's paper fills its
+             section's pages and is printed in its colours; only for a book that has one, so every other book's print
+             stylesheet is byte for byte what it was */
+          ...(printPoemUse().right ? [S + ".verse.poem-right { width: -moz-fit-content; width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }"] : []),
+          ...(printPoemUse().bgs.length ? [S + ".print-sec.poem-sec { min-height: 100%; box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }"] : []),
           S + ".sideways { break-before: " + brk + "; break-after: " + brk + ";" + (cols ? "" : " page-break-before: always; page-break-after: always;") + " break-inside: avoid; position: relative; width: " + inCss(W) + "; height: " + inCss(H) + "; margin: 0; padding: 0; border: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }",
           S + ".sideways .sw-in { position: absolute; top: 0; left: " + inCss(W) + "; width: " + inCss(H) + "; height: " + inCss(W) + "; box-sizing: border-box; padding: 0 0.1in; transform-origin: 0 0; transform: rotate(90deg); display: flex; flex-direction: column; justify-content: center; overflow: hidden; }",
           S + ".upside-down .ud-in { transform: rotate(180deg); }"
@@ -32968,7 +33083,7 @@
              is set as it always was. */
           if (!k) {
             if (!poem) { runBlocks(seg.text); return; }
-            const verse = CONTAINER_KINDS.verse.html(poemSeg(seg, poem), cx);
+            const verse = CONTAINER_KINDS.verse.html(poemSeg(seg, poem, section), cx);
             if (verse) out.push(verse);
             return;
           }
@@ -33183,9 +33298,11 @@
           /* A backdrop wraps the opening: the art layer lies behind the
              title and the first page of text, the words above it. */
           const bd = ac ? (ac.recto ? '<div class="bd-layer bd-spread bd-page bd-baked" style="background-image:url(' + ac.recto + ')" aria-hidden="true" role="presentation"></div>' : "") : backdropLayerHtml(section, forExport, dataCover);
+          const pbg = poemBgOf(section); /* BEUK:poemmode — a poem's paper: the title and the poem on it */
           const opening = chapterOpeningHtml(section, bd, forExport, dataCover) + contentBlocksToHtml(section.content, section, true, forExport, dataCover);
-          if (!bd) return plate + opening;
-          return plate + '<div class="ch-wrap has-backdrop">' + opening + "</div>";
+          if (!bd && !pbg) return plate + opening;
+          if (!pbg) return plate + '<div class="ch-wrap has-backdrop">' + opening + "</div>";
+          return plate + '<div class="ch-wrap' + (bd ? " has-backdrop" : "") + " poem-page poem-bg-" + pbg + '">' + opening + "</div>";
         }
         /* Front and back matter may lead with a plate too (a dedication
            facing its picture); the EPUB ships it as its own page. */
@@ -33252,6 +33369,7 @@
         const sections = input.sections;
         const boxSetVolumes = input.boxSetVolumes;
         const INSERT_CARD_LOOK = input.insertCardLook, MARGIN_INKS = input.marginInks, CHAPTER_TITLE_EM = input.chapterTitleEm;
+        const poemLooks = input.poemLooks || { right: false, gaps: [], breakOk: false, bgs: [] };
         /* BEUK:tracking, review fix pass (2026-12-11) — whether a section's stored text holds a span the page sets, read as
            inlineMd reads it: a log's lines left out (M2: a log is as typed, holdRawContainers); a span after an even run of
            backslashes (I1: each two are one the writer typed, an odd one over is the escape); a line break inside one (C1:
@@ -33325,6 +33443,24 @@
              as its longest line and centred on the page as a whole. The EPUB and the standalone page (scope "")
              keep it at the margin: an e-reader cannot be relied on to shrink a block to its lines. */
           ...(scope ? [S + ".verse.poem-left { width: -moz-fit-content; width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }"] : []),
+          /* BEUK:poemmode — the poem's look (section.verseAlign "right", stanzaGap, stanzaKeep, poemBg), written only for a
+             book whose poems use it (input.poemLooks), so every other book's stylesheet is byte for byte what it was.
+             "poem-right": every line ranged to the end edge (the right; in a right-to-left book, the left), no hung
+             turn-over; in the preview it stands as a "left" poem does, only as wide as its longest line. The stanza gap:
+             tight or airy in place of the verse block's 0.9em. "poem-break-ok": a stanza may break across a page. A paper:
+             the chapter's opening and poem on a light page of its own ink, printed in its colours. */
+          ...(poemLooks.right ? [
+            S + ".verse.poem-right, " + S + ".verse.poem-right p.stanza { text-align: " + (rtl ? "left" : "right") + "; }",
+            S + ".verse.poem-right .vl { padding-left: 0; padding-right: 0; text-indent: 0; }",
+            ...(scope ? [S + ".verse.poem-right { width: -moz-fit-content; width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }"] : [])
+          ] : []),
+          ...(poemLooks.gaps.indexOf("tight") !== -1 ? [S + ".verse.poem-gap-tight p.stanza { margin-bottom: 0.48em; }"] : []),
+          ...(poemLooks.gaps.indexOf("airy") !== -1 ? [S + ".verse.poem-gap-airy p.stanza { margin-bottom: 1.65em; }"] : []),
+          ...(poemLooks.gaps.length ? [S + ".verse.poem p.stanza:last-child { margin-bottom: 0; }"] : []),
+          ...(poemLooks.breakOk ? [S + ".verse.poem-break-ok p.stanza { break-inside: auto; page-break-inside: auto; }"] : []),
+          ...(poemLooks.bgs.length ? [S + ".poem-page { padding: 1.75em 1.5em 2.2em; border-radius: 3px; box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }"] : []),
+          ...poemLooks.bgs.map((sp) => S + ".poem-page.poem-bg-" + sp.id + ", " + S + ".print-sec.poem-bg-" + sp.id + " { background-color: " + sp.bg + "; background-image: radial-gradient(120% 85% at 50% 0%, " + sp.bg + " 0%, " + sp.bg2 + " 100%); color: " + sp.ink + ";" +
+            (sp.framed ? " border: 1px solid " + sp.rule + "; box-shadow: inset 0 0 0 5px " + sp.bg + ", inset 0 0 0 6px " + sp.rule + ";" : "") + " -webkit-print-color-adjust: exact; print-color-adjust: exact; }"),
           /* Centre / right: signs, notes, sign-offs, with a breath around them. */
           S + ".align-center, " + S + ".align-right { margin: 0.85em 0; }",
           S + ".align-center, " + S + ".align-center p, " + S + ".align-center h2, " + S + ".align-center h3 { text-align: center; text-indent: 0; hyphens: manual; -webkit-hyphens: manual; }",
@@ -33751,7 +33887,8 @@
           headerRules: hd ? headerDesignRules(S, hd) : [],
           fineTuneRules: titleFineTuneRules(S, t, hd),
           displayRules: displayFaceRules(S, t, hd, bodyFf),
-          colourRules: bookColourRules(S, root, scope)
+          colourRules: bookColourRules(S, root, scope),
+          poemLooks: poemCssUse(state.sections, state.boxSetVolumes) /* BEUK:poemmode */
         });
       }
 
@@ -41048,7 +41185,7 @@
         try { theme = JSON.stringify(state.theme); } catch (e) { theme = ""; }
         return [printKeys, theme, state.meta.title || "", state.meta.author || "", state.meta.language || "",
           (state.images || []).map((im) => im.id).join(","),
-          state.sections.map((s) => [s.id, s.kind, s.type, s.included ? 1 : 0, s.number || "", s.title || "", s.subtitle || "", s.runHead || "", s.mode || "", s.verseAlign || "", s.plateId || "", s.plateAlt || "", s.plateFit || "", s.backdropId || "", s.backdropStrength || "", s.content || ""].join("\u0001")).join("\u0002")
+          state.sections.map((s) => [s.id, s.kind, s.type, s.included ? 1 : 0, s.number || "", s.title || "", s.subtitle || "", s.runHead || "", s.mode || "", s.verseAlign || "", s.stanzaGap || "", s.stanzaKeep === false ? 0 : 1, s.poemBg || "", s.plateId || "", s.plateAlt || "", s.plateFit || "", s.backdropId || "", s.backdropStrength || "", s.content || ""].join("\u0001")).join("\u0002")
         ].join("\u0003");
       }
       function hcEnsureModel(force) {
@@ -46595,12 +46732,22 @@
              a fenced block is counted here. Its two mark lines ("::: log", ":::") are markup: no character, no paragraph,
              no rule, no ornament. Its lines are the writer's to the character: counted as they stand, nothing in them a
              note's mark, a heading, a link or a table's row (lit: inside a fenced block or a raw container). */
+          /* BEUK:poemimport (2026-12-11) — and so are the two mark lines of every fence of a kind Beuk knows ("::: letter",
+             "::: verse left gap=tight", ":::"): the book's side takes them off as markup (countWordsClean), so counted
+             here they were characters "in the file, not in the book" (a Markdown file with a letter and a verse fence:
+             36 unaccounted, seen 2026-12-11), and a poem the import opens from its fence (irDetectPoemSection) keeps them
+             as the chapter's fields, not its text. A closing line outside a raw container is taken as markup in a
+             Markdown file only; in a text file it is counted as it was before (not measured either way). */
           if (!fence && line.indexOf(":::") !== -1) {
             const om = line.match(CONTAINER_OPEN_RE);
-            if (om || CONTAINER_CLOSE_RE.test(line)) {
-              const k = om ? containerKind(om[1].toLowerCase()) : null, was = rawBox;
-              rawBox = !!(k && k.raw);
-              if (rawBox || was) { blockOpen = false; lastPipe = false; listOpen = false; return; }
+            if (om) {
+              const k = containerKind(om[1].toLowerCase());
+              if (k) { rawBox = !!k.raw; blockOpen = false; lastPipe = false; listOpen = false; return; }
+            } else if (CONTAINER_CLOSE_RE.test(line)) {
+              const was = rawBox;
+              rawBox = false;
+              blockOpen = false; lastPipe = false; listOpen = false;
+              if (was || isMd) return;
             }
           }
           const lit = fence || rawBox;
@@ -47823,12 +47970,33 @@
               fence("texts" + (me ? " " + me : ""), body.join("\n"));
               return;
             }
-            if (has("verse")) {
+            /* BEUK:poemimport — a poem's block too: Beuk's own ("verse poem poem-left", its look as classes, its paper on
+               the chapter's wrapper) or another book's (class "poem", epub:type "z3998:poem"). Its look goes into the
+               fence's argument ("::: verse left gap=airy keep=auto bg=sage"), which irDetectPoemSection reads back when
+               the fence is the whole chapter. A line keeps its emphasis (md, as a paragraph's words do) and the spaces
+               that indent it (the verse renderer sets them as no-break spaces). */
+            if (has("verse") || has("poem") || epubTypes(c).indexOf("z3998:poem") !== -1) {
               const st = Array.prototype.filter.call(c.children, (k) => epubTag(k) === "p").map((k) => {
                 const vl = k.querySelectorAll(".vl");
-                return vl.length ? Array.prototype.map.call(vl, (v) => v.textContent.replace(/\s+$/, "")).join("\n") : lines(k).join("\n");
-              });
-              fence("verse", st.join("\n\n"));
+                return vl.length ? Array.prototype.map.call(vl, (v) => {
+                  const lead = (String(v.textContent || "").match(/^[  ]+/) || [""])[0].replace(/ /g, " ");
+                  return (lead + md(v)).replace(/\s+$/, "");
+                }).join("\n") : lines(k).join("\n");
+              }).filter((x) => x !== "");
+              const vArgs = [];
+              const isPoem = has("poem") || epubTypes(c).indexOf("z3998:poem") !== -1;
+              if (isPoem) {
+                if (has("poem-left")) vArgs.push("left");
+                else if (has("poem-right")) vArgs.push("right");
+                if (has("poem-gap-tight")) vArgs.push("gap=tight");
+                else if (has("poem-gap-airy")) vArgs.push("gap=airy");
+                if (has("poem-break-ok")) vArgs.push("keep=auto");
+                for (let el = c; el && el.nodeType === 1; el = el.parentElement) {
+                  const bg = epubClasses(el).find((cl) => cl.indexOf("poem-bg-") === 0 && POEM_BGS.indexOf(cl.slice(8)) !== -1);
+                  if (bg) { vArgs.push("bg=" + bg.slice(8)); break; }
+                }
+              }
+              fence("verse" + (vArgs.length ? " " + vArgs.join(" ") : ""), st.join("\n\n"));
               return;
             }
             if (has("log")) { fence("log" + (has("log-dark") || has("dark") ? " dark" : ""), Array.prototype.map.call(c.children, (k) => k.textContent.replace(/\s+$/, "")).join("\n")); return; }
@@ -50004,6 +50172,87 @@
         });
         return out;
       }
+      /* ==== BEUK:poemimport ==== A chapter that arrives as a poem is opened in Poem Mode, and the report says so with
+         an undo of its own (IR_UNDO.poemDetected).
+         irParsePoemFenceArgs: a verse fence's argument as Poem Mode's fields ("left" or "right"; "gap=tight|airy"; "keep=auto"; "bg=<paper>"), anything else not read.
+         irDetectPoemSection: whether a chapter this import made is a poem, and if so, marks it (mode "verse" and its
+         look). Two ways:
+         - "markup": its whole running text is ONE "::: verse" fence (Beuk's own Markdown and EPUB write a poem chapter
+           so; notes' definitions may follow it). The fence's two lines go and the fields say what they said: the lines
+           inside are the chapter's text, character for character. The text as it arrived is kept on the report's
+           item, so the undo puts the fence back exactly while the chapter is unchanged.
+         - "structure": a chapter with no fence at all whose blocks read as stanzas (lines of at most ~62 characters,
+           at least four in stanzas of two lines or more, few quotation marks, speaker labels or lines in capitals).
+           The text is not touched at all: a line break the file marked stays as it is (the poem's renderer sets it
+           as the end of its line and shows no backslash, poemSeg), so switching back to prose gives the chapter back
+           exactly as it arrived.
+         A Part, front or back matter is never a poem. */
+      function irParsePoemFenceArgs(argStr) {
+        const out = { align: "", gap: "", keep: true, bg: "" };
+        String(argStr || "").trim().split(/\s+/).filter(Boolean).forEach((tok) => {
+          const t = tok.toLowerCase();
+          if (t === "left" || t === "right") out.align = t;
+          else if (t === "gap=tight" || t === "gap=airy") out.gap = t.slice(4);
+          else if (t === "keep=auto") out.keep = false;
+          else if (t.indexOf("bg=") === 0 && POEM_BGS.indexOf(t.slice(3)) !== -1) out.bg = t.slice(3);
+        });
+        return out;
+      }
+      function irDetectPoemSection(sec) {
+        if (!sec || sec.kind !== "body" || sec.type !== "chapter" || sec.mode === "verse") return null;
+        const given = String(sec.content || "");
+        const raw = given.replace(/\r\n?/g, "\n").trim();
+        if (!raw) return null;
+        const open = /^:::[ \t]*verse(?:[ \t]+([^\n]*))?\n/i.exec(raw);
+        if (open) {
+          const ls = raw.slice(open[0].length).split("\n");
+          let closeAt = -1;
+          for (let i = 0; i < ls.length; i++) {
+            if (CONTAINER_CLOSE_RE.test(ls[i])) { closeAt = i; break; }
+            if (CONTAINER_OPEN_RE.test(ls[i])) break;
+          }
+          if (closeAt < 1) return null;
+          const after = ls.slice(closeAt + 1).join("\n").trim();
+          if (after && !after.split(/\n[ \t]*\n/).every((b) => /^\[\^[^\]\s]+\]:/.test(b.trim()))) return null;
+          const inner = ls.slice(0, closeAt).join("\n").replace(/\s+$/, "");
+          if (!inner.trim()) return null;
+          const o = irParsePoemFenceArgs(open[1]);
+          sec.content = after ? inner + "\n\n" + after : inner;
+          sec.mode = "verse";
+          if (o.align) sec.verseAlign = o.align; else delete sec.verseAlign;
+          if (o.gap) sec.stanzaGap = o.gap; else delete sec.stanzaGap;
+          if (!o.keep) sec.stanzaKeep = false; else delete sec.stanzaKeep;
+          if (o.bg) sec.poemBg = o.bg; else delete sec.poemBg;
+          return { reason: "markup", was: given, now: sec.content };
+        }
+        if (raw.indexOf(":::") !== -1) return null;
+        const blocks = raw.split(/\n[ \t]*\n+/).map((b) => b.trim()).filter(Boolean);
+        const stanzaBlocks = [];
+        for (const b of blocks) {
+          if (/^\[\^[^\]\s]+\]:/.test(b) || /^!\[[^\]]*\]\(img:/.test(b) || /^(\*\*\*|❦|⁂)$/.test(b)) continue;
+          if (/^(#{1,6}\s|>\s|\|)/.test(b) || /^(?:[-*+]|\d{1,3}[.)])\s+\S/.test(b)) return null;
+          stanzaBlocks.push(b);
+        }
+        if (!stanzaBlocks.length) return null;
+        const stanzas = stanzaBlocks.map((b) => b.split("\n").map((l) => l.replace(/\\$/, "").trim()).filter(Boolean)).filter((st) => st.length > 0);
+        const lines = [];
+        let multi = 0;
+        stanzas.forEach((st) => { if (st.length >= 2) multi += st.length; st.forEach((l) => lines.push(l)); });
+        if (lines.length < 4 || multi < 4 || multi / lines.length < 0.6) return null;
+        const lens = lines.map((l) => l.length).sort((a, b) => a - b);
+        const median = lens[Math.floor(lens.length / 2)];
+        const p85 = lens[Math.min(lens.length - 1, Math.floor(lens.length * 0.85))];
+        if (median > 52 || p85 > 68 || lens[lens.length - 1] > 85 || lines.filter((l) => l.length <= 62).length / lines.length < 0.85) return null;
+        const avgWords = lines.reduce((a, l) => a + wordCountOf(l), 0) / lines.length;
+        if (avgWords < 2 || avgWords > 11) return null;
+        const share = (re) => lines.filter((l) => re.test(l)).length / lines.length;
+        if (share(/["“”«»]/) >= 0.35 || share(/^[A-Z][A-Za-z .]{1,24}:\s/) >= 0.35) return null;
+        if (lines.filter((l) => /^[\d\s.,/:;-]+$/.test(l) || (l.length >= 4 && l === l.toUpperCase() && /[A-Z]/.test(l))).length / lines.length >= 0.4) return null;
+        sec.mode = "verse";
+        sec.verseAlign = "left";
+        return { reason: "structure" };
+      }
+      /* ==== /BEUK:poemimport ==== */
       function irFinish(ir, pieces, det) {
         IR_REC = null;
         const secById = (id) => state.sections.find((s) => s.id === id) || null;
@@ -50221,10 +50470,18 @@
           noteStats.orphanRefs = noteStats.orphanRefs.map((n) => (labels[n] != null ? labels[n] : n));
         }
         /* 3. (BEUK:asgiven — the typography step is gone: the import changes no quote, dash or ellipsis.) */
+        /* 3b. BEUK:poemimport — the chapters that arrive as poems, opened in Poem Mode */
+        const detectedPoems = [];
+        bodySecs.forEach((s) => { const res = irDetectPoemSection(s); if (res) detectedPoems.push({ sec: s, res: res }); });
         /* 4. The changes, as records. */
         const items = [];
         let seq = 0;
         const add = (o) => { o.id = "c" + (++seq); o.state = "applied"; items.push(o); return o; };
+        detectedPoems.forEach((dp) => {
+          const d = { secId: dp.sec.id, reason: dp.res.reason };
+          if (dp.res.reason === "markup") { d.was = dp.res.was; d.now = dp.res.now; }
+          add({ kind: "poemDetected", group: "structure", where: { secId: dp.sec.id, label: secName(dp.sec) }, before: "", after: "", reversible: true, data: d });
+        });
         const firstBodyId = bodySecs.length ? bodySecs[0].id : null;
         const headingLevelOf = (raw) => {
           const k = irLoose(String(raw || "").replace(/^#{1,2}\s+/, ""));
@@ -50714,6 +50971,16 @@
           if (each.length && !done) return { ok: false, why: "gone" };
           return { ok: true, partial: done < each.length ? { done, total: each.length } : null };
         },
+        /* BEUK:poemimport — a chapter the import opened in Poem Mode, set back as prose: its look goes with the mode, and
+           a chapter that arrived as one "::: verse" fence gets the fence back as it was, while its text is unchanged */
+        poemDetected(it) {
+          const d = it.data || {};
+          const sec = state.sections.find((x) => x.id === d.secId);
+          if (!sec || sec.mode !== "verse") return { ok: false, why: "gone" };
+          if (d.reason === "markup" && typeof d.was === "string" && sec.content === d.now) sec.content = d.was;
+          delete sec.mode; delete sec.verseAlign; delete sec.stanzaGap; delete sec.stanzaKeep; delete sec.poemBg;
+          return { ok: true, into: sec.id };
+        },
         /* BEUK:dedicationchoice — a page joined to the dedication from the card, given back */
         dedicationLike(it) {
           const j = it.data && it.data.joined;
@@ -50824,6 +51091,7 @@
           case "glued": return t(d.secId ? "ir.k.gluedChapter" : "ir.k.glued." + d.field, { kept: d.kept, offered: d.offered }); /* BEUK:gluefix */
           case "toc": return t("ir.k.toc");
           case "dedicationLike": return t("ir.k.dedicationLike", { type: t("import.type." + d.type), text: irClip(d.text, 90) }); /* BEUK:dedicationlike */
+          case "poemDetected": return t("ir.k.poemDetected", { title: (it.where && it.where.label) || "" }); /* BEUK:poemimport */
           case "repairOffer": return t("ir.k.repairOffer"); /* BEUK:importrepair */
           case "repairFix": case "repairFlag": return irRepairLabel(it);
           case "emptyHeading": return t("ir.k.emptyHeading");
@@ -50913,6 +51181,7 @@
         noteMark: "look", /* a note the book shows under a number that is not the mark the writer's file gives it: for the writer to see, and counted on the card */
         pdfNoText: "look", pdfBadGlyphs: "look", pdfBadGlyphsMany: "look", pdfRtl: "look", pdfSpacedUnsure: "look", /* each asks the writer to check something: a page with no text layer, glyphs with no letter, a page read right to left, spaced capitals not parted with certainty */
         lifted: "aside", /* a title-page line taken as the book's credit: set aside, with the button that puts it back */
+        poemDetected: "filed", /* BEUK:poemimport — a chapter opened in Poem Mode, with the undo that sets it back as prose */
         imageDropped: "notes", imageLost: "notes", tablePics: "notes", table: "notes", pdfImagesLost: "notes", pdfBackdrops: "notes", pdfMasks: "notes", pdfDupImages: "notes" };
       /* BEUK:importrepair — a line of the repair's, by the repair's own name for it; a kind of dash or quote is one line
          each, under the one label; a name the report does not know is said with the name itself, never left out */
@@ -51152,6 +51421,18 @@
             '<button type="button" class="ir-seelist" data-irdedmake="' + esc(s.id) + '">' + esc(t("ir.card.dedMake")) + "</button> " +
             '<button type="button" class="ir-seelist" data-irsec="' + esc(s.id) + '">' + esc(t("ir.card.dedOpen", { page: pageName(s) })) + "</button></p></div>";
         });
+        /* BEUK:poemimport — the chapters this import opened in Poem Mode, each with its page and the undo that sets it back
+           as prose (the item's own undo, irUndoItem); one set back already is not listed */
+        const poemItems = (rep.items || []).filter((it) => it.kind === "poemDetected" && it.state === "applied" && it.data && state.sections.some((x) => x.id === it.data.secId));
+        if (poemItems.length) {
+          html += '<div class="ir-looks ir-poems"><h3 class="ir-h3">' + esc(irSay("ir.card.poemHead", poemItems.length)) + "</h3><p>" + esc(t("ir.card.poemLede")) + "</p>";
+          poemItems.forEach((it) => {
+            const s = state.sections.find((x) => x.id === it.data.secId);
+            html += '<p class="ir-poem-row"><button type="button" class="ir-seelist" data-irsec="' + esc(s.id) + '">' + esc(pageName(s)) + "</button> " +
+              '<button type="button" class="ir-btn ir-undo" data-irundo="' + esc(it.id) + '">' + esc(t("ir.card.poemToProse")) + "</button></p>";
+          });
+          html += "</div>";
+        }
         /* looks your book does not carry: one sentence with the counts, and a link to that part of the account; left out when there is none */
         const looks = irLooksOf(rep);
         if (looks.length) {
@@ -57482,8 +57763,23 @@
       const yamlQ = (s) => '"' + String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, " ") + '"';
       /* BEUK:poemmode — `section`: the section the text is of. A poem chapter's running text is written line for
          line as the book stores it (a blank line between stanzas, a mark the writer typed left where it is): the
-         lines are never run together into paragraphs, as prose lines are. The file carries no sign that the
-         chapter is a poem (Markdown has none), so a Markdown reader will still show a stanza's lines run on. */
+         lines are never run together into paragraphs, as prose lines are. Each stretch of it outside a fence is
+         written inside a "::: verse" fence (the fenced-div syntax Pandoc reads too), whose argument carries the
+         poem's look where it is not the default (poemFenceArgs: "left" or "right", "gap=tight|airy", "keep=auto",
+         "bg=<paper>"), so the file says the chapter is a poem and Beuk's import reads it back as one
+         (irDetectPoemSection). The lines inside the fence are the same characters as before; only the fence lines
+         are added (Poem Mode's second round, 2026-12-11; before it the file carried no sign of the poem). */
+      function poemFenceArgs(section) {
+        const parts = [];
+        const align = poemAlignOf(section);
+        if (align === "left" || align === "right") parts.push(align);
+        const gap = poemGapOf(section);
+        if (gap !== "normal") parts.push("gap=" + gap);
+        if (!poemKeepOf(section)) parts.push("keep=auto");
+        const bg = poemBgOf(section);
+        if (bg) parts.push("bg=" + bg);
+        return parts.join(" ");
+      }
       function contentToMarkdown(raw, section) {
         const poem = poemAlignOf(section);
         const text = structureText(dropWriterNotes(raw || ""), !!poem); /* BEUK:asgiven — the characters as stored: no surface tidies. BEUK:writernote — a writer's note is no part of the book */
@@ -57499,7 +57795,12 @@
              backslash, Markdown's own "\\" too), after an odd run the escape; C1, an older span holding a line break
              (no blank line) is written as its words too; a poem's lines as well. */
           const trkWords = (b) => (b.indexOf("{trk:") === -1 ? b : b.replace(/(?<!\\)((?:\\\\)*)\{trk:(?:tight|snug|open|wide|display)\|((?:[^{}\n]|\n(?![ \t]*\n))+)\}/g, "$1$2"));
-          if (!k && poem) return trkWords(verseParts(seg).map((pt) => (pt.block != null ? mdBlocks(pt.block) : pt.lines.join("\n"))).filter(Boolean).join("\n\n")); /* BEUK:poemmode */
+          if (!k && poem) { /* BEUK:poemmode */
+            const inner = trkWords(verseParts(seg).map((pt) => (pt.block != null ? mdBlocks(pt.block) : pt.lines.join("\n"))).filter(Boolean).join("\n\n"));
+            if (!inner) return "";
+            const args = poemFenceArgs(section);
+            return "::: verse" + (args ? " " + args : "") + "\n" + inner + "\n:::";
+          }
           let body = containerKeepsLines(k, seg) ? containerStanzas(seg).map((st) => st.join("\n")).join("\n\n") : mdBlocks(seg.text);
           if (!(k && k.raw)) body = trkWords(body);
           if (!seg.kind) return body;
@@ -58586,7 +58887,7 @@
           const printSecs = state.sections.filter((s) => inBook(s) && s.type !== "cover");
           const tocTo = state.printTocLinks === true && !printForPressNow ? printTocHrefOf(printSecs) : null; /* BEUK:toclinks */
           pairs = printSecs
-            .map((s, k) => { const ao = printAcrossOpts(s); return { s: s, ao: ao, html: '<section class="print-sec' + (s.kind === "body" ? " chapter-sec" : "") + (printIsDisplaySec(s) ? " display-sec" : "") + (isPairedSpread(s) ? " spread-sec" : "") + '" id="ps-' + k + '"' + printStartAttr(s) + '>\n' + printPressHtml(printPagedLayer(s, printUnlink(sectionHtml(s, true, true, tocTo && s.type === "toc" ? Object.assign({}, ao, { tocHref: tocTo }) : ao)))) + "\n</section>" }; });
+            .map((s, k) => { const ao = printAcrossOpts(s); const pbg = poemBgOf(s); /* BEUK:poemmode */ return { s: s, ao: ao, html: '<section class="print-sec' + (s.kind === "body" ? " chapter-sec" : "") + (printIsDisplaySec(s) ? " display-sec" : "") + (isPairedSpread(s) ? " spread-sec" : "") + (pbg ? " poem-sec poem-bg-" + pbg : "") + '" id="ps-' + k + '"' + printStartAttr(s) + '>\n' + printPressHtml(printPagedLayer(s, printUnlink(sectionHtml(s, true, true, tocTo && s.type === "toc" ? Object.assign({}, ao, { tocHref: tocTo }) : ao)))) + "\n</section>" }; });
         } finally { printNotesAtFootNow = false; printLayoutNow = false; }
         /* A Large Print edition says so in the book itself, in the
            position the typesetter controls: the colophon carries the
@@ -60573,8 +60874,14 @@
         /* BEUK:wordspacing — opts.after: the space after this line in twips, the book's own (docxBookSpacing), in place of
            setApart's 8 pt (a setApart line stays flush) */
         const spaceAfter = opts.after != null ? opts.after : opts.setApart ? 160 : 0;
-        const pPr = "<w:pPr>" + (style ? '<w:pStyle w:val="' + style + '"/>' : "") + (spaceBefore || spaceAfter ? "<w:spacing" + (spaceBefore ? ' w:before="' + spaceBefore + '"' : "") + (spaceAfter ? ' w:after="' + spaceAfter + '"' : "") + "/>" : "") +
-          (opts.flush ? '<w:ind w:left="0" w:firstLine="0"/>' : opts.setApart || opts.noIndent ? '<w:ind w:firstLine="0"/>' : "") /* BEUK:poemmode — flush: no inset of the style's, no first-line indent (a centred poem's stanza) */ + (opts.align ? '<w:jc w:val="' + opts.align + '"/>' : "") + "</w:pPr>";
+        /* BEUK:poemmode — opts.keepLines (false: a stanza may break across a page), opts.pBdr (a frame in that colour)
+           and opts.shd (shading in that colour): a poem's look, written only when asked for */
+        const pPr = "<w:pPr>" + (style ? '<w:pStyle w:val="' + style + '"/>' : "") +
+          (opts.keepLines === false ? '<w:keepLines w:val="0"/>' : opts.keepLines === true ? "<w:keepLines/>" : "") +
+          (opts.pBdr ? '<w:pBdr><w:top w:val="single" w:sz="4" w:space="6" w:color="' + opts.pBdr + '"/><w:left w:val="single" w:sz="4" w:space="10" w:color="' + opts.pBdr + '"/><w:bottom w:val="single" w:sz="4" w:space="6" w:color="' + opts.pBdr + '"/><w:right w:val="single" w:sz="4" w:space="10" w:color="' + opts.pBdr + '"/></w:pBdr>' : "") +
+          (opts.shd ? '<w:shd w:val="clear" w:color="auto" w:fill="' + opts.shd + '"/>' : "") +
+          (spaceBefore || spaceAfter ? "<w:spacing" + (spaceBefore ? ' w:before="' + spaceBefore + '"' : "") + (spaceAfter ? ' w:after="' + spaceAfter + '"' : "") + "/>" : "") +
+          (opts.flush ? '<w:ind w:left="0" w:firstLine="0"/>' : opts.setApart || opts.noIndent ? '<w:ind w:firstLine="0"/>' : "") /* BEUK:poemmode — flush: no inset of the style's, no first-line indent (a centred or right-set poem's stanza) */ + (opts.align ? '<w:jc w:val="' + opts.align + '"/>' : "") + "</w:pPr>";
         const runs = opts.rawRuns != null ? opts.rawRuns : docxInlineRuns(String(text == null ? "" : text));
         return "<w:p>" + pPr + runs + "</w:p>";
       }
@@ -60965,7 +61272,7 @@
         };
         parseContainers(text).forEach((seg) => {
           const k = containerKind(seg.kind);
-          if (!k && poem) { CONTAINER_KINDS.verse.docx(poemSeg(seg, poem), cx).forEach((p) => { if (p) out.push(p); }); if (flow) flow.after = true; return; } /* BEUK:poemmode */
+          if (!k && poem) { CONTAINER_KINDS.verse.docx(poemSeg(seg, poem, section), cx).forEach((p) => { if (p) out.push(p); }); if (flow) flow.after = true; return; } /* BEUK:poemmode */
           if (!k || !k.docx) { blocksOf(seg.text, undefined, flow).forEach((p) => out.push(p)); return; }
           const res = k.docx(seg, cx);
           let n = 0;
@@ -67871,9 +68178,14 @@
           ...(typeof s.runHead === "string" && s.runHead.trim() ? { runHead: s.runHead } : {}), /* BEUK:headfit — present only when set */
           /* BEUK:poemmode — Poem Mode, a chapter set as verse: mode "verse" is stored only for a poem (absent, or
              anything else, reads as prose) and verseAlign "left" only when the writer chose left (absent reads as
-             centred). Both are how the chapter is READ: the text itself is never rewritten by either. */
+             centred; "right" when the writer chose right), and the poem's look only where it is not the default:
+             stanzaGap "tight" or "airy", stanzaKeep false, poemBg one of POEM_BGS. All are how the chapter is READ: the
+             text itself is never rewritten by any of them. */
           ...(s.mode === "verse" ? { mode: "verse" } : {}),
-          ...(s.verseAlign === "left" ? { verseAlign: "left" } : {}),
+          ...(POEM_ALIGNS.includes(s.verseAlign) ? { verseAlign: s.verseAlign } : {}),
+          ...(POEM_GAPS.includes(s.stanzaGap) ? { stanzaGap: s.stanzaGap } : {}),
+          ...(s.stanzaKeep === false ? { stanzaKeep: false } : {}),
+          ...(POEM_BGS.includes(s.poemBg) ? { poemBg: s.poemBg } : {}),
           scenes: normalizeScenes(s.scenes),
           ...(s.epigraph && typeof s.epigraph === "object" && typeof s.epigraph.text === "string" && s.epigraph.text.trim()
             ? { epigraph: { text: s.epigraph.text.trim(), attributedTo: typeof s.epigraph.attributedTo === "string" ? s.epigraph.attributedTo.trim() : "" } }
@@ -74494,11 +74806,18 @@
             try {
               const bad = [];
               const NB = String.fromCharCode(160), BSL = String.fromCharCode(92);
-              /* the two fields: kept only as "verse" and "left", never added */
+              /* the two fields: kept only as "verse" and "left" or "right", never added */
               const ns = (extra) => normalizeSection(Object.assign(mkSection("body", "chapter", "P"), extra));
               if (ns({ mode: "verse" }).mode !== "verse" || "verseAlign" in ns({ mode: "verse" })) bad.push("a centred poem is not stored as mode verse alone");
               if (ns({ mode: "verse", verseAlign: "left" }).verseAlign !== "left" || ns({ verseAlign: "left" }).verseAlign !== "left" || "mode" in ns({ verseAlign: "left" })) bad.push("left is not kept (it is remembered while the mode is off)");
-              if (["prose", "poem", "", true, 1, null].some((v) => "mode" in ns({ mode: v })) || ["center", "right", "", true, null].some((v) => "verseAlign" in ns({ verseAlign: v }))) bad.push("a value that is not verse / left is kept");
+              if (["prose", "poem", "", true, 1, null].some((v) => "mode" in ns({ mode: v })) || ["center", "Right", "", true, null].some((v) => "verseAlign" in ns({ verseAlign: v }))) bad.push("a value that is not verse / left / right is kept");
+              /* BEUK:poemmode — right, and the poem's look: each kept only as a value it can take, never added, read only for a poem */
+              if (ns({ mode: "verse", verseAlign: "right" }).verseAlign !== "right" || poemAlignOf(ns({ mode: "verse", verseAlign: "right" })) !== "right") bad.push("right is not kept or not read");
+              if (ns({ stanzaGap: "tight" }).stanzaGap !== "tight" || ns({ stanzaGap: "airy" }).stanzaGap !== "airy" || ["normal", "", "wide", true, null].some((v) => "stanzaGap" in ns({ stanzaGap: v }))) bad.push("stanzaGap is not kept as tight / airy only");
+              if (ns({ stanzaKeep: false }).stanzaKeep !== false || [true, 0, "", null].some((v) => "stanzaKeep" in ns({ stanzaKeep: v }))) bad.push("stanzaKeep is not kept as false only");
+              if (POEM_BGS.some((v) => ns({ poemBg: v }).poemBg !== v) || ["", "plain", "red", true, null].some((v) => "poemBg" in ns({ poemBg: v }))) bad.push("poemBg is not kept as one of POEM_BGS only");
+              if ("stanzaGap" in ns({}) || "stanzaKeep" in ns({}) || "poemBg" in ns({})) bad.push("a section without the look gains one");
+              if (poemGapOf(ns({ stanzaGap: "airy" })) !== "normal" || poemKeepOf(ns({ stanzaKeep: false })) !== true || poemBgOf(ns({ poemBg: "sage" })) !== "" || poemBgOf(ns({ mode: "verse", poemBg: "sage" })) !== "sage") bad.push("the look is read for a section that is no poem");
               if ("mode" in ns({}) || "verseAlign" in ns({})) bad.push("a section without the fields gains one");
               if (poemAlignOf(ns({})) !== "" || poemAlignOf(ns({ mode: "verse" })) !== "center" || poemAlignOf(ns({ mode: "verse", verseAlign: "left" })) !== "left" || poemAlignOf(ns({ verseAlign: "left" })) !== "") bad.push("poemAlignOf misreads the fields");
               if (poemAlignOf(normalizeSection(Object.assign(mkSection("body", "part", "Part"), { mode: "verse" }))) !== "" || poemAlignOf(normalizeSection(Object.assign(mkSection("front", "dedication", "D"), { mode: "verse" }))) !== "") bad.push("a Part or front matter is read as a poem");
@@ -74540,8 +74859,11 @@
               if (dl.length !== 2 || !dl.every((p) => p.indexOf(WV + "</w:pPr>") === 0) || (dl[0].match(/<w:br\/>/g) || []).length !== 2 || dl.join("").indexOf(BSL) !== -1) bad.push("Word, left poem: " + JSON.stringify(dl.join("").slice(0, 400)));
               if (dp.indexOf('w:val="Verse"') !== -1 || (dp.match(/<w:br\/>/g) || []).length !== 1) bad.push("Word, the prose twin changed: " + JSON.stringify(dp.slice(0, 300)));
               if (msDress(dc).some((p) => (p.match(/<w:ind /g) || []).length !== 1)) bad.push("the submission manuscript gave a centred stanza two indents");
-              /* Markdown: a poem's lines as the book stores them (the mark too); prose lines run on, as they did */
-              if (contentToMarkdown(src, centred) !== src || contentToMarkdown(src, left) !== src) bad.push("Markdown did not write the poem's lines as stored: " + JSON.stringify(contentToMarkdown(src, centred)));
+              /* Markdown: a poem's lines as the book stores them (the mark too), inside a "::: verse" fence that says the
+                 chapter is a poem and its look (BEUK:poemmode, 2026-12-11: only the fence lines are added); prose lines
+                 run on, as they did */
+              if (contentToMarkdown(src, centred) !== "::: verse\n" + src + "\n:::" || contentToMarkdown(src, left) !== "::: verse left\n" + src + "\n:::") bad.push("Markdown did not write the poem's lines as stored, fenced: " + JSON.stringify(contentToMarkdown(src, centred)));
+              if (contentToMarkdown(src, Object.assign({}, left, { verseAlign: "right", stanzaGap: "airy", stanzaKeep: false, poemBg: "linen" })) !== "::: verse right gap=airy keep=auto bg=linen\n" + src + "\n:::") bad.push("Markdown did not carry the poem's look in its fence");
               if (contentToMarkdown(src, prose) !== "The *sea* is calm tonight," + BSL + "\n the tide is full --and the moon\n\nA second stanza" && contentToMarkdown(src, prose) !== "The *sea* is calm tonight," + BSL + "\nthe tide is full --and the moon\n\nA second stanza") bad.push("Markdown, the prose twin changed: " + JSON.stringify(contentToMarkdown(src, prose)));
               /* the narration script reads paragraphs: a poem's lines are marked for it, a list or a heading left alone */
               if (poemLinesMarked("a\nb" + BSL + "\nc\n\n- x\n- y\n\n::: center\ns\n:::\n\nd\ne") !== "a" + BSL + "\nb" + BSL + "\nc\n\n- x\n- y\n\n::: center\ns\n:::\n\nd" + BSL + "\ne") bad.push("poemLinesMarked: " + JSON.stringify(poemLinesMarked("a\nb\n\n- x\n- y")));
@@ -96949,6 +97271,33 @@
         "poem.ghost2": "…अगली पंक्ति के लिए Enter दबाएँ…",
         "poem.ghost3": "…और एक खाली पंक्ति से नया छंद शुरू होता है।",
         "tool.verseInPoem": "पद्य — यहाँ ज़रूरत नहीं: यह पूरा अध्याय एक कविता है, इसलिए हर पंक्ति-विराम पहले से ही बना रहता है",
+        "poem.gapAria": "छंदों के बीच की दूरी",
+        "poem.gapTight": "कम",
+        "poem.gapStandard": "सामान्य",
+        "poem.gapAiry": "खुला",
+        "poem.keepWhole": "छंद एक साथ रखें",
+        "poem.keepTip": "प्रिंट और Word में पृष्ठ-विराम पर हर छंद को एक साथ रखता है",
+        "poem.bgAria": "कविता पृष्ठ की पृष्ठभूमि",
+        "poem.bgLabel": "पृष्ठ",
+        "poem.bgPlain": "सादा कागज़",
+        "poem.bgParchment": "चर्मपत्र",
+        "poem.bgMoonlight": "चाँदनी",
+        "poem.bgBlossom": "कुसुम",
+        "poem.bgSage": "सेज हरित",
+        "poem.bgDusk": "गोधूलि",
+        "poem.bgLinen": "लिनन फ़्रेम",
+        "poem.countLines": "{n} पंक्ति",
+        "poem.countLinesPlural": "{n} पंक्तियाँ",
+        "poem.countStanzas": "{n} छंद",
+        "poem.countStanzasPlural": "{n} छंद",
+        "poem.lineSyllables": "पंक्ति {line}: {syl} मात्रा",
+        "poem.autoformatBlocked": "पंक्ति-विराम और विराम-चिह्न सुरक्षित रखने के लिए कविता मोड में स्वतः-फ़ॉर्मेट बंद है",
+        "poem.suggestBlocked": "पद्य पंक्तियों को साफ़ रखने के लिए कविता मोड में सुझाव मोड रुका हुआ है",
+        "ir.card.poemHead": "कविता मोड में {n} अध्याय मिला",
+        "ir.card.poemHeadPlural": "कविता मोड में {n} अध्याय मिले",
+        "ir.card.poemLede": "Beuk ने इस कविता को कविता मोड में रखा है ताकि हर पंक्ति-विराम और छंद सुरक्षित रहे। आप किसी भी अध्याय को एक क्लिक में गद्य में बदल सकते हैं।",
+        "ir.card.poemToProse": "गद्य में बदलें",
+        "ir.k.poemDetected": "{title} में कविता के रूप में पहचाना गया",
         "arcp.secH": "रिलीज़ से पहले की प्रतियाँ (ARC)",
         "arcp.secSub": "रिलीज़ से पहले अपने पहले पाठकों को एक मुफ़्त प्रति दें। वे एक बिना-सूचीबद्ध लिंक से साइन अप करते हैं, और हर प्रति पर उसके पाठक का नाम होता है।",
         "arcp.run": "ARC शुरू करें",
@@ -101118,6 +101467,33 @@
         "poem.ghost2": "…पुढच्या ओळीसाठी Enter दाबा…",
         "poem.ghost3": "…आणि एक रिकामी ओळ नवे कडवे सुरू करते.",
         "tool.verseInPoem": "पद्य — इथे गरज नाही: हे पूर्ण प्रकरणच कविता आहे, म्हणून प्रत्येक ओळ-खंड आधीच जपला जातो",
+        "poem.gapAria": "कडव्यांमधील अंतर",
+        "poem.gapTight": "दाट",
+        "poem.gapStandard": "सामान्य",
+        "poem.gapAiry": "मोकळे",
+        "poem.keepWhole": "कडवी अखंड ठेवा",
+        "poem.keepTip": "प्रिंट आणि Word मध्ये पान बदलताना प्रत्येक कडवे एकत्र ठेवते",
+        "poem.bgAria": "कविता पानाची पार्श्वभूमी",
+        "poem.bgLabel": "पान",
+        "poem.bgPlain": "साधा कागद",
+        "poem.bgParchment": "चर्मपत्र",
+        "poem.bgMoonlight": "चांदणे",
+        "poem.bgBlossom": "बहर",
+        "poem.bgSage": "सेज हिरवा",
+        "poem.bgDusk": "संध्या",
+        "poem.bgLinen": "लिनन चौकट",
+        "poem.countLines": "{n} ओळ",
+        "poem.countLinesPlural": "{n} ओळी",
+        "poem.countStanzas": "{n} कडवे",
+        "poem.countStanzasPlural": "{n} कडवी",
+        "poem.lineSyllables": "ओळ {line}: {syl} अक्षरे",
+        "poem.autoformatBlocked": "ओळ-खंड आणि विरामचिन्हे सुरक्षित ठेवण्यासाठी कविता मोडमध्ये स्वयंचलित मांडणी बंद आहे",
+        "poem.suggestBlocked": "कवितेच्या ओळी स्वच्छ ठेवण्यासाठी कविता मोडमध्ये सूचना मोड थांबवला आहे",
+        "ir.card.poemHead": "कविता मोडमध्ये {n} प्रकरण आढळले",
+        "ir.card.poemHeadPlural": "कविता मोडमध्ये {n} प्रकरणे आढळली",
+        "ir.card.poemLede": "प्रत्येक ओळ-खंड आणि कडवे जसेच्या तसे राहावे म्हणून Beuk ने ही कविता कविता मोडमध्ये ठेवली आहे. तुम्ही कोणतेही प्रकरण एका क्लिकमध्ये गद्यात बदलू शकता.",
+        "ir.card.poemToProse": "गद्यात बदला",
+        "ir.k.poemDetected": "{title} मध्ये कविता म्हणून ओळखले",
         "arcp.secH": "प्रकाशनापूर्वीच्या प्रती (ARC)",
         "arcp.secSub": "प्रकाशनापूर्वी तुमच्या पहिल्या वाचकांना एक मोफत प्रत द्या. ते एका यादीत नसलेल्या लिंकवरून नोंदणी करतात, आणि प्रत्येक प्रतीवर तिच्या वाचकाचे नाव असते.",
         "arcp.run": "ARC सुरू करा",

@@ -30,6 +30,12 @@ export type BookCssTheme = {
 /** A section as far as the stylesheet looks at it: an epigraph switches its rule on, a heading below h3 its depths. */
 export type BookCssSection = { epigraph?: { text?: unknown } | null; content?: unknown } | null | undefined;
 
+/** BEUK:poemmode — one of the poem papers a book uses (POEM_BG_SPEC, with its id). */
+export type BookCssPoemBg = { id: string; ink: string; bg: string; bg2: string; rule: string; framed?: boolean };
+/** BEUK:poemmode — what the book's poems use beyond what a poem always could (poemCssUse): a right-set poem, a stanza
+ *  gap, a stanza that may break, a paper. */
+export type BookCssPoemLooks = { right: boolean; gaps: readonly string[]; breakOk: boolean; bgs: readonly BookCssPoemBg[] };
+
 /** One of the margin note inks (MARGIN_INKS). */
 export type BookCssInk = { hex: string; dark: string; rule: string };
 
@@ -67,6 +73,8 @@ export type BookCssInput = {
   fineTuneRules: readonly string[];
   displayRules: readonly string[];
   colourRules: readonly string[];
+  /** BEUK:poemmode — poemCssUse(state.sections, state.boxSetVolumes); absent reads as none. */
+  poemLooks?: BookCssPoemLooks;
 };
 
 /* ---- Blitz CSS normalizer: one generator for preview + EPUB ---- */
@@ -79,6 +87,7 @@ export function composeBookCss(input: BookCssInput): string {
   const sections = input.sections as readonly BookCssSection[] | null | undefined;
   const boxSetVolumes = input.boxSetVolumes as readonly ({ sections?: unknown } | null | undefined)[] | null | undefined;
   const INSERT_CARD_LOOK = input.insertCardLook, MARGIN_INKS = input.marginInks, CHAPTER_TITLE_EM = input.chapterTitleEm;
+  const poemLooks: BookCssPoemLooks = input.poemLooks || { right: false, gaps: [], breakOk: false, bgs: [] };
   /* BEUK:tracking, review fix pass (2026-12-11) — whether a section's stored text holds a span the page sets, read as
      inlineMd reads it: a log's lines left out (M2: a log is as typed, holdRawContainers); a span after an even run of
      backslashes (I1: each two are one the writer typed, an odd one over is the escape); a line break inside one (C1:
@@ -152,6 +161,24 @@ export function composeBookCss(input: BookCssInput): string {
        as its longest line and centred on the page as a whole. The EPUB and the standalone page (scope "")
        keep it at the margin: an e-reader cannot be relied on to shrink a block to its lines. */
     ...(scope ? [S + ".verse.poem-left { width: -moz-fit-content; width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }"] : []),
+    /* BEUK:poemmode — the poem's look (section.verseAlign "right", stanzaGap, stanzaKeep, poemBg), written only for a
+       book whose poems use it (input.poemLooks), so every other book's stylesheet is byte for byte what it was.
+       "poem-right": every line ranged to the end edge (the right; in a right-to-left book, the left), no hung
+       turn-over; in the preview it stands as a "left" poem does, only as wide as its longest line. The stanza gap:
+       tight or airy in place of the verse block's 0.9em. "poem-break-ok": a stanza may break across a page. A paper:
+       the chapter's opening and poem on a light page of its own ink, printed in its colours. */
+    ...(poemLooks.right ? [
+      S + ".verse.poem-right, " + S + ".verse.poem-right p.stanza { text-align: " + (rtl ? "left" : "right") + "; }",
+      S + ".verse.poem-right .vl { padding-left: 0; padding-right: 0; text-indent: 0; }",
+      ...(scope ? [S + ".verse.poem-right { width: -moz-fit-content; width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }"] : [])
+    ] : []),
+    ...(poemLooks.gaps.indexOf("tight") !== -1 ? [S + ".verse.poem-gap-tight p.stanza { margin-bottom: 0.48em; }"] : []),
+    ...(poemLooks.gaps.indexOf("airy") !== -1 ? [S + ".verse.poem-gap-airy p.stanza { margin-bottom: 1.65em; }"] : []),
+    ...(poemLooks.gaps.length ? [S + ".verse.poem p.stanza:last-child { margin-bottom: 0; }"] : []),
+    ...(poemLooks.breakOk ? [S + ".verse.poem-break-ok p.stanza { break-inside: auto; page-break-inside: auto; }"] : []),
+    ...(poemLooks.bgs.length ? [S + ".poem-page { padding: 1.75em 1.5em 2.2em; border-radius: 3px; box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }"] : []),
+    ...poemLooks.bgs.map((sp) => S + ".poem-page.poem-bg-" + sp.id + ", " + S + ".print-sec.poem-bg-" + sp.id + " { background-color: " + sp.bg + "; background-image: radial-gradient(120% 85% at 50% 0%, " + sp.bg + " 0%, " + sp.bg2 + " 100%); color: " + sp.ink + ";" +
+      (sp.framed ? " border: 1px solid " + sp.rule + "; box-shadow: inset 0 0 0 5px " + sp.bg + ", inset 0 0 0 6px " + sp.rule + ";" : "") + " -webkit-print-color-adjust: exact; print-color-adjust: exact; }"),
     /* Centre / right: signs, notes, sign-offs, with a breath around them. */
     S + ".align-center, " + S + ".align-right { margin: 0.85em 0; }",
     S + ".align-center, " + S + ".align-center p, " + S + ".align-center h2, " + S + ".align-center h3 { text-align: center; text-indent: 0; hyphens: manual; -webkit-hyphens: manual; }",

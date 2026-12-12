@@ -116,15 +116,16 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
   }, [editor, noteLabel]);
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
+    // BEUK:poemmode — Suggest mode rests in a poem (its typing is plain writing there; the writer's choice is kept for prose)
     syncEditorialEditor(editor, {
-      mode: revUi.mode,
+      mode: poem.on ? 'write' : revUi.mode,
       comments,
       revisions,
       activeId: revUi.activeId,
       onFocusItem: (id) => focusEditorialItem(id),
       onRefuse: () => toast(t('next.rev.suggestKeepsWords'), 'Info'),
       onSuggest: (ev) => {
-        if (!ydoc || !sectionMap || editor.isDestroyed) return;
+        if (!ydoc || !sectionMap || editor.isDestroyed || poem.on) return;
         const text = editorText(editor).text;
         const created = addOrMergeSectionRevision(ydoc, sectionMap, text, {
           ...ev,
@@ -133,7 +134,11 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
         focusEditorialItem(created.id);
       },
     });
-  }, [editor, revUi.mode, comments, revisions, revUi.activeId, ydoc, sectionMap, t]);
+  }, [editor, revUi.mode, poem.on, comments, revisions, revUi.activeId, ydoc, sectionMap, t]);
+  // BEUK:poemmode — the toolbar's groups change with Poem Mode: its layout (tbLayoutInit) re-measures on a resize
+  useEffect(() => {
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('resize'));
+  }, [poem.on]);
 
   useEffect(() => {
     if (!host.current) return;
@@ -247,8 +252,8 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
       <EditorToolbar ref={bar} actionRef={toolbarActionRef} editor={editor} marks={marks} onMark={press} sectionType={sectionType} sectionTexts={sectionTexts} ydoc={ydoc} sectionMap={sectionMap} poem={poem} />
       {/* BEUK:findreplace — the find bar, above the page (src/findreplace/FindBar.tsx) */}
       <FindBar editor={editor} ydoc={ydoc} sectionMap={sectionMap} sectionType={sectionType} />
-      {showArea && <RevisionBar ydoc={ydoc} sectionMap={sectionMap} editor={editor} comments={comments} revisions={revisions} />}
-      {ydoc && sectionMap && showArea && <PoemStrip ydoc={ydoc} section={sectionMap} poem={poem} dir={dir} />}
+      {showArea && (!poem.on || comments.length > 0 || revisions.length > 0) && <RevisionBar ydoc={ydoc} sectionMap={sectionMap} editor={editor} comments={comments} revisions={revisions} />}
+      {ydoc && sectionMap && showArea && <PoemStrip ydoc={ydoc} section={sectionMap} poem={poem} editor={editor} dir={dir} />}
       {ydoc && sectionMap && <SceneBar editor={editor} ydoc={ydoc} sectionId={sectionMap.get('id')} sectionType={sectionType} />}
       <LangBar />
       <WordBar sectionId={sectionMap ? sectionMap.get('id') : undefined} hidden={!showArea} />
@@ -257,8 +262,8 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
       {/* BEUK:indentruler — the book's first-line indent, over the page (and the page told what to draw) */}
       <IndentRuler page={host} editor={editor} dir={dir} section={sectionMap} shown={showArea && !poem.on} />
       {/* BEUK:deskspacing / BEUK:deskcomfort — line spacing & typewriter scroll (device-only) */}
-      <div className={'ms-page ms-editing' + (poem.on ? ' ms-poem ms-poem-' + poem.align : '')} id="manuscript" dir={dir} lang={lang} data-section={section} data-desk-spacing={spacing === 'standard' ? undefined : spacing} data-typewriter={typewriter ? 'on' : undefined} data-kerning={kerning === 'off' ? 'off' : undefined} data-suggest-mode={revUi.mode === 'suggest' ? 'on' : undefined} ref={host} style={showArea ? undefined : { display: 'none' }} />
-      <SelectionToolbar editor={editor} host={host} marks={marks} onMark={press} onTool={(k) => toolbarActionRef.current?.(k)} shown={showArea} tracking={trk} onTracking={space} />
+      <div className={'ms-page ms-editing' + (poem.on ? ' ms-poem ms-poem-' + poem.align + (poem.gap !== 'normal' ? ' ms-poem-gap-' + poem.gap : '') + (poem.bg ? ' ms-poem-bg ms-poem-bg-' + poem.bg : '') : '')} id="manuscript" dir={dir} lang={lang} data-section={section} data-desk-spacing={spacing === 'standard' ? undefined : spacing} data-typewriter={typewriter ? 'on' : undefined} data-kerning={kerning === 'off' ? 'off' : undefined} data-suggest-mode={revUi.mode === 'suggest' && !poem.on ? 'on' : undefined} ref={host} style={showArea ? undefined : { display: 'none' }} />
+      <SelectionToolbar editor={editor} host={host} marks={marks} onMark={press} onTool={(k) => toolbarActionRef.current?.(k)} shown={showArea} tracking={trk} onTracking={space} poemOn={poem.on} />
       {ydoc && <SectionImages editor={editor} ydoc={ydoc} sectionType={sectionType} />}
     </>
   );

@@ -109,3 +109,31 @@ test('poem mode: only a body chapter is a poem (a mode stored on a Part or on fr
   assert.ok(!all.includes('class="verse'), 'no verse anywhere');
   assert.ok(all.includes('harbour master, and to the ferrymen.'));
 });
+
+test('poem mode, second round: the look (right, stanza gap, keep, a paper) reads without a warning, sets in the server EPUB, and adds no rule to a book that does not use it', async () => {
+  const plainCss = String((await build(book(true))).find((f) => f.path === 'OEBPS/Styles/blitz.css')!.content);
+  for (const k of ['poem-right', 'poem-gap-', 'poem-break-ok', 'poem-page', 'poem-bg-']) assert.ok(!plainCss.includes(k), 'no ' + k + ' rule in a book that does not use it');
+  const look = { number: '4', content: POEM, mode: 'verse', verseAlign: 'right', stanzaGap: 'airy', stanzaKeep: false, poemBg: 'sage' };
+  const raw = book(true, [sec('schap004', 'body', 'chapter', 'Sage', look)]);
+  const read = readBook(raw);
+  assert.equal(read.status, 'ok');
+  assert.deepEqual(read.warnings.filter((w) => /stanzaGap|stanzaKeep|poemBg|verseAlign/.test(w.path)), [], 'the look reads without a warning');
+  const files = await build(raw);
+  const css = String(files.find((f) => f.path === 'OEBPS/Styles/blitz.css')!.content);
+  const ch = chapters(files).find((c) => c.includes('Sage'))!;
+  assert.ok(ch.includes('<div class="ch-wrap poem-page poem-bg-sage">'), 'the paper wraps the chapter');
+  assert.ok(ch.includes('<div class="verse poem poem-right poem-gap-airy poem-break-ok">' + STANZAS), 'the poem carries its look, its lines as stored');
+  assert.ok(css.includes('.verse.poem-right, .verse.poem-right p.stanza { text-align: right; }'));
+  assert.ok(css.includes('.verse.poem-gap-airy p.stanza { margin-bottom: 1.65em; }'));
+  assert.ok(!css.includes('.verse.poem-gap-tight'), 'only the gap the book uses');
+  assert.ok(css.includes('.verse.poem-break-ok p.stanza { break-inside: auto; page-break-inside: auto; }'));
+  assert.ok(css.includes('.poem-page.poem-bg-sage, .print-sec.poem-bg-sage { background-color: #f1f6f0;'));
+  assert.ok(!css.includes('poem-bg-linen'), 'only the paper the book uses');
+  assert.ok(!css.includes('fit-content'), 'no e-reader is asked to shrink a block to its lines');
+  // out-of-range values are dropped on read, with a warning, and set nothing
+  const bad = readBook(book(true, [sec('schap004', 'body', 'chapter', 'Odd', { content: POEM, mode: 'verse', verseAlign: 'justify', stanzaGap: 'wide', stanzaKeep: true, poemBg: 'red' })]));
+  const odd = (bad.book.sections as Record<string, unknown>[]).find((s) => s.id === 'schap004')!;
+  for (const k of ['verseAlign', 'stanzaGap', 'stanzaKeep', 'poemBg']) assert.ok(!(k in odd), k + ' dropped');
+  const lookWarnings = bad.warnings.filter((w) => /\.(verseAlign|stanzaGap|stanzaKeep|poemBg)$/.test(w.path));
+  assert.deepEqual(lookWarnings.map((w) => w.code + ' ' + w.path.replace(/^.*\./, '')).sort(), ['bad-enum poemBg', 'bad-enum stanzaGap', 'bad-enum stanzaKeep', 'bad-enum verseAlign'], JSON.stringify(bad.warnings));
+});
