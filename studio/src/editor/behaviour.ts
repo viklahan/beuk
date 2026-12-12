@@ -131,20 +131,28 @@ const sameList = (a: number[], b: number[]): boolean => a.length === b.length &&
  *  Delete at the end of the one before) or a deletion that took it from inside the block before. ProseMirror keeps the
  *  surviving block's attrs, so the post went with the removed block and the chapter lost characters no selection held
  *  (property run seed 2515359937, case 293: Write mode stored "… ngcj" where the same edits accepted from Suggest
- *  mode, joined before the normaliser ran, stored "… ngcj "). Returns the post for the block that ends the chapter now,
- *  or null. Top level only: a container's last child keeps ProseMirror's behaviour. */
+ *  mode, joined before the normaliser ran, stored "… ngcj "). The post follows the block's last character: carried
+ *  only while that character survives. A deletion that took the block's words to their end (Select All and Delete,
+ *  a selection from inside an earlier block to the chapter's end) takes the trailing whitespace with them, as it
+ *  always did (59379661 stored "" for Select All + Delete; carrying gave " "). Returns the post for the block that
+ *  ends the chapter now, or null. Top level only: a container's last child keeps ProseMirror's behaviour. */
 function lostPost(trs: readonly Transaction[], old: EditorState): string | null {
   const last = old.doc.lastChild;
   const post = last?.attrs.post;
   if (!last || typeof post !== 'string' || post === '') return null;
-  let p = old.doc.content.size - last.nodeSize;
+  let start = old.doc.content.size - last.nodeSize;
+  let end = old.doc.content.size - 1; // after the block's last character (its opening token, when it is empty)
+  let joined = false;
   for (const t of trs) {
     if (!t.docChanged) continue;
-    const r = t.mapping.mapResult(p, 1); // assoc 1: whether the block's opening token itself was removed
-    if (r.deleted) return post;
-    p = r.pos;
+    const s = t.mapping.mapResult(start, 1); // assoc 1: whether the block's opening token was removed
+    const e = t.mapping.mapResult(end, -1); // assoc -1: whether its last character was removed
+    if (e.deleted) return null;
+    if (s.deleted) joined = true;
+    start = s.pos;
+    end = e.pos;
   }
-  return null;
+  return joined ? post : null;
 }
 
 export function normalizePlugin(): Plugin {
