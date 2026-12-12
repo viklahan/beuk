@@ -290,6 +290,63 @@ describe('typing and normalising (constraints 3 and 4)', () => {
       expect(fragmentText(frag)).toBe('On');
     });
 
+    it('Delete at the end of the first paragraph (the join from the other side) keeps the trailing space', () => {
+      const { frag } = fragOf('One.\n\nTwo. ');
+      const ed = mount(frag);
+      ed.commands.setTextSelection(1 + 'One.'.length);
+      ed.commands.keyboardShortcut('Delete');
+      flushNormalize(ed);
+      expect(fragmentText(frag)).toBe('One.Two. ');
+    });
+
+    it('a deletion from the middle of the first paragraph to the middle of the last keeps the trailing space', () => {
+      const { frag } = fragOf('One.\n\nTwo. ');
+      const ed = mount(frag);
+      const p1 = ed.state.doc.firstChild!.nodeSize + 1;
+      ed.commands.setTextSelection({ from: 1 + 'On'.length, to: p1 + 'Tw'.length });
+      ed.commands.keyboardShortcut('Backspace');
+      flushNormalize(ed);
+      expect(fragmentText(frag)).toBe('Ono. ');
+    });
+
+    it('the chapter ends in a one-line quote or a one-item list: Backspace at its start keeps the trailing space', () => {
+      for (const [text, kind] of [['One.\n\n> Two. ', 'quote'], ['One.\n\n1. Two. ', 'list']] as const) {
+        const { frag } = fragOf(text);
+        const ed = mount(frag);
+        const last = ed.state.doc.lastChild!;
+        expect(last.type.name, text).toBe(kind);
+        expect(last.childCount, text).toBe(1);
+        expect(last.attrs.post, text).toBe(' ');
+        // the start of its one line's words
+        backspaceAt(ed, ed.state.doc.firstChild!.nodeSize + 2);
+        flushNormalize(ed);
+        expect(fragmentText(frag), text).toBe('One.Two. ');
+      }
+    });
+
+    it('Undo after the join gives the two paragraphs back exactly, Redo joins them again (the editor\'s Y.UndoManager)', async () => {
+      const { frag } = fragOf('One.\n\nTwo. ');
+      const ed = mount(frag);
+      backspaceAt(ed, ed.state.doc.firstChild!.nodeSize + 1);
+      flushNormalize(ed);
+      expect(fragmentText(frag)).toBe('One.Two. ');
+      // Ctrl+Z and Ctrl+Shift+Z as the page gets them (a keydown on the editor; tiptap's keyboardShortcut command
+      // runs the undo inside its own chain, after which the redo stack is empty here with or without the carry)
+      const keydown = async (shift: boolean) => {
+        ed.view.dom.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, shiftKey: shift, bubbles: true, cancelable: true }));
+        await new Promise<void>((r) => setTimeout(r, 0));
+      };
+      await keydown(false);
+      flushNormalize(ed);
+      expect(fragmentText(frag)).toBe('One.\n\nTwo. ');
+      expect(ed.state.doc.childCount).toBe(2);
+      expect(ed.state.doc.firstChild!.attrs.post).toBe('');
+      expect(ed.state.doc.lastChild!.attrs.post).toBe(' ');
+      await keydown(true);
+      flushNormalize(ed);
+      expect(fragmentText(frag)).toBe('One.Two. ');
+    });
+
     it('a join whose removed paragraph is not the last: no trailing text moves', () => {
       const { frag } = fragOf('One.\n\nTwo.\n\nThree. ');
       const ed = mount(frag);

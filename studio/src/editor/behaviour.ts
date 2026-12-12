@@ -141,7 +141,17 @@ function lostPost(trs: readonly Transaction[], old: EditorState): string | null 
   const post = last?.attrs.post;
   if (!last || typeof post !== 'string' || post === '') return null;
   let start = old.doc.content.size - last.nodeSize;
-  let end = old.doc.content.size - 1; // after the block's last character (its opening token, when it is empty)
+  // after the block's last character (its last textblock's opening token, when that is empty): inside a quote or a
+  // list that is the last line's end, not the block's (Backspace at a one-line quote's start deletes the closing
+  // tokens and keeps the words). A block that ends in no textblock (a scene break, a picture) carries nothing.
+  let node = last;
+  let end = start;
+  while (!node.isTextblock) {
+    if (node.isLeaf || !node.lastChild) return null;
+    end += node.nodeSize - 1 - node.lastChild.nodeSize;
+    node = node.lastChild;
+  }
+  end += node.nodeSize - 1;
   let joined = false;
   for (const t of trs) {
     if (!t.docChanged) continue;
