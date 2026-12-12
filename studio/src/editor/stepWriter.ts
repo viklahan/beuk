@@ -28,8 +28,10 @@ export type StepBatch = { start: PMNode; steps: readonly Step[]; docs: readonly 
 /** `translated`: written from the steps. `fresh`: Yjs did not hold the batch's start in a touched textblock, so that
  *  textblock got all-new items. `structural`: a step is not a text step; nothing written (y-tiptap's path). `unexpected`:
  *  the batch cannot be read against Yjs (broken, empty, a mark y-tiptap keys by hash, a block Yjs does not hold);
- *  nothing written (y-tiptap's own pass writes it, counted by the caller). */
-export type WriteOutcome = 'translated' | 'fresh' | 'structural' | 'unexpected';
+ *  nothing written (y-tiptap's own pass writes it, counted by the caller). `unverified`: written, but a touched
+ *  textblock in Yjs is not `end`'s (text or marks) afterwards; the mapping is left as it was, so y-tiptap's own pass
+ *  compares the block and writes `end` there, as without the writer (a fault: counted by the caller, 0 in every test). */
+export type WriteOutcome = 'translated' | 'fresh' | 'structural' | 'unexpected' | 'unverified';
 
 /** A closed text replace inside one textblock: exactly y-tiptap 3.0.10's isTextReplacement
  *  (mapPositionMigration.ts:9-22). It must never call structural a step y-tiptap calls text: that step would land on
@@ -75,18 +77,52 @@ function yElementsAt(frag: Y.XmlFragment, mapping: ProsemirrorMapping, start: PM
   return els.length ? els : null;
 }
 
-/** The binding's mapping brought to `end` for one touched path, after the write. y-tiptap's updateYFragment, run by
- *  the binding after the writer, maps a changed top-level block itself, after comparing it deep (updateYFragment.ts
- *  79-107), but it does not go below a block it found equal: without this, a nested block (a list item, a quote line,
- *  a paragraph in a container) keeps the node the projection left, so position conversion measures it at its old size
- *  (absolutePositionToRelativePosition.ts:39-41) and the next batch on it is refused. So: each element below the top
- *  level maps to `end`'s node; the top-level element is left alone on purpose (mapped here, mappedIdentity would skip
- *  that deep compare, the free consistency check). The textblock's XmlText maps to `end`'s text nodes, or has no entry
- *  when the textblock is empty (as updateYFragment.ts:171-174). O(depth). */
+/** Equal JSON-like values (a mark's attrs as Yjs holds them against attrsOf's). */
+function sameValue(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null || Array.isArray(a) !== Array.isArray(b)) return false;
+  const ka = Object.keys(a);
+  const kb = Object.keys(b);
+  return ka.length === kb.length && ka.every((k) => Object.hasOwn(b, k) && sameValue((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));
+}
+
+/** Yjs holds exactly `block`'s text and marks in `el`: no child (an empty block), or one XmlText whose delta, adjacent
+ *  runs with equal attributes joined, is the block's text nodes with their marks as attrsOf writes them. */
+function holdsBlock(el: Y.XmlElement, block: PMNode): boolean {
+  if (el.length === 0) return block.childCount === 0;
+  const t = el.length === 1 ? el.get(0) : null;
+  if (!(t instanceof Y.XmlText)) return false;
+  const runs: { text: string; attrs: Record<string, unknown> }[] = [];
+  for (const d of t.toDelta() as { insert: unknown; attributes?: Record<string, unknown> }[]) {
+    if (typeof d.insert !== 'string') return false;
+    const attrs = d.attributes ?? {};
+    const last = runs[runs.length - 1];
+    if (last && sameValue(last.attrs, attrs)) last.text += d.insert;
+    else runs.push({ text: d.insert, attrs });
+  }
+  if (runs.length !== block.childCount) return false;
+  for (let i = 0; i < runs.length; i++) {
+    const n = block.child(i);
+    if (runs[i]!.text !== n.text || !sameValue(runs[i]!.attrs, attrsOf(n.marks))) return false;
+  }
+  return true;
+}
+
+/** The binding's mapping brought to `end` for one touched path, after a write verified against `end` (holdsBlock).
+ *  y-tiptap's updateYFragment, run by the binding after the writer, maps a changed top-level block itself after
+ *  comparing it deep (updateYFragment.ts 79-107), but does not go below a block it found equal: without this, a nested
+ *  block (a list item, a quote line, a paragraph in a container) keeps the node the projection left, so position
+ *  conversion measures it at its old size (absolutePositionToRelativePosition.ts:39-41) and the next batch on it is
+ *  refused. So: each element below the top level maps to `end`'s node, and the textblock's XmlText to `end`'s text
+ *  nodes (no entry when the textblock is empty, as updateYFragment.ts:171-174). What then holds: y-tiptap's pass skips
+ *  the refreshed entries by identity (mappedIdentity), so it no longer checks the touched textblock itself; that check
+ *  is holdsBlock's, made before any refresh (a block it fails is left unrefreshed for y-tiptap to compare and repair).
+ *  The top-level element is still left alone: y-tiptap compares it deep and maps it itself. O(depth). */
 function refreshBelowTop(mapping: ProsemirrorMapping, t: Touched, end: PMNode): void {
   let n = end;
   for (let d = 0; d < t.path.length; d++) {
-    n = n.child(t.path[d]!); // the path is end's too: text steps never change block structure
+    // valid in `end`: writeTextSteps refused the batch unless nodeAt(end, path) is a textblock (textOnly)
+    n = n.child(t.path[d]!);
     if (d > 0) mapping.set(t.els[d]!, n);
   }
   const yt = t.el.length ? t.el.get(0) : null;
@@ -207,6 +243,8 @@ export function writeTextSteps(ydoc: Y.Doc, frag: Y.XmlFragment, mapping: Prosem
       });
     }
   }, ySyncPluginKey);
+  // Verified before any refresh: a refreshed entry makes y-tiptap's pass skip the block, so it must already be `end`'s.
+  for (const t of touched.values()) if (!holdsBlock(t.el, nodeAt(end, t.path)!)) return 'unverified';
   for (const t of touched.values()) refreshBelowTop(mapping, t, end);
   return held ? 'translated' : 'fresh';
 }

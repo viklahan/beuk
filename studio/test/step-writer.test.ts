@@ -479,6 +479,45 @@ describe('writeTextSteps', () => {
     CASES['astral characters']!();
   });
 
+  it("a write that leaves Yjs other than the end: unverified, the mapping not refreshed, the binding's pass repairs it", () => {
+    // forced with a deliberately wrong `end` (same structure, other text or marks): the steps write their own text, the
+    // writer's check against `end` must see the difference and leave the mapping alone, so y-tiptap's deep compare
+    // still reaches the textblock and writes `end` there, as before Task 3
+    const cases: [string, PMNode, (d: PMNode) => number, string, PMNode][] = [
+      ['a list item, other text', toDoc('- one\n- two\n\nAfter.'), (d) => posIn(d, 'two'), 'xyz', toDoc('- one\n- xyztwX\n\nAfter.')],
+      ['a quote line, other text', toDoc('> first\n> second'), (d) => posIn(d, 'second'), 'xyz', toDoc('> first\n> xyzsecondQ')],
+      ['a top-level paragraph, other text', toDoc('Alpha.'), (d) => posIn(d, 'lpha'), 'x', toDoc('AxlphaZ.')],
+      ['a top-level paragraph, other marks', toDoc('Alpha.'), (d) => posIn(d, 'lpha'), 'x', docOf(para(txt('A'), txt('x', [strong]), txt('lpha.')))],
+      // as many runs as the end has text nodes, the same text: only the marks differ
+      ['a top-level paragraph, the same runs, other marks', toDoc('Alpha.'), (d) => posIn(d, 'lpha'), 'x', docOf(para(txt('Axlpha.', [strong])))],
+      [
+        "a linked paragraph, the link's attrs other",
+        docOf(para(txt('site', [link]))),
+        () => 2,
+        'X',
+        docOf(para(txt('sXite', [bookSchema.marks.link!.create({ href: 'https://example.org' })]))),
+      ],
+    ];
+    for (const [name, doc, at, typed, wrongEnd] of cases) {
+      const c = ctxOf(doc);
+      const real = batchOf(c.doc, (tr) => tr.insertText(typed, at(c.doc)));
+      if (name.startsWith('a linked')) expect(real.end.child(0).childCount, `${name}: typing inside a link keeps it one run`).toBe(1);
+      const b: StepBatch = { ...real, end: wrongEnd };
+      const path = b.end.child(0).isTextblock ? [0] : [0, b.end.child(0).childCount - 1];
+      const ytBefore = yAt(c.frag, path).get(0);
+      const entriesBefore = path.map((_, d) => c.mapping.get(yAt(c.frag, path.slice(0, d + 1))));
+      const textEntryBefore = c.mapping.get(ytBefore as Y.XmlText);
+      expect(writeTextSteps(c.ydoc, c.frag, c.mapping, b), name).toBe('unverified');
+      expect(fragmentText(c.frag), `${name}: the steps were written`).toBe(toText(real.end));
+      path.forEach((_, d) => expect(c.mapping.get(yAt(c.frag, path.slice(0, d + 1))), `${name}: level ${d} not refreshed`).toBe(entriesBefore[d]));
+      expect(c.mapping.get(yAt(c.frag, path).get(0) as Y.XmlText), `${name}: the XmlText not refreshed`).toBe(textEntryBefore);
+      reconcile(c, b.end);
+      expect(fragmentText(c.frag), `${name}: the binding's pass wrote the end`).toBe(toText(wrongEnd));
+      const { y, pm } = deltaOf(c.frag, wrongEnd);
+      expect(y, `${name}: deltas after the pass`).toEqual(pm);
+    }
+  });
+
   it('the reconcile pass then writes nothing', () => {
     // after every write of every translated case above, the binding's own updateYFragment over the batch's end
     let n = 0;
