@@ -39,6 +39,7 @@ import { onAuthChange } from '../cloud/cloud';
 import { LangMenu } from './LangMenu';
 import { ThemeButton } from './ThemeButton';
 import { useEditorialUi } from '../revision/state';
+import { AgoraHost } from '../agora/AgoraHost';
 
 /* The studio's frame, with 1.0's structure and ids (client/index.html
    <div id="app">): the top bar, the phone tab row, and the three panes —
@@ -223,6 +224,7 @@ export function Shell() {
         {/* wave 7a: 1.0's offline pill, before the local pill; its account button, after the language menu (src/cloud/CloudHost.tsx) */}
         <CloudSlot id={CLOUD_SLOTS.net} />
         <LocalPill />
+        <AgoraHost />
         <LangMenu />
         <CloudSlot id={CLOUD_SLOTS.account} />
         <ThemeButton />

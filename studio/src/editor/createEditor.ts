@@ -9,6 +9,7 @@ import { holdPositionMigrations, wrapUndoInTransaction } from './positionMigrati
 import { CaretKeeper, type KeeperResult } from './caretKeeper';
 import { WriterNotes } from './writerNote';
 import type { RescueReport } from './rescueEditor';
+import { AgoraPresenceExtension } from '../agora/presence';
 
 export { positionMigrationStore } from './positionMigrations';
 export type { EditorPictures } from './schema';
@@ -47,7 +48,7 @@ export function createChapterEditor(o: ChapterEditorOptions): Editor {
   const held = holdPositionMigrations(o.fragment);
   const editor = new Editor({
     element: o.element,
-    extensions: [...bookExtensions(o.pictures), Collaboration.configure({ fragment: o.fragment }), CaretKeeper.configure({ fragment: o.fragment, onResult: o.onCaretResult, onRescue: o.onRescueResult }), BookBehaviour.configure({ onRefuse: o.onRefuse }), CovenantMarks, WriterNotes],
+    extensions: [...bookExtensions(o.pictures), Collaboration.configure({ fragment: o.fragment }), CaretKeeper.configure({ fragment: o.fragment, onResult: o.onCaretResult, onRescue: o.onRescueResult }), BookBehaviour.configure({ onRefuse: o.onRefuse }), CovenantMarks, WriterNotes, AgoraPresenceExtension],
     injectCSS: false,
     enableInputRules: false,
     enablePasteRules: false,

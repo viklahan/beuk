@@ -1,4 +1,5 @@
 import * as Y from 'yjs';
+import { isActiveAgoraDeskBook, isAgoraBookId } from '../agora/state';
 import { studioDoor } from './doors';
 import { onlyPositionMigrations } from '../editor/positionMigrations';
 import { readBook } from '@book/read.js';
@@ -451,7 +452,8 @@ function lead(bookId: string | null): void {
   leader.release = null;
   leader.book = bookId;
   const locks = (globalThis.navigator as Navigator | undefined)?.locks;
-  if (!bookId || !locks || typeof locks.request !== 'function') {
+  // Agora Part 1: every tab of an Agora book connects freely — no solo Web Lock.
+  if (!bookId || isAgoraBookId(bookId) || !locks || typeof locks.request !== 'function') {
     leader.is = true;
     return;
   }
@@ -605,6 +607,8 @@ export function deskChanged(ydoc: Y.Doc | null, own = false): void {
     // not (yet) the writer: an edit typed HERE is kept and noted if this tab becomes the writer (its own lock may still be
     // letting go: X → Y → X); a redundant save at most when another tab really was writing
     if (!leader.is && tr.local) leader.edited = true;
+    // Agora Part 1: solo cloud save is OFF for Agora books (the circle is the save).
+    if (isAgoraBookId(id) || isActiveAgoraDeskBook()) return;
     if (!leader.is || !loadedCloud) return;
     loadedCloud.api.noteBookEdited();
   };

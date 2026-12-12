@@ -10,6 +10,9 @@ import { Icon } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
 import { deleteSnapshot, live, liveDoc, restoreDoc, restoreSection, saveNamed, type Live } from './history';
 import { deskIsUntouchedSample } from '../sample/sample';
+import { createAgoraSnapshot, getAgoraSnapshot, listAgoraSnapshots, restoreAgoraSnapshot } from '../agora/api';
+import { useAgoraState } from '../agora/state';
+import type { AgoraSnapshotFull, AgoraSnapshotMeta } from '../agora/types';
 
 /* The History room (1.0 #modalHistory: renderHistory, histDiffHtml,
    histCmpHtml, initHistory), with 1.0's markup, classes, data- attributes
@@ -123,6 +126,11 @@ export function HistoryDialog({ open, onClose }: { open: boolean; onClose: () =>
   const [name, setName] = useState('');
   const [tick, setTick] = useState(0);
   const ydoc = bk.book?.ydoc ?? null;
+  const ag = useAgoraState();
+  const agoraBook = ag.activeBook;
+  const [agoraSnaps, setAgoraSnaps] = useState<AgoraSnapshotMeta[]>([]);
+  const [agoraFull, setAgoraFull] = useState<AgoraSnapshotFull | null>(null);
+  const [agoraBusy, setAgoraBusy] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -130,14 +138,24 @@ export function HistoryDialog({ open, onClose }: { open: boolean; onClose: () =>
     setViewId(null);
     setPeekId(null);
     setCmpId(null);
+    setAgoraFull(null);
     let gone = false;
     void loadClosure().then((x) => {
       if (!gone) setC(x);
     });
+    if (agoraBook) {
+      void listAgoraSnapshots(agoraBook.agoraBookId)
+        .then((res) => {
+          if (!gone) setAgoraSnaps(res.snapshots);
+        })
+        .catch(() => {
+          if (!gone) setAgoraSnaps([]);
+        });
+    }
     return () => {
       gone = true;
     };
-  }, [open]);
+  }, [open, agoraBook, tick]);
 
   setClosureT(t as (k: string, p?: Record<string, unknown>) => string);
   // re-read when the book's meta or sections change (bk.rows is rebuilt then) or after an action here
@@ -170,7 +188,24 @@ export function HistoryDialog({ open, onClose }: { open: boolean; onClose: () =>
     setTick((n) => n + 1);
     toast(t('next.snapshotGone'), 'Info');
   };
-  const doSave = () => {
+  const doSave = async () => {
+    if (agoraBook) {
+      if (agoraBook.readOnly || agoraBusy) return;
+      setAgoraBusy(true);
+      try {
+        await createAgoraSnapshot(agoraBook.agoraBookId, 'manual', name.trim());
+        setName('');
+        setViewId(null);
+        setAgoraFull(null);
+        setTick((n) => n + 1);
+        toast(t('history.savedToast'), 'History');
+      } catch (err) {
+        toast(err instanceof Error ? err.message : String(err), 'TriangleAlert');
+      } finally {
+        setAgoraBusy(false);
+      }
+      return;
+    }
     if (!c || !ydoc || !bk.isLive(ydoc) || refused()) return;
     saveNamed(c, ydoc, name);
     setName('');
@@ -234,8 +269,143 @@ export function HistoryDialog({ open, onClose }: { open: boolean; onClose: () =>
     toast(t('history.sectionRestoredToast'), 'History');
   };
 
+  const openAgoraSnap = async (snapId: string) => {
+    if (!agoraBook) return;
+    setViewId(snapId);
+    setPeekId(null);
+    try {
+      const res = await getAgoraSnapshot(agoraBook.agoraBookId, snapId);
+      setAgoraFull(res.snapshot);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err), 'TriangleAlert');
+      setViewId(null);
+    }
+  };
+
+  const askAgoraRestore = async (snapMeta: AgoraSnapshotMeta) => {
+    if (!agoraBook || agoraBook.role !== 'owner' || agoraBook.readOnly) return;
+    const ok = await confirm({
+      title: t('history.restoreTitle'),
+      body: t('history.restoreBody', { name: snapMeta.label || snapMeta.kind }),
+      yes: t('history.restoreAll'),
+      no: t('confirm.keep'),
+    });
+    if (ok !== true) return;
+    setAgoraBusy(true);
+    try {
+      await restoreAgoraSnapshot(agoraBook.agoraBookId, snapMeta.id);
+      setViewId(null);
+      setAgoraFull(null);
+      onClose();
+      toast(t('history.restoredToast'), 'History');
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err), 'TriangleAlert');
+    } finally {
+      setAgoraBusy(false);
+    }
+  };
+
   let body: ReactNode = null;
-  if (L && c) {
+  if (agoraBook) {
+    if (!viewId || !agoraFull) {
+      body = (
+        <div id="historyList">
+          {agoraSnaps.length ? (
+            agoraSnaps.map((s) => (
+              <div className="hist-row" key={s.id}>
+                <button
+                  type="button"
+                  className="hist-main"
+                  data-hopen={s.id}
+                  onClick={() => void openAgoraSnap(s.id)}
+                >
+                  <span className="hist-name">
+                    {s.label || s.kind}
+                    {s.kind !== 'manual' ? (
+                      <>
+                        {' '}
+                        <span className="hist-auto">{t('history.autoTag')}</span>
+                      </>
+                    ) : null}
+                  </span>
+                  <span className="hist-meta">
+                    {snapshotWhen({ id: s.id, name: s.label, auto: s.kind, at: s.createdAt, words: s.wordCount, doc: { sections: [] } } as unknown as HistoryEntry, lang)} · {histWordCount(s.wordCount, t, lang)}
+                  </span>
+                </button>
+              </div>
+            ))
+          ) : (
+            <p className="ins-none">{t('history.empty')}</p>
+          )}
+        </div>
+      );
+    } else {
+      const sections = Array.isArray((agoraFull.doc as { sections?: unknown[] }).sections)
+        ? ((agoraFull.doc as { sections: Record<string, unknown>[] }).sections)
+        : [];
+      body = (
+        <div id="historyDetail">
+          <button
+            type="button"
+            className="linkish hist-back"
+            data-hback="1"
+            onClick={() => {
+              setViewId(null);
+              setAgoraFull(null);
+              setPeekId(null);
+            }}
+          >
+            ← {t('history.back')}
+          </button>
+          <div className="hist-detail-h">{agoraFull.label || agoraFull.kind}</div>
+          <p className="ins-caption">
+            {histWordCount(agoraFull.wordCount, t, lang)} · {t('history.sections', { n: sections.length })}
+          </p>
+          {agoraBook.role === 'owner' && !agoraBook.readOnly && (
+            <div className="hist-restore-row">
+              <button
+                type="button"
+                className="tb-btn"
+                data-hrestore={agoraFull.id}
+                disabled={agoraBusy}
+                onClick={() => void askAgoraRestore(agoraFull)}
+              >
+                {t('history.restoreAll')}
+              </button>
+            </div>
+          )}
+          {sections.map((s, i) => {
+            const id = String(s.id ?? i);
+            const title = String(s.title || s.name || t('side.untitled'));
+            return (
+              <Fragment key={id + ':' + i}>
+                <div className="hist-sec-row">
+                  <span className="hist-sec-main">
+                    <span className="hist-sec-name">{title}</span>
+                  </span>
+                  <span className="hist-sec-btns">
+                    <button
+                      type="button"
+                      className="tb-btn"
+                      data-hpeek={id}
+                      onClick={() => setPeekId(peekId === id ? null : id)}
+                    >
+                      {peekId === id ? t('history.hide') : t('history.read')}
+                    </button>
+                  </span>
+                </div>
+                {peekId === id && (
+                  <div className="hist-peek">
+                    <Peek content={s.content} t={t} />
+                  </div>
+                )}
+              </Fragment>
+            );
+          })}
+        </div>
+      );
+    }
+  } else if (L && c) {
     if (!snap) {
       body = (
         <div id="historyList">
@@ -356,11 +526,18 @@ export function HistoryDialog({ open, onClose }: { open: boolean; onClose: () =>
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
-              doSave();
+              void doSave();
             }
           }}
         />
-        <button type="button" className="tb-btn" id="btnHistSave" onClick={doSave} disabled={!c || !ydoc || !all} title={waitReason ?? undefined}>
+        <button
+          type="button"
+          className="tb-btn"
+          id="btnHistSave"
+          onClick={() => void doSave()}
+          disabled={agoraBook ? agoraBook.readOnly || agoraBusy : !c || !ydoc || !all}
+          title={waitReason ?? undefined}
+        >
           {t('history.saveBtn')}
         </button>
       </div>

@@ -7,6 +7,7 @@ import {
 } from '@book/editor/index.js';
 import { applyRemoteUpdate } from '../editor/rescueCore';
 import { MigrationBlockedError, aloneOnGeneration, migrateStoredBook, readStoredDoc, settleAndOpen, withMigrateLock, type BlockedOutcome } from './migrate';
+import { isAgoraBookId } from '../agora/state';
 
 /* The books on this device, as Y.Docs (step 4 part C; model v3, Agora Part 0B).
 
@@ -752,7 +753,8 @@ export class OpenBook {
    *  clock; a test may pass a later one. Returns how many went. */
   async collect(now: number = Date.now()): Promise<number> {
     this.blobTimer = null;
-    if (this.stale || this.closed) return 0;
+    // Agora Part 1: no client-side picture deletion in Agora books (server 30-day sweep owns cleanup).
+    if (this.stale || this.closed || isAgoraBookId(this.id)) return 0;
     const n = collectBlobs(this.ydoc, now);
     if (n) await storeState(this.persistence, true).catch(() => undefined);
     return n;
