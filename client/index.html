@@ -21241,7 +21241,7 @@
             else if (head && k === "title") out.push(S + ".chapter-opening .chapter-title { font-weight: 600; }");
           });
         }
-        return out;
+        return out.concat(signatureCssRules(S)); /* BEUK:signatures — a signature font's own rules; none for a book without one */
       }
       /* EPUB: the display faces the book's headings wear, fetched from
          this origin once, sha256-checked, embedded whole (unsubset,
@@ -34257,7 +34257,7 @@
           marginColumn: scope ? marginColumnRules(root + ".lay-wide ", rtl) : [],
           headerRules: hd ? headerDesignRules(S, hd) : [],
           fineTuneRules: titleFineTuneRules(S, t, hd),
-          displayRules: displayFaceRules(S, t, hd, bodyFf).concat(signatureCssRules(S)), /* BEUK:signatures — none for a book without one */
+          displayRules: displayFaceRules(S, t, hd, bodyFf),
           colourRules: bookColourRules(S, root, scope),
           poemLooks: poemCssUse(state.sections, state.boxSetVolumes) /* BEUK:poemmode */
         });
