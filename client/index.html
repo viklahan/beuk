@@ -41067,7 +41067,8 @@
         const pend = pcPendingImages(flow);
         if (pend.length) {
           const owner = flow.firstChild;
-          pcWhenDecoded(pend).then(() => { if (flow.firstChild === owner) pvAfterDecode(pvDecodeJob); }); /* BEUK:reader */
+          /* isConnected: a preview that left the page (its pane unmounted) while pictures decoded measures nothing */
+          pcWhenDecoded(pend).then(() => { if (flow.isConnected && flow.firstChild === owner) pvAfterDecode(pvDecodeJob); }); /* BEUK:reader */
         }
         scheduleDeskUpdate();
         renderDeskRailMarks();
