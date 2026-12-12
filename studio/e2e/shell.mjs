@@ -81,7 +81,7 @@ async function cspAndOffline() {
   await ctx.addInitScript(CSP_LISTENER);
   await ctx.addInitScript(() => {
     try {
-      localStorage.setItem('beuk.tour.v1', 'done'); // the tour has its own step (tourChecks)
+      localStorage.setItem('beuk.tour.v2', JSON.stringify({ login: 'done', import: 'done' })); // the tour has its own step (tourChecks)
     } catch {
       /* no storage */
     }
@@ -206,7 +206,7 @@ async function open(url, { width, height, theme, lang, hide }) {
       try {
         localStorage.setItem('beuk.theme.v1', t);
         if (l) localStorage.setItem('beuk.uiLang.v1', l);
-        localStorage.setItem('beuk.tour.v1', 'done');
+        localStorage.setItem('beuk.tour.v2', JSON.stringify({ login: 'done', import: 'done' }));
       } catch {
         /* no storage */
       }
@@ -346,52 +346,81 @@ async function arabic() {
   }
 }
 
-/** Wave 1c: the quick tour (1.0's tour.targets-visible and tour.no-overflow-rtl-phone, in a real layout), and the
- *  offer on a fresh device. */
+/** The guided tour (studio/src/tour, 2026-12-12; it replaced wave 1c's quick tour): what 1.0's tour.targets-visible and
+ *  tour.no-overflow-rtl-phone held for the old card, held for the new one in a real layout. A device with no account is
+ *  not offered the tour by itself any more; "Show the quick tour" opens the picker, and each stop of both walkthroughs
+ *  must light up a control that is on screen with its card inside the window, in every language at phone width. */
 async function tourChecks() {
   const srv = await startServer({ repo: REPO });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', deviceScaleFactor: 1 });
   await ctx.addInitScript(CSP_LISTENER);
+  /** Every stop of both walkthroughs, in the page: the card names the stop, something it names is visible and ringed,
+   *  and the card stays inside the window (on a phone: no text wider than the card, no button sticking out, no
+   *  sideways scroll). */
+  const walk = (page, tag) =>
+    page.evaluate(async (tag) => {
+      const T = window.beukTour, out = [], bits = [];
+      const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60))));
+      const visible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
+      for (const track of ['login', 'import']) {
+        T.start({ track, replay: true });
+        const stops = T.steps(track);
+        for (let i = 0; i < stops.length; i++) {
+          T.go(i);
+          await frames();
+          const s = stops[i], card = document.getElementById('tourCard');
+          if (!card) { out.push(`${tag} ${track} ${i + 1}: no card`); continue; }
+          const vw = document.documentElement.clientWidth, vh = window.innerHeight, c = card.getBoundingClientRect();
+          if (card.getAttribute('data-step') !== s.id) out.push(`${tag} ${track} ${i + 1}: the card shows ${card.getAttribute('data-step')}, not ${s.id}`);
+          const hit = s.selectors.find((q) => visible(document.querySelector(q)));
+          if (!hit) out.push(`${tag} ${track} ${i + 1}: none of ${s.selectors.join(' ')} is on screen`);
+          if (hit && !document.querySelector('.tour-spotlight-ring')) out.push(`${tag} ${track} ${i + 1}: ${hit} is not ringed`);
+          if (c.left < -0.5 || c.right > vw + 0.5 || c.top < -0.5 || c.bottom > vh + 0.5) out.push(`${tag} ${track} ${i + 1}: the card runs outside the window`);
+          if (card.scrollWidth > card.clientWidth + 1) out.push(`${tag} ${track} ${i + 1}: text wider than the card`);
+          card.querySelectorAll('button').forEach((b) => {
+            const br = b.getBoundingClientRect();
+            if (br.width && (br.left < c.left - 0.5 || br.right > c.right + 0.5)) out.push(`${tag} ${track} ${i + 1}: a button sticks out`);
+          });
+          if (document.documentElement.scrollWidth > vw + 1) out.push(`${tag} ${track} ${i + 1}: the page scrolls sideways`);
+          bits.push(`${track[0]}${i + 1} ${hit || '-'}`);
+        }
+        T.end('done');
+        await frames();
+      }
+      return { out, bits, dir: document.documentElement.getAttribute('dir') };
+    }, tag);
   try {
     const page = await ctx.newPage();
     await page.goto(srv.origin + '/studio/');
-    // a fresh device (nothing stored): the tour offers itself once the desk is known and nothing is open
-    await page.waitForSelector('#tourCard', { timeout: 15_000 });
-    const first = await page.evaluate(() => ({ step: document.getElementById('tourCard').getAttribute('data-step'), count: document.getElementById('tourCount').textContent, focus: document.activeElement && document.activeElement.id }));
-    check(first.step === 'start' && first.focus === 'tourTitle', `tour: offered on a fresh device at 1280×800 (${first.step}, "${first.count}", focus on #${first.focus})`);
-    // tour.targets-visible: every step points at a control that is on screen; the card stays in the window; one ring per target
-    const tv = await page.evaluate(() => {
-      const T = window.beukTour, bad = [], bits = [];
-      const vw = document.documentElement.clientWidth, vh = window.innerHeight;
-      T.state.steps.forEach((s, i) => {
-        s.groups.forEach((g, k) => { if (k === s.anchor && !document.querySelector(g[0])) bad.push(`step ${i + 1}: ${g[0]} is missing from the page`); });
-        T.go(i, '');
-        const els = T.targets(i), anchor = els[s.anchor];
-        if (!anchor) bad.push(`step ${i + 1}: nothing visible to point at`);
-        const c = document.getElementById('tourCard').getBoundingClientRect();
-        if (c.left < -0.5 || c.right > vw + 0.5 || c.top < -0.5 || c.bottom > vh + 0.5) bad.push(`step ${i + 1}: the card runs outside the window`);
-        const shown = T.state.rings.filter((r) => !r.hidden).length;
-        if (shown !== els.filter(Boolean).length) bad.push(`step ${i + 1}: ${shown} rings for ${els.filter(Boolean).length} targets`);
-        bits.push(`${i + 1} ${els.filter(Boolean).map((e) => '#' + e.id).join(' + ')}`);
-      });
-      return { bad, bits };
-    });
-    check(tv.bad.length === 0, `tour.targets-visible at 1280×800: ${tv.bits.join('; ')}${tv.bad.length ? ' — ' + tv.bad.join('; ') : ''}`);
-    // Escape skips it for good (stored in 1.0's shape)
-    await page.evaluate(() => window.beukTour.go(0, 'title'));
-    await page.keyboard.press('Escape');
-    const stored = await page.evaluate(() => ({ v: localStorage.getItem('beuk.tour.v1'), card: !!document.getElementById('tourCard') }));
-    check(stored.v === 'skipped' && !stored.card, `tour: Escape ends it, stored "${stored.v}"`);
-    await page.reload();
     await page.waitForSelector('#btnTourAgain');
-    await page.waitForTimeout(1500);
-    check(!(await page.$('#tourCard')), 'tour: a skipped tour is not offered again after a reload');
+    await page.waitForFunction(() => !!window.beukTour);
+    // a device with no account (nothing stored): nothing is offered by itself
+    await page.waitForTimeout(2500);
+    const offered = await page.evaluate(() => !!(document.getElementById('tourInviteCard') || document.getElementById('tourCard')));
+    check(!offered, 'tour: a device with no account is not offered the tour by itself');
+    // "Show the quick tour" opens the picker with both walkthroughs and their real stop counts
     await page.click('#btnTourAgain');
-    check(!!(await page.$('#tourCard')), 'tour: "Show the quick tour" brings it back');
-    await page.evaluate(() => window.beukTour.end('done'));
-    // tour.no-overflow-rtl-phone: every language at 390 px, Arabic right to left
+    await page.waitForSelector('#tourPickerCard', { timeout: 5_000 });
+    const pick = await page.evaluate(() => ({
+      login: document.querySelector('#btnPickLoginTour .tour-picker-meta')?.textContent,
+      imp: document.querySelector('#btnPickImportTour .tour-picker-meta')?.textContent,
+      n: [window.beukTour.steps('login').length, window.beukTour.steps('import').length],
+    }));
+    check(pick.login === `${pick.n[0]} stops` && pick.imp === `${pick.n[1]} stops`, `tour: "Show the quick tour" opens the picker ("${pick.login}", "${pick.imp}")`);
+    await page.keyboard.press('Escape');
+    // targets-visible at 1280×800, both walkthroughs
+    const desk = await walk(page, '1280');
+    check(desk.out.length === 0, `tour.targets-visible at 1280×800: ${desk.bits.join('; ')}${desk.out.length ? ' — ' + desk.out.join('; ') : ''}`);
+    // a first-time tour ended with Esc is stored as skipped, in tour.v2's shape; a replay ended with Esc stores nothing
+    await page.evaluate(() => localStorage.removeItem('beuk.tour.v2'));
+    await page.evaluate(() => window.beukTour.start({ track: 'login', replay: false }));
+    await page.waitForSelector('#tourCard');
+    await page.keyboard.press('Escape');
+    const stored = await page.evaluate(() => ({ v: JSON.parse(localStorage.getItem('beuk.tour.v2') || 'null'), card: !!document.getElementById('tourCard') }));
+    check(stored.v && stored.v.login === 'skipped' && stored.v.import === 'pending' && !stored.card, `tour: Esc ends a first tour and stores it skipped (${JSON.stringify(stored.v)})`);
+    // no-overflow-rtl-phone: every interface language at 390 px, Arabic right to left
     await page.setViewportSize({ width: 390, height: 844 });
-    const order = ['en', 'es', 'fr', 'de', 'it', 'pt', 'nl', 'pl', 'ru', 'tr', 'ar', 'ja', 'zh-Hans'];
+    const order = ['en', 'es', 'fr', 'de', 'it', 'pt', 'nl', 'pl', 'ru', 'tr', 'ar', 'hi', 'mr', 'ja', 'zh-Hans'];
     const bad = [];
     let rtl = null;
     for (const L of order) {
@@ -399,30 +428,11 @@ async function tourChecks() {
       await page.reload();
       await page.waitForSelector('#btnTourAgain', { state: 'attached' });
       await page.waitForFunction(() => !!window.beukTour);
-      const r = await page.evaluate((l) => {
-        const T = window.beukTour, out = [];
-        T.start({ replay: true, dry: true });
-        const vw = document.documentElement.clientWidth, vh = window.innerHeight;
-        T.state.steps.forEach((s, i) => {
-          T.go(i, '');
-          const card = document.getElementById('tourCard'), c = card.getBoundingClientRect();
-          if (c.left < -0.5 || c.right > vw + 0.5 || c.top < -0.5 || c.bottom > vh + 0.5) out.push(`${l} ${i + 1}: card outside the window`);
-          if (card.scrollWidth > card.clientWidth + 1) out.push(`${l} ${i + 1}: text wider than the card`);
-          card.querySelectorAll('button:not([hidden])').forEach((b) => {
-            if (b.closest('[hidden]')) return;
-            const br = b.getBoundingClientRect();
-            if (br.left < c.left - 0.5 || br.right > c.right + 0.5) out.push(`${l} ${i + 1}: a button sticks out`);
-          });
-          if (document.documentElement.scrollWidth > vw + 1) out.push(`${l} ${i + 1}: the page scrolls sideways`);
-        });
-        const dir = getComputedStyle(document.getElementById('tourCard')).direction;
-        T.end('done');
-        return { out, dir, n: T.state.steps.length };
-      }, L);
+      const r = await walk(page, L);
       bad.push(...r.out);
       if (L === 'ar') rtl = r.dir;
     }
-    check(bad.length === 0 && rtl === 'rtl', `tour.no-overflow-rtl-phone: ${order.length} languages at 390×844, all inside, no sideways scroll, Arabic ${rtl}${bad.length ? ' — ' + bad.slice(0, 6).join('; ') : ''}`);
+    check(bad.length === 0 && rtl === 'rtl', `tour.no-overflow-rtl-phone: ${order.length} languages at 390×844, both walkthroughs, all inside, no sideways scroll, Arabic ${rtl}${bad.length ? ' — ' + bad.slice(0, 8).join('; ') : ''}`);
     const v = await page.evaluate(() => window.__csp || []);
     check(v.length === 0, `tour: CSP violations ${v.length}`);
   } finally {
