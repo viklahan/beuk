@@ -4,6 +4,15 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-11 — Fixed: Undo could leave words behind after moved text
+
+Fixed: Undo could leave words behind after you had moved text. Drag a few words to another place in a paragraph,
+join that paragraph to the one before it with Backspace, undo the join, then change something inside the moved
+words; undoing back from there could leave a stray copy of the moved words in the sentence, "Smiled road wasd road
+wasmi grey." where "Smiled road was grey." was written, and that text was saved. Now undoing those steps gives your
+words back as they were, and that is what is saved. The fix is in the shared-editing
+library the studio's editor is built on.
+
 ## 2026-12-11 — Fixed: the Workshop asks before it replaces a chapter's epigraph, and can undo it
 
 Fixed: in the Workshop, "Attach to current chapter" on a chapter that already had a different epigraph replaced it
