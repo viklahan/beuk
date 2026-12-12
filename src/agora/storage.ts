@@ -1,0 +1,319 @@
+/**
+ * Agora Part 1 — Storage (`agora_docs`), initial conversion (`convertManuscriptToAgora`),
+ * and the byte-identical JSON mirror (`mirrorAgoraToManuscript`).
+ *
+ * Design invariants:
+ *  - A book is stored as a spine Y.Doc (`book/<bookId>/spine`) plus one Y.Doc
+ *    per section body (`book/<bookId>/sec/<sectionKey>`).
+ *  - `convertManuscriptToAgora` verifies the manuscript ETag (forced save first),
+ *    runs Beuk's own `importBook` once, and writes spine + bodies + owner row atomically.
+ *  - After each debounced store of any document in a book, `mirrorAgoraToManuscript`
+ *    reassembles the book's v1 JSON via `exportBook` and writes it to `manuscripts.doc`
+ *    so exports, beta shares, and backups stay byte-identical to `exportBook`.
+ */
+
+import { randomUUID } from 'node:crypto';
+import * as Y from 'yjs';
+import {
+  attachBody,
+  bodyEntries,
+  exportBook,
+  importBook,
+  sectionKeys,
+} from '../book/editor/index.js';
+import type { Db } from '../db.js';
+import { collectPicRefs, hydrateDoc, writePictureRefs } from '../pictures.js';
+import {
+  sectionDocName,
+  spineDocName,
+  type AgoraDocRow,
+} from './types.js';
+
+export interface ConversionResult {
+  agoraBookId: string;
+  manuscriptId: string;
+  revision: number;
+  sectionCount: number;
+}
+
+export class AgoraConversionError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly currentRevision?: number;
+  constructor(status: number, code: string, message: string, currentRevision?: number) {
+    super(message);
+    this.name = 'AgoraConversionError';
+    this.status = status;
+    this.code = code;
+    this.currentRevision = currentRevision;
+  }
+}
+
+/** Load raw Yjs state bytes for one named Agora document, or null when not stored yet. */
+export async function loadAgoraDocState(
+  db: Db,
+  bookId: string,
+  docName: string,
+): Promise<Uint8Array | null> {
+  const r = await db.query<AgoraDocRow>(
+    'select state from agora_docs where book_id = $1 and doc_name = $2',
+    [bookId, docName],
+  );
+  const row = r.rows[0];
+  if (!row || !row.state) return null;
+  return row.state instanceof Uint8Array ? row.state : new Uint8Array(row.state);
+}
+
+/** Upsert a Yjs document's binary state in `agora_docs`. */
+export async function storeAgoraDocState(
+  db: Db,
+  bookId: string,
+  docName: string,
+  state: Uint8Array,
+): Promise<void> {
+  await db.query(
+    `insert into agora_docs (book_id, doc_name, state, updated_at)
+     values ($1, $2, $3, now())
+     on conflict (book_id, doc_name)
+     do update set state = excluded.state, updated_at = now()`,
+    [bookId, docName, Buffer.from(state)],
+  );
+}
+
+/**
+ * Assemble a complete v3 book (spine + all attached section bodies) from `agora_docs`
+ * and optionally overlay live in-memory docs from Hocuspocus before calling `exportBook`.
+ */
+export async function assembleAgoraBook(
+  db: Db,
+  bookId: string,
+  liveDocs?: ReadonlyMap<string, Y.Doc>,
+): Promise<{ spine: Y.Doc; exported: Record<string, unknown>; exportedJson: string }> {
+  const rows = await db.query<{ doc_name: string; state: Buffer | Uint8Array }>(
+    'select doc_name, state from agora_docs where book_id = $1',
+    [bookId],
+  );
+  const byName = new Map<string, Uint8Array>();
+  for (const row of rows.rows) {
+    const bytes = row.state instanceof Uint8Array ? row.state : new Uint8Array(row.state);
+    byName.set(row.doc_name, bytes);
+  }
+
+  const sName = spineDocName(bookId);
+  const liveSpine = liveDocs?.get(sName);
+  const spine = new Y.Doc();
+  if (liveSpine) {
+    Y.applyUpdate(spine, Y.encodeStateAsUpdate(liveSpine));
+  } else {
+    const spineBytes = byName.get(sName);
+    if (!spineBytes) {
+      throw new Error(`agora spine document missing for book ${bookId}`);
+    }
+    Y.applyUpdate(spine, spineBytes);
+  }
+
+  // Attach every section body referenced by the spine (and any stored section docs).
+  const keys = sectionKeys(spine);
+  for (const key of keys) {
+    const dName = sectionDocName(bookId, key);
+    const liveBody = liveDocs?.get(dName);
+    const storedBody = byName.get(dName);
+    if (liveBody) {
+      const copy = new Y.Doc();
+      Y.applyUpdate(copy, Y.encodeStateAsUpdate(liveBody));
+      attachBody(spine, key, copy);
+    } else if (storedBody) {
+      const body = new Y.Doc();
+      Y.applyUpdate(body, storedBody);
+      attachBody(spine, key, body);
+    }
+  }
+
+  const exported = exportBook(spine) as Record<string, unknown>;
+  const exportedJson = JSON.stringify(exported);
+  return { spine, exported, exportedJson };
+}
+
+/**
+ * Mirror the Agora book's current Yjs state into the owner's `manuscripts.doc` row.
+ * Guarantees byte-identical JSON to `exportBook` and refreshes `manuscript_pictures`
+ * references inside the owner's store.
+ */
+export async function mirrorAgoraToManuscript(
+  db: Db,
+  bookId: string,
+  liveDocs?: ReadonlyMap<string, Y.Doc>,
+): Promise<{ manuscriptId: string; revision: number; exportedJson: string } | null> {
+  const meta = await db.query<{ manuscript_id: string; owner_id: string }>(
+    'select manuscript_id, owner_id from agora_books where id = $1',
+    [bookId],
+  );
+  const row = meta.rows[0];
+  if (!row) return null;
+
+  const { exported, exportedJson } = await assembleAgoraBook(db, bookId, liveDocs);
+  const title =
+    typeof (exported.meta as Record<string, unknown> | undefined)?.title === 'string' &&
+    String((exported.meta as Record<string, unknown>).title).trim()
+      ? String((exported.meta as Record<string, unknown>).title).trim()
+      : null;
+
+  const refs = collectPicRefs(exported);
+  const updated = await db.tx(async (tx) => {
+    const res = await tx.query<{ revision: number }>(
+      `update manuscripts
+       set doc = $2::jsonb,
+           title = coalesce($3, title),
+           revision = revision + 1,
+           updated_at = now()
+       where id = $1 and user_id = $4
+       returning revision`,
+      [row.manuscript_id, exportedJson, title, row.owner_id],
+    );
+    const rev = res.rows[0]?.revision;
+    if (rev !== undefined) {
+      // Only write picture refs that exist in the owner's picture store so mirror never fails on FK.
+      if (refs.length) {
+        const present = await tx.query<{ sha256: string }>(
+          'select sha256 from pictures where user_id = $1 and sha256 = any($2::text[])',
+          [row.owner_id, refs],
+        );
+        const validRefs = present.rows.map((p) => p.sha256);
+        await writePictureRefs(tx, row.manuscript_id, row.owner_id, validRefs);
+      } else {
+        await writePictureRefs(tx, row.manuscript_id, row.owner_id, []);
+      }
+    }
+    return rev;
+  });
+
+  if (updated === undefined) return null;
+  return { manuscriptId: row.manuscript_id, revision: updated, exportedJson };
+}
+
+/**
+ * Convert an owned shelf manuscript into an Agora circle once.
+ *
+ * Requires `expectedRevision` matching the shelf's current ETag/revision so a
+ * device must force-save its latest edits before starting the circle.
+ */
+export async function convertManuscriptToAgora(
+  db: Db,
+  manuscriptId: string,
+  ownerId: string,
+  expectedRevision: number,
+): Promise<ConversionResult> {
+  if (!Number.isInteger(expectedRevision) || expectedRevision < 1) {
+    throw new AgoraConversionError(
+      400,
+      'invalid_revision',
+      'A valid manuscript revision (If-Match ETag) is required before starting a circle.',
+    );
+  }
+
+  return db.tx(async (tx) => {
+    const existing = await tx.query<{ id: string }>(
+      'select id from agora_books where manuscript_id = $1',
+      [manuscriptId],
+    );
+    if (existing.rows[0]) {
+      throw new AgoraConversionError(
+        409,
+        'already_agora',
+        'This book is already in an Agora circle.',
+      );
+    }
+
+    const msRes = await tx.query<{ id: string; user_id: string; doc: unknown; revision: number }>(
+      'select id, user_id, doc, revision from manuscripts where id = $1 and user_id = $2',
+      [manuscriptId, ownerId],
+    );
+    const ms = msRes.rows[0];
+    if (!ms) {
+      throw new AgoraConversionError(404, 'not_found', 'Manuscript not found.');
+    }
+    if (ms.revision !== expectedRevision) {
+      throw new AgoraConversionError(
+        409,
+        'revision_mismatch',
+        'The shelf copy changed before the circle could start. Save your latest changes and try again.',
+        ms.revision,
+      );
+    }
+
+    const rawDoc = typeof ms.doc === 'string' ? (JSON.parse(ms.doc) as unknown) : ms.doc;
+    const hydrated = await hydrateDoc(tx, ownerId, rawDoc);
+    const imported = importBook(hydrated);
+    const spine = imported.ydoc;
+
+    const agoraBookId = randomUUID();
+    await tx.query(
+      `insert into agora_books (id, manuscript_id, owner_id, created_at)
+       values ($1, $2, $3, now())`,
+      [agoraBookId, manuscriptId, ownerId],
+    );
+    await tx.query(
+      `insert into agora_members (book_id, user_id, role, invited_by, added_at)
+       values ($1, $2, 'owner', $2, now())`,
+      [agoraBookId, ownerId],
+    );
+
+    const spineBytes = Y.encodeStateAsUpdate(spine);
+    await storeAgoraDocState(tx, agoraBookId, spineDocName(agoraBookId), spineBytes);
+
+    let sectionCount = 0;
+    for (const [secKey, body] of bodyEntries(spine)) {
+      const bodyBytes = Y.encodeStateAsUpdate(body);
+      await storeAgoraDocState(tx, agoraBookId, sectionDocName(agoraBookId, secKey), bodyBytes);
+      sectionCount++;
+    }
+
+    return {
+      agoraBookId,
+      manuscriptId,
+      revision: ms.revision,
+      sectionCount,
+    };
+  });
+}
+
+/** Debounced per-book store + mirror coordinator used by the Hocuspocus storage hooks. */
+export class DebouncedAgoraStore {
+  private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
+  private readonly pending = new Map<string, Promise<void>>();
+
+  constructor(
+    private readonly db: Db,
+    private readonly debounceMs: number,
+    private readonly getLiveDocs: (bookId: string) => ReadonlyMap<string, Y.Doc>,
+  ) {}
+
+  async storeNow(bookId: string, docName: string, state: Uint8Array): Promise<void> {
+    await storeAgoraDocState(this.db, bookId, docName, state);
+    await mirrorAgoraToManuscript(this.db, bookId, this.getLiveDocs(bookId));
+  }
+
+  scheduleStore(bookId: string, docName: string, state: Uint8Array): void {
+    const key = `${bookId}:${docName}`;
+    const prev = this.timers.get(key);
+    if (prev) clearTimeout(prev);
+    const timer = setTimeout(() => {
+      this.timers.delete(key);
+      const job = this.storeNow(bookId, docName, state).catch((err) => {
+        console.error('[agora] debounced store failed', { bookId, docName, err });
+      });
+      this.pending.set(key, job);
+      void job.finally(() => {
+        if (this.pending.get(key) === job) this.pending.delete(key);
+      });
+    }, this.debounceMs);
+    timer.unref?.();
+    this.timers.set(key, timer);
+  }
+
+  async flushAll(): Promise<void> {
+    for (const timer of this.timers.values()) clearTimeout(timer);
+    this.timers.clear();
+    await Promise.allSettled([...this.pending.values()]);
+  }
+}
