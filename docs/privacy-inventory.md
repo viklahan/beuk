@@ -181,7 +181,7 @@ docs/email-setup.md.
 | Backblaze B2 | the server, if off-site backups are configured | encrypted backup snapshots | §6 |
 | Alert webhook (e.g. Slack or Discord), only if ALERT_WEBHOOK_URL is set | the server, when a backup incident opens or closes, or on a test | the server's address (APP_BASE_URL), the time, the red backup check names and their scrubbed detail. No writer data | src/ops/alerts.ts |
 | An outside uptime monitor (not set up; V's choice) | the monitor, on a timer | it fetches /api/health or /api/status/public: no writer data in either | docs/uptime-monitoring.md |
-| CDN scripts | **none**: script-src is 'self' 'unsafe-inline'; the libraries are vendored under /assets/vendor/ | — | Caddyfile CSP comment + header; client/index.html:36-42 |
+| CDN scripts | **none**: script-src is 'self' 'unsafe-inline' 'wasm-unsafe-eval' (WebAssembly compile only, for on-device dictation's engine served from /studio/dictation-model/); the libraries are vendored under /assets/vendor/ | — | Caddyfile CSP comment + header; client/index.html:36-42 |
 
 ## 8b. "Download all my data"
 

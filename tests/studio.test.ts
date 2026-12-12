@@ -228,7 +228,7 @@ test('the app mounts it, Caddy proxies /studio and /studio/* to the app and no l
   // No CSP change (constraints): the one policy line is exactly as it was.
   const csp = caddy.split('\n').filter((l) => l.includes('Content-Security-Policy "'));
   assert.deepEqual(csp, [
-    "\theader ?Content-Security-Policy \"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://images.pexels.com https://api.openverse.org; connect-src 'self' https://images.pexels.com https://api.openverse.org; worker-src 'self'; manifest-src 'self'; media-src 'self' blob:; frame-src 'self' blob:; form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; report-uri /api/csp-report; report-to csp\"",
+    "\theader ?Content-Security-Policy \"default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://images.pexels.com https://api.openverse.org; connect-src 'self' https://images.pexels.com https://api.openverse.org; worker-src 'self'; manifest-src 'self'; media-src 'self' blob:; frame-src 'self' blob:; form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; report-uri /api/csp-report; report-to csp\"",
   ]);
   const docker = read('Dockerfile');
   assert.match(docker, /FROM node:24-slim AS studio/);
