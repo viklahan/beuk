@@ -204,3 +204,63 @@ describe('two tabs at once', () => {
     }
   });
 });
+
+/* Property run seed 2515359937, case 293: Write mode stored "… left. ngcj", Accept "… left. ngcj ". The last
+   paragraph's trailing space is kept in its `post` once the normaliser has tidied it (the property's Write side tidies
+   it before the join: its text() flushes). A join (Backspace at the paragraph's start) kept the first paragraph's
+   attrs and dropped the joined one's `post`, so Write mode lost the space; in Suggest mode the space was not in the
+   document yet at the join, and Accept kept it. The join now carries the last block's `post` to the block that ends
+   the chapter after it, in Write mode and so before Accept alike. */
+describe("the chapter's trailing whitespace survives a join (property seed 2515359937, case 293)", () => {
+  const T = 'Was a **old**.\n\nGrey we smiled was the **light** a left.';
+  const JOINED = 'Was a **old**.Grey we smiled was the **light** acou left. ngcj ';
+
+  it('Write mode: a join keeps the last paragraph\'s trailing space after the normaliser tidied it', async () => {
+    const w = mountChapter(T);
+    sel(w.ed, 49);
+    await type(w.ed, ' ngcj ');
+    expect(w.text()).toBe(T + ' ngcj '); // tidied: the space is the paragraph's post now
+    sel(w.ed, 13);
+    await key(w.ed, 'Backspace');
+    await tick();
+    expect(w.text()).toBe('Was a **old**.Grey we smiled was the **light** a left. ngcj ');
+  });
+
+  it('the case itself: Accept after the join gives what Write mode gives', async () => {
+    const w = mountChapter(T);
+    sel(w.ed, 49);
+    await type(w.ed, ' ngcj  ');
+    sel(w.ed, 43);
+    await type(w.ed, 'cou');
+    sel(w.ed, 59); // the end of " ngcj  ", moved on by "cou"
+    await key(w.ed, 'Backspace');
+    await tick();
+    expect(w.text()).toBe(T.replace(' a left.', ' acou left. ngcj '));
+    sel(w.ed, 13);
+    await key(w.ed, 'Backspace');
+    await tick();
+    await tick();
+    const want = w.text();
+    expect(want).toBe(JOINED);
+
+    const s = mountChapter(T);
+    s.setMode('suggest');
+    sel(s.ed, 49);
+    await type(s.ed, ' ngcj  ');
+    sel(s.ed, 43);
+    await type(s.ed, 'cou');
+    sel(s.ed, 49); // the words do not move in Suggest mode
+    await key(s.ed, 'Backspace');
+    await tick();
+    expect(s.text()).toBe(T);
+    s.setMode('write');
+    sel(s.ed, 13);
+    await key(s.ed, 'Backspace');
+    await tick();
+    await tick();
+    expect(acceptSuggestions(s.ed, s.spine, s.sec, null)).toEqual({ accepted: 2, detached: 0 });
+    await tick();
+    expect(s.text()).toBe(want);
+    expect(s.ed.state.doc.toJSON()).toEqual(w.ed.state.doc.toJSON());
+  });
+});
