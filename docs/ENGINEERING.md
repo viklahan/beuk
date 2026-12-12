@@ -867,8 +867,11 @@ into every chapter editor right after Collaboration in `createEditor.ts`) keeps 
 - **The rule: y-tiptap stays pinned exactly.** A candidate y-tiptap is taken only when `test/insert.test.ts`,
   `test/undo-storm.test.ts`, `test/undo-caret.test.ts`, the `caret-keeper*.test.ts` suites, the keystroke
   rescue's `test/rescue-core.test.ts`, `test/keystroke-rescue.test.ts`, `test/keystroke-rescue-controls.test.ts`,
-  `test/keystroke-rescue-hard.test.ts` and `test/keystroke-rescue-ui.test.tsx`, and
-  `E2E_ONLY=caret node e2e/book.mjs` are green on it, before merge. Watch yjs#810.
+  `test/keystroke-rescue-hard.test.ts` and `test/keystroke-rescue-ui.test.tsx`, the step writer's
+  `test/step-writer.test.ts`, `test/step-writer-probes.test.ts` and `test/step-writer-equivalence.test.ts` (the
+  writer wraps `_prosemirrorChanged` and relies on 3.0.10's `syncedDoc`, mapping semantics, one XmlText per text
+  run and `updateYFragment`'s equality pass), and `E2E_ONLY=caret node e2e/book.mjs` are green on it, before
+  merge. Watch yjs#810.
 - **Measured.** jsdom (`caret-keeper-hard.test.ts`): one server rewrite of a 63,130-character, 400-paragraph
   chapter, keeper 1.15–3.63 ms of a 10.54–27.54 ms `applyUpdate` (the test asserts under half); 200 keystrokes
   300 paragraphs away, 200 results, all `alive`, nothing searched, 2.22–11.73 ms in all; the same with B's caret in

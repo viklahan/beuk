@@ -9,6 +9,7 @@ import { placedSuggestions } from '../src/revision/plugin';
 import { cleanupChapters, key, mountChapter, tick, type } from './suggest-harness';
 import { undoManager } from '../src/editor/insert';
 import { stubLayout } from './caret-pair';
+import { stepWriterOn } from '../src/editor/stepWriter';
 
 /* Accept equivalence as a property (BEUK:suggest, review fix pass I2/m1, 2026-12-11). The design's promise: an edit
    made in Write mode gives exactly the chapter that the same edit made in Suggest mode and then accepted gives (as the
@@ -433,7 +434,13 @@ describe(`a sentence dragged inside its paragraph: Accept never lands on other w
 // BEUK_PROP_TWO_TAB_SEEDS, comma-separated, runs those seeds instead)
 const TWO_TAB_SEEDS = process.env.BEUK_PROP_TWO_TAB_SEEDS
   ? process.env.BEUK_PROP_TWO_TAB_SEEDS.split(',').map(Number)
-  : [1476046130, 7, 99, 31337, 1721821913, 1473296979, ...Array.from({ length: 4 }, () => (Math.random() * 2 ** 32) >>> 0)];
+  : [
+      1476046130, 7, 99, 31337, 1721821913, 1473296979,
+      // 954479277: the seed the shrunk repro in revision-suggest-anchors.test.ts came from; red on y-tiptap's diff path,
+      // so it runs where the step writer is on (always, once STEP_WRITER is on)
+      ...(stepWriterOn() ? [954479277] : []),
+      ...Array.from({ length: 4 }, () => (Math.random() * 2 ** 32) >>> 0),
+    ];
 const TWO_TAB_STEPS = Number(process.env.BEUK_PROP_TWO_TAB_STEPS ?? 30);
 const HEADS = ['Alpha', 'Bravo', 'Charlie', 'Delta'] as const;
 
