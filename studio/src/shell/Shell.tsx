@@ -484,8 +484,11 @@ export function Shell() {
       </main>
       {ops.menu}
       <TourHost
+        center={center}
+        setCenter={setCenter}
         onWrite={() => {
           // 1.0's tourAct("write"): the page, the Write tab on a phone, the caret in the chapter
+          setCenter('content');
           setMobile('center');
           setMstyle(false);
           const host = document.getElementById('manuscript') as (HTMLElement & { beukEditor?: { commands: { focus: () => unknown } } }) | null;

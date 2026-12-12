@@ -157,6 +157,30 @@ export function ImportHost() {
     const b = await live.current.replaceWith(doc, from, undefined, { quiet: true });
     return b ? b.ydoc : null;
   };
+  const pendingImportTour = useRef<{ title: string; chapters: number } | null>(null);
+  const wasReportOpen = useRef(false);
+  const importFallbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const emitImportTour = () => {
+    const info = pendingImportTour.current;
+    if (!info) return;
+    pendingImportTour.current = null;
+    if (importFallbackTimer.current) {
+      clearTimeout(importFallbackTimer.current);
+      importFallbackTimer.current = null;
+    }
+    window.dispatchEvent(new CustomEvent('beuk:first-import', { detail: info }));
+  };
+
+  importUi.onImported = (info) => {
+    pendingImportTour.current = info;
+    if (importFallbackTimer.current) clearTimeout(importFallbackTimer.current);
+    // If the Import Report does not open for this file, still offer the post-import tour once settled
+    importFallbackTimer.current = setTimeout(() => {
+      if (!back.current?.classList.contains('open')) emitImportTour();
+    }, 950);
+  };
+
   importUi.sampleArrived = (ydoc) => {
     const c = closureIfLoaded();
     let sig: string | null = null;
@@ -251,6 +275,22 @@ export function ImportHost() {
     }
     if (!importPending()) importWhenHere((cc) => cc.api.irSyncReopen());
   }, [ydoc]);
+
+  useEffect(() => {
+    if (wasReportOpen.current && !open && pendingImportTour.current) {
+      emitImportTour();
+    }
+    wasReportOpen.current = open;
+  }, [open]);
+
+  useEffect(() => {
+    return () => {
+      if (importFallbackTimer.current) {
+        clearTimeout(importFallbackTimer.current);
+        importFallbackTimer.current = null;
+      }
+    };
+  }, []);
 
   // a language change: 1.0's words again (irOnLangChange: the reopen button, and the report if it is open)
   const first = useRef(lang);
