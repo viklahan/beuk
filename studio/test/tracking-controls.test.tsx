@@ -55,8 +55,12 @@ afterEach(async () => {
 const backupFile = (book: unknown) =>
   new File([JSON.stringify({ format: 'beuk-backup', version: 1, exportedAt: '2026-10-31T00:00:00.000Z', book })], 'a.beuk-backup.json', { type: 'application/json' });
 
-async function openStudio(): Promise<MsHost> {
+/** `box`: Project Settings' "show the spacing controls" is on from the start (the selection bar's button needs it; the
+ *  popover tests turn it on themselves, through the dialog). */
+async function openStudio(box = false): Promise<MsHost> {
   const f = fixtures('real').find((x) => x.name === 'real/salt-road-standalone')!;
+  const book = structuredClone(f.book) as Record<string, unknown>;
+  if (box) book.meta = { ...((book.meta as Record<string, unknown> | undefined) ?? {}), kerningToolbar: true };
   render(
     <LocaleProvider initial="en">
       <App />
@@ -64,7 +68,7 @@ async function openStudio(): Promise<MsHost> {
   );
   await waitFor(() => expect(document.getElementById('btnOpenBackup')).not.toBeNull(), { timeout: 10_000 });
   await act(async () => {
-    fireEvent.change(document.querySelector('#btnOpenBackup + input')!, { target: { files: [backupFile(structuredClone(f.book))] } });
+    fireEvent.change(document.querySelector('#btnOpenBackup + input')!, { target: { files: [backupFile(book)] } });
   });
   await waitFor(() => expect(document.querySelector('#manuscript .ms-editor')).not.toBeNull(), { timeout: 20_000 });
   const host = document.getElementById('manuscript') as MsHost;
@@ -104,7 +108,7 @@ describe('the steps offered are the ones the renderer draws, with its values', (
 
 describe('letter spacing from the selection bar', () => {
   it('a Spacing button with its tooltip opens the five steps and Clear; a step spaces the selected words, Clear takes it away', async () => {
-    const host = await openStudio();
+    const host = await openStudio(true);
     const { word, text, s, e } = await selectFirstWord(host);
     await waitFor(() => expect(document.getElementById('selectionToolbar')).not.toBeNull());
     const btn = document.getElementById('selBtnSpacing')!;
@@ -147,7 +151,7 @@ describe('letter spacing from the selection bar', () => {
   }, 60_000);
 
   it('from the keyboard: Enter opens the menu on its first step, the arrows walk it, Escape closes it and gives Spacing the focus', async () => {
-    const host = await openStudio();
+    const host = await openStudio(true);
     await selectFirstWord(host);
     await waitFor(() => expect(document.getElementById('selectionToolbar')).not.toBeNull());
     const btn = document.getElementById('selBtnSpacing')!;

@@ -10,7 +10,7 @@ import { useToast } from '../shell/Toasts';
 import { setTracking, trackingInfo, type TrackingInfo } from './tracking';
 import { TRACKING_LABEL, emText, refusalKey, trackingTitle } from './trackingUi';
 
-/* Writer's toolbar Kerning control: shown when Project Settings enables meta.kerningToolbar. Reads and writes the
+/* Writer's toolbar Spacing control (labelled Kerning until 2026-12-12; the id stays btnKerning): shown when Project Settings enables meta.kerningToolbar. Reads and writes the
    book's theme.kerning ("on" | "off", matching BEUK:finetune in the Style tab, EPUB, print and preview) so the writer
    can toggle optical kerning directly from the writing toolbar and see the pair-spacing change live on the page.
 
@@ -52,10 +52,12 @@ export type KerningState = {
   titleTracking: HeadingTracking;
   /** The book's heading face, for the specimen ('' when none is set). */
   headFont: string;
+  /** Neither book-wide key is written (what Reset to default leaves): the Reset button is off. */
+  spacingDefault: boolean;
 };
 
 function readKerningState(ydoc: Y.Doc | null): KerningState {
-  if (!ydoc) return { toolbarOn: false, kerning: 'on', titleTracking: 'standard', headFont: '' };
+  if (!ydoc) return { toolbarOn: false, kerning: 'on', titleTracking: 'standard', headFont: '', spacingDefault: true };
   const meta = getMetaValue(ydoc, 'meta') as { kerningToolbar?: unknown } | undefined;
   const theme = getMetaValue(ydoc, 'theme') as { kerning?: unknown; titleTracking?: unknown; headFont?: unknown } | undefined;
   return {
@@ -63,11 +65,12 @@ function readKerningState(ydoc: Y.Doc | null): KerningState {
     kerning: theme?.kerning === 'off' ? 'off' : 'on',
     titleTracking: isHeadingStep(theme?.titleTracking) ? theme.titleTracking : 'standard',
     headFont: typeof theme?.headFont === 'string' ? theme.headFont : '',
+    spacingDefault: !theme || (!Object.hasOwn(theme, 'kerning') && !Object.hasOwn(theme, 'titleTracking')),
   };
 }
 
 const sameState = (a: KerningState, b: KerningState): boolean =>
-  a.toolbarOn === b.toolbarOn && a.kerning === b.kerning && a.titleTracking === b.titleTracking && a.headFont === b.headFont;
+  a.toolbarOn === b.toolbarOn && a.kerning === b.kerning && a.titleTracking === b.titleTracking && a.headFont === b.headFont && a.spacingDefault === b.spacingDefault;
 
 export function useKerningState(ydoc: Y.Doc | null): KerningState {
   const [state, setState] = useState<KerningState>(() => readKerningState(ydoc));
@@ -109,6 +112,28 @@ export function setBookTitleTracking(ydoc: Y.Doc, value: HeadingTracking): void 
   const next: Record<string, unknown> = { ...cur };
   if (want === undefined) delete next.titleTracking;
   else next.titleTracking = want;
+  ydoc.transact(() => {
+    setMeta(ydoc, 'theme', next as never);
+    setMeta(ydoc, 'activePreset', null as never);
+  }, 'kerning-toolbar');
+}
+
+/** Both of this popover's book-wide settings are at their defaults (kerning on, headings Standard). */
+export function spacingIsDefault(ydoc: Y.Doc): boolean {
+  const cur = (getMetaValue(ydoc, 'theme') as Record<string, unknown> | undefined) ?? {};
+  return !Object.hasOwn(cur, 'kerning') && !Object.hasOwn(cur, 'titleTracking');
+}
+
+/** Reset to default (V, 2026-12-12): ONLY the two book-wide settings this popover owns, theme.kerning and
+ *  theme.titleTracking, go back to what a theme without them means ("on", "standard": the keys removed). No other theme
+ *  key, no Fine-tune step, no {trk:} spacing in the text. One transaction, one undo step, as the setters; and
+ *  activePreset goes off for the same reason theirs does (the theme is no longer the preset's as it was chosen). */
+export function resetBookSpacing(ydoc: Y.Doc): void {
+  if (spacingIsDefault(ydoc)) return;
+  const cur = (getMetaValue(ydoc, 'theme') as Record<string, unknown> | undefined) ?? {};
+  const next: Record<string, unknown> = { ...cur };
+  delete next.kerning;
+  delete next.titleTracking;
   ydoc.transact(() => {
     setMeta(ydoc, 'theme', next as never);
     setMeta(ydoc, 'activePreset', null as never);
@@ -169,7 +194,7 @@ type Props = {
 export function KerningButton({ ydoc, editor = null, sectionMap = null }: Props) {
   const { t, lang } = useLocale();
   const toast = useToast();
-  const { toolbarOn, kerning, titleTracking, headFont } = useKerningState(ydoc);
+  const { toolbarOn, kerning, titleTracking, headFont, spacingDefault } = useKerningState(ydoc);
   const title = useSectionTitle(sectionMap);
   const [open, setOpen] = useState(false);
   const sel = useSelectionTracking(editor, open);
@@ -246,7 +271,7 @@ export function KerningButton({ ydoc, editor = null, sectionMap = null }: Props)
         onClick={() => setOpen((o) => !o)}
       >
         <Icon name="Type" />
-        <span className="tl">{t('type.kerning')}</span>
+        <span className="tl">{t('next.kerning.btn')}</span>
       </button>
       {open && (
         <div
@@ -346,6 +371,20 @@ export function KerningButton({ ydoc, editor = null, sectionMap = null }: Props)
                 </button>
               ))}
             </div>
+          </div>
+
+          <div className="kn-sec">
+            <button
+              type="button"
+              className="kn-tile"
+              id="knReset"
+              data-kn-reset
+              title={t('next.kerning.resetTitle')}
+              disabled={spacingDefault}
+              onClick={() => resetBookSpacing(ydoc)}
+            >
+              {t('next.kerning.reset')}
+            </button>
           </div>
 
           <div className="kn-sec">

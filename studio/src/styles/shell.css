@@ -312,8 +312,14 @@ body.zen .pane-fold { display: none; }
 .ms-editor p { margin: 0 0 .9em; }
 .ms-editor .ms-fndef::before { content: "[" attr(data-caret) attr(data-n) "]: "; color: var(--muted); }
 .ms-editor .ms-fnref { color: var(--accent); }
-/* BEUK:breaksshown — the mark of a line break the writer made (Shift+Enter): the backslash, shown dimmed; the page shows the break and no backslash */
-.ms-editor .ms-brmark { color: var(--muted); opacity: .6; }
+/* BEUK:breaksshown — the mark of a line break the writer made (Shift+Enter): the backslash stays in the text, so every
+   surface keeps the break, and is drawn at no width here, as the page shows the break and no backslash (behaviour.ts
+   steps the caret, Backspace and Delete over the mark and its new line as one) */
+.ms-editor .ms-brmark {
+  display: inline-block; width: 0; overflow: hidden;
+  font-size: 0; line-height: 0; color: transparent; vertical-align: top;
+  user-select: none; pointer-events: none;
+}
 .ms-editor .ms-scene { text-align: center; color: var(--muted); margin: 0 0 .9em; letter-spacing: .3em; }
 .ms-editor .ms-image { margin: 0 0 .9em; padding: 10px 12px; border: 1px dashed var(--line-2); border-radius: 8px; color: var(--muted); font-size: .8em; }
 .ms-editor .ms-image figcaption { font-style: italic; }
@@ -326,6 +332,14 @@ body.zen .pane-fold { display: none; }
 .ms-editor .ms-raw {
   margin: 0 0 .9em; padding: 8px 10px; background: var(--panel-3); border-radius: 6px;
   font-family: var(--mono-font); font-size: .72em; line-height: 1.5; white-space: pre-wrap;
+}
+/* BEUK:writernote — a "::: note" block (the Workshop's illustration brief): the writer's note, never in the book. Drawn
+   as a note, set apart from the book's text: a dashed accent frame and, above its source, the label the editor sets
+   in the writer's language (data-note, editor/writerNote.ts; drawn by the stylesheet, so no word of it is in the text) */
+.ms-editor .ms-raw.ms-note { background: var(--accent-soft); border: 1px dashed var(--accent); }
+.ms-editor .ms-raw.ms-note[data-note]:not([data-note=""])::before {
+  content: attr(data-note); display: block; margin-bottom: 4px;
+  font-family: var(--ui-font, inherit); font-size: .95em; font-weight: 600; color: var(--muted); white-space: normal;
 }
 /* wave 2a (B6): headings, quotes and lists as 1.0's preview sets them, quietly */
 .ms-editor .ms-heading { margin: .4em 0 .9em; font-size: 1.15em; font-weight: 600; }

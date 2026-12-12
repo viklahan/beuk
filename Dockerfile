@@ -1,7 +1,10 @@
 # Beuk SaaS app — Node + TypeScript (Express), compiled to dist/.
 FROM node:24-slim AS build
 WORKDIR /app
-COPY package.json package-lock.json ./
+# yjs is vendor/yjs (13.6.33 + yjs#810, vendor/yjs/README.md), a file: dependency npm ci installs as a copy
+# (.npmrc install-links=true; without it npm ci refuses the lockfile): both must be here before npm ci.
+COPY package.json package-lock.json .npmrc ./
+COPY vendor/yjs ./vendor/yjs
 RUN npm ci
 COPY tsconfig.json ./
 COPY src ./src
@@ -18,7 +21,9 @@ RUN npm run build
 # client/next/.
 FROM node:24-slim AS studio
 WORKDIR /app
-COPY studio/package.json studio/package-lock.json ./studio/
+# studio/package.json's yjs is file:../vendor/yjs, installed as a copy (studio/.npmrc install-links=true)
+COPY studio/package.json studio/package-lock.json studio/.npmrc ./studio/
+COPY vendor/yjs ./vendor/yjs
 RUN cd studio && npm ci
 COPY studio ./studio
 COPY client/index.html ./client/index.html
@@ -72,7 +77,9 @@ RUN apt-get update \
 FROM node:24-slim AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
-COPY package.json package-lock.json ./
+# yjs from vendor/yjs, as in the build stage
+COPY package.json package-lock.json .npmrc ./
+COPY vendor/yjs ./vendor/yjs
 RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
 # SQL migrations are read from disk at boot.

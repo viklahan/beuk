@@ -4,6 +4,77 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-12 — Changed: the spacing controls are one set, called Spacing, with a Reset
+
+The button on the writing toolbar that said "Kerning" now says "Spacing", because its popover sets more than kerning:
+the book's kerning, the chapter headings' spacing, and letter spacing on the words you have selected. The popover has
+a new "Reset to default" button: it puts the book's kerning back to On and the chapter headings back to Standard, and
+nothing else. Your other theme choices, Fine-tune's title size, and the spacing you gave to chosen words stay exactly as
+they are (that spacing has its own Clear). It is one Undo step, and it is greyed out while both are already at their
+defaults. The "A↔V" button on the selection bar, the one that spaces the words you have selected, used to appear on
+every selection; it now follows the same Project Settings box as the toolbar button, whose label says so ("Show the
+spacing controls on the toolbar and the selection bar"). Spacing already in your book is never touched by the box: it
+still shows and exports, and when you select words that carry spacing the button appears even with the box off, so you
+can clear it. The new interface words are English with unsigned drafts in the other 14 languages.
+
+## 2026-12-12 — Fixed: the small "Chapter One" line and Aris's proposals read clearly
+
+Fixed: the small line above a chapter title ("Chapter One"), and the small "Part" and "Book" lines, are set small and
+a little faded, and in some accent colours they were faint on the page: Seaglass, and any pale colour you chose, fell
+under the 4.5 to 1 that small type needs. These three lines now wear a shade of your accent made just dark enough on
+a white page or your page tint (just light enough on the phone preview and in Candlelight), in the preview, the
+EPUB, the standalone HTML and print. Your accent is untouched: titles, the drop cap, rules and ornaments keep
+exactly the colour you chose, and an accent that was already clear is not changed at all. Also: the text Aris
+proposes in the editor was drawn in a faded accent (3.91 to 1 on Paper); it is now the full accent, in italic so it
+still reads as a proposal. No interface words change.
+
+## 2026-12-11 — Fixed: Undo could leave words behind after moved text
+
+Fixed: Undo could leave words behind after you had moved text. Drag a few words to another place in a paragraph,
+join that paragraph to the one before it with Backspace, undo the join, then change something inside the moved
+words; undoing back from there could leave a stray copy of the moved words in the sentence, "Smiled road wasd road
+wasmi grey." where "Smiled road was grey." was written, and that text was saved. Now undoing those steps gives your
+words back as they were, and that is what is saved. The fix is in the shared-editing
+library the studio's editor is built on.
+
+## 2026-12-11 — Fixed: the Workshop asks before it replaces a chapter's epigraph, and can undo it
+
+Fixed: in the Workshop, "Attach to current chapter" on a chapter that already had a different epigraph replaced it
+without a word, and neither attaching nor "Remove chapter epigraph" could be undone. Now replacing one asks first,
+showing the epigraph there and the one coming; Cancel changes nothing. Every attach, replace and remove saves a
+snapshot in History first ("Before changing a chapter’s epigraph") and the message after it offers Undo. Undo puts
+the previous epigraph back only while the chapter still holds what the Workshop wrote; if it has changed since, Undo
+leaves it alone and says so, and the snapshot in History still holds the book as it was. Attaching the epigraph a
+chapter already has changes nothing. The new interface words are English with unsigned drafts in the other 14
+languages.
+
+## 2026-12-11 — Fixed: an illustration brief stays out of the book
+
+Fixed: "Insert brief in chapter" in the Workshop puts an illustration brief (its title, the prompt and the alt text)
+into the chapter as a note, but the book printed it as part of the chapter: in the preview, the print interior, the
+EPUB and Word. A note in a chapter is now yours alone. You still see it on the desk, drawn as a note with a label
+that says it never goes into the book. No book output carries any of it: the preview, print, the EPUB (the studio's
+and the server's), Word, the standalone HTML, the Markdown export, and a beta reader's share. Around it, the
+chapter is set exactly as it is without the note. The note stays in the chapter's text, so your book file, backups
+and History keep it. Other blocks, a letter or a text-message conversation, are set as before.
+
+## 2026-12-11 — Fixed: the Outline and Notebook say where their notes go
+
+Fixed: the Outline, its custom fields, the Notebook and the scene cards said their notes were "never exported". Since
+the Outline export and the Project archive came in, that was no longer true. They now say what is: these notes never
+go into the book (its EPUB, print or Word files) and are never counted as words; they leave Beuk only in the Outline
+export, the Project archive and backups. The Notebook names only the Project archive and backups, because the Outline
+export does not carry Notebook notes. Nothing about what is exported changed, only the words that describe it. The
+course lessons and the features page that repeated the old line say the same now.
+
+## 2026-12-11 — Fixed: comments and suggestions now travel with the shelf copy
+
+Fixed: the copy of a book saved to your shelf left out the Revision Studio's comments, their replies and the
+suggestions on each chapter. Opening that copy on another device showed none of them, and on the same device, taking
+the shelf's newer copy replaced the book with chapters that had lost them. The shelf copy now carries every chapter's
+comments, replies and suggestions exactly as the book holds them, and opening it brings them back. A book with none
+saves exactly as before.
+
 ## 2026-12-11 — Suggest mode rebuilt (still switched off)
 
 Suggest mode, held back on 2026-12-10, is rebuilt. It is still switched off: nothing a writer sees changes
@@ -54,7 +125,7 @@ leaves the cursor in the page. The words read in their own direction in a right-
 Restoring one chapter from History brings back its suggestions too, as it now does its comments.
 
 Reject all's question is a new interface string, in all 15 languages; the 14 translations wait for V's sign-off
-(section 55).
+(section 62).
 
 ## 2026-12-11 — Fixed: a chapter restored from History keeps its comments
 

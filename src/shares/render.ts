@@ -278,13 +278,65 @@ interface RawSection {
   scenes: Array<{ at: number; imageId: string; alt: string; caption: string }>;
 }
 
+/* BEUK:writernote (V, 2026-12-11) — "::: note": a note the writer keeps in the chapter's text (the Workshop's
+   illustration brief). The book file keeps it; no book output carries it, and the reading copy is one (the studio's
+   own rule: client/index.html, dropWriterNotes). A container line is "::: kind" (an argument may follow) and a close
+   is ":::" alone (the studio's CONTAINER_OPEN_RE and CONTAINER_CLOSE_RE); a note runs to its close, to the next
+   opener (read as usual) or to the end of the section. Its lines are marked here and left out after the text is split
+   into blocks, so every other block keeps its index in the stored text (data-p, where a reader's comment is
+   anchored). */
+const CONTAINER_OPEN_RE = /^[ \t]*:::[ \t]+([A-Za-z][A-Za-z0-9-]*)(?:[ \t]+(.*?))?[ \t]*$/;
+const CONTAINER_CLOSE_RE = /^[ \t]*:::[ \t]*$/;
+const NOTE_LINE = '\u0000';
+function markWriterNotes(text: string): string {
+  if (!text.includes(':::')) return text;
+  let inNote = false;
+  return text
+    .split('\n')
+    .map((l) => {
+      const om = CONTAINER_OPEN_RE.exec(l);
+      if (om) {
+        inNote = om[1]!.toLowerCase() === 'note';
+        return inNote ? NOTE_LINE + l : l;
+      }
+      if (!inNote) return l;
+      if (CONTAINER_CLOSE_RE.test(l)) inNote = false;
+      return NOTE_LINE + l;
+    })
+    .join('\n');
+}
+/** A block's runs of lines outside any note (none when the whole block is a note's). */
+function outsideNotes(block: string): string[] {
+  if (!block.includes(NOTE_LINE)) return [block];
+  const runs: string[] = [];
+  let cur: string[] = [];
+  for (const l of block.split('\n')) {
+    if (!l.startsWith(NOTE_LINE)) {
+      cur.push(l);
+      continue;
+    }
+    if (cur.length) runs.push(cur.join('\n').trim());
+    cur = [];
+  }
+  if (cur.length) runs.push(cur.join('\n').trim());
+  return runs.filter(Boolean);
+}
+
 function sectionBody(sec: RawSection, index: number, ctx: RenderCtx, shown: string): string {
-  const text = tidy(shown);
+  const text = markWriterNotes(tidy(shown));
   if (!text) return '';
-  const blocks = text.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+  // each piece with its block's index in the stored text (data-p); a block a note shares with words is split around it
+  const pieces: Array<[string, number]> = [];
+  text
+    .split(/\n\s*\n/)
+    .map((b) => b.trim())
+    .filter(Boolean)
+    .forEach((b, p) => {
+      for (const run of outsideNotes(b)) pieces.push([run, p]);
+    });
   const prefix = `s${index}-`;
   const defined = new Set<string>();
-  for (const b of blocks) {
+  for (const [b] of pieces) {
     const dm = NOTE_DEF_RE.exec(b);
     if (dm) defined.add(noteLabelOf(dm[1]));
   }
@@ -292,7 +344,7 @@ function sectionBody(sec: RawSection, index: number, ctx: RenderCtx, shown: stri
   const endnotes: Array<{ n: string; text: string; p: number }> = [];
   const out: string[] = [];
   let breakIdx = 0;
-  blocks.forEach((block, p) => {
+  pieces.forEach(([block, p]) => {
     if (/^(\*\*\*|❦|⁂)$/.test(block)) {
       const sc = sec.scenes.find((e) => e.at === breakIdx);
       breakIdx++;

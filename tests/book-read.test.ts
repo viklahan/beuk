@@ -297,10 +297,10 @@ test('read: section.plateFit is kept when fill or whole, dropped with a bad-enum
 });
 
 /* BEUK:poemmode — Poem Mode is two optional fields on a section: mode ("verse" for a poem; absent reads as prose)
-   and verseAlign ("left"; absent reads as centred). Each is kept only as that one value; anything else is dropped,
+   and verseAlign ("left" or "right"; absent reads as centred). Each is kept only as that one value; anything else is dropped,
    and a book without them is read untouched (an old book is prose, and gains no key). The text is never a party
    to either. */
-test('read: section.mode is kept only as "verse" and section.verseAlign only as "left"; anything else is dropped with a bad-enum warning; neither is ever added', () => {
+test('read: section.mode is kept only as "verse" and section.verseAlign only as "left" or "right"; anything else is dropped with a bad-enum warning; neither is ever added', () => {
   const b = real();
   assert.ok(b.sections.length >= 6);
   assert.ok(b.sections.every((x: Record<string, unknown>) => !('mode' in x) && !('verseAlign' in x)), 'the stored fixture predates the fields');
@@ -311,7 +311,7 @@ test('read: section.mode is kept only as "verse" and section.verseAlign only as 
   b.sections[2].mode = 'prose';
   b.sections[2].verseAlign = 'center';
   b.sections[3].mode = 'poem';
-  b.sections[3].verseAlign = 'right';
+  b.sections[3].verseAlign = 'justify';
   b.sections[4].mode = true;
   b.sections[4].verseAlign = null;
   b.sections[5].verseAlign = 'left'; // remembered on a chapter that is prose now: kept
@@ -328,11 +328,17 @@ test('read: section.mode is kept only as "verse" and section.verseAlign only as 
     assert.ok(r.warnings.some((w) => w.code === 'bad-enum' && w.path === `sections[${i}].verseAlign`), `sections[${i}].verseAlign`);
   }
   assert.deepEqual(r.preserved.find((p) => p.path === 'sections[2].mode'), { path: 'sections[2].mode', raw: 'prose', used: undefined });
-  assert.deepEqual(r.preserved.find((p) => p.path === 'sections[3].verseAlign'), { path: 'sections[3].verseAlign', raw: 'right', used: undefined });
+  assert.deepEqual(r.preserved.find((p) => p.path === 'sections[3].verseAlign'), { path: 'sections[3].verseAlign', raw: 'justify', used: undefined });
   assert.equal('mode' in sec(5), false);
   assert.equal(sec(5).verseAlign, 'left');
   assert.deepEqual(r.book.sections.map((x) => x.content), contents, 'the text of every section is untouched');
   assert.ok(!r.warnings.some((w) => /^sections\[[015]\]\.(mode|verseAlign)$/.test(w.path)), 'the kept values raise nothing');
+  const r2b = real();
+  r2b.sections[0].mode = 'verse';
+  r2b.sections[0].verseAlign = 'right'; // Poem Mode, second round: the right edge is kept
+  const r2 = readBook(r2b);
+  assert.equal((r2.book.sections[0] as Record<string, unknown>).verseAlign, 'right');
+  assert.ok(!r2.warnings.some((w) => w.path === 'sections[0].verseAlign'), 'right raises nothing');
   const untouched = readBook(real());
   assert.ok(untouched.book.sections.every((x) => !('mode' in x) && !('verseAlign' in x)), 'a book without the fields gains none: it reads as prose');
 });

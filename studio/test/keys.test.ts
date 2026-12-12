@@ -87,19 +87,23 @@ const TRACKING_SAME_AS_ENGLISH = new Set([
   ...['es', 'de', 'it', 'pt', 'nl', 'pl', 'tr'].map((c) => c + ' next.kerning.specimenReadout'),
   ...['de', 'it', 'nl'].map((c) => c + ' next.kerning.stepDisplay'),
 ]);
+/** The 3 new keys of the spacing controls (2026-12-12): the toolbar button's label, Reset to default and its tooltip;
+ *  listed for V's sign-off in docs/strings-pending-signoff.md section 59 (spacing-strings.test.ts). */
+const SPACING_1212_KEYS = ['next.kerning.btn', 'next.kerning.reset', 'next.kerning.resetTitle'] as const;
 const PACKS = path.join(import.meta.dirname, '..', 'src', 'generated', 'packs');
 const pack = (code: string): Record<string, string> => JSON.parse(readFileSync(path.join(PACKS, `${code}.json`), 'utf8'));
 const holes = (s: string): string[] => [...s.matchAll(/\{[A-Za-z]+\}/g)].map((m) => m[0]).sort();
 
 describe('the next.* keys are in the catalog (step 6)', () => {
-  it('there are 22, plus the 15 Agora 0B added, plus the 19 of 2026-12-09, plus the 80 of the revision studio and the 23 of its split pass (2026-12-10: tips, the Delete toast, two lines for the held mode) and 1 of the Suggest rework (2026-12-11: next.rev.rejectAllConfirm, Reject all asks first; unsigned, sign-off section 55), plus the 17 of letter spacing (2026-12-10), and en.json has exactly them under next.', () => {
+  it('there are 22, plus the 15 Agora 0B added, plus the 19 of 2026-12-09, plus the 80 of the revision studio and the 23 of its split pass (2026-12-10: tips, the Delete toast, two lines for the held mode) and 1 of the Suggest rework (2026-12-11: next.rev.rejectAllConfirm, Reject all asks first; unsigned, sign-off section 62), plus the 17 of letter spacing (2026-12-10), and en.json has exactly them under next.', () => {
     expect(NEXT_KEYS.length).toBe(22);
     expect(AGORA_0B_KEYS.length).toBe(15);
     expect(DROP_1209_KEYS.length).toBe(19);
     expect(REVISION_KEYS.length).toBe(104);
     expect(TRACKING_1210_KEYS.length).toBe(17);
+    expect(SPACING_1212_KEYS.length).toBe(3);
     expect(REVISION_KEYS.every((k) => k.startsWith('next.rev.') || k === 'next.selBar.aria')).toBe(true);
-    expect(Object.keys(en).filter((k) => k.startsWith('next.')).sort()).toEqual([...NEXT_KEYS, ...AGORA_0B_KEYS, ...DROP_1209_KEYS, ...REVISION_KEYS, ...TRACKING_1210_KEYS].sort());
+    expect(Object.keys(en).filter((k) => k.startsWith('next.')).sort()).toEqual([...NEXT_KEYS, ...AGORA_0B_KEYS, ...DROP_1209_KEYS, ...REVISION_KEYS, ...TRACKING_1210_KEYS, ...SPACING_1212_KEYS].sort());
   });
   it('letter spacing\'s 17: every interface language has each, as non-empty text with the English placeholders, its own text but where named', () => {
     const e = pack('en');

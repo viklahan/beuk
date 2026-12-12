@@ -124,7 +124,9 @@ function ydoc(): Y.Doc {
 const stored = (): Rec => exportBook(ydoc());
 const section = (id: string): Rec => (stored().sections as Rec[]).find((s) => s.id === id)!;
 const P = () => document.getElementById('btnPoemMode') as HTMLButtonElement | null;
-const choice = (a: 'center' | 'left') => document.querySelector<HTMLButtonElement>(`#segPoemAlign [data-poem-align="${a}"]`);
+const choice = (a: 'center' | 'left' | 'right') => document.querySelector<HTMLButtonElement>(`#segPoemAlign [data-poem-align="${a}"]`);
+const gapChoice = (g: 'tight' | 'normal' | 'airy') => document.querySelector<HTMLButtonElement>(`#segPoemGap [data-poem-gap="${g}"]`);
+const bgChoice = (b: string) => document.querySelector<HTMLButtonElement>(`#segPoemBg [data-poem-bg="${b}"]`);
 const click = async (el: Element) => {
   await act(async () => {
     fireEvent.click(el);
@@ -195,9 +197,10 @@ describe('the strip: the label and Centred / Left', () => {
     const seg = document.getElementById('segPoemAlign')!;
     expect(seg.getAttribute('role')).toBe('group');
     expect(seg.getAttribute('aria-label')).toBe(E['poem.alignAria']);
-    expect([...seg.querySelectorAll('button')].map((b) => b.textContent)).toEqual([E['creator.alignCenter'], E['creator.alignLeft']]);
+    expect([...seg.querySelectorAll('button')].map((b) => b.textContent)).toEqual([E['creator.alignCenter'], E['creator.alignLeft'], E['creator.alignRight']]);
     expect(choice('center')!.getAttribute('aria-pressed')).toBe('true');
     expect(choice('left')!.getAttribute('aria-pressed')).toBe('false');
+    expect(choice('right')!.getAttribute('aria-pressed')).toBe('false');
     // the strip comes after the toolbar and before the page: the next stops after the toolbar's own
     const order = [...document.querySelectorAll('#insertToolbar, #poemStrip, #manuscript')].map((x) => x.id);
     expect(order).toEqual(['insertToolbar', 'poemStrip', 'manuscript']);
@@ -210,9 +213,49 @@ describe('the strip: the label and Centred / Left', () => {
     expect(page().className).toBe('ms-page ms-editing ms-poem ms-poem-left');
     expect(section('s1').content).toBe(POEM);
 
+    await click(choice('right')!);
+    expect(section('s1').verseAlign).toBe('right');
+    expect(choice('right')!.getAttribute('aria-pressed')).toBe('true');
+    expect(page().className).toBe('ms-page ms-editing ms-poem ms-poem-right');
+    expect(section('s1').content).toBe(POEM);
+
     await click(choice('center')!);
     expect('verseAlign' in section('s1')).toBe(false);
     expect(page().className).toBe('ms-page ms-editing ms-poem ms-poem-center');
+
+    // Stanza spacing, keep-together, and archival light page backgrounds
+    await click(gapChoice('airy')!);
+    expect(section('s1').stanzaGap).toBe('airy');
+    expect(page().classList.contains('ms-poem-gap-airy')).toBe(true);
+    await click(gapChoice('normal')!);
+    expect('stanzaGap' in section('s1')).toBe(false);
+
+    const keepBtn = document.getElementById('btnPoemKeep') as HTMLButtonElement;
+    expect(keepBtn.getAttribute('aria-pressed')).toBe('true');
+    await click(keepBtn);
+    expect(section('s1').stanzaKeep).toBe(false);
+    expect(keepBtn.getAttribute('aria-pressed')).toBe('false');
+    await click(keepBtn);
+    expect('stanzaKeep' in section('s1')).toBe(false);
+
+    await click(bgChoice('parchment')!);
+    expect(section('s1').poemBg).toBe('parchment');
+    expect(page().classList.contains('ms-poem-bg')).toBe(true);
+    expect(page().classList.contains('ms-poem-bg-parchment')).toBe(true);
+    await click(bgChoice('linen')!);
+    expect(section('s1').poemBg).toBe('linen');
+    expect(page().classList.contains('ms-poem-bg-linen')).toBe(true);
+    await click(bgChoice('')!);
+    expect('poemBg' in section('s1')).toBe(false);
+    expect(page().classList.contains('ms-poem-bg')).toBe(false);
+
+    // no typeface picker: per-poem fonts are out of scope (work order section 4)
+    expect(document.getElementById('segPoemFont')).toBeNull();
+
+    // Live cadence readout shows line & stanza counts
+    const cadence = document.getElementById('poemCadence')!;
+    expect(cadence.textContent).toContain('4 lines');
+    expect(cadence.textContent).toContain('2 stanzas');
 
     await click(choice('left')!);
     await click(P()!); // off: the mode goes, the choice stays
@@ -288,19 +331,30 @@ describe('what a poem does not take', () => {
     expect(document.getElementById('tglSmallCaps')!.getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('the Verse tool is off in a poem (it says why) and does nothing there; it works again in prose', async () => {
+  it('prose-only tools (Verse, Lists, Blockquote, Blocks, Suggest Mode, Auto-Format) are hidden in Poem Mode and restored in prose', async () => {
     await openStudio(BOOK());
     await openSection(0);
-    const verse = () => document.querySelector<HTMLButtonElement>('#insertToolbar [data-insert="verse"]')!;
-    expect(verse().getAttribute('aria-disabled')).toBeNull();
+    const q = (sel: string) => document.querySelector<HTMLElement>(sel);
+    expect(q('#insertToolbar [data-insert="verse"]')).not.toBeNull();
+    expect(q('#insertToolbar [data-insert="blockquote"]')).not.toBeNull();
+    expect(q('#insertToolbar [data-insert="ul"]')).not.toBeNull();
+    // (Suggest mode is held back on main, SUGGEST_MODE_AVAILABLE in src/revision/state.ts: its button is not drawn in prose
+    // either, so only its absence in a poem is checked)
+    expect(q('#insertToolbar #btnBeautify')).not.toBeNull();
     await click(P()!);
-    expect(verse().getAttribute('aria-disabled')).toBe('true');
-    expect(verse().getAttribute('title')).toBe(E['tool.verseInPoem']);
-    await click(verse());
+    expect(q('#insertToolbar [data-insert="verse"]')).toBeNull();
+    expect(q('#insertToolbar [data-insert="blockquote"]')).toBeNull();
+    expect(q('#insertToolbar [data-insert="ul"]')).toBeNull();
+    expect(q('#insertToolbar .tool-group[data-tg="blocks"]')).toBeNull();
+    expect(q('#insertToolbar #btnSuggestMode')).toBeNull();
+    expect(q('#insertToolbar #btnBeautify')).toBeNull();
+    // Poetry essentials stay available
+    expect(q('#insertToolbar [data-insert="bold"]')).not.toBeNull();
+    expect(q('#insertToolbar [data-insert="italic"]')).not.toBeNull();
     expect(section('s1').content).toBe(POEM);
     await click(P()!);
-    expect(verse().getAttribute('aria-disabled')).toBeNull();
-    expect(verse().getAttribute('title')).toBe(E['tool.verseTitle']);
+    expect(q('#insertToolbar [data-insert="verse"]')).not.toBeNull();
+    expect(q('#insertToolbar #btnBeautify')).not.toBeNull();
   });
 });
 
@@ -414,13 +468,29 @@ describe('typing in a poem', () => {
     expect(read(ed, frag)).toBe('First line\nsecond line\nthird line\n\nA new stanza');
     expect(read(ed, frag)).not.toContain(BS);
 
-    // the same keys in prose: Shift-Enter writes the book's mark of a kept line break
+    // the same keys in prose: Shift-Enter writes the book's mark of a kept line break,
+    // and Delete / Backspace remove the whole invisible \\\n atom cleanly
     const prose = mount('');
     prose.ed.commands.focus('end');
     prose.ed.commands.insertContent('One');
     prose.ed.commands.keyboardShortcut('Shift-Enter');
     prose.ed.commands.insertContent('two');
     expect(read(prose.ed, prose.frag)).toBe('One' + BS + '\ntwo');
+    expect(prose.ed.view.dom.querySelector('.ms-brmark')).not.toBeNull();
+    // Move cursor to just after the line break (right before "two") and press Backspace: removes both \ and \n
+    prose.ed.commands.setTextSelection(6); // pos: 1='O',2='n',3='e',4='\',5='\n',6='t'
+    prose.ed.commands.keyboardShortcut('Backspace');
+    expect(read(prose.ed, prose.frag)).toBe('Onetwo');
+  });
+
+  it('Tab and Shift-Tab indent and outdent verse lines by 4 spaces in Poem Mode (and leave prose alone)', () => {
+    const { ed, frag } = mount('First line\nSecond line');
+    setEditorPoem(ed, { on: true, ghost: '' });
+    ed.commands.setTextSelection(14); // inside "Second line"
+    ed.commands.keyboardShortcut('Tab');
+    expect(read(ed, frag)).toBe('First line\n    Second line');
+    ed.commands.keyboardShortcut('Shift-Tab');
+    expect(read(ed, frag)).toBe('First line\nSecond line');
   });
 
   it('the starter lines are a decoration: the document and the fragment hold nothing', () => {
@@ -440,25 +510,38 @@ describe('typing in a poem', () => {
 /* ---- the words ---- */
 
 describe('the words, in every interface language', () => {
-  const KEYS = ['poem.mode', 'poem.alignAria', 'poem.titlePh', 'poem.ghost1', 'poem.ghost2', 'poem.ghost3', 'tool.verseInPoem'];
+  const PLAIN_KEYS = [
+    'poem.mode', 'poem.alignAria', 'poem.titlePh', 'poem.ghost1', 'poem.ghost2', 'poem.ghost3', 'tool.verseInPoem',
+    'poem.gapAria', 'poem.gapTight', 'poem.gapStandard', 'poem.gapAiry',
+    'poem.keepWhole', 'poem.keepTip',
+    'poem.bgAria', 'poem.bgLabel', 'poem.bgPlain', 'poem.bgParchment', 'poem.bgMoonlight', 'poem.bgBlossom', 'poem.bgSage', 'poem.bgDusk', 'poem.bgLinen',
+    'poem.autoformatBlocked', 'poem.suggestBlocked',
+    'ir.card.poemLede', 'ir.card.poemToProse',
+  ];
+  const PARAM_KEYS = [
+    'poem.countLines', 'poem.countLinesPlural', 'poem.countStanzas', 'poem.countStanzasPlural', 'poem.lineSyllables',
+    'ir.card.poemHead', 'ir.card.poemHeadPlural', 'ir.k.poemDetected',
+  ];
+  const ALL_KEYS = [...PLAIN_KEYS, ...PARAM_KEYS];
+  const POEM_KEYS = ALL_KEYS.filter((k) => k.startsWith('poem.') || k === 'tool.verseInPoem');
   const dir = path.join(import.meta.dirname, '..', 'src', 'generated', 'packs');
   const packs = readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => ({ code: f.replace(/\.json$/, ''), pack: JSON.parse(readFileSync(path.join(dir, f), 'utf8')) as Record<string, string> }));
 
-  it('there are 7, all in the English pack, and nothing else is under poem.', () => {
-    expect(Object.keys(E).filter((k) => k.startsWith('poem.') || k === 'tool.verseInPoem').sort()).toEqual([...KEYS].sort());
+  it('all poem.* keys are present in the English pack with no stray keys', () => {
+    expect(Object.keys(E).filter((k) => k.startsWith('poem.') || k === 'tool.verseInPoem').sort()).toEqual([...POEM_KEYS].sort());
     expect(E['poem.mode']).toBe('Poem Mode');
     expect(E['poem.titlePh']).toBe('Name your poem');
     expect([E['poem.ghost1'], E['poem.ghost2'], E['poem.ghost3']]).toEqual(['Write your first line here…', '…press Enter for the next one…', '…and a blank line starts a new stanza.']);
   });
 
-  it('all 15 packs carry them, with no exclamation mark and no placeholder; every other language says them in its own words', () => {
+  it('all 15 packs carry every poem and import-report poem key, with no exclamation mark; every other language says them in its own words', () => {
     expect(packs.length).toBe(15);
     for (const { code, pack } of packs) {
-      for (const k of KEYS) {
+      for (const k of ALL_KEYS) {
         const v = pack[k];
         expect(typeof v === 'string' && v.trim().length > 0, `${code} ${k}`).toBe(true);
         expect(/[!！¡]/.test(v!), `${code} ${k}: no exclamation mark`).toBe(false);
-        expect(/\{\w+\}/.test(v!), `${code} ${k}: no placeholder`).toBe(false);
+        if (PLAIN_KEYS.includes(k)) expect(/\{\w+\}/.test(v!), `${code} ${k}: no placeholder`).toBe(false);
         if (code !== 'en') expect(v, `${code} ${k} is still English`).not.toBe(E[k]);
       }
       // the three starter lines read on from one another, as the English does

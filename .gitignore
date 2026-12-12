@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# vendor/yjs is a built package (yjs 13.6.33 + yjs#810): its dist/ is the point
+!vendor/yjs/dist/
 .env
 *.log
 tools-bin/

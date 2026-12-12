@@ -264,3 +264,25 @@ test('gemini drop check (B): a test file is one named *.test.* or *.spec.*, and 
   const r = await checkDrop({ repo: f.repo, drop: f.drop, main: 'main' });
   assert.deepEqual(r.emptyTests, ['studio/test/stub.test.tsx']);
 });
+
+/* 2026-12-11: a drop that carried a whole second copy of the repository in a subfolder brought package.json files
+   the base never had. depSections answered {} for a missing manifest, with no sections in it, and the check
+   stopped on Object.keys(undefined) before writing any report. */
+test('gemini drop check: a package.json new in the drop is read as new dependencies, not a crash', async () => {
+  const repo = tempDir('drop-repo-c-');
+  git(repo, 'init', '-q', '-b', 'main');
+  put(repo, { 'a.ts': 'a\n', 'package.json': JSON.stringify({ name: 'x', dependencies: { express: '4' } }, null, 2) + '\n' });
+  git(repo, 'add', '-A'); git(repo, 'commit', '-q', '-m', 'c0');
+  const drop = tempDir('drop-dir-c-');
+  put(drop, {
+    'a.ts': 'a\n',
+    'package.json': JSON.stringify({ name: 'x', dependencies: { express: '4' } }, null, 2) + '\n',
+    'nested/package.json': JSON.stringify({ name: 'y', dependencies: { react: '19' }, devDependencies: { vitest: '3' } }, null, 2) + '\n',
+  });
+  const r = await checkDrop({ repo, drop, main: 'main' });
+  assert.deepEqual(r.deps, [
+    { file: 'nested/package.json', section: 'dependencies', name: 'react', from: null, to: '19' },
+    { file: 'nested/package.json', section: 'devDependencies', name: 'vitest', from: null, to: '3' },
+  ]);
+  assert.deepEqual(r.unreadable, []);
+});

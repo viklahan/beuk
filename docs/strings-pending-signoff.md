@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 55 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
+**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 62 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 55 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 62 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -25,7 +25,10 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-11 (section 55: its second key, `next.rev.waiting`, removed with the rule it named; Suggest mode's anchors ride with the text, so a suggestion never waits for its place: it is placed or shown as detached). Before that: 2026-12-11 (section 55, Suggest mode rebuilt, listed among the sections not approved, and its second key added: `next.rev.waiting`, English and 14 UNSIGNED drafts by Claude). Before that: 2026-12-10 (section 54 added: letter spacing on chosen words, 17 keys: 14 of Gemini's and 3 of Claude's, all UNSIGNED; before it, section 53 added: the Editorial Revision Studio, 103 keys: Gemini's English and 14 UNSIGNED drafts, from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, and from the split pass the tooltips, the Delete toast and the held mode's two lines, all UNSIGNED; Suggest mode held, its 30 keys marked "held with Suggest mode (not shown)"; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-12 (section 62 added at merge: Suggest mode rebuilt, Reject all asks first, 1 key (`next.rev.rejectAllConfirm`), English and 14 UNSIGNED drafts by Claude; written as section 55 on the Suggest-mode branch (2026-12-11, where its second key, `next.rev.waiting`, was later removed with the rule it named), renumbered 62 at merge: main's 55 to 61 came first; 62 joins the sections not approved).
+Last updated 2026-12-12 (section 61 added: the spacing controls, 3 new keys and 3 changed, English and 14 UNSIGNED drafts by Claude; renumbered 61 at merge: main's 59 and 60 are the archive work (#248) and the .doc refusal (#247); 61 joins the sections not approved).
+Last updated 2026-12-12 (section 60 added: an older Word file (.doc) is refused, 1 key, English and 14 UNSIGNED drafts by Claude; renumbered 60 at merge (main's 59 is the archive); 60 joins the sections not approved). Before that: 2026-12-11 (section 58 added: Poem Mode's second round, 27 keys, Gemini's English and 14 UNSIGNED drafts; numbered after sections 55, 56 and 57, each on its own branch; 58 joins the sections not approved). Before that: 2026-12-11 (section 57 added: the Workshop's epigraph, a question before a replace and Undo, 9 keys, English and 14 UNSIGNED drafts by Claude; numbered after sections 55 (the Outline and Notebook notes' wording) and 56 (a note in the chapter), each on its own branch; 57 joins the sections not approved). Before that: 2026-12-11 (section 56 added: a note in the chapter shows as a note, 1 key, English and 14 UNSIGNED drafts by Claude; 56 joins the sections not approved; before it, section 55 added: the Outline, Notebook and scene-card notes say where they go, 4 changed keys, English and 14 UNSIGNED drafts by Claude; 55 joins the sections not approved). Before that: 2026-12-10 (section 54 added: letter spacing on chosen words, 17 keys: 14 of Gemini's and 3 of Claude's, all UNSIGNED; before it, section 53 added: the Editorial Revision Studio, 103 keys: Gemini's English and 14 UNSIGNED drafts, from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, and from the split pass the tooltips, the Delete toast and the held mode's two lines, all UNSIGNED; Suggest mode held, its 30 keys marked "held with Suggest mode (not shown)"; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-11 (section 59 added: the shelf and the archive on a large account, 25 keys, Gemini's English and 14 UNSIGNED drafts with Claude's singulars and Portuguese file words; 59 joins the sections not approved). Before that: 2026-12-11 (section 58 added: Poem Mode's second round, 27 keys, Gemini's English and 14 UNSIGNED drafts; numbered after sections 55, 56 and 57, each on its own branch; 58 joins the sections not approved). Before that: 2026-12-11 (section 57 added: the Workshop's epigraph, a question before a replace and Undo, 9 keys, English and 14 UNSIGNED drafts by Claude; numbered after sections 55 (the Outline and Notebook notes' wording) and 56 (a note in the chapter), each on its own branch; 57 joins the sections not approved). Before that: 2026-12-11 (section 56 added: a note in the chapter shows as a note, 1 key, English and 14 UNSIGNED drafts by Claude; 56 joins the sections not approved; before it, section 55 added: the Outline, Notebook and scene-card notes say where they go, 4 changed keys, English and 14 UNSIGNED drafts by Claude; 55 joins the sections not approved). Before that: 2026-12-10 (section 54 added: letter spacing on chosen words, 17 keys: 14 of Gemini's and 3 of Claude's, all UNSIGNED; before it, section 53 added: the Editorial Revision Studio, 103 keys: Gemini's English and 14 UNSIGNED drafts, from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, and from the split pass the tooltips, the Delete toast and the held mode's two lines, all UNSIGNED; Suggest mode held, its 30 keys marked "held with Suggest mode (not shown)"; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -25342,7 +25345,1412 @@ Claude's draft: the toast when spacing cannot be set on the selected words (a br
 - **ja** 日本語: `ここには字間を設定できません。この語には字間設定で変わってしまうもの（「{」「}」や入力どおりに保たれた文字）が含まれています。`
 - **zh-Hans** 简体中文: `此处无法设置字距：这些文字中含有会被它改变的内容（“{”“}”或按原样保留的文字）。`
 
-## 55. Suggest mode rebuilt: Reject all asks first (1 key, 2026-12-11) — unapproved
+## 55. Outline, Notebook and scene-card notes: where they go (4 changed keys, 2026-12-11) — unapproved
+
+UNSIGNED drafts. Four lines said these notes are "never exported". Since the Outline export and the Project archive came in
+(2026-12-10) that is no longer so: they never go into the book (its EPUB, print or Word files), and they leave Beuk only in the
+Outline export, the Project archive and backups. The Notebook's line names the Project archive and backups only, because the
+Outline export does not carry Notebook notes. English and the 14 drafts are Claude's, re-drafted from the old translations
+with each language's own names for the Outline export and the Project archive (`oe.outlineH`, `oe.archiveH`, section 50),
+declined where the sentence needs it. No native speaker has read them. Each replaces the text the key had before; for
+`sc.dialogSub` that is section 46's draft. The keys `ol.sub`, `ol.fieldsNone` and `nb.sub` were not on this list before.
+
+### `ol.sub`
+
+- **en** (source, unapproved): Each card is a section of the book itself. Drag one to reorder the book, or open it on the desk from its title. Synopses, statuses and tags are notes for you: never in the book (its EPUB, print or Word files), never counted as words. They leave Beuk only in the Outline export, the Project archive and backups.
+  - was: Each card is a section of the book itself. Drag one to reorder the book, or open it on the desk from its title. Synopses, statuses and tags are notes for you: they stay in the book file and are never exported or counted as words.
+- **es** Español: `Cada tarjeta es una sección del propio libro. Arrástrala para reordenar el libro o ábrela en el escritorio desde su título. Las sinopsis, los estados y las etiquetas son notas para ti: nunca entran en el libro (sus archivos EPUB, de impresión o de Word) ni cuentan como palabras. Solo salen de Beuk con la exportación del esquema, el archivo del proyecto y las copias de seguridad.`
+- **fr** Français: `Chaque fiche est une section du livre lui-même. Faites-la glisser pour réordonner le livre, ou ouvrez-la sur le bureau depuis son titre. Synopsis, statuts et étiquettes sont des notes pour vous : jamais dans le livre (ses fichiers EPUB, d’impression ou Word), jamais comptés comme mots. Ils ne quittent Beuk que par l’export du plan, l’archive du projet et les sauvegardes.`
+- **de** Deutsch: `Jede Karte ist ein Abschnitt des Buches selbst. Ziehen Sie sie, um das Buch neu zu ordnen, oder öffnen Sie sie über ihren Titel am Schreibtisch. Exposés, Status und Schlagwörter sind Notizen für Sie: nie im Buch (seinen EPUB-, Druck- oder Word-Dateien), nie als Wörter gezählt. Aus Beuk heraus gelangen sie nur über den Gliederungsexport, das Projektarchiv und Sicherungskopien.`
+- **it** Italiano: `Ogni scheda è una sezione del libro stesso. Trascinala per riordinare il libro, oppure aprila sulla scrivania dal suo titolo. Sinossi, stati ed etichette sono note per te: mai nel libro (i suoi file EPUB, di stampa o Word), mai contati come parole. Escono da Beuk solo con l’esportazione della scaletta, l’archivio del progetto e i backup.`
+- **pt** Português: `Cada cartão é uma secção do próprio livro. Arraste-o para reordenar o livro ou abra-o na secretária a partir do título. Sinopses, estados e etiquetas são notas para si: nunca entram no livro (os seus ficheiros EPUB, de impressão ou Word) nem são contados como palavras. Só saem do Beuk na exportação da estrutura, no arquivo do projeto e nas cópias de segurança.`
+- **nl** Nederlands: `Elke kaart is een deel van het boek zelf. Sleep een kaart om het boek te herordenen, of open hem via de titel op het bureau. Synopsissen, statussen en labels zijn notities voor jou: nooit in het boek (de EPUB-, druk- of Word-bestanden), nooit als woorden geteld. Ze verlaten Beuk alleen via de overzichtsexport, het projectarchief en back-ups.`
+- **pl** Polski: `Każda karta to sekcja samej książki. Przeciągnij ją, by zmienić kolejność w książce, albo otwórz ją na biurku z poziomu tytułu. Streszczenia, statusy i tagi to notatki dla ciebie: nigdy nie trafiają do książki (jej plików EPUB, do druku ani Word) ani do liczby słów. Opuszczają Beuk tylko w eksporcie konspektu, archiwum projektu i kopiach zapasowych.`
+- **ru** Русский: `Каждая карточка — это раздел самой книги. Перетащите её, чтобы изменить порядок в книге, или откройте её на рабочем столе по заголовку. Синопсисы, статусы и метки — это заметки для вас: они никогда не попадают в книгу (её файлы EPUB, для печати или Word) и в подсчёт слов. Из Beuk они выходят только в экспорте плана, архиве проекта и резервных копиях.`
+- **tr** Türkçe: `Her kart kitabın kendi bölümlerinden biridir. Kitabı yeniden sıralamak için kartı sürükleyin ya da başlığından masada açın. Özetler, durumlar ve etiketler sizin için notlardır: asla kitaba (EPUB, baskı veya Word dosyalarına) girmez, sözcük olarak sayılmaz. Beuk’tan yalnızca taslak dışa aktarımı, proje arşivi ve yedeklerle çıkarlar.`
+- **ar** العربية: `كل بطاقة قسمٌ من الكتاب نفسه. اسحبها لإعادة ترتيب الكتاب، أو افتحها على المكتب من عنوانها. الملخصات والحالات والوسوم ملاحظات لك: لا تدخل الكتاب أبدًا (ملفات EPUB أو الطباعة أو Word) ولا تُحسب كلماتٍ. لا تخرج من Beuk إلا في تصدير المخطط وأرشيف المشروع والنسخ الاحتياطية.`
+- **hi** हिन्दी: `हर कार्ड किताब का ही एक सेक्शन है। किताब का क्रम बदलने के लिए कार्ड को खींचें, या उसके शीर्षक से उसे डेस्क पर खोलें। सारांश, स्थिति और टैग आपके लिए नोट्स हैं: ये कभी किताब (उसकी EPUB, प्रिंट या Word फ़ाइलों) में नहीं जाते और शब्दों में गिने नहीं जाते। ये Beuk से सिर्फ़ रूपरेखा निर्यात, प्रोजेक्ट संग्रह और बैकअप में बाहर जाते हैं।`
+- **mr** मराठी: `प्रत्येक कार्ड हा पुस्तकाचाच एक विभाग आहे. पुस्तकाचा क्रम बदलण्यासाठी कार्ड ओढा, किंवा त्याच्या शीर्षकावरून ते डेस्कवर उघडा. सारांश, स्थिती आणि टॅग या तुमच्यासाठी टिपा आहेत: त्या कधीही पुस्तकात (त्याच्या EPUB, छपाई किंवा Word फाइलींमध्ये) जात नाहीत आणि शब्दांमध्ये मोजल्या जात नाहीत. त्या Beuk मधून फक्त रूपरेषा निर्यात, प्रकल्प संग्रह आणि बॅकअपमध्येच बाहेर जातात.`
+- **ja** 日本語: `カード一枚一枚が本そのもののセクションです。ドラッグすると本の順序が変わり、タイトルからデスクで開けます。あらすじ・ステータス・タグはあなたのためのメモです。本（EPUB、印刷用、Word のファイル）に入ることも、語数に数えられることもありません。Beuk の外に出るのは、アウトライン書き出し、プロジェクトアーカイブ、バックアップだけです。`
+- **zh-Hans** 简体中文: `每张卡片都是书本身的一个部分。拖动卡片即可调整全书顺序，点标题可在书桌上打开。梗概、状态和标签是写给你自己的笔记：从不进入书中（EPUB、印刷或 Word 文件），也不计入字数。只有导出大纲、项目归档和备份会把它们带出 Beuk。`
+
+### `ol.fieldsNone`
+
+- **en** (source, unapproved): No custom fields yet. Add one (a location, a timeline date, a box to tick) and every section gets a place for it, on its card, its row and in the Grid. Fields are notes for you: never in the book (its EPUB, print or Word files), never counted as words. They leave Beuk only in the Outline export, the Project archive and backups.
+  - was: No custom fields yet. Add one (a location, a timeline date, a box to tick) and every section gets a place for it, on its card, its row and in the Grid. Fields are notes for you: never exported, never counted as words.
+- **es** Español: `Aún no hay campos propios. Añade uno (un lugar, una fecha de la cronología, una casilla que marcar) y cada sección tendrá un sitio para él: en su tarjeta, en su fila y en la Cuadrícula. Los campos son notas para ti: nunca entran en el libro (sus archivos EPUB, de impresión o de Word) ni cuentan como palabras. Solo salen de Beuk con la exportación del esquema, el archivo del proyecto y las copias de seguridad.`
+- **fr** Français: `Pas encore de champ personnalisé. Ajoutez-en un (un lieu, une date de la chronologie, une case à cocher) et chaque section aura sa place pour lui : sur sa fiche, sur sa ligne et dans la Grille. Les champs sont des notes pour vous : jamais dans le livre (ses fichiers EPUB, d’impression ou Word), jamais comptés comme des mots. Ils ne quittent Beuk que par l’export du plan, l’archive du projet et les sauvegardes.`
+- **de** Deutsch: `Noch keine eigenen Felder. Legen Sie eines an (einen Ort, ein Datum der Zeitleiste, ein Kästchen zum Abhaken), und jeder Abschnitt bekommt einen Platz dafür: auf seiner Karte, in seiner Zeile und im Raster. Felder sind Notizen für Sie: nie im Buch (seinen EPUB-, Druck- oder Word-Dateien), nie als Wörter gezählt. Aus Beuk heraus gelangen sie nur über den Gliederungsexport, das Projektarchiv und Sicherungskopien.`
+- **it** Italiano: `Ancora nessun campo personalizzato. Aggiungine uno (un luogo, una data della cronologia, una casella da spuntare) e ogni sezione avrà un posto per esso: sulla sua scheda, nella sua riga e nella Griglia. I campi sono note per te: mai nel libro (i suoi file EPUB, di stampa o Word), mai contati come parole. Escono da Beuk solo con l’esportazione della scaletta, l’archivio del progetto e i backup.`
+- **pt** Português: `Ainda não há campos próprios. Acrescente um (um lugar, uma data da cronologia, uma caixa para assinalar) e cada secção terá um lugar para ele: no seu cartão, na sua linha e na Grelha. Os campos são notas para si: nunca entram no livro (os seus ficheiros EPUB, de impressão ou Word), nunca são contados como palavras. Só saem do Beuk na exportação da estrutura, no arquivo do projeto e nas cópias de segurança.`
+- **nl** Nederlands: `Nog geen eigen velden. Voeg er een toe (een plek, een datum op de tijdlijn, een vakje om aan te vinken) en elk deel krijgt er een plaats voor: op zijn kaart, in zijn rij en in het Raster. Velden zijn notities voor jou: nooit in het boek (de EPUB-, druk- of Word-bestanden), nooit als woorden geteld. Ze verlaten Beuk alleen via de overzichtsexport, het projectarchief en back-ups.`
+- **pl** Polski: `Nie ma jeszcze własnych pól. Dodaj pole (miejsce, datę na osi czasu, pole do zaznaczenia), a każda sekcja dostanie na nie miejsce: na swojej karcie, w swoim wierszu i w Siatce. Pola to notatki dla ciebie: nigdy nie trafiają do książki (jej plików EPUB, do druku ani Word) i nie liczą się jako słowa. Opuszczają Beuk tylko w eksporcie konspektu, archiwum projektu i kopiach zapasowych.`
+- **ru** Русский: `Своих полей пока нет. Добавьте поле (место, дату на хронологии, флажок) — и у каждого раздела появится для него место: на карточке, в строке и в Сетке. Поля — это заметки для вас: они никогда не попадают в книгу (её файлы EPUB, для печати или Word) и не считаются словами. Из Beuk они выходят только в экспорте плана, архиве проекта и резервных копиях.`
+- **tr** Türkçe: `Henüz özel alan yok. Bir alan ekleyin (bir yer, zaman çizelgesinde bir tarih, işaretlenecek bir kutu); her bölüm kartında, satırında ve Izgara'da ona bir yer bulur. Alanlar sizin için notlardır: asla kitaba (EPUB, baskı veya Word dosyalarına) girmez, asla sözcük olarak sayılmaz. Beuk’tan yalnızca taslak dışa aktarımı, proje arşivi ve yedeklerle çıkarlar.`
+- **ar** العربية: `لا حقول خاصة بعد. أضِف حقلًا (مكانًا، أو تاريخًا على الخط الزمني، أو مربعًا للتأشير) فيصير لكل قسم مكان له: على بطاقته وفي صفه وفي الشبكة. الحقول ملاحظات لك: لا تدخل الكتاب أبدًا (ملفات EPUB أو الطباعة أو Word) ولا تُحسب كلمات. لا تخرج من Beuk إلا في تصدير المخطط وأرشيف المشروع والنسخ الاحتياطية.`
+- **hi** हिन्दी: `अभी कोई कस्टम फ़ील्ड नहीं। एक जोड़ें (कोई जगह, टाइमलाइन की तारीख, टिक करने का बॉक्स) और हर सेक्शन में उसके लिए जगह बन जाएगी, उसके कार्ड पर, उसकी पंक्ति में और ग्रिड में। फ़ील्ड आपके लिए नोट्स हैं: कभी किताब (उसकी EPUB, प्रिंट या Word फ़ाइलों) में नहीं जाते, कभी शब्दों में नहीं गिने जाते। ये Beuk से सिर्फ़ रूपरेखा निर्यात, प्रोजेक्ट संग्रह और बैकअप में बाहर जाते हैं।`
+- **mr** मराठी: `अजून स्वतःचे रकाने नाहीत. एक जोडा (एखादे ठिकाण, घटनाक्रमातील तारीख, टिक करायचा बॉक्स) आणि प्रत्येक विभागाला त्यासाठी जागा मिळते, त्याच्या कार्डवर, ओळीत आणि जाळीत. रकाने तुमच्यासाठी टिपा आहेत: कधीही पुस्तकात (त्याच्या EPUB, छपाई किंवा Word फाइलींमध्ये) जात नाहीत, कधीही शब्दांत मोजले जात नाहीत. ते Beuk मधून फक्त रूपरेषा निर्यात, प्रकल्प संग्रह आणि बॅकअपमध्येच बाहेर जातात.`
+- **ja** 日本語: `カスタムフィールドはまだありません。場所、年表の日付、チェックする項目などを追加すると、各セクションのカード、行、グリッドに入力欄ができます。フィールドはあなた用のメモです。本（EPUB、印刷用、Word のファイル）に入ることはなく、語数にも数えられません。Beuk の外に出るのは、アウトライン書き出し、プロジェクトアーカイブ、バックアップだけです。`
+- **zh-Hans** 简体中文: `还没有自定义字段。添加一个（地点、时间线日期、待勾选的复选框），每个部分的卡片、行和网格里都会有它的位置。字段是写给你自己的笔记：从不进入书中（EPUB、印刷或 Word 文件），也从不计入字数。只有导出大纲、项目归档和备份会把它们带出 Beuk。`
+
+### `nb.sub`
+
+- **en** (source, unapproved): Research, ideas and scraps, kept with the book. They are notes for you: never in the book (its EPUB, print or Word files), never counted as words. They leave Beuk only in the Project archive and backups.
+  - was: Research, ideas and scraps, kept with the book. They are notes for you: never exported, never counted as words.
+- **es** Español: `Documentación, ideas y retazos, guardados con el libro. Son notas para ti: nunca entran en el libro (sus archivos EPUB, de impresión o de Word) ni cuentan como palabras. Solo salen de Beuk con el archivo del proyecto y las copias de seguridad.`
+- **fr** Français: `Recherches, idées et bribes, gardées avec le livre. Ce sont des notes pour vous : jamais dans le livre (ses fichiers EPUB, d’impression ou Word), jamais comptées comme mots. Elles ne quittent Beuk que par l’archive du projet et les sauvegardes.`
+- **de** Deutsch: `Recherche, Ideen und Schnipsel, beim Buch aufbewahrt. Es sind Notizen für Sie: nie im Buch (seinen EPUB-, Druck- oder Word-Dateien), nie als Wörter gezählt. Aus Beuk heraus gelangen sie nur über das Projektarchiv und Sicherungskopien.`
+- **it** Italiano: `Ricerche, idee e frammenti, tenuti con il libro. Sono note per te: mai nel libro (i suoi file EPUB, di stampa o Word), mai contate come parole. Escono da Beuk solo con l’archivio del progetto e i backup.`
+- **pt** Português: `Pesquisa, ideias e fragmentos, guardados com o livro. São notas para si: nunca entram no livro (os seus ficheiros EPUB, de impressão ou Word), nunca são contadas como palavras. Só saem do Beuk no arquivo do projeto e nas cópias de segurança.`
+- **nl** Nederlands: `Onderzoek, ideeën en snippers, bewaard bij het boek. Het zijn notities voor jou: nooit in het boek (de EPUB-, druk- of Word-bestanden), nooit als woorden geteld. Ze verlaten Beuk alleen via het projectarchief en back-ups.`
+- **pl** Polski: `Materiały, pomysły i skrawki, przechowywane razem z książką. To notatki dla ciebie: nigdy nie trafiają do książki (jej plików EPUB, do druku ani Word) ani do liczby słów. Opuszczają Beuk tylko w archiwum projektu i kopiach zapasowych.`
+- **ru** Русский: `Материалы, идеи и обрывки, хранящиеся вместе с книгой. Это заметки для вас: они не попадают в книгу (её файлы EPUB, для печати или Word) и в подсчёт слов. Из Beuk они выходят только в архиве проекта и резервных копиях.`
+- **tr** Türkçe: `Araştırma, fikirler ve kırıntılar, kitapla birlikte saklanır. Bunlar sizin için notlardır: asla kitaba (EPUB, baskı veya Word dosyalarına) girmez, sözcük olarak sayılmaz. Beuk’tan yalnızca proje arşivi ve yedeklerle çıkarlar.`
+- **ar** العربية: `بحوث وأفكار وقصاصات، محفوظة مع الكتاب. إنها ملاحظات لك: لا تدخل الكتاب أبدًا (ملفات EPUB أو الطباعة أو Word) ولا تُعدّ كلماتٍ. لا تخرج من Beuk إلا في أرشيف المشروع والنسخ الاحتياطية.`
+- **hi** हिन्दी: `रिसर्च, विचार और छोटे-मोटे टुकड़े, किताब के साथ रखे हुए। ये आपके लिए नोट्स हैं: कभी किताब (उसकी EPUB, प्रिंट या Word फ़ाइलों) में नहीं जाते, कभी शब्दों में नहीं गिने जाते। ये Beuk से सिर्फ़ प्रोजेक्ट संग्रह और बैकअप में बाहर जाते हैं।`
+- **mr** मराठी: `संशोधन, कल्पना आणि सुटे तुकडे, पुस्तकासोबत ठेवलेले. या तुमच्यासाठी टिपा आहेत: कधीही पुस्तकात (त्याच्या EPUB, छपाई किंवा Word फाइलींमध्ये) जात नाहीत, कधीही शब्दांत मोजल्या जात नाहीत. त्या Beuk मधून फक्त प्रकल्प संग्रह आणि बॅकअपमध्येच बाहेर जातात.`
+- **ja** 日本語: `資料、アイデア、断片を本と一緒に保管します。あなたのためのメモなので、本（EPUB、印刷用、Word のファイル）に入ることも、語数に数えられることもありません。Beuk の外に出るのは、プロジェクトアーカイブとバックアップだけです。`
+- **zh-Hans** 简体中文: `资料、想法和片段，与书一起保存。这些是写给你自己的笔记：从不进入书中（EPUB、印刷或 Word 文件），也不计入字数。只有项目归档和备份会把它们带出 Beuk。`
+
+### `sc.dialogSub`
+
+- **en** (source, unapproved): Planning notes for the scene after this break: never in the book (its EPUB, print or Word files). They leave Beuk only in the Outline export, the Project archive and backups.
+  - was: Planning notes for the scene after this break. Never printed or exported.
+- **es** Español: `Notas de planificación para la escena tras este salto: nunca entran en el libro (sus archivos EPUB, de impresión o de Word). Solo salen de Beuk con la exportación del esquema, el archivo del proyecto y las copias de seguridad.`
+- **fr** Français: `Notes de préparation pour la scène après cette coupure : jamais dans le livre (ses fichiers EPUB, d’impression ou Word). Elles ne quittent Beuk que par l’export du plan, l’archive du projet et les sauvegardes.`
+- **de** Deutsch: `Planungsnotizen für die Szene nach diesem Umbruch: nie im Buch (seinen EPUB-, Druck- oder Word-Dateien). Aus Beuk heraus gelangen sie nur über den Gliederungsexport, das Projektarchiv und Sicherungskopien.`
+- **it** Italiano: `Note di lavorazione per la scena dopo questa interruzione: mai nel libro (i suoi file EPUB, di stampa o Word). Escono da Beuk solo con l’esportazione della scaletta, l’archivio del progetto e i backup.`
+- **pt** Português: `Notas de planeamento para a cena após esta quebra: nunca entram no livro (os seus ficheiros EPUB, de impressão ou Word). Só saem do Beuk na exportação da estrutura, no arquivo do projeto e nas cópias de segurança.`
+- **nl** Nederlands: `Planningsnotities voor de scène na deze overgang: nooit in het boek (de EPUB-, druk- of Word-bestanden). Ze verlaten Beuk alleen via de overzichtsexport, het projectarchief en back-ups.`
+- **pl** Polski: `Notatki robocze dla sceny po tym podziale: nigdy nie trafiają do książki (jej plików EPUB, do druku ani Word). Opuszczają Beuk tylko w eksporcie konspektu, archiwum projektu i kopiach zapasowych.`
+- **ru** Русский: `Рабочие заметки для сцены после этого разделителя: они никогда не попадают в книгу (её файлы EPUB, для печати или Word). Из Beuk они выходят только в экспорте плана, архиве проекта и резервных копиях.`
+- **tr** Türkçe: `Bu sahne geçişinden sonraki sahne için planlama notları: asla kitaba (EPUB, baskı veya Word dosyalarına) girmez. Beuk’tan yalnızca taslak dışa aktarımı, proje arşivi ve yedeklerle çıkarlar.`
+- **ar** العربية: `ملاحظات تخطيط للمشهد التالي لهذا الفاصل: لا تدخل الكتاب أبدًا (ملفات EPUB أو الطباعة أو Word). لا تخرج من Beuk إلا في تصدير المخطط وأرشيف المشروع والنسخ الاحتياطية.`
+- **hi** हिन्दी: `इस विराम के बाद वाले दृश्य के योजना नोट्स: ये कभी किताब (उसकी EPUB, प्रिंट या Word फ़ाइलों) में नहीं जाते। ये Beuk से सिर्फ़ रूपरेखा निर्यात, प्रोजेक्ट संग्रह और बैकअप में बाहर जाते हैं।`
+- **mr** मराठी: `या विरामानंतरच्या प्रसंगासाठी नियोजन नोंदी: त्या कधीही पुस्तकात (त्याच्या EPUB, छपाई किंवा Word फाइलींमध्ये) जात नाहीत. त्या Beuk मधून फक्त रूपरेषा निर्यात, प्रकल्प संग्रह आणि बॅकअपमध्येच बाहेर जातात.`
+- **ja** 日本語: `この区切りのあとに始まるシーンの計画メモです。本（EPUB、印刷用、Word のファイル）には入りません。Beuk の外に出るのは、アウトライン書き出し、プロジェクトアーカイブ、バックアップだけです。`
+- **zh-Hans** 简体中文: `此分隔后新场景的规划笔记：从不进入书中（EPUB、印刷或 Word 文件）。只有导出大纲、项目归档和备份会把它们带出 Beuk。`
+
+## 56. A note in the chapter shows as a note (1 key, 2026-12-11) — unapproved
+
+UNSIGNED drafts. A `::: note` block (the Workshop's illustration brief) never prints (V, 2026-12-11); the editor draws it
+as a note, under this label. English and the 14 drafts are Claude's. No native speaker has read them.
+
+### `ws.note.label`
+
+- **en** (source, unapproved): Note for you · never in the book
+- **es** Español: `Nota para ti · nunca en el libro`
+- **fr** Français: `Note pour vous · jamais dans le livre`
+- **de** Deutsch: `Notiz für Sie · nie im Buch`
+- **it** Italiano: `Nota per te · mai nel libro`
+- **pt** Português: `Nota para si · nunca no livro`
+- **nl** Nederlands: `Notitie voor jou · nooit in het boek`
+- **pl** Polski: `Notatka dla ciebie · nigdy w książce`
+- **ru** Русский: `Заметка для вас · не попадает в книгу`
+- **tr** Türkçe: `Sizin için not · kitaba girmez`
+- **ar** العربية: `ملاحظة لك · لا تدخل الكتاب أبدًا`
+- **hi** हिन्दी: `आपके लिए नोट · कभी किताब में नहीं`
+- **mr** मराठी: `तुमच्यासाठी टीप · कधीही पुस्तकात नाही`
+- **ja** 日本語: `あなた用のメモ · 本には入りません`
+- **zh-Hans** 简体中文: `写给你自己的笔记 · 从不进入书中`
+
+## 57. The Workshop's epigraph: a question before a replace, and Undo (9 keys, 2026-12-11) — unapproved
+
+UNSIGNED drafts. "Attach to current chapter" on a chapter that already has a different epigraph now asks first, and
+every attach and remove of a chapter epigraph saves a History snapshot and offers Undo (2026-12-11). English and the
+14 drafts are Claude's; the words for epigraph follow each language's existing Workshop keys (`ws.sub.epigraphs`).
+No native speaker has read them. Reused, not new: `wsremove.isNow`, `wsremove.stale`, `wsremove.undoChanged`
+(section 35), `chop.undo`, `chop.undone`, `everych.back`, `ws.rename.cancel`. No existing translation was changed.
+
+### `wsepi.replaceAsk`
+
+The question's heading, when "Attach to current chapter" would replace a different epigraph.
+
+- **en** (source, unapproved): Replace the epigraph of “{chapter}”?
+- **es** Español: `¿Sustituir el epígrafe de «{chapter}»?`
+- **fr** Français: `Remplacer l’épigraphe de « {chapter} » ?`
+- **de** Deutsch: `Das Motto von „{chapter}“ ersetzen?`
+- **it** Italiano: `Sostituire l’epigrafe di «{chapter}»?`
+- **pt** Português: `Substituir a epígrafe de «{chapter}»?`
+- **nl** Nederlands: `Het motto van ‘{chapter}’ vervangen?`
+- **pl** Polski: `Zastąpić motto rozdziału „{chapter}”?`
+- **ru** Русский: `Заменить эпиграф к «{chapter}»?`
+- **tr** Türkçe: `“{chapter}” bölümünün epigrafı değiştirilsin mi?`
+- **ar** العربية: `هل تستبدل استهلال «{chapter}»؟`
+- **hi** हिन्दी: `“{chapter}” का पुरोवाक्य बदलें?`
+- **mr** मराठी: `“{chapter}” चे पुरोवाक्य बदलायचे?`
+- **ja** 日本語: `「{chapter}」のエピグラフを置き換えますか？`
+- **zh-Hans** 简体中文: `替换“{chapter}”的题辞？`
+
+### `wsepi.replaceScope`
+
+Under the heading: what the replace does.
+
+- **en** (source, unapproved): This chapter already has an epigraph. The new one takes its place under the chapter title; nothing else changes.
+- **es** Español: `Este capítulo ya tiene un epígrafe. El nuevo ocupa su lugar bajo el título del capítulo; no cambia nada más.`
+- **fr** Français: `Ce chapitre a déjà une épigraphe. La nouvelle prend sa place sous le titre du chapitre ; rien d’autre ne change.`
+- **de** Deutsch: `Dieses Kapitel hat schon ein Motto. Das neue tritt unter dem Kapiteltitel an seine Stelle; sonst ändert sich nichts.`
+- **it** Italiano: `Questo capitolo ha già un’epigrafe. La nuova prende il suo posto sotto il titolo del capitolo; nient’altro cambia.`
+- **pt** Português: `Este capítulo já tem uma epígrafe. A nova fica no seu lugar, sob o título do capítulo; nada mais muda.`
+- **nl** Nederlands: `Dit hoofdstuk heeft al een motto. Het nieuwe komt ervoor in de plaats onder de hoofdstuktitel; verder verandert er niets.`
+- **pl** Polski: `Ten rozdział ma już motto. Nowe zajmie jego miejsce pod tytułem rozdziału; nic więcej się nie zmieni.`
+- **ru** Русский: `У этой главы уже есть эпиграф. Новый встанет на его место под заголовком главы; больше ничего не изменится.`
+- **tr** Türkçe: `Bu bölümün zaten bir epigrafı var. Yenisi bölüm başlığının altında onun yerini alır; başka hiçbir şey değişmez.`
+- **ar** العربية: `لهذا الفصل استهلال بالفعل. يحل الجديد محله تحت عنوان الفصل، ولا يتغير شيء آخر.`
+- **hi** हिन्दी: `इस अध्याय में पहले से एक पुरोवाक्य है। नया पुरोवाक्य अध्याय के शीर्षक के नीचे उसकी जगह लेगा; और कुछ नहीं बदलेगा।`
+- **mr** मराठी: `या प्रकरणाला आधीच एक पुरोवाक्य आहे. नवे पुरोवाक्य प्रकरणाच्या शीर्षकाखाली त्याची जागा घेईल; बाकी काहीही बदलत नाही.`
+- **ja** 日本語: `この章にはすでにエピグラフがあります。新しいものが章タイトルの下でそれに置き換わります。ほかは何も変わりません。`
+- **zh-Hans** 简体中文: `本章已有题辞。新的题辞将在章节标题下取而代之，其他内容不变。`
+
+### `wsepi.becomes`
+
+The row under "Now: {value}" (`wsremove.isNow`, section 35): the epigraph that comes in.
+
+- **en** (source, unapproved): New: {value}
+- **es** Español: `Nuevo: {value}`
+- **fr** Français: `Nouvelle : {value}`
+- **de** Deutsch: `Neu: {value}`
+- **it** Italiano: `Nuova: {value}`
+- **pt** Português: `Nova: {value}`
+- **nl** Nederlands: `Nieuw: {value}`
+- **pl** Polski: `Nowe: {value}`
+- **ru** Русский: `Новый: {value}`
+- **tr** Türkçe: `Yeni: {value}`
+- **ar** العربية: `الجديد: {value}`
+- **hi** हिन्दी: `नया: {value}`
+- **mr** मराठी: `नवे: {value}`
+- **ja** 日本語: `新しいもの：{value}`
+- **zh-Hans** 简体中文: `新的：{value}`
+
+### `wsepi.replace`
+
+The question's confirm button.
+
+- **en** (source, unapproved): Replace
+- **es** Español: `Sustituir`
+- **fr** Français: `Remplacer`
+- **de** Deutsch: `Ersetzen`
+- **it** Italiano: `Sostituisci`
+- **pt** Português: `Substituir`
+- **nl** Nederlands: `Vervangen`
+- **pl** Polski: `Zastąp`
+- **ru** Русский: `Заменить`
+- **tr** Türkçe: `Değiştir`
+- **ar** العربية: `استبدال`
+- **hi** हिन्दी: `बदलें`
+- **mr** मराठी: `बदला`
+- **ja** 日本語: `置き換える`
+- **zh-Hans** 简体中文: `替换`
+
+### `wsepi.attached`
+
+The message after an attach, with Undo (`chop.undo`).
+
+- **en** (source, unapproved): Epigraph attached to “{chapter}”
+- **es** Español: `Epígrafe añadido a «{chapter}»`
+- **fr** Français: `Épigraphe ajoutée à « {chapter} »`
+- **de** Deutsch: `Motto zu „{chapter}“ hinzugefügt`
+- **it** Italiano: `Epigrafe aggiunta a «{chapter}»`
+- **pt** Português: `Epígrafe acrescentada a «{chapter}»`
+- **nl** Nederlands: `Motto toegevoegd aan ‘{chapter}’`
+- **pl** Polski: `Dodano motto do „{chapter}”`
+- **ru** Русский: `Эпиграф добавлен к «{chapter}»`
+- **tr** Türkçe: `Epigraf “{chapter}” bölümüne eklendi`
+- **ar** العربية: `أُضيف الاستهلال إلى «{chapter}»`
+- **hi** हिन्दी: `“{chapter}” में पुरोवाक्य जोड़ा गया`
+- **mr** मराठी: `“{chapter}” ला पुरोवाक्य जोडले`
+- **ja** 日本語: `「{chapter}」にエピグラフを付けました`
+- **zh-Hans** 简体中文: `已为“{chapter}”添加题辞`
+
+### `wsepi.replaced`
+
+The message after a replace, with Undo.
+
+- **en** (source, unapproved): Epigraph replaced in “{chapter}”
+- **es** Español: `Epígrafe sustituido en «{chapter}»`
+- **fr** Français: `Épigraphe remplacée dans « {chapter} »`
+- **de** Deutsch: `Motto in „{chapter}“ ersetzt`
+- **it** Italiano: `Epigrafe sostituita in «{chapter}»`
+- **pt** Português: `Epígrafe substituída em «{chapter}»`
+- **nl** Nederlands: `Motto vervangen in ‘{chapter}’`
+- **pl** Polski: `Zastąpiono motto w „{chapter}”`
+- **ru** Русский: `Эпиграф к «{chapter}» заменён`
+- **tr** Türkçe: `“{chapter}” bölümünün epigrafı değiştirildi`
+- **ar** العربية: `استُبدل استهلال «{chapter}»`
+- **hi** हिन्दी: `“{chapter}” का पुरोवाक्य बदला गया`
+- **mr** मराठी: `“{chapter}” चे पुरोवाक्य बदलले`
+- **ja** 日本語: `「{chapter}」のエピグラフを置き換えました`
+- **zh-Hans** 简体中文: `已替换“{chapter}”的题辞`
+
+### `wsepi.removed`
+
+The message after "Remove chapter epigraph", with Undo.
+
+- **en** (source, unapproved): Epigraph removed from “{chapter}”
+- **es** Español: `Epígrafe quitado de «{chapter}»`
+- **fr** Français: `Épigraphe retirée de « {chapter} »`
+- **de** Deutsch: `Motto aus „{chapter}“ entfernt`
+- **it** Italiano: `Epigrafe tolta da «{chapter}»`
+- **pt** Português: `Epígrafe retirada de «{chapter}»`
+- **nl** Nederlands: `Motto verwijderd uit ‘{chapter}’`
+- **pl** Polski: `Usunięto motto z „{chapter}”`
+- **ru** Русский: `Эпиграф к «{chapter}» убран`
+- **tr** Türkçe: `“{chapter}” bölümünün epigrafı kaldırıldı`
+- **ar** العربية: `أُزيل استهلال «{chapter}»`
+- **hi** हिन्दी: `“{chapter}” से पुरोवाक्य हटाया गया`
+- **mr** मराठी: `“{chapter}” मधून पुरोवाक्य काढले`
+- **ja** 日本語: `「{chapter}」のエピグラフを外しました`
+- **zh-Hans** 简体中文: `已移除“{chapter}”的题辞`
+
+### `wsepi.already`
+
+The message when the chapter already has this very epigraph: nothing is written.
+
+- **en** (source, unapproved): “{chapter}” already has this epigraph.
+- **es** Español: `«{chapter}» ya tiene este epígrafe.`
+- **fr** Français: `« {chapter} » a déjà cette épigraphe.`
+- **de** Deutsch: `„{chapter}“ hat dieses Motto schon.`
+- **it** Italiano: `«{chapter}» ha già questa epigrafe.`
+- **pt** Português: `«{chapter}» já tem esta epígrafe.`
+- **nl** Nederlands: `‘{chapter}’ heeft dit motto al.`
+- **pl** Polski: `„{chapter}” ma już to motto.`
+- **ru** Русский: `У «{chapter}» уже есть этот эпиграф.`
+- **tr** Türkçe: `“{chapter}” bölümünde bu epigraf zaten var.`
+- **ar** العربية: `لـ«{chapter}» هذا الاستهلال بالفعل.`
+- **hi** हिन्दी: `“{chapter}” में यही पुरोवाक्य पहले से है।`
+- **mr** मराठी: `“{chapter}” ला हेच पुरोवाक्य आधीच आहे.`
+- **ja** 日本語: `「{chapter}」にはすでにこのエピグラフがあります。`
+- **zh-Hans** 简体中文: `“{chapter}”已有这条题辞。`
+
+### `history.auto.wsepigraph`
+
+History's name for the snapshot taken before every attach, replace and remove.
+
+- **en** (source, unapproved): Before changing a chapter’s epigraph
+- **es** Español: `Antes de cambiar el epígrafe de un capítulo`
+- **fr** Français: `Avant de modifier l’épigraphe d’un chapitre`
+- **de** Deutsch: `Vor dem Ändern des Mottos eines Kapitels`
+- **it** Italiano: `Prima di cambiare l’epigrafe di un capitolo`
+- **pt** Português: `Antes de mudar a epígrafe de um capítulo`
+- **nl** Nederlands: `Voor het wijzigen van het motto van een hoofdstuk`
+- **pl** Polski: `Przed zmianą motta rozdziału`
+- **ru** Русский: `Перед изменением эпиграфа главы`
+- **tr** Türkçe: `Bir bölümün epigrafı değiştirilmeden önce`
+- **ar** العربية: `قبل تغيير استهلال فصل`
+- **hi** हिन्दी: `किसी अध्याय का पुरोवाक्य बदलने से पहले`
+- **mr** मराठी: `प्रकरणाचे पुरोवाक्य बदलण्यापूर्वी`
+- **ja** 日本語: `章のエピグラフを変更する前`
+- **zh-Hans** 简体中文: `更改章节题辞之前`
+
+## 58. Poem Mode, second round: right, stanza spacing, keep whole, the poem's page, the readout, the guards, the import's poems (27 keys, 2026-12-11) — unapproved
+
+UNSIGNED drafts. Added with the port of Poem Mode's second round from Gemini's drop of 2026-12-11 (`src/i18n/strings/poemmode.json`, the `BEUK:poemmode` block). Every key below is Gemini's, as received from its `poemmode.json`, English and the 14 drafts alike. No native reader has read any of them; the English wording is for V to confirm too.
+
+Not taken from the drop: the 12 `poem.font*` keys (per-poem fonts are out of scope in the work order, section 4) and `ir.card.poemToVerse` (the port gives the report's poem card one button, the item's own undo). No existing translation was changed (the drop changed none either).
+
+### `poem.gapAria`
+
+- **en** (source, unapproved): Stanza spacing
+- **es** Español: `Espaciado entre estrofas`
+- **fr** Français: `Espacement des strophes`
+- **de** Deutsch: `Strophenabstand`
+- **it** Italiano: `Spaziatura tra le strofe`
+- **pt** Português: `Espaçamento entre estrofes`
+- **nl** Nederlands: `Witruimte tussen strofen`
+- **pl** Polski: `Odstęp między strofami`
+- **ru** Русский: `Интервал между строфами`
+- **tr** Türkçe: `Kıta aralığı`
+- **ar** العربية: `التباعد بين المقاطع`
+- **hi** हिन्दी: `छंदों के बीच की दूरी`
+- **mr** मराठी: `कडव्यांमधील अंतर`
+- **ja** 日本語: `連の間隔`
+- **zh-Hans** 简体中文: `诗节间距`
+
+### `poem.gapTight`
+
+- **en** (source, unapproved): Tight
+- **es** Español: `Ceñido`
+- **fr** Français: `Serré`
+- **de** Deutsch: `Eng`
+- **it** Italiano: `Stretta`
+- **pt** Português: `Compacto`
+- **nl** Nederlands: `Compact`
+- **pl** Polski: `Zwarty`
+- **ru** Русский: `Плотный`
+- **tr** Türkçe: `Sıkı`
+- **ar** العربية: `ضيق`
+- **hi** हिन्दी: `कम`
+- **mr** मराठी: `दाट`
+- **ja** 日本語: `狭め`
+- **zh-Hans** 简体中文: `紧凑`
+
+### `poem.gapStandard`
+
+- **en** (source, unapproved): Standard
+- **es** Español: `Normal`
+- **fr** Français: `Courant`
+- **de** Deutsch: `Normal`
+- **it** Italiano: `Normale`
+- **pt** Português: `Normal`
+- **nl** Nederlands: `Normaal`
+- **pl** Polski: `Zwykły`
+- **ru** Русский: `Обычный`
+- **tr** Türkçe: `Normal`
+- **ar** العربية: `عادي`
+- **hi** हिन्दी: `सामान्य`
+- **mr** मराठी: `सामान्य`
+- **ja** 日本語: `標準`
+- **zh-Hans** 简体中文: `标准`
+
+### `poem.gapAiry`
+
+- **en** (source, unapproved): Airy
+- **es** Español: `Amplio`
+- **fr** Français: `Aéré`
+- **de** Deutsch: `Luftig`
+- **it** Italiano: `Ampia`
+- **pt** Português: `Arejado`
+- **nl** Nederlands: `Ruim`
+- **pl** Polski: `Przestronny`
+- **ru** Русский: `Свободный`
+- **tr** Türkçe: `Ferah`
+- **ar** العربية: `واسع`
+- **hi** हिन्दी: `खुला`
+- **mr** मराठी: `मोकळे`
+- **ja** 日本語: `広め`
+- **zh-Hans** 简体中文: `舒朗`
+
+### `poem.keepWhole`
+
+- **en** (source, unapproved): Keep stanzas whole
+- **es** Español: `Mantener estrofas enteras`
+- **fr** Français: `Garder chaque strophe entière`
+- **de** Deutsch: `Strophen zusammenhalten`
+- **it** Italiano: `Tieni intere le strofe`
+- **pt** Português: `Manter estrofes inteiras`
+- **nl** Nederlands: `Strofen bijeenhouden`
+- **pl** Polski: `Nie dziel strof`
+- **ru** Русский: `Не разрывать строфы`
+- **tr** Türkçe: `Kıtaları bölme`
+- **ar** العربية: `إبقاء كل مقطع متماسكًا`
+- **hi** हिन्दी: `छंद एक साथ रखें`
+- **mr** मराठी: `कडवी अखंड ठेवा`
+- **ja** 日本語: `連を分割しない`
+- **zh-Hans** 简体中文: `保持诗节完整`
+
+### `poem.keepTip`
+
+- **en** (source, unapproved): Keep each stanza together across page breaks in print and Word
+- **es** Español: `Mantiene cada estrofa unida ante los saltos de página en impresión y Word`
+- **fr** Français: `Garde chaque strophe d’un bloc aux sauts de page pour l’impression et Word`
+- **de** Deutsch: `Hält jede Strophe bei Seitenumbrüchen im Druck und in Word zusammen`
+- **it** Italiano: `Mantiene unita ogni strofa nei cambi pagina per la stampa e Word`
+- **pt** Português: `Mantém cada estrofe junta nas quebras de página em impressão e Word`
+- **nl** Nederlands: `Houdt elke strofe samen over pagina-einden heen in druk en Word`
+- **pl** Polski: `Utrzymuje każdą strofę w całości przy podziałach stron w druku i Wordzie`
+- **ru** Русский: `Сохраняет каждую строфу целиком при разрывах страниц в печати и Word`
+- **tr** Türkçe: `Baskı ve Word’de sayfa sonlarında her kıtayı bir arada tutar`
+- **ar** العربية: `يبقي كل مقطع معًا عند فواصل الصفحات في الطباعة وملفات Word`
+- **hi** हिन्दी: `प्रिंट और Word में पृष्ठ-विराम पर हर छंद को एक साथ रखता है`
+- **mr** मराठी: `प्रिंट आणि Word मध्ये पान बदलताना प्रत्येक कडवे एकत्र ठेवते`
+- **ja** 日本語: `印刷と Word で改ページをまたいで連が分断されないようにします`
+- **zh-Hans** 简体中文: `在印刷和 Word 导出中避免将同一诗节拆跨两页`
+
+### `poem.bgAria`
+
+- **en** (source, unapproved): Poem page background
+- **es** Español: `Fondo de página del poema`
+- **fr** Français: `Fond de page du poème`
+- **de** Deutsch: `Seitenhintergrund des Gedichts`
+- **it** Italiano: `Sfondo pagina della poesia`
+- **pt** Português: `Fundo da página do poema`
+- **nl** Nederlands: `Pagina-achtergrond van het gedicht`
+- **pl** Polski: `Tło strony wiersza`
+- **ru** Русский: `Фон страницы стихотворения`
+- **tr** Türkçe: `Şiir sayfası arka planı`
+- **ar** العربية: `خلفية صفحة القصيدة`
+- **hi** हिन्दी: `कविता पृष्ठ की पृष्ठभूमि`
+- **mr** मराठी: `कविता पानाची पार्श्वभूमी`
+- **ja** 日本語: `詩のページ背景`
+- **zh-Hans** 简体中文: `诗歌页面背景`
+
+### `poem.bgLabel`
+
+- **en** (source, unapproved): Page
+- **es** Español: `Página`
+- **fr** Français: `Feuille`
+- **de** Deutsch: `Seite`
+- **it** Italiano: `Pagina`
+- **pt** Português: `Página`
+- **nl** Nederlands: `Pagina`
+- **pl** Polski: `Strona`
+- **ru** Русский: `Страница`
+- **tr** Türkçe: `Sayfa`
+- **ar** العربية: `الصفحة`
+- **hi** हिन्दी: `पृष्ठ`
+- **mr** मराठी: `पान`
+- **ja** 日本語: `ページ`
+- **zh-Hans** 简体中文: `纸面`
+
+### `poem.bgPlain`
+
+- **en** (source, unapproved): Plain paper
+- **es** Español: `Papel liso`
+- **fr** Français: `Papier uni`
+- **de** Deutsch: `Schlichtes Papier`
+- **it** Italiano: `Carta semplice`
+- **pt** Português: `Papel liso`
+- **nl** Nederlands: `Effen papier`
+- **pl** Polski: `Zwykły papier`
+- **ru** Русский: `Обычная бумага`
+- **tr** Türkçe: `Düz kâğıt`
+- **ar** العربية: `ورق عادي`
+- **hi** हिन्दी: `सादा कागज़`
+- **mr** मराठी: `साधा कागद`
+- **ja** 日本語: `無地の紙`
+- **zh-Hans** 简体中文: `素白纸`
+
+### `poem.bgParchment`
+
+- **en** (source, unapproved): Parchment
+- **es** Español: `Pergamino`
+- **fr** Français: `Parchemin`
+- **de** Deutsch: `Pergament`
+- **it** Italiano: `Pergamena`
+- **pt** Português: `Pergaminho`
+- **nl** Nederlands: `Perkament`
+- **pl** Polski: `Pergamin`
+- **ru** Русский: `Пергамент`
+- **tr** Türkçe: `Parşömen`
+- **ar** العربية: `رقّ قديم`
+- **hi** हिन्दी: `चर्मपत्र`
+- **mr** मराठी: `चर्मपत्र`
+- **ja** 日本語: `羊皮紙`
+- **zh-Hans** 简体中文: `羊皮纸`
+
+### `poem.bgMoonlight`
+
+- **en** (source, unapproved): Moonlight
+- **es** Español: `Claro de luna`
+- **fr** Français: `Clair de lune`
+- **de** Deutsch: `Mondlicht`
+- **it** Italiano: `Chiaro di luna`
+- **pt** Português: `Luar`
+- **nl** Nederlands: `Maanlicht`
+- **pl** Polski: `Światło księżyca`
+- **ru** Русский: `Лунный свет`
+- **tr** Türkçe: `Ay ışığı`
+- **ar** العربية: `ضوء القمر`
+- **hi** हिन्दी: `चाँदनी`
+- **mr** मराठी: `चांदणे`
+- **ja** 日本語: `月明かり`
+- **zh-Hans** 简体中文: `月光`
+
+### `poem.bgBlossom`
+
+- **en** (source, unapproved): Blossom
+- **es** Español: `Floración`
+- **fr** Français: `Floraison`
+- **de** Deutsch: `Blüte`
+- **it** Italiano: `Fioritura`
+- **pt** Português: `Florada`
+- **nl** Nederlands: `Bloesem`
+- **pl** Polski: `Kwiat wiśni`
+- **ru** Русский: `Цветение`
+- **tr** Türkçe: `Çiçeklenme`
+- **ar** العربية: `إزهار`
+- **hi** हिन्दी: `कुसुम`
+- **mr** मराठी: `बहर`
+- **ja** 日本語: `桜色`
+- **zh-Hans** 简体中文: `花笺`
+
+### `poem.bgSage`
+
+- **en** (source, unapproved): Sage
+- **es** Español: `Salvia`
+- **fr** Français: `Sauge`
+- **de** Deutsch: `Salbei`
+- **it** Italiano: `Salvia`
+- **pt** Português: `Sálvia`
+- **nl** Nederlands: `Salie`
+- **pl** Polski: `Szałwia`
+- **ru** Русский: `Шалфей`
+- **tr** Türkçe: `Adaçayı`
+- **ar** العربية: `المريمية`
+- **hi** हिन्दी: `सेज हरित`
+- **mr** मराठी: `सेज हिरवा`
+- **ja** 日本語: `セージ`
+- **zh-Hans** 简体中文: `鼠尾草`
+
+### `poem.bgDusk`
+
+- **en** (source, unapproved): Dusk
+- **es** Español: `Crepúsculo`
+- **fr** Français: `Crépuscule`
+- **de** Deutsch: `Abendrot`
+- **it** Italiano: `Crepuscolo`
+- **pt** Português: `Crepúsculo`
+- **nl** Nederlands: `Schemering`
+- **pl** Polski: `Zmierzch`
+- **ru** Русский: `Сумерки`
+- **tr** Türkçe: `Alacakaranlık`
+- **ar** العربية: `الغسق`
+- **hi** हिन्दी: `गोधूलि`
+- **mr** मराठी: `संध्या`
+- **ja** 日本語: `薄暮`
+- **zh-Hans** 简体中文: `暮色`
+
+### `poem.bgLinen`
+
+- **en** (source, unapproved): Linen Frame
+- **es** Español: `Marco de lino`
+- **fr** Français: `Cadre lin`
+- **de** Deutsch: `Leinenrahmen`
+- **it** Italiano: `Cornice di lino`
+- **pt** Português: `Moldura de linho`
+- **nl** Nederlands: `Linnen kader`
+- **pl** Polski: `Lniana ramka`
+- **ru** Русский: `Льняная рамка`
+- **tr** Türkçe: `Keten çerçeve`
+- **ar** العربية: `إطار كتان`
+- **hi** हिन्दी: `लिनन फ़्रेम`
+- **mr** मराठी: `लिनन चौकट`
+- **ja** 日本語: `リネン枠`
+- **zh-Hans** 简体中文: `亚麻边框`
+
+### `poem.countLines`
+
+The readout on the strip ("4 lines · 2 stanzas"). `{n}` is the number. For pl, ru and ar the studio has only a singular and a Plural twin, so their few/many forms fall back to the Plural line (not checked by a native reader).
+
+- **en** (source, unapproved): {n} line
+- **es** Español: `{n} verso`
+- **fr** Français: `{n} vers`
+- **de** Deutsch: `{n} Zeile`
+- **it** Italiano: `{n} verso`
+- **pt** Português: `{n} verso`
+- **nl** Nederlands: `{n} regel`
+- **pl** Polski: `{n} wers`
+- **ru** Русский: `{n} строка`
+- **tr** Türkçe: `{n} dize`
+- **ar** العربية: `{n} سطر`
+- **hi** हिन्दी: `{n} पंक्ति`
+- **mr** मराठी: `{n} ओळ`
+- **ja** 日本語: `{n} 行`
+- **zh-Hans** 简体中文: `{n} 行`
+
+### `poem.countLinesPlural`
+
+- **en** (source, unapproved): {n} lines
+- **es** Español: `{n} versos`
+- **fr** Français: `{n} vers`
+- **de** Deutsch: `{n} Zeilen`
+- **it** Italiano: `{n} versi`
+- **pt** Português: `{n} versos`
+- **nl** Nederlands: `{n} regels`
+- **pl** Polski: `{n} wersy`
+- **ru** Русский: `{n} строк`
+- **tr** Türkçe: `{n} dize`
+- **ar** العربية: `{n} أسطر`
+- **hi** हिन्दी: `{n} पंक्तियाँ`
+- **mr** मराठी: `{n} ओळी`
+- **ja** 日本語: `{n} 行`
+- **zh-Hans** 简体中文: `{n} 行`
+
+### `poem.countStanzas`
+
+- **en** (source, unapproved): {n} stanza
+- **es** Español: `{n} estrofa`
+- **fr** Français: `{n} strophe`
+- **de** Deutsch: `{n} Strophe`
+- **it** Italiano: `{n} strofa`
+- **pt** Português: `{n} estrofe`
+- **nl** Nederlands: `{n} strofe`
+- **pl** Polski: `{n} strofa`
+- **ru** Русский: `{n} строфа`
+- **tr** Türkçe: `{n} kıta`
+- **ar** العربية: `{n} مقطع`
+- **hi** हिन्दी: `{n} छंद`
+- **mr** मराठी: `{n} कडवे`
+- **ja** 日本語: `{n} 連`
+- **zh-Hans** 简体中文: `{n} 节`
+
+### `poem.countStanzasPlural`
+
+- **en** (source, unapproved): {n} stanzas
+- **es** Español: `{n} estrofas`
+- **fr** Français: `{n} strophes`
+- **de** Deutsch: `{n} Strophen`
+- **it** Italiano: `{n} strofe`
+- **pt** Português: `{n} estrofes`
+- **nl** Nederlands: `{n} strofen`
+- **pl** Polski: `{n} strofy`
+- **ru** Русский: `{n} строф`
+- **tr** Türkçe: `{n} kıta`
+- **ar** العربية: `{n} مقاطع`
+- **hi** हिन्दी: `{n} छंद`
+- **mr** मराठी: `{n} कडवी`
+- **ja** 日本語: `{n} 連`
+- **zh-Hans** 简体中文: `{n} 节`
+
+### `poem.lineSyllables`
+
+The syllable count of the line the caret is on (`{line}` its number, `{syl}` the count). The count is an English-rule estimate (vowel groups); in hi and mr the drafts call it मात्रा / अक्षरे, which is not what the code counts.
+
+- **en** (source, unapproved): Line {line}: {syl} syl
+- **es** Español: `Verso {line}: {syl} síl.`
+- **fr** Français: `Vers {line} : {syl} syl.`
+- **de** Deutsch: `Zeile {line}: {syl} Silb.`
+- **it** Italiano: `Verso {line}: {syl} sill.`
+- **pt** Português: `Verso {line}: {syl} síl.`
+- **nl** Nederlands: `Regel {line}: {syl} lettergr.`
+- **pl** Polski: `Wers {line}: {syl} syl.`
+- **ru** Русский: `Строка {line}: {syl} сл.`
+- **tr** Türkçe: `Dize {line}: {syl} hece`
+- **ar** العربية: `السطر {line}: {syl} مقطعًا`
+- **hi** हिन्दी: `पंक्ति {line}: {syl} मात्रा`
+- **mr** मराठी: `ओळ {line}: {syl} अक्षरे`
+- **ja** 日本語: `{line} 行目: {syl} 音節`
+- **zh-Hans** 简体中文: `第 {line} 行：{syl} 音节`
+
+### `poem.autoformatBlocked`
+
+- **en** (source, unapproved): Auto-Format is turned off in Poem Mode to protect your line breaks and punctuation
+- **es** Español: `El formato automático está desactivado en Modo poema para proteger tus saltos de línea y tu puntuación`
+- **fr** Français: `La mise en forme automatique est désactivée en Mode poème afin de préserver vos retours à la ligne et votre ponctuation`
+- **de** Deutsch: `Die automatische Formatierung ist im Gedichtmodus aus, um Ihre Zeilenumbrüche und Zeichensetzung zu schützen`
+- **it** Italiano: `La formattazione automatica è spenta in Modalità poesia per proteggere i tuoi a capo e la punteggiatura`
+- **pt** Português: `A formatação automática fica desativada no Modo poema para proteger as suas quebras de linha e pontuação`
+- **nl** Nederlands: `Automatisch opmaken staat uit in Gedichtmodus om uw regelafbrekingen en interpunctie te beschermen`
+- **pl** Polski: `Automatyczne formatowanie jest wyłączone w Trybie wiersza, aby chronić podziały wersów i interpunkcję`
+- **ru** Русский: `Автоформатирование отключено в Режиме стихотворения, чтобы сохранить переносы строк и пунктуацию`
+- **tr** Türkçe: `Dize sonlarınızı ve noktalama işaretlerinizi korumak için Şiir Modunda otomatik biçimlendirme kapalıdır`
+- **ar** العربية: `التنسيق التلقائي متوقف في وضع القصيدة لحماية فواصل الأسطر وعلامات الترقيم`
+- **hi** हिन्दी: `पंक्ति-विराम और विराम-चिह्न सुरक्षित रखने के लिए कविता मोड में स्वतः-फ़ॉर्मेट बंद है`
+- **mr** मराठी: `ओळ-खंड आणि विरामचिन्हे सुरक्षित ठेवण्यासाठी कविता मोडमध्ये स्वयंचलित मांडणी बंद आहे`
+- **ja** 日本語: `改行と句読点を守るため、詩モードでは自動整形がオフになっています`
+- **zh-Hans** 简体中文: `为保护您的换行和标点，诗歌模式下已关闭自动排版`
+
+### `poem.suggestBlocked`
+
+Shown only when Suggest mode is available; on main it is held back (`SUGGEST_MODE_AVAILABLE` false), so nothing shows this key today.
+
+- **en** (source, unapproved): Suggest Mode is paused in Poem Mode to keep verse lines clean
+- **es** Español: `El modo sugerencias queda en pausa en Modo poema para mantener limpios los versos`
+- **fr** Français: `Le mode suggestion est en pause en Mode poème pour garder les vers nets`
+- **de** Deutsch: `Der Vorschlagsmodus ruht im Gedichtmodus, damit die Verszeilen sauber bleiben`
+- **it** Italiano: `La modalità suggerimenti è in pausa in Modalità poesia per tenere puliti i versi`
+- **pt** Português: `O modo de sugestões fica em pausa no Modo poema para manter os versos limpos`
+- **nl** Nederlands: `Suggestiemodus is gepauzeerd in Gedichtmodus om dichtregels schoon te houden`
+- **pl** Polski: `Tryb sugestii jest wstrzymany w Trybie wiersza, aby zachować przejrzystość wersów`
+- **ru** Русский: `Режим правок приостановлен в Режиме стихотворения, чтобы стихотворные строки оставались чистыми`
+- **tr** Türkçe: `Dizeleri temiz tutmak için Şiir Modunda öneri modu duraklatılır`
+- **ar** العربية: `وضع الاقتراحات متوقف مؤقتًا في وضع القصيدة للحفاظ على صفاء الأبيات`
+- **hi** हिन्दी: `पद्य पंक्तियों को साफ़ रखने के लिए कविता मोड में सुझाव मोड रुका हुआ है`
+- **mr** मराठी: `कवितेच्या ओळी स्वच्छ ठेवण्यासाठी कविता मोडमध्ये सूचना मोड थांबवला आहे`
+- **ja** 日本語: `詩行をすっきり保つため、詩モードでは提案モードを一時停止しています`
+- **zh-Hans** 简体中文: `为保持诗行整洁，诗歌模式下已暂停建议模式`
+
+### `ir.card.poemHead`
+
+The import report's card: how many chapters the import opened in Poem Mode. `{n}` is the number.
+
+- **en** (source, unapproved): {n} chapter detected in Poem Mode
+- **es** Español: `{n} capítulo detectado en Modo poema`
+- **fr** Français: `{n} chapitre détecté en Mode poème`
+- **de** Deutsch: `{n} Kapitel im Gedichtmodus erkannt`
+- **it** Italiano: `{n} capitolo rilevato in Modalità poesia`
+- **pt** Português: `{n} capítulo detetado no Modo poema`
+- **nl** Nederlands: `{n} hoofdstuk herkend in Gedichtmodus`
+- **pl** Polski: `Wykryto {n} rozdział w Trybie wiersza`
+- **ru** Русский: `Обнаружена {n} глава в Режиме стихотворения`
+- **tr** Türkçe: `Şiir Modunda {n} bölüm algılandı`
+- **ar** العربية: `تم اكتشاف فصل واحد ({n}) في وضع القصيدة`
+- **hi** हिन्दी: `कविता मोड में {n} अध्याय मिला`
+- **mr** मराठी: `कविता मोडमध्ये {n} प्रकरण आढळले`
+- **ja** 日本語: `詩モードの章を {n} 件検出しました`
+- **zh-Hans** 简体中文: `检测到 {n} 个诗歌模式章节`
+
+### `ir.card.poemHeadPlural`
+
+- **en** (source, unapproved): {n} chapters detected in Poem Mode
+- **es** Español: `{n} capítulos detectados en Modo poema`
+- **fr** Français: `{n} chapitres détectés en Mode poème`
+- **de** Deutsch: `{n} Kapitel im Gedichtmodus erkannt`
+- **it** Italiano: `{n} capitoli rilevati in Modalità poesia`
+- **pt** Português: `{n} capítulos detetados no Modo poema`
+- **nl** Nederlands: `{n} hoofdstukken herkend in Gedichtmodus`
+- **pl** Polski: `Wykryto {n} rozdziały w Trybie wiersza`
+- **ru** Русский: `Обнаружено глав в Режиме стихотворения: {n}`
+- **tr** Türkçe: `Şiir Modunda {n} bölüm algılandı`
+- **ar** العربية: `تم اكتشاف {n} فصول في وضع القصيدة`
+- **hi** हिन्दी: `कविता मोड में {n} अध्याय मिले`
+- **mr** मराठी: `कविता मोडमध्ये {n} प्रकरणे आढळली`
+- **ja** 日本語: `詩モードの章を {n} 件検出しました`
+- **zh-Hans** 简体中文: `检测到 {n} 个诗歌模式章节`
+
+### `ir.card.poemLede`
+
+- **en** (source, unapproved): Beuk set this poetry in Poem Mode so every line break and stanza stays intact. You can switch any chapter back to prose with one click.
+- **es** Español: `Beuk puso esta poesía en Modo poema para que cada salto de línea y cada estrofa se conserven intactos. Puedes devolver cualquier capítulo a prosa con un clic.`
+- **fr** Français: `Beuk a placé cette poésie en Mode poème afin de préserver chaque retour à la ligne et chaque strophe. Vous pouvez repasser un chapitre en prose en un clic.`
+- **de** Deutsch: `Beuk hat diese Verse im Gedichtmodus angelegt, damit jeder Zeilenumbruch und jede Strophe erhalten bleibt. Sie können jedes Kapitel mit einem Klick auf Prosa umstellen.`
+- **it** Italiano: `Beuk ha impostato questa poesia in Modalità poesia per conservare ogni a capo e ogni strofa. Puoi riportare qualsiasi capitolo alla prosa con un clic.`
+- **pt** Português: `O Beuk colocou esta poesia no Modo poema para que cada quebra de linha e estrofe permaneça intacta. Pode voltar qualquer capítulo para prosa com um clique.`
+- **nl** Nederlands: `Beuk heeft deze poëzie in Gedichtmodus gezet zodat elke regelafbreking en strofe behouden blijft. U kunt elk hoofdstuk met één klik terugzetten naar proza.`
+- **pl** Polski: `Beuk ustawił tę poezję w Trybie wiersza, aby każdy podział wiersza i każda strofa pozostały nienaruszone. Każdy rozdział możesz przełączyć na prozę jednym kliknięciem.`
+- **ru** Русский: `Beuk перевёл эти стихи в Режим стихотворения, чтобы каждый перенос строки и каждая строфа сохранились. Любую главу можно вернуть в прозу одним нажатием.`
+- **tr** Türkçe: `Beuk, her dize sonu ve kıtanın bozulmaması için bu şiiri Şiir Moduna aldı. İstediğiniz bölümü tek tıkla düzyazıya çevirebilirsiniz.`
+- **ar** العربية: `ضبط Beuk هذا الشعر في وضع القصيدة ليبقى كل سطر ومقطع كما هو. يمكنك تحويل أي فصل إلى نثر بنقرة واحدة.`
+- **hi** हिन्दी: `Beuk ने इस कविता को कविता मोड में रखा है ताकि हर पंक्ति-विराम और छंद सुरक्षित रहे। आप किसी भी अध्याय को एक क्लिक में गद्य में बदल सकते हैं।`
+- **mr** मराठी: `प्रत्येक ओळ-खंड आणि कडवे जसेच्या तसे राहावे म्हणून Beuk ने ही कविता कविता मोडमध्ये ठेवली आहे. तुम्ही कोणतेही प्रकरण एका क्लिकमध्ये गद्यात बदलू शकता.`
+- **ja** 日本語: `すべての改行と連がそのまま保たれるよう、Beuk はこの詩を詩モードに設定しました。どの章もワンクリックで散文に戻せます。`
+- **zh-Hans** 简体中文: `Beuk 已将这部分诗作设为诗歌模式，以完整保留每个换行和诗节。您可以一键将任意章节切回散文。`
+
+### `ir.card.poemToProse`
+
+- **en** (source, unapproved): Switch to prose
+- **es** Español: `Cambiar a prosa`
+- **fr** Français: `Passer en prose`
+- **de** Deutsch: `Auf Prosa umstellen`
+- **it** Italiano: `Passa alla prosa`
+- **pt** Português: `Mudar para prosa`
+- **nl** Nederlands: `Naar proza omzetten`
+- **pl** Polski: `Przełącz na prozę`
+- **ru** Русский: `Переключить в прозу`
+- **tr** Türkçe: `Düzyazıya geç`
+- **ar** العربية: `تحويل إلى نثر`
+- **hi** हिन्दी: `गद्य में बदलें`
+- **mr** मराठी: `गद्यात बदला`
+- **ja** 日本語: `散文に切り替え`
+- **zh-Hans** 简体中文: `切换为散文`
+
+### `ir.k.poemDetected`
+
+The report's line for one such chapter. `{title}` is the chapter's name as the report gives it.
+
+- **en** (source, unapproved): Detected as a poem in {title}
+- **es** Español: `Detectado como poema en {title}`
+- **fr** Français: `Détecté comme poème dans {title}`
+- **de** Deutsch: `Als Gedicht erkannt in {title}`
+- **it** Italiano: `Rilevato come poesia in {title}`
+- **pt** Português: `Detetado como poema em {title}`
+- **nl** Nederlands: `Herkend als gedicht in {title}`
+- **pl** Polski: `Wykryto jako wiersz w {title}`
+- **ru** Русский: `Распознано как стихотворение в «{title}»`
+- **tr** Türkçe: `{title} içinde şiir olarak algılandı`
+- **ar** العربية: `تم اكتشافه كقصيدة في {title}`
+- **hi** हिन्दी: `{title} में कविता के रूप में पहचाना गया`
+- **mr** मराठी: `{title} मध्ये कविता म्हणून ओळखले`
+- **ja** 日本語: `「{title}」で詩として検出`
+- **zh-Hans** 简体中文: `在《{title}》中识别为诗歌`
+
+## 59. The shelf and the archive on a large account: count, filter, this book or all books, groups, Remove (25 keys, 2026-12-11) — unapproved
+
+UNSIGNED drafts. Added with the port of the export page and archive work from Gemini's drop of 2026-12-11 (`src/i18n/strings/archiveux.json`, the `BEUK:archiveux` block). The English and the 14 drafts are Gemini's, as received from its `archiveux.json`, except where marked here. No native reader has read any of them; the English wording is for V to confirm too.
+
+Claude's changes to what was received: (1) `arc.summaryOneBook` and `arc.groupMeta` each became a singular key with a `…Plural` twin, so one file does not read "1 files": the singular in every language is Claude's draft, the `…Plural` text is Gemini's (in `arc.summaryOneBookPlural` its `{files}` is now `{n}`); for pl, ru and ar the twin stands for every count but 1 (the studio's `{n}` rule has two forms), so 2 to 4 read in the many-form. (2) Portuguese: Gemini's drafts said `arquivo(s)` for a file, which in Beuk's European pack is an archive (`oe.archiveH` is `Arquivo do projeto`; the pack says `ficheiro` 215 times); the file words are now `ficheiro(s)` in the keys marked *(pt: Claude's)*. (3) German: two of Gemini's drafts said `dein`, where the pack says `Sie` (489 strings to 41); both now say `Ihr` / `Ihrem`, marked *(de: Claude's, in the pack's Sie)*. No existing translation was changed.
+
+### `arc.scopeBook`
+
+- **en** (source, unapproved): This book ({n})
+- **es** Español: `Este libro ({n})`
+- **fr** Français: `Ce livre ({n})`
+- **de** Deutsch: `Dieses Buch ({n})`
+- **it** Italiano: `Questo libro ({n})`
+- **pt** Português: `Este livro ({n})`
+- **nl** Nederlands: `Dit boek ({n})`
+- **pl** Polski: `Ta książka ({n})`
+- **ru** Русский: `Эта книга ({n})`
+- **tr** Türkçe: `Bu kitap ({n})`
+- **ar** العربية: `هذا الكتاب ({n})`
+- **hi** हिन्दी: `यह पुस्तक ({n})`
+- **mr** मराठी: `हे पुस्तक ({n})`
+- **ja** 日本語: `この本 ({n})`
+- **zh-Hans** 简体中文: `本书 ({n})`
+
+### `arc.scopeAll`
+
+- **en** (source, unapproved): All books ({n})
+- **es** Español: `Todos los libros ({n})`
+- **fr** Français: `Tous les livres ({n})`
+- **de** Deutsch: `Alle Bücher ({n})`
+- **it** Italiano: `Tutti i libri ({n})`
+- **pt** Português: `Todos os livros ({n})`
+- **nl** Nederlands: `Alle boeken ({n})`
+- **pl** Polski: `Wszystkie książki ({n})`
+- **ru** Русский: `Все книги ({n})`
+- **tr** Türkçe: `Tüm kitaplar ({n})`
+- **ar** العربية: `كل الكتب ({n})`
+- **hi** हिन्दी: `सभी पुस्तकें ({n})`
+- **mr** मराठी: `सर्व पुस्तके ({n})`
+- **ja** 日本語: `すべての本 ({n})`
+- **zh-Hans** 简体中文: `全部书籍 ({n})`
+
+### `arc.summaryBooks`
+
+- **en** (source, unapproved): {files} files · {books} books · {size}
+- **es** Español: `{files} archivos · {books} libros · {size}`
+- **fr** Français: `{files} fichiers · {books} livres · {size}`
+- **de** Deutsch: `{files} Dateien · {books} Bücher · {size}`
+- **it** Italiano: `{files} file · {books} libri · {size}`
+- **pt** Português: `{files} ficheiros · {books} livros · {size}` *(pt: Claude's)*
+- **nl** Nederlands: `{files} bestanden · {books} boeken · {size}`
+- **pl** Polski: `{files} plików · {books} książek · {size}`
+- **ru** Русский: `{files} файлов · {books} книг · {size}`
+- **tr** Türkçe: `{files} dosya · {books} kitap · {size}`
+- **ar** العربية: `{files} ملفات · {books} كتب · {size}`
+- **hi** हिन्दी: `{files} फ़ाइलें · {books} पुस्तकें · {size}`
+- **mr** मराठी: `{files} फाइल्स · {books} पुस्तके · {size}`
+- **ja** 日本語: `{files} 件のファイル · {books} 冊の本 · {size}`
+- **zh-Hans** 简体中文: `{files} 个文件 · {books} 本书 · {size}`
+
+### `arc.summaryOneBook`
+
+- **en** (source, unapproved): {n} file · {size}
+- **es** Español: `{n} archivo · {size}` *(singular: Claude's)*
+- **fr** Français: `{n} fichier · {size}` *(singular: Claude's)*
+- **de** Deutsch: `{n} Datei · {size}` *(singular: Claude's)*
+- **it** Italiano: `{n} file · {size}` *(singular: Claude's)*
+- **pt** Português: `{n} ficheiro · {size}` *(pt: Claude's)*
+- **nl** Nederlands: `{n} bestand · {size}` *(singular: Claude's)*
+- **pl** Polski: `{n} plik · {size}` *(singular: Claude's)*
+- **ru** Русский: `{n} файл · {size}` *(singular: Claude's)*
+- **tr** Türkçe: `{n} dosya · {size}` *(singular: Claude's)*
+- **ar** العربية: `{n} ملف · {size}` *(singular: Claude's)*
+- **hi** हिन्दी: `{n} फ़ाइल · {size}` *(singular: Claude's)*
+- **mr** मराठी: `{n} फाइल · {size}` *(singular: Claude's)*
+- **ja** 日本語: `{n} 件のファイル · {size}`
+- **zh-Hans** 简体中文: `{n} 个文件 · {size}`
+
+### `arc.summaryOneBookPlural`
+
+- **en** (source, unapproved): {n} files · {size}
+- **es** Español: `{n} archivos · {size}`
+- **fr** Français: `{n} fichiers · {size}`
+- **de** Deutsch: `{n} Dateien · {size}`
+- **it** Italiano: `{n} file · {size}`
+- **pt** Português: `{n} ficheiros · {size}` *(pt: Claude's)*
+- **nl** Nederlands: `{n} bestanden · {size}`
+- **pl** Polski: `{n} plików · {size}`
+- **ru** Русский: `{n} файлов · {size}`
+- **tr** Türkçe: `{n} dosya · {size}`
+- **ar** العربية: `{n} ملفات · {size}`
+- **hi** हिन्दी: `{n} फ़ाइलें · {size}`
+- **mr** मराठी: `{n} फाइल्स · {size}`
+- **ja** 日本語: `{n} 件のファイル · {size}`
+- **zh-Hans** 简体中文: `{n} 个文件 · {size}`
+
+### `arc.searchPh`
+
+- **en** (source, unapproved): Filter archived files or books…
+- **es** Español: `Filtrar archivos o libros archivados…`
+- **fr** Français: `Filtrer les fichiers ou livres archivés…`
+- **de** Deutsch: `Archivierte Dateien oder Bücher filtern…`
+- **it** Italiano: `Filtra file o libri archiviati…`
+- **pt** Português: `Filtrar ficheiros ou livros arquivados…` *(pt: Claude's)*
+- **nl** Nederlands: `Gearchiveerde bestanden of boeken filteren…`
+- **pl** Polski: `Filtruj zarchiwizowane pliki lub książki…`
+- **ru** Русский: `Фильтр по файлам или книгам в архиве…`
+- **tr** Türkçe: `Arşivlenmiş dosya veya kitapları filtrele…`
+- **ar** العربية: `تصفية الملفات أو الكتب المؤرشفة…`
+- **hi** हिन्दी: `संग्रहीत फ़ाइलें या पुस्तकें छानें…`
+- **mr** मराठी: `संग्रहित फाइल्स किंवा पुस्तके शोधा…`
+- **ja** 日本語: `アーカイブのファイルや書名で絞り込む…`
+- **zh-Hans** 简体中文: `筛选归档文件或书名…`
+
+### `arc.searchAria`
+
+- **en** (source, unapproved): Filter archived files
+- **es** Español: `Filtrar archivos archivados`
+- **fr** Français: `Filtrer les fichiers archivés`
+- **de** Deutsch: `Archivierte Dateien filtern`
+- **it** Italiano: `Filtra file archiviati`
+- **pt** Português: `Filtrar ficheiros arquivados` *(pt: Claude's)*
+- **nl** Nederlands: `Gearchiveerde bestanden filteren`
+- **pl** Polski: `Filtruj zarchiwizowane pliki`
+- **ru** Русский: `Фильтр по файлам в архиве`
+- **tr** Türkçe: `Arşivlenmiş dosyaları filtrele`
+- **ar** العربية: `تصفية الملفات المؤرشفة`
+- **hi** हिन्दी: `संग्रहीत फ़ाइलें छानें`
+- **mr** मराठी: `संग्रहित फाइल्स गाळा`
+- **ja** 日本語: `アーカイブのファイルを絞り込む`
+- **zh-Hans** 简体中文: `筛选归档文件`
+
+### `arc.noMatch`
+
+- **en** (source, unapproved): No archived files match “{q}”.
+- **es** Español: `Ningún archivo archivado coincide con «{q}».`
+- **fr** Français: `Aucun fichier archivé ne correspond à « {q} ».`
+- **de** Deutsch: `Keine archivierte Datei passt zu „{q}“.`
+- **it** Italiano: `Nessun file archiviato corrisponde a «{q}».`
+- **pt** Português: `Nenhum ficheiro arquivado corresponde a “{q}”.` *(pt: Claude's)*
+- **nl** Nederlands: `Geen gearchiveerd bestand komt overeen met ‘{q}’.`
+- **pl** Polski: `Żaden zarchiwizowany plik nie pasuje do „{q}”.`
+- **ru** Русский: `В архиве нет файлов, подходящих под «{q}».`
+- **tr** Türkçe: `“{q}” ile eşleşen arşivlenmiş dosya yok.`
+- **ar** العربية: `لا توجد ملفات مؤرشفة تطابق «{q}».`
+- **hi** हिन्दी: `“{q}” से मेल खाने वाली कोई संग्रहीत फ़ाइल नहीं है।`
+- **mr** मराठी: `“{q}” शी जुळणारी कोणतीही संग्रहित फाइल नाही.`
+- **ja** 日本語: `「{q}」に一致するアーカイブファイルはありません。`
+- **zh-Hans** 简体中文: `没有与“{q}”匹配的归档文件。`
+
+### `arc.thisBook`
+
+- **en** (source, unapproved): Open in studio
+- **es** Español: `Abierto en el estudio`
+- **fr** Français: `Ouvert dans le studio`
+- **de** Deutsch: `Im Studio geöffnet`
+- **it** Italiano: `Aperto nello studio`
+- **pt** Português: `Aberto no estúdio`
+- **nl** Nederlands: `Open in de studio`
+- **pl** Polski: `Otwarta w pracowni`
+- **ru** Русский: `Открыта в студии`
+- **tr** Türkçe: `Stüdyoda açık`
+- **ar** العربية: `مفتوح في الاستوديو`
+- **hi** हिन्दी: `स्टूडियो में खुली है`
+- **mr** मराठी: `स्टुडिओमध्ये उघडे`
+- **ja** 日本語: `スタジオで開いています`
+- **zh-Hans** 简体中文: `当前打开`
+
+### `arc.otherBook`
+
+- **en** (source, unapproved): Other book
+- **es** Español: `Otro libro`
+- **fr** Français: `Autre livre`
+- **de** Deutsch: `Anderes Buch`
+- **it** Italiano: `Altro libro`
+- **pt** Português: `Outro livro`
+- **nl** Nederlands: `Ander boek`
+- **pl** Polski: `Inna książka`
+- **ru** Русский: `Другая книга`
+- **tr** Türkçe: `Diğer kitap`
+- **ar** العربية: `كتاب آخر`
+- **hi** हिन्दी: `अन्य पुस्तक`
+- **mr** मराठी: `इतर पुस्तक`
+- **ja** 日本語: `ほかの本`
+- **zh-Hans** 简体中文: `其他书籍`
+
+### `arc.groupMeta`
+
+- **en** (source, unapproved): {n} file · {size}
+- **es** Español: `{n} archivo · {size}` *(singular: Claude's)*
+- **fr** Français: `{n} fichier · {size}` *(singular: Claude's)*
+- **de** Deutsch: `{n} Datei · {size}` *(singular: Claude's)*
+- **it** Italiano: `{n} file · {size}` *(singular: Claude's)*
+- **pt** Português: `{n} ficheiro · {size}` *(pt: Claude's)*
+- **nl** Nederlands: `{n} bestand · {size}` *(singular: Claude's)*
+- **pl** Polski: `{n} plik · {size}` *(singular: Claude's)*
+- **ru** Русский: `{n} файл · {size}` *(singular: Claude's)*
+- **tr** Türkçe: `{n} dosya · {size}` *(singular: Claude's)*
+- **ar** العربية: `{n} ملف · {size}` *(singular: Claude's)*
+- **hi** हिन्दी: `{n} फ़ाइल · {size}` *(singular: Claude's)*
+- **mr** मराठी: `{n} फाइल · {size}` *(singular: Claude's)*
+- **ja** 日本語: `{n} 件 · {size}`
+- **zh-Hans** 简体中文: `{n} 个文件 · {size}`
+
+### `arc.groupMetaPlural`
+
+- **en** (source, unapproved): {n} files · {size}
+- **es** Español: `{n} archivos · {size}`
+- **fr** Français: `{n} fichiers · {size}`
+- **de** Deutsch: `{n} Dateien · {size}`
+- **it** Italiano: `{n} file · {size}`
+- **pt** Português: `{n} ficheiros · {size}` *(pt: Claude's)*
+- **nl** Nederlands: `{n} bestanden · {size}`
+- **pl** Polski: `{n} plików · {size}`
+- **ru** Русский: `{n} файлов · {size}`
+- **tr** Türkçe: `{n} dosya · {size}`
+- **ar** العربية: `{n} ملفات · {size}`
+- **hi** हिन्दी: `{n} फ़ाइलें · {size}`
+- **mr** मराठी: `{n} फाइल्स · {size}`
+- **ja** 日本語: `{n} 件 · {size}`
+- **zh-Hans** 简体中文: `{n} 个文件 · {size}`
+
+### `arc.showMore`
+
+- **en** (source, unapproved): Show {n} older
+- **es** Español: `Mostrar {n} anteriores`
+- **fr** Français: `Afficher {n} plus anciens`
+- **de** Deutsch: `{n} ältere anzeigen`
+- **it** Italiano: `Mostra {n} precedenti`
+- **pt** Português: `Mostrar {n} anteriores`
+- **nl** Nederlands: `{n} oudere tonen`
+- **pl** Polski: `Pokaż {n} starszych`
+- **ru** Русский: `Показать ещё {n}`
+- **tr** Türkçe: `{n} eski dosyayı göster`
+- **ar** العربية: `إظهار {n} أقدم`
+- **hi** हिन्दी: `{n} पुरानी और दिखाएँ`
+- **mr** मराठी: `आणखी {n} जुन्या दाखवा`
+- **ja** 日本語: `さらに {n} 件の古いファイルを表示`
+- **zh-Hans** 简体中文: `显示更早的 {n} 个`
+
+### `arc.removeBtn`
+
+- **en** (source, unapproved): Remove
+- **es** Español: `Quitar`
+- **fr** Français: `Retirer`
+- **de** Deutsch: `Entfernen`
+- **it** Italiano: `Rimuovi`
+- **pt** Português: `Remover`
+- **nl** Nederlands: `Verwijderen`
+- **pl** Polski: `Usuń`
+- **ru** Русский: `Удалить`
+- **tr** Türkçe: `Kaldır`
+- **ar** العربية: `إزالة`
+- **hi** हिन्दी: `हटाएँ`
+- **mr** मराठी: `काढा`
+- **ja** 日本語: `削除`
+- **zh-Hans** 简体中文: `移除`
+
+### `arc.removeAria`
+
+- **en** (source, unapproved): Remove “{name}” from your archive
+- **es** Español: `Quitar «{name}» del archivo`
+- **fr** Français: `Retirer « {name} » de vos archives`
+- **de** Deutsch: `„{name}“ aus dem Archiv entfernen`
+- **it** Italiano: `Rimuovi «{name}» dall’archivio`
+- **pt** Português: `Remover “{name}” do arquivo`
+- **nl** Nederlands: `‘{name}’ uit je archief verwijderen`
+- **pl** Polski: `Usuń „{name}” z archiwum`
+- **ru** Русский: `Удалить «{name}» из архива`
+- **tr** Türkçe: `“{name}” dosyasını arşivden kaldır`
+- **ar** العربية: `إزالة «{name}» من الأرشيف`
+- **hi** हिन्दी: `अपने संग्रह से “{name}” हटाएँ`
+- **mr** मराठी: `तुमच्या संग्रहातून “{name}” काढा`
+- **ja** 日本語: `「{name}」をアーカイブから削除`
+- **zh-Hans** 简体中文: `从归档中移除“{name}”`
+
+### `arc.removeTitle`
+
+- **en** (source, unapproved): Remove from archive
+- **es** Español: `Quitar del archivo`
+- **fr** Français: `Retirer des archives`
+- **de** Deutsch: `Aus dem Archiv entfernen`
+- **it** Italiano: `Rimuovi dall’archivio`
+- **pt** Português: `Remover do arquivo`
+- **nl** Nederlands: `Uit archief verwijderen`
+- **pl** Polski: `Usuń z archiwum`
+- **ru** Русский: `Удалить из архива`
+- **tr** Türkçe: `Arşivden kaldır`
+- **ar** العربية: `إزالة من الأرشيف`
+- **hi** हिन्दी: `संग्रह से हटाएँ`
+- **mr** मराठी: `संग्रहातून काढा`
+- **ja** 日本語: `アーカイブから削除`
+- **zh-Hans** 简体中文: `从归档中移除`
+
+### `arc.removeBody`
+
+- **en** (source, unapproved): Remove “{name}” from your cloud archive? The file leaves your shelf permanently; your manuscript is not touched.
+- **es** Español: `¿Quitar «{name}» de tu archivo en la nube? El archivo saldrá de tu estantería de forma permanente; tu manuscrito no se toca.`
+- **fr** Français: `Retirer « {name} » de vos archives en ligne ? Le fichier quittera définitivement votre étagère ; votre manuscrit n’est pas touché.`
+- **de** Deutsch: `„{name}“ aus dem Cloud-Archiv entfernen? Die Datei wird dauerhaft vom Regal gelöscht; Ihr Manuskript bleibt unberührt.` *(de: Claude's, in the pack's Sie)*
+- **it** Italiano: `Rimuovere «{name}» dall’archivio cloud? Il file lascia definitivamente lo scaffale; il manoscritto non viene toccato.`
+- **pt** Português: `Remover “{name}” do arquivo na nuvem? O ficheiro sai permanentemente da estante; o manuscrito não é alterado.` *(pt: Claude's)*
+- **nl** Nederlands: `‘{name}’ uit je cloudarchief verwijderen? Het bestand verdwijnt definitief van je plank; je manuscript blijft onaangeroerd.`
+- **pl** Polski: `Usunąć „{name}” z archiwum w chmurze? Plik zniknie z półki na stałe; Twój maszynopis pozostanie nietknięty.`
+- **ru** Русский: `Удалить «{name}» из облачного архива? Файл навсегда исчезнет с полки; сама рукопись не пострадает.`
+- **tr** Türkçe: `“{name}” bulut arşivinizden kaldırılsın mı? Dosya rafınızdan kalıcı olarak silinir; kitabınıza dokunulmaz.`
+- **ar** العربية: `هل تريد إزالة «{name}» من الأرشيف السحابي؟ سيغادر الملف رفّك نهائياً؛ ولن يُمسّ مخطوطك.`
+- **hi** हिन्दी: `क्या अपने क्लाउड संग्रह से “{name}” हटाना है? यह फ़ाइल शेल्फ़ से स्थायी रूप से हट जाएगी; आपकी पांडुलिपि सुरक्षित रहेगी।`
+- **mr** मराठी: `तुमच्या क्लाउड संग्रहातून “{name}” काढायची का? ही फाइल शेल्फवरून कायमची जाईल; तुमच्या हस्तलिखिताला धक्का लागणार नाही.`
+- **ja** 日本語: `「{name}」をクラウドアーカイブから削除しますか？ファイルは本棚から完全に削除されますが、原稿はそのまま残ります。`
+- **zh-Hans** 简体中文: `要从云端归档中移除“{name}”吗？该文件会从书架永久删除，书稿本身不会受影响。`
+
+### `arc.removeYes`
+
+- **en** (source, unapproved): Remove file
+- **es** Español: `Quitar archivo`
+- **fr** Français: `Retirer le fichier`
+- **de** Deutsch: `Datei entfernen`
+- **it** Italiano: `Rimuovi file`
+- **pt** Português: `Remover ficheiro` *(pt: Claude's)*
+- **nl** Nederlands: `Bestand verwijderen`
+- **pl** Polski: `Usuń plik`
+- **ru** Русский: `Удалить файл`
+- **tr** Türkçe: `Dosyayı kaldır`
+- **ar** العربية: `إزالة الملف`
+- **hi** हिन्दी: `फ़ाइल हटाएँ`
+- **mr** मराठी: `फाइल काढा`
+- **ja** 日本語: `ファイルを削除`
+- **zh-Hans** 简体中文: `移除文件`
+
+### `arc.removeKeep`
+
+- **en** (source, unapproved): Keep it
+- **es** Español: `Conservarlo`
+- **fr** Français: `Le garder`
+- **de** Deutsch: `Behalten`
+- **it** Italiano: `Conservalo`
+- **pt** Português: `Manter`
+- **nl** Nederlands: `Bewaren`
+- **pl** Polski: `Zostaw`
+- **ru** Русский: `Оставить`
+- **tr** Türkçe: `Kalsın`
+- **ar** العربية: `الاحتفاظ به`
+- **hi** हिन्दी: `बनाए रखें`
+- **mr** मराठी: `ठेवा`
+- **ja** 日本語: `残す`
+- **zh-Hans** 简体中文: `保留`
+
+### `arc.removed`
+
+- **en** (source, unapproved): Removed “{name}” from your archive
+- **es** Español: `«{name}» quitado del archivo`
+- **fr** Français: `« {name} » retiré de vos archives`
+- **de** Deutsch: `„{name}“ aus dem Archiv entfernt`
+- **it** Italiano: `«{name}» rimosso dall’archivio`
+- **pt** Português: `“{name}” removido do arquivo`
+- **nl** Nederlands: `‘{name}’ uit je archief verwijderd`
+- **pl** Polski: `Usunięto „{name}” z archiwum`
+- **ru** Русский: `«{name}» удалён из архива`
+- **tr** Türkçe: `“{name}” arşivden kaldırıldı`
+- **ar** العربية: `أُزيل «{name}» من الأرشيف`
+- **hi** हिन्दी: `“{name}” को संग्रह से हटा दिया गया`
+- **mr** मराठी: `तुमच्या संग्रहातून “{name}” काढली`
+- **ja** 日本語: `「{name}」をアーカイブから削除しました`
+- **zh-Hans** 简体中文: `已从归档中移除“{name}”`
+
+### `arc.removeFail`
+
+- **en** (source, unapproved): “{name}” couldn’t be removed from your archive just now
+- **es** Español: `No se ha podido quitar «{name}» del archivo ahora mismo`
+- **fr** Français: `Impossible de retirer « {name} » de vos archives pour le moment`
+- **de** Deutsch: `„{name}“ konnte gerade nicht aus dem Archiv entfernt werden`
+- **it** Italiano: `Impossibile rimuovere «{name}» dall’archivio in questo momento`
+- **pt** Português: `Não foi possível remover “{name}” do arquivo agora`
+- **nl** Nederlands: `‘{name}’ kon nu niet uit je archief worden verwijderd`
+- **pl** Polski: `Nie udało się teraz usunąć „{name}” z archiwum`
+- **ru** Русский: `Не удалось сейчас удалить «{name}» из архива`
+- **tr** Türkçe: `“{name}” şu an arşivden kaldırılamadı`
+- **ar** العربية: `تعذّرت إزالة «{name}» من الأرشيف الآن`
+- **hi** हिन्दी: `“{name}” को अभी संग्रह से नहीं हटाया जा सका`
+- **mr** मराठी: `“{name}” सध्या संग्रहातून काढता आली नाही`
+- **ja** 日本語: `今は「{name}」をアーカイブから削除できませんでした`
+- **zh-Hans** 简体中文: `暂时无法从归档中移除“{name}”`
+
+### `shelf.count`
+
+- **en** (source, unapproved): {n} books on your shelf
+- **es** Español: `{n} libros en tu estantería`
+- **fr** Français: `{n} livres sur votre étagère`
+- **de** Deutsch: `{n} Bücher in Ihrem Regal` *(de: Claude's, in the pack's Sie)*
+- **it** Italiano: `{n} libri sullo scaffale`
+- **pt** Português: `{n} livros na sua estante`
+- **nl** Nederlands: `{n} boeken op je plank`
+- **pl** Polski: `{n} książek na Twojej półce`
+- **ru** Русский: `{n} книг на вашей полке`
+- **tr** Türkçe: `Rafınızda {n} kitap`
+- **ar** العربية: `{n} كتاباً على رفّك`
+- **hi** हिन्दी: `आपके शेल्फ़ पर {n} पुस्तकें`
+- **mr** मराठी: `तुमच्या शेल्फवर {n} पुस्तके`
+- **ja** 日本語: `本棚に {n} 冊の本`
+- **zh-Hans** 简体中文: `书架上共有 {n} 本书`
+
+### `shelf.searchPh`
+
+- **en** (source, unapproved): Filter books on your shelf…
+- **es** Español: `Filtrar libros de tu estantería…`
+- **fr** Français: `Filtrer les livres sur votre étagère…`
+- **de** Deutsch: `Bücher im Regal filtern…`
+- **it** Italiano: `Filtra i libri sullo scaffale…`
+- **pt** Português: `Filtrar livros na sua estante…`
+- **nl** Nederlands: `Boeken op je plank filteren…`
+- **pl** Polski: `Filtruj książki na półce…`
+- **ru** Русский: `Фильтр книг на полке…`
+- **tr** Türkçe: `Rafınızdaki kitapları filtrele…`
+- **ar** العربية: `تصفية الكتب على رفّك…`
+- **hi** हिन्दी: `शेल्फ़ की पुस्तकें छानें…`
+- **mr** मराठी: `शेल्फवरील पुस्तके शोधा…`
+- **ja** 日本語: `本棚の本を絞り込む…`
+- **zh-Hans** 简体中文: `筛选书架上的书籍…`
+
+### `shelf.searchAria`
+
+- **en** (source, unapproved): Filter books on your shelf
+- **es** Español: `Filtrar libros de tu estantería`
+- **fr** Français: `Filtrer les livres sur votre étagère`
+- **de** Deutsch: `Bücher im Regal filtern`
+- **it** Italiano: `Filtra i libri sullo scaffale`
+- **pt** Português: `Filtrar livros na sua estante`
+- **nl** Nederlands: `Boeken op je plank filteren`
+- **pl** Polski: `Filtruj książki na półce`
+- **ru** Русский: `Фильтр книг на полке`
+- **tr** Türkçe: `Rafınızdaki kitapları filtrele`
+- **ar** العربية: `تصفية الكتب على رفّك`
+- **hi** हिन्दी: `शेल्फ़ की पुस्तकें छानें`
+- **mr** मराठी: `शेल्फवरील पुस्तके गाळा`
+- **ja** 日本語: `本棚の本を絞り込む`
+- **zh-Hans** 简体中文: `筛选书架上的书籍`
+
+### `shelf.noMatch`
+
+- **en** (source, unapproved): No books on your shelf match “{q}”.
+- **es** Español: `Ningún libro de tu estantería coincide con «{q}».`
+- **fr** Français: `Aucun livre sur votre étagère ne correspond à « {q} ».`
+- **de** Deutsch: `Kein Buch im Regal passt zu „{q}“.`
+- **it** Italiano: `Nessun libro sullo scaffale corrisponde a «{q}».`
+- **pt** Português: `Nenhum livro na sua estante corresponde a “{q}”.`
+- **nl** Nederlands: `Geen boek op je plank komt overeen met ‘{q}’.`
+- **pl** Polski: `Żadna książka na półce nie pasuje do „{q}”.`
+- **ru** Русский: `На полке нет книг, подходящих под «{q}».`
+- **tr** Türkçe: `Rafınızda “{q}” ile eşleşen kitap yok.`
+- **ar** العربية: `لا توجد كتب على رفّك تطابق «{q}».`
+- **hi** हिन्दी: `आपके शेल्फ़ पर “{q}” से मेल खाने वाली कोई पुस्तक नहीं है।`
+- **mr** मराठी: `तुमच्या शेल्फवर “{q}” शी जुळणारे कोणतेही पुस्तक नाही.`
+- **ja** 日本語: `本棚に「{q}」に一致する本はありません。`
+- **zh-Hans** 简体中文: `书架上没有与“{q}”匹配的书籍。`
+
+## 60. An older Word file (.doc) is refused (1 key, 2026-12-12) — unapproved
+
+UNSIGNED drafts. A binary Word 97-2003 file chosen through the import dialog's "All files" filter was read as Markdown;
+it is now refused, with nothing imported (V, 2026-12-12: "Refuse it, say why"). The same refusal answers any other older
+Office file (.xls, .ppt, .msg) by its content. English and the 14 drafts are Claude's. No native speaker has read them.
+Renumbered 60 at merge: main's section 59 is the archive work (#248). The key is in
+`src/i18n/strings/pdfimp.json`.
+
+### `import.legacyOffice`
+
+- **en** (source, unapproved): This is an older Word file (.doc). In Word, choose Save As, then Word Document (.docx), and import that.
+- **es** Español: `Este es un archivo antiguo de Word (.doc). En Word, elige Guardar como, luego Documento de Word (.docx), e impórtalo.`
+- **fr** Français: `C’est un ancien fichier Word (.doc). Dans Word, choisissez Enregistrer sous, puis Document Word (.docx), et importez-le.`
+- **de** Deutsch: `Das ist eine ältere Word-Datei (.doc). Wählen Sie in Word „Speichern unter“, dann „Word-Dokument (.docx)“, und importieren Sie diese Datei.`
+- **it** Italiano: `Questo è un vecchio file Word (.doc). In Word scegli Salva con nome, poi Documento di Word (.docx), e importa quello.`
+- **pt** Português: `Este é um ficheiro Word antigo (.doc). No Word, escolha Guardar como, depois Documento do Word (.docx), e importe esse.`
+- **nl** Nederlands: `Dit is een ouder Word-bestand (.doc). Kies in Word Opslaan als, dan Word-document (.docx), en importeer dat.`
+- **pl** Polski: `To starszy plik Worda (.doc). W Wordzie wybierz Zapisz jako, potem Dokument programu Word (.docx) i zaimportuj ten plik.`
+- **ru** Русский: `Это старый файл Word (.doc). В Word выберите «Сохранить как», затем «Документ Word (.docx)» и импортируйте его.`
+- **tr** Türkçe: `Bu eski bir Word dosyası (.doc). Word’de Farklı Kaydet’i, sonra Word Belgesi’ni (.docx) seçin ve onu içe aktarın.`
+- **ar** العربية: `هذا ملف Word قديم (.doc). في Word اختر «حفظ باسم» ثم «مستند Word (.docx)»، ثم استورد ذلك الملف.`
+- **hi** हिन्दी: `यह पुरानी Word फ़ाइल (.doc) है। Word में Save As चुनें, फिर Word Document (.docx), और उसे इम्पोर्ट करें।`
+- **mr** मराठी: `ही जुनी Word फाइल (.doc) आहे. Word मध्ये Save As निवडा, मग Word Document (.docx), आणि ती इम्पोर्ट करा.`
+- **ja** 日本語: `これは古い形式の Word ファイル(.doc)です。Word で「名前を付けて保存」から「Word 文書(.docx)」を選び、そのファイルを読み込んでください。`
+- **zh-Hans** 简体中文: `这是旧版 Word 文件(.doc)。请在 Word 中选择“另存为”,再选“Word 文档(.docx)”,然后导入该文件。`
+
+## 61. The spacing controls: the toolbar’s Spacing button, Reset to default, and the one box for both (3 new keys, 3 changed, 2026-12-12) — unapproved
+
+UNSIGNED drafts. The toolbar’s Kerning button is now called Spacing (its popover covers kerning and tracking), the popover gained Reset to default (only `theme.kerning` and `theme.titleTracking`), and the Project Settings box now governs the selection bar’s letter-spacing button too. English and the 14 drafts are Claude’s; the terms follow each language’s existing kerning and letter-spacing keys (`type.kerning`, `next.kerning.selBtn`). No native speaker has read them. Renumbered 61 at merge: main’s 59 and 60 are the archive work (#248) and the .doc refusal (#247).
+
+### `next.kerning.btn`
+
+New. The writer’s toolbar button’s label (it read “Kerning”, from `type.kerning`, which stays: it is the Fine-tune group’s and the On/Off group’s name).
+
+- **en** (source, unapproved): Spacing
+- **es** Español: `Espaciado`
+- **fr** Français: `Espacement`
+- **de** Deutsch: `Abstand`
+- **it** Italiano: `Spaziatura`
+- **pt** Português: `Espaçamento`
+- **nl** Nederlands: `Spatiëring`
+- **pl** Polski: `Odstępy`
+- **ru** Русский: `Интервалы`
+- **tr** Türkçe: `Aralık`
+- **ar** العربية: `التباعد`
+- **hi** हिन्दी: `अंतर`
+- **mr** मराठी: `अंतर`
+- **ja** 日本語: `字間`
+- **zh-Hans** 简体中文: `间距`
+
+### `next.kerning.reset`
+
+New. The popover’s Reset to default button.
+
+- **en** (source, unapproved): Reset to default
+- **es** Español: `Restablecer valores`
+- **fr** Français: `Rétablir par défaut`
+- **de** Deutsch: `Auf Standard zurücksetzen`
+- **it** Italiano: `Ripristina predefiniti`
+- **pt** Português: `Repor predefinições`
+- **nl** Nederlands: `Standaardwaarden herstellen`
+- **pl** Polski: `Przywróć domyślne`
+- **ru** Русский: `Сбросить по умолчанию`
+- **tr** Türkçe: `Varsayılana sıfırla`
+- **ar** العربية: `إعادة الضبط إلى الافتراضي`
+- **hi** हिन्दी: `डिफ़ॉल्ट पर रीसेट करें`
+- **mr** मराठी: `डीफॉल्टवर रीसेट करा`
+- **ja** 日本語: `初期設定に戻す`
+- **zh-Hans** 简体中文: `恢复默认`
+
+### `next.kerning.resetTitle`
+
+New. Its tooltip: it says what it puts back and what it leaves.
+
+- **en** (source, unapproved): Put kerning and the chapter headings’ spacing back to the defaults, for the whole book. Spacing on chosen words stays as it is.
+- **es** Español: `Devuelve el interletraje y el espaciado de los títulos de capítulo a sus valores por defecto, en todo el libro. El espaciado de las palabras elegidas no cambia.`
+- **fr** Français: `Remet le crénage et l’espacement des titres de chapitre à leurs valeurs par défaut, pour tout le livre. L’espacement des mots choisis ne change pas.`
+- **de** Deutsch: `Setzt Kerning und den Abstand der Kapitelüberschriften für das ganze Buch auf die Standardwerte zurück. Der Abstand ausgewählter Wörter bleibt, wie er ist.`
+- **it** Italiano: `Riporta la crenatura e la spaziatura dei titoli dei capitoli ai valori predefiniti, per tutto il libro. La spaziatura delle parole scelte non cambia.`
+- **pt** Português: `Repõe o kerning e o espaçamento dos títulos de capítulo nos valores predefinidos, para todo o livro. O espaçamento das palavras escolhidas não muda.`
+- **nl** Nederlands: `Zet de kerning en de spatiëring van de hoofdstuktitels voor het hele boek terug op de standaardwaarden. De spatiëring van gekozen woorden blijft zoals ze is.`
+- **pl** Polski: `Przywraca domyślne wartości kerningu i odstępów w tytułach rozdziałów, w całej książce. Odstępy wybranych słów pozostają bez zmian.`
+- **ru** Русский: `Возвращает кернинг и интервалы в заголовках глав к значениям по умолчанию для всей книги. Интервалы выбранных слов не меняются.`
+- **tr** Türkçe: `Kerning’i ve bölüm başlıklarının aralığını tüm kitap için varsayılan değerlere döndürür. Seçilen sözcüklerin aralığı olduğu gibi kalır.`
+- **ar** العربية: `يعيد الكيرنينغ وتباعد عناوين الفصول إلى القيم الافتراضية في الكتاب كله. أما تباعد الكلمات المختارة فيبقى كما هو.`
+- **hi** हिन्दी: `पूरी किताब के लिए केर्निंग और अध्याय-शीर्षकों के अंतर को डिफ़ॉल्ट मानों पर लौटाता है। चुने हुए शब्दों का अंतर जैसा है वैसा ही रहता है।`
+- **mr** मराठी: `संपूर्ण पुस्तकासाठी केर्निंग आणि प्रकरण-शीर्षकांचे अंतर डीफॉल्ट मूल्यांवर परत आणते. निवडलेल्या शब्दांचे अंतर आहे तसेच राहते.`
+- **ja** 日本語: `本全体のカーニングと章見出しの字間を初期設定に戻します。選んだ語の字間はそのままです。`
+- **zh-Hans** 简体中文: `把全书的字距调整和章节标题的间距恢复为默认值。所选文字的间距保持不变。`
+
+### `next.kerning.title`
+
+Changed (was “Kerning ({state}) — adjust book-wide letter-pair spacing”). The toolbar button’s tooltip.
+
+- **en** (source, unapproved): Spacing (kerning {state}) — book-wide kerning and chapter-heading spacing
+- **es** Español: `Espaciado (interletraje {state}) — interletraje del libro y espaciado de los títulos de capítulo`
+- **fr** Français: `Espacement (crénage {state}) — crénage du livre et espacement des titres de chapitre`
+- **de** Deutsch: `Abstand (Kerning {state}) — Kerning des Buchs und Abstand der Kapitelüberschriften`
+- **it** Italiano: `Spaziatura (crenatura {state}) — crenatura del libro e spaziatura dei titoli dei capitoli`
+- **pt** Português: `Espaçamento (kerning {state}) — kerning do livro e espaçamento dos títulos de capítulo`
+- **nl** Nederlands: `Spatiëring (kerning {state}) — kerning van het boek en spatiëring van de hoofdstuktitels`
+- **pl** Polski: `Odstępy (kerning {state}) — kerning książki i odstępy w tytułach rozdziałów`
+- **ru** Русский: `Интервалы (кернинг {state}) — кернинг книги и интервалы в заголовках глав`
+- **tr** Türkçe: `Aralık (kerning {state}) — kitap geneli kerning ve bölüm başlığı aralığı`
+- **ar** العربية: `التباعد (الكيرنينغ {state}) — كيرنينغ الكتاب وتباعد عناوين الفصول`
+- **hi** हिन्दी: `अंतर (केर्निंग {state}) — किताब की केर्निंग और अध्याय-शीर्षकों का अंतर`
+- **mr** मराठी: `अंतर (केर्निंग {state}) — पुस्तकाची केर्निंग आणि प्रकरण-शीर्षकांचे अंतर`
+- **ja** 日本語: `字間（カーニング {state}）— 本全体のカーニングと章見出しの字間`
+- **zh-Hans** 简体中文: `间距（字距调整 {state}）— 全书字距调整与章节标题间距`
+
+### `next.kerning.settingToggle`
+
+Changed (was “Show kerning control on the writer’s toolbar”). The Project Settings box, which now also shows the selection bar’s letter-spacing button.
+
+- **en** (source, unapproved): Show the spacing controls on the toolbar and the selection bar
+- **es** Español: `Mostrar los controles de espaciado en la barra de escritura y en la de selección`
+- **fr** Français: `Afficher les commandes d’espacement dans la barre d’écriture et la barre de sélection`
+- **de** Deutsch: `Abstandssteuerung in der Schreib- und der Auswahl-Symbolleiste anzeigen`
+- **it** Italiano: `Mostra i controlli di spaziatura nella barra di scrittura e in quella di selezione`
+- **pt** Português: `Mostrar os controlos de espaçamento na barra de escrita e na barra de seleção`
+- **nl** Nederlands: `De spatiëringsknoppen tonen in de schrijfbalk en de selectiebalk`
+- **pl** Polski: `Pokaż ustawienia odstępów na pasku pisania i na pasku zaznaczenia`
+- **ru** Русский: `Показывать настройки интервалов на панели письма и панели выделения`
+- **tr** Türkçe: `Aralık denetimlerini yazma çubuğunda ve seçim çubuğunda göster`
+- **ar** العربية: `إظهار أدوات التباعد في شريط الكتابة وشريط التحديد`
+- **hi** हिन्दी: `लेखन पट्टी और चयन पट्टी में अंतर के नियंत्रण दिखाएँ`
+- **mr** मराठी: `लेखन पट्टी आणि निवड पट्टीत अंतराची नियंत्रणे दाखवा`
+- **ja** 日本語: `書き込みバーと選択バーに字間の操作を表示する`
+- **zh-Hans** 简体中文: `在写作工具栏和选择栏中显示间距控件`
+
+### `next.kerning.settingDesc`
+
+Changed. The box’s help text.
+
+- **en** (source, unapproved): Spacing covers kerning (the space between letter pairs such as AV and To), the chapter headings’ spacing, and letter spacing on chosen words. Turn this on to show the Spacing button on the writer’s toolbar and the letter-spacing button on the selection bar. Spacing already in the book stays either way.
+- **es** Español: `El espaciado abarca el interletraje (el espacio entre pares de letras como AV y To), el espaciado de los títulos de capítulo y el espaciado entre letras de las palabras elegidas. Actívalo para mostrar el botón Espaciado en la barra del escritor y el botón de espaciado entre letras en la barra de selección. El espaciado que el libro ya tiene se conserva en ambos casos.`
+- **fr** Français: `L’espacement couvre le crénage (l’espace entre les paires de lettres comme AV et To), l’espacement des titres de chapitre et l’espacement des lettres des mots choisis. Activez-le pour afficher le bouton Espacement dans la barre d’outils et le bouton d’espacement des lettres dans la barre de sélection. L’espacement déjà présent dans le livre est conservé dans les deux cas.`
+- **de** Deutsch: `Abstand umfasst das Kerning (den Abstand zwischen Buchstabenpaaren wie AV und To), den Abstand der Kapitelüberschriften und die Laufweite ausgewählter Wörter. Aktivieren Sie die Option, um die Schaltfläche „Abstand“ in der Schreib-Symbolleiste und die Laufweiten-Schaltfläche in der Auswahlleiste anzuzeigen. Abstände, die das Buch schon enthält, bleiben in beiden Fällen erhalten.`
+- **it** Italiano: `La spaziatura comprende la crenatura (lo spazio tra coppie di lettere come AV e To), la spaziatura dei titoli dei capitoli e la spaziatura delle lettere nelle parole scelte. Attivala per mostrare il pulsante Spaziatura nella barra dello scrittore e il pulsante di spaziatura delle lettere nella barra di selezione. La spaziatura già presente nel libro resta in entrambi i casi.`
+- **pt** Português: `O espaçamento abrange o kerning (o espaço entre pares de letras como AV e To), o espaçamento dos títulos de capítulo e o espaçamento entre letras nas palavras escolhidas. Ative para mostrar o botão Espaçamento na barra do escritor e o botão de espaçamento entre letras na barra de seleção. O espaçamento que o livro já tem mantém-se nos dois casos.`
+- **nl** Nederlands: `Spatiëring omvat kerning (de ruimte tussen letterparen zoals AV en To), de spatiëring van hoofdstuktitels en de letterspatiëring van gekozen woorden. Zet dit aan om de knop Spatiëring in de schrijfbalk en de knop voor letterspatiëring in de selectiebalk te tonen. Spatiëring die al in het boek staat, blijft in beide gevallen behouden.`
+- **pl** Polski: `Odstępy obejmują kerning (przestrzeń między parami liter, jak AV i To), odstępy w tytułach rozdziałów oraz rozstrzelenie liter w wybranych słowach. Włącz tę opcję, aby pokazać przycisk Odstępy na pasku pisania i przycisk rozstrzelenia liter na pasku zaznaczenia. Odstępy, które książka już zawiera, zostają w obu przypadkach.`
+- **ru** Русский: `Интервалы включают кернинг (расстояние между парами букв вроде AV и To), интервалы в заголовках глав и разрядку выбранных слов. Включите, чтобы показать кнопку «Интервалы» на панели письма и кнопку разрядки на панели выделения. Интервалы, уже заданные в книге, сохраняются в любом случае.`
+- **tr** Türkçe: `Aralık; kerning’i (AV ve To gibi harf çiftleri arasındaki boşluk), bölüm başlıklarının aralığını ve seçilen sözcüklerin harf aralığını kapsar. Yazarın araç çubuğunda Aralık düğmesini, seçim çubuğunda harf aralığı düğmesini göstermek için bunu açın. Kitapta zaten bulunan aralıklar her iki durumda da korunur.`
+- **ar** العربية: `يشمل التباعد الكيرنينغ (المسافة بين أزواج الحروف مثل AV وTo) وتباعد عناوين الفصول وتباعد حروف الكلمات المختارة. فعّل هذا الخيار لإظهار زر التباعد في شريط أدوات الكاتب وزر تباعد الحروف في شريط التحديد. يبقى التباعد الموجود في الكتاب في الحالتين.`
+- **hi** हिन्दी: `अंतर में केर्निंग (AV और To जैसे अक्षर-जोड़ों के बीच की जगह), अध्याय-शीर्षकों का अंतर और चुने हुए शब्दों का अक्षर-अंतर शामिल हैं। लेखक की टूलबार में अंतर बटन और चयन पट्टी में अक्षर-अंतर बटन दिखाने के लिए इसे चालू करें। किताब में पहले से मौजूद अंतर दोनों स्थितियों में बना रहता है।`
+- **mr** मराठी: `अंतरात केर्निंग (AV आणि To सारख्या अक्षर-जोड्यांमधील जागा), प्रकरण-शीर्षकांचे अंतर आणि निवडलेल्या शब्दांचे अक्षर-अंतर यांचा समावेश आहे. लेखकाच्या टूलबारवर अंतर बटण आणि निवड पट्टीत अक्षर-अंतर बटण दाखवण्यासाठी हे चालू करा. पुस्तकात आधीपासून असलेले अंतर दोन्ही स्थितींत तसेच राहते.`
+- **ja** 日本語: `字間には、カーニング（AV や To のような文字ペアの間隔）、章見出しの字間、選んだ語の字間が含まれます。オンにすると、書き込みツールバーに「字間」ボタン、選択バーに文字間隔ボタンが表示されます。本にすでにある字間は、どちらの場合も残ります。`
+- **zh-Hans** 简体中文: `间距包括字距调整（AV、To 这类字母对之间的空隙）、章节标题的间距，以及所选文字的字间距。开启后，写作工具栏会显示“间距”按钮，选择栏会显示字间距按钮。书中已有的间距在两种情况下都会保留。`
+
+## 62. Suggest mode rebuilt: Reject all asks first (1 key, 2026-12-11) — unapproved
 
 UNSIGNED drafts. The rework of Suggest mode (design 2026-12-11, approach B; review I4) puts a confirm before Reject all. English is Claude's, for V to confirm; the 14 other languages are Claude's drafts, each naming Undo as that language's existing `chop.undo` does. No native speaker has read them. Suggest mode is still held (SUGGEST_MODE_AVAILABLE = false): no writer sees this string until it is turned on.
 
