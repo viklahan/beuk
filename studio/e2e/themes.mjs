@@ -29,6 +29,7 @@
      opening          the chapter opening (header) starts on the page right after the plate, its parts in order,
                       none over another, the first paragraph below it
      dropcap-float    the drop cap is drawn as a float (BEUK:dropcapfloat, #121)
+     dropcap-lines    the drop cap spans its setting's N lines: N lines set beside it, its baseline on line N (±0.15)
      leadin-smallcaps the lead-in words are set in small capitals
      scene-break      no scene-break ornament stands alone on a page
      part-page        the Part divider is one page of its own, its title whole
@@ -49,7 +50,7 @@ const STUDIO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(STUDIO, '..');
 const SAMPLE = path.join(REPO, 'client', 'assets', 'sample');
 
-export const INVARIANTS = ['plate-own-page', 'opening', 'dropcap-float', 'leadin-smallcaps', 'scene-break', 'part-page', 'no-clip', 'no-overflow-390', 'rtl-mirror', 'margin-notes'];
+export const INVARIANTS = ['plate-own-page', 'opening', 'dropcap-float', 'dropcap-lines', 'leadin-smallcaps', 'scene-break', 'part-page', 'no-clip', 'no-overflow-390', 'rtl-mirror', 'margin-notes'];
 export const SURFACES = ['preview', 'viewer-ebook', 'viewer-print', 'print-pdf', 'epub-generic', 'epub-kdp', 'rtl', '390'];
 const PREVIEW_DEVICES = ['android', 'kindle'];
 const ALL_DEVICES = ['android', 'kindle', 'phone', 'ipad', 'kobo', 'oasis', 'basic', 'colorsoft', 'iphone', 'forma'];
@@ -183,6 +184,49 @@ export const MEASURE = function measure(o) {
       const lh = p ? parseFloat(getComputedStyle(p).lineHeight) : NaN;
       const r = rectsOf(dc)[0];
       f.dropcap = { float: cs.float, side: cs.float, hLines: r && lh ? Math.round((r.height / scale / lh) * 100) / 100 : null };
+      /* BEUK:dropcapheight — the lines set beside the cap (each line's first word past it), and where its baseline
+         sits in lines (1 + its distance below line 1's baseline in line pitches; each baseline read from a zero-size
+         inline-block placed on it, then taken away) */
+      if (p && lh && r) {
+        const rtlP = getComputedStyle(p).direction === 'rtl';
+        const words = [];
+        const tw2 = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+        for (let t; (t = tw2.nextNode());) {
+          if (dc.contains(t)) continue;
+          const re = /\S+/g;
+          for (let m; (m = re.exec(t.nodeValue));) {
+            const rg = document.createRange();
+            rg.setStart(t, m.index); rg.setEnd(t, m.index + m[0].length);
+            // every piece of the word: a word hyphenated over two lines starts the second with its tail
+            Array.from(rg.getClientRects()).filter((wr) => wr.width > 0).forEach((wr, k) => words.push({ node: t, off: m.index, top: wr.top, left: wr.left, right: wr.right, tail: k > 0 }));
+          }
+        }
+        const lines = [];
+        for (const w of words) {
+          const last = lines[lines.length - 1];
+          if (!last || Math.abs(w.top - last.top) > (lh * scale) / 2) lines.push({ top: w.top, first: w.tail ? null : w, left: w.left, right: w.right });
+          else { last.left = Math.min(last.left, w.left); last.right = Math.max(last.right, w.right); if (!last.first && !w.tail) last.first = w; }
+        }
+        const dr = dc.getBoundingClientRect();
+        const past = (l) => (rtlP ? l.right <= dr.left + 1 : l.left >= dr.right - 1);
+        let beside = 0;
+        while (beside < lines.length && past(lines[beside])) beside++;
+        const probe = () => { const x = document.createElement('span'); x.setAttribute('style', 'display:inline-block;width:0;height:0;margin:0;padding:0;border:0'); return x; };
+        const cp = probe();
+        dc.appendChild(cp);
+        let lp = null;
+        if (lines.length && lines[0].first) {
+          const w = lines[0].first;
+          const rest = w.off > 0 ? w.node.splitText(w.off) : w.node;
+          lp = probe();
+          rest.parentNode.insertBefore(lp, rest);
+        }
+        const spans = lp ? Math.round((1 + (cp.getBoundingClientRect().top - lp.getBoundingClientRect().top) / scale / lh) * 100) / 100 : null;
+        cp.remove();
+        if (lp) lp.remove();
+        p.normalize();
+        Object.assign(f.dropcap, { beside, spans, lines: lines.length });
+      }
     }
     const li = s.querySelector('.leadin');
     if (li) f.leadin = { caps: getComputedStyle(li).fontVariantCaps, text: li.textContent.trim().slice(0, 30) };
@@ -217,6 +261,8 @@ const installMeasure = (p) => p.evaluate(`window.__measure = ${MEASURE.toString(
 const measureOn = async (p, o) => { await installMeasure(p); return p.evaluate((o) => window.__measure(o), o); };
 
 /* ---- verdicts: one measured section -> the invariants it can speak to ---- */
+/* the theme's drop cap depth, for the verdicts (set as each theme's measuring begins) */
+const DEPTH = { n: 0 };
 function verdicts(f, { plated, isPart, wantNote, rtl, epub }) {
   const v = {};
   if (plated) {
@@ -234,6 +280,14 @@ function verdicts(f, { plated, isPart, wantNote, rtl, epub }) {
     v.opening = { ok: !!after && o.stack.length === 0 && o.below === true, why: `opening on page ${o.page}${plated && f.plate ? ' (plate ' + f.plate.pages.join('/') + ')' : ''}; ${o.stack.length ? 'overlaps: ' + o.stack.join('; ') : 'parts in order'}; ${o.below === true ? 'text below it' : o.below}` };
   }
   if (f.dropcap) v['dropcap-float'] = { ok: f.dropcap.float === (rtl ? 'right' : 'left'), why: `float ${f.dropcap.float}, ${f.dropcap.hLines} lines tall` };
+  /* BEUK:dropcapheight — the setting's N lines: N lines set beside the cap and its baseline on line N (within 0.15 of
+     a line); a paragraph shorter than N + 1 lines is not judged. In the EPUB the reader sets the text in its own faces:
+     Beuk's package carries no library face (epubFonts: uploaded, script and display faces only), so the size, worked
+     out for the theme's faces, cannot put the baseline exactly on line N there. The wrap (N lines beside the cap) is
+     what the CSS holds in any face, so that is what is judged; the baseline is measured and printed. */
+  if (f.dropcap && f.dropcap.spans != null && DEPTH.n && f.dropcap.lines > DEPTH.n) v['dropcap-lines'] = epub
+    ? { ok: f.dropcap.beside === DEPTH.n, why: `depth ${DEPTH.n}: ${f.dropcap.beside} line(s) beside the cap; its baseline on line ${f.dropcap.spans} in the reader's own faces (not judged: the EPUB carries no library face)` }
+    : { ok: f.dropcap.beside === DEPTH.n && Math.abs(f.dropcap.spans - DEPTH.n) <= 0.15, why: `depth ${DEPTH.n}: ${f.dropcap.beside} line(s) beside the cap, its baseline on line ${f.dropcap.spans}` };
   if (f.leadin) v['leadin-smallcaps'] = { ok: /small-caps/.test(f.leadin.caps), why: `font-variant-caps ${f.leadin.caps} ("${f.leadin.text}")` };
   if (f.breaks && f.breaks.n) v['scene-break'] = { ok: f.breaks.alone === 0, why: `${f.breaks.n} break(s), ${f.breaks.alone} alone on a page` };
   if (isPart) v['part-page'] = { ok: !!f.part && f.part.pages.length === 1 && f.pages === 1 && !f.part.titleCut, why: f.part ? `divider on page(s) ${f.part.pages.join('/')}, section ${f.pages} page(s), title cut ${f.part.titleCut}` : 'no divider drawn' };
@@ -297,6 +351,7 @@ export async function themesAudit({ browser, origin, out, check = () => {}, note
 
   for (const pr of list) {
     const th = pr.id;
+    DEPTH.n = Number(pr.theme.dropDepth) || 0;
     for (const [lang, env] of [['en', en], ['ar', ar]]) {
       const surfP = lang === 'en' ? null : 'rtl';
       // the book wearing the theme, as the preset card leaves it: state.theme = a copy of the preset's theme
@@ -495,6 +550,7 @@ export async function themesAudit({ browser, origin, out, check = () => {}, note
 
   for (const pr of list) {
     const th = pr.id;
+    DEPTH.n = Number(pr.theme.dropDepth) || 0;
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 960 }, deviceScaleFactor: 1, serviceWorkers: 'block', reducedMotion: 'reduce', acceptDownloads: true });
     await ctx.addInitScript(() => { try { localStorage.setItem('beuk.tour.v1', 'done'); } catch { /* none */ } });
     try {
@@ -509,7 +565,7 @@ export async function themesAudit({ browser, origin, out, check = () => {}, note
           if (m.error) { put(th, 'preview', 'plate-own-page', false, `${s.title} ${d}: ${m.error}`); continue; }
           putAll(th, 'preview', `${d} ${s.title}`, verdicts(m.sections[0], { plated: plated.has(s.id), isPart: s.type === 'part', wantNote: s.id === noteId }));
           if (d === 'android' && s === body.find((x) => x.type === 'chapter')) {
-            facts[th] = { dropDepth: pr.theme.dropDepth, dropcapLines: m.sections[0].dropcap ? m.sections[0].dropcap.hLines : null, previewPages: m.sections[0].pages };
+            { const dcm = m.sections[0].dropcap; facts[th] = { dropDepth: pr.theme.dropDepth, dropcapBox: dcm ? dcm.hLines : null, dropcapBaselineLine: dcm ? dcm.spans : null, dropcapBeside: dcm ? dcm.beside : null, previewPages: m.sections[0].pages }; }
             for (const pg of [1, 2]) {
               await page.evaluate((p) => window.beukPreview.call('goToPage', p, true), pg);
               await page.waitForTimeout(250);
@@ -643,7 +699,7 @@ export async function themesAudit({ browser, origin, out, check = () => {}, note
 
   // ---- the matrix ----
   writeFileSync(path.join(out, 'facts.json'), JSON.stringify(facts, null, 1) + '\n');
-  note('drop caps (setting: lines tall as drawn, preview Android, chapter one): ' + Object.entries(facts).map(([k, f]) => k + ' ' + f.dropDepth + ':' + f.dropcapLines).join(', '));
+  note('drop caps (preview Android, chapter one; setting: the line its baseline sits on / lines beside it / its box in lines): ' + Object.entries(facts).map(([k, f]) => k + ' ' + f.dropDepth + ': ' + f.dropcapBaselineLine + ' / ' + f.dropcapBeside + ' / ' + f.dropcapBox).join(', '));
   writeFileSync(path.join(out, 'matrix.json'), JSON.stringify(matrix, null, 1) + '\n');
   const md = ['| theme | ' + SURFACES.join(' | ') + ' |', '|---|' + SURFACES.map(() => '---').join('|') + '|'];
   for (const pr of list) {

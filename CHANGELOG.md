@@ -4,6 +4,13 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-12 — Fixed: a drop cap is as tall as you asked
+
+- **"2 / 3 / 4 lines tall" now means that many lines.** The drop cap drew about half its setting: one line at 2, a line and a half at 3, two lines at 4. Now its capital runs from the top of the first line's capitals to the baseline of the line you chose, and exactly that many lines sit beside it, in every theme's fonts. Measured in Chromium and WebKit for all fifteen themes at 2, 3 and 4 lines.
+- **Your own heading font is measured too.** A font you uploaded is sized from its own measurements. A font Beuk can't measure keeps the drop cap it had.
+- **Right to left:** in an Arabic or Hebrew book, a paragraph that opens on a Latin letter now has its drop cap on the right.
+- **Only the drop cap moves.** Every EPUB, print file and web page of every test book differs from before in the drop cap's one style rule and nowhere else. Kindle hasn't been checked yet; a Kindle file is ready to open in Kindle Previewer.
+
 ## 2026-12-12 — Changed: the spacing controls are one set, called Spacing, with a Reset
 
 The button on the writing toolbar that said "Kerning" now says "Spacing", because its popover sets more than kerning:

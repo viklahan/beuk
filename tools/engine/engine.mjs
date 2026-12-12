@@ -37,7 +37,7 @@ export const HTML_PATH = path.join(REPO, 'client', 'index.html');
 
 /** The modules, each with the function declarations it hands the page. */
 export const MODULES = [
-  { id: 'bookcss', source: 'src/book/css/bookCss.ts', exports: ['composeBookCss'] },
+  { id: 'bookcss', source: 'src/book/css/bookCss.ts', exports: ['dropcapSize', 'composeBookCss'] },
   {
     id: 'docx', source: 'src/book/docx/docx.ts',
     exports: ['composeDocxNumberingXml', 'composeDocxDocumentStart', 'composeDocxTitlePage', 'docxTocListed', 'docxTocMarks', 'docxMarkSection', 'composeDocxDocumentSection', 'composeDocxSectionBody', 'composeDocxDocumentEnd', 'docxParaLookOf', 'docxBookSpacing',
