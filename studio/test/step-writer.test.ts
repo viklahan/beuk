@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
-import { initProseMirrorDoc, updateYFragment, type ProsemirrorMapping } from '@tiptap/y-tiptap';
+import {
+  absolutePositionToRelativePosition,
+  initProseMirrorDoc,
+  relativePositionToAbsolutePosition,
+  updateYFragment,
+  type ProsemirrorMapping,
+} from '@tiptap/y-tiptap';
 import { EditorState, type Transaction } from '@tiptap/pm/state';
 import { Schema, type Node as PMNode } from '@tiptap/pm/model';
 import { Mapping, ReplaceStep } from '@tiptap/pm/transform';
@@ -81,6 +87,24 @@ function posIn(doc: PMNode, needle: string, nth = 1): number {
   return at;
 }
 
+/** Every position inside a textblock of `doc`: from the start of its content to its end, both included. */
+function textPositions(doc: PMNode): number[] {
+  const out: number[] = [];
+  doc.descendants((n, p) => {
+    if (!n.isTextblock) return true;
+    for (let i = 0; i <= n.content.size; i++) out.push(p + 1 + i);
+    return false;
+  });
+  return out;
+}
+
+/** The Y element at `path` from the fragment down (no checks: the tests build the shape they read). */
+function yAt(frag: Y.XmlFragment, path: readonly number[]): Y.XmlElement {
+  let y: Y.XmlFragment | Y.XmlElement = frag;
+  for (const i of path) y = y.get(i) as Y.XmlElement;
+  return y as Y.XmlElement;
+}
+
 /** ProseMirror's own drop of a moved selection (as the harness's dragDrop, on a bare transaction). */
 function drag(tr: Transaction, a: number, b: number, dropAt: number): void {
   const slice = tr.doc.slice(a, b);
@@ -108,7 +132,7 @@ const reconcile = (c: Ctx, end: PMNode) => updateYFragment(c.ydoc, c.frag, end, 
  *  identity (every old character kept or deleted as the steps say, every typed or moved one fresh) are checked; the
  *  context moves to the batch's end. Then the binding's own pass runs, as it does after every write, and must write
  *  nothing. That pass also maps the top-level blocks to the end, which the next batch's identity check reads; below
- *  the top level the mapping stays as the projection left it (the refresh there is Task 3's). */
+ *  the top level the writer itself has mapped them to the end (Task 3). */
 function translate(c: Ctx, build: (tr: Transaction, doc: PMNode) => void, label: string): StepBatch {
   const start = c.doc;
   const before = charIds(start, c.frag);
@@ -333,6 +357,116 @@ describe('writeTextSteps', () => {
       const wrapper = b!.end.child(0);
       expect([wrapper.type.name, wrapper.lastChild!.type.name], name).toEqual([outer, inner]);
       expect(wrapper.lastChild!.textContent, name).toBe('C said. said. D');
+    }
+  });
+
+  it('nested list items and quote lines: positions after the edit are what a fresh projection gives', () => {
+    // (toDoc gives list/listItem and quote/quoteLine: asserted below)
+    for (const [where, word] of [['list item', 'two'], ['quote line', 'first']] as const) {
+      const { ydoc, frag, mapping, start } = setup(toDoc('- one\n- two\n- three\n\n> first\n> second\n\nAfter.'));
+      expect([start.child(0).type.name, start.child(0).child(1).type.name, start.child(1).type.name, start.child(1).child(0).type.name]).toEqual([
+        'list',
+        'listItem',
+        'quote',
+        'quoteLine',
+      ]);
+      const b = batchOf(start, (tr) => tr.insertText('xyz', posIn(start, word)));
+      expect(writeTextSteps(ydoc, frag, mapping, b), where).toBe('translated');
+      updateYFragment(ydoc, frag, b.end, { mapping, isOMark: new Map() });
+      const truth = initProseMirrorDoc(frag, bookSchema).mapping;
+      for (const p of textPositions(b.end)) {
+        const rel = absolutePositionToRelativePosition(p, frag, mapping);
+        expect(JSON.stringify(rel), `${where}, position ${p}`).toBe(JSON.stringify(absolutePositionToRelativePosition(p, frag, truth)));
+        // and back: a caret anywhere (inside the nested block too) comes back where it was
+        expect(relativePositionToAbsolutePosition(ydoc, frag, rel, mapping), `${where}, position ${p} back`).toBe(p);
+      }
+      if (where === 'list item') expect(mapping.get(yAt(frag, [0, 1])), 'the touched list item maps to the end').toBe(b.end.child(0).child(1));
+    }
+  });
+
+  it('a second and a third batch on a nested textblock (list item, quote line, container paragraph): translated, the binding\'s pass run between', () => {
+    // the binding's own updateYFragment maps only the top-level block; the writer must leave the levels below mapped to
+    // the end, or the next batch on the same block is refused (observed before Task 3: translated, unexpected)
+    for (const [where, md, outer] of [
+      ['list item', '- one\n- C said. D\n- three', 'list'],
+      ['quote line', '> first\n> C said. D', 'quote'],
+      ['container paragraph', '::: center\nC said. D\n:::', 'container'],
+    ] as const) {
+      const c = ctxOf(toDoc(md));
+      expect(c.doc.child(0).type.name, where).toBe(outer);
+      for (const n of [1, 2, 3]) translate(c, (tr, d) => tr.insertText('said. ', posIn(d, 'said')), `${where}, batch ${n}`);
+      expect(c.doc.textContent, where).toContain('C said. said. said. said. D');
+      const truth = initProseMirrorDoc(c.frag, bookSchema).mapping;
+      for (const p of textPositions(c.doc))
+        expect(JSON.stringify(absolutePositionToRelativePosition(p, c.frag, c.mapping)), `${where}, position ${p}`).toBe(
+          JSON.stringify(absolutePositionToRelativePosition(p, c.frag, truth)),
+        );
+    }
+  });
+
+  it('the mapping after a write: each element below the top level maps to the end, the XmlText to its text nodes (none when empty); the top level is left for the binding', () => {
+    const sameNodes = (got: unknown, block: PMNode) =>
+      Array.isArray(got) && got.length === block.childCount && got.every((n, i) => n === block.child(i));
+
+    // translated, a list item (list > listItem): the list keeps start's node until the binding's pass compares it deep
+    {
+      const c = ctxOf(toDoc('- one\n- two\n\nAfter.'));
+      const b = batchOf(c.doc, (tr) => tr.insertText('xyz', posIn(c.doc, 'two')));
+      expect(writeTextSteps(c.ydoc, c.frag, c.mapping, b)).toBe('translated');
+      expect(c.mapping.get(yAt(c.frag, [0])), 'the top level left alone').toBe(c.doc.child(0));
+      expect(c.mapping.get(yAt(c.frag, [0, 1])), 'the list item').toBe(b.end.child(0).child(1));
+      expect(sameNodes(c.mapping.get(yAt(c.frag, [0, 1]).get(0)), b.end.child(0).child(1)), "the list item's XmlText").toBe(true);
+      expect(c.mapping.get(yAt(c.frag, [0, 0])), 'the untouched list item').toBe(b.end.child(0).child(0));
+    }
+    // translated, a top-level paragraph: the element left alone, its XmlText to the end's text nodes
+    {
+      const c = ctxOf(docOf(para(txt('Bold', [strong]), txt(' tail'))));
+      const b = batchOf(c.doc, (tr) => tr.insert(5, txt('x')));
+      expect(writeTextSteps(c.ydoc, c.frag, c.mapping, b)).toBe('translated');
+      expect(c.mapping.get(yAt(c.frag, [0])), 'the top level left alone').toBe(c.doc.child(0));
+      expect(sameNodes(c.mapping.get(yAt(c.frag, [0]).get(0)), b.end.child(0)), "the paragraph's XmlText").toBe(true);
+    }
+    // translated, a quote line emptied: its XmlText kept, and no entry for it (as updateYFragment.ts:171-174). A
+    // projection maps no XmlText, so a first batch gives it its entry; the second empties the line.
+    {
+      const c = ctxOf(toDoc('> first\n> AB'));
+      const at = posIn(c.doc, 'AB');
+      translate(c, (tr) => tr.delete(at + 1, at + 2), 'a quote line: B deleted');
+      const yt = yAt(c.frag, [0, 1]).get(0);
+      expect(sameNodes(c.mapping.get(yt as Y.XmlText), c.doc.child(0).child(1)), 'the entry the first batch gave').toBe(true);
+      const b = batchOf(c.doc, (tr) => tr.delete(at, at + 1));
+      expect(writeTextSteps(c.ydoc, c.frag, c.mapping, b)).toBe('translated');
+      expect(yAt(c.frag, [0, 1]).get(0), 'its XmlText kept').toBe(yt);
+      expect(c.mapping.get(yAt(c.frag, [0, 1])), 'the quote line').toBe(b.end.child(0).child(1));
+      expect(c.mapping.has(yt as Y.XmlText), 'no entry for an empty XmlText').toBe(false);
+    }
+    // translated, typing into an empty quote line (no XmlText): the new XmlText mapped
+    {
+      const q = bookSchema.nodes.quote!.create(null, [bookSchema.nodes.quoteLine!.create(null, [txt('first')]), bookSchema.nodes.quoteLine!.create()]);
+      const c = ctxOf(docOf(q));
+      expect(yAt(c.frag, [0, 1]).length, 'the empty quote line holds no XmlText').toBe(0);
+      const at = c.doc.child(0).child(0).nodeSize + 2;
+      const b = batchOf(c.doc, (tr) => tr.insertText('Hi', at));
+      expect(writeTextSteps(c.ydoc, c.frag, c.mapping, b)).toBe('translated');
+      expect(b.end.child(0).child(1).textContent).toBe('Hi');
+      expect(c.mapping.get(yAt(c.frag, [0, 1])), 'the quote line').toBe(b.end.child(0).child(1));
+      expect(sameNodes(c.mapping.get(yAt(c.frag, [0, 1]).get(0)), b.end.child(0).child(1)), 'the new XmlText').toBe(true);
+    }
+    // fresh, a list item: the new XmlText mapped, the removed one's entry gone (a first batch gives it one)
+    {
+      const c = ctxOf(toDoc('- one\n- two'));
+      translate(c, (tr, d) => tr.insertText('w', posIn(d, 'two')), 'a list item: w typed');
+      const old = yAt(c.frag, [0, 1]).get(0) as Y.XmlText;
+      expect(c.mapping.has(old), 'the entry the first batch gave').toBe(true);
+      old.insert(0, 'Z'); // Yjs moved on; the batch did not see it
+      const b = batchOf(c.doc, (tr) => tr.insertText('xyz', posIn(c.doc, 'two')));
+      expect(writeTextSteps(c.ydoc, c.frag, c.mapping, b)).toBe('fresh');
+      expect(c.mapping.get(yAt(c.frag, [0])), 'the top level left alone').toBe(c.doc.child(0));
+      expect(c.mapping.get(yAt(c.frag, [0, 1])), 'the list item').toBe(b.end.child(0).child(1));
+      const yt = yAt(c.frag, [0, 1]).get(0);
+      expect(yt, 'a new XmlText').not.toBe(old);
+      expect(sameNodes(c.mapping.get(yt as Y.XmlText), b.end.child(0).child(1)), 'the new XmlText').toBe(true);
+      expect(c.mapping.has(old), "the removed XmlText's entry").toBe(false);
     }
   });
 

@@ -52,14 +52,16 @@ function attrsOf(marks: readonly Mark[]): Record<string, unknown> {
   return out;
 }
 
-/** One touched textblock: its index path from the doc down, and its Y element. */
-type Touched = { path: readonly number[]; el: Y.XmlElement };
+/** One touched textblock: its index path from the doc down, the Y elements on that path (`els[d]` at `path[d]`), and
+ *  its own Y element (the last of them). */
+type Touched = { path: readonly number[]; els: readonly Y.XmlElement[]; el: Y.XmlElement };
 
-/** The Y element at `path`, or null. Index and name alone are not enough: if Yjs moved on structurally since `start`
- *  (a block inserted or removed above), the same index names another block, and a block with the same text would take
- *  the steps (a misplacement). So at every level the element must be an XmlElement named as `start`'s node there AND
- *  the binding's mapping must hold exactly that node for it. O(depth), no walk. */
-function yElementAt(frag: Y.XmlFragment, mapping: ProsemirrorMapping, start: PMNode, path: readonly number[]): Y.XmlElement | null {
+/** The Y elements on `path`, top level first, or null. Index and name alone are not enough: if Yjs moved on
+ *  structurally since `start` (a block inserted or removed above), the same index names another block, and a block
+ *  with the same text would take the steps (a misplacement). So at every level the element must be an XmlElement named
+ *  as `start`'s node there AND the binding's mapping must hold exactly that node for it. O(depth), no walk. */
+function yElementsAt(frag: Y.XmlFragment, mapping: ProsemirrorMapping, start: PMNode, path: readonly number[]): Y.XmlElement[] | null {
+  const els: Y.XmlElement[] = [];
   let y: Y.XmlFragment | Y.XmlElement = frag;
   let n = start;
   for (const i of path) {
@@ -67,9 +69,35 @@ function yElementAt(frag: Y.XmlFragment, mapping: ProsemirrorMapping, start: PMN
     n = n.child(i);
     const c: unknown = y.get(i);
     if (!(c instanceof Y.XmlElement) || c.nodeName !== n.type.name || mapping.get(c) !== n) return null;
+    els.push(c);
     y = c;
   }
-  return y instanceof Y.XmlElement ? y : null;
+  return els.length ? els : null;
+}
+
+/** The binding's mapping brought to `end` for one touched path, after the write. y-tiptap's updateYFragment, run by
+ *  the binding after the writer, maps a changed top-level block itself, after comparing it deep (updateYFragment.ts
+ *  79-107), but it does not go below a block it found equal: without this, a nested block (a list item, a quote line,
+ *  a paragraph in a container) keeps the node the projection left, so position conversion measures it at its old size
+ *  (absolutePositionToRelativePosition.ts:39-41) and the next batch on it is refused. So: each element below the top
+ *  level maps to `end`'s node; the top-level element is left alone on purpose (mapped here, mappedIdentity would skip
+ *  that deep compare, the free consistency check). The textblock's XmlText maps to `end`'s text nodes, or has no entry
+ *  when the textblock is empty (as updateYFragment.ts:171-174). O(depth). */
+function refreshBelowTop(mapping: ProsemirrorMapping, t: Touched, end: PMNode): void {
+  let n = end;
+  for (let d = 0; d < t.path.length; d++) {
+    n = n.child(t.path[d]!); // the path is end's too: text steps never change block structure
+    if (d > 0) mapping.set(t.els[d]!, n);
+  }
+  const yt = t.el.length ? t.el.get(0) : null;
+  if (!(yt instanceof Y.XmlText)) return;
+  if (n.childCount === 0) {
+    mapping.delete(yt);
+    return;
+  }
+  const texts: PMNode[] = [];
+  n.forEach((c) => void texts.push(c));
+  mapping.set(yt, texts);
 }
 
 /** Every child of `block` is a text node. Beuk's textblocks are all `text*` (src/book/editor/schema.ts), so this
@@ -110,9 +138,9 @@ function plainOf(el: Y.XmlElement): string | null {
  *  Yjs, exactly the batch start's text (no child, or one XmlText); if every one does, the steps are written in order
  *  (`translated`); if any does not, every touched textblock is rewritten with all-new items from `end` (`fresh`).
  *  PM and Yjs both count UTF-16 units. `mapping`: the binding's; read (every level of a touched path must map to
- *  `start`'s node there), not written here (the refresh of the elements below the top-level block is the plan's next
- *  step). Refused as `unexpected`, nothing written: a touched block Yjs does not hold as `start`'s, or one holding a
- *  non-text child in `start` or `end`. */
+ *  `start`'s node there), and after a write brought to `end` below the top-level block (refreshBelowTop). Refused as
+ *  `unexpected`, nothing written and the mapping untouched: a touched block Yjs does not hold as `start`'s, or one
+ *  holding a non-text child in `start` or `end`. */
 export function writeTextSteps(ydoc: Y.Doc, frag: Y.XmlFragment, mapping: ProsemirrorMapping, batch: StepBatch): WriteOutcome {
   const { steps, docs, start, end } = batch;
   if (batch.broken || steps.length === 0 || docs.length !== steps.length) return 'unexpected';
@@ -133,9 +161,9 @@ export function writeTextSteps(ydoc: Y.Doc, frag: Y.XmlFragment, mapping: Prosem
     const key = path.join('/');
     let t = touched.get(key);
     if (!t) {
-      const el = yElementAt(frag, mapping, start, path);
-      if (!el || !textOnly(nodeAt(start, path)) || !textOnly(nodeAt(end, path))) return 'unexpected';
-      t = { path, el };
+      const els = yElementsAt(frag, mapping, start, path);
+      if (!els || !textOnly(nodeAt(start, path)) || !textOnly(nodeAt(end, path))) return 'unexpected';
+      t = { path, els, el: els[els.length - 1]! };
       touched.set(key, t);
     }
     const ins: PMNode[] = [];
@@ -164,7 +192,10 @@ export function writeTextSteps(ydoc: Y.Doc, frag: Y.XmlFragment, mapping: Prosem
       return;
     }
     for (const t of touched.values()) {
-      if (t.el.length) t.el.delete(0, t.el.length);
+      if (t.el.length) {
+        for (const c of t.el.toArray()) mapping.delete(c); // removed below: no entry left for them (as deleteMapping)
+        t.el.delete(0, t.el.length);
+      }
       const block = nodeAt(end, t.path)!; // its path checked above
       if (block.content.size === 0) continue;
       const yt = new Y.XmlText();
@@ -176,5 +207,6 @@ export function writeTextSteps(ydoc: Y.Doc, frag: Y.XmlFragment, mapping: Prosem
       });
     }
   }, ySyncPluginKey);
+  for (const t of touched.values()) refreshBelowTop(mapping, t, end);
   return held ? 'translated' : 'fresh';
 }
