@@ -148,15 +148,15 @@ describe('an older Word file (.doc) is refused, never read as Markdown', () => {
 
 describe('the refusal is a string with 14 UNSIGNED drafts, listed for V', () => {
   const ROOT = path.join(import.meta.dirname, '..', '..');
-  it('every interface language has it, and docs/strings-pending-signoff.md section 59 lists it, not approved', () => {
+  it('every interface language has it, and docs/strings-pending-signoff.md section 60 lists it, not approved', () => {
     const codes = ['es', 'fr', 'de', 'it', 'pt', 'nl', 'pl', 'ru', 'tr', 'ar', 'hi', 'mr', 'ja', 'zh-Hans'];
     const pack = (c: string) => JSON.parse(readFileSync(path.join(import.meta.dirname, '..', 'src', 'generated', 'packs', c + '.json'), 'utf8')) as Record<string, string>;
     for (const c of codes) expect(pack(c)['import.legacyOffice'], c).toBeTruthy();
     const doc = readFileSync(path.join(ROOT, 'docs', 'strings-pending-signoff.md'), 'utf8');
-    const sec = docSection(doc, '## 59. An older Word file');
+    const sec = docSection(doc, '## 60. An older Word file');
     expect(sec).toContain('unapproved');
     expect(sec).toContain('### `import.legacyOffice`');
     for (const c of codes) expect(sec, c).toContain('- **' + c + '** ');
-    expectHeaderNotApproved(doc, 59);
+    expectHeaderNotApproved(doc, 60);
   });
 });
