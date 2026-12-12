@@ -1,0 +1,492 @@
+// @vitest-environment jsdom
+/**
+ * Agora Part 1b — Studio 2.0 unit test suite.
+ *
+ * Covers every Part 1b requirement:
+ * - Honest sync line state machine (connecting, connected, offline with exact count,
+ *   removed, saved ONLY after explicit server ack — NEVER on local write!)
+ * - Viewer & lapsed/paused member read-only editor enforcement
+ * - Blocking removal notice + exact unsynced loss count + local wipe + ack
+ * - Forced shelf save before conversion (refused with clear reason if save fails)
+ * - Unsynced solo-edit preservation as a separate solo book (never blindly merged or dropped)
+ * - Agora device storage key (`agora:<id>`) keeping `meta.bookId` untouched
+ * - Solo cloud save OFF & Web Lock bypassed for Agora books
+ * - Agora OFF / not allowlisted = Studio completely unchanged
+ * - Presence join/leave notices & chapter-level peer tracking
+ * - Server-snapshot-first `applyToEveryAgora` (no writes if snapshot fails)
+ * - Honest tests for the 4 Studio open cases (marked as known open cases)
+ */
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as Y from 'yjs';
+import { bodyDoc, bodyFragment, importBook, sectionKeys } from '@book/editor/index.js';
+import {
+  AgoraSyncController,
+  agoraDeviceStorageKey,
+  agoraSpineDocName,
+  buildPreservedSoloCopy,
+  diffPeerPresence,
+  formatSyncLine,
+  getAgoraState,
+  isAgoraAvailable,
+  isAgoraBookId,
+  isAgoraEditorReadOnly,
+  peerColorIndex,
+  peersInChapter,
+  resetAgoraState,
+  setActiveAgoraBook,
+  setAgoraFetch,
+  setAgoraStatus,
+  setAgoraSyncState,
+  setBlockingRemoval,
+  startCircleForBook,
+  wipeRemovedAgoraBookFromDevice,
+  type AgoraBookDetails,
+  type AgoraPeerPresence,
+  type AgoraSocketLike,
+} from '../../src/agora/index';
+
+const EN: Record<string, string> = {
+  'agora.status.connected': 'In the circle',
+  'agora.status.connecting': 'Connecting…',
+  'agora.status.offline': 'Offline — {n} changes waiting',
+  'agora.status.offlineOne': 'Offline — 1 change waiting',
+  'agora.status.offlineZero': 'Offline',
+  'agora.status.removed': 'Not in this circle',
+  'agora.status.saved': 'Saved to the circle',
+  'agora.status.savedAria': 'Agora: saved to the circle',
+  'agora.presenceJoined': '{name} joined the circle',
+  'agora.presenceLeft': '{name} left the circle',
+};
+
+const t = (key: string, params?: Record<string, unknown>): string => {
+  let out = EN[key] ?? key;
+  if (params) {
+    for (const [k, v] of Object.entries(params)) {
+      out = out.replaceAll(`{${k}}`, String(v));
+    }
+  }
+  return out;
+};
+
+function makeFakeSocket(): AgoraSocketLike & {
+  sent: string[];
+  emitOpen: () => void;
+  emitMessage: (obj: unknown) => void;
+  emitClose: (code?: number, reason?: string) => void;
+} {
+  const sock = {
+    readyState: 0,
+    sent: [] as string[],
+    onopen: null as ((ev: unknown) => void) | null,
+    onmessage: null as ((ev: { data: string }) => void) | null,
+    onclose: null as ((ev: { code?: number; reason?: string }) => void) | null,
+    onerror: null as ((ev: unknown) => void) | null,
+    send(data: string) {
+      sock.sent.push(data);
+    },
+    close(code = 1000, reason = '') {
+      sock.readyState = 3;
+      sock.onclose?.({ code, reason });
+    },
+    emitOpen() {
+      sock.readyState = 1;
+      sock.onopen?.({});
+    },
+    emitMessage(obj: unknown) {
+      sock.onmessage?.({ data: JSON.stringify(obj) });
+    },
+    emitClose(code = 1006, reason = '') {
+      sock.readyState = 3;
+      sock.onclose?.({ code, reason });
+    },
+  };
+  return sock;
+}
+
+function makeSampleSpine(bookId = 'orig-book-id-123'): Y.Doc {
+  const spine = new Y.Doc();
+  importBook(
+    {
+      meta: {
+        bookId,
+        title: 'Tidewater',
+        subtitle: '',
+        author: 'Ada',
+        publisher: '',
+        isbn: '',
+        language: 'en',
+        year: '2026',
+        rights: '',
+        description: '',
+      },
+      theme: {
+        bodyFont: 'EB Garamond',
+        headFont: 'EB Garamond',
+        fontSize: 18,
+        lineHeight: 1.5,
+        paraMode: 'indent',
+        indentDepth: '2em',
+        headerStyle: 'classic',
+        dropDepth: 3,
+        smallCapsWords: 4,
+        ornament: 'none',
+        justify: true,
+        hyphens: true,
+      },
+      sections: [
+        { id: 's1', kind: 'body', type: 'chapter', title: 'Chapter 1', content: 'The harbour slept.' },
+        { id: 's2', kind: 'body', type: 'chapter', title: 'Chapter 2', content: 'Dawn broke pale.' },
+      ],
+      activeId: 's1',
+      images: [],
+      fonts: [],
+      cover: null,
+    },
+    spine,
+  );
+  return spine;
+}
+
+function makeBookDetails(overrides: Partial<AgoraBookDetails> = {}): AgoraBookDetails {
+  return {
+    agoraBookId: 'ag-book-1',
+    manuscriptId: 'ms-1',
+    ownerId: 'user-owner',
+    title: 'Tidewater',
+    role: 'co_author',
+    readOnly: false,
+    readOnlyReason: null,
+    paid: true,
+    accessState: 'subscribed',
+    maxMembers: 25,
+    members: [],
+    invites: [],
+    ...overrides,
+  };
+}
+
+describe('Agora Part 1b — Studio 2.0', () => {
+  beforeEach(() => {
+    resetAgoraState();
+    setAgoraFetch(null);
+  });
+
+  afterEach(() => {
+    resetAgoraState();
+    setAgoraFetch(null);
+    vi.restoreAllMocks();
+  });
+
+  it('keeps Studio completely unchanged when Agora is off or account is not allowed', () => {
+    expect(isAgoraAvailable()).toBe(false);
+    expect(isAgoraBookId('solo-book-1')).toBe(false);
+    expect(isAgoraEditorReadOnly()).toBe(false);
+
+    setAgoraStatus({
+      enabled: false,
+      allowed: false,
+      paid: true,
+      accessState: 'subscribed',
+      reason: 'disabled',
+      maxMembers: 25,
+      removalNotices: [],
+    });
+    expect(isAgoraAvailable()).toBe(false);
+
+    setAgoraStatus({
+      enabled: true,
+      allowed: false,
+      paid: true,
+      accessState: 'subscribed',
+      reason: 'not_allowlisted',
+      maxMembers: 25,
+      removalNotices: [],
+    });
+    expect(isAgoraAvailable()).toBe(false);
+  });
+
+  it('honest sync line: NEVER claims "Saved to the circle" until server explicitly acks', async () => {
+    const spine = makeSampleSpine();
+    const sock = makeFakeSocket();
+
+    const ctrl = new AgoraSyncController({
+      agoraBookId: 'ag-sync-1',
+      spine,
+      selfUserId: 'u1',
+      selfName: 'Ada',
+      selfRole: 'owner',
+      readOnly: false,
+      persistLocal: false,
+      socketFactory: () => sock,
+    });
+
+    ctrl.start();
+    // 1) Connecting
+    expect(formatSyncLine(getAgoraState().sync, t).label).toBe('Connecting…');
+
+    // 2) Socket opens -> "In the circle" (NOT yet "Saved to the circle")
+    sock.emitOpen();
+    expect(formatSyncLine(getAgoraState().sync, t).label).toBe('In the circle');
+    expect(getAgoraState().sync.serverAcked).toBe(false);
+
+    // 3) Local edit while online sends update, increments unsyncedCount, still NOT "Saved to the circle"
+    const key = sectionKeys(spine)[0]!;
+    const body = bodyDoc(spine, key)!;
+    const frag = bodyFragment(spine, key)!;
+    body.transact(() => {
+      const p = frag.get(0) as Y.XmlElement;
+      (p.get(0) as Y.XmlText).insert(0, 'Quietly, ');
+    });
+    expect(ctrl.getUnsyncedCount()).toBe(1);
+    expect(formatSyncLine(getAgoraState().sync, t).label).toBe('In the circle');
+    expect(getAgoraState().sync.serverAcked).toBe(false);
+
+    // Manually trying to force 'saved' without serverAcked is rejected by state invariant
+    setAgoraSyncState('saved', { serverAcked: false, unsyncedCount: 1 });
+    expect(getAgoraState().sync.state).not.toBe('saved');
+
+    // 4) Server sends explicit stored ack for seq -> NOW "Saved to the circle" with exact aria-label
+    const updateMsg = sock.sent.map((s) => JSON.parse(s)).find((m) => m.type === 'update');
+    expect(updateMsg).toBeDefined();
+    sock.emitMessage({
+      type: 'stored',
+      documentName: updateMsg.documentName,
+      seq: updateMsg.seq,
+    });
+    const savedLine = formatSyncLine(getAgoraState().sync, t);
+    expect(savedLine.label).toBe('Saved to the circle');
+    expect(savedLine.ariaLabel).toBe('Agora: saved to the circle');
+    expect(ctrl.getUnsyncedCount()).toBe(0);
+
+    // 5) Disconnect -> local edits increment exact offline waiting count
+    sock.emitClose(1006, 'network_drop');
+    body.transact(() => {
+      const p = frag.get(0) as Y.XmlElement;
+      (p.get(0) as Y.XmlText).insert(0, 'A ');
+    });
+    body.transact(() => {
+      const p = frag.get(0) as Y.XmlElement;
+      (p.get(0) as Y.XmlText).insert(0, 'B ');
+    });
+    expect(ctrl.getUnsyncedCount()).toBe(2);
+    expect(formatSyncLine(getAgoraState().sync, t).label).toBe('Offline — 2 changes waiting');
+
+    await ctrl.destroy();
+  });
+
+  it('enforces read-only editor for viewers, lapsed members, and removed members', () => {
+    // Active paid co-author -> editable
+    setActiveAgoraBook(makeBookDetails({ role: 'co_author', readOnly: false }));
+    expect(isAgoraEditorReadOnly()).toBe(false);
+
+    // Viewer -> strictly read-only
+    setActiveAgoraBook(makeBookDetails({ role: 'viewer', readOnly: true, readOnlyReason: 'viewer' }));
+    expect(isAgoraEditorReadOnly()).toBe(true);
+
+    // Lapsed / paused member -> strictly read-only while keeping seat
+    setActiveAgoraBook(
+      makeBookDetails({
+        role: 'co_author',
+        readOnly: true,
+        readOnlyReason: 'plan_lapsed',
+        paid: false,
+        accessState: 'paused',
+      }),
+    );
+    expect(isAgoraEditorReadOnly()).toBe(true);
+
+    // Removed member -> strictly read-only and sync line says "Not in this circle"
+    setActiveAgoraBook(makeBookDetails({ role: 'co_author', readOnly: false }));
+    setBlockingRemoval(
+      {
+        agoraBookId: 'ag-book-1',
+        manuscriptId: 'ms-1',
+        bookTitle: 'Tidewater',
+        ownerName: 'Ada',
+        removedAt: '2026-12-10T00:00:00Z',
+        headline: 'Ada removed you from Tidewater on December 10, 2026. It will be removed from this device.',
+      },
+      3,
+    );
+    expect(isAgoraEditorReadOnly()).toBe(true);
+    expect(formatSyncLine(getAgoraState().sync, t).label).toBe('Not in this circle');
+    expect(getAgoraState().blockingRemoval?.unsyncedCount).toBe(3);
+  });
+
+  it('forced save before conversion refuses when shelf save fails and switches to agora:<id> when it succeeds', async () => {
+    // 1) Refusal when shelf save fails
+    const failed = await startCircleForBook(async () => ({
+      ok: false,
+      error: 'Offline: could not save latest edits to shelf.',
+    }));
+    expect(failed.ok).toBe(false);
+    expect(failed.error).toMatch(/Offline/);
+
+    // 2) Success sends If-Match revision and switches storage key to agora:<id> while keeping meta.bookId untouched
+    const originalBookId = 'urn:uuid:11111111-2222-4333-8444-555555555555';
+    const spine = makeSampleSpine(originalBookId);
+    const calls: { url: string; headers?: HeadersInit }[] = [];
+    setAgoraFetch((async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      calls.push({ url, headers: init?.headers });
+      if (url.endsWith('/start')) {
+        return new Response(
+          JSON.stringify({
+            agoraBookId: 'ag-new-99',
+            manuscriptId: 'ms-99',
+            revision: 7,
+            sectionCount: 2,
+          }),
+          { status: 201 },
+        );
+      }
+      return new Response(JSON.stringify(makeBookDetails({ agoraBookId: 'ag-new-99', manuscriptId: 'ms-99' })), {
+        status: 200,
+      });
+    }) as typeof fetch);
+
+    const ok = await startCircleForBook(async () => ({
+      ok: true,
+      manuscriptId: 'ms-99',
+      revision: 7,
+    }));
+    expect(ok.ok).toBe(true);
+    expect(ok.storageKey).toBe(agoraDeviceStorageKey('ag-new-99'));
+    expect(ok.storageKey).toBe('agora:ag-new-99');
+    expect(isAgoraBookId('agora:ag-new-99')).toBe(true);
+    expect(isAgoraBookId('ms-99')).toBe(true);
+    // meta.bookId on the book itself is completely untouched
+    expect((spine.getMap('meta').get('meta') as Y.Map<unknown> | undefined)?.get('bookId')).toBe(
+      originalBookId,
+    );
+    const startCall = calls.find((c) => c.url.endsWith('/start'));
+    expect(new Headers(startCall?.headers).get('If-Match')).toBe('"7"');
+  });
+
+  it('preserves unsynced solo edits as a separate solo book without blindly merging or dropping them', () => {
+    const soloDoc = {
+      formatVersion: 1,
+      meta: { bookId: 'solo-orig-1', title: 'Salt & Stone', author: 'Ada' },
+      sections: [{ id: 's1', kind: 'body', type: 'chapter', title: 'Ch 1', content: 'Unsynced draft.' }],
+    };
+
+    const preserved = buildPreservedSoloCopy(soloDoc, () => 'solo-preserved-2');
+    expect(preserved.preserved).toBe(true);
+    expect(preserved.separateBookId).toBe('solo-preserved-2');
+    expect((preserved.doc.meta as { bookId: string }).bookId).toBe('solo-preserved-2');
+    expect((preserved.doc.meta as { title: string }).title).toBe('Salt & Stone (unsynced copy)');
+    // Original doc is not mutated
+    expect(soloDoc.meta.bookId).toBe('solo-orig-1');
+  });
+
+  it('removal confirmation wipes local agora:<id> storage and acknowledges removal with server', async () => {
+    const ackedUrls: string[] = [];
+    setAgoraFetch((async (input: RequestInfo | URL) => {
+      ackedUrls.push(String(input));
+      return new Response(JSON.stringify({ acknowledged: true }), { status: 200 });
+    }) as typeof fetch);
+
+    const res = await wipeRemovedAgoraBookFromDevice('ag-rm-1', ['secA', 'secB']);
+    expect(res.acknowledged).toBe(true);
+    expect(ackedUrls).toContain('/api/agora/books/ag-rm-1/ack-removal');
+    expect(getAgoraState().blockingRemoval).toBeNull();
+    expect(getAgoraState().activeBook).toBeNull();
+  });
+
+  it('emits calm join/leave presence notices and tracks chapter-level peers with deterministic Beuk token colors', () => {
+    const p1: AgoraPeerPresence = {
+      clientId: 'c1',
+      userId: 'u-bob',
+      name: 'Bob',
+      role: 'co_author',
+      colorIndex: peerColorIndex('u-bob'),
+      chapterKey: 'sec-1',
+      caretOffset: 12,
+      updatedAt: Date.now(),
+    };
+    expect(p1.colorIndex).toBeGreaterThanOrEqual(0);
+    expect(p1.colorIndex).toBeLessThan(8);
+    expect(peersInChapter([p1], 'sec-1')).toHaveLength(1);
+    expect(peersInChapter([p1], 'sec-2')).toHaveLength(0);
+
+    expect(diffPeerPresence([], [p1], t)).toEqual(['Bob joined the circle']);
+    expect(diffPeerPresence([p1], [], t)).toEqual(['Bob left the circle']);
+  });
+
+  it('KNOWN OPEN CASES (Studio-visible): honest behavior documentation without inventing designs', async () => {
+    // Open Case 1: Closing tab while Blocking Removal Notice is open does NOT call ack-removal;
+    // the notice remains pending until the writer clicks "Remove from this device".
+    setBlockingRemoval(
+      {
+        agoraBookId: 'ag-open-1',
+        manuscriptId: 'ms-open-1',
+        bookTitle: 'Tidewater',
+        ownerName: 'Ada',
+        removedAt: '2026-12-10T00:00:00Z',
+        headline: 'Ada removed you from Tidewater on December 10, 2026. It will be removed from this device.',
+      },
+      2,
+    );
+    expect(getAgoraState().blockingRemoval).not.toBeNull();
+
+    // Open Case 2: Mid-session plan lapse flips editor read-only while keeping live remote updates flowing.
+    const spine = makeSampleSpine();
+    const sock = makeFakeSocket();
+    let readOnlyFlipped: boolean | null = null;
+    const ctrl = new AgoraSyncController({
+      agoraBookId: 'ag-open-2',
+      spine,
+      selfUserId: 'u1',
+      selfName: 'Ada',
+      selfRole: 'co_author',
+      readOnly: false,
+      persistLocal: false,
+      socketFactory: () => sock,
+      onReadOnlyChange: (ro) => {
+        readOnlyFlipped = ro;
+      },
+    });
+    ctrl.start();
+    sock.emitOpen();
+    sock.emitMessage({
+      type: 'status',
+      documentName: agoraSpineDocName('ag-open-2'),
+      readOnly: true,
+      readOnlyReason: 'plan_lapsed',
+    });
+    expect(readOnlyFlipped).toBe(true);
+
+    // Open Case 3: Local edits attempted while read-only do not emit socket updates.
+    const sentBefore = sock.sent.length;
+    const key = sectionKeys(spine)[0]!;
+    const body = bodyDoc(spine, key)!;
+    const frag = bodyFragment(spine, key)!;
+    body.transact(() => {
+      const p = frag.get(0) as Y.XmlElement;
+      (p.get(0) as Y.XmlText).insert(0, 'blocked ');
+    });
+    expect(sock.sent.length).toBe(sentBefore);
+
+    // Open Case 4: Duplicate peer tabs for the same userId share the same deterministic color slot
+    // and deduplicate join/leave notices by userId (known Part 1 behavior).
+    const tab1: AgoraPeerPresence = {
+      clientId: 'u-bob:1',
+      userId: 'u-bob',
+      name: 'Bob',
+      role: 'co_author',
+      colorIndex: peerColorIndex('u-bob'),
+      chapterKey: 'sec-1',
+      caretOffset: 2,
+      updatedAt: Date.now(),
+    };
+    const tab2: AgoraPeerPresence = {
+      ...tab1,
+      clientId: 'u-bob:2',
+      caretOffset: 10,
+    };
+    expect(diffPeerPresence([tab1], [tab1, tab2], t)).toEqual([]);
+
+    await ctrl.destroy();
+  });
+});

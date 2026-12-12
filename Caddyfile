@@ -198,6 +198,11 @@
 	handle /api/* {
 		reverse_proxy app:3000
 	}
+	# Agora Part 1: live co-writing WebSocket (/agora) and invite landing page (/agora/invite/*).
+	@agora path /agora /agora/*
+	handle @agora {
+		reverse_proxy app:3000
+	}
 
 	# OAuth 2.1 for the remote MCP server (src/routes/oauth.ts): the
 	# authorize + consent pages, and the RFC 8414 / RFC 9728 discovery

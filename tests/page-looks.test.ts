@@ -4,6 +4,8 @@ import type { Server } from 'node:http';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { buildApp } from '../src/app.js';
+import { buildAgoraInviteEmail, buildAgoraRemovalEmail, buildOwnerDeletedAccountEmail } from '../src/agora/email.js';
+import { loadAgoraConfig } from '../src/agora/types.js';
 import { changeConfirmEmail, changeNoticeEmail, signupConfirmEmail } from '../src/account/confirm.js';
 import { arcApprovedEmail, arcAuthorWaitingEmail, arcCodeEmail, arcDeclinedEmail, arcPendingEmail, arcReadyEmail } from '../src/arc/emails.js';
 import { getBlogContent } from '../src/blog/content.js';
@@ -136,7 +138,8 @@ async function call(p: string, opts: { method?: string; json?: unknown; form?: R
 
 before(async () => {
   db = await createTestDb();
-  config = testConfig({ kofiUrl: 'https://ko-fi.com/example', arisEnabled: true, arc: ARC });
+  // Agora is off by default; it is on here so the router walk reaches its pages and they are classified.
+  config = testConfig({ kofiUrl: 'https://ko-fi.com/example', arisEnabled: true, arc: ARC, agora: loadAgoraConfig({ AGORA_ENABLED: 'true' }, 'http://localhost') });
   const app = buildApp({ db, config, mailer: mail, arcMailer: arcMail, arcLimits: { claimPerIp: LOOSE, checkPerIp: LOOSE, codesPerAddress: LOOSE } });
   routes = routesOf((app as unknown as { _router: { stack: Layer[] } })._router.stack);
   server = await new Promise((resolve) => {
@@ -383,6 +386,9 @@ function emailRenders(c: Config): Record<string, () => string | string[]> {
     'arc-declined': () => [readers('en')[4], readers('ar')[4]],
     'arc-reader': () => [...readers('en'), ...readers('ar')],
     'arc-author-waiting': () => [arcAuthorWaitingEmail(c, 'The Tide Clock', 1).html, arcAuthorWaitingEmail(c, 'The Tide Clock', 3).html],
+    'agora-invite': () => buildAgoraInviteEmail({ to: 'rhea@example.com', ownerName: 'Ada Moss', bookTitle: 'The Tide Clock', role: 'co_author', inviteUrl: `${c.appBaseUrl}/agora/invite/T` }).html ?? '',
+    'agora-removed': () => buildAgoraRemovalEmail({ to: 'rhea@example.com', ownerName: 'Ada Moss', bookTitle: 'The Tide Clock' }).html ?? '',
+    'agora-owner-deleted': () => buildOwnerDeletedAccountEmail({ to: 'rhea@example.com', ownerName: 'Ada Moss', bookTitle: 'The Tide Clock' }).html ?? '',
   };
 }
 /** Kinds composed inline at their send: the lines after the marker must call this. */

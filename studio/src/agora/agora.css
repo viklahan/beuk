@@ -1,0 +1,376 @@
+/* Agora Part 1 — Studio 2.0 styling.
+   - Olive & Cream (#45450C, #F9F1DD, #2B2B1E) is scoped strictly to Agora's
+     own badge (.agora-badge) per the approved Agora design.
+   - All drawers, dialogs, sync line, presence notices, remote carets, and
+     paragraph tints inherit Beuk's Paper & Candlelight tokens (--panel,
+     --panel-2, --ink, --muted, --line, --accent-soft, --ol-c0..--ol-c7).
+   - Logical CSS properties only so RTL Chrome mirrors automatically. */
+
+/* ---------- Olive & Cream badge (Agora's own surface) ---------- */
+.agora-badge {
+  --agora-olive: #45450C;
+  --agora-cream: #F9F1DD;
+  --agora-ink: #2B2B1E;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-block: 4px;
+  padding-inline: 10px;
+  border-radius: 999px;
+  border: 1px solid var(--agora-olive);
+  background: var(--agora-cream);
+  color: var(--agora-ink);
+  font-family: var(--ui-font);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease-out, box-shadow 0.14s ease-out;
+}
+.agora-badge:hover {
+  box-shadow: 0 2px 8px var(--scrim);
+}
+.agora-badge:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.agora-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--agora-olive);
+  flex-shrink: 0;
+}
+.agora-badge-count {
+  opacity: 0.85;
+  font-weight: 500;
+}
+.agora-wordmark-img {
+  height: 14px;
+  width: auto;
+  display: inline-block;
+  vertical-align: middle;
+}
+.agora-wordmark-text {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+/* ---------- Top bar trigger ("Start a circle…") ---------- */
+.agora-start-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- Honest sync line (Beuk Paper & Candlelight tokens) ---------- */
+.agora-sync-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-block: 3px;
+  padding-inline: 8px;
+  border-radius: 6px;
+  font-family: var(--ui-font);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  background: transparent;
+  white-space: nowrap;
+}
+.agora-sync-line svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+.agora-sync-line[data-sync-state="saved"] {
+  color: var(--good);
+}
+.agora-sync-line[data-sync-state="offline"] {
+  color: var(--gold);
+}
+.agora-sync-line[data-sync-state="removed"] {
+  color: var(--bad);
+}
+
+/* ---------- Calm presence banner (join / leave) ---------- */
+.agora-presence-banner {
+  position: fixed;
+  inset-block-end: 18px;
+  inset-inline-end: 18px;
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 8px;
+  padding-inline: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  font-family: var(--ui-font);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+/* ---------- Circle Drawer / Modal (Paper & Candlelight tokens) ---------- */
+.agora-drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-end: 14px;
+}
+.agora-drawer-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.agora-readonly-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  margin-block-end: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.agora-readonly-banner svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-block-start: 2px;
+}
+.agora-section {
+  margin-block-start: 18px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--line);
+}
+.agora-section-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.agora-member-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.agora-member-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.agora-member-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.agora-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--panel-2);
+  background: var(--agora-peer-color, var(--accent));
+  flex-shrink: 0;
+}
+.agora-member-meta {
+  min-width: 0;
+}
+.agora-member-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.agora-member-email {
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.agora-member-here {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--good);
+}
+.agora-member-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.agora-role-select {
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--ink);
+  font-family: var(--ui-font);
+  font-size: 12px;
+  font-weight: 600;
+}
+.agora-role-tag {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+}
+
+/* ---------- Invite form & one-time link box ---------- */
+.agora-invite-form {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 560px) {
+  .agora-invite-form {
+    grid-template-columns: 1fr;
+  }
+}
+.agora-invite-created {
+  margin-block-start: 10px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+}
+.agora-invite-created p {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.agora-invite-link-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.agora-invite-link-input {
+  flex: 1;
+  font-family: var(--mono-font);
+  font-size: 12px;
+}
+.agora-error {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--bad);
+  line-height: 1.45;
+}
+.agora-confirm-box {
+  margin-block-start: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--bad);
+  background: var(--panel);
+}
+.agora-confirm-box p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.agora-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ---------- Removal Notice Modal (blocking, one clear button) ---------- */
+.agora-removal-unsynced {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--bad);
+  background: var(--panel);
+  color: var(--bad);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* ---------- Remote co-author carets & non-locking paragraph tint ---------- */
+[data-agora-color="0"] { --agora-peer-color: var(--ol-c0); }
+[data-agora-color="1"] { --agora-peer-color: var(--ol-c1); }
+[data-agora-color="2"] { --agora-peer-color: var(--ol-c2); }
+[data-agora-color="3"] { --agora-peer-color: var(--ol-c3); }
+[data-agora-color="4"] { --agora-peer-color: var(--ol-c4); }
+[data-agora-color="5"] { --agora-peer-color: var(--ol-c5); }
+[data-agora-color="6"] { --agora-peer-color: var(--ol-c6); }
+[data-agora-color="7"] { --agora-peer-color: var(--ol-c7); }
+
+.agora-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.15em;
+  vertical-align: text-bottom;
+  border-inline-start: 2px solid var(--agora-peer-color, var(--accent));
+  pointer-events: none;
+  user-select: none;
+}
+.agora-caret-label {
+  position: absolute;
+  inset-block-end: calc(100% + 2px);
+  inset-inline-start: -2px;
+  padding-block: 1px;
+  padding-inline: 6px;
+  border-radius: 4px;
+  background: var(--agora-peer-color, var(--accent));
+  color: var(--panel-2);
+  font-family: var(--ui-font);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  box-shadow: var(--shadow);
+}
+.agora-remote-para {
+  background: var(--accent-soft);
+  border-radius: 4px;
+  transition: background 0.18s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .agora-badge,
+  .agora-remote-para {
+    transition: none;
+  }
+}

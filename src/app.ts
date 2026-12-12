@@ -60,6 +60,9 @@ import { EpubQueue } from './book/epub/queue.js';
 import { wrapRoutes } from './routes/wrap.js';
 import { BuildQueue } from './book/studio/queue.js';
 import { statusPageRoutes } from './routes/status-page.js';
+import { accountAccess, type AccountAccess } from './access.js';
+import { readCookie, SESSION_COOKIE, sessionUser } from './auth.js';
+import { createAgoraApiRouter, createAgoraHub, createAgoraPageRouter } from './agora/index.js';
 
 export interface AppDeps {
   db: Db;
@@ -189,6 +192,41 @@ export function buildApp({
   // P0 #5: forgot/reset password, change password, sign out everywhere.
   app.use('/api/auth', accountRoutes(db, config, mail, accountTasks, accountLimits, signInLimit));
   app.use('/api/manuscripts', manuscriptRoutes(db, config, accountTasks));
+  // Agora Part 1 (src/agora/WIRING.md section 4): the live co-writing hub, its HTTP API and the invite landing
+  // page. Built and mounted only while AGORA_ENABLED is on: with it off nothing here exists, /api/agora/* and
+  // /agora/* fall through to the ordinary 404s, and app.locals.agoraHub stays undefined (src/index.ts then
+  // attaches no /agora socket).
+  if (config.agora.enabled) {
+    const agoraNow = now ?? (() => new Date());
+    const agoraResolveAccess = async (userId: string): Promise<AccountAccess> => {
+      const access = await accountAccess({ db, config, billing: billingProvider, now: agoraNow }, userId);
+      // No such account (deleted mid-session): never paid, never trusted with a write.
+      return access ?? ({ billingOn: true, state: 'paused' } as AccountAccess);
+    };
+    const agoraResolveSession = async (req: import('node:http').IncomingMessage) => {
+      const token = readCookie(req as Request, SESSION_COOKIE);
+      const u = token ? await sessionUser(db, token) : null;
+      return u ? { id: u.id, email: u.email } : null;
+    };
+    const agoraHub = createAgoraHub({
+      db,
+      config: config.agora,
+      resolveSession: agoraResolveSession,
+      resolveAccess: agoraResolveAccess,
+    });
+    app.locals.agoraHub = agoraHub;
+    const agoraDeps = {
+      db,
+      config: config.agora,
+      mailer: mail,
+      hub: agoraHub,
+      resolveSession: agoraResolveSession,
+      resolveAccess: agoraResolveAccess,
+      now,
+    };
+    app.use('/api/agora', createAgoraApiRouter(agoraDeps));
+    app.use('/agora', createAgoraPageRouter(agoraDeps));
+  }
   app.use('/api/series-covenants', seriesCovenantRoutes(db, config));
   // My themes (migration 022): the writer's own themes, per account.
   app.use('/api/themes', userThemeRoutes(db, config));

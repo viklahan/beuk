@@ -43,6 +43,10 @@ import { setTracking, trackingInfo, type TrackingInfo } from './tracking';
 import { refusalKey } from './trackingUi';
 import type { TrackingStep } from '@book/editor/index.js';
 import type { ToolKind } from './tools';
+import { sectionKeys } from '@book/editor/index.js';
+import { getActiveAgoraController } from '../agora/AgoraHost';
+import { updateEditorAgoraPresence } from '../agora/presence';
+import { isAgoraEditorReadOnly, useAgoraState } from '../agora/state';
 
 /* The open chapter: 1.0's insert toolbar (#insertToolbar, EditorToolbar:
    Bold and Italic as the editor's marks, every other button 1.0's own text
@@ -90,8 +94,16 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
   const ydoc = useSpine();
   const pictures = useBookPictures(ydoc, t);
   const showArea = useShowArea(fragment, sectionMap);
-  const showAreaRef = useRef(showArea);
-  showAreaRef.current = showArea;
+  const ag = useAgoraState();
+  const agoraReadOnly = Boolean(
+    ag.blockingRemoval ||
+      ag.sync.state === 'removed' ||
+      (ag.activeBook && (ag.activeBook.readOnly || ag.activeBook.role === 'viewer')),
+  );
+  const canEdit = showArea && !agoraReadOnly;
+  const showAreaRef = useRef(canEdit);
+  showAreaRef.current = canEdit;
+  const activeChapterKey = ydoc ? sectionKeys(ydoc)[section] ?? null : null;
   /* BEUK:poemmode — the chapter's Poem Mode, as its section stores it. The page takes a class for the layout (the
      stylesheet does the rest: the paragraph's new lines are already lines here), and the editor is told, so that
      Shift-Enter writes a plain new line and an empty poem shows its starter lines (poem.ts). */
@@ -181,6 +193,11 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
       const curBookId = bookResumeId(ydoc);
       const off = posToTextOffset(toBook(ed.state.doc), ed.state.selection.head);
       saveBookPlace(curBookId, secId, off, ydoc);
+      const ctrl = getActiveAgoraController();
+      if (ctrl && activeChapterKey) {
+        const anchorOff = posToTextOffset(toBook(ed.state.doc), ed.state.selection.anchor);
+        ctrl.setLocalPresence(activeChapterKey, off, anchorOff);
+      }
     };
     const schedulePlace = () => {
       if (placeTimer) clearTimeout(placeTimer);
@@ -227,11 +244,19 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
   }, [fragment]);
 
   // 1.0's syncEditor: a generated page hides the manuscript editor (area.disabled, display none; the insert toolbar and
-  // the word bar with it), except a copyright page that brought its own words
+  // the word bar with it), except a copyright page that brought its own words.
+  // Agora Part 1: viewers, paused/lapsed members, and removed members are strictly read-only.
   useEffect(() => {
-    if (editor && editor.isEditable !== showArea) editor.setEditable(showArea);
-    if (bar.current) bar.current.style.display = showArea ? '' : 'none';
-  }, [editor, showArea]);
+    const editableNow = showArea && !agoraReadOnly && !isAgoraEditorReadOnly();
+    if (editor && editor.isEditable !== editableNow) editor.setEditable(editableNow);
+    if (bar.current) bar.current.style.display = editableNow ? '' : 'none';
+  }, [editor, showArea, agoraReadOnly]);
+
+  // Agora Part 1: update remote co-author carets and faint non-locking paragraph tint.
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    updateEditorAgoraPresence(editor, activeChapterKey, ag.activeBook ? ag.peers : []);
+  }, [editor, activeChapterKey, ag.activeBook, ag.peers]);
 
   // BEUK:tracking — letter spacing on the selected words: a step, or null to clear; a refusal is a toast
   const space = (step: TrackingStep | null) => {

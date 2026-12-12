@@ -57,6 +57,13 @@ export const BACKUP_TABLES = [
   'two_step_recovery_codes',
   'sign_in_challenges',
   'manuscripts',
+  // Agora Part 1 (migration 033): live co-writing circles, Yjs docs, memberships, invites, and server snapshots.
+  // Ordered after users and manuscripts; reverse-order delete removes children before parents cleanly.
+  'agora_books',
+  'agora_docs',
+  'agora_members',
+  'agora_invites',
+  'agora_snapshots',
   'series_covenants',
   'user_themes',
   'pictures',
@@ -220,6 +227,43 @@ async function dumpTables(
       consistency: { isolation: mode.rows[0]?.iso ?? 'unknown', readOnly: mode.rows[0]?.ro === 'on' },
     };
   });
+}
+
+/** bytea columns per table, from information_schema (e.g. agora_docs.state). */
+async function byteaColumns(db: Db): Promise<Map<string, Set<string>>> {
+  const r = await db.query<{ table_name: string; column_name: string }>(
+    `select table_name, column_name from information_schema.columns
+     where table_schema = 'public' and data_type = 'bytea'`,
+  );
+  const out = new Map<string, Set<string>>();
+  for (const row of r.rows) {
+    if (!out.has(row.table_name)) out.set(row.table_name, new Set());
+    out.get(row.table_name)!.add(row.column_name);
+  }
+  return out;
+}
+
+function decodeByteaValue(v: unknown): Buffer | null {
+  if (v === null || v === undefined) return null;
+  if (Buffer.isBuffer(v)) return v;
+  if (v instanceof Uint8Array) return Buffer.from(v);
+  if (typeof v === 'object') {
+    const obj = v as { type?: unknown; data?: unknown };
+    if (obj.type === 'Buffer' && Array.isArray(obj.data)) {
+      return Buffer.from(obj.data as number[]);
+    }
+    const keys = Object.keys(obj);
+    if (keys.length > 0 && keys.every((k) => /^\d+$/.test(k))) {
+      const arr = new Uint8Array(keys.length);
+      for (let i = 0; i < keys.length; i++) arr[i] = Number((obj as Record<string, unknown>)[String(i)] ?? 0);
+      return Buffer.from(arr);
+    }
+  }
+  if (typeof v === 'string') {
+    if (v.startsWith('\\x')) return Buffer.from(v.slice(2), 'hex');
+    return Buffer.from(v, 'base64');
+  }
+  return null;
 }
 
 /** jsonb columns per table, from information_schema. */
@@ -448,6 +492,7 @@ export async function executeRestore(
     );
   }
   const jsonb = await jsonbColumns(db);
+  const bytea = await byteaColumns(db);
 
   const snapshotName = `pre-restore-${new Date().toISOString().replace(/[:.]/g, '-')}`;
   const snapshot = await createBackup(db, config, {
@@ -469,6 +514,7 @@ export async function executeRestore(
       if (!rows.length) continue;
       const columns = Object.keys(rows[0]);
       const jsonCols = jsonb.get(table) ?? new Set<string>();
+      const byteaCols = bytea.get(table) ?? new Set<string>();
       // jsonb values go in as JSON text with an explicit cast: node-pg
       // turns a JS array parameter into a Postgres ARRAY literal
       // ('{"1","2"}'), which jsonb rejects ("invalid input syntax for
@@ -479,6 +525,7 @@ export async function executeRestore(
       for (const row of rows) {
         const values = columns.map((col) => {
           const v = row[col] ?? null;
+          if (byteaCols.has(col)) return decodeByteaValue(v);
           return jsonCols.has(col) && v !== null ? JSON.stringify(v) : v;
         });
         await tx.query(
