@@ -144,22 +144,32 @@ const sameList = (a: number[], b: number[]): boolean => a.length === b.length &&
  *  Delete: the whole chapter replaced) takes the trailing whitespace with the words, as it always did (59379661
  *  stored "" for Select All + Delete). Returns the post for the block that ends the chapter now, or null. Top level
  *  only: a container's last child keeps ProseMirror's behaviour. */
-function lostPost(trs: readonly Transaction[], old: EditorState): string | null {
-  const last = old.doc.lastChild;
-  const post = last?.attrs.post;
-  if (!last || typeof post !== 'string' || post === '') return null;
-  let start = old.doc.content.size - last.nodeSize;
-  // after the block's last character (its last textblock's opening token, when that is empty): inside a quote or a
-  // list that is the last line's end, not the block's (Backspace at a one-line quote's start deletes the closing
-  // tokens and keeps the words). A block that ends in no textblock (a scene break, a picture) carries nothing.
+/** The position after the chapter's last character: the end of its last block's last textblock (inside a quote or a
+ *  list, the last line's end, not the block's). Null when the last block ends in no textblock (a scene break, a
+ *  picture). */
+function wordsEnd(doc: PMNode): number | null {
+  const last = doc.lastChild;
+  if (!last) return null;
   let node = last;
-  let end = start;
+  let end = doc.content.size - last.nodeSize;
   while (!node.isTextblock) {
     if (node.isLeaf || !node.lastChild) return null;
     end += node.nodeSize - 1 - node.lastChild.nodeSize;
     node = node.lastChild;
   }
-  end += node.nodeSize - 1;
+  return end + node.nodeSize - 1;
+}
+
+function lostPost(trs: readonly Transaction[], old: EditorState): string | null {
+  const last = old.doc.lastChild;
+  const post = last?.attrs.post;
+  if (!last || typeof post !== 'string' || post === '') return null;
+  let start = old.doc.content.size - last.nodeSize;
+  // after the block's last character (its last textblock's opening token, when that is empty): Backspace at a
+  // one-line quote's start deletes the closing tokens and keeps the words. A block that ends in no textblock carries
+  // nothing.
+  let end = wordsEnd(old.doc);
+  if (end === null) return null;
   let joined = false;
   let wordsGone = false;
   let first = 0; // before the chapter's first block
@@ -176,7 +186,11 @@ function lostPost(trs: readonly Transaction[], old: EditorState): string | null 
     end = e.pos;
     first = f.pos;
   }
-  return joined && !(wordsGone && firstGone) ? post : null;
+  if (!joined) return null;
+  if (!wordsGone) return post;
+  // the last words were deleted too: carried only by a deletion to their end (nothing written after where they
+  // ended: a toolbar rewrite that puts new blocks there has its own last block), and not by Select All and Delete
+  return !firstGone && end === wordsEnd(trs[trs.length - 1]!.doc) ? post : null;
 }
 
 export function normalizePlugin(): Plugin {
