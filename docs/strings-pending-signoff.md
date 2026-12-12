@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 58 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
+**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 59 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 58 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 59 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-11 (section 58 added: Poem Mode's second round, 27 keys, Gemini's English and 14 UNSIGNED drafts; numbered after sections 55, 56 and 57, each on its own branch; 58 joins the sections not approved). Before that: 2026-12-11 (section 57 added: the Workshop's epigraph, a question before a replace and Undo, 9 keys, English and 14 UNSIGNED drafts by Claude; numbered after sections 55 (the Outline and Notebook notes' wording) and 56 (a note in the chapter), each on its own branch; 57 joins the sections not approved). Before that: 2026-12-11 (section 56 added: a note in the chapter shows as a note, 1 key, English and 14 UNSIGNED drafts by Claude; 56 joins the sections not approved; before it, section 55 added: the Outline, Notebook and scene-card notes say where they go, 4 changed keys, English and 14 UNSIGNED drafts by Claude; 55 joins the sections not approved). Before that: 2026-12-10 (section 54 added: letter spacing on chosen words, 17 keys: 14 of Gemini's and 3 of Claude's, all UNSIGNED; before it, section 53 added: the Editorial Revision Studio, 103 keys: Gemini's English and 14 UNSIGNED drafts, from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, and from the split pass the tooltips, the Delete toast and the held mode's two lines, all UNSIGNED; Suggest mode held, its 30 keys marked "held with Suggest mode (not shown)"; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-11 (section 59 added: the shelf and the archive on a large account, 25 keys, Gemini's English and 14 UNSIGNED drafts with Claude's singulars and Portuguese file words; 59 joins the sections not approved). Before that: 2026-12-11 (section 58 added: Poem Mode's second round, 27 keys, Gemini's English and 14 UNSIGNED drafts; numbered after sections 55, 56 and 57, each on its own branch; 58 joins the sections not approved). Before that: 2026-12-11 (section 57 added: the Workshop's epigraph, a question before a replace and Undo, 9 keys, English and 14 UNSIGNED drafts by Claude; numbered after sections 55 (the Outline and Notebook notes' wording) and 56 (a note in the chapter), each on its own branch; 57 joins the sections not approved). Before that: 2026-12-11 (section 56 added: a note in the chapter shows as a note, 1 key, English and 14 UNSIGNED drafts by Claude; 56 joins the sections not approved; before it, section 55 added: the Outline, Notebook and scene-card notes say where they go, 4 changed keys, English and 14 UNSIGNED drafts by Claude; 55 joins the sections not approved). Before that: 2026-12-10 (section 54 added: letter spacing on chosen words, 17 keys: 14 of Gemini's and 3 of Claude's, all UNSIGNED; before it, section 53 added: the Editorial Revision Studio, 103 keys: Gemini's English and 14 UNSIGNED drafts, from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, and from the split pass the tooltips, the Delete toast and the held mode's two lines, all UNSIGNED; Suggest mode held, its 30 keys marked "held with Suggest mode (not shown)"; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -26140,3 +26140,459 @@ The report's line for one such chapter. `{title}` is the chapter's name as the r
 - **mr** मराठी: `{title} मध्ये कविता म्हणून ओळखले`
 - **ja** 日本語: `「{title}」で詩として検出`
 - **zh-Hans** 简体中文: `在《{title}》中识别为诗歌`
+
+## 59. The shelf and the archive on a large account: count, filter, this book or all books, groups, Remove (25 keys, 2026-12-11) — unapproved
+
+UNSIGNED drafts. Added with the port of the export page and archive work from Gemini's drop of 2026-12-11 (`src/i18n/strings/archiveux.json`, the `BEUK:archiveux` block). The English and the 14 drafts are Gemini's, as received from its `archiveux.json`, except where marked here. No native reader has read any of them; the English wording is for V to confirm too.
+
+Claude's changes to what was received: (1) `arc.summaryOneBook` and `arc.groupMeta` each became a singular key with a `…Plural` twin, so one file does not read "1 files": the singular in every language is Claude's draft, the `…Plural` text is Gemini's (in `arc.summaryOneBookPlural` its `{files}` is now `{n}`); for pl, ru and ar the twin stands for every count but 1 (the studio's `{n}` rule has two forms), so 2 to 4 read in the many-form. (2) Portuguese: Gemini's drafts said `arquivo(s)` for a file, which in Beuk's European pack is an archive (`oe.archiveH` is `Arquivo do projeto`; the pack says `ficheiro` 215 times); the file words are now `ficheiro(s)` in the keys marked *(pt: Claude's)*. (3) German: two of Gemini's drafts said `dein`, where the pack says `Sie` (489 strings to 41); both now say `Ihr` / `Ihrem`, marked *(de: Claude's, in the pack's Sie)*. No existing translation was changed.
+
+### `arc.scopeBook`
+
+- **en** (source, unapproved): This book ({n})
+- **es** Español: `Este libro ({n})`
+- **fr** Français: `Ce livre ({n})`
+- **de** Deutsch: `Dieses Buch ({n})`
+- **it** Italiano: `Questo libro ({n})`
+- **pt** Português: `Este livro ({n})`
+- **nl** Nederlands: `Dit boek ({n})`
+- **pl** Polski: `Ta książka ({n})`
+- **ru** Русский: `Эта книга ({n})`
+- **tr** Türkçe: `Bu kitap ({n})`
+- **ar** العربية: `هذا الكتاب ({n})`
+- **hi** हिन्दी: `यह पुस्तक ({n})`
+- **mr** मराठी: `हे पुस्तक ({n})`
+- **ja** 日本語: `この本 ({n})`
+- **zh-Hans** 简体中文: `本书 ({n})`
+
+### `arc.scopeAll`
+
+- **en** (source, unapproved): All books ({n})
+- **es** Español: `Todos los libros ({n})`
+- **fr** Français: `Tous les livres ({n})`
+- **de** Deutsch: `Alle Bücher ({n})`
+- **it** Italiano: `Tutti i libri ({n})`
+- **pt** Português: `Todos os livros ({n})`
+- **nl** Nederlands: `Alle boeken ({n})`
+- **pl** Polski: `Wszystkie książki ({n})`
+- **ru** Русский: `Все книги ({n})`
+- **tr** Türkçe: `Tüm kitaplar ({n})`
+- **ar** العربية: `كل الكتب ({n})`
+- **hi** हिन्दी: `सभी पुस्तकें ({n})`
+- **mr** मराठी: `सर्व पुस्तके ({n})`
+- **ja** 日本語: `すべての本 ({n})`
+- **zh-Hans** 简体中文: `全部书籍 ({n})`
+
+### `arc.summaryBooks`
+
+- **en** (source, unapproved): {files} files · {books} books · {size}
+- **es** Español: `{files} archivos · {books} libros · {size}`
+- **fr** Français: `{files} fichiers · {books} livres · {size}`
+- **de** Deutsch: `{files} Dateien · {books} Bücher · {size}`
+- **it** Italiano: `{files} file · {books} libri · {size}`
+- **pt** Português: `{files} ficheiros · {books} livros · {size}` *(pt: Claude's)*
+- **nl** Nederlands: `{files} bestanden · {books} boeken · {size}`
+- **pl** Polski: `{files} plików · {books} książek · {size}`
+- **ru** Русский: `{files} файлов · {books} книг · {size}`
+- **tr** Türkçe: `{files} dosya · {books} kitap · {size}`
+- **ar** العربية: `{files} ملفات · {books} كتب · {size}`
+- **hi** हिन्दी: `{files} फ़ाइलें · {books} पुस्तकें · {size}`
+- **mr** मराठी: `{files} फाइल्स · {books} पुस्तके · {size}`
+- **ja** 日本語: `{files} 件のファイル · {books} 冊の本 · {size}`
+- **zh-Hans** 简体中文: `{files} 个文件 · {books} 本书 · {size}`
+
+### `arc.summaryOneBook`
+
+- **en** (source, unapproved): {n} file · {size}
+- **es** Español: `{n} archivo · {size}` *(singular: Claude's)*
+- **fr** Français: `{n} fichier · {size}` *(singular: Claude's)*
+- **de** Deutsch: `{n} Datei · {size}` *(singular: Claude's)*
+- **it** Italiano: `{n} file · {size}` *(singular: Claude's)*
+- **pt** Português: `{n} ficheiro · {size}` *(pt: Claude's)*
+- **nl** Nederlands: `{n} bestand · {size}` *(singular: Claude's)*
+- **pl** Polski: `{n} plik · {size}` *(singular: Claude's)*
+- **ru** Русский: `{n} файл · {size}` *(singular: Claude's)*
+- **tr** Türkçe: `{n} dosya · {size}` *(singular: Claude's)*
+- **ar** العربية: `{n} ملف · {size}` *(singular: Claude's)*
+- **hi** हिन्दी: `{n} फ़ाइल · {size}` *(singular: Claude's)*
+- **mr** मराठी: `{n} फाइल · {size}` *(singular: Claude's)*
+- **ja** 日本語: `{n} 件のファイル · {size}`
+- **zh-Hans** 简体中文: `{n} 个文件 · {size}`
+
+### `arc.summaryOneBookPlural`
+
+- **en** (source, unapproved): {n} files · {size}
+- **es** Español: `{n} archivos · {size}`
+- **fr** Français: `{n} fichiers · {size}`
+- **de** Deutsch: `{n} Dateien · {size}`
+- **it** Italiano: `{n} file · {size}`
+- **pt** Português: `{n} ficheiros · {size}` *(pt: Claude's)*
+- **nl** Nederlands: `{n} bestanden · {size}`
+- **pl** Polski: `{n} plików · {size}`
+- **ru** Русский: `{n} файлов · {size}`
+- **tr** Türkçe: `{n} dosya · {size}`
+- **ar** العربية: `{n} ملفات · {size}`
+- **hi** हिन्दी: `{n} फ़ाइलें · {size}`
+- **mr** मराठी: `{n} फाइल्स · {size}`
+- **ja** 日本語: `{n} 件のファイル · {size}`
+- **zh-Hans** 简体中文: `{n} 个文件 · {size}`
+
+### `arc.searchPh`
+
+- **en** (source, unapproved): Filter archived files or books…
+- **es** Español: `Filtrar archivos o libros archivados…`
+- **fr** Français: `Filtrer les fichiers ou livres archivés…`
+- **de** Deutsch: `Archivierte Dateien oder Bücher filtern…`
+- **it** Italiano: `Filtra file o libri archiviati…`
+- **pt** Português: `Filtrar ficheiros ou livros arquivados…` *(pt: Claude's)*
+- **nl** Nederlands: `Gearchiveerde bestanden of boeken filteren…`
+- **pl** Polski: `Filtruj zarchiwizowane pliki lub książki…`
+- **ru** Русский: `Фильтр по файлам или книгам в архиве…`
+- **tr** Türkçe: `Arşivlenmiş dosya veya kitapları filtrele…`
+- **ar** العربية: `تصفية الملفات أو الكتب المؤرشفة…`
+- **hi** हिन्दी: `संग्रहीत फ़ाइलें या पुस्तकें छानें…`
+- **mr** मराठी: `संग्रहित फाइल्स किंवा पुस्तके शोधा…`
+- **ja** 日本語: `アーカイブのファイルや書名で絞り込む…`
+- **zh-Hans** 简体中文: `筛选归档文件或书名…`
+
+### `arc.searchAria`
+
+- **en** (source, unapproved): Filter archived files
+- **es** Español: `Filtrar archivos archivados`
+- **fr** Français: `Filtrer les fichiers archivés`
+- **de** Deutsch: `Archivierte Dateien filtern`
+- **it** Italiano: `Filtra file archiviati`
+- **pt** Português: `Filtrar ficheiros arquivados` *(pt: Claude's)*
+- **nl** Nederlands: `Gearchiveerde bestanden filteren`
+- **pl** Polski: `Filtruj zarchiwizowane pliki`
+- **ru** Русский: `Фильтр по файлам в архиве`
+- **tr** Türkçe: `Arşivlenmiş dosyaları filtrele`
+- **ar** العربية: `تصفية الملفات المؤرشفة`
+- **hi** हिन्दी: `संग्रहीत फ़ाइलें छानें`
+- **mr** मराठी: `संग्रहित फाइल्स गाळा`
+- **ja** 日本語: `アーカイブのファイルを絞り込む`
+- **zh-Hans** 简体中文: `筛选归档文件`
+
+### `arc.noMatch`
+
+- **en** (source, unapproved): No archived files match “{q}”.
+- **es** Español: `Ningún archivo archivado coincide con «{q}».`
+- **fr** Français: `Aucun fichier archivé ne correspond à « {q} ».`
+- **de** Deutsch: `Keine archivierte Datei passt zu „{q}“.`
+- **it** Italiano: `Nessun file archiviato corrisponde a «{q}».`
+- **pt** Português: `Nenhum ficheiro arquivado corresponde a “{q}”.` *(pt: Claude's)*
+- **nl** Nederlands: `Geen gearchiveerd bestand komt overeen met ‘{q}’.`
+- **pl** Polski: `Żaden zarchiwizowany plik nie pasuje do „{q}”.`
+- **ru** Русский: `В архиве нет файлов, подходящих под «{q}».`
+- **tr** Türkçe: `“{q}” ile eşleşen arşivlenmiş dosya yok.`
+- **ar** العربية: `لا توجد ملفات مؤرشفة تطابق «{q}».`
+- **hi** हिन्दी: `“{q}” से मेल खाने वाली कोई संग्रहीत फ़ाइल नहीं है।`
+- **mr** मराठी: `“{q}” शी जुळणारी कोणतीही संग्रहित फाइल नाही.`
+- **ja** 日本語: `「{q}」に一致するアーカイブファイルはありません。`
+- **zh-Hans** 简体中文: `没有与“{q}”匹配的归档文件。`
+
+### `arc.thisBook`
+
+- **en** (source, unapproved): Open in studio
+- **es** Español: `Abierto en el estudio`
+- **fr** Français: `Ouvert dans le studio`
+- **de** Deutsch: `Im Studio geöffnet`
+- **it** Italiano: `Aperto nello studio`
+- **pt** Português: `Aberto no estúdio`
+- **nl** Nederlands: `Open in de studio`
+- **pl** Polski: `Otwarta w pracowni`
+- **ru** Русский: `Открыта в студии`
+- **tr** Türkçe: `Stüdyoda açık`
+- **ar** العربية: `مفتوح في الاستوديو`
+- **hi** हिन्दी: `स्टूडियो में खुली है`
+- **mr** मराठी: `स्टुडिओमध्ये उघडे`
+- **ja** 日本語: `スタジオで開いています`
+- **zh-Hans** 简体中文: `当前打开`
+
+### `arc.otherBook`
+
+- **en** (source, unapproved): Other book
+- **es** Español: `Otro libro`
+- **fr** Français: `Autre livre`
+- **de** Deutsch: `Anderes Buch`
+- **it** Italiano: `Altro libro`
+- **pt** Português: `Outro livro`
+- **nl** Nederlands: `Ander boek`
+- **pl** Polski: `Inna książka`
+- **ru** Русский: `Другая книга`
+- **tr** Türkçe: `Diğer kitap`
+- **ar** العربية: `كتاب آخر`
+- **hi** हिन्दी: `अन्य पुस्तक`
+- **mr** मराठी: `इतर पुस्तक`
+- **ja** 日本語: `ほかの本`
+- **zh-Hans** 简体中文: `其他书籍`
+
+### `arc.groupMeta`
+
+- **en** (source, unapproved): {n} file · {size}
+- **es** Español: `{n} archivo · {size}` *(singular: Claude's)*
+- **fr** Français: `{n} fichier · {size}` *(singular: Claude's)*
+- **de** Deutsch: `{n} Datei · {size}` *(singular: Claude's)*
+- **it** Italiano: `{n} file · {size}` *(singular: Claude's)*
+- **pt** Português: `{n} ficheiro · {size}` *(pt: Claude's)*
+- **nl** Nederlands: `{n} bestand · {size}` *(singular: Claude's)*
+- **pl** Polski: `{n} plik · {size}` *(singular: Claude's)*
+- **ru** Русский: `{n} файл · {size}` *(singular: Claude's)*
+- **tr** Türkçe: `{n} dosya · {size}` *(singular: Claude's)*
+- **ar** العربية: `{n} ملف · {size}` *(singular: Claude's)*
+- **hi** हिन्दी: `{n} फ़ाइल · {size}` *(singular: Claude's)*
+- **mr** मराठी: `{n} फाइल · {size}` *(singular: Claude's)*
+- **ja** 日本語: `{n} 件 · {size}`
+- **zh-Hans** 简体中文: `{n} 个文件 · {size}`
+
+### `arc.groupMetaPlural`
+
+- **en** (source, unapproved): {n} files · {size}
+- **es** Español: `{n} archivos · {size}`
+- **fr** Français: `{n} fichiers · {size}`
+- **de** Deutsch: `{n} Dateien · {size}`
+- **it** Italiano: `{n} file · {size}`
+- **pt** Português: `{n} ficheiros · {size}` *(pt: Claude's)*
+- **nl** Nederlands: `{n} bestanden · {size}`
+- **pl** Polski: `{n} plików · {size}`
+- **ru** Русский: `{n} файлов · {size}`
+- **tr** Türkçe: `{n} dosya · {size}`
+- **ar** العربية: `{n} ملفات · {size}`
+- **hi** हिन्दी: `{n} फ़ाइलें · {size}`
+- **mr** मराठी: `{n} फाइल्स · {size}`
+- **ja** 日本語: `{n} 件 · {size}`
+- **zh-Hans** 简体中文: `{n} 个文件 · {size}`
+
+### `arc.showMore`
+
+- **en** (source, unapproved): Show {n} older
+- **es** Español: `Mostrar {n} anteriores`
+- **fr** Français: `Afficher {n} plus anciens`
+- **de** Deutsch: `{n} ältere anzeigen`
+- **it** Italiano: `Mostra {n} precedenti`
+- **pt** Português: `Mostrar {n} anteriores`
+- **nl** Nederlands: `{n} oudere tonen`
+- **pl** Polski: `Pokaż {n} starszych`
+- **ru** Русский: `Показать ещё {n}`
+- **tr** Türkçe: `{n} eski dosyayı göster`
+- **ar** العربية: `إظهار {n} أقدم`
+- **hi** हिन्दी: `{n} पुरानी और दिखाएँ`
+- **mr** मराठी: `आणखी {n} जुन्या दाखवा`
+- **ja** 日本語: `さらに {n} 件の古いファイルを表示`
+- **zh-Hans** 简体中文: `显示更早的 {n} 个`
+
+### `arc.removeBtn`
+
+- **en** (source, unapproved): Remove
+- **es** Español: `Quitar`
+- **fr** Français: `Retirer`
+- **de** Deutsch: `Entfernen`
+- **it** Italiano: `Rimuovi`
+- **pt** Português: `Remover`
+- **nl** Nederlands: `Verwijderen`
+- **pl** Polski: `Usuń`
+- **ru** Русский: `Удалить`
+- **tr** Türkçe: `Kaldır`
+- **ar** العربية: `إزالة`
+- **hi** हिन्दी: `हटाएँ`
+- **mr** मराठी: `काढा`
+- **ja** 日本語: `削除`
+- **zh-Hans** 简体中文: `移除`
+
+### `arc.removeAria`
+
+- **en** (source, unapproved): Remove “{name}” from your archive
+- **es** Español: `Quitar «{name}» del archivo`
+- **fr** Français: `Retirer « {name} » de vos archives`
+- **de** Deutsch: `„{name}“ aus dem Archiv entfernen`
+- **it** Italiano: `Rimuovi «{name}» dall’archivio`
+- **pt** Português: `Remover “{name}” do arquivo`
+- **nl** Nederlands: `‘{name}’ uit je archief verwijderen`
+- **pl** Polski: `Usuń „{name}” z archiwum`
+- **ru** Русский: `Удалить «{name}» из архива`
+- **tr** Türkçe: `“{name}” dosyasını arşivden kaldır`
+- **ar** العربية: `إزالة «{name}» من الأرشيف`
+- **hi** हिन्दी: `अपने संग्रह से “{name}” हटाएँ`
+- **mr** मराठी: `तुमच्या संग्रहातून “{name}” काढा`
+- **ja** 日本語: `「{name}」をアーカイブから削除`
+- **zh-Hans** 简体中文: `从归档中移除“{name}”`
+
+### `arc.removeTitle`
+
+- **en** (source, unapproved): Remove from archive
+- **es** Español: `Quitar del archivo`
+- **fr** Français: `Retirer des archives`
+- **de** Deutsch: `Aus dem Archiv entfernen`
+- **it** Italiano: `Rimuovi dall’archivio`
+- **pt** Português: `Remover do arquivo`
+- **nl** Nederlands: `Uit archief verwijderen`
+- **pl** Polski: `Usuń z archiwum`
+- **ru** Русский: `Удалить из архива`
+- **tr** Türkçe: `Arşivden kaldır`
+- **ar** العربية: `إزالة من الأرشيف`
+- **hi** हिन्दी: `संग्रह से हटाएँ`
+- **mr** मराठी: `संग्रहातून काढा`
+- **ja** 日本語: `アーカイブから削除`
+- **zh-Hans** 简体中文: `从归档中移除`
+
+### `arc.removeBody`
+
+- **en** (source, unapproved): Remove “{name}” from your cloud archive? The file leaves your shelf permanently; your manuscript is not touched.
+- **es** Español: `¿Quitar «{name}» de tu archivo en la nube? El archivo saldrá de tu estantería de forma permanente; tu manuscrito no se toca.`
+- **fr** Français: `Retirer « {name} » de vos archives en ligne ? Le fichier quittera définitivement votre étagère ; votre manuscrit n’est pas touché.`
+- **de** Deutsch: `„{name}“ aus dem Cloud-Archiv entfernen? Die Datei wird dauerhaft vom Regal gelöscht; Ihr Manuskript bleibt unberührt.` *(de: Claude's, in the pack's Sie)*
+- **it** Italiano: `Rimuovere «{name}» dall’archivio cloud? Il file lascia definitivamente lo scaffale; il manoscritto non viene toccato.`
+- **pt** Português: `Remover “{name}” do arquivo na nuvem? O ficheiro sai permanentemente da estante; o manuscrito não é alterado.` *(pt: Claude's)*
+- **nl** Nederlands: `‘{name}’ uit je cloudarchief verwijderen? Het bestand verdwijnt definitief van je plank; je manuscript blijft onaangeroerd.`
+- **pl** Polski: `Usunąć „{name}” z archiwum w chmurze? Plik zniknie z półki na stałe; Twój maszynopis pozostanie nietknięty.`
+- **ru** Русский: `Удалить «{name}» из облачного архива? Файл навсегда исчезнет с полки; сама рукопись не пострадает.`
+- **tr** Türkçe: `“{name}” bulut arşivinizden kaldırılsın mı? Dosya rafınızdan kalıcı olarak silinir; kitabınıza dokunulmaz.`
+- **ar** العربية: `هل تريد إزالة «{name}» من الأرشيف السحابي؟ سيغادر الملف رفّك نهائياً؛ ولن يُمسّ مخطوطك.`
+- **hi** हिन्दी: `क्या अपने क्लाउड संग्रह से “{name}” हटाना है? यह फ़ाइल शेल्फ़ से स्थायी रूप से हट जाएगी; आपकी पांडुलिपि सुरक्षित रहेगी।`
+- **mr** मराठी: `तुमच्या क्लाउड संग्रहातून “{name}” काढायची का? ही फाइल शेल्फवरून कायमची जाईल; तुमच्या हस्तलिखिताला धक्का लागणार नाही.`
+- **ja** 日本語: `「{name}」をクラウドアーカイブから削除しますか？ファイルは本棚から完全に削除されますが、原稿はそのまま残ります。`
+- **zh-Hans** 简体中文: `要从云端归档中移除“{name}”吗？该文件会从书架永久删除，书稿本身不会受影响。`
+
+### `arc.removeYes`
+
+- **en** (source, unapproved): Remove file
+- **es** Español: `Quitar archivo`
+- **fr** Français: `Retirer le fichier`
+- **de** Deutsch: `Datei entfernen`
+- **it** Italiano: `Rimuovi file`
+- **pt** Português: `Remover ficheiro` *(pt: Claude's)*
+- **nl** Nederlands: `Bestand verwijderen`
+- **pl** Polski: `Usuń plik`
+- **ru** Русский: `Удалить файл`
+- **tr** Türkçe: `Dosyayı kaldır`
+- **ar** العربية: `إزالة الملف`
+- **hi** हिन्दी: `फ़ाइल हटाएँ`
+- **mr** मराठी: `फाइल काढा`
+- **ja** 日本語: `ファイルを削除`
+- **zh-Hans** 简体中文: `移除文件`
+
+### `arc.removeKeep`
+
+- **en** (source, unapproved): Keep it
+- **es** Español: `Conservarlo`
+- **fr** Français: `Le garder`
+- **de** Deutsch: `Behalten`
+- **it** Italiano: `Conservalo`
+- **pt** Português: `Manter`
+- **nl** Nederlands: `Bewaren`
+- **pl** Polski: `Zostaw`
+- **ru** Русский: `Оставить`
+- **tr** Türkçe: `Kalsın`
+- **ar** العربية: `الاحتفاظ به`
+- **hi** हिन्दी: `बनाए रखें`
+- **mr** मराठी: `ठेवा`
+- **ja** 日本語: `残す`
+- **zh-Hans** 简体中文: `保留`
+
+### `arc.removed`
+
+- **en** (source, unapproved): Removed “{name}” from your archive
+- **es** Español: `«{name}» quitado del archivo`
+- **fr** Français: `« {name} » retiré de vos archives`
+- **de** Deutsch: `„{name}“ aus dem Archiv entfernt`
+- **it** Italiano: `«{name}» rimosso dall’archivio`
+- **pt** Português: `“{name}” removido do arquivo`
+- **nl** Nederlands: `‘{name}’ uit je archief verwijderd`
+- **pl** Polski: `Usunięto „{name}” z archiwum`
+- **ru** Русский: `«{name}» удалён из архива`
+- **tr** Türkçe: `“{name}” arşivden kaldırıldı`
+- **ar** العربية: `أُزيل «{name}» من الأرشيف`
+- **hi** हिन्दी: `“{name}” को संग्रह से हटा दिया गया`
+- **mr** मराठी: `तुमच्या संग्रहातून “{name}” काढली`
+- **ja** 日本語: `「{name}」をアーカイブから削除しました`
+- **zh-Hans** 简体中文: `已从归档中移除“{name}”`
+
+### `arc.removeFail`
+
+- **en** (source, unapproved): “{name}” couldn’t be removed from your archive just now
+- **es** Español: `No se ha podido quitar «{name}» del archivo ahora mismo`
+- **fr** Français: `Impossible de retirer « {name} » de vos archives pour le moment`
+- **de** Deutsch: `„{name}“ konnte gerade nicht aus dem Archiv entfernt werden`
+- **it** Italiano: `Impossibile rimuovere «{name}» dall’archivio in questo momento`
+- **pt** Português: `Não foi possível remover “{name}” do arquivo agora`
+- **nl** Nederlands: `‘{name}’ kon nu niet uit je archief worden verwijderd`
+- **pl** Polski: `Nie udało się teraz usunąć „{name}” z archiwum`
+- **ru** Русский: `Не удалось сейчас удалить «{name}» из архива`
+- **tr** Türkçe: `“{name}” şu an arşivden kaldırılamadı`
+- **ar** العربية: `تعذّرت إزالة «{name}» من الأرشيف الآن`
+- **hi** हिन्दी: `“{name}” को अभी संग्रह से नहीं हटाया जा सका`
+- **mr** मराठी: `“{name}” सध्या संग्रहातून काढता आली नाही`
+- **ja** 日本語: `今は「{name}」をアーカイブから削除できませんでした`
+- **zh-Hans** 简体中文: `暂时无法从归档中移除“{name}”`
+
+### `shelf.count`
+
+- **en** (source, unapproved): {n} books on your shelf
+- **es** Español: `{n} libros en tu estantería`
+- **fr** Français: `{n} livres sur votre étagère`
+- **de** Deutsch: `{n} Bücher in Ihrem Regal` *(de: Claude's, in the pack's Sie)*
+- **it** Italiano: `{n} libri sullo scaffale`
+- **pt** Português: `{n} livros na sua estante`
+- **nl** Nederlands: `{n} boeken op je plank`
+- **pl** Polski: `{n} książek na Twojej półce`
+- **ru** Русский: `{n} книг на вашей полке`
+- **tr** Türkçe: `Rafınızda {n} kitap`
+- **ar** العربية: `{n} كتاباً على رفّك`
+- **hi** हिन्दी: `आपके शेल्फ़ पर {n} पुस्तकें`
+- **mr** मराठी: `तुमच्या शेल्फवर {n} पुस्तके`
+- **ja** 日本語: `本棚に {n} 冊の本`
+- **zh-Hans** 简体中文: `书架上共有 {n} 本书`
+
+### `shelf.searchPh`
+
+- **en** (source, unapproved): Filter books on your shelf…
+- **es** Español: `Filtrar libros de tu estantería…`
+- **fr** Français: `Filtrer les livres sur votre étagère…`
+- **de** Deutsch: `Bücher im Regal filtern…`
+- **it** Italiano: `Filtra i libri sullo scaffale…`
+- **pt** Português: `Filtrar livros na sua estante…`
+- **nl** Nederlands: `Boeken op je plank filteren…`
+- **pl** Polski: `Filtruj książki na półce…`
+- **ru** Русский: `Фильтр книг на полке…`
+- **tr** Türkçe: `Rafınızdaki kitapları filtrele…`
+- **ar** العربية: `تصفية الكتب على رفّك…`
+- **hi** हिन्दी: `शेल्फ़ की पुस्तकें छानें…`
+- **mr** मराठी: `शेल्फवरील पुस्तके शोधा…`
+- **ja** 日本語: `本棚の本を絞り込む…`
+- **zh-Hans** 简体中文: `筛选书架上的书籍…`
+
+### `shelf.searchAria`
+
+- **en** (source, unapproved): Filter books on your shelf
+- **es** Español: `Filtrar libros de tu estantería`
+- **fr** Français: `Filtrer les livres sur votre étagère`
+- **de** Deutsch: `Bücher im Regal filtern`
+- **it** Italiano: `Filtra i libri sullo scaffale`
+- **pt** Português: `Filtrar livros na sua estante`
+- **nl** Nederlands: `Boeken op je plank filteren`
+- **pl** Polski: `Filtruj książki na półce`
+- **ru** Русский: `Фильтр книг на полке`
+- **tr** Türkçe: `Rafınızdaki kitapları filtrele`
+- **ar** العربية: `تصفية الكتب على رفّك`
+- **hi** हिन्दी: `शेल्फ़ की पुस्तकें छानें`
+- **mr** मराठी: `शेल्फवरील पुस्तके गाळा`
+- **ja** 日本語: `本棚の本を絞り込む`
+- **zh-Hans** 简体中文: `筛选书架上的书籍`
+
+### `shelf.noMatch`
+
+- **en** (source, unapproved): No books on your shelf match “{q}”.
+- **es** Español: `Ningún libro de tu estantería coincide con «{q}».`
+- **fr** Français: `Aucun livre sur votre étagère ne correspond à « {q} ».`
+- **de** Deutsch: `Kein Buch im Regal passt zu „{q}“.`
+- **it** Italiano: `Nessun libro sullo scaffale corrisponde a «{q}».`
+- **pt** Português: `Nenhum livro na sua estante corresponde a “{q}”.`
+- **nl** Nederlands: `Geen boek op je plank komt overeen met ‘{q}’.`
+- **pl** Polski: `Żadna książka na półce nie pasuje do „{q}”.`
+- **ru** Русский: `На полке нет книг, подходящих под «{q}».`
+- **tr** Türkçe: `Rafınızda “{q}” ile eşleşen kitap yok.`
+- **ar** العربية: `لا توجد كتب على رفّك تطابق «{q}».`
+- **hi** हिन्दी: `आपके शेल्फ़ पर “{q}” से मेल खाने वाली कोई पुस्तक नहीं है।`
+- **mr** मराठी: `तुमच्या शेल्फवर “{q}” शी जुळणारे कोणतेही पुस्तक नाही.`
+- **ja** 日本語: `本棚に「{q}」に一致する本はありません。`
+- **zh-Hans** 简体中文: `书架上没有与“{q}”匹配的书籍。`

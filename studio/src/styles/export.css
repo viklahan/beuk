@@ -4,7 +4,7 @@
    src/styles: logical properties, and colours only from the tokens (test/look.test.ts). */
 
 /* ---------- The proof: the whole book, offered before any export ---------- */
-.exp-proof { border: 1px solid var(--line); border-radius: 11px; padding: 12px 14px; margin: 0 0 12px; }
+.exp-proof { border: 1px solid var(--line); border-radius: 11px; background: var(--panel); padding: 14px 16px; margin: 0 0 12px; }
 .exp-proof:empty { display: none; }
 /* line heights in whole pixels, here and in the groups' headers: what stands under them (1.0's own sections) then
    starts on the same pixel row it starts on in 1.0's modal, so its text is drawn the same (e2e: the regions beside 1.0's) */
@@ -14,7 +14,7 @@
 .exp-proof .fmt-actions { margin-block-start: 10px; }
 .exp-proof .tb-btn { white-space: normal; text-align: start; }
 /* 1.0's Store-ready entry sits straight under it: the two read as a pair */
-.exp-proof + .st-entry { margin-block-end: 14px; }
+.exp-proof + .st-entry { margin-block-end: 16px; }
 
 /* ---------- The groups ---------- */
 .exg-list { border-block-start: 1px solid var(--line); }
@@ -23,8 +23,8 @@
 .exg-h { margin: 0; font-size: inherit; font-weight: inherit; }
 .exg-head {
   display: flex; align-items: center; gap: 11px; width: 100%; box-sizing: border-box;
-  padding: 12px 6px; margin: 0; border: 0; border-radius: 9px; background: none; color: var(--ink);
-  font: inherit; text-align: start; cursor: pointer;
+  padding: 13px 10px; margin: 0; border: 0; border-inline-start: 3px solid transparent; border-radius: 9px; background: none; color: var(--ink);
+  font: inherit; text-align: start; cursor: pointer; transition: background-color .15s ease-out, border-color .15s ease-out;
 }
 .exg-head:hover { background: var(--panel); }
 .exg-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -33,18 +33,19 @@
 .exg-title { font-size: 14.5px; font-weight: 700; line-height: 19px; }
 .exg-sub { font-size: 12.5px; font-weight: 400; color: var(--muted); line-height: 18px; }
 .exg-chev { width: 16px; height: 16px; color: var(--muted); flex: 0 0 auto; transition: transform .15s ease-out; }
-.exg.open .exg-chev { transform: rotate(180deg); }
-.exg.open > .exg-h .exg-head { background: var(--panel); }
+/* the open group's head: an accent rule at its start and the chevron in ink (Gemini's drop, 2026-12-11) */
+.exg.open .exg-chev { transform: rotate(180deg); color: var(--ink); }
+.exg.open > .exg-h .exg-head { background: var(--panel); border-inline-start-color: var(--accent); }
 /* 1.0's sections keep their own box in a group, as wide and as tall as in 1.0's modal and drawn the same: no inline
    padding here, and the first section of a group loses only the margin above its top rule */
-.exg-body { padding: 0 0 20px; }
+.exg-body { padding: 0 0 22px; }
 .exg-body[hidden] { display: none; }
 .exg-body > .fmt-sec:first-child { margin-block-start: 0; }
 /* the E-book group starts with 1.0's loose heading, which brings no space of its own */
 [data-exg="ebook"] > .exg-body { padding-block-start: 14px; }
 /* 1.0's Close keeps its distance from the last group */
 .exg-list + .modal-actions { margin-block-start: 18px; }
-@media (prefers-reduced-motion: reduce) { .exg-chev { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .exg-head, .exg-chev { transition: none; } }
 @media (forced-colors: active) {
   .exg-head:focus-visible { outline-color: Highlight; }
   .exg.open > .exg-h .exg-head { outline: 1px solid CanvasText; }
@@ -78,7 +79,7 @@
 
 @media (max-width: 700px) {
   .exp-proof .fmt-actions .tb-btn { flex: 1 1 auto; justify-content: center; }
-  .exg-head { padding-inline: 2px; }
+  .exg-head { padding-inline: 4px; }
   .modal-back:has(> .proof-modal) { padding: 0; }
   .modal.proof-modal { max-width: none; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; padding: 16px; }
 }

@@ -156,6 +156,37 @@ describe('a "::: note" block is the writer\'s: no book output carries it', () =>
   });
 });
 
+/* The second half of the same report (2026-12-11, from Gemini's drop of that day): the brief's words were still
+   counted as the book's (the studio's word count, a section's words, the goals and History that read them) and still
+   said (the desk's Read aloud, the ACX narrator's script). Each now reads the chapter as the book outputs do, through
+   dropWriterNotes: the count and the script of a chapter with a note are those of the chapter without it. */
+describe('a note\'s words are not the book\'s: the word count and what is read aloud leave it out', () => {
+  const api = () => c.api as unknown as Api;
+  it('countWords and sectionWords of a chapter with a brief are those of the chapter without it', () => {
+    expect(api().countWords!(WITH_NOTE)).toBe(api().countWords!(PLAIN));
+    expect(api().countWords!(`${OPEN}\n${BRIEF}\n${AFTER}`)).toBe(api().countWords!(`${OPEN}\n\n${AFTER}`));
+    expect(api().countWords!(BRIEF)).toBe(0);
+    const sec = (content: string) => api().normalizeSection!({ id: 's', kind: 'body', type: 'chapter', title: 'Elena at the Quay', content });
+    expect(api().sectionWords!(sec(WITH_NOTE))).toBe(api().sectionWords!(sec(PLAIN)));
+    // a letter, an insert or a verse still counts as it did: only a note is taken out
+    expect(api().countWords!(LETTER)).toBe(api().countWords!('Dear Elena,\n\nThe ferry sails at six.'));
+  });
+
+  it('Read aloud and the ACX narrator\'s script say nothing of the brief', () => {
+    const aloud = String(api().raCleanText!(WITH_NOTE));
+    for (const w of [TITLE, LINE, PROMPT, ALT]) expect(aloud.includes(w), `read aloud says "${w}"`).toBe(false);
+    expect(aloud).toContain('The ferry sails at six.');
+    expect(aloud).toContain(AFTER);
+    const y = docOf(WITH_NOTE);
+    desk.ydoc = y;
+    exportReset();
+    const plan = exportRun((cc) => JSON.stringify((cc.api as unknown as Api).acxBuildPlan!()))!;
+    for (const w of [TITLE, LINE, PROMPT, ALT]) expect(plan.includes(w), `the ACX script says "${w}"`).toBe(false);
+    expect(plan).toContain('The ferry sails at six.');
+    expect(plan).toContain(AFTER);
+  });
+});
+
 describe('the editor shows a note as a note', () => {
   beforeAll(() => {
     const rect = { x: 0, y: 0, top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0, toJSON: () => ({}) };
