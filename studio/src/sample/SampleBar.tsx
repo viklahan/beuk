@@ -238,7 +238,7 @@ export function SampleBar({ openHistory }: { openHistory?: () => void } = {}) {
       <button type="button" className="tour-again" id="btnNewBook" title={t('newbook.title')} onClick={run(startNew)}>
         {t('newbook.btn')}
       </button>
-      {/* BEUK:tour — the replay link; tour/tour.ts starts it (1.0's tourInit listens on #btnTourAgain). The space is
+      {/* BEUK:tour — the replay link; the guided tour (tour/TourHost.tsx) opens its picker from it. The space is
           1.0's: its two links are inline-blocks with a line break between them in the markup */}
       {' '}
       <button type="button" className="tour-again" id="btnTourAgain">

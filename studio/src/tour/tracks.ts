@@ -16,7 +16,7 @@ export type TourStop = {
   isFinal?: boolean;
 };
 
-/** Track A — First Verified Login: full studio arc across writing, revision, typography, outline, world, zen, and export. */
+/** Track A — First Verified Login: writing, comments and Split, typography, outline, Covenant and Workshop, Zen, and export. */
 export const LOGIN_TRACK_STOPS: readonly TourStop[] = [
   {
     id: 'desk',
@@ -34,7 +34,7 @@ export const LOGIN_TRACK_STOPS: readonly TourStop[] = [
     bodyKey: 'next.tour.login.revision.body',
     tipKey: 'next.tour.login.revision.tip',
     tab: 'content',
-    selectors: ['#btnSuggestMode', '#btnSplitView', '#insertToolbar'],
+    selectors: ['#btnAddComment', '#btnSplitView', '#insertToolbar'],
   },
   {
     id: 'style',
@@ -102,7 +102,7 @@ export const IMPORT_TRACK_STOPS: readonly TourStop[] = [
     bodyKey: 'next.tour.import.polish.body',
     tipKey: 'next.tour.import.polish.tip',
     tab: 'content',
-    selectors: ['#btnSuggestMode', '#btnSplitView', '#manuscript'],
+    selectors: ['#btnAddComment', '#btnSplitView', '#manuscript'],
   },
   {
     id: 'typeset',

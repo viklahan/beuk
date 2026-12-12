@@ -382,7 +382,7 @@ export function TourOverlay({
                 <strong>{t('next.tour.picker.loginName')}</strong>
                 <span>{t('next.tour.picker.loginDesc')}</span>
               </span>
-              <span className="tour-picker-meta">{t('next.tour.picker.stops', { n: '7' })}</span>
+              <span className="tour-picker-meta">{t('next.tour.picker.stops', { n: String(stopsForTrack('login').length) })}</span>
             </button>
 
             <button
@@ -398,7 +398,7 @@ export function TourOverlay({
                 <strong>{t('next.tour.picker.importName')}</strong>
                 <span>{t('next.tour.picker.importDesc')}</span>
               </span>
-              <span className="tour-picker-meta">{t('next.tour.picker.stops', { n: '5' })}</span>
+              <span className="tour-picker-meta">{t('next.tour.picker.stops', { n: String(stopsForTrack('import').length) })}</span>
             </button>
           </div>
         </div>

@@ -14,7 +14,9 @@ and the arrow keys move through it, and Esc ends it. "Show the quick tour" now o
 Whether you finished or skipped each tour is kept on this device and, when you are signed in, with your account, so it
 is not offered again on another device; it is in "Download all my data" (tour.json) and goes with "Delete my account".
 A device with no account is no longer offered the tour by itself; "Show the quick tour" still opens it. The new
-interface words are English with unsigned drafts in the other 14 languages.
+interface words are English with unsigned drafts in the other 14 languages. The tour's English was rewritten from the
+draft it arrived as, so that it says only what the studio does today: it does not offer Suggest mode (switched off),
+and it names the Covenant, Split, Style's own controls and the "Export a backup" link where they really are.
 
 ## 2026-12-12 — New: dictate on this device, with an open speech model
 

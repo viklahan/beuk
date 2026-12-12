@@ -12,7 +12,7 @@ import {
   shouldOfferLoginTour,
   writeLocalTourStatus,
 } from '../src/tour/state';
-import { IMPORT_TRACK_STOPS, LOGIN_TRACK_STOPS } from '../src/tour/tracks';
+import { IMPORT_TRACK_STOPS, LOGIN_TRACK_STOPS, stopsForTrack } from '../src/tour/tracks';
 import type { AccountTourInfo } from '../src/cloud/cloud';
 import en from '../src/generated/packs/en.json';
 import fr from '../src/generated/packs/fr.json';
@@ -191,7 +191,7 @@ describe('Beuk Studio Optional Guided Tour — Hybrid Invite & Live Spotlight UI
 
     expect(onEnsureTab).toHaveBeenCalledWith('type');
     expect(screen.getByText('03 / 07')).toBeTruthy();
-    expect(screen.getByText('Typography & optical kerning')).toBeTruthy();
+    expect(screen.getByText('Typography & kerning')).toBeTruthy();
 
     fireEvent.keyDown(document, { key: 'ArrowRight' });
     expect(onStep).toHaveBeenCalledWith(3);
@@ -230,6 +230,11 @@ describe('Beuk Studio Optional Guided Tour — Hybrid Invite & Live Spotlight UI
     );
 
     expect(screen.getByText('Choose a walkthrough')).toBeTruthy();
+    // the counts come from the tracks themselves, so the picker can't drift from the stops
+    expect(screen.getByText(`${stopsForTrack('login').length} stops`)).toBeTruthy();
+    expect(screen.getByText(`${stopsForTrack('import').length} stops`)).toBeTruthy();
+    expect(stopsForTrack('login').length).toBe(7);
+    expect(stopsForTrack('import').length).toBe(5);
     fireEvent.click(screen.getByRole('button', { name: /Post-Import Polish/i }));
     expect(onStartSpotlight).toHaveBeenCalledWith('import', true);
   });

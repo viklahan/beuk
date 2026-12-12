@@ -27134,9 +27134,21 @@ New in the port (Claude’s English and drafts, not Gemini’s). The toast when 
 - **ja** 日本語: `この端末での音声入力が止まりました。このブラウザでは音声モデルを実行できませんでした。少し待ってから、もう一度お試しください。`
 - **zh-Hans** 简体中文: `本地听写已停止：语音模型无法在此浏览器中运行。请稍后再试。`
 
-## 63. The guided tour: the welcome invites, the tour picker and the two spotlight walkthroughs (92 new keys, 2026-12-12) — unapproved
+## 63. The guided tour: the welcome invites, the tour picker and the two spotlight walkthroughs (92 new keys, 2026-12-12; English corrected for truth) — unapproved
 
-UNSIGNED drafts. The guided tour that replaces the quick tour in the studio: a welcome invite at a verified writer's first sign-in and after a first manuscript import, a picker behind "Show the quick tour", and a spotlight walkthrough of 7 or 5 stops. The English and the 14 drafts are Gemini's, as received in its drop, unchanged (only moved out of `next-strings.json` into their own source, `src/i18n/strings/guidedtour.json`). No native speaker has read them. The English makes claims about the studio that were checked against main on 2026-12-12 and are not all true (Suggest mode is switched off on main; the Outline has no pacing field; margins are not in the Style tab, among others): the PR that adds this section lists each one. The wording is V's to settle before any of it is approved. Numbered 63 after main's last (62, on-device dictation); it may renumber when another open PR lands first.
+UNSIGNED drafts. The guided tour that replaces the quick tour in the studio: a welcome invite at a verified writer's first sign-in and after a first manuscript import, a picker behind "Show the quick tour", and a spotlight walkthrough of 7 or 5 stops. Gemini wrote the English and the 14 drafts; they came in its drop (`next-strings.json`) and now have their own source, `src/i18n/strings/guidedtour.json`. No native speaker has read them. The wording is V's to settle before any of it is approved. Numbered 63 after main's last (62, on-device dictation); it may renumber when another open PR lands first.
+
+**The English was corrected from Gemini's for truth (2026-12-12).** Gemini's English made claims about the studio that main does not back. Each claim was checked against main's code, and 45 of the 92 keys were rewritten to say what main does. Their 14 drafts were drafted again with them, from each language's existing studio terms (Split, Style, Covenant, Workshop, Store-ready?, Open Print View, Export a backup, Show the quick tour, Hardcover, Kerning, Title spacing and the others), and they are UNSIGNED like the rest. The other 47 keys are Gemini's English and drafts, unchanged. What was corrected:
+
+- **Suggest mode is switched off on main** (its toolbar and selection-bar buttons are not drawn). Every mention is gone: the revision stop is now "Comments & Split" (a comment on a selected passage; Split's reference pane with comments, another chapter, the Covenant, or the chapter's outline and notebook), and the selection-bar tip names Bold, Italic, Link and Comment. "Non-destructive revision", "revise safely", "without breaking prose", and the claims about unaccepted suggestions in exports, the preview and backups are gone with it. Keys: `inv.loginLead`, `inv.row1Desc`, `inv.impRow1Title`, `inv.impRow1Desc`, `picker.loginDesc`, `login.revision.title`, `login.revision.body`, `login.revision.tip`, `import.polish.title`, `import.polish.body`, `import.polish.tip`, `import.preview.tip`, `import.publish.tip`.
+- **The Outline** tracks a status, a point of view, tags and a synopsis for each chapter, with scene cards, in Cards, List and Grid views; "pacing", "board or table view" and jumping to "that exact scene" are gone (a card opens its chapter). Keys: `inv.row3Desc`, `login.outline.body`, `login.outline.tip`.
+- **Margins** are set on the export screen, not in Style; Style has themes, not "templates"; its kerning control is "Kerning" (On/Off) and its heading control "Title spacing", so the Style copy no longer says "optical kerning", "heading tracking" or "margins". Keys: `inv.row2Desc`, `inv.impRow2Desc`, `login.style.title`, `login.style.body`, `login.style.tip`, `import.typeset.title`, `import.typeset.body`.
+- **The Import Report** reopens from the button under Import only until it is dismissed; "always" is gone. Key: `import.chapters.tip`.
+- **The `.beuk-backup.json` download** is "Export a backup" on the Saved pill at the top, not in Export; Export offers a whole-project archive. Keys: `import.publish.body`, `import.publish.tip`, `login.export.body`.
+- **Split and merge** work on chapters, not scenes, and "so pagination starts cleanly" is gone. Key: `import.chapters.body`.
+- **The import count** is the number of sections the import brought in, not "chapters ready to shape". Keys: `inv.importMetaNamed`, `inv.importMetaCount`.
+- **Names:** the Story Bible is the Covenant in the studio, Split View is Split, the print preview is the Hardcover device and Export's Open Print View (there are no "print spreads" in the preview), and the replay link is "Show the quick tour", under the sample story in the sidebar. Keys: `inv.row3Title`, `inv.row4Title`, `inv.row4Desc`, `inv.impRow3Desc`, `login.world.title`, `login.world.tip`, `login.export.title`, `login.export.tip`, `notNowTip`, `inv.loginMeta`, `import.preview.body`.
+- **Smaller claims:** the shelf save happens only for a book on the shelf (not "automatic cloud shelf sync"); "90-second" is gone; Not now means the invite is not offered again; the Workshop makes names, titles and prompts on the device; Zen has an optional picture and ambient sound you turn on; Paper and Candlelight are the studio's two looks (whether they leave book colours alone was not checked, so that claim is gone). Keys: `login.desk.body`, `inv.loginMeta`, `notNowTip`, `login.world.body`, `login.zen.body`, `login.zen.tip`, `import.typeset.tip`, `import.preview.body`.
 
 ### `next.tour.trackLogin`
 
@@ -27374,21 +27386,21 @@ UNSIGNED drafts. The guided tour that replaces the quick tour in the studio: a w
 
 ### `next.tour.notNowTip`
 
-- **en** (source, unapproved): Dismiss for now — replay anytime from the sidebar
-- **es** Español: `Cerrar por ahora — repítelo cuando quieras desde la barra lateral`
-- **fr** Français: `Ignorer pour l’instant — relancez-la depuis la barre latérale`
-- **de** Deutsch: `Vorerst schließen — jederzeit in der Seitenleiste startbar`
-- **it** Italiano: `Chiudi per ora — riproducilo dalla barra laterale`
-- **pt** Português: `Dispensar por enquanto — repita pela barra lateral`
-- **nl** Nederlands: `Nu overslaan — altijd opnieuw te starten via de zijbalk`
-- **pl** Polski: `Zamknij na razie — odtwórz później z paska bocznego`
-- **ru** Русский: `Скрыть пока — доступно в любой момент в боковой панели`
-- **tr** Türkçe: `Şimdilik kapat — kenar çubuğundan istediğin zaman aç`
-- **ar** العربية: `تجاهل الآن — أعد تشغيلها من الشريط الجانبي في أي وقت`
-- **hi** हिन्दी: `अभी छोड़ें — साइडबार से कभी भी दोबारा चलाएँ`
-- **mr** मराठी: `आत्ता वगळा — साइडबारमधून कधीही पुन्हा पहा`
-- **ja** 日本語: `今はスキップ — サイドバーからいつでも再開できます`
-- **zh-Hans** 简体中文: `暂时关闭 — 可随时在侧边栏重新播放`
+- **en** (source, unapproved): Not now — it won’t be offered again; “Show the quick tour” in the sidebar replays it
+- **es** Español: `Ahora no — no se volverá a ofrecer; «Ver la visita rápida» en la barra lateral la repite`
+- **fr** Français: `Pas maintenant — elle ne sera plus proposée ; « Revoir la visite rapide » dans la barre latérale la relance`
+- **de** Deutsch: `Nicht jetzt — er wird nicht noch einmal angeboten; „Kurzen Rundgang zeigen“ in der Seitenleiste startet ihn erneut`
+- **it** Italiano: `Non ora — non verrà più proposta; «Mostra la breve visita» nella barra laterale la ripete`
+- **pt** Português: `Agora não — não voltará a ser proposta; «Ver a visita rápida» na barra lateral repete-a`
+- **nl** Nederlands: `Niet nu — hij wordt niet opnieuw aangeboden; ‘Toon de korte rondleiding’ in de zijbalk start hem opnieuw`
+- **pl** Polski: `Nie teraz — nie zostanie zaproponowany ponownie; „Pokaż krótki przewodnik” na pasku bocznym uruchomi go znowu`
+- **ru** Русский: `Не сейчас — больше не будет предложено; «Показать краткий обзор» на боковой панели запустит его снова`
+- **tr** Türkçe: `Şimdi değil — bir daha önerilmez; kenar çubuğundaki “Kısa turu göster” onu yeniden başlatır`
+- **ar** العربية: `ليس الآن — لن تُعرض مرة أخرى؛ «اعرض الجولة السريعة» في الشريط الجانبي تعيدها`
+- **hi** हिन्दी: `अभी नहीं — यह दोबारा पेश नहीं किया जाएगा; साइडबार में “छोटा-सा टूर दिखाएँ” इसे फिर से चलाता है`
+- **mr** मराठी: `आत्ता नको — हे पुन्हा सुचवले जाणार नाही; साइडबारमधील “झटपट ओळख दाखवा” ते पुन्हा चालवते`
+- **ja** 日本語: `あとで — 今後は案内されません。サイドバーの「クイックツアーをもう一度見る」から再生できます`
+- **zh-Hans** 简体中文: `暂不 — 之后不会再提示；侧栏中的“再看一遍快速导览”可重新播放`
 
 ### `next.tour.live`
 
@@ -27482,39 +27494,39 @@ UNSIGNED drafts. The guided tour that replaces the quick tour in the studio: a w
 
 ### `next.tour.inv.loginMeta`
 
-- **en** (source, unapproved): Optional 90-second walkthrough · 7 stops · Replay anytime
-- **es** Español: `Recorrido opcional de 90 s · 7 paradas · Repetible cuando quieras`
-- **fr** Français: `Visite facultative de 90 s · 7 étapes · Rejouable à tout moment`
-- **de** Deutsch: `Optionaler 90-Sekunden-Rundgang · 7 Stationen · Jederzeit wiederholbar`
-- **it** Italiano: `Tour facoltativo di 90 s · 7 tappe · Riproducibile sempre`
-- **pt** Português: `Tour opcional de 90 s · 7 paradas · Repetível sempre`
-- **nl** Nederlands: `Optionele rondleiding van 90 sec · 7 stappen · Altijd herhaalbaar`
-- **pl** Polski: `Opcjonalny 90-sekundowy spacer · 7 kroków · Dostępny zawsze`
-- **ru** Русский: `Необязательный тур 90 сек · 7 шагов · Можно повторить всегда`
-- **tr** Türkçe: `İsteğe bağlı 90 sn tur · 7 durak · İstediğin zaman tekrar`
-- **ar** العربية: `جولة اختيارية لمدة 90 ثانية · 7 محطات · قابلة للإعادة دائماً`
-- **hi** हिन्दी: `वैकल्पिक 90-सेकंड टूर · 7 पड़ाव · कभी भी दोहराएँ`
-- **mr** मराठी: `ऐच्छिक ९०-सेकंद सहल · ७ टप्पे · कधीही पुन्हा पहा`
-- **ja** 日本語: `任意の90秒ツアー · 全7ステップ · いつでも再生可能`
-- **zh-Hans** 简体中文: `可选 90 秒导览 · 7 个站点 · 随时可重播`
+- **en** (source, unapproved): Optional · 7 stops · Replay it from the sidebar
+- **es** Español: `Opcional · 7 paradas · Repítela desde la barra lateral`
+- **fr** Français: `Facultative · 7 étapes · À revoir depuis la barre latérale`
+- **de** Deutsch: `Freiwillig · 7 Stationen · In der Seitenleiste wiederholbar`
+- **it** Italiano: `Facoltativa · 7 tappe · Ripetila dalla barra laterale`
+- **pt** Português: `Opcional · 7 paragens · Repita-a a partir da barra lateral`
+- **nl** Nederlands: `Optioneel · 7 stappen · Opnieuw te bekijken via de zijbalk`
+- **pl** Polski: `Opcjonalnie · 7 kroków · Powtórz go z paska bocznego`
+- **ru** Русский: `Необязательно · 7 шагов · Повторить можно с боковой панели`
+- **tr** Türkçe: `İsteğe bağlı · 7 durak · Kenar çubuğundan yeniden başlatın`
+- **ar** العربية: `اختيارية · 7 محطات · أعدها من الشريط الجانبي`
+- **hi** हिन्दी: `वैकल्पिक · 7 पड़ाव · साइडबार से दोबारा देखें`
+- **mr** मराठी: `ऐच्छिक · 7 टप्पे · साइडबारमधून पुन्हा पाहा`
+- **ja** 日本語: `任意 · 7ステップ · サイドバーから再生できます`
+- **zh-Hans** 简体中文: `可选 · 7 站 · 可从侧栏重新播放`
 
 ### `next.tour.inv.loginLead`
 
-- **en** (source, unapproved): Beuk brings writing, non-destructive revision, book typography, and store-ready publishing into one calm workspace. Would you like a quick live look around?
-- **es** Español: `Beuk reúne escritura, revisión no destructiva, tipografía editorial y publicación en un espacio sereno. ¿Quieres un breve paseo interactivo?`
-- **fr** Français: `Beuk réunit écriture, révision non destructive, typographie de livre et publication dans un espace apaisé. Souhaitez-vous faire un rapide tour guidé ?`
-- **de** Deutsch: `Beuk vereint Schreiben, zerstörungsfreies Lektorat, Buchtypografie und druckfertigen Export an einem ruhigen Ort. Möchten Sie einen kurzen Live-Rundgang?`
-- **it** Italiano: `Beuk unisce scrittura, revisione non distruttiva, tipografia editoriale e pubblicazione in un unico spazio sereno. Vuoi fare un breve giro dal vivo?`
-- **pt** Português: `O Beuk reúne escrita, revisão não destrutiva, tipografia editorial e publicação em um espaço calmo. Gostaria de fazer um breve passeio ao vivo?`
-- **nl** Nederlands: `Beuk brengt schrijven, niet-destructief redigeren, boektypografie en publiceren samen op één rustige plek. Zin in een korte live rondleiding?`
-- **pl** Polski: `Beuk łączy pisanie, niedestrukcyjną redakcję, typografię książkową i publikację w jednej spokojnej przestrzeni. Chcesz krótki podgląd na żywo?`
-- **ru** Русский: `Beuk объединяет письмо, бережную редактуру, книжную типографику и публикацию в одном спокойном пространстве. Показать всё вживую?`
-- **tr** Türkçe: `Beuk; yazma, tahribatsız düzenleme, kitap tipografisi ve yayıncılığı sakin bir alanda birleştirir. Kısa bir canlı tura çıkmak ister misin?`
-- **ar** العربية: `يجمع بويك الكتابة والمراجعة الآمنة وتنضيد الكتب والنشر الجاهز في مساحة هادئة واحدة. هل تود جولة سريعة ومباشرة؟`
-- **hi** हिन्दी: `Beuk लेखन, सुरक्षित संपादन, पुस्तक टाइपोग्राफी और प्रकाशन को एक शांत स्थान में लाता है। क्या आप छोटा-सा लाइव टूर देखना चाहेंगे?`
-- **mr** मराठी: `Beuk लेखन, सुरक्षित संपादन, पुस्तक टायपोग्राफी आणि प्रकाशन एका शांत जागेत एकत्र आणते. छोटी थेट सहल पाहायला आवडेल का?`
-- **ja** 日本語: `Beuk は執筆、非破壊の推敲、本格的な組版、出版用書き出しをひとつの静かな空間にまとめました。実際の画面を一緒に巡ってみませんか？`
-- **zh-Hans** 简体中文: `Beuk 将写作、无损修订、书籍排版与出版导出融于一处安静空间。要来一趟简短的实时导览吗？`
+- **en** (source, unapproved): Beuk brings writing, comments, book typography and store-ready exports into one calm workspace. Would you like a quick live look around?
+- **es** Español: `Beuk reúne la escritura, los comentarios, la tipografía de libro y las exportaciones listas para la tienda en un espacio sereno. ¿Quieres echar un vistazo rápido en vivo?`
+- **fr** Français: `Beuk réunit l’écriture, les commentaires, la typographie de livre et des exports prêts pour les boutiques dans un espace apaisé. Voulez-vous faire un rapide tour en direct ?`
+- **de** Deutsch: `Beuk vereint Schreiben, Kommentare, Buchtypografie und shopfertige Exporte an einem ruhigen Ort. Möchten Sie sich kurz live umsehen?`
+- **it** Italiano: `Beuk riunisce scrittura, commenti, tipografia editoriale ed esportazioni pronte per gli store in un unico spazio sereno. Vuoi fare un breve giro dal vivo?`
+- **pt** Português: `O Beuk reúne a escrita, os comentários, a tipografia de livro e exportações prontas para as lojas num espaço calmo. Quer dar uma vista de olhos rápida ao vivo?`
+- **nl** Nederlands: `Beuk brengt schrijven, opmerkingen, boektypografie en winkelklare exports samen op één rustige plek. Zin in een korte live rondleiding?`
+- **pl** Polski: `Beuk łączy pisanie, komentarze, typografię książkową i eksport gotowy dla sklepów w jednej spokojnej przestrzeni. Chcesz szybko rozejrzeć się na żywo?`
+- **ru** Русский: `Beuk объединяет письмо, комментарии, книжную типографику и экспорт, готовый для магазинов, в одном спокойном пространстве. Хотите быстро осмотреться вживую?`
+- **tr** Türkçe: `Beuk; yazmayı, yorumları, kitap tipografisini ve mağazaya hazır dışa aktarımları sakin bir alanda birleştirir. Kısa bir canlı tura ne dersiniz?`
+- **ar** العربية: `يجمع بويك الكتابة والتعليقات وتنضيد الكتب والتصدير الجاهز للمتاجر في مساحة هادئة واحدة. هل تود جولة سريعة ومباشرة؟`
+- **hi** हिन्दी: `Beuk लेखन, टिप्पणियाँ, पुस्तक टाइपोग्राफी और स्टोर के लिए तैयार एक्सपोर्ट को एक शांत जगह में लाता है। क्या आप एक छोटा-सा लाइव टूर देखना चाहेंगे?`
+- **mr** मराठी: `Beuk लेखन, टिपा, पुस्तक टायपोग्राफी आणि स्टोअरसाठी तयार एक्सपोर्ट एका शांत जागेत एकत्र आणते. छोटी थेट ओळख पाहायला आवडेल का?`
+- **ja** 日本語: `Beuk は執筆、コメント、本の組版、ストア向けの書き出しをひとつの静かな空間にまとめています。実際の画面をさっと見て回りませんか？`
+- **zh-Hans** 简体中文: `Beuk 将写作、批注、书籍排版与可上架的导出融于一处安静空间。要来一趟简短的实时导览吗？`
 
 ### `next.tour.inv.importKicker`
 
@@ -27554,39 +27566,39 @@ UNSIGNED drafts. The guided tour that replaces the quick tour in the studio: a w
 
 ### `next.tour.inv.importMetaNamed`
 
-- **en** (source, unapproved): {title} · {n} chapters ready to shape · 5-stop guide
-- **es** Español: `{title} · {n} capítulos listos · Guía de 5 paradas`
-- **fr** Français: `{title} · {n} chapitres prêts · Guide en 5 étapes`
-- **de** Deutsch: `{title} · {n} Kapitel bereit · 5-Stationen-Führung`
-- **it** Italiano: `{title} · {n} capitoli pronti · Guida in 5 tappe`
-- **pt** Português: `{title} · {n} capítulos prontos · Guia de 5 paradas`
-- **nl** Nederlands: `{title} · {n} hoofdstukken klaar · Gids van 5 stappen`
-- **pl** Polski: `{title} · {n} rozdziałów gotowych · Przewodnik w 5 krokach`
-- **ru** Русский: `{title} · {n} глав готово · Гид из 5 шагов`
-- **tr** Türkçe: `{title} · {n} bölüm hazır · 5 duraklı rehber`
-- **ar** العربية: `{title} · {n} فصول جاهزة للتشكيل · دليل من 5 محطات`
-- **hi** हिन्दी: `{title} · {n} अध्याय तैयार · 5-पड़ाव गाइड`
-- **mr** मराठी: `{title} · {n} प्रकरणे तयार · ५ टप्प्यांची मार्गदर्शिका`
-- **ja** 日本語: `{title} · {n}章を整形可能 · 全5ステップ`
-- **zh-Hans** 简体中文: `{title} · {n} 章待打磨 · 5 站指引`
+- **en** (source, unapproved): {title} · sections: {n} · 5-stop guide
+- **es** Español: `{title} · secciones: {n} · guía de 5 paradas`
+- **fr** Français: `{title} · sections : {n} · guide en 5 étapes`
+- **de** Deutsch: `{title} · Abschnitte: {n} · Rundgang in 5 Stationen`
+- **it** Italiano: `{title} · sezioni: {n} · guida in 5 tappe`
+- **pt** Português: `{title} · secções: {n} · guia de 5 paragens`
+- **nl** Nederlands: `{title} · secties: {n} · gids in 5 stappen`
+- **pl** Polski: `{title} · sekcje: {n} · przewodnik w 5 krokach`
+- **ru** Русский: `{title} · разделов: {n} · обзор из 5 шагов`
+- **tr** Türkçe: `{title} · bölüm sayısı: {n} · 5 duraklı rehber`
+- **ar** العربية: `{title} · الأقسام: {n} · دليل من 5 محطات`
+- **hi** हिन्दी: `{title} · खंड: {n} · 5 पड़ावों की गाइड`
+- **mr** मराठी: `{title} · विभाग: {n} · 5 टप्प्यांची ओळख`
+- **ja** 日本語: `{title} · セクション数: {n} · 5ステップのガイド`
+- **zh-Hans** 简体中文: `{title} · 章节数：{n} · 5 站导览`
 
 ### `next.tour.inv.importMetaCount`
 
-- **en** (source, unapproved): {n} chapters ready to shape · 5-stop guide
-- **es** Español: `{n} capítulos listos para dar forma · Guía de 5 paradas`
-- **fr** Français: `{n} chapitres prêts à mettre en forme · Guide en 5 étapes`
-- **de** Deutsch: `{n} Kapitel bereit zum Gestalten · 5-Stationen-Führung`
-- **it** Italiano: `{n} capitoli pronti da rifinire · Guida in 5 tappe`
-- **pt** Português: `{n} capítulos prontos para lapidar · Guia de 5 paradas`
-- **nl** Nederlands: `{n} hoofdstukken klaar om te vormen · Gids van 5 stappen`
-- **pl** Polski: `{n} rozdziałów gotowych do pracy · Przewodnik w 5 krokach`
-- **ru** Русский: `{n} глав готово к работе · Гид из 5 шагов`
-- **tr** Türkçe: `{n} bölüm şekillendirilmeye hazır · 5 duraklı rehber`
-- **ar** العربية: `{n} فصول جاهزة للتشكيل · دليل من 5 محطات`
-- **hi** हिन्दी: `{n} अध्याय सँवारने के लिए तैयार · 5-पड़ाव गाइड`
-- **mr** मराठी: `{n} प्रकरणे घडविण्यासाठी तयार · ५ टप्प्यांची मार्गदर्शिका`
-- **ja** 日本語: `{n}章を整形可能 · 全5ステップのガイド`
-- **zh-Hans** 简体中文: `{n} 章已就绪 · 5 站指引`
+- **en** (source, unapproved): Sections: {n} · 5-stop guide
+- **es** Español: `Secciones: {n} · guía de 5 paradas`
+- **fr** Français: `Sections : {n} · guide en 5 étapes`
+- **de** Deutsch: `Abschnitte: {n} · Rundgang in 5 Stationen`
+- **it** Italiano: `Sezioni: {n} · guida in 5 tappe`
+- **pt** Português: `Secções: {n} · guia de 5 paragens`
+- **nl** Nederlands: `Secties: {n} · gids in 5 stappen`
+- **pl** Polski: `Sekcje: {n} · przewodnik w 5 krokach`
+- **ru** Русский: `Разделов: {n} · обзор из 5 шагов`
+- **tr** Türkçe: `Bölüm sayısı: {n} · 5 duraklı rehber`
+- **ar** العربية: `الأقسام: {n} · دليل من 5 محطات`
+- **hi** हिन्दी: `खंड: {n} · 5 पड़ावों की गाइड`
+- **mr** मराठी: `विभाग: {n} · 5 टप्प्यांची ओळख`
+- **ja** 日本語: `セクション数: {n} · 5ステップのガイド`
+- **zh-Hans** 简体中文: `章节数：{n} · 5 站导览`
 
 ### `next.tour.inv.importLead`
 
@@ -27626,21 +27638,21 @@ UNSIGNED drafts. The guided tour that replaces the quick tour in the studio: a w
 
 ### `next.tour.inv.row1Desc`
 
-- **en** (source, unapproved): Draft chapters with Suggest mode, inline comments, and side-by-side Split View.
-- **es** Español: `Redacta con modo Sugerencias, comentarios en línea y Vista dividida.`
-- **fr** Français: `Rédigez avec le mode Suggestions, les commentaires en ligne et la Vue scindée.`
-- **de** Deutsch: `Vorschlagsmodus, Inline-Kommentare und geteilte Referenzansicht.`
-- **it** Italiano: `Modalità Suggerimenti, commenti in linea e Vista divisa fianco a fianco.`
-- **pt** Português: `Modo Sugestões, comentários inline e Visualização dividida lado a lado.`
-- **nl** Nederlands: `Suggestiemodus, inline opmerkingen en Gesplitste weergave naast elkaar.`
-- **pl** Polski: `Tryb Sugestii, komentarze na marginesie i Widok podzielony.`
-- **ru** Русский: `Режим предложений, комментарии и разделённый экран рядом с текстом.`
-- **tr** Türkçe: `Öneri modu, satır içi yorumlar ve yan yana Bölünmüş Görünüm.`
-- **ar** العربية: `وضع الاقتراحات والتعليقات المضمنة والعرض المقسوم جنباً إلى جنب.`
-- **hi** हिन्दी: `सुझाव मोड, इनलाइन टिप्पणियाँ और साथ-साथ स्प्लिट व्यू।`
-- **mr** मराठी: `सुचवा मोड, इनलाइन टिप्पण्या आणि बाजूला स्प्लिट व्ह्यू.`
-- **ja** 日本語: `提案モード、インラインコメント、並べて見られる分割ビュー。`
-- **zh-Hans** 简体中文: `支持建议模式、行内批注以及左右对照分屏视图。`
+- **en** (source, unapproved): Draft chapters, leave inline comments, and open Split to keep a reference beside the page.
+- **es** Español: `Redacta capítulos, deja comentarios en el texto y abre Dividir para tener una referencia junto a la página.`
+- **fr** Français: `Rédigez vos chapitres, laissez des commentaires dans le texte et ouvrez Scinder pour garder une référence à côté de la page.`
+- **de** Deutsch: `Kapitel entwerfen, Kommentare im Text hinterlassen und mit Teilen eine Referenz neben die Seite holen.`
+- **it** Italiano: `Scrivi i capitoli, lascia commenti nel testo e apri Dividi per tenere un riferimento accanto alla pagina.`
+- **pt** Português: `Escreva capítulos, deixe comentários no texto e abra Dividir para ter uma referência ao lado da página.`
+- **nl** Nederlands: `Schrijf hoofdstukken, laat opmerkingen in de tekst achter en open Splitsen om een referentie naast de pagina te houden.`
+- **pl** Polski: `Pisz rozdziały, zostawiaj komentarze w tekście i otwórz Podziel, by mieć odniesienie obok strony.`
+- **ru** Русский: `Пишите главы, оставляйте комментарии в тексте и откройте «Разделить», чтобы держать справку рядом со страницей.`
+- **tr** Türkçe: `Bölümler yazın, metne yorum bırakın ve sayfanın yanında bir başvuru tutmak için Böl’ü açın.`
+- **ar** العربية: `اكتب الفصول، واترك تعليقات داخل النص، وافتح «تقسيم» لتبقي مرجعاً بجانب الصفحة.`
+- **hi** हिन्दी: `अध्याय लिखें, पाठ में टिप्पणियाँ छोड़ें, और पेज के पास संदर्भ रखने के लिए “विभाजित” खोलें।`
+- **mr** मराठी: `प्रकरणे लिहा, मजकुरात टिपा ठेवा आणि पानाशेजारी संदर्भ ठेवण्यासाठी “विभागणी” उघडा.`
+- **ja** 日本語: `章を書き、本文にコメントを残し、「分割」でページの横に参照を開けます。`
+- **zh-Hans** 简体中文: `撰写章节、在正文中留下批注，并打开“分屏”在页面旁放一份参考。`
 
 ### `next.tour.inv.row2Title`
 
@@ -27662,129 +27674,129 @@ UNSIGNED drafts. The guided tour that replaces the quick tour in the studio: a w
 
 ### `next.tour.inv.row2Desc`
 
-- **en** (source, unapproved): Shape templates, optical kerning, drop caps, and print margins live.
-- **es** Español: `Personaliza plantillas, kerning óptico, capitulares y márgenes al instante.`
-- **fr** Français: `Modèles éditoriaux, crénage optique, lettrines et marges en direct.`
-- **de** Deutsch: `Buchvorlagen, optisches Kerning, Initialen und Seitenränder live anpassen.`
-- **it** Italiano: `Modelli di libro, kerning ottico, capolettera e margini in tempo reale.`
-- **pt** Português: `Modelos editoriais, kerning óptico, capitulares e margens ao vivo.`
-- **nl** Nederlands: `Boeksjablonen, optische kerning, initialen en marges live verfijnen.`
-- **pl** Polski: `Szablony książkowe, kerning optyczny, inicjały i marginesy na żywo.`
-- **ru** Русский: `Шаблоны книг, оптический кернинг, буквицы и поля в реальном времени.`
-- **tr** Türkçe: `Kitap şablonları, optik kerning, büyük baş harfler ve kenar boşlukları.`
-- **ar** العربية: `قوالب الكتب، التقنين البصري، الحروف الاستهلالية والهوامش مباشرة.`
-- **hi** हिन्दी: `पुस्तक टेम्पलेट, ऑप्टिकल कर्निंग, ड्रॉप कैप और मार्जिन लाइव बदलें।`
-- **mr** मराठी: `पुस्तक साचे, ऑप्टिकल कर्निंग, ड्रॉप कॅप आणि समास थेट बदला.`
-- **ja** 日本語: `テンプレート、光学カーニング、ドロップキャップ、余白をリアルタイム調整。`
-- **zh-Hans** 简体中文: `实时切换模板、光学字距、首字下沉与印刷页边距。`
+- **en** (source, unapproved): Themes, fonts, kerning, drop caps and ornaments, live in the preview.
+- **es** Español: `Temas, fuentes, interletraje de pares, capitulares y ornamentos, en vivo en la vista previa.`
+- **fr** Français: `Thèmes, polices, crénage, lettrines et ornements, en direct dans l’aperçu.`
+- **de** Deutsch: `Themes, Schriften, Unterschneidung, Initialen und Ornamente, live in der Vorschau.`
+- **it** Italiano: `Temi, font, crenatura, capilettera e ornamenti, dal vivo nell’anteprima.`
+- **pt** Português: `Temas, tipos de letra, ajuste de pares, capitulares e ornamentos, ao vivo na pré-visualização.`
+- **nl** Nederlands: `Thema’s, lettertypen, spatiëring per letterpaar, initialen en ornamenten, live in het voorbeeld.`
+- **pl** Polski: `Motywy, fonty, podcinanie par liter, inicjały i ozdobniki, na żywo w podglądzie.`
+- **ru** Русский: `Темы, шрифты, кернинг, буквицы и орнаменты — сразу в предпросмотре.`
+- **tr** Türkçe: `Temalar, yazı tipleri, harf çifti aralığı, süslü baş harfler ve süslemeler, önizlemede canlı.`
+- **ar** العربية: `سمات وخطوط وضبط لأزواج الأحرف وحروف استهلالية وزخارف، مباشرة في المعاينة.`
+- **hi** हिन्दी: `थीम, फ़ॉन्ट, अक्षर-युग्म दूरी, ड्रॉप कैप और सजावट, प्रीव्यू में लाइव।`
+- **mr** मराठी: `थीम, फॉन्ट, अक्षर-जोडी अंतर, ड्रॉप कॅप आणि अलंकार, प्रीव्ह्यूमध्ये थेट.`
+- **ja** 日本語: `テーマ、フォント、カーニング、ドロップキャップ、飾り罫をプレビューですぐ確認。`
+- **zh-Hans** 简体中文: `主题、字体、字偶间距、首字下沉与装饰，在预览中实时呈现。`
 
 ### `next.tour.inv.row3Title`
 
-- **en** (source, unapproved): Outline & Story Bible
-- **es** Español: `Esquema y Biblia de historia`
-- **fr** Français: `Plan et Bible d’histoire`
-- **de** Deutsch: `Gliederung & Story-Bibel`
-- **it** Italiano: `Scaletta e Bibbia della storia`
-- **pt** Português: `Estrutura e Bíblia da história`
-- **nl** Nederlands: `Structuur & Verhaalbijbel`
-- **pl** Polski: `Plan i Biblia opowieści`
-- **ru** Русский: `План и Библия мира`
-- **tr** Türkçe: `Taslak ve Hikâye İncili`
-- **ar** العربية: `المخطط وموسوعة القصة`
-- **hi** हिन्दी: `रूपरेखा और स्टोरी बाइबल`
-- **mr** मराठी: `आराखडा व स्टोरी बायबल`
-- **ja** 日本語: `アウトラインと設定資料`
-- **zh-Hans** 简体中文: `大纲与故事设定集`
+- **en** (source, unapproved): Outline & Covenant
+- **es** Español: `Esquema y Pacto`
+- **fr** Français: `Plan et Pacte`
+- **de** Deutsch: `Gliederung & Pakt`
+- **it** Italiano: `Scaletta e Patto`
+- **pt** Português: `Esquema e Pacto`
+- **nl** Nederlands: `Opzet & Verbond`
+- **pl** Polski: `Konspekt i Przymierze`
+- **ru** Русский: `План и Завет`
+- **tr** Türkçe: `Taslak planı ve Ahit`
+- **ar** العربية: `المخطط والميثاق`
+- **hi** हिन्दी: `रूपरेखा और अनुबंध`
+- **mr** मराठी: `आराखडा आणि करार`
+- **ja** 日本語: `アウトラインと盟約`
+- **zh-Hans** 简体中文: `大纲与盟约`
 
 ### `next.tour.inv.row3Desc`
 
-- **en** (source, unapproved): Organize scene cards, track Covenant continuity, and spark details in Workshop.
-- **es** Español: `Organiza fichas de escena, cuida la continuidad en Covenant y usa Taller.`
-- **fr** Français: `Fiches de scènes, cohérence dans Covenant et outils hors ligne dans Atelier.`
-- **de** Deutsch: `Szenenkarten ordnen, Covenant-Kontinuität pflegen und Werkstatt nutzen.`
-- **it** Italiano: `Schede scena, continuità in Covenant e strumenti offline nel Laboratorio.`
-- **pt** Português: `Cartões de cena, continuidade no Covenant e Oficina offline.`
-- **nl** Nederlands: `Scènekaarten ordenen, Covenant-continuïteit bijhouden en Werkplaats gebruiken.`
-- **pl** Polski: `Karty scen, spójność w Covenant i offline’owy Warsztat.`
-- **ru** Русский: `Карточки сцен, хронология Covenant и офлайн-Мастерская.`
-- **tr** Türkçe: `Sahne kartları, Covenant tutarlılığı ve çevrimdışı Atölye.`
-- **ar** العربية: `بطاقات المشاهد، استمرارية Covenant، وورشة العمل دون اتصال.`
-- **hi** हिन्दी: `दृश्य कार्ड सजाएँ, Covenant निरंतरता रखें और ऑफ़लाइन वर्कशॉप उपयोग करें।`
-- **mr** मराठी: `प्रसंग कार्ड्स, Covenant सातत्य आणि ऑफलाइन वर्कशॉप.`
-- **ja** 日本語: `シーンカード管理、Covenantの整合性管理、オフラインの工房。`
-- **zh-Hans** 简体中文: `管理场景卡片、用 Covenant 保持连贯，并在工坊汲取灵感。`
+- **en** (source, unapproved): Give chapters a status, a point of view and a synopsis, keep people and places in the Covenant, and find names in the Workshop.
+- **es** Español: `Da a los capítulos un estado, un punto de vista y una sinopsis, guarda personajes y lugares en el Pacto y busca nombres en el Taller.`
+- **fr** Français: `Donnez aux chapitres un statut, un point de vue et un synopsis, gardez personnages et lieux dans le Pacte et trouvez des noms dans l’Atelier.`
+- **de** Deutsch: `Kapiteln einen Status, eine Erzählperspektive und eine Synopse geben, Figuren und Orte im Pakt festhalten und Namen in der Werkstatt finden.`
+- **it** Italiano: `Dai ai capitoli uno stato, un punto di vista e una sinossi, tieni personaggi e luoghi nel Patto e trova nomi nella Bottega.`
+- **pt** Português: `Dê aos capítulos um estado, um ponto de vista e uma sinopse, guarde personagens e lugares no Pacto e encontre nomes na Oficina.`
+- **nl** Nederlands: `Geef hoofdstukken een status, een vertelperspectief en een synopsis, bewaar personages en plaatsen in het Verbond en vind namen in de Werkplaats.`
+- **pl** Polski: `Nadaj rozdziałom status, punkt widzenia i streszczenie, trzymaj postacie i miejsca w Przymierzu, a imiona znajdź w Warsztacie.`
+- **ru** Русский: `Задайте главам статус, точку зрения и синопсис, храните героев и места в Завете, а имена ищите в Мастерской.`
+- **tr** Türkçe: `Bölümlere bir durum, bir bakış açısı ve bir özet verin, karakterleri ve yerleri Ahit’te tutun, isimleri Atölye’de bulun.`
+- **ar** العربية: `امنح الفصول حالةً ووجهة نظر وملخصاً، واحفظ الشخصيات والأماكن في الميثاق، واعثر على الأسماء في الورشة.`
+- **hi** हिन्दी: `अध्यायों को स्थिति, दृष्टिकोण और सारांश दें, पात्रों और जगहों को अनुबंध में रखें, और कार्यशाला में नाम खोजें।`
+- **mr** मराठी: `प्रकरणांना स्थिती, दृष्टिकोन आणि सारांश द्या, पात्रे व ठिकाणे करारात ठेवा आणि कार्यशाळेत नावे शोधा.`
+- **ja** 日本語: `章にステータス・視点・あらすじを付け、人物や場所は盟約に、名前探しは工房で。`
+- **zh-Hans** 简体中文: `为章节设定状态、视角与梗概，把人物和地点记在盟约里，并在工坊中寻找名字。`
 
 ### `next.tour.inv.row4Title`
 
-- **en** (source, unapproved): Preview & publish anywhere
-- **es** Español: `Previsualiza y publica`
-- **fr** Français: `Prévisualiser et publier`
-- **de** Deutsch: `Vorschau & Veröffentlichung`
-- **it** Italiano: `Anteprima e pubblicazione`
-- **pt** Português: `Prévia e publicação`
-- **nl** Nederlands: `Voorbeeld & publicatie`
-- **pl** Polski: `Podgląd i publikacja`
-- **ru** Русский: `Просмотр и публикация`
-- **tr** Türkçe: `Önizle ve her yerde yayımla`
-- **ar** العربية: `معاينة ونشر في كل مكان`
-- **hi** हिन्दी: `पूर्वावलोकन व प्रकाशन`
-- **mr** मराठी: `पूर्वावलोकन व प्रकाशन`
-- **ja** 日本語: `プレビューと各種書き出し`
-- **zh-Hans** 简体中文: `实时预览与多端出版`
+- **en** (source, unapproved): Preview & export
+- **es** Español: `Vista previa y exportación`
+- **fr** Français: `Aperçu et export`
+- **de** Deutsch: `Vorschau & Export`
+- **it** Italiano: `Anteprima ed esportazione`
+- **pt** Português: `Pré-visualização e exportação`
+- **nl** Nederlands: `Voorbeeld & export`
+- **pl** Polski: `Podgląd i eksport`
+- **ru** Русский: `Предпросмотр и экспорт`
+- **tr** Türkçe: `Önizleme ve dışa aktarma`
+- **ar** العربية: `المعاينة والتصدير`
+- **hi** हिन्दी: `प्रीव्यू और एक्सपोर्ट`
+- **mr** मराठी: `प्रीव्ह्यू आणि एक्सपोर्ट`
+- **ja** 日本語: `プレビューと書き出し`
+- **zh-Hans** 简体中文: `预览与导出`
 
 ### `next.tour.inv.row4Desc`
 
-- **en** (source, unapproved): Inspect e-reader and print spreads, then export EPUB, Print PDF, or DOCX.
-- **es** Español: `Revisa vistas de lector electrónico e impresión y exporta EPUB, PDF o DOCX.`
-- **fr** Français: `Vérifiez liseuse et doubles pages imprimées, puis exportez EPUB, PDF ou DOCX.`
-- **de** Deutsch: `E-Reader- und Druckseiten prüfen und als EPUB, PDF oder DOCX exportieren.`
-- **it** Italiano: `Verifica e-reader e pagine di stampa, poi esporta EPUB, PDF o DOCX.`
-- **pt** Português: `Veja páginas de e-reader e impressão e exporte EPUB, PDF ou DOCX.`
-- **nl** Nederlands: `Controleer e-reader en drukspreads en exporteer EPUB, PDF of DOCX.`
-- **pl** Polski: `Sprawdź czytnik i druk, a potem wyeksportuj EPUB, PDF lub DOCX.`
-- **ru** Русский: `Проверяйте ридер и печатные развороты, экспортируйте EPUB, PDF и DOCX.`
-- **tr** Türkçe: `E-okuyucu ve baskı sayfalarını incele; EPUB, PDF veya DOCX dışa aktar.`
-- **ar** العربية: `افحص القارئ الإلكتروني وصفحات الطباعة ثم صدّر EPUB أو PDF أو DOCX.`
-- **hi** हिन्दी: `ई-रीडर व प्रिंट पृष्ठ जाँचें, फिर EPUB, PDF या DOCX निर्यात करें।`
-- **mr** मराठी: `ई-रीडर व छपाई पाने तपासा आणि EPUB, PDF किंवा DOCX निर्यात करा.`
-- **ja** 日本語: `電子書籍と印刷見開きを確認し、EPUB・PDF・DOCXへ出力。`
-- **zh-Hans** 简体中文: `检查电子阅读器与印刷跨页，一键导出 EPUB、PDF 或 DOCX。`
+- **en** (source, unapproved): Check the book on an e-reader or as a hardcover, then export EPUB, a print-ready PDF or Word.
+- **es** Español: `Revisa el libro en un lector electrónico o en tapa dura y exporta EPUB, un PDF listo para imprimir o Word.`
+- **fr** Français: `Vérifiez le livre sur une liseuse ou en relié, puis exportez un EPUB, un PDF prêt à imprimer ou un fichier Word.`
+- **de** Deutsch: `Das Buch auf einem E-Reader oder als Hardcover prüfen, dann EPUB, ein druckfertiges PDF oder Word exportieren.`
+- **it** Italiano: `Controlla il libro su un e-reader o in copertina rigida, poi esporta EPUB, un PDF pronto per la stampa o Word.`
+- **pt** Português: `Veja o livro num leitor digital ou em capa dura e exporte EPUB, um PDF pronto para impressão ou Word.`
+- **nl** Nederlands: `Bekijk het boek op een e-reader of als gebonden boek en exporteer EPUB, een drukklare pdf of Word.`
+- **pl** Polski: `Sprawdź książkę na czytniku albo w twardej oprawie, a potem eksportuj EPUB, PDF gotowy do druku lub Word.`
+- **ru** Русский: `Проверьте книгу на ридере или в твёрдом переплёте, затем экспортируйте EPUB, PDF, готовый к печати, или Word.`
+- **tr** Türkçe: `Kitabı bir e-okuyucuda ya da sert kapak olarak kontrol edin, sonra EPUB, baskıya hazır PDF veya Word olarak dışa aktarın.`
+- **ar** العربية: `تفقّد الكتاب على قارئ إلكتروني أو بغلاف مقوّى، ثم صدّره EPUB أو PDF جاهزاً للطباعة أو Word.`
+- **hi** हिन्दी: `किताब को ई-रीडर पर या हार्डकवर के रूप में देखें, फिर EPUB, प्रिंट के लिए तैयार PDF या Word एक्सपोर्ट करें।`
+- **mr** मराठी: `पुस्तक ई-रीडरवर किंवा हार्डकव्हर म्हणून पाहा, मग EPUB, प्रिंटसाठी तयार PDF किंवा Word एक्सपोर्ट करा.`
+- **ja** 日本語: `電子書籍リーダーやハードカバーで本を確認し、EPUB・印刷用PDF・Word に書き出せます。`
+- **zh-Hans** 简体中文: `在电子阅读器或精装本视图中检查书稿，然后导出 EPUB、可印刷 PDF 或 Word。`
 
 ### `next.tour.inv.impRow1Title`
 
-- **en** (source, unapproved): Organize & revise safely
-- **es** Español: `Ordena y revisa sin riesgo`
-- **fr** Français: `Organiser et réviser sans risque`
-- **de** Deutsch: `Ordnen & sicher überarbeiten`
-- **it** Italiano: `Ordina e revisiona senza rischi`
-- **pt** Português: `Organize e revise sem risco`
-- **nl** Nederlands: `Orden & redigeer veilig`
-- **pl** Polski: `Uporządkuj i popraw bezpiecznie`
-- **ru** Русский: `Структура и безопасная правка`
-- **tr** Türkçe: `Güvenle düzenle ve sırala`
-- **ar** العربية: `نظّم وراجع بأمان`
-- **hi** हिन्दी: `सुरक्षित रूप से सजाएँ व सुधारें`
-- **mr** मराठी: `सुरक्षितपणे मांडणी व सुधारणा`
-- **ja** 日本語: `構成の整理と安全な推敲`
-- **zh-Hans** 简体中文: `安全整理与润色`
+- **en** (source, unapproved): Organize & comment
+- **es** Español: `Ordena y comenta`
+- **fr** Français: `Organiser et commenter`
+- **de** Deutsch: `Ordnen & kommentieren`
+- **it** Italiano: `Ordina e commenta`
+- **pt** Português: `Organize e comente`
+- **nl** Nederlands: `Ordenen & opmerkingen`
+- **pl** Polski: `Uporządkuj i komentuj`
+- **ru** Русский: `Порядок и комментарии`
+- **tr** Türkçe: `Düzenle ve yorum yap`
+- **ar** العربية: `نظّم وعلّق`
+- **hi** हिन्दी: `व्यवस्थित करें और टिप्पणी दें`
+- **mr** मराठी: `मांडणी आणि टिपा`
+- **ja** 日本語: `整理とコメント`
+- **zh-Hans** 简体中文: `整理与批注`
 
 ### `next.tour.inv.impRow1Desc`
 
-- **en** (source, unapproved): Tidy chapters and use Suggest mode without altering exported prose until accepted.
-- **es** Español: `Ajusta capítulos y sugiere cambios sin alterar la prosa exportada hasta aceptarlos.`
-- **fr** Français: `Structurez vos chapitres et suggérez des retouches sans altérer les exports avant validation.`
-- **de** Deutsch: `Kapitel strukturieren und Änderungen vorschlagen, ohne den Export vorab zu ändern.`
-- **it** Italiano: `Sistema i capitoli e proponi modifiche senza toccare gli export prima di accettarle.`
-- **pt** Português: `Ajuste capítulos e sugira edições sem alterar exportações antes de aceitar.`
-- **nl** Nederlands: `Stel hoofdstukken bij en stel wijzigingen voor zonder exports vooraf aan te passen.`
-- **pl** Polski: `Ułóż rozdziały i proponuj zmiany bez wpływu na eksport do czasu akceptacji.`
-- **ru** Русский: `Упорядочьте главы и предлагайте правки без влияния на экспорт до принятия.`
-- **tr** Türkçe: `Bölümleri düzenle, kabul edene kadar çıktıyı bozmadan öneri ekle.`
-- **ar** العربية: `رتّب الفصول واقترح التعديلات دون التأثير على التصدير قبل القبول.`
-- **hi** हिन्दी: `अध्याय व्यवस्थित करें और स्वीकार करने से पहले निर्यात को बदले बिना सुझाव जोड़ें।`
-- **mr** मराठी: `प्रकरणे व्यवस्थित करा आणि स्वीकारेपर्यंत निर्यातीवर परिणाम न होता बदल सुचवा.`
-- **ja** 日本語: `章を並べ替え、承認するまで出力本文を変えずに修正案を残せます。`
-- **zh-Hans** 简体中文: `调整章节结构，用建议模式试改，接受前绝不污染导出正文。`
+- **en** (source, unapproved): Reorder, split or merge chapters, and leave inline comments as you read.
+- **es** Español: `Reordena, divide o une capítulos y deja comentarios en el texto mientras lees.`
+- **fr** Français: `Réordonnez, scindez ou fusionnez les chapitres, et laissez des commentaires dans le texte au fil de la lecture.`
+- **de** Deutsch: `Kapitel umsortieren, teilen oder zusammenführen und beim Lesen Kommentare im Text hinterlassen.`
+- **it** Italiano: `Riordina, dividi o unisci i capitoli e lascia commenti nel testo mentre leggi.`
+- **pt** Português: `Reordene, divida ou junte capítulos e deixe comentários no texto enquanto lê.`
+- **nl** Nederlands: `Herschik, splits of voeg hoofdstukken samen en laat tijdens het lezen opmerkingen in de tekst achter.`
+- **pl** Polski: `Zmieniaj kolejność, dziel lub scalaj rozdziały i zostawiaj komentarze w tekście podczas czytania.`
+- **ru** Русский: `Меняйте порядок глав, разделяйте и объединяйте их и оставляйте комментарии по ходу чтения.`
+- **tr** Türkçe: `Bölümleri yeniden sıralayın, bölün veya birleştirin; okurken metne yorum bırakın.`
+- **ar** العربية: `أعد ترتيب الفصول أو قسّمها أو ادمجها، واترك تعليقات داخل النص أثناء القراءة.`
+- **hi** हिन्दी: `अध्यायों का क्रम बदलें, उन्हें बाँटें या मिलाएँ, और पढ़ते हुए पाठ में टिप्पणियाँ छोड़ें।`
+- **mr** मराठी: `प्रकरणांचा क्रम बदला, त्यांचे भाग करा किंवा जोडा, आणि वाचताना मजकुरात टिपा ठेवा.`
+- **ja** 日本語: `章の並べ替え・分割・結合をして、読みながら本文にコメントを残せます。`
+- **zh-Hans** 简体中文: `调整章节顺序、拆分或合并章节，并在阅读时于正文中留下批注。`
 
 ### `next.tour.inv.impRow2Title`
 
@@ -27806,21 +27818,21 @@ UNSIGNED drafts. The guided tour that replaces the quick tour in the studio: a w
 
 ### `next.tour.inv.impRow2Desc`
 
-- **en** (source, unapproved): Pick a print template, tune optical kerning, and style headings in one pass.
-- **es** Español: `Elige plantilla, ajusta el kerning óptico y da estilo a los títulos en segundos.`
-- **fr** Français: `Choisissez un modèle, réglez le crénage optique et stylisez les titres d’un geste.`
-- **de** Deutsch: `Vorlage wählen, optisches Kerning verfeinern und Überschriften harmonisieren.`
-- **it** Italiano: `Scegli un modello, regola il kerning ottico e cura i titoli in un attimo.`
-- **pt** Português: `Escolha um modelo, ajuste o kerning óptico e refine títulos rapidamente.`
-- **nl** Nederlands: `Kies een sjabloon, stem optische kerning af en stijl koppen in één keer.`
-- **pl** Polski: `Wybierz szablon, dostrój kerning optyczny i dopracuj nagłówki.`
-- **ru** Русский: `Выберите шаблон, настройте кернинг и оформите заголовки за секунды.`
-- **tr** Türkçe: `Şablon seç, optik kerningi ayarla ve başlıkları tek seferde biçimlendir.`
-- **ar** العربية: `اختر قالباً، اضبط التقنين البصري، ونسّق العناوين بلمسة واحدة.`
-- **hi** हिन्दी: `प्रिंट टेम्पलेट चुनें, ऑप्टिकल कर्निंग सुधारें और शीर्षक सजाएँ।`
-- **mr** मराठी: `साचा निवडा, ऑप्टिकल कर्निंग समायोजित करा आणि शीर्षके सजवा.`
-- **ja** 日本語: `テンプレート適用、光学カーニング、見出しの整え方をひと目で。`
-- **zh-Hans** 简体中文: `选用书籍模板，微调光学字距与标题样式，一步到位。`
+- **en** (source, unapproved): Pick a theme, then set fonts, kerning and title spacing in Style.
+- **es** Español: `Elige un tema y ajusta en Estilo las fuentes, el interletraje de pares y el espaciado del título.`
+- **fr** Français: `Choisissez un thème, puis réglez dans Style les polices, le crénage et l’interlettrage du titre.`
+- **de** Deutsch: `Ein Theme wählen und dann unter Stil Schriften, Unterschneidung und die Laufweite des Titels einstellen.`
+- **it** Italiano: `Scegli un tema, poi imposta in Stile font, crenatura e spaziatura del titolo.`
+- **pt** Português: `Escolha um tema e defina em Estilo os tipos de letra, o ajuste de pares e o espaçamento do título.`
+- **nl** Nederlands: `Kies een thema en stel daarna onder Stijl lettertypen, spatiëring per letterpaar en titelspatiëring in.`
+- **pl** Polski: `Wybierz motyw, a potem w Stylu ustaw fonty, podcinanie par liter i rozstrzelenie tytułu.`
+- **ru** Русский: `Выберите тему, затем во вкладке «Стиль» настройте шрифты, кернинг и разрядку заголовка.`
+- **tr** Türkçe: `Bir tema seçin, sonra Stil’de yazı tiplerini, harf çifti aralığını ve başlık harf aralığını ayarlayın.`
+- **ar** العربية: `اختر سمة، ثم اضبط في «الأسلوب» الخطوط وضبط أزواج الأحرف وتباعد أحرف العنوان.`
+- **hi** हिन्दी: `एक थीम चुनें, फिर स्टाइल में फ़ॉन्ट, अक्षर-युग्म दूरी और शीर्षक के अक्षरों की दूरी सेट करें।`
+- **mr** मराठी: `एक थीम निवडा, मग शैलीमध्ये फॉन्ट, अक्षर-जोडी अंतर आणि शीर्षकातील अक्षरांमधील अंतर ठरवा.`
+- **ja** 日本語: `テーマを選び、スタイルでフォント、カーニング、タイトルの字間を整えます。`
+- **zh-Hans** 简体中文: `选择一个主题，然后在“样式”中设置字体、字偶间距和标题字距。`
 
 ### `next.tour.inv.impRow3Title`
 
@@ -27842,21 +27854,21 @@ UNSIGNED drafts. The guided tour that replaces the quick tour in the studio: a w
 
 ### `next.tour.inv.impRow3Desc`
 
-- **en** (source, unapproved): Check e-reader pages and print spreads before exporting for every store.
-- **es** Español: `Comprueba páginas digitales e impresas antes de exportar a cada tienda.`
-- **fr** Français: `Contrôlez pages numériques et imprimées avant l’export pour les librairies.`
-- **de** Deutsch: `E-Book- und Druckvorschau prüfen und sauber für alle Shops exportieren.`
-- **it** Italiano: `Esamina pagine digitali e di stampa prima di esportare per ogni store.`
-- **pt** Português: `Confira telas digitais e páginas impressas antes de publicar.`
-- **nl** Nederlands: `Inspecteer digitale en gedrukte pagina’s voordat je exporteert.`
-- **pl** Polski: `Obejrzyj strony cyfrowe i drukowane przed eksportem do księgarni.`
-- **ru** Русский: `Осмотрите электронные и печатные страницы перед отправкой в магазины.`
-- **tr** Türkçe: `Her mağaza için dışa aktarmadan önce dijital ve baskı sayfalarını gör.`
-- **ar** العربية: `تأكد من الصفحات الرقمية والمطبوعة قبل التصدير لكل المتاجر.`
-- **hi** हिन्दी: `हर स्टोर के लिए निर्यात से पहले डिजिटल व प्रिंट पृष्ठ देखें।`
-- **mr** मराठी: `प्रत्येक स्टोअरसाठी निर्यातीपूर्वी डिजिटल व छापील पाने पहा.`
-- **ja** 日本語: `各ストア向け出力の前に電子版・印刷版を確認できます。`
-- **zh-Hans** 简体中文: `在导出到各大书店前，先核对电子书与印刷页面。`
+- **en** (source, unapproved): Check e-reader pages and the hardcover, run Store-ready?, then export.
+- **es** Español: `Revisa las páginas en el lector y la tapa dura, pulsa «¿Listo para la tienda?» y exporta.`
+- **fr** Français: `Vérifiez les pages sur liseuse et la version reliée, lancez « Prêt pour la boutique ? », puis exportez.`
+- **de** Deutsch: `E-Reader-Seiten und das Hardcover prüfen, „Bereit für den Shop?“ ausführen, dann exportieren.`
+- **it** Italiano: `Controlla le pagine sull’e-reader e la copertina rigida, avvia «Pronto per lo store?», poi esporta.`
+- **pt** Português: `Veja as páginas no leitor digital e a capa dura, execute «Pronto para a loja?» e exporte.`
+- **nl** Nederlands: `Bekijk de e-readerpagina’s en het gebonden boek, start ‘Klaar voor de winkel?’ en exporteer.`
+- **pl** Polski: `Sprawdź strony na czytniku i twardą oprawę, uruchom „Gotowe dla sklepu?”, a potem eksportuj.`
+- **ru** Русский: `Проверьте страницы на ридере и твёрдый переплёт, запустите «Готово для магазина?», затем экспортируйте.`
+- **tr** Türkçe: `E-okuyucu sayfalarını ve sert kapağı kontrol edin, “Mağazaya hazır mı?”yı çalıştırın, sonra dışa aktarın.`
+- **ar** العربية: `تفقّد صفحات القارئ الإلكتروني والغلاف المقوّى، وشغّل «جاهز للمتجر؟»، ثم صدّر.`
+- **hi** हिन्दी: `ई-रीडर पेज और हार्डकवर देखें, “स्टोर के लिए तैयार?” चलाएँ, फिर एक्सपोर्ट करें।`
+- **mr** मराठी: `ई-रीडर पाने आणि हार्डकव्हर पाहा, “स्टोअरसाठी तयार?” चालवा, मग एक्सपोर्ट करा.`
+- **ja** 日本語: `電子書籍リーダーの画面とハードカバーを確認し、「ストア入稿OK？」を実行してから書き出します。`
+- **zh-Hans** 简体中文: `检查电子阅读器页面和精装本，运行“可以上架了吗？”，然后导出。`
 
 ### `next.tour.inv.startLogin`
 
@@ -28004,21 +28016,21 @@ UNSIGNED drafts. The guided tour that replaces the quick tour in the studio: a w
 
 ### `next.tour.picker.loginDesc`
 
-- **en** (source, unapproved): Full arc across Write, Suggest, Style, Outline, Bible, Zen, and Export.
-- **es** Español: `Recorrido completo por Escritura, Sugerencias, Estilo, Esquema, Biblia, Zen y Exportar.`
-- **fr** Français: `Parcours complet : Écriture, Suggestions, Style, Plan, Bible, Zen et Export.`
-- **de** Deutsch: `Vollständiger Weg durch Schreiben, Vorschläge, Stil, Gliederung, Bibel, Zen und Export.`
-- **it** Italiano: `Percorso completo: Scrittura, Suggerimenti, Stile, Scaletta, Bibbia, Zen ed Export.`
-- **pt** Português: `Percurso completo: Escrita, Sugestões, Estilo, Estrutura, Bíblia, Zen e Exportar.`
-- **nl** Nederlands: `Volledige ronde langs Schrijven, Suggesties, Stijl, Structuur, Bijbel, Zen en Export.`
-- **pl** Polski: `Pełna trasa: Pisanie, Sugestie, Styl, Plan, Biblia, Zen i Eksport.`
-- **ru** Русский: `Полный обзор: Письмо, Правки, Стиль, План, Библия, Дзен и Экспорт.`
-- **tr** Türkçe: `Yaz, Öner, Stil, Taslak, İncil, Zen ve Dışa Aktar tam turu.`
-- **ar** العربية: `جولة شاملة: الكتابة، الاقتراحات، الأسلوب، المخطط، الموسوعة، زِن والتصدير.`
-- **hi** हिन्दी: `लेखन, सुझाव, शैली, रूपरेखा, बाइबल, ज़ेन और निर्यात का पूरा सफ़र।`
-- **mr** मराठी: `लेखन, सुचवा, शैली, आराखडा, बायबल, झेन आणि निर्यातीची संपूर्ण सफर.`
-- **ja** 日本語: `執筆・提案・スタイル・構成・設定資料・禅・書き出しを一巡します。`
-- **zh-Hans** 简体中文: `完整体验写作、建议、样式、大纲、设定集、禅模式与导出。`
+- **en** (source, unapproved): Writing, comments and Split, Style, Outline, Covenant and Workshop, Zen, and Export.
+- **es** Español: `Escritura, comentarios y Dividir, Estilo, Esquema, Pacto y Taller, Zen y Exportar.`
+- **fr** Français: `Écriture, commentaires et Scinder, Style, Plan, Pacte et Atelier, Zen et Export.`
+- **de** Deutsch: `Schreiben, Kommentare und Teilen, Stil, Gliederung, Pakt und Werkstatt, Zen und Export.`
+- **it** Italiano: `Scrittura, commenti e Dividi, Stile, Scaletta, Patto e Bottega, Zen ed Esporta.`
+- **pt** Português: `Escrita, comentários e Dividir, Estilo, Esquema, Pacto e Oficina, Zen e Exportar.`
+- **nl** Nederlands: `Schrijven, opmerkingen en Splitsen, Stijl, Opzet, Verbond en Werkplaats, Zen en Exporteren.`
+- **pl** Polski: `Pisanie, komentarze i Podziel, Styl, Konspekt, Przymierze i Warsztat, Zen oraz Eksport.`
+- **ru** Русский: `Письмо, комментарии и «Разделить», «Стиль», план, Завет и Мастерская, Zen и экспорт.`
+- **tr** Türkçe: `Yazma, yorumlar ve Böl, Stil, Taslak planı, Ahit ve Atölye, Zen ve Dışa aktarma.`
+- **ar** العربية: `الكتابة، والتعليقات و«تقسيم»، والأسلوب، والمخطط، والميثاق والورشة، وZen، والتصدير.`
+- **hi** हिन्दी: `लेखन, टिप्पणियाँ और विभाजित, स्टाइल, रूपरेखा, अनुबंध और कार्यशाला, ज़ेन, और एक्सपोर्ट।`
+- **mr** मराठी: `लेखन, टिपा आणि विभागणी, शैली, आराखडा, करार आणि कार्यशाळा, झेन, आणि एक्सपोर्ट.`
+- **ja** 日本語: `執筆、コメントと分割、スタイル、アウトライン、盟約と工房、Zen、書き出し。`
+- **zh-Hans** 简体中文: `写作、批注与分屏、样式、大纲、盟约与工坊、Zen，以及导出。`
 
 ### `next.tour.picker.importName`
 
@@ -28166,21 +28178,21 @@ UNSIGNED drafts. The guided tour that replaces the quick tour in the studio: a w
 
 ### `next.tour.login.desk.body`
 
-- **en** (source, unapproved): Draft directly on the page with instant local saving and automatic cloud shelf sync. Chapters live in the sidebar so you can jump or reorder without losing focus.
-- **es** Español: `Escribe en la página con guardado local instantáneo y sincronización automática en la nube. Los capítulos viven en la barra lateral para saltar o reordenar sin distraerte.`
-- **fr** Français: `Rédigez directement sur la page avec sauvegarde locale instantanée et synchronisation cloud. Vos chapitres restent accessibles dans la barre latérale.`
-- **de** Deutsch: `Schreiben Sie direkt auf der Seite mit sofortiger lokaler Speicherung und automatischer Cloud-Synchronisation. Kapitel liegen übersichtlich in der Seitenleiste.`
-- **it** Italiano: `Scrivi sulla pagina con salvataggio locale istantaneo e sincronizzazione cloud automatica. I capitoli restano a portata di mano nella barra laterale.`
-- **pt** Português: `Escreva direto na página com salvamento local instantâneo e sincronização automática na nuvem. Seus capítulos ficam na barra lateral para navegar sem distrações.`
-- **nl** Nederlands: `Schrijf direct op de pagina met directe lokale opslag en automatische cloudsynchronisatie. Hoofdstukken staan overzichtelijk in de zijbalk.`
-- **pl** Polski: `Pisz na stronie z natychmiastowym zapisem lokalnym i synchronizacją w chmurze. Rozdziały masz zawsze pod ręką w pasku bocznym.`
-- **ru** Русский: `Пишите прямо на странице с мгновенным локальным сохранением и облачной синхронизацией. Главы всегда под рукой в боковой панели.`
-- **tr** Türkçe: `Anında yerel kayıt ve otomatik bulut eşitleme ile doğrudan sayfada yaz. Bölümler kenar çubuğunda her an elinin altında.`
-- **ar** العربية: `اكتب مباشرة على الصفحة مع حفظ محلي فوري ومزامنة سحابية تلقائية. فصولك دائماً في الشريط الجانبي للتنقل والترتيب بسلاسة.`
-- **hi** हिन्दी: `तत्काल स्थानीय सेव और स्वचालित क्लाउड सिंक के साथ सीधे पृष्ठ पर लिखें। अध्याय साइडबार में हमेशा पास रहते हैं।`
-- **mr** मराठी: `त्वरित स्थानिक जतन आणि स्वयंचलित क्लाउड सिंकसह थेट पानावर लिहा. प्रकरणे साइडबारमध्ये सहज उपलब्ध राहतात.`
-- **ja** 日本語: `即時のローカル保存と自動クラウド同期で安心して執筆できます。章はサイドバーに並び、集中を切らさず移動や並べ替えが可能です。`
-- **zh-Hans** 简体中文: `直接在页面上起草，支持即时本地保存与自动云端同步。章节排列在侧边栏，随时跳转或拖拽排序。`
+- **en** (source, unapproved): Write straight on the page. Beuk saves on this device as you type, and to your shelf when the book is on it. Your chapters are in the sidebar: click one to open it, drag one to reorder.
+- **es** Español: `Escribe directamente en la página. Beuk guarda en este dispositivo mientras escribes, y en tu estantería cuando el libro está en ella. Tus capítulos están en la barra lateral: haz clic en uno para abrirlo o arrástralo para reordenarlo.`
+- **fr** Français: `Écrivez directement sur la page. Beuk enregistre sur cet appareil au fil de la frappe, et sur votre étagère quand le livre s’y trouve. Vos chapitres sont dans la barre latérale : cliquez pour en ouvrir un, faites-le glisser pour le déplacer.`
+- **de** Deutsch: `Schreiben Sie direkt auf der Seite. Beuk speichert beim Tippen auf diesem Gerät und in Ihrem Regal, wenn das Buch dort steht. Ihre Kapitel stehen in der Seitenleiste: Klicken öffnet eines, Ziehen ordnet es um.`
+- **it** Italiano: `Scrivi direttamente sulla pagina. Beuk salva su questo dispositivo mentre scrivi, e nel tuo scaffale quando il libro è lì. I capitoli sono nella barra laterale: fai clic per aprirne uno, trascinalo per riordinarlo.`
+- **pt** Português: `Escreva diretamente na página. O Beuk guarda neste dispositivo enquanto escreve, e na sua estante quando o livro está nela. Os capítulos estão na barra lateral: clique num para o abrir, arraste-o para mudar a ordem.`
+- **nl** Nederlands: `Schrijf direct op de pagina. Beuk slaat tijdens het typen op dit apparaat op, en in je boekenkast als het boek daarin staat. Je hoofdstukken staan in de zijbalk: klik om er een te openen, sleep om de volgorde te wijzigen.`
+- **pl** Polski: `Pisz prosto na stronie. Beuk zapisuje na tym urządzeniu w trakcie pisania, a na Twojej półce, gdy książka na niej jest. Rozdziały są na pasku bocznym: kliknij, by otworzyć, przeciągnij, by zmienić kolejność.`
+- **ru** Русский: `Пишите прямо на странице. Beuk сохраняет текст на этом устройстве по мере набора, а на вашу полку — когда книга на ней. Главы — на боковой панели: щёлкните, чтобы открыть, перетащите, чтобы изменить порядок.`
+- **tr** Türkçe: `Doğrudan sayfaya yazın. Beuk siz yazarken bu cihaza, kitap rafınızdaysa rafınıza da kaydeder. Bölümleriniz kenar çubuğunda: açmak için tıklayın, sırasını değiştirmek için sürükleyin.`
+- **ar** العربية: `اكتب مباشرة على الصفحة. يحفظ بويك على هذا الجهاز أثناء الكتابة، وعلى رفّك حين يكون الكتاب عليه. فصولك في الشريط الجانبي: انقر فصلاً لفتحه، واسحبه لتغيير ترتيبه.`
+- **hi** हिन्दी: `सीधे पेज पर लिखें। आप लिखते हैं तो Beuk इस डिवाइस पर सेव करता है, और किताब आपकी शेल्फ़ पर हो तो वहाँ भी। आपके अध्याय साइडबार में हैं: खोलने के लिए क्लिक करें, क्रम बदलने के लिए खींचें।`
+- **mr** मराठी: `थेट पानावर लिहा. तुम्ही लिहिता तसे Beuk या डिव्हाइसवर सेव्ह करते, आणि पुस्तक तुमच्या शेल्फवर असल्यास तिथेही. तुमची प्रकरणे साइडबारमध्ये आहेत: उघडण्यासाठी क्लिक करा, क्रम बदलण्यासाठी ओढा.`
+- **ja** 日本語: `ページに直接書けます。入力するそばからこの端末に保存され、本が本棚にあれば本棚にも保存されます。章はサイドバーにあり、クリックで開き、ドラッグで並べ替えられます。`
+- **zh-Hans** 简体中文: `直接在页面上写作。Beuk 会在你输入时保存到本设备；书在你的书架上时，也会保存到书架。章节都在侧栏中：点击即可打开，拖动即可调整顺序。`
 
 ### `next.tour.login.desk.tip`
 
@@ -28202,111 +28214,111 @@ UNSIGNED drafts. The guided tour that replaces the quick tour in the studio: a w
 
 ### `next.tour.login.revision.title`
 
-- **en** (source, unapproved): Suggest mode & Split View
-- **es** Español: `Modo Sugerencias y Vista dividida`
-- **fr** Français: `Mode Suggestions et Vue scindée`
-- **de** Deutsch: `Vorschlagsmodus & Geteilte Ansicht`
-- **it** Italiano: `Suggerimenti e Vista divisa`
-- **pt** Português: `Modo Sugestões e Tela dividida`
-- **nl** Nederlands: `Suggestiemodus & Gesplitst scherm`
-- **pl** Polski: `Tryb Sugestii i Widok podzielony`
-- **ru** Русский: `Режим предложений и Разделённый вид`
-- **tr** Türkçe: `Öneri modu ve Bölünmüş Görünüm`
-- **ar** العربية: `وضع الاقتراحات والعرض المقسوم`
-- **hi** हिन्दी: `सुझाव मोड और स्प्लिट व्यू`
-- **mr** मराठी: `सुचवा मोड आणि स्प्लिट व्ह्यू`
-- **ja** 日本語: `提案モードと分割ビュー`
-- **zh-Hans** 简体中文: `建议模式与分屏视图`
+- **en** (source, unapproved): Comments & Split
+- **es** Español: `Comentarios y Dividir`
+- **fr** Français: `Commentaires et Scinder`
+- **de** Deutsch: `Kommentare & Teilen`
+- **it** Italiano: `Commenti e Dividi`
+- **pt** Português: `Comentários e Dividir`
+- **nl** Nederlands: `Opmerkingen & Splitsen`
+- **pl** Polski: `Komentarze i Podziel`
+- **ru** Русский: `Комментарии и «Разделить»`
+- **tr** Türkçe: `Yorumlar ve Böl`
+- **ar** العربية: `التعليقات و«تقسيم»`
+- **hi** हिन्दी: `टिप्पणियाँ और विभाजित`
+- **mr** मराठी: `टिपा आणि विभागणी`
+- **ja** 日本語: `コメントと分割`
+- **zh-Hans** 简体中文: `批注与分屏`
 
 ### `next.tour.login.revision.body`
 
-- **en** (source, unapproved): Switch to Suggest mode to propose edits and leave inline comments without altering published exports until you accept them. Open Split View to compare chapters, notes, or your Story Bible side by side.
-- **es** Español: `Activa Sugerencias para proponer cambios y añadir comentarios sin alterar las exportaciones hasta aceptarlos. Abre Vista dividida para comparar capítulos, notas o la Biblia.`
-- **fr** Français: `Passez en mode Suggestions pour proposer des retouches et commenter sans modifier les exports tant que vous n’acceptez pas. Ouvrez la Vue scindée pour comparer vos chapitres ou votre Bible.`
-- **de** Deutsch: `Im Vorschlagsmodus testen Sie Änderungen und setzen Kommentare, ohne Exporte zu berühren, bis Sie zustimmen. Die geteilte Ansicht zeigt Kapitel, Notizen oder die Bibel daneben.`
-- **it** Italiano: `Attiva Suggerimenti per proporre correzioni e lasciare commenti senza cambiare gli export finché non li accetti. Usa Vista divisa per affiancare capitoli, note o Bibbia.`
-- **pt** Português: `Ative Sugestões para propor alterações e deixar comentários sem mudar os arquivos exportados até aceitar. Use a Tela dividida para comparar capítulos ou a Bíblia.`
-- **nl** Nederlands: `Gebruik Suggesties om bewerkingen en opmerkingen toe te voegen zonder je exports te wijzigen totdat je accepteert. Vergelijk hoofdstukken of je Bijbel naast elkaar.`
-- **pl** Polski: `Włącz Sugestie, by proponować poprawki i dodawać komentarze bez zmian w eksporcie do momentu akceptacji. Widok podzielony pozwala porównać rozdziały lub Biblię.`
-- **ru** Русский: `Включите режим предложений, чтобы проверять правки и оставлять комментарии без изменения экспорта до принятия. Разделённый вид открывает главы, заметки или Библию рядом.`
-- **tr** Türkçe: `Kabul edene kadar dışa aktarmaları etkilemeden değişiklik öner ve yorum bırak. Bölünmüş Görünüm ile bölümleri, notları veya Hikâye İncili’ni yan yana aç.`
-- **ar** العربية: `فعّل وضع الاقتراحات لتجربة التعديلات وترك التعليقات دون تغيير ملفات التصدير حتى تقبلها. افتح العرض المقسوم لمقارنة الفصول أو الملاحظات أو الموسوعة.`
-- **hi** हिन्दी: `स्वीकार करने से पहले निर्यात को बदले बिना बदलाव सुझाएँ और टिप्पणियाँ जोड़ें। अध्याय, नोट्स या स्टोरी बाइबल साथ देखने के लिए स्प्लिट व्यू खोलें।`
-- **mr** मराठी: `स्वीकारण्यापूर्वी निर्यातीत बदल न करता दुरुस्त्या सुचवा आणि टिप्पण्या लिहा. स्प्लिट व्ह्यूमध्ये प्रकरणे, नोंदी किंवा स्टोरी बायबल सोबत पहा.`
-- **ja** 日本語: `提案モードなら承認するまで出版出力に影響させず修正案やコメントを残せます。分割ビューで別章やメモ、設定資料を並べて参照できます。`
-- **zh-Hans** 简体中文: `开启建议模式即可提出修改并留下批注，在接受前完全不影响导出成品。打开分屏视图可并排对照章节、笔记或设定集。`
+- **en** (source, unapproved): Select a passage and add a comment to it. Split opens a reference beside your page: your comments, another chapter, the Covenant, or this chapter’s outline and notebook.
+- **es** Español: `Selecciona un pasaje y añádele un comentario. Dividir abre una referencia junto a tu página: tus comentarios, otro capítulo, el Pacto o el esquema y el cuaderno de este capítulo.`
+- **fr** Français: `Sélectionnez un passage et ajoutez-y un commentaire. Scinder ouvre une référence à côté de votre page : vos commentaires, un autre chapitre, le Pacte, ou le plan et le carnet de ce chapitre.`
+- **de** Deutsch: `Markieren Sie eine Passage und fügen Sie einen Kommentar hinzu. Teilen öffnet eine Referenz neben Ihrer Seite: Ihre Kommentare, ein anderes Kapitel, den Pakt oder Gliederung und Notizbuch dieses Kapitels.`
+- **it** Italiano: `Seleziona un passaggio e aggiungi un commento. Dividi apre un riferimento accanto alla pagina: i tuoi commenti, un altro capitolo, il Patto o la scaletta e il taccuino di questo capitolo.`
+- **pt** Português: `Selecione uma passagem e acrescente-lhe um comentário. Dividir abre uma referência ao lado da página: os seus comentários, outro capítulo, o Pacto ou o esquema e o caderno deste capítulo.`
+- **nl** Nederlands: `Selecteer een passage en voeg er een opmerking aan toe. Splitsen opent een referentie naast je pagina: je opmerkingen, een ander hoofdstuk, het Verbond of de opzet en het notitieboek van dit hoofdstuk.`
+- **pl** Polski: `Zaznacz fragment i dodaj do niego komentarz. Podziel otwiera odniesienie obok strony: Twoje komentarze, inny rozdział, Przymierze albo konspekt i notatnik tego rozdziału.`
+- **ru** Русский: `Выделите отрывок и добавьте к нему комментарий. «Разделить» открывает справку рядом со страницей: ваши комментарии, другую главу, Завет или план и блокнот этой главы.`
+- **tr** Türkçe: `Bir bölüm seçip ona yorum ekleyin. Böl, sayfanızın yanında bir başvuru açar: yorumlarınız, başka bir bölüm, Ahit ya da bu bölümün taslak planı ve not defteri.`
+- **ar** العربية: `حدّد مقطعاً وأضف إليه تعليقاً. يفتح «تقسيم» مرجعاً بجانب صفحتك: تعليقاتك، أو فصلاً آخر، أو الميثاق، أو مخطط هذا الفصل ودفتره.`
+- **hi** हिन्दी: `कोई अंश चुनें और उस पर टिप्पणी जोड़ें। “विभाजित” आपके पेज के पास एक संदर्भ खोलता है: आपकी टिप्पणियाँ, कोई दूसरा अध्याय, अनुबंध, या इस अध्याय की रूपरेखा और नोटबुक।`
+- **mr** मराठी: `एखादा उतारा निवडा आणि त्यावर टीप जोडा. “विभागणी” तुमच्या पानाशेजारी संदर्भ उघडते: तुमच्या टिपा, दुसरे प्रकरण, करार, किंवा या प्रकरणाचा आराखडा आणि वही.`
+- **ja** 日本語: `文章を選んでコメントを付けられます。「分割」はページの横に参照を開きます。コメント一覧、別の章、盟約、またはこの章のアウトラインとノートです。`
+- **zh-Hans** 简体中文: `选中一段文字即可为它添加批注。“分屏”会在页面旁打开参考：你的批注、另一章、盟约，或本章的大纲与笔记本。`
 
 ### `next.tour.login.revision.tip`
 
-- **en** (source, unapproved): Unaccepted suggestions stay hidden from EPUB, Print PDF, and E-reader preview.
-- **es** Español: `Las sugerencias pendientes nunca aparecen en EPUB, PDF ni en la vista previa.`
-- **fr** Français: `Les suggestions en attente restent invisibles dans les exports et la liseuse.`
-- **de** Deutsch: `Offene Vorschläge bleiben in EPUB, Druck-PDF und E-Reader verborgen.`
-- **it** Italiano: `I suggerimenti in sospeso non compaiono mai in EPUB, PDF o e-reader.`
-- **pt** Português: `Sugestões pendentes ficam ocultas em EPUB, PDF e prévia de e-reader.`
-- **nl** Nederlands: `Open suggesties blijven verborgen in EPUB, PDF en e-readervoorbeeld.`
-- **pl** Polski: `Niezaakceptowane sugestie są ukryte w EPUB, PDF i podglądzie czytnika.`
-- **ru** Русский: `Непринятые правки скрыты в EPUB, PDF и предпросмотре ридера.`
-- **tr** Türkçe: `Bekleyen öneriler EPUB, Baskı PDF ve E-okuyucu önizlemesinde görünmez.`
-- **ar** العربية: `الاقتراحات المعلّقة تبقى مخفية تماماً في EPUB وPDF ومعاينة القارئ.`
-- **hi** हिन्दी: `अस्वीकृत सुझाव EPUB, प्रिंट PDF और ई-रीडर पूर्वावलोकन में छिपे रहते हैं।`
-- **mr** मराठी: `प्रलंबित सूचना EPUB, प्रिंट PDF आणि ई-रीडर पूर्वावलोकनात दिसत नाहीत.`
-- **ja** 日本語: `未承認の提案はEPUB・印刷PDF・電子書籍プレビューには表示されません。`
-- **zh-Hans** 简体中文: `未接受的建议不会出现在 EPUB、印刷 PDF 或电子阅读器预览中。`
+- **en** (source, unapproved): Ctrl/Cmd+Alt+M adds a comment; Ctrl/Cmd+\ opens Split.
+- **es** Español: `Ctrl/Cmd+Alt+M añade un comentario; Ctrl/Cmd+\ abre Dividir.`
+- **fr** Français: `Ctrl/Cmd+Alt+M ajoute un commentaire ; Ctrl/Cmd+\ ouvre Scinder.`
+- **de** Deutsch: `Strg/Cmd+Alt+M fügt einen Kommentar hinzu; Strg/Cmd+\ öffnet Teilen.`
+- **it** Italiano: `Ctrl/Cmd+Alt+M aggiunge un commento; Ctrl/Cmd+\ apre Dividi.`
+- **pt** Português: `Ctrl/Cmd+Alt+M acrescenta um comentário; Ctrl/Cmd+\ abre Dividir.`
+- **nl** Nederlands: `Ctrl/Cmd+Alt+M voegt een opmerking toe; Ctrl/Cmd+\ opent Splitsen.`
+- **pl** Polski: `Ctrl/Cmd+Alt+M dodaje komentarz; Ctrl/Cmd+\ otwiera Podziel.`
+- **ru** Русский: `Ctrl/Cmd+Alt+M добавляет комментарий; Ctrl/Cmd+\ открывает «Разделить».`
+- **tr** Türkçe: `Ctrl/Cmd+Alt+M yorum ekler; Ctrl/Cmd+\ Böl’ü açar.`
+- **ar** العربية: `يضيف Ctrl/Cmd+Alt+M تعليقاً؛ ويفتح Ctrl/Cmd+\ «تقسيم».`
+- **hi** हिन्दी: `Ctrl/Cmd+Alt+M टिप्पणी जोड़ता है; Ctrl/Cmd+\ “विभाजित” खोलता है।`
+- **mr** मराठी: `Ctrl/Cmd+Alt+M टीप जोडते; Ctrl/Cmd+\ “विभागणी” उघडते.`
+- **ja** 日本語: `Ctrl/Cmd+Alt+M でコメントを追加、Ctrl/Cmd+\ で分割を開きます。`
+- **zh-Hans** 简体中文: `Ctrl/Cmd+Alt+M 添加批注；Ctrl/Cmd+\ 打开分屏。`
 
 ### `next.tour.login.style.title`
 
-- **en** (source, unapproved): Typography & optical kerning
-- **es** Español: `Tipografía y kerning óptico`
-- **fr** Français: `Typographie et crénage optique`
-- **de** Deutsch: `Typografie & optisches Kerning`
-- **it** Italiano: `Tipografia e kerning ottico`
-- **pt** Português: `Tipografia e kerning óptico`
-- **nl** Nederlands: `Typografie & optische kerning`
-- **pl** Polski: `Typografia i kerning optyczny`
-- **ru** Русский: `Типографика и оптический кернинг`
-- **tr** Türkçe: `Tipografi ve optik kerning`
-- **ar** العربية: `التنضيد والتقنين البصري`
-- **hi** हिन्दी: `टाइपोग्राफी और ऑप्टिकल कर्निंग`
-- **mr** मराठी: `टायपोग्राफी आणि ऑप्टिकल कर्निंग`
-- **ja** 日本語: `組版と光学カーニング`
-- **zh-Hans** 简体中文: `排版与光学字距`
+- **en** (source, unapproved): Typography & kerning
+- **es** Español: `Tipografía e interletraje`
+- **fr** Français: `Typographie et crénage`
+- **de** Deutsch: `Typografie & Unterschneidung`
+- **it** Italiano: `Tipografia e crenatura`
+- **pt** Português: `Tipografia e ajuste de pares`
+- **nl** Nederlands: `Typografie & letterpaarspatiëring`
+- **pl** Polski: `Typografia i podcinanie`
+- **ru** Русский: `Типографика и кернинг`
+- **tr** Türkçe: `Tipografi ve harf çifti aralığı`
+- **ar** العربية: `التنضيد وضبط أزواج الأحرف`
+- **hi** हिन्दी: `टाइपोग्राफी और अक्षर-युग्म दूरी`
+- **mr** मराठी: `टायपोग्राफी आणि अक्षर-जोडी अंतर`
+- **ja** 日本語: `組版とカーニング`
+- **zh-Hans** 简体中文: `排版与字偶间距`
 
 ### `next.tour.login.style.body`
 
-- **en** (source, unapproved): The Style studio turns your draft into a typeset book. Choose book templates, refine optical kerning and heading tracking, and tune drop caps, ornaments, and margins live.
-- **es** Español: `El estudio de Estilo convierte tu borrador en un libro maquetado. Elige plantillas, afina el kerning óptico, el interletrado de títulos, capitulares y márgenes.`
-- **fr** Français: `L’onglet Style transforme votre texte en véritable livre. Choisissez un modèle, ajustez le crénage optique, l’interlettrage des titres, les lettrines et les marges.`
-- **de** Deutsch: `Im Stil-Studio wird Ihr Text zum gesetzten Buch. Wählen Sie Vorlagen, justieren Sie optisches Kerning, Titel-Sperrung, Initialen und Ränder live.`
-- **it** Italiano: `Lo studio Stile trasforma la bozza in un libro impaginato. Scegli modelli, regola kerning ottico, spaziatura dei titoli, capolettera e margini.`
-- **pt** Português: `O estúdio de Estilo transforma o rascunho em livro diagramado. Escolha modelos, refine o kerning óptico, o espaçamento de títulos, capitulares e margens.`
-- **nl** Nederlands: `In Stijl maak je van je tekst een echt boek. Kies sjablonen en verfijn optische kerning, kopspatiëring, initialen en marges live.`
-- **pl** Polski: `Zakładka Styl zamienia szkic w złożoną książkę. Wybierz szablon, dopasuj kerning optyczny, światło tytułów, inicjały i marginesy.`
-- **ru** Русский: `Вкладка «Стиль» превращает черновик в свёрстанную книгу: шаблоны, оптический кернинг, разрядка заголовков, буквицы и поля.`
-- **tr** Türkçe: `Stil stüdyosu taslağını dizgili bir kitaba dönüştürür. Şablon seç, optik kerning, başlık aralığı, drop cap ve kenar boşluklarını canlı ayarla.`
-- **ar** العربية: `يحوّل استوديو الأسلوب مسودتك إلى كتاب منضّد. اختر القوالب، اضبط التقنين البصري وتباعد العناوين والحروف الاستهلالية والهوامش مباشرة.`
-- **hi** हिन्दी: `शैली स्टूडियो आपके ड्राफ़्ट को छपी पुस्तक जैसा रूप देता है। टेम्पलेट, ऑप्टिकल कर्निंग, शीर्षक ट्रैकिंग, ड्रॉप कैप और मार्जिन लाइव समायोजित करें।`
-- **mr** मराठी: `शैली स्टुडिओ तुमच्या मसुद्याला छापील पुस्तकाचे रूप देतो. साचे, ऑप्टिकल कर्निंग, शीर्षक अंतर, ड्रॉप कॅप आणि समास थेट बदला.`
-- **ja** 日本語: `スタイル画面で原稿を美しい書籍へ仕上げます。テンプレート、光学カーニング、見出しトラッキング、ドロップキャップ、余白を自在に調整できます。`
-- **zh-Hans** 简体中文: `在「样式」中将草稿打造成专业图书：套用模板，实时调节光学字距、标题字间距、首字下沉与页边距。`
+- **en** (source, unapproved): The Style tab turns your draft into a typeset book: a theme, fonts and sizes, kerning and title spacing, drop caps, ornaments and colours.
+- **es** Español: `La pestaña Estilo convierte tu borrador en un libro compuesto: un tema, fuentes y tamaños, interletraje de pares y espaciado del título, capitulares, ornamentos y colores.`
+- **fr** Français: `L’onglet Style fait de votre brouillon un livre composé : un thème, des polices et des tailles, le crénage et l’interlettrage du titre, des lettrines, des ornements et des couleurs.`
+- **de** Deutsch: `Der Tab Stil macht aus Ihrem Entwurf ein gesetztes Buch: ein Theme, Schriften und Größen, Unterschneidung und Laufweite des Titels, Initialen, Ornamente und Farben.`
+- **it** Italiano: `La scheda Stile trasforma la bozza in un libro composto: un tema, font e dimensioni, crenatura e spaziatura del titolo, capilettera, ornamenti e colori.`
+- **pt** Português: `O separador Estilo transforma o rascunho num livro composto: um tema, tipos de letra e tamanhos, ajuste de pares e espaçamento do título, capitulares, ornamentos e cores.`
+- **nl** Nederlands: `Het tabblad Stijl maakt van je concept een gezet boek: een thema, lettertypen en groottes, spatiëring per letterpaar en titelspatiëring, initialen, ornamenten en kleuren.`
+- **pl** Polski: `Karta Styl zamienia szkic w złożoną książkę: motyw, fonty i rozmiary, podcinanie par liter i rozstrzelenie tytułu, inicjały, ozdobniki i kolory.`
+- **ru** Русский: `Вкладка «Стиль» превращает черновик в свёрстанную книгу: тема, шрифты и размеры, кернинг и разрядка заголовка, буквицы, орнаменты и цвета.`
+- **tr** Türkçe: `Stil sekmesi taslağınızı dizilmiş bir kitaba dönüştürür: bir tema, yazı tipleri ve boyutlar, harf çifti aralığı ve başlık harf aralığı, süslü baş harfler, süslemeler ve renkler.`
+- **ar** العربية: `يحوّل تبويب «الأسلوب» مسودتك إلى كتاب منضَّد: سمة، وخطوط وأحجام، وضبط أزواج الأحرف وتباعد أحرف العنوان، وحروف استهلالية، وزخارف وألوان.`
+- **hi** हिन्दी: `स्टाइल टैब आपके ड्राफ़्ट को टाइपसेट किताब बनाता है: एक थीम, फ़ॉन्ट और साइज़, अक्षर-युग्म दूरी और शीर्षक के अक्षरों की दूरी, ड्रॉप कैप, सजावट और रंग।`
+- **mr** मराठी: `शैली टॅब तुमच्या मसुद्याला जुळवलेले पुस्तक बनवतो: एक थीम, फॉन्ट आणि आकार, अक्षर-जोडी अंतर आणि शीर्षकातील अक्षरांमधील अंतर, ड्रॉप कॅप, अलंकार आणि रंग.`
+- **ja** 日本語: `スタイルタブで原稿を組版された本に整えます。テーマ、フォントとサイズ、カーニングとタイトルの字間、ドロップキャップ、飾り罫、色。`
+- **zh-Hans** 简体中文: `“样式”标签页把草稿排成一本书：主题、字体与字号、字偶间距与标题字距、首字下沉、装饰与颜色。`
 
 ### `next.tour.login.style.tip`
 
-- **en** (source, unapproved): Every change previews instantly across both e-book and print layouts.
-- **es** Español: `Cada ajuste se refleja al instante en formato digital e impreso.`
-- **fr** Français: `Chaque réglage se met à jour en direct pour le numérique et l’imprimé.`
-- **de** Deutsch: `Jede Änderung aktualisiert E-Book- und Druckvorschau sofort.`
-- **it** Italiano: `Ogni modifica aggiorna subito anteprima e-book e stampa.`
-- **pt** Português: `Cada ajuste atualiza imediatamente o e-book e a edição impressa.`
-- **nl** Nederlands: `Elke wijziging werkt zowel het e-book als de drukproef direct bij.`
-- **pl** Polski: `Każda zmiana od razu aktualizuje podgląd e-booka i druku.`
-- **ru** Русский: `Изменения мгновенно видны и в электронной, и в печатной версии.`
-- **tr** Türkçe: `Her değişiklik hem e-kitap hem baskı önizlemesini anında günceller.`
-- **ar** العربية: `كل تعديل يظهر فوراً في النسخة الإلكترونية والطباعية معاً.`
-- **hi** हिन्दी: `हर बदलाव ई-बुक और प्रिंट दोनों में तुरंत दिखता है।`
-- **mr** मराठी: `प्रत्येक बदल ई-बुक आणि छपाई दोन्हीमध्ये लगेच दिसतो.`
-- **ja** 日本語: `変更は電子書籍と印刷レイアウトの両方に即時反映されます。`
-- **zh-Hans** 简体中文: `每次调整都会同步更新电子书与印刷预览。`
+- **en** (source, unapproved): The preview beside the page follows every change; choose an e-reader or the hardcover above it.
+- **es** Español: `La vista previa junto a la página sigue cada cambio; elige encima un lector electrónico o la tapa dura.`
+- **fr** Français: `L’aperçu à côté de la page suit chaque changement ; choisissez au-dessus une liseuse ou la version reliée.`
+- **de** Deutsch: `Die Vorschau neben der Seite folgt jeder Änderung; darüber wählen Sie einen E-Reader oder das Hardcover.`
+- **it** Italiano: `L’anteprima accanto alla pagina segue ogni modifica; sopra puoi scegliere un e-reader o la copertina rigida.`
+- **pt** Português: `A pré-visualização ao lado da página acompanha cada alteração; escolha por cima um leitor digital ou a capa dura.`
+- **nl** Nederlands: `Het voorbeeld naast de pagina volgt elke wijziging; kies erboven een e-reader of het gebonden boek.`
+- **pl** Polski: `Podgląd obok strony pokazuje każdą zmianę; nad nim wybierzesz czytnik albo twardą oprawę.`
+- **ru** Русский: `Предпросмотр рядом со страницей показывает каждое изменение; над ним выберите ридер или твёрдый переплёт.`
+- **tr** Türkçe: `Sayfanın yanındaki önizleme her değişikliği izler; üstünden bir e-okuyucu ya da sert kapağı seçin.`
+- **ar** العربية: `تتابع المعاينة بجانب الصفحة كل تغيير؛ اختر فوقها قارئاً إلكترونياً أو الغلاف المقوّى.`
+- **hi** हिन्दी: `पेज के पास वाला प्रीव्यू हर बदलाव दिखाता है; उसके ऊपर कोई ई-रीडर या हार्डकवर चुनें।`
+- **mr** मराठी: `पानाशेजारचा प्रीव्ह्यू प्रत्येक बदल दाखवतो; त्याच्या वर ई-रीडर किंवा हार्डकव्हर निवडा.`
+- **ja** 日本語: `ページ横のプレビューが変更をすべて反映します。上部で電子書籍リーダーかハードカバーを選べます。`
+- **zh-Hans** 简体中文: `页面旁的预览会跟随每一处改动；可在其上方选择电子阅读器或精装本。`
 
 ### `next.tour.login.outline.title`
 
@@ -28328,93 +28340,93 @@ UNSIGNED drafts. The guided tour that replaces the quick tour in the studio: a w
 
 ### `next.tour.login.outline.body`
 
-- **en** (source, unapproved): Zoom out to see your whole manuscript as structured chapters and scene cards. Track POV, chapter status, synopses, and pacing in board or table view.
-- **es** Español: `Aléjate para ver toda la obra en capítulos y fichas. Controla punto de vista, estado, sinopsis y ritmo en tablero o tabla.`
-- **fr** Français: `Prenez du recul sur l’ensemble du manuscrit en cartes ou en tableau. Suivez points de vue, statuts, synopsis et rythme.`
-- **de** Deutsch: `Behalten Sie das ganze Buch als Karten oder Tabelle im Blick — mit Perspektive, Status, Zusammenfassung und Rhythmus.`
-- **it** Italiano: `Osserva l’intera opera in schede o tabella, monitorando punto di vista, stato, sinossi e ritmo.`
-- **pt** Português: `Veja todo o livro em cartões ou tabela, acompanhando ponto de vista, status, sinopses e ritmo.`
-- **nl** Nederlands: `Zoom uit om je hele boek als kaarten of tabel te zien met perspectief, status, samenvatting en tempo.`
-- **pl** Polski: `Spójrz na całą książkę jako tablicę kart lub tabelę — śledź narrację, status, streszczenia i tempo.`
-- **ru** Русский: `Охватите книгу целиком в виде карточек или таблицы — следите за точками зрения, статусами, синопсисами и темпом.`
-- **tr** Türkçe: `Tüm kitabı kart veya tablo halinde gör; bakış açısı, durum, özet ve ritmi takip et.`
-- **ar** العربية: `شاهد كتابك كاملاً في بطاقات أو جدول — وتابع وجهة النظر والحالة والملخصات والإيقاع.`
-- **hi** हिन्दी: `पूरी पुस्तक को कार्ड या तालिका के रूप में देखें — दृष्टिकोण, स्थिति, सारांश और गति ट्रैक करें।`
-- **mr** मराठी: `संपूर्ण पुस्तक कार्ड्स किंवा तक्त्यात पहा — दृष्टिकोन, स्थिती, सारांश आणि वेग सहज नियंत्रित करा.`
-- **ja** 日本語: `物語全体をカードや一覧で俯瞰し、視点・進行状況・あらすじ・構成バランスを把握できます。`
-- **zh-Hans** 简体中文: `以看板卡片或表格俯瞰全书结构，追踪视角、进度、梗概与叙事节奏。`
+- **en** (source, unapproved): See the whole book as cards, a list or a grid. Give each chapter a status, a point of view, tags and a synopsis, and plan its scenes on scene cards.
+- **es** Español: `Mira el libro entero como tarjetas, lista o cuadrícula. Da a cada capítulo un estado, un punto de vista, etiquetas y una sinopsis, y planifica sus escenas en tarjetas de escena.`
+- **fr** Français: `Voyez tout le livre en fiches, en liste ou en grille. Donnez à chaque chapitre un statut, un point de vue, des étiquettes et un synopsis, et préparez ses scènes sur des fiches de scène.`
+- **de** Deutsch: `Sehen Sie das ganze Buch als Karten, Liste oder Raster. Geben Sie jedem Kapitel einen Status, eine Erzählperspektive, Tags und eine Synopse und planen Sie seine Szenen auf Szenenkarten.`
+- **it** Italiano: `Guarda tutto il libro come schede, elenco o griglia. Dai a ogni capitolo uno stato, un punto di vista, tag e una sinossi, e pianifica le scene sulle schede di scena.`
+- **pt** Português: `Veja o livro inteiro em cartões, lista ou grelha. Dê a cada capítulo um estado, um ponto de vista, etiquetas e uma sinopse, e planeie as cenas em cartões de cena.`
+- **nl** Nederlands: `Bekijk het hele boek als kaarten, lijst of raster. Geef elk hoofdstuk een status, een vertelperspectief, tags en een synopsis, en plan de scènes op scènekaarten.`
+- **pl** Polski: `Zobacz całą książkę jako karty, listę lub siatkę. Nadaj każdemu rozdziałowi status, punkt widzenia, tagi i streszczenie, a sceny zaplanuj na kartach scen.`
+- **ru** Русский: `Смотрите на всю книгу в виде карточек, списка или сетки. Задайте каждой главе статус, точку зрения, теги и синопсис и разложите её сцены по карточкам.`
+- **tr** Türkçe: `Kitabın tamamını kartlar, liste ya da ızgara olarak görün. Her bölüme bir durum, bir bakış açısı, etiketler ve bir özet verin; sahnelerini sahne kartlarında planlayın.`
+- **ar** العربية: `شاهد الكتاب كله بطاقاتٍ أو قائمةً أو شبكة. امنح كل فصل حالةً ووجهة نظر ووسوماً وملخصاً، وخطّط مشاهده على بطاقات المشاهد.`
+- **hi** हिन्दी: `पूरी किताब को कार्ड, सूची या ग्रिड के रूप में देखें। हर अध्याय को स्थिति, दृष्टिकोण, टैग और सारांश दें, और उसके दृश्यों की योजना सीन कार्ड पर बनाएँ।`
+- **mr** मराठी: `संपूर्ण पुस्तक कार्डे, यादी किंवा जाळी म्हणून पाहा. प्रत्येक प्रकरणाला स्थिती, दृष्टिकोन, टॅग आणि सारांश द्या, आणि त्याच्या दृश्यांची आखणी दृश्य-कार्डांवर करा.`
+- **ja** 日本語: `本全体をカード・リスト・グリッドで見渡せます。各章にステータス、視点、タグ、あらすじを付け、場面はシーンカードで組み立てます。`
+- **zh-Hans** 简体中文: `以卡片、列表或网格查看整本书。为每章设定状态、视角、标签与梗概，并在场景卡上规划其中的场景。`
 
 ### `next.tour.login.outline.tip`
 
-- **en** (source, unapproved): Click any card to jump straight back to that exact scene on your desk.
-- **es** Español: `Haz clic en cualquier ficha para volver justo a esa escena.`
-- **fr** Français: `Cliquez sur une carte pour revenir exactement à cette scène.`
-- **de** Deutsch: `Ein Klick auf eine Karte springt direkt zu dieser Szene.`
-- **it** Italiano: `Clicca su una scheda per tornare subito a quella scena.`
-- **pt** Português: `Clique em qualquer cartão para voltar direto àquela cena.`
-- **nl** Nederlands: `Klik op een kaart om direct terug te springen naar die scène.`
-- **pl** Polski: `Kliknij dowolną kartę, aby wrócić dokładnie do tej sceny.`
-- **ru** Русский: `Нажмите на любую карточку, чтобы вернуться прямо к нужной сцене.`
-- **tr** Türkçe: `Doğrudan o sahneye dönmek için herhangi bir karta tıkla.`
-- **ar** العربية: `انقر على أي بطاقة للعودة مباشرة إلى ذلك المشهد.`
-- **hi** हिन्दी: `किसी भी कार्ड पर क्लिक कर सीधे उस दृश्य पर लौटें।`
-- **mr** मराठी: `थेट त्या प्रसंगावर परत जाण्यासाठी कोणत्याही कार्डवर क्लिक करा.`
-- **ja** 日本語: `カードをクリックするとそのシーンへすぐ戻れます。`
-- **zh-Hans** 简体中文: `点击任意卡片即可直达书桌上的对应场景。`
+- **en** (source, unapproved): Open a chapter from its card to go straight back to it on your desk.
+- **es** Español: `Abre un capítulo desde su tarjeta para volver directamente a él en tu escritorio.`
+- **fr** Français: `Ouvrez un chapitre depuis sa fiche pour y revenir directement sur votre bureau.`
+- **de** Deutsch: `Öffnen Sie ein Kapitel über seine Karte, um direkt dorthin auf Ihren Schreibtisch zurückzukehren.`
+- **it** Italiano: `Apri un capitolo dalla sua scheda per tornarci subito sulla scrivania.`
+- **pt** Português: `Abra um capítulo a partir do seu cartão para voltar diretamente a ele na secretária.`
+- **nl** Nederlands: `Open een hoofdstuk vanaf zijn kaart om er meteen naar terug te gaan op je bureau.`
+- **pl** Polski: `Otwórz rozdział z jego karty, by od razu wrócić do niego na biurku.`
+- **ru** Русский: `Откройте главу с её карточки, чтобы сразу вернуться к ней за письменным столом.`
+- **tr** Türkçe: `Bir bölümü kartından açarak masanızda doğrudan ona dönün.`
+- **ar** العربية: `افتح فصلاً من بطاقته لتعود إليه مباشرة على مكتبك.`
+- **hi** हिन्दी: `किसी अध्याय को उसके कार्ड से खोलें और सीधे अपनी डेस्क पर उस तक लौटें।`
+- **mr** मराठी: `एखादे प्रकरण त्याच्या कार्डवरून उघडा आणि थेट तुमच्या डेस्कवर त्याकडे परत जा.`
+- **ja** 日本語: `カードから章を開くと、デスクのその章にすぐ戻れます。`
+- **zh-Hans** 简体中文: `从卡片打开某一章，即可直接回到书桌上的这一章。`
 
 ### `next.tour.login.world.title`
 
-- **en** (source, unapproved): Story Bible & Workshop
-- **es** Español: `Biblia de historia y Taller`
-- **fr** Français: `Bible d’histoire et Atelier`
-- **de** Deutsch: `Story-Bibel & Werkstatt`
-- **it** Italiano: `Bibbia della storia e Laboratorio`
-- **pt** Português: `Bíblia da história e Oficina`
-- **nl** Nederlands: `Verhaalbijbel & Werkplaats`
-- **pl** Polski: `Biblia opowieści i Warsztat`
-- **ru** Русский: `Библия мира и Мастерская`
-- **tr** Türkçe: `Hikâye İncili ve Atölye`
-- **ar** العربية: `موسوعة القصة وورشة العمل`
-- **hi** हिन्दी: `स्टोरी बाइबल और वर्कशॉप`
-- **mr** मराठी: `स्टोरी बायबल आणि वर्कशॉप`
-- **ja** 日本語: `設定資料（Covenant）と工房`
-- **zh-Hans** 简体中文: `故事设定集与工坊`
+- **en** (source, unapproved): Covenant & Workshop
+- **es** Español: `Pacto y Taller`
+- **fr** Français: `Pacte et Atelier`
+- **de** Deutsch: `Pakt & Werkstatt`
+- **it** Italiano: `Patto e Bottega`
+- **pt** Português: `Pacto e Oficina`
+- **nl** Nederlands: `Verbond & Werkplaats`
+- **pl** Polski: `Przymierze i Warsztat`
+- **ru** Русский: `Завет и Мастерская`
+- **tr** Türkçe: `Ahit ve Atölye`
+- **ar** العربية: `الميثاق والورشة`
+- **hi** हिन्दी: `अनुबंध और कार्यशाला`
+- **mr** मराठी: `करार आणि कार्यशाळा`
+- **ja** 日本語: `盟約と工房`
+- **zh-Hans** 简体中文: `盟约与工坊`
 
 ### `next.tour.login.world.body`
 
-- **en** (source, unapproved): Keep characters, places, and series lore consistent in Covenant, and open the offline Workshop whenever you want fresh names, places, or world details.
-- **es** Español: `Mantén personajes, lugares y reglas coherentes en Covenant, y abre Taller sin conexión cuando busques nombres o detalles del mundo.`
-- **fr** Français: `Préservez la cohérence des personnages et lieux dans Covenant, et ouvrez l’Atelier hors ligne pour trouver des noms et détails d’univers.`
-- **de** Deutsch: `Halten Sie Figuren, Orte und Reihen-Kontinuität in Covenant fest und nutzen Sie die Offline-Werkstatt für Namen und Weltdetails.`
-- **it** Italiano: `Tieni coerenti personaggi, luoghi e lore in Covenant e apri il Laboratorio offline per nomi e dettagli del mondo.`
-- **pt** Português: `Mantenha personagens, lugares e regras consistentes no Covenant e abra a Oficina offline para nomes e detalhes do universo.`
-- **nl** Nederlands: `Houd personages, plaatsen en reekscontinuïteit bij in Covenant en gebruik de offline Werkplaats voor namen en werelddetails.`
-- **pl** Polski: `Dbaj o spójność postaci i miejsc w Covenant, a w trybie offline korzystaj z Warsztatu dla nazw i detali świata.`
-- **ru** Русский: `Храните персонажей, локации и факты серии в Covenant, а офлайн-Мастерская поможет с именами и деталями мира.`
-- **tr** Türkçe: `Karakterleri, mekânları ve seri sürekliliğini Covenant’ta tut; yeni isimler ve dünya detayları için çevrimdışı Atölye’yi aç.`
-- **ar** العربية: `حافظ على اتساق الشخصيات والأماكن في Covenant، وافتح الورشة دون اتصال لابتكار الأسماء وتفاصيل العالم.`
-- **hi** हिन्दी: `Covenant में पात्रों, स्थानों और श्रृंखला की निरंतरता संभालें, और नाम व विश्व विवरण के लिए ऑफ़लाइन वर्कशॉप खोलें।`
-- **mr** मराठी: `Covenant मध्ये पात्रे, ठिकाणे आणि मालिकेतील सातत्य जपा; नावे व तपशिलांसाठी ऑफलाइन वर्कशॉप उघडा.`
-- **ja** 日本語: `登場人物や地名、シリーズの整合性をCovenantで管理し、名前や世界観の着想にはオフライン工房を活用できます。`
-- **zh-Hans** 简体中文: `在 Covenant 中维护人物、地点与系列设定，随时打开离线工坊获取命名与世界观细节。`
+- **en** (source, unapproved): Keep your book’s people, places and things in the Covenant, shared across a series if you like, and open the Workshop for names, titles and prompts, made on this device with no connection needed.
+- **es** Español: `Guarda las personas, lugares y cosas de tu libro en el Pacto, compartido con toda una serie si quieres, y abre el Taller para nombres, títulos e ideas, creados en este dispositivo sin necesidad de conexión.`
+- **fr** Français: `Gardez les personnes, lieux et objets de votre livre dans le Pacte, partagé avec toute une série si vous le souhaitez, et ouvrez l’Atelier pour des noms, des titres et des pistes, créés sur cet appareil sans connexion.`
+- **de** Deutsch: `Halten Sie Personen, Orte und Dinge Ihres Buchs im Pakt fest, auf Wunsch für eine ganze Reihe, und öffnen Sie die Werkstatt für Namen, Titel und Impulse, erzeugt auf diesem Gerät, ganz ohne Verbindung.`
+- **it** Italiano: `Tieni persone, luoghi e cose del libro nel Patto, condiviso con un’intera serie se vuoi, e apri la Bottega per nomi, titoli e spunti, creati su questo dispositivo senza bisogno di connessione.`
+- **pt** Português: `Guarde as pessoas, os lugares e as coisas do livro no Pacto, partilhado com uma série inteira se quiser, e abra a Oficina para nomes, títulos e sugestões, criados neste dispositivo sem precisar de ligação.`
+- **nl** Nederlands: `Bewaar de personen, plaatsen en dingen van je boek in het Verbond, desgewenst gedeeld met een hele reeks, en open de Werkplaats voor namen, titels en schrijfprompts, gemaakt op dit apparaat zonder verbinding.`
+- **pl** Polski: `Trzymaj ludzi, miejsca i rzeczy z książki w Przymierzu, jeśli chcesz wspólnym dla całej serii, a w Warsztacie znajdziesz imiona, tytuły i podpowiedzi tworzone na tym urządzeniu, bez połączenia.`
+- **ru** Русский: `Храните людей, места и вещи книги в Завете — при желании общем для всей серии, — а в Мастерской берите имена, названия и подсказки, созданные на этом устройстве без подключения к сети.`
+- **tr** Türkçe: `Kitabınızın kişilerini, yerlerini ve nesnelerini Ahit’te tutun, isterseniz bütün bir seriyle paylaşın; isimler, başlıklar ve fikirler için Atölye’yi açın, hepsi bağlantı gerekmeden bu cihazda üretilir.`
+- **ar** العربية: `احفظ شخصيات كتابك وأماكنه وأشياءه في الميثاق، مشتركاً بين سلسلة كاملة إن شئت، وافتح الورشة لأسماء وعناوين وأفكار تُصنع على هذا الجهاز دون حاجة إلى اتصال.`
+- **hi** हिन्दी: `अपनी किताब के लोग, जगहें और चीज़ें अनुबंध में रखें, चाहें तो पूरी सीरीज़ में साझा करके, और नाम, शीर्षक और प्रॉम्प्ट के लिए कार्यशाला खोलें, जो बिना कनेक्शन के इसी डिवाइस पर बनते हैं।`
+- **mr** मराठी: `तुमच्या पुस्तकातील व्यक्ती, ठिकाणे आणि गोष्टी करारात ठेवा, हवे तर पूर्ण मालिकेत सामायिक, आणि नावे, शीर्षके व सूचनांसाठी कार्यशाळा उघडा, ज्या कनेक्शनशिवाय याच डिव्हाइसवर तयार होतात.`
+- **ja** 日本語: `本の人物・場所・物は盟約にまとめ、必要ならシリーズ全体で共有できます。工房では名前、タイトル、執筆のヒントを、この端末だけで接続なしに作れます。`
+- **zh-Hans** 简体中文: `把书中的人物、地点与事物记在盟约里，也可在整个系列间共享；打开工坊获取名字、标题与写作提示，全部在本设备生成，无需联网。`
 
 ### `next.tour.login.world.tip`
 
-- **en** (source, unapproved): Covenant entries also appear live inside Split View while you draft.
-- **es** Español: `Las fichas de Covenant también se muestran en vivo en Vista dividida.`
-- **fr** Français: `Vos fiches Covenant s’affichent aussi en direct dans la Vue scindée.`
-- **de** Deutsch: `Covenant-Einträge erscheinen auch live in der geteilten Ansicht.`
-- **it** Italiano: `Le voci di Covenant compaiono dal vivo anche nella Vista divisa.`
-- **pt** Português: `Os registros do Covenant também aparecem ao vivo na Tela dividida.`
-- **nl** Nederlands: `Covenant-items verschijnen ook live in de gesplitste weergave.`
-- **pl** Polski: `Wpisy Covenant widać też na żywo w Widoku podzielonym.`
-- **ru** Русский: `Записи Covenant также доступны вживую в Разделённом виде.`
-- **tr** Türkçe: `Covenant kayıtları yazarken Bölünmüş Görünüm’de de canlı görünür.`
-- **ar** العربية: `تظهر بطاقات Covenant أيضاً مباشرة داخل العرض المقسوم.`
-- **hi** हिन्दी: `लिखते समय Covenant प्रविष्टियाँ स्प्लिट व्यू में भी लाइव दिखती हैं।`
-- **mr** मराठी: `लिहिताना Covenant नोंदी स्प्लिट व्ह्यूमध्येही थेट दिसतात.`
-- **ja** 日本語: `Covenantの項目は執筆中の分割ビューでもリアルタイム参照できます。`
-- **zh-Hans** 简体中文: `Covenant 条目也可在写作时通过分屏视图实时查阅。`
+- **en** (source, unapproved): Covenant entries also show live in Split, beside the page, while you draft.
+- **es** Español: `Las entradas del Pacto también se ven en vivo en Dividir, junto a la página, mientras escribes.`
+- **fr** Français: `Les entrées du Pacte s’affichent aussi en direct dans Scinder, à côté de la page, pendant que vous écrivez.`
+- **de** Deutsch: `Pakt-Einträge erscheinen beim Schreiben auch live unter Teilen, neben der Seite.`
+- **it** Italiano: `Le voci del Patto compaiono dal vivo anche in Dividi, accanto alla pagina, mentre scrivi.`
+- **pt** Português: `As entradas do Pacto também aparecem ao vivo em Dividir, ao lado da página, enquanto escreve.`
+- **nl** Nederlands: `Verbond-items verschijnen tijdens het schrijven ook live in Splitsen, naast de pagina.`
+- **pl** Polski: `Wpisy Przymierza widać też na żywo w Podziel, obok strony, gdy piszesz.`
+- **ru** Русский: `Записи Завета также видны вживую в «Разделить», рядом со страницей, пока вы пишете.`
+- **tr** Türkçe: `Ahit kayıtları siz yazarken Böl’de, sayfanın yanında da canlı görünür.`
+- **ar** العربية: `تظهر مدخلات الميثاق أيضاً مباشرة في «تقسيم»، بجانب الصفحة، أثناء الكتابة.`
+- **hi** हिन्दी: `लिखते समय अनुबंध की प्रविष्टियाँ “विभाजित” में, पेज के पास, लाइव भी दिखती हैं।`
+- **mr** मराठी: `लिहिताना करारातील नोंदी “विभागणी”मध्ये, पानाशेजारी, थेटही दिसतात.`
+- **ja** 日本語: `盟約の項目は、執筆中も「分割」でページの横にリアルタイムで表示できます。`
+- **zh-Hans** 简体中文: `写作时，盟约条目也会在页面旁的“分屏”中实时显示。`
 
 ### `next.tour.login.zen.title`
 
@@ -28436,93 +28448,93 @@ UNSIGNED drafts. The guided tour that replaces the quick tour in the studio: a w
 
 ### `next.tour.login.zen.body`
 
-- **en** (source, unapproved): Step into Zen mode to clear every panel and toolbar away, leaving only calm typography and optional ambient atmosphere for deep drafting sessions.
-- **es** Español: `Entra en modo Zen para despejar paneles y barras, dejando solo la tipografía serena y ambiente opcional para escribir sin interrupciones.`
-- **fr** Français: `Activez le mode Zen pour effacer panneaux et barres d’outils, ne laissant qu’une page calme et une ambiance optionnelle.`
-- **de** Deutsch: `Im Zen-Modus verschwinden alle Leisten und Menüs — zurück bleibt nur ruhige Typografie und optionale Atmosphäre.`
-- **it** Italiano: `Entra in modalità Zen per nascondere pannelli e barre, lasciando solo la pagina e un’atmosfera discreta.`
-- **pt** Português: `Entre no modo Zen para ocultar painéis e barras, deixando apenas tipografia serena e ambiente opcional.`
-- **nl** Nederlands: `Schakel Zen-modus in om panelen en knoppen te verbergen, zodat alleen rustige typografie overblijft.`
-- **pl** Polski: `Tryb Zen ukrywa panele i narzędzia, zostawiając spokojną stronę i opcjonalne tło do głębokiej pracy.`
-- **ru** Русский: `Режим Дзен скрывает все панели, оставляя чистую страницу и спокойную атмосферу для глубокой работы.`
-- **tr** Türkçe: `Derin yazım oturumları için tüm panelleri gizleyen Zen moduna geç; yalnızca sakin tipografi kalsın.`
-- **ar** العربية: `ادخل وضع زِن لإخفاء كل الألواح والأشرطة، لتبقى وحدك مع الصفحة الهادئة وأجواء اختيارية للتركيز العميق.`
-- **hi** हिन्दी: `सभी पैनल और टूलबार हटाकर शांत पृष्ठ और वैकल्पिक परिवेश के साथ एकाग्र लेखन करें।`
-- **mr** मराठी: `सगळे पॅनेल्स बाजूला सारून शांत टायपोग्राफी आणि पर्यायी वातावरणात एकाग्रतेने लिहा.`
-- **ja** 日本語: `パネルとツールバーをすべて隠し、落ち着いた文字組みと任意の環境音だけで深く執筆できます。`
-- **zh-Hans** 简体中文: `进入禅模式可隐藏所有面板与工具栏，只保留舒缓的版面与可选氛围，让你全心沉浸创作。`
+- **en** (source, unapproved): Zen leaves only the page and your words, with a picture behind them if you like, and ambient sound when you turn it on.
+- **es** Español: `Zen deja solo la página y tus palabras, con una imagen detrás si quieres y sonido ambiente cuando lo activas.`
+- **fr** Français: `Zen ne laisse que la page et vos mots, avec une image derrière si vous le souhaitez, et un son d’ambiance quand vous l’activez.`
+- **de** Deutsch: `Zen lässt nur die Seite und Ihre Worte, auf Wunsch mit einem Bild dahinter und mit Hintergrundklang, wenn Sie ihn einschalten.`
+- **it** Italiano: `Zen lascia solo la pagina e le tue parole, con un’immagine dietro se vuoi e un suono d’ambiente quando lo attivi.`
+- **pt** Português: `O Zen deixa apenas a página e as suas palavras, com uma imagem por trás se quiser e som ambiente quando o ligar.`
+- **nl** Nederlands: `Zen laat alleen de pagina en je woorden over, desgewenst met een afbeelding erachter, en sfeergeluid als je dat aanzet.`
+- **pl** Polski: `Zen zostawia tylko stronę i Twoje słowa, jeśli chcesz z obrazem w tle, a dźwięk otoczenia gra, gdy go włączysz.`
+- **ru** Русский: `Режим Zen оставляет только страницу и ваши слова, при желании с картиной позади, и фоновый звук, если вы его включите.`
+- **tr** Türkçe: `Zen yalnızca sayfayı ve sözcüklerinizi bırakır; isterseniz arkada bir resim olur, açtığınızda da ortam sesi.`
+- **ar** العربية: `يُبقي وضع Zen الصفحة وكلماتك فقط، مع صورة خلفها إن شئت، وصوت محيطي حين تشغّله.`
+- **hi** हिन्दी: `ज़ेन में सिर्फ़ पेज और आपके शब्द रहते हैं, चाहें तो पीछे एक चित्र, और चालू करने पर परिवेश की ध्वनि।`
+- **mr** मराठी: `झेनमध्ये फक्त पान आणि तुमचे शब्द उरतात, हवे तर मागे एखादे चित्र, आणि तुम्ही सुरू केल्यास सभोवतालचा आवाज.`
+- **ja** 日本語: `Zen ではページと言葉だけが残ります。好みで背景に絵を置き、オンにすれば環境音も流せます。`
+- **zh-Hans** 简体中文: `Zen 模式只留下页面和你的文字；可选背景画面，开启后还有环境音。`
 
 ### `next.tour.login.zen.tip`
 
-- **en** (source, unapproved): Press Escape anytime to return gently to the full studio.
-- **es** Español: `Pulsa Escape en cualquier momento para volver al estudio completo.`
-- **fr** Français: `Appuyez sur Échap à tout moment pour retrouver le studio complet.`
-- **de** Deutsch: `Mit Escape kehren Sie jederzeit sanft ins Studio zurück.`
-- **it** Italiano: `Premi Esc in qualsiasi momento per tornare allo studio completo.`
-- **pt** Português: `Pressione Escape a qualquer momento para voltar ao estúdio completo.`
-- **nl** Nederlands: `Druk altijd op Escape om terug te keren naar de volledige studio.`
-- **pl** Polski: `Naciśnij Escape w dowolnej chwili, aby wrócić do pełnego studia.`
-- **ru** Русский: `Нажмите Escape в любой момент, чтобы вернуться к полной студии.`
-- **tr** Türkçe: `Tam stüdyoya dönmek için istediğin zaman Escape tuşuna bas.`
-- **ar** العربية: `اضغط Escape في أي لحظة للعودة بسلاسة إلى الاستوديو الكامل.`
-- **hi** हिन्दी: `पूरे स्टूडियो में लौटने के लिए कभी भी Escape दबाएँ।`
-- **mr** मराठी: `पूर्ण स्टुडिओत परतण्यासाठी कधीही Escape दाबा.`
-- **ja** 日本語: `Escapeキーでいつでも通常のスタジオへ戻れます。`
-- **zh-Hans** 简体中文: `随时按 Escape 键即可柔和返回完整工作室。`
+- **en** (source, unapproved): Press Esc to come back to the full studio.
+- **es** Español: `Pulsa Esc para volver al estudio completo.`
+- **fr** Français: `Appuyez sur Échap pour revenir au studio complet.`
+- **de** Deutsch: `Mit Esc kehren Sie zum vollständigen Studio zurück.`
+- **it** Italiano: `Premi Esc per tornare allo studio completo.`
+- **pt** Português: `Prima Esc para voltar ao estúdio completo.`
+- **nl** Nederlands: `Druk op Esc om terug te gaan naar de volledige studio.`
+- **pl** Polski: `Naciśnij Esc, by wrócić do pełnego studia.`
+- **ru** Русский: `Нажмите Esc, чтобы вернуться в полную студию.`
+- **tr** Türkçe: `Tam stüdyoya dönmek için Esc’ye basın.`
+- **ar** العربية: `اضغط Esc للعودة إلى الاستوديو كاملاً.`
+- **hi** हिन्दी: `पूरे स्टूडियो पर लौटने के लिए Esc दबाएँ।`
+- **mr** मराठी: `पूर्ण स्टुडिओवर परत येण्यासाठी Esc दाबा.`
+- **ja** 日本語: `Esc キーで元のスタジオに戻ります。`
+- **zh-Hans** 简体中文: `按 Esc 返回完整工作室。`
 
 ### `next.tour.login.export.title`
 
-- **en** (source, unapproved): Preview & publish anywhere
-- **es** Español: `Previsualiza y publica en todas partes`
-- **fr** Français: `Prévisualiser et publier partout`
-- **de** Deutsch: `Vorschau & überall veröffentlichen`
-- **it** Italiano: `Anteprima e pubblicazione ovunque`
-- **pt** Português: `Prévia e publicação em todo lugar`
-- **nl** Nederlands: `Voorbeeld & overal publiceren`
-- **pl** Polski: `Podgląd i publikacja wszędzie`
-- **ru** Русский: `Просмотр и публикация повсюду`
-- **tr** Türkçe: `Önizle ve her yerde yayımla`
-- **ar** العربية: `معاينة ونشر في كل مكان`
-- **hi** हिन्दी: `पूर्वावलोकन और हर जगह प्रकाशन`
-- **mr** मराठी: `पूर्वावलोकन आणि कुठेही प्रकाशन`
-- **ja** 日本語: `プレビューと多彩な書き出し`
-- **zh-Hans** 简体中文: `实时预览与全平台发布`
+- **en** (source, unapproved): Preview & export
+- **es** Español: `Vista previa y exportación`
+- **fr** Français: `Aperçu et export`
+- **de** Deutsch: `Vorschau & Export`
+- **it** Italiano: `Anteprima ed esportazione`
+- **pt** Português: `Pré-visualização e exportação`
+- **nl** Nederlands: `Voorbeeld & export`
+- **pl** Polski: `Podgląd i eksport`
+- **ru** Русский: `Предпросмотр и экспорт`
+- **tr** Türkçe: `Önizleme ve dışa aktarma`
+- **ar** العربية: `المعاينة والتصدير`
+- **hi** हिन्दी: `प्रीव्यू और एक्सपोर्ट`
+- **mr** मराठी: `प्रीव्ह्यू आणि एक्सपोर्ट`
+- **ja** 日本語: `プレビューと書き出し`
+- **zh-Hans** 简体中文: `预览与导出`
 
 ### `next.tour.login.export.body`
 
-- **en** (source, unapproved): Inspect your book in live E-reader and Print Interior views, run store checks, and export clean EPUB, Print PDF, Word DOCX, Markdown, or full Beuk backups.
-- **es** Español: `Revisa tu libro en vista de lector electrónico e interior impreso, ejecuta comprobaciones de tienda y exporta EPUB, PDF, DOCX, Markdown o copias de seguridad.`
-- **fr** Français: `Contrôlez votre livre en vue liseuse et pages imprimées, lancez les vérifications boutiques et exportez EPUB, PDF, DOCX, Markdown ou sauvegarde Beuk.`
-- **de** Deutsch: `Prüfen Sie E-Reader- und Druckseiten, starten Sie Shop-Prüfungen und exportieren Sie EPUB, Druck-PDF, DOCX, Markdown oder Beuk-Backups.`
-- **it** Italiano: `Controlla il libro in vista e-reader e stampa, esegui i controlli store ed esporta EPUB, PDF, DOCX, Markdown o backup completi.`
-- **pt** Português: `Inspecione seu livro no leitor digital e nas páginas impressas, rode verificações de loja e exporte EPUB, PDF, DOCX, Markdown ou backups.`
-- **nl** Nederlands: `Bekijk je boek in e-reader- en drukweergave, draai winkelcontroles en exporteer EPUB, druk-PDF, DOCX, Markdown of Beuk-back-ups.`
-- **pl** Polski: `Sprawdź książkę w podglądzie czytnika i druku, uruchom kontrolę sklepów i wyeksportuj EPUB, PDF, DOCX, Markdown lub kopię zapasową.`
-- **ru** Русский: `Проверьте книгу в режиме ридера и печати, выполните проверки площадок и экспортируйте EPUB, PDF, DOCX, Markdown или резервную копию.`
-- **tr** Türkçe: `Kitabını E-okuyucu ve Baskı İç Görünümü’nde kontrol et, mağaza testlerini çalıştır ve EPUB, Baskı PDF, DOCX, Markdown ya da yedek indir.`
-- **ar** العربية: `افحص كتابك في عرض القارئ الإلكتروني والطباعة الداخلية، وشغّل فحوصات المتاجر، وصدّر EPUB أو PDF أو DOCX أو نسخاً احتياطية.`
-- **hi** हिन्दी: `ई-रीडर और प्रिंट व्यू में पुस्तक जाँचें, स्टोर परीक्षण चलाएँ और EPUB, प्रिंट PDF, DOCX, Markdown या बैकअप निर्यात करें।`
-- **mr** मराठी: `ई-रीडर व छपाई पूर्वावलोकनात पुस्तक तपासा, स्टोअर तपासण्या करा आणि EPUB, प्रिंट PDF, DOCX किंवा बॅकअप डाउनलोड करा.`
-- **ja** 日本語: `電子書籍・印刷見開きプレビューとストアチェックを経て、EPUB・印刷PDF・DOCX・Markdown・完全バックアップを出力できます。`
-- **zh-Hans** 简体中文: `在电子阅读器与印刷内页视图中检查成书效果，运行书店合规检查，导出 EPUB、印刷 PDF、DOCX、Markdown 或完整备份。`
+- **en** (source, unapproved): Look at your book on an e-reader or as a hardcover, open the Print View, run Store-ready?, and export EPUB, a print-ready PDF, Word, Markdown or a whole-project archive.
+- **es** Español: `Mira tu libro en un lector electrónico o en tapa dura, abre la vista de impresión, pulsa «¿Listo para la tienda?» y exporta EPUB, un PDF listo para imprimir, Word, Markdown o un archivo del proyecto completo.`
+- **fr** Français: `Regardez votre livre sur une liseuse ou en relié, ouvrez la vue d’impression, lancez « Prêt pour la boutique ? » et exportez un EPUB, un PDF prêt à imprimer, un fichier Word, du Markdown ou une archive du projet entier.`
+- **de** Deutsch: `Sehen Sie Ihr Buch auf einem E-Reader oder als Hardcover an, öffnen Sie die Druckansicht, führen Sie „Bereit für den Shop?“ aus und exportieren Sie EPUB, ein druckfertiges PDF, Word, Markdown oder ein Archiv des ganzen Projekts.`
+- **it** Italiano: `Guarda il libro su un e-reader o in copertina rigida, apri la vista di stampa, avvia «Pronto per lo store?» ed esporta EPUB, un PDF pronto per la stampa, Word, Markdown o un archivio dell’intero progetto.`
+- **pt** Português: `Veja o livro num leitor digital ou em capa dura, abra a vista de impressão, execute «Pronto para a loja?» e exporte EPUB, um PDF pronto para impressão, Word, Markdown ou um arquivo do projeto inteiro.`
+- **nl** Nederlands: `Bekijk je boek op een e-reader of als gebonden boek, open de drukweergave, start ‘Klaar voor de winkel?’ en exporteer EPUB, een drukklare pdf, Word, Markdown of een archief van het hele project.`
+- **pl** Polski: `Obejrzyj książkę na czytniku lub w twardej oprawie, otwórz widok druku, uruchom „Gotowe dla sklepu?” i eksportuj EPUB, PDF gotowy do druku, Word, Markdown albo archiwum całego projektu.`
+- **ru** Русский: `Посмотрите книгу на ридере или в твёрдом переплёте, откройте вид для печати, запустите «Готово для магазина?» и экспортируйте EPUB, PDF, готовый к печати, Word, Markdown или архив всего проекта.`
+- **tr** Türkçe: `Kitabınıza bir e-okuyucuda ya da sert kapak olarak bakın, baskı görünümünü açın, “Mağazaya hazır mı?”yı çalıştırın ve EPUB, baskıya hazır PDF, Word, Markdown ya da tüm projenin arşivini dışa aktarın.`
+- **ar** العربية: `شاهد كتابك على قارئ إلكتروني أو بغلاف مقوّى، وافتح عرض الطباعة، وشغّل «جاهز للمتجر؟»، وصدّر EPUB أو PDF جاهزاً للطباعة أو Word أو Markdown أو أرشيفاً للمشروع كله.`
+- **hi** हिन्दी: `अपनी किताब को ई-रीडर पर या हार्डकवर के रूप में देखें, प्रिंट व्यू खोलें, “स्टोर के लिए तैयार?” चलाएँ, और EPUB, प्रिंट के लिए तैयार PDF, Word, Markdown या पूरे प्रोजेक्ट का आर्काइव एक्सपोर्ट करें।`
+- **mr** मराठी: `तुमचे पुस्तक ई-रीडरवर किंवा हार्डकव्हर म्हणून पाहा, प्रिंट व्ह्यू उघडा, “स्टोअरसाठी तयार?” चालवा, आणि EPUB, प्रिंटसाठी तयार PDF, Word, Markdown किंवा संपूर्ण प्रोजेक्टचे संग्रहण एक्सपोर्ट करा.`
+- **ja** 日本語: `電子書籍リーダーやハードカバーで本を確かめ、印刷ビューを開き、「ストア入稿OK？」を実行して、EPUB・印刷用PDF・Word・Markdown・プロジェクト全体のアーカイブに書き出せます。`
+- **zh-Hans** 简体中文: `在电子阅读器或精装本视图中查看书稿，打开打印视图，运行“可以上架了吗？”，并导出 EPUB、可印刷 PDF、Word、Markdown 或整个项目的归档。`
 
 ### `next.tour.login.export.tip`
 
-- **en** (source, unapproved): You can replay either guided tour anytime from the bottom of the sidebar.
-- **es** Español: `Puedes repetir cualquier recorrido cuando quieras al pie de la barra lateral.`
-- **fr** Français: `Relancez l’une ou l’autre visite à tout moment au bas de la barre latérale.`
-- **de** Deutsch: `Beide Führungen lassen sich jederzeit unten in der Seitenleiste wiederholen.`
-- **it** Italiano: `Puoi ripetere entrambi i tour in qualunque momento dal fondo della barra laterale.`
-- **pt** Português: `Você pode repetir qualquer tour quando quiser no rodapé da barra lateral.`
-- **nl** Nederlands: `Herhaal beide rondleidingen altijd onderaan de zijbalk.`
-- **pl** Polski: `Oba przewodniki uruchomisz ponownie u dołu paska bocznego.`
-- **ru** Русский: `Любую экскурсию можно повторить из нижней части боковой панели.`
-- **tr** Türkçe: `İki turu da istediğin zaman kenar çubuğunun altından yeniden başlatabilirsin.`
-- **ar** العربية: `يمكنك إعادة أي جولة في أي وقت من أسفل الشريط الجانبي.`
-- **hi** हिन्दी: `दोनों टूर साइडबार के नीचे से कभी भी दोबारा चलाए जा सकते हैं।`
-- **mr** मराठी: `दोन्ही सहली साइडबारच्या तळापासून कधीही पुन्हा सुरू करता येतात.`
-- **ja** 日本語: `どちらのツアーもサイドバー下部からいつでも再生できます。`
-- **zh-Hans** 简体中文: `两条导览路线都可随时在侧边栏底部重新开启。`
+- **en** (source, unapproved): “Show the quick tour”, under the sample story in the sidebar, replays either tour.
+- **es** Español: `«Ver la visita rápida», bajo la historia de ejemplo en la barra lateral, repite cualquiera de las dos visitas.`
+- **fr** Français: `« Revoir la visite rapide », sous l’histoire d’exemple dans la barre latérale, relance l’une ou l’autre visite.`
+- **de** Deutsch: `„Kurzen Rundgang zeigen“ unter der Beispielgeschichte in der Seitenleiste startet beide Rundgänge erneut.`
+- **it** Italiano: `«Mostra la breve visita», sotto la storia di esempio nella barra laterale, ripete l’una o l’altra visita.`
+- **pt** Português: `«Ver a visita rápida», por baixo da história de exemplo na barra lateral, repete qualquer uma das visitas.`
+- **nl** Nederlands: `‘Toon de korte rondleiding’, onder het voorbeeldverhaal in de zijbalk, start elk van beide rondleidingen opnieuw.`
+- **pl** Polski: `„Pokaż krótki przewodnik”, pod przykładową historią na pasku bocznym, uruchomi ponownie każdy z nich.`
+- **ru** Русский: `«Показать краткий обзор» под примером истории на боковой панели запустит любой из обзоров снова.`
+- **tr** Türkçe: `Kenar çubuğunda örnek hikâyenin altındaki “Kısa turu göster”, iki turdan birini yeniden başlatır.`
+- **ar** العربية: `«اعرض الجولة السريعة»، تحت القصة النموذجية في الشريط الجانبي، تعيد أيّاً من الجولتين.`
+- **hi** हिन्दी: `साइडबार में नमूना कहानी के नीचे “छोटा-सा टूर दिखाएँ” दोनों में से कोई भी टूर फिर से चलाता है।`
+- **mr** मराठी: `साइडबारमध्ये नमुना कथेखालील “झटपट ओळख दाखवा” दोन्हीपैकी कोणतीही ओळख पुन्हा चालवते.`
+- **ja** 日本語: `サイドバーのサンプルストーリーの下にある「クイックツアーをもう一度見る」から、どちらのツアーも再生できます。`
+- **zh-Hans** 简体中文: `侧栏中示例故事下方的“再看一遍快速导览”可重新播放任一导览。`
 
 ### `next.tour.import.chapters.title`
 
@@ -28544,147 +28556,147 @@ UNSIGNED drafts. The guided tour that replaces the quick tour in the studio: a w
 
 ### `next.tour.import.chapters.body`
 
-- **en** (source, unapproved): Your imported sections appear in the sidebar. Drag to reorder chapters, split or merge scenes, or mark front and back matter so pagination starts cleanly.
-- **es** Español: `Tus secciones importadas aparecen en la barra lateral. Arrastra para reordenar, divide o une escenas y marca páginas preliminares o finales.`
-- **fr** Français: `Vos sections importées sont listées dans la barre latérale. Réordonnez, scindez ou fusionnez, et distinguez pages liminaires et annexes.`
-- **de** Deutsch: `Ihre importierten Abschnitte stehen in der Seitenleiste. Ziehen Sie Kapitel in Reihenfolge oder kennzeichnen Sie Vor- und Nachspann.`
-- **it** Italiano: `Le sezioni importate appaiono nella barra laterale. Riordina, dividi o unisci scene e imposta pagine iniziali e finali.`
-- **pt** Português: `Suas seções importadas ficam na barra lateral. Reordene capítulos, divida ou junte cenas e defina elementos pré e pós-textuais.`
-- **nl** Nederlands: `Je geïmporteerde secties staan in de zijbalk. Versleep om te herschikken en markeer voor- en nawerk voor schone paginering.`
-- **pl** Polski: `Zaimportowane sekcje są na pasku bocznym. Przeciągaj rozdziały, dziel lub łącz sceny i oznaczaj strony wstępne oraz końcowe.`
-- **ru** Русский: `Импортированные разделы отображаются в боковой панели. Меняйте порядок, объединяйте или делите сцены, отмечайте титульные и финальные части.`
-- **tr** Türkçe: `İçe aktarılan bölümler kenar çubuğundadır. Sürükleyip sırala, sahneleri böl veya birleştir, ön ve arka sayfaları işaretle.`
-- **ar** العربية: `تظهر أقسامك المستوردة في الشريط الجانبي. اسحب للترتيب، قسّم أو ادمج المشاهد، وحدّد الصفحات التمهيدية والختامية.`
-- **hi** हिन्दी: `आयातित खंड साइडबार में दिखते हैं। क्रम बदलें, दृश्य विभाजित या मर्ज करें और प्रारंभिक/अंतिम पृष्ठ चिह्नित करें।`
-- **mr** मराठी: `आयात केलेले विभाग साइडबारमध्ये दिसतात. क्रम बदला, प्रसंग विभागा किंवा एकत्र करा आणि सुरुवातीची व शेवटची पाने ठरवा.`
-- **ja** 日本語: `読み込まれた章がサイドバーに並びます。並べ替えや分割・結合、前付け・後付けの設定でページ番号をきれいに整えられます。`
-- **zh-Hans** 简体中文: `导入后的各章节显示在侧边栏。可拖拽重排、拆分合并场景，并标注扉页与后记以确保页码整洁。`
+- **en** (source, unapproved): Your imported sections are in the sidebar. Drag to reorder them, split or merge chapters, and set each section’s type, such as front or back matter.
+- **es** Español: `Las secciones importadas están en la barra lateral. Arrástralas para reordenarlas, divide o une capítulos y elige el tipo de cada sección, como preliminares o finales.`
+- **fr** Français: `Vos sections importées sont dans la barre latérale. Faites-les glisser pour les réordonner, scindez ou fusionnez des chapitres, et choisissez le type de chaque section, par exemple pages liminaires ou annexes.`
+- **de** Deutsch: `Ihre importierten Abschnitte stehen in der Seitenleiste. Ziehen Sie sie, um sie umzusortieren, teilen oder verbinden Sie Kapitel und legen Sie den Typ jedes Abschnitts fest, etwa Titelei oder Anhang.`
+- **it** Italiano: `Le sezioni importate sono nella barra laterale. Trascinale per riordinarle, dividi o unisci i capitoli e imposta il tipo di ogni sezione, come parti iniziali o finali.`
+- **pt** Português: `As secções importadas estão na barra lateral. Arraste-as para mudar a ordem, divida ou junte capítulos e defina o tipo de cada secção, como páginas preliminares ou finais.`
+- **nl** Nederlands: `Je geïmporteerde secties staan in de zijbalk. Sleep ze om de volgorde te wijzigen, splits of voeg hoofdstukken samen en stel per sectie het type in, zoals voorwerk of nawerk.`
+- **pl** Polski: `Zaimportowane sekcje są na pasku bocznym. Przeciągaj je, by zmienić kolejność, dziel lub scalaj rozdziały i ustaw typ każdej sekcji, np. strony wstępne lub końcowe.`
+- **ru** Русский: `Импортированные разделы — на боковой панели. Перетаскивайте их, чтобы изменить порядок, разделяйте и объединяйте главы и задавайте тип каждого раздела, например вступительные или заключительные страницы.`
+- **tr** Türkçe: `İçe aktarılan bölümleriniz kenar çubuğunda. Sıralamak için sürükleyin, bölümleri bölün veya birleştirin ve her bölümün türünü, örneğin ön ya da arka sayfaları, belirleyin.`
+- **ar** العربية: `أقسامك المستوردة في الشريط الجانبي. اسحبها لتغيير ترتيبها، وقسّم الفصول أو ادمجها، وحدّد نوع كل قسم، مثل الصفحات التمهيدية أو الختامية.`
+- **hi** हिन्दी: `आपके इम्पोर्ट किए गए खंड साइडबार में हैं। क्रम बदलने के लिए उन्हें खींचें, अध्यायों को बाँटें या मिलाएँ, और हर खंड का प्रकार चुनें, जैसे शुरुआती या अंतिम पन्ने।`
+- **mr** मराठी: `तुमचे इम्पोर्ट केलेले विभाग साइडबारमध्ये आहेत. क्रम बदलण्यासाठी त्यांना ओढा, प्रकरणांचे भाग करा किंवा जोडा, आणि प्रत्येक विभागाचा प्रकार ठरवा, उदा. सुरुवातीची किंवा शेवटची पाने.`
+- **ja** 日本語: `読み込んだセクションはサイドバーにあります。ドラッグで並べ替え、章を分割・結合し、前付けや後付けなど各セクションの種類を設定できます。`
+- **zh-Hans** 简体中文: `导入的章节都在侧栏中。拖动即可调整顺序，可拆分或合并章节，并设置每一节的类型，例如前置页或后置页。`
 
 ### `next.tour.import.chapters.tip`
 
-- **en** (source, unapproved): You can always reopen the Import Report under the Import button.
-- **es** Español: `Siempre puedes reabrir el Informe de importación bajo el botón Importar.`
-- **fr** Français: `Rouvrez le rapport d’import à tout moment sous le bouton Importer.`
-- **de** Deutsch: `Den Importbericht öffnen Sie jederzeit wieder unter „Importieren“.`
-- **it** Italiano: `Puoi riaprire il Report di importazione sotto il pulsante Importa.`
-- **pt** Português: `Reabra o Relatório de importação quando quiser sob o botão Importar.`
-- **nl** Nederlands: `Open het Importrapport altijd opnieuw onder de knop Importeren.`
-- **pl** Polski: `Raport importu otworzysz ponownie pod przyciskiem Importuj.`
-- **ru** Русский: `Отчёт об импорте всегда можно открыть снова под кнопкой «Импорт».`
-- **tr** Türkçe: `İçe Aktarma Raporu’nu İçe Aktar düğmesinin altından istediğin zaman açabilirsin.`
-- **ar** العربية: `يمكنك دائماً إعادة فتح تقرير الاستيراد أسفل زر الاستيراد.`
-- **hi** हिन्दी: `आयात बटन के नीचे से आयात रिपोर्ट कभी भी फिर खोलें।`
-- **mr** मराठी: `आयात बटणाखाली आयात अहवाल कधीही पुन्हा उघडता येतो.`
-- **ja** 日本語: `インポート結果レポートはインポートボタンの下からいつでも再表示できます。`
-- **zh-Hans** 简体中文: `可随时在「导入」按钮下方重新打开导入报告。`
+- **en** (source, unapproved): Until you dismiss the Import Report, a button under Import opens it again.
+- **es** Español: `Hasta que cierres definitivamente el informe de importación, un botón bajo Importar lo vuelve a abrir.`
+- **fr** Français: `Tant que vous n’avez pas écarté le rapport d’import, un bouton sous Importer le rouvre.`
+- **de** Deutsch: `Bis Sie den Importbericht verwerfen, öffnet ihn eine Schaltfläche unter „Importieren“ erneut.`
+- **it** Italiano: `Finché non archivi il rapporto di importazione, un pulsante sotto Importa lo riapre.`
+- **pt** Português: `Até dispensar o relatório de importação, um botão por baixo de Importar volta a abri-lo.`
+- **nl** Nederlands: `Zolang je het importrapport niet hebt weggezet, opent een knop onder Importeren het opnieuw.`
+- **pl** Polski: `Dopóki nie odrzucisz raportu importu, przycisk pod Importem otworzy go ponownie.`
+- **ru** Русский: `Пока вы не скроете отчёт об импорте, кнопка под «Импортом» открывает его снова.`
+- **tr** Türkçe: `İçe aktarma raporunu kapatıp kaldırana kadar, İçe aktar’ın altındaki bir düğme onu yeniden açar.`
+- **ar** العربية: `إلى أن تتجاهل تقرير الاستيراد، يعيد زرٌّ تحت «استيراد» فتحه.`
+- **hi** हिन्दी: `जब तक आप इम्पोर्ट रिपोर्ट को हटा नहीं देते, इम्पोर्ट के नीचे एक बटन उसे फिर खोलता है।`
+- **mr** मराठी: `तुम्ही इम्पोर्ट अहवाल काढून टाकेपर्यंत, इम्पोर्टखालील एक बटण तो पुन्हा उघडते.`
+- **ja** 日本語: `読み込みレポートを閉じて片付けるまでは、読み込みの下のボタンでもう一度開けます。`
+- **zh-Hans** 简体中文: `在你忽略导入报告之前，“导入”下方的按钮可以再次打开它。`
 
 ### `next.tour.import.polish.title`
 
-- **en** (source, unapproved): Polish without breaking prose
-- **es** Español: `Pule sin romper la prosa`
-- **fr** Français: `Réviser sans casser le texte`
-- **de** Deutsch: `Feinschliff ohne Risiko`
-- **it** Italiano: `Rifinisci senza rompere il testo`
-- **pt** Português: `Lapide sem quebrar o texto`
-- **nl** Nederlands: `Redigeer zonder risico`
-- **pl** Polski: `Redaguj bez ryzyka`
-- **ru** Русский: `Правьте без риска для текста`
-- **tr** Türkçe: `Metni bozmadan parlat`
-- **ar** العربية: `صقل النص دون مخاطرة`
-- **hi** हिन्दी: `गद्य को सुरक्षित रखकर निखारें`
-- **mr** मराठी: `मजकूर न बिघडवता उजळा`
-- **ja** 日本語: `本文を守りながら推敲する`
-- **zh-Hans** 简体中文: `无损润色文字`
+- **en** (source, unapproved): Comment as you read
+- **es** Español: `Comenta mientras lees`
+- **fr** Français: `Commenter au fil de la lecture`
+- **de** Deutsch: `Beim Lesen kommentieren`
+- **it** Italiano: `Commenta mentre leggi`
+- **pt** Português: `Comente enquanto lê`
+- **nl** Nederlands: `Opmerkingen tijdens het lezen`
+- **pl** Polski: `Komentuj podczas czytania`
+- **ru** Русский: `Комментируйте по ходу чтения`
+- **tr** Türkçe: `Okurken yorum yapın`
+- **ar** العربية: `علّق أثناء القراءة`
+- **hi** हिन्दी: `पढ़ते हुए टिप्पणी दें`
+- **mr** मराठी: `वाचताना टिपा द्या`
+- **ja** 日本語: `読みながらコメント`
+- **zh-Hans** 简体中文: `边读边批注`
 
 ### `next.tour.import.polish.body`
 
-- **en** (source, unapproved): Turn on Suggest mode to test line edits non-destructively and leave inline margin comments as you review. Use Split View to keep a reference chapter or notes beside your draft.
-- **es** Español: `Usa Sugerencias para probar correcciones de forma no destructiva y deja comentarios al margen. Abre Vista dividida para tener notas o capítulos a la vista.`
-- **fr** Français: `Activez Suggestions pour tester des corrections sans risque et annotez la marge. La Vue scindée garde vos notes ou un autre chapitre sous les yeux.`
-- **de** Deutsch: `Aktivieren Sie den Vorschlagsmodus für zerstörungsfreie Korrekturen und Randkommentare. Die geteilte Ansicht hält Referenzkapitel oder Notizen griffbereit.`
-- **it** Italiano: `Usa Suggerimenti per provare modifiche in modo non distruttivo e aggiungi commenti a margine. Con Vista divisa tieni note o capitoli accanto.`
-- **pt** Português: `Use Sugestões para testar correções sem risco e anote comentários à margem. Com a Tela dividida, consulte notas ou capítulos ao lado.`
-- **nl** Nederlands: `Gebruik Suggestiemodus om wijzigingen veilig te testen en kanttekeningen te plaatsen naast je referentie in Gesplitst scherm.`
-- **pl** Polski: `Włącz Sugestie, by bezpiecznie testować poprawki i notować komentarze. Widok podzielony utrzyma notatki lub inny rozdział obok.`
-- **ru** Русский: `Включите режим предложений для бережных правок и заметок на полях. Разделённый вид держит заметки или другую главу рядом.`
-- **tr** Türkçe: `Değişiklikleri güvenle denemek için Öneri modunu aç ve kenar yorumları ekle. Bölünmüş Görünüm ile notlarını yanında tut.`
-- **ar** العربية: `استخدم وضع الاقتراحات لاختبار التعديلات بأمان وترك تعليقات جانبية، مع إبقاء ملاحظاتك أو فصل مرجعي بجانبك في العرض المقسوم.`
-- **hi** हिन्दी: `बिना जोखिम संपादन परखने के लिए सुझाव मोड चालू करें और हाशिए पर टिप्पणियाँ जोड़ें। स्प्लिट व्यू से संदर्भ साथ रखें।`
-- **mr** मराठी: `दुरुस्त्या सुरक्षितपणे तपासण्यासाठी सुचवा मोड सुरू करा आणि टिप्पण्या जोडा. स्प्लिट व्ह्यूमध्ये संदर्भ सोबत ठेवा.`
-- **ja** 日本語: `提案モードで安全に言い換えを試し、余白コメントを残せます。分割ビューでメモや参照章を横に開いて見直せます。`
-- **zh-Hans** 简体中文: `开启建议模式安全尝试改写并添加批注，搭配分屏视图随时对照笔记或参考章节。`
+- **en** (source, unapproved): Select a passage to leave a comment on it as you read. Split keeps another chapter, the Covenant or this chapter’s notes beside the page.
+- **es** Español: `Selecciona un pasaje para dejarle un comentario mientras lees. Dividir mantiene otro capítulo, el Pacto o las notas de este capítulo junto a la página.`
+- **fr** Français: `Sélectionnez un passage pour y laisser un commentaire au fil de la lecture. Scinder garde un autre chapitre, le Pacte ou les notes de ce chapitre à côté de la page.`
+- **de** Deutsch: `Markieren Sie beim Lesen eine Passage, um sie zu kommentieren. Teilen hält ein anderes Kapitel, den Pakt oder die Notizen dieses Kapitels neben der Seite.`
+- **it** Italiano: `Seleziona un passaggio per lasciarvi un commento mentre leggi. Dividi tiene accanto alla pagina un altro capitolo, il Patto o le note di questo capitolo.`
+- **pt** Português: `Selecione uma passagem para lhe deixar um comentário enquanto lê. Dividir mantém outro capítulo, o Pacto ou as notas deste capítulo ao lado da página.`
+- **nl** Nederlands: `Selecteer tijdens het lezen een passage om er een opmerking bij te zetten. Splitsen houdt een ander hoofdstuk, het Verbond of de notities van dit hoofdstuk naast de pagina.`
+- **pl** Polski: `Zaznacz fragment, by zostawić przy nim komentarz podczas czytania. Podziel trzyma obok strony inny rozdział, Przymierze albo notatki tego rozdziału.`
+- **ru** Русский: `Выделите отрывок, чтобы оставить к нему комментарий по ходу чтения. «Разделить» держит рядом со страницей другую главу, Завет или заметки этой главы.`
+- **tr** Türkçe: `Okurken bir bölüm seçip ona yorum bırakın. Böl; başka bir bölümü, Ahit’i ya da bu bölümün notlarını sayfanın yanında tutar.`
+- **ar** العربية: `حدّد مقطعاً لتترك عليه تعليقاً أثناء القراءة. يُبقي «تقسيم» فصلاً آخر أو الميثاق أو ملاحظات هذا الفصل بجانب الصفحة.`
+- **hi** हिन्दी: `पढ़ते हुए किसी अंश को चुनकर उस पर टिप्पणी छोड़ें। “विभाजित” किसी दूसरे अध्याय, अनुबंध या इस अध्याय के नोट्स को पेज के पास रखता है।`
+- **mr** मराठी: `वाचताना एखादा उतारा निवडून त्यावर टीप ठेवा. “विभागणी” दुसरे प्रकरण, करार किंवा या प्रकरणाच्या नोंदी पानाशेजारी ठेवते.`
+- **ja** 日本語: `読みながら文章を選んでコメントを残せます。「分割」で別の章、盟約、この章のメモをページの横に置けます。`
+- **zh-Hans** 简体中文: `阅读时选中一段文字即可留下批注。“分屏”可把另一章、盟约或本章笔记放在页面旁。`
 
 ### `next.tour.import.polish.tip`
 
-- **en** (source, unapproved): Select text on the page for one-click Bold, Italic, Comment, or Suggest.
-- **es** Español: `Selecciona texto para acceder en un clic a Negrita, Cursiva, Comentar o Sugerir.`
-- **fr** Français: `Sélectionnez un extrait pour Gras, Italique, Commenter ou Suggérer en un clic.`
-- **de** Deutsch: `Text markieren für Fett, Kursiv, Kommentar oder Vorschlag mit einem Klick.`
-- **it** Italiano: `Seleziona il testo per Grassetto, Corsivo, Commenta o Suggerisci in un clic.`
-- **pt** Português: `Selecione texto para Negrito, Itálico, Comentar ou Sugerir em um clique.`
-- **nl** Nederlands: `Selecteer tekst voor Vet, Cursief, Opmerking of Suggestie met één klik.`
-- **pl** Polski: `Zaznacz tekst, aby jednym kliknięciem pogrubić, skomentować lub zasugerować.`
-- **ru** Русский: `Выделите текст для быстрого жирного, курсива, комментария или правки.`
-- **tr** Türkçe: `Tek tıkla Kalın, İtalik, Yorum veya Öneri için metin seç.`
-- **ar** العربية: `حدّد النص للخط العريض أو المائل أو التعليق أو الاقتراح بنقرة واحدة.`
-- **hi** हिन्दी: `एक क्लिक में बोल्ड, इटैलिक, टिप्पणी या सुझाव के लिए पाठ चुनें।`
-- **mr** मराठी: `एका क्लिकमध्ये बोल्ड, इटॅलिक, टिप्पणी किंवा सूचनेसाठी मजकूर निवडा.`
-- **ja** 日本語: `テキスト選択で太字・斜体・コメント・提案にすぐアクセスできます。`
-- **zh-Hans** 简体中文: `选中文本即可一键加粗、斜体、批注或发起建议。`
+- **en** (source, unapproved): Select text on the page for one-click Bold, Italic, Link or Comment.
+- **es** Español: `Selecciona texto en la página para aplicar con un clic Negrita, Cursiva, Enlace o Comentario.`
+- **fr** Français: `Sélectionnez du texte sur la page pour Gras, Italique, Lien ou Commentaire en un clic.`
+- **de** Deutsch: `Markieren Sie Text auf der Seite für Fett, Kursiv, Link oder Kommentar mit einem Klick.`
+- **it** Italiano: `Seleziona del testo nella pagina per Grassetto, Corsivo, Link o Commento con un clic.`
+- **pt** Português: `Selecione texto na página para Negrito, Itálico, Ligação ou Comentário com um clique.`
+- **nl** Nederlands: `Selecteer tekst op de pagina voor Vet, Cursief, Link of Opmerking met één klik.`
+- **pl** Polski: `Zaznacz tekst na stronie, by jednym kliknięciem dodać pogrubienie, kursywę, link lub komentarz.`
+- **ru** Русский: `Выделите текст на странице — и полужирный, курсив, ссылка или комментарий в один щелчок.`
+- **tr** Türkçe: `Sayfada metin seçerek tek tıkla Kalın, İtalik, Bağlantı veya Yorum uygulayın.`
+- **ar** العربية: `حدّد نصاً على الصفحة لتطبّق بنقرة واحدة الغامق أو المائل أو الرابط أو التعليق.`
+- **hi** हिन्दी: `पेज पर टेक्स्ट चुनें और एक क्लिक में बोल्ड, इटैलिक, लिंक या टिप्पणी लगाएँ।`
+- **mr** मराठी: `पानावर मजकूर निवडा आणि एका क्लिकमध्ये ठळक, तिरपे, दुवा किंवा टीप लावा.`
+- **ja** 日本語: `ページ上の文字を選ぶと、太字・斜体・リンク・コメントをワンクリックで使えます。`
+- **zh-Hans** 简体中文: `在页面上选中文字，即可一键加粗、斜体、添加链接或批注。`
 
 ### `next.tour.import.typeset.title`
 
-- **en** (source, unapproved): Typeset & kern in one click
-- **es** Español: `Maqueta y ajusta en un clic`
-- **fr** Français: `Composer et créneler en un clic`
-- **de** Deutsch: `Satz & Kerning auf einen Klick`
-- **it** Italiano: `Impaginazione e kerning in un clic`
-- **pt** Português: `Diagramação e kerning em um clique`
-- **nl** Nederlands: `Zetwerk & kerning in één klik`
-- **pl** Polski: `Skład i kerning jednym kliknięciem`
-- **ru** Русский: `Вёрстка и кернинг в один клик`
-- **tr** Türkçe: `Tek tıkla dizgi ve kerning`
-- **ar** العربية: `تنضيد وتقنين بنقرة واحدة`
-- **hi** हिन्दी: `एक क्लिक में टाइपसेट व कर्निंग`
-- **mr** मराठी: `एका क्लिकमध्ये टायपसेट व कर्निंग`
-- **ja** 日本語: `ワンクリック組版とカーニング`
-- **zh-Hans** 简体中文: `一键排版与字距微调`
+- **en** (source, unapproved): Typeset & kern
+- **es** Español: `Compón y ajusta el interletraje`
+- **fr** Français: `Composer et créner`
+- **de** Deutsch: `Setzen & kernen`
+- **it** Italiano: `Componi e regola la crenatura`
+- **pt** Português: `Compor e ajustar o kerning`
+- **nl** Nederlands: `Zetten & kernen`
+- **pl** Polski: `Skład i kerning`
+- **ru** Русский: `Вёрстка и кернинг`
+- **tr** Türkçe: `Dizgi ve kerning`
+- **ar** العربية: `التنضيد وتقارب الأحرف`
+- **hi** हिन्दी: `टाइपसेट और कर्न करें`
+- **mr** मराठी: `जुळणी आणि कर्निंग`
+- **ja** 日本語: `組版とカーニング`
+- **zh-Hans** 简体中文: `排版与字偶间距`
 
 ### `next.tour.import.typeset.body`
 
-- **en** (source, unapproved): Apply a curated book design template in Style, then fine-tune optical kerning, chapter heading tracking, drop caps, and scene dividers to match your genre.
-- **es** Español: `Aplica una plantilla editorial en Estilo y afina el kerning óptico, el espaciado de títulos, las capitulares y los separadores de escena.`
-- **fr** Français: `Appliquez un modèle éditorial dans Style puis ajustez le crénage optique, l’approche des titres, les lettrines et les séparateurs de scènes.`
-- **de** Deutsch: `Wählen Sie unter Stil eine Buchvorlage und verfeinern Sie optisches Kerning, Überschriften-Tracking, Initialen und Szenentrenner.`
-- **it** Italiano: `Applica un modello in Stile e rifinisci kerning ottico, tracking dei titoli, capolettera e divisori di scena.`
-- **pt** Português: `Aplique um modelo editorial em Estilo e refine kerning óptico, espaçamento de títulos, capitulares e separadores.`
-- **nl** Nederlands: `Kies een boekontwerp in Stijl en verfijn optische kerning, kopspatiëring, initialen en scènescheiders.`
-- **pl** Polski: `Zastosuj szablon w zakładce Styl, a potem dopracuj kerning optyczny, rozstaw nagłówków, inicjały i przerywniki.`
-- **ru** Русский: `Выберите книжный шаблон в «Стиле» и настройте оптический кернинг, трекинг заголовков, буквицы и отбивки сцен.`
-- **tr** Türkçe: `Stil sekmesinde kitap şablonu uygula, ardından optik kerning, başlık aralığı, büyük baş harf ve ayırıcıları ince ayarla.`
-- **ar** العربية: `طبّق قالب كتاب جاهز في الأسلوب، ثم اضبط التقنين البصري وتباعد العناوين وفواصل المشاهد بما يلائم عملك.`
-- **hi** हिन्दी: `शैली में पुस्तक टेम्पलेट लागू करें, फिर ऑप्टिकल कर्निंग, शीर्षक अंतराल, ड्रॉप कैप और दृश्य विभाजक सँवारें।`
-- **mr** मराठी: `शैलीमध्ये पुस्तक साचा निवडा आणि ऑप्टिकल कर्निंग, शीर्षक अंतर, ड्रॉप कॅप व विभाजक समायोजित करा.`
-- **ja** 日本語: `スタイルで書籍テンプレートを適用し、光学カーニング・見出し間隔・ドロップキャップ・場面区切りを整えましょう。`
-- **zh-Hans** 简体中文: `在「样式」中应用精选模板，并微调光学字距、标题间距、首字下沉与场景分隔饰符。`
+- **en** (source, unapproved): Pick a theme in Style, then fine-tune fonts, kerning, title spacing, drop caps and ornaments.
+- **es** Español: `Elige un tema en Estilo y afina las fuentes, el interletraje de pares, el espaciado del título, las capitulares y los ornamentos.`
+- **fr** Français: `Choisissez un thème dans Style, puis affinez les polices, le crénage, l’interlettrage du titre, les lettrines et les ornements.`
+- **de** Deutsch: `Wählen Sie unter Stil ein Theme und verfeinern Sie dann Schriften, Unterschneidung, die Laufweite des Titels, Initialen und Ornamente.`
+- **it** Italiano: `Scegli un tema in Stile, poi rifinisci font, crenatura, spaziatura del titolo, capilettera e ornamenti.`
+- **pt** Português: `Escolha um tema em Estilo e afine os tipos de letra, o ajuste de pares, o espaçamento do título, as capitulares e os ornamentos.`
+- **nl** Nederlands: `Kies een thema onder Stijl en verfijn daarna lettertypen, spatiëring per letterpaar, titelspatiëring, initialen en ornamenten.`
+- **pl** Polski: `Wybierz motyw w Stylu, a potem dopracuj fonty, podcinanie par liter, rozstrzelenie tytułu, inicjały i ozdobniki.`
+- **ru** Русский: `Выберите тему во вкладке «Стиль», затем настройте шрифты, кернинг, разрядку заголовка, буквицы и орнаменты.`
+- **tr** Türkçe: `Stil’de bir tema seçin, sonra yazı tiplerini, harf çifti aralığını, başlık harf aralığını, süslü baş harfleri ve süslemeleri ince ayarlayın.`
+- **ar** العربية: `اختر سمة في «الأسلوب»، ثم اضبط بدقة الخطوط وضبط أزواج الأحرف وتباعد أحرف العنوان والحروف الاستهلالية والزخارف.`
+- **hi** हिन्दी: `स्टाइल में एक थीम चुनें, फिर फ़ॉन्ट, अक्षर-युग्म दूरी, शीर्षक के अक्षरों की दूरी, ड्रॉप कैप और सजावट को बारीकी से सेट करें।`
+- **mr** मराठी: `शैलीमध्ये एक थीम निवडा, मग फॉन्ट, अक्षर-जोडी अंतर, शीर्षकातील अक्षरांमधील अंतर, ड्रॉप कॅप आणि अलंकार बारकाईने ठरवा.`
+- **ja** 日本語: `スタイルでテーマを選び、フォント、カーニング、タイトルの字間、ドロップキャップ、飾り罫を微調整します。`
+- **zh-Hans** 简体中文: `在“样式”中选择主题，再细调字体、字偶间距、标题字距、首字下沉与装饰。`
 
 ### `next.tour.import.typeset.tip`
 
-- **en** (source, unapproved): Switch between Paper and Candlelight themes anytime without affecting book colors.
-- **es** Español: `Alterna entre Papel y Luz de vela sin cambiar los colores del libro.`
-- **fr** Français: `Passez de Papier à Bougie sans altérer les couleurs du livre.`
-- **de** Deutsch: `Wechseln Sie zwischen Papier und Kerzenlicht ohne Einfluss auf die Buchfarben.`
-- **it** Italiano: `Alterna Carta e Lume di candela senza cambiare i colori del libro.`
-- **pt** Português: `Alterne entre Papel e Luz de vela sem mudar as cores do livro.`
-- **nl** Nederlands: `Wissel tussen Papier en Kaarslicht zonder de boekkleuren te wijzigen.`
-- **pl** Polski: `Przełączaj motyw Papier i Światło świecy bez zmiany kolorów książki.`
-- **ru** Русский: `Переключайте «Бумагу» и «Свечу», не меняя цвета самой книги.`
-- **tr** Türkçe: `Kitap renklerini değiştirmeden Kâğıt ve Mum Işığı arasında geçiş yap.`
-- **ar** العربية: `بدّل بين سمة الورق وضوء الشمعة دون تغيير ألوان كتابك.`
-- **hi** हिन्दी: `पुस्तक के रंग बदले बिना पेपर और कैंडललाइट थीम के बीच स्विच करें।`
-- **mr** मराठी: `पुस्तकाचे रंग न बदलता पेपर आणि कँडललाइट थीम बदला.`
-- **ja** 日本語: `紙テーマとキャンドルライトの切替は本の配色には影響しません。`
-- **zh-Hans** 简体中文: `切换纸张与烛光界面主题不会改变书籍本身配色。`
+- **en** (source, unapproved): Paper and Candlelight, on the top bar, are the studio’s two looks.
+- **es** Español: `Papel y Luz de vela, en la barra superior, son los dos aspectos del estudio.`
+- **fr** Français: `Papier et Chandelle, dans la barre du haut, sont les deux apparences du studio.`
+- **de** Deutsch: `Papier und Kerzenlicht in der oberen Leiste sind die beiden Ansichten des Studios.`
+- **it** Italiano: `Carta e Lume di candela, nella barra in alto, sono i due aspetti dello studio.`
+- **pt** Português: `Papel e Luz de vela, na barra superior, são os dois aspetos do estúdio.`
+- **nl** Nederlands: `Papier en Kaarslicht, in de bovenbalk, zijn de twee weergaven van de studio.`
+- **pl** Polski: `Papier i Blask świec na górnym pasku to dwa wyglądy studia.`
+- **ru** Русский: `«Бумага» и «При свечах» на верхней панели — два оформления студии.`
+- **tr** Türkçe: `Üst çubuktaki Kâğıt ve Mum ışığı, stüdyonun iki görünümüdür.`
+- **ar** العربية: `«الورق» و«ضوء الشموع» في الشريط العلوي هما مظهرا الاستوديو.`
+- **hi** हिन्दी: `ऊपर की पट्टी पर कागज़ और मोमबत्ती की रोशनी स्टूडियो के दो रूप हैं।`
+- **mr** मराठी: `वरच्या पट्टीवरील कागद आणि मेणबत्ती हे स्टुडिओचे दोन रूप आहेत.`
+- **ja** 日本語: `上部バーのペーパーとキャンドルライトが、スタジオの2つの外観です。`
+- **zh-Hans** 简体中文: `顶栏中的“纸面”与“烛光”是工作室的两种外观。`
 
 ### `next.tour.import.preview.title`
 
@@ -28706,39 +28718,39 @@ UNSIGNED drafts. The guided tour that replaces the quick tour in the studio: a w
 
 ### `next.tour.import.preview.body`
 
-- **en** (source, unapproved): Use the live Preview pane to flip through reflowable e-book screens and exact print interior spreads—catching widows, orphans, or layout tweaks early.
-- **es** Español: `Usa la vista previa en vivo para recorrer pantallas de e-book y pliegos de impresión, detectando viudas, huérfanas o ajustes antes de exportar.`
-- **fr** Français: `Parcourez l’aperçu en direct en mode liseuse et doubles pages imprimées afin de repérer veuves, orphelines et détails de mise en page.`
-- **de** Deutsch: `Blättern Sie in der Live-Vorschau durch E-Book-Ansichten und Druckbögen, um Hurenkinder, Schusterjungen und Umbrüche früh zu erkennen.`
-- **it** Italiano: `Sfoglia l’anteprima dal vivo tra schermi e-book e doppie pagine di stampa per individuare vedove, orfane e ritocchi.`
-- **pt** Português: `Folheie a prévia ao vivo em telas de e-book e páginas duplas de impressão para detectar viúvas, órfãs e ajustes.`
-- **nl** Nederlands: `Blader door het live voorbeeld van e-bookschermen en drukspreads om weduwen, wezen en pagina-einden vroeg te zien.`
-- **pl** Polski: `Przejrzyj na żywo strony e-booka oraz rozkładówki do druku, by wcześnie wyłapać wdowy, bękarty i złamania.`
-- **ru** Русский: `Полистайте живой предпросмотр экранов e-book и печатных разворотов, чтобы заранее поправить висячие строки и переходы.`
-- **tr** Türkçe: `Canlı Önizleme ile e-kitap ekranlarını ve baskı sayfalarını çevir; dul-yetim satırları ve taşmaları erken yakala.`
-- **ar** العربية: `تصفّح المعاينة الحية لشاشات الكتاب الإلكتروني والصفحات المطبوعة لاكتشاف الأسطر اليتيمة وضبط التخطيط مبكراً.`
-- **hi** हिन्दी: `लाइव पूर्वावलोकन में ई-बुक स्क्रीन और प्रिंट स्प्रेड पलटें ताकि लेआउट की कमियाँ पहले ही सुधर जाएँ।`
-- **mr** मराठी: `थेट पूर्वावलोकनात ई-बुक स्क्रीन आणि छपाई पाने तपासून मांडणीतील बारकावे आधीच दुरुस्त करा.`
-- **ja** 日本語: `ライブプレビューで電子書籍画面と印刷見開きをめくり、行送りや孤立行を書き出し前にチェックできます。`
-- **zh-Hans** 简体中文: `翻阅实时预览中的电子书屏幕与印刷跨页，尽早发现孤行、寡行或版面微调点。`
+- **en** (source, unapproved): Flip through the preview beside the page on the e-reader you choose, or as a hardcover, and catch layout problems early.
+- **es** Español: `Hojea la vista previa junto a la página en el lector electrónico que elijas, o en tapa dura, y detecta pronto los problemas de maquetación.`
+- **fr** Français: `Feuilletez l’aperçu à côté de la page sur la liseuse de votre choix, ou en relié, et repérez tôt les problèmes de mise en page.`
+- **de** Deutsch: `Blättern Sie in der Vorschau neben der Seite auf dem E-Reader Ihrer Wahl oder als Hardcover und erkennen Sie Layoutprobleme früh.`
+- **it** Italiano: `Sfoglia l’anteprima accanto alla pagina sull’e-reader che scegli, o in copertina rigida, e individua presto i problemi di impaginazione.`
+- **pt** Português: `Folheie a pré-visualização ao lado da página no leitor digital que escolher, ou em capa dura, e detete cedo os problemas de paginação.`
+- **nl** Nederlands: `Blader door het voorbeeld naast de pagina op de e-reader van je keuze, of als gebonden boek, en zie opmaakproblemen vroeg.`
+- **pl** Polski: `Przeglądaj podgląd obok strony na wybranym czytniku lub w twardej oprawie i wcześnie wyłapuj problemy z układem.`
+- **ru** Русский: `Листайте предпросмотр рядом со страницей на выбранном ридере или в твёрдом переплёте и замечайте проблемы вёрстки заранее.`
+- **tr** Türkçe: `Sayfanın yanındaki önizlemede seçtiğiniz e-okuyucuda ya da sert kapak olarak gezinin, sayfa düzeni sorunlarını erkenden yakalayın.`
+- **ar** العربية: `تصفّح المعاينة بجانب الصفحة على القارئ الإلكتروني الذي تختاره أو بغلاف مقوّى، والتقط مشكلات التخطيط مبكراً.`
+- **hi** हिन्दी: `पेज के पास वाले प्रीव्यू को अपनी चुनी ई-रीडर पर या हार्डकवर के रूप में पलटें, और लेआउट की गड़बड़ियाँ जल्दी पकड़ें।`
+- **mr** मराठी: `पानाशेजारचा प्रीव्ह्यू तुम्ही निवडलेल्या ई-रीडरवर किंवा हार्डकव्हर म्हणून चाळा, आणि मांडणीतील अडचणी लवकर पकडा.`
+- **ja** 日本語: `ページ横のプレビューを、選んだ電子書籍リーダーやハードカバーでめくり、レイアウトの問題を早めに見つけられます。`
+- **zh-Hans** 简体中文: `在页面旁的预览中，用你选择的电子阅读器或精装本翻阅书稿，及早发现版式问题。`
 
 ### `next.tour.import.preview.tip`
 
-- **en** (source, unapproved): Preview reflects only accepted prose, keeping pending suggestions out of sight.
-- **es** Español: `La vista previa muestra solo el texto aceptado, sin clutter de revisión.`
-- **fr** Français: `L’aperçu n’affiche que la prose acceptée, sans bruit de révision.`
-- **de** Deutsch: `Die Vorschau zeigt stets nur angenommenen Text — ganz ohne Korrekturmarken.`
-- **it** Italiano: `L’anteprima mostra solo la prosa accettata, pulita dai segni di revisione.`
-- **pt** Português: `A prévia mostra apenas o texto aceito, livre de marcações de revisão.`
-- **nl** Nederlands: `Het voorbeeld toont uitsluitend geaccepteerde tekst.`
-- **pl** Polski: `Podgląd pokazuje wyłącznie zaakceptowany tekst.`
-- **ru** Русский: `Предпросмотр показывает только принятый текст, без посторонних правок.`
-- **tr** Türkçe: `Önizleme yalnızca kabul edilen metni temiz biçimde gösterir.`
-- **ar** العربية: `تعرض المعاينة النص المقبول فقط دون علامات المراجعة.`
-- **hi** हिन्दी: `पूर्वावलोकन केवल स्वीकृत पाठ दिखाता है।`
-- **mr** मराठी: `पूर्वावलोकनात फक्त स्वीकारलेला मजकूरच दिसतो.`
-- **ja** 日本語: `プレビューには承認済みの本文のみがきれいに表示されます。`
-- **zh-Hans** 简体中文: `预览仅呈现已接受的正文，画面干净无干扰。`
+- **en** (source, unapproved): For the print interior, open Export and choose Open Print View.
+- **es** Español: `Para el interior impreso, abre Exportar y elige «Abrir vista de impresión».`
+- **fr** Français: `Pour l’intérieur imprimé, ouvrez Exporter et choisissez « Ouvrir la vue d'impression ».`
+- **de** Deutsch: `Für den gedruckten Innenteil öffnen Sie „Exportieren“ und wählen „Druckansicht öffnen“.`
+- **it** Italiano: `Per l’interno stampato, apri Esporta e scegli «Apri vista di stampa».`
+- **pt** Português: `Para o miolo impresso, abra Exportar e escolha «Abrir vista de impressão».`
+- **nl** Nederlands: `Voor het gedrukte binnenwerk open je Exporteren en kies je ‘Drukweergave openen’.`
+- **pl** Polski: `Aby zobaczyć wnętrze do druku, otwórz Eksport i wybierz „Otwórz widok druku”.`
+- **ru** Русский: `Чтобы увидеть печатный блок, откройте «Экспорт» и выберите «Открыть вид для печати».`
+- **tr** Türkçe: `Baskı iç sayfaları için Dışa aktar’ı açıp “Baskı görünümünü aç”ı seçin.`
+- **ar** العربية: `لرؤية الصفحات الداخلية المطبوعة، افتح «تصدير» واختر «فتح عرض الطباعة».`
+- **hi** हिन्दी: `छपे हुए भीतरी पन्नों के लिए एक्सपोर्ट खोलें और “प्रिंट व्यू खोलें” चुनें।`
+- **mr** मराठी: `छापील आतील पानांसाठी एक्सपोर्ट उघडा आणि “प्रिंट व्ह्यू उघडा” निवडा.`
+- **ja** 日本語: `印刷用の本文は、「書き出す」を開いて「印刷ビューを開く」を選びます。`
+- **zh-Hans** 简体中文: `要查看印刷内页，请打开“导出”并选择“打开打印视图”。`
 
 ### `next.tour.import.publish.title`
 
@@ -28760,36 +28772,36 @@ UNSIGNED drafts. The guided tour that replaces the quick tour in the studio: a w
 
 ### `next.tour.import.publish.body`
 
-- **en** (source, unapproved): When your manuscript looks right, open Export to run built-in store readiness checks and download clean EPUB, Print PDF, Word DOCX, or a full .beuk-backup.json archive.
-- **es** Español: `Cuando tu libro esté listo, abre Exportar para pasar comprobaciones de tiendas y descargar EPUB, PDF de impresión, DOCX o una copia .beuk-backup.json.`
-- **fr** Français: `Une fois prêt, ouvrez Exporter pour vérifier la conformité des plateformes et télécharger EPUB, PDF d’impression, DOCX ou archive .beuk-backup.json.`
-- **de** Deutsch: `Öffnen Sie Export für integrierte Store-Prüfungen und laden Sie EPUB, Druck-PDF, DOCX oder ein vollständiges .beuk-backup.json herunter.`
-- **it** Italiano: `Quando sei pronto, apri Esporta per i controlli store e scarica EPUB, PDF di stampa, DOCX o un archivio .beuk-backup.json.`
-- **pt** Português: `Quando tudo estiver pronto, abra Exportar para verificações de loja e baixe EPUB, PDF de impressão, DOCX ou backup .beuk-backup.json.`
-- **nl** Nederlands: `Open Exporteren voor ingebouwde winkelcontroles en download EPUB, druk-PDF, DOCX of een volledig .beuk-backup.json-archief.`
-- **pl** Polski: `Otwórz Eksport, wykonaj testy gotowości i pobierz czysty EPUB, PDF do druku, DOCX lub archiwum .beuk-backup.json.`
-- **ru** Русский: `Откройте «Экспорт», чтобы пройти проверки магазинов и скачать чистый EPUB, PDF для печати, DOCX или архив .beuk-backup.json.`
-- **tr** Türkçe: `Hazır olduğunda Dışa Aktar’ı açarak mağaza kontrollerini çalıştır ve EPUB, Baskı PDF, DOCX ya da .beuk-backup.json indir.`
-- **ar** العربية: `عندما يبدو كتابك متكاملاً، افتح التصدير لإجراء الفحوصات وتنزيل EPUB أو PDF للطباعة أو DOCX أو نسخة .beuk-backup.json.`
-- **hi** हिन्दी: `तैयार होने पर निर्यात खोलें, स्टोर जाँच चलाएँ और EPUB, प्रिंट PDF, DOCX या .beuk-backup.json डाउनलोड करें।`
-- **mr** मराठी: `तयार झाल्यावर निर्यात उघडून स्टोअर तपासण्या पूर्ण करा आणि EPUB, प्रिंट PDF, DOCX किंवा .beuk-backup.json मिळवा.`
-- **ja** 日本語: `仕上がったら書き出しからストア適合チェックを実行し、EPUB・印刷PDF・DOCX・.beuk-backup.json を保存できます。`
-- **zh-Hans** 简体中文: `确认无误后打开「导出」，运行内置书店检查并下载 EPUB、印刷 PDF、DOCX 或完整 .beuk-backup.json 备份。`
+- **en** (source, unapproved): When the book looks right, open Export: Store-ready? checks it against KDP’s and IngramSpark’s print rules, and you can build an EPUB, a print-ready PDF, Word or a whole-project archive.
+- **es** Español: `Cuando el libro esté bien, abre Exportar: «¿Listo para la tienda?» lo comprueba con las normas de impresión de KDP e IngramSpark, y puedes crear un EPUB, un PDF listo para imprimir, Word o un archivo del proyecto completo.`
+- **fr** Français: `Quand le livre vous convient, ouvrez Exporter : « Prêt pour la boutique ? » le vérifie selon les règles d’impression de KDP et d’IngramSpark, et vous pouvez produire un EPUB, un PDF prêt à imprimer, un fichier Word ou une archive du projet entier.`
+- **de** Deutsch: `Wenn das Buch passt, öffnen Sie „Exportieren“: „Bereit für den Shop?“ prüft es gegen die Druckregeln von KDP und IngramSpark, und Sie können ein EPUB, ein druckfertiges PDF, Word oder ein Archiv des ganzen Projekts erstellen.`
+- **it** Italiano: `Quando il libro ti convince, apri Esporta: «Pronto per lo store?» lo verifica secondo le regole di stampa di KDP e IngramSpark, e puoi creare un EPUB, un PDF pronto per la stampa, Word o un archivio dell’intero progetto.`
+- **pt** Português: `Quando o livro estiver como quer, abra Exportar: «Pronto para a loja?» verifica-o face às regras de impressão da KDP e da IngramSpark, e pode criar um EPUB, um PDF pronto para impressão, Word ou um arquivo do projeto inteiro.`
+- **nl** Nederlands: `Als het boek goed is, open je Exporteren: ‘Klaar voor de winkel?’ toetst het aan de drukregels van KDP en IngramSpark, en je kunt een EPUB, een drukklare pdf, Word of een archief van het hele project maken.`
+- **pl** Polski: `Gdy książka wygląda dobrze, otwórz Eksport: „Gotowe dla sklepu?” sprawdzi ją według zasad druku KDP i IngramSpark, a Ty zbudujesz EPUB, PDF gotowy do druku, Word lub archiwum całego projektu.`
+- **ru** Русский: `Когда книга готова, откройте «Экспорт»: «Готово для магазина?» проверит её по правилам печати KDP и IngramSpark, а вы сможете собрать EPUB, PDF, готовый к печати, Word или архив всего проекта.`
+- **tr** Türkçe: `Kitap istediğiniz gibi olduğunda Dışa aktar’ı açın: “Mağazaya hazır mı?” onu KDP ve IngramSpark’ın baskı kurallarına göre denetler; EPUB, baskıya hazır PDF, Word ya da tüm projenin arşivini oluşturabilirsiniz.`
+- **ar** العربية: `حين يبدو الكتاب جيداً، افتح «تصدير»: يتحقق «جاهز للمتجر؟» منه وفق قواعد الطباعة لدى KDP وIngramSpark، ويمكنك إنشاء EPUB أو PDF جاهز للطباعة أو Word أو أرشيف للمشروع كله.`
+- **hi** हिन्दी: `जब किताब ठीक लगे, एक्सपोर्ट खोलें: “स्टोर के लिए तैयार?” उसे KDP और IngramSpark के प्रिंट नियमों पर जाँचता है, और आप EPUB, प्रिंट के लिए तैयार PDF, Word या पूरे प्रोजेक्ट का आर्काइव बना सकते हैं।`
+- **mr** मराठी: `पुस्तक बरोबर दिसले की एक्सपोर्ट उघडा: “स्टोअरसाठी तयार?” ते KDP आणि IngramSpark च्या छपाई नियमांनुसार तपासते, आणि तुम्ही EPUB, प्रिंटसाठी तयार PDF, Word किंवा संपूर्ण प्रोजेक्टचे संग्रहण तयार करू शकता.`
+- **ja** 日本語: `本が整ったら「書き出す」を開きます。「ストア入稿OK？」が KDP と IngramSpark の印刷ルールで確認し、EPUB・印刷用PDF・Word・プロジェクト全体のアーカイブを作れます。`
+- **zh-Hans** 简体中文: `书稿满意后，打开“导出”：“可以上架了吗？”会按 KDP 与 IngramSpark 的印刷规则检查，你还可以生成 EPUB、可印刷 PDF、Word 或整个项目的归档。`
 
 ### `next.tour.import.publish.tip`
 
-- **en** (source, unapproved): Your backups preserve chapters, styles, comments, and pending suggestions.
-- **es** Español: `Las copias guardan capítulos, estilos, comentarios y sugerencias pendientes.`
-- **fr** Français: `Les sauvegardes conservent chapitres, styles, commentaires et suggestions.`
-- **de** Deutsch: `Backups bewahren Kapitel, Stile, Kommentare und offene Vorschläge.`
-- **it** Italiano: `I backup conservano capitoli, stili, commenti e suggerimenti aperti.`
-- **pt** Português: `Os backups guardam capítulos, estilos, comentários e sugestões abertas.`
-- **nl** Nederlands: `Back-ups bewaren hoofdstukken, stijlen, opmerkingen en suggesties.`
-- **pl** Polski: `Kopie zapasowe zachowują rozdziały, style, komentarze i sugestie.`
-- **ru** Русский: `Резервные копии сохраняют главы, стили, комментарии и открытые правки.`
-- **tr** Türkçe: `Yedekler bölümleri, stilleri, yorumları ve açık önerileri korur.`
-- **ar** العربية: `تحفظ النسخ الاحتياطية الفصول والأنماط والتعليقات والاقتراحات المعلقة.`
-- **hi** हिन्दी: `बैकअप में अध्याय, शैलियाँ, टिप्पणियाँ और लंबित सुझाव सुरक्षित रहते हैं।`
-- **mr** मराठी: `बॅकअपमध्ये प्रकरणे, शैली, टिप्पण्या आणि प्रलंबित सूचना जपल्या जातात.`
-- **ja** 日本語: `バックアップには章・スタイル・コメント・未承認提案もすべて保存されます。`
-- **zh-Hans** 简体中文: `备份文件会完整保留章节、样式、批注与待处理建议。`
+- **en** (source, unapproved): “Export a backup”, on the “Saved” pill at the top, keeps the whole book in one .beuk-backup.json file.
+- **es** Español: `«Exportar una copia de seguridad», en la píldora «Guardado» de arriba, guarda el libro entero en un solo archivo .beuk-backup.json.`
+- **fr** Français: `« Exporter une sauvegarde », dans la pastille « Enregistré » en haut, garde tout le livre dans un seul fichier .beuk-backup.json.`
+- **de** Deutsch: `„Sicherung exportieren“ in der Anzeige „Gespeichert“ oben hält das ganze Buch in einer einzigen .beuk-backup.json-Datei fest.`
+- **it** Italiano: `«Esporta un backup», nella pillola «Salvato» in alto, conserva l’intero libro in un unico file .beuk-backup.json.`
+- **pt** Português: `«Exportar uma cópia de segurança», na etiqueta «Guardado» no topo, guarda o livro inteiro num único ficheiro .beuk-backup.json.`
+- **nl** Nederlands: `‘Back-up exporteren’, in het label ‘Opgeslagen’ bovenaan, bewaart het hele boek in één .beuk-backup.json-bestand.`
+- **pl** Polski: `„Eksportuj kopię zapasową” w znaczku „Zapisano” u góry zapisuje całą książkę w jednym pliku .beuk-backup.json.`
+- **ru** Русский: `«Экспортировать резервную копию» в значке «Сохранено» вверху сохраняет всю книгу в одном файле .beuk-backup.json.`
+- **tr** Türkçe: `Üstteki “Kayıtlı” etiketindeki “Yedek dışa aktar”, kitabın tamamını tek bir .beuk-backup.json dosyasında saklar.`
+- **ar** العربية: `«تصدير نسخة احتياطية»، في شارة «محفوظ» في الأعلى، تحفظ الكتاب كله في ملف .beuk-backup.json واحد.`
+- **hi** हिन्दी: `ऊपर “सेव हो गया” पिल में “बैकअप एक्सपोर्ट करें” पूरी किताब को एक .beuk-backup.json फ़ाइल में रखता है।`
+- **mr** मराठी: `वरच्या “सेव्ह झाले” पिलमधील “बॅकअप एक्सपोर्ट करा” संपूर्ण पुस्तक एका .beuk-backup.json फाइलमध्ये ठेवते.`
+- **ja** 日本語: `上部の「保存済み」表示にある「バックアップを書き出す」で、本全体をひとつの .beuk-backup.json ファイルに保存できます。`
+- **zh-Hans** 简体中文: `顶部“已保存”标签中的“导出备份”会把整本书保存为一个 .beuk-backup.json 文件。`
