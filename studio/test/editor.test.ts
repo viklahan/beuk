@@ -8,6 +8,7 @@ import { bodyDoc, bodyFragment, sectionHasBody, sectionKeys, bookSchema, exportB
 import { readBook } from '@book/read.js';
 import { createChapterEditor } from '../src/editor/createEditor';
 import { flushNormalize, pendingBlocks, toggleBookMark } from '../src/editor/behaviour';
+import { setStepWriterForTests } from '../src/editor/stepWriter';
 import { fixtures } from './fixtures';
 
 /* The chapter editor against Part B's core:
@@ -281,13 +282,31 @@ describe('typing and normalising (constraints 3 and 4)', () => {
       }
     });
 
-    it('a selection from inside the first paragraph to the chapter\'s end, deleted: the trailing space goes with the words (as at 59379661)', () => {
-      const { frag } = fragOf('One.\n\nTwo. ');
-      const ed = mount(frag);
-      ed.commands.setTextSelection({ from: 3, to: ed.state.doc.content.size - 1 });
-      ed.commands.keyboardShortcut('Backspace');
-      flushNormalize(ed);
-      expect(fragmentText(frag)).toBe('On');
+    /* V's ruling (2026-12-12): "keep the trailing space in both cases". Deleting from inside the first paragraph to the
+       end of the last words keeps the chapter's trailing whitespace, exactly as deleting only the last words does.
+       Write mode, with the step writer off and on. */
+    it('deleting to the end of the last words keeps the trailing space, from inside the first paragraph or within the last (V 2026-12-12)', () => {
+      const was = setStepWriterForTests(null);
+      try {
+        for (const flag of [false, true]) {
+          setStepWriterForTests(flag);
+          const got: Record<string, string> = {};
+          for (const [name, from] of [
+            ['the last words only', (ed: Editor) => ed.state.doc.firstChild!.nodeSize + 1],
+            ['from inside the first paragraph', () => 1 + 'On'.length],
+          ] as const) {
+            const { frag } = fragOf('One.\n\nTwo. ');
+            const ed = mount(frag);
+            ed.commands.setTextSelection({ from: from(ed), to: ed.state.doc.content.size - 1 });
+            ed.commands.keyboardShortcut('Backspace');
+            flushNormalize(ed);
+            got[name] = fragmentText(frag);
+          }
+          expect(got, `writer ${flag ? 'on' : 'off'}`).toEqual({ 'the last words only': 'One.\n\n ', 'from inside the first paragraph': 'On ' });
+        }
+      } finally {
+        setStepWriterForTests(was);
+      }
     });
 
     it('Delete at the end of the first paragraph (the join from the other side) keeps the trailing space', () => {

@@ -138,11 +138,12 @@ const sameList = (a: number[], b: number[]): boolean => a.length === b.length &&
  *  Delete at the end of the one before) or a deletion that took it from inside the block before. ProseMirror keeps the
  *  surviving block's attrs, so the post went with the removed block and the chapter lost characters no selection held
  *  (property run seed 2515359937, case 293: Write mode stored "… ngcj" where the same edits accepted from Suggest
- *  mode, joined before the normaliser ran, stored "… ngcj "). The post follows the block's last character: carried
- *  only while that character survives. A deletion that took the block's words to their end (Select All and Delete,
- *  a selection from inside an earlier block to the chapter's end) takes the trailing whitespace with them, as it
- *  always did (59379661 stored "" for Select All + Delete; carrying gave " "). Returns the post for the block that
- *  ends the chapter now, or null. Top level only: a container's last child keeps ProseMirror's behaviour. */
+ *  mode, joined before the normaliser ran, stored "… ngcj "). A deletion from inside an earlier block to the end of
+ *  the last block's words carries it too, as deleting only the last words keeps it (V, 2026-12-12: "keep the
+ *  trailing space in both cases"). Only a deletion that also removed the chapter's first block (Select All and
+ *  Delete: the whole chapter replaced) takes the trailing whitespace with the words, as it always did (59379661
+ *  stored "" for Select All + Delete). Returns the post for the block that ends the chapter now, or null. Top level
+ *  only: a container's last child keeps ProseMirror's behaviour. */
 function lostPost(trs: readonly Transaction[], old: EditorState): string | null {
   const last = old.doc.lastChild;
   const post = last?.attrs.post;
@@ -160,16 +161,22 @@ function lostPost(trs: readonly Transaction[], old: EditorState): string | null 
   }
   end += node.nodeSize - 1;
   let joined = false;
+  let wordsGone = false;
+  let first = 0; // before the chapter's first block
+  let firstGone = false;
   for (const t of trs) {
     if (!t.docChanged) continue;
     const s = t.mapping.mapResult(start, 1); // assoc 1: whether the block's opening token was removed
     const e = t.mapping.mapResult(end, -1); // assoc -1: whether its last character was removed
-    if (e.deleted) return null;
+    const f = t.mapping.mapResult(first, 1); // assoc 1: whether the chapter's first block's opening token was removed
+    if (e.deleted) wordsGone = true;
     if (s.deleted) joined = true;
+    if (f.deleted) firstGone = true;
     start = s.pos;
     end = e.pos;
+    first = f.pos;
   }
-  return joined ? post : null;
+  return joined && !(wordsGone && firstGone) ? post : null;
 }
 
 export function normalizePlugin(): Plugin {
