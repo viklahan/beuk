@@ -17,8 +17,8 @@ were rewritten, by the writer (typing, Find & Replace, Rename) or in another tab
 words, to copy or reject, and cannot be accepted, even if the same words are typed again or pasted elsewhere
 later. It is never moved onto the same words somewhere else in the chapter. A suggestion's place travels with the
 text: the tab that makes a change writes where the suggestion went in the same update as the change, so no other
-tab or device tab shows or accepts it on other words, even identical ones (a sentence dragged past a similar one, Enter,
-joining paragraphs, Undo and Redo, in this tab or another). Joining a paragraph to the one before (Backspace at its
+tab or device shows or accepts it on other words, even identical ones (a sentence dragged past a similar one, Enter,
+joining paragraphs, Undo and Redo, in this tab or another, a Reject and its Undo in between included). Joining a paragraph to the one before (Backspace at its
 start) keeps its suggestions on their words, and so does undoing the join. A tool that rewrites other words of that
 one paragraph (the Find bar's Replace, the toolbar) keeps its suggestions on their words too; a tool change that
 reaches more than one paragraph (a footnote added above it, for one), or dragging the suggested words to another
@@ -34,7 +34,9 @@ suggestion unplaced (last writer wins); a copy of the book made by something wit
 older build) can leave suggestions unplaced; the toolbar's and the Find bar's edits detach a suggestion unless the
 studio is certain where its words went; a tab left open on an older build can still move a suggestion onto identical
 words; undoing a split or merge cannot put back a suggestion whose words and context stand twice; a copy taken
-at the wrong instant holds a suggestion detached; and the shelf's cloud save carries suggestions only once its own
+at the wrong instant holds a suggestion detached; Find & Replace across the book and Rename can leave a suggestion
+on identical letters they kept; a suggestion that only adds words has no words to check, so it can stand one
+identical letter off; and the shelf's cloud save carries suggestions only once its own
 change (PR #242) is in.
 
 While Suggest is on, the chapter's words change only by Accept, with one exception: an input method's interim

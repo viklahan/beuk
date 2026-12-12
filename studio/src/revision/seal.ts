@@ -88,7 +88,8 @@ function sealed(list: unknown[], seal: Map<string, Rec>): { list: unknown[]; n: 
 }
 
 /** Seal the copy `copy` (a Y.Doc built from `source`'s encoded state: the same section keys and records) against
- *  `source`, for every section (or only `keys`). Writes only into `copy`. Returns how many records were written. */
+ *  `source`, for every section (or only `keys`). Writes only into `copy`. Returns how many records were written.
+ *  No production caller: the interface the brief defined; the studio's copies go through `sealBook`. */
 export function sealSuggestions(source: Y.Doc, copy: Y.Doc, keys?: Iterable<string>): number {
   let n = 0;
   for (const key of keys ?? sectionKeys(source)) {

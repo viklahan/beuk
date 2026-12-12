@@ -3762,8 +3762,10 @@ one: zero writes).
   it is), on every chapter editor whether or not `SUGGEST_MODE_AVAILABLE` is on,
   and unwraps it on destroy. The plugin accumulates a mapping of this tab's own
   transactions, and resets it on any transaction that came from Yjs. Before the
-  original runs, the wrapper resolves each placed record's range (the section's
-  records from the editor's store, each with a non-detached entry). After it has
+  original runs, the wrapper resolves the range of EVERY non-detached entry in
+  the body's anchor map, its record in this tab's store or not (an entry can
+  outlive its record, Reject, or precede it, the body's message before the
+  spine's; `ride.ts` `heldAt`). After it has
   written the text, still inside the binding's own transaction, it carries each
   range through the steps, transaction by transaction: `from` and points
   right-biased, `to` left-biased (the side each is encoded on). Words a
@@ -3783,8 +3785,13 @@ one: zero writes).
   `beukSuggestAnchors`) the entries as they were before its change. When one is
   popped, this tab resolves the stored entry, and only where it holds exactly the
   suggestion's own words (its record present and not detached, the same `rev`,
-  words equal to `deleted`) writes it again on the items now there; a stored
-  detached entry is written back detached. The write is INSIDE the undo's own
+  words equal to `deleted`) writes it again on the items now there. A stored
+  detached entry is written back detached, its record present or not (a Reject
+  in between leaves the entry; the toast's Undo would bring the record back at
+  the same `rev` onto identical words: final review I1, `revision-suggest-anchors`
+  "undo.drag-own after a Reject"). A stored placed entry with no record in this
+  tab is written again only where both its anchors' characters are ones the pop
+  brought back (`redone`), otherwise detached. The write is INSIDE the undo's own
   transaction (the undo and redo are wrapped in one `body.transact` when an item
   on that stack carries entries), so the anchors travel in the undo's own
   update. The design's premise P5 allowed the write in the next update; it was
@@ -3992,8 +3999,11 @@ accepted on other words (unless the residue says otherwise).
   quote. Making `applyTextEdit` emit minimal steps would be the real fix; it
   touches every tool, undo granularity and the caret keeper (V's call). Writers
   with no editor on the chapter (book-wide Find & Replace, Rename, the dash
-  replacer, a server write) write no anchors: a suggestion whose words they
-  rewrite is left unplaced.
+  replacer, a server write) write no anchors, and their whole-chapter write
+  keeps each paragraph's common start and end: a suggestion whose own words
+  they rewrite is unplaced, but one whose words now stand on characters that
+  write kept (identical characters, other words around them) can stay placed
+  there.
 
 Residue ledgered during the build:
 - **A tab on an older build.** A tab running the code from before the ride
@@ -4022,9 +4032,24 @@ Residue ledgered during the build:
   a copy without the seal (above).
 - **Orphan entries.** Accept keeps the entry (its Undo restores it); Reject
   and the removal of a record by other means do not delete it; only a suggestion
-  taken back whole by Backspace and a chapter operation do. The ride only
-  re-points an entry whose record is present, so an orphan is not re-pointed;
-  growth is bounded by suggestions ever made, never by keystrokes.
+  taken back whole by Backspace and a chapter operation do. The ride walks
+  every non-detached entry, record or not, so orphans are ridden on every local
+  write: the work grows with the suggestions ever made in the chapter (a cost,
+  not a wrong result), never with keystrokes.
+
+Must fix before Suggest is switched on (final whole-branch review, 2026-12-11):
+- **Insertion points have no words check.** For `deleted === ''`, `placedRange`
+  passes any point whose anchors resolve, so "fails closed" above (an older
+  build's tab), an IME's remote message mid-composition, and two tabs writing
+  at once do not hold for points: a point can end one identical letter off.
+- **A delete-only body write does not advance the clock,** so `bodyAt` "caught
+  up" can be true before the deletion arrives (a loss only). Fix: one insertion
+  in that transaction.
+- **`carry`'s `placedIn` searches without `bodyCaughtUp`** (a loss; rarely a
+  misplacement where the passage and its context stand twice). Fix: the
+  `bodyCaughtUp` gate.
+- **The property test's two-tab check is words-only** in about 12% of its
+  placed checks: those do not check that a suggestion is on its own words.
 
 - **Open, deferred: the caret after a redo in a chapter that holds a
   suggestion.** After a drag, redo puts the caret at a different place than in a
