@@ -11,7 +11,8 @@
  * and tested standalone in-process.
  */
 
-import { Router, type Request, type Response, type NextFunction } from 'express';
+import { Router, type Request, type Response, type NextFunction, type RequestHandler } from 'express';
+import { uuidParam } from '../ids.js';
 import type { Db } from '../db.js';
 import type { Mailer } from '../mailer.js';
 import {
@@ -220,9 +221,39 @@ export async function cleanupMemberOnAccountDeletion(opts: {
   return { disconnected, sharesRevoked };
 }
 
+/**
+ * A Router whose async handlers hand a rejection to Express (`next(err)`, the app's 500) instead of leaving it
+ * unhandled. Express 4 does not catch a rejected promise: the request then never gets an answer and Node reports
+ * an unhandled rejection (port of 2026-12-12: a signed-in GET /api/agora/books/<not-a-uuid> hung until the
+ * client gave up, on Postgres's "invalid input syntax for type uuid").
+ */
+function catchingRouter(): Router {
+  const router = Router();
+  for (const m of ['get', 'post', 'put', 'patch', 'delete'] as const) {
+    const original = router[m].bind(router) as (path: string, ...handlers: RequestHandler[]) => Router;
+    (router as unknown as Record<string, unknown>)[m] = (path: string, ...handlers: RequestHandler[]) =>
+      original(
+        path,
+        ...handlers.map((h): RequestHandler => (req, res, next) => {
+          try {
+            const out = h(req, res, next) as unknown;
+            if (out && typeof (out as Promise<unknown>).then === 'function') (out as Promise<unknown>).catch(next);
+          } catch (err) {
+            next(err);
+          }
+        }),
+      );
+  }
+  return router;
+}
+
 /** Express router mounted at `/api/agora`. */
 export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
-  const router = Router();
+  const router = catchingRouter();
+  // Every id in these paths is a uuid column; anything else names no row (as src/ids.ts does for main's routes).
+  for (const name of ['bookId', 'manuscriptId', 'inviteId', 'memberUserId', 'snapId']) {
+    router.param(name, uuidParam('not found'));
+  }
   const { db, config, mailer, hub, resolveSession, resolveAccess } = deps;
   const getNow = deps.now ?? (() => new Date());
 
@@ -862,7 +893,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
 
 /** Express router mounted at `/agora` for server-rendered pages (invite landing page). */
 export function createAgoraPageRouter(deps: AgoraRouterDeps): Router {
-  const router = Router();
+  const router = catchingRouter();
   const { db, config, resolveSession, resolveAccess } = deps;
   const getNow = deps.now ?? (() => new Date());
 

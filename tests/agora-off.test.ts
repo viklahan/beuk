@@ -124,3 +124,10 @@ test('on (the contrast): the same app answers the Agora routes', async () => {
   assert.equal(landing.status, 404, 'an unknown invite');
   assert.match(await landing.text(), /--agora-olive/, 'answered by the Agora landing page, not the app 404');
 });
+
+test('on: a malformed id is answered 404 at once (it used to leave the request unanswered on an unhandled rejection)', async () => {
+  for (const p of ['/api/agora/books/b-1', '/api/agora/books/b-1/snapshots', '/api/agora/books/b-1/snapshots/s-1', '/api/agora/books/b-1/pictures/abc']) {
+    const r = await fetch(`${on.base}${p}`, { headers: { cookie: onCookie }, signal: AbortSignal.timeout(5000) });
+    assert.equal(r.status, 404, `${p} answered ${r.status}`);
+  }
+});
