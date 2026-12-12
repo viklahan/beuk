@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-12 (section 65 added: Agora Part 1's studio strings, 34 keys, Gemini's English and 14 UNSIGNED drafts, taken as delivered; renumbered 65 at merge: main's 62 is on-device dictation (#255), and 63 and 64 are claimed by the Suggest, tour and signatures branches; 65 joins the sections not approved).
+Last updated 2026-12-12 (section 65 grows by Agora round 2's 83 keys, 74 of them with no draft in any language, the English carried in every pack). Before that: 2026-12-12 (section 65 added: Agora Part 1's studio strings, 34 keys, Gemini's English and 14 UNSIGNED drafts, taken as delivered; renumbered 65 at merge: main's 62 is on-device dictation (#255), and 63 and 64 are claimed by the Suggest, tour and signatures branches; 65 joins the sections not approved).
 Last updated 2026-12-12 (section 61 added: the spacing controls, 3 new keys and 3 changed, English and 14 UNSIGNED drafts by Claude; renumbered 61 at merge: main's 59 and 60 are the archive work (#248) and the .doc refusal (#247); 61 joins the sections not approved).
 Last updated 2026-12-12 (section 60 added: an older Word file (.doc) is refused, 1 key, English and 14 UNSIGNED drafts by Claude; renumbered 60 at merge (main's 59 is the archive); 60 joins the sections not approved). Before that: 2026-12-11 (section 58 added: Poem Mode's second round, 27 keys, Gemini's English and 14 UNSIGNED drafts; numbered after sections 55, 56 and 57, each on its own branch; 58 joins the sections not approved). Before that: 2026-12-11 (section 57 added: the Workshop's epigraph, a question before a replace and Undo, 9 keys, English and 14 UNSIGNED drafts by Claude; numbered after sections 55 (the Outline and Notebook notes' wording) and 56 (a note in the chapter), each on its own branch; 57 joins the sections not approved). Before that: 2026-12-11 (section 56 added: a note in the chapter shows as a note, 1 key, English and 14 UNSIGNED drafts by Claude; 56 joins the sections not approved; before it, section 55 added: the Outline, Notebook and scene-card notes say where they go, 4 changed keys, English and 14 UNSIGNED drafts by Claude; 55 joins the sections not approved). Before that: 2026-12-10 (section 54 added: letter spacing on chosen words, 17 keys: 14 of Gemini's and 3 of Claude's, all UNSIGNED; before it, section 53 added: the Editorial Revision Studio, 103 keys: Gemini's English and 14 UNSIGNED drafts, from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, and from the split pass the tooltips, the Delete toast and the held mode's two lines, all UNSIGNED; Suggest mode held, its 30 keys marked "held with Suggest mode (not shown)"; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 Last updated 2026-12-11 (section 59 added: the shelf and the archive on a large account, 25 keys, Gemini's English and 14 UNSIGNED drafts with Claude's singulars and Portuguese file words; 59 joins the sections not approved). Before that: 2026-12-11 (section 58 added: Poem Mode's second round, 27 keys, Gemini's English and 14 UNSIGNED drafts; numbered after sections 55, 56 and 57, each on its own branch; 58 joins the sections not approved). Before that: 2026-12-11 (section 57 added: the Workshop's epigraph, a question before a replace and Undo, 9 keys, English and 14 UNSIGNED drafts by Claude; numbered after sections 55 (the Outline and Notebook notes' wording) and 56 (a note in the chapter), each on its own branch; 57 joins the sections not approved). Before that: 2026-12-11 (section 56 added: a note in the chapter shows as a note, 1 key, English and 14 UNSIGNED drafts by Claude; 56 joins the sections not approved; before it, section 55 added: the Outline, Notebook and scene-card notes say where they go, 4 changed keys, English and 14 UNSIGNED drafts by Claude; 55 joins the sections not approved). Before that: 2026-12-10 (section 54 added: letter spacing on chosen words, 17 keys: 14 of Gemini's and 3 of Claude's, all UNSIGNED; before it, section 53 added: the Editorial Revision Studio, 103 keys: Gemini's English and 14 UNSIGNED drafts, from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, and from the split pass the tooltips, the Delete toast and the held mode's two lines, all UNSIGNED; Suggest mode held, its 30 keys marked "held with Suggest mode (not shown)"; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
@@ -27134,13 +27134,19 @@ New in the port (Claude’s English and drafts, not Gemini’s). The toast when 
 - **ja** 日本語: `この端末での音声入力が止まりました。このブラウザでは音声モデルを実行できませんでした。少し待ってから、もう一度お試しください。`
 - **zh-Hans** 简体中文: `本地听写已停止：语音模型无法在此浏览器中运行。请稍后再试。`
 
-## 65. Agora Part 1: the circle in the studio — start, badge, sync line, members, removal notice (34 keys, 2026-12-12) — unapproved
+## 65. Agora Part 1: the circle in the studio — start, badge, sync line, members, removal notice; round 2: closing a circle, the notices, the guards, the emails and the invite page (117 keys: 34 + 83, 2026-12-12) — unapproved
 
 UNSIGNED drafts. Agora Part 1 (live co-writing) is switched off by default (`AGORA_ENABLED`); these keys show only
 while it is on. English and the 14 drafts are Gemini's, taken as delivered in its Agora Part 1 drop (V, 2026-12-12:
 "Port it, add the deps"); Claude did not rewrite them and no native speaker has read them. The keys are in
-`src/i18n/strings/agora.json`. The invite emails and the invite landing page (`src/agora/email.ts`,
-`src/agora/landing.ts`) are English-only and are not listed here.
+`src/i18n/strings/agora.json`. Round 2 (Gemini's round-2 drop, ported 2026-12-12) adds 83 keys, listed at the end of
+this section: closing a circle, the removal / circle-closed / book-deleted / owner-deleted notices, the guards while an
+Agora book is on the desk, and the server's own strings (the emails and the invite landing page, English-only in
+round 1, now read from `agora.json` through `src/agora/strings.ts`). Their English and drafts are Gemini's, taken as
+delivered; Claude did not rewrite them and no native speaker has read them. **74 of the 83 have no draft at all**: the
+drop carries their English text in all 14 packs, so they show in English in every interface language until they are
+translated; each such key says so below. The invite email's English replaces round 1's wording: V's call (see the
+round-2 review).
 
 ### `agora.startCircle`
 
@@ -27753,3 +27759,537 @@ while it is on. English and the 14 drafts are Gemini's, taken as delivered in it
 - **mr** मराठी: `तुमचे पूर्वीचे सिंक न झालेले बदल या उपकरणावर वेगळ्या पुस्तकात जतन ठेवले आहेत.`
 - **ja** 日本語: `以前の未同期の編集はこのデバイスに別の単独の本として残しました。`
 - **zh-Hans** 简体中文: `你此前未同步的个人编辑已保留为此设备上的另一本独立书稿。`
+
+### Round 2: the 83 keys added (2026-12-12)
+
+### `agora.closeCircle`
+
+- **en** (source, unapproved): Close circle
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.closeCircleTitle`
+
+- **en** (source, unapproved): Close circle and return to solo
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.closeCircleConfirm`
+
+- **en** (source, unapproved): Close this circle and return “{book}” to solo mode? Everyone else loses access now, and everything written stays in your book.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.closeCircleSuccess`
+
+- **en** (source, unapproved): Circle closed — book returned to solo mode
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.removeMember`
+
+- **en** (source, unapproved): Remove
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.removeMemberAria`
+
+- **en** (source, unapproved): Remove {name}
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.ownerOnlyClose`
+
+- **en** (source, unapproved): Only the book owner can close this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.updateTooLarge`
+
+- **en** (source, unapproved): A change is too large to sync (over 4 MB) — {n} changes waiting
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.updateTooLargeOne`
+
+- **en** (source, unapproved): A change is too large to sync (over 4 MB) — 1 change waiting
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.closedHeadline`
+
+- **en** (source, unapproved): {owner} closed the circle for {book} on {date}. It will be removed from this device.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.bookDeletedHeadline`
+
+- **en** (source, unapproved): {owner} deleted {book} on {date}. It will be removed from this device.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.ownerDeletedHeadline`
+
+- **en** (source, unapproved): {owner} deleted their Beuk account on {date}. {book} will be removed from this device.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.inviteWrongEmail`
+
+- **en** (source, unapproved): This invitation was sent to a different email address. Sign in with the invited address to accept it.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.titleValid`
+
+- **en** (source, unapproved): You’re invited into the circle of {book} — Agora
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.titleInvalid`
+
+- **en** (source, unapproved): Invitation — Agora
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.headline`
+
+- **en** (source, unapproved): You’re invited into the circle of {book}
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.subtitle`
+
+- **en** (source, unapproved): {owner} invited you to join as {role}.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.notFoundHeading`
+
+- **en** (source, unapproved): This invitation could not be found
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.notFoundCopy`
+
+- **en** (source, unapproved): Check the link in your email, or ask the book owner to send a fresh invitation.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.expiredHeading`
+
+- **en** (source, unapproved): This invitation has expired
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.expiredCopy`
+
+- **en** (source, unapproved): Agora invitations keep for 14 days. Ask the book owner to send a new invitation.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.revokedHeading`
+
+- **en** (source, unapproved): This invitation was revoked
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.revokedCopy`
+
+- **en** (source, unapproved): The book owner cancelled this invitation before it was used.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.acceptedHeading`
+
+- **en** (source, unapproved): This invitation has already been used
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.acceptedCopy`
+
+- **en** (source, unapproved): If you already joined this circle, open Beuk Studio to find the book on your shelf.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.disabledHeading`
+
+- **en** (source, unapproved): Agora is not enabled on this server
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.disabledCopy`
+
+- **en** (source, unapproved): Live co-writing is currently turned off here.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.goToStudio`
+
+- **en** (source, unapproved): Go to Beuk Studio
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.openInStudio`
+
+- **en** (source, unapproved): Open in Beuk Studio
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.alreadyMember`
+
+- **en** (source, unapproved): You are already in this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.signInPrompt`
+
+- **en** (source, unapproved): Sign in or create a Beuk account with {email} to join this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.signInCta`
+
+- **en** (source, unapproved): Sign in to join
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.createAccountCta`
+
+- **en** (source, unapproved): Create account and join
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.passwordLabel`
+
+- **en** (source, unapproved): Password
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.switchToRegister`
+
+- **en** (source, unapproved): New to Beuk? Create an account
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.switchToLogin`
+
+- **en** (source, unapproved): Already have an account? Sign in
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.wrongEmail`
+
+- **en** (source, unapproved): This invitation was sent to {invitedEmail}, but you are signed in as {currentEmail}. Sign out and sign in with {invitedEmail} to join.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.signOutAndSwitch`
+
+- **en** (source, unapproved): Sign out and switch account
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.paidNote`
+
+- **en** (source, unapproved): Your invitation stays open until {expires}. Subscribe to a paid Beuk plan to join this circle — Beuk’s free trial does not include Agora.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.viewPlans`
+
+- **en** (source, unapproved): View Beuk plans
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.signedInAs`
+
+- **en** (source, unapproved): Signed in as {email}. Accepting adds “{book}” to your shelf in Beuk Studio.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.joining`
+
+- **en** (source, unapproved): Joining the circle…
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.couldNotAccept`
+
+- **en** (source, unapproved): Could not accept this invitation.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.networkError`
+
+- **en** (source, unapproved): Network error — please try again.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.footerNote`
+
+- **en** (source, unapproved): Agora by Beuk · Invitations are single-use and valid for 14 days.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.inviteSubject`
+
+- **en** (source, unapproved): You’re invited into the circle of {book}
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.inviteHeadline`
+
+- **en** (source, unapproved): You’re invited into the circle of {book}
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.inviteBody`
+
+- **en** (source, unapproved): {owner} invited you to join the Agora circle for “{book}” as {role}. Write together in real time in Beuk Studio — every keystroke merges cleanly, even offline.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.inviteExpiry`
+
+- **en** (source, unapproved): This single-use invitation link stays open until {expires}.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.inviteFooter`
+
+- **en** (source, unapproved): You received this invitation because {owner} invited your address to a Beuk Agora circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.removedSubject`
+
+- **en** (source, unapproved): You were removed from the circle of {book}
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.removedHeadline`
+
+- **en** (source, unapproved): Access to “{book}” has ended
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.removedBody`
+
+- **en** (source, unapproved): {owner} removed you from the Agora circle for “{book}”. Beuk will remove the book from your devices the next time you open it. What you wrote stays in the book.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.closedSubject`
+
+- **en** (source, unapproved): The circle for {book} was closed
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.closedHeadline`
+
+- **en** (source, unapproved): The circle for “{book}” has closed
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.closedBody`
+
+- **en** (source, unapproved): {owner} closed the Agora circle for “{book}” and returned the book to solo mode. Beuk will remove the book from your devices the next time you open it. What you wrote stays in the book.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.bookDeletedSubject`
+
+- **en** (source, unapproved): “{book}” was deleted by its owner
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.bookDeletedHeadline`
+
+- **en** (source, unapproved): “{book}” is no longer available
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.bookDeletedBody`
+
+- **en** (source, unapproved): {owner} deleted “{book}”. Beuk will remove the book from your devices the next time you open it.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.ownerDeletedSubject`
+
+- **en** (source, unapproved): “{book}” is no longer shared on Beuk
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.ownerDeletedHeadline`
+
+- **en** (source, unapproved): The circle for “{book}” has ended
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.ownerDeletedBody`
+
+- **en** (source, unapproved): {owner} deleted their Beuk account, which ended the Agora circle for “{book}”. Beuk will remove the book from your devices the next time you open it.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.exportHeading`
+
+- **en** (source, unapproved): Agora — Live Writing Circle
+- **es** Español: `Agora — Círculo de escritura en vivo`
+- **fr** Français: `Agora — Cercle d’écriture en direct`
+- **de** Deutsch: `Agora — Live-Schreibkreis`
+- **it** Italiano: `Agora — Circolo di scrittura dal vivo`
+- **pt** Português: `Agora — Círculo de escrita ao vivo`
+- **nl** Nederlands: `Agora — Live schrijfkring`
+- **pl** Polski: `Agora — Krąg pisania na żywo`
+- **ru** Русский: `Agora — Круг совместного письма`
+- **tr** Türkçe: `Agora — Canlı Yazım Çemberi`
+- **ar** العربية: `Agora — دائرة الكتابة المباشرة`
+- **hi** हिन्दी: `Agora — लाइव लेखन मंडल`
+- **mr** मराठी: `Agora — थेट लेखन मंडळ`
+- **ja** 日本語: `Agora — ライブ共同執筆サークル`
+- **zh-Hans** 简体中文: `Agora — 实时协作写作圈`
+
+### `agora.exportSignInDesc`
+
+- **en** (source, unapproved): Co-write this book live with collaborators in real time. Sign in to enable Agora.
+- **es** Español: `Coescribe este libro en vivo con colaboradores. Inicia sesión para activar Agora.`
+- **fr** Français: `Coécrivez ce livre en direct avec des collaborateurs. Connectez-vous pour activer Agora.`
+- **de** Deutsch: `Schreiben Sie dieses Buch live gemeinsam mit Mitwirkenden. Melden Sie sich an, um Agora zu aktivieren.`
+- **it** Italiano: `Scrivi questo libro dal vivo con altri collaboratori. Accedi per attivare Agora.`
+- **pt** Português: `Escreva este livro ao vivo com colaboradores. Entre na sua conta para ativar o Agora.`
+- **nl** Nederlands: `Schrijf dit boek live samen met medewerkers. Log in om Agora in te schakelen.`
+- **pl** Polski: `Współtwórz tę książkę na żywo ze współpracownikami. Zaloguj się, aby włączyć Agorę.`
+- **ru** Русский: `Пишите эту книгу вместе с соавторами в реальном времени. Войдите, чтобы включить Agora.`
+- **tr** Türkçe: `Bu kitabı ortak yazarlarla canlı olarak yazın. Agora’yı etkinleştirmek için oturum açın.`
+- **ar** العربية: `شارك في تأليف هذا الكتاب مباشرة مع المتعاونين. سجّل الدخول لتفعيل Agora.`
+- **hi** हिन्दी: `सहयोगियों के साथ इस पुस्तक को लाइव सह-लेखन करें। Agora सक्षम करने के लिए साइन इन करें।`
+- **mr** मराठी: `सहलेखकांसोबत हे पुस्तक थेट सहलेखन करा. Agora सक्षम करण्यासाठी साइन इन करा.`
+- **ja** 日本語: `共同執筆者と一緒にこの本をリアルタイムで執筆できます。Agoraを有効にするにはサインインしてください。`
+- **zh-Hans** 简体中文: `与协作者实时合著本书。请登录以启用 Agora。`
+
+### `agora.exportSignInBtn`
+
+- **en** (source, unapproved): Sign in to enable Agora
+- **es** Español: `Iniciar sesión para activar Agora`
+- **fr** Français: `Se connecter pour activer Agora`
+- **de** Deutsch: `Anmelden, um Agora zu aktivieren`
+- **it** Italiano: `Accedi per attivare Agora`
+- **pt** Português: `Entrar para ativar o Agora`
+- **nl** Nederlands: `Inloggen om Agora in te schakelen`
+- **pl** Polski: `Zaloguj się, aby włączyć Agorę`
+- **ru** Русский: `Войти, чтобы включить Agora`
+- **tr** Türkçe: `Agora’yı etkinleştirmek için oturum aç`
+- **ar** العربية: `تسجيل الدخول لتفعيل Agora`
+- **hi** हिन्दी: `Agora सक्षम करने के लिए साइन इन करें`
+- **mr** मराठी: `Agora सक्षम करण्यासाठी साइन इन करा`
+- **ja** 日本語: `サインインしてAgoraを有効化`
+- **zh-Hans** 简体中文: `登录以启用 Agora`
+
+### `agora.exportSoloDesc`
+
+- **en** (source, unapproved): Enable Agora to save this story to your shelf and switch this tab into live collaborative mode.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.exportEnableToggle`
+
+- **en** (source, unapproved): Enable Agora for this book
+- **es** Español: `Activar Agora para este libro`
+- **fr** Français: `Activer Agora pour ce livre`
+- **de** Deutsch: `Agora für dieses Buch aktivieren`
+- **it** Italiano: `Attiva Agora per questo libro`
+- **pt** Português: `Ativar Agora para este livro`
+- **nl** Nederlands: `Agora inschakelen voor dit boek`
+- **pl** Polski: `Włącz Agorę dla tej książki`
+- **ru** Русский: `Включить Agora для этой книги`
+- **tr** Türkçe: `Bu kitap için Agora’yı etkinleştir`
+- **ar** العربية: `تفعيل Agora لهذا الكتاب`
+- **hi** हिन्दी: `इस पुस्तक के लिए Agora सक्षम करें`
+- **mr** मराठी: `या पुस्तकासाठी Agora सक्षम करा`
+- **ja** 日本語: `この本でAgoraを有効にする`
+- **zh-Hans** 简体中文: `为本书启用 Agora`
+
+### `agora.exportSaveAndOpen`
+
+- **en** (source, unapproved): Save & start Agora
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.exportOpenTab`
+
+- **en** (source, unapproved): Open in Agora tab
+- **es** Español: `Abrir en pestaña de Agora`
+- **fr** Français: `Ouvrir dans un onglet Agora`
+- **de** Deutsch: `In Agora-Tab öffnen`
+- **it** Italiano: `Apri nella scheda Agora`
+- **pt** Português: `Abrir na aba do Agora`
+- **nl** Nederlands: `Openen in Agora-tabblad`
+- **pl** Polski: `Otwórz w karcie Agory`
+- **ru** Русский: `Открыть во вкладке Agora`
+- **tr** Türkçe: `Agora sekmesinde aç`
+- **ar** العربية: `فتح في علامة تبويب Agora`
+- **hi** हिन्दी: `Agora टैब में खोलें`
+- **mr** मराठी: `Agora टॅबमध्ये उघडा`
+- **ja** 日本語: `Agoraタブで開く`
+- **zh-Hans** 简体中文: `在 Agora 标签页中打开`
+
+### `agora.exportManageCircle`
+
+- **en** (source, unapproved): Manage circle
+- **es** Español: `Gestionar círculo`
+- **fr** Français: `Gérer le cercle`
+- **de** Deutsch: `Kreis verwalten`
+- **it** Italiano: `Gestisci circolo`
+- **pt** Português: `Gerenciar círculo`
+- **nl** Nederlands: `Kring beheren`
+- **pl** Polski: `Zarządzaj kręgiem`
+- **ru** Русский: `Управление кругом`
+- **tr** Türkçe: `Çemberi yönet`
+- **ar** العربية: `إدارة الدائرة`
+- **hi** हिन्दी: `मंडल प्रबंधित करें`
+- **mr** मराठी: `मंडळ व्यवस्थापित करा`
+- **ja** 日本語: `サークルを管理`
+- **zh-Hans** 简体中文: `管理写作圈`
+
+### `agora.exportActiveDesc`
+
+- **en** (source, unapproved): This book is an active Agora circle ({n} in the circle).
+- **es** Español: `Este libro es un círculo activo de Agora ({n} en el círculo).`
+- **fr** Français: `Ce livre est un cercle Agora actif ({n} dans le cercle).`
+- **de** Deutsch: `Dieses Buch ist ein aktiver Agora-Kreis ({n} im Kreis).`
+- **it** Italiano: `Questo libro è un circolo Agora attivo ({n} nel circolo).`
+- **pt** Português: `Este livro é um círculo ativo do Agora ({n} no círculo).`
+- **nl** Nederlands: `Dit boek is een actieve Agora-kring ({n} in de kring).`
+- **pl** Polski: `Ta książka jest aktywnym kręgiem Agory ({n} w kręgu).`
+- **ru** Русский: `Эта книга — активный круг Agora ({n} в круге).`
+- **tr** Türkçe: `Bu kitap etkin bir Agora çemberidir (çemberde {n} kişi).`
+- **ar** العربية: `هذا الكتاب دائرة Agora نشطة ({n} في الدائرة).`
+- **hi** हिन्दी: `यह पुस्तक एक सक्रिय Agora मंडल है (मंडल में {n})।`
+- **mr** मराठी: `हे पुस्तक सक्रिय Agora मंडळ आहे (मंडळात {n}).`
+- **ja** 日本語: `この本は有効なAgoraサークルです（サークル内 {n} 人）。`
+- **zh-Hans** 简体中文: `本书已是活跃的 Agora 写作圈（圈内 {n} 人）。`
+
+### `agora.modeIndicator`
+
+- **en** (source, unapproved): Agora mode
+- **es** Español: `Modo Agora`
+- **fr** Français: `Mode Agora`
+- **de** Deutsch: `Agora-Modus`
+- **it** Italiano: `Modalità Agora`
+- **pt** Português: `Modo Agora`
+- **nl** Nederlands: `Agora-modus`
+- **pl** Polski: `Tryb Agora`
+- **ru** Русский: `Режим Agora`
+- **tr** Türkçe: `Agora modu`
+- **ar** العربية: `وضع Agora`
+- **hi** हिन्दी: `Agora मोड`
+- **mr** मराठी: `Agora मोड`
+- **ja** 日本語: `Agoraモード`
+- **zh-Hans** 简体中文: `Agora 模式`
+
+### `agora.popupBlocked`
+
+- **en** (source, unapproved): Circle enabled and saved. Click "Open in Agora tab" if your browser blocked the new tab.
+- **es** Español: `Círculo activado y guardado. Haz clic en "Abrir en pestaña de Agora" si el navegador bloqueó la nueva pestaña.`
+- **fr** Français: `Cercle activé et enregistré. Cliquez sur « Ouvrir dans un onglet Agora » si votre navigateur a bloqué le nouvel onglet.`
+- **de** Deutsch: `Kreis aktiviert und gespeichert. Klicken Sie auf „In Agora-Tab öffnen“, falls Ihr Browser den neuen Tab blockiert hat.`
+- **it** Italiano: `Circolo attivato e salvato. Fai clic su "Apri nella scheda Agora" se il browser ha bloccato la nuova scheda.`
+- **pt** Português: `Círculo ativado e salvo. Clique em "Abrir na aba do Agora" se o navegador bloqueou a nova aba.`
+- **nl** Nederlands: `Kring ingeschakeld en opgeslagen. Klik op "Openen in Agora-tabblad" als je browser het nieuwe tabblad blokkeerde.`
+- **pl** Polski: `Krąg włączony i zapisany. Kliknij „Otwórz w karcie Agory”, jeśli przeglądarka zablokowała nową kartę.`
+- **ru** Русский: `Круг включён и сохранён. Нажмите «Открыть во вкладке Agora», если браузер заблокировал новую вкладку.`
+- **tr** Türkçe: `Çember etkinleştirildi ve kaydedildi. Tarayıcınız yeni sekmeyi engellediyse "Agora sekmesinde aç"a tıklayın.`
+- **ar** العربية: `تم تفعيل الدائرة وحفظها. انقر على «فتح في علامة تبويب Agora» إذا حظر متصفحك علامة التبويب الجديدة.`
+- **hi** हिन्दी: `मंडल सक्षम और सहेजा गया। यदि ब्राउज़र ने नया टैब ब्लॉक किया हो तो "Agora टैब में खोलें" पर क्लिक करें।`
+- **mr** मराठी: `मंडळ सक्षम आणि जतन केले गेले. ब्राउझरने नवीन टॅब ब्लॉक केल्यास "Agora टॅबमध्ये उघडा" वर क्लिक करा.`
+- **ja** 日本語: `サークルを有効化して保存しました。新しいタブがブロックされた場合は「Agoraタブで開く」をクリックしてください。`
+- **zh-Hans** 简体中文: `写作圈已启用并保存。如果浏览器阻止了新标签页，请点击“在 Agora 标签页中打开”。`
+
+### `agora.exportConfirmTitle`
+
+- **en** (source, unapproved): Share this story in Agora?
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.exportConfirmBody`
+
+- **en** (source, unapproved): Your current story “{book}” will be saved to your shelf and shared in an Agora circle so invited collaborators can write with you in real time.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.exportConfirmYes`
+
+- **en** (source, unapproved): Share & start Agora
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardBlocked`
+
+- **en** (source, unapproved): Close or leave the Agora circle before replacing the open book.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardImportTitle`
+
+- **en** (source, unapproved): Close or leave the Agora circle before importing a new manuscript.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardBackupTitle`
+
+- **en** (source, unapproved): Close or leave the Agora circle before opening a backup file.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardRestoreTitle`
+
+- **en** (source, unapproved): Whole-book local restore is unavailable while in Agora mode.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardSwitchTitle`
+
+- **en** (source, unapproved): Switch away from this Agora circle?
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardSwitchBody`
+
+- **en** (source, unapproved): You are currently collaborating in “{book}”. Switching books will leave this live session, while keeping the circle active on your shelf so you can reopen it anytime.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardSwitchYes`
+
+- **en** (source, unapproved): Switch books
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
