@@ -1,0 +1,349 @@
+import { describe, expect, it } from 'vitest';
+import * as Y from 'yjs';
+import { prosemirrorToYXmlFragment } from 'y-prosemirror';
+import { initProseMirrorDoc, updateYFragment, type ProsemirrorMapping } from '@tiptap/y-tiptap';
+import { EditorState, type Transaction } from '@tiptap/pm/state';
+import { Schema, type Node as PMNode } from '@tiptap/pm/model';
+import { Mapping, ReplaceStep } from '@tiptap/pm/transform';
+import { bookSchema, fragmentText, toDoc, toText } from '@book/editor/index.js';
+import { isTextStep, writeTextSteps, type StepBatch, type WriteOutcome } from '../src/editor/stepWriter';
+import { charIds, identityBetween, ytiptapKind } from './step-writer-harness';
+
+/* The step writer as a pure function (plan 2026-12-11 fork-binding-text-steps, Task 2): no editor. A chapter is put in
+   Yjs the way the studio's writers put it there (y-prosemirror), read back the way the binding reads it
+   (initProseMirrorDoc: the batch's start and the binding's mapping), and a transaction built on that start is written
+   from its own steps. The property: a character that survives keeps its own item on its own place; typed and moved
+   text gets new items; what cannot be translated gets all-new items (a loss, never a misplacement); a refusal writes
+   nothing. */
+
+type Ctx = { ydoc: Y.Doc; frag: Y.XmlFragment; mapping: ProsemirrorMapping; doc: PMNode };
+type Delta = { insert: string; attributes?: Record<string, unknown> };
+
+function setup(doc: PMNode, schema: Schema = bookSchema): { ydoc: Y.Doc; frag: Y.XmlFragment; mapping: ProsemirrorMapping; start: PMNode } {
+  const ydoc = new Y.Doc();
+  const frag = ydoc.getXmlFragment('body');
+  prosemirrorToYXmlFragment(doc, frag);
+  const init = initProseMirrorDoc(frag, schema);
+  return { ydoc, frag, mapping: init.mapping, start: init.doc };
+}
+
+function ctxOf(doc: PMNode): Ctx {
+  const { ydoc, frag, mapping, start } = setup(doc);
+  return { ydoc, frag, mapping, doc: start };
+}
+
+function batchOf(start: PMNode, build: (tr: Transaction) => void): StepBatch {
+  const tr = EditorState.create({ doc: start }).tr;
+  build(tr);
+  return { start, steps: tr.steps, docs: tr.docs, end: tr.doc, broken: false };
+}
+
+const mappingOf = (b: StepBatch) => new Mapping(b.steps.map((s) => s.getMap()));
+const textAt = (doc: PMNode) => (p: number) => doc.textBetween(p, p + 1);
+
+/** Per textblock (document order): its XmlText's delta, and its PM text nodes as a delta (key = mark name, value =
+ *  the mark's attrs; no `attributes` for an unmarked run). A textblock's Y element holds at most one child. */
+function deltaOf(frag: Y.XmlFragment, doc: PMNode): { y: Delta[][]; pm: Delta[][] } {
+  const y: Delta[][] = [];
+  const pm: Delta[][] = [];
+  const walk = (node: PMNode, yel: Y.XmlFragment | Y.XmlElement) => {
+    if (node.isTextblock) {
+      expect(yel.length, `a ${node.type.name}'s Y element holds at most one child`).toBeLessThanOrEqual(1);
+      const t = yel.length ? yel.get(0) : null;
+      y.push(t instanceof Y.XmlText ? (t.toDelta() as Delta[]) : []);
+      const runs: Delta[] = [];
+      node.forEach((c) => {
+        const attributes: Record<string, unknown> = {};
+        for (const mk of c.marks) attributes[mk.type.name] = mk.attrs;
+        runs.push(c.marks.length ? { insert: c.text!, attributes } : { insert: c.text! });
+      });
+      pm.push(runs);
+      return;
+    }
+    node.forEach((c, _o, i) => walk(c, yel.get(i) as Y.XmlElement));
+  };
+  walk(doc, frag);
+  return { y, pm };
+}
+
+/** The position of `needle`'s nth occurrence (1-based) inside the document's textblocks. */
+function posIn(doc: PMNode, needle: string, nth = 1): number {
+  let seen = 0;
+  let at = -1;
+  doc.descendants((n, p) => {
+    if (at !== -1) return false;
+    if (!n.isTextblock) return true;
+    const t = n.textContent;
+    for (let i = t.indexOf(needle); i !== -1 && at === -1; i = t.indexOf(needle, i + 1)) if (++seen === nth) at = p + 1 + i;
+    return false;
+  });
+  if (at === -1) throw new Error(`posIn: no ${JSON.stringify(needle)} #${nth}`);
+  return at;
+}
+
+/** ProseMirror's own drop of a moved selection (as the harness's dragDrop, on a bare transaction). */
+function drag(tr: Transaction, a: number, b: number, dropAt: number): void {
+  const slice = tr.doc.slice(a, b);
+  tr.delete(a, b);
+  const at = tr.mapping.map(dropAt);
+  tr.replaceRange(at, at, slice);
+}
+
+const sizeOf = (b: StepBatch) => ({
+  inserted: b.steps.reduce((n, s) => n + (s as ReplaceStep).slice.size, 0),
+  removed: b.steps.reduce((n, s) => n + ((s as ReplaceStep).to - (s as ReplaceStep).from), 0),
+});
+
+/** Y.snapshot around `fn`: the same before and after = `fn` wrote nothing. */
+function writesNothing(ydoc: Y.Doc, fn: () => void): boolean {
+  const before = Y.snapshot(ydoc);
+  fn();
+  return Y.equalSnapshots(before, Y.snapshot(ydoc));
+}
+
+/** The binding's own pass over the batch's end, as `_prosemirrorChanged` runs it after the writer. */
+const reconcile = (c: Ctx, end: PMNode) => updateYFragment(c.ydoc, c.frag, end, { mapping: c.mapping, isOMark: new Map() });
+
+/** One batch on the context's document: written, must come back `translated`; then the text, the deltas and the
+ *  identity (every old character kept or deleted as the steps say, every typed or moved one fresh) are checked; the
+ *  context moves to the batch's end. With `checkReconcile`, the binding's pass then must write nothing. */
+function translate(c: Ctx, build: (tr: Transaction, doc: PMNode) => void, label: string, o: { checkReconcile?: boolean } = {}): StepBatch {
+  const start = c.doc;
+  const before = charIds(start, c.frag);
+  const b = batchOf(start, (tr) => build(tr, start));
+  expect(writeTextSteps(c.ydoc, c.frag, c.mapping, b), label).toBe('translated');
+  c.doc = b.end;
+  const { y, pm } = deltaOf(c.frag, b.end);
+  expect(y, `${label}: deltas`).toEqual(pm);
+  expect(fragmentText(c.frag), `${label}: text`).toBe(toText(b.end));
+  const r = identityBetween(before, charIds(b.end, c.frag), mappingOf(b), textAt(start));
+  const { inserted, removed } = sizeOf(b);
+  expect(r, `${label}: identity`).toEqual({ kept: before.size - removed, lost: 0, deleted: removed, fresh: inserted, misplaced: [] });
+  if (o.checkReconcile) expect(writesNothing(c.ydoc, () => reconcile(c, b.end)), `${label}: the reconcile pass wrote`).toBe(true);
+  return b;
+}
+
+const strong = bookSchema.marks.strong!.create();
+const link = bookSchema.marks.link!.create({ href: 'https://example.com' });
+const para = (...content: PMNode[]) => bookSchema.nodes.paragraph!.create(null, content);
+const docOf = (...blocks: PMNode[]) => bookSchema.nodes.doc!.create(null, blocks);
+const txt = (s: string, marks: readonly ReturnType<typeof bookSchema.mark>[] = []) => bookSchema.text(s, marks);
+
+/** Every translated case of this file, by name: each runs on its own context and returns its batches. */
+type Case = (o: { checkReconcile?: boolean }) => StepBatch[];
+const CASES: Record<string, Case> = {
+  'typed duplicate': (o) => [translate(ctxOf(toDoc('C said. D')), (tr) => tr.insertText('said. ', 3), 'typed duplicate', o)],
+  Backspace: (o) =>
+    [translate(ctxOf(toDoc('Hello world.')), (tr, d) => {
+      const p = posIn(d, ' world');
+      tr.delete(p - 1, p);
+    }, 'Backspace', o)],
+  'a selection replaced': (o) =>
+    [translate(ctxOf(toDoc('The quick brown fox.')), (tr, d) => tr.insertText('slow', posIn(d, 'quick'), posIn(d, 'quick') + 5), 'a selection replaced', o)],
+  'a sentence dragged inside its paragraph': (o) => {
+    const P = 'A: "Go home now," she said. B: "Stay here," she said.';
+    return [translate(ctxOf(toDoc(P)), (tr) => drag(tr, 1, 1 + 'A: "Go home now," she said. '.length, 1 + P.length), 'a sentence dragged inside its paragraph', o)];
+  },
+  'a cross-paragraph inline drag': (o) =>
+    [translate(ctxOf(toDoc('One two three.\n\nFour five six.')), (tr, d) => drag(tr, posIn(d, 'two '), posIn(d, 'two ') + 4, posIn(d, 'five')), 'a cross-paragraph inline drag', o)],
+  'plain after bold': (o) => [translate(ctxOf(docOf(para(txt('Bold', [strong]), txt(' tail')))), (tr) => tr.insert(5, txt('x')), 'plain after bold', o)],
+  'bold inside plain': (o) => [translate(ctxOf(docOf(para(txt('plain words')))), (tr, d) => tr.insert(posIn(d, 'words'), txt('B', [strong])), 'bold inside plain', o)],
+  "typed at a link's end": (o) => [translate(ctxOf(docOf(para(txt('site', [link]), txt(' after')))), (tr) => tr.insertText('s', 5), "typed at a link's end", o)],
+  "linked text at a link's end": (o) => [translate(ctxOf(docOf(para(txt('site', [link]), txt(' after')))), (tr) => tr.insert(5, txt('X', [link])), "linked text at a link's end", o)],
+  'a selection across bold|plain replaced by one letter': (o) =>
+    [translate(ctxOf(docOf(para(txt('bold', [strong]), txt(' plain')))), (tr) => tr.insertText('x', 3, 1 + 'bold pl'.length), 'a selection across bold|plain', o)],
+  'typing into an empty paragraph (no XmlText)': (o) => {
+    const c = ctxOf(docOf(para(txt('Before.')), bookSchema.nodes.paragraph!.create(), para(txt('After.'))));
+    expect((c.frag.get(1) as Y.XmlElement).length, 'the empty paragraph holds no XmlText').toBe(0);
+    const b = translate(c, (tr, d) => tr.insertText('Hi', d.child(0).nodeSize + 1), 'typing into an empty paragraph', o);
+    expect((c.frag.get(1) as Y.XmlElement).get(0), 'typing created one').toBeInstanceOf(Y.XmlText);
+    return [b];
+  },
+  'Backspace to empty, then typing into it': (o) => {
+    const c = ctxOf(docOf(para(txt('Before.')), para(txt('A')), para(txt('After.'))));
+    const at = c.doc.child(0).nodeSize + 1;
+    const b1 = translate(c, (tr) => tr.delete(at, at + 1), 'Backspace to empty', o);
+    const el = c.frag.get(1) as Y.XmlElement;
+    expect(el.length, 'its XmlText kept').toBe(1);
+    expect((el.get(0) as Y.XmlText).length, 'empty').toBe(0);
+    const b2 = translate(c, (tr) => tr.insertText('Back', at), 'typing into the emptied paragraph', o);
+    return [b1, b2];
+  },
+  'astral characters': (o) => {
+    const c = ctxOf(toDoc('Smile here.'));
+    const at = posIn(c.doc, ' here');
+    const b1 = translate(c, (tr) => tr.insertText('😀', at), 'an emoji typed', o);
+    expect(c.doc.textContent).toBe('Smile😀 here.');
+    const b2 = translate(c, (tr) => tr.delete(at, at + 2), 'the emoji deleted whole', o);
+    expect(c.doc.textContent).toBe('Smile here.');
+    return [b1, b2];
+  },
+};
+
+/** The refusal cases: each returns its batch, the outcome and whether the write left Yjs untouched. */
+type Refusal = () => { b: StepBatch; outcome: WriteOutcome; untouched: boolean };
+function refused(c: Ctx, b: StepBatch): { b: StepBatch; outcome: WriteOutcome; untouched: boolean } {
+  let outcome: WriteOutcome = 'translated';
+  const untouched = writesNothing(c.ydoc, () => (outcome = writeTextSteps(c.ydoc, c.frag, c.mapping, b)));
+  return { b, outcome, untouched };
+}
+const STRUCTURAL: Record<string, Refusal> = {
+  'a mark step after typing': () => {
+    const c = ctxOf(toDoc('Alpha beta.\n\nGamma.'));
+    return refused(c, batchOf(c.doc, (tr) => {
+      tr.insertText('x', 2);
+      tr.addMark(1, 4, strong);
+    }));
+  },
+  'a block replace': () => {
+    const c = ctxOf(toDoc('Alpha beta.\n\nGamma.'));
+    return refused(c, batchOf(c.doc, (tr) => tr.replaceWith(0, c.doc.child(0).nodeSize, para(txt('New.')))));
+  },
+  'a setNodeMarkup after typing': () => {
+    const c = ctxOf(toDoc('Alpha beta.\n\nGamma.'));
+    return refused(c, batchOf(c.doc, (tr) => {
+      tr.insertText('x', 2);
+      tr.setNodeMarkup(0, bookSchema.nodes.heading);
+    }));
+  },
+};
+const UNEXPECTED: Record<string, Refusal> = {
+  'a block Yjs does not hold': () => {
+    const c = ctxOf(toDoc('One.\n\nTwo.'));
+    c.frag.delete(1, 1);
+    return refused(c, batchOf(c.doc, (tr) => tr.insertText('x', posIn(c.doc, 'Two'))));
+  },
+  'a block Yjs holds under another name': () => {
+    const c = ctxOf(toDoc('One.\n\nTwo.'));
+    c.ydoc.transact(() => {
+      c.frag.delete(1, 1);
+      const h = new Y.XmlElement('heading');
+      c.frag.insert(1, [h]);
+      h.insert(0, [new Y.XmlText('Two.')]);
+    });
+    return refused(c, batchOf(c.doc, (tr) => tr.insertText('x', posIn(c.doc, 'Two'))));
+  },
+  'a broken batch': () => {
+    const c = ctxOf(toDoc('One.'));
+    return refused(c, { ...batchOf(c.doc, (tr) => tr.insertText('x', 2)), broken: true });
+  },
+  'a batch with no steps': () => {
+    const c = ctxOf(toDoc('One.'));
+    return refused(c, batchOf(c.doc, () => undefined));
+  },
+  'a mark that does not exclude itself (y-tiptap would key it name--hash)': () => {
+    const schema = new Schema({
+      nodes: { doc: { content: 'paragraph+' }, paragraph: { content: 'text*' }, text: {} },
+      marks: { note: { attrs: { id: { default: '' } }, excludes: '' } },
+    });
+    const { ydoc, frag, mapping, start } = setup(schema.node('doc', null, [schema.node('paragraph', null, [schema.text('One.')])]), schema);
+    const c: Ctx = { ydoc, frag, mapping, doc: start };
+    return refused(c, batchOf(start, (tr) => tr.insert(2, schema.text('x', [schema.marks.note!.create({ id: '1' })]))));
+  },
+};
+
+describe('writeTextSteps', () => {
+  it('typed duplicate: translated; every old character keeps its own place, the typed ones are new', () => {
+    const { ydoc, frag, mapping, start } = setup(toDoc('C said. D'));
+    const before = charIds(start, frag);
+    const b = batchOf(start, (tr) => tr.insertText('said. ', 3));
+    expect(writeTextSteps(ydoc, frag, mapping, b)).toBe('translated');
+    expect(fragmentText(frag)).toBe('C said. said. D');
+    const r = identityBetween(before, charIds(b.end, frag), mappingOf(b), textAt(start));
+    expect(r).toEqual({ kept: 9, lost: 0, deleted: 0, fresh: 6, misplaced: [] });
+  });
+
+  it('Backspace, a selection replaced, a sentence dragged inside its paragraph, a cross-paragraph inline drag (two steps): translated, strict identity', () => {
+    expect(CASES.Backspace!({})[0]!.end.textContent).toBe('Hell world.');
+    expect(CASES['a selection replaced']!({})[0]!.end.textContent).toBe('The slow brown fox.');
+    const [inPara] = CASES['a sentence dragged inside its paragraph']!({});
+    expect(inPara!.steps.length, 'a drag is a delete and an insert').toBe(2);
+    expect(inPara!.end.textContent).toBe('B: "Stay here," she said.A: "Go home now," she said. ');
+    const [cross] = CASES['a cross-paragraph inline drag']!({});
+    expect(cross!.steps.length, 'a drag is a delete and an insert').toBe(2);
+    expect([cross!.end.child(0).textContent, cross!.end.child(1).textContent]).toEqual(['One three.', 'Four two five six.']);
+  });
+
+  it('writes marks exactly as the step has them (Review Focus 1, 2)', () => {
+    // each case checks its deltas (Yjs against the PM text nodes) and returns only on 'translated'
+    for (const name of ['plain after bold', 'bold inside plain', "typed at a link's end", "linked text at a link's end", 'a selection across bold|plain replaced by one letter']) {
+      const [b] = CASES[name]!({});
+      expect(b!.end.childCount, name).toBe(1);
+    }
+    // what ProseMirror made of each, so a change in its mark rules is seen here first
+    const plainAfterBold = CASES['plain after bold']!({})[0]!.end.child(0);
+    expect(plainAfterBold.childCount).toBe(2);
+    expect(plainAfterBold.child(1).text).toBe('x tail');
+    const typedAtLink = CASES["typed at a link's end"]!({})[0]!.end.child(0);
+    expect(typedAtLink.child(0).text, 'a link does not take typing at its end').toBe('site');
+    const across = CASES['a selection across bold|plain replaced by one letter']!({})[0]!.end.child(0);
+    expect(across.textContent).toBe('boxain');
+  });
+
+  it('empty paragraphs (Review Focus 3)', () => {
+    CASES['typing into an empty paragraph (no XmlText)']!({});
+    CASES['Backspace to empty, then typing into it']!({});
+  });
+
+  it('astral characters (Review Focus 4)', () => {
+    CASES['astral characters']!({});
+  });
+
+  it('the reconcile pass then writes nothing', () => {
+    // after every write of every translated case above, the binding's own updateYFragment over the batch's end
+    let n = 0;
+    for (const run of Object.values(CASES)) n += run({ checkReconcile: true }).length;
+    expect(n, 'every case ran').toBeGreaterThanOrEqual(Object.keys(CASES).length);
+    // the control: the same check sees the pass write when Yjs and the end differ
+    const c = ctxOf(toDoc('Alpha.'));
+    const b = batchOf(c.doc, (tr) => tr.insertText('x', 2));
+    expect(writesNothing(c.ydoc, () => reconcile(c, b.end)), 'the pass writes an edit the writer did not make').toBe(false);
+  });
+
+  it('a Yjs text that is not the batch start: fresh; the touched paragraph all new items, the others kept', () => {
+    const c = ctxOf(toDoc('First para.\n\nSecond para.\n\nThird para.'));
+    const start = c.doc;
+    const before = charIds(start, c.frag);
+    ((c.frag.get(1) as Y.XmlElement).get(0) as Y.XmlText).insert(0, 'Z'); // Yjs moved on; the batch did not see it
+    const b = batchOf(start, (tr) => tr.insertText('new ', posIn(start, 'para', 2)));
+    expect(writeTextSteps(c.ydoc, c.frag, c.mapping, b)).toBe('fresh');
+    const { y, pm } = deltaOf(c.frag, b.end);
+    expect(y).toEqual(pm);
+    expect(fragmentText(c.frag)).toBe(toText(b.end));
+    const r = identityBetween(before, charIds(b.end, c.frag), mappingOf(b), textAt(start));
+    const [p1, p2, p3] = [0, 1, 2].map((i) => start.child(i).textContent.length);
+    expect(r).toEqual({ kept: p1! + p3!, lost: p2!, deleted: 0, fresh: b.end.child(1).textContent.length, misplaced: [] });
+    expect(writesNothing(c.ydoc, () => reconcile(c, b.end)), 'the reconcile pass wrote').toBe(true);
+  });
+
+  it('a block Yjs does not hold: unexpected, nothing written', () => {
+    for (const [name, run] of Object.entries(UNEXPECTED)) {
+      const r = run();
+      expect(r.outcome, name).toBe('unexpected');
+      expect(r.untouched, `${name}: nothing written`).toBe(true);
+    }
+  });
+
+  it('a mark step, a block replace, a setNodeMarkup in the batch: structural, nothing written', () => {
+    for (const [name, run] of Object.entries(STRUCTURAL)) {
+      const r = run();
+      expect(r.outcome, name).toBe('structural');
+      expect(r.untouched, `${name}: nothing written`).toBe(true);
+    }
+  });
+
+  it("isTextStep agrees with y-tiptap's rule (ytiptapKind) on every step above", () => {
+    const batches: StepBatch[] = [];
+    for (const run of Object.values(CASES)) batches.push(...run({}));
+    for (const run of [...Object.values(STRUCTURAL), ...Object.values(UNEXPECTED)]) batches.push(run().b);
+    const kinds = { text: 0, structural: 0 };
+    for (const b of batches)
+      b.steps.forEach((s, i) => {
+        const kind = ytiptapKind(s, b.docs[i]!);
+        expect(isTextStep(s, b.docs[i]!), `${s.constructor.name} ${JSON.stringify(s.toJSON())}`).toBe(kind === 'text');
+        kinds[kind]++;
+      });
+    expect(kinds.text, 'text steps seen').toBeGreaterThan(15);
+    expect(kinds.structural, 'structural steps seen (mark, block replace, setNodeMarkup)').toBeGreaterThanOrEqual(3);
+  });
+});
