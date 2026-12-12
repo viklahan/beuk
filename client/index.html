@@ -39222,7 +39222,16 @@
         ).join("");
         pg.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => {
           const p = PRESETS.find((x) => x.id === b.getAttribute("data-preset"));
-          state.theme = Object.assign({}, p.theme); state.activePreset = p.id;
+          /* BEUK:finetune — a preset keeps the writer's Fine-tune steps (title size, title spacing, kerning) that it does
+             not set itself (V's report, 2026-12-11: it put them back to Standard without a word); a step at Standard is
+             no field, as the Fine-tune buttons write it */
+          const next = Object.assign({}, p.theme);
+          TITLE_FINE_SEGS.forEach(([, , key]) => {
+            if (Object.prototype.hasOwnProperty.call(next, key)) return;
+            const step = fineShown(key, state.theme);
+            if (step !== fineDefault(key)) next[key] = step;
+          });
+          state.theme = next; state.activePreset = p.id;
           noteBookEdited();
           syncStudioControls(); renderPreview();
           toast("Preset applied: " + p.name, "swatch-book");
