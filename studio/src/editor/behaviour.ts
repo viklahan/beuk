@@ -7,7 +7,8 @@ import { LINE_BLOCKS, canApplyMark, normalizeBlock } from '@book/editor/index.js
 import { markToBook, toBook, toEditor } from './bridge';
 import { poemPlugin, poemState } from './poem';
 import { trackingGuardPlugin } from './tracking';
-import { editorialDecorationsPlugin, editorialRevisionPlugin } from '../revision/plugin';
+import { editorialDecorationsPlugin, editorialRevisionPlugin, suggestDecorationsPlugin } from '../revision/plugin';
+import { anchorRidePlugin } from '../revision/ride';
 
 /* How the book's text behaves in the editor (Part B's contract):
 
@@ -125,6 +126,45 @@ function fixAt(doc: PMNode, s: number, depth = 0): Fix | null {
 
 const sameList = (a: number[], b: number[]): boolean => a.length === b.length && a.every((x, i) => x === b[i]);
 
+/** The chapter's text after its last block (that block's `post`: the trailing whitespace the normaliser keeps out of
+ *  it), when local transactions removed that block's start: a join into the block before (Backspace at its start,
+ *  Delete at the end of the one before) or a deletion that took it from inside the block before. ProseMirror keeps the
+ *  surviving block's attrs, so the post went with the removed block and the chapter lost characters no selection held
+ *  (property run seed 2515359937, case 293: Write mode stored "… ngcj" where the same edits accepted from Suggest
+ *  mode, joined before the normaliser ran, stored "… ngcj "). The post follows the block's last character: carried
+ *  only while that character survives. A deletion that took the block's words to their end (Select All and Delete,
+ *  a selection from inside an earlier block to the chapter's end) takes the trailing whitespace with them, as it
+ *  always did (59379661 stored "" for Select All + Delete; carrying gave " "). Returns the post for the block that
+ *  ends the chapter now, or null. Top level only: a container's last child keeps ProseMirror's behaviour. */
+function lostPost(trs: readonly Transaction[], old: EditorState): string | null {
+  const last = old.doc.lastChild;
+  const post = last?.attrs.post;
+  if (!last || typeof post !== 'string' || post === '') return null;
+  let start = old.doc.content.size - last.nodeSize;
+  // after the block's last character (its last textblock's opening token, when that is empty): inside a quote or a
+  // list that is the last line's end, not the block's (Backspace at a one-line quote's start deletes the closing
+  // tokens and keeps the words). A block that ends in no textblock (a scene break, a picture) carries nothing.
+  let node = last;
+  let end = start;
+  while (!node.isTextblock) {
+    if (node.isLeaf || !node.lastChild) return null;
+    end += node.nodeSize - 1 - node.lastChild.nodeSize;
+    node = node.lastChild;
+  }
+  end += node.nodeSize - 1;
+  let joined = false;
+  for (const t of trs) {
+    if (!t.docChanged) continue;
+    const s = t.mapping.mapResult(start, 1); // assoc 1: whether the block's opening token was removed
+    const e = t.mapping.mapResult(end, -1); // assoc -1: whether its last character was removed
+    if (e.deleted) return null;
+    if (s.deleted) joined = true;
+    start = s.pos;
+    end = e.pos;
+  }
+  return joined ? post : null;
+}
+
 export function normalizePlugin(): Plugin {
   return new Plugin<{ dirty: number[] }>({
     key: normalizeKey,
@@ -139,11 +179,17 @@ export function normalizePlugin(): Plugin {
         return { dirty: [...new Set([...mapped, ...add])].sort((x, y) => x - y) };
       },
     },
-    appendTransaction(trs, _old, state) {
+    appendTransaction(trs, old, state) {
+      if (trs.some(isRemote)) return null;
       const dirty = normalizeKey.getState(state)?.dirty ?? [];
-      if (!dirty.length || trs.some(isRemote)) return null;
-      const flush = trs.some((t) => (t.getMeta(normalizeKey) as { flush?: boolean } | undefined)?.flush);
       const tr = state.tr;
+      // a join that removed the chapter's last block hands its post to the block that ends the chapter now (before the
+      // normaliser reads that block: childText writes the last child's post; its own post, if any, was never written)
+      const post = lostPost(trs, old);
+      const end = tr.doc.lastChild;
+      if (post !== null && end && end.attrs.post !== post) tr.setNodeMarkup(tr.doc.content.size - end.nodeSize, undefined, { ...end.attrs, post });
+      if (!dirty.length) return tr.docChanged ? tr : null;
+      const flush = trs.some((t) => (t.getMeta(normalizeKey) as { flush?: boolean } | undefined)?.flush);
       let held = flush ? null : heldStart(state);
       let pending = dirty.slice().sort((x, y) => y - x); // last first
       const keep: number[] = [];
@@ -329,5 +375,5 @@ export const BookBehaviour = Extension.create<BehaviourOptions>({
       'Mod-i': () => toggleBookMark(this.editor, 'em', this.options.onRefuse) || true,
     };
   },
-  addProseMirrorPlugins: () => [normalizePlugin(), breakMarkPlugin(), poemPlugin(), trackingGuardPlugin(), editorialRevisionPlugin(), editorialDecorationsPlugin()],
+  addProseMirrorPlugins: () => [normalizePlugin(), breakMarkPlugin(), poemPlugin(), trackingGuardPlugin(), editorialRevisionPlugin(), editorialDecorationsPlugin(), suggestDecorationsPlugin(), anchorRidePlugin()],
 });

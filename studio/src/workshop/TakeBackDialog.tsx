@@ -11,6 +11,7 @@ import { deskIsUntouchedSample } from '../sample/sample';
 import { Dialog } from '../shell/Dialog';
 import { Icon } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
+import { suggestModeActive } from '../revision/gate';
 
 /* The way back from what the Workshop wrote into the book (V, 2026-12-02), as "Remove from every chapter" does it
    (chapters/EveryChapter.tsx): a question first that shows exactly what will be taken out or put back; then History's
@@ -22,7 +23,7 @@ export type TakeBackAsk =
   | { kind: 'insert'; list: 'frames' | 'imagePrompts'; itemId: string; sectionId: string; text: string; chapter: string }
   | { kind: 'title'; list: 'chapters' | 'titles'; itemId: string; placement: ChapterTitlePlacement | BookTitlePlacement };
 
-const ERR: Readonly<Record<TakeBackError['code'], UiKey>> = { stale: 'wsremove.stale', noItem: 'wsremove.stale', gone: 'ws.err.noSection', notArrived: 'ws.err.notArrived' };
+const ERR: Readonly<Record<TakeBackError['code'], UiKey>> = { stale: 'wsremove.stale', noItem: 'wsremove.stale', gone: 'ws.err.noSection', notArrived: 'ws.err.notArrived', suggest: 'next.rev.suggestKeepsWords' };
 
 export function TakeBackDialog({ ask, onClose, ydoc }: { ask: TakeBackAsk | null; onClose: () => void; ydoc: Y.Doc }) {
   const { t } = useLocale();
@@ -47,6 +48,7 @@ export function TakeBackDialog({ ask, onClose, ydoc }: { ask: TakeBackAsk | null
     try {
       const c = closureIfLoaded() ?? (await loadClosure());
       ms = c.api.CHOP_TOAST_MS;
+      if (ask.kind === 'insert' && suggestModeActive()) throw new TakeBackError('suggest'); // BEUK:suggest, before the snapshot
       if (!stillHolds()) throw new TakeBackError('stale'); // before the snapshot: a refusal leaves History as it was
       // History keeps the book as it was first (1.0's autoSnapshot), then the change is one step
       autoSnapshot(c, ydoc, 'wstakeback', deskIsUntouchedSample(c, ydoc));
@@ -64,6 +66,7 @@ export function TakeBackDialog({ ask, onClose, ydoc }: { ask: TakeBackAsk | null
       label: t('chop.undo'),
       ms,
       onClick: () => {
+        if (rec.kind === 'insert' && suggestModeActive()) return void toast(t('next.rev.suggestKeepsWords'), 'Info');
         const ok = undoTakeBack(rec);
         toast(ok ? t('chop.undone') : t('wsremove.undoChanged', { snap }), ok ? 'Undo2' : 'History');
       },

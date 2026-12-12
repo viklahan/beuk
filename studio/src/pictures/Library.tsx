@@ -9,6 +9,7 @@ import { useToast } from '../shell/Toasts';
 import { libraryView, removePictures, undoRemoval, watchEdits, type LibraryView, type Removal } from './imagelib';
 import { pictureSrc } from './pictures';
 import { allTextArrived, watchBook } from '../book/store';
+import { SuggestModeRefusal } from '../revision/gate';
 
 /* BEUK:imagelib — the library grid both pickers show (1.0's renderImgLib /
    renderSceneLib cells, decorated by imglibDecorate), the cleanup row
@@ -113,7 +114,14 @@ export function useLibraryActions(ydoc: Y.Doc | null, lib: { c: Closure | null; 
       label: t('imglib.undo'),
       ms: c.api.IMGLIB_UNDO_MS,
       onClick: () => {
-        if (undoRemoval(c, rec.ydoc, rec, (y) => live.current(y))) toast(t('imglib.undone'), 'RotateCcw');
+        let ok: boolean;
+        try {
+          ok = undoRemoval(c, rec.ydoc, rec, (y) => live.current(y));
+        } catch (e) {
+          if (e instanceof SuggestModeRefusal) return void toast(t('next.rev.suggestKeepsWords'), 'Info');
+          throw e;
+        }
+        if (ok) toast(t('imglib.undone'), 'RotateCcw');
         else if (!rec.undone) toast(t('imglib.undoGone'), 'History');
       },
     });
@@ -122,7 +130,14 @@ export function useLibraryActions(ydoc: Y.Doc | null, lib: { c: Closure | null; 
   const removeWithToast = useCallback((ids: string[], cleanup: boolean): Removal | null => {
     const c = lib.c;
     if (!c || !ydoc || !live.current(ydoc)) return null;
-    const rec = removePictures(c, ydoc, ids);
+    let rec: Removal | null;
+    try {
+      rec = removePictures(c, ydoc, ids);
+    } catch (e) {
+      if (!(e instanceof SuggestModeRefusal)) throw e;
+      toast(t('next.rev.suggestKeepsWords'), 'Info');
+      return null;
+    }
     if (!rec) return null; // 1.0's imglibRemoveWithToast: nothing removed, no toast
     onRemoved?.(rec.ids); // 1.0's imglibRemove clears the pickers' choice (imgSelId, scenePending.imageId)
     undoToast(c, rec, cleanup ? t('imglib.cleanupToast', { n: rec.ids.length, size: c.api.imglibSize(rec.bytes) }) : t(rec.used ? 'imglib.removedEverywhere' : 'imglib.removed'));

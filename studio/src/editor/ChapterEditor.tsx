@@ -33,7 +33,8 @@ import { afterLocalEdit, LangBar, leaveSection, WordBar } from '../environment/E
 import { useSpine } from '../book/hooks';
 import { attachSceneCardRemap } from './sceneCardRemap';
 import { attachTypewriterScroll, bookResumeId, saveBookPlace, takePendingResume, useTypewriter } from './deskComfort';
-import { addOrMergeSectionRevision, useSectionEditorial } from '../revision/model';
+import { readRawRevisions, useSectionEditorial, writeRawRevisions } from '../revision/model';
+import { suggestionAuthor } from '../revision/suggest';
 import { syncEditorialEditor } from '../revision/plugin';
 import { RevisionBar } from '../revision/RevisionBar';
 import { focusEditorialItem, useEditorialUi } from '../revision/state';
@@ -102,8 +103,6 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
      and `revisions`, never the chapter's text), drawn on the page, and Suggest mode's typing captured as suggestions */
   const { comments, revisions } = useSectionEditorial(sectionMap);
   const revUi = useEditorialUi();
-  const revActiveRef = useRef(revUi.activeId);
-  revActiveRef.current = revUi.activeId;
   const ghost = poem.on ? [t('poem.ghost1'), t('poem.ghost2'), t('poem.ghost3')].join('\n') : '';
   useEffect(() => {
     if (editor) setEditorPoem(editor, { on: poem.on, ghost });
@@ -117,15 +116,8 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
       activeId: revUi.activeId,
       onFocusItem: (id) => focusEditorialItem(id),
       onRefuse: () => toast(t('next.rev.suggestKeepsWords'), 'Info'),
-      onSuggest: (ev) => {
-        if (!ydoc || !sectionMap || editor.isDestroyed) return;
-        const text = editorText(editor).text;
-        const created = addOrMergeSectionRevision(ydoc, sectionMap, text, {
-          ...ev,
-          activeSuggestionId: revActiveRef.current,
-        });
-        focusEditorialItem(created.id);
-      },
+      // Suggest mode's records: the section's own (revision/record.ts), never the chapter's text
+      store: ydoc && sectionMap ? suggestStore(ydoc, sectionMap) : null,
     });
   }, [editor, revUi.mode, comments, revisions, revUi.activeId, ydoc, sectionMap, t]);
 
@@ -322,4 +314,17 @@ function useShowArea(fragment: Y.XmlFragment, sectionMap: Y.Map<unknown> | null)
   const words = useMemo(() => fragmentText(fragment).trim().length > 0, [fragment, type]);
   if (!c || !c.api.AUTO_TYPES.includes(type)) return true;
   return type === 'copyright' && words;
+}
+
+/** Where Suggest mode writes this section's suggestions (one store per section map: the same object each render). */
+const stores = new WeakMap<Y.Map<unknown>, ReturnType<typeof makeStore>>();
+const makeStore = (ydoc: Y.Doc, sectionMap: Y.Map<unknown>) => ({
+  author: suggestionAuthor(),
+  read: () => readRawRevisions(sectionMap),
+  write: (fn: (list: Record<string, unknown>[]) => Record<string, unknown>[]) => writeRawRevisions(ydoc, sectionMap, fn),
+});
+function suggestStore(ydoc: Y.Doc, sectionMap: Y.Map<unknown>) {
+  let s = stores.get(sectionMap);
+  if (!s) stores.set(sectionMap, (s = makeStore(ydoc, sectionMap)));
+  return s;
 }

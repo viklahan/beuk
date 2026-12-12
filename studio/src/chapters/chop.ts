@@ -8,6 +8,22 @@ import { arrivingRefusal } from '../book/notArrived';
 import { live, takeSnapshot, writeHistory } from '../history/history';
 import { writeOrdered } from '../structure/structure';
 import { freshNoteIds, mergeChapterNotes, setChapterNotes, splitChapterNotes } from '../revision/model';
+import { anchorsToDrop, copiedSuggestions, waitForBody, type ChapterBody } from '../revision/carry';
+import { bodyPoint, deleteAnchors, type BodyAt } from '../revision/anchors';
+import { sealBook } from '../revision/seal';
+
+/** The body (Yjs) of the section with this 1.0 id, as it is before an operation writes it: its suggestions' positions
+ *  name its words (revision/carry.ts). */
+function bodyOfId(ydoc: Y.Doc, id: unknown): ChapterBody {
+  for (const k of sectionKeys(ydoc)) {
+    const m = sectionByKey(ydoc, k);
+    if (!(m instanceof Y.Map) || String(m.get('id')) !== String(id)) continue;
+    const fragment = bodyFragment(ydoc, k);
+    const doc = bodyDoc(ydoc, k);
+    return fragment && doc ? { ydoc: doc, fragment } : null;
+  }
+  return null;
+}
 
 /* BEUK:chapterops — 1.0's structural edits on the section list (inventory
    B2; client/index.html chopRun / chopUndo / chopDelete / chopDuplicate /
@@ -113,19 +129,35 @@ export function writeFields(spine: Y.Doc, key: string, plain0: Rec, prev0: Rec |
     const i = sectionKeys(spine).indexOf(key);
     throw new BookExportError(`sections[${i}]: its text has not arrived`);
   }
-  for (const [k, v] of Object.entries(plain)) {
-    if (k === 'content' && typeof v === 'string' && text) {
-      const frag = bodyFragment(spine, key)!;
-      const was = prev ? prev.content : (sectionPlain(spine, key) as Rec).content;
-      // in the body doc, under the origin of the spine's write this is part of (an operation's own origin, e.g. the
-      // picture library's, is not taken for the writer's typing by a watcher of the whole book)
-      if (was !== v) bodyDoc(spine, key)!.transact(() => prosemirrorToYXmlFragment(toDoc(v), frag), spine._transaction?.origin ?? null);
-      continue;
+  // the text first: the suggestions written below wait for it (stamp)
+  let stamp: BodyAt | null = null;
+  const v0 = plain.content;
+  if (typeof v0 === 'string' && text) {
+    const frag = bodyFragment(spine, key)!;
+    const was = prev ? prev.content : (sectionPlain(spine, key) as Rec).content;
+    // in the body doc, under the origin of the spine's write this is part of (an operation's own origin, e.g. the
+    // picture library's, is not taken for the writer's typing by a watcher of the whole book)
+    if (was !== v0) {
+      const body = bodyDoc(spine, key)!;
+      // BEUK:suggest (Task 6): the anchor entries of the records carried, restored or moved out drop in the same
+      // transaction as the text they named (revision/carry.ts anchorsToDrop): one update, so no tab ever reads an
+      // entry against the new text; those records are placed once, by the unique rule, when the chapter is opened
+      const drop = anchorsToDrop(prev ? prev.revisions : readNoteField(map, 'revisions'), plain.revisions);
+      body.transact(() => {
+        prosemirrorToYXmlFragment(toDoc(v0), frag);
+        deleteAnchors(body, drop);
+      }, spine._transaction?.origin ?? null);
+      // fix round 1: the body and the spine reach another tab in either order; a record flagged for its first placing
+      // is searched only in a body holding this write (revision/anchors.ts bodyAt)
+      stamp = bodyPoint(body);
     }
+  }
+  for (const [k, v] of Object.entries(plain)) {
+    if (k === 'content' && typeof v === 'string' && text) continue;
     // a chapter's comments and suggestions: through their own door, one entry per note (notes.ts), only what this
     // operation changed since what it read
     if (isNoteField(k)) {
-      writeNoteField(spine, map, k, prev ? prev[k] : readNoteField(map, k), v);
+      writeNoteField(spine, map, k, prev ? prev[k] : readNoteField(map, k), k === 'revisions' && stamp ? waitForBody(v, stamp) : v);
       continue;
     }
     const sk = escKey(k);
@@ -166,6 +198,23 @@ function audioInclude(ydoc: Y.Doc): Rec | null {
 }
 
 /* ---- the shared path ---- */
+
+/** The sections an operation keeps for its Undo (and a deleted one's Recently removed entry). */
+const UNDO_COPIES = ['sec', 'before', 'aBefore', 'bSec'] as const;
+/** BEUK:suggest (Task 6): what an operation keeps of a section for its Undo is a copy of it as it stood: its records
+ *  sealed (revision/seal.ts: drawn ones flagged for their first placing with their context now, unplaced ones
+ *  detached), never the open book. An Undo writes that text back and the records come with it, their anchors gone
+ *  with the text they named (writeFields), so each is placed once, by the unique rule, when the chapter is opened. */
+function sealUndoCopies(ydoc: Y.Doc, before: Rec[], data: Rec): void {
+  const kept = UNDO_COPIES.map((k) => data[k]).filter((v): v is Rec => isRec(v) && Object.hasOwn(v, 'revisions'));
+  if (!kept.length) return;
+  const ids = new Set(kept.map((v) => String(v.id)));
+  const sealed = sealBook(ydoc, { sections: before.filter((s) => ids.has(String(s.id))) }).sections as Rec[];
+  for (const v of kept) {
+    const s = sealed.find((x) => String(x.id) === String(v.id));
+    if (s && Object.hasOwn(s, 'revisions')) v.revisions = clone(s.revisions);
+  }
+}
 
 type Spec = {
   op: ChopOp;
@@ -225,6 +274,7 @@ function chopRun(env: ChopEnv, spec: Spec): ChopDone | null {
   const data = spec.apply(secs, w);
   if (!data) return null;
   if (!idsOk(secs)) return null;
+  sealUndoCopies(ydoc, before, data);
   const snap = takeSnapshot(c, L, '', 'chapterop');
   snap.chop = { op: spec.op, a: spec.a || '', b: spec.b || '' };
   if (pre.style) chaptersOf(secs).forEach((s, i) => { s.number = pre.style!(i + 1); });
@@ -403,7 +453,7 @@ export function chopDuplicate(env: ChopEnv, id: string): ChopDone | null {
       copy.title = t('chop.copyTitle', { title: name });
       // the copy's comments and suggestions are new notes, with ids of their own (an id is a note's key, notes.ts)
       if (Object.hasOwn(copy, 'comments')) copy.comments = freshNoteIds(copy.comments, 'cmt');
-      if (Object.hasOwn(copy, 'revisions')) copy.revisions = freshNoteIds(copy.revisions, 'sug');
+      if (Object.hasOwn(copy, 'revisions')) copy.revisions = freshNoteIds(copiedSuggestions(copy.revisions, String(copy.content || ''), bodyOfId(ydoc, id)), 'sug');
       secs.splice(i + 1, 0, copy);
       return { copyId: copy.id, origId: id, activeId: String(copy.id) };
     },
@@ -467,7 +517,7 @@ export function chopSplit(env: ChopEnv, id: string, pos: number): ChopDone | nul
       else delete b.sceneCards;
       // the revision studio's notes go with their words (revision/model.ts), as the scene cards do
       const was = String(a.content || '');
-      const notes = splitChapterNotes(was, splitCut(c, was, pos), plan.c1, plan.c2, a.comments, a.revisions);
+      const notes = splitChapterNotes(was, splitCut(c, was, pos), plan.c1, plan.c2, a.comments, a.revisions, bodyOfId(ydoc, a.id));
       setChapterNotes(a, notes.a);
       setChapterNotes(b, notes.b);
       a.content = plan.c1;
@@ -519,7 +569,7 @@ export function chopMerge(env: ChopEnv, id: string): ChopDone | null {
       if (!A || !B || B.id !== b.id) return null;
       const d: Rec & { activeId: string | null } = { aBefore: clone(A), bSec: clone(B), aId: A.id, activeId: env.activeId === B.id ? String(A.id) : env.activeId };
       // the second chapter's notes join the first's, re-anchored in the joined text (revision/model.ts)
-      setChapterNotes(A, mergeChapterNotes(String(A.content || ''), String(B.content || ''), String(plan.content || ''), A, B));
+      setChapterNotes(A, mergeChapterNotes(String(A.content || ''), String(B.content || ''), String(plan.content || ''), A, B, { a: bodyOfId(ydoc, A.id), b: bodyOfId(ydoc, B.id) }));
       A.content = plan.content;
       A.scenes = plan.scenes;
       if (plan.sceneCards && plan.sceneCards.length) A.sceneCards = plan.sceneCards;
@@ -666,10 +716,13 @@ export function chopRestore(env: ChopEnv, id: string): ChopDone | null {
     extra() {
       writeRemoved(env.ydoc, storedRemoved(env.ydoc).filter((e) => e.section.id !== id));
     },
-    undo(d, secs) {
+    undo(d, secs, w) {
       const i = secs.findIndex((x) => x.id === id);
       if (i < 0) return name; // gone from the book again since (deleted, merged): refused, as an edited section is
-      d.back = clone(secs[i]); // as it stands now: an edit made since the restore goes back into the list with it
+      // as it stands now: an edit made since the restore goes back into the list with it. A copy (BEUK:suggest, Task 6
+      // fix round 1): its records sealed against the book (revision/seal.ts), as Undo data is (sealUndoCopies); the
+      // section comes back from the list with a body written anew, which holds no anchor entry
+      d.back = (sealBook(w.ydoc, { sections: [clone(secs[i]!)] }).sections as Rec[])[0];
       secs.splice(i, 1);
       return true;
     },

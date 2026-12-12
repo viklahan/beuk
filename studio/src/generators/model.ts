@@ -15,6 +15,7 @@ import {
   type PromptItem,
   type SectionEpigraph,
 } from '../../../src/generators/types.js';
+import { suggestModeActive } from '../revision/gate.js';
 
 /**
  * The Workshop's writes into the open book. Each goes through the book's own doors, the ones every other studio edit
@@ -30,7 +31,7 @@ type Rec = Record<string, unknown>;
 /** Why a write was refused, as the writer is told it (WorkshopPanel's WRITE_ERR keys): the chapter is no longer in
  *  the book; the page has no text to add to; its text has not arrived in this tab yet. */
 export class WorkshopWriteError extends Error {
-  constructor(readonly code: 'noSection' | 'noText' | 'notArrived') {
+  constructor(readonly code: 'noSection' | 'noText' | 'notArrived' | 'suggest') {
     super(code);
     this.name = 'WorkshopWriteError';
   }
@@ -128,6 +129,7 @@ export function saveToNotebook(ydoc: Y.Doc, note: WorkshopNote, now: () => Date 
 /** Add a block (a `::: insert` frame, a `::: note` brief) after the chapter's last paragraph. Refused while the
  *  chapter's text has not arrived in this tab (a write into it would merge with the real text when it comes). */
 export function appendToSection(ydoc: Y.Doc, sectionId: string, block: string): void {
+  if (suggestModeActive()) throw new WorkshopWriteError('suggest'); // BEUK:suggest: the words change only by Accept
   const { key, map } = sectionMap(ydoc, sectionId);
   const frag = sectionMapHasBody(map) ? bodyFragment(ydoc, key) : null;
   const doc = bodyDoc(ydoc, key);

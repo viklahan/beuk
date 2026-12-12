@@ -5,6 +5,7 @@ import type { Closure } from '../closure/index';
 import { autoSnapshot, live, writeHistory } from '../history/history';
 import { applyEdits, contextOf, findIn, readText, type Edit, type FindOpts, type Reading, type Run } from './match';
 import { dashPlaces, type DashChoice, type DashNote } from './dash';
+import { suggestModeActive } from '../revision/gate';
 
 /* BEUK:findreplace — Find and Replace over the whole book, and the way back.
 
@@ -55,7 +56,7 @@ export type ChapterPlan = { key: string; index: number; id: string; title: strin
 export type Plan = { chapters: ChapterPlan[]; notArrived: string[]; leftOut: number };
 
 export class ReplaceError extends Error {
-  constructor(readonly code: 'stale' | 'unsafe' | 'empty' | 'notArrived') {
+  constructor(readonly code: 'stale' | 'unsafe' | 'empty' | 'notArrived' | 'suggest') {
     super(code);
     this.name = 'ReplaceError';
   }
@@ -150,6 +151,7 @@ export type Applied = {
 
 /** Write the ticked places of `plan` (see WRITING in the header). Throws ReplaceError; nothing is written then. */
 export function applyPlan(c: Closure, ydoc: Y.Doc, plan: Plan, chosen: ReadonlySet<string>, untouchedSample: boolean): Applied {
+  if (suggestModeActive()) throw new ReplaceError('suggest'); // BEUK:suggest: the words change only by Accept (gate.ts)
   if (plan.notArrived.length) throw new ReplaceError('notArrived');
   const changes: Applied['changes'] = [];
   for (const ch of plan.chapters) {
@@ -171,6 +173,7 @@ export function applyPlan(c: Closure, ydoc: Y.Doc, plan: Plan, chosen: ReadonlyS
 
 /** Put back what `rec` wrote (see UNDO in the header). Null when already undone or the book is gone. */
 export function undoApplied(c: Closure, rec: Applied): { restored: number; changedSince: string[] } | null {
+  if (suggestModeActive()) throw new ReplaceError('suggest');
   if (rec.done || rec.ydoc.isDestroyed) return null;
   const { ydoc } = rec;
   const changedSince: string[] = [];

@@ -4,6 +4,58 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-11 — Suggest mode rebuilt (still switched off)
+
+Suggest mode, held back on 2026-12-10, is rebuilt. It is still switched off: nothing a writer sees changes
+until V turns it on. Here is what it does when it is on.
+
+A suggestion is now the edit itself: the words with their bold, italics and other marks, a new paragraph from
+Enter, two paragraphs joined by Backspace. Accept makes exactly the change typing it would have made, and the
+editor's Undo takes the Accept back, suggestion and all. Accept all is one step to undo. Reject has an Undo; Reject
+all asks first, then offers Undo too. Accept only ever changes the words a suggestion was made on: if those words
+were rewritten, by the writer (typing, Find & Replace, Rename) or in another tab, the suggestion is shown with its
+words, to copy or reject, and cannot be accepted, even if the same words are typed again or pasted elsewhere
+later. It is never moved onto the same words somewhere else in the chapter. A suggestion's place travels with the
+text: the tab that makes a change writes where the suggestion went in the same update as the change, so no other
+tab or device shows or accepts it on other words, even identical ones (a sentence dragged past a similar one, Enter,
+joining paragraphs, Undo and Redo, in this tab or another, a Reject and its Undo in between included). Joining a paragraph to the one before (Backspace at its
+start) keeps its suggestions on their words, and so does undoing the join. A tool that rewrites other words of that
+one paragraph (the Find bar's Replace, the toolbar) keeps its suggestions on their words too; a tool change that
+reaches more than one paragraph (a footnote added above it, for one), or dragging the suggested words to another
+place, shows them with their words, to copy or reject. If a word is made bold or italic after a suggestion was made
+on it, accepting the suggestion keeps that, as typing over the word would. A backup, History, the shelf, or
+splitting, joining or duplicating a chapter takes each suggestion with its words and places it again once, where
+those words stand exactly once with the same text around them; words that repeat (a refrain, a repeated line of
+a poem) are shown with their words, to copy or reject, and cannot be accepted. Making a copy never changes the
+suggestions in the book you have open. A suggestion is drawn and accepted only where its own words stand, or is
+listed with its words, unplaced. What remains, for the engineers in
+docs/ENGINEERING.md: two tabs making overlapping structural edits to one paragraph at the same moment can leave a
+suggestion unplaced (last writer wins); a copy of the book made by something without this code (a server write, an
+older build) can leave suggestions unplaced; the toolbar's and the Find bar's edits detach a suggestion unless the
+studio is certain where its words went; a tab left open on an older build can still move a suggestion onto identical
+words; undoing a split or merge cannot put back a suggestion whose words and context stand twice; a copy taken
+at the wrong instant holds a suggestion detached; Find & Replace across the book and Rename can leave a suggestion
+on identical letters they kept; a suggestion that only adds words has no words to check, so it can stand one
+identical letter off; a sentence dragged in one tab before a suggestion just made in another tab has reached it
+can put that suggestion on identical words; and the shelf's cloud save carries suggestions only once its own
+change (PR #242) is in.
+
+While Suggest is on, the chapter's words change only by Accept, with one exception: an input method's interim
+letters (Japanese, Chinese, Korean and others) reach other tabs while they are being composed, and are taken back
+when the composition ends. Only the writer's own letters are taken back; what another tab typed meanwhile stays.
+Replace all in the chapter makes one suggestion
+per match. Find and Replace across the book, the dash replacer, Auto-format, the Workshop's inserts, take-backs
+and renames, and removing a picture in use say why they wait, and change nothing. Splitting, joining or
+duplicating a chapter takes its suggestions with their words, to the same place; one that spans the split stays on
+the first part, shown but never applied in half, and one whose paragraph the operation changed (a heading lifted
+into the title) or whose words repeat is shown but not applied. Typing a suggestion does not redraw the preview, and a click on suggested words
+leaves the cursor in the page. The words read in their own direction in a right-to-left book.
+
+Restoring one chapter from History brings back its suggestions too, as it now does its comments.
+
+Reject all's question is a new interface string, in all 15 languages; the 14 translations wait for V's sign-off
+(section 55).
+
 ## 2026-12-11 — Fixed: a chapter restored from History keeps its comments
 
 Fixed: restoring one chapter from History brought back its words but not the comments it had in that snapshot;
