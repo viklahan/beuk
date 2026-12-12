@@ -86,7 +86,7 @@ export function renderAgoraInviteLanding(state: InviteLandingState): string {
       <h1>${escapeHtml(m.heading)}</h1>
       <p class="lead">${escapeHtml(m.copy)}</p>
       <div class="actions">
-        <a class="btn-secondary" href="/next/">Go to Beuk Studio</a>
+        <a class="btn-secondary" href="/studio/">Go to Beuk Studio</a>
       </div>
     `;
   } else {
@@ -103,7 +103,7 @@ export function renderAgoraInviteLanding(state: InviteLandingState): string {
       actionBlock = `
         <p class="note">You are already in this circle.</p>
         <div class="actions">
-          <a class="btn-primary" href="/next/?book=${encodeURIComponent(state.manuscriptId)}">Open in Beuk Studio</a>
+          <a class="btn-primary" href="/studio/?book=${encodeURIComponent(state.manuscriptId)}">Open in Beuk Studio</a>
         </div>
       `;
     } else if (!state.signedIn) {
@@ -121,7 +121,7 @@ export function renderAgoraInviteLanding(state: InviteLandingState): string {
         </div>
         <div class="actions">
           <a class="btn-primary" href="/account?next=${returnUrl}">See paid plan</a>
-          <a class="btn-secondary" href="/next/">Back to Studio</a>
+          <a class="btn-secondary" href="/studio/">Back to Studio</a>
         </div>
       `;
     } else {
@@ -148,7 +148,7 @@ export function renderAgoraInviteLanding(state: InviteLandingState): string {
                 .then(function (res) {
                   if (res.ok && res.data && res.data.manuscriptId) {
                     status.textContent = 'Joined. Opening Beuk Studio…';
-                    window.location.assign('/next/?book=' + encodeURIComponent(res.data.manuscriptId));
+                    window.location.assign('/studio/?book=' + encodeURIComponent(res.data.manuscriptId));
                     return;
                   }
                   btn.disabled = false;
