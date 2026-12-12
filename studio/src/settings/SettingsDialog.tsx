@@ -12,6 +12,7 @@ import { CoverRow } from '../cover/CoverRow';
 import { cloudIfLoaded } from '../cloud/cloud';
 import { bookLanguages, formFromMeta, langHint, rightsPreviewLine, settingsChange, supportEmailFrom, type SettingsForm } from './settings';
 import { setResumeEnabled, setTypewriterEnabled, useResumeEnabled, useTypewriter } from '../editor/deskComfort';
+import { DictationSettingsSection } from '../dictation/DictationSettingsSection';
 
 /* Project Settings (1.0 #modalSettings), with 1.0's markup, ids and keys:
    the interface language, the book's metadata, the Rights choice (F11)
@@ -348,6 +349,8 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
             {t('dc.resumeDesc')}
           </p>
         </div>
+        {/* BEUK:dictlocal — per-device on-device dictation toggle and model cache removal (hidden on phones) */}
+        <DictationSettingsSection />
         {/* wave 7b (I9): 1.0's #errReportsRow — its toggle reads and writes beuk.errors.v1 as 1.0's wireErrToggle does */}
         <div id="errReportsRow" style={{ margin: '10px 0' }}>
           <label className="acx-check" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>

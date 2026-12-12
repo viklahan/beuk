@@ -25,6 +25,11 @@ WORKDIR /app
 COPY studio/package.json studio/package-lock.json studio/.npmrc ./studio/
 COPY vendor/yjs ./vendor/yjs
 RUN cd studio && npm ci
+# On-device dictation (BEUK:dictlocal): the pinned Whisper Base model (Hugging Face, by commit) and the
+# ONNX Runtime files from studio/node_modules, each checked against its size and SHA-256 in the manifest
+# (any other bytes fail the build), into studio/public/dictation-model/, which the build copies to client/next/.
+COPY studio/scripts/dictation-model.manifest.json studio/scripts/fetch-dictation-model.mjs ./studio/scripts/
+RUN cd studio && node scripts/fetch-dictation-model.mjs
 COPY studio ./studio
 COPY client/index.html ./client/index.html
 COPY client/assets/vendor/lucide.min.js ./client/assets/vendor/lucide.min.js
