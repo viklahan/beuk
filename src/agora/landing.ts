@@ -4,12 +4,14 @@
  * Authority: 2026-11-25-agora-design.md ("Inviting, joining, roles, leaving, removal"):
  *  - Branded in Agora's Olive & Cream (#45450C, #F9F1DD, #2B2B1E) with the named
  *    wordmark image slot (`alt="Agora"`).
- *  - Headline: "You're invited into the circle of <book>".
- *  - Signed-out visitors are guided to sign in or create an account and come right back.
+ *  - Signed-out visitors can sign in or create a Beuk account right on this page
+ *    (pre-filled with the invited email) and immediately join without leaving `/agora/invite/:token`.
+ *  - Signed-in visitors whose account email differs from the invited address are
+ *    guided to sign out and sign in with the invited address (invites are email-bound).
  *  - Trial / unpaid visitors see "Agora is part of the paid plan" with a clear path
  *    to subscribe while keeping the invitation alive for its 14-day window.
- *  - Paid signed-in visitors click "Join the circle", which POSTs to
- *    `/api/agora/invites/:token/accept` and opens the book in Studio.
+ *  - Paid signed-in invited visitors click "Join the circle", which POSTs to
+ *    `/api/agora/invites/:token/accept` and opens the book in `/studio/`.
  */
 
 import { existsSync } from 'node:fs';
@@ -22,6 +24,7 @@ import {
   escapeHtml,
   roleDisplayLabel,
 } from './email.js';
+import { agoraT } from './strings.js';
 import type { AgoraRole } from './types.js';
 
 export type InviteLandingState =
@@ -30,17 +33,20 @@ export type InviteLandingState =
       token: string;
       bookTitle: string;
       ownerName: string;
+      invitedEmail?: string;
       role: AgoraRole;
       expiresAt: string;
       signedIn: boolean;
       userEmail?: string;
-      paid: boolean;
+      paid?: boolean;
       alreadyMember?: boolean;
       manuscriptId?: string;
+      lang?: string;
     }
   | {
       kind: 'invalid';
       reason: 'not_found' | 'expired' | 'revoked' | 'accepted' | 'disabled';
+      lang?: string;
     };
 
 function wordmarkHtml(): string {
@@ -51,84 +57,190 @@ function wordmarkHtml(): string {
 }
 
 export function renderAgoraInviteLanding(state: InviteLandingState): string {
+  const lang = state.lang ?? 'en';
   const title =
     state.kind === 'valid'
-      ? `You're invited into the circle of ${state.bookTitle} — Agora`
-      : 'Invitation — Agora';
+      ? agoraT('agora.landing.titleValid', { book: state.bookTitle }, lang)
+      : agoraT('agora.landing.titleInvalid', undefined, lang);
 
   let bodyHtml: string;
 
   if (state.kind === 'invalid') {
-    const messages: Record<typeof state.reason, { heading: string; copy: string }> = {
+    const map = {
       not_found: {
-        heading: 'This invitation could not be found',
-        copy: 'Check the link in your email, or ask the book owner to send a fresh invitation.',
+        heading: agoraT('agora.landing.notFoundHeading', undefined, lang),
+        copy: agoraT('agora.landing.notFoundCopy', undefined, lang),
       },
       expired: {
-        heading: 'This invitation has expired',
-        copy: 'Agora invitations keep for 14 days. Ask the book owner to send a new invitation.',
+        heading: agoraT('agora.landing.expiredHeading', undefined, lang),
+        copy: agoraT('agora.landing.expiredCopy', undefined, lang),
       },
       revoked: {
-        heading: 'This invitation was revoked',
-        copy: 'The book owner cancelled this invitation before it was used.',
+        heading: agoraT('agora.landing.revokedHeading', undefined, lang),
+        copy: agoraT('agora.landing.revokedCopy', undefined, lang),
       },
       accepted: {
-        heading: 'This invitation has already been used',
-        copy: 'If you already joined this circle, open Beuk Studio to find the book on your shelf.',
+        heading: agoraT('agora.landing.acceptedHeading', undefined, lang),
+        copy: agoraT('agora.landing.acceptedCopy', undefined, lang),
       },
       disabled: {
-        heading: 'Agora is not enabled on this server',
-        copy: 'Live co-writing is currently turned off here.',
+        heading: agoraT('agora.landing.disabledHeading', undefined, lang),
+        copy: agoraT('agora.landing.disabledCopy', undefined, lang),
       },
-    };
-    const m = messages[state.reason];
+    } as const;
+    const m = map[state.reason];
     bodyHtml = `
       <h1>${escapeHtml(m.heading)}</h1>
       <p class="lead">${escapeHtml(m.copy)}</p>
       <div class="actions">
-        <a class="btn-secondary" href="/studio/">Go to Beuk Studio</a>
+        <a class="btn-secondary" href="/studio/">${escapeHtml(agoraT('agora.landing.goToStudio', undefined, lang))}</a>
       </div>
     `;
   } else {
-    const roleLabel = roleDisplayLabel(state.role);
-    const expiresLabel = new Date(state.expiresAt).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
+    const roleLabel = roleDisplayLabel(state.role, lang);
+    const expiresLabel = new Date(state.expiresAt).toLocaleDateString(
+      lang === 'en' ? 'en-US' : lang,
+      {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      },
+    );
     const returnUrl = encodeURIComponent(`/agora/invite/${state.token}`);
+    const invitedEmail = state.invitedEmail ?? '';
+    const invitedEmailNorm = invitedEmail.trim().toLowerCase();
+    const userEmailNorm = (state.userEmail ?? '').trim().toLowerCase();
+    const wrongEmail = Boolean(state.signedIn && userEmailNorm && invitedEmailNorm && userEmailNorm !== invitedEmailNorm);
 
     let actionBlock: string;
     if (state.alreadyMember && state.manuscriptId) {
       actionBlock = `
-        <p class="note">You are already in this circle.</p>
+        <p class="note">${escapeHtml(agoraT('agora.landing.alreadyMember', undefined, lang))}</p>
         <div class="actions">
-          <a class="btn-primary" href="/studio/?book=${encodeURIComponent(state.manuscriptId)}">Open in Beuk Studio</a>
+          <a class="btn-primary" href="/studio/?book=${encodeURIComponent(state.manuscriptId)}">${escapeHtml(agoraT('agora.landing.openInStudio', undefined, lang))}</a>
         </div>
       `;
     } else if (!state.signedIn) {
+      const signInCta = agoraT('agora.landing.signInCta', undefined, lang);
+      const createCta = agoraT('agora.landing.createAccountCta', undefined, lang);
+      const switchToRegister = agoraT('agora.landing.switchToRegister', undefined, lang);
+      const switchToLogin = agoraT('agora.landing.switchToLogin', undefined, lang);
+      const networkErr = agoraT('agora.landing.networkError', undefined, lang);
+      const emailLabel = agoraT('agora.inviteEmailLabel', undefined, lang);
+      const passwordLabel = agoraT('agora.landing.passwordLabel', undefined, lang);
+
       actionBlock = `
-        <p class="note">Sign in or create a Beuk account to join this circle. You will come right back to this invitation.</p>
-        <div class="actions">
-          <a class="btn-primary" href="/?next=${returnUrl}">Sign in to join</a>
+        <p class="note">${escapeHtml(agoraT('agora.landing.signInPrompt', { email: invitedEmail }, lang))}</p>
+        <form id="agora-auth-form" class="auth-form" novalidate>
+          <label class="field">
+            <span>${escapeHtml(emailLabel)}</span>
+            <input type="email" id="agora-auth-email" name="email" required autocomplete="email" value="${escapeHtml(invitedEmail)}" />
+          </label>
+          <label class="field">
+            <span>${escapeHtml(passwordLabel)}</span>
+            <input type="password" id="agora-auth-password" name="password" required autocomplete="current-password" minlength="8" />
+          </label>
+          <div class="actions">
+            <button type="submit" id="agora-auth-submit" class="btn-primary">${escapeHtml(signInCta)}</button>
+            <button type="button" id="agora-auth-toggle" class="btn-link">${escapeHtml(switchToRegister)}</button>
+          </div>
+        </form>
+        <p id="agora-status" class="status" role="status" aria-live="polite"></p>
+        <script>
+          (function () {
+            var form = document.getElementById('agora-auth-form');
+            var emailEl = document.getElementById('agora-auth-email');
+            var passEl = document.getElementById('agora-auth-password');
+            var submitBtn = document.getElementById('agora-auth-submit');
+            var toggleBtn = document.getElementById('agora-auth-toggle');
+            var status = document.getElementById('agora-status');
+            if (!form || !submitBtn || !toggleBtn) return;
+            var mode = 'login';
+            var labels = ${JSON.stringify({
+              signInCta,
+              createCta,
+              switchToRegister,
+              switchToLogin,
+              networkErr,
+            })};
+            toggleBtn.addEventListener('click', function () {
+              mode = mode === 'login' ? 'register' : 'login';
+              submitBtn.textContent = mode === 'login' ? labels.signInCta : labels.createCta;
+              toggleBtn.textContent = mode === 'login' ? labels.switchToRegister : labels.switchToLogin;
+              if (passEl) passEl.autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+              status.textContent = '';
+            });
+            form.addEventListener('submit', function (ev) {
+              ev.preventDefault();
+              var email = emailEl ? emailEl.value.trim() : '';
+              var password = passEl ? passEl.value : '';
+              if (!email || !password) return;
+              submitBtn.disabled = true;
+              status.textContent = '';
+              var url = mode === 'login' ? '/api/auth/login' : '/api/auth/register';
+              fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ email: email, password: password })
+              })
+                .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, data: d }; }); })
+                .then(function (res) {
+                  if (res.ok) {
+                    window.location.reload();
+                    return;
+                  }
+                  submitBtn.disabled = false;
+                  status.textContent = (res.data && res.data.error) || labels.networkErr;
+                })
+                .catch(function () {
+                  submitBtn.disabled = false;
+                  status.textContent = labels.networkErr;
+                });
+            });
+          })();
+        </script>
+      `;
+    } else if (wrongEmail) {
+      actionBlock = `
+        <div class="plan-gate" role="alert">
+          <p>${escapeHtml(agoraT('agora.landing.wrongEmail', { invitedEmail, currentEmail: state.userEmail ?? '' }, lang))}</p>
         </div>
+        <div class="actions">
+          <button type="button" id="agora-signout-btn" class="btn-primary">${escapeHtml(agoraT('agora.landing.signOutAndSwitch', undefined, lang))}</button>
+          <a class="btn-secondary" href="/studio/">${escapeHtml(agoraT('agora.landing.goToStudio', undefined, lang))}</a>
+        </div>
+        <script>
+          (function () {
+            var btn = document.getElementById('agora-signout-btn');
+            if (!btn) return;
+            btn.addEventListener('click', function () {
+              btn.disabled = true;
+              fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' })
+                .finally(function () { window.location.reload(); });
+            });
+          })();
+        </script>
       `;
     } else if (!state.paid) {
       actionBlock = `
         <div class="plan-gate" role="status">
-          <strong>Agora is part of the paid plan</strong>
-          <p>Your invitation stays open until ${escapeHtml(expiresLabel)}. Subscribe to a paid Beuk plan to join this circle — Beuk&#39;s free trial does not include Agora.</p>
+          <strong>${escapeHtml(agoraT('agora.paidGate', undefined, lang))}</strong>
+          <p>${escapeHtml(agoraT('agora.landing.paidNote', { expires: expiresLabel }, lang))}</p>
         </div>
         <div class="actions">
-          <a class="btn-primary" href="/account?next=${returnUrl}">See paid plan</a>
-          <a class="btn-secondary" href="/studio/">Back to Studio</a>
+          <a class="btn-primary" href="/account?next=${returnUrl}">${escapeHtml(agoraT('agora.landing.viewPlans', undefined, lang))}</a>
+          <a class="btn-secondary" href="/studio/">${escapeHtml(agoraT('agora.landing.goToStudio', undefined, lang))}</a>
         </div>
       `;
     } else {
+      const joiningCopy = agoraT('agora.landing.joining', undefined, lang);
+      const couldNotAccept = agoraT('agora.landing.couldNotAccept', undefined, lang);
+      const networkErr = agoraT('agora.landing.networkError', undefined, lang);
       actionBlock = `
-        <p class="note">Signed in as <strong>${escapeHtml(state.userEmail ?? '')}</strong>.</p>
+        <p class="note">${escapeHtml(agoraT('agora.landing.signedInAs', { email: state.userEmail ?? '', book: state.bookTitle }, lang))}</p>
         <div class="actions">
-          <button type="button" id="agora-accept-btn" class="btn-primary">Join the circle</button>
+          <button type="button" id="agora-accept-btn" class="btn-primary">${escapeHtml(agoraT('agora.joinCircle', undefined, lang))}</button>
         </div>
         <p id="agora-status" class="status" role="status" aria-live="polite"></p>
         <script>
@@ -136,27 +248,27 @@ export function renderAgoraInviteLanding(state: InviteLandingState): string {
             var btn = document.getElementById('agora-accept-btn');
             var status = document.getElementById('agora-status');
             if (!btn) return;
+            var copy = ${JSON.stringify({ joiningCopy, couldNotAccept, networkErr })};
             btn.addEventListener('click', function () {
               btn.disabled = true;
-              status.textContent = 'Joining the circle…';
+              status.textContent = copy.joiningCopy;
               fetch('/api/agora/invites/${encodeURIComponent(state.token)}/accept', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'same-origin'
               })
-                .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, data: d }; }); })
+                .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, data: d }; }); })
                 .then(function (res) {
                   if (res.ok && res.data && res.data.manuscriptId) {
-                    status.textContent = 'Joined. Opening Beuk Studio…';
                     window.location.assign('/studio/?book=' + encodeURIComponent(res.data.manuscriptId));
                     return;
                   }
                   btn.disabled = false;
-                  status.textContent = (res.data && res.data.error) || 'Could not join this circle.';
+                  status.textContent = (res.data && res.data.error) || copy.couldNotAccept;
                 })
                 .catch(function () {
                   btn.disabled = false;
-                  status.textContent = 'Network error. Please try again.';
+                  status.textContent = copy.networkErr;
                 });
             });
           })();
@@ -165,20 +277,17 @@ export function renderAgoraInviteLanding(state: InviteLandingState): string {
     }
 
     bodyHtml = `
-      <p class="eyebrow">You&#39;re invited into the circle of</p>
-      <h1>${escapeHtml(state.bookTitle)}</h1>
+      <h1>${escapeHtml(agoraT('agora.landing.headline', { book: state.bookTitle }, lang))}</h1>
       <p class="lead">
-        <strong>${escapeHtml(state.ownerName)}</strong> asked you into the circle of
-        <em>${escapeHtml(state.bookTitle)}</em>, as a <strong>${escapeHtml(roleLabel)}</strong>.
-        Let&#39;s collaborate and write together.
+        ${escapeHtml(agoraT('agora.landing.subtitle', { owner: state.ownerName, role: roleLabel }, lang))}
       </p>
       ${actionBlock}
-      <p class="footnote">This invitation keeps until ${escapeHtml(expiresLabel)}.</p>
+      <p class="footnote">${escapeHtml(agoraT('agora.landing.footerNote', undefined, lang))}</p>
     `;
   }
 
   return `<!doctype html>
-<html lang="en">
+<html lang="${escapeHtml(lang)}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -234,31 +343,47 @@ export function renderAgoraInviteLanding(state: InviteLandingState): string {
       color: #6B684A;
     }
     .body { padding: 32px; }
-    .eyebrow {
-      margin: 0 0 6px;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      font-size: 13px;
-      letter-spacing: 0.02em;
-      color: #6B684A;
-    }
     h1 {
-      margin: 0 0 16px;
-      font-size: 28px;
+      margin: 0 0 14px;
+      font-size: 26px;
       line-height: 1.25;
       font-weight: 600;
       color: var(--agora-ink);
     }
     .lead {
-      margin: 0 0 24px;
+      margin: 0 0 22px;
       font-size: 16px;
       line-height: 1.65;
     }
     .note {
-      margin: 0 0 18px;
+      margin: 0 0 16px;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       font-size: 14px;
       line-height: 1.5;
       color: #5B5942;
+    }
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 0 0 12px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 13px;
+      color: #5B5942;
+    }
+    .field input {
+      padding: 10px 12px;
+      border: 1px solid var(--agora-border);
+      border-radius: 6px;
+      background: #FFFFFF;
+      color: var(--agora-ink);
+      font-size: 14px;
+      font-family: inherit;
     }
     .plan-gate {
       margin: 0 0 22px;
@@ -300,6 +425,17 @@ export function renderAgoraInviteLanding(state: InviteLandingState): string {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       font-size: 14px;
       border-radius: 6px;
+    }
+    .btn-link {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 6px 4px;
+      color: var(--agora-olive);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 13px;
+      text-decoration: underline;
+      cursor: pointer;
     }
     .status {
       margin: 14px 0 0;

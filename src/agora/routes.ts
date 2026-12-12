@@ -1,14 +1,15 @@
 /**
  * Agora Part 1 — HTTP API routes (`/api/agora/*`), Invite Landing Page
- * (`/agora/invite/:token`), and Account Deletion helpers.
+ * (`/agora/invite/:token`), Circle Closing, Book Deletion & Account Deletion helpers.
  *
  * Every route is gated on `config.enabled`: when `AGORA_ENABLED` is off
- * (default), the router calls `next()` (404) so nothing answers and Beuk
+ * (default), the router calls `next('router')` (404) so nothing answers and Beuk
  * behaves identically to before Agora existed.
  *
- * All dependencies (db, mailer, config, session resolver, access resolver, hub)
- * are passed explicitly so the router can be mounted cleanly via `WIRING.md`
- * and tested standalone in-process.
+ * Preserves 52bcf2ba fixes:
+ *  - `catchingRouter()` catches async rejections into Express `next(err)`.
+ *  - `uuidParam('not found')` validates every UUID path parameter (`404` on malformed IDs).
+ *  - All Studio links target `/studio/` (never `/next/`).
  */
 
 import { Router, type Request, type Response, type NextFunction, type RequestHandler } from 'express';
@@ -16,21 +17,26 @@ import { uuidParam } from '../ids.js';
 import type { Db } from '../db.js';
 import type { Mailer } from '../mailer.js';
 import {
+  ackAgoraRemovalNotice,
+  buildRemovalNotice,
   displayNameFromEmail,
   evaluateAgoraPlan,
   isAccountAllowedForAgora,
   listPendingRemovalNotices,
+  recordAgoraRemovalNotice,
   resolveAgoraMembership,
   revokeMemberBookShares,
   roleHasRight,
   type AccessResolver,
 } from './access.js';
 import {
+  buildAgoraBookDeletedEmail,
+  buildAgoraCircleClosedEmail,
   buildAgoraRemovalEmail,
   buildOwnerDeletedAccountEmail,
   OWNER_ACCOUNT_DELETE_CONFIRM_LINE,
 } from './email.js';
-import type { AgoraHub, SessionIdentity } from './hocuspocus.js';
+import type { AgoraHub, SessionIdentity } from './hub.js';
 import {
   acceptAgoraInvite,
   AgoraInviteError,
@@ -56,8 +62,18 @@ import {
 import {
   AgoraConversionError,
   convertManuscriptToAgora,
+  mirrorAgoraToManuscript,
 } from './storage.js';
-import type { AgoraConfig, AgoraRole } from './types.js';
+import { agoraT, pickAgoraLang } from './strings.js';
+import type {
+  AgoraBookDetails,
+  AgoraCloseCircleResponse,
+  AgoraConfig,
+  AgoraReadOnlyReason,
+  AgoraRemovalNotice,
+  AgoraRole,
+  AgoraStatusResponse,
+} from './types.js';
 
 export type RequestSessionResolver = (req: Request) => Promise<SessionIdentity | null>;
 
@@ -164,8 +180,9 @@ export async function getOwnerDeletionWarning(
 }
 
 /**
- * Notify all circle members and close their sockets right before an owner's
- * account is deleted (V's answer 2).
+ * Notify all circle members, persist standalone `owner_deleted` removal notices
+ * BEFORE the owner's account & `agora_books` rows are deleted, and close open
+ * sockets immediately (Round 2 item 4 + C1).
  */
 export async function notifyCircleMembersOfOwnerDeletion(opts: {
   db: Db;
@@ -173,8 +190,10 @@ export async function notifyCircleMembersOfOwnerDeletion(opts: {
   hub: AgoraHub;
   ownerUserId: string;
   ownerEmail: string;
+  now?: Date;
 }): Promise<{ notified: number; disconnected: number }> {
   const { db, mailer, hub, ownerUserId, ownerEmail } = opts;
+  const nowIso = (opts.now ?? new Date()).toISOString();
   const warning = await getOwnerDeletionWarning(db, ownerUserId);
   const ownerName = displayNameFromEmail(ownerEmail) || ownerEmail;
 
@@ -182,8 +201,27 @@ export async function notifyCircleMembersOfOwnerDeletion(opts: {
   let disconnected = 0;
 
   for (const book of warning.books) {
+    const noticesByUser = new Map<string, AgoraRemovalNotice>();
     for (const member of book.members) {
-      disconnected += hub.disconnectUser(member.userId, book.bookId, `${ownerName} deleted their account`);
+      const notice = buildRemovalNotice({
+        agoraBookId: book.bookId,
+        manuscriptId: book.manuscriptId,
+        bookTitle: book.title,
+        ownerName,
+        reason: 'owner_deleted',
+        removedAt: nowIso,
+      });
+      await recordAgoraRemovalNotice(db, {
+        userId: member.userId,
+        agoraBookId: book.bookId,
+        manuscriptId: book.manuscriptId,
+        bookTitle: book.title,
+        ownerName,
+        reason: 'owner_deleted',
+        removedAt: nowIso,
+      });
+      noticesByUser.set(member.userId, notice);
+
       // email-kind: agora-owner-deleted
       await mailer.send(
         buildOwnerDeletedAccountEmail({
@@ -194,9 +232,88 @@ export async function notifyCircleMembersOfOwnerDeletion(opts: {
       );
       notified++;
     }
+    disconnected += hub.disconnectBook(book.bookId, 'owner_deleted', noticesByUser);
   }
 
   return { notified, disconnected };
+}
+
+/**
+ * Notify all active circle members, persist standalone `book_deleted` removal
+ * notices, revoke member beta shares, and close open sockets right before
+ * `DELETE /api/manuscripts/:id` removes the book (Round 2 item 4).
+ */
+export async function notifyCircleMembersOfBookDeletion(opts: {
+  db: Db;
+  mailer: Mailer;
+  hub: AgoraHub;
+  manuscriptId: string;
+  ownerUserId: string;
+  ownerEmail: string;
+  now?: Date;
+}): Promise<{ isAgora: boolean; notified: number; disconnected: number; revokedShares: number }> {
+  const { db, mailer, hub, manuscriptId, ownerUserId, ownerEmail } = opts;
+  const nowIso = (opts.now ?? new Date()).toISOString();
+
+  const bookRes = await db.query<{ id: string; title: string }>(
+    `select ab.id, coalesce(m.title, 'Untitled Book') as title
+     from agora_books ab
+     join manuscripts m on m.id = ab.manuscript_id
+     where ab.manuscript_id = $1 and ab.owner_id = $2`,
+    [manuscriptId, ownerUserId],
+  );
+  const book = bookRes.rows[0];
+  if (!book) {
+    return { isAgora: false, notified: 0, disconnected: 0, revokedShares: 0 };
+  }
+
+  const membersRes = await db.query<{ user_id: string; email: string }>(
+    `select am.user_id, u.email
+     from agora_members am
+     join users u on u.id = am.user_id
+     where am.book_id = $1 and am.user_id <> $2 and am.removed_at is null`,
+    [book.id, ownerUserId],
+  );
+
+  const ownerName = displayNameFromEmail(ownerEmail) || ownerEmail;
+  const noticesByUser = new Map<string, AgoraRemovalNotice>();
+  let revokedShares = 0;
+  let notified = 0;
+
+  for (const m of membersRes.rows) {
+    const notice = buildRemovalNotice({
+      agoraBookId: book.id,
+      manuscriptId,
+      bookTitle: book.title,
+      ownerName,
+      reason: 'book_deleted',
+      removedAt: nowIso,
+    });
+    await recordAgoraRemovalNotice(db, {
+      userId: m.user_id,
+      agoraBookId: book.id,
+      manuscriptId,
+      bookTitle: book.title,
+      ownerName,
+      reason: 'book_deleted',
+      removedAt: nowIso,
+    });
+    noticesByUser.set(m.user_id, notice);
+    revokedShares += await revokeMemberBookShares(db, manuscriptId, m.user_id);
+
+    // email-kind: agora-book-deleted
+    await mailer.send(
+      buildAgoraBookDeletedEmail({
+        to: m.email,
+        ownerName,
+        bookTitle: book.title,
+      }),
+    );
+    notified++;
+  }
+
+  const disconnected = hub.disconnectBook(book.id, 'book_deleted', noticesByUser);
+  return { isAgora: true, notified, disconnected, revokedShares };
 }
 
 /** Clean up a departing member's active sockets and beta shares when deleting their account. */
@@ -224,8 +341,7 @@ export async function cleanupMemberOnAccountDeletion(opts: {
 /**
  * A Router whose async handlers hand a rejection to Express (`next(err)`, the app's 500) instead of leaving it
  * unhandled. Express 4 does not catch a rejected promise: the request then never gets an answer and Node reports
- * an unhandled rejection (port of 2026-12-12: a signed-in GET /api/agora/books/<not-a-uuid> hung until the
- * client gave up, on Postgres's "invalid input syntax for type uuid").
+ * an unhandled rejection.
  */
 function catchingRouter(): Router {
   const router = Router();
@@ -277,10 +393,11 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
   router.get('/status', async (req: Request, res: Response) => {
     const user = await requireUser(req, res);
     if (!user) return;
+    const lang = pickAgoraLang(req.header('accept-language'));
     const allowed = isAccountAllowedForAgora(config, user.id);
-    const plan = evaluateAgoraPlan(await resolveAccess(user.id));
-    const removalNotices = await listPendingRemovalNotices(db, user.id);
-    res.json({
+    const plan = evaluateAgoraPlan(await resolveAccess(user.id), lang);
+    const removalNotices = await listPendingRemovalNotices(db, user.id, lang);
+    const payload: AgoraStatusResponse = {
       enabled: config.enabled,
       allowed,
       paid: plan.paid,
@@ -288,7 +405,8 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
       reason: plan.reason,
       maxMembers: config.maxMembers,
       removalNotices,
-    });
+    };
+    res.json(payload);
   });
 
   /** GET /api/agora/books — List all Agora circles the user belongs to (for shelf badges & sync). */
@@ -341,17 +459,18 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
   router.post('/books/:manuscriptId/start', async (req: Request, res: Response) => {
     const user = await requireUser(req, res);
     if (!user) return;
+    const lang = pickAgoraLang(req.header('accept-language'));
 
     if (!isAccountAllowedForAgora(config, user.id)) {
       res.status(403).json({ error: 'Agora is not enabled for this account.' });
       return;
     }
 
-    const plan = evaluateAgoraPlan(await resolveAccess(user.id));
+    const plan = evaluateAgoraPlan(await resolveAccess(user.id), lang);
     if (!plan.paid) {
       res.status(402).json({
         code: 'not_paid',
-        error: 'Agora is part of the paid plan',
+        error: agoraT('agora.paidGate', undefined, lang),
       });
       return;
     }
@@ -387,10 +506,130 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
     }
   });
 
+  /**
+   * POST /api/agora/books/:bookId/close — Owner closes the circle and returns the book to solo mode.
+   *
+   * C1 invariants:
+   *  1. Owner-only (403 for co-authors/viewers).
+   *  2. Flush & mirror all live Y.Doc edits into the owner's `manuscripts.doc` first.
+   *  3. Record a standalone `agora_removal_notices` row (`reason: 'circle_closed'`) for
+   *     EVERY active non-owner member BEFORE deleting `agora_books`, so offline members
+   *     receive the blocking notice when they next return!
+   *  4. Revoke non-owner beta shares on this manuscript, delete `agora_books`, disconnect
+   *     every live socket with the notice, and email every non-owner member.
+   */
+  router.post('/books/:bookId/close', async (req: Request, res: Response) => {
+    const user = await requireUser(req, res);
+    if (!user) return;
+    const lang = pickAgoraLang(req.header('accept-language'));
+    const bookId = req.params.bookId!;
+
+    const bookRes = await db.query<{
+      id: string;
+      manuscript_id: string;
+      owner_id: string;
+      title: string;
+      revision: number;
+    }>(
+      `select ab.id, ab.manuscript_id, ab.owner_id,
+              coalesce(m.title, 'Untitled Book') as title,
+              m.revision
+       from agora_books ab
+       join manuscripts m on m.id = ab.manuscript_id
+       where ab.id = $1`,
+      [bookId],
+    );
+    const book = bookRes.rows[0];
+    if (!book) {
+      res.status(404).json({ error: 'Circle not found.' });
+      return;
+    }
+    if (book.owner_id !== user.id) {
+      res.status(403).json({ error: agoraT('agora.ownerOnlyClose', undefined, lang) });
+      return;
+    }
+
+    // 1. Flush any queued debounced writes and mirror latest live Y.Docs into `manuscripts.doc`.
+    await hub.store.flushAll();
+    const mirrored = await mirrorAgoraToManuscript(db, bookId, hub.getLiveDocsForBook(bookId));
+    const finalRevision = mirrored?.revision ?? book.revision;
+
+    // 2. Collect every active non-owner member BEFORE deleting `agora_books`.
+    const membersRes = await db.query<{ user_id: string; email: string }>(
+      `select am.user_id, u.email
+       from agora_members am
+       join users u on u.id = am.user_id
+       where am.book_id = $1 and am.user_id <> $2 and am.removed_at is null`,
+      [bookId, user.id],
+    );
+
+    const nowIso = getNow().toISOString();
+    const ownerName = displayNameFromEmail(user.email) || user.email;
+    const noticesByUser = new Map<string, AgoraRemovalNotice>();
+    let revokedShares = 0;
+
+    // 3. Persist standalone removal notices, revoke member beta shares, and delete the circle atomically.
+    await db.tx(async (tx) => {
+      for (const m of membersRes.rows) {
+        const notice = buildRemovalNotice(
+          {
+            agoraBookId: bookId,
+            manuscriptId: book.manuscript_id,
+            bookTitle: book.title,
+            ownerName,
+            reason: 'circle_closed',
+            removedAt: nowIso,
+          },
+          lang,
+        );
+        await recordAgoraRemovalNotice(tx, {
+          userId: m.user_id,
+          agoraBookId: bookId,
+          manuscriptId: book.manuscript_id,
+          bookTitle: book.title,
+          ownerName,
+          reason: 'circle_closed',
+          removedAt: nowIso,
+        });
+        noticesByUser.set(m.user_id, notice);
+        revokedShares += await revokeMemberBookShares(tx, book.manuscript_id, m.user_id);
+      }
+
+      await tx.query('delete from agora_books where id = $1', [bookId]);
+    });
+
+    // 4. Close every open socket for this book immediately and evict live Y.Docs.
+    const disconnected = hub.disconnectBook(bookId, 'circle_closed', noticesByUser);
+
+    // 5. Email every non-owner member so they know the circle closed.
+    for (const m of membersRes.rows) {
+      // email-kind: agora-circle-closed
+      await mailer.send(
+        buildAgoraCircleClosedEmail({
+          to: m.email,
+          ownerName,
+          bookTitle: book.title,
+          lang,
+        }),
+      );
+    }
+
+    const payload: AgoraCloseCircleResponse = {
+      closed: true,
+      manuscriptId: book.manuscript_id,
+      revision: finalRevision,
+      disconnected,
+      revokedShares,
+      notifiedMembers: membersRes.rows.length,
+    };
+    res.json(payload);
+  });
+
   /** GET /api/agora/books/:bookId — Circle details, active members, role, readOnly state, and (owner-only) pending invites. */
   router.get('/books/:bookId', async (req: Request, res: Response) => {
     const user = await requireUser(req, res);
     if (!user) return;
+    const lang = pickAgoraLang(req.header('accept-language'));
 
     const resolved = await resolveAgoraMembership(
       db,
@@ -398,6 +637,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
       resolveAccess,
       req.params.bookId!,
       user.id,
+      lang,
     );
     if (!resolved.ok) {
       res.status(resolved.status).json({
@@ -433,7 +673,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
       [membership.manuscriptId],
     );
 
-    res.json({
+    const details: AgoraBookDetails = {
       agoraBookId: membership.agoraBookId,
       manuscriptId: membership.manuscriptId,
       ownerId: membership.ownerId,
@@ -441,6 +681,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
       role: membership.role,
       readOnly: membership.readOnly,
       readOnlyReason: membership.readOnlyReason,
+      readOnlyMessage: membership.readOnlyMessage,
       paid: membership.plan.paid,
       accessState: membership.plan.accessState,
       maxMembers: config.maxMembers,
@@ -452,13 +693,15 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
         addedAt: new Date(m.added_at).toISOString(),
       })),
       invites: pendingInvites,
-    });
+    };
+    res.json(details);
   });
 
   /** POST /api/agora/books/:bookId/invites — Owner sends an email invite (returns token once). */
   router.post('/books/:bookId/invites', async (req: Request, res: Response) => {
     const user = await requireUser(req, res);
     if (!user) return;
+    const lang = pickAgoraLang(req.header('accept-language'));
     const body = (req.body ?? {}) as { email?: string; role?: string };
     try {
       const created = await createAgoraInvite({
@@ -472,6 +715,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
         inviteeEmail: String(body.email ?? ''),
         role: String(body.role ?? 'co_author'),
         now: getNow(),
+        lang,
       });
       res.status(201).json(created);
     } catch (err) {
@@ -504,10 +748,11 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
     }
   });
 
-  /** POST /api/agora/invites/:token/accept — Signed-in paid member accepts a single-use invite. */
+  /** POST /api/agora/invites/:token/accept — Signed-in paid invited member accepts a single-use invite. */
   router.post('/invites/:token/accept', async (req: Request, res: Response) => {
     const user = await requireUser(req, res);
     if (!user) return;
+    const lang = pickAgoraLang(req.header('accept-language'));
     try {
       const result = await acceptAgoraInvite({
         db,
@@ -516,6 +761,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
         token: req.params.token!,
         userId: user.id,
         now: getNow(),
+        lang,
       });
       res.json(result);
     } catch (err) {
@@ -580,12 +826,22 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
         ctx.role = nextRole;
         const canWrite = roleHasRight(nextRole, 'write') && targetPlan.paid;
         ctx.readOnly = !canWrite;
-        ctx.readOnlyReason = !targetPlan.paid
+        const nextReason: AgoraReadOnlyReason = !targetPlan.paid
+          ? 'plan_lapsed'
+          : nextRole === 'viewer'
+            ? 'viewer'
+            : null;
+        ctx.readOnlyReason = nextReason;
+        ctx.readOnlyMessage = !targetPlan.paid
           ? targetPlan.reason
           : nextRole === 'viewer'
-            ? 'You are a viewer in this circle.'
+            ? agoraT('agora.viewerReadOnly')
             : null;
-        c.sendStatus?.(docName, { readOnly: ctx.readOnly, reason: ctx.readOnlyReason });
+        c.sendStatus?.(docName, {
+          readOnly: ctx.readOnly,
+          readOnlyReason: ctx.readOnlyReason,
+          reason: ctx.readOnlyMessage,
+        });
       }
     }
 
@@ -600,6 +856,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
   router.delete('/books/:bookId/members/:memberUserId', async (req: Request, res: Response) => {
     const user = await requireUser(req, res);
     if (!user) return;
+    const lang = pickAgoraLang(req.header('accept-language'));
     const bookId = req.params.bookId!;
     const targetUserId = req.params.memberUserId!;
 
@@ -639,6 +896,17 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
 
     const nowIso = getNow().toISOString();
     const ownerName = displayNameFromEmail(user.email) || user.email;
+    const notice = buildRemovalNotice(
+      {
+        agoraBookId: bookId,
+        manuscriptId: book.manuscript_id,
+        bookTitle: book.title,
+        ownerName,
+        reason: 'removed',
+        removedAt: nowIso,
+      },
+      lang,
+    );
     let revokedShares = 0;
 
     await db.tx(async (tx) => {
@@ -653,16 +921,26 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
          where book_id = $1 and user_id = $2`,
         [bookId, targetUserId, nowIso, user.id, book.title, user.email],
       );
+      await recordAgoraRemovalNotice(tx, {
+        userId: targetUserId,
+        agoraBookId: bookId,
+        manuscriptId: book.manuscript_id,
+        bookTitle: book.title,
+        ownerName,
+        reason: 'removed',
+        removedAt: nowIso,
+      });
       revokedShares = await revokeMemberBookShares(tx, book.manuscript_id, targetUserId);
     });
 
-    const disconnected = hub.disconnectUser(targetUserId, bookId, 'Removed from circle');
+    const disconnected = hub.disconnectUser(targetUserId, bookId, 'removed', notice);
     // email-kind: agora-removed
     const mail = await mailer.send(
       buildAgoraRemovalEmail({
         to: target.email,
         ownerName,
         bookTitle: book.title,
+        lang,
       }),
     );
 
@@ -731,12 +1009,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
   router.post('/books/:bookId/ack-removal', async (req: Request, res: Response) => {
     const user = await requireUser(req, res);
     if (!user) return;
-    await db.query(
-      `update agora_members
-       set removal_acknowledged_at = now()
-       where book_id = $1 and user_id = $2 and removed_at is not null`,
-      [req.params.bookId!, user.id],
-    );
+    await ackAgoraRemovalNotice(db, user.id, req.params.bookId!);
     res.json({ acknowledged: true });
   });
 
@@ -763,7 +1036,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
       return;
     }
     if (resolved.membership.readOnly || !roleHasRight(resolved.membership.role, 'snapshot')) {
-      res.status(403).json({ error: resolved.membership.readOnlyReason ?? 'Cannot take snapshots with this role.' });
+      res.status(403).json({ error: resolved.membership.readOnlyMessage ?? 'Cannot take snapshots with this role.' });
       return;
     }
     const body = (req.body ?? {}) as { kind?: string; label?: string };
@@ -813,7 +1086,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
       return;
     }
     if (resolved.membership.readOnly) {
-      res.status(402).json({ error: resolved.membership.readOnlyReason ?? 'Renew to restore snapshots.' });
+      res.status(402).json({ error: resolved.membership.readOnlyMessage ?? 'Renew to restore snapshots.' });
       return;
     }
     const confirmed = Boolean((req.body as { confirm?: unknown } | undefined)?.confirm);
@@ -865,7 +1138,9 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
       return;
     }
     if (resolved.membership.readOnly) {
-      res.status(403).json({ error: resolved.membership.readOnlyReason ?? 'Read-only members cannot upload pictures.' });
+      res.status(403).json({
+        error: resolved.membership.readOnlyMessage ?? 'Read-only members cannot upload pictures.',
+      });
       return;
     }
     const body = (req.body ?? {}) as { mediaType?: string; data?: string };
@@ -898,15 +1173,16 @@ export function createAgoraPageRouter(deps: AgoraRouterDeps): Router {
   const getNow = deps.now ?? (() => new Date());
 
   router.get('/invite/:token', async (req: Request, res: Response) => {
+    const lang = pickAgoraLang(req.header('accept-language'));
     if (!config.enabled) {
-      res.status(404).type('html').send(renderAgoraInviteLanding({ kind: 'invalid', reason: 'disabled' }));
+      res.status(404).type('html').send(renderAgoraInviteLanding({ kind: 'invalid', reason: 'disabled', lang }));
       return;
     }
     const token = req.params.token!;
     const lookup = await lookupAgoraInviteByToken(db, token, getNow());
     if (lookup.status !== 'valid') {
       res.status(lookup.status === 'not_found' ? 404 : 410).type('html').send(
-        renderAgoraInviteLanding({ kind: 'invalid', reason: lookup.status }),
+        renderAgoraInviteLanding({ kind: 'invalid', reason: lookup.status, lang }),
       );
       return;
     }
@@ -915,7 +1191,7 @@ export function createAgoraPageRouter(deps: AgoraRouterDeps): Router {
     let paid = false;
     let alreadyMember = false;
     if (user) {
-      paid = evaluateAgoraPlan(await resolveAccess(user.id)).paid;
+      paid = evaluateAgoraPlan(await resolveAccess(user.id), lang).paid;
       const mem = await db.query<{ user_id: string }>(
         'select user_id from agora_members where book_id = $1 and user_id = $2 and removed_at is null',
         [lookup.bookId, user.id],
@@ -929,6 +1205,7 @@ export function createAgoraPageRouter(deps: AgoraRouterDeps): Router {
         token,
         bookTitle: lookup.bookTitle,
         ownerName: lookup.ownerName,
+        invitedEmail: lookup.email,
         role: lookup.role,
         expiresAt: lookup.expiresAt,
         signedIn: Boolean(user),
@@ -936,6 +1213,7 @@ export function createAgoraPageRouter(deps: AgoraRouterDeps): Router {
         paid,
         alreadyMember,
         manuscriptId: lookup.manuscriptId,
+        lang,
       }),
     );
   });

@@ -28,6 +28,7 @@ import {
   writeChanges,
 } from '../book/editor/index.js';
 import type { Db } from '../db.js';
+import { displayNameFromEmail } from './access.js';
 import { assembleAgoraBook, mirrorAgoraToManuscript } from './storage.js';
 import {
   replaceBodyFragmentText,
@@ -36,21 +37,12 @@ import {
 import {
   sectionDocName,
   spineDocName,
-  type AgoraSnapshotRow,
+  type AgoraSnapshotKind,
+  type AgoraSnapshotMeta,
 } from './types.js';
 
-export type SnapshotKind = AgoraSnapshotRow['kind'];
-
-export interface SnapshotSummary {
-  id: string;
-  bookId: string;
-  createdBy: string | null;
-  createdByEmail: string | null;
-  kind: SnapshotKind;
-  label: string;
-  words: number;
-  createdAt: string;
-}
+export type SnapshotKind = AgoraSnapshotKind;
+export type SnapshotSummary = AgoraSnapshotMeta;
 
 function countBookWords(doc: Record<string, unknown>): number {
   const sections = Array.isArray(doc.sections) ? doc.sections : [];
@@ -106,9 +98,11 @@ export async function createAgoraSnapshot(
     bookId: row.book_id,
     createdBy: row.created_by,
     createdByEmail,
+    createdByName: createdByEmail ? displayNameFromEmail(createdByEmail) || createdByEmail : null,
     kind: row.kind,
     label: row.label,
     words: row.words,
+    wordCount: row.words,
     createdAt: new Date(row.created_at).toISOString(),
   };
 }
@@ -156,9 +150,13 @@ export async function listAgoraSnapshots(
     bookId: row.book_id,
     createdBy: row.created_by,
     createdByEmail: row.created_by_email,
+    createdByName: row.created_by_email
+      ? displayNameFromEmail(row.created_by_email) || row.created_by_email
+      : null,
     kind: row.kind,
     label: row.label,
     words: row.words,
+    wordCount: row.words,
     createdAt: new Date(row.created_at).toISOString(),
   }));
 }
@@ -195,9 +193,13 @@ export async function getAgoraSnapshot(
     bookId: row.book_id,
     createdBy: row.created_by,
     createdByEmail: row.created_by_email,
+    createdByName: row.created_by_email
+      ? displayNameFromEmail(row.created_by_email) || row.created_by_email
+      : null,
     kind: row.kind,
     label: row.label,
     words: row.words,
+    wordCount: row.words,
     createdAt: new Date(row.created_at).toISOString(),
     doc,
   };

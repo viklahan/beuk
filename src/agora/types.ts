@@ -5,7 +5,38 @@
  * Authority: 2026-11-25-agora-design.md (revised 2026-11-26, approved 2026-11-27).
  */
 
-export type AgoraRole = 'owner' | 'co_author' | 'viewer' | 'editor' | 'reviewer';
+import type {
+  AgoraAccessState,
+  AgoraReadOnlyReason,
+  AgoraRemovalNotice,
+  AgoraRemovalReason,
+  AgoraRole,
+  AgoraSnapshotKind,
+} from './wireTypes.js';
+
+export type {
+  AgoraAccessState,
+  AgoraBookDetails,
+  AgoraBookSummary,
+  AgoraCloseCircleResponse,
+  AgoraInviteCreated,
+  AgoraInviteSummary,
+  AgoraMember,
+  AgoraPeerPresence,
+  AgoraReadOnlyReason,
+  AgoraRemovalNotice,
+  AgoraRemovalReason,
+  AgoraRole,
+  AgoraSnapshotFull,
+  AgoraSnapshotKind,
+  AgoraSnapshotMeta,
+  AgoraStatusResponse,
+  AgoraWireMessage,
+} from './wireTypes.js';
+
+/** Backwards-compatible aliases backed by the single shared wire contract. */
+export type RemovalReason = AgoraRemovalReason;
+export type RemovalNotice = AgoraRemovalNotice;
 
 /** Roles active in Part 1. The database column accepts 'editor' and 'reviewer'
  *  for Parts 2 and 3, while Part 1 endpoints only assign these three. */
@@ -130,8 +161,6 @@ export interface AgoraDocRow {
   updated_at: string;
 }
 
-export type RemovalReason = 'removed' | 'left' | 'book_deleted' | 'owner_deleted';
-
 export interface AgoraMemberRow {
   book_id: string;
   user_id: string;
@@ -164,14 +193,14 @@ export interface AgoraSnapshotRow {
   book_id: string;
   created_by: string | null;
   created_by_email?: string | null;
-  kind: 'auto' | 'manual' | 'chapterop' | 'pre_restore';
+  kind: AgoraSnapshotKind;
   label: string;
   doc: unknown;
   words: number;
   created_at: string;
 }
 
-/** Parsed Hocuspocus document name (`book/<bookId>/spine` or `book/<bookId>/sec/<sectionKey>`). */
+/** Parsed Agora document name (`book/<bookId>/spine` or `book/<bookId>/sec/<sectionKey>`). */
 export type ParsedDocName =
   | { kind: 'spine'; bookId: string; docName: string }
   | { kind: 'section'; bookId: string; sectionKey: string; docName: string };
@@ -199,20 +228,13 @@ export function parseAgoraDocName(docName: string): ParsedDocName | null {
   return null;
 }
 
-export interface RemovalNotice {
-  bookId: string;
-  manuscriptId: string | null;
-  bookTitle: string;
-  reason: RemovalReason;
-  actorName: string;
-  at: string;
-}
-
 export interface AgoraPlanStatus {
-  /** True when the account satisfies Agora's paid-member requirement (subscribed or grace). */
+  /** True when the account satisfies Agora's paid-member requirement (subscribed, grace, or open with billing off). */
   paid: boolean;
   /** Underlying Beuk AccessState ('open' | 'trial' | 'subscribed' | 'grace' | 'paused'). */
-  accessState: 'open' | 'trial' | 'subscribed' | 'grace' | 'paused';
+  accessState: AgoraAccessState;
   /** Human-readable reason when writing is blocked or paused. */
   reason: string | null;
+  /** Machine-readable read-only classification for Studio UI. */
+  readOnlyReason?: AgoraReadOnlyReason;
 }

@@ -1,18 +1,18 @@
 /**
- * Agora Part 1 — WebSocket upgrade guard, Hocuspocus 4.8.0 hooks, per-document
- * multiplexed authorization, server keystroke rescue integration, and direct
- * connection hub.
+ * Agora Part 1 — WebSocket upgrade guard, per-document multiplexed
+ * authorization, server keystroke rescue integration, live lifecycle signals,
+ * and direct-connection hub (`src/agora/hub.ts`).
  *
- * Security & operational invariants (2026-11-25-agora-design.md):
+ * Security & operational invariants (2026-11-25-agora-design.md + Round 2):
  *  1. Twice-checked upgrade:
  *     - Upgrade checks exact `Origin` header against Beuk's `appBaseUrl` origin
  *       (plus rate limiter & per-user connection cap).
- *     - `onAuthenticate` resolves the `beuk_session` cookie through `sessionUser`
- *       (the Hocuspocus provider token is a non-secret placeholder; the cookie is
- *       the ONLY credential), validates allowlist + paid plan + membership, and
- *       sets `readOnly` per document on the shared multiplexed socket.
+ *     - Document authentication resolves the `beuk_session` cookie through
+ *       `resolveSession` (the cookie is the ONLY credential), validates
+ *       allowlist + paid plan + membership, and sets `readOnly` per document on
+ *       the shared multiplexed socket.
  *  2. Limits:
- *     - `maxPayload` (default 5 MiB)
+ *     - `maxPayloadBytes` (default 5 MiB)
  *     - `unauthQueueLimit` (default 32 messages queued prior to auth)
  *     - `maxConnectionsPerUser` (default 12 concurrent sockets per user)
  *  3. Per-document rights on ONE shared socket:
@@ -20,14 +20,17 @@
  *       (e.g., co-author in Book A, viewer in Book B). Every document join &
  *       incoming update checks THAT document's `readOnly` flag independently.
  *  4. Server half of Keystroke Rescue:
- *     - In `beforeHandleMessage` / `handleClientUpdate`, section document updates
- *       run through `applyUpdateWithServerRescue` so unseen cascade-deleted
- *       letters are rescued once on the server and broadcast in the same window.
+ *     - In `handleClientUpdate`, section document updates run through
+ *       `applyUpdateWithServerRescue` so unseen cascade-deleted letters are
+ *       rescued once on the server and broadcast in the same window.
  *  5. Live lifecycle signals:
- *     - `disconnectUser(userId, bookId?)` closes open sockets immediately on
- *       removal / leave / book delete, and refuses the next upgrade.
- *     - `updateUserPlanState(userId, plan)` flips `readOnly` immediately on open
- *       connections when a member lapses (`paused`) or renews (`subscribed`/`grace`).
+ *     - `disconnectUser(userId, bookId?, reason?, notice?)` and
+ *       `disconnectBook(bookId, reason?, noticesByUser?)` push any removal notice
+ *       and close open sockets immediately on removal / leave / circle close /
+ *       book delete / owner account delete, and refuse the next upgrade.
+ *     - `updateUserPlanState(userId, plan)` and `refreshConnectedPlanStates()`
+ *       flip `readOnly` immediately on open connections when a member lapses
+ *       (`paused`), expires trial, or renews (`subscribed`/`grace`).
  *  6. Direct connections (`openDirectConnection`):
  *     - Allows three-way outside writes (MCP / Aris) and owner-only in-place
  *       snapshot restores to mutate live Y.Docs, persist to `agora_docs`, mirror
@@ -38,6 +41,7 @@ import type { IncomingMessage } from 'node:http';
 import * as Y from 'yjs';
 import type { Db } from '../db.js';
 import {
+  evaluateAgoraPlan,
   isAccountAllowedForAgora,
   resolveAgoraMembership,
   type AccessResolver,
@@ -50,12 +54,14 @@ import {
   mirrorAgoraToManuscript,
   storeAgoraDocState,
 } from './storage.js';
+import { agoraT } from './strings.js';
 import type { DirectConnectionHandle } from './threeWay.js';
 import {
   parseAgoraDocName,
   type AgoraConfig,
   type AgoraPlanStatus,
-  type RemovalNotice,
+  type AgoraReadOnlyReason,
+  type AgoraRemovalNotice,
 } from './types.js';
 
 export interface SessionIdentity {
@@ -68,11 +74,13 @@ export type CookieSessionResolver = (req: IncomingMessage) => Promise<SessionIde
 /**
  * Exact Origin validation for WebSocket upgrade requests.
  * Rejects missing Origin, malformed Origin, or any origin whose protocol + host + port
- * differs from Beuk's configured `appBaseUrl`.
+ * differs from Beuk's configured `appBaseUrl` (unless an explicit preview-only
+ * `allowOrigin` callback approves it).
  */
 export function verifyUpgradeOrigin(
   req: Pick<IncomingMessage, 'headers'>,
   appBaseUrl: string,
+  allowOrigin?: (origin: string, req: Pick<IncomingMessage, 'headers'>) => boolean,
 ): { ok: true; origin: string } | { ok: false; reason: string } {
   const rawOrigin = req.headers.origin;
   if (typeof rawOrigin !== 'string' || !rawOrigin.trim()) {
@@ -91,6 +99,9 @@ export function verifyUpgradeOrigin(
     return { ok: false, reason: 'Malformed Origin header' };
   }
   if (actualOrigin !== expectedOrigin) {
+    if (allowOrigin && allowOrigin(actualOrigin, req)) {
+      return { ok: true, origin: actualOrigin };
+    }
     return { ok: false, reason: `Origin mismatch (${actualOrigin} !== ${expectedOrigin})` };
   }
   return { ok: true, origin: actualOrigin };
@@ -105,7 +116,8 @@ export interface DocumentAuthContext {
   docKind: 'spine' | 'section';
   role: MembershipCheck['role'];
   readOnly: boolean;
-  readOnlyReason: string | null;
+  readOnlyReason: AgoraReadOnlyReason;
+  readOnlyMessage: string | null;
   plan: AgoraPlanStatus;
 }
 
@@ -124,8 +136,8 @@ export type AuthFailureCode =
 export class AgoraAuthError extends Error {
   readonly code: AuthFailureCode;
   readonly status: number;
-  readonly removal?: RemovalNotice;
-  constructor(code: AuthFailureCode, status: number, message: string, removal?: RemovalNotice) {
+  readonly removal?: AgoraRemovalNotice;
+  constructor(code: AuthFailureCode, status: number, message: string, removal?: AgoraRemovalNotice) {
     super(message);
     this.name = 'AgoraAuthError';
     this.code = code;
@@ -146,9 +158,18 @@ export interface ManagedConnection {
   closeReason?: string;
   /** Transport hook invoked to close the underlying socket (code 4401/4403/4408/etc.). */
   close: (code?: number, reason?: string) => void;
-  /** Transport hook invoked when a server-side update or plan state change should be pushed. */
+  /** Transport hook invoked when a server-side update should be pushed. */
   sendUpdate?: (docName: string, update: Uint8Array) => void;
-  sendStatus?: (docName: string, payload: { readOnly: boolean; reason: string | null }) => void;
+  /** Transport hook invoked when a plan/role readOnly change should be pushed. */
+  sendStatus?: (
+    docName: string,
+    payload: { readOnly: boolean; readOnlyReason: AgoraReadOnlyReason; reason: string | null },
+  ) => void;
+  /** Transport hook invoked right before closing a socket on removal / circle close / deletion. */
+  sendRemoved?: (
+    docName: string,
+    payload: { code: string; message: string; removal?: AgoraRemovalNotice },
+  ) => void;
 }
 
 export interface AgoraServerDeps {
@@ -158,6 +179,8 @@ export interface AgoraServerDeps {
   resolveAccess: AccessResolver;
   /** Optional rate-limiter check run on WebSocket upgrade before accepting. */
   checkUpgradeRateLimit?: (req: IncomingMessage) => Promise<boolean> | boolean;
+  /** Optional preview-only Origin override (never set in production). */
+  allowOrigin?: (origin: string, req: Pick<IncomingMessage, 'headers'>) => boolean;
 }
 
 export interface AgoraHub {
@@ -180,7 +203,14 @@ export interface AgoraHub {
     hooks: {
       close: (code?: number, reason?: string) => void;
       sendUpdate?: (docName: string, update: Uint8Array) => void;
-      sendStatus?: (docName: string, payload: { readOnly: boolean; reason: string | null }) => void;
+      sendStatus?: (
+        docName: string,
+        payload: { readOnly: boolean; readOnlyReason: AgoraReadOnlyReason; reason: string | null },
+      ) => void;
+      sendRemoved?: (
+        docName: string,
+        payload: { code: string; message: string; removal?: AgoraRemovalNotice },
+      ) => void;
     },
   ): ManagedConnection;
 
@@ -206,7 +236,7 @@ export interface AgoraHub {
    *  - enforces THAT document's `readOnly` right on the shared socket,
    *  - runs `applyUpdateWithServerRescue` for section bodies,
    *  - broadcasts the resulting update to other connected clients,
-   *  - schedules debounced persistence + JSON mirror.
+   *  - persists immediately (when `flushImmediately` is true) or schedules debounced persistence + JSON mirror.
    */
   handleClientUpdate(
     conn: ManagedConnection,
@@ -223,9 +253,24 @@ export interface AgoraHub {
 
   /**
    * Close open connections for `userId` immediately (optionally scoped to one `bookId`).
-   * Used when a member is removed, leaves, or the book/owner account is deleted.
+   * Used when a member is removed, leaves, or their account is deleted.
    */
-  disconnectUser(userId: string, bookId?: string, reason?: string): number;
+  disconnectUser(
+    userId: string,
+    bookId?: string,
+    reason?: string,
+    notice?: AgoraRemovalNotice,
+  ): number;
+
+  /**
+   * Close EVERY open connection touching `bookId` and evict its live Y.Docs from memory.
+   * Used when a circle is closed, a book is deleted, or the owner deletes their account.
+   */
+  disconnectBook(
+    bookId: string,
+    reason?: string,
+    noticesByUser?: ReadonlyMap<string, AgoraRemovalNotice>,
+  ): number;
 
   /**
    * Update `readOnly` immediately across every open connection for `userId`
@@ -234,20 +279,19 @@ export interface AgoraHub {
   updateUserPlanState(userId: string, plan: AgoraPlanStatus): number;
 
   /**
-   * Hocuspocus-compatible `openDirectConnection` for three-way outside writes
+   * Re-check `resolveAccess` for every currently connected user and push any
+   * plan-state transition (e.g. trial expiry or subscription pause) live.
+   */
+  refreshConnectedPlanStates(): Promise<number>;
+
+  /**
+   * Open a direct server-side handle to a live Y.Doc for three-way outside writes
    * (MCP / Aris) and owner-only in-place snapshot restores.
    */
   openDirectConnection(
     docName: string,
     context?: Record<string, unknown>,
   ): Promise<DirectConnectionHandle>;
-
-  /**
-   * Build the Hocuspocus 4.8.0 configuration object (`onAuthenticate`,
-   * `onLoadDocument`, `onStoreDocument`, `beforeHandleMessage`, `onDisconnect`,
-   * `debounce`, `maxDebounce`) ready to pass to `new Hocuspocus(...)` in WIRING.md.
-   */
-  createHocuspocusConfig(): Record<string, unknown>;
 
   /** Flush all debounced writes and tear down live state cleanly. */
   shutdown(): Promise<void>;
@@ -256,7 +300,7 @@ export interface AgoraHub {
 let nextConnSeq = 1;
 
 export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
-  const { db, config, resolveSession, resolveAccess, checkUpgradeRateLimit } = deps;
+  const { db, config, resolveSession, resolveAccess, checkUpgradeRateLimit, allowOrigin } = deps;
   const liveDocs = new Map<string, Y.Doc>();
   const connections = new Map<string, ManagedConnection>();
 
@@ -283,7 +327,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     if (!config.enabled) {
       return { ok: false, status: 404, code: 'flag_off', reason: 'Agora is not enabled' };
     }
-    const originCheck = verifyUpgradeOrigin(req, config.appBaseUrl);
+    const originCheck = verifyUpgradeOrigin(req, config.appBaseUrl, allowOrigin);
     if (!originCheck.ok) {
       return { ok: false, status: 403, code: 'invalid_origin', reason: originCheck.reason };
     }
@@ -336,6 +380,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
       },
       sendUpdate: hooks.sendUpdate,
       sendStatus: hooks.sendStatus,
+      sendRemoved: hooks.sendRemoved,
     };
     connections.set(id, conn);
     return conn;
@@ -353,7 +398,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     if (!config.enabled) {
       throw new AgoraAuthError('flag_off', 404, 'Agora is not enabled');
     }
-    const originCheck = verifyUpgradeOrigin(req, config.appBaseUrl);
+    const originCheck = verifyUpgradeOrigin(req, config.appBaseUrl, allowOrigin);
     if (!originCheck.ok) {
       throw new AgoraAuthError('invalid_origin', 403, originCheck.reason);
     }
@@ -384,6 +429,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
       role: resolved.membership.role,
       readOnly: resolved.membership.readOnly,
       readOnlyReason: resolved.membership.readOnlyReason,
+      readOnlyMessage: resolved.membership.readOnlyMessage,
       plan: resolved.membership.plan,
     };
 
@@ -451,7 +497,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     if (ctx.readOnly) {
       return {
         accepted: false,
-        reason: ctx.readOnlyReason ?? 'Read-only access to this document',
+        reason: ctx.readOnlyMessage ?? 'Read-only access to this document',
       };
     }
 
@@ -479,27 +525,78 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     return { accepted: true, rescue };
   };
 
-  const disconnectUser: AgoraHub['disconnectUser'] = (userId, bookId, reason = 'Removed from circle') => {
+  const disconnectUser: AgoraHub['disconnectUser'] = (
+    userId,
+    bookId,
+    reason = 'Removed from circle',
+    notice,
+  ) => {
     let affected = 0;
     for (const c of [...connections.values()]) {
       if (c.closed || c.userId !== userId) continue;
       if (!bookId) {
+        if (notice) {
+          const firstDoc = [...c.documents.keys()][0] ?? `book/${notice.agoraBookId}/spine`;
+          c.sendRemoved?.(firstDoc, { code: 'removed', message: notice.headline || reason, removal: notice });
+        }
         c.close(4403, reason);
         affected++;
         continue;
       }
-      let touchesBook = false;
-      for (const docCtx of c.documents.values()) {
+      let matchedDocName: string | null = null;
+      for (const [docName, docCtx] of c.documents) {
         if (docCtx.bookId === bookId) {
-          touchesBook = true;
+          matchedDocName = docName;
           break;
         }
       }
-      if (touchesBook) {
+      if (matchedDocName) {
+        if (notice) {
+          c.sendRemoved?.(matchedDocName, {
+            code: 'removed',
+            message: notice.headline || reason,
+            removal: notice,
+          });
+        }
         // Close the connection immediately so the removed user cannot keep reading or writing.
         c.close(4403, reason);
         affected++;
       }
+    }
+    return affected;
+  };
+
+  const disconnectBook: AgoraHub['disconnectBook'] = (
+    bookId,
+    reason = 'circle_closed',
+    noticesByUser,
+  ) => {
+    store.cancelBook(bookId);
+    let affected = 0;
+    for (const c of [...connections.values()]) {
+      if (c.closed) continue;
+      let matchedDocName: string | null = null;
+      for (const [docName, docCtx] of c.documents) {
+        if (docCtx.bookId === bookId) {
+          matchedDocName = docName;
+          break;
+        }
+      }
+      if (!matchedDocName) continue;
+      const notice = noticesByUser?.get(c.userId);
+      if (notice) {
+        c.sendRemoved?.(matchedDocName, {
+          code: 'removed',
+          message: notice.headline || reason,
+          removal: notice,
+        });
+      }
+      c.close(4403, reason);
+      affected++;
+    }
+    const prefix = `book/${bookId}/`;
+    for (const name of [...liveDocs.keys()]) {
+      if (name.startsWith(prefix)) liveDocs.delete(name);
     }
     return affected;
   };
@@ -511,18 +608,49 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
       for (const [docName, ctx] of c.documents) {
         const canRoleWrite = ctx.role === 'owner' || ctx.role === 'co_author';
         const nextReadOnly = !canRoleWrite || !plan.paid;
-        const nextReason = !plan.paid
+        const nextReason: AgoraReadOnlyReason = !plan.paid
+          ? 'plan_lapsed'
+          : !canRoleWrite
+            ? 'viewer'
+            : null;
+        const nextMessage = !plan.paid
           ? plan.reason
           : !canRoleWrite
-            ? 'You are a viewer in this circle.'
+            ? agoraT('agora.viewerReadOnly')
             : null;
-        if (ctx.readOnly !== nextReadOnly || ctx.readOnlyReason !== nextReason) {
+        if (
+          ctx.readOnly !== nextReadOnly ||
+          ctx.readOnlyReason !== nextReason ||
+          ctx.readOnlyMessage !== nextMessage
+        ) {
           ctx.readOnly = nextReadOnly;
           ctx.readOnlyReason = nextReason;
+          ctx.readOnlyMessage = nextMessage;
           ctx.plan = plan;
-          c.sendStatus?.(docName, { readOnly: nextReadOnly, reason: nextReason });
+          c.sendStatus?.(docName, {
+            readOnly: nextReadOnly,
+            readOnlyReason: nextReason,
+            reason: nextMessage,
+          });
           updated++;
         }
+      }
+    }
+    return updated;
+  };
+
+  const refreshConnectedPlanStates: AgoraHub['refreshConnectedPlanStates'] = async () => {
+    const userIds = new Set<string>();
+    for (const c of connections.values()) {
+      if (!c.closed && c.documents.size > 0) userIds.add(c.userId);
+    }
+    let updated = 0;
+    for (const userId of userIds) {
+      try {
+        const plan = evaluateAgoraPlan(await resolveAccess(userId));
+        updated += updateUserPlanState(userId, plan);
+      } catch (err) {
+        console.error('[agora] plan state refresh failed', { userId, err });
       }
     }
     return updated;
@@ -557,62 +685,6 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     };
   };
 
-  /**
-   * Hook table directly compatible with `@hocuspocus/server@4.8.0` (`new Hocuspocus(hub.createHocuspocusConfig())`).
-   * Kept framework-agnostic at the type level so `src/agora/` compiles cleanly
-   * before `WIRING.md` pins `@hocuspocus/server@4.8.0` in `package.json`.
-   */
-  const createHocuspocusConfig: AgoraHub['createHocuspocusConfig'] = () => ({
-    debounce: config.storeDebounceMs,
-    maxDebounce: Math.max(config.storeDebounceMs * 4, 5000),
-    quiet: true,
-    async onAuthenticate(payload: {
-      request: IncomingMessage;
-      documentName: string;
-      connectionConfig?: { readOnly?: boolean };
-      context?: Record<string, unknown>;
-    }) {
-      const ctx = await authenticateDocument(payload.request, payload.documentName);
-      if (payload.connectionConfig) {
-        payload.connectionConfig.readOnly = ctx.readOnly;
-      }
-      return { agora: ctx };
-    },
-    async onLoadDocument(payload: { documentName: string; document: Y.Doc }) {
-      const parsed = parseAgoraDocName(payload.documentName);
-      if (!parsed) throw new AgoraAuthError('invalid_doc_name', 400, 'Invalid document name');
-      const bytes = await loadAgoraDocState(db, parsed.bookId, parsed.docName);
-      if (bytes && bytes.byteLength > 0) {
-        Y.applyUpdate(payload.document, bytes, 'agora:load');
-      }
-      liveDocs.set(parsed.docName, payload.document);
-      return payload.document;
-    },
-    async onStoreDocument(payload: { documentName: string; document: Y.Doc }) {
-      const parsed = parseAgoraDocName(payload.documentName);
-      if (!parsed) return;
-      liveDocs.set(parsed.docName, payload.document);
-      const state = Y.encodeStateAsUpdate(payload.document);
-      await store.storeNow(parsed.bookId, parsed.docName, state);
-    },
-    async beforeHandleMessage(payload: {
-      documentName: string;
-      document: Y.Doc;
-      update?: Uint8Array;
-      context?: { agora?: DocumentAuthContext };
-    }) {
-      const ctx = payload.context?.agora;
-      if (ctx?.readOnly && payload.update && payload.update.byteLength > 0) {
-        throw new AgoraAuthError('not_paid', 403, ctx.readOnlyReason ?? 'Read-only access');
-      }
-      if (ctx?.docKind === 'section' && payload.update && payload.update.byteLength > 0) {
-        // Server half of Keystroke Rescue runs against the sender's raw update bytes
-        // before Hocuspocus re-encodes its broadcast.
-        applyUpdateWithServerRescue(payload.document, payload.update, 'agora:hocuspocus-rescue');
-      }
-    },
-  });
-
   const shutdown: AgoraHub['shutdown'] = async () => {
     for (const c of [...connections.values()]) {
       c.close(1001, 'Server shutting down');
@@ -636,9 +708,10 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     storeDocumentNow,
     getLiveDocsForBook,
     disconnectUser,
+    disconnectBook,
     updateUserPlanState,
+    refreshConnectedPlanStates,
     openDirectConnection,
-    createHocuspocusConfig,
     shutdown,
   };
 }

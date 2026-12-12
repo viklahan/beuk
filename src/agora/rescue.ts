@@ -3,14 +3,14 @@
  * (2026-11-26-agora-keystroke-rescue-design.md, approach 4).
  *
  * Why this exists:
- *   Hocuspocus 4.8.0 broadcasts its own document's re-encoded update. When
+ *   The Agora WebSocket hub broadcasts its own document's re-encoded update. When
  *   Writer B's letter arrived at the server BEFORE Writer A's block rebuild
  *   (join / heading / split), the server held B's letter when applying A's
  *   update — so the server's broadcast delete set names B's letter, meaning
  *   B's client rescue rightly refuses to fire (it cannot tell whether A saw it).
  *
  * How the server closes that gap:
- *   1. In `beforeHandleMessage`, the server inspects the sender's raw Yjs
+ *   1. In `handleClientUpdate`, the server inspects the sender's raw Yjs
  *      update bytes and decodes the sender's OWN delete set.
  *   2. After applying the sender's update to the server's Y.Doc, the server
  *      checks which letters belonging to OTHER clients died by cascade (their
@@ -187,7 +187,7 @@ interface DeadChar {
  * server-side keystroke rescue for any unseen letters killed by a block cascade.
  *
  * Returns the rescue report (and mutates `doc` with `SERVER_RESCUE_ORIGIN` if
- * any letters were rescued, so Hocuspocus's broadcast includes them).
+ * any letters were rescued, so the hub's broadcast includes them).
  */
 export function applyUpdateWithServerRescue(
   doc: Y.Doc,

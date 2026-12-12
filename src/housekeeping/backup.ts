@@ -57,13 +57,14 @@ export const BACKUP_TABLES = [
   'two_step_recovery_codes',
   'sign_in_challenges',
   'manuscripts',
-  // Agora Part 1 (migration 033): live co-writing circles, Yjs docs, memberships, invites, and server snapshots.
+  // Agora Part 1 (migration 035): live co-writing circles, Yjs docs, memberships, invites, and server snapshots.
   // Ordered after users and manuscripts; reverse-order delete removes children before parents cleanly.
   'agora_books',
   'agora_docs',
   'agora_members',
   'agora_invites',
   'agora_snapshots',
+  'agora_removal_notices',
   'series_covenants',
   'user_themes',
   'pictures',

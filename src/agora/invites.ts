@@ -1,17 +1,18 @@
 /**
  * Agora Part 1 — Invitation tokens, creation, lookup, acceptance, and revocation.
  *
- * Security & business rules (2026-11-25-agora-design.md):
+ * Security & business rules (2026-11-25-agora-design.md + Round 2):
  *  - Token: 32 URL-safe characters (`randomBytes(24).toString('base64url')`).
  *  - Returned to the creator ONCE; only its SHA-256 hex digest is stored in Postgres.
  *  - Default expiry: 14 days (`config.inviteExpiryDays`).
- *  - Single-use and revocable by the book owner.
+ *  - Single-use, email-bound (accepting account's email MUST match `invite.email`),
+ *    and revocable by the book owner.
  *  - Member cap: 25 active members per book (`config.maxMembers`).
  *  - Paid-member rule (V's answer 1):
- *    - Owner must be paid (`subscribed` or `grace`) to send an invite (lapsed owners cannot invite).
- *    - Invitee must be paid (`subscribed` or `grace`) to accept. Trial or paused accounts
- *      receive 402 `"Agora is part of the paid plan"` and the invite stays unconsumed
- *      so they can subscribe and return within the 14-day window.
+ *    - Owner must be paid (`subscribed` or `grace`, or `open` with billing off) to send an invite.
+ *    - Invitee must be paid to accept. Trial or paused accounts receive 402
+ *      `"Agora is part of the paid plan"` and the invite stays unconsumed so
+ *      they can subscribe and return within the 14-day window.
  */
 
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
@@ -25,6 +26,7 @@ import {
   type AccessResolver,
 } from './access.js';
 import { buildAgoraInviteEmail } from './email.js';
+import { agoraT } from './strings.js';
 import {
   INVITABLE_ROLES,
   type AgoraConfig,
@@ -65,6 +67,7 @@ export interface CreatedInvite {
   /** Returned ONCE at creation time; never stored in plaintext. */
   token: string;
   inviteUrl: string;
+  createdAt: string;
   expiresAt: string;
   mail: MailResult;
 }
@@ -80,9 +83,11 @@ export async function createAgoraInvite(opts: {
   inviteeEmail: string;
   role: string;
   now?: Date;
+  lang?: string;
 }): Promise<CreatedInvite> {
   const { db, config, mailer, resolveAccess, bookId, ownerUserId, ownerEmail, role } = opts;
   const now = opts.now ?? new Date();
+  const lang = opts.lang ?? 'en';
 
   if (!isAccountAllowedForAgora(config, ownerUserId)) {
     throw new AgoraInviteError(403, 'not_allowed', 'Agora is not enabled for this account.');
@@ -116,14 +121,14 @@ export async function createAgoraInvite(opts: {
   }
 
   // Paid check: lapsed or trial owners cannot invite.
-  const plan = evaluateAgoraPlan(await resolveAccess(ownerUserId));
+  const plan = evaluateAgoraPlan(await resolveAccess(ownerUserId), lang);
   if (!plan.paid) {
     throw new AgoraInviteError(
       402,
       'not_paid',
       plan.accessState === 'trial'
-        ? 'Agora is part of the paid plan'
-        : 'Renew your Beuk subscription to invite writers to this circle.',
+        ? agoraT('agora.paidGate', undefined, lang)
+        : agoraT('agora.lapsedReadOnly', undefined, lang),
     );
   }
 
@@ -152,12 +157,14 @@ export async function createAgoraInvite(opts: {
   const token = generateInviteToken();
   const tokenHash = hashInviteToken(token);
   const id = randomUUID();
+  const createdAtIso = now.toISOString();
   const expiresAt = new Date(now.getTime() + config.inviteExpiryDays * 24 * 60 * 60 * 1000);
+  const expiresAtIso = expiresAt.toISOString();
 
   await db.query(
     `insert into agora_invites (id, book_id, email, role, token_hash, invited_by, created_at, expires_at)
      values ($1, $2, $3, $4, $5, $6, $7, $8)`,
-    [id, bookId, email, role, tokenHash, ownerUserId, now.toISOString(), expiresAt.toISOString()],
+    [id, bookId, email, role, tokenHash, ownerUserId, createdAtIso, expiresAtIso],
   );
 
   const base = config.appBaseUrl.replace(/\/+$/, '');
@@ -173,6 +180,8 @@ export async function createAgoraInvite(opts: {
       role,
       inviteUrl,
       expiryDays: config.inviteExpiryDays,
+      expiresAt: expiresAtIso,
+      lang,
     }),
   );
 
@@ -183,7 +192,8 @@ export async function createAgoraInvite(opts: {
     role,
     token,
     inviteUrl,
-    expiresAt: expiresAt.toISOString(),
+    createdAt: createdAtIso,
+    expiresAt: expiresAtIso,
     mail,
   };
 }
@@ -264,7 +274,9 @@ export interface AcceptedInviteResult {
 
 /**
  * Accept an Agora invitation by plaintext token.
- * Single-use, checks allowlist + paid plan (402 without consuming invite!) + 25-member cap.
+ * Single-use, email-bound (refuses mismatched signed-in email with 403 `email_mismatch`
+ * without consuming the invite), checks allowlist + paid plan (402 without consuming!)
+ * + 25-member cap.
  */
 export async function acceptAgoraInvite(opts: {
   db: Db;
@@ -273,9 +285,11 @@ export async function acceptAgoraInvite(opts: {
   token: string;
   userId: string;
   now?: Date;
+  lang?: string;
 }): Promise<AcceptedInviteResult> {
   const { db, config, resolveAccess, token, userId } = opts;
   const now = opts.now ?? new Date();
+  const lang = opts.lang ?? 'en';
 
   if (!isAccountAllowedForAgora(config, userId)) {
     throw new AgoraInviteError(403, 'not_allowed', 'Agora is not enabled for this account.');
@@ -283,28 +297,36 @@ export async function acceptAgoraInvite(opts: {
 
   const found = await lookupAgoraInviteByToken(db, token, now);
   if (found.status === 'not_found') {
-    throw new AgoraInviteError(404, 'not_found', 'This invitation could not be found.');
+    throw new AgoraInviteError(404, 'not_found', agoraT('agora.landing.notFoundHeading', undefined, lang));
   }
   if (found.status === 'revoked') {
-    throw new AgoraInviteError(410, 'revoked', 'This invitation was revoked.');
+    throw new AgoraInviteError(410, 'revoked', agoraT('agora.landing.revokedHeading', undefined, lang));
   }
   if (found.status === 'accepted') {
-    throw new AgoraInviteError(410, 'accepted', 'This invitation has already been used.');
+    throw new AgoraInviteError(410, 'accepted', agoraT('agora.landing.acceptedHeading', undefined, lang));
   }
   if (found.status === 'expired') {
-    throw new AgoraInviteError(410, 'expired', 'This invitation has expired.');
+    throw new AgoraInviteError(410, 'expired', agoraT('agora.landing.expiredHeading', undefined, lang));
   }
 
   if (found.status !== 'valid') {
-    throw new AgoraInviteError(410, 'expired', 'This invitation is no longer available.');
+    throw new AgoraInviteError(410, 'expired', agoraT('agora.landing.expiredHeading', undefined, lang));
   }
   const validInvite = found;
 
+  // Security check (Round 2, item 3): invitations are bound to the invited email address.
+  // Check BEFORE consuming the invite so a forwarded link can never let a different account in.
+  const userRow = await db.query<{ email: string }>('select email from users where id = $1', [userId]);
+  const userEmail = userRow.rows[0]?.email?.trim().toLowerCase() ?? '';
+  if (!userEmail || userEmail !== validInvite.email.trim().toLowerCase()) {
+    throw new AgoraInviteError(403, 'email_mismatch', agoraT('agora.inviteWrongEmail', undefined, lang));
+  }
+
   // Paid-member check (V's answer 1): check BEFORE consuming the invite so an unpaid
   // visitor's invite stays alive for its 14-day window while they subscribe.
-  const plan = evaluateAgoraPlan(await resolveAccess(userId));
+  const plan = evaluateAgoraPlan(await resolveAccess(userId), lang);
   if (!plan.paid) {
-    throw new AgoraInviteError(402, 'not_paid', 'Agora is part of the paid plan');
+    throw new AgoraInviteError(402, 'not_paid', agoraT('agora.paidGate', undefined, lang));
   }
 
   return db.tx(async (tx) => {
@@ -344,7 +366,7 @@ export async function acceptAgoraInvite(opts: {
       [validInvite.inviteId, now.toISOString()],
     );
     if (!consumed.rows[0]) {
-      throw new AgoraInviteError(410, 'accepted', 'This invitation is no longer available.');
+      throw new AgoraInviteError(410, 'accepted', agoraT('agora.landing.acceptedHeading', undefined, lang));
     }
 
     await tx.query(

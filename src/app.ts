@@ -62,7 +62,7 @@ import { BuildQueue } from './book/studio/queue.js';
 import { statusPageRoutes } from './routes/status-page.js';
 import { accountAccess, type AccountAccess } from './access.js';
 import { readCookie, SESSION_COOKIE, sessionUser } from './auth.js';
-import { createAgoraApiRouter, createAgoraHub, createAgoraPageRouter } from './agora/index.js';
+import { createAgoraApiRouter, createAgoraHub, createAgoraPageRouter, type AgoraHub } from './agora/index.js';
 
 export interface AppDeps {
   db: Db;
@@ -166,9 +166,44 @@ export function buildApp({
   for (const rule of ACCESS_RULES) app.post(rule.path, gate(rule.feature));
   // The trial-ending email (once per account); index.ts runs its tick.
   app.locals.trialReminders = new TrialReminders({ db, config, billing: billingProvider, mailer: mail, now: now ?? (() => new Date()) });
+  // Agora Part 1 (src/agora/WIRING.md section 5): the live co-writing hub, built before the routers that must tell it
+  // about a change (account deletion, book deletion and outside writes, the billing webhook). Built only while
+  // AGORA_ENABLED is on: with it off agoraHub stays undefined, those routers behave as before Agora, and
+  // app.locals.agoraHub stays undefined (src/index.ts then attaches no /agora socket).
+  let agoraHub: AgoraHub | undefined;
+  let agoraDeps: Parameters<typeof createAgoraApiRouter>[0] | undefined;
+  if (config.agora.enabled) {
+    const agoraNow = now ?? (() => new Date());
+    const agoraResolveAccess = async (userId: string): Promise<AccountAccess> => {
+      const access = await accountAccess({ db, config, billing: billingProvider, now: agoraNow }, userId);
+      // No such account (deleted mid-session): never paid, never trusted with a write.
+      return access ?? ({ billingOn: true, state: 'paused' } as AccountAccess);
+    };
+    const agoraResolveSession = async (req: import('node:http').IncomingMessage) => {
+      const token = readCookie(req as Request, SESSION_COOKIE);
+      const u = token ? await sessionUser(db, token) : null;
+      return u ? { id: u.id, email: u.email } : null;
+    };
+    agoraHub = createAgoraHub({
+      db,
+      config: config.agora,
+      resolveSession: agoraResolveSession,
+      resolveAccess: agoraResolveAccess,
+    });
+    app.locals.agoraHub = agoraHub;
+    agoraDeps = {
+      db,
+      config: config.agora,
+      mailer: mail,
+      hub: agoraHub,
+      resolveSession: agoraResolveSession,
+      resolveAccess: agoraResolveAccess,
+      now,
+    };
+  }
   // Accounts portal (/account + /api/account): the sign-up hook sends the
   // email confirmation after the register response.
-  const portal = accountPortalRoutes({ db, config, mailer: mail, tasks: accountTasks, billing: billingProvider, now, limits: portalLimits });
+  const portal = accountPortalRoutes({ db, config, mailer: mail, tasks: accountTasks, billing: billingProvider, now, limits: portalLimits, agoraHub });
   // Owner-only invite sender (admin-gated). Sends through mail — the owner's Gmail in production.
   const invite = inviteRoutes(db, config, mail);
   // Account hardening: the security emails, after the response (src/email/security.ts).
@@ -191,39 +226,10 @@ export function buildApp({
   );
   // P0 #5: forgot/reset password, change password, sign out everywhere.
   app.use('/api/auth', accountRoutes(db, config, mail, accountTasks, accountLimits, signInLimit));
-  app.use('/api/manuscripts', manuscriptRoutes(db, config, accountTasks));
-  // Agora Part 1 (src/agora/WIRING.md section 4): the live co-writing hub, its HTTP API and the invite landing
-  // page. Built and mounted only while AGORA_ENABLED is on: with it off nothing here exists, /api/agora/* and
-  // /agora/* fall through to the ordinary 404s, and app.locals.agoraHub stays undefined (src/index.ts then
-  // attaches no /agora socket).
-  if (config.agora.enabled) {
-    const agoraNow = now ?? (() => new Date());
-    const agoraResolveAccess = async (userId: string): Promise<AccountAccess> => {
-      const access = await accountAccess({ db, config, billing: billingProvider, now: agoraNow }, userId);
-      // No such account (deleted mid-session): never paid, never trusted with a write.
-      return access ?? ({ billingOn: true, state: 'paused' } as AccountAccess);
-    };
-    const agoraResolveSession = async (req: import('node:http').IncomingMessage) => {
-      const token = readCookie(req as Request, SESSION_COOKIE);
-      const u = token ? await sessionUser(db, token) : null;
-      return u ? { id: u.id, email: u.email } : null;
-    };
-    const agoraHub = createAgoraHub({
-      db,
-      config: config.agora,
-      resolveSession: agoraResolveSession,
-      resolveAccess: agoraResolveAccess,
-    });
-    app.locals.agoraHub = agoraHub;
-    const agoraDeps = {
-      db,
-      config: config.agora,
-      mailer: mail,
-      hub: agoraHub,
-      resolveSession: agoraResolveSession,
-      resolveAccess: agoraResolveAccess,
-      now,
-    };
+  app.use('/api/manuscripts', manuscriptRoutes(db, config, accountTasks, agoraHub ? { hub: agoraHub, mailer: mail } : undefined));
+  // Agora Part 1 (src/agora/WIRING.md section 5): the HTTP API and the invite landing page, mounted only while
+  // AGORA_ENABLED is on; with it off /api/agora/* and /agora/* fall through to the ordinary 404s.
+  if (agoraDeps) {
     app.use('/api/agora', createAgoraApiRouter(agoraDeps));
     app.use('/agora', createAgoraPageRouter(agoraDeps));
   }
@@ -252,7 +258,7 @@ export function buildApp({
   }
   app.use(
     '/api/billing',
-    billingRoutes(db, config, billingProvider, now),
+    billingRoutes(db, config, billingProvider, now, agoraHub),
   );
   const hk = createHousekeepingContext(config, housekeeping);
   // Scheduled local backups + off-site copies + restore drill; the

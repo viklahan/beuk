@@ -6,6 +6,7 @@
  *  - A book is stored as a spine Y.Doc (`book/<bookId>/spine`) plus one Y.Doc
  *    per section body (`book/<bookId>/sec/<sectionKey>`).
  *  - `convertManuscriptToAgora` verifies the manuscript ETag (forced save first),
+ *    externalizes any inline base64 pictures into the owner's `pictures` table,
  *    runs Beuk's own `importBook` once, and writes spine + bodies + owner row atomically.
  *  - After each debounced store of any document in a book, `mirrorAgoraToManuscript`
  *    reassembles the book's v1 JSON via `exportBook` and writes it to `manuscripts.doc`
@@ -19,15 +20,27 @@ import {
   bodyEntries,
   exportBook,
   importBook,
+  isPicRef,
+  PIC_MIN,
+  PIC_REF,
+  picSwapValue,
   sectionKeys,
 } from '../book/editor/index.js';
 import type { Db } from '../db.js';
-import { collectPicRefs, hydrateDoc, writePictureRefs } from '../pictures.js';
+import {
+  canonicalBase64Sha,
+  collectPicRefs,
+  PICTURE_MEDIA_RE,
+  writePictureRefs,
+} from '../pictures.js';
 import {
   sectionDocName,
   spineDocName,
   type AgoraDocRow,
 } from './types.js';
+
+/** Maximum Yjs document state size persisted in a single `agora_docs` bytea row (5 MiB). */
+export const MAX_AGORA_DOC_STATE_BYTES = 5 * 1024 * 1024;
 
 export interface ConversionResult {
   agoraBookId: string;
@@ -47,6 +60,40 @@ export class AgoraConversionError extends Error {
     this.code = code;
     this.currentRevision = currentRevision;
   }
+}
+
+/**
+ * Extract any inline base64 picture blobs from a book JSON document into the
+ * owner's `pictures` table and replace them with lightweight `beuk-pic:<sha256>`
+ * references so Yjs `agora_docs` never carry multi-megabyte inline image payloads.
+ */
+export async function externalizeInlinePictures(
+  tx: Db,
+  ownerId: string,
+  doc: unknown,
+): Promise<{ doc: unknown; extractedCount: number }> {
+  const found = new Map<string, { mediaType: string; data: string; bytes: number }>();
+  const swapped = picSwapValue(doc, (data, owner) => {
+    if (data.length < PIC_MIN || isPicRef(data)) return null;
+    const mediaType = typeof owner.mediaType === 'string' ? owner.mediaType : '';
+    if (!PICTURE_MEDIA_RE.test(mediaType)) return null;
+    const checked = canonicalBase64Sha(data);
+    if (!checked) return null;
+    if (!found.has(checked.sha256)) {
+      found.set(checked.sha256, { mediaType, data, bytes: checked.bytes });
+    }
+    return PIC_REF + checked.sha256;
+  });
+
+  for (const [sha256, pic] of found) {
+    await tx.query(
+      `insert into pictures (user_id, sha256, media_type, byte_size, data)
+       values ($1, $2, $3, $4, $5)
+       on conflict (user_id, sha256) do update set touched_at = now()`,
+      [ownerId, sha256, pic.mediaType, pic.bytes, pic.data],
+    );
+  }
+  return { doc: swapped, extractedCount: found.size };
 }
 
 /** Load raw Yjs state bytes for one named Agora document, or null when not stored yet. */
@@ -71,6 +118,11 @@ export async function storeAgoraDocState(
   docName: string,
   state: Uint8Array,
 ): Promise<void> {
+  if (state.byteLength > MAX_AGORA_DOC_STATE_BYTES) {
+    throw new Error(
+      `Agora document state for ${docName} exceeds maximum allowed size (${state.byteLength} > ${MAX_AGORA_DOC_STATE_BYTES})`,
+    );
+  }
   await db.query(
     `insert into agora_docs (book_id, doc_name, state, updated_at)
      values ($1, $2, $3, now())
@@ -82,7 +134,7 @@ export async function storeAgoraDocState(
 
 /**
  * Assemble a complete v3 book (spine + all attached section bodies) from `agora_docs`
- * and optionally overlay live in-memory docs from Hocuspocus before calling `exportBook`.
+ * and optionally overlay live in-memory docs from the Agora hub before calling `exportBook`.
  */
 export async function assembleAgoraBook(
   db: Db,
@@ -242,8 +294,17 @@ export async function convertManuscriptToAgora(
     }
 
     const rawDoc = typeof ms.doc === 'string' ? (JSON.parse(ms.doc) as unknown) : ms.doc;
-    const hydrated = await hydrateDoc(tx, ownerId, rawDoc);
-    const imported = importBook(hydrated);
+    const { doc: lightweightDoc } = await externalizeInlinePictures(tx, ownerId, rawDoc);
+    const refs = collectPicRefs(lightweightDoc);
+    if (refs.length) {
+      const present = await tx.query<{ sha256: string }>(
+        'select sha256 from pictures where user_id = $1 and sha256 = any($2::text[])',
+        [ownerId, refs],
+      );
+      await writePictureRefs(tx, manuscriptId, ownerId, present.rows.map((p) => p.sha256));
+    }
+
+    const imported = importBook(lightweightDoc);
     const spine = imported.ydoc;
 
     const agoraBookId = randomUUID();
@@ -277,7 +338,7 @@ export async function convertManuscriptToAgora(
   });
 }
 
-/** Debounced per-book store + mirror coordinator used by the Hocuspocus storage hooks. */
+/** Debounced per-book store + mirror coordinator used by the Agora hub. */
 export class DebouncedAgoraStore {
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
   /** The state each waiting timer would store, so flushAll can store it instead of dropping it. */
@@ -305,6 +366,18 @@ export class DebouncedAgoraStore {
     this.timers.set(key, timer);
   }
 
+  /** Cancel queued debounced writes for a book that is being closed or deleted. */
+  cancelBook(bookId: string): void {
+    const prefix = `${bookId}:`;
+    for (const [key, timer] of [...this.timers]) {
+      if (key.startsWith(prefix)) {
+        clearTimeout(timer);
+        this.timers.delete(key);
+        this.queued.delete(key);
+      }
+    }
+  }
+
   private runQueued(key: string): void {
     this.timers.delete(key);
     const q = this.queued.get(key);
@@ -319,8 +392,7 @@ export class DebouncedAgoraStore {
     });
   }
 
-  /** Stores every state still waiting for its timer (the drop cleared those timers and dropped their writes),
-   *  then waits for every store in flight. */
+  /** Stores every state still waiting for its timer, then waits for every store in flight. */
   async flushAll(): Promise<void> {
     for (const [key, timer] of [...this.timers]) {
       clearTimeout(timer);

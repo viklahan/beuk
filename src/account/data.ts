@@ -46,10 +46,12 @@ export const ACCOUNT_DELETED_TABLES = [
   'password_resets',
   'email_confirmations',
   'manuscripts',
-  // Agora Part 1 (migration 033): an owner's agora_books cascade their docs,
-  // members, invites, and snapshots; a member's own agora_members rows delete with their account.
+  // Agora Part 1 (migration 035): an owner's agora_books cascade their docs,
+  // members, invites, and snapshots; a member's own agora_members rows delete with their account,
+  // and so do the member's pending removal notices (agora_removal_notices.user_id).
   'agora_books',
   'agora_members',
+  'agora_removal_notices',
   'series_covenants',
   'user_themes',
   'pictures',

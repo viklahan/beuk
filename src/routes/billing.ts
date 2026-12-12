@@ -4,6 +4,7 @@ import { processVerifiedEvent, type SyncDeps } from '../billing-sync.js';
 import type { Config } from '../config.js';
 import type { Db } from '../db.js';
 import { accountAccess, TRIAL_END_MIN_MS } from '../access.js';
+import { evaluateAgoraPlan, type AgoraHub } from '../agora/index.js';
 import { readCookie, requireAuth, SESSION_COOKIE, tokenHash } from '../auth.js';
 import {
   entitlementsFor,
@@ -20,6 +21,8 @@ export function billingRoutes(
   config: Config,
   billing: BillingProvider,
   now: () => Date = () => new Date(),
+  // Agora Part 1 (src/agora/WIRING.md section 6): present only while AGORA_ENABLED is on.
+  agoraHub?: AgoraHub,
 ): Router {
   const router = Router();
   const loaded = loadEntitlements(config);
@@ -186,7 +189,18 @@ export function billingRoutes(
         Array.isArray(signatureHeader) ? signatureHeader[0] : (signatureHeader ?? null),
       );
       if (!event) return res.status(400).json({ error: 'unverifiable webhook event' });
-      return res.json(await processVerifiedEvent(deps, event));
+      const result = await processVerifiedEvent(deps, event);
+      if (agoraHub) {
+        // Agora Part 1: a plan that lapses or renews takes effect at once on the writer's open circle connections
+        // (read-only while lapsed). The event's account is the one billing-sync recorded on the ledger row.
+        const evRow = await db.query<{ user_id: string | null }>('select user_id from billing_events where event_id = $1', [event.id]);
+        const uid = evRow.rows[0]?.user_id;
+        if (uid) {
+          const access = await accountAccess({ db, config, billing, now }, uid);
+          if (access) agoraHub.updateUserPlanState(uid, evaluateAgoraPlan(access));
+        }
+      }
+      return res.json(result);
     } catch (err) {
       return next(err);
     }
