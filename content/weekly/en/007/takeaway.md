@@ -4,8 +4,8 @@ section: Takeaway
 place: takeaway
 deck: Three instructions from the composing room
 ---
-Add a one-line process note to the copyright page or back matter saying what, if anything, AI tools did, and keep dated drafts to back it up.
+On MailerLite’s free plan? Count your active subscribers against the reported 250 limit and check MailerLite’s own pricing page before your next campaign.
 
-An unsolicited “agent” or “publisher” who loves your book and then needs you to pay an editor: stop, and check the sender’s address against the real person’s agency or publisher.
+Comparing printers for a short run? Try the free Book Carbon Calculator alongside the price quotes.
 
-Planning a Kindle price promotion? Look at where Amazon now shows discounted books before you count on shoppers finding yours there.
+Asked to pay for film, TV or big-publisher exposure? Search the company’s name on Writer Beware before any money leaves your account.

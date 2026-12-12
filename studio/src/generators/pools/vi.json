@@ -1,0 +1,378 @@
+{
+  "language": "vi",
+  "script": "latin",
+  "given": {
+    "f": [
+      {
+        "display": "Linh",
+        "transliteration": null,
+        "meaning": "tinh anh nhẹ nhàng"
+      },
+      {
+        "display": "Mai",
+        "transliteration": null,
+        "meaning": "hoa mai mùa xuân"
+      },
+      {
+        "display": "Lan",
+        "transliteration": null,
+        "meaning": "hoa lan thanh nhã"
+      },
+      {
+        "display": "Hà",
+        "transliteration": null,
+        "meaning": "dòng sông hiền"
+      },
+      {
+        "display": "Thảo",
+        "transliteration": null,
+        "meaning": "cỏ xanh hiếu thảo"
+      },
+      {
+        "display": "Ngọc",
+        "transliteration": null,
+        "meaning": "viên ngọc quý"
+      }
+    ],
+    "m": [
+      {
+        "display": "Minh",
+        "transliteration": null,
+        "meaning": "sáng suốt"
+      },
+      {
+        "display": "Huy",
+        "transliteration": null,
+        "meaning": "rực rỡ"
+      },
+      {
+        "display": "Tuấn",
+        "transliteration": null,
+        "meaning": "tuấn tú"
+      },
+      {
+        "display": "Khánh",
+        "transliteration": null,
+        "meaning": "tiếng chuông vui"
+      },
+      {
+        "display": "Quang",
+        "transliteration": null,
+        "meaning": "ánh sáng"
+      },
+      {
+        "display": "Nam",
+        "transliteration": null,
+        "meaning": "phương nam vững vàng"
+      }
+    ],
+    "n": [
+      {
+        "display": "An",
+        "transliteration": null,
+        "meaning": "bình an"
+      },
+      {
+        "display": "Bình",
+        "transliteration": null,
+        "meaning": "yên bình"
+      },
+      {
+        "display": "Khánh",
+        "transliteration": null,
+        "meaning": "niềm vui"
+      },
+      {
+        "display": "Thanh",
+        "transliteration": null,
+        "meaning": "trong xanh"
+      },
+      {
+        "display": "Hòa",
+        "transliteration": null,
+        "meaning": "hài hòa"
+      },
+      {
+        "display": "Tâm",
+        "transliteration": null,
+        "meaning": "tấm lòng"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Nguyễn",
+      "transliteration": null,
+      "meaning": "họ lớn lâu đời"
+    },
+    {
+      "display": "Trần",
+      "transliteration": null,
+      "meaning": "vững bền"
+    },
+    {
+      "display": "Lê",
+      "transliteration": null,
+      "meaning": "sáng rõ"
+    },
+    {
+      "display": "Phạm",
+      "transliteration": null,
+      "meaning": "khuôn phép"
+    },
+    {
+      "display": "Hoàng",
+      "transliteration": null,
+      "meaning": "ánh vàng"
+    },
+    {
+      "display": "Vũ",
+      "transliteration": null,
+      "meaning": "mưa lành"
+    }
+  ],
+  "places": [
+    {
+      "display": "Bến Sương",
+      "transliteration": null,
+      "meaning": "bến sông phủ sương"
+    },
+    {
+      "display": "Cầu Đá",
+      "transliteration": null,
+      "meaning": "cây cầu bằng đá"
+    },
+    {
+      "display": "Vịnh Lặng",
+      "transliteration": null,
+      "meaning": "vịnh nước êm"
+    },
+    {
+      "display": "Hồ Xanh",
+      "transliteration": null,
+      "meaning": "hồ nước biếc"
+    },
+    {
+      "display": "Cảng Cũ",
+      "transliteration": null,
+      "meaning": "bến cảng xưa"
+    },
+    {
+      "display": "Đồi Thông",
+      "transliteration": null,
+      "meaning": "đồi cây thông"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Không bến cảng nào quên con tàu từng trú bão bên cầu tàu.",
+      "attributedTo": "Trọng Hoàng, Sổ Bến Sương"
+    },
+    {
+      "text": "Sương sớm trên sông khiến ngọn hải đăng gần như đèn tay.",
+      "attributedTo": "Bích Phạm, Thư từ Vịnh Lặng"
+    },
+    {
+      "text": "Sổ thuế ghi trọng lượng thùng hàng, không ghi câu chuyện bên trong.",
+      "attributedTo": "Quốc Vũ, Lưu trữ cảng"
+    },
+    {
+      "text": "Lá thư nằm yên trong ngăn kéo thường nặng hơn thư đã gửi.",
+      "attributedTo": "Thu Lê, Ghi chép mùa đông"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Cơ quan",
+            "value": "Cảng vụ và Hải quan, {place}"
+          },
+          {
+            "label": "Số hiệu",
+            "value": "{ref}"
+          },
+          {
+            "label": "Ngày",
+            "value": "{date}"
+          },
+          {
+            "label": "Người gửi",
+            "value": "{person}"
+          },
+          {
+            "label": "Trích yếu",
+            "value": "Giấy phép cập bến và bảng kê hàng"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Cơ quan",
+            "value": "Sở Bưu chính Điện báo, {place}"
+          },
+          {
+            "label": "Số hiệu",
+            "value": "{ref}"
+          },
+          {
+            "label": "Ngày",
+            "value": "{date}"
+          },
+          {
+            "label": "Người gửi",
+            "value": "{person}"
+          },
+          {
+            "label": "Trích yếu",
+            "value": "Báo cáo vận tải quý"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Trạm điện báo",
+            "value": "{place}"
+          },
+          {
+            "label": "Ngày",
+            "value": "{date}"
+          },
+          {
+            "label": "Người nhận",
+            "value": "{person}"
+          },
+          {
+            "label": "Điện văn",
+            "value": "TÀU CHẬM DO SƯƠNG MÙ STOP CHỜ TẠI BẾN BẮC STOP"
+          },
+          {
+            "label": "Số hiệu",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Trạm điện báo",
+            "value": "{place}"
+          },
+          {
+            "label": "Ngày",
+            "value": "{date}"
+          },
+          {
+            "label": "Người nhận",
+            "value": "{person}"
+          },
+          {
+            "label": "Điện văn",
+            "value": "HỒ SƠ ĐÃ NHẬN ĐỦ STOP XÁC NHẬN KHỞI HÀNH STOP"
+          },
+          {
+            "label": "Số hiệu",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Vận đơn số",
+            "value": "{ref}"
+          },
+          {
+            "label": "Nơi gửi",
+            "value": "{place}"
+          },
+          {
+            "label": "Người nhận",
+            "value": "{person}"
+          },
+          {
+            "label": "Hàng hóa",
+            "value": "Mười thùng dụng cụ đo đạc và hải đồ"
+          },
+          {
+            "label": "Ngày",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Vận đơn số",
+            "value": "{ref}"
+          },
+          {
+            "label": "Nơi gửi",
+            "value": "{place}"
+          },
+          {
+            "label": "Người nhận",
+            "value": "{person}"
+          },
+          {
+            "label": "Hàng hóa",
+            "value": "Sáu kiện vải buồm"
+          },
+          {
+            "label": "Ngày",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Cơ quan",
+            "value": "Dấu Hải quan — {place}"
+          },
+          {
+            "label": "Ngày",
+            "value": "{date}"
+          },
+          {
+            "label": "Thư ký",
+            "value": "{person}"
+          },
+          {
+            "label": "Số hiệu",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Cơ quan",
+            "value": "Văn thư Thành phố — {place}"
+          },
+          {
+            "label": "Ngày",
+            "value": "{date}"
+          },
+          {
+            "label": "Thư ký",
+            "value": "{person}"
+          },
+          {
+            "label": "Số hiệu",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

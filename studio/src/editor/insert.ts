@@ -107,7 +107,8 @@ function changedRange(old: PMNode, next: PMNode): { pre: number; oldEnd: number;
   return { pre, oldEnd: a - suf, newEnd: b - suf };
 }
 
-const undoManager = (editor: Editor) => yUndoPluginKey.getState(editor.state)?.undoManager as { stopCapturing: () => void; lastChange: number } | undefined;
+/** The editor's own undo (y-tiptap's Yjs undo manager), when it has one. */
+export const undoManager = (editor: Editor) => yUndoPluginKey.getState(editor.state)?.undoManager as { stopCapturing: () => void; lastChange: number } | undefined;
 
 /** Write `next` (a whole new text and its selection) into the editor: one transaction, one undo step. Returns false when
  *  the editor is gone. */
@@ -150,6 +151,12 @@ export function applyTextEdit(editor: Editor, next: TextEdit, opts: { merge?: bo
   editor.view.dispatch(tr);
   um?.stopCapturing();
   const st = editor.state; // after the dispatch (and anything appended to it)
-  lastEdit.set(editor, { doc: st.doc, from: st.selection.from, to: st.selection.to, text: next.text, start: clamp(next.start), end: clamp(next.end) });
+  // a plugin may have refused the edit (Suggest mode makes it a suggestion instead: revision/plugin.ts): then the
+  // editor still holds the old text, and 1.0's selection for the new text is not this document's
+  if (st.doc === state.doc && toText(old) !== next.text) {
+    lastEdit.delete(editor);
+    return true;
+  }
+  lastEdit.set(editor,{ doc: st.doc, from: st.selection.from, to: st.selection.to, text: next.text, start: clamp(next.start), end: clamp(next.end) });
   return true;
 }

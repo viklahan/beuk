@@ -1,0 +1,378 @@
+{
+  "language": "sr",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "Милица",
+        "transliteration": "Milica",
+        "meaning": "gracious and dear"
+      },
+      {
+        "display": "Јелена",
+        "transliteration": "Jelena",
+        "meaning": "bright light"
+      },
+      {
+        "display": "Даница",
+        "transliteration": "Danica",
+        "meaning": "morning star"
+      },
+      {
+        "display": "Весна",
+        "transliteration": "Vesna",
+        "meaning": "springtime"
+      },
+      {
+        "display": "Дуња",
+        "transliteration": "Dunja",
+        "meaning": "quince fruit"
+      },
+      {
+        "display": "Мира",
+        "transliteration": "Mira",
+        "meaning": "peace"
+      }
+    ],
+    "m": [
+      {
+        "display": "Вук",
+        "transliteration": "Vuk",
+        "meaning": "wolf"
+      },
+      {
+        "display": "Милош",
+        "transliteration": "Miloš",
+        "meaning": "merciful"
+      },
+      {
+        "display": "Душан",
+        "transliteration": "Dušan",
+        "meaning": "spirited soul"
+      },
+      {
+        "display": "Лука",
+        "transliteration": "Luka",
+        "meaning": "harbor light"
+      },
+      {
+        "display": "Стефан",
+        "transliteration": "Stefan",
+        "meaning": "crowned"
+      },
+      {
+        "display": "Никола",
+        "transliteration": "Nikola",
+        "meaning": "victory"
+      }
+    ],
+    "n": [
+      {
+        "display": "Саша",
+        "transliteration": "Saša",
+        "meaning": "protector"
+      },
+      {
+        "display": "Вања",
+        "transliteration": "Vanja",
+        "meaning": "gracious"
+      },
+      {
+        "display": "Миња",
+        "transliteration": "Minja",
+        "meaning": "determined"
+      },
+      {
+        "display": "Ники",
+        "transliteration": "Niki",
+        "meaning": "victory"
+      },
+      {
+        "display": "Алекс",
+        "transliteration": "Aleks",
+        "meaning": "defender"
+      },
+      {
+        "display": "Реља",
+        "transliteration": "Relja",
+        "meaning": "golden"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Петровић",
+      "transliteration": "Petrović",
+      "meaning": "son of stone"
+    },
+    {
+      "display": "Марковић",
+      "transliteration": "Marković",
+      "meaning": "son of Marko"
+    },
+    {
+      "display": "Јовановић",
+      "transliteration": "Jovanović",
+      "meaning": "gracious kin"
+    },
+    {
+      "display": "Николић",
+      "transliteration": "Nikolić",
+      "meaning": "victorious kin"
+    },
+    {
+      "display": "Ковачевић",
+      "transliteration": "Kovačević",
+      "meaning": "smith's kin"
+    },
+    {
+      "display": "Илић",
+      "transliteration": "Ilić",
+      "meaning": "steadfast kin"
+    }
+  ],
+  "places": [
+    {
+      "display": "Бела Лука",
+      "transliteration": "Bela Luka",
+      "meaning": "white harbor"
+    },
+    {
+      "display": "Камени Брод",
+      "transliteration": "Kameni Brod",
+      "meaning": "stone ford"
+    },
+    {
+      "display": "Тиха Долина",
+      "transliteration": "Tiha Dolina",
+      "meaning": "quiet valley"
+    },
+    {
+      "display": "Стари Мост",
+      "transliteration": "Stari Most",
+      "meaning": "old bridge"
+    },
+    {
+      "display": "Бистра Вода",
+      "transliteration": "Bistra Voda",
+      "meaning": "clear water"
+    },
+    {
+      "display": "Јасеново",
+      "transliteration": "Jasenovo",
+      "meaning": "ash grove"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Ниједна лука не заборавља лађу која је презимила уз њен кеј.",
+      "attributedTo": "Радован Ковачевић, Речни дневник"
+    },
+    {
+      "text": "Магла над мостом чини сваки фењер подједнако далеким.",
+      "attributedTo": "Косара Петровић, Писма из Беле Луке"
+    },
+    {
+      "text": "Деловодник памти број, али ћути о разлогу.",
+      "attributedTo": "Милутин Илић, Царински записи"
+    },
+    {
+      "text": "Кључ од архиве тежи је од саме браве.",
+      "attributedTo": "Даринка Николић, Градске белешке"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Управа",
+            "value": "Лучка капетанија, {place}"
+          },
+          {
+            "label": "Деловодни бр.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Датум",
+            "value": "{date}"
+          },
+          {
+            "label": "Пошиљалац",
+            "value": "{person}"
+          },
+          {
+            "label": "Предмет",
+            "value": "Дозвола за пристан и попис терета"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Управа",
+            "value": "Управа речног саобраћаја, {place}"
+          },
+          {
+            "label": "Деловодни бр.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Датум",
+            "value": "{date}"
+          },
+          {
+            "label": "Пошиљалац",
+            "value": "{person}"
+          },
+          {
+            "label": "Предмет",
+            "value": "Тромесечни извештај"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Телеграфска станица",
+            "value": "{place}"
+          },
+          {
+            "label": "Датум",
+            "value": "{date}"
+          },
+          {
+            "label": "Прималац",
+            "value": "{person}"
+          },
+          {
+            "label": "Депеша",
+            "value": "БРОД КАСНИ ЗБОГ МАГЛЕ СТОП ЧЕКАЈТЕ НА ПРИСТАНИШТУ СТОП"
+          },
+          {
+            "label": "Деловодни бр.",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Телеграфска станица",
+            "value": "{place}"
+          },
+          {
+            "label": "Датум",
+            "value": "{date}"
+          },
+          {
+            "label": "Прималац",
+            "value": "{person}"
+          },
+          {
+            "label": "Депеша",
+            "value": "СПИСИ СТИГЛИ НЕОШТЕЋЕНИ СТОП ПОТВРДИТЕ ПРИЈЕМ СТОП"
+          },
+          {
+            "label": "Деловодни бр.",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Товарни лист бр.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Место слања",
+            "value": "{place}"
+          },
+          {
+            "label": "Прималац",
+            "value": "{person}"
+          },
+          {
+            "label": "Терет",
+            "value": "Десет сандука мерних справа и карата"
+          },
+          {
+            "label": "Датум",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Товарни лист бр.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Место слања",
+            "value": "{place}"
+          },
+          {
+            "label": "Прималац",
+            "value": "{person}"
+          },
+          {
+            "label": "Терет",
+            "value": "Шест бала штампарског папира"
+          },
+          {
+            "label": "Датум",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Орган",
+            "value": "Царинарница — {place}"
+          },
+          {
+            "label": "Датум",
+            "value": "{date}"
+          },
+          {
+            "label": "Службеник",
+            "value": "{person}"
+          },
+          {
+            "label": "Деловодни бр.",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Орган",
+            "value": "Градска писарница — {place}"
+          },
+          {
+            "label": "Датум",
+            "value": "{date}"
+          },
+          {
+            "label": "Службеник",
+            "value": "{person}"
+          },
+          {
+            "label": "Деловодни бр.",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -98,6 +98,9 @@ p,li{line-height:1.65}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 @media(max-width:880px){.facts{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.facts{grid-template-columns:1fr}}
+/* a last card alone on its row spans the row, rather than standing under the first column alone */
+.facts>.fact:last-child:nth-child(3n+1){grid-column:1/-1}
+@media(max-width:880px){.facts>.fact:last-child:nth-child(3n+1){grid-column:auto}.facts>.fact:last-child:nth-child(2n+1){grid-column:1/-1}}
 .fact{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
 .fact h3{font-size:17px;margin-bottom:4px}
 .fact p{margin:0;color:var(--muted);font-size:14.5px}

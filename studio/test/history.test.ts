@@ -120,6 +120,26 @@ describe("1.0's history self-checks, on the Y.Doc", () => {
     expect(total(y)).toBe(editedWords);
   });
 
+  it("history.section-restore keeps the chapter's comments: a chapter restored from a snapshot comes back with the comments it had then (1.0's normalizeSection keeps only 1.0's keys and dropped them)", () => {
+    const text = 'alpha original text stands';
+    const cmt = {
+      id: 'cmt-restore-1', category: 'prose', body: 'tighten this', replies: [], resolved: false,
+      anchor: { start: 0, end: 5, quote: 'alpha', prefix: '', suffix: ' original text stands' },
+      createdAt: '2026-12-11T00:00:00.000Z', updatedAt: '2026-12-11T00:00:00.000Z',
+    };
+    const A = ch('Alpha', '1', text, { comments: [cmt] }), B = ch('Beta', '2', 'beta original text stands');
+    const y = desk([A, B]);
+    expect((sec(y, A.id)!.comments as Rec[] | undefined)?.map((x) => x.id)).toEqual(['cmt-restore-1']);
+    const snap = saveNamed(c, y, 'With a comment');
+    edit(y, A.id, { content: 'alpha rewritten much later on', comments: undefined });
+    expect(sec(y, A.id)!.comments).toBeUndefined();
+    expect(restoreSection(c, y, snap.id, A.id)).not.toBeNull();
+    expect(sec(y, A.id)!.content).toBe(text);
+    expect((sec(y, A.id)!.comments as Rec[] | undefined)?.map((x) => x.id)).toEqual(['cmt-restore-1']);
+    // the other chapter is untouched and gains nothing
+    expect(sec(y, B.id)!.comments).toBeUndefined();
+  });
+
   it('history.section-restore: one chapter returns while the others keep their newer edits; a lost section returns at its place and tier', () => {
     const A = ch('Alpha', '1', 'alpha original text stands'), B = ch('Beta', '2', 'beta original text stands'), C = ch('Gamma', '3', 'gamma original text stands');
     const y = desk([A, B, C]);

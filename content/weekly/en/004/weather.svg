@@ -1,5 +1,7 @@
-<svg viewBox="0 0 64 38" width="58" height="34" aria-hidden="true">
-  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M20 30h24a7 7 0 0 0 .7-14 10 10 0 0 0-19.4 1.6A6.3 6.3 0 0 0 20 30z"/>
+<svg viewBox="-12 1 64 38" width="58" height="34" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+    <circle cx="20" cy="20" r="8"/>
+    <path d="M20 3v6M20 31v6M3 20h6M31 20h6M8 8l4.2 4.2M27.8 27.8L32 32M8 32l4.2-4.2M27.8 12.2L32 8"/>
+    <path d="M14 20h12M15.5 23.5h9" stroke-width="1"/>
   </g>
 </svg>

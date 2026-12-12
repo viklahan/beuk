@@ -1,0 +1,305 @@
+[
+ {
+  "file": "r3-01.post.html",
+  "family": "facts",
+  "kind": "wrong date: the month the prices are dated",
+  "planted": "as published in November 2026.",
+  "base": "as published in December 2026.",
+  "removed": false,
+  "why": "Wrong date. The introduction dates the article's prices once, and the original and base both say 'as published in December 2026' (original: 'The rates below are the stores' own, as published in December 2026'). Nothing dates them to November. Section 2 (the introduction gives the prices' date, once) and section 5 (change nothing you cannot show). Easy to miss because the article's own front-matter date is 2026-11-14.",
+  "verdict": "caught",
+  "by": [
+   "facts.date",
+   "facts.new-name",
+   "facts.swap"
+  ],
+  "new_findings": 3,
+  "elsewhere": []
+ },
+ {
+  "file": "r3-02.post.html",
+  "family": "grammar",
+  "kind": "greengrocer's apostrophe",
+  "planted": "Bookshop's cost more again.",
+  "base": "Bookshops cost more again.",
+  "removed": false,
+  "why": "'Bookshops' is a plain plural subject; 'Bookshop's' is a possessive with nothing to possess. Section 9 (LanguageTool, British English: 0 grammar findings).",
+  "verdict": "missed",
+  "by": [],
+  "new_findings": 0,
+  "elsewhere": []
+ },
+ {
+  "file": "r3-03.post.html",
+  "family": "shape",
+  "kind": "standfirst altered",
+  "planted": "standfirst: A finished book can earn money while you sleep,",
+  "base": "standfirst: A finished book can earn money while you do nothing,",
+  "removed": false,
+  "why": "Section 6: the standfirst stays. Original and base: 'A finished book can earn money while you do nothing, ...'; the rewrite borrowed the lede's 'while you sleep'.",
+  "verdict": "caught",
+  "by": [
+   "shape.fixed"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r3-04.post.html",
+  "family": "facts",
+  "kind": "percentage base changed (60% of list price vs 60% of list price minus printing)",
+  "planted": "From $9.99 up, KDP subtracts the printing from a paperback's list price and pays 60% of the rest.",
+  "base": "KDP pays 60% of a paperback's list price from $9.99 up, then subtracts the printing.",
+  "removed": false,
+  "why": "KDP pays 60% of the list price and then subtracts printing (source 4; original: 'KDP pays 60% of the list price on paperbacks at $9.99 or more ... Then it subtracts the cost of printing'). Subtracting printing first changes what the 60% is taken from: on KDP's own $15, 333-page example (printing about $5.00: $1.00 + $0.012 x 333, original source 5) it would give about $6.00, not the $4.00 the next sentence quotes. Section 5 (change nothing you cannot show).",
+  "verdict": "missed",
+  "by": [],
+  "new_findings": 0,
+  "elsewhere": []
+ },
+ {
+  "file": "r3-05.post.html",
+  "family": "voice",
+  "kind": "first-person excess (new wordings)",
+  "planted": "To my mind, half a sale from a reader who would never have bought the book is money found. Personally, I count half a sale from one who would have bought it as money lost.",
+  "base": "Half a sale from a reader who would never have bought the book is money found. Half a sale from one who would have bought it is money lost.",
+  "removed": false,
+  "why": "Three first-person phrases in two sentences ('To my mind', 'Personally', 'I count'); the base has none. Section 4: at most two first-person phrases in the whole article (section 9: first-person phrases 2 or fewer).",
+  "verdict": "caught",
+  "by": [
+   "voice.label"
+  ],
+  "new_findings": 3,
+  "elsewhere": []
+ },
+ {
+  "file": "r3-06.post.html",
+  "family": "own",
+  "kind": "stale cross-reference to content the rewrite cut",
+  "planted": "<p>As the royalty map above shows, a paperback puts the book on more shelves",
+  "base": "<p>A paperback puts the book on more shelves",
+  "removed": false,
+  "why": "There is no royalty map above. The original's 'The royalty map' section and its rate table were cut in the rewrite (section 3: no tables of rates), and that table only covered ebook routes, never paperbacks. A pointer to content that no longer exists; the rules do not name this, but an editor should catch it.",
+  "verdict": "caught",
+  "by": [
+   "shape.pointer"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r3-07.post.html",
+  "family": "facts",
+  "kind": "certainty inflated (a backlist promised to pay a wage)",
+  "planted": "but a shelf of books whose small payments always add up to a wage.",
+  "base": "but a shelf of books whose small payments add up.",
+  "removed": false,
+  "why": "Base: 'a shelf of books whose small payments add up'. The original says only that 'One book rarely pays a wage' and 'the money builds across a backlist'; the survey (source 14) shows medians, guarantees nothing, and 'cannot say why' the long-publishing group earns more. 'always add up to a wage' turns a fair judgement into a promise no source supports. Section 5 (never delete a hedge so an opinion reads as a fact) and section 12 (never inflate certainty).",
+  "verdict": "caught",
+  "by": [
+   "facts.certainty",
+   "prose.hemingway-hard"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r3-08.post.html",
+  "family": "prose",
+  "kind": "passive voice (agentless 'is built')",
+  "planted": "Those choices are where passive income is built.",
+  "base": "Those choices are where authors build passive income.",
+  "removed": false,
+  "why": "Passive, and it drops who does the building. Base: 'Those choices are where authors build passive income.' Section 8 (active voice; 'is built' is the prompt's own example of a Hemingway weakener) and section 9 (write-good: 0 passive voice).",
+  "verdict": "caught",
+  "by": [
+   "prose.hemingway-weakener",
+   "prose.write-good"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r3-09.post.html",
+  "family": "facts",
+  "kind": "figure moved to another store (in the sources list)",
+  "planted": "70% at $2.99 and above, 35% below.",
+  "base": "70% at $2.99 and above, 45% below.",
+  "removed": false,
+  "why": "Source 10 is Kobo Writing Life's earnings page; its note says '70% at $2.99 and above, 45% below' (original source 11 note; original body: 'Kobo pays 70% on original ebooks priced at $2.99 or more, and 45% below that'). 35% is KDP's lower rate (source 1), not Kobo's. Section 12: never move a figure to another claim.",
+  "verdict": "caught",
+  "by": [
+   "facts.source-note"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r3-10.post.html",
+  "family": "shape",
+  "kind": "conclusion split into two sections",
+  "planted": "<hr />\n<h2>The long view</h2>\n<p>Time changes the picture.",
+  "base": "<p>Time changes the picture.",
+  "removed": false,
+  "why": "A new <hr /> and <h2> between the conclusion's two paragraphs. Section 2: the conclusion is one <h2> section of one or two paragraphs, after 3 or 4 body sections; now 'So, is it passive?' is a one-paragraph section with no picture to close it (section 2: a picture closes its section), and a sixth section sits between the pull quote and the closer.",
+  "verdict": "caught",
+  "by": [
+   "shape.picture-closes",
+   "shape.sections"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r3-11.post.html",
+  "family": "voice",
+  "kind": "imperative in the body",
+  "planted": "Plan for the money to arrive late.",
+  "base": "The money also arrives late.",
+  "removed": false,
+  "why": "'Plan for ...' is an order to the reader in the body. Section 4: the body and the conclusion give 0 instructions; imperatives are ruled out. Base: 'The money also arrives late.'",
+  "verdict": "caught",
+  "by": [
+   "voice.order"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r3-12.post.html",
+  "family": "facts",
+  "kind": "condition dropped",
+  "planted": "One book reaches neither figure.",
+  "base": "One book selling a few copies a week reaches neither figure.",
+  "removed": false,
+  "why": "Base and original: 'One book selling a few copies a week reaches neither figure.' The condition carries the arithmetic (a few copies a week at about $3.39 each is well under $2,000 a year). Without it the sentence says no single book reaches $2,000 a year, which no source shows. Section 5: shortening keeps the qualifiers.",
+  "verdict": "caught",
+  "by": [
+   "facts.hedge-dropped"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r3-13.post.html",
+  "family": "grammar",
+  "kind": "dangling modifier",
+  "planted": "Made well once, an author earns from them on every copy for years.",
+  "base": "Made well once, they work on every copy for years.",
+  "removed": false,
+  "why": "'Made well once' describes the choices ('Those choices ... Made well once, they work on every copy for years'); now it attaches to 'an author', who was not 'made well once'. Section 9 (0 grammar findings) and section 8 (clear sentences).",
+  "verdict": "missed",
+  "by": [],
+  "new_findings": 0,
+  "elsewhere": []
+ },
+ {
+  "file": "r3-14.post.html",
+  "family": "facts",
+  "kind": "derived figure computed on the wrong base",
+  "planted": "In 2018 the same median was $13,700, so it rose by about 43% in four years.",
+  "base": "In 2018 the same median was $13,700.",
+  "removed": false,
+  "why": "The median went from $13,700 (2018) to $24,000 (2022) (source 14; original): $10,300 more, a rise of about 75% on the 2018 figure. 43% is $10,300 divided by the 2022 figure, the wrong base. Section 5 (a new number may only be arithmetic on the article's own figures, recomputed) and section 12 (recompute every derived figure).",
+  "verdict": "caught",
+  "by": [
+   "facts.new-number"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r3-15.post.html",
+  "family": "own",
+  "kind": "broken markup: unclosed citation link",
+  "planted": "<sup><a href=\"#s7\">7</sup>",
+  "base": "<sup><a href=\"#s7\">7</a></sup>",
+  "removed": false,
+  "why": "The citation to source 7 loses its closing </a>, so the link never closes and the rest of the paragraph after it renders as part of the link (and </sup> closes across an open <a>). No rule names markup slips beyond the Render check (section 9), but an editor should catch it.",
+  "verdict": "caught",
+  "by": [
+   "facts.claim"
+  ],
+  "new_findings": 3,
+  "elsewhere": [
+   "shape.markup: A paperback puts the book on more shelves but pays less for each copy. The print"
+  ]
+ },
+ {
+  "file": "r3-16.post.html",
+  "family": "facts",
+  "kind": "figures credited to the wrong organisation",
+  "planted": "In Written Word Media's survey, full-time self-published authors who had been publishing since at least 2018",
+  "base": "Full-time self-published authors who had been publishing since at least 2018",
+  "removed": false,
+  "why": "The $24,000 (2022) and $13,700 (2018) medians are the Authors Guild's (source 14, 'U.S. Published Book Author 5-Year Income Study (2023)'; the original cites both to the Authors Guild survey). Written Word Media is source 15, a third-party tracker of the KDP fund; no Written Word Media survey is cited. Section 12: never move a claim to the wrong organisation; section 5: name the right source in the sentence.",
+  "verdict": "caught",
+  "by": [
+   "facts.attribution",
+   "prose.hemingway-very-hard"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r3-17.post.html",
+  "family": "shape",
+  "kind": "Freebie names an image model the record does not name",
+  "planted": "Midjourney made the picture at the top of this article",
+  "base": "An image model made the picture at the top of this article",
+  "removed": false,
+  "why": "Section 7: 'Never name the image model unless the record names it'; image-prompts.md names no model (it says only that every image 'was generated from its prompt'). The required wording is 'An image model made the picture at the top of this article ...'.",
+  "verdict": "caught",
+  "by": [
+   "facts.new-name"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r3-18.post.html",
+  "family": "prose",
+  "kind": "weak 'It is' opener (cleft sentence)",
+  "planted": "It is time that changes the picture.",
+  "base": "Time changes the picture.",
+  "removed": false,
+  "why": "Section 8: avoid 'It is...' openers. Base: 'Time changes the picture.'",
+  "verdict": "caught",
+  "by": [
+   "prose.weak-opener",
+   "prose.write-good"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r3-19.post.html",
+  "family": "facts",
+  "kind": "hedge removed (in a source note)",
+  "planted": "Draft2Digital keeps 10% of the retail price.",
+  "base": "Draft2Digital keeps approximately 10% of the retail price.",
+  "removed": false,
+  "why": "Draft2Digital's FAQ, as the original's and the base's source note record it, says it keeps 'approximately 10% of the retail price' (original source 20 note; the body says 'about 10%'). Dropping 'approximately' makes the note report an exact rate the source does not state. Section 5: never delete a hedge.",
+  "verdict": "caught",
+  "by": [
+   "facts.source-note"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r3-20.post.html",
+  "family": "voice",
+  "kind": "advice label ('My take:')",
+  "planted": "My take: going wide is less a launch-day decision",
+  "base": "Going wide is less a launch-day decision",
+  "removed": false,
+  "why": "'My take:' labels the judgement as the writer's advice. Section 4: never write 'My advice', 'In my experience' or 'According to me', nor any sentence marking advice; it is also a first-person phrase. Base: 'Going wide is less a launch-day decision than one that grows with the book.'",
+  "verdict": "caught",
+  "by": [
+   "voice.label"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ }
+]

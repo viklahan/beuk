@@ -1,0 +1,378 @@
+{
+  "language": "pl",
+  "script": "latin",
+  "given": {
+    "f": [
+      {
+        "display": "Zofia",
+        "transliteration": null,
+        "meaning": "mądrość"
+      },
+      {
+        "display": "Hanna",
+        "transliteration": null,
+        "meaning": "łaska"
+      },
+      {
+        "display": "Klara",
+        "transliteration": null,
+        "meaning": "jasna"
+      },
+      {
+        "display": "Helena",
+        "transliteration": null,
+        "meaning": "blask"
+      },
+      {
+        "display": "Marta",
+        "transliteration": null,
+        "meaning": "gospodyni"
+      },
+      {
+        "display": "Wanda",
+        "transliteration": null,
+        "meaning": "wędrowniczka"
+      }
+    ],
+    "m": [
+      {
+        "display": "Marek",
+        "transliteration": null,
+        "meaning": "wytrwały"
+      },
+      {
+        "display": "Tomasz",
+        "transliteration": null,
+        "meaning": "bliźniak"
+      },
+      {
+        "display": "Jakub",
+        "transliteration": null,
+        "meaning": "wierny"
+      },
+      {
+        "display": "Piotr",
+        "transliteration": null,
+        "meaning": "skała"
+      },
+      {
+        "display": "Janusz",
+        "transliteration": null,
+        "meaning": "łaskawy"
+      },
+      {
+        "display": "Stefan",
+        "transliteration": null,
+        "meaning": "uwieńczony"
+      }
+    ],
+    "n": [
+      {
+        "display": "Aleks",
+        "transliteration": null,
+        "meaning": "obrońca"
+      },
+      {
+        "display": "Sasza",
+        "transliteration": null,
+        "meaning": "opiekun"
+      },
+      {
+        "display": "Kuba",
+        "transliteration": null,
+        "meaning": "towarzysz"
+      },
+      {
+        "display": "Nikita",
+        "transliteration": null,
+        "meaning": "niezwyciężony"
+      },
+      {
+        "display": "Andrea",
+        "transliteration": null,
+        "meaning": "odważny"
+      },
+      {
+        "display": "Julek",
+        "transliteration": null,
+        "meaning": "młody duchem"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Kowalski",
+      "transliteration": null,
+      "meaning": "od kowala"
+    },
+    {
+      "display": "Nowak",
+      "transliteration": null,
+      "meaning": "nowy osadnik"
+    },
+    {
+      "display": "Wiśniewski",
+      "transliteration": null,
+      "meaning": "z wiśniowego sadu"
+    },
+    {
+      "display": "Zieliński",
+      "transliteration": null,
+      "meaning": "z zielonej doliny"
+    },
+    {
+      "display": "Kamiński",
+      "transliteration": null,
+      "meaning": "z kamiennej ziemi"
+    },
+    {
+      "display": "Mazur",
+      "transliteration": null,
+      "meaning": "z równin"
+    }
+  ],
+  "places": [
+    {
+      "display": "Białobrzegi",
+      "transliteration": null,
+      "meaning": "białe brzegi"
+    },
+    {
+      "display": "Sosnowiec Stary",
+      "transliteration": null,
+      "meaning": "stary bór sosnowy"
+    },
+    {
+      "display": "Kamienna Woda",
+      "transliteration": null,
+      "meaning": "kamienisty nurt"
+    },
+    {
+      "display": "Jeziorna",
+      "transliteration": null,
+      "meaning": "osada nad jeziorem"
+    },
+    {
+      "display": "Brzozowy Most",
+      "transliteration": null,
+      "meaning": "most z brzóz"
+    },
+    {
+      "display": "Złotoryja Dolna",
+      "transliteration": null,
+      "meaning": "dolna osada złota"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Żadna księga portowa nie zapisuje wiatru, który zmienił kurs.",
+      "attributedTo": "Ignacy Kamiński, Zapiski rzeczne"
+    },
+    {
+      "text": "List zatrzymany w szufladzie bywa cięższy od wysłanego.",
+      "attributedTo": "Jadwiga Zielińska, Korespondencja zimowa"
+    },
+    {
+      "text": "Mgła nad mostem zrównuje latarnię z iskrą zapałki.",
+      "attributedTo": "Czesław Wiśniewski, Kronika kolei"
+    },
+    {
+      "text": "Kto liczy pieczęcie, ten rzadko zagląda w treść pisma.",
+      "attributedTo": "Halina Mazur, Archiwum miejskie"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Urząd",
+            "value": "Kapitanat Portu Rzecznego, {place}"
+          },
+          {
+            "label": "Sygnatura",
+            "value": "{ref}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Nadawca",
+            "value": "{person}"
+          },
+          {
+            "label": "Dotyczy",
+            "value": "Odprawa celna i spis ładunku"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Urząd",
+            "value": "Zarząd Kolei Północnych, {place}"
+          },
+          {
+            "label": "Sygnatura",
+            "value": "{ref}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Nadawca",
+            "value": "{person}"
+          },
+          {
+            "label": "Dotyczy",
+            "value": "Kwartalny wykaz przesyłek"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Stacja telegraficzna",
+            "value": "{place}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Adresat",
+            "value": "{person}"
+          },
+          {
+            "label": "Depesza",
+            "value": "POCIĄG OPÓŹNIONY PRZEZ MGŁĘ STOP CZEKAĆ NA PERONIE STOP"
+          },
+          {
+            "label": "Sygnatura",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Stacja telegraficzna",
+            "value": "{place}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Adresat",
+            "value": "{person}"
+          },
+          {
+            "label": "Depesza",
+            "value": "DOKUMENTY DOTARŁY W CAŁOŚCI STOP POTWIERDŹ ODBIÓR STOP"
+          },
+          {
+            "label": "Sygnatura",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "List przewozowy",
+            "value": "{ref}"
+          },
+          {
+            "label": "Miejsce nadania",
+            "value": "{place}"
+          },
+          {
+            "label": "Odbiorca",
+            "value": "{person}"
+          },
+          {
+            "label": "Ładunek",
+            "value": "Dziesięć skrzyń przyrządów pomiarowych i map"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "List przewozowy",
+            "value": "{ref}"
+          },
+          {
+            "label": "Miejsce nadania",
+            "value": "{place}"
+          },
+          {
+            "label": "Odbiorca",
+            "value": "{person}"
+          },
+          {
+            "label": "Ładunek",
+            "value": "Sześć bel płótna żaglowego"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Organ",
+            "value": "Urząd Celny — {place}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Urzędnik",
+            "value": "{person}"
+          },
+          {
+            "label": "Sygnatura",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Organ",
+            "value": "Kancelaria Miejska — {place}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Urzędnik",
+            "value": "{person}"
+          },
+          {
+            "label": "Sygnatura",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

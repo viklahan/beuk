@@ -20,6 +20,7 @@ import { arrivingRefusal, gapsWhat, notArrivedWhat, notArrivedText } from './not
 import { BY_WRITER, BookNotArrivedError, REGISTRY_KEY_V3, bookMeta, forgetMovedUnopened, importToDevice, movedUnopened, openStoredBook, registryEpoch, retryUnmoved, setAside, startBook, type BlockedBook, type OpenBook, type Opener, type StoreProgress } from './store';
 import { DeskBusy } from './DeskBusy';
 import { DeskBusyError, deskBusyBegin, deskBusyBeginWhenIdle, deskBusyPaint, deskBusyStep, deskBusyTitle, type DeskJob } from './deskJob';
+import { bookResumeId, readSavedPlace, resumeEnabled, setPendingResume } from '../editor/deskComfort';
 
 /* useBook(): the book open in the studio (/studio/), its outline, and what the writer can
    do with it (open a backup, export one). One open book in step 4; the
@@ -207,6 +208,18 @@ export function BookProvider({ children }: { children: ReactNode }) {
     setActive((a) => {
       if (!b) return null;
       if (keepActive && a !== null && a < sectionsCount(b.ydoc)) return a;
+      if (resumeEnabled()) {
+        const bId = bookResumeId(b.ydoc, b.id);
+        const saved = readSavedPlace(bId);
+        if (bId && saved) {
+          const list = sectionList(b.ydoc);
+          const idx = list.findIndex((s) => s instanceof Y.Map && sectionMapHasBody(s) && s.get('id') === saved.sectionId);
+          if (idx >= 0) {
+            setPendingResume(bId, saved.sectionId, saved.offset);
+            return idx;
+          }
+        }
+      }
       return firstChapter(b);
     });
     setPhase(b ? 'open' : 'empty');

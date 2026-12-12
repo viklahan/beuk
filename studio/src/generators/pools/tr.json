@@ -1,0 +1,378 @@
+{
+  "language": "tr",
+  "script": "latin",
+  "given": {
+    "f": [
+      {
+        "display": "Defne",
+        "transliteration": null,
+        "meaning": "defne ağacı"
+      },
+      {
+        "display": "Leyla",
+        "transliteration": null,
+        "meaning": "gece karanlığı"
+      },
+      {
+        "display": "Selin",
+        "transliteration": null,
+        "meaning": "gür akan su"
+      },
+      {
+        "display": "Zeynep",
+        "transliteration": null,
+        "meaning": "değerli taş"
+      },
+      {
+        "display": "Nehir",
+        "transliteration": null,
+        "meaning": "akan ırmak"
+      },
+      {
+        "display": "Aylin",
+        "transliteration": null,
+        "meaning": "ay halesi"
+      }
+    ],
+    "m": [
+      {
+        "display": "Kerem",
+        "transliteration": null,
+        "meaning": "cömertlik"
+      },
+      {
+        "display": "Demir",
+        "transliteration": null,
+        "meaning": "sağlam demir"
+      },
+      {
+        "display": "Emre",
+        "transliteration": null,
+        "meaning": "dost ve ozan"
+      },
+      {
+        "display": "Tarık",
+        "transliteration": null,
+        "meaning": "sabah yıldızı"
+      },
+      {
+        "display": "Sinan",
+        "transliteration": null,
+        "meaning": "mızrak ucu"
+      },
+      {
+        "display": "Hakan",
+        "transliteration": null,
+        "meaning": "önder"
+      }
+    ],
+    "n": [
+      {
+        "display": "Deniz",
+        "transliteration": null,
+        "meaning": "engin deniz"
+      },
+      {
+        "display": "Evren",
+        "transliteration": null,
+        "meaning": "evren"
+      },
+      {
+        "display": "Bilge",
+        "transliteration": null,
+        "meaning": "bilgili kişi"
+      },
+      {
+        "display": "Umut",
+        "transliteration": null,
+        "meaning": "umut"
+      },
+      {
+        "display": "Toprak",
+        "transliteration": null,
+        "meaning": "bereketli toprak"
+      },
+      {
+        "display": "Rüzgar",
+        "transliteration": null,
+        "meaning": "rüzgar"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Kaya",
+      "transliteration": null,
+      "meaning": "sağlam kaya"
+    },
+    {
+      "display": "Yılmaz",
+      "transliteration": null,
+      "meaning": "yılmayan"
+    },
+    {
+      "display": "Demirci",
+      "transliteration": null,
+      "meaning": "demir ustası"
+    },
+    {
+      "display": "Arslan",
+      "transliteration": null,
+      "meaning": "aslan"
+    },
+    {
+      "display": "Çetin",
+      "transliteration": null,
+      "meaning": "dayanıklı"
+    },
+    {
+      "display": "Öztürk",
+      "transliteration": null,
+      "meaning": "köklü"
+    }
+  ],
+  "places": [
+    {
+      "display": "Akliman",
+      "transliteration": null,
+      "meaning": "ak liman"
+    },
+    {
+      "display": "Taşköprü",
+      "transliteration": null,
+      "meaning": "taş köprü"
+    },
+    {
+      "display": "Gümüşkoy",
+      "transliteration": null,
+      "meaning": "gümüş koy"
+    },
+    {
+      "display": "Sislidere",
+      "transliteration": null,
+      "meaning": "sisli dere"
+    },
+    {
+      "display": "Çamlıbel",
+      "transliteration": null,
+      "meaning": "çamlı geçit"
+    },
+    {
+      "display": "Eski İskele",
+      "transliteration": null,
+      "meaning": "eski iskele"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Hiçbir iskele, kış fırtınasında kendine sığınan tekneyi unutmaz.",
+      "attributedTo": "Kemal Demirci, Liman Defteri"
+    },
+    {
+      "text": "Koyun üstündeki sis, fenerle kibrit alevini eşit kılar.",
+      "attributedTo": "Feride Kaya, Akliman Mektupları"
+    },
+    {
+      "text": "Gümrük defteri sandığın ağırlığını yazar, sırrını değil.",
+      "attributedTo": "Halit Arslan, İskele Kayıtları"
+    },
+    {
+      "text": "Çekmecede bekleyen mektup, yola çıkandan ağır olur.",
+      "attributedTo": "Nigar Çetin, Kış Notları"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Daire",
+            "value": "Liman Başkanlığı, {place}"
+          },
+          {
+            "label": "Sayı",
+            "value": "{ref}"
+          },
+          {
+            "label": "Tarih",
+            "value": "{date}"
+          },
+          {
+            "label": "Gönderen",
+            "value": "{person}"
+          },
+          {
+            "label": "Konu",
+            "value": "Yanaşma izni ve yük listesi"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Daire",
+            "value": "Posta ve Telgraf İdaresi, {place}"
+          },
+          {
+            "label": "Sayı",
+            "value": "{ref}"
+          },
+          {
+            "label": "Tarih",
+            "value": "{date}"
+          },
+          {
+            "label": "Gönderen",
+            "value": "{person}"
+          },
+          {
+            "label": "Konu",
+            "value": "Üç aylık denizcilik raporu"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Telgrafhane",
+            "value": "{place}"
+          },
+          {
+            "label": "Tarih",
+            "value": "{date}"
+          },
+          {
+            "label": "Alıcı",
+            "value": "{person}"
+          },
+          {
+            "label": "Telgraf",
+            "value": "VAPUR SİS NEDENİYLE GECİKTİ STOP İSKELEDE BEKLEYİNİZ STOP"
+          },
+          {
+            "label": "Sayı",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Telgrafhane",
+            "value": "{place}"
+          },
+          {
+            "label": "Tarih",
+            "value": "{date}"
+          },
+          {
+            "label": "Alıcı",
+            "value": "{person}"
+          },
+          {
+            "label": "Telgraf",
+            "value": "EVRAKLAR EKSİKSİZ ULAŞTI STOP TESLİMİ BİLDİRİNİZ STOP"
+          },
+          {
+            "label": "Sayı",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Sevk İrsaliyesi",
+            "value": "{ref}"
+          },
+          {
+            "label": "Çıkış Yeri",
+            "value": "{place}"
+          },
+          {
+            "label": "Alıcı",
+            "value": "{person}"
+          },
+          {
+            "label": "Yük",
+            "value": "On sandık pusula ve deniz haritası"
+          },
+          {
+            "label": "Tarih",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Sevk İrsaliyesi",
+            "value": "{ref}"
+          },
+          {
+            "label": "Çıkış Yeri",
+            "value": "{place}"
+          },
+          {
+            "label": "Alıcı",
+            "value": "{person}"
+          },
+          {
+            "label": "Yük",
+            "value": "Altı balya yelken bezi"
+          },
+          {
+            "label": "Tarih",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Makam",
+            "value": "Gümrük Müdürlüğü — {place}"
+          },
+          {
+            "label": "Tarih",
+            "value": "{date}"
+          },
+          {
+            "label": "Memur",
+            "value": "{person}"
+          },
+          {
+            "label": "Sayı",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Makam",
+            "value": "Belediye Arşivi — {place}"
+          },
+          {
+            "label": "Tarih",
+            "value": "{date}"
+          },
+          {
+            "label": "Memur",
+            "value": "{person}"
+          },
+          {
+            "label": "Sayı",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

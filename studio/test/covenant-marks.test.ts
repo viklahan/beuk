@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import { EditorState, TextSelection } from 'prosemirror-state';
 import { bookSchema, exportBook, importBook, moveSection, sectionKeys, textOffsetToPos, toDoc, toText } from '../../src/book/editor/index';
@@ -207,5 +207,31 @@ describe('the marks on a mounted chapter editor', () => {
     expect(rangesOf(ed.state)).toEqual(want(ed.state));
     expect(JSON.stringify(exportBook(y))).not.toContain('data-bib');
     ed.destroy();
+  });
+
+  // The blur's 120 ms wait was never kept, so it outlived its editor: on CI (2026-12-03, PRs #158 and #159) it
+  // fired after a test file's page was gone and failed the studio suite with "document is not defined" (the
+  // blur handler's $('bibleCard')), though every test had passed. Here the page "goes" as it did there.
+  it('nothing of the marks runs after its editor is destroyed: the blur\'s wait is cleared with it, and a second blur re-arms the wait rather than adding one', async () => {
+    const lantern = fixtures('real').find((f) => f.name === 'real/lantern-coast-book-one')!;
+    const { y } = onDesk(lantern.book);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const byId = vi.spyOn(document, 'getElementById');
+    try {
+      const ed = await mountOn(y, sectionKeys(y)[1]!);
+      const before = vi.getTimerCount();
+      ed.view.dom.dispatchEvent(new FocusEvent('blur'));
+      expect(vi.getTimerCount()).toBe(before + 1);
+      ed.view.dom.dispatchEvent(new FocusEvent('blur'));
+      expect(vi.getTimerCount()).toBe(before + 1);
+      ed.destroy();
+      byId.mockImplementation(() => {
+        throw new ReferenceError('document is not defined');
+      });
+      expect(() => vi.advanceTimersByTime(1000)).not.toThrow();
+    } finally {
+      byId.mockRestore();
+      vi.useRealTimers();
+    }
   });
 });

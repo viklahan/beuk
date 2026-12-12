@@ -33,7 +33,7 @@ const GROUP_KEY = { front: 'side.groupFront', body: 'side.groupBody', back: 'sid
 
 export type RowTools = (row: OutlineRow) => ReactNode;
 
-export function Outline({ tools, structure }: { tools?: RowTools; structure?: StructureUi }) {
+export function Outline({ tools, structure, removed }: { tools?: RowTools; structure?: StructureUi; removed?: ReactNode }) {
   const { t, lang } = useLocale();
   const bk = useBook();
   const stats = useStats();
@@ -148,6 +148,8 @@ export function Outline({ tools, structure }: { tools?: RowTools; structure?: St
           </Fragment>
         );
       })}
+      {/* Batch 1: Recently removed (chapters/ChapterOps.tsx), the fourth group, only while it holds something */}
+      {removed}
     </div>
   );
 }

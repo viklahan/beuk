@@ -1,0 +1,378 @@
+{
+  "language": "zh-Hant",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "清婉",
+        "transliteration": "Qingwan",
+        "meaning": "clear and gentle"
+      },
+      {
+        "display": "若水",
+        "transliteration": "Ruoshui",
+        "meaning": "like calm water"
+      },
+      {
+        "display": "明珠",
+        "transliteration": "Mingzhu",
+        "meaning": "bright pearl"
+      },
+      {
+        "display": "靜安",
+        "transliteration": "Jing'an",
+        "meaning": "serene peace"
+      },
+      {
+        "display": "語桐",
+        "transliteration": "Yutong",
+        "meaning": "phoenix tree"
+      },
+      {
+        "display": "知微",
+        "transliteration": "Zhiwei",
+        "meaning": "discerning"
+      }
+    ],
+    "m": [
+      {
+        "display": "子昂",
+        "transliteration": "Zi'ang",
+        "meaning": "lofty spirit"
+      },
+      {
+        "display": "文博",
+        "transliteration": "Wenbo",
+        "meaning": "broadly learned"
+      },
+      {
+        "display": "景行",
+        "transliteration": "Jingxing",
+        "meaning": "bright conduct"
+      },
+      {
+        "display": "思遠",
+        "transliteration": "Siyuan",
+        "meaning": "far-seeing"
+      },
+      {
+        "display": "承澤",
+        "transliteration": "Chengze",
+        "meaning": "receiving grace"
+      },
+      {
+        "display": "明軒",
+        "transliteration": "Mingxuan",
+        "meaning": "bright pavilion"
+      }
+    ],
+    "n": [
+      {
+        "display": "清風",
+        "transliteration": "Qingfeng",
+        "meaning": "clear breeze"
+      },
+      {
+        "display": "安然",
+        "transliteration": "Anran",
+        "meaning": "tranquil"
+      },
+      {
+        "display": "星河",
+        "transliteration": "Xinghe",
+        "meaning": "river of stars"
+      },
+      {
+        "display": "嘉木",
+        "transliteration": "Jiamu",
+        "meaning": "fine timber"
+      },
+      {
+        "display": "晨光",
+        "transliteration": "Chenguang",
+        "meaning": "morning light"
+      },
+      {
+        "display": "知行",
+        "transliteration": "Zhixing",
+        "meaning": "thought and deed"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "林",
+      "transliteration": "Lin",
+      "meaning": "forest"
+    },
+    {
+      "display": "周",
+      "transliteration": "Zhou",
+      "meaning": "all-encompassing"
+    },
+    {
+      "display": "陳",
+      "transliteration": "Chen",
+      "meaning": "ancient state"
+    },
+    {
+      "display": "沈",
+      "transliteration": "Shen",
+      "meaning": "deep water"
+    },
+    {
+      "display": "顧",
+      "transliteration": "Gu",
+      "meaning": "watchful"
+    },
+    {
+      "display": "蘇",
+      "transliteration": "Su",
+      "meaning": "reviving herb"
+    }
+  ],
+  "places": [
+    {
+      "display": "白霧港",
+      "transliteration": "Baiwugang",
+      "meaning": "white mist harbor"
+    },
+    {
+      "display": "石橋鎮",
+      "transliteration": "Shiqiaozhen",
+      "meaning": "stone bridge town"
+    },
+    {
+      "display": "靜海灣",
+      "transliteration": "Jinghaiwan",
+      "meaning": "quiet bay"
+    },
+    {
+      "display": "澄湖",
+      "transliteration": "Chenghu",
+      "meaning": "clear lake"
+    },
+    {
+      "display": "松岬",
+      "transliteration": "Songjia",
+      "meaning": "pine headland"
+    },
+    {
+      "display": "古渡口",
+      "transliteration": "Gudukou",
+      "meaning": "old ferry crossing"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "沒有哪座碼頭會忘記曾在風雪裡停靠的船。",
+      "attributedTo": "沈承澤《白霧港日誌》"
+    },
+    {
+      "text": "江面起霧時，燈塔與提燈並無二致。",
+      "attributedTo": "顧清婉《靜海書簡》"
+    },
+    {
+      "text": "關冊只記木箱的分量，從不記箱中的心事。",
+      "attributedTo": "周文博《渡口帳錄》"
+    },
+    {
+      "text": "留在抽屜裡的信，往往比寄出的更沉。",
+      "attributedTo": "蘇知微《冬日手記》"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "機關",
+            "value": "港務海關署, {place}"
+          },
+          {
+            "label": "文號",
+            "value": "{ref}"
+          },
+          {
+            "label": "日期",
+            "value": "{date}"
+          },
+          {
+            "label": "發文人",
+            "value": "{person}"
+          },
+          {
+            "label": "事由",
+            "value": "泊位許可及貨載清單"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "機關",
+            "value": "郵政電報總局, {place}"
+          },
+          {
+            "label": "文號",
+            "value": "{ref}"
+          },
+          {
+            "label": "日期",
+            "value": "{date}"
+          },
+          {
+            "label": "發文人",
+            "value": "{person}"
+          },
+          {
+            "label": "事由",
+            "value": "季度航運報告"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "電報局",
+            "value": "{place}"
+          },
+          {
+            "label": "日期",
+            "value": "{date}"
+          },
+          {
+            "label": "收電人",
+            "value": "{person}"
+          },
+          {
+            "label": "電文",
+            "value": "因大霧班船延誤 止 請在北碼頭候船 止"
+          },
+          {
+            "label": "文號",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "電報局",
+            "value": "{place}"
+          },
+          {
+            "label": "日期",
+            "value": "{date}"
+          },
+          {
+            "label": "收電人",
+            "value": "{person}"
+          },
+          {
+            "label": "電文",
+            "value": "文書已完好收妥 止 請覆核啟程日期 止"
+          },
+          {
+            "label": "文號",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "運單號",
+            "value": "{ref}"
+          },
+          {
+            "label": "起運地",
+            "value": "{place}"
+          },
+          {
+            "label": "收貨人",
+            "value": "{person}"
+          },
+          {
+            "label": "貨物",
+            "value": "測繪儀器與海圖十箱"
+          },
+          {
+            "label": "日期",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "運單號",
+            "value": "{ref}"
+          },
+          {
+            "label": "起運地",
+            "value": "{place}"
+          },
+          {
+            "label": "收貨人",
+            "value": "{person}"
+          },
+          {
+            "label": "貨物",
+            "value": "帆布六捆"
+          },
+          {
+            "label": "日期",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "簽發機關",
+            "value": "海關驗訖章 — {place}"
+          },
+          {
+            "label": "日期",
+            "value": "{date}"
+          },
+          {
+            "label": "經辦人",
+            "value": "{person}"
+          },
+          {
+            "label": "文號",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "簽發機關",
+            "value": "市政檔案室 — {place}"
+          },
+          {
+            "label": "日期",
+            "value": "{date}"
+          },
+          {
+            "label": "經辦人",
+            "value": "{person}"
+          },
+          {
+            "label": "文號",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

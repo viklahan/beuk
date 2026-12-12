@@ -29,12 +29,12 @@ export const EXPORT_GROUPS: readonly GroupDef[] = [
   { id: 'ebook', title: 'expg.ebook', sub: 'expg.ebookSub', icon: 'book-down',
     claims: ['[data-i18n="exp.epubH"]', '#platformGrid', '#platformDetail', '#exportTree', '#platformCheck', '#btnBuildEpub', '#btnValidate', '#btnA11y'] },
   { id: 'print', title: 'expg.print', sub: 'expg.printSub', icon: 'printer', claims: ['#btnPreflight', '#btnOpenPrintView'] },
-  { id: 'files', title: 'expg.files', sub: 'expg.filesSub', icon: 'file-text', claims: ['#btnDownloadMd', '#btnDownloadHtml', '#btnDownloadDocx', '#btnMsOpen'] },
+  { id: 'files', title: 'expg.files', sub: 'expg.filesSub', icon: 'file-text', claims: ['#btnDownloadMd', '#btnDownloadHtml', '#btnDownloadDocx', '#btnMsOpen', '#outlineExportSec'] },
   { id: 'audio', title: 'expg.audio', sub: 'expg.audioSub', icon: 'headphones', claims: ['#btnAcxOpen'] },
   { id: 'boxset', title: 'expg.boxset', sub: 'expg.boxsetSub', icon: 'library-big', claims: ['#btnBuildBoxSet'] },
   // #betaSec: the share section 1.0's cloud module injects after the archive (betaInjectDom); #arcSec: 2.0's ARC panel's
-  // section (src/arc/ArcPanel.tsx), which src/export/ExportModal.tsx appends to the modal after it (ARC slice 1)
-  { id: 'archive', title: 'expg.archive', sub: 'expg.archiveSub', icon: 'archive', claims: ['#archiveSec', '#betaSec', '#arcSec'] },
+  // section (src/arc/ArcPanel.tsx); #projectArchiveSec: local full-project .zip archive (src/export/projectArchive.ts)
+  { id: 'archive', title: 'expg.archive', sub: 'expg.archiveSub', icon: 'archive', claims: ['#archiveSec', '#betaSec', '#arcSec', '#projectArchiveSec'] },
 ];
 /** The parts that stay outside the groups, always in view: the title, its line, Store-ready, Close. */
 export const EXPORT_FIXED: readonly string[] = ['#expH', '[data-i18n="exp.sub"]', '#btnStoreReady', '#btnCloseExport'];

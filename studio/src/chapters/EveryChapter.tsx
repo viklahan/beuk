@@ -10,7 +10,7 @@ import { sectionKey } from '../pictures/pictures';
 import { Dialog } from '../shell/Dialog';
 import { Icon } from '../shell/Icon';
 import { useDismissToasts, useToast } from '../shell/Toasts';
-import { applyToEvery, countWords, ctxOf, planFor, ROWS, undoEvery, type Applied, type RowId, type RowPlan, type Said } from './everych';
+import { applyToEvery, countWords, ctxOf, planFor, removalPlan, removeFromEvery, ROWS, undoEvery, type Applied, type RowId, type RowPlan, type Said } from './everych';
 
 /* "Use on every chapter…" (2026-11-24): the button at the end of a chapter's settings (after the art rows,
    src/editor/EditorMeta.tsx) and its dialog. What is copied, to which chapters, and how it is undone is
@@ -26,7 +26,14 @@ import { applyToEvery, countWords, ctxOf, planFor, ROWS, undoEvery, type Applied
      goes back to the button that opened the dialog (the dialog stack's own rule);
    - afterwards a message says what changed, with exact counts, and carries Undo for as long as 1.0's own Undo
      messages stay (CHOP_TOAST_MS). A whole other book arriving takes that message down;
-   - if the write fails (History could not be packed), the message says so with the error: nothing was changed. */
+   - if the write fails (History could not be packed), the message says so with the error: nothing was changed.
+
+   "Remove from every chapter…" (2026-12-01) stands beside it and opens its own dialog: one setting chosen (a radio
+   row each for the backdrop, the drop cap and the lead-in, none chosen when it opens), each described by how many
+   chapters have it now; a setting no chapter has cannot be chosen, and says so. Choosing one shows the question,
+   "Remove the backdrop from every chapter?", with the count and what happens to a chapter's own different value.
+   The button is disabled, with the reason as its tooltip, while no chapter has any of the three. The write, the
+   message, its Undo and a failure are the copy's, above. */
 
 const TAG = 'everych';
 const SEP = ' · ';
@@ -40,6 +47,8 @@ export function EveryChapter({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<un
   const [c, setC] = useState<Closure | null>(closureIfLoaded());
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<readonly RowId[]>([]);
+  const [rmOpen, setRmOpen] = useState(false);
+  const [rmPicked, setRmPicked] = useState<RowId | null>(null);
   // R35c: it writes every other chapter: disabled, with the reason, while a chapter's text has not arrived in this tab
   const all = useAllArrived(ydoc);
   const waitReason = all ? null : arrivingRefusal(ydoc, t);
@@ -55,9 +64,10 @@ export function EveryChapter({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<un
       pending = null;
     }
   }, [ydoc, dismiss]);
-  // the counts are the book's as it stands: any section's own keys, or the library, changing redraws them
+  // the counts are the book's as it stands: any section's own keys, or the library, changing redraws them. The
+  // removal button's state is such a count, so this listens while the settings are shown (a section's own keys
+  // only: typing in a chapter's text does not reach it, observeSections)
   useEffect(() => {
-    if (!open) return;
     const on = () => bump((n) => n + 1);
     // (an element added to images is a nested change: observeMetaKeys)
     const offMeta = observeMetaKeys(ydoc, (keys) => {
@@ -68,7 +78,7 @@ export function EveryChapter({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<un
       offMeta();
       off();
     };
-  }, [open, ydoc]);
+  }, [ydoc]);
 
   if (!c) return null; // as the art rows above it: they wait for 1.0's own code too
   const id = sectionKey(section, 'id');
@@ -121,6 +131,47 @@ export function EveryChapter({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<un
     toast(t('everych.done', { list: list.join(SEP) }), 'ListChecks', { label: t('chop.undo'), ms: c.api.CHOP_TOAST_MS, onClick: () => undo(rec), tag: TAG });
   };
 
+  const rmShow = (on: boolean) => {
+    setRmPicked(null);
+    setRmOpen(on);
+  };
+  const rmPlan = removalPlan(ydoc, ctxOf(c, ydoc));
+  const rmAny = rmPlan.rows.some((r) => r.has > 0);
+  /** Why the removal cannot be opened now, or null: a chapter's text still arriving, or no chapter having any of it. */
+  const rmWhy = waitReason ?? (rmAny ? null : t('everych.rmNoneAll'));
+  const rmChosen = rmPlan.rows.find((r) => r.id === rmPicked && r.has > 0) ?? null;
+  const remove = () => {
+    const why = arrivingRefusal(ydoc, t);
+    if (why) {
+      rmShow(false);
+      toast(why, 'Info');
+      return;
+    }
+    if (!rmChosen) return;
+    settleActiveEditor(); // as the copy: the open chapter's pending normalisation first
+    let rec: Applied | null;
+    try {
+      rec = removeFromEvery(c, ydoc, rmChosen.id);
+    } catch (e) {
+      rmShow(false);
+      toast(t('everych.rmFailed', { error: e instanceof Error && e.message ? e.message : String(e) }), 'TriangleAlert');
+      return;
+    }
+    rmShow(false);
+    if (!rec) return;
+    if (!rec.changes.length) {
+      toast(t('everych.rmNothing'), 'Info');
+      return;
+    }
+    dismiss(TAG);
+    pending = rec;
+    toast(t('everych.rmDone', { setting: t(rowOf(rmChosen.id).label), n: rec.counts[rmChosen.id] }), 'Eraser', { label: t('chop.undo'), ms: c.api.CHOP_TOAST_MS, onClick: () => undo(rec), tag: TAG });
+  };
+  const rmAsk = (r: (typeof rmPlan.rows)[number]): string => {
+    const ask = rowOf(r.id).removal!.ask;
+    return t(ask, { n: r.has, total: r.reach }) + (r.spared > 0 ? ' ' + t('everych.rmPoems') : '');
+  };
+
   const plan = open ? planFor(ydoc, sourceId, ctxOf(c, ydoc)) : null;
   const offered = plan ? plan.rows.map((r) => r.id) : [];
   const ticked = picked.filter((x) => offered.includes(x));
@@ -137,7 +188,75 @@ export function EveryChapter({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<un
           <Icon name="ListChecks" />
           {t('everych.open')}
         </button>
+        <button
+          className="tb-btn"
+          id="btnEveryChRemove"
+          type="button"
+          aria-haspopup="dialog"
+          // aria-disabled, not disabled: the button stays in the Tab order so its reason (the tooltip, shown on hover
+          // and on keyboard focus) can be reached, as the chapter menu's and the toolbar's refused items are
+          aria-disabled={rmWhy ? 'true' : undefined}
+          title={rmWhy ?? undefined}
+          onClick={() => {
+            if (!rmWhy) rmShow(true);
+          }}
+        >
+          <Icon name="Eraser" />
+          {t('everych.rmOpen')}
+        </button>
       </div>
+      <Dialog open={rmOpen} onClose={() => rmShow(false)} id="modalEveryChRemove" z={70} labelledBy="everyChRmH" describedBy="everyChRmScope" modalStyle={{ maxWidth: 560 }}>
+        <h2>
+          <Icon name="Eraser" />
+          <span id="everyChRmH">{t('everych.rmApply')}</span>
+        </h2>
+        <p className="m-sub" id="everyChRmScope">
+          {t('everych.rmScope')}
+        </p>
+        <ul className="everych-rows" role="radiogroup" aria-label={t('everych.rmPick')}>
+          {rmPlan.rows.map((r) => (
+            <li className="everych-row" key={r.id} data-row={r.id} data-has={r.has} data-reach={r.reach}>
+              <input
+                type="radio"
+                name="everyChRm"
+                id={'everyChRm-' + r.id}
+                aria-describedby={'everyChRmD-' + r.id}
+                disabled={r.has === 0}
+                checked={rmPicked === r.id && r.has > 0}
+                onChange={() => setRmPicked(r.id)}
+              />
+              <div className="everych-txt">
+                <label htmlFor={'everyChRm-' + r.id}>{t(rowOf(r.id).label)}</label>
+                <div className="everych-desc" id={'everyChRmD-' + r.id}>
+                  {r.has === 0 ? (
+                    <span className="everych-count">{t('everych.rmNone')}</span>
+                  ) : (
+                    <>
+                      <span className="everych-count">{t('everych.rmCount', { n: r.has, total: r.reach })}</span>
+                      {r.spared > 0 ? <span className="everych-pair">{t('everych.rmPoems')}</span> : null}
+                    </>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+        {/* the question: in the page from the start (empty) so a screen reader hears it when a setting is chosen */}
+        <p className="everych-ask" id="everyChRmAsk" aria-live="polite">
+          {rmChosen ? rmAsk(rmChosen) : ''}
+        </p>
+        <p className="everych-warn" id="everyChRmWarn">
+          {t('everych.rmWarn')} {t('everych.back', { snap: t('history.auto.chapterop') })}
+        </p>
+        <div className="modal-actions">
+          <button className="tb-btn" id="btnEveryChRmCancel" type="button" onClick={() => rmShow(false)}>
+            {t('set.cancel')}
+          </button>
+          <button className="tb-btn primary" id="btnEveryChRmApply" type="button" disabled={!rmChosen} onClick={remove}>
+            {t('everych.rmApply')}
+          </button>
+        </div>
+      </Dialog>
       <Dialog open={open} onClose={() => show(false)} id="modalEveryChapter" z={70} labelledBy="everyChH" describedBy="everyChScope" modalStyle={{ maxWidth: 560 }}>
         <h2>
           <Icon name="ListChecks" />

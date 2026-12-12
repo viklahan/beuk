@@ -57,10 +57,12 @@ export const EXTRA_ROOTS = [
   'halfTitleLine1', 'halfTitleLine2', 'tocHeadingOf',
   'chopSplitPlan', 'chopMergePlan', 'chopMergeWhy', 'chopNumberStyle', 'chopStyleFits', 'chopName', 'chopSig', 'chopCanDelete', 'chopCanDuplicate',
   'chopCanSplitKind', 'chopGenerated', 'chopChapters', 'chopNumbers', 'chopClone', 'normalizeScenes', 'CHOP_TOAST_MS',
+  // Batch 1 (2026-12-08): Recently removed, 1.0's own entry rules (serializeBook packs the list through them)
+  'rmEntryOk', 'rmNormalize', 'rmPack',
   'SAMPLE_IMAGE_FILES', 'SAMPLE_COVER_FILE', 'SAMPLE_WORDS', 'SAMPLE_BOOK_ID', 'LEGACY_SAMPLE_BOOK_ID', 'isSampleBookId',
   'SAMPLE_DRAFT_EDITS', 'SAMPLE_DRAFT_SNAP_ID', 'histCounted',
   // wave 1c, task 4: the arrival sweep of old sample copies (1.0's sampleSweepPreRename / sampleSweepStaleCover)
-  'sampleIsPreRenameCopy', 'sampleCoverIsStale', 'sampleHasOldAuthor', 'sampleRenameAuthor', 'SAMPLE_COVER_STALE', 'SAMPLE_OLD_AUTHOR', 'SAMPLE_AUTHOR',
+  'sampleIsPreRenameCopy', 'sampleCoverIsStale', 'sampleCoverFrontUpdate', 'sampleHasOldAuthor', 'sampleRenameAuthor', 'SAMPLE_COVER_STALE', 'SAMPLE_OLD_AUTHOR', 'SAMPLE_AUTHOR',
   'SAMPLE_PRE_RENAME_ID', 'bookIdsOf', 'bookIdMigrated',
   // wave 1c, task 5: 1.0's device save names its pictures (BEUK:localpics): the read-only 1.0 import fills them back in
   'picSwap', 'picIsRef', 'PIC_REF',
@@ -80,6 +82,9 @@ export const EXTRA_ROOTS = [
   // footnote number and link address rules (A2, A3), the margin note's opener (A4) and Auto-Format (A13)
   'insertAtCursor', 'wrapSelection', 'redactSelection', 'applyList', 'applyContainer', 'applyBlockquote', 'applyAttribution',
   'nextFootnoteNumber', 'normalizeLinkUrl', 'MARGIN_OPEN_RE', 'isContainerMarkLine', 'beautifyText',
+  // BEUK:autoformatreport — beautifyText's own helpers, so Auto-Format's counts replay its steps with 1.0's tables
+  // (src/editor/autoformatCount.ts; already lifted for beautifyText, named here to reach them)
+  'holdRawContainers', 'holdContainerIndents', 'mdLinkRe',
   // wave 2b: pictures (A6-A8) — the marker text and its rules, the pickers' list, the scene break test, the stock search's
   // addresses and its result mapping, and the image library itself: the usage map, the unused list, removal and its
   // Undo, run on a state holding the book as book format (src/pictures/imagelib.ts)
@@ -104,8 +109,12 @@ export const EXTRA_ROOTS = [
   'OL_STATUSES', 'OL_TAG_COLOURS', 'OL_PREFS_KEY', 'OL_THREADS_MAX', 'OL_FIELDS_MAX', 'OL_FIELD_TYPES', 'olFieldValueOk', 'olCleanThread',
   'olTagKey', 'olCleanTag', 'olSectionFields', 'olNormalize', 'olBook', 'olBookSet', 'olBookPack', 'olTagOf', 'olUi', 'olFilterOn',
   'olMatches', 'olItems', 'olNumLabel', 'olName', 'olScenes', 'olStatusLabel', 'olKindBounds', 'olSavedMatches', 'olGridSecs', 'olGridEntries',
-  'olSetField', 'olAddTag', 'olRemoveTag', 'olDeleteTag', 'olSaveFilter', 'olAddThread', 'olRenameThread', 'olSetThreadNote', 'olDeleteThread',
+  'olSetField', 'olAddTag', 'olRemoveTag', 'olDeleteTag', 'olSaveFilter', 'olAddThread', 'olRenameThread', 'olUpdateThread', 'olSetThreadNote', 'olDeleteThread',
+  'OL_THREAD_SUMMARY_MAX', 'OL_THREAD_ENTRIES_MAX', 'olCleanThreadSummary', 'olCleanThreadEntries',
   'olAddField', 'olRenameField', 'olSetFieldOptions', 'olSetCustom', 'olDeleteField', 'olApplySaved',
+  // BEUK:scenecards — per-scene planning cards: normalization, editor break remap, scene splits and Outline / SceneBar edits
+  'SC_TITLE_MAX', 'normalizeSceneCard', 'normalizeSceneCards', 'remapSceneCards', 'olSceneSplits',
+  'olSetSceneCardField', 'olAddSceneCardTag', 'olRemoveSceneCardTag', 'olSetSceneCard', 'olDeleteSceneCard', 'olMoveSceneCard',
   // the Grid's Covenant columns: 1.0's uncached count (bibleMentions itself reads uiLangState for its cache key)
   'bibleMentionsCompute', 'bibleTypeLabel', 'castSecLabel', 'CAST_STEPS',
   // wave 3a (C2): goals, the streak, the writing log, the Road so far and just-write — 1.0's whole subsystem, its own
@@ -425,6 +434,9 @@ export const BROWSER_SUPPLIED = ['t', 'UI_STRINGS', 'getUiLang', 'deskState', 'd
   'renderArchiveList', 'cloudLoadArchive',
   // review of 5c (Minor 2): the page's crypto, its digest resuming in the export session (src/closure/index.ts)
   'crypto',
+  // import repair (2026-12-09): the opt-in repair of a styleless manuscript, a pure module of its own
+  // (src/import/repair-for-import.mjs, repairForImport, around manuscript-repair.mjs); 1.0's import reaches it behind a typeof guard (BEUK:importrepair)
+  'repairForImport',
   // wave 5d (F10): the store check's server half needs the book on the shelf (1.0's storeMakePrintJob → cloudEnsureLinked);
   // no shelf copy before wave 7, so the seam is 2.0's storeMakePrintJob, answering { needShelf: true } without a request
   // (src/print/print.ts shelfPrintJob, the same one 5b's print-ready panel uses); the three that would talk to the
@@ -494,7 +506,7 @@ export const PREVIEW_VARS = ['editorSyncedSectionId', 'editorTypedAt', 'pvFollow
  *  applyBookDoc state, corrected). 1.0's continuations in this code (the press bake's decodes, the interior view's
  *  font reload and resize, the pictures it warms first) therefore always run on the print's state. The main
  *  closure's renderPrintControls and runPrintPreflight (initExport calls them) are this module's. */
-export const PRINT_ROOTS = ['initPrint', 'initPrintView', 'renderPrintControls', 'openPrintView', 'buildPrintHtml', 'printFilename', 'preparePrintPress',
+export const PRINT_ROOTS = ['initPrint', 'initPrintView', 'renderPrintControls', 'openPrintView', 'buildPrintHtml', 'buildPrintHtmlForPress', 'printFilename', 'preparePrintPress',
   'printPressReport', 'trimSize', 'TRIM_SIZES', 'TRIM_GROUPS', 'printMargins', 'printPageEstimate', 'kdpGutterMin', 'printPictureBookOn', 'printBleedOn',
   'openPrintInteriorView', 'renderPrintView', 'pivRebuild', 'pivSyncChrome', 'buildPrintViewModel', 'piv', 'pivSpreadPages',
   'auditPrintInterior', 'runPrintPreflight', 'preflightJumpTo', 'printPlacements', 'imagePixelSize',
@@ -567,6 +579,10 @@ export const CLOUD_ROOTS = ['apiFetch', 'apiFetchReal', 'shelfPics', 'picPackFor
   // Copy/Close each reader's link, Close the open link; the readers' tokens kept on this device (beuk.betaReaderTokens.v1)
   'BETA_READER_TOKENS_KEY', 'BETA_READERS_MAX', 'betaReaderTokens', 'betaRememberReaderToken', 'betaNamed', 'betaRenderReaders', 'betaLoadReaders',
   'betaAddReader', 'betaCloseReader', 'betaCloseOpen', 'betaStampDate',
+  // the share's look (BEUK:share-look): the line under each active share (old, building, ready, or plain and why) and
+  // the light poll while one builds — lifted already through betaRenderSection and betaLoadShares; roots so 1.0's
+  // self-check beta.look-line.says-each-look runs verbatim on this module (studio/test/cloud-7b-selfchecks.test.ts)
+  'betaLookLine', 'betaLookShown', 'betaLookBuilding', 'betaLookMerge',
   // locked backups and the authorship record (task 3, BEUK:authorship): the save popover's Authorship record — the open
   // book's stamps and, from the beta list and readers above, the named readers of the linked shelf book's reading copies
   'authorshipRecordOpen', 'authorshipRecordClose',
@@ -605,7 +621,7 @@ export const CLOUD_SUPPLIED = ['t', 'UI_STRINGS', 'uiLangState', '$', 'icons', '
   'shelfBusyBegin', 'shelfBusyStep', 'shelfBusyEnd',
   // the calm confirm (2.0's useConfirm, 1.0's cloudConfirm), and the print file storeMakePrintJob uploads (print's module,
   // in the export session)
-  'cloudConfirm', 'buildPrintHtml', 'preparePrintPress', 'printFilename',
+  'cloudConfirm', 'buildPrintHtml', 'buildPrintHtmlForPress', 'preparePrintPress', 'printFilename', // BEUK:toclinks: the press file, link-free
   // the picture hash worker (1.0's page-relative assets/pichash.js, from /studio/)
   'Worker'];
 /** 1.0's top-level lets of the cloud module the studio reads or sets. */
@@ -1079,7 +1095,7 @@ export declare const CLOSURE_NAMES: string[];
 export declare const CLOSURE_ROOTS: string[];
 export declare const CLOSURE_SUPPLIED: string[];
 export declare const STUDIO_SHA: string;
-export type ClosureEnv = { state: unknown; toast: (msg: string, icon?: string) => void; samplePicsRequire: () => Promise<unknown>; JSZip: unknown; t: (key: string, params?: Record<string, unknown>) => string; UI_STRINGS: Record<string, Record<string, string>>; getUiLang: () => string; deskState: unknown; deskSignature: () => string; autoSnapshot: (kind: string) => unknown; local: { readonly editSeq: number }; noteBookEdited: () => void; imglibRefresh: () => void; cloud: { available: boolean; user: unknown }; renderSidebar: () => void; syncEditor: () => void; renderPreview: () => void; updateStats: () => void; selectSection: (id: string) => void; olRender: () => void; cloudHeartbeat: () => void; cloudConfirm: (o: Record<string, unknown>) => Promise<unknown>; icons: () => void; fmtDateIntl: (d: Date) => string; $: (id: string) => any; activeSection: () => unknown; setCenterTab: (tab: string) => void; closeUiLangMenu: () => void; apiFetch: (path: string, opts?: Record<string, unknown>) => unknown; net: { readonly online: boolean }; cloudDirty: boolean; uiLangState: unknown; openBible: (id?: string) => void; olOnStructure: () => void; bibleDeskRender: (force?: boolean) => void; bibleDeskSchedule: () => void; bibleCardHide: () => void; bibleOffsetY: (area: unknown, offset: number) => number; refreshImagePickers: () => void; FileReader: unknown; samplePicsHold: (retry: () => unknown) => boolean; serializeBook: () => Record<string, unknown>; downloadBlob: (blob: Blob, name: string) => void; fetch: typeof fetch; openAuth: () => void; openSettings: () => void; setMobilePane: (pane: string) => void; runPrintPreflight: () => void; renderPrintControls: () => void; renderArchiveList: () => void; cloudLoadArchive: () => unknown; crypto: unknown; storeMakePrintJob: (o?: unknown) => Promise<unknown>; storeUpload: (...a: unknown[]) => Promise<unknown>; storeCreateJob: (...a: unknown[]) => Promise<unknown>; storeRefreshJobs: (out: unknown) => Promise<boolean>; applyBookDoc: (doc: unknown, opts?: unknown) => boolean; restoreSnapshot: (id: string) => boolean; applySampleBookSync: () => void; deskIsUntouchedSample: () => boolean; renderSampleButton: () => void; refreshLangHint: () => void; renderShelfList: () => void; shelfGetBook: (id: string, hydrate: boolean) => Promise<unknown>; cloudLoadShelf: () => unknown; authorshipDeskBook: () => Record<string, unknown> | null; Worker: unknown };
+export type ClosureEnv = { state: unknown; toast: (msg: string, icon?: string) => void; samplePicsRequire: () => Promise<unknown>; JSZip: unknown; repairForImport: (text: string, options?: Record<string, unknown>) => unknown; t: (key: string, params?: Record<string, unknown>) => string; UI_STRINGS: Record<string, Record<string, string>>; getUiLang: () => string; deskState: unknown; deskSignature: () => string; autoSnapshot: (kind: string) => unknown; local: { readonly editSeq: number }; noteBookEdited: () => void; imglibRefresh: () => void; cloud: { available: boolean; user: unknown }; renderSidebar: () => void; syncEditor: () => void; renderPreview: () => void; updateStats: () => void; selectSection: (id: string) => void; olRender: () => void; cloudHeartbeat: () => void; cloudConfirm: (o: Record<string, unknown>) => Promise<unknown>; icons: () => void; fmtDateIntl: (d: Date) => string; $: (id: string) => any; activeSection: () => unknown; setCenterTab: (tab: string) => void; closeUiLangMenu: () => void; apiFetch: (path: string, opts?: Record<string, unknown>) => unknown; net: { readonly online: boolean }; cloudDirty: boolean; uiLangState: unknown; openBible: (id?: string) => void; olOnStructure: () => void; bibleDeskRender: (force?: boolean) => void; bibleDeskSchedule: () => void; bibleCardHide: () => void; bibleOffsetY: (area: unknown, offset: number) => number; refreshImagePickers: () => void; FileReader: unknown; samplePicsHold: (retry: () => unknown) => boolean; serializeBook: () => Record<string, unknown>; downloadBlob: (blob: Blob, name: string) => void; fetch: typeof fetch; openAuth: () => void; openSettings: () => void; setMobilePane: (pane: string) => void; runPrintPreflight: () => void; renderPrintControls: () => void; renderArchiveList: () => void; cloudLoadArchive: () => unknown; crypto: unknown; storeMakePrintJob: (o?: unknown) => Promise<unknown>; storeUpload: (...a: unknown[]) => Promise<unknown>; storeCreateJob: (...a: unknown[]) => Promise<unknown>; storeRefreshJobs: (out: unknown) => Promise<boolean>; applyBookDoc: (doc: unknown, opts?: unknown) => boolean; restoreSnapshot: (id: string) => boolean; applySampleBookSync: () => void; deskIsUntouchedSample: () => boolean; renderSampleButton: () => void; refreshLangHint: () => void; renderShelfList: () => void; shelfGetBook: (id: string, hydrate: boolean) => Promise<unknown>; cloudLoadShelf: () => unknown; authorshipDeskBook: () => Record<string, unknown> | null; Worker: unknown };
 export declare function createClosure(env: ClosureEnv): { api: Record<string, (...args: any[]) => any> & Record<string, any>; vars: Record<string, any>; share: Record<string, unknown>; setState(s: unknown): void; getState(): any; arrive(s: unknown): any };
 `;
 

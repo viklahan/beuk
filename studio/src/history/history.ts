@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import { insertSectionsAt, removeSection, sectionKeys } from '@book/editor/index.js';
+import { getMetaValue, insertSectionsAt, removeSection, sectionKeys, setMetaValue } from '@book/editor/index.js';
 import { TOP_LEVEL_KEYS } from '@book/schema.js';
 import { bookState, stateFromBook, type Closure, type HistoryEntry, type SnapDoc, type State } from '../closure/index';
 import { setMetaMany } from '../book/hooks';
@@ -221,6 +221,10 @@ export function restoreSection(c: Closure, ydoc: Y.Doc, snapId: string, secId: s
   if (sIdx < 0) return null;
   if (!c.api.isEmptyDesk() && !untouchedSample) takeSnapshot(c, L, '', 'restore'); // 1.0's autoSnapshot("restore")
   const restored = c.api.normalizeSection(clone(snap.doc.sections[sIdx]));
+  // the writer's notes on the chapter come back with it: 1.0's normalizeSection keeps only 1.0's keys, and dropped the
+  // chapter's comments and suggestions (found 2026-12-11, re-check 3); restoreDoc and backups keep them
+  const snapSec = snap.doc.sections[sIdx] as Rec;
+  for (const f of ['comments', 'revisions'] as const) if (Array.isArray(snapSec[f]) && (snapSec[f] as unknown[]).length) (restored as Rec)[f] = clone(snapSec[f]);
   const now = L.state.sections;
   const cur = now.findIndex((s) => s.id === secId);
   let at = cur;
@@ -252,6 +256,9 @@ export function restoreSection(c: Closure, ydoc: Y.Doc, snapId: string, secId: s
     // the restored section replaces its namesake whole (1.0's restore: the snapshot's section, its keys as 1.0 lays them)
     if (cur >= 0) removeSection(ydoc, keys[cur]!);
     insertSectionsAt(ydoc, at, [restored]);
+    // Recently removed (1.0's rmReconcile): a section back in the book leaves the list (a keyed list: this entry only)
+    const rm = getMetaValue(ydoc, 'removed');
+    if (Array.isArray(rm) && rm.some((e) => isRec(e) && e.id === secId)) setMetaValue(ydoc, 'removed', rm.filter((e) => !(isRec(e) && e.id === secId)));
   });
   return at;
 }

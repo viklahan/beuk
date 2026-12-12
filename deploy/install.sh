@@ -188,6 +188,8 @@ PREV_STAMP="$(get_env BUILD_STAMP)"
 if git -C "${REPO_ROOT}" rev-parse --short HEAD >/dev/null 2>&1; then
   SHA="$(git -C "${REPO_ROOT}" rev-parse --short HEAD)"
   set_env GIT_SHA "${SHA}"
+  # the commit's date (YYYY-MM-DD): with GIT_SHA, a build arg the studio prints in its side strip
+  set_env GIT_DATE "$(git -C "${REPO_ROOT}" log -1 --format=%cs)"
   set_env BUILD_STAMP "${SHA}"
 else
   STAMP="$(date -u +%Y%m%dT%H%M%SZ)"

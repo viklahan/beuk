@@ -1,0 +1,147 @@
+{
+  "feature": "zen",
+  "strings": {
+    "en": {
+      "zen.title": "Zen",
+      "zen.sound": "Ambient sound"
+    },
+    "es": {
+      "zen.title": "Zen",
+      "zen.sound": "Sonido ambiente"
+    },
+    "fr": {
+      "zen.title": "Zen",
+      "zen.sound": "Son d'ambiance"
+    },
+    "de": {
+      "zen.title": "Zen",
+      "zen.sound": "Umgebungsklang"
+    },
+    "it": {
+      "zen.title": "Zen",
+      "zen.sound": "Suono ambientale"
+    },
+    "pt": {
+      "zen.title": "Zen",
+      "zen.sound": "Som ambiente"
+    },
+    "nl": {
+      "zen.title": "Zen",
+      "zen.sound": "Omgevingsgeluid"
+    },
+    "pl": {
+      "zen.title": "Zen",
+      "zen.sound": "Dźwięk otoczenia"
+    },
+    "ru": {
+      "zen.title": "Дзен",
+      "zen.sound": "Фоновый звук"
+    },
+    "tr": {
+      "zen.title": "Zen",
+      "zen.sound": "Ortam sesi"
+    },
+    "ar": {
+      "zen.title": "زن",
+      "zen.sound": "صوت محيطي"
+    },
+    "hi": {
+      "zen.title": "ज़ेन",
+      "zen.sound": "माहौल की आवाज़"
+    },
+    "mr": {
+      "zen.title": "झेन",
+      "zen.sound": "पार्श्वध्वनी"
+    },
+    "ja": {
+      "zen.title": "禅",
+      "zen.sound": "環境音"
+    },
+    "zh-Hans": {
+      "zen.title": "禅",
+      "zen.sound": "环境音"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 169,
+        "kind": "assign",
+        "lang": "en",
+        "object": {"inline": true, "lines": [["zen.title", "zen.sound"]], "tail": " "}
+      },
+      {
+        "seq": 170,
+        "kind": "assign",
+        "lang": "es",
+        "object": {"inline": true, "lines": [["zen.title", "zen.sound"]], "tail": " "}
+      },
+      {
+        "seq": 171,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {"inline": true, "lines": [["zen.title", "zen.sound"]], "tail": " "}
+      },
+      {
+        "seq": 172,
+        "kind": "assign",
+        "lang": "de",
+        "object": {"inline": true, "lines": [["zen.title", "zen.sound"]], "tail": " "}
+      },
+      {
+        "seq": 173,
+        "kind": "assign",
+        "lang": "it",
+        "object": {"inline": true, "lines": [["zen.title", "zen.sound"]], "tail": " "}
+      },
+      {
+        "seq": 174,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {"inline": true, "lines": [["zen.title", "zen.sound"]], "tail": " "}
+      },
+      {
+        "seq": 175,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {"inline": true, "lines": [["zen.title", "zen.sound"]], "tail": " "}
+      },
+      {
+        "seq": 176,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {"inline": true, "lines": [["zen.title", "zen.sound"]], "tail": " "}
+      },
+      {
+        "seq": 177,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {"inline": true, "lines": [["zen.title", "zen.sound"]], "tail": " "}
+      },
+      {
+        "seq": 178,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {"inline": true, "lines": [["zen.title", "zen.sound"]], "tail": " "}
+      },
+      {
+        "seq": 179,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {"inline": true, "lines": [["zen.title", "zen.sound"]], "tail": " "}
+      },
+      {
+        "seq": 180,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {"inline": true, "lines": [["zen.title", "zen.sound"]], "tail": " "}
+      },
+      {
+        "seq": 181,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {"inline": true, "lines": [["zen.title", "zen.sound"]], "tail": " "}
+      }
+    ]
+  }
+}

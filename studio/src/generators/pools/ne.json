@@ -1,0 +1,378 @@
+{
+  "language": "ne",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "सुनिता",
+        "transliteration": "Sunita",
+        "meaning": "well-guided"
+      },
+      {
+        "display": "सरिता",
+        "transliteration": "Sarita",
+        "meaning": "flowing river"
+      },
+      {
+        "display": "अनिता",
+        "transliteration": "Anita",
+        "meaning": "graceful"
+      },
+      {
+        "display": "कविता",
+        "transliteration": "Kavita",
+        "meaning": "poem"
+      },
+      {
+        "display": "पवित्रा",
+        "transliteration": "Pavitra",
+        "meaning": "pure"
+      },
+      {
+        "display": "शान्ति",
+        "transliteration": "Shanti",
+        "meaning": "peace"
+      }
+    ],
+    "m": [
+      {
+        "display": "बिक्रम",
+        "transliteration": "Bikram",
+        "meaning": "valour"
+      },
+      {
+        "display": "सुमन",
+        "transliteration": "Suman",
+        "meaning": "good-hearted"
+      },
+      {
+        "display": "राजन",
+        "transliteration": "Rajan",
+        "meaning": "noble"
+      },
+      {
+        "display": "दीपक",
+        "transliteration": "Dipak",
+        "meaning": "lamp"
+      },
+      {
+        "display": "नवीन",
+        "transliteration": "Navin",
+        "meaning": "new"
+      },
+      {
+        "display": "प्रदीप",
+        "transliteration": "Pradip",
+        "meaning": "lantern"
+      }
+    ],
+    "n": [
+      {
+        "display": "किरण",
+        "transliteration": "Kiran",
+        "meaning": "sunbeam"
+      },
+      {
+        "display": "सुमन",
+        "transliteration": "Suman",
+        "meaning": "blossom"
+      },
+      {
+        "display": "कमल",
+        "transliteration": "Kamal",
+        "meaning": "lotus"
+      },
+      {
+        "display": "हिमाल",
+        "transliteration": "Himal",
+        "meaning": "snow peak"
+      },
+      {
+        "display": "सागर",
+        "transliteration": "Sagar",
+        "meaning": "ocean"
+      },
+      {
+        "display": "शशि",
+        "transliteration": "Shashi",
+        "meaning": "moon"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "अधिकारी",
+      "transliteration": "Adhikari",
+      "meaning": "officer"
+    },
+    {
+      "display": "थापा",
+      "transliteration": "Thapa",
+      "meaning": "steward"
+    },
+    {
+      "display": "गुरुङ",
+      "transliteration": "Gurung",
+      "meaning": "highland kin"
+    },
+    {
+      "display": "श्रेष्ठ",
+      "transliteration": "Shrestha",
+      "meaning": "distinguished"
+    },
+    {
+      "display": "बस्नेत",
+      "transliteration": "Basnet",
+      "meaning": "settler"
+    },
+    {
+      "display": "पौडेल",
+      "transliteration": "Poudel",
+      "meaning": "scholar"
+    }
+  ],
+  "places": [
+    {
+      "display": "हिमभञ्ज्याङ",
+      "transliteration": "Himbhanjyang",
+      "meaning": "snowy pass"
+    },
+    {
+      "display": "ढुङ्गेसाँघु",
+      "transliteration": "Dhungesanghu",
+      "meaning": "stone bridge"
+    },
+    {
+      "display": "शान्तताल",
+      "transliteration": "Shantatal",
+      "meaning": "calm lake"
+    },
+    {
+      "display": "कुहिरोगाउँ",
+      "transliteration": "Kuhirogaun",
+      "meaning": "misty village"
+    },
+    {
+      "display": "चिसोपानी",
+      "transliteration": "Chisopani",
+      "meaning": "cold spring"
+    },
+    {
+      "display": "उज्यालो बस्ती",
+      "transliteration": "Ujyalo Basti",
+      "meaning": "bright settlement"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "कुनै पनि भञ्ज्याङले हुरीमा ओत लागेको यात्री बिर्सँदैन।",
+      "attributedTo": "हरिभक्त अधिकारी, बाटोको टिपोट"
+    },
+    {
+      "text": "कुहिरोमा टाढाको दियो र हातको टुकी एउटै देखिन्छ।",
+      "attributedTo": "सावित्री श्रेष्ठ, चिसोपानीका चिठी"
+    },
+    {
+      "text": "भन्सारको ढड्डामा भारीको तौल लेखिन्छ, कथा होइन।",
+      "attributedTo": "बलराम थापा, पुरानो अभिलेख"
+    },
+    {
+      "text": "नपठाइएको चिठी पठाइएकोभन्दा गह्रौँ हुन्छ।",
+      "attributedTo": "गङ्गा पौडेल, डायरीका पाना"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "कार्यालय",
+            "value": "भन्सार तथा मार्ग कार्यालय, {place}"
+          },
+          {
+            "label": "चलानी नं.",
+            "value": "{ref}"
+          },
+          {
+            "label": "मिति",
+            "value": "{date}"
+          },
+          {
+            "label": "प्रेषक",
+            "value": "{person}"
+          },
+          {
+            "label": "विषय",
+            "value": "सामान जाँचपास तथा सूची"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "कार्यालय",
+            "value": "हुलाक र तार अड्डा, {place}"
+          },
+          {
+            "label": "चलानी नं.",
+            "value": "{ref}"
+          },
+          {
+            "label": "मिति",
+            "value": "{date}"
+          },
+          {
+            "label": "प्रेषक",
+            "value": "{person}"
+          },
+          {
+            "label": "विषय",
+            "value": "त्रैमासिक ढुवानी विवरण"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "तार घर",
+            "value": "{place}"
+          },
+          {
+            "label": "मिति",
+            "value": "{date}"
+          },
+          {
+            "label": "प्रापक",
+            "value": "{person}"
+          },
+          {
+            "label": "सन्देश",
+            "value": "कुहिरोले बाटो ढिला भयो स्टप साँघुमा पर्खनुहोस् स्टप"
+          },
+          {
+            "label": "चलानी नं.",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "तार घर",
+            "value": "{place}"
+          },
+          {
+            "label": "मिति",
+            "value": "{date}"
+          },
+          {
+            "label": "प्रापक",
+            "value": "{person}"
+          },
+          {
+            "label": "सन्देश",
+            "value": "कागजात सुरक्षित आइपुग्यो स्टप खबर पठाउनुहोस् स्टप"
+          },
+          {
+            "label": "चलानी नं.",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "भर्पाइ नं.",
+            "value": "{ref}"
+          },
+          {
+            "label": "पठाउने स्थान",
+            "value": "{place}"
+          },
+          {
+            "label": "बुझिलिने",
+            "value": "{person}"
+          },
+          {
+            "label": "सामान विवरण",
+            "value": "दश बाकस नापयन्त्र र नक्सा"
+          },
+          {
+            "label": "मिति",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "भर्पाइ नं.",
+            "value": "{ref}"
+          },
+          {
+            "label": "पठाउने स्थान",
+            "value": "{place}"
+          },
+          {
+            "label": "बुझिलिने",
+            "value": "{person}"
+          },
+          {
+            "label": "सामान विवरण",
+            "value": "छ पोका ऊनी कपडा"
+          },
+          {
+            "label": "मिति",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "निकाय",
+            "value": "भन्सार छाप — {place}"
+          },
+          {
+            "label": "मिति",
+            "value": "{date}"
+          },
+          {
+            "label": "कर्मचारी",
+            "value": "{person}"
+          },
+          {
+            "label": "चलानी नं.",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "निकाय",
+            "value": "नगर अभिलेख — {place}"
+          },
+          {
+            "label": "मिति",
+            "value": "{date}"
+          },
+          {
+            "label": "कर्मचारी",
+            "value": "{person}"
+          },
+          {
+            "label": "चलानी नं.",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

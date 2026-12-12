@@ -1,0 +1,510 @@
+{
+  "feature": "starter",
+  "strings": {
+    "en": {
+      "side.emptyOutShort": "Empty",
+      "starter.heading": "Start from a template",
+      "starter.hint": "Pick one to see it first. Nothing goes on the page until you press Use.",
+      "starter.use": "Use",
+      "starter.cancel": "Cancel",
+      "starter.emptyOut": "This page is empty, so it is left out of the book until you write it.",
+      "starter.blanks": "{n} blank left to fill: {list}",
+      "starter.blanksPlural": "{n} blanks left to fill: {list}",
+      "starter.next": "Go to the next blank",
+      "starter.k.about.third": "Short bio, third person",
+      "starter.k.about.first": "Short bio, first person",
+      "starter.k.ack.short": "Short thank-you",
+      "starter.k.ack.full": "Fuller thanks",
+      "starter.k.also.series": "Your series, in order",
+      "starter.k.also.list": "A list of your books",
+      "starter.k.cta.review": "Ask for a review",
+      "starter.k.cta.news": "Newsletter sign-up",
+      "starter.k.colo.fonts": "Your book's typefaces",
+      "side.emptyOut": "Empty — left out of the book",
+      "check.blanks.name": "Template blanks left to fill",
+      "check.blanks.detail": "{section}: {list}"
+    },
+    "es": {
+      "side.emptyOutShort": "Vacía",
+      "starter.heading": "Empezar con una plantilla",
+      "starter.hint": "Elige una para verla antes. Nada pasa a la página hasta que pulses Usar.",
+      "starter.use": "Usar",
+      "starter.cancel": "Cancelar",
+      "starter.emptyOut": "Esta página está vacía, así que queda fuera del libro hasta que la escribas.",
+      "starter.blanks": "Queda {n} hueco por rellenar: {list}",
+      "starter.blanksPlural": "Quedan {n} huecos por rellenar: {list}",
+      "starter.next": "Ir al siguiente hueco",
+      "starter.k.about.third": "Biografía breve, en tercera persona",
+      "starter.k.about.first": "Biografía breve, en primera persona",
+      "starter.k.ack.short": "Agradecimiento breve",
+      "starter.k.ack.full": "Agradecimientos completos",
+      "starter.k.also.series": "Tu serie, en orden",
+      "starter.k.also.list": "Una lista de tus libros",
+      "starter.k.cta.review": "Pedir una reseña",
+      "starter.k.cta.news": "Suscripción al boletín",
+      "starter.k.colo.fonts": "Las tipografías de tu libro",
+      "side.emptyOut": "Vacía: fuera del libro",
+      "check.blanks.name": "Huecos de plantilla sin rellenar",
+      "check.blanks.detail": "{section}: {list}"
+    },
+    "fr": {
+      "side.emptyOutShort": "Vide",
+      "starter.heading": "Partir d’un modèle",
+      "starter.hint": "Choisissez-en un pour le voir d’abord. Rien n’arrive sur la page avant que vous appuyiez sur Utiliser.",
+      "starter.use": "Utiliser",
+      "starter.cancel": "Annuler",
+      "starter.emptyOut": "Cette page est vide : elle reste hors du livre jusqu’à ce que vous l’écriviez.",
+      "starter.blanks": "Il reste {n} blanc à remplir : {list}",
+      "starter.blanksPlural": "Il reste {n} blancs à remplir : {list}",
+      "starter.next": "Aller au blanc suivant",
+      "starter.k.about.third": "Courte bio, à la troisième personne",
+      "starter.k.about.first": "Courte bio, à la première personne",
+      "starter.k.ack.short": "Bref remerciement",
+      "starter.k.ack.full": "Remerciements complets",
+      "starter.k.also.series": "Votre série, dans l’ordre",
+      "starter.k.also.list": "Une liste de vos livres",
+      "starter.k.cta.review": "Demander un avis",
+      "starter.k.cta.news": "Inscription à la lettre d’information",
+      "starter.k.colo.fonts": "Les polices de votre livre",
+      "side.emptyOut": "Vide — hors du livre",
+      "check.blanks.name": "Blancs de modèle à remplir",
+      "check.blanks.detail": "{section} : {list}"
+    },
+    "de": {
+      "side.emptyOutShort": "Leer",
+      "starter.heading": "Mit einer Vorlage beginnen",
+      "starter.hint": "Wählen Sie eine aus, um sie zuerst zu sehen. Erst mit Übernehmen kommt sie auf die Seite.",
+      "starter.use": "Übernehmen",
+      "starter.cancel": "Abbrechen",
+      "starter.emptyOut": "Diese Seite ist leer und bleibt deshalb außerhalb des Buches, bis Sie sie schreiben.",
+      "starter.blanks": "Noch {n} Lücke auszufüllen: {list}",
+      "starter.blanksPlural": "Noch {n} Lücken auszufüllen: {list}",
+      "starter.next": "Zur nächsten Lücke",
+      "starter.k.about.third": "Kurzbiografie, dritte Person",
+      "starter.k.about.first": "Kurzbiografie, erste Person",
+      "starter.k.ack.short": "Kurzer Dank",
+      "starter.k.ack.full": "Ausführliche Danksagung",
+      "starter.k.also.series": "Ihre Reihe in Reihenfolge",
+      "starter.k.also.list": "Eine Liste Ihrer Bücher",
+      "starter.k.cta.review": "Um eine Rezension bitten",
+      "starter.k.cta.news": "Newsletter-Anmeldung",
+      "starter.k.colo.fonts": "Die Schriften Ihres Buches",
+      "side.emptyOut": "Leer – nicht im Buch",
+      "check.blanks.name": "Unausgefüllte Vorlagenlücken",
+      "check.blanks.detail": "{section}: {list}"
+    },
+    "it": {
+      "side.emptyOutShort": "Vuota",
+      "starter.heading": "Parti da un modello",
+      "starter.hint": "Scegline uno per vederlo prima. Nulla finisce sulla pagina finché non premi Usa.",
+      "starter.use": "Usa",
+      "starter.cancel": "Annulla",
+      "starter.emptyOut": "Questa pagina è vuota, quindi resta fuori dal libro finché non la scrivi.",
+      "starter.blanks": "Resta {n} spazio da compilare: {list}",
+      "starter.blanksPlural": "Restano {n} spazi da compilare: {list}",
+      "starter.next": "Vai allo spazio successivo",
+      "starter.k.about.third": "Biografia breve, in terza persona",
+      "starter.k.about.first": "Biografia breve, in prima persona",
+      "starter.k.ack.short": "Ringraziamento breve",
+      "starter.k.ack.full": "Ringraziamenti completi",
+      "starter.k.also.series": "La tua serie, in ordine",
+      "starter.k.also.list": "Un elenco dei tuoi libri",
+      "starter.k.cta.review": "Chiedi una recensione",
+      "starter.k.cta.news": "Iscrizione alla newsletter",
+      "starter.k.colo.fonts": "I caratteri del tuo libro",
+      "side.emptyOut": "Vuota — fuori dal libro",
+      "check.blanks.name": "Spazi del modello da compilare",
+      "check.blanks.detail": "{section}: {list}"
+    },
+    "pt": {
+      "side.emptyOutShort": "Vazia",
+      "starter.heading": "Começar com um modelo",
+      "starter.hint": "Escolha um para o ver primeiro. Nada vai para a página até carregar em Usar.",
+      "starter.use": "Usar",
+      "starter.cancel": "Cancelar",
+      "starter.emptyOut": "Esta página está vazia, por isso fica fora do livro até a escrever.",
+      "starter.blanks": "Falta preencher {n} espaço: {list}",
+      "starter.blanksPlural": "Faltam preencher {n} espaços: {list}",
+      "starter.next": "Ir para o espaço seguinte",
+      "starter.k.about.third": "Biografia curta, na terceira pessoa",
+      "starter.k.about.first": "Biografia curta, na primeira pessoa",
+      "starter.k.ack.short": "Agradecimento curto",
+      "starter.k.ack.full": "Agradecimentos completos",
+      "starter.k.also.series": "A sua série, por ordem",
+      "starter.k.also.list": "Uma lista dos seus livros",
+      "starter.k.cta.review": "Pedir uma avaliação",
+      "starter.k.cta.news": "Inscrição na newsletter",
+      "starter.k.colo.fonts": "Os tipos de letra do seu livro",
+      "side.emptyOut": "Vazia — fora do livro",
+      "check.blanks.name": "Espaços do modelo por preencher",
+      "check.blanks.detail": "{section}: {list}"
+    },
+    "nl": {
+      "side.emptyOutShort": "Leeg",
+      "starter.heading": "Beginnen met een sjabloon",
+      "starter.hint": "Kies er een om hem eerst te zien. Pas als je op Gebruiken drukt, komt hij op de pagina.",
+      "starter.use": "Gebruiken",
+      "starter.cancel": "Annuleren",
+      "starter.emptyOut": "Deze pagina is leeg en blijft daarom buiten het boek tot je hem schrijft.",
+      "starter.blanks": "Nog {n} open plek in te vullen: {list}",
+      "starter.blanksPlural": "Nog {n} open plekken in te vullen: {list}",
+      "starter.next": "Naar de volgende open plek",
+      "starter.k.about.third": "Korte bio, derde persoon",
+      "starter.k.about.first": "Korte bio, eerste persoon",
+      "starter.k.ack.short": "Kort dankwoord",
+      "starter.k.ack.full": "Uitgebreid dankwoord",
+      "starter.k.also.series": "Je reeks, op volgorde",
+      "starter.k.also.list": "Een lijst van je boeken",
+      "starter.k.cta.review": "Om een recensie vragen",
+      "starter.k.cta.news": "Aanmelden voor de nieuwsbrief",
+      "starter.k.colo.fonts": "De lettertypen van je boek",
+      "side.emptyOut": "Leeg — buiten het boek",
+      "check.blanks.name": "Open plekken uit een sjabloon",
+      "check.blanks.detail": "{section}: {list}"
+    },
+    "pl": {
+      "side.emptyOutShort": "Pusta",
+      "starter.heading": "Zacznij od szablonu",
+      "starter.hint": "Wybierz jeden, aby najpierw go zobaczyć. Nic nie trafi na stronę, dopóki nie klikniesz Użyj.",
+      "starter.use": "Użyj",
+      "starter.cancel": "Anuluj",
+      "starter.emptyOut": "Ta strona jest pusta, więc pozostaje poza książką, dopóki jej nie napiszesz.",
+      "starter.blanks": "Puste miejsca do uzupełnienia ({n}): {list}",
+      "starter.blanksPlural": "Puste miejsca do uzupełnienia ({n}): {list}",
+      "starter.next": "Przejdź do następnego pustego miejsca",
+      "starter.k.about.third": "Krótka biografia w trzeciej osobie",
+      "starter.k.about.first": "Krótka biografia w pierwszej osobie",
+      "starter.k.ack.short": "Krótkie podziękowanie",
+      "starter.k.ack.full": "Pełne podziękowania",
+      "starter.k.also.series": "Twoja seria, po kolei",
+      "starter.k.also.list": "Lista twoich książek",
+      "starter.k.cta.review": "Poproś o recenzję",
+      "starter.k.cta.news": "Zapis do newslettera",
+      "starter.k.colo.fonts": "Kroje pisma twojej książki",
+      "side.emptyOut": "Pusta — poza książką",
+      "check.blanks.name": "Nieuzupełnione miejsca z szablonu",
+      "check.blanks.detail": "{section}: {list}"
+    },
+    "ru": {
+      "side.emptyOutShort": "Пусто",
+      "starter.heading": "Начать с шаблона",
+      "starter.hint": "Выберите шаблон, чтобы сначала его увидеть. На страницу ничего не попадёт, пока вы не нажмёте «Использовать».",
+      "starter.use": "Использовать",
+      "starter.cancel": "Отмена",
+      "starter.emptyOut": "Эта страница пуста, поэтому не входит в книгу, пока вы её не напишете.",
+      "starter.blanks": "Незаполненные пропуски ({n}): {list}",
+      "starter.blanksPlural": "Незаполненные пропуски ({n}): {list}",
+      "starter.next": "К следующему пропуску",
+      "starter.k.about.third": "Короткая биография от третьего лица",
+      "starter.k.about.first": "Короткая биография от первого лица",
+      "starter.k.ack.short": "Короткая благодарность",
+      "starter.k.ack.full": "Подробные благодарности",
+      "starter.k.also.series": "Ваша серия по порядку",
+      "starter.k.also.list": "Список ваших книг",
+      "starter.k.cta.review": "Попросить отзыв",
+      "starter.k.cta.news": "Подписка на рассылку",
+      "starter.k.colo.fonts": "Шрифты вашей книги",
+      "side.emptyOut": "Пусто — не входит в книгу",
+      "check.blanks.name": "Незаполненные пропуски шаблона",
+      "check.blanks.detail": "{section}: {list}"
+    },
+    "tr": {
+      "side.emptyOutShort": "Boş",
+      "starter.heading": "Bir şablonla başla",
+      "starter.hint": "Önce görmek için birini seçin. Kullan'a basana kadar sayfaya hiçbir şey eklenmez.",
+      "starter.use": "Kullan",
+      "starter.cancel": "İptal",
+      "starter.emptyOut": "Bu sayfa boş, bu yüzden siz yazana kadar kitabın dışında kalır.",
+      "starter.blanks": "Doldurulacak {n} boşluk kaldı: {list}",
+      "starter.blanksPlural": "Doldurulacak {n} boşluk kaldı: {list}",
+      "starter.next": "Sonraki boşluğa git",
+      "starter.k.about.third": "Kısa biyografi, üçüncü tekil şahıs",
+      "starter.k.about.first": "Kısa biyografi, birinci tekil şahıs",
+      "starter.k.ack.short": "Kısa teşekkür",
+      "starter.k.ack.full": "Ayrıntılı teşekkür",
+      "starter.k.also.series": "Seriniz, sırasıyla",
+      "starter.k.also.list": "Kitaplarınızın listesi",
+      "starter.k.cta.review": "Değerlendirme iste",
+      "starter.k.cta.news": "Bülten kaydı",
+      "starter.k.colo.fonts": "Kitabınızın yazı tipleri",
+      "side.emptyOut": "Boş — kitabın dışında",
+      "check.blanks.name": "Doldurulmamış şablon boşlukları",
+      "check.blanks.detail": "{section}: {list}"
+    },
+    "ar": {
+      "side.emptyOutShort": "فارغة",
+      "starter.heading": "ابدأ من قالب",
+      "starter.hint": "اختر قالبًا لتراه أولًا. لن يُضاف شيء إلى الصفحة حتى تضغط «استخدام».",
+      "starter.use": "استخدام",
+      "starter.cancel": "إلغاء",
+      "starter.emptyOut": "هذه الصفحة فارغة، لذا تبقى خارج الكتاب حتى تكتبها.",
+      "starter.blanks": "فراغات متبقية للملء ({n}): {list}",
+      "starter.blanksPlural": "فراغات متبقية للملء ({n}): {list}",
+      "starter.next": "انتقل إلى الفراغ التالي",
+      "starter.k.about.third": "نبذة قصيرة بضمير الغائب",
+      "starter.k.about.first": "نبذة قصيرة بضمير المتكلم",
+      "starter.k.ack.short": "شكر موجز",
+      "starter.k.ack.full": "شكر وافٍ",
+      "starter.k.also.series": "سلسلتك بالترتيب",
+      "starter.k.also.list": "قائمة بكتبك",
+      "starter.k.cta.review": "اطلب مراجعة",
+      "starter.k.cta.news": "الاشتراك في النشرة البريدية",
+      "starter.k.colo.fonts": "خطوط كتابك",
+      "side.emptyOut": "فارغة — خارج الكتاب",
+      "check.blanks.name": "فراغات قالب لم تُملأ",
+      "check.blanks.detail": "{section}: {list}"
+    },
+    "hi": {
+      "side.emptyOutShort": "खाली",
+      "starter.heading": "किसी टेम्पलेट से शुरू करें",
+      "starter.hint": "पहले देखने के लिए कोई एक चुनें। जब तक आप “इस्तेमाल करें” नहीं दबाते, पेज पर कुछ नहीं आएगा।",
+      "starter.use": "इस्तेमाल करें",
+      "starter.cancel": "रद्द करें",
+      "starter.emptyOut": "यह पेज खाली है, इसलिए जब तक आप इसे लिखते नहीं, यह किताब में शामिल नहीं होगा।",
+      "starter.blanks": "{n} खाली जगह भरनी बाकी है: {list}",
+      "starter.blanksPlural": "{n} खाली जगहें भरनी बाकी हैं: {list}",
+      "starter.next": "अगली खाली जगह पर जाएँ",
+      "starter.k.about.third": "छोटा परिचय, “वह” के रूप में",
+      "starter.k.about.first": "छोटा परिचय, “मैं” के रूप में",
+      "starter.k.ack.short": "छोटा-सा धन्यवाद",
+      "starter.k.ack.full": "विस्तार से आभार",
+      "starter.k.also.series": "आपकी सीरीज़, क्रम से",
+      "starter.k.also.list": "आपकी किताबों की सूची",
+      "starter.k.cta.review": "रिव्यू का अनुरोध",
+      "starter.k.cta.news": "न्यूज़लेटर के लिए साइन-अप",
+      "starter.k.colo.fonts": "आपकी किताब के फ़ॉन्ट",
+      "side.emptyOut": "खाली — किताब में शामिल नहीं",
+      "check.blanks.name": "टेम्पलेट की खाली जगहें, जो भरनी बाकी हैं",
+      "check.blanks.detail": "{section}: {list}"
+    },
+    "mr": {
+      "side.emptyOutShort": "रिकामे",
+      "starter.heading": "टेम्पलेटपासून सुरुवात करा",
+      "starter.hint": "आधी पाहण्यासाठी एक निवडा. तुम्ही “वापरा” दाबेपर्यंत पानावर काहीही येत नाही.",
+      "starter.use": "वापरा",
+      "starter.cancel": "रद्द करा",
+      "starter.emptyOut": "हे पान रिकामे आहे, म्हणून तुम्ही ते लिहीपर्यंत ते पुस्तकातून वगळले आहे.",
+      "starter.blanks": "{n} रिकामी जागा भरायची बाकी: {list}",
+      "starter.blanksPlural": "{n} रिकाम्या जागा भरायच्या बाकी: {list}",
+      "starter.next": "पुढच्या रिकाम्या जागेवर जा",
+      "starter.k.about.third": "छोटा परिचय, तृतीय पुरुषी",
+      "starter.k.about.first": "छोटा परिचय, प्रथम पुरुषी",
+      "starter.k.ack.short": "छोटे आभार",
+      "starter.k.ack.full": "सविस्तर आभार",
+      "starter.k.also.series": "तुमची मालिका, क्रमाने",
+      "starter.k.also.list": "तुमच्या पुस्तकांची यादी",
+      "starter.k.cta.review": "अभिप्राय द्यायला सांगा",
+      "starter.k.cta.news": "न्यूजलेटरसाठी नोंदणी",
+      "starter.k.colo.fonts": "तुमच्या पुस्तकाचे टाइपफेस",
+      "side.emptyOut": "रिकामे — पुस्तकातून वगळले",
+      "check.blanks.name": "टेम्पलेटमधील न भरलेल्या रिकाम्या जागा",
+      "check.blanks.detail": "{section}: {list}"
+    },
+    "ja": {
+      "side.emptyOutShort": "空",
+      "starter.heading": "テンプレートから始める",
+      "starter.hint": "選ぶとまず内容を確認できます。「使う」を押すまでページには何も入りません。",
+      "starter.use": "使う",
+      "starter.cancel": "キャンセル",
+      "starter.emptyOut": "このページは空なので、書くまで本には含まれません。",
+      "starter.blanks": "埋めていない空欄が{n}か所あります：{list}",
+      "starter.blanksPlural": "埋めていない空欄が{n}か所あります：{list}",
+      "starter.next": "次の空欄へ",
+      "starter.k.about.third": "短い著者紹介（三人称）",
+      "starter.k.about.first": "短い著者紹介（一人称）",
+      "starter.k.ack.short": "短い謝辞",
+      "starter.k.ack.full": "詳しい謝辞",
+      "starter.k.also.series": "シリーズ一覧（順番どおり）",
+      "starter.k.also.list": "著作リスト",
+      "starter.k.cta.review": "レビューをお願いする",
+      "starter.k.cta.news": "ニュースレターの登録案内",
+      "starter.k.colo.fonts": "この本の書体",
+      "side.emptyOut": "空 — 本に含まれません",
+      "check.blanks.name": "埋めていないテンプレートの空欄",
+      "check.blanks.detail": "{section}：{list}"
+    },
+    "zh-Hans": {
+      "side.emptyOutShort": "空白",
+      "starter.heading": "从模板开始",
+      "starter.hint": "先选一个看看效果。按下“使用”之前，页面上不会有任何改动。",
+      "starter.use": "使用",
+      "starter.cancel": "取消",
+      "starter.emptyOut": "这一页是空的，在你写下内容之前不会放进书里。",
+      "starter.blanks": "还有 {n} 处空白待填写：{list}",
+      "starter.blanksPlural": "还有 {n} 处空白待填写：{list}",
+      "starter.next": "转到下一处空白",
+      "starter.k.about.third": "简短作者介绍（第三人称）",
+      "starter.k.about.first": "简短作者介绍（第一人称）",
+      "starter.k.ack.short": "简短致谢",
+      "starter.k.ack.full": "完整致谢",
+      "starter.k.also.series": "你的系列，按顺序",
+      "starter.k.also.list": "你的作品列表",
+      "starter.k.cta.review": "请读者写书评",
+      "starter.k.cta.news": "订阅通讯",
+      "starter.k.colo.fonts": "本书的字体",
+      "side.emptyOut": "空白——不放进书里",
+      "check.blanks.name": "未填写的模板空白",
+      "check.blanks.detail": "{section}：{list}"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 588,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["side.emptyOutShort", "starter.heading", "starter.hint", "starter.use", "starter.cancel", "starter.emptyOut", "starter.blanks", "starter.blanksPlural", "starter.next", "starter.k.about.third", "starter.k.about.first", "starter.k.ack.short", "starter.k.ack.full", "starter.k.also.series", "starter.k.also.list", "starter.k.cta.review", "starter.k.cta.news", "starter.k.colo.fonts", "side.emptyOut", "check.blanks.name", "check.blanks.detail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 589,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["side.emptyOutShort", "starter.heading", "starter.hint", "starter.use", "starter.cancel", "starter.emptyOut", "starter.blanks", "starter.blanksPlural", "starter.next", "starter.k.about.third", "starter.k.about.first", "starter.k.ack.short", "starter.k.ack.full", "starter.k.also.series", "starter.k.also.list", "starter.k.cta.review", "starter.k.cta.news", "starter.k.colo.fonts", "side.emptyOut", "check.blanks.name", "check.blanks.detail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 590,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["side.emptyOutShort", "starter.heading", "starter.hint", "starter.use", "starter.cancel", "starter.emptyOut", "starter.blanks", "starter.blanksPlural", "starter.next", "starter.k.about.third", "starter.k.about.first", "starter.k.ack.short", "starter.k.ack.full", "starter.k.also.series", "starter.k.also.list", "starter.k.cta.review", "starter.k.cta.news", "starter.k.colo.fonts", "side.emptyOut", "check.blanks.name", "check.blanks.detail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 591,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["side.emptyOutShort", "starter.heading", "starter.hint", "starter.use", "starter.cancel", "starter.emptyOut", "starter.blanks", "starter.blanksPlural", "starter.next", "starter.k.about.third", "starter.k.about.first", "starter.k.ack.short", "starter.k.ack.full", "starter.k.also.series", "starter.k.also.list", "starter.k.cta.review", "starter.k.cta.news", "starter.k.colo.fonts", "side.emptyOut", "check.blanks.name", "check.blanks.detail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 592,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["side.emptyOutShort", "starter.heading", "starter.hint", "starter.use", "starter.cancel", "starter.emptyOut", "starter.blanks", "starter.blanksPlural", "starter.next", "starter.k.about.third", "starter.k.about.first", "starter.k.ack.short", "starter.k.ack.full", "starter.k.also.series", "starter.k.also.list", "starter.k.cta.review", "starter.k.cta.news", "starter.k.colo.fonts", "side.emptyOut", "check.blanks.name", "check.blanks.detail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 593,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["side.emptyOutShort", "starter.heading", "starter.hint", "starter.use", "starter.cancel", "starter.emptyOut", "starter.blanks", "starter.blanksPlural", "starter.next", "starter.k.about.third", "starter.k.about.first", "starter.k.ack.short", "starter.k.ack.full", "starter.k.also.series", "starter.k.also.list", "starter.k.cta.review", "starter.k.cta.news", "starter.k.colo.fonts", "side.emptyOut", "check.blanks.name", "check.blanks.detail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 594,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["side.emptyOutShort", "starter.heading", "starter.hint", "starter.use", "starter.cancel", "starter.emptyOut", "starter.blanks", "starter.blanksPlural", "starter.next", "starter.k.about.third", "starter.k.about.first", "starter.k.ack.short", "starter.k.ack.full", "starter.k.also.series", "starter.k.also.list", "starter.k.cta.review", "starter.k.cta.news", "starter.k.colo.fonts", "side.emptyOut", "check.blanks.name", "check.blanks.detail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 595,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["side.emptyOutShort", "starter.heading", "starter.hint", "starter.use", "starter.cancel", "starter.emptyOut", "starter.blanks", "starter.blanksPlural", "starter.next", "starter.k.about.third", "starter.k.about.first", "starter.k.ack.short", "starter.k.ack.full", "starter.k.also.series", "starter.k.also.list", "starter.k.cta.review", "starter.k.cta.news", "starter.k.colo.fonts", "side.emptyOut", "check.blanks.name", "check.blanks.detail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 596,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["side.emptyOutShort", "starter.heading", "starter.hint", "starter.use", "starter.cancel", "starter.emptyOut", "starter.blanks", "starter.blanksPlural", "starter.next", "starter.k.about.third", "starter.k.about.first", "starter.k.ack.short", "starter.k.ack.full", "starter.k.also.series", "starter.k.also.list", "starter.k.cta.review", "starter.k.cta.news", "starter.k.colo.fonts", "side.emptyOut", "check.blanks.name", "check.blanks.detail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 597,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["side.emptyOutShort", "starter.heading", "starter.hint", "starter.use", "starter.cancel", "starter.emptyOut", "starter.blanks", "starter.blanksPlural", "starter.next", "starter.k.about.third", "starter.k.about.first", "starter.k.ack.short", "starter.k.ack.full", "starter.k.also.series", "starter.k.also.list", "starter.k.cta.review", "starter.k.cta.news", "starter.k.colo.fonts", "side.emptyOut", "check.blanks.name", "check.blanks.detail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 598,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["side.emptyOutShort", "starter.heading", "starter.hint", "starter.use", "starter.cancel", "starter.emptyOut", "starter.blanks", "starter.blanksPlural", "starter.next", "starter.k.about.third", "starter.k.about.first", "starter.k.ack.short", "starter.k.ack.full", "starter.k.also.series", "starter.k.also.list", "starter.k.cta.review", "starter.k.cta.news", "starter.k.colo.fonts", "side.emptyOut", "check.blanks.name", "check.blanks.detail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 599,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["side.emptyOutShort", "starter.heading", "starter.hint", "starter.use", "starter.cancel", "starter.emptyOut", "starter.blanks", "starter.blanksPlural", "starter.next", "starter.k.about.third", "starter.k.about.first", "starter.k.ack.short", "starter.k.ack.full", "starter.k.also.series", "starter.k.also.list", "starter.k.cta.review", "starter.k.cta.news", "starter.k.colo.fonts", "side.emptyOut", "check.blanks.name", "check.blanks.detail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 600,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["side.emptyOutShort", "starter.heading", "starter.hint", "starter.use", "starter.cancel", "starter.emptyOut", "starter.blanks", "starter.blanksPlural", "starter.next", "starter.k.about.third", "starter.k.about.first", "starter.k.ack.short", "starter.k.ack.full", "starter.k.also.series", "starter.k.also.list", "starter.k.cta.review", "starter.k.cta.news", "starter.k.colo.fonts", "side.emptyOut", "check.blanks.name", "check.blanks.detail"]
+          ],
+          "tail": " "
+        }
+      }
+    ]
+  }
+}

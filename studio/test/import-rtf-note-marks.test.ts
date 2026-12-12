@@ -77,8 +77,10 @@ describe('an RTF note keeps the mark the writer gave it; the notes the applicati
     const g = await importFile('not.rtf', null, rtfDoc(rtfH('Chapter 1: Dawn') + para('The 2{' + rw('super') + ' nd}' + auto('An ordinal, then a numbered note.') + ' gate, the sea' + bare('sea, as the sailors say.') + ' and one' + own('a', 'The lettered note.') + ' more.')));
     const b = both(g);
     dump('rtf-not', { b, figures: figures(g), items: g.rep.items.map((it) => [it.kind, it.data]) });
-    // OPEN: a mark that is a letter is left as text beside the number, in the text and at the note's head, as every mark was before
-    expect(b.stored).toEqual(['The 2nd[^1] gate, the sea[^2] and onea[^3] more.', '[^1]: An ordinal, then a numbered note.', '[^2]: sea, as the sailors say.', '[^3]: a The lettered note.']);
+    // OPEN: a mark that is a letter is left as text beside the number, in the text and at the note's head, as every mark was before.
+    // BEUK:supsubs (V, 2026-12-09: keep what arrives) — what is no note's mark and stands raised in the file (the ordinal's
+    // "nd", the letter) is kept raised: the superscript is what the file showed
+    expect(b.stored).toEqual(['The 2<sup>nd</sup>[^1] gate, the sea[^2] and one<sup>a</sup>[^3] more.', '[^1]: An ordinal, then a numbered note.', '[^2]: sea, as the sailors say.', '[^3]: <sup>a</sup> The lettered note.']);
     expect(b.marks).toEqual(['[1]', '[2]', '[3]']);
     expect(figures(g)).toEqual(CLEAR);
   }, 120_000);

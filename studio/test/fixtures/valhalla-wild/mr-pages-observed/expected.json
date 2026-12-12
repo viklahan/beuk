@@ -1,0 +1,72 @@
+{
+  "generatorVersion": "1.2.0",
+  "bcp47": "mr-IN",
+  "title": "मध्यान्ह नोंदवही",
+  "producer": "pages-observed",
+  "expectedSections": [
+    {
+      "kind": "front",
+      "type": "titlepage",
+      "title": "मध्यान्ह नोंदवही"
+    },
+    {
+      "kind": "front",
+      "type": "dedication",
+      "title": "Dedication"
+    },
+    {
+      "kind": "front",
+      "type": "toc",
+      "title": "Contents"
+    },
+    {
+      "kind": "front",
+      "type": "preface",
+      "title": "Preface"
+    },
+    {
+      "kind": "front",
+      "type": "unknown",
+      "title": "संपादकीय निवेदन व कालक्रम · Vol. I"
+    },
+    {
+      "kind": "body",
+      "type": "chapter",
+      "title": "रिंगस्ट्रासे अभिलेखागारातील गायब ताम्रफलक"
+    },
+    {
+      "kind": "body",
+      "type": "chapter",
+      "title": "ग्राझ मालधक्क्यावरील दुहेरी मोहोरेची पेटी"
+    },
+    {
+      "kind": "back",
+      "type": "appendix",
+      "title": "मराठी देवनागरी मुद्रण, युनिकोड सरोगेट व समरूपता चाचणी"
+    },
+    {
+      "kind": "back",
+      "type": "acknowledgments",
+      "title": "Acknowledgements"
+    },
+    {
+      "kind": "back",
+      "type": "unknown",
+      "title": "Afterword"
+    },
+    {
+      "kind": "back",
+      "type": "unknown",
+      "title": "Glossary"
+    }
+  ],
+  "expectedChapterCount": 2,
+  "structureSignals": [
+    "outlineLevels",
+    "typedToc",
+    "pageBreaks"
+  ],
+  "expectedBehaviour": "import-structured",
+  "manifestSha256": "4e081c7b634348c81989a63ee919c53349e01e1e5783bcbdd4efa51360b480d8",
+  "docxSha256": "9d74bae8e85eb6d2f5ea3b6cba88e5aa003acb520ca93d95a04a8476fca49ef0"
+}

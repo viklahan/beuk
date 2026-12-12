@@ -97,20 +97,45 @@ const nodes: Record<string, NodeSpec> = {
 const marks: Record<string, MarkSpec> = {
   /** [label](https://… | http://… | mailto:…), 1.0's mdLinkRe. The label may carry em and strong. */
   link: { attrs: { href: { default: '' } }, inclusive: false },
+  /* BEUK:tracking (V, 2026-12-10) — letter spacing on chosen words: exactly {trk:STEP|WORDS} in the stored text
+     (convert.ts reads it as 1.0's inlineMd does), `step` one of tight, snug, open, wide, display. Not typed through
+     (inclusive: false): typing at the edge of a spaced word types ordinary text.
+     Defined right after link: ProseMirror orders a node's marks by this rank, and DELIMITED_MARKS writes them so. */
+  /** {trk:step|x} */
+  tracking: { attrs: { step: { default: 'wide' } }, inclusive: false },
   /** *x*: 1.0 reads only the asterisk (inlineMd's emph); _x_ is plain text in 1.0. */
   em: {},
   /** **x** */
   strong: {},
+  /* BEUK:supsubs (V, 2026-12-09) — a writer's struck words, raised and lowered figures, as an import keeps them:
+     exactly <s>…</s>, <sup>…</sup>, <sub>…</sub> in the stored text (convert.ts reads them as 1.0's inlineMd does).
+     Not typed through (inclusive: false): typing at the edge of "10³" types ordinary text. No button makes them. */
+  /** <s>x</s> */
+  s: { inclusive: false },
+  /** <sup>x</sup> */
+  sup: { inclusive: false },
+  /** <sub>x</sub> */
+  sub: { inclusive: false },
   /** A footnote reference written as text, "[^n]" or "[n]"; the text is the source. */
   footnoteRef: { inclusive: false },
-  /** A span of source the converter does not model (a redaction ||x||, a note link [x](note:slug)), verbatim. */
+  /** A span of source the converter does not model (a redaction ||x||, a note link [x](note:slug), a "<s>" that is no
+   *  mark's tag, a pair the editor cannot write back in its own order), verbatim. */
   rawInline: { inclusive: false },
 };
 
 export const bookSchema = new Schema({ nodes, marks });
 
-/** The marks that write delimiters around their text, outermost first when two would open on the same span. */
-export const DELIMITED_MARKS = ['link', 'em', 'strong'] as const;
+/** The marks that write delimiters around their text, outermost first when two would open on the same span.
+ *  BEUK:supsubs: s, sup and sub rank after the three that were (their order unchanged), so every existing round trip
+ *  writes as it did; the importers write a mark over the same words in this order ("**<s><sup>4</sup></s>**"). */
+export const DELIMITED_MARKS = ['link', 'tracking', 'em', 'strong', 's', 'sup', 'sub'] as const;
+/* BEUK:tracking — tracking ranks after link and before the rest (their order among themselves unchanged, so every
+   existing round trip writes as it did): over the same words a link holds a span, and a span holds bold, italic and
+   the marks ("[{trk:wide|**x**}](u)"), the order inlineMd reads them in. */
+/** The tracking mark's steps, and each one's em of letter-spacing (client/index.html TRK_EM). */
+export const TRACKING_STEPS = ['tight', 'snug', 'open', 'wide', 'display'] as const;
+export type TrackingStep = (typeof TRACKING_STEPS)[number];
+export const TRACKING_EM: Readonly<Record<TrackingStep, number>> = { tight: -0.02, snug: -0.01, open: 0.05, wide: 0.12, display: 0.2 };
 
 /** Blocks whose children are LINES (textblocks written one per line, "\n" between them, each after its own prefix). */
 export const LINE_BLOCKS: ReadonlySet<string> = new Set(['quote', 'list']);

@@ -30,7 +30,7 @@ const PAGE_CSS = `
 body{background:var(--bg)}
 .arc{max-width:36rem;margin:0 auto;padding:30px 16px 8px}
 .arc-brand{display:flex;align-items:center;gap:10px;margin:0 0 18px;padding:0 6px;color:var(--ink)}
-.arc-brand .mark{flex:none;width:22px;height:auto;color:var(--ink)}
+.arc-brand .mark{flex:none;width:20px;height:auto;color:var(--ink)}
 .arc-brand .word{font-family:var(--book);font-weight:700;font-size:22px;line-height:1;letter-spacing:-.01em}
 .arc-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:34px 34px 28px;box-shadow:0 24px 48px -28px rgba(13,74,95,.35)}
 .arc-card::before{content:"";display:block;width:46px;height:2px;background:var(--amber);margin:0 0 18px}

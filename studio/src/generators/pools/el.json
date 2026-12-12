@@ -1,0 +1,378 @@
+{
+  "language": "el",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "Ελένη",
+        "transliteration": "Eleni",
+        "meaning": "bright torch"
+      },
+      {
+        "display": "Δάφνη",
+        "transliteration": "Dafni",
+        "meaning": "laurel tree"
+      },
+      {
+        "display": "Ιωάννα",
+        "transliteration": "Ioanna",
+        "meaning": "gracious gift"
+      },
+      {
+        "display": "Κλεοπάτρα",
+        "transliteration": "Kleopatra",
+        "meaning": "glory of lineage"
+      },
+      {
+        "display": "Μυρτώ",
+        "transliteration": "Myrto",
+        "meaning": "myrtle blossom"
+      },
+      {
+        "display": "Χλόη",
+        "transliteration": "Chloi",
+        "meaning": "young green shoot"
+      }
+    ],
+    "m": [
+      {
+        "display": "Νικόλαος",
+        "transliteration": "Nikolaos",
+        "meaning": "victory of the people"
+      },
+      {
+        "display": "Στέφανος",
+        "transliteration": "Stefanos",
+        "meaning": "crowned with laurel"
+      },
+      {
+        "display": "Δημήτριος",
+        "transliteration": "Dimitrios",
+        "meaning": "of the earth"
+      },
+      {
+        "display": "Αλέξανδρος",
+        "transliteration": "Alexandros",
+        "meaning": "defender of folk"
+      },
+      {
+        "display": "Κωνσταντίνος",
+        "transliteration": "Konstantinos",
+        "meaning": "steadfast"
+      },
+      {
+        "display": "Πέτρος",
+        "transliteration": "Petros",
+        "meaning": "stone"
+      }
+    ],
+    "n": [
+      {
+        "display": "Άλεξ",
+        "transliteration": "Alex",
+        "meaning": "protector"
+      },
+      {
+        "display": "Νικήτας",
+        "transliteration": "Nikitas",
+        "meaning": "unconquered"
+      },
+      {
+        "display": "Χάρης",
+        "transliteration": "Charis",
+        "meaning": "grace and kindness"
+      },
+      {
+        "display": "Άρης",
+        "transliteration": "Aris",
+        "meaning": "resolute spirit"
+      },
+      {
+        "display": "Νόα",
+        "transliteration": "Noa",
+        "meaning": "quiet rest"
+      },
+      {
+        "display": "Ρόμπιν",
+        "transliteration": "Robin",
+        "meaning": "bright renown"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Πετρίδης",
+      "transliteration": "Petridis",
+      "meaning": "of stone lineage"
+    },
+    {
+      "display": "Γεωργίου",
+      "transliteration": "Georgiou",
+      "meaning": "earth tiller"
+    },
+    {
+      "display": "Βασιλείου",
+      "transliteration": "Vasileiou",
+      "meaning": "keeper of halls"
+    },
+    {
+      "display": "Μαρίνος",
+      "transliteration": "Marinos",
+      "meaning": "of the sea"
+    },
+    {
+      "display": "Κυριάκος",
+      "transliteration": "Kyriakos",
+      "meaning": "steward"
+    },
+    {
+      "display": "Νικολάου",
+      "transliteration": "Nikolaou",
+      "meaning": "of victory"
+    }
+  ],
+  "places": [
+    {
+      "display": "Λευκόλιθος",
+      "transliteration": "Lefkolithos",
+      "meaning": "white stone harbor"
+    },
+    {
+      "display": "Παλαιόκαστρο",
+      "transliteration": "Palaiokastro",
+      "meaning": "old fortress town"
+    },
+    {
+      "display": "Καθαρό Νερό",
+      "transliteration": "Katharo Nero",
+      "meaning": "clear spring"
+    },
+    {
+      "display": "Βόρειος Όρμος",
+      "transliteration": "Voreios Ormos",
+      "meaning": "northern cove"
+    },
+    {
+      "display": "Πετρογέφυρα",
+      "transliteration": "Petrogefyra",
+      "meaning": "stone bridge"
+    },
+    {
+      "display": "Ανεμόμυλος",
+      "transliteration": "Anemomylos",
+      "meaning": "windy ridge"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Κανένα λιμάνι δεν ξεχνά το πλοίο που ξεχειμώνιασε στον μόλο του.",
+      "attributedTo": "Παντελής Μαρίνος, Ημερολόγιο Λιμένος"
+    },
+    {
+      "text": "Η ομίχλη στη θάλασσα κρύβει τον ορίζοντα, όχι την ευθύνη.",
+      "attributedTo": "Θεοδώρα Πετρίδη, Επιστολές"
+    },
+    {
+      "text": "Κάθε βιβλίο τελωνείου γράφει το βάρος και σιωπά για την ιστορία.",
+      "attributedTo": "Σπύρος Βασιλείου, Αρχείο Όρμου"
+    },
+    {
+      "text": "Το κλειδί της αποθήκης ξέρει περισσότερα από τον φύλακα.",
+      "attributedTo": "Αγγελική Κυριάκου, Σημειώσεις"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Γραφείο",
+            "value": "Λιμεναρχείο, {place}"
+          },
+          {
+            "label": "Αρ. Πρωτοκόλλου",
+            "value": "{ref}"
+          },
+          {
+            "label": "Ημερομηνία",
+            "value": "{date}"
+          },
+          {
+            "label": "Αποστολέας",
+            "value": "{person}"
+          },
+          {
+            "label": "Θέμα",
+            "value": "Άδεια ελλιμενισμού και δηλωτικό"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Γραφείο",
+            "value": "Διεύθυνση Ταχυδρομείων, {place}"
+          },
+          {
+            "label": "Αρ. Πρωτοκόλλου",
+            "value": "{ref}"
+          },
+          {
+            "label": "Ημερομηνία",
+            "value": "{date}"
+          },
+          {
+            "label": "Αποστολέας",
+            "value": "{person}"
+          },
+          {
+            "label": "Θέμα",
+            "value": "Τριμηνιαία απογραφή"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Τηλεγραφείο",
+            "value": "{place}"
+          },
+          {
+            "label": "Ημερομηνία",
+            "value": "{date}"
+          },
+          {
+            "label": "Παραλήπτης",
+            "value": "{person}"
+          },
+          {
+            "label": "Τηλεγράφημα",
+            "value": "ΠΛΟΙΟ ΚΑΘΥΣΤΕΡΕΙ ΛΟΓΩ ΟΜΙΧΛΗΣ ΣΤΟΠ ΑΝΑΜΟΝΗ ΣΤΗΝ ΠΡΟΒΛΗΤΑ ΣΤΟΠ"
+          },
+          {
+            "label": "Αρ. Πρωτοκόλλου",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Τηλεγραφείο",
+            "value": "{place}"
+          },
+          {
+            "label": "Ημερομηνία",
+            "value": "{date}"
+          },
+          {
+            "label": "Παραλήπτης",
+            "value": "{person}"
+          },
+          {
+            "label": "Τηλεγράφημα",
+            "value": "ΕΓΓΡΑΦΑ ΕΛΗΦΘΗΣΑΝ ΑΚΕΡΑΙΑ ΣΤΟΠ ΕΠΙΒΕΒΑΙΩΣΤΕ ΑΝΑΧΩΡΗΣΗ ΣΤΟΠ"
+          },
+          {
+            "label": "Αρ. Πρωτοκόλλου",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Φορτωτική αρ.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Προέλευση",
+            "value": "{place}"
+          },
+          {
+            "label": "Παραλήπτης",
+            "value": "{person}"
+          },
+          {
+            "label": "Φορτίο",
+            "value": "Δέκα κιβώτια ναυτικών οργάνων και χαρτών"
+          },
+          {
+            "label": "Ημερομηνία",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Φορτωτική αρ.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Προέλευση",
+            "value": "{place}"
+          },
+          {
+            "label": "Παραλήπτης",
+            "value": "{person}"
+          },
+          {
+            "label": "Φορτίο",
+            "value": "Έξι δέματα καραβόπανου"
+          },
+          {
+            "label": "Ημερομηνία",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Αρχή",
+            "value": "Τελωνείο Λιμένος — {place}"
+          },
+          {
+            "label": "Ημερομηνία",
+            "value": "{date}"
+          },
+          {
+            "label": "Υπάλληλος",
+            "value": "{person}"
+          },
+          {
+            "label": "Αρ. Πρωτοκόλλου",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Αρχή",
+            "value": "Δημοτικό Αρχείο — {place}"
+          },
+          {
+            "label": "Ημερομηνία",
+            "value": "{date}"
+          },
+          {
+            "label": "Υπάλληλος",
+            "value": "{person}"
+          },
+          {
+            "label": "Αρ. Πρωτοκόλλου",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

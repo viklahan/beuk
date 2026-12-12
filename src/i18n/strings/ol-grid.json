@@ -1,0 +1,421 @@
+{
+  "feature": "ol-grid",
+  "strings": {
+    "en": {
+      "ol.viewGrid": "Grid",
+      "ol.gridSub": "Each row is a section of your story. Plot threads are your own columns: note what each thread does in each section, before or after you write it. Covenant columns fill themselves: a square counts how often that name appears in that section, found in the text as it stands. Choose a square to open the desk at that name.",
+      "ol.gridEmpty": "Add a plot thread to plan the book section by section, or add the people, places and things of your book to the Covenant: each one becomes a column here.",
+      "ol.gridOpenCov": "Open the Covenant",
+      "ol.gridNoSecs": "The story has no sections yet.",
+      "ol.gridSection": "Section",
+      "ol.gridTotal": "Whole book",
+      "ol.gridAria": "The story section by section, against plot threads and Covenant entries",
+      "ol.threadAdd": "Add a plot thread",
+      "ol.threadName": "Name of the new plot thread",
+      "ol.threadNamePh": "Name a thread, e.g. The ledger",
+      "ol.threadType": "Plot thread",
+      "ol.threadRename": "Name of the plot thread {name}",
+      "ol.threadDel": "Remove the plot thread {name} and its notes",
+      "ol.threadDeleted": "Plot thread removed: {name}",
+      "ol.threadAdded": "Plot thread added: {name}",
+      "ol.threadNoteFor": "{thread} in {sec}",
+      "ol.threadNotes": "notes: {n}"
+    },
+    "es": {
+      "ol.viewGrid": "Cuadrícula",
+      "ol.gridSub": "Cada fila es una sección de tu historia. Las tramas son tus propias columnas: anota qué hace cada trama en cada sección, antes o después de escribirla. Las columnas del Pacto se llenan solas: un cuadro cuenta cuántas veces aparece ese nombre en esa sección, buscado en el texto tal como está. Elige un cuadro para abrir el escritorio en ese nombre.",
+      "ol.gridEmpty": "Añade una trama para planear el libro sección por sección, o añade al Pacto las personas, los lugares y las cosas de tu libro: cada una será aquí una columna.",
+      "ol.gridOpenCov": "Abrir el Pacto",
+      "ol.gridNoSecs": "La historia aún no tiene secciones.",
+      "ol.gridSection": "Sección",
+      "ol.gridTotal": "Todo el libro",
+      "ol.gridAria": "La historia sección por sección, frente a las tramas y las entradas del Pacto",
+      "ol.threadAdd": "Añadir una trama",
+      "ol.threadName": "Nombre de la nueva trama",
+      "ol.threadNamePh": "Ponle nombre, p. ej. El libro de cuentas",
+      "ol.threadType": "Trama",
+      "ol.threadRename": "Nombre de la trama {name}",
+      "ol.threadDel": "Quitar la trama {name} y sus notas",
+      "ol.threadDeleted": "Trama quitada: {name}",
+      "ol.threadAdded": "Trama añadida: {name}",
+      "ol.threadNoteFor": "{thread} en {sec}",
+      "ol.threadNotes": "notas: {n}"
+    },
+    "fr": {
+      "ol.viewGrid": "Grille",
+      "ol.gridSub": "Chaque ligne est une section de votre histoire. Les intrigues sont vos propres colonnes : notez ce que fait chaque intrigue dans chaque section, avant ou après l'avoir écrite. Les colonnes du Pacte se remplissent seules : une case compte combien de fois ce nom apparaît dans cette section, cherché dans le texte tel qu'il est. Choisissez une case pour ouvrir le bureau sur ce nom.",
+      "ol.gridEmpty": "Ajoutez une intrigue pour planifier le livre section par section, ou ajoutez au Pacte les personnes, les lieux et les choses de votre livre : chacun devient ici une colonne.",
+      "ol.gridOpenCov": "Ouvrir le Pacte",
+      "ol.gridNoSecs": "L'histoire n'a pas encore de sections.",
+      "ol.gridSection": "Section",
+      "ol.gridTotal": "Tout le livre",
+      "ol.gridAria": "L'histoire section par section, face aux intrigues et aux entrées du Pacte",
+      "ol.threadAdd": "Ajouter une intrigue",
+      "ol.threadName": "Nom de la nouvelle intrigue",
+      "ol.threadNamePh": "Nommez-la, p. ex. Le registre",
+      "ol.threadType": "Intrigue",
+      "ol.threadRename": "Nom de l'intrigue {name}",
+      "ol.threadDel": "Retirer l'intrigue {name} et ses notes",
+      "ol.threadDeleted": "Intrigue retirée : {name}",
+      "ol.threadAdded": "Intrigue ajoutée : {name}",
+      "ol.threadNoteFor": "{thread} dans {sec}",
+      "ol.threadNotes": "notes : {n}"
+    },
+    "de": {
+      "ol.viewGrid": "Raster",
+      "ol.gridSub": "Jede Zeile ist ein Abschnitt Ihrer Geschichte. Handlungsstränge sind Ihre eigenen Spalten: Notieren Sie, was jeder Strang in jedem Abschnitt tut, bevor oder nachdem Sie ihn schreiben. Die Spalten des Pakts füllen sich selbst: Ein Feld zählt, wie oft dieser Name in diesem Abschnitt vorkommt, gefunden im Text, wie er gerade steht. Wählen Sie ein Feld, um den Schreibtisch bei diesem Namen zu öffnen.",
+      "ol.gridEmpty": "Legen Sie einen Handlungsstrang an, um das Buch Abschnitt für Abschnitt zu planen, oder tragen Sie die Personen, Orte und Dinge Ihres Buches in den Pakt ein: Jeder Eintrag wird hier zu einer Spalte.",
+      "ol.gridOpenCov": "Pakt öffnen",
+      "ol.gridNoSecs": "Die Geschichte hat noch keine Abschnitte.",
+      "ol.gridSection": "Abschnitt",
+      "ol.gridTotal": "Ganzes Buch",
+      "ol.gridAria": "Die Geschichte Abschnitt für Abschnitt, mit Handlungssträngen und Einträgen des Pakts",
+      "ol.threadAdd": "Handlungsstrang anlegen",
+      "ol.threadName": "Name des neuen Handlungsstrangs",
+      "ol.threadNamePh": "Benennen, z. B. Das Kassenbuch",
+      "ol.threadType": "Handlungsstrang",
+      "ol.threadRename": "Name des Handlungsstrangs {name}",
+      "ol.threadDel": "Handlungsstrang {name} samt Notizen entfernen",
+      "ol.threadDeleted": "Handlungsstrang entfernt: {name}",
+      "ol.threadAdded": "Handlungsstrang angelegt: {name}",
+      "ol.threadNoteFor": "{thread} in {sec}",
+      "ol.threadNotes": "Notizen: {n}"
+    },
+    "it": {
+      "ol.viewGrid": "Griglia",
+      "ol.gridSub": "Ogni riga è una sezione della tua storia. Le trame sono colonne tue: annota cosa fa ogni trama in ogni sezione, prima o dopo averla scritta. Le colonne del Patto si riempiono da sole: un riquadro conta quante volte quel nome compare in quella sezione, cercato nel testo così com'è. Scegli un riquadro per aprire la scrivania su quel nome.",
+      "ol.gridEmpty": "Aggiungi una trama per pianificare il libro sezione per sezione, oppure aggiungi al Patto le persone, i luoghi e le cose del tuo libro: ognuno diventa qui una colonna.",
+      "ol.gridOpenCov": "Apri il Patto",
+      "ol.gridNoSecs": "La storia non ha ancora sezioni.",
+      "ol.gridSection": "Sezione",
+      "ol.gridTotal": "Tutto il libro",
+      "ol.gridAria": "La storia sezione per sezione, accanto alle trame e alle voci del Patto",
+      "ol.threadAdd": "Aggiungi una trama",
+      "ol.threadName": "Nome della nuova trama",
+      "ol.threadNamePh": "Dalle un nome, es. Il registro",
+      "ol.threadType": "Trama",
+      "ol.threadRename": "Nome della trama {name}",
+      "ol.threadDel": "Rimuovi la trama {name} e le sue note",
+      "ol.threadDeleted": "Trama rimossa: {name}",
+      "ol.threadAdded": "Trama aggiunta: {name}",
+      "ol.threadNoteFor": "{thread} in {sec}",
+      "ol.threadNotes": "note: {n}"
+    },
+    "pt": {
+      "ol.viewGrid": "Grelha",
+      "ol.gridSub": "Cada linha é uma secção da sua história. Os enredos são colunas suas: anote o que cada enredo faz em cada secção, antes ou depois de a escrever. As colunas do Pacto preenchem-se sozinhas: um quadrado conta quantas vezes esse nome aparece nessa secção, procurado no texto tal como está. Escolha um quadrado para abrir a secretária nesse nome.",
+      "ol.gridEmpty": "Acrescente um enredo para planear o livro secção a secção, ou acrescente ao Pacto as pessoas, os lugares e as coisas do seu livro: cada um passa a ser aqui uma coluna.",
+      "ol.gridOpenCov": "Abrir o Pacto",
+      "ol.gridNoSecs": "A história ainda não tem secções.",
+      "ol.gridSection": "Secção",
+      "ol.gridTotal": "Livro inteiro",
+      "ol.gridAria": "A história secção a secção, face aos enredos e às entradas do Pacto",
+      "ol.threadAdd": "Acrescentar um enredo",
+      "ol.threadName": "Nome do novo enredo",
+      "ol.threadNamePh": "Dê-lhe um nome, p. ex. O livro-razão",
+      "ol.threadType": "Enredo",
+      "ol.threadRename": "Nome do enredo {name}",
+      "ol.threadDel": "Remover o enredo {name} e as suas notas",
+      "ol.threadDeleted": "Enredo removido: {name}",
+      "ol.threadAdded": "Enredo acrescentado: {name}",
+      "ol.threadNoteFor": "{thread} em {sec}",
+      "ol.threadNotes": "notas: {n}"
+    },
+    "nl": {
+      "ol.viewGrid": "Raster",
+      "ol.gridSub": "Elke rij is een deel van je verhaal. Verhaallijnen zijn je eigen kolommen: noteer wat elke lijn in elk deel doet, voor of nadat je het schrijft. De kolommen van het Verbond vullen zichzelf: een vakje telt hoe vaak die naam in dat deel voorkomt, gezocht in de tekst zoals die nu is. Kies een vakje om het bureau bij die naam te openen.",
+      "ol.gridEmpty": "Voeg een verhaallijn toe om het boek deel voor deel te plannen, of zet de mensen, plaatsen en dingen van je boek in het Verbond: elk ervan wordt hier een kolom.",
+      "ol.gridOpenCov": "Verbond openen",
+      "ol.gridNoSecs": "Het verhaal heeft nog geen delen.",
+      "ol.gridSection": "Deel",
+      "ol.gridTotal": "Hele boek",
+      "ol.gridAria": "Het verhaal deel voor deel, tegenover verhaallijnen en vermeldingen uit het Verbond",
+      "ol.threadAdd": "Verhaallijn toevoegen",
+      "ol.threadName": "Naam van de nieuwe verhaallijn",
+      "ol.threadNamePh": "Geef een naam, bijv. Het grootboek",
+      "ol.threadType": "Verhaallijn",
+      "ol.threadRename": "Naam van de verhaallijn {name}",
+      "ol.threadDel": "Verhaallijn {name} en de notities verwijderen",
+      "ol.threadDeleted": "Verhaallijn verwijderd: {name}",
+      "ol.threadAdded": "Verhaallijn toegevoegd: {name}",
+      "ol.threadNoteFor": "{thread} in {sec}",
+      "ol.threadNotes": "notities: {n}"
+    },
+    "pl": {
+      "ol.viewGrid": "Siatka",
+      "ol.gridSub": "Każdy wiersz to sekcja twojej historii. Wątki to twoje własne kolumny: zapisz, co każdy wątek robi w każdej sekcji, zanim ją napiszesz albo potem. Kolumny Przymierza wypełniają się same: pole liczy, ile razy to imię lub nazwa pojawia się w tej sekcji, wyszukane w tekście takim, jaki jest teraz. Wybierz pole, by otworzyć biurko w tym miejscu.",
+      "ol.gridEmpty": "Dodaj wątek, by planować książkę sekcja po sekcji, albo dodaj do Przymierza ludzi, miejsca i rzeczy ze swojej książki: każdy wpis stanie się tu kolumną.",
+      "ol.gridOpenCov": "Otwórz Przymierze",
+      "ol.gridNoSecs": "Historia nie ma jeszcze sekcji.",
+      "ol.gridSection": "Sekcja",
+      "ol.gridTotal": "Cała książka",
+      "ol.gridAria": "Historia sekcja po sekcji, zestawiona z wątkami i wpisami Przymierza",
+      "ol.threadAdd": "Dodaj wątek",
+      "ol.threadName": "Nazwa nowego wątku",
+      "ol.threadNamePh": "Nazwij go, np. Księga rachunkowa",
+      "ol.threadType": "Wątek",
+      "ol.threadRename": "Nazwa wątku {name}",
+      "ol.threadDel": "Usuń wątek {name} razem z notatkami",
+      "ol.threadDeleted": "Usunięto wątek: {name}",
+      "ol.threadAdded": "Dodano wątek: {name}",
+      "ol.threadNoteFor": "{thread} w: {sec}",
+      "ol.threadNotes": "notatki: {n}"
+    },
+    "ru": {
+      "ol.viewGrid": "Сетка",
+      "ol.gridSub": "Каждая строка — раздел вашей истории. Сюжетные линии — ваши собственные столбцы: отмечайте, что делает каждая линия в каждом разделе, до или после того, как вы его напишете. Столбцы Завета заполняются сами: клетка показывает, сколько раз это имя встречается в разделе, — по тексту в его нынешнем виде. Выберите клетку, чтобы открыть рабочий стол на этом имени.",
+      "ol.gridEmpty": "Добавьте сюжетную линию, чтобы планировать книгу раздел за разделом, или внесите в Завет людей, места и вещи вашей книги: каждая запись станет здесь столбцом.",
+      "ol.gridOpenCov": "Открыть Завет",
+      "ol.gridNoSecs": "В истории пока нет разделов.",
+      "ol.gridSection": "Раздел",
+      "ol.gridTotal": "Вся книга",
+      "ol.gridAria": "История раздел за разделом, рядом с сюжетными линиями и записями Завета",
+      "ol.threadAdd": "Добавить сюжетную линию",
+      "ol.threadName": "Название новой сюжетной линии",
+      "ol.threadNamePh": "Назовите её, например: Счётная книга",
+      "ol.threadType": "Сюжетная линия",
+      "ol.threadRename": "Название сюжетной линии {name}",
+      "ol.threadDel": "Удалить сюжетную линию {name} вместе с заметками",
+      "ol.threadDeleted": "Сюжетная линия удалена: {name}",
+      "ol.threadAdded": "Сюжетная линия добавлена: {name}",
+      "ol.threadNoteFor": "{thread} — {sec}",
+      "ol.threadNotes": "заметки: {n}"
+    },
+    "tr": {
+      "ol.viewGrid": "Izgara",
+      "ol.gridSub": "Her satır öykünüzün bir bölümüdür. Olay örgüleri sizin sütunlarınızdır: her örgünün her bölümde ne yaptığını, bölümü yazmadan önce ya da sonra not edin. Ahit sütunları kendiliğinden dolar: bir kare, o adın o bölümde kaç kez geçtiğini metnin şu anki hâlinden sayar. O ada masada gitmek için bir kare seçin.",
+      "ol.gridEmpty": "Kitabı bölüm bölüm planlamak için bir olay örgüsü ekleyin ya da kitabınızın kişilerini, yerlerini ve nesnelerini Ahit'e ekleyin: her biri burada bir sütun olur.",
+      "ol.gridOpenCov": "Ahit'i aç",
+      "ol.gridNoSecs": "Öykünün henüz bölümü yok.",
+      "ol.gridSection": "Bölüm",
+      "ol.gridTotal": "Tüm kitap",
+      "ol.gridAria": "Öykü bölüm bölüm, olay örgüleri ve Ahit kayıtlarıyla birlikte",
+      "ol.threadAdd": "Olay örgüsü ekle",
+      "ol.threadName": "Yeni olay örgüsünün adı",
+      "ol.threadNamePh": "Bir ad verin, ör. Defter",
+      "ol.threadType": "Olay örgüsü",
+      "ol.threadRename": "{name} olay örgüsünün adı",
+      "ol.threadDel": "{name} olay örgüsünü notlarıyla birlikte kaldır",
+      "ol.threadDeleted": "Olay örgüsü kaldırıldı: {name}",
+      "ol.threadAdded": "Olay örgüsü eklendi: {name}",
+      "ol.threadNoteFor": "{thread} · {sec}",
+      "ol.threadNotes": "not: {n}"
+    },
+    "ar": {
+      "ol.viewGrid": "الشبكة",
+      "ol.gridSub": "كل صف قسم من قصتك. الخيوط الحبكية أعمدتك الخاصة: دوّن ما يفعله كل خيط في كل قسم، قبل كتابته أو بعدها. أما أعمدة الميثاق فتمتلئ وحدها: يعدّ كل مربع كم مرة يرد ذلك الاسم في ذلك القسم، بحسب النص كما هو الآن. اختر مربعًا لتفتح المكتب عند ذلك الاسم.",
+      "ol.gridEmpty": "أضف خيطًا حبكيًا لتخطط الكتاب قسمًا قسمًا، أو أضف إلى الميثاق أشخاص كتابك وأماكنه وأشياءه: يصير كل منها عمودًا هنا.",
+      "ol.gridOpenCov": "افتح الميثاق",
+      "ol.gridNoSecs": "لا أقسام في القصة بعد.",
+      "ol.gridSection": "القسم",
+      "ol.gridTotal": "الكتاب كله",
+      "ol.gridAria": "القصة قسمًا قسمًا، أمام الخيوط الحبكية ومداخل الميثاق",
+      "ol.threadAdd": "أضف خيطًا حبكيًا",
+      "ol.threadName": "اسم الخيط الحبكي الجديد",
+      "ol.threadNamePh": "سمِّه، مثل: دفتر الحسابات",
+      "ol.threadType": "خيط حبكي",
+      "ol.threadRename": "اسم الخيط الحبكي {name}",
+      "ol.threadDel": "أزل الخيط الحبكي {name} وملاحظاته",
+      "ol.threadDeleted": "أُزيل الخيط الحبكي: {name}",
+      "ol.threadAdded": "أُضيف الخيط الحبكي: {name}",
+      "ol.threadNoteFor": "{thread} في {sec}",
+      "ol.threadNotes": "الملاحظات: {n}"
+    },
+    "hi": {
+      "ol.viewGrid": "ग्रिड",
+      "ol.gridSub": "हर पंक्ति आपकी कहानी का एक सेक्शन है। कहानी की धाराएँ आपके अपने कॉलम हैं: हर सेक्शन में हर धारा क्या करती है, यह लिखें, उसे लिखने से पहले या बाद में। अनुबंध के कॉलम अपने-आप भरते हैं: हर खाना गिनता है कि वह नाम उस सेक्शन में कितनी बार आता है, जैसा टेक्स्ट अभी है उसमें। उस नाम पर डेस्क खोलने के लिए कोई खाना चुनें।",
+      "ol.gridEmpty": "किताब को सेक्शन-दर-सेक्शन प्लान करने के लिए कहानी की एक धारा जोड़ें, या अपनी किताब के लोग, जगहें और चीज़ें अनुबंध में जोड़ें: हर एक यहाँ एक कॉलम बन जाता है।",
+      "ol.gridOpenCov": "अनुबंध खोलें",
+      "ol.gridNoSecs": "कहानी में अभी कोई सेक्शन नहीं है।",
+      "ol.gridSection": "सेक्शन",
+      "ol.gridTotal": "पूरी किताब",
+      "ol.gridAria": "कहानी सेक्शन-दर-सेक्शन, कहानी की धाराओं और अनुबंध की प्रविष्टियों के सामने",
+      "ol.threadAdd": "कहानी की धारा जोड़ें",
+      "ol.threadName": "कहानी की नई धारा का नाम",
+      "ol.threadNamePh": "धारा को नाम दें, जैसे The ledger",
+      "ol.threadType": "कहानी की धारा",
+      "ol.threadRename": "कहानी की धारा {name} का नाम",
+      "ol.threadDel": "कहानी की धारा {name} और उसके नोट्स हटाएँ",
+      "ol.threadDeleted": "कहानी की धारा हटा दी गई: {name}",
+      "ol.threadAdded": "कहानी की धारा जोड़ी गई: {name}",
+      "ol.threadNoteFor": "{sec} में {thread}",
+      "ol.threadNotes": "नोट्स: {n}"
+    },
+    "mr": {
+      "ol.viewGrid": "जाळी",
+      "ol.gridSub": "प्रत्येक ओळ तुमच्या कथेचा एक विभाग आहे. कथानकाचे धागे हे तुमचे स्वतःचे स्तंभ आहेत: प्रत्येक धागा प्रत्येक विभागात काय करतो ते लिहून ठेवा, तो विभाग लिहिण्याआधी किंवा नंतर. करारातील स्तंभ आपोआप भरतात: एखादा कप्पा सांगतो की ते नाव त्या विभागात किती वेळा येते, सध्या आहे त्या मजकुरात शोधून. ते नाव डेस्कवर उघडण्यासाठी कप्पा निवडा.",
+      "ol.gridEmpty": "पुस्तकाची विभागवार योजना करण्यासाठी कथानकाचा धागा जोडा, किंवा तुमच्या पुस्तकातील व्यक्ती, ठिकाणे आणि गोष्टी करारात जोडा: प्रत्येकाचा इथे एक स्तंभ बनतो.",
+      "ol.gridOpenCov": "करार उघडा",
+      "ol.gridNoSecs": "कथेत अजून एकही विभाग नाही.",
+      "ol.gridSection": "विभाग",
+      "ol.gridTotal": "संपूर्ण पुस्तक",
+      "ol.gridAria": "कथा विभागवार, कथानकाचे धागे आणि करारातील नोंदींच्या समोर",
+      "ol.threadAdd": "कथानकाचा धागा जोडा",
+      "ol.threadName": "नव्या कथानकाच्या धाग्याचे नाव",
+      "ol.threadNamePh": "धाग्याला नाव द्या, उदा. हिशोबवही",
+      "ol.threadType": "कथानकाचा धागा",
+      "ol.threadRename": "{name} या कथानकाच्या धाग्याचे नाव",
+      "ol.threadDel": "{name} हा कथानकाचा धागा आणि त्याच्या टिपा काढा",
+      "ol.threadDeleted": "कथानकाचा धागा काढला: {name}",
+      "ol.threadAdded": "कथानकाचा धागा जोडला: {name}",
+      "ol.threadNoteFor": "{sec} मधील {thread}",
+      "ol.threadNotes": "टिपा: {n}"
+    },
+    "ja": {
+      "ol.viewGrid": "グリッド",
+      "ol.gridSub": "各行は物語のセクションです。プロットの筋はあなた自身の列です。各セクションでその筋が何をするかを、書く前でも後でもメモできます。盟約の列は自動で埋まります。マスには、その名前がそのセクションに何回出てくるかを、いまの本文から数えて表示します。マスを選ぶと、その名前の箇所でデスクが開きます。",
+      "ol.gridEmpty": "プロットの筋を追加すると、セクションごとに本を計画できます。また、盟約に本の人物・場所・ものを追加すると、それぞれがここで列になります。",
+      "ol.gridOpenCov": "盟約を開く",
+      "ol.gridNoSecs": "物語にはまだセクションがありません。",
+      "ol.gridSection": "セクション",
+      "ol.gridTotal": "本全体",
+      "ol.gridAria": "物語をセクションごとに、プロットの筋と盟約の項目に照らして表示",
+      "ol.threadAdd": "プロットの筋を追加",
+      "ol.threadName": "新しいプロットの筋の名前",
+      "ol.threadNamePh": "名前を付ける（例：帳簿）",
+      "ol.threadType": "プロットの筋",
+      "ol.threadRename": "プロットの筋「{name}」の名前",
+      "ol.threadDel": "プロットの筋「{name}」とメモを削除",
+      "ol.threadDeleted": "プロットの筋を削除しました：{name}",
+      "ol.threadAdded": "プロットの筋を追加しました：{name}",
+      "ol.threadNoteFor": "{sec} の {thread}",
+      "ol.threadNotes": "メモ: {n}"
+    },
+    "zh-Hans": {
+      "ol.viewGrid": "网格",
+      "ol.gridSub": "每一行是故事的一个部分。情节线是你自己的列：记下每条情节线在每个部分里做了什么，写之前写之后都可以。盟约的列会自动填满：方格显示这个名字在该部分出现的次数，按正文当前的样子统计。选择一个方格，即可在书桌上打开该名字所在之处。",
+      "ol.gridEmpty": "添加一条情节线，逐部分规划这本书；或在盟约中添加书里的人物、地点和事物，每一个都会在这里成为一列。",
+      "ol.gridOpenCov": "打开盟约",
+      "ol.gridNoSecs": "故事还没有任何部分。",
+      "ol.gridSection": "部分",
+      "ol.gridTotal": "全书",
+      "ol.gridAria": "按部分逐一列出故事，对照情节线和盟约条目",
+      "ol.threadAdd": "添加情节线",
+      "ol.threadName": "新情节线的名称",
+      "ol.threadNamePh": "起个名字，例如：账本",
+      "ol.threadType": "情节线",
+      "ol.threadRename": "情节线「{name}」的名称",
+      "ol.threadDel": "删除情节线「{name}」及其笔记",
+      "ol.threadDeleted": "已删除情节线：{name}",
+      "ol.threadAdded": "已添加情节线：{name}",
+      "ol.threadNoteFor": "{sec}中的{thread}",
+      "ol.threadNotes": "笔记：{n}"
+    }
+  },
+  "html": {
+    "const": "OL_GRID_STRINGS",
+    "frame": null,
+    "object": {
+      "indent": "\n        ",
+      "lines": [
+        ["en"],
+        ["es"],
+        ["fr"],
+        ["de"],
+        ["it"],
+        ["pt"],
+        ["nl"],
+        ["pl"],
+        ["ru"],
+        ["tr"],
+        ["ar"],
+        ["ja"],
+        ["zh-Hans"]
+      ],
+      "child": {
+        "en": {
+          "inline": true,
+          "lines": [
+            ["ol.viewGrid", "ol.gridSub", "ol.gridEmpty", "ol.gridOpenCov", "ol.gridNoSecs", "ol.gridSection", "ol.gridTotal", "ol.gridAria", "ol.threadAdd", "ol.threadName", "ol.threadNamePh", "ol.threadType", "ol.threadRename", "ol.threadDel", "ol.threadDeleted", "ol.threadAdded", "ol.threadNoteFor", "ol.threadNotes"]
+          ],
+          "tail": " "
+        },
+        "es": {
+          "inline": true,
+          "lines": [
+            ["ol.viewGrid", "ol.gridSub", "ol.gridEmpty", "ol.gridOpenCov", "ol.gridNoSecs", "ol.gridSection", "ol.gridTotal", "ol.gridAria", "ol.threadAdd", "ol.threadName", "ol.threadNamePh", "ol.threadType", "ol.threadRename", "ol.threadDel", "ol.threadDeleted", "ol.threadAdded", "ol.threadNoteFor", "ol.threadNotes"]
+          ],
+          "tail": " "
+        },
+        "fr": {
+          "inline": true,
+          "lines": [
+            ["ol.viewGrid", "ol.gridSub", "ol.gridEmpty", "ol.gridOpenCov", "ol.gridNoSecs", "ol.gridSection", "ol.gridTotal", "ol.gridAria", "ol.threadAdd", "ol.threadName", "ol.threadNamePh", "ol.threadType", "ol.threadRename", "ol.threadDel", "ol.threadDeleted", "ol.threadAdded", "ol.threadNoteFor", "ol.threadNotes"]
+          ],
+          "tail": " "
+        },
+        "de": {
+          "inline": true,
+          "lines": [
+            ["ol.viewGrid", "ol.gridSub", "ol.gridEmpty", "ol.gridOpenCov", "ol.gridNoSecs", "ol.gridSection", "ol.gridTotal", "ol.gridAria", "ol.threadAdd", "ol.threadName", "ol.threadNamePh", "ol.threadType", "ol.threadRename", "ol.threadDel", "ol.threadDeleted", "ol.threadAdded", "ol.threadNoteFor", "ol.threadNotes"]
+          ],
+          "tail": " "
+        },
+        "it": {
+          "inline": true,
+          "lines": [
+            ["ol.viewGrid", "ol.gridSub", "ol.gridEmpty", "ol.gridOpenCov", "ol.gridNoSecs", "ol.gridSection", "ol.gridTotal", "ol.gridAria", "ol.threadAdd", "ol.threadName", "ol.threadNamePh", "ol.threadType", "ol.threadRename", "ol.threadDel", "ol.threadDeleted", "ol.threadAdded", "ol.threadNoteFor", "ol.threadNotes"]
+          ],
+          "tail": " "
+        },
+        "pt": {
+          "inline": true,
+          "lines": [
+            ["ol.viewGrid", "ol.gridSub", "ol.gridEmpty", "ol.gridOpenCov", "ol.gridNoSecs", "ol.gridSection", "ol.gridTotal", "ol.gridAria", "ol.threadAdd", "ol.threadName", "ol.threadNamePh", "ol.threadType", "ol.threadRename", "ol.threadDel", "ol.threadDeleted", "ol.threadAdded", "ol.threadNoteFor", "ol.threadNotes"]
+          ],
+          "tail": " "
+        },
+        "nl": {
+          "inline": true,
+          "lines": [
+            ["ol.viewGrid", "ol.gridSub", "ol.gridEmpty", "ol.gridOpenCov", "ol.gridNoSecs", "ol.gridSection", "ol.gridTotal", "ol.gridAria", "ol.threadAdd", "ol.threadName", "ol.threadNamePh", "ol.threadType", "ol.threadRename", "ol.threadDel", "ol.threadDeleted", "ol.threadAdded", "ol.threadNoteFor", "ol.threadNotes"]
+          ],
+          "tail": " "
+        },
+        "pl": {
+          "inline": true,
+          "lines": [
+            ["ol.viewGrid", "ol.gridSub", "ol.gridEmpty", "ol.gridOpenCov", "ol.gridNoSecs", "ol.gridSection", "ol.gridTotal", "ol.gridAria", "ol.threadAdd", "ol.threadName", "ol.threadNamePh", "ol.threadType", "ol.threadRename", "ol.threadDel", "ol.threadDeleted", "ol.threadAdded", "ol.threadNoteFor", "ol.threadNotes"]
+          ],
+          "tail": " "
+        },
+        "ru": {
+          "inline": true,
+          "lines": [
+            ["ol.viewGrid", "ol.gridSub", "ol.gridEmpty", "ol.gridOpenCov", "ol.gridNoSecs", "ol.gridSection", "ol.gridTotal", "ol.gridAria", "ol.threadAdd", "ol.threadName", "ol.threadNamePh", "ol.threadType", "ol.threadRename", "ol.threadDel", "ol.threadDeleted", "ol.threadAdded", "ol.threadNoteFor", "ol.threadNotes"]
+          ],
+          "tail": " "
+        },
+        "tr": {
+          "inline": true,
+          "lines": [
+            ["ol.viewGrid", "ol.gridSub", "ol.gridEmpty", "ol.gridOpenCov", "ol.gridNoSecs", "ol.gridSection", "ol.gridTotal", "ol.gridAria", "ol.threadAdd", "ol.threadName", "ol.threadNamePh", "ol.threadType", "ol.threadRename", "ol.threadDel", "ol.threadDeleted", "ol.threadAdded", "ol.threadNoteFor", "ol.threadNotes"]
+          ],
+          "tail": " "
+        },
+        "ar": {
+          "inline": true,
+          "lines": [
+            ["ol.viewGrid", "ol.gridSub", "ol.gridEmpty", "ol.gridOpenCov", "ol.gridNoSecs", "ol.gridSection", "ol.gridTotal", "ol.gridAria", "ol.threadAdd", "ol.threadName", "ol.threadNamePh", "ol.threadType", "ol.threadRename", "ol.threadDel", "ol.threadDeleted", "ol.threadAdded", "ol.threadNoteFor", "ol.threadNotes"]
+          ],
+          "tail": " "
+        },
+        "ja": {
+          "inline": true,
+          "lines": [
+            ["ol.viewGrid", "ol.gridSub", "ol.gridEmpty", "ol.gridOpenCov", "ol.gridNoSecs", "ol.gridSection", "ol.gridTotal", "ol.gridAria", "ol.threadAdd", "ol.threadName", "ol.threadNamePh", "ol.threadType", "ol.threadRename", "ol.threadDel", "ol.threadDeleted", "ol.threadAdded", "ol.threadNoteFor", "ol.threadNotes"]
+          ],
+          "tail": " "
+        },
+        "zh-Hans": {
+          "inline": true,
+          "lines": [
+            ["ol.viewGrid", "ol.gridSub", "ol.gridEmpty", "ol.gridOpenCov", "ol.gridNoSecs", "ol.gridSection", "ol.gridTotal", "ol.gridAria", "ol.threadAdd", "ol.threadName", "ol.threadNamePh", "ol.threadType", "ol.threadRename", "ol.threadDel", "ol.threadDeleted", "ol.threadAdded", "ol.threadNoteFor", "ol.threadNotes"]
+          ],
+          "tail": " "
+        }
+      },
+      "tail": "\n      "
+    }
+  }
+}

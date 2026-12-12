@@ -1,0 +1,244 @@
+{
+  "feature": "wrap-server",
+  "strings": {
+    "en": {
+      "wrap.offline": "The cover wrap is painted on the Beuk server, so it needs a connection. Your cover stays safe on this device. Try again when you are back online.",
+      "wrap.signin": "Sign in to download the cover wrap. The Beuk server paints it from the cover on your desk. To keep this design, choose “{use}” first, then “{signIn}” at the top of the studio.",
+      "wrap.building": "Painting on the server…",
+      "wrap.tooLarge": "This book is too large to send to the server for a cover wrap.",
+      "wrap.failed": "The cover wrap could not be made: {error}"
+    },
+    "es": {
+      "wrap.offline": "The cover wrap is painted on the Beuk server, so it needs a connection. Your cover stays safe on this device. Try again when you are back online.",
+      "wrap.signin": "Sign in to download the cover wrap. The Beuk server paints it from the cover on your desk. To keep this design, choose “{use}” first, then “{signIn}” at the top of the studio.",
+      "wrap.building": "Painting on the server…",
+      "wrap.tooLarge": "This book is too large to send to the server for a cover wrap.",
+      "wrap.failed": "The cover wrap could not be made: {error}"
+    },
+    "fr": {
+      "wrap.offline": "The cover wrap is painted on the Beuk server, so it needs a connection. Your cover stays safe on this device. Try again when you are back online.",
+      "wrap.signin": "Sign in to download the cover wrap. The Beuk server paints it from the cover on your desk. To keep this design, choose “{use}” first, then “{signIn}” at the top of the studio.",
+      "wrap.building": "Painting on the server…",
+      "wrap.tooLarge": "This book is too large to send to the server for a cover wrap.",
+      "wrap.failed": "The cover wrap could not be made: {error}"
+    },
+    "de": {
+      "wrap.offline": "The cover wrap is painted on the Beuk server, so it needs a connection. Your cover stays safe on this device. Try again when you are back online.",
+      "wrap.signin": "Sign in to download the cover wrap. The Beuk server paints it from the cover on your desk. To keep this design, choose “{use}” first, then “{signIn}” at the top of the studio.",
+      "wrap.building": "Painting on the server…",
+      "wrap.tooLarge": "This book is too large to send to the server for a cover wrap.",
+      "wrap.failed": "The cover wrap could not be made: {error}"
+    },
+    "it": {
+      "wrap.offline": "The cover wrap is painted on the Beuk server, so it needs a connection. Your cover stays safe on this device. Try again when you are back online.",
+      "wrap.signin": "Sign in to download the cover wrap. The Beuk server paints it from the cover on your desk. To keep this design, choose “{use}” first, then “{signIn}” at the top of the studio.",
+      "wrap.building": "Painting on the server…",
+      "wrap.tooLarge": "This book is too large to send to the server for a cover wrap.",
+      "wrap.failed": "The cover wrap could not be made: {error}"
+    },
+    "pt": {
+      "wrap.offline": "The cover wrap is painted on the Beuk server, so it needs a connection. Your cover stays safe on this device. Try again when you are back online.",
+      "wrap.signin": "Sign in to download the cover wrap. The Beuk server paints it from the cover on your desk. To keep this design, choose “{use}” first, then “{signIn}” at the top of the studio.",
+      "wrap.building": "Painting on the server…",
+      "wrap.tooLarge": "This book is too large to send to the server for a cover wrap.",
+      "wrap.failed": "The cover wrap could not be made: {error}"
+    },
+    "nl": {
+      "wrap.offline": "The cover wrap is painted on the Beuk server, so it needs a connection. Your cover stays safe on this device. Try again when you are back online.",
+      "wrap.signin": "Sign in to download the cover wrap. The Beuk server paints it from the cover on your desk. To keep this design, choose “{use}” first, then “{signIn}” at the top of the studio.",
+      "wrap.building": "Painting on the server…",
+      "wrap.tooLarge": "This book is too large to send to the server for a cover wrap.",
+      "wrap.failed": "The cover wrap could not be made: {error}"
+    },
+    "pl": {
+      "wrap.offline": "The cover wrap is painted on the Beuk server, so it needs a connection. Your cover stays safe on this device. Try again when you are back online.",
+      "wrap.signin": "Sign in to download the cover wrap. The Beuk server paints it from the cover on your desk. To keep this design, choose “{use}” first, then “{signIn}” at the top of the studio.",
+      "wrap.building": "Painting on the server…",
+      "wrap.tooLarge": "This book is too large to send to the server for a cover wrap.",
+      "wrap.failed": "The cover wrap could not be made: {error}"
+    },
+    "ru": {
+      "wrap.offline": "The cover wrap is painted on the Beuk server, so it needs a connection. Your cover stays safe on this device. Try again when you are back online.",
+      "wrap.signin": "Sign in to download the cover wrap. The Beuk server paints it from the cover on your desk. To keep this design, choose “{use}” first, then “{signIn}” at the top of the studio.",
+      "wrap.building": "Painting on the server…",
+      "wrap.tooLarge": "This book is too large to send to the server for a cover wrap.",
+      "wrap.failed": "The cover wrap could not be made: {error}"
+    },
+    "tr": {
+      "wrap.offline": "The cover wrap is painted on the Beuk server, so it needs a connection. Your cover stays safe on this device. Try again when you are back online.",
+      "wrap.signin": "Sign in to download the cover wrap. The Beuk server paints it from the cover on your desk. To keep this design, choose “{use}” first, then “{signIn}” at the top of the studio.",
+      "wrap.building": "Painting on the server…",
+      "wrap.tooLarge": "This book is too large to send to the server for a cover wrap.",
+      "wrap.failed": "The cover wrap could not be made: {error}"
+    },
+    "ar": {
+      "wrap.offline": "The cover wrap is painted on the Beuk server, so it needs a connection. Your cover stays safe on this device. Try again when you are back online.",
+      "wrap.signin": "Sign in to download the cover wrap. The Beuk server paints it from the cover on your desk. To keep this design, choose “{use}” first, then “{signIn}” at the top of the studio.",
+      "wrap.building": "Painting on the server…",
+      "wrap.tooLarge": "This book is too large to send to the server for a cover wrap.",
+      "wrap.failed": "The cover wrap could not be made: {error}"
+    },
+    "hi": {
+      "wrap.offline": "कवर रैप Beuk सर्वर पर बनता है, इसलिए इसके लिए कनेक्शन चाहिए। आपका कवर इस डिवाइस पर सुरक्षित है। ऑनलाइन वापस आने पर फिर से कोशिश करें।",
+      "wrap.signin": "कवर रैप डाउनलोड करने के लिए साइन इन करें। Beuk सर्वर इसे आपकी डेस्क पर रखे कवर से बनाता है। यह डिज़ाइन रखने के लिए पहले “{use}” चुनें, फिर स्टूडियो में सबसे ऊपर “{signIn}”।",
+      "wrap.building": "सर्वर पर बन रहा है…",
+      "wrap.tooLarge": "यह किताब इतनी बड़ी है कि कवर रैप बनाने के लिए इसे सर्वर पर नहीं भेजा जा सकता।",
+      "wrap.failed": "कवर रैप नहीं बन सका: {error}"
+    },
+    "mr": {
+      "wrap.offline": "मुखपृष्ठ रॅप Beuk सर्व्हरवर तयार होतो, म्हणून त्यासाठी इंटरनेट कनेक्शन लागते. तुमचे मुखपृष्ठ या डिव्हाइसवर सुरक्षित आहे. पुन्हा ऑनलाइन आल्यावर प्रयत्न करा.",
+      "wrap.signin": "मुखपृष्ठ रॅप डाउनलोड करण्यासाठी साइन इन करा. Beuk सर्व्हर तो तुमच्या डेस्कवरील मुखपृष्ठावरून तयार करतो. हे डिझाइन ठेवायचे असल्यास आधी “{use}” निवडा, मग स्टुडिओच्या वरच्या भागात “{signIn}”.",
+      "wrap.building": "सर्व्हरवर तयार होत आहे…",
+      "wrap.tooLarge": "मुखपृष्ठ रॅपसाठी सर्व्हरला पाठवायला हे पुस्तक खूप मोठे आहे.",
+      "wrap.failed": "मुखपृष्ठ रॅप बनवता आला नाही: {error}"
+    },
+    "ja": {
+      "wrap.offline": "The cover wrap is painted on the Beuk server, so it needs a connection. Your cover stays safe on this device. Try again when you are back online.",
+      "wrap.signin": "Sign in to download the cover wrap. The Beuk server paints it from the cover on your desk. To keep this design, choose “{use}” first, then “{signIn}” at the top of the studio.",
+      "wrap.building": "Painting on the server…",
+      "wrap.tooLarge": "This book is too large to send to the server for a cover wrap.",
+      "wrap.failed": "The cover wrap could not be made: {error}"
+    },
+    "zh-Hans": {
+      "wrap.offline": "The cover wrap is painted on the Beuk server, so it needs a connection. Your cover stays safe on this device. Try again when you are back online.",
+      "wrap.signin": "Sign in to download the cover wrap. The Beuk server paints it from the cover on your desk. To keep this design, choose “{use}” first, then “{signIn}” at the top of the studio.",
+      "wrap.building": "Painting on the server…",
+      "wrap.tooLarge": "This book is too large to send to the server for a cover wrap.",
+      "wrap.failed": "The cover wrap could not be made: {error}"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 731,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [["wrap.offline", "wrap.signin", "wrap.building", "wrap.tooLarge", "wrap.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 732,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [["wrap.offline", "wrap.signin", "wrap.building", "wrap.tooLarge", "wrap.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 733,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [["wrap.offline", "wrap.signin", "wrap.building", "wrap.tooLarge", "wrap.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 734,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [["wrap.offline", "wrap.signin", "wrap.building", "wrap.tooLarge", "wrap.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 735,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [["wrap.offline", "wrap.signin", "wrap.building", "wrap.tooLarge", "wrap.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 736,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [["wrap.offline", "wrap.signin", "wrap.building", "wrap.tooLarge", "wrap.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 737,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [["wrap.offline", "wrap.signin", "wrap.building", "wrap.tooLarge", "wrap.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 738,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [["wrap.offline", "wrap.signin", "wrap.building", "wrap.tooLarge", "wrap.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 739,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [["wrap.offline", "wrap.signin", "wrap.building", "wrap.tooLarge", "wrap.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 740,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [["wrap.offline", "wrap.signin", "wrap.building", "wrap.tooLarge", "wrap.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 741,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [["wrap.offline", "wrap.signin", "wrap.building", "wrap.tooLarge", "wrap.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 742,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [["wrap.offline", "wrap.signin", "wrap.building", "wrap.tooLarge", "wrap.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 743,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [["wrap.offline", "wrap.signin", "wrap.building", "wrap.tooLarge", "wrap.failed"]],
+          "tail": " "
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "feature": "plurals-bible",
+  "plurals": {
+    "pl": {
+      "bible.nMentions": {
+        "many": "{n} wzmianek"
+      },
+      "bible.cellTip": {
+        "many": "{sec}: {n} wzmianek"
+      },
+      "bible.ambiguous": {
+        "many": "Pominięto {n} miejsc, w których ta nazwa należy też do innego wpisu."
+      },
+      "bible.seedAdd": {
+        "many": "Dodaj {n} wpisów"
+      },
+      "bible.seedAdded": {
+        "many": "Dodano {n} wpisów."
+      },
+      "bible.importDone": {
+        "many": "Dodano {n} wpisów."
+      },
+      "bible.exported": {
+        "many": "Zapisano {n} wpisów w {file}."
+      },
+      "bible.seedHidden": {
+        "many": "Pominięto {n} imion ukrytych w Story Insights."
+      },
+      "bible.importPics": {
+        "many": "{n} obrazów trafiło do biblioteki obrazów."
+      }
+    },
+    "ru": {
+      "bible.nMentions": {
+        "few": "{n} упоминания"
+      },
+      "bible.cellTip": {
+        "few": "{sec}: {n} упоминания"
+      },
+      "bible.ambiguous": {
+        "few": "Пропущено {n} места, где это имя принадлежит и другой записи."
+      },
+      "bible.seedAdd": {
+        "few": "Добавить {n} записи"
+      },
+      "bible.seedAdded": {
+        "few": "Добавлено {n} записи."
+      },
+      "bible.importDone": {
+        "few": "Добавлено {n} записи."
+      },
+      "bible.exported": {
+        "few": "{n} записи сохранено в {file}."
+      },
+      "bible.seedHidden": {
+        "few": "Пропущено {n} имени, скрытых в Story Insights."
+      },
+      "bible.importPics": {
+        "few": "{n} изображения добавлено в библиотеку изображений."
+      }
+    },
+    "ar": {
+      "bible.nMentions": {
+        "two": "إشارتان",
+        "few": "{n} إشارات"
+      },
+      "bible.nSections": {
+        "two": "في قسمين",
+        "few": "في {n} أقسام"
+      },
+      "bible.cellTip": {
+        "two": "{sec}: إشارتان",
+        "few": "{sec}: {n} إشارات"
+      },
+      "bible.seedAdd": {
+        "two": "إضافة مدخلين",
+        "few": "إضافة {n} مداخل"
+      },
+      "bible.seedAdded": {
+        "two": "أُضيف مدخلان.",
+        "few": "أُضيفت {n} مداخل."
+      },
+      "bible.importDone": {
+        "two": "أُضيف مدخلان.",
+        "few": "أُضيفت {n} مداخل."
+      },
+      "bible.exported": {
+        "two": "حُفظ مدخلان في {file}.",
+        "few": "حُفظت {n} مداخل في {file}."
+      },
+      "bible.importPics": {
+        "two": "انضمت صورتان إلى مكتبة الصور.",
+        "few": "انضمت {n} صور إلى مكتبة الصور."
+      }
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 572,
+        "kind": "plural",
+        "lang": "pl",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["bible.nMentions", "bible.cellTip"],
+            ["bible.ambiguous"],
+            ["bible.seedAdd", "bible.seedAdded", "bible.importDone"],
+            ["bible.exported", "bible.seedHidden"],
+            ["bible.importPics"]
+          ],
+          "child": {
+            "bible.nMentions": {"inline": true, "lines": [["many"]], "keyRaw": {"many": "many"}, "tail": " "},
+            "bible.cellTip": {"inline": true, "lines": [["many"]], "keyRaw": {"many": "many"}, "tail": " "},
+            "bible.ambiguous": {"inline": true, "lines": [["many"]], "keyRaw": {"many": "many"}, "tail": " "},
+            "bible.seedAdd": {"inline": true, "lines": [["many"]], "keyRaw": {"many": "many"}, "tail": " "},
+            "bible.seedAdded": {"inline": true, "lines": [["many"]], "keyRaw": {"many": "many"}, "tail": " "},
+            "bible.importDone": {"inline": true, "lines": [["many"]], "keyRaw": {"many": "many"}, "tail": " "},
+            "bible.exported": {"inline": true, "lines": [["many"]], "keyRaw": {"many": "many"}, "tail": " "},
+            "bible.seedHidden": {"inline": true, "lines": [["many"]], "keyRaw": {"many": "many"}, "tail": " "},
+            "bible.importPics": {"inline": true, "lines": [["many"]], "keyRaw": {"many": "many"}, "tail": " "}
+          },
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 573,
+        "kind": "plural",
+        "lang": "ru",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["bible.nMentions", "bible.cellTip"],
+            ["bible.ambiguous"],
+            ["bible.seedAdd", "bible.seedAdded", "bible.importDone"],
+            ["bible.exported", "bible.seedHidden"],
+            ["bible.importPics"]
+          ],
+          "child": {
+            "bible.nMentions": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "},
+            "bible.cellTip": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "},
+            "bible.ambiguous": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "},
+            "bible.seedAdd": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "},
+            "bible.seedAdded": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "},
+            "bible.importDone": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "},
+            "bible.exported": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "},
+            "bible.seedHidden": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "},
+            "bible.importPics": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "}
+          },
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 574,
+        "kind": "plural",
+        "lang": "ar",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["bible.nMentions", "bible.nSections"],
+            ["bible.cellTip"],
+            ["bible.seedAdd", "bible.seedAdded"],
+            ["bible.importDone", "bible.exported"],
+            ["bible.importPics"]
+          ],
+          "child": {
+            "bible.nMentions": {"inline": true, "lines": [["two", "few"]], "keyRaw": {"two": "two", "few": "few"}, "tail": " "},
+            "bible.nSections": {"inline": true, "lines": [["two", "few"]], "keyRaw": {"two": "two", "few": "few"}, "tail": " "},
+            "bible.cellTip": {"inline": true, "lines": [["two", "few"]], "keyRaw": {"two": "two", "few": "few"}, "tail": " "},
+            "bible.seedAdd": {"inline": true, "lines": [["two", "few"]], "keyRaw": {"two": "two", "few": "few"}, "tail": " "},
+            "bible.seedAdded": {"inline": true, "lines": [["two", "few"]], "keyRaw": {"two": "two", "few": "few"}, "tail": " "},
+            "bible.importDone": {"inline": true, "lines": [["two", "few"]], "keyRaw": {"two": "two", "few": "few"}, "tail": " "},
+            "bible.exported": {"inline": true, "lines": [["two", "few"]], "keyRaw": {"two": "two", "few": "few"}, "tail": " "},
+            "bible.importPics": {"inline": true, "lines": [["two", "few"]], "keyRaw": {"two": "two", "few": "few"}, "tail": " "}
+          },
+          "tail": "\n      "
+        }
+      }
+    ]
+  }
+}

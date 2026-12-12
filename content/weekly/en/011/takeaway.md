@@ -2,12 +2,10 @@
 title: If You're Shipping a Book This Month
 section: Takeaway
 place: takeaway
-deck: Four instructions from the composing room
+deck: Three instructions from the composing room
 ---
-Selling print abroad? Work out your list price in each market after local tax before you set it.
+Any Kindle ebook priced between $10 and $12.99? Change its royalty option to 70% yourself; it will not switch on its own.
 
-Sharing an Anthropic settlement claim? Settle the split with your co-claimants before the 60 days run out.
+Keep dated drafts and notes for every story you submit, and if you suspect someone else’s work is machine-made, tell the publisher privately rather than posting about it.
 
-Making an audiobook? Follow each retailer’s own delivery spec, and keep your master audio files.
-
-In KDP Select? Decide on purpose whether to stay, and check whether libraries are now open to you.
+Approached to join an opt-out lawsuit? Find the asterisk on the damages figure and ask who is recruiting you before you sign.

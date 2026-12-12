@@ -256,7 +256,10 @@ describe("each generated kind shows 1.0's fields, in 1.0's order, and writes 1.0
     expect(['genTpTitle', 'genTpSubtitle', 'genTpAuthor', 'genTpPublisher'].map(labelOf)).toEqual([E['set.bookTitle'], E['set.subtitle'], E['set.author'], E['set.publisher']]);
     expect([$('genTpTitle')!.value, $('genTpSubtitle')!.value, $('genTpAuthor')!.value, $('genTpPublisher')!.value]).toEqual(['The Fixture Meridian', '', 'Fixture Author', 'Harbour Press']);
     expect($('genTpTitle')!.parentElement!.className).toBe('wide');
-    expect($('genTpAuthor')!.parentElement!.className).toBe('');
+    // V 2026-12-08: "Author name has to be on a separate line so that full name can be read" (BEUK:imprintfit)
+    expect($('genTpAuthor')!.parentElement!.className).toBe('wide');
+    expect($('genTpPublisher')!.parentElement!.className).toBe('wide');
+    expect($('genTpAuthor')!.parentElement!.parentElement!.className).toBe('meta-grid even');
     typeIn('genTpTitle', 'The Second Meridian');
     typeIn('genTpSubtitle', 'A Novel');
     typeIn('genTpPublisher', 'Quay Books');
@@ -278,6 +281,9 @@ describe("each generated kind shows 1.0's fields, in 1.0's order, and writes 1.0
     const r = await mountGen(y, 3);
     expect(ids()).toEqual(['genCpAuthor', 'genCpPublisher', 'genCpIsbn', 'genCpYear', 'genCpRights']);
     expect(['genCpAuthor', 'genCpPublisher', 'genCpIsbn', 'genCpYear', 'genCpRights'].map(labelOf)).toEqual([E['set.author'], E['set.publisher'], E['set.isbn'], E['set.year'], E['set.rights']]);
+    // V 2026-12-08: "on copyright the whole page seems misaligned" — author and publisher on full lines, ISBN beside Year in even columns
+    expect(['genCpAuthor', 'genCpPublisher', 'genCpIsbn', 'genCpYear'].map((id) => $(id)!.parentElement!.className)).toEqual(['wide', 'wide', '', '']);
+    expect($('genCpIsbn')!.parentElement!.parentElement!.className).toBe('meta-grid even');
     typeIn('genCpIsbn', '978-0-00-000000-2');
     typeIn('genCpYear', '2027');
     typeIn('genCpRights', 'All rights kept by the harbour.');

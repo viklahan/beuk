@@ -113,6 +113,12 @@
 .steps figure img{border-radius:8px;border:1px solid var(--line);box-shadow:0 18px 40px -26px rgba(20,32,36,.55)}
 .pull{border-left:3px solid var(--amber2);padding:4px 0 4px 16px;font-family:var(--book);font-style:italic;font-size:19px;line-height:1.55;margin:0}
 .voice{margin:0}
+/* A lesson's sources (## Sources): the pages its facts come from, under the takeaway */
+.l-sources{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:8px}
+.l-sources h2{margin:0}
+.l-sources ul{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px;line-height:1.5}
+.l-sources a{overflow-wrap:anywhere}
+.l-sources p{margin:0}
 .l-side{position:sticky;top:84px;display:grid;gap:14px}
 @media(max-width:900px){.l-side{position:static}}
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:10px;justify-items:start}

@@ -1,0 +1,162 @@
+{
+  "feature": "plurals-history",
+  "plurals": {
+    "pl": {
+      "goals.roadPoint": {
+        "few": "{date} · {n} słowa",
+        "many": "{date} · {n} słów"
+      },
+      "goals.roadTipWords": {
+        "few": "{n} słowa",
+        "many": "{n} słów"
+      },
+      "history.deltaUp": {
+        "few": "+{n} słowa od tamtej pory",
+        "many": "+{n} słów od tamtej pory"
+      },
+      "history.deltaDown": {
+        "few": "−{n} słowa od tamtej pory",
+        "many": "−{n} słów od tamtej pory"
+      },
+      "history.dUp": {
+        "few": "+{n} słowa",
+        "many": "+{n} słów"
+      },
+      "history.dDown": {
+        "few": "−{n} słowa",
+        "many": "−{n} słów"
+      }
+    },
+    "ru": {
+      "goals.roadPoint": {
+        "few": "{date} · {n} слова"
+      },
+      "goals.roadTipWords": {
+        "few": "{n} слова"
+      },
+      "history.deltaUp": {
+        "few": "+{n} слова с тех пор"
+      },
+      "history.deltaDown": {
+        "few": "−{n} слова с тех пор"
+      },
+      "history.dUp": {
+        "few": "+{n} слова"
+      },
+      "history.dDown": {
+        "few": "−{n} слова"
+      }
+    },
+    "ar": {
+      "goals.roadPoint": {
+        "few": "{date} · {n} كلمات"
+      },
+      "goals.roadTipWords": {
+        "few": "{n} كلمات"
+      },
+      "history.deltaUp": {
+        "few": "⁦+{n}⁩ كلمات منذ ذلك الحين"
+      },
+      "history.deltaDown": {
+        "few": "⁦−{n}⁩ كلمات منذ ذلك الحين"
+      },
+      "history.dUp": {
+        "few": "⁦+{n}⁩ كلمات"
+      },
+      "history.dDown": {
+        "few": "⁦−{n}⁩ كلمات"
+      }
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 381,
+        "kind": "plural",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["goals.roadPoint", "goals.roadTipWords", "history.deltaUp", "history.deltaDown", "history.dUp", "history.dDown"]
+          ],
+          "gap": {"goals.roadPoint": ""},
+          "child": {
+            "goals.roadPoint": {"inline": true, "lines": [["few", "many"]], "gap": {"few": ""}, "tail": ""},
+            "goals.roadTipWords": {"inline": true, "lines": [["few", "many"]], "gap": {"few": ""}, "tail": ""},
+            "history.deltaUp": {"inline": true, "lines": [["few", "many"]], "gap": {"few": ""}, "tail": ""},
+            "history.deltaDown": {"inline": true, "lines": [["few", "many"]], "gap": {"few": ""}, "tail": ""},
+            "history.dUp": {"inline": true, "lines": [["few", "many"]], "gap": {"few": ""}, "tail": ""},
+            "history.dDown": {"inline": true, "lines": [["few", "many"]], "gap": {"few": ""}, "tail": ""}
+          },
+          "tail": ""
+        }
+      },
+      {
+        "seq": 382,
+        "kind": "plural",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["goals.roadPoint", "goals.roadTipWords", "history.deltaUp", "history.deltaDown", "history.dUp", "history.dDown"]
+          ],
+          "gap": {"goals.roadPoint": ""},
+          "child": {
+            "goals.roadPoint": {"inline": true, "lines": [["few"]], "gap": {"few": ""}, "tail": ""},
+            "goals.roadTipWords": {"inline": true, "lines": [["few"]], "gap": {"few": ""}, "tail": ""},
+            "history.deltaUp": {"inline": true, "lines": [["few"]], "gap": {"few": ""}, "tail": ""},
+            "history.deltaDown": {"inline": true, "lines": [["few"]], "gap": {"few": ""}, "tail": ""},
+            "history.dUp": {"inline": true, "lines": [["few"]], "gap": {"few": ""}, "tail": ""},
+            "history.dDown": {"inline": true, "lines": [["few"]], "gap": {"few": ""}, "tail": ""}
+          },
+          "tail": ""
+        }
+      },
+      {
+        "seq": 383,
+        "kind": "plural",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["goals.roadPoint", "goals.roadTipWords", "history.deltaUp", "history.deltaDown", "history.dUp", "history.dDown"]
+          ],
+          "gap": {"goals.roadPoint": ""},
+          "child": {
+            "goals.roadPoint": {"inline": true, "lines": [["few"]], "gap": {"few": ""}, "tail": ""},
+            "goals.roadTipWords": {"inline": true, "lines": [["few"]], "gap": {"few": ""}, "tail": ""},
+            "history.deltaUp": {
+              "inline": true,
+              "lines": [["few"]],
+              "gap": {"few": ""},
+              "raw": {"few": "\"\\u2066+{n}\\u2069 كلمات منذ ذلك الحين\""},
+              "tail": ""
+            },
+            "history.deltaDown": {
+              "inline": true,
+              "lines": [["few"]],
+              "gap": {"few": ""},
+              "raw": {"few": "\"\\u2066−{n}\\u2069 كلمات منذ ذلك الحين\""},
+              "tail": ""
+            },
+            "history.dUp": {
+              "inline": true,
+              "lines": [["few"]],
+              "gap": {"few": ""},
+              "raw": {"few": "\"\\u2066+{n}\\u2069 كلمات\""},
+              "tail": ""
+            },
+            "history.dDown": {
+              "inline": true,
+              "lines": [["few"]],
+              "gap": {"few": ""},
+              "raw": {"few": "\"\\u2066−{n}\\u2069 كلمات\""},
+              "tail": ""
+            }
+          },
+          "tail": ""
+        }
+      }
+    ]
+  }
+}

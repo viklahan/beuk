@@ -1,0 +1,102 @@
+{
+  "feature": "rulerundo",
+  "strings": {
+    "en": {
+      "rulerUndo.changed": "First-line indent {from} → {to}, for every paragraph in the book"
+    },
+    "es": {
+      "rulerUndo.changed": "Sangría de primera línea {from} → {to}, en todos los párrafos del libro"
+    },
+    "fr": {
+      "rulerUndo.changed": "Renfoncement de première ligne {from} → {to}, pour tous les paragraphes du livre"
+    },
+    "de": {
+      "rulerUndo.changed": "Erstzeileneinzug {from} → {to}, für jeden Absatz im Buch"
+    },
+    "it": {
+      "rulerUndo.changed": "Rientro della prima riga {from} → {to}, per tutti i paragrafi del libro"
+    },
+    "pt": {
+      "rulerUndo.changed": "Avanço da primeira linha {from} → {to}, em todos os parágrafos do livro"
+    },
+    "nl": {
+      "rulerUndo.changed": "Inspringing eerste regel {from} → {to}, voor elke alinea in het boek"
+    },
+    "pl": {
+      "rulerUndo.changed": "Wcięcie pierwszego wiersza {from} → {to}, w każdym akapicie książki"
+    },
+    "ru": {
+      "rulerUndo.changed": "Красная строка {from} → {to} — во всех абзацах книги"
+    },
+    "tr": {
+      "rulerUndo.changed": "İlk satır girintisi {from} → {to}, kitaptaki her paragrafta"
+    },
+    "ar": {
+      "rulerUndo.changed": "المسافة البادئة للسطر الأول {from} ← {to}، في كل فقرات الكتاب"
+    },
+    "hi": {
+      "rulerUndo.changed": "पहली लाइन का इंडेंट {from} → {to}, किताब के हर पैराग्राफ़ में"
+    },
+    "mr": {
+      "rulerUndo.changed": "पहिल्या ओळीचा समास {from} → {to}, पुस्तकातील प्रत्येक परिच्छेदात"
+    },
+    "ja": {
+      "rulerUndo.changed": "初行インデント {from} → {to}（本のすべての段落）"
+    },
+    "zh-Hans": {
+      "rulerUndo.changed": "首行缩进 {from} → {to}（书中每个段落）"
+    }
+  },
+  "html": {
+    "const": "RULERUNDO_STRINGS",
+    "frame": {
+      "before": [
+        "      /* ==== BEUK:rulerundo strings ==== — the toast after the indent ruler moves the book's first-line indent",
+        "         (studio/src/editor/IndentRuler.tsx; its Undo button is chop.undo). V 2026-12-02 on invitee feedback: a drag",
+        "         moves every paragraph and Ctrl+Z does not take it back. English and the 12 packs beside it here; Hindi and",
+        "         Marathi in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED drafts for V's sign-off:",
+        "         docs/strings-pending-signoff.md, section 33. */",
+        "      const RULERUNDO_STRINGS = "
+      ],
+      "after": [
+        ";",
+        "      Object.keys(RULERUNDO_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], RULERUNDO_STRINGS[code]); });",
+        "      /* ==== /BEUK:rulerundo ==== */"
+      ]
+    },
+    "object": {
+      "indent": "\n        ",
+      "lines": [
+        ["en"],
+        ["es"],
+        ["fr"],
+        ["de"],
+        ["it"],
+        ["pt"],
+        ["nl"],
+        ["pl"],
+        ["ru"],
+        ["tr"],
+        ["ar"],
+        ["ja"],
+        ["zh-Hans"]
+      ],
+      "child": {
+        "en": {"inline": true, "lines": [["rulerUndo.changed"]], "tail": " "},
+        "es": {"inline": true, "lines": [["rulerUndo.changed"]], "tail": " "},
+        "fr": {"inline": true, "lines": [["rulerUndo.changed"]], "tail": " "},
+        "de": {"inline": true, "lines": [["rulerUndo.changed"]], "tail": " "},
+        "it": {"inline": true, "lines": [["rulerUndo.changed"]], "tail": " "},
+        "pt": {"inline": true, "lines": [["rulerUndo.changed"]], "tail": " "},
+        "nl": {"inline": true, "lines": [["rulerUndo.changed"]], "tail": " "},
+        "pl": {"inline": true, "lines": [["rulerUndo.changed"]], "tail": " "},
+        "ru": {"inline": true, "lines": [["rulerUndo.changed"]], "tail": " "},
+        "tr": {"inline": true, "lines": [["rulerUndo.changed"]], "tail": " "},
+        "ar": {"inline": true, "lines": [["rulerUndo.changed"]], "tail": " "},
+        "ja": {"inline": true, "lines": [["rulerUndo.changed"]], "tail": " "},
+        "zh-Hans": {"inline": true, "lines": [["rulerUndo.changed"]], "tail": " "}
+      },
+      "tail": "\n      "
+    }
+  }
+}

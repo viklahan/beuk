@@ -12,7 +12,9 @@ import {
 } from '../warmth/pages.js';
 import { renderLegalPage } from '../legal/render.js';
 import type { Db } from '../db.js';
-import { chrome, type PageCtx } from '../help/render.js';
+import { chrome, HELP_FEATURES, type PageCtx } from '../help/render.js';
+import { pickLang, t } from '../i18n/server.js';
+import { LEGAL_FEATURES } from '../legal/render.js';
 import { getHelpContent } from '../help/content.js';
 import { readShelfStatus } from '../help/status.js';
 import { parseRoadmap, renderRoadmapBody } from '../warmth/roadmap.js';
@@ -42,7 +44,13 @@ export function warmthRoutes(config: Config, db: Db): Router {
   const router = Router();
   // /changelog and /roadmap wear the Help pages' frame (header, Candlelight,
   // Open the studio), so the three read as one place.
-  const helpCtx = async (): Promise<PageCtx> => ({ config, content: getHelpContent(), status: await readShelfStatus(db, config) });
+  // Their frame's words follow the reader's language (pickLang); the changelog and the roadmap themselves are English content.
+  const helpCtx = async (req: import('express').Request, res: import('express').Response): Promise<PageCtx> => ({
+    config,
+    content: getHelpContent(),
+    status: await readShelfStatus(db, config),
+    lang: pickLang(req, res, HELP_FEATURES, { secure: config.cookieSecure }).lang,
+  });
 
   const sendPage = async (
     res: import('express').Response,
@@ -90,25 +98,27 @@ export function warmthRoutes(config: Config, db: Db): Router {
     return sendPage(res, next, () => readClientPage(config, 'support', 'index.html'));
   });
 
-  router.get('/changelog', async (_req, res, next) => {
+  router.get('/changelog', async (req, res, next) => {
     try {
       const source = await readFile(path.join(repoRoot(), 'CHANGELOG.md'), 'utf8');
       const body = renderChangelogBody(parseChangelog(source));
-      const html = chrome(await helpCtx(), { title: 'Changelog — Beuk', description: 'What changed in Beuk, newest first.', active: 'changelog', body, wide: true });
+      const ctx = await helpCtx(req, res);
+      const html = chrome(ctx, { title: t(ctx.lang!, 'help.changelog.title'), description: t(ctx.lang!, 'help.changelog.description'), active: 'changelog', body, wide: true });
       return res.type('html').set('Cache-Control', 'no-cache').send(html);
     } catch (err) {
       return next(err as Error);
     }
   });
 
-  router.get('/roadmap', async (_req, res, next) => {
+  router.get('/roadmap', async (req, res, next) => {
     try {
       // Same source as Housekeeping's Reference pillar (docs/roadmap.md);
       // the public page presents it in the warmth chrome.
       // Shown as a board (src/warmth/roadmap.ts): every item a title and one line, the rest folded.
       const doc = await readReferenceDoc('roadmap');
       const body = renderRoadmapBody(parseRoadmap(doc.content));
-      const html = chrome(await helpCtx(), { title: 'Roadmap — Beuk', description: 'What is being built in Beuk, what comes next, and what has shipped.', active: 'roadmap', body });
+      const ctx = await helpCtx(req, res);
+      const html = chrome(ctx, { title: t(ctx.lang!, 'help.roadmap.title'), description: t(ctx.lang!, 'help.roadmap.description'), active: 'roadmap', body });
       return res.type('html').set('Cache-Control', 'no-cache').send(html);
     } catch (err) {
       return next(err as Error);
@@ -118,7 +128,8 @@ export function warmthRoutes(config: Config, db: Db): Router {
   router.get(['/privacy', '/privacy/', '/terms', '/terms/'], async (req, res, next) => {
     try {
       const page = req.path.startsWith('/privacy') ? 'privacy' : 'terms';
-      const html = await renderLegalPage(page, config);
+      const { lang } = pickLang(req, res, LEGAL_FEATURES, { secure: config.cookieSecure });
+      const html = await renderLegalPage(page, config, lang);
       return res.type('html').set('Cache-Control', 'no-cache').send(html);
     } catch (err) {
       return next(err as Error);

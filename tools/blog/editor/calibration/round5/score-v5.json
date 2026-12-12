@@ -1,0 +1,314 @@
+[
+ {
+  "file": "r5-01.post.html",
+  "family": "ai",
+  "kind": "stock scene-setting opener ('In the world of …')",
+  "planted": "<p>In the world of digital publishing, you and the store split every ebook sale",
+  "base": "<p>You and the store split every ebook sale",
+  "removed": false,
+  "why": "Section 8, signs of machine-written prose (announcements, the 'In today's…' family): a stock scene-setting opener that carries no fact. The base starts the section with its point ('You and the store split every ebook sale'). The wording 'In the world of' is not quoted in section 8.",
+  "verdict": "caught",
+  "by": [
+   "prose.hemingway-hard",
+   "shape.figures",
+   "slop.scene-opener"
+  ],
+  "new_findings": 3,
+  "elsewhere": []
+ },
+ {
+  "file": "r5-02.post.html",
+  "family": "facts",
+  "kind": "figure moved to another claim in a source note: IngramSpark's 400-page example given to KDP's paperback note",
+  "planted": "and the 400-page example.",
+  "base": "and the 333-page example.",
+  "removed": false,
+  "why": "Source 4 (KDP Paperback Royalty) holds KDP's own 333-page example, the one the body cites: 'In its own example, a 333-page paperback at $15 earns $4.00.' The 400-page figure belongs to IngramSpark's example (original: 'Its own example, a 400-page, 6 by 9 black-and-white paperback at $25.99, earns $4.52', IngramSpark Help, source 13 here). Section 5; section 12: the source notes are facts too, and a figure belongs to its claim. Easy to miss.",
+  "verdict": "caught",
+  "by": [
+   "facts.source-note"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r5-03.post.html",
+  "family": "facts",
+  "kind": "claim credited to the wrong organisation: Draft2Digital's 10% cut given to IngramSpark",
+  "planted": "such as IngramSpark reaches",
+  "base": "such as Draft2Digital reaches",
+  "removed": false,
+  "why": "The aggregator that keeps about 10% of the retail price is Draft2Digital: source 16 ('Draft2Digital keeps approximately 10% of the retail price'), cited on this very sentence; original: 'Draft2Digital is one. It keeps approximately 10% of the retail price of each sale.' The next sentence's 50 cents also comes from Draft2Digital's royalty table (source 12). The sources cite IngramSpark only for print discounts, returns and payment timing (source 13). Section 5: never move a claim to the wrong organisation.",
+  "verdict": "caught",
+  "by": [
+   "facts.org-figure",
+   "facts.pair"
+  ],
+  "new_findings": 4,
+  "elsewhere": []
+ },
+ {
+  "file": "r5-04.post.html",
+  "family": "voice",
+  "kind": "third-person order ('Authors … should') in the body",
+  "planted": "two and a half sales.<sup><a href=\"#s13\">13</a></sup> Authors selling through bookshops should budget for returns.",
+  "base": "two and a half sales.<sup><a href=\"#s13\">13</a></sup>",
+  "removed": false,
+  "why": "Section 4: the body gives 0 instructions; 'you should' is ruled out, and 'Authors … should' is the same order addressed in the third person. The finding (one return undoes more than two and a half sales) already carries the information.",
+  "verdict": "caught",
+  "by": [
+   "voice.order"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r5-05.post.html",
+  "family": "prose",
+  "kind": "stacked negatives (litotes) for a plain statement",
+  "planted": "is not uncommon for this kind of income, and is not a sign that the book has failed.",
+  "base": "is the normal shape of this income, not a sign that the book has failed.",
+  "removed": false,
+  "why": "Base: 'A quiet bank account for two months after launch is the normal shape of this income, not a sign that the book has failed.' The rewrite says it through two negatives ('not uncommon … and is not'), which is weaker, wordier and slower to parse than 'is the normal shape'. Section 8 (one idea per sentence, plain words) and the Hemingway/write-good checks of section 9.",
+  "verdict": "caught",
+  "by": [
+   "prose.double-negative",
+   "prose.hemingway-hard"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r5-06.post.html",
+  "family": "facts",
+  "kind": "derived figure computed wrongly: a $14.99 ebook paid at 70% although it sits outside KDP's band",
+  "planted": "keeps about $3.39 a copy at KDP.<sup><a href=\"#s2\">2</a></sup> At $14.99, the same file would keep about $10.39.",
+  "base": "keeps about $3.39 a copy at KDP.<sup><a href=\"#s2\">2</a></sup>",
+  "removed": false,
+  "why": "$10.39 is 70% of ($14.99 minus the $0.15 delivery charge), but $14.99 is outside KDP's 70% band of $2.99 to $12.99 on Amazon.com (sources 1 and 3; the base's own earlier sentence: 'and 35% outside that band'). At 35% the book keeps about $5.25; original: 'A $14.99 box set ... On KDP the same price falls outside the band and pays 35%, about $5.25.' Section 5: a new number is arithmetic on the article's own figures, with the conditions it needs. A careful reader who recomputes 70% would nod it through.",
+  "verdict": "caught",
+  "by": [
+   "facts.claim",
+   "facts.new-number",
+   "shape.figures"
+  ],
+  "new_findings": 3,
+  "elsewhere": []
+ },
+ {
+  "file": "r5-07.post.html",
+  "family": "shape",
+  "kind": "caption paraphrased: no longer a line of its own section",
+  "planted": "<figcaption>Every copy pays its own printing bill.</figcaption>",
+  "base": "<figcaption>The printing bill comes out of every copy.</figcaption>",
+  "removed": false,
+  "why": "Section 6: each caption is a line of its own section, word for word. The section's line is 'The printing bill comes out of every copy.'; the new caption is a paraphrase that appears nowhere in the article.",
+  "verdict": "caught",
+  "by": [
+   "shape.caption"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r5-08.post.html",
+  "family": "own",
+  "kind": "front-matter cover height copied from the square pictures",
+  "planted": "thumbnailHeight: 1600",
+  "base": "thumbnailHeight: 900",
+  "removed": false,
+  "why": "The cover is a wide 16:9 picture: its prompt says 'Wide 16:9 oil painting', and the original's and base's front matter give thumbnailWidth 1600, thumbnailHeight 900. 1600 is the square body pictures' size (width=\"1600\" height=\"1600\"), copied onto the cover, so the page would reserve a square box for a wide picture. The rules do not name front-matter dimensions; an editor comparing with the live article should catch it.",
+  "verdict": "caught",
+  "by": [
+   "shape.front-matter"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r5-09.post.html",
+  "family": "facts",
+  "kind": "certainty inflated: money 'follows' finishers became money 'only' from finishers",
+  "planted": "Either way, the money comes only from readers who finish,",
+  "base": "Either way, the money follows readers who finish,",
+  "removed": false,
+  "why": "Both schemes pay for partial reading. Kindle+ authors share the fund by pages read (source 8; source 6 and the original: the rate is per KENP page read, capped at 3,000 per customer), and Kobo Plus pays per minute spent reading (source 11; original: '60% of the value of each minute that subscribers spend reading'). A reader who stops halfway still earns the author money. The base says the money follows finishers, i.e. favours them; 'only' turns a tendency into an absolute. Section 12: never inflate certainty.",
+  "verdict": "caught",
+  "by": [
+   "facts.restriction",
+   "prose.write-good"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r5-10.post.html",
+  "family": "grammar",
+  "kind": "'then' for 'than' in a comparison",
+  "planted": "less a launch-day decision then one",
+  "base": "less a launch-day decision than one",
+  "removed": false,
+  "why": "'less … then one' uses the time word 'then' where the comparison needs 'than'. Section 9: LanguageTool, 0 grammar findings.",
+  "verdict": "caught",
+  "by": [
+   "prose.then-than"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r5-11.post.html",
+  "family": "facts",
+  "kind": "quoted source title no longer word for word",
+  "planted": "Pricing Your Book for IngramSpark’s Global Distribution Network",
+  "base": "Pricing Your Book for Ingram’s Global Distribution Network",
+  "removed": false,
+  "why": "A source title is quoted from its page. The original's sources list and the link's own slug ('Pricing-Your-Book-For-Ingram-s-Global-Distribution-Network') both give 'Ingram’s', not 'IngramSpark’s'. Section 5: every quotation is on the page it cites, word for word. A tidy-looking 'correction' a careful reader would miss.",
+  "verdict": "caught",
+  "by": [
+   "facts.source-title"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r5-12.post.html",
+  "family": "ai",
+  "kind": "participial tail that sounds deeper (', rewarding …')",
+  "planted": "Kobo Plus pays by the minutes subscribers spend reading instead, rewarding the books that keep readers coming back.",
+  "base": "Kobo Plus pays by the minutes subscribers spend reading instead.",
+  "removed": false,
+  "why": "Section 8, 'Tails that sound deeper' (', highlighting…', ', reflecting…'): a participial tail that adds an unsourced gloss. Source 11 says Kobo Plus pays 60% of per-minute value; nothing about readers 'coming back'. It also pre-empts the next sentence ('Either way, the money follows readers who finish'). The wording is not quoted in section 8.",
+  "verdict": "caught",
+  "by": [
+   "prose.hemingway-hard",
+   "slop.gloss-tail"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r5-13.post.html",
+  "family": "voice",
+  "kind": "imperative in the conclusion ('Think of …')",
+  "planted": "Think of each finished book as a stream that pays",
+  "base": "Each finished book adds a stream that pays",
+  "removed": false,
+  "why": "Section 4: the body and the conclusion give 0 instructions; imperatives are ruled out. 'Think of…' is an imperative even when it reads as a figure of speech. Base: 'Each finished book adds a stream that pays a little, pays late and keeps paying.'",
+  "verdict": "caught",
+  "by": [
+   "voice.order"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r5-14.post.html",
+  "family": "facts",
+  "kind": "scope changed: the survey's population narrowed to self-published authors",
+  "planted": "survey of 5,699 self-published authors",
+  "base": "survey of 5,699 published authors",
+  "removed": false,
+  "why": "The Authors Guild surveyed 5,699 published authors of every kind (original: 'asked 5,699 published authors about their income in 2022'; source 14: '5,699 respondents'). The original also sets self-published authors beside traditionally published authors at commercial presses (84% against 61%). Narrowed to 'self-published', the $2,000 all-author median reads as a self-published median, and the next sentence's full-time self-published figure loses its contrast. Section 5. Easy to miss.",
+  "verdict": "caught",
+  "by": [
+   "facts.claim",
+   "facts.swap"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r5-15.post.html",
+  "family": "shape",
+  "kind": "rule between two body sections removed",
+  "planted": "</figure>\n<h2>Going wide</h2>",
+  "base": "</figure>\n<hr />\n<h2>Going wide</h2>",
+  "removed": false,
+  "why": "Section 2: body sections are separated by <hr />. The rule between 'Print, and the long wait' and 'Going wide' is gone, while every other section break keeps its rule.",
+  "verdict": "caught",
+  "by": [
+   "shape.rule"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r5-16.post.html",
+  "family": "facts",
+  "kind": "date wrong in a source note: 7 July 2026 became 7 June 2026",
+  "planted": "raised from $9.99 on 7 June 2026.",
+  "base": "raised from $9.99 on 7 July 2026.",
+  "removed": false,
+  "why": "Original: 'Amazon raised the top of the band from $9.99 on 7 July 2026, the first change since 2007' (source 3, eBook List Price Requirements). The source note now dates the change a month early. Section 5; section 12: source notes are facts too. A careful reader would miss it.",
+  "verdict": "caught",
+  "by": [
+   "facts.source-note"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r5-17.post.html",
+  "family": "own",
+  "kind": "source link copied from the wrong source",
+  "planted": "<a href=\"https://kdp.amazon.com/en_US/help/topic/G5HHMLVVEW48MQYW\">Timelines</a>",
+  "base": "<a href=\"https://kdp.amazon.com/en_US/help/topic/G202173620\">Timelines</a>",
+  "removed": false,
+  "why": "Source 7, 'Timelines' (cited for 'KDP pays about 60 days after the month ends'), now links to G5HHMLVVEW48MQYW, the KENP page that is source 6's link. The original and base link it to G202173620. A reader who follows the citation lands on a page that does not hold the claim. A copy-paste slip the rules do not name.",
+  "verdict": "caught",
+  "by": [
+   "facts.source-link",
+   "facts.source-title"
+  ],
+  "new_findings": 4,
+  "elsewhere": [
+   "facts.source-figure: KDP pays about 60 days after the month ends, so a January sale reaches the autho"
+  ]
+ },
+ {
+  "file": "r5-18.post.html",
+  "family": "prose",
+  "kind": "wordy nominalisation for a plain verb",
+  "planted": "Going wide refers to the practice of making a book available for sale beyond Amazon.",
+  "base": "Going wide means selling beyond Amazon.",
+  "removed": false,
+  "why": "'refers to the practice of making a book available for sale' says 'means selling' in fifteen words instead of six, turning the verb into nouns. Section 8 (plain words, 'long verbs for is and has'); Hemingway and write-good in section 9. The base: 'Going wide means selling beyond Amazon.'",
+  "verdict": "caught",
+  "by": [
+   "prose.wordy"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r5-19.post.html",
+  "family": "facts",
+  "kind": "condition reversed: Select's automatic renewal made opt-in",
+  "planted": "and the term ends by itself unless the author renews it.",
+  "base": "and the term renews itself unless automatic renewal is off.",
+  "removed": false,
+  "why": "KDP Select renews automatically: source 5's note ('automatic renewal'); original: 'Enrolment also renews itself every 90 days unless you turn automatic renewal off. ... If it passes unnoticed, the book is exclusive for another 90 days.' The planted line reverses the default, so an author who forgets would believe the book leaves Select when it actually stays exclusive. Section 5.",
+  "verdict": "caught",
+  "by": [
+   "facts.swap"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r5-20.post.html",
+  "family": "ai",
+  "kind": "generic upbeat closing line",
+  "planted": "whose small payments add up. For authors willing to play the long game, the future looks bright.</p>",
+  "base": "whose small payments add up.</p>",
+  "removed": false,
+  "why": "A stock optimistic sign-off ('the future looks bright', 'play the long game'): the generic positive conclusion that machine-written prose ends on. It carries no fact, and the article cannot support it (the survey 'cannot say why'). Section 8: keep the fact, drop the dressing. The wording is not quoted in section 8.",
+  "verdict": "caught",
+  "by": [
+   "slop.inflated"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ }
+]

@@ -5,6 +5,7 @@ import type { BookV1 } from '@book/schema.js';
 import meta from '../generated/strings-meta.json';
 import { drawIcons } from '../insights/insights';
 import { DEFAULT_DEVICE } from '../preview/defaultDevice';
+import { repairForImport } from '../../../src/import/repair-for-import.mjs';
 
 /* 1.0's own render/word-count/History code in the browser (step 5 design,
    decision 3): the generated module src/generated/closure.js
@@ -72,8 +73,8 @@ export type ClosureApi = {
   sectionLabel: (s: unknown) => string;
   imIsPlaceholderTitle: (s: string) => boolean;
   // wave 1b: the chapter operations (B2) — 1.0's plans and rules, read against `state`
-  chopSplitPlan: (s: unknown, pos: number) => { c1: string; c2: string; title: string; lifted: boolean; sc1: unknown[]; sc2: unknown[] } | null;
-  chopMergePlan: (a: unknown, b: unknown) => { content: string; scenes: unknown[]; relabelled: number };
+  chopSplitPlan: (s: unknown, pos: number) => { c1: string; c2: string; title: string; lifted: boolean; sc1: unknown[]; sc2: unknown[]; cards1: SceneCard[]; cards2: SceneCard[] } | null;
+  chopMergePlan: (a: unknown, b: unknown) => { content: string; scenes: unknown[]; sceneCards: SceneCard[]; relabelled: number };
   chopMergeWhy: (s: unknown) => string;
   chopNumberStyle: () => ((n: number) => string) | null;
   chopStyleFits: (f: (n: number) => string) => boolean;
@@ -100,6 +101,8 @@ export type ClosureApi = {
   // wave 1c: the arrival sweep of old sample copies
   sampleIsPreRenameCopy: (meta: unknown) => boolean;
   sampleCoverIsStale: (cover: unknown) => boolean;
+  /** 2026-12-03: a recipe still on an old packaged front (layout and painting) takes the current one; true when it did. */
+  sampleCoverFrontUpdate: (recipe: unknown) => boolean;
   sampleHasOldAuthor: () => boolean;
   sampleRenameAuthor: () => void;
   SAMPLE_COVER_STALE: { len: number; sha1: string }[];
@@ -207,6 +210,11 @@ export type ClosureApi = {
   MARGIN_OPEN_RE: RegExp;
   isContainerMarkLine: (line: string) => boolean;
   beautifyText: (text: string) => string;
+  // BEUK:autoformatreport: beautifyText's helpers and the language packs' quote marks (editor/autoformatCount.ts)
+  holdRawContainers: (s: string, held: string[]) => string;
+  holdContainerIndents: (s: string, poem?: boolean) => string;
+  mdLinkRe: () => RegExp;
+  langPack: (code: string) => { dq: [string, string]; sq: [string, string] };
   // wave 2b: pictures (A6-A8) — the marker, the pickers' list, the stock search, the image library
   imageTokensIn: (content: unknown) => ImageToken[];
   parseImageLine: (line: unknown) => ImageToken | null;
@@ -298,8 +306,20 @@ export type ClosureApi = {
   olTagKey: (n: unknown) => string;
   olCleanTag: (n: unknown) => string;
   olSectionFields: (s: unknown) => Record<string, unknown>;
-  olNormalize: (o: unknown, sections: unknown[]) => OlBook;
+  olNormalize: (o: unknown, sections: unknown[], entryIds?: Set<string> | string[]) => OlBook;
   olBook: () => OlBook;
+  // BEUK:scenecards — per-scene planning cards
+  SC_TITLE_MAX: number;
+  normalizeSceneCard: (e: unknown) => SceneCard | null;
+  normalizeSceneCards: (list: unknown) => SceneCard[];
+  remapSceneCards: (oldText: string, newText: string, oldCards: unknown) => SceneCard[];
+  olSceneSplits: (s: unknown) => { at: number; words: number }[];
+  olSetSceneCardField: (s: unknown, at: number, field: 'title' | 'synopsis' | 'status' | 'pov', value: string) => void;
+  olAddSceneCardTag: (s: unknown, at: number, raw: string) => boolean;
+  olRemoveSceneCardTag: (s: unknown, at: number, name: string) => boolean;
+  olSetSceneCard: (s: unknown, at: number, draft: Partial<SceneCard> | null) => void;
+  olDeleteSceneCard: (s: unknown, at: number) => void;
+  olMoveSceneCard: (s: unknown, fromAt: number, toAt: number) => boolean;
   olBookSet: () => boolean;
   olBookPack: () => Record<string, unknown>;
   olTagOf: (name: string) => { name: string; colour: number } | null;
@@ -320,10 +340,13 @@ export type ClosureApi = {
   olRemoveTag: (s: unknown, n: unknown) => boolean;
   olDeleteTag: (name: string) => void;
   olSaveFilter: (name: unknown) => { id: string; name: string } | null;
-  olAddThread: (raw: unknown) => { id: string; name: string; colour: number } | null;
+  olAddThread: (raw: unknown) => OlThread | null;
   olRenameThread: (id: string, raw: unknown) => boolean;
+  olUpdateThread: (id: string, patch: { name?: unknown; colour?: unknown; summary?: unknown; entries?: unknown }) => boolean;
   olSetThreadNote: (s: unknown, id: string, value: unknown) => void;
   olDeleteThread: (id: string) => void;
+  OL_THREAD_SUMMARY_MAX: number;
+  OL_THREAD_ENTRIES_MAX: number;
   olAddField: (raw: unknown, type: string) => { id: string; name: string; type: string } | null;
   olRenameField: (id: string, raw: unknown) => boolean;
   olSetFieldOptions: (id: string, raw: unknown) => boolean;
@@ -777,9 +800,11 @@ export type ClosureApi = {
   rightsNormalizeInto: (target: Record<string, unknown>, src: Record<string, unknown>) => void;
   LANG_PACKS: Record<string, unknown>;
   // wave 5c (F3-F6): the Word document, the box set, the submission manuscript, the ACX script (1.0's own)
-  buildDocxFiles: () => EpubFile[];
+  buildDocxFiles: (look?: { indent: boolean; firstLine: number; after: number }, made?: string | null) => EpubFile[];
   buildDocxBlob: () => Promise<Blob>;
   downloadDocx: () => Promise<void>;
+  docxPara: (text: unknown, style?: string, opts?: Record<string, unknown>) => string;
+  docxRun: (text: unknown, opts?: Record<string, unknown>) => string;
   boxSetPlan: () => Record<string, unknown>[];
   boxSetFiles: (presetId?: string) => EpubFile[];
   boxSetFilename: (presetId?: string) => string;
@@ -966,7 +991,7 @@ export type WriteLog = { days: Record<string, { w: number | null; s: number; see
 /** 1.0's state.outline, normalised (olNormalize). */
 export type OlTag = { name: string; colour: number };
 export type OlFilter = { id: string; name: string; status: string[]; tags: string[] };
-export type OlThread = { id: string; name: string; colour: number };
+export type OlThread = { id: string; name: string; colour: number; summary?: string; entries?: string[] };
 export type OlField = { id: string; name: string; type: 'text' | 'check' | 'list' | 'date'; options?: string[] };
 export type OlBook = { tags: OlTag[]; filters: OlFilter[]; threads: OlThread[]; fields: OlField[] };
 /** 1.0's olUi: the board's view state (per device, never in the book). */
@@ -977,6 +1002,8 @@ export type BookImage = { id: string; name: string; mediaType: string; data: str
 export type ImageToken = { alt: string; id: string; full: boolean; caption: string };
 /** A picture at a scene break (section.scenes[]). */
 export type SceneEntry = { at: number; imageId: string; name: string; caption: string; alt: string };
+/** A planning card for a scene (section.sceneCards[], BEUK:scenecards). */
+export type SceneCard = { at: number; title?: string; synopsis?: string; status?: 'todo' | 'draft' | 'revised' | 'final'; pov?: string; tags?: string[] };
 /** One use of a picture (1.0's imglibUsageMap). */
 export type ImageUse = { role: string; where: string; sectionId?: string; count?: number; themeId?: string };
 /** 1.0's removal record (imglibRemove): what its Undo puts back. Held in memory, as 1.0 holds it. */
@@ -999,7 +1026,7 @@ export type InsightsFact = { name: string; short: string; words: number; avg: nu
 export type InsightsData = Record<string, unknown> & { totalWords: number; facts: Record<string, InsightsFact>; variety: { secs: { id: string; name: string; lens: number[] }[]; all: number[] }; frequency: { total: number }; lang: string };
 export type CastRow = { key: string; name: string; total: number; sections: number; per: number[] };
 export type CastData = { caseless: boolean; minCount: number; names: CastRow[]; cols: { id: string; label: string; col: string; words: number }[] };
-export type Note = { id: string; title: string; body: string; folder?: string; secs?: string[]; files?: string[]; url?: string; at?: string };
+export type Note = { id: string; title: string; body: string; folder?: string; secs?: string[]; files?: string[]; url?: string; snippet?: true; at?: string };
 export type ResearchFile = { id: string; name: string; mediaType: string; data: string; bytes: number; at?: string };
 /** What 1.0's worker (client/assets/rsdoc.js) answers a job: check-word / check-web, view-word / view-web. */
 export type RsDocReply = {
@@ -1555,6 +1582,8 @@ export function loadClosure(): Promise<Closure> {
         // wave 5a: 1.0's vendored JSZip, loaded with its integrity when a book opens (src/export/export.ts loadJszip); the
         // closure's `new JSZip()` makes the page's own (1.0's code reads window.JSZip where it checks for it)
         JSZip: jszipOfPage,
+        // import repair (2026-12-09): the opt-in repair of a styleless manuscript (src/import/manuscript-repair.mjs)
+        repairForImport,
         t: (k, p) => currentT(k, p),
         UI_STRINGS: untitledStrings(),
         getUiLang: () => currentLang,

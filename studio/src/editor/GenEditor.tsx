@@ -238,11 +238,12 @@ export function GenEditor({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<unkno
   } else if (type === 'titlepage') {
     body = (
       <div className="gen-panel">
-        <div className="meta-grid">
+        {/* BEUK:imprintfit — every field a full line: a long author's name is read whole (V 2026-12-08) */}
+        <div className="meta-grid even">
           <Field id="genTpTitle" label={t('set.bookTitle')} value={m.title} wide onInput={bindMeta('title')} />
           <Field id="genTpSubtitle" label={t('set.subtitle')} value={m.subtitle} wide onInput={bindMeta('subtitle')} />
-          <Field id="genTpAuthor" label={t('set.author')} value={m.author} onInput={bindMeta('author')} />
-          <Field id="genTpPublisher" label={t('set.publisher')} value={m.publisher} onInput={bindMeta('publisher')} />
+          <Field id="genTpAuthor" label={t('set.author')} value={m.author} wide onInput={bindMeta('author')} />
+          <Field id="genTpPublisher" label={t('set.publisher')} value={m.publisher} wide onInput={bindMeta('publisher')} />
         </div>
       </div>
     );
@@ -251,9 +252,10 @@ export function GenEditor({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<unkno
     const licence = c.api.CC_LICENCES[String(m.ccLicence)];
     body = (
       <div className="gen-panel">
-        <div className="meta-grid">
-          <Field id="genCpAuthor" label={t('set.author')} value={m.author} onInput={bindMeta('author')} />
-          <Field id="genCpPublisher" label={t('set.publisher')} value={m.publisher} onInput={bindMeta('publisher')} />
+        {/* BEUK:imprintfit — author and publisher on full lines; ISBN beside Year in even columns (V 2026-12-08) */}
+        <div className="meta-grid even">
+          <Field id="genCpAuthor" label={t('set.author')} value={m.author} wide onInput={bindMeta('author')} />
+          <Field id="genCpPublisher" label={t('set.publisher')} value={m.publisher} wide onInput={bindMeta('publisher')} />
           <Field id="genCpIsbn" label={t('set.isbn')} value={m.isbn} onInput={bindMeta('isbn')} />
           <Field id="genCpYear" label={t('set.year')} value={m.year} onInput={bindMeta('year')} />
           {mode === 'pd' || mode === 'cc' ? (

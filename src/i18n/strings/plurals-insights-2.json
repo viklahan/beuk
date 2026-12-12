@@ -1,0 +1,77 @@
+{
+  "feature": "plurals-insights-2",
+  "plurals": {
+    "pl": {
+      "insights.castMentions": {
+        "many": "{name} — {sec}: {n} wzmianek"
+      },
+      "insights.castTotal": {
+        "many": "{n} wzmianek w sumie"
+      }
+    },
+    "ru": {
+      "insights.castMentions": {
+        "few": "{name} — {sec}: {n} упоминания"
+      },
+      "insights.castTotal": {
+        "few": "всего {n} упоминания"
+      }
+    },
+    "ar": {
+      "insights.castMentions": {
+        "two": "{name} — {sec}: مرتان",
+        "few": "{name} — {sec}: {n} مرات"
+      },
+      "insights.castTotal": {
+        "two": "مرتان إجمالًا",
+        "few": "{n} مرات إجمالًا"
+      }
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 556,
+        "kind": "plural",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [["insights.castMentions", "insights.castTotal"]],
+          "child": {
+            "insights.castMentions": {"inline": true, "lines": [["many"]], "keyRaw": {"many": "many"}, "tail": " "},
+            "insights.castTotal": {"inline": true, "lines": [["many"]], "keyRaw": {"many": "many"}, "tail": " "}
+          },
+          "tail": " "
+        }
+      },
+      {
+        "seq": 557,
+        "kind": "plural",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [["insights.castMentions", "insights.castTotal"]],
+          "child": {
+            "insights.castMentions": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "},
+            "insights.castTotal": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "}
+          },
+          "tail": " "
+        }
+      },
+      {
+        "seq": 558,
+        "kind": "plural",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [["insights.castMentions", "insights.castTotal"]],
+          "child": {
+            "insights.castMentions": {"inline": true, "lines": [["two", "few"]], "keyRaw": {"two": "two", "few": "few"}, "tail": " "},
+            "insights.castTotal": {"inline": true, "lines": [["two", "few"]], "keyRaw": {"two": "two", "few": "few"}, "tail": " "}
+          },
+          "tail": " "
+        }
+      }
+    ]
+  }
+}

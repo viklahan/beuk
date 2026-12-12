@@ -1,0 +1,78 @@
+{
+  "about": "What Beuk's import does differently from Valhalla's expected sections, book by book. Each entry is a red with its reason and whose side it is on (BEUK'S SIDE, VALHALLA'S SIDE, or not decided). This is not a pass list: fix the cause, then remove the entry. Never add an entry to make a new difference green without saying why it is right.",
+  "checked": "2026-12-08, Beuk main cd0dd186, Valhalla generator 1.2.0 (b0b7c4d)",
+  "differences": [
+    {
+      "book": "en-pages-observed",
+      "expected": "front:unknown:Editorial Brief & Chronology · Vol. I",
+      "beuk": "body:chapter:Editorial Brief & Chronology · Vol. I",
+      "reason": "An opening section with no name Beuk knows, after the file's Preface: Beuk numbers it as a chapter. Valhalla expects front matter Beuk has no type for. Seen, not investigated: in the English Word-named file Beuk files the same section as a Preface."
+    },
+    {
+      "book": "en-pages-observed",
+      "expected": "back:appendix:Typography, Unicode Surrogate & Parity Verification Suite",
+      "beuk": "body:chapter:Typography, Unicode Surrogate & Parity Verification Suite",
+      "reason": "VALHALLA'S SIDE: this file gives no sign the section is an appendix. Valhalla's pages-observed profile drops the 'Appendix B' line the reference file has above the heading, so Beuk sets a chapter. The expectation is not supported by the file; to be raised with Valhalla."
+    },
+    {
+      "book": "en-pages-observed",
+      "expected": "back:unknown:Afterword",
+      "beuk": "body:chapter:Afterword",
+      "reason": "BEUK'S SIDE: an Afterword after the Acknowledgements. Beuk has no back-matter type for it and sets it as a numbered chapter, before the Acknowledgements."
+    },
+    {
+      "book": "en-pages-observed",
+      "expected": "back:unknown:Glossary",
+      "beuk": "body:chapter:Glossary",
+      "reason": "BEUK'S SIDE: a Glossary at the back. Beuk has no back-matter type for it and sets it as a numbered chapter, before the Acknowledgements."
+    },
+    {
+      "book": "mr-pages-observed",
+      "expected": "front:unknown:संपादकीय निवेदन व कालक्रम · Vol. I",
+      "beuk": "body:chapter:संपादकीय निवेदन व कालक्रम · Vol. I",
+      "reason": "An opening section with no name Beuk knows, after the file's Preface: Beuk numbers it as a chapter. Valhalla expects front matter Beuk has no type for. Seen, not investigated: in the English Word-named file Beuk files the same section as a Preface."
+    },
+    {
+      "book": "mr-pages-observed",
+      "expected": "back:appendix:मराठी देवनागरी मुद्रण, युनिकोड सरोगेट व समरूपता चाचणी",
+      "beuk": "body:chapter:मराठी देवनागरी मुद्रण, युनिकोड सरोगेट व समरूपता चाचणी",
+      "reason": "VALHALLA'S SIDE: this file gives no sign the section is an appendix. Valhalla's pages-observed profile drops the 'Appendix B' line the reference file has above the heading, so Beuk sets a chapter. The expectation is not supported by the file; to be raised with Valhalla."
+    },
+    {
+      "book": "mr-pages-observed",
+      "expected": "back:unknown:Afterword",
+      "beuk": "body:chapter:Afterword",
+      "reason": "BEUK'S SIDE: an Afterword after the Acknowledgements. Beuk has no back-matter type for it and sets it as a numbered chapter, before the Acknowledgements."
+    },
+    {
+      "book": "mr-pages-observed",
+      "expected": "back:unknown:Glossary",
+      "beuk": "body:chapter:Glossary",
+      "reason": "BEUK'S SIDE: a Glossary at the back. Beuk has no back-matter type for it and sets it as a numbered chapter, before the Acknowledgements."
+    },
+    {
+      "book": "en-reference",
+      "expected": "front:unknown:Editorial Brief & Chronology · Vol. I",
+      "beuk": "front:preface:Editorial Brief & Chronology · Vol. I",
+      "reason": "An opening section with no name Beuk knows, before the first chapter: Beuk files it as a Preface. Valhalla expects front matter Beuk has no type for ('unknown'). Whether Preface is the right home is not decided."
+    },
+    {
+      "book": "en-reference",
+      "expected": "back:appendix:Typography, Unicode Surrogate & Parity Verification Suite",
+      "beuk": "back:appendix:Appendix B Typography, Unicode Surrogate & Parity Verification Suite",
+      "reason": "Not decided: the file has an 'Appendix B' line above the heading. Beuk joins it into the title; Valhalla's expected title is the heading alone. Every word is kept either way."
+    },
+    {
+      "book": "mr-reference",
+      "expected": "front:unknown:संपादकीय निवेदन व कालक्रम · Vol. I",
+      "beuk": "body:chapter:संपादकीय निवेदन व कालक्रम · Vol. I",
+      "reason": "The same opening section in Marathi: Beuk numbers it as a chapter, where in English it files it as a Preface. Seen, not investigated; Beuk recognises front-matter names in English only (checked 2026-12-08)."
+    },
+    {
+      "book": "mr-reference",
+      "expected": "back:appendix:मराठी देवनागरी मुद्रण, युनिकोड सरोगेट व समरूपता चाचणी",
+      "beuk": "body:chapter:मराठी देवनागरी मुद्रण, युनिकोड सरोगेट व समरूपता चाचणी",
+      "reason": "BEUK'S SIDE: the file has 'परिशिष्ट ब' (Appendix B in Marathi) above the heading. Beuk's appendix line rule (APPENDIX_LINE_RE) matches 'Appendix' in English only, so it sets a chapter."
+    }
+  ]
+}

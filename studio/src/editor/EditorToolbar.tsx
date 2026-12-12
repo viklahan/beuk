@@ -1,4 +1,4 @@
-import { forwardRef, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MutableRefObject } from 'react';
 import type { Editor } from '@tiptap/core';
 import type * as Y from 'yjs';
 import { bookState, closureIfLoaded, loadClosure, type Closure, type ClosureApi } from '../closure';
@@ -8,13 +8,26 @@ import { Dialog } from '../shell/Dialog';
 import { envRun } from '../environment/page';
 import { Icon, type IconName } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
+import { isMac } from '../findreplace/state';
+import { activeEditor } from './active';
 import { applyTextEdit, editorText, textArea } from './insert';
 import { ImageDialog } from '../pictures/ImageDialog';
 import { IMG_AUTO_REFUSED } from '../pictures/scene';
 import { PoemButton, type Poem } from './PoemMode';
+import { CharPaletteButton } from './CharPalette';
+import { KerningButton } from './KerningControl';
+import { SnippetButton } from './snippets';
+import { cycleDeskSpacing, DESK_SPACING_NAME, isDeskSpacingKey, useDeskSpacing } from './deskSpacing';
+import { AF_KINDS, anyCounted, autoFormatCounts, type AfCounts } from './autoformatCount';
+import { openFind } from '../findreplace/state';
+import { chapterText, writeChapterText } from '../findreplace/book';
+import { sectionByKey, sectionKeys } from '@book/editor/index.js';
 import {
   autoFormatEdit, footnoteEdit, footnoteNumber, linkEdit, linkWordsOf, marginEdit, marginLastName, marginWordsOf, textAction, type ToolKind,
 } from './tools';
+import { fmtNum } from '../history/HistoryDialog';
+import { expandAnchorForComment, useSectionEditorial } from '../revision/model';
+import { openCommentComposer, suggestModeAvailable, toggleSplitView, toggleWriteMode, useEditorialUi } from '../revision/state';
 
 /* BEUK:toolbar — 1.0's #insertToolbar (client/index.html, the markup around
    line 3011, the click handler in initEditor): the Format, Structure, Blocks
@@ -35,9 +48,25 @@ import {
 
    BEUK:poemmode — the toolbar opens with the P button (PoemMode.tsx), in a
    group of its own, on a chapter that can be a poem. It is 2.0's own: 1.0
-   has no such button. While the chapter is a poem the Verse tool is off
-   (aria-disabled, with the reason as its tooltip): every line of the
-   chapter is kept already, so a verse block inside it would add nothing. */
+   has no such button. While the chapter is a poem the toolbar keeps the
+   poem's tools only: Bold, Italic, Link, the Em dash (and its palette) and
+   the footnote; Redact, the quotation, attribution, lists and scene break,
+   the whole Blocks group (the Verse tool with it: every line of the chapter
+   is kept already), Suggest mode and Auto-Format step aside, and come back
+   with prose. Auto-Format's run and Suggest mode's keys, reached another
+   way in a poem, say why they do nothing (poem.autoformatBlocked,
+   poem.suggestBlocked). Nothing here changes the chapter's text. (The Verse
+   tool's off state, aria-disabled with its reason, stays for any surface
+   that still shows it.)
+
+   BEUK:charpalette — the Em dash tool is a split button: its main part is
+   unchanged (the same data-insert, the same 1.0 edit), its small ▾ opens the
+   special-characters palette (CharPalette.tsx).
+
+   BEUK:deskspacing — Spacing, after Find: the desk's line spacing on this
+   device (deskSpacing.ts), Standard → 1.5 lines → Double; also
+   Ctrl+Shift+2 (Cmd+Shift+2 on a Mac) while a chapter is open. It changes
+   only how the desk shows the text, never the book. */
 
 type Btn = { kind: ToolKind | 'bold' | 'italic'; icon: IconName; label: UiKey; title: UiKey };
 
@@ -72,9 +101,31 @@ const BLOCKS: Btn[] = [
 /** The kinds 1.0 refuses (silently) on a generated section (its AUTO_TYPES): the three dialogs and Auto-Format. */
 const AUTO_GUARDED = new Set<string>(['endnote', 'link', 'margin', 'autoformat']);
 
-/** 1.0's Auto-Format toasts: plain English in 1.0 (no key), kept as 1.0 shows them (see the wave 2a report). */
-export const AUTO_FORMAT_CLEAN = 'Text is already clean — nothing to change';
-export const AUTO_FORMAT_DONE = 'Auto-Format applied: smart quotes, em-dashes, ellipses, scene breaks';
+/* BEUK:autoformatreport — Auto-Format's message says what it changed, in the interface's language: each kind with its
+   exact count (autoformatCount.ts: 1.0's steps replayed and checked against 1.0's own result), or, when nothing
+   changed, that nothing needed to. Its Undo gives the chapter back exactly. (1.0's own toasts were plain English with
+   no key, the same words whatever it did; 1.0 is not changed.) */
+const AF_KEYS: Readonly<Record<(typeof AF_KINDS)[number], UiKey>> = {
+  quotes: 'af.quotes',
+  dashes: 'af.dashes',
+  ellipses: 'af.ellipses',
+  sceneBreaks: 'af.sceneBreaks',
+  noteLabels: 'af.noteLabels',
+};
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type T = (key: any, p?: Record<string, unknown>) => string;
+/** The message's list: each kind that changed, with its count (plural-correct: the count's own form), then spacing. */
+export function autoFormatSaid(n: AfCounts, t: T, lang: string): string {
+  const parts = AF_KINDS.filter((k) => n[k] > 0).map((k) => t(AF_KEYS[k], { n: new Intl.NumberFormat(lang).format(n[k]), count: n[k] }));
+  if (n.spacing) parts.push(t('af.spacing'));
+  let list: string;
+  try {
+    list = new Intl.ListFormat(lang, { style: 'short', type: 'unit' }).format(parts);
+  } catch {
+    list = parts.join(', ');
+  }
+  return t('af.done', { list });
+}
 
 type Props = {
   editor: Editor | null;
@@ -89,8 +140,11 @@ type Props = {
   /** BEUK:poemmode — the open section's own Y map and its Poem Mode as stored (PoemMode.tsx usePoem). */
   sectionMap?: Y.Map<unknown> | null;
   poem?: Poem;
+  /** Filled with the toolbar's tool runner, so the floating selection toolbar (SelectionToolbar) opens the same dialogs
+   *  and makes the same edits. */
+  actionRef?: MutableRefObject<((kind: ToolKind) => void) | null>;
 };
-const NO_POEM: Poem = { can: false, on: false, align: 'center' };
+const NO_POEM: Poem = { can: false, on: false, align: 'center', gap: 'normal', keep: true, bg: '' };
 
 function withClosure(fn: (c: ClosureApi, whole: Closure) => void): void {
   const c = closureIfLoaded();
@@ -98,13 +152,74 @@ function withClosure(fn: (c: ClosureApi, whole: Closure) => void): void {
   else void loadClosure().then((l) => fn(l.api, l));
 }
 
-export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorToolbar({ editor, marks, onMark, sectionType, sectionTexts, ydoc, sectionMap = null, poem = NO_POEM }, ref) {
-  const { t } = useLocale();
+export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorToolbar({ editor, marks, onMark, sectionType, sectionTexts, ydoc, sectionMap = null, poem = NO_POEM, actionRef }, ref) {
+  const { t, lang } = useLocale();
   const toast = useToast();
   const [fn, setFn] = useState<{ n: number } | null>(null);
   const [lnk, setLnk] = useState<{ words: string } | null>(null);
   const [mn, setMn] = useState<{ name: string; words: string } | null>(null);
   const [img, setImg] = useState(false);
+  const spacing = useDeskSpacing();
+  // the Editorial Revision Studio (src/revision): Suggest mode, a comment on the selection, the split reference view
+  const revUi = useEditorialUi();
+  const { comments, revisions } = useSectionEditorial(sectionMap);
+  const openEditorialCount = revisions.length + comments.filter((c) => !c.resolved).length;
+  const startComment = () => {
+    const raw = live() ?? activeEditor()?.editor ?? null;
+    const ed = raw && !raw.isDestroyed ? raw : null;
+    if (!ed) return;
+    const snap = editorText(ed);
+    openCommentComposer(expandAnchorForComment(snap.text, snap.start, snap.end));
+  };
+
+  // BEUK:deskspacing, and the revision studio's three: the shortcuts, while a chapter's toolbar is up (not over a dialog)
+  useEffect(() => {
+    const mac = isMac();
+    const on = (e: KeyboardEvent) => {
+      if (document.querySelector('.modal-back.open')) return;
+      if (isDeskSpacingKey(e, mac)) {
+        e.preventDefault();
+        cycleDeskSpacing();
+        return;
+      }
+      const mod = mac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
+      if (!mod || e.isComposing) return;
+      // AltGr is Ctrl+Alt to the browser on Windows and Linux (German AltGr+M is µ, Polish AltGr+letters): its
+      // characters always type. (A Mac has no AltGr; Cmd+Option types nothing, and is the shortcut there.)
+      if (!mac && typeof e.getModifierState === 'function' && e.getModifierState('AltGraph')) return;
+      // the desk's keys, not every field's (review M4): from the comment box, a reply, a Covenant field or any other
+      // input, the keys stay that field's; the chapter's own editable page is the desk
+      const at = e.target instanceof Element ? e.target : null;
+      if (at && !at.closest('#manuscript') && (at.closest('input, textarea, select') || (at as HTMLElement).isContentEditable)) return;
+      const k = e.key.toLowerCase();
+      // Suggest mode: Ctrl/Cmd+Alt+Shift+X, Google Docs' own (Ctrl+Shift+E is Firefox's Network Monitor). By the key's
+      // place (KeyX), as Option changes the letter a Mac reports
+      if (e.shiftKey && e.altKey && (k === 'x' || e.code === 'KeyX')) {
+        if (!suggestModeAvailable()) return; // held back (state.ts): the keys do what they did before
+        e.preventDefault();
+        // BEUK:poemmode — Suggest mode rests in a poem; the keys say so
+        if (poem.on) {
+          toast(t('poem.suggestBlocked'), 'Info');
+          return;
+        }
+        toggleWriteMode();
+      } else if (e.altKey && !e.shiftKey && (k === 'm' || e.code === 'KeyM')) {
+        e.preventDefault();
+        const raw = (editor && !editor.isDestroyed ? editor : null) ?? activeEditor()?.editor ?? null;
+        const ed = raw && !raw.isDestroyed ? raw : null;
+        if (!ed) return;
+        const snap = editorText(ed);
+        openCommentComposer(expandAnchorForComment(snap.text, snap.start, snap.end));
+      } else if (!e.shiftKey && !e.altKey && e.key === '\\') {
+        // by the character, not the key's place: code Backslash is # on a German keyboard (review M4); where \ needs
+        // AltGr there is no shortcut, and the Split button stays
+        e.preventDefault();
+        toggleSplitView();
+      }
+    };
+    window.addEventListener('keydown', on, true);
+    return () => window.removeEventListener('keydown', on, true);
+  }, [editor, poem.on, t, toast]);
 
   const live = (): Editor | null => (editor && !editor.isDestroyed ? editor : null);
   const back = () => {
@@ -122,14 +237,49 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
       if (kind === 'link') return setLnk({ words: linkWordsOf(cur) });
       if (kind === 'margin') return setMn({ name: marginLastName(c, sectionTexts()), words: marginWordsOf(cur) });
       if (kind === 'autoformat') {
+        // BEUK:poemmode — Auto-Format is off in a poem (its quotes, dashes and spacing are the poem's own); it says so
+        if (poem.on) {
+          toast(t('poem.autoformatBlocked'), 'Info');
+          ed.view.focus();
+          return;
+        }
         // 1.0's state for this book: its language picks the quotes. A display read (R37): Auto-format changes only the
         // open chapter, so a chapter of another tab still arriving here never stops it
         if (ydoc) bookState(whole, ydoc, { display: true });
         const next = autoFormatEdit(c, cur);
-        const clean = next.text === textArea(cur.text, 0, 0).value; // 1.0 compares its textarea (no CR) before and after
-        if (!clean) applyTextEdit(ed, next);
+        const was = textArea(cur.text, 0, 0).value;
+        const clean = next.text === was; // 1.0 compares its textarea (no CR) before and after
+        if (clean) {
+          ed.view.focus();
+          toast(t('af.clean'), 'WandSparkles');
+          return;
+        }
+        const counts = autoFormatCounts(c, was, next.text);
+        applyTextEdit(ed, next);
         ed.view.focus();
-        toast(clean ? AUTO_FORMAT_CLEAN : AUTO_FORMAT_DONE, 'WandSparkles');
+        const after = editorText(ed).text;
+        const map = sectionMap;
+        // (a change none of the kinds names, such as a tab indent in a verse made spaces, is said without numbers)
+        toast(counts && anyCounted(counts) ? autoFormatSaid(counts, t, lang) : t('af.uncounted'), 'WandSparkles', {
+          label: t('chop.undo'),
+          ms: c.CHOP_TOAST_MS,
+          onClick: () => {
+            // the chapter as it was, exactly: through the editor while it is open (one more step of its undo), else
+            // through the chapter's own text; neither when the chapter has changed since
+            if (!ed.isDestroyed && editorText(ed).text === after) {
+              applyTextEdit(ed, cur);
+              toast(t('chop.undone'), 'Undo2');
+              return;
+            }
+            const key = ydoc && map ? sectionKeys(ydoc).find((k) => sectionByKey(ydoc, k) === map) : undefined;
+            if (ed.isDestroyed && ydoc && key && chapterText(ydoc, key) === after) {
+              writeChapterText(ydoc, key, cur.text);
+              toast(t('chop.undone'), 'Undo2');
+              return;
+            }
+            toast(t('fr.undoChanged'), 'Info');
+          },
+        });
         return;
       }
       const next = textAction(c, kind, cur);
@@ -137,6 +287,7 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
       ed.view.focus();
     });
   };
+  if (actionRef) actionRef.current = (k) => run(k);
 
   const showPoem = poem.can && !!ydoc && !!sectionMap;
   const button = (b: Btn, collapse: number) => {
@@ -177,18 +328,35 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
           {showPoem && <span className="tool-sep" aria-hidden="true" />}
           {button({ kind: 'bold', icon: 'Bold', label: 'tool.bold', title: 'tool.boldTitle' }, 1)}
           {button({ kind: 'italic', icon: 'Italic', label: 'tool.italic', title: 'tool.italicTitle' }, 1)}
-          {FORMAT.map((b) => button(b, 1))}
+          {/* BEUK:poemmode — in a poem the prose-only tools step aside: of Format, Link stays */}
+          {(poem.on ? FORMAT.filter((b) => b.kind === 'link') : FORMAT).map((b) => button(b, 1))}
         </div>
         <span className="tool-break" aria-hidden="true" />
         <div className="tool-group" data-tg="structure">
           <span className="tool-sep" aria-hidden="true" />
-          {STRUCTURE.map((b) => button(b, 2))}
+          {/* (of Structure, the Em dash and the footnote stay) */}
+          {(poem.on ? STRUCTURE.filter((b) => b.kind === 'emdash' || b.kind === 'endnote') : STRUCTURE).map((b) =>
+            b.kind === 'emdash' ? (
+              // BEUK:charpalette — the split button: the Em dash tool as it was, and its ▾
+              <div className="cp-wrap" key={b.kind}>
+                {button(b, 2)}
+                <CharPaletteButton editor={live} sectionType={sectionType} />
+              </div>
+            ) : (
+              button(b, 2)
+            ),
+          )}
         </div>
-        <span className="tool-break" aria-hidden="true" />
-        <div className="tool-group" data-tg="blocks">
-          <span className="tool-sep" aria-hidden="true" />
-          {BLOCKS.map((b) => button(b, 2))}
-        </div>
+        {/* (and the Blocks group goes whole) */}
+        {!poem.on && (
+          <>
+            <span className="tool-break" aria-hidden="true" />
+            <div className="tool-group" data-tg="blocks">
+              <span className="tool-sep" aria-hidden="true" />
+              {BLOCKS.map((b) => button(b, 2))}
+            </div>
+          </>
+        )}
         <span className="tool-break" aria-hidden="true" />
         <div className="tool-group" data-tg="assist">
           <span className="tool-sep" aria-hidden="true" />
@@ -234,10 +402,76 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
               {t('dict.label')}
             </span>
           </button>
-          <button type="button" className="tool-btn accent" id="btnBeautify" title={t('tool.autoFormatTitle')} onMouseDown={(e) => e.preventDefault()} onClick={() => run('autoformat')}>
-            <Icon name="WandSparkles" />
-            <span className="tl">{t('tool.autoFormat')}</span>
+          {/* BEUK:findreplace — Find (and Replace): the find bar above the page (src/findreplace/FindBar.tsx) */}
+          <button type="button" className="tool-btn" data-collapse={3} id="btnFind" title={t('fr.findTitle')} aria-haspopup="true" onMouseDown={(e) => e.preventDefault()} onClick={() => openFind(false)}>
+            <Icon name="Search" />
+            <span className="tl">{t('fr.find')}</span>
           </button>
+          {/* BEUK:deskspacing — the desk's line spacing (this device only; never the book) */}
+          <button
+            type="button"
+            className="tool-btn"
+            data-collapse={3}
+            id="btnDeskSpacing"
+            data-spacing={spacing}
+            aria-pressed={spacing !== 'standard'}
+            title={t('ds.title', { setting: t(DESK_SPACING_NAME[spacing]) })}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => cycleDeskSpacing()}
+          >
+            <Icon name="UnfoldVertical" />
+            <span className="tl">{t('ds.label')}</span>
+          </button>
+          {/* BEUK:snippets — reusable Notebook snippets inserted verbatim at the caret */}
+          <SnippetButton ydoc={ydoc} editor={live} sectionType={sectionType} />
+          {/* Kerning control — shown when Project Settings enables meta.kerningToolbar */}
+          <KerningButton ydoc={ydoc} editor={live()} sectionMap={sectionMap} />
+          {/* The Editorial Revision Studio (src/revision): Suggest mode, an inline comment, the split reference view */}
+          {suggestModeAvailable() && !poem.on && <button
+            type="button"
+            className="tool-btn"
+            data-collapse={3}
+            id="btnSuggestMode"
+            aria-pressed={revUi.mode === 'suggest'}
+            data-tip="next.rev.suggestTitle"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => toggleWriteMode()}
+          >
+            <Icon name="FilePenLine" />
+            <span className="tl">{t('next.rev.suggestMode')}</span>
+          </button>}
+          <button
+            type="button"
+            className="tool-btn"
+            data-collapse={3}
+            id="btnAddComment"
+            data-tip="next.rev.commentTitle"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={startComment}
+          >
+            <Icon name="MessageSquareQuote" />
+            <span className="tl">{t('next.rev.comment')}</span>
+            {openEditorialCount > 0 && <span className="rev-tb-cnt">{fmtNum(openEditorialCount, lang)}</span>}
+          </button>
+          <button
+            type="button"
+            className="tool-btn"
+            data-collapse={3}
+            id="btnSplitView"
+            aria-pressed={revUi.splitOpen}
+            data-tip="next.rev.splitTitle"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => toggleSplitView()}
+          >
+            <Icon name="Columns2" />
+            <span className="tl">{t('next.rev.split')}</span>
+          </button>
+          {!poem.on && (
+            <button type="button" className="tool-btn accent" id="btnBeautify" title={t('tool.autoFormatTitle')} onMouseDown={(e) => e.preventDefault()} onClick={() => run('autoformat')}>
+              <Icon name="WandSparkles" />
+              <span className="tl">{t('tool.autoFormat')}</span>
+            </button>
+          )}
         </div>
         <span className="tool-break" aria-hidden="true" />
         {/* wave 3a: 1.0's read & focus cluster — Read Aloud (its popover, drawn by 1.0's raRefresh) and Zen */}

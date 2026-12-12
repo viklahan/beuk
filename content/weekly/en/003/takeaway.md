@@ -4,8 +4,8 @@ section: Takeaway
 place: takeaway
 deck: Three instructions from the composing room
 ---
-Any Kindle ebook priced between $10 and $12.99? Change its royalty option to 70% yourself; it will not switch on its own.
+Selling through Barnes & Noble Press? If AI played any part in the book, decide now how you would label it; B&N’s chief executive says the chain demands labels from publishers.
 
-Keep dated drafts and notes for every story you submit, and if you suspect someone else’s work is machine-made, tell the publisher privately rather than posting about it.
+Keep dated drafts, notes and research files, and check every quotation against its original source before the book goes to print.
 
-Approached to join an opt-out lawsuit? Find the asterisk on the damages figure and ask who is recruiting you before you sign.
+Curious about Spotify’s AI narration beta? Apply through Spotify for Authors, read the terms first, and listen to the whole narration before you publish.

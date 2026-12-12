@@ -11,6 +11,7 @@ import { covRun } from '../covenant/covenant';
 import { CoverRow } from '../cover/CoverRow';
 import { cloudIfLoaded } from '../cloud/cloud';
 import { bookLanguages, formFromMeta, langHint, rightsPreviewLine, settingsChange, supportEmailFrom, type SettingsForm } from './settings';
+import { setResumeEnabled, setTypewriterEnabled, useResumeEnabled, useTypewriter } from '../editor/deskComfort';
 
 /* Project Settings (1.0 #modalSettings), with 1.0's markup, ids and keys:
    the interface language, the book's metadata, the Rights choice (F11)
@@ -99,6 +100,8 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
 
   // wave 7b (I9): 1.0's error-report toggle (wireErrToggle: checked = beukErrorsOn(), set or removed on change)
   const [errsOn, setErrsOn] = useState(false);
+  const typewriterOn = useTypewriter();
+  const resumeOn = useResumeEnabled();
   useEffect(() => {
     if (open) setErrsOn(errsRead());
   }, [open]);
@@ -304,6 +307,23 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
               {t('set.a11ySummaryNote')}
             </p>
           </div>
+          <div className="full" id="kerningToolbarRow">
+            <label className="acx-check" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <input
+                type="checkbox"
+                id="setKerningToolbar"
+                checked={form.kerningToolbar}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setForm((f) => (f ? { ...f, kerningToolbar: checked } : f));
+                }}
+              />
+              <span>{t('next.kerning.settingToggle')}</span>
+            </label>
+            <p className="cover-note" style={{ marginTop: 6 }}>
+              {t('next.kerning.settingDesc')}
+            </p>
+          </div>
           {/* wave 4c: the cover row (Upload Cover / Make a Cover / Remove), 1.0's markup and handlers */}
           <CoverRow />
         </div>
@@ -311,6 +331,23 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
       <div className="about-box">
         <h3>{t('about.title')}</h3>
         <p className="cover-note">{t('about.offlineLine')}</p>
+        {/* BEUK:deskcomfort — per-device desk preferences (localStorage only, never written to the book) */}
+        <div id="typewriterScrollRow" style={{ margin: '10px 0' }}>
+          <label className="acx-check" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <input type="checkbox" id="setTypewriterScroll" checked={typewriterOn} onChange={(e) => setTypewriterEnabled(e.target.checked)} /> <span>{t('dc.typewriterLabel')}</span>
+          </label>
+          <p className="cover-note" style={{ marginTop: 6 }}>
+            {t('dc.typewriterDesc')}
+          </p>
+        </div>
+        <div id="resumePlaceRow" style={{ margin: '10px 0' }}>
+          <label className="acx-check" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <input type="checkbox" id="setResumePlace" checked={resumeOn} onChange={(e) => setResumeEnabled(e.target.checked)} /> <span>{t('dc.resumeLabel')}</span>
+          </label>
+          <p className="cover-note" style={{ marginTop: 6 }}>
+            {t('dc.resumeDesc')}
+          </p>
+        </div>
         {/* wave 7b (I9): 1.0's #errReportsRow — its toggle reads and writes beuk.errors.v1 as 1.0's wireErrToggle does */}
         <div id="errReportsRow" style={{ margin: '10px 0' }}>
           <label className="acx-check" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>

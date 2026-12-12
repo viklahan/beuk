@@ -4,8 +4,8 @@ section: Takeaway
 place: takeaway
 deck: Three instructions from the composing room
 ---
-If a book of yours is in the Anthropic settlement, check whether your publishing contract is still in force: that decides whether your payout is split 50/50.
+Licensing translation or audio rights? Before you sign, confirm in writing whether the licensee may use AI to translate or narrate your text, and what you must declare about your own AI use.
 
-Open your EPUB’s package metadata and confirm it states accessModeSufficient, now required in the EPUB Accessibility 1.2 Candidate Recommendation.
+Enrolled in Kobo Plus? Watch your Kobo reports for subscription reads from the six new countries before you decide whether to keep your titles in.
 
-Before you price for Perplexity’s new ebook store, ask your distributor whether it will deliver there; no distributor deal has been confirmed.
+If your readers highlight and share notes, read the May 21 Working Draft of EPUB Annotations 1.0 and send the W3C your comments while it is still a draft.

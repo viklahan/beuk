@@ -1,0 +1,490 @@
+{
+  "feature": "importmeta",
+  "strings": {
+    "en": {
+      "ir.k.lifted.titlepage": "The title page was read as the book's title and credit, and not kept as text",
+      "ir.f.subtitle": "Subtitle",
+      "ir.k.metaCleared": "Cleared the {field} “{value}” — it came with the previous import, and this document names a different book",
+      "ir.k.metaKept.title": "Kept your title “{kept}”. The document calls itself “{offered}”.",
+      "ir.k.metaKept.subtitle": "Kept your subtitle “{kept}”. The document's subtitle is “{offered}”.",
+      "ir.k.metaKept.author": "Kept your author name “{kept}”. The document credits “{offered}”.",
+      "ir.useValue": "Use “{value}”",
+      "ir.usedValue": "Now using “{value}”",
+      "im.via.docx": "from the Word file's document properties",
+      "im.via.frontmatter": "from the front matter",
+      "im.via.meta": "from the document's own details",
+      "im.via.epub": "from the EPUB's own details",
+      "im.via.titlepage": "from the manuscript's title page",
+      "im.via.filename": "from the file name",
+      "im.via.filenameStripped": "from the file name, leaving out “{tokens}” (read as draft or version words — Beuk's own rule of thumb)"
+    },
+    "es": {
+      "ir.k.lifted.titlepage": "La portadilla se leyó como el título y la autoría del libro y no se conservó como texto",
+      "ir.f.subtitle": "Subtítulo",
+      "ir.k.metaCleared": "Se borró el campo {field} «{value}»: llegó con la importación anterior y este documento es otro libro",
+      "ir.k.metaKept.title": "Se mantuvo tu título «{kept}». El documento se titula «{offered}».",
+      "ir.k.metaKept.subtitle": "Se mantuvo tu subtítulo «{kept}». El subtítulo del documento es «{offered}».",
+      "ir.k.metaKept.author": "Se mantuvo tu nombre de autor «{kept}». El documento acredita a «{offered}».",
+      "ir.useValue": "Usar «{value}»",
+      "ir.usedValue": "Ahora se usa «{value}»",
+      "im.via.docx": "de las propiedades del archivo de Word",
+      "im.via.frontmatter": "del bloque de metadatos (front matter)",
+      "im.via.meta": "de los datos del propio documento",
+      "im.via.epub": "de los datos del propio EPUB",
+      "im.via.titlepage": "de la portadilla del manuscrito",
+      "im.via.filename": "del nombre del archivo",
+      "im.via.filenameStripped": "del nombre del archivo, sin «{tokens}» (leído como palabras de borrador o versión; criterio propio de Beuk)"
+    },
+    "fr": {
+      "ir.k.lifted.titlepage": "La page de titre a été lue comme le titre et l’auteur du livre, et n’a pas été gardée comme texte",
+      "ir.f.subtitle": "Sous-titre",
+      "ir.k.metaCleared": "Le champ {field} « {value} » a été vidé — il venait de l’import précédent, et ce document est un autre livre",
+      "ir.k.metaKept.title": "Votre titre « {kept} » est conservé. Le document s’intitule « {offered} ».",
+      "ir.k.metaKept.subtitle": "Votre sous-titre « {kept} » est conservé. Le sous-titre du document est « {offered} ».",
+      "ir.k.metaKept.author": "Votre nom d’auteur « {kept} » est conservé. Le document indique « {offered} ».",
+      "ir.useValue": "Utiliser « {value} »",
+      "ir.usedValue": "« {value} » est maintenant utilisé",
+      "im.via.docx": "des propriétés du fichier Word",
+      "im.via.frontmatter": "de l’en-tête de métadonnées (front matter)",
+      "im.via.meta": "des informations du document lui-même",
+      "im.via.epub": "des informations de l’EPUB lui-même",
+      "im.via.titlepage": "de la page de titre du manuscrit",
+      "im.via.filename": "du nom du fichier",
+      "im.via.filenameStripped": "du nom du fichier, sans « {tokens} » (lu comme des mots de brouillon ou de version — règle empirique de Beuk)"
+    },
+    "de": {
+      "ir.k.lifted.titlepage": "Die Titelseite wurde als Titel und Autorenangabe des Buchs gelesen und nicht als Text behalten",
+      "ir.f.subtitle": "Untertitel",
+      "ir.k.metaCleared": "Das Feld {field} „{value}“ wurde geleert — es stammte aus dem vorigen Import, und dieses Dokument ist ein anderes Buch",
+      "ir.k.metaKept.title": "Ihr Titel „{kept}“ bleibt. Das Dokument nennt sich „{offered}“.",
+      "ir.k.metaKept.subtitle": "Ihr Untertitel „{kept}“ bleibt. Der Untertitel des Dokuments lautet „{offered}“.",
+      "ir.k.metaKept.author": "Ihr Autorenname „{kept}“ bleibt. Das Dokument nennt „{offered}“.",
+      "ir.useValue": "„{value}“ verwenden",
+      "ir.usedValue": "Jetzt gilt „{value}“",
+      "im.via.docx": "aus den Dokumenteigenschaften der Word-Datei",
+      "im.via.frontmatter": "aus dem Front-Matter-Block",
+      "im.via.meta": "aus den Angaben des Dokuments selbst",
+      "im.via.epub": "aus den Angaben des EPUB selbst",
+      "im.via.titlepage": "von der Titelseite des Manuskripts",
+      "im.via.filename": "aus dem Dateinamen",
+      "im.via.filenameStripped": "aus dem Dateinamen, ohne „{tokens}“ (als Entwurfs- oder Versionswörter gelesen — Beuks eigene Faustregel)"
+    },
+    "it": {
+      "ir.k.lifted.titlepage": "Il frontespizio è stato letto come titolo e autore del libro e non è stato tenuto come testo",
+      "ir.f.subtitle": "Sottotitolo",
+      "ir.k.metaCleared": "Il campo {field} «{value}» è stato svuotato: veniva dall’importazione precedente e questo documento è un altro libro",
+      "ir.k.metaKept.title": "Il tuo titolo «{kept}» è rimasto. Il documento si intitola «{offered}».",
+      "ir.k.metaKept.subtitle": "Il tuo sottotitolo «{kept}» è rimasto. Il sottotitolo del documento è «{offered}».",
+      "ir.k.metaKept.author": "Il tuo nome d’autore «{kept}» è rimasto. Il documento indica «{offered}».",
+      "ir.useValue": "Usa «{value}»",
+      "ir.usedValue": "Ora in uso: «{value}»",
+      "im.via.docx": "dalle proprietà del file Word",
+      "im.via.frontmatter": "dal blocco di metadati (front matter)",
+      "im.via.meta": "dai dati del documento stesso",
+      "im.via.epub": "dai dati dell’EPUB stesso",
+      "im.via.titlepage": "dal frontespizio del manoscritto",
+      "im.via.filename": "dal nome del file",
+      "im.via.filenameStripped": "dal nome del file, senza «{tokens}» (letto come parole di bozza o versione — regola empirica di Beuk)"
+    },
+    "pt": {
+      "ir.k.lifted.titlepage": "A folha de rosto foi lida como o título e a autoria do livro e não foi mantida como texto",
+      "ir.f.subtitle": "Subtítulo",
+      "ir.k.metaCleared": "O campo {field} «{value}» foi limpo — veio da importação anterior e este documento é outro livro",
+      "ir.k.metaKept.title": "O seu título «{kept}» foi mantido. O documento intitula-se «{offered}».",
+      "ir.k.metaKept.subtitle": "O seu subtítulo «{kept}» foi mantido. O subtítulo do documento é «{offered}».",
+      "ir.k.metaKept.author": "O seu nome de autor «{kept}» foi mantido. O documento indica «{offered}».",
+      "ir.useValue": "Usar «{value}»",
+      "ir.usedValue": "Agora em uso: «{value}»",
+      "im.via.docx": "das propriedades do ficheiro Word",
+      "im.via.frontmatter": "do bloco de metadados (front matter)",
+      "im.via.meta": "dos dados do próprio documento",
+      "im.via.epub": "dos dados do próprio EPUB",
+      "im.via.titlepage": "da folha de rosto do manuscrito",
+      "im.via.filename": "do nome do ficheiro",
+      "im.via.filenameStripped": "do nome do ficheiro, sem «{tokens}» (lido como palavras de rascunho ou versão — regra prática do Beuk)"
+    },
+    "nl": {
+      "ir.k.lifted.titlepage": "De titelpagina is gelezen als titel en auteur van het boek en niet als tekst bewaard",
+      "ir.f.subtitle": "Ondertitel",
+      "ir.k.metaCleared": "Het veld {field} ‘{value}’ is leeggemaakt — het kwam van de vorige import, en dit document is een ander boek",
+      "ir.k.metaKept.title": "Uw titel ‘{kept}’ is behouden. Het document heet ‘{offered}’.",
+      "ir.k.metaKept.subtitle": "Uw ondertitel ‘{kept}’ is behouden. De ondertitel van het document is ‘{offered}’.",
+      "ir.k.metaKept.author": "Uw auteursnaam ‘{kept}’ is behouden. Het document vermeldt ‘{offered}’.",
+      "ir.useValue": "‘{value}’ gebruiken",
+      "ir.usedValue": "Nu in gebruik: ‘{value}’",
+      "im.via.docx": "uit de documenteigenschappen van het Word-bestand",
+      "im.via.frontmatter": "uit het front-matterblok",
+      "im.via.meta": "uit de gegevens van het document zelf",
+      "im.via.epub": "uit de gegevens van de EPUB zelf",
+      "im.via.titlepage": "van de titelpagina van het manuscript",
+      "im.via.filename": "uit de bestandsnaam",
+      "im.via.filenameStripped": "uit de bestandsnaam, zonder ‘{tokens}’ (gelezen als concept- of versiewoorden — Beuks eigen vuistregel)"
+    },
+    "pl": {
+      "ir.k.lifted.titlepage": "Strona tytułowa została odczytana jako tytuł i autor książki i nie została zachowana jako tekst",
+      "ir.f.subtitle": "Podtytuł",
+      "ir.k.metaCleared": "Wyczyszczono pole {field} „{value}” — pochodziło z poprzedniego importu, a ten dokument to inna książka",
+      "ir.k.metaKept.title": "Zachowano Twój tytuł „{kept}”. Dokument nosi tytuł „{offered}”.",
+      "ir.k.metaKept.subtitle": "Zachowano Twój podtytuł „{kept}”. Podtytuł dokumentu to „{offered}”.",
+      "ir.k.metaKept.author": "Zachowano Twoje nazwisko autora „{kept}”. Dokument podaje „{offered}”.",
+      "ir.useValue": "Użyj „{value}”",
+      "ir.usedValue": "Teraz używane: „{value}”",
+      "im.via.docx": "z właściwości pliku Word",
+      "im.via.frontmatter": "z bloku metadanych (front matter)",
+      "im.via.meta": "z danych samego dokumentu",
+      "im.via.epub": "z danych samego pliku EPUB",
+      "im.via.titlepage": "ze strony tytułowej rękopisu",
+      "im.via.filename": "z nazwy pliku",
+      "im.via.filenameStripped": "z nazwy pliku, bez „{tokens}” (odczytane jako słowa szkicu lub wersji — własna reguła Beuk)"
+    },
+    "ru": {
+      "ir.k.lifted.titlepage": "Титульная страница прочитана как название и автор книги и не сохранена как текст",
+      "ir.f.subtitle": "Подзаголовок",
+      "ir.k.metaCleared": "Поле «{field}» («{value}») очищено — оно пришло с предыдущим импортом, а этот документ — другая книга",
+      "ir.k.metaKept.title": "Ваше название «{kept}» сохранено. Документ называет себя «{offered}».",
+      "ir.k.metaKept.subtitle": "Ваш подзаголовок «{kept}» сохранён. Подзаголовок документа — «{offered}».",
+      "ir.k.metaKept.author": "Ваше имя автора «{kept}» сохранено. В документе указан автор «{offered}».",
+      "ir.useValue": "Использовать «{value}»",
+      "ir.usedValue": "Теперь используется «{value}»",
+      "im.via.docx": "из свойств файла Word",
+      "im.via.frontmatter": "из блока метаданных (front matter)",
+      "im.via.meta": "из сведений самого документа",
+      "im.via.epub": "из сведений самого файла EPUB",
+      "im.via.titlepage": "с титульной страницы рукописи",
+      "im.via.filename": "из имени файла",
+      "im.via.filenameStripped": "из имени файла, без «{tokens}» (это прочитано как слова черновика или версии — собственное правило Beuk)"
+    },
+    "tr": {
+      "ir.k.lifted.titlepage": "Başlık sayfası kitabın adı ve yazarı olarak okundu, metin olarak tutulmadı",
+      "ir.f.subtitle": "Alt başlık",
+      "ir.k.metaCleared": "{field} alanı (“{value}”) temizlendi — önceki içe aktarmadan gelmişti ve bu belge başka bir kitap",
+      "ir.k.metaKept.title": "Başlığınız “{kept}” korundu. Belge kendini “{offered}” olarak adlandırıyor.",
+      "ir.k.metaKept.subtitle": "Alt başlığınız “{kept}” korundu. Belgenin alt başlığı “{offered}”.",
+      "ir.k.metaKept.author": "Yazar adınız “{kept}” korundu. Belgede yazar “{offered}” olarak geçiyor.",
+      "ir.useValue": "“{value}” kullan",
+      "ir.usedValue": "Artık “{value}” kullanılıyor",
+      "im.via.docx": "Word dosyasının belge özelliklerinden",
+      "im.via.frontmatter": "ön bilgi (front matter) bloğundan",
+      "im.via.meta": "belgenin kendi bilgilerinden",
+      "im.via.epub": "EPUB’un kendi bilgilerinden",
+      "im.via.titlepage": "el yazmasının başlık sayfasından",
+      "im.via.filename": "dosya adından",
+      "im.via.filenameStripped": "dosya adından, “{tokens}” dışarıda bırakılarak (taslak ya da sürüm sözcükleri olarak okundu — Beuk’un kendi pratik kuralı)"
+    },
+    "ar": {
+      "ir.k.lifted.titlepage": "قُرئت صفحة العنوان على أنها عنوان الكتاب واسم مؤلفه، ولم تُحفظ نصًّا",
+      "ir.f.subtitle": "العنوان الفرعي",
+      "ir.k.metaCleared": "أُفرغ حقل {field} «{value}» — جاء مع الاستيراد السابق، وهذا المستند كتاب آخر",
+      "ir.k.metaKept.title": "أُبقي عنوانك «{kept}». المستند يسمّي نفسه «{offered}».",
+      "ir.k.metaKept.subtitle": "أُبقي عنوانك الفرعي «{kept}». العنوان الفرعي في المستند هو «{offered}».",
+      "ir.k.metaKept.author": "أُبقي اسمك كمؤلف «{kept}». المستند ينسبه إلى «{offered}».",
+      "ir.useValue": "استخدم «{value}»",
+      "ir.usedValue": "المستخدم الآن: «{value}»",
+      "im.via.docx": "من خصائص ملف Word",
+      "im.via.frontmatter": "من كتلة البيانات الوصفية (front matter)",
+      "im.via.meta": "من بيانات المستند نفسه",
+      "im.via.epub": "من بيانات ملف EPUB نفسه",
+      "im.via.titlepage": "من صفحة عنوان المخطوطة",
+      "im.via.filename": "من اسم الملف",
+      "im.via.filenameStripped": "من اسم الملف، دون «{tokens}» (قُرئت كلمات مسودة أو إصدار — قاعدة تقريبية خاصة بـ Beuk)"
+    },
+    "hi": {
+      "ir.k.lifted.titlepage": "शीर्षक-पेज को किताब का शीर्षक और श्रेय मानकर पढ़ा गया, और टेक्स्ट के रूप में नहीं रखा गया",
+      "ir.f.subtitle": "उपशीर्षक",
+      "ir.k.metaCleared": "{field} “{value}” हटा दिया गया — यह पिछले इम्पोर्ट के साथ आया था, और यह दस्तावेज़ किसी दूसरी किताब का नाम लेता है",
+      "ir.k.metaKept.title": "आपका शीर्षक “{kept}” रखा गया। दस्तावेज़ अपना नाम “{offered}” बताता है।",
+      "ir.k.metaKept.subtitle": "आपका उपशीर्षक “{kept}” रखा गया। दस्तावेज़ का उपशीर्षक “{offered}” है।",
+      "ir.k.metaKept.author": "आपका लेखक-नाम “{kept}” रखा गया। दस्तावेज़ में लेखक “{offered}” बताया गया है।",
+      "ir.useValue": "“{value}” इस्तेमाल करें",
+      "ir.usedValue": "अब “{value}” इस्तेमाल हो रहा है",
+      "im.via.docx": "Word फ़ाइल की डॉक्यूमेंट प्रॉपर्टीज़ से",
+      "im.via.frontmatter": "शुरुआती पन्नों से",
+      "im.via.meta": "दस्तावेज़ की अपनी जानकारी से",
+      "im.via.epub": "EPUB की अपनी जानकारी से",
+      "im.via.titlepage": "पांडुलिपि के शीर्षक-पेज से",
+      "im.via.filename": "फ़ाइल के नाम से",
+      "im.via.filenameStripped": "फ़ाइल के नाम से, “{tokens}” को छोड़कर (इन्हें ड्राफ़्ट या वर्ज़न के शब्द माना गया — Beuk का अपना अंदाज़ा)"
+    },
+    "mr": {
+      "ir.k.lifted.titlepage": "शीर्षक-पान पुस्तकाचे शीर्षक आणि श्रेय म्हणून वाचले, मजकूर म्हणून ठेवले नाही",
+      "ir.f.subtitle": "उपशीर्षक",
+      "ir.k.metaCleared": "{field} “{value}” काढून टाकले — ते मागच्या इम्पोर्टसोबत आले होते, आणि हा दस्तऐवज वेगळ्याच पुस्तकाचे नाव सांगतो",
+      "ir.k.metaKept.title": "तुमचे शीर्षक “{kept}” ठेवले. दस्तऐवज स्वतःला “{offered}” म्हणतो.",
+      "ir.k.metaKept.subtitle": "तुमचे उपशीर्षक “{kept}” ठेवले. दस्तऐवजाचे उपशीर्षक “{offered}” आहे.",
+      "ir.k.metaKept.author": "तुमचे लेखक-नाव “{kept}” ठेवले. दस्तऐवजात लेखक म्हणून “{offered}” आहे.",
+      "ir.useValue": "“{value}” वापरा",
+      "ir.usedValue": "आता “{value}” वापरत आहे",
+      "im.via.docx": "Word फाइलच्या डॉक्युमेंट प्रॉपर्टीजमधून",
+      "im.via.frontmatter": "सुरुवातीच्या पानांमधून",
+      "im.via.meta": "दस्तऐवजाच्या स्वतःच्या माहितीतून",
+      "im.via.epub": "EPUB च्या स्वतःच्या माहितीतून",
+      "im.via.titlepage": "हस्तलिखिताच्या शीर्षक-पानावरून",
+      "im.via.filename": "फाइलच्या नावावरून",
+      "im.via.filenameStripped": "फाइलच्या नावावरून, “{tokens}” वगळून (ड्राफ्ट किंवा आवृत्ती दर्शवणारे शब्द म्हणून वाचले — हा Beuk चा स्वतःचा अंदाजाचा नियम)"
+    },
+    "ja": {
+      "ir.k.lifted.titlepage": "扉ページを本のタイトルと著者として読み取り、本文には残していません",
+      "ir.f.subtitle": "サブタイトル",
+      "ir.k.metaCleared": "{field}「{value}」を空にしました — 前回の取り込みで入ったもので、この文書は別の本です",
+      "ir.k.metaKept.title": "あなたのタイトル「{kept}」をそのままにしました。文書上のタイトルは「{offered}」です。",
+      "ir.k.metaKept.subtitle": "あなたのサブタイトル「{kept}」をそのままにしました。文書上のサブタイトルは「{offered}」です。",
+      "ir.k.metaKept.author": "あなたの著者名「{kept}」をそのままにしました。文書上の著者は「{offered}」です。",
+      "ir.useValue": "「{value}」を使う",
+      "ir.usedValue": "「{value}」を使用中",
+      "im.via.docx": "Word ファイルの文書プロパティから",
+      "im.via.frontmatter": "フロントマターから",
+      "im.via.meta": "文書自身の情報から",
+      "im.via.epub": "EPUB 自身の情報から",
+      "im.via.titlepage": "原稿の扉ページから",
+      "im.via.filename": "ファイル名から",
+      "im.via.filenameStripped": "ファイル名から（「{tokens}」は草稿・版の語とみなして除外 — Beuk 独自の目安）"
+    },
+    "zh-Hans": {
+      "ir.k.lifted.titlepage": "书名页已读作本书的书名和作者，没有作为正文保留",
+      "ir.f.subtitle": "副标题",
+      "ir.k.metaCleared": "已清空{field}“{value}”——它来自上一次导入，而这份文档是另一本书",
+      "ir.k.metaKept.title": "保留了你的书名“{kept}”。文档自称“{offered}”。",
+      "ir.k.metaKept.subtitle": "保留了你的副标题“{kept}”。文档的副标题是“{offered}”。",
+      "ir.k.metaKept.author": "保留了你的作者名“{kept}”。文档署名为“{offered}”。",
+      "ir.useValue": "使用“{value}”",
+      "ir.usedValue": "现在使用“{value}”",
+      "im.via.docx": "来自 Word 文件的文档属性",
+      "im.via.frontmatter": "来自前置元数据（front matter）",
+      "im.via.meta": "来自文档自身的信息",
+      "im.via.epub": "来自 EPUB 自身的信息",
+      "im.via.titlepage": "来自稿件的书名页",
+      "im.via.filename": "来自文件名",
+      "im.via.filenameStripped": "来自文件名，去掉了“{tokens}”（视为草稿或版本用词 — Beuk 自己的经验规则）"
+    }
+  },
+  "html": {
+    "const": "IM_STRINGS",
+    "frame": {
+      "before": [
+        "      /* ==== BEUK:importmeta ==== */",
+        "      const IM_STRINGS = "
+      ],
+      "after": [
+        ";",
+        "      Object.keys(IM_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], IM_STRINGS[code]); });",
+        "      /* ==== /BEUK:importmeta ==== */"
+      ]
+    },
+    "object": {
+      "indent": "\n        ",
+      "lines": [
+        ["en"],
+        ["es"],
+        ["fr"],
+        ["de"],
+        ["it"],
+        ["pt"],
+        ["nl"],
+        ["pl"],
+        ["ru"],
+        ["tr"],
+        ["ar"],
+        ["ja"],
+        ["zh-Hans"]
+      ],
+      "child": {
+        "en": {
+          "inline": true,
+          "indent": "\n          ",
+          "lines": [
+            ["ir.k.lifted.titlepage", "ir.f.subtitle", "ir.k.metaCleared"],
+            ["ir.k.metaKept.title"],
+            ["ir.k.metaKept.subtitle"],
+            ["ir.k.metaKept.author"],
+            ["ir.useValue", "ir.usedValue"],
+            ["im.via.docx", "im.via.frontmatter", "im.via.meta", "im.via.epub"],
+            ["im.via.titlepage", "im.via.filename"],
+            ["im.via.filenameStripped"]
+          ],
+          "tail": " "
+        },
+        "es": {
+          "inline": true,
+          "indent": "\n          ",
+          "lines": [
+            ["ir.k.lifted.titlepage", "ir.f.subtitle", "ir.k.metaCleared"],
+            ["ir.k.metaKept.title"],
+            ["ir.k.metaKept.subtitle"],
+            ["ir.k.metaKept.author"],
+            ["ir.useValue", "ir.usedValue"],
+            ["im.via.docx", "im.via.frontmatter", "im.via.meta", "im.via.epub"],
+            ["im.via.titlepage", "im.via.filename"],
+            ["im.via.filenameStripped"]
+          ],
+          "tail": " "
+        },
+        "fr": {
+          "inline": true,
+          "indent": "\n          ",
+          "lines": [
+            ["ir.k.lifted.titlepage", "ir.f.subtitle", "ir.k.metaCleared"],
+            ["ir.k.metaKept.title"],
+            ["ir.k.metaKept.subtitle"],
+            ["ir.k.metaKept.author"],
+            ["ir.useValue", "ir.usedValue"],
+            ["im.via.docx", "im.via.frontmatter", "im.via.meta", "im.via.epub"],
+            ["im.via.titlepage", "im.via.filename"],
+            ["im.via.filenameStripped"]
+          ],
+          "tail": " "
+        },
+        "de": {
+          "inline": true,
+          "indent": "\n          ",
+          "lines": [
+            ["ir.k.lifted.titlepage", "ir.f.subtitle", "ir.k.metaCleared"],
+            ["ir.k.metaKept.title"],
+            ["ir.k.metaKept.subtitle"],
+            ["ir.k.metaKept.author"],
+            ["ir.useValue", "ir.usedValue"],
+            ["im.via.docx", "im.via.frontmatter", "im.via.meta", "im.via.epub"],
+            ["im.via.titlepage", "im.via.filename"],
+            ["im.via.filenameStripped"]
+          ],
+          "tail": " "
+        },
+        "it": {
+          "inline": true,
+          "indent": "\n          ",
+          "lines": [
+            ["ir.k.lifted.titlepage", "ir.f.subtitle", "ir.k.metaCleared"],
+            ["ir.k.metaKept.title"],
+            ["ir.k.metaKept.subtitle"],
+            ["ir.k.metaKept.author"],
+            ["ir.useValue", "ir.usedValue"],
+            ["im.via.docx", "im.via.frontmatter", "im.via.meta", "im.via.epub"],
+            ["im.via.titlepage", "im.via.filename"],
+            ["im.via.filenameStripped"]
+          ],
+          "tail": " "
+        },
+        "pt": {
+          "inline": true,
+          "indent": "\n          ",
+          "lines": [
+            ["ir.k.lifted.titlepage", "ir.f.subtitle", "ir.k.metaCleared"],
+            ["ir.k.metaKept.title"],
+            ["ir.k.metaKept.subtitle"],
+            ["ir.k.metaKept.author"],
+            ["ir.useValue", "ir.usedValue"],
+            ["im.via.docx", "im.via.frontmatter", "im.via.meta", "im.via.epub"],
+            ["im.via.titlepage", "im.via.filename"],
+            ["im.via.filenameStripped"]
+          ],
+          "tail": " "
+        },
+        "nl": {
+          "inline": true,
+          "indent": "\n          ",
+          "lines": [
+            ["ir.k.lifted.titlepage", "ir.f.subtitle", "ir.k.metaCleared"],
+            ["ir.k.metaKept.title"],
+            ["ir.k.metaKept.subtitle"],
+            ["ir.k.metaKept.author"],
+            ["ir.useValue", "ir.usedValue"],
+            ["im.via.docx", "im.via.frontmatter", "im.via.meta", "im.via.epub"],
+            ["im.via.titlepage", "im.via.filename"],
+            ["im.via.filenameStripped"]
+          ],
+          "tail": " "
+        },
+        "pl": {
+          "inline": true,
+          "indent": "\n          ",
+          "lines": [
+            ["ir.k.lifted.titlepage", "ir.f.subtitle", "ir.k.metaCleared"],
+            ["ir.k.metaKept.title"],
+            ["ir.k.metaKept.subtitle"],
+            ["ir.k.metaKept.author"],
+            ["ir.useValue", "ir.usedValue"],
+            ["im.via.docx", "im.via.frontmatter", "im.via.meta", "im.via.epub"],
+            ["im.via.titlepage", "im.via.filename"],
+            ["im.via.filenameStripped"]
+          ],
+          "tail": " "
+        },
+        "ru": {
+          "inline": true,
+          "indent": "\n          ",
+          "lines": [
+            ["ir.k.lifted.titlepage", "ir.f.subtitle", "ir.k.metaCleared"],
+            ["ir.k.metaKept.title"],
+            ["ir.k.metaKept.subtitle"],
+            ["ir.k.metaKept.author"],
+            ["ir.useValue", "ir.usedValue"],
+            ["im.via.docx", "im.via.frontmatter", "im.via.meta", "im.via.epub"],
+            ["im.via.titlepage", "im.via.filename"],
+            ["im.via.filenameStripped"]
+          ],
+          "tail": " "
+        },
+        "tr": {
+          "inline": true,
+          "indent": "\n          ",
+          "lines": [
+            ["ir.k.lifted.titlepage", "ir.f.subtitle", "ir.k.metaCleared"],
+            ["ir.k.metaKept.title"],
+            ["ir.k.metaKept.subtitle"],
+            ["ir.k.metaKept.author"],
+            ["ir.useValue", "ir.usedValue"],
+            ["im.via.docx", "im.via.frontmatter", "im.via.meta", "im.via.epub"],
+            ["im.via.titlepage", "im.via.filename"],
+            ["im.via.filenameStripped"]
+          ],
+          "tail": " "
+        },
+        "ar": {
+          "inline": true,
+          "indent": "\n          ",
+          "lines": [
+            ["ir.k.lifted.titlepage", "ir.f.subtitle", "ir.k.metaCleared"],
+            ["ir.k.metaKept.title"],
+            ["ir.k.metaKept.subtitle"],
+            ["ir.k.metaKept.author"],
+            ["ir.useValue", "ir.usedValue"],
+            ["im.via.docx", "im.via.frontmatter", "im.via.meta", "im.via.epub"],
+            ["im.via.titlepage", "im.via.filename"],
+            ["im.via.filenameStripped"]
+          ],
+          "tail": " "
+        },
+        "ja": {
+          "inline": true,
+          "indent": "\n          ",
+          "lines": [
+            ["ir.k.lifted.titlepage", "ir.f.subtitle", "ir.k.metaCleared"],
+            ["ir.k.metaKept.title"],
+            ["ir.k.metaKept.subtitle"],
+            ["ir.k.metaKept.author"],
+            ["ir.useValue", "ir.usedValue"],
+            ["im.via.docx", "im.via.frontmatter", "im.via.meta", "im.via.epub"],
+            ["im.via.titlepage", "im.via.filename"],
+            ["im.via.filenameStripped"]
+          ],
+          "tail": " "
+        },
+        "zh-Hans": {
+          "inline": true,
+          "indent": "\n          ",
+          "lines": [
+            ["ir.k.lifted.titlepage", "ir.f.subtitle", "ir.k.metaCleared"],
+            ["ir.k.metaKept.title"],
+            ["ir.k.metaKept.subtitle"],
+            ["ir.k.metaKept.author"],
+            ["ir.useValue", "ir.usedValue"],
+            ["im.via.docx", "im.via.frontmatter", "im.via.meta", "im.via.epub"],
+            ["im.via.titlepage", "im.via.filename"],
+            ["im.via.filenameStripped"]
+          ],
+          "tail": " "
+        }
+      },
+      "tail": "\n      "
+    }
+  }
+}

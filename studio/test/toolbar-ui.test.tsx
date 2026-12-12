@@ -8,7 +8,6 @@ import en from '../src/generated/packs/en.json';
 import { App } from '../src/App';
 import { resetSidePrefsCache } from '../src/book/sidePrefs';
 import { toBook } from '../src/editor/bridge';
-import { AUTO_FORMAT_CLEAN, AUTO_FORMAT_DONE } from '../src/editor/EditorToolbar';
 import { editorText } from '../src/editor/insert';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
 
@@ -215,18 +214,18 @@ describe("1.0's insert toolbar in the studio (A1–A4, A13)", () => {
       expect(document.querySelector('.modal-back.open')).toBeNull();
     }
     await click(document.getElementById('btnBeautify')!);
-    expect(document.querySelector('#toasts')?.textContent ?? '').not.toContain(AUTO_FORMAT_DONE);
+    expect(document.querySelector('#toasts')?.textContent ?? '').not.toContain('Auto-Format:');
     expect(text()).toBe(original);
   });
 
-  it("Auto-Format: 1.0's text and toasts; one Undo", async () => {
+  it("Auto-Format: 1.0's text; the toast says what changed (BEUK:autoformatreport); one Undo", async () => {
     await openStudio(BOOK({ content: 'He said "hi" -- then...' }));
     await click(document.getElementById('btnBeautify')!);
     // (the toolbar runs on the closure, loaded on first use: under load it lands after the click's act)
     await waitFor(() => expect(text()).toBe('He said “hi” — then…'), { timeout: 10_000 });
-    await waitFor(() => expect(document.body.textContent).toContain(AUTO_FORMAT_DONE), { timeout: 10_000 });
+    await waitFor(() => expect(document.body.textContent).toContain('Auto-Format: 2 quotes, 1 dash, 1 ellipsis'), { timeout: 10_000 });
     await click(document.getElementById('btnBeautify')!);
-    await waitFor(() => expect(document.body.textContent).toContain(AUTO_FORMAT_CLEAN), { timeout: 10_000 });
+    await waitFor(() => expect(document.body.textContent).toContain(E['af.clean']!), { timeout: 10_000 });
     act(() => {
       editor().commands.undo();
     });

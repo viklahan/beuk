@@ -1,0 +1,212 @@
+{
+  "feature": "devicetruth",
+  "strings": {
+    "en": {
+      "preview.display.mono": "This {device} shows colours as shades of grey. They show in colour in the {brand} app, on colour e-readers and on tablets.",
+      "preview.display.colour": "Colours look softer and darker on this {device}’s colour e-ink screen than on a tablet or phone."
+    },
+    "es": {
+      "preview.display.mono": "This {device} shows colours as shades of grey. They show in colour in the {brand} app, on colour e-readers and on tablets.",
+      "preview.display.colour": "Colours look softer and darker on this {device}’s colour e-ink screen than on a tablet or phone."
+    },
+    "fr": {
+      "preview.display.mono": "This {device} shows colours as shades of grey. They show in colour in the {brand} app, on colour e-readers and on tablets.",
+      "preview.display.colour": "Colours look softer and darker on this {device}’s colour e-ink screen than on a tablet or phone."
+    },
+    "de": {
+      "preview.display.mono": "This {device} shows colours as shades of grey. They show in colour in the {brand} app, on colour e-readers and on tablets.",
+      "preview.display.colour": "Colours look softer and darker on this {device}’s colour e-ink screen than on a tablet or phone."
+    },
+    "it": {
+      "preview.display.mono": "This {device} shows colours as shades of grey. They show in colour in the {brand} app, on colour e-readers and on tablets.",
+      "preview.display.colour": "Colours look softer and darker on this {device}’s colour e-ink screen than on a tablet or phone."
+    },
+    "pt": {
+      "preview.display.mono": "This {device} shows colours as shades of grey. They show in colour in the {brand} app, on colour e-readers and on tablets.",
+      "preview.display.colour": "Colours look softer and darker on this {device}’s colour e-ink screen than on a tablet or phone."
+    },
+    "nl": {
+      "preview.display.mono": "This {device} shows colours as shades of grey. They show in colour in the {brand} app, on colour e-readers and on tablets.",
+      "preview.display.colour": "Colours look softer and darker on this {device}’s colour e-ink screen than on a tablet or phone."
+    },
+    "pl": {
+      "preview.display.mono": "This {device} shows colours as shades of grey. They show in colour in the {brand} app, on colour e-readers and on tablets.",
+      "preview.display.colour": "Colours look softer and darker on this {device}’s colour e-ink screen than on a tablet or phone."
+    },
+    "ru": {
+      "preview.display.mono": "This {device} shows colours as shades of grey. They show in colour in the {brand} app, on colour e-readers and on tablets.",
+      "preview.display.colour": "Colours look softer and darker on this {device}’s colour e-ink screen than on a tablet or phone."
+    },
+    "tr": {
+      "preview.display.mono": "This {device} shows colours as shades of grey. They show in colour in the {brand} app, on colour e-readers and on tablets.",
+      "preview.display.colour": "Colours look softer and darker on this {device}’s colour e-ink screen than on a tablet or phone."
+    },
+    "ar": {
+      "preview.display.mono": "This {device} shows colours as shades of grey. They show in colour in the {brand} app, on colour e-readers and on tablets.",
+      "preview.display.colour": "Colours look softer and darker on this {device}’s colour e-ink screen than on a tablet or phone."
+    },
+    "hi": {
+      "preview.display.mono": "यह {device} रंगों को ग्रे के अलग-अलग शेड में दिखाता है। {brand} ऐप में, रंगीन ई-रीडर पर और टैबलेट पर ये रंगीन दिखते हैं।",
+      "preview.display.colour": "टैबलेट या फ़ोन के मुकाबले इस {device} की रंगीन ई-इंक स्क्रीन पर रंग थोड़े फीके और गहरे दिखते हैं।"
+    },
+    "mr": {
+      "preview.display.mono": "हे {device} रंग राखाडी छटांमध्ये दाखवते. {brand} ॲपमध्ये, रंगीत ई-रीडरवर आणि टॅबलेटवर ते रंगीत दिसतात.",
+      "preview.display.colour": "टॅबलेट किंवा फोनपेक्षा या {device} च्या रंगीत ई-इंक स्क्रीनवर रंग जरा फिके आणि गडद दिसतात."
+    },
+    "ja": {
+      "preview.display.mono": "This {device} shows colours as shades of grey. They show in colour in the {brand} app, on colour e-readers and on tablets.",
+      "preview.display.colour": "Colours look softer and darker on this {device}’s colour e-ink screen than on a tablet or phone."
+    },
+    "zh-Hans": {
+      "preview.display.mono": "This {device} shows colours as shades of grey. They show in colour in the {brand} app, on colour e-readers and on tablets.",
+      "preview.display.colour": "Colours look softer and darker on this {device}’s colour e-ink screen than on a tablet or phone."
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 795,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [["preview.display.mono", "preview.display.colour"]],
+          "gap": {"preview.display.mono": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 796,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [["preview.display.mono", "preview.display.colour"]],
+          "gap": {"preview.display.mono": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 797,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [["preview.display.mono", "preview.display.colour"]],
+          "gap": {"preview.display.mono": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 798,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [["preview.display.mono", "preview.display.colour"]],
+          "gap": {"preview.display.mono": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 799,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [["preview.display.mono", "preview.display.colour"]],
+          "gap": {"preview.display.mono": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 800,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [["preview.display.mono", "preview.display.colour"]],
+          "gap": {"preview.display.mono": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 801,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [["preview.display.mono", "preview.display.colour"]],
+          "gap": {"preview.display.mono": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 802,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [["preview.display.mono", "preview.display.colour"]],
+          "gap": {"preview.display.mono": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 803,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [["preview.display.mono", "preview.display.colour"]],
+          "gap": {"preview.display.mono": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 804,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [["preview.display.mono", "preview.display.colour"]],
+          "gap": {"preview.display.mono": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 805,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [["preview.display.mono", "preview.display.colour"]],
+          "gap": {"preview.display.mono": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 806,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [["preview.display.mono", "preview.display.colour"]],
+          "gap": {"preview.display.mono": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 807,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [["preview.display.mono", "preview.display.colour"]],
+          "gap": {"preview.display.mono": ""},
+          "tail": ""
+        }
+      }
+    ]
+  }
+}

@@ -483,3 +483,22 @@ test('layout blocks: a stack of tall margin notes on a footnoted paragraph settl
     assert.ok(foot.depth <= res.cfg.contentH - pl.area + 1, 'note ' + k + ' clear of the page-foot notes: ' + foot.depth + ' vs ' + (res.cfg.contentH - pl.area));
   }
 });
+
+/* BEUK:supsubs (V, 2026-12-09) — a writer's own superscript, subscript and strikethrough in a paragraph. The words
+   rule (NO_WORDS_TAG) was written for a note's raised figure: text inside sup/sub is no word, so a page is never cut
+   inside it. A writer's raised or lowered figure is glued to its word ("H₂O", "10³"), so it is no cut point either
+   way; a struck word is a word. This pins that such a paragraph is read and split as any other. */
+test('print footnotes: a paragraph with a writer\'s sup, sub and s is read into words and split, the marks kept whole', () => {
+  const sec = '<section class="print-sec chapter-sec" id="ps-1"><div class="ch-wrap"><p class="first">Water is H<sub>2</sub>O and <s>never once</s> wine, ten<sup>3</sup> times over.</p></div>\n</section>';
+  const html = DOC(sec);
+  const slice = fn.sectionSlices(html).find((s: Any) => s.id === 'ps-1');
+  const model = fn.sectionModel(slice.html);
+  const p = model.units.findIndex((u: Any) => u.tag === 'p');
+  const ws = model.units[p].words.map((w: Any) => slice.html.slice(w.start, w.end));
+  // "H<sub>2</sub>O" and "ten<sup>3</sup>" are one word each, their start piece listed; a struck word is a word
+  assert.deepEqual(ws, ['Water', 'is', 'H', 'and', 'never', 'once', 'wine,', 'ten', 'times', 'over.']);
+  // a cut inside the struck words: the head closes the <s>, the tail reopens it
+  const out = fn.buildSection(model, [{ id: 0, type: 'split', unit: p, word: 5, page: 0 }]);
+  assert.ok(out.includes('Water is H<sub>2</sub>O and <s><span id="fncz-0">never</span></s></p>'), out);
+  assert.ok(out.includes('<p class="fn-cont fn-brk" id="fncu-0"><s> once</s> wine, ten<sup>3</sup> times over.'), out);
+});

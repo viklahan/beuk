@@ -44,7 +44,11 @@ describe('one Yjs, one ProseMirror (constraint 2)', () => {
       const found = copies(name);
       expect(found.map((p) => path.relative(NM, p)), name).toHaveLength(1);
       const v = (JSON.parse(readFileSync(path.join(found[0]!, 'package.json'), 'utf8')) as { version: string }).version;
-      if (pins[name]) expect(v, name).toBe(pins[name]);
+      // a file: pin (yjs: file:../vendor/yjs, 13.6.33 + yjs#810) pins the version that folder's package.json names
+      const pin = pins[name]?.startsWith('file:')
+        ? (JSON.parse(readFileSync(path.join(import.meta.dirname, '..', pins[name].slice(5), 'package.json'), 'utf8')) as { version: string }).version
+        : pins[name];
+      if (pin) expect(v, name).toBe(pin);
     }
   });
 

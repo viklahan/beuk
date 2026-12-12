@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react';
 import * as Y from 'yjs';
 import { bodyFragment, escKey, fragmentText, sectionByKey, sectionKeys, sectionMapHasBody } from '@book/editor/index.js';
 import { ChapterEditor } from '../editor/ChapterEditor';
@@ -8,6 +8,8 @@ import { useBook } from './BookProvider';
 import { textArrived, watchBook } from './store';
 import { SecTypeControl } from '../structure/StructureUi';
 import { useStartFirstBook } from '../sample/startFirst';
+import { SplitDivider, SplitReferencePane } from '../revision/SplitReferencePane';
+import { useEditorialUi } from '../revision/state';
 
 /* The writing desk (the centre pane's page).
    - Empty desk: 1.0's "Open a backup…" button, and the page takes a
@@ -62,8 +64,10 @@ export function Desk() {
   const { t, lang, dir } = useLocale();
   const bk = useBook();
   const input = useRef<HTMLInputElement>(null);
+  const splitShellRef = useRef<HTMLDivElement>(null);
   const [dropping, setDropping] = useState(false);
   const startFirst = useStartFirstBook();
+  const revUi = useEditorialUi();
   const arrived = useArrived(bk.book?.ydoc ?? null, bk.phase === 'open' ? bk.active : null);
   /** The first book, then the cursor in its first chapter (the editor mounts a moment after the book opens). */
   const startWriting = async () => {
@@ -143,54 +147,76 @@ export function Desk() {
   const waiting = hasText && !here;
   const row = bk.rows.find((r) => r.index === bk.active);
 
+  const splitStyle = revUi.splitOpen
+    ? ({ '--split-ratio': `${Math.round(revUi.splitRatio * 100)}%` } as CSSProperties)
+    : undefined;
+
   return (
-    <div className={'desk' + (dropping ? ' drop-on' : '')} {...dragProps}>
-      {bk.notes.map(({ warning, chapter }, i) => (
-        <p className="ms-note" role="status" key={i} lang={lang}>
-          <Icon name="Info" />
-          <span>{t('next.textWarning', { n: warning.count, chapter })}</span>
-        </p>
-      ))}
-      {/* wave 3a: 1.0's Zen calm fold (BEUK:zencalm) before #secSettings: shown only in Zen (1.0's .zen-fold CSS); 1.0's
-          setZenMode wires its click and zenFoldSync writes its summary and aria-expanded */}
-      <button type="button" className="zen-fold" id="zenDetailsToggle" aria-expanded="false" aria-controls="secSettings editorMeta">
-        {/* Outside Zen the fold is hidden but still carries its icon, so the tooltip scan counts it: it gets 1.0's own
-            base summary (zenFoldSync's t("zen.details")) as its name until Zen writes the full one. 1.0's span starts
-            empty and is named only once Zen has run (reported to V). React owns no children here, so 1.0's
-            textContent writes never fight a render. */}
-        <span
-          className="zf-sum"
-          id="zenDetailsSum"
-          ref={(el) => {
-            if (el && !document.body.classList.contains('zen')) el.textContent = t('zen.details');
-          }}
-        />
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </button>
-      {sec instanceof Y.Map && <SecTypeControl key="sectype" section={sec} />}
-      {fragment && bk.active !== null ? (
-        <ChapterEditor
-          key={bk.book!.id + ':' + bk.book!.epoch + ':' + bk.active}
-          fragment={fragment}
-          dir={bk.bookDir}
-          lang={bk.bookLang}
-          label={row?.name || t('side.untitled')}
-          section={bk.active}
-          sectionType={() => (sec instanceof Y.Map ? sec.get(escKey('type')) : undefined)}
-          sectionTexts={() => sectionTexts(bk.book!.ydoc)}
-          sectionMap={sec instanceof Y.Map ? sec : null}
-        />
-      ) : (
-        <div className="ms-page" id="manuscript" dir={bk.bookDir} lang={bk.bookLang}>
-          {waiting && (
-            <p className="ms-note" role="status" id="bodyNotArrived" lang={lang} dir={dir}>
+    <div
+      ref={splitShellRef}
+      className={'desk-split-shell' + (revUi.splitOpen ? ' is-split' : '')}
+      style={splitStyle}
+    >
+      <div className="desk-main">
+        <div className={'desk' + (dropping ? ' drop-on' : '')} {...dragProps}>
+          {bk.notes.map(({ warning, chapter }, i) => (
+            <p className="ms-note" role="status" key={i} lang={lang}>
               <Icon name="Info" />
-              <span>{t('next.bodyNotArrived')}</span>
+              <span>{t('next.textWarning', { n: warning.count, chapter })}</span>
             </p>
+          ))}
+          {/* wave 3a: 1.0's Zen calm fold (BEUK:zencalm) before #secSettings: shown only in Zen (1.0's .zen-fold CSS); 1.0's
+              setZenMode wires its click and zenFoldSync writes its summary and aria-expanded */}
+          <button type="button" className="zen-fold" id="zenDetailsToggle" aria-expanded="false" aria-controls="secSettings editorMeta">
+            {/* Outside Zen the fold is hidden but still carries its icon, so the tooltip scan counts it: it gets 1.0's own
+                base summary (zenFoldSync's t("zen.details")) as its name until Zen writes the full one. 1.0's span starts
+                empty and is named only once Zen has run (reported to V). React owns no children here, so 1.0's
+                textContent writes never fight a render. */}
+            <span
+              className="zf-sum"
+              id="zenDetailsSum"
+              ref={(el) => {
+                if (el && !document.body.classList.contains('zen')) el.textContent = t('zen.details');
+              }}
+            />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          {sec instanceof Y.Map && <SecTypeControl key="sectype" section={sec} />}
+          {fragment && bk.active !== null ? (
+            <ChapterEditor
+              key={bk.book!.id + ':' + bk.book!.epoch + ':' + bk.active}
+              fragment={fragment}
+              dir={bk.bookDir}
+              lang={bk.bookLang}
+              label={row?.name || t('side.untitled')}
+              section={bk.active}
+              sectionType={() => (sec instanceof Y.Map ? sec.get(escKey('type')) : undefined)}
+              sectionTexts={() => sectionTexts(bk.book!.ydoc)}
+              sectionMap={sec instanceof Y.Map ? sec : null}
+            />
+          ) : (
+            <div className="ms-page" id="manuscript" dir={bk.bookDir} lang={bk.bookLang}>
+              {waiting && (
+                <p className="ms-note" role="status" id="bodyNotArrived" lang={lang} dir={dir}>
+                  <Icon name="Info" />
+                  <span>{t('next.bodyNotArrived')}</span>
+                </p>
+              )}
+            </div>
           )}
         </div>
+      </div>
+      {revUi.splitOpen && (
+        <>
+          <SplitDivider containerRef={splitShellRef} />
+          <SplitReferencePane
+            ydoc={spine}
+            activeSectionMap={sec instanceof Y.Map ? sec : null}
+            activeIndex={bk.active}
+          />
+        </>
       )}
     </div>
   );

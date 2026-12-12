@@ -1,0 +1,324 @@
+{
+  "feature": "bugs",
+  "strings": {
+    "en": {
+      "side.statsWords": "{n} word",
+      "side.statsWordsPlural": "{n} words",
+      "side.statsPages": "~{n} page",
+      "side.statsPagesPlural": "~{n} pages",
+      "top.accountTitle": "{email} — your shelf",
+      "history.restoreBodyEmpty": "The book returns to “{name}”, exactly as it stood. The desk is empty right now, so there is nothing to keep and no snapshot is taken."
+    },
+    "es": {
+      "side.statsWords": "{n} palabra",
+      "side.statsWordsPlural": "{n} palabras",
+      "side.statsPages": "~{n} página",
+      "side.statsPagesPlural": "~{n} páginas",
+      "top.accountTitle": "{email} — tu estantería",
+      "history.restoreBodyEmpty": "El libro vuelve a «{name}» tal como estaba. El escritorio está vacío ahora mismo, así que no hay nada que guardar y no se toma ninguna instantánea."
+    },
+    "fr": {
+      "side.statsWords": "{n} mot",
+      "side.statsWordsPlural": "{n} mots",
+      "side.statsPages": "~{n} page",
+      "side.statsPagesPlural": "~{n} pages",
+      "top.accountTitle": "{email} — votre étagère",
+      "history.restoreBodyEmpty": "Le livre revient à « {name} », exactement comme il était. Le bureau est vide pour l'instant : il n'y a rien à conserver, donc aucun instantané n'est pris."
+    },
+    "de": {
+      "side.statsWords": "{n} Wort",
+      "side.statsWordsPlural": "{n} Wörter",
+      "side.statsPages": "~{n} Seite",
+      "side.statsPagesPlural": "~{n} Seiten",
+      "top.accountTitle": "{email} — Ihr Regal",
+      "history.restoreBodyEmpty": "Das Buch kehrt zu „{name}“ zurück, genau wie es stand. Der Schreibtisch ist gerade leer – es gibt nichts zu bewahren, daher wird kein Schnappschuss genommen."
+    },
+    "it": {
+      "side.statsWords": "{n} parola",
+      "side.statsWordsPlural": "{n} parole",
+      "side.statsPages": "~{n} pagina",
+      "side.statsPagesPlural": "~{n} pagine",
+      "top.accountTitle": "{email} — la tua libreria",
+      "history.restoreBodyEmpty": "Il libro torna a «{name}», esattamente com'era. La scrivania ora è vuota: non c'è niente da conservare, quindi non viene scattata alcuna istantanea."
+    },
+    "pt": {
+      "side.statsWords": "{n} palavra",
+      "side.statsWordsPlural": "{n} palavras",
+      "side.statsPages": "~{n} página",
+      "side.statsPagesPlural": "~{n} páginas",
+      "top.accountTitle": "{email} — a sua estante",
+      "history.restoreBodyEmpty": "O livro volta a «{name}», exatamente como estava. A mesa está vazia neste momento, por isso não há nada a guardar e não se tira nenhum instantâneo."
+    },
+    "nl": {
+      "side.statsWords": "{n} woord",
+      "side.statsWordsPlural": "{n} woorden",
+      "side.statsPages": "~{n} pagina",
+      "side.statsPagesPlural": "~{n} pagina’s",
+      "top.accountTitle": "{email} — uw boekenplank",
+      "history.restoreBodyEmpty": "Het boek keert terug naar ‘{name}’, precies zoals het stond. Het bureau is nu leeg, dus er valt niets te bewaren en er wordt geen momentopname gemaakt."
+    },
+    "pl": {
+      "side.statsWords": "{n} słowo",
+      "side.statsWordsPlural": "{n} słowa",
+      "side.statsPages": "~{n} strona",
+      "side.statsPagesPlural": "~{n} strony",
+      "top.accountTitle": "{email} — twoja półka",
+      "history.restoreBodyEmpty": "Książka wraca do „{name}”, dokładnie taka, jaka była. Biurko jest teraz puste, więc nie ma czego zachować i migawka nie jest robiona."
+    },
+    "ru": {
+      "side.statsWords": "{n} слово",
+      "side.statsWordsPlural": "{n} слов",
+      "side.statsPages": "~{n} страница",
+      "side.statsPagesPlural": "~{n} страниц",
+      "top.accountTitle": "{email} — ваша полка",
+      "history.restoreBodyEmpty": "Книга возвращается к «{name}» — точно такой, какой была. Сейчас стол пуст: сохранять нечего, поэтому снимок не делается."
+    },
+    "tr": {
+      "side.statsWords": "{n} kelime",
+      "side.statsWordsPlural": "{n} kelime",
+      "side.statsPages": "~{n} sayfa",
+      "side.statsPagesPlural": "~{n} sayfa",
+      "top.accountTitle": "{email} — rafınız",
+      "history.restoreBodyEmpty": "Kitap, “{name}” anındaki hâline tam olarak döner. Masa şu anda boş; saklanacak bir şey olmadığından anlık görüntü alınmaz."
+    },
+    "ar": {
+      "side.statsWords": "{n} كلمة",
+      "side.statsWordsPlural": "{n} كلمة",
+      "side.statsPages": "~{n} صفحة",
+      "side.statsPagesPlural": "~{n} صفحة",
+      "top.accountTitle": "{email} — رفّك",
+      "history.restoreBodyEmpty": "يعود الكتاب إلى «{name}» كما كان تمامًا. المكتب فارغ الآن، فلا شيء يُحفظ ولا تُؤخذ أي لقطة."
+    },
+    "hi": {
+      "side.statsWords": "{n} शब्द",
+      "side.statsWordsPlural": "{n} शब्द",
+      "side.statsPages": "~{n} पेज",
+      "side.statsPagesPlural": "~{n} पेज",
+      "top.accountTitle": "{email} — आपका शेल्फ़",
+      "history.restoreBodyEmpty": "किताब ठीक वैसी हो जाएगी जैसी “{name}” में थी। अभी डेस्क खाली है, इसलिए बचाने को कुछ नहीं है और कोई स्नैपशॉट नहीं लिया जाएगा।"
+    },
+    "mr": {
+      "side.statsWords": "{n} शब्द",
+      "side.statsWordsPlural": "{n} शब्द",
+      "side.statsPages": "~{n} पान",
+      "side.statsPagesPlural": "~{n} पाने",
+      "top.accountTitle": "{email} — तुमचे शेल्फ",
+      "history.restoreBodyEmpty": "पुस्तक “{name}” या स्थितीत परत जाईल, अगदी जसे होते तसे. सध्या डेस्क रिकामा आहे, त्यामुळे जपण्यासारखे काही नाही आणि स्नॅपशॉट घेतला जाणार नाही."
+    },
+    "ja": {
+      "side.statsWords": "{n}語",
+      "side.statsWordsPlural": "{n}語",
+      "side.statsPages": "約{n}ページ",
+      "side.statsPagesPlural": "約{n}ページ",
+      "top.accountTitle": "{email} — あなたの本棚",
+      "history.restoreBodyEmpty": "本は「{name}」の状態に、まったくそのまま戻ります。いまデスクは空なので、残すものはなく、スナップショットは撮りません。"
+    },
+    "zh-Hans": {
+      "side.statsWords": "{n} 词",
+      "side.statsWordsPlural": "{n} 词",
+      "side.statsPages": "约 {n} 页",
+      "side.statsPagesPlural": "约 {n} 页",
+      "top.accountTitle": "{email} — 你的书架",
+      "history.restoreBodyEmpty": "书将完全回到《{name}》时的样子。书桌现在是空的，没有需要保留的内容，因此不拍快照。"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 354,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["side.statsWords", "side.statsWordsPlural"],
+            ["side.statsPages", "side.statsPagesPlural"],
+            ["top.accountTitle"],
+            ["history.restoreBodyEmpty"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 355,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["side.statsWords", "side.statsWordsPlural"],
+            ["side.statsPages", "side.statsPagesPlural"],
+            ["top.accountTitle"],
+            ["history.restoreBodyEmpty"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 356,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["side.statsWords", "side.statsWordsPlural"],
+            ["side.statsPages", "side.statsPagesPlural"],
+            ["top.accountTitle"],
+            ["history.restoreBodyEmpty"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 357,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["side.statsWords", "side.statsWordsPlural"],
+            ["side.statsPages", "side.statsPagesPlural"],
+            ["top.accountTitle"],
+            ["history.restoreBodyEmpty"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 358,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["side.statsWords", "side.statsWordsPlural"],
+            ["side.statsPages", "side.statsPagesPlural"],
+            ["top.accountTitle"],
+            ["history.restoreBodyEmpty"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 359,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["side.statsWords", "side.statsWordsPlural"],
+            ["side.statsPages", "side.statsPagesPlural"],
+            ["top.accountTitle"],
+            ["history.restoreBodyEmpty"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 360,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["side.statsWords", "side.statsWordsPlural"],
+            ["side.statsPages", "side.statsPagesPlural"],
+            ["top.accountTitle"],
+            ["history.restoreBodyEmpty"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 361,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["side.statsWords", "side.statsWordsPlural"],
+            ["side.statsPages", "side.statsPagesPlural"],
+            ["top.accountTitle"],
+            ["history.restoreBodyEmpty"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 362,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["side.statsWords", "side.statsWordsPlural"],
+            ["side.statsPages", "side.statsPagesPlural"],
+            ["top.accountTitle"],
+            ["history.restoreBodyEmpty"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 363,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["side.statsWords", "side.statsWordsPlural"],
+            ["side.statsPages", "side.statsPagesPlural"],
+            ["top.accountTitle"],
+            ["history.restoreBodyEmpty"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 364,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["side.statsWords", "side.statsWordsPlural"],
+            ["side.statsPages", "side.statsPagesPlural"],
+            ["top.accountTitle"],
+            ["history.restoreBodyEmpty"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 365,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["side.statsWords", "side.statsWordsPlural"],
+            ["side.statsPages", "side.statsPagesPlural"],
+            ["top.accountTitle"],
+            ["history.restoreBodyEmpty"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 366,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["side.statsWords", "side.statsWordsPlural"],
+            ["side.statsPages", "side.statsPagesPlural"],
+            ["top.accountTitle"],
+            ["history.restoreBodyEmpty"]
+          ],
+          "tail": "\n      "
+        }
+      }
+    ]
+  }
+}

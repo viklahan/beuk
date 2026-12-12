@@ -1,0 +1,227 @@
+{
+  "feature": "bookcolour",
+  "strings": {
+    "en": {
+      "colour.printBlack": "Print the accent and drop cap in black ink",
+      "colour.printBlackHint": "Screens and the EPUB keep the colours; the print interior sets the accented titles, numbers, rules and ornaments, and the drop caps, in pure black, so its text stays black ink only.",
+      "colour.darkNote": "On a dark screen — the phone preview, and the writing view in Candlelight — the studio shows a lighter shade of the accent so the headings stay readable. The book keeps the colour you chose."
+    },
+    "es": {
+      "colour.printBlack": "Imprimir el acento y la capitular en tinta negra",
+      "colour.printBlackHint": "Las pantallas y el EPUB conservan los colores; el interior impreso compone en negro puro los títulos, números, filetes y ornamentos con acento, y las capitulares, así su texto queda solo en tinta negra.",
+      "colour.darkNote": "En una pantalla oscura —la vista previa del teléfono y la vista de escritura en Luz de vela— el estudio muestra un tono más claro del acento para que los títulos se lean bien. El libro conserva el color que elegiste."
+    },
+    "fr": {
+      "colour.printBlack": "Imprimer l’accent et la lettrine en encre noire",
+      "colour.printBlackHint": "Les écrans et l’EPUB gardent les couleurs ; l’intérieur imprimé compose en noir pur les titres, numéros, filets et ornements accentués, ainsi que les lettrines, et son texte reste en encre noire seule.",
+      "colour.darkNote": "Sur un écran sombre — l’aperçu du téléphone et la vue d’écriture en Chandelle — le studio montre une nuance plus claire de l’accent pour que les titres restent lisibles. Le livre garde la couleur choisie."
+    },
+    "de": {
+      "colour.printBlack": "Akzent und Initiale in Schwarz drucken",
+      "colour.printBlackHint": "Bildschirme und EPUB behalten die Farben; der Druckinnenteil setzt die betonten Titel, Nummern, Linien und Ornamente sowie die Initialen in reinem Schwarz, so bleibt sein Text nur in Schwarz.",
+      "colour.darkNote": "Auf einem dunklen Bildschirm – der Telefonvorschau und der Schreibansicht in Kerzenlicht – zeigt das Studio einen helleren Ton des Akzents, damit die Überschriften lesbar bleiben. Das Buch behält die gewählte Farbe."
+    },
+    "it": {
+      "colour.printBlack": "Stampa l’accento e il capolettera in inchiostro nero",
+      "colour.printBlackHint": "Schermi ed EPUB mantengono i colori; l’interno stampato compone in nero pieno titoli, numeri, filetti e ornamenti accentati, e i capilettera, così il suo testo resta solo in inchiostro nero.",
+      "colour.darkNote": "Su uno schermo scuro — l’anteprima del telefono e la vista di scrittura in Lume di candela — lo studio mostra una tonalità più chiara dell’accento perché i titoli restino leggibili. Il libro mantiene il colore scelto."
+    },
+    "pt": {
+      "colour.printBlack": "Imprimir o destaque e a capitular a tinta preta",
+      "colour.printBlackHint": "Os ecrãs e o EPUB mantêm as cores; o miolo impresso compõe a preto puro os títulos, números, filetes e ornamentos com destaque, e as capitulares, e o texto fica só a tinta preta.",
+      "colour.darkNote": "Num ecrã escuro — a pré-visualização do telemóvel e a vista de escrita em Luz de vela — o estúdio mostra um tom mais claro do destaque para que os títulos se leiam bem. O livro mantém a cor que escolheu."
+    },
+    "nl": {
+      "colour.printBlack": "Accent en initiaal in zwarte inkt drukken",
+      "colour.printBlackHint": "Schermen en de EPUB houden de kleuren; het drukbinnenwerk zet de geaccentueerde titels, nummers, lijnen en ornamenten, en de initialen, in puur zwart, zodat de tekst alleen zwarte inkt blijft.",
+      "colour.darkNote": "Op een donker scherm – de telefoonvoorvertoning en de schrijfweergave in Kaarslicht – toont de studio een lichtere tint van het accent, zodat de koppen leesbaar blijven. Het boek houdt de kleur die u koos."
+    },
+    "pl": {
+      "colour.printBlack": "Drukuj akcent i inicjał czarną farbą",
+      "colour.printBlackHint": "Ekrany i EPUB zachowują kolory; wnętrze do druku składa akcentowane tytuły, numery, linie i ornamenty oraz inicjały czystą czernią, więc tekst pozostaje tylko czarną farbą.",
+      "colour.darkNote": "Na ciemnym ekranie — w podglądzie telefonu i w widoku pisania w motywie Blask świec — studio pokazuje jaśniejszy odcień akcentu, żeby nagłówki dało się czytać. Książka zachowuje wybrany kolor."
+    },
+    "ru": {
+      "colour.printBlack": "Печатать акцент и буквицу чёрной краской",
+      "colour.printBlackHint": "Экраны и EPUB сохраняют цвета; печатный блок набирает выделенные заголовки, номера, линейки и орнаменты, а также буквицы чистым чёрным, и текст остаётся только чёрной краской.",
+      "colour.darkNote": "На тёмном экране — в предпросмотре телефона и в режиме письма в теме «При свечах» — студия показывает более светлый оттенок акцента, чтобы заголовки читались. Книга сохраняет выбранный цвет."
+    },
+    "tr": {
+      "colour.printBlack": "Vurguyu ve büyük baş harfi siyah mürekkeple bas",
+      "colour.printBlackHint": "Ekranlar ve EPUB renkleri korur; baskı iç sayfaları vurgulu başlıkları, numaraları, çizgileri ve süslemeleri, ayrıca büyük baş harfleri saf siyahla dizer, böylece metin yalnızca siyah mürekkep kalır.",
+      "colour.darkNote": "Koyu bir ekranda — telefon önizlemesinde ve Mum ışığı temasındaki yazma görünümünde — stüdyo, başlıklar okunaklı kalsın diye vurgunun daha açık bir tonunu gösterir. Kitap seçtiğiniz rengi korur."
+    },
+    "ar": {
+      "colour.printBlack": "اطبع لون الإبراز والحرف الاستهلالي بالحبر الأسود",
+      "colour.printBlackHint": "تحتفظ الشاشات وملف EPUB بالألوان، ويُصفّ داخل الكتاب المطبوع العناوين والأرقام والخطوط والزخارف الملوّنة، والحروف الاستهلالية أيضًا، بالأسود الخالص، فيبقى نصه بالحبر الأسود وحده.",
+      "colour.darkNote": "على شاشة داكنة — معاينة الهاتف وواجهة الكتابة في سمة ضوء الشموع — يعرض الاستوديو درجة أفتح من لون الإبراز كي تبقى العناوين مقروءة. ويحتفظ الكتاب باللون الذي اخترته."
+    },
+    "hi": {
+      "colour.printBlack": "एक्सेंट और ड्रॉप कैप काली स्याही में प्रिंट करें",
+      "colour.printBlackHint": "स्क्रीन और EPUB में रंग बने रहते हैं; प्रिंट वाले अंदर के पेजों में एक्सेंट वाले शीर्षक, नंबर, रेखाएँ, सजावट और ड्रॉप कैप पूरे काले रंग में छपते हैं, ताकि उसका टेक्स्ट सिर्फ़ काली स्याही में रहे।",
+      "colour.darkNote": "गहरे रंग की स्क्रीन पर — फ़ोन प्रीव्यू में, और मोमबत्ती की रोशनी में लेखन वाले व्यू में — स्टूडियो एक्सेंट का थोड़ा हल्का शेड दिखाता है ताकि हेडिंग पढ़ने में आती रहें। किताब में वही रंग रहता है जो आपने चुना है।"
+    },
+    "mr": {
+      "colour.printBlack": "खास रंग आणि ड्रॉप कॅप काळ्या शाईत छापा",
+      "colour.printBlackHint": "स्क्रीन आणि EPUB मध्ये रंग तसेच राहतात; प्रिंटच्या आतील पानांत खास रंगातील शीर्षके, क्रमांक, रेघा आणि अलंकार, आणि ड्रॉप कॅप पूर्ण काळ्या रंगात येतात, त्यामुळे त्यातील मजकूर फक्त काळ्या शाईतच राहतो.",
+      "colour.darkNote": "गडद स्क्रीनवर — फोन प्रीव्ह्यू, आणि मेणबत्ती थीममधील लेखनाचे दृश्य — स्टुडिओ खास रंगाची जरा फिकी छटा दाखवतो, जेणेकरून मथळे वाचता येतील. पुस्तकात तुम्ही निवडलेलाच रंग राहतो."
+    },
+    "ja": {
+      "colour.printBlack": "アクセントとドロップキャップをブラックインクで印刷する",
+      "colour.printBlackHint": "画面と EPUB では色はそのままです。印刷用の本文では、アクセントのついた見出し・番号・罫線・飾りとドロップキャップを純粋な黒で組むので、文字はブラックインクだけになります。",
+      "colour.darkNote": "暗い画面（スマートフォンのプレビューと、キャンドルライトの執筆画面）では、見出しが読みやすいように、スタジオはアクセントの明るい色合いを表示します。本には選んだ色がそのまま残ります。"
+    },
+    "zh-Hans": {
+      "colour.printBlack": "用黑色油墨印刷强调色和首字下沉",
+      "colour.printBlackHint": "屏幕和 EPUB 保留颜色；印刷内页把带强调色的标题、编号、线条和装饰以及首字下沉改用纯黑排印，文字因此只用黑色油墨。",
+      "colour.darkNote": "在深色屏幕上——手机预览，以及烛光主题下的写作视图——工作室会显示强调色的较浅色调，让标题清晰可读。书中保留你选择的颜色。"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 491,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [["colour.printBlack", "colour.printBlackHint", "colour.darkNote"]],
+          "gap": {"colour.printBlack": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 492,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [["colour.printBlack", "colour.printBlackHint", "colour.darkNote"]],
+          "gap": {"colour.printBlack": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 493,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [["colour.printBlack", "colour.printBlackHint", "colour.darkNote"]],
+          "gap": {"colour.printBlack": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 494,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [["colour.printBlack", "colour.printBlackHint", "colour.darkNote"]],
+          "gap": {"colour.printBlack": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 495,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [["colour.printBlack", "colour.printBlackHint", "colour.darkNote"]],
+          "gap": {"colour.printBlack": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 496,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [["colour.printBlack", "colour.printBlackHint", "colour.darkNote"]],
+          "gap": {"colour.printBlack": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 497,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [["colour.printBlack", "colour.printBlackHint", "colour.darkNote"]],
+          "gap": {"colour.printBlack": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 498,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [["colour.printBlack", "colour.printBlackHint", "colour.darkNote"]],
+          "gap": {"colour.printBlack": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 499,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [["colour.printBlack", "colour.printBlackHint", "colour.darkNote"]],
+          "gap": {"colour.printBlack": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 500,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [["colour.printBlack", "colour.printBlackHint", "colour.darkNote"]],
+          "gap": {"colour.printBlack": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 501,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [["colour.printBlack", "colour.printBlackHint", "colour.darkNote"]],
+          "gap": {"colour.printBlack": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 502,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [["colour.printBlack", "colour.printBlackHint", "colour.darkNote"]],
+          "gap": {"colour.printBlack": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 503,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [["colour.printBlack", "colour.printBlackHint", "colour.darkNote"]],
+          "gap": {"colour.printBlack": ""},
+          "tail": ""
+        }
+      }
+    ]
+  }
+}

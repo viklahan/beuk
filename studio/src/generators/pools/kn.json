@@ -1,0 +1,378 @@
+{
+  "language": "kn",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "ಕಾವ್ಯ",
+        "transliteration": "Kavya",
+        "meaning": "poetic"
+      },
+      {
+        "display": "ಬೆಳಕು",
+        "transliteration": "Belaku",
+        "meaning": "light"
+      },
+      {
+        "display": "ನಂದಿನಿ",
+        "transliteration": "Nandini",
+        "meaning": "delightful"
+      },
+      {
+        "display": "ಸಹನಾ",
+        "transliteration": "Sahana",
+        "meaning": "patience"
+      },
+      {
+        "display": "ಮಲ್ಲಿಕಾ",
+        "transliteration": "Mallika",
+        "meaning": "jasmine"
+      },
+      {
+        "display": "ಅನನ್ಯ",
+        "transliteration": "Ananya",
+        "meaning": "unique"
+      }
+    ],
+    "m": [
+      {
+        "display": "ಆರವ್",
+        "transliteration": "Aarav",
+        "meaning": "peaceful"
+      },
+      {
+        "display": "ರೋಹನ್",
+        "transliteration": "Rohan",
+        "meaning": "ascending"
+      },
+      {
+        "display": "ವಿವೇಕ್",
+        "transliteration": "Vivek",
+        "meaning": "wisdom"
+      },
+      {
+        "display": "ಸಾಗರ್",
+        "transliteration": "Sagar",
+        "meaning": "ocean"
+      },
+      {
+        "display": "ಕಾರ್ತಿಕ್",
+        "transliteration": "Karthik",
+        "meaning": "radiant"
+      },
+      {
+        "display": "ಪ್ರಣವ್",
+        "transliteration": "Pranav",
+        "meaning": "resonance"
+      }
+    ],
+    "n": [
+      {
+        "display": "ಕಿರಣ್",
+        "transliteration": "Kiran",
+        "meaning": "ray of light"
+      },
+      {
+        "display": "ತೇಜ",
+        "transliteration": "Teja",
+        "meaning": "brightness"
+      },
+      {
+        "display": "ಮಧು",
+        "transliteration": "Madhu",
+        "meaning": "sweet"
+      },
+      {
+        "display": "ಶಶಿ",
+        "transliteration": "Shashi",
+        "meaning": "moon"
+      },
+      {
+        "display": "ಪವನ್",
+        "transliteration": "Pavan",
+        "meaning": "wind"
+      },
+      {
+        "display": "ಚೈತ್ರ",
+        "transliteration": "Chaitra",
+        "meaning": "spring"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "ರಾವ್",
+      "transliteration": "Rao",
+      "meaning": "steward"
+    },
+    {
+      "display": "ಗೌಡ",
+      "transliteration": "Gowda",
+      "meaning": "chief"
+    },
+    {
+      "display": "ಹೆಗ್ಡೆ",
+      "transliteration": "Hegde",
+      "meaning": "leader"
+    },
+    {
+      "display": "ಕುಲಕರ್ಣಿ",
+      "transliteration": "Kulkarni",
+      "meaning": "record keeper"
+    },
+    {
+      "display": "ಶೆಟ್ಟಿ",
+      "transliteration": "Shetty",
+      "meaning": "merchant"
+    },
+    {
+      "display": "ಜೋಶಿ",
+      "transliteration": "Joshi",
+      "meaning": "scholar"
+    }
+  ],
+  "places": [
+    {
+      "display": "ಬಿಳಿಬಂದರು",
+      "transliteration": "Bilibandaru",
+      "meaning": "white harbor"
+    },
+    {
+      "display": "ಮಂಜುಬೆಟ್ಟ",
+      "transliteration": "Manjubetta",
+      "meaning": "misty hill"
+    },
+    {
+      "display": "ಕಲ್ಲುಸೇತುವೆ",
+      "transliteration": "Kallusetuve",
+      "meaning": "stone bridge"
+    },
+    {
+      "display": "ನೀಲಿಕೆರೆ",
+      "transliteration": "Neelikere",
+      "meaning": "blue lake"
+    },
+    {
+      "display": "ಹಳೆರೇವು",
+      "transliteration": "Halerevu",
+      "meaning": "old pier"
+    },
+    {
+      "display": "ಮರಳುತೀರ",
+      "transliteration": "Maraluteera",
+      "meaning": "sandy shore"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "ಬಿರುಗಾಳಿಯಲ್ಲಿ ಆಶ್ರಯ ಪಡೆದ ದೋಣಿಯನ್ನು ಯಾವ ಬಂದರೂ ಮರೆಯುವುದಿಲ್ಲ.",
+      "attributedTo": "ರಾಮಚಂದ್ರ ಹೆಗ್ಡೆ, ಬಂದರು ದಿನಚರಿ"
+    },
+    {
+      "text": "ಮಂಜಿನಲ್ಲಿ ದೀಪಸ್ತಂಭ ಮತ್ತು ಕೈದೀಪ ಒಂದೇ ರೀತಿ ಕಾಣುತ್ತವೆ.",
+      "attributedTo": "ಶಾರದಾ ಕುಲಕರ್ಣಿ, ಕರಾವಳಿ ಪತ್ರಗಳು"
+    },
+    {
+      "text": "ಸುಂಕದ ಪುಸ್ತಕ ಪೆಟ್ಟಿಗೆಯ ತೂಕ ಬರೆಯುತ್ತದೆ, ಒಳಗಿನ ಕಥೆಯನ್ನಲ್ಲ.",
+      "attributedTo": "ವೆಂಕಟೇಶ ಶೆಟ್ಟಿ, ಹಳೆಯ ದಾಖಲೆ"
+    },
+    {
+      "text": "ಕಳುಹಿಸದ ಪತ್ರ ಕಳುಹಿಸಿದ ಪತ್ರಕ್ಕಿಂತ ಭಾರವಾಗಿರುತ್ತದೆ.",
+      "attributedTo": "ಲಲಿತಾ ಗೌಡ, ಟಿಪ್ಪಣಿ"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "ಕಚೇರಿ",
+            "value": "ಬಂದರು ಮತ್ತು ಸುಂಕ ಕಚೇರಿ, {place}"
+          },
+          {
+            "label": "ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ",
+            "value": "{ref}"
+          },
+          {
+            "label": "ದಿನಾಂಕ",
+            "value": "{date}"
+          },
+          {
+            "label": "ಕಳುಹಿಸುವವರು",
+            "value": "{person}"
+          },
+          {
+            "label": "ವಿಷಯ",
+            "value": "ಲಂಗರು ಅನುಮತಿ ಮತ್ತು ಸರಕು ಪಟ್ಟಿ"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "ಕಚೇರಿ",
+            "value": "ಅಂಚೆ ಮತ್ತು ತಂತಿ ಇಲಾಖೆ, {place}"
+          },
+          {
+            "label": "ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ",
+            "value": "{ref}"
+          },
+          {
+            "label": "ದಿನಾಂಕ",
+            "value": "{date}"
+          },
+          {
+            "label": "ಕಳುಹಿಸುವವರು",
+            "value": "{person}"
+          },
+          {
+            "label": "ವಿಷಯ",
+            "value": "ತ್ರೈಮಾಸಿಕ ಸಾಗಣೆ ವರದಿ"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "ತಂತಿ ಕಚೇರಿ",
+            "value": "{place}"
+          },
+          {
+            "label": "ದಿನಾಂಕ",
+            "value": "{date}"
+          },
+          {
+            "label": "ಸ್ವೀಕರಿಸುವವರು",
+            "value": "{person}"
+          },
+          {
+            "label": "ಸಂದೇಶ",
+            "value": "ಮಂಜಿನಿಂದ ಹಡಗು ತಡವಾಗಿದೆ ನಿಲ್ಲಿಸಿ ಧಕ್ಕೆಯಲ್ಲಿ ಕಾಯಿರಿ ನಿಲ್ಲಿಸಿ"
+          },
+          {
+            "label": "ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "ತಂತಿ ಕಚೇರಿ",
+            "value": "{place}"
+          },
+          {
+            "label": "ದಿನಾಂಕ",
+            "value": "{date}"
+          },
+          {
+            "label": "ಸ್ವೀಕರಿಸುವವರು",
+            "value": "{person}"
+          },
+          {
+            "label": "ಸಂದೇಶ",
+            "value": "ದಾಖಲೆಗಳು ಸುರಕ್ಷಿತವಾಗಿ ತಲುಪಿವೆ ನಿಲ್ಲಿಸಿ ದೃಢಪಡಿಸಿ ನಿಲ್ಲಿಸಿ"
+          },
+          {
+            "label": "ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "ಸರಕು ರಸೀದಿ",
+            "value": "{ref}"
+          },
+          {
+            "label": "ಹೊರಡುವ ಸ್ಥಳ",
+            "value": "{place}"
+          },
+          {
+            "label": "ಪಡೆಯುವವರು",
+            "value": "{person}"
+          },
+          {
+            "label": "ಸರಕು",
+            "value": "ಹತ್ತು ಪೆಟ್ಟಿಗೆ ಅಳತೆ ಉಪಕರಣಗಳು ಮತ್ತು ನಕ್ಷೆಗಳು"
+          },
+          {
+            "label": "ದಿನಾಂಕ",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "ಸರಕು ರಸೀದಿ",
+            "value": "{ref}"
+          },
+          {
+            "label": "ಹೊರಡುವ ಸ್ಥಳ",
+            "value": "{place}"
+          },
+          {
+            "label": "ಪಡೆಯುವವರು",
+            "value": "{person}"
+          },
+          {
+            "label": "ಸರಕು",
+            "value": "ಆರು ಕಟ್ಟು ಹಾಯಿ ಬಟ್ಟೆ"
+          },
+          {
+            "label": "ದಿನಾಂಕ",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "ಪ್ರಾಧಿಕಾರ",
+            "value": "ಸುಂಕ ಮುದ್ರೆ — {place}"
+          },
+          {
+            "label": "ದಿನಾಂಕ",
+            "value": "{date}"
+          },
+          {
+            "label": "ಗುಮಾಸ್ತ",
+            "value": "{person}"
+          },
+          {
+            "label": "ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "ಪ್ರಾಧಿಕಾರ",
+            "value": "ನಗರ ದಾಖಲೆ — {place}"
+          },
+          {
+            "label": "ದಿನಾಂಕ",
+            "value": "{date}"
+          },
+          {
+            "label": "ಗುಮಾಸ್ತ",
+            "value": "{person}"
+          },
+          {
+            "label": "ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

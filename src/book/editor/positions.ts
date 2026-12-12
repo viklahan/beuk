@@ -1,5 +1,5 @@
 import { type Mark, type Node } from 'prosemirror-model';
-import { openingOrder } from './convert.js';
+import { closeOf, inlinePlan, openOf, openingOrder } from './convert.js';
 import { DELIMITED_MARKS, LINE_BLOCKS, textblockPrefix } from './schema.js';
 
 /* BEUK:editor-positions — text offsets <-> ProseMirror positions (step 5
@@ -8,8 +8,11 @@ import { DELIMITED_MARKS, LINE_BLOCKS, textblockPrefix } from './schema.js';
    An OFFSET counts characters of toText(doc) — 1.0's section `content` —
    including every block's `pre` / `post` whitespace, a note definition's
    "[^n]: " prefix, a container's opener and close lines, the delimiters
-   em / strong / link write ("*", "**", "[", "](href)"), and rawBlock /
-   rawInline source. A POSITION is a ProseMirror position in the document.
+   em / strong / link write ("*", "**", "[", "](href)") and s / sup / sub
+   write ("<s>", "</s>", ...; BEUK:supsubs), the backslash written before a
+   tag in the writer's text (it counts with its "<", as a mark's opening
+   delimiters count with its first character), and rawBlock / rawInline
+   source. A POSITION is a ProseMirror position in the document.
 
    posToTextOffset is total: every position 0..doc.content.size has one
    offset, and offsets never decrease as positions grow.
@@ -36,8 +39,7 @@ import { DELIMITED_MARKS, LINE_BLOCKS, textblockPrefix } from './schema.js';
    representable, else the floor of o. */
 
 const DELIM = new Set<string>(DELIMITED_MARKS);
-const openOf = (m: Mark): string => (m.type.name === 'link' ? '[' : m.type.name === 'em' ? '*' : '**');
-const closeOf = (m: Mark): string => (m.type.name === 'link' ? '](' + String(m.attrs.href) + ')' : m.type.name === 'em' ? '*' : '**');
+// openOf / closeOf / inlinePlan: convert.ts's own, so the delimiters and backslashes counted here are the ones written
 
 /** One position's offset; `text`: a text cursor can stand here (inside a textblock). */
 type Table = { off: Int32Array; text: Uint8Array };
@@ -73,6 +75,7 @@ function walkInline(node: Node, pos: number, at: number, t: Table): number {
   // inlineText's walk: closes, then opens, then the text, for each child
   const kids: Node[] = [];
   node.forEach((k) => { kids.push(k); });
+  const plan = inlinePlan(kids); // the backslashes written in each child (I1: a run before a form that follows it too)
   const stack: Mark[] = [];
   let p = pos;
   for (let j = 0; j < kids.length; j++) {
@@ -86,9 +89,15 @@ function walkInline(node: Node, pos: number, at: number, t: Table): number {
     // opened in exactly inlineText's order (convert.ts openingOrder): a different order closes and reopens differently
     for (const m of openingOrder(kids, j, ms.filter((x) => !x.isInSet(stack)))) { at += openOf(m).length; stack.push(m); }
     const len = kid.isText ? kid.text!.length : kid.nodeSize;
-    // inside a text node, character c sits at at + c; position p + c (c >= 1) is between characters
-    for (let c = 1; c < len; c++) { t.off[p + c] = at + c; t.text[p + c] = 1; }
-    at += kid.isText ? len : 0;
+    // inside a text node, character c sits at at + c plus the backslashes written before it (BEUK:supsubs: an escaped
+    // tag's backslash belongs to its "<", like a mark's delimiters to its first character); position p + c (c >= 1) is
+    // between characters
+    const esc = plan.esc[j]!;
+    for (let c = 1, e = 0; c < len; c++) {
+      while (e < esc.length && esc[e]! < c) e++;
+      t.off[p + c] = at + c + e; t.text[p + c] = 1;
+    }
+    at += kid.isText ? len + esc.length : 0;
     p += len;
   }
   for (let x = stack.length - 1; x >= 0; x--) at += closeOf(stack[x]!).length;

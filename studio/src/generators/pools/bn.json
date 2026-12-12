@@ -1,0 +1,378 @@
+{
+  "language": "bn",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "অনন্যা",
+        "transliteration": "Ananya",
+        "meaning": "unique"
+      },
+      {
+        "display": "রাই",
+        "transliteration": "Rai",
+        "meaning": "radiant"
+      },
+      {
+        "display": "মৌমিতা",
+        "transliteration": "Moumita",
+        "meaning": "sweet friend"
+      },
+      {
+        "display": "শ্রাবণী",
+        "transliteration": "Sraboni",
+        "meaning": "monsoon rain"
+      },
+      {
+        "display": "অপরাজিতা",
+        "transliteration": "Aparajita",
+        "meaning": "unconquered flower"
+      },
+      {
+        "display": "নীলাঞ্জনা",
+        "transliteration": "Nilanjana",
+        "meaning": "blue twilight"
+      }
+    ],
+    "m": [
+      {
+        "display": "অর্ণব",
+        "transliteration": "Arnab",
+        "meaning": "ocean"
+      },
+      {
+        "display": "সৌম্য",
+        "transliteration": "Soumya",
+        "meaning": "serene"
+      },
+      {
+        "display": "সায়ন",
+        "transliteration": "Sayan",
+        "meaning": "evening twilight"
+      },
+      {
+        "display": "রোহন",
+        "transliteration": "Rohan",
+        "meaning": "ascending"
+      },
+      {
+        "display": "তন্ময়",
+        "transliteration": "Tanmoy",
+        "meaning": "absorbed"
+      },
+      {
+        "display": "অভীক",
+        "transliteration": "Abhik",
+        "meaning": "fearless"
+      }
+    ],
+    "n": [
+      {
+        "display": "কিরণ",
+        "transliteration": "Kiran",
+        "meaning": "ray of light"
+      },
+      {
+        "display": "কমল",
+        "transliteration": "Kamal",
+        "meaning": "lotus"
+      },
+      {
+        "display": "বৃষ্টি",
+        "transliteration": "Brishti",
+        "meaning": "rain"
+      },
+      {
+        "display": "আলো",
+        "transliteration": "Alo",
+        "meaning": "light"
+      },
+      {
+        "display": "নীল",
+        "transliteration": "Neel",
+        "meaning": "blue"
+      },
+      {
+        "display": "শিশির",
+        "transliteration": "Shishir",
+        "meaning": "morning dew"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "সেন",
+      "transliteration": "Sen",
+      "meaning": "leader"
+    },
+    {
+      "display": "দাস",
+      "transliteration": "Das",
+      "meaning": "devoted"
+    },
+    {
+      "display": "বোস",
+      "transliteration": "Bose",
+      "meaning": "prosperous"
+    },
+    {
+      "display": "রায়",
+      "transliteration": "Roy",
+      "meaning": "chief"
+    },
+    {
+      "display": "মিত্র",
+      "transliteration": "Mitra",
+      "meaning": "friend"
+    },
+    {
+      "display": "গুহ",
+      "transliteration": "Guha",
+      "meaning": "sheltered"
+    }
+  ],
+  "places": [
+    {
+      "display": "শ্বেতঘাট",
+      "transliteration": "Shwetghat",
+      "meaning": "white river landing"
+    },
+    {
+      "display": "কুয়াশাগঞ্জ",
+      "transliteration": "Kuyashaganj",
+      "meaning": "misty market town"
+    },
+    {
+      "display": "পাথরসেতু",
+      "transliteration": "Pathorsetu",
+      "meaning": "stone bridge"
+    },
+    {
+      "display": "নীলদীঘি",
+      "transliteration": "Neeldighi",
+      "meaning": "blue pond"
+    },
+    {
+      "display": "বালুচর",
+      "transliteration": "Baluchar",
+      "meaning": "sandbank"
+    },
+    {
+      "display": "পুরাতন বন্দর",
+      "transliteration": "Puraton Bondor",
+      "meaning": "old port"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "ঝড়ের রাতে আশ্রয় নেওয়া নৌকাকে কোনো ঘাট ভোলে না।",
+      "attributedTo": "হরিনাথ মিত্র, ঘাটের খাতা"
+    },
+    {
+      "text": "কুয়াশায় বাতিঘর আর হাতের লণ্ঠন একই দূরত্বে মনে হয়।",
+      "attributedTo": "সুরবালা সেন, শ্বেতঘাটের চিঠি"
+    },
+    {
+      "text": "শুল্কের খাতায় বাক্সের ওজন থাকে, ভেতরের গল্প নয়।",
+      "attributedTo": "বিনোদবিহারী গুহ, পুরনো নথি"
+    },
+    {
+      "text": "দরাজায় পড়ে থাকা চিঠি পাঠানো চিঠির চেয়ে ভারী।",
+      "attributedTo": "কাদম্বিনী রায়, দিনলিপি"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "দপ্তর",
+            "value": "বন্দর ও শুল্ক দপ্তর, {place}"
+          },
+          {
+            "label": "স্মারক নং",
+            "value": "{ref}"
+          },
+          {
+            "label": "তারিখ",
+            "value": "{date}"
+          },
+          {
+            "label": "প্রেরক",
+            "value": "{person}"
+          },
+          {
+            "label": "বিষয়",
+            "value": "নোঙর অনুমতি ও মালপত্রের তালিকা"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "দপ্তর",
+            "value": "ডাক ও তার বিভাগ, {place}"
+          },
+          {
+            "label": "স্মারক নং",
+            "value": "{ref}"
+          },
+          {
+            "label": "তারিখ",
+            "value": "{date}"
+          },
+          {
+            "label": "প্রেরক",
+            "value": "{person}"
+          },
+          {
+            "label": "বিষয়",
+            "value": "ত্রৈমাসিক নৌ-প্রতিবেদন"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "তারঘর",
+            "value": "{place}"
+          },
+          {
+            "label": "তারিখ",
+            "value": "{date}"
+          },
+          {
+            "label": "প্রাপক",
+            "value": "{person}"
+          },
+          {
+            "label": "বার্তা",
+            "value": "কুয়াশার কারণে স্টিমার বিলম্বিত স্টপ ঘাটে অপেক্ষা করুন স্টপ"
+          },
+          {
+            "label": "স্মারক নং",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "তারঘর",
+            "value": "{place}"
+          },
+          {
+            "label": "তারিখ",
+            "value": "{date}"
+          },
+          {
+            "label": "প্রাপক",
+            "value": "{person}"
+          },
+          {
+            "label": "বার্তা",
+            "value": "নথিপত্র নিরাপদে পৌঁছেছে স্টপ প্রাপ্তি জানান স্টপ"
+          },
+          {
+            "label": "স্মারক নং",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "চালান নং",
+            "value": "{ref}"
+          },
+          {
+            "label": "প্রস্থান",
+            "value": "{place}"
+          },
+          {
+            "label": "গ্রাহক",
+            "value": "{person}"
+          },
+          {
+            "label": "মালপত্র",
+            "value": "দশ বাক্স জরিপ যন্ত্র ও মানচিত্র"
+          },
+          {
+            "label": "তারিখ",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "চালান নং",
+            "value": "{ref}"
+          },
+          {
+            "label": "প্রস্থান",
+            "value": "{place}"
+          },
+          {
+            "label": "গ্রাহক",
+            "value": "{person}"
+          },
+          {
+            "label": "মালপত্র",
+            "value": "ছয় গাঁট পালতোলা কাপড়"
+          },
+          {
+            "label": "তারিখ",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "কর্তৃপক্ষ",
+            "value": "শুল্ক সিলমোহর — {place}"
+          },
+          {
+            "label": "তারিখ",
+            "value": "{date}"
+          },
+          {
+            "label": "করণিক",
+            "value": "{person}"
+          },
+          {
+            "label": "স্মারক নং",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "কর্তৃপক্ষ",
+            "value": "পৌর মহাফেজখানা — {place}"
+          },
+          {
+            "label": "তারিখ",
+            "value": "{date}"
+          },
+          {
+            "label": "করণিক",
+            "value": "{person}"
+          },
+          {
+            "label": "স্মারক নং",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

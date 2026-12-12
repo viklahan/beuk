@@ -90,7 +90,9 @@ test('sidebar: the packaged sample cover is the re-lettered one, never the stale
   const list = /const SAMPLE_COVER_STALE = \[([\s\S]*?)\];/.exec(html);
   assert.ok(list, 'stale-cover fingerprints present');
   const stale = [...list[1].matchAll(/\{ len: (\d+), sha1: "([0-9a-f]{40})" \}/g)];
-  assert.equal(stale.length, 2, 'the old-title cover and the old-author cover');
+  assert.equal(stale.length, 3, 'the old-title cover, the old-author cover and the painted lighthouse cover packaged until 2026-12-03');
+  // the 2026-12-03 entry is the cover packaged before it, exactly: 267,669 bytes, base64 356,892 characters
+  assert.ok(stale.some((s) => s[1] === '356892' && s[2] === 'd442d1d8d0e0307f69bfd5066265d655c8ce65d6'), 'the painted lighthouse cover is recognised');
   const sha = createHash('sha1').update(data[1], 'utf8').digest('hex');
   for (const s of stale) {
     assert.notEqual(sha, s[2], 'the shipped cover must not be a stale one');

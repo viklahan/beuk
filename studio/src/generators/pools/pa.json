@@ -1,0 +1,378 @@
+{
+  "language": "pa",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "ਸਿਮਰਨ",
+        "transliteration": "Simran",
+        "meaning": "remembrance"
+      },
+      {
+        "display": "ਅਮਨਪ੍ਰੀਤ",
+        "transliteration": "Amanpreet",
+        "meaning": "lover of peace"
+      },
+      {
+        "display": "ਹਰਲੀਨ",
+        "transliteration": "Harleen",
+        "meaning": "absorbed in calm"
+      },
+      {
+        "display": "ਮਨਜੀਤ",
+        "transliteration": "Manjeet",
+        "meaning": "conqueror of mind"
+      },
+      {
+        "display": "ਕਿਰਨਦੀਪ",
+        "transliteration": "Kirandeep",
+        "meaning": "ray of lamp"
+      },
+      {
+        "display": "ਨਵਨੀਤ",
+        "transliteration": "Navneet",
+        "meaning": "fresh and pure"
+      }
+    ],
+    "m": [
+      {
+        "display": "ਅਰਜੁਨ",
+        "transliteration": "Arjun",
+        "meaning": "bright"
+      },
+      {
+        "display": "ਗੁਰਪ੍ਰੀਤ",
+        "transliteration": "Gurpreet",
+        "meaning": "devoted"
+      },
+      {
+        "display": "ਹਰਜੋਤ",
+        "transliteration": "Harjot",
+        "meaning": "bright light"
+      },
+      {
+        "display": "ਜਸਵੀਰ",
+        "transliteration": "Jasveer",
+        "meaning": "brave and famed"
+      },
+      {
+        "display": "ਰਣਬੀਰ",
+        "transliteration": "Ranbir",
+        "meaning": "steadfast"
+      },
+      {
+        "display": "ਤਰਨ",
+        "transliteration": "Taran",
+        "meaning": "crossing"
+      }
+    ],
+    "n": [
+      {
+        "display": "ਅਮਨ",
+        "transliteration": "Aman",
+        "meaning": "peace"
+      },
+      {
+        "display": "ਕਿਰਨ",
+        "transliteration": "Kiran",
+        "meaning": "sunbeam"
+      },
+      {
+        "display": "ਜੋਤ",
+        "transliteration": "Jot",
+        "meaning": "flame of light"
+      },
+      {
+        "display": "ਪ੍ਰੀਤ",
+        "transliteration": "Preet",
+        "meaning": "affection"
+      },
+      {
+        "display": "ਸੁਖ",
+        "transliteration": "Sukh",
+        "meaning": "tranquility"
+      },
+      {
+        "display": "ਨੂਰ",
+        "transliteration": "Noor",
+        "meaning": "radiance"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "ਗਿੱਲ",
+      "transliteration": "Gill",
+      "meaning": "prosperous"
+    },
+    {
+      "display": "ਸੰਧੂ",
+      "transliteration": "Sandhu",
+      "meaning": "harmonious"
+    },
+    {
+      "display": "ਬਰਾੜ",
+      "transliteration": "Brar",
+      "meaning": "valiant"
+    },
+    {
+      "display": "ਢਿੱਲੋਂ",
+      "transliteration": "Dhillon",
+      "meaning": "steadfast"
+    },
+    {
+      "display": "ਬੇਦੀ",
+      "transliteration": "Bedi",
+      "meaning": "learned"
+    },
+    {
+      "display": "ਸੋਢੀ",
+      "transliteration": "Sodhi",
+      "meaning": "noble"
+    }
+  ],
+  "places": [
+    {
+      "display": "ਚਿੱਟਾ ਪੁਲ",
+      "transliteration": "Chitta Pul",
+      "meaning": "white bridge"
+    },
+    {
+      "display": "ਠੰਢਾ ਚਸ਼ਮਾ",
+      "transliteration": "Thanda Chashma",
+      "meaning": "cool spring"
+    },
+    {
+      "display": "ਧੁੰਦ ਪਿੰਡ",
+      "transliteration": "Dhund Pind",
+      "meaning": "misty village"
+    },
+    {
+      "display": "ਨੀਲੀ ਝੀਲ",
+      "transliteration": "Neeli Jheel",
+      "meaning": "blue lake"
+    },
+    {
+      "display": "ਪੁਰਾਣਾ ਪੱਤਣ",
+      "transliteration": "Purana Pattan",
+      "meaning": "old ferry landing"
+    },
+    {
+      "display": "ਹਰਾ ਬਾਗ਼",
+      "transliteration": "Hara Bagh",
+      "meaning": "green orchard"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "ਕੋਈ ਪੱਤਣ ਉਸ ਬੇੜੀ ਨੂੰ ਨਹੀਂ ਭੁੱਲਦਾ ਜਿਸ ਨੇ ਹਨੇਰੀ ਵਿੱਚ ਉੱਥੇ ਠਹਿਰਾਅ ਕੀਤਾ ਹੋਵੇ।",
+      "attributedTo": "ਬਲਦੇਵ ਸਿੰਘ ਬੇਦੀ, ਪੱਤਣ ਦੀ ਵਹੀ"
+    },
+    {
+      "text": "ਧੁੰਦ ਵਿੱਚ ਮੀਨਾਰ ਦੀ ਰੌਸ਼ਨੀ ਤੇ ਹੱਥ ਦੀ ਲਾਲਟੈਣ ਇੱਕੋ ਜਿਹੀ ਲੱਗਦੀ ਹੈ।",
+      "attributedTo": "ਸੁਰਿੰਦਰ ਕੌਰ ਗਿੱਲ, ਚਿੱਠੀਆਂ"
+    },
+    {
+      "text": "ਚੁੰਗੀ ਦਾ ਰਜਿਸਟਰ ਸੰਦੂਕ ਦਾ ਭਾਰ ਲਿਖਦਾ ਹੈ, ਉਸ ਦੀ ਕਹਾਣੀ ਨਹੀਂ।",
+      "attributedTo": "ਹਰਬੰਸ ਸੰਧੂ, ਪੁਰਾਣੇ ਕਾਗਜ਼"
+    },
+    {
+      "text": "ਦਰਾਜ਼ ਵਿੱਚ ਪਈ ਚਿੱਠੀ ਭੇਜੀ ਚਿੱਠੀ ਨਾਲੋਂ ਭਾਰੀ ਹੁੰਦੀ ਹੈ।",
+      "attributedTo": "ਕੁਲਵੰਤ ਢਿੱਲੋਂ, ਨਗਰ ਰਿਕਾਰਡ"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "ਦਫ਼ਤਰ",
+            "value": "ਪੱਤਣ ਅਤੇ ਚੁੰਗੀ ਦਫ਼ਤਰ, {place}"
+          },
+          {
+            "label": "ਹਵਾਲਾ ਨੰ.",
+            "value": "{ref}"
+          },
+          {
+            "label": "ਮਿਤੀ",
+            "value": "{date}"
+          },
+          {
+            "label": "ਭੇਜਣ ਵਾਲਾ",
+            "value": "{person}"
+          },
+          {
+            "label": "ਵਿਸ਼ਾ",
+            "value": "ਬੇੜੀ ਠਹਿਰਾਅ ਅਤੇ ਸਾਮਾਨ ਸੂਚੀ"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "ਦਫ਼ਤਰ",
+            "value": "ਡਾਕ ਤੇ ਤਾਰ ਵਿਭਾਗ, {place}"
+          },
+          {
+            "label": "ਹਵਾਲਾ ਨੰ.",
+            "value": "{ref}"
+          },
+          {
+            "label": "ਮਿਤੀ",
+            "value": "{date}"
+          },
+          {
+            "label": "ਭੇਜਣ ਵਾਲਾ",
+            "value": "{person}"
+          },
+          {
+            "label": "ਵਿਸ਼ਾ",
+            "value": "ਤਿਮਾਹੀ ਆਵਾਜਾਈ ਰਿਪੋਰਟ"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "ਤਾਰ ਘਰ",
+            "value": "{place}"
+          },
+          {
+            "label": "ਮਿਤੀ",
+            "value": "{date}"
+          },
+          {
+            "label": "ਪ੍ਰਾਪਤਕਰਤਾ",
+            "value": "{person}"
+          },
+          {
+            "label": "ਸੰਦੇਸ਼",
+            "value": "ਧੁੰਦ ਕਾਰਨ ਗੱਡੀ ਲੇਟ ਹੈ ਸਟਾਪ ਪੱਤਣ ਤੇ ਉਡੀਕ ਕਰੋ ਸਟਾਪ"
+          },
+          {
+            "label": "ਹਵਾਲਾ ਨੰ.",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "ਤਾਰ ਘਰ",
+            "value": "{place}"
+          },
+          {
+            "label": "ਮਿਤੀ",
+            "value": "{date}"
+          },
+          {
+            "label": "ਪ੍ਰਾਪਤਕਰਤਾ",
+            "value": "{person}"
+          },
+          {
+            "label": "ਸੰਦੇਸ਼",
+            "value": "ਕਾਗਜ਼ ਸੁਰੱਖਿਅਤ ਮਿਲ ਗਏ ਸਟਾਪ ਪੁਸ਼ਟੀ ਭੇਜੋ ਸਟਾਪ"
+          },
+          {
+            "label": "ਹਵਾਲਾ ਨੰ.",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "ਬਿਲਟੀ ਨੰ.",
+            "value": "{ref}"
+          },
+          {
+            "label": "ਰਵਾਨਗੀ ਸਥਾਨ",
+            "value": "{place}"
+          },
+          {
+            "label": "ਪ੍ਰਾਪਤਕਰਤਾ",
+            "value": "{person}"
+          },
+          {
+            "label": "ਸਾਮਾਨ",
+            "value": "ਦਸ ਸੰਦੂਕ ਮਾਪਣ ਵਾਲੇ ਯੰਤਰ ਅਤੇ ਨਕਸ਼ੇ"
+          },
+          {
+            "label": "ਮਿਤੀ",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "ਬਿਲਟੀ ਨੰ.",
+            "value": "{ref}"
+          },
+          {
+            "label": "ਰਵਾਨਗੀ ਸਥਾਨ",
+            "value": "{place}"
+          },
+          {
+            "label": "ਪ੍ਰਾਪਤਕਰਤਾ",
+            "value": "{person}"
+          },
+          {
+            "label": "ਸਾਮਾਨ",
+            "value": "ਛੇ ਗੱਠਾਂ ਸੂਤੀ ਕੱਪੜਾ"
+          },
+          {
+            "label": "ਮਿਤੀ",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "ਅਧਿਕਾਰੀ",
+            "value": "ਚੁੰਗੀ ਮੋਹਰ — {place}"
+          },
+          {
+            "label": "ਮਿਤੀ",
+            "value": "{date}"
+          },
+          {
+            "label": "ਕਲਰਕ",
+            "value": "{person}"
+          },
+          {
+            "label": "ਹਵਾਲਾ ਨੰ.",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "ਅਧਿਕਾਰੀ",
+            "value": "ਨਗਰ ਦਫ਼ਤਰ — {place}"
+          },
+          {
+            "label": "ਮਿਤੀ",
+            "value": "{date}"
+          },
+          {
+            "label": "ਕਲਰਕ",
+            "value": "{person}"
+          },
+          {
+            "label": "ਹਵਾਲਾ ਨੰ.",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,378 @@
+{
+  "language": "nb",
+  "script": "latin",
+  "given": {
+    "f": [
+      {
+        "display": "Ingrid",
+        "transliteration": null,
+        "meaning": "skjønn og sterk"
+      },
+      {
+        "display": "Sigrid",
+        "transliteration": null,
+        "meaning": "seier og skjønnhet"
+      },
+      {
+        "display": "Maren",
+        "transliteration": null,
+        "meaning": "fra havet"
+      },
+      {
+        "display": "Ragnhild",
+        "transliteration": null,
+        "meaning": "klok i strid"
+      },
+      {
+        "display": "Sunniva",
+        "transliteration": null,
+        "meaning": "solgave"
+      },
+      {
+        "display": "Solveig",
+        "transliteration": null,
+        "meaning": "solens vei"
+      }
+    ],
+    "m": [
+      {
+        "display": "Håkon",
+        "transliteration": null,
+        "meaning": "høy ætt"
+      },
+      {
+        "display": "Sindre",
+        "transliteration": null,
+        "meaning": "gnistrende"
+      },
+      {
+        "display": "Eirik",
+        "transliteration": null,
+        "meaning": "alltid hersker"
+      },
+      {
+        "display": "Torstein",
+        "transliteration": null,
+        "meaning": "tordenstein"
+      },
+      {
+        "display": "Magnus",
+        "transliteration": null,
+        "meaning": "stor"
+      },
+      {
+        "display": "Olav",
+        "transliteration": null,
+        "meaning": "forfedrenes arv"
+      }
+    ],
+    "n": [
+      {
+        "display": "Kim",
+        "transliteration": null,
+        "meaning": "modig"
+      },
+      {
+        "display": "Robin",
+        "transliteration": null,
+        "meaning": "lys heder"
+      },
+      {
+        "display": "Iben",
+        "transliteration": null,
+        "meaning": "barlind"
+      },
+      {
+        "display": "Gerd",
+        "transliteration": null,
+        "meaning": "vern"
+      },
+      {
+        "display": "Sasha",
+        "transliteration": null,
+        "meaning": "beskytter"
+      },
+      {
+        "display": "Avery",
+        "transliteration": null,
+        "meaning": "klok rådgiver"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Solberg",
+      "transliteration": null,
+      "meaning": "solfylt berg"
+    },
+    {
+      "display": "Halvorsen",
+      "transliteration": null,
+      "meaning": "sønn av Halvor"
+    },
+    {
+      "display": "Bakken",
+      "transliteration": null,
+      "meaning": "ved bakken"
+    },
+    {
+      "display": "Strand",
+      "transliteration": null,
+      "meaning": "ved stranden"
+    },
+    {
+      "display": "Haugen",
+      "transliteration": null,
+      "meaning": "ved haugen"
+    },
+    {
+      "display": "Nygård",
+      "transliteration": null,
+      "meaning": "ny gård"
+    }
+  ],
+  "places": [
+    {
+      "display": "Fjordvik",
+      "transliteration": null,
+      "meaning": "vik ved fjorden"
+    },
+    {
+      "display": "Steinsund",
+      "transliteration": null,
+      "meaning": "steinete sund"
+    },
+    {
+      "display": "Nordnes",
+      "transliteration": null,
+      "meaning": "nordlig nes"
+    },
+    {
+      "display": "Skogdal",
+      "transliteration": null,
+      "meaning": "skogkledd dal"
+    },
+    {
+      "display": "Breivik",
+      "transliteration": null,
+      "meaning": "bred havsvik"
+    },
+    {
+      "display": "Lyngøy",
+      "transliteration": null,
+      "meaning": "øy med lyng"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Ingen brygge glemmer skroget som red av vinterstormen der.",
+      "attributedTo": "Hallvard Solberg, Havnebok"
+    },
+    {
+      "text": "Tåken over fjorden gir både fyrlykt og lommelampe samme rekkevidde.",
+      "attributedTo": "Bjørg Strand, Brev fra Nordnes"
+    },
+    {
+      "text": "En protokoll husker vekten på kassen, aldri hvem som bar den.",
+      "attributedTo": "Trygve Bakken, Tollopptegnelser"
+    },
+    {
+      "text": "Stillheten før ankeret faller sier mer enn loggboken.",
+      "attributedTo": "Ragna Haugen, Kystnotater"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Kontor",
+            "value": "Havnevesenet, {place}"
+          },
+          {
+            "label": "Referanse",
+            "value": "{ref}"
+          },
+          {
+            "label": "Dato",
+            "value": "{date}"
+          },
+          {
+            "label": "Avsender",
+            "value": "{person}"
+          },
+          {
+            "label": "Emne",
+            "value": "Kaiklarering og lasteliste"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Kontor",
+            "value": "Kystverket og Losstasjonen, {place}"
+          },
+          {
+            "label": "Referanse",
+            "value": "{ref}"
+          },
+          {
+            "label": "Dato",
+            "value": "{date}"
+          },
+          {
+            "label": "Avsender",
+            "value": "{person}"
+          },
+          {
+            "label": "Emne",
+            "value": "Kvartalsvis fartøysmelding"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Telegrafstasjon",
+            "value": "{place}"
+          },
+          {
+            "label": "Dato",
+            "value": "{date}"
+          },
+          {
+            "label": "Mottaker",
+            "value": "{person}"
+          },
+          {
+            "label": "Telegram",
+            "value": "SKIP FORSINKET AV TÅKE STOP HOLD KAIPLASS TIL MORGENEN STOP"
+          },
+          {
+            "label": "Referanse",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Telegrafstasjon",
+            "value": "{place}"
+          },
+          {
+            "label": "Dato",
+            "value": "{date}"
+          },
+          {
+            "label": "Mottaker",
+            "value": "{person}"
+          },
+          {
+            "label": "Telegram",
+            "value": "DOKUMENTER MOTTATT USKADD STOP BEKREFT AVGANG STOP"
+          },
+          {
+            "label": "Referanse",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Fraktbrev nr.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Avsendersted",
+            "value": "{place}"
+          },
+          {
+            "label": "Mottaker",
+            "value": "{person}"
+          },
+          {
+            "label": "Last",
+            "value": "Ti kasser kompass og sjøkart"
+          },
+          {
+            "label": "Dato",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Fraktbrev nr.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Avsendersted",
+            "value": "{place}"
+          },
+          {
+            "label": "Mottaker",
+            "value": "{person}"
+          },
+          {
+            "label": "Last",
+            "value": "Åtte ruller seilduk"
+          },
+          {
+            "label": "Dato",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Myndighet",
+            "value": "Tollstedet — {place}"
+          },
+          {
+            "label": "Dato",
+            "value": "{date}"
+          },
+          {
+            "label": "Betjent",
+            "value": "{person}"
+          },
+          {
+            "label": "Referanse",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Myndighet",
+            "value": "Byfogdens kontor — {place}"
+          },
+          {
+            "label": "Dato",
+            "value": "{date}"
+          },
+          {
+            "label": "Betjent",
+            "value": "{person}"
+          },
+          {
+            "label": "Referanse",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -30,12 +30,14 @@ import {
 import { accountPlan, cancelBillingForDeletedAccount, type AccountTrial } from '../account/plan.js';
 import {
   accountPage,
+  ACCOUNT_FEATURES,
   confirmPage,
   confirmResultPage,
   DELETE_PHRASE,
   deletedPage,
   signedOutPage,
 } from '../account/page.js';
+import { pickLang } from '../i18n/server.js';
 import { ZipWriter } from '../account/zip.js';
 import { sendSignupEmail } from '../email/welcome.js';
 import { twoStepStatus } from '../twostep/store.js';
@@ -161,6 +163,8 @@ export function accountPortalRoutes(deps: PortalDeps): { pages: Router; api: Rou
 
   /* ------------------------------ pages ------------------------------ */
   const pages = Router();
+  // The pages' words: src/i18n/site/account.json and site.json, in the language pickLang chooses.
+  const pageLang = (req: Request, res: Response) => pickLang(req, res, ACCOUNT_FEATURES, { secure: config.cookieSecure });
 
   const asset = (file: string, type: string) => async (_req: Request, res: Response, next: NextFunction) => {
     try {
@@ -177,14 +181,15 @@ export function accountPortalRoutes(deps: PortalDeps): { pages: Router; api: Rou
   pages.get(['/account', '/account/'], async (req, res, next) => {
     try {
       pageHeaders(res);
+      const { lang } = pageLang(req, res);
       const user = await optionalUser(db, req);
-      if (!user) return res.type('html').send(signedOutPage(config));
+      if (!user) return res.type('html').send(signedOutPage(config, lang));
       const overview = await accountOverview(db, config, user.id, now());
-      if (!overview) return res.type('html').send(signedOutPage(config));
+      if (!overview) return res.type('html').send(signedOutPage(config, lang));
       const plan = await accountPlan({ db, config, billing, now }, { id: user.id, createdAt: overview.user.createdAt });
       const billingReturn = req.query.billing === 'success' || req.query.billing === 'cancelled' ? req.query.billing : null;
       const twoStep = await twoStepStatus(db, user.id);
-      return res.type('html').send(accountPage(config, overview, plan, { emailConfigured: mailOn(), billingReturn, twoStep }));
+      return res.type('html').send(accountPage(config, overview, plan, { emailConfigured: mailOn(), billingReturn, twoStep, lang }));
     } catch (err) {
       return next(err);
     }
@@ -193,16 +198,17 @@ export function accountPortalRoutes(deps: PortalDeps): { pages: Router; api: Rou
   pages.get('/account/confirm', (req, res) => {
     pageHeaders(res);
     const token = typeof req.query.token === 'string' && req.query.token.length <= 200 ? req.query.token : null;
-    return res.type('html').send(confirmPage(config, token));
+    return res.type('html').send(confirmPage(config, token, pageLang(req, res).lang));
   });
 
   pages.post('/account/confirm', express.urlencoded({ extended: false, limit: '4kb' }), async (req, res, next) => {
     try {
       pageHeaders(res);
+      const { lang } = pageLang(req, res);
       const ip = req.ip ?? 'unknown';
       if (confirmIp.hit(ip)) {
         res.setHeader('Retry-After', String(confirmIp.retryAfterSeconds(ip)));
-        return res.status(429).type('html').send(confirmResultPage(config, { ok: false, reason: 'busy' }));
+        return res.status(429).type('html').send(confirmResultPage(config, { ok: false, reason: 'busy' }, lang));
       }
       const token = String(req.body?.token ?? '');
       let outcome;
@@ -213,7 +219,7 @@ export function accountPortalRoutes(deps: PortalDeps): { pages: Router; api: Rou
         if ((err as { code?: string })?.code === UNIQUE_VIOLATION) outcome = { ok: false as const, reason: 'taken' as const };
         else throw err;
       }
-      return res.status(outcome.ok ? 200 : 400).type('html').send(confirmResultPage(config, outcome));
+      return res.status(outcome.ok ? 200 : 400).type('html').send(confirmResultPage(config, outcome, lang));
     } catch (err) {
       return next(err);
     }
@@ -221,7 +227,7 @@ export function accountPortalRoutes(deps: PortalDeps): { pages: Router; api: Rou
 
   pages.get('/account/deleted', (req, res) => {
     pageHeaders(res);
-    return res.type('html').send(deletedPage(config, { subscriptionLeft: req.query.subscription === 'left' }));
+    return res.type('html').send(deletedPage(config, { subscriptionLeft: req.query.subscription === 'left', lang: pageLang(req, res).lang }));
   });
 
   /* ------------------------------- api ------------------------------- */

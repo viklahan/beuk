@@ -1,0 +1,162 @@
+{
+  "feature": "zen-3",
+  "strings": {
+    "en": {
+      "zen.details": "Details",
+      "zen.pictures": "Pictures ({n})",
+      "zen.paint.pick": "Picture"
+    },
+    "es": {
+      "zen.details": "Detalles",
+      "zen.pictures": "Imágenes ({n})",
+      "zen.paint.pick": "Imagen"
+    },
+    "fr": {
+      "zen.details": "Détails",
+      "zen.pictures": "Images ({n})",
+      "zen.paint.pick": "Image"
+    },
+    "de": {
+      "zen.details": "Details",
+      "zen.pictures": "Bilder ({n})",
+      "zen.paint.pick": "Bild"
+    },
+    "it": {
+      "zen.details": "Dettagli",
+      "zen.pictures": "Immagini ({n})",
+      "zen.paint.pick": "Immagine"
+    },
+    "pt": {
+      "zen.details": "Detalhes",
+      "zen.pictures": "Imagens ({n})",
+      "zen.paint.pick": "Imagem"
+    },
+    "nl": {
+      "zen.details": "Details",
+      "zen.pictures": "Afbeeldingen ({n})",
+      "zen.paint.pick": "Afbeelding"
+    },
+    "pl": {
+      "zen.details": "Szczegóły",
+      "zen.pictures": "Obrazy ({n})",
+      "zen.paint.pick": "Obraz"
+    },
+    "ru": {
+      "zen.details": "Подробности",
+      "zen.pictures": "Изображения ({n})",
+      "zen.paint.pick": "Картина"
+    },
+    "tr": {
+      "zen.details": "Ayrıntılar",
+      "zen.pictures": "Görseller ({n})",
+      "zen.paint.pick": "Resim"
+    },
+    "ar": {
+      "zen.details": "التفاصيل",
+      "zen.pictures": "الصور ({n})",
+      "zen.paint.pick": "اللوحة"
+    },
+    "hi": {
+      "zen.details": "विवरण",
+      "zen.pictures": "तस्वीरें ({n})",
+      "zen.paint.pick": "तस्वीर"
+    },
+    "mr": {
+      "zen.details": "तपशील",
+      "zen.pictures": "चित्रे ({n})",
+      "zen.paint.pick": "चित्र"
+    },
+    "ja": {
+      "zen.details": "詳細",
+      "zen.pictures": "画像（{n}）",
+      "zen.paint.pick": "絵"
+    },
+    "zh-Hans": {
+      "zen.details": "详情",
+      "zen.pictures": "图片（{n}）",
+      "zen.paint.pick": "画面"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 195,
+        "kind": "assign",
+        "lang": "en",
+        "object": {"inline": true, "lines": [["zen.details", "zen.pictures", "zen.paint.pick"]], "tail": " "}
+      },
+      {
+        "seq": 196,
+        "kind": "assign",
+        "lang": "es",
+        "object": {"inline": true, "lines": [["zen.details", "zen.pictures", "zen.paint.pick"]], "tail": " "}
+      },
+      {
+        "seq": 197,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {"inline": true, "lines": [["zen.details", "zen.pictures", "zen.paint.pick"]], "tail": " "}
+      },
+      {
+        "seq": 198,
+        "kind": "assign",
+        "lang": "de",
+        "object": {"inline": true, "lines": [["zen.details", "zen.pictures", "zen.paint.pick"]], "tail": " "}
+      },
+      {
+        "seq": 199,
+        "kind": "assign",
+        "lang": "it",
+        "object": {"inline": true, "lines": [["zen.details", "zen.pictures", "zen.paint.pick"]], "tail": " "}
+      },
+      {
+        "seq": 200,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {"inline": true, "lines": [["zen.details", "zen.pictures", "zen.paint.pick"]], "tail": " "}
+      },
+      {
+        "seq": 201,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {"inline": true, "lines": [["zen.details", "zen.pictures", "zen.paint.pick"]], "tail": " "}
+      },
+      {
+        "seq": 202,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {"inline": true, "lines": [["zen.details", "zen.pictures", "zen.paint.pick"]], "tail": " "}
+      },
+      {
+        "seq": 203,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {"inline": true, "lines": [["zen.details", "zen.pictures", "zen.paint.pick"]], "tail": " "}
+      },
+      {
+        "seq": 204,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {"inline": true, "lines": [["zen.details", "zen.pictures", "zen.paint.pick"]], "tail": " "}
+      },
+      {
+        "seq": 205,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {"inline": true, "lines": [["zen.details", "zen.pictures", "zen.paint.pick"]], "tail": " "}
+      },
+      {
+        "seq": 206,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {"inline": true, "lines": [["zen.details", "zen.pictures", "zen.paint.pick"]], "tail": " "}
+      },
+      {
+        "seq": 207,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {"inline": true, "lines": [["zen.details", "zen.pictures", "zen.paint.pick"]], "tail": " "}
+      }
+    ]
+  }
+}

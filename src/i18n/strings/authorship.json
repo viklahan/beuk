@@ -1,0 +1,510 @@
+{
+  "feature": "authorship",
+  "strings": {
+    "en": {
+      "backup.pwCancel": "Cancel",
+      "backup.lockNote": "Beuk can't open this backup without the password. Keep it somewhere safe.",
+      "backup.pwTitle": "Open a locked backup",
+      "backup.pwOpen": "Open",
+      "backup.pwWrong": "That password doesn't open this backup",
+      "backup.untouched": "Untouched since {date}.",
+      "backup.onRecord": "On Beuk's record since {date}.",
+      "backup.changedTitle": "This backup was changed",
+      "backup.changedBody": "This backup was changed after it was saved. Open it anyway?",
+      "backup.changedYes": "Open it anyway",
+      "auth.record": "Authorship record",
+      "auth.title": "Authorship record — “{title}”",
+      "auth.stamps": "Stamps",
+      "auth.kindBackup": "Backup",
+      "auth.kindDocx": "Word file",
+      "auth.shared": "Shared with",
+      "auth.openLink": "Open link: {n} reader",
+      "auth.openLinkPlural": "Open link: {n} readers",
+      "auth.noStamps": "Nothing stamped yet. Export a backup to put this book on record.",
+      "auth.noShared": "Not shared with named readers yet.",
+      "auth.firstOpened": "first opened {date}"
+    },
+    "es": {
+      "backup.pwCancel": "Cancelar",
+      "backup.lockNote": "Beuk no puede abrir esta copia de seguridad sin la contraseña. Guárdala en un lugar seguro.",
+      "backup.pwTitle": "Abrir una copia de seguridad bloqueada",
+      "backup.pwOpen": "Abrir",
+      "backup.pwWrong": "Esa contraseña no abre esta copia de seguridad",
+      "backup.untouched": "Sin cambios desde el {date}.",
+      "backup.onRecord": "En el historial de Beuk desde el {date}.",
+      "backup.changedTitle": "Esta copia de seguridad se modificó",
+      "backup.changedBody": "Esta copia de seguridad se modificó después de guardarse. ¿Abrirla de todos modos?",
+      "backup.changedYes": "Abrirla de todos modos",
+      "auth.record": "Historial de autoría",
+      "auth.title": "Historial de autoría — «{title}»",
+      "auth.stamps": "Sellos",
+      "auth.kindBackup": "Copia de seguridad",
+      "auth.kindDocx": "Archivo de Word",
+      "auth.shared": "Compartido con",
+      "auth.openLink": "Enlace abierto: {n} lector",
+      "auth.openLinkPlural": "Enlace abierto: {n} lectores",
+      "auth.noStamps": "Aún no hay nada sellado. Exporta una copia de seguridad para que este libro quede en el historial.",
+      "auth.noShared": "Aún no se ha compartido con lectores con nombre.",
+      "auth.firstOpened": "abierto por primera vez el {date}"
+    },
+    "fr": {
+      "backup.pwCancel": "Annuler",
+      "backup.lockNote": "Beuk ne peut pas ouvrir cette sauvegarde sans le mot de passe. Gardez-le en lieu sûr.",
+      "backup.pwTitle": "Ouvrir une sauvegarde verrouillée",
+      "backup.pwOpen": "Ouvrir",
+      "backup.pwWrong": "Ce mot de passe n'ouvre pas cette sauvegarde",
+      "backup.untouched": "Intacte depuis le {date}.",
+      "backup.onRecord": "Dans le journal de Beuk depuis le {date}.",
+      "backup.changedTitle": "Cette sauvegarde a été modifiée",
+      "backup.changedBody": "Cette sauvegarde a été modifiée après son enregistrement. L'ouvrir quand même ?",
+      "backup.changedYes": "L'ouvrir quand même",
+      "auth.record": "Journal d'auteur",
+      "auth.title": "Journal d'auteur — « {title} »",
+      "auth.stamps": "Tampons",
+      "auth.kindBackup": "Sauvegarde",
+      "auth.kindDocx": "Fichier Word",
+      "auth.shared": "Partagé avec",
+      "auth.openLink": "Lien ouvert : {n} lecteur",
+      "auth.openLinkPlural": "Lien ouvert : {n} lecteurs",
+      "auth.noStamps": "Rien n'est encore tamponné. Exportez une sauvegarde pour que ce livre figure au journal.",
+      "auth.noShared": "Pas encore partagé avec des lecteurs nommés.",
+      "auth.firstOpened": "ouvert pour la première fois le {date}"
+    },
+    "de": {
+      "backup.pwCancel": "Abbrechen",
+      "backup.lockNote": "Beuk kann diese Sicherung ohne das Passwort nicht öffnen. Bewahren Sie es sicher auf.",
+      "backup.pwTitle": "Gesperrte Sicherung öffnen",
+      "backup.pwOpen": "Öffnen",
+      "backup.pwWrong": "Dieses Passwort öffnet diese Sicherung nicht",
+      "backup.untouched": "Unverändert seit {date}.",
+      "backup.onRecord": "Seit {date} in Beuks Protokoll.",
+      "backup.changedTitle": "Diese Sicherung wurde geändert",
+      "backup.changedBody": "Diese Sicherung wurde nach dem Speichern geändert. Trotzdem öffnen?",
+      "backup.changedYes": "Trotzdem öffnen",
+      "auth.record": "Autorschaftsprotokoll",
+      "auth.title": "Autorschaftsprotokoll — „{title}“",
+      "auth.stamps": "Stempel",
+      "auth.kindBackup": "Sicherung",
+      "auth.kindDocx": "Word-Datei",
+      "auth.shared": "Geteilt mit",
+      "auth.openLink": "Offener Link: {n} Leser",
+      "auth.openLinkPlural": "Offener Link: {n} Leser",
+      "auth.noStamps": "Noch nichts gestempelt. Exportieren Sie eine Sicherung, um dieses Buch ins Protokoll aufzunehmen.",
+      "auth.noShared": "Noch nicht mit namentlichen Lesern geteilt.",
+      "auth.firstOpened": "zuerst geöffnet am {date}"
+    },
+    "it": {
+      "backup.pwCancel": "Annulla",
+      "backup.lockNote": "Beuk non può aprire questo backup senza la password. Conservala in un posto sicuro.",
+      "backup.pwTitle": "Apri un backup protetto",
+      "backup.pwOpen": "Apri",
+      "backup.pwWrong": "Questa password non apre questo backup",
+      "backup.untouched": "Intatto dal {date}.",
+      "backup.onRecord": "Nella cronologia di Beuk dal {date}.",
+      "backup.changedTitle": "Questo backup è stato modificato",
+      "backup.changedBody": "Questo backup è stato modificato dopo il salvataggio. Aprirlo comunque?",
+      "backup.changedYes": "Aprilo comunque",
+      "auth.record": "Cronologia d'autore",
+      "auth.title": "Cronologia d'autore — «{title}»",
+      "auth.stamps": "Timbri",
+      "auth.kindBackup": "Backup",
+      "auth.kindDocx": "File Word",
+      "auth.shared": "Condiviso con",
+      "auth.openLink": "Link aperto: {n} lettore",
+      "auth.openLinkPlural": "Link aperto: {n} lettori",
+      "auth.noStamps": "Ancora nessun timbro. Esporta un backup per aggiungere questo libro alla cronologia.",
+      "auth.noShared": "Non ancora condiviso con lettori nominativi.",
+      "auth.firstOpened": "aperto la prima volta il {date}"
+    },
+    "pt": {
+      "backup.pwCancel": "Cancelar",
+      "backup.lockNote": "O Beuk não consegue abrir esta cópia de segurança sem a palavra-passe. Guarde-a num lugar seguro.",
+      "backup.pwTitle": "Abrir uma cópia de segurança bloqueada",
+      "backup.pwOpen": "Abrir",
+      "backup.pwWrong": "Essa palavra-passe não abre esta cópia de segurança",
+      "backup.untouched": "Intacta desde {date}.",
+      "backup.onRecord": "No histórico do Beuk desde {date}.",
+      "backup.changedTitle": "Esta cópia de segurança foi alterada",
+      "backup.changedBody": "Esta cópia de segurança foi alterada depois de guardada. Abrir mesmo assim?",
+      "backup.changedYes": "Abrir mesmo assim",
+      "auth.record": "Histórico de autoria",
+      "auth.title": "Histórico de autoria — «{title}»",
+      "auth.stamps": "Carimbos",
+      "auth.kindBackup": "Cópia de segurança",
+      "auth.kindDocx": "Ficheiro Word",
+      "auth.shared": "Partilhado com",
+      "auth.openLink": "Ligação aberta: {n} leitor",
+      "auth.openLinkPlural": "Ligação aberta: {n} leitores",
+      "auth.noStamps": "Ainda nada carimbado. Exporte uma cópia de segurança para que este livro fique no histórico.",
+      "auth.noShared": "Ainda não partilhado com leitores identificados.",
+      "auth.firstOpened": "aberto pela primeira vez a {date}"
+    },
+    "nl": {
+      "backup.pwCancel": "Annuleren",
+      "backup.lockNote": "Beuk kan deze back-up niet openen zonder het wachtwoord. Bewaar het op een veilige plek.",
+      "backup.pwTitle": "Een vergrendelde back-up openen",
+      "backup.pwOpen": "Openen",
+      "backup.pwWrong": "Dat wachtwoord opent deze back-up niet",
+      "backup.untouched": "Onveranderd sinds {date}.",
+      "backup.onRecord": "Sinds {date} in het logboek van Beuk.",
+      "backup.changedTitle": "Deze back-up is gewijzigd",
+      "backup.changedBody": "Deze back-up is gewijzigd nadat hij werd opgeslagen. Toch openen?",
+      "backup.changedYes": "Toch openen",
+      "auth.record": "Auteurslogboek",
+      "auth.title": "Auteurslogboek — ‘{title}’",
+      "auth.stamps": "Stempels",
+      "auth.kindBackup": "Back-up",
+      "auth.kindDocx": "Word-bestand",
+      "auth.shared": "Gedeeld met",
+      "auth.openLink": "Open link: {n} lezer",
+      "auth.openLinkPlural": "Open link: {n} lezers",
+      "auth.noStamps": "Nog niets gestempeld. Exporteer een back-up om dit boek in het logboek op te nemen.",
+      "auth.noShared": "Nog niet gedeeld met lezers op naam.",
+      "auth.firstOpened": "voor het eerst geopend op {date}"
+    },
+    "pl": {
+      "backup.pwCancel": "Anuluj",
+      "backup.lockNote": "Beuk nie otworzy tej kopii zapasowej bez hasła. Przechowuj je w bezpiecznym miejscu.",
+      "backup.pwTitle": "Otwórz zabezpieczoną kopię zapasową",
+      "backup.pwOpen": "Otwórz",
+      "backup.pwWrong": "To hasło nie otwiera tej kopii zapasowej",
+      "backup.untouched": "Nienaruszona od {date}.",
+      "backup.onRecord": "W dzienniku Beuk od {date}.",
+      "backup.changedTitle": "Ta kopia zapasowa została zmieniona",
+      "backup.changedBody": "Ta kopia zapasowa została zmieniona po zapisaniu. Otworzyć mimo to?",
+      "backup.changedYes": "Otwórz mimo to",
+      "auth.record": "Dziennik autorstwa",
+      "auth.title": "Dziennik autorstwa — „{title}”",
+      "auth.stamps": "Pieczęcie",
+      "auth.kindBackup": "Kopia zapasowa",
+      "auth.kindDocx": "Plik Word",
+      "auth.shared": "Udostępniono",
+      "auth.openLink": "Otwarty link: {n} czytelnik",
+      "auth.openLinkPlural": "Otwarty link: czytelnicy: {n}",
+      "auth.noStamps": "Nic jeszcze nie opieczętowano. Wyeksportuj kopię zapasową, aby dodać tę książkę do dziennika.",
+      "auth.noShared": "Jeszcze nie udostępniono czytelnikom z imienia.",
+      "auth.firstOpened": "pierwsze otwarcie {date}"
+    },
+    "ru": {
+      "backup.pwCancel": "Отмена",
+      "backup.lockNote": "Beuk не сможет открыть эту резервную копию без пароля. Храните его в надёжном месте.",
+      "backup.pwTitle": "Открыть защищённую резервную копию",
+      "backup.pwOpen": "Открыть",
+      "backup.pwWrong": "Этот пароль не открывает эту резервную копию",
+      "backup.untouched": "Без изменений с {date}.",
+      "backup.onRecord": "В журнале Beuk с {date}.",
+      "backup.changedTitle": "Эта резервная копия была изменена",
+      "backup.changedBody": "Эта резервная копия была изменена после сохранения. Всё равно открыть?",
+      "backup.changedYes": "Всё равно открыть",
+      "auth.record": "Журнал авторства",
+      "auth.title": "Журнал авторства — «{title}»",
+      "auth.stamps": "Отметки",
+      "auth.kindBackup": "Резервная копия",
+      "auth.kindDocx": "Файл Word",
+      "auth.shared": "Кому открыт доступ",
+      "auth.openLink": "Открытая ссылка: читателей — {n}",
+      "auth.openLinkPlural": "Открытая ссылка: читателей — {n}",
+      "auth.noStamps": "Отметок пока нет. Экспортируйте резервную копию, чтобы добавить эту книгу в журнал.",
+      "auth.noShared": "Пока не открыт доступ читателям по имени.",
+      "auth.firstOpened": "впервые открыто {date}"
+    },
+    "tr": {
+      "backup.pwCancel": "İptal",
+      "backup.lockNote": "Beuk bu yedeği parola olmadan açamaz. Parolayı güvenli bir yerde saklayın.",
+      "backup.pwTitle": "Kilitli bir yedeği aç",
+      "backup.pwOpen": "Aç",
+      "backup.pwWrong": "Bu parola bu yedeği açmıyor",
+      "backup.untouched": "{date} tarihinden beri değişmedi.",
+      "backup.onRecord": "{date} tarihinden beri Beuk günlüğünde.",
+      "backup.changedTitle": "Bu yedek değiştirilmiş",
+      "backup.changedBody": "Bu yedek kaydedildikten sonra değiştirilmiş. Yine de açılsın mı?",
+      "backup.changedYes": "Yine de aç",
+      "auth.record": "Yazarlık günlüğü",
+      "auth.title": "Yazarlık günlüğü — “{title}”",
+      "auth.stamps": "Damgalar",
+      "auth.kindBackup": "Yedek",
+      "auth.kindDocx": "Word dosyası",
+      "auth.shared": "Paylaşılanlar",
+      "auth.openLink": "Açık bağlantı: {n} okuyucu",
+      "auth.openLinkPlural": "Açık bağlantı: {n} okuyucu",
+      "auth.noStamps": "Henüz damgalanmış bir şey yok. Bu kitabı günlüğe eklemek için bir yedek dışa aktarın.",
+      "auth.noShared": "Henüz adı belirli okuyucularla paylaşılmadı.",
+      "auth.firstOpened": "ilk açılış {date}"
+    },
+    "ar": {
+      "backup.pwCancel": "إلغاء",
+      "backup.lockNote": "لا يستطيع Beuk فتح هذه النسخة الاحتياطية بدون كلمة المرور. احتفظ بها في مكان آمن.",
+      "backup.pwTitle": "فتح نسخة احتياطية مقفلة",
+      "backup.pwOpen": "فتح",
+      "backup.pwWrong": "كلمة المرور هذه لا تفتح هذه النسخة الاحتياطية",
+      "backup.untouched": "لم تُمسّ منذ {date}.",
+      "backup.onRecord": "في سجل Beuk منذ {date}.",
+      "backup.changedTitle": "تم تغيير هذه النسخة الاحتياطية",
+      "backup.changedBody": "تم تغيير هذه النسخة الاحتياطية بعد حفظها. هل تريد فتحها على أي حال؟",
+      "backup.changedYes": "افتحها على أي حال",
+      "auth.record": "سجل التأليف",
+      "auth.title": "سجل التأليف — «{title}»",
+      "auth.stamps": "الأختام",
+      "auth.kindBackup": "نسخة احتياطية",
+      "auth.kindDocx": "ملف Word",
+      "auth.shared": "تمت المشاركة مع",
+      "auth.openLink": "الرابط المفتوح: {n} من القرّاء",
+      "auth.openLinkPlural": "الرابط المفتوح: {n} من القرّاء",
+      "auth.noStamps": "لا شيء مختوم بعد. صدّر نسخة احتياطية لإضافة هذا الكتاب إلى السجل.",
+      "auth.noShared": "لم تتم المشاركة مع قرّاء مسمَّين بعد.",
+      "auth.firstOpened": "فُتح أول مرة في {date}"
+    },
+    "hi": {
+      "backup.pwCancel": "रद्द करें",
+      "backup.lockNote": "पासवर्ड के बिना Beuk यह बैकअप नहीं खोल सकता। इसे किसी सुरक्षित जगह रखें।",
+      "backup.pwTitle": "लॉक किया हुआ बैकअप खोलें",
+      "backup.pwOpen": "खोलें",
+      "backup.pwWrong": "इस पासवर्ड से यह बैकअप नहीं खुलता",
+      "backup.untouched": "{date} से इसमें कोई बदलाव नहीं हुआ।",
+      "backup.onRecord": "{date} से Beuk के रिकॉर्ड में दर्ज।",
+      "backup.changedTitle": "इस बैकअप में बदलाव किया गया है",
+      "backup.changedBody": "सेव होने के बाद इस बैकअप में बदलाव किया गया। फिर भी खोलें?",
+      "backup.changedYes": "फिर भी खोलें",
+      "auth.record": "लेखकत्व का रिकॉर्ड",
+      "auth.title": "लेखकत्व का रिकॉर्ड — “{title}”",
+      "auth.stamps": "मुहरें",
+      "auth.kindBackup": "बैकअप",
+      "auth.kindDocx": "Word फ़ाइल",
+      "auth.shared": "किनके साथ शेयर किया गया",
+      "auth.openLink": "खुला लिंक: {n} पाठक",
+      "auth.openLinkPlural": "खुला लिंक: {n} पाठक",
+      "auth.noStamps": "अभी तक किसी चीज़ पर मुहर नहीं लगी। इस किताब को रिकॉर्ड में दर्ज करने के लिए एक बैकअप एक्सपोर्ट करें।",
+      "auth.noShared": "अभी तक नाम वाले पाठकों के साथ शेयर नहीं किया गया।",
+      "auth.firstOpened": "पहली बार {date} को खोला गया"
+    },
+    "mr": {
+      "backup.pwCancel": "रद्द करा",
+      "backup.lockNote": "पासवर्डशिवाय Beuk हा बॅकअप उघडू शकत नाही. तो सुरक्षित ठिकाणी जपून ठेवा.",
+      "backup.pwTitle": "लॉक केलेला बॅकअप उघडा",
+      "backup.pwOpen": "उघडा",
+      "backup.pwWrong": "त्या पासवर्डने हा बॅकअप उघडत नाही",
+      "backup.untouched": "{date} पासून कोणताही बदल नाही.",
+      "backup.onRecord": "{date} पासून Beuk च्या नोंदीत.",
+      "backup.changedTitle": "हा बॅकअप बदलला गेला आहे",
+      "backup.changedBody": "हा बॅकअप सेव्ह झाल्यानंतर त्यात बदल झाला आहे. तरीही उघडायचा?",
+      "backup.changedYes": "तरीही उघडा",
+      "auth.record": "लेखकत्वाची नोंद",
+      "auth.title": "लेखकत्वाची नोंद — “{title}”",
+      "auth.stamps": "शिक्के",
+      "auth.kindBackup": "बॅकअप",
+      "auth.kindDocx": "Word फाइल",
+      "auth.shared": "यांच्याशी शेअर केले",
+      "auth.openLink": "खुली लिंक: {n} वाचक",
+      "auth.openLinkPlural": "खुली लिंक: {n} वाचक",
+      "auth.noStamps": "अजून कशावरही शिक्का नाही. हे पुस्तक नोंदीत आणण्यासाठी बॅकअप एक्सपोर्ट करा.",
+      "auth.noShared": "अजून नाव असलेल्या वाचकांशी शेअर केलेले नाही.",
+      "auth.firstOpened": "पहिल्यांदा उघडले {date}"
+    },
+    "ja": {
+      "backup.pwCancel": "キャンセル",
+      "backup.lockNote": "パスワードがないと、Beuk はこのバックアップを開けません。安全な場所に保管してください。",
+      "backup.pwTitle": "保護されたバックアップを開く",
+      "backup.pwOpen": "開く",
+      "backup.pwWrong": "このパスワードではこのバックアップを開けません",
+      "backup.untouched": "{date} から変更されていません。",
+      "backup.onRecord": "{date} から Beuk の記録にあります。",
+      "backup.changedTitle": "このバックアップは変更されています",
+      "backup.changedBody": "このバックアップは保存後に変更されています。それでも開きますか？",
+      "backup.changedYes": "それでも開く",
+      "auth.record": "著作の記録",
+      "auth.title": "著作の記録 —「{title}」",
+      "auth.stamps": "スタンプ",
+      "auth.kindBackup": "バックアップ",
+      "auth.kindDocx": "Word ファイル",
+      "auth.shared": "共有先",
+      "auth.openLink": "公開リンク：読者 {n} 人",
+      "auth.openLinkPlural": "公開リンク：読者 {n} 人",
+      "auth.noStamps": "まだスタンプはありません。バックアップを書き出すと、この本が記録されます。",
+      "auth.noShared": "まだ名前付きの読者とは共有していません。",
+      "auth.firstOpened": "{date} に初めて開封"
+    },
+    "zh-Hans": {
+      "backup.pwCancel": "取消",
+      "backup.lockNote": "没有密码，Beuk 无法打开这个备份。请把密码保存在安全的地方。",
+      "backup.pwTitle": "打开锁定的备份",
+      "backup.pwOpen": "打开",
+      "backup.pwWrong": "这个密码打不开这个备份",
+      "backup.untouched": "自 {date} 起未经改动。",
+      "backup.onRecord": "自 {date} 起记录在 Beuk。",
+      "backup.changedTitle": "这个备份已被改动",
+      "backup.changedBody": "这个备份在保存后被改动过。仍要打开吗？",
+      "backup.changedYes": "仍然打开",
+      "auth.record": "作者记录",
+      "auth.title": "作者记录 —“{title}”",
+      "auth.stamps": "印记",
+      "auth.kindBackup": "备份",
+      "auth.kindDocx": "Word 文件",
+      "auth.shared": "已分享给",
+      "auth.openLink": "公开链接：{n} 位读者",
+      "auth.openLinkPlural": "公开链接：{n} 位读者",
+      "auth.noStamps": "还没有任何印记。导出一个备份，这本书就会出现在记录里。",
+      "auth.noShared": "还没有分享给具名读者。",
+      "auth.firstOpened": "{date} 首次打开"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 640,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["backup.pwCancel", "backup.lockNote", "backup.pwTitle", "backup.pwOpen", "backup.pwWrong", "backup.untouched", "backup.onRecord", "backup.changedTitle", "backup.changedBody", "backup.changedYes", "auth.record", "auth.title", "auth.stamps", "auth.kindBackup", "auth.kindDocx", "auth.shared", "auth.openLink", "auth.openLinkPlural", "auth.noStamps", "auth.noShared", "auth.firstOpened"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 641,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["backup.pwCancel", "backup.lockNote", "backup.pwTitle", "backup.pwOpen", "backup.pwWrong", "backup.untouched", "backup.onRecord", "backup.changedTitle", "backup.changedBody", "backup.changedYes", "auth.record", "auth.title", "auth.stamps", "auth.kindBackup", "auth.kindDocx", "auth.shared", "auth.openLink", "auth.openLinkPlural", "auth.noStamps", "auth.noShared", "auth.firstOpened"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 642,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["backup.pwCancel", "backup.lockNote", "backup.pwTitle", "backup.pwOpen", "backup.pwWrong", "backup.untouched", "backup.onRecord", "backup.changedTitle", "backup.changedBody", "backup.changedYes", "auth.record", "auth.title", "auth.stamps", "auth.kindBackup", "auth.kindDocx", "auth.shared", "auth.openLink", "auth.openLinkPlural", "auth.noStamps", "auth.noShared", "auth.firstOpened"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 643,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["backup.pwCancel", "backup.lockNote", "backup.pwTitle", "backup.pwOpen", "backup.pwWrong", "backup.untouched", "backup.onRecord", "backup.changedTitle", "backup.changedBody", "backup.changedYes", "auth.record", "auth.title", "auth.stamps", "auth.kindBackup", "auth.kindDocx", "auth.shared", "auth.openLink", "auth.openLinkPlural", "auth.noStamps", "auth.noShared", "auth.firstOpened"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 644,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["backup.pwCancel", "backup.lockNote", "backup.pwTitle", "backup.pwOpen", "backup.pwWrong", "backup.untouched", "backup.onRecord", "backup.changedTitle", "backup.changedBody", "backup.changedYes", "auth.record", "auth.title", "auth.stamps", "auth.kindBackup", "auth.kindDocx", "auth.shared", "auth.openLink", "auth.openLinkPlural", "auth.noStamps", "auth.noShared", "auth.firstOpened"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 645,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["backup.pwCancel", "backup.lockNote", "backup.pwTitle", "backup.pwOpen", "backup.pwWrong", "backup.untouched", "backup.onRecord", "backup.changedTitle", "backup.changedBody", "backup.changedYes", "auth.record", "auth.title", "auth.stamps", "auth.kindBackup", "auth.kindDocx", "auth.shared", "auth.openLink", "auth.openLinkPlural", "auth.noStamps", "auth.noShared", "auth.firstOpened"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 646,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["backup.pwCancel", "backup.lockNote", "backup.pwTitle", "backup.pwOpen", "backup.pwWrong", "backup.untouched", "backup.onRecord", "backup.changedTitle", "backup.changedBody", "backup.changedYes", "auth.record", "auth.title", "auth.stamps", "auth.kindBackup", "auth.kindDocx", "auth.shared", "auth.openLink", "auth.openLinkPlural", "auth.noStamps", "auth.noShared", "auth.firstOpened"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 647,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["backup.pwCancel", "backup.lockNote", "backup.pwTitle", "backup.pwOpen", "backup.pwWrong", "backup.untouched", "backup.onRecord", "backup.changedTitle", "backup.changedBody", "backup.changedYes", "auth.record", "auth.title", "auth.stamps", "auth.kindBackup", "auth.kindDocx", "auth.shared", "auth.openLink", "auth.openLinkPlural", "auth.noStamps", "auth.noShared", "auth.firstOpened"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 648,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["backup.pwCancel", "backup.lockNote", "backup.pwTitle", "backup.pwOpen", "backup.pwWrong", "backup.untouched", "backup.onRecord", "backup.changedTitle", "backup.changedBody", "backup.changedYes", "auth.record", "auth.title", "auth.stamps", "auth.kindBackup", "auth.kindDocx", "auth.shared", "auth.openLink", "auth.openLinkPlural", "auth.noStamps", "auth.noShared", "auth.firstOpened"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 649,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["backup.pwCancel", "backup.lockNote", "backup.pwTitle", "backup.pwOpen", "backup.pwWrong", "backup.untouched", "backup.onRecord", "backup.changedTitle", "backup.changedBody", "backup.changedYes", "auth.record", "auth.title", "auth.stamps", "auth.kindBackup", "auth.kindDocx", "auth.shared", "auth.openLink", "auth.openLinkPlural", "auth.noStamps", "auth.noShared", "auth.firstOpened"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 650,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["backup.pwCancel", "backup.lockNote", "backup.pwTitle", "backup.pwOpen", "backup.pwWrong", "backup.untouched", "backup.onRecord", "backup.changedTitle", "backup.changedBody", "backup.changedYes", "auth.record", "auth.title", "auth.stamps", "auth.kindBackup", "auth.kindDocx", "auth.shared", "auth.openLink", "auth.openLinkPlural", "auth.noStamps", "auth.noShared", "auth.firstOpened"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 651,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["backup.pwCancel", "backup.lockNote", "backup.pwTitle", "backup.pwOpen", "backup.pwWrong", "backup.untouched", "backup.onRecord", "backup.changedTitle", "backup.changedBody", "backup.changedYes", "auth.record", "auth.title", "auth.stamps", "auth.kindBackup", "auth.kindDocx", "auth.shared", "auth.openLink", "auth.openLinkPlural", "auth.noStamps", "auth.noShared", "auth.firstOpened"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 652,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["backup.pwCancel", "backup.lockNote", "backup.pwTitle", "backup.pwOpen", "backup.pwWrong", "backup.untouched", "backup.onRecord", "backup.changedTitle", "backup.changedBody", "backup.changedYes", "auth.record", "auth.title", "auth.stamps", "auth.kindBackup", "auth.kindDocx", "auth.shared", "auth.openLink", "auth.openLinkPlural", "auth.noStamps", "auth.noShared", "auth.firstOpened"]
+          ],
+          "tail": " "
+        }
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 {
   "real/bookbinders-letter": {
-    "masked": "f2efc23864e38dc01ac22993895e6903c083281cbebd532f29592f022866544c",
+    "masked": "334e31bd9d431f2ae1936ec80bf2e09c4166ae778d8c6cb7e93454562dae7614",
     "per": {
       "scene": {
         "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:before=\"160\" w:after=\"160\"/><w:ind w:firstLine=\"0\"/><w:jc w:val=\"center\"/></w:pPr>": 2
@@ -14,7 +14,7 @@
     }
   },
   "real/dartagnan-01-three-musketeers": {
-    "masked": "2b06ae9c6a5e6d06a6cddf642fd2b7f53e12840c0d8c3dd701db2c5b6937cc1b",
+    "masked": "122f9b1d02b8225b42fb61ac677ba5cfe5f7f43d6d88414fc262fa17d2cd017f",
     "per": {
       "scene": {},
       "copyright": {
@@ -28,7 +28,7 @@
     }
   },
   "real/four-kitchens-book-one": {
-    "masked": "cfc2c6741544b9db781e7ccf5e5f8aba668380f030e1c931a207d2233fdf490b",
+    "masked": "6473e31f2eb8cb218c6257b10f4ef84da3e585095eafdd5bb8958c9b4b9e876d",
     "per": {
       "scene": {},
       "copyright": {},
@@ -38,7 +38,7 @@
     }
   },
   "real/lantern-coast-book-one": {
-    "masked": "d80ead56386a4feeae29789a8986ad6b22d351e47b8aebeaa5b507c8cab0ef97",
+    "masked": "29bf8b629c6887576814b1abbce61723762caf8c521d94145cbca75410d6f5ba",
     "per": {
       "scene": {
         "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:before=\"160\" w:after=\"160\"/><w:ind w:firstLine=\"0\"/><w:jc w:val=\"center\"/></w:pPr>": 13
@@ -58,7 +58,7 @@
     }
   },
   "real/lantern-coast-print": {
-    "masked": "8f2bb855fabd1d9ae74e1862175c866f6f5c77e1460a40592763308b60503ebf",
+    "masked": "30c537892d825465bac35f38772850cbe1d0f9400b8726217bf9f0b1d80aa9ce",
     "per": {
       "scene": {
         "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:before=\"160\" w:after=\"160\"/><w:ind w:firstLine=\"0\"/><w:jc w:val=\"center\"/></w:pPr>": 37
@@ -78,7 +78,7 @@
     }
   },
   "real/lunas-beach-standalone": {
-    "masked": "19d25cb26fe13f05cc2c56175c52d8f78d3be8a90c4537e5fdc653a464aca811",
+    "masked": "056d958e66c0fdeb5c020e1b3b0b47bed2542e48c4dab39fe7689c2562289b88",
     "per": {
       "scene": {},
       "copyright": {},
@@ -88,7 +88,7 @@
     }
   },
   "real/oz-14-glinda": {
-    "masked": "ec7acb8d296178ac893fb493863a43e1872daffc14a1802030f04ac1fe8a0c2c",
+    "masked": "5a855fa8465324268646a3723dbcd82a590ab0018b955115cc484aad831a8fa6",
     "per": {
       "scene": {
         "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:before=\"160\" w:after=\"160\"/><w:ind w:firstLine=\"0\"/><w:jc w:val=\"center\"/></w:pPr>": 3
@@ -104,7 +104,7 @@
     }
   },
   "real/reads-you": {
-    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "masked": "62ee1c3c15f036bba30ca9a26848d8712a5446ae5c2fc77ac4443e08148fc810",
     "per": {
       "scene": {},
       "copyright": {},
@@ -116,7 +116,7 @@
     }
   },
   "real/salt-road-book-one": {
-    "masked": "078112e6c9c5b90d722a4ed6cfeac999d49780db7854f3aec007dde9553b5c64",
+    "masked": "c14fe96898171c32a13b026f292f6b279871a41d06522a731e86fa319d04beca",
     "per": {
       "scene": {},
       "copyright": {},
@@ -128,7 +128,7 @@
     }
   },
   "real/salt-road-standalone": {
-    "masked": "0f8229eb0799484091701b8982d3b1acea8a52e5a25fc9b18f78e1ddbbe7860a",
+    "masked": "861b4033e68c3ec3fae55d193e331cbab5ccb8c330dafa2d2d3c66a40930dec2",
     "per": {
       "scene": {},
       "copyright": {},
@@ -140,7 +140,7 @@
     }
   },
   "real/valois-02-chicot": {
-    "masked": "00f358fc0fe02313732e6f1df9fcf8b969468b269a928b8d29b8d16d273486a6",
+    "masked": "f5b8c74583696275bd47cb88c9306e871ec08f18fad4acb0663a8f9186f149aa",
     "per": {
       "scene": {},
       "copyright": {
@@ -154,7 +154,7 @@
     }
   },
   "legacy/activeid-fallback": {
-    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "masked": "62ee1c3c15f036bba30ca9a26848d8712a5446ae5c2fc77ac4443e08148fc810",
     "per": {
       "scene": {},
       "copyright": {},
@@ -166,7 +166,7 @@
     }
   },
   "legacy/bookid-legacy": {
-    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "masked": "62ee1c3c15f036bba30ca9a26848d8712a5446ae5c2fc77ac4443e08148fc810",
     "per": {
       "scene": {},
       "copyright": {},
@@ -178,7 +178,7 @@
     }
   },
   "legacy/bookid-missing": {
-    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "masked": "62ee1c3c15f036bba30ca9a26848d8712a5446ae5c2fc77ac4443e08148fc810",
     "per": {
       "scene": {},
       "copyright": {},
@@ -190,7 +190,7 @@
     }
   },
   "legacy/bookid-sample": {
-    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "masked": "62ee1c3c15f036bba30ca9a26848d8712a5446ae5c2fc77ac4443e08148fc810",
     "per": {
       "scene": {},
       "copyright": {},
@@ -202,7 +202,7 @@
     }
   },
   "legacy/lang-source": {
-    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "masked": "62ee1c3c15f036bba30ca9a26848d8712a5446ae5c2fc77ac4443e08148fc810",
     "per": {
       "scene": {},
       "copyright": {},
@@ -214,7 +214,7 @@
     }
   },
   "legacy/lang-unknown": {
-    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "masked": "62ee1c3c15f036bba30ca9a26848d8712a5446ae5c2fc77ac4443e08148fc810",
     "per": {
       "scene": {},
       "copyright": {},
@@ -226,7 +226,7 @@
     }
   },
   "legacy/notes-end": {
-    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "masked": "62ee1c3c15f036bba30ca9a26848d8712a5446ae5c2fc77ac4443e08148fc810",
     "per": {
       "scene": {},
       "copyright": {},
@@ -238,7 +238,7 @@
     }
   },
   "legacy/optional-empties": {
-    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "masked": "62ee1c3c15f036bba30ca9a26848d8712a5446ae5c2fc77ac4443e08148fc810",
     "per": {
       "scene": {},
       "copyright": {},
@@ -250,7 +250,7 @@
     }
   },
   "legacy/print-defaults": {
-    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "masked": "62ee1c3c15f036bba30ca9a26848d8712a5446ae5c2fc77ac4443e08148fc810",
     "per": {
       "scene": {},
       "copyright": {},
@@ -262,7 +262,7 @@
     }
   },
   "legacy/rights-mode": {
-    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "masked": "62ee1c3c15f036bba30ca9a26848d8712a5446ae5c2fc77ac4443e08148fc810",
     "per": {
       "scene": {},
       "copyright": {},
@@ -274,7 +274,7 @@
     }
   },
   "legacy/sections-missing": {
-    "masked": "a34e28b1d6630bc3f506d84b523c9eb968c393b188fe50cf94357da1449f1b3f",
+    "masked": "f33aaaae4d2d768b88e53154321e55dde8342fdefe67db2155b84a191a365820",
     "per": {
       "scene": {},
       "copyright": {
@@ -288,7 +288,7 @@
     }
   },
   "legacy/sections-split": {
-    "masked": "a34e28b1d6630bc3f506d84b523c9eb968c393b188fe50cf94357da1449f1b3f",
+    "masked": "f33aaaae4d2d768b88e53154321e55dde8342fdefe67db2155b84a191a365820",
     "per": {
       "scene": {},
       "copyright": {
@@ -302,7 +302,7 @@
     }
   },
   "legacy/theme-display-body": {
-    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "masked": "62ee1c3c15f036bba30ca9a26848d8712a5446ae5c2fc77ac4443e08148fc810",
     "per": {
       "scene": {},
       "copyright": {},
@@ -314,7 +314,7 @@
     }
   },
   "legacy/theme-missing": {
-    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "masked": "62ee1c3c15f036bba30ca9a26848d8712a5446ae5c2fc77ac4443e08148fc810",
     "per": {
       "scene": {},
       "copyright": {},
@@ -326,7 +326,7 @@
     }
   },
   "containers": {
-    "masked": "9d8bd54d20eb7d81e6700259bbdf9ca5d6e45b3c434c355ebf2cca9e0ac0792f",
+    "masked": "37543ffb402f923df459a04b491b6516ac8dec9d7f0772cb59cb410a52710b10",
     "per": {
       "scene": {
         "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:before=\"160\" w:after=\"160\"/><w:ind w:firstLine=\"0\"/><w:jc w:val=\"center\"/></w:pPr>": 11
@@ -344,7 +344,7 @@
     }
   },
   "containers (block)": {
-    "masked": "a779659942c355e6bd0188aaa1aad00bd034021798685cd93f646d504389483f",
+    "masked": "149c15bb09f427831031f299c02077d84aef71ef2ad4d1b55c814c296ba5336f",
     "per": {
       "scene": {
         "<w:pPr><w:pStyle w:val=\"Normal\"/><w:jc w:val=\"center\"/></w:pPr>": 11
@@ -362,7 +362,7 @@
     }
   },
   "lantern-own-copyright": {
-    "masked": "45783435ce7e6670dc7563a39a5387c782306c5e3751d2235cc94ecbd20b837d",
+    "masked": "3e2c4bb52027fb64cad601c750baf608a609507ef3e46b192f9e5e117f01afb4",
     "per": {
       "scene": {
         "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:before=\"160\" w:after=\"160\"/><w:ind w:firstLine=\"0\"/><w:jc w:val=\"center\"/></w:pPr>": 13
@@ -382,7 +382,7 @@
     }
   },
   "lantern-own-copyright (block)": {
-    "masked": "cf0b3c93affab3ef2128c47e2384a134605267d640ca248150e0a768300d961f",
+    "masked": "1e8b6b3edee3b1ca8af6e233a07cbf170fe5870f5c14c676d3bf94ccde5c8c09",
     "per": {
       "scene": {
         "<w:pPr><w:pStyle w:val=\"Normal\"/><w:jc w:val=\"center\"/></w:pPr>": 13

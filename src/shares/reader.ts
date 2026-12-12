@@ -1,5 +1,8 @@
+import { escAttr, escText, langDir, t, tText } from '../i18n/server.js';
 import { sanitizeHtml } from './sanitize.js';
-import type { Snapshot } from './render.js';
+import { TRACK_READER_CSS, barredWith, redactPlain, type Snapshot } from './render.js';
+import type { StoredLook } from './look.js';
+import { STUDIO_FONT_CSS } from '../book/studio/fonts.js';
 
 /**
  * Server-rendered beta-reader pages, in the Paper aesthetic of the help
@@ -10,7 +13,15 @@ import type { Snapshot } from './render.js';
  * comment helper below, allowed by a per-response CSP nonce; there are
  * no inline event handlers anywhere. The owner's account (email, id)
  * is never part of anything rendered here.
+ *
+ * The pages' words are src/i18n/site/reader.json, in the reader's language
+ * (pickLang). The reading copy itself keeps the book's language: the page's
+ * <html lang> is the book's, as it always was. The named link's line and
+ * watermark (stampText) stay English, like the ARC stamp.
  */
+
+/** The features (src/i18n/site/) the reading-copy pages read. */
+export const READER_FEATURES = ['site', 'reader'] as const;
 
 function esc(text: string): string {
   return String(text ?? '')
@@ -20,6 +31,11 @@ function esc(text: string): string {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+
+/** The book's title, subtitle or author in the page's header: escaped, each "||words||" in it as its bar, as a
+ *  chapter title shows one. Barred here, when the page is served, because a copy frozen before this holds the words
+ *  in its snapshot. Text with no redaction is exactly esc(text). */
+const barred = (text: string): string => barredWith(text, esc);
 
 /** The reader page's security headers. */
 export function readerHeaders(nonce: string): Record<string, string> {
@@ -83,6 +99,8 @@ const READER_CSS = `
 .rd-page figcaption{font-size:.95rem;color:var(--ink-soft);font-style:italic}
 .rd-page .endnotes{border-top:1px solid var(--line);margin-top:2em;padding-top:.6em;font-size:.98rem}
 .rd-page .endnotes-h{font-weight:700}
+.rd-page sup.wmark,.rd-page sub.wmark{font-size:.72em;line-height:0}
+.rd-page s{text-decoration:line-through}
 .rd-page [data-p].has-notes{background:linear-gradient(transparent 60%,var(--amber-soft) 60%)}
 .rd-pager{display:flex;justify-content:space-between;gap:1rem;max-width:40rem;margin:0 auto;padding:0 1.5rem 1.5rem}
 .rd-box{max-width:40rem;margin:0 auto 2rem;padding:0 1.5rem}
@@ -107,6 +125,13 @@ const READER_CSS = `
 .rd-full[aria-pressed=true]{background:var(--amber-soft)}
 .rd-full:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .rd-full[hidden]{display:none}
+/* BEUK:sharecontents — the way back to the book's Contents page (a link, on every page), or, in a book without one,
+   the button that opens the chapter menu (it exists only once the script runs). */
+.rd-contents,.rd-menu{float:right;font:inherit;font-size:.9rem;line-height:inherit;background:transparent;color:var(--amber);border:1px solid var(--line);border-radius:999px;padding:.3rem .85rem;margin:0 0 .4rem .8rem;cursor:pointer;text-decoration:none}
+[dir=rtl] .rd-contents,[dir=rtl] .rd-menu{float:left;margin:0 .8rem .4rem 0}
+.rd-contents[aria-current]{background:var(--amber-soft);color:var(--ink)}
+.rd-contents:focus-visible,.rd-menu:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.rd-menu[hidden]{display:none}
 html:fullscreen{background:var(--paper,#fbf8f1);overflow-y:auto}
 html.rd-imm .rd-kicker,html.rd-imm .rd-by,html.rd-imm .rd-box,html.rd-imm .site-foot{display:none}
 html.rd-imm .rd-head{position:sticky;top:0;z-index:4;background:var(--paper,#fbf8f1);padding-top:max(.6rem,env(safe-area-inset-top))}
@@ -205,10 +230,26 @@ html.rd-imm .rd-kicker.rd-named{display:block}
 `;
 }
 
+/* BEUK:booklook — the three places the comment helper differs on a page in the
+ * book's look: a note marks every block that carries its pin (the engine may
+ * split a paragraph), a block is found in either body, and a selection in the
+ * look outside any pinned block still comments, by its quote alone (paragraph
+ * null; the studio places a comment by its quote first). The plain page's
+ * script is exactly what it was. */
+const MARK_PLAIN = `var p=document.querySelector('.rd-page [data-p="'+c.paragraph+'"]'); if(p)p.classList.add('has-notes');`;
+const MARK_LOOK = `document.querySelectorAll('.rd-booklook [data-p="'+c.paragraph+'"]').forEach(function(p){p.classList.add('has-notes');});`;
+const FIND_PLAIN = `var blk=elx&&elx.closest?elx.closest('.rd-page [data-p]'):null;
+    if(!blk){btn.style.display='none';return;}`;
+const FIND_LOOK = `var blk=elx&&elx.closest?elx.closest('.rd-page [data-p], .rd-booklook [data-p]'):null;
+    var inLook=!blk&&!!(elx&&elx.closest&&elx.closest('.rd-booklook'));
+    if(!blk&&!inLook){btn.style.display='none';return;}`;
+const PIN_PLAIN = `parseInt(blk.getAttribute('data-p'),10)`;
+const PIN_LOOK = `blk?parseInt(blk.getAttribute('data-p'),10):null`;
+
 /* The comment helper. It reads the share's path from the page, never
  * writes HTML from data (textContent only), and talks only to this
  * share's own comments endpoint. */
-const READER_JS = `
+const readerJs = (look: boolean) => `
 (function(){
   /* Full screen (BEUK:fullscreen): the Fullscreen API with the webkit one for Safari/iPad;
      where neither exists (iPhone Safari) the button says "Just the text" and only hides
@@ -243,6 +284,18 @@ const READER_JS = `
   });
 })();
 (function(){
+  /* BEUK:sharecontents: a book with no Contents page. The Contents button opens the chapter menu and puts the
+     reader on its current entry; the menu's own summary still opens it too. */
+  var b=document.getElementById('rdContents'), nav=document.getElementById('rdNav'); if(!b||!nav) return;
+  function sync(){b.setAttribute('aria-expanded',nav.open?'true':'false');}
+  b.hidden=false; sync();
+  nav.addEventListener('toggle',sync);
+  b.addEventListener('click',function(){
+    nav.open=!nav.open; sync();
+    if(nav.open){var a=nav.querySelector('a[aria-current]')||nav.querySelector('a'); if(a) a.focus();}
+  });
+})();
+(function(){
   var root=document.getElementById('rdRoot'); if(!root) return;
   var base=root.getAttribute('data-base'); var sec=root.getAttribute('data-section');
   var allow=root.getAttribute('data-allow')==='1';
@@ -261,7 +314,7 @@ const READER_JS = `
       d.appendChild(el('div',null,c.body));
       d.appendChild(el('div','who',(c.readerName||root.getAttribute('data-anon'))+' · '+new Date(c.createdAt).toLocaleDateString()));
       list.appendChild(d);
-      if(c.paragraph!=null){var p=document.querySelector('.rd-page [data-p="'+c.paragraph+'"]'); if(p)p.classList.add('has-notes');}
+      if(c.paragraph!=null){${look ? MARK_LOOK : MARK_PLAIN}}
     });
   }
   function load(){fetch(base+'/comments',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():{comments:[]};}).then(function(j){render(j.comments||[]);}).catch(function(){});}
@@ -271,11 +324,10 @@ const READER_JS = `
   function setAnchor(p,quote){anchor.p=p;anchor.quote=quote; qBox.textContent=quote; qBox.hidden=!quote;}
   document.addEventListener('selectionchange',function(){
     var s=window.getSelection(); if(!s||s.isCollapsed||!s.rangeCount){btn.style.display='none';return;}
-    var node=s.anchorNode; var elx=node&&(node.nodeType===1?node:node.parentElement); var blk=elx&&elx.closest?elx.closest('.rd-page [data-p]'):null;
-    if(!blk){btn.style.display='none';return;}
+    var node=s.anchorNode; var elx=node&&(node.nodeType===1?node:node.parentElement); ${look ? FIND_LOOK : FIND_PLAIN}
     var r=s.getRangeAt(0).getBoundingClientRect();
     btn.style.top=(window.scrollY+r.bottom+8)+'px'; btn.style.left=Math.max(8,window.scrollX+r.left)+'px'; btn.style.display='';
-    btn.onclick=function(){setAnchor(parseInt(blk.getAttribute('data-p'),10),String(s.toString()).replace(/\\s+/g,' ').trim().slice(0,500)); btn.style.display='none'; form.scrollIntoView({behavior:'smooth'}); form.querySelector('textarea').focus();};
+    btn.onclick=function(){setAnchor(${look ? PIN_LOOK : PIN_PLAIN},String(s.toString()).replace(/\\s+/g,' ').trim().slice(0,500)); btn.style.display='none'; form.scrollIntoView({behavior:'smooth'}); form.querySelector('textarea').focus();};
   });
   form.addEventListener('submit',function(e){
     e.preventDefault();
@@ -295,14 +347,23 @@ const READER_JS = `
 function shell(opts: {
   nonce: string;
   title: string;
+  /** <html lang>: the book's language on the reading page, the interface's on the others. */
   lang: string;
+  /** The interface language, for the page's own words. */
+  ui: string;
+  /** dir="rtl" on <html> for a right-to-left interface language (the pages that are all interface). */
+  dir?: 'ltr' | 'rtl';
   body: string;
   script?: boolean;
-  /** Extra CSS after READER_CSS (named pages only). */
+  /** Extra CSS after READER_CSS (named pages, look pages). */
   extraCss?: string;
+  /** Extra lines in <head> after warmth.css (the look's stylesheets). */
+  head?: string;
+  /** The page wears the book's look (the comment helper's look variant). */
+  look?: boolean;
 }): string {
   return `<!doctype html>
-<html lang="${esc(opts.lang)}">
+<html lang="${esc(opts.lang)}"${opts.dir === 'rtl' ? ' dir="rtl"' : ''}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -310,12 +371,12 @@ function shell(opts: {
     <meta name="referrer" content="no-referrer" />
     <title>${esc(opts.title)}</title>
     <link rel="stylesheet" href="/help/warmth.css" />
-    <style nonce="${opts.nonce}">${READER_CSS}${opts.extraCss ?? ''}</style>
+${opts.head ?? ''}    <style nonce="${opts.nonce}">${READER_CSS}${opts.extraCss ?? ''}</style>
   </head>
   <body>
 ${opts.body}
-    <footer class="site-foot"><p class="foot-note">A reading copy shared from Beuk — a typesetting studio for writers.</p><p class="foot-links"><a href="/privacy" rel="noreferrer">Privacy</a> · <a href="/terms" rel="noreferrer">Terms</a></p></footer>
-${opts.script ? `    <script nonce="${opts.nonce}">${READER_JS}</script>\n` : ''}  </body>
+    <footer class="site-foot"><p class="foot-note">${escText(t(opts.ui, 'reader.footNote'))}</p><p class="foot-links"><a href="/privacy" rel="noreferrer">${escText(t(opts.ui, 'site.link.privacy'))}</a> · <a href="/terms" rel="noreferrer">${escText(t(opts.ui, 'site.link.terms'))}</a></p></footer>
+${opts.script ? `    <script nonce="${opts.nonce}">${readerJs(!!opts.look)}</script>\n` : ''}  </body>
 </html>
 `;
 }
@@ -324,19 +385,75 @@ export interface ReaderPageInput {
   nonce: string;
   token: string;
   snapshot: Snapshot;
-  chapter: number;
+  /** The page asked for (?c=); null when the link names none: the share's start page (BEUK:sharecontents: its
+   *  Contents page when it has one, else its first page). */
+  chapter: number | null;
   allowComments: boolean;
   readerNameRequired: boolean;
   /** Set on a named reading link: the reader's name and the link's
    *  created_at (ISO). Absent on the open link. */
   recipient?: { name: string; createdAt: string };
+  /** The interface language (pickLang); English when absent. */
+  lang?: string;
+  /** BEUK:booklook — the share's stored look, when it is ready: its sections
+   *  are the chapters, set in the book's own markup and stylesheet. Absent,
+   *  the page is exactly the plain reading copy. */
+  look?: StoredLook;
+}
+
+/* BEUK:booklook — the look page's own rules. The main element stacks below
+   the comment box, pager, header and footer, so nothing in the book (even a
+   position:fixed element) can paint over the comment form: those come after
+   main in the page and sit on a higher layer. */
+const LOOK_PAGE_CSS = `.rd-lookpage{max-width:40rem;margin:0 auto;padding:1.2rem 1.5rem 2rem;position:relative;z-index:1}
+.rd-booklook [data-p].has-notes{background:linear-gradient(transparent 60%,var(--amber-soft) 60%)}
+.rd-box{position:relative;z-index:2}
+.rd-head,.rd-pager,.site-foot{position:relative;z-index:2}
+@media (max-width:520px){.rd-lookpage{padding-left:1rem;padding-right:1rem}}
+/* BEUK:sharecontents — the Contents page's entries: a tap target about 44px high without moving a line of the
+   book's own layout (the padding and the negative margin cancel), a focus ring, an underline under a mouse. */
+.rd-booklook a.toc-link{display:inline-block;padding:.65rem 0;margin:-.65rem 0}
+.rd-booklook a.toc-link:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:2px}
+@media (hover:hover){.rd-booklook a.toc-link:hover .toc-label{text-decoration:underline}}
+`;
+
+/* BEUK:booklook — a named link's watermark on a look page. The engine's
+   stylesheet paints opaque blocks (.insert, .log-dark, a backdrop's
+   picture), and the look sits on layer 1, so the stamp (layer 0 on the plain
+   page, under .rd-page's transparent text) would vanish under them. Here it
+   is lifted over the book: layer 2, before the header, pager, comment box
+   and footer in the page, so those (layer 2, later) still paint over it. It
+   keeps pointer-events:none and its own faint ink (namedCss). */
+const LOOK_STAMP_CSS = `.rd-stamp{z-index:2}
+`;
+
+/** A shown section: the plain copy's (comments always on) or the look's. */
+type ShownSection = { id: string; label: string; html: string; comments: boolean; contents?: boolean };
+
+/** A look page's label when the stored one is empty: the engine's title page
+ *  or copyright page with no title of its own. The stored look does not say
+ *  which page it is, so the engine's own markup tells: its copyright page is
+ *  a div.copyright (index.html, the copyright section's markup); any other
+ *  untitled front page is the title page. */
+function frontLabel(ui: string, s: ShownSection): string {
+  if (s.comments || s.label.trim()) return s.label;
+  if (s.contents) return t(ui, 'reader.look.contentsPage');
+  return t(ui, /class="copyright"/.test(s.html) ? 'reader.look.copyrightPage' : 'reader.look.titlePage');
 }
 
 export function renderReaderPage(input: ReaderPageInput): string {
   const { snapshot, token, nonce } = input;
+  const ui = input.lang ?? 'en';
   const base = `/read/${token}`;
-  const sections = snapshot.sections;
-  const n = Math.min(Math.max(0, input.chapter), Math.max(0, sections.length - 1));
+  const look = input.look;
+  const sections: ShownSection[] = look
+    ? look.sections.map((s) => ({ ...s, label: frontLabel(ui, s) }))
+    : snapshot.sections.map((s) => ({ id: s.id, label: s.label, html: s.html, comments: true }));
+  /* BEUK:sharecontents (V, 2026-12-09) — the book's Contents page, when the look carries one: where a new reader
+     starts, and where the header's Contents link leads back to from every page. */
+  const contentsAt = look ? sections.findIndex((s) => s.contents === true) : -1;
+  const asked = input.chapter ?? (contentsAt >= 0 ? contentsAt : 0);
+  const n = Math.min(Math.max(0, asked), Math.max(0, sections.length - 1));
   const cur = sections[n];
   const nav = sections
     .map(
@@ -344,11 +461,22 @@ export function renderReaderPage(input: ReaderPageInput): string {
         `<li><a href="${base}?c=${i}"${i === n ? ' aria-current="page"' : ''}>${esc(s.label)}</a></li>`,
     )
     .join('');
-  const html = cur
-    ? sanitizeHtml(cur.html, {
-        resolveImage: (id) => `${base}/img/${encodeURIComponent(id)}`,
-      })
-    : '<p>This reading copy has no chapters with text yet.</p>';
+  const resolveImage = (id: string) => `${base}/img/${encodeURIComponent(id)}`;
+  // A look body passes the sanitiser again here, with its look option: the second gate.
+  const safe = cur
+    ? sanitizeHtml(cur.html, look ? { look: true, resolveImage } : { resolveImage })
+    : `<p>${escText(t(ui, 'reader.noChapters'))}</p>`;
+  /* the Contents page's entries (#c-<index>, prepareLook) become links to those pages, after the sanitiser: it keeps
+     only in-page fragments, and the share shows one page at a time */
+  const html = cur?.contents
+    ? safe.replace(/ href="#c-(\d+)"/g, (m, i: string) => (Number(i) < sections.length ? ` href="${base}?c=${Number(i)}"` : m))
+    : safe;
+  const contentsWord = escText(t(ui, 'reader.contents'));
+  const contentsLink =
+    contentsAt >= 0
+      ? `<a class="rd-contents" href="${base}?c=${contentsAt}"${n === contentsAt ? ' aria-current="page"' : ''}>${contentsWord}</a>`
+      : `<button type="button" class="rd-menu" id="rdContents" hidden aria-controls="rdNav" aria-expanded="false">${contentsWord}</button>`;
+  const commentsHere = input.allowComments && (cur?.comments ?? true);
   const prev = n > 0 ? `<a href="${base}?c=${n - 1}" rel="prev">← ${esc(sections[n - 1].label)}</a>` : '<span></span>';
   const next =
     n < sections.length - 1 ? `<a href="${base}?c=${n + 1}" rel="next">${esc(sections[n + 1].label)} →</a>` : '<span></span>';
@@ -357,83 +485,100 @@ export function renderReaderPage(input: ReaderPageInput): string {
   // A named link: the name is fixed (the server forces reader_name anyway),
   // prefilled and read-only; readonly, not disabled, so the form still sends it.
   const nameFixed = who ? ` readonly value="${esc(who.name)}"` : '';
-  const form = input.allowComments
+  const form = commentsHere
     ? `<form class="rd-form" id="rdForm" autocomplete="on">
-        <p class="rd-hint">Select a passage to comment on it, or write about the chapter as a whole.</p>
+        <p class="rd-hint">${escText(t(ui, 'reader.form.hint'))}</p>
         <p class="quote" id="rdQuote" hidden></p>
-        <label for="rdName">Your name${input.readerNameRequired || who ? '' : ' (optional)'}</label>
+        <label for="rdName">${escText(t(ui, input.readerNameRequired || who ? 'reader.form.name' : 'reader.form.nameOptional'))}</label>
         <input id="rdName" name="readerName" maxlength="60"${nameReq}${nameFixed} />
-        <label for="rdBody">Your comment</label>
+        <label for="rdBody">${escText(t(ui, 'reader.form.comment'))}</label>
         <textarea id="rdBody" name="body" rows="4" maxlength="2000" required></textarea>
-        <div class="rd-hp" aria-hidden="true"><label for="rdWebsite">Leave this empty</label><input id="rdWebsite" name="website" tabindex="-1" autocomplete="off" /></div>
-        <button type="submit">Send to the writer</button>
+        <div class="rd-hp" aria-hidden="true"><label for="rdWebsite">${escText(t(ui, 'reader.form.honeypot'))}</label><input id="rdWebsite" name="website" tabindex="-1" autocomplete="off" /></div>
+        <button type="submit">${escText(t(ui, 'reader.form.send'))}</button>
         <p class="rd-msg" id="rdMsg" role="status"></p>
       </form>`
-    : '<p class="rd-hint">The writer has turned comments off for this copy.</p>';
+    : input.allowComments
+      ? `<p class="rd-hint">${escText(t(ui, 'reader.look.noComments'))}</p>`
+      : `<p class="rd-hint">${escText(t(ui, 'reader.commentsOff'))}</p>`;
   const kicker = who
     ? `<p class="rd-kicker rd-named">${stampText(`<bdi>${esc(who.name)}</bdi>`, who.createdAt)}</p>`
-    : '<p class="rd-kicker">A reading copy, shared with you</p>';
+    : `<p class="rd-kicker">${escText(t(ui, 'reader.kicker'))}</p>`;
   const stamp = who ? '\n    <div class="rd-stamp" aria-hidden="true"></div>' : '';
   const body = `${stamp}
     <header class="rd-head">
-      <button type="button" class="rd-full" id="rdFull" hidden aria-pressed="false" aria-keyshortcuts="F" data-enter="Full screen" data-exit="Exit full screen" data-fill="Just the text" data-fill-exit="Show the whole page">Full screen</button>
+      ${contentsLink}
+      <button type="button" class="rd-full" id="rdFull" hidden aria-pressed="false" aria-keyshortcuts="F" data-enter="${escAttr(t(ui, 'reader.full.enter'))}" data-exit="${escAttr(t(ui, 'reader.full.exit'))}" data-fill="${escAttr(t(ui, 'reader.full.fill'))}" data-fill-exit="${escAttr(t(ui, 'reader.full.fillExit'))}">${escText(t(ui, 'reader.full.enter'))}</button>
       ${kicker}
-      <h1 class="rd-book">${esc(snapshot.title)}</h1>
-      ${snapshot.subtitle ? `<p class="rd-by"><em>${esc(snapshot.subtitle)}</em></p>` : ''}
-      ${snapshot.author ? `<p class="rd-by">by ${esc(snapshot.author)}</p>` : ''}
-      <details class="rd-nav"><summary>Chapters (${sections.length})</summary><ol>${nav}</ol></details>
+      <h1 class="rd-book">${barred(snapshot.title)}</h1>
+      ${snapshot.subtitle ? `<p class="rd-by"><em>${barred(snapshot.subtitle)}</em></p>` : ''}
+      ${snapshot.author ? `<p class="rd-by">${tText(ui, 'reader.by', { author: snapshot.author }, barred)}</p>` : ''}
+      <details class="rd-nav" id="rdNav"><summary>${escText(t(ui, 'reader.chapters', { count: sections.length, n: sections.length }))}</summary><ol>${nav}</ol></details>
     </header>
-    <main class="rd-page" id="rdRoot" data-base="${esc(base)}" data-section="${esc(cur?.id ?? '')}" data-allow="${input.allowComments ? '1' : '0'}"
-      data-cta="Comment on this" data-empty="No comments on this chapter yet." data-anon="A reader"
-      data-sending="Sending…" data-thanks="Thank you — the writer will see your comment." data-failed="That didn’t send — please try again in a moment.">
-${html}
+    <main class="${look ? 'rd-lookpage' : 'rd-page'}" id="rdRoot"${look ? ` dir="${look.dir === 'rtl' ? 'rtl' : 'ltr'}"` : ''} data-base="${esc(base)}" data-section="${esc(cur?.id ?? '')}" data-allow="${commentsHere ? '1' : '0'}"
+      data-cta="${escAttr(t(ui, 'reader.js.cta'))}" data-empty="${escAttr(t(ui, 'reader.js.empty'))}" data-anon="${escAttr(t(ui, 'reader.js.anon'))}"
+      data-sending="${escAttr(t(ui, 'reader.js.sending'))}" data-thanks="${escAttr(t(ui, 'reader.js.thanks'))}" data-failed="${escAttr(t(ui, 'reader.js.failed'))}">
+${look ? `<div class="rd-booklook">${html}</div>` : html}
     </main>
     <nav class="rd-pager">${prev}${next}</nav>
-    <section class="rd-box" aria-label="Comments">
-      <h2>Comments on this chapter</h2>
-      <div id="rdList"><p class="rd-hint">Comments appear here when scripts are allowed.</p></div>
+    <section class="rd-box" aria-label="${escAttr(t(ui, 'reader.commentsAria'))}">
+      <h2>${escText(t(ui, 'reader.commentsHeading'))}</h2>
+      <div id="rdList"><p class="rd-hint">${escText(t(ui, 'reader.noScript'))}</p></div>
       ${form}
     </section>`;
   return shell({
     nonce,
-    title: `${snapshot.title} — a reading copy`,
+    title: t(ui, 'reader.title', { title: redactPlain(snapshot.title) }),
     lang: snapshot.language,
+    ui,
     body,
     script: true,
-    extraCss: who ? namedCss(stampText(stampSvgName(who.name), who.createdAt)) : undefined,
+    extraCss:
+      (who ? namedCss(stampText(stampSvgName(who.name), who.createdAt)) : '') +
+        // BEUK:tracking — the spacing of a span of words the writer spaced, on a page that holds one (a look page: the book's CSS)
+        (!look && html.includes('class="trk ') ? TRACK_READER_CSS : '') +
+        (look ? LOOK_PAGE_CSS : '') +
+        (look && who ? LOOK_STAMP_CSS : '') || undefined,
+    // The look's stylesheets, all same origin (style-src and font-src 'self'): every font
+    // stylesheet the studio links (STUDIO_FONT_CSS, in its order: the book faces, the non-Latin
+    // scripts, the display faces its chapter headings use), then the book's own.
+    head: look
+      ? STUDIO_FONT_CSS.map((f) => `    <link rel="stylesheet" href="/assets/fonts/${esc(f)}" />\n`).join('') +
+        `    <link rel="stylesheet" href="${esc(base)}/book.css" />\n`
+      : undefined,
+    look: !!look,
   });
 }
 
 /** The calm page for a link that has been revoked or has expired. */
-export function renderGonePage(nonce: string, reason: 'revoked' | 'expired'): string {
-  const line =
-    reason === 'expired'
-      ? 'The reading period for this copy has ended.'
-      : 'The writer has closed this reading copy.';
+export function renderGonePage(nonce: string, reason: 'revoked' | 'expired', lang = 'en'): string {
+  const line = escText(t(lang, reason === 'expired' ? 'reader.gone.expired' : 'reader.gone.revoked'));
   return shell({
     nonce,
-    title: 'This reading copy is closed',
-    lang: 'en',
+    title: t(lang, 'reader.gone.title'),
+    lang,
+    ui: lang,
+    dir: langDir(lang),
     body: `
     <main class="page">
-      <h1>This reading copy is closed</h1>
+      <h1>${escText(t(lang, 'reader.gone.title'))}</h1>
       <p class="lede">${line}</p>
-      <p>Nothing is wrong on your side. If you were reading it as a beta reader, thank you — and if you’d like
-      to keep going, ask the writer for a fresh link.</p>
-      <p class="rd-hint">Reference: <a href="/help/errors/BEUK-H410">BEUK-H410</a></p>
+      <p>${escText(t(lang, 'reader.gone.body'))}</p>
+      <p class="rd-hint">${t(lang, 'reader.gone.referenceHtml')}</p>
     </main>`,
   });
 }
 
-export function renderNotFoundPage(nonce: string): string {
+export function renderNotFoundPage(nonce: string, lang = 'en'): string {
   return shell({
     nonce,
-    title: 'Reading copy not found',
-    lang: 'en',
+    title: t(lang, 'reader.notFound.title'),
+    lang,
+    ui: lang,
+    dir: langDir(lang),
     body: `
     <main class="page">
-      <h1>We couldn’t find this reading copy</h1>
-      <p class="lede">The link may be incomplete — check that it was copied in full, or ask the writer to send it again.</p>
+      <h1>${escText(t(lang, 'reader.notFound.heading'))}</h1>
+      <p class="lede">${escText(t(lang, 'reader.notFound.lede'))}</p>
     </main>`,
   });
 }

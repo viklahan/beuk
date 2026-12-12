@@ -1,0 +1,436 @@
+{
+  "feature": "ol-field",
+  "strings": {
+    "en": {
+      "ol.fieldsManage": "Custom fields ({n})",
+      "ol.fieldsNone": "No custom fields yet. Add one (a location, a timeline date, a box to tick) and every section gets a place for it, on its card, its row and in the Grid. Fields are notes for you: never in the book (its EPUB, print or Word files), never counted as words. They leave Beuk only in the Outline export, the Project archive and backups.",
+      "ol.fieldName": "Name of the new field",
+      "ol.fieldNamePh": "New field: Location, Timeline, Needs research…",
+      "ol.fieldKind": "Kind of field",
+      "ol.fieldType.text": "Text",
+      "ol.fieldType.check": "Checkbox",
+      "ol.fieldType.list": "List",
+      "ol.fieldType.date": "Date",
+      "ol.fieldAdd": "Add field",
+      "ol.fieldAdded": "Field added: {name}",
+      "ol.fieldRename": "Rename the field {name}",
+      "ol.fieldOptions": "Choices for {name}, separated by commas",
+      "ol.fieldOptionsPh": "Choices, separated by commas",
+      "ol.fieldDel": "Remove the field {name} from the whole book",
+      "ol.fieldDeleted": "Field removed: {name}",
+      "ol.fieldFor": "{field} for {name}",
+      "ol.fieldUnset": "Not set",
+      "ol.fieldFilled": "set: {n}"
+    },
+    "es": {
+      "ol.fieldsManage": "Campos propios ({n})",
+      "ol.fieldsNone": "Aún no hay campos propios. Añade uno (un lugar, una fecha de la cronología, una casilla que marcar) y cada sección tendrá un sitio para él: en su tarjeta, en su fila y en la Cuadrícula. Los campos son notas para ti: nunca entran en el libro (sus archivos EPUB, de impresión o de Word) ni cuentan como palabras. Solo salen de Beuk con la exportación del esquema, el archivo del proyecto y las copias de seguridad.",
+      "ol.fieldName": "Nombre del campo nuevo",
+      "ol.fieldNamePh": "Campo nuevo: Lugar, Cronología, Falta investigar…",
+      "ol.fieldKind": "Tipo de campo",
+      "ol.fieldType.text": "Texto",
+      "ol.fieldType.check": "Casilla",
+      "ol.fieldType.list": "Lista",
+      "ol.fieldType.date": "Fecha",
+      "ol.fieldAdd": "Añadir campo",
+      "ol.fieldAdded": "Campo añadido: {name}",
+      "ol.fieldRename": "Cambiar el nombre del campo {name}",
+      "ol.fieldOptions": "Opciones de {name}, separadas por comas",
+      "ol.fieldOptionsPh": "Opciones, separadas por comas",
+      "ol.fieldDel": "Quitar el campo {name} de todo el libro",
+      "ol.fieldDeleted": "Campo quitado: {name}",
+      "ol.fieldFor": "{field} de {name}",
+      "ol.fieldUnset": "Sin indicar",
+      "ol.fieldFilled": "con valor: {n}"
+    },
+    "fr": {
+      "ol.fieldsManage": "Champs personnalisés ({n})",
+      "ol.fieldsNone": "Pas encore de champ personnalisé. Ajoutez-en un (un lieu, une date de la chronologie, une case à cocher) et chaque section aura sa place pour lui : sur sa fiche, sur sa ligne et dans la Grille. Les champs sont des notes pour vous : jamais dans le livre (ses fichiers EPUB, d’impression ou Word), jamais comptés comme des mots. Ils ne quittent Beuk que par l’export du plan, l’archive du projet et les sauvegardes.",
+      "ol.fieldName": "Nom du nouveau champ",
+      "ol.fieldNamePh": "Nouveau champ : Lieu, Chronologie, À vérifier…",
+      "ol.fieldKind": "Type de champ",
+      "ol.fieldType.text": "Texte",
+      "ol.fieldType.check": "Case à cocher",
+      "ol.fieldType.list": "Liste",
+      "ol.fieldType.date": "Date",
+      "ol.fieldAdd": "Ajouter le champ",
+      "ol.fieldAdded": "Champ ajouté : {name}",
+      "ol.fieldRename": "Renommer le champ {name}",
+      "ol.fieldOptions": "Choix pour {name}, séparés par des virgules",
+      "ol.fieldOptionsPh": "Choix, séparés par des virgules",
+      "ol.fieldDel": "Retirer le champ {name} de tout le livre",
+      "ol.fieldDeleted": "Champ retiré : {name}",
+      "ol.fieldFor": "{field} de {name}",
+      "ol.fieldUnset": "Non renseigné",
+      "ol.fieldFilled": "renseignés : {n}"
+    },
+    "de": {
+      "ol.fieldsManage": "Eigene Felder ({n})",
+      "ol.fieldsNone": "Noch keine eigenen Felder. Legen Sie eines an (einen Ort, ein Datum der Zeitleiste, ein Kästchen zum Abhaken), und jeder Abschnitt bekommt einen Platz dafür: auf seiner Karte, in seiner Zeile und im Raster. Felder sind Notizen für Sie: nie im Buch (seinen EPUB-, Druck- oder Word-Dateien), nie als Wörter gezählt. Aus Beuk heraus gelangen sie nur über den Gliederungsexport, das Projektarchiv und Sicherungskopien.",
+      "ol.fieldName": "Name des neuen Felds",
+      "ol.fieldNamePh": "Neues Feld: Ort, Zeitleiste, Noch recherchieren…",
+      "ol.fieldKind": "Art des Felds",
+      "ol.fieldType.text": "Text",
+      "ol.fieldType.check": "Kästchen",
+      "ol.fieldType.list": "Liste",
+      "ol.fieldType.date": "Datum",
+      "ol.fieldAdd": "Feld anlegen",
+      "ol.fieldAdded": "Feld angelegt: {name}",
+      "ol.fieldRename": "Feld {name} umbenennen",
+      "ol.fieldOptions": "Auswahl für {name}, durch Kommas getrennt",
+      "ol.fieldOptionsPh": "Auswahl, durch Kommas getrennt",
+      "ol.fieldDel": "Feld {name} aus dem ganzen Buch entfernen",
+      "ol.fieldDeleted": "Feld entfernt: {name}",
+      "ol.fieldFor": "{field} für {name}",
+      "ol.fieldUnset": "Nicht gesetzt",
+      "ol.fieldFilled": "gesetzt: {n}"
+    },
+    "it": {
+      "ol.fieldsManage": "Campi personalizzati ({n})",
+      "ol.fieldsNone": "Ancora nessun campo personalizzato. Aggiungine uno (un luogo, una data della cronologia, una casella da spuntare) e ogni sezione avrà un posto per esso: sulla sua scheda, nella sua riga e nella Griglia. I campi sono note per te: mai nel libro (i suoi file EPUB, di stampa o Word), mai contati come parole. Escono da Beuk solo con l’esportazione della scaletta, l’archivio del progetto e i backup.",
+      "ol.fieldName": "Nome del nuovo campo",
+      "ol.fieldNamePh": "Nuovo campo: Luogo, Cronologia, Da verificare…",
+      "ol.fieldKind": "Tipo di campo",
+      "ol.fieldType.text": "Testo",
+      "ol.fieldType.check": "Casella",
+      "ol.fieldType.list": "Elenco",
+      "ol.fieldType.date": "Data",
+      "ol.fieldAdd": "Aggiungi campo",
+      "ol.fieldAdded": "Campo aggiunto: {name}",
+      "ol.fieldRename": "Rinomina il campo {name}",
+      "ol.fieldOptions": "Scelte per {name}, separate da virgole",
+      "ol.fieldOptionsPh": "Scelte, separate da virgole",
+      "ol.fieldDel": "Togli il campo {name} da tutto il libro",
+      "ol.fieldDeleted": "Campo tolto: {name}",
+      "ol.fieldFor": "{field} di {name}",
+      "ol.fieldUnset": "Non impostato",
+      "ol.fieldFilled": "impostati: {n}"
+    },
+    "pt": {
+      "ol.fieldsManage": "Campos próprios ({n})",
+      "ol.fieldsNone": "Ainda não há campos próprios. Acrescente um (um lugar, uma data da cronologia, uma caixa para assinalar) e cada secção terá um lugar para ele: no seu cartão, na sua linha e na Grelha. Os campos são notas para si: nunca entram no livro (os seus ficheiros EPUB, de impressão ou Word), nunca são contados como palavras. Só saem do Beuk na exportação da estrutura, no arquivo do projeto e nas cópias de segurança.",
+      "ol.fieldName": "Nome do novo campo",
+      "ol.fieldNamePh": "Novo campo: Lugar, Cronologia, Falta pesquisar…",
+      "ol.fieldKind": "Tipo de campo",
+      "ol.fieldType.text": "Texto",
+      "ol.fieldType.check": "Caixa de seleção",
+      "ol.fieldType.list": "Lista",
+      "ol.fieldType.date": "Data",
+      "ol.fieldAdd": "Acrescentar campo",
+      "ol.fieldAdded": "Campo acrescentado: {name}",
+      "ol.fieldRename": "Mudar o nome do campo {name}",
+      "ol.fieldOptions": "Opções de {name}, separadas por vírgulas",
+      "ol.fieldOptionsPh": "Opções, separadas por vírgulas",
+      "ol.fieldDel": "Retirar o campo {name} do livro inteiro",
+      "ol.fieldDeleted": "Campo retirado: {name}",
+      "ol.fieldFor": "{field} de {name}",
+      "ol.fieldUnset": "Por definir",
+      "ol.fieldFilled": "preenchidos: {n}"
+    },
+    "nl": {
+      "ol.fieldsManage": "Eigen velden ({n})",
+      "ol.fieldsNone": "Nog geen eigen velden. Voeg er een toe (een plek, een datum op de tijdlijn, een vakje om aan te vinken) en elk deel krijgt er een plaats voor: op zijn kaart, in zijn rij en in het Raster. Velden zijn notities voor jou: nooit in het boek (de EPUB-, druk- of Word-bestanden), nooit als woorden geteld. Ze verlaten Beuk alleen via de overzichtsexport, het projectarchief en back-ups.",
+      "ol.fieldName": "Naam van het nieuwe veld",
+      "ol.fieldNamePh": "Nieuw veld: Plek, Tijdlijn, Nog uitzoeken…",
+      "ol.fieldKind": "Soort veld",
+      "ol.fieldType.text": "Tekst",
+      "ol.fieldType.check": "Vinkje",
+      "ol.fieldType.list": "Lijst",
+      "ol.fieldType.date": "Datum",
+      "ol.fieldAdd": "Veld toevoegen",
+      "ol.fieldAdded": "Veld toegevoegd: {name}",
+      "ol.fieldRename": "Het veld {name} hernoemen",
+      "ol.fieldOptions": "Keuzes voor {name}, gescheiden door komma's",
+      "ol.fieldOptionsPh": "Keuzes, gescheiden door komma's",
+      "ol.fieldDel": "Het veld {name} uit het hele boek halen",
+      "ol.fieldDeleted": "Veld weggehaald: {name}",
+      "ol.fieldFor": "{field} voor {name}",
+      "ol.fieldUnset": "Niet ingevuld",
+      "ol.fieldFilled": "ingevuld: {n}"
+    },
+    "pl": {
+      "ol.fieldsManage": "Własne pola ({n})",
+      "ol.fieldsNone": "Nie ma jeszcze własnych pól. Dodaj pole (miejsce, datę na osi czasu, pole do zaznaczenia), a każda sekcja dostanie na nie miejsce: na swojej karcie, w swoim wierszu i w Siatce. Pola to notatki dla ciebie: nigdy nie trafiają do książki (jej plików EPUB, do druku ani Word) i nie liczą się jako słowa. Opuszczają Beuk tylko w eksporcie konspektu, archiwum projektu i kopiach zapasowych.",
+      "ol.fieldName": "Nazwa nowego pola",
+      "ol.fieldNamePh": "Nowe pole: Miejsce, Oś czasu, Do sprawdzenia…",
+      "ol.fieldKind": "Rodzaj pola",
+      "ol.fieldType.text": "Tekst",
+      "ol.fieldType.check": "Pole wyboru",
+      "ol.fieldType.list": "Lista",
+      "ol.fieldType.date": "Data",
+      "ol.fieldAdd": "Dodaj pole",
+      "ol.fieldAdded": "Dodano pole: {name}",
+      "ol.fieldRename": "Zmień nazwę pola {name}",
+      "ol.fieldOptions": "Opcje pola {name}, rozdzielone przecinkami",
+      "ol.fieldOptionsPh": "Opcje, rozdzielone przecinkami",
+      "ol.fieldDel": "Usuń pole {name} z całej książki",
+      "ol.fieldDeleted": "Usunięto pole: {name}",
+      "ol.fieldFor": "{field}: {name}",
+      "ol.fieldUnset": "Nie ustawiono",
+      "ol.fieldFilled": "ustawione: {n}"
+    },
+    "ru": {
+      "ol.fieldsManage": "Свои поля ({n})",
+      "ol.fieldsNone": "Своих полей пока нет. Добавьте поле (место, дату на хронологии, флажок) — и у каждого раздела появится для него место: на карточке, в строке и в Сетке. Поля — это заметки для вас: они никогда не попадают в книгу (её файлы EPUB, для печати или Word) и не считаются словами. Из Beuk они выходят только в экспорте плана, архиве проекта и резервных копиях.",
+      "ol.fieldName": "Название нового поля",
+      "ol.fieldNamePh": "Новое поле: Место, Хронология, Проверить…",
+      "ol.fieldKind": "Тип поля",
+      "ol.fieldType.text": "Текст",
+      "ol.fieldType.check": "Флажок",
+      "ol.fieldType.list": "Список",
+      "ol.fieldType.date": "Дата",
+      "ol.fieldAdd": "Добавить поле",
+      "ol.fieldAdded": "Поле добавлено: {name}",
+      "ol.fieldRename": "Переименовать поле {name}",
+      "ol.fieldOptions": "Варианты для {name} через запятую",
+      "ol.fieldOptionsPh": "Варианты через запятую",
+      "ol.fieldDel": "Убрать поле {name} из всей книги",
+      "ol.fieldDeleted": "Поле убрано: {name}",
+      "ol.fieldFor": "{field}: {name}",
+      "ol.fieldUnset": "Не задано",
+      "ol.fieldFilled": "заполнено: {n}"
+    },
+    "tr": {
+      "ol.fieldsManage": "Özel alanlar ({n})",
+      "ol.fieldsNone": "Henüz özel alan yok. Bir alan ekleyin (bir yer, zaman çizelgesinde bir tarih, işaretlenecek bir kutu); her bölüm kartında, satırında ve Izgara'da ona bir yer bulur. Alanlar sizin için notlardır: asla kitaba (EPUB, baskı veya Word dosyalarına) girmez, asla sözcük olarak sayılmaz. Beuk’tan yalnızca taslak dışa aktarımı, proje arşivi ve yedeklerle çıkarlar.",
+      "ol.fieldName": "Yeni alanın adı",
+      "ol.fieldNamePh": "Yeni alan: Yer, Zaman çizelgesi, Araştırılacak…",
+      "ol.fieldKind": "Alan türü",
+      "ol.fieldType.text": "Metin",
+      "ol.fieldType.check": "Onay kutusu",
+      "ol.fieldType.list": "Liste",
+      "ol.fieldType.date": "Tarih",
+      "ol.fieldAdd": "Alan ekle",
+      "ol.fieldAdded": "Alan eklendi: {name}",
+      "ol.fieldRename": "{name} alanını yeniden adlandır",
+      "ol.fieldOptions": "{name} için seçenekler, virgülle ayrılmış",
+      "ol.fieldOptionsPh": "Seçenekler, virgülle ayrılmış",
+      "ol.fieldDel": "{name} alanını tüm kitaptan kaldır",
+      "ol.fieldDeleted": "Alan kaldırıldı: {name}",
+      "ol.fieldFor": "{name} için {field}",
+      "ol.fieldUnset": "Belirtilmedi",
+      "ol.fieldFilled": "dolu: {n}"
+    },
+    "ar": {
+      "ol.fieldsManage": "حقول خاصة ({n})",
+      "ol.fieldsNone": "لا حقول خاصة بعد. أضِف حقلًا (مكانًا، أو تاريخًا على الخط الزمني، أو مربعًا للتأشير) فيصير لكل قسم مكان له: على بطاقته وفي صفه وفي الشبكة. الحقول ملاحظات لك: لا تدخل الكتاب أبدًا (ملفات EPUB أو الطباعة أو Word) ولا تُحسب كلمات. لا تخرج من Beuk إلا في تصدير المخطط وأرشيف المشروع والنسخ الاحتياطية.",
+      "ol.fieldName": "اسم الحقل الجديد",
+      "ol.fieldNamePh": "حقل جديد: المكان، الخط الزمني، يحتاج بحثًا…",
+      "ol.fieldKind": "نوع الحقل",
+      "ol.fieldType.text": "نص",
+      "ol.fieldType.check": "مربع اختيار",
+      "ol.fieldType.list": "قائمة",
+      "ol.fieldType.date": "تاريخ",
+      "ol.fieldAdd": "أضِف الحقل",
+      "ol.fieldAdded": "أُضيف الحقل: {name}",
+      "ol.fieldRename": "أعِد تسمية الحقل {name}",
+      "ol.fieldOptions": "خيارات {name}، تفصل بينها فواصل",
+      "ol.fieldOptionsPh": "خيارات، تفصل بينها فواصل",
+      "ol.fieldDel": "أزِل الحقل {name} من الكتاب كله",
+      "ol.fieldDeleted": "أُزيل الحقل: {name}",
+      "ol.fieldFor": "{field} في {name}",
+      "ol.fieldUnset": "غير محدد",
+      "ol.fieldFilled": "محدَّد: {n}"
+    },
+    "hi": {
+      "ol.fieldsManage": "कस्टम फ़ील्ड ({n})",
+      "ol.fieldsNone": "अभी कोई कस्टम फ़ील्ड नहीं। एक जोड़ें (कोई जगह, टाइमलाइन की तारीख, टिक करने का बॉक्स) और हर सेक्शन में उसके लिए जगह बन जाएगी, उसके कार्ड पर, उसकी पंक्ति में और ग्रिड में। फ़ील्ड आपके लिए नोट्स हैं: कभी किताब (उसकी EPUB, प्रिंट या Word फ़ाइलों) में नहीं जाते, कभी शब्दों में नहीं गिने जाते। ये Beuk से सिर्फ़ रूपरेखा निर्यात, प्रोजेक्ट संग्रह और बैकअप में बाहर जाते हैं।",
+      "ol.fieldName": "नए फ़ील्ड का नाम",
+      "ol.fieldNamePh": "नया फ़ील्ड: जगह, टाइमलाइन, रिसर्च बाकी…",
+      "ol.fieldKind": "फ़ील्ड का प्रकार",
+      "ol.fieldType.text": "टेक्स्ट",
+      "ol.fieldType.check": "चेकबॉक्स",
+      "ol.fieldType.list": "सूची",
+      "ol.fieldType.date": "तारीख",
+      "ol.fieldAdd": "फ़ील्ड जोड़ें",
+      "ol.fieldAdded": "फ़ील्ड जोड़ा गया: {name}",
+      "ol.fieldRename": "फ़ील्ड {name} का नाम बदलें",
+      "ol.fieldOptions": "{name} के विकल्प, कॉमा से अलग करके",
+      "ol.fieldOptionsPh": "विकल्प, कॉमा से अलग करके",
+      "ol.fieldDel": "फ़ील्ड {name} को पूरी किताब से हटाएँ",
+      "ol.fieldDeleted": "फ़ील्ड हटा दिया गया: {name}",
+      "ol.fieldFor": "{name} के लिए {field}",
+      "ol.fieldUnset": "तय नहीं",
+      "ol.fieldFilled": "भरे गए: {n}"
+    },
+    "mr": {
+      "ol.fieldsManage": "स्वतःचे रकाने ({n})",
+      "ol.fieldsNone": "अजून स्वतःचे रकाने नाहीत. एक जोडा (एखादे ठिकाण, घटनाक्रमातील तारीख, टिक करायचा बॉक्स) आणि प्रत्येक विभागाला त्यासाठी जागा मिळते, त्याच्या कार्डवर, ओळीत आणि जाळीत. रकाने तुमच्यासाठी टिपा आहेत: कधीही पुस्तकात (त्याच्या EPUB, छपाई किंवा Word फाइलींमध्ये) जात नाहीत, कधीही शब्दांत मोजले जात नाहीत. ते Beuk मधून फक्त रूपरेषा निर्यात, प्रकल्प संग्रह आणि बॅकअपमध्येच बाहेर जातात.",
+      "ol.fieldName": "नव्या रकान्याचे नाव",
+      "ol.fieldNamePh": "नवा रकाना: ठिकाण, घटनाक्रम, संशोधन हवे…",
+      "ol.fieldKind": "रकान्याचा प्रकार",
+      "ol.fieldType.text": "मजकूर",
+      "ol.fieldType.check": "चेकबॉक्स",
+      "ol.fieldType.list": "यादी",
+      "ol.fieldType.date": "तारीख",
+      "ol.fieldAdd": "रकाना जोडा",
+      "ol.fieldAdded": "रकाना जोडला: {name}",
+      "ol.fieldRename": "{name} या रकान्याचे नाव बदला",
+      "ol.fieldOptions": "{name} साठी पर्याय, स्वल्पविरामाने वेगळे केलेले",
+      "ol.fieldOptionsPh": "पर्याय, स्वल्पविरामाने वेगळे केलेले",
+      "ol.fieldDel": "संपूर्ण पुस्तकातून {name} हा रकाना काढा",
+      "ol.fieldDeleted": "रकाना काढला: {name}",
+      "ol.fieldFor": "{name} साठी {field}",
+      "ol.fieldUnset": "भरलेले नाही",
+      "ol.fieldFilled": "भरलेले: {n}"
+    },
+    "ja": {
+      "ol.fieldsManage": "カスタムフィールド ({n})",
+      "ol.fieldsNone": "カスタムフィールドはまだありません。場所、年表の日付、チェックする項目などを追加すると、各セクションのカード、行、グリッドに入力欄ができます。フィールドはあなた用のメモです。本（EPUB、印刷用、Word のファイル）に入ることはなく、語数にも数えられません。Beuk の外に出るのは、アウトライン書き出し、プロジェクトアーカイブ、バックアップだけです。",
+      "ol.fieldName": "新しいフィールドの名前",
+      "ol.fieldNamePh": "新しいフィールド：場所、年表、要調査…",
+      "ol.fieldKind": "フィールドの種類",
+      "ol.fieldType.text": "テキスト",
+      "ol.fieldType.check": "チェックボックス",
+      "ol.fieldType.list": "リスト",
+      "ol.fieldType.date": "日付",
+      "ol.fieldAdd": "フィールドを追加",
+      "ol.fieldAdded": "フィールドを追加しました: {name}",
+      "ol.fieldRename": "フィールド「{name}」の名前を変更",
+      "ol.fieldOptions": "{name} の選択肢（カンマ区切り）",
+      "ol.fieldOptionsPh": "選択肢（カンマ区切り）",
+      "ol.fieldDel": "フィールド「{name}」を本全体から削除",
+      "ol.fieldDeleted": "フィールドを削除しました: {name}",
+      "ol.fieldFor": "{name} の {field}",
+      "ol.fieldUnset": "未設定",
+      "ol.fieldFilled": "設定済み: {n}"
+    },
+    "zh-Hans": {
+      "ol.fieldsManage": "自定义字段（{n}）",
+      "ol.fieldsNone": "还没有自定义字段。添加一个（地点、时间线日期、待勾选的复选框），每个部分的卡片、行和网格里都会有它的位置。字段是写给你自己的笔记：从不进入书中（EPUB、印刷或 Word 文件），也从不计入字数。只有导出大纲、项目归档和备份会把它们带出 Beuk。",
+      "ol.fieldName": "新字段的名称",
+      "ol.fieldNamePh": "新字段：地点、时间线、待查证…",
+      "ol.fieldKind": "字段类型",
+      "ol.fieldType.text": "文本",
+      "ol.fieldType.check": "复选框",
+      "ol.fieldType.list": "列表",
+      "ol.fieldType.date": "日期",
+      "ol.fieldAdd": "添加字段",
+      "ol.fieldAdded": "已添加字段：{name}",
+      "ol.fieldRename": "重命名字段 {name}",
+      "ol.fieldOptions": "{name} 的选项，用逗号分隔",
+      "ol.fieldOptionsPh": "选项，用逗号分隔",
+      "ol.fieldDel": "从整本书中移除字段 {name}",
+      "ol.fieldDeleted": "已移除字段：{name}",
+      "ol.fieldFor": "{name} 的{field}",
+      "ol.fieldUnset": "未设置",
+      "ol.fieldFilled": "已填写：{n}"
+    }
+  },
+  "html": {
+    "const": "OL_FIELD_STRINGS",
+    "frame": null,
+    "object": {
+      "indent": "\n        ",
+      "lines": [
+        ["en"],
+        ["es"],
+        ["fr"],
+        ["de"],
+        ["it"],
+        ["pt"],
+        ["nl"],
+        ["pl"],
+        ["ru"],
+        ["tr"],
+        ["ar"],
+        ["ja"],
+        ["zh-Hans"]
+      ],
+      "child": {
+        "en": {
+          "inline": true,
+          "lines": [
+            ["ol.fieldsManage", "ol.fieldsNone", "ol.fieldName", "ol.fieldNamePh", "ol.fieldKind", "ol.fieldType.text", "ol.fieldType.check", "ol.fieldType.list", "ol.fieldType.date", "ol.fieldAdd", "ol.fieldAdded", "ol.fieldRename", "ol.fieldOptions", "ol.fieldOptionsPh", "ol.fieldDel", "ol.fieldDeleted", "ol.fieldFor", "ol.fieldUnset", "ol.fieldFilled"]
+          ],
+          "tail": " "
+        },
+        "es": {
+          "inline": true,
+          "lines": [
+            ["ol.fieldsManage", "ol.fieldsNone", "ol.fieldName", "ol.fieldNamePh", "ol.fieldKind", "ol.fieldType.text", "ol.fieldType.check", "ol.fieldType.list", "ol.fieldType.date", "ol.fieldAdd", "ol.fieldAdded", "ol.fieldRename", "ol.fieldOptions", "ol.fieldOptionsPh", "ol.fieldDel", "ol.fieldDeleted", "ol.fieldFor", "ol.fieldUnset", "ol.fieldFilled"]
+          ],
+          "tail": " "
+        },
+        "fr": {
+          "inline": true,
+          "lines": [
+            ["ol.fieldsManage", "ol.fieldsNone", "ol.fieldName", "ol.fieldNamePh", "ol.fieldKind", "ol.fieldType.text", "ol.fieldType.check", "ol.fieldType.list", "ol.fieldType.date", "ol.fieldAdd", "ol.fieldAdded", "ol.fieldRename", "ol.fieldOptions", "ol.fieldOptionsPh", "ol.fieldDel", "ol.fieldDeleted", "ol.fieldFor", "ol.fieldUnset", "ol.fieldFilled"]
+          ],
+          "tail": " "
+        },
+        "de": {
+          "inline": true,
+          "lines": [
+            ["ol.fieldsManage", "ol.fieldsNone", "ol.fieldName", "ol.fieldNamePh", "ol.fieldKind", "ol.fieldType.text", "ol.fieldType.check", "ol.fieldType.list", "ol.fieldType.date", "ol.fieldAdd", "ol.fieldAdded", "ol.fieldRename", "ol.fieldOptions", "ol.fieldOptionsPh", "ol.fieldDel", "ol.fieldDeleted", "ol.fieldFor", "ol.fieldUnset", "ol.fieldFilled"]
+          ],
+          "tail": " "
+        },
+        "it": {
+          "inline": true,
+          "lines": [
+            ["ol.fieldsManage", "ol.fieldsNone", "ol.fieldName", "ol.fieldNamePh", "ol.fieldKind", "ol.fieldType.text", "ol.fieldType.check", "ol.fieldType.list", "ol.fieldType.date", "ol.fieldAdd", "ol.fieldAdded", "ol.fieldRename", "ol.fieldOptions", "ol.fieldOptionsPh", "ol.fieldDel", "ol.fieldDeleted", "ol.fieldFor", "ol.fieldUnset", "ol.fieldFilled"]
+          ],
+          "tail": " "
+        },
+        "pt": {
+          "inline": true,
+          "lines": [
+            ["ol.fieldsManage", "ol.fieldsNone", "ol.fieldName", "ol.fieldNamePh", "ol.fieldKind", "ol.fieldType.text", "ol.fieldType.check", "ol.fieldType.list", "ol.fieldType.date", "ol.fieldAdd", "ol.fieldAdded", "ol.fieldRename", "ol.fieldOptions", "ol.fieldOptionsPh", "ol.fieldDel", "ol.fieldDeleted", "ol.fieldFor", "ol.fieldUnset", "ol.fieldFilled"]
+          ],
+          "tail": " "
+        },
+        "nl": {
+          "inline": true,
+          "lines": [
+            ["ol.fieldsManage", "ol.fieldsNone", "ol.fieldName", "ol.fieldNamePh", "ol.fieldKind", "ol.fieldType.text", "ol.fieldType.check", "ol.fieldType.list", "ol.fieldType.date", "ol.fieldAdd", "ol.fieldAdded", "ol.fieldRename", "ol.fieldOptions", "ol.fieldOptionsPh", "ol.fieldDel", "ol.fieldDeleted", "ol.fieldFor", "ol.fieldUnset", "ol.fieldFilled"]
+          ],
+          "tail": " "
+        },
+        "pl": {
+          "inline": true,
+          "lines": [
+            ["ol.fieldsManage", "ol.fieldsNone", "ol.fieldName", "ol.fieldNamePh", "ol.fieldKind", "ol.fieldType.text", "ol.fieldType.check", "ol.fieldType.list", "ol.fieldType.date", "ol.fieldAdd", "ol.fieldAdded", "ol.fieldRename", "ol.fieldOptions", "ol.fieldOptionsPh", "ol.fieldDel", "ol.fieldDeleted", "ol.fieldFor", "ol.fieldUnset", "ol.fieldFilled"]
+          ],
+          "tail": " "
+        },
+        "ru": {
+          "inline": true,
+          "lines": [
+            ["ol.fieldsManage", "ol.fieldsNone", "ol.fieldName", "ol.fieldNamePh", "ol.fieldKind", "ol.fieldType.text", "ol.fieldType.check", "ol.fieldType.list", "ol.fieldType.date", "ol.fieldAdd", "ol.fieldAdded", "ol.fieldRename", "ol.fieldOptions", "ol.fieldOptionsPh", "ol.fieldDel", "ol.fieldDeleted", "ol.fieldFor", "ol.fieldUnset", "ol.fieldFilled"]
+          ],
+          "tail": " "
+        },
+        "tr": {
+          "inline": true,
+          "lines": [
+            ["ol.fieldsManage", "ol.fieldsNone", "ol.fieldName", "ol.fieldNamePh", "ol.fieldKind", "ol.fieldType.text", "ol.fieldType.check", "ol.fieldType.list", "ol.fieldType.date", "ol.fieldAdd", "ol.fieldAdded", "ol.fieldRename", "ol.fieldOptions", "ol.fieldOptionsPh", "ol.fieldDel", "ol.fieldDeleted", "ol.fieldFor", "ol.fieldUnset", "ol.fieldFilled"]
+          ],
+          "tail": " "
+        },
+        "ar": {
+          "inline": true,
+          "lines": [
+            ["ol.fieldsManage", "ol.fieldsNone", "ol.fieldName", "ol.fieldNamePh", "ol.fieldKind", "ol.fieldType.text", "ol.fieldType.check", "ol.fieldType.list", "ol.fieldType.date", "ol.fieldAdd", "ol.fieldAdded", "ol.fieldRename", "ol.fieldOptions", "ol.fieldOptionsPh", "ol.fieldDel", "ol.fieldDeleted", "ol.fieldFor", "ol.fieldUnset", "ol.fieldFilled"]
+          ],
+          "tail": " "
+        },
+        "ja": {
+          "inline": true,
+          "lines": [
+            ["ol.fieldsManage", "ol.fieldsNone", "ol.fieldName", "ol.fieldNamePh", "ol.fieldKind", "ol.fieldType.text", "ol.fieldType.check", "ol.fieldType.list", "ol.fieldType.date", "ol.fieldAdd", "ol.fieldAdded", "ol.fieldRename", "ol.fieldOptions", "ol.fieldOptionsPh", "ol.fieldDel", "ol.fieldDeleted", "ol.fieldFor", "ol.fieldUnset", "ol.fieldFilled"]
+          ],
+          "tail": " "
+        },
+        "zh-Hans": {
+          "inline": true,
+          "lines": [
+            ["ol.fieldsManage", "ol.fieldsNone", "ol.fieldName", "ol.fieldNamePh", "ol.fieldKind", "ol.fieldType.text", "ol.fieldType.check", "ol.fieldType.list", "ol.fieldType.date", "ol.fieldAdd", "ol.fieldAdded", "ol.fieldRename", "ol.fieldOptions", "ol.fieldOptionsPh", "ol.fieldDel", "ol.fieldDeleted", "ol.fieldFor", "ol.fieldUnset", "ol.fieldFilled"]
+          ],
+          "tail": " "
+        }
+      },
+      "tail": "\n      "
+    }
+  }
+}

@@ -1,0 +1,378 @@
+{
+  "language": "es",
+  "script": "latin",
+  "given": {
+    "f": [
+      {
+        "display": "Valeria",
+        "transliteration": null,
+        "meaning": "fuerte y sana"
+      },
+      {
+        "display": "Paloma",
+        "transliteration": null,
+        "meaning": "paloma de paz"
+      },
+      {
+        "display": "Inés",
+        "transliteration": null,
+        "meaning": "pura y serena"
+      },
+      {
+        "display": "Lucía",
+        "transliteration": null,
+        "meaning": "luz del alba"
+      },
+      {
+        "display": "Marisol",
+        "transliteration": null,
+        "meaning": "mar y sol"
+      },
+      {
+        "display": "Jimena",
+        "transliteration": null,
+        "meaning": "la que escucha"
+      }
+    ],
+    "m": [
+      {
+        "display": "Mateo",
+        "transliteration": null,
+        "meaning": "don valioso"
+      },
+      {
+        "display": "Esteban",
+        "transliteration": null,
+        "meaning": "coronado de laurel"
+      },
+      {
+        "display": "Tomás",
+        "transliteration": null,
+        "meaning": "gemelo leal"
+      },
+      {
+        "display": "Rodrigo",
+        "transliteration": null,
+        "meaning": "fama gloriosa"
+      },
+      {
+        "display": "Alonso",
+        "transliteration": null,
+        "meaning": "dispuesto y noble"
+      },
+      {
+        "display": "Camilo",
+        "transliteration": null,
+        "meaning": "mensajero atento"
+      }
+    ],
+    "n": [
+      {
+        "display": "Cruz",
+        "transliteration": null,
+        "meaning": "cruce de caminos"
+      },
+      {
+        "display": "Ariel",
+        "transliteration": null,
+        "meaning": "león sereno"
+      },
+      {
+        "display": "Guadalupe",
+        "transliteration": null,
+        "meaning": "río de piedras"
+      },
+      {
+        "display": "Noa",
+        "transliteration": null,
+        "meaning": "descanso y calma"
+      },
+      {
+        "display": "Gael",
+        "transliteration": null,
+        "meaning": "espíritu generoso"
+      },
+      {
+        "display": "Reyes",
+        "transliteration": null,
+        "meaning": "guía y consejo"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Salazar",
+      "transliteration": null,
+      "meaning": "casa vieja"
+    },
+    {
+      "display": "Mendoza",
+      "transliteration": null,
+      "meaning": "montaña fría"
+    },
+    {
+      "display": "Villarreal",
+      "transliteration": null,
+      "meaning": "villa del camino"
+    },
+    {
+      "display": "Peñalosa",
+      "transliteration": null,
+      "meaning": "peña de losas"
+    },
+    {
+      "display": "Castellanos",
+      "transliteration": null,
+      "meaning": "de tierra de castillos"
+    },
+    {
+      "display": "Navarro",
+      "transliteration": null,
+      "meaning": "llanura entre montes"
+    }
+  ],
+  "places": [
+    {
+      "display": "Valverde",
+      "transliteration": null,
+      "meaning": "valle verde"
+    },
+    {
+      "display": "Puerto Claro",
+      "transliteration": null,
+      "meaning": "puerto de aguas limpias"
+    },
+    {
+      "display": "Sierra Honda",
+      "transliteration": null,
+      "meaning": "sierra profunda"
+    },
+    {
+      "display": "Villar del Alba",
+      "transliteration": null,
+      "meaning": "aldea del amanecer"
+    },
+    {
+      "display": "Río Seco",
+      "transliteration": null,
+      "meaning": "cauce árido"
+    },
+    {
+      "display": "Montealegre",
+      "transliteration": null,
+      "meaning": "monte luminoso"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Toda carta llega tarde para quien ya aprendió a esperar en silencio.",
+      "attributedTo": "Estela Salazar, Cuadernos del Puerto"
+    },
+    {
+      "text": "El viento del sur borra las huellas, nunca las deudas.",
+      "attributedTo": "Fermín Peñalosa, Crónicas de Sierra Honda"
+    },
+    {
+      "text": "Quien mide el mar con una cuerda acaba creyendo en la orilla.",
+      "attributedTo": "Consuelo Mendoza, Diario de Aduanas"
+    },
+    {
+      "text": "Ningún reloj marca la hora exacta en que cambia una promesa.",
+      "attributedTo": "Bautista Navarro, Cartas de Invierno"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Oficina",
+            "value": "Capitanía del Puerto, {place}"
+          },
+          {
+            "label": "Referencia",
+            "value": "{ref}"
+          },
+          {
+            "label": "Fecha",
+            "value": "{date}"
+          },
+          {
+            "label": "De",
+            "value": "{person}"
+          },
+          {
+            "label": "Asunto",
+            "value": "Despacho de aduana y manifiesto"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Oficina",
+            "value": "Archivo de Caminos y Correos, {place}"
+          },
+          {
+            "label": "Referencia",
+            "value": "{ref}"
+          },
+          {
+            "label": "Fecha",
+            "value": "{date}"
+          },
+          {
+            "label": "De",
+            "value": "{person}"
+          },
+          {
+            "label": "Asunto",
+            "value": "Registro de correspondencia oficial"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Estación",
+            "value": "{place}"
+          },
+          {
+            "label": "Fecha",
+            "value": "{date}"
+          },
+          {
+            "label": "Para",
+            "value": "{person}"
+          },
+          {
+            "label": "Despacho",
+            "value": "BARCO RETRASADO POR NIEBLA STOP ESPERAR EN MUELLE NORTE STOP"
+          },
+          {
+            "label": "Referencia",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Estación",
+            "value": "{place}"
+          },
+          {
+            "label": "Fecha",
+            "value": "{date}"
+          },
+          {
+            "label": "Para",
+            "value": "{person}"
+          },
+          {
+            "label": "Despacho",
+            "value": "DOCUMENTOS RECIBIDOS SIN NOVEDAD STOP CONFIRMAR SALIDA STOP"
+          },
+          {
+            "label": "Referencia",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Guía N.º",
+            "value": "{ref}"
+          },
+          {
+            "label": "Origen",
+            "value": "{place}"
+          },
+          {
+            "label": "Destinatario",
+            "value": "{person}"
+          },
+          {
+            "label": "Carga",
+            "value": "Diez cajas de papel de hilo y tinta ferrogálica"
+          },
+          {
+            "label": "Fecha",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Guía N.º",
+            "value": "{ref}"
+          },
+          {
+            "label": "Origen",
+            "value": "{place}"
+          },
+          {
+            "label": "Destinatario",
+            "value": "{person}"
+          },
+          {
+            "label": "Carga",
+            "value": "Ocho fardos de lino y cuerdas marinas"
+          },
+          {
+            "label": "Fecha",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Autoridad",
+            "value": "Aduana Marítima — {place}"
+          },
+          {
+            "label": "Fecha",
+            "value": "{date}"
+          },
+          {
+            "label": "Oficial",
+            "value": "{person}"
+          },
+          {
+            "label": "Referencia",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Autoridad",
+            "value": "Registro Civil — {place}"
+          },
+          {
+            "label": "Fecha",
+            "value": "{date}"
+          },
+          {
+            "label": "Oficial",
+            "value": "{person}"
+          },
+          {
+            "label": "Referencia",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

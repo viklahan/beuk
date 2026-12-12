@@ -228,6 +228,13 @@
 	handle /school* {
 		reverse_proxy app:3000
 	}
+	# The Beuk Blog (src/routes/blog.ts): /blog, each article and its
+	# picture, server-rendered by the app. Matched exactly, so /blogs or
+	# /blogroll stays the static mount's (and its "page not found").
+	@blog path /blog /blog/*
+	handle @blog {
+		reverse_proxy app:3000
+	}
 
 	# M4 warmth pages → Node app (their support block and tip-jar slots
 	# depend on server config: SUPPORT_EMAIL / KOFI_URL). The app reads

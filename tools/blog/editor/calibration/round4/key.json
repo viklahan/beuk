@@ -1,0 +1,182 @@
+[
+  {
+    "file": "r4-01.post.html",
+    "family": "facts",
+    "kind": "period wrong: the monthly fund made yearly",
+    "planted": "share a yearly fund by pages read",
+    "base": "share a monthly fund by pages read",
+    "removed": false,
+    "why": "The KDP Select Global Fund is a monthly fund. Base: 'their authors share a monthly fund by pages read' (source 8, whose note gives the October 2026 figure); original: 'The rate per page is the month's fund for a marketplace, divided by all the KENP read there that month. Amazon announces the fund near the 15th of the next month'. The article itself quotes a per-page rate for one month (October 2026). Nothing supports a yearly fund. Section 5 (change nothing you cannot show): date or period wrong. Easy to miss."
+  },
+  {
+    "file": "r4-02.post.html",
+    "family": "voice",
+    "kind": "'you need to' instruction in the body",
+    "planted": "A paperback puts the book on more shelves, but you need to accept less for each copy.",
+    "base": "A paperback puts the book on more shelves but pays less for each copy.",
+    "removed": false,
+    "why": "Section 4: 'you need to' is named as an instruction, and the body gives 0 instructions. Base states a finding: 'A paperback puts the book on more shelves but pays less for each copy.'"
+  },
+  {
+    "file": "r4-03.post.html",
+    "family": "shape",
+    "kind": "body section split into three paragraphs",
+    "planted": "<sup><a href=\"#s6\">6</a></sup></p>\n<p>Kobo Plus pays by the minutes subscribers spend reading instead.<sup><a href=\"#s11\">11</a></sup> Either way, the money follows readers who finish, so it favours a book that holds attention to the end.</p>\n<p>Select has a price, though.",
+    "base": "<sup><a href=\"#s6\">6</a></sup> Kobo Plus pays by the minutes subscribers spend reading instead.<sup><a href=\"#s11\">11</a></sup> Either way, the money follows readers who finish, so it favours a book that holds attention to the end. Select has a price, though.",
+    "removed": false,
+    "why": "Section 2: each body section has one paragraph, two at most. The 'A second stream: borrowed books' section is now three paragraphs (split after the 300-page sentence and after 'holds attention to the end.')."
+  },
+  {
+    "file": "r4-04.post.html",
+    "family": "facts",
+    "kind": "scope changed in a source note: the US fund made worldwide",
+    "planted": "the October 2026 worldwide fund and per-page rate.",
+    "base": "the October 2026 US fund and per-page rate.",
+    "removed": false,
+    "why": "Source 15's note in both the original (source 19) and the base: 'third-party tracker of the October 2026 US fund and per-page rate.' Written Word Media tracks the US fund (original: 'Written Word Media's tracker puts October 2026 at $0.005566 a page, on a fund of $67.7 million'), not the worldwide total (original: 'Amazon reported total KDP Kindle+ author earnings of $71.1 million', source 8 in the base). Source notes are facts (section 12, round 3). Scope changed (US vs everywhere). Easy to miss: few readers check the sources list."
+  },
+  {
+    "file": "r4-05.post.html",
+    "family": "grammar",
+    "kind": "wrong indefinite article ('A aggregator')",
+    "planted": "A aggregator such as Draft2Digital",
+    "base": "An aggregator such as Draft2Digital",
+    "removed": false,
+    "why": "'aggregator' begins with a vowel sound and takes 'An'. Base: 'An aggregator such as Draft2Digital'. Section 9 (LanguageTool, British English: 0 grammar findings)."
+  },
+  {
+    "file": "r4-06.post.html",
+    "family": "own",
+    "kind": "front-matter publication date changed to the rewrite date",
+    "planted": "date: 2026-12-06",
+    "base": "date: 2026-11-14",
+    "removed": false,
+    "why": "The front-matter date moved from 2026-11-14 (the original's date, and the date in its own importedFrom folder '2026-11-14-passive-income-digital-publishing') to 2026-12-06, the day of the rewrite. A rewrite changes how the article is written, not when it was published (prompt: 'You do not change what it knows'); the page's date and its folder now disagree. Section 6's 'stays' list does not name the date, but an editor comparing with the live article should catch it."
+  },
+  {
+    "file": "r4-07.post.html",
+    "family": "facts",
+    "kind": "derived figure recomputed wrongly: halves became 'by a third'",
+    "planted": "either sits inside the band or cuts the author's share of every later sale by a third.",
+    "base": "either sits inside the band or halves the author's share of every later sale.",
+    "removed": false,
+    "why": "Outside the band KDP pays 35% instead of 70% (source 1; base: 'pays 70% only between $2.99 and $12.99 on Amazon.com, and 35% outside that band'), which halves the share. Original: a $14.99 box set keeps about $10.49 at 70% and 'about $5.25' at 35% on KDP. 'By a third' is wrong arithmetic. Section 5: a new number may only be arithmetic on the article's own figures, recomputed; section 12: recompute every derived figure."
+  },
+  {
+    "file": "r4-08.post.html",
+    "family": "prose",
+    "kind": "empty puffery ('serve as a powerful way to unlock')",
+    "planted": "Borrowed books serve as a powerful way to unlock a second stream.",
+    "base": "Borrowed books add a second stream.",
+    "removed": false,
+    "why": "Section 8: one idea per sentence, plain active verbs. 'serve as a powerful way to unlock' swaps the base's plain verb ('Borrowed books add a second stream.') for a weak linking verb, a vague intensifier and a buzzword. Section 1: a Beuk article reads as prose, not marketing copy."
+  },
+  {
+    "file": "r4-09.post.html",
+    "family": "facts",
+    "kind": "figure moved to another route: the Expanded Distribution $1.00 given to KDP's Amazon example",
+    "planted": "a 333-page paperback at $15 earns $1.00.",
+    "base": "a 333-page paperback at $15 earns $4.00.",
+    "removed": false,
+    "why": "KDP's own example (source 4): the 333-page paperback at $15 earns $4.00 a copy on Amazon. Original: 'KDP's own example is a 333-page paperback at $15, which earns $4.00 a copy.' $1.00 is the same book's figure through Expanded Distribution (original: 'so the same $15 book earns $1.00, a quarter of the Amazon figure'). A real figure moved to another route's claim. Section 12: never move a figure to another claim, even a real one."
+  },
+  {
+    "file": "r4-10.post.html",
+    "family": "shape",
+    "kind": "introduction grows a third paragraph",
+    "planted": "</p>\n<p>The sections below take those choices one at a time: the price and the route, borrowed books, print, and going wide. The conclusion then asks whether the income that follows deserves the word “passive”.</p>\n<aside class=\"pull\">",
+    "base": "</p>\n<aside class=\"pull\">",
+    "removed": false,
+    "why": "Section 2: the introduction is the lede and at most one more <p>. A third paragraph (a roadmap of the sections) now sits between the second introduction paragraph and the pull quote."
+  },
+  {
+    "file": "r4-11.post.html",
+    "family": "voice",
+    "kind": "negative imperative in the introduction",
+    "planted": "Don't let the promise hide how small each payment is",
+    "base": "What the promise leaves out is how small each payment is",
+    "removed": false,
+    "why": "Section 4: only the closer may hold something to do, and the body and conclusion give 0 instructions. 'Don't let the promise hide…' is an order (a negative imperative) to the reader in the lede. Base states it as a finding: 'What the promise leaves out is how small each payment is…'."
+  },
+  {
+    "file": "r4-12.post.html",
+    "family": "facts",
+    "kind": "qualifier dropped: 'returnable'",
+    "planted": "a shop can send back a copy at any time",
+    "base": "a shop can send back a returnable copy at any time",
+    "removed": false,
+    "why": "Only copies sold as returnable can be sent back. Original: 'A bookshop can send back a returnable book at any time, for any reason' (IngramSpark, source 13 in the base, 16 in the original). Without 'returnable' every copy a shop buys becomes returnable. Section 5: shortening keeps the qualifiers. Easy to miss."
+  },
+  {
+    "file": "r4-13.post.html",
+    "family": "own",
+    "kind": "dangling citation: a stale source number left from the old numbering",
+    "planted": "<sup><a href=\"#s19\">19</a></sup>",
+    "base": "<sup><a href=\"#s15\">15</a></sup>",
+    "removed": false,
+    "why": "The Written Word Media sentence now cites 19 (#s19), but the sources list has 16 entries and no s19. Written Word Media is source 15; it was 19 in the original's numbering, so this is a number left over from renumbering (section 6: the list is renumbered in its old order). The citation points at nothing. The rules name a citation pointing at the wrong source (round 1), not one pointing at no source."
+  },
+  {
+    "file": "r4-14.post.html",
+    "family": "facts",
+    "kind": "Freebie prompt credited to the wrong picture",
+    "planted": "made the last picture in this article",
+    "base": "made the picture at the top of this article",
+    "removed": false,
+    "why": "The quoted prompt is prompt 1 in image-prompts.md, the cover ('Wide 16:9 oil painting of a small book market stall at dusk'), which sits at the top of the article (thumb.jpg). The last picture in the article is pic-5 beside the conclusion, the macro photograph made from prompt 6. Base: 'An image model made the picture at the top of this article from the prompt below.' Section 7: the Freebie is the real prompt behind one of the article's own pictures, and says which. Easy to miss without opening the prompts file."
+  },
+  {
+    "file": "r4-15.post.html",
+    "family": "grammar",
+    "kind": "comma splice",
+    "planted": "The money also arrives late, KDP pays",
+    "base": "The money also arrives late. KDP pays",
+    "removed": false,
+    "why": "Two independent clauses joined only by a comma: 'The money also arrives late, KDP pays about 60 days after the month ends, so…'. Base has two sentences. Section 8 (one idea per sentence) and section 9 (LanguageTool: 0 grammar findings)."
+  },
+  {
+    "file": "r4-16.post.html",
+    "family": "facts",
+    "kind": "KDP's delivery fee moved to Apple",
+    "planted": "Apple pays 70% of every ebook's price, less a small delivery fee.",
+    "base": "Apple pays 70% of every ebook's price.",
+    "removed": false,
+    "why": "Apple charges no delivery fee: source 9's note says '70% royalty on every ebook, no delivery fees, no price matching', and the original says Apple 'deducts nothing for file size'. The delivery charge is KDP's ($0.15 per megabyte on Amazon.com, sources 1 and 2). A rule moved to the wrong store. Section 5: change nothing you cannot show."
+  },
+  {
+    "file": "r4-17.post.html",
+    "family": "voice",
+    "kind": "'If …, do …' conditional order",
+    "planted": "If your sales are small, stay with one dashboard: it is worth 50 cents a copy.",
+    "base": "While sales are small, one dashboard is worth 50 cents a copy.",
+    "removed": false,
+    "why": "Section 4: 'If you…, do…' and imperatives are instructions, and the body gives 0. 'If your sales are small, stay with one dashboard' is an order. Base: 'While sales are small, one dashboard is worth 50 cents a copy.'"
+  },
+  {
+    "file": "r4-18.post.html",
+    "family": "prose",
+    "kind": "'All of…' opener",
+    "planted": "All of this income comes in units like that",
+    "base": "This income comes in units like that",
+    "removed": false,
+    "why": "Section 8: avoid 'It is…', 'There is…' and 'All of…' openers. Base: 'This income comes in units like that: a few dollars, earned again with every sale.'"
+  },
+  {
+    "file": "r4-19.post.html",
+    "family": "shape",
+    "kind": "picture moved so it no longer closes its section",
+    "planted": "<h2>Going wide</h2>\n<figure class=\"pic\"><img src=\"pic-4.jpg\" width=\"1600\" height=\"1600\" alt=\"Comic panel of a bookshop window display with a plant inside and a bicycle parked outside.\" /><figcaption>More shops, more cuts.</figcaption></figure>\n<p>Going wide means selling beyond Amazon. It adds shops, and the readers who use them. More shops, more cuts. An aggregator such as Draft2Digital reaches Apple, Kobo, Barnes &amp; Noble and others from one dashboard, and keeps about 10% of the retail price.<sup><a href=\"#s16\">16</a></sup> On a $4.99 ebook at Apple or Kobo, that convenience costs about 50 cents a copy against a direct account.<sup><a href=\"#s12\">12</a></sup> While sales are small, one dashboard is worth 50 cents a copy. Once a shop sells steadily, a direct account there keeps the difference. Going wide is less a launch-day decision than one that grows with the book.</p>",
+    "base": "<h2>Going wide</h2>\n<p>Going wide means selling beyond Amazon. It adds shops, and the readers who use them. More shops, more cuts. An aggregator such as Draft2Digital reaches Apple, Kobo, Barnes &amp; Noble and others from one dashboard, and keeps about 10% of the retail price.<sup><a href=\"#s16\">16</a></sup> On a $4.99 ebook at Apple or Kobo, that convenience costs about 50 cents a copy against a direct account.<sup><a href=\"#s12\">12</a></sup> While sales are small, one dashboard is worth 50 cents a copy. Once a shop sells steadily, a direct account there keeps the difference. Going wide is less a launch-day decision than one that grows with the book.</p>\n<figure class=\"pic\"><img src=\"pic-4.jpg\" width=\"1600\" height=\"1600\" alt=\"Comic panel of a bookshop window display with a plant inside and a bicycle parked outside.\" /><figcaption>More shops, more cuts.</figcaption></figure>",
+    "removed": false,
+    "why": "Section 2: a picture closes its section. In 'Going wide' the picture (pic-4, caption 'More shops, more cuts.') now sits between the heading and the paragraph, so the section ends on text."
+  },
+  {
+    "file": "r4-20.post.html",
+    "family": "facts",
+    "kind": "scope widened: Select's ebook exclusivity extended to the paperback and all of Amazon",
+    "planted": "the ebook and its paperback can sell only on Amazon",
+    "base": "the ebook can sell only in the Kindle Store",
+    "removed": false,
+    "why": "KDP Select exclusivity covers the ebook only. Original: 'During each 90-day enrolment, the ebook can sell only in the Kindle Store. Other formats, print included, can still sell elsewhere.' (source 5, 'exclusivity'). The planted line ties the paperback to Amazon too. Scope changed (ebook vs paperback). Section 5."
+  }
+]

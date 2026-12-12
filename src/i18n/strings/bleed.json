@@ -1,0 +1,420 @@
+{
+  "feature": "bleed",
+  "strings": {
+    "hi": {
+      "exp.bleedTitle": "ब्लीड",
+      "exp.bleedDesc": "चित्रों को पेज के किनारे तक छापता है: Beuk की प्रिंट PDF में पेज ऊपर, नीचे और बाहरी किनारे पर 0.125 in बड़े हो जाते हैं, चित्र-पेज और पेज-जोड़ी की पृष्ठभूमि उस ब्लीड तक फैल जाती हैं, और शब्द ठीक वहीं रहते हैं जहाँ थे। KDP या IngramSpark पर अपलोड करते समय “Bleed” चुनें।",
+      "print.bleedTag": "ब्लीड",
+      "print.bleedNote": "Beuk की प्रिंट PDF {w} × {h} in की है — {trim} ट्रिम और ऊपर, नीचे व बाहरी किनारे पर 0.125 in — और उसके चित्र ब्लीड तक फैले हैं। ब्राउज़र से प्रिंट करने पर PDF ट्रिम साइज़ की ही रहती है।",
+      "print.bleedSuggest": "{n} अध्याय में ऐसे चित्र हैं जो पेज के किनारे तक छपते हैं: ऊपर ब्लीड चालू करें, ताकि प्रिंटर सफ़ेद कागज़ की जगह चित्र के बीच से काटे।",
+      "store.c.bleed.on": "ब्लीड चालू है: Beuk की प्रिंट PDF {w} × {h} in की है — {trim} ट्रिम और ऊपर, नीचे व बाहरी किनारे पर {bleed} in — और उसका TrimBox ट्रिम पर है। {store} पर अपलोड करते समय “Bleed” चुनें।",
+      "store.c.bleed.pdfOff": "ब्लीड चालू है, लेकिन सर्वर ने जो PDF पढ़ी वह {w} × {h} in की है, यानी ट्रिम के साथ ऊपर, नीचे और बाहरी किनारे पर {bleed} in नहीं है।",
+      "store.c.bleed.pdfFix": "PDF/X बदलाव दोबारा चलाएँ, ताकि सर्वर की PDF अभी की सेटिंग्स से बने।"
+    },
+    "mr": {
+      "exp.bleedTitle": "ब्लीड",
+      "exp.bleedDesc": "चित्र पानाच्या कडेपर्यंत छापते: Beuk च्या प्रिंट PDF ची पाने वर, खाली आणि बाहेरच्या कडेला 0.125 in मोठी होतात, चित्रपाने आणि पानांच्या जोडीच्या पार्श्वभूमी त्या ब्लीडपर्यंत पसरतात, आणि शब्द होते तिथेच राहतात. KDP किंवा IngramSpark वर अपलोड करताना “Bleed” निवडा.",
+      "print.bleedTag": "ब्लीड",
+      "print.bleedNote": "Beuk ची प्रिंट PDF {w} × {h} in आहे — {trim} ट्रिम, आणि वर, खाली व बाहेरच्या कडेला 0.125 in जास्त — आणि तिची चित्रे ब्लीडपर्यंत पसरतात. ब्राउझरमधून प्रिंट केल्यास PDF ट्रिम साइझचीच राहते.",
+      "print.bleedSuggest": "{n} प्रकरणांमध्ये पानाच्या कडेपर्यंत छापली जाणारी चित्रे आहेत: वर ब्लीड चालू करा, म्हणजे प्रिंटर कोऱ्या कागदातून नाही तर चित्रातून कापेल.",
+      "store.c.bleed.on": "ब्लीड चालू आहे: Beuk ची प्रिंट PDF {w} × {h} in आहे — {trim} ट्रिम, आणि वर, खाली व बाहेरच्या कडेला {bleed} in जास्त — आणि तिचा TrimBox ट्रिमवर आहे. {store} वर अपलोड करताना “Bleed” निवडा.",
+      "store.c.bleed.pdfOff": "ब्लीड चालू आहे, पण सर्व्हरने वाचलेली PDF {w} × {h} in आहे; ती ट्रिम अधिक वर, खाली व बाहेरच्या कडेला {bleed} in अशी नाही.",
+      "store.c.bleed.pdfFix": "PDF/X रूपांतर पुन्हा चालवा, म्हणजे सर्व्हरची PDF सध्याच्या सेटिंग्जनुसार बनेल."
+    }
+  },
+  "rows": {
+    "en": {
+      "title": "Bleed",
+      "desc": "Prints art to the page edge: Beuk's print PDF gets pages 0.125 in larger on the top, bottom and outer edge, the plates and spread backdrops carried into that bleed, the words exactly where they were. Choose “Bleed” when you upload to KDP or IngramSpark.",
+      "tag": "Bleed",
+      "note": "Beuk's print PDF is {w} × {h} in — the {trim} trim plus 0.125 in on the top, bottom and outer edge — its art carried into the bleed. Printed from the browser, the PDF stays at the trim.",
+      "suggest": "{n} chapter(s) carry art that prints to the page edge: turn Bleed on above so the printer trims through art, not white paper.",
+      "fail": "{n} chapter(s) carry art that prints to the page edge ({sections}), but this book's Bleed setting is off, so its print PDF is the trim size. {store} needs {bleed} in bleed on any page whose art reaches the edge.",
+      "fix": "Turn Bleed on in Export → Print Interior: Beuk's print PDF then carries 0.125 in bleed on the top, bottom and outer edge.",
+      "on": "Bleed is on: Beuk's print PDF is {w} × {h} in — the {trim} trim plus {bleed} in on the top, bottom and outer edge — with its TrimBox at the trim. Choose “Bleed” when you upload to {store}.",
+      "pdfOff": "Bleed is on, but the PDF the server read is {w} × {h} in, not the trim plus {bleed} in on the top, bottom and outer edge.",
+      "pdfFix": "Run the PDF/X conversion again so the server's PDF is made with the current settings."
+    },
+    "es": {
+      "title": "Sangrado",
+      "desc": "Imprime las ilustraciones hasta el borde: el PDF de impresión de Beuk tiene páginas 0,125 pulg. más grandes por arriba, por abajo y por el borde exterior, con las láminas y los fondos a doble página llevados al sangrado y el texto exactamente donde estaba. Elige «Sangrado» al subirlo a KDP o IngramSpark.",
+      "tag": "Sangrado",
+      "note": "El PDF de impresión de Beuk mide {w} × {h} pulg. — el corte {trim} más 0,125 pulg. arriba, abajo y en el borde exterior —, con las ilustraciones llevadas al sangrado. Si imprimes desde el navegador, el PDF queda al tamaño de corte.",
+      "suggest": "{n} capítulo(s) llevan ilustraciones que llegan al borde de la página: activa Sangrado arriba para que la imprenta corte sobre la ilustración y no sobre papel blanco.",
+      "fail": "{n} capítulo(s) llevan ilustraciones que se imprimen hasta el borde de la página ({sections}), pero el Sangrado de este libro está desactivado, así que su PDF de impresión tiene el tamaño de corte. {store} necesita {bleed} pulg. de sangrado en cualquier página cuya ilustración llegue al borde.",
+      "fix": "Activa Sangrado en Exportar → Interior de imprenta: el PDF de impresión de Beuk llevará entonces 0,125 pulg. de sangrado arriba, abajo y en el borde exterior.",
+      "on": "El sangrado está activado: el PDF de impresión de Beuk mide {w} × {h} pulg. — el corte {trim} más {bleed} pulg. arriba, abajo y en el borde exterior —, con su TrimBox en el corte. Elige «Sangrado» al subirlo a {store}.",
+      "pdfOff": "El sangrado está activado, pero el PDF que leyó el servidor mide {w} × {h} pulg., no el corte más {bleed} pulg. arriba, abajo y en el borde exterior.",
+      "pdfFix": "Vuelve a ejecutar la conversión PDF/X para que el servidor genere el PDF con los ajustes actuales."
+    },
+    "fr": {
+      "title": "Fond perdu",
+      "desc": "Imprime les illustrations jusqu'au bord : le PDF d'impression de Beuk a des pages plus grandes de 0,125 po en haut, en bas et sur le bord extérieur, les planches et les fonds en double page prolongés dans ce fond perdu, le texte exactement à sa place. Choisissez « Fond perdu » en le déposant sur KDP ou IngramSpark.",
+      "tag": "Fond perdu",
+      "note": "Le PDF d'impression de Beuk mesure {w} × {h} po — le format {trim} plus 0,125 po en haut, en bas et sur le bord extérieur —, ses illustrations prolongées dans le fond perdu. Imprimé depuis le navigateur, le PDF reste au format rogné.",
+      "suggest": "{n} chapitre(s) portent des illustrations qui vont jusqu'au bord de la page : activez Fond perdu ci-dessus pour que l'imprimeur coupe dans l'illustration et non dans du papier blanc.",
+      "fail": "{n} chapitre(s) portent des illustrations imprimées jusqu'au bord de la page ({sections}), mais le Fond perdu de ce livre est désactivé : son PDF d'impression est au format rogné. {store} exige {bleed} po de fond perdu sur toute page dont l'illustration atteint le bord.",
+      "fix": "Activez Fond perdu dans Exporter → Intérieur d’impression : le PDF d'impression de Beuk porte alors 0,125 po de fond perdu en haut, en bas et sur le bord extérieur.",
+      "on": "Le fond perdu est activé : le PDF d'impression de Beuk mesure {w} × {h} po — le format {trim} plus {bleed} po en haut, en bas et sur le bord extérieur —, sa TrimBox au format rogné. Choisissez « Fond perdu » en le déposant sur {store}.",
+      "pdfOff": "Le fond perdu est activé, mais le PDF lu par le serveur mesure {w} × {h} po, et non le format rogné plus {bleed} po en haut, en bas et sur le bord extérieur.",
+      "pdfFix": "Relancez la conversion PDF/X pour que le serveur produise le PDF avec les réglages actuels."
+    },
+    "de": {
+      "title": "Beschnitt",
+      "desc": "Druckt Bilder bis an den Seitenrand: Das Druck-PDF von Beuk bekommt Seiten, die oben, unten und am Außenrand 0,125 in größer sind; Tafeln und Doppelseiten-Hintergründe reichen in diesen Beschnitt, der Text bleibt genau, wo er war. Wähle beim Hochladen zu KDP oder IngramSpark „Beschnitt“.",
+      "tag": "Beschnitt",
+      "note": "Das Druck-PDF von Beuk misst {w} × {h} in — das Format {trim} plus 0,125 in oben, unten und am Außenrand —, seine Bilder reichen in den Beschnitt. Aus dem Browser gedruckt, bleibt das PDF im Endformat.",
+      "suggest": "{n} Kapitel tragen Bilder, die bis an den Seitenrand drucken: Schalte oben Beschnitt ein, damit die Druckerei durch das Bild schneidet und nicht durch weißes Papier.",
+      "fail": "{n} Kapitel tragen Bilder, die bis an den Seitenrand drucken ({sections}), aber der Beschnitt dieses Buchs ist aus, also hat sein Druck-PDF das Endformat. {store} verlangt {bleed} in Beschnitt auf jeder Seite, deren Bild den Rand erreicht.",
+      "fix": "Schalte Beschnitt unter Exportieren → Druckinnenleben ein: Das Druck-PDF von Beuk trägt dann 0,125 in Beschnitt oben, unten und am Außenrand.",
+      "on": "Beschnitt ist an: Das Druck-PDF von Beuk misst {w} × {h} in — das Format {trim} plus {bleed} in oben, unten und am Außenrand —, seine TrimBox im Endformat. Wähle beim Hochladen zu {store} „Beschnitt“.",
+      "pdfOff": "Beschnitt ist an, aber das vom Server gelesene PDF misst {w} × {h} in, nicht das Endformat plus {bleed} in oben, unten und am Außenrand.",
+      "pdfFix": "Starte die PDF/X-Umwandlung erneut, damit der Server das PDF mit den aktuellen Einstellungen erzeugt."
+    },
+    "it": {
+      "title": "Abbondanza",
+      "desc": "Stampa le illustrazioni fino al bordo: il PDF di stampa di Beuk ha pagine più grandi di 0,125 in in alto, in basso e sul bordo esterno, le tavole e gli sfondi a doppia pagina portati nell'abbondanza, il testo esattamente dov'era. Scegli «Abbondanza» quando lo carichi su KDP o IngramSpark.",
+      "tag": "Abbondanza",
+      "note": "Il PDF di stampa di Beuk misura {w} × {h} in — il formato {trim} più 0,125 in in alto, in basso e sul bordo esterno —, con le illustrazioni portate nell'abbondanza. Stampando dal browser, il PDF resta al formato rifilato.",
+      "suggest": "{n} capitolo/i hanno illustrazioni che arrivano al bordo della pagina: attiva Abbondanza qui sopra perché la tipografia tagli nell'illustrazione e non nella carta bianca.",
+      "fail": "{n} capitolo/i hanno illustrazioni stampate fino al bordo della pagina ({sections}), ma l'Abbondanza di questo libro è disattivata, quindi il suo PDF di stampa è al formato rifilato. {store} richiede {bleed} in di abbondanza su ogni pagina la cui illustrazione raggiunge il bordo.",
+      "fix": "Attiva Abbondanza in Esporta → Interno di stampa: il PDF di stampa di Beuk avrà allora 0,125 in di abbondanza in alto, in basso e sul bordo esterno.",
+      "on": "L'abbondanza è attiva: il PDF di stampa di Beuk misura {w} × {h} in — il formato {trim} più {bleed} in in alto, in basso e sul bordo esterno —, con la TrimBox al formato rifilato. Scegli «Abbondanza» quando lo carichi su {store}.",
+      "pdfOff": "L'abbondanza è attiva, ma il PDF letto dal server misura {w} × {h} in, non il formato rifilato più {bleed} in in alto, in basso e sul bordo esterno.",
+      "pdfFix": "Esegui di nuovo la conversione PDF/X perché il server generi il PDF con le impostazioni attuali."
+    },
+    "pt": {
+      "title": "Sangria",
+      "desc": "Imprime as ilustrações até à margem: o PDF de impressão do Beuk tem páginas 0,125 pol. maiores em cima, em baixo e na margem exterior, com as pranchas e os fundos de página dupla levados à sangria e o texto exatamente onde estava. Escolha «Sangria» ao enviá-lo para a KDP ou a IngramSpark.",
+      "tag": "Sangria",
+      "note": "O PDF de impressão do Beuk mede {w} × {h} pol. — o formato {trim} mais 0,125 pol. em cima, em baixo e na margem exterior —, com as ilustrações levadas à sangria. Ao imprimir pelo navegador, o PDF fica no formato final.",
+      "suggest": "{n} capítulo(s) têm ilustrações que chegam à margem da página: ative a Sangria acima para que a gráfica corte na ilustração e não em papel branco.",
+      "fail": "{n} capítulo(s) têm ilustrações impressas até à margem da página ({sections}), mas a Sangria deste livro está desativada, por isso o seu PDF de impressão está no formato final. A {store} exige {bleed} pol. de sangria em qualquer página cuja ilustração chegue à margem.",
+      "fix": "Ative a Sangria em Exportar → Interior de impressão: o PDF de impressão do Beuk passa a ter 0,125 pol. de sangria em cima, em baixo e na margem exterior.",
+      "on": "A sangria está ativa: o PDF de impressão do Beuk mede {w} × {h} pol. — o formato {trim} mais {bleed} pol. em cima, em baixo e na margem exterior —, com a TrimBox no formato final. Escolha «Sangria» ao enviá-lo para a {store}.",
+      "pdfOff": "A sangria está ativa, mas o PDF lido pelo servidor mede {w} × {h} pol., e não o formato final mais {bleed} pol. em cima, em baixo e na margem exterior.",
+      "pdfFix": "Execute de novo a conversão PDF/X para que o servidor gere o PDF com as definições atuais."
+    },
+    "nl": {
+      "title": "Afloop",
+      "desc": "Drukt beeld tot aan de paginarand: de druk-pdf van Beuk krijgt pagina's die boven, onder en aan de buitenrand 0,125 in groter zijn, met de platen en de achtergronden van dubbele pagina's doorgetrokken in die afloop en de tekst precies waar hij stond. Kies „Afloop” bij het uploaden naar KDP of IngramSpark.",
+      "tag": "Afloop",
+      "note": "De druk-pdf van Beuk is {w} × {h} in — het formaat {trim} plus 0,125 in boven, onder en aan de buitenrand —, het beeld doorgetrokken in de afloop. Afgedrukt vanuit de browser blijft de pdf op het eindformaat.",
+      "suggest": "{n} hoofdstuk(ken) hebben beeld dat tot de paginarand drukt: zet Afloop hierboven aan, zodat de drukker door beeld snijdt en niet door wit papier.",
+      "fail": "{n} hoofdstuk(ken) hebben beeld dat tot de paginarand drukt ({sections}), maar de Afloop van dit boek staat uit, dus de druk-pdf heeft het eindformaat. {store} vraagt {bleed} in afloop op elke pagina waarvan het beeld de rand raakt.",
+      "fix": "Zet Afloop aan onder Exporteren → Drukbinnenwerk: de druk-pdf van Beuk krijgt dan 0,125 in afloop boven, onder en aan de buitenrand.",
+      "on": "Afloop staat aan: de druk-pdf van Beuk is {w} × {h} in — het formaat {trim} plus {bleed} in boven, onder en aan de buitenrand —, met de TrimBox op het eindformaat. Kies „Afloop” bij het uploaden naar {store}.",
+      "pdfOff": "Afloop staat aan, maar de pdf die de server las is {w} × {h} in, niet het eindformaat plus {bleed} in boven, onder en aan de buitenrand.",
+      "pdfFix": "Voer de PDF/X-conversie opnieuw uit, zodat de server de pdf met de huidige instellingen maakt."
+    },
+    "pl": {
+      "title": "Spad",
+      "desc": "Drukuje grafikę do krawędzi strony: drukowy PDF Beuk ma strony większe o 0,125 in u góry, u dołu i przy zewnętrznej krawędzi, z planszami i tłami rozkładówek przedłużonymi w spad, a tekstem dokładnie tam, gdzie był. Przy wysyłce do KDP lub IngramSpark wybierz „Spad”.",
+      "tag": "Spad",
+      "note": "Drukowy PDF Beuk ma {w} × {h} in — format {trim} plus 0,125 in u góry, u dołu i przy zewnętrznej krawędzi — z grafiką przedłużoną w spad. Wydrukowany z przeglądarki PDF zostaje w formacie netto.",
+      "suggest": "{n} rozdział(y) mają grafikę drukowaną do krawędzi strony: włącz Spad powyżej, by drukarnia cięła przez grafikę, a nie przez biały papier.",
+      "fail": "{n} rozdział(y) mają grafikę drukowaną do krawędzi strony ({sections}), ale Spad tej książki jest wyłączony, więc jej drukowy PDF ma format netto. {store} wymaga {bleed} in spadu na każdej stronie, której grafika sięga krawędzi.",
+      "fix": "Włącz Spad w Eksport → Wnętrze do druku: drukowy PDF Beuk będzie miał wtedy 0,125 in spadu u góry, u dołu i przy zewnętrznej krawędzi.",
+      "on": "Spad jest włączony: drukowy PDF Beuk ma {w} × {h} in — format {trim} plus {bleed} in u góry, u dołu i przy zewnętrznej krawędzi — z TrimBox w formacie netto. Przy wysyłce do {store} wybierz „Spad”.",
+      "pdfOff": "Spad jest włączony, ale PDF odczytany przez serwer ma {w} × {h} in, a nie format netto plus {bleed} in u góry, u dołu i przy zewnętrznej krawędzi.",
+      "pdfFix": "Uruchom ponownie konwersję PDF/X, aby serwer utworzył PDF z bieżącymi ustawieniami."
+    },
+    "ru": {
+      "title": "Вылеты",
+      "desc": "Печатает иллюстрации до края страницы: печатный PDF Beuk получает страницы на 0,125 in больше сверху, снизу и по внешнему краю, вклейки и фоны разворотов продолжаются в вылеты, а текст остаётся точно на месте. При загрузке в KDP или IngramSpark выберите «Вылеты» (Bleed).",
+      "tag": "Вылеты",
+      "note": "Печатный PDF Beuk — {w} × {h} in: формат {trim} плюс 0,125 in сверху, снизу и по внешнему краю, иллюстрации продолжены в вылеты. При печати из браузера PDF остаётся в обрезном формате.",
+      "suggest": "В {n} главе(ах) есть иллюстрации до края страницы: включите «Вылеты» выше, чтобы типография резала по иллюстрации, а не по белой бумаге.",
+      "fail": "В {n} главе(ах) есть иллюстрации, печатаемые до края страницы ({sections}), но «Вылеты» у этой книги выключены, поэтому её печатный PDF — в обрезном формате. {store} требует {bleed} in вылетов на каждой странице, где иллюстрация доходит до края.",
+      "fix": "Включите «Вылеты» в Экспорт → Печатный блок: тогда печатный PDF Beuk получит 0,125 in вылетов сверху, снизу и по внешнему краю.",
+      "on": "Вылеты включены: печатный PDF Beuk — {w} × {h} in: формат {trim} плюс {bleed} in сверху, снизу и по внешнему краю, TrimBox — по обрезному формату. При загрузке в {store} выберите «Вылеты» (Bleed).",
+      "pdfOff": "Вылеты включены, но PDF, прочитанный сервером, — {w} × {h} in, а не обрезной формат плюс {bleed} in сверху, снизу и по внешнему краю.",
+      "pdfFix": "Запустите преобразование в PDF/X ещё раз, чтобы сервер сделал PDF с текущими настройками."
+    },
+    "tr": {
+      "title": "Taşma payı",
+      "desc": "Görselleri sayfa kenarına kadar basar: Beuk'un baskı PDF'inin sayfaları üstte, altta ve dış kenarda 0,125 inç büyür; levhalar ve çift sayfa arka planları bu taşma payına uzar, metin tam olarak yerinde kalır. KDP'ye veya IngramSpark'a yüklerken “Taşma payı” (Bleed) seçin.",
+      "tag": "Taşma payı",
+      "note": "Beuk'un baskı PDF'i {w} × {h} inç — {trim} kesim boyutu artı üstte, altta ve dış kenarda 0,125 inç — ve görselleri taşma payına uzanıyor. Tarayıcıdan yazdırıldığında PDF kesim boyutunda kalır.",
+      "suggest": "{n} bölümde sayfa kenarına kadar basılan görsel var: matbaa beyaz kâğıttan değil görselin içinden kessin diye yukarıdan Taşma payını açın.",
+      "fail": "{n} bölümde sayfa kenarına kadar basılan görsel var ({sections}), ama bu kitabın Taşma payı kapalı, bu yüzden baskı PDF'i kesim boyutunda. {store}, görseli kenara ulaşan her sayfada {bleed} inç taşma payı ister.",
+      "fix": "Dışa aktar → Baskı içi'ndan Taşma payını açın: Beuk'un baskı PDF'i o zaman üstte, altta ve dış kenarda 0,125 inç taşma payı taşır.",
+      "on": "Taşma payı açık: Beuk'un baskı PDF'i {w} × {h} inç — {trim} kesim boyutu artı üstte, altta ve dış kenarda {bleed} inç — ve TrimBox kesim boyutunda. {store}'a yüklerken “Taşma payı” (Bleed) seçin.",
+      "pdfOff": "Taşma payı açık, ama sunucunun okuduğu PDF {w} × {h} inç; kesim boyutu artı üstte, altta ve dış kenarda {bleed} inç değil.",
+      "pdfFix": "Sunucunun PDF'i güncel ayarlarla üretmesi için PDF/X dönüştürmesini yeniden çalıştırın."
+    },
+    "ar": {
+      "title": "هامش النزف",
+      "desc": "يطبع الرسوم حتى حافة الصفحة: تصبح صفحات ملف PDF الطباعي من Beuk أكبر بمقدار 0.125 بوصة من الأعلى والأسفل والحافة الخارجية، وتمتد اللوحات وخلفيات الصفحات المزدوجة إلى هامش النزف، ويبقى النص في مكانه تمامًا. اختر «النزف» (Bleed) عند الرفع إلى KDP أو IngramSpark.",
+      "tag": "هامش النزف",
+      "note": "ملف PDF الطباعي من Beuk مقاسه {w} × {h} بوصة — مقاس القص {trim} مع 0.125 بوصة من الأعلى والأسفل والحافة الخارجية — وتمتد رسومه إلى هامش النزف. عند الطباعة من المتصفح يبقى الملف بمقاس القص.",
+      "suggest": "في {n} فصل/فصول رسوم تُطبع حتى حافة الصفحة: فعّل هامش النزف أعلاه لتقصّ المطبعة عبر الرسم لا عبر الورق الأبيض.",
+      "fail": "في {n} فصل/فصول رسوم تُطبع حتى حافة الصفحة ({sections})، لكن هامش النزف في هذا الكتاب معطّل، فملف PDF الطباعي بمقاس القص. يتطلب {store} نزفًا بمقدار {bleed} بوصة في كل صفحة يصل رسمها إلى الحافة.",
+      "fix": "فعّل هامش النزف من تصدير ← داخلية الطباعة: عندها يحمل ملف PDF الطباعي من Beuk نزفًا بمقدار 0.125 بوصة من الأعلى والأسفل والحافة الخارجية.",
+      "on": "هامش النزف مفعّل: ملف PDF الطباعي من Beuk مقاسه {w} × {h} بوصة — مقاس القص {trim} مع {bleed} بوصة من الأعلى والأسفل والحافة الخارجية — وTrimBox بمقاس القص. اختر «النزف» (Bleed) عند الرفع إلى {store}.",
+      "pdfOff": "هامش النزف مفعّل، لكن ملف PDF الذي قرأه الخادم مقاسه {w} × {h} بوصة، لا مقاس القص مع {bleed} بوصة من الأعلى والأسفل والحافة الخارجية.",
+      "pdfFix": "شغّل تحويل PDF/X مرة أخرى ليصنع الخادم الملف بالإعدادات الحالية."
+    },
+    "ja": {
+      "title": "塗り足し",
+      "desc": "絵をページの端まで印刷します。Beuk の印刷用 PDF のページを天・地・小口側で 0.125 in 大きくし、図版と見開きの背景をその塗り足しまで延ばします。文字の位置はまったく変わりません。KDP や IngramSpark にアップロードするときは「塗り足しあり」(Bleed) を選んでください。",
+      "tag": "塗り足し",
+      "note": "Beuk の印刷用 PDF は {w} × {h} in（判型 {trim} に天・地・小口側 0.125 in を加えたもの）で、絵は塗り足しまで延びています。ブラウザーから印刷した場合、PDF は仕上がりサイズのままです。",
+      "suggest": "{n} 章にページの端まで印刷される絵があります。白い紙ではなく絵の上で断裁されるよう、上の「塗り足し」をオンにしてください。",
+      "fail": "{n} 章にページの端まで印刷される絵があります（{sections}）が、この本の「塗り足し」はオフなので、印刷用 PDF は仕上がりサイズです。{store} では、絵が端に届くページに {bleed} in の塗り足しが必要です。",
+      "fix": "エクスポート → 印刷用内面で「塗り足し」をオンにしてください。Beuk の印刷用 PDF に天・地・小口側 0.125 in の塗り足しが付きます。",
+      "on": "塗り足しはオンです。Beuk の印刷用 PDF は {w} × {h} in（判型 {trim} に天・地・小口側 {bleed} in を加えたもの）で、TrimBox は仕上がりサイズです。{store} にアップロードするときは「塗り足しあり」(Bleed) を選んでください。",
+      "pdfOff": "塗り足しはオンですが、サーバーが読んだ PDF は {w} × {h} in で、仕上がりサイズに天・地・小口側 {bleed} in を加えたサイズではありません。",
+      "pdfFix": "現在の設定で PDF が作られるよう、PDF/X 変換をもう一度実行してください。"
+    },
+    "zh-Hans": {
+      "title": "出血",
+      "desc": "把图片印到页边：Beuk 的印刷 PDF 页面在上、下和外侧各加大 0.125 英寸，插页和跨页背景延伸到出血区，文字位置完全不变。上传到 KDP 或 IngramSpark 时请选择“出血”(Bleed)。",
+      "tag": "出血",
+      "note": "Beuk 的印刷 PDF 为 {w} × {h} 英寸——{trim} 成品尺寸加上、下和外侧各 0.125 英寸——图片延伸到出血区。从浏览器打印时，PDF 保持成品尺寸。",
+      "suggest": "有 {n} 章的图片印到页边：请在上方打开“出血”，让印厂裁在图片上，而不是白纸上。",
+      "fail": "有 {n} 章的图片印到页边（{sections}），但本书的“出血”已关闭，所以印刷 PDF 为成品尺寸。{store} 要求图片到达页边的每一页都有 {bleed} 英寸出血。",
+      "fix": "在“导出 → 印刷内页”中打开“出血”：Beuk 的印刷 PDF 就会在上、下和外侧带 0.125 英寸出血。",
+      "on": "出血已打开：Beuk 的印刷 PDF 为 {w} × {h} 英寸——{trim} 成品尺寸加上、下和外侧各 {bleed} 英寸——TrimBox 为成品尺寸。上传到 {store} 时请选择“出血”(Bleed)。",
+      "pdfOff": "出血已打开，但服务器读取的 PDF 为 {w} × {h} 英寸，而不是成品尺寸加上、下和外侧各 {bleed} 英寸。",
+      "pdfFix": "请重新运行 PDF/X 转换，让服务器按当前设置生成 PDF。"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 301,
+        "kind": "table",
+        "array": {
+          "indent": "\n        ",
+          "lines": [
+            ["en"],
+            ["es"],
+            ["fr"],
+            ["de"],
+            ["it"],
+            ["pt"],
+            ["nl"],
+            ["pl"],
+            ["ru"],
+            ["tr"],
+            ["ar"],
+            ["ja"],
+            ["zh-Hans"]
+          ],
+          "child": {
+            "en": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "title", "desc"],
+                ["tag", "note"],
+                ["suggest"],
+                ["fail"],
+                ["fix"],
+                ["on"],
+                ["pdfOff"],
+                ["pdfFix"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "es": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "title", "desc"],
+                ["tag", "note"],
+                ["suggest"],
+                ["fail"],
+                ["fix"],
+                ["on"],
+                ["pdfOff"],
+                ["pdfFix"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "fr": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "title", "desc"],
+                ["tag", "note"],
+                ["suggest"],
+                ["fail"],
+                ["fix"],
+                ["on"],
+                ["pdfOff"],
+                ["pdfFix"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "de": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "title", "desc"],
+                ["tag", "note"],
+                ["suggest"],
+                ["fail"],
+                ["fix"],
+                ["on"],
+                ["pdfOff"],
+                ["pdfFix"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "it": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "title", "desc"],
+                ["tag", "note"],
+                ["suggest"],
+                ["fail"],
+                ["fix"],
+                ["on"],
+                ["pdfOff"],
+                ["pdfFix"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "pt": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "title", "desc"],
+                ["tag", "note"],
+                ["suggest"],
+                ["fail"],
+                ["fix"],
+                ["on"],
+                ["pdfOff"],
+                ["pdfFix"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "nl": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "title", "desc"],
+                ["tag", "note"],
+                ["suggest"],
+                ["fail"],
+                ["fix"],
+                ["on"],
+                ["pdfOff"],
+                ["pdfFix"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "pl": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "title", "desc"],
+                ["tag", "note"],
+                ["suggest"],
+                ["fail"],
+                ["fix"],
+                ["on"],
+                ["pdfOff"],
+                ["pdfFix"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "ru": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "title", "desc"],
+                ["tag", "note"],
+                ["suggest"],
+                ["fail"],
+                ["fix"],
+                ["on"],
+                ["pdfOff"],
+                ["pdfFix"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "tr": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "title", "desc"],
+                ["tag", "note"],
+                ["suggest"],
+                ["fail"],
+                ["fix"],
+                ["on"],
+                ["pdfOff"],
+                ["pdfFix"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "ar": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "title", "desc"],
+                ["tag", "note"],
+                ["suggest"],
+                ["fail"],
+                ["fix"],
+                ["on"],
+                ["pdfOff"],
+                ["pdfFix"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "ja": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "title", "desc"],
+                ["tag", "note"],
+                ["suggest"],
+                ["fail"],
+                ["fix"],
+                ["on"],
+                ["pdfOff"],
+                ["pdfFix"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "zh-Hans": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "title", "desc"],
+                ["tag", "note"],
+                ["suggest"],
+                ["fail"],
+                ["fix"],
+                ["on"],
+                ["pdfOff"],
+                ["pdfFix"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            }
+          },
+          "tail": "\n      "
+        }
+      }
+    ]
+  }
+}

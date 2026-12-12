@@ -1,0 +1,41 @@
+{
+  "generatorVersion": "1.2.0",
+  "bcp47": "en-US",
+  "title": "The Meridian Ledger",
+  "producer": "reference",
+  "expectedSections": [
+    {
+      "kind": "front",
+      "type": "titlepage",
+      "title": "The Meridian Ledger"
+    },
+    {
+      "kind": "front",
+      "type": "unknown",
+      "title": "Editorial Brief & Chronology · Vol. I"
+    },
+    {
+      "kind": "body",
+      "type": "chapter",
+      "title": "The Copperplate Inventory at Ringstrasse"
+    },
+    {
+      "kind": "body",
+      "type": "chapter",
+      "title": "Manifests of the Graz Siding"
+    },
+    {
+      "kind": "back",
+      "type": "appendix",
+      "title": "Typography, Unicode Surrogate & Parity Verification Suite"
+    }
+  ],
+  "expectedChapterCount": 2,
+  "structureSignals": [
+    "styleNames",
+    "pageBreaks"
+  ],
+  "expectedBehaviour": "import-structured",
+  "manifestSha256": "2b0746c69bc08498982ff24f267deacde4d19489801a2bcf9093eaaa7a119e46",
+  "docxSha256": "c64833025b81a9a3a463f800feafc38990b0db34547feac8b460a811f7c534ab"
+}

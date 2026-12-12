@@ -54,25 +54,10 @@ function picRefCounts(doc: unknown): Map<string, number> {
 
 export type EpubLimits = { maxBytes: number; timeoutMs: number; heapMb: number };
 
-export async function buildEpub(
-  db: Db,
-  userId: string,
-  input: EpubInput,
-  platform: string | undefined,
-  lang: string,
-  limits: EpubLimits,
-  queue?: EpubQueue,
-  signal?: AbortSignal,
-): Promise<{ bytes: Buffer; notes: string[]; filename: string }> {
-  let doc: unknown;
-  if ('manuscriptId' in input) {
-    const r = await db.query<{ doc: unknown }>('select doc from manuscripts where id = $1 and user_id = $2', [input.manuscriptId, userId]);
-    if (!r.rows[0]) throw new EpubInputError('manuscript not found', 404);
-    doc = r.rows[0].doc;
-  } else {
-    doc = input.book;
-  }
-  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) throw new EpubInputError('the book must be an object', 400);
+/** The gate before a doc is hydrated, shared by buildEpub and the share
+ *  look job. Throws EpubInputError: 422 for pictures the shelf no longer
+ *  holds, 413 for a book over the cap. */
+export async function checkDocSize(db: Db, userId: string, doc: unknown, limits: Pick<EpubLimits, 'maxBytes'>): Promise<void> {
   /* Size BEFORE the pictures go back in: a small doc can name one stored
      picture thousands of times. Each ref is replaced by that picture's
      base64 text, so the hydrated size is known from octet_length alone
@@ -99,6 +84,28 @@ export async function buildEpub(
   if (Buffer.byteLength(JSON.stringify(doc)) + extra > limits.maxBytes) {
     throw new EpubInputError('book is too large for a server EPUB', 413, { limitBytes: limits.maxBytes });
   }
+}
+
+export async function buildEpub(
+  db: Db,
+  userId: string,
+  input: EpubInput,
+  platform: string | undefined,
+  lang: string,
+  limits: EpubLimits,
+  queue?: EpubQueue,
+  signal?: AbortSignal,
+): Promise<{ bytes: Buffer; notes: string[]; filename: string }> {
+  let doc: unknown;
+  if ('manuscriptId' in input) {
+    const r = await db.query<{ doc: unknown }>('select doc from manuscripts where id = $1 and user_id = $2', [input.manuscriptId, userId]);
+    if (!r.rows[0]) throw new EpubInputError('manuscript not found', 404);
+    doc = r.rows[0].doc;
+  } else {
+    doc = input.book;
+  }
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) throw new EpubInputError('the book must be an object', 400);
+  await checkDocSize(db, userId, doc, limits);
   const work = async () => {
     const full = await hydrateDoc(db, userId, doc);
     const read = readBook(full);

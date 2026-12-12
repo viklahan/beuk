@@ -50,7 +50,7 @@ const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
 /** 1.0's planning fields on a section (olSectionFields' keys). */
-const PLAN_KEYS = ['synopsis', 'status', 'tags', 'pov', 'threads', 'custom'];
+const PLAN_KEYS = ['synopsis', 'status', 'tags', 'pov', 'threads', 'custom', 'sceneCards'];
 
 /** A toast as 1.0's code raises it: its message, its Lucide icon name (kebab case) and an optional action. */
 export type StructToast = (msg: string, icon?: string, action?: { label: string; ms?: number; onClick: () => void }) => void;
@@ -207,8 +207,11 @@ export function runOnBook<R>(c: Closure, ydoc: Y.Doc, fn: (st: State) => R, opts
   const book = exportBook(ydoc);
   if (!Array.isArray(book.sections) || !idsOk(book.sections as unknown[])) return { value: undefined as R, wrote: false, selected: null, refused: true };
   const st = stateFromBook(c, book);
-  // 1.0's applyBookDoc: state.outline = olNormalize(doc.outline, state.sections)
-  if (opts.outline) st.outline = c.api.olNormalize(book.outline, st.sections);
+  // 1.0's applyBookDoc: state.bible before state.outline so stale thread entry ids drop cleanly (BEUK:threaddetail)
+  if (opts.outline) {
+    (st as Rec).bible = c.api.bibleNormalize(book.bible);
+    st.outline = c.api.olNormalize(book.outline, st.sections);
+  }
   const pre = clone(st) as Rec;
   const keep = { select: structEnv.select, toast: structEnv.toast };
   let selected: string | null = null;

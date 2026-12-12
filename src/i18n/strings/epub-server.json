@@ -1,0 +1,244 @@
+{
+  "feature": "epub-server",
+  "strings": {
+    "en": {
+      "epub.offline": "The store-ready EPUB is built on the Beuk server, so it needs a connection. Your book stays safe on this device. Try again when you are back online.",
+      "epub.signin": "Sign in to download the store-ready EPUB. The Beuk server builds it from the book on your desk.",
+      "epub.building": "Building on the server…",
+      "epub.tooLarge": "This book is too large to send to the server for a store-ready EPUB.",
+      "epub.failed": "The EPUB could not be built: {error}"
+    },
+    "es": {
+      "epub.offline": "The store-ready EPUB is built on the Beuk server, so it needs a connection. Your book stays safe on this device. Try again when you are back online.",
+      "epub.signin": "Sign in to download the store-ready EPUB. The Beuk server builds it from the book on your desk.",
+      "epub.building": "Building on the server…",
+      "epub.tooLarge": "This book is too large to send to the server for a store-ready EPUB.",
+      "epub.failed": "The EPUB could not be built: {error}"
+    },
+    "fr": {
+      "epub.offline": "The store-ready EPUB is built on the Beuk server, so it needs a connection. Your book stays safe on this device. Try again when you are back online.",
+      "epub.signin": "Sign in to download the store-ready EPUB. The Beuk server builds it from the book on your desk.",
+      "epub.building": "Building on the server…",
+      "epub.tooLarge": "This book is too large to send to the server for a store-ready EPUB.",
+      "epub.failed": "The EPUB could not be built: {error}"
+    },
+    "de": {
+      "epub.offline": "The store-ready EPUB is built on the Beuk server, so it needs a connection. Your book stays safe on this device. Try again when you are back online.",
+      "epub.signin": "Sign in to download the store-ready EPUB. The Beuk server builds it from the book on your desk.",
+      "epub.building": "Building on the server…",
+      "epub.tooLarge": "This book is too large to send to the server for a store-ready EPUB.",
+      "epub.failed": "The EPUB could not be built: {error}"
+    },
+    "it": {
+      "epub.offline": "The store-ready EPUB is built on the Beuk server, so it needs a connection. Your book stays safe on this device. Try again when you are back online.",
+      "epub.signin": "Sign in to download the store-ready EPUB. The Beuk server builds it from the book on your desk.",
+      "epub.building": "Building on the server…",
+      "epub.tooLarge": "This book is too large to send to the server for a store-ready EPUB.",
+      "epub.failed": "The EPUB could not be built: {error}"
+    },
+    "pt": {
+      "epub.offline": "The store-ready EPUB is built on the Beuk server, so it needs a connection. Your book stays safe on this device. Try again when you are back online.",
+      "epub.signin": "Sign in to download the store-ready EPUB. The Beuk server builds it from the book on your desk.",
+      "epub.building": "Building on the server…",
+      "epub.tooLarge": "This book is too large to send to the server for a store-ready EPUB.",
+      "epub.failed": "The EPUB could not be built: {error}"
+    },
+    "nl": {
+      "epub.offline": "The store-ready EPUB is built on the Beuk server, so it needs a connection. Your book stays safe on this device. Try again when you are back online.",
+      "epub.signin": "Sign in to download the store-ready EPUB. The Beuk server builds it from the book on your desk.",
+      "epub.building": "Building on the server…",
+      "epub.tooLarge": "This book is too large to send to the server for a store-ready EPUB.",
+      "epub.failed": "The EPUB could not be built: {error}"
+    },
+    "pl": {
+      "epub.offline": "The store-ready EPUB is built on the Beuk server, so it needs a connection. Your book stays safe on this device. Try again when you are back online.",
+      "epub.signin": "Sign in to download the store-ready EPUB. The Beuk server builds it from the book on your desk.",
+      "epub.building": "Building on the server…",
+      "epub.tooLarge": "This book is too large to send to the server for a store-ready EPUB.",
+      "epub.failed": "The EPUB could not be built: {error}"
+    },
+    "ru": {
+      "epub.offline": "The store-ready EPUB is built on the Beuk server, so it needs a connection. Your book stays safe on this device. Try again when you are back online.",
+      "epub.signin": "Sign in to download the store-ready EPUB. The Beuk server builds it from the book on your desk.",
+      "epub.building": "Building on the server…",
+      "epub.tooLarge": "This book is too large to send to the server for a store-ready EPUB.",
+      "epub.failed": "The EPUB could not be built: {error}"
+    },
+    "tr": {
+      "epub.offline": "The store-ready EPUB is built on the Beuk server, so it needs a connection. Your book stays safe on this device. Try again when you are back online.",
+      "epub.signin": "Sign in to download the store-ready EPUB. The Beuk server builds it from the book on your desk.",
+      "epub.building": "Building on the server…",
+      "epub.tooLarge": "This book is too large to send to the server for a store-ready EPUB.",
+      "epub.failed": "The EPUB could not be built: {error}"
+    },
+    "ar": {
+      "epub.offline": "The store-ready EPUB is built on the Beuk server, so it needs a connection. Your book stays safe on this device. Try again when you are back online.",
+      "epub.signin": "Sign in to download the store-ready EPUB. The Beuk server builds it from the book on your desk.",
+      "epub.building": "Building on the server…",
+      "epub.tooLarge": "This book is too large to send to the server for a store-ready EPUB.",
+      "epub.failed": "The EPUB could not be built: {error}"
+    },
+    "hi": {
+      "epub.offline": "स्टोर के लिए तैयार EPUB, Beuk सर्वर पर बनता है, इसलिए इसके लिए कनेक्शन चाहिए। आपकी किताब इस डिवाइस पर सुरक्षित है। ऑनलाइन वापस आने पर फिर से कोशिश करें।",
+      "epub.signin": "स्टोर के लिए तैयार EPUB डाउनलोड करने के लिए साइन इन करें। Beuk सर्वर इसे आपकी डेस्क पर रखी किताब से बनाता है।",
+      "epub.building": "सर्वर पर बन रहा है…",
+      "epub.tooLarge": "यह किताब इतनी बड़ी है कि स्टोर के लिए तैयार EPUB बनाने के लिए इसे सर्वर पर नहीं भेजा जा सकता।",
+      "epub.failed": "EPUB नहीं बन सका: {error}"
+    },
+    "mr": {
+      "epub.offline": "स्टोअरसाठी तयार EPUB, Beuk सर्व्हरवर बनते, म्हणून त्यासाठी इंटरनेट कनेक्शन लागते. तुमचे पुस्तक या डिव्हाइसवर सुरक्षित आहे. पुन्हा ऑनलाइन आल्यावर प्रयत्न करा.",
+      "epub.signin": "स्टोअरसाठी तयार EPUB डाउनलोड करण्यासाठी साइन इन करा. Beuk सर्व्हर ती तुमच्या डेस्कवरील पुस्तकावरून बनवतो.",
+      "epub.building": "सर्व्हरवर बनत आहे…",
+      "epub.tooLarge": "स्टोअरसाठी तयार EPUB साठी सर्व्हरला पाठवायला हे पुस्तक खूप मोठे आहे.",
+      "epub.failed": "EPUB बनवता आली नाही: {error}"
+    },
+    "ja": {
+      "epub.offline": "The store-ready EPUB is built on the Beuk server, so it needs a connection. Your book stays safe on this device. Try again when you are back online.",
+      "epub.signin": "Sign in to download the store-ready EPUB. The Beuk server builds it from the book on your desk.",
+      "epub.building": "Building on the server…",
+      "epub.tooLarge": "This book is too large to send to the server for a store-ready EPUB.",
+      "epub.failed": "The EPUB could not be built: {error}"
+    },
+    "zh-Hans": {
+      "epub.offline": "The store-ready EPUB is built on the Beuk server, so it needs a connection. Your book stays safe on this device. Try again when you are back online.",
+      "epub.signin": "Sign in to download the store-ready EPUB. The Beuk server builds it from the book on your desk.",
+      "epub.building": "Building on the server…",
+      "epub.tooLarge": "This book is too large to send to the server for a store-ready EPUB.",
+      "epub.failed": "The EPUB could not be built: {error}"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 718,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [["epub.offline", "epub.signin", "epub.building", "epub.tooLarge", "epub.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 719,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [["epub.offline", "epub.signin", "epub.building", "epub.tooLarge", "epub.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 720,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [["epub.offline", "epub.signin", "epub.building", "epub.tooLarge", "epub.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 721,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [["epub.offline", "epub.signin", "epub.building", "epub.tooLarge", "epub.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 722,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [["epub.offline", "epub.signin", "epub.building", "epub.tooLarge", "epub.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 723,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [["epub.offline", "epub.signin", "epub.building", "epub.tooLarge", "epub.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 724,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [["epub.offline", "epub.signin", "epub.building", "epub.tooLarge", "epub.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 725,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [["epub.offline", "epub.signin", "epub.building", "epub.tooLarge", "epub.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 726,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [["epub.offline", "epub.signin", "epub.building", "epub.tooLarge", "epub.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 727,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [["epub.offline", "epub.signin", "epub.building", "epub.tooLarge", "epub.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 728,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [["epub.offline", "epub.signin", "epub.building", "epub.tooLarge", "epub.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 729,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [["epub.offline", "epub.signin", "epub.building", "epub.tooLarge", "epub.failed"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 730,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [["epub.offline", "epub.signin", "epub.building", "epub.tooLarge", "epub.failed"]],
+          "tail": " "
+        }
+      }
+    ]
+  }
+}

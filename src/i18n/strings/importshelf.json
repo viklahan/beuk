@@ -1,0 +1,197 @@
+{
+  "feature": "importshelf",
+  "strings": {
+    "en": {
+      "import.replaceBodyShelf": "Open {name} as a new book? The desk is cleared for it, and the book on the desk now stays on your shelf as it is, with a copy in {history}."
+    },
+    "es": {
+      "import.replaceBodyShelf": "Open {name} as a new book? The desk is cleared for it, and the book on the desk now stays on your shelf as it is, with a copy in {history}."
+    },
+    "fr": {
+      "import.replaceBodyShelf": "Open {name} as a new book? The desk is cleared for it, and the book on the desk now stays on your shelf as it is, with a copy in {history}."
+    },
+    "de": {
+      "import.replaceBodyShelf": "Open {name} as a new book? The desk is cleared for it, and the book on the desk now stays on your shelf as it is, with a copy in {history}."
+    },
+    "it": {
+      "import.replaceBodyShelf": "Open {name} as a new book? The desk is cleared for it, and the book on the desk now stays on your shelf as it is, with a copy in {history}."
+    },
+    "pt": {
+      "import.replaceBodyShelf": "Open {name} as a new book? The desk is cleared for it, and the book on the desk now stays on your shelf as it is, with a copy in {history}."
+    },
+    "nl": {
+      "import.replaceBodyShelf": "Open {name} as a new book? The desk is cleared for it, and the book on the desk now stays on your shelf as it is, with a copy in {history}."
+    },
+    "pl": {
+      "import.replaceBodyShelf": "Open {name} as a new book? The desk is cleared for it, and the book on the desk now stays on your shelf as it is, with a copy in {history}."
+    },
+    "ru": {
+      "import.replaceBodyShelf": "Open {name} as a new book? The desk is cleared for it, and the book on the desk now stays on your shelf as it is, with a copy in {history}."
+    },
+    "tr": {
+      "import.replaceBodyShelf": "Open {name} as a new book? The desk is cleared for it, and the book on the desk now stays on your shelf as it is, with a copy in {history}."
+    },
+    "ar": {
+      "import.replaceBodyShelf": "Open {name} as a new book? The desk is cleared for it, and the book on the desk now stays on your shelf as it is, with a copy in {history}."
+    },
+    "hi": {
+      "import.replaceBodyShelf": "{name} को नई किताब के रूप में खोलें? इसके लिए डेस्क खाली की जाएगी, और अभी डेस्क पर रखी किताब आपके शेल्फ़ पर जैसी है वैसी ही रहेगी, और उसकी एक कॉपी {history} में होगी।"
+    },
+    "mr": {
+      "import.replaceBodyShelf": "{name} नवे पुस्तक म्हणून उघडायचे? त्यासाठी डेस्क रिकामा केला जाईल, आणि सध्या डेस्कवर असलेले पुस्तक तुमच्या शेल्फवर जसे आहे तसे राहील, आणि त्याची एक प्रत {history} मध्ये असेल."
+    },
+    "ja": {
+      "import.replaceBodyShelf": "Open {name} as a new book? The desk is cleared for it, and the book on the desk now stays on your shelf as it is, with a copy in {history}."
+    },
+    "zh-Hans": {
+      "import.replaceBodyShelf": "Open {name} as a new book? The desk is cleared for it, and the book on the desk now stays on your shelf as it is, with a copy in {history}."
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 782,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceBodyShelf"]],
+          "gap": {"import.replaceBodyShelf": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 783,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceBodyShelf"]],
+          "gap": {"import.replaceBodyShelf": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 784,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceBodyShelf"]],
+          "gap": {"import.replaceBodyShelf": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 785,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceBodyShelf"]],
+          "gap": {"import.replaceBodyShelf": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 786,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceBodyShelf"]],
+          "gap": {"import.replaceBodyShelf": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 787,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceBodyShelf"]],
+          "gap": {"import.replaceBodyShelf": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 788,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceBodyShelf"]],
+          "gap": {"import.replaceBodyShelf": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 789,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceBodyShelf"]],
+          "gap": {"import.replaceBodyShelf": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 790,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceBodyShelf"]],
+          "gap": {"import.replaceBodyShelf": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 791,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceBodyShelf"]],
+          "gap": {"import.replaceBodyShelf": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 792,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceBodyShelf"]],
+          "gap": {"import.replaceBodyShelf": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 793,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceBodyShelf"]],
+          "gap": {"import.replaceBodyShelf": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 794,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceBodyShelf"]],
+          "gap": {"import.replaceBodyShelf": ""},
+          "tail": ""
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,378 @@
+{
+  "language": "fr",
+  "script": "latin",
+  "given": {
+    "f": [
+      {
+        "display": "Camille",
+        "transliteration": null,
+        "meaning": "jeune assistante"
+      },
+      {
+        "display": "Éléonore",
+        "transliteration": null,
+        "meaning": "lumière compatissante"
+      },
+      {
+        "display": "Margaux",
+        "transliteration": null,
+        "meaning": "perle fine"
+      },
+      {
+        "display": "Solène",
+        "transliteration": null,
+        "meaning": "solennelle et calme"
+      },
+      {
+        "display": "Céleste",
+        "transliteration": null,
+        "meaning": "du ciel clair"
+      },
+      {
+        "display": "Amélie",
+        "transliteration": null,
+        "meaning": "travailleuse et constante"
+      }
+    ],
+    "m": [
+      {
+        "display": "Bastien",
+        "transliteration": null,
+        "meaning": "vénérable"
+      },
+      {
+        "display": "Théodore",
+        "transliteration": null,
+        "meaning": "don précieux"
+      },
+      {
+        "display": "Henri",
+        "transliteration": null,
+        "meaning": "maître de maison"
+      },
+      {
+        "display": "Gaspard",
+        "transliteration": null,
+        "meaning": "gardien du trésor"
+      },
+      {
+        "display": "Lucien",
+        "transliteration": null,
+        "meaning": "né à l’aube"
+      },
+      {
+        "display": "Rémi",
+        "transliteration": null,
+        "meaning": "rameur tenace"
+      }
+    ],
+    "n": [
+      {
+        "display": "Camille",
+        "transliteration": null,
+        "meaning": "messager de paix"
+      },
+      {
+        "display": "Sacha",
+        "transliteration": null,
+        "meaning": "défenseur"
+      },
+      {
+        "display": "Alix",
+        "transliteration": null,
+        "meaning": "de noble lignée"
+      },
+      {
+        "display": "Dominique",
+        "transliteration": null,
+        "meaning": "du dimanche"
+      },
+      {
+        "display": "Lou",
+        "transliteration": null,
+        "meaning": "clarté renommée"
+      },
+      {
+        "display": "Claude",
+        "transliteration": null,
+        "meaning": "gardien patient"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Delacroix",
+      "transliteration": null,
+      "meaning": "de la croisée"
+    },
+    {
+      "display": "Beaumont",
+      "transliteration": null,
+      "meaning": "beau mont"
+    },
+    {
+      "display": "Vasseur",
+      "transliteration": null,
+      "meaning": "intendant"
+    },
+    {
+      "display": "Lemaire",
+      "transliteration": null,
+      "meaning": "chef de commune"
+    },
+    {
+      "display": "Marchand",
+      "transliteration": null,
+      "meaning": "négociant"
+    },
+    {
+      "display": "Lefèvre",
+      "transliteration": null,
+      "meaning": "forgeron"
+    }
+  ],
+  "places": [
+    {
+      "display": "Clairval",
+      "transliteration": null,
+      "meaning": "vallée lumineuse"
+    },
+    {
+      "display": "Saint-Brume",
+      "transliteration": null,
+      "meaning": "bourg dans la brume"
+    },
+    {
+      "display": "Port-Sable",
+      "transliteration": null,
+      "meaning": "havre sablonneux"
+    },
+    {
+      "display": "Rochefort-sur-Mer",
+      "transliteration": null,
+      "meaning": "roche fortifiée côtière"
+    },
+    {
+      "display": "Montclair",
+      "transliteration": null,
+      "meaning": "colline claire"
+    },
+    {
+      "display": "Vaux-le-Pont",
+      "transliteration": null,
+      "meaning": "vallons du pont"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "La mémoire d’une maison tient parfois à une seule marche qui grince.",
+      "attributedTo": "Octave Vasseur, Carnets de Clairval"
+    },
+    {
+      "text": "On ne ferme jamais vraiment une lettre que l’on a hésité à poster.",
+      "attributedTo": "Armande Beaumont, Correspondance choisie"
+    },
+    {
+      "text": "Le brouillard rend égaux les phares et les lanternes de poche.",
+      "attributedTo": "Hilaire Marchand, Annales Maritimes"
+    },
+    {
+      "text": "Chaque registre oublie le nom de celui qui a taillé la plume.",
+      "attributedTo": "Léonie Lefèvre, Notes d’archive"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Bureau",
+            "value": "Direction des Ports et Phares, {place}"
+          },
+          {
+            "label": "Référence",
+            "value": "{ref}"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          },
+          {
+            "label": "De",
+            "value": "{person}"
+          },
+          {
+            "label": "Objet",
+            "value": "Autorisation d’accostage et manifeste"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Bureau",
+            "value": "Compagnie des Messageries du Nord, {place}"
+          },
+          {
+            "label": "Référence",
+            "value": "{ref}"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          },
+          {
+            "label": "De",
+            "value": "{person}"
+          },
+          {
+            "label": "Objet",
+            "value": "Relevé trimestriel des dépêches"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Bureau télégraphique",
+            "value": "{place}"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          },
+          {
+            "label": "Destinataire",
+            "value": "{person}"
+          },
+          {
+            "label": "Dépêche",
+            "value": "NAVIRE RETENU PAR MARÉE STOP ATTENDRE QUAI EST STOP"
+          },
+          {
+            "label": "Référence",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Bureau télégraphique",
+            "value": "{place}"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          },
+          {
+            "label": "Destinataire",
+            "value": "{person}"
+          },
+          {
+            "label": "Dépêche",
+            "value": "DOSSIER PARVENU INTACT STOP CONFIRMER RÉCEPTION STOP"
+          },
+          {
+            "label": "Référence",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Bordereau n°",
+            "value": "{ref}"
+          },
+          {
+            "label": "Provenance",
+            "value": "{place}"
+          },
+          {
+            "label": "Réceptionnaire",
+            "value": "{person}"
+          },
+          {
+            "label": "Marchandise",
+            "value": "Douze caisses d’instruments d’optique et cartes"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Bordereau n°",
+            "value": "{ref}"
+          },
+          {
+            "label": "Provenance",
+            "value": "{place}"
+          },
+          {
+            "label": "Réceptionnaire",
+            "value": "{person}"
+          },
+          {
+            "label": "Marchandise",
+            "value": "Six ballots de papier vergé"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Autorité",
+            "value": "Douanes du Port — {place}"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          },
+          {
+            "label": "Greffier",
+            "value": "{person}"
+          },
+          {
+            "label": "Référence",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Autorité",
+            "value": "Greffe Municipal — {place}"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          },
+          {
+            "label": "Greffier",
+            "value": "{person}"
+          },
+          {
+            "label": "Référence",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,378 @@
+{
+  "language": "he",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "תמר",
+        "transliteration": "Tamar",
+        "meaning": "date palm"
+      },
+      {
+        "display": "נעה",
+        "transliteration": "Noa",
+        "meaning": "gentle motion"
+      },
+      {
+        "display": "מאיה",
+        "transliteration": "Maya",
+        "meaning": "spring water"
+      },
+      {
+        "display": "איילת",
+        "transliteration": "Ayelet",
+        "meaning": "morning gazelle"
+      },
+      {
+        "display": "יעל",
+        "transliteration": "Yael",
+        "meaning": "mountain ibex"
+      },
+      {
+        "display": "שירה",
+        "transliteration": "Shira",
+        "meaning": "song"
+      }
+    ],
+    "m": [
+      {
+        "display": "איתן",
+        "transliteration": "Eitan",
+        "meaning": "steadfast"
+      },
+      {
+        "display": "עומר",
+        "transliteration": "Omer",
+        "meaning": "sheaf of grain"
+      },
+      {
+        "display": "נדב",
+        "transliteration": "Nadav",
+        "meaning": "generous"
+      },
+      {
+        "display": "יונתן",
+        "transliteration": "Yonatan",
+        "meaning": "gift"
+      },
+      {
+        "display": "דניאל",
+        "transliteration": "Daniel",
+        "meaning": "just"
+      },
+      {
+        "display": "גיא",
+        "transliteration": "Guy",
+        "meaning": "valley"
+      }
+    ],
+    "n": [
+      {
+        "display": "אור",
+        "transliteration": "Or",
+        "meaning": "light"
+      },
+      {
+        "display": "נועם",
+        "transliteration": "Noam",
+        "meaning": "pleasantness"
+      },
+      {
+        "display": "טל",
+        "transliteration": "Tal",
+        "meaning": "morning dew"
+      },
+      {
+        "display": "יובל",
+        "transliteration": "Yuval",
+        "meaning": "stream"
+      },
+      {
+        "display": "עדי",
+        "transliteration": "Adi",
+        "meaning": "ornament"
+      },
+      {
+        "display": "שחר",
+        "transliteration": "Shahar",
+        "meaning": "dawn"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "מזרחי",
+      "transliteration": "Mizrahi",
+      "meaning": "eastern"
+    },
+    {
+      "display": "כהן",
+      "transliteration": "Cohen",
+      "meaning": "keeper"
+    },
+    {
+      "display": "לוי",
+      "transliteration": "Levi",
+      "meaning": "joined"
+    },
+    {
+      "display": "ברק",
+      "transliteration": "Barak",
+      "meaning": "lightning"
+    },
+    {
+      "display": "גולן",
+      "transliteration": "Golan",
+      "meaning": "highland"
+    },
+    {
+      "display": "שפירא",
+      "transliteration": "Shapira",
+      "meaning": "fair"
+    }
+  ],
+  "places": [
+    {
+      "display": "נמל השחר",
+      "transliteration": "Nemal HaShahar",
+      "meaning": "dawn harbor"
+    },
+    {
+      "display": "עמק המלח",
+      "transliteration": "Emek HaMelah",
+      "meaning": "salt valley"
+    },
+    {
+      "display": "גשר האבן",
+      "transliteration": "Gesher HaEven",
+      "meaning": "stone bridge"
+    },
+    {
+      "display": "עין צלולה",
+      "transliteration": "Ein Tzelula",
+      "meaning": "clear spring"
+    },
+    {
+      "display": "כף הרוח",
+      "transliteration": "Kaf HaRuah",
+      "meaning": "windy cape"
+    },
+    {
+      "display": "מגדל החוף",
+      "transliteration": "Migdal HaHof",
+      "meaning": "coastal tower"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "שום נמל אינו שוכח ספינה שמצאה מחסה מאחורי שוברו.",
+      "attributedTo": "גדעון ברק, יומן הנמל"
+    },
+    {
+      "text": "הערפל מעל המים משווה בין מגדלור לפנס כיס.",
+      "attributedTo": "רחל שפירא, מכתבי חוף"
+    },
+    {
+      "text": "פנקס המכס שוקל את התיבות ושותק על תוכנן.",
+      "attributedTo": "אבנר גולן, רשומות דרך"
+    },
+    {
+      "text": "מפתח בכיס כבד לעיתים יותר מן הדלת הסגורה.",
+      "attributedTo": "מרים מזרחי, ארכיון העיר"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "משרד",
+            "value": "רשות הנמל והמכס, {place}"
+          },
+          {
+            "label": "סימוכין",
+            "value": "{ref}"
+          },
+          {
+            "label": "תאריך",
+            "value": "{date}"
+          },
+          {
+            "label": "שולח",
+            "value": "{person}"
+          },
+          {
+            "label": "הנדון",
+            "value": "אישור עגינה ורשימת מטען"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "משרד",
+            "value": "מנהלת הדואר והטלגרף, {place}"
+          },
+          {
+            "label": "סימוכין",
+            "value": "{ref}"
+          },
+          {
+            "label": "תאריך",
+            "value": "{date}"
+          },
+          {
+            "label": "שולח",
+            "value": "{person}"
+          },
+          {
+            "label": "הנדון",
+            "value": "דוח תנועה רבעוני"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "תחנת טלגרף",
+            "value": "{place}"
+          },
+          {
+            "label": "תאריך",
+            "value": "{date}"
+          },
+          {
+            "label": "נמען",
+            "value": "{person}"
+          },
+          {
+            "label": "מברק",
+            "value": "הספינה מתעכבת בגלל ערפל סוף המתן ברציף הצפוני סוף"
+          },
+          {
+            "label": "סימוכין",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "תחנת טלגרף",
+            "value": "{place}"
+          },
+          {
+            "label": "תאריך",
+            "value": "{date}"
+          },
+          {
+            "label": "נמען",
+            "value": "{person}"
+          },
+          {
+            "label": "מברק",
+            "value": "המסמכים הגיעו בשלמות סוף אשר קבלה סוף"
+          },
+          {
+            "label": "סימוכין",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "תעודת משלוח",
+            "value": "{ref}"
+          },
+          {
+            "label": "מוצא",
+            "value": "{place}"
+          },
+          {
+            "label": "מקבל",
+            "value": "{person}"
+          },
+          {
+            "label": "מטען",
+            "value": "עשר תיבות מכשירי ניווט ומפות"
+          },
+          {
+            "label": "תאריך",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "תעודת משלוח",
+            "value": "{ref}"
+          },
+          {
+            "label": "מוצא",
+            "value": "{place}"
+          },
+          {
+            "label": "מקבל",
+            "value": "{person}"
+          },
+          {
+            "label": "מטען",
+            "value": "שש חבילות בד מפרש"
+          },
+          {
+            "label": "תאריך",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "רשות",
+            "value": "חותמת המכס — {place}"
+          },
+          {
+            "label": "תאריך",
+            "value": "{date}"
+          },
+          {
+            "label": "פקיד",
+            "value": "{person}"
+          },
+          {
+            "label": "סימוכין",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "רשות",
+            "value": "רשם העירייה — {place}"
+          },
+          {
+            "label": "תאריך",
+            "value": "{date}"
+          },
+          {
+            "label": "פקיד",
+            "value": "{person}"
+          },
+          {
+            "label": "סימוכין",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

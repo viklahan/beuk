@@ -1,0 +1,361 @@
+{
+  "feature": "footnotes-2",
+  "strings": {
+    "hi": {
+      "print.notesHint": "Beuk की प्रिंट PDF हर नोट को उसी पेज के नीचे रखती है जिस पर उसका हवाला आता है। ब्राउज़र से प्रिंट करने पर नोट हर अध्याय के आखिर में ही रहते हैं। ई-बुक में नोट हर अध्याय के आखिर में रहते हैं, और दोनों तरफ़ से लिंक होते हैं। अगर किसी अध्याय के नोट पेज के नीचे नहीं रखे जा सकते, तो वे उसके आखिर में रहते हैं और स्टोर जाँच बताती है कि कौन-से।",
+      "store.c.fnotes.name": "पेज के नीचे नोट",
+      "store.c.fnotes.ok": "सर्वर की बनाई PDF में सभी {n} नोट उसी पेज के नीचे रखे गए हैं जिस पर उनका हवाला आता है।",
+      "store.c.fnotes.warn": "किताब के {n} नोट पेज के नीचे की जगह अपने अध्याय के आखिर में छपे हैं: {list}।",
+      "store.c.fnotes.fix": "लंबे नोट को छोटा करें, उसका हवाला पैराग्राफ़ में पहले ले आएँ, या प्रिंट में नोट के नीचे “अध्याय के आखिर में” चुनें।",
+      "store.c.fnotes.r.time": "रेंडरर का समय खत्म हो गया",
+      "store.c.fnotes.r.full": "एक पेज पर उसके नोट नहीं समा सके",
+      "store.c.fnotes.r.long": "एक नोट अध्याय के खत्म होने के बाद भी बहुत आगे तक चला जाता है",
+      "store.c.fnotes.r.book": "पूरी किताब में यह अध्याय अलग तरह से टूटा",
+      "store.c.fnotes.r.final": "आखिरी दौर में एक हवाला खिसक गया",
+      "store.c.fnotes.r.note": "नोट का हवाला नहीं मिला या नोट नापा नहीं जा सका"
+    },
+    "mr": {
+      "print.notesHint": "Beuk ची प्रिंट PDF प्रत्येक टीप, तिचा संदर्भ ज्या पानावर येतो त्या पानाच्या तळाशी छापते. ब्राउझरमधून प्रिंट केल्यास टिपा प्रत्येक प्रकरणाच्या शेवटीच राहतात. ई-पुस्तकात टिपा प्रत्येक प्रकरणाच्या शेवटी असतात, आणि दोन्ही बाजूंनी लिंक केलेल्या असतात. एखाद्या प्रकरणाच्या टिपा पानाच्या तळाशी बसू शकल्या नाहीत, तर त्या प्रकरणाच्या शेवटीच राहतात आणि स्टोअर तपासणी कोणत्या ते सांगते.",
+      "store.c.fnotes.name": "पानाच्या तळाशी टिपा",
+      "store.c.fnotes.ok": "सर्व्हरने बनवलेल्या PDF मध्ये सर्व {n} टिपा, त्यांचा संदर्भ ज्या पानावर येतो त्या पानाच्या तळाशी आहेत.",
+      "store.c.fnotes.warn": "पुस्तकातील {n} टिपा पानाच्या तळाशी न येता त्यांच्या प्रकरणाच्या शेवटी छापल्या आहेत: {list}.",
+      "store.c.fnotes.fix": "लांब टीप छोटी करा, तिचा संदर्भ परिच्छेदात आधी आणा, किंवा प्रिंटमधील टिपा या पर्यायाखाली “प्रकरणाच्या शेवटी” निवडा.",
+      "store.c.fnotes.r.time": "रेंडररची वेळ संपली",
+      "store.c.fnotes.r.full": "एका पानावर त्याच्या टिपा मावल्या नाहीत",
+      "store.c.fnotes.r.long": "एक टीप प्रकरणाच्या शेवटाच्या खूप पुढे जाते",
+      "store.c.fnotes.r.book": "संपूर्ण पुस्तकात हे प्रकरण वेगळ्या पद्धतीने विभागले गेले",
+      "store.c.fnotes.r.final": "शेवटच्या फेरीत एक संदर्भ हलला",
+      "store.c.fnotes.r.note": "टिपेचा संदर्भ सापडला नाही किंवा टिपेचे माप घेता आले नाही"
+    }
+  },
+  "rows": {
+    "en": {
+      "hintMore": " If a chapter's notes cannot be set at the page foot, they stay at its end and the store check says which.",
+      "name": "Notes at the foot of the page",
+      "ok": "All {n} notes are set at the foot of the page their reference falls on, in the PDF the server made.",
+      "warn": "{n} of the book's notes are printed at the end of their chapter instead of at the page foot: {list}.",
+      "fix": "Shorten the long note, move its reference earlier in the paragraph, or choose “At the end of the chapter” under Notes in print.",
+      "rTime": "the renderer ran out of time",
+      "rFull": "a page could not hold its notes",
+      "rLong": "a note runs on too far past the chapter's end",
+      "rBook": "the chapter broke differently in the whole book",
+      "rFinal": "the final pass moved a reference",
+      "rNote": "the note's reference could not be found or the note measured"
+    },
+    "es": {
+      "hintMore": " Si las notas de un capítulo no caben al pie de la página, quedan al final del capítulo y la comprobación de tienda indica cuál.",
+      "name": "Notas al pie de página",
+      "ok": "Las {n} notas van al pie de la página donde cae su llamada, en el PDF que generó el servidor.",
+      "warn": "{n} notas del libro se imprimen al final de su capítulo en lugar de al pie de la página: {list}.",
+      "fix": "Acorta la nota larga, adelanta su llamada en el párrafo o elige «Al final del capítulo» en Notas en la edición impresa.",
+      "rTime": "el renderizador se quedó sin tiempo",
+      "rFull": "una página no podía contener sus notas",
+      "rLong": "una nota se extiende demasiado más allá del final del capítulo",
+      "rBook": "el capítulo se paginó de otra forma en el libro completo",
+      "rFinal": "la pasada final movió una llamada",
+      "rNote": "no se pudo encontrar la llamada de la nota o medir la nota"
+    },
+    "fr": {
+      "hintMore": " Si les notes d'un chapitre ne peuvent être placées en bas de page, elles restent en fin de chapitre et la vérification boutique indique lequel.",
+      "name": "Notes en bas de page",
+      "ok": "Les {n} notes sont placées en bas de la page où tombe leur appel, dans le PDF produit par le serveur.",
+      "warn": "{n} notes du livre sont imprimées en fin de chapitre au lieu du bas de page : {list}.",
+      "fix": "Raccourcissez la note longue, avancez son appel dans le paragraphe, ou choisissez « En fin de chapitre » sous Notes à l'impression.",
+      "rTime": "le moteur de rendu a manqué de temps",
+      "rFull": "une page ne pouvait pas contenir ses notes",
+      "rLong": "une note déborde trop loin après la fin du chapitre",
+      "rBook": "le chapitre s'est mis en pages autrement dans le livre entier",
+      "rFinal": "la passe finale a déplacé un appel",
+      "rNote": "l'appel de la note est introuvable ou la note n'a pu être mesurée"
+    },
+    "de": {
+      "hintMore": " Lassen sich die Anmerkungen eines Kapitels nicht am Seitenfuß setzen, bleiben sie am Kapitelende, und die Shop-Prüfung nennt das Kapitel.",
+      "name": "Fußnoten am Seitenfuß",
+      "ok": "Alle {n} Anmerkungen stehen im vom Server erzeugten PDF am Fuß der Seite ihres Verweises.",
+      "warn": "{n} Anmerkungen des Buchs stehen am Kapitelende statt am Seitenfuß: {list}.",
+      "fix": "Kürzen Sie die lange Anmerkung, setzen Sie ihren Verweis früher im Absatz oder wählen Sie unter „Anmerkungen im Druck“ „Am Ende des Kapitels“.",
+      "rTime": "der Renderer hatte keine Zeit mehr",
+      "rFull": "eine Seite konnte ihre Anmerkungen nicht aufnehmen",
+      "rLong": "eine Anmerkung läuft zu weit über das Kapitelende hinaus",
+      "rBook": "das Kapitel wurde im ganzen Buch anders umbrochen",
+      "rFinal": "der letzte Durchgang hat einen Verweis verschoben",
+      "rNote": "der Verweis der Anmerkung wurde nicht gefunden oder die Anmerkung nicht gemessen"
+    },
+    "it": {
+      "hintMore": " Se le note di un capitolo non possono andare a piè di pagina, restano alla fine del capitolo e il controllo per lo store indica quale.",
+      "name": "Note a piè di pagina",
+      "ok": "Tutte le {n} note sono a piè della pagina in cui cade il loro richiamo, nel PDF prodotto dal server.",
+      "warn": "{n} note del libro sono stampate alla fine del capitolo anziché a piè di pagina: {list}.",
+      "fix": "Accorcia la nota lunga, anticipa il suo richiamo nel paragrafo o scegli «Alla fine del capitolo» in Note nella stampa.",
+      "rTime": "il renderer ha esaurito il tempo",
+      "rFull": "una pagina non poteva contenere le sue note",
+      "rLong": "una nota prosegue troppo oltre la fine del capitolo",
+      "rBook": "il capitolo è stato impaginato diversamente nel libro intero",
+      "rFinal": "il passaggio finale ha spostato un richiamo",
+      "rNote": "il richiamo della nota non è stato trovato o la nota non è stata misurata"
+    },
+    "pt": {
+      "hintMore": " Se as notas de um capítulo não couberem no rodapé, ficam no fim do capítulo e a verificação da loja indica qual.",
+      "name": "Notas no rodapé",
+      "ok": "As {n} notas estão no rodapé da página onde cai a sua chamada, no PDF gerado pelo servidor.",
+      "warn": "{n} notas do livro são impressas no fim do capítulo em vez do rodapé: {list}.",
+      "fix": "Encurte a nota longa, antecipe a sua chamada no parágrafo ou escolha «No fim do capítulo» em Notas na impressão.",
+      "rTime": "o renderizador ficou sem tempo",
+      "rFull": "uma página não conseguia conter as suas notas",
+      "rLong": "uma nota continua demasiado para lá do fim do capítulo",
+      "rBook": "o capítulo foi paginado de outra forma no livro inteiro",
+      "rFinal": "a passagem final moveu uma chamada",
+      "rNote": "a chamada da nota não foi encontrada ou a nota não pôde ser medida"
+    },
+    "nl": {
+      "hintMore": " Passen de noten van een hoofdstuk niet onderaan de pagina, dan blijven ze aan het einde ervan en de winkelcontrole zegt welk hoofdstuk.",
+      "name": "Voetnoten onderaan de pagina",
+      "ok": "Alle {n} noten staan in de pdf van de server onderaan de pagina waar hun verwijzing staat.",
+      "warn": "{n} noten van het boek staan aan het einde van hun hoofdstuk in plaats van onderaan de pagina: {list}.",
+      "fix": "Kort de lange noot in, zet de verwijzing eerder in de alinea, of kies ‘Aan het einde van het hoofdstuk’ bij Noten in druk.",
+      "rTime": "de renderer had geen tijd meer",
+      "rFull": "een pagina kon haar noten niet bevatten",
+      "rLong": "een noot loopt te ver door na het einde van het hoofdstuk",
+      "rBook": "het hoofdstuk brak in het hele boek anders af",
+      "rFinal": "de laatste ronde verplaatste een verwijzing",
+      "rNote": "de verwijzing van de noot is niet gevonden of de noot kon niet worden gemeten"
+    },
+    "pl": {
+      "hintMore": " Jeśli przypisów rozdziału nie da się złożyć na dole strony, zostają na jego końcu, a kontrola sklepowa wskazuje który.",
+      "name": "Przypisy na dole strony",
+      "ok": "Wszystkie przypisy ({n}) stoją w PDF-ie z serwera na dole strony, na której pada ich odsyłacz.",
+      "warn": "Przypisy ({n}) są drukowane na końcu rozdziału zamiast na dole strony: {list}.",
+      "fix": "Skróć długi przypis, przesuń jego odsyłacz wcześniej w akapicie albo wybierz „Na końcu rozdziału” w Przypisach w druku.",
+      "rTime": "rendererowi zabrakło czasu",
+      "rFull": "strona nie mogła pomieścić swoich przypisów",
+      "rLong": "przypis wychodzi za daleko poza koniec rozdziału",
+      "rBook": "rozdział złamał się inaczej w całej książce",
+      "rFinal": "ostatni przebieg przesunął odsyłacz",
+      "rNote": "nie znaleziono odsyłacza przypisu lub nie dało się zmierzyć przypisu"
+    },
+    "ru": {
+      "hintMore": " Если примечания главы нельзя поставить внизу страницы, они остаются в её конце, а проверка для магазина называет главу.",
+      "name": "Сноски внизу страницы",
+      "ok": "Все примечания ({n}) стоят в PDF сервера внизу страницы, на которую приходится их сноска.",
+      "warn": "Примечания ({n}) напечатаны в конце главы, а не внизу страницы: {list}.",
+      "fix": "Сократите длинное примечание, перенесите сноску ближе к началу абзаца или выберите «В конце главы» в разделе «Примечания в печати».",
+      "rTime": "рендереру не хватило времени",
+      "rFull": "страница не вместила свои примечания",
+      "rLong": "примечание выходит слишком далеко за конец главы",
+      "rBook": "в целой книге глава сверстана иначе",
+      "rFinal": "последний проход сдвинул сноску",
+      "rNote": "сноска примечания не найдена или примечание не удалось измерить"
+    },
+    "tr": {
+      "hintMore": " Bir bölümün notları sayfa altına yerleştirilemezse bölüm sonunda kalır ve mağaza denetimi hangisi olduğunu söyler.",
+      "name": "Sayfa altı notları",
+      "ok": "{n} notun tümü, sunucunun ürettiği PDF'te göndermesinin düştüğü sayfanın altında.",
+      "warn": "Kitabın {n} notu sayfa altı yerine bölüm sonunda basılıyor: {list}.",
+      "fix": "Uzun notu kısaltın, göndermesini paragrafta daha öne alın ya da Baskıda notlar altında “Bölümün sonunda”yı seçin.",
+      "rTime": "işleyicinin süresi doldu",
+      "rFull": "bir sayfa notlarını sığdıramadı",
+      "rLong": "bir not bölüm sonunu çok fazla aşıyor",
+      "rBook": "bölüm kitabın tamamında farklı sayfalandı",
+      "rFinal": "son geçiş bir göndermeyi taşıdı",
+      "rNote": "notun göndermesi bulunamadı ya da not ölçülemedi"
+    },
+    "ar": {
+      "hintMore": " إذا تعذّر وضع حواشي فصل أسفل الصفحة تبقى في نهايته، ويذكر فحص المتجر أيّ فصل.",
+      "name": "الحواشي أسفل الصفحة",
+      "ok": "كل الحواشي ({n}) موضوعة أسفل الصفحة التي تقع فيها إحالتها، في ملف PDF الذي أنتجه الخادم.",
+      "warn": "تُطبع {n} من حواشي الكتاب في نهاية فصلها بدلًا من أسفل الصفحة: {list}.",
+      "fix": "اختصر الحاشية الطويلة، أو قدّم إحالتها في الفقرة، أو اختر «في نهاية الفصل» ضمن الحواشي في الطباعة.",
+      "rTime": "نفد وقت أداة الإخراج",
+      "rFull": "لم تتسع صفحة لحواشيها",
+      "rLong": "حاشية تمتد كثيرًا بعد نهاية الفصل",
+      "rBook": "انقسم الفصل إلى صفحات بشكل مختلف في الكتاب كاملًا",
+      "rFinal": "نقلت المرحلة الأخيرة إحالةً",
+      "rNote": "تعذّر العثور على إحالة الحاشية أو قياس الحاشية"
+    },
+    "ja": {
+      "hintMore": " 章の注をページ下部に組めない場合、その章の注は章末に残り、ストア向けチェックがどの章かを示します。",
+      "name": "ページ下部の脚注",
+      "ok": "サーバーが作成した PDF では、{n} 件の注すべてが参照記号のあるページの下部に組まれています。",
+      "warn": "{n} 件の注がページ下部ではなく章末に印刷されます：{list}。",
+      "fix": "長い注を短くするか、参照記号を段落の前のほうへ移すか、「印刷での注」で「章の末尾（後注）」を選んでください。",
+      "rTime": "レンダラーの時間が足りませんでした",
+      "rFull": "ページに注が収まりませんでした",
+      "rLong": "注が章末を越えて長く続きすぎます",
+      "rBook": "本全体では章の改ページが異なりました",
+      "rFinal": "最終パスで参照記号が移動しました",
+      "rNote": "注の参照記号が見つからないか、注を計測できませんでした"
+    },
+    "zh-Hans": {
+      "hintMore": " 如果某章的注释无法排在页面底部，它们会留在章末，商店检查会指出是哪一章。",
+      "name": "页面底部脚注",
+      "ok": "在服务器生成的 PDF 中，全部 {n} 条注释都排在其引用所在页的底部。",
+      "warn": "有 {n} 条注释印在章末，而不是页面底部：{list}。",
+      "fix": "缩短这条长注释、把它的引用移到段落前部，或在“印刷中的注释”中选择“章节末尾（尾注）”。",
+      "rTime": "渲染器时间不够",
+      "rFull": "某一页容纳不下它的注释",
+      "rLong": "某条注释越过章末太多",
+      "rBook": "该章在整本书中的分页与单独测量时不同",
+      "rFinal": "最后一遍排版移动了某个引用",
+      "rNote": "找不到注释的引用，或无法测量该注释"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 300,
+        "kind": "table",
+        "array": {
+          "indent": "\n        ",
+          "lines": [
+            ["en"],
+            ["es"],
+            ["fr"],
+            ["de"],
+            ["it"],
+            ["pt"],
+            ["nl"],
+            ["pl"],
+            ["ru"],
+            ["tr"],
+            ["ar"],
+            ["ja"],
+            ["zh-Hans"]
+          ],
+          "child": {
+            "en": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "hintMore", "name", "ok", "warn", "fix"],
+                ["rTime", "rFull", "rLong", "rBook", "rFinal", "rNote"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "es": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "hintMore", "name", "ok", "warn", "fix"],
+                ["rTime", "rFull", "rLong", "rBook", "rFinal", "rNote"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "fr": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "hintMore", "name", "ok", "warn", "fix"],
+                ["rTime", "rFull", "rLong", "rBook", "rFinal", "rNote"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "de": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "hintMore", "name", "ok", "warn", "fix"],
+                ["rTime", "rFull", "rLong", "rBook", "rFinal", "rNote"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "it": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "hintMore", "name", "ok", "warn", "fix"],
+                ["rTime", "rFull", "rLong", "rBook", "rFinal", "rNote"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "pt": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "hintMore", "name", "ok", "warn", "fix"],
+                ["rTime", "rFull", "rLong", "rBook", "rFinal", "rNote"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "nl": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "hintMore", "name", "ok", "warn", "fix"],
+                ["rTime", "rFull", "rLong", "rBook", "rFinal", "rNote"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "pl": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "hintMore", "name", "ok", "warn", "fix"],
+                ["rTime", "rFull", "rLong", "rBook", "rFinal", "rNote"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "ru": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "hintMore", "name", "ok", "warn", "fix"],
+                ["rTime", "rFull", "rLong", "rBook", "rFinal", "rNote"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "tr": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "hintMore", "name", "ok", "warn", "fix"],
+                ["rTime", "rFull", "rLong", "rBook", "rFinal", "rNote"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "ar": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "hintMore", "name", "ok", "warn", "fix"],
+                ["rTime", "rFull", "rLong", "rBook", "rFinal", "rNote"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "ja": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "hintMore", "name", "ok", "warn", "fix"],
+                ["rTime", "rFull", "rLong", "rBook", "rFinal", "rNote"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "zh-Hans": {
+              "inline": true,
+              "indent": "\n          ",
+              "lines": [
+                ["lang", "hintMore", "name", "ok", "warn", "fix"],
+                ["rTime", "rFull", "rLong", "rBook", "rFinal", "rNote"]
+              ],
+              "gap": {"lang": ""},
+              "tail": ""
+            }
+          },
+          "tail": "\n      "
+        }
+      }
+    ]
+  }
+}

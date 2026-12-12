@@ -1,0 +1,378 @@
+{
+  "language": "as",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "জোনালী",
+        "transliteration": "Jonali",
+        "meaning": "moonlit"
+      },
+      {
+        "display": "বৰষা",
+        "transliteration": "Boroxa",
+        "meaning": "monsoon rain"
+      },
+      {
+        "display": "মাধুৰী",
+        "transliteration": "Madhuri",
+        "meaning": "sweetness"
+      },
+      {
+        "display": "কুঁৱলী",
+        "transliteration": "Kuwoli",
+        "meaning": "winter mist"
+      },
+      {
+        "display": "প্ৰিয়ংকা",
+        "transliteration": "Priyanka",
+        "meaning": "amiable"
+      },
+      {
+        "display": "ৰূপালী",
+        "transliteration": "Rupali",
+        "meaning": "silvery"
+      }
+    ],
+    "m": [
+      {
+        "display": "অৰূপ",
+        "transliteration": "Arup",
+        "meaning": "formless grace"
+      },
+      {
+        "display": "পৰাগ",
+        "transliteration": "Porag",
+        "meaning": "pollen"
+      },
+      {
+        "display": "ৰক্তিম",
+        "transliteration": "Roktim",
+        "meaning": "crimson dawn"
+      },
+      {
+        "display": "নয়ন",
+        "transliteration": "Noyon",
+        "meaning": "eye"
+      },
+      {
+        "display": "বিকাশ",
+        "transliteration": "Bikash",
+        "meaning": "blossoming"
+      },
+      {
+        "display": "মৃদুল",
+        "transliteration": "Mridul",
+        "meaning": "gentle"
+      }
+    ],
+    "n": [
+      {
+        "display": "কিৰণ",
+        "transliteration": "Kiron",
+        "meaning": "ray of light"
+      },
+      {
+        "display": "কমল",
+        "transliteration": "Komol",
+        "meaning": "lotus"
+      },
+      {
+        "display": "পোহৰ",
+        "transliteration": "Pohor",
+        "meaning": "light"
+      },
+      {
+        "display": "শিশিৰ",
+        "transliteration": "Xixir",
+        "meaning": "dew"
+      },
+      {
+        "display": "বতাহ",
+        "transliteration": "Botah",
+        "meaning": "wind"
+      },
+      {
+        "display": "নীল",
+        "transliteration": "Neel",
+        "meaning": "blue"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "বৰুৱা",
+      "transliteration": "Baruah",
+      "meaning": "steward"
+    },
+    {
+      "display": "গগৈ",
+      "transliteration": "Gogoi",
+      "meaning": "noble clan"
+    },
+    {
+      "display": "শৰ্মা",
+      "transliteration": "Sarma",
+      "meaning": "shelter"
+    },
+    {
+      "display": "দাস",
+      "transliteration": "Das",
+      "meaning": "devoted"
+    },
+    {
+      "display": "কলিতা",
+      "transliteration": "Kalita",
+      "meaning": "artisan"
+    },
+    {
+      "display": "হাজৰিকা",
+      "transliteration": "Hazarika",
+      "meaning": "commander"
+    }
+  ],
+  "places": [
+    {
+      "display": "বগাঘাট",
+      "transliteration": "Bogaghat",
+      "meaning": "white river landing"
+    },
+    {
+      "display": "কুঁৱলীপাৰ",
+      "transliteration": "Kuwolipar",
+      "meaning": "misty shore"
+    },
+    {
+      "display": "শিলসাঁকো",
+      "transliteration": "Xilxako",
+      "meaning": "stone bridge"
+    },
+    {
+      "display": "নীলবিল",
+      "transliteration": "Neelbil",
+      "meaning": "blue lake"
+    },
+    {
+      "display": "পুৰণি বন্দৰ",
+      "transliteration": "Puroni Bondor",
+      "meaning": "old port"
+    },
+    {
+      "display": "বালিচৰ",
+      "transliteration": "Balichor",
+      "meaning": "river sandbar"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "ধুমুহাত আশ্ৰয় লোৱা নাওখন কোনো ঘাটে নাপাহৰে।",
+      "attributedTo": "হেমচন্দ্ৰ বৰুৱা, ঘাটৰ বহী"
+    },
+    {
+      "text": "কুঁৱলীৰ মাজত বন্তিঘৰ আৰু হাতৰ চাকি একে যেন লাগে।",
+      "attributedTo": "লাৱণ্য হাজৰিকা, বগাঘাটৰ চিঠি"
+    },
+    {
+      "text": "মাচুলৰ বহীত বাকচৰ ওজন থাকে, ভিতৰৰ কাহিনী নহয়।",
+      "attributedTo": "প্ৰভাত গগৈ, পুৰণি নথি"
+    },
+    {
+      "text": "ড্ৰয়াৰত থোৱা চিঠি পঠোৱা চিঠিতকৈ গধুৰ।",
+      "attributedTo": "মালতী কলিতা, ডায়েৰী"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "কাৰ্যালয়",
+            "value": "বন্দৰ আৰু মাচুল কাৰ্যালয়, {place}"
+          },
+          {
+            "label": "পত্ৰ নং",
+            "value": "{ref}"
+          },
+          {
+            "label": "তাৰিখ",
+            "value": "{date}"
+          },
+          {
+            "label": "প্ৰেৰক",
+            "value": "{person}"
+          },
+          {
+            "label": "বিষয়",
+            "value": "নাও ৰখাৰ অনুমতি আৰু সামগ্ৰী তালিকা"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "কাৰ্যালয়",
+            "value": "ডাক আৰু তাৰ বিভাগ, {place}"
+          },
+          {
+            "label": "পত্ৰ নং",
+            "value": "{ref}"
+          },
+          {
+            "label": "তাৰিখ",
+            "value": "{date}"
+          },
+          {
+            "label": "প্ৰেৰক",
+            "value": "{person}"
+          },
+          {
+            "label": "বিষয়",
+            "value": "ত্ৰৈমাসিক নদী প্ৰতিবেদন"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "তাৰঘৰ",
+            "value": "{place}"
+          },
+          {
+            "label": "তাৰিখ",
+            "value": "{date}"
+          },
+          {
+            "label": "প্ৰাপক",
+            "value": "{person}"
+          },
+          {
+            "label": "বাৰ্তা",
+            "value": "কুঁৱলীৰ বাবে জাহাজ পলম হৈছে ষ্টপ ঘাটত অপেক্ষা কৰক ষ্টপ"
+          },
+          {
+            "label": "পত্ৰ নং",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "তাৰঘৰ",
+            "value": "{place}"
+          },
+          {
+            "label": "তাৰিখ",
+            "value": "{date}"
+          },
+          {
+            "label": "প্ৰাপক",
+            "value": "{person}"
+          },
+          {
+            "label": "বাৰ্তা",
+            "value": "কাগজপত্ৰ নিৰাপদে পালে ষ্টপ খবৰ দিয়ক ষ্টপ"
+          },
+          {
+            "label": "পত্ৰ নং",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "চালান নং",
+            "value": "{ref}"
+          },
+          {
+            "label": "প্ৰস্থান স্থান",
+            "value": "{place}"
+          },
+          {
+            "label": "গ্ৰহীতা",
+            "value": "{person}"
+          },
+          {
+            "label": "সামগ্ৰী",
+            "value": "দহ বাকচ জোখ-মাখৰ যন্ত্ৰ আৰু মানচিত্ৰ"
+          },
+          {
+            "label": "তাৰিখ",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "চালান নং",
+            "value": "{ref}"
+          },
+          {
+            "label": "প্ৰস্থান স্থান",
+            "value": "{place}"
+          },
+          {
+            "label": "গ্ৰহীতা",
+            "value": "{person}"
+          },
+          {
+            "label": "সামগ্ৰী",
+            "value": "ছয় টোপোলা পাল কাপোৰ"
+          },
+          {
+            "label": "তাৰিখ",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "কৰ্তৃপক্ষ",
+            "value": "মাচুল মোহৰ — {place}"
+          },
+          {
+            "label": "তাৰিখ",
+            "value": "{date}"
+          },
+          {
+            "label": "কেৰাণী",
+            "value": "{person}"
+          },
+          {
+            "label": "পত্ৰ নং",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "কৰ্তৃপক্ষ",
+            "value": "নগৰ অভিলেখাগাৰ — {place}"
+          },
+          {
+            "label": "তাৰিখ",
+            "value": "{date}"
+          },
+          {
+            "label": "কেৰাণী",
+            "value": "{person}"
+          },
+          {
+            "label": "পত্ৰ নং",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

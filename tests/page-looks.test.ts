@@ -6,6 +6,7 @@ import { after, before, test } from 'node:test';
 import { buildApp } from '../src/app.js';
 import { changeConfirmEmail, changeNoticeEmail, signupConfirmEmail } from '../src/account/confirm.js';
 import { arcApprovedEmail, arcAuthorWaitingEmail, arcCodeEmail, arcDeclinedEmail, arcPendingEmail, arcReadyEmail } from '../src/arc/emails.js';
+import { getBlogContent } from '../src/blog/content.js';
 import { getBowmarketContent } from '../src/bowmarket/content.js';
 import type { Config } from '../src/config.js';
 import type { Db } from '../src/db.js';
@@ -195,6 +196,7 @@ before(async () => {
   fill.issue = String(issue.number);
   fill.story = [...issue.storyBySlug.values()].find((s) => s.hasPage)!.slug;
   fill.bow = [...getBowmarketContent().itemBySlug.keys()][0];
+  fill.post = getBlogContent().posts[0].slug;
 });
 
 after(async () => {

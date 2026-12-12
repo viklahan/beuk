@@ -1,0 +1,378 @@
+{
+  "language": "ja",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "陽菜",
+        "transliteration": "Hina",
+        "meaning": "sunlit greens"
+      },
+      {
+        "display": "美咲",
+        "transliteration": "Misaki",
+        "meaning": "beautiful blossom"
+      },
+      {
+        "display": "葵",
+        "transliteration": "Aoi",
+        "meaning": "hollyhock"
+      },
+      {
+        "display": "楓",
+        "transliteration": "Kaede",
+        "meaning": "maple leaf"
+      },
+      {
+        "display": "結衣",
+        "transliteration": "Yui",
+        "meaning": "binding harmony"
+      },
+      {
+        "display": "澄子",
+        "transliteration": "Sumiko",
+        "meaning": "clear child"
+      }
+    ],
+    "m": [
+      {
+        "display": "蓮",
+        "transliteration": "Ren",
+        "meaning": "lotus"
+      },
+      {
+        "display": "陽翔",
+        "transliteration": "Haruto",
+        "meaning": "soaring sun"
+      },
+      {
+        "display": "健太",
+        "transliteration": "Kenta",
+        "meaning": "strong and steady"
+      },
+      {
+        "display": "直樹",
+        "transliteration": "Naoki",
+        "meaning": "honest tree"
+      },
+      {
+        "display": "誠",
+        "transliteration": "Makoto",
+        "meaning": "sincerity"
+      },
+      {
+        "display": "悠真",
+        "transliteration": "Yuma",
+        "meaning": "calm truth"
+      }
+    ],
+    "n": [
+      {
+        "display": "蒼",
+        "transliteration": "Aoi",
+        "meaning": "deep blue"
+      },
+      {
+        "display": "光",
+        "transliteration": "Hikaru",
+        "meaning": "radiant light"
+      },
+      {
+        "display": "空",
+        "transliteration": "Sora",
+        "meaning": "open sky"
+      },
+      {
+        "display": "凪",
+        "transliteration": "Nagi",
+        "meaning": "sea calm"
+      },
+      {
+        "display": "律",
+        "transliteration": "Ritsu",
+        "meaning": "steady rhythm"
+      },
+      {
+        "display": "泉",
+        "transliteration": "Izumi",
+        "meaning": "clear spring"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "高橋",
+      "transliteration": "Takahashi",
+      "meaning": "high bridge"
+    },
+    {
+      "display": "森田",
+      "transliteration": "Morita",
+      "meaning": "forest ricefield"
+    },
+    {
+      "display": "清水",
+      "transliteration": "Shimizu",
+      "meaning": "clear water"
+    },
+    {
+      "display": "藤井",
+      "transliteration": "Fujii",
+      "meaning": "wisteria well"
+    },
+    {
+      "display": "小林",
+      "transliteration": "Kobayashi",
+      "meaning": "small grove"
+    },
+    {
+      "display": "石井",
+      "transliteration": "Ishii",
+      "meaning": "stone well"
+    }
+  ],
+  "places": [
+    {
+      "display": "白霧港",
+      "transliteration": "Shiromuko",
+      "meaning": "white mist harbor"
+    },
+    {
+      "display": "石橋町",
+      "transliteration": "Ishibashicho",
+      "meaning": "stone bridge town"
+    },
+    {
+      "display": "静湾",
+      "transliteration": "Shizuwani",
+      "meaning": "quiet bay"
+    },
+    {
+      "display": "澄湖",
+      "transliteration": "Sumiko",
+      "meaning": "clear lake"
+    },
+    {
+      "display": "松岬",
+      "transliteration": "Matsumisaki",
+      "meaning": "pine cape"
+    },
+    {
+      "display": "古桟橋",
+      "transliteration": "Furusanbashi",
+      "meaning": "old wooden pier"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "冬の嵐を凌いだ船を、港の石垣は決して忘れない。",
+      "attributedTo": "藤井正雄『白霧港日誌』"
+    },
+    {
+      "text": "海霧の中では灯台も手元の提灯も同じ明るさになる。",
+      "attributedTo": "清水澄子『静湾書簡』"
+    },
+    {
+      "text": "税関の台帳は箱の重さを記しても、中身の意味は語らない。",
+      "attributedTo": "森田誠一『港務記録』"
+    },
+    {
+      "text": "机に残した手紙ほど、投函した手紙より重くなる。",
+      "attributedTo": "小林文江『冬の手帳』"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "役所",
+            "value": "港湾税関事務所, {place}"
+          },
+          {
+            "label": "文書番号",
+            "value": "{ref}"
+          },
+          {
+            "label": "日付",
+            "value": "{date}"
+          },
+          {
+            "label": "差出人",
+            "value": "{person}"
+          },
+          {
+            "label": "件名",
+            "value": "入港許可および積荷目録"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "役所",
+            "value": "北部鉄道電信局, {place}"
+          },
+          {
+            "label": "文書番号",
+            "value": "{ref}"
+          },
+          {
+            "label": "日付",
+            "value": "{date}"
+          },
+          {
+            "label": "差出人",
+            "value": "{person}"
+          },
+          {
+            "label": "件名",
+            "value": "四半期輸送報告書"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "電信局",
+            "value": "{place}"
+          },
+          {
+            "label": "日付",
+            "value": "{date}"
+          },
+          {
+            "label": "宛先",
+            "value": "{person}"
+          },
+          {
+            "label": "電文",
+            "value": "濃霧ノタメ入港遅延ス 桟橋ニテ待タレタシ"
+          },
+          {
+            "label": "文書番号",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "電信局",
+            "value": "{place}"
+          },
+          {
+            "label": "日付",
+            "value": "{date}"
+          },
+          {
+            "label": "宛先",
+            "value": "{person}"
+          },
+          {
+            "label": "電文",
+            "value": "書類異状ナク受領セリ 出発ヲ確認サレタシ"
+          },
+          {
+            "label": "文書番号",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "送り状番号",
+            "value": "{ref}"
+          },
+          {
+            "label": "発送地",
+            "value": "{place}"
+          },
+          {
+            "label": "荷受人",
+            "value": "{person}"
+          },
+          {
+            "label": "品目",
+            "value": "測量器具および海図 十箱"
+          },
+          {
+            "label": "日付",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "送り状番号",
+            "value": "{ref}"
+          },
+          {
+            "label": "発送地",
+            "value": "{place}"
+          },
+          {
+            "label": "荷受人",
+            "value": "{person}"
+          },
+          {
+            "label": "品目",
+            "value": "帆布 六反"
+          },
+          {
+            "label": "日付",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "管轄",
+            "value": "税関検査済印 — {place}"
+          },
+          {
+            "label": "日付",
+            "value": "{date}"
+          },
+          {
+            "label": "担当",
+            "value": "{person}"
+          },
+          {
+            "label": "文書番号",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "管轄",
+            "value": "市役所文書課 — {place}"
+          },
+          {
+            "label": "日付",
+            "value": "{date}"
+          },
+          {
+            "label": "担当",
+            "value": "{person}"
+          },
+          {
+            "label": "文書番号",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

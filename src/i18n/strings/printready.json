@@ -1,0 +1,345 @@
+{
+  "feature": "printready",
+  "strings": {
+    "en": {
+      "pr.paused": "Your free trial has ended, so print-ready PDFs are paused until you choose a plan. You can still write, typeset and preview, and download your own words any time: the backup file, Word and Markdown, and Download all my data.",
+      "pr.jobGone": "The server no longer has this job. Press the button again to make the PDF.",
+      "pr.note": "Open Print View and Download Print HTML are a print preview: use them to check the pages and to print them yourself. The file to send to a store is the print-ready PDF the server makes. Download print-ready PDF starts it.",
+      "pr.btn": "Download print-ready PDF",
+      "pr.signin": "Sign in to make the print-ready PDF. The server makes it from the copy on your shelf.",
+      "pr.running": "Making the print-ready PDF on the server. A long book can take several minutes. This line says when it is ready.",
+      "pr.stillRunning": "Still running on the server. It keeps going if you close this window. Press the button again to check on it.",
+      "pr.failed": "The print-ready PDF could not be made: {error}",
+      "pr.noFile": "The server finished, but there is no PDF to download. Try again.",
+      "pr.ready": "Your print-ready PDF is ready."
+    },
+    "es": {
+      "pr.paused": "Your free trial has ended, so print-ready PDFs are paused until you choose a plan. You can still write, typeset and preview, and download your own words any time: the backup file, Word and Markdown, and Download all my data.",
+      "pr.jobGone": "The server no longer has this job. Press the button again to make the PDF.",
+      "pr.note": "Open Print View and Download Print HTML are a print preview: use them to check the pages and to print them yourself. The file to send to a store is the print-ready PDF the server makes. Download print-ready PDF starts it.",
+      "pr.btn": "Download print-ready PDF",
+      "pr.signin": "Sign in to make the print-ready PDF. The server makes it from the copy on your shelf.",
+      "pr.running": "Making the print-ready PDF on the server. A long book can take several minutes. This line says when it is ready.",
+      "pr.stillRunning": "Still running on the server. It keeps going if you close this window. Press the button again to check on it.",
+      "pr.failed": "The print-ready PDF could not be made: {error}",
+      "pr.noFile": "The server finished, but there is no PDF to download. Try again.",
+      "pr.ready": "Your print-ready PDF is ready."
+    },
+    "fr": {
+      "pr.paused": "Your free trial has ended, so print-ready PDFs are paused until you choose a plan. You can still write, typeset and preview, and download your own words any time: the backup file, Word and Markdown, and Download all my data.",
+      "pr.jobGone": "The server no longer has this job. Press the button again to make the PDF.",
+      "pr.note": "Open Print View and Download Print HTML are a print preview: use them to check the pages and to print them yourself. The file to send to a store is the print-ready PDF the server makes. Download print-ready PDF starts it.",
+      "pr.btn": "Download print-ready PDF",
+      "pr.signin": "Sign in to make the print-ready PDF. The server makes it from the copy on your shelf.",
+      "pr.running": "Making the print-ready PDF on the server. A long book can take several minutes. This line says when it is ready.",
+      "pr.stillRunning": "Still running on the server. It keeps going if you close this window. Press the button again to check on it.",
+      "pr.failed": "The print-ready PDF could not be made: {error}",
+      "pr.noFile": "The server finished, but there is no PDF to download. Try again.",
+      "pr.ready": "Your print-ready PDF is ready."
+    },
+    "de": {
+      "pr.paused": "Your free trial has ended, so print-ready PDFs are paused until you choose a plan. You can still write, typeset and preview, and download your own words any time: the backup file, Word and Markdown, and Download all my data.",
+      "pr.jobGone": "The server no longer has this job. Press the button again to make the PDF.",
+      "pr.note": "Open Print View and Download Print HTML are a print preview: use them to check the pages and to print them yourself. The file to send to a store is the print-ready PDF the server makes. Download print-ready PDF starts it.",
+      "pr.btn": "Download print-ready PDF",
+      "pr.signin": "Sign in to make the print-ready PDF. The server makes it from the copy on your shelf.",
+      "pr.running": "Making the print-ready PDF on the server. A long book can take several minutes. This line says when it is ready.",
+      "pr.stillRunning": "Still running on the server. It keeps going if you close this window. Press the button again to check on it.",
+      "pr.failed": "The print-ready PDF could not be made: {error}",
+      "pr.noFile": "The server finished, but there is no PDF to download. Try again.",
+      "pr.ready": "Your print-ready PDF is ready."
+    },
+    "it": {
+      "pr.paused": "Your free trial has ended, so print-ready PDFs are paused until you choose a plan. You can still write, typeset and preview, and download your own words any time: the backup file, Word and Markdown, and Download all my data.",
+      "pr.jobGone": "The server no longer has this job. Press the button again to make the PDF.",
+      "pr.note": "Open Print View and Download Print HTML are a print preview: use them to check the pages and to print them yourself. The file to send to a store is the print-ready PDF the server makes. Download print-ready PDF starts it.",
+      "pr.btn": "Download print-ready PDF",
+      "pr.signin": "Sign in to make the print-ready PDF. The server makes it from the copy on your shelf.",
+      "pr.running": "Making the print-ready PDF on the server. A long book can take several minutes. This line says when it is ready.",
+      "pr.stillRunning": "Still running on the server. It keeps going if you close this window. Press the button again to check on it.",
+      "pr.failed": "The print-ready PDF could not be made: {error}",
+      "pr.noFile": "The server finished, but there is no PDF to download. Try again.",
+      "pr.ready": "Your print-ready PDF is ready."
+    },
+    "pt": {
+      "pr.paused": "Your free trial has ended, so print-ready PDFs are paused until you choose a plan. You can still write, typeset and preview, and download your own words any time: the backup file, Word and Markdown, and Download all my data.",
+      "pr.jobGone": "The server no longer has this job. Press the button again to make the PDF.",
+      "pr.note": "Open Print View and Download Print HTML are a print preview: use them to check the pages and to print them yourself. The file to send to a store is the print-ready PDF the server makes. Download print-ready PDF starts it.",
+      "pr.btn": "Download print-ready PDF",
+      "pr.signin": "Sign in to make the print-ready PDF. The server makes it from the copy on your shelf.",
+      "pr.running": "Making the print-ready PDF on the server. A long book can take several minutes. This line says when it is ready.",
+      "pr.stillRunning": "Still running on the server. It keeps going if you close this window. Press the button again to check on it.",
+      "pr.failed": "The print-ready PDF could not be made: {error}",
+      "pr.noFile": "The server finished, but there is no PDF to download. Try again.",
+      "pr.ready": "Your print-ready PDF is ready."
+    },
+    "nl": {
+      "pr.paused": "Your free trial has ended, so print-ready PDFs are paused until you choose a plan. You can still write, typeset and preview, and download your own words any time: the backup file, Word and Markdown, and Download all my data.",
+      "pr.jobGone": "The server no longer has this job. Press the button again to make the PDF.",
+      "pr.note": "Open Print View and Download Print HTML are a print preview: use them to check the pages and to print them yourself. The file to send to a store is the print-ready PDF the server makes. Download print-ready PDF starts it.",
+      "pr.btn": "Download print-ready PDF",
+      "pr.signin": "Sign in to make the print-ready PDF. The server makes it from the copy on your shelf.",
+      "pr.running": "Making the print-ready PDF on the server. A long book can take several minutes. This line says when it is ready.",
+      "pr.stillRunning": "Still running on the server. It keeps going if you close this window. Press the button again to check on it.",
+      "pr.failed": "The print-ready PDF could not be made: {error}",
+      "pr.noFile": "The server finished, but there is no PDF to download. Try again.",
+      "pr.ready": "Your print-ready PDF is ready."
+    },
+    "pl": {
+      "pr.paused": "Your free trial has ended, so print-ready PDFs are paused until you choose a plan. You can still write, typeset and preview, and download your own words any time: the backup file, Word and Markdown, and Download all my data.",
+      "pr.jobGone": "The server no longer has this job. Press the button again to make the PDF.",
+      "pr.note": "Open Print View and Download Print HTML are a print preview: use them to check the pages and to print them yourself. The file to send to a store is the print-ready PDF the server makes. Download print-ready PDF starts it.",
+      "pr.btn": "Download print-ready PDF",
+      "pr.signin": "Sign in to make the print-ready PDF. The server makes it from the copy on your shelf.",
+      "pr.running": "Making the print-ready PDF on the server. A long book can take several minutes. This line says when it is ready.",
+      "pr.stillRunning": "Still running on the server. It keeps going if you close this window. Press the button again to check on it.",
+      "pr.failed": "The print-ready PDF could not be made: {error}",
+      "pr.noFile": "The server finished, but there is no PDF to download. Try again.",
+      "pr.ready": "Your print-ready PDF is ready."
+    },
+    "ru": {
+      "pr.paused": "Your free trial has ended, so print-ready PDFs are paused until you choose a plan. You can still write, typeset and preview, and download your own words any time: the backup file, Word and Markdown, and Download all my data.",
+      "pr.jobGone": "The server no longer has this job. Press the button again to make the PDF.",
+      "pr.note": "Open Print View and Download Print HTML are a print preview: use them to check the pages and to print them yourself. The file to send to a store is the print-ready PDF the server makes. Download print-ready PDF starts it.",
+      "pr.btn": "Download print-ready PDF",
+      "pr.signin": "Sign in to make the print-ready PDF. The server makes it from the copy on your shelf.",
+      "pr.running": "Making the print-ready PDF on the server. A long book can take several minutes. This line says when it is ready.",
+      "pr.stillRunning": "Still running on the server. It keeps going if you close this window. Press the button again to check on it.",
+      "pr.failed": "The print-ready PDF could not be made: {error}",
+      "pr.noFile": "The server finished, but there is no PDF to download. Try again.",
+      "pr.ready": "Your print-ready PDF is ready."
+    },
+    "tr": {
+      "pr.paused": "Your free trial has ended, so print-ready PDFs are paused until you choose a plan. You can still write, typeset and preview, and download your own words any time: the backup file, Word and Markdown, and Download all my data.",
+      "pr.jobGone": "The server no longer has this job. Press the button again to make the PDF.",
+      "pr.note": "Open Print View and Download Print HTML are a print preview: use them to check the pages and to print them yourself. The file to send to a store is the print-ready PDF the server makes. Download print-ready PDF starts it.",
+      "pr.btn": "Download print-ready PDF",
+      "pr.signin": "Sign in to make the print-ready PDF. The server makes it from the copy on your shelf.",
+      "pr.running": "Making the print-ready PDF on the server. A long book can take several minutes. This line says when it is ready.",
+      "pr.stillRunning": "Still running on the server. It keeps going if you close this window. Press the button again to check on it.",
+      "pr.failed": "The print-ready PDF could not be made: {error}",
+      "pr.noFile": "The server finished, but there is no PDF to download. Try again.",
+      "pr.ready": "Your print-ready PDF is ready."
+    },
+    "ar": {
+      "pr.paused": "Your free trial has ended, so print-ready PDFs are paused until you choose a plan. You can still write, typeset and preview, and download your own words any time: the backup file, Word and Markdown, and Download all my data.",
+      "pr.jobGone": "The server no longer has this job. Press the button again to make the PDF.",
+      "pr.note": "Open Print View and Download Print HTML are a print preview: use them to check the pages and to print them yourself. The file to send to a store is the print-ready PDF the server makes. Download print-ready PDF starts it.",
+      "pr.btn": "Download print-ready PDF",
+      "pr.signin": "Sign in to make the print-ready PDF. The server makes it from the copy on your shelf.",
+      "pr.running": "Making the print-ready PDF on the server. A long book can take several minutes. This line says when it is ready.",
+      "pr.stillRunning": "Still running on the server. It keeps going if you close this window. Press the button again to check on it.",
+      "pr.failed": "The print-ready PDF could not be made: {error}",
+      "pr.noFile": "The server finished, but there is no PDF to download. Try again.",
+      "pr.ready": "Your print-ready PDF is ready."
+    },
+    "hi": {
+      "pr.paused": "आपका मुफ़्त ट्रायल खत्म हो गया है, इसलिए जब तक आप प्लान नहीं चुनते, प्रिंट के लिए तैयार PDF रुके रहेंगे। आप अब भी लिख सकते हैं, टाइपसेट और प्रीव्यू कर सकते हैं, और कभी भी अपने शब्द डाउनलोड कर सकते हैं: बैकअप फ़ाइल, Word और Markdown, और “Download all my data”।",
+      "pr.jobGone": "सर्वर पर अब यह काम मौजूद नहीं है। PDF बनाने के लिए बटन फिर से दबाएँ।",
+      "pr.note": "“प्रिंट व्यू खोलें” और “प्रिंट HTML डाउनलोड करें” प्रिंट का प्रीव्यू हैं: इनसे पेज जाँचें और खुद प्रिंट करें। स्टोर को भेजने वाली फ़ाइल वह प्रिंट के लिए तैयार PDF है जो सर्वर बनाता है। “प्रिंट के लिए तैयार PDF डाउनलोड करें” से यह शुरू होता है।",
+      "pr.btn": "प्रिंट के लिए तैयार PDF डाउनलोड करें",
+      "pr.signin": "प्रिंट के लिए तैयार PDF बनाने के लिए साइन इन करें। सर्वर इसे आपके शेल्फ़ पर रखी कॉपी से बनाता है।",
+      "pr.running": "सर्वर पर प्रिंट के लिए तैयार PDF बन रहा है। लंबी किताब में कई मिनट लग सकते हैं। तैयार होने पर यहीं बताया जाएगा।",
+      "pr.stillRunning": "सर्वर पर अभी भी चल रहा है। यह विंडो बंद करने पर भी चलता रहेगा। इसकी स्थिति देखने के लिए बटन फिर से दबाएँ।",
+      "pr.failed": "प्रिंट के लिए तैयार PDF नहीं बन सका: {error}",
+      "pr.noFile": "सर्वर ने काम पूरा कर लिया, लेकिन डाउनलोड के लिए कोई PDF नहीं है। फिर से कोशिश करें।",
+      "pr.ready": "प्रिंट के लिए आपका PDF तैयार है।"
+    },
+    "mr": {
+      "pr.paused": "तुमची मोफत ट्रायल संपली आहे, त्यामुळे तुम्ही प्लॅन निवडेपर्यंत प्रिंटसाठी तयार PDF थांबवले आहेत. तुम्ही अजूनही लिहू शकता, मांडणी करू शकता, प्रीव्ह्यू पाहू शकता आणि तुमचे स्वतःचे शब्द कधीही डाउनलोड करू शकता: बॅकअप फाइल, Word आणि Markdown, आणि “Download all my data”.",
+      "pr.jobGone": "हे काम आता सर्व्हरकडे नाही. PDF बनवण्यासाठी बटण पुन्हा दाबा.",
+      "pr.note": "“प्रिंट व्ह्यू उघडा” आणि “प्रिंट HTML डाउनलोड करा” हे प्रिंटचे प्रीव्ह्यू आहेत: पाने तपासण्यासाठी आणि स्वतः प्रिंट करण्यासाठी ते वापरा. स्टोअरला पाठवायची फाइल म्हणजे सर्व्हर बनवतो ती प्रिंटसाठी तयार PDF. “प्रिंटसाठी तयार PDF डाउनलोड करा” ने ती बनवायला सुरुवात होते.",
+      "pr.btn": "प्रिंटसाठी तयार PDF डाउनलोड करा",
+      "pr.signin": "प्रिंटसाठी तयार PDF बनवण्यासाठी साइन इन करा. सर्व्हर ती तुमच्या शेल्फवरील प्रतीवरून बनवतो.",
+      "pr.running": "सर्व्हरवर प्रिंटसाठी तयार PDF बनत आहे. मोठ्या पुस्तकाला काही मिनिटे लागू शकतात. ती तयार झाली की ही ओळ सांगेल.",
+      "pr.stillRunning": "सर्व्हरवर अजून काम चालू आहे. ही विंडो बंद केली तरी ते चालू राहते. स्थिती पाहण्यासाठी बटण पुन्हा दाबा.",
+      "pr.failed": "प्रिंटसाठी तयार PDF बनवता आली नाही: {error}",
+      "pr.noFile": "सर्व्हरचे काम पूर्ण झाले, पण डाउनलोड करण्यासाठी PDF नाही. पुन्हा प्रयत्न करा.",
+      "pr.ready": "तुमची प्रिंटसाठी तयार PDF तयार आहे."
+    },
+    "ja": {
+      "pr.paused": "Your free trial has ended, so print-ready PDFs are paused until you choose a plan. You can still write, typeset and preview, and download your own words any time: the backup file, Word and Markdown, and Download all my data.",
+      "pr.jobGone": "The server no longer has this job. Press the button again to make the PDF.",
+      "pr.note": "Open Print View and Download Print HTML are a print preview: use them to check the pages and to print them yourself. The file to send to a store is the print-ready PDF the server makes. Download print-ready PDF starts it.",
+      "pr.btn": "Download print-ready PDF",
+      "pr.signin": "Sign in to make the print-ready PDF. The server makes it from the copy on your shelf.",
+      "pr.running": "Making the print-ready PDF on the server. A long book can take several minutes. This line says when it is ready.",
+      "pr.stillRunning": "Still running on the server. It keeps going if you close this window. Press the button again to check on it.",
+      "pr.failed": "The print-ready PDF could not be made: {error}",
+      "pr.noFile": "The server finished, but there is no PDF to download. Try again.",
+      "pr.ready": "Your print-ready PDF is ready."
+    },
+    "zh-Hans": {
+      "pr.paused": "Your free trial has ended, so print-ready PDFs are paused until you choose a plan. You can still write, typeset and preview, and download your own words any time: the backup file, Word and Markdown, and Download all my data.",
+      "pr.jobGone": "The server no longer has this job. Press the button again to make the PDF.",
+      "pr.note": "Open Print View and Download Print HTML are a print preview: use them to check the pages and to print them yourself. The file to send to a store is the print-ready PDF the server makes. Download print-ready PDF starts it.",
+      "pr.btn": "Download print-ready PDF",
+      "pr.signin": "Sign in to make the print-ready PDF. The server makes it from the copy on your shelf.",
+      "pr.running": "Making the print-ready PDF on the server. A long book can take several minutes. This line says when it is ready.",
+      "pr.stillRunning": "Still running on the server. It keeps going if you close this window. Press the button again to check on it.",
+      "pr.failed": "The print-ready PDF could not be made: {error}",
+      "pr.noFile": "The server finished, but there is no PDF to download. Try again.",
+      "pr.ready": "Your print-ready PDF is ready."
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 705,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["pr.paused", "pr.jobGone", "pr.note", "pr.btn", "pr.signin", "pr.running", "pr.stillRunning", "pr.failed", "pr.noFile", "pr.ready"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 706,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["pr.paused", "pr.jobGone", "pr.note", "pr.btn", "pr.signin", "pr.running", "pr.stillRunning", "pr.failed", "pr.noFile", "pr.ready"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 707,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["pr.paused", "pr.jobGone", "pr.note", "pr.btn", "pr.signin", "pr.running", "pr.stillRunning", "pr.failed", "pr.noFile", "pr.ready"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 708,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["pr.paused", "pr.jobGone", "pr.note", "pr.btn", "pr.signin", "pr.running", "pr.stillRunning", "pr.failed", "pr.noFile", "pr.ready"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 709,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["pr.paused", "pr.jobGone", "pr.note", "pr.btn", "pr.signin", "pr.running", "pr.stillRunning", "pr.failed", "pr.noFile", "pr.ready"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 710,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["pr.paused", "pr.jobGone", "pr.note", "pr.btn", "pr.signin", "pr.running", "pr.stillRunning", "pr.failed", "pr.noFile", "pr.ready"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 711,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["pr.paused", "pr.jobGone", "pr.note", "pr.btn", "pr.signin", "pr.running", "pr.stillRunning", "pr.failed", "pr.noFile", "pr.ready"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 712,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["pr.paused", "pr.jobGone", "pr.note", "pr.btn", "pr.signin", "pr.running", "pr.stillRunning", "pr.failed", "pr.noFile", "pr.ready"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 713,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["pr.paused", "pr.jobGone", "pr.note", "pr.btn", "pr.signin", "pr.running", "pr.stillRunning", "pr.failed", "pr.noFile", "pr.ready"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 714,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["pr.paused", "pr.jobGone", "pr.note", "pr.btn", "pr.signin", "pr.running", "pr.stillRunning", "pr.failed", "pr.noFile", "pr.ready"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 715,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["pr.paused", "pr.jobGone", "pr.note", "pr.btn", "pr.signin", "pr.running", "pr.stillRunning", "pr.failed", "pr.noFile", "pr.ready"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 716,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["pr.paused", "pr.jobGone", "pr.note", "pr.btn", "pr.signin", "pr.running", "pr.stillRunning", "pr.failed", "pr.noFile", "pr.ready"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 717,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["pr.paused", "pr.jobGone", "pr.note", "pr.btn", "pr.signin", "pr.running", "pr.stillRunning", "pr.failed", "pr.noFile", "pr.ready"]
+          ],
+          "tail": " "
+        }
+      }
+    ]
+  }
+}

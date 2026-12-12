@@ -1,0 +1,374 @@
+{
+  "feature": "rsww",
+  "strings": {
+    "en": {
+      "rs.kind.web": "Web page",
+      "rs.kind.word": "Word document",
+      "rs.badType": "{name}: Beuk keeps pictures, PDFs, recordings, video clips, text files, saved web pages and Word documents.",
+      "rs.none": "No files yet. Add a picture, a PDF, a recording, a video clip, a text file, a saved web page or a Word document, or drop one on the Notebook.",
+      "rs.docOld": "{name} is an older Word file (.doc). Open it in Word, save it as a Word Document (.docx), then add that.",
+      "rs.webarchive": "{name} is a Safari web archive. In Safari, save the page again with Format: Page Source, then add that.",
+      "rs.notWord": "{name} does not open as a Word document. It may be damaged, or another kind of file renamed to .docx.",
+      "rs.notWeb": "{name} does not open as a web page. It may be damaged, or another kind of file renamed.",
+      "rs.opening": "Opening…",
+      "rs.docFail": "This file could not be shown here. Save a copy to open it in another program.",
+      "rs.docBig": "This file took too long to open here. Save a copy to open it in another program.",
+      "rs.docEmpty": "There are no words or pictures in this file to show.",
+      "rs.docCut": "Only the start of this file is shown. Save a copy to read it all.",
+      "rs.webNote": "Shown as words, links and the pictures saved with the page. Its scripts, styles and anything it would fetch from the web are left out.",
+      "rs.wordNote": "Shown as words, headings, lists, tables and pictures. Word's own page layout is not kept."
+    },
+    "es": {
+      "rs.kind.web": "Página web",
+      "rs.kind.word": "Documento de Word",
+      "rs.badType": "{name}: Beuk guarda imágenes, PDF, grabaciones, vídeos, archivos de texto, páginas web guardadas y documentos de Word.",
+      "rs.none": "Aún no hay archivos. Añade una imagen, un PDF, una grabación, un vídeo, un archivo de texto, una página web guardada o un documento de Word, o suéltalo sobre el Cuaderno.",
+      "rs.docOld": "{name} es un archivo de Word antiguo (.doc). Ábrelo en Word, guárdalo como Documento de Word (.docx) y añade ese.",
+      "rs.webarchive": "{name} es un archivo web de Safari. En Safari, guarda de nuevo la página con Formato: Código fuente de la página y añade ese.",
+      "rs.notWord": "{name} no se abre como documento de Word. Puede estar dañado, o ser otro tipo de archivo renombrado a .docx.",
+      "rs.notWeb": "{name} no se abre como página web. Puede estar dañado, o ser otro tipo de archivo renombrado.",
+      "rs.opening": "Abriendo…",
+      "rs.docFail": "Este archivo no se puede mostrar aquí. Guarda una copia para abrirlo en otro programa.",
+      "rs.docBig": "Este archivo tardó demasiado en abrirse aquí. Guarda una copia para abrirlo en otro programa.",
+      "rs.docEmpty": "Este archivo no tiene palabras ni imágenes que mostrar.",
+      "rs.docCut": "Solo se muestra el principio de este archivo. Guarda una copia para leerlo entero.",
+      "rs.webNote": "Se muestra como texto, enlaces y las imágenes guardadas con la página. Sus scripts, estilos y todo lo que cargaría de la web quedan fuera.",
+      "rs.wordNote": "Se muestra como texto, títulos, listas, tablas e imágenes. No se conserva la maquetación de Word."
+    },
+    "fr": {
+      "rs.kind.web": "Page web",
+      "rs.kind.word": "Document Word",
+      "rs.badType": "{name} : Beuk garde les images, les PDF, les enregistrements, les vidéos, les fichiers texte, les pages web enregistrées et les documents Word.",
+      "rs.none": "Pas encore de fichier. Ajoutez une image, un PDF, un enregistrement, une vidéo, un fichier texte, une page web enregistrée ou un document Word, ou déposez-le sur le Carnet.",
+      "rs.docOld": "{name} est un ancien fichier Word (.doc). Ouvrez-le dans Word, enregistrez-le en Document Word (.docx), puis ajoutez celui-ci.",
+      "rs.webarchive": "{name} est une archive web Safari. Dans Safari, enregistrez de nouveau la page au format Source de la page, puis ajoutez celle-ci.",
+      "rs.notWord": "{name} ne s'ouvre pas comme un document Word. Il est peut-être abîmé, ou c'est un autre type de fichier renommé en .docx.",
+      "rs.notWeb": "{name} ne s'ouvre pas comme une page web. Il est peut-être abîmé, ou c'est un autre type de fichier renommé.",
+      "rs.opening": "Ouverture…",
+      "rs.docFail": "Ce fichier ne peut pas être affiché ici. Enregistrez une copie pour l'ouvrir dans un autre programme.",
+      "rs.docBig": "Ce fichier a mis trop de temps à s'ouvrir ici. Enregistrez une copie pour l'ouvrir dans un autre programme.",
+      "rs.docEmpty": "Ce fichier ne contient ni texte ni image à afficher.",
+      "rs.docCut": "Seul le début de ce fichier est affiché. Enregistrez une copie pour le lire en entier.",
+      "rs.webNote": "Affichée en texte, liens et images enregistrées avec la page. Ses scripts, ses styles et tout ce qu'elle irait chercher sur le web sont laissés de côté.",
+      "rs.wordNote": "Affiché en texte, titres, listes, tableaux et images. La mise en page de Word n'est pas conservée."
+    },
+    "de": {
+      "rs.kind.web": "Webseite",
+      "rs.kind.word": "Word-Dokument",
+      "rs.badType": "{name}: Beuk bewahrt Bilder, PDFs, Aufnahmen, Videos, Textdateien, gespeicherte Webseiten und Word-Dokumente auf.",
+      "rs.none": "Noch keine Dateien. Fügen Sie ein Bild, ein PDF, eine Aufnahme, ein Video, eine Textdatei, eine gespeicherte Webseite oder ein Word-Dokument hinzu, oder ziehen Sie sie aufs Notizbuch.",
+      "rs.docOld": "{name} ist eine ältere Word-Datei (.doc). Öffnen Sie sie in Word, speichern Sie sie als Word-Dokument (.docx) und fügen Sie dieses hinzu.",
+      "rs.webarchive": "{name} ist ein Safari-Webarchiv. Speichern Sie die Seite in Safari erneut mit Format: Seitenquelle und fügen Sie diese hinzu.",
+      "rs.notWord": "{name} lässt sich nicht als Word-Dokument öffnen. Die Datei ist vielleicht beschädigt oder eine andere, in .docx umbenannte Datei.",
+      "rs.notWeb": "{name} lässt sich nicht als Webseite öffnen. Die Datei ist vielleicht beschädigt oder eine andere, umbenannte Datei.",
+      "rs.opening": "Wird geöffnet …",
+      "rs.docFail": "Diese Datei lässt sich hier nicht anzeigen. Speichern Sie eine Kopie, um sie in einem anderen Programm zu öffnen.",
+      "rs.docBig": "Diese Datei brauchte hier zu lange zum Öffnen. Speichern Sie eine Kopie, um sie in einem anderen Programm zu öffnen.",
+      "rs.docEmpty": "Diese Datei enthält keine Wörter oder Bilder zum Anzeigen.",
+      "rs.docCut": "Nur der Anfang dieser Datei wird gezeigt. Speichern Sie eine Kopie, um alles zu lesen.",
+      "rs.webNote": "Gezeigt als Text, Links und die mit der Seite gespeicherten Bilder. Skripte, Stile und alles, was sie aus dem Web laden würde, bleiben weg.",
+      "rs.wordNote": "Gezeigt als Text, Überschriften, Listen, Tabellen und Bilder. Das Seitenlayout von Word bleibt nicht erhalten."
+    },
+    "it": {
+      "rs.kind.web": "Pagina web",
+      "rs.kind.word": "Documento Word",
+      "rs.badType": "{name}: Beuk conserva immagini, PDF, registrazioni, video, file di testo, pagine web salvate e documenti Word.",
+      "rs.none": "Ancora nessun file. Aggiungi un'immagine, un PDF, una registrazione, un video, un file di testo, una pagina web salvata o un documento Word, oppure trascinalo sul Quaderno.",
+      "rs.docOld": "{name} è un vecchio file di Word (.doc). Aprilo in Word, salvalo come Documento di Word (.docx) e aggiungi quello.",
+      "rs.webarchive": "{name} è un archivio web di Safari. In Safari, salva di nuovo la pagina con Formato: Sorgente pagina e aggiungi quello.",
+      "rs.notWord": "{name} non si apre come documento Word. Potrebbe essere danneggiato, o un altro tipo di file rinominato in .docx.",
+      "rs.notWeb": "{name} non si apre come pagina web. Potrebbe essere danneggiato, o un altro tipo di file rinominato.",
+      "rs.opening": "Apertura…",
+      "rs.docFail": "Questo file non si può mostrare qui. Salvane una copia per aprirlo in un altro programma.",
+      "rs.docBig": "Questo file ha impiegato troppo ad aprirsi qui. Salvane una copia per aprirlo in un altro programma.",
+      "rs.docEmpty": "In questo file non ci sono parole né immagini da mostrare.",
+      "rs.docCut": "Viene mostrato solo l'inizio di questo file. Salvane una copia per leggerlo tutto.",
+      "rs.webNote": "Mostrata come testo, link e le immagini salvate con la pagina. Script, stili e tutto ciò che caricherebbe dal web restano fuori.",
+      "rs.wordNote": "Mostrato come testo, titoli, elenchi, tabelle e immagini. L'impaginazione di Word non viene mantenuta."
+    },
+    "pt": {
+      "rs.kind.web": "Página web",
+      "rs.kind.word": "Documento Word",
+      "rs.badType": "{name}: o Beuk guarda imagens, PDF, gravações, vídeos, ficheiros de texto, páginas web guardadas e documentos Word.",
+      "rs.none": "Ainda não há ficheiros. Adicione uma imagem, um PDF, uma gravação, um vídeo, um ficheiro de texto, uma página web guardada ou um documento Word, ou largue-o no Caderno.",
+      "rs.docOld": "{name} é um ficheiro antigo do Word (.doc). Abra-o no Word, guarde-o como Documento do Word (.docx) e adicione esse.",
+      "rs.webarchive": "{name} é um arquivo web do Safari. No Safari, guarde de novo a página com Formato: Código-fonte da página e adicione esse.",
+      "rs.notWord": "{name} não abre como documento Word. Pode estar danificado, ou ser outro tipo de ficheiro renomeado para .docx.",
+      "rs.notWeb": "{name} não abre como página web. Pode estar danificado, ou ser outro tipo de ficheiro renomeado.",
+      "rs.opening": "A abrir…",
+      "rs.docFail": "Não é possível mostrar este ficheiro aqui. Guarde uma cópia para o abrir noutro programa.",
+      "rs.docBig": "Este ficheiro demorou demasiado a abrir aqui. Guarde uma cópia para o abrir noutro programa.",
+      "rs.docEmpty": "Este ficheiro não tem palavras nem imagens para mostrar.",
+      "rs.docCut": "Só se mostra o início deste ficheiro. Guarde uma cópia para o ler todo.",
+      "rs.webNote": "Mostrada como texto, ligações e as imagens guardadas com a página. Os seus scripts, estilos e tudo o que iria buscar à web ficam de fora.",
+      "rs.wordNote": "Mostrado como texto, títulos, listas, tabelas e imagens. A paginação do Word não é mantida."
+    },
+    "nl": {
+      "rs.kind.web": "Webpagina",
+      "rs.kind.word": "Word-document",
+      "rs.badType": "{name}: Beuk bewaart afbeeldingen, pdf's, opnames, videoclips, tekstbestanden, opgeslagen webpagina's en Word-documenten.",
+      "rs.none": "Nog geen bestanden. Voeg een afbeelding, een pdf, een opname, een videoclip, een tekstbestand, een opgeslagen webpagina of een Word-document toe, of sleep het op het Notitieboek.",
+      "rs.docOld": "{name} is een ouder Word-bestand (.doc). Open het in Word, sla het op als Word-document (.docx) en voeg dat toe.",
+      "rs.webarchive": "{name} is een Safari-webarchief. Sla de pagina in Safari opnieuw op met Opmaak: Paginabron en voeg die toe.",
+      "rs.notWord": "{name} opent niet als Word-document. Het is misschien beschadigd, of een ander soort bestand dat .docx is genoemd.",
+      "rs.notWeb": "{name} opent niet als webpagina. Het is misschien beschadigd, of een ander soort bestand met een andere naam.",
+      "rs.opening": "Openen…",
+      "rs.docFail": "Dit bestand kan hier niet worden getoond. Sla een kopie op om het in een ander programma te openen.",
+      "rs.docBig": "Dit bestand deed er hier te lang over om te openen. Sla een kopie op om het in een ander programma te openen.",
+      "rs.docEmpty": "Dit bestand bevat geen woorden of afbeeldingen om te tonen.",
+      "rs.docCut": "Alleen het begin van dit bestand wordt getoond. Sla een kopie op om alles te lezen.",
+      "rs.webNote": "Getoond als tekst, links en de afbeeldingen die met de pagina zijn opgeslagen. Scripts, stijlen en alles wat ze van het web zou halen, blijven weg.",
+      "rs.wordNote": "Getoond als tekst, koppen, lijsten, tabellen en afbeeldingen. De opmaak van Word blijft niet behouden."
+    },
+    "pl": {
+      "rs.kind.web": "Strona internetowa",
+      "rs.kind.word": "Dokument Word",
+      "rs.badType": "{name}: Beuk przechowuje obrazy, pliki PDF, nagrania, filmy, pliki tekstowe, zapisane strony internetowe i dokumenty Word.",
+      "rs.none": "Nie ma jeszcze plików. Dodaj obraz, PDF, nagranie, film, plik tekstowy, zapisaną stronę internetową lub dokument Word albo upuść go na Notatnik.",
+      "rs.docOld": "{name} to starszy plik Worda (.doc). Otwórz go w Wordzie, zapisz jako Dokument programu Word (.docx) i dodaj ten plik.",
+      "rs.webarchive": "{name} to archiwum internetowe Safari. W Safari zapisz stronę ponownie w formacie Źródło strony i dodaj ten plik.",
+      "rs.notWord": "{name} nie otwiera się jako dokument Word. Może być uszkodzony albo to inny plik ze zmienioną nazwą na .docx.",
+      "rs.notWeb": "{name} nie otwiera się jako strona internetowa. Może być uszkodzony albo to inny plik ze zmienioną nazwą.",
+      "rs.opening": "Otwieranie…",
+      "rs.docFail": "Tego pliku nie można tu pokazać. Zapisz kopię, aby otworzyć go w innym programie.",
+      "rs.docBig": "Ten plik otwierał się tu zbyt długo. Zapisz kopię, aby otworzyć go w innym programie.",
+      "rs.docEmpty": "W tym pliku nie ma słów ani obrazów do pokazania.",
+      "rs.docCut": "Pokazano tylko początek tego pliku. Zapisz kopię, aby przeczytać całość.",
+      "rs.webNote": "Pokazana jako tekst, linki i obrazy zapisane razem ze stroną. Jej skrypty, style i wszystko, co pobierałaby z sieci, są pominięte.",
+      "rs.wordNote": "Pokazany jako tekst, nagłówki, listy, tabele i obrazy. Układ stron z Worda nie jest zachowany."
+    },
+    "ru": {
+      "rs.kind.web": "Веб-страница",
+      "rs.kind.word": "Документ Word",
+      "rs.badType": "{name}: Beuk хранит изображения, PDF, записи, видео, текстовые файлы, сохранённые веб-страницы и документы Word.",
+      "rs.none": "Файлов пока нет. Добавьте изображение, PDF, запись, видео, текстовый файл, сохранённую веб-страницу или документ Word — или перетащите файл на Блокнот.",
+      "rs.docOld": "{name} — файл Word старого формата (.doc). Откройте его в Word, сохраните как документ Word (.docx) и добавьте его.",
+      "rs.webarchive": "{name} — веб-архив Safari. В Safari сохраните страницу заново в формате «Исходный код страницы» и добавьте его.",
+      "rs.notWord": "{name} не открывается как документ Word. Возможно, файл повреждён или это файл другого типа, переименованный в .docx.",
+      "rs.notWeb": "{name} не открывается как веб-страница. Возможно, файл повреждён или это переименованный файл другого типа.",
+      "rs.opening": "Открываем…",
+      "rs.docFail": "Этот файл нельзя показать здесь. Сохраните копию, чтобы открыть его в другой программе.",
+      "rs.docBig": "Этот файл открывался здесь слишком долго. Сохраните копию, чтобы открыть его в другой программе.",
+      "rs.docEmpty": "В этом файле нет текста или изображений для показа.",
+      "rs.docCut": "Показано только начало файла. Сохраните копию, чтобы прочитать его целиком.",
+      "rs.webNote": "Показана как текст, ссылки и изображения, сохранённые вместе со страницей. Её скрипты, стили и всё, что она загрузила бы из интернета, не показываются.",
+      "rs.wordNote": "Показан как текст, заголовки, списки, таблицы и изображения. Вёрстка страниц Word не сохраняется."
+    },
+    "tr": {
+      "rs.kind.web": "Web sayfası",
+      "rs.kind.word": "Word belgesi",
+      "rs.badType": "{name}: Beuk resimleri, PDF'leri, kayıtları, videoları, metin dosyalarını, kaydedilmiş web sayfalarını ve Word belgelerini saklar.",
+      "rs.none": "Henüz dosya yok. Bir resim, PDF, kayıt, video, metin dosyası, kaydedilmiş web sayfası ya da Word belgesi ekleyin veya Defter'in üzerine bırakın.",
+      "rs.docOld": "{name} eski bir Word dosyası (.doc). Word'de açın, Word Belgesi (.docx) olarak kaydedin ve onu ekleyin.",
+      "rs.webarchive": "{name} bir Safari web arşivi. Safari'de sayfayı Biçim: Sayfa Kaynağı ile yeniden kaydedin ve onu ekleyin.",
+      "rs.notWord": "{name} bir Word belgesi olarak açılmıyor. Dosya bozuk olabilir ya da adı .docx yapılmış başka türde bir dosya olabilir.",
+      "rs.notWeb": "{name} bir web sayfası olarak açılmıyor. Dosya bozuk olabilir ya da adı değiştirilmiş başka türde bir dosya olabilir.",
+      "rs.opening": "Açılıyor…",
+      "rs.docFail": "Bu dosya burada gösterilemiyor. Başka bir programda açmak için bir kopyasını kaydedin.",
+      "rs.docBig": "Bu dosyanın burada açılması çok uzun sürdü. Başka bir programda açmak için bir kopyasını kaydedin.",
+      "rs.docEmpty": "Bu dosyada gösterilecek sözcük ya da resim yok.",
+      "rs.docCut": "Bu dosyanın yalnızca başı gösteriliyor. Tamamını okumak için bir kopyasını kaydedin.",
+      "rs.webNote": "Metin, bağlantılar ve sayfayla birlikte kaydedilen resimler olarak gösterilir. Betikleri, stilleri ve web'den getireceği her şey dışarıda bırakılır.",
+      "rs.wordNote": "Metin, başlıklar, listeler, tablolar ve resimler olarak gösterilir. Word'ün sayfa düzeni korunmaz."
+    },
+    "ar": {
+      "rs.kind.web": "صفحة ويب",
+      "rs.kind.word": "مستند Word",
+      "rs.badType": "{name}: يحفظ Beuk الصور وملفات PDF والتسجيلات ومقاطع الفيديو والملفات النصية وصفحات الويب المحفوظة ومستندات Word.",
+      "rs.none": "لا ملفات بعد. أضف صورة أو ملف PDF أو تسجيلًا أو مقطع فيديو أو ملفًا نصيًا أو صفحة ويب محفوظة أو مستند Word، أو أفلته على الدفتر.",
+      "rs.docOld": "{name} ملف Word قديم (.doc). افتحه في Word واحفظه بصيغة مستند Word (.docx)، ثم أضف ذلك الملف.",
+      "rs.webarchive": "{name} أرشيف ويب من Safari. في Safari، احفظ الصفحة مرة أخرى بتنسيق «مصدر الصفحة»، ثم أضف ذلك الملف.",
+      "rs.notWord": "لا يُفتح {name} كمستند Word. قد يكون تالفًا، أو ملفًا من نوع آخر أُعيدت تسميته إلى ‎.docx.",
+      "rs.notWeb": "لا يُفتح {name} كصفحة ويب. قد يكون تالفًا، أو ملفًا من نوع آخر أُعيدت تسميته.",
+      "rs.opening": "جارٍ الفتح…",
+      "rs.docFail": "لا يمكن عرض هذا الملف هنا. احفظ نسخة لتفتحه في برنامج آخر.",
+      "rs.docBig": "استغرق فتح هذا الملف هنا وقتًا طويلًا. احفظ نسخة لتفتحه في برنامج آخر.",
+      "rs.docEmpty": "لا كلمات ولا صور في هذا الملف لعرضها.",
+      "rs.docCut": "يُعرض بداية هذا الملف فقط. احفظ نسخة لتقرأه كاملًا.",
+      "rs.webNote": "تُعرض نصًا وروابط مع الصور المحفوظة مع الصفحة. تُستبعد نصوصها البرمجية وأنماطها وكل ما قد تجلبه من الويب.",
+      "rs.wordNote": "يُعرض نصًا وعناوين وقوائم وجداول وصورًا. لا يُحتفظ بتخطيط صفحات Word."
+    },
+    "hi": {
+      "rs.kind.web": "वेब पेज",
+      "rs.kind.word": "Word डॉक्यूमेंट",
+      "rs.badType": "{name}: Beuk में तस्वीरें, PDF, रिकॉर्डिंग, वीडियो क्लिप, टेक्स्ट फ़ाइलें, सेव किए हुए वेब पेज और Word डॉक्यूमेंट ही रखे जा सकते हैं।",
+      "rs.none": "अभी कोई फ़ाइल नहीं है। कोई तस्वीर, PDF, रिकॉर्डिंग, वीडियो क्लिप, टेक्स्ट फ़ाइल, सेव किया हुआ वेब पेज या Word डॉक्यूमेंट जोड़ें, या उसे नोटबुक पर छोड़ दें।",
+      "rs.docOld": "{name} Word की पुरानी फ़ाइल (.doc) है। इसे Word में खोलें, Word Document (.docx) के रूप में सेव करें, फिर वह फ़ाइल जोड़ें।",
+      "rs.webarchive": "{name} Safari का वेब आर्काइव है। Safari में पेज को Format: Page Source चुनकर दोबारा सेव करें, फिर वह फ़ाइल जोड़ें।",
+      "rs.notWord": "{name} Word डॉक्यूमेंट की तरह नहीं खुलती। हो सकता है वह ख़राब हो, या किसी दूसरी तरह की फ़ाइल का नाम बदलकर .docx कर दिया गया हो।",
+      "rs.notWeb": "{name} वेब पेज की तरह नहीं खुलती। हो सकता है वह ख़राब हो, या किसी दूसरी तरह की फ़ाइल का नाम बदल दिया गया हो।",
+      "rs.opening": "खुल रही है…",
+      "rs.docFail": "यह फ़ाइल यहाँ नहीं दिखाई जा सकी। इसे किसी दूसरे प्रोग्राम में खोलने के लिए एक कॉपी सेव करें।",
+      "rs.docBig": "इस फ़ाइल को यहाँ खुलने में बहुत समय लगा। इसे किसी दूसरे प्रोग्राम में खोलने के लिए एक कॉपी सेव करें।",
+      "rs.docEmpty": "इस फ़ाइल में दिखाने के लिए कोई शब्द या तस्वीर नहीं है।",
+      "rs.docCut": "इस फ़ाइल का सिर्फ़ शुरू का हिस्सा दिखाया गया है। पूरी पढ़ने के लिए एक कॉपी सेव करें।",
+      "rs.webNote": "शब्द, लिंक और पेज के साथ सेव हुई तस्वीरें दिखाई गई हैं। उसकी स्क्रिप्ट, स्टाइल और वेब से मँगाई जाने वाली कोई भी चीज़ छोड़ दी गई है।"
+    },
+    "mr": {
+      "rs.kind.web": "वेब पान",
+      "rs.kind.word": "Word दस्तऐवज",
+      "rs.badType": "{name}: Beuk मध्ये चित्रे, PDF, रेकॉर्डिंग, व्हिडिओ क्लिप, टेक्स्ट फाइल, सेव्ह केलेली वेब पाने आणि Word दस्तऐवज ठेवता येतात.",
+      "rs.none": "अजून एकही फाइल नाही. चित्र, PDF, रेकॉर्डिंग, व्हिडिओ क्लिप, टेक्स्ट फाइल, सेव्ह केलेले वेब पान किंवा Word दस्तऐवज जोडा, किंवा नोटबुकवर ओढून सोडा.",
+      "rs.docOld": "{name} ही जुनी Word फाइल (.doc) आहे. ती Word मध्ये उघडा, Word Document (.docx) म्हणून सेव्ह करा आणि मग ती जोडा.",
+      "rs.webarchive": "{name} हे Safari वेब आर्काइव्ह आहे. Safari मध्ये ते पान Format: Page Source निवडून पुन्हा सेव्ह करा आणि मग ते जोडा.",
+      "rs.notWord": "{name} Word दस्तऐवज म्हणून उघडत नाही. ती खराब झालेली असू शकते, किंवा दुसऱ्या प्रकारच्या फाइलचे नाव बदलून .docx केलेले असू शकते.",
+      "rs.notWeb": "{name} वेब पान म्हणून उघडत नाही. ती खराब झालेली असू शकते, किंवा दुसऱ्या प्रकारच्या फाइलचे नाव बदललेले असू शकते.",
+      "rs.opening": "उघडत आहे…",
+      "rs.docFail": "ही फाइल इथे दाखवता आली नाही. दुसऱ्या प्रोग्राममध्ये उघडण्यासाठी प्रत सेव्ह करा.",
+      "rs.docBig": "ही फाइल इथे उघडायला खूप वेळ लागला. दुसऱ्या प्रोग्राममध्ये उघडण्यासाठी प्रत सेव्ह करा.",
+      "rs.docEmpty": "या फाइलमध्ये दाखवण्यासारखे शब्द किंवा चित्रे नाहीत.",
+      "rs.docCut": "या फाइलचा फक्त सुरुवातीचा भाग दाखवला आहे. पूर्ण वाचण्यासाठी प्रत सेव्ह करा.",
+      "rs.webNote": "शब्द, लिंक आणि पानासोबत सेव्ह झालेली चित्रे दाखवली आहेत. त्याच्या स्क्रिप्ट, स्टाइल आणि वेबवरून आणल्या जाणाऱ्या गोष्टी वगळल्या आहेत."
+    },
+    "ja": {
+      "rs.kind.web": "ウェブページ",
+      "rs.kind.word": "Word 文書",
+      "rs.badType": "{name}：Beuk に保存できるのは画像、PDF、録音、動画、テキストファイル、保存したウェブページ、Word 文書です。",
+      "rs.none": "まだファイルがありません。画像、PDF、録音、動画、テキストファイル、保存したウェブページ、Word 文書を追加するか、ノートブックにドロップしてください。",
+      "rs.docOld": "{name} は古い形式の Word ファイル（.doc）です。Word で開いて Word 文書（.docx）として保存し、そのファイルを追加してください。",
+      "rs.webarchive": "{name} は Safari の Web アーカイブです。Safari でページを「フォーマット：ページのソース」で保存し直し、そのファイルを追加してください。",
+      "rs.notWord": "{name} は Word 文書として開けません。破損しているか、別の種類のファイルの名前を .docx に変えたものかもしれません。",
+      "rs.notWeb": "{name} はウェブページとして開けません。破損しているか、別の種類のファイルの名前を変えたものかもしれません。",
+      "rs.opening": "開いています…",
+      "rs.docFail": "このファイルはここでは表示できません。コピーを保存して、別のアプリで開いてください。",
+      "rs.docBig": "このファイルは開くのに時間がかかりすぎました。コピーを保存して、別のアプリで開いてください。",
+      "rs.docEmpty": "このファイルには表示できる文字や画像がありません。",
+      "rs.docCut": "このファイルの最初の部分だけを表示しています。全文はコピーを保存して読んでください。",
+      "rs.webNote": "文字、リンク、ページと一緒に保存された画像として表示します。スクリプト、スタイル、ウェブから読み込むものは表示しません。",
+      "rs.wordNote": "文字、見出し、リスト、表、画像として表示します。Word のページレイアウトは保たれません。"
+    },
+    "zh-Hans": {
+      "rs.kind.web": "网页",
+      "rs.kind.word": "Word 文档",
+      "rs.badType": "{name}：Beuk 可保存图片、PDF、录音、视频、文本文件、已保存的网页和 Word 文档。",
+      "rs.none": "还没有文件。添加一张图片、一个 PDF、一段录音、一段视频、一个文本文件、一个已保存的网页或一份 Word 文档，或把文件拖到笔记本上。",
+      "rs.docOld": "{name} 是旧版 Word 文件（.doc）。请在 Word 中打开，另存为 Word 文档（.docx），再添加该文件。",
+      "rs.webarchive": "{name} 是 Safari 网页归档。请在 Safari 中以“格式：页面源码”重新存储该页面，再添加该文件。",
+      "rs.notWord": "{name} 无法作为 Word 文档打开。它可能已损坏，或是改名为 .docx 的其他类型文件。",
+      "rs.notWeb": "{name} 无法作为网页打开。它可能已损坏，或是改了名的其他类型文件。",
+      "rs.opening": "正在打开…",
+      "rs.docFail": "此文件无法在这里显示。请保存一份副本，用其他程序打开。",
+      "rs.docBig": "此文件在这里打开用时过长。请保存一份副本，用其他程序打开。",
+      "rs.docEmpty": "此文件中没有可显示的文字或图片。",
+      "rs.docCut": "只显示了此文件的开头。请保存一份副本以阅读全文。",
+      "rs.webNote": "以文字、链接和随页面保存的图片显示。页面的脚本、样式以及会从网上加载的内容都不显示。",
+      "rs.wordNote": "以文字、标题、列表、表格和图片显示。不保留 Word 的页面版式。"
+    }
+  },
+  "html": {
+    "const": "RSWW_STRINGS",
+    "frame": null,
+    "object": {
+      "indent": "\n        ",
+      "lines": [
+        ["en"],
+        ["es"],
+        ["fr"],
+        ["de"],
+        ["it"],
+        ["pt"],
+        ["nl"],
+        ["pl"],
+        ["ru"],
+        ["tr"],
+        ["ar"],
+        ["ja"],
+        ["zh-Hans"]
+      ],
+      "child": {
+        "en": {
+          "inline": true,
+          "lines": [
+            ["rs.kind.web", "rs.kind.word", "rs.badType", "rs.none", "rs.docOld", "rs.webarchive", "rs.notWord", "rs.notWeb", "rs.opening", "rs.docFail", "rs.docBig", "rs.docEmpty", "rs.docCut", "rs.webNote", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "es": {
+          "inline": true,
+          "lines": [
+            ["rs.kind.web", "rs.kind.word", "rs.badType", "rs.none", "rs.docOld", "rs.webarchive", "rs.notWord", "rs.notWeb", "rs.opening", "rs.docFail", "rs.docBig", "rs.docEmpty", "rs.docCut", "rs.webNote", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "fr": {
+          "inline": true,
+          "lines": [
+            ["rs.kind.web", "rs.kind.word", "rs.badType", "rs.none", "rs.docOld", "rs.webarchive", "rs.notWord", "rs.notWeb", "rs.opening", "rs.docFail", "rs.docBig", "rs.docEmpty", "rs.docCut", "rs.webNote", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "de": {
+          "inline": true,
+          "lines": [
+            ["rs.kind.web", "rs.kind.word", "rs.badType", "rs.none", "rs.docOld", "rs.webarchive", "rs.notWord", "rs.notWeb", "rs.opening", "rs.docFail", "rs.docBig", "rs.docEmpty", "rs.docCut", "rs.webNote", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "it": {
+          "inline": true,
+          "lines": [
+            ["rs.kind.web", "rs.kind.word", "rs.badType", "rs.none", "rs.docOld", "rs.webarchive", "rs.notWord", "rs.notWeb", "rs.opening", "rs.docFail", "rs.docBig", "rs.docEmpty", "rs.docCut", "rs.webNote", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "pt": {
+          "inline": true,
+          "lines": [
+            ["rs.kind.web", "rs.kind.word", "rs.badType", "rs.none", "rs.docOld", "rs.webarchive", "rs.notWord", "rs.notWeb", "rs.opening", "rs.docFail", "rs.docBig", "rs.docEmpty", "rs.docCut", "rs.webNote", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "nl": {
+          "inline": true,
+          "lines": [
+            ["rs.kind.web", "rs.kind.word", "rs.badType", "rs.none", "rs.docOld", "rs.webarchive", "rs.notWord", "rs.notWeb", "rs.opening", "rs.docFail", "rs.docBig", "rs.docEmpty", "rs.docCut", "rs.webNote", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "pl": {
+          "inline": true,
+          "lines": [
+            ["rs.kind.web", "rs.kind.word", "rs.badType", "rs.none", "rs.docOld", "rs.webarchive", "rs.notWord", "rs.notWeb", "rs.opening", "rs.docFail", "rs.docBig", "rs.docEmpty", "rs.docCut", "rs.webNote", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "ru": {
+          "inline": true,
+          "lines": [
+            ["rs.kind.web", "rs.kind.word", "rs.badType", "rs.none", "rs.docOld", "rs.webarchive", "rs.notWord", "rs.notWeb", "rs.opening", "rs.docFail", "rs.docBig", "rs.docEmpty", "rs.docCut", "rs.webNote", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "tr": {
+          "inline": true,
+          "lines": [
+            ["rs.kind.web", "rs.kind.word", "rs.badType", "rs.none", "rs.docOld", "rs.webarchive", "rs.notWord", "rs.notWeb", "rs.opening", "rs.docFail", "rs.docBig", "rs.docEmpty", "rs.docCut", "rs.webNote", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "ar": {
+          "inline": true,
+          "lines": [
+            ["rs.kind.web", "rs.kind.word", "rs.badType", "rs.none", "rs.docOld", "rs.webarchive", "rs.notWord", "rs.notWeb", "rs.opening", "rs.docFail", "rs.docBig", "rs.docEmpty", "rs.docCut", "rs.webNote", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "ja": {
+          "inline": true,
+          "lines": [
+            ["rs.kind.web", "rs.kind.word", "rs.badType", "rs.none", "rs.docOld", "rs.webarchive", "rs.notWord", "rs.notWeb", "rs.opening", "rs.docFail", "rs.docBig", "rs.docEmpty", "rs.docCut", "rs.webNote", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "zh-Hans": {
+          "inline": true,
+          "lines": [
+            ["rs.kind.web", "rs.kind.word", "rs.badType", "rs.none", "rs.docOld", "rs.webarchive", "rs.notWord", "rs.notWeb", "rs.opening", "rs.docFail", "rs.docBig", "rs.docEmpty", "rs.docCut", "rs.webNote", "rs.wordNote"]
+          ],
+          "tail": " "
+        }
+      },
+      "tail": "\n      "
+    }
+  }
+}

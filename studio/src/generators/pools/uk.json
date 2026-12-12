@@ -1,0 +1,378 @@
+{
+  "language": "uk",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "Олена",
+        "transliteration": "Olena",
+        "meaning": "bright light"
+      },
+      {
+        "display": "Дарина",
+        "transliteration": "Daryna",
+        "meaning": "precious gift"
+      },
+      {
+        "display": "Соломія",
+        "transliteration": "Solomiya",
+        "meaning": "peaceful"
+      },
+      {
+        "display": "Оксана",
+        "transliteration": "Oksana",
+        "meaning": "hospitable"
+      },
+      {
+        "display": "Ярина",
+        "transliteration": "Yaryna",
+        "meaning": "spring sunlight"
+      },
+      {
+        "display": "Марія",
+        "transliteration": "Mariya",
+        "meaning": "steadfast"
+      }
+    ],
+    "m": [
+      {
+        "display": "Тарас",
+        "transliteration": "Taras",
+        "meaning": "resolute"
+      },
+      {
+        "display": "Богдан",
+        "transliteration": "Bohdan",
+        "meaning": "given freely"
+      },
+      {
+        "display": "Остап",
+        "transliteration": "Ostap",
+        "meaning": "steady and firm"
+      },
+      {
+        "display": "Назар",
+        "transliteration": "Nazar",
+        "meaning": "watchful"
+      },
+      {
+        "display": "Максим",
+        "transliteration": "Maksym",
+        "meaning": "greatest"
+      },
+      {
+        "display": "Дмитро",
+        "transliteration": "Dmytro",
+        "meaning": "earth keeper"
+      }
+    ],
+    "n": [
+      {
+        "display": "Сашко",
+        "transliteration": "Sashko",
+        "meaning": "defender"
+      },
+      {
+        "display": "Женя",
+        "transliteration": "Zhenya",
+        "meaning": "noble"
+      },
+      {
+        "display": "Валя",
+        "transliteration": "Valya",
+        "meaning": "strong"
+      },
+      {
+        "display": "Слава",
+        "transliteration": "Slava",
+        "meaning": "glory"
+      },
+      {
+        "display": "Олесь",
+        "transliteration": "Oles",
+        "meaning": "forest dweller"
+      },
+      {
+        "display": "Кіра",
+        "transliteration": "Kira",
+        "meaning": "ray of light"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Коваленко",
+      "transliteration": "Kovalenko",
+      "meaning": "smith's child"
+    },
+    {
+      "display": "Бондаренко",
+      "transliteration": "Bondarenko",
+      "meaning": "cooper's child"
+    },
+    {
+      "display": "Ткаченко",
+      "transliteration": "Tkachenko",
+      "meaning": "weaver's child"
+    },
+    {
+      "display": "Кравченко",
+      "transliteration": "Kravchenko",
+      "meaning": "tailor's child"
+    },
+    {
+      "display": "Мельник",
+      "transliteration": "Melnyk",
+      "meaning": "miller"
+    },
+    {
+      "display": "Савченко",
+      "transliteration": "Savchenko",
+      "meaning": "wise elder's kin"
+    }
+  ],
+  "places": [
+    {
+      "display": "Білобережжя",
+      "transliteration": "Biloberezhzhya",
+      "meaning": "white riverbanks"
+    },
+    {
+      "display": "Кам’яний Брід",
+      "transliteration": "Kamyanyy Brid",
+      "meaning": "stone ford"
+    },
+    {
+      "display": "Тиха Затока",
+      "transliteration": "Tykha Zatoka",
+      "meaning": "quiet bay"
+    },
+    {
+      "display": "Ясний Гай",
+      "transliteration": "Yasnyy Hay",
+      "meaning": "bright grove"
+    },
+    {
+      "display": "Старий Причал",
+      "transliteration": "Staryy Prychal",
+      "meaning": "old pier"
+    },
+    {
+      "display": "Зелений Клин",
+      "transliteration": "Zelenyy Klyn",
+      "meaning": "green wedge"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Жодна книга обліку не записує вітру, що затримав човен.",
+      "attributedTo": "Гнат Бондаренко, Річковий щоденник"
+    },
+    {
+      "text": "Туман над переправою робить далекий ліхтар близьким.",
+      "attributedTo": "Галина Ткаченко, Листи з Броду"
+    },
+    {
+      "text": "Ненадісланий лист старіє швидше за папір.",
+      "attributedTo": "Левко Мельник, Записки архіву"
+    },
+    {
+      "text": "Хто тримає ключ, той знає тишу за дверима.",
+      "attributedTo": "Орися Коваленко, Дорожні нотатки"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Установа",
+            "value": "Річкова пристань, {place}"
+          },
+          {
+            "label": "Вих. №",
+            "value": "{ref}"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          },
+          {
+            "label": "Відправник",
+            "value": "{person}"
+          },
+          {
+            "label": "Тема",
+            "value": "Дозвіл на причалювання та опис вантажу"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Установа",
+            "value": "Управління пошти і шляхів, {place}"
+          },
+          {
+            "label": "Вих. №",
+            "value": "{ref}"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          },
+          {
+            "label": "Відправник",
+            "value": "{person}"
+          },
+          {
+            "label": "Тема",
+            "value": "Квартальний звіт"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Телеграфна станція",
+            "value": "{place}"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          },
+          {
+            "label": "Отримувач",
+            "value": "{person}"
+          },
+          {
+            "label": "Депеша",
+            "value": "СУДНО ЗАТРИМАНО ТУМАНОМ КРП ЧЕКАЙТЕ НА ПРИЧАЛІ КРП"
+          },
+          {
+            "label": "Вих. №",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Телеграфна станція",
+            "value": "{place}"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          },
+          {
+            "label": "Отримувач",
+            "value": "{person}"
+          },
+          {
+            "label": "Депеша",
+            "value": "ДОКУМЕНТИ ПРИБУЛИ ЦІЛИМИ КРП ПІДТВЕРДІТЬ ВІДПРАВКУ КРП"
+          },
+          {
+            "label": "Вих. №",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Накладна №",
+            "value": "{ref}"
+          },
+          {
+            "label": "Місце відправлення",
+            "value": "{place}"
+          },
+          {
+            "label": "Отримувач",
+            "value": "{person}"
+          },
+          {
+            "label": "Вантаж",
+            "value": "Десять скринь навігаційних приладів і мап"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Накладна №",
+            "value": "{ref}"
+          },
+          {
+            "label": "Місце відправлення",
+            "value": "{place}"
+          },
+          {
+            "label": "Отримувач",
+            "value": "{person}"
+          },
+          {
+            "label": "Вантаж",
+            "value": "Шість пакунків лляного полотна"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Орган",
+            "value": "Митний пост — {place}"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          },
+          {
+            "label": "Службовець",
+            "value": "{person}"
+          },
+          {
+            "label": "Вих. №",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Орган",
+            "value": "Міська канцелярія — {place}"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          },
+          {
+            "label": "Службовець",
+            "value": "{person}"
+          },
+          {
+            "label": "Вих. №",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

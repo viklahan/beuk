@@ -76,7 +76,8 @@ export function hashText(s: string): string {
 /* ---- 1.0's fingerprint ---- */
 
 /** 1.0's samplePicsStrip: a sample picture's data reads "~sample" whether or not it has arrived (empty, or exactly its
- *  listed size), so the fingerprint never depends on the pictures. */
+ *  listed size), so the fingerprint never depends on the pictures. The cover also when it is a packaged cover of an
+ *  earlier day (sampleCoverIsStale, exact length and SHA-1): an untouched sample stays untouched when the cover moves on. */
 export function samplePicsStrip(c: Closure, d: Rec): Rec {
   const byId = new Map(c.api.SAMPLE_IMAGE_FILES.map((m) => [m.id, m]));
   const b64Len = (bytes: number) => 4 * Math.ceil(bytes / 3);
@@ -86,7 +87,7 @@ export function samplePicsStrip(c: Closure, d: Rec): Rec {
   }
   const cf = c.api.SAMPLE_COVER_FILE;
   const cov = d.cover;
-  if (isRec(cov) && cov.name === cf.name && cov.mediaType === cf.mediaType && typeof cov.data === 'string' && (cov.data === '' || cov.data.length === b64Len(cf.bytes))) cov.data = '~sample';
+  if (isRec(cov) && cov.name === cf.name && cov.mediaType === cf.mediaType && typeof cov.data === 'string' && (cov.data === '' || cov.data.length === b64Len(cf.bytes) || c.api.sampleCoverIsStale(cov))) cov.data = '~sample';
   return d;
 }
 
@@ -228,8 +229,9 @@ export function preRenameArrival(c: Closure, ydoc: Y.Doc): Rec {
  *  sample) is snapshotted first ("Before sample update"); a stale cover becomes the packaged one (sampleCoverDoc, its
  *  picture then filled from /assets/sample/ like every sample picture); the old author becomes the current one
  *  wherever 1.0's sampleRenameAuthor puts it (the author, the cover recipe, the About the Author text, the portrait's
- *  name). History is repacked against the result (the cover and a picture's name change). Returns whether a snapshot
- *  was taken. Needs the sample chunk when the cover is stale. */
+ *  name). History is repacked against the result (the cover and a picture's name change). With a stale cover, a recipe
+ *  still on an old packaged front takes the current one (1.0's sampleCoverFrontUpdate), so the maker and the wrap match
+ *  the new cover. Returns whether a snapshot was taken. Needs the sample chunk when the cover is stale. */
 export function staleSweep(c: Closure, ydoc: Y.Doc, sw: { staleCover: boolean; oldAuthor: boolean }, untouched: boolean): boolean {
   const L = live(c, ydoc);
   const snapped = !untouched;
@@ -244,6 +246,7 @@ export function staleSweep(c: Closure, ydoc: Y.Doc, sw: { staleCover: boolean; o
     c.api.sampleRenameAuthor();
   }
   const cover = sw.staleCover ? c.sample!.sampleCoverDoc() : undefined;
+  const frontMoved = sw.staleCover && c.api.sampleCoverFrontUpdate((s as Rec).coverRecipe);
   repackHistory(
     c,
     ydoc,
@@ -252,9 +255,9 @@ export function staleSweep(c: Closure, ydoc: Y.Doc, sw: { staleCover: boolean; o
       // (null and no value are one here, as before: a book without a cover recipe is not given `coverRecipe: null`)
       const put = (k: string, v: unknown) => (after[k] = v == null && base.base(k) == null ? base.base(k) : v);
       if (cover) after.cover = cover;
+      if (sw.oldAuthor || frontMoved) put('coverRecipe', (s as Rec).coverRecipe);
       if (sw.oldAuthor) {
         put('meta', s.meta);
-        put('coverRecipe', (s as Rec).coverRecipe);
         put('images', (s as Rec).images);
       }
       base.flush(after);

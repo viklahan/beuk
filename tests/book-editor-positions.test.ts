@@ -112,6 +112,7 @@ function check(where: string, text: string, step: number): void {
     const r = doc.resolve(c.pos);
     const plainBefore = r.parent.textBetween(0, r.parentOffset);
     if (!r.parent.type.spec.code && /[*[\]()]/.test(text)) continue; // delimiters interleave with the plain text
+    if (!r.parent.type.spec.code && /<\/?(?:sup|sub|s)>/.test(text)) continue; // BEUK:supsubs: so do the tags and the escape's backslash
     assert.ok(before.endsWith(plainBefore), `${where}: text before pos ${c.pos} ends with ${JSON.stringify(plainBefore.slice(-20))}`);
   }
 }
@@ -268,4 +269,98 @@ test('positions: random marked documents, checked against toText of the document
     }
   }
   assert.ok(blocks > 500 && inner > 1000 && bounds > 1000, `${blocks} block ends, ${inner} inner and ${bounds} boundary positions checked`);
+});
+
+/* ---- BEUK:supsubs: the three marks' tags are delimiters; the escape's backslash belongs to its tag ----
+   "<sup>" and "</sup>" count as "*" does: the position before the first raised character counts the text before
+   "<sup>", the one after the last counts "</sup>". A tag the writer typed is written "\<s>": the backslash is written
+   before the "<", so the position before "<" counts the text before the backslash, the one after "<" counts both. */
+
+const SUPSUBS = [
+  '10<sup>3</sup> x', 'H<sub>2</sub>O', '<s>gone</s> x', '**<s><sup>4</sup></s>**', '*x<sup>2</sup>*', '[a<sub>1</sub>](https://x.y)',
+  'a \\<s> b \\</sup> c', 'x <s>raw', '<sup><sup>a</sup></sup>', '<s>**x**</s>', 'p<sup>1</sup><sub>2</sub>q', '- 10<sup>3</sup>\n- <s>y</s>',
+  '> a \\<sub>\n> b<sup>2</sup>', '# H<sub>2</sub>O', 'Text.[^1]<sup>2</sup>\n\n[^1]: <s>No</s>te.',
+];
+
+test('positions supsubs: the documented cases', () => {
+  const d = toDoc('10<sup>3</sup> x');
+  assert.equal(posToTextOffset(d, 3), 2); // before "3": "10" written, "<sup>" not
+  assert.equal(posToTextOffset(d, 4), '10<sup>3</sup>'.length); // after "3": "</sup>" closed
+  assert.equal(posToTextOffset(d, 6), '10<sup>3</sup> x'.length);
+  assert.equal(textOffsetToPos(d, '10<s'.length), 3); // inside "<sup>": floor to before it
+  const e = toDoc('a \\<s> b');
+  assert.equal(e.textContent, 'a <s> b');
+  assert.equal(posToTextOffset(e, 3), 2); // before "<": the backslash not yet written
+  assert.equal(posToTextOffset(e, 4), 'a \\<'.length); // after "<": backslash and "<"
+  assert.equal(posToTextOffset(e, 8), 'a \\<s> b'.length);
+  assert.equal(textOffsetToPos(e, 'a \\'.length), 3); // on the "<" past the backslash: floor to before the backslash
+  // a typed tag in a document the editor made: written escaped, offsets after it count the backslash
+  const t = S.node('doc', null, [S.node('paragraph', null, [S.text('x</sup>y')])]);
+  assert.equal(toText(t), 'x\\</sup>y');
+  assert.equal(posToTextOffset(t, 1 + 'x</sup>'.length), 'x\\</sup>'.length);
+  // a tag kept as typed (rawInline) is written as it stands: no backslash
+  const r = toDoc('a <s>b');
+  assert.equal(posToTextOffset(r, 1 + 'a <'.length), 'a <'.length);
+});
+
+test('positions supsubs: the marks, the escape and tags kept as typed, every offset', () => {
+  for (const [i, text] of SUPSUBS.entries()) check(`supsubs ${i} ${JSON.stringify(text)}`, text, 1);
+});
+
+/* A seeded random doc of letter runs under em / strong / link and the three marks; and, in the text, typed tags. */
+function randomSupsubsDoc(r: () => number, typed: boolean): Node {
+  const TYPED = ['<s>', '</s>', '<sup>', '</sub>', '\\'];
+  const runs: Node[] = [];
+  const nr = 1 + Math.floor(r() * 6);
+  for (let k = 0; k < nr; k++) {
+    let t = '';
+    const len = 1 + Math.floor(r() * 4);
+    for (let c = 0; c < len; c++) t += typed && r() < 0.2 ? TYPED[Math.floor(r() * TYPED.length)]! + 'a' : 'abcd e'[Math.floor(r() * 6)];
+    const ms = [];
+    if (r() < 0.3) ms.push(S.marks.em!.create());
+    if (r() < 0.3) ms.push(S.marks.strong!.create());
+    if (r() < 0.2) ms.push(S.marks.link!.create({ href: 'https://e.x/a' }));
+    if (r() < 0.4) ms.push(S.marks.s!.create());
+    const ss = r();
+    if (ss < 0.3) ms.push(S.marks.sup!.create()); else if (ss < 0.6) ms.push(S.marks.sub!.create());
+    runs.push(S.text(t, ms));
+  }
+  return S.node('doc', null, [S.node('paragraph', null, runs)]);
+}
+
+test('positions supsubs: random documents with the three marks, checked against toText of the document cut at each position', () => {
+  const r = rng(20261209);
+  const closers = /(?:\*|\]\([^)]*\)|<\/(?:s|sup|sub)>)+$/;
+  let inner = 0, bounds = 0;
+  for (let n = 0; n < 400; n++) {
+    const doc = randomSupsubsDoc(r, false);
+    const T = toText(doc);
+    const para = doc.child(0);
+    assert.equal(posToTextOffset(doc, para.nodeSize - 1), T.length, `${JSON.stringify(T)}: end of block`);
+    para.forEach((kid, off) => {
+      const start = 1 + off;
+      for (let c = 1; c < kid.text!.length; c++) {
+        const L = toText(doc.cut(0, start + c)).replace(closers, '');
+        assert.equal(posToTextOffset(doc, start + c), L.length, `${JSON.stringify(T)}: inside a run at ${start + c}`);
+        inner++;
+      }
+      const base = toText(doc.cut(0, start)).replace(closers, '').length;
+      const o = posToTextOffset(doc, start);
+      assert.ok(o >= base && /^(?:\*|\]\([^)]*\)|<\/(?:s|sup|sub)>)*$/.test(T.slice(base, o)), `${JSON.stringify(T)}: boundary at ${start}: ${o} vs ${base}`);
+      assert.ok(T.slice(o).replace(/^(?:\*|\[|<(?:s|sup|sub)>)*/, '').startsWith(kid.text!), `${JSON.stringify(T)}: boundary at ${start} is followed by its run`);
+      bounds++;
+    });
+  }
+  assert.ok(inner > 1000 && bounds > 1000, `${inner} inner and ${bounds} boundary positions checked`);
+});
+
+test('positions supsubs: random documents with typed tags and backslashes, every offset of the text they write', () => {
+  const r = rng(20261212);
+  let n = 0;
+  for (let i = 0; i < 300; i++) {
+    const text = toText(randomSupsubsDoc(r, true));
+    check(`typed ${i} ${JSON.stringify(text)}`, text, 1);
+    n++;
+  }
+  assert.equal(n, 300);
 });

@@ -1,0 +1,510 @@
+{
+  "feature": "hcpreview",
+  "strings": {
+    "en": {
+      "hcp.device": "Hardcover",
+      "hcp.open": "Open the book",
+      "hcp.close": "Close the book",
+      "hcp.prev": "Prev",
+      "hcp.next": "Next",
+      "hcp.toChapter": "Go to the chapter you are editing",
+      "hcp.notInPrint": "The section you are editing is not in the print interior",
+      "hcp.hint": "Tap the book to open it. Turn pages with the buttons, the ← → keys or a swipe.",
+      "hcp.pages": "Pages {a}–{b} of {n}",
+      "hcp.page": "Page {a} of {n}",
+      "hcp.closedCounter": "Closed · {n} printed pages",
+      "hcp.empty": "Nothing to print yet — the book fills as you write.",
+      "hcp.facts": "{trim} trim · {binding} · pages from the print layout",
+      "hcp.bindCase": "Hardcover · case laminate",
+      "hcp.bindJacket": "Hardcover · dust jacket",
+      "hcp.bindCloth": "Cloth board — no cover art yet",
+      "hcp.bindUnset": "Shown as case laminate — the Cover Maker binding is set to paperback",
+      "hcp.ariaBook": "Closed hardcover of {title} — open it",
+      "hcp.endpaper": "Endpaper",
+      "hcp.fullscreen": "Full screen",
+      "hcp.fullscreenFail": "This browser would not open full screen."
+    },
+    "es": {
+      "hcp.device": "Tapa dura",
+      "hcp.open": "Abrir el libro",
+      "hcp.close": "Cerrar el libro",
+      "hcp.prev": "Anterior",
+      "hcp.next": "Siguiente",
+      "hcp.toChapter": "Ir al capítulo que estás editando",
+      "hcp.notInPrint": "La sección que estás editando no está en el interior impreso",
+      "hcp.hint": "Toca el libro para abrirlo. Pasa las páginas con los botones, las teclas ← → o deslizando.",
+      "hcp.pages": "Páginas {a}–{b} de {n}",
+      "hcp.page": "Página {a} de {n}",
+      "hcp.closedCounter": "Cerrado · {n} páginas impresas",
+      "hcp.empty": "Aún no hay nada que imprimir: el libro se llena a medida que escribes.",
+      "hcp.facts": "Formato {trim} · {binding} · páginas del diseño de impresión",
+      "hcp.bindCase": "Tapa dura · cartoné laminado",
+      "hcp.bindJacket": "Tapa dura · sobrecubierta",
+      "hcp.bindCloth": "Tapa de tela: aún sin ilustración de cubierta",
+      "hcp.bindUnset": "Se muestra como cartoné laminado: en el creador de cubiertas la encuadernación es rústica",
+      "hcp.ariaBook": "Libro de tapa dura cerrado: {title}. Ábrelo",
+      "hcp.endpaper": "Guarda",
+      "hcp.fullscreen": "Pantalla completa",
+      "hcp.fullscreenFail": "Este navegador no pudo abrir la pantalla completa."
+    },
+    "fr": {
+      "hcp.device": "Relié",
+      "hcp.open": "Ouvrir le livre",
+      "hcp.close": "Fermer le livre",
+      "hcp.prev": "Préc.",
+      "hcp.next": "Suiv.",
+      "hcp.toChapter": "Aller au chapitre en cours d’édition",
+      "hcp.notInPrint": "La section en cours d’édition ne fait pas partie de l’intérieur imprimé",
+      "hcp.hint": "Touchez le livre pour l’ouvrir. Tournez les pages avec les boutons, les touches ← → ou d’un glissement.",
+      "hcp.pages": "Pages {a}–{b} sur {n}",
+      "hcp.page": "Page {a} sur {n}",
+      "hcp.closedCounter": "Fermé · {n} pages imprimées",
+      "hcp.empty": "Rien à imprimer pour l’instant — le livre se remplit à mesure que vous écrivez.",
+      "hcp.facts": "Format {trim} · {binding} · pages issues de la mise en page d’impression",
+      "hcp.bindCase": "Relié · cartonnage pelliculé",
+      "hcp.bindJacket": "Relié · jaquette",
+      "hcp.bindCloth": "Couverture toilée — pas encore d’illustration",
+      "hcp.bindUnset": "Affiché en cartonnage pelliculé — la reliure choisie dans le créateur de couverture est brochée",
+      "hcp.ariaBook": "Livre relié fermé : {title} — l’ouvrir",
+      "hcp.endpaper": "Page de garde",
+      "hcp.fullscreen": "Plein écran",
+      "hcp.fullscreenFail": "Ce navigateur n’a pas pu passer en plein écran."
+    },
+    "de": {
+      "hcp.device": "Hardcover",
+      "hcp.open": "Buch öffnen",
+      "hcp.close": "Buch schließen",
+      "hcp.prev": "Zurück",
+      "hcp.next": "Weiter",
+      "hcp.toChapter": "Zum Kapitel, das Sie gerade bearbeiten",
+      "hcp.notInPrint": "Der Abschnitt, den Sie bearbeiten, gehört nicht zum Druckinnenteil",
+      "hcp.hint": "Tippen Sie auf das Buch, um es zu öffnen. Blättern Sie mit den Schaltflächen, den Tasten ← → oder per Wischen.",
+      "hcp.pages": "Seiten {a}–{b} von {n}",
+      "hcp.page": "Seite {a} von {n}",
+      "hcp.closedCounter": "Geschlossen · {n} gedruckte Seiten",
+      "hcp.empty": "Noch nichts zu drucken — das Buch füllt sich, während Sie schreiben.",
+      "hcp.facts": "Format {trim} · {binding} · Seiten aus dem Drucklayout",
+      "hcp.bindCase": "Hardcover · laminierter Einband",
+      "hcp.bindJacket": "Hardcover · Schutzumschlag",
+      "hcp.bindCloth": "Leineneinband — noch kein Titelbild",
+      "hcp.bindUnset": "Als laminierter Einband gezeigt — im Cover-Editor ist Taschenbuch gewählt",
+      "hcp.ariaBook": "Geschlossenes Hardcover: {title} — öffnen",
+      "hcp.endpaper": "Vorsatzpapier",
+      "hcp.fullscreen": "Vollbild",
+      "hcp.fullscreenFail": "Dieser Browser konnte den Vollbildmodus nicht öffnen."
+    },
+    "it": {
+      "hcp.device": "Copertina rigida",
+      "hcp.open": "Apri il libro",
+      "hcp.close": "Chiudi il libro",
+      "hcp.prev": "Prec.",
+      "hcp.next": "Succ.",
+      "hcp.toChapter": "Vai al capitolo che stai modificando",
+      "hcp.notInPrint": "La sezione che stai modificando non fa parte degli interni di stampa",
+      "hcp.hint": "Tocca il libro per aprirlo. Sfoglia le pagine con i pulsanti, i tasti ← → o scorrendo.",
+      "hcp.pages": "Pagine {a}–{b} di {n}",
+      "hcp.page": "Pagina {a} di {n}",
+      "hcp.closedCounter": "Chiuso · {n} pagine stampate",
+      "hcp.empty": "Ancora niente da stampare: il libro si riempie mentre scrivi.",
+      "hcp.facts": "Formato {trim} · {binding} · pagine dall’impaginazione di stampa",
+      "hcp.bindCase": "Copertina rigida · cartonato plastificato",
+      "hcp.bindJacket": "Copertina rigida · sovraccoperta",
+      "hcp.bindCloth": "Copertina in tela: ancora senza immagine di copertina",
+      "hcp.bindUnset": "Mostrato come cartonato plastificato: nel creatore di copertine la rilegatura è brossura",
+      "hcp.ariaBook": "Libro rilegato chiuso: {title}. Aprilo",
+      "hcp.endpaper": "Risguardo",
+      "hcp.fullscreen": "Schermo intero",
+      "hcp.fullscreenFail": "Questo browser non ha aperto lo schermo intero."
+    },
+    "pt": {
+      "hcp.device": "Capa dura",
+      "hcp.open": "Abrir o livro",
+      "hcp.close": "Fechar o livro",
+      "hcp.prev": "Ant.",
+      "hcp.next": "Seg.",
+      "hcp.toChapter": "Ir para o capítulo em edição",
+      "hcp.notInPrint": "A secção em edição não faz parte do miolo impresso",
+      "hcp.hint": "Toque no livro para o abrir. Vire as páginas com os botões, as teclas ← → ou deslizando.",
+      "hcp.pages": "Páginas {a}–{b} de {n}",
+      "hcp.page": "Página {a} de {n}",
+      "hcp.closedCounter": "Fechado · {n} páginas impressas",
+      "hcp.empty": "Ainda não há nada para imprimir — o livro enche-se à medida que escreve.",
+      "hcp.facts": "Formato {trim} · {binding} · páginas do layout de impressão",
+      "hcp.bindCase": "Capa dura · cartonado plastificado",
+      "hcp.bindJacket": "Capa dura · sobrecapa",
+      "hcp.bindCloth": "Capa em tecido — ainda sem arte de capa",
+      "hcp.bindUnset": "Mostrado como cartonado plastificado — no criador de capas a encadernação é brochura",
+      "hcp.ariaBook": "Livro de capa dura fechado: {title} — abrir",
+      "hcp.endpaper": "Guarda",
+      "hcp.fullscreen": "Ecrã inteiro",
+      "hcp.fullscreenFail": "Este navegador não conseguiu abrir o ecrã inteiro."
+    },
+    "nl": {
+      "hcp.device": "Gebonden",
+      "hcp.open": "Boek openen",
+      "hcp.close": "Boek sluiten",
+      "hcp.prev": "Vorige",
+      "hcp.next": "Volgende",
+      "hcp.toChapter": "Naar het hoofdstuk dat je bewerkt",
+      "hcp.notInPrint": "Het deel dat je bewerkt hoort niet bij het gedrukte binnenwerk",
+      "hcp.hint": "Tik op het boek om het te openen. Blader met de knoppen, de toetsen ← → of door te vegen.",
+      "hcp.pages": "Pagina’s {a}–{b} van {n}",
+      "hcp.page": "Pagina {a} van {n}",
+      "hcp.closedCounter": "Gesloten · {n} gedrukte pagina’s",
+      "hcp.empty": "Nog niets om te drukken — het boek vult zich terwijl je schrijft.",
+      "hcp.facts": "Formaat {trim} · {binding} · pagina’s uit de drukopmaak",
+      "hcp.bindCase": "Gebonden · gelamineerde band",
+      "hcp.bindJacket": "Gebonden · stofomslag",
+      "hcp.bindCloth": "Linnen band — nog geen omslagafbeelding",
+      "hcp.bindUnset": "Getoond als gelamineerde band — in de omslagmaker staat de bindwijze op paperback",
+      "hcp.ariaBook": "Gesloten gebonden boek: {title} — openen",
+      "hcp.endpaper": "Schutblad",
+      "hcp.fullscreen": "Volledig scherm",
+      "hcp.fullscreenFail": "Deze browser kon niet naar volledig scherm."
+    },
+    "pl": {
+      "hcp.device": "Twarda oprawa",
+      "hcp.open": "Otwórz książkę",
+      "hcp.close": "Zamknij książkę",
+      "hcp.prev": "Wstecz",
+      "hcp.next": "Dalej",
+      "hcp.toChapter": "Przejdź do rozdziału, który edytujesz",
+      "hcp.notInPrint": "Edytowana sekcja nie należy do drukowanego wnętrza",
+      "hcp.hint": "Dotknij książki, aby ją otworzyć. Przewracaj strony przyciskami, klawiszami ← → lub przesunięciem.",
+      "hcp.pages": "Strony {a}–{b} z {n}",
+      "hcp.page": "Strona {a} z {n}",
+      "hcp.closedCounter": "Zamknięta · stron w druku: {n}",
+      "hcp.empty": "Nie ma jeszcze czego drukować — książka zapełnia się w miarę pisania.",
+      "hcp.facts": "Format {trim} · {binding} · strony z układu do druku",
+      "hcp.bindCase": "Twarda · okleina laminowana",
+      "hcp.bindJacket": "Twarda · obwoluta",
+      "hcp.bindCloth": "Oprawa płócienna — jeszcze bez grafiki okładki",
+      "hcp.bindUnset": "Pokazano jako okleinę laminowaną — w kreatorze okładki wybrano oprawę miękką",
+      "hcp.ariaBook": "Zamknięta książka w twardej oprawie: {title} — otwórz",
+      "hcp.endpaper": "Wyklejka",
+      "hcp.fullscreen": "Pełny ekran",
+      "hcp.fullscreenFail": "Ta przeglądarka nie otworzyła pełnego ekranu."
+    },
+    "ru": {
+      "hcp.device": "Твёрдый переплёт",
+      "hcp.open": "Открыть книгу",
+      "hcp.close": "Закрыть книгу",
+      "hcp.prev": "Назад",
+      "hcp.next": "Вперёд",
+      "hcp.toChapter": "К главе, которую вы редактируете",
+      "hcp.notInPrint": "Редактируемый раздел не входит в печатный блок",
+      "hcp.hint": "Нажмите на книгу, чтобы открыть её. Листайте кнопками, клавишами ← → или свайпом.",
+      "hcp.pages": "Страницы {a}–{b} из {n}",
+      "hcp.page": "Страница {a} из {n}",
+      "hcp.closedCounter": "Закрыта · печатных страниц: {n}",
+      "hcp.empty": "Печатать пока нечего — книга наполняется по мере того, как вы пишете.",
+      "hcp.facts": "Формат {trim} · {binding} · страницы из печатного макета",
+      "hcp.bindCase": "Твёрдый · ламинированная обложка",
+      "hcp.bindJacket": "Твёрдый · суперобложка",
+      "hcp.bindCloth": "Тканевый переплёт — обложки пока нет",
+      "hcp.bindUnset": "Показано как ламинированный переплёт — в конструкторе обложки выбрана мягкая обложка",
+      "hcp.ariaBook": "Закрытая книга в твёрдом переплёте: {title} — открыть",
+      "hcp.endpaper": "Форзац",
+      "hcp.fullscreen": "Во весь экран",
+      "hcp.fullscreenFail": "Браузер не смог перейти в полноэкранный режим."
+    },
+    "tr": {
+      "hcp.device": "Sert kapak",
+      "hcp.open": "Kitabı aç",
+      "hcp.close": "Kitabı kapat",
+      "hcp.prev": "Önceki",
+      "hcp.next": "Sonraki",
+      "hcp.toChapter": "Düzenlediğiniz bölüme git",
+      "hcp.notInPrint": "Düzenlediğiniz bölüm basılı iç sayfalarda yer almıyor",
+      "hcp.hint": "Açmak için kitaba dokunun. Sayfaları düğmelerle, ← → tuşlarıyla ya da kaydırarak çevirin.",
+      "hcp.pages": "Sayfa {a}–{b} / {n}",
+      "hcp.page": "Sayfa {a} / {n}",
+      "hcp.closedCounter": "Kapalı · {n} basılı sayfa",
+      "hcp.empty": "Henüz basılacak bir şey yok — kitap siz yazdıkça dolar.",
+      "hcp.facts": "{trim} boyut · {binding} · baskı düzeninden sayfalar",
+      "hcp.bindCase": "Sert kapak · laminasyonlu",
+      "hcp.bindJacket": "Sert kapak · şömiz",
+      "hcp.bindCloth": "Bez cilt — henüz kapak görseli yok",
+      "hcp.bindUnset": "Laminasyonlu sert kapak olarak gösteriliyor — Kapak Oluşturucu’da cilt karton kapak seçili",
+      "hcp.ariaBook": "Kapalı sert kapaklı kitap: {title} — aç",
+      "hcp.endpaper": "Forza",
+      "hcp.fullscreen": "Tam ekran",
+      "hcp.fullscreenFail": "Bu tarayıcı tam ekranı açamadı."
+    },
+    "ar": {
+      "hcp.device": "غلاف مقوّى",
+      "hcp.open": "افتح الكتاب",
+      "hcp.close": "أغلق الكتاب",
+      "hcp.prev": "السابق",
+      "hcp.next": "التالي",
+      "hcp.toChapter": "انتقل إلى الفصل الذي تحرّره",
+      "hcp.notInPrint": "القسم الذي تحرّره ليس ضمن الصفحات المطبوعة",
+      "hcp.hint": "انقر الكتاب لفتحه. قلّب الصفحات بالأزرار أو بمفتاحي ← → أو بالسحب.",
+      "hcp.pages": "الصفحات {a}–{b} من {n}",
+      "hcp.page": "الصفحة {a} من {n}",
+      "hcp.closedCounter": "مغلق · {n} صفحة مطبوعة",
+      "hcp.empty": "لا شيء للطباعة بعد — يمتلئ الكتاب كلما كتبت.",
+      "hcp.facts": "مقاس {trim} · {binding} · صفحات من تخطيط الطباعة",
+      "hcp.bindCase": "غلاف مقوّى · مغلّف لامع",
+      "hcp.bindJacket": "غلاف مقوّى · غلاف واقٍ",
+      "hcp.bindCloth": "غلاف قماشي — لا صورة غلاف بعد",
+      "hcp.bindUnset": "معروض كغلاف مقوّى مغلّف — التجليد في صانع الغلاف مضبوط على غلاف ورقي",
+      "hcp.ariaBook": "كتاب مغلق بغلاف مقوّى: {title} — افتحه",
+      "hcp.endpaper": "ورقة الحراسة",
+      "hcp.fullscreen": "ملء الشاشة",
+      "hcp.fullscreenFail": "تعذّر على هذا المتصفح فتح وضع ملء الشاشة."
+    },
+    "hi": {
+      "hcp.device": "हार्डकवर",
+      "hcp.open": "किताब खोलें",
+      "hcp.close": "किताब बंद करें",
+      "hcp.prev": "पिछला",
+      "hcp.next": "अगला",
+      "hcp.toChapter": "उस अध्याय पर जाएँ जिसे आप एडिट कर रहे हैं",
+      "hcp.notInPrint": "जिस सेक्शन को आप एडिट कर रहे हैं, वह प्रिंट के अंदर के पेजों में नहीं है",
+      "hcp.hint": "किताब खोलने के लिए उस पर टैप करें। पेज बटनों से, ← → कीज़ से या स्वाइप करके पलटें।",
+      "hcp.pages": "{n} में से पेज {a}–{b}",
+      "hcp.page": "{n} में से पेज {a}",
+      "hcp.closedCounter": "बंद · {n} छपे पेज",
+      "hcp.empty": "अभी प्रिंट करने को कुछ नहीं है — जैसे-जैसे आप लिखेंगे, किताब भरती जाएगी।",
+      "hcp.facts": "{trim} ट्रिम · {binding} · प्रिंट लेआउट से पेज",
+      "hcp.bindCase": "हार्डकवर · केस लैमिनेट",
+      "hcp.bindJacket": "हार्डकवर · डस्ट जैकेट",
+      "hcp.bindCloth": "कपड़े वाला बोर्ड — अभी कवर चित्र नहीं है",
+      "hcp.bindUnset": "केस लैमिनेट की तरह दिखाया गया है — कवर मेकर में बाइंडिंग पेपरबैक पर सेट है",
+      "hcp.ariaBook": "{title} का बंद हार्डकवर — इसे खोलें",
+      "hcp.endpaper": "एंडपेपर",
+      "hcp.fullscreen": "पूरी स्क्रीन",
+      "hcp.fullscreenFail": "यह ब्राउज़र पूरी स्क्रीन नहीं खोल पाया।"
+    },
+    "mr": {
+      "hcp.device": "हार्डकव्हर",
+      "hcp.open": "पुस्तक उघडा",
+      "hcp.close": "पुस्तक बंद करा",
+      "hcp.prev": "मागे",
+      "hcp.next": "पुढे",
+      "hcp.toChapter": "तुम्ही संपादित करत असलेल्या प्रकरणाकडे जा",
+      "hcp.notInPrint": "तुम्ही संपादित करत असलेला विभाग प्रिंटच्या आतल्या पानांमध्ये नाही",
+      "hcp.hint": "पुस्तक उघडण्यासाठी त्यावर टॅप करा. बटणे, ← → कळा किंवा स्वाइप वापरून पाने उलटा.",
+      "hcp.pages": "{n} पैकी पाने {a}–{b}",
+      "hcp.page": "{n} पैकी पान {a}",
+      "hcp.closedCounter": "बंद · {n} छापील पाने",
+      "hcp.empty": "अजून प्रिंट करण्यासारखे काही नाही — तुम्ही लिहाल तसे पुस्तक भरत जाईल.",
+      "hcp.facts": "{trim} ट्रिम · {binding} · प्रिंट मांडणीतील पाने",
+      "hcp.bindCase": "हार्डकव्हर · केस लॅमिनेट",
+      "hcp.bindJacket": "हार्डकव्हर · डस्ट जॅकेट",
+      "hcp.bindCloth": "कापडी बोर्ड — अजून मुखपृष्ठाचे चित्र नाही",
+      "hcp.bindUnset": "केस लॅमिनेट म्हणून दाखवले आहे — मुखपृष्ठ मेकरमधली बाइंडिंग पेपरबॅक ठेवली आहे",
+      "hcp.ariaBook": "{title} चे बंद हार्डकव्हर पुस्तक — उघडा",
+      "hcp.endpaper": "एंडपेपर",
+      "hcp.fullscreen": "पूर्ण स्क्रीन",
+      "hcp.fullscreenFail": "हा ब्राउझर पूर्ण स्क्रीन उघडू शकला नाही."
+    },
+    "ja": {
+      "hcp.device": "ハードカバー",
+      "hcp.open": "本を開く",
+      "hcp.close": "本を閉じる",
+      "hcp.prev": "前へ",
+      "hcp.next": "次へ",
+      "hcp.toChapter": "編集中の章へ移動",
+      "hcp.notInPrint": "編集中のセクションは印刷本文に含まれていません",
+      "hcp.hint": "本をタップすると開きます。ボタン、← → キー、スワイプでページをめくれます。",
+      "hcp.pages": "{n}ページ中 {a}–{b}ページ",
+      "hcp.page": "{n}ページ中 {a}ページ",
+      "hcp.closedCounter": "閉じた状態 · 印刷 {n} ページ",
+      "hcp.empty": "まだ印刷するものがありません。書き進めると本が埋まっていきます。",
+      "hcp.facts": "判型 {trim} · {binding} · 印刷レイアウトのページ",
+      "hcp.bindCase": "ハードカバー · ラミネート表紙",
+      "hcp.bindJacket": "ハードカバー · ダストジャケット",
+      "hcp.bindCloth": "クロス装 — 表紙画像はまだありません",
+      "hcp.bindUnset": "ラミネート表紙として表示中 — 表紙メーカーの製本はペーパーバックです",
+      "hcp.ariaBook": "閉じたハードカバー：{title} — 開く",
+      "hcp.endpaper": "見返し",
+      "hcp.fullscreen": "全画面表示",
+      "hcp.fullscreenFail": "このブラウザでは全画面表示を開けませんでした。"
+    },
+    "zh-Hans": {
+      "hcp.device": "精装",
+      "hcp.open": "打开书",
+      "hcp.close": "合上书",
+      "hcp.prev": "上一页",
+      "hcp.next": "下一页",
+      "hcp.toChapter": "转到正在编辑的章节",
+      "hcp.notInPrint": "正在编辑的部分不在印刷内页中",
+      "hcp.hint": "点按书本即可打开。用按钮、← → 键或滑动来翻页。",
+      "hcp.pages": "第 {a}–{b} 页，共 {n} 页",
+      "hcp.page": "第 {a} 页，共 {n} 页",
+      "hcp.closedCounter": "已合上 · 印刷 {n} 页",
+      "hcp.empty": "还没有可印刷的内容——书会随着你的写作而充实。",
+      "hcp.facts": "开本 {trim} · {binding} · 页面来自印刷版式",
+      "hcp.bindCase": "精装 · 覆膜封面",
+      "hcp.bindJacket": "精装 · 护封",
+      "hcp.bindCloth": "布面精装——尚无封面图",
+      "hcp.bindUnset": "按覆膜精装显示——封面制作器中的装订设为平装",
+      "hcp.ariaBook": "合上的精装书：{title}——打开",
+      "hcp.endpaper": "环衬",
+      "hcp.fullscreen": "全屏",
+      "hcp.fullscreenFail": "此浏览器无法打开全屏。"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 78,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["hcp.device", "hcp.open", "hcp.close", "hcp.prev", "hcp.next", "hcp.toChapter", "hcp.notInPrint", "hcp.hint", "hcp.pages", "hcp.page", "hcp.closedCounter", "hcp.empty", "hcp.facts", "hcp.bindCase", "hcp.bindJacket", "hcp.bindCloth", "hcp.bindUnset", "hcp.ariaBook", "hcp.endpaper", "hcp.fullscreen", "hcp.fullscreenFail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 79,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["hcp.device", "hcp.open", "hcp.close", "hcp.prev", "hcp.next", "hcp.toChapter", "hcp.notInPrint", "hcp.hint", "hcp.pages", "hcp.page", "hcp.closedCounter", "hcp.empty", "hcp.facts", "hcp.bindCase", "hcp.bindJacket", "hcp.bindCloth", "hcp.bindUnset", "hcp.ariaBook", "hcp.endpaper", "hcp.fullscreen", "hcp.fullscreenFail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 80,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["hcp.device", "hcp.open", "hcp.close", "hcp.prev", "hcp.next", "hcp.toChapter", "hcp.notInPrint", "hcp.hint", "hcp.pages", "hcp.page", "hcp.closedCounter", "hcp.empty", "hcp.facts", "hcp.bindCase", "hcp.bindJacket", "hcp.bindCloth", "hcp.bindUnset", "hcp.ariaBook", "hcp.endpaper", "hcp.fullscreen", "hcp.fullscreenFail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 81,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["hcp.device", "hcp.open", "hcp.close", "hcp.prev", "hcp.next", "hcp.toChapter", "hcp.notInPrint", "hcp.hint", "hcp.pages", "hcp.page", "hcp.closedCounter", "hcp.empty", "hcp.facts", "hcp.bindCase", "hcp.bindJacket", "hcp.bindCloth", "hcp.bindUnset", "hcp.ariaBook", "hcp.endpaper", "hcp.fullscreen", "hcp.fullscreenFail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 82,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["hcp.device", "hcp.open", "hcp.close", "hcp.prev", "hcp.next", "hcp.toChapter", "hcp.notInPrint", "hcp.hint", "hcp.pages", "hcp.page", "hcp.closedCounter", "hcp.empty", "hcp.facts", "hcp.bindCase", "hcp.bindJacket", "hcp.bindCloth", "hcp.bindUnset", "hcp.ariaBook", "hcp.endpaper", "hcp.fullscreen", "hcp.fullscreenFail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 83,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["hcp.device", "hcp.open", "hcp.close", "hcp.prev", "hcp.next", "hcp.toChapter", "hcp.notInPrint", "hcp.hint", "hcp.pages", "hcp.page", "hcp.closedCounter", "hcp.empty", "hcp.facts", "hcp.bindCase", "hcp.bindJacket", "hcp.bindCloth", "hcp.bindUnset", "hcp.ariaBook", "hcp.endpaper", "hcp.fullscreen", "hcp.fullscreenFail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 84,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["hcp.device", "hcp.open", "hcp.close", "hcp.prev", "hcp.next", "hcp.toChapter", "hcp.notInPrint", "hcp.hint", "hcp.pages", "hcp.page", "hcp.closedCounter", "hcp.empty", "hcp.facts", "hcp.bindCase", "hcp.bindJacket", "hcp.bindCloth", "hcp.bindUnset", "hcp.ariaBook", "hcp.endpaper", "hcp.fullscreen", "hcp.fullscreenFail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 85,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["hcp.device", "hcp.open", "hcp.close", "hcp.prev", "hcp.next", "hcp.toChapter", "hcp.notInPrint", "hcp.hint", "hcp.pages", "hcp.page", "hcp.closedCounter", "hcp.empty", "hcp.facts", "hcp.bindCase", "hcp.bindJacket", "hcp.bindCloth", "hcp.bindUnset", "hcp.ariaBook", "hcp.endpaper", "hcp.fullscreen", "hcp.fullscreenFail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 86,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["hcp.device", "hcp.open", "hcp.close", "hcp.prev", "hcp.next", "hcp.toChapter", "hcp.notInPrint", "hcp.hint", "hcp.pages", "hcp.page", "hcp.closedCounter", "hcp.empty", "hcp.facts", "hcp.bindCase", "hcp.bindJacket", "hcp.bindCloth", "hcp.bindUnset", "hcp.ariaBook", "hcp.endpaper", "hcp.fullscreen", "hcp.fullscreenFail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 87,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["hcp.device", "hcp.open", "hcp.close", "hcp.prev", "hcp.next", "hcp.toChapter", "hcp.notInPrint", "hcp.hint", "hcp.pages", "hcp.page", "hcp.closedCounter", "hcp.empty", "hcp.facts", "hcp.bindCase", "hcp.bindJacket", "hcp.bindCloth", "hcp.bindUnset", "hcp.ariaBook", "hcp.endpaper", "hcp.fullscreen", "hcp.fullscreenFail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 88,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["hcp.device", "hcp.open", "hcp.close", "hcp.prev", "hcp.next", "hcp.toChapter", "hcp.notInPrint", "hcp.hint", "hcp.pages", "hcp.page", "hcp.closedCounter", "hcp.empty", "hcp.facts", "hcp.bindCase", "hcp.bindJacket", "hcp.bindCloth", "hcp.bindUnset", "hcp.ariaBook", "hcp.endpaper", "hcp.fullscreen", "hcp.fullscreenFail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 89,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["hcp.device", "hcp.open", "hcp.close", "hcp.prev", "hcp.next", "hcp.toChapter", "hcp.notInPrint", "hcp.hint", "hcp.pages", "hcp.page", "hcp.closedCounter", "hcp.empty", "hcp.facts", "hcp.bindCase", "hcp.bindJacket", "hcp.bindCloth", "hcp.bindUnset", "hcp.ariaBook", "hcp.endpaper", "hcp.fullscreen", "hcp.fullscreenFail"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 90,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["hcp.device", "hcp.open", "hcp.close", "hcp.prev", "hcp.next", "hcp.toChapter", "hcp.notInPrint", "hcp.hint", "hcp.pages", "hcp.page", "hcp.closedCounter", "hcp.empty", "hcp.facts", "hcp.bindCase", "hcp.bindJacket", "hcp.bindCloth", "hcp.bindUnset", "hcp.ariaBook", "hcp.endpaper", "hcp.fullscreen", "hcp.fullscreenFail"]
+          ],
+          "tail": " "
+        }
+      }
+    ]
+  }
+}

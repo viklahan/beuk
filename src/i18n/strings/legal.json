@@ -1,0 +1,195 @@
+{
+  "feature": "legal",
+  "strings": {
+    "en": {
+      "legal.authLine": "How your account and books are looked after:",
+      "legal.settingsLine": "How Beuk handles your data, and the ground rules:",
+      "legal.privacy": "Privacy",
+      "legal.terms": "Terms"
+    },
+    "es": {
+      "legal.authLine": "Cómo se cuidan tu cuenta y tus libros:",
+      "legal.settingsLine": "Cómo trata Beuk tus datos, y las reglas básicas:",
+      "legal.privacy": "Privacidad",
+      "legal.terms": "Condiciones"
+    },
+    "fr": {
+      "legal.authLine": "Comment votre compte et vos livres sont gardés :",
+      "legal.settingsLine": "Comment Beuk traite vos données, et les règles du jeu :",
+      "legal.privacy": "Confidentialité",
+      "legal.terms": "Conditions"
+    },
+    "de": {
+      "legal.authLine": "Wie mit Ihrem Konto und Ihren Büchern umgegangen wird:",
+      "legal.settingsLine": "Wie Beuk mit Ihren Daten umgeht, und die Grundregeln:",
+      "legal.privacy": "Datenschutz",
+      "legal.terms": "Nutzungsbedingungen"
+    },
+    "it": {
+      "legal.authLine": "Come vengono custoditi il tuo account e i tuoi libri:",
+      "legal.settingsLine": "Come Beuk tratta i tuoi dati, e le regole di base:",
+      "legal.privacy": "Privacy",
+      "legal.terms": "Termini"
+    },
+    "pt": {
+      "legal.authLine": "Como a sua conta e os seus livros são guardados:",
+      "legal.settingsLine": "Como o Beuk trata os seus dados, e as regras básicas:",
+      "legal.privacy": "Privacidade",
+      "legal.terms": "Termos"
+    },
+    "nl": {
+      "legal.authLine": "Hoe er met uw account en uw boeken wordt omgegaan:",
+      "legal.settingsLine": "Hoe Beuk met uw gegevens omgaat, en de spelregels:",
+      "legal.privacy": "Privacy",
+      "legal.terms": "Voorwaarden"
+    },
+    "pl": {
+      "legal.authLine": "Jak dbamy o twoje konto i twoje książki:",
+      "legal.settingsLine": "Jak Beuk obchodzi się z twoimi danymi i podstawowe zasady:",
+      "legal.privacy": "Prywatność",
+      "legal.terms": "Warunki"
+    },
+    "ru": {
+      "legal.authLine": "Как хранятся ваш аккаунт и ваши книги:",
+      "legal.settingsLine": "Как Beuk обращается с вашими данными, и основные правила:",
+      "legal.privacy": "Конфиденциальность",
+      "legal.terms": "Условия"
+    },
+    "tr": {
+      "legal.authLine": "Hesabınıza ve kitaplarınıza nasıl bakılıyor:",
+      "legal.settingsLine": "Beuk verilerinizi nasıl işliyor ve temel kurallar:",
+      "legal.privacy": "Gizlilik",
+      "legal.terms": "Koşullar"
+    },
+    "ar": {
+      "legal.authLine": "كيف نعتني بحسابك وكتبك:",
+      "legal.settingsLine": "كيف يتعامل Beuk مع بياناتك، والقواعد الأساسية:",
+      "legal.privacy": "الخصوصية",
+      "legal.terms": "الشروط"
+    },
+    "hi": {
+      "legal.authLine": "आपके अकाउंट और किताबों की देखभाल कैसे होती है:",
+      "legal.settingsLine": "Beuk आपके डेटा को कैसे संभालता है, और बुनियादी नियम:",
+      "legal.privacy": "प्राइवेसी",
+      "legal.terms": "नियम और शर्तें"
+    },
+    "mr": {
+      "legal.authLine": "तुमच्या अकाउंटची आणि पुस्तकांची काळजी कशी घेतली जाते:",
+      "legal.settingsLine": "Beuk तुमचा डेटा कसा हाताळते, आणि मूलभूत नियम:",
+      "legal.privacy": "गोपनीयता",
+      "legal.terms": "अटी"
+    },
+    "ja": {
+      "legal.authLine": "アカウントと本の扱いについて：",
+      "legal.settingsLine": "Beuk でのデータの扱いと、基本のルール：",
+      "legal.privacy": "プライバシー",
+      "legal.terms": "利用規約"
+    },
+    "zh-Hans": {
+      "legal.authLine": "你的账户和书稿如何被妥善保管：",
+      "legal.settingsLine": "Beuk 如何处理你的数据，以及基本规则：",
+      "legal.privacy": "隐私",
+      "legal.terms": "条款"
+    }
+  },
+  "html": {
+    "const": "LEGAL_STRINGS",
+    "frame": {
+      "before": [
+        "      /* ==== BEUK:legal ==== — the links to /privacy and /terms, all 13 packs */",
+        "      const LEGAL_STRINGS = "
+      ],
+      "after": [
+        ";",
+        "      Object.keys(LEGAL_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], LEGAL_STRINGS[code]); });",
+        "      /* ==== /BEUK:legal ==== */"
+      ]
+    },
+    "object": {
+      "indent": "\n        ",
+      "lines": [
+        ["en"],
+        ["es"],
+        ["fr"],
+        ["de"],
+        ["it"],
+        ["pt"],
+        ["nl"],
+        ["pl"],
+        ["ru"],
+        ["tr"],
+        ["ar"],
+        ["ja"],
+        ["zh-Hans"]
+      ],
+      "child": {
+        "en": {
+          "inline": true,
+          "lines": [["legal.authLine", "legal.settingsLine", "legal.privacy", "legal.terms"]],
+          "tail": " "
+        },
+        "es": {
+          "inline": true,
+          "lines": [["legal.authLine", "legal.settingsLine", "legal.privacy", "legal.terms"]],
+          "tail": " "
+        },
+        "fr": {
+          "inline": true,
+          "lines": [["legal.authLine", "legal.settingsLine", "legal.privacy", "legal.terms"]],
+          "tail": " "
+        },
+        "de": {
+          "inline": true,
+          "lines": [["legal.authLine", "legal.settingsLine", "legal.privacy", "legal.terms"]],
+          "tail": " "
+        },
+        "it": {
+          "inline": true,
+          "lines": [["legal.authLine", "legal.settingsLine", "legal.privacy", "legal.terms"]],
+          "tail": " "
+        },
+        "pt": {
+          "inline": true,
+          "lines": [["legal.authLine", "legal.settingsLine", "legal.privacy", "legal.terms"]],
+          "tail": " "
+        },
+        "nl": {
+          "inline": true,
+          "lines": [["legal.authLine", "legal.settingsLine", "legal.privacy", "legal.terms"]],
+          "tail": " "
+        },
+        "pl": {
+          "inline": true,
+          "lines": [["legal.authLine", "legal.settingsLine", "legal.privacy", "legal.terms"]],
+          "tail": " "
+        },
+        "ru": {
+          "inline": true,
+          "lines": [["legal.authLine", "legal.settingsLine", "legal.privacy", "legal.terms"]],
+          "tail": " "
+        },
+        "tr": {
+          "inline": true,
+          "lines": [["legal.authLine", "legal.settingsLine", "legal.privacy", "legal.terms"]],
+          "tail": " "
+        },
+        "ar": {
+          "inline": true,
+          "lines": [["legal.authLine", "legal.settingsLine", "legal.privacy", "legal.terms"]],
+          "tail": " "
+        },
+        "ja": {
+          "inline": true,
+          "lines": [["legal.authLine", "legal.settingsLine", "legal.privacy", "legal.terms"]],
+          "tail": " "
+        },
+        "zh-Hans": {
+          "inline": true,
+          "lines": [["legal.authLine", "legal.settingsLine", "legal.privacy", "legal.terms"]],
+          "tail": " "
+        }
+      },
+      "tail": "\n      "
+    }
+  }
+}

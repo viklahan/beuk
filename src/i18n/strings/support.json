@@ -1,0 +1,132 @@
+{
+  "feature": "support",
+  "strings": {
+    "en": {
+      "support.settingsLine": "Questions, or something not working? Write to {email}."
+    },
+    "es": {
+      "support.settingsLine": "¿Tienes preguntas o algo no funciona? Escribe a {email}."
+    },
+    "fr": {
+      "support.settingsLine": "Une question, ou quelque chose ne fonctionne pas ? Écrivez à {email}."
+    },
+    "de": {
+      "support.settingsLine": "Fragen, oder funktioniert etwas nicht? Schreiben Sie an {email}."
+    },
+    "it": {
+      "support.settingsLine": "Domande, o qualcosa non funziona? Scrivi a {email}."
+    },
+    "pt": {
+      "support.settingsLine": "Tem perguntas ou algo não funciona? Escreva para {email}."
+    },
+    "nl": {
+      "support.settingsLine": "Vragen, of werkt er iets niet? Schrijf naar {email}."
+    },
+    "pl": {
+      "support.settingsLine": "Masz pytania albo coś nie działa? Napisz na adres {email}."
+    },
+    "ru": {
+      "support.settingsLine": "Есть вопросы или что-то не работает? Напишите на {email}."
+    },
+    "tr": {
+      "support.settingsLine": "Sorunuz mu var, ya da bir şey çalışmıyor mu? {email} adresine yazın."
+    },
+    "ar": {
+      "support.settingsLine": "لديك سؤال، أو هناك شيء لا يعمل؟ اكتب إلى {email}."
+    },
+    "hi": {
+      "support.settingsLine": "कोई सवाल है, या कुछ ठीक से काम नहीं कर रहा? {email} पर लिखें।"
+    },
+    "mr": {
+      "support.settingsLine": "काही प्रश्न आहेत, किंवा काही चालत नाही? {email} वर लिहा."
+    },
+    "ja": {
+      "support.settingsLine": "ご質問や、うまく動かないことがあれば {email} までご連絡ください。"
+    },
+    "zh-Hans": {
+      "support.settingsLine": "有问题，或者有什么不正常？请写信至 {email}。"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 601,
+        "kind": "assign",
+        "lang": "en",
+        "object": {"inline": true, "lines": [["support.settingsLine"]], "tail": " "}
+      },
+      {
+        "seq": 602,
+        "kind": "assign",
+        "lang": "es",
+        "object": {"inline": true, "lines": [["support.settingsLine"]], "tail": " "}
+      },
+      {
+        "seq": 603,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {"inline": true, "lines": [["support.settingsLine"]], "tail": " "}
+      },
+      {
+        "seq": 604,
+        "kind": "assign",
+        "lang": "de",
+        "object": {"inline": true, "lines": [["support.settingsLine"]], "tail": " "}
+      },
+      {
+        "seq": 605,
+        "kind": "assign",
+        "lang": "it",
+        "object": {"inline": true, "lines": [["support.settingsLine"]], "tail": " "}
+      },
+      {
+        "seq": 606,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {"inline": true, "lines": [["support.settingsLine"]], "tail": " "}
+      },
+      {
+        "seq": 607,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {"inline": true, "lines": [["support.settingsLine"]], "tail": " "}
+      },
+      {
+        "seq": 608,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {"inline": true, "lines": [["support.settingsLine"]], "tail": " "}
+      },
+      {
+        "seq": 609,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {"inline": true, "lines": [["support.settingsLine"]], "tail": " "}
+      },
+      {
+        "seq": 610,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {"inline": true, "lines": [["support.settingsLine"]], "tail": " "}
+      },
+      {
+        "seq": 611,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {"inline": true, "lines": [["support.settingsLine"]], "tail": " "}
+      },
+      {
+        "seq": 612,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {"inline": true, "lines": [["support.settingsLine"]], "tail": " "}
+      },
+      {
+        "seq": 613,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {"inline": true, "lines": [["support.settingsLine"]], "tail": " "}
+      }
+    ]
+  }
+}

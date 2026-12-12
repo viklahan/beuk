@@ -1,18 +1,25 @@
+import { english, escText, htmlLangAttrs, jsString, t, tText } from '../i18n/server.js';
 import { escapeHtml as esc } from '../warmth/markdown.js';
 
-/** What each scope means, in the writer's words — shown on the consent
- *  screen so approval is informed, not a shrug. */
-export const SCOPE_COPY: Record<string, string> = {
-  'beuk:read': 'Read your books, exports and account basics',
-  'beuk:write': 'Create and change your books',
-  'beuk:export': 'Build and download exports of your books',
+/** The features (src/i18n/site/) the connection pages read: oauth.json. */
+export const OAUTH_FEATURES = ['oauth'] as const;
+
+const SCOPE_KEYS: Record<string, string> = {
+  'beuk:read': 'oauth.scope.read',
+  'beuk:write': 'oauth.scope.write',
+  'beuk:export': 'oauth.scope.export',
 };
+
+/** What each scope means, in the writer's words — shown on the consent
+ *  screen so approval is informed, not a shrug. English, as the security
+ *  email (src/email/security.ts) reads it; the consent screen reads the keys. */
+export const SCOPE_COPY: Record<string, string> = Object.fromEntries(Object.entries(SCOPE_KEYS).map(([s, k]) => [s, english(k)]));
 
 /** One shared shell: small, self-contained, inline styles only (the
  *  Caddy CSP allows 'unsafe-inline' for style/script, nothing foreign). */
-function page(title: string, body: string): string {
+function page(title: string, body: string, lang: string): string {
   return `<!doctype html>
-<html lang="en">
+<html ${htmlLangAttrs(lang)}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -52,25 +59,25 @@ function page(title: string, body: string): string {
  *  or recovery code) and sends it to /api/auth/login/code with the
  *  challenge; that answer sets the cookie, and the reload reaches the
  *  consent screen. The password and the code are never kept. */
-export function signInPage(clientName: string): string {
+export function signInPage(clientName: string, lang = 'en'): string {
   return page(
-    'Sign in to Beuk',
-    `<h1>Sign in to Beuk</h1>
-<p><strong>${esc(clientName)}</strong> is asking to connect to your Beuk account. Sign in to continue.</p>
+    t(lang, 'oauth.signIn.title'),
+    `<h1>${escText(t(lang, 'oauth.signIn.title'))}</h1>
+<p>${t(lang, 'oauth.signIn.askingHtml', { client: esc(clientName) })}</p>
 <form id="f">
   <div id="pwStep">
-    <label for="email">Email</label>
+    <label for="email">${escText(t(lang, 'oauth.signIn.email'))}</label>
     <input id="email" name="email" type="email" autocomplete="email" required>
-    <label for="password">Password</label>
+    <label for="password">${escText(t(lang, 'oauth.signIn.password'))}</label>
     <input id="password" name="password" type="password" autocomplete="current-password" required>
   </div>
   <div id="codeStep" hidden>
-    <p>Two-step sign-in is on. Type the 6-digit code from your authenticator app, or a recovery code.</p>
-    <label for="code">Code</label>
+    <p>${escText(t(lang, 'oauth.signIn.twoStep'))}</p>
+    <label for="code">${escText(t(lang, 'oauth.signIn.code'))}</label>
     <input id="code" name="code" type="text" inputmode="text" autocomplete="one-time-code" maxlength="32">
   </div>
   <p class="error" id="err" role="alert"></p>
-  <div class="row"><button class="primary" type="submit" id="go">Sign in</button></div>
+  <div class="row"><button class="primary" type="submit" id="go">${escText(t(lang, 'oauth.signIn.submit'))}</button></div>
 </form>
 <script>
 let challenge = null;
@@ -81,7 +88,7 @@ const post = (path, body) => fetch(path, {
 }).catch(() => null);
 const failText = async (res) => {
   const body = res ? await res.json().catch(() => ({})) : {};
-  return body.error || 'sign-in failed — please try again';
+  return body.error || ${jsString(t(lang, 'oauth.signIn.failed'))};
 };
 document.getElementById('f').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -133,6 +140,7 @@ document.getElementById('f').addEventListener('submit', async (e) => {
   }
 });
 </script>`,
+    lang,
   );
 }
 
@@ -145,25 +153,29 @@ export function consentPage(args: {
   email: string;
   scopes: string[];
   consentToken: string;
+  /** The page's language (pickLang); English when absent. */
+  lang?: string;
 }): string {
+  const lang = args.lang ?? 'en';
   const items = args.scopes
-    .map((s) => `<li>${esc(SCOPE_COPY[s] ?? s)} <span class="fine">(${esc(s)})</span></li>`)
+    .map((s) => `<li>${esc(SCOPE_KEYS[s] ? t(lang, SCOPE_KEYS[s]!) : s)} <span class="fine">(${esc(s)})</span></li>`)
     .join('');
   return page(
-    'Connect to Beuk',
-    `<h1>Connect ${esc(args.clientName)} to Beuk?</h1>
-<p>Signed in as <strong>${esc(args.email)}</strong>.</p>
-<p>Approving sends you back to <strong>${esc(args.redirectHost)}</strong>. The name above is the one the app gave itself — connect only if you started this from an app you trust at that address.</p>
-<p><strong>${esc(args.clientName)}</strong> will be able to:</p>
+    t(lang, 'oauth.consent.title'),
+    `<h1>${tText(lang, 'oauth.consent.heading', { client: args.clientName }, esc)}</h1>
+<p>${t(lang, 'oauth.consent.signedInHtml', { email: esc(args.email) })}</p>
+<p>${t(lang, 'oauth.consent.returnHtml', { host: esc(args.redirectHost) })}</p>
+<p>${t(lang, 'oauth.consent.ableHtml', { client: esc(args.clientName) })}</p>
 <ul>${items}</ul>
 <form method="post" action="/authorize/decision">
   <input type="hidden" name="consent" value="${esc(args.consentToken)}">
   <div class="row">
-    <button class="primary" type="submit" name="decision" value="approve">Approve</button>
-    <button type="submit" name="decision" value="deny">Deny</button>
+    <button class="primary" type="submit" name="decision" value="approve">${escText(t(lang, 'oauth.consent.approve'))}</button>
+    <button type="submit" name="decision" value="deny">${escText(t(lang, 'oauth.consent.deny'))}</button>
   </div>
 </form>
-<p class="fine">You can cut this connection off any time with “Sign out everywhere” on your account page.</p>`,
+<p class="fine">${escText(t(lang, 'oauth.consent.cutOff'))}</p>`,
+    lang,
   );
 }
 
@@ -171,23 +183,25 @@ export function consentPage(args: {
  *  Chrome refuse a 302 from a form POST to a foreign origin, so the
  *  decision answers 200 with a meta refresh (plain navigation, which
  *  CSP does not gate) plus a visible link. */
-export function returnPage(redirectUrl: string): string {
+export function returnPage(redirectUrl: string, lang = 'en'): string {
   return page(
-    'Returning…',
+    t(lang, 'oauth.return.title'),
     `<meta http-equiv="refresh" content="0;url=${esc(redirectUrl)}">
-<h1>All set</h1>
-<p>Returning you to the app that asked… <a href="${esc(redirectUrl)}">continue</a> if nothing happens.</p>`,
+<h1>${escText(t(lang, 'oauth.return.heading'))}</h1>
+<p>${t(lang, 'oauth.return.bodyHtml', { url: esc(redirectUrl) })}</p>`,
+    lang,
   );
 }
 
 /** Errors that must NOT redirect (unknown client / unregistered
  *  redirect_uri — RFC 6749 §4.1.2.1: never send the browser to an
  *  address the client did not register). */
-export function errorPage(message: string): string {
+export function errorPage(message: string, lang = 'en'): string {
   return page(
-    'Connection request refused',
-    `<h1>This connection request can’t continue</h1>
+    t(lang, 'oauth.error.title'),
+    `<h1>${escText(t(lang, 'oauth.error.heading'))}</h1>
 <p>${esc(message)}</p>
-<p class="fine">Close this page and try connecting again from the app that sent you here.</p>`,
+<p class="fine">${escText(t(lang, 'oauth.error.retry'))}</p>`,
+    lang,
   );
 }

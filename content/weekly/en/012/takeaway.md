@@ -2,12 +2,10 @@
 title: If You're Shipping a Book This Month
 section: Takeaway
 place: takeaway
-deck: Four instructions from the composing room
+deck: Three instructions from the composing room
 ---
-Publishing on KDP? Plan no more than two new titles per format a week, counting from the Sunday 00:00 UTC reset.
+If a book of yours is in the Anthropic settlement, check whether your publishing contract is still in force: that decides whether your payout is split 50/50.
 
-Splitting a box set or reissuing reverted rights? Space the uploads across weeks now, so launch dates don’t slip.
+Open your EPUB’s package metadata and confirm it states accessModeSufficient, now required in the EPUB Accessibility 1.2 Candidate Recommendation.
 
-Offered an audio rights deal? Read the term and reversion clauses against this week’s prices before you agree.
-
-A flattering email from a “publisher” or “editor”? Check the sender’s domain before you reply to anything.
+Before you price for Perplexity’s new ebook store, ask your distributor whether it will deliver there; no distributor deal has been confirmed.

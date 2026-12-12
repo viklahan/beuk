@@ -361,7 +361,8 @@ describe('chapters.merge (1.0 self-checks) and review focus #2', () => {
     const gen = secs(f.ydoc).find((s) => s.type === 'toc' || s.type === 'titlepage');
     if (gen) {
       expect(why(String(gen.id))).toBe(t('chop.mergeGenerated'));
-      expect(chopMenuItems(c, f.ydoc, String(gen.id), t as never, () => '')).toEqual([]);
+      // Batch 1 (V 2026-12-08): a generated page's menu offers only Leave out / Put back (no merge, no delete)
+      expect(chopMenuItems(c, f.ydoc, String(gen.id), t as never, () => '').map((x) => x.act)).toEqual(['leave']);
     }
     // the menu says it too
     const items = chopMenuItems(c, f.ydoc, f.fw.id, t as never, () => '');

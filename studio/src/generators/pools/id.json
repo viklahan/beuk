@@ -1,0 +1,378 @@
+{
+  "language": "id",
+  "script": "latin",
+  "given": {
+    "f": [
+      {
+        "display": "Sari",
+        "transliteration": null,
+        "meaning": "inti yang indah"
+      },
+      {
+        "display": "Lestari",
+        "transliteration": null,
+        "meaning": "abadi dan lestari"
+      },
+      {
+        "display": "Nadia",
+        "transliteration": null,
+        "meaning": "harapan"
+      },
+      {
+        "display": "Kirana",
+        "transliteration": null,
+        "meaning": "sinar terang"
+      },
+      {
+        "display": "Ratna",
+        "transliteration": null,
+        "meaning": "permata"
+      },
+      {
+        "display": "Wulan",
+        "transliteration": null,
+        "meaning": "rembulan"
+      }
+    ],
+    "m": [
+      {
+        "display": "Bima",
+        "transliteration": null,
+        "meaning": "gagah berani"
+      },
+      {
+        "display": "Aditya",
+        "transliteration": null,
+        "meaning": "matahari"
+      },
+      {
+        "display": "Raka",
+        "transliteration": null,
+        "meaning": "kakak bijaksana"
+      },
+      {
+        "display": "Bayu",
+        "transliteration": null,
+        "meaning": "angin"
+      },
+      {
+        "display": "Dimas",
+        "transliteration": null,
+        "meaning": "terkasih"
+      },
+      {
+        "display": "Galih",
+        "transliteration": null,
+        "meaning": "inti hati"
+      }
+    ],
+    "n": [
+      {
+        "display": "Cahaya",
+        "transliteration": null,
+        "meaning": "cahaya terang"
+      },
+      {
+        "display": "Bintang",
+        "transliteration": null,
+        "meaning": "bintang malam"
+      },
+      {
+        "display": "Damai",
+        "transliteration": null,
+        "meaning": "kedamaian"
+      },
+      {
+        "display": "Surya",
+        "transliteration": null,
+        "meaning": "mentari"
+      },
+      {
+        "display": "Rizki",
+        "transliteration": null,
+        "meaning": "karunia"
+      },
+      {
+        "display": "Senja",
+        "transliteration": null,
+        "meaning": "waktu senja"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Santoso",
+      "transliteration": null,
+      "meaning": "tenteram"
+    },
+    {
+      "display": "Wijaya",
+      "transliteration": null,
+      "meaning": "kemenangan"
+    },
+    {
+      "display": "Pratama",
+      "transliteration": null,
+      "meaning": "yang utama"
+    },
+    {
+      "display": "Kusuma",
+      "transliteration": null,
+      "meaning": "bunga mulia"
+    },
+    {
+      "display": "Hidayat",
+      "transliteration": null,
+      "meaning": "petunjuk"
+    },
+    {
+      "display": "Nugroho",
+      "transliteration": null,
+      "meaning": "anugerah"
+    }
+  ],
+  "places": [
+    {
+      "display": "Pelabuhan Fajar",
+      "transliteration": null,
+      "meaning": "bandar pagi"
+    },
+    {
+      "display": "Teluk Tenang",
+      "transliteration": null,
+      "meaning": "teluk yang teduh"
+    },
+    {
+      "display": "Jembatan Batu",
+      "transliteration": null,
+      "meaning": "jembatan batu"
+    },
+    {
+      "display": "Danau Biru",
+      "transliteration": null,
+      "meaning": "danau biru"
+    },
+    {
+      "display": "Tanjung Kabut",
+      "transliteration": null,
+      "meaning": "tanjung berkabut"
+    },
+    {
+      "display": "Dermaga Lama",
+      "transliteration": null,
+      "meaning": "dermaga tua"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Tiada pelabuhan yang melupakan kapal yang berteduh dari badai.",
+      "attributedTo": "Hendra Kusuma, Buku Dermaga"
+    },
+    {
+      "text": "Kabut di teluk menyamakan mercusuar dengan lentera tangan.",
+      "attributedTo": "Kartini Wijaya, Surat dari Tanjung Kabut"
+    },
+    {
+      "text": "Buku bea mencatat berat peti, bukan kisahnya.",
+      "attributedTo": "Slamet Santoso, Arsip Pelabuhan"
+    },
+    {
+      "text": "Surat yang tertinggal di laci lebih berat daripada yang dikirim.",
+      "attributedTo": "Endang Nugroho, Catatan Harian"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Kantor",
+            "value": "Syahbandar dan Bea Cukai, {place}"
+          },
+          {
+            "label": "Nomor Surat",
+            "value": "{ref}"
+          },
+          {
+            "label": "Tanggal",
+            "value": "{date}"
+          },
+          {
+            "label": "Pengirim",
+            "value": "{person}"
+          },
+          {
+            "label": "Perihal",
+            "value": "Izin sandar dan daftar muatan"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Kantor",
+            "value": "Dinas Pos dan Telegraf, {place}"
+          },
+          {
+            "label": "Nomor Surat",
+            "value": "{ref}"
+          },
+          {
+            "label": "Tanggal",
+            "value": "{date}"
+          },
+          {
+            "label": "Pengirim",
+            "value": "{person}"
+          },
+          {
+            "label": "Perihal",
+            "value": "Laporan pelayaran triwulan"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Kantor Telegraf",
+            "value": "{place}"
+          },
+          {
+            "label": "Tanggal",
+            "value": "{date}"
+          },
+          {
+            "label": "Penerima",
+            "value": "{person}"
+          },
+          {
+            "label": "Berita",
+            "value": "KAPAL TERTUNDA KARENA KABUT STOP TUNGGU DI DERMAGA STOP"
+          },
+          {
+            "label": "Nomor Surat",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Kantor Telegraf",
+            "value": "{place}"
+          },
+          {
+            "label": "Tanggal",
+            "value": "{date}"
+          },
+          {
+            "label": "Penerima",
+            "value": "{person}"
+          },
+          {
+            "label": "Berita",
+            "value": "DOKUMEN DITERIMA LENGKAP STOP KONFIRMASI KEBERANGKATAN STOP"
+          },
+          {
+            "label": "Nomor Surat",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Surat Muatan",
+            "value": "{ref}"
+          },
+          {
+            "label": "Asal",
+            "value": "{place}"
+          },
+          {
+            "label": "Penerima",
+            "value": "{person}"
+          },
+          {
+            "label": "Muatan",
+            "value": "Sepuluh peti alat ukur dan peta laut"
+          },
+          {
+            "label": "Tanggal",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Surat Muatan",
+            "value": "{ref}"
+          },
+          {
+            "label": "Asal",
+            "value": "{place}"
+          },
+          {
+            "label": "Penerima",
+            "value": "{person}"
+          },
+          {
+            "label": "Muatan",
+            "value": "Enam bal kain layar"
+          },
+          {
+            "label": "Tanggal",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Otoritas",
+            "value": "Cap Bea Cukai — {place}"
+          },
+          {
+            "label": "Tanggal",
+            "value": "{date}"
+          },
+          {
+            "label": "Petugas",
+            "value": "{person}"
+          },
+          {
+            "label": "Nomor Surat",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Otoritas",
+            "value": "Arsip Kota — {place}"
+          },
+          {
+            "label": "Tanggal",
+            "value": "{date}"
+          },
+          {
+            "label": "Petugas",
+            "value": "{person}"
+          },
+          {
+            "label": "Nomor Surat",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

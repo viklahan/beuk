@@ -4,8 +4,8 @@ section: Takeaway
 place: takeaway
 deck: Three instructions from the composing room
 ---
-If an agent offers paid services, a referral or to publish you, get the fees, any referral payment and the consent agreement in writing, and remember representation may not hinge on buying.
+If your website, ARC instructions or direct-sale emails send Windows readers to Kindle for PC, point them to the new Kindle app in the Microsoft Store, where it is available, before the June 30 shutdown.
 
-Keep dated drafts, notes and version history for every manuscript, so you can show how the book was written if anyone asks.
+Planning an audiobook? Ask your distributor which subscription services it reaches, Everand among them, before you sign any exclusive term.
 
-Treat platform-commissioned figures, like TikTok’s £175 million, as marketing; spend on a channel only after your own sales data backs it.
+Write real alt text for every meaningful image in your EPUB; text-to-speech and read-aloud features can only read what you give them.

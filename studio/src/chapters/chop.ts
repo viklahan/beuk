@@ -1,11 +1,13 @@
 import * as Y from 'yjs';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
+import { foldStrayNotes, isNoteField, readNoteField, writeNoteField } from '@book/editor/index.js';
 import { BookExportError, PENDING, bodyDoc, bodyFragment, escKey, getMetaValue, sectionByKey, setMetaValue, sectionFields, sectionKeys, sectionMapHasBody, sectionPlain, toDoc } from '@book/editor/index.js';
 import { textArrived } from '../book/store';
 import { pageToast, type Closure, type HistoryEntry } from '../closure/index';
 import { arrivingRefusal } from '../book/notArrived';
 import { live, takeSnapshot, writeHistory } from '../history/history';
 import { writeOrdered } from '../structure/structure';
+import { freshNoteIds, mergeChapterNotes, setChapterNotes, splitChapterNotes } from '../revision/model';
 
 /* BEUK:chapterops — 1.0's structural edits on the section list (inventory
    B2; client/index.html chopRun / chopUndo / chopDelete / chopDuplicate /
@@ -54,7 +56,7 @@ const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
-export type ChopOp = 'delete' | 'duplicate' | 'split' | 'merge' | 'move';
+export type ChopOp = 'delete' | 'duplicate' | 'split' | 'merge' | 'move' | 'restore';
 type T = (key: string, params?: Record<string, unknown>) => string;
 type Style = (n: number) => string;
 
@@ -68,6 +70,8 @@ export type ChopRec = {
   post: { numbers: Record<string, string>; activeId: string | null };
   data: Rec;
   undo: (d: Rec, secs: Rec[], w: Work) => true | string;
+  /** Extra writes in Undo's transaction (Recently removed: the entry goes back out, or back in). */
+  undoExtra?: (d: Rec, ydoc: Y.Doc) => void;
   done: boolean;
 };
 export type ChopEnv = { c: Closure; ydoc: Y.Doc; t: T; activeId: string | null };
@@ -94,7 +98,10 @@ const numbersOf = (secs: Rec[]): Record<string, string> => {
  *  section's map). The section's fields are walked through sectionFields (R10): its text marker is never read as a
  *  field, so never deleted. A text that has not arrived in this tab is never written (it would merge with the real
  *  text when it comes): refused with BookExportError before anything of this section is written. */
-export function writeFields(spine: Y.Doc, key: string, plain: Rec, prev: Rec | undefined): void {
+export function writeFields(spine: Y.Doc, key: string, plain0: Rec, prev0: Rec | undefined): void {
+  // an older build's copies of notes ("c:<id>" fields, re-review I-1) folded into the notes, both sides alike
+  const plain = foldStrayNotes(plain0);
+  const prev = prev0 && foldStrayNotes(prev0);
   if (prev && same(prev, plain)) return; // untouched (the common case: every section the operation did not change)
   const map = sectionByKey(spine, key);
   if (!(map instanceof Y.Map)) return;
@@ -115,12 +122,22 @@ export function writeFields(spine: Y.Doc, key: string, plain: Rec, prev: Rec | u
       if (was !== v) bodyDoc(spine, key)!.transact(() => prosemirrorToYXmlFragment(toDoc(v), frag), spine._transaction?.origin ?? null);
       continue;
     }
+    // a chapter's comments and suggestions: through their own door, one entry per note (notes.ts), only what this
+    // operation changed since what it read
+    if (isNoteField(k)) {
+      writeNoteField(spine, map, k, prev ? prev[k] : readNoteField(map, k), v);
+      continue;
+    }
     const sk = escKey(k);
     const cur = map.get(sk);
     const curPlain = cur instanceof Y.AbstractType ? cur.toJSON() : cur;
     if (!map.has(sk) || !same(curPlain, v)) map.set(sk, clone(v));
   }
-  for (const [k] of sectionFields(map)) if (!Object.hasOwn(plain, k)) map.delete(escKey(k));
+  for (const [k] of sectionFields(map)) {
+    if (Object.hasOwn(plain, k)) continue;
+    if (isNoteField(k)) writeNoteField(spine, map, k, prev ? prev[k] : readNoteField(map, k), undefined);
+    else map.delete(escKey(k));
+  }
 }
 
 /** True when every section has its own, unique string id (the writer below matches sections by id). */
@@ -159,8 +176,10 @@ type Spec = {
   /** 1.0's settle: signatures of what the operation produced, read back from the book. */
   settle?: (d: Rec, now: Now) => void;
   undo: (d: Rec, secs: Rec[], w: Work) => true | string;
-  /** Extra writes in the same transaction (the audio choice of a duplicate). */
+  /** Extra writes in the same transaction (the audio choice of a duplicate; the Recently removed list). */
   extra?: (d: Rec) => void;
+  /** Extra writes in Undo's transaction. */
+  undoExtra?: (d: Rec, ydoc: Y.Doc) => void;
 };
 
 /** The book's sections as they stand now: their ids, and one section as book format on demand (a whole-book read
@@ -218,7 +237,7 @@ function chopRun(env: ChopEnv, spec: Spec): ChopDone | null {
   spec.settle?.(data, now);
   const rec: ChopRec = {
     op: spec.op, ydoc, snapId: snap.id, snap,
-    pre, post: { numbers: now.numbers(), activeId: null }, data, undo: spec.undo, done: false,
+    pre, post: { numbers: now.numbers(), activeId: null }, data, undo: spec.undo, undoExtra: spec.undoExtra, done: false,
   };
   const has = (x: string | null): x is string => !!x && now.ids.includes(x);
   const activeId = has(data.activeId) ? data.activeId : has(env.activeId) ? env.activeId : now.ids[0] ?? null;
@@ -254,6 +273,7 @@ export function chopUndo(env: ChopEnv, rec: ChopRec, isLive: (y: Y.Doc) => boole
   if (!idsOk(secs)) return { ok: false, changed: null };
   ydoc.transact(() => {
     writeSections(ydoc, secs, prev);
+    rec.undoExtra?.(rec.data, ydoc);
     if (rec.op === 'duplicate') {
       const a = audioInclude(ydoc);
       const copyId = String(rec.data.copyId);
@@ -276,7 +296,7 @@ export function chopUndo(env: ChopEnv, rec: ChopRec, isLive: (y: Y.Doc) => boole
 const stateSection = (c: Closure, id: string): Rec | undefined => c.getState().sections.find((s) => s.id === id);
 
 /** The row menu's items (1.0's chopMenuItems): act, label key, the reason it is refused ("" when allowed). */
-export type MenuItem = { act: 'dup' | 'split' | 'merge' | 'del'; icon: 'CopyPlus' | 'Scissors' | 'Merge' | 'Trash2'; label: string; why: string; danger?: boolean };
+export type MenuItem = { act: 'dup' | 'split' | 'merge' | 'del' | 'leave'; icon: 'CopyPlus' | 'Scissors' | 'Merge' | 'Trash2' | 'Eye' | 'EyeOff'; label: string; why: string; danger?: boolean };
 export function chopMenuItems(c: Closure, ydoc: Y.Doc, id: string, t: T, splitWhy: (s: Rec) => string): MenuItem[] {
   // the menu is a display (R35a: a chapter not arrived is read pending); while one is arriving every operation is
   // offered disabled, the reason as its "why" (R35c)
@@ -284,7 +304,12 @@ export function chopMenuItems(c: Closure, ydoc: Y.Doc, id: string, t: T, splitWh
   c.setState(L.state);
   const s = stateSection(c, id);
   const items: MenuItem[] = [];
-  if (!s || c.api.chopGenerated(s)) return items;
+  if (!s) return items;
+  // Batch 1: a page Beuk builds is left out or put back (the row's eye), never deleted: Beuk would only build it again
+  if (c.api.chopGenerated(s)) {
+    const out = s.included === false;
+    return [{ act: 'leave', icon: out ? 'Eye' : 'EyeOff', label: t(out ? 'chop.putBack' : 'chop.leaveOut'), why: '' }];
+  }
   const wait = arrivingRefusal(ydoc, t);
   if (c.api.chopCanDuplicate(s)) items.push({ act: 'dup', icon: 'CopyPlus', label: t('chop.duplicate'), why: wait ?? '' });
   if (c.api.chopCanSplitKind(s)) items.push({ act: 'split', icon: 'Scissors', label: t('chop.split'), why: wait ?? splitWhy(s) });
@@ -320,6 +345,7 @@ export function chopDelete(env: ChopEnv, id: string): ChopDone | 'keepOne' | nul
       if (i < 0) return null;
       const d: Rec & { activeId: string | null } = {
         sec: clone(secs[i]), anchor: { idx: i, prevId: i > 0 ? secs[i - 1]!.id : null, nextId: secs[i + 1] ? secs[i + 1]!.id : null }, activeId: env.activeId,
+        removedAt: new Date().toISOString(),
       };
       secs.splice(i, 1);
       if (env.activeId === id) {
@@ -328,8 +354,21 @@ export function chopDelete(env: ChopEnv, id: string): ChopDone | 'keepOne' | nul
       }
       return d;
     },
-    undo(d, secs) {
+    // Batch 1: the section waits in Recently removed until the writer restores it or empties the list
+    extra(d) {
+      const entry: RemovedEntry = { id, section: clone(d.sec) as RemovedEntry['section'], removedAt: String(d.removedAt), anchor: clone(d.anchor) as RemovedEntry['anchor'] };
+      writeRemoved(env.ydoc, [...removedList(env.ydoc).filter((e) => e.section.id !== id), entry]);
+    },
+    undoExtra(_d, ydoc) {
+      writeRemoved(ydoc, storedRemoved(ydoc).filter((e) => e.section.id !== id));
+    },
+    undo(d, secs, w) {
       const sec = d.sec as Rec;
+      // Recently removed: refused (the toast's "changed since", History offered) when the section is back in the book
+      // by another door, or was deleted again since: an older Undo never brings back an older copy over a newer one
+      if (secs.some((x) => x.id === sec.id)) return name;
+      const again = storedRemoved(w.ydoc).find((e) => e.id === sec.id);
+      if (again && again.removedAt !== d.removedAt) return name;
       if (!secs.some((x) => x.id === sec.id)) {
         // 1.0's chopInsertAt: after its old previous neighbour, else before its old next one, else at its old index
         const a = d.anchor as { idx: number; prevId: unknown; nextId: unknown };
@@ -362,6 +401,9 @@ export function chopDuplicate(env: ChopEnv, id: string): ChopDone | null {
       const copy = clone(secs[i]!);
       copy.id = c.api.uid();
       copy.title = t('chop.copyTitle', { title: name });
+      // the copy's comments and suggestions are new notes, with ids of their own (an id is a note's key, notes.ts)
+      if (Object.hasOwn(copy, 'comments')) copy.comments = freshNoteIds(copy.comments, 'cmt');
+      if (Object.hasOwn(copy, 'revisions')) copy.revisions = freshNoteIds(copy.revisions, 'sug');
       secs.splice(i + 1, 0, copy);
       return { copyId: copy.id, origId: id, activeId: String(copy.id) };
     },
@@ -381,6 +423,21 @@ export function chopDuplicate(env: ChopEnv, id: string): ChopDone | null {
       return true;
     },
   });
+}
+
+/** Where 1.0's chopSplitPlan cuts `val` for a split at `pos`: the first offset of the second part (the block the
+ *  offset stands in goes to the second part, unless the offset is at the end of a block with words in it). */
+function splitCut(c: Closure, val: string, pos: number): number {
+  const blocks = c.api.editorBlocks(val);
+  for (let i = 0; i < blocks.length; i++) {
+    const b = blocks[i]!;
+    if (pos < b.start) return b.start;
+    if (pos <= b.end) {
+      if (pos === b.end && pos > b.start && b.text.trim()) return blocks[i + 1] ? blocks[i + 1]!.start : val.length;
+      return b.start;
+    }
+  }
+  return val.length;
 }
 
 /** 1.0's chopSplit at text offset `pos` of the section's content. */
@@ -406,8 +463,17 @@ export function chopSplit(env: ChopEnv, id: string, pos: number): ChopDone | nul
         id: c.api.uid(), title: plan.title, subtitle: '', content: plan.c2, scenes: plan.sc2,
         plateId: null, plateAlt: '', backdropId: null, htLine1: null, htLine2: '', tocHeading: null,
       });
+      if (plan.cards2 && plan.cards2.length) b.sceneCards = plan.cards2;
+      else delete b.sceneCards;
+      // the revision studio's notes go with their words (revision/model.ts), as the scene cards do
+      const was = String(a.content || '');
+      const notes = splitChapterNotes(was, splitCut(c, was, pos), plan.c1, plan.c2, a.comments, a.revisions);
+      setChapterNotes(a, notes.a);
+      setChapterNotes(b, notes.b);
       a.content = plan.c1;
       a.scenes = plan.sc1;
+      if (plan.cards1 && plan.cards1.length) a.sceneCards = plan.cards1;
+      else delete a.sceneCards;
       secs.splice(i + 1, 0, b);
       d.bId = b.id;
       d.activeId = String(b.id);
@@ -452,8 +518,12 @@ export function chopMerge(env: ChopEnv, id: string): ChopDone | null {
       const A = secs[i], B = secs[i + 1];
       if (!A || !B || B.id !== b.id) return null;
       const d: Rec & { activeId: string | null } = { aBefore: clone(A), bSec: clone(B), aId: A.id, activeId: env.activeId === B.id ? String(A.id) : env.activeId };
+      // the second chapter's notes join the first's, re-anchored in the joined text (revision/model.ts)
+      setChapterNotes(A, mergeChapterNotes(String(A.content || ''), String(B.content || ''), String(plan.content || ''), A, B));
       A.content = plan.content;
       A.scenes = plan.scenes;
+      if (plan.sceneCards && plan.sceneCards.length) A.sceneCards = plan.sceneCards;
+      else delete A.sceneCards;
       secs.splice(i + 1, 1);
       return d;
     },
@@ -522,10 +592,101 @@ export function chopMove(env: ChopEnv, dragId: string, targetId: string, after: 
   });
 }
 
+/* ---- Recently removed (Batch 1, V 2026-12-08: "keep until emptied") ----
+   A deleted section waits in the book's top-level `removed` list (book format: { section, removedAt, anchor }, 1.0's
+   rmNormalize; docs/book-format.md) until the writer restores it or empties the list; no timer, no cap. A section is
+   in the book or in the list, never both and never neither: Delete writes the entry in its own transaction, its Undo
+   takes it out; Restore takes it out, its Undo puts it back. Nothing that reads the sections sees the list. */
+
+export type RemovedEntry = { id: string; section: Rec & { id: string }; removedAt: string; anchor: { idx: number; prevId: string | null; nextId: string | null } };
+const REMOVED = 'removed';
+const entryOk = (e: unknown): e is RemovedEntry => isRec(e) && isRec(e.section) && typeof e.section.id === 'string' && e.section.id !== '' && e.id === e.section.id;
+
+/** The list as stored (valid entries only). */
+function storedRemoved(ydoc: Y.Doc): RemovedEntry[] {
+  const v = getMetaValue(ydoc, REMOVED);
+  return Array.isArray(v) ? v.filter(entryOk) : [];
+}
+
+/** The list as the writer sees it (1.0's rmReconcile): an entry whose section is in the book again (a History restore,
+ *  another tab) is not shown, and one entry per section. */
+export function removedList(ydoc: Y.Doc): RemovedEntry[] {
+  const inBook = new Set(nowOf(ydoc).ids);
+  const seen = new Set<string>();
+  return storedRemoved(ydoc).filter((e) => {
+    const id = e.section.id;
+    if (inBook.has(id) || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}
+
+/** Write the list. It is a keyed list (each entry's id is its section's): only the entries this write adds or drops
+ *  change, so another tab's delete or restore at the same moment stands (values.ts). It is never removed as a whole (an
+ *  empty list exports as absent, model.ts). Call inside a transaction. */
+function writeRemoved(ydoc: Y.Doc, list: RemovedEntry[]): void {
+  if (!list.length && getMetaValue(ydoc, REMOVED) === undefined) return;
+  setMetaValue(ydoc, REMOVED, list);
+}
+
+/** Empty Recently removed, for good (the caller asks first): the entries the writer was shown (`ids`), so one another
+ *  tab removed while the dialog stood open stays. The book's sections are untouched. */
+export function emptyRemoved(ydoc: Y.Doc, ids?: readonly string[]): void {
+  const gone = ids ? new Set(ids) : null;
+  ydoc.transact(() => writeRemoved(ydoc, gone ? storedRemoved(ydoc).filter((e) => !gone.has(e.id)) : []));
+}
+
+/** Where a restored section goes (1.0's chopInsertAt): after the section that preceded it, else before the one that
+ *  followed it, else at the end of its own group (front, body, back). */
+function restoreAt(secs: Rec[], e: RemovedEntry): number {
+  const a = e.anchor;
+  if (a.prevId) { const p = secs.findIndex((x) => x.id === a.prevId); if (p >= 0) return p + 1; }
+  if (a.nextId) { const p = secs.findIndex((x) => x.id === a.nextId); if (p >= 0) return p; }
+  const tier = (s: Rec) => ['front', 'body', 'back'].indexOf(String(s.kind || 'body'));
+  const mine = tier(e.section);
+  for (let i = secs.length - 1; i >= 0; i--) if (tier(secs[i]!) <= mine) return i + 1; // after the last of its group or an earlier one
+  return 0;
+}
+
+/** Restore a section from Recently removed: a chapter operation (snapshot "Before restoring …", renumbering, its own
+ *  Undo, which puts it back in the list as it then stands). Null when it is not in the list. */
+export function chopRestore(env: ChopEnv, id: string): ChopDone | null {
+  if (refusedArriving(env)) return null;
+  const entry = removedList(env.ydoc).find((e) => e.section.id === id);
+  if (!entry) return null;
+  env.c.setState(live(env.c, env.ydoc).state);
+  const name = env.c.api.chopName(entry.section);
+  return chopRun(env, {
+    op: 'restore', a: name,
+    apply(secs) {
+      if (secs.some((x) => x.id === id)) return null;
+      secs.splice(restoreAt(secs, entry), 0, clone(entry.section));
+      return { entry: clone(entry), at: storedRemoved(env.ydoc).findIndex((e) => e.section.id === id), activeId: id };
+    },
+    extra() {
+      writeRemoved(env.ydoc, storedRemoved(env.ydoc).filter((e) => e.section.id !== id));
+    },
+    undo(d, secs) {
+      const i = secs.findIndex((x) => x.id === id);
+      if (i < 0) return name; // gone from the book again since (deleted, merged): refused, as an edited section is
+      d.back = clone(secs[i]); // as it stands now: an edit made since the restore goes back into the list with it
+      secs.splice(i, 1);
+      return true;
+    },
+    undoExtra(d, ydoc) {
+      const e = { ...(d.entry as RemovedEntry), section: (d.back ?? (d.entry as RemovedEntry).section) as RemovedEntry['section'] };
+      const list = storedRemoved(ydoc).filter((x) => x.section.id !== id);
+      list.splice(Math.max(0, Math.min(Number(d.at), list.length)), 0, e);
+      writeRemoved(ydoc, list);
+    },
+  });
+}
+
 /** The toast text and icon of a finished operation (1.0's spec.msg / spec.icon). */
 export function chopMessage(rec: ChopRec, t: T): string {
   const ch = rec.snap.chop!;
-  if (rec.op === 'delete') return t('chop.deleted', { name: ch.a });
+  if (rec.op === 'delete') return t('rm.deletedKept', { name: ch.a });
+  if (rec.op === 'restore') return t('rm.restored', { name: ch.a });
   if (rec.op === 'duplicate') return t('chop.duplicated', { name: ch.a });
   if (rec.op === 'split') return t('chop.splitDone', { name: ch.a });
   if (rec.op === 'move') return t('ol.moved', { name: ch.a });

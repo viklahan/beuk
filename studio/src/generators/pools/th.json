@@ -1,0 +1,378 @@
+{
+  "language": "th",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "มาลี",
+        "transliteration": "Mali",
+        "meaning": "jasmine flower"
+      },
+      {
+        "display": "ดารา",
+        "transliteration": "Dara",
+        "meaning": "star"
+      },
+      {
+        "display": "นภา",
+        "transliteration": "Napha",
+        "meaning": "clear sky"
+      },
+      {
+        "display": "กานดา",
+        "transliteration": "Kanda",
+        "meaning": "beloved"
+      },
+      {
+        "display": "สุภา",
+        "transliteration": "Supha",
+        "meaning": "graceful"
+      },
+      {
+        "display": "อารยา",
+        "transliteration": "Araya",
+        "meaning": "civilized"
+      }
+    ],
+    "m": [
+      {
+        "display": "ธนา",
+        "transliteration": "Thana",
+        "meaning": "prosperity"
+      },
+      {
+        "display": "ปกรณ์",
+        "transliteration": "Pakorn",
+        "meaning": "accomplished"
+      },
+      {
+        "display": "วิชัย",
+        "transliteration": "Wichai",
+        "meaning": "victory"
+      },
+      {
+        "display": "สมชาย",
+        "transliteration": "Somchai",
+        "meaning": "worthy"
+      },
+      {
+        "display": "กิตติ",
+        "transliteration": "Kitti",
+        "meaning": "renown"
+      },
+      {
+        "display": "ปรีชา",
+        "transliteration": "Pricha",
+        "meaning": "wisdom"
+      }
+    ],
+    "n": [
+      {
+        "display": "ตะวัน",
+        "transliteration": "Tawan",
+        "meaning": "sun"
+      },
+      {
+        "display": "สายลม",
+        "transliteration": "Sailom",
+        "meaning": "gentle wind"
+      },
+      {
+        "display": "ฟ้า",
+        "transliteration": "Fa",
+        "meaning": "sky"
+      },
+      {
+        "display": "แสง",
+        "transliteration": "Saeng",
+        "meaning": "light"
+      },
+      {
+        "display": "ฝน",
+        "transliteration": "Fon",
+        "meaning": "rain"
+      },
+      {
+        "display": "ใจดี",
+        "transliteration": "Chaidi",
+        "meaning": "kind-hearted"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "วัฒนา",
+      "transliteration": "Watthana",
+      "meaning": "prosperous"
+    },
+    {
+      "display": "เจริญสุข",
+      "transliteration": "Charoensuk",
+      "meaning": "growing joy"
+    },
+    {
+      "display": "สุวรรณ",
+      "transliteration": "Suwan",
+      "meaning": "golden"
+    },
+    {
+      "display": "พิทักษ์",
+      "transliteration": "Phithak",
+      "meaning": "guardian"
+    },
+    {
+      "display": "ศิริกุล",
+      "transliteration": "Sirikul",
+      "meaning": "auspicious kin"
+    },
+    {
+      "display": "รุ่งเรือง",
+      "transliteration": "Rungruang",
+      "meaning": "radiant"
+    }
+  ],
+  "places": [
+    {
+      "display": "ท่าหมอก",
+      "transliteration": "Tha Mok",
+      "meaning": "misty pier"
+    },
+    {
+      "display": "สะพานหิน",
+      "transliteration": "Saphan Hin",
+      "meaning": "stone bridge"
+    },
+    {
+      "display": "อ่าวสงบ",
+      "transliteration": "Ao Sangop",
+      "meaning": "calm bay"
+    },
+    {
+      "display": "บึงใส",
+      "transliteration": "Bueng Sai",
+      "meaning": "clear lake"
+    },
+    {
+      "display": "ท่าเรือเก่า",
+      "transliteration": "Tha Ruea Kao",
+      "meaning": "old harbor"
+    },
+    {
+      "display": "แหลมลม",
+      "transliteration": "Laem Lom",
+      "meaning": "windy cape"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "ไม่มีท่าเรือใดลืมเรือที่เคยหลบพายุข้างสะพานท่า",
+      "attributedTo": "ประเสริฐ สุวรรณ, สมุดท่าเรือ"
+    },
+    {
+      "text": "หมอกเหนือผืนน้ำทำให้ประภาคารดูใกล้เท่าตะเกียงมือ",
+      "attributedTo": "สุดา พิทักษ์, จดหมายจากอ่าวสงบ"
+    },
+    {
+      "text": "สมุดภาษีจดน้ำหนักหีบไว้ แต่ไม่เคยจดเรื่องราวข้างใน",
+      "attributedTo": "อำนาจ ศิริกุล, บันทึกด่าน"
+    },
+    {
+      "text": "จดหมายที่ค้างในลิ้นชักมักหนักกว่าฉบับที่ส่งไปแล้ว",
+      "attributedTo": "วิไล วัฒนา, สมุดบันทึก"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "สำนักงาน",
+            "value": "สำนักงานเจ้าท่าและศุลกากร, {place}"
+          },
+          {
+            "label": "เลขที่หนังสือ",
+            "value": "{ref}"
+          },
+          {
+            "label": "วันที่",
+            "value": "{date}"
+          },
+          {
+            "label": "ผู้ส่ง",
+            "value": "{person}"
+          },
+          {
+            "label": "เรื่อง",
+            "value": "ใบอนุญาตเทียบท่าและบัญชีสินค้า"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "สำนักงาน",
+            "value": "กรมไปรษณีย์โทรเลข, {place}"
+          },
+          {
+            "label": "เลขที่หนังสือ",
+            "value": "{ref}"
+          },
+          {
+            "label": "วันที่",
+            "value": "{date}"
+          },
+          {
+            "label": "ผู้ส่ง",
+            "value": "{person}"
+          },
+          {
+            "label": "เรื่อง",
+            "value": "รายงานการเดินเรือประจำไตรมาส"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "ที่ทำการโทรเลข",
+            "value": "{place}"
+          },
+          {
+            "label": "วันที่",
+            "value": "{date}"
+          },
+          {
+            "label": "ผู้รับ",
+            "value": "{person}"
+          },
+          {
+            "label": "ข้อความ",
+            "value": "เรือล่าช้าเพราะหมอกลงจัด หยุด รอที่ท่าเรือเหนือ หยุด"
+          },
+          {
+            "label": "เลขที่หนังสือ",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "ที่ทำการโทรเลข",
+            "value": "{place}"
+          },
+          {
+            "label": "วันที่",
+            "value": "{date}"
+          },
+          {
+            "label": "ผู้รับ",
+            "value": "{person}"
+          },
+          {
+            "label": "ข้อความ",
+            "value": "ได้รับเอกสารครบถ้วนแล้ว หยุด โปรดยืนยันการเดินทาง หยุด"
+          },
+          {
+            "label": "เลขที่หนังสือ",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "ใบตราส่งเลขที่",
+            "value": "{ref}"
+          },
+          {
+            "label": "ต้นทาง",
+            "value": "{place}"
+          },
+          {
+            "label": "ผู้รับสินค้า",
+            "value": "{person}"
+          },
+          {
+            "label": "รายการสินค้า",
+            "value": "หีบเครื่องมือวัดและแผนที่เดินเรือสิบหีบ"
+          },
+          {
+            "label": "วันที่",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "ใบตราส่งเลขที่",
+            "value": "{ref}"
+          },
+          {
+            "label": "ต้นทาง",
+            "value": "{place}"
+          },
+          {
+            "label": "ผู้รับสินค้า",
+            "value": "{person}"
+          },
+          {
+            "label": "รายการสินค้า",
+            "value": "ผ้าใบเรือหกม้วน"
+          },
+          {
+            "label": "วันที่",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "หน่วยงาน",
+            "value": "ตราศุลกากร — {place}"
+          },
+          {
+            "label": "วันที่",
+            "value": "{date}"
+          },
+          {
+            "label": "เจ้าหน้าที่",
+            "value": "{person}"
+          },
+          {
+            "label": "เลขที่หนังสือ",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "หน่วยงาน",
+            "value": "ทะเบียนเทศบาล — {place}"
+          },
+          {
+            "label": "วันที่",
+            "value": "{date}"
+          },
+          {
+            "label": "เจ้าหน้าที่",
+            "value": "{person}"
+          },
+          {
+            "label": "เลขที่หนังสือ",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

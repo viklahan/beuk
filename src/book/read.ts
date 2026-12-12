@@ -71,9 +71,11 @@ const flat = (d: Rec): Record<string, Spec> =>
 const BACKDROP_STRENGTHS = ['whisper', 'soft', 'strong', 'spread'] as const; // BACKDROP_STRENGTHS, CI:29412; normalizeSection, CI:50109
 const PLATE_FITS = ['fill', 'whole', 'across'] as const; // PLATE_FITS (BEUK:platefit); normalizeSection keeps plateFit only from this list
 const SECTION_MODES = ['verse'] as const; // BEUK:poemmode; normalizeSection keeps mode only when it is "verse" (absent reads as prose)
-const VERSE_ALIGNS = ['left'] as const; // BEUK:poemmode; normalizeSection keeps verseAlign only when it is "left" (absent reads as centred)
+const VERSE_ALIGNS = ['left', 'right'] as const; // BEUK:poemmode; normalizeSection keeps verseAlign only when it is "left" or "right" (POEM_ALIGNS; absent reads as centred)
+const STANZA_GAPS = ['tight', 'airy'] as const; // BEUK:poemmode; stanzaGap kept only as one of POEM_GAPS (absent reads as the verse block's own)
+const POEM_BGS = ['parchment', 'moonlight', 'blossom', 'sage', 'dusk', 'linen'] as const; // BEUK:poemmode; poemBg kept only as one of POEM_BGS (absent: the book's page)
 const OL_STATUSES = ['todo', 'draft', 'revised', 'final'] as const; // OL_STATUSES, CI:32919; olSectionFields keeps status only from this list
-const HISTORY_AUTO = ['import', 'sample', 'restore', 'conflict', 'bookid', 'backup', 'sampleupdate', 'chapterop', 'imgremove'] as const; // normalizeHistory, CI:32192
+const HISTORY_AUTO = ['import', 'sample', 'restore', 'conflict', 'bookid', 'backup', 'sampleupdate', 'chapterop', 'imgremove', 'wsrename', 'wsremove', 'wstakeback', 'wsepigraph', 'replace'] as const; // normalizeHistory, CI:32192 (the Workshop's three kinds added 2026-12-02)
 const STORE_IDS = ['kdp', 'ingramspark'] as const; // STORE_IDS, CI:49074
 /** Every ink id of STORE_RULES.kdp.inks and .ingramspark.inks, or "" (CI:48970-48973, CI:49008-49010; normalizeStoreCheck blanks the rest). */
 const STORE_INKS = ['', 'bw_white', 'bw_cream', 'bw_groundwood', 'std_color', 'premium_color', 'bw_white70', 'std_color70'] as const;
@@ -108,6 +110,7 @@ const TOP: Record<string, Spec> = {
   historyPool: { t: 'object', def: { images: [], fonts: [], covers: [] } },
   importReport: { t: 'objectOrNull', def: null },
   bible: { t: 'object' }, notebook: { t: 'object' }, research: { t: 'object' },
+  generated: { t: 'object' },
   audio: { t: 'object', def: { ...AUDIO_DEFAULT, include: {}, pron: [], dismissed: [] } },
   manuscript: { t: 'object', def: MANUSCRIPT_DEFAULT },
   dictation: { t: 'object', def: { ...DICTATION_DEFAULT, recent: [] } },
@@ -209,6 +212,13 @@ function checkLimits(b: Rec, out: Out): void {
     over(out, `sections[${i}].synopsis`, 'synopsis', len(s.synopsis), LIMITS.synopsisMax);
     over(out, `sections[${i}].tags`, 'tags', items(s.tags).length, LIMITS.outlineTagsPerSection);
     over(out, `sections[${i}].pov`, 'pov', len(s.pov), LIMITS.povMax);
+    items(s.sceneCards).forEach((c, j) => {
+      if (!isRec(c)) return;
+      over(out, `sections[${i}].sceneCards[${j}].title`, 'scene card title', len(c.title), LIMITS.sceneCardTitleMax);
+      over(out, `sections[${i}].sceneCards[${j}].synopsis`, 'synopsis', len(c.synopsis), LIMITS.synopsisMax);
+      over(out, `sections[${i}].sceneCards[${j}].pov`, 'pov', len(c.pov), LIMITS.povMax);
+      over(out, `sections[${i}].sceneCards[${j}].tags`, 'tags', items(c.tags).length, LIMITS.outlineTagsPerSection);
+    });
   });
 
   if (isRec(b.outline)) {
@@ -300,11 +310,24 @@ function coerceEnums(b: Rec, out: Out): void {
     if (has(s, 'backdropStrength')) normalize(s, `sections[${i}]`, { backdropStrength: { t: BACKDROP_STRENGTHS, def: 'whisper' } }, out);
     // normalizeSection (BEUK:platefit): plateFit kept only if in PLATE_FITS, else dropped (the plate then fills its page)
     if (has(s, 'plateFit')) normalize(s, `sections[${i}]`, { plateFit: { t: PLATE_FITS } }, out);
-    // normalizeSection (BEUK:poemmode): mode kept only when "verse", verseAlign only when "left"; anything else is dropped (prose, centred)
+    // normalizeSection (BEUK:poemmode): mode kept only when "verse", verseAlign only when "left" or "right", stanzaGap only
+    // as "tight" or "airy", poemBg only as one of POEM_BGS; anything else is dropped (prose, centred, the verse block's gap,
+    // the book's page). stanzaKeep is kept only when false (a stanza may break); anything else is dropped (kept whole).
     if (has(s, 'mode')) normalize(s, `sections[${i}]`, { mode: { t: SECTION_MODES } }, out);
     if (has(s, 'verseAlign')) normalize(s, `sections[${i}]`, { verseAlign: { t: VERSE_ALIGNS } }, out);
+    if (has(s, 'stanzaGap')) normalize(s, `sections[${i}]`, { stanzaGap: { t: STANZA_GAPS } }, out);
+    if (has(s, 'poemBg')) normalize(s, `sections[${i}]`, { poemBg: { t: POEM_BGS } }, out);
+    if (has(s, 'stanzaKeep') && s.stanzaKeep !== false) {
+      const raw = s.stanzaKeep;
+      delete s.stanzaKeep;
+      out.preserved.push({ path: `sections[${i}].stanzaKeep`, raw, used: undefined });
+      out.warn('bad-enum', `sections[${i}].stanzaKeep`, `${show(raw)} is not false; read as absent`);
+    }
     // olSectionFields: status kept only if in OL_STATUSES, else dropped
     if (has(s, 'status')) normalize(s, `sections[${i}]`, { status: { t: OL_STATUSES } }, out);
+    items(s.sceneCards).forEach((c, j) => {
+      if (isRec(c) && has(c, 'status')) normalize(c, `sections[${i}].sceneCards[${j}]`, { status: { t: OL_STATUSES } }, out);
+    });
   });
   items(b.history).forEach((e, i) => {
     if (!isRec(e) || !has(e, 'auto') || e.auto === null) return;

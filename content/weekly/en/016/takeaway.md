@@ -2,14 +2,10 @@
 title: If You're Shipping a Book This Month
 section: Takeaway
 place: takeaway
-deck: Five instructions from the composing room
+deck: Three instructions from the composing room
 ---
-Audit your backlist before year-end: metadata, series links, covers. Two-thirds of HarperCollins' consumer revenue is old books.
+Using a service to reach a wholesaler or distributor? Ask in writing who holds your stock and files, and how royalties reach you if the service closes.
 
-Check where your audiobooks actually are. Spotify's surfaces grew again this week; exclusivity can't follow them.
+Before you sign a contract or accept new platform terms, find the clauses on AI training and licensing. A bought print copy, a court has said, can be scanned.
 
-Re-map your catalog to subgenres, not genres, and rewrite categories and keywords to match how readers now search.
-
-Planning 2027? Folk horror and dystopian fiction are forecast tailwinds — books take months, forecasts are head starts.
-
-Selling into Europe: learn which markets fence new releases out of subscriptions, and plan launch pricing à la carte there.
+Shipping fixed layout? Test it with assistive technology in more than one reading app. Reflowing pages is not the same as accessibility.

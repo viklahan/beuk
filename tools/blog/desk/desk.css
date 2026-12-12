@@ -1,0 +1,111 @@
+/* The blog desk's own screens. Beuk's tokens come from /site/site.css (linked first); nothing here is served by
+   the site, and the article itself is always styled by blog.css alone, inside the preview's frame. */
+body.desk{min-height:100vh}
+.desk-top{max-width:980px;margin:0 auto;padding:36px 24px 8px;display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:end}
+.desk-top h1{font-size:34px}
+.desk-top .lead{margin:6px 0 0;color:var(--muted)}
+.desk-top .back{margin:0 0 8px;font-size:14px}
+.desk-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.desk-note{grid-column:1/-1;margin:4px 0 0;font-size:14px;color:var(--muted)}
+.desk .btn{display:inline-block;font:600 15px/1 var(--ui);padding:11px 18px;border-radius:999px;border:1px solid var(--cta);background:var(--cta);color:var(--cta-ink);text-decoration:none;cursor:pointer}
+.desk .btn.small{font-size:13px;padding:7px 12px;background:transparent;color:var(--accent)}
+.desk .btn.quiet{background:transparent;color:var(--accent)}
+.desk .btn:disabled{opacity:.45;cursor:not-allowed}
+.desk form{margin:0}
+.desk-main{max-width:980px;margin:0 auto;padding:12px 24px 64px}
+.desk-main section{padding:0} /* site.css pads every section for the landing page */
+.desk-main.narrow{max-width:620px;padding-top:56px}
+.desk-main h2{font-size:22px;margin:28px 0 12px}
+.desk-main h2 .count{font:500 14px var(--mono);color:var(--muted);margin-left:6px}
+.desk .empty{color:var(--muted);margin:0}
+.desk .cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.desk .cards li{display:grid;grid-template-rows:1fr auto;gap:8px}
+.desk .cards li .btn.small{justify-self:start}
+.desk .cards a.card-link{display:grid;gap:6px;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;box-sizing:border-box}
+.desk .cards a.card-link:hover{border-color:var(--accent)}
+.desk .cards .title{font:600 18px/1.25 var(--book)}
+.desk .meta,.desk .saved{font-size:13.5px;color:var(--muted)}
+.desk .copy{font-size:13.5px;color:var(--accent)}
+.desk .problem{font-size:13.5px;color:#9a3b2a}
+.desk .posts{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.desk .posts li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line)}
+.desk .posts .title{font:600 17px/1.3 var(--book);color:var(--ink);text-decoration:none}
+.desk .posts a.title:hover{color:var(--accent)}
+.desk .posts .meta{grid-column:1}
+.desk .posts form{grid-column:2;grid-row:1/span 2}
+
+/* the preview: the page in a frame as wide as a desktop or a phone */
+.desk-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:18px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.desk-bar .back{font-size:14px}
+.desk-title{flex:1;font:600 16px var(--book);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desk-views{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.desk-views a{padding:6px 14px;font-size:14px;color:var(--accent);text-decoration:none}
+.desk-views a[aria-current]{background:var(--accent);color:var(--cta-ink)}
+.desk-unpublished{margin:0;padding:9px 20px;background:var(--amber);color:#2b2108;font-weight:600;font-size:14px;text-align:center}
+body.desk-preview{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.desk-frame{flex:1;min-height:0;display:flex;justify-content:safe center;padding:20px;overflow-x:auto} /* safe: a frame wider than the window scrolls, never loses its left edge */
+.desk-frame iframe{flex:none;box-sizing:content-box;height:100%;border:1px solid var(--line);background:#fff;box-shadow:0 8px 30px rgba(34,51,58,.12)}
+.desk-frame.phone iframe{max-height:844px;border-radius:22px}
+/* the new-article form */
+.desk-form{display:grid;gap:16px;margin-top:20px}
+.desk-form label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.desk-form .hint{font-weight:400;font-size:13.5px;color:var(--muted)}
+.desk-form input{font:16px var(--ui);padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.desk-main .back{margin:0 0 8px;font-size:14px}
+
+/* slice 3: publishing (the review screen) */
+.desk .card-actions{display:flex;gap:8px;flex-wrap:wrap}
+.desk-main.pub,.desk-top.wide{max-width:1180px}
+.pub-cols{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:32px;align-items:start}
+.pub-tile{position:sticky;top:16px}
+.pub-tile iframe{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
+.pub-status{margin:16px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.pub-status.running{border-color:var(--amber)}
+.pub-status.ok{border-color:#2f7d5b}
+.pub-status.bad{border-color:#9a3b2a;color:#9a3b2a}
+.desk .hint{font-size:14px;color:var(--muted)}
+.desk-main.pub code{font:13.5px var(--mono)}
+.desk .changes,.desk .steps,.desk .findings,.desk .skipped{list-style:none;margin:8px 0 0;padding:0}
+.desk .change{padding:4px 0;font-size:14px}
+.desk .change.removed code{text-decoration:line-through}
+.desk .change.added::before{content:"+ ";color:#2f7d5b;font-weight:700}
+.desk .change.changed::before{content:"~ ";color:var(--accent);font-weight:700}
+.desk .change.removed::before{content:"− ";color:#9a3b2a;font-weight:700}
+.desk .step{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.desk .step .name{font-weight:600}
+.desk .step .state{font:600 13px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.desk .step .said{grid-column:1/-1;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.desk .step.passed .state{color:#2f7d5b}
+.desk .step.failed .state,.desk .step.failed .said{color:#9a3b2a}
+.desk .step.running .state{color:var(--amber)}
+.desk .step.waiting{opacity:.55}
+.desk-main.pub h3{font:600 16px var(--mono);margin:18px 0 4px}
+.desk-main.pub h3 .count{font-weight:500;color:var(--muted);margin-left:6px}
+.desk .findings li{padding:6px 0;font-size:14.5px;border-bottom:1px dashed var(--line)}
+.desk .findings q{color:var(--muted)}
+.desk .findings a{margin-left:6px;font-size:13.5px;white-space:nowrap}
+.desk .skipped li{font-size:14px;color:var(--muted);padding:3px 0}
+.desk dl.pr{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:8px 0}
+.desk dl.pr dt{font-weight:600}
+.desk dl.pr dd{margin:0}
+.desk .pr-body{white-space:pre-wrap;font:13px/1.5 var(--mono);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;max-height:420px;overflow:auto}
+.pub-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+@media (max-width:900px){.pub-cols{grid-template-columns:1fr}.pub-tile{position:static}}
+
+/* slice 3: import */
+.desk .picks label{display:flex;gap:10px;align-items:baseline;cursor:pointer}
+.desk .picks input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none;transform:translateY(3px)}
+.desk #from-folder{margin-top:40px}
+.desk pre.said{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 var(--mono);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.desk ul.done li,.desk ul.kept li{padding:6px 0}
+.desk ul.kept form{display:inline-block;margin-left:10px}
+
+/* slice 3: the PDF options, on the preview's bar */
+.desk-pdf{position:relative}
+.desk-pdf summary{list-style:none;cursor:pointer}
+.desk-pdf summary::-webkit-details-marker{display:none}
+.desk-pdf form{position:absolute;right:0;top:calc(100% + 8px);z-index:10;display:grid;gap:10px;width:300px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(20,30,40,.12);font-size:14.5px}
+.desk-pdf label{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.desk-pdf label:has(input[type=checkbox]){justify-content:flex-start}
+.desk-pdf select{font:14px var(--ui);padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.desk-pdf .hint{margin:0;font-size:12.5px}

@@ -17,6 +17,7 @@ import { toastIcon } from '../style/StyleTab';
 import { exportBegin, exportBody, exportLinger, exportRefused, exportReset, exportResume, exportRun, exportUi, loadSerialize, sayExportRefused, whenExportable } from './state';
 import { groupExport, type ExportGroups, type GroupId } from './groups';
 import { ExportProof } from './Proof';
+import { OutlineExportSection, ProjectArchiveSection } from './OutlineArchiveSections';
 import { printWire } from '../print/print';
 import { importUi, importWire } from '../import/import';
 import type * as Y from 'yjs';
@@ -218,6 +219,8 @@ export function ExportModal() {
   // archive group claims it (src/export/groups.ts). Hidden unless signed in with the book on the shelf (arcShown), so a
   // section with nothing in it never shows the archive group by itself.
   const [arcSec, setArcSec] = useState<HTMLElement | null>(null);
+  const [outlineExportSec, setOutlineExportSec] = useState<HTMLElement | null>(null);
+  const [projectArchiveSec, setProjectArchiveSec] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
     if (arcSec) arcSec.hidden = !arcShown();
   });
@@ -338,6 +341,22 @@ export function ExportModal() {
             box.append(sec);
           }
           setArcSec(sec);
+          let oeSec = box.querySelector<HTMLElement>('#outlineExportSec');
+          if (!oeSec) {
+            oeSec = document.createElement('div');
+            oeSec.id = 'outlineExportSec';
+            oeSec.className = 'fmt-sec';
+            box.append(oeSec);
+          }
+          setOutlineExportSec(oeSec);
+          let paSec = box.querySelector<HTMLElement>('#projectArchiveSec');
+          if (!paSec) {
+            paSec = document.createElement('div');
+            paSec.id = 'projectArchiveSec';
+            paSec.className = 'fmt-sec';
+            box.append(paSec);
+          }
+          setProjectArchiveSec(paSec);
         });
       })
       .catch(() => undefined);
@@ -350,6 +369,8 @@ export function ExportModal() {
       setOpen(CLOSED);
       setProofHost(null);
       setArcSec(null);
+      setOutlineExportSec(null);
+      setProjectArchiveSec(null);
       el.innerHTML = '';
       el.remove();
       exportReset();
@@ -392,6 +413,8 @@ export function ExportModal() {
       <LockPdfStack />
       {proofHost ? createPortal(<ExportProof />, proofHost) : null}
       {arcSec ? createPortal(<ArcSection />, arcSec) : null}
+      {outlineExportSec ? createPortal(<OutlineExportSection />, outlineExportSec) : null}
+      {projectArchiveSec ? createPortal(<ProjectArchiveSection />, projectArchiveSec) : null}
     </>
   );
 }

@@ -30,7 +30,12 @@ services:
       retries: 10
 
   app:
-    build: .
+    build:
+      context: .
+      # the studio prints the commit it was built from (Dockerfile, studio stage); install.sh sets both in .env
+      args:
+        GIT_SHA: ${GIT_SHA:-}
+        GIT_DATE: ${GIT_DATE:-}
     # Fixed name: deploy/Dockerfile.tools builds the tools overlay FROM this.
     image: beuk-app:latest
     restart: unless-stopped

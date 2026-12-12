@@ -1,0 +1,378 @@
+{
+  "language": "cs",
+  "script": "latin",
+  "given": {
+    "f": [
+      {
+        "display": "Eliška",
+        "transliteration": null,
+        "meaning": "zaslíbená"
+      },
+      {
+        "display": "Klára",
+        "transliteration": null,
+        "meaning": "jasná"
+      },
+      {
+        "display": "Tereza",
+        "transliteration": null,
+        "meaning": "sklízející"
+      },
+      {
+        "display": "Anežka",
+        "transliteration": null,
+        "meaning": "čistá"
+      },
+      {
+        "display": "Božena",
+        "transliteration": null,
+        "meaning": "obdarovaná"
+      },
+      {
+        "display": "Markéta",
+        "transliteration": null,
+        "meaning": "perla"
+      }
+    ],
+    "m": [
+      {
+        "display": "Vojtěch",
+        "transliteration": null,
+        "meaning": "útěcha vojska"
+      },
+      {
+        "display": "Tomáš",
+        "transliteration": null,
+        "meaning": "dvojče"
+      },
+      {
+        "display": "Matěj",
+        "transliteration": null,
+        "meaning": "dar"
+      },
+      {
+        "display": "Ondřej",
+        "transliteration": null,
+        "meaning": "statečný"
+      },
+      {
+        "display": "Jaroslav",
+        "transliteration": null,
+        "meaning": "slavný silou"
+      },
+      {
+        "display": "Karel",
+        "transliteration": null,
+        "meaning": "svobodný muž"
+      }
+    ],
+    "n": [
+      {
+        "display": "Saša",
+        "transliteration": null,
+        "meaning": "ochránce"
+      },
+      {
+        "display": "Nikola",
+        "transliteration": null,
+        "meaning": "vítězství lidu"
+      },
+      {
+        "display": "Robin",
+        "transliteration": null,
+        "meaning": "jasná sláva"
+      },
+      {
+        "display": "Alex",
+        "transliteration": null,
+        "meaning": "zastánce"
+      },
+      {
+        "display": "René",
+        "transliteration": null,
+        "meaning": "znovuzrozený"
+      },
+      {
+        "display": "Dominik",
+        "transliteration": null,
+        "meaning": "sváteční"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Novotný",
+      "transliteration": null,
+      "meaning": "nově přišlý"
+    },
+    {
+      "display": "Dvořák",
+      "transliteration": null,
+      "meaning": "správce dvora"
+    },
+    {
+      "display": "Svoboda",
+      "transliteration": null,
+      "meaning": "svobodný člověk"
+    },
+    {
+      "display": "Procházka",
+      "transliteration": null,
+      "meaning": "poutník"
+    },
+    {
+      "display": "Kučera",
+      "transliteration": null,
+      "meaning": "kudrnatý"
+    },
+    {
+      "display": "Veselý",
+      "transliteration": null,
+      "meaning": "radostný"
+    }
+  ],
+  "places": [
+    {
+      "display": "Bílý Brod",
+      "transliteration": null,
+      "meaning": "světlý brod"
+    },
+    {
+      "display": "Kamenný Vrch",
+      "transliteration": null,
+      "meaning": "kamenitý kopec"
+    },
+    {
+      "display": "Mlžná Lhota",
+      "transliteration": null,
+      "meaning": "ves v mlze"
+    },
+    {
+      "display": "Staré Mosty",
+      "transliteration": null,
+      "meaning": "staré mosty"
+    },
+    {
+      "display": "Studená Voda",
+      "transliteration": null,
+      "meaning": "chladný pramen"
+    },
+    {
+      "display": "Zelené Údolí",
+      "transliteration": null,
+      "meaning": "zelené údolí"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Každá úřední kniha mlčí o tom, co bylo řečeno mezi dveřmi.",
+      "attributedTo": "Alois Procházka, Kronika Bílého Brodu"
+    },
+    {
+      "text": "Mlha nad řekou srovná věž kostela s obyčejnou lucernou.",
+      "attributedTo": "Růžena Dvořáková, Dopisy z cest"
+    },
+    {
+      "text": "Kdo nese razítko, často zapomene na cestu samotného dopisu.",
+      "attributedTo": "Bohumil Veselý, Poštovní zápisky"
+    },
+    {
+      "text": "Starý most drží spíš pamětí než maltou.",
+      "attributedTo": "Ludmila Svobodová, Městský archiv"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Úřad",
+            "value": "Ředitelství vodních cest, {place}"
+          },
+          {
+            "label": "Spisová značka",
+            "value": "{ref}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Odesílatel",
+            "value": "{person}"
+          },
+          {
+            "label": "Věc",
+            "value": "Celní odbavení a soupis nákladu"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Úřad",
+            "value": "Správa severních drah, {place}"
+          },
+          {
+            "label": "Spisová značka",
+            "value": "{ref}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Odesílatel",
+            "value": "{person}"
+          },
+          {
+            "label": "Věc",
+            "value": "Čtvrtletní hlášení provozu"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Telegrafní stanice",
+            "value": "{place}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Příjemce",
+            "value": "{person}"
+          },
+          {
+            "label": "Telegram",
+            "value": "VLAK OPOŽDĚN PRO MLHU STOP ČEKEJTE NA NÁDRAŽÍ STOP"
+          },
+          {
+            "label": "Spisová značka",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Telegrafní stanice",
+            "value": "{place}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Příjemce",
+            "value": "{person}"
+          },
+          {
+            "label": "Telegram",
+            "value": "SPISY DORAZILY V POŘÁDKU STOP POTVRĎTE PŘEVZETÍ STOP"
+          },
+          {
+            "label": "Spisová značka",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Nákladní list č.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Místo odeslání",
+            "value": "{place}"
+          },
+          {
+            "label": "Příjemce",
+            "value": "{person}"
+          },
+          {
+            "label": "Zásilka",
+            "value": "Deset beden měřicích přístrojů a map"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Nákladní list č.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Místo odeslání",
+            "value": "{place}"
+          },
+          {
+            "label": "Příjemce",
+            "value": "{person}"
+          },
+          {
+            "label": "Zásilka",
+            "value": "Šest balíků tiskového papíru"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Úřad",
+            "value": "Celní úřad — {place}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Úředník",
+            "value": "{person}"
+          },
+          {
+            "label": "Spisová značka",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Úřad",
+            "value": "Městská kancelář — {place}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Úředník",
+            "value": "{person}"
+          },
+          {
+            "label": "Spisová značka",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

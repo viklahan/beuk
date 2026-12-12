@@ -1,0 +1,466 @@
+{
+  "feature": "rswwf",
+  "strings": {
+    "en": {
+      "rs.allShown": "Every word in the file is shown here.",
+      "rs.notShown": "Not shown here: {list}. Save a copy to see the whole file.",
+      "rs.extra": "This view also shows {n} letters or numbers that are not in the file.",
+      "rs.g.menu": "menus: {n} ({w} words)",
+      "rs.g.form": "form fields and buttons: {n} ({w} words)",
+      "rs.g.media": "embedded video, audio and frames: {n} ({w} words)",
+      "rs.g.drawing": "drawings and formulas: {n} ({w} words)",
+      "rs.g.hidden": "parts the page itself hid: {n} ({w} words)",
+      "rs.g.webPic": "pictures not saved with the page: {n}",
+      "rs.g.pic": "pictures in a format this view can't show: {n}",
+      "rs.g.link": "links that don't lead to a web address: {n} (their words are shown)",
+      "rs.g.code": "scripts and styles: {n}",
+      "rs.g.headers": "header and footer words: {n}",
+      "rs.g.comments": "comment words: {n}",
+      "rs.g.deleted": "words deleted in tracked changes: {n}",
+      "rs.g.other": "other letters and numbers: {n}",
+      "rs.picMark": "(a picture this view can't show)",
+      "rs.picMarkAlt": "(a picture this view can't show: {alt})",
+      "rs.webPicMark": "(a picture not saved with the page)",
+      "rs.webPicMarkAlt": "(a picture not saved with the page: {alt})",
+      "rs.wordNote": "Shown as words, headings, lists, tables and pictures; footnotes and endnotes are listed at the end. Word's own page layout is not kept."
+    },
+    "es": {
+      "rs.allShown": "Aquí se muestran todas las palabras del archivo.",
+      "rs.notShown": "No se muestra aquí: {list}. Guarda una copia para ver el archivo completo.",
+      "rs.extra": "Esta vista muestra además {n} letras o números que no están en el archivo.",
+      "rs.g.menu": "menús: {n} ({w} palabras)",
+      "rs.g.form": "campos de formulario y botones: {n} ({w} palabras)",
+      "rs.g.media": "vídeo, audio y marcos incrustados: {n} ({w} palabras)",
+      "rs.g.drawing": "dibujos y fórmulas: {n} ({w} palabras)",
+      "rs.g.hidden": "partes que la propia página ocultaba: {n} ({w} palabras)",
+      "rs.g.webPic": "imágenes no guardadas con la página: {n}",
+      "rs.g.pic": "imágenes en un formato que esta vista no puede mostrar: {n}",
+      "rs.g.link": "enlaces que no llevan a una dirección web: {n} (sus palabras sí se muestran)",
+      "rs.g.code": "scripts y estilos: {n}",
+      "rs.g.headers": "palabras de encabezados y pies de página: {n}",
+      "rs.g.comments": "palabras de comentarios: {n}",
+      "rs.g.deleted": "palabras eliminadas en el control de cambios: {n}",
+      "rs.g.other": "otras letras y números: {n}",
+      "rs.picMark": "(una imagen que esta vista no puede mostrar)",
+      "rs.picMarkAlt": "(una imagen que esta vista no puede mostrar: {alt})",
+      "rs.webPicMark": "(una imagen no guardada con la página)",
+      "rs.webPicMarkAlt": "(una imagen no guardada con la página: {alt})",
+      "rs.wordNote": "Se muestra como texto, títulos, listas, tablas e imágenes; las notas al pie y al final aparecen al final. No se conserva la maquetación de Word."
+    },
+    "fr": {
+      "rs.allShown": "Tous les mots du fichier sont affichés ici.",
+      "rs.notShown": "Non affiché ici : {list}. Enregistrez une copie pour voir le fichier entier.",
+      "rs.extra": "Cet affichage montre aussi {n} lettres ou chiffres qui ne sont pas dans le fichier.",
+      "rs.g.menu": "menus : {n} ({w} mots)",
+      "rs.g.form": "champs de formulaire et boutons : {n} ({w} mots)",
+      "rs.g.media": "vidéos, sons et cadres intégrés : {n} ({w} mots)",
+      "rs.g.drawing": "dessins et formules : {n} ({w} mots)",
+      "rs.g.hidden": "parties que la page masquait elle-même : {n} ({w} mots)",
+      "rs.g.webPic": "images non enregistrées avec la page : {n}",
+      "rs.g.pic": "images dans un format que cet affichage ne sait pas montrer : {n}",
+      "rs.g.link": "liens qui ne mènent pas à une adresse web : {n} (leurs mots sont affichés)",
+      "rs.g.code": "scripts et styles : {n}",
+      "rs.g.headers": "mots des en-têtes et pieds de page : {n}",
+      "rs.g.comments": "mots des commentaires : {n}",
+      "rs.g.deleted": "mots supprimés dans le suivi des modifications : {n}",
+      "rs.g.other": "autres lettres et chiffres : {n}",
+      "rs.picMark": "(une image que cet affichage ne sait pas montrer)",
+      "rs.picMarkAlt": "(une image que cet affichage ne sait pas montrer : {alt})",
+      "rs.webPicMark": "(une image non enregistrée avec la page)",
+      "rs.webPicMarkAlt": "(une image non enregistrée avec la page : {alt})",
+      "rs.wordNote": "Affiché en texte, titres, listes, tableaux et images ; les notes de bas de page et de fin sont regroupées à la fin. La mise en page de Word n'est pas conservée."
+    },
+    "de": {
+      "rs.allShown": "Jedes Wort der Datei wird hier gezeigt.",
+      "rs.notShown": "Hier nicht gezeigt: {list}. Speichern Sie eine Kopie, um die ganze Datei zu sehen.",
+      "rs.extra": "Diese Ansicht zeigt zusätzlich {n} Buchstaben oder Ziffern, die nicht in der Datei stehen.",
+      "rs.g.menu": "Menüs: {n} ({w} Wörter)",
+      "rs.g.form": "Formularfelder und Schaltflächen: {n} ({w} Wörter)",
+      "rs.g.media": "eingebettete Videos, Töne und Rahmen: {n} ({w} Wörter)",
+      "rs.g.drawing": "Zeichnungen und Formeln: {n} ({w} Wörter)",
+      "rs.g.hidden": "Teile, die die Seite selbst verbarg: {n} ({w} Wörter)",
+      "rs.g.webPic": "nicht mit der Seite gespeicherte Bilder: {n}",
+      "rs.g.pic": "Bilder in einem Format, das diese Ansicht nicht zeigen kann: {n}",
+      "rs.g.link": "Links, die zu keiner Webadresse führen: {n} (ihre Wörter werden gezeigt)",
+      "rs.g.code": "Skripte und Stile: {n}",
+      "rs.g.headers": "Wörter in Kopf- und Fußzeilen: {n}",
+      "rs.g.comments": "Wörter in Kommentaren: {n}",
+      "rs.g.deleted": "in der Änderungsverfolgung gelöschte Wörter: {n}",
+      "rs.g.other": "weitere Buchstaben und Ziffern: {n}",
+      "rs.picMark": "(ein Bild, das diese Ansicht nicht zeigen kann)",
+      "rs.picMarkAlt": "(ein Bild, das diese Ansicht nicht zeigen kann: {alt})",
+      "rs.webPicMark": "(ein nicht mit der Seite gespeichertes Bild)",
+      "rs.webPicMarkAlt": "(ein nicht mit der Seite gespeichertes Bild: {alt})",
+      "rs.wordNote": "Gezeigt als Text, Überschriften, Listen, Tabellen und Bilder; Fuß- und Endnoten stehen gesammelt am Ende. Das Seitenlayout von Word bleibt nicht erhalten."
+    },
+    "it": {
+      "rs.allShown": "Qui sono mostrate tutte le parole del file.",
+      "rs.notShown": "Non mostrato qui: {list}. Salvane una copia per vedere il file intero.",
+      "rs.extra": "Questa vista mostra anche {n} lettere o cifre che non sono nel file.",
+      "rs.g.menu": "menu: {n} ({w} parole)",
+      "rs.g.form": "campi di modulo e pulsanti: {n} ({w} parole)",
+      "rs.g.media": "video, audio e riquadri incorporati: {n} ({w} parole)",
+      "rs.g.drawing": "disegni e formule: {n} ({w} parole)",
+      "rs.g.hidden": "parti che la pagina stessa nascondeva: {n} ({w} parole)",
+      "rs.g.webPic": "immagini non salvate con la pagina: {n}",
+      "rs.g.pic": "immagini in un formato che questa vista non può mostrare: {n}",
+      "rs.g.link": "link che non portano a un indirizzo web: {n} (le loro parole sono mostrate)",
+      "rs.g.code": "script e stili: {n}",
+      "rs.g.headers": "parole di intestazioni e piè di pagina: {n}",
+      "rs.g.comments": "parole dei commenti: {n}",
+      "rs.g.deleted": "parole eliminate nelle revisioni: {n}",
+      "rs.g.other": "altre lettere e cifre: {n}",
+      "rs.picMark": "(un'immagine che questa vista non può mostrare)",
+      "rs.picMarkAlt": "(un'immagine che questa vista non può mostrare: {alt})",
+      "rs.webPicMark": "(un'immagine non salvata con la pagina)",
+      "rs.webPicMarkAlt": "(un'immagine non salvata con la pagina: {alt})",
+      "rs.wordNote": "Mostrato come testo, titoli, elenchi, tabelle e immagini; le note a piè di pagina e di chiusura sono riunite alla fine. L'impaginazione di Word non viene mantenuta."
+    },
+    "pt": {
+      "rs.allShown": "Todas as palavras do ficheiro são mostradas aqui.",
+      "rs.notShown": "Não mostrado aqui: {list}. Guarde uma cópia para ver o ficheiro completo.",
+      "rs.extra": "Esta vista mostra ainda {n} letras ou números que não estão no ficheiro.",
+      "rs.g.menu": "menus: {n} ({w} palavras)",
+      "rs.g.form": "campos de formulário e botões: {n} ({w} palavras)",
+      "rs.g.media": "vídeo, áudio e molduras incorporados: {n} ({w} palavras)",
+      "rs.g.drawing": "desenhos e fórmulas: {n} ({w} palavras)",
+      "rs.g.hidden": "partes que a própria página ocultava: {n} ({w} palavras)",
+      "rs.g.webPic": "imagens não guardadas com a página: {n}",
+      "rs.g.pic": "imagens num formato que esta vista não consegue mostrar: {n}",
+      "rs.g.link": "ligações que não levam a um endereço web: {n} (as suas palavras são mostradas)",
+      "rs.g.code": "scripts e estilos: {n}",
+      "rs.g.headers": "palavras de cabeçalhos e rodapés: {n}",
+      "rs.g.comments": "palavras de comentários: {n}",
+      "rs.g.deleted": "palavras eliminadas no controlo de alterações: {n}",
+      "rs.g.other": "outras letras e números: {n}",
+      "rs.picMark": "(uma imagem que esta vista não consegue mostrar)",
+      "rs.picMarkAlt": "(uma imagem que esta vista não consegue mostrar: {alt})",
+      "rs.webPicMark": "(uma imagem não guardada com a página)",
+      "rs.webPicMarkAlt": "(uma imagem não guardada com a página: {alt})",
+      "rs.wordNote": "Mostrado como texto, títulos, listas, tabelas e imagens; as notas de rodapé e as notas finais aparecem no fim. A paginação do Word não é mantida."
+    },
+    "nl": {
+      "rs.allShown": "Elk woord uit het bestand wordt hier getoond.",
+      "rs.notShown": "Hier niet getoond: {list}. Sla een kopie op om het hele bestand te zien.",
+      "rs.extra": "Deze weergave toont ook {n} letters of cijfers die niet in het bestand staan.",
+      "rs.g.menu": "menu's: {n} ({w} woorden)",
+      "rs.g.form": "formuliervelden en knoppen: {n} ({w} woorden)",
+      "rs.g.media": "ingesloten video, geluid en frames: {n} ({w} woorden)",
+      "rs.g.drawing": "tekeningen en formules: {n} ({w} woorden)",
+      "rs.g.hidden": "delen die de pagina zelf verborg: {n} ({w} woorden)",
+      "rs.g.webPic": "afbeeldingen die niet met de pagina zijn opgeslagen: {n}",
+      "rs.g.pic": "afbeeldingen in een indeling die deze weergave niet kan tonen: {n}",
+      "rs.g.link": "links die niet naar een webadres leiden: {n} (hun woorden worden getoond)",
+      "rs.g.code": "scripts en stijlen: {n}",
+      "rs.g.headers": "woorden in kop- en voetteksten: {n}",
+      "rs.g.comments": "woorden in opmerkingen: {n}",
+      "rs.g.deleted": "woorden verwijderd in bijgehouden wijzigingen: {n}",
+      "rs.g.other": "overige letters en cijfers: {n}",
+      "rs.picMark": "(een afbeelding die deze weergave niet kan tonen)",
+      "rs.picMarkAlt": "(een afbeelding die deze weergave niet kan tonen: {alt})",
+      "rs.webPicMark": "(een afbeelding die niet met de pagina is opgeslagen)",
+      "rs.webPicMarkAlt": "(een afbeelding die niet met de pagina is opgeslagen: {alt})",
+      "rs.wordNote": "Getoond als tekst, koppen, lijsten, tabellen en afbeeldingen; voetnoten en eindnoten staan samen aan het eind. De opmaak van Word blijft niet behouden."
+    },
+    "pl": {
+      "rs.allShown": "Pokazano tu każde słowo z pliku.",
+      "rs.notShown": "Nie pokazano tu: {list}. Zapisz kopię, aby zobaczyć cały plik.",
+      "rs.extra": "Ten widok pokazuje też {n} liter lub cyfr, których nie ma w pliku.",
+      "rs.g.menu": "menu: {n} (słowa: {w})",
+      "rs.g.form": "pola formularzy i przyciski: {n} (słowa: {w})",
+      "rs.g.media": "osadzone wideo, dźwięk i ramki: {n} (słowa: {w})",
+      "rs.g.drawing": "rysunki i wzory: {n} (słowa: {w})",
+      "rs.g.hidden": "części ukryte przez samą stronę: {n} (słowa: {w})",
+      "rs.g.webPic": "obrazy niezapisane razem ze stroną: {n}",
+      "rs.g.pic": "obrazy w formacie, którego ten widok nie pokaże: {n}",
+      "rs.g.link": "linki, które nie prowadzą pod adres internetowy: {n} (ich słowa są pokazane)",
+      "rs.g.code": "skrypty i style: {n}",
+      "rs.g.headers": "słowa z nagłówków i stopek: {n}",
+      "rs.g.comments": "słowa z komentarzy: {n}",
+      "rs.g.deleted": "słowa usunięte w śledzeniu zmian: {n}",
+      "rs.g.other": "inne litery i cyfry: {n}",
+      "rs.picMark": "(obraz, którego ten widok nie pokaże)",
+      "rs.picMarkAlt": "(obraz, którego ten widok nie pokaże: {alt})",
+      "rs.webPicMark": "(obraz niezapisany razem ze stroną)",
+      "rs.webPicMarkAlt": "(obraz niezapisany razem ze stroną: {alt})",
+      "rs.wordNote": "Pokazany jako tekst, nagłówki, listy, tabele i obrazy; przypisy dolne i końcowe są zebrane na końcu. Układ stron z Worda nie jest zachowany."
+    },
+    "ru": {
+      "rs.allShown": "Здесь показано каждое слово файла.",
+      "rs.notShown": "Здесь не показано: {list}. Сохраните копию, чтобы увидеть файл целиком.",
+      "rs.extra": "Этот просмотр показывает ещё {n} букв или цифр, которых нет в файле.",
+      "rs.g.menu": "меню: {n} (слов: {w})",
+      "rs.g.form": "поля форм и кнопки: {n} (слов: {w})",
+      "rs.g.media": "встроенные видео, звук и фреймы: {n} (слов: {w})",
+      "rs.g.drawing": "рисунки и формулы: {n} (слов: {w})",
+      "rs.g.hidden": "части, скрытые самой страницей: {n} (слов: {w})",
+      "rs.g.webPic": "изображения, не сохранённые вместе со страницей: {n}",
+      "rs.g.pic": "изображения в формате, который этот просмотр не показывает: {n}",
+      "rs.g.link": "ссылки, ведущие не на веб-адрес: {n} (их слова показаны)",
+      "rs.g.code": "скрипты и стили: {n}",
+      "rs.g.headers": "слова из колонтитулов: {n}",
+      "rs.g.comments": "слова из примечаний: {n}",
+      "rs.g.deleted": "слова, удалённые в режиме исправлений: {n}",
+      "rs.g.other": "другие буквы и цифры: {n}",
+      "rs.picMark": "(изображение, которое этот просмотр не показывает)",
+      "rs.picMarkAlt": "(изображение, которое этот просмотр не показывает: {alt})",
+      "rs.webPicMark": "(изображение, не сохранённое вместе со страницей)",
+      "rs.webPicMarkAlt": "(изображение, не сохранённое вместе со страницей: {alt})",
+      "rs.wordNote": "Показан как текст, заголовки, списки, таблицы и изображения; сноски и концевые сноски собраны в конце. Вёрстка страниц Word не сохраняется."
+    },
+    "tr": {
+      "rs.allShown": "Dosyadaki her sözcük burada gösteriliyor.",
+      "rs.notShown": "Burada gösterilmeyenler: {list}. Dosyanın tamamını görmek için bir kopyasını kaydedin.",
+      "rs.extra": "Bu görünüm ayrıca dosyada olmayan {n} harf ya da rakam gösteriyor.",
+      "rs.g.menu": "menüler: {n} ({w} sözcük)",
+      "rs.g.form": "form alanları ve düğmeler: {n} ({w} sözcük)",
+      "rs.g.media": "gömülü video, ses ve çerçeveler: {n} ({w} sözcük)",
+      "rs.g.drawing": "çizimler ve formüller: {n} ({w} sözcük)",
+      "rs.g.hidden": "sayfanın kendisinin gizlediği bölümler: {n} ({w} sözcük)",
+      "rs.g.webPic": "sayfayla birlikte kaydedilmemiş resimler: {n}",
+      "rs.g.pic": "bu görünümün gösteremediği biçimde resimler: {n}",
+      "rs.g.link": "bir web adresine gitmeyen bağlantılar: {n} (sözcükleri gösteriliyor)",
+      "rs.g.code": "betikler ve stiller: {n}",
+      "rs.g.headers": "üst ve alt bilgi sözcükleri: {n}",
+      "rs.g.comments": "yorum sözcükleri: {n}",
+      "rs.g.deleted": "değişiklik izlemede silinen sözcükler: {n}",
+      "rs.g.other": "diğer harfler ve rakamlar: {n}",
+      "rs.picMark": "(bu görünümün gösteremediği bir resim)",
+      "rs.picMarkAlt": "(bu görünümün gösteremediği bir resim: {alt})",
+      "rs.webPicMark": "(sayfayla birlikte kaydedilmemiş bir resim)",
+      "rs.webPicMarkAlt": "(sayfayla birlikte kaydedilmemiş bir resim: {alt})",
+      "rs.wordNote": "Metin, başlıklar, listeler, tablolar ve resimler olarak gösterilir; dipnotlar ve son notlar sonda toplanır. Word'ün sayfa düzeni korunmaz."
+    },
+    "ar": {
+      "rs.allShown": "تظهر هنا كل كلمة في الملف.",
+      "rs.notShown": "لا يظهر هنا: {list}. احفظ نسخة لترى الملف كاملًا.",
+      "rs.extra": "يعرض هذا العرض أيضًا {n} من الحروف أو الأرقام غير الموجودة في الملف.",
+      "rs.g.menu": "القوائم: {n} (الكلمات: {w})",
+      "rs.g.form": "حقول النماذج والأزرار: {n} (الكلمات: {w})",
+      "rs.g.media": "الفيديو والصوت والإطارات المضمّنة: {n} (الكلمات: {w})",
+      "rs.g.drawing": "الرسوم والصيغ: {n} (الكلمات: {w})",
+      "rs.g.hidden": "أجزاء أخفتها الصفحة نفسها: {n} (الكلمات: {w})",
+      "rs.g.webPic": "صور لم تُحفظ مع الصفحة: {n}",
+      "rs.g.pic": "صور بتنسيق لا يستطيع هذا العرض إظهاره: {n}",
+      "rs.g.link": "روابط لا تؤدي إلى عنوان ويب: {n} (كلماتها ظاهرة)",
+      "rs.g.code": "النصوص البرمجية والأنماط: {n}",
+      "rs.g.headers": "كلمات الرؤوس والتذييلات: {n}",
+      "rs.g.comments": "كلمات التعليقات: {n}",
+      "rs.g.deleted": "كلمات حُذفت في تعقّب التغييرات: {n}",
+      "rs.g.other": "حروف وأرقام أخرى: {n}",
+      "rs.picMark": "(صورة لا يستطيع هذا العرض إظهارها)",
+      "rs.picMarkAlt": "(صورة لا يستطيع هذا العرض إظهارها: {alt})",
+      "rs.webPicMark": "(صورة لم تُحفظ مع الصفحة)",
+      "rs.webPicMarkAlt": "(صورة لم تُحفظ مع الصفحة: {alt})",
+      "rs.wordNote": "يُعرض نصًا وعناوين وقوائم وجداول وصورًا؛ وتُجمع الحواشي السفلية والختامية في النهاية. لا يُحتفظ بتخطيط صفحات Word."
+    },
+    "hi": {
+      "rs.allShown": "फ़ाइल का हर शब्द यहाँ दिखाया गया है।",
+      "rs.notShown": "यहाँ नहीं दिखाया गया: {list}। पूरी फ़ाइल देखने के लिए एक कॉपी सेव करें।",
+      "rs.extra": "इस व्यू में {n} ऐसे अक्षर या अंक भी दिख रहे हैं जो फ़ाइल में नहीं हैं।",
+      "rs.g.menu": "मेन्यू: {n} ({w} शब्द)",
+      "rs.g.form": "फ़ॉर्म के खाने और बटन: {n} ({w} शब्द)",
+      "rs.g.media": "जुड़े हुए वीडियो, ऑडियो और फ़्रेम: {n} ({w} शब्द)",
+      "rs.g.drawing": "ड्रॉइंग और फ़ॉर्मूले: {n} ({w} शब्द)",
+      "rs.g.hidden": "हिस्से जो पेज ने खुद छिपाए थे: {n} ({w} शब्द)",
+      "rs.g.webPic": "तस्वीरें जो पेज के साथ सेव नहीं हुईं: {n}",
+      "rs.g.pic": "ऐसे फ़ॉर्मेट की तस्वीरें जो यह व्यू नहीं दिखा सकता: {n}",
+      "rs.g.link": "लिंक जो किसी वेब पते पर नहीं ले जाते: {n} (उनके शब्द दिखाए गए हैं)",
+      "rs.g.code": "स्क्रिप्ट और स्टाइल: {n}",
+      "rs.g.headers": "हेडर और फ़ुटर के शब्द: {n}",
+      "rs.g.comments": "टिप्पणियों के शब्द: {n}",
+      "rs.g.deleted": "ट्रैक किए गए बदलावों में हटाए गए शब्द: {n}",
+      "rs.g.other": "दूसरे अक्षर और अंक: {n}",
+      "rs.picMark": "(एक तस्वीर जो यह व्यू नहीं दिखा सकता)",
+      "rs.picMarkAlt": "(एक तस्वीर जो यह व्यू नहीं दिखा सकता: {alt})",
+      "rs.webPicMark": "(एक तस्वीर जो पेज के साथ सेव नहीं हुई)",
+      "rs.webPicMarkAlt": "(एक तस्वीर जो पेज के साथ सेव नहीं हुई: {alt})",
+      "rs.wordNote": "शब्द, हेडिंग, सूचियाँ, टेबल और तस्वीरें दिखाई गई हैं; फ़ुटनोट और एंडनोट आख़िर में दिए गए हैं। Word का अपना पेज लेआउट नहीं रखा गया है।"
+    },
+    "mr": {
+      "rs.allShown": "फाइलमधील प्रत्येक शब्द इथे दाखवला आहे.",
+      "rs.notShown": "इथे दाखवलेले नाही: {list}. पूर्ण फाइल पाहण्यासाठी प्रत सेव्ह करा.",
+      "rs.extra": "या दृश्यात फाइलमध्ये नसलेली {n} अक्षरे किंवा अंकही दिसतात.",
+      "rs.g.menu": "मेनू: {n} ({w} शब्द)",
+      "rs.g.form": "फॉर्मचे रकाने आणि बटणे: {n} ({w} शब्द)",
+      "rs.g.media": "पानात बसवलेले व्हिडिओ, ऑडिओ आणि फ्रेम: {n} ({w} शब्द)",
+      "rs.g.drawing": "आकृत्या आणि सूत्रे: {n} ({w} शब्द)",
+      "rs.g.hidden": "पानानेच लपवलेले भाग: {n} ({w} शब्द)",
+      "rs.g.webPic": "पानासोबत सेव्ह न झालेली चित्रे: {n}",
+      "rs.g.pic": "हे दृश्य दाखवू शकत नाही अशा फॉरमॅटमधील चित्रे: {n}",
+      "rs.g.link": "वेब पत्त्यावर न नेणाऱ्या लिंक: {n} (त्यांचे शब्द दाखवले आहेत)",
+      "rs.g.code": "स्क्रिप्ट आणि स्टाइल: {n}",
+      "rs.g.headers": "हेडर आणि फूटरमधील शब्द: {n}",
+      "rs.g.comments": "टिप्पण्यांमधील शब्द: {n}",
+      "rs.g.deleted": "ट्रॅक केलेल्या बदलांत हटवलेले शब्द: {n}",
+      "rs.g.other": "इतर अक्षरे आणि अंक: {n}",
+      "rs.picMark": "(हे दृश्य दाखवू शकत नाही असे चित्र)",
+      "rs.picMarkAlt": "(हे दृश्य दाखवू शकत नाही असे चित्र: {alt})",
+      "rs.webPicMark": "(पानासोबत सेव्ह न झालेले चित्र)",
+      "rs.webPicMarkAlt": "(पानासोबत सेव्ह न झालेले चित्र: {alt})",
+      "rs.wordNote": "शब्द, मथळे, याद्या, तक्ते आणि चित्रे दाखवली आहेत; तळटीपा आणि शेवटच्या टीपा शेवटी दिल्या आहेत. Word ची स्वतःची पानांची मांडणी ठेवलेली नाही."
+    },
+    "ja": {
+      "rs.allShown": "ファイル内のすべての語をここに表示しています。",
+      "rs.notShown": "ここに表示していないもの：{list}。ファイル全体を見るには、コピーを保存してください。",
+      "rs.extra": "この表示には、ファイルにない文字または数字が {n} 個含まれています。",
+      "rs.g.menu": "メニュー：{n}（{w} 語）",
+      "rs.g.form": "フォームの入力欄とボタン：{n}（{w} 語）",
+      "rs.g.media": "埋め込まれた動画・音声・フレーム：{n}（{w} 語）",
+      "rs.g.drawing": "図と数式：{n}（{w} 語）",
+      "rs.g.hidden": "ページ自体が隠していた部分：{n}（{w} 語）",
+      "rs.g.webPic": "ページと一緒に保存されていない画像：{n}",
+      "rs.g.pic": "この表示では見せられない形式の画像：{n}",
+      "rs.g.link": "ウェブアドレスにつながらないリンク：{n}（文字は表示しています）",
+      "rs.g.code": "スクリプトとスタイル：{n}",
+      "rs.g.headers": "ヘッダーとフッターの語：{n}",
+      "rs.g.comments": "コメントの語：{n}",
+      "rs.g.deleted": "変更履歴で削除された語：{n}",
+      "rs.g.other": "その他の文字と数字：{n}",
+      "rs.picMark": "（この表示では見せられない画像）",
+      "rs.picMarkAlt": "（この表示では見せられない画像：{alt}）",
+      "rs.webPicMark": "（ページと一緒に保存されていない画像）",
+      "rs.webPicMarkAlt": "（ページと一緒に保存されていない画像：{alt}）",
+      "rs.wordNote": "文字、見出し、リスト、表、画像として表示します。脚注と文末脚注は最後にまとめて表示します。Word のページレイアウトは保たれません。"
+    },
+    "zh-Hans": {
+      "rs.allShown": "此处显示了文件中的每一个词。",
+      "rs.notShown": "此处未显示：{list}。保存一份副本即可查看完整文件。",
+      "rs.extra": "此视图还显示了文件中没有的 {n} 个字母或数字。",
+      "rs.g.menu": "菜单：{n}（{w} 个词）",
+      "rs.g.form": "表单栏和按钮：{n}（{w} 个词）",
+      "rs.g.media": "嵌入的视频、音频和框架：{n}（{w} 个词）",
+      "rs.g.drawing": "图形和公式：{n}（{w} 个词）",
+      "rs.g.hidden": "页面本身隐藏的部分：{n}（{w} 个词）",
+      "rs.g.webPic": "未随页面保存的图片：{n}",
+      "rs.g.pic": "此视图无法显示其格式的图片：{n}",
+      "rs.g.link": "不指向网址的链接：{n}（其文字已显示）",
+      "rs.g.code": "脚本和样式：{n}",
+      "rs.g.headers": "页眉和页脚中的词：{n}",
+      "rs.g.comments": "批注中的词：{n}",
+      "rs.g.deleted": "修订中删除的词：{n}",
+      "rs.g.other": "其他字母和数字：{n}",
+      "rs.picMark": "（此视图无法显示的图片）",
+      "rs.picMarkAlt": "（此视图无法显示的图片：{alt}）",
+      "rs.webPicMark": "（未随页面保存的图片）",
+      "rs.webPicMarkAlt": "（未随页面保存的图片：{alt}）",
+      "rs.wordNote": "以文字、标题、列表、表格和图片显示；脚注和尾注集中列在最后。不保留 Word 的页面版式。"
+    }
+  },
+  "html": {
+    "const": "RSWWF_STRINGS",
+    "frame": null,
+    "object": {
+      "indent": "\n        ",
+      "lines": [
+        ["en"],
+        ["es"],
+        ["fr"],
+        ["de"],
+        ["it"],
+        ["pt"],
+        ["nl"],
+        ["pl"],
+        ["ru"],
+        ["tr"],
+        ["ar"],
+        ["ja"],
+        ["zh-Hans"]
+      ],
+      "child": {
+        "en": {
+          "inline": true,
+          "lines": [
+            ["rs.allShown", "rs.notShown", "rs.extra", "rs.g.menu", "rs.g.form", "rs.g.media", "rs.g.drawing", "rs.g.hidden", "rs.g.webPic", "rs.g.pic", "rs.g.link", "rs.g.code", "rs.g.headers", "rs.g.comments", "rs.g.deleted", "rs.g.other", "rs.picMark", "rs.picMarkAlt", "rs.webPicMark", "rs.webPicMarkAlt", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "es": {
+          "inline": true,
+          "lines": [
+            ["rs.allShown", "rs.notShown", "rs.extra", "rs.g.menu", "rs.g.form", "rs.g.media", "rs.g.drawing", "rs.g.hidden", "rs.g.webPic", "rs.g.pic", "rs.g.link", "rs.g.code", "rs.g.headers", "rs.g.comments", "rs.g.deleted", "rs.g.other", "rs.picMark", "rs.picMarkAlt", "rs.webPicMark", "rs.webPicMarkAlt", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "fr": {
+          "inline": true,
+          "lines": [
+            ["rs.allShown", "rs.notShown", "rs.extra", "rs.g.menu", "rs.g.form", "rs.g.media", "rs.g.drawing", "rs.g.hidden", "rs.g.webPic", "rs.g.pic", "rs.g.link", "rs.g.code", "rs.g.headers", "rs.g.comments", "rs.g.deleted", "rs.g.other", "rs.picMark", "rs.picMarkAlt", "rs.webPicMark", "rs.webPicMarkAlt", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "de": {
+          "inline": true,
+          "lines": [
+            ["rs.allShown", "rs.notShown", "rs.extra", "rs.g.menu", "rs.g.form", "rs.g.media", "rs.g.drawing", "rs.g.hidden", "rs.g.webPic", "rs.g.pic", "rs.g.link", "rs.g.code", "rs.g.headers", "rs.g.comments", "rs.g.deleted", "rs.g.other", "rs.picMark", "rs.picMarkAlt", "rs.webPicMark", "rs.webPicMarkAlt", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "it": {
+          "inline": true,
+          "lines": [
+            ["rs.allShown", "rs.notShown", "rs.extra", "rs.g.menu", "rs.g.form", "rs.g.media", "rs.g.drawing", "rs.g.hidden", "rs.g.webPic", "rs.g.pic", "rs.g.link", "rs.g.code", "rs.g.headers", "rs.g.comments", "rs.g.deleted", "rs.g.other", "rs.picMark", "rs.picMarkAlt", "rs.webPicMark", "rs.webPicMarkAlt", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "pt": {
+          "inline": true,
+          "lines": [
+            ["rs.allShown", "rs.notShown", "rs.extra", "rs.g.menu", "rs.g.form", "rs.g.media", "rs.g.drawing", "rs.g.hidden", "rs.g.webPic", "rs.g.pic", "rs.g.link", "rs.g.code", "rs.g.headers", "rs.g.comments", "rs.g.deleted", "rs.g.other", "rs.picMark", "rs.picMarkAlt", "rs.webPicMark", "rs.webPicMarkAlt", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "nl": {
+          "inline": true,
+          "lines": [
+            ["rs.allShown", "rs.notShown", "rs.extra", "rs.g.menu", "rs.g.form", "rs.g.media", "rs.g.drawing", "rs.g.hidden", "rs.g.webPic", "rs.g.pic", "rs.g.link", "rs.g.code", "rs.g.headers", "rs.g.comments", "rs.g.deleted", "rs.g.other", "rs.picMark", "rs.picMarkAlt", "rs.webPicMark", "rs.webPicMarkAlt", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "pl": {
+          "inline": true,
+          "lines": [
+            ["rs.allShown", "rs.notShown", "rs.extra", "rs.g.menu", "rs.g.form", "rs.g.media", "rs.g.drawing", "rs.g.hidden", "rs.g.webPic", "rs.g.pic", "rs.g.link", "rs.g.code", "rs.g.headers", "rs.g.comments", "rs.g.deleted", "rs.g.other", "rs.picMark", "rs.picMarkAlt", "rs.webPicMark", "rs.webPicMarkAlt", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "ru": {
+          "inline": true,
+          "lines": [
+            ["rs.allShown", "rs.notShown", "rs.extra", "rs.g.menu", "rs.g.form", "rs.g.media", "rs.g.drawing", "rs.g.hidden", "rs.g.webPic", "rs.g.pic", "rs.g.link", "rs.g.code", "rs.g.headers", "rs.g.comments", "rs.g.deleted", "rs.g.other", "rs.picMark", "rs.picMarkAlt", "rs.webPicMark", "rs.webPicMarkAlt", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "tr": {
+          "inline": true,
+          "lines": [
+            ["rs.allShown", "rs.notShown", "rs.extra", "rs.g.menu", "rs.g.form", "rs.g.media", "rs.g.drawing", "rs.g.hidden", "rs.g.webPic", "rs.g.pic", "rs.g.link", "rs.g.code", "rs.g.headers", "rs.g.comments", "rs.g.deleted", "rs.g.other", "rs.picMark", "rs.picMarkAlt", "rs.webPicMark", "rs.webPicMarkAlt", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "ar": {
+          "inline": true,
+          "lines": [
+            ["rs.allShown", "rs.notShown", "rs.extra", "rs.g.menu", "rs.g.form", "rs.g.media", "rs.g.drawing", "rs.g.hidden", "rs.g.webPic", "rs.g.pic", "rs.g.link", "rs.g.code", "rs.g.headers", "rs.g.comments", "rs.g.deleted", "rs.g.other", "rs.picMark", "rs.picMarkAlt", "rs.webPicMark", "rs.webPicMarkAlt", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "ja": {
+          "inline": true,
+          "lines": [
+            ["rs.allShown", "rs.notShown", "rs.extra", "rs.g.menu", "rs.g.form", "rs.g.media", "rs.g.drawing", "rs.g.hidden", "rs.g.webPic", "rs.g.pic", "rs.g.link", "rs.g.code", "rs.g.headers", "rs.g.comments", "rs.g.deleted", "rs.g.other", "rs.picMark", "rs.picMarkAlt", "rs.webPicMark", "rs.webPicMarkAlt", "rs.wordNote"]
+          ],
+          "tail": " "
+        },
+        "zh-Hans": {
+          "inline": true,
+          "lines": [
+            ["rs.allShown", "rs.notShown", "rs.extra", "rs.g.menu", "rs.g.form", "rs.g.media", "rs.g.drawing", "rs.g.hidden", "rs.g.webPic", "rs.g.pic", "rs.g.link", "rs.g.code", "rs.g.headers", "rs.g.comments", "rs.g.deleted", "rs.g.other", "rs.picMark", "rs.picMarkAlt", "rs.webPicMark", "rs.webPicMarkAlt", "rs.wordNote"]
+          ],
+          "tail": " "
+        }
+      },
+      "tail": "\n      "
+    }
+  }
+}

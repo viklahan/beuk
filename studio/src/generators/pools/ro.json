@@ -1,0 +1,378 @@
+{
+  "language": "ro",
+  "script": "latin",
+  "given": {
+    "f": [
+      {
+        "display": "Ioana",
+        "transliteration": null,
+        "meaning": "dar plin de har"
+      },
+      {
+        "display": "Elena",
+        "transliteration": null,
+        "meaning": "lumină vie"
+      },
+      {
+        "display": "Ilinca",
+        "transliteration": null,
+        "meaning": "făclie"
+      },
+      {
+        "display": "Doina",
+        "transliteration": null,
+        "meaning": "cântec de dor"
+      },
+      {
+        "display": "Raluca",
+        "transliteration": null,
+        "meaning": "rază limpede"
+      },
+      {
+        "display": "Sorina",
+        "transliteration": null,
+        "meaning": "soare blând"
+      }
+    ],
+    "m": [
+      {
+        "display": "Radu",
+        "transliteration": null,
+        "meaning": "vesel și bun"
+      },
+      {
+        "display": "Tudor",
+        "transliteration": null,
+        "meaning": "dar de preț"
+      },
+      {
+        "display": "Ștefan",
+        "transliteration": null,
+        "meaning": "încununat"
+      },
+      {
+        "display": "Matei",
+        "transliteration": null,
+        "meaning": "dar"
+      },
+      {
+        "display": "Bogdan",
+        "transliteration": null,
+        "meaning": "dăruit"
+      },
+      {
+        "display": "Mircea",
+        "transliteration": null,
+        "meaning": "pace"
+      }
+    ],
+    "n": [
+      {
+        "display": "Sasha",
+        "transliteration": null,
+        "meaning": "apărător"
+      },
+      {
+        "display": "Noa",
+        "transliteration": null,
+        "meaning": "liniște"
+      },
+      {
+        "display": "Robin",
+        "transliteration": null,
+        "meaning": "faime luminoasă"
+      },
+      {
+        "display": "Alex",
+        "transliteration": null,
+        "meaning": "ocrotitor"
+      },
+      {
+        "display": "Doru",
+        "transliteration": null,
+        "meaning": "dorință adâncă"
+      },
+      {
+        "display": "Nicu",
+        "transliteration": null,
+        "meaning": "biruință"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Ionescu",
+      "transliteration": null,
+      "meaning": "fiul lui Ion"
+    },
+    {
+      "display": "Dumitrescu",
+      "transliteration": null,
+      "meaning": "din neamul Dumitru"
+    },
+    {
+      "display": "Stanescu",
+      "transliteration": null,
+      "meaning": "statornic"
+    },
+    {
+      "display": "Marinescu",
+      "transliteration": null,
+      "meaning": "al mării"
+    },
+    {
+      "display": "Vasilescu",
+      "transliteration": null,
+      "meaning": "regal"
+    },
+    {
+      "display": "Munteanu",
+      "transliteration": null,
+      "meaning": "om de munte"
+    }
+  ],
+  "places": [
+    {
+      "display": "Valea Albă",
+      "transliteration": null,
+      "meaning": "vale luminoasă"
+    },
+    {
+      "display": "Vadul Vechi",
+      "transliteration": null,
+      "meaning": "trecătoare veche"
+    },
+    {
+      "display": "Piatra Rece",
+      "transliteration": null,
+      "meaning": "stâncă răcoroasă"
+    },
+    {
+      "display": "Portul Nou",
+      "transliteration": null,
+      "meaning": "port nou"
+    },
+    {
+      "display": "Dealul Lung",
+      "transliteration": null,
+      "meaning": "colină întinsă"
+    },
+    {
+      "display": "Izvorul Clar",
+      "transliteration": null,
+      "meaning": "izvor limpede"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Niciun registru vamal nu cântărește tăcerea dinaintea plecării.",
+      "attributedTo": "Aurel Munteanu, Însemnări de port"
+    },
+    {
+      "text": "Ceața de pe fluviu face din fiecare felinar o promisiune.",
+      "attributedTo": "Smaranda Marinescu, Scrisori din Vadul Vechi"
+    },
+    {
+      "text": "Hârtia păstrează cerneala, dar drumul păstrează pașii.",
+      "attributedTo": "Grigore Stanescu, Arhiva căilor ferate"
+    },
+    {
+      "text": "Cine păzește cheia cunoaște cel mai bine scârțâitul ușii.",
+      "attributedTo": "Viorica Vasilescu, Caiete de iarnă"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Birou",
+            "value": "Căpitănia Portului, {place}"
+          },
+          {
+            "label": "Nr. înregistrare",
+            "value": "{ref}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Expeditor",
+            "value": "{person}"
+          },
+          {
+            "label": "Obiect",
+            "value": "Vămuire și manifest de marfă"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Birou",
+            "value": "Administrația Căilor Ferate, {place}"
+          },
+          {
+            "label": "Nr. înregistrare",
+            "value": "{ref}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Expeditor",
+            "value": "{person}"
+          },
+          {
+            "label": "Obiect",
+            "value": "Raport trimestrial de tranzit"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Stație telegrafică",
+            "value": "{place}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Destinatar",
+            "value": "{person}"
+          },
+          {
+            "label": "Telegramă",
+            "value": "VAPOR ÎNTÂRZIAT DE CEAȚĂ STOP AȘTEPTAȚI LA CHEI STOP"
+          },
+          {
+            "label": "Nr. înregistrare",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Stație telegrafică",
+            "value": "{place}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Destinatar",
+            "value": "{person}"
+          },
+          {
+            "label": "Telegramă",
+            "value": "ACTE SOSITE INTACTE STOP CONFIRMAȚI PRIMIREA STOP"
+          },
+          {
+            "label": "Nr. înregistrare",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Scrisoare de trăsură",
+            "value": "{ref}"
+          },
+          {
+            "label": "Origine",
+            "value": "{place}"
+          },
+          {
+            "label": "Destinatar",
+            "value": "{person}"
+          },
+          {
+            "label": "Marfă",
+            "value": "Zece lăzi cu instrumente de navigație și hărți"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Scrisoare de trăsură",
+            "value": "{ref}"
+          },
+          {
+            "label": "Origine",
+            "value": "{place}"
+          },
+          {
+            "label": "Destinatar",
+            "value": "{person}"
+          },
+          {
+            "label": "Marfă",
+            "value": "Opt baloturi de pânză de in"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Autoritate",
+            "value": "Biroul Vamal — {place}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Funcționar",
+            "value": "{person}"
+          },
+          {
+            "label": "Nr. înregistrare",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Autoritate",
+            "value": "Primăria Orașului — {place}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Funcționar",
+            "value": "{person}"
+          },
+          {
+            "label": "Nr. înregistrare",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

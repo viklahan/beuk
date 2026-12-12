@@ -4,6 +4,7 @@ import { fmtNum } from '../history/HistoryDialog';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Icon } from '../shell/Icon';
 import { setStatusOpen, sidePrefs } from './sidePrefs';
+import { currentBuildLabel } from './buildLabel';
 import { PAGE_WORDS, statsDesk, useStats } from './stats';
 
 /* BEUK:sidebar — 1.0's statistics disclosure in the side dock
@@ -30,6 +31,7 @@ export function SideStatus() {
     pages: t('side.statsPages', { n: n(pages), count: pages }),
     time,
   });
+  const build = currentBuildLabel(lang); // V 2026-12-02: the Beuk version, small, under the stats line
   const streakEl = useRef<HTMLSpanElement>(null);
   const linesEl = useRef<HTMLDivElement>(null);
   // 1.0's updateStats: renderStreak and renderGoalLines after every settled count (and on a language change)
@@ -66,6 +68,18 @@ export function SideStatus() {
         </span>
         <Icon name="ChevronUp" className="side-status-chev" />
       </button>
+      {build ? (
+        <p className="side-build" id="sideBuild">
+          {/* the date in its own direction (<bdi>): an Arabic month between numbers otherwise reorders the year */}
+          {build.split(' · ')[0]}
+          {build.includes(' · ') ? (
+            <>
+              {' · '}
+              <bdi>{build.split(' · ')[1]}</bdi>
+            </>
+          ) : null}
+        </p>
+      ) : null}
       <div className="side-status-body" id="sideStatusBody" hidden={!open}>
         <div className="stat-grid">
           <div className="stat-cell">

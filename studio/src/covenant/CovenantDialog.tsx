@@ -18,6 +18,7 @@ import { arrivingRefusal } from '../book/notArrived';
 import { probeCloud } from '../pictures/stock';
 import { covenantDesk, setMarksClosure } from './marks';
 import { drawIcons } from '../insights/insights';
+import { openOutlineThread } from '../outline/OutlineBoard';
 
 /* 1.0's Covenant room (client/index.html #modalBible: its markup, ids, classes and keys), drawn by 1.0's own renderers
    (bibleRender and the rest, lifted) and wired as 1.0's initBible wires it: native listeners on the same elements,
@@ -406,6 +407,15 @@ function CovenantWiring({ openId, openN, onClose }: { openId?: string; openN: nu
             const p = ent && a.bibleMentions().per[ent.id];
             const h = p && p.hits.find((x) => x.sec === cell.getAttribute('data-sec'));
             if (h) covJump(c, h.sec, h.s, h.e, () => closeRef.current());
+            return;
+          }
+          const thBtn = tg.closest('[data-bib-thread]');
+          if (thBtn) {
+            const thId = thBtn.getAttribute('data-bib-thread') || '';
+            if (thId) {
+              closeRef.current();
+              openOutlineThread(thId);
+            }
             return;
           }
           const go = tg.closest('[data-bib-goto]');

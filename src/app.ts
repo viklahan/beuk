@@ -29,7 +29,7 @@ import { pictureRoutes } from './routes/pictures.js';
 import { publicConfigRoutes, statusRoutes } from './routes/public.js';
 import { resetPageRoutes } from './routes/reset-page.js';
 import { inviteRoutes } from './routes/invite.js';
-import { shareOwnerRoutes, shareReaderRoutes } from './routes/shares.js';
+import { shareOwnerRoutes, shareReaderRoutes, type ShareLookDeps } from './routes/shares.js';
 import { arcOwnerRoutes } from './routes/arc.js';
 import { arcPublicRoutes } from './routes/arc-public.js';
 import { DEFAULT_ARC_PUBLIC_LIMITS, type ArcPublicLimits } from './arc/claims.js';
@@ -41,11 +41,13 @@ import { stockRoutes } from './routes/stock.js';
 import { arisRoutes } from './aris/routes.js';
 import { streakRoutes } from './routes/streak.js';
 import { warmthRoutes } from './routes/warmth.js';
-import { renderNotFoundPage } from './warmth/pages.js';
+import { renderNotFoundPage, WARMTH_FEATURES } from './warmth/pages.js';
+import { pickLang } from './i18n/server.js';
 import { arisPageRoutes } from './routes/aris-page.js';
 import { siteRoutes } from './routes/site.js';
 import { schoolRoutes } from './routes/school.js';
 import { weeklyRoutes } from './routes/weekly.js';
+import { blogRoutes } from './routes/blog.js';
 import { bowmarketRoutes } from './routes/bowmarket.js';
 import { oauthApiRoutes, oauthAuthorizeRoutes, oauthMetadataRoutes } from './routes/oauth.js';
 import { clientErrorRoutes, type ClientErrorOptions } from './ops/client-errors.js';
@@ -87,6 +89,10 @@ export interface AppDeps {
   portalLimits?: PortalLimits;
   /** Production ops (tests inject a webhook fetch and the error-report limits). */
   ops?: { fetchImpl?: typeof fetch; clientErrors?: ClientErrorOptions; now?: () => Date };
+  /** BEUK:booklook — a beta-reader share's look build: built on the EPUB queue with the
+   *  EPUB limits by default; tests inject a stand-in studio and retry timing, or turn
+   *  the build off with false (no look is built; shares read plain). */
+  shareLook?: Partial<Pick<ShareLookDeps, 'studio' | 'retryEveryMs' | 'retryWindowMs'>> | false;
 }
 
 export function buildApp({
@@ -104,6 +110,7 @@ export function buildApp({
   helpSearchLimits,
   portalLimits,
   ops: opsDeps,
+  shareLook,
 }: AppDeps): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -261,7 +268,16 @@ export function buildApp({
   app.use('/api/help', help.api);
 
   // Beta-reader share links: owner surface (signed in).
-  app.use('/api/shares', shareOwnerRoutes(db, now));
+  // The book's look is built after a share is made, on the EPUB queue with the EPUB limits.
+  const shareLookDeps: ShareLookDeps | undefined =
+    shareLook === false
+      ? undefined
+      : {
+          queue: epubQueue,
+          limits: { maxBytes: config.epubMaxBytes, timeoutMs: config.jobTimeoutMs, heapMb: config.epubWorkerHeapMb },
+          ...shareLook,
+        };
+  app.use('/api/shares', shareOwnerRoutes(db, now, shareLookDeps));
   // ARC campaigns: the owner surface (signed in); version 1 builds through the server EPUB queue.
   const arcDeps = {
     db,
@@ -314,6 +330,8 @@ export function buildApp({
   app.use(help.pages);
   // Beuk Weekly before the School's pages: /school/weekly is never a course slug.
   app.use(weeklyRoutes(config));
+  // The Beuk Blog: /blog, /blog/<slug> and each article's picture (src/blog/*).
+  app.use(blogRoutes(config));
   // Bowmarket too: /school/bowmarket is never a course slug.
   app.use(bowmarketRoutes(config));
   app.use(school.pages);
@@ -344,7 +362,8 @@ export function buildApp({
   app.use((req: Request, res: Response, next: NextFunction) => {
     const wantsPage = (req.method === 'GET' || req.method === 'HEAD') && (req.headers.accept ?? '').includes('text/html');
     if (!wantsPage || /\.[^/]+$/.test(req.path)) return next();
-    return res.status(404).type('html').set('Cache-Control', 'no-store').send(renderNotFoundPage(config));
+    const { lang } = pickLang(req, res, WARMTH_FEATURES, { secure: config.cookieSecure });
+    return res.status(404).type('html').set('Cache-Control', 'no-store').send(renderNotFoundPage(config, lang));
   });
 
   app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {

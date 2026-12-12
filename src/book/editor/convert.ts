@@ -11,7 +11,18 @@ import { DELIMITED_MARKS, LINE_BLOCKS, bookSchema as S, textblockPrefix } from '
       is its `post`.
    2. Inline text is never escaped or rewritten: a construct's delimiters
       are dropped from the text only where a mark writes them back (em,
-      strong, link). Everything else, recognised or not, stays as text.
+      strong, link, s, sup, sub). Everything else, recognised or not, stays
+      as text. ONE exception (BEUK:supsubs, V 2026-12-09): the escape. A
+      backslash right before one of the six tags "<s>" "</s>" "<sup>"
+      "</sup>" "<sub>" "</sub>" makes the tag the writer's characters; the
+      editor drops that backslash on reading and writes one back before
+      each of the six forms in plain text (any text without rawInline), so
+      a tag typed in the editor stays words and the text still comes back
+      byte for byte. A backslash anywhere else is a character, as before.
+      BEUK:tracking (V 2026-12-10) widens that one exception by one form:
+      "\{trk:" is the characters "{trk:" (a spaced span's opening typed as
+      words), dropped on reading and written back before every "{trk:" in
+      plain text, the same way.
    3. Each block is checked as it is built: if its node does not write back
       exactly its source, the block becomes a rawBlock holding the source.
    4. The whole document is checked at the end; on any mismatch it becomes
@@ -24,9 +35,10 @@ import { DELIMITED_MARKS, LINE_BLOCKS, bookSchema as S, textblockPrefix } from '
    heading, paragraph), beautifyText (a note definition starts its own
    block; "###", "---", "___", "#" lines are scene breaks), parseImageLine
    (IMAGE_LINE_RE), listItemsOf (LIST_BULLET, LIST_NUMBER), inlineMd
-   (REDACT_RE first, then mdLinkRe, then **strong**, then *em*, then
-   [^n]/[n] refs, then note links). Pure: no DOM, runs in Node and the
-   browser. */
+   (REDACT_RE first, then the escape, then mdLinkRe, then **strong**, then
+   *em*, then the three pairs as inlineMarksRead reads them, then a spaced
+   span as inlineTrackRead reads it, then [^n]/[n] refs, then note links).
+   Pure: no DOM, runs in Node and the browser. */
 
 /* ---- 1.0's patterns ---- */
 const CONTAINER_OPEN_RE = /^[ \t]*:::[ \t]+([A-Za-z][A-Za-z0-9-]*)(?:[ \t]+(.*?))?[ \t]*$/;
@@ -47,6 +59,24 @@ const STRONG_RE = /\*\*([^*]+)\*\*/g;
 const EM_RE = /\*([^*\n]+)\*/g;
 const REF_RE = /\[(?:\^[^\]\s]+|\d{1,3})\]/g;
 const NOTE_LINK_RE = /\[([^\]]+)\]\(note:([a-z0-9-]+)\)/g;
+/* BEUK:supsubs — the six stored tags; the escape (a backslash right before one of them, inlineMd's
+   /\\&lt;(\/?(?:sup|sub|s))&gt;/ on its escaped text); and inlineMd's held note marks (a "[^label]" under a label that
+   is no number, set aside before the emphasis and the pairs are read). */
+/* BEUK:tracking — and "{trk:", a spaced span's opening: the escape covers it as it covers the six tags (TAG_FORM_RE,
+   ESCAPE_RE), and TRACK_RE is inlineTrackRead's span. */
+const TAG_FORM_RE = /<\/?(?:sup|sub|s)>|\{trk:/g;
+/* Review fix pass (2026-12-11), I1 — a RUN of backslashes right before a form: each two are one backslash, the writer's
+   character; an odd one over is the escape (the form is the writer's characters). One rule here and on every surface of
+   1.0's page (inlineMd, inlineEscRead under inlineTagsStrip, Word, Markdown) and the share. */
+const ESCAPE_RE = /(\\+)(?:<\/?(?:sup|sub|s)>|\{trk:)/g;
+/** What written text starting here makes of a backslash run just before it: a form follows (perhaps after more backslashes). */
+const FORM_AHEAD_RE = /^\\*(?:<\/?(?:sup|sub|s)>|\{trk:)/;
+const RUN_FORM_RE = /(\\*)(<\/?(?:sup|sub|s)>|\{trk:)/g;
+/** The number of backslashes right before s[i]. */
+const runBefore = (s: string, i: number): number => { let k = i; while (k > 0 && s[k - 1] === '\\') k--; return i - k; };
+const HELD_REF_RE = /\[\^(?!\d+\])[^\]\s]+\]/g;
+const TRACK_RE = /\{trk:(tight|snug|open|wide|display)\|([^{}\n]+)\}/g;
+const TRACK_STEPS: readonly string[] = ['tight', 'snug', 'open', 'wide', 'display'];
 
 /** Container kinds whose content 1.0 sets as ordinary blocks (CONTAINER_KINDS center/right: cx.blocks(seg.text)). Other kinds are rawBlock. */
 const BLOCK_CONTAINERS = new Set(['center', 'right']);
@@ -157,7 +187,12 @@ const firstLine = (B: string): string => { const nl = B.indexOf('\n'); return nl
 
 /* ---- inline ---- */
 
-const F_RAW = 1, F_EM = 2, F_STRONG = 4, F_LINK = 8, F_REF = 16, F_SKIP = 32;
+const F_RAW = 1, F_EM = 2, F_STRONG = 4, F_LINK = 8, F_REF = 16, F_SKIP = 32, F_S = 64, F_SUP = 128, F_SUB = 256;
+/** BEUK:tracking — a spaced span's words: F_TRK, and its step (TRACK_STEPS index + 1) in the three bits from F_TRK_AT. */
+const F_TRK = 512, F_TRK_AT = 10, F_TRK_STEP = 7 << F_TRK_AT;
+/** BEUK:supsubs — a pair's flag, by its tag. (Nine flags: a Uint16Array.) */
+const PAIR_FLAG: Record<string, number> = { s: F_S, sup: F_SUP, sub: F_SUB };
+type Flags = Uint16Array;
 
 function maskRanges(s: string, ranges: [number, number][]): string {
   if (!ranges.length) return s;
@@ -168,56 +203,271 @@ function maskRanges(s: string, ranges: [number, number][]): string {
 
 /** A span 1.0 reads as markup but a mark cannot write back: kept as source under rawInline. Two spans of the same mark
  *  that touch ("*a**b*", "**a****b**", "[a](u)[b](u)") would merge into one mark, so the second is kept this way. */
-function rawSpan(flags: Uint8Array, s0: number, e0: number): void {
+function rawSpan(flags: Flags, s0: number, e0: number): void {
   for (let i = s0; i < e0; i++) flags[i]! |= F_RAW;
 }
 
+/** BEUK:supsubs — an element inlineMd has set by the time it reads the pairs: a strong's or an em's delimiter, at `at`
+ *  for `len` characters of the source. */
+type El = { at: number; len: number; name: string; open: boolean };
+/** A delimited mark's span: its source [s0, e0), its words [c0, c1). `kind` is the mark's name. */
+type Span = { kind: string; s0: number; e0: number; c0: number; c1: number };
+/** What emph records for the pairs (BEUK:supsubs): every element inlineMd sets, and every span that is a mark here. */
+type Rec = { els: El[]; spans: Span[] };
+
 /** **strong** then *em* over str[a, b), as inlineMd's emph: strong first, then em on the text with the strong delimiters gone. */
-function emph(str: string, a: number, b: number, joinLines: boolean, flags: Uint8Array, links: Set<string> | null = null): void {
+function emph(str: string, a: number, b: number, joinLines: boolean, flags: Flags, links: Set<string> | null = null, rec: Rec | null = null): void {
   const sub = str.slice(a, b);
   if (sub.indexOf('*') === -1) return;
   const held: [number, number][] = [];
+  const delims: [number, number][] = []; // every strong's delimiters, a kept one's too (rec only)
+  let keptStrong = false;
   let prevEnd = -1;
   for (const m of sub.matchAll(STRONG_RE)) {
     const s0 = a + m.index, e0 = s0 + m[0].length;
+    if (rec) {
+      rec.els.push({ at: s0, len: 2, name: 'strong', open: true }, { at: e0 - 2, len: 2, name: 'strong', open: false });
+      delims.push([m.index, m.index + 2], [m.index + m[0].length - 2, m.index + m[0].length]);
+    }
     // touching the previous strong, or wrapping exactly one link (marks cannot tell **[x](u)** from [**x**](u))
-    if (s0 === prevEnd || links?.has((s0 + 2) + ':' + (e0 - 2))) { rawSpan(flags, s0, e0); held.push([m.index, m.index + m[0].length]); continue; }
+    if (s0 === prevEnd || links?.has((s0 + 2) + ':' + (e0 - 2))) { rawSpan(flags, s0, e0); held.push([m.index, m.index + m[0].length]); keptStrong = true; continue; }
     prevEnd = e0;
     flags[s0] = flags[s0 + 1] = flags[e0 - 2] = flags[e0 - 1] = F_SKIP;
     for (let i = s0 + 2; i < e0 - 2; i++) flags[i]! |= F_STRONG;
     held.push([m.index, m.index + 2], [m.index + m[0].length - 2, m.index + m[0].length]);
+    rec?.spans.push({ kind: 'strong', s0, e0, c0: s0 + 2, c1: e0 - 2 });
   }
   let emStr = maskRanges(sub, held);
   if (joinLines) emStr = emStr.replace(/\n/g, ' '); // a paragraph's lines are joined with a space before inlineMd
   prevEnd = -1;
   for (const m of emStr.matchAll(EM_RE)) {
     const s0 = a + m.index, e0 = s0 + m[0].length;
+    if (rec && !keptStrong) rec.els.push({ at: s0, len: 1, name: 'em', open: true }, { at: e0 - 1, len: 1, name: 'em', open: false });
     if (s0 === prevEnd || links?.has((s0 + 1) + ':' + (e0 - 1))) { rawSpan(flags, s0, e0); continue; }
     prevEnd = e0;
     flags[s0] = flags[e0 - 1] = F_SKIP;
     for (let i = s0 + 1; i < e0 - 1; i++) flags[i]! |= F_EM;
+    rec?.spans.push({ kind: 'em', s0, e0, c0: s0 + 1, c1: e0 - 1 });
   }
+  if (rec && keptStrong) {
+    // inlineMd sets every strong it reads, one kept here as source too, and its em reads the words inside it
+    let mdStr = maskRanges(sub, delims);
+    if (joinLines) mdStr = mdStr.replace(/\n/g, ' ');
+    for (const m of mdStr.matchAll(EM_RE)) {
+      const s0 = a + m.index, e0 = s0 + m[0].length;
+      rec.els.push({ at: s0, len: 1, name: 'em', open: true }, { at: e0 - 1, len: 1, name: 'em', open: false });
+    }
+  }
+}
+
+/* ---- BEUK:supsubs (V, 2026-12-09): <s>, <sup>, <sub>, read as PR 1's inlineMarksRead reads them ----
+
+   inlineMd (client/index.html) reads the three pairs after bold and italic, on its escaped text, in passes until a
+   pass reads nothing (at most eight): a pair is "<T>", then at least one character with no "<T>" or "</T>" among them,
+   then "</T>", the first such leftmost; it becomes the element only where the elements already set inside it close in
+   the order they open (inlineBalanced), and either way the reading goes on after it. Links, redactions, held note
+   marks and escapes are set aside first, so no pair reaches into them. readPairs repeats that, on the source, with
+   em and strong as inlineMd has set them (Rec.els). Then the editor keeps as typed (rawInline), never as a wrong mark,
+   each pair it could not write back in its own order (decidePairs, and inlineNodes' check that the words write back). */
+
+/** A pair inlineMd reads: its tag, the open tag [o0, o1), the close tag [c0, c1); `ok` while the editor keeps it as a mark. */
+type Pair = { name: string; o0: number; o1: number; c0: number; c1: number; ok: boolean };
+type Tok = { p: number; c: string; el: string; open: boolean };
+
+/** inlineMarksRead (escaped) over R[a, b): `R` with every link, redaction, held note mark and escape set aside (HOLD);
+ *  `els` the em and strong elements inlineMd has set there. */
+function readPairs(R: string, a: number, b: number, els: readonly El[]): Pair[] {
+  if (R.slice(a, b).indexOf('<') === -1) return [];
+  const elAt = new Map<number, El>();
+  for (const e of els) elAt.set(e.at, e);
+  let toks: Tok[] = [];
+  for (let p = a; p < b;) {
+    const e = elAt.get(p);
+    if (e) { toks.push({ p, c: '', el: e.name, open: e.open }); p += e.len; } else { toks.push({ p, c: R[p]!, el: '', open: false }); p++; }
+  }
+  /** The tokens from i spell `w` in characters (an element spells nothing). */
+  const is = (i: number, w: string): boolean => {
+    if (i + w.length > toks.length) return false;
+    for (let k = 0; k < w.length; k++) if (toks[i + k]!.c !== w[k]) return false;
+    return true;
+  };
+  const out: Pair[] = [];
+  for (let pass = 0; pass < 8; pass++) {
+    const hits: { i: number; j: number; k: number; name: string }[] = [];
+    for (let i = 0; i < toks.length;) {
+      const name = is(i, '<s>') ? 's' : is(i, '<sup>') ? 'sup' : is(i, '<sub>') ? 'sub' : '';
+      if (!name) { i++; continue; }
+      const open = '<' + name + '>', close = '</' + name + '>';
+      const j = i + open.length;
+      let k = j, end = -1;
+      while (k < toks.length && !is(k, open) && !is(k, close)) { k++; if (is(k, close)) { end = k; break; } }
+      if (end < 0) { i++; continue; }
+      const stack: string[] = [];
+      let ok = true;
+      for (let x = j; x < end && ok; x++) { const t = toks[x]!; if (t.el) { if (t.open) stack.push(t.el); else ok = stack.pop() === t.el; } }
+      if (ok && !stack.length) hits.push({ i, j, k: end, name });
+      i = end + close.length;
+    }
+    if (!hits.length) break;
+    const next: Tok[] = [];
+    let at = 0;
+    for (const h of hits) {
+      const cl = h.name.length + 3;
+      out.push({ name: h.name, o0: toks[h.i]!.p, o1: toks[h.j - 1]!.p + 1, c0: toks[h.k]!.p, c1: toks[h.k + cl - 1]!.p + 1, ok: true });
+      for (let x = at; x < h.i; x++) next.push(toks[x]!);
+      next.push({ p: toks[h.i]!.p, c: '', el: h.name, open: true });
+      for (let x = h.j; x < h.k; x++) next.push(toks[x]!);
+      next.push({ p: toks[h.k]!.p, c: '', el: h.name, open: false });
+      at = h.k + cl;
+    }
+    for (let x = at; x < toks.length; x++) next.push(toks[x]!);
+    toks = next;
+  }
+  return out;
+}
+
+/** Which pairs the editor keeps as marks. A pair is kept as typed (rawInline, its tags and its words; a mark inside it
+ *  stays a mark) where:
+ *  - R2 (a ruling: the grammar kept small): it holds a pair of its own tag, or sup and sub hold one another (the inner
+ *    one is the mark). Decided here (p.ok = false).
+ *  - the editor would write it back otherwise. That is the writing's to say (inlineNodes writes the words back and
+ *    keeps one SUSPECT as typed at a time until they come back exactly); what is returned is the suspects, in that
+ *    order: first (R3) a pair whose words are exactly the words of a mark inside it that ranks before it
+ *    (DELIMITED_MARKS: "<s>**x**</s>" comes back "**<s>x</s>**"), the inner first; then a pair whose tag alone parts
+ *    two spans of one mark (two "<s>" that touch, "*a*<s>*b*</s>": one mark over both is written as one), the last
+ *    first; then every other pair, the last first. Neither is certain from the pair alone: a mark that runs on past
+ *    the pair is written outside the other ("<sub><s>*x*</s></sub><s>y</s>" is how one s over "x" and "y" writes),
+ *    and the writer closes and reopens a mark around a link's close ("[a<s>b</s>](u)<s>c</s>" writes back as itself). */
+function decidePairs(flags: Flags, linkOf: Int32Array | null, hrefs: readonly string[], spans: readonly Span[], pairs: Pair[], escapes: readonly [number, number][]): { ties: Pair[]; rest: Pair[] } {
+  const n = flags.length;
+  const tagAt = new Uint8Array(n), escAt = new Uint8Array(n);
+  for (const [e] of escapes) escAt[e] = 1;
+  const tags = (p: Pair, v: number): void => { for (let i = p.o0; i < p.o1; i++) tagAt[i] = v; for (let i = p.c0; i < p.c1; i++) tagAt[i] = v; };
+  for (const p of pairs) tags(p, 1);
+  const refuse = (p: Pair): void => { p.ok = false; tags(p, 0); };
+  /** A character the editor shows (in a text node): no delimiter, no mark's tag, no escape's backslash. */
+  const vis = (i: number): boolean => !(flags[i]! & F_SKIP) && !tagAt[i] && !escAt[i];
+  const firstVis = (a: number, b: number): number => { for (let i = a; i < b; i++) if (vis(i)) return i; return -1; };
+  const lastVis = (a: number, b: number): number => { for (let i = b - 1; i >= a; i--) if (vis(i)) return i; return -1; };
+  const within = (x0: number, x1: number, p: Pair): boolean => x0 >= p.o1 && x1 <= p.c0;
+  const rank = (k: string): number => DELIM_RANK[k]!;
+  // R2, the inner pairs first
+  const inner = [...pairs].sort((x, y) => x.c1 - x.o0 - (y.c1 - y.o0));
+  for (const p of inner) {
+    const nests = pairs.some((q) => q !== p && q.ok && within(q.o0, q.c1, p) && (q.name === p.name || (q.name !== 's' && p.name !== 's')));
+    if (nests || firstVis(p.o1, p.c0) < 0) refuse(p);
+  }
+  // the suspects: R3, a tie with a mark inside that ranks before it
+  const ties = inner.filter((p) => {
+    if (!p.ok) return false;
+    const fv = firstVis(p.o1, p.c0), lv = lastVis(p.o1, p.c0);
+    return spans.some((q) => within(q.s0, q.e0, p) && rank(q.kind) < rank(p.name) && firstVis(q.c0, q.c1) === fv && lastVis(q.c0, q.c1) === lv) ||
+      pairs.some((q) => q !== p && q.ok && within(q.o0, q.c1, p) && rank(q.name) < rank(p.name) && firstVis(q.o1, q.c0) === fv && lastVis(q.o1, q.c0) === lv);
+  });
+  // then across a pair's tag, the shown characters either side carry one mark from two spans
+  const order = pairs.filter((p) => p.ok).sort((x, y) => x.o0 - y.o0);
+  const spanOf = (kind: string, i: number): Span | undefined => spans.find((q) => q.kind === kind && q.c0 <= i && i < q.c1);
+  const pairOf = (name: string, i: number): Pair | undefined => order.find((q) => q.name === name && q.o1 <= i && i < q.c0);
+  const clash = (x: number, y: number): boolean => {
+    if (x < 0 || y < 0) return false;
+    for (const k of ['em', 'strong']) { const u = spanOf(k, x), v = spanOf(k, y); if (u && v && u !== v) return true; }
+    const lx = linkOf ? linkOf[x]! : -1, ly = linkOf ? linkOf[y]! : -1;
+    if (lx >= 0 && ly >= 0 && lx !== ly && hrefs[lx] === hrefs[ly]) return true;
+    for (const k of ['s', 'sup', 'sub']) { const u = pairOf(k, x), v = pairOf(k, y); if (u && v && u !== v) return true; }
+    return false;
+  };
+  const before = (i: number): number => { for (let k = i - 1; k >= 0; k--) if (vis(k)) return k; return -1; };
+  const after = (i: number): number => { for (let k = i; k < n; k++) if (vis(k)) return k; return -1; };
+  const touch = order.filter((p) => !ties.includes(p) && (clash(before(p.o0), firstVis(p.o1, p.c0)) || clash(lastVis(p.o1, p.c0), after(p.c1))));
+  return { ties, rest: [...touch.reverse(), ...order.filter((p) => !ties.includes(p) && !touch.includes(p)).reverse()] };
+}
+
+/* ---- BEUK:tracking (V, 2026-12-10): {trk:STEP|WORDS}, read as inlineTrackRead reads it ----
+
+   inlineMd reads a spaced span last of the inline marks, inside its emph (on the outer text and on each link's label),
+   after bold, italic and the pairs: "{trk:", a step, "|", one or more characters with no "{", "}" or line break, "}",
+   leftmost first, never nested; it becomes the span only where the elements already set inside it close in the order
+   they open (inlineBalanced: em, strong and the pairs), and is the text it is otherwise. Links, redactions, held note
+   marks and escapes are set aside first (HOLD), so none of their characters is read; a paragraph's and a list item's
+   lines are joined with a space first. readTracks repeats that on the source. */
+
+/** A span inlineMd reads: its step, its opening "{trk:STEP|" [o0, o1), its "}" [c0, c1); `ok` while the editor keeps
+ *  it as a mark. */
+type Track = { step: string; o0: number; o1: number; c0: number; c1: number; ok: boolean };
+
+/** inlineTrackRead over R[a, b) (R with links, redactions, held marks and escapes set aside); `els` the em and strong
+ *  elements inlineMd has set there and `pairs` the pairs it has read there (both elements, whether or not the editor
+ *  keeps a pair as a mark). */
+function readTracks(R: string, a: number, b: number, els: readonly El[], pairs: readonly Pair[]): Track[] {
+  const sub = R.slice(a, b);
+  if (sub.indexOf('{trk:') === -1) return [];
+  const marks: { at: number; name: string; open: boolean }[] = [
+    ...els.map((e) => ({ at: e.at, name: e.name, open: e.open })),
+    ...pairs.flatMap((p) => [{ at: p.o0, name: p.name, open: true }, { at: p.c0, name: p.name, open: false }]),
+  ].sort((x, y) => x.at - y.at);
+  const out: Track[] = [];
+  for (const m of sub.matchAll(TRACK_RE)) {
+    const o0 = a + m.index, c1 = o0 + m[0].length, o1 = o0 + 6 + m[1]!.length, c0 = c1 - 1;
+    const stack: string[] = [];
+    let ok = true;
+    for (const e of marks) {
+      if (e.at < o1 || e.at >= c0) continue;
+      if (e.open) stack.push(e.name);
+      else if (stack.pop() !== e.name) { ok = false; break; }
+    }
+    if (ok && !stack.length) out.push({ step: m[1]!, o0, o1, c0, c1, ok: true });
+  }
+  return out;
+}
+
+/** `flags` with the pairs applied: a mark's tags skipped (its mark writes them), its words flagged; a pair kept as typed
+ *  raw, tags and words. Then every one of the six tags that is no mark's and no escape's is kept as typed (R4), and
+ *  each escape's backslash is dropped (the text holds the tag's characters) unless its tag is kept as typed, where it
+ *  stays as written. */
+function applyPairs(s: string, masked: string, base: Flags, pairs: readonly Pair[], escapes: readonly [number, number][], tracks: readonly Track[] = []): Flags {
+  const flags = base.slice();
+  for (const p of pairs) if (!p.ok) for (let i = p.o0; i < p.c1; i++) flags[i]! |= F_RAW;
+  // BEUK:tracking — a span kept as a mark: its opening and its "}" skipped (the mark writes them), its words flagged with
+  // its step; one kept as typed: raw, syntax and words (a mark inside it stays a mark)
+  for (const k of tracks) {
+    if (!k.ok) { for (let i = k.o0; i < k.c1; i++) flags[i]! |= F_RAW; continue; }
+    for (let i = k.o0; i < k.o1; i++) flags[i] = F_SKIP;
+    flags[k.c0] = F_SKIP;
+    const f = F_TRK | ((TRACK_STEPS.indexOf(k.step) + 1) << F_TRK_AT);
+    for (let i = k.o1; i < k.c0; i++) flags[i]! |= f;
+  }
+  for (const p of pairs) {
+    if (!p.ok) continue;
+    for (let i = p.o0; i < p.o1; i++) flags[i] = F_SKIP;
+    for (let i = p.c0; i < p.c1; i++) flags[i] = F_SKIP;
+    const f = PAIR_FLAG[p.name]!;
+    for (let i = p.o1; i < p.c0; i++) flags[i]! |= f;
+  }
+  for (const m of s.matchAll(TAG_FORM_RE)) {
+    const i = m.index;
+    if (flags[i]! & F_SKIP || runBefore(masked, i) % 2 === 1) continue; // I1: an odd run before it is the escape
+    for (let k = i; k < i + m[0].length; k++) flags[k]! |= F_RAW;
+  }
+  for (const [e] of escapes) flags[e] = flags[e + 1]! & F_RAW ? flags[e]! | F_RAW : F_SKIP;
+  return flags;
 }
 
 const markCache = new Map<number, readonly Mark[]>();
 function marksFor(f: number, href: string | null): readonly Mark[] {
-  if (href !== null) {
-    const ms: Mark[] = [S.marks.link!.create({ href })];
+  const add = (ms: Mark[]): Mark[] => {
+    if (f & F_TRK) ms.push(S.marks.tracking!.create({ step: TRACK_STEPS[((f & F_TRK_STEP) >> F_TRK_AT) - 1] })); // BEUK:tracking
     if (f & F_EM) ms.push(S.marks.em!.create());
     if (f & F_STRONG) ms.push(S.marks.strong!.create());
+    if (f & F_S) ms.push(S.marks.s!.create());
+    if (f & F_SUP) ms.push(S.marks.sup!.create());
+    if (f & F_SUB) ms.push(S.marks.sub!.create());
     if (f & F_REF) ms.push(S.marks.footnoteRef!.create());
     if (f & F_RAW) ms.push(S.marks.rawInline!.create());
     return ms;
-  }
+  };
+  if (href !== null) return add([S.marks.link!.create({ href })]);
   let ms = markCache.get(f);
-  if (!ms) {
-    const a: Mark[] = [];
-    if (f & F_EM) a.push(S.marks.em!.create());
-    if (f & F_STRONG) a.push(S.marks.strong!.create());
-    if (f & F_REF) a.push(S.marks.footnoteRef!.create());
-    if (f & F_RAW) a.push(S.marks.rawInline!.create());
-    markCache.set(f, (ms = a));
-  }
+  if (!ms) markCache.set(f, (ms = add([])));
   return ms;
 }
 
@@ -225,18 +475,36 @@ function marksFor(f: number, href: string | null): readonly Mark[] {
 function inlineNodes(s: string, joinLines: boolean): Node[] {
   const n = s.length;
   if (!n) return [];
-  if (!/[*[|]/.test(s)) return [S.text(s)];
-  const flags = new Uint8Array(n);
+  const trk = s.indexOf('{trk:') !== -1; // BEUK:tracking: a span, its escape and a "{trk:" kept as typed all hold one
+  if (!trk && !/[*[|<]/.test(s)) return [S.text(s)];
+  const flags: Flags = new Uint16Array(n);
   let linkOf: Int32Array | null = null;
   const hrefs: string[] = [];
+  // BEUK:supsubs: a pair, a tag and an escape all need a "<"; what emph records for them, and the pairs read
+  const rec: Rec | null = trk || s.indexOf('<') !== -1 ? { els: [], spans: [] } : null;
+  const pairs: Pair[] = [];
+  const tracks: Track[] = [];
 
-  // 1. redactions: set aside before anything can read their words
+  // 1. redactions: set aside before anything can read their words (on the lines joined, where 1.0 joins them before
+  //    inlineMd: paraLine, listItemsOf; found by the supsubs equivalence gate, 2026-12-09)
   const reds: [number, number][] = [];
-  if (s.indexOf('||') !== -1) for (const m of s.matchAll(REDACT_RE)) {
+  if (s.indexOf('||') !== -1) for (const m of (joinLines ? s.replace(/\n/g, ' ') : s).matchAll(REDACT_RE)) {
     reds.push([m.index, m.index + m[0].length]);
     for (let i = m.index; i < m.index + m[0].length; i++) flags[i]! |= F_RAW;
   }
   const masked = maskRanges(s, reds);
+
+  // BEUK:supsubs — 1b. the escapes, after the redactions (inlineMd escapes the text after setting them aside): each set
+  // aside whole while the pairs are read, so no mark reads its tag
+  const escapes: [number, number][] = [];
+  // (I1: each pair of a run is an "escape" of one character, [b, b + 1): its first backslash is not shown, the second is
+  // the writer's; an odd one over is the escape proper, [that backslash, the end of the form))
+  if (rec && masked.indexOf('\\') !== -1) for (const m of masked.matchAll(ESCAPE_RE)) {
+    const n = m[1]!.length;
+    for (let k = 0; k + 1 < n; k += 2) escapes.push([m.index + k, m.index + k + 1]);
+    if (n % 2) escapes.push([m.index + n - 1, m.index + m[0].length]);
+  }
+  const pairStr = escapes.length ? maskRanges(masked, escapes) : masked;
 
   // 2. links, each set aside whole; the label takes its own emphasis
   const links: [number, number][] = [];
@@ -252,7 +520,13 @@ function inlineNodes(s: string, joinLines: boolean): Node[] {
     for (let i = labelEnd; i < end; i++) flags[i] = F_SKIP;
     for (let i = labelStart; i < labelEnd; i++) { flags[i]! |= F_LINK; linkOf[i] = hrefs.length; }
     hrefs.push(href);
-    emph(masked, labelStart, labelEnd, false, flags);
+    if (rec) { rec.els = []; rec.spans.push({ kind: 'link', s0: start, e0: end, c0: labelStart, c1: labelEnd }); }
+    emph(masked, labelStart, labelEnd, false, flags, null, rec);
+    if (rec) {
+      const lp = readPairs(pairStr, labelStart, labelEnd, rec.els); // a label's pairs, as inlineMd reads them in its emph(label)
+      pairs.push(...lp);
+      tracks.push(...readTracks(pairStr, labelStart, labelEnd, rec.els, lp)); // BEUK:tracking — and its spans, last
+    }
   }
   const outer = maskRanges(masked, links);
 
@@ -263,12 +537,43 @@ function inlineNodes(s: string, joinLines: boolean): Node[] {
      mark; 1.0 sets aside only a mark a note answers.) */
   const starRefs: [number, number][] = [];
   if (outer.indexOf('[^') !== -1 && outer.indexOf('*') !== -1) for (const m of outer.matchAll(REF_RE)) if (m[0].indexOf('*') !== -1) starRefs.push([m.index, m.index + m[0].length]);
-  emph(starRefs.length ? maskRanges(outer, starRefs) : outer, 0, n, joinLines, flags, links.length ? new Set(links.map(([x, y]) => x + ':' + y)) : null);
+  if (rec) rec.els = [];
+  emph(starRefs.length ? maskRanges(outer, starRefs) : outer, 0, n, joinLines, flags, links.length ? new Set(links.map(([x, y]) => x + ':' + y)) : null, rec);
+  if (rec) {
+    // BEUK:supsubs — the pairs, after the emphasis, on the text with every link and every held note mark set aside
+    let ps = links.length ? maskRanges(pairStr, links) : pairStr;
+    if (outer.indexOf('[^') !== -1) ps = maskRanges(ps, [...outer.matchAll(HELD_REF_RE)].map((m): [number, number] => [m.index, m.index + m[0].length]));
+    const op = readPairs(ps, 0, n, rec.els);
+    pairs.push(...op);
+    // BEUK:tracking — the spans, last, on the same text (a paragraph's lines joined with a space, as 1.0 joins them)
+    if (trk) tracks.push(...readTracks(joinLines ? ps.replace(/\n/g, ' ') : ps, 0, n, rec.els, op));
+    for (const k of tracks) rec.spans.push({ kind: 'tracking', s0: k.o0, e0: k.c1, c0: k.o1, c1: k.c0 });
+  }
   if (outer.indexOf('[') !== -1) {
     for (const m of outer.matchAll(REF_RE)) for (let i = m.index; i < m.index + m[0].length; i++) flags[i]! |= F_REF;
     if (outer.indexOf('](note:') !== -1) for (const m of outer.matchAll(NOTE_LINK_RE)) for (let i = m.index; i < m.index + m[0].length; i++) flags[i]! |= F_RAW;
   }
+  if (!rec) return textNodes(s, flags, linkOf, hrefs);
 
+  // BEUK:supsubs — the pairs as marks where the words then write back exactly; a suspect kept as typed at a time until
+  // they do (decidePairs). Where they never do, the reason is no pair's (the block check keeps the block as source).
+  // BEUK:tracking — a span is a suspect too, after the pairs' ties and before the rest, the last first: the editor writes
+  // a span outside every mark but a link, so one the writer typed inside italic ("*{trk:wide|x}*"), around a link's
+  // whole words, or touching another of its step (one mark over both) is kept as typed when the words do not come back
+  const { ties, rest } = pairs.length ? decidePairs(flags, linkOf, hrefs, rec.spans, pairs, escapes) : { ties: [], rest: [] };
+  const suspects: { ok: boolean }[] = [...ties, ...[...tracks].sort((x, y) => y.o0 - x.o0), ...rest];
+  let out = textNodes(s, applyPairs(s, masked, flags, pairs, escapes, tracks), linkOf, hrefs);
+  for (const p of suspects) {
+    if (inlineText(S.node('paragraph', null, out)) === s) break;
+    p.ok = false;
+    out = textNodes(s, applyPairs(s, masked, flags, pairs, escapes, tracks), linkOf, hrefs);
+  }
+  return out;
+}
+
+/** The text nodes `flags` describe: each run of characters with one set of flags (and one link), skipped ones left out. */
+function textNodes(s: string, flags: Flags, linkOf: Int32Array | null, hrefs: readonly string[]): Node[] {
+  const n = s.length;
   const out: Node[] = [];
   let i = 0;
   while (i < n) {
@@ -285,11 +590,79 @@ function inlineNodes(s: string, joinLines: boolean): Node[] {
 /* ---- writing back ---- */
 
 const DELIM_RANK: Record<string, number> = Object.fromEntries(DELIMITED_MARKS.map((m, i) => [m, i]));
-const openOf = (m: Mark): string => (m.type.name === 'link' ? '[' : m.type.name === 'em' ? '*' : '**');
-const closeOf = (m: Mark): string => (m.type.name === 'link' ? '](' + String(m.attrs.href) + ')' : m.type.name === 'em' ? '*' : '**');
+/** What a delimited mark writes before its words, and after them. ONE pair of functions, shared by inlineText,
+ *  positions.ts and the find (studio/src/findreplace/match.ts), so the text and the offsets can never disagree. */
+export const openOf = (m: Mark): string => {
+  const k = m.type.name;
+  return k === 'link' ? '[' : k === 'tracking' ? '{trk:' + String(m.attrs.step) + '|' : k === 'em' ? '*' : k === 'strong' ? '**' : '<' + k + '>';
+};
+export const closeOf = (m: Mark): string => {
+  const k = m.type.name;
+  return k === 'link' ? '](' + String(m.attrs.href) + ')' : k === 'tracking' ? '}' : k === 'em' ? '*' : k === 'strong' ? '**' : '</' + k + '>';
+};
+/** BEUK:supsubs — the indices of a text node's characters the writer escapes: the "<" of each of the six tags in its
+ *  text, unless the node is rawInline (source kept as typed, written as it stands). ONE function, shared by textOut,
+ *  positions.ts and the find (studio/src/findreplace/match.ts), so the backslashes and the offsets never disagree. */
+/*  I1 (review fix pass, 2026-12-11): and each backslash of a run right before a form (written doubled: two backslashes
+ *  are one), and, when what is written right after the node (`after`: the delimiters, then the next node's text)
+ *  begins with a form, each backslash of the node's trailing run, so the writer's own backslash never becomes the
+ *  escape of the span or the mark that follows it. */
+export function escapedAt(kid: Node, after = ''): number[] {
+  const t = kid.text ?? '';
+  if (kid.marks.some((m) => m.type.name === 'rawInline')) return [];
+  const out: number[] = [];
+  if (t.indexOf('<') !== -1 || t.indexOf('{trk:') !== -1) for (const m of t.matchAll(RUN_FORM_RE)) for (let i = 0; i <= m[1]!.length; i++) out.push(m.index + i); // BEUK:tracking: and the "{" of "{trk:"
+  if (after && t.endsWith('\\') && FORM_AHEAD_RE.test(after)) for (let i = t.length - runBefore(t, t.length); i < t.length; i++) out.push(i);
+  return out;
+}
+/** A text node's characters as written: the escape's backslash before each character escapedAt names, so a tag that is
+ *  the writer's words reads back as words, and a backslash of the writer's as a backslash. */
+export function textOut(kid: Node, after = ''): string {
+  return kid.marks.some((m) => m.type.name === 'rawInline') ? (kid.text ?? '') : escapeTags(kid.text ?? '', after);
+}
+/** The writer's characters `t` as written outside rawInline: before each of the six tags and "{trk:", the backslashes
+ *  right before it doubled and the escape's own; `after` as for escapedAt. */
+export function escapeTags(t: string, after = ''): string {
+  let w = t.indexOf('<') === -1 && t.indexOf('{trk:') === -1 ? t : t.replace(RUN_FORM_RE, (_m, b: string, f: string) => b + b + '\\' + f);
+  if (after && t.endsWith('\\') && FORM_AHEAD_RE.test(after)) w += '\\'.repeat(runBefore(t, t.length));
+  return w;
+}
+/** What inlineText writes for a textblock's children `kids`: before child j its closes (close[j]) and opens (open[j]);
+ *  its text as written (out[j]) with the indices escapedAt names (esc[j]); after the last child the closes (tail). ONE
+ *  function, shared by inlineText, positions.ts and the find (studio/src/findreplace/match.ts). */
+export type InlinePlan = { close: string[]; open: string[]; out: string[]; esc: number[][]; tail: string };
+export function inlinePlan(kids: readonly Node[]): InlinePlan {
+  const close: string[] = [], open: string[] = [];
+  const stack: Mark[] = [];
+  for (let j = 0; j < kids.length; j++) {
+    const ms = kids[j]!.marks.filter((m) => m.type.name in DELIM_RANK);
+    let k = 0;
+    while (k < stack.length && stack[k]!.isInSet(ms)) k++;
+    let c = '';
+    for (let t = stack.length - 1; t >= k; t--) c += closeOf(stack[t]!);
+    stack.length = k;
+    let o = '';
+    for (const m of openingOrder(kids, j, ms.filter((m) => !m.isInSet(stack)))) { o += openOf(m); stack.push(m); }
+    close.push(c); open.push(o);
+  }
+  let tail = '';
+  for (let t = stack.length - 1; t >= 0; t--) tail += closeOf(stack[t]!);
+  // right to left: what follows each child as written, as far as a backslash run before a form needs it
+  const out: string[] = new Array<string>(kids.length), esc: number[][] = new Array<number[]>(kids.length);
+  let ahead = tail;
+  for (let j = kids.length - 1; j >= 0; j--) {
+    const kid = kids[j]!;
+    out[j] = kid.isText ? textOut(kid, ahead) : '';
+    esc[j] = kid.isText ? escapedAt(kid, ahead) : [];
+    const here = close[j]! + open[j]! + out[j]!;
+    ahead = /^\\*$/.test(here) ? here + ahead : here;
+  }
+  return { close, open, out, esc, tail };
+}
 
 /** The order in which the delimited marks `open` (all opening at child j of `kids`) are written: the mark that runs
- *  longest opens first (it encloses the others); on a tie, link, then em, then strong. ONE function, shared by inlineText
+ *  longest opens first (it encloses the others); on a tie, link, then em, then strong, then s, sup, sub
+ *  (DELIMITED_MARKS; BEUK:supsubs: a pair written the other way round is kept as typed, see supsubs). ONE function, shared by inlineText
  *  and positions.ts, so the text and the offsets can never disagree. Returns a new array. */
 export function openingOrder(kids: readonly Node[], j: number, open: readonly Mark[]): Mark[] {
   const out = [...open];
@@ -301,25 +674,15 @@ export function openingOrder(kids: readonly Node[], j: number, open: readonly Ma
   return out;
 }
 
-/** A textblock's inline content as source: text verbatim, em/strong/link delimiters written where their marks open and close. */
+/** A textblock's inline content as source: text verbatim (BEUK:supsubs: a tag in plain text escaped, textOut), the
+ *  delimited marks' delimiters written where their marks open and close. */
 export function inlineText(node: Node): string {
   const kids: Node[] = [];
   node.forEach((k) => { kids.push(k); });
+  const plan = inlinePlan(kids);
   let out = '';
-  const stack: Mark[] = [];
-  for (let j = 0; j < kids.length; j++) {
-    const kid = kids[j]!;
-    const ms = kid.marks.filter((m) => m.type.name in DELIM_RANK);
-    let k = 0;
-    while (k < stack.length && stack[k]!.isInSet(ms)) k++;
-    for (let t = stack.length - 1; t >= k; t--) out += closeOf(stack[t]!);
-    stack.length = k;
-    const open = openingOrder(kids, j, ms.filter((m) => !m.isInSet(stack)));
-    for (const m of open) { out += openOf(m); stack.push(m); }
-    out += kid.isText ? kid.text! : '';
-  }
-  for (let t = stack.length - 1; t >= 0; t--) out += closeOf(stack[t]!);
-  return out;
+  for (let j = 0; j < kids.length; j++) out += plan.close[j]! + plan.open[j]! + plan.out[j]!;
+  return out + plan.tail;
 }
 
 /** One block's source, without its pre/post. */

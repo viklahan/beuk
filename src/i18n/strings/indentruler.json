@@ -1,0 +1,241 @@
+{
+  "feature": "indentruler",
+  "strings": {
+    "en": {
+      "type.indentCustom": "Custom: {v}",
+      "indentRuler.label": "First-line indent ruler",
+      "indentRuler.marker": "First-line indent: {v}",
+      "indentRuler.hint": "Drag, or use the arrow keys: every paragraph in the book follows.",
+      "indentRuler.blockNote": "This book spaces its paragraphs instead of indenting them. To indent them, choose “{indent}” in {tab} → {section}."
+    },
+    "es": {
+      "type.indentCustom": "Personalizada: {v}",
+      "indentRuler.label": "Regla de sangría de primera línea",
+      "indentRuler.marker": "Sangría de primera línea: {v}",
+      "indentRuler.hint": "Arrastra o usa las teclas de flecha: todos los párrafos del libro la siguen.",
+      "indentRuler.blockNote": "Este libro separa sus párrafos con espacio en lugar de sangrarlos. Para sangrarlos, elige «{indent}» en {tab} → {section}."
+    },
+    "fr": {
+      "type.indentCustom": "Personnalisé : {v}",
+      "indentRuler.label": "Règle du renfoncement de première ligne",
+      "indentRuler.marker": "Renfoncement de première ligne : {v}",
+      "indentRuler.hint": "Faites glisser, ou utilisez les flèches du clavier : tous les paragraphes du livre suivent.",
+      "indentRuler.blockNote": "Ce livre espace ses paragraphes au lieu de les renfoncer. Pour les renfoncer, choisissez « {indent} » dans {tab} → {section}."
+    },
+    "de": {
+      "type.indentCustom": "Benutzerdefiniert: {v}",
+      "indentRuler.label": "Lineal für den Erstzeileneinzug",
+      "indentRuler.marker": "Erstzeileneinzug: {v}",
+      "indentRuler.hint": "Ziehen Sie, oder nutzen Sie die Pfeiltasten: Jeder Absatz im Buch folgt.",
+      "indentRuler.blockNote": "Dieses Buch trennt seine Absätze durch Abstand statt durch Einzug. Um sie einzurücken, wählen Sie „{indent}“ unter {tab} → {section}."
+    },
+    "it": {
+      "type.indentCustom": "Personalizzato: {v}",
+      "indentRuler.label": "Righello del rientro della prima riga",
+      "indentRuler.marker": "Rientro della prima riga: {v}",
+      "indentRuler.hint": "Trascina o usa i tasti freccia: tutti i paragrafi del libro lo seguono.",
+      "indentRuler.blockNote": "Questo libro separa i paragrafi con uno spazio invece di rientrarli. Per rientrarli, scegli «{indent}» in {tab} → {section}."
+    },
+    "pt": {
+      "type.indentCustom": "Personalizado: {v}",
+      "indentRuler.label": "Régua do avanço da primeira linha",
+      "indentRuler.marker": "Avanço da primeira linha: {v}",
+      "indentRuler.hint": "Arraste ou use as teclas de seta: todos os parágrafos do livro acompanham.",
+      "indentRuler.blockNote": "Este livro separa os parágrafos com espaço em vez de os avançar. Para os avançar, escolha «{indent}» em {tab} → {section}."
+    },
+    "nl": {
+      "type.indentCustom": "Aangepast: {v}",
+      "indentRuler.label": "Liniaal voor de inspringing van de eerste regel",
+      "indentRuler.marker": "Inspringing eerste regel: {v}",
+      "indentRuler.hint": "Sleep, of gebruik de pijltjestoetsen: elke alinea in het boek volgt.",
+      "indentRuler.blockNote": "Dit boek scheidt zijn alinea’s met witruimte in plaats van ze te laten inspringen. Kies „{indent}” in {tab} → {section} om ze te laten inspringen."
+    },
+    "pl": {
+      "type.indentCustom": "Własne: {v}",
+      "indentRuler.label": "Linijka wcięcia pierwszego wiersza",
+      "indentRuler.marker": "Wcięcie pierwszego wiersza: {v}",
+      "indentRuler.hint": "Przeciągnij albo użyj strzałek: każdy akapit w książce się dostosuje.",
+      "indentRuler.blockNote": "Ta książka oddziela akapity odstępem zamiast wcięcia. Aby je wciąć, wybierz „{indent}” w {tab} → {section}."
+    },
+    "ru": {
+      "type.indentCustom": "Свой: {v}",
+      "indentRuler.label": "Линейка красной строки",
+      "indentRuler.marker": "Красная строка: {v}",
+      "indentRuler.hint": "Перетащите или используйте клавиши со стрелками — все абзацы книги последуют за ним.",
+      "indentRuler.blockNote": "В этой книге абзацы разделены интервалом, а не красной строкой. Чтобы сделать отступ, выберите «{indent}» в разделе {tab} → {section}."
+    },
+    "tr": {
+      "type.indentCustom": "Özel: {v}",
+      "indentRuler.label": "İlk satır girintisi cetveli",
+      "indentRuler.marker": "İlk satır girintisi: {v}",
+      "indentRuler.hint": "Sürükleyin ya da ok tuşlarını kullanın: kitaptaki her paragraf buna uyar.",
+      "indentRuler.blockNote": "Bu kitap paragraflarını girinti yerine boşlukla ayırıyor. Girinti için {tab} → {section} bölümünde “{indent}” seçeneğini seçin."
+    },
+    "ar": {
+      "type.indentCustom": "مخصّص: {v}",
+      "indentRuler.label": "مسطرة المسافة البادئة للسطر الأول",
+      "indentRuler.marker": "المسافة البادئة للسطر الأول: {v}",
+      "indentRuler.hint": "اسحب أو استخدم مفاتيح الأسهم: تتبعه كل فقرات الكتاب.",
+      "indentRuler.blockNote": "يفصل هذا الكتاب فقراته بمسافات بدلًا من المسافة البادئة. لإضافة مسافة بادئة، اختر «{indent}» في {tab} ← {section}."
+    },
+    "hi": {
+      "type.indentCustom": "अपने हिसाब से: {v}",
+      "indentRuler.label": "पहली लाइन के इंडेंट का रूलर",
+      "indentRuler.marker": "पहली लाइन का इंडेंट: {v}",
+      "indentRuler.hint": "खींचें, या तीर वाली कुंजियाँ इस्तेमाल करें: किताब का हर पैराग्राफ़ इसके साथ बदलता है।",
+      "indentRuler.blockNote": "यह किताब अपने पैराग्राफ़ों को इंडेंट करने की बजाय उनके बीच जगह छोड़ती है। इंडेंट करने के लिए {tab} → {section} में “{indent}” चुनें।"
+    },
+    "mr": {
+      "type.indentCustom": "स्वतःचे: {v}",
+      "indentRuler.label": "पहिल्या ओळीच्या समासाची पट्टी",
+      "indentRuler.marker": "पहिल्या ओळीचा समास: {v}",
+      "indentRuler.hint": "ओढा, किंवा बाणांच्या कळा वापरा: पुस्तकातील प्रत्येक परिच्छेद त्याप्रमाणे बदलतो.",
+      "indentRuler.blockNote": "हे पुस्तक परिच्छेदांना समास देण्याऐवजी त्यांच्यामध्ये मोकळी जागा ठेवते. समास देण्यासाठी {tab} → {section} मध्ये “{indent}” निवडा."
+    },
+    "ja": {
+      "type.indentCustom": "カスタム: {v}",
+      "indentRuler.label": "初行インデントのルーラー",
+      "indentRuler.marker": "初行インデント: {v}",
+      "indentRuler.hint": "ドラッグするか矢印キーを使います。本のすべての段落がこれに従います。",
+      "indentRuler.blockNote": "この本は段落をインデントではなく間隔で区切っています。インデントするには、{tab} → {section} で「{indent}」を選びます。"
+    },
+    "zh-Hans": {
+      "type.indentCustom": "自定义：{v}",
+      "indentRuler.label": "首行缩进标尺",
+      "indentRuler.marker": "首行缩进：{v}",
+      "indentRuler.hint": "拖动或使用方向键：书中每个段落都会随之改变。",
+      "indentRuler.blockNote": "本书用段间间距分隔段落，而不是首行缩进。要缩进，请在 {tab} → {section} 中选择“{indent}”。"
+    }
+  },
+  "html": {
+    "const": "INDENTRULER_STRINGS",
+    "frame": {
+      "before": [
+        "      /* ==== BEUK:indentruler ==== — the indent ruler above the writing page (studio/src/editor/IndentRuler.tsx): the",
+        "         ruler's name, its first-line marker's name (with the value), its hint, the note it shows for a book whose",
+        "         paragraphs are spaced, and the Style tab's Indent Depth when the book's value is none of its four choices",
+        "         (type.indentCustom, syncIndentDepthSelect). English and the 12 packs beside it here; Hindi and Marathi in",
+        "         BEUK:ui-hi-mr. All 14 beside English are UNSIGNED drafts for V's sign-off: docs/strings-pending-signoff.md,",
+        "         section \"The indent ruler\". */",
+        "      const INDENTRULER_STRINGS = "
+      ],
+      "after": [
+        ";",
+        "      Object.keys(INDENTRULER_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], INDENTRULER_STRINGS[code]); });",
+        "      /* ==== /BEUK:indentruler ==== */"
+      ]
+    },
+    "object": {
+      "indent": "\n        ",
+      "lines": [
+        ["en"],
+        ["es"],
+        ["fr"],
+        ["de"],
+        ["it"],
+        ["pt"],
+        ["nl"],
+        ["pl"],
+        ["ru"],
+        ["tr"],
+        ["ar"],
+        ["ja"],
+        ["zh-Hans"]
+      ],
+      "child": {
+        "en": {
+          "inline": true,
+          "lines": [
+            ["type.indentCustom", "indentRuler.label", "indentRuler.marker", "indentRuler.hint", "indentRuler.blockNote"]
+          ],
+          "tail": " "
+        },
+        "es": {
+          "inline": true,
+          "lines": [
+            ["type.indentCustom", "indentRuler.label", "indentRuler.marker", "indentRuler.hint", "indentRuler.blockNote"]
+          ],
+          "tail": " "
+        },
+        "fr": {
+          "inline": true,
+          "lines": [
+            ["type.indentCustom", "indentRuler.label", "indentRuler.marker", "indentRuler.hint", "indentRuler.blockNote"]
+          ],
+          "tail": " "
+        },
+        "de": {
+          "inline": true,
+          "lines": [
+            ["type.indentCustom", "indentRuler.label", "indentRuler.marker", "indentRuler.hint", "indentRuler.blockNote"]
+          ],
+          "tail": " "
+        },
+        "it": {
+          "inline": true,
+          "lines": [
+            ["type.indentCustom", "indentRuler.label", "indentRuler.marker", "indentRuler.hint", "indentRuler.blockNote"]
+          ],
+          "tail": " "
+        },
+        "pt": {
+          "inline": true,
+          "lines": [
+            ["type.indentCustom", "indentRuler.label", "indentRuler.marker", "indentRuler.hint", "indentRuler.blockNote"]
+          ],
+          "tail": " "
+        },
+        "nl": {
+          "inline": true,
+          "lines": [
+            ["type.indentCustom", "indentRuler.label", "indentRuler.marker", "indentRuler.hint", "indentRuler.blockNote"]
+          ],
+          "tail": " "
+        },
+        "pl": {
+          "inline": true,
+          "lines": [
+            ["type.indentCustom", "indentRuler.label", "indentRuler.marker", "indentRuler.hint", "indentRuler.blockNote"]
+          ],
+          "tail": " "
+        },
+        "ru": {
+          "inline": true,
+          "lines": [
+            ["type.indentCustom", "indentRuler.label", "indentRuler.marker", "indentRuler.hint", "indentRuler.blockNote"]
+          ],
+          "tail": " "
+        },
+        "tr": {
+          "inline": true,
+          "lines": [
+            ["type.indentCustom", "indentRuler.label", "indentRuler.marker", "indentRuler.hint", "indentRuler.blockNote"]
+          ],
+          "tail": " "
+        },
+        "ar": {
+          "inline": true,
+          "lines": [
+            ["type.indentCustom", "indentRuler.label", "indentRuler.marker", "indentRuler.hint", "indentRuler.blockNote"]
+          ],
+          "tail": " "
+        },
+        "ja": {
+          "inline": true,
+          "lines": [
+            ["type.indentCustom", "indentRuler.label", "indentRuler.marker", "indentRuler.hint", "indentRuler.blockNote"]
+          ],
+          "tail": " "
+        },
+        "zh-Hans": {
+          "inline": true,
+          "lines": [
+            ["type.indentCustom", "indentRuler.label", "indentRuler.marker", "indentRuler.hint", "indentRuler.blockNote"]
+          ],
+          "tail": " "
+        }
+      },
+      "tail": "\n      "
+    }
+  }
+}

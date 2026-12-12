@@ -1,0 +1,80 @@
+{
+  "feature": "toclinks",
+  "strings": {
+    "en": {
+      "exp.tocLinksTitle": "Clickable contents (for a PDF read on screen)",
+      "exp.tocLinksDesc": "The Contents page's entries link to their chapters when you save the interior as a PDF yourself. The print-ready PDF for the printer never carries them.",
+      "exp.tocLinksAria": "Toggle clickable contents"
+    },
+    "es": {
+      "exp.tocLinksTitle": "Índice con enlaces (para un PDF que se lee en pantalla)",
+      "exp.tocLinksDesc": "Las entradas del índice enlazan con sus capítulos cuando usted mismo guarda el interior como PDF. El PDF listo para imprenta nunca las lleva.",
+      "exp.tocLinksAria": "Activar o desactivar el índice con enlaces"
+    },
+    "fr": {
+      "exp.tocLinksTitle": "Table des matières cliquable (pour un PDF lu à l'écran)",
+      "exp.tocLinksDesc": "Les entrées de la table des matières renvoient à leurs chapitres lorsque vous enregistrez vous-même l'intérieur en PDF. Le PDF prêt pour l'imprimeur n'en contient jamais.",
+      "exp.tocLinksAria": "Activer ou désactiver la table des matières cliquable"
+    },
+    "de": {
+      "exp.tocLinksTitle": "Klickbares Inhaltsverzeichnis (für ein PDF zum Lesen am Bildschirm)",
+      "exp.tocLinksDesc": "Die Einträge des Inhaltsverzeichnisses verlinken auf ihre Kapitel, wenn Sie den Innenteil selbst als PDF speichern. Das druckfertige PDF für die Druckerei enthält sie nie.",
+      "exp.tocLinksAria": "Klickbares Inhaltsverzeichnis ein- oder ausschalten"
+    },
+    "it": {
+      "exp.tocLinksTitle": "Indice cliccabile (per un PDF letto a schermo)",
+      "exp.tocLinksDesc": "Le voci dell'indice rimandano ai loro capitoli quando salva lei stesso l'interno come PDF. Il PDF pronto per la stampa non le contiene mai.",
+      "exp.tocLinksAria": "Attiva o disattiva l'indice cliccabile"
+    },
+    "pt": {
+      "exp.tocLinksTitle": "Índice clicável (para um PDF lido no ecrã)",
+      "exp.tocLinksDesc": "As entradas do índice ligam aos respetivos capítulos quando guarda o miolo como PDF. O PDF pronto para impressão nunca as inclui.",
+      "exp.tocLinksAria": "Ativar ou desativar o índice clicável"
+    },
+    "nl": {
+      "exp.tocLinksTitle": "Klikbare inhoudsopgave (voor een pdf die op het scherm wordt gelezen)",
+      "exp.tocLinksDesc": "De regels van de inhoudsopgave linken naar hun hoofdstukken wanneer u het binnenwerk zelf als pdf bewaart. De drukklare pdf voor de drukker bevat ze nooit.",
+      "exp.tocLinksAria": "Klikbare inhoudsopgave aan- of uitzetten"
+    },
+    "pl": {
+      "exp.tocLinksTitle": "Klikalny spis treści (dla PDF-a czytanego na ekranie)",
+      "exp.tocLinksDesc": "Pozycje spisu treści prowadzą do swoich rozdziałów, gdy samodzielnie zapiszesz wnętrze książki jako PDF. PDF gotowy do druku nigdy ich nie zawiera.",
+      "exp.tocLinksAria": "Włącz lub wyłącz klikalny spis treści"
+    },
+    "ru": {
+      "exp.tocLinksTitle": "Оглавление со ссылками (для PDF, который читают на экране)",
+      "exp.tocLinksDesc": "Пункты оглавления ведут к своим главам, когда вы сами сохраняете внутренний блок в PDF. В PDF для типографии их никогда нет.",
+      "exp.tocLinksAria": "Включить или выключить оглавление со ссылками"
+    },
+    "tr": {
+      "exp.tocLinksTitle": "Tıklanabilir içindekiler (ekranda okunan bir PDF için)",
+      "exp.tocLinksDesc": "İç sayfaları kendiniz PDF olarak kaydettiğinizde içindekiler girişleri bölümlerine bağlanır. Matbaa için baskıya hazır PDF bunları hiçbir zaman içermez.",
+      "exp.tocLinksAria": "Tıklanabilir içindekileri aç veya kapat"
+    },
+    "ar": {
+      "exp.tocLinksTitle": "فهرس محتويات قابل للنقر (لملف PDF يُقرأ على الشاشة)",
+      "exp.tocLinksDesc": "ترتبط مداخل فهرس المحتويات بفصولها عندما تحفظ متن الكتاب بنفسك بصيغة PDF. ملف PDF الجاهز للطباعة لا يحملها أبدًا.",
+      "exp.tocLinksAria": "تشغيل فهرس المحتويات القابل للنقر أو إيقافه"
+    },
+    "hi": {
+      "exp.tocLinksTitle": "क्लिक करने योग्य विषय-सूची (स्क्रीन पर पढ़े जाने वाले PDF के लिए)",
+      "exp.tocLinksDesc": "जब आप अंदर के पन्ने खुद PDF के रूप में सहेजते हैं, तो विषय-सूची की प्रविष्टियाँ अपने अध्यायों से जुड़ जाती हैं। प्रेस के लिए छपाई-तैयार PDF में ये कभी नहीं होतीं।",
+      "exp.tocLinksAria": "क्लिक करने योग्य विषय-सूची चालू या बंद करें"
+    },
+    "mr": {
+      "exp.tocLinksTitle": "क्लिक करता येणारी अनुक्रमणिका (स्क्रीनवर वाचल्या जाणाऱ्या PDF साठी)",
+      "exp.tocLinksDesc": "आतील पाने तुम्ही स्वतः PDF म्हणून जतन करता तेव्हा अनुक्रमणिकेतील नोंदी त्यांच्या प्रकरणांशी जोडल्या जातात. छपाईसाठी तयार PDF मध्ये त्या कधीच नसतात.",
+      "exp.tocLinksAria": "क्लिक करता येणारी अनुक्रमणिका चालू किंवा बंद करा"
+    },
+    "ja": {
+      "exp.tocLinksTitle": "クリックできる目次（画面で読む PDF 用）",
+      "exp.tocLinksDesc": "本文をご自分で PDF として保存すると、目次の各項目がその章にリンクします。印刷所に渡す印刷用 PDF には含まれません。",
+      "exp.tocLinksAria": "クリックできる目次のオン／オフ"
+    },
+    "zh-Hans": {
+      "exp.tocLinksTitle": "可点击的目录（用于屏幕阅读的 PDF）",
+      "exp.tocLinksDesc": "当你自行将内页另存为 PDF 时，目录中的各条目会链接到对应章节。交给印刷厂的可印刷 PDF 中永远不会包含这些链接。",
+      "exp.tocLinksAria": "开启或关闭可点击的目录"
+    }
+  }
+}

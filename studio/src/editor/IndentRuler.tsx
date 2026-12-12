@@ -4,7 +4,7 @@ import type * as Y from 'yjs';
 import { escKey } from '@book/editor/index.js';
 import { useMeta, useSpine } from '../book/hooks';
 import { arrivingRefusal } from '../book/notArrived';
-import { useToast } from '../shell/Toasts';
+import { TOAST_ACTION_MS, useDismissToasts, useToast } from '../shell/Toasts';
 import { useLocale } from '../i18n/LocaleProvider';
 import { styleSettle } from '../style/session';
 import { bookIndent, depthLabel, emDepth, emOf, RULER_MAX_EM, RULER_STEP_EM, setBookIndent, snapEm, stepEm, type Measure } from './indent';
@@ -40,6 +40,12 @@ type Props = {
   shown: boolean;
 };
 
+/** The ruler's change toast: one at a time (a later move replaces it), up as long as other Undo toasts. */
+const RULER_TOAST = 'indentruler';
+const RULER_TOAST_MS = TOAST_ACTION_MS;
+/** A value set apart from the text around it (Unicode first-strong isolate), so bidi reordering can't split it. */
+export const isolate = (s: string): string => '\u2068' + s + '\u2069';
+
 const FALLBACK: Measure & { start: number; end: number } = { font: 19, root: 16, column: 0, start: 0, end: 0 };
 const px = (v: string | null | undefined, d: number) => {
   const n = parseFloat(v ?? '');
@@ -49,6 +55,7 @@ const px = (v: string | null | undefined, d: number) => {
 export function IndentRuler({ page, editor, dir, section, shown }: Props) {
   const { t } = useLocale();
   const toast = useToast();
+  const dismiss = useDismissToasts();
   const spine = useSpine();
   const theme = useMeta('theme');
   const { mode, depth } = bookIndent(theme);
@@ -108,6 +115,38 @@ export function IndentRuler({ page, editor, dir, section, shown }: Props) {
   const label = depthLabel(now);
   const noteId = useId();
 
+  // V 2026-12-02 (invitee feedback: "a way to go back in case the paragraphs are accidentally moved"; V confirmed
+  // Ctrl+Z does not take a ruler move back, as the editor's undo holds the chapter's text, not the book's style): every
+  // move the ruler writes says what it did, book-wide, with an Undo. A run of moves (key presses, drags while the toast
+  // is up) is one change from where the run began, so one Undo takes the whole run back.
+  const run = useRef<{ from: string; at: number } | null>(null);
+  const said = (from: string, to: string) => {
+    dismiss(RULER_TOAST);
+    if (from === to) {
+      run.current = null; // back where the run began: nothing to undo
+      return;
+    }
+    // each depth isolated (FSI … PDI): in a right-to-left language "1.5 em" otherwise splits around the arrow
+    toast(t('rulerUndo.changed', { from: isolate(depthLabel(from)), to: isolate(depthLabel(to)) }), 'Undo2', {
+      label: t('chop.undo'),
+      tag: RULER_TOAST,
+      ms: RULER_TOAST_MS,
+      onClick: () => {
+        run.current = null;
+        setLive(from);
+        void setBookIndent(from).then((ok) => {
+          if (ok) {
+            toast(t('chop.undone'), 'Undo2');
+            return;
+          }
+          setLive(null);
+          const why = arrivingRefusal(spine, t);
+          if (why) toast(why, 'Info');
+        });
+      },
+    });
+  };
+
   const commit = (d: string, paused = false) => {
     if (d === depth) {
       setLive(null);
@@ -115,7 +154,13 @@ export function IndentRuler({ page, editor, dir, section, shown }: Props) {
     }
     setLive(d);
     void setBookIndent(d, paused).then((ok) => {
-      if (ok) return;
+      if (ok) {
+        const at = Date.now();
+        if (!run.current || at - run.current.at > RULER_TOAST_MS) run.current = { from: depth, at };
+        else run.current.at = at;
+        said(run.current.from, d);
+        return;
+      }
       setLive(null);
       // refused: said, not a silent snap back. The Style session waits while a chapter's text is on its way from
       // another tab (the whole book is 1.0's state); the reason is the one every multi-chapter action gives

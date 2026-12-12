@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { createHash } from 'node:crypto';
+import { stripTocLinks } from './toc-links-strip';
 import { beforeAll, describe, expect, it } from 'vitest';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
@@ -52,7 +53,7 @@ async function views(fit: string | undefined) {
     epubCss: String(css?.content ?? ''),
     zen: String(a.plateHtml(ch, false, true, true)),
     page: String(a.plateHtml(ch, true, false, true)),
-    standalone: String(a.buildStandaloneHtml()),
+    standalone: stripTocLinks(String(a.buildStandaloneHtml())), // BEUK:toclinks: main's bytes, the Contents links taken out
   };
 }
 /** The same book with a picture of its own in the library ('bdpic'); with `bd`, it is the chapter's stored backdrop (Whisper).
@@ -68,7 +69,7 @@ function backdropViews(fit: string, bd: boolean) {
     ch,
     chapter: String(chapter?.content ?? ''),
     shipped: files.some((f) => f.path.endsWith('-bdpic.png')),
-    standalone: String(a.buildStandaloneHtml()),
+    standalone: stripTocLinks(String(a.buildStandaloneHtml())), // BEUK:toclinks: main's bytes, the Contents links taken out
   };
 }
 /* The values: re-recorded on 4754d609 after feat/indic-script-fonts' font-stack change (the stack names the eight Indic Noto Serif faces, the book's own script's face first). The difference was proved to be the stack text only: a copy of this test that hashed each output after rewriting every run of the ten script-face names (any order, any quoting) back to main's 'Noto Serif Devanagari', 'Amiri' matched every value recorded before, 10/10 (64 runs rewritten), with no script-face name left outside a rewritten run. epubCss and standalone moved; epubPlate, zen and page did not.
@@ -78,9 +79,17 @@ function backdropViews(fit: string, bd: boolean) {
    D; } }" (BEUK:dropcapfloat). Proved to be that line only: a copy of this test that hashed each output after putting that
    line back (right after the ".dropcap { float: left; … }" line) matched every value recorded before, 10/10; the line went
    back exactly once in each epubCss and standalone output (4 in all) and in none of epubPlate, zen and page. */
+/* Re-recorded on fix/dropcap-round (V 2026-12-02: a 3-line drop cap is 2.76em, not 2.7600000000000002em): epubCss and
+   standalone moved (they carry the book stylesheet); epubPlate, zen and page did not. Proved to be that value only: a
+   copy of this test that put 2.7600000000000002em back before hashing matched the previous fingerprints exactly. */
+/* Re-recorded on feat/sup-sub-strike-show (BEUK:supsubs, V 2026-12-09), which adds two book-CSS lines,
+   "sup.wmark, sub.wmark { font-size: 0.72em; line-height: 0; }" and "s { text-decoration: line-through; }": epubCss and
+   standalone moved; epubPlate, zen and page did not. Proved to be those lines only: with the two lines taken out of
+   src/book/css/bookCss.ts on the branch's final code, this test passed against the previous fingerprints, as did every
+   other stylesheet recording (book-css, fine-tune, across-print, the EPUB and page goldens, the server's). */
 const FINGERPRINT: Record<string, Record<string, string>> = {
-  fill: { epubPlate: '6722ec85487d1e26', epubCss: '3eb2a2fce11db04b', zen: '3a61d99e8371bcf5', page: 'c662d11c5312fa58', standalone: 'c3b404df24ceee59' },
-  whole: { epubPlate: '4f62f83b001296c3', epubCss: '783dfbb89db54d45', zen: '3a61d99e8371bcf5', page: '1c2f363d3ea87c77', standalone: '9b8f9f58a8543a97' },
+  fill: { epubPlate: '6722ec85487d1e26', epubCss: 'b36f238319fda1ee', zen: '3a61d99e8371bcf5', page: 'c662d11c5312fa58', standalone: 'bbe7f479b23f23cd' },
+  whole: { epubPlate: '4f62f83b001296c3', epubCss: '708c3d023247b565', zen: '3a61d99e8371bcf5', page: '1c2f363d3ea87c77', standalone: '19b9ef2d6bcf39eb' },
 };
 
 describe('Across both pages on e-readers and one-page views (Task 5)', () => {

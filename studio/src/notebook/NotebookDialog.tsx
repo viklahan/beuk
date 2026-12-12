@@ -8,6 +8,7 @@ import { Icon, type IconName } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
 import { addRead, bytesOf, docView, fmtDateIntl, namesIn, nbState, nowIso, readItems, readResearch, textOf, writeNotebook, writeNotes, type NbState } from './notebook';
 import { openCovenant } from '../covenant/CovenantDialog';
+import { insertSnippetAtCursor, snippetRefusalKey } from '../editor/snippets';
 
 /* 1.0's Notebook (client/index.html #modalNotebook, BEUK:notebook and
    BEUK:research: nbRenderList, nbRenderDetail, rsFilesHtml, rsViewHtml and
@@ -72,6 +73,7 @@ function NotebookBody({ onClose }: { onClose: () => void }) {
   const bibleVal = useMeta('bible');
   const [sel, setSel] = useState<string | null>(null);
   const [q, setQ] = useState('');
+  const [snippetsOnly, setSnippetsOnly] = useState(false);
   const [rsOpen, setRsOpen] = useState<string | null>(null);
   const [urlBad, setUrlBad] = useState(false);
   const [namesText, setNamesText] = useState<string | null>(null);
@@ -88,7 +90,8 @@ function NotebookBody({ onClose }: { onClose: () => void }) {
     };
   }, []);
 
-  const activeId = bk.active === null ? null : bk.rows.find((r) => r.index === bk.active)?.id ?? null;
+  const activeRow = bk.active === null ? null : bk.rows.find((r) => r.index === bk.active) ?? null;
+  const activeId = activeRow?.id ?? null;
   // 1.0's state, re-read whenever the notebook, the files, the Covenant or the sections change
   // the research files (up to 25 MB) are read again only when they change, not at every keystroke in a note
   const research = useMemo(
@@ -260,7 +263,7 @@ function NotebookBody({ onClose }: { onClose: () => void }) {
 
   /* ---- the list (1.0's nbRenderList) ---- */
   const item = (n: Note) => {
-    const meta = [n.folder || '', n.secs && n.secs.length ? tt('nb.pins', { n: a.fmtNum(n.secs.length) }) : '', n.files && n.files.length ? tt('rs.count', { n: a.fmtNum(n.files.length) }) : ''].filter(Boolean).join(' · ');
+    const meta = [n.snippet === true ? tt('sn.label') : '', n.folder || '', n.secs && n.secs.length ? tt('nb.pins', { n: a.fmtNum(n.secs.length) }) : '', n.files && n.files.length ? tt('rs.count', { n: a.fmtNum(n.files.length) }) : ''].filter(Boolean).join(' · ');
     return (
       <button
         type="button"
@@ -292,8 +295,9 @@ function NotebookBody({ onClose }: { onClose: () => void }) {
   const qq = q.trim().toLowerCase();
   if (!notes.length) list = <p className="nb-quiet">{tt('nb.empty')}</p>;
   else {
-    const shown = notes.filter((n) => !qq || (n.title + '\n' + n.body + '\n' + (n.folder || '') + '\n' + (n.url || '') + '\n' + (n.files || []).map((id) => (rsFile(id) || { name: '' }).name || '').join('\n')).toLowerCase().includes(qq));
-    if (!shown.length) list = <p className="nb-quiet">{tt('nb.noMatch', { q: q.trim() })}</p>;
+    const pool = snippetsOnly ? notes.filter((n) => n.snippet === true) : notes;
+    const shown = pool.filter((n) => !qq || (n.title + '\n' + n.body + '\n' + (n.folder || '') + '\n' + (n.url || '') + '\n' + (n.files || []).map((id) => (rsFile(id) || { name: '' }).name || '').join('\n')).toLowerCase().includes(qq));
+    if (!shown.length) list = <p className="nb-quiet">{snippetsOnly && !qq ? tt('sn.none') : tt('nb.noMatch', { q: q.trim() })}</p>;
     else {
       const hereName = secName(activeId);
       const pinned = hereName ? shown.filter((n) => (n.secs || []).includes(activeId!)) : [];
@@ -387,6 +391,44 @@ function NotebookBody({ onClose }: { onClose: () => void }) {
               <option value={f} key={f} />
             ))}
           </datalist>
+        </div>
+        <div className="nb-row nb-snippet-row">
+          <label className="nb-snippet-toggle" htmlFor="nbSnippet">
+            <input
+              id="nbSnippet"
+              type="checkbox"
+              checked={note.snippet === true}
+              onChange={(e) => {
+                const on = e.target.checked;
+                change(note.id, (m) => {
+                  if (on) m.snippet = true;
+                  else delete m.snippet;
+                });
+              }}
+            />
+            <span>{tt('sn.label')}</span>
+            <span className="nb-quiet">{tt('sn.switchHelp')}</span>
+          </label>
+          <button
+            type="button"
+            className="tb-btn"
+            id="nbInsertSnippet"
+            onClick={() => {
+              const res = insertSnippetAtCursor(note.body, {
+                sectionType: () => activeRow?.type,
+                autoTypes: a.AUTO_TYPES,
+              });
+              if (res.ok) {
+                onClose();
+                toast(tt('sn.inserted'), 'Check');
+              } else {
+                toast(tt(snippetRefusalKey(res.reason)), 'Info');
+              }
+            }}
+          >
+            <Icon name="ArrowRight" />
+            <span>{tt('sn.insert')}</span>
+          </button>
         </div>
         <div className="nb-row">
           <label className="field-lab" htmlFor="nbBody">
@@ -575,6 +617,14 @@ function NotebookBody({ onClose }: { onClose: () => void }) {
             <button className="tb-btn" id="btnNbNew" type="button" onClick={nbNew}>
               <Icon name="Plus" />
               <span>{tt('nb.new')}</span>
+            </button>
+          </div>
+          <div className="nb-filter-bar" role="group" aria-label={tt('sn.filterOnly')}>
+            <button type="button" className={'tb-btn' + (!snippetsOnly ? ' active' : '')} id="nbFilterAll" aria-pressed={!snippetsOnly} onClick={() => setSnippetsOnly(false)}>
+              {tt('sn.filterAll')}
+            </button>
+            <button type="button" className={'tb-btn' + (snippetsOnly ? ' active' : '')} id="nbFilterSnippets" aria-pressed={snippetsOnly} onClick={() => setSnippetsOnly(true)}>
+              {tt('sn.filterOnly')}
             </button>
           </div>
           <div id="nbList">{list}</div>

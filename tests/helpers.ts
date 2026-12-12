@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs';
 import type { Server } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { buildApp } from '../src/app.js';
+import { buildApp, type AppDeps } from '../src/app.js';
 import type { BillingProvider } from '../src/billing.js';
 import type { Config } from '../src/config.js';
 import { runMigrations, type Db, type QueryResult } from '../src/db.js';
@@ -249,10 +249,14 @@ export async function startTestServer(
     cspReport?: CspReportOptions;
     billing?: BillingProvider;
     helpSearchLimits?: HelpSearchLimits;
+    /** BEUK:booklook — off unless a test asks for it: a share's look is a real
+     *  background build on the EPUB queue that would outlive the test's server
+     *  and database (tests/share-look-routes.test.ts turns it on). */
+    shareLook?: AppDeps['shareLook'];
   },
 ): Promise<TestServer> {
   const config = testConfig(overrides);
-  const app = buildApp({ db, config, now, housekeeping, ...extra });
+  const app = buildApp({ db, config, now, housekeeping, shareLook: false, ...extra });
   const server: Server = await new Promise((resolve) => {
     const s = app.listen(0, () => resolve(s));
   });

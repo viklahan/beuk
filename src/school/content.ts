@@ -34,6 +34,15 @@ import { repoRoot } from '../warmth/pages.js';
  *      do: click "Export"; wait 1     what the recorder does in the studio
  *   ## Takeaway
  *   <one paragraph>                   shown as the pull quote, spoken last
+ *   ## Sources                        optional: where the lesson's facts come from
+ *   - [Page title](https://…)         one source per line, shown under the takeaway
+ *   <a closing line>                  optional, e.g. the date they were checked
+ *
+ * Sources are shown on the page and never spoken. A lesson about another
+ * service's rules (a store's) names the pages they come from, so a reader can
+ * check them again on the day; a step that happens outside the studio has no
+ * `do:` line, and a lesson none of whose steps does is Read only (the
+ * recorder skips it rather than film an idle studio).
  *
  * `do:` commands (parseShots below parses them; tools/school-media
  * performs them against the live studio): click "<visible text>",
@@ -70,6 +79,8 @@ export interface Lesson {
   lede: { html: string; text: string }[];
   steps: LessonStep[];
   takeaway: { html: string; text: string } | null;
+  /** `## Sources`: the pages the lesson's facts come from, and a closing line (e.g. when they were checked). Shown, never spoken. */
+  sources: { items: { html: string; text: string }[]; note: { html: string; text: string }[] } | null;
   /** The narration, in order: the lede, each step's `say:`, the takeaway. */
   script: { id: string; text: string }[];
   readMinutes: number;
@@ -228,7 +239,10 @@ export function parseLesson(source: string, file: string, course: string): Lesso
   const ledeLines: string[] = [];
   const takeLines: string[] = [];
   const steps: LessonStep[] = [];
-  let part: 'lede' | 'steps' | 'takeaway' = 'lede';
+  const sourceItems: string[] = [];
+  const sourceNote: string[] = [];
+  let sawSources = false;
+  let part: 'lede' | 'steps' | 'takeaway' | 'sources' = 'lede';
   let cur: { md: string; say: string; shots: ShotCommand[] } | null = null;
   const flush = () => {
     if (!cur) return;
@@ -243,12 +257,19 @@ export function parseLesson(source: string, file: string, course: string): Lesso
       const name = h[1].trim().toLowerCase();
       if (name === 'steps') part = 'steps';
       else if (name === 'takeaway') part = 'takeaway';
+      else if (name === 'sources') { part = 'sources'; sawSources = true; }
       else throw new Error(`${file}: unknown section "## ${h[1]}"`);
       continue;
     }
     if (part === 'lede') ledeLines.push(line);
     else if (part === 'takeaway') takeLines.push(line);
-    else {
+    else if (part === 'sources') {
+      const item = /^[-*]\s+(.+)$/.exec(line);
+      if (item) {
+        if (sourceNote.some((l) => l.trim())) throw new Error(`${file}: ## Sources lists its sources first, then the closing line`);
+        sourceItems.push(item[1].trim());
+      } else sourceNote.push(line);
+    } else {
       const item = /^\d+\.\s+(.+)$/.exec(line);
       const hint = /^\s+(say|do):\s*(.*)$/.exec(line);
       if (item) {
@@ -269,6 +290,10 @@ export function parseLesson(source: string, file: string, course: string): Lesso
   const take = paras(takeLines);
   if (!lede.length) throw new Error(`${file}: a lesson needs a lede`);
   if (!steps.length) throw new Error(`${file}: a lesson needs ## Steps`);
+  if (sawSources && !sourceItems.length) throw new Error(`${file}: ## Sources needs at least one "- [title](link)" line`);
+  const sources = sawSources
+    ? { items: sourceItems.map((md) => ({ html: inlineHtml(md), text: inlineText(md) })), note: paras(sourceNote) }
+    : null;
   const script = [
     { id: 'intro', text: lede.map((p) => p.text).join(' ') },
     ...steps.map((s, i) => ({ id: `step-${i + 1}`, text: s.say })),
@@ -290,6 +315,7 @@ export function parseLesson(source: string, file: string, course: string): Lesso
     lede,
     steps,
     takeaway: take[0] ?? null,
+    sources,
     script,
     readMinutes: Math.max(1, Math.ceil(words / 200)),
     file,

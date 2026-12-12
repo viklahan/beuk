@@ -84,9 +84,10 @@ export function arriveForExport(c: Closure, book: Rec): State {
   s.cover = doc.cover || null;
   s.fonts = Array.isArray(doc.fonts) ? doc.fonts.map((f) => a.normalizeCustomFont(f)).filter(Boolean) : [];
   s.coverRecipe = doc.coverRecipe ? a.normalizeCoverRecipe(doc.coverRecipe) : null;
-  s.outline = a.olNormalize(doc.outline, s.sections);
   s.images = Array.isArray(doc.images) ? doc.images : [];
   s.research = a.rsNormalize(doc.research);
+  // BEUK:generators — 1.0's applyBookDoc: the Workshop's accepted items ride with the book (serializeBook writes them back)
+  s.generated = isRec(doc.generated) ? (structuredClone(doc.generated) as Rec) : undefined;
   s.customThemes = Array.isArray(doc.customThemes) ? doc.customThemes.map((x) => a.normalizeCustomTheme(x)).filter(Boolean) : [];
   arrivePrint(c, doc, s);
   if (doc.exportPlatform) s.exportPlatform = doc.exportPlatform;
@@ -100,6 +101,7 @@ export function arriveForExport(c: Closure, book: Rec): State {
   s.manuscript = a.msNormalize(doc.manuscript);
   s.dictation = a.dictNormalize(doc.dictation);
   s.bible = a.bibleNormalize(doc.bible);
+  s.outline = a.olNormalize(doc.outline, s.sections);
   s.notebook = a.nbNormalize(doc.notebook, s.sections, new Set(((s.research as Rec).files as { id: string }[]).map((f) => f.id)));
   // 1.0's session-only fields the export code reads
   s.boxSetVolumes = [];
@@ -109,7 +111,7 @@ export function arriveForExport(c: Closure, book: Rec): State {
 
 /** Wave 5b (constraint 58): the print settings as 1.0's serializeBook writes them, in its order. */
 export const PRINT_KEYS = ['printTrim', 'printRecto', 'printLargePrint', 'printPictureBook', 'printBleed', 'printMarginMode', 'printCustomMargins', 'printHeadContent', 'printHeadPlace',
-  'printOmitChapterHead', 'printOmitBlankHead', 'printFolio', 'printNotes'] as const;
+  'printOmitChapterHead', 'printOmitBlankHead', 'printFolio', 'printNotes', 'printTocLinks'] as const;
 /** serializeBook's own lines for the print keys (client/index.html serializeBook: printPictureBook and printBleed as
  *  booleans, the custom margins copied). */
 export function printSerialized(st: Rec): Rec {
@@ -127,6 +129,8 @@ export function printSerialized(st: Rec): Rec {
     printOmitBlankHead: st.printOmitBlankHead,
     printFolio: st.printFolio,
     printNotes: st.printNotes,
+    // BEUK:toclinks: written only when on, as serializeBook writes it (absent otherwise: a book without it stays without it)
+    printTocLinks: st.printTocLinks === true ? true : undefined,
   };
 }
 /** 1.0's applyBookDoc, its print lines (bookPrintDefaults, then each stored value it takes, with its clamps: a custom
@@ -152,6 +156,7 @@ export function arrivePrint(c: Closure, doc: Rec, s: Rec): Rec {
   if (typeof doc.printOmitBlankHead === 'boolean') s.printOmitBlankHead = doc.printOmitBlankHead;
   if (['centre', 'outer', 'none'].includes(doc.printFolio as string)) s.printFolio = doc.printFolio;
   s.printNotes = doc.printNotes === 'page' || doc.printNotes === 'end' ? doc.printNotes : 'end';
+  s.printTocLinks = doc.printTocLinks === true; // BEUK:toclinks: off unless the book says on
   return s;
 }
 

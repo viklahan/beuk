@@ -82,6 +82,13 @@ export const KNOWN = {
   /** theme.paraMode and theme.headingFlourishPos are merged in on load without a check (CI:50236, CI:35173). */
   paraModes: ['indent', 'block'],
   flourishPositions: ['above', 'below'],
+  /** theme.titleScale and theme.titleTracking (BEUK:finetune): the Typography Studio's Fine-tune steps. Not checked on
+   *  load; 1.0's builders read anything else (and the field absent) as "standard" and write nothing for it. */
+  titleScales: ['smaller', 'standard', 'larger'],
+  titleTrackings: ['tight', 'standard', 'open', 'wide'],
+  /** theme.kerning (BEUK:finetune, 2026-12-08): "on" (the default, written as nothing) or "off"; 1.0's kerningOf
+   *  reads anything but "off" as on. */
+  kernings: ['on', 'off'],
 } as const;
 
 /** 1.0's caps. The reader (not this schema) turns a value past one into a warning and keeps the value. */
@@ -91,6 +98,7 @@ export const LIMITS = {
   legacyBookIdsMax: 16, legacyBookIdMaxLength: 300, // CI:4435-4440
   castHiddenMax: 200, castHiddenItemMax: 80, // CI:22295
   synopsisMax: 4000, // CI:32939
+  sceneCardTitleMax: 120, // BEUK:scenecards
   outlineTagsPerSection: 30, // CI:32939
   povMax: 80, // CI:32939
   outlineFiltersMax: 40, outlineThreadsMax: 30, outlineFieldsMax: 20, // CI:32974-33035
@@ -132,6 +140,8 @@ const Meta = obj({
   firstPublished: str.optional(), editionHolder: str.optional(),
   /** BEUK:arccopy — an imported advance review copy's reader id (the package's beuk:arc-recipient); every EPUB export writes it back. */
   arcRecipient: str.optional(),
+  /** Project Settings toggle: when true, show the Kerning control on the writer's toolbar. */
+  kerningToolbar: bool.optional(),
 });
 
 /* ---- theme (CI:19226, 19620-19639, 35173) ---- */
@@ -153,6 +163,12 @@ const Theme = obj({
   justify: bool, hyphens: bool,
   headingFlourish: str.optional(), // an images[].id (CI:19187)
   headingFlourishPos: str.optional(), // "above" | "below" (KNOWN.flourishPositions); not checked on load, readers just compare to "below" (CI:35173)
+  // BEUK:finetune: the chapter title's size and letter-spacing steps (KNOWN.titleScales / titleTrackings); written only
+  // when not standard, not checked on load (1.0's titleScaleOf / titleTrackingOf read any other value as "standard")
+  titleScale: str.optional(), titleTracking: str.optional(),
+  // BEUK:finetune: the book's kerning (KNOWN.kernings), written only when "off"; not checked on load (kerningOf reads
+  // anything else as on)
+  kerning: str.optional(),
   header: obj({ number: HeaderElement, title: HeaderElement, subtitle: HeaderElement }).optional(),
 });
 
@@ -164,6 +180,16 @@ const Scene = obj({ at: num, imageId: str, name: str, caption: str, alt: str });
 
 // enforced on load: normalizeSection -> olSectionFields keeps status only if OL_STATUSES.includes it (CI:50249, CI:32919, CI:32943)
 const OUTLINE_STATUSES = ['todo', 'draft', 'revised', 'final'] as const;
+
+// BEUK:scenecards — per-scene planning cards (optional, never printed or exported)
+const SceneCard = obj({
+  at: num,
+  title: str.optional(),
+  synopsis: str.optional(),
+  status: z.enum(OUTLINE_STATUSES).optional(),
+  pov: str.optional(),
+  tags: z.array(str).optional(),
+});
 
 const Section = obj({
   id: str, kind: str, type: str, // KNOWN.sectionKinds / sectionTypes; 1.0 does not validate them (CI:50102)
@@ -180,10 +206,14 @@ const Section = obj({
   // the print running head's short form; present only when set (BEUK:headfit)
   runHead: str.optional(),
   // Poem Mode (BEUK:poemmode): how the chapter is read, never a change to its text. Each present only when set:
-  // mode "verse" for a poem (absent reads as prose), verseAlign "left" when the writer chose left (absent reads as centred).
-  // enforced on load: normalizeSection keeps mode only when it is "verse" and verseAlign only when it is "left"
+  // mode "verse" for a poem (absent reads as prose), verseAlign "left" or "right" when the writer chose it (absent reads as
+  // centred), and the poem's look: stanzaGap "tight" or "airy", stanzaKeep false (a stanza may break across a page),
+  // poemBg one of the six papers. Enforced on load: normalizeSection keeps each only as one of these values.
   mode: z.enum(['verse']).optional(),
-  verseAlign: z.enum(['left']).optional(),
+  verseAlign: z.enum(['left', 'right']).optional(),
+  stanzaGap: z.enum(['tight', 'airy']).optional(),
+  stanzaKeep: z.literal(false).optional(),
+  poemBg: z.enum(['parchment', 'moonlight', 'blossom', 'sage', 'dusk', 'linen']).optional(),
   scenes: z.array(Scene),
   // outline fields: present only when set (CI:32939)
   synopsis: str.optional(),
@@ -192,6 +222,9 @@ const Section = obj({
   pov: str.optional(),
   threads: z.record(str, str).optional(),
   custom: z.record(str, z.union([str, z.literal(true)])).optional(),
+  sceneCards: z.array(SceneCard).optional(),
+  // Generators: optional chapter/section epigraph rendered under the chapter title.
+  epigraph: obj({ text: str, attributedTo: str }).optional(),
 });
 
 /* ---- pictures, fonts, research ---- */
@@ -253,7 +286,7 @@ const CustomTheme = obj({ id: str, name: str, theme: Theme });
 const Outline = obj({
   tags: z.array(obj({ name: str, colour: num })), // colour 0-7
   filters: z.array(obj({ id: str, name: str, status: z.array(z.enum(['none', ...OUTLINE_STATUSES])), tags: z.array(str) })),
-  threads: z.array(obj({ id: str, name: str, colour: num })).optional(),
+  threads: z.array(obj({ id: str, name: str, colour: num, summary: str.optional(), entries: z.array(str).optional() })).optional(),
   fields: z.array(obj({ id: str, name: str, type: z.enum(['text', 'check', 'list', 'date']), options: z.array(str).optional() })).optional(),
 });
 
@@ -290,7 +323,7 @@ const Bible = obj({
 const Notebook = obj({
   notes: z.array(obj({
     id: str, title: str, body: str,
-    folder: str.optional(), secs: z.array(str).optional(), files: z.array(str).optional(), url: str.optional(), at: str.optional(),
+    folder: str.optional(), secs: z.array(str).optional(), files: z.array(str).optional(), url: str.optional(), snippet: z.literal(true).optional(), at: str.optional(),
   })),
 });
 
@@ -352,7 +385,7 @@ const HistoryDoc = obj({
 const HistoryEntry = obj({
   id: str, name: str, at: str, words: num,
   // enforced on load: applyBookDoc -> normalizeHistory (CI:50310, CI:32192) maps any value outside this list to null
-  auto: z.enum(['import', 'sample', 'restore', 'conflict', 'bookid', 'backup', 'sampleupdate', 'chapterop', 'imgremove']).nullable().optional(),
+  auto: z.enum(['import', 'sample', 'restore', 'conflict', 'bookid', 'backup', 'sampleupdate', 'chapterop', 'imgremove', 'wsrename', 'wsremove', 'wstakeback', 'wsepigraph', 'replace']).nullable().optional(),
   chop: obj({ op: z.enum(['delete', 'duplicate', 'split', 'merge']), a: str, b: str }).optional(),
   doc: HistoryDoc.optional(), // older form
   chopDoc: HistoryDoc.optional(), // packed form
@@ -363,25 +396,125 @@ const HistoryPool = obj({
   research: z.array(ResearchFile).optional(), // absent in older books (CI:32147)
 });
 
+/* ---- generated (the Workshop: writer-accepted names, titles, chapter names, epigraphs, frames and prompts) ---- */
+
+/* What the Workshop wrote into the book from a saved item, so it can be taken back (src/generators/types.ts,
+   "placements"). Optional: items saved before 2026-12-02 have none. */
+const InsertPlacement = obj({ kind: z.literal('insert'), sectionId: str, text: str });
+const titlePlacement = { titleBefore: strOrNull, titleAfter: str, subtitleBefore: strOrNull.optional(), subtitleAfter: str.optional() };
+const ChapterTitlePlacement = obj({ kind: z.literal('chapterTitle'), sectionId: str, ...titlePlacement });
+const BookTitlePlacement = obj({ kind: z.literal('bookTitle'), ...titlePlacement });
+
+const GeneratedName = obj({
+  id: str,
+  kind: z.enum(['person', 'place', 'ship', 'tavern', 'castle', 'organization']),
+  language: str,
+  display: str,
+  transliteration: strOrNull,
+  gender: z.enum(['f', 'm', 'n']).nullable(),
+  meaning: str,
+  seedRef: str,
+});
+
+const GeneratedEpigraph = obj({
+  id: str,
+  language: str,
+  text: str,
+  attributedTo: str,
+});
+
+const GeneratedFrame = obj({
+  id: str,
+  kind: z.enum(['letterhead', 'telegram', 'waybill', 'stamp']),
+  language: str,
+  fields: z.array(obj({ label: str, value: str })),
+  placements: z.array(InsertPlacement).optional(),
+});
+
+const GeneratedBookTitle = obj({
+  id: str,
+  style: z.enum(['literary', 'mystery', 'historical', 'series', 'minimal', 'gothic']),
+  language: str,
+  title: str,
+  subtitle: strOrNull,
+  tagline: str,
+  seedRef: str,
+  placements: z.array(BookTitlePlacement).optional(),
+});
+
+const GeneratedChapterName = obj({
+  id: str,
+  style: z.enum(['evocative', 'numbered', 'action', 'place', 'minimal', 'classic']),
+  language: str,
+  title: str,
+  subtitle: strOrNull,
+  note: str,
+  seedRef: str,
+  placements: z.array(ChapterTitlePlacement).optional(),
+});
+
+const GeneratedPrompt = obj({
+  id: str,
+  kind: z.enum(['scene', 'conflict', 'opening', 'dialogue', 'twist', 'world', 'next-book', 'next-story']),
+  language: str,
+  title: str,
+  prompt: str,
+  hook: str,
+  seedRef: str,
+});
+
+const GeneratedImagePrompt = obj({
+  id: str,
+  use: z.enum(['cover', 'chapter-plate', 'scene-illustration', 'map', 'portrait', 'vignette']),
+  medium: z.enum(['woodcut', 'watercolor', 'oil-painting', 'ink-etching', 'photography', 'linocut']),
+  language: str,
+  title: str,
+  prompt: str,
+  altText: str,
+  aspectRatio: z.enum(['2:3', '3:4', '4:3', '16:9', '1:1']),
+  seedRef: str,
+  placements: z.array(InsertPlacement).optional(),
+});
+
+const Generated = obj({
+  names: z.array(GeneratedName).optional(),
+  titles: z.array(GeneratedBookTitle).optional(),
+  chapters: z.array(GeneratedChapterName).optional(),
+  epigraphs: z.array(GeneratedEpigraph).optional(),
+  frames: z.array(GeneratedFrame).optional(),
+  prompts: z.array(GeneratedPrompt).optional(),
+  imagePrompts: z.array(GeneratedImagePrompt).optional(),
+});
+
 /* ---- the book ---- */
 
-/** Every key serializeBook can write (37, CI:50139-50189) plus `formatVersion`, which Beuk 2.0 adds. */
+/** Every key serializeBook can write (37, CI:50139-50189) plus `formatVersion` and `generated`, which Beuk 2.0 adds. */
 export const TOP_LEVEL_KEYS = [
   'formatVersion',
   'meta', 'theme', 'activePreset', 'colour', 'outline', 'sections', 'activeId', 'cover', 'coverRecipe', 'images', 'fonts',
   'customThemes', 'exportPlatform', 'printTrim', 'printRecto', 'printLargePrint', 'printPictureBook', 'printBleed',
   'printMarginMode', 'printCustomMargins', 'printHeadContent', 'printHeadPlace', 'printOmitChapterHead', 'printOmitBlankHead',
-  'printFolio', 'printNotes', 'storeCheck', 'goals', 'history', 'historyPool', 'importReport', 'bible', 'notebook', 'research',
-  'audio', 'manuscript', 'dictation',
+  'printFolio', 'printNotes', 'printTocLinks', 'storeCheck', 'goals', 'history', 'historyPool', 'importReport', 'bible', 'notebook', 'research',
+  'audio', 'manuscript', 'dictation', 'generated', 'removed',
 ] as const;
 
-/** Keys serializeBook omits when empty (CI:50152-50182), plus the new `formatVersion`. */
-export const OPTIONAL_TOP_LEVEL = ['colour', 'outline', 'bible', 'notebook', 'research', 'formatVersion'] as const;
+/** Keys serializeBook omits when empty (CI:50152-50182), plus `formatVersion` and `generated`. */
+export const OPTIONAL_TOP_LEVEL = ['colour', 'outline', 'printTocLinks', 'bible', 'notebook', 'research', 'formatVersion', 'generated', 'removed'] as const;
 
 /** Keys serializeBook always writes today but that real, older books lack; applyBookDoc backfills them (CI:50269-50295,
  *  inventory section 3). Found in tests/fixtures/books/real: printPictureBook, printBleed, printNotes and manuscript are
  *  absent from some of the 11 books. The schema accepts their absence; the reader fills them and records an upgrade step. */
 export const BACKFILLED_TOP_LEVEL = ['printPictureBook', 'printBleed', 'printNotes', 'manuscript'] as const;
+
+/* ---- removed (BEUK:removed, 2026-12-08) ---- a deleted section waiting in Recently removed until the writer restores it
+   or empties the list (V: keep until emptied). `id` is its section's id (the studio stores the list keyed by it, so two
+   writers' deletes merge). The anchor is chopAnchor's: where it stood, by index and neighbours. */
+const RemovedEntry = obj({
+  id: str,
+  section: Section,
+  removedAt: str,
+  anchor: obj({ idx: z.number(), prevId: strOrNull, nextId: strOrNull }),
+});
 
 export const BookV1 = obj({
   formatVersion: z.number().optional(),
@@ -401,6 +534,7 @@ export const BookV1 = obj({
   printTrim: str, // KNOWN.printTrims; warn-only
   printRecto: bool, printLargePrint: bool,
   printPictureBook: bool.optional(), printBleed: bool.optional(),
+  printTocLinks: bool.optional(), // BEUK:toclinks: written only when on (the print interior's Contents as links, for a PDF read on screen)
   printMarginMode: z.enum(['auto', 'custom']),
   printCustomMargins: PrintMargins,
   printHeadContent: z.enum(['titleauthor', 'title', 'author', 'chapter', 'none']),
@@ -416,9 +550,11 @@ export const BookV1 = obj({
   bible: Bible.optional(),
   notebook: Notebook.optional(),
   research: Research.optional(),
+  removed: z.array(RemovedEntry).optional(),
   audio: Audio,
   manuscript: Manuscript.optional(),
   dictation: Dictation,
+  generated: Generated.optional(),
 });
 
 export type BookV1 = z.infer<typeof BookV1>;

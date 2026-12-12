@@ -1,0 +1,30 @@
+{
+  "feature": "invite",
+  "strings": {
+    "en": {
+      "invite.page.title": "Send an invite",
+      "invite.page.heading": "Send a founding-reader invite",
+      "invite.page.sub": "Goes out as a real Beuk email, from your Gmail — one at a time, personalised.",
+      "invite.page.name": "Their name",
+      "invite.page.namePlaceholder": "Marcus",
+      "invite.page.email": "Their email",
+      "invite.page.emailPlaceholder": "marcus@example.com",
+      "invite.page.message": "Personal note (optional)",
+      "invite.page.messagePlaceholder": "A line just for them — why you thought of them, or what to look at first.",
+      "invite.page.preview": "Preview",
+      "invite.page.send": "Send invite",
+      "invite.page.noteHtml": "Preview opens the exact email below. Nothing sends until you press <b>Send invite</b>.",
+      "invite.page.previewTitle": "Email preview",
+      "invite.page.addName": "Add their name.",
+      "invite.page.addEmail": "Add their email.",
+      "invite.page.sending": "Sending…",
+      "invite.page.notSent": "Could not send.",
+      "invite.page.offline": "Could not reach the server."
+    }
+  },
+  "notes": {
+    "invite.page.title": "The owner-only page that sends the founding-reader invitation (src/routes/invite.ts).",
+    "invite.page.noteHtml": "Send invite is the button's label (invite.page.send).",
+    "invite.page.namePlaceholder": "An example first name; invite.page.emailPlaceholder is the same person's example address."
+  }
+}

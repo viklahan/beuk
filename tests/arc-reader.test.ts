@@ -587,6 +587,81 @@ test('a hostile name, title or author is escaped on every page this task adds', 
   clean(used.text);
 });
 
+/* Since 2026-12-08 a campaign does not start while the book's title, subtitle or author holds a "||words||" (the
+   EPUB would carry them: src/arc/campaigns.ts redactedBookFields). A campaign started before that keeps its frozen
+   copy's title and author as typed, so the pages and emails still bar them: such a campaign is made here by starting
+   one for a plain book and then writing the redacted title and author into its frozen copy, as it was stored. */
+async function startedBeforeTheRefusal(shareId: string, meta: { title: string; author: string }) {
+  await db.query('update shares set title = $2, snapshot = snapshot || $3::jsonb where id = $1', [shareId, meta.title, JSON.stringify(meta)]);
+}
+
+/* The redacted words a page or an email must never show. */
+const LEAK_WORDS = ['Secret', 'Jane', 'Roe', '||Secret||', '||Jane'];
+/* Read as the reader reads it: inside a link, a run of 32 or more base64url characters is a random token (the copy's,
+   the mail token, the signup's), never words; it is blanked. Everything else, the link's own words included, is read. */
+function leaksIn(text: string): string[] {
+  const read = text.replace(/https?:\/\/[^\s"'<>]+/g, (url) => url.replace(/[A-Za-z0-9_-]{32,}/g, '[token]'));
+  return LEAK_WORDS.filter((word) => read.includes(word));
+}
+
+test('the leak check reads what the reader reads: a random token in a link is not the author\'s name', () => {
+  // the emails' links carry random base64url tokens (32 and 43 characters); one may hold "Roe" by chance
+  // (CI 2026-12-09: this file's redaction test red once on such an email, green on a rerun with no change)
+  const token = 'q7ZxRoeK' + 'a'.repeat(35); // 43 characters, as arcMailToken's
+  assert.deepEqual(leaksIn(`Stop: http://127.0.0.1/arc/m/${token}/stop`), []);
+  assert.deepEqual(leaksIn(`<a href="http://127.0.0.1/arc/r/${'Jane' + 'b'.repeat(28)}">Read</a>`), []);
+  // the name itself, anywhere else, is still a leak: in the prose and in a link's own words
+  assert.deepEqual(leaksIn('An advance copy by Jane Roe'), ['Jane', 'Roe']);
+  assert.deepEqual(leaksIn('http://127.0.0.1/books/the-Secret-book.epub'), ['Secret']);
+});
+
+test('a redaction in the book title or author reaches the reader as bars on every page and email this task adds, never its words', async () => {
+  const { w, mid, campaign, signup } = await campaignOn(arcOn.base);
+  await startedBeforeTheRefusal(campaign.shareId, { title: 'The ||Secret|| Book', author: '||Jane Roe||' });
+  const since = arcMail.sent.length;
+  const r1 = await claimed(arcOn.base, arcMail, signup, campaign.shareId, 'Rhea', 'redact1@example.com');
+  const r2 = await claimed(arcOn.base, arcMail, signup, campaign.shareId, 'Sam', 'redact2@example.com');
+  const barred = (where: string, text: string) => {
+    for (const word of leaksIn(text)) assert.fail(`${where}: "${word}" leaked`);
+  };
+  const page = await get(arcOn.base, `/arc/r/${r1.token}`);
+  assert.equal(page.status, 200);
+  barred('copy page', page.text);
+  assert.ok(page.text.includes(esc('arc.copy.title', { title: 'The ██████ Book' })), page.text.slice(0, 600));
+  const reading = await get(arcOn.base, `/read/${r1.token}`);
+  assert.equal(reading.status, 200);
+  barred("today's reader", reading.text.replace(/<script[\s\S]*?<\/script>/g, ''));
+  for (const action of ['not-me', 'stop']) {
+    const a = await get(arcOn.base, `/arc/m/${r1.mailToken}/${action}`);
+    assert.equal(a.status, 200);
+    barred(`${action} page`, a.text);
+  }
+  const stopped = await postForm(arcOn.base, `/arc/m/${r1.mailToken}/stop`, { confirm: '1' });
+  assert.equal(stopped.status, 200);
+  barred('stop done page', stopped.text);
+  assert.ok(stopped.text.includes('████ ███'), stopped.text.slice(0, 600));
+  const notMe = await postForm(arcOn.base, `/arc/m/${r2.mailToken}/not-me`, { confirm: '1' });
+  assert.equal(notMe.status, 200);
+  barred('not-me done page', notMe.text);
+  assert.equal((await w.c.post(`/api/arc/${campaign.id}/readers/${r1.id}/revoke`)).status, 200);
+  const gone = await get(arcOn.base, `/arc/r/${r1.token}`);
+  assert.equal(gone.status, 410);
+  barred('closed copy page', gone.text);
+  // Every email these readers were sent: the code and the ready email.
+  const sent = arcMail.sent.slice(since).filter((m) => m.to === r1.email || m.to === r2.email);
+  assert.ok(sent.length >= 4, `${sent.length} emails`);
+  for (const m of sent) {
+    barred(`email "${m.subject}" subject`, m.subject);
+    barred(`email "${m.subject}" text`, m.text);
+    barred(`email "${m.subject}" html`, String(m.html ?? ''));
+  }
+  assert.ok(sent.some((m) => m.subject.includes('The ██████ Book')), sent.map((m) => m.subject).join(' | '));
+  // The writer's own view of the campaign keeps the title as typed.
+  const mine = await w.c.get(`/api/arc?manuscriptId=${mid}`);
+  assert.equal(mine.status, 200);
+  assert.equal((mine.body.campaign as { title: string }).title, 'The ||Secret|| Book');
+});
+
 /* ---------------- the final fix wave (rulings C7, final review minors) ---------------- */
 
 test('HEAD on the download answers its headers only: nothing stamped, counted or recorded (C7)', async () => {

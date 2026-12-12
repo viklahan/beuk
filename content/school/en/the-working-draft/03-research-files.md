@@ -19,4 +19,4 @@ Research rarely arrives as typing. It is a photograph, a scanned map, an intervi
    do: click "Notices to Mariners"; wait 1; show "Source link"
 
 ## Takeaway
-Research files are never exported and never counted as words. They live with the book, and on your shelf each file is uploaded only once.
+Research files never go into the book and are never counted as words; the Project archive carries them. They live with the book, and on your shelf each file is uploaded only once.

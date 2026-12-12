@@ -92,7 +92,7 @@ test('every picture and stylesheet the site pages reference is a file of this or
 test('every comparison page has a sources list of links to the vendor, with the date they were checked, and every fact mark points into it', () => {
   const vendorHost: Record<string, RegExp> = {
     atticus: /^https:\/\/www\.atticus\.io\//,
-    vellum: /^https:\/\/vellum\.pub\//,
+    vellum: /^https:\/\/(help\.)?vellum\.pub\//, // help.vellum.pub: Vellum's own help site (purchasing, refunds)
     'reedsy-studio': /^https:\/\/reedsy\.com\/studio/,
     dabble: /^https:\/\/www\.dabblewriter\.com\//,
     scrivener: /^https:\/\/www\.literatureandlatte\.com\//,

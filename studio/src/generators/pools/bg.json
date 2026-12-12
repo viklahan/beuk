@@ -1,0 +1,378 @@
+{
+  "language": "bg",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "Рада",
+        "transliteration": "Rada",
+        "meaning": "joyful"
+      },
+      {
+        "display": "Калина",
+        "transliteration": "Kalina",
+        "meaning": "viburnum berry"
+      },
+      {
+        "display": "Елена",
+        "transliteration": "Elena",
+        "meaning": "bright light"
+      },
+      {
+        "display": "Невена",
+        "transliteration": "Nevena",
+        "meaning": "marigold"
+      },
+      {
+        "display": "Мила",
+        "transliteration": "Mila",
+        "meaning": "dear and kind"
+      },
+      {
+        "display": "Зорница",
+        "transliteration": "Zornitsa",
+        "meaning": "morning star"
+      }
+    ],
+    "m": [
+      {
+        "display": "Стоян",
+        "transliteration": "Stoyan",
+        "meaning": "steadfast"
+      },
+      {
+        "display": "Борис",
+        "transliteration": "Boris",
+        "meaning": "valiant"
+      },
+      {
+        "display": "Георги",
+        "transliteration": "Georgi",
+        "meaning": "tiller of soil"
+      },
+      {
+        "display": "Калоян",
+        "transliteration": "Kaloyan",
+        "meaning": "good and noble"
+      },
+      {
+        "display": "Петър",
+        "transliteration": "Petar",
+        "meaning": "rock"
+      },
+      {
+        "display": "Ивайло",
+        "transliteration": "Ivaylo",
+        "meaning": "wolf-hearted"
+      }
+    ],
+    "n": [
+      {
+        "display": "Сашо",
+        "transliteration": "Sasho",
+        "meaning": "protector"
+      },
+      {
+        "display": "Женя",
+        "transliteration": "Zhenya",
+        "meaning": "well-born"
+      },
+      {
+        "display": "Валя",
+        "transliteration": "Valya",
+        "meaning": "strong"
+      },
+      {
+        "display": "Ники",
+        "transliteration": "Niki",
+        "meaning": "victory"
+      },
+      {
+        "display": "Слава",
+        "transliteration": "Slava",
+        "meaning": "renown"
+      },
+      {
+        "display": "Алекс",
+        "transliteration": "Aleks",
+        "meaning": "defender"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Петров",
+      "transliteration": "Petrov",
+      "meaning": "of Peter"
+    },
+    {
+      "display": "Димитров",
+      "transliteration": "Dimitrov",
+      "meaning": "of Demeter"
+    },
+    {
+      "display": "Николов",
+      "transliteration": "Nikolov",
+      "meaning": "of victory"
+    },
+    {
+      "display": "Стоянов",
+      "transliteration": "Stoyanov",
+      "meaning": "of steadfastness"
+    },
+    {
+      "display": "Маринов",
+      "transliteration": "Marinov",
+      "meaning": "of the sea"
+    },
+    {
+      "display": "Тодоров",
+      "transliteration": "Todorov",
+      "meaning": "of a gift"
+    }
+  ],
+  "places": [
+    {
+      "display": "Бял Бряг",
+      "transliteration": "Byal Bryag",
+      "meaning": "white shore"
+    },
+    {
+      "display": "Камен Мост",
+      "transliteration": "Kamen Most",
+      "meaning": "stone bridge"
+    },
+    {
+      "display": "Тихо Пристанище",
+      "transliteration": "Tiho Pristanishte",
+      "meaning": "quiet harbor"
+    },
+    {
+      "display": "Ясен Дол",
+      "transliteration": "Yasen Dol",
+      "meaning": "ash-tree valley"
+    },
+    {
+      "display": "Стара Кула",
+      "transliteration": "Stara Kula",
+      "meaning": "old tower"
+    },
+    {
+      "display": "Сребърна Река",
+      "transliteration": "Srebarna Reka",
+      "meaning": "silver river"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Никой пристанищен регистър не записва тишината преди бурята.",
+      "attributedTo": "Добри Маринов, Пристанищни бележки"
+    },
+    {
+      "text": "Мъглата над кея изравнява фара и обикновения фенер.",
+      "attributedTo": "Велика Стоянова, Писма от Бял Бряг"
+    },
+    {
+      "text": "Хартията помни печата, а пътят помни стъпките.",
+      "attributedTo": "Крум Николов, Железопътни записки"
+    },
+    {
+      "text": "Ключът в джоба тежи повече от самата врата.",
+      "attributedTo": "Снежана Петрова, Градски архив"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Служба",
+            "value": "Пристанищно управление, {place}"
+          },
+          {
+            "label": "Изх. №",
+            "value": "{ref}"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          },
+          {
+            "label": "Подател",
+            "value": "{person}"
+          },
+          {
+            "label": "Относно",
+            "value": "Разрешение за пристан и опис"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Служба",
+            "value": "Дирекция на железниците, {place}"
+          },
+          {
+            "label": "Изх. №",
+            "value": "{ref}"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          },
+          {
+            "label": "Подател",
+            "value": "{person}"
+          },
+          {
+            "label": "Относно",
+            "value": "Тримесечен отчет"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Телеграфна станция",
+            "value": "{place}"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          },
+          {
+            "label": "Получател",
+            "value": "{person}"
+          },
+          {
+            "label": "Телеграма",
+            "value": "КОРАБЪТ ЗАКЪСНЯВА ЗАРАДИ МЪГЛА СТОП ЧАКАЙТЕ НА КЕЯ СТОП"
+          },
+          {
+            "label": "Изх. №",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Телеграфна станция",
+            "value": "{place}"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          },
+          {
+            "label": "Получател",
+            "value": "{person}"
+          },
+          {
+            "label": "Телеграма",
+            "value": "ДОКУМЕНТИТЕ ПРИСТИГНАХА ЦЕЛИ СТОП ПОТВЪРДЕТЕ СТОП"
+          },
+          {
+            "label": "Изх. №",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Товарителница №",
+            "value": "{ref}"
+          },
+          {
+            "label": "Място на изпращане",
+            "value": "{place}"
+          },
+          {
+            "label": "Получател",
+            "value": "{person}"
+          },
+          {
+            "label": "Товар",
+            "value": "Десет сандъка измервателни уреди и карти"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Товарителница №",
+            "value": "{ref}"
+          },
+          {
+            "label": "Място на изпращане",
+            "value": "{place}"
+          },
+          {
+            "label": "Получател",
+            "value": "{person}"
+          },
+          {
+            "label": "Товар",
+            "value": "Шест бали ленено платно"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Ведомство",
+            "value": "Митнически пункт — {place}"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          },
+          {
+            "label": "Служител",
+            "value": "{person}"
+          },
+          {
+            "label": "Изх. №",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Ведомство",
+            "value": "Общинска канцелария — {place}"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          },
+          {
+            "label": "Служител",
+            "value": "{person}"
+          },
+          {
+            "label": "Изх. №",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

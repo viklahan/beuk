@@ -45,6 +45,25 @@ describe('the shell', () => {
     expect(container.querySelector('#manuscript')!.getAttribute('dir')).toBe('ltr');
   });
 
+  it('the top bar wears the Beuk mark (client/assets/brand/beuk-mark-small.svg), body in --ink and gold in --gold, as 1.0 does', () => {
+    const { container } = mount('en');
+    const mark = container.querySelector('#topbar .brand .brand-mark')!;
+    expect(mark.tagName.toLowerCase()).toBe('svg');
+    expect(mark.getAttribute('viewBox')).toBe('0 0 703 916');
+    expect(mark.getAttribute('aria-hidden')).toBe('true');
+    expect(container.querySelector('#topbar .brand img'), 'no raster mark').toBeNull();
+    const file = readFileSync(path.join(import.meta.dirname, '..', '..', 'client', 'assets', 'brand', 'beuk-mark-small.svg'), 'utf8');
+    const want = [...file.matchAll(/<path [^>]*d="([^"]+)"/g)].map((m) => m[1]);
+    expect(want.length).toBe(2);
+    const paths = [...mark.querySelectorAll('path')];
+    expect(paths.map((p) => p.getAttribute('d'))).toEqual(want);
+    expect(paths[0].getAttribute('fill')).toBe('currentColor');
+    expect(paths[1].getAttribute('class')).toBe('bm-band');
+    const one = readFileSync(path.join(import.meta.dirname, '..', '..', 'client', 'index.html'), 'utf8');
+    const oneMark = /<svg class="brand-mark"[^>]*>(.*?)<\/svg>/.exec(one)!;
+    expect([...oneMark[1].matchAll(/ d="([^"]+)"/g)].map((m) => m[1]), '1.0 draws the same mark').toEqual(want);
+  });
+
   it('every label is a 1.0 string (top bar, tabs, panes)', () => {
     mount('en');
     for (const k of ['brand.tagline', 'misc.untitledBook', 'tabs.structure', 'tabs.write', 'tabs.style', 'tabs.preview', 'side.import', 'side.settings', 'tab.content', 'editor.placeholder', 'top.themeToCandle']) {

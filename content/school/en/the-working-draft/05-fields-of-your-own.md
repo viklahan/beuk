@@ -14,8 +14,8 @@ Every book tracks something different. A mystery tracks who knew what and when; 
 3. Every card and every list row now has a control for each field, and the **Grid** has a column for each, beside the plot threads.
    say: From then on, every card and every row in the list has a place for each field, and the Grid gives each field a column of its own, beside your plot threads.
    do: click "Grid"; wait 1; show "Opens at"
-4. Rename a field or remove it in **Custom fields**; a removal has an Undo. Like synopses, statuses and tags, fields are notes for you: they are never exported and never counted as words.
-   say: You can rename or remove a field in the same place, and a removal has an Undo. Like everything else on the Outline, fields are notes for you. They never reach an export, and they are never counted as words.
+4. Rename a field or remove it in **Custom fields**; a removal has an Undo. Like synopses, statuses and tags, fields are notes for you: they never go into the book (its EPUB, print or Word files) and are never counted as words. Only the Outline export, the Project archive and backups carry them.
+   say: You can rename or remove a field in the same place, and a removal has an Undo. Like everything else on the Outline, fields are notes for you. They never go into the book, and they are never counted as words.
    do: show "Custom fields"
 
 ## Takeaway

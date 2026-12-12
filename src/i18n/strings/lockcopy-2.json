@@ -1,0 +1,132 @@
+{
+  "feature": "lockcopy-2",
+  "strings": {
+    "en": {
+      "lock.pdfEmpty": "Type a password for the locked copy."
+    },
+    "es": {
+      "lock.pdfEmpty": "Escribe una contraseña para la copia bloqueada."
+    },
+    "fr": {
+      "lock.pdfEmpty": "Saisissez un mot de passe pour la copie verrouillée."
+    },
+    "de": {
+      "lock.pdfEmpty": "Geben Sie ein Passwort für die gesperrte Kopie ein."
+    },
+    "it": {
+      "lock.pdfEmpty": "Scrivi una password per la copia protetta."
+    },
+    "pt": {
+      "lock.pdfEmpty": "Escreva uma palavra-passe para a cópia bloqueada."
+    },
+    "nl": {
+      "lock.pdfEmpty": "Typ een wachtwoord voor de vergrendelde kopie."
+    },
+    "pl": {
+      "lock.pdfEmpty": "Wpisz hasło dla zabezpieczonej kopii."
+    },
+    "ru": {
+      "lock.pdfEmpty": "Введите пароль для защищённой копии."
+    },
+    "tr": {
+      "lock.pdfEmpty": "Kilitli kopya için bir parola yazın."
+    },
+    "ar": {
+      "lock.pdfEmpty": "اكتب كلمة مرور للنسخة المقفلة."
+    },
+    "hi": {
+      "lock.pdfEmpty": "लॉक की हुई कॉपी के लिए पासवर्ड लिखें।"
+    },
+    "mr": {
+      "lock.pdfEmpty": "लॉक केलेल्या प्रतीसाठी पासवर्ड टाइप करा."
+    },
+    "ja": {
+      "lock.pdfEmpty": "保護したコピー用のパスワードを入力してください。"
+    },
+    "zh-Hans": {
+      "lock.pdfEmpty": "请为锁定的副本输入密码。"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 666,
+        "kind": "assign",
+        "lang": "en",
+        "object": {"inline": true, "lines": [["lock.pdfEmpty"]], "tail": " "}
+      },
+      {
+        "seq": 667,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {"inline": true, "lines": [["lock.pdfEmpty"]], "tail": " "}
+      },
+      {
+        "seq": 668,
+        "kind": "assign",
+        "lang": "de",
+        "object": {"inline": true, "lines": [["lock.pdfEmpty"]], "tail": " "}
+      },
+      {
+        "seq": 669,
+        "kind": "assign",
+        "lang": "es",
+        "object": {"inline": true, "lines": [["lock.pdfEmpty"]], "tail": " "}
+      },
+      {
+        "seq": 670,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {"inline": true, "lines": [["lock.pdfEmpty"]], "tail": " "}
+      },
+      {
+        "seq": 671,
+        "kind": "assign",
+        "lang": "it",
+        "object": {"inline": true, "lines": [["lock.pdfEmpty"]], "tail": " "}
+      },
+      {
+        "seq": 672,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {"inline": true, "lines": [["lock.pdfEmpty"]], "tail": " "}
+      },
+      {
+        "seq": 673,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {"inline": true, "lines": [["lock.pdfEmpty"]], "tail": " "}
+      },
+      {
+        "seq": 674,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {"inline": true, "lines": [["lock.pdfEmpty"]], "tail": " "}
+      },
+      {
+        "seq": 675,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {"inline": true, "lines": [["lock.pdfEmpty"]], "tail": " "}
+      },
+      {
+        "seq": 676,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {"inline": true, "lines": [["lock.pdfEmpty"]], "tail": " "}
+      },
+      {
+        "seq": 677,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {"inline": true, "lines": [["lock.pdfEmpty"]], "tail": " "}
+      },
+      {
+        "seq": 678,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {"inline": true, "lines": [["lock.pdfEmpty"]], "tail": " "}
+      }
+    ]
+  }
+}

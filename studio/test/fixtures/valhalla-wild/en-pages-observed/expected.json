@@ -1,0 +1,72 @@
+{
+  "generatorVersion": "1.2.0",
+  "bcp47": "en-US",
+  "title": "The Meridian Ledger",
+  "producer": "pages-observed",
+  "expectedSections": [
+    {
+      "kind": "front",
+      "type": "titlepage",
+      "title": "The Meridian Ledger"
+    },
+    {
+      "kind": "front",
+      "type": "dedication",
+      "title": "Dedication"
+    },
+    {
+      "kind": "front",
+      "type": "toc",
+      "title": "Contents"
+    },
+    {
+      "kind": "front",
+      "type": "preface",
+      "title": "Preface"
+    },
+    {
+      "kind": "front",
+      "type": "unknown",
+      "title": "Editorial Brief & Chronology · Vol. I"
+    },
+    {
+      "kind": "body",
+      "type": "chapter",
+      "title": "The Copperplate Inventory at Ringstrasse"
+    },
+    {
+      "kind": "body",
+      "type": "chapter",
+      "title": "Manifests of the Graz Siding"
+    },
+    {
+      "kind": "back",
+      "type": "appendix",
+      "title": "Typography, Unicode Surrogate & Parity Verification Suite"
+    },
+    {
+      "kind": "back",
+      "type": "acknowledgments",
+      "title": "Acknowledgements"
+    },
+    {
+      "kind": "back",
+      "type": "unknown",
+      "title": "Afterword"
+    },
+    {
+      "kind": "back",
+      "type": "unknown",
+      "title": "Glossary"
+    }
+  ],
+  "expectedChapterCount": 2,
+  "structureSignals": [
+    "outlineLevels",
+    "typedToc",
+    "pageBreaks"
+  ],
+  "expectedBehaviour": "import-structured",
+  "manifestSha256": "add0a93e47fb7cabf9628c764e133bedbc4787e527f6c5c51109738fd75c2369",
+  "docxSha256": "82f28d7669f56e4fde18fda61cb14dbdbdf2fa9d2a244fc8e4fe87943b9fb4d9"
+}

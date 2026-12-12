@@ -1,0 +1,358 @@
+{
+  "feature": "coverpan",
+  "strings": {
+    "en": {
+      "covermk.picHint": "Drag the picture on the cover, away from the text, to choose what shows. It always fills the cover.",
+      "covermk.picH": "Picture — across",
+      "covermk.picV": "Picture — down",
+      "covermk.picZoom": "Picture — zoom",
+      "covermk.resetPic": "Reset picture",
+      "covermk.picSoft": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Zoom out, or use a larger picture.",
+      "store.c.cdpi.failZoom": "The cover artwork “{image}” is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there; {store} asks for {need}.",
+      "store.c.cdpi.fixZoom": "Zoom the picture out in the cover maker (Picture — zoom), or supply a larger picture.",
+      "covermk.picSoftLarger": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Even at 100% it is about {full}, so zooming out will not sharpen it: use a larger picture.",
+      "store.c.cdpi.okZoom": "The cover artwork “{image}” ({px} px) is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there, its lowest anywhere on the wrap ({need} needed)."
+    },
+    "es": {
+      "covermk.picHint": "Drag the picture on the cover, away from the text, to choose what shows. It always fills the cover.",
+      "covermk.picH": "Picture — across",
+      "covermk.picV": "Picture — down",
+      "covermk.picZoom": "Picture — zoom",
+      "covermk.resetPic": "Reset picture",
+      "covermk.picSoft": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Zoom out, or use a larger picture.",
+      "store.c.cdpi.failZoom": "The cover artwork “{image}” is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there; {store} asks for {need}.",
+      "store.c.cdpi.fixZoom": "Zoom the picture out in the cover maker (Picture — zoom), or supply a larger picture.",
+      "covermk.picSoftLarger": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Even at 100% it is about {full}, so zooming out will not sharpen it: use a larger picture.",
+      "store.c.cdpi.okZoom": "The cover artwork “{image}” ({px} px) is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there, its lowest anywhere on the wrap ({need} needed)."
+    },
+    "fr": {
+      "covermk.picHint": "Drag the picture on the cover, away from the text, to choose what shows. It always fills the cover.",
+      "covermk.picH": "Picture — across",
+      "covermk.picV": "Picture — down",
+      "covermk.picZoom": "Picture — zoom",
+      "covermk.resetPic": "Reset picture",
+      "covermk.picSoft": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Zoom out, or use a larger picture.",
+      "store.c.cdpi.failZoom": "The cover artwork “{image}” is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there; {store} asks for {need}.",
+      "store.c.cdpi.fixZoom": "Zoom the picture out in the cover maker (Picture — zoom), or supply a larger picture.",
+      "covermk.picSoftLarger": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Even at 100% it is about {full}, so zooming out will not sharpen it: use a larger picture.",
+      "store.c.cdpi.okZoom": "The cover artwork “{image}” ({px} px) is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there, its lowest anywhere on the wrap ({need} needed)."
+    },
+    "de": {
+      "covermk.picHint": "Drag the picture on the cover, away from the text, to choose what shows. It always fills the cover.",
+      "covermk.picH": "Picture — across",
+      "covermk.picV": "Picture — down",
+      "covermk.picZoom": "Picture — zoom",
+      "covermk.resetPic": "Reset picture",
+      "covermk.picSoft": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Zoom out, or use a larger picture.",
+      "store.c.cdpi.failZoom": "The cover artwork “{image}” is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there; {store} asks for {need}.",
+      "store.c.cdpi.fixZoom": "Zoom the picture out in the cover maker (Picture — zoom), or supply a larger picture.",
+      "covermk.picSoftLarger": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Even at 100% it is about {full}, so zooming out will not sharpen it: use a larger picture.",
+      "store.c.cdpi.okZoom": "The cover artwork “{image}” ({px} px) is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there, its lowest anywhere on the wrap ({need} needed)."
+    },
+    "it": {
+      "covermk.picHint": "Drag the picture on the cover, away from the text, to choose what shows. It always fills the cover.",
+      "covermk.picH": "Picture — across",
+      "covermk.picV": "Picture — down",
+      "covermk.picZoom": "Picture — zoom",
+      "covermk.resetPic": "Reset picture",
+      "covermk.picSoft": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Zoom out, or use a larger picture.",
+      "store.c.cdpi.failZoom": "The cover artwork “{image}” is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there; {store} asks for {need}.",
+      "store.c.cdpi.fixZoom": "Zoom the picture out in the cover maker (Picture — zoom), or supply a larger picture.",
+      "covermk.picSoftLarger": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Even at 100% it is about {full}, so zooming out will not sharpen it: use a larger picture.",
+      "store.c.cdpi.okZoom": "The cover artwork “{image}” ({px} px) is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there, its lowest anywhere on the wrap ({need} needed)."
+    },
+    "pt": {
+      "covermk.picHint": "Drag the picture on the cover, away from the text, to choose what shows. It always fills the cover.",
+      "covermk.picH": "Picture — across",
+      "covermk.picV": "Picture — down",
+      "covermk.picZoom": "Picture — zoom",
+      "covermk.resetPic": "Reset picture",
+      "covermk.picSoft": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Zoom out, or use a larger picture.",
+      "store.c.cdpi.failZoom": "The cover artwork “{image}” is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there; {store} asks for {need}.",
+      "store.c.cdpi.fixZoom": "Zoom the picture out in the cover maker (Picture — zoom), or supply a larger picture.",
+      "covermk.picSoftLarger": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Even at 100% it is about {full}, so zooming out will not sharpen it: use a larger picture.",
+      "store.c.cdpi.okZoom": "The cover artwork “{image}” ({px} px) is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there, its lowest anywhere on the wrap ({need} needed)."
+    },
+    "nl": {
+      "covermk.picHint": "Drag the picture on the cover, away from the text, to choose what shows. It always fills the cover.",
+      "covermk.picH": "Picture — across",
+      "covermk.picV": "Picture — down",
+      "covermk.picZoom": "Picture — zoom",
+      "covermk.resetPic": "Reset picture",
+      "covermk.picSoft": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Zoom out, or use a larger picture.",
+      "store.c.cdpi.failZoom": "The cover artwork “{image}” is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there; {store} asks for {need}.",
+      "store.c.cdpi.fixZoom": "Zoom the picture out in the cover maker (Picture — zoom), or supply a larger picture.",
+      "covermk.picSoftLarger": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Even at 100% it is about {full}, so zooming out will not sharpen it: use a larger picture.",
+      "store.c.cdpi.okZoom": "The cover artwork “{image}” ({px} px) is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there, its lowest anywhere on the wrap ({need} needed)."
+    },
+    "pl": {
+      "covermk.picHint": "Drag the picture on the cover, away from the text, to choose what shows. It always fills the cover.",
+      "covermk.picH": "Picture — across",
+      "covermk.picV": "Picture — down",
+      "covermk.picZoom": "Picture — zoom",
+      "covermk.resetPic": "Reset picture",
+      "covermk.picSoft": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Zoom out, or use a larger picture.",
+      "store.c.cdpi.failZoom": "The cover artwork “{image}” is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there; {store} asks for {need}.",
+      "store.c.cdpi.fixZoom": "Zoom the picture out in the cover maker (Picture — zoom), or supply a larger picture.",
+      "covermk.picSoftLarger": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Even at 100% it is about {full}, so zooming out will not sharpen it: use a larger picture.",
+      "store.c.cdpi.okZoom": "The cover artwork “{image}” ({px} px) is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there, its lowest anywhere on the wrap ({need} needed)."
+    },
+    "ru": {
+      "covermk.picHint": "Drag the picture on the cover, away from the text, to choose what shows. It always fills the cover.",
+      "covermk.picH": "Picture — across",
+      "covermk.picV": "Picture — down",
+      "covermk.picZoom": "Picture — zoom",
+      "covermk.resetPic": "Reset picture",
+      "covermk.picSoft": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Zoom out, or use a larger picture.",
+      "store.c.cdpi.failZoom": "The cover artwork “{image}” is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there; {store} asks for {need}.",
+      "store.c.cdpi.fixZoom": "Zoom the picture out in the cover maker (Picture — zoom), or supply a larger picture.",
+      "covermk.picSoftLarger": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Even at 100% it is about {full}, so zooming out will not sharpen it: use a larger picture.",
+      "store.c.cdpi.okZoom": "The cover artwork “{image}” ({px} px) is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there, its lowest anywhere on the wrap ({need} needed)."
+    },
+    "tr": {
+      "covermk.picHint": "Drag the picture on the cover, away from the text, to choose what shows. It always fills the cover.",
+      "covermk.picH": "Picture — across",
+      "covermk.picV": "Picture — down",
+      "covermk.picZoom": "Picture — zoom",
+      "covermk.resetPic": "Reset picture",
+      "covermk.picSoft": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Zoom out, or use a larger picture.",
+      "store.c.cdpi.failZoom": "The cover artwork “{image}” is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there; {store} asks for {need}.",
+      "store.c.cdpi.fixZoom": "Zoom the picture out in the cover maker (Picture — zoom), or supply a larger picture.",
+      "covermk.picSoftLarger": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Even at 100% it is about {full}, so zooming out will not sharpen it: use a larger picture.",
+      "store.c.cdpi.okZoom": "The cover artwork “{image}” ({px} px) is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there, its lowest anywhere on the wrap ({need} needed)."
+    },
+    "ar": {
+      "covermk.picHint": "Drag the picture on the cover, away from the text, to choose what shows. It always fills the cover.",
+      "covermk.picH": "Picture — across",
+      "covermk.picV": "Picture — down",
+      "covermk.picZoom": "Picture — zoom",
+      "covermk.resetPic": "Reset picture",
+      "covermk.picSoft": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Zoom out, or use a larger picture.",
+      "store.c.cdpi.failZoom": "The cover artwork “{image}” is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there; {store} asks for {need}.",
+      "store.c.cdpi.fixZoom": "Zoom the picture out in the cover maker (Picture — zoom), or supply a larger picture.",
+      "covermk.picSoftLarger": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Even at 100% it is about {full}, so zooming out will not sharpen it: use a larger picture.",
+      "store.c.cdpi.okZoom": "The cover artwork “{image}” ({px} px) is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there, its lowest anywhere on the wrap ({need} needed)."
+    },
+    "hi": {
+      "covermk.picHint": "क्या दिखे, यह चुनने के लिए कवर पर तस्वीर को टेक्स्ट से हटकर किसी जगह से खींचें। तस्वीर हमेशा पूरा कवर भरती है।",
+      "covermk.picH": "तस्वीर — दाएँ-बाएँ",
+      "covermk.picV": "तस्वीर — ऊपर-नीचे",
+      "covermk.picZoom": "तस्वीर — ज़ूम",
+      "covermk.resetPic": "तस्वीर पहले जैसी करें",
+      "covermk.picSoft": "इस ज़ूम पर तस्वीर प्रिंट कवर पर लगभग {ppi} पिक्सेल प्रति इंच पर छपती है — {need} से कम, इसलिए यह धुंधली दिख सकती है। ज़ूम कम करें, या बड़ी तस्वीर लगाएँ।",
+      "store.c.cdpi.failZoom": "कवर आर्टवर्क “{image}” सामने वाले कवर पर {zoom} तक ज़ूम किया गया है, जिससे वहाँ वह {dpi} DPI रह जाता है; {store} {need} माँगता है।",
+      "store.c.cdpi.fixZoom": "कवर मेकर में तस्वीर का ज़ूम कम करें (“तस्वीर — ज़ूम”), या बड़ी तस्वीर दें।",
+      "covermk.picSoftLarger": "इस ज़ूम पर तस्वीर प्रिंट कवर पर लगभग {ppi} पिक्सेल प्रति इंच पर छपती है — {need} से कम, इसलिए यह धुंधली दिख सकती है। 100% पर भी यह लगभग {full} है, इसलिए ज़ूम कम करने से यह साफ़ नहीं होगी: बड़ी तस्वीर लगाएँ।",
+      "store.c.cdpi.okZoom": "कवर आर्टवर्क “{image}” ({px} px) सामने वाले कवर पर {zoom} तक ज़ूम किया गया है, जिससे वहाँ वह {dpi} DPI देता है — पूरे रैप पर उसका सबसे कम ({need} चाहिए)।"
+    },
+    "mr": {
+      "covermk.picHint": "काय दिसावे ते निवडण्यासाठी मुखपृष्ठावरचे चित्र मजकुरापासून दूर कुठूनही धरून ओढा. चित्र नेहमी संपूर्ण मुखपृष्ठ भरते.",
+      "covermk.picH": "चित्र — डावीकडे-उजवीकडे",
+      "covermk.picV": "चित्र — वर-खाली",
+      "covermk.picZoom": "चित्र — झूम",
+      "covermk.resetPic": "चित्र पूर्वीसारखे करा",
+      "covermk.picSoft": "या झूमवर चित्र प्रिंट मुखपृष्ठावर सुमारे {ppi} पिक्सेल प्रति इंच इतके छापले जाते — {need} पेक्षा कमी, त्यामुळे ते धूसर दिसू शकते. झूम कमी करा, किंवा मोठे चित्र वापरा.",
+      "store.c.cdpi.failZoom": "मुखपृष्ठ चित्र “{image}” पुढच्या मुखपृष्ठावर {zoom} पर्यंत झूम केले आहे, त्यामुळे तिथे ते {dpi} DPI राहते; {store} {need} मागते.",
+      "store.c.cdpi.fixZoom": "मुखपृष्ठ मेकरमध्ये चित्राचा झूम कमी करा (“चित्र — झूम”), किंवा मोठे चित्र द्या.",
+      "covermk.picSoftLarger": "या झूमवर चित्र प्रिंट मुखपृष्ठावर सुमारे {ppi} पिक्सेल प्रति इंच इतके छापले जाते — {need} पेक्षा कमी, त्यामुळे ते धूसर दिसू शकते. 100% वरसुद्धा ते सुमारे {full} आहे, त्यामुळे झूम कमी केल्याने ते स्पष्ट होणार नाही: मोठे चित्र वापरा.",
+      "store.c.cdpi.okZoom": "मुखपृष्ठ चित्र “{image}” ({px} px) पुढच्या मुखपृष्ठावर {zoom} पर्यंत झूम केले आहे, त्यामुळे तिथे ते {dpi} DPI देते — संपूर्ण रॅपवरचे त्याचे सर्वात कमी ({need} लागते)."
+    },
+    "ja": {
+      "covermk.picHint": "Drag the picture on the cover, away from the text, to choose what shows. It always fills the cover.",
+      "covermk.picH": "Picture — across",
+      "covermk.picV": "Picture — down",
+      "covermk.picZoom": "Picture — zoom",
+      "covermk.resetPic": "Reset picture",
+      "covermk.picSoft": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Zoom out, or use a larger picture.",
+      "store.c.cdpi.failZoom": "The cover artwork “{image}” is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there; {store} asks for {need}.",
+      "store.c.cdpi.fixZoom": "Zoom the picture out in the cover maker (Picture — zoom), or supply a larger picture.",
+      "covermk.picSoftLarger": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Even at 100% it is about {full}, so zooming out will not sharpen it: use a larger picture.",
+      "store.c.cdpi.okZoom": "The cover artwork “{image}” ({px} px) is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there, its lowest anywhere on the wrap ({need} needed)."
+    },
+    "zh-Hans": {
+      "covermk.picHint": "Drag the picture on the cover, away from the text, to choose what shows. It always fills the cover.",
+      "covermk.picH": "Picture — across",
+      "covermk.picV": "Picture — down",
+      "covermk.picZoom": "Picture — zoom",
+      "covermk.resetPic": "Reset picture",
+      "covermk.picSoft": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Zoom out, or use a larger picture.",
+      "store.c.cdpi.failZoom": "The cover artwork “{image}” is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there; {store} asks for {need}.",
+      "store.c.cdpi.fixZoom": "Zoom the picture out in the cover maker (Picture — zoom), or supply a larger picture.",
+      "covermk.picSoftLarger": "At this zoom the picture prints at about {ppi} pixels per inch on the print cover — under {need}, so it may look soft. Even at 100% it is about {full}, so zooming out will not sharpen it: use a larger picture.",
+      "store.c.cdpi.okZoom": "The cover artwork “{image}” ({px} px) is zoomed to {zoom} on the front cover, which leaves it {dpi} DPI there, its lowest anywhere on the wrap ({need} needed)."
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 808,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["covermk.picHint", "covermk.picH", "covermk.picV", "covermk.picZoom", "covermk.resetPic", "covermk.picSoft", "store.c.cdpi.failZoom", "store.c.cdpi.fixZoom", "covermk.picSoftLarger", "store.c.cdpi.okZoom"]
+          ],
+          "gap": {"covermk.picHint": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 809,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["covermk.picHint", "covermk.picH", "covermk.picV", "covermk.picZoom", "covermk.resetPic", "covermk.picSoft", "store.c.cdpi.failZoom", "store.c.cdpi.fixZoom", "covermk.picSoftLarger", "store.c.cdpi.okZoom"]
+          ],
+          "gap": {"covermk.picHint": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 810,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["covermk.picHint", "covermk.picH", "covermk.picV", "covermk.picZoom", "covermk.resetPic", "covermk.picSoft", "store.c.cdpi.failZoom", "store.c.cdpi.fixZoom", "covermk.picSoftLarger", "store.c.cdpi.okZoom"]
+          ],
+          "gap": {"covermk.picHint": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 811,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["covermk.picHint", "covermk.picH", "covermk.picV", "covermk.picZoom", "covermk.resetPic", "covermk.picSoft", "store.c.cdpi.failZoom", "store.c.cdpi.fixZoom", "covermk.picSoftLarger", "store.c.cdpi.okZoom"]
+          ],
+          "gap": {"covermk.picHint": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 812,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["covermk.picHint", "covermk.picH", "covermk.picV", "covermk.picZoom", "covermk.resetPic", "covermk.picSoft", "store.c.cdpi.failZoom", "store.c.cdpi.fixZoom", "covermk.picSoftLarger", "store.c.cdpi.okZoom"]
+          ],
+          "gap": {"covermk.picHint": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 813,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["covermk.picHint", "covermk.picH", "covermk.picV", "covermk.picZoom", "covermk.resetPic", "covermk.picSoft", "store.c.cdpi.failZoom", "store.c.cdpi.fixZoom", "covermk.picSoftLarger", "store.c.cdpi.okZoom"]
+          ],
+          "gap": {"covermk.picHint": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 814,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["covermk.picHint", "covermk.picH", "covermk.picV", "covermk.picZoom", "covermk.resetPic", "covermk.picSoft", "store.c.cdpi.failZoom", "store.c.cdpi.fixZoom", "covermk.picSoftLarger", "store.c.cdpi.okZoom"]
+          ],
+          "gap": {"covermk.picHint": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 815,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["covermk.picHint", "covermk.picH", "covermk.picV", "covermk.picZoom", "covermk.resetPic", "covermk.picSoft", "store.c.cdpi.failZoom", "store.c.cdpi.fixZoom", "covermk.picSoftLarger", "store.c.cdpi.okZoom"]
+          ],
+          "gap": {"covermk.picHint": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 816,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["covermk.picHint", "covermk.picH", "covermk.picV", "covermk.picZoom", "covermk.resetPic", "covermk.picSoft", "store.c.cdpi.failZoom", "store.c.cdpi.fixZoom", "covermk.picSoftLarger", "store.c.cdpi.okZoom"]
+          ],
+          "gap": {"covermk.picHint": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 817,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["covermk.picHint", "covermk.picH", "covermk.picV", "covermk.picZoom", "covermk.resetPic", "covermk.picSoft", "store.c.cdpi.failZoom", "store.c.cdpi.fixZoom", "covermk.picSoftLarger", "store.c.cdpi.okZoom"]
+          ],
+          "gap": {"covermk.picHint": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 818,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["covermk.picHint", "covermk.picH", "covermk.picV", "covermk.picZoom", "covermk.resetPic", "covermk.picSoft", "store.c.cdpi.failZoom", "store.c.cdpi.fixZoom", "covermk.picSoftLarger", "store.c.cdpi.okZoom"]
+          ],
+          "gap": {"covermk.picHint": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 819,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["covermk.picHint", "covermk.picH", "covermk.picV", "covermk.picZoom", "covermk.resetPic", "covermk.picSoft", "store.c.cdpi.failZoom", "store.c.cdpi.fixZoom", "covermk.picSoftLarger", "store.c.cdpi.okZoom"]
+          ],
+          "gap": {"covermk.picHint": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 820,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["covermk.picHint", "covermk.picH", "covermk.picV", "covermk.picZoom", "covermk.resetPic", "covermk.picSoft", "store.c.cdpi.failZoom", "store.c.cdpi.fixZoom", "covermk.picSoftLarger", "store.c.cdpi.okZoom"]
+          ],
+          "gap": {"covermk.picHint": ""},
+          "tail": ""
+        }
+      }
+    ]
+  }
+}

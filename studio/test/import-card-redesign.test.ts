@@ -274,7 +274,7 @@ describe('the full account: the same report, part by part', () => {
     await importFile('breaks.txt', null, BREAKS);
     const ch1 = doc().sections.find((s) => s.type === 'chapter')!;
     const rep = withItems([
-      { kind: 'underline', group: 'dropped', data: { n: 3 } }, { kind: 'strike', group: 'dropped', data: { n: 2 } }, { kind: 'mono', group: 'dropped', data: { n: 40 } }, { kind: 'headers', group: 'dropped', data: { n: 1 } },
+      { kind: 'underline', group: 'dropped', data: { n: 3 } }, { kind: 'smallcaps', group: 'dropped', data: { n: 2 } }, { kind: 'mono', group: 'dropped', data: { n: 40 } }, { kind: 'headers', group: 'dropped', data: { n: 1 } },
       { kind: 'comments', group: 'dropped', data: { n: 2 } }, { kind: 'links', group: 'dropped', data: { n: 5 } }, { kind: 'imageDropped', group: 'dropped', data: { type: 'image/tiff' } },
       { kind: 'zzNewKind', group: 'zzNewGroup', data: { n: 1 } }, { kind: 'zzStructure', group: 'structure', data: {} }, { kind: 'zzNote', group: 'notes', data: {} }, { kind: 'zzBook', group: 'book', data: {} },
       { kind: 'matter', group: 'matter', reversible: true, why: '', where: { secId: ch1.id, label: 'Chapter 1' }, after: 'A line of verse.', data: { type: 'epigraph', via: 'chapter-head', chapterId: ch1.id, chapterLabel: 'Chapter 1', content: 'A line of verse.', mode: 'created' } },
@@ -285,12 +285,12 @@ describe('the full account: the same report, part by part', () => {
     expect(q('.ir-vact', card())).toBeNull();
     const looks = q('.ir-looks', card())!;
     expect(txt(q('h3', looks))).toBe('4 looks from your file that a Beuk book does not carry');
-    expect(txt(q('p', looks))).toBe('Your words are all kept; these ways of setting them are not: passages in a typewriter font (40), underlined passages (3), struck-through passages (2), and page headers or footers with text (1). See each one');
+    expect(txt(q('p', looks))).toBe('Your words are all kept; these ways of setting them are not: passages in a typewriter font (40), underlined passages (3), passages in small capitals (2), and page headers or footers with text (1). See each one');
     q('[data-irpart="looks"]', looks)!.click();
     expect(boxClass().contains('ir-card-view')).toBe(false);
     const kindOf = (r: Element) => rep.items.find((it) => it.id === r.getAttribute('data-irid'))!.kind;
     const inPart = (id: string) => qa('#ir-g-' + id + ' [data-irid]', account()).map(kindOf);
-    expect(inPart('looks')).toEqual(['mono', 'underline', 'strike', 'headers']);
+    expect(inPart('looks')).toEqual(['mono', 'underline', 'smallcaps', 'headers']);
     expect(qa('#ir-g-looks .ir-lrow', account()).map((r) => [txt(q('.ir-vn', r)), txt(q('.ir-lname', r)), txt(q('.ir-lis', r))])[0]).toEqual(['40', 'passages in a typewriter font', 'Set in your book\'s own text face.']);
     expect(txt(q('#ir-g-looks', account()))).not.toContain('Can\'t be undone on its own');
     // a kind and a group the account does not know: "Set aside"; a kind it does not know in a group it does: that group's part
@@ -337,14 +337,15 @@ describe('the full account: the same report, part by part', () => {
     expect(ids.length, 'no item twice').toBe(new Set(ids).size);
     expect([...ids].sort(), 'every item in, a row out').toEqual(rep.items.map((it) => it.id).sort());
     const PART: Record<string, string[]> = {
-      look: ['mdImage', 'noteOrphan', 'refOrphan', 'txtMarks', 'pdfHyphenAsk', 'pdfHyphenAskAll', 'pdfDashKept', 'pdfTableUnsure', 'pdfNoteUnsure', 'txtLinesKept', 'txtLinesUnsure', 'noteMark', 'pdfNoText', 'pdfBadGlyphs', 'pdfBadGlyphsMany', 'pdfRtl', 'pdfSpacedUnsure'],
-      looks: ['mono', 'smallcaps', 'strike', 'underline', 'subsup', 'headers', 'fmtHeading', 'textbox', 'lists', 'nestedList', 'emphasis'],
+      look: ['repairFlag', 'mdImage', 'noteOrphan', 'refOrphan', 'txtMarks', 'pdfHyphenAsk', 'pdfHyphenAskAll', 'pdfDashKept', 'pdfTableUnsure', 'pdfNoteUnsure', 'txtLinesKept', 'txtLinesUnsure', 'noteMark', 'pdfNoText', 'pdfBadGlyphs', 'pdfBadGlyphsMany', 'pdfRtl', 'pdfSpacedUnsure'],
+      looks: ['mono', 'smallcaps', 'underline', 'subsup', /* no 'strike': every reader keeps it as <s> (BEUK:supsubs) */ 'headers', 'fmtHeading', 'textbox', 'lists', 'nestedList', 'emphasis'],
       aside: ['pdfTableHeads', 'pdfNoteRules', 'bareHeading', 'break', 'comments', 'emptyHeading', 'links', 'mammoth', 'markup', 'toc', 'tracked', 'txtRules', 'lifted', 'pdfHeads', 'pdfToc', 'pdfHalfTitle', 'pdfTiny', 'pdfRotated', 'pdfLinks'],
+      repair: ['repairFix'], // what the repair changed (BEUK:importrepair); what it only noticed stands under look
       typography: ['typography', 'typographyAll'],
-      filed: ['chapter', 'demoted', 'matter'],
+      filed: ['chapter', 'demoted', 'matter', 'dedicationLike', 'poemDetected'], // dedicationLike: a Preface that reads like a dedication, beside the page it names; poemDetected: a chapter filed as a poem (BEUK:poemmode), with its way back to prose
       read: ['pdfLimits', 'pdfStyles', 'pdfSmallCaps', 'pdfSpaced', 'pdfHyphens', 'pdfHyphenOpen', 'pdfHyphenDigit', 'pdfColumns'],
       notes: ['notes', 'image', 'imageDropped', 'imageLost', 'table', 'tableLimit', 'tablePics', 'picAltJoined', 'pdfImagesLost', 'pdfBackdrops', 'pdfMasks', 'pdfDupImages'],
-      book: ['language', 'meta', 'metaKept', 'glued', 'frontmatter', 'rtfUtf8', 'arcCopy'], // arcCopy: what the file is (an advance review copy), beside the book's other details
+      book: ['language', 'meta', 'metaKept', 'glued', 'frontmatter', 'rtfUtf8', 'arcCopy', 'repairOffer'], // arcCopy: what the file is (an advance review copy), beside the book's other details; repairOffer: the offer to rebuild a styleless file's structure (BEUK:importrepair)
     };
     const partOf = (r: Element) => (r.closest('.ir-part') as HTMLElement).id.replace('ir-g-', '');
     const where: Record<string, string> = {};
@@ -374,7 +375,7 @@ describe('the full account: the same report, part by part', () => {
     expect(txt($('irH'))).toBe('The full account');
     expect(txt($('irFile'))).toMatch(/^breaks\.txt, imported \d{4}-\d{2}-\d{2}$/);
     expect(txt($('irSub'))).toBe('Your file beside your book, count by count. Beuk changed none of your characters: no quote, dash or ellipsis was changed. Auto-Format in the editor tidies them when you want it. What follows is what it set aside, what a Beuk book cannot show, and where it filed each page.');
-    const order = ['count', 'look', 'aside', 'looks', 'typography', 'filed', 'read', 'notes', 'book'];
+    const order = ['count', 'look', 'repair', 'aside', 'looks', 'typography', 'filed', 'read', 'notes', 'book'];
     const ids = () => qa('.ir-part', account()).map((p) => p.id.replace('ir-g-', ''));
     expect(ids(), 'only the parts this import has something in, in order').toEqual(['count', 'aside', 'filed', 'book']); // book: the title read from the file's name
     expect(qa('.ir-chip', account()).map((a) => a.getAttribute('href'))).toEqual(ids().map((p) => '#ir-g-' + p));
@@ -382,7 +383,7 @@ describe('the full account: the same report, part by part', () => {
     expect(qa('.ir-chip', account()).map(txt)).toEqual(['The count', 'Set aside 17 characters', 'Where pages were filed', 'Book details 1']);
     expect(qa('.ir-ph', account()).map(txt)).toEqual(['The count', 'Set aside: 17 characters', 'Where Beuk filed your pages', 'Book details Beuk read from your file']);
     // every part, when each has something
-    withItems([{ kind: 'mdImage', group: 'dropped', data: { n: 2 } }, { kind: 'underline', group: 'dropped', data: { n: 3 } }, { kind: 'typography', group: 'typography', data: { q: 1, d: 0, e: 0 } }, { kind: 'pdfLimits', group: 'structure', data: {} }, { kind: 'notes', group: 'notes', data: { found: 1, mapped: 1, orphans: 0 } }, { kind: 'zzBook', group: 'book', data: {} }]);
+    withItems([{ kind: 'repairFix', group: 'repair', before: 'co\u00adop', after: 'coop', reversible: false, why: 'repaired', data: { code: 'softHyphen', n: 1 } }, { kind: 'mdImage', group: 'dropped', data: { n: 2 } }, { kind: 'underline', group: 'dropped', data: { n: 3 } }, { kind: 'typography', group: 'typography', data: { q: 1, d: 0, e: 0 } }, { kind: 'pdfLimits', group: 'structure', data: {} }, { kind: 'notes', group: 'notes', data: { found: 1, mapped: 1, orphans: 0 } }, { kind: 'zzBook', group: 'book', data: {} }]);
     $('btnIrEvery').click();
     expect(ids()).toEqual(order);
     // a report whose import did tidy typography does not say it changed none of the characters

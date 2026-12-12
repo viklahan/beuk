@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { createRequire } from 'node:module';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import en from '../src/generated/packs/en.json';
 import stringsMeta from '../src/generated/strings-meta.json';
@@ -626,6 +626,11 @@ describe('locked backups and the authorship record: the studio (task 3)', { time
   /* Final fix I2: opening a backup never fails silently when 1.0's closure will not load. */
   it('open with the closure refusing to load: a plain backup opens on an empty desk with today\'s toast (no claim); a locked one says local.backupBad, desk unchanged', async () => {
     const net = stub();
+    // CI on #229: the chapter editor's early warm-up of the closure let the refusal go unhandled; nothing may
+    const rejected: string[] = [];
+    const onRejection = (e: unknown) => void rejected.push(String((e as Error)?.message ?? e));
+    process.on('unhandledRejection', onRejection);
+    onTestFinished(() => void process.off('unhandledRejection', onRejection));
     render(
       <LocaleProvider initial="en">
         <App />
@@ -653,6 +658,8 @@ describe('locked backups and the authorship record: the studio (task 3)', { time
     expect(isOpen('modalConfirm')).toBe(false);
     expect(deskTitle()).toBe((kit.meta as Rec).title);
     expect(deskBook().sections).toEqual(before);
+    await new Promise((r) => setTimeout(r, 50)); // past the microtask turn an unhandled rejection is reported on
+    expect(rejected).toEqual([]);
   });
 
   it('a second locked backup opened while the first asks: the first ask ends (as Cancel), the second opens', async () => {

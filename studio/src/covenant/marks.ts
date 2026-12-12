@@ -325,6 +325,9 @@ function computeDots(view: EditorView): DecorationSet {
 }
 
 /* ---- the card (1.0: bibleCardShowHit / bibleCardHide) ---- */
+/* the blur's wait (120 ms) before it closes a caret card, kept per editor so destroy() clears it: left
+   running it outlived its editor, and on CI it fired after a test's page was gone (2026-12-03) */
+const blurTimers = new WeakMap<EditorView, ReturnType<typeof setTimeout>>();
 let hoverTimer: ReturnType<typeof setTimeout> | null = null;
 let hideTimer: ReturnType<typeof setTimeout> | null = null;
 let hot: string | null = null;
@@ -619,11 +622,18 @@ export function covenantPlugin(): Plugin<MarkState> {
           if (e.shiftKey && !view.state.selection.empty && /^(Arrow|Home$|End$|Page)/.test(e.key) && cur.on) showMenu(view, null, false);
           return false;
         },
-        blur() {
-          setTimeout(() => {
-            const c = $('bibleCard');
-            if (c && !c.hidden && c.getAttribute('data-how') === 'caret' && !c.contains(document.activeElement)) cardHide();
-          }, 120);
+        blur(view) {
+          const t = blurTimers.get(view);
+          if (t) clearTimeout(t);
+          blurTimers.set(
+            view,
+            setTimeout(() => {
+              blurTimers.delete(view);
+              if (view.isDestroyed) return;
+              const c = $('bibleCard');
+              if (c && !c.hidden && c.getAttribute('data-how') === 'caret' && !c.contains(document.activeElement)) cardHide();
+            }, 120),
+          );
           return false;
         },
       },
@@ -655,6 +665,8 @@ export function covenantPlugin(): Plugin<MarkState> {
           window.removeEventListener('scroll', onScroll, { capture: true } as EventListenerOptions);
           const t = dotTimers.get(view);
           if (t) clearTimeout(t);
+          const b = blurTimers.get(view);
+          if (b) clearTimeout(b);
           cardHide();
           hideMenu();
         },

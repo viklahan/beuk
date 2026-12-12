@@ -1,0 +1,465 @@
+{
+  "feature": "exportproof",
+  "strings": {
+    "en": {
+      "expg.ebook": "E-book (EPUB)",
+      "expg.ebookSub": "Choose the store, check the package and download the EPUB.",
+      "expg.print": "Print",
+      "expg.printSub": "Trim size, margins, the print check and the print-ready PDF.",
+      "expg.files": "Manuscript and other files",
+      "expg.filesSub": "Markdown, a web page, Word and the submission manuscript.",
+      "expg.audio": "Audiobook script",
+      "expg.audioSub": "Narrator scripts in ACX order.",
+      "expg.boxset": "Box set",
+      "expg.boxsetSub": "Several books in one EPUB.",
+      "expg.archive": "Archive and sharing",
+      "expg.archiveSub": "Finished files kept on your shelf, and reading links for beta readers.",
+      "proof.h": "See the whole book first",
+      "proof.sub": "You can go through the whole book, first page to last, before you export it. Every export works without this.",
+      "proof.read": "Read the whole book on screen",
+      "proof.print": "Turn the print pages",
+      "proof.title": "The whole book, first page to last",
+      "proof.preparing": "Preparing the book…",
+      "proof.empty": "There is nothing to show yet: every section of this book is empty or left out of the book.",
+      "proof.failed": "The book could not be prepared. The error was: {error}"
+    },
+    "es": {
+      "expg.ebook": "Libro electrónico (EPUB)",
+      "expg.ebookSub": "Elige la tienda, comprueba el paquete y descarga el EPUB.",
+      "expg.print": "Impresión",
+      "expg.printSub": "Tamaño de corte, márgenes, la comprobación previa y el PDF listo para imprimir.",
+      "expg.files": "Manuscrito y otros archivos",
+      "expg.filesSub": "Markdown, una página web, Word y el manuscrito para envío.",
+      "expg.audio": "Guion de audiolibro",
+      "expg.audioSub": "Guiones para el narrador en el orden de ACX.",
+      "expg.boxset": "Estuche",
+      "expg.boxsetSub": "Varios libros en un solo EPUB.",
+      "expg.archive": "Archivo y compartir",
+      "expg.archiveSub": "Archivos terminados guardados en tu estantería y enlaces de lectura para lectores beta.",
+      "proof.h": "Mira primero el libro entero",
+      "proof.sub": "Puedes recorrer el libro entero, de la primera página a la última, antes de exportarlo. Todas las exportaciones funcionan sin este paso.",
+      "proof.read": "Leer el libro entero en pantalla",
+      "proof.print": "Pasar las páginas impresas",
+      "proof.title": "El libro entero, de la primera página a la última",
+      "proof.preparing": "Preparando el libro…",
+      "proof.empty": "Todavía no hay nada que mostrar: todas las secciones de este libro están vacías o fuera del libro.",
+      "proof.failed": "No se pudo preparar el libro. El error fue: {error}"
+    },
+    "fr": {
+      "expg.ebook": "Livre numérique (EPUB)",
+      "expg.ebookSub": "Choisissez la boutique, vérifiez le paquet et téléchargez l'EPUB.",
+      "expg.print": "Impression",
+      "expg.printSub": "Format de coupe, marges, contrôle prépresse et PDF prêt à imprimer.",
+      "expg.files": "Manuscrit et autres fichiers",
+      "expg.filesSub": "Markdown, une page web, Word et le manuscrit de soumission.",
+      "expg.audio": "Script de livre audio",
+      "expg.audioSub": "Des scripts de narration dans l'ordre ACX.",
+      "expg.boxset": "Coffret",
+      "expg.boxsetSub": "Plusieurs livres dans un seul EPUB.",
+      "expg.archive": "Archive et partage",
+      "expg.archiveSub": "Les fichiers terminés gardés sur votre étagère, et les liens de lecture pour vos bêta-lecteurs.",
+      "proof.h": "Voir d'abord le livre en entier",
+      "proof.sub": "Vous pouvez parcourir le livre en entier, de la première page à la dernière, avant de l'exporter. Tous les exports fonctionnent sans cette étape.",
+      "proof.read": "Lire le livre en entier à l'écran",
+      "proof.print": "Tourner les pages imprimées",
+      "proof.title": "Le livre en entier, de la première page à la dernière",
+      "proof.preparing": "Préparation du livre…",
+      "proof.empty": "Il n'y a encore rien à montrer : toutes les sections de ce livre sont vides ou laissées hors du livre.",
+      "proof.failed": "Le livre n'a pas pu être préparé. L'erreur était : {error}"
+    },
+    "de": {
+      "expg.ebook": "E-Book (EPUB)",
+      "expg.ebookSub": "Shop wählen, Paket prüfen und das EPUB herunterladen.",
+      "expg.print": "Druck",
+      "expg.printSub": "Beschnittformat, Ränder, Druckvorstufen-Prüfung und das druckfertige PDF.",
+      "expg.files": "Manuskript und andere Dateien",
+      "expg.filesSub": "Markdown, eine Webseite, Word und das Einsendungsmanuskript.",
+      "expg.audio": "Hörbuch-Skript",
+      "expg.audioSub": "Sprecherskripte in ACX-Reihenfolge.",
+      "expg.boxset": "Box-Set",
+      "expg.boxsetSub": "Mehrere Bücher in einem EPUB.",
+      "expg.archive": "Archiv und Teilen",
+      "expg.archiveSub": "Fertige Dateien in Ihrem Regal und Leselinks für Testleser.",
+      "proof.h": "Erst das ganze Buch ansehen",
+      "proof.sub": "Sie können das ganze Buch von der ersten bis zur letzten Seite durchgehen, bevor Sie es exportieren. Jeder Export funktioniert auch ohne diesen Schritt.",
+      "proof.read": "Das ganze Buch am Bildschirm lesen",
+      "proof.print": "Die Druckseiten durchblättern",
+      "proof.title": "Das ganze Buch, von der ersten bis zur letzten Seite",
+      "proof.preparing": "Das Buch wird vorbereitet…",
+      "proof.empty": "Es gibt noch nichts zu zeigen: Jeder Abschnitt dieses Buchs ist leer oder nicht ins Buch aufgenommen.",
+      "proof.failed": "Das Buch konnte nicht vorbereitet werden. Der Fehler war: {error}"
+    },
+    "it": {
+      "expg.ebook": "E-book (EPUB)",
+      "expg.ebookSub": "Scegli lo store, controlla il pacchetto e scarica l'EPUB.",
+      "expg.print": "Stampa",
+      "expg.printSub": "Formato di taglio, margini, controllo prestampa e PDF pronto per la stampa.",
+      "expg.files": "Manoscritto e altri file",
+      "expg.filesSub": "Markdown, una pagina web, Word e il manoscritto per l'invio.",
+      "expg.audio": "Copione per audiolibro",
+      "expg.audioSub": "Copioni per il narratore nell'ordine ACX.",
+      "expg.boxset": "Cofanetto",
+      "expg.boxsetSub": "Più libri in un solo EPUB.",
+      "expg.archive": "Archivio e condivisione",
+      "expg.archiveSub": "I file finiti conservati nella tua libreria e i link di lettura per i beta reader.",
+      "proof.h": "Guarda prima il libro intero",
+      "proof.sub": "Puoi scorrere il libro intero, dalla prima pagina all'ultima, prima di esportarlo. Ogni esportazione funziona anche senza questo passaggio.",
+      "proof.read": "Leggi il libro intero a schermo",
+      "proof.print": "Sfoglia le pagine di stampa",
+      "proof.title": "Il libro intero, dalla prima pagina all'ultima",
+      "proof.preparing": "Preparazione del libro…",
+      "proof.empty": "Non c'è ancora niente da mostrare: tutte le sezioni di questo libro sono vuote o escluse dal libro.",
+      "proof.failed": "Non è stato possibile preparare il libro. L'errore era: {error}"
+    },
+    "pt": {
+      "expg.ebook": "Livro eletrónico (EPUB)",
+      "expg.ebookSub": "Escolha a loja, verifique o pacote e transfira o EPUB.",
+      "expg.print": "Impressão",
+      "expg.printSub": "Tamanho de corte, margens, verificação pré-impressão e o PDF pronto para impressão.",
+      "expg.files": "Manuscrito e outros ficheiros",
+      "expg.filesSub": "Markdown, uma página web, Word e o manuscrito para submissão.",
+      "expg.audio": "Guião de audiolivro",
+      "expg.audioSub": "Guiões para o narrador na ordem ACX.",
+      "expg.boxset": "Conjunto",
+      "expg.boxsetSub": "Vários livros num só EPUB.",
+      "expg.archive": "Arquivo e partilha",
+      "expg.archiveSub": "Ficheiros terminados guardados na sua estante e ligações de leitura para leitores beta.",
+      "proof.h": "Veja primeiro o livro inteiro",
+      "proof.sub": "Pode percorrer o livro inteiro, da primeira página à última, antes de o exportar. Todas as exportações funcionam sem este passo.",
+      "proof.read": "Ler o livro inteiro no ecrã",
+      "proof.print": "Folhear as páginas de impressão",
+      "proof.title": "O livro inteiro, da primeira página à última",
+      "proof.preparing": "A preparar o livro…",
+      "proof.empty": "Ainda não há nada para mostrar: todas as secções deste livro estão vazias ou fora do livro.",
+      "proof.failed": "Não foi possível preparar o livro. O erro foi: {error}"
+    },
+    "nl": {
+      "expg.ebook": "E-boek (EPUB)",
+      "expg.ebookSub": "Kies de winkel, controleer het pakket en download de EPUB.",
+      "expg.print": "Druk",
+      "expg.printSub": "Snijformaat, marges, de drukvoorcontrole en de drukklare pdf.",
+      "expg.files": "Manuscript en andere bestanden",
+      "expg.filesSub": "Markdown, een webpagina, Word en het inzendmanuscript.",
+      "expg.audio": "Luisterboekscript",
+      "expg.audioSub": "Vertellersscripts in ACX-volgorde.",
+      "expg.boxset": "Boxset",
+      "expg.boxsetSub": "Meerdere boeken in één EPUB.",
+      "expg.archive": "Archief en delen",
+      "expg.archiveSub": "Afgeronde bestanden op uw boekenplank, en leeslinks voor proeflezers.",
+      "proof.h": "Bekijk eerst het hele boek",
+      "proof.sub": "U kunt het hele boek doorlopen, van de eerste tot de laatste pagina, voordat u het exporteert. Elke export werkt ook zonder deze stap.",
+      "proof.read": "Het hele boek op het scherm lezen",
+      "proof.print": "Door de drukpagina's bladeren",
+      "proof.title": "Het hele boek, van de eerste tot de laatste pagina",
+      "proof.preparing": "Het boek wordt voorbereid…",
+      "proof.empty": "Er is nog niets te tonen: elke sectie van dit boek is leeg of buiten het boek gelaten.",
+      "proof.failed": "Het boek kon niet worden voorbereid. De fout was: {error}"
+    },
+    "pl": {
+      "expg.ebook": "E-book (EPUB)",
+      "expg.ebookSub": "Wybierz sklep, sprawdź pakiet i pobierz EPUB.",
+      "expg.print": "Druk",
+      "expg.printSub": "Format cięcia, marginesy, kontrola przeddrukowa i PDF gotowy do druku.",
+      "expg.files": "Maszynopis i inne pliki",
+      "expg.filesSub": "Markdown, strona internetowa, Word i maszynopis do wysyłki.",
+      "expg.audio": "Skrypt audiobooka",
+      "expg.audioSub": "Skrypty dla lektora w kolejności ACX.",
+      "expg.boxset": "Zestaw",
+      "expg.boxsetSub": "Kilka książek w jednym EPUB.",
+      "expg.archive": "Archiwum i udostępnianie",
+      "expg.archiveSub": "Gotowe pliki przechowywane na twojej półce oraz linki do czytania dla betaczytelników.",
+      "proof.h": "Najpierw zobacz całą książkę",
+      "proof.sub": "Możesz przejrzeć całą książkę, od pierwszej strony do ostatniej, zanim ją wyeksportujesz. Każdy eksport działa także bez tego kroku.",
+      "proof.read": "Przeczytaj całą książkę na ekranie",
+      "proof.print": "Przewracaj strony do druku",
+      "proof.title": "Cała książka, od pierwszej strony do ostatniej",
+      "proof.preparing": "Przygotowywanie książki…",
+      "proof.empty": "Nie ma jeszcze nic do pokazania: każda sekcja tej książki jest pusta albo pominięta w książce.",
+      "proof.failed": "Nie udało się przygotować książki. Błąd: {error}"
+    },
+    "ru": {
+      "expg.ebook": "Электронная книга (EPUB)",
+      "expg.ebookSub": "Выберите магазин, проверьте пакет и скачайте EPUB.",
+      "expg.print": "Печать",
+      "expg.printSub": "Обрезной формат, поля, предпечатная проверка и PDF, готовый к печати.",
+      "expg.files": "Рукопись и другие файлы",
+      "expg.filesSub": "Markdown, веб-страница, Word и рукопись для подачи.",
+      "expg.audio": "Сценарий аудиокниги",
+      "expg.audioSub": "Сценарии для чтеца в порядке ACX.",
+      "expg.boxset": "Бокс-сет",
+      "expg.boxsetSub": "Несколько книг в одном EPUB.",
+      "expg.archive": "Архив и доступ для читателей",
+      "expg.archiveSub": "Готовые файлы на вашей полке и ссылки для чтения для бета-читателей.",
+      "proof.h": "Сначала посмотрите книгу целиком",
+      "proof.sub": "Перед экспортом можно пройти всю книгу от первой страницы до последней. Любой экспорт работает и без этого шага.",
+      "proof.read": "Прочитать всю книгу на экране",
+      "proof.print": "Листать печатные страницы",
+      "proof.title": "Вся книга, от первой страницы до последней",
+      "proof.preparing": "Книга готовится…",
+      "proof.empty": "Показывать пока нечего: все разделы этой книги пусты или не включены в книгу.",
+      "proof.failed": "Не удалось подготовить книгу. Ошибка: {error}"
+    },
+    "tr": {
+      "expg.ebook": "E-kitap (EPUB)",
+      "expg.ebookSub": "Mağazayı seçin, paketi denetleyin ve EPUB'ı indirin.",
+      "expg.print": "Baskı",
+      "expg.printSub": "Kesim boyutu, kenar boşlukları, baskı öncesi kontrol ve baskıya hazır PDF.",
+      "expg.files": "Müsvedde ve diğer dosyalar",
+      "expg.filesSub": "Markdown, bir web sayfası, Word ve gönderim müsveddesi.",
+      "expg.audio": "Sesli kitap metni",
+      "expg.audioSub": "ACX sırasına göre anlatıcı metinleri.",
+      "expg.boxset": "Kutu seti",
+      "expg.boxsetSub": "Tek bir EPUB içinde birkaç kitap.",
+      "expg.archive": "Arşiv ve paylaşım",
+      "expg.archiveSub": "Rafınızda saklanan bitmiş dosyalar ve beta okurlar için okuma bağlantıları.",
+      "proof.h": "Önce kitabın tamamına bakın",
+      "proof.sub": "Dışa aktarmadan önce kitabın tamamını ilk sayfadan son sayfaya kadar gözden geçirebilirsiniz. Her dışa aktarma bu adım olmadan da çalışır.",
+      "proof.read": "Kitabın tamamını ekranda oku",
+      "proof.print": "Baskı sayfalarını çevir",
+      "proof.title": "Kitabın tamamı, ilk sayfadan son sayfaya",
+      "proof.preparing": "Kitap hazırlanıyor…",
+      "proof.empty": "Henüz gösterilecek bir şey yok: bu kitabın her bölümü boş ya da kitabın dışında bırakılmış.",
+      "proof.failed": "Kitap hazırlanamadı. Hata şuydu: {error}"
+    },
+    "ar": {
+      "expg.ebook": "كتاب إلكتروني (EPUB)",
+      "expg.ebookSub": "اختر المتجر، وافحص الحزمة، ونزّل ملف EPUB.",
+      "expg.print": "الطباعة",
+      "expg.printSub": "حجم القص، والهوامش، والفحص قبل الطباعة، وملف PDF الجاهز للطباعة.",
+      "expg.files": "المخطوطة وملفات أخرى",
+      "expg.filesSub": "Markdown، وصفحة ويب، وWord، ومخطوطة التقديم.",
+      "expg.audio": "نص الكتاب الصوتي",
+      "expg.audioSub": "نصوص للراوي بترتيب ACX.",
+      "expg.boxset": "مجموعة صندوقية",
+      "expg.boxsetSub": "عدة كتب في ملف EPUB واحد.",
+      "expg.archive": "الأرشيف والمشاركة",
+      "expg.archiveSub": "الملفات المنجزة المحفوظة على رفّك، وروابط القراءة للقرّاء التجريبيين.",
+      "proof.h": "شاهد الكتاب كاملًا أولًا",
+      "proof.sub": "يمكنك تصفّح الكتاب كاملًا، من صفحته الأولى إلى الأخيرة، قبل تصديره. كل تصدير يعمل من دون هذه الخطوة.",
+      "proof.read": "اقرأ الكتاب كاملًا على الشاشة",
+      "proof.print": "قلّب صفحات الطباعة",
+      "proof.title": "الكتاب كاملًا، من الصفحة الأولى إلى الأخيرة",
+      "proof.preparing": "جارٍ تجهيز الكتاب…",
+      "proof.empty": "لا شيء يُعرض بعد: كل أقسام هذا الكتاب فارغة أو مستبعدة من الكتاب.",
+      "proof.failed": "تعذّر تجهيز الكتاب. الخطأ: {error}"
+    },
+    "hi": {
+      "expg.ebook": "ई-बुक (EPUB)",
+      "expg.ebookSub": "स्टोर चुनें, पैकेज की जाँच करें और EPUB डाउनलोड करें।",
+      "expg.print": "प्रिंट",
+      "expg.printSub": "ट्रिम साइज़, मार्जिन, प्रिंट की जाँच और प्रिंट के लिए तैयार PDF।",
+      "expg.files": "पांडुलिपि और दूसरी फ़ाइलें",
+      "expg.filesSub": "Markdown, वेब पेज, Word और भेजने के लिए पांडुलिपि।",
+      "expg.audio": "ऑडियोबुक स्क्रिप्ट",
+      "expg.audioSub": "ACX के क्रम में कथावाचक के लिए स्क्रिप्ट।",
+      "expg.boxset": "बॉक्स सेट",
+      "expg.boxsetSub": "कई किताबें एक EPUB में।",
+      "expg.archive": "संग्रह और शेयर करना",
+      "expg.archiveSub": "आपके शेल्फ़ पर रखी तैयार फ़ाइलें, और बीटा पाठकों के लिए पढ़ने के लिंक।",
+      "proof.h": "पहले पूरी किताब देखें",
+      "proof.sub": "एक्सपोर्ट करने से पहले आप पूरी किताब, पहले पेज से आखिरी तक, देख सकते हैं। हर एक्सपोर्ट इसके बिना भी काम करता है।",
+      "proof.read": "पूरी किताब स्क्रीन पर पढ़ें",
+      "proof.print": "प्रिंट के पेज पलटें",
+      "proof.title": "पूरी किताब, पहले पेज से आखिरी तक",
+      "proof.preparing": "किताब तैयार हो रही है…",
+      "proof.empty": "अभी दिखाने के लिए कुछ नहीं है: इस किताब का हर सेक्शन खाली है या किताब से बाहर रखा गया है।",
+      "proof.failed": "किताब तैयार नहीं हो सकी। गड़बड़ी यह थी: {error}"
+    },
+    "mr": {
+      "expg.ebook": "ई-बुक (EPUB)",
+      "expg.ebookSub": "स्टोअर निवडा, पॅकेज तपासा आणि EPUB डाउनलोड करा.",
+      "expg.print": "प्रिंट",
+      "expg.printSub": "ट्रिम साइझ, समास, प्रिंट तपासणी आणि प्रिंटसाठी तयार PDF.",
+      "expg.files": "हस्तलिखित आणि इतर फाइल",
+      "expg.filesSub": "Markdown, वेब पान, Word आणि पाठवण्यासाठीचे हस्तलिखित.",
+      "expg.audio": "ऑडिओबुक स्क्रिप्ट",
+      "expg.audioSub": "ACX क्रमाने निवेदकासाठी स्क्रिप्ट.",
+      "expg.boxset": "बॉक्स सेट",
+      "expg.boxsetSub": "एकाच EPUB मध्ये अनेक पुस्तके.",
+      "expg.archive": "संग्रह आणि शेअरिंग",
+      "expg.archiveSub": "तुमच्या शेल्फवर ठेवलेल्या तयार फाइल, आणि बीटा वाचकांसाठी वाचनाच्या लिंक.",
+      "proof.h": "आधी पूर्ण पुस्तक पाहा",
+      "proof.sub": "एक्सपोर्ट करण्याआधी तुम्ही पहिल्या पानापासून शेवटच्या पानापर्यंत पूर्ण पुस्तक पाहू शकता. हे न करताही प्रत्येक एक्सपोर्ट चालतो.",
+      "proof.read": "पूर्ण पुस्तक स्क्रीनवर वाचा",
+      "proof.print": "प्रिंटची पाने उलटा",
+      "proof.title": "पूर्ण पुस्तक, पहिल्या पानापासून शेवटपर्यंत",
+      "proof.preparing": "पुस्तक तयार होत आहे…",
+      "proof.empty": "अजून दाखवण्यासारखे काही नाही: या पुस्तकाचा प्रत्येक विभाग रिकामा आहे किंवा पुस्तकातून वगळलेला आहे.",
+      "proof.failed": "पुस्तक तयार करता आले नाही. त्रुटी अशी होती: {error}"
+    },
+    "ja": {
+      "expg.ebook": "電子書籍（EPUB）",
+      "expg.ebookSub": "ストアを選び、パッケージを確認して、EPUBをダウンロードします。",
+      "expg.print": "印刷",
+      "expg.printSub": "仕上がりサイズ、余白、印刷プリフライト、印刷用PDF。",
+      "expg.files": "原稿とその他のファイル",
+      "expg.filesSub": "Markdown、ウェブページ、Word、投稿用原稿。",
+      "expg.audio": "オーディオブック台本",
+      "expg.audioSub": "ACXの順序で並べたナレーター用台本。",
+      "expg.boxset": "ボックスセット",
+      "expg.boxsetSub": "複数の本を1つのEPUBに。",
+      "expg.archive": "保管庫と共有",
+      "expg.archiveSub": "本棚に保管した完成ファイルと、ベータ読者向けの閲覧リンク。",
+      "proof.h": "まず本全体を見る",
+      "proof.sub": "書き出す前に、最初のページから最後のページまで本全体を通して確認できます。確認しなくても、どの書き出しも使えます。",
+      "proof.read": "本全体を画面で読む",
+      "proof.print": "印刷ページをめくる",
+      "proof.title": "本全体、最初のページから最後のページまで",
+      "proof.preparing": "本を準備しています…",
+      "proof.empty": "まだ表示するものがありません。この本のセクションはすべて空か、本から外されています。",
+      "proof.failed": "本を準備できませんでした。エラー：{error}"
+    },
+    "zh-Hans": {
+      "expg.ebook": "电子书（EPUB）",
+      "expg.ebookSub": "选择书店，检查文件包，下载 EPUB。",
+      "expg.print": "印刷",
+      "expg.printSub": "裁切尺寸、页边距、印前检查和可印刷 PDF。",
+      "expg.files": "稿件和其他文件",
+      "expg.filesSub": "Markdown、网页、Word 和投稿稿件。",
+      "expg.audio": "有声书脚本",
+      "expg.audioSub": "按 ACX 顺序排列的朗读者脚本。",
+      "expg.boxset": "套装",
+      "expg.boxsetSub": "多本书合为一个 EPUB。",
+      "expg.archive": "存档与分享",
+      "expg.archiveSub": "保存在你书架上的成品文件，以及给试读读者的阅读链接。",
+      "proof.h": "先看完整本书",
+      "proof.sub": "导出之前，你可以把整本书从第一页看到最后一页。不看也可以，任何导出都照常可用。",
+      "proof.read": "在屏幕上通读整本书",
+      "proof.print": "翻看印刷页面",
+      "proof.title": "整本书，从第一页到最后一页",
+      "proof.preparing": "正在准备这本书…",
+      "proof.empty": "还没有可显示的内容：这本书的每个章节都是空的，或未收入书中。",
+      "proof.failed": "无法准备这本书。错误：{error}"
+    }
+  },
+  "html": {
+    "const": "EXPORTPROOF_STRINGS",
+    "frame": {
+      "before": [
+        "      /* ==== BEUK:exportproof ==== — Studio 2.0's export screen (studio/src/export/groups.ts, Proof.tsx): the six groups'",
+        "         names and their one line each (expg.*), and the proof of the whole book before exporting (proof.*: 8 keys; the",
+        "         scrolling frame's four went with it on 2026-11-29, when the book viewer replaced it). 1.0's own",
+        "         export modal does not use them. All 13 packs (the 12 beside English are drafts for V's sign-off:",
+        "         docs/strings-pending-signoff.md) */",
+        "      const EXPORTPROOF_STRINGS = "
+      ],
+      "after": [
+        ";",
+        "      Object.keys(EXPORTPROOF_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], EXPORTPROOF_STRINGS[code]); });",
+        "      /* ==== /BEUK:exportproof ==== */"
+      ]
+    },
+    "object": {
+      "indent": "\n        ",
+      "lines": [
+        ["en"],
+        ["es"],
+        ["fr"],
+        ["de"],
+        ["it"],
+        ["pt"],
+        ["nl"],
+        ["pl"],
+        ["ru"],
+        ["tr"],
+        ["ar"],
+        ["ja"],
+        ["zh-Hans"]
+      ],
+      "child": {
+        "en": {
+          "inline": true,
+          "lines": [
+            ["expg.ebook", "expg.ebookSub", "expg.print", "expg.printSub", "expg.files", "expg.filesSub", "expg.audio", "expg.audioSub", "expg.boxset", "expg.boxsetSub", "expg.archive", "expg.archiveSub", "proof.h", "proof.sub", "proof.read", "proof.print", "proof.title", "proof.preparing", "proof.empty", "proof.failed"]
+          ],
+          "tail": " "
+        },
+        "es": {
+          "inline": true,
+          "lines": [
+            ["expg.ebook", "expg.ebookSub", "expg.print", "expg.printSub", "expg.files", "expg.filesSub", "expg.audio", "expg.audioSub", "expg.boxset", "expg.boxsetSub", "expg.archive", "expg.archiveSub", "proof.h", "proof.sub", "proof.read", "proof.print", "proof.title", "proof.preparing", "proof.empty", "proof.failed"]
+          ],
+          "tail": " "
+        },
+        "fr": {
+          "inline": true,
+          "lines": [
+            ["expg.ebook", "expg.ebookSub", "expg.print", "expg.printSub", "expg.files", "expg.filesSub", "expg.audio", "expg.audioSub", "expg.boxset", "expg.boxsetSub", "expg.archive", "expg.archiveSub", "proof.h", "proof.sub", "proof.read", "proof.print", "proof.title", "proof.preparing", "proof.empty", "proof.failed"]
+          ],
+          "tail": " "
+        },
+        "de": {
+          "inline": true,
+          "lines": [
+            ["expg.ebook", "expg.ebookSub", "expg.print", "expg.printSub", "expg.files", "expg.filesSub", "expg.audio", "expg.audioSub", "expg.boxset", "expg.boxsetSub", "expg.archive", "expg.archiveSub", "proof.h", "proof.sub", "proof.read", "proof.print", "proof.title", "proof.preparing", "proof.empty", "proof.failed"]
+          ],
+          "tail": " "
+        },
+        "it": {
+          "inline": true,
+          "lines": [
+            ["expg.ebook", "expg.ebookSub", "expg.print", "expg.printSub", "expg.files", "expg.filesSub", "expg.audio", "expg.audioSub", "expg.boxset", "expg.boxsetSub", "expg.archive", "expg.archiveSub", "proof.h", "proof.sub", "proof.read", "proof.print", "proof.title", "proof.preparing", "proof.empty", "proof.failed"]
+          ],
+          "tail": " "
+        },
+        "pt": {
+          "inline": true,
+          "lines": [
+            ["expg.ebook", "expg.ebookSub", "expg.print", "expg.printSub", "expg.files", "expg.filesSub", "expg.audio", "expg.audioSub", "expg.boxset", "expg.boxsetSub", "expg.archive", "expg.archiveSub", "proof.h", "proof.sub", "proof.read", "proof.print", "proof.title", "proof.preparing", "proof.empty", "proof.failed"]
+          ],
+          "tail": " "
+        },
+        "nl": {
+          "inline": true,
+          "lines": [
+            ["expg.ebook", "expg.ebookSub", "expg.print", "expg.printSub", "expg.files", "expg.filesSub", "expg.audio", "expg.audioSub", "expg.boxset", "expg.boxsetSub", "expg.archive", "expg.archiveSub", "proof.h", "proof.sub", "proof.read", "proof.print", "proof.title", "proof.preparing", "proof.empty", "proof.failed"]
+          ],
+          "tail": " "
+        },
+        "pl": {
+          "inline": true,
+          "lines": [
+            ["expg.ebook", "expg.ebookSub", "expg.print", "expg.printSub", "expg.files", "expg.filesSub", "expg.audio", "expg.audioSub", "expg.boxset", "expg.boxsetSub", "expg.archive", "expg.archiveSub", "proof.h", "proof.sub", "proof.read", "proof.print", "proof.title", "proof.preparing", "proof.empty", "proof.failed"]
+          ],
+          "tail": " "
+        },
+        "ru": {
+          "inline": true,
+          "lines": [
+            ["expg.ebook", "expg.ebookSub", "expg.print", "expg.printSub", "expg.files", "expg.filesSub", "expg.audio", "expg.audioSub", "expg.boxset", "expg.boxsetSub", "expg.archive", "expg.archiveSub", "proof.h", "proof.sub", "proof.read", "proof.print", "proof.title", "proof.preparing", "proof.empty", "proof.failed"]
+          ],
+          "tail": " "
+        },
+        "tr": {
+          "inline": true,
+          "lines": [
+            ["expg.ebook", "expg.ebookSub", "expg.print", "expg.printSub", "expg.files", "expg.filesSub", "expg.audio", "expg.audioSub", "expg.boxset", "expg.boxsetSub", "expg.archive", "expg.archiveSub", "proof.h", "proof.sub", "proof.read", "proof.print", "proof.title", "proof.preparing", "proof.empty", "proof.failed"]
+          ],
+          "tail": " "
+        },
+        "ar": {
+          "inline": true,
+          "lines": [
+            ["expg.ebook", "expg.ebookSub", "expg.print", "expg.printSub", "expg.files", "expg.filesSub", "expg.audio", "expg.audioSub", "expg.boxset", "expg.boxsetSub", "expg.archive", "expg.archiveSub", "proof.h", "proof.sub", "proof.read", "proof.print", "proof.title", "proof.preparing", "proof.empty", "proof.failed"]
+          ],
+          "tail": " "
+        },
+        "ja": {
+          "inline": true,
+          "lines": [
+            ["expg.ebook", "expg.ebookSub", "expg.print", "expg.printSub", "expg.files", "expg.filesSub", "expg.audio", "expg.audioSub", "expg.boxset", "expg.boxsetSub", "expg.archive", "expg.archiveSub", "proof.h", "proof.sub", "proof.read", "proof.print", "proof.title", "proof.preparing", "proof.empty", "proof.failed"]
+          ],
+          "tail": " "
+        },
+        "zh-Hans": {
+          "inline": true,
+          "lines": [
+            ["expg.ebook", "expg.ebookSub", "expg.print", "expg.printSub", "expg.files", "expg.filesSub", "expg.audio", "expg.audioSub", "expg.boxset", "expg.boxsetSub", "expg.archive", "expg.archiveSub", "proof.h", "proof.sub", "proof.read", "proof.print", "proof.title", "proof.preparing", "proof.empty", "proof.failed"]
+          ],
+          "tail": " "
+        }
+      },
+      "tail": "\n      "
+    }
+  }
+}

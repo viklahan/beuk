@@ -1,0 +1,378 @@
+{
+  "language": "fa",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "شیرین",
+        "transliteration": "Shirin",
+        "meaning": "sweet and gentle"
+      },
+      {
+        "display": "نیلوفر",
+        "transliteration": "Niloufar",
+        "meaning": "water lily"
+      },
+      {
+        "display": "پروین",
+        "transliteration": "Parvin",
+        "meaning": "Pleiades cluster"
+      },
+      {
+        "display": "سارا",
+        "transliteration": "Sara",
+        "meaning": "pure"
+      },
+      {
+        "display": "مهرناز",
+        "transliteration": "Mehrnaz",
+        "meaning": "sunlight grace"
+      },
+      {
+        "display": "لاله",
+        "transliteration": "Laleh",
+        "meaning": "tulip"
+      }
+    ],
+    "m": [
+      {
+        "display": "دارا",
+        "transliteration": "Dara",
+        "meaning": "wealthy keeper"
+      },
+      {
+        "display": "کامران",
+        "transliteration": "Kamran",
+        "meaning": "fortunate"
+      },
+      {
+        "display": "سهراب",
+        "transliteration": "Sohrab",
+        "meaning": "bright luster"
+      },
+      {
+        "display": "بهمن",
+        "transliteration": "Bahman",
+        "meaning": "good mind"
+      },
+      {
+        "display": "فرهاد",
+        "transliteration": "Farhad",
+        "meaning": "wise craftsman"
+      },
+      {
+        "display": "پیمان",
+        "transliteration": "Peyman",
+        "meaning": "pledge"
+      }
+    ],
+    "n": [
+      {
+        "display": "امید",
+        "transliteration": "Omid",
+        "meaning": "hope"
+      },
+      {
+        "display": "بهار",
+        "transliteration": "Bahar",
+        "meaning": "spring"
+      },
+      {
+        "display": "باران",
+        "transliteration": "Baran",
+        "meaning": "rain"
+      },
+      {
+        "display": "آذر",
+        "transliteration": "Azar",
+        "meaning": "firelight"
+      },
+      {
+        "display": "روشن",
+        "transliteration": "Roshan",
+        "meaning": "bright"
+      },
+      {
+        "display": "نسیم",
+        "transliteration": "Nasim",
+        "meaning": "breeze"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "کاظمی",
+      "transliteration": "Kazemi",
+      "meaning": "patient"
+    },
+    {
+      "display": "فرهادی",
+      "transliteration": "Farhadi",
+      "meaning": "of Farhad"
+    },
+    {
+      "display": "نوری",
+      "transliteration": "Nouri",
+      "meaning": "of light"
+    },
+    {
+      "display": "شیرازی",
+      "transliteration": "Shirazi",
+      "meaning": "from Shiraz"
+    },
+    {
+      "display": "رادمهر",
+      "transliteration": "Radmehr",
+      "meaning": "generous sun"
+    },
+    {
+      "display": "بهرامی",
+      "transliteration": "Bahrami",
+      "meaning": "resolute"
+    }
+  ],
+  "places": [
+    {
+      "display": "بندر سپید",
+      "transliteration": "Bandar-e Sepid",
+      "meaning": "white port"
+    },
+    {
+      "display": "دره مه",
+      "transliteration": "Darreh-ye Meh",
+      "meaning": "misty valley"
+    },
+    {
+      "display": "پل سنگی",
+      "transliteration": "Pol-e Sangi",
+      "meaning": "stone bridge"
+    },
+    {
+      "display": "چشمه زلال",
+      "transliteration": "Cheshmeh-ye Zolal",
+      "meaning": "clear spring"
+    },
+    {
+      "display": "کوهسار",
+      "transliteration": "Kuhsar",
+      "meaning": "highland"
+    },
+    {
+      "display": "باغ باد",
+      "transliteration": "Bagh-e Bad",
+      "meaning": "wind garden"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "هیچ اسکله‌ای کشتیِ زمستان‌گذران را از یاد نمی‌برد.",
+      "attributedTo": "اسفندیار رادمهر، دفتر بندر"
+    },
+    {
+      "text": "مه روی آب، فانوس دریایی و چراغ دستی را برابر می‌کند.",
+      "attributedTo": "مهری نوری، نامه‌های بندر سپید"
+    },
+    {
+      "text": "دفتر گمرک وزن صندوق را می‌نویسد و از رازش خاموش می‌ماند.",
+      "attributedTo": "کیوان فرهادی، گزارش راه"
+    },
+    {
+      "text": "نامه‌ای که در کشو بماند از نامه فرستاده سنگین‌تر است.",
+      "attributedTo": "سیمین بهرامی، یادداشت‌ها"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "اداره",
+            "value": "اداره بندر و گمرک, {place}"
+          },
+          {
+            "label": "شماره",
+            "value": "{ref}"
+          },
+          {
+            "label": "تاریخ",
+            "value": "{date}"
+          },
+          {
+            "label": "فرستنده",
+            "value": "{person}"
+          },
+          {
+            "label": "موضوع",
+            "value": "مجوز پهلوگیری و صورت بار"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "اداره",
+            "value": "اداره پست و تلگراف, {place}"
+          },
+          {
+            "label": "شماره",
+            "value": "{ref}"
+          },
+          {
+            "label": "تاریخ",
+            "value": "{date}"
+          },
+          {
+            "label": "فرستنده",
+            "value": "{person}"
+          },
+          {
+            "label": "موضوع",
+            "value": "گزارش فصلی ترابری"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "تلگرافخانه",
+            "value": "{place}"
+          },
+          {
+            "label": "تاریخ",
+            "value": "{date}"
+          },
+          {
+            "label": "گیرنده",
+            "value": "{person}"
+          },
+          {
+            "label": "تلگرام",
+            "value": "کشتی به سبب مه تأخیر دارد نقطه در اسکله منتظر بمانید نقطه"
+          },
+          {
+            "label": "شماره",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "تلگرافخانه",
+            "value": "{place}"
+          },
+          {
+            "label": "تاریخ",
+            "value": "{date}"
+          },
+          {
+            "label": "گیرنده",
+            "value": "{person}"
+          },
+          {
+            "label": "تلگرام",
+            "value": "اسناد سالم رسید نقطه دریافت را تأیید کنید نقطه"
+          },
+          {
+            "label": "شماره",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "بارنامه",
+            "value": "{ref}"
+          },
+          {
+            "label": "مبدأ",
+            "value": "{place}"
+          },
+          {
+            "label": "تحویل‌گیرنده",
+            "value": "{person}"
+          },
+          {
+            "label": "محموله",
+            "value": "ده جعبه ابزار نقشه‌برداری و نقشه"
+          },
+          {
+            "label": "تاریخ",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "بارنامه",
+            "value": "{ref}"
+          },
+          {
+            "label": "مبدأ",
+            "value": "{place}"
+          },
+          {
+            "label": "تحویل‌گیرنده",
+            "value": "{person}"
+          },
+          {
+            "label": "محموله",
+            "value": "شش بسته پارچه کتان"
+          },
+          {
+            "label": "تاریخ",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "مرجع",
+            "value": "مهر گمرک — {place}"
+          },
+          {
+            "label": "تاریخ",
+            "value": "{date}"
+          },
+          {
+            "label": "مأمور",
+            "value": "{person}"
+          },
+          {
+            "label": "شماره",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "مرجع",
+            "value": "ثبت اسناد شهری — {place}"
+          },
+          {
+            "label": "تاریخ",
+            "value": "{date}"
+          },
+          {
+            "label": "مأمور",
+            "value": "{person}"
+          },
+          {
+            "label": "شماره",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

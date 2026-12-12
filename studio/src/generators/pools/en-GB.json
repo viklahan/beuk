@@ -1,0 +1,378 @@
+{
+  "language": "en-GB",
+  "script": "latin",
+  "given": {
+    "f": [
+      {
+        "display": "Imogen",
+        "transliteration": null,
+        "meaning": "maiden daughter"
+      },
+      {
+        "display": "Beatrice",
+        "transliteration": null,
+        "meaning": "bringer of joy"
+      },
+      {
+        "display": "Harriet",
+        "transliteration": null,
+        "meaning": "home ruler"
+      },
+      {
+        "display": "Philippa",
+        "transliteration": null,
+        "meaning": "lover of horses"
+      },
+      {
+        "display": "Gemma",
+        "transliteration": null,
+        "meaning": "precious stone"
+      },
+      {
+        "display": "Rosalind",
+        "transliteration": null,
+        "meaning": "gentle horse"
+      }
+    ],
+    "m": [
+      {
+        "display": "Alistair",
+        "transliteration": null,
+        "meaning": "defender of folk"
+      },
+      {
+        "display": "Callum",
+        "transliteration": null,
+        "meaning": "peaceful dove"
+      },
+      {
+        "display": "Nigel",
+        "transliteration": null,
+        "meaning": "dark-haired champion"
+      },
+      {
+        "display": "Barnaby",
+        "transliteration": null,
+        "meaning": "son of comfort"
+      },
+      {
+        "display": "Rupert",
+        "transliteration": null,
+        "meaning": "bright fame"
+      },
+      {
+        "display": "Hugh",
+        "transliteration": null,
+        "meaning": "mind and spirit"
+      }
+    ],
+    "n": [
+      {
+        "display": "Rowan",
+        "transliteration": null,
+        "meaning": "rowan tree"
+      },
+      {
+        "display": "Blair",
+        "transliteration": null,
+        "meaning": "meadow plain"
+      },
+      {
+        "display": "Wren",
+        "transliteration": null,
+        "meaning": "small songbird"
+      },
+      {
+        "display": "Bryn",
+        "transliteration": null,
+        "meaning": "green hill"
+      },
+      {
+        "display": "Sasha",
+        "transliteration": null,
+        "meaning": "protector"
+      },
+      {
+        "display": "Jude",
+        "transliteration": null,
+        "meaning": "praised one"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Pemberton",
+      "transliteration": null,
+      "meaning": "barley farm on hill"
+    },
+    {
+      "display": "Hargreaves",
+      "transliteration": null,
+      "meaning": "hare grove"
+    },
+    {
+      "display": "Thornhill",
+      "transliteration": null,
+      "meaning": "thorn-covered hill"
+    },
+    {
+      "display": "Wainwright",
+      "transliteration": null,
+      "meaning": "wagon builder"
+    },
+    {
+      "display": "Langley",
+      "transliteration": null,
+      "meaning": "long clearing"
+    },
+    {
+      "display": "Bramley",
+      "transliteration": null,
+      "meaning": "bramble woodland"
+    }
+  ],
+  "places": [
+    {
+      "display": "Brampton-on-Wye",
+      "transliteration": null,
+      "meaning": "broom farm by the river"
+    },
+    {
+      "display": "Cromwell Fen",
+      "transliteration": null,
+      "meaning": "winding stream marsh"
+    },
+    {
+      "display": "Highbridge",
+      "transliteration": null,
+      "meaning": "tall stone span"
+    },
+    {
+      "display": "Larkspur Quay",
+      "transliteration": null,
+      "meaning": "flower wharf"
+    },
+    {
+      "display": "Stanton Moor",
+      "transliteration": null,
+      "meaning": "stone settlement heath"
+    },
+    {
+      "display": "Wychwood",
+      "transliteration": null,
+      "meaning": "elm woodland"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Rain teaches every roof in the shire where its weakest slate lies.",
+      "attributedTo": "Dr. Godfrey Hargreaves, Parish Notebooks"
+    },
+    {
+      "text": "A quiet solicitor hears more confessions than a country vicar.",
+      "attributedTo": "Lavinia Pemberton, Chancery Diaries"
+    },
+    {
+      "text": "The timetable promises precision; the fog keeps its own counsel.",
+      "attributedTo": "Archibald Wain, Midlands Rail Gazette"
+    },
+    {
+      "text": "Politeness is the mortar that holds an old house long after the beams sag.",
+      "attributedTo": "Sybil Thornhill, Country Correspondence"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Chambers",
+            "value": "Board of Inland Navigation, {place}"
+          },
+          {
+            "label": "Reference",
+            "value": "{ref}"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          },
+          {
+            "label": "From",
+            "value": "{person}"
+          },
+          {
+            "label": "Subject",
+            "value": "Canal lock maintenance schedule"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Chambers",
+            "value": "Shire Land Registry, {place}"
+          },
+          {
+            "label": "Reference",
+            "value": "{ref}"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          },
+          {
+            "label": "From",
+            "value": "{person}"
+          },
+          {
+            "label": "Subject",
+            "value": "Estate boundary inspection"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Post Office",
+            "value": "{place}"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          },
+          {
+            "label": "To",
+            "value": "{person}"
+          },
+          {
+            "label": "Dispatch",
+            "value": "TRAIN HELD AT JUNCTION STOP MEET CARRIAGE AT SIX STOP"
+          },
+          {
+            "label": "Reference",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Post Office",
+            "value": "{place}"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          },
+          {
+            "label": "To",
+            "value": "{person}"
+          },
+          {
+            "label": "Dispatch",
+            "value": "DEEDS SIGNED AND SEALED STOP POSTING BY EVENING MAIL STOP"
+          },
+          {
+            "label": "Reference",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Waybill No.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Origin",
+            "value": "{place}"
+          },
+          {
+            "label": "Consignee",
+            "value": "{person}"
+          },
+          {
+            "label": "Goods",
+            "value": "Eight chests of bound ledgers and sealing wax"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Waybill No.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Origin",
+            "value": "{place}"
+          },
+          {
+            "label": "Consignee",
+            "value": "{person}"
+          },
+          {
+            "label": "Goods",
+            "value": "Fourteen bolts of worsted wool"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Authority",
+            "value": "Crown Excise Office — {place}"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          },
+          {
+            "label": "Officer",
+            "value": "{person}"
+          },
+          {
+            "label": "Reference",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Authority",
+            "value": "Borough Assessor — {place}"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          },
+          {
+            "label": "Officer",
+            "value": "{person}"
+          },
+          {
+            "label": "Reference",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}
