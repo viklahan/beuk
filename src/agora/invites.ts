@@ -164,6 +164,7 @@ export async function createAgoraInvite(opts: {
   const inviteUrl = `${base}/agora/invite/${token}`;
   const ownerName = displayNameFromEmail(ownerEmail) || ownerEmail;
 
+  // email-kind: agora-invite
   const mail = await mailer.send(
     buildAgoraInviteEmail({
       to: email,

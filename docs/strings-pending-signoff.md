@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 61 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
+**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 62 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 61 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 62 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -25,6 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
+Last updated 2026-12-12 (section 62 added: Agora Part 1's studio strings, 34 keys, Gemini's English and 14 UNSIGNED drafts, taken as delivered; numbered after main's 59, 60 and 61; 62 joins the sections not approved).
 Last updated 2026-12-12 (section 61 added: the spacing controls, 3 new keys and 3 changed, English and 14 UNSIGNED drafts by Claude; renumbered 61 at merge: main's 59 and 60 are the archive work (#248) and the .doc refusal (#247); 61 joins the sections not approved).
 Last updated 2026-12-12 (section 60 added: an older Word file (.doc) is refused, 1 key, English and 14 UNSIGNED drafts by Claude; renumbered 60 at merge (main's 59 is the archive); 60 joins the sections not approved). Before that: 2026-12-11 (section 58 added: Poem Mode's second round, 27 keys, Gemini's English and 14 UNSIGNED drafts; numbered after sections 55, 56 and 57, each on its own branch; 58 joins the sections not approved). Before that: 2026-12-11 (section 57 added: the Workshop's epigraph, a question before a replace and Undo, 9 keys, English and 14 UNSIGNED drafts by Claude; numbered after sections 55 (the Outline and Notebook notes' wording) and 56 (a note in the chapter), each on its own branch; 57 joins the sections not approved). Before that: 2026-12-11 (section 56 added: a note in the chapter shows as a note, 1 key, English and 14 UNSIGNED drafts by Claude; 56 joins the sections not approved; before it, section 55 added: the Outline, Notebook and scene-card notes say where they go, 4 changed keys, English and 14 UNSIGNED drafts by Claude; 55 joins the sections not approved). Before that: 2026-12-10 (section 54 added: letter spacing on chosen words, 17 keys: 14 of Gemini's and 3 of Claude's, all UNSIGNED; before it, section 53 added: the Editorial Revision Studio, 103 keys: Gemini's English and 14 UNSIGNED drafts, from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, and from the split pass the tooltips, the Delete toast and the held mode's two lines, all UNSIGNED; Suggest mode held, its 30 keys marked "held with Suggest mode (not shown)"; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 Last updated 2026-12-11 (section 59 added: the shelf and the archive on a large account, 25 keys, Gemini's English and 14 UNSIGNED drafts with Claude's singulars and Portuguese file words; 59 joins the sections not approved). Before that: 2026-12-11 (section 58 added: Poem Mode's second round, 27 keys, Gemini's English and 14 UNSIGNED drafts; numbered after sections 55, 56 and 57, each on its own branch; 58 joins the sections not approved). Before that: 2026-12-11 (section 57 added: the Workshop's epigraph, a question before a replace and Undo, 9 keys, English and 14 UNSIGNED drafts by Claude; numbered after sections 55 (the Outline and Notebook notes' wording) and 56 (a note in the chapter), each on its own branch; 57 joins the sections not approved). Before that: 2026-12-11 (section 56 added: a note in the chapter shows as a note, 1 key, English and 14 UNSIGNED drafts by Claude; 56 joins the sections not approved; before it, section 55 added: the Outline, Notebook and scene-card notes say where they go, 4 changed keys, English and 14 UNSIGNED drafts by Claude; 55 joins the sections not approved). Before that: 2026-12-10 (section 54 added: letter spacing on chosen words, 17 keys: 14 of Gemini's and 3 of Claude's, all UNSIGNED; before it, section 53 added: the Editorial Revision Studio, 103 keys: Gemini's English and 14 UNSIGNED drafts, from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, and from the split pass the tooltips, the Delete toast and the held mode's two lines, all UNSIGNED; Suggest mode held, its 30 keys marked "held with Suggest mode (not shown)"; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
@@ -26748,3 +26749,623 @@ Changed. The box’s help text.
 - **mr** मराठी: `अंतरात केर्निंग (AV आणि To सारख्या अक्षर-जोड्यांमधील जागा), प्रकरण-शीर्षकांचे अंतर आणि निवडलेल्या शब्दांचे अक्षर-अंतर यांचा समावेश आहे. लेखकाच्या टूलबारवर अंतर बटण आणि निवड पट्टीत अक्षर-अंतर बटण दाखवण्यासाठी हे चालू करा. पुस्तकात आधीपासून असलेले अंतर दोन्ही स्थितींत तसेच राहते.`
 - **ja** 日本語: `字間には、カーニング（AV や To のような文字ペアの間隔）、章見出しの字間、選んだ語の字間が含まれます。オンにすると、書き込みツールバーに「字間」ボタン、選択バーに文字間隔ボタンが表示されます。本にすでにある字間は、どちらの場合も残ります。`
 - **zh-Hans** 简体中文: `间距包括字距调整（AV、To 这类字母对之间的空隙）、章节标题的间距，以及所选文字的字间距。开启后，写作工具栏会显示“间距”按钮，选择栏会显示字间距按钮。书中已有的间距在两种情况下都会保留。`
+
+## 62. Agora Part 1: the circle in the studio — start, badge, sync line, members, removal notice (34 keys, 2026-12-12) — unapproved
+
+UNSIGNED drafts. Agora Part 1 (live co-writing) is switched off by default (`AGORA_ENABLED`); these keys show only
+while it is on. English and the 14 drafts are Gemini's, taken as delivered in its Agora Part 1 drop (V, 2026-12-12:
+"Port it, add the deps"); Claude did not rewrite them and no native speaker has read them. The keys are in
+`src/i18n/strings/agora.json`. The invite emails and the invite landing page (`src/agora/email.ts`,
+`src/agora/landing.ts`) are English-only and are not listed here.
+
+### `agora.startCircle`
+
+- **en** (source, unapproved): Start a circle…
+- **es** Español: `Iniciar un círculo…`
+- **fr** Français: `Créer un cercle…`
+- **de** Deutsch: `Kreis starten…`
+- **it** Italiano: `Avvia un cerchio…`
+- **pt** Português: `Iniciar um círculo…`
+- **nl** Nederlands: `Start een kring…`
+- **pl** Polski: `Rozpocznij krąg…`
+- **ru** Русский: `Создать круг…`
+- **tr** Türkçe: `Bir çember başlat…`
+- **ar** العربية: `ابدأ حلقة…`
+- **hi** हिन्दी: `मंडली शुरू करें…`
+- **mr** मराठी: `मंडळ सुरू करा…`
+- **ja** 日本語: `サークルを始める…`
+- **zh-Hans** 简体中文: `创建共写圈…`
+
+### `agora.badgeCount`
+
+- **en** (source, unapproved): {n} in the circle
+- **es** Español: `{n} en el círculo`
+- **fr** Français: `{n} dans le cercle`
+- **de** Deutsch: `{n} im Kreis`
+- **it** Italiano: `{n} nel cerchio`
+- **pt** Português: `{n} no círculo`
+- **nl** Nederlands: `{n} in de kring`
+- **pl** Polski: `{n} w kręgu`
+- **ru** Русский: `{n} в круге`
+- **tr** Türkçe: `Çemberde {n} kişi`
+- **ar** العربية: `{n} في الحلقة`
+- **hi** हिन्दी: `मंडली में {n}`
+- **mr** मराठी: `मंडळात {n}`
+- **ja** 日本語: `サークル内 {n}人`
+- **zh-Hans** 简体中文: `圈内 {n} 人`
+
+### `agora.status.connected`
+
+- **en** (source, unapproved): In the circle
+- **es** Español: `En el círculo`
+- **fr** Français: `Dans le cercle`
+- **de** Deutsch: `Im Kreis`
+- **it** Italiano: `Nel cerchio`
+- **pt** Português: `No círculo`
+- **nl** Nederlands: `In de kring`
+- **pl** Polski: `W kręgu`
+- **ru** Русский: `В круге`
+- **tr** Türkçe: `Çemberde`
+- **ar** العربية: `في الحلقة`
+- **hi** हिन्दी: `मंडली में`
+- **mr** मराठी: `मंडळात`
+- **ja** 日本語: `サークルに参加中`
+- **zh-Hans** 简体中文: `在圈内`
+
+### `agora.status.connecting`
+
+- **en** (source, unapproved): Connecting…
+- **es** Español: `Conectando…`
+- **fr** Français: `Connexion…`
+- **de** Deutsch: `Verbindet…`
+- **it** Italiano: `Connessione…`
+- **pt** Português: `A ligar…`
+- **nl** Nederlands: `Verbinden…`
+- **pl** Polski: `Łączenie…`
+- **ru** Русский: `Подключение…`
+- **tr** Türkçe: `Bağlanıyor…`
+- **ar** العربية: `جارٍ الاتصال…`
+- **hi** हिन्दी: `जुड़ रहा है…`
+- **mr** मराठी: `जोडत आहे…`
+- **ja** 日本語: `接続中…`
+- **zh-Hans** 简体中文: `正在连接…`
+
+### `agora.status.offline`
+
+- **en** (source, unapproved): Offline — {n} changes waiting
+- **es** Español: `Sin conexión — {n} cambios esperando`
+- **fr** Français: `Hors ligne — {n} modifications en attente`
+- **de** Deutsch: `Offline — {n} Änderungen warten`
+- **it** Italiano: `Offline — {n} modifiche in attesa`
+- **pt** Português: `Offline — {n} alterações à espera`
+- **nl** Nederlands: `Offline — {n} wijzigingen wachten`
+- **pl** Polski: `Offline — oczekujących zmian: {n}`
+- **ru** Русский: `Офлайн — ожидают отправки: {n}`
+- **tr** Türkçe: `Çevrimdışı — {n} değişiklik bekliyor`
+- **ar** العربية: `غير متصل — {n} تغييرات بالانتظار`
+- **hi** हिन्दी: `ऑफ़लाइन — {n} बदलाव प्रतीक्षा में`
+- **mr** मराठी: `ऑफलाइन — {n} बदल प्रतीक्षेत`
+- **ja** 日本語: `オフライン — 未送信の変更 {n}件`
+- **zh-Hans** 简体中文: `离线 — {n} 项更改等待同步`
+
+### `agora.status.offlineOne`
+
+- **en** (source, unapproved): Offline — 1 change waiting
+- **es** Español: `Sin conexión — 1 cambio esperando`
+- **fr** Français: `Hors ligne — 1 modification en attente`
+- **de** Deutsch: `Offline — 1 Änderung wartet`
+- **it** Italiano: `Offline — 1 modifica in attesa`
+- **pt** Português: `Offline — 1 alteração à espera`
+- **nl** Nederlands: `Offline — 1 wijziging wacht`
+- **pl** Polski: `Offline — 1 oczekująca zmiana`
+- **ru** Русский: `Офлайн — 1 изменение ждёт отправки`
+- **tr** Türkçe: `Çevrimdışı — 1 değişiklik bekliyor`
+- **ar** العربية: `غير متصل — تغيير واحد بالانتظار`
+- **hi** हिन्दी: `ऑफ़लाइन — 1 बदलाव प्रतीक्षा में`
+- **mr** मराठी: `ऑफलाइन — 1 बदल प्रतीक्षेत`
+- **ja** 日本語: `オフライン — 未送信の変更 1件`
+- **zh-Hans** 简体中文: `离线 — 1 项更改等待同步`
+
+### `agora.status.offlineZero`
+
+- **en** (source, unapproved): Offline
+- **es** Español: `Sin conexión`
+- **fr** Français: `Hors ligne`
+- **de** Deutsch: `Offline`
+- **it** Italiano: `Offline`
+- **pt** Português: `Offline`
+- **nl** Nederlands: `Offline`
+- **pl** Polski: `Offline`
+- **ru** Русский: `Офлайн`
+- **tr** Türkçe: `Çevrimdışı`
+- **ar** العربية: `غير متصل`
+- **hi** हिन्दी: `ऑफ़लाइन`
+- **mr** मराठी: `ऑफलाइन`
+- **ja** 日本語: `オフライン`
+- **zh-Hans** 简体中文: `离线`
+
+### `agora.status.removed`
+
+- **en** (source, unapproved): Not in this circle
+- **es** Español: `Fuera de este círculo`
+- **fr** Français: `Hors de ce cercle`
+- **de** Deutsch: `Nicht in diesem Kreis`
+- **it** Italiano: `Fuori da questo cerchio`
+- **pt** Português: `Fora deste círculo`
+- **nl** Nederlands: `Niet in deze kring`
+- **pl** Polski: `Poza tym kręgiem`
+- **ru** Русский: `Не в этом круге`
+- **tr** Türkçe: `Bu çemberde değil`
+- **ar** العربية: `خارج هذه الحلقة`
+- **hi** हिन्दी: `इस मंडली में नहीं`
+- **mr** मराठी: `या मंडळात नाही`
+- **ja** 日本語: `このサークルのメンバーではありません`
+- **zh-Hans** 简体中文: `不在此圈中`
+
+### `agora.status.saved`
+
+- **en** (source, unapproved): Saved to the circle
+- **es** Español: `Guardado en el círculo`
+- **fr** Français: `Enregistré dans le cercle`
+- **de** Deutsch: `Im Kreis gespeichert`
+- **it** Italiano: `Salvato nel cerchio`
+- **pt** Português: `Guardado no círculo`
+- **nl** Nederlands: `Opgeslagen in de kring`
+- **pl** Polski: `Zapisano w kręgu`
+- **ru** Русский: `Сохранено в круге`
+- **tr** Türkçe: `Çembere kaydedildi`
+- **ar** العربية: `تم الحفظ في الحلقة`
+- **hi** हिन्दी: `मंडली में सहेजा गया`
+- **mr** मराठी: `मंडळात जतन झाले`
+- **ja** 日本語: `サークルに保存しました`
+- **zh-Hans** 简体中文: `已保存到共写圈`
+
+### `agora.status.savedAria`
+
+- **en** (source, unapproved): Agora: saved to the circle
+- **es** Español: `Agora: guardado en el círculo`
+- **fr** Français: `Agora : enregistré dans le cercle`
+- **de** Deutsch: `Agora: im Kreis gespeichert`
+- **it** Italiano: `Agora: salvato nel cerchio`
+- **pt** Português: `Agora: guardado no círculo`
+- **nl** Nederlands: `Agora: opgeslagen in de kring`
+- **pl** Polski: `Agora: zapisano w kręgu`
+- **ru** Русский: `Agora: сохранено в круге`
+- **tr** Türkçe: `Agora: çembere kaydedildi`
+- **ar** العربية: `Agora: تم الحفظ في الحلقة`
+- **hi** हिन्दी: `Agora: मंडली में सहेजा गया`
+- **mr** मराठी: `Agora: मंडळात जतन झाले`
+- **ja** 日本語: `Agora: サークルに保存しました`
+- **zh-Hans** 简体中文: `Agora：已保存到共写圈`
+
+### `agora.paidGate`
+
+- **en** (source, unapproved): Agora is part of the paid plan
+- **es** Español: `Agora forma parte del plan de pago`
+- **fr** Français: `Agora fait partie de l’offre payante`
+- **de** Deutsch: `Agora ist Teil des kostenpflichtigen Tarifs`
+- **it** Italiano: `Agora fa parte del piano a pagamento`
+- **pt** Português: `Agora faz parte do plano pago`
+- **nl** Nederlands: `Agora hoort bij het betaalde abonnement`
+- **pl** Polski: `Agora jest częścią płatnego planu`
+- **ru** Русский: `Agora входит в платный тариф`
+- **tr** Türkçe: `Agora ücretli planın parçasıdır`
+- **ar** العربية: `Agora جزء من الخطة المدفوعة`
+- **hi** हिन्दी: `Agora सशुल्क योजना का हिस्सा है`
+- **mr** मराठी: `Agora सशुल्क योजनेचा भाग आहे`
+- **ja** 日本語: `Agoraは有料プランの機能です`
+- **zh-Hans** 简体中文: `Agora 属于付费计划功能`
+
+### `agora.joinCircle`
+
+- **en** (source, unapproved): Join the circle
+- **es** Español: `Unirse al círculo`
+- **fr** Français: `Rejoindre le cercle`
+- **de** Deutsch: `Dem Kreis beitreten`
+- **it** Italiano: `Unisciti al cerchio`
+- **pt** Português: `Entrar no círculo`
+- **nl** Nederlands: `Deelnemen aan de kring`
+- **pl** Polski: `Dołącz do kręgu`
+- **ru** Русский: `Войти в круг`
+- **tr** Türkçe: `Çembere katıl`
+- **ar** العربية: `انضم إلى الحلقة`
+- **hi** हिन्दी: `मंडली से जुड़ें`
+- **mr** मराठी: `मंडळात सामील व्हा`
+- **ja** 日本語: `サークルに参加する`
+- **zh-Hans** 简体中文: `加入共写圈`
+
+### `agora.circleDrawerTitle`
+
+- **en** (source, unapproved): In the circle
+- **es** Español: `En el círculo`
+- **fr** Français: `Dans le cercle`
+- **de** Deutsch: `Im Kreis`
+- **it** Italiano: `Nel cerchio`
+- **pt** Português: `No círculo`
+- **nl** Nederlands: `In de kring`
+- **pl** Polski: `W kręgu`
+- **ru** Русский: `В круге`
+- **tr** Türkçe: `Çemberde`
+- **ar** العربية: `في الحلقة`
+- **hi** हिन्दी: `मंडली में`
+- **mr** मराठी: `मंडळात`
+- **ja** 日本語: `サークルのメンバー`
+- **zh-Hans** 简体中文: `圈内成员`
+
+### `agora.inviteHeading`
+
+- **en** (source, unapproved): Invite to the circle
+- **es** Español: `Invitar al círculo`
+- **fr** Français: `Inviter dans le cercle`
+- **de** Deutsch: `In den Kreis einladen`
+- **it** Italiano: `Invita nel cerchio`
+- **pt** Português: `Convidar para o círculo`
+- **nl** Nederlands: `Uitnodigen voor de kring`
+- **pl** Polski: `Zaproś do kręgu`
+- **ru** Русский: `Пригласить в круг`
+- **tr** Türkçe: `Çembere davet et`
+- **ar** العربية: `دعوة إلى الحلقة`
+- **hi** हिन्दी: `मंडली में आमंत्रित करें`
+- **mr** मराठी: `मंडळात निमंत्रण द्या`
+- **ja** 日本語: `サークルに招待`
+- **zh-Hans** 简体中文: `邀请加入共写圈`
+
+### `agora.inviteEmailLabel`
+
+- **en** (source, unapproved): Email address
+- **es** Español: `Correo electrónico`
+- **fr** Français: `Adresse e-mail`
+- **de** Deutsch: `E-Mail-Adresse`
+- **it** Italiano: `Indirizzo email`
+- **pt** Português: `Endereço de email`
+- **nl** Nederlands: `E-mailadres`
+- **pl** Polski: `Adres e-mail`
+- **ru** Русский: `Электронная почта`
+- **tr** Türkçe: `E-posta adresi`
+- **ar** العربية: `البريد الإلكتروني`
+- **hi** हिन्दी: `ईमेल पता`
+- **mr** मराठी: `ईमेल पत्ता`
+- **ja** 日本語: `メールアドレス`
+- **zh-Hans** 简体中文: `电子邮箱`
+
+### `agora.inviteRoleLabel`
+
+- **en** (source, unapproved): Role
+- **es** Español: `Rol`
+- **fr** Français: `Rôle`
+- **de** Deutsch: `Rolle`
+- **it** Italiano: `Ruolo`
+- **pt** Português: `Função`
+- **nl** Nederlands: `Rol`
+- **pl** Polski: `Rola`
+- **ru** Русский: `Роль`
+- **tr** Türkçe: `Rol`
+- **ar** العربية: `الدور`
+- **hi** हिन्दी: `भूमिका`
+- **mr** मराठी: `भूमिका`
+- **ja** 日本語: `役割`
+- **zh-Hans** 简体中文: `角色`
+
+### `agora.inviteSend`
+
+- **en** (source, unapproved): Send invitation
+- **es** Español: `Enviar invitación`
+- **fr** Français: `Envoyer l’invitation`
+- **de** Deutsch: `Einladung senden`
+- **it** Italiano: `Invia invito`
+- **pt** Português: `Enviar convite`
+- **nl** Nederlands: `Uitnodiging versturen`
+- **pl** Polski: `Wyślij zaproszenie`
+- **ru** Русский: `Отправить приглашение`
+- **tr** Türkçe: `Davet gönder`
+- **ar** العربية: `إرسال الدعوة`
+- **hi** हिन्दी: `निमंत्रण भेजें`
+- **mr** मराठी: `निमंत्रण पाठवा`
+- **ja** 日本語: `招待を送る`
+- **zh-Hans** 简体中文: `发送邀请`
+
+### `agora.role.owner`
+
+- **en** (source, unapproved): Owner
+- **es** Español: `Propietario`
+- **fr** Français: `Propriétaire`
+- **de** Deutsch: `Eigentümer`
+- **it** Italiano: `Proprietario`
+- **pt** Português: `Proprietário`
+- **nl** Nederlands: `Eigenaar`
+- **pl** Polski: `Właściciel`
+- **ru** Русский: `Владелец`
+- **tr** Türkçe: `Sahip`
+- **ar** العربية: `المالك`
+- **hi** हिन्दी: `स्वामी`
+- **mr** मराठी: `मालक`
+- **ja** 日本語: `オーナー`
+- **zh-Hans** 简体中文: `所有者`
+
+### `agora.role.co_author`
+
+- **en** (source, unapproved): Co-author
+- **es** Español: `Coautor`
+- **fr** Français: `Co-auteur`
+- **de** Deutsch: `Co-Autor`
+- **it** Italiano: `Coautore`
+- **pt** Português: `Coautor`
+- **nl** Nederlands: `Co-auteur`
+- **pl** Polski: `Współautor`
+- **ru** Русский: `Соавтор`
+- **tr** Türkçe: `Ortak yazar`
+- **ar** العربية: `مؤلف مشارك`
+- **hi** हिन्दी: `सह-लेखक`
+- **mr** मराठी: `सह-लेखक`
+- **ja** 日本語: `共著者`
+- **zh-Hans** 简体中文: `合著者`
+
+### `agora.role.viewer`
+
+- **en** (source, unapproved): Viewer
+- **es** Español: `Lector`
+- **fr** Français: `Lecteur`
+- **de** Deutsch: `Betrachter`
+- **it** Italiano: `Lettore`
+- **pt** Português: `Leitor`
+- **nl** Nederlands: `Lezer`
+- **pl** Polski: `Czytelnik`
+- **ru** Русский: `Читатель`
+- **tr** Türkçe: `İzleyici`
+- **ar** العربية: `قارئ`
+- **hi** हिन्दी: `दर्शक`
+- **mr** मराठी: `वाचक`
+- **ja** 日本語: `閲覧者`
+- **zh-Hans** 简体中文: `只读成员`
+
+### `agora.viewerReadOnly`
+
+- **en** (source, unapproved): You are a viewer in this circle — editing is read-only.
+- **es** Español: `Eres lector en este círculo — la edición es solo de lectura.`
+- **fr** Français: `Vous êtes lecteur dans ce cercle — la modification est en lecture seule.`
+- **de** Deutsch: `Sie sind Betrachter in diesem Kreis — das Buch ist schreibgeschützt.`
+- **it** Italiano: `Sei lettore in questo cerchio — la modifica è in sola lettura.`
+- **pt** Português: `É leitor neste círculo — a edição é só de leitura.`
+- **nl** Nederlands: `U bent lezer in deze kring — bewerken is alleen-lezen.`
+- **pl** Polski: `Jesteś czytelnikiem w tym kręgu — edycja jest tylko do odczytu.`
+- **ru** Русский: `Ваша роль — читатель; редактирование доступно только для чтения.`
+- **tr** Türkçe: `Bu çemberde izleyicisiniz — düzenleme salt okunurdur.`
+- **ar** العربية: `أنت قارئ في هذه الحلقة — التعديل للقراءة فقط.`
+- **hi** हिन्दी: `आप इस मंडली में दर्शक हैं — संपादन केवल पढ़ने के लिए है।`
+- **mr** मराठी: `तुम्ही या मंडळात वाचक आहात — संपादन फक्त वाचण्यासाठी आहे.`
+- **ja** 日本語: `このサークルでは閲覧者です — 編集は読み取り専用です。`
+- **zh-Hans** 简体中文: `你是此圈中的只读成员 — 编辑器处于只读状态。`
+
+### `agora.lapsedReadOnly`
+
+- **en** (source, unapproved): Your Beuk subscription has paused. Reading and exporting stay open; renew to write in this circle.
+- **es** Español: `Tu suscripción de Beuk está en pausa. La lectura y exportación siguen abiertas; renueva para escribir en este círculo.`
+- **fr** Français: `Votre abonnement Beuk est en pause. La lecture et l’export restent ouverts ; renouvelez pour écrire dans ce cercle.`
+- **de** Deutsch: `Ihr Beuk-Abo pausiert. Lesen und Exportieren bleiben offen; erneuern Sie, um in diesem Kreis zu schreiben.`
+- **it** Italiano: `Il tuo abbonamento Beuk è in pausa. Lettura ed esportazione restano aperte; rinnova per scrivere in questo cerchio.`
+- **pt** Português: `A sua subscrição Beuk está em pausa. Leitura e exportação continuam abertas; renove para escrever neste círculo.`
+- **nl** Nederlands: `Uw Beuk-abonnement is gepauzeerd. Lezen en exporteren blijven open; verleng om in deze kring te schrijven.`
+- **pl** Polski: `Twoja subskrypcja Beuk jest wstrzymana. Czytanie i eksport działają nadal; odnów, aby pisać w tym kręgu.`
+- **ru** Русский: `Подписка Beuk приостановлена. Чтение и экспорт доступны; продлите подписку, чтобы писать в этом круге.`
+- **tr** Türkçe: `Beuk aboneliğiniz duraklatıldı. Okuma ve dışa aktarma açık kalır; yazmak için yenileyin.`
+- **ar** العربية: `اشتراك Beuk متوقف مؤقتاً. تبقى القراءة والتصدير مفتوحتين؛ جدّد الاشتراك للكتابة في هذه الحلقة.`
+- **hi** हिन्दी: `आपकी Beuk सदस्यता रुकी हुई है। पढ़ना और निर्यात खुला है; इस मंडली में लिखने के लिए नवीनीकरण करें।`
+- **mr** मराठी: `तुमचे Beuk सदस्यत्व थांबले आहे. वाचन व निर्यात सुरू राहते; या मंडळात लिहिण्यासाठी नूतनीकरण करा.`
+- **ja** 日本語: `Beukの契約が一時停止中です。閲覧と書き出しは継続できます。執筆するには更新してください。`
+- **zh-Hans** 简体中文: `你的 Beuk 订阅已暂停。阅读与导出仍可用；续订即可继续在此圈中写作。`
+
+### `agora.removeConfirm`
+
+- **en** (source, unapproved): {name} loses access now. Beuk removes the book from their devices the next time they open it. What they wrote stays in the book.
+- **es** Español: `{name} pierde el acceso ahora. Beuk eliminará el libro de sus dispositivos la próxima vez que lo abra. Lo que escribió permanece en el libro.`
+- **fr** Français: `{name} perd l’accès maintenant. Beuk supprimera le livre de ses appareils à sa prochaine ouverture. Ce qu’il a écrit reste dans le livre.`
+- **de** Deutsch: `{name} verliert jetzt den Zugang. Beuk entfernt das Buch beim nächsten Öffnen von seinen Geräten. Was geschrieben wurde, bleibt im Buch.`
+- **it** Italiano: `{name} perde subito l’accesso. Beuk rimuoverà il libro dai suoi dispositivi alla prossima apertura. Ciò che ha scritto resta nel libro.`
+- **pt** Português: `{name} perde o acesso agora. O Beuk remove o livro dos seus dispositivos da próxima vez que o abrir. O que escreveu fica no livro.`
+- **nl** Nederlands: `{name} verliest nu de toegang. Beuk verwijdert het boek van hun apparaten zodra ze het weer openen. Wat ze schreven blijft in het boek.`
+- **pl** Polski: `{name} traci teraz dostęp. Beuk usunie książkę z jego urządzeń przy następnym otwarciu. To, co napisał, zostaje w książce.`
+- **ru** Русский: `{name} теряет доступ сейчас. Beuk удалит книгу с его устройств при следующем открытии. Написанное останется в книге.`
+- **tr** Türkçe: `{name} erişimini hemen kaybeder. Beuk kitabı bir sonraki açılışta cihazlarından kaldırır. Yazdıkları kitapta kalır.`
+- **ar** العربية: `يفقد {name} الوصول الآن. سيزيل Beuk الكتاب من أجهزته عند فتحه التالي. ما كتبه يبقى في الكتاب.`
+- **hi** हिन्दी: `{name} की पहुँच अभी समाप्त हो जाएगी। अगली बार खोलने पर Beuk उनके उपकरणों से पुस्तक हटा देगा। उन्होंने जो लिखा है वह पुस्तक में रहेगा।`
+- **mr** मराठी: `{name} यांचा प्रवेश आताच बंद होईल. पुढील वेळी उघडल्यावर Beuk त्यांच्या उपकरणांवरून पुस्तक काढून टाकेल. त्यांनी लिहिलेले पुस्तकात राहील.`
+- **ja** 日本語: `{name}のアクセス権を今すぐ取り消します。次回開いたときにデバイスから本が削除されます。書いた内容は本に残ります。`
+- **zh-Hans** 简体中文: `{name} 将立即失去访问权限。下次打开时 Beuk 会从其设备移除此书。对方写下的内容仍保留在书中。`
+
+### `agora.removedHeadline`
+
+- **en** (source, unapproved): {owner} removed you from {book} on {date}. It will be removed from this device.
+- **es** Español: `{owner} te eliminó de {book} el {date}. Se eliminará de este dispositivo.`
+- **fr** Français: `{owner} vous a retiré de {book} le {date}. Il sera supprimé de cet appareil.`
+- **de** Deutsch: `{owner} hat Sie am {date} aus {book} entfernt. Es wird von diesem Gerät entfernt.`
+- **it** Italiano: `{owner} ti ha rimosso da {book} il {date}. Verrà rimosso da questo dispositivo.`
+- **pt** Português: `{owner} removeu-o de {book} em {date}. Será removido deste dispositivo.`
+- **nl** Nederlands: `{owner} heeft u op {date} verwijderd uit {book}. Het wordt van dit apparaat verwijderd.`
+- **pl** Polski: `{owner} usunął Cię z {book} dnia {date}. Książka zostanie usunięta z tego urządzenia.`
+- **ru** Русский: `{owner} удалил вас из {book} ({date}). Книга будет удалена с этого устройства.`
+- **tr** Türkçe: `{owner} sizi {date} tarihinde {book} kitabından çıkardı. Bu cihazdan kaldırılacak.`
+- **ar** العربية: `أزالَك {owner} من {book} في {date}. سيتم حذفه من هذا الجهاز.`
+- **hi** हिन्दी: `{owner} ने {date} को आपको {book} से हटा दिया। इसे इस उपकरण से हटा दिया जाएगा।`
+- **mr** मराठी: `{owner} यांनी {date} रोजी तुम्हाला {book} मधून काढून टाकले. ते या उपकरणावरून काढले जाईल.`
+- **ja** 日本語: `{date}に{owner}があなたを「{book}」から外しました。このデバイスから削除されます。`
+- **zh-Hans** 简体中文: `{owner} 于 {date} 将你移出了《{book}》。此书将从此设备移除。`
+
+### `agora.removedUnsynced`
+
+- **en** (source, unapproved): {n} changes made on this device never reached the circle and will be lost.
+- **es** Español: `{n} cambios hechos en este dispositivo nunca llegaron al círculo y se perderán.`
+- **fr** Français: `{n} modifications faites sur cet appareil n’ont jamais atteint le cercle et seront perdues.`
+- **de** Deutsch: `{n} Änderungen auf diesem Gerät haben den Kreis nie erreicht und gehen verloren.`
+- **it** Italiano: `{n} modifiche fatte su questo dispositivo non hanno mai raggiunto il cerchio e andranno perse.`
+- **pt** Português: `{n} alterações feitas neste dispositivo nunca chegaram ao círculo e perder-se-ão.`
+- **nl** Nederlands: `{n} wijzigingen op dit apparaat hebben de kring nooit bereikt en gaan verloren.`
+- **pl** Polski: `Zmiany z tego urządzenia ({n}) nie dotarły do kręgu i zostaną utracone.`
+- **ru** Русский: `Изменений с этого устройства, не дошедших до круга и подлежащих потере: {n}.`
+- **tr** Türkçe: `Bu cihazda yapılan {n} değişiklik çembere hiç ulaşmadı ve kaybolacak.`
+- **ar** العربية: `{n} تغييرات على هذا الجهاز لم تصل إلى الحلقة وستُفقد.`
+- **hi** हिन्दी: `इस उपकरण पर किए गए {n} बदलाव कभी मंडली तक नहीं पहुँचे और खो जाएंगे।`
+- **mr** मराठी: `या उपकरणावर केलेले {n} बदल मंडळापर्यंत कधीच पोहोचले नाहीत आणि नष्ट होतील.`
+- **ja** 日本語: `このデバイスで行った{n}件の変更はサークルに届かず失われます。`
+- **zh-Hans** 简体中文: `此设备上有 {n} 项更改从未同步到共写圈，将会丢失。`
+
+### `agora.removedUnsyncedOne`
+
+- **en** (source, unapproved): 1 change made on this device never reached the circle and will be lost.
+- **es** Español: `1 cambio hecho en este dispositivo nunca llegó al círculo y se perderá.`
+- **fr** Français: `1 modification faite sur cet appareil n’a jamais atteint le cercle et sera perdue.`
+- **de** Deutsch: `1 Änderung auf diesem Gerät hat den Kreis nie erreicht und geht verloren.`
+- **it** Italiano: `1 modifica fatta su questo dispositivo non ha mai raggiunto il cerchio e andrà persa.`
+- **pt** Português: `1 alteração feita neste dispositivo nunca chegou ao círculo e perder-se-á.`
+- **nl** Nederlands: `1 wijziging op dit apparaat heeft de kring nooit bereikt en gaat verloren.`
+- **pl** Polski: `1 zmiana z tego urządzenia nie dotarła do kręgu i zostanie utracona.`
+- **ru** Русский: `1 изменение с этого устройства не дошло до круга и будет потеряно.`
+- **tr** Türkçe: `Bu cihazda yapılan 1 değişiklik çembere hiç ulaşmadı ve kaybolacak.`
+- **ar** العربية: `تغيير واحد على هذا الجهاز لم يصل إلى الحلقة وسيُفقد.`
+- **hi** हिन्दी: `इस उपकरण पर किया गया 1 बदलाव कभी मंडली तक नहीं पहुँचा और खो जाएगा।`
+- **mr** मराठी: `या उपकरणावर केलेला 1 बदल मंडळापर्यंत कधीच पोहोचला नाही आणि नष्ट होईल.`
+- **ja** 日本語: `このデバイスで行った1件の変更はサークルに届かず失われます。`
+- **zh-Hans** 简体中文: `此设备上有 1 项更改从未同步到共写圈，将会丢失。`
+
+### `agora.removedDismiss`
+
+- **en** (source, unapproved): Remove from this device
+- **es** Español: `Eliminar de este dispositivo`
+- **fr** Français: `Supprimer de cet appareil`
+- **de** Deutsch: `Von diesem Gerät entfernen`
+- **it** Italiano: `Rimuovi da questo dispositivo`
+- **pt** Português: `Remover deste dispositivo`
+- **nl** Nederlands: `Verwijderen van dit apparaat`
+- **pl** Polski: `Usuń z tego urządzenia`
+- **ru** Русский: `Удалить с этого устройства`
+- **tr** Türkçe: `Bu cihazdan kaldır`
+- **ar** العربية: `إزالة من هذا الجهاز`
+- **hi** हिन्दी: `इस उपकरण से हटाएँ`
+- **mr** मराठी: `या उपकरणावरून काढा`
+- **ja** 日本語: `このデバイスから削除`
+- **zh-Hans** 简体中文: `从此设备移除`
+
+### `agora.presenceJoined`
+
+- **en** (source, unapproved): {name} joined the circle
+- **es** Español: `{name} se unió al círculo`
+- **fr** Français: `{name} a rejoint le cercle`
+- **de** Deutsch: `{name} ist dem Kreis beigetreten`
+- **it** Italiano: `{name} è entrato nel cerchio`
+- **pt** Português: `{name} entrou no círculo`
+- **nl** Nederlands: `{name} is toegetreden tot de kring`
+- **pl** Polski: `{name} dołączył do kręgu`
+- **ru** Русский: `{name} вошёл в круг`
+- **tr** Türkçe: `{name} çembere katıldı`
+- **ar** العربية: `انضم {name} إلى الحلقة`
+- **hi** हिन्दी: `{name} मंडली में शामिल हुए`
+- **mr** मराठी: `{name} मंडळात सामील झाले`
+- **ja** 日本語: `{name}がサークルに参加しました`
+- **zh-Hans** 简体中文: `{name} 加入了共写圈`
+
+### `agora.presenceLeft`
+
+- **en** (source, unapproved): {name} left the circle
+- **es** Español: `{name} salió del círculo`
+- **fr** Français: `{name} a quitté le cercle`
+- **de** Deutsch: `{name} hat den Kreis verlassen`
+- **it** Italiano: `{name} ha lasciato il cerchio`
+- **pt** Português: `{name} saiu do círculo`
+- **nl** Nederlands: `{name} heeft de kring verlaten`
+- **pl** Polski: `{name} opuścił krąg`
+- **ru** Русский: `{name} покинул круг`
+- **tr** Türkçe: `{name} çemberden ayrıldı`
+- **ar** العربية: `غادر {name} الحلقة`
+- **hi** हिन्दी: `{name} मंडली से बाहर गए`
+- **mr** मराठी: `{name} मंडळातून बाहेर पडले`
+- **ja** 日本語: `{name}がサークルを退出しました`
+- **zh-Hans** 简体中文: `{name} 离开了共写圈`
+
+### `agora.leaveCircle`
+
+- **en** (source, unapproved): Leave this circle
+- **es** Español: `Salir de este círculo`
+- **fr** Français: `Quitter ce cercle`
+- **de** Deutsch: `Diesen Kreis verlassen`
+- **it** Italiano: `Lascia questo cerchio`
+- **pt** Português: `Sair deste círculo`
+- **nl** Nederlands: `Deze kring verlaten`
+- **pl** Polski: `Opuść ten krąg`
+- **ru** Русский: `Покинуть круг`
+- **tr** Türkçe: `Bu çemberden ayrıl`
+- **ar** العربية: `مغادرة هذه الحلقة`
+- **hi** हिन्दी: `यह मंडली छोड़ें`
+- **mr** मराठी: `हे मंडळ सोडा`
+- **ja** 日本語: `このサークルを抜ける`
+- **zh-Hans** 简体中文: `退出此共写圈`
+
+### `agora.leaveConfirm`
+
+- **en** (source, unapproved): You will lose access to {book} and Beuk will remove it from this device. What you wrote stays in the book.
+- **es** Español: `Perderás el acceso a {book} y Beuk lo eliminará de este dispositivo. Lo que escribiste permanece en el libro.`
+- **fr** Français: `Vous perdrez l’accès à {book} et Beuk le supprimera de cet appareil. Ce que vous avez écrit reste dans le livre.`
+- **de** Deutsch: `Sie verlieren den Zugang zu {book} und Beuk entfernt es von diesem Gerät. Was Sie geschrieben haben, bleibt im Buch.`
+- **it** Italiano: `Perderai l’accesso a {book} e Beuk lo rimuoverà da questo dispositivo. Ciò che hai scritto resta nel libro.`
+- **pt** Português: `Perderá o acesso a {book} e o Beuk removê-lo-á deste dispositivo. O que escreveu fica no livro.`
+- **nl** Nederlands: `U verliest de toegang tot {book} en Beuk verwijdert het van dit apparaat. Wat u schreef blijft in het boek.`
+- **pl** Polski: `Stracisz dostęp do {book}, a Beuk usunie ją z tego urządzenia. To, co napisałeś, zostaje w książce.`
+- **ru** Русский: `Вы потеряете доступ к {book}, и Beuk удалит её с этого устройства. Написанное вами останется в книге.`
+- **tr** Türkçe: `{book} erişimini kaybedeceksiniz ve Beuk onu bu cihazdan kaldıracak. Yazdıklarınız kitapta kalır.`
+- **ar** العربية: `ستفقد الوصول إلى {book} وسيزيله Beuk من هذا الجهاز. ما كتبته يبقى في الكتاب.`
+- **hi** हिन्दी: `आपकी {book} तक पहुँच समाप्त हो जाएगी और Beuk इसे इस उपकरण से हटा देगा। आपका लिखा पुस्तक में रहेगा।`
+- **mr** मराठी: `तुमचा {book} वरील प्रवेश संपेल आणि Beuk ते या उपकरणावरून काढून टाकेल. तुम्ही लिहिलेले पुस्तकात राहील.`
+- **ja** 日本語: `「{book}」へのアクセスを失い、このデバイスから削除されます。書いた内容は本に残ります。`
+- **zh-Hans** 简体中文: `你将失去对《{book}》的访问权限，Beuk 会将其从此设备移除。你写下的内容仍保留在书中。`
+
+### `agora.startSaveFirst`
+
+- **en** (source, unapproved): Save your latest edits to the shelf before starting a circle.
+- **es** Español: `Guarda tus últimos cambios en el estante antes de iniciar un círculo.`
+- **fr** Français: `Enregistrez vos dernières modifications avant de créer un cercle.`
+- **de** Deutsch: `Speichern Sie zuerst Ihre letzten Änderungen, bevor Sie einen Kreis starten.`
+- **it** Italiano: `Salva prima le ultime modifiche sullo scaffale prima di avviare un cerchio.`
+- **pt** Português: `Guarde primeiro as últimas alterações antes de iniciar um círculo.`
+- **nl** Nederlands: `Sla eerst uw laatste wijzigingen op voordat u een kring start.`
+- **pl** Polski: `Zapisz najpierw ostatnie zmiany na półce przed rozpoczęciem kręgu.`
+- **ru** Русский: `Сначала сохраните последние правки на полку, прежде чем создавать круг.`
+- **tr** Türkçe: `Çember başlatmadan önce son düzenlemelerinizi rafa kaydedin.`
+- **ar** العربية: `احفظ أحدث تعديلاتك على الرف قبل بدء حلقة.`
+- **hi** हिन्दी: `मंडली शुरू करने से पहले अपने ताज़ा बदलाव शेल्फ़ पर सहेजें।`
+- **mr** मराठी: `मंडळ सुरू करण्यापूर्वी तुमचे नवीन बदल शेल्फवर जतन करा.`
+- **ja** 日本語: `サークルを始める前に最新の編集を棚に保存してください。`
+- **zh-Hans** 简体中文: `创建共写圈前，请先将最新编辑保存到书架。`
+
+### `agora.startConfirm`
+
+- **en** (source, unapproved): Start an Agora circle for {book}? Anyone you invite will write live with you.
+- **es** Español: `¿Iniciar un círculo de Agora para {book}? Quienes invites escribirán en vivo contigo.`
+- **fr** Français: `Créer un cercle Agora pour {book} ? Les personnes invitées écriront en direct avec vous.`
+- **de** Deutsch: `Einen Agora-Kreis für {book} starten? Eingeladene schreiben live mit Ihnen.`
+- **it** Italiano: `Avviare un cerchio Agora per {book}? Chi inviti scriverà dal vivo con te.`
+- **pt** Português: `Iniciar um círculo Agora para {book}? Quem convidar escreverá consigo em direto.`
+- **nl** Nederlands: `Een Agora-kring starten voor {book}? Genodigden schrijven live met u mee.`
+- **pl** Polski: `Rozpocząć krąg Agora dla {book}? Zaproszone osoby będą pisać z Tobą na żywo.`
+- **ru** Русский: `Создать круг Agora для {book}? Приглашённые смогут писать вместе с вами в реальном времени.`
+- **tr** Türkçe: `{book} için bir Agora çemberi başlatılsın mı? Davet ettikleriniz sizinle canlı yazar.`
+- **ar** العربية: `هل تريد بدء حلقة Agora لكتاب {book}؟ سيكتب المدعوون معك مباشرة.`
+- **hi** हिन्दी: `{book} के लिए Agora मंडली शुरू करें? जिन्हें आप आमंत्रित करेंगे वे आपके साथ लाइव लिखेंगे।`
+- **mr** मराठी: `{book} साठी Agora मंडळ सुरू करायचे का? तुम्ही निमंत्रित केलेले लेखक तुमच्यासोबत थेट लिहितील.`
+- **ja** 日本語: `「{book}」のAgoraサークルを始めますか？招待した人とリアルタイムで執筆できます。`
+- **zh-Hans** 简体中文: `要为《{book}》创建 Agora 共写圈吗？受邀成员将与你实时共写。`
+
+### `agora.soloSplitNotice`
+
+- **en** (source, unapproved): Your earlier unsynced solo edits were kept in a separate solo book on this device.
+- **es** Español: `Tus cambios anteriores sin sincronizar se conservaron en un libro individual aparte en este dispositivo.`
+- **fr** Français: `Vos modifications hors ligne précédentes ont été conservées dans un livre séparé sur cet appareil.`
+- **de** Deutsch: `Ihre früheren nicht synchronisierten Änderungen wurden als eigenes Buch auf diesem Gerät behalten.`
+- **it** Italiano: `Le tue modifiche precedenti non sincronizzate sono state conservate in un libro separato su questo dispositivo.`
+- **pt** Português: `As suas alterações anteriores não sincronizadas foram mantidas num livro separado neste dispositivo.`
+- **nl** Nederlands: `Uw eerdere niet-gesynchroniseerde bewerkingen zijn bewaard in een apart boek op dit apparaat.`
+- **pl** Polski: `Wcześniejsze niezsynchronizowane zmiany zostały zachowane jako osobna książka na tym urządzeniu.`
+- **ru** Русский: `Ваши прежние несинхронизированные правки сохранены как отдельная книга на этом устройстве.`
+- **tr** Türkçe: `Önceki eşitlenmemiş düzenlemeleriniz bu cihazda ayrı bir kitap olarak saklandı.`
+- **ar** العربية: `تم حفظ تعديلاتك الفردية غير المتزامنة في كتاب منفصل على هذا الجهاز.`
+- **hi** हिन्दी: `आपके पहले के असिंक किए गए बदलाव इस उपकरण पर एक अलग पुस्तक में सुरक्षित रखे गए हैं।`
+- **mr** मराठी: `तुमचे पूर्वीचे सिंक न झालेले बदल या उपकरणावर वेगळ्या पुस्तकात जतन ठेवले आहेत.`
+- **ja** 日本語: `以前の未同期の編集はこのデバイスに別の単独の本として残しました。`
+- **zh-Hans** 简体中文: `你此前未同步的个人编辑已保留为此设备上的另一本独立书稿。`

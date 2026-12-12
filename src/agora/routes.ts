@@ -183,6 +183,7 @@ export async function notifyCircleMembersOfOwnerDeletion(opts: {
   for (const book of warning.books) {
     for (const member of book.members) {
       disconnected += hub.disconnectUser(member.userId, book.bookId, `${ownerName} deleted their account`);
+      // email-kind: agora-owner-deleted
       await mailer.send(
         buildOwnerDeletedAccountEmail({
           to: member.email,
@@ -625,6 +626,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
     });
 
     const disconnected = hub.disconnectUser(targetUserId, bookId, 'Removed from circle');
+    // email-kind: agora-removed
     const mail = await mailer.send(
       buildAgoraRemovalEmail({
         to: target.email,

@@ -12,6 +12,16 @@
       "forbids": ["/help/warmth\\.css", "/assets/fonts/fonts-help\\.css", "/help/static/help\\."],
       "tokensEqual": "client/site/site.css"
     },
+    "agora-landing": {
+      "what": "Agora's invite landing page (src/agora/landing.ts, 2026-12-12 port of Gemini's Agora Part 1): its own olive, cream and ink as custom properties in one inline style, system faces (Georgia and the system sans), no site stylesheet, no top bar. Light only. Not the site's look: Agora's surfaces wear the Agora brand (olive #45450C, cream #F9F1DD, ink #2B2B1E).",
+      "requires": ["<style>", "--agora-olive: #45450C;", "--agora-cream: #F9F1DD;", "--agora-ink: #2B2B1E;"],
+      "forbids": ["/site/site\\.css", "/help/warmth\\.css", "/assets/fonts/fonts-help\\.css", "/account/account\\.css", "<header class=\"topbar\""]
+    },
+    "agora-email": {
+      "what": "Agora's emails (src/agora/email.ts): one presentation table with Agora's ink (#2B2B1E) as inline styles, Georgia and the system sans. The invite sits on Agora's cream (#F9F1DD); the removal and owner-deleted emails on #F7F5EE (as delivered). Light only.",
+      "requires": ["role=\"presentation\"", "color:#2B2B1E;"],
+      "forbids": ["#f8f4e9", "#f6f1e7", "#7a3e12"]
+    },
     "site-reader": {
       "what": "ARC reader pages (src/arc/pages.ts): the site's tokens and faces (site.css, fonts-site.css) under a nonce'd page style, the Beuk mark not linked, no top bar and no marketing. Light only.",
       "requires": ["href=\"/assets/fonts/fonts-site\\.css\"", "href=\"/site/site\\.css\"", "<main class=\"arc\">", "<style nonce=\""],
@@ -103,6 +113,7 @@
     "GET /read/:token/comments": { "look": "not-a-page", "reason": "The reader's comments (JSON)." },
     "POST /read/:token/comments": { "look": "not-a-page", "reason": "Posting a comment (JSON)." },
 
+    "GET /agora/invite/:token": { "look": "agora-landing", "samples": [{ "path": "/agora/invite/looks-unknown-token", "status": 404 }], "reason": "Agora Part 1's invite landing page (src/agora/landing.ts), mounted only while AGORA_ENABLED is on (this guard turns it on). The sample is the unknown-invite page; the valid, signed-out, unpaid and accepted states are drawn by the same function." },
     "GET /arc/r/:token": { "look": "site-reader", "samples": [{ "path": "/arc/r/{copyToken}", "status": 200 }], "reason": "A claimed ARC reader's copy page; moved to the site's tokens on 2026-11-28 (a38b1c4)." },
     "HEAD /arc/r/:token/epub": { "look": "not-a-page", "reason": "The download's headers only." },
     "GET /arc/r/:token/epub": { "look": "not-a-page", "reason": "The stamped EPUB. A refused download answers the copy page (renderCopyPage), the same shell GET /arc/r/:token checks; the 200 itself is the book." },
@@ -220,6 +231,9 @@
     "arc-declined": { "look": "house-email", "reason": "ARC reader email, house style." },
     "arc-reader": { "look": "house-email", "reason": "sendArcMail, the one door the five reader emails go through (src/arc/mail.ts); it sends what their builders render." },
     "arc-author-waiting": { "look": "house-email", "reason": "The author's \"a reader is waiting\" account email, drawn in the house style with the account footer's words." },
+    "agora-invite": { "look": "agora-email", "reason": "Agora Part 1's circle invitation (src/agora/email.ts buildAgoraInviteEmail): Agora's own brand, not the house style." },
+    "agora-removed": { "look": "agora-email", "reason": "Agora Part 1's removal notice to a removed member (buildAgoraRemovalEmail)." },
+    "agora-owner-deleted": { "look": "agora-email", "reason": "Agora Part 1's notice that a circle's owner deleted their account (buildOwnerDeletedAccountEmail). Not sent yet: nothing calls notifyCircleMembersOfOwnerDeletion (src/agora/WIRING.md section 8 is unwired)." },
     "backup-alert": { "look": "text-only", "reason": "The ops alert to the operator (src/ops/alerts.ts): plain text, scrubbed." },
     "self-check-probe": { "look": "text-only", "reason": "Housekeeping's probe of an unconfigured mailer; never sent." }
   }
