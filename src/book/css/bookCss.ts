@@ -75,7 +75,45 @@ export type BookCssInput = {
   colourRules: readonly string[];
   /** BEUK:poemmode — poemCssUse(state.sections, state.boxSetVolumes); absent reads as none. */
   poemLooks?: BookCssPoemLooks;
+  /** BEUK:dropcapheight — the faces the drop cap is sized from, as the page reads them from the font files
+   *  (dropcapFacesOf(theme)): [ascent, descent, cap height] per em of the text's face at 400 (body) and of the cap's
+   *  face at the cap's weight (cap). Absent, or either face null (no metrics to read), the drop cap keeps the size it
+   *  had: it is not guessed. */
+  dropcapFaces?: BookCssDropcapFaces | null;
 };
+
+/** BEUK:dropcapheight — [ascent, descent, cap height], per em. */
+export type DropcapFaceMetrics = readonly [number, number, number];
+export type BookCssDropcapFaces = { body: DropcapFaceMetrics | null; cap: DropcapFaceMetrics | null };
+
+/* ==== BEUK:dropcapheight ====
+   The Style tab's "2 / 3 / 4 lines tall" is what the drop cap draws (V, 2026-12-01: "yes fix the drop cap height").
+   It was a fixed 0.92 x depth em at line-height 0.82, which drew about half the depth: 1.01 lines at depth 2, 1.57 at
+   3, 2.16 at 4 (measured on the sample, every theme, e2e/themes.mjs). Now, for depth N:
+   - the cap's height (its font's cap height x its size) runs from the top of the capitals on the paragraph's first
+     line to the baseline of its Nth line: (N - 1) line pitches + the text face's cap height;
+   - the float's own line box is set so the cap's baseline sits on the Nth line's baseline (a line's baseline stands
+     half its leading plus its face's ascent below its top: L/2 + (ascent - descent)/2, in its em);
+   - a margin at its foot makes the float's box end just inside the Nth line (N line pitches less 0.05em), so exactly
+     N lines are set beside it, whatever the cap's glyph does below its baseline.
+   It stays the float (BEUK:dropcapfloat). The metrics are the font files' own, read by the page (client/index.html's
+   DROPCAP_METRICS, from the files client/assets/fonts serves, by tools/fonts/dropcap-metrics.mjs; an uploaded face
+   from its own bytes) and handed in (dropcapFaces). The size and place for depth `depth` at the text's leading `lh`
+   (unitless), set from the line's start (right in a right-to-left book): the declarations, or null when a face has no
+   metrics. Also called by the print stylesheet's Large Print, at its own leading. */
+export function dropcapSize(depth: unknown, lh: unknown, rtl: boolean, body: DropcapFaceMetrics | null | undefined, cap: DropcapFaceMetrics | null | undefined): string | null {
+  const N = Number(depth), L = Number(lh);
+  if (!(N >= 1) || !(L > 0) || !body || !cap) return null;
+  const num = (x: number) => String(Math.round(x * 10000) / 10000);
+  const B1 = L / 2 + (body[0] - body[1]) / 2;            /* the first line's baseline, from the paragraph's top */
+  const F = ((N - 1) * L + body[2]) / cap[2];           /* the cap's size: its cap height spans line 1's capitals to line N's baseline */
+  const h = 2 * ((N - 1) * L + B1) - (cap[0] - cap[1]) * F; /* the float's line box: its baseline on line N's */
+  const foot = N * L - 0.05 - h;                         /* the float ends just inside line N */
+  const gap = 0.14 * 0.92 * N;                           /* the space after the cap, as it was */
+  return "font-size: " + num(F) + "em; line-height: " + num(h / F) + "; margin: 0 0 " + num(foot / F) + "em 0; padding: " +
+    (rtl ? "0 0 0 " + num(gap / F) + "em" : "0 " + num(gap / F) + "em 0 0") + ";";
+}
+/* ==== /BEUK:dropcapheight ==== */
 
 /* ---- Blitz CSS normalizer: one generator for preview + EPUB ---- */
 export function composeBookCss(input: BookCssInput): string {
@@ -88,6 +126,9 @@ export function composeBookCss(input: BookCssInput): string {
   const boxSetVolumes = input.boxSetVolumes as readonly ({ sections?: unknown } | null | undefined)[] | null | undefined;
   const INSERT_CARD_LOOK = input.insertCardLook, MARGIN_INKS = input.marginInks, CHAPTER_TITLE_EM = input.chapterTitleEm;
   const poemLooks: BookCssPoemLooks = input.poemLooks || { right: false, gaps: [], breakOk: false, bgs: [] };
+  /* BEUK:dropcapheight — the drop cap's size, from its faces' metrics (null: none to read, the size it had) */
+  const dropFaces = input.dropcapFaces;
+  const dropSize = dropFaces ? dropcapSize(t.dropDepth, leading, rtl, dropFaces.body, dropFaces.cap) : null;
   /* BEUK:tracking, review fix pass (2026-12-11) — whether a section's stored text holds a span the page sets, read as
      inlineMd reads it: a log's lines left out (M2: a log is as typed, holdRawContainers); a span after an even run of
      backslashes (I1: each two are one the writer typed, an odd one over is the escape); a line break inside one (C1:
@@ -400,8 +441,13 @@ export function composeBookCss(input: BookCssInput): string {
        path took the float off and left a large inline letter on the first line, RAISED, not dropped (the bug V
        saw in Beuk's preview, and what a Blink reader of the EPUB would draw). WebKit 26.5 does the same with a
        span, which it never met for the same @supports reason. Kindle Previewer 4.0.5 and WebKit draw the float.
-       One rule now, the float, in every engine. */
-    S + ".dropcap { float: left; font-family: " + headFf + "; font-weight: 600; font-size: " + Math.round(t.dropDepth * 920) / 1000 + "em; line-height: 0.82; padding: 0.06em 0.14em 0 0; }",
+       One rule now, the float, in every engine.
+       BEUK:dropcapheight — sized to span the depth's lines (dropcapSize), and set from the line's start: floated right
+       in a right-to-left book (a paragraph there opening on a Latin letter takes one). A face with no metrics keeps the
+       size it had, mirrored the same way. */
+    dropSize
+      ? S + ".dropcap { float: " + (rtl ? "right" : "left") + "; font-family: " + headFf + "; font-weight: 600; " + dropSize + " }"
+      : S + ".dropcap { float: " + (rtl ? "right" : "left") + "; font-family: " + headFf + "; font-weight: 600; font-size: " + Math.round(t.dropDepth * 920) / 1000 + "em; line-height: 0.82; padding: " + (rtl ? "0.06em 0 0 0.14em" : "0.06em 0.14em 0 0") + "; }",
     S + ".leadin { font-variant: small-caps; -webkit-font-variant: small-caps; letter-spacing: 0.045em; font-weight: 600; }",
     /* A link wears the text's own ink, underlined; in print it is
        a plain span (printUnlink) and reads as the words alone. */
