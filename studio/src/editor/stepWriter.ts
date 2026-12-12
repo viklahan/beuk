@@ -172,10 +172,31 @@ function plainOf(el: Y.XmlElement): string | null {
   return s;
 }
 
+/** A touched textblock's runs that the steps left split at a format boundary with the same attributes on both sides
+ *  (equivalence property, seed 1 case 37: `**light** **dog**`, "t d" replaced by "v", left `<strong>ligh</strong>
+ *  <strong>vog</strong>` where y-tiptap writes `<strong>lighvog</strong>`), merged the way y-tiptap's updateYText ends
+ *  (updateYText.ts:10-18): every attribute key the text holds negated, then each of `block`'s text nodes formatted
+ *  with its own marks. Yjs's formatText then deletes the redundant format items. Only format items change: no
+ *  character is inserted or deleted, so identity is untouched. Only when a split exists (formatting a block that has
+ *  none is left alone). */
+function mergeSplitRuns(el: Y.XmlElement, block: PMNode): void {
+  const yt = el.length === 1 ? el.get(0) : null;
+  if (!(yt instanceof Y.XmlText)) return;
+  const delta = yt.toDelta() as { insert: unknown; attributes?: Record<string, unknown> }[];
+  let split = false;
+  for (let i = 1; i < delta.length && !split; i++) split = sameValue(delta[i - 1]!.attributes ?? {}, delta[i]!.attributes ?? {});
+  if (!split) return;
+  const nulls: Record<string, null> = {};
+  for (const d of delta) for (const k of Object.keys(d.attributes ?? {})) nulls[k] = null;
+  const ops: { retain: number; attributes: Record<string, unknown> }[] = [];
+  block.forEach((n) => void ops.push({ retain: n.text!.length, attributes: { ...nulls, ...attrsOf(n.marks) } }));
+  yt.applyDelta(ops);
+}
+
 /** Writes a text-only batch to Yjs from its own steps, inside `ydoc.transact(…, ySyncPluginKey)` (so it joins the
  *  binding's open transaction). Classifies first and writes nothing on a refusal. Each touched textblock must hold, in
  *  Yjs, exactly the batch start's text (no child, or one XmlText); if every one does, the steps are written in order
- *  (`translated`); if any does not, every touched textblock is rewritten with all-new items from `end` (`fresh`).
+ *  (`translated`; any run they left split at a redundant format boundary is then merged: mergeSplitRuns); if any does not, every touched textblock is rewritten with all-new items from `end` (`fresh`).
  *  PM and Yjs both count UTF-16 units. `mapping`: the binding's; read (every level of a touched path must map to
  *  `start`'s node there), and after a write brought to `end` below the top-level block (refreshBelowTop). Refused as
  *  `unexpected`, nothing written and the mapping untouched: a touched block Yjs does not hold as `start`'s, or one
@@ -228,6 +249,7 @@ export function writeTextSteps(ydoc: Y.Doc, frag: Y.XmlFragment, mapping: Prosem
           off += n.text!.length;
         }
       }
+      for (const t of touched.values()) mergeSplitRuns(t.el, nodeAt(end, t.path)!);
       return;
     }
     for (const t of touched.values()) {
