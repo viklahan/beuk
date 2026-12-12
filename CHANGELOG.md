@@ -4,6 +4,19 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-12 — Changed: the spacing controls are one set, called Spacing, with a Reset
+
+The button on the writing toolbar that said "Kerning" now says "Spacing", because its popover sets more than kerning:
+the book's kerning, the chapter headings' spacing, and letter spacing on the words you have selected. The popover has
+a new "Reset to default" button: it puts the book's kerning back to On and the chapter headings back to Standard, and
+nothing else. Your other theme choices, Fine-tune's title size, and the spacing you gave to chosen words stay exactly as
+they are (that spacing has its own Clear). It is one Undo step, and it is greyed out while both are already at their
+defaults. The "A↔V" button on the selection bar, the one that spaces the words you have selected, used to appear on
+every selection; it now follows the same Project Settings box as the toolbar button, whose label says so ("Show the
+spacing controls on the toolbar and the selection bar"). Spacing already in your book is never touched by the box: it
+still shows and exports, and when you select words that carry spacing the button appears even with the box off, so you
+can clear it. The new interface words are English with unsigned drafts in the other 14 languages.
+
 ## 2026-12-11 — Fixed: the Workshop asks before it replaces a chapter's epigraph, and can undo it
 
 Fixed: in the Workshop, "Attach to current chapter" on a chapter that already had a different epigraph replaced it
