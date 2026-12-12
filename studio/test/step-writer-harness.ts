@@ -58,7 +58,9 @@ export function charIds(doc: PMNode, frag: Y.XmlFragment): CharIds {
   return out;
 }
 
-export type Identity = { kept: number; lost: number; fresh: number; misplaced: string[] };
+/** `deleted`: old characters the mapping deletes whose id is gone, as it should be. Every old character is counted
+ *  once: kept + lost + deleted + misplaced.length = the characters before the edit. */
+export type Identity = { kept: number; lost: number; deleted: number; fresh: number; misplaced: string[] };
 
 /** For each old character at `p`: mapped with `mapResult(p, 1)`. Not deleted: its own place is `.pos`; its id there is
  *  `kept`, elsewhere `misplaced`, nowhere `lost`. Deleted: its id found anywhere is `misplaced`. `fresh`: after
@@ -67,7 +69,7 @@ export function identityBetween(before: CharIds, after: CharIds, mapping: Mappin
   const where = new Map<string, number>();
   for (const [p, id] of after) where.set(id, p);
   const old = new Set(before.values());
-  const r: Identity = { kept: 0, lost: 0, fresh: 0, misplaced: [] };
+  const r: Identity = { kept: 0, lost: 0, deleted: 0, fresh: 0, misplaced: [] };
   for (const p of [...before.keys()].sort((a, b) => a - b)) {
     const id = before.get(p)!;
     const m = mapping.mapResult(p, 1);
@@ -78,6 +80,8 @@ export function identityBetween(before: CharIds, after: CharIds, mapping: Mappin
       else r.lost++;
     } else if (found !== undefined) {
       r.misplaced.push(`${charBefore(p)}@${found} own deleted`);
+    } else {
+      r.deleted++;
     }
   }
   for (const id of after.values()) if (!old.has(id)) r.fresh++;

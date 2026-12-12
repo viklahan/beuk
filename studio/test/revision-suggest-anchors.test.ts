@@ -829,7 +829,8 @@ describe('ride.concurrent-entry: tab 2 drags before the entry made in tab 1 reac
   // red until Task 4 (step writer): observed 2026-12-11, "the drag, tab 2’s message first, message #1 (2>1): tab 1, s on
   // its own words (in " B: \"Stay here tonight,\" she said.A: \"Go home now,\" she said."): expected false to be true"
   it.fails('after every message, neither tab draws or accepts it on the A line (y-tiptap\'s diff path: red until Task 4 (step writer))', async () => {
-    await holeOnly(/: tab [12], s('s words| on its own words| gate| drawn| acceptable)/, run);
+    // only a check failing on tab 2's drag message counts (a failure in setup's drain, labelled "setup, …", does not)
+    await holeOnly(/^the drag, tab 2’s message first, message #\d+ \(2>1\): tab [12], s('s words| on its own words| gate| drawn| acceptable)/, run);
   });
 });
 
