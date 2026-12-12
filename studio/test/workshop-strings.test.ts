@@ -15,12 +15,18 @@ const pack = (code: string) => JSON.parse(readFileSync(path.join(SRC, 'generated
 const en = pack('en');
 const HISTORY = ['history.auto.wsrename', 'history.auto.wsremove'];
 const KEYS = [...Object.keys(en).filter((k) => k.startsWith('ws.')), ...HISTORY].sort();
-const N = 183;
+// 184: 183 + ws.note.label (2026-12-11, fix/brief-note-kind: the editor's label on a `::: note` block, the writer's own,
+// never in the book). It is UNSIGNED, listed in its own section 56 of docs/strings-pending-signoff.md, not in section 32,
+// whose sign-off (V, 2026-12-02) covers the 183 keys before it.
+const N = 184;
+const UNSIGNED_SINCE = ['ws.note.label'];
+const SIGNED_32 = KEYS.filter((k) => !UNSIGNED_SINCE.includes(k));
 
 describe("the Workshop's words", () => {
   it(`there are ${N}, and the panel or the tab uses every one`, () => {
     expect(KEYS.length).toBe(N);
-    const code = ['workshop/WorkshopPanel.tsx', 'workshop/RenameDialog.tsx', 'shell/Shell.tsx'].map((f) => readFileSync(path.join(SRC, f), 'utf8')).join('\n');
+    // ws.note.label is the editor's (ChapterEditor.tsx sets the note's label)
+    const code = ['workshop/WorkshopPanel.tsx', 'workshop/RenameDialog.tsx', 'shell/Shell.tsx', 'editor/ChapterEditor.tsx'].map((f) => readFileSync(path.join(SRC, f), 'utf8')).join('\n');
     // the option lists are built from a prefix and their values (t(`ws.nameKind.${v}`)); every other key is written out
     const prefixed = /^ws\.(nameKind|gender|titleStyle|chapterStyle|frameKind|promptKind|imageUse|imageMedium)\.(.+)$/;
     for (const k of KEYS) {
@@ -56,7 +62,9 @@ describe("the Workshop's words", () => {
       if (m) parts.set(m[1]!, new Set(part.split('\n')));
     }
     const packs = Object.fromEntries(meta.order.map((code) => [code, pack(code)]));
-    for (const k of KEYS) {
+    expect(SIGNED_32.length).toBe(183);
+    for (const k of UNSIGNED_SINCE) expect(parts.has(k), `${k} is not among the keys V signed in section 32`).toBe(false);
+    for (const k of SIGNED_32) {
       const lines = parts.get(k);
       expect(lines, k).toBeDefined();
       const en0 = [`- **en** (source, Gemini's): ${en[k]}`, `- **en** (source, Claude's): ${en[k]}`];
@@ -76,4 +84,16 @@ describe("the Workshop's words", () => {
     expect(status).toContain("Gemini's 107 Portuguese drafts are still Brazilian and still need a European rewrite");
     expect(doc).toContain('**Still to do in section 32:**');
   }, 30_000);
+  it('ws.note.label (2026-12-11) is UNSIGNED: listed in its own section 56 with each draft as the packs carry it, and 56 is among the sections not approved', () => {
+    const doc = readFileSync(path.join(ROOT, 'docs', 'strings-pending-signoff.md'), 'utf8');
+    const sec = docSection(doc, '## 56. A note in the chapter shows as a note');
+    expect(sec).toContain('UNSIGNED drafts.');
+    expect(sec).not.toContain('SIGNED OFF');
+    for (const k of UNSIGNED_SINCE) {
+      expect(sec, k).toContain('### `' + k + '`');
+      expect(sec).toContain(`- **en** (source, unapproved): ${en[k]}`);
+      for (const code of meta.order) if (code !== 'en') expect(sec, `${code} ${k}`).toContain(': `' + pack(code)[k] + '`');
+    }
+    expect(doc).toContain('40 to 56 are not approved.');
+  });
 });

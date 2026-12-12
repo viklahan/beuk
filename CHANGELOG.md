@@ -4,6 +4,16 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-11 — Fixed: an illustration brief stays out of the book
+
+Fixed: "Insert brief in chapter" in the Workshop puts an illustration brief (its title, the prompt and the alt text)
+into the chapter as a note, but the book printed it as part of the chapter: in the preview, the print interior, the
+EPUB and Word. A note in a chapter is now yours alone. You still see it on the desk, drawn as a note with a label
+that says it never goes into the book. No book output carries any of it: the preview, print, the EPUB (the studio's
+and the server's), Word, the standalone HTML, the Markdown export, and a beta reader's share. Around it, the
+chapter is set exactly as it is without the note. The note stays in the chapter's text, so your book file, backups
+and History keep it. Other blocks, a letter or a text-message conversation, are set as before.
+
 ## 2026-12-11 — Fixed: the Outline and Notebook say where their notes go
 
 Fixed: the Outline, its custom fields, the Notebook and the scene cards said their notes were "never exported". Since
