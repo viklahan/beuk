@@ -8,7 +8,7 @@ import { docSection, expectHeaderNotApproved } from './signoff-doc';
 
 /* The guided tour's words (src/i18n/strings/guidedtour.json, 2026-12-12): 92 new `next.tour.*` keys from Gemini's drop,
    45 of them with the English corrected for truth against main (and their drafts redone), UNSIGNED drafts in the 14
-   other interface languages, listed for V in docs/strings-pending-signoff.md section 64 (numbered after main's last; it
+   other interface languages, listed for V in docs/strings-pending-signoff.md section 65 (numbered after main's last; it
    may renumber when another open PR lands first). */
 const ROOT = path.join(import.meta.dirname, '..', '..');
 const SRC = path.join(import.meta.dirname, '..', 'src');
@@ -39,9 +39,9 @@ describe("the guided tour's words", () => {
       }
     }
   });
-  it('docs/strings-pending-signoff.md section 64 lists them as UNSIGNED, each draft as the packs carry it, among the sections not approved', () => {
+  it('docs/strings-pending-signoff.md section 65 lists them as UNSIGNED, each draft as the packs carry it, among the sections not approved', () => {
     const doc = readFileSync(path.join(ROOT, 'docs', 'strings-pending-signoff.md'), 'utf8');
-    const sec = docSection(doc, '## 64. The guided tour');
+    const sec = docSection(doc, '## 65. The guided tour');
     expect(sec).toContain('UNSIGNED drafts.');
     expect(sec).toContain('**The English was corrected from Gemini\'s for truth (2026-12-12).**');
     for (const k of KEYS) {
@@ -49,7 +49,7 @@ describe("the guided tour's words", () => {
       expect(sec).toContain(`- **en** (source, unapproved): ${en[k]}`);
       for (const code of meta.order) if (code !== 'en') expect(sec, `${code} ${k}`).toContain(': `' + pack(code)[k] + '`');
     }
-    expectHeaderNotApproved(doc, 64);
+    expectHeaderNotApproved(doc, 65);
   });
   it("says only what main does: no Suggest mode (off on main), no pacing, no margins in Style", () => {
     // Suggest mode's buttons are not drawn while SUGGEST_MODE_AVAILABLE is false (src/revision/state.ts), so no stop

@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { AnchorRange } from './model';
+import { setSuggestModeProbe } from './gate';
+
+export { suggestModeActive } from './gate';
 
 /* Ephemeral editorial UI state (Write vs Suggest mode, focused item, inline comment
    composer) + device-local Split Reference View preferences. */
@@ -96,6 +99,8 @@ function initialState(): EditorialUiState {
 
 let state: EditorialUiState = initialState();
 const listeners = new Set<() => void>();
+// the guard the writers outside the editor ask (gate.ts): Suggest mode is on when it can be used and is chosen
+setSuggestModeProbe(() => suggestModeAvailable() && state.mode === 'suggest');
 
 function emit(patch: Partial<EditorialUiState>, persist = false): void {
   state = { ...state, ...patch };

@@ -11,15 +11,16 @@ import type { UiKey } from '../i18n/strings';
 import { Icon } from '../shell/Icon';
 import { closureIfLoaded } from '../closure';
 import { useToast } from '../shell/Toasts';
+import { useConfirm } from '../shell/Dialog';
+import { acceptSuggestions } from './accept';
+import { placedSuggestions } from './plugin';
 import {
-  acceptAllSuggestionsInEditor,
-  acceptSuggestionInEditor,
   addCommentReply,
   addSectionComment,
   COMMENT_CATEGORIES,
   deleteSectionComment,
-  rejectAllSectionRevisions,
   rejectSectionRevision,
+  rejectSectionRevisions,
   resolveAnchor,
   setCommentResolved,
   type AnchorRange,
@@ -53,6 +54,72 @@ export function deletedToast(
       if (restore()) toast(t('chop.undone'), 'Undo2');
     },
   });
+}
+
+/** Reject's toast: "Dismissed N suggestions", Undo for CHOP_TOAST_MS puts them back (rejectSectionRevisions' restore). */
+export function rejectedToast(
+  toast: ReturnType<typeof useToast>,
+  t: (k: UiKey, v?: Record<string, string | number>) => string,
+  lang: string,
+  n: number,
+  restore: () => boolean,
+): void {
+  toast(t('next.rev.rejectedToast', { count: n, n: fmtNum(n, lang) }), 'X', {
+    label: t('chop.undo'),
+    ms: closureIfLoaded()?.api.CHOP_TOAST_MS,
+    onClick: () => {
+      if (restore()) toast(t('chop.undone'), 'Undo2');
+    },
+  });
+}
+
+/** Accept's toast: how many were accepted, and a word when some could not be placed. Detached and unplaced (anchors
+ *  that do not stand on its words: Accept's `unplaced`) are one state to the writer (design "Draw and Accept": "listed
+ *  in the bar with its words, unplaced, to copy or reject"): both are told as detached. */
+export function acceptedToast(toast: ReturnType<typeof useToast>, t: (k: UiKey, v?: Record<string, string | number>) => string, lang: string, r: { accepted: number; detached: number; unplaced?: number }): void {
+  if (r.accepted > 0) toast(t('next.rev.acceptedToast', { count: r.accepted, n: fmtNum(r.accepted, lang) }), 'Check');
+  if (r.detached + (r.unplaced ?? 0) > 0) toast(t('next.rev.detached'), 'Info');
+}
+
+/** Shown as detached: marked detached, or drawn nowhere by the open editor (`placed`: its placedSuggestions; null when
+ *  no editor is open here, where only the stored mark is known). Design "Draw and Accept": a suggestion that is not
+ *  drawn "is listed in the bar with its words, unplaced, to copy or reject", the same state as detached. */
+export function listedDetached(s: { id: string; detached: boolean }, placed: { has(id: string): boolean } | null): boolean {
+  return s.detached || (!!placed && !placed.has(s.id));
+}
+
+/** The ids the open editor draws (placedSuggestions), as React state. Drawing ('place', 'anchors': a suggestion's anchors
+ *  arriving alone) changes no doc and no React state, so the bar listens to the editor's transactions; the state changes
+ *  only when the set of ids does (not on each keystroke, whose mapping makes a new map). null: no editor open here. */
+export function usePlacedIds(editor: Editor | null): ReadonlySet<string> | null {
+  const live = editor && !editor.isDestroyed ? editor : null;
+  const [sig, setSig] = useState<string | null>(() => (live ? placedSig(live) : null));
+  useEffect(() => {
+    if (!live) {
+      setSig(null);
+      return;
+    }
+    const on = () => {
+      if (!live.isDestroyed) setSig(placedSig(live));
+    };
+    on();
+    live.on('transaction', on);
+    return () => {
+      live.off('transaction', on);
+    };
+  }, [live]);
+  return useMemo(() => (sig === null ? null : new Set(sig ? sig.split('\n') : [])), [sig]);
+}
+const placedSig = (e: Editor): string => [...placedSuggestions(e.state).keys()].sort().join('\n');
+
+/** Select and scroll to a suggestion where the page draws it. False when it is not placed (detached). */
+export function jumpToSuggestion(editor: Editor | null, id: string): boolean {
+  if (!editor || editor.isDestroyed) return false;
+  const p = placedSuggestions(editor.state).get(id);
+  if (!p) return false;
+  editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, p.from, p.to)).scrollIntoView());
+  editor.view.focus();
+  return true;
 }
 
 export const CATEGORY_KEY: Readonly<Record<CommentCategory, UiKey>> = {
@@ -94,6 +161,7 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
   const [replyDraft, setReplyDraft] = useState('');
   const draftRef = useRef<HTMLTextAreaElement>(null);
 
+  const confirm = useConfirm();
   const openComments = useMemo(() => comments.filter((c) => !c.resolved), [comments]);
 
   // Reset composer fields when opening on a new anchor
@@ -109,16 +177,26 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
     setReplyDraft('');
   }, [ui.activeId]);
 
+  // the ids the page draws, kept current (drawing alone changes no prop): the card's detached line and the order
+  const placedIds = usePlacedIds(editor);
   const orderedItems = useMemo(() => {
-    const text = editor && !editor.isDestroyed ? editorText(editor).text : '';
-    type Entry = { id: string; start: number; anchor: AnchorRange };
+    // in the page's order: a suggestion where it is drawn, a comment where its anchor is (a detached one last)
+    const live = editor && !editor.isDestroyed ? editor : null;
+    const text = live ? editorText(live).text : '';
+    const book = live ? toBook(live.state.doc) : null;
+    const placed = live ? placedSuggestions(live.state) : new Map<string, { from: number; to: number }>();
+    type Entry = { id: string; pos: number; jump: () => void };
     const entries: Entry[] = [
-      ...revisions.map((r) => ({ id: r.id, start: text ? resolveAnchor(text, r.anchor).start : r.anchor.start, anchor: r.anchor })),
-      ...openComments.map((c) => ({ id: c.id, start: text ? resolveAnchor(text, c.anchor).start : c.anchor.start, anchor: c.anchor })),
+      ...revisions.map((r) => ({ id: r.id, pos: placed.get(r.id)?.from ?? Infinity, jump: () => void jumpToSuggestion(live, r.id) })),
+      ...openComments.map((c) => ({
+        id: c.id,
+        pos: book && text ? textOffsetToPos(book, resolveAnchor(text, c.anchor).start) : c.anchor.start,
+        jump: () => void jumpToEditorialAnchor(live, c.anchor),
+      })),
     ];
-    entries.sort((a, b) => a.start - b.start);
+    entries.sort((a, b) => a.pos - b.pos);
     return entries;
-  }, [editor, revisions, openComments]);
+  }, [editor, revisions, openComments, placedIds]);
 
   const showBar = ui.mode === 'suggest' || revisions.length > 0 || openComments.length > 0 || ui.composer !== null;
   if (!showBar || !ydoc || !sectionMap) return null;
@@ -129,7 +207,7 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
     const nextIdx = curIdx === -1 ? (dir > 0 ? 0 : orderedItems.length - 1) : (curIdx + dir + orderedItems.length) % orderedItems.length;
     const target = orderedItems[nextIdx]!;
     focusEditorialItem(target.id);
-    jumpToEditorialAnchor(editor, target.anchor);
+    target.jump();
   };
 
   const saveComment = () => {
@@ -147,6 +225,8 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
   const suggestOn = suggestModeAvailable();
   const focusedSuggestion = !ui.splitOpen && ui.activeId ? revisions.find((r) => r.id === ui.activeId) ?? null : null;
   const focusedComment = !ui.splitOpen && ui.activeId ? comments.find((c) => c.id === ui.activeId) ?? null : null;
+  // drawn nowhere (unplaced) or marked detached: one state to the writer, shown as detached (listedDetached)
+  const focusedDetached = !!focusedSuggestion && listedDetached(focusedSuggestion, placedIds);
 
   return (
     <div className="rev-wrap" id="revisionBarWrap">
@@ -200,11 +280,10 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
                 data-tip="next.rev.acceptAllTip"
                 onClick={() => {
                   if (!editor) return;
-                  const n = acceptAllSuggestionsInEditor(ydoc, sectionMap, editor);
-                  if (n > 0) {
-                    focusEditorialItem(null);
-                    toast(t('next.rev.acceptedToast', { count: n, n: fmtNum(n, lang) }), 'Check');
-                  }
+                  // one transaction, one undo step (accept.ts)
+                  const r = acceptSuggestions(editor, ydoc, sectionMap, null);
+                  if (r.accepted > 0) focusEditorialItem(null);
+                  acceptedToast(toast, t, lang, r);
                 }}
               >
                 <Icon name="Check" />
@@ -215,11 +294,14 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
                 className="rev-btn"
                 id="btnRevRejectAll"
                 data-tip="next.rev.rejectAllTip"
-                onClick={() => {
-                  const n = rejectAllSectionRevisions(ydoc, sectionMap);
-                  if (n > 0) {
+                onClick={async () => {
+                  // every suggestion at once: asked first, and Undo in the toast (design: "Reject")
+                  const ok = await confirm({ title: t('next.rev.rejectAll'), body: t('next.rev.rejectAllConfirm'), yes: t('next.rev.rejectAll'), no: t('next.rev.cancel'), defaultNo: true });
+                  if (!ok) return;
+                  const r = rejectSectionRevisions(ydoc, sectionMap);
+                  if (r.n > 0) {
                     focusEditorialItem(null);
-                    toast(t('next.rev.rejectedToast', { count: n, n: fmtNum(n, lang) }), 'X');
+                    rejectedToast(toast, t, lang, r.n, r.restore);
                   }
                 }}
               >
@@ -290,6 +372,7 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
               <Icon name="X" />
             </button>
           </div>
+          {focusedDetached && <p className="rev-detached">{t('next.rev.detached')}</p>}
           <div className="rev-diff">
             {focusedSuggestion.original && <span className="rev-diff-del">{focusedSuggestion.original}</span>}
             {focusedSuggestion.proposed && <span className="rev-diff-ins">{focusedSuggestion.proposed}</span>}
@@ -299,10 +382,12 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
               type="button"
               className="rev-btn good"
               data-tip="next.rev.acceptTip"
+              disabled={focusedDetached}
               onClick={() => {
-                if (editor && acceptSuggestionInEditor(ydoc, sectionMap, editor, focusedSuggestion.id)) {
-                  focusEditorialItem(null);
-                }
+                if (!editor) return;
+                const r = acceptSuggestions(editor, ydoc, sectionMap, [focusedSuggestion.id]);
+                if (r.accepted > 0) focusEditorialItem(null);
+                acceptedToast(toast, t, lang, r);
               }}
             >
               <Icon name="Check" />
@@ -313,8 +398,9 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
               className="rev-btn"
               data-tip="next.rev.rejectTip"
               onClick={() => {
-                rejectSectionRevision(ydoc, sectionMap, focusedSuggestion.id);
+                const restore = rejectSectionRevision(ydoc, sectionMap, focusedSuggestion.id);
                 focusEditorialItem(null);
+                if (restore) rejectedToast(toast, t, lang, 1, restore);
               }}
             >
               <Icon name="X" />

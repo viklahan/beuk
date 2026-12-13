@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import type { Editor } from '@tiptap/core';
 import type * as Y from 'yjs';
 import { noteFieldOfKey, readNoteField, writeNoteField } from '@book/editor/index.js';
-import { applyTextEdit, editorText } from '../editor/insert';
 import { suggestModeAvailable } from './state';
+import { isNewFormSuggestion, mergeSuggestions, splitSuggestions, type ChapterBody } from './carry';
+import { occFrom, sliceText, type Occ, type RelPosJSON, type SliceJSON, type SuggestContext } from './suggest';
 
 /* Local-first Editorial Revision Studio data model & Yjs persistence.
    Comments and suggestions are the section's book-format arrays `comments` and `revisions`, kept on its Y.Map one
@@ -45,14 +45,39 @@ export type AuthorComment = {
 
 export type SuggestionKind = 'insert' | 'delete' | 'replace';
 
+/** A suggestion as the interface reads it (normalizeRevisions): the stored record (suggest.ts) and, for display, what
+ *  it is and its words. `detached`: it can never be placed (carried across a chapter's cut, or Gemini's old offset
+ *  form, `legacy`): shown with its text, never accepted. */
 export type TextSuggestion = {
   id: string;
-  kind: SuggestionKind;
-  anchor: AnchorRange;
-  original: string;
-  proposed: string;
-  note?: string;
+  author: string;
   createdAt: string;
+  updatedAt: string;
+  from: RelPosJSON | null;
+  to: RelPosJSON | null;
+  /** The blocks its two ends are in, as relative positions naming each block (suggest.ts blockRelOf; null: none kept).
+   *  Read for placing it exactly as Accept reads the stored record (re-review R1). */
+  blocks: [RelPosJSON | null, RelPosJSON | null] | null;
+  /** Which of how many places with its words and whole context it is (suggest.ts Occ; null: none kept). Read for
+   *  placing it exactly as Accept reads the stored record (re-review C1). */
+  occ: Occ | null;
+  slice: SliceJSON | null;
+  deleted: string;
+  context: SuggestContext;
+  /** The spine half's counter (design, "Where things live"): placed only while the anchor entry in the chapter's body
+   *  carries the same (anchors.ts placedRange). Null: a record written before it was kept. */
+  rev: number | null;
+  /** `anchors`: its place is its anchor entry in the chapter's body. `search`: placed once by the unique rule (a
+   *  record written before `place` was, a carried or restored one, a copy's), which then writes its anchors. */
+  place: 'anchors' | 'search';
+  note?: string;
+  detached: boolean;
+  legacy: boolean;
+  kind: SuggestionKind;
+  /** The words it takes out (display). */
+  original: string;
+  /** The words it puts in, as plain text (display). */
+  proposed: string;
 };
 
 export type ResolvedAnchor = {
@@ -257,20 +282,78 @@ export function normalizeComments(raw: unknown): AuthorComment[] {
   return out;
 }
 
+const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+
+/** A stored suggestion in this build's form (suggest.ts): it has its text, its context and its place: spine positions
+ *  (written before the anchors, 72b505f3) or `place` (anchors.ts: its anchors in the chapter's body). */
+function isRecordForm(item: Record<string, unknown>): boolean {
+  const placeField = item.place === 'anchors' || item.place === 'search' || (Object.hasOwn(item, 'from') && Object.hasOwn(item, 'to'));
+  return typeof item.deleted === 'string' && isRec(item.context) && Object.hasOwn(item, 'slice') && placeField;
+}
+/** A record's `rev` (null: none kept) and `place` (a record without one reads as 'search'). */
+export const revOf = (item: Record<string, unknown>): number | null => (Number.isInteger(item.rev) ? (item.rev as number) : null);
+export const placeFieldOf = (item: Record<string, unknown>): 'anchors' | 'search' => (item.place === 'anchors' ? 'anchors' : 'search');
+
 export function normalizeRevisions(raw: unknown): TextSuggestion[] {
   if (!Array.isArray(raw)) return [];
   const out: TextSuggestion[] = [];
   for (const item of raw) {
     if (!isRec(item) || typeof item.id !== 'string' || !item.id) continue;
-    const kind: SuggestionKind = item.kind === 'insert' || item.kind === 'delete' || item.kind === 'replace' ? item.kind : 'replace';
+    const createdAt = str(item.createdAt);
+    const note = typeof item.note === 'string' && item.note ? item.note : undefined;
+    if (isRecordForm(item)) {
+      const ctx = item.context as Record<string, unknown>;
+      const slice = isRec(item.slice) ? (item.slice as SliceJSON) : null;
+      const deleted = item.deleted as string;
+      const proposed = sliceText(slice);
+      out.push({
+        id: item.id,
+        author: str(item.author),
+        createdAt,
+        updatedAt: str(item.updatedAt) || createdAt,
+        from: isRec(item.from) ? (item.from as RelPosJSON) : null,
+        to: isRec(item.to) ? (item.to as RelPosJSON) : null,
+        blocks: Array.isArray(item.blocks) ? [isRec(item.blocks[0]) ? (item.blocks[0] as RelPosJSON) : null, isRec(item.blocks[1]) ? (item.blocks[1] as RelPosJSON) : null] : null,
+        occ: occFrom(item.occ),
+        slice,
+        deleted,
+        context: { before: str(ctx.before), after: str(ctx.after) },
+        rev: revOf(item),
+        place: placeFieldOf(item),
+        note,
+        detached: item.detached === true,
+        legacy: false,
+        kind: !deleted ? 'insert' : slice ? 'replace' : 'delete',
+        original: deleted,
+        proposed,
+      });
+      continue;
+    }
+    // Gemini's form (kind, anchor, original, proposed; offsets into the markup text): read only as detached, its words
+    // kept for display, never accepted blind (design: "old builds")
+    const anchor = normAnchor(item.anchor);
+    const original = typeof item.original === 'string' ? item.original : anchor.quote;
+    const proposed = str(item.proposed);
     out.push({
       id: item.id,
-      kind,
-      anchor: normAnchor(item.anchor),
-      original: typeof item.original === 'string' ? item.original : '',
-      proposed: typeof item.proposed === 'string' ? item.proposed : '',
-      note: typeof item.note === 'string' && item.note ? item.note : undefined,
-      createdAt: typeof item.createdAt === 'string' ? item.createdAt : '',
+      author: str(item.author),
+      createdAt,
+      updatedAt: str(item.updatedAt) || createdAt,
+      from: null,
+      to: null,
+      blocks: null,
+      occ: null,
+      slice: null,
+      deleted: original,
+      context: { before: anchor.prefix, after: anchor.suffix },
+      rev: null,
+      place: 'search',
+      note,
+      detached: true,
+      legacy: true,
+      kind: item.kind === 'insert' || item.kind === 'delete' || item.kind === 'replace' ? item.kind : !original ? 'insert' : proposed ? 'replace' : 'delete',
+      original,
+      proposed,
     });
   }
   return out;
@@ -293,9 +376,25 @@ function writeSectionComments(ydoc: Y.Doc, sectionMap: Y.Map<unknown>, list: Aut
   }, 'editorial-comments');
 }
 
-function writeSectionRevisions(ydoc: Y.Doc, sectionMap: Y.Map<unknown>, list: TextSuggestion[]): void {
+/** The section's suggestions as stored (book format, each record as it is: a write changes only what it means to). */
+export function readRawRevisions(sectionMap: Y.Map<unknown> | null): Record<string, unknown>[] {
+  if (!sectionMap) return [];
+  const v = readNoteField(sectionMap, 'revisions');
+  return Array.isArray(v) ? (v as unknown[]).filter((x): x is Record<string, unknown> => isRec(x)) : [];
+}
+
+/** Change the section's suggestions: `fn` gets them as stored and returns what they become; only the difference is
+ *  written (notes.ts), one transaction. */
+export function writeRawRevisions(ydoc: Y.Doc, sectionMap: Y.Map<unknown>, fn: (list: Record<string, unknown>[]) => Record<string, unknown>[]): void {
+  const before = readNoteField(sectionMap, 'revisions');
+  const cur = Array.isArray(before) ? (before as unknown[]) : [];
+  const recs = cur.filter((x): x is Record<string, unknown> => isRec(x));
+  const next = fn(recs.map((r) => structuredClone(r)));
+  // what is not a record (a list that never was one) stays as it is
+  const kept = cur.filter((x) => !isRec(x));
+  const after = [...kept, ...next];
   ydoc.transact(() => {
-    writeNoteField(ydoc, sectionMap, 'revisions', readSectionRevisions(sectionMap), list.length ? list : undefined);
+    writeNoteField(ydoc, sectionMap, 'revisions', before, after.length ? after : undefined);
   }, 'editorial-revisions');
 }
 
@@ -360,118 +459,52 @@ export function deleteSectionComment(ydoc: Y.Doc, sectionMap: Y.Map<unknown>, co
   };
 }
 
-/** Add a new suggestion or coalesce consecutive typing / deletions at the same anchor point. */
-export function addOrMergeSectionRevision(
+/** Reject a suggestion: its record goes. Returns the way back (the Undo toast): restore() puts the record back as it was,
+ *  at its place in the list; false when it is back already. Null when there was no such suggestion. */
+export function rejectSectionRevision(ydoc: Y.Doc, sectionMap: Y.Map<unknown>, id: string): (() => boolean) | null {
+  const back = rejectSectionRevisions(ydoc, sectionMap, (r) => r.id === id);
+  return back.n ? back.restore : null;
+}
+
+/** Reject every suggestion `which` picks (all of them by default): their records go, in one write. `restore` puts back
+ *  those not back already, each after the record that came before it. */
+export function rejectSectionRevisions(
   ydoc: Y.Doc,
   sectionMap: Y.Map<unknown>,
-  text: string,
-  /** `backspace`: the plugin's mark for a Backspace inside the active suggestion (the merge reads `proposed === ''`). */
-  input: { start: number; end: number; proposed: string; note?: string; activeSuggestionId?: string | null; backspace?: boolean },
-): TextSuggestion {
-  const list = readSectionRevisions(sectionMap);
-  const start = Math.max(0, Math.min(text.length, Math.min(input.start, input.end)));
-  const end = Math.max(start, Math.min(text.length, Math.max(input.start, input.end)));
-  const original = text.slice(start, end);
-  const proposed = input.proposed;
+  which: (r: Record<string, unknown>) => boolean = () => true,
+): { n: number; restore: () => boolean } {
+  const list = readRawRevisions(sectionMap);
+  const gone = list.map((r, i) => ({ r, i, prev: i > 0 ? String(list[i - 1]!.id) : null })).filter((x) => typeof x.r.id === 'string' && which(x.r));
+  if (!gone.length) return { n: 0, restore: () => false };
+  const ids = new Set(gone.map((g) => g.r.id));
+  writeRawRevisions(ydoc, sectionMap, (cur) => cur.filter((r) => !ids.has(r.id)));
+  return { n: gone.length, restore: () => restoreRevisions(ydoc, sectionMap, gone) };
+}
 
-  // Coalesce consecutive insertions/replacements when typing at the exact anchor end of the active suggestion
-  if (start === end && proposed.length > 0 && input.activeSuggestionId) {
-    const idx = list.findIndex((r) => r.id === input.activeSuggestionId);
-    if (idx !== -1) {
-      const existing = list[idx]!;
-      const res = resolveAnchor(text, existing.anchor);
-      if (!res.detached && res.end === start && (existing.kind === 'insert' || existing.kind === 'replace')) {
-        const merged: TextSuggestion = {
-          ...existing,
-          proposed: existing.proposed + proposed,
-        };
-        const next = list.slice();
-        next[idx] = merged;
-        writeSectionRevisions(ydoc, sectionMap, next);
-        return merged;
-      }
+/** Put records back (Undo of a Reject, or of an Accept): each not already there goes after the record that came before
+ *  it, if that one is still there, else at its old place. False when every one is back already. */
+export function restoreRevisions(ydoc: Y.Doc, sectionMap: Y.Map<unknown>, gone: { r: Record<string, unknown>; i: number; prev: string | null }[]): boolean {
+  const have = new Set(readRawRevisions(sectionMap).map((r) => r.id));
+  const missing = gone.filter((g) => !have.has(g.r.id));
+  if (!missing.length) return false;
+  writeRawRevisions(ydoc, sectionMap, (cur) => {
+    const out = cur.slice();
+    for (const g of missing) {
+      const after = g.prev === null ? -1 : out.findIndex((r) => r.id === g.prev);
+      const at = g.prev === null ? 0 : after >= 0 ? after + 1 : Math.min(g.i, out.length);
+      out.splice(at, 0, structuredClone(g.r));
     }
-  }
-
-  // Coalesce Backspace inside a pending insertion/replacement (trim last char of proposed text)
-  if (start === end && proposed === '' && input.activeSuggestionId) {
-    const idx = list.findIndex((r) => r.id === input.activeSuggestionId);
-    if (idx !== -1) {
-      const existing = list[idx]!;
-      const res = resolveAnchor(text, existing.anchor);
-      if (!res.detached && res.end === start && existing.proposed.length > 0) {
-        const trimmed = existing.proposed.slice(0, -1);
-        if (trimmed === '' && existing.original === '') {
-          writeSectionRevisions(ydoc, sectionMap, list.filter((r) => r.id !== existing.id));
-          return { ...existing, proposed: '' };
-        }
-        const merged: TextSuggestion = {
-          ...existing,
-          kind: trimmed === '' ? 'delete' : existing.original ? 'replace' : 'insert',
-          proposed: trimmed,
-        };
-        const next = list.slice();
-        next[idx] = merged;
-        writeSectionRevisions(ydoc, sectionMap, next);
-        return merged;
-      }
-    }
-  }
-
-  // Coalesce adjacent deletion (e.g. pressing Backspace repeatedly in Suggest mode)
-  if (proposed === '' && original.length > 0) {
-    const adjacentIdx = list.findIndex((r) => {
-      if (r.kind !== 'delete') return false;
-      const res = resolveAnchor(text, r.anchor);
-      return !res.detached && (res.start === end || res.end === start);
-    });
-    if (adjacentIdx !== -1) {
-      const existing = list[adjacentIdx]!;
-      const res = resolveAnchor(text, existing.anchor);
-      const newStart = Math.min(start, res.start);
-      const newEnd = Math.max(end, res.end);
-      const merged: TextSuggestion = {
-        ...existing,
-        anchor: buildAnchor(text, newStart, newEnd),
-        original: text.slice(newStart, newEnd),
-      };
-      const next = list.slice();
-      next[adjacentIdx] = merged;
-      writeSectionRevisions(ydoc, sectionMap, next);
-      return merged;
-    }
-  }
-
-  // Replace an existing suggestion covering the exact same range instead of stacking duplicates
-  const sameIdx = list.findIndex((r) => {
-    const res = resolveAnchor(text, r.anchor);
-    return !res.detached && res.start === start && res.end === end;
+    return out;
   });
-  const kind: SuggestionKind = original.length === 0 ? 'insert' : proposed.length === 0 ? 'delete' : 'replace';
-  const item: TextSuggestion = {
-    id: sameIdx !== -1 ? list[sameIdx]!.id : makeEditorialId('sug'),
-    kind,
-    anchor: buildAnchor(text, start, end),
-    original,
-    proposed,
-    note: input.note?.trim() || undefined,
-    createdAt: new Date().toISOString(),
-  };
-  const next = sameIdx !== -1 ? list.map((r, i) => (i === sameIdx ? item : r)) : [...list, item];
-  writeSectionRevisions(ydoc, sectionMap, next);
-  return item;
+  return true;
 }
 
-export function rejectSectionRevision(ydoc: Y.Doc, sectionMap: Y.Map<unknown>, id: string): void {
-  const next = readSectionRevisions(sectionMap).filter((r) => r.id !== id);
-  writeSectionRevisions(ydoc, sectionMap, next);
-}
-
-export function rejectAllSectionRevisions(ydoc: Y.Doc, sectionMap: Y.Map<unknown>): number {
-  const cur = readSectionRevisions(sectionMap);
-  if (!cur.length) return 0;
-  writeSectionRevisions(ydoc, sectionMap, []);
-  return cur.length;
+/** Remove records by id (Accept, and the Redo of one), returning them as restoreRevisions takes them. */
+export function takeRevisions(ydoc: Y.Doc, sectionMap: Y.Map<unknown>, ids: ReadonlySet<string>): { r: Record<string, unknown>; i: number; prev: string | null }[] {
+  const list = readRawRevisions(sectionMap);
+  const gone = list.map((r, i) => ({ r, i, prev: i > 0 ? String(list[i - 1]!.id) : null })).filter((x) => ids.has(String(x.r.id)));
+  if (gone.length) writeRawRevisions(ydoc, sectionMap, (cur) => cur.filter((r) => !ids.has(String(r.id))));
+  return gone;
 }
 
 /* ---- A chapter split in two, or two chapters joined (BEUK:chapterops, chapters/chop.ts) ----
@@ -493,7 +526,7 @@ function reanchor(item: unknown, text: string, hint: AnchorRange): unknown {
 
 /** A chapter's notes when it is split: `oldText` cut at text offset `cut` (the first offset of the second part) into
  *  `text1` and `text2` (1.0's chopSplitPlan c1 / c2). */
-export function splitChapterNotes(oldText: string, cut: number, text1: string, text2: string, comments: unknown, revisions: unknown): { a: ChapterNotes; b: ChapterNotes } {
+export function splitChapterNotes(oldText: string, cut: number, text1: string, text2: string, comments: unknown, revisions: unknown, body: ChapterBody = null): { a: ChapterNotes; b: ChapterNotes } {
   const a: ChapterNotes = { comments: [], revisions: [] };
   const b: ChapterNotes = { comments: [], revisions: [] };
   const place = (list: unknown[], key: keyof ChapterNotes) => {
@@ -511,7 +544,12 @@ export function splitChapterNotes(oldText: string, cut: number, text1: string, t
     }
   };
   place(notesOf(comments), 'comments');
-  place(notesOf(revisions), 'revisions');
+  // suggestions in the new form are placed where they were and mapped block by block (carry.ts); the old offset form as comments do
+  const revs = notesOf(revisions);
+  place(revs.filter((r) => !isNewFormSuggestion(r)), 'revisions');
+  const s = splitSuggestions(oldText, cut, text1, text2, revs.filter(isNewFormSuggestion), body);
+  a.revisions.push(...s.a);
+  b.revisions.push(...s.b);
   return { a, b };
 }
 
@@ -524,7 +562,14 @@ export function freshNoteIds(list: unknown, prefix: 'cmt' | 'sug'): unknown {
   return list.map((n) => (isRec(n) && typeof n.id === 'string' ? { ...n, id: makeEditorialId(prefix) } : n));
 }
 
-export function mergeChapterNotes(textA: string, textB: string, joined: string, first: { comments?: unknown; revisions?: unknown }, second: { comments?: unknown; revisions?: unknown }): ChapterNotes {
+export function mergeChapterNotes(
+  textA: string,
+  textB: string,
+  joined: string,
+  first: { comments?: unknown; revisions?: unknown },
+  second: { comments?: unknown; revisions?: unknown },
+  bodies: { a: ChapterBody; b: ChapterBody } = { a: null, b: null },
+): ChapterNotes {
   const off = joined.endsWith(textB) ? joined.length - textB.length : Math.max(0, joined.indexOf(textB.slice(0, 40)));
   const move = (list: unknown[], from: string, shift: number) =>
     list.map((item) => {
@@ -539,10 +584,15 @@ export function mergeChapterNotes(textA: string, textB: string, joined: string, 
     const seen = new Set(a.map((n) => (isRec(n) ? n.id : undefined)));
     return b.map((n) => (isRec(n) && typeof n.id === 'string' && seen.has(n.id) ? { ...n, id: makeEditorialId(prefix) } : n));
   };
-  const ca = move(notesOf(first.comments), textA, 0), ra = move(notesOf(first.revisions), textA, 0);
+  const ca = move(notesOf(first.comments), textA, 0);
+  // suggestions in the new form are placed where they were and mapped block by block (carry.ts); the old offset form as comments do
+  const nA = notesOf(first.revisions), nB = notesOf(second.revisions);
+  const m = mergeSuggestions(textA, textB, joined, nA.filter(isNewFormSuggestion), nB.filter(isNewFormSuggestion), bodies.a, bodies.b);
+  const ra = [...move(nA.filter((r) => !isNewFormSuggestion(r)), textA, 0), ...m.a];
+  const rb = [...move(nB.filter((r) => !isNewFormSuggestion(r)), textB, off), ...m.b];
   return {
     comments: [...ca, ...own(ca, move(notesOf(second.comments), textB, off), 'cmt')],
-    revisions: [...ra, ...own(ra, move(notesOf(second.revisions), textB, off), 'sug')],
+    revisions: [...ra, ...own(ra, rb, 'sug')],
   };
 }
 
@@ -552,85 +602,6 @@ export function setChapterNotes(sec: Record<string, unknown>, notes: ChapterNote
   else delete sec.comments;
   if (notes.revisions.length) sec.revisions = notes.revisions;
   else delete sec.revisions;
-}
-
-/** Re-anchor remaining comments and suggestions after a text mutation so stored offsets stay fresh. */
-function refreshAnchorsAfterEdit(
-  ydoc: Y.Doc,
-  sectionMap: Y.Map<unknown>,
-  nextText: string,
-  remainingRevisions: TextSuggestion[],
-): void {
-  const updatedComments = readSectionComments(sectionMap).map((c) => {
-    const res = resolveAnchor(nextText, c.anchor);
-    return res.detached ? c : { ...c, anchor: buildAnchor(nextText, res.start, res.end) };
-  });
-  const updatedRevs = remainingRevisions.map((r) => {
-    const res = resolveAnchor(nextText, r.anchor);
-    return res.detached ? r : { ...r, anchor: buildAnchor(nextText, res.start, res.end) };
-  });
-  ydoc.transact(() => {
-    writeNoteField(ydoc, sectionMap, 'comments', readSectionComments(sectionMap), updatedComments.length ? updatedComments : undefined);
-    writeNoteField(ydoc, sectionMap, 'revisions', readSectionRevisions(sectionMap), updatedRevs.length ? updatedRevs : undefined);
-  }, 'editorial-reanchor');
-}
-
-/** Accept a single suggestion: commits its proposed text in one undoable editor edit and removes the record. */
-export function acceptSuggestionInEditor(
-  ydoc: Y.Doc,
-  sectionMap: Y.Map<unknown>,
-  editor: Editor,
-  id: string,
-): boolean {
-  if (editor.isDestroyed) return false;
-  const list = readSectionRevisions(sectionMap);
-  const target = list.find((r) => r.id === id);
-  if (!target) return false;
-
-  const snap = editorText(editor);
-  const res = resolveAnchor(snap.text, target.anchor);
-  if (res.detached) return false;
-
-  const nextText = snap.text.slice(0, res.start) + target.proposed + snap.text.slice(res.end);
-  const caret = res.start + target.proposed.length;
-  applyTextEdit(editor, { text: nextText, start: caret, end: caret }, { meta: [REVISION_PASS_META, true] });
-  const remaining = list.filter((r) => r.id !== id);
-  refreshAnchorsAfterEdit(ydoc, sectionMap, nextText, remaining);
-  return true;
-}
-
-/** Accept all resolvable suggestions in reverse offset order inside a single undoable edit. */
-export function acceptAllSuggestionsInEditor(
-  ydoc: Y.Doc,
-  sectionMap: Y.Map<unknown>,
-  editor: Editor,
-): number {
-  if (editor.isDestroyed) return 0;
-  const list = readSectionRevisions(sectionMap);
-  if (!list.length) return 0;
-
-  const snap = editorText(editor);
-  const resolved = list
-    .map((item) => ({ item, res: resolveAnchor(snap.text, item.anchor) }))
-    .filter((x) => !x.res.detached)
-    .sort((a, b) => b.res.start - a.res.start || b.res.end - a.res.end);
-
-  let nextText = snap.text;
-  let lastStart = Infinity;
-  const appliedIds = new Set<string>();
-  for (const { item, res } of resolved) {
-    // Skip overlapping range to keep deterministic splice order
-    if (res.end > lastStart) continue;
-    nextText = nextText.slice(0, res.start) + item.proposed + nextText.slice(res.end);
-    lastStart = res.start;
-    appliedIds.add(item.id);
-  }
-
-  if (appliedIds.size === 0) return 0;
-  applyTextEdit(editor, { text: nextText, start: Math.min(snap.start, nextText.length), end: Math.min(snap.start, nextText.length) }, { meta: [REVISION_PASS_META, true] });
-  const remaining = list.filter((r) => !appliedIds.has(r.id));
-  refreshAnchorsAfterEdit(ydoc, sectionMap, nextText, remaining);
-  return appliedIds.size;
 }
 
 /** Reactive hook reading the active section's inline comments and suggestions. */
