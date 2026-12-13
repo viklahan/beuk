@@ -5,7 +5,7 @@ import { BLOBS, collectBlobs, exportBook, fromStored, getMetaValue, importBook, 
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
 import { createOracle } from '../src/generated/closure-oracle.js';
-import { closureShare, loadClosure, setClosureT, type Closure, type HistoryEntry } from '../src/closure/index';
+import { closureShare, loadClosure, setClosureT, type BookImage, type Closure, type HistoryEntry } from '../src/closure/index';
 import { live, restoreDoc, saveNamed } from '../src/history/history';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 import { textArea } from '../src/editor/insert';
@@ -402,6 +402,11 @@ describe('Pictures (V, 2026-12-13): Rename and "Same picture as"', () => {
     const l = (names: string[]) => pickerLabels(names.map((name, i) => ({ id: 'p' + i, name })), (name, n) => `${name} (${n})`);
     expect(l(['a', 'b', 'a', 'a'])).toEqual(['a', 'b', 'a (2)', 'a (3)']);
     expect(l(['', ''])).toEqual(['', '']); // a nameless picture shows its id (the caller's rule), never numbered
+  });
+  it('sameAsMap: a credited copy is never the one marked "Same picture as" (final review M8: its credit must not be what Clean up drops)', () => {
+    const p = (id: string, data: string, credit?: Rec) => ({ id, name: id, mediaType: 'image/png', ext: 'png', data, ...(credit ? { credit } : {}) }) as unknown as BookImage;
+    const m = sameAsMap([p('mine', 'X'), p('stock', 'X', { author: 'A. Photographer' }), p('again', 'X')]);
+    expect([...m.entries()]).toEqual([['mine', 'stock'], ['again', 'stock']]);
   });
   it('sameAsMap: each later entry with the same bytes points at the first', () => {
     const p = (id: string, data: string) => ({ id, name: id, mediaType: 'image/png', ext: 'png', data });

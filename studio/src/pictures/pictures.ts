@@ -292,14 +292,18 @@ export function renamePicture(c: Closure, ydoc: Y.Doc, id: string, name: string)
   return true;
 }
 
-/** BEUK:pictures — "Same picture as": each later entry holding the same bytes as an earlier one, mapped to the first. */
+/** BEUK:pictures — "Same picture as": every entry holding the same bytes as another, mapped to the one kept as the
+ *  original: the first credited entry with those bytes, else the first entry. A credited copy (a stock photo with its
+ *  photographer's credit) is so never the one marked, and never the one the mark steers Clean up towards (final
+ *  review M8). */
 export function sameAsMap(images: BookImage[]): Map<string, string> {
-  const first = new Map<string, string>();
+  const keep = new Map<string, string>();
+  for (const im of images) if (!keep.has(im.data) && isRec((im as unknown as Rec).credit)) keep.set(im.data, im.id);
+  for (const im of images) if (!keep.has(im.data)) keep.set(im.data, im.id);
   const out = new Map<string, string>();
   for (const im of images) {
-    const seen = first.get(im.data);
-    if (seen === undefined) first.set(im.data, im.id);
-    else out.set(im.id, seen);
+    const k = keep.get(im.data)!;
+    if (k !== im.id) out.set(im.id, k);
   }
   return out;
 }
