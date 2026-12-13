@@ -241,7 +241,6 @@ export function whyNot(e: Entry, state: EditorState, index: number): string | nu
   const flat = flatten(state.doc);
   const closing = closingIndex(flat);
   if (e.name === 'Lede' && index !== 0) return 'A lede opens the article: it goes first.';
-  if (e.name === 'Pull quote' && flat.some((n) => n.type === N.pull)) return 'An article has one pull quote, and this one has it.';
   if (e.special === 'picture' && closing >= 0 && index > closing) return 'No picture in the closing section: it stands before it.';
   const card = e.make ? CARD_REFUSES.get(e.make().type.name) : undefined;
   if (card && closing >= 0 && index > closing) return card;

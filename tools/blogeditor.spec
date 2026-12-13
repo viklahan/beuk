@@ -143,7 +143,7 @@ QUOTES
      <cite>Vincent Connare, 2014</cite>
      </aside>
    - The cite is optional (20 of the 26 have one), and it may hold a note mark.
-   - Exactly one per article; the tests check this.
+   - Any number per article, or none (V, 2026-12-12; it was exactly one). A new one starts empty.
    - It goes after the lede, before the first heading: the blog's shape is lede, pull quote, body.
    - No break right after it there. The importer drops one (pull_is_the_break), the Beuk editor flags one
      (shape.hr-after-pull), and the pull quote's own rules serve as the break.
@@ -164,7 +164,7 @@ QUOTES
 Featured quote (V, 2026-12-07; left unnumbered so the numbers above and below keep their meaning):
      <blockquote class="featured">“…”<cite>…</cite></blockquote>
    - A quote in the pull quote's look: blog.css sets it between the same gold lines, centred, in the same
-     Literata italic. An article may hold as many as it likes; the pull quote stays the one (rule a).
+     Literata italic. An article may hold as many as it likes, as it may pull quotes (V, 2026-12-12).
    - The one-line form only, with or without its cite, as a new quote is written. In the posts: 0 (new).
    - Not in the closing card: there it would be dark teal on the dark card.
 
@@ -286,7 +286,7 @@ These are checked on every save and shown to the writer. Publish refuses an arti
 rule is held by tests/blog.test.ts ("test") or by checkBlogContent in src/blog/content.ts ("check").
 
 The five rules in the job:
-a. Exactly one pull quote. (test)
+a. Pull quotes: any number, or none (V, 2026-12-12). Counted on the review screen, never failed.
 b. At least 10 sources. (test)
 c. At least one h2, and the last section, the closing card, holds a list, ul or ol. (tests: one closer
    card; every closer is a list)
@@ -372,7 +372,7 @@ stops at the first failure.
      slug.
   9. The note-mark count (line 933, 728 today): the article's marks are added (for an edit, its old marks
      are taken off first), with a dated comment, as the others have.
-- Not touched: PULLS (the 18 approved pull quotes; one pull quote per article is tested for every post),
+- Not touched: PULLS (the 18 approved pull quotes),
   and the tables of corrections.json.
 
 5.3 Picture placement, as the test reads it
