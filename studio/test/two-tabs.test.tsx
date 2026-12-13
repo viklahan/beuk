@@ -385,6 +385,24 @@ describe('two tabs on one device: everything each writes is kept', { timeout: 90
     expect([...(await fromDevice(a)).images as Rec[]].map((im) => im.name).sort()).toEqual(['from-a.png', 'from-b.png']);
   });
 
+  it("the same file uploaded in tab A while tab B removes that picture: A's upload reuses the entry, and the entry survives the merge (final review I1)", async () => {
+    const p = pngFile('harbour.png', 7);
+    const { a, b, g } = await twoTabs(BOOK({ images: [{ id: 'p1', name: 'harbour.png', mediaType: 'image/png', ext: 'png', data: p.data }] }));
+    const ids = (y: Y.Doc) => ((getMetaValue(y, 'images') as Rec[] | undefined) ?? []).map((im) => String(im.id));
+    g.hold();
+    expect(removePictures(c, b.ydoc, ['p1'])).not.toBeNull(); // B lets it go
+    expect(ids(b.ydoc)).toEqual([]);
+    // A, which has not seen that, uploads the same file in Insert picture: "Already in your library", p1 chosen
+    await click($('btnInsertImage'));
+    await waitFor(() => expect($('imgFileInput')).not.toBeNull(), { timeout: 10_000 });
+    await act(async () => void fireEvent.change($('imgFileInput'), { target: { files: [p.file] } }));
+    await waitFor(() => expect(document.querySelector('#imgLib .img-cell.active')?.getAttribute('data-libimg')).toBe('p1'), { timeout: 10_000 });
+    expect(ids(a.ydoc)).toEqual(['p1']); // reused: no second entry
+    g.release();
+    await until(() => JSON.stringify(ids(a.ydoc)) === '["p1"]' && JSON.stringify(ids(b.ydoc)) === '["p1"]', 'p1 in both tabs after the merge');
+    expect((getMetaValue(b.ydoc, 'images') as Rec[])[0]!.data).toBe(p.data);
+  });
+
   it("a picture tab A re-adds while tab B lets it go, A's write arriving within BLOB_GC_MS: the picture and its bytes survive", async () => {
     const p = pngFile('harbour.png', 7);
     const sha = shaOfData(p.data);

@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import { escKey, getMetaValue, sectionList } from '@book/editor/index.js';
+import { escKey, getMetaValue, keepListElement, sectionList } from '@book/editor/index.js';
 import type { BookImage, Closure } from '../closure/index';
 import { repackHistory } from '../history/history';
 import { setMeta } from '../book/hooks';
@@ -258,12 +258,18 @@ export function samePictureIn(ydoc: Y.Doc, data: string, credited = false): Book
 }
 
 /** BEUK:pictures (V, 2026-12-13) — an upload never adds the same picture twice. When the library already holds these
- *  bytes, that entry is the result and `also` runs with it (one transaction, the library unchanged); otherwise the
+ *  bytes, that entry is the result and `also` runs with it (one transaction; the entry is written afresh, unchanged,
+ *  so a removal of it made elsewhere and not yet merged — another tab, another device — does not take the picture this
+ *  writer was just told is in the library: final review I1. Its value is the same, so History needs no repack);
+ *  otherwise the
  *  picture is added as addPicture adds it and `also` runs with it in the same transaction. */
 export function addOrReusePicture(c: Closure, ydoc: Y.Doc, im: BookImage, also?: (got: BookImage) => void): { im: BookImage; reused: boolean } {
   const same = samePictureIn(ydoc, im.data, isRec((im as unknown as Rec).credit));
   if (same) {
-    if (also) ydoc.transact(() => also(same));
+    ydoc.transact(() => {
+      keepListElement(ydoc, 'images', same.id);
+      also?.(same);
+    });
     return { im: same, reused: true };
   }
   addPicture(c, ydoc, im, also ? () => also(im) : undefined);
