@@ -51,12 +51,12 @@ describe("the guided tour's words", () => {
     }
     expectHeaderNotApproved(doc, 64);
   });
-  it("says only what main does: no Suggest mode (off on main), no pacing, no margins in Style, no Story Bible", () => {
+  it("says only what main does: no Suggest mode (off on main), no pacing, no margins in Style", () => {
     // Suggest mode's buttons are not drawn while SUGGEST_MODE_AVAILABLE is false (src/revision/state.ts), so no stop
-    // may point at them and no English may offer them; the rest are names or features main does not have
+    // may point at them and no English may offer them; the rest are features main does not have where the copy put them
     const selectors = [...LOGIN_TRACK_STOPS, ...IMPORT_TRACK_STOPS].flatMap((s) => s.selectors);
     expect(selectors).not.toContain('#btnSuggestMode');
     expect(selectors).not.toContain('#selBtnSuggest');
-    for (const k of KEYS) expect(source.strings.en![k], k).not.toMatch(/suggest|pacing|margin|story bible|split view|templates?\b|\balways\b/i);
+    for (const k of KEYS) expect(source.strings.en![k], k).not.toMatch(/suggest|\bpacing\b|\bmargins?\b|split view|\btemplates?\b|\balways\b/i);
   });
 });

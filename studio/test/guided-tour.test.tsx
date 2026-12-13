@@ -154,7 +154,7 @@ describe('Beuk Studio Optional Guided Tour — Hybrid Invite & Live Spotlight UI
     );
 
     expect(screen.getByText('Your manuscript is on the desk.')).toBeTruthy();
-    expect(screen.getByText(/The Glass Harbour · 14 chapters ready to shape/i)).toBeTruthy();
+    expect(screen.getByText(/The Glass Harbour · sections: 14 · 5-stop guide/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Start post-import tour/i }));
     expect(onStartSpotlight).toHaveBeenCalledWith('import', false);
   });
