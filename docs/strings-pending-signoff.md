@@ -28102,28 +28102,18 @@ round-2 review).
 
 ### `agora.email.inviteSubject`
 
-- **en** (source, unapproved): You’re invited into the circle of {book}
-- **no draft in any of the 14 languages**: the drop carries the English text in every pack
-
-### `agora.email.inviteHeadline`
-
-- **en** (source, unapproved): You’re invited into the circle of {book}
-- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+- **en** (source, V's approved wording, restored 2026-12-12; round 2 had replaced it): {owner} invited you to write {book} with them in Agora
+- **no draft in any of the 14 languages**: every pack carries the English text
 
 ### `agora.email.inviteBody`
 
-- **en** (source, unapproved): {owner} invited you to join the Agora circle for “{book}” as {role}. Write together in real time in Beuk Studio — every keystroke merges cleanly, even offline.
-- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+- **en** (source, V's approved wording, restored 2026-12-12; round 2 had replaced it): {owner} asked you into the circle of {book}, as a {role}. Let's collaborate and write together.
+- **no draft in any of the 14 languages**: every pack carries the English text
 
 ### `agora.email.inviteExpiry`
 
-- **en** (source, unapproved): This single-use invitation link stays open until {expires}.
-- **no draft in any of the 14 languages**: the drop carries the English text in every pack
-
-### `agora.email.inviteFooter`
-
-- **en** (source, unapproved): You received this invitation because {owner} invited your address to a Beuk Agora circle.
-- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+- **en** (source, V's approved wording, restored 2026-12-12; round 2 had replaced it): This invitation keeps for {days} days.
+- **no draft in any of the 14 languages**: every pack carries the English text
 
 ### `agora.email.removedSubject`
 

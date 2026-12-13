@@ -111,26 +111,18 @@ export function buildAgoraInviteEmail(p: InviteEmailParams): MailMessage {
   const lang = p.lang ?? 'en';
   const days = p.expiryDays ?? 14;
   const roleLabel = roleDisplayLabel(p.role, lang);
-  const expiresLabel = p.expiresAt
-    ? new Date(p.expiresAt).toLocaleDateString(lang === 'en' ? 'en-US' : lang, {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })
-    : `${days} days`;
-
-  const subject = agoraT('agora.email.inviteSubject', { book: p.bookTitle }, lang);
-  const headline = agoraT('agora.email.inviteHeadline', { book: p.bookTitle }, lang);
+  // V's approved wording (restored 2026-12-12; round 2 had replaced it): the subject, one sentence, the
+  // button, and how long the invitation keeps. No headline, no footer.
+  const subject = agoraT('agora.email.inviteSubject', { owner: p.ownerName, book: p.bookTitle }, lang);
   const bodyCopy = agoraT(
     'agora.email.inviteBody',
     { owner: p.ownerName, book: p.bookTitle, role: roleLabel },
     lang,
   );
   const ctaLabel = agoraT('agora.joinCircle', undefined, lang);
-  const expiryLine = agoraT('agora.email.inviteExpiry', { expires: expiresLabel }, lang);
-  const footerLine = agoraT('agora.email.inviteFooter', { owner: p.ownerName }, lang);
+  const expiryLine = agoraT('agora.email.inviteExpiry', { days }, lang);
 
-  const text = [headline, '', bodyCopy, '', `${ctaLabel}: ${p.inviteUrl}`, '', expiryLine, '', footerLine].join('\n');
+  const text = [bodyCopy, '', `${ctaLabel}: ${p.inviteUrl}`, '', expiryLine].join('\n');
 
   const { attachments, headerHtml } = loadWordmarkAttachment();
   const html = `<!doctype html>
@@ -145,9 +137,6 @@ export function buildAgoraInviteEmail(p: InviteEmailParams): MailMessage {
     </tr>
     <tr>
       <td style="padding:28px 32px 24px;line-height:1.65;font-size:16px;color:${AGORA_INK};">
-        <p style="margin:0 0 12px;font-size:20px;font-weight:600;color:${AGORA_INK};">
-          ${escapeHtml(headline)}
-        </p>
         <p style="margin:0 0 18px;">
           ${escapeHtml(bodyCopy)}
         </p>
@@ -159,9 +148,6 @@ export function buildAgoraInviteEmail(p: InviteEmailParams): MailMessage {
         </p>
         <p style="margin:20px 0 0;font-size:13px;color:#5B5942;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
           ${escapeHtml(expiryLine)}
-        </p>
-        <p style="margin:8px 0 0;font-size:12px;color:#7A775A;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
-          ${escapeHtml(footerLine)}
         </p>
       </td>
     </tr>
