@@ -244,20 +244,29 @@ describe('the card (1.0\'s tourBuild / tourRender)', () => {
 });
 
 describe('in the studio', () => {
-  it('a fresh device with an empty desk is offered the tour at a quiet moment; "Show the quick tour" brings it back after Skip', async () => {
+  it('waits for verified sign-in before auto-offering the tour, and "Show the quick tour" opens the track picker and live spotlight', async () => {
     const r = render(
       <LocaleProvider initial="en">
         <App />
       </LocaleProvider>,
     );
-    await waitFor(() => expect(document.getElementById('tourCard')).not.toBeNull(), { timeout: 5000 });
-    expect(document.getElementById('tourCard')!.getAttribute('data-step')).toBe('start');
-    act(() => document.getElementById('tourSkip')!.click());
-    expect(localStorage.getItem('beuk.tour.v1')).toBe('skipped');
-    expect(document.getElementById('tourCard')).toBeNull();
     await waitFor(() => expect(document.getElementById('btnTourAgain')).not.toBeNull());
+    // Unauthenticated device is not interrupted automatically
+    expect(document.getElementById('tourInviteCard')).toBeNull();
+    expect(document.getElementById('tourCard')).toBeNull();
+
+    // Clicking "Show the quick tour" opens the Replay Track Picker
     act(() => document.getElementById('btnTourAgain')!.click());
-    expect(document.getElementById('tourCard')).not.toBeNull();
+    await waitFor(() => expect(document.getElementById('tourPickerCard')).not.toBeNull());
+
+    // Starting the Login track opens the live spotlight card
+    act(() => document.getElementById('btnPickLoginTour')!.click());
+    await waitFor(() => expect(document.getElementById('tourCard')).not.toBeNull());
+    expect(document.getElementById('tourCard')!.getAttribute('data-step')).toBe('desk');
+
+    // Skipping closes the spotlight cleanly
+    act(() => document.getElementById('tourSkip')!.click());
+    expect(document.getElementById('tourCard')).toBeNull();
     r.unmount();
   });
 
@@ -269,7 +278,8 @@ describe('in the studio', () => {
       </LocaleProvider>,
     );
     await waitFor(() => expect(document.getElementById('btnTourAgain')).not.toBeNull());
-    await new Promise((res) => setTimeout(res, 1200));
+    await new Promise((res) => setTimeout(res, 600));
+    expect(document.getElementById('tourInviteCard')).toBeNull();
     expect(document.getElementById('tourCard')).toBeNull();
     r.unmount();
   });

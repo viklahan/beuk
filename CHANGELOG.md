@@ -20,6 +20,20 @@ book no longer holds the signature, only the caption is set. A font you uploaded
 signature of the same name: Beuk says so and leaves your font alone. Your signatures are in Download all my data and
 are deleted with your account. The new interface words are English with unsigned drafts in the other 14 languages.
 
+## 2026-12-12 — Changed: the quick tour is now a guided tour, offered at your first sign-in and after your first import
+
+The studio's quick tour is replaced by a guided tour with two walkthroughs. A signed-in writer (with a confirmed email,
+where this server sends mail) is offered a welcome at a quiet moment: start the 7-stop studio tour, on an empty desk
+load the sample story and tour it, or "Not now". After your first manuscript import, a 5-stop tour of shaping an
+imported book is offered once. Each stop opens the tab it talks about and lights up the control it names; Back, Next
+and the arrow keys move through it, and Esc ends it. "Show the quick tour" now opens a picker for either walkthrough.
+Whether you finished or skipped each tour is kept on this device and, when you are signed in, with your account, so it
+is not offered again on another device; it is in "Download all my data" (tour.json) and goes with "Delete my account".
+A device with no account is no longer offered the tour by itself; "Show the quick tour" still opens it. The new
+interface words are English with unsigned drafts in the other 14 languages. The tour's English was rewritten from the
+draft it arrived as, so that it says only what the studio does today: it does not offer Suggest mode (switched off),
+and it names the Covenant, Split, Style's own controls and the "Export a backup" link where they really are.
+
 ## 2026-12-12 — Fixed: a drop cap is as tall as you asked
 
 - **"2 / 3 / 4 lines tall" now means that many lines.** The drop cap drew about half its setting: one line at 2, a line and a half at 3, two lines at 4. Now its capital runs from the top of the first line's capitals to the baseline of the line you chose, and exactly that many lines sit beside it, in every theme's fonts. Measured in Chromium and WebKit for all fifteen themes at 2, 3 and 4 lines.
@@ -122,6 +136,57 @@ suggestions on each chapter. Opening that copy on another device showed none of 
 the shelf's newer copy replaced the book with chapters that had lost them. The shelf copy now carries every chapter's
 comments, replies and suggestions exactly as the book holds them, and opening it brings them back. A book with none
 saves exactly as before.
+
+## 2026-12-11 — Suggest mode rebuilt (still switched off)
+
+Suggest mode, held back on 2026-12-10, is rebuilt. It is still switched off: nothing a writer sees changes
+until V turns it on. Here is what it does when it is on.
+
+A suggestion is now the edit itself: the words with their bold, italics and other marks, a new paragraph from
+Enter, two paragraphs joined by Backspace. Accept makes exactly the change typing it would have made, and the
+editor's Undo takes the Accept back, suggestion and all. Accept all is one step to undo. Reject has an Undo; Reject
+all asks first, then offers Undo too. Accept only ever changes the words a suggestion was made on: if those words
+were rewritten, by the writer (typing, Find & Replace, Rename) or in another tab, the suggestion is shown with its
+words, to copy or reject, and cannot be accepted, even if the same words are typed again or pasted elsewhere
+later. It is never moved onto the same words somewhere else in the chapter. A suggestion's place travels with the
+text: the tab that makes a change writes where the suggestion went in the same update as the change, so no other
+tab or device shows or accepts it on other words, even identical ones (a sentence dragged past a similar one, Enter,
+joining paragraphs, Undo and Redo, in this tab or another, a Reject and its Undo in between included). Joining a paragraph to the one before (Backspace at its
+start) keeps its suggestions on their words, and so does undoing the join. A tool that rewrites other words of that
+one paragraph (the Find bar's Replace, the toolbar) keeps its suggestions on their words too; a tool change that
+reaches more than one paragraph (a footnote added above it, for one), or dragging the suggested words to another
+place, shows them with their words, to copy or reject. If a word is made bold or italic after a suggestion was made
+on it, accepting the suggestion keeps that, as typing over the word would. A backup, History, the shelf, or
+splitting, joining or duplicating a chapter takes each suggestion with its words and places it again once, where
+those words stand exactly once with the same text around them; words that repeat (a refrain, a repeated line of
+a poem) are shown with their words, to copy or reject, and cannot be accepted. Making a copy never changes the
+suggestions in the book you have open. A suggestion is drawn and accepted only where its own words stand, or is
+listed with its words, unplaced. What remains, for the engineers in
+docs/ENGINEERING.md: two tabs making overlapping structural edits to one paragraph at the same moment can leave a
+suggestion unplaced (last writer wins); a copy of the book made by something without this code (a server write, an
+older build) can leave suggestions unplaced; the toolbar's and the Find bar's edits detach a suggestion unless the
+studio is certain where its words went; a tab left open on an older build can still move a suggestion onto identical
+words; undoing a split or merge cannot put back a suggestion whose words and context stand twice; a copy taken
+at the wrong instant holds a suggestion detached; Find & Replace across the book and Rename can leave a suggestion
+on identical letters they kept; a suggestion that only adds words has no words to check, so it can stand one
+identical letter off; and a sentence dragged in one tab before a suggestion just made in another tab has reached
+it can put that suggestion on identical words.
+
+While Suggest is on, the chapter's words change only by Accept, with one exception: an input method's interim
+letters (Japanese, Chinese, Korean and others) reach other tabs while they are being composed, and are taken back
+when the composition ends. Only the writer's own letters are taken back; what another tab typed meanwhile stays.
+Replace all in the chapter makes one suggestion
+per match. Find and Replace across the book, the dash replacer, Auto-format, the Workshop's inserts, take-backs
+and renames, and removing a picture in use say why they wait, and change nothing. Splitting, joining or
+duplicating a chapter takes its suggestions with their words, to the same place; one that spans the split stays on
+the first part, shown but never applied in half, and one whose paragraph the operation changed (a heading lifted
+into the title) or whose words repeat is shown but not applied. Typing a suggestion does not redraw the preview, and a click on suggested words
+leaves the cursor in the page. The words read in their own direction in a right-to-left book.
+
+Restoring one chapter from History brings back its suggestions too, as it now does its comments.
+
+Reject all's question is a new interface string, in all 15 languages; the 14 translations wait for V's sign-off
+(section 64).
 
 ## 2026-12-11 — Fixed: a chapter restored from History keeps its comments
 

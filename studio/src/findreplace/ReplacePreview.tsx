@@ -75,7 +75,8 @@ export function ReplacePreview({ ydoc, plan, title, what, emptyTo, onClose }: { 
     } catch (e) {
       setBusy(false);
       onClose();
-      if (e instanceof ReplaceError && e.code === 'stale') toast(t('fr.stale'), 'TriangleAlert');
+      if (e instanceof ReplaceError && e.code === 'suggest') toast(t('next.rev.suggestKeepsWords'), 'Info');
+      else if (e instanceof ReplaceError && e.code === 'stale') toast(t('fr.stale'), 'TriangleAlert');
       else if (e instanceof ReplaceError && e.code === 'notArrived') toast(arrivingRefusal(ydoc, t) ?? t('fr.stale'), 'Info');
       else if (e instanceof ReplaceError && e.code === 'unsafe') toast(t('fr.failed', { error: t('fr.unsafe') }), 'TriangleAlert');
       else toast(t('fr.failed', { error: e instanceof Error && e.message ? e.message : String(e) }), 'TriangleAlert');
@@ -94,6 +95,7 @@ export function ReplacePreview({ ydoc, plan, title, what, emptyTo, onClose }: { 
         try {
           r = undoApplied(c, rec);
         } catch (e) {
+          if (e instanceof ReplaceError && e.code === 'suggest') return void toast(t('next.rev.suggestKeepsWords'), 'Info');
           toast(t('fr.failed', { error: e instanceof Error && e.message ? e.message : String(e) }), 'TriangleAlert');
           return;
         }

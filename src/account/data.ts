@@ -18,7 +18,7 @@ import { twoStepStatus, type TwoStepStatus } from '../twostep/store.js';
  * manuscripts, series_covenants, user_themes, user_signatures, exports (+ their bytes at EXPORT_DIR/<user_id>/), jobs,
  * streak_days, streak_freezes, streak_state, shares (+ share_recipients,
  * share_comments, share_readers), arc_campaigns (+ arc_builds, arc_events;
- * ARC readers are share_recipients of the campaign share), school_progress, authorship_stamps, user_two_step,
+ * ARC readers are share_recipients of the campaign share), school_progress, user_tour_state, authorship_stamps, user_two_step,
  * two_step_recovery_codes, sign_in_challenges, billing_subscriptions. billing_events keep their
  * Stripe event id (the webhook dedupe ledger) with user_id set null.
  *
@@ -58,6 +58,8 @@ export const ACCOUNT_DELETED_TABLES = [
   'streak_freezes',
   'streak_state',
   'school_progress',
+  // The guided tour's outcome per track (migration 033); only FK parent is users.
+  'user_tour_state',
   'shares',
   // ARC campaigns (migration 031): the only new table with an FK to users.
   // arc_builds and arc_events go with their campaign (on delete cascade);
@@ -435,6 +437,7 @@ export function exportReadme(opts: { email: string; exportedAt: string; appBaseU
     `                        freeze balance.`,
     `jobs.json               Server checks you ran (EPUBCheck, PDF/X) and their results.`,
     `school.json             The Beuk School lessons you marked done, and when.`,
+    `tour.json               Whether you finished or skipped each guided tour of the studio, and when.`,
     `authorship.json         Your authorship record (${c.authorship_stamps ?? 0}): for each backup or Word`,
     `                        file that left the studio while you were signed in, the book's id`,
     `                        and title, the kind of file, when, and its SHA-256 fingerprint.`,
@@ -791,6 +794,24 @@ export async function writeAccountExport(
     { compress: true },
   );
 
+  // The guided tour (migration 033): each track's outcome, nothing else.
+  const tour = await db.query<{ login_status: string; import_status: string; updated_at: string }>(
+    'select login_status, import_status, updated_at from user_tour_state where user_id = $1',
+    [userId],
+  );
+  const tourRow = tour.rows[0];
+  await zip.add(
+    'tour.json',
+    JSON.stringify(
+      tourRow
+        ? { login: tourRow.login_status, import: tourRow.import_status, updatedAt: iso(tourRow.updated_at) }
+        : { login: 'pending', import: 'pending', updatedAt: null },
+      null,
+      2,
+    ),
+    { compress: true },
+  );
+
   // The authorship record (migration 024): fingerprints only, never book text.
   const stamps = await db.query<{ id: string; book_id: string; title: string; sha256: string; kind: string; created_at: string }>(
     'select id, book_id, title, sha256, kind, created_at from authorship_stamps where user_id = $1 order by created_at, id',
@@ -912,6 +933,7 @@ export async function deleteAccount(
     await del('streak_freezes', 'delete from streak_freezes where user_id = $1', [userId]);
     await del('streak_state', 'delete from streak_state where user_id = $1', [userId]);
     await del('school_progress', 'delete from school_progress where user_id = $1', [userId]);
+    await del('user_tour_state', 'delete from user_tour_state where user_id = $1', [userId]);
     await del('authorship_stamps', 'delete from authorship_stamps where user_id = $1', [userId]);
     await del('sign_in_challenges', 'delete from sign_in_challenges where user_id = $1', [userId]);
     await del('two_step_recovery_codes', 'delete from two_step_recovery_codes where user_id = $1', [userId]);

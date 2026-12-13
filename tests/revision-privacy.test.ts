@@ -160,3 +160,63 @@ test("a book an older build saved (its notes as c:/r: fields) builds the same re
   assert.deepEqual(la, await look(plainBook()));
   assert.equal(JSON.stringify(la).includes(MARK), false);
 });
+
+/** The same book with its suggestions in the form the rebuilt Suggest mode stores (BEUK:suggest, 2026-12-11): the
+ *  words proposed are a ProseMirror slice (marks and paragraph splits included), the words replaced are `deleted`,
+ *  placed by `context` and Yjs relative positions; one carried across a chapter's cut is `detached`. */
+function withRecordForm(): Rec {
+  const b = withNotes();
+  for (const s of b.sections as Rec[]) {
+    if (!Array.isArray(s.revisions)) continue;
+    const text = String(s.content || '');
+    const rec = (id: string, start: number, end: number, slice: Rec | null, more: Rec = {}): Rec => ({
+      id,
+      author: 'dev_test',
+      createdAt: '2026-12-11T00:00:00.000Z',
+      updatedAt: '2026-12-11T00:00:00.000Z',
+      from: { type: null, tname: null, item: { client: 1, clock: start }, assoc: 0 },
+      to: { type: null, tname: null, item: { client: 1, clock: end }, assoc: -1 },
+      slice,
+      deleted: text.slice(start, end),
+      context: { before: text.slice(Math.max(0, start - 24), start), after: text.slice(end, end + 24) },
+      ...more,
+    });
+    const words = (t: string, mark?: string) => ({ type: 'text', text: t, ...(mark ? { marks: [{ type: mark }] } : {}) });
+    s.revisions = [
+      rec('sug_r', 0, 5, { content: [words(`${MARK} replace`, 'strong')] }, { note: `${MARK} why` }),
+      rec('sug_i', 10, 10, { content: [words(`${MARK} insert`)] }),
+      rec('sug_d', 32, 38, null),
+      rec('sug_s', 14, 14, { content: [{ type: 'paragraph', content: [words(`${MARK} one`, 'em')] }, { type: 'paragraph', content: [words(`${MARK} two`)] }], openStart: 1, openEnd: 1 }),
+      rec('sug_x', 20, 26, { content: [words(`${MARK} detached`)] }, { detached: true }),
+    ];
+  }
+  return b;
+}
+
+test('suggestions in the record form: the writer\'s copy keeps them as stored; the reading copy, EPUB and look are as without notes', async () => {
+  const src = withRecordForm();
+  const kept = read(structuredClone(src)) as unknown as { sections: Rec[] };
+  kept.sections.forEach((s, i) => assert.deepEqual(s.revisions, (src.sections as Rec[])[i]!.revisions, `section ${i} revisions`));
+  assert.ok(JSON.stringify(kept).includes(MARK), 'the book given carries the suggestions');
+  const snap = renderSnapshot(read(structuredClone(src)), 'x');
+  assert.deepEqual(snap, renderSnapshot(read(plainBook()), 'x'));
+  assert.equal(JSON.stringify(snap).includes(MARK), false);
+  const epub = async (b: Rec) => {
+    const book = read(b);
+    return readZip((await studioEpub().build(epubState(book, book.exportPlatform), { lang: 'en' })).bytes);
+  };
+  const untimed = (e: { name: string; data: Buffer }) =>
+    e.name.endsWith('.opf') ? e.data.toString('utf8').replace(/<meta property="dcterms:modified">[^<]*<\/meta>/, '') : e.data.toString('base64');
+  const ea = await epub(structuredClone(src));
+  const eb = await epub(plainBook());
+  assert.deepEqual(ea.map((e) => e.name), eb.map((e) => e.name));
+  ea.forEach((e, i) => assert.equal(untimed(e), untimed(eb[i]!), e.name));
+  assert.equal(ea.map((e) => e.data.toString('utf8')).join('\n').includes(MARK), false);
+  const look = (b: Rec) => {
+    const book = read(b);
+    return studioLook(CLIENT).build(epubState(book, 'generic'), { lang: 'en', withStandalone: true });
+  };
+  const la = await look(structuredClone(src));
+  assert.deepEqual(la, await look(plainBook()));
+  assert.equal(JSON.stringify(la).includes(MARK), false);
+});

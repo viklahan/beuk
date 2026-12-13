@@ -3,13 +3,13 @@ import * as Y from 'yjs';
 import { exportBook, importBook, sectionByKey, sectionKeys } from '@book/editor/index.js';
 import {
   addCommentReply,
-  addOrMergeSectionRevision,
   addSectionComment,
   buildAnchor,
   deleteSectionComment,
   readSectionComments,
   readSectionRevisions,
   rejectSectionRevision,
+  writeRawRevisions,
   setCommentResolved,
 } from '../src/revision/model';
 import { fixtures } from './fixtures';
@@ -129,8 +129,14 @@ describe('two writers change the same chapter\'s notes at once: both changes are
 
   it('suggestions: add / add both kept, and a reject on one side keeps a comment added on the other', () => {
     const [a, b] = pair(book([{}]));
-    addOrMergeSectionRevision(a, sec(a), TEXT, { start: 4, end: 8, proposed: 'lane' });
-    addOrMergeSectionRevision(b, sec(b), TEXT, { start: 22, end: 25, proposed: 'ocean' });
+    // two tabs each record a suggestion in the stored form (BEUK:suggest), at the same moment
+    const sug = (id: string, start: number, end: number, proposed: string) => ({
+      id, author: 'dev_' + id, createdAt: '2026-12-10T00:00:00.000Z', updatedAt: '2026-12-10T00:00:00.000Z', from: null, to: null,
+      slice: { content: [{ type: 'text', text: proposed }] }, deleted: TEXT.slice(start, end),
+      context: { before: TEXT.slice(Math.max(0, start - 24), start), after: TEXT.slice(end, end + 24) },
+    });
+    writeRawRevisions(a, sec(a), (l) => [...l, sug('sug_a', 4, 8, 'lane')]);
+    writeRawRevisions(b, sec(b), (l) => [...l, sug('sug_b', 22, 25, 'ocean')]);
     exchange(a, b);
     expect(readSectionRevisions(sec(a)).map((r) => r.proposed).sort()).toEqual(['lane', 'ocean']);
     expect(readSectionRevisions(sec(b)).map((r) => r.proposed).sort()).toEqual(['lane', 'ocean']);

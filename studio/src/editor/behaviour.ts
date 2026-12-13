@@ -1,13 +1,15 @@
 import { Extension, type Editor } from '@tiptap/core';
 import { Plugin, PluginKey, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
 import type { Node as PMNode, MarkType } from '@tiptap/pm/model';
-import { Decoration, DecorationSet } from '@tiptap/pm/view';
+import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import { ySyncPluginKey } from '@tiptap/y-tiptap';
 import { LINE_BLOCKS, canApplyMark, normalizeBlock } from '@book/editor/index.js';
 import { markToBook, toBook, toEditor } from './bridge';
 import { poemPlugin, poemState } from './poem';
 import { trackingGuardPlugin } from './tracking';
-import { editorialDecorationsPlugin, editorialRevisionPlugin } from '../revision/plugin';
+import { editorialDecorationsPlugin, editorialRevisionPlugin, suggestDecorationsPlugin } from '../revision/plugin';
+import { anchorRidePlugin } from '../revision/ride';
+import { stepWriterPlugin } from './stepWriter';
 
 /* How the book's text behaves in the editor (Part B's contract):
 
@@ -131,9 +133,77 @@ function fixAt(doc: PMNode, s: number, depth = 0): Fix | null {
 
 const sameList = (a: number[], b: number[]): boolean => a.length === b.length && a.every((x, i) => x === b[i]);
 
+/** The chapter's text after its last block (that block's `post`: the trailing whitespace the normaliser keeps out of
+ *  it), when local transactions removed that block's start: a join into the block before (Backspace at its start,
+ *  Delete at the end of the one before) or a deletion that took it from inside the block before. ProseMirror keeps the
+ *  surviving block's attrs, so the post went with the removed block and the chapter lost characters no selection held
+ *  (property run seed 2515359937, case 293: Write mode stored "… ngcj" where the same edits accepted from Suggest
+ *  mode, joined before the normaliser ran, stored "… ngcj "). A deletion from inside an earlier block to the end of
+ *  the last block's words carries it too, as deleting only the last words keeps it (V, 2026-12-12: "keep the
+ *  trailing space in both cases"). Only a deletion that also removed the chapter's first block (Select All and
+ *  Delete: the whole chapter replaced) takes the trailing whitespace with the words, as it always did (59379661
+ *  stored "" for Select All + Delete). Returns the post for the block that ends the chapter now, or null. Top level
+ *  only: a container's last child keeps ProseMirror's behaviour. */
+/** The position after the chapter's last character: the end of its last block's last textblock (inside a quote or a
+ *  list, the last line's end, not the block's). Null when the last block ends in no textblock (a scene break, a
+ *  picture). */
+function wordsEnd(doc: PMNode): number | null {
+  const last = doc.lastChild;
+  if (!last) return null;
+  let node = last;
+  let end = doc.content.size - last.nodeSize;
+  while (!node.isTextblock) {
+    if (node.isLeaf || !node.lastChild) return null;
+    end += node.nodeSize - 1 - node.lastChild.nodeSize;
+    node = node.lastChild;
+  }
+  return end + node.nodeSize - 1;
+}
+
+function lostPost(trs: readonly Transaction[], old: EditorState): string | null {
+  const last = old.doc.lastChild;
+  const post = last?.attrs.post;
+  if (!last || typeof post !== 'string' || post === '') return null;
+  let start = old.doc.content.size - last.nodeSize;
+  // after the block's last character (its last textblock's opening token, when that is empty): Backspace at a
+  // one-line quote's start deletes the closing tokens and keeps the words. A block that ends in no textblock carries
+  // nothing.
+  let end = wordsEnd(old.doc);
+  if (end === null) return null;
+  let joined = false;
+  let wordsGone = false;
+  let first = 0; // before the chapter's first block
+  let firstGone = false;
+  for (const t of trs) {
+    if (!t.docChanged) continue;
+    const s = t.mapping.mapResult(start, 1); // assoc 1: whether the block's opening token was removed
+    const e = t.mapping.mapResult(end, -1); // assoc -1: whether its last character was removed
+    const f = t.mapping.mapResult(first, 1); // assoc 1: whether the chapter's first block's opening token was removed
+    if (e.deleted) wordsGone = true;
+    if (s.deleted) joined = true;
+    if (f.deleted) firstGone = true;
+    start = s.pos;
+    end = e.pos;
+    first = f.pos;
+  }
+  if (!joined) return null;
+  const now = trs[trs.length - 1]!.doc;
+  // a change that leaves no words at all carries nothing: the chapter is empty, as Select All and Delete leaves it
+  if (now.textContent === '') return null;
+  if (!wordsGone) return post;
+  // the last words were deleted too: carried only by a deletion to their end (nothing written after where they
+  // ended: a toolbar rewrite that puts new blocks there has its own last block), and not by Select All and Delete
+  return !firstGone && end === wordsEnd(now) ? post : null;
+}
+
 export function normalizePlugin(): Plugin {
+  let view: EditorView | null = null;
   return new Plugin<{ dirty: number[] }>({
     key: normalizeKey,
+    view: (v) => {
+      view = v;
+      return { destroy: () => void (view = null) };
+    },
     state: {
       init: () => ({ dirty: [] }),
       apply(tr, value) {
@@ -145,11 +215,20 @@ export function normalizePlugin(): Plugin {
         return { dirty: [...new Set([...mapped, ...add])].sort((x, y) => x - y) };
       },
     },
-    appendTransaction(trs, _old, state) {
+    appendTransaction(trs, old, state) {
+      if (trs.some(isRemote)) return null;
       const dirty = normalizeKey.getState(state)?.dirty ?? [];
-      if (!dirty.length || trs.some(isRemote)) return null;
-      const flush = trs.some((t) => (t.getMeta(normalizeKey) as { flush?: boolean } | undefined)?.flush);
       const tr = state.tr;
+      // a join that removed the chapter's last block hands its post to the block that ends the chapter now (before the
+      // normaliser reads that block: childText writes the last child's post; its own post, if any, was never written)
+      // not during an IME composition (prosemirror-view 1.42.6 readDOMChange sets "composition" on the changes it
+      // reads while composing, dist/index.js:5277-5278): that edit keeps ProseMirror's own behaviour
+      const composing = !!view?.composing || trs.some((t) => t.getMeta('composition') !== undefined);
+      const post = composing ? null : lostPost(trs, old);
+      const end = tr.doc.lastChild;
+      if (post !== null && end && end.attrs.post !== post) tr.setNodeMarkup(tr.doc.content.size - end.nodeSize, undefined, { ...end.attrs, post });
+      if (!dirty.length) return tr.docChanged ? tr : null;
+      const flush = trs.some((t) => (t.getMeta(normalizeKey) as { flush?: boolean } | undefined)?.flush);
       let held = flush ? null : heldStart(state);
       let pending = dirty.slice().sort((x, y) => y - x); // last first
       const keep: number[] = [];
@@ -434,5 +513,5 @@ export const BookBehaviour = Extension.create<BehaviourOptions>({
       'Mod-i': () => toggleBookMark(this.editor, 'em', this.options.onRefuse) || true,
     };
   },
-  addProseMirrorPlugins: () => [normalizePlugin(), breakMarkPlugin(), poemPlugin(), trackingGuardPlugin(), editorialRevisionPlugin(), editorialDecorationsPlugin()],
+  addProseMirrorPlugins: () => [normalizePlugin(), breakMarkPlugin(), poemPlugin(), trackingGuardPlugin(), editorialRevisionPlugin(), editorialDecorationsPlugin(), suggestDecorationsPlugin(), anchorRidePlugin(), stepWriterPlugin()],
 });
