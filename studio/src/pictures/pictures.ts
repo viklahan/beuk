@@ -249,6 +249,27 @@ export function addPicture(c: Closure, ydoc: Y.Doc, im: BookImage, also?: () => 
   });
 }
 
+/** The library's first picture holding exactly these bytes (`data`, canonical base64 as every upload path writes it),
+ *  or null. Read from the book as it stands now, never from a drawn view. The name plays no part. `credited`: only an
+ *  entry that carries a credit counts (a stock photo's attribution is never traded for an uncredited copy). */
+export function samePictureIn(ydoc: Y.Doc, data: string, credited = false): BookImage | null {
+  const hit = storedImages(ydoc).find((x) => isRec(x) && x.data === data && (!credited || isRec(x.credit)));
+  return hit ? (hit as unknown as BookImage) : null;
+}
+
+/** BEUK:pictures (V, 2026-12-13) — an upload never adds the same picture twice. When the library already holds these
+ *  bytes, that entry is the result and `also` runs with it (one transaction, the library unchanged); otherwise the
+ *  picture is added as addPicture adds it and `also` runs with it in the same transaction. */
+export function addOrReusePicture(c: Closure, ydoc: Y.Doc, im: BookImage, also?: (got: BookImage) => void): { im: BookImage; reused: boolean } {
+  const same = samePictureIn(ydoc, im.data, isRec((im as unknown as Rec).credit));
+  if (same) {
+    if (also) ydoc.transact(() => also(same));
+    return { im: same, reused: true };
+  }
+  addPicture(c, ydoc, im, also ? () => also(im) : undefined);
+  return { im, reused: false };
+}
+
 /** One picture of the library with its bytes filled in (a fresh copy, storedImages), or null. */
 export function imageById(ydoc: Y.Doc, id: unknown): BookImage | null {
   if (typeof id !== 'string' || !id) return null;

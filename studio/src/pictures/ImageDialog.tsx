@@ -8,7 +8,7 @@ import { Dialog } from '../shell/Dialog';
 import { Icon } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
 import { LibraryGrid, LibraryTools, useLibrary, useLibraryActions } from './Library';
-import { addPicture, PICTURE_ACCEPT, PICTURE_ADDED, PICTURE_TYPE_REFUSED, readPictureFile } from './pictures';
+import { addOrReusePicture, PICTURE_ACCEPT, PICTURE_ADDED, PICTURE_TYPE_REFUSED, readPictureFile } from './pictures';
 import { IMG_PICK_FIRST, IMG_PLACED, IMG_PLACED_FULL, imageInsertText, libAltOffer } from './scene';
 
 /* BEUK:images — 1.0's Insert Image dialog (#modalImage, z-index 65): the
@@ -79,11 +79,11 @@ export function ImageDialog({ ydoc, editor, onClose }: { ydoc: Y.Doc; editor: Ed
       toast(up.why === 'type' ? PICTURE_TYPE_REFUSED : t('toast.coverReadFail'), 'TriangleAlert');
       return;
     }
-    const im = { id: c.api.uid(), ...up.im } as BookImage;
-    addPicture(c, ydoc, im);
-    set({ sel: im.id, alt: '', altPh: libAltOffer(f.name) });
+    const got = addOrReusePicture(c, ydoc, { id: c.api.uid(), ...up.im } as BookImage);
+    // the same picture again: its entry is chosen, under its own name (V, 2026-12-13)
+    set({ sel: got.im.id, alt: '', altPh: libAltOffer(got.reused ? got.im.name : f.name) });
     lib.refresh();
-    toast(PICTURE_ADDED, 'Image');
+    toast(got.reused ? t('pics.already', { name: got.im.name }) : PICTURE_ADDED, 'Image');
   };
 
   const insert = () => {

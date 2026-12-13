@@ -9,7 +9,7 @@ import { closureShare, loadClosure, setClosureT, type Closure, type HistoryEntry
 import { live, restoreDoc, saveNamed } from '../src/history/history';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 import { textArea } from '../src/editor/insert';
-import { addPicture, bytesToBase64, imageById, pickerList, pictureSrc, setSectionKeys, sniffPicture, SHOW_MAX_PIXELS } from '../src/pictures/pictures';
+import { addOrReusePicture, addPicture, bytesToBase64, imageById, pickerList, pictureSrc, setSectionKeys, sniffPicture, SHOW_MAX_PIXELS } from '../src/pictures/pictures';
 import { libraryView, removePictures, undoRemoval } from '../src/pictures/imagelib';
 import { SuggestModeRefusal } from '../src/revision/gate';
 import { resetEditorialUi, setSuggestModeForTests, setWriteMode } from '../src/revision/state';
@@ -321,6 +321,52 @@ describe('constraint 14: History keeps restoring the OLD pictures', () => {
     const y2 = new Y.Doc();
     importBook(out, y2);
     expect(json(exportBook(y2))).toBe(json(out));
+  });
+});
+
+describe('Pictures (V, 2026-12-13): an upload never adds the same picture twice', () => {
+  const pic = (id: string, name: string, data: string) => ({ id, name, mediaType: 'image/png', ext: 'png', data });
+  it('addOrReusePicture: the same bytes under another name reuse the first entry', () => {
+    const { ydoc } = fixtureDoc(true, false);
+    const n = (exportBook(ydoc).images as Rec[]).length;
+    const data = png(5151);
+    const first = addOrReusePicture(c, ydoc, pic('upA', 'a.png', data));
+    expect(first).toEqual({ im: expect.objectContaining({ id: 'upA', name: 'a.png' }), reused: false });
+    let alsoGot: string | null = null;
+    const again = addOrReusePicture(c, ydoc, pic('upB', 'b.png', data), (got) => {
+      alsoGot = got.id;
+    });
+    expect(again.reused).toBe(true);
+    expect(again.im.id).toBe('upA');
+    expect(alsoGot).toBe('upA');
+    const imgs = exportBook(ydoc).images as Rec[];
+    expect(imgs.length).toBe(n + 1);
+    expect(imgs.filter((im) => im.data === data).map((im) => [im.id, im.name])).toEqual([['upA', 'a.png']]);
+  });
+  it('addOrReusePicture: different bytes under the same name make a second entry', () => {
+    const { ydoc } = fixtureDoc(true, false);
+    const n = (exportBook(ydoc).images as Rec[]).length;
+    expect(addOrReusePicture(c, ydoc, pic('upA', 'a.png', png(6161))).reused).toBe(false);
+    expect(addOrReusePicture(c, ydoc, pic('upB', 'a.png', png(6262))).reused).toBe(false);
+    expect((exportBook(ydoc).images as Rec[]).length).toBe(n + 2);
+  });
+  it('addOrReusePicture: a credited picture (a stock photo) never reuses an uncredited entry, so its attribution is kept', () => {
+    const { ydoc } = fixtureDoc(true, false);
+    const data = png(7171);
+    addOrReusePicture(c, ydoc, pic('upA', 'mine.png', data));
+    const credit = { name: 'Ann', url: 'https://example.org/p' };
+    const stock = addOrReusePicture(c, ydoc, { ...pic('upB', 'Openverse — Ann', data), credit } as never);
+    expect(stock.reused).toBe(false);
+    expect((imageById(ydoc, 'upB') as unknown as Rec).credit).toEqual(credit);
+    // the same stock photo again: the credited entry is reused
+    expect(addOrReusePicture(c, ydoc, { ...pic('upC', 'Openverse — Ann', data), credit } as never).im.id).toBe('upB');
+  });
+  it("addOrReusePicture: a sample picture's bytes reuse the sample entry", () => {
+    const { ydoc } = fixtureDoc(true, true);
+    const sample = imageById(ydoc, 'sample-img-ilS')!;
+    const got = addOrReusePicture(c, ydoc, pic('upS', 'mine.png', sample.data));
+    expect(got).toEqual({ im: expect.objectContaining({ id: 'sample-img-ilS' }), reused: true });
+    expect(imageById(ydoc, 'upS')).toBe(null);
   });
 });
 

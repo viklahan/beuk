@@ -6,7 +6,7 @@ import { Dialog } from '../shell/Dialog';
 import { Icon } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
 import { LibraryGrid, useLibrary, useLibraryActions } from './Library';
-import { addPicture, PICTURE_ACCEPT, PICTURE_ADDED, PICTURE_TYPE_REFUSED, readPictureFile, sectionKey, sectionMapById, setSectionKeys } from './pictures';
+import { addOrReusePicture, PICTURE_ACCEPT, PICTURE_ADDED, PICTURE_TYPE_REFUSED, readPictureFile, sectionKey, sectionMapById, setSectionKeys } from './pictures';
 import { sceneAltOffer, sceneEntry, scenesWith, scenesWithout, stockPicture, suggestVerdict } from './scene';
 import { stockDownload, stockSearch, stockThumb } from './stock';
 
@@ -63,11 +63,10 @@ export function SceneDialog({ c, ydoc, sectionId, at, onClose }: Props) {
       toast(up.why === 'type' ? PICTURE_TYPE_REFUSED : t('toast.coverReadFail'), 'TriangleAlert');
       return;
     }
-    const im = { id: c.api.uid(), ...up.im } as BookImage;
-    addPicture(c, ydoc, im);
-    select(im.id, undefined, im);
+    const got = addOrReusePicture(c, ydoc, { id: c.api.uid(), ...up.im } as BookImage);
+    select(got.im.id, undefined, got.im);
     lib.refresh();
-    toast(PICTURE_ADDED, 'Image');
+    toast(got.reused ? t('pics.already', { name: got.im.name }) : PICTURE_ADDED, 'Image');
   };
 
   const confirm = () => {
@@ -127,12 +126,11 @@ export function SceneDialog({ c, ydoc, sectionId, at, onClose }: Props) {
       setStatus(t('covermk.photoFail'));
       return;
     }
-    const im = stockPicture(c.api.uid(), ph, got.type, got.data) as BookImage;
-    addPicture(c, ydoc, im);
-    select(im.id, ph.alt || '', im);
+    const added = addOrReusePicture(c, ydoc, stockPicture(c.api.uid(), ph, got.type, got.data) as BookImage);
+    select(added.im.id, ph.alt || '', added.im);
     lib.refresh();
     setStatus('');
-    toast(t('covermk.photoUse'), 'Image');
+    toast(added.reused ? t('pics.already', { name: added.im.name }) : t('covermk.photoUse'), 'Image');
   };
 
   return (

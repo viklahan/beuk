@@ -5,7 +5,7 @@ import { closureIfLoaded, loadClosure, type BookImage, type Closure } from '../c
 import { bookMeta } from '../book/store';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useToast } from '../shell/Toasts';
-import { addPicture, backdropSetAside, imageById, PICTURE_ACCEPT, PICTURE_ADDED, PICTURE_TYPE_REFUSED, pickerList, plateFitFor, readPictureFile, sectionKey, sectionMapById, setSectionKeys } from './pictures';
+import { addOrReusePicture, backdropSetAside, imageById, PICTURE_ACCEPT, PICTURE_ADDED, PICTURE_TYPE_REFUSED, pickerList, plateFitFor, readPictureFile, sectionKey, sectionMapById, setSectionKeys } from './pictures';
 
 /* BEUK:images — 1.0's chapter-art rows (#bodyArtRows after the drop cap and
    small-caps rows: the opening plate, its alt text, the backdrop and its
@@ -144,8 +144,7 @@ const onFile = async (which: 'plate' | 'bd', f: File | undefined) => {
     toast(up.why === 'type' ? PICTURE_TYPE_REFUSED : t('toast.coverReadFail'), 'TriangleAlert');
     return;
   }
-  const im = { id: c.api.uid(), ...up.im } as BookImage;
-  addPicture(c, ydoc, im, () => {
+  const got = addOrReusePicture(c, ydoc, { id: c.api.uid(), ...up.im } as BookImage, (im) => {
     const target = (forId == null ? null : sectionMapById(ydoc, forId)) ?? section;
     const tid = sectionKey(target, 'id');
     if (which === 'plate') {
@@ -158,7 +157,7 @@ const onFile = async (which: 'plate' | 'bd', f: File | undefined) => {
       setSectionKeys(ydoc, tid, patch);
     }
   });
-  toast(PICTURE_ADDED, 'Image');
+  toast(got.reused ? t('pics.already', { name: got.im.name }) : PICTURE_ADDED, 'Image');
 };
 
 return (

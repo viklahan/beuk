@@ -32,6 +32,8 @@ type Rec = Record<string, unknown>;
 const E = en as Record<string, string>;
 const FAKE_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const pngBytes = () => Uint8Array.from(atob(FAKE_PNG), (ch) => ch.charCodeAt(0));
+/** A picture none of the fixture's holds (they all hold FAKE_PNG): the same PNG with one trailing byte, distinct per tag. */
+const freshPng = (tag: number) => Uint8Array.from([...pngBytes(), tag]);
 
 beforeAll(() => {
   const rect = { x: 0, y: 0, top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0, toJSON: () => ({}) };
@@ -199,7 +201,7 @@ describe('pictures in the studio (A6–A8)', { timeout: 60_000 }, () => {
     const input = $('imgFileInput');
     await putFile(input, new File(['GIF89a'], 'x.gif', { type: 'image/gif' }));
     await waitFor(() => expect(toasts().some((x) => x.includes(PICTURE_TYPE_REFUSED))).toBe(true));
-    await putFile(input, new File([pngBytes()], 'harbour-chart.png', { type: 'image/png' }));
+    await putFile(input, new File([freshPng(1)], 'harbour-chart.png', { type: 'image/png' }));
     await waitFor(() => expect(document.querySelectorAll('#imgLib [data-libimg]').length).toBe(4));
     expect(toasts().some((x) => x.includes(PICTURE_ADDED))).toBe(true);
     expect($('imgAlt').placeholder).toBe('harbour chart');
@@ -207,7 +209,32 @@ describe('pictures in the studio (A6–A8)', { timeout: 60_000 }, () => {
     expect(active.textContent).toBe('harbour-chart.png');
     const book = await exported();
     const up = (book.images as Rec[])[3]!;
-    expect(up).toEqual({ id: up.id, name: 'harbour-chart.png', mediaType: 'image/png', ext: 'png', data: FAKE_PNG });
+    expect(up).toEqual({ id: up.id, name: 'harbour-chart.png', mediaType: 'image/png', ext: 'png', data: bytesToBase64(freshPng(1)) });
+  });
+
+  it('Pictures (V, 2026-12-13): the same picture uploaded twice in Insert picture is one entry, chosen, "Already in your library"', async () => {
+    await openStudio(BOOK());
+    await openImageDialog();
+    await putFile($('imgFileInput'), new File([freshPng(5)], 'harbour-chart.png', { type: 'image/png' }));
+    await waitFor(() => expect(document.querySelectorAll('#imgLib [data-libimg]').length).toBe(4));
+    await putFile($('imgFileInput'), new File([freshPng(5)], 'harbour-chart copy.png', { type: 'image/png' }));
+    await waitFor(() => expect(toasts().some((x) => x.includes(E['pics.already']!.replace('{name}', 'harbour-chart.png')))).toBe(true));
+    expect(document.querySelectorAll('#imgLib [data-libimg]').length).toBe(4);
+    expect(document.querySelector('#imgLib .img-cell.active')!.textContent).toBe('harbour-chart.png');
+    expect(((await exported()).images as Rec[]).map((x) => x.name)).toEqual(['First Bay.png', 'Second Bay.png', 'Third Bay.png', 'harbour-chart.png']);
+  });
+
+  it("Pictures (review focus 2): a plate upload of a picture already in the library takes that entry; another chapter's plate is untouched", async () => {
+    await openStudio(BOOK((b) => Object.assign(b.sections[1]!, { plateId: 'scimg2', plateAlt: 'Two' })));
+    await act(async () => {
+      fireEvent.change($('chPlate'), { target: { value: '__upload__' } });
+    });
+    await putFile($('plateFileInput'), new File([pngBytes()], 'Again.png', { type: 'image/png' }));
+    await waitFor(async () => expect(((await exported()).sections as Rec[])[0]!.plateId).toBe('scimg1'));
+    const b = await exported();
+    expect((b.images as Rec[]).map((x) => x.id)).toEqual(['scimg1', 'scimg2', 'scimg3']);
+    expect((b.sections as Rec[])[1]!.plateId).toBe('scimg2');
+    expect(toasts().some((x) => x.includes(E['pics.already']!.replace('{name}', 'First Bay.png')))).toBe(true);
   });
 
   it('the image library: an unused picture goes without a question (Undo puts it back); a used one asks, listing where; Cancel keeps; Remove it everywhere clears; cleanup', async () => {
@@ -300,7 +327,7 @@ describe('pictures in the studio (A6–A8)', { timeout: 60_000 }, () => {
     await waitFor(() => expect(document.querySelector('#imgLib [data-libimg="ilK"]')).not.toBeNull());
     expect(document.querySelector('#imgLib .img-cell.active')).toBeNull();
     // an upload is chosen however late the library's re-read lands
-    await putFile($('imgFileInput'), new File([pngBytes()], 'late.png', { type: 'image/png' }));
+    await putFile($('imgFileInput'), new File([freshPng(2)], 'late.png', { type: 'image/png' }));
     await waitFor(() => expect(document.querySelector('#imgLib .img-cell.active')?.textContent).toBe('late.png'));
     expect(($('btnDoInsertImage') as unknown as HTMLButtonElement).disabled).toBe(false);
   });
@@ -365,7 +392,7 @@ describe('pictures in the studio (A6–A8)', { timeout: 60_000 }, () => {
     await act(async () => {
       fireEvent.change(plate, { target: { value: '__upload__' } });
     });
-    await putFile($('plateFileInput'), new File([pngBytes()], 'Plate-Art.png', { type: 'image/png' }));
+    await putFile($('plateFileInput'), new File([freshPng(3)], 'Plate-Art.png', { type: 'image/png' }));
     await waitFor(async () => expect(((await exported()).sections as Rec[])[0]!.plateId).not.toBe(null));
     const b = await exported();
     const up = (b.images as Rec[])[3]!;
@@ -681,7 +708,7 @@ describe('pictures in the studio (A6–A8)', { timeout: 60_000 }, () => {
     // break 2 from an upload: joins the library and is chosen; Attach places it
     await standOn(2);
     await click($('btnSceneAdd'));
-    await putFile($('sceneFileInput'), new File([pngBytes()], 'Uploaded Bay.png', { type: 'image/png' }));
+    await putFile($('sceneFileInput'), new File([freshPng(4)], 'Uploaded Bay.png', { type: 'image/png' }));
     await waitFor(() => expect(document.querySelectorAll('#sceneLib [data-sceneimg]').length).toBe(4));
     expect($('sceneAlt').value).toBe('Uploaded Bay');
     await click($('btnDoScene'));
@@ -751,7 +778,7 @@ describe('pictures in the studio (A6–A8)', { timeout: 60_000 }, () => {
         if (url.startsWith('https://api.openverse.org/v1/images/?q=')) {
           return answer(200, { results: [{ title: 'Ferry at dawn', creator: 'Ann', url: 'https://elsewhere.example/full.jpg', thumbnail: 'https://api.openverse.org/v1/images/x/thumb/', foreign_landing_url: 'https://elsewhere.example/p' }] });
         }
-        if (url === 'https://api.openverse.org/v1/images/x/thumb/') return new Response(pngBytes(), { status: 200, headers: { 'content-type': 'image/png' } });
+        if (url === 'https://api.openverse.org/v1/images/x/thumb/') return new Response(freshPng(6), { status: 200, headers: { 'content-type': 'image/png' } });
         return answer(404, {});
       }) as typeof fetch;
       await click($('btnSceneFind'));
