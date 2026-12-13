@@ -1,9 +1,9 @@
 import { useEffect, useReducer, useState, useSyncExternalStore } from 'react';
 import { cloudFacts } from '../closure/index';
 import type { useLocale } from '../i18n/LocaleProvider';
-import { useConfirm } from '../shell/Dialog';
+import { useConfirmIfAny } from '../shell/Dialog';
 import { Icon } from '../shell/Icon';
-import { useToast } from '../shell/Toasts';
+import { styleUi } from '../style/session';
 import {
   bookInstalledFonts,
   downloadSignatureTtf,
@@ -36,8 +36,10 @@ type T = ReturnType<typeof useLocale>['t'];
 export function MySignaturesSection({ t }: { t: T }) {
   useSyncExternalStore(sigSubscribe, sigVersion);
   const [, bump] = useReducer((n: number) => n + 1, 0);
-  const toast = useToast();
-  const confirm = useConfirm();
+  // the Style tab's frame is drawn on its own too (its tests): toasts go the frame's way (styleUi, as My themes),
+  // and a delete with no one to ask is refused
+  const toast = (msg: string, icon: string) => styleUi.toast(msg, icon);
+  const confirm = useConfirmIfAny();
   const [studioOpen, setStudioOpen] = useState(false);
   const [editing, setEditing] = useState<SignatureRec | null>(null);
 
@@ -102,14 +104,14 @@ export function MySignaturesSection({ t }: { t: T }) {
   const handleInstall = async (rec: SignatureRec) => {
     const ok = await installSignatureInBook(rec);
     if (ok) {
-      toast(t('sig.installed', { name: rec.name }), 'Signature');
+      toast(t('sig.installed', { name: rec.name }), 'signature');
       bump();
-    } else toast(t('sig.familyTaken', { name: rec.doc.family }), 'AlertTriangle');
+    } else toast(t('sig.familyTaken', { name: rec.doc.family }), 'alert-triangle');
   };
 
   const handleUseOnTitlePage = async (rec: SignatureRec) => {
     if (!installedFamilies.has(rec.doc.family) && !(await installSignatureInBook(rec))) {
-      toast(t('sig.familyTaken', { name: rec.doc.family }), 'AlertTriangle');
+      toast(t('sig.familyTaken', { name: rec.doc.family }), 'alert-triangle');
       return;
     }
     setTitlePageSignature({
@@ -117,11 +119,12 @@ export function MySignaturesSection({ t }: { t: T }) {
       placement: tpSig?.placement ?? 'below-author',
       size: tpSig?.size ?? 'md',
     });
-    toast(t('sig.tpApplied', { name: rec.name }), 'Signature');
+    toast(t('sig.tpApplied', { name: rec.name }), 'signature');
     bump();
   };
 
   const handleDelete = async (rec: SignatureRec) => {
+    if (!confirm) return;
     const ok = await confirm({
       title: t('sig.deleteTitle'),
       body: t('sig.deleteBody', { name: rec.name }),
@@ -131,7 +134,7 @@ export function MySignaturesSection({ t }: { t: T }) {
     });
     if (ok !== true) return;
     await sigDelete(rec.key);
-    toast(t('sig.deleted', { name: rec.name }), 'Trash2');
+    toast(t('sig.deleted', { name: rec.name }), 'trash-2');
   };
 
   const updateTp = (
@@ -149,7 +152,7 @@ export function MySignaturesSection({ t }: { t: T }) {
     if (accountMatch && !installedFamilies.has(family)) {
       void installSignatureInBook(accountMatch).then((ok) => {
         if (!ok) {
-          toast(t('sig.familyTaken', { name: family }), 'AlertTriangle');
+          toast(t('sig.familyTaken', { name: family }), 'alert-triangle');
           return;
         }
         setTitlePageSignature({ family, placement, size });
@@ -350,6 +353,7 @@ export function MySignaturesSection({ t }: { t: T }) {
       )}
 
       <SignatureStudioModal
+        t={t}
         open={studioOpen}
         editing={editing}
         onClose={() => setStudioOpen(false)}

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type DragEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { useLocale } from '../i18n/LocaleProvider';
+import type { useLocale } from '../i18n/LocaleProvider';
 import { Dialog } from '../shell/Dialog';
 import { Icon } from '../shell/Icon';
-import { useToast } from '../shell/Toasts';
+import { styleUi } from '../style/session';
 import { styleRun } from '../style/session';
 import {
   downloadSignatureTtf,
@@ -31,6 +31,8 @@ type Surface = 'paper' | 'dark';
 type ContextView = 'letter' | 'titlepage' | 'dedication';
 
 interface Props {
+  /** The Style tab's t (its frame is drawn without a LocaleProvider in its tests, so it is handed down). */
+  t: ReturnType<typeof useLocale>['t'];
   open: boolean;
   onClose: () => void;
   /** Optional existing signature to re-forge / update. */
@@ -42,9 +44,9 @@ interface Props {
 const PAD_W = 600;
 const PAD_H = 220;
 
-export function SignatureStudioModal({ open, onClose, editing = null, onSaved }: Props) {
-  const { t } = useLocale();
-  const toast = useToast();
+export function SignatureStudioModal({ t, open, onClose, editing = null, onSaved }: Props) {
+  // mounted with the Style tab (closed until asked): its toasts go the frame's way (styleUi), as My themes'
+  const toast = (msg: string, icon: string) => styleUi.toast(msg, icon);
 
   const [mode, setMode] = useState<Mode>('draw');
   const [name, setName] = useState('');
@@ -304,12 +306,12 @@ export function SignatureStudioModal({ open, onClose, editing = null, onSaved }:
     setSaving(true);
     try {
       const rec = await sigSave(name.trim() || forged.family, forged, editing?.key);
-      if (await installSignatureInBook(rec)) toast(t('sig.saved', { name: rec.name }), 'Signature');
-      else toast(t('sig.familyTaken', { name: rec.doc.family }), 'AlertTriangle'); // kept in My signatures; this book holds a font of that name
+      if (await installSignatureInBook(rec)) toast(t('sig.saved', { name: rec.name }), 'signature');
+      else toast(t('sig.familyTaken', { name: rec.doc.family }), 'alert-triangle'); // kept in My signatures; this book holds a font of that name
       onSaved?.(rec);
       onClose();
     } catch {
-      toast(t('sig.saveFail'), 'AlertTriangle');
+      toast(t('sig.saveFail'), 'alert-triangle');
     } finally {
       setSaving(false);
     }

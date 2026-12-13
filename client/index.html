@@ -31287,7 +31287,9 @@
         if (tp) add(tp.font);
         (state.sections || []).forEach((s) => {
           const c = s && typeof s.content === "string" ? s.content : "";
-          if (c.indexOf(":::") === -1) return;
+          /* only a section that opens a signature block is read (buildBookCss asks on every build): CONTAINER_OPEN_RE's
+             opener with the kind "signature", any case */
+          if (!/^[ \t]*:::[ \t]+signature(?![A-Za-z0-9-])/im.test(c)) return;
           parseContainers(dropWriterNotes(c)).forEach((seg) => { if (seg.kind === "signature") add(signatureArgs(seg).font); });
         });
         return out;

@@ -195,6 +195,7 @@ export function InsertSignatureDialog({ open, onClose, onInsert }: Props) {
       </Dialog>
 
       <SignatureStudioModal
+        t={t}
         open={studioOpen}
         onClose={() => setStudioOpen(false)}
         onSaved={(rec) => {
