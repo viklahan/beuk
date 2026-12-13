@@ -298,6 +298,36 @@ describe('pictures in the studio (A6–A8)', { timeout: 60_000 }, () => {
     expect(document.querySelectorAll('#picLib .pic-card').length).toBe(4);
   });
 
+  it('pickers pick: Insert picture and the scene dialog have no delete control and no cleanup row; Manage pictures opens the Pictures screen', async () => {
+    await openStudio(BOOK((b) => b.images.push(im('ilK', 'unused-K.png', btoa('imglib-unused-K')))));
+    await openImageDialog();
+    expect(document.querySelectorAll('#imgLib [data-libimg]').length).toBe(4);
+    expect(document.querySelector('#modalImage [data-imgdel]')).toBeNull();
+    expect(document.getElementById('btnImgCleanup')).toBeNull();
+    expect($('btnImgManage').textContent).toBe(E['pics.manage']);
+    await click($('btnImgManage'));
+    expect(document.getElementById('modalImage')).toBeNull();
+    await waitFor(() => expect(document.querySelector('#picLib .pic-card')).not.toBeNull());
+    await click($('btnClosePictures'));
+    standOnBreak(1);
+    await waitFor(() => expect($('sceneBar').className).toBe('open'));
+    await click($('btnSceneAdd'));
+    await waitFor(() => expect(document.querySelector('#sceneLib [data-sceneimg]')).not.toBeNull());
+    expect(document.querySelector('#modalScene [data-imgdel]')).toBeNull();
+    expect(document.getElementById('btnImgCleanup')).toBeNull();
+    await click($('btnSceneManage'));
+    expect(document.getElementById('modalScene')).toBeNull();
+    await waitFor(() => expect(document.querySelector('#picLib .pic-card')).not.toBeNull());
+  });
+
+  it('the plate and backdrop lists tell two pictures with the same name apart: "harbour.png", "harbour.png (2)"', async () => {
+    await openStudio(BOOK((b) => b.images.push(im('h1', 'harbour.png', bytesToBase64(freshPng(8))), im('h2', 'harbour.png', bytesToBase64(freshPng(9))))));
+    const names = (id: string) => [...($(id) as unknown as HTMLSelectElement).options].filter((o) => o.value.startsWith('h')).map((o) => o.textContent);
+    expect(names('chPlate')).toEqual(['harbour.png', E['pics.dupName']!.replace('{name}', 'harbour.png').replace('{n}', '2')]);
+    expect(names('chBackdrop')).toEqual(names('chPlate'));
+    expect(((await exported()).images as Rec[]).filter((x) => String(x.id).startsWith('h')).map((x) => x.name)).toEqual(['harbour.png', 'harbour.png']);
+  });
+
   it('the image library (on the Pictures screen): an unused picture goes without a question (Undo puts it back); a used one asks, listing where; Cancel keeps; Remove it everywhere clears; cleanup', async () => {
     await openStudio(BOOK((b) => b.images.push(im('ilK', 'unused-K.png', btoa('imglib-unused-K')), im('ilL', 'unused-L.png', btoa('imglib-unused-L')))));
     const before = noHist(await exported());
@@ -375,18 +405,10 @@ describe('pictures in the studio (A6–A8)', { timeout: 60_000 }, () => {
     expect((b.images as Rec[]).some((x) => x.id === 'ilL')).toBe(true);
   });
 
-  it("fix round 1: deleting the chosen picture leaves no choice and Insert disabled, as 1.0's imglibRemove (imgSelId = null); Undo does not choose it again", async () => {
+  it("fix round 1: an upload is chosen however late the library's re-read lands (Insert picture has no delete control since the Pictures screen)", async () => {
     await openStudio(BOOK((b) => b.images.push(im('ilK', 'unused-K.png', btoa('imglib-unused-K')))));
     await openImageDialog();
     expect(document.querySelector('#imgLib .img-cell.active')!.getAttribute('data-libimg')).toBe('ilK');
-    await click(document.querySelector('#imgLib [data-imgdel="ilK"]'));
-    await waitFor(() => expect(document.querySelector('#imgLib [data-libimg="ilK"]')).toBeNull());
-    expect(document.querySelector('#imgLib .img-cell.active')).toBeNull();
-    expect(($('btnDoInsertImage') as unknown as HTMLButtonElement).disabled).toBe(true);
-    expect($('imgLibNote').textContent).toBe('Pick an image above, or upload a new one.');
-    await click([...document.querySelectorAll('#toasts .toast-action')].pop()!);
-    await waitFor(() => expect(document.querySelector('#imgLib [data-libimg="ilK"]')).not.toBeNull());
-    expect(document.querySelector('#imgLib .img-cell.active')).toBeNull();
     // an upload is chosen however late the library's re-read lands
     await putFile($('imgFileInput'), new File([freshPng(2)], 'late.png', { type: 'image/png' }));
     await waitFor(() => expect(document.querySelector('#imgLib .img-cell.active')?.textContent).toBe('late.png'));
@@ -875,12 +897,15 @@ describe('pictures in the studio (A6–A8)', { timeout: 60_000 }, () => {
     await openImageDialog();
     await click(document.querySelector('#imgLib [data-libimg="scimg1"]'));
     await click(document.querySelector('[data-imgdisp="full"]'));
-    await click(document.querySelector('#imgLib [data-imgdel="scimg1"]')); // used: the confirm
-    await click($('btnImgRmCancel'));
-    await act(async () => {
-      fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
-    });
+    await click($('btnCloseImage'));
     expect(document.getElementById('modalImage')).toBeNull();
+    await openPicturesDialog();
+    await click(document.querySelector('#picLib [data-imgdel="scimg1"]')); // used: the confirm
+    await click($('btnImgRmCancel'));
+    await click(card('scimg2')!.querySelector('[data-picrename]'));
+    await click($('btnPicRenameCancel'));
+    await click($('btnClosePictures'));
+    expect(document.getElementById('modalPictures')).toBeNull();
     standOnBreak(1);
     await waitFor(() => expect($('sceneBar').className).toBe('open'));
     await click($('btnSceneAdd'));

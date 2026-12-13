@@ -599,6 +599,10 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
             setImg(false);
             back();
           }}
+          onManage={() => {
+            setImg(false);
+            setPics(true);
+          }}
         />
       )}
       {fn && (

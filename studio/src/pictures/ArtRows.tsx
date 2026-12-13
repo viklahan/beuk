@@ -5,7 +5,7 @@ import { closureIfLoaded, loadClosure, type BookImage, type Closure } from '../c
 import { bookMeta } from '../book/store';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useToast } from '../shell/Toasts';
-import { addOrReusePicture, backdropSetAside, imageById, PICTURE_ACCEPT, PICTURE_ADDED, PICTURE_TYPE_REFUSED, pickerList, plateFitFor, readPictureFile, sectionKey, sectionMapById, setSectionKeys } from './pictures';
+import { addOrReusePicture, backdropSetAside, pickerLabels, imageById, PICTURE_ACCEPT, PICTURE_ADDED, PICTURE_TYPE_REFUSED, pickerList, plateFitFor, readPictureFile, sectionKey, sectionMapById, setSectionKeys } from './pictures';
 
 /* BEUK:images — 1.0's chapter-art rows (#bodyArtRows after the drop cap and
    small-caps rows: the opening plate, its alt text, the backdrop and its
@@ -83,6 +83,8 @@ export function ArtRows({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<unknown
   if (!c) return null; // which sections show these rows is EditorMeta's (1.0's syncEditor)
   const id = get('id');
   const list = pickerList(c, ydoc);
+  // BEUK:pictures — two pictures with the same name told apart: "harbour.png", "harbour.png (2)" (the list only)
+  const labels = pickerLabels(list, (name, n) => t('pics.dupName', { name, n }));
   const plateId = (get('plateId') as string | null | undefined) || '';
   const backdropId = (get('backdropId') as string | null | undefined) || '';
   const strength = get('backdropStrength');
@@ -99,7 +101,7 @@ export function ArtRows({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<unknown
     <option value="">{none}</option>
     {list.map((im, i) => (
       <option value={im.id} key={im.id + ':' + i}>
-        {im.name || im.id}
+        {labels[i] || im.id}
       </option>
     ))}
     <option value={UPLOAD}>{upload}</option>

@@ -9,7 +9,7 @@ import { closureShare, loadClosure, setClosureT, type Closure, type HistoryEntry
 import { live, restoreDoc, saveNamed } from '../src/history/history';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 import { textArea } from '../src/editor/insert';
-import { addOrReusePicture, addPicture, bytesToBase64, renamePicture, sameAsMap, imageById, pickerList, pictureSrc, setSectionKeys, sniffPicture, SHOW_MAX_PIXELS } from '../src/pictures/pictures';
+import { addOrReusePicture, addPicture, bytesToBase64, pickerLabels, renamePicture, sameAsMap, imageById, pickerList, pictureSrc, setSectionKeys, sniffPicture, SHOW_MAX_PIXELS } from '../src/pictures/pictures';
 import { libraryView, removePictures, undoRemoval } from '../src/pictures/imagelib';
 import { SuggestModeRefusal } from '../src/revision/gate';
 import { resetEditorialUi, setSuggestModeForTests, setWriteMode } from '../src/revision/state';
@@ -397,6 +397,11 @@ describe('Pictures (V, 2026-12-13): Rename and "Same picture as"', () => {
     const { ydoc } = fixtureDoc(true, true);
     expect(renamePicture(c, ydoc, 'sample-img-ilS', 'Mine now')).toBe(true);
     expect(imageById(ydoc, 'sample-img-ilS')!.name).toBe('Mine now');
+  });
+  it('pickerLabels: the second and later pictures sharing a name are numbered; the first keeps its name', () => {
+    const l = (names: string[]) => pickerLabels(names.map((name, i) => ({ id: 'p' + i, name })), (name, n) => `${name} (${n})`);
+    expect(l(['a', 'b', 'a', 'a'])).toEqual(['a', 'b', 'a (2)', 'a (3)']);
+    expect(l(['', ''])).toEqual(['', '']); // a nameless picture shows its id (the caller's rule), never numbered
   });
   it('sameAsMap: each later entry with the same bytes points at the first', () => {
     const p = (id: string, data: string) => ({ id, name: id, mediaType: 'image/png', ext: 'png', data });

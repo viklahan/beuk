@@ -298,6 +298,19 @@ export function sameAsMap(images: BookImage[]): Map<string, string> {
   return out;
 }
 
+/** BEUK:pictures — the plate and backdrop lists' labels: the second and later pictures sharing a (non-empty) name read
+ *  dup(name, n), n = 2, 3, …; the first keeps its name. The stored names are untouched. */
+export function pickerLabels(list: { id: string; name: string }[], dup: (name: string, n: number) => string): string[] {
+  const seen = new Map<string, number>();
+  return list.map((im) => {
+    const name = String(im.name || '');
+    if (!name) return name;
+    const n = (seen.get(name) ?? 0) + 1;
+    seen.set(name, n);
+    return n === 1 ? name : dup(name, n);
+  });
+}
+
 /** One picture of the library with its bytes filled in (a fresh copy, storedImages), or null. */
 export function imageById(ydoc: Y.Doc, id: unknown): BookImage | null {
   if (typeof id !== 'string' || !id) return null;

@@ -10,6 +10,7 @@ import { imageById, pictureSrc, sectionKey, sectionMapById, setSectionKeys } fro
 import { maybeOnBreak, sceneBreakAt, sceneCaret, scenesWithout, type SceneAt } from './scene';
 import { SceneCardDialog } from './SceneCardDialog';
 import { SceneDialog } from './SceneDialog';
+import { PicturesDialog } from './PicturesDialog';
 import { watchBook } from '../book/store';
 
 /* BEUK:sceneimages — 1.0's scene bar (#sceneBar, updateSceneBar): while the
@@ -29,6 +30,7 @@ export function SceneBar({ editor, ydoc, sectionId, sectionType }: Props) {
   const [info, setInfo] = useState<SceneAt | null>(null);
   const [, bump] = useState(0);
   const [picker, setPicker] = useState<number | null>(null);
+  const [pics, setPics] = useState(false); // BEUK:pictures — Manage pictures from the scene picker
   const [cardAt, setCardAt] = useState<number | null>(null);
   const infoRef = useRef(info);
   infoRef.current = info;
@@ -147,6 +149,19 @@ export function SceneBar({ editor, ydoc, sectionId, sectionType }: Props) {
           at={picker}
           onClose={() => {
             setPicker(null);
+            editor?.view.focus();
+          }}
+          onManage={() => {
+            setPicker(null);
+            setPics(true);
+          }}
+        />
+      )}
+      {pics && (
+        <PicturesDialog
+          ydoc={ydoc}
+          onClose={() => {
+            setPics(false);
             editor?.view.focus();
           }}
         />

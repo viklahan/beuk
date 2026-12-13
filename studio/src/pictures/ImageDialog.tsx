@@ -7,13 +7,13 @@ import { useLocale } from '../i18n/LocaleProvider';
 import { Dialog } from '../shell/Dialog';
 import { Icon } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
-import { LibraryGrid, LibraryTools, useLibrary, useLibraryActions } from './Library';
+import { LibraryGrid, useLibrary } from './Library';
 import { addOrReusePicture, PICTURE_ACCEPT, PICTURE_ADDED, PICTURE_TYPE_REFUSED, readPictureFile } from './pictures';
 import { IMG_PICK_FIRST, IMG_PLACED, IMG_PLACED_FULL, imageInsertText, libAltOffer } from './scene';
 
 /* BEUK:images — 1.0's Insert Image dialog (#modalImage, z-index 65): the
-   book's library (with the image library's delete controls and cleanup
-   row), Upload Image, the alt text, the caption, Standard / Full-bleed, and
+   book's library to pick from (its delete controls and cleanup row live on
+   the Pictures screen since BEUK:pictures, reached by Manage pictures), Upload Image, the alt text, the caption, Standard / Full-bleed, and
    Insert, which places 1.0's marker line at the cursor with 1.0's own
    insertAtCursor (one transaction, one undo step: insert.ts). 1.0's own
    English literals (the sub-line, the empty library, the note, the toasts)
@@ -33,7 +33,7 @@ const formOf = (ydoc: Y.Doc): Form => {
 
 const fmtSize = (c: { fmtBytes: (n: number) => string }, im: BookImage) => c.fmtBytes(Math.round(im.data.length * 3 / 4));
 
-export function ImageDialog({ ydoc, editor, onClose }: { ydoc: Y.Doc; editor: Editor | null; onClose: () => void }) {
+export function ImageDialog({ ydoc, editor, onClose, onManage }: { ydoc: Y.Doc; editor: Editor | null; onClose: () => void; onManage: () => void }) {
   const { t } = useLocale();
   const toast = useToast();
   const lib = useLibrary(ydoc, true);
@@ -46,10 +46,6 @@ export function ImageDialog({ ydoc, editor, onClose }: { ydoc: Y.Doc; editor: Ed
     Object.assign(form, patch);
     bump((n) => n + 1);
   };
-  // 1.0's imglibRemove: a removed picture that was the choice leaves no choice (imgSelId = null), Insert disabled
-  const actions = useLibraryActions(ydoc, lib, () => grid.current?.querySelector<HTMLElement>('.img-cell') ?? upload.current, (ids) => {
-    if (form.sel && ids.includes(form.sel)) set({ sel: null });
-  });
   const opened = useRef(false);
 
   const c = lib.c;
@@ -130,7 +126,6 @@ export function ImageDialog({ ydoc, editor, onClose }: { ydoc: Y.Doc; editor: Ed
                 </>
               }
               onPick={pick}
-              onDelete={actions.requestDelete}
             />
           )}
         </div>
@@ -139,11 +134,14 @@ export function ImageDialog({ ydoc, editor, onClose }: { ydoc: Y.Doc; editor: Ed
             <Icon name="Upload" />
             {t('img.upload')}
           </button>
+          <button type="button" className="tb-btn" id="btnImgManage" onClick={onManage}>
+            <Icon name="Images" />
+            {t('pics.manage')}
+          </button>
           <span className="img-lib-note" id="imgLibNote">
             {c && sel ? sel.name + ' · ' + fmtSize(c.api, sel) : images.length ? 'Pick an image above, or upload a new one.' : ''}
           </span>
         </div>
-        {c && view ? <LibraryTools c={c} view={view} onCleanup={() => actions.cleanup()} /> : <div className="imglib-tools" id="imgLibTools" hidden />}
         <div className="form-grid">
           <div className="full">
             <label className="field-lab" htmlFor="imgAlt">
@@ -191,7 +189,6 @@ export function ImageDialog({ ydoc, editor, onClose }: { ydoc: Y.Doc; editor: Ed
           }}
         />
       </Dialog>
-      {actions.confirm}
     </>
   );
 }
