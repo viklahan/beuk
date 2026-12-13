@@ -270,6 +270,34 @@ export function addOrReusePicture(c: Closure, ydoc: Y.Doc, im: BookImage, also?:
   return { im, reused: false };
 }
 
+/** The longest picture name kept (1.0's bibleLine cap for a picture's name). */
+export const PICTURE_NAME_MAX = 160;
+
+/** BEUK:pictures — Rename on the Pictures screen: only that entry's name changes (its id, bytes and every use stay),
+ *  through History's repack like every change to the library. Trimmed; a blank name or an unknown id writes nothing
+ *  (false); a longer name is cut to PICTURE_NAME_MAX. */
+export function renamePicture(c: Closure, ydoc: Y.Doc, id: string, name: string): boolean {
+  const next = String(name).trim().slice(0, PICTURE_NAME_MAX);
+  const list = storedImages(ydoc);
+  if (!next || !list.some((x) => isRec(x) && x.id === id)) return false;
+  repackHistory(c, ydoc, () => {
+    setMeta(ydoc, 'images', storedImages(ydoc).map((x) => (isRec(x) && x.id === id ? { ...x, name: next } : x)) as never);
+  });
+  return true;
+}
+
+/** BEUK:pictures — "Same picture as": each later entry holding the same bytes as an earlier one, mapped to the first. */
+export function sameAsMap(images: BookImage[]): Map<string, string> {
+  const first = new Map<string, string>();
+  const out = new Map<string, string>();
+  for (const im of images) {
+    const seen = first.get(im.data);
+    if (seen === undefined) first.set(im.data, im.id);
+    else out.set(im.id, seen);
+  }
+  return out;
+}
+
 /** One picture of the library with its bytes filled in (a fresh copy, storedImages), or null. */
 export function imageById(ydoc: Y.Doc, id: unknown): BookImage | null {
   if (typeof id !== 'string' || !id) return null;

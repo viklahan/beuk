@@ -12,6 +12,7 @@ import { isMac } from '../findreplace/state';
 import { activeEditor } from './active';
 import { applyTextEdit, editorText, textArea } from './insert';
 import { ImageDialog } from '../pictures/ImageDialog';
+import { PicturesDialog } from '../pictures/PicturesDialog';
 import { InsertSignatureDialog } from '../signatures/InsertSignatureDialog';
 import { IMG_AUTO_REFUSED } from '../pictures/scene';
 import { PoemButton, type Poem } from './PoemMode';
@@ -160,6 +161,7 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
   const [lnk, setLnk] = useState<{ words: string } | null>(null);
   const [mn, setMn] = useState<{ name: string; words: string } | null>(null);
   const [img, setImg] = useState(false);
+  const [pics, setPics] = useState(false); // BEUK:pictures — the Pictures screen
   const [sigOpen, setSigOpen] = useState(false); // BEUK:signatures — the Insert signature dialog
   const spacing = useDeskSpacing();
   // the Editorial Revision Studio (src/revision): Suggest mode, a comment on the selection, the split reference view
@@ -391,6 +393,21 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
             <Icon name="ImagePlus" />
             <span className="tl">{t('tool.insertImage')}</span>
           </button>
+          {/* BEUK:pictures — every picture of the book and where it is used (V, 2026-12-13): beside Insert picture */}
+          <button
+            type="button"
+            className="tool-btn"
+            data-collapse={3}
+            id="btnPictures"
+            title={t('tool.picturesTitle')}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              if (ydoc) setPics(true);
+            }}
+          >
+            <Icon name="Images" />
+            <span className="tl">{t('tool.pictures')}</span>
+          </button>
           {/* BEUK:signatures — a "::: signature" block at the caret (a generated section takes none, as it takes no picture) */}
           <button
             type="button"
@@ -565,6 +582,15 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
         </div>
       </div>
 
+      {pics && ydoc && (
+        <PicturesDialog
+          ydoc={ydoc}
+          onClose={() => {
+            setPics(false);
+            back();
+          }}
+        />
+      )}
       {img && ydoc && (
         <ImageDialog
           ydoc={ydoc}

@@ -9,7 +9,7 @@ import { closureShare, loadClosure, setClosureT, type Closure, type HistoryEntry
 import { live, restoreDoc, saveNamed } from '../src/history/history';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 import { textArea } from '../src/editor/insert';
-import { addOrReusePicture, addPicture, bytesToBase64, imageById, pickerList, pictureSrc, setSectionKeys, sniffPicture, SHOW_MAX_PIXELS } from '../src/pictures/pictures';
+import { addOrReusePicture, addPicture, bytesToBase64, renamePicture, sameAsMap, imageById, pickerList, pictureSrc, setSectionKeys, sniffPicture, SHOW_MAX_PIXELS } from '../src/pictures/pictures';
 import { libraryView, removePictures, undoRemoval } from '../src/pictures/imagelib';
 import { SuggestModeRefusal } from '../src/revision/gate';
 import { resetEditorialUi, setSuggestModeForTests, setWriteMode } from '../src/revision/state';
@@ -367,6 +367,41 @@ describe('Pictures (V, 2026-12-13): an upload never adds the same picture twice'
     const got = addOrReusePicture(c, ydoc, pic('upS', 'mine.png', sample.data));
     expect(got).toEqual({ im: expect.objectContaining({ id: 'sample-img-ilS' }), reused: true });
     expect(imageById(ydoc, 'upS')).toBe(null);
+  });
+});
+
+describe('Pictures (V, 2026-12-13): Rename and "Same picture as"', () => {
+  it('renamePicture writes only that entry\'s name; the id, the bytes and every use stay', () => {
+    const { ydoc, ids } = fixtureDoc(true, false);
+    const before = exportBook(ydoc);
+    expect(renamePicture(c, ydoc, 'ilC', '  Harbour plate  ')).toBe(true);
+    const after = exportBook(ydoc);
+    const imgs = after.images as Rec[];
+    expect(imgs.find((x) => x.id === 'ilC')!.name).toBe('Harbour plate');
+    expect(imgs.map((x) => x.id)).toEqual((before.images as Rec[]).map((x) => x.id));
+    expect(imgs.find((x) => x.id === 'ilC')!.data).toBe((before.images as Rec[]).find((x) => x.id === 'ilC')!.data);
+    expect(imgs.filter((x) => x.id !== 'ilC')).toEqual((before.images as Rec[]).filter((x) => x.id !== 'ilC'));
+    expect(sec(ydoc, ids.ch2).plateId).toBe('ilC');
+  });
+  it('renamePicture refuses an empty or blank name and an unknown id (nothing written); a long name is cut to 160', () => {
+    const { ydoc } = fixtureDoc(true, false);
+    const before = deskJson(ydoc);
+    expect(renamePicture(c, ydoc, 'ilC', '   ')).toBe(false);
+    expect(renamePicture(c, ydoc, 'ilC', '')).toBe(false);
+    expect(renamePicture(c, ydoc, 'nope', 'X')).toBe(false);
+    expect(deskJson(ydoc)).toBe(before);
+    expect(renamePicture(c, ydoc, 'ilC', 'x'.repeat(200))).toBe(true);
+    expect(imageById(ydoc, 'ilC')!.name).toBe('x'.repeat(160));
+  });
+  it('a sample picture can be renamed', () => {
+    const { ydoc } = fixtureDoc(true, true);
+    expect(renamePicture(c, ydoc, 'sample-img-ilS', 'Mine now')).toBe(true);
+    expect(imageById(ydoc, 'sample-img-ilS')!.name).toBe('Mine now');
+  });
+  it('sameAsMap: each later entry with the same bytes points at the first', () => {
+    const p = (id: string, data: string) => ({ id, name: id, mediaType: 'image/png', ext: 'png', data });
+    const m = sameAsMap([p('a', 'X'), p('b', 'Y'), p('c', 'X'), p('d', 'X'), p('e', 'Z')]);
+    expect([...m.entries()]).toEqual([['c', 'a'], ['d', 'a']]);
   });
 });
 
