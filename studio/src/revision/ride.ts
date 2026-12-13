@@ -114,6 +114,14 @@ export function anchorRidePlugin(): Plugin<RideState> {
   });
 }
 
+let rideWarned = false;
+/** The ride could not read or re-point the anchors: said once per page (the binding writes the text regardless). */
+function rideFailed(err: unknown): void {
+  if (rideWarned) return;
+  rideWarned = true;
+  console.warn('suggest anchors: the ride skipped re-pointing after an error; the text was written as without it', err);
+}
+
 /** A placed record's range where the mapping starts, with its entry. */
 type Held = { from: number; to: number; e: Extract<AnchorEntry, { from: unknown }> };
 
@@ -189,7 +197,17 @@ export function installAnchorRide(editor: Editor): () => void {
     }
     // one transaction with the binding's own write: inside the plugin view's (it joins it), or its own otherwise
     body.transact(() => {
-      if (!held || held.start !== st.start) held = { start: st.start, ranges: heldAt(st.start) };
+      // fail safe: nothing the ride reads (an entry of the anchor map it cannot read) may stop the binding's write
+      if (!held || held.start !== st.start) {
+        let ranges: Map<string, Held>;
+        try {
+          ranges = heldAt(st.start);
+        } catch (err) {
+          rideFailed(err);
+          ranges = new Map();
+        }
+        held = { start: st.start, ranges };
+      }
       original.call(binding, doc, plan);
       // the binding wrote nothing (a snapshot shown, a projection error): Yjs still holds `start`
       if (binding.syncedDoc !== doc) return;
@@ -197,7 +215,13 @@ export function installAnchorRide(editor: Editor): () => void {
       const ranges = held.ranges;
       held = null;
       consumed.add(st);
-      if (ranges.size) reanchor(st, ranges, doc);
+      if (ranges.size) {
+        try {
+          reanchor(st, ranges, doc);
+        } catch (err) {
+          rideFailed(err); // the text is written; an anchor left where it was is shown as detached, never moved
+        }
+      }
     }, ySyncPluginKey);
   };
 

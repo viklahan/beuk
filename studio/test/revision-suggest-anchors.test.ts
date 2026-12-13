@@ -1105,6 +1105,25 @@ describe('ride.dark: installed on every chapter editor, Suggest mode held back o
   });
 });
 
+/* The ride fails safe (review, 2026-12-12): its work before the binding's write reads every entry of the anchor map. An
+   entry that is not an entry at all (a bad write, a future build's shape) must never stop the writer's keystrokes
+   reaching Yjs: the ride logs once and the binding writes as it would without it. */
+describe('ride.fail-safe: a malformed entry in the anchor map', () => {
+  it('typing still reaches Yjs, and the ride says so once', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    onTestFinished(() => warn.mockRestore());
+    const c = mountChapter('One two.\n\nThree four.');
+    await tick();
+    anchorMap(c.body).set('bad', 'not an entry' as unknown as AnchorEntry);
+    c.ed.commands.setTextSelection(1 + 'One'.length);
+    await type(c.ed, 'xy');
+    expect(fragmentText(c.frag)).toBe('Onexy two.\n\nThree four.');
+    expect(c.ed.state.doc.textBetween(0, c.ed.state.doc.content.size, '|')).toBe('Onexy two.|Three four.');
+    const ours = warn.mock.calls.filter((a) => String(a[0]).includes('suggest anchors'));
+    expect(ours).toHaveLength(1);
+  });
+});
+
 /* Review Focus 1, with the ride: a point at the chapter's end (anchored on the last character, assoc < 0). The tab
    that makes the edit re-points it; without the ride a split or the last character deleted leaves it unplaced
    (encode.end above). */

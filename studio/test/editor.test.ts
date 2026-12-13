@@ -282,6 +282,74 @@ describe('typing and normalising (constraints 3 and 4)', () => {
       }
     });
 
+    it('a selection from the chapter\'s start to its end (a drag, or Shift+Ctrl+End from the start), then Delete or Backspace: the chapter is empty, as with Select All', () => {
+      // (tiptap 3.32's clearDocument, @tiptap/core dist/index.js:6124-6150, clears an emptied chapter when the whole of
+      // it was selected; 'unguarded' sets its preventClearDocument meta, so the carry's own rule is what is tested)
+      for (const k of ['Backspace', 'Delete', 'deleteSelection', 'unguarded']) {
+        const { frag } = fragOf('One.\n\nTwo. ');
+        const ed = mount(frag);
+        // a TextSelection from the first character to the last (Select All is an AllSelection: the test above)
+        ed.commands.setTextSelection({ from: 1, to: ed.state.doc.content.size - 1 });
+        expect(ed.state.selection.constructor.name, k).toBe('TextSelection');
+        if (k === 'deleteSelection') ed.view.dispatch(ed.state.tr.deleteSelection());
+        else if (k === 'unguarded') ed.view.dispatch(ed.state.tr.deleteSelection().setMeta('preventClearDocument', true));
+        else ed.commands.keyboardShortcut(k);
+        flushNormalize(ed);
+        expect(fragmentText(frag), k).toBe('');
+        expect(ed.state.doc.lastChild!.attrs.post, k).toBe('');
+      }
+    });
+
+    it('an IME composition\'s change carries nothing: a join made by a "composition" transaction, or while the view composes, keeps main\'s behaviour', () => {
+      const cases: [string, (ed: Editor) => void][] = [
+        ['the "composition" meta (prosemirror-view readDOMChange)', (ed) => {
+          ed.view.dispatch(ed.state.tr.join(ed.state.doc.firstChild!.nodeSize).setMeta('composition', 1));
+        }],
+        ['the view composing (view.composing)', (ed) => {
+          const input = (ed.view as unknown as { input: { composing: boolean } }).input;
+          input.composing = true;
+          try {
+            ed.view.dispatch(ed.state.tr.join(ed.state.doc.firstChild!.nodeSize));
+          } finally {
+            input.composing = false;
+          }
+        }],
+      ];
+      for (const [name, join] of cases) {
+        const { frag } = fragOf('One.\n\nTwo. ');
+        const ed = mount(frag);
+        join(ed);
+        expect(ed.state.doc.childCount, name).toBe(1);
+        expect(ed.state.doc.lastChild!.attrs.post, name).toBe('');
+        flushNormalize(ed);
+        expect(fragmentText(frag), name).toBe('One.Two.');
+      }
+      // the same join without either: the trailing space is carried
+      const { frag } = fragOf('One.\n\nTwo. ');
+      const ed = mount(frag);
+      ed.view.dispatch(ed.state.tr.join(ed.state.doc.firstChild!.nodeSize));
+      flushNormalize(ed);
+      expect(fragmentText(frag)).toBe('One.Two. ');
+    });
+
+    it('a deletion from inside the first paragraph into a final multi-line quote or list: pinned as it is today (not ruled)', () => {
+      const got: Record<string, string> = {};
+      for (const text of ['One.\n\n> Two words\n> Three. ', 'One.\n\n1. Two words\n2. Three. ']) {
+        const { frag } = fragOf(text);
+        const ed = mount(frag);
+        // from after "On" to after "Two" in the block's first line
+        const lineStart = ed.state.doc.firstChild!.nodeSize + 2; // the first line's words (as the one-line test above)
+        expect(ed.state.doc.textBetween(lineStart, lineStart + 3), text).toBe('Two');
+        ed.commands.setTextSelection({ from: 1 + 'On'.length, to: lineStart + 'Two'.length });
+        ed.commands.keyboardShortcut('Backspace');
+        flushNormalize(ed);
+        got[text] = fragmentText(frag);
+      }
+      // OBSERVED 2026-12-12 (copied from the run): the block's first line keeps its rest, the second line and the
+      // trailing space stay; the list's second item keeps its own number
+      expect(got).toEqual({ 'One.\n\n> Two words\n> Three. ': 'On words\n\n> Three. ', 'One.\n\n1. Two words\n2. Three. ': 'On words\n\n2. Three. ' });
+    });
+
     /* V's ruling (2026-12-12): "keep the trailing space in both cases". Deleting from inside the first paragraph to the
        end of the last words keeps the chapter's trailing whitespace, exactly as deleting only the last words does.
        Write mode, with the step writer off and on. */

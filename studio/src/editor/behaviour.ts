@@ -1,7 +1,7 @@
 import { Extension, type Editor } from '@tiptap/core';
 import { Plugin, PluginKey, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
 import type { Node as PMNode, MarkType } from '@tiptap/pm/model';
-import { Decoration, DecorationSet } from '@tiptap/pm/view';
+import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import { ySyncPluginKey } from '@tiptap/y-tiptap';
 import { LINE_BLOCKS, canApplyMark, normalizeBlock } from '@book/editor/index.js';
 import { markToBook, toBook, toEditor } from './bridge';
@@ -187,15 +187,23 @@ function lostPost(trs: readonly Transaction[], old: EditorState): string | null 
     first = f.pos;
   }
   if (!joined) return null;
+  const now = trs[trs.length - 1]!.doc;
+  // a change that leaves no words at all carries nothing: the chapter is empty, as Select All and Delete leaves it
+  if (now.textContent === '') return null;
   if (!wordsGone) return post;
   // the last words were deleted too: carried only by a deletion to their end (nothing written after where they
   // ended: a toolbar rewrite that puts new blocks there has its own last block), and not by Select All and Delete
-  return !firstGone && end === wordsEnd(trs[trs.length - 1]!.doc) ? post : null;
+  return !firstGone && end === wordsEnd(now) ? post : null;
 }
 
 export function normalizePlugin(): Plugin {
+  let view: EditorView | null = null;
   return new Plugin<{ dirty: number[] }>({
     key: normalizeKey,
+    view: (v) => {
+      view = v;
+      return { destroy: () => void (view = null) };
+    },
     state: {
       init: () => ({ dirty: [] }),
       apply(tr, value) {
@@ -213,7 +221,10 @@ export function normalizePlugin(): Plugin {
       const tr = state.tr;
       // a join that removed the chapter's last block hands its post to the block that ends the chapter now (before the
       // normaliser reads that block: childText writes the last child's post; its own post, if any, was never written)
-      const post = lostPost(trs, old);
+      // not during an IME composition (prosemirror-view 1.42.6 readDOMChange sets "composition" on the changes it
+      // reads while composing, dist/index.js:5277-5278): that edit keeps ProseMirror's own behaviour
+      const composing = !!view?.composing || trs.some((t) => t.getMeta('composition') !== undefined);
+      const post = composing ? null : lostPost(trs, old);
       const end = tr.doc.lastChild;
       if (post !== null && end && end.attrs.post !== post) tr.setNodeMarkup(tr.doc.content.size - end.nodeSize, undefined, { ...end.attrs, post });
       if (!dirty.length) return tr.docChanged ? tr : null;
