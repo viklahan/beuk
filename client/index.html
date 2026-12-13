@@ -9312,6 +9312,24 @@
       };
       Object.keys(FINETUNE_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], FINETUNE_STRINGS[code]); });
       /* ==== /BEUK:finetune strings ==== */
+      /* ==== BEUK:frontishidden strings ==== — the source is src/i18n/strings/frontishidden.json (docs/strings.md) */
+      const FRONTISHIDDEN_STRINGS = {
+        "en": { "frontis.retypeTitle": "Make this section a frontispiece?", "frontis.hidden": "A frontispiece shows only its picture. This section's {n} word stays in your book but won't appear in the EPUB or print until you change its type back.", "frontis.hiddenPlural": "A frontispiece shows only its picture. This section's {n} words stay in your book but won't appear in the EPUB or print until you change its type back.", "frontis.retypeYes": "Make it a frontispiece", "frontis.cancel": "Cancel" },
+        "es": { "frontis.retypeTitle": "¿Convertir esta sección en frontispicio?", "frontis.hidden": "Un frontispicio muestra solo su imagen. La {n} palabra de esta sección sigue en tu libro, pero no aparecerá en el EPUB ni en la impresión hasta que vuelvas a cambiar su tipo.", "frontis.hiddenPlural": "Un frontispicio muestra solo su imagen. Las {n} palabras de esta sección siguen en tu libro, pero no aparecerán en el EPUB ni en la impresión hasta que vuelvas a cambiar su tipo.", "frontis.retypeYes": "Convertir en frontispicio", "frontis.cancel": "Cancelar" },
+        "fr": { "frontis.retypeTitle": "Faire de cette section un frontispice ?", "frontis.hidden": "Un frontispice n’affiche que son image. Le {n} mot de cette section reste dans votre livre, mais n’apparaîtra ni dans l’EPUB ni à l’impression tant que vous n’aurez pas rétabli son type.", "frontis.hiddenPlural": "Un frontispice n’affiche que son image. Les {n} mots de cette section restent dans votre livre, mais n’apparaîtront ni dans l’EPUB ni à l’impression tant que vous n’aurez pas rétabli son type.", "frontis.retypeYes": "En faire un frontispice", "frontis.cancel": "Annuler" },
+        "de": { "frontis.retypeTitle": "Diesen Abschnitt zum Frontispiz machen?", "frontis.hidden": "Ein Frontispiz zeigt nur sein Bild. Dieser Abschnitt hat {n} Wort; es bleibt in Ihrem Buch, erscheint aber weder im EPUB noch im Druck, bis Sie den Typ zurückändern.", "frontis.hiddenPlural": "Ein Frontispiz zeigt nur sein Bild. Dieser Abschnitt hat {n} Wörter; sie bleiben in Ihrem Buch, erscheinen aber weder im EPUB noch im Druck, bis Sie den Typ zurückändern.", "frontis.retypeYes": "Zum Frontispiz machen", "frontis.cancel": "Abbrechen" },
+        "it": { "frontis.retypeTitle": "Trasformare questa sezione in antiporta?", "frontis.hidden": "Un'antiporta mostra solo la sua immagine. La {n} parola di questa sezione resta nel libro, ma non comparirà né nell'EPUB né nella stampa finché non ne cambi di nuovo il tipo.", "frontis.hiddenPlural": "Un'antiporta mostra solo la sua immagine. Le {n} parole di questa sezione restano nel libro, ma non compariranno né nell'EPUB né nella stampa finché non ne cambi di nuovo il tipo.", "frontis.retypeYes": "Trasforma in antiporta", "frontis.cancel": "Annulla" },
+        "pt": { "frontis.retypeTitle": "Transformar esta secção num frontispício?", "frontis.hidden": "Um frontispício mostra apenas a sua imagem. A {n} palavra desta secção continua no seu livro, mas não aparecerá no EPUB nem na impressão até voltar a mudar o tipo.", "frontis.hiddenPlural": "Um frontispício mostra apenas a sua imagem. As {n} palavras desta secção continuam no seu livro, mas não aparecerão no EPUB nem na impressão até voltar a mudar o tipo.", "frontis.retypeYes": "Transformar em frontispício", "frontis.cancel": "Cancelar" },
+        "nl": { "frontis.retypeTitle": "Dit deel een frontispice maken?", "frontis.hidden": "Een frontispice toont alleen de afbeelding. Het {n} woord van dit deel blijft in uw boek, maar verschijnt niet in de EPUB of de druk tot u het type terugzet.", "frontis.hiddenPlural": "Een frontispice toont alleen de afbeelding. De {n} woorden van dit deel blijven in uw boek, maar verschijnen niet in de EPUB of de druk tot u het type terugzet.", "frontis.retypeYes": "Maak er een frontispice van", "frontis.cancel": "Annuleren" },
+        "pl": { "frontis.retypeTitle": "Zmienić tę sekcję we frontyspis?", "frontis.hidden": "Frontyspis pokazuje tylko swój obraz. {n} słowo tej sekcji zostaje w książce, ale nie pojawi się w EPUB ani w druku, dopóki nie zmienisz z powrotem jej typu.", "frontis.hiddenPlural": "Frontyspis pokazuje tylko swój obraz. Słowa tej sekcji (liczba: {n}) zostają w książce, ale nie pojawią się w EPUB ani w druku, dopóki nie zmienisz z powrotem jej typu.", "frontis.retypeYes": "Zmień we frontyspis", "frontis.cancel": "Anuluj" },
+        "ru": { "frontis.retypeTitle": "Сделать этот раздел фронтисписом?", "frontis.hidden": "Фронтиспис показывает только своё изображение. {n} слово этого раздела остаётся в книге, но не появится ни в EPUB, ни в печати, пока вы не вернёте прежний тип.", "frontis.hiddenPlural": "Фронтиспис показывает только своё изображение. Слова этого раздела (всего: {n}) остаются в книге, но не появятся ни в EPUB, ни в печати, пока вы не вернёте прежний тип.", "frontis.retypeYes": "Сделать фронтисписом", "frontis.cancel": "Отмена" },
+        "tr": { "frontis.retypeTitle": "Bu bölüm ön resim yapılsın mı?", "frontis.hidden": "Ön resim yalnızca resmini gösterir. Bu bölümün {n} kelimesi kitabınızda kalır, ancak türünü geri değiştirene kadar EPUB'da ve baskıda görünmez.", "frontis.hiddenPlural": "Ön resim yalnızca resmini gösterir. Bu bölümün {n} kelimesi kitabınızda kalır, ancak türünü geri değiştirene kadar EPUB'da ve baskıda görünmez.", "frontis.retypeYes": "Ön resim yap", "frontis.cancel": "Vazgeç" },
+        "ar": { "frontis.retypeTitle": "هل تجعل هذا القسم صورة الواجهة؟", "frontis.hidden": "تعرض صورة الواجهة صورتها فقط. تبقى كلمات هذا القسم (عددها: {n}) في كتابك، لكنها لن تظهر في EPUB ولا في الطباعة حتى تعيد نوعه كما كان.", "frontis.hiddenPlural": "تعرض صورة الواجهة صورتها فقط. تبقى كلمات هذا القسم (عددها: {n}) في كتابك، لكنها لن تظهر في EPUB ولا في الطباعة حتى تعيد نوعه كما كان.", "frontis.retypeYes": "اجعله صورة الواجهة", "frontis.cancel": "إلغاء" },
+        "ja": { "frontis.retypeTitle": "このセクションを口絵にしますか？", "frontis.hidden": "口絵には絵だけが表示されます。このセクションの {n} 語は本の中に残りますが、種類を元に戻すまで EPUB にも印刷にも表示されません。", "frontis.hiddenPlural": "口絵には絵だけが表示されます。このセクションの {n} 語は本の中に残りますが、種類を元に戻すまで EPUB にも印刷にも表示されません。", "frontis.retypeYes": "口絵にする", "frontis.cancel": "キャンセル" },
+        "zh-Hans": { "frontis.retypeTitle": "把这一部分设为卷首插图？", "frontis.hidden": "卷首插图只显示它的图片。本节的 {n} 个词仍保留在你的书中，但在你把类型改回去之前，不会出现在 EPUB 或印刷版中。", "frontis.hiddenPlural": "卷首插图只显示它的图片。本节的 {n} 个词仍保留在你的书中，但在你把类型改回去之前，不会出现在 EPUB 或印刷版中。", "frontis.retypeYes": "设为卷首插图", "frontis.cancel": "取消" }
+      };
+      Object.keys(FRONTISHIDDEN_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], FRONTISHIDDEN_STRINGS[code]); });
+      /* ==== /BEUK:frontishidden ==== */
       /* ==== BEUK:customtrim strings ==== — the writer's own trim size (the entry under the trim grid) and the page
          rulers on the Print Interior View (2026-11-30). English and the 12 packs beside it here; Hindi and Marathi in
          BEUK:ui-hi-mr. All 14 beside English are UNSIGNED drafts for V's sign-off: docs/strings-pending-signoff.md,
@@ -33439,6 +33457,85 @@
         return ((opts && opts.skipPlate) ? "" : plateHtml(section, forExport, dataCover, false)) + frontBackHtml(section, forExport, dataCover, opts);
       }
 
+      /* ==== BEUK:dropcapheight ====
+         The Style tab's "2 / 3 / 4 lines tall" is what the drop cap draws (V, 2026-12-01: "yes fix the drop cap
+         height"). The size itself is dropcapSize (src/book/css/bookCss.ts, generated into BEUK:generated:bookcss): the
+         cap's height runs from the top of the first line's capitals to the baseline of line N, its baseline sits on
+         line N's, and exactly N lines are set beside it. What it is sized from lives here, in the page, because it is
+         read from the fonts the page serves and the book carries: DROPCAP_METRICS, per family, [ascent, descent, cap
+         height] per em at 400 (b: the text) and at the cap's weight (d: 600, a display face's 400), read from the files
+         client/assets/fonts serves by tools/fonts/dropcap-metrics.mjs (OS/2.sCapHeight; the typo ascent and descent
+         every one of these files flags with USE_TYPO_METRICS and repeats in hhea, or hhea and usWin where they agree;
+         tests/dropcap-metrics.test.ts reads them again). A face the writer uploaded is read from its own bytes the same
+         way (dropcapSfntMetrics). A face with no metrics to read gives null, and the drop cap keeps the size it had:
+         its size is not guessed. */
+      const DROPCAP_METRICS = {
+        "EB Garamond": { b: [1.007, 0.298, 0.65], d: [1.007, 0.298, 0.65] },
+        "Libre Baskerville": { b: [0.97, 0.27, 0.77], d: [0.97, 0.27, 0.77] },
+        "Cormorant Garamond": { b: [0.924, 0.287, 0.625], d: [0.924, 0.287, 0.625] },
+        "Newsreader": { b: [0.735, 0.265, 0.67], d: [0.735, 0.265, 0.67] },
+        "Spectral": { b: [1.059, 0.463, 0.66], d: [1.059, 0.463, 0.66] },
+        "Merriweather": { b: [0.984, 0.273, 0.743], d: [0.984, 0.273, 0.743] },
+        "Lora": { b: [1.006, 0.274, 0.7], d: [1.006, 0.274, 0.7] },
+        "Source Serif 4": { b: [1.036, 0.335, 0.67], d: [1.036, 0.335, 0.67] },
+        "Crimson Pro": { b: [0.8965, 0.2148, 0.5732], d: [0.8965, 0.2148, 0.5732] },
+        "Libre Caslon Text": { b: [0.97, 0.26, 0.77], d: [0.97, 0.26, 0.77] },
+        "PT Serif": { b: [1.039, 0.286, 0.7], d: [1.039, 0.286, 0.7] },
+        "Gentium Book Plus": { b: [1.0986, 0.3662, 0.6152], d: [1.0986, 0.3662, 0.6152] },
+        "Alegreya": { b: [1.016, 0.345, 0.637], d: [1.016, 0.345, 0.637] },
+        "Literata": { b: [1.177, 0.308, 0.7], d: [1.177, 0.308, 0.7] },
+        "Playfair Display": { b: [1.082, 0.251, 0.708], d: [1.082, 0.251, 0.708] },
+        "Inter": { b: [0.9688, 0.2412, 0.7275], d: [0.9688, 0.2412, 0.7275] },
+        "Source Sans 3": { b: [1.024, 0.4, 0.66], d: [1.024, 0.4, 0.66] },
+        "Cinzel": { b: [0.976, 0.372, 0.7], d: [0.976, 0.372, 0.7] },
+        "Montserrat": { b: [0.968, 0.251, 0.7], d: [0.968, 0.251, 0.7] },
+        "Oswald": { b: [1.193, 0.289, 0.81], d: [1.193, 0.289, 0.81] },
+        "Pinyon Script": { b: [0.8633, 0.3843, 0.6777], d: [0.8633, 0.3843, 0.6777] },
+        "Patrick Hand": { b: [1.042, 0.312, 0.661], d: [1.042, 0.312, 0.661] },
+        "Abril Fatface": { b: [1.058, 0.291, 0.7], d: [1.058, 0.291, 0.7] }
+      };
+      /* An uploaded TrueType / OpenType face's [ascent, descent, cap height] per em, from its head, hhea and OS/2
+         tables (typo when it flags USE_TYPO_METRICS, else hhea); null when they cannot be read or it states no cap
+         height (OS/2 before version 2). Kept per font id. */
+      const dropcapSfntCache = {};
+      function dropcapSfntMetrics(f) {
+        if (!f || typeof f.data !== "string") return null;
+        if (Object.prototype.hasOwnProperty.call(dropcapSfntCache, f.id)) return dropcapSfntCache[f.id];
+        let out = null;
+        try {
+          const bin = atob(f.data.replace(/\s/g, ""));
+          const u8 = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+          const v = new DataView(u8.buffer);
+          const tables = {};
+          const n = v.getUint16(4);
+          for (let i = 0; i < n; i++) {
+            const r = 12 + 16 * i;
+            tables[String.fromCharCode(u8[r], u8[r + 1], u8[r + 2], u8[r + 3])] = v.getUint32(r + 8);
+          }
+          const head = tables.head, hhea = tables.hhea, os2 = tables["OS/2"];
+          if (head != null && hhea != null && os2 != null && v.getUint16(os2) >= 2) {
+            const upm = v.getUint16(head + 18), typo = !!(v.getUint16(os2 + 62) & 0x80);
+            const asc = typo ? v.getInt16(os2 + 68) : v.getInt16(hhea + 4), desc = -(typo ? v.getInt16(os2 + 70) : v.getInt16(hhea + 6)), cap = v.getInt16(os2 + 88);
+            if (upm > 0 && cap > 0 && asc > 0) out = [asc / upm, desc / upm, cap / upm];
+          }
+        } catch (e) { out = null; }
+        dropcapSfntCache[f.id] = out;
+        return out;
+      }
+      /** [ascent, descent, cap height] per em of `family` at the text's weight (which "b") or the cap's ("d"). */
+      function dropcapFaceMetrics(family, which) {
+        const row = DROPCAP_METRICS[family];
+        if (row) return row[which];
+        return dropcapSfntMetrics(uploadedFontByFamily(family));
+      }
+      /** The faces composeBookCss sizes the drop cap from (its dropcapFaces): the text's face at 400, the cap's (the
+         heading face) at its weight; either null when it has no metrics to read. */
+      function dropcapFacesOf(t) {
+        return { body: dropcapFaceMetrics(bodyFaceOf(t.bodyFont), "b"), cap: dropcapFaceMetrics(t.headFont, "d") };
+      }
+      /* ==== /BEUK:dropcapheight ==== */
+
       /* ==== BEUK:finetune ==== — the Typography Studio's Fine-tune (V, 2026-12-02: more typographic control for
          designers, without making Beuk intimidating for a fresh writer): a closed disclosure under Chapter Header Style
          holding two controls of three named steps each, no numbers on screen.
@@ -33490,6 +33587,18 @@
       /* ==== /BEUK:finetune ==== */
 
       /* ==== BEUK:generated:bookcss — from src/book/css/bookCss.ts by `npm run engine`; never edit here ==== */
+      function dropcapSize(depth, lh, rtl, body, cap) {
+        const N = Number(depth), L = Number(lh);
+        if (!(N >= 1) || !(L > 0) || !body || !cap) return null;
+        const num = (x) => String(Math.round(x * 10000) / 10000);
+        const B1 = L / 2 + (body[0] - body[1]) / 2;            /* the first line's baseline, from the paragraph's top */
+        const F = ((N - 1) * L + body[2]) / cap[2];           /* the cap's size: its cap height spans line 1's capitals to line N's baseline */
+        const h = 2 * ((N - 1) * L + B1) - (cap[0] - cap[1]) * F; /* the float's line box: its baseline on line N's */
+        const foot = N * L - 0.05 - h;                         /* the float ends just inside line N */
+        const gap = 0.14 * 0.92 * N;                           /* the space after the cap, as it was */
+        return "font-size: " + num(F) + "em; line-height: " + num(h / F) + "; margin: 0 0 " + num(foot / F) + "em 0; padding: " +
+          (rtl ? "0 0 0 " + num(gap / F) + "em" : "0 " + num(gap / F) + "em 0 0") + ";";
+      }
       function composeBookCss(input) {
         const scope = input.scope;
         const t = input.theme;
@@ -33500,6 +33609,9 @@
         const boxSetVolumes = input.boxSetVolumes;
         const INSERT_CARD_LOOK = input.insertCardLook, MARGIN_INKS = input.marginInks, CHAPTER_TITLE_EM = input.chapterTitleEm;
         const poemLooks = input.poemLooks || { right: false, gaps: [], breakOk: false, bgs: [] };
+        /* BEUK:dropcapheight — the drop cap's size, from its faces' metrics (null: none to read, the size it had) */
+        const dropFaces = input.dropcapFaces;
+        const dropSize = dropFaces ? dropcapSize(t.dropDepth, leading, rtl, dropFaces.body, dropFaces.cap) : null;
         /* BEUK:tracking, review fix pass (2026-12-11) — whether a section's stored text holds a span the page sets, read as
            inlineMd reads it: a log's lines left out (M2: a log is as typed, holdRawContainers); a span after an even run of
            backslashes (I1: each two are one the writer typed, an odd one over is the escape); a line break inside one (C1:
@@ -33812,8 +33924,13 @@
              path took the float off and left a large inline letter on the first line, RAISED, not dropped (the bug V
              saw in Beuk's preview, and what a Blink reader of the EPUB would draw). WebKit 26.5 does the same with a
              span, which it never met for the same @supports reason. Kindle Previewer 4.0.5 and WebKit draw the float.
-             One rule now, the float, in every engine. */
-          S + ".dropcap { float: left; font-family: " + headFf + "; font-weight: 600; font-size: " + Math.round(t.dropDepth * 920) / 1000 + "em; line-height: 0.82; padding: 0.06em 0.14em 0 0; }",
+             One rule now, the float, in every engine.
+             BEUK:dropcapheight — sized to span the depth's lines (dropcapSize), and set from the line's start: floated right
+             in a right-to-left book (a paragraph there opening on a Latin letter takes one). A face with no metrics keeps the
+             size it had, mirrored the same way. */
+          dropSize
+            ? S + ".dropcap { float: " + (rtl ? "right" : "left") + "; font-family: " + headFf + "; font-weight: 600; " + dropSize + " }"
+            : S + ".dropcap { float: " + (rtl ? "right" : "left") + "; font-family: " + headFf + "; font-weight: 600; font-size: " + Math.round(t.dropDepth * 920) / 1000 + "em; line-height: 0.82; padding: " + (rtl ? "0.06em 0 0 0.14em" : "0.06em 0.14em 0 0") + "; }",
           S + ".leadin { font-variant: small-caps; -webkit-font-variant: small-caps; letter-spacing: 0.045em; font-weight: 600; }",
           /* A link wears the text's own ink, underlined; in print it is
              a plain span (printUnlink) and reads as the words alone. */
@@ -34016,6 +34133,7 @@
           marginColumn: scope ? marginColumnRules(root + ".lay-wide ", rtl) : [],
           headerRules: hd ? headerDesignRules(S, hd) : [],
           fineTuneRules: titleFineTuneRules(S, t, hd),
+          dropcapFaces: dropcapFacesOf(t), /* BEUK:dropcapheight */
           displayRules: displayFaceRules(S, t, hd, bodyFf),
           colourRules: bookColourRules(S, root, scope),
           poemLooks: poemCssUse(state.sections, state.boxSetVolumes) /* BEUK:poemmode */
@@ -36572,8 +36690,12 @@
       BACK.forEach((b) => { TYPE_TITLES[b.type] = b.label; });
       TYPE_TITLES.prologue = "Prologue"; TYPE_TITLES.epilogue = "Epilogue"; TYPE_TITLES.chapter = "Chapter";
       TYPE_TITLES.foreword = "Foreword"; TYPE_TITLES.preface = "Preface"; TYPE_TITLES.cta = "Call to Action"; TYPE_TITLES.appendix = "Appendix"; TYPE_TITLES.part = "Part";
+      /* BEUK:frontismatter — the frontispiece is a front-matter page a writer can add and choose (V, 2026-12-01). It is
+         not in FRONT (FRONT is also the pages a new book starts with); its name is the import's own ("Frontispiece"), and
+         it stands in the Section type menu where it stands in a book: after the half title, facing the title page. */
+      TYPE_TITLES.frontispiece = "Frontispiece";
       const RETYPE_GROUPS = [
-        { kind: "front", types: FRONT.map((f) => f.type).concat(["foreword", "preface"]) },
+        { kind: "front", types: FRONT.map((f) => f.type).flatMap((ty) => ty === "halftitle" ? [ty, "frontispiece"] : [ty]).concat(["foreword", "preface"]) },
         { kind: "body", types: ["prologue", "chapter", "epigraph", "epilogue", "part"] },
         { kind: "back", types: BACK.map((b) => b.type).concat(["appendix", "cta"]) }
       ];
@@ -36646,15 +36768,17 @@
          generated-page editor where its type is a generated page
          (AUTO_TYPES) and an ordinary text editor otherwise — never
          instruction prose. */
+      /* BEUK:frontismatter — the frontispiece's canonical place: after the half title, facing the title page (the
+         traditional order: half title, frontispiece, title page, copyright). */
       const MATTER_ORDER = {
-        front: { cover: 0, halftitle: 1, titlepage: 2, copyright: 3, dedication: 4, epigraph: 5, foreword: 6, preface: 7, toc: 8 },
+        front: { cover: 0, halftitle: 1, frontispiece: 2, titlepage: 3, copyright: 4, dedication: 5, epigraph: 6, foreword: 7, preface: 8, toc: 9 },
         back: { appendix: 0, acknowledgments: 1, aboutauthor: 2, alsoby: 3, cta: 4, colophon: 5 }
       };
       const MATTER_LIBRARY = [
-        { kind: "front", types: ["halftitle", "titlepage", "copyright", "dedication", "epigraph", "toc", "foreword", "preface"] },
+        { kind: "front", types: ["halftitle", "frontispiece", "titlepage", "copyright", "dedication", "epigraph", "toc", "foreword", "preface"] },
         { kind: "back", types: ["appendix", "acknowledgments", "aboutauthor", "alsoby", "cta", "colophon"] }
       ];
-      const SINGLETON_TYPES = ["halftitle", "titlepage", "copyright", "toc"];
+      const SINGLETON_TYPES = ["halftitle", "frontispiece", "titlepage", "copyright", "toc"]; /* a book has one frontispiece (the import makes at most one) */
       function insertMatter(type) {
         const grp = MATTER_LIBRARY.find((g) => g.types.includes(type));
         if (!grp) return null;
@@ -36682,6 +36806,10 @@
           pos = state.sections.findIndex((x) => x.kind === kind);
           if (pos < 0) pos = kind === "front" ? 0 : state.sections.length;
         } else pos += 1;
+        /* BEUK:frontismatter — "a contents page always closes its tier" held when a page stands after the contents (Beuk's
+           own sample sets its frontispiece there): a new page never lands after the contents, as retypeSection rules. */
+        const tocAt = state.sections.findIndex((x) => x.kind === kind && x.type === "toc");
+        if (type !== "toc" && tocAt >= 0 && pos > tocAt) pos = tocAt;
         state.sections.splice(pos, 0, sec);
         noteBookEdited();
         selectSection(sec.id);
@@ -58482,6 +58610,10 @@
         if (printPictureBookOn()) rules.push(S + ".chapter-opening.ch-untitled { display: none; }");
         if (printBigType()) {
           rules.push(root + " { font-size: " + printBaseFontPt() + "pt; line-height: " + bookLeading(printBigLead()) + "; text-align: " + (isRtlLang(bookLang()) ? "right" : "left") + "; hyphens: manual; -webkit-hyphens: manual; }");
+          /* BEUK:dropcapheight — the drop cap spans its lines at this leading too */
+          const dcFaces = dropcapFacesOf(state.theme);
+          const dcBig = dropcapSize(state.theme.dropDepth, bookLeading(printBigLead()), isRtlLang(bookLang()), dcFaces.body, dcFaces.cap);
+          if (dcBig) rules.push(S + ".dropcap { " + dcBig + " }");
           /* The title page is display type sized by the page, not by the
              body: at 18pt or 24pt its em-sized lines and the publisher's
              width-relative drop (34% of a landscape page's width) ran the
@@ -85177,7 +85309,7 @@
           dropCap: false, smallCaps: false, plateId: "chopimg1", plateAlt: "A plate", backdropId: "chopimg1", backdropStrength: "strong",
           scenes: [{ at: 0, imageId: "chopimg1", name: "Lamp", caption: "The lamp", alt: "A lamp" }] });
         const c3 = mkSection("body", "chapter", "Tide", { number: "3", content: "Charlie text." });
-        const ab = mkSection("back", "about", "About the Author", { content: "Lives by the sea." });
+        const ab = mkSection("back", "aboutauthor", "About the Author", { content: "Lives by the sea." });
         state.sections = state.sections.filter((s) => s.kind === "front").concat([fw, c1, c2, c3], [ab]);
         state.activeId = c2.id;
         renderSidebar(); syncEditor(); updateStats();
@@ -97423,6 +97555,11 @@
         "type.kerningOn": "चालू",
         "type.kerningOff": "बंद",
         "type.kerningHint": "AV और To जैसे अक्षर-युग्मों को पास लाता है। छपाई में यह हमेशा लागू होता है; कुछ ई-रीडर ‘बंद’ को अनदेखा करते हैं।",
+        "frontis.retypeTitle": "इस सेक्शन को मुख-चित्र बनाएँ?",
+        "frontis.hidden": "मुख-चित्र में सिर्फ़ उसकी तस्वीर दिखती है। इस सेक्शन का {n} शब्द आपकी किताब में रहेगा, लेकिन जब तक आप इसका प्रकार वापस नहीं बदलते, वह EPUB या प्रिंट में नहीं दिखेगा।",
+        "frontis.hiddenPlural": "मुख-चित्र में सिर्फ़ उसकी तस्वीर दिखती है। इस सेक्शन के {n} शब्द आपकी किताब में रहेंगे, लेकिन जब तक आप इसका प्रकार वापस नहीं बदलते, वे EPUB या प्रिंट में नहीं दिखेंगे।",
+        "frontis.retypeYes": "मुख-चित्र बनाएँ",
+        "frontis.cancel": "रद्द करें",
         "trim.customH": "आपका अपना साइज़",
         "trim.width": "चौड़ाई",
         "trim.height": "ऊँचाई",
@@ -101668,6 +101805,11 @@
         "type.kerningOn": "चालू",
         "type.kerningOff": "बंद",
         "type.kerningHint": "AV आणि To सारख्या अक्षर-जोड्या जवळ आणते. छपाईत हे नेहमी लागू होते; काही ई-रीडर ‘बंद’ दुर्लक्षित करतात.",
+        "frontis.retypeTitle": "हा विभाग मुखचित्र करायचा?",
+        "frontis.hidden": "मुखचित्रात फक्त त्याचे चित्र दिसते. या विभागातील {n} शब्द तुमच्या पुस्तकात राहील, पण तुम्ही त्याचा प्रकार परत बदलेपर्यंत तो EPUB किंवा प्रिंटमध्ये दिसणार नाही.",
+        "frontis.hiddenPlural": "मुखचित्रात फक्त त्याचे चित्र दिसते. या विभागातील {n} शब्द तुमच्या पुस्तकात राहतील, पण तुम्ही त्याचा प्रकार परत बदलेपर्यंत ते EPUB किंवा प्रिंटमध्ये दिसणार नाहीत.",
+        "frontis.retypeYes": "मुखचित्र करा",
+        "frontis.cancel": "रद्द करा",
         "trim.customH": "तुमचा स्वतःचा आकार",
         "trim.width": "रुंदी",
         "trim.height": "उंची",

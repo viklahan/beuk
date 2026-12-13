@@ -4,6 +4,26 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-12 — Fixed: a drop cap is as tall as you asked
+
+- **"2 / 3 / 4 lines tall" now means that many lines.** The drop cap drew about half its setting: one line at 2, a line and a half at 3, two lines at 4. Now its capital runs from the top of the first line's capitals to the baseline of the line you chose, and exactly that many lines sit beside it, in every theme's fonts. Measured in Chromium and WebKit for all fifteen themes at 2, 3 and 4 lines.
+- **Your own heading font is measured too.** A font you uploaded is sized from its own measurements. A font Beuk can't measure keeps the drop cap it had.
+- **Right to left:** in an Arabic or Hebrew book, a paragraph that opens on a Latin letter now has its drop cap on the right.
+- **Only the drop cap moves.** Every EPUB, print file and web page of every test book differs from before in the drop cap's one style rule and nowhere else. Kindle hasn't been checked yet; a Kindle file is ready to open in Kindle Previewer.
+
+## 2026-12-12 — Added: you can add a frontispiece, and choose it again
+
+A frontispiece, the picture page that faces the title page, could until now only come in with an import, and a
+section changed away from it could not be changed back. It is now in Add a page and in the Section type menu, right
+after the half title. Added, it lands where it stands in a printed book: after the half title, before the title page.
+A book has one, like its title page: adding a second takes you to the one you have. A page you add never lands after
+your contents page, even in a book whose frontispiece stands after its contents (as Beuk's sample book's does). A
+frontispiece shows only its first picture, in the EPUB and in print. So when you change a section that has words into
+a frontispiece, Beuk now asks first, saying how many words it will not show (Cancel is the default), and a
+frontispiece's editor says the same in a quiet line above the page. Your words stay in your book, untouched, and come
+back if you change the section's type back. The new interface words are English with unsigned drafts in the other 14
+languages.
+
 ## 2026-12-12 — New: dictate on this device, with an open speech model
 
 On a desktop or tablet, dictation can now listen on your own device instead of through your browser's speech service.
@@ -137,7 +157,7 @@ leaves the cursor in the page. The words read in their own direction in a right-
 Restoring one chapter from History brings back its suggestions too, as it now does its comments.
 
 Reject all's question is a new interface string, in all 15 languages; the 14 translations wait for V's sign-off
-(section 63).
+(section 64).
 
 ## 2026-12-11 — Fixed: a chapter restored from History keeps its comments
 
