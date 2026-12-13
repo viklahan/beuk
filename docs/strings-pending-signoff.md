@@ -30457,21 +30457,23 @@ them. `pics.dupName` (“{name} ({n})”) is the same in most languages by desig
 
 ### `pics.sub`
 
-- **en** (source, unapproved): Every picture in this book and where each one is used. Removing a picture takes it out of every place it is used; Undo puts it back.
-- **es** Español: `Todas las imágenes de este libro y dónde se usa cada una. Quitar una imagen la saca de todos los lugares donde se usa; se puede deshacer.`
-- **fr** Français: `Toutes les images de ce livre et l’endroit où chacune est utilisée. Retirer une image l’enlève de chaque endroit où elle est utilisée ; on peut l’annuler.`
-- **de** Deutsch: `Alle Bilder dieses Buchs und wo jedes verwendet wird. Wenn Sie ein Bild entfernen, verschwindet es überall, wo es verwendet wird; das lässt sich rückgängig machen.`
-- **it** Italiano: `Tutte le immagini di questo libro e dove viene usata ciascuna. Rimuovere un’immagine la toglie da ogni punto in cui è usata; si può annullare.`
-- **pt** Português: `Todas as imagens deste livro e onde cada uma é usada. Remover uma imagem retira-a de todos os sítios onde é usada; pode ser anulado.`
-- **nl** Nederlands: `Alle afbeeldingen in dit boek en waar elke afbeelding wordt gebruikt. Een afbeelding verwijderen haalt haar weg uit elke plek waar ze wordt gebruikt; dat kan ongedaan worden gemaakt.`
-- **pl** Polski: `Wszystkie obrazy w tej książce i miejsca, w których każdy jest użyty. Usunięcie obrazu zabiera go z każdego miejsca, w którym jest użyty; można to cofnąć.`
-- **ru** Русский: `Все изображения этой книги и где используется каждое из них. Удаление изображения убирает его из всех мест, где оно используется; это можно отменить.`
-- **tr** Türkçe: `Bu kitaptaki tüm görseller ve her birinin kullanıldığı yerler. Bir görseli kaldırmak onu kullanıldığı her yerden çıkarır; bu geri alınabilir.`
-- **ar** العربية: `كل صور هذا الكتاب ومكان استخدام كل منها. إزالة صورة تحذفها من كل مكان تُستخدم فيه، ويمكن التراجع عن ذلك.`
-- **hi** हिन्दी: `इस किताब की हर तस्वीर, और हर एक कहाँ इस्तेमाल हुई है। किसी तस्वीर को हटाने से वह हर उस जगह से हट जाती है जहाँ वह इस्तेमाल हुई है; इसे पूर्ववत किया जा सकता है।`
-- **mr** मराठी: `या पुस्तकातील प्रत्येक चित्र, आणि प्रत्येक कुठे वापरले आहे. एखादे चित्र हटवल्यास ते जिथे जिथे वापरले आहे तिथून काढले जाते; हे पूर्ववत करता येते.`
-- **ja** 日本語: `この本のすべての画像と、それぞれの使用箇所です。画像を削除すると、使われているすべての場所から取り除かれます。元に戻すこともできます。`
-- **zh-Hans** 简体中文: `本书中的所有图片，以及每张图片的使用位置。移除一张图片会将它从所有使用它的位置移除；可以撤销。`
+- **en** (source, unapproved): Every picture in this book and where each one is used. Removing a picture takes it out of every place it is used.
+- **es** Español: `Todas las imágenes de este libro y dónde se usa cada una. Quitar una imagen la saca de todos los lugares donde se usa.`
+- **fr** Français: `Toutes les images de ce livre et l’endroit où chacune est utilisée. Retirer une image l’enlève de chaque endroit où elle est utilisée.`
+- **de** Deutsch: `Alle Bilder dieses Buchs und wo jedes verwendet wird. Wenn Sie ein Bild entfernen, verschwindet es überall, wo es verwendet wird.`
+- **it** Italiano: `Tutte le immagini di questo libro e dove viene usata ciascuna. Rimuovere un’immagine la toglie da ogni punto in cui è usata.`
+- **pt** Português: `Todas as imagens deste livro e onde cada uma é usada. Remover uma imagem retira-a de todos os sítios onde é usada.`
+- **nl** Nederlands: `Alle afbeeldingen in dit boek en waar elke afbeelding wordt gebruikt. Een afbeelding verwijderen haalt haar weg uit elke plek waar ze wordt gebruikt.`
+- **pl** Polski: `Wszystkie obrazy w tej książce i miejsca, w których każdy jest użyty. Usunięcie obrazu zabiera go z każdego miejsca, w którym jest użyty.`
+- **ru** Русский: `Все изображения этой книги и где используется каждое из них. Удаление изображения убирает его из всех мест, где оно используется.`
+- **tr** Türkçe: `Bu kitaptaki tüm görseller ve her birinin kullanıldığı yerler. Bir görseli kaldırmak onu kullanıldığı her yerden çıkarır.`
+- **ar** العربية: `كل صور هذا الكتاب ومكان استخدام كل منها. إزالة صورة تحذفها من كل مكان تُستخدم فيه.`
+- **hi** हिन्दी: `इस किताब की हर तस्वीर, और हर एक कहाँ इस्तेमाल हुई है। किसी तस्वीर को हटाने से वह हर उस जगह से हट जाती है जहाँ वह इस्तेमाल हुई है।`
+- **mr** मराठी: `या पुस्तकातील प्रत्येक चित्र, आणि प्रत्येक कुठे वापरले आहे. एखादे चित्र हटवल्यास ते जिथे जिथे वापरले आहे तिथून काढले जाते.`
+- **ja** 日本語: `この本のすべての画像と、それぞれの使用箇所です。画像を削除すると、使われているすべての場所から取り除かれます。`
+- **zh-Hans** 简体中文: `本书中的所有图片，以及每张图片的使用位置。移除一张图片会将它从所有使用它的位置移除。`
+
+(Final review M11, 2026-12-13: the clause "Undo puts it back" was cut in every language — Undo is a 10-second toast that refuses after any other edit, so the sentence was not always true.)
 
 ### `pics.empty`
 

@@ -23,6 +23,11 @@ describe('the Pictures screen’s words', () => {
     expect(en['pics.manage']).toBe('Manage pictures');
     expect(en['pics.dupName']).toBe('{name} ({n})');
   });
+  it('the screen’s line says only what is always true: no promise of Undo in any language (final review M11: Undo is a 10-second toast that refuses after any other edit)', () => {
+    expect(en['pics.sub']).toBe('Every picture in this book and where each one is used. Removing a picture takes it out of every place it is used.');
+    const undo = /undo|deshacer|annuler|rückgängig|annullare|anulad|ongedaan|cofnąć|отменить|geri al|التراجع|पूर्ववत|元に戻|撤销/i;
+    for (const code of meta.order) expect(pack(code)['pics.sub'], code).not.toMatch(undo);
+  });
   it('every interface language has every key, as text of its own, with the English placeholders', () => {
     for (const k of KEYS) expect(typeof en[k] === 'string' && en[k] !== '', k).toBe(true);
     for (const code of meta.order) {
