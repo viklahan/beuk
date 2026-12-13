@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 65 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
+**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 66 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 65 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 66 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -25,6 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
+Last updated 2026-12-12 (section 66 added: My signatures, 80 keys, Gemini’s English (3 keys changed or new in the port) and 14 UNSIGNED drafts by Claude, the drop having carried none; numbered 66 because main’s 62 is dictation, 63 the frontispiece (#127), 64 Suggest mode (#237) and 65 the tour (#258); 66 joins the sections not approved).
 Last updated 2026-12-12 (section 65 added: the guided tour, 92 new keys from Gemini's drop with 14 UNSIGNED drafts; 45 of its English keys corrected from Gemini's for truth against main, their drafts redone, the list in the section; 65 joins the sections not approved; numbered 65 after main's 64, Suggest mode rebuilt, #237; it was 63, then 64, as #127 and #237 landed first).
 Last updated 2026-12-12 (section 64 added at merge: Suggest mode rebuilt, Reject all asks first, 1 key (`next.rev.rejectAllConfirm`), English and 14 UNSIGNED drafts by Claude; written as section 55 on the Suggest-mode branch (2026-12-11, where its second key, `next.rev.waiting`, was later removed with the rule it named), renumbered 62, then 63 (on-device dictation, #255, took 62), then 64 at merge: the frontispiece (#127) took 63; 64 joins the sections not approved).
 Last updated 2026-12-12 (section 63 added: a frontispiece shows only its picture, the retype asks and the editor says so, 5 keys, English and 14 UNSIGNED drafts by Claude, written 2026-12-01 as section 31 on PR #127 and renumbered 63 at its merge with main, whose sections 31 to 62 were taken meanwhile (62 is on-device dictation, #255); 63 joins the sections not approved).
@@ -28941,3 +28942,1455 @@ UNSIGNED drafts. The guided tour that replaces the quick tour in the studio: a w
 - **mr** मराठी: `वरच्या “सेव्ह झाले” पिलमधील “बॅकअप एक्सपोर्ट करा” संपूर्ण पुस्तक एका .beuk-backup.json फाइलमध्ये ठेवते.`
 - **ja** 日本語: `上部の「保存済み」表示にある「バックアップを書き出す」で、本全体をひとつの .beuk-backup.json ファイルに保存できます。`
 - **zh-Hans** 简体中文: `顶部“已保存”标签中的“导出备份”会把整本书保存为一个 .beuk-backup.json 文件。`
+
+## 66. My signatures: the Style tab’s My signatures, the Signature Font Studio, the toolbar’s Signature button and the title page’s signature (80 keys, 2026-12-12) — unapproved
+
+UNSIGNED drafts. The port of Gemini’s Signature Font feature (V, 2026-12-12). The English is Gemini’s, but for the three keys marked below.
+Gemini’s drop carried no translations: its 14 other languages were the English copied verbatim (79 of 79 keys in each). Every draft
+below was written in the port by a Claude localization agent; no native speaker has read them. Numbered 66 at the merge with main: main’s 62 is on-device dictation (#255), 63 the frontispiece (#127), 64 Suggest mode (#237) and 65 the guided tour (#258). The keys are in `src/i18n/strings/signatures.json`.
+
+### `sig.sectionH`
+
+- **en** (source, unapproved): Signature Fonts
+- **es** Español: `Fuentes de firma`
+- **fr** Français: `Polices de signature`
+- **de** Deutsch: `Unterschrift-Schriften`
+- **it** Italiano: `Font firma`
+- **pt** Português: `Fontes de assinatura`
+- **nl** Nederlands: `Handtekeninglettertypen`
+- **pl** Polski: `Czcionki podpisu`
+- **ru** Русский: `Шрифты-подписи`
+- **tr** Türkçe: `İmza yazı tipleri`
+- **ar** العربية: `خطوط التوقيع`
+- **hi** हिन्दी: `हस्ताक्षर फ़ॉन्ट`
+- **mr** मराठी: `स्वाक्षरी फॉन्ट`
+- **ja** 日本語: `署名フォント`
+- **zh-Hans** 简体中文: `签名字体`
+
+### `sig.sectionSubAccount`
+
+- **en** (source, unapproved): Turn a photo, scan, or hand-drawn signature into a crisp vector .ttf font kept in your account for every book.
+- **es** Español: `Convierte una foto, un escaneo o una firma hecha a mano en una fuente vectorial .ttf nítida que se guarda en tu cuenta para todos tus libros.`
+- **fr** Français: `Transformez une photo, un scan ou une signature manuscrite en une police vectorielle .ttf nette, conservée dans votre compte pour tous vos livres.`
+- **de** Deutsch: `Machen Sie aus einem Foto, einem Scan oder einer handgezeichneten Unterschrift eine gestochen scharfe Vektorschrift (.ttf), die in Ihrem Konto für jedes Buch bereitliegt.`
+- **it** Italiano: `Trasforma una foto, una scansione o una firma fatta a mano in un nitido font vettoriale .ttf, conservato nel tuo account per tutti i tuoi libri.`
+- **pt** Português: `Transforme uma fotografia, uma digitalização ou uma assinatura feita à mão numa fonte vetorial .ttf nítida, guardada na sua conta para todos os livros.`
+- **nl** Nederlands: `Maak van een foto, scan of handgetekende handtekening een scherp vectorlettertype (.ttf) dat in uw account bewaard blijft voor al uw boeken.`
+- **pl** Polski: `Zamień zdjęcie, skan lub odręczny podpis w wyraźną wektorową czcionkę .ttf przechowywaną na Twoim koncie dla wszystkich książek.`
+- **ru** Русский: `Превратите фото, скан или нарисованную от руки подпись в чёткий векторный шрифт .ttf, который хранится в вашем аккаунте для всех книг.`
+- **tr** Türkçe: `Bir fotoğrafı, taramayı veya elle çizilmiş bir imzayı, hesabınızda her kitap için saklanan net bir vektör .ttf yazı tipine dönüştürün.`
+- **ar** العربية: `حوّل صورة أو مسحًا ضوئيًا أو توقيعًا مرسومًا باليد إلى خط متجهي واضح بصيغة .ttf يُحفظ في حسابك لكل كتبك.`
+- **hi** हिन्दी: `किसी फ़ोटो, स्कैन या हाथ से बने हस्ताक्षर को एक साफ़ वेक्टर .ttf फ़ॉन्ट में बदलें, जो हर किताब के लिए आपके खाते में रखा रहता है।`
+- **mr** मराठी: `फोटो, स्कॅन किंवा हाताने काढलेली स्वाक्षरी एका स्पष्ट वेक्टर .ttf फॉन्टमध्ये बदला; तो प्रत्येक पुस्तकासाठी तुमच्या खात्यात जपून ठेवला जातो.`
+- **ja** 日本語: `写真、スキャン、手書きの署名を、くっきりしたベクターの .ttf フォントに変換します。フォントはアカウントに保存され、どの本でも使えます。`
+- **zh-Hans** 简体中文: `将照片、扫描件或手写签名转换为清晰的矢量 .ttf 字体，保存在你的账户中，供每本书使用。`
+
+### `sig.sectionSubLocal`
+
+- **en** (source, unapproved): Turn a photo, scan, or hand-drawn signature into a crisp vector .ttf font. Sign in to reuse your signatures across devices.
+- **es** Español: `Convierte una foto, un escaneo o una firma hecha a mano en una fuente vectorial .ttf nítida. Inicia sesión para reutilizar tus firmas en todos tus dispositivos.`
+- **fr** Français: `Transformez une photo, un scan ou une signature manuscrite en une police vectorielle .ttf nette. Connectez-vous pour réutiliser vos signatures sur tous vos appareils.`
+- **de** Deutsch: `Machen Sie aus einem Foto, einem Scan oder einer handgezeichneten Unterschrift eine gestochen scharfe Vektorschrift (.ttf). Melden Sie sich an, um Ihre Unterschriften auf allen Geräten zu verwenden.`
+- **it** Italiano: `Trasforma una foto, una scansione o una firma fatta a mano in un nitido font vettoriale .ttf. Accedi per riutilizzare le tue firme su tutti i dispositivi.`
+- **pt** Português: `Transforme uma fotografia, uma digitalização ou uma assinatura feita à mão numa fonte vetorial .ttf nítida. Inicie sessão para reutilizar as suas assinaturas em vários dispositivos.`
+- **nl** Nederlands: `Maak van een foto, scan of handgetekende handtekening een scherp vectorlettertype (.ttf). Log in om uw handtekeningen op al uw apparaten te gebruiken.`
+- **pl** Polski: `Zamień zdjęcie, skan lub odręczny podpis w wyraźną wektorową czcionkę .ttf. Zaloguj się, aby używać swoich podpisów na wszystkich urządzeniach.`
+- **ru** Русский: `Превратите фото, скан или нарисованную от руки подпись в чёткий векторный шрифт .ttf. Войдите, чтобы использовать свои подписи на всех устройствах.`
+- **tr** Türkçe: `Bir fotoğrafı, taramayı veya elle çizilmiş bir imzayı net bir vektör .ttf yazı tipine dönüştürün. İmzalarınızı tüm cihazlarda kullanmak için oturum açın.`
+- **ar** العربية: `حوّل صورة أو مسحًا ضوئيًا أو توقيعًا مرسومًا باليد إلى خط متجهي واضح بصيغة .ttf. سجّل الدخول لتستخدم توقيعاتك على أجهزتك كلها.`
+- **hi** हिन्दी: `किसी फ़ोटो, स्कैन या हाथ से बने हस्ताक्षर को एक साफ़ वेक्टर .ttf फ़ॉन्ट में बदलें। अपने हस्ताक्षर दूसरे डिवाइस पर भी इस्तेमाल करने के लिए साइन इन करें।`
+- **mr** मराठी: `फोटो, स्कॅन किंवा हाताने काढलेली स्वाक्षरी एका स्पष्ट वेक्टर .ttf फॉन्टमध्ये बदला. तुमच्या स्वाक्षऱ्या इतर डिव्हाइसवरही वापरण्यासाठी साइन इन करा.`
+- **ja** 日本語: `写真、スキャン、手書きの署名を、くっきりしたベクターの .ttf フォントに変換します。サインインすると、署名をほかの端末でも使えます。`
+- **zh-Hans** 简体中文: `将照片、扫描件或手写签名转换为清晰的矢量 .ttf 字体。登录后即可在多台设备上重复使用你的签名。`
+
+### `sig.createBtn`
+
+- **en** (source, unapproved): Create signature font
+- **es** Español: `Crear fuente de firma`
+- **fr** Français: `Créer une police de signature`
+- **de** Deutsch: `Unterschrift-Schrift erstellen`
+- **it** Italiano: `Crea font firma`
+- **pt** Português: `Criar fonte de assinatura`
+- **nl** Nederlands: `Handtekeninglettertype maken`
+- **pl** Polski: `Utwórz czcionkę podpisu`
+- **ru** Русский: `Создать шрифт-подпись`
+- **tr** Türkçe: `İmza yazı tipi oluştur`
+- **ar** العربية: `إنشاء خط توقيع`
+- **hi** हिन्दी: `हस्ताक्षर फ़ॉन्ट बनाएँ`
+- **mr** मराठी: `स्वाक्षरी फॉन्ट तयार करा`
+- **ja** 日本語: `署名フォントを作成`
+- **zh-Hans** 简体中文: `创建签名字体`
+
+### `sig.inThisBook`
+
+- **en** (source, unapproved): Installed in this book
+- **es** Español: `Instalada en este libro`
+- **fr** Français: `Installée dans ce livre`
+- **de** Deutsch: `In diesem Buch installiert`
+- **it** Italiano: `Installato in questo libro`
+- **pt** Português: `Instalada neste livro`
+- **nl** Nederlands: `Geïnstalleerd in dit boek`
+- **pl** Polski: `Zainstalowana w tej książce`
+- **ru** Русский: `Установлен в этой книге`
+- **tr** Türkçe: `Bu kitapta yüklü`
+- **ar** العربية: `مثبّت في هذا الكتاب`
+- **hi** हिन्दी: `इस किताब में इंस्टॉल है`
+- **mr** मराठी: `या पुस्तकात इन्स्टॉल केलेला`
+- **ja** 日本語: `この本にインストール済み`
+- **zh-Hans** 简体中文: `已安装到本书`
+
+### `sig.accountSaved`
+
+- **en** (source, unapproved): In your account library
+- **es** Español: `En la biblioteca de tu cuenta`
+- **fr** Français: `Dans la bibliothèque de votre compte`
+- **de** Deutsch: `In der Bibliothek Ihres Kontos`
+- **it** Italiano: `Nella libreria del tuo account`
+- **pt** Português: `Na biblioteca da sua conta`
+- **nl** Nederlands: `In de bibliotheek van uw account`
+- **pl** Polski: `W bibliotece Twojego konta`
+- **ru** Русский: `В библиотеке вашего аккаунта`
+- **tr** Türkçe: `Hesap kitaplığınızda`
+- **ar** العربية: `في مكتبة حسابك`
+- **hi** हिन्दी: `आपके खाते की लाइब्रेरी में`
+- **mr** मराठी: `तुमच्या खात्याच्या संग्रहात`
+- **ja** 日本語: `アカウントのライブラリに保存済み`
+- **zh-Hans** 简体中文: `在你的账户库中`
+
+### `sig.onTitlePage`
+
+- **en** (source, unapproved): On Title Page
+- **es** Español: `En la página de título`
+- **fr** Français: `Sur la page de titre`
+- **de** Deutsch: `Auf dem Titelblatt`
+- **it** Italiano: `Sul frontespizio`
+- **pt** Português: `Na página de título`
+- **nl** Nederlands: `Op de titelpagina`
+- **pl** Polski: `Na stronie tytułowej`
+- **ru** Русский: `На титульном листе`
+- **tr** Türkçe: `Başlık sayfasında`
+- **ar** العربية: `في صفحة العنوان`
+- **hi** हिन्दी: `शीर्षक पेज पर`
+- **mr** मराठी: `शीर्षक पानावर`
+- **ja** 日本語: `扉に配置中`
+- **zh-Hans** 简体中文: `在标题页上`
+
+### `sig.addToBook`
+
+- **en** (source, unapproved): Add to this book
+- **es** Español: `Añadir a este libro`
+- **fr** Français: `Ajouter à ce livre`
+- **de** Deutsch: `Zu diesem Buch hinzufügen`
+- **it** Italiano: `Aggiungi a questo libro`
+- **pt** Português: `Adicionar a este livro`
+- **nl** Nederlands: `Aan dit boek toevoegen`
+- **pl** Polski: `Dodaj do tej książki`
+- **ru** Русский: `Добавить в эту книгу`
+- **tr** Türkçe: `Bu kitaba ekle`
+- **ar** العربية: `إضافة إلى هذا الكتاب`
+- **hi** हिन्दी: `इस किताब में जोड़ें`
+- **mr** मराठी: `या पुस्तकात जोडा`
+- **ja** 日本語: `この本に追加`
+- **zh-Hans** 简体中文: `添加到本书`
+
+### `sig.useTitlePage`
+
+- **en** (source, unapproved): Use on Title Page
+- **es** Español: `Usar en la página de título`
+- **fr** Français: `Utiliser sur la page de titre`
+- **de** Deutsch: `Auf dem Titelblatt verwenden`
+- **it** Italiano: `Usa sul frontespizio`
+- **pt** Português: `Usar na página de título`
+- **nl** Nederlands: `Op de titelpagina gebruiken`
+- **pl** Polski: `Użyj na stronie tytułowej`
+- **ru** Русский: `Использовать на титульном листе`
+- **tr** Türkçe: `Başlık sayfasında kullan`
+- **ar** العربية: `استخدامه في صفحة العنوان`
+- **hi** हिन्दी: `शीर्षक पेज पर इस्तेमाल करें`
+- **mr** मराठी: `शीर्षक पानावर वापरा`
+- **ja** 日本語: `扉で使う`
+- **zh-Hans** 简体中文: `用于标题页`
+
+### `sig.tpActive`
+
+- **en** (source, unapproved): On Title Page
+- **es** Español: `En la página de título`
+- **fr** Français: `Sur la page de titre`
+- **de** Deutsch: `Auf dem Titelblatt`
+- **it** Italiano: `Sul frontespizio`
+- **pt** Português: `Na página de título`
+- **nl** Nederlands: `Op de titelpagina`
+- **pl** Polski: `Na stronie tytułowej`
+- **ru** Русский: `На титульном листе`
+- **tr** Türkçe: `Başlık sayfasında`
+- **ar** العربية: `في صفحة العنوان`
+- **hi** हिन्दी: `शीर्षक पेज पर`
+- **mr** मराठी: `शीर्षक पानावर`
+- **ja** 日本語: `扉に配置中`
+- **zh-Hans** 简体中文: `在标题页上`
+
+### `sig.downloadTtf`
+
+- **en** (source, unapproved): Download .ttf
+- **es** Español: `Descargar .ttf`
+- **fr** Français: `Télécharger le .ttf`
+- **de** Deutsch: `.ttf herunterladen`
+- **it** Italiano: `Scarica .ttf`
+- **pt** Português: `Descarregar .ttf`
+- **nl** Nederlands: `.ttf downloaden`
+- **pl** Polski: `Pobierz .ttf`
+- **ru** Русский: `Скачать .ttf`
+- **tr** Türkçe: `.ttf indir`
+- **ar** العربية: `تنزيل .ttf`
+- **hi** हिन्दी: `.ttf डाउनलोड करें`
+- **mr** मराठी: `.ttf डाउनलोड करा`
+- **ja** 日本語: `.ttf をダウンロード`
+- **zh-Hans** 简体中文: `下载 .ttf`
+
+### `sig.downloadShort`
+
+- **en** (source, unapproved): Download .{ext}
+- **es** Español: `Descargar .{ext}`
+- **fr** Français: `Télécharger le .{ext}`
+- **de** Deutsch: `.{ext} herunterladen`
+- **it** Italiano: `Scarica .{ext}`
+- **pt** Português: `Descarregar .{ext}`
+- **nl** Nederlands: `.{ext} downloaden`
+- **pl** Polski: `Pobierz .{ext}`
+- **ru** Русский: `Скачать .{ext}`
+- **tr** Türkçe: `.{ext} indir`
+- **ar** العربية: `تنزيل .{ext}`
+- **hi** हिन्दी: `.{ext} डाउनलोड करें`
+- **mr** मराठी: `.{ext} डाउनलोड करा`
+- **ja** 日本語: `.{ext} をダウンロード`
+- **zh-Hans** 简体中文: `下载 .{ext}`
+
+### `sig.retrace`
+
+- **en** (source, unapproved): Edit / retrace signature
+- **es** Español: `Editar / volver a trazar la firma`
+- **fr** Français: `Modifier / retracer la signature`
+- **de** Deutsch: `Unterschrift bearbeiten / neu nachzeichnen`
+- **it** Italiano: `Modifica / ricalca la firma`
+- **pt** Português: `Editar / voltar a traçar a assinatura`
+- **nl** Nederlands: `Handtekening bewerken / opnieuw overtrekken`
+- **pl** Polski: `Edytuj / obrysuj podpis ponownie`
+- **ru** Русский: `Изменить / обвести подпись заново`
+- **tr** Türkçe: `İmzayı düzenle / yeniden çiz`
+- **ar** العربية: `تعديل التوقيع / إعادة تتبّعه`
+- **hi** हिन्दी: `हस्ताक्षर बदलें / फिर से बनाएँ`
+- **mr** मराठी: `स्वाक्षरी संपादित करा / पुन्हा गिरवा`
+- **ja** 日本語: `署名を編集/なぞり直す`
+- **zh-Hans** 简体中文: `编辑/重新描摹签名`
+
+### `sig.installed`
+
+- **en** (source, unapproved): “{name}” added to this book’s fonts
+- **es** Español: `«{name}» añadida a las fuentes de este libro`
+- **fr** Français: `« {name} » ajoutée aux polices de ce livre`
+- **de** Deutsch: `„{name}“ zu den Schriften dieses Buchs hinzugefügt`
+- **it** Italiano: `«{name}» aggiunto ai font di questo libro`
+- **pt** Português: `«{name}» adicionada às fontes deste livro`
+- **nl** Nederlands: `‘{name}’ toegevoegd aan de lettertypen van dit boek`
+- **pl** Polski: `„{name}” dodano do czcionek tej książki`
+- **ru** Русский: `«{name}» добавлен в шрифты этой книги`
+- **tr** Türkçe: `“{name}” bu kitabın yazı tiplerine eklendi`
+- **ar** العربية: `أُضيف «{name}» إلى خطوط هذا الكتاب`
+- **hi** हिन्दी: `“{name}” इस किताब के फ़ॉन्ट में जोड़ा गया`
+- **mr** मराठी: `“{name}” या पुस्तकाच्या फॉन्टमध्ये जोडला`
+- **ja** 日本語: `「{name}」をこの本のフォントに追加しました`
+- **zh-Hans** 简体中文: `“{name}”已添加到本书的字体`
+
+### `sig.tpApplied`
+
+- **en** (source, unapproved): “{name}” placed on the Title Page
+- **es** Español: `«{name}» colocada en la página de título`
+- **fr** Français: `« {name} » placée sur la page de titre`
+- **de** Deutsch: `„{name}“ auf dem Titelblatt platziert`
+- **it** Italiano: `«{name}» inserito sul frontespizio`
+- **pt** Português: `«{name}» colocada na página de título`
+- **nl** Nederlands: `‘{name}’ op de titelpagina geplaatst`
+- **pl** Polski: `„{name}” umieszczono na stronie tytułowej`
+- **ru** Русский: `«{name}» размещён на титульном листе`
+- **tr** Türkçe: `“{name}” başlık sayfasına yerleştirildi`
+- **ar** العربية: `وُضع «{name}» في صفحة العنوان`
+- **hi** हिन्दी: `“{name}” शीर्षक पेज पर लगाया गया`
+- **mr** मराठी: `“{name}” शीर्षक पानावर ठेवला`
+- **ja** 日本語: `「{name}」を扉に配置しました`
+- **zh-Hans** 简体中文: `“{name}”已放在标题页上`
+
+### `sig.deleteTitle`
+
+- **en** (source, unapproved): Remove signature font?
+- **es** Español: `¿Quitar la fuente de firma?`
+- **fr** Français: `Retirer la police de signature ?`
+- **de** Deutsch: `Unterschrift-Schrift entfernen?`
+- **it** Italiano: `Rimuovere il font firma?`
+- **pt** Português: `Remover a fonte de assinatura?`
+- **nl** Nederlands: `Handtekeninglettertype verwijderen?`
+- **pl** Polski: `Usunąć czcionkę podpisu?`
+- **ru** Русский: `Удалить шрифт-подпись?`
+- **tr** Türkçe: `İmza yazı tipi kaldırılsın mı?`
+- **ar** العربية: `إزالة خط التوقيع؟`
+- **hi** हिन्दी: `हस्ताक्षर फ़ॉन्ट हटाएँ?`
+- **mr** मराठी: `स्वाक्षरी फॉन्ट काढायचा?`
+- **ja** 日本語: `署名フォントを削除しますか？`
+- **zh-Hans** 简体中文: `移除签名字体？`
+
+### `sig.deleteBody`
+
+- **en** (source, unapproved): Remove “{name}” from your signature library? Books that already use it keep their embedded font.
+- **es** Español: `¿Quitar «{name}» de tu biblioteca de firmas? Los libros que ya la usan conservan su fuente incrustada.`
+- **fr** Français: `Retirer « {name} » de votre bibliothèque de signatures ? Les livres qui l'utilisent déjà conservent leur police incorporée.`
+- **de** Deutsch: `„{name}“ aus Ihrer Unterschriften-Bibliothek entfernen? Bücher, die sie bereits verwenden, behalten ihre eingebettete Schrift.`
+- **it** Italiano: `Rimuovere «{name}» dalla tua libreria di firme? I libri che lo usano già mantengono il font incorporato.`
+- **pt** Português: `Remover «{name}» da sua biblioteca de assinaturas? Os livros que já a utilizam mantêm a fonte incorporada.`
+- **nl** Nederlands: `‘{name}’ uit uw handtekeningbibliotheek verwijderen? Boeken die het al gebruiken, houden hun ingesloten lettertype.`
+- **pl** Polski: `Usunąć „{name}” z biblioteki podpisów? Książki, które już jej używają, zachowają osadzoną czcionkę.`
+- **ru** Русский: `Удалить «{name}» из библиотеки подписей? Книги, которые уже его используют, сохранят встроенный шрифт.`
+- **tr** Türkçe: `“{name}” imza kitaplığınızdan kaldırılsın mı? Onu zaten kullanan kitaplar gömülü yazı tiplerini korur.`
+- **ar** العربية: `هل تريد إزالة «{name}» من مكتبة توقيعاتك؟ الكتب التي تستخدمه بالفعل تحتفظ بخطها المضمّن.`
+- **hi** हिन्दी: `“{name}” को अपनी हस्ताक्षर लाइब्रेरी से हटाएँ? जो किताबें इसे पहले से इस्तेमाल कर रही हैं, उनमें एम्बेड किया फ़ॉन्ट बना रहेगा।`
+- **mr** मराठी: `“{name}” तुमच्या स्वाक्षरी संग्रहातून काढायचा? जी पुस्तके तो आधीच वापरतात, त्यांच्यातील एम्बेड केलेला फॉन्ट तसाच राहील.`
+- **ja** 日本語: `「{name}」を署名ライブラリから削除しますか？すでに使っている本では、埋め込まれたフォントがそのまま残ります。`
+- **zh-Hans** 简体中文: `要从签名库中移除“{name}”吗？已使用它的书会保留其嵌入的字体。`
+
+### `sig.deleteYes`
+
+- **en** (source, unapproved): Remove signature
+- **es** Español: `Quitar firma`
+- **fr** Français: `Retirer la signature`
+- **de** Deutsch: `Unterschrift entfernen`
+- **it** Italiano: `Rimuovi firma`
+- **pt** Português: `Remover assinatura`
+- **nl** Nederlands: `Handtekening verwijderen`
+- **pl** Polski: `Usuń podpis`
+- **ru** Русский: `Удалить подпись`
+- **tr** Türkçe: `İmzayı kaldır`
+- **ar** العربية: `إزالة التوقيع`
+- **hi** हिन्दी: `हस्ताक्षर हटाएँ`
+- **mr** मराठी: `स्वाक्षरी काढा`
+- **ja** 日本語: `署名を削除`
+- **zh-Hans** 简体中文: `移除签名`
+
+### `sig.deleted`
+
+- **en** (source, unapproved): “{name}” removed from your signature library
+- **es** Español: `«{name}» se quitó de tu biblioteca de firmas`
+- **fr** Français: `« {name} » retirée de votre bibliothèque de signatures`
+- **de** Deutsch: `„{name}“ aus Ihrer Unterschriften-Bibliothek entfernt`
+- **it** Italiano: `«{name}» rimosso dalla tua libreria di firme`
+- **pt** Português: `«{name}» removida da sua biblioteca de assinaturas`
+- **nl** Nederlands: `‘{name}’ verwijderd uit uw handtekeningbibliotheek`
+- **pl** Polski: `„{name}” usunięto z biblioteki podpisów`
+- **ru** Русский: `«{name}» удалён из библиотеки подписей`
+- **tr** Türkçe: `“{name}” imza kitaplığınızdan kaldırıldı`
+- **ar** العربية: `أُزيل «{name}» من مكتبة توقيعاتك`
+- **hi** हिन्दी: `“{name}” आपकी हस्ताक्षर लाइब्रेरी से हटाया गया`
+- **mr** मराठी: `“{name}” तुमच्या स्वाक्षरी संग्रहातून काढला`
+- **ja** 日本語: `「{name}」を署名ライブラリから削除しました`
+- **zh-Hans** 简体中文: `已从签名库中移除“{name}”`
+
+### `sig.tpLabel`
+
+- **en** (source, unapproved): Title Page author signature
+- **es** Español: `Firma del autor en la página de título`
+- **fr** Français: `Signature de l'auteur sur la page de titre`
+- **de** Deutsch: `Unterschrift des Autors auf dem Titelblatt`
+- **it** Italiano: `Firma dell'autore sul frontespizio`
+- **pt** Português: `Assinatura do autor na página de título`
+- **nl** Nederlands: `Handtekening van de auteur op de titelpagina`
+- **pl** Polski: `Podpis autora na stronie tytułowej`
+- **ru** Русский: `Подпись автора на титульном листе`
+- **tr** Türkçe: `Başlık sayfasında yazar imzası`
+- **ar** العربية: `توقيع المؤلف في صفحة العنوان`
+- **hi** हिन्दी: `शीर्षक पेज पर लेखक के हस्ताक्षर`
+- **mr** मराठी: `शीर्षक पानावरील लेखकाची स्वाक्षरी`
+- **ja** 日本語: `扉の著者署名`
+- **zh-Hans** 简体中文: `标题页作者签名`
+
+### `sig.tpNone`
+
+- **en** (source, unapproved): None — plain author name
+- **es** Español: `Ninguna — solo el nombre del autor`
+- **fr** Français: `Aucune — nom de l'auteur seul`
+- **de** Deutsch: `Keine — nur der Autorenname`
+- **it** Italiano: `Nessuna — solo il nome dell'autore`
+- **pt** Português: `Nenhuma — apenas o nome do autor`
+- **nl** Nederlands: `Geen — alleen de auteursnaam`
+- **pl** Polski: `Brak — samo nazwisko autora`
+- **ru** Русский: `Нет — только имя автора`
+- **tr** Türkçe: `Yok — yalnızca yazar adı`
+- **ar** العربية: `بلا توقيع — اسم المؤلف فقط`
+- **hi** हिन्दी: `कोई नहीं — सिर्फ़ लेखक का नाम`
+- **mr** मराठी: `काहीही नाही — फक्त लेखकाचे नाव`
+- **ja** 日本語: `なし — 著者名のみ`
+- **zh-Hans** 简体中文: `无——仅显示作者姓名`
+
+### `sig.tpPlacement`
+
+- **en** (source, unapproved): Placement
+- **es** Español: `Ubicación`
+- **fr** Français: `Emplacement`
+- **de** Deutsch: `Platzierung`
+- **it** Italiano: `Posizione`
+- **pt** Português: `Posição`
+- **nl** Nederlands: `Plaatsing`
+- **pl** Polski: `Położenie`
+- **ru** Русский: `Размещение`
+- **tr** Türkçe: `Konum`
+- **ar** العربية: `الموضع`
+- **hi** हिन्दी: `जगह`
+- **mr** मराठी: `जागा`
+- **ja** 日本語: `配置`
+- **zh-Hans** 简体中文: `位置`
+
+### `sig.tpBelow`
+
+- **en** (source, unapproved): Below author name
+- **es** Español: `Debajo del nombre del autor`
+- **fr** Français: `Sous le nom de l'auteur`
+- **de** Deutsch: `Unter dem Autorennamen`
+- **it** Italiano: `Sotto il nome dell'autore`
+- **pt** Português: `Abaixo do nome do autor`
+- **nl** Nederlands: `Onder de auteursnaam`
+- **pl** Polski: `Pod nazwiskiem autora`
+- **ru** Русский: `Под именем автора`
+- **tr** Türkçe: `Yazar adının altında`
+- **ar** العربية: `أسفل اسم المؤلف`
+- **hi** हिन्दी: `लेखक के नाम के नीचे`
+- **mr** मराठी: `लेखकाच्या नावाच्या खाली`
+- **ja** 日本語: `著者名の下`
+- **zh-Hans** 简体中文: `作者姓名下方`
+
+### `sig.tpAbove`
+
+- **en** (source, unapproved): Above author name
+- **es** Español: `Encima del nombre del autor`
+- **fr** Français: `Au-dessus du nom de l'auteur`
+- **de** Deutsch: `Über dem Autorennamen`
+- **it** Italiano: `Sopra il nome dell'autore`
+- **pt** Português: `Acima do nome do autor`
+- **nl** Nederlands: `Boven de auteursnaam`
+- **pl** Polski: `Nad nazwiskiem autora`
+- **ru** Русский: `Над именем автора`
+- **tr** Türkçe: `Yazar adının üstünde`
+- **ar** العربية: `أعلى اسم المؤلف`
+- **hi** हिन्दी: `लेखक के नाम के ऊपर`
+- **mr** मराठी: `लेखकाच्या नावाच्या वर`
+- **ja** 日本語: `著者名の上`
+- **zh-Hans** 简体中文: `作者姓名上方`
+
+### `sig.tpReplace`
+
+Changed from the drop's English (“Replace author line (keeps accessible text)”): it says where the name stays.
+
+- **en** (source, unapproved): In place of the author’s name (the name stays in the book’s details)
+- **es** Español: `En lugar del nombre del autor (el nombre se conserva en los datos del libro)`
+- **fr** Français: `À la place du nom de l'auteur (le nom reste dans les informations du livre)`
+- **de** Deutsch: `Anstelle des Autorennamens (der Name bleibt in den Buchangaben erhalten)`
+- **it** Italiano: `Al posto del nome dell'autore (il nome resta nei dati del libro)`
+- **pt** Português: `Em vez do nome do autor (o nome mantém-se nos dados do livro)`
+- **nl** Nederlands: `In plaats van de auteursnaam (de naam blijft in de boekgegevens staan)`
+- **pl** Polski: `Zamiast nazwiska autora (nazwisko pozostaje w danych książki)`
+- **ru** Русский: `Вместо имени автора (имя остаётся в данных книги)`
+- **tr** Türkçe: `Yazar adının yerine (ad, kitabın bilgilerinde kalır)`
+- **ar** العربية: `بدلًا من اسم المؤلف (يبقى الاسم في بيانات الكتاب)`
+- **hi** हिन्दी: `लेखक के नाम की जगह (नाम किताब के ब्योरे में बना रहता है)`
+- **mr** मराठी: `लेखकाच्या नावाऐवजी (नाव पुस्तकाच्या तपशिलात राहते)`
+- **ja** 日本語: `著者名の代わりに（名前は本の詳細情報に残ります）`
+- **zh-Hans** 简体中文: `替代作者姓名（姓名仍保留在本书信息中）`
+
+### `sig.sizeLabel`
+
+- **en** (source, unapproved): Size
+- **es** Español: `Tamaño`
+- **fr** Français: `Taille`
+- **de** Deutsch: `Größe`
+- **it** Italiano: `Dimensione`
+- **pt** Português: `Tamanho`
+- **nl** Nederlands: `Grootte`
+- **pl** Polski: `Rozmiar`
+- **ru** Русский: `Размер`
+- **tr** Türkçe: `Boyut`
+- **ar** العربية: `الحجم`
+- **hi** हिन्दी: `साइज़`
+- **mr** मराठी: `आकार`
+- **ja** 日本語: `サイズ`
+- **zh-Hans** 简体中文: `大小`
+
+### `sig.sizeSm`
+
+- **en** (source, unapproved): Small
+- **es** Español: `Pequeño`
+- **fr** Français: `Petite`
+- **de** Deutsch: `Klein`
+- **it** Italiano: `Piccola`
+- **pt** Português: `Pequeno`
+- **nl** Nederlands: `Klein`
+- **pl** Polski: `Mały`
+- **ru** Русский: `Маленький`
+- **tr** Türkçe: `Küçük`
+- **ar** العربية: `صغير`
+- **hi** हिन्दी: `छोटा`
+- **mr** मराठी: `लहान`
+- **ja** 日本語: `小`
+- **zh-Hans** 简体中文: `小`
+
+### `sig.sizeMd`
+
+- **en** (source, unapproved): Medium
+- **es** Español: `Mediano`
+- **fr** Français: `Moyenne`
+- **de** Deutsch: `Mittel`
+- **it** Italiano: `Media`
+- **pt** Português: `Médio`
+- **nl** Nederlands: `Middel`
+- **pl** Polski: `Średni`
+- **ru** Русский: `Средний`
+- **tr** Türkçe: `Orta`
+- **ar** العربية: `متوسط`
+- **hi** हिन्दी: `मध्यम`
+- **mr** मराठी: `मध्यम`
+- **ja** 日本語: `中`
+- **zh-Hans** 简体中文: `中`
+
+### `sig.sizeLg`
+
+- **en** (source, unapproved): Large
+- **es** Español: `Grande`
+- **fr** Français: `Grande`
+- **de** Deutsch: `Groß`
+- **it** Italiano: `Grande`
+- **pt** Português: `Grande`
+- **nl** Nederlands: `Groot`
+- **pl** Polski: `Duży`
+- **ru** Русский: `Большой`
+- **tr** Türkçe: `Büyük`
+- **ar** العربية: `كبير`
+- **hi** हिन्दी: `बड़ा`
+- **mr** मराठी: `मोठा`
+- **ja** 日本語: `大`
+- **zh-Hans** 简体中文: `大`
+
+### `sig.studioTitle`
+
+- **en** (source, unapproved): Signature Font Studio
+- **es** Español: `Estudio de fuentes de firma`
+- **fr** Français: `Atelier de polices de signature`
+- **de** Deutsch: `Studio für Unterschrift-Schriften`
+- **it** Italiano: `Studio font firma`
+- **pt** Português: `Estúdio de fontes de assinatura`
+- **nl** Nederlands: `Studio voor handtekeninglettertypen`
+- **pl** Polski: `Studio czcionek podpisu`
+- **ru** Русский: `Студия шрифтов-подписей`
+- **tr** Türkçe: `İmza Yazı Tipi Stüdyosu`
+- **ar** العربية: `استوديو خطوط التوقيع`
+- **hi** हिन्दी: `हस्ताक्षर फ़ॉन्ट स्टूडियो`
+- **mr** मराठी: `स्वाक्षरी फॉन्ट स्टुडिओ`
+- **ja** 日本語: `署名フォントスタジオ`
+- **zh-Hans** 简体中文: `签名字体工作室`
+
+### `sig.close`
+
+- **en** (source, unapproved): Close
+- **es** Español: `Cerrar`
+- **fr** Français: `Fermer`
+- **de** Deutsch: `Schließen`
+- **it** Italiano: `Chiudi`
+- **pt** Português: `Fechar`
+- **nl** Nederlands: `Sluiten`
+- **pl** Polski: `Zamknij`
+- **ru** Русский: `Закрыть`
+- **tr** Türkçe: `Kapat`
+- **ar** العربية: `إغلاق`
+- **hi** हिन्दी: `बंद करें`
+- **mr** मराठी: `बंद करा`
+- **ja** 日本語: `閉じる`
+- **zh-Hans** 简体中文: `关闭`
+
+### `sig.cancel`
+
+- **en** (source, unapproved): Cancel
+- **es** Español: `Cancelar`
+- **fr** Français: `Annuler`
+- **de** Deutsch: `Abbrechen`
+- **it** Italiano: `Annulla`
+- **pt** Português: `Cancelar`
+- **nl** Nederlands: `Annuleren`
+- **pl** Polski: `Anuluj`
+- **ru** Русский: `Отмена`
+- **tr** Türkçe: `İptal`
+- **ar** العربية: `إلغاء`
+- **hi** हिन्दी: `रद्द करें`
+- **mr** मराठी: `रद्द करा`
+- **ja** 日本語: `キャンセル`
+- **zh-Hans** 简体中文: `取消`
+
+### `sig.nameLabel`
+
+- **en** (source, unapproved): Signature font name
+- **es** Español: `Nombre de la fuente de firma`
+- **fr** Français: `Nom de la police de signature`
+- **de** Deutsch: `Name der Unterschrift-Schrift`
+- **it** Italiano: `Nome del font firma`
+- **pt** Português: `Nome da fonte de assinatura`
+- **nl** Nederlands: `Naam van het handtekeninglettertype`
+- **pl** Polski: `Nazwa czcionki podpisu`
+- **ru** Русский: `Название шрифта-подписи`
+- **tr** Türkçe: `İmza yazı tipi adı`
+- **ar** العربية: `اسم خط التوقيع`
+- **hi** हिन्दी: `हस्ताक्षर फ़ॉन्ट का नाम`
+- **mr** मराठी: `स्वाक्षरी फॉन्टचे नाव`
+- **ja** 日本語: `署名フォント名`
+- **zh-Hans** 简体中文: `签名字体名称`
+
+### `sig.namePh`
+
+- **en** (source, unapproved): e.g. Jane Austen Signature
+- **es** Español: `p. ej., Firma de Jane Austen`
+- **fr** Français: `ex. : Signature Jane Austen`
+- **de** Deutsch: `z. B. Unterschrift Jane Austen`
+- **it** Italiano: `es. Firma Jane Austen`
+- **pt** Português: `p. ex. Assinatura de Jane Austen`
+- **nl** Nederlands: `bijv. Handtekening Jane Austen`
+- **pl** Polski: `np. Podpis Jane Austen`
+- **ru** Русский: `например, Подпись Jane Austen`
+- **tr** Türkçe: `ör. Jane Austen İmzası`
+- **ar** العربية: `مثال: توقيع Jane Austen`
+- **hi** हिन्दी: `जैसे Jane Austen हस्ताक्षर`
+- **mr** मराठी: `उदा. Jane Austen स्वाक्षरी`
+- **ja** 日本語: `例：Jane Austen の署名`
+- **zh-Hans** 简体中文: `例如：Jane Austen 签名`
+
+### `sig.inputMode`
+
+- **en** (source, unapproved): Signature input mode
+- **es** Español: `Modo de entrada de la firma`
+- **fr** Français: `Mode de saisie de la signature`
+- **de** Deutsch: `Eingabeart der Unterschrift`
+- **it** Italiano: `Modalità di inserimento della firma`
+- **pt** Português: `Modo de introdução da assinatura`
+- **nl** Nederlands: `Invoermodus voor de handtekening`
+- **pl** Polski: `Sposób wprowadzania podpisu`
+- **ru** Русский: `Способ ввода подписи`
+- **tr** Türkçe: `İmza giriş modu`
+- **ar** العربية: `طريقة إدخال التوقيع`
+- **hi** हिन्दी: `हस्ताक्षर देने का तरीका`
+- **mr** मराठी: `स्वाक्षरी देण्याची पद्धत`
+- **ja** 日本語: `署名の入力方法`
+- **zh-Hans** 简体中文: `签名输入方式`
+
+### `sig.modeDraw`
+
+- **en** (source, unapproved): Draw
+- **es** Español: `Dibujar`
+- **fr** Français: `Dessiner`
+- **de** Deutsch: `Zeichnen`
+- **it** Italiano: `Disegna`
+- **pt** Português: `Desenhar`
+- **nl** Nederlands: `Tekenen`
+- **pl** Polski: `Rysuj`
+- **ru** Русский: `Нарисовать`
+- **tr** Türkçe: `Çiz`
+- **ar** العربية: `رسم`
+- **hi** हिन्दी: `हाथ से बनाएँ`
+- **mr** मराठी: `रेखाटा`
+- **ja** 日本語: `手書き`
+- **zh-Hans** 简体中文: `手绘`
+
+### `sig.modeUpload`
+
+- **en** (source, unapproved): Upload photo / scan
+- **es** Español: `Subir foto / escaneo`
+- **fr** Français: `Importer une photo / un scan`
+- **de** Deutsch: `Foto / Scan hochladen`
+- **it** Italiano: `Carica foto / scansione`
+- **pt** Português: `Carregar fotografia / digitalização`
+- **nl** Nederlands: `Foto / scan uploaden`
+- **pl** Polski: `Prześlij zdjęcie / skan`
+- **ru** Русский: `Загрузить фото / скан`
+- **tr** Türkçe: `Fotoğraf / tarama yükle`
+- **ar** العربية: `رفع صورة / مسح ضوئي`
+- **hi** हिन्दी: `फ़ोटो / स्कैन अपलोड करें`
+- **mr** मराठी: `फोटो / स्कॅन अपलोड करा`
+- **ja** 日本語: `写真/スキャンをアップロード`
+- **zh-Hans** 简体中文: `上传照片/扫描件`
+
+### `sig.undo`
+
+- **en** (source, unapproved): Undo
+- **es** Español: `Deshacer`
+- **fr** Français: `Annuler`
+- **de** Deutsch: `Rückgängig`
+- **it** Italiano: `Annulla`
+- **pt** Português: `Desfazer`
+- **nl** Nederlands: `Ongedaan maken`
+- **pl** Polski: `Cofnij`
+- **ru** Русский: `Отменить`
+- **tr** Türkçe: `Geri al`
+- **ar** العربية: `تراجع`
+- **hi** हिन्दी: `पहले जैसा करें`
+- **mr** मराठी: `पूर्ववत करा`
+- **ja** 日本語: `元に戻す`
+- **zh-Hans** 简体中文: `撤销`
+
+### `sig.clear`
+
+- **en** (source, unapproved): Clear
+- **es** Español: `Borrar`
+- **fr** Français: `Effacer`
+- **de** Deutsch: `Leeren`
+- **it** Italiano: `Cancella`
+- **pt** Português: `Limpar`
+- **nl** Nederlands: `Wissen`
+- **pl** Polski: `Wyczyść`
+- **ru** Русский: `Очистить`
+- **tr** Türkçe: `Temizle`
+- **ar** العربية: `مسح`
+- **hi** हिन्दी: `खाली करें`
+- **mr** मराठी: `रिकामे करा`
+- **ja** 日本語: `クリア`
+- **zh-Hans** 简体中文: `清除`
+
+### `sig.drawHint`
+
+- **en** (source, unapproved): Sign smoothly on the baseline with mouse, trackpad, touch, or stylus
+- **es** Español: `Firma con trazo suave sobre la línea base con el ratón, el trackpad, el dedo o un lápiz óptico`
+- **fr** Français: `Signez d'un geste fluide sur la ligne de base, à la souris, au pavé tactile, au doigt ou au stylet`
+- **de** Deutsch: `Unterschreiben Sie flüssig auf der Grundlinie – mit Maus, Trackpad, Finger oder Stift`
+- **it** Italiano: `Firma con un tratto fluido sulla linea di base con mouse, trackpad, dito o pennino`
+- **pt** Português: `Assine com um traço suave sobre a linha de base com o rato, o trackpad, o dedo ou uma caneta digital`
+- **nl** Nederlands: `Onderteken vloeiend op de basislijn met muis, trackpad, vinger of stylus`
+- **pl** Polski: `Podpisz się płynnie na linii bazowej myszą, gładzikiem, palcem lub rysikiem`
+- **ru** Русский: `Распишитесь плавно по базовой линии мышью, тачпадом, пальцем или стилусом`
+- **tr** Türkçe: `Fare, dokunmatik yüzey, parmak veya kalemle taban çizgisi üzerinde akıcı biçimde imzalayın`
+- **ar** العربية: `وقّع بسلاسة على خط الأساس باستخدام الفأرة أو لوحة اللمس أو الإصبع أو القلم`
+- **hi** हिन्दी: `माउस, ट्रैकपैड, उँगली या स्टाइलस से बेसलाइन पर आराम से हस्ताक्षर करें`
+- **mr** मराठी: `माउस, ट्रॅकपॅड, बोट किंवा स्टायलसने बेसलाइनवर सहजपणे स्वाक्षरी करा`
+- **ja** 日本語: `マウス、トラックパッド、指、スタイラスで、ベースラインに沿ってなめらかに署名してください`
+- **zh-Hans** 简体中文: `使用鼠标、触控板、手指或触控笔沿基线流畅地签名`
+
+### `sig.penWeight`
+
+- **en** (source, unapproved): Pen weight
+- **es** Español: `Grosor del trazo`
+- **fr** Français: `Épaisseur du trait`
+- **de** Deutsch: `Strichstärke`
+- **it** Italiano: `Spessore del tratto`
+- **pt** Português: `Espessura do traço`
+- **nl** Nederlands: `Pendikte`
+- **pl** Polski: `Grubość pióra`
+- **ru** Русский: `Толщина пера`
+- **tr** Türkçe: `Kalem kalınlığı`
+- **ar** العربية: `سُمك القلم`
+- **hi** हिन्दी: `पेन की मोटाई`
+- **mr** मराठी: `पेनची जाडी`
+- **ja** 日本語: `ペンの太さ`
+- **zh-Hans** 简体中文: `笔画粗细`
+
+### `sig.smoothness`
+
+- **en** (source, unapproved): Curve smoothness
+- **es** Español: `Suavizado de curvas`
+- **fr** Français: `Lissage des courbes`
+- **de** Deutsch: `Kurvenglättung`
+- **it** Italiano: `Morbidezza delle curve`
+- **pt** Português: `Suavidade das curvas`
+- **nl** Nederlands: `Gladheid van de curven`
+- **pl** Polski: `Wygładzanie krzywych`
+- **ru** Русский: `Сглаживание кривых`
+- **tr** Türkçe: `Eğri yumuşaklığı`
+- **ar** العربية: `نعومة المنحنيات`
+- **hi** हिन्दी: `घुमाव की चिकनाई`
+- **mr** मराठी: `वक्रांचा गुळगुळीतपणा`
+- **ja** 日本語: `曲線のなめらかさ`
+- **zh-Hans** 简体中文: `曲线平滑度`
+
+### `sig.uploadedAlt`
+
+- **en** (source, unapproved): Uploaded signature source
+- **es** Español: `Imagen original de la firma subida`
+- **fr** Français: `Image source de la signature importée`
+- **de** Deutsch: `Hochgeladene Vorlage der Unterschrift`
+- **it** Italiano: `Immagine originale della firma caricata`
+- **pt** Português: `Imagem original da assinatura carregada`
+- **nl** Nederlands: `Geüploade bron van de handtekening`
+- **pl** Polski: `Przesłany obraz źródłowy podpisu`
+- **ru** Русский: `Загруженный исходник подписи`
+- **tr** Türkçe: `Yüklenen imza kaynağı`
+- **ar** العربية: `مصدر التوقيع المرفوع`
+- **hi** हिन्दी: `अपलोड किए गए हस्ताक्षर की मूल तस्वीर`
+- **mr** मराठी: `अपलोड केलेल्या स्वाक्षरीचे मूळ चित्र`
+- **ja** 日本語: `アップロードした署名の元画像`
+- **zh-Hans** 简体中文: `上传的签名原图`
+
+### `sig.replacePhoto`
+
+- **en** (source, unapproved): Click or drop another image to replace
+- **es** Español: `Haz clic o suelta otra imagen para reemplazarla`
+- **fr** Français: `Cliquez ou déposez une autre image pour la remplacer`
+- **de** Deutsch: `Klicken oder ein anderes Bild hier ablegen, um es zu ersetzen`
+- **it** Italiano: `Fai clic o trascina un'altra immagine per sostituirla`
+- **pt** Português: `Clique ou largue outra imagem para a substituir`
+- **nl** Nederlands: `Klik of sleep een andere afbeelding hierheen om te vervangen`
+- **pl** Polski: `Kliknij lub upuść inny obraz, aby go zastąpić`
+- **ru** Русский: `Нажмите или перетащите другое изображение, чтобы заменить`
+- **tr** Türkçe: `Değiştirmek için tıklayın veya başka bir görsel bırakın`
+- **ar** العربية: `انقر أو أفلت صورة أخرى لاستبدالها`
+- **hi** हिन्दी: `बदलने के लिए क्लिक करें या दूसरी तस्वीर यहाँ छोड़ें`
+- **mr** मराठी: `बदलण्यासाठी क्लिक करा किंवा दुसरे चित्र इथे सोडा`
+- **ja** 日本語: `クリックするか別の画像をドロップして置き換え`
+- **zh-Hans** 简体中文: `点击或拖入另一张图片以替换`
+
+### `sig.uploadPrompt`
+
+- **en** (source, unapproved): Drop a signature photo, scan, or SVG here
+- **es** Español: `Suelta aquí una foto, un escaneo o un SVG de la firma`
+- **fr** Français: `Déposez ici une photo, un scan ou un SVG de signature`
+- **de** Deutsch: `Foto, Scan oder SVG der Unterschrift hier ablegen`
+- **it** Italiano: `Trascina qui una foto, una scansione o un SVG della firma`
+- **pt** Português: `Largue aqui uma fotografia, uma digitalização ou um SVG da assinatura`
+- **nl** Nederlands: `Sleep hier een foto, scan of SVG van een handtekening naartoe`
+- **pl** Polski: `Upuść tutaj zdjęcie, skan lub plik SVG z podpisem`
+- **ru** Русский: `Перетащите сюда фото, скан или SVG подписи`
+- **tr** Türkçe: `İmza fotoğrafını, taramasını veya SVG dosyasını buraya bırakın`
+- **ar** العربية: `أفلت هنا صورة أو مسحًا ضوئيًا أو ملف SVG للتوقيع`
+- **hi** हिन्दी: `हस्ताक्षर की फ़ोटो, स्कैन या SVG यहाँ छोड़ें`
+- **mr** मराठी: `स्वाक्षरीचा फोटो, स्कॅन किंवा SVG इथे सोडा`
+- **ja** 日本語: `署名の写真、スキャン、SVG をここにドロップ`
+- **zh-Hans** 简体中文: `将签名照片、扫描件或 SVG 拖到此处`
+
+### `sig.uploadFormats`
+
+- **en** (source, unapproved): PNG, JPG, WebP, or SVG — traced locally on your device
+- **es** Español: `PNG, JPG, WebP o SVG — se traza localmente en tu dispositivo`
+- **fr** Français: `PNG, JPG, WebP ou SVG — vectorisé localement sur votre appareil`
+- **de** Deutsch: `PNG, JPG, WebP oder SVG — wird lokal auf Ihrem Gerät nachgezeichnet`
+- **it** Italiano: `PNG, JPG, WebP o SVG — vettorializzato localmente sul tuo dispositivo`
+- **pt** Português: `PNG, JPG, WebP ou SVG — vetorizado localmente no seu dispositivo`
+- **nl** Nederlands: `PNG, JPG, WebP of SVG — lokaal op uw apparaat overgetrokken`
+- **pl** Polski: `PNG, JPG, WebP lub SVG — obrysowywane lokalnie na Twoim urządzeniu`
+- **ru** Русский: `PNG, JPG, WebP или SVG — обводится локально на вашем устройстве`
+- **tr** Türkçe: `PNG, JPG, WebP veya SVG — cihazınızda yerel olarak izlenir`
+- **ar** العربية: `PNG أو JPG أو WebP أو SVG — يُتتبّع محليًا على جهازك`
+- **hi** हिन्दी: `PNG, JPG, WebP या SVG — आपके डिवाइस पर ही ट्रेस किया जाता है`
+- **mr** मराठी: `PNG, JPG, WebP किंवा SVG — तुमच्या डिव्हाइसवरच ट्रेस केले जाते`
+- **ja** 日本語: `PNG、JPG、WebP、SVG — お使いの端末上でトレースされます`
+- **zh-Hans** 简体中文: `PNG、JPG、WebP 或 SVG——在你的设备上本地描摹`
+
+### `sig.contrast`
+
+- **en** (source, unapproved): Ink contrast
+- **es** Español: `Contraste de la tinta`
+- **fr** Français: `Contraste de l'encre`
+- **de** Deutsch: `Tintenkontrast`
+- **it** Italiano: `Contrasto dell'inchiostro`
+- **pt** Português: `Contraste da tinta`
+- **nl** Nederlands: `Inktcontrast`
+- **pl** Polski: `Kontrast atramentu`
+- **ru** Русский: `Контраст чернил`
+- **tr** Türkçe: `Mürekkep kontrastı`
+- **ar** العربية: `تباين الحبر`
+- **hi** हिन्दी: `स्याही का कंट्रास्ट`
+- **mr** मराठी: `शाईचा कॉन्ट्रास्ट`
+- **ja** 日本語: `インクのコントラスト`
+- **zh-Hans** 简体中文: `墨迹对比度`
+
+### `sig.straighten`
+
+- **en** (source, unapproved): Straighten
+- **es** Español: `Enderezar`
+- **fr** Français: `Redresser`
+- **de** Deutsch: `Begradigen`
+- **it** Italiano: `Raddrizza`
+- **pt** Português: `Endireitar`
+- **nl** Nederlands: `Rechtzetten`
+- **pl** Polski: `Wyprostuj`
+- **ru** Русский: `Выровнять наклон`
+- **tr** Türkçe: `Düzleştir`
+- **ar** العربية: `تقويم الميل`
+- **hi** हिन्दी: `सीधा करें`
+- **mr** मराठी: `सरळ करा`
+- **ja** 日本語: `傾き補正`
+- **zh-Hans** 简体中文: `校正倾斜`
+
+### `sig.despeckle`
+
+- **en** (source, unapproved): Clean paper specks
+- **es** Español: `Limpiar manchas del papel`
+- **fr** Français: `Nettoyer les taches du papier`
+- **de** Deutsch: `Papierflecken entfernen`
+- **it** Italiano: `Pulisci le macchie della carta`
+- **pt** Português: `Limpar manchas do papel`
+- **nl** Nederlands: `Papiervlekjes verwijderen`
+- **pl** Polski: `Usuń plamki z papieru`
+- **ru** Русский: `Убрать пятнышки бумаги`
+- **tr** Türkçe: `Kâğıt lekelerini temizle`
+- **ar** العربية: `تنظيف بقع الورق`
+- **hi** हिन्दी: `कागज़ के धब्बे साफ़ करें`
+- **mr** मराठी: `कागदावरील ठिपके साफ करा`
+- **ja** 日本語: `紙のシミを除去`
+- **zh-Hans** 简体中文: `清除纸面斑点`
+
+### `sig.specimenContext`
+
+- **en** (source, unapproved): Preview context
+- **es** Español: `Contexto de la vista previa`
+- **fr** Français: `Contexte de l'aperçu`
+- **de** Deutsch: `Vorschau-Kontext`
+- **it** Italiano: `Contesto dell'anteprima`
+- **pt** Português: `Contexto da pré-visualização`
+- **nl** Nederlands: `Voorbeeldcontext`
+- **pl** Polski: `Kontekst podglądu`
+- **ru** Русский: `Контекст предпросмотра`
+- **tr** Türkçe: `Önizleme bağlamı`
+- **ar** العربية: `سياق المعاينة`
+- **hi** हिन्दी: `प्रीव्यू का संदर्भ`
+- **mr** मराठी: `प्रीव्ह्यूचा संदर्भ`
+- **ja** 日本語: `プレビューの場面`
+- **zh-Hans** 简体中文: `预览场景`
+
+### `sig.ctxLetter`
+
+- **en** (source, unapproved): Letter
+- **es** Español: `Carta`
+- **fr** Français: `Lettre`
+- **de** Deutsch: `Brief`
+- **it** Italiano: `Lettera`
+- **pt** Português: `Carta`
+- **nl** Nederlands: `Brief`
+- **pl** Polski: `List`
+- **ru** Русский: `Письмо`
+- **tr** Türkçe: `Mektup`
+- **ar** العربية: `خطاب`
+- **hi** हिन्दी: `चिट्ठी`
+- **mr** मराठी: `पत्र`
+- **ja** 日本語: `手紙`
+- **zh-Hans** 简体中文: `书信`
+
+### `sig.ctxTitlePage`
+
+- **en** (source, unapproved): Title Page
+- **es** Español: `Página de título`
+- **fr** Français: `Page de titre`
+- **de** Deutsch: `Titelblatt`
+- **it** Italiano: `Frontespizio`
+- **pt** Português: `Página de título`
+- **nl** Nederlands: `Titelpagina`
+- **pl** Polski: `Strona tytułowa`
+- **ru** Русский: `Титульный лист`
+- **tr** Türkçe: `Başlık sayfası`
+- **ar** العربية: `صفحة العنوان`
+- **hi** हिन्दी: `शीर्षक पेज`
+- **mr** मराठी: `शीर्षक पान`
+- **ja** 日本語: `扉`
+- **zh-Hans** 简体中文: `标题页`
+
+### `sig.ctxDedication`
+
+- **en** (source, unapproved): Dedication
+- **es** Español: `Dedicatoria`
+- **fr** Français: `Dédicace`
+- **de** Deutsch: `Widmung`
+- **it** Italiano: `Dedica`
+- **pt** Português: `Dedicatória`
+- **nl** Nederlands: `Opdracht`
+- **pl** Polski: `Dedykacja`
+- **ru** Русский: `Посвящение`
+- **tr** Türkçe: `İthaf`
+- **ar** العربية: `الإهداء`
+- **hi** हिन्दी: `समर्पण`
+- **mr** मराठी: `अर्पणपत्रिका`
+- **ja** 日本語: `献辞`
+- **zh-Hans** 简体中文: `献词`
+
+### `sig.surface`
+
+- **en** (source, unapproved): Preview surface
+- **es** Español: `Superficie de la vista previa`
+- **fr** Français: `Fond de l'aperçu`
+- **de** Deutsch: `Vorschau-Hintergrund`
+- **it** Italiano: `Superficie dell'anteprima`
+- **pt** Português: `Superfície da pré-visualização`
+- **nl** Nederlands: `Voorbeeldondergrond`
+- **pl** Polski: `Tło podglądu`
+- **ru** Русский: `Фон предпросмотра`
+- **tr** Türkçe: `Önizleme yüzeyi`
+- **ar** العربية: `سطح المعاينة`
+- **hi** हिन्दी: `प्रीव्यू की सतह`
+- **mr** मराठी: `प्रीव्ह्यूचा पृष्ठभाग`
+- **ja** 日本語: `プレビューの背景`
+- **zh-Hans** 简体中文: `预览底色`
+
+### `sig.surfacePaper`
+
+- **en** (source, unapproved): Paper
+- **es** Español: `Papel`
+- **fr** Français: `Papier`
+- **de** Deutsch: `Papier`
+- **it** Italiano: `Carta`
+- **pt** Português: `Papel`
+- **nl** Nederlands: `Papier`
+- **pl** Polski: `Papier`
+- **ru** Русский: `Бумага`
+- **tr** Türkçe: `Kâğıt`
+- **ar** العربية: `ورق`
+- **hi** हिन्दी: `कागज़`
+- **mr** मराठी: `कागद`
+- **ja** 日本語: `ペーパー`
+- **zh-Hans** 简体中文: `纸面`
+
+### `sig.surfaceDark`
+
+- **en** (source, unapproved): Dark
+- **es** Español: `Oscuro`
+- **fr** Français: `Sombre`
+- **de** Deutsch: `Dunkel`
+- **it** Italiano: `Scuro`
+- **pt** Português: `Escuro`
+- **nl** Nederlands: `Donker`
+- **pl** Polski: `Ciemne`
+- **ru** Русский: `Тёмный`
+- **tr** Türkçe: `Koyu`
+- **ar** العربية: `داكن`
+- **hi** हिन्दी: `गहरा`
+- **mr** मराठी: `गडद`
+- **ja** 日本語: `ダーク`
+- **zh-Hans** 简体中文: `深色`
+
+### `sig.specimenEmpty`
+
+- **en** (source, unapproved): Draw your signature or upload a photo to preview the live compiled .ttf font.
+- **es** Español: `Dibuja tu firma o sube una foto para ver en directo la fuente .ttf compilada.`
+- **fr** Français: `Dessinez votre signature ou importez une photo pour voir en direct la police .ttf compilée.`
+- **de** Deutsch: `Zeichnen Sie Ihre Unterschrift oder laden Sie ein Foto hoch, um die fertig kompilierte .ttf-Schrift live zu sehen.`
+- **it** Italiano: `Disegna la tua firma o carica una foto per vedere in tempo reale il font .ttf compilato.`
+- **pt** Português: `Desenhe a sua assinatura ou carregue uma fotografia para pré-visualizar em tempo real a fonte .ttf compilada.`
+- **nl** Nederlands: `Teken uw handtekening of upload een foto om het gecompileerde .ttf-lettertype live te bekijken.`
+- **pl** Polski: `Narysuj podpis lub prześlij zdjęcie, aby zobaczyć na żywo skompilowaną czcionkę .ttf.`
+- **ru** Русский: `Нарисуйте подпись или загрузите фото, чтобы увидеть готовый шрифт .ttf в реальном времени.`
+- **tr** Türkçe: `Derlenmiş .ttf yazı tipini canlı önizlemek için imzanızı çizin veya bir fotoğraf yükleyin.`
+- **ar** العربية: `ارسم توقيعك أو ارفع صورة لمعاينة خط .ttf المُجمَّع مباشرة.`
+- **hi** हिन्दी: `तैयार .ttf फ़ॉन्ट का लाइव प्रीव्यू देखने के लिए अपने हस्ताक्षर बनाएँ या फ़ोटो अपलोड करें।`
+- **mr** मराठी: `तयार झालेल्या .ttf फॉन्टचा थेट प्रीव्ह्यू पाहण्यासाठी तुमची स्वाक्षरी रेखाटा किंवा फोटो अपलोड करा.`
+- **ja** 日本語: `署名を手書きするか写真をアップロードすると、生成された .ttf フォントをリアルタイムでプレビューできます。`
+- **zh-Hans** 简体中文: `手绘签名或上传照片，即可实时预览编译好的 .ttf 字体。`
+
+### `sig.statsLine`
+
+- **en** (source, unapproved): {contours} contours · {kb} KB · {family}.ttf
+- **es** Español: `{contours} contornos · {kb} KB · {family}.ttf`
+- **fr** Français: `{contours} contours · {kb} Ko · {family}.ttf`
+- **de** Deutsch: `{contours} Konturen · {kb} KB · {family}.ttf`
+- **it** Italiano: `{contours} contorni · {kb} KB · {family}.ttf`
+- **pt** Português: `{contours} contornos · {kb} KB · {family}.ttf`
+- **nl** Nederlands: `{contours} contouren · {kb} KB · {family}.ttf`
+- **pl** Polski: `Kontury: {contours} · {kb} KB · {family}.ttf`
+- **ru** Русский: `Контуров: {contours} · {kb} КБ · {family}.ttf`
+- **tr** Türkçe: `{contours} kontur · {kb} KB · {family}.ttf`
+- **ar** العربية: `المحيطات: {contours} · {kb} كيلوبايت · {family}.ttf`
+- **hi** हिन्दी: `{contours} कंटूर · {kb} KB · {family}.ttf`
+- **mr** मराठी: `{contours} कंटूर · {kb} KB · {family}.ttf`
+- **ja** 日本語: `輪郭 {contours} 個 · {kb} KB · {family}.ttf`
+- **zh-Hans** 简体中文: `{contours} 个轮廓 · {kb} KB · {family}.ttf`
+
+### `sig.verified`
+
+- **en** (source, unapproved): TrueType verified
+- **es** Español: `TrueType verificado`
+- **fr** Français: `TrueType vérifié`
+- **de** Deutsch: `TrueType geprüft`
+- **it** Italiano: `TrueType verificato`
+- **pt** Português: `TrueType verificado`
+- **nl** Nederlands: `TrueType gecontroleerd`
+- **pl** Polski: `TrueType zweryfikowany`
+- **ru** Русский: `TrueType проверен`
+- **tr** Türkçe: `TrueType doğrulandı`
+- **ar** العربية: `تم التحقق من TrueType`
+- **hi** हिन्दी: `TrueType जाँचा गया`
+- **mr** मराठी: `TrueType तपासला`
+- **ja** 日本語: `TrueType 検証済み`
+- **zh-Hans** 简体中文: `TrueType 已验证`
+
+### `sig.glyphNote`
+
+- **en** (source, unapproved): TrueType (.ttf) vector outlines adapt automatically to ink colour, dark mode, and 300 dpi print.
+- **es** Español: `Los contornos vectoriales TrueType (.ttf) se adaptan automáticamente al color de la tinta, al modo oscuro y a la impresión a 300 ppp.`
+- **fr** Français: `Les contours vectoriels TrueType (.ttf) s'adaptent automatiquement à la couleur de l'encre, au mode sombre et à l'impression en 300 ppp.`
+- **de** Deutsch: `TrueType-Vektorkonturen (.ttf) passen sich automatisch an Tintenfarbe, Dunkelmodus und 300-dpi-Druck an.`
+- **it** Italiano: `I contorni vettoriali TrueType (.ttf) si adattano automaticamente al colore dell'inchiostro, alla modalità scura e alla stampa a 300 dpi.`
+- **pt** Português: `Os contornos vetoriais TrueType (.ttf) adaptam-se automaticamente à cor da tinta, ao modo escuro e à impressão a 300 ppp.`
+- **nl** Nederlands: `TrueType-vectorcontouren (.ttf) passen zich automatisch aan inktkleur, donkere modus en afdrukken op 300 dpi aan.`
+- **pl** Polski: `Wektorowe kontury TrueType (.ttf) automatycznie dopasowują się do koloru atramentu, trybu ciemnego i druku w 300 dpi.`
+- **ru** Русский: `Векторные контуры TrueType (.ttf) автоматически подстраиваются под цвет чернил, тёмную тему и печать с разрешением 300 dpi.`
+- **tr** Türkçe: `TrueType (.ttf) vektör hatları mürekkep rengine, koyu moda ve 300 dpi baskıya otomatik olarak uyum sağlar.`
+- **ar** العربية: `تتكيّف المحيطات المتجهية بصيغة TrueType (.ttf) تلقائيًا مع لون الحبر والوضع الداكن والطباعة بدقة 300 نقطة في البوصة.`
+- **hi** हिन्दी: `TrueType (.ttf) वेक्टर आउटलाइन स्याही के रंग, डार्क मोड और 300 dpi प्रिंट के हिसाब से अपने-आप ढल जाती हैं।`
+- **mr** मराठी: `TrueType (.ttf) वेक्टर बाह्यरेषा शाईचा रंग, डार्क मोड आणि 300 dpi छपाईनुसार आपोआप जुळवून घेतात.`
+- **ja** 日本語: `TrueType（.ttf）のベクターアウトラインは、インクの色、ダークモード、300 dpi の印刷に自動で対応します。`
+- **zh-Hans** 简体中文: `TrueType（.ttf）矢量轮廓会自动适应墨色、深色模式和 300 dpi 印刷。`
+
+### `sig.usageHint`
+
+Changed from the drop's English, which named the Cover Maker (not ported) and said nothing of Word.
+
+- **en** (source, unapproved): Available in this book’s fonts, in chapters and letters, on the title page, and as a .ttf download (mapped to the signature glyph and the letter S). Word and the submission manuscript set it as a picture.
+- **es** Español: `Disponible en las fuentes de este libro, en capítulos y cartas, en la página de título y como descarga .ttf (asignada al glifo de la firma y a la letra S). Word y el manuscrito para envío la colocan como imagen.`
+- **fr** Français: `Disponible dans les polices de ce livre, dans les chapitres et les lettres, sur la page de titre et en téléchargement .ttf (associée au glyphe de signature et à la lettre S). Word et le manuscrit de soumission l'insèrent comme image.`
+- **de** Deutsch: `Verfügbar in den Schriften dieses Buchs, in Kapiteln und Briefen, auf dem Titelblatt und als .ttf-Download (belegt auf der Unterschrift-Glyphe und dem Buchstaben S). Word und das Einsendungsmanuskript setzen sie als Bild.`
+- **it** Italiano: `Disponibile tra i font di questo libro, nei capitoli e nelle lettere, sul frontespizio e come download .ttf (associato al glifo della firma e alla lettera S). Word e il manoscritto per l'invio lo inseriscono come immagine.`
+- **pt** Português: `Disponível nas fontes deste livro, em capítulos e cartas, na página de título e como transferência .ttf (associada ao glifo da assinatura e à letra S). O Word e o manuscrito para submissão inserem-na como imagem.`
+- **nl** Nederlands: `Beschikbaar bij de lettertypen van dit boek, in hoofdstukken en brieven, op de titelpagina en als .ttf-download (gekoppeld aan de handtekeningglyph en de letter S). Word en het inzendmanuscript plaatsen het als afbeelding.`
+- **pl** Polski: `Dostępna wśród czcionek tej książki, w rozdziałach i listach, na stronie tytułowej oraz do pobrania jako .ttf (przypisana do glifu podpisu i litery S). Word i maszynopis do wysyłki wstawiają ją jako obraz.`
+- **ru** Русский: `Доступен в шрифтах этой книги, в главах и письмах, на титульном листе и для скачивания как .ttf (привязан к глифу подписи и букве S). Word и рукопись для подачи вставляют его как изображение.`
+- **tr** Türkçe: `Bu kitabın yazı tiplerinde, bölümlerde ve mektuplarda, başlık sayfasında ve .ttf indirmesi olarak kullanılabilir (imza glifine ve S harfine eşlenir). Word ve gönderim müsveddesi onu resim olarak yerleştirir.`
+- **ar** العربية: `متاح ضمن خطوط هذا الكتاب، وفي الفصول والخطابات، وفي صفحة العنوان، وللتنزيل بصيغة .ttf (مربوطًا بالحرف الرسومي للتوقيع وبالحرف S). يضعه Word ومخطوطة التقديم كصورة.`
+- **hi** हिन्दी: `इस किताब के फ़ॉन्ट में, अध्यायों और चिट्ठियों में, शीर्षक पेज पर, और .ttf डाउनलोड के रूप में उपलब्ध (हस्ताक्षर ग्लिफ़ और अक्षर S पर मैप किया गया)। Word और भेजने के लिए पांडुलिपि इसे तस्वीर के रूप में लगाते हैं।`
+- **mr** मराठी: `या पुस्तकाच्या फॉन्टमध्ये, प्रकरणांत आणि पत्रांत, शीर्षक पानावर आणि .ttf डाउनलोड म्हणून उपलब्ध (स्वाक्षरी ग्लिफ आणि S अक्षराशी जोडलेला). Word आणि पाठवण्यासाठीचे हस्तलिखित तो चित्र म्हणून ठेवतात.`
+- **ja** 日本語: `この本のフォントとして、章や手紙、扉で使え、.ttf としてダウンロードもできます（署名グリフと文字 S に割り当て）。Word と投稿用原稿では画像として配置されます。`
+- **zh-Hans** 简体中文: `可在本书的字体中、章节和书信里、标题页上使用，也可作为 .ttf 下载（映射到签名字形和字母 S）。Word 和投稿稿件会将其作为图片放置。`
+
+### `sig.saving`
+
+- **en** (source, unapproved): Saving…
+- **es** Español: `Guardando…`
+- **fr** Français: `Enregistrement…`
+- **de** Deutsch: `Wird gespeichert…`
+- **it** Italiano: `Salvataggio…`
+- **pt** Português: `A guardar…`
+- **nl** Nederlands: `Opslaan…`
+- **pl** Polski: `Zapisywanie…`
+- **ru** Русский: `Сохранение…`
+- **tr** Türkçe: `Kaydediliyor…`
+- **ar** العربية: `جارٍ الحفظ…`
+- **hi** हिन्दी: `सेव हो रहा है…`
+- **mr** मराठी: `सेव्ह होत आहे…`
+- **ja** 日本語: `保存中…`
+- **zh-Hans** 简体中文: `正在保存…`
+
+### `sig.saveAndAdd`
+
+- **en** (source, unapproved): Save & add to book
+- **es** Español: `Guardar y añadir al libro`
+- **fr** Français: `Enregistrer et ajouter au livre`
+- **de** Deutsch: `Speichern und zum Buch hinzufügen`
+- **it** Italiano: `Salva e aggiungi al libro`
+- **pt** Português: `Guardar e adicionar ao livro`
+- **nl** Nederlands: `Opslaan en aan boek toevoegen`
+- **pl** Polski: `Zapisz i dodaj do książki`
+- **ru** Русский: `Сохранить и добавить в книгу`
+- **tr** Türkçe: `Kaydet ve kitaba ekle`
+- **ar** العربية: `حفظ وإضافة إلى الكتاب`
+- **hi** हिन्दी: `सेव करें और किताब में जोड़ें`
+- **mr** मराठी: `सेव्ह करा आणि पुस्तकात जोडा`
+- **ja** 日本語: `保存して本に追加`
+- **zh-Hans** 简体中文: `保存并添加到本书`
+
+### `sig.saved`
+
+- **en** (source, unapproved): Signature font “{name}” created and added to this book
+- **es** Español: `Fuente de firma «{name}» creada y añadida a este libro`
+- **fr** Français: `Police de signature « {name} » créée et ajoutée à ce livre`
+- **de** Deutsch: `Unterschrift-Schrift „{name}“ erstellt und zu diesem Buch hinzugefügt`
+- **it** Italiano: `Font firma «{name}» creato e aggiunto a questo libro`
+- **pt** Português: `Fonte de assinatura «{name}» criada e adicionada a este livro`
+- **nl** Nederlands: `Handtekeninglettertype ‘{name}’ gemaakt en aan dit boek toegevoegd`
+- **pl** Polski: `Utworzono czcionkę podpisu „{name}” i dodano ją do tej książki`
+- **ru** Русский: `Шрифт-подпись «{name}» создан и добавлен в эту книгу`
+- **tr** Türkçe: `“{name}” imza yazı tipi oluşturuldu ve bu kitaba eklendi`
+- **ar** العربية: `أُنشئ خط التوقيع «{name}» وأُضيف إلى هذا الكتاب`
+- **hi** हिन्दी: `हस्ताक्षर फ़ॉन्ट “{name}” बनाया गया और इस किताब में जोड़ा गया`
+- **mr** मराठी: `स्वाक्षरी फॉन्ट “{name}” तयार झाला आणि या पुस्तकात जोडला`
+- **ja** 日本語: `署名フォント「{name}」を作成し、この本に追加しました`
+- **zh-Hans** 简体中文: `签名字体“{name}”已创建并添加到本书`
+
+### `sig.saveFail`
+
+- **en** (source, unapproved): Could not save signature font
+- **es** Español: `No se pudo guardar la fuente de firma`
+- **fr** Français: `Impossible d'enregistrer la police de signature`
+- **de** Deutsch: `Unterschrift-Schrift konnte nicht gespeichert werden`
+- **it** Italiano: `Impossibile salvare il font firma`
+- **pt** Português: `Não foi possível guardar a fonte de assinatura`
+- **nl** Nederlands: `Kan het handtekeninglettertype niet opslaan`
+- **pl** Polski: `Nie udało się zapisać czcionki podpisu`
+- **ru** Русский: `Не удалось сохранить шрифт-подпись`
+- **tr** Türkçe: `İmza yazı tipi kaydedilemedi`
+- **ar** العربية: `تعذّر حفظ خط التوقيع`
+- **hi** हिन्दी: `हस्ताक्षर फ़ॉन्ट सेव नहीं हो सका`
+- **mr** मराठी: `स्वाक्षरी फॉन्ट सेव्ह करता आला नाही`
+- **ja** 日本語: `署名フォントを保存できませんでした`
+- **zh-Hans** 简体中文: `无法保存签名字体`
+
+### `sig.toolbarLabel`
+
+- **en** (source, unapproved): Signature
+- **es** Español: `Firma`
+- **fr** Français: `Signature`
+- **de** Deutsch: `Unterschrift`
+- **it** Italiano: `Firma`
+- **pt** Português: `Assinatura`
+- **nl** Nederlands: `Handtekening`
+- **pl** Polski: `Podpis`
+- **ru** Русский: `Подпись`
+- **tr** Türkçe: `İmza`
+- **ar** العربية: `توقيع`
+- **hi** हिन्दी: `हस्ताक्षर`
+- **mr** मराठी: `स्वाक्षरी`
+- **ja** 日本語: `署名`
+- **zh-Hans** 简体中文: `签名`
+
+### `sig.toolbarTitle`
+
+- **en** (source, unapproved): Insert author signature glyph block
+- **es** Español: `Insertar un bloque con el glifo de la firma del autor`
+- **fr** Français: `Insérer un bloc avec le glyphe de signature de l'auteur`
+- **de** Deutsch: `Block mit der Unterschrift-Glyphe des Autors einfügen`
+- **it** Italiano: `Inserisci un blocco con il glifo della firma dell'autore`
+- **pt** Português: `Inserir um bloco com o glifo da assinatura do autor`
+- **nl** Nederlands: `Blok met de handtekeningglyph van de auteur invoegen`
+- **pl** Polski: `Wstaw blok z glifem podpisu autora`
+- **ru** Русский: `Вставить блок с глифом подписи автора`
+- **tr** Türkçe: `Yazar imzası glif bloğu ekle`
+- **ar** العربية: `إدراج كتلة بالحرف الرسومي لتوقيع المؤلف`
+- **hi** हिन्दी: `लेखक के हस्ताक्षर ग्लिफ़ का ब्लॉक डालें`
+- **mr** मराठी: `लेखकाच्या स्वाक्षरी ग्लिफचा ब्लॉक घाला`
+- **ja** 日本語: `著者の署名グリフのブロックを挿入`
+- **zh-Hans** 简体中文: `插入作者签名字形块`
+
+### `sig.insertTitle`
+
+- **en** (source, unapproved): Insert Signature
+- **es** Español: `Insertar firma`
+- **fr** Français: `Insérer une signature`
+- **de** Deutsch: `Unterschrift einfügen`
+- **it** Italiano: `Inserisci firma`
+- **pt** Português: `Inserir assinatura`
+- **nl** Nederlands: `Handtekening invoegen`
+- **pl** Polski: `Wstaw podpis`
+- **ru** Русский: `Вставить подпись`
+- **tr** Türkçe: `İmza ekle`
+- **ar** العربية: `إدراج توقيع`
+- **hi** हिन्दी: `हस्ताक्षर डालें`
+- **mr** मराठी: `स्वाक्षरी घाला`
+- **ja** 日本語: `署名を挿入`
+- **zh-Hans** 简体中文: `插入签名`
+
+### `sig.insertSub`
+
+- **en** (source, unapproved): Stamp a vector signature font into this chapter, letter, dedication, or back matter.
+- **es** Español: `Estampa una fuente de firma vectorial en este capítulo, carta, dedicatoria o en las páginas finales.`
+- **fr** Français: `Apposez une police de signature vectorielle dans ce chapitre, cette lettre, cette dédicace ou les pages finales.`
+- **de** Deutsch: `Setzen Sie eine vektorielle Unterschrift-Schrift in dieses Kapitel, diesen Brief, diese Widmung oder den Anhang.`
+- **it** Italiano: `Imprimi un font firma vettoriale in questo capitolo, lettera, dedica o nelle pagine finali.`
+- **pt** Português: `Aplique uma fonte de assinatura vetorial neste capítulo, carta, dedicatória ou nas páginas finais.`
+- **nl** Nederlands: `Zet een vectorhandtekeninglettertype in dit hoofdstuk, deze brief, deze opdracht of achterin.`
+- **pl** Polski: `Wstaw wektorową czcionkę podpisu do tego rozdziału, listu, dedykacji lub materiałów końcowych.`
+- **ru** Русский: `Поставьте векторный шрифт-подпись в эту главу, письмо, посвящение или заключительные страницы.`
+- **tr** Türkçe: `Bu bölüme, mektuba, ithafa veya arka sayfalara vektör bir imza yazı tipi yerleştirin.`
+- **ar** العربية: `اختم بخط توقيع متجهي في هذا الفصل أو الخطاب أو الإهداء أو الصفحات الأخيرة.`
+- **hi** हिन्दी: `इस अध्याय, चिट्ठी, समर्पण या आखिरी पन्नों में वेक्टर हस्ताक्षर फ़ॉन्ट लगाएँ।`
+- **mr** मराठी: `या प्रकरणात, पत्रात, अर्पणपत्रिकेत किंवा शेवटच्या पानांत वेक्टर स्वाक्षरी फॉन्ट उमटवा.`
+- **ja** 日本語: `ベクターの署名フォントを、この章、手紙、献辞、後付けに押します。`
+- **zh-Hans** 简体中文: `在本章、书信、献词或后置页中盖上矢量签名字体。`
+
+### `sig.chooseLabel`
+
+- **en** (source, unapproved): Choose signature font
+- **es** Español: `Elegir fuente de firma`
+- **fr** Français: `Choisir une police de signature`
+- **de** Deutsch: `Unterschrift-Schrift wählen`
+- **it** Italiano: `Scegli il font firma`
+- **pt** Português: `Escolher fonte de assinatura`
+- **nl** Nederlands: `Handtekeninglettertype kiezen`
+- **pl** Polski: `Wybierz czcionkę podpisu`
+- **ru** Русский: `Выберите шрифт-подпись`
+- **tr** Türkçe: `İmza yazı tipi seçin`
+- **ar** العربية: `اختر خط التوقيع`
+- **hi** हिन्दी: `हस्ताक्षर फ़ॉन्ट चुनें`
+- **mr** मराठी: `स्वाक्षरी फॉन्ट निवडा`
+- **ja** 日本語: `署名フォントを選択`
+- **zh-Hans** 简体中文: `选择签名字体`
+
+### `sig.alignLabel`
+
+- **en** (source, unapproved): Alignment
+- **es** Español: `Alineación`
+- **fr** Français: `Alignement`
+- **de** Deutsch: `Ausrichtung`
+- **it** Italiano: `Allineamento`
+- **pt** Português: `Alinhamento`
+- **nl** Nederlands: `Uitlijning`
+- **pl** Polski: `Wyrównanie`
+- **ru** Русский: `Выравнивание`
+- **tr** Türkçe: `Hizalama`
+- **ar** العربية: `المحاذاة`
+- **hi** हिन्दी: `संरेखण`
+- **mr** मराठी: `संरेखन`
+- **ja** 日本語: `配置`
+- **zh-Hans** 简体中文: `对齐`
+
+### `sig.alignLeft`
+
+- **en** (source, unapproved): Left
+- **es** Español: `Izquierda`
+- **fr** Français: `Gauche`
+- **de** Deutsch: `Links`
+- **it** Italiano: `Sinistra`
+- **pt** Português: `Esquerda`
+- **nl** Nederlands: `Links`
+- **pl** Polski: `Do lewej`
+- **ru** Русский: `Влево`
+- **tr** Türkçe: `Sol`
+- **ar** العربية: `يسار`
+- **hi** हिन्दी: `बाएँ`
+- **mr** मराठी: `डावीकडे`
+- **ja** 日本語: `左揃え`
+- **zh-Hans** 简体中文: `左对齐`
+
+### `sig.alignCenter`
+
+- **en** (source, unapproved): Centre
+- **es** Español: `Centro`
+- **fr** Français: `Centre`
+- **de** Deutsch: `Zentriert`
+- **it** Italiano: `Centro`
+- **pt** Português: `Centro`
+- **nl** Nederlands: `Midden`
+- **pl** Polski: `Do środka`
+- **ru** Русский: `По центру`
+- **tr** Türkçe: `Orta`
+- **ar** العربية: `توسيط`
+- **hi** हिन्दी: `बीच में`
+- **mr** मराठी: `मध्यभागी`
+- **ja** 日本語: `中央揃え`
+- **zh-Hans** 简体中文: `居中`
+
+### `sig.alignRight`
+
+- **en** (source, unapproved): Right
+- **es** Español: `Derecha`
+- **fr** Français: `Droite`
+- **de** Deutsch: `Rechts`
+- **it** Italiano: `Destra`
+- **pt** Português: `Direita`
+- **nl** Nederlands: `Rechts`
+- **pl** Polski: `Do prawej`
+- **ru** Русский: `Вправо`
+- **tr** Türkçe: `Sağ`
+- **ar** العربية: `يمين`
+- **hi** हिन्दी: `दाएँ`
+- **mr** मराठी: `उजवीकडे`
+- **ja** 日本語: `右揃え`
+- **zh-Hans** 简体中文: `右对齐`
+
+### `sig.captionLabel`
+
+- **en** (source, unapproved): Printed name or date underneath (optional)
+- **es** Español: `Nombre impreso o fecha debajo (opcional)`
+- **fr** Français: `Nom imprimé ou date en dessous (facultatif)`
+- **de** Deutsch: `Gedruckter Name oder Datum darunter (optional)`
+- **it** Italiano: `Nome stampato o data sotto (facoltativo)`
+- **pt** Português: `Nome impresso ou data por baixo (opcional)`
+- **nl** Nederlands: `Gedrukte naam of datum eronder (optioneel)`
+- **pl** Polski: `Imię i nazwisko drukiem lub data pod spodem (opcjonalnie)`
+- **ru** Русский: `Имя печатными буквами или дата под подписью (необязательно)`
+- **tr** Türkçe: `Altına basılı ad veya tarih (isteğe bağlı)`
+- **ar** العربية: `اسم مطبوع أو تاريخ أسفله (اختياري)`
+- **hi** हिन्दी: `नीचे छपा नाम या तारीख (वैकल्पिक)`
+- **mr** मराठी: `खाली छापलेले नाव किंवा तारीख (ऐच्छिक)`
+- **ja** 日本語: `下に入れる活字の名前または日付（任意）`
+- **zh-Hans** 简体中文: `下方的印刷姓名或日期（可选）`
+
+### `sig.captionPh`
+
+- **en** (source, unapproved): e.g. April Carooke — Gullwick, 1924
+- **es** Español: `p. ej., April Carooke — Gullwick, 1924`
+- **fr** Français: `ex. : April Carooke — Gullwick, 1924`
+- **de** Deutsch: `z. B. April Carooke — Gullwick, 1924`
+- **it** Italiano: `es. April Carooke — Gullwick, 1924`
+- **pt** Português: `p. ex. April Carooke — Gullwick, 1924`
+- **nl** Nederlands: `bijv. April Carooke — Gullwick, 1924`
+- **pl** Polski: `np. April Carooke — Gullwick, 1924`
+- **ru** Русский: `например, April Carooke — Gullwick, 1924`
+- **tr** Türkçe: `ör. April Carooke — Gullwick, 1924`
+- **ar** العربية: `مثال: April Carooke — Gullwick، 1924`
+- **hi** हिन्दी: `जैसे April Carooke — Gullwick, 1924`
+- **mr** मराठी: `उदा. April Carooke — Gullwick, 1924`
+- **ja** 日本語: `例：April Carooke — Gullwick、1924`
+- **zh-Hans** 简体中文: `例如：April Carooke — Gullwick，1924`
+
+### `sig.noneYet`
+
+- **en** (source, unapproved): You have not created a signature font yet. Open Signature Font Studio to draw or upload one.
+- **es** Español: `Aún no has creado ninguna fuente de firma. Abre el Estudio de fuentes de firma para dibujar o subir una.`
+- **fr** Français: `Vous n'avez pas encore créé de police de signature. Ouvrez l'Atelier de polices de signature pour en dessiner ou en importer une.`
+- **de** Deutsch: `Sie haben noch keine Unterschrift-Schrift erstellt. Öffnen Sie das Studio für Unterschrift-Schriften, um eine zu zeichnen oder hochzuladen.`
+- **it** Italiano: `Non hai ancora creato un font firma. Apri lo Studio font firma per disegnarne o caricarne uno.`
+- **pt** Português: `Ainda não criou nenhuma fonte de assinatura. Abra o Estúdio de fontes de assinatura para desenhar ou carregar uma.`
+- **nl** Nederlands: `U hebt nog geen handtekeninglettertype gemaakt. Open de studio voor handtekeninglettertypen om er een te tekenen of te uploaden.`
+- **pl** Polski: `Nie masz jeszcze żadnej czcionki podpisu. Otwórz Studio czcionek podpisu, aby narysować lub przesłać podpis.`
+- **ru** Русский: `Вы ещё не создали ни одного шрифта-подписи. Откройте студию шрифтов-подписей, чтобы нарисовать или загрузить подпись.`
+- **tr** Türkçe: `Henüz bir imza yazı tipi oluşturmadınız. Bir tane çizmek veya yüklemek için İmza Yazı Tipi Stüdyosu'nu açın.`
+- **ar** العربية: `لم تنشئ خط توقيع بعد. افتح استوديو خطوط التوقيع لترسم توقيعًا أو ترفعه.`
+- **hi** हिन्दी: `आपने अभी तक कोई हस्ताक्षर फ़ॉन्ट नहीं बनाया है। उसे बनाने या अपलोड करने के लिए हस्ताक्षर फ़ॉन्ट स्टूडियो खोलें।`
+- **mr** मराठी: `तुम्ही अजून एकही स्वाक्षरी फॉन्ट तयार केलेला नाही. तो रेखाटण्यासाठी किंवा अपलोड करण्यासाठी स्वाक्षरी फॉन्ट स्टुडिओ उघडा.`
+- **ja** 日本語: `まだ署名フォントを作成していません。署名フォントスタジオを開いて、手書きするかアップロードしてください。`
+- **zh-Hans** 简体中文: `你还没有创建签名字体。打开签名字体工作室，手绘或上传一个。`
+
+### `sig.createNewLink`
+
+- **en** (source, unapproved): Create new signature font…
+- **es** Español: `Crear nueva fuente de firma…`
+- **fr** Français: `Créer une nouvelle police de signature…`
+- **de** Deutsch: `Neue Unterschrift-Schrift erstellen…`
+- **it** Italiano: `Crea un nuovo font firma…`
+- **pt** Português: `Criar nova fonte de assinatura…`
+- **nl** Nederlands: `Nieuw handtekeninglettertype maken…`
+- **pl** Polski: `Utwórz nową czcionkę podpisu…`
+- **ru** Русский: `Создать новый шрифт-подпись…`
+- **tr** Türkçe: `Yeni imza yazı tipi oluştur…`
+- **ar** العربية: `إنشاء خط توقيع جديد…`
+- **hi** हिन्दी: `नया हस्ताक्षर फ़ॉन्ट बनाएँ…`
+- **mr** मराठी: `नवीन स्वाक्षरी फॉन्ट तयार करा…`
+- **ja** 日本語: `新しい署名フォントを作成…`
+- **zh-Hans** 简体中文: `创建新的签名字体…`
+
+### `sig.insertBtn`
+
+- **en** (source, unapproved): Insert signature
+- **es** Español: `Insertar firma`
+- **fr** Français: `Insérer la signature`
+- **de** Deutsch: `Unterschrift einfügen`
+- **it** Italiano: `Inserisci firma`
+- **pt** Português: `Inserir assinatura`
+- **nl** Nederlands: `Handtekening invoegen`
+- **pl** Polski: `Wstaw podpis`
+- **ru** Русский: `Вставить подпись`
+- **tr** Türkçe: `İmzayı ekle`
+- **ar** العربية: `إدراج التوقيع`
+- **hi** हिन्दी: `हस्ताक्षर डालें`
+- **mr** मराठी: `स्वाक्षरी घाला`
+- **ja** 日本語: `署名を挿入`
+- **zh-Hans** 简体中文: `插入签名`
+
+### `sig.familyTaken`
+
+New in the port: the install refuses to replace a font of the same name that is not a signature.
+
+- **en** (source, unapproved): This book already has a font named “{name}” that is not a signature, so the signature was not added. Rename the signature and try again.
+- **es** Español: `Este libro ya tiene una fuente llamada «{name}» que no es una firma, así que la firma no se añadió. Cambia el nombre de la firma e inténtalo de nuevo.`
+- **fr** Français: `Ce livre a déjà une police nommée « {name} » qui n'est pas une signature ; la signature n'a donc pas été ajoutée. Renommez la signature et réessayez.`
+- **de** Deutsch: `Dieses Buch hat bereits eine Schrift namens „{name}“, die keine Unterschrift ist, daher wurde die Unterschrift nicht hinzugefügt. Benennen Sie die Unterschrift um und versuchen Sie es erneut.`
+- **it** Italiano: `Questo libro ha già un font chiamato «{name}» che non è una firma, quindi la firma non è stata aggiunta. Rinomina la firma e riprova.`
+- **pt** Português: `Este livro já tem uma fonte chamada «{name}» que não é uma assinatura, por isso a assinatura não foi adicionada. Mude o nome da assinatura e tente novamente.`
+- **nl** Nederlands: `Dit boek heeft al een lettertype met de naam ‘{name}’ dat geen handtekening is, dus de handtekening is niet toegevoegd. Geef de handtekening een andere naam en probeer het opnieuw.`
+- **pl** Polski: `Ta książka ma już czcionkę o nazwie „{name}”, która nie jest podpisem, więc podpisu nie dodano. Zmień nazwę podpisu i spróbuj ponownie.`
+- **ru** Русский: `В этой книге уже есть шрифт «{name}», который не является подписью, поэтому подпись не добавлена. Переименуйте подпись и попробуйте снова.`
+- **tr** Türkçe: `Bu kitapta imza olmayan “{name}” adlı bir yazı tipi zaten var, bu yüzden imza eklenmedi. İmzayı yeniden adlandırıp tekrar deneyin.`
+- **ar** العربية: `في هذا الكتاب خط اسمه «{name}» وليس توقيعًا، لذلك لم يُضف التوقيع. غيّر اسم التوقيع وحاول مجددًا.`
+- **hi** हिन्दी: `इस किताब में “{name}” नाम का एक फ़ॉन्ट पहले से है जो हस्ताक्षर नहीं है, इसलिए हस्ताक्षर नहीं जोड़ा गया। हस्ताक्षर का नाम बदलें और फिर कोशिश करें।`
+- **mr** मराठी: `या पुस्तकात “{name}” नावाचा एक फॉन्ट आधीच आहे, जो स्वाक्षरी नाही, म्हणून स्वाक्षरी जोडली नाही. स्वाक्षरीचे नाव बदला आणि पुन्हा प्रयत्न करा.`
+- **ja** 日本語: `この本にはすでに「{name}」という署名ではないフォントがあるため、署名は追加されませんでした。署名の名前を変えて、もう一度お試しください。`
+- **zh-Hans** 简体中文: `本书已有一个名为“{name}”的字体，且它不是签名，因此未添加签名。请重命名签名后重试。`

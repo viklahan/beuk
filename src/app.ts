@@ -25,6 +25,7 @@ import { jobRoutes } from './routes/jobs.js';
 import { manuscriptRoutes } from './routes/manuscripts.js';
 import { seriesCovenantRoutes } from './routes/series-covenants.js';
 import { userThemeRoutes } from './routes/user-themes.js';
+import { userSignatureRoutes } from './routes/user-signatures.js';
 import { pictureRoutes } from './routes/pictures.js';
 import { publicConfigRoutes, statusRoutes } from './routes/public.js';
 import { resetPageRoutes } from './routes/reset-page.js';
@@ -192,6 +193,8 @@ export function buildApp({
   app.use('/api/series-covenants', seriesCovenantRoutes(db, config));
   // My themes (migration 022): the writer's own themes, per account.
   app.use('/api/themes', userThemeRoutes(db, config));
+  // My signatures (migration 034): the writer's own signature fonts, per account (signed in only).
+  app.use('/api/signatures', userSignatureRoutes(db, config));
   app.use('/api/pictures', pictureRoutes(db, config));
   app.use('/api/streak', streakRoutes(db, config, now));
   app.use('/api/exports', exportRoutes(db, config, now ?? (() => new Date())));

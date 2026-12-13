@@ -135,7 +135,7 @@ function sigOf(out: Out): Sig {
   return {
     json,
     images: list(out.images, ['id', 'name', 'mediaType', 'ext', 'data', 'flourish', 'credit']),
-    fonts: list(out.fonts, ['id', 'name', 'family', 'ext', 'mediaType', 'data']),
+    fonts: list(out.fonts, ['id', 'name', 'family', 'ext', 'mediaType', 'data', 'kind', 'signatureKey', 'aspectRatio', 'svgPath']), // BEUK:signatures
     cover: out.cover === undefined ? [['undefined']] : list([out.cover], ['data', 'mediaType', 'ext', 'name']),
   };
 }

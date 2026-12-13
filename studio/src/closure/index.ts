@@ -629,7 +629,7 @@ export type ClosureApi = {
   removeUploadedFont: (id: string) => void;
   fillFontSelects: () => void;
   refreshFontPickers: () => void;
-  registerUploadedFont: (f: unknown) => Promise<boolean>;
+  registerUploadedFont: (f: unknown, force?: boolean) => Promise<boolean>; // force (BEUK:signatures): a signature redrawn under the same id
   registerAllFonts: () => void;
   registeredFontIds: Record<string, boolean>;
   fontOptionsHtml: (list: string[]) => string;
