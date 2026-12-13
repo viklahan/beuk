@@ -28,15 +28,15 @@
  "four-kitchens-book-one": {
   "docx/[Content_Types].xml": "722e533282519e151ca2717cd9f138cdb2f05ec627cf1d72b165ce6b57c6c934",
   "docx/_rels/.rels": "d6f21829c0081670bdb417d3e3f644b81134a121e074fb153c7686faaa8b167b",
-  "docx/word/document.xml": "3312ae947c9d663df58245402045650858a2d4e3d4d1b7a34a81c3b62cbef02c",
+  "docx/word/document.xml": "f4d302eaaf82cd5509bf5e9abcf64c9d48cc63637e38048b420b30e55a46972d",
   "docx/word/numbering.xml": "895677620854cc46f36e4f198486bd386776cbb2d293690a8a61061033856f63",
   "docx/word/styles.xml": "99afeec114b331864724f03bf2b9fc38598c09efd2787487dfc1ab08d1d4a067",
   "docx/word/_rels/document.xml.rels": "ff46d4403e3fc889ebeac840b2c7871c1a1a597d16f196e45d502b58b8a444a9",
-  "docx/docProps/core.xml": "acbf63ecae4a781412a279bb2ebae4a0dd6075dc5567f57ef11f43c5cfcc8f3a",
+  "docx/docProps/core.xml": "d7e142630a7f0dad9c5f74dc2eb97afbdb4ace1e9a206c2094f42b0b8a473d2f",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "118eaa2414e9e30096a99b245c7f3849a5599b78fdbb9a8ca0f688614c4175fc",
-  "standalone.html": "3f850166d3371216468896fa98a80c3aaf78ed06cb95795aabcfffae3d04535c",
-  "book.md": "8e58b0b1d4dfe5fbeb436b20f5f23d6f65a81f2c89bf1202b9fa3f7905552725"
+  "print.html": "9db51b5459dac7dfb7e3547f1ad790533c643c68169505c1984423c296276c3b",
+  "standalone.html": "6ca8b7349ab84356de8db183182fa35677a5f5295242d404326f7ccbf0c2bcdc",
+  "book.md": "63bc4752b4fe2a33303701d7002cd30c0cf9f7e1198783420c835ff1f65fddc2"
  },
  "lantern-coast-book-one": {
   "docx/[Content_Types].xml": "722e533282519e151ca2717cd9f138cdb2f05ec627cf1d72b165ce6b57c6c934",
@@ -106,15 +106,15 @@
  "salt-road-book-one": {
   "docx/[Content_Types].xml": "722e533282519e151ca2717cd9f138cdb2f05ec627cf1d72b165ce6b57c6c934",
   "docx/_rels/.rels": "d6f21829c0081670bdb417d3e3f644b81134a121e074fb153c7686faaa8b167b",
-  "docx/word/document.xml": "1856ba5e4fb6d0162c3314cc5abea1eeb4f12d040e6cbaa2b79a912974e4649c",
+  "docx/word/document.xml": "7b5852c43c0f869b67a185e885d3ae1518a314a226e34bce4b25c37d71666454",
   "docx/word/numbering.xml": "8593c8b8958c370ef4e7bdc6f10e6d80e9dd5d6421a6f49214ed8ed23bc3b0f2",
   "docx/word/styles.xml": "2bd181ace34ceb0e280f6cba981abcb4433afa612ac1f461af4d5fdfac9728ed",
   "docx/word/_rels/document.xml.rels": "ba9810677cb9db1dd594990cb6b41747a001cb07f64e33ff8ab8c307d0041b59",
-  "docx/docProps/core.xml": "4c95b52bbbf8f49cb1558fff677efe3c450b7b1e994f1b79a5e9a5dea547a50d",
+  "docx/docProps/core.xml": "770373e8913c07acde7570ae21de07a28ecbbabc27b4159a87060da70636307f",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "026452e4ef728e930c3f5c166ed4d76f826b1d794fe81bab4933ae66c8634a67",
-  "standalone.html": "14832e4d70ce2314c7212255fa6b8ccbd8362e6637b17f5f9aee49fa23453e47",
-  "book.md": "8e4560ada099147f2d2662955bebfbe84879135d52c9ea07bbeecd5fe1c53258"
+  "print.html": "ee8c58ae538ff53a0b0e14bdb272a736fec4c135741819af6c9006f233696634",
+  "standalone.html": "84c041ac7958dcc1998e7abb06420a0a8f318b60008465a85df9eaf6f4421878",
+  "book.md": "40952fad8b4ebffb53aff10be82c07fe593b09e0698fd8929ecadd9a5a968f68"
  },
  "salt-road-standalone": {
   "docx/[Content_Types].xml": "722e533282519e151ca2717cd9f138cdb2f05ec627cf1d72b165ce6b57c6c934",
