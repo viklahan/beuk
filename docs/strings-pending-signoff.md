@@ -30394,3 +30394,281 @@ New in the port: the install refuses to replace a font of the same name that is 
 - **mr** मराठी: `या पुस्तकात “{name}” नावाचा एक फॉन्ट आधीच आहे, जो स्वाक्षरी नाही, म्हणून स्वाक्षरी जोडली नाही. स्वाक्षरीचे नाव बदला आणि पुन्हा प्रयत्न करा.`
 - **ja** 日本語: `この本にはすでに「{name}」という署名ではないフォントがあるため、署名は追加されませんでした。署名の名前を変えて、もう一度お試しください。`
 - **zh-Hans** 简体中文: `本书已有一个名为“{name}”的字体，且它不是签名，因此未添加签名。请重命名签名后重试。`
+
+## 67. The Pictures screen: the toolbar’s Pictures button, the screen, Rename, the duplicate notice and Manage pictures (15 keys, 2026-12-13) — unapproved
+
+UNSIGNED drafts. The Pictures screen (V, 2026-12-13: “go with the Pictures screen, button next to Insert picture”). The English is from the design V approved;
+every draft below was written in the port by Claude, following each pack’s existing words for a picture (`imglib.*`, `img.*`); no native speaker has read
+them. `pics.dupName` (“{name} ({n})”) is the same in most languages by design. The keys are in `src/i18n/strings/imagelib.json`.
+
+### `tool.pictures`
+
+- **en** (source, unapproved): Pictures
+- **es** Español: `Imágenes`
+- **fr** Français: `Images`
+- **de** Deutsch: `Bilder`
+- **it** Italiano: `Immagini`
+- **pt** Português: `Imagens`
+- **nl** Nederlands: `Afbeeldingen`
+- **pl** Polski: `Obrazy`
+- **ru** Русский: `Изображения`
+- **tr** Türkçe: `Görseller`
+- **ar** العربية: `الصور`
+- **hi** हिन्दी: `तस्वीरें`
+- **mr** मराठी: `चित्रे`
+- **ja** 日本語: `画像`
+- **zh-Hans** 简体中文: `图片`
+
+### `tool.picturesTitle`
+
+- **en** (source, unapproved): See every picture in this book and where it is used
+- **es** Español: `Ver todas las imágenes de este libro y dónde se usan`
+- **fr** Français: `Voir toutes les images de ce livre et où elles sont utilisées`
+- **de** Deutsch: `Alle Bilder dieses Buchs sehen und wo sie verwendet werden`
+- **it** Italiano: `Vedi tutte le immagini di questo libro e dove sono usate`
+- **pt** Português: `Ver todas as imagens deste livro e onde são usadas`
+- **nl** Nederlands: `Bekijk alle afbeeldingen in dit boek en waar ze worden gebruikt`
+- **pl** Polski: `Zobacz wszystkie obrazy w tej książce i miejsca, w których są użyte`
+- **ru** Русский: `Все изображения этой книги и где они используются`
+- **tr** Türkçe: `Bu kitaptaki tüm görselleri ve nerede kullanıldıklarını görün`
+- **ar** العربية: `اعرض كل صور هذا الكتاب وأماكن استخدامها`
+- **hi** हिन्दी: `इस किताब की हर तस्वीर और वह कहाँ इस्तेमाल हुई है, देखें`
+- **mr** मराठी: `या पुस्तकातील प्रत्येक चित्र आणि ते कुठे वापरले आहे ते पाहा`
+- **ja** 日本語: `この本のすべての画像と、その使用箇所を表示`
+- **zh-Hans** 简体中文: `查看本书中的所有图片及其使用位置`
+
+### `pics.title`
+
+- **en** (source, unapproved): Pictures
+- **es** Español: `Imágenes`
+- **fr** Français: `Images`
+- **de** Deutsch: `Bilder`
+- **it** Italiano: `Immagini`
+- **pt** Português: `Imagens`
+- **nl** Nederlands: `Afbeeldingen`
+- **pl** Polski: `Obrazy`
+- **ru** Русский: `Изображения`
+- **tr** Türkçe: `Görseller`
+- **ar** العربية: `الصور`
+- **hi** हिन्दी: `तस्वीरें`
+- **mr** मराठी: `चित्रे`
+- **ja** 日本語: `画像`
+- **zh-Hans** 简体中文: `图片`
+
+### `pics.sub`
+
+- **en** (source, unapproved): Every picture in this book and where each one is used. Removing a picture takes it out of every place it is used.
+- **es** Español: `Todas las imágenes de este libro y dónde se usa cada una. Quitar una imagen la saca de todos los lugares donde se usa.`
+- **fr** Français: `Toutes les images de ce livre et l’endroit où chacune est utilisée. Retirer une image l’enlève de chaque endroit où elle est utilisée.`
+- **de** Deutsch: `Alle Bilder dieses Buchs und wo jedes verwendet wird. Wenn Sie ein Bild entfernen, verschwindet es überall, wo es verwendet wird.`
+- **it** Italiano: `Tutte le immagini di questo libro e dove viene usata ciascuna. Rimuovere un’immagine la toglie da ogni punto in cui è usata.`
+- **pt** Português: `Todas as imagens deste livro e onde cada uma é usada. Remover uma imagem retira-a de todos os sítios onde é usada.`
+- **nl** Nederlands: `Alle afbeeldingen in dit boek en waar elke afbeelding wordt gebruikt. Een afbeelding verwijderen haalt haar weg uit elke plek waar ze wordt gebruikt.`
+- **pl** Polski: `Wszystkie obrazy w tej książce i miejsca, w których każdy jest użyty. Usunięcie obrazu zabiera go z każdego miejsca, w którym jest użyty.`
+- **ru** Русский: `Все изображения этой книги и где используется каждое из них. Удаление изображения убирает его из всех мест, где оно используется.`
+- **tr** Türkçe: `Bu kitaptaki tüm görseller ve her birinin kullanıldığı yerler. Bir görseli kaldırmak onu kullanıldığı her yerden çıkarır.`
+- **ar** العربية: `كل صور هذا الكتاب ومكان استخدام كل منها. إزالة صورة تحذفها من كل مكان تُستخدم فيه.`
+- **hi** हिन्दी: `इस किताब की हर तस्वीर, और हर एक कहाँ इस्तेमाल हुई है। किसी तस्वीर को हटाने से वह हर उस जगह से हट जाती है जहाँ वह इस्तेमाल हुई है।`
+- **mr** मराठी: `या पुस्तकातील प्रत्येक चित्र, आणि प्रत्येक कुठे वापरले आहे. एखादे चित्र हटवल्यास ते जिथे जिथे वापरले आहे तिथून काढले जाते.`
+- **ja** 日本語: `この本のすべての画像と、それぞれの使用箇所です。画像を削除すると、使われているすべての場所から取り除かれます。`
+- **zh-Hans** 简体中文: `本书中的所有图片，以及每张图片的使用位置。移除一张图片会将它从所有使用它的位置移除。`
+
+(Final review M11, 2026-12-13: the clause "Undo puts it back" was cut in every language — Undo is a 10-second toast that refuses after any other edit, so the sentence was not always true.)
+
+### `pics.empty`
+
+- **en** (source, unapproved): No pictures in this book yet. Upload one here, or where you place it.
+- **es** Español: `Este libro aún no tiene imágenes. Sube una aquí o donde vayas a colocarla.`
+- **fr** Français: `Ce livre n’a pas encore d’image. Téléversez-en une ici, ou là où vous la placez.`
+- **de** Deutsch: `Dieses Buch hat noch keine Bilder. Laden Sie hier eines hoch oder dort, wo Sie es platzieren.`
+- **it** Italiano: `Questo libro non ha ancora immagini. Caricane una qui, o dove la inserisci.`
+- **pt** Português: `Este livro ainda não tem imagens. Carregue uma aqui, ou onde a colocar.`
+- **nl** Nederlands: `Dit boek heeft nog geen afbeeldingen. Upload er hier een, of waar u haar plaatst.`
+- **pl** Polski: `Ta książka nie ma jeszcze obrazów. Prześlij obraz tutaj albo tam, gdzie go umieszczasz.`
+- **ru** Русский: `В этой книге пока нет изображений. Загрузите изображение здесь или там, где вы его размещаете.`
+- **tr** Türkçe: `Bu kitapta henüz görsel yok. Buraya ya da yerleştirdiğiniz yere bir görsel yükleyin.`
+- **ar** العربية: `لا توجد صور في هذا الكتاب بعد. ارفع صورة هنا، أو حيث تضعها.`
+- **hi** हिन्दी: `इस किताब में अभी कोई तस्वीर नहीं है। यहाँ एक अपलोड करें, या वहाँ जहाँ आप उसे लगाते हैं।`
+- **mr** मराठी: `या पुस्तकात अजून एकही चित्र नाही. इथे एक अपलोड करा, किंवा जिथे ते ठेवता तिथे.`
+- **ja** 日本語: `この本にはまだ画像がありません。ここで、または配置する場所でアップロードしてください。`
+- **zh-Hans** 简体中文: `本书还没有图片。在这里上传一张，或在放置图片的地方上传。`
+
+### `pics.unused`
+
+- **en** (source, unapproved): Not used
+- **es** Español: `Sin usar`
+- **fr** Français: `Non utilisée`
+- **de** Deutsch: `Nicht verwendet`
+- **it** Italiano: `Non usata`
+- **pt** Português: `Não usada`
+- **nl** Nederlands: `Niet gebruikt`
+- **pl** Polski: `Nieużywany`
+- **ru** Русский: `Не используется`
+- **tr** Türkçe: `Kullanılmıyor`
+- **ar** العربية: `غير مستخدمة`
+- **hi** हिन्दी: `इस्तेमाल नहीं हुई`
+- **mr** मराठी: `वापरलेले नाही`
+- **ja** 日本語: `未使用`
+- **zh-Hans** 简体中文: `未使用`
+
+### `pics.sameAs`
+
+- **en** (source, unapproved): Same picture as “{name}”
+- **es** Español: `La misma imagen que «{name}»`
+- **fr** Français: `Même image que « {name} »`
+- **de** Deutsch: `Dasselbe Bild wie „{name}“`
+- **it** Italiano: `Stessa immagine di «{name}»`
+- **pt** Português: `A mesma imagem que “{name}”`
+- **nl** Nederlands: `Dezelfde afbeelding als “{name}”`
+- **pl** Polski: `Ten sam obraz co „{name}”`
+- **ru** Русский: `То же изображение, что и «{name}»`
+- **tr** Türkçe: `“{name}” ile aynı görsel`
+- **ar** العربية: `الصورة نفسها مثل «{name}»`
+- **hi** हिन्दी: `“{name}” जैसी ही तस्वीर`
+- **mr** मराठी: `“{name}” सारखेच चित्र`
+- **ja** 日本語: `「{name}」と同じ画像`
+- **zh-Hans** 简体中文: `与“{name}”相同的图片`
+
+### `pics.rename`
+
+- **en** (source, unapproved): Rename
+- **es** Español: `Renombrar`
+- **fr** Français: `Renommer`
+- **de** Deutsch: `Umbenennen`
+- **it** Italiano: `Rinomina`
+- **pt** Português: `Mudar o nome`
+- **nl** Nederlands: `Hernoemen`
+- **pl** Polski: `Zmień nazwę`
+- **ru** Русский: `Переименовать`
+- **tr** Türkçe: `Yeniden adlandır`
+- **ar** العربية: `إعادة تسمية`
+- **hi** हिन्दी: `नाम बदलें`
+- **mr** मराठी: `नाव बदला`
+- **ja** 日本語: `名前を変更`
+- **zh-Hans** 简体中文: `重命名`
+
+### `pics.renameAria`
+
+- **en** (source, unapproved): Rename “{name}”
+- **es** Español: `Renombrar «{name}»`
+- **fr** Français: `Renommer « {name} »`
+- **de** Deutsch: `„{name}“ umbenennen`
+- **it** Italiano: `Rinomina «{name}»`
+- **pt** Português: `Mudar o nome de “{name}”`
+- **nl** Nederlands: `“{name}” hernoemen`
+- **pl** Polski: `Zmień nazwę „{name}”`
+- **ru** Русский: `Переименовать «{name}»`
+- **tr** Türkçe: `“{name}” adını değiştir`
+- **ar** العربية: `إعادة تسمية «{name}»`
+- **hi** हिन्दी: `“{name}” का नाम बदलें`
+- **mr** मराठी: `“{name}” चे नाव बदला`
+- **ja** 日本語: `「{name}」の名前を変更`
+- **zh-Hans** 简体中文: `重命名“{name}”`
+
+### `pics.renameSave`
+
+- **en** (source, unapproved): Save
+- **es** Español: `Guardar`
+- **fr** Français: `Enregistrer`
+- **de** Deutsch: `Speichern`
+- **it** Italiano: `Salva`
+- **pt** Português: `Guardar`
+- **nl** Nederlands: `Opslaan`
+- **pl** Polski: `Zapisz`
+- **ru** Русский: `Сохранить`
+- **tr** Türkçe: `Kaydet`
+- **ar** العربية: `حفظ`
+- **hi** हिन्दी: `सहेजें`
+- **mr** मराठी: `जतन करा`
+- **ja** 日本語: `保存`
+- **zh-Hans** 简体中文: `保存`
+
+### `pics.renamed`
+
+- **en** (source, unapproved): Renamed to “{name}”
+- **es** Español: `Renombrada como «{name}»`
+- **fr** Français: `Renommée en « {name} »`
+- **de** Deutsch: `Umbenannt in „{name}“`
+- **it** Italiano: `Rinominata in «{name}»`
+- **pt** Português: `Nome mudado para “{name}”`
+- **nl** Nederlands: `Hernoemd naar “{name}”`
+- **pl** Polski: `Zmieniono nazwę na „{name}”`
+- **ru** Русский: `Переименовано в «{name}»`
+- **tr** Türkçe: `Yeni adı: “{name}”`
+- **ar** العربية: `أُعيدت التسمية إلى «{name}»`
+- **hi** हिन्दी: `नाम बदलकर “{name}” किया गया`
+- **mr** मराठी: `नाव बदलून “{name}” केले`
+- **ja** 日本語: `「{name}」に名前を変更しました`
+- **zh-Hans** 简体中文: `已重命名为“{name}”`
+
+### `pics.already`
+
+- **en** (source, unapproved): Already in your library: “{name}”
+- **es** Español: `Ya está en tu biblioteca: «{name}»`
+- **fr** Français: `Déjà dans votre bibliothèque : « {name} »`
+- **de** Deutsch: `Schon in Ihrer Bibliothek: „{name}“`
+- **it** Italiano: `Già nella tua libreria: «{name}»`
+- **pt** Português: `Já está na sua biblioteca: “{name}”`
+- **nl** Nederlands: `Staat al in uw bibliotheek: “{name}”`
+- **pl** Polski: `Już jest w Twojej bibliotece: „{name}”`
+- **ru** Русский: `Уже в вашей библиотеке: «{name}»`
+- **tr** Türkçe: `Zaten kitaplığınızda: “{name}”`
+- **ar** العربية: `موجودة في مكتبتك بالفعل: «{name}»`
+- **hi** हिन्दी: `पहले से आपकी लाइब्रेरी में है: “{name}”`
+- **mr** मराठी: `आधीच तुमच्या संग्रहात आहे: “{name}”`
+- **ja** 日本語: `すでにライブラリにあります：「{name}」`
+- **zh-Hans** 简体中文: `已在你的图库中：“{name}”`
+
+### `pics.manage`
+
+- **en** (source, unapproved): Manage pictures
+- **es** Español: `Gestionar imágenes`
+- **fr** Français: `Gérer les images`
+- **de** Deutsch: `Bilder verwalten`
+- **it** Italiano: `Gestisci immagini`
+- **pt** Português: `Gerir imagens`
+- **nl** Nederlands: `Afbeeldingen beheren`
+- **pl** Polski: `Zarządzaj obrazami`
+- **ru** Русский: `Управление изображениями`
+- **tr** Türkçe: `Görselleri yönet`
+- **ar** العربية: `إدارة الصور`
+- **hi** हिन्दी: `तस्वीरें प्रबंधित करें`
+- **mr** मराठी: `चित्रे व्यवस्थापित करा`
+- **ja** 日本語: `画像を管理`
+- **zh-Hans** 简体中文: `管理图片`
+
+### `pics.close`
+
+- **en** (source, unapproved): Close
+- **es** Español: `Cerrar`
+- **fr** Français: `Fermer`
+- **de** Deutsch: `Schließen`
+- **it** Italiano: `Chiudi`
+- **pt** Português: `Fechar`
+- **nl** Nederlands: `Sluiten`
+- **pl** Polski: `Zamknij`
+- **ru** Русский: `Закрыть`
+- **tr** Türkçe: `Kapat`
+- **ar** العربية: `إغلاق`
+- **hi** हिन्दी: `बंद करें`
+- **mr** मराठी: `बंद करा`
+- **ja** 日本語: `閉じる`
+- **zh-Hans** 简体中文: `关闭`
+
+### `pics.dupName`
+
+- **en** (source, unapproved): {name} ({n})
+- **es** Español: `{name} ({n})`
+- **fr** Français: `{name} ({n})`
+- **de** Deutsch: `{name} ({n})`
+- **it** Italiano: `{name} ({n})`
+- **pt** Português: `{name} ({n})`
+- **nl** Nederlands: `{name} ({n})`
+- **pl** Polski: `{name} ({n})`
+- **ru** Русский: `{name} ({n})`
+- **tr** Türkçe: `{name} ({n})`
+- **ar** العربية: `{name} ({n})`
+- **hi** हिन्दी: `{name} ({n})`
+- **mr** मराठी: `{name} ({n})`
+- **ja** 日本語: `{name} ({n})`
+- **zh-Hans** 简体中文: `{name} ({n})`

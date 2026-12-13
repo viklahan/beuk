@@ -1659,9 +1659,9 @@ async function wave2bChecks(origin) {
     /* #A8 the library: a used picture asks, Remove it everywhere, Undo: back exactly */
     const preLib = await exportBackup(page);
     await choose(page, 0);
-    await page.click('#btnInsertImage');
-    await page.waitForSelector('#imgLib [data-imgdel="p2"]');
-    await page.evaluate(() => document.querySelector('#imgLib [data-imgdel="p2"]').click());
+    await page.click('#btnPictures'); // BEUK:pictures — the library's delete lives on the Pictures screen
+    await page.waitForSelector('#picLib [data-imgdel="p2"]');
+    await page.evaluate(() => document.querySelector('#picLib [data-imgdel="p2"]').click());
     await page.waitForSelector('#modalImgRemove');
     const uses = await page.textContent('#imgRmUses');
     const focusCancel = await page.evaluate(() => document.activeElement?.id);
@@ -1669,12 +1669,12 @@ async function wave2bChecks(origin) {
     await page.waitForSelector('#modalImgRemove', { state: 'detached' });
     const gone = (await w2bExport(page)).book;
     await page.locator('#toasts .toast-action').last().click();
-    await page.waitForFunction(() => document.querySelector('#imgLib [data-libimg="p2"]'));
+    await page.waitForFunction(() => document.querySelector('#picLib [data-picid="p2"]'));
     const back = (await w2bExport(page)).book;
     check(focusCancel === 'btnImgRmCancel' && uses.includes('Chapter 3') && !gone.images.some((x) => x.id === 'p2') && gone.history[0].auto === 'imgremove'
       && JSON.stringify(noHistory(back)) === JSON.stringify(noHistory(preLib.json.book)),
       `wave 2b #A8 images.delete.used-clears-roles in Chromium: the confirm lists "${uses.trim()}" with focus on Cancel (${focusCancel}); Remove it everywhere takes it out (History first); Undo gives the book back exactly`);
-    await page.click('#btnCloseImage');
+    await page.click('#btnClosePictures');
     await one.close();
     await harvestCsp(page);
   } finally {
@@ -1786,9 +1786,13 @@ async function wave2bChecks(origin) {
     await page.click('#btnInsertImage');
     await page.waitForSelector('#imgLib [data-libimg] img');
     const n = await page.$$eval('#imgLib [data-libimg] img', (e) => e.length);
-    const sampleDel = await page.$$eval('#imgLib [data-imgdel^="sample-img"]', (e) => e.length);
-    const toolsNote = (await page.textContent('#imgLibTools')) || '';
     await page.click('#btnCloseImage');
+    // the sample's delete controls and the tools row: on the Pictures screen (BEUK:pictures)
+    await page.click('#btnPictures');
+    await page.waitForSelector('#picLib .pic-card');
+    const sampleDel = await page.$$eval('#picLib [data-imgdel^="sample-img"]', (e) => e.length);
+    const toolsNote = (await page.textContent('#imgLibTools')) || '';
+    await page.click('#btnClosePictures');
     const growth = (h1 - h0) / 1024 / 1024;
     note(`wave 2b #5: heap after 2 opens/closes of Insert Image on the sample (${n} pictures shown): ${(h0 / 1024 / 1024).toFixed(2)} MB (read again: ${(h0b / 1024 / 1024).toFixed(2)} MB); after 10 more: ${(h1 / 1024 / 1024).toFixed(2)} MB (${growth >= 0 ? '+' : ''}${growth.toFixed(2)} MB); blob URLs during the 12 opens: made ${blobs.made - blobsBefore.made}, revoked ${blobs.revoked - blobsBefore.revoked}`);
     check(growth < 2 && n > 0, `wave 2b #5: ten more opens of the library on the sample grow the heap by ${growth.toFixed(2)} MB (gate 2 MB, as Insights)`);

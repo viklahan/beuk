@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import { packValue } from './pics.js';
+import { packValue, unpackValue } from './pics.js';
 import { isPosition, spread } from './order.js';
 import { placeOrder } from './sections.js';
 
@@ -123,6 +123,24 @@ function listIds(items: Y.Map<unknown>, order: Y.Map<unknown>): string[] {
   placed.sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0));
   loose.sort();
   return [...placed.map((x) => x[1]), ...loose];
+}
+
+/** Write a fresh copy of one element of a top-level keyed list (its `items` entry and its `order` position), unchanged.
+ *  A delete only removes the item it has seen, so a removal of that element made concurrently elsewhere (another tab,
+ *  another device, not yet merged) no longer takes it: the copy survives the merge. For a writer that has just chosen
+ *  to keep using the element (studio BEUK:pictures, an upload that reuses an existing picture). The cost: a concurrent
+ *  edit of a field of the old copy is lost to this one. Call inside the write's transaction. False (nothing written):
+ *  the value is not a keyed list, or holds no such id. */
+export function keepListElement(ydoc: Y.Doc, key: string, id: string): boolean {
+  const list = ydoc.getMap<unknown>('meta').get(key); // 'meta': model.ts META
+  if (!isListMap(list)) return false;
+  const items = list.get('items') as Y.Map<unknown>, order = list.get('order') as Y.Map<unknown>;
+  if (!items.has(id)) return false;
+  const plain = fromStored(items.get(id));
+  const pos = order.get(id);
+  items.set(id, toStored(ydoc, unpackValue(ydoc, plain), key + '[]'));
+  if (pos !== undefined) order.set(id, pos);
+  return true;
 }
 
 /* ---- toStored / fromStored ---- */
