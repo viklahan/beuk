@@ -18,6 +18,7 @@ import type { Duplex } from 'node:stream';
 import { WebSocketServer, type WebSocket } from 'ws';
 import * as Y from 'yjs';
 import { AgoraAuthError, type AgoraHub, type ManagedConnection } from './hub.js';
+import { agoraT, pickAgoraLang } from './strings.js';
 import { parseAgoraDocName, type AgoraWireMessage } from './types.js';
 
 function toBase64(bytes: Uint8Array): string {
@@ -125,6 +126,7 @@ export function createAgoraUpgradeHandler(hub: AgoraHub): AgoraUpgradeHandler {
     }
 
     wss.handleUpgrade(req, socket, head, (ws) => {
+      const lang = pickAgoraLang(req.headers['accept-language']);
       let conn: ManagedConnection;
       try {
         conn = hub.registerConnection(check.user, {
@@ -161,7 +163,7 @@ export function createAgoraUpgradeHandler(hub: AgoraHub): AgoraUpgradeHandler {
           },
         });
       } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Connection refused';
+        const msg = err instanceof Error ? err.message : agoraT('agora.error.connectionRefused', undefined, lang);
         ws.close(4429, msg);
         return;
       }
@@ -175,34 +177,41 @@ export function createAgoraUpgradeHandler(hub: AgoraHub): AgoraUpgradeHandler {
       };
 
       ws.on('message', (raw) => {
+        if (conn.closed) return;
+
+        let msg: AgoraWireMessage;
+        try {
+          const text = typeof raw === 'string' ? raw : raw.toString('utf8');
+          msg = JSON.parse(text) as AgoraWireMessage;
+        } catch {
+          return;
+        }
+        if (!msg || typeof msg.type !== 'string' || typeof msg.documentName !== 'string') {
+          return;
+        }
+
+        const docName = msg.documentName;
+        // Round 3 item 6 (a per-socket unauthQueueLimit counted per document) is NOT taken: the studio opens one
+        // message per chapter at connect, so a book with unauthQueueLimit (32) chapters or more could never stay
+        // connected (REVIEW-agora-part-1-round-3.md). Round 4: one shared auth per book, a book's chapters waiting on it.
+
+        const parsed = parseAgoraDocName(docName);
+        if (!parsed) {
+          sendJson(ws, {
+            type: 'error',
+            documentName: docName,
+            code: 'invalid_doc_name',
+            message: agoraT('agora.error.invalidDocName', undefined, lang),
+          });
+          return;
+        }
+
         void (async () => {
-          let msg: AgoraWireMessage;
-          try {
-            const text = typeof raw === 'string' ? raw : raw.toString('utf8');
-            msg = JSON.parse(text) as AgoraWireMessage;
-          } catch {
-            return;
-          }
-          if (!msg || typeof msg.type !== 'string' || typeof msg.documentName !== 'string') {
-            return;
-          }
-
-          const docName = msg.documentName;
-          const parsed = parseAgoraDocName(docName);
-          if (!parsed) {
-            sendJson(ws, {
-              type: 'error',
-              documentName: docName,
-              code: 'invalid_doc_name',
-              message: 'Invalid document name',
-            });
-            return;
-          }
-
           let ctx;
           try {
             ctx = await ensureDocAuth(docName);
           } catch (err) {
+            if (conn.closed) return;
             if (err instanceof AgoraAuthError) {
               if (err.code === 'removed' || err.code === 'not_member') {
                 sendJson(ws, {
@@ -227,13 +236,16 @@ export function createAgoraUpgradeHandler(hub: AgoraHub): AgoraUpgradeHandler {
               type: 'error',
               documentName: docName,
               code: 'auth_failed',
-              message: 'Authentication failed',
+              message: agoraT('agora.error.authFailed', undefined, lang),
             });
             return;
           }
 
+          if (conn.closed) return;
+
           if (msg.type === 'sync_step_1') {
             const doc = await hub.loadDocument(docName);
+            if (conn.closed) return;
             const clientSv = msg.payload ? fromBase64(msg.payload) : null;
             const diff = clientSv && clientSv.byteLength > 0
               ? Y.encodeStateAsUpdate(doc, clientSv)
@@ -280,8 +292,9 @@ export function createAgoraUpgradeHandler(hub: AgoraHub): AgoraUpgradeHandler {
               sendJson(ws, {
                 type: 'error',
                 documentName: docName,
-                code: 'write_refused',
+                code: result.code ?? 'write_refused',
                 message: result.reason,
+                seq: typeof msg.seq === 'number' ? msg.seq : undefined,
               });
               return;
             }

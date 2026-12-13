@@ -10,11 +10,13 @@
  *   so client-side Keystroke Rescue + CaretKeeper run on every remote change.
  * - Local persistence uses `agora:<agoraBookId>` (and `agora:<agoraBookId>~<key>`),
  *   never rewriting `meta.bookId`.
- * - Pending unsynced updates are persisted alongside the book so the unsynced
- *   counter survives a page reload and is never reset to 0 before server ack.
- * - Updates larger than `MAX_WS_UPDATE_BYTES` (4 MB) are NEVER silently dropped:
- *   they remain counted as unsynced and surface a clear oversized warning until
- *   cleared or synced.
+ * - Pending unsynced update markers are persisted in `localStorage` so the
+ *   unsynced counter survives a page reload and is never reset to 0 before
+ *   server ack.
+ * - Updates whose serialized wire frame exceeds `AGORA_MAX_WS_PAYLOAD_BYTES`
+ *   (5 MiB, shared with the server) are NEVER silently dropped: they remain
+ *   counted as unsynced and surface a clear oversized warning until cleared
+ *   or synced.
  * - Honest sync line: `"Saved to the circle"` is set ONLY after an explicit
  *   server acknowledgement (`stored`) when no unsynced or oversized updates
  *   remain — NEVER on a local write or local IndexedDB commit.
@@ -32,21 +34,19 @@ import {
   BLOB_MARKS,
   BLOB_ORIGIN,
   BLOBS,
-  META,
-  PIC_REF,
   attachBody,
   bodyDoc,
   bodyEntries,
   detachBody,
-  fromStored,
-  isPicRef,
   observeSections,
   onBodyAttached,
+  picRefsInMeta,
   removeSection,
   sectionByKey,
   sectionHasBody,
   sectionKeys,
 } from '@book/editor/index.js';
+import { watchBookUpdates } from '../book/store';
 import { applyRemoteUpdate } from '../editor/rescueCore';
 import { fetchAgoraPicture, uploadAgoraPicture } from './api';
 import {
@@ -57,7 +57,9 @@ import {
   updateAgoraSync,
 } from './state';
 import {
+  AGORA_MAX_WS_PAYLOAD_BYTES,
   agoraDeviceStorageKey,
+  agoraFrameByteLength,
   peerColorIndex,
   type AgoraPeerPresence,
   type AgoraReadOnlyReason,
@@ -67,13 +69,14 @@ import {
   type AgoraWireMessage,
 } from './types';
 
+export { AGORA_MAX_WS_PAYLOAD_BYTES } from './types';
 export type { AgoraWireMessage } from './types';
 
 export const AGORA_REMOTE_ORIGIN = 'agora-remote';
 export const AGORA_PICTURE_ORIGIN = BLOB_ORIGIN;
 
-/** Maximum single Yjs update payload pushed over the WebSocket (4 MiB). */
-export const MAX_WS_UPDATE_BYTES = 4 * 1024 * 1024;
+/** Shared maximum serialized WebSocket wire frame size in bytes (5 MiB). */
+export const MAX_WS_UPDATE_BYTES = AGORA_MAX_WS_PAYLOAD_BYTES;
 
 export interface AgoraStorageLike {
   getItem(key: string): string | null;
@@ -85,6 +88,7 @@ interface PersistedPendingEntry {
   docName: string;
   seq: number;
   oversized?: boolean;
+  docTooLarge?: boolean;
 }
 
 function pendingStorageKey(agoraBookId: string): string {
@@ -215,6 +219,7 @@ function loadPendingEntries(
         docName: item.docName,
         seq: item.seq,
         ...(item.oversized ? { oversized: true } : {}),
+        ...(item.docTooLarge ? { docTooLarge: true } : {}),
       }));
   } catch {
     return [];
@@ -329,7 +334,6 @@ interface TrackedDoc {
   sectionKey: string | null;
   doc: Y.Doc;
   persistence: IndexeddbPersistence | null;
-  offUpdate: () => void;
 }
 
 /**
@@ -346,6 +350,8 @@ export class AgoraSyncController {
   private readonly peers = new Map<string, AgoraPeerPresence>();
   private readonly fetchedPictures = new Set<string>();
   private readonly uploadedPictures = new Set<string>();
+  /** In-flight reconnect / sync_step_1 resync seq -> docName (never pushed into pendingEntries). */
+  private readonly inFlightResyncs = new Map<number, string>();
 
   private pendingEntries: PersistedPendingEntry[] = [];
   private spineExcludedSv: Map<number, number> = new Map();
@@ -362,6 +368,7 @@ export class AgoraSyncController {
   private localChapterKey: string | null = null;
   private localCaretOffset: number | null = null;
   private localAnchorOffset: number | null = null;
+  private offBookUpdates: (() => void) | null = null;
   private offSections: (() => void) | null = null;
   private offBodyAttach: (() => void) | null = null;
   private offOnline: (() => void) | null = null;
@@ -396,8 +403,9 @@ export class AgoraSyncController {
 
   private syncCountersFromPending(): void {
     this.unsyncedCount = this.pendingEntries.length;
+    const hasDocTooLarge = this.pendingEntries.some((e) => e.docTooLarge === true);
     const hasOversized = this.pendingEntries.some((e) => e.oversized === true);
-    this.oversizedError = hasOversized ? 'oversized' : null;
+    this.oversizedError = hasDocTooLarge ? 'doc_too_large' : hasOversized ? 'oversized' : null;
   }
 
   private persistPending(): void {
@@ -435,6 +443,10 @@ export class AgoraSyncController {
       }
       this.ensureSectionDocs();
     }
+
+    this.offBookUpdates = watchBookUpdates(this.spine, (docKey, update, origin, doc, tr) => {
+      this.handleBookUpdate(docKey, update, origin, doc, tr);
+    });
 
     this.offBodyAttach = onBodyAttached(this.spine, (key, doc) => {
       if (!this.spineHydrated) return;
@@ -492,7 +504,6 @@ export class AgoraSyncController {
   private untrackDoc(docName: string): void {
     const entry = this.tracked.get(docName);
     if (!entry) return;
-    entry.offUpdate();
     if (entry.persistence) {
       void entry.persistence.destroy().catch(() => undefined);
     }
@@ -525,99 +536,113 @@ export class AgoraSyncController {
     const dbName = sectionKey ? `${baseKey}~${sectionKey}` : baseKey;
     const initialPersistence = persistLocal ? new IndexeddbPersistence(dbName, doc) : null;
 
-    const entry: TrackedDoc = {
+    this.tracked.set(docName, {
       docName,
       sectionKey,
       doc,
       persistence: initialPersistence,
-      offUpdate: () => undefined,
-    };
+    });
+  }
 
-    const onUpdate = (update: Uint8Array, origin: unknown, _doc: Y.Doc, tr?: Y.Transaction) => {
-      if (this.destroyed || this.removed) return;
-      // Ignore remote updates, local IndexedDB hydration, and picture blob-store writes.
-      const isPictureOrBlobWrite =
-        origin === AGORA_PICTURE_ORIGIN || (sectionKey === null && this.isBlobsOnlyTransaction(doc, tr));
-      if (isPictureOrBlobWrite && sectionKey === null && tr?.afterState) {
-        const hasPendingSpine = this.pendingEntries.some((e) => e.docName === docName && !e.oversized);
-        if (!hasPendingSpine) {
-          this.spineExcludedSv = mergeStateVectorMaps(this.spineExcludedSv, tr.afterState);
-          saveSpineExcludedSv(this.agoraBookId, this.storage, this.spineExcludedSv);
-        }
-        return;
-      }
-      if (
-        origin === AGORA_REMOTE_ORIGIN ||
-        (entry.persistence !== null && origin === entry.persistence) ||
-        isPictureOrBlobWrite
-      ) {
-        return;
-      }
-      if (this.readOnly) {
-        // Read-only members never push updates to the circle.
-        return;
-      }
+  private handleBookUpdate(
+    docKey: string,
+    update: Uint8Array,
+    origin: unknown,
+    doc: Y.Doc,
+    tr?: Y.Transaction,
+  ): void {
+    if (this.destroyed || this.removed) return;
+    const docName =
+      docKey === ''
+        ? agoraSpineDocName(this.agoraBookId)
+        : agoraSectionDocName(this.agoraBookId, docKey);
+    const entry = this.tracked.get(docName);
+    if (!entry || entry.doc !== doc) return;
+    const sectionKey = entry.sectionKey;
 
-      const nextSeq = ++this.seq;
-      if (update.byteLength > MAX_WS_UPDATE_BYTES) {
-        // Never silently drop oversized updates: persist as unsynced & surface a clear warning.
-        this.pendingEntries.push({ docName, seq: nextSeq, oversized: true });
-        this.persistPending();
-        updateAgoraSync({
-          state: this.isSocketOpen() ? 'connected' : 'offline',
-          unsyncedCount: this.unsyncedCount,
-          serverAcked: false,
-          oversizedError: this.oversizedError,
-        });
-        return;
+    // Ignore remote updates, local IndexedDB hydration, and picture blob-store writes.
+    const isPictureOrBlobWrite =
+      origin === AGORA_PICTURE_ORIGIN || (sectionKey === null && this.isBlobsOnlyTransaction(doc, tr));
+    if (isPictureOrBlobWrite && sectionKey === null && tr?.afterState) {
+      const hasPendingSpine = this.pendingEntries.some((e) => e.docName === docName && !e.oversized);
+      if (!hasPendingSpine) {
+        this.spineExcludedSv = mergeStateVectorMaps(this.spineExcludedSv, tr.afterState);
+        saveSpineExcludedSv(this.agoraBookId, this.storage, this.spineExcludedSv);
       }
+      return;
+    }
+    if (
+      origin === AGORA_REMOTE_ORIGIN ||
+      (entry.persistence !== null && origin === entry.persistence) ||
+      isPictureOrBlobWrite
+    ) {
+      return;
+    }
+    if (this.readOnly) {
+      // Read-only members never push updates to the circle.
+      return;
+    }
 
-      this.pendingEntries.push({ docName, seq: nextSeq });
+    const nextSeq = ++this.seq;
+    const frame = JSON.stringify({
+      type: 'update',
+      documentName: docName,
+      payload: bytesToBase64(update),
+      seq: nextSeq,
+    } satisfies AgoraWireMessage);
+    if (agoraFrameByteLength(frame) > AGORA_MAX_WS_PAYLOAD_BYTES) {
+      // Never silently drop oversized frames: persist as unsynced & surface a clear warning.
+      this.pendingEntries.push({ docName, seq: nextSeq, oversized: true });
       this.persistPending();
+      updateAgoraSync({
+        state: this.isSocketOpen() ? 'connected' : 'offline',
+        unsyncedCount: this.unsyncedCount,
+        serverAcked: false,
+        oversizedError: this.oversizedError,
+      });
+      return;
+    }
 
-      if (this.isSocketOpen()) {
-        // Sent to server, but NOT yet "Saved to the circle" until server acks!
-        updateAgoraSync({
-          state: 'connected',
-          unsyncedCount: this.unsyncedCount,
-          serverAcked: false,
-          oversizedError: this.oversizedError,
-        });
-        this.sendMessage({
-          type: 'update',
-          documentName: docName,
-          payload: bytesToBase64(update),
-          seq: nextSeq,
-        });
-      } else {
-        setAgoraSyncState('offline', {
-          unsyncedCount: this.unsyncedCount,
-          serverAcked: false,
-          oversizedError: this.oversizedError,
-        });
-      }
+    this.pendingEntries.push({ docName, seq: nextSeq });
+    this.persistPending();
 
-      if (sectionKey === null) {
-        void this.reconcilePictures();
-      }
-    };
+    if (this.isSocketOpen()) {
+      // Sent to server, but NOT yet "Saved to the circle" until server acks!
+      updateAgoraSync({
+        state: 'connected',
+        unsyncedCount: this.unsyncedCount,
+        serverAcked: false,
+        oversizedError: this.oversizedError,
+      });
+      this.sendRawFrame(frame);
+    } else {
+      setAgoraSyncState('offline', {
+        unsyncedCount: this.unsyncedCount,
+        serverAcked: false,
+        oversizedError: this.oversizedError,
+      });
+    }
 
-    entry.offUpdate = () => doc.off('update', onUpdate);
-    doc.on('update', onUpdate);
-    this.tracked.set(docName, entry);
+    if (sectionKey === null) {
+      void this.reconcilePictures();
+    }
   }
 
   private isSocketOpen(): boolean {
     return this.socket !== null && this.socket.readyState === 1;
   }
 
-  private sendMessage(msg: AgoraWireMessage): void {
+  private sendRawFrame(serializedFrame: string): void {
     if (!this.isSocketOpen()) return;
     try {
-      this.socket!.send(JSON.stringify(msg));
+      this.socket!.send(serializedFrame);
     } catch {
       /* socket dropped mid-send; close handler transitions to offline */
     }
+  }
+
+  private sendMessage(msg: AgoraWireMessage): void {
+    this.sendRawFrame(JSON.stringify(msg));
   }
 
   private sendSyncStep1(docName: string, doc: Y.Doc, empty = false): void {
@@ -630,14 +655,25 @@ export class AgoraSyncController {
     });
   }
 
-  private sendFullOrDiffUpdate(
+  private sendResyncUpdate(
     docName: string,
     payloadBytes: Uint8Array,
     type: 'update' | 'sync_step_2',
   ): void {
     const seq = ++this.seq;
-    if (payloadBytes.byteLength > MAX_WS_UPDATE_BYTES) {
-      this.pendingEntries.push({ docName, seq, oversized: true });
+    const frame = JSON.stringify({
+      type,
+      documentName: docName,
+      payload: bytesToBase64(payloadBytes),
+      seq,
+    } satisfies AgoraWireMessage);
+    if (agoraFrameByteLength(frame) > AGORA_MAX_WS_PAYLOAD_BYTES) {
+      const existing = this.pendingEntries.filter((e) => e.docName === docName && !e.oversized);
+      if (existing.length > 0) {
+        for (const e of existing) e.oversized = true;
+      } else if (!this.pendingEntries.some((e) => e.docName === docName && e.oversized)) {
+        this.pendingEntries.push({ docName, seq, oversized: true });
+      }
       this.persistPending();
       updateAgoraSync({
         state: this.isSocketOpen() ? 'connected' : 'offline',
@@ -648,14 +684,9 @@ export class AgoraSyncController {
       return;
     }
 
-    this.pendingEntries.push({ docName, seq });
-    this.persistPending();
-    this.sendMessage({
-      type,
-      documentName: docName,
-      payload: bytesToBase64(payloadBytes),
-      seq,
-    });
+    // Track reconnect / sync_step_1 resync seqs separately so reconnecting NEVER inflates unsyncedCount.
+    this.inFlightResyncs.set(seq, docName);
+    this.sendRawFrame(frame);
   }
 
   /** Opens (or reopens) the shared WebSocket to `/agora`. */
@@ -718,7 +749,7 @@ export class AgoraSyncController {
         if (!this.readOnly && hadUnsynced) {
           const spineDiff = this.encodeDocDiffForServer(spineTracked, null);
           if (spineDiff.byteLength > 2) {
-            this.sendFullOrDiffUpdate(spineTracked.docName, spineDiff, 'update');
+            this.sendResyncUpdate(spineTracked.docName, spineDiff, 'update');
           }
         }
       }
@@ -727,7 +758,7 @@ export class AgoraSyncController {
         if (entry.docName === spineName) continue;
         this.sendSyncStep1(entry.docName, entry.doc);
         if (!this.readOnly && hadUnsynced) {
-          this.sendFullOrDiffUpdate(entry.docName, Y.encodeStateAsUpdate(entry.doc), 'update');
+          this.sendResyncUpdate(entry.docName, Y.encodeStateAsUpdate(entry.doc), 'update');
         }
       }
 
@@ -742,6 +773,7 @@ export class AgoraSyncController {
     ws.onclose = (ev) => {
       if (this.destroyed || this.socket !== ws) return;
       this.socket = null;
+      this.inFlightResyncs.clear();
       // 4403 / 4401 = explicit server refusal / removal from circle
       if (ev.code === 4403 || ev.reason === 'removed' || ev.reason === 'not_member') {
         this.handleRemoval(null);
@@ -865,17 +897,67 @@ export class AgoraSyncController {
       return;
     }
 
+    if (msg.type === 'error' && msg.code === 'doc_too_large') {
+      if (typeof msg.seq === 'number') {
+        this.inFlightResyncs.delete(msg.seq);
+      }
+      const docName = msg.documentName;
+      let marked = false;
+      if (typeof msg.seq === 'number') {
+        const exact = this.pendingEntries.find((e) => e.seq === msg.seq);
+        if (exact) {
+          exact.docTooLarge = true;
+          marked = true;
+        }
+      }
+      if (!marked) {
+        const forDoc = this.pendingEntries.filter((e) => e.docName === docName && !e.oversized);
+        if (forDoc.length > 0) {
+          for (const e of forDoc) e.docTooLarge = true;
+          marked = true;
+        }
+      }
+      if (!marked) {
+        this.pendingEntries.push({
+          docName,
+          seq: typeof msg.seq === 'number' ? msg.seq : ++this.seq,
+          docTooLarge: true,
+        });
+      }
+      this.persistPending();
+      updateAgoraSync({
+        state: this.isSocketOpen() ? 'connected' : 'offline',
+        unsyncedCount: this.unsyncedCount,
+        serverAcked: false,
+        errorMessage: msg.message ?? null,
+        oversizedError: this.oversizedError,
+      });
+      return;
+    }
+
     if (msg.type === 'stored') {
       if (typeof msg.seq === 'number') {
         const ackSeq = msg.seq;
-        const matched = this.pendingEntries.find((e) => !e.oversized && e.seq === ackSeq);
-        if (matched) {
-          // Acknowledging a full-state/doc update clears earlier non-oversized entries for that doc too.
+        const resyncDoc = this.inFlightResyncs.get(ackSeq);
+        if (resyncDoc !== undefined) {
+          this.inFlightResyncs.delete(ackSeq);
+          // Acknowledging a full-state/doc resync commits all earlier non-oversized pending edits on that doc.
           this.pendingEntries = this.pendingEntries.filter(
-            (e) => e.oversized || (e.seq !== ackSeq && !(e.docName === matched.docName && e.seq <= ackSeq)),
+            (e) => e.oversized || !(e.docName === resyncDoc && e.seq <= ackSeq),
           );
+        } else {
+          const matched = this.pendingEntries.find((e) => !e.oversized && e.seq === ackSeq);
+          if (matched) {
+            // Acknowledging a doc update clears earlier non-oversized entries for that doc too.
+            this.pendingEntries = this.pendingEntries.filter(
+              (e) =>
+                e.oversized ||
+                (e.seq !== ackSeq && !(e.docName === matched.docName && e.seq <= ackSeq)),
+            );
+          }
         }
       } else {
+        this.inFlightResyncs.clear();
         this.pendingEntries = this.pendingEntries.filter((e) => e.oversized);
       }
       this.persistPending();
@@ -886,6 +968,7 @@ export class AgoraSyncController {
         setAgoraSyncState('saved', {
           unsyncedCount: 0,
           serverAcked: true,
+          errorMessage: null,
           oversizedError: null,
         });
       } else {
@@ -938,7 +1021,7 @@ export class AgoraSyncController {
       const remoteSv = base64ToBytes(msg.payload);
       const diff = this.encodeDocDiffForServer(target, remoteSv);
       if (diff.byteLength > 2) {
-        this.sendFullOrDiffUpdate(msg.documentName, diff, 'sync_step_2');
+        this.sendResyncUpdate(msg.documentName, diff, 'sync_step_2');
       }
     }
   }
@@ -1037,22 +1120,7 @@ export class AgoraSyncController {
   async reconcilePictures(): Promise<void> {
     if (this.destroyed || this.removed) return;
     const blobs = this.spine.getMap<unknown>(BLOBS);
-    const meta = this.spine.getMap<unknown>(META);
-
-    const referencedShas = new Set<string>();
-    const walk = (val: unknown): void => {
-      if (typeof val === 'string') {
-        if (isPicRef(val)) referencedShas.add(val.slice(PIC_REF.length));
-      } else if (Array.isArray(val)) {
-        for (const item of val) walk(item);
-      } else if (val && typeof val === 'object') {
-        for (const v of Object.values(val as Record<string, unknown>)) walk(v);
-      }
-    };
-
-    for (const [, rawVal] of meta.entries()) {
-      walk(fromStored(rawVal));
-    }
+    const referencedShas = picRefsInMeta(this.spine);
 
     for (const sha of referencedShas) {
       const existing = blobs.get(sha);
@@ -1124,10 +1192,13 @@ export class AgoraSyncController {
       clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;
     }
+    this.offBookUpdates?.();
+    this.offBookUpdates = null;
     this.offSections?.();
     this.offBodyAttach?.();
     this.offOnline?.();
     this.offOffline?.();
+    this.inFlightResyncs.clear();
 
     if (this.isSocketOpen()) {
       this.sendMessage({
@@ -1150,7 +1221,6 @@ export class AgoraSyncController {
 
     const persistences: Promise<unknown>[] = [];
     for (const entry of this.tracked.values()) {
-      entry.offUpdate();
       if (entry.persistence) {
         persistences.push(entry.persistence.destroy().catch(() => undefined));
       }
@@ -1173,6 +1243,13 @@ export function formatSyncLine(
 ): { label: string; ariaLabel: string } {
   if (sync.state === 'removed') {
     const label = t('agora.status.removed');
+    return { label, ariaLabel: `Agora: ${label}` };
+  }
+  if (sync.oversizedError === 'doc_too_large') {
+    const label =
+      sync.unsyncedCount <= 1
+        ? t('agora.docTooLargeOne')
+        : t('agora.docTooLarge', { n: sync.unsyncedCount });
     return { label, ariaLabel: `Agora: ${label}` };
   }
   if (sync.oversizedError) {

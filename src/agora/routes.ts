@@ -119,14 +119,14 @@ export async function getOwnerDeletionWarning(
   const rows = await db.query<{
     book_id: string;
     manuscript_id: string;
-    title: string;
+    title: string | null;
     member_id: string | null;
     member_email: string | null;
     member_role: AgoraRole | null;
   }>(
     `select ab.id as book_id,
             ab.manuscript_id,
-            coalesce(m.title, 'Untitled Book') as title,
+            m.title as title,
             am.user_id as member_id,
             u.email as member_email,
             am.role as member_role
@@ -156,7 +156,7 @@ export async function getOwnerDeletionWarning(
       entry = {
         bookId: r.book_id,
         manuscriptId: r.manuscript_id,
-        title: r.title,
+        title: r.title || agoraT('agora.untitledBook'),
         members: [],
       };
       byBook.set(r.book_id, entry);
@@ -255,17 +255,18 @@ export async function notifyCircleMembersOfBookDeletion(opts: {
   const { db, mailer, hub, manuscriptId, ownerUserId, ownerEmail } = opts;
   const nowIso = (opts.now ?? new Date()).toISOString();
 
-  const bookRes = await db.query<{ id: string; title: string }>(
-    `select ab.id, coalesce(m.title, 'Untitled Book') as title
+  const bookRes = await db.query<{ id: string; title: string | null }>(
+    `select ab.id, m.title as title
      from agora_books ab
      join manuscripts m on m.id = ab.manuscript_id
      where ab.manuscript_id = $1 and ab.owner_id = $2`,
     [manuscriptId, ownerUserId],
   );
-  const book = bookRes.rows[0];
-  if (!book) {
+  const rawBook = bookRes.rows[0];
+  if (!rawBook) {
     return { isAgora: false, notified: 0, disconnected: 0, revokedShares: 0 };
   }
+  const book = { id: rawBook.id, title: rawBook.title || agoraT('agora.untitledBook') };
 
   const membersRes = await db.query<{ user_id: string; email: string }>(
     `select am.user_id, u.email
@@ -323,7 +324,7 @@ export async function cleanupMemberOnAccountDeletion(opts: {
   userId: string;
 }): Promise<{ disconnected: number; sharesRevoked: number }> {
   const { db, hub, userId } = opts;
-  const disconnected = hub.disconnectUser(userId, undefined, 'Account deleted');
+  const disconnected = hub.disconnectUser(userId, undefined, agoraT('agora.close.accountDeleted'));
   const memberships = await db.query<{ manuscript_id: string }>(
     `select ab.manuscript_id
      from agora_members am
@@ -383,7 +384,8 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
   const requireUser = async (req: Request, res: Response): Promise<SessionIdentity | null> => {
     const user = await resolveSession(req);
     if (!user) {
-      res.status(401).json({ error: 'Sign in required' });
+      const lang = pickAgoraLang(req.header('accept-language'));
+      res.status(401).json({ error: agoraT('agora.error.signInRequired', undefined, lang) });
       return null;
     }
     return user;
@@ -413,12 +415,13 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
   router.get('/books', async (req: Request, res: Response) => {
     const user = await requireUser(req, res);
     if (!user) return;
+    const lang = pickAgoraLang(req.header('accept-language'));
     const r = await db.query<{
       book_id: string;
       manuscript_id: string;
       owner_id: string;
       owner_email: string;
-      title: string;
+      title: string | null;
       role: AgoraRole;
       member_count: string | number;
       created_at: string;
@@ -427,7 +430,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
               ab.manuscript_id,
               ab.owner_id,
               coalesce(ou.email, '') as owner_email,
-              coalesce(m.title, 'Untitled Book') as title,
+              m.title as title,
               am.role,
               (select count(*) from agora_members m2 where m2.book_id = ab.id and m2.removed_at is null) as member_count,
               ab.created_at
@@ -439,14 +442,14 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
        order by ab.created_at desc`,
       [user.id],
     );
-    const plan = evaluateAgoraPlan(await resolveAccess(user.id));
+    const plan = evaluateAgoraPlan(await resolveAccess(user.id), lang);
     res.json({
       books: r.rows.map((row) => ({
         agoraBookId: row.book_id,
         manuscriptId: row.manuscript_id,
         ownerId: row.owner_id,
         ownerName: displayNameFromEmail(row.owner_email) || row.owner_email,
-        title: row.title,
+        title: row.title || agoraT('agora.untitledBook', undefined, lang),
         role: row.role,
         memberCount: Number(row.member_count),
         readOnly: !roleHasRight(row.role, 'write') || !plan.paid,
@@ -462,7 +465,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
     const lang = pickAgoraLang(req.header('accept-language'));
 
     if (!isAccountAllowedForAgora(config, user.id)) {
-      res.status(403).json({ error: 'Agora is not enabled for this account.' });
+      res.status(403).json({ error: agoraT('agora.error.notAllowed', undefined, lang) });
       return;
     }
 
@@ -479,7 +482,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
     if (expectedRevision === null) {
       res.status(428).json({
         code: 'if_match_required',
-        error: 'Save your book first and send its current revision in If-Match before starting a circle.',
+        error: agoraT('agora.error.ifMatchRequired', undefined, lang),
       });
       return;
     }
@@ -502,7 +505,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
         return;
       }
       console.error('[agora] start circle failed', err);
-      res.status(500).json({ error: 'Could not start the circle.' });
+      res.status(500).json({ error: agoraT('agora.error.startFailed', undefined, lang) });
     }
   });
 
@@ -528,22 +531,26 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
       id: string;
       manuscript_id: string;
       owner_id: string;
-      title: string;
+      title: string | null;
       revision: number;
     }>(
       `select ab.id, ab.manuscript_id, ab.owner_id,
-              coalesce(m.title, 'Untitled Book') as title,
+              m.title as title,
               m.revision
        from agora_books ab
        join manuscripts m on m.id = ab.manuscript_id
        where ab.id = $1`,
       [bookId],
     );
-    const book = bookRes.rows[0];
-    if (!book) {
-      res.status(404).json({ error: 'Circle not found.' });
+    const rawBook = bookRes.rows[0];
+    if (!rawBook) {
+      res.status(404).json({ error: agoraT('agora.error.circleNotFound', undefined, lang) });
       return;
     }
+    const book = {
+      ...rawBook,
+      title: rawBook.title || agoraT('agora.untitledBook', undefined, lang),
+    };
     if (book.owner_id !== user.id) {
       res.status(403).json({ error: agoraT('agora.ownerOnlyClose', undefined, lang) });
       return;
@@ -677,7 +684,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
       agoraBookId: membership.agoraBookId,
       manuscriptId: membership.manuscriptId,
       ownerId: membership.ownerId,
-      title: titleRes.rows[0]?.title ?? 'Untitled Book',
+      title: titleRes.rows[0]?.title || agoraT('agora.untitledBook', undefined, lang),
       role: membership.role,
       readOnly: membership.readOnly,
       readOnlyReason: membership.readOnlyReason,
@@ -724,7 +731,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
         return;
       }
       console.error('[agora] invite create failed', err);
-      res.status(500).json({ error: 'Could not send invitation.' });
+      res.status(500).json({ error: agoraT('agora.error.inviteSendFailed', undefined, lang) });
     }
   });
 
@@ -732,10 +739,11 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
   router.delete('/books/:bookId/invites/:inviteId', async (req: Request, res: Response) => {
     const user = await requireUser(req, res);
     if (!user) return;
+    const lang = pickAgoraLang(req.header('accept-language'));
     try {
-      const ok = await revokeAgoraInvite(db, req.params.bookId!, req.params.inviteId!, user.id);
+      const ok = await revokeAgoraInvite(db, req.params.bookId!, req.params.inviteId!, user.id, lang);
       if (!ok) {
-        res.status(404).json({ error: 'Invitation not found or already accepted.' });
+        res.status(404).json({ error: agoraT('agora.error.inviteNotFound', undefined, lang) });
         return;
       }
       res.json({ revoked: true });
@@ -744,7 +752,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
         res.status(err.status).json({ code: err.code, error: err.message });
         return;
       }
-      res.status(500).json({ error: 'Could not revoke invitation.' });
+      res.status(500).json({ error: agoraT('agora.error.inviteRevokeFailed', undefined, lang) });
     }
   });
 
@@ -770,7 +778,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
         return;
       }
       console.error('[agora] invite accept failed', err);
-      res.status(500).json({ error: 'Could not accept invitation.' });
+      res.status(500).json({ error: agoraT('agora.error.inviteAcceptFailed', undefined, lang) });
     }
   });
 
@@ -778,12 +786,13 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
   router.patch('/books/:bookId/members/:memberUserId', async (req: Request, res: Response) => {
     const user = await requireUser(req, res);
     if (!user) return;
+    const lang = pickAgoraLang(req.header('accept-language'));
     const bookId = req.params.bookId!;
     const targetUserId = req.params.memberUserId!;
     const nextRole = String((req.body as { role?: string } | undefined)?.role ?? '');
 
     if (!isInvitableRole(nextRole)) {
-      res.status(400).json({ error: 'Role must be co_author or viewer.' });
+      res.status(400).json({ error: agoraT('agora.error.invalidRole', undefined, lang) });
       return;
     }
 
@@ -793,15 +802,15 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
     );
     const book = bookRes.rows[0];
     if (!book) {
-      res.status(404).json({ error: 'Circle not found.' });
+      res.status(404).json({ error: agoraT('agora.error.circleNotFound', undefined, lang) });
       return;
     }
     if (book.owner_id !== user.id) {
-      res.status(403).json({ error: 'Only the book owner can change member roles.' });
+      res.status(403).json({ error: agoraT('agora.error.ownerOnlyRoles', undefined, lang) });
       return;
     }
     if (targetUserId === book.owner_id) {
-      res.status(400).json({ error: 'The book owner role cannot be changed.' });
+      res.status(400).json({ error: agoraT('agora.error.ownerRoleFixed', undefined, lang) });
       return;
     }
 
@@ -813,12 +822,12 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
       [bookId, targetUserId, nextRole],
     );
     if (!updated.rows[0]) {
-      res.status(404).json({ error: 'Member not found in this circle.' });
+      res.status(404).json({ error: agoraT('agora.error.memberNotFound', undefined, lang) });
       return;
     }
 
     // Re-evaluate live connection readOnly status immediately.
-    const targetPlan = evaluateAgoraPlan(await resolveAccess(targetUserId));
+    const targetPlan = evaluateAgoraPlan(await resolveAccess(targetUserId), lang);
     for (const c of hub.connections.values()) {
       if (c.closed || c.userId !== targetUserId) continue;
       for (const [docName, ctx] of c.documents) {
@@ -835,7 +844,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
         ctx.readOnlyMessage = !targetPlan.paid
           ? targetPlan.reason
           : nextRole === 'viewer'
-            ? agoraT('agora.viewerReadOnly')
+            ? agoraT('agora.viewerReadOnly', undefined, lang)
             : null;
         c.sendStatus?.(docName, {
           readOnly: ctx.readOnly,
@@ -860,24 +869,28 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
     const bookId = req.params.bookId!;
     const targetUserId = req.params.memberUserId!;
 
-    const bookRes = await db.query<{ id: string; manuscript_id: string; owner_id: string; title: string }>(
-      `select ab.id, ab.manuscript_id, ab.owner_id, coalesce(m.title, 'Untitled Book') as title
+    const bookRes = await db.query<{ id: string; manuscript_id: string; owner_id: string; title: string | null }>(
+      `select ab.id, ab.manuscript_id, ab.owner_id, m.title as title
        from agora_books ab
        join manuscripts m on m.id = ab.manuscript_id
        where ab.id = $1`,
       [bookId],
     );
-    const book = bookRes.rows[0];
-    if (!book) {
-      res.status(404).json({ error: 'Circle not found.' });
+    const rawBook = bookRes.rows[0];
+    if (!rawBook) {
+      res.status(404).json({ error: agoraT('agora.error.circleNotFound', undefined, lang) });
       return;
     }
+    const book = {
+      ...rawBook,
+      title: rawBook.title || agoraT('agora.untitledBook', undefined, lang),
+    };
     if (book.owner_id !== user.id) {
-      res.status(403).json({ error: 'Only the book owner can remove members.' });
+      res.status(403).json({ error: agoraT('agora.error.ownerOnlyRemove', undefined, lang) });
       return;
     }
     if (targetUserId === book.owner_id) {
-      res.status(400).json({ error: 'The book owner cannot be removed.' });
+      res.status(400).json({ error: agoraT('agora.error.ownerCannotBeRemoved', undefined, lang) });
       return;
     }
 
@@ -890,7 +903,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
     );
     const target = memberInfo.rows[0];
     if (!target) {
-      res.status(404).json({ error: 'Member not found in this circle.' });
+      res.status(404).json({ error: agoraT('agora.error.memberNotFound', undefined, lang) });
       return;
     }
 
@@ -956,22 +969,27 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
   router.post('/books/:bookId/leave', async (req: Request, res: Response) => {
     const user = await requireUser(req, res);
     if (!user) return;
+    const lang = pickAgoraLang(req.header('accept-language'));
     const bookId = req.params.bookId!;
 
-    const bookRes = await db.query<{ id: string; manuscript_id: string; owner_id: string; title: string }>(
-      `select ab.id, ab.manuscript_id, ab.owner_id, coalesce(m.title, 'Untitled Book') as title
+    const bookRes = await db.query<{ id: string; manuscript_id: string; owner_id: string; title: string | null }>(
+      `select ab.id, ab.manuscript_id, ab.owner_id, m.title as title
        from agora_books ab
        join manuscripts m on m.id = ab.manuscript_id
        where ab.id = $1`,
       [bookId],
     );
-    const book = bookRes.rows[0];
-    if (!book) {
-      res.status(404).json({ error: 'Circle not found.' });
+    const rawBook = bookRes.rows[0];
+    if (!rawBook) {
+      res.status(404).json({ error: agoraT('agora.error.circleNotFound', undefined, lang) });
       return;
     }
+    const book = {
+      ...rawBook,
+      title: rawBook.title || agoraT('agora.untitledBook', undefined, lang),
+    };
     if (book.owner_id === user.id) {
-      res.status(400).json({ error: 'The book owner cannot leave their own circle.' });
+      res.status(400).json({ error: agoraT('agora.error.ownerCannotLeave', undefined, lang) });
       return;
     }
 
@@ -997,11 +1015,11 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
     });
 
     if (!updated) {
-      res.status(404).json({ error: 'Not in this circle.' });
+      res.status(404).json({ error: agoraT('agora.error.notInCircle', undefined, lang) });
       return;
     }
 
-    const disconnected = hub.disconnectUser(user.id, bookId, 'Left circle');
+    const disconnected = hub.disconnectUser(user.id, bookId, agoraT('agora.close.left', undefined, lang));
     res.json({ left: true, disconnected, revokedShares });
   });
 
@@ -1017,7 +1035,8 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
   router.get('/books/:bookId/snapshots', async (req: Request, res: Response) => {
     const user = await requireUser(req, res);
     if (!user) return;
-    const resolved = await resolveAgoraMembership(db, config, resolveAccess, req.params.bookId!, user.id);
+    const lang = pickAgoraLang(req.header('accept-language'));
+    const resolved = await resolveAgoraMembership(db, config, resolveAccess, req.params.bookId!, user.id, lang);
     if (!resolved.ok) {
       res.status(resolved.status).json({ code: resolved.code, error: resolved.reason });
       return;
@@ -1030,13 +1049,16 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
   router.post('/books/:bookId/snapshots', async (req: Request, res: Response) => {
     const user = await requireUser(req, res);
     if (!user) return;
-    const resolved = await resolveAgoraMembership(db, config, resolveAccess, req.params.bookId!, user.id);
+    const lang = pickAgoraLang(req.header('accept-language'));
+    const resolved = await resolveAgoraMembership(db, config, resolveAccess, req.params.bookId!, user.id, lang);
     if (!resolved.ok) {
       res.status(resolved.status).json({ code: resolved.code, error: resolved.reason });
       return;
     }
     if (resolved.membership.readOnly || !roleHasRight(resolved.membership.role, 'snapshot')) {
-      res.status(403).json({ error: resolved.membership.readOnlyMessage ?? 'Cannot take snapshots with this role.' });
+      res.status(403).json({
+        error: resolved.membership.readOnlyMessage ?? agoraT('agora.error.cannotSnapshot', undefined, lang),
+      });
       return;
     }
     const body = (req.body ?? {}) as { kind?: string; label?: string };
@@ -1059,14 +1081,15 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
   router.get('/books/:bookId/snapshots/:snapId', async (req: Request, res: Response) => {
     const user = await requireUser(req, res);
     if (!user) return;
-    const resolved = await resolveAgoraMembership(db, config, resolveAccess, req.params.bookId!, user.id);
+    const lang = pickAgoraLang(req.header('accept-language'));
+    const resolved = await resolveAgoraMembership(db, config, resolveAccess, req.params.bookId!, user.id, lang);
     if (!resolved.ok) {
       res.status(resolved.status).json({ code: resolved.code, error: resolved.reason });
       return;
     }
     const snapshot = await getAgoraSnapshot(db, resolved.membership.agoraBookId, req.params.snapId!);
     if (!snapshot) {
-      res.status(404).json({ error: 'Snapshot not found.' });
+      res.status(404).json({ error: agoraT('agora.error.snapshotNotFound', undefined, lang) });
       return;
     }
     res.json({ snapshot });
@@ -1076,22 +1099,25 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
   router.post('/books/:bookId/snapshots/:snapId/restore', async (req: Request, res: Response) => {
     const user = await requireUser(req, res);
     if (!user) return;
-    const resolved = await resolveAgoraMembership(db, config, resolveAccess, req.params.bookId!, user.id);
+    const lang = pickAgoraLang(req.header('accept-language'));
+    const resolved = await resolveAgoraMembership(db, config, resolveAccess, req.params.bookId!, user.id, lang);
     if (!resolved.ok) {
       res.status(resolved.status).json({ code: resolved.code, error: resolved.reason });
       return;
     }
     if (!roleHasRight(resolved.membership.role, 'restore')) {
-      res.status(403).json({ error: 'Only the book owner can restore a snapshot.' });
+      res.status(403).json({ error: agoraT('agora.error.ownerOnlyRestore', undefined, lang) });
       return;
     }
     if (resolved.membership.readOnly) {
-      res.status(402).json({ error: resolved.membership.readOnlyMessage ?? 'Renew to restore snapshots.' });
+      res.status(402).json({
+        error: resolved.membership.readOnlyMessage ?? agoraT('agora.error.renewToRestore', undefined, lang),
+      });
       return;
     }
     const confirmed = Boolean((req.body as { confirm?: unknown } | undefined)?.confirm);
     if (!confirmed) {
-      res.status(400).json({ error: 'Explicit confirmation is required before restoring a snapshot.' });
+      res.status(400).json({ error: agoraT('agora.error.restoreConfirmRequired', undefined, lang) });
       return;
     }
     try {
@@ -1105,8 +1131,12 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
       );
       res.json(result);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Restore failed';
-      res.status(msg === 'Snapshot not found' ? 404 : 500).json({ error: msg });
+      const isNotFound = err instanceof Error && err.message === 'Snapshot not found';
+      res.status(isNotFound ? 404 : 500).json({
+        error: isNotFound
+          ? agoraT('agora.error.snapshotNotFound', undefined, lang)
+          : agoraT('agora.error.restoreFailed', undefined, lang),
+      });
     }
   });
 
@@ -1114,14 +1144,15 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
   router.get('/books/:bookId/pictures/:sha256', async (req: Request, res: Response) => {
     const user = await requireUser(req, res);
     if (!user) return;
-    const resolved = await resolveAgoraMembership(db, config, resolveAccess, req.params.bookId!, user.id);
+    const lang = pickAgoraLang(req.header('accept-language'));
+    const resolved = await resolveAgoraMembership(db, config, resolveAccess, req.params.bookId!, user.id, lang);
     if (!resolved.ok) {
       res.status(resolved.status).json({ code: resolved.code, error: resolved.reason });
       return;
     }
     const pic = await getAgoraPictureByHash(db, resolved.membership.ownerId, req.params.sha256!);
     if (!pic) {
-      res.status(404).json({ error: 'Picture not found.' });
+      res.status(404).json({ error: agoraT('agora.error.pictureNotFound', undefined, lang) });
       return;
     }
     res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
@@ -1132,14 +1163,15 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
   router.put('/books/:bookId/pictures/:sha256', async (req: Request, res: Response) => {
     const user = await requireUser(req, res);
     if (!user) return;
-    const resolved = await resolveAgoraMembership(db, config, resolveAccess, req.params.bookId!, user.id);
+    const lang = pickAgoraLang(req.header('accept-language'));
+    const resolved = await resolveAgoraMembership(db, config, resolveAccess, req.params.bookId!, user.id, lang);
     if (!resolved.ok) {
       res.status(resolved.status).json({ code: resolved.code, error: resolved.reason });
       return;
     }
     if (resolved.membership.readOnly) {
       res.status(403).json({
-        error: resolved.membership.readOnlyMessage ?? 'Read-only members cannot upload pictures.',
+        error: resolved.membership.readOnlyMessage ?? agoraT('agora.error.readOnlyPictureUpload', undefined, lang),
       });
       return;
     }
@@ -1159,7 +1191,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
         res.status(err.status).json({ error: err.message });
         return;
       }
-      res.status(500).json({ error: 'Could not store picture.' });
+      res.status(500).json({ error: agoraT('agora.error.pictureStoreFailed', undefined, lang) });
     }
   });
 
@@ -1179,7 +1211,7 @@ export function createAgoraPageRouter(deps: AgoraRouterDeps): Router {
       return;
     }
     const token = req.params.token!;
-    const lookup = await lookupAgoraInviteByToken(db, token, getNow());
+    const lookup = await lookupAgoraInviteByToken(db, token, getNow(), lang);
     if (lookup.status !== 'valid') {
       res.status(lookup.status === 'not_found' ? 404 : 410).type('html').send(
         renderAgoraInviteLanding({ kind: 'invalid', reason: lookup.status, lang }),

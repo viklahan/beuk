@@ -90,23 +90,23 @@ export async function createAgoraInvite(opts: {
   const lang = opts.lang ?? 'en';
 
   if (!isAccountAllowedForAgora(config, ownerUserId)) {
-    throw new AgoraInviteError(403, 'not_allowed', 'Agora is not enabled for this account.');
+    throw new AgoraInviteError(403, 'not_allowed', agoraT('agora.error.notAllowed', undefined, lang));
   }
   if (!isInvitableRole(role)) {
-    throw new AgoraInviteError(400, 'invalid_role', 'Role must be co_author or viewer.');
+    throw new AgoraInviteError(400, 'invalid_role', agoraT('agora.error.invalidRole', undefined, lang));
   }
 
   const email = opts.inviteeEmail.trim().toLowerCase();
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    throw new AgoraInviteError(400, 'invalid_email', 'Please enter a valid email address.');
+    throw new AgoraInviteError(400, 'invalid_email', agoraT('agora.error.invalidEmail', undefined, lang));
   }
   if (email === ownerEmail.trim().toLowerCase()) {
-    throw new AgoraInviteError(400, 'self_invite', 'You are already the owner of this circle.');
+    throw new AgoraInviteError(400, 'self_invite', agoraT('agora.error.selfInvite', undefined, lang));
   }
 
   // Verify owner & book
-  const bookRes = await db.query<{ id: string; manuscript_id: string; owner_id: string; title: string }>(
-    `select ab.id, ab.manuscript_id, ab.owner_id, coalesce(m.title, 'Untitled Book') as title
+  const bookRes = await db.query<{ id: string; manuscript_id: string; owner_id: string; title: string | null }>(
+    `select ab.id, ab.manuscript_id, ab.owner_id, m.title as title
      from agora_books ab
      join manuscripts m on m.id = ab.manuscript_id
      where ab.id = $1`,
@@ -114,10 +114,10 @@ export async function createAgoraInvite(opts: {
   );
   const book = bookRes.rows[0];
   if (!book) {
-    throw new AgoraInviteError(404, 'not_found', 'Circle not found.');
+    throw new AgoraInviteError(404, 'not_found', agoraT('agora.error.circleNotFound', undefined, lang));
   }
   if (book.owner_id !== ownerUserId) {
-    throw new AgoraInviteError(403, 'owner_only', 'Only the book owner can send invitations.');
+    throw new AgoraInviteError(403, 'owner_only', agoraT('agora.error.ownerOnlyInvite', undefined, lang));
   }
 
   // Paid check: lapsed or trial owners cannot invite.
@@ -138,7 +138,7 @@ export async function createAgoraInvite(opts: {
     throw new AgoraInviteError(
       409,
       'member_cap',
-      `This circle already has the maximum of ${config.maxMembers} members.`,
+      agoraT('agora.error.memberCap', { max: config.maxMembers }, lang),
     );
   }
 
@@ -151,7 +151,7 @@ export async function createAgoraInvite(opts: {
     [bookId, email],
   );
   if (existingMember.rows[0]) {
-    throw new AgoraInviteError(409, 'already_member', 'That writer is already in this circle.');
+    throw new AgoraInviteError(409, 'already_member', agoraT('agora.error.alreadyMember', undefined, lang));
   }
 
   const token = generateInviteToken();
@@ -170,13 +170,14 @@ export async function createAgoraInvite(opts: {
   const base = config.appBaseUrl.replace(/\/+$/, '');
   const inviteUrl = `${base}/agora/invite/${token}`;
   const ownerName = displayNameFromEmail(ownerEmail) || ownerEmail;
+  const bookTitle = book.title || agoraT('agora.untitledBook', undefined, lang);
 
   // email-kind: agora-invite
   const mail = await mailer.send(
     buildAgoraInviteEmail({
       to: email,
       ownerName,
-      bookTitle: book.title,
+      bookTitle,
       role,
       inviteUrl,
       expiryDays: config.inviteExpiryDays,
@@ -217,6 +218,7 @@ export async function lookupAgoraInviteByToken(
   db: Db,
   token: string,
   now: Date = new Date(),
+  lang = 'en',
 ): Promise<InviteLookupResult> {
   if (!token || typeof token !== 'string' || token.length < 16 || token.length > 128) {
     return { status: 'not_found' };
@@ -226,7 +228,7 @@ export async function lookupAgoraInviteByToken(
     id: string;
     book_id: string;
     manuscript_id: string;
-    book_title: string;
+    book_title: string | null;
     owner_email: string;
     email: string;
     role: AgoraRole;
@@ -235,7 +237,7 @@ export async function lookupAgoraInviteByToken(
     revoked_at: string | null;
   }>(
     `select ai.id, ai.book_id, ab.manuscript_id,
-            coalesce(m.title, 'Untitled Book') as book_title,
+            m.title as book_title,
             coalesce(u.email, '') as owner_email,
             ai.email, ai.role, ai.expires_at, ai.accepted_at, ai.revoked_at
      from agora_invites ai
@@ -256,8 +258,8 @@ export async function lookupAgoraInviteByToken(
     inviteId: row.id,
     bookId: row.book_id,
     manuscriptId: row.manuscript_id,
-    bookTitle: row.book_title,
-    ownerName: displayNameFromEmail(row.owner_email) || 'The owner',
+    bookTitle: row.book_title || agoraT('agora.untitledBook', undefined, lang),
+    ownerName: displayNameFromEmail(row.owner_email) || agoraT('agora.defaultOwner', undefined, lang),
     ownerEmail: row.owner_email,
     email: row.email,
     role: row.role,
@@ -292,10 +294,10 @@ export async function acceptAgoraInvite(opts: {
   const lang = opts.lang ?? 'en';
 
   if (!isAccountAllowedForAgora(config, userId)) {
-    throw new AgoraInviteError(403, 'not_allowed', 'Agora is not enabled for this account.');
+    throw new AgoraInviteError(403, 'not_allowed', agoraT('agora.error.notAllowed', undefined, lang));
   }
 
-  const found = await lookupAgoraInviteByToken(db, token, now);
+  const found = await lookupAgoraInviteByToken(db, token, now, lang);
   if (found.status === 'not_found') {
     throw new AgoraInviteError(404, 'not_found', agoraT('agora.landing.notFoundHeading', undefined, lang));
   }
@@ -350,7 +352,7 @@ export async function acceptAgoraInvite(opts: {
       throw new AgoraInviteError(
         409,
         'member_cap',
-        `This circle already has the maximum of ${config.maxMembers} members.`,
+        agoraT('agora.error.memberCap', { max: config.maxMembers }, lang),
       );
     }
 
@@ -401,11 +403,14 @@ export async function revokeAgoraInvite(
   bookId: string,
   inviteId: string,
   ownerUserId: string,
+  lang = 'en',
 ): Promise<boolean> {
   const book = await db.query<{ owner_id: string }>('select owner_id from agora_books where id = $1', [bookId]);
-  if (!book.rows[0]) throw new AgoraInviteError(404, 'not_found', 'Circle not found.');
+  if (!book.rows[0]) {
+    throw new AgoraInviteError(404, 'not_found', agoraT('agora.error.circleNotFound', undefined, lang));
+  }
   if (book.rows[0].owner_id !== ownerUserId) {
-    throw new AgoraInviteError(403, 'owner_only', 'Only the book owner can revoke invitations.');
+    throw new AgoraInviteError(403, 'owner_only', agoraT('agora.error.ownerOnlyRevoke', undefined, lang));
   }
   const r = await db.query<{ id: string }>(
     `update agora_invites

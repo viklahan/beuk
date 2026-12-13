@@ -170,3 +170,17 @@ export interface AgoraWireMessage {
   code?: string;
   message?: string;
 }
+
+/**
+ * Shared maximum WebSocket wire frame size in bytes (5 MiB).
+ * Single source of truth for both the server (`ws` `maxPayload`) and the
+ * Studio transport's pre-send JSON frame-size guard.
+ */
+export const AGORA_MAX_WS_PAYLOAD_BYTES = 5 * 1024 * 1024;
+
+const utf8FrameEncoder = new TextEncoder();
+
+/** UTF-8 byte length of a serialized JSON WebSocket frame. */
+export function agoraFrameByteLength(serializedFrame: string): number {
+  return utf8FrameEncoder.encode(serializedFrame).byteLength;
+}

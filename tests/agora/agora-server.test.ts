@@ -106,13 +106,19 @@ const REPO = ${JSON.stringify(TEST_REPO_ROOT)};
 export async function resolve(spec, ctx, next) {
   if (spec === 'y-indexeddb') {
     return {
-      url: 'data:text/javascript,' + encodeURIComponent('export class IndexeddbPersistence { destroy() { return Promise.resolve(); } }'),
+      url: 'data:text/javascript,' + encodeURIComponent('export class IndexeddbPersistence { destroy() { return Promise.resolve(); } } export function clearDocument() { return Promise.resolve(); } export function storeState() { return Promise.resolve(); }'),
       shortCircuit: true,
     };
   }
   if (spec === 'react') {
     return {
       url: 'data:text/javascript,' + encodeURIComponent('export function useSyncExternalStore(_s, get) { return get(); }'),
+      shortCircuit: true,
+    };
+  }
+  if (spec === '../sw-register' || spec === './sw-register' || spec.endsWith('/sw-register')) {
+    return {
+      url: 'data:text/javascript,' + encodeURIComponent('export const SW_SCOPE = "/studio"; export function swRegistration() { return Promise.resolve(null); } export function registerServiceWorker() {}'),
       shortCircuit: true,
     };
   }
@@ -146,6 +152,16 @@ export async function resolve(spec, ctx, next) {
     }
   }
   return next(spec, ctx);
+}
+export async function load(url, ctx, next) {
+  if (url.endsWith('/studio/src/sw-register.ts')) {
+    return {
+      format: 'module',
+      source: 'export const SW_SCOPE = "/studio"; export function swRegistration() { return Promise.resolve(null); } export function registerServiceWorker() {}',
+      shortCircuit: true,
+    };
+  }
+  return next(url, ctx);
 }
 `;
 register('data:text/javascript,' + encodeURIComponent(STUDIO_RESOLVE_HOOK));
@@ -1635,17 +1651,52 @@ test('T2 (Round 2 Item 1): with AGORA_ENABLED unset, no Agora route or socket an
 });
 
 // ---------------------------------------------------------------------------
-// Round 2 T3: The removal notice (Item 3 + persisted unsynced count)
-// B is removed while offline with 3 unsynced edits, reloads, reconnects -> sees
-// notice with "3", acknowledges it -> notice is gone and local state cleared.
+// Round 3 T3 (finished): The removal notice + no reconnect count inflation
+// B is removed while offline with 3 unsynced edits, reloads, reconnects
+// (ctrlBReloaded.start() is called) -> studio shows notice with "3" (not 3 + N),
+// acknowledges via the app's own wipeRemovedAgoraBookFromDevice path -> notice
+// is gone and local state cleared.
 // ---------------------------------------------------------------------------
 
-test('T3 (Round 2 Item 3): offline member with 3 unsynced edits survives reload, sees unified notice with "3", acks cleanly', async () => {
+async function withMockBrowserEnv<T>(
+  storage: ReturnType<typeof makeMemoryStorage>,
+  baseUrl: string,
+  cookie: string,
+  fn: () => Promise<T>,
+): Promise<T> {
+  const prevStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const prevFetch = globalThis.fetch;
+  Object.defineProperty(globalThis, 'localStorage', {
+    value: storage,
+    configurable: true,
+    writable: true,
+  });
+  globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
+    const rawUrl = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    const url = rawUrl.startsWith('/') ? `${baseUrl}${rawUrl}` : rawUrl;
+    const headers = new Headers(init?.headers ?? {});
+    if (!headers.has('cookie')) headers.set('cookie', cookie);
+    return prevFetch(url, { ...init, headers });
+  }) as typeof fetch;
+  try {
+    return await fn();
+  } finally {
+    globalThis.fetch = prevFetch;
+    if (prevStorage) {
+      Object.defineProperty(globalThis, 'localStorage', prevStorage);
+    } else {
+      delete (globalThis as Record<string, unknown>).localStorage;
+    }
+  }
+}
+
+test('T3 (Round 3 finished): offline member with 3 unsynced edits reloads, reconnects, sees notice with "3" (not inflated), and app cleanup closes local copy', async () => {
   const {
     AgoraSyncController,
-    clearPersistedAgoraBookState,
     readPersistedUnsyncedCount,
   } = await import('../../studio/src/agora/transport.ts');
+  const { getAgoraState } = await import('../../studio/src/agora/state.ts');
+  const { wipeRemovedAgoraBookFromDevice } = await import('../../studio/src/agora/conversion.ts');
   const env = await createAgoraTestEnv();
   const attached = attachAgoraWebSocket(env.server, env.hub);
   const storageB = makeMemoryStorage();
@@ -1703,18 +1754,9 @@ test('T3 (Round 2 Item 3): offline member with 3 unsynced edits survives reload,
     const rm = await env.api('DELETE', `/api/agora/books/${bookId}/members/${memberB.id}`, owner.cookie);
     assert.equal(rm.status, 200);
 
-    // B reconnects/reloads: checks /api/agora/status -> unified AgoraRemovalNotice has real agoraBookId!
-    const statusRes = await env.api('GET', '/api/agora/status', memberB.cookie);
-    assert.equal(statusRes.status, 200);
-    const notices = statusRes.body.removalNotices as AgoraRemovalNotice[];
-    assert.equal(notices.length, 1);
-    const notice = notices[0]!;
-    assert.equal(notice.agoraBookId, bookId, 'wire notice must carry real agoraBookId (never undefined)');
-    assert.equal(notice.manuscriptId, ms.id);
-    assert.equal(notice.bookTitle, 'Offline Removal Novel');
-    assert.equal(notice.reason, 'removed');
-    assert.match(notice.headline, /Offline Removal Novel/);
-
+    // B reloads AND reconnects via ctrlBReloaded.start()!
+    let shownNotice: AgoraRemovalNotice | null = null;
+    let shownUnsyncedCount = -1;
     ctrlBReloaded = new AgoraSyncController({
       agoraBookId: bookId,
       spine: spineB,
@@ -1726,14 +1768,42 @@ test('T3 (Round 2 Item 3): offline member with 3 unsynced edits survives reload,
       socketFactory: makeWsFactory(memberB.cookie).factory,
       persistLocal: false,
       storage: storageB,
+      onRemoved: (notice, unsyncedCount) => {
+        shownNotice = notice;
+        shownUnsyncedCount = unsyncedCount;
+      },
     });
     assert.equal(ctrlBReloaded.getUnsyncedCount(), 3, 'reloaded controller starts with persisted count 3');
+    ctrlBReloaded.start();
 
-    // Acknowledge removal using notice.agoraBookId and wipe persisted state.
-    clearPersistedAgoraBookState(notice.agoraBookId, storageB);
-    const ack = await env.api('POST', `/api/agora/books/${notice.agoraBookId}/ack-removal`, memberB.cookie);
-    assert.equal(ack.status, 200);
-    assert.equal(ack.body.acknowledged, true);
+    await waitFor(
+      () => shownNotice !== null && getAgoraState().blockingRemoval !== null,
+      4000,
+      'B reconnects and receives removal notice',
+    );
+    assert.equal(shownNotice!.agoraBookId, bookId, 'wire notice must carry real agoraBookId');
+    assert.equal(shownNotice!.manuscriptId, ms.id);
+    assert.equal(shownNotice!.bookTitle, 'Offline Removal Novel');
+    assert.equal(shownNotice!.reason, 'removed');
+    assert.match(shownNotice!.headline, /Offline Removal Novel/);
+    assert.equal(
+      shownUnsyncedCount,
+      3,
+      `reconnect must NOT inflate B's unsynced count from 3 (got ${shownUnsyncedCount})`,
+    );
+    assert.equal(
+      getAgoraState().blockingRemoval?.unsyncedCount,
+      3,
+      `studio blocking removal modal must show 3 unsynced edits (got ${getAgoraState().blockingRemoval?.unsyncedCount})`,
+    );
+
+    // Acknowledge removal via the app's own removal-cleanup path (NOT direct clearPersistedAgoraBookState).
+    const wiped = await withMockBrowserEnv(storageB, env.base, memberB.cookie, () =>
+      wipeRemovedAgoraBookFromDevice(shownNotice!.agoraBookId, sectionKeys(spineB)),
+    );
+    assert.equal(wiped.acknowledged, true, 'app removal cleanup must ack removal on server');
+    assert.equal(getAgoraState().blockingRemoval, null, 'blocking removal modal cleared');
+    assert.equal(getAgoraState().activeBook, null, 'active Agora book closed on device');
 
     // Notice is permanently gone and local pending state is cleared.
     const statusAfter = await env.api('GET', '/api/agora/status', memberB.cookie);
@@ -1986,24 +2056,27 @@ test('T5 (Round 2 Item 6 + T5): 3-chapter solo book converts to 3 chapters (not 
 });
 
 // ---------------------------------------------------------------------------
-// Round 2 T6: Closing a circle (C1 + C2 + T6)
+// Round 3 T6 (finished): Closing a circle (C1 + C2 + T6)
 // Owner closes while B is connected and C is offline with 2 unsynced edits.
-// Proves: B disconnects, solo manuscript has B's last stored edit, C sees notice
-// with "2", and both B and C get the email (using #F9F1DD).
+// Proves: B disconnects, solo manuscript has B's last stored edit, C reconnects
+// and C's studio shows notice with "2" (read from what C is shown, NOT inflated),
+// app cleanup clears notice, and both B and C get the email (using #F9F1DD).
 // ---------------------------------------------------------------------------
 
-test('T6 (Round 2 C1 + C2 + T6): closing circle disconnects B, mirrors B last stored edit, notifies offline C with "2", and emails both', async () => {
+test('T6 (Round 3 finished): closing circle disconnects B, mirrors B last stored edit, C reconnects and sees "2" in notice, and emails both', async () => {
   const {
     AgoraSyncController,
-    clearPersistedAgoraBookState,
     readPersistedUnsyncedCount,
   } = await import('../../studio/src/agora/transport.ts');
+  const { getAgoraState } = await import('../../studio/src/agora/state.ts');
+  const { wipeRemovedAgoraBookFromDevice } = await import('../../studio/src/agora/conversion.ts');
   const env = await createAgoraTestEnv();
   const attached = attachAgoraWebSocket(env.server, env.hub);
   const storageB = makeMemoryStorage();
   const storageC = makeMemoryStorage();
   let ctrlB: InstanceType<typeof AgoraSyncController> | null = null;
   let ctrlC: InstanceType<typeof AgoraSyncController> | null = null;
+  let ctrlCReloaded: InstanceType<typeof AgoraSyncController> | null = null;
 
   try {
     const owner = await env.makeUser('t6-owner@example.com', 'subscribed', 'Owner');
@@ -2078,7 +2151,7 @@ test('T6 (Round 2 C1 + C2 + T6): closing circle disconnects B, mirrors B last st
     await waitFor(() => wsC.created[0]!.readyState === WebSocket.CLOSED, 3000, 'C offline');
     appendTextToFirstSection(spineC, ' OfflineC1');
     appendTextToFirstSection(spineC, ' OfflineC2');
-    assert.equal(readPersistedUnsyncedCount(bookId, storageC), 2);
+    assert.equal(ctrlC.getUnsyncedCount(), 2);
     await ctrlC.destroy();
     ctrlC = null;
 
@@ -2103,21 +2176,54 @@ test('T6 (Round 2 C1 + C2 + T6): closing circle disconnects B, mirrors B last st
     );
     assert.match(soloRow.rows[0]!.doc.sections[0]!.content, /FinalFromB\./);
 
-    // 3. Offline C later checks /api/agora/status -> sees circle_closed notice with persisted unsynced count 2.
-    const cStatus = await env.api('GET', '/api/agora/status', memberC.cookie);
-    assert.equal(cStatus.status, 200);
-    const cNotices = cStatus.body.removalNotices as AgoraRemovalNotice[];
-    assert.equal(cNotices.length, 1);
-    assert.equal(cNotices[0]!.agoraBookId, bookId);
-    assert.equal(cNotices[0]!.reason, 'circle_closed');
-    assert.equal(readPersistedUnsyncedCount(cNotices[0]!.agoraBookId, storageC), 2);
+    // 3. Offline C reconnects -> C's studio shows the circle_closed notice with count 2
+    //    (read from what C is shown, NEVER from readPersistedUnsyncedCount in test storage).
+    let cShownNotice: AgoraRemovalNotice | null = null;
+    let cShownCount = -1;
+    ctrlCReloaded = new AgoraSyncController({
+      agoraBookId: bookId,
+      spine: spineC,
+      selfUserId: memberC.id,
+      selfName: memberC.name,
+      selfRole: 'co_author',
+      readOnly: false,
+      wsUrl: env.wsUrl,
+      socketFactory: makeWsFactory(memberC.cookie).factory,
+      persistLocal: false,
+      storage: storageC,
+      onRemoved: (notice, unsyncedCount) => {
+        cShownNotice = notice;
+        cShownCount = unsyncedCount;
+      },
+    });
+    ctrlCReloaded.start();
+    await waitFor(
+      () => cShownNotice !== null && getAgoraState().blockingRemoval !== null,
+      4000,
+      'C reconnects and sees circle_closed notice',
+    );
+    assert.equal(cShownNotice!.agoraBookId, bookId);
+    assert.equal(cShownNotice!.reason, 'circle_closed');
+    assert.equal(
+      cShownCount,
+      2,
+      `reconnect must NOT inflate C's unsynced count from 2 (got ${cShownCount})`,
+    );
+    assert.equal(
+      getAgoraState().blockingRemoval?.unsyncedCount,
+      2,
+      `C's studio blocking removal notice must show 2 (got ${getAgoraState().blockingRemoval?.unsyncedCount})`,
+    );
 
-    // C acknowledges -> notice disappears.
-    clearPersistedAgoraBookState(bookId, storageC);
-    const cAck = await env.api('POST', `/api/agora/books/${bookId}/ack-removal`, memberC.cookie);
-    assert.equal(cAck.status, 200);
+    // C acknowledges via app cleanup path -> notice disappears and local state cleared.
+    const cWiped = await withMockBrowserEnv(storageC, env.base, memberC.cookie, () =>
+      wipeRemovedAgoraBookFromDevice(cShownNotice!.agoraBookId, sectionKeys(spineC)),
+    );
+    assert.equal(cWiped.acknowledged, true);
+    assert.equal(getAgoraState().blockingRemoval, null);
     const cStatusAfter = await env.api('GET', '/api/agora/status', memberC.cookie);
     assert.equal((cStatusAfter.body.removalNotices as unknown[]).length, 0);
+    assert.equal(readPersistedUnsyncedCount(bookId, storageC), 0);
 
     // 4. Both B and C received circle-closed emails using brand cream #F9F1DD (never #F7F5EE).
     const recipients = env.sentMail.map((m) => m.to).sort();
@@ -2129,6 +2235,7 @@ test('T6 (Round 2 C1 + C2 + T6): closing circle disconnects B, mirrors B last st
   } finally {
     await ctrlB?.destroy();
     await ctrlC?.destroy();
+    await ctrlCReloaded?.destroy();
     attached.close();
     await env.close();
   }
@@ -2276,3 +2383,218 @@ test('Round 2 unchanged items + C4/Item 7 + Item 4: email-bound invite, inline s
     await env.close();
   }
 });
+
+// ---------------------------------------------------------------------------
+// Round 3 T7: Shared frame-size limit (Item 1)
+// An update whose binary size is under 4 MiB (~3.95 MiB) but whose JSON+base64
+// wire frame exceeds the server's 5 MiB maxPayload is refused by the client,
+// stays counted, is never sent, and no socket closes with 1009.
+// ---------------------------------------------------------------------------
+
+test('T7 (Round 3 Item 1): update whose JSON frame exceeds 5 MiB is refused before send, stays counted, and never triggers 1009 close', async () => {
+  const { AgoraSyncController, formatSyncLine } = await import('../../studio/src/agora/transport.ts');
+  const env = await createAgoraTestEnv();
+  const attached = attachAgoraWebSocket(env.server, env.hub);
+  let ctrlA: InstanceType<typeof AgoraSyncController> | null = null;
+
+  try {
+    const owner = await env.makeUser('t7-owner@example.com', 'subscribed', 'Owner');
+    const ms = await env.seedManuscript(owner.id, sampleBookDoc('Frame Limit Novel', 'Start.'));
+    const started = await env.api('POST', `/api/agora/books/${ms.id}/start`, owner.cookie, undefined, {
+      'If-Match': `"${ms.revision}"`,
+    });
+    const bookId = String(started.body.agoraBookId);
+
+    const spineA = new Y.Doc();
+    const closeCodes: number[] = [];
+    const wsA = makeWsFactory(owner.cookie);
+    const trackingFactory = (url: string) => {
+      const adapter = wsA.factory(url);
+      const rawWs = wsA.created[wsA.created.length - 1]!;
+      rawWs.on('close', (code) => closeCodes.push(code));
+      return adapter;
+    };
+
+    ctrlA = new AgoraSyncController({
+      agoraBookId: bookId,
+      spine: spineA,
+      selfUserId: owner.id,
+      selfName: owner.name,
+      selfRole: 'owner',
+      readOnly: false,
+      wsUrl: env.wsUrl,
+      socketFactory: trackingFactory,
+      persistLocal: false,
+      storage: makeMemoryStorage(),
+    });
+    ctrlA.start();
+    await waitFor(() => firstSectionText(spineA).includes('Start.'), 4000, 'A hydrated');
+
+    // ~3.95 MiB raw binary (< 4 MiB binary, but > 5 MiB once base64 + JSON framed!).
+    const payloadStr = 'X'.repeat(3_950_000);
+    appendTextToFirstSection(spineA, payloadStr);
+
+    // Wait briefly so any buggy send + 1009 close would have surfaced.
+    await new Promise((r) => setTimeout(r, 300));
+
+    assert.equal(
+      closeCodes.includes(1009),
+      false,
+      `socket must NEVER close with 1009 (saw close codes: ${JSON.stringify(closeCodes)})`,
+    );
+    assert.equal(wsA.created.length, 1, 'no reconnect loop should occur');
+    assert.equal(wsA.created[0]!.readyState, WebSocket.OPEN, 'socket stays cleanly open');
+    assert.equal(ctrlA.getOversizedError(), 'oversized', 'client must flag oversized frame error');
+    assert.equal(ctrlA.getUnsyncedCount(), 1, 'refused oversized edit must stay counted');
+
+    const line = formatSyncLine(
+      {
+        state: 'connected',
+        unsyncedCount: ctrlA.getUnsyncedCount(),
+        lastSavedAt: null,
+        serverAcked: false,
+        errorMessage: null,
+        oversizedError: ctrlA.getOversizedError(),
+      },
+      (k) => k,
+    );
+    assert.equal(line.label, 'agora.updateTooLargeOne');
+  } finally {
+    await ctrlA?.destroy();
+    attached.close();
+    await env.close();
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Round 3 T8: Document state > 5 MiB storage error reaches the writer (Item 2)
+// Two valid ~2.6 MiB updates (each JSON frame ~3.47 MiB < 5 MiB): first stores,
+// second pushes total Yjs doc state over 5 MiB storage cap -> server sends an
+// `error` frame (code: 'doc_too_large'), writer is told with plain-words message,
+// unsynced count stays, and unstored state is NOT broadcast to peers.
+// ---------------------------------------------------------------------------
+
+test('T8 (Round 3 Item 2): document state over 5 MiB storage limit sends doc_too_large error to writer and keeps unsynced count', async () => {
+  const { AgoraSyncController, formatSyncLine } = await import('../../studio/src/agora/transport.ts');
+  const env = await createAgoraTestEnv();
+  const attached = attachAgoraWebSocket(env.server, env.hub);
+  let ctrlA: InstanceType<typeof AgoraSyncController> | null = null;
+  let ctrlB: InstanceType<typeof AgoraSyncController> | null = null;
+
+  try {
+    const owner = await env.makeUser('t8-owner@example.com', 'subscribed', 'Owner');
+    const co = await env.makeUser('t8-co@example.com', 'subscribed', 'CoAuthor');
+    const ms = await env.seedManuscript(owner.id, sampleBookDoc('Storage Cap Novel', 'Start.'));
+    const started = await env.api('POST', `/api/agora/books/${ms.id}/start`, owner.cookie, undefined, {
+      'If-Match': `"${ms.revision}"`,
+    });
+    const bookId = String(started.body.agoraBookId);
+
+    const inv = await env.api('POST', `/api/agora/books/${bookId}/invites`, owner.cookie, {
+      email: co.email,
+      role: 'co_author',
+    });
+    assert.equal((await env.api('POST', `/api/agora/invites/${inv.body.token}/accept`, co.cookie)).status, 200);
+
+    const spineA = new Y.Doc();
+    const spineB = new Y.Doc();
+    const wsA = makeWsFactory(owner.cookie);
+    const wsB = makeWsFactory(co.cookie);
+    const receivedFramesA: Array<Record<string, unknown>> = [];
+    const trackingFactoryA = (url: string) => {
+      const adapter = wsA.factory(url);
+      const rawWs = wsA.created[wsA.created.length - 1]!;
+      rawWs.on('message', (raw) => {
+        try {
+          receivedFramesA.push(JSON.parse(raw.toString('utf8')) as Record<string, unknown>);
+        } catch {
+          /* ignore */
+        }
+      });
+      return adapter;
+    };
+
+    ctrlA = new AgoraSyncController({
+      agoraBookId: bookId,
+      spine: spineA,
+      selfUserId: owner.id,
+      selfName: owner.name,
+      selfRole: 'owner',
+      readOnly: false,
+      wsUrl: env.wsUrl,
+      socketFactory: trackingFactoryA,
+      persistLocal: false,
+      storage: makeMemoryStorage(),
+    });
+    ctrlB = new AgoraSyncController({
+      agoraBookId: bookId,
+      spine: spineB,
+      selfUserId: co.id,
+      selfName: co.name,
+      selfRole: 'co_author',
+      readOnly: false,
+      wsUrl: env.wsUrl,
+      socketFactory: wsB.factory,
+      persistLocal: false,
+      storage: makeMemoryStorage(),
+    });
+    ctrlA.start();
+    ctrlB.start();
+    await waitFor(
+      () => firstSectionText(spineA).includes('Start.') && firstSectionText(spineB).includes('Start.'),
+      4000,
+      'A and B hydrated',
+    );
+
+    // First valid ~2.7 MiB edit (JSON frame ~3.6 MiB < 5 MiB) -> commits cleanly.
+    appendTextToFirstSection(spineA, 'A'.repeat(2_700_000));
+    await waitFor(() => ctrlA!.getUnsyncedCount() === 0, 6000, 'first 2.7 MiB edit stored');
+
+    // Second ~2.7 MiB edit (JSON frame ~3.6 MiB < 5 MiB) -> pushes combined Yjs doc state > 5 MiB!
+    const storedCountBefore = receivedFramesA.filter((f) => f.type === 'stored').length;
+    appendTextToFirstSection(spineA, 'B_OVER_CAP_' + 'B'.repeat(2_700_000));
+
+    await waitFor(
+      () => receivedFramesA.some((f) => f.type === 'error' && f.code === 'doc_too_large'),
+      2500,
+      'server sends doc_too_large error frame to writer',
+    );
+
+    const errFrame = receivedFramesA.find((f) => f.type === 'error' && f.code === 'doc_too_large')!;
+    assert.ok(errFrame, 'error frame with code doc_too_large received');
+    assert.equal(
+      receivedFramesA.filter((f) => f.type === 'stored').length,
+      storedCountBefore,
+      'server must NOT send stored ack when document exceeds storage limit',
+    );
+    assert.equal(ctrlA.getOversizedError(), 'doc_too_large');
+    assert.ok(ctrlA.getUnsyncedCount() >= 1, 'unsynced count must stay intact');
+
+    const line = formatSyncLine(
+      {
+        state: 'connected',
+        unsyncedCount: ctrlA.getUnsyncedCount(),
+        lastSavedAt: null,
+        serverAcked: false,
+        errorMessage: null,
+        oversizedError: ctrlA.getOversizedError(),
+      },
+      (k) => k,
+    );
+    assert.equal(line.label, 'agora.docTooLargeOne');
+
+    // Give peer B a moment and confirm unstored edit was NOT broadcast to B.
+    await new Promise((r) => setTimeout(r, 150));
+    assert.equal(
+      firstSectionText(spineB).includes('B_OVER_CAP_'),
+      false,
+      'unstored over-cap update must not be broadcast to other connected peers',
+    );
+  } finally {
+    await ctrlA?.destroy();
+    await ctrlB?.destroy();
+    attached.close();
+    await env.close();
+  }
+});
+

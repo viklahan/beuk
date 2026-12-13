@@ -112,7 +112,7 @@ async function registerAndSignInContext(context, origin, { email, password, name
 
 async function seedBookAndCircle(origin, cookieA, cookieB, emailB) {
   const doc = {
-    meta: { bookId: 'e2e-agora-book-1', title: 'E2E Two Writers', author: 'Writer A', lang: 'en' },
+    meta: { bookId: 'e2e-agora-book-1', title: 'E2E Two Writers', author: 'Writer A', language: 'en' },
     sections: [
       { id: 'sec-1', type: 'chapter', kind: 'body', title: 'Chapter One', content: 'Opening paragraph.' },
       { id: 'sec-2', type: 'chapter', kind: 'body', title: 'Chapter Two', content: 'Second chapter.' },
@@ -195,14 +195,15 @@ async function runTwoWritersSuite() {
       name: 'Writer B',
     });
 
-    await seedBookAndCircle(origin, cookieA, cookieB, emailB);
+    const { manuscriptId } = await seedBookAndCircle(origin, cookieA, cookieB, emailB);
 
     const pageA = await ctxA.newPage();
     const pageB = await ctxB.newPage();
 
-    // 1. Both writers open the Studio 2.0 desk
-    await pageA.goto(`${origin}${STUDIO}`);
-    await pageB.goto(`${origin}${STUDIO}`);
+    // 1. Both writers open the seeded Agora book in the Studio 2.0 desk
+    const bookUrl = `${origin}${STUDIO}?book=${encodeURIComponent(manuscriptId)}`;
+    await pageA.goto(bookUrl);
+    await pageB.goto(bookUrl);
 
     await pageA.locator('#btnAgoraBadge').waitFor({ state: 'visible', timeout: 15_000 });
     await pageB.locator('#btnAgoraBadge').waitFor({ state: 'visible', timeout: 15_000 });
@@ -273,7 +274,7 @@ async function runTwoWritersSuite() {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   runTwoWritersSuite().catch((err) => {
     console.error(err);
     process.exit(1);

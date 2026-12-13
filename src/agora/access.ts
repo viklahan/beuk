@@ -116,8 +116,8 @@ export function buildRemovalNotice(
   const base: AgoraRemovalNotice = {
     agoraBookId: input.agoraBookId,
     manuscriptId: input.manuscriptId,
-    bookTitle: input.bookTitle || 'Untitled Book',
-    ownerName: input.ownerName || 'The owner',
+    bookTitle: input.bookTitle || agoraT('agora.untitledBook', undefined, lang),
+    ownerName: input.ownerName || agoraT('agora.defaultOwner', undefined, lang),
     reason: input.reason,
     removedAt: input.removedAt,
     headline: '',
@@ -159,8 +159,8 @@ export async function recordAgoraRemovalNotice(
       notice.userId,
       notice.agoraBookId,
       notice.manuscriptId,
-      notice.bookTitle || 'Untitled Book',
-      notice.ownerName || 'The owner',
+      notice.bookTitle || agoraT('agora.untitledBook'),
+      notice.ownerName || agoraT('agora.defaultOwner'),
       notice.reason,
       notice.removedAt,
     ],
@@ -197,11 +197,11 @@ export async function resolveAgoraMembership(
   lang = 'en',
 ): Promise<MembershipResolution> {
   if (!config.enabled) {
-    return { ok: false, code: 'not_found', status: 404, reason: 'Agora is not enabled' };
+    return { ok: false, code: 'not_found', status: 404, reason: agoraT('agora.error.notEnabled', undefined, lang) };
   }
 
-  const bookRes = await db.query<{ id: string; manuscript_id: string; owner_id: string; title: string }>(
-    `select ab.id, ab.manuscript_id, ab.owner_id, coalesce(m.title, 'Untitled Book') as title
+  const bookRes = await db.query<{ id: string; manuscript_id: string; owner_id: string; title: string | null }>(
+    `select ab.id, ab.manuscript_id, ab.owner_id, m.title as title
      from agora_books ab
      left join manuscripts m on m.id = ab.manuscript_id
      where ab.id = $1`,
@@ -219,7 +219,7 @@ export async function resolveAgoraMembership(
         removal: notice,
       };
     }
-    return { ok: false, code: 'not_found', status: 404, reason: 'Circle not found' };
+    return { ok: false, code: 'not_found', status: 404, reason: agoraT('agora.error.circleNotFound', undefined, lang) };
   }
 
   const memRes = await db.query<{
@@ -236,15 +236,15 @@ export async function resolveAgoraMembership(
   );
   const mem = memRes.rows[0];
   if (!mem) {
-    return { ok: false, code: 'not_member', status: 403, reason: 'Not in this circle' };
+    return { ok: false, code: 'not_member', status: 403, reason: agoraT('agora.error.notInCircle', undefined, lang) };
   }
   if (mem.removed_at) {
     const notice = buildRemovalNotice(
       {
         agoraBookId: book.id,
         manuscriptId: book.manuscript_id,
-        bookTitle: book.title,
-        ownerName: displayNameFromEmail(mem.actor_email) || 'The owner',
+        bookTitle: book.title || agoraT('agora.untitledBook', undefined, lang),
+        ownerName: displayNameFromEmail(mem.actor_email) || agoraT('agora.defaultOwner', undefined, lang),
         reason: mem.removal_reason ?? 'removed',
         removedAt: new Date(mem.removed_at).toISOString(),
       },
@@ -447,7 +447,7 @@ export async function getPendingRemovalNotice(
   }>(
     `select am.book_id,
             ab.manuscript_id,
-            coalesce(am.removed_book_title, m.title, 'Untitled Book') as book_title,
+            coalesce(am.removed_book_title, m.title) as book_title,
             am.removed_at,
             am.removal_reason,
             coalesce(am.removed_by_label, u.email) as actor_email
@@ -467,8 +467,8 @@ export async function getPendingRemovalNotice(
     {
       agoraBookId: row.book_id,
       manuscriptId: row.manuscript_id,
-      bookTitle: row.book_title || 'Untitled Book',
-      ownerName: displayNameFromEmail(row.actor_email) || 'The owner',
+      bookTitle: row.book_title || agoraT('agora.untitledBook', undefined, lang),
+      ownerName: displayNameFromEmail(row.actor_email) || agoraT('agora.defaultOwner', undefined, lang),
       reason: row.removal_reason ?? 'removed',
       removedAt: new Date(row.removed_at).toISOString(),
     },
@@ -528,7 +528,7 @@ export async function listPendingRemovalNotices(
   }>(
     `select am.book_id,
             ab.manuscript_id,
-            coalesce(am.removed_book_title, m.title, 'Untitled Book') as book_title,
+            coalesce(am.removed_book_title, m.title) as book_title,
             am.removed_at,
             am.removal_reason,
             coalesce(am.removed_by_label, u.email) as actor_email
@@ -550,8 +550,8 @@ export async function listPendingRemovalNotices(
           {
             agoraBookId: row.book_id,
             manuscriptId: row.manuscript_id,
-            bookTitle: row.book_title || 'Untitled Book',
-            ownerName: displayNameFromEmail(row.actor_email) || 'The owner',
+            bookTitle: row.book_title || agoraT('agora.untitledBook', undefined, lang),
+            ownerName: displayNameFromEmail(row.actor_email) || agoraT('agora.defaultOwner', undefined, lang),
             reason: row.removal_reason ?? 'removed',
             removedAt: new Date(row.removed_at).toISOString(),
           },

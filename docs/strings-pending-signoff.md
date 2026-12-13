@@ -27247,7 +27247,7 @@ to 62 were taken meanwhile, 62 being on-device dictation (#255); other open PRs 
 - **ja** 日本語: `キャンセル`
 - **zh-Hans** 简体中文: `取消`
 
-## 64. Agora Part 1: the circle in the studio — start, badge, sync line, members, removal notice; round 2: closing a circle, the notices, the guards, the emails and the invite page (117 keys: 34 + 83, 2026-12-12) — unapproved
+## 64. Agora Part 1: the circle in the studio — start, badge, sync line, members, removal notice; round 2: closing a circle, the notices, the guards, the emails and the invite page; round 3: storage-cap sync line, drawer close/revoke labels, and remaining server API/socket errors (170 keys: 34 + 83 + 53, 2026-12-13) — unapproved
 
 UNSIGNED drafts. Agora Part 1 (live co-writing) is switched off by default (`AGORA_ENABLED`); these keys show only
 while it is on. English and the 14 drafts are Gemini's, taken as delivered in its Agora Part 1 drop (V, 2026-12-12:
@@ -27259,7 +27259,11 @@ round 1, now read from `agora.json` through `src/agora/strings.ts`). Their Engli
 delivered; Claude did not rewrite them and no native speaker has read them. **74 of the 83 have no draft at all**: the
 drop carries their English text in all 14 packs, so they show in English in every interface language until they are
 translated; each such key says so below. The invite email's English replaces round 1's wording: V's call (see the
-round-2 review).
+round-2 review). Round 3 (2026-12-13) adds 53 keys at the end of this section: the chapter storage-cap sync line
+(`agora.docTooLargeOne`, `agora.docTooLarge`, `agora.error.docTooLarge`), dedicated Studio button labels replacing
+borrowed `history.close` (`agora.drawerClose`, `agora.revokeInvite`), and the remaining server API / WebSocket error
+and fallback strings. **All 53 have no draft in the other 14 languages yet**: `agora.json` carries their English text
+as a placeholder in every pack until translated.
 
 ### `agora.startCircle`
 
@@ -28396,3 +28400,269 @@ round-2 review).
 
 - **en** (source, unapproved): Switch books
 - **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.docTooLargeOne`
+
+- **en** (source, unapproved): This chapter is too large to save to the circle — split it into two chapters or remove large pasted content (1 change waiting)
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.docTooLarge`
+
+- **en** (source, unapproved): This chapter is too large to save to the circle — split it into two chapters or remove large pasted content ({n} changes waiting)
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.docTooLarge`
+
+- **en** (source, unapproved): This chapter is too large to save to the circle. Split it into two chapters or remove large pasted content.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.drawerClose`
+
+- **en** (source, unapproved): Close
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.revokeInvite`
+
+- **en** (source, unapproved): Revoke invitation
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.untitledBook`
+
+- **en** (source, unapproved): Untitled Book
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.defaultOwner`
+
+- **en** (source, unapproved): The owner
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.signInRequired`
+
+- **en** (source, unapproved): Sign in required.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.notEnabled`
+
+- **en** (source, unapproved): Agora is not enabled.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.notAllowed`
+
+- **en** (source, unapproved): Agora is not enabled for this account.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.circleNotFound`
+
+- **en** (source, unapproved): Circle not found.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.notInCircle`
+
+- **en** (source, unapproved): Not in this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ifMatchRequired`
+
+- **en** (source, unapproved): Save your book first and send its current revision in If-Match before starting a circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.startFailed`
+
+- **en** (source, unapproved): Could not start the circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.invalidRole`
+
+- **en** (source, unapproved): Role must be co_author or viewer.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.invalidEmail`
+
+- **en** (source, unapproved): Please enter a valid email address.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.selfInvite`
+
+- **en** (source, unapproved): You are already the owner of this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerOnlyInvite`
+
+- **en** (source, unapproved): Only the book owner can send invitations.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerOnlyRevoke`
+
+- **en** (source, unapproved): Only the book owner can revoke invitations.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerOnlyRoles`
+
+- **en** (source, unapproved): Only the book owner can change member roles.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerOnlyRemove`
+
+- **en** (source, unapproved): Only the book owner can remove members.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerOnlyRestore`
+
+- **en** (source, unapproved): Only the book owner can restore a snapshot.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerRoleFixed`
+
+- **en** (source, unapproved): The book owner role cannot be changed.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerCannotBeRemoved`
+
+- **en** (source, unapproved): The book owner cannot be removed.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerCannotLeave`
+
+- **en** (source, unapproved): The book owner cannot leave their own circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.memberCap`
+
+- **en** (source, unapproved): This circle already has the maximum of {max} members.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.alreadyMember`
+
+- **en** (source, unapproved): That writer is already in this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.memberNotFound`
+
+- **en** (source, unapproved): Member not found in this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.inviteSendFailed`
+
+- **en** (source, unapproved): Could not send invitation.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.inviteNotFound`
+
+- **en** (source, unapproved): Invitation not found or already accepted.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.inviteRevokeFailed`
+
+- **en** (source, unapproved): Could not revoke invitation.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.inviteAcceptFailed`
+
+- **en** (source, unapproved): Could not accept invitation.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.cannotSnapshot`
+
+- **en** (source, unapproved): Cannot take snapshots with this role.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.snapshotNotFound`
+
+- **en** (source, unapproved): Snapshot not found.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.renewToRestore`
+
+- **en** (source, unapproved): Renew to restore snapshots.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.restoreConfirmRequired`
+
+- **en** (source, unapproved): Explicit confirmation is required before restoring a snapshot.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.restoreFailed`
+
+- **en** (source, unapproved): Could not restore snapshot.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureNotFound`
+
+- **en** (source, unapproved): Picture not found.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.readOnlyPictureUpload`
+
+- **en** (source, unapproved): Read-only members cannot upload pictures.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureStoreFailed`
+
+- **en** (source, unapproved): Could not store picture.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.invalidDocName`
+
+- **en** (source, unapproved): Invalid document name.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.authFailed`
+
+- **en** (source, unapproved): Authentication failed.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.connectionRefused`
+
+- **en** (source, unapproved): Connection refused.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.tooManyUpgrades`
+
+- **en** (source, unapproved): Too many upgrade requests.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.connectionLimit`
+
+- **en** (source, unapproved): Connection limit ({max}) reached.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.unauthQueueLimit`
+
+- **en** (source, unapproved): Unauthenticated message queue limit exceeded.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.connectionClosed`
+
+- **en** (source, unapproved): Connection closed.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.payloadTooLarge`
+
+- **en** (source, unapproved): Message exceeds maximum payload size.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.docNotAuthed`
+
+- **en** (source, unapproved): Document not authenticated on this connection.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.readOnlyDoc`
+
+- **en** (source, unapproved): Read-only access to this document.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.close.removed`
+
+- **en** (source, unapproved): Removed from circle
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.close.left`
+
+- **en** (source, unapproved): Left circle
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.close.accountDeleted`
+
+- **en** (source, unapproved): Account deleted
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+

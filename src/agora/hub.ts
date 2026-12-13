@@ -49,12 +49,14 @@ import {
 } from './access.js';
 import { applyUpdateWithServerRescue, type ServerRescueReport } from './rescue.js';
 import {
+  AgoraDocTooLargeError,
   DebouncedAgoraStore,
   loadAgoraDocState,
+  MAX_AGORA_DOC_STATE_BYTES,
   mirrorAgoraToManuscript,
   storeAgoraDocState,
 } from './storage.js';
-import { agoraT } from './strings.js';
+import { agoraT, pickAgoraLang } from './strings.js';
 import type { DirectConnectionHandle } from './threeWay.js';
 import {
   parseAgoraDocName,
@@ -243,7 +245,10 @@ export interface AgoraHub {
     docName: string,
     rawUpdate: Uint8Array,
     opts?: { flushImmediately?: boolean },
-  ): Promise<{ accepted: true; rescue: ServerRescueReport | null } | { accepted: false; reason: string }>;
+  ): Promise<
+    | { accepted: true; rescue: ServerRescueReport | null }
+    | { accepted: false; reason: string; code?: string }
+  >;
 
   /** Persist a document immediately and refresh the JSON mirror in `manuscripts.doc`. */
   storeDocumentNow(docName: string): Promise<void>;
@@ -324,8 +329,9 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
   };
 
   const checkUpgrade: AgoraHub['checkUpgrade'] = async (req) => {
+    const lang = pickAgoraLang(req.headers['accept-language']);
     if (!config.enabled) {
-      return { ok: false, status: 404, code: 'flag_off', reason: 'Agora is not enabled' };
+      return { ok: false, status: 404, code: 'flag_off', reason: agoraT('agora.error.notEnabled', undefined, lang) };
     }
     const originCheck = verifyUpgradeOrigin(req, config.appBaseUrl, allowOrigin);
     if (!originCheck.ok) {
@@ -334,22 +340,37 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     if (checkUpgradeRateLimit) {
       const allowed = await checkUpgradeRateLimit(req);
       if (!allowed) {
-        return { ok: false, status: 429, code: 'connection_cap', reason: 'Too many upgrade requests' };
+        return {
+          ok: false,
+          status: 429,
+          code: 'connection_cap',
+          reason: agoraT('agora.error.tooManyUpgrades', undefined, lang),
+        };
       }
     }
     const user = await resolveSession(req);
     if (!user) {
-      return { ok: false, status: 401, code: 'unauthenticated', reason: 'Sign in required' };
+      return {
+        ok: false,
+        status: 401,
+        code: 'unauthenticated',
+        reason: agoraT('agora.error.signInRequired', undefined, lang),
+      };
     }
     if (!isAccountAllowedForAgora(config, user.id)) {
-      return { ok: false, status: 403, code: 'not_allowed', reason: 'Agora is not enabled for this account' };
+      return {
+        ok: false,
+        status: 403,
+        code: 'not_allowed',
+        reason: agoraT('agora.error.notAllowed', undefined, lang),
+      };
     }
     if (countUserConnections(user.id) >= config.maxConnectionsPerUser) {
       return {
         ok: false,
         status: 429,
         code: 'connection_cap',
-        reason: `Connection limit (${config.maxConnectionsPerUser}) reached`,
+        reason: agoraT('agora.error.connectionLimit', { max: config.maxConnectionsPerUser }, lang),
       };
     }
     return { ok: true, user };
@@ -360,7 +381,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
       throw new AgoraAuthError(
         'connection_cap',
         429,
-        `Connection limit (${config.maxConnectionsPerUser}) reached`,
+        agoraT('agora.error.connectionLimit', { max: config.maxConnectionsPerUser }),
       );
     }
     const id = `agora-conn-${nextConnSeq++}`;
@@ -395,8 +416,9 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
   };
 
   const authenticateDocument: AgoraHub['authenticateDocument'] = async (req, docName, conn) => {
+    const lang = pickAgoraLang(req.headers['accept-language']);
     if (!config.enabled) {
-      throw new AgoraAuthError('flag_off', 404, 'Agora is not enabled');
+      throw new AgoraAuthError('flag_off', 404, agoraT('agora.error.notEnabled', undefined, lang));
     }
     const originCheck = verifyUpgradeOrigin(req, config.appBaseUrl, allowOrigin);
     if (!originCheck.ok) {
@@ -404,17 +426,17 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     }
     const user = await resolveSession(req);
     if (!user) {
-      throw new AgoraAuthError('unauthenticated', 401, 'Sign in required');
+      throw new AgoraAuthError('unauthenticated', 401, agoraT('agora.error.signInRequired', undefined, lang));
     }
     if (!isAccountAllowedForAgora(config, user.id)) {
-      throw new AgoraAuthError('not_allowed', 403, 'Agora is not enabled for this account');
+      throw new AgoraAuthError('not_allowed', 403, agoraT('agora.error.notAllowed', undefined, lang));
     }
     const parsed = parseAgoraDocName(docName);
     if (!parsed) {
-      throw new AgoraAuthError('invalid_doc_name', 400, `Invalid Agora document name: ${docName}`);
+      throw new AgoraAuthError('invalid_doc_name', 400, agoraT('agora.error.invalidDocName', undefined, lang));
     }
 
-    const resolved = await resolveAgoraMembership(db, config, resolveAccess, parsed.bookId, user.id);
+    const resolved = await resolveAgoraMembership(db, config, resolveAccess, parsed.bookId, user.id, lang);
     if (!resolved.ok) {
       throw new AgoraAuthError(resolved.code, resolved.status, resolved.reason, resolved.removal);
     }
@@ -442,8 +464,9 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
   const recordUnauthMessage: AgoraHub['recordUnauthMessage'] = (conn) => {
     conn.unauthQueued++;
     if (conn.unauthQueued > config.unauthQueueLimit) {
-      conn.close(4408, 'Unauthenticated message queue limit exceeded');
-      throw new AgoraAuthError('connection_cap', 429, 'Unauthenticated message queue limit exceeded');
+      const msg = agoraT('agora.error.unauthQueueLimit');
+      conn.close(4408, msg);
+      throw new AgoraAuthError('connection_cap', 429, msg);
     }
   };
 
@@ -453,7 +476,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
 
     const parsed = parseAgoraDocName(docName);
     if (!parsed) {
-      throw new AgoraAuthError('invalid_doc_name', 400, `Invalid Agora document name: ${docName}`);
+      throw new AgoraAuthError('invalid_doc_name', 400, agoraT('agora.error.invalidDocName'));
     }
     const doc = new Y.Doc();
     const state = await loadAgoraDocState(db, parsed.bookId, parsed.docName);
@@ -484,26 +507,52 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
 
   const handleClientUpdate: AgoraHub['handleClientUpdate'] = async (conn, docName, rawUpdate, opts) => {
     if (conn.closed) {
-      return { accepted: false, reason: 'Connection closed' };
+      return { accepted: false, reason: agoraT('agora.error.connectionClosed') };
     }
     if (rawUpdate.byteLength > config.maxPayloadBytes) {
-      conn.close(1009, 'Message exceeds maximum payload size');
-      return { accepted: false, reason: 'Payload exceeds maxPayloadBytes' };
+      const msg = agoraT('agora.error.payloadTooLarge');
+      conn.close(1009, msg);
+      return { accepted: false, code: 'payload_too_large', reason: msg };
     }
     const ctx = conn.documents.get(docName);
     if (!ctx) {
-      return { accepted: false, reason: 'Document not authenticated on this connection' };
+      return { accepted: false, reason: agoraT('agora.error.docNotAuthed') };
     }
     if (ctx.readOnly) {
       return {
         accepted: false,
-        reason: ctx.readOnlyMessage ?? 'Read-only access to this document',
+        reason: ctx.readOnlyMessage ?? agoraT('agora.error.readOnlyDoc'),
       };
     }
 
     const doc = await loadDocument(docName);
+    const beforeState = Y.encodeStateAsUpdate(doc);
     const beforeSV = Y.encodeStateVector(doc);
     let rescue: ServerRescueReport | null = null;
+
+    // When near the 5 MiB persisted-state cap, test on a disposable probe Y.Doc first so
+    // an oversized update never pollutes the live Y.Doc or broadcasts to other peers.
+    if (beforeState.byteLength + rawUpdate.byteLength > MAX_AGORA_DOC_STATE_BYTES - 65_536) {
+      const probe = new Y.Doc();
+      try {
+        if (beforeState.byteLength > 0) Y.applyUpdate(probe, beforeState, 'agora:probe');
+        if (ctx.docKind === 'section') {
+          applyUpdateWithServerRescue(probe, rawUpdate, `agora:probe:${conn.id}`);
+        } else {
+          Y.applyUpdate(probe, rawUpdate, `agora:probe:${conn.id}`);
+        }
+        const probeState = Y.encodeStateAsUpdate(probe);
+        if (probeState.byteLength > MAX_AGORA_DOC_STATE_BYTES) {
+          return {
+            accepted: false,
+            code: 'doc_too_large',
+            reason: agoraT('agora.error.docTooLarge'),
+          };
+        }
+      } finally {
+        probe.destroy();
+      }
+    }
 
     if (ctx.docKind === 'section') {
       rescue = applyUpdateWithServerRescue(doc, rawUpdate, `agora:client:${conn.id}`);
@@ -511,16 +560,45 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
       Y.applyUpdate(doc, rawUpdate, `agora:client:${conn.id}`);
     }
 
-    const diffForOthers = Y.encodeStateAsUpdate(doc, beforeSV);
-    // Broadcast server's merged diff (including any server-rescued letters).
-    broadcastUpdate(docName, diffForOthers, rescue && rescue.rescued > 0 ? undefined : conn.id);
-
     const fullState = Y.encodeStateAsUpdate(doc);
+    if (fullState.byteLength > MAX_AGORA_DOC_STATE_BYTES) {
+      const rolledBack = new Y.Doc();
+      if (beforeState.byteLength > 0) Y.applyUpdate(rolledBack, beforeState, 'agora:rollback');
+      liveDocs.set(docName, rolledBack);
+      doc.destroy();
+      return {
+        accepted: false,
+        code: 'doc_too_large',
+        reason: agoraT('agora.error.docTooLarge'),
+      };
+    }
+
+    const diffForOthers = Y.encodeStateAsUpdate(doc, beforeSV);
+
     if (opts?.flushImmediately) {
-      await store.storeNow(ctx.bookId, docName, fullState);
+      try {
+        await store.storeNow(ctx.bookId, docName, fullState);
+      } catch (err) {
+        if (err instanceof AgoraDocTooLargeError) {
+          const rolledBack = new Y.Doc();
+          if (beforeState.byteLength > 0) Y.applyUpdate(rolledBack, beforeState, 'agora:rollback');
+          liveDocs.set(docName, rolledBack);
+          doc.destroy();
+          return {
+            accepted: false,
+            code: 'doc_too_large',
+            reason: agoraT('agora.error.docTooLarge'),
+          };
+        }
+        throw err;
+      }
     } else {
       store.scheduleStore(ctx.bookId, docName, fullState);
     }
+
+    // Broadcast server's merged diff (including any server-rescued letters) only after
+    // persistence succeeds or is scheduled within the size limit.
+    broadcastUpdate(docName, diffForOthers, rescue && rescue.rescued > 0 ? undefined : conn.id);
 
     return { accepted: true, rescue };
   };
@@ -528,7 +606,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
   const disconnectUser: AgoraHub['disconnectUser'] = (
     userId,
     bookId,
-    reason = 'Removed from circle',
+    reason = agoraT('agora.close.removed'),
     notice,
   ) => {
     let affected = 0;
@@ -659,7 +737,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
   const openDirectConnection: AgoraHub['openDirectConnection'] = async (docName, _context) => {
     const parsed = parseAgoraDocName(docName);
     if (!parsed) {
-      throw new AgoraAuthError('invalid_doc_name', 400, `Invalid Agora document name: ${docName}`);
+      throw new AgoraAuthError('invalid_doc_name', 400, agoraT('agora.error.invalidDocName'));
     }
     const doc = await loadDocument(docName);
     let dirty = false;

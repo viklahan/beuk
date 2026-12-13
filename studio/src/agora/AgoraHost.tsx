@@ -507,7 +507,7 @@ export function AgoraHost() {
             onClick={() => openDrawer(ag.activeBook?.role === 'owner' ? 'close' : 'leave')}
           >
             <Icon name="X" />
-            <span className="tb-label">{t('history.close')}</span>
+            <span className="tb-label">{t('agora.drawerClose')}</span>
           </button>
         </>
       ) : null}

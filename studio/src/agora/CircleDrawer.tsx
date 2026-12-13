@@ -259,7 +259,7 @@ export function CircleDrawer({
             {bookDisplayTitle} · {t('agora.badgeCount', { n: book.members.length })}
           </p>
         </div>
-        <button type="button" className="tb-btn" aria-label={t('history.close')} onClick={onClose}>
+        <button type="button" className="tb-btn" aria-label={t('agora.drawerClose')} onClick={onClose}>
           <Icon name="X" />
         </button>
       </div>
@@ -464,7 +464,7 @@ export function CircleDrawer({
                   <button
                     type="button"
                     className="tb-btn"
-                    aria-label={t('history.close')}
+                    aria-label={t('agora.revokeInvite')}
                     disabled={busy}
                     onClick={() => void handleRevokeInvite(inv.id)}
                   >

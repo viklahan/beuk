@@ -62,6 +62,22 @@ export class AgoraConversionError extends Error {
   }
 }
 
+export class AgoraDocTooLargeError extends Error {
+  readonly code = 'doc_too_large' as const;
+  readonly docName: string;
+  readonly actualBytes: number;
+  readonly maxBytes: number;
+  constructor(docName: string, actualBytes: number, maxBytes = MAX_AGORA_DOC_STATE_BYTES) {
+    super(
+      `Agora document state for ${docName} exceeds maximum allowed size (${actualBytes} > ${maxBytes})`,
+    );
+    this.name = 'AgoraDocTooLargeError';
+    this.docName = docName;
+    this.actualBytes = actualBytes;
+    this.maxBytes = maxBytes;
+  }
+}
+
 /**
  * Extract any inline base64 picture blobs from a book JSON document into the
  * owner's `pictures` table and replace them with lightweight `beuk-pic:<sha256>`
@@ -119,9 +135,7 @@ export async function storeAgoraDocState(
   state: Uint8Array,
 ): Promise<void> {
   if (state.byteLength > MAX_AGORA_DOC_STATE_BYTES) {
-    throw new Error(
-      `Agora document state for ${docName} exceeds maximum allowed size (${state.byteLength} > ${MAX_AGORA_DOC_STATE_BYTES})`,
-    );
+    throw new AgoraDocTooLargeError(docName, state.byteLength, MAX_AGORA_DOC_STATE_BYTES);
   }
   await db.query(
     `insert into agora_docs (book_id, doc_name, state, updated_at)

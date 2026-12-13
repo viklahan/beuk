@@ -8,6 +8,11 @@
  * no suggestions, conversations, who-wrote-what, or stages.
  */
 
+export {
+  AGORA_MAX_WS_PAYLOAD_BYTES,
+  agoraFrameByteLength,
+} from '@book/agoraWire.js';
+
 export type {
   AgoraAccessState,
   AgoraBookDetails,
@@ -42,7 +47,7 @@ export interface AgoraSyncSnapshot {
   lastSavedAt: number | null;
   serverAcked: boolean;
   errorMessage: string | null;
-  /** Non-null when one or more local updates exceeded the 4 MB wire limit. */
+  /** Non-null when a local update exceeds the 5 MiB wire limit ('oversized') or a chapter exceeds the server's 5 MiB storage limit ('doc_too_large'). */
   oversizedError: string | null;
 }
 

@@ -5,15 +5,17 @@
  * Authority: 2026-11-25-agora-design.md (revised 2026-11-26, approved 2026-11-27).
  */
 
-import type {
-  AgoraAccessState,
-  AgoraReadOnlyReason,
-  AgoraRemovalNotice,
-  AgoraRemovalReason,
-  AgoraRole,
-  AgoraSnapshotKind,
+import {
+  AGORA_MAX_WS_PAYLOAD_BYTES,
+  type AgoraAccessState,
+  type AgoraReadOnlyReason,
+  type AgoraRemovalNotice,
+  type AgoraRemovalReason,
+  type AgoraRole,
+  type AgoraSnapshotKind,
 } from './wireTypes.js';
 
+export { AGORA_MAX_WS_PAYLOAD_BYTES, agoraFrameByteLength } from './wireTypes.js';
 export type {
   AgoraAccessState,
   AgoraBookDetails,
@@ -76,7 +78,7 @@ export const DEFAULT_AGORA_CONFIG: AgoraConfig = {
   maxMembers: 25,
   inviteExpiryDays: 14,
   pictureSweepDays: 30,
-  maxPayloadBytes: 5 * 1024 * 1024,
+  maxPayloadBytes: AGORA_MAX_WS_PAYLOAD_BYTES,
   maxConnectionsPerUser: 12,
   unauthQueueLimit: 32,
   storeDebounceMs: 1200,

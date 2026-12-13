@@ -907,6 +907,32 @@ export function watchBook(spine: Y.Doc, fn: (docKey: string, tr: Y.Transaction) 
   };
 }
 
+/** Binary-update twin of watchBook: be told of every Yjs 'update' on the spine (`docKey` '') or any body attached to
+ *  it (now and later), carrying the raw update bytes, origin, doc and transaction. Used by the Agora wire transport so
+ *  no caller outside the store attaches its own `doc.on('update', …)`. Returns the unsubscribe. */
+export function watchBookUpdates(
+  spine: Y.Doc,
+  fn: (docKey: string, update: Uint8Array, origin: unknown, doc: Y.Doc, tr: Y.Transaction) => void,
+): () => void {
+  const offs: (() => void)[] = [];
+  const seen = new Set<Y.Doc>();
+  const watch = (key: string, doc: Y.Doc): void => {
+    if (seen.has(doc)) return;
+    seen.add(doc);
+    const on = (update: Uint8Array, origin: unknown, d: Y.Doc, tr: Y.Transaction): void => {
+      fn(key, update, origin, d, tr);
+    };
+    doc.on('update', on);
+    offs.push(() => doc.off('update', on));
+  };
+  watch('', spine);
+  for (const [k, d] of bodyEntries(spine)) watch(k, d);
+  offs.push(onBodyAttached(spine, watch));
+  return () => {
+    for (const off of offs.splice(0)) off();
+  };
+}
+
 /** Has the text of section `key` arrived on this tab? True for a section whose text is no body doc (it has none to
  *  wait for); else only when its body is attached and known (its creator's marker, bodies.ts R21). Until then the
  *  chapter is read-only for every writer on this tab: a write into a body that has not arrived would merge with the
