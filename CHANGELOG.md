@@ -4,6 +4,20 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-12 — Changed: the quick tour is now a guided tour, offered at your first sign-in and after your first import
+
+The studio's quick tour is replaced by a guided tour with two walkthroughs. A signed-in writer (with a confirmed email,
+where this server sends mail) is offered a welcome at a quiet moment: start the 7-stop studio tour, on an empty desk
+load the sample story and tour it, or "Not now". After your first manuscript import, a 5-stop tour of shaping an
+imported book is offered once. Each stop opens the tab it talks about and lights up the control it names; Back, Next
+and the arrow keys move through it, and Esc ends it. "Show the quick tour" now opens a picker for either walkthrough.
+Whether you finished or skipped each tour is kept on this device and, when you are signed in, with your account, so it
+is not offered again on another device; it is in "Download all my data" (tour.json) and goes with "Delete my account".
+A device with no account is no longer offered the tour by itself; "Show the quick tour" still opens it. The new
+interface words are English with unsigned drafts in the other 14 languages. The tour's English was rewritten from the
+draft it arrived as, so that it says only what the studio does today: it does not offer Suggest mode (switched off),
+and it names the Covenant, Split, Style's own controls and the "Export a backup" link where they really are.
+
 ## 2026-12-12 — Fixed: a drop cap is as tall as you asked
 
 - **"2 / 3 / 4 lines tall" now means that many lines.** The drop cap drew about half its setting: one line at 2, a line and a half at 3, two lines at 4. Now its capital runs from the top of the first line's capitals to the baseline of the line you chose, and exactly that many lines sit beside it, in every theme's fonts. Measured in Chromium and WebKit for all fifteen themes at 2, 3 and 4 lines.

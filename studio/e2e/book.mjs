@@ -137,6 +137,8 @@ async function newContext(opts = {}) {
   await ctx.addInitScript(() => {
     try {
       localStorage.setItem('beuk.tour.v1', 'done');
+      // the guided tour (studio/src/tour/state.ts): both tracks done, or the post-import offer opens over every import
+      localStorage.setItem('beuk.tour.v2', JSON.stringify({ login: 'done', import: 'done' }));
     } catch {
       /* no storage */
     }

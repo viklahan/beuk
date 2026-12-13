@@ -954,6 +954,7 @@ export function bootCloud(): Promise<void> {
         cm.api.lockAccessNote(me); // BEUK:lockcopy — 1.0's boot line: day 22 hides the lock from boot
         cloudFacts.user = me.user;
         knownUser = userId();
+        setAccountTourFromMe(me);
         cm.api.renderCloudChrome();
         if (leader.is) {
           // BEUK:shelfremove — a book this account keeps off the shelf on this device (removed from the shelf while it was
@@ -975,6 +976,7 @@ export function bootCloud(): Promise<void> {
           void cm.api.cloudLoadShelf();
         }
       } else {
+        setAccountTourFromMe(null);
         linkTaken = true;
         covRun((c) => {
           if (c.api.bibleAuthSignedOut(me)) c.api.bibleSeriesForget('*');
@@ -1027,11 +1029,113 @@ export function onAuthChange(l: () => void): void {
 const authChanged = (): void => {
   for (const l of [...authListeners]) l();
 };
+
+/* ---- Optional Studio Tour account profile bridge ---- */
+export type AccountTourStatus = 'pending' | 'done' | 'skipped';
+export type AccountTourTrack = 'login' | 'import';
+export type AccountTourInfo = {
+  userId: string;
+  emailConfirmed: boolean;
+  emailVerificationRequired: boolean;
+  tour: { login: AccountTourStatus; import: AccountTourStatus };
+};
+
+let accountTourInfo: AccountTourInfo | null = null;
+const accountTourListeners = new Set<(info: AccountTourInfo | null) => void>();
+
+function normTourStatus(v: unknown): AccountTourStatus {
+  return v === 'done' || v === 'skipped' ? v : 'pending';
+}
+
+function setAccountTourFromMe(me: Rec | null): AccountTourInfo | null {
+  const u = me && typeof me.user === 'object' && me.user ? (me.user as { id?: unknown }) : null;
+  const id = typeof u?.id === 'string' && u.id ? u.id : null;
+  if (!id) {
+    if (accountTourInfo !== null) {
+      accountTourInfo = null;
+      for (const fn of [...accountTourListeners]) fn(null);
+    }
+    return null;
+  }
+  const rawTour = me && typeof me.tour === 'object' && me.tour ? (me.tour as { login?: unknown; import?: unknown }) : null;
+  const next: AccountTourInfo = {
+    userId: id,
+    emailConfirmed: me?.emailConfirmed === true,
+    emailVerificationRequired: me?.emailVerificationRequired === true,
+    tour: {
+      login: normTourStatus(rawTour?.login),
+      import: normTourStatus(rawTour?.import),
+    },
+  };
+  accountTourInfo = next;
+  for (const fn of [...accountTourListeners]) fn(next);
+  return next;
+}
+
+export function getAccountTour(): AccountTourInfo | null {
+  return accountTourInfo;
+}
+
+export function onAccountTourChange(listener: (info: AccountTourInfo | null) => void): () => void {
+  accountTourListeners.add(listener);
+  return () => {
+    accountTourListeners.delete(listener);
+  };
+}
+
+export async function refreshAccountTour(): Promise<AccountTourInfo | null> {
+  if (!cloudFacts.user) return setAccountTourFromMe(null);
+  try {
+    const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+    if (!res.ok) return accountTourInfo;
+    const me = (await res.json()) as Rec | null;
+    return setAccountTourFromMe(me);
+  } catch {
+    return accountTourInfo;
+  }
+}
+
+export async function saveAccountTour(track: AccountTourTrack, status: AccountTourStatus): Promise<void> {
+  if (!cloudFacts.user && !accountTourInfo) return;
+  if (accountTourInfo) {
+    accountTourInfo = {
+      ...accountTourInfo,
+      tour: { ...accountTourInfo.tour, [track]: status },
+    };
+    for (const fn of [...accountTourListeners]) fn(accountTourInfo);
+  }
+  try {
+    const res = await fetch('/api/auth/tour', {
+      method: 'PATCH',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ track, status }),
+    });
+    if (res.ok && accountTourInfo) {
+      const data = (await res.json()) as { tour?: { login?: unknown; import?: unknown } } | null;
+      if (data?.tour) {
+        accountTourInfo = {
+          ...accountTourInfo,
+          tour: {
+            login: normTourStatus(data.tour.login),
+            import: normTourStatus(data.tour.import),
+          },
+        };
+        for (const fn of [...accountTourListeners]) fn(accountTourInfo);
+      }
+    }
+  } catch {
+    /* offline or local-only: localStorage fallback still holds the state */
+  }
+}
+
 /** After 1.0's sign-in, sign-out or sign-out-everywhere in this tab: tell the other tabs when the account changed. */
 export function authAnnounce(): void {
   const now = userId();
   if (now === knownUser) return;
   knownUser = now;
+  if (now) void refreshAccountTour();
+  else setAccountTourFromMe(null);
   authChanged();
   if (hearing || !authChannel) return;
   authChannel.postMessage({ auth: now ? 'in' : 'out' });
@@ -1043,12 +1147,14 @@ async function authHeard(kind: unknown): Promise<void> {
   try {
     if (kind === 'out') {
       if (cloudFacts.user) await cm.api.cloudSignOut();
+      setAccountTourFromMe(null);
     } else if (kind === 'in') {
       const me = (await cm.api.apiFetch('/api/auth/me', { auth: false })) as Rec | null;
       if (!me || !me.user || userId() === (me.user as { id?: string }).id) return;
       cm.api.lockAccessNote(me); // BEUK:lockcopy — the other tab's account: its access, mirrored
       cloudFacts.user = me.user;
       cloudFacts.lastHeartbeatAt = 0;
+      setAccountTourFromMe(me);
       cm.api.renderCloudChrome();
       // the writer tab runs 1.0's after-sign-in work for its book; a follower takes the writer's link
       if (leader.is) await cm.api.cloudAfterSignIn();
@@ -1105,6 +1211,7 @@ export function cloudReset(): void {
   cloudBootHook.p = null;
   clearTimeout(linkTimer); // review M4
   knownUser = null;
+  accountTourInfo = null;
   linkTimer = undefined;
   if (loadedCloud) {
     clearTimeout(loadedCloud.vars.cloudSaveTimer);
