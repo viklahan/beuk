@@ -89,7 +89,6 @@ export const EPUB_CLOSURE: readonly string[] = [
   'rightsLine', 'rightsModeOf', 'rightsYear', 'sceneEntryAt', 'sceneFigureHtml', 'sceneImageAt',
   'scriptFontData', 'scriptFontOfl', 'scriptFontsFor', 'scriptStack', 'sectionHtml', 'sectionLabel', 'sectionProseWords',
   'sectionWords', 'sectionWordsById', 'sectionWordsMemo', 'sectionWordsRecounts', 'sidewaysGroups', 'sidewaysPrintPages',
-  // BEUK:signatures — a "::: signature" block and the title page's signature (client/index.html)
   'signatureArgs', 'signatureCaptionLines', 'signatureCssRules', 'signatureFontClass', 'signatureFontOf', 'signatureFonts', 'signatureFontsUsed', 'signatureGlyphHtml',
   'slug', 'splitRedactions',
   'starPath', 'stripContainerMarks', 'structureText', 'swPageHtml', 'swPrintCache', 't', 'tCountForm', 'tableCellBare', 'tableCellHtml',
