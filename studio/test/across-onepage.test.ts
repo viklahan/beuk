@@ -87,9 +87,13 @@ function backdropViews(fit: string, bd: boolean) {
    standalone moved; epubPlate, zen and page did not. Proved to be those lines only: with the two lines taken out of
    src/book/css/bookCss.ts on the branch's final code, this test passed against the previous fingerprints, as did every
    other stylesheet recording (book-css, fine-tune, across-print, the EPUB and page goldens, the server's). */
+/* epubCss and standalone re-recorded on fix/dropcap-height (BEUK:dropcapheight), which sizes the drop cap to span its
+   setting's lines: the one ".dropcap { float: … }" line changes; epubPlate, zen and page did not move. Proved to be that
+   rule only: with it neutralised (written as main writes it) this branch gave the previous fingerprints, as did every
+   other stylesheet recording (book-css, fine-tune, across-print, the EPUB and page goldens, the EPUB parity captures). */
 const FINGERPRINT: Record<string, Record<string, string>> = {
-  fill: { epubPlate: '6722ec85487d1e26', epubCss: 'b36f238319fda1ee', zen: '3a61d99e8371bcf5', page: 'c662d11c5312fa58', standalone: 'bbe7f479b23f23cd' },
-  whole: { epubPlate: '4f62f83b001296c3', epubCss: '708c3d023247b565', zen: '3a61d99e8371bcf5', page: '1c2f363d3ea87c77', standalone: '19b9ef2d6bcf39eb' },
+  fill: { epubPlate: '6722ec85487d1e26', epubCss: 'e6819d0b58934cca', zen: '3a61d99e8371bcf5', page: 'c662d11c5312fa58', standalone: 'c329c45a8933fd0d' },
+  whole: { epubPlate: '4f62f83b001296c3', epubCss: '77b5670bf04ea3e2', zen: '3a61d99e8371bcf5', page: '1c2f363d3ea87c77', standalone: 'b747e4a7dbfdc773' },
 };
 
 describe('Across both pages on e-readers and one-page views (Task 5)', () => {
