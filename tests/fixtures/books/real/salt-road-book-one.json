@@ -4,7 +4,7 @@
   "exportedAt": "2026-10-28T00:32:25.544Z",
   "book": {
     "meta": {
-      "title": "Salt Road — Book One",
+      "title": "Salt Road",
       "subtitle": "A Memoir of Returning",
       "author": "Jabooki Tanaka",
       "publisher": "",
@@ -17,7 +17,8 @@
       "description": "Letters, a diary and an interview: a family history told as a story, with the facts left where you can check them.",
       "a11ySummary": "",
       "bookId": "urn:uuid:48c749d4-a5b9-4acb-b17f-4eed8f99975c",
-      "series": "Salt Road"
+      "series": "Salt Road",
+      "seriesNumber": 1
     },
     "theme": {
       "bodyFont": "Alegreya",
@@ -244,6 +245,7 @@
       "images[0].data",
       "images[1].data"
     ],
-    "why": "Series book with bible and colour together"
+    "why": "Series book with bible and colour together",
+    "edited": "V's ruling 2026-12-01 (\"same for Four Kitchens and Salt Road\", after The Lantern Coast): the title is \"Salt Road\". The gallery backup said \"Salt Road — Book One\"; \"Book One\" is series information, so it is meta.seriesNumber 1 beside the existing meta.series \"Salt Road\". The book has no cover, so there is no cover title to match. Its \"Also by\" page names the other books in the writer's own words and is left as it is. Nothing else changed."
   }
 }
