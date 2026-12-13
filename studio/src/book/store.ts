@@ -7,6 +7,7 @@ import {
 } from '@book/editor/index.js';
 import { applyRemoteUpdate } from '../editor/rescueCore';
 import { MigrationBlockedError, aloneOnGeneration, migrateStoredBook, readStoredDoc, settleAndOpen, withMigrateLock, type BlockedOutcome } from './migrate';
+import { sealBook } from '../revision/seal';
 
 /* The books on this device, as Y.Docs (step 4 part C; model v3, Agora Part 0B).
 
@@ -790,7 +791,8 @@ export class OpenBook {
     settleWrites();
     const gaps = arrivalGaps(this.ydoc);
     if (gaps) throw new BookNotArrivedError(gaps);
-    return exportBook(this.ydoc);
+    // BEUK:suggest: the copy is sealed, never this book (revision/seal.ts; re-check 9)
+    return sealBook(this.ydoc, exportBook(this.ydoc));
   }
 
   /** The bodies of this generation (listed databases, and bodies attached here) whose key no section has had while
@@ -950,7 +952,7 @@ export function exportOf(spine: Y.Doc): Rec {
   settleWrites();
   const gaps = arrivalGaps(spine);
   if (gaps) throw new BookNotArrivedError(gaps);
-  return exportBook(spine) as Rec;
+  return sealBook(spine, exportBook(spine) as Rec); // BEUK:suggest: the copy sealed (as OpenBook.export)
 }
 
 /** Delete the body databases of this generation whose key no section has had while this book was open (and take such

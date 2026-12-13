@@ -10,7 +10,7 @@ import markup from '../src/generated/cloud-markup.json';
 import { cloudFacts, loadClosure, resetCloudFacts, setClosureLang, setClosureT } from '../src/closure/index';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 import { bootCloud, cloudReset, cloudUi, deskChanged, deskSerialize, loadCloud, type CloudClosure } from '../src/cloud/cloud';
-import { addCommentReply, addOrMergeSectionRevision, addSectionComment, readSectionComments, readSectionRevisions } from '../src/revision/model';
+import { addCommentReply, addSectionComment, readSectionComments, readSectionRevisions, writeRawRevisions } from '../src/revision/model';
 import { fixtures } from './fixtures';
 import { browser, startShelf, type Shelf } from './cloud-server';
 
@@ -82,7 +82,22 @@ describe('the cloud copy keeps the Revision Studio notes', () => {
     const quote = text.slice(0, 12);
     const cmt = addSectionComment(y, sec(y), { anchor: { start: 0, end: 12, quote, prefix: '', suffix: text.slice(12, 44) }, body: 'CLOUD comment', category: 'general' });
     addCommentReply(y, sec(y), cmt.id, 'CLOUD reply');
-    addOrMergeSectionRevision(y, sec(y), text, { start: 0, end: 12, proposed: 'CLOUD proposal' });
+    // the stored form Suggest mode writes (BEUK:suggest, as revision-outputs.test.ts): the words proposed are a slice,
+    // the words it would replace are `deleted`, placed by context (relative positions left out: no editor is open)
+    writeRawRevisions(y, sec(y), (list) => [
+      ...list,
+      {
+        id: 'sug_cloud',
+        author: 'dev_test',
+        createdAt: '2026-12-11T00:00:00.000Z',
+        updatedAt: '2026-12-11T00:00:00.000Z',
+        from: null,
+        to: null,
+        slice: { content: [{ type: 'text', text: 'CLOUD proposal' }] },
+        deleted: quote,
+        context: { before: '', after: text.slice(12, 36) },
+      },
+    ]);
     const held = notes(y);
     expect(held.comments.length).toBe(1);
     expect(held.comments[0]!.replies.map((r) => r.body)).toEqual(['CLOUD reply']);
