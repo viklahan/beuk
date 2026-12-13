@@ -401,11 +401,13 @@ describe('two tabs on one device: everything each writes is kept', { timeout: 90
     const t0 = Date.now();
     expect(removePictures(c, b.ydoc, ['p1'])).not.toBeNull();
     expect(ids(b.ydoc)).toEqual([]);
-    // tab A, which has not seen that, adds the same picture again: Insert Image, Upload of the same file (a new
-    // library picture, the same bytes)
-    await click($('btnInsertImage'));
-    await waitFor(() => expect($('imgFileInput')).not.toBeNull(), { timeout: 10_000 });
-    await act(async () => void fireEvent.change($('imgFileInput'), { target: { files: [p.file] } }));
+    // tab A, which has not seen that, adds the same picture again as a new library entry (the same bytes) through the
+    // write door every add goes through. Since the Pictures screen (BEUK:pictures, 2026-12-13) an Upload of the same
+    // file in A reuses p1 instead (addOrReusePicture); the door itself still appends (a credited copy of uncredited
+    // bytes, an import), so the sweep race this pins stays reachable
+    const up = await readPictureFile(p.file);
+    if (!up.ok) throw new Error('the test picture did not read');
+    addPicture(c, a.ydoc, { id: 'p2', ...up.im });
     await until(() => ids(a.ydoc).length === 2, "tab A's re-added picture");
     const again = ids(a.ydoc).find((x) => x !== 'p1')!;
     // A's write reaches B (both ways at once) within BLOB_GC_MS of B's change, before any sweep ran
