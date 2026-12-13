@@ -187,6 +187,7 @@
     "client/site/index.html": { "look": "site-landing", "reason": "The landing page (Caddy: / → /site/index.html)." },
     "client/site/features.html": { "look": "site", "reason": "/features (Caddy rewrite)." },
     "client/site/ramp.html": { "look": "site", "reason": "/ramp (Caddy rewrite)." },
+    "client/site/agora.html": { "look": "site", "reason": "/agora (Caddy rewrite). The site's shell and tokens; the page's own agora.css adds a Dusk choice (the studio's Candlelight values) that re-points those tokens while the visitor has it on. Dawn, the default, is the site's look unchanged." },
     "client/site/compare/index.html": { "look": "site", "reason": "/compare (Caddy rewrite)." },
     "client/site/compare/atticus.html": { "look": "site", "reason": "/compare/atticus (Caddy rewrite)." },
     "client/site/compare/dabble.html": { "look": "site", "reason": "/compare/dabble (Caddy rewrite)." },

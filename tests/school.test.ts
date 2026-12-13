@@ -223,7 +223,7 @@ test('school progress belongs to the account: in "Download all my data" and gone
 });
 
 test('the site links School: every site page nav and footer, the sitemap lists every lesson, Caddy routes media before pages', async () => {
-  const pages = ['index.html', 'features.html', 'ramp.html', ...readdirSync(path.join(root, 'client', 'site', 'compare')).map((f) => `compare/${f}`)];
+  const pages = ['index.html', 'features.html', 'ramp.html', 'agora.html', ...readdirSync(path.join(root, 'client', 'site', 'compare')).map((f) => `compare/${f}`)];
   for (const p of pages) {
     const html = readFileSync(path.join(root, 'client', 'site', p), 'utf8');
     assert.match(html, /<a class="nl" href="\/school">School<\/a>/, `${p} nav links School`);

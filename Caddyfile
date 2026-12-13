@@ -354,6 +354,15 @@
 		rewrite * /site/ramp.html
 		file_server
 	}
+	# Agora: the circle, coming soon (client/site/agora.html, with agora.css,
+	# agora.js and agora/ beside it under /site/).
+	redir /agora/ /agora 308
+	handle /agora {
+		header Cache-Control "no-cache"
+		root * /srv/client
+		rewrite * /site/agora.html
+		file_server
+	}
 	redir /compare/ /compare 308
 	handle /compare {
 		header Cache-Control "no-cache"

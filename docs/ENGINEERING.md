@@ -6250,6 +6250,39 @@ book, so its `QuoteAttribution` stays `jc=right`, the end of those
 left-to-right paragraphs. Self-checks: `chapter.captions`,
 `chapter.attribution`, `chapter.platecaption`.
 
+## Agora: `/agora`
+
+`/agora` (`client/site/agora.html`, with `agora.css`, `agora.js` and the two
+pictures in `client/site/agora/`) is the page for Agora, the circle: writing
+one book together, live. Agora is announced there as coming soon; the page's
+words are the announcement's, and what is planned after it is named as
+planned. It is a static site page like `/features` and `/ramp`: a Caddy
+rewrite, English-only (in the l10n ledger), in the sitemap, wearing the
+site's look (in the looks ledger). No top bar or footer links it yet.
+
+- **The headline gathers.** The `<h1>` is real text. `agora.js` reads where
+  the browser set each word (a `Range` per word), draws those words into an
+  off-screen canvas with the heading's own computed font, samples the ink
+  into grains (at most 9,000; 3,600 under 700px wide) and animates them on a
+  2D canvas laid over the hero: they lift off as four flocks, one per person
+  the lede names, circle (drawn toward the pointer), then spring back to
+  their places, and the canvas fades out to leave the real heading. Scatter
+  and Gather replay it. The loop stops when the grains are home and while
+  the hero is off screen. With `prefers-reduced-motion: reduce`, or without
+  a 2D canvas, the script does not start and the heading simply stays.
+- **Dawn and Dusk.** Dawn is the site's paper. Dusk sets `class="dusk"` on
+  `<html>` and re-points `site.css`'s own tokens to the studio's Candlelight
+  values, so the shared top bar, buttons, cards and footer follow. The
+  choice is kept in `localStorage` (`beuk.agora.theme`) and applied by a
+  small inline script before first paint. This is the one site page with a
+  dark choice; the others stay light.
+- **The scene** (sky, city, library, people) is inline SVG with no words in
+  it, coloured by the page's tokens; the lamps, lit windows and stars show
+  only at Dusk, the sun only at Dawn.
+- `tests/site-pages.test.ts` holds the page to the site pages' rules and to
+  its own (real heading, optional motion, no other host, picture sizes,
+  Candlelight values, the Caddy route).
+
 ## Ramp: `/ramp`
 
 `/ramp` (`client/site/ramp.html`) is a gallery of books set in Beuk and
