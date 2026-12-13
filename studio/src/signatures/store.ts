@@ -52,7 +52,18 @@ let dbPromise: Promise<IDBDatabase> | null = null;
 function openDb(): Promise<IDBDatabase> {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VER);
+    const idb = globalThis.indexedDB;
+    if (!idb) {
+      dbPromise = null;
+      return reject(new Error('IndexedDB unavailable'));
+    }
+    let req: IDBOpenDBRequest;
+    try {
+      req = idb.open(DB_NAME, DB_VER);
+    } catch (e) {
+      dbPromise = null;
+      return reject(e);
+    }
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(STORE)) {
@@ -60,10 +71,23 @@ function openDb(): Promise<IDBDatabase> {
         s.createIndex('byOwner', 'owner');
       }
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const db = req.result;
+      // another tab's upgrade or a delete of the database: let go of it (opened again on the next use), as My themes
+      // does (src/style/mine.ts). A connection held open blocks that delete, and every open queued behind it waits.
+      db.onversionchange = () => {
+        db.close();
+        dbPromise = null;
+      };
+      resolve(db);
+    };
     req.onerror = () => {
       dbPromise = null;
       reject(req.error ?? new Error('IndexedDB unavailable'));
+    };
+    req.onblocked = () => {
+      dbPromise = null;
+      reject(new Error('IndexedDB blocked'));
     };
   });
   return dbPromise;
