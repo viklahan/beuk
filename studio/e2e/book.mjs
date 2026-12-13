@@ -774,7 +774,7 @@ async function oneSafety(origin) {
       if (!r || !r.objectStoreNames.contains('kv')) { r?.close(); return false; }
       const rec = await new Promise((res) => { const g = r.transaction('kv', 'readonly').objectStore('kv').get('book'); g.onsuccess = () => res(g.result); g.onerror = () => res(null); });
       r.close();
-      try { return JSON.parse(rec.json).book.meta.title === 'Salt Road — Book One'; } catch { return false; }
+      try { return JSON.parse(rec.json).book.meta.title === 'Salt Road'; } catch { return false; }
     }, null, { timeout: 30_000, polling: 300 });
     await one.waitForTimeout(1500); // let 1.0's debounced save settle
     const before = await one.evaluate(DUMP_10);
@@ -790,7 +790,7 @@ async function oneSafety(origin) {
     await twin.close();
     const title = await next.textContent('#projectTitleDisplay');
     const toast = await next.waitForSelector('#toasts .toast', { timeout: 5000 }).then((t) => t.textContent(), () => '');
-    check(title === 'Salt Road — Book One', `#4 /studio/ opened 1.0's book on its own ("${title}"; toast "${toast}")`);
+    check(title === 'Salt Road', `#4 /studio/ opened 1.0's book on its own ("${title}"; toast "${toast}")`);
     for (const r of await rows(next)) if (r.editable) await choose(next, r.i);
     const exp = await exportBackup(next);
     const stored = JSON.parse(before.out.book.json).book;
@@ -810,7 +810,7 @@ async function oneSafety(origin) {
     const title1 = await again.textContent('#projectTitleDisplay');
     const reopened = await again.evaluate(DUMP_10);
     const same = JSON.stringify(JSON.parse(reopened.out.book.json).book) === JSON.stringify(stored);
-    check(title1.trim() === 'Salt Road — Book One' && same, `#4 1.0's page opens the same book with identical content afterwards ("${title1.trim()}")`);
+    check(title1.trim() === 'Salt Road' && same, `#4 1.0's page opens the same book with identical content afterwards ("${title1.trim()}")`);
     await harvestCsp(again);
   } finally {
     await ctx.close();

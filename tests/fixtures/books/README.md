@@ -39,7 +39,7 @@ books drafted for the gallery, not real writers' content).
 
 ## Edits by ruling
 
-One fixture departs from its gallery source, by V's ruling, and says so in its own `_fixture.edited`:
+Three fixtures depart from their gallery sources, by V's rulings, and each says so in its own `_fixture.edited`:
 
 - `real/lantern-coast-book-one.json` (2026-12-01): `meta.title` is "The Lantern Coast", the title on its cover and on
   the bundled sample. The gallery backup said "The Lantern Coast — Book One", which the KDP eBook card flagged
@@ -47,6 +47,12 @@ One fixture departs from its gallery source, by V's ruling, and says so in its o
   `meta.series` "The Lantern Coast". Nothing else in the book changed. The recorded baselines read from this book
   were captured again on the same page, and only the files and entries that carry the title changed (PR for
   `fix/sample-title-lantern-coast`).
+- `real/four-kitchens-book-one.json` and `real/salt-road-book-one.json` (2026-12-01, "same for Four Kitchens and
+  Salt Road"): `meta.title` is "Four Kitchens" and "Salt Road". The gallery backups said "<name> — Book One"; "Book
+  One" is series information, so it is `meta.seriesNumber: 1` beside the existing `meta.series`. Neither book has a
+  cover, so there is no cover title to match. Their "Also by" pages name the other books in the writer's own words
+  ("<name> — Book Two" and on) and are left as they are. The recorded baselines read from these books were captured
+  again, and only the entries that carry the title changed.
 
 ## Full-corpus run
 

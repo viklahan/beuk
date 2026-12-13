@@ -14,10 +14,10 @@
     "runs": 8916
   },
   "real/four-kitchens-book-one": {
-    "stripped": "1585ef49522c2508a062617d60e24d59beb4c31802386fe41df8970bb001e69e",
-    "whole": "aecab754e350492280358ef2665296b6e5cdd8669f5e0947675940b945386d21",
+    "stripped": "863b5e4d4fe7e3ccfbbdca84d6aa7afd5c0434ba2bf78e2b6c762dcd9988f5d1",
+    "whole": "f4d302eaaf82cd5509bf5e9abcf64c9d48cc63637e38048b420b30e55a46972d",
     "paragraphs": 26,
-    "texts": "5b5387a60de3e512e6daff623f105880f6a95adeef52ffcaa5c0e3edbbbfe191",
+    "texts": "dd287ee4a24ef8d29cc9dad72574c7afaf1fd573cc2300668ba347e5a40424b9",
     "runs": 28
   },
   "real/lantern-coast-book-one": {
@@ -56,10 +56,10 @@
     "runs": 163
   },
   "real/salt-road-book-one": {
-    "stripped": "7704c88d76c2a008792fe72c5f9e38e33841cc98cfdf8e3d406f64d3a9f8ae50",
-    "whole": "5a58920d631bc2e00c51c6e3385a8119de91e80288b65d12a369ae1084e44c01",
+    "stripped": "51064d59a1ccad62ef3c9d1d05db7b23a6bc449ad706a41ce5040ca0e2ef7aac",
+    "whole": "7b5852c43c0f869b67a185e885d3ae1518a314a226e34bce4b25c37d71666454",
     "paragraphs": 39,
-    "texts": "0628e493168b2f7d865725901192df3e1e9b4c645366ce00ccc02c822f350d44",
+    "texts": "8bd652f5b4717e825e7f0af62ea9a4d3f0b77ad7bc2928ab615484c0d7370dad",
     "runs": 57
   },
   "real/salt-road-standalone": {
