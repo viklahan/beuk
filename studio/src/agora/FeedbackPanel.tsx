@@ -35,6 +35,7 @@ import { useToast } from '../shell/Toasts';
 import {
   createAgoraComment,
   deleteAgoraComment,
+  listAgoraComments,
   replyAgoraComment,
   updateAgoraComment,
 } from './api';
@@ -85,6 +86,52 @@ export function collectBookFeedback(
     }
   });
   return out;
+}
+
+/** M-7 (V's ruling, 2026-12-14): an author whose Beuk account is gone keeps their name, with "deactivated" next to it.
+ *  Marked at display only; the stored authorName is never rewritten. */
+export function authorLabel(
+  name: string,
+  authorId: string | undefined,
+  deactivated: ReadonlySet<string>,
+  t: (key: 'agora.comment.deactivated', params: { name: string }) => string,
+): string {
+  return authorId && deactivated.has(authorId.toLowerCase()) ? t('agora.comment.deactivated', { name }) : name;
+}
+
+/** The authors the server says no longer have an account (GET .../comments, deactivatedAuthorIds). A failed request
+ *  marks nobody: no name is called deactivated without the server saying so. */
+export async function fetchDeactivatedAuthors(bookId: string): Promise<Set<string>> {
+  try {
+    const res = await listAgoraComments(bookId);
+    return new Set((res.deactivatedAuthorIds ?? []).map((id) => id.toLowerCase()));
+  } catch {
+    return new Set();
+  }
+}
+
+/** The deactivated authors among this book's comments: asked again whenever the set of authors changes. */
+function useDeactivatedAuthors(bookId: string | null, entries: FeedbackEntry[]): ReadonlySet<string> {
+  const [gone, setGone] = useState<ReadonlySet<string>>(() => new Set());
+  const authors = useMemo(() => {
+    const ids = new Set<string>();
+    for (const e of entries) {
+      if (e.comment.authorId) ids.add(e.comment.authorId);
+      for (const r of e.comment.replies) if (r.authorId) ids.add(r.authorId);
+    }
+    return [...ids].sort().join(',');
+  }, [entries]);
+  useEffect(() => {
+    if (!bookId || !authors) return;
+    let live = true;
+    void fetchDeactivatedAuthors(bookId).then((s) => {
+      if (live) setGone(s);
+    });
+    return () => {
+      live = false;
+    };
+  }, [bookId, authors]);
+  return gone;
 }
 
 /** Reactive hook observing all section comment entries across the open spine. */
@@ -311,6 +358,7 @@ export function FeedbackPanel({ currentUserId }: FeedbackPanelProps) {
   const [busy, setBusy] = useState(false);
 
   const allEntries = useBookFeedback(bk.spine, t('misc.untitledBook'));
+  const deactivated = useDeactivatedAuthors(book?.agoraBookId ?? null, allEntries);
 
   const currentSectionKey = useMemo(() => {
     if (!bk.spine || bk.active === null) return null;
@@ -568,7 +616,9 @@ export function FeedbackPanel({ currentUserId }: FeedbackPanelProps) {
             const c = entry.comment;
             const isAuthor = Boolean(currentUserId && c.authorId === currentUserId);
             const canResolve = allowComment && (isOwner || isCoAuthor || isAuthor);
-            const canEditOrDelete = allowComment && (isOwner || isAuthor);
+            // I-2: the words are the author's; the owner may delete any comment, not rewrite it (server: comments.ts)
+            const canEdit = allowComment && isAuthor;
+            const canDelete = allowComment && (isOwner || isAuthor);
             const rel = formatRelativeTime(c.createdAt);
 
             return (
@@ -578,7 +628,7 @@ export function FeedbackPanel({ currentUserId }: FeedbackPanelProps) {
                 data-comment-id={c.id}
               >
                 <div className="agora-fb-card-meta">
-                  <span className="agora-fb-author">{c.authorName || t('agora.defaultOwner')}</span>
+                  <span className="agora-fb-author">{authorLabel(c.authorName || t('agora.defaultOwner'), c.authorId, deactivated, t)}</span>
                   {rel && (
                     <>
                       <span className="agora-fb-sep" aria-hidden="true">·</span>
@@ -646,7 +696,7 @@ export function FeedbackPanel({ currentUserId }: FeedbackPanelProps) {
                       <li key={rep.id} className="agora-fb-reply">
                         <div className="agora-fb-card-meta">
                           <span className="agora-fb-author">
-                            {rep.authorName || t('agora.defaultOwner')}
+                            {authorLabel(rep.authorName || t('agora.defaultOwner'), rep.authorId, deactivated, t)}
                           </span>
                           {formatRelativeTime(rep.createdAt) && (
                             <>
@@ -735,28 +785,28 @@ export function FeedbackPanel({ currentUserId }: FeedbackPanelProps) {
                       {c.resolved ? t('agora.feedbackReopen') : t('agora.feedbackResolve')}
                     </button>
                   )}
-                  {canEditOrDelete && (
-                    <>
-                      <button
-                        type="button"
-                        className="agora-fb-link"
-                        disabled={busy}
-                        onClick={() => {
-                          setEditingId(c.id);
-                          setEditBody(c.body);
-                        }}
-                      >
-                        {t('agora.feedbackEdit')}
-                      </button>
-                      <button
-                        type="button"
-                        className="agora-fb-link is-danger"
-                        disabled={busy}
-                        onClick={() => void handleDelete(entry)}
-                      >
-                        {t('agora.feedbackDelete')}
-                      </button>
-                    </>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      className="agora-fb-link"
+                      disabled={busy}
+                      onClick={() => {
+                        setEditingId(c.id);
+                        setEditBody(c.body);
+                      }}
+                    >
+                      {t('agora.feedbackEdit')}
+                    </button>
+                  )}
+                  {canDelete && (
+                    <button
+                      type="button"
+                      className="agora-fb-link is-danger"
+                      disabled={busy}
+                      onClick={() => void handleDelete(entry)}
+                    >
+                      {t('agora.feedbackDelete')}
+                    </button>
                   )}
                 </div>
               </article>

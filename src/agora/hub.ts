@@ -57,6 +57,7 @@ import {
   storeAgoraDocState,
 } from './storage.js';
 import { agoraT, pickAgoraLang } from './strings.js';
+import { spineUpdateCommentRefusal } from './commentIntegrity.js';
 import type { DirectConnectionHandle } from './threeWay.js';
 import {
   parseAgoraDocName,
@@ -69,6 +70,10 @@ import {
 export interface SessionIdentity {
   id: string;
   email: string;
+  /** When the session this identity came from expires (ms since the epoch), where the resolver knows it. */
+  expiresAt?: number;
+  /** M-1: a key to the session this identity came from (the token's hash, never the token), where the resolver knows it. */
+  sessionKey?: string;
 }
 
 export type CookieSessionResolver = (req: IncomingMessage) => Promise<SessionIdentity | null>;
@@ -129,6 +134,8 @@ export interface CachedBookAuth {
   plan: AgoraPlanStatus;
   /** Membership generation observed when this auth check started. */
   membershipGen: number;
+  /** I-5: when the session the auth was made from expires (ms); past it the cached auth counts as absent. */
+  sessionExpiresAt?: number;
 }
 
 export interface DocumentAuthContext {
@@ -155,7 +162,9 @@ export type AuthFailureCode =
   | 'not_member'
   | 'removed'
   | 'not_paid'
-  | 'connection_cap';
+  | 'connection_cap'
+  /** M-3: the membership changed under every check; come back and authenticate afresh (never terminal). */
+  | 'auth_retry';
 
 export class AgoraAuthError extends Error {
   readonly code: AuthFailureCode;
@@ -174,6 +183,8 @@ export interface ManagedConnection {
   id: string;
   userId: string;
   email: string;
+  /** M-1: the session the socket was opened with (SessionIdentity.sessionKey). */
+  sessionKey?: string;
   /** Per-document auth contexts multiplexed on this single socket. */
   documents: Map<string, DocumentAuthContext>;
   /** Per-book cached auth contexts shared across all chapters of that book on this socket. */
@@ -211,6 +222,8 @@ export interface AgoraServerDeps {
   checkUpgradeRateLimit?: (req: IncomingMessage) => Promise<boolean> | boolean;
   /** Optional preview-only Origin override (never set in production). */
   allowOrigin?: (origin: string, req: Pick<IncomingMessage, 'headers'>) => boolean;
+  /** M-1: whether the session with this key is still live (closeEndedSessions); without it, every socket closes. */
+  sessionAlive?: (sessionKey: string) => Promise<boolean>;
 }
 
 export interface AgoraHub {
@@ -292,6 +305,12 @@ export interface AgoraHub {
   invalidateMemberAuth(bookId: string, userId?: string): void;
 
   /**
+   * M-1: close the sockets of `userId` whose session has ended (signed out, revoked, reset), and only those; a socket
+   * whose session is still live stays open. Answers how many closed.
+   */
+  closeEndedSessions(userId: string): Promise<number>;
+
+  /**
    * Close open connections for `userId` immediately (optionally scoped to one `bookId`).
    * Used when a member is removed, leaves, signs out, or their account is deleted.
    */
@@ -340,7 +359,7 @@ export interface AgoraHub {
 let nextConnSeq = 1;
 
 export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
-  const { db, config, resolveSession, resolveAccess, checkUpgradeRateLimit, allowOrigin } = deps;
+  const { db, config, resolveSession, resolveAccess, checkUpgradeRateLimit, allowOrigin, sessionAlive } = deps;
   const liveDocs = new Map<string, Y.Doc>();
   const docStateBytes = new Map<string, number>();
   const connections = new Map<string, ManagedConnection>();
@@ -446,6 +465,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
       id,
       userId: user.id,
       email: user.email,
+      ...(user.sessionKey !== undefined ? { sessionKey: user.sessionKey } : {}),
       documents: new Map(),
       bookAuths: new Map(),
       pendingBookAuths: new Map(),
@@ -517,7 +537,8 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
       if (conn) {
         const cached = conn.bookAuths.get(parsed.bookId);
         if (cached) {
-          if (cached.membershipGen === currentMembershipGen(parsed.bookId, cached.userId)) {
+          const sessionLive = cached.sessionExpiresAt === undefined || Date.now() < cached.sessionExpiresAt;
+          if (sessionLive && cached.membershipGen === currentMembershipGen(parsed.bookId, cached.userId)) {
             const ctx = buildDocumentAuthContext(cached, parsed);
             if (!conn.closed) conn.documents.set(parsed.docName, ctx);
             return ctx;
@@ -555,6 +576,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
               readOnlyMessage: resolved.membership.readOnlyMessage,
               plan: resolved.membership.plan,
               membershipGen: startGen,
+              ...(user.expiresAt !== undefined ? { sessionExpiresAt: user.expiresAt } : {}),
             };
             // Only cache if membership generation has NOT changed while this DB check was in flight.
             const endGen = currentMembershipGen(parsed.bookId, user.id);
@@ -565,12 +587,18 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
           } finally {
             settled = true;
             if (conn) {
-              if (conn.pendingBookAuths.get(parsed.bookId) === myPending) {
+              const current = conn.pendingBookAuths.get(parsed.bookId);
+              if (current === myPending) {
                 conn.pendingBookAuths.delete(parsed.bookId);
               }
-              const queuedForBook = conn.pendingBookQueues.get(parsed.bookId) ?? 0;
-              conn.pendingBookQueues.delete(parsed.bookId);
-              conn.unauthQueued = Math.max(0, conn.unauthQueued - queuedForBook);
+              // M-4 (round-5 review): an auth a membership change dropped (invalidateMemberAuth) leaves the book's queue
+              // count to the auth that replaced it; it clears the count only if it is still the book's auth, or none is
+              // pending (nothing leaks)
+              if (current === myPending || current === undefined) {
+                const queuedForBook = conn.pendingBookQueues.get(parsed.bookId) ?? 0;
+                conn.pendingBookQueues.delete(parsed.bookId);
+                conn.unauthQueued = Math.max(0, conn.unauthQueued - queuedForBook);
+              }
             }
           }
         };
@@ -596,7 +624,9 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
       return ctx;
     }
 
-    throw new AgoraAuthError('not_member', 403, agoraT('agora.error.authFailed', undefined, lang));
+    // M-3 (round-5 review): the membership changed under each of three checks. That is not a removal (not_member
+    // becomes the studio's terminal "removed"): the socket is asked to come back and authenticate afresh.
+    throw new AgoraAuthError('auth_retry', 503, agoraT('agora.error.authFailed', undefined, lang));
   };
 
   const recordUnauthMessage: AgoraHub['recordUnauthMessage'] = (conn, bookId = '__socket__') => {
@@ -655,6 +685,20 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     await store.storeNow(parsed.bookId, parsed.docName, state);
   };
 
+  /** I-3: a live doc that holds what cannot be stored is dropped, and every socket on it closed (the sender last, after
+   *  its refusal is answered): the next load comes from the stored state, and each client resends its own edits. */
+  const dropUnstorableDoc = (docName: string, sender: { id: string }): void => {
+    console.error(`[agora] ${docName}: a state past the storage cap reached the live doc; dropping it`);
+    liveDocs.delete(docName);
+    docStateBytes.delete(docName);
+    for (const c of [...connections.values()]) {
+      if (c.closed || c.id === sender.id || !c.documents.has(docName)) continue;
+      c.close(1011, agoraT('agora.error.docTooLarge'));
+    }
+    const s = connections.get(sender.id);
+    if (s && !s.closed) setTimeout(() => s.close(1011, agoraT('agora.error.docTooLarge')), 0);
+  };
+
   const handleClientUpdate: AgoraHub['handleClientUpdate'] = async (conn, docName, rawUpdate, opts) => {
     if (conn.closed) {
       return { accepted: false, reason: agoraT('agora.error.connectionClosed') };
@@ -676,6 +720,18 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     }
 
     const doc = await loadDocument(docName);
+
+    // C-1: comments go through the server (comments.ts) for every role; a spine update may not add, delete or change
+    // one beyond what an honest client's own edits do (commentIntegrity.ts). Chapter text is in section docs, so typing
+    // never pays for this copy.
+    if (ctx.docKind === 'spine') {
+      const refused = spineUpdateCommentRefusal(doc, rawUpdate);
+      if (refused) {
+        console.warn(`[agora] refused a spine update from ${conn.id}: it ${refused}`);
+        return { accepted: false, code: 'write_refused', reason: agoraT('agora.error.commentViaServer') };
+      }
+    }
+
     const knownBytes = docStateBytes.get(docName);
     const PROBE_MARGIN_BYTES = 131_072; // 128 KiB headroom before probing
     const needsPreProbe =
@@ -684,10 +740,14 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     // Only encode the whole doc and probe on a disposable Y.Doc when the incoming update could
     // push this document near the 5 MiB persisted-state cap. Normal edits skip the redundant
     // pre-encode, and cap rejections leave the live Y.Doc completely untouched (never destroyed).
+    // I-3 (round-5 review): the probe is the size gate. It ran only when the exact state plus the update came within
+    // 64 KiB of the cap, so an update that grew the state by more than its own bytes (a server rescue adds letters) or
+    // one measured against a stale record was applied, refused, and kept. Now every update that may cross the margin
+    // is tried on a copy first, and the record is exact at every write (openDirectConnection.transact included).
     if (needsPreProbe) {
       const beforeState = Y.encodeStateAsUpdate(doc);
       docStateBytes.set(docName, beforeState.byteLength);
-      if (beforeState.byteLength + rawUpdate.byteLength > MAX_AGORA_DOC_STATE_BYTES - 65_536) {
+      {
         const probe = new Y.Doc();
         try {
           if (beforeState.byteLength > 0) Y.applyUpdate(probe, beforeState, 'agora:probe');
@@ -721,6 +781,10 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     const fullState = Y.encodeStateAsUpdate(doc);
     docStateBytes.set(docName, fullState.byteLength);
     if (fullState.byteLength > MAX_AGORA_DOC_STATE_BYTES) {
+      // I-3: past the probe, this is an internal error: the live doc now holds a state that cannot be stored and the
+      // update cannot be taken back out of it. Nothing is broadcast; the doc is dropped and every socket on it closed,
+      // so the next load comes from the stored state and each client resends what it has.
+      dropUnstorableDoc(docName, conn);
       return {
         accepted: false,
         code: 'doc_too_large',
@@ -735,6 +799,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
         await store.storeNow(ctx.bookId, docName, fullState, { mirrorImmediately: false });
       } catch (err) {
         if (err instanceof AgoraDocTooLargeError) {
+          dropUnstorableDoc(docName, conn); // I-3, as above
           return {
             accepted: false,
             code: 'doc_too_large',
@@ -752,6 +817,28 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     broadcastUpdate(docName, diffForOthers, rescue && rescue.rescued > 0 ? undefined : conn.id);
 
     return { accepted: true, rescue };
+  };
+
+  const closeEndedSessions: AgoraHub['closeEndedSessions'] = async (userId) => {
+    let closed = 0;
+    for (const c of [...connections.values()]) {
+      if (c.closed || c.userId !== userId) continue;
+      let alive = false;
+      if (c.sessionKey !== undefined && sessionAlive) {
+        try {
+          alive = await sessionAlive(c.sessionKey);
+        } catch {
+          alive = false; // a check that fails closes the socket, as before M-1
+        }
+      }
+      if (alive || c.closed) continue;
+      c.bookAuths.clear();
+      c.pendingBookAuths.clear();
+      c.documents.clear();
+      c.close(4401, 'signed_out');
+      closed++;
+    }
+    return closed;
   };
 
   const disconnectUser: AgoraHub['disconnectUser'] = (
@@ -945,6 +1032,8 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
         const diff = Y.encodeStateAsUpdate(doc, beforeSV);
         if (diff.byteLength > 2) {
           dirty = true;
+          // I-3: the size record is exact at every write, not only at disconnect (a restore awaits between the two)
+          docStateBytes.set(parsed.docName, Y.encodeStateAsUpdate(doc).byteLength);
           broadcastUpdate(docName, diff);
         }
       },
@@ -984,6 +1073,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     storeDocumentNow,
     getLiveDocsForBook,
     invalidateMemberAuth,
+    closeEndedSessions,
     disconnectUser,
     disconnectBook,
     updateUserPlanState,

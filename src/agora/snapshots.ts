@@ -243,7 +243,6 @@ export async function restoreAgoraSnapshotInPlace(
     getLiveDocs(bookId),
   );
 
-  const currentExported = (await assembleAgoraBook(db, bookId, getLiveDocs(bookId))).exported;
   const targetDoc = target.doc;
   const targetSections = Array.isArray(targetDoc.sections)
     ? targetDoc.sections.filter((s): s is Record<string, unknown> => typeof s === 'object' && s !== null)
@@ -251,13 +250,21 @@ export async function restoreAgoraSnapshotInPlace(
 
   const bodyWrites: Array<{ key: string; content: string }> = [];
 
-  // 2. Write spine meta & section list in place.
-  const spineConn = await openDirectConnection(spineDocName(bookId), {
-    source: 'agora:restore',
-    actorUserId: ownerId,
-    snapshotId,
-  });
+  const ctx = { source: 'agora:restore', actorUserId: ownerId, snapshotId };
+  // M-6 (round-5 review): every connection the overwrite needs is opened first (each may load from the database); then
+  // the book is read from those live docs and overwritten with no I/O between the read and the writes, so a
+  // co-author's edit that lands meanwhile is in the read, and the checkpoint is brought up to it (step 4).
+  const spineConn = await openDirectConnection(spineDocName(bookId), ctx);
+  const bodyConns = new Map<string, Awaited<ReturnType<OpenDirectConnection>>>();
+  let before: Awaited<ReturnType<typeof assembleAgoraBook>>;
   try {
+    for (const key of sectionKeys(spineConn.document)) {
+      bodyConns.set(key, await openDirectConnection(sectionDocName(bookId, key), ctx));
+    }
+    before = await assembleAgoraBook(db, bookId, getLiveDocs(bookId));
+    const currentExported = before.exported;
+
+    // 2. Write spine meta & section list in place.
     await spineConn.transact((spine) => {
       writeChanges(spine, currentExported, targetDoc);
 
@@ -318,32 +325,43 @@ export async function restoreAgoraSnapshotInPlace(
         setSectionOrder(spine, finalOrderKeys);
       }
     });
+
+    // 3. Write every chapter body that already had a connection, still with no I/O in between.
+    for (const bw of bodyWrites) {
+      const conn = bodyConns.get(bw.key);
+      if (conn) await conn.transact((bodyDoc) => replaceBodyFragmentText(bodyDoc, bw.content));
+    }
   } finally {
     await spineConn.disconnect();
+    for (const conn of bodyConns.values()) await conn.disconnect();
   }
 
-  // 3. Write every chapter body in place.
+  // 3b. A chapter the restore created has a new document: nobody could write it before the spine named it.
   for (const bw of bodyWrites) {
-    const bodyConn = await openDirectConnection(sectionDocName(bookId, bw.key), {
-      source: 'agora:restore',
-      actorUserId: ownerId,
-      snapshotId,
-    });
+    if (bodyConns.has(bw.key)) continue;
+    const bodyConn = await openDirectConnection(sectionDocName(bookId, bw.key), ctx);
     try {
-      await bodyConn.transact((bodyDoc) => {
-        replaceBodyFragmentText(bodyDoc, bw.content);
-      });
+      await bodyConn.transact((bodyDoc) => replaceBodyFragmentText(bodyDoc, bw.content));
     } finally {
       await bodyConn.disconnect();
     }
   }
 
-  // 4. Refresh the owner's `manuscripts.doc` mirror immediately.
+  // 4. The checkpoint was taken before the connections opened; an edit that landed since is in `before`.
+  let preRestore = preRestoreSnapshot;
+  const words = countBookWords(before.exported);
+  const caughtUp = await db.query<{ id: string }>(
+    'update agora_snapshots set doc = $1::jsonb, words = $2 where id = $3 and doc is distinct from $1::jsonb returning id',
+    [before.exportedJson, words, preRestoreSnapshot.id],
+  );
+  if (caughtUp.rows.length > 0) preRestore = { ...preRestoreSnapshot, words };
+
+  // 5. Refresh the owner's `manuscripts.doc` mirror immediately.
   await mirrorAgoraToManuscript(db, bookId, getLiveDocs(bookId));
 
   return {
     restoredSnapshotId: snapshotId,
-    preRestoreSnapshot,
+    preRestoreSnapshot: preRestore,
     sectionCount: targetSections.length,
   };
 }

@@ -100,6 +100,17 @@ ${para("If you didn't ask for this, ignore this email — your password stays as
   });
 }
 
+
+/** M-2 (Agora round-5 review): a session hook runs after the change is committed; a hook that throws is logged and
+ *  never turns that change into a 500 (as logout's hook in routes/auth.ts). */
+function runSessionHook(hook: ((userId: string) => void) | undefined, userId: string): void {
+  if (!hook) return;
+  try {
+    hook(userId);
+  } catch (err) {
+    console.error('[account] session hook failed', err);
+  }
+}
 export function accountRoutes(
   db: Db,
   config: Config,
@@ -220,7 +231,7 @@ export function accountRoutes(
       }
       // Whoever controls the inbox is never locked out of signing in.
       if (outcome.email) signInLimit?.clear(outcome.email);
-      onSessionsRevoked?.(outcome.userId);
+      runSessionHook(onSessionsRevoked, outcome.userId);
       clearSessionCookie(res, config.cookieSecure);
       return res.json({ ok: true, sessionsRevoked: outcome.sessionsRevoked });
     } catch (err) {
@@ -265,7 +276,7 @@ export function accountRoutes(
         );
         return others.rows.length;
       });
-      if (revoked > 0) onSessionsRevoked?.(user.id);
+      if (revoked > 0) runSessionHook(onSessionsRevoked, user.id);
       return res.json({ ok: true, otherSessionsRevoked: revoked });
     } catch (err) {
       return next(err);
@@ -284,7 +295,7 @@ export function accountRoutes(
         await revokeUserOAuthTokens(tx, req.user!.id);
         return gone;
       });
-      onSessionsRevoked?.(req.user!.id);
+      runSessionHook(onSessionsRevoked, req.user!.id);
       clearSessionCookie(res, config.cookieSecure);
       return res.json({ ok: true, revoked: revoked.rows.length });
     } catch (err) {
