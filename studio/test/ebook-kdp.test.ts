@@ -337,6 +337,12 @@ describe('each KDP check: a passing and a failing package give the right line an
     const salt = pkg(SALT);
     const lantern = pkg(LANTERN);
     expect(pick(look(salt, 'logicalToc'))).toEqual(S('pass', 'ns'));
+    // V, 2026-12-14: KDP took down the page that named the navigation file (G201605710); until V finds a live rule the
+    // line says, in general terms, what Beuk named it and that the quoted pages set no rule for the name. A note, never
+    // a warning: it does not touch the verdict.
+    const named = line(audit(salt), 'logicalToc');
+    expect(named.note).toBe('Beuk names the navigation document nav.xhtml. The KDP pages this check quotes give no rule for its name.');
+    expect(named.decides).toBe(true);
     const noToc = edit(edit(salt, 'OEBPS/nav.xhtml', (s) => s.replace(/<nav epub:type="toc"[\s\S]*?<\/nav>/, '')), 'OEBPS/toc.ncx', (s) => s.replace(/<navMap>[\s\S]*<\/navMap>/, '<navMap/>'));
     expect(pick(look(noToc, 'logicalToc'))).toEqual(S('fail', 'ns'));
     expect(pick(look(salt, 'ncx'))).toEqual(S('pass', 'ns'));
