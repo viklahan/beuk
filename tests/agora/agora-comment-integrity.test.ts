@@ -1,4 +1,5 @@
-/* Agora C-1 (round-5 review): comments go through the server, for every role, and the socket cannot get round it.
+/* Agora's comment integrity and the spine's cap (round-5 review C-1, I-1, I-2, I-3).
+   C-1: comments go through the server, for every role, and the socket cannot get round it.
    A comment is a "~c:<id>" note on its section's map in the spine (src/book/editor/notes.ts); the comment endpoints
    (src/agora/comments.ts) stamp who wrote it from the session. A co-author's socket can write the spine, so without a
    check its update could add a comment under another member's name, delete someone's comment, or rewrite one.
@@ -15,7 +16,7 @@ import * as Y from 'yjs';
 import { buildApp } from '../../src/app.js';
 import { createSession, SESSION_COOKIE } from '../../src/auth.js';
 import { attachAgoraWebSocket, DEFAULT_AGORA_CONFIG, spineDocName } from '../../src/agora/index.js';
-import { insertSectionsAt, readNoteField, removeSection, sectionByKey, sectionKeys, setMetaValue, writeNoteField } from '../../src/book/editor/index.js';
+import { getMetaValue, insertSectionsAt, readNoteField, removeSection, sectionByKey, sectionKeys, setMetaValue, writeNoteField } from '../../src/book/editor/index.js';
 import { MAX_AGORA_DOC_STATE_BYTES } from '../../src/agora/storage.js';
 import { AGORA_MAX_COMMENTS_PER_SECTION, AGORA_MAX_REPLIES_PER_COMMENT } from '../../src/agora/comments.js';
 import { createTestDb, testConfig } from '../helpers.js';
@@ -333,6 +334,27 @@ test('I-1: a chapter holds at most AGORA_MAX_COMMENTS_PER_SECTION comments and a
     assert.equal(reply.body.code, 'too_many_replies');
     const other = await c.e.api('POST', `/api/agora/books/${c.bookId}/comments`, c.rev.cookie, { sectionKey: c.k2, body: 'chapter two is open', anchor: { quote: 'Chapter' } });
     assert.equal(other.status, 201, 'another chapter takes comments: ' + JSON.stringify(other.body));
+  } finally {
+    await c.done();
+  }
+});
+
+/* I-3 (round-5 review): a socket update over the spine's cap was refused but kept in the live doc when the hub's size
+   record was stale, as it is between a server-side write and that write's disconnect (a snapshot restore awaits its
+   chapter writes in between). The hub now records the size at every write and probes on a copy before applying. */
+test('I-3: an update over the cap is refused AND left out of the live doc, even while a server-side write is still open', async () => {
+  const c = await scene();
+  try {
+    const conn = await c.e.hub.openDirectConnection(spineDocName(c.bookId), { source: 'test:fill', actorUserId: c.owner.id });
+    const room = MAX_AGORA_DOC_STATE_BYTES - Y.encodeStateAsUpdate(c.spine).byteLength - 30_000;
+    await conn.transact((d: Y.Doc) => setMetaValue(d, 'testFiller', 'x'.repeat(room)));
+    // the server-side write is still open (not disconnected) when the co-author's update arrives
+    const r = await c.send(spineUpdate(c.spine, (d) => setMetaValue(d, 'testBig', 'z'.repeat(60_000))));
+    assert.equal(r.type, 'error', 'refused');
+    assert.equal(r.code, 'doc_too_large');
+    assert.equal(getMetaValue(c.spine, 'testBig'), undefined, 'and not kept in the live spine');
+    assert.ok(Y.encodeStateAsUpdate(c.spine).byteLength <= MAX_AGORA_DOC_STATE_BYTES, 'the live spine is within its cap');
+    await conn.disconnect();
   } finally {
     await c.done();
   }

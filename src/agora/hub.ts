@@ -656,6 +656,20 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     await store.storeNow(parsed.bookId, parsed.docName, state);
   };
 
+  /** I-3: a live doc that holds what cannot be stored is dropped, and every socket on it closed (the sender last, after
+   *  its refusal is answered): the next load comes from the stored state, and each client resends its own edits. */
+  const dropUnstorableDoc = (docName: string, sender: { id: string }): void => {
+    console.error(`[agora] ${docName}: a state past the storage cap reached the live doc; dropping it`);
+    liveDocs.delete(docName);
+    docStateBytes.delete(docName);
+    for (const c of [...connections.values()]) {
+      if (c.closed || c.id === sender.id || !c.documents.has(docName)) continue;
+      c.close(1011, agoraT('agora.error.docTooLarge'));
+    }
+    const s = connections.get(sender.id);
+    if (s && !s.closed) setTimeout(() => s.close(1011, agoraT('agora.error.docTooLarge')), 0);
+  };
+
   const handleClientUpdate: AgoraHub['handleClientUpdate'] = async (conn, docName, rawUpdate, opts) => {
     if (conn.closed) {
       return { accepted: false, reason: agoraT('agora.error.connectionClosed') };
@@ -697,10 +711,14 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     // Only encode the whole doc and probe on a disposable Y.Doc when the incoming update could
     // push this document near the 5 MiB persisted-state cap. Normal edits skip the redundant
     // pre-encode, and cap rejections leave the live Y.Doc completely untouched (never destroyed).
+    // I-3 (round-5 review): the probe is the size gate. It ran only when the exact state plus the update came within
+    // 64 KiB of the cap, so an update that grew the state by more than its own bytes (a server rescue adds letters) or
+    // one measured against a stale record was applied, refused, and kept. Now every update that may cross the margin
+    // is tried on a copy first, and the record is exact at every write (openDirectConnection.transact included).
     if (needsPreProbe) {
       const beforeState = Y.encodeStateAsUpdate(doc);
       docStateBytes.set(docName, beforeState.byteLength);
-      if (beforeState.byteLength + rawUpdate.byteLength > MAX_AGORA_DOC_STATE_BYTES - 65_536) {
+      {
         const probe = new Y.Doc();
         try {
           if (beforeState.byteLength > 0) Y.applyUpdate(probe, beforeState, 'agora:probe');
@@ -734,6 +752,10 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     const fullState = Y.encodeStateAsUpdate(doc);
     docStateBytes.set(docName, fullState.byteLength);
     if (fullState.byteLength > MAX_AGORA_DOC_STATE_BYTES) {
+      // I-3: past the probe, this is an internal error: the live doc now holds a state that cannot be stored and the
+      // update cannot be taken back out of it. Nothing is broadcast; the doc is dropped and every socket on it closed,
+      // so the next load comes from the stored state and each client resends what it has.
+      dropUnstorableDoc(docName, conn);
       return {
         accepted: false,
         code: 'doc_too_large',
@@ -748,6 +770,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
         await store.storeNow(ctx.bookId, docName, fullState, { mirrorImmediately: false });
       } catch (err) {
         if (err instanceof AgoraDocTooLargeError) {
+          dropUnstorableDoc(docName, conn); // I-3, as above
           return {
             accepted: false,
             code: 'doc_too_large',
@@ -958,6 +981,8 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
         const diff = Y.encodeStateAsUpdate(doc, beforeSV);
         if (diff.byteLength > 2) {
           dirty = true;
+          // I-3: the size record is exact at every write, not only at disconnect (a restore awaits between the two)
+          docStateBytes.set(parsed.docName, Y.encodeStateAsUpdate(doc).byteLength);
           broadcastUpdate(docName, diff);
         }
       },
