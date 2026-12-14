@@ -292,6 +292,11 @@ export function createAgoraUpgradeHandler(hub: AgoraHub): AgoraUpgradeHandler {
                 conn.close(4403, err.code);
                 return;
               }
+              if (err.code === 'auth_retry') {
+                // M-3: not a removal; 1013 (try again later) is not terminal for the studio, which reconnects
+                conn.close(1013, err.code);
+                return;
+              }
               sendJson(ws, {
                 type: 'error',
                 documentName: docName,

@@ -16,6 +16,9 @@ import * as Y from 'yjs';
 import { buildApp } from '../../src/app.js';
 import { createSession, SESSION_COOKIE } from '../../src/auth.js';
 import { attachAgoraWebSocket, DEFAULT_AGORA_CONFIG, sectionDocName, spineDocName } from '../../src/agora/index.js';
+import { createAgoraHub, type AgoraHub } from '../../src/agora/hub.js';
+import type { AccountAccess } from '../../src/access.js';
+import type { IncomingMessage } from 'node:http';
 import { getMetaValue, insertSectionsAt, readNoteField, removeSection, sectionByKey, sectionKeys, setMetaValue, writeNoteField } from '../../src/book/editor/index.js';
 import { MAX_AGORA_DOC_STATE_BYTES } from '../../src/agora/storage.js';
 import { AGORA_MAX_COMMENTS_PER_SECTION, AGORA_MAX_REPLIES_PER_COMMENT } from '../../src/agora/comments.js';
@@ -102,7 +105,7 @@ async function env() {
     server.closeAllConnections?.();
     await new Promise<void>((r) => server.close(() => r()));
   };
-  return { db, hub, api, makeUser, circle, socket, close };
+  return { db, config, hub, api, makeUser, circle, socket, close };
 }
 
 const b64 = (u8: Uint8Array) => Buffer.from(u8).toString('base64');
@@ -411,6 +414,34 @@ test('M-7: the comments list names the authors whose account is gone; a removed 
     const rm = await c.e.api('DELETE', `/api/agora/books/${c.bookId}/members/${c.co.id}`, c.owner.cookie);
     assert.ok(rm.status === 200 || rm.status === 204, JSON.stringify(rm.body));
     assert.deepEqual((await listing()).deactivatedAuthorIds, [c.rev.id], 'the removed co-author is not deactivated');
+  } finally {
+    await c.done();
+  }
+});
+
+/* M-3 (round-5 review): when a member's book membership changed during each of the hub's three auth attempts, the hub
+   threw not_member, which the socket server turns into a "removed" frame and a 4403 close: the studio's terminal
+   removal, for a member who was never removed. It now asks for a retry. */
+test('M-3: a membership that keeps changing during the auth is a retry, never a removal', async () => {
+  const c = await scene();
+  try {
+    let churn: AgoraHub | null = null;
+    churn = createAgoraHub({
+      db: c.e.db,
+      config: c.e.config.agora,
+      resolveSession: async () => ({ id: c.co.id, email: c.co.email }),
+      // every membership check sees the book's membership change under it (a role change, an invite accepted...)
+      resolveAccess: async () => {
+        churn!.invalidateMemberAuth(c.bookId);
+        return { billingOn: false, state: 'open' } as unknown as AccountAccess;
+      },
+    });
+    const req = { headers: { origin: 'https://beuk.studio' } } as unknown as IncomingMessage;
+    await assert.rejects(churn.authenticateDocument(req, sectionDocName(c.bookId, c.k1)), (e: Rec) => {
+      assert.equal(e.code, 'auth_retry', `a retry, not ${e.code}`);
+      return true;
+    });
+    await churn.shutdown();
   } finally {
     await c.done();
   }

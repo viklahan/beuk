@@ -160,7 +160,9 @@ export type AuthFailureCode =
   | 'not_member'
   | 'removed'
   | 'not_paid'
-  | 'connection_cap';
+  | 'connection_cap'
+  /** M-3: the membership changed under every check; come back and authenticate afresh (never terminal). */
+  | 'auth_retry';
 
 export class AgoraAuthError extends Error {
   readonly code: AuthFailureCode;
@@ -603,7 +605,9 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
       return ctx;
     }
 
-    throw new AgoraAuthError('not_member', 403, agoraT('agora.error.authFailed', undefined, lang));
+    // M-3 (round-5 review): the membership changed under each of three checks. That is not a removal (not_member
+    // becomes the studio's terminal "removed"): the socket is asked to come back and authenticate afresh.
+    throw new AgoraAuthError('auth_retry', 503, agoraT('agora.error.authFailed', undefined, lang));
   };
 
   const recordUnauthMessage: AgoraHub['recordUnauthMessage'] = (conn, bookId = '__socket__') => {
