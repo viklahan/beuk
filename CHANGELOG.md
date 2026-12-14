@@ -10,7 +10,8 @@ Agora, the writing circles, is still switched off. When it is on, every comment 
 which records who wrote it. Before this, a co-author's copy of the studio could change the book's comments directly, so a
 comment could be added under another member's name, or another member's comment rewritten or deleted. The server
 now refuses those changes. Splitting, merging, duplicating and deleting chapters still carry their comments as
-before.
+before. And only the member who wrote a comment can change its words: the owner can still resolve or delete any
+comment, but no longer rewrite one that shows someone else's name.
 
 ## 2026-12-14 — Story Insights no longer shows an old page count as current
 
