@@ -88,8 +88,11 @@ describe('store.ebook.catalog', () => {
   });
 
   it('every quote the eBook report shows, beyond slice 1’s KDP rules, is a catalogue quote with a severity its words earn', () => {
+    // every table, a store's card or not (a guidance block such as Goodreads' is a table no card shows), and every card
+    // its own table
     const rules = c.api.EBOOK_RULES as unknown as Record<string, Table>;
-    const bad = c.api.EBOOK_STORE_IDS.flatMap((id) => quoteFaults(id, rules[id]!));
+    expect(c.api.EBOOK_STORE_IDS.filter((id) => !rules[id])).toEqual([]);
+    const bad = Object.keys(rules).flatMap((id) => quoteFaults(id, rules[id]!));
     expect(bad).toEqual([]);
   });
 
