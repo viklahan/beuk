@@ -108,6 +108,8 @@ export function accountRoutes(
   limits: AccountLimits = DEFAULT_ACCOUNT_LIMITS,
   /** The per-account sign-in limit (src/routes/auth.ts): a successful reset clears it. */
   signInLimit?: SignInLimitHandle,
+  /** Optional callback fired when a user's sessions are revoked (e.g. close Agora sockets). */
+  onSessionsRevoked?: (userId: string) => void,
 ): Router {
   const router = Router();
   const forgotIp = new SlidingWindowLimiter(limits.forgotPerIp.max, limits.forgotPerIp.windowMs);
@@ -211,13 +213,14 @@ export function accountRoutes(
           'update password_resets set used_at = now() where user_id = $1 and used_at is null',
           [row.user_id],
         );
-        return { sessionsRevoked: revoked.rows.length, email: changed.rows[0]?.email ?? '' };
+        return { userId: row.user_id, sessionsRevoked: revoked.rows.length, email: changed.rows[0]?.email ?? '' };
       });
       if (!outcome) {
         return res.status(400).json({ error: 'this reset link is invalid, already used, or expired — request a new one' });
       }
       // Whoever controls the inbox is never locked out of signing in.
       if (outcome.email) signInLimit?.clear(outcome.email);
+      onSessionsRevoked?.(outcome.userId);
       clearSessionCookie(res, config.cookieSecure);
       return res.json({ ok: true, sessionsRevoked: outcome.sessionsRevoked });
     } catch (err) {
@@ -262,6 +265,7 @@ export function accountRoutes(
         );
         return others.rows.length;
       });
+      if (revoked > 0) onSessionsRevoked?.(user.id);
       return res.json({ ok: true, otherSessionsRevoked: revoked });
     } catch (err) {
       return next(err);
@@ -280,6 +284,7 @@ export function accountRoutes(
         await revokeUserOAuthTokens(tx, req.user!.id);
         return gone;
       });
+      onSessionsRevoked?.(req.user!.id);
       clearSessionCookie(res, config.cookieSecure);
       return res.json({ ok: true, revoked: revoked.rows.length });
     } catch (err) {

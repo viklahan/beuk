@@ -363,6 +363,7 @@ export class AgoraSyncController {
   private unsyncedCount = 0;
   private oversizedError: string | null = null;
   private spineHydrated = false;
+  private awaitingSpineReconnectAuth = false;
   private destroyed = false;
   private removed = false;
   private readOnly: boolean;
@@ -476,25 +477,18 @@ export class AgoraSyncController {
       };
       const onOffline = () => {
         if (this.destroyed || this.removed) return;
-        if (this.reconnectTimer) {
-          clearTimeout(this.reconnectTimer);
-          this.reconnectTimer = null;
+        // navigator.onLine is only a hint: verify reachability before tearing down a live socket.
+        if (typeof globalThis.fetch === 'function') {
+          void globalThis
+            .fetch('/api/health', { cache: 'no-store' })
+            .then((res) => {
+              if (res.ok) return;
+              this.handleConfirmedOffline();
+            })
+            .catch(() => {
+              this.handleConfirmedOffline();
+            });
         }
-        const stale = this.socket;
-        this.socket = null;
-        this.inFlightResyncs.clear();
-        if (stale) {
-          try {
-            stale.close(1000, 'offline');
-          } catch {
-            /* ignore */
-          }
-        }
-        setAgoraSyncState('offline', {
-          unsyncedCount: this.unsyncedCount,
-          serverAcked: false,
-          oversizedError: this.oversizedError,
-        });
       };
       window.addEventListener('online', onOnline);
       window.addEventListener('offline', onOffline);
@@ -648,8 +642,31 @@ export class AgoraSyncController {
     }
   }
 
+  private handleConfirmedOffline(): void {
+    if (this.destroyed || this.removed) return;
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    const stale = this.socket;
+    this.socket = null;
+    this.inFlightResyncs.clear();
+    if (stale) {
+      try {
+        stale.close(1000, 'offline');
+      } catch {
+        /* ignore */
+      }
+    }
+    setAgoraSyncState('offline', {
+      unsyncedCount: this.unsyncedCount,
+      serverAcked: false,
+      oversizedError: this.oversizedError,
+    });
+    this.scheduleReconnect();
+  }
+
   private isSocketOpen(): boolean {
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
     return this.socket !== null && this.socket.readyState === 1;
   }
 
@@ -711,14 +728,6 @@ export class AgoraSyncController {
   /** Opens (or reopens) the shared WebSocket to `/agora`. */
   connect(): void {
     if (this.destroyed || this.removed) return;
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      setAgoraSyncState('offline', {
-        unsyncedCount: this.unsyncedCount,
-        serverAcked: false,
-        oversizedError: this.oversizedError,
-      });
-      return;
-    }
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;
@@ -769,27 +778,25 @@ export class AgoraSyncController {
         return;
       }
 
-      // Reconnect order (already hydrated): spine first, then every chapter body.
-      const hadUnsynced = this.pendingEntries.some((e) => !e.oversized);
+      // Reconnect order (already hydrated): authenticate the spine FIRST so the
+      // server populates `conn.bookAuths` for this book before we send chapter
+      // sync/resync frames — preventing large books (300+ chapters) from hitting
+      // the pre-auth queue limit (`4408`).
+      const pendingDocs = new Set(
+        this.pendingEntries.filter((e) => !e.oversized).map((e) => e.docName),
+      );
       if (spineTracked) {
+        this.awaitingSpineReconnectAuth = true;
         this.sendSyncStep1(spineTracked.docName, spineTracked.doc);
-        if (!this.readOnly && hadUnsynced) {
+        if (!this.readOnly && pendingDocs.has(spineTracked.docName)) {
           const spineDiff = this.encodeDocDiffForServer(spineTracked, null);
           if (spineDiff.byteLength > 2) {
             this.sendResyncUpdate(spineTracked.docName, spineDiff, 'update');
           }
         }
+      } else {
+        this.flushChapterReconnectSync();
       }
-
-      for (const entry of this.tracked.values()) {
-        if (entry.docName === spineName) continue;
-        this.sendSyncStep1(entry.docName, entry.doc);
-        if (!this.readOnly && hadUnsynced) {
-          this.sendResyncUpdate(entry.docName, Y.encodeStateAsUpdate(entry.doc), 'update');
-        }
-      }
-
-      this.broadcastLocalPresence();
     };
 
     ws.onmessage = (ev) => {
@@ -800,6 +807,7 @@ export class AgoraSyncController {
     ws.onclose = (ev) => {
       if (this.destroyed || this.socket !== ws) return;
       this.socket = null;
+      this.awaitingSpineReconnectAuth = false;
       this.inFlightResyncs.clear();
       // 4403 / 4401 = explicit server refusal / removal from circle
       if (ev.code === 4403 || ev.reason === 'removed' || ev.reason === 'not_member') {
@@ -817,6 +825,23 @@ export class AgoraSyncController {
     ws.onerror = () => {
       /* onclose follows and transitions cleanly to offline + backoff */
     };
+  }
+
+  private flushChapterReconnectSync(): void {
+    if (this.destroyed || this.removed || !this.isSocketOpen()) return;
+    const spineName = agoraSpineDocName(this.agoraBookId);
+    const pendingDocs = new Set(
+      this.pendingEntries.filter((e) => !e.oversized).map((e) => e.docName),
+    );
+    const hasUnsynced = pendingDocs.size > 0;
+    for (const entry of this.tracked.values()) {
+      if (entry.docName === spineName) continue;
+      this.sendSyncStep1(entry.docName, entry.doc);
+      if (!this.readOnly && hasUnsynced && pendingDocs.has(entry.docName)) {
+        this.sendResyncUpdate(entry.docName, Y.encodeStateAsUpdate(entry.doc), 'update');
+      }
+    }
+    this.broadcastLocalPresence();
   }
 
   private scheduleReconnect(): void {
@@ -932,6 +957,10 @@ export class AgoraSyncController {
       if (typeof msg.readOnly === 'boolean') {
         this.readOnly = msg.readOnly;
         this.opts.onReadOnlyChange?.(msg.readOnly, msg.readOnlyReason ?? null);
+      }
+      if (this.awaitingSpineReconnectAuth && msg.documentName === agoraSpineDocName(this.agoraBookId)) {
+        this.awaitingSpineReconnectAuth = false;
+        this.flushChapterReconnectSync();
       }
       return;
     }

@@ -483,6 +483,400 @@
   border-radius: 4px;
   transition: background 0.18s ease-out;
 }
+
+/* ---------- Live peer chips & quiet non-locking Follow indicator ---------- */
+.agora-strip-peers {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-inline-start: 4px;
+}
+.agora-strip-peer {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-block: 2px;
+  padding-inline: 7px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--agora-olive) 32%, transparent);
+  background: transparent;
+  color: var(--agora-ink);
+  font-family: var(--ui-font);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.agora-strip-peer:hover {
+  background: color-mix(in srgb, var(--agora-olive) 8%, transparent);
+}
+.agora-strip-peer.is-following {
+  border-color: var(--agora-olive);
+  font-weight: 600;
+}
+.agora-strip-peer-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--agora-peer-color, var(--accent));
+  flex-shrink: 0;
+}
+.agora-strip-peer-name {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.agora-strip-btn.is-active {
+  background: color-mix(in srgb, var(--agora-olive) 12%, transparent);
+}
+.agora-follow-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--agora-ink);
+  white-space: nowrap;
+}
+.agora-follow-stop {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--agora-olive);
+  font-family: var(--ui-font);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.agora-peer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.agora-peer-act-btn {
+  padding-block: 3px;
+  padding-inline: 7px;
+  font-size: 11.5px;
+}
+.agora-drawer-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Dedicated Studio Feedback Panel (Paper & Candlelight) ---------- */
+.agora-feedback-panel {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 60;
+  width: min(390px, 94vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  color: var(--ink);
+  border-inline-start: 1px solid var(--line-2);
+  box-shadow: var(--shadow);
+  font-family: var(--ui-font);
+}
+.agora-fb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 12px;
+  padding-inline: 16px;
+  border-block-end: 1px solid var(--line);
+  background: var(--panel-2);
+}
+.agora-fb-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.agora-fb-title-row h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.agora-fb-count {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.agora-fb-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 8px;
+  padding-inline: 16px;
+  border-block-end: 1px solid var(--line);
+  background: var(--panel-2);
+}
+.agora-fb-tablist {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.agora-fb-tab {
+  padding-block: 4px;
+  padding-inline: 0;
+  border: none;
+  border-block-end: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--ui-font);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.agora-fb-tab.is-active {
+  color: var(--ink);
+  border-block-end-color: var(--accent);
+}
+.agora-fb-filter {
+  padding-block: 3px;
+  padding-inline: 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--ui-font);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.agora-fb-filter.is-active,
+.agora-fb-filter:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.agora-fb-composer {
+  position: relative;
+  padding: 12px 16px;
+  border-block-end: 1px solid var(--line);
+  background: var(--panel-2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.agora-fb-composer-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.agora-fb-cat-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.agora-fb-cat {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--ui-font);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.agora-fb-cat.is-active {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.agora-fb-textarea-wrap {
+  position: relative;
+}
+.agora-fb-textarea {
+  width: 100%;
+  min-height: 64px;
+  resize: vertical;
+  font-family: var(--ui-font);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.agora-fb-composer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.agora-fb-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.agora-mention-popover {
+  position: absolute;
+  inset-block-start: calc(100% + 4px);
+  inset-inline: 0;
+  z-index: 70;
+  max-height: 180px;
+  overflow-y: auto;
+  border-radius: 8px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  box-shadow: var(--shadow);
+  padding: 4px;
+}
+.agora-mention-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--ui-font);
+  font-size: 12.5px;
+  text-align: start;
+  cursor: pointer;
+}
+.agora-mention-opt:hover,
+.agora-mention-opt.is-selected {
+  background: var(--accent-soft);
+}
+.agora-mention-email {
+  font-size: 11px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.agora-mention-hl {
+  font-weight: 600;
+  color: var(--accent);
+}
+.agora-fb-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.agora-fb-empty {
+  margin: 24px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.agora-fb-card {
+  padding: 11px 13px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.agora-fb-card.is-resolved {
+  opacity: 0.72;
+}
+.agora-fb-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.agora-fb-meta {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.agora-fb-author {
+  font-weight: 700;
+  color: var(--ink);
+}
+.agora-fb-quote {
+  margin: 0;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--line-2);
+  font-family: var(--book-font, Georgia, serif);
+  font-size: 12.5px;
+  font-style: italic;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.agora-fb-body {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.agora-fb-replies {
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.agora-fb-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.agora-fb-reply-body {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.agora-fb-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.agora-fb-link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--ui-font);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.agora-fb-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.agora-fb-link.is-danger:hover {
+  color: var(--bad);
+}
+.agora-fb-inline-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.agora-fb-inline-btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .agora-badge,
   .agora-remote-para {

@@ -127,6 +127,8 @@ export interface CachedBookAuth {
   readOnlyReason: AgoraReadOnlyReason;
   readOnlyMessage: string | null;
   plan: AgoraPlanStatus;
+  /** Membership generation observed when this auth check started. */
+  membershipGen: number;
 }
 
 export interface DocumentAuthContext {
@@ -283,8 +285,15 @@ export interface AgoraHub {
   getLiveDocsForBook(bookId: string): ReadonlyMap<string, Y.Doc>;
 
   /**
+   * Bump the membership generation for `bookId` (and optionally `userId`) and evict
+   * cached & in-flight per-book auth entries on open connections so role changes and
+   * removals immediately take effect and never get poisoned by stale in-flight checks.
+   */
+  invalidateMemberAuth(bookId: string, userId?: string): void;
+
+  /**
    * Close open connections for `userId` immediately (optionally scoped to one `bookId`).
-   * Used when a member is removed, leaves, or their account is deleted.
+   * Used when a member is removed, leaves, signs out, or their account is deleted.
    */
   disconnectUser(
     userId: string,
@@ -333,7 +342,29 @@ let nextConnSeq = 1;
 export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
   const { db, config, resolveSession, resolveAccess, checkUpgradeRateLimit, allowOrigin } = deps;
   const liveDocs = new Map<string, Y.Doc>();
+  const docStateBytes = new Map<string, number>();
   const connections = new Map<string, ManagedConnection>();
+  let membershipGenSeq = 0;
+  const bookMembershipGen = new Map<string, number>();
+  const memberBookMembershipGen = new Map<string, number>();
+
+  const currentMembershipGen = (bookId: string, userId: string): number =>
+    Math.max(bookMembershipGen.get(bookId) ?? 0, memberBookMembershipGen.get(`${bookId}:${userId}`) ?? 0);
+
+  const invalidateMemberAuth: AgoraHub['invalidateMemberAuth'] = (bookId, userId) => {
+    const nextGen = ++membershipGenSeq;
+    if (userId) {
+      memberBookMembershipGen.set(`${bookId}:${userId}`, nextGen);
+    } else {
+      bookMembershipGen.set(bookId, nextGen);
+    }
+    for (const c of connections.values()) {
+      if (c.closed) continue;
+      if (userId && c.userId !== userId) continue;
+      c.bookAuths.delete(bookId);
+      c.pendingBookAuths.delete(bookId);
+    }
+  };
 
   const getLiveDocsForBook = (bookId: string): ReadonlyMap<string, Y.Doc> => {
     const prefix = `book/${bookId}/`;
@@ -482,69 +513,90 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
       throw new AgoraAuthError('invalid_doc_name', 400, agoraT('agora.error.invalidDocName', undefined, lang));
     }
 
-    if (conn) {
-      const cached = conn.bookAuths.get(parsed.bookId);
-      if (cached) {
-        const ctx = buildDocumentAuthContext(cached, parsed);
-        if (!conn.closed) conn.documents.set(parsed.docName, ctx);
-        return ctx;
-      }
-    }
-
-    let pending = conn?.pendingBookAuths.get(parsed.bookId);
-    if (!pending) {
-      let settled = false;
-      const runBookAuth = async (): Promise<CachedBookAuth> => {
-        try {
-          const user = await resolveSession(req);
-          if (!user) {
-            throw new AgoraAuthError('unauthenticated', 401, agoraT('agora.error.signInRequired', undefined, lang));
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (conn) {
+        const cached = conn.bookAuths.get(parsed.bookId);
+        if (cached) {
+          if (cached.membershipGen === currentMembershipGen(parsed.bookId, cached.userId)) {
+            const ctx = buildDocumentAuthContext(cached, parsed);
+            if (!conn.closed) conn.documents.set(parsed.docName, ctx);
+            return ctx;
           }
-          if (!isAccountAllowedForAgora(config, user.id)) {
-            throw new AgoraAuthError('not_allowed', 403, agoraT('agora.error.notAllowed', undefined, lang));
-          }
-          const resolved = await resolveAgoraMembership(db, config, resolveAccess, parsed.bookId, user.id, lang);
-          if (!resolved.ok) {
-            throw new AgoraAuthError(resolved.code, resolved.status, resolved.reason, resolved.removal);
-          }
-          const bookAuth: CachedBookAuth = {
-            userId: user.id,
-            email: user.email,
-            bookId: parsed.bookId,
-            manuscriptId: resolved.membership.manuscriptId,
-            role: resolved.membership.role,
-            readOnly: resolved.membership.readOnly,
-            readOnlyReason: resolved.membership.readOnlyReason,
-            readOnlyMessage: resolved.membership.readOnlyMessage,
-            plan: resolved.membership.plan,
-          };
-          if (conn && !conn.closed) {
-            conn.bookAuths.set(parsed.bookId, bookAuth);
-          }
-          return bookAuth;
-        } finally {
-          settled = true;
-          if (conn) {
-            conn.pendingBookAuths.delete(parsed.bookId);
-            const queuedForBook = conn.pendingBookQueues.get(parsed.bookId) ?? 0;
-            conn.pendingBookQueues.delete(parsed.bookId);
-            conn.unauthQueued = Math.max(0, conn.unauthQueued - queuedForBook);
-          }
+          conn.bookAuths.delete(parsed.bookId);
         }
-      };
-
-      pending = runBookAuth();
-      if (conn && !settled) {
-        conn.pendingBookAuths.set(parsed.bookId, pending);
       }
+
+      let pending = conn?.pendingBookAuths.get(parsed.bookId);
+      if (!pending) {
+        let settled = false;
+        let myPending!: Promise<CachedBookAuth>;
+        const runBookAuth = async (): Promise<CachedBookAuth> => {
+          try {
+            const user = await resolveSession(req);
+            if (!user) {
+              throw new AgoraAuthError('unauthenticated', 401, agoraT('agora.error.signInRequired', undefined, lang));
+            }
+            if (!isAccountAllowedForAgora(config, user.id)) {
+              throw new AgoraAuthError('not_allowed', 403, agoraT('agora.error.notAllowed', undefined, lang));
+            }
+            const startGen = currentMembershipGen(parsed.bookId, user.id);
+            const resolved = await resolveAgoraMembership(db, config, resolveAccess, parsed.bookId, user.id, lang);
+            if (!resolved.ok) {
+              throw new AgoraAuthError(resolved.code, resolved.status, resolved.reason, resolved.removal);
+            }
+            const bookAuth: CachedBookAuth = {
+              userId: user.id,
+              email: user.email,
+              bookId: parsed.bookId,
+              manuscriptId: resolved.membership.manuscriptId,
+              role: resolved.membership.role,
+              readOnly: resolved.membership.readOnly,
+              readOnlyReason: resolved.membership.readOnlyReason,
+              readOnlyMessage: resolved.membership.readOnlyMessage,
+              plan: resolved.membership.plan,
+              membershipGen: startGen,
+            };
+            // Only cache if membership generation has NOT changed while this DB check was in flight.
+            const endGen = currentMembershipGen(parsed.bookId, user.id);
+            if (conn && !conn.closed && endGen === startGen) {
+              conn.bookAuths.set(parsed.bookId, bookAuth);
+            }
+            return bookAuth;
+          } finally {
+            settled = true;
+            if (conn) {
+              if (conn.pendingBookAuths.get(parsed.bookId) === myPending) {
+                conn.pendingBookAuths.delete(parsed.bookId);
+              }
+              const queuedForBook = conn.pendingBookQueues.get(parsed.bookId) ?? 0;
+              conn.pendingBookQueues.delete(parsed.bookId);
+              conn.unauthQueued = Math.max(0, conn.unauthQueued - queuedForBook);
+            }
+          }
+        };
+
+        myPending = runBookAuth();
+        pending = myPending;
+        if (conn && !settled) {
+          conn.pendingBookAuths.set(parsed.bookId, pending);
+        }
+      }
+
+      const bookAuth = await pending;
+      // If membership changed while the auth check was in flight, discard the stale result and re-check.
+      if (currentMembershipGen(parsed.bookId, bookAuth.userId) !== bookAuth.membershipGen) {
+        conn?.bookAuths.delete(parsed.bookId);
+        continue;
+      }
+
+      const ctx = buildDocumentAuthContext(bookAuth, parsed);
+      if (conn && !conn.closed) {
+        conn.documents.set(parsed.docName, ctx);
+      }
+      return ctx;
     }
 
-    const bookAuth = await pending;
-    const ctx = buildDocumentAuthContext(bookAuth, parsed);
-    if (conn && !conn.closed) {
-      conn.documents.set(parsed.docName, ctx);
-    }
-    return ctx;
+    throw new AgoraAuthError('not_member', 403, agoraT('agora.error.authFailed', undefined, lang));
   };
 
   const recordUnauthMessage: AgoraHub['recordUnauthMessage'] = (conn, bookId = '__socket__') => {
@@ -580,6 +632,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
       Y.applyUpdate(doc, state, 'agora:load');
     }
     liveDocs.set(parsed.docName, doc);
+    docStateBytes.set(parsed.docName, state?.byteLength ?? 0);
     return doc;
   };
 
@@ -598,6 +651,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     const doc = liveDocs.get(docName);
     if (!parsed || !doc) return;
     const state = Y.encodeStateAsUpdate(doc);
+    docStateBytes.set(docName, state.byteLength);
     await store.storeNow(parsed.bookId, parsed.docName, state);
   };
 
@@ -622,34 +676,42 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     }
 
     const doc = await loadDocument(docName);
-    const beforeState = Y.encodeStateAsUpdate(doc);
-    const beforeSV = Y.encodeStateVector(doc);
-    let rescue: ServerRescueReport | null = null;
+    const knownBytes = docStateBytes.get(docName);
+    const PROBE_MARGIN_BYTES = 131_072; // 128 KiB headroom before probing
+    const needsPreProbe =
+      knownBytes === undefined || knownBytes + rawUpdate.byteLength > MAX_AGORA_DOC_STATE_BYTES - PROBE_MARGIN_BYTES;
 
-    // When near the 5 MiB persisted-state cap, test on a disposable probe Y.Doc first so
-    // an oversized update never pollutes the live Y.Doc or broadcasts to other peers.
-    if (beforeState.byteLength + rawUpdate.byteLength > MAX_AGORA_DOC_STATE_BYTES - 65_536) {
-      const probe = new Y.Doc();
-      try {
-        if (beforeState.byteLength > 0) Y.applyUpdate(probe, beforeState, 'agora:probe');
-        if (ctx.docKind === 'section') {
-          applyUpdateWithServerRescue(probe, rawUpdate, `agora:probe:${conn.id}`);
-        } else {
-          Y.applyUpdate(probe, rawUpdate, `agora:probe:${conn.id}`);
+    // Only encode the whole doc and probe on a disposable Y.Doc when the incoming update could
+    // push this document near the 5 MiB persisted-state cap. Normal edits skip the redundant
+    // pre-encode, and cap rejections leave the live Y.Doc completely untouched (never destroyed).
+    if (needsPreProbe) {
+      const beforeState = Y.encodeStateAsUpdate(doc);
+      docStateBytes.set(docName, beforeState.byteLength);
+      if (beforeState.byteLength + rawUpdate.byteLength > MAX_AGORA_DOC_STATE_BYTES - 65_536) {
+        const probe = new Y.Doc();
+        try {
+          if (beforeState.byteLength > 0) Y.applyUpdate(probe, beforeState, 'agora:probe');
+          if (ctx.docKind === 'section') {
+            applyUpdateWithServerRescue(probe, rawUpdate, `agora:probe:${conn.id}`);
+          } else {
+            Y.applyUpdate(probe, rawUpdate, `agora:probe:${conn.id}`);
+          }
+          const probeState = Y.encodeStateAsUpdate(probe);
+          if (probeState.byteLength > MAX_AGORA_DOC_STATE_BYTES) {
+            return {
+              accepted: false,
+              code: 'doc_too_large',
+              reason: agoraT('agora.error.docTooLarge'),
+            };
+          }
+        } finally {
+          probe.destroy();
         }
-        const probeState = Y.encodeStateAsUpdate(probe);
-        if (probeState.byteLength > MAX_AGORA_DOC_STATE_BYTES) {
-          return {
-            accepted: false,
-            code: 'doc_too_large',
-            reason: agoraT('agora.error.docTooLarge'),
-          };
-        }
-      } finally {
-        probe.destroy();
       }
     }
 
+    const beforeSV = Y.encodeStateVector(doc);
+    let rescue: ServerRescueReport | null = null;
     if (ctx.docKind === 'section') {
       rescue = applyUpdateWithServerRescue(doc, rawUpdate, `agora:client:${conn.id}`);
     } else {
@@ -657,11 +719,8 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     }
 
     const fullState = Y.encodeStateAsUpdate(doc);
+    docStateBytes.set(docName, fullState.byteLength);
     if (fullState.byteLength > MAX_AGORA_DOC_STATE_BYTES) {
-      const rolledBack = new Y.Doc();
-      if (beforeState.byteLength > 0) Y.applyUpdate(rolledBack, beforeState, 'agora:rollback');
-      liveDocs.set(docName, rolledBack);
-      doc.destroy();
       return {
         accepted: false,
         code: 'doc_too_large',
@@ -673,13 +732,9 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
 
     if (opts?.flushImmediately) {
       try {
-        await store.storeNow(ctx.bookId, docName, fullState);
+        await store.storeNow(ctx.bookId, docName, fullState, { mirrorImmediately: false });
       } catch (err) {
         if (err instanceof AgoraDocTooLargeError) {
-          const rolledBack = new Y.Doc();
-          if (beforeState.byteLength > 0) Y.applyUpdate(rolledBack, beforeState, 'agora:rollback');
-          liveDocs.set(docName, rolledBack);
-          doc.destroy();
           return {
             accepted: false,
             code: 'doc_too_large',
@@ -705,15 +760,22 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     reason = agoraT('agora.close.removed'),
     notice,
   ) => {
+    if (bookId) {
+      invalidateMemberAuth(bookId, userId);
+    }
     let affected = 0;
+    const closeCode = !bookId && reason === 'signed_out' ? 4401 : 4403;
     for (const c of [...connections.values()]) {
       if (c.closed || c.userId !== userId) continue;
       if (!bookId) {
+        c.bookAuths.clear();
+        c.pendingBookAuths.clear();
+        c.documents.clear();
         if (notice) {
-          const firstDoc = [...c.documents.keys()][0] ?? `book/${notice.agoraBookId}/spine`;
+          const firstDoc = `book/${notice.agoraBookId}/spine`;
           c.sendRemoved?.(firstDoc, { code: 'removed', message: notice.headline || reason, removal: notice });
         }
-        c.close(4403, reason);
+        c.close(closeCode, reason);
         affected++;
         continue;
       }
@@ -750,6 +812,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     reason = 'circle_closed',
     noticesByUser,
   ) => {
+    invalidateMemberAuth(bookId);
     store.cancelBook(bookId);
     let affected = 0;
     for (const c of [...connections.values()]) {
@@ -780,7 +843,10 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     }
     const prefix = `book/${bookId}/`;
     for (const name of [...liveDocs.keys()]) {
-      if (name.startsWith(prefix)) liveDocs.delete(name);
+      if (name.startsWith(prefix)) {
+        liveDocs.delete(name);
+        docStateBytes.delete(name);
+      }
     }
     return affected;
   };
@@ -795,12 +861,16 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
         bookAuth.readOnlyReason = !plan.paid
           ? 'plan_lapsed'
           : !canRoleWrite
-            ? 'viewer'
+            ? bookAuth.role === 'reviewer'
+              ? 'reviewer'
+              : 'viewer'
             : null;
         bookAuth.readOnlyMessage = !plan.paid
           ? plan.reason
           : !canRoleWrite
-            ? agoraT('agora.viewerReadOnly')
+            ? bookAuth.role === 'reviewer'
+              ? agoraT('agora.reviewerReadOnly')
+              : agoraT('agora.viewerReadOnly')
             : null;
         bookAuth.plan = plan;
       }
@@ -810,12 +880,16 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
         const nextReason: AgoraReadOnlyReason = !plan.paid
           ? 'plan_lapsed'
           : !canRoleWrite
-            ? 'viewer'
+            ? ctx.role === 'reviewer'
+              ? 'reviewer'
+              : 'viewer'
             : null;
         const nextMessage = !plan.paid
           ? plan.reason
           : !canRoleWrite
-            ? agoraT('agora.viewerReadOnly')
+            ? ctx.role === 'reviewer'
+              ? agoraT('agora.reviewerReadOnly')
+              : agoraT('agora.viewerReadOnly')
             : null;
         if (
           ctx.readOnly !== nextReadOnly ||
@@ -877,6 +951,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
       disconnect: async () => {
         if (dirty) {
           const fullState = Y.encodeStateAsUpdate(doc);
+          docStateBytes.set(parsed.docName, fullState.byteLength);
           await storeAgoraDocState(db, parsed.bookId, parsed.docName, fullState);
           await mirrorAgoraToManuscript(db, parsed.bookId, getLiveDocsForBook(parsed.bookId));
         }
@@ -891,6 +966,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     }
     await store.flushAll();
     liveDocs.clear();
+    docStateBytes.clear();
   };
 
   return {
@@ -907,6 +983,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     handleClientUpdate,
     storeDocumentNow,
     getLiveDocsForBook,
+    invalidateMemberAuth,
     disconnectUser,
     disconnectBook,
     updateUserPlanState,

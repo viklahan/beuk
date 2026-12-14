@@ -12,6 +12,7 @@ export { AgoraWordmark } from './wordmark';
 export { AgoraBadge } from './AgoraBadge';
 export { SyncLine } from './SyncLine';
 export { CircleDrawer } from './CircleDrawer';
+export { FeedbackPanel, collectBookFeedback, useBookFeedback } from './FeedbackPanel';
 export { StartCircleDialog } from './StartCircleDialog';
 export { RemovalNoticeModal } from './RemovalNoticeModal';
 export { AgoraExportSection } from './AgoraExportSection';

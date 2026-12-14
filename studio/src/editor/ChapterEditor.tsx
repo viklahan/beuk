@@ -103,7 +103,10 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
   const agoraReadOnly = Boolean(
     ag.blockingRemoval ||
       ag.sync.state === 'removed' ||
-      (ag.activeBook && (ag.activeBook.readOnly || ag.activeBook.role === 'viewer')),
+      (ag.activeBook &&
+        (ag.activeBook.readOnly ||
+          ag.activeBook.role === 'viewer' ||
+          ag.activeBook.role === 'reviewer')),
   );
   const canEdit = showArea && !agoraReadOnly;
   const showAreaRef = useRef(canEdit);

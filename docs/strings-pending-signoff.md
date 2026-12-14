@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 68 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
+**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 69 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 68 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 69 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -25,6 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
+Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
 Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
 Last updated 2026-12-12 (section 66 added: My signatures, 80 keys, Gemini’s English (3 keys changed or new in the port) and 14 UNSIGNED drafts by Claude, the drop having carried none; numbered 66 because main’s 62 is dictation, 63 the frontispiece (#127), 64 Suggest mode (#237) and 65 the tour (#258); 66 joins the sections not approved).
 Last updated 2026-12-12 (section 65 added: the guided tour, 92 new keys from Gemini's drop with 14 UNSIGNED drafts; 45 of its English keys corrected from Gemini's for truth against main, their drafts redone, the list in the section; 65 joins the sections not approved; numbered 65 after main's 64, Suggest mode rebuilt, #237; it was 63, then 64, as #127 and #237 landed first).
@@ -32146,3 +32147,564 @@ English placeholder in the 14 non-English packs** until translated.
 - **en** (source, unapproved): Picture hash does not match uploaded bytes.
 - **no draft in any of the 14 languages**: the drop carries the English text in every pack
 
+## 69. Agora Part 1 round 5 — neutral cap wording, Reviewer role, Feedback panel, and live Jump/Follow (31 keys: 3 reworded, 28 new — all 14 non-English packs UNSIGNED)
+
+Status: **UNSIGNED** for all 14 non-English language packs (`es`, `fr`, `de`, `it`, `pt`, `nl`, `pl`, `ru`, `tr`, `ar`, `hi`, `mr`, `ja`, `zh-Hans`). English is the source wording; each draft below awaits V's sign-off.
+
+### `agora.docTooLarge`
+
+- **en** (source): This section or book metadata is too large to save to the circle — trim large pasted content or split long chapters ({n} changes waiting)
+- **es** Español *(UNSIGNED)*: `Esta sección o los metadatos del libro son demasiado grandes para guardarlos en el círculo — recorta contenido pegado grande o divide capítulos largos ({n} cambios en espera)`
+- **fr** Français *(UNSIGNED)*: `Cette section ou les métadonnées du livre sont trop volumineuses pour être enregistrées dans le cercle — réduisez les contenus collés volumineux ou divisez les longs chapitres ({n} modifications en attente)`
+- **de** Deutsch *(UNSIGNED)*: `Dieser Abschnitt oder die Buch-Metadaten sind zu groß zum Speichern im Kreis — kürzen Sie große eingefügte Inhalte oder teilen Sie lange Kapitel ({n} ausstehende Änderungen)`
+- **it** Italiano *(UNSIGNED)*: `Questa sezione o i metadati del libro sono troppo grandi per essere salvati nel circolo — riduci i contenuti incollati voluminosi o dividi i capitoli lunghi ({n} modifiche in attesa)`
+- **pt** Português *(UNSIGNED)*: `Esta secção ou os metadados do livro são demasiado grandes para guardar no círculo — reduza conteúdo colado grande ou divida capítulos longos ({n} alterações em espera)`
+- **nl** Nederlands *(UNSIGNED)*: `Deze sectie of de boekmetadata zijn te groot om in de kring op te slaan — kort grote geplakte inhoud in of splits lange hoofdstukken ({n} wijzigingen in afwachting)`
+- **pl** Polski *(UNSIGNED)*: `Ta sekcja lub metadane książki są zbyt duże, aby zapisać je w kręgu — skróć duże wklejone treści lub podziel długie rozdziały (oczekujące zmiany: {n})`
+- **ru** Русский *(UNSIGNED)*: `Этот раздел или метаданные книги слишком велики для сохранения в круге — сократите крупные вставленные фрагменты или разделите длинные главы (ожидающих изменений: {n})`
+- **tr** Türkçe *(UNSIGNED)*: `Bu bölüm veya kitap üst verisi çembere kaydedilemeyecek kadar büyük — yapıştırılan büyük içerikleri kısaltın veya uzun bölümleri bölün ({n} değişiklik bekliyor)`
+- **ar** العربية *(UNSIGNED)*: `هذا القسم أو البيانات الوصفية للكتاب أكبر من أن يُحفظ في الدائرة — اختصر المحتوى الملصق الكبير أو قسّم الفصول الطويلة (تغييرات بانتظار الحفظ: {n})`
+- **hi** हिन्दी *(UNSIGNED)*: `यह अनुभाग या किताब का मेटाडेटा मंडल में सहेजने के लिए बहुत बड़ा है — बड़े पेस्ट किए गए अंश घटाएँ या लंबे अध्याय बाँटें ({n} बदलाव प्रतीक्षारत)`
+- **mr** मराठी *(UNSIGNED)*: `हा विभाग किंवा पुस्तकाचा मेटाडेटा मंडळात जतन करण्यासाठी खूप मोठा आहे — मोठा पेस्ट केलेला मजकूर कमी करा किंवा लांब प्रकरणे विभागा ({n} बदल प्रलंबित)`
+- **ja** 日本語 *(UNSIGNED)*: `このセクションまたは本のメタデータは大きすぎてサークルに保存できません — 大きな貼り付け内容を削るか、長い章を分割してください（{n} 件の変更が待機中）`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此章节或书籍元数据过大，无法保存到共写圈 — 请精简粘贴的大段内容或拆分长章节（{n} 项更改等待同步）`
+
+### `agora.docTooLargeOne`
+
+- **en** (source): This section or book metadata is too large to save to the circle — trim large pasted content or split long chapters (1 change waiting)
+- **es** Español *(UNSIGNED)*: `Esta sección o los metadatos del libro son demasiado grandes para guardarlos en el círculo — recorta contenido pegado grande o divide capítulos largos (1 cambio en espera)`
+- **fr** Français *(UNSIGNED)*: `Cette section ou les métadonnées du livre sont trop volumineuses pour être enregistrées dans le cercle — réduisez les contenus collés volumineux ou divisez les longs chapitres (1 modification en attente)`
+- **de** Deutsch *(UNSIGNED)*: `Dieser Abschnitt oder die Buch-Metadaten sind zu groß zum Speichern im Kreis — kürzen Sie große eingefügte Inhalte oder teilen Sie lange Kapitel (1 ausstehende Änderung)`
+- **it** Italiano *(UNSIGNED)*: `Questa sezione o i metadati del libro sono troppo grandi per essere salvati nel circolo — riduci i contenuti incollati voluminosi o dividi i capitoli lunghi (1 modifica in attesa)`
+- **pt** Português *(UNSIGNED)*: `Esta secção ou os metadados do livro são demasiado grandes para guardar no círculo — reduza conteúdo colado grande ou divida capítulos longos (1 alteração em espera)`
+- **nl** Nederlands *(UNSIGNED)*: `Deze sectie of de boekmetadata zijn te groot om in de kring op te slaan — kort grote geplakte inhoud in of splits lange hoofdstukken (1 wijziging in afwachting)`
+- **pl** Polski *(UNSIGNED)*: `Ta sekcja lub metadane książki są zbyt duże, aby zapisać je w kręgu — skróć duże wklejone treści lub podziel długie rozdziały (1 oczekująca zmiana)`
+- **ru** Русский *(UNSIGNED)*: `Этот раздел или метаданные книги слишком велики для сохранения в круге — сократите крупные вставленные фрагменты или разделите длинные главы (ожидает 1 изменение)`
+- **tr** Türkçe *(UNSIGNED)*: `Bu bölüm veya kitap üst verisi çembere kaydedilemeyecek kadar büyük — yapıştırılan büyük içerikleri kısaltın veya uzun bölümleri bölün (1 değişiklik bekliyor)`
+- **ar** العربية *(UNSIGNED)*: `هذا القسم أو البيانات الوصفية للكتاب أكبر من أن يُحفظ في الدائرة — اختصر المحتوى الملصق الكبير أو قسّم الفصول الطويلة (تغيير واحد بانتظار الحفظ)`
+- **hi** हिन्दी *(UNSIGNED)*: `यह अनुभाग या किताब का मेटाडेटा मंडल में सहेजने के लिए बहुत बड़ा है — बड़े पेस्ट किए गए अंश घटाएँ या लंबे अध्याय बाँटें (1 बदलाव प्रतीक्षारत)`
+- **mr** मराठी *(UNSIGNED)*: `हा विभाग किंवा पुस्तकाचा मेटाडेटा मंडळात जतन करण्यासाठी खूप मोठा आहे — मोठा पेस्ट केलेला मजकूर कमी करा किंवा लांब प्रकरणे विभागा (1 बदल प्रलंबित)`
+- **ja** 日本語 *(UNSIGNED)*: `このセクションまたは本のメタデータは大きすぎてサークルに保存できません — 大きな貼り付け内容を削るか、長い章を分割してください（1 件の変更が待機中）`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此章节或书籍元数据过大，无法保存到共写圈 — 请精简粘贴的大段内容或拆分长章节（1 项更改等待同步）`
+
+### `agora.error.docTooLarge`
+
+- **en** (source): This section or book metadata is too large to save to the circle. Trim large pasted content or split long chapters.
+- **es** Español *(UNSIGNED)*: `Esta sección o los metadatos del libro son demasiado grandes para guardarlos en el círculo. Recorta contenido pegado grande o divide capítulos largos.`
+- **fr** Français *(UNSIGNED)*: `Cette section ou les métadonnées du livre sont trop volumineuses pour être enregistrées dans le cercle. Réduisez les contenus collés volumineux ou divisez les longs chapitres.`
+- **de** Deutsch *(UNSIGNED)*: `Dieser Abschnitt oder die Buch-Metadaten sind zu groß zum Speichern im Kreis. Kürzen Sie große eingefügte Inhalte oder teilen Sie lange Kapitel.`
+- **it** Italiano *(UNSIGNED)*: `Questa sezione o i metadati del libro sono troppo grandi per essere salvati nel circolo. Riduci i contenuti incollati voluminosi o dividi i capitoli lunghi.`
+- **pt** Português *(UNSIGNED)*: `Esta secção ou os metadados do livro são demasiado grandes para guardar no círculo. Reduza conteúdo colado grande ou divida capítulos longos.`
+- **nl** Nederlands *(UNSIGNED)*: `Deze sectie of de boekmetadata zijn te groot om in de kring op te slaan. Kort grote geplakte inhoud in of splits lange hoofdstukken.`
+- **pl** Polski *(UNSIGNED)*: `Ta sekcja lub metadane książki są zbyt duże, aby zapisać je w kręgu. Skróć duże wklejone treści lub podziel długie rozdziały.`
+- **ru** Русский *(UNSIGNED)*: `Этот раздел или метаданные книги слишком велики для сохранения в круге. Сократите крупные вставленные фрагменты или разделите длинные главы.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu bölüm veya kitap üst verisi çembere kaydedilemeyecek kadar büyük. Yapıştırılan büyük içerikleri kısaltın veya uzun bölümleri bölün.`
+- **ar** العربية *(UNSIGNED)*: `هذا القسم أو البيانات الوصفية للكتاب أكبر من أن يُحفظ في الدائرة. اختصر المحتوى الملصق الكبير أو قسّم الفصول الطويلة.`
+- **hi** हिन्दी *(UNSIGNED)*: `यह अनुभाग या किताब का मेटाडेटा मंडल में सहेजने के लिए बहुत बड़ा है। बड़े पेस्ट किए गए अंश घटाएँ या लंबे अध्याय बाँटें।`
+- **mr** मराठी *(UNSIGNED)*: `हा विभाग किंवा पुस्तकाचा मेटाडेटा मंडळात जतन करण्यासाठी खूप मोठा आहे. मोठा पेस्ट केलेला मजकूर कमी करा किंवा लांब प्रकरणे विभागा.`
+- **ja** 日本語 *(UNSIGNED)*: `このセクションまたは本のメタデータは大きすぎてサークルに保存できません。大きな貼り付け内容を削るか、長い章を分割してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此章节或书籍元数据过大，无法保存到共写圈。请精简粘贴的大段内容或拆分长章节。`
+
+### `agora.role.reviewer`
+
+- **en** (source): Reviewer
+- **es** Español *(UNSIGNED)*: `Revisor`
+- **fr** Français *(UNSIGNED)*: `Relecteur`
+- **de** Deutsch *(UNSIGNED)*: `Prüfer`
+- **it** Italiano *(UNSIGNED)*: `Revisore`
+- **pt** Português *(UNSIGNED)*: `Revisor`
+- **nl** Nederlands *(UNSIGNED)*: `Beoordelaar`
+- **pl** Polski *(UNSIGNED)*: `Recenzent`
+- **ru** Русский *(UNSIGNED)*: `Рецензент`
+- **tr** Türkçe *(UNSIGNED)*: `İnceleyici`
+- **ar** العربية *(UNSIGNED)*: `مراجع`
+- **hi** हिन्दी *(UNSIGNED)*: `समीक्षक`
+- **mr** मराठी *(UNSIGNED)*: `समीक्षक`
+- **ja** 日本語 *(UNSIGNED)*: `レビュアー`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `审阅者`
+
+### `agora.reviewerReadOnly`
+
+- **en** (source): You are a reviewer in this circle. You can read and leave margin comments, but you cannot edit chapter prose.
+- **es** Español *(UNSIGNED)*: `Eres revisor en este círculo. Puedes leer y dejar comentarios al margen, pero no editar el texto del capítulo.`
+- **fr** Français *(UNSIGNED)*: `Vous êtes relecteur dans ce cercle. Vous pouvez lire et laisser des commentaires en marge, mais vous ne pouvez pas modifier le texte des chapitres.`
+- **de** Deutsch *(UNSIGNED)*: `Sie sind Prüfer in diesem Kreis. Sie können lesen und Randkommentare hinterlassen, aber den Kapiteltext nicht bearbeiten.`
+- **it** Italiano *(UNSIGNED)*: `Sei un revisore in questo circolo. Puoi leggere e lasciare commenti a margine, ma non puoi modificare il testo del capitolo.`
+- **pt** Português *(UNSIGNED)*: `É revisor neste círculo. Pode ler e deixar comentários à margem, mas não pode editar o texto do capítulo.`
+- **nl** Nederlands *(UNSIGNED)*: `U bent beoordelaar in deze kring. U kunt lezen en kanttekeningen plaatsen, maar de hoofdstuktekst niet bewerken.`
+- **pl** Polski *(UNSIGNED)*: `Jesteś recenzentem w tym kręgu. Możesz czytać i dodawać komentarze na marginesie, ale nie możesz edytować tekstu rozdziału.`
+- **ru** Русский *(UNSIGNED)*: `Вы рецензент в этом круге. Вы можете читать и оставлять комментарии на полях, но не можете редактировать текст глав.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu çemberde inceleyicisiniz. Okuyabilir ve kenar notu bırakabilirsiniz, ancak bölüm metnini düzenleyemezsiniz.`
+- **ar** العربية *(UNSIGNED)*: `أنت مراجع في هذه الدائرة. يمكنك القراءة وترك تعليقات هامشية، لكن لا يمكنك تعديل نص الفصل.`
+- **hi** हिन्दी *(UNSIGNED)*: `आप इस मंडल में समीक्षक हैं। आप पढ़ सकते हैं और हाशिए पर टिप्पणियाँ छोड़ सकते हैं, पर अध्याय का पाठ संपादित नहीं कर सकते।`
+- **mr** मराठी *(UNSIGNED)*: `तुम्ही या मंडळात समीक्षक आहात. तुम्ही वाचू शकता आणि समासात टिप्पण्या लिहू शकता, पण प्रकरणाचा मजकूर संपादित करू शकत नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `あなたはこのサークルのレビュアーです。閲覧と余白コメントはできますが、章の本文は編集できません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `你是此共写圈的审阅者。你可以阅读并留下页边批注，但不能编辑章节正文。`
+
+### `agora.error.commentForbidden`
+
+- **en** (source): Your role in this circle does not allow posting or editing comments.
+- **es** Español *(UNSIGNED)*: `Tu rol en este círculo no permite publicar ni editar comentarios.`
+- **fr** Français *(UNSIGNED)*: `Votre rôle dans ce cercle ne permet pas de publier ni de modifier des commentaires.`
+- **de** Deutsch *(UNSIGNED)*: `Ihre Rolle in diesem Kreis erlaubt das Verfassen oder Bearbeiten von Kommentaren nicht.`
+- **it** Italiano *(UNSIGNED)*: `Il tuo ruolo in questo circolo non consente di pubblicare o modificare commenti.`
+- **pt** Português *(UNSIGNED)*: `O seu papel neste círculo não permite publicar nem editar comentários.`
+- **nl** Nederlands *(UNSIGNED)*: `Uw rol in deze kring staat het plaatsen of bewerken van opmerkingen niet toe.`
+- **pl** Polski *(UNSIGNED)*: `Twoja rola w tym kręgu nie pozwala na dodawanie ani edytowanie komentarzy.`
+- **ru** Русский *(UNSIGNED)*: `Ваша роль в этом круге не позволяет публиковать или редактировать комментарии.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu çemberdeki rolünüz yorum göndermeye veya düzenlemeye izin vermiyor.`
+- **ar** العربية *(UNSIGNED)*: `دورك في هذه الدائرة لا يسمح بنشر التعليقات أو تعديلها.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस मंडल में आपकी भूमिका टिप्पणियाँ लिखने या संपादित करने की अनुमति नहीं देती।`
+- **mr** मराठी *(UNSIGNED)*: `या मंडळातील तुमची भूमिका टिप्पण्या लिहिण्यास किंवा संपादित करण्यास परवानगी देत नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `このサークルでのあなたの役割では、コメントの投稿や編集はできません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `你在此共写圈中的角色不允许发布或编辑批注。`
+
+### `agora.error.notMember`
+
+- **en** (source): You are not a member of this circle.
+- **es** Español *(UNSIGNED)*: `No eres miembro de este círculo.`
+- **fr** Français *(UNSIGNED)*: `Vous n’êtes pas membre de ce cercle.`
+- **de** Deutsch *(UNSIGNED)*: `Sie sind kein Mitglied dieses Kreises.`
+- **it** Italiano *(UNSIGNED)*: `Non sei membro di questo circolo.`
+- **pt** Português *(UNSIGNED)*: `Não é membro deste círculo.`
+- **nl** Nederlands *(UNSIGNED)*: `U bent geen lid van deze kring.`
+- **pl** Polski *(UNSIGNED)*: `Nie jesteś członkiem tego kręgu.`
+- **ru** Русский *(UNSIGNED)*: `Вы не участник этого круга.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu çemberin üyesi değilsiniz.`
+- **ar** العربية *(UNSIGNED)*: `لست عضوًا في هذه الدائرة.`
+- **hi** हिन्दी *(UNSIGNED)*: `आप इस मंडल के सदस्य नहीं हैं।`
+- **mr** मराठी *(UNSIGNED)*: `तुम्ही या मंडळाचे सदस्य नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `あなたはこのサークルのメンバーではありません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `你不是此共写圈的成员。`
+
+### `agora.checkpointPreRestore`
+
+- **en** (source): Before restore
+- **es** Español *(UNSIGNED)*: `Antes de restaurar`
+- **fr** Français *(UNSIGNED)*: `Avant restauration`
+- **de** Deutsch *(UNSIGNED)*: `Vor Wiederherstellung`
+- **it** Italiano *(UNSIGNED)*: `Prima del ripristino`
+- **pt** Português *(UNSIGNED)*: `Antes de restaurar`
+- **nl** Nederlands *(UNSIGNED)*: `Vóór herstel`
+- **pl** Polski *(UNSIGNED)*: `Przed przywróceniem`
+- **ru** Русский *(UNSIGNED)*: `До восстановления`
+- **tr** Türkçe *(UNSIGNED)*: `Geri yüklemeden önce`
+- **ar** العربية *(UNSIGNED)*: `قبل الاستعادة`
+- **hi** हिन्दी *(UNSIGNED)*: `पुनर्स्थापना से पहले`
+- **mr** मराठी *(UNSIGNED)*: `पुनर्संचयनापूर्वी`
+- **ja** 日本語 *(UNSIGNED)*: `復元前`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `恢复前`
+
+### `agora.checkpointsOpen`
+
+- **en** (source): Circle checkpoints
+- **es** Español *(UNSIGNED)*: `Puntos de control del círculo`
+- **fr** Français *(UNSIGNED)*: `Points de repère du cercle`
+- **de** Deutsch *(UNSIGNED)*: `Kreis-Sicherungen`
+- **it** Italiano *(UNSIGNED)*: `Punti di controllo del circolo`
+- **pt** Português *(UNSIGNED)*: `Pontos de controlo do círculo`
+- **nl** Nederlands *(UNSIGNED)*: `Kring-herstelpunten`
+- **pl** Polski *(UNSIGNED)*: `Punkty kontrolne kręgu`
+- **ru** Русский *(UNSIGNED)*: `Контрольные точки круга`
+- **tr** Türkçe *(UNSIGNED)*: `Çember kontrol noktaları`
+- **ar** العربية *(UNSIGNED)*: `نقاط حفظ الدائرة`
+- **hi** हिन्दी *(UNSIGNED)*: `मंडल जाँचबिंदु`
+- **mr** मराठी *(UNSIGNED)*: `मंडळ चेकपॉइंट्स`
+- **ja** 日本語 *(UNSIGNED)*: `サークルのチェックポイント`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `共写圈检查点`
+
+### `agora.feedbackTitle`
+
+- **en** (source): Feedback
+- **es** Español *(UNSIGNED)*: `Comentarios`
+- **fr** Français *(UNSIGNED)*: `Retours`
+- **de** Deutsch *(UNSIGNED)*: `Feedback`
+- **it** Italiano *(UNSIGNED)*: `Commenti`
+- **pt** Português *(UNSIGNED)*: `Comentários`
+- **nl** Nederlands *(UNSIGNED)*: `Feedback`
+- **pl** Polski *(UNSIGNED)*: `Uwagi`
+- **ru** Русский *(UNSIGNED)*: `Отзывы`
+- **tr** Türkçe *(UNSIGNED)*: `Geri bildirim`
+- **ar** العربية *(UNSIGNED)*: `الملاحظات`
+- **hi** हिन्दी *(UNSIGNED)*: `प्रतिक्रिया`
+- **mr** मराठी *(UNSIGNED)*: `अभिप्राय`
+- **ja** 日本語 *(UNSIGNED)*: `フィードバック`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `批注`
+
+### `agora.feedbackThisChapter`
+
+- **en** (source): This chapter
+- **es** Español *(UNSIGNED)*: `Este capítulo`
+- **fr** Français *(UNSIGNED)*: `Ce chapitre`
+- **de** Deutsch *(UNSIGNED)*: `Dieses Kapitel`
+- **it** Italiano *(UNSIGNED)*: `Questo capitolo`
+- **pt** Português *(UNSIGNED)*: `Este capítulo`
+- **nl** Nederlands *(UNSIGNED)*: `Dit hoofdstuk`
+- **pl** Polski *(UNSIGNED)*: `Ten rozdział`
+- **ru** Русский *(UNSIGNED)*: `Эта глава`
+- **tr** Türkçe *(UNSIGNED)*: `Bu bölüm`
+- **ar** العربية *(UNSIGNED)*: `هذا الفصل`
+- **hi** हिन्दी *(UNSIGNED)*: `यह अध्याय`
+- **mr** मराठी *(UNSIGNED)*: `हे प्रकरण`
+- **ja** 日本語 *(UNSIGNED)*: `この章`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `本章`
+
+### `agora.feedbackWholeBook`
+
+- **en** (source): Whole book
+- **es** Español *(UNSIGNED)*: `Todo el libro`
+- **fr** Français *(UNSIGNED)*: `Tout le livre`
+- **de** Deutsch *(UNSIGNED)*: `Ganzes Buch`
+- **it** Italiano *(UNSIGNED)*: `Tutto il libro`
+- **pt** Português *(UNSIGNED)*: `Livro inteiro`
+- **nl** Nederlands *(UNSIGNED)*: `Hele boek`
+- **pl** Polski *(UNSIGNED)*: `Cała książka`
+- **ru** Русский *(UNSIGNED)*: `Вся книга`
+- **tr** Türkçe *(UNSIGNED)*: `Tüm kitap`
+- **ar** العربية *(UNSIGNED)*: `الكتاب كاملًا`
+- **hi** हिन्दी *(UNSIGNED)*: `पूरी किताब`
+- **mr** मराठी *(UNSIGNED)*: `संपूर्ण पुस्तक`
+- **ja** 日本語 *(UNSIGNED)*: `本全体`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `全书`
+
+### `agora.feedbackOpen`
+
+- **en** (source): Open
+- **es** Español *(UNSIGNED)*: `Abiertos`
+- **fr** Français *(UNSIGNED)*: `Ouverts`
+- **de** Deutsch *(UNSIGNED)*: `Offen`
+- **it** Italiano *(UNSIGNED)*: `Aperti`
+- **pt** Português *(UNSIGNED)*: `Abertos`
+- **nl** Nederlands *(UNSIGNED)*: `Open`
+- **pl** Polski *(UNSIGNED)*: `Otwarte`
+- **ru** Русский *(UNSIGNED)*: `Открытые`
+- **tr** Türkçe *(UNSIGNED)*: `Açık`
+- **ar** العربية *(UNSIGNED)*: `مفتوحة`
+- **hi** हिन्दी *(UNSIGNED)*: `खुले`
+- **mr** मराठी *(UNSIGNED)*: `खुले`
+- **ja** 日本語 *(UNSIGNED)*: `未解決`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `未解决`
+
+### `agora.feedbackResolved`
+
+- **en** (source): Resolved
+- **es** Español *(UNSIGNED)*: `Resueltos`
+- **fr** Français *(UNSIGNED)*: `Résolus`
+- **de** Deutsch *(UNSIGNED)*: `Erledigt`
+- **it** Italiano *(UNSIGNED)*: `Risolti`
+- **pt** Português *(UNSIGNED)*: `Resolvidos`
+- **nl** Nederlands *(UNSIGNED)*: `Opgelost`
+- **pl** Polski *(UNSIGNED)*: `Rozwiązane`
+- **ru** Русский *(UNSIGNED)*: `Решённые`
+- **tr** Türkçe *(UNSIGNED)*: `Çözüldü`
+- **ar** العربية *(UNSIGNED)*: `محلولة`
+- **hi** हिन्दी *(UNSIGNED)*: `सुलझे`
+- **mr** मराठी *(UNSIGNED)*: `सोडवलेले`
+- **ja** 日本語 *(UNSIGNED)*: `解決済み`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `已解决`
+
+### `agora.feedbackPlaceholder`
+
+- **en** (source): Leave a comment on this passage… Type @ to mention a member
+- **es** Español *(UNSIGNED)*: `Deja un comentario sobre este pasaje… Escribe @ para mencionar a un miembro`
+- **fr** Français *(UNSIGNED)*: `Laissez un commentaire sur ce passage… Tapez @ pour mentionner un membre`
+- **de** Deutsch *(UNSIGNED)*: `Kommentar zu dieser Stelle hinterlassen… Tippen Sie @, um ein Mitglied zu erwähnen`
+- **it** Italiano *(UNSIGNED)*: `Lascia un commento su questo passaggio… Digita @ per menzionare un membro`
+- **pt** Português *(UNSIGNED)*: `Deixe um comentário nesta passagem… Escreva @ para mencionar um membro`
+- **nl** Nederlands *(UNSIGNED)*: `Laat een opmerking achter bij deze passage… Typ @ om een lid te noemen`
+- **pl** Polski *(UNSIGNED)*: `Zostaw komentarz do tego fragmentu… Wpisz @, aby wspomnieć członka`
+- **ru** Русский *(UNSIGNED)*: `Оставьте комментарий к этому отрывку… Введите @, чтобы упомянуть участника`
+- **tr** Türkçe *(UNSIGNED)*: `Bu pasaja yorum bırakın… Bir üyeden bahsetmek için @ yazın`
+- **ar** العربية *(UNSIGNED)*: `اترك تعليقًا على هذا المقطع… اكتب @ للإشارة إلى عضو`
+- **hi** हिन्दी *(UNSIGNED)*: `इस अंश पर टिप्पणी लिखें… किसी सदस्य को उल्लेखित करने के लिए @ लिखें`
+- **mr** मराठी *(UNSIGNED)*: `या उताऱ्यावर टिप्पणी लिहा… सदस्याचा उल्लेख करण्यासाठी @ टाइप करा`
+- **ja** 日本語 *(UNSIGNED)*: `この箇所にコメントを残す… @ を入力してメンバーをメンション`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `为此段落留下批注… 输入 @ 提及成员`
+
+### `agora.feedbackMentionHint`
+
+- **en** (source): Type @ to mention a circle member
+- **es** Español *(UNSIGNED)*: `Escribe @ para mencionar a un miembro`
+- **fr** Français *(UNSIGNED)*: `Tapez @ pour mentionner un membre`
+- **de** Deutsch *(UNSIGNED)*: `@ tippen, um ein Mitglied zu erwähnen`
+- **it** Italiano *(UNSIGNED)*: `Digita @ per menzionare un membro`
+- **pt** Português *(UNSIGNED)*: `Escreva @ para mencionar um membro`
+- **nl** Nederlands *(UNSIGNED)*: `Typ @ om een kringlid te noemen`
+- **pl** Polski *(UNSIGNED)*: `Wpisz @, aby wspomnieć członka`
+- **ru** Русский *(UNSIGNED)*: `Введите @, чтобы упомянуть участника`
+- **tr** Türkçe *(UNSIGNED)*: `Üye bahsetmek için @ yazın`
+- **ar** العربية *(UNSIGNED)*: `اكتب @ للإشارة إلى عضو في الدائرة`
+- **hi** हिन्दी *(UNSIGNED)*: `सदस्य का उल्लेख करने के लिए @ लिखें`
+- **mr** मराठी *(UNSIGNED)*: `सदस्याचा उल्लेख करण्यासाठी @ टाइप करा`
+- **ja** 日本語 *(UNSIGNED)*: `@ でサークルメンバーをメンション`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `输入 @ 提及共写圈成员`
+
+### `agora.feedbackPost`
+
+- **en** (source): Comment
+- **es** Español *(UNSIGNED)*: `Comentar`
+- **fr** Français *(UNSIGNED)*: `Commenter`
+- **de** Deutsch *(UNSIGNED)*: `Kommentieren`
+- **it** Italiano *(UNSIGNED)*: `Commenta`
+- **pt** Português *(UNSIGNED)*: `Comentar`
+- **nl** Nederlands *(UNSIGNED)*: `Plaatsen`
+- **pl** Polski *(UNSIGNED)*: `Skomentuj`
+- **ru** Русский *(UNSIGNED)*: `Отправить`
+- **tr** Türkçe *(UNSIGNED)*: `Yorum yap`
+- **ar** العربية *(UNSIGNED)*: `تعليق`
+- **hi** हिन्दी *(UNSIGNED)*: `टिप्पणी करें`
+- **mr** मराठी *(UNSIGNED)*: `टिप्पणी करा`
+- **ja** 日本語 *(UNSIGNED)*: `コメント`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `发布`
+
+### `agora.feedbackEmpty`
+
+- **en** (source): No feedback here yet.
+- **es** Español *(UNSIGNED)*: `Todavía no hay comentarios aquí.`
+- **fr** Français *(UNSIGNED)*: `Aucun retour ici pour l’instant.`
+- **de** Deutsch *(UNSIGNED)*: `Hier gibt es noch kein Feedback.`
+- **it** Italiano *(UNSIGNED)*: `Ancora nessun commento qui.`
+- **pt** Português *(UNSIGNED)*: `Ainda não há comentários aqui.`
+- **nl** Nederlands *(UNSIGNED)*: `Hier is nog geen feedback.`
+- **pl** Polski *(UNSIGNED)*: `Brak uwag w tym miejscu.`
+- **ru** Русский *(UNSIGNED)*: `Здесь пока нет комментариев.`
+- **tr** Türkçe *(UNSIGNED)*: `Burada henüz geri bildirim yok.`
+- **ar** العربية *(UNSIGNED)*: `لا توجد ملاحظات هنا بعد.`
+- **hi** हिन्दी *(UNSIGNED)*: `यहाँ अभी तक कोई प्रतिक्रिया नहीं है।`
+- **mr** मराठी *(UNSIGNED)*: `इथे अजून कोणताही अभिप्राय नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `ここにはまだフィードバックがありません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这里还没有批注。`
+
+### `agora.feedbackJump`
+
+- **en** (source): Jump to passage
+- **es** Español *(UNSIGNED)*: `Ir al pasaje`
+- **fr** Français *(UNSIGNED)*: `Aller au passage`
+- **de** Deutsch *(UNSIGNED)*: `Zur Stelle springen`
+- **it** Italiano *(UNSIGNED)*: `Vai al passaggio`
+- **pt** Português *(UNSIGNED)*: `Ir para a passagem`
+- **nl** Nederlands *(UNSIGNED)*: `Ga naar passage`
+- **pl** Polski *(UNSIGNED)*: `Przejdź do fragmentu`
+- **ru** Русский *(UNSIGNED)*: `К отрывку`
+- **tr** Türkçe *(UNSIGNED)*: `Pasaja git`
+- **ar** العربية *(UNSIGNED)*: `انتقل إلى المقطع`
+- **hi** हिन्दी *(UNSIGNED)*: `अंश पर जाएँ`
+- **mr** मराठी *(UNSIGNED)*: `उताऱ्यावर जा`
+- **ja** 日本語 *(UNSIGNED)*: `該当箇所へ移動`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `跳转到段落`
+
+### `agora.feedbackReply`
+
+- **en** (source): Reply
+- **es** Español *(UNSIGNED)*: `Responder`
+- **fr** Français *(UNSIGNED)*: `Répondre`
+- **de** Deutsch *(UNSIGNED)*: `Antworten`
+- **it** Italiano *(UNSIGNED)*: `Rispondi`
+- **pt** Português *(UNSIGNED)*: `Responder`
+- **nl** Nederlands *(UNSIGNED)*: `Antwoorden`
+- **pl** Polski *(UNSIGNED)*: `Odpowiedz`
+- **ru** Русский *(UNSIGNED)*: `Ответить`
+- **tr** Türkçe *(UNSIGNED)*: `Yanıtla`
+- **ar** العربية *(UNSIGNED)*: `رد`
+- **hi** हिन्दी *(UNSIGNED)*: `उत्तर दें`
+- **mr** मराठी *(UNSIGNED)*: `उत्तर द्या`
+- **ja** 日本語 *(UNSIGNED)*: `返信`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `回复`
+
+### `agora.feedbackReplyPlaceholder`
+
+- **en** (source): Write a reply…
+- **es** Español *(UNSIGNED)*: `Escribe una respuesta…`
+- **fr** Français *(UNSIGNED)*: `Écrire une réponse…`
+- **de** Deutsch *(UNSIGNED)*: `Antwort schreiben…`
+- **it** Italiano *(UNSIGNED)*: `Scrivi una risposta…`
+- **pt** Português *(UNSIGNED)*: `Escreva uma resposta…`
+- **nl** Nederlands *(UNSIGNED)*: `Schrijf een antwoord…`
+- **pl** Polski *(UNSIGNED)*: `Napisz odpowiedź…`
+- **ru** Русский *(UNSIGNED)*: `Написать ответ…`
+- **tr** Türkçe *(UNSIGNED)*: `Yanıt yazın…`
+- **ar** العربية *(UNSIGNED)*: `اكتب ردًا…`
+- **hi** हिन्दी *(UNSIGNED)*: `उत्तर लिखें…`
+- **mr** मराठी *(UNSIGNED)*: `उत्तर लिहा…`
+- **ja** 日本語 *(UNSIGNED)*: `返信を入力…`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `写下回复…`
+
+### `agora.feedbackResolve`
+
+- **en** (source): Resolve
+- **es** Español *(UNSIGNED)*: `Resolver`
+- **fr** Français *(UNSIGNED)*: `Résoudre`
+- **de** Deutsch *(UNSIGNED)*: `Erledigen`
+- **it** Italiano *(UNSIGNED)*: `Risolvi`
+- **pt** Português *(UNSIGNED)*: `Resolver`
+- **nl** Nederlands *(UNSIGNED)*: `Oplossen`
+- **pl** Polski *(UNSIGNED)*: `Rozwiąż`
+- **ru** Русский *(UNSIGNED)*: `Решить`
+- **tr** Türkçe *(UNSIGNED)*: `Çöz`
+- **ar** العربية *(UNSIGNED)*: `حل`
+- **hi** हिन्दी *(UNSIGNED)*: `सुलझाएँ`
+- **mr** मराठी *(UNSIGNED)*: `सोडवा`
+- **ja** 日本語 *(UNSIGNED)*: `解決にする`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `标记已解决`
+
+### `agora.feedbackReopen`
+
+- **en** (source): Reopen
+- **es** Español *(UNSIGNED)*: `Reabrir`
+- **fr** Français *(UNSIGNED)*: `Rouvrir`
+- **de** Deutsch *(UNSIGNED)*: `Wieder öffnen`
+- **it** Italiano *(UNSIGNED)*: `Riapri`
+- **pt** Português *(UNSIGNED)*: `Reabrir`
+- **nl** Nederlands *(UNSIGNED)*: `Heropenen`
+- **pl** Polski *(UNSIGNED)*: `Otwórz ponownie`
+- **ru** Русский *(UNSIGNED)*: `Открыть снова`
+- **tr** Türkçe *(UNSIGNED)*: `Yeniden aç`
+- **ar** العربية *(UNSIGNED)*: `إعادة فتح`
+- **hi** हिन्दी *(UNSIGNED)*: `फिर खोलें`
+- **mr** मराठी *(UNSIGNED)*: `पुन्हा उघडा`
+- **ja** 日本語 *(UNSIGNED)*: `再オープン`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `重新打开`
+
+### `agora.feedbackEdit`
+
+- **en** (source): Edit
+- **es** Español *(UNSIGNED)*: `Editar`
+- **fr** Français *(UNSIGNED)*: `Modifier`
+- **de** Deutsch *(UNSIGNED)*: `Bearbeiten`
+- **it** Italiano *(UNSIGNED)*: `Modifica`
+- **pt** Português *(UNSIGNED)*: `Editar`
+- **nl** Nederlands *(UNSIGNED)*: `Bewerken`
+- **pl** Polski *(UNSIGNED)*: `Edytuj`
+- **ru** Русский *(UNSIGNED)*: `Изменить`
+- **tr** Türkçe *(UNSIGNED)*: `Düzenle`
+- **ar** العربية *(UNSIGNED)*: `تعديل`
+- **hi** हिन्दी *(UNSIGNED)*: `संपादित करें`
+- **mr** मराठी *(UNSIGNED)*: `संपादित करा`
+- **ja** 日本語 *(UNSIGNED)*: `編集`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `编辑`
+
+### `agora.feedbackSave`
+
+- **en** (source): Save
+- **es** Español *(UNSIGNED)*: `Guardar`
+- **fr** Français *(UNSIGNED)*: `Enregistrer`
+- **de** Deutsch *(UNSIGNED)*: `Speichern`
+- **it** Italiano *(UNSIGNED)*: `Salva`
+- **pt** Português *(UNSIGNED)*: `Guardar`
+- **nl** Nederlands *(UNSIGNED)*: `Opslaan`
+- **pl** Polski *(UNSIGNED)*: `Zapisz`
+- **ru** Русский *(UNSIGNED)*: `Сохранить`
+- **tr** Türkçe *(UNSIGNED)*: `Kaydet`
+- **ar** العربية *(UNSIGNED)*: `حفظ`
+- **hi** हिन्दी *(UNSIGNED)*: `सहेजें`
+- **mr** मराठी *(UNSIGNED)*: `जतन करा`
+- **ja** 日本語 *(UNSIGNED)*: `保存`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `保存`
+
+### `agora.feedbackDelete`
+
+- **en** (source): Delete
+- **es** Español *(UNSIGNED)*: `Eliminar`
+- **fr** Français *(UNSIGNED)*: `Supprimer`
+- **de** Deutsch *(UNSIGNED)*: `Löschen`
+- **it** Italiano *(UNSIGNED)*: `Elimina`
+- **pt** Português *(UNSIGNED)*: `Eliminar`
+- **nl** Nederlands *(UNSIGNED)*: `Verwijderen`
+- **pl** Polski *(UNSIGNED)*: `Usuń`
+- **ru** Русский *(UNSIGNED)*: `Удалить`
+- **tr** Türkçe *(UNSIGNED)*: `Sil`
+- **ar** العربية *(UNSIGNED)*: `حذف`
+- **hi** हिन्दी *(UNSIGNED)*: `हटाएँ`
+- **mr** मराठी *(UNSIGNED)*: `हटवा`
+- **ja** 日本語 *(UNSIGNED)*: `削除`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `删除`
+
+### `agora.jumpShort`
+
+- **en** (source): Jump
+- **es** Español *(UNSIGNED)*: `Ir`
+- **fr** Français *(UNSIGNED)*: `Aller`
+- **de** Deutsch *(UNSIGNED)*: `Springen`
+- **it** Italiano *(UNSIGNED)*: `Vai`
+- **pt** Português *(UNSIGNED)*: `Ir`
+- **nl** Nederlands *(UNSIGNED)*: `Spring`
+- **pl** Polski *(UNSIGNED)*: `Skocz`
+- **ru** Русский *(UNSIGNED)*: `Перейти`
+- **tr** Türkçe *(UNSIGNED)*: `Git`
+- **ar** العربية *(UNSIGNED)*: `انتقال`
+- **hi** हिन्दी *(UNSIGNED)*: `जाएँ`
+- **mr** मराठी *(UNSIGNED)*: `जा`
+- **ja** 日本語 *(UNSIGNED)*: `移動`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `跳转`
+
+### `agora.jumpToWriter`
+
+- **en** (source): Jump to {name}
+- **es** Español *(UNSIGNED)*: `Ir a {name}`
+- **fr** Français *(UNSIGNED)*: `Aller à {name}`
+- **de** Deutsch *(UNSIGNED)*: `Zu {name} springen`
+- **it** Italiano *(UNSIGNED)*: `Vai da {name}`
+- **pt** Português *(UNSIGNED)*: `Ir para {name}`
+- **nl** Nederlands *(UNSIGNED)*: `Spring naar {name}`
+- **pl** Polski *(UNSIGNED)*: `Przejdź do {name}`
+- **ru** Русский *(UNSIGNED)*: `Перейти к {name}`
+- **tr** Türkçe *(UNSIGNED)*: `{name} konumuna git`
+- **ar** العربية *(UNSIGNED)*: `انتقل إلى {name}`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} पर जाएँ`
+- **mr** मराठी *(UNSIGNED)*: `{name} कडे जा`
+- **ja** 日本語 *(UNSIGNED)*: `{name} の位置へ移動`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `跳转到 {name}`
+
+### `agora.followWriter`
+
+- **en** (source): Follow
+- **es** Español *(UNSIGNED)*: `Seguir`
+- **fr** Français *(UNSIGNED)*: `Suivre`
+- **de** Deutsch *(UNSIGNED)*: `Folgen`
+- **it** Italiano *(UNSIGNED)*: `Segui`
+- **pt** Português *(UNSIGNED)*: `Seguir`
+- **nl** Nederlands *(UNSIGNED)*: `Volgen`
+- **pl** Polski *(UNSIGNED)*: `Śledź`
+- **ru** Русский *(UNSIGNED)*: `Следовать`
+- **tr** Türkçe *(UNSIGNED)*: `Takip et`
+- **ar** العربية *(UNSIGNED)*: `متابعة`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ॉलो करें`
+- **mr** मराठी *(UNSIGNED)*: `अनुसरा`
+- **ja** 日本語 *(UNSIGNED)*: `フォロー`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `跟随`
+
+### `agora.followingWriter`
+
+- **en** (source): Following {name}
+- **es** Español *(UNSIGNED)*: `Siguiendo a {name}`
+- **fr** Français *(UNSIGNED)*: `Suit {name}`
+- **de** Deutsch *(UNSIGNED)*: `Folgt {name}`
+- **it** Italiano *(UNSIGNED)*: `Stai seguendo {name}`
+- **pt** Português *(UNSIGNED)*: `A seguir {name}`
+- **nl** Nederlands *(UNSIGNED)*: `Volgt {name}`
+- **pl** Polski *(UNSIGNED)*: `Śledzisz {name}`
+- **ru** Русский *(UNSIGNED)*: `Следуете за {name}`
+- **tr** Türkçe *(UNSIGNED)*: `{name} takip ediliyor`
+- **ar** العربية *(UNSIGNED)*: `تتابع {name}`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} को फ़ॉलो कर रहे हैं`
+- **mr** मराठी *(UNSIGNED)*: `{name} यांचा मागोवा घेत आहात`
+- **ja** 日本語 *(UNSIGNED)*: `{name} をフォロー中`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `正在跟随 {name}`
+
+### `agora.stopFollowing`
+
+- **en** (source): Stop
+- **es** Español *(UNSIGNED)*: `Detener`
+- **fr** Français *(UNSIGNED)*: `Arrêter`
+- **de** Deutsch *(UNSIGNED)*: `Stopp`
+- **it** Italiano *(UNSIGNED)*: `Ferma`
+- **pt** Português *(UNSIGNED)*: `Parar`
+- **nl** Nederlands *(UNSIGNED)*: `Stoppen`
+- **pl** Polski *(UNSIGNED)*: `Zatrzymaj`
+- **ru** Русский *(UNSIGNED)*: `Стоп`
+- **tr** Türkçe *(UNSIGNED)*: `Durdur`
+- **ar** العربية *(UNSIGNED)*: `إيقاف`
+- **hi** हिन्दी *(UNSIGNED)*: `रोकें`
+- **mr** मराठी *(UNSIGNED)*: `थांबवा`
+- **ja** 日本語 *(UNSIGNED)*: `停止`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `停止`

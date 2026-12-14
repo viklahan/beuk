@@ -16,6 +16,7 @@ import { Router, type Request, type Response, type NextFunction, type RequestHan
 import { uuidParam } from '../ids.js';
 import type { Db } from '../db.js';
 import type { Mailer } from '../mailer.js';
+import { hydrateDoc } from '../pictures.js';
 import {
   ackAgoraRemovalNotice,
   buildRemovalNotice,
@@ -29,6 +30,14 @@ import {
   roleHasRight,
   type AccessResolver,
 } from './access.js';
+import {
+  AgoraCommentError,
+  createAgoraComment,
+  deleteAgoraComment,
+  listAgoraComments,
+  replyAgoraComment,
+  updateAgoraComment,
+} from './comments.js';
 import {
   buildAgoraBookDeletedEmail,
   buildAgoraCircleClosedEmail,
@@ -704,6 +713,89 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
     res.json(details);
   });
 
+  const serveAgoraManuscript = async (
+    req: Request,
+    res: Response,
+    agoraBookId: string,
+    userId: string,
+    notMemberAs404 = false,
+  ): Promise<void> => {
+    const lang = pickAgoraLang(req.header('accept-language'));
+    const resolved = await resolveAgoraMembership(db, config, resolveAccess, agoraBookId, userId, lang);
+    if (!resolved.ok) {
+      if (notMemberAs404) {
+        res.status(404).json({ error: 'manuscript not found' });
+        return;
+      }
+      res.status(resolved.status).json({
+        code: resolved.code,
+        error: resolved.reason,
+        ...(resolved.removal ? { removal: resolved.removal } : {}),
+      });
+      return;
+    }
+    if (!roleHasRight(resolved.membership.role, 'read')) {
+      res.status(403).json({ error: agoraT('agora.error.notMember', undefined, lang) });
+      return;
+    }
+    const msRes = await db.query<{
+      id: string;
+      title: string;
+      doc: unknown;
+      revision: number;
+      created_at: string;
+      updated_at: string;
+    }>(
+      `select id, title, doc, revision, created_at, updated_at
+       from manuscripts
+       where id = $1 and user_id = $2`,
+      [resolved.membership.manuscriptId, resolved.membership.ownerId],
+    );
+    const row = msRes.rows[0];
+    if (!row) {
+      res.status(404).json({ error: 'manuscript not found' });
+      return;
+    }
+    const wantsRefs = req.header('beuk-pictures')?.trim().toLowerCase() === 'ref';
+    const doc = wantsRefs ? row.doc : await hydrateDoc(db, resolved.membership.ownerId, row.doc);
+    res.set('ETag', `"${row.revision}"`);
+    res.json({
+      agoraBookId: resolved.membership.agoraBookId,
+      role: resolved.membership.role,
+      manuscript: {
+        id: row.id,
+        title: row.title,
+        revision: row.revision,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+        doc,
+      },
+    });
+  };
+
+  /** GET /api/agora/books/:bookId/manuscript — Dedicated Agora book-read route for active circle members. */
+  router.get('/books/:bookId/manuscript', async (req: Request, res: Response) => {
+    const user = await requireUser(req, res);
+    if (!user) return;
+    await serveAgoraManuscript(req, res, req.params.bookId!, user.id, false);
+  });
+
+  /** GET /api/agora/manuscripts/:manuscriptId — Dedicated Agora read lookup by manuscriptId (404 for non-members). */
+  router.get('/manuscripts/:manuscriptId', async (req: Request, res: Response) => {
+    const user = await requireUser(req, res);
+    if (!user) return;
+    const bookRes = await db.query<{ id: string }>(
+      `select id from agora_books where manuscript_id = $1`,
+      [req.params.manuscriptId!],
+    );
+    const bookId = bookRes.rows[0]?.id;
+    if (!bookId) {
+      res.status(404).json({ error: 'manuscript not found' });
+      return;
+    }
+    await serveAgoraManuscript(req, res, bookId, user.id, true);
+  });
+
   /** POST /api/agora/books/:bookId/invites — Owner sends an email invite (returns token once). */
   router.post('/books/:bookId/invites', async (req: Request, res: Response) => {
     const user = await requireUser(req, res);
@@ -826,6 +918,10 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
       return;
     }
 
+    // Bump membership generation and drop any cached or in-flight per-book auth
+    // so neither subsequent chapters nor a settling in-flight check can reuse the old role.
+    hub.invalidateMemberAuth(bookId, targetUserId);
+
     // Re-evaluate live connection readOnly status immediately.
     const targetPlan = evaluateAgoraPlan(await resolveAccess(targetUserId), lang);
     for (const c of hub.connections.values()) {
@@ -841,14 +937,18 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
         ctx.readOnly = !canWrite;
         const nextReason: AgoraReadOnlyReason = !targetPlan.paid
           ? 'plan_lapsed'
-          : nextRole === 'viewer'
-            ? 'viewer'
+          : !roleHasRight(nextRole, 'write')
+            ? nextRole === 'reviewer'
+              ? 'reviewer'
+              : 'viewer'
             : null;
         ctx.readOnlyReason = nextReason;
         ctx.readOnlyMessage = !targetPlan.paid
           ? targetPlan.reason
-          : nextRole === 'viewer'
-            ? agoraT('agora.viewerReadOnly', undefined, lang)
+          : !roleHasRight(nextRole, 'write')
+            ? nextRole === 'reviewer'
+              ? agoraT('agora.reviewerReadOnly', undefined, lang)
+              : agoraT('agora.viewerReadOnly', undefined, lang)
             : null;
         c.sendStatus?.(docName, {
           readOnly: ctx.readOnly,
@@ -1198,6 +1298,131 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
         return;
       }
       res.status(500).json({ error: agoraT('agora.error.pictureStoreFailed', undefined, lang) });
+    }
+  });
+
+  // -------------------------------------------------------------------------
+  // Server-validated Margin Comments & Replies (Ask 7.1 — ALL roles)
+  // -------------------------------------------------------------------------
+  const handleCommentError = (res: Response, err: unknown): void => {
+    if (err instanceof AgoraCommentError) {
+      res.status(err.status).json({ code: err.code, error: err.message });
+      return;
+    }
+    throw err;
+  };
+
+  /** GET /api/agora/books/:bookId/comments — List all margin comments across every chapter. */
+  router.get('/books/:bookId/comments', async (req: Request, res: Response) => {
+    const user = await requireUser(req, res);
+    if (!user) return;
+    const lang = pickAgoraLang(req.header('accept-language'));
+    try {
+      const comments = await listAgoraComments({
+        db,
+        config,
+        hub,
+        resolveAccess,
+        bookId: req.params.bookId!,
+        user,
+        lang,
+      });
+      res.json({ comments });
+    } catch (err) {
+      handleCommentError(res, err);
+    }
+  });
+
+  /** POST /api/agora/books/:bookId/comments — Create a server-validated, server-attributed margin comment. */
+  router.post('/books/:bookId/comments', async (req: Request, res: Response) => {
+    const user = await requireUser(req, res);
+    if (!user) return;
+    const lang = pickAgoraLang(req.header('accept-language'));
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    try {
+      const result = await createAgoraComment(
+        { db, config, hub, resolveAccess, bookId: req.params.bookId!, user, lang },
+        {
+          sectionKey: body.sectionKey,
+          sectionId: body.sectionId,
+          body: body.body,
+          category: body.category,
+          anchor: body.anchor,
+          mentions: body.mentions,
+        },
+      );
+      res.status(201).json(result);
+    } catch (err) {
+      handleCommentError(res, err);
+    }
+  });
+
+  /** POST /api/agora/books/:bookId/comments/:commentId/replies — Add a server-attributed reply. */
+  router.post('/books/:bookId/comments/:commentId/replies', async (req: Request, res: Response) => {
+    const user = await requireUser(req, res);
+    if (!user) return;
+    const lang = pickAgoraLang(req.header('accept-language'));
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    try {
+      const result = await replyAgoraComment(
+        { db, config, hub, resolveAccess, bookId: req.params.bookId!, user, lang },
+        req.params.commentId!,
+        {
+          body: body.body,
+          mentions: body.mentions,
+          sectionKey: body.sectionKey,
+        },
+      );
+      res.status(201).json(result);
+    } catch (err) {
+      handleCommentError(res, err);
+    }
+  });
+
+  /** PATCH /api/agora/books/:bookId/comments/:commentId — Edit body/category or resolve/unresolve. */
+  router.patch('/books/:bookId/comments/:commentId', async (req: Request, res: Response) => {
+    const user = await requireUser(req, res);
+    if (!user) return;
+    const lang = pickAgoraLang(req.header('accept-language'));
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    try {
+      const result = await updateAgoraComment(
+        { db, config, hub, resolveAccess, bookId: req.params.bookId!, user, lang },
+        req.params.commentId!,
+        {
+          body: body.body,
+          category: body.category,
+          resolved: body.resolved,
+          mentions: body.mentions,
+          sectionKey: body.sectionKey,
+        },
+      );
+      res.json(result);
+    } catch (err) {
+      handleCommentError(res, err);
+    }
+  });
+
+  /** DELETE /api/agora/books/:bookId/comments/:commentId — Delete a comment (author or owner only). */
+  router.delete('/books/:bookId/comments/:commentId', async (req: Request, res: Response) => {
+    const user = await requireUser(req, res);
+    if (!user) return;
+    const lang = pickAgoraLang(req.header('accept-language'));
+    const sectionKey =
+      typeof req.query.sectionKey === 'string'
+        ? req.query.sectionKey
+        : typeof (req.body as { sectionKey?: unknown } | undefined)?.sectionKey === 'string'
+          ? ((req.body as { sectionKey: string }).sectionKey)
+          : undefined;
+    try {
+      const result = await deleteAgoraComment(
+        { db, config, hub, resolveAccess, bookId: req.params.bookId!, user, lang },
+        req.params.commentId!,
+        sectionKey,
+      );
+      res.json(result);
+    } catch (err) {
+      handleCommentError(res, err);
     }
   });
 

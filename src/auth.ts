@@ -66,9 +66,14 @@ export function clearSessionCookie(res: Response, secure: boolean): void {
   res.clearCookie(SESSION_COOKIE, { httpOnly: true, sameSite: 'lax', path: '/', secure });
 }
 
-export async function destroySession(db: Db, req: Request): Promise<void> {
+export async function destroySession(db: Db, req: Request): Promise<string | null> {
   const token = readCookie(req, SESSION_COOKIE);
-  if (token) await db.query('delete from sessions where token_hash = $1', [tokenHash(token)]);
+  if (!token) return null;
+  const deleted = await db.query<{ user_id: string }>(
+    'delete from sessions where token_hash = $1 returning user_id',
+    [tokenHash(token)],
+  );
+  return deleted.rows[0]?.user_id ?? null;
 }
 
 /** Delete sessions past their expiry. requireAuth already refuses

@@ -302,6 +302,8 @@ export function HistoryDialog({ open, onClose }: { open: boolean; onClose: () =>
     setAgoraBusy(true);
     try {
       await restoreAgoraSnapshot(agoraBook.agoraBookId, snapMeta.id);
+      const refreshed = await listAgoraSnapshots(agoraBook.agoraBookId).catch(() => null);
+      if (refreshed) setAgoraSnaps(refreshed.snapshots);
       setViewId(null);
       setAgoraFull(null);
       onClose();
@@ -328,8 +330,13 @@ export function HistoryDialog({ open, onClose }: { open: boolean; onClose: () =>
                   onClick={() => void openAgoraSnap(s.id)}
                 >
                   <span className="hist-name">
-                    {s.label || s.kind}
-                    {s.kind !== 'manual' ? (
+                    {s.label || (s.kind === 'pre_restore' ? t('agora.checkpointPreRestore') : s.kind)}
+                    {s.kind === 'pre_restore' ? (
+                      <>
+                        {' '}
+                        <span className="hist-auto">{t('agora.checkpointPreRestore')}</span>
+                      </>
+                    ) : s.kind !== 'manual' ? (
                       <>
                         {' '}
                         <span className="hist-auto">{t('history.autoTag')}</span>

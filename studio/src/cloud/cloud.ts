@@ -706,7 +706,17 @@ function untilWholeDesk(): Promise<void> {
 /** 1.0's cloud transport (its apiFetchReal `fetch`): the page's fetch, at call time. R42: every request goes at once and
  *  every answer comes back at once; what waits for a chapter on its way is 1.0's compare (raiseWhenWhole). */
 async function shelfFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-  const res = await globalThis.fetch(input, init);
+  let res = await globalThis.fetch(input, init);
+  // Agora: /api/manuscripts/:id is strictly owner-only; when opening a shared circle book,
+  // Studio reads through the dedicated Agora book-read route instead.
+  const method = (init?.method ?? 'GET').toUpperCase();
+  if (res.status === 404 && method === 'GET' && typeof input === 'string') {
+    const m = /^\/api\/manuscripts\/([0-9a-f-]{36})(?:[?#].*)?$/i.exec(input);
+    if (m) {
+      const agoraRes = await globalThis.fetch(`/api/agora/manuscripts/${m[1]}`, init);
+      if (agoraRes.ok) res = agoraRes;
+    }
+  }
   // R46: a 428's shelf copy is known by its object when 1.0 raises it (nothing is held: the answer goes on at once)
   if (res.status === 428) {
     const json = res.json.bind(res);

@@ -9,7 +9,11 @@
  */
 
 export {
+  AGORA_COMMENT_MAX_BODY_CHARS,
+  AGORA_COMMENT_MAX_MENTIONS,
+  AGORA_COMMENT_MAX_QUOTE_CHARS,
   AGORA_MAX_WS_PAYLOAD_BYTES,
+  AGORA_REPLY_MAX_BODY_CHARS,
   agoraFrameByteLength,
 } from '@book/agoraWire.js';
 
@@ -18,6 +22,10 @@ export type {
   AgoraBookDetails,
   AgoraBookSummary,
   AgoraCloseCircleResponse,
+  AgoraComment,
+  AgoraCommentAnchor,
+  AgoraCommentCategory,
+  AgoraCommentReply,
   AgoraInviteCreated,
   AgoraInviteSummary,
   AgoraMember,
@@ -32,6 +40,8 @@ export type {
   AgoraStatusResponse,
   AgoraWireMessage,
 } from '@book/agoraWire.js';
+
+export type InvitableAgoraRole = 'co_author' | 'reviewer' | 'viewer';
 
 export type AgoraSyncState =
   | 'idle'

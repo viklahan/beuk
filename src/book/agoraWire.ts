@@ -20,9 +20,50 @@ export type AgoraRemovalReason =
   | 'book_deleted'
   | 'owner_deleted';
 
-export type AgoraReadOnlyReason = 'viewer' | 'plan_lapsed' | null;
+export type AgoraReadOnlyReason = 'viewer' | 'reviewer' | 'plan_lapsed' | null;
 
 export type AgoraSnapshotKind = 'auto' | 'manual' | 'chapterop' | 'pre_restore';
+
+export type AgoraCommentCategory = 'general' | 'craft' | 'continuity' | 'research' | 'cut';
+
+export const AGORA_COMMENT_MAX_BODY_CHARS = 4000;
+export const AGORA_REPLY_MAX_BODY_CHARS = 2000;
+export const AGORA_COMMENT_MAX_MENTIONS = 10;
+export const AGORA_COMMENT_MAX_QUOTE_CHARS = 500;
+
+export interface AgoraCommentAnchor {
+  quote: string;
+  before: string;
+  after: string;
+  offset: number;
+}
+
+export interface AgoraCommentReply {
+  id: string;
+  body: string;
+  createdAt: string;
+  authorId?: string;
+  authorName?: string;
+  mentions?: string[];
+}
+
+export interface AgoraComment {
+  id: string;
+  sectionKey?: string;
+  sectionId?: string;
+  sectionTitle?: string;
+  category: AgoraCommentCategory;
+  anchor: AgoraCommentAnchor;
+  body: string;
+  replies: AgoraCommentReply[];
+  resolved: boolean;
+  resolvedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  authorId?: string;
+  authorName?: string;
+  mentions?: string[];
+}
 
 /**
  * Wire payload for an unacknowledged removal / circle-closed / deletion notice.

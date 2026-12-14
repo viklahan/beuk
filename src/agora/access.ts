@@ -279,12 +279,16 @@ export async function resolveAgoraMembership(
   const readOnlyReason: AgoraReadOnlyReason = !plan.paid
     ? 'plan_lapsed'
     : !canRoleWrite
-      ? 'viewer'
+      ? mem.role === 'reviewer'
+        ? 'reviewer'
+        : 'viewer'
       : null;
   const readOnlyMessage = !plan.paid
     ? plan.reason
     : !canRoleWrite
-      ? agoraT('agora.viewerReadOnly', undefined, lang)
+      ? mem.role === 'reviewer'
+        ? agoraT('agora.reviewerReadOnly', undefined, lang)
+        : agoraT('agora.viewerReadOnly', undefined, lang)
       : null;
 
   return {

@@ -220,13 +220,21 @@ export function buildApp({
         afterRegister: signupConfirmationHook({ db, config, mailer: mail, tasks: accountTasks, billing: billingProvider, now }),
         onSignedIn: (user, _req, sessionToken) => security.signedIn(user, sessionToken),
         onRecoveryUsed: (user, left) => security.recoveryUsed(user, left),
+        onSignedOut: (userId) => {
+          agoraHub?.disconnectUser(userId, undefined, 'signed_out');
+        },
       },
       { billing: billingProvider, now: now ?? (() => new Date()) },
       { now, signInLimit },
     ),
   );
   // P0 #5: forgot/reset password, change password, sign out everywhere.
-  app.use('/api/auth', accountRoutes(db, config, mail, accountTasks, accountLimits, signInLimit));
+  app.use(
+    '/api/auth',
+    accountRoutes(db, config, mail, accountTasks, accountLimits, signInLimit, (userId) => {
+      agoraHub?.disconnectUser(userId, undefined, 'signed_out');
+    }),
+  );
   app.use('/api/manuscripts', manuscriptRoutes(db, config, accountTasks, agoraHub ? { hub: agoraHub, mailer: mail } : undefined));
   // Agora Part 1 (src/agora/WIRING.md section 5): the HTTP API and the invite landing page, mounted only while
   // AGORA_ENABLED is on; with it off /api/agora/* and /agora/* fall through to the ordinary 404s.
@@ -341,7 +349,12 @@ export function buildApp({
   // Two-step sign-in: turning it on and off (signed in; start + enable pause on day 22).
   app.use('/api/account/two-step', twoStepRoutes({ db, now, security }));
   // Where you're signed in: the session list and signing one device out (never paused).
-  app.use('/api/account/sessions', sessionRoutes(db));
+  app.use(
+    '/api/account/sessions',
+    sessionRoutes(db, (userId) => {
+      agoraHub?.disconnectUser(userId, undefined, 'signed_out');
+    }),
+  );
   app.use('/api/account', portal.api);
   // Owner-only invite sender API; requireAdmin makes it a 404 for everyone else.
   app.use('/api/invite', invite.api);

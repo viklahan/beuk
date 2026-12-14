@@ -35,15 +35,17 @@ import {
   onShelfLinkChange,
 } from '../cloud/cloud';
 import { useLocale } from '../i18n/LocaleProvider';
+import { activeEditor } from '../editor/active';
 import { Icon } from '../shell/Icon';
 import { AgoraBadge } from './AgoraBadge';
 import { CircleDrawer } from './CircleDrawer';
+import { FeedbackPanel, useBookFeedback } from './FeedbackPanel';
 import { RemovalNoticeModal } from './RemovalNoticeModal';
 import { StartCircleDialog } from './StartCircleDialog';
 import { SyncLine } from './SyncLine';
 import { AgoraApiError, getAgoraBook, getAgoraStatus, listAgoraBooks } from './api';
 import type { SaveShelfResult } from './conversion';
-import { diffPeerPresence } from './presence';
+import { diffPeerPresence, scrollEditorToCaretOffset } from './presence';
 import {
   getAgoraActions,
   getAgoraState,
@@ -51,14 +53,18 @@ import {
   setActiveAgoraBook,
   setAgoraAuthRequired,
   setAgoraDrawerOpen,
+  setAgoraFeedbackOpen,
+  setAgoraFeedbackTab,
   setAgoraPresenceBanner,
   setAgoraStartDialogOpen,
   setAgoraStatus,
   setBlockingRemoval,
+  setFollowingPeerId,
+  stopFollowingPeer,
   useAgoraState,
 } from './state';
 import { AgoraSyncController, readPersistedUnsyncedCount } from './transport';
-import type { AgoraPeerPresence } from './types';
+import { peerColorIndex, type AgoraPeerPresence } from './types';
 import { AgoraWordmark } from './wordmark';
 
 let activeController: AgoraSyncController | null = null;
@@ -81,11 +87,16 @@ export function AgoraModeStrip() {
   const { t } = useLocale();
   const ag = useAgoraState();
   const bk = useBook();
+  const allFeedback = useBookFeedback(bk.spine, t('misc.untitledBook'));
   if (!ag.activeBook) return null;
 
   const memberCount = Math.max(ag.activeBook.members.length, ag.peers.length + 1);
   const title = ag.activeBook.title || bk.title || t('misc.untitledBook');
   const isOwner = ag.activeBook.role === 'owner';
+  const openComments = allFeedback.filter((e) => !e.comment.resolved).length;
+  const followedPeer = ag.followingPeerId
+    ? ag.peers.find((p) => p.userId === ag.followingPeerId) ?? null
+    : null;
 
   return (
     <div className="agora-mode-strip" id="agoraModeStrip" role="region" aria-label={t('agora.modeIndicator')}>
@@ -101,9 +112,57 @@ export function AgoraModeStrip() {
         <span className="agora-mode-count">
           · {t('agora.badgeCount', { n: memberCount })}
         </span>
+        {ag.peers.length > 0 && (
+          <div className="agora-strip-peers" id="agoraStripPeers" aria-label={t('agora.circleDrawerTitle')}>
+            {ag.peers.slice(0, 5).map((peer) => {
+              const isFollowed = ag.followingPeerId === peer.userId;
+              return (
+                <button
+                  key={peer.userId}
+                  type="button"
+                  className={'agora-strip-peer' + (isFollowed ? ' is-following' : '')}
+                  data-agora-color={peerColorIndex(peer.userId)}
+                  data-peer-id={peer.userId}
+                  title={t('agora.jumpToWriter', { name: peer.name })}
+                  onClick={() => getAgoraActions()?.jumpToPeer(peer)}
+                >
+                  <span className="agora-strip-peer-dot" aria-hidden="true" />
+                  <span className="agora-strip-peer-name">{peer.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
       <div className="agora-mode-strip-right">
+        {followedPeer && (
+          <span className="agora-follow-bar" id="agoraFollowBar" role="status" aria-live="polite">
+            <span>{t('agora.followingWriter', { name: followedPeer.name })}</span>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              className="agora-follow-stop"
+              id="btnAgoraStopFollow"
+              onClick={() => stopFollowingPeer()}
+            >
+              {t('agora.stopFollowing')}
+            </button>
+          </span>
+        )}
         <SyncLine sync={ag.sync} />
+        <button
+          type="button"
+          className={'agora-strip-btn' + (ag.feedbackOpen ? ' is-active' : '')}
+          id="btnAgoraFeedback"
+          aria-pressed={ag.feedbackOpen}
+          onClick={() => setAgoraFeedbackOpen(!ag.feedbackOpen)}
+        >
+          <Icon name="MessagesSquare" />
+          <span>
+            {t('agora.feedbackTitle')}
+            {openComments > 0 ? ` · ${openComments}` : ''}
+          </span>
+        </button>
         <button
           type="button"
           className="agora-strip-btn"
@@ -139,6 +198,12 @@ export function AgoraHost() {
   );
   const [drawerInitialPrompt, setDrawerInitialPrompt] = useState<'close' | 'leave' | null>(null);
   const savedTitleRef = useRef<string | null>(null);
+  const programmaticScrollUntilRef = useRef(0);
+  const lastFollowTargetRef = useRef<{
+    userId: string;
+    chapterKey: string | null;
+    caretOffset: number | null;
+  } | null>(null);
 
   const syncLinkedId = useCallback(() => {
     setLinkedManuscriptId(currentLinkedManuscriptId());
@@ -148,6 +213,53 @@ export function AgoraHost() {
     setDrawerInitialPrompt(initialPrompt);
     setAgoraDrawerOpen(true);
   }, []);
+
+  const openFeedback = useCallback((tab?: 'chapter' | 'book') => {
+    if (tab) setAgoraFeedbackTab(tab);
+    setAgoraFeedbackOpen(true);
+  }, []);
+
+  const jumpToPeer = useCallback(
+    (peer: AgoraPeerPresence) => {
+      if (!bk.spine) return;
+      programmaticScrollUntilRef.current = Date.now() + 500;
+      const keys = sectionKeys(bk.spine);
+      const targetIdx = peer.chapterKey ? keys.indexOf(peer.chapterKey) : -1;
+      const switched = targetIdx >= 0 && targetIdx !== bk.active;
+      if (switched) {
+        bk.select(targetIdx);
+      }
+      const doScroll = () => {
+        scrollEditorToCaretOffset(activeEditor()?.editor ?? null, peer.caretOffset);
+      };
+      if (!switched) {
+        doScroll();
+      } else {
+        requestAnimationFrame(() => {
+          setTimeout(doScroll, 100);
+        });
+      }
+    },
+    [bk],
+  );
+
+  const toggleFollowPeer = useCallback(
+    (peer: AgoraPeerPresence) => {
+      if (getAgoraState().followingPeerId === peer.userId) {
+        stopFollowingPeer();
+        lastFollowTargetRef.current = null;
+        return;
+      }
+      setFollowingPeerId(peer.userId);
+      lastFollowTargetRef.current = {
+        userId: peer.userId,
+        chapterKey: peer.chapterKey,
+        caretOffset: peer.caretOffset,
+      };
+      jumpToPeer(peer);
+    },
+    [jumpToPeer],
+  );
 
   const refreshStatus = useCallback(async () => {
     syncLinkedId();
@@ -334,11 +446,70 @@ export function AgoraHost() {
       saveShelfFirst: () => saveShelfFirstRef.current(),
       refreshStatus,
       openDrawer,
+      openFeedback,
+      jumpToPeer,
+      toggleFollowPeer,
     });
     return () => {
       registerAgoraActions(null);
     };
-  }, [refreshStatus, openDrawer]);
+  }, [refreshStatus, openDrawer, openFeedback, jumpToPeer, toggleFollowPeer]);
+
+  // Follow mode: gently track followed peer's chapter + caret without broadcasting or locking.
+  useEffect(() => {
+    if (!ag.followingPeerId) {
+      lastFollowTargetRef.current = null;
+      return;
+    }
+    const followed = ag.peers.find((p) => p.userId === ag.followingPeerId);
+    if (!followed) {
+      stopFollowingPeer();
+      lastFollowTargetRef.current = null;
+      return;
+    }
+    const prev = lastFollowTargetRef.current;
+    if (
+      !prev ||
+      prev.userId !== followed.userId ||
+      prev.chapterKey !== followed.chapterKey ||
+      prev.caretOffset !== followed.caretOffset
+    ) {
+      lastFollowTargetRef.current = {
+        userId: followed.userId,
+        chapterKey: followed.chapterKey,
+        caretOffset: followed.caretOffset,
+      };
+      jumpToPeer(followed);
+    }
+  }, [ag.followingPeerId, ag.peers, jumpToPeer]);
+
+  // Follow mode auto-cancels immediately if the local user scrolls or begins typing/clicking in the manuscript.
+  useEffect(() => {
+    if (!ag.followingPeerId) return;
+    const cancelIfManual = () => {
+      if (Date.now() <= programmaticScrollUntilRef.current) return;
+      stopFollowingPeer();
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
+      cancelIfManual();
+    };
+    const onPointerDown = (e: Event) => {
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('#agoraModeStrip, #modalAgoraCircle, #agoraFeedbackPanel')) return;
+      cancelIfManual();
+    };
+    window.addEventListener('wheel', cancelIfManual, { passive: true });
+    window.addEventListener('touchmove', cancelIfManual, { passive: true });
+    window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('pointerdown', onPointerDown, true);
+    return () => {
+      window.removeEventListener('wheel', cancelIfManual);
+      window.removeEventListener('touchmove', cancelIfManual);
+      window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('pointerdown', onPointerDown, true);
+    };
+  }, [ag.followingPeerId]);
 
   const currentUserId =
     cloudFacts.user && typeof (cloudFacts.user as { id?: unknown }).id === 'string'
@@ -548,6 +719,8 @@ export function AgoraHost() {
         onSaveShelfFirst={saveShelfFirst}
         onStarted={() => void refreshStatus()}
       />
+
+      <FeedbackPanel currentUserId={currentUserId} />
 
       <RemovalNoticeModal
         notice={ag.blockingRemoval?.notice ?? null}

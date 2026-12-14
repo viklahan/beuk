@@ -29,6 +29,9 @@ export type CommentReply = {
   id: string;
   body: string;
   createdAt: string;
+  authorId?: string;
+  authorName?: string;
+  mentions?: string[];
 };
 
 export type AuthorComment = {
@@ -41,6 +44,9 @@ export type AuthorComment = {
   resolvedAt?: string;
   createdAt: string;
   updatedAt: string;
+  authorId?: string;
+  authorName?: string;
+  mentions?: string[];
 };
 
 export type SuggestionKind = 'insert' | 'delete' | 'replace';
@@ -238,15 +244,32 @@ function isRec(v: unknown): v is Record<string, unknown> {
 
 function normAnchor(raw: unknown): AnchorRange {
   if (!isRec(raw)) return { start: 0, end: 0, quote: '', prefix: '', suffix: '' };
-  const start = typeof raw.start === 'number' && Number.isFinite(raw.start) ? Math.max(0, Math.floor(raw.start)) : 0;
-  const end = typeof raw.end === 'number' && Number.isFinite(raw.end) ? Math.max(start, Math.floor(raw.end)) : start;
+  const quote = typeof raw.quote === 'string' ? raw.quote : '';
+  const rawStart =
+    typeof raw.start === 'number' && Number.isFinite(raw.start)
+      ? raw.start
+      : typeof raw.offset === 'number' && Number.isFinite(raw.offset)
+        ? raw.offset
+        : 0;
+  const start = Math.max(0, Math.floor(rawStart));
+  const rawEnd =
+    typeof raw.end === 'number' && Number.isFinite(raw.end)
+      ? raw.end
+      : start + quote.length;
+  const end = Math.max(start, Math.floor(rawEnd));
   return {
     start,
     end,
-    quote: typeof raw.quote === 'string' ? raw.quote : '',
-    prefix: typeof raw.prefix === 'string' ? raw.prefix : '',
-    suffix: typeof raw.suffix === 'string' ? raw.suffix : '',
+    quote,
+    prefix: typeof raw.prefix === 'string' ? raw.prefix : typeof raw.before === 'string' ? raw.before : '',
+    suffix: typeof raw.suffix === 'string' ? raw.suffix : typeof raw.after === 'string' ? raw.after : '',
   };
+}
+
+function normMentions(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const ids = raw.filter((v): v is string => typeof v === 'string' && v.trim().length > 0);
+  return ids.length > 0 ? ids : undefined;
 }
 
 export function normalizeComments(raw: unknown): AuthorComment[] {
@@ -260,13 +283,20 @@ export function normalizeComments(raw: unknown): AuthorComment[] {
     const replies: CommentReply[] = Array.isArray(item.replies)
       ? item.replies
           .filter((r): r is Record<string, unknown> => isRec(r) && typeof r.id === 'string' && typeof r.body === 'string')
-          .map((r) => ({
-            id: r.id as string,
-            body: r.body as string,
-            createdAt: typeof r.createdAt === 'string' ? r.createdAt : '',
-          }))
+          .map((r) => {
+            const repMentions = normMentions(r.mentions);
+            return {
+              id: r.id as string,
+              body: r.body as string,
+              createdAt: typeof r.createdAt === 'string' ? r.createdAt : '',
+              ...(typeof r.authorId === 'string' && r.authorId ? { authorId: r.authorId } : {}),
+              ...(typeof r.authorName === 'string' && r.authorName ? { authorName: r.authorName } : {}),
+              ...(repMentions ? { mentions: repMentions } : {}),
+            };
+          })
       : [];
     const createdAt = typeof item.createdAt === 'string' ? item.createdAt : '';
+    const mentions = normMentions(item.mentions);
     out.push({
       id: item.id,
       category: cat,
@@ -277,6 +307,9 @@ export function normalizeComments(raw: unknown): AuthorComment[] {
       resolvedAt: typeof item.resolvedAt === 'string' ? item.resolvedAt : undefined,
       createdAt,
       updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : createdAt,
+      ...(typeof item.authorId === 'string' && item.authorId ? { authorId: item.authorId } : {}),
+      ...(typeof item.authorName === 'string' && item.authorName ? { authorName: item.authorName } : {}),
+      ...(mentions ? { mentions } : {}),
     });
   }
   return out;

@@ -15,12 +15,23 @@ import {
   type AgoraSnapshotKind,
 } from './wireTypes.js';
 
-export { AGORA_MAX_WS_PAYLOAD_BYTES, agoraFrameByteLength } from './wireTypes.js';
+export {
+  AGORA_COMMENT_MAX_BODY_CHARS,
+  AGORA_COMMENT_MAX_MENTIONS,
+  AGORA_COMMENT_MAX_QUOTE_CHARS,
+  AGORA_MAX_WS_PAYLOAD_BYTES,
+  AGORA_REPLY_MAX_BODY_CHARS,
+  agoraFrameByteLength,
+} from './wireTypes.js';
 export type {
   AgoraAccessState,
   AgoraBookDetails,
   AgoraBookSummary,
   AgoraCloseCircleResponse,
+  AgoraComment,
+  AgoraCommentAnchor,
+  AgoraCommentCategory,
+  AgoraCommentReply,
   AgoraInviteCreated,
   AgoraInviteSummary,
   AgoraMember,
@@ -40,13 +51,13 @@ export type {
 export type RemovalReason = AgoraRemovalReason;
 export type RemovalNotice = AgoraRemovalNotice;
 
-/** Roles active in Part 1. The database column accepts 'editor' and 'reviewer'
- *  for Parts 2 and 3, while Part 1 endpoints only assign these three. */
-export type Part1AgoraRole = 'owner' | 'co_author' | 'viewer';
-export type InvitableAgoraRole = 'co_author' | 'viewer';
+/** Roles active in Agora (owner, co_author, reviewer, viewer). The database
+ *  column also accepts 'editor' for future inline suggestions. */
+export type Part1AgoraRole = 'owner' | 'co_author' | 'reviewer' | 'viewer';
+export type InvitableAgoraRole = 'co_author' | 'reviewer' | 'viewer';
 
-export const PART1_ROLES: readonly Part1AgoraRole[] = ['owner', 'co_author', 'viewer'] as const;
-export const INVITABLE_ROLES: readonly InvitableAgoraRole[] = ['co_author', 'viewer'] as const;
+export const PART1_ROLES: readonly Part1AgoraRole[] = ['owner', 'co_author', 'reviewer', 'viewer'] as const;
+export const INVITABLE_ROLES: readonly InvitableAgoraRole[] = ['co_author', 'reviewer', 'viewer'] as const;
 export const ALL_SCHEMA_ROLES: readonly AgoraRole[] = ['owner', 'co_author', 'viewer', 'editor', 'reviewer'] as const;
 
 export interface AgoraConfig {
@@ -124,6 +135,7 @@ export function loadAgoraConfig(
 export type AgoraRight =
   | 'read'
   | 'write'
+  | 'comment'
   | 'export'
   | 'share'
   | 'invite'
@@ -133,11 +145,12 @@ export type AgoraRight =
   | 'leave'
   | 'snapshot';
 
-/** Part 1 Roles table (2026-11-25-agora-design.md, "Roles"). */
+/** Agora Roles table: reviewers can read and comment (never edit prose). */
 export const ROLE_RIGHTS: Readonly<Record<AgoraRole, ReadonlySet<AgoraRight>>> = {
   owner: new Set<AgoraRight>([
     'read',
     'write',
+    'comment',
     'export',
     'share',
     'invite',
@@ -146,11 +159,11 @@ export const ROLE_RIGHTS: Readonly<Record<AgoraRole, ReadonlySet<AgoraRight>>> =
     'delete_book',
     'snapshot',
   ]),
-  co_author: new Set<AgoraRight>(['read', 'write', 'export', 'share', 'leave', 'snapshot']),
+  co_author: new Set<AgoraRight>(['read', 'write', 'comment', 'export', 'share', 'leave', 'snapshot']),
+  reviewer: new Set<AgoraRight>(['read', 'comment', 'leave']),
   viewer: new Set<AgoraRight>(['read', 'leave']),
-  // Reserved for Parts 2 and 3; behave read-only in Part 1.
-  editor: new Set<AgoraRight>(['read', 'leave']),
-  reviewer: new Set<AgoraRight>(['read', 'leave']),
+  // Reserved for future inline suggestions; read-only on prose for now.
+  editor: new Set<AgoraRight>(['read', 'comment', 'leave']),
 };
 
 export interface AgoraBookRow {

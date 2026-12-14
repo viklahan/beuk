@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { getAgoraActions, getAgoraState } from '../agora/state';
 import type { AnchorRange } from './model';
 import { setSuggestModeProbe } from './gate';
 
@@ -143,6 +144,10 @@ export function focusEditorialItem(id: string | null): void {
 }
 
 export function openCommentComposer(anchor: AnchorRange): void {
+  if (getAgoraState().activeBook) {
+    getAgoraActions()?.openFeedback('chapter');
+    return;
+  }
   emit({ composer: anchor });
 }
 

@@ -32,7 +32,7 @@ import {
   updateAgoraMemberRole,
 } from './api';
 import { wipeAgoraLocalDatabases, wipeRemovedAgoraBookFromDevice } from './conversion';
-import { setActiveAgoraBook } from './state';
+import { getAgoraActions, setActiveAgoraBook, useAgoraState } from './state';
 import {
   peerColorIndex,
   type AgoraBookDetails,
@@ -40,6 +40,7 @@ import {
   type AgoraMember,
   type AgoraPeerPresence,
   type AgoraRole,
+  type InvitableAgoraRole,
 } from './types';
 
 export interface CircleDrawerProps {
@@ -57,10 +58,17 @@ export interface CircleDrawerProps {
 
 function roleLabelKey(
   role: AgoraRole,
-): 'agora.role.owner' | 'agora.role.co_author' | 'agora.role.viewer' {
+): 'agora.role.owner' | 'agora.role.co_author' | 'agora.role.reviewer' | 'agora.role.viewer' {
   if (role === 'owner') return 'agora.role.owner';
+  if (role === 'reviewer') return 'agora.role.reviewer';
   if (role === 'viewer') return 'agora.role.viewer';
   return 'agora.role.co_author';
+}
+
+function normalizeInvitableRole(val: string): InvitableAgoraRole {
+  if (val === 'reviewer') return 'reviewer';
+  if (val === 'viewer') return 'viewer';
+  return 'co_author';
 }
 
 function initialOf(name: string, email: string): string {
@@ -82,9 +90,10 @@ export function CircleDrawer({
 }: CircleDrawerProps) {
   const { t } = useLocale();
   const toast = useToast();
+  const ag = useAgoraState();
 
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState<'co_author' | 'viewer'>('co_author');
+  const [role, setRole] = useState<InvitableAgoraRole>('co_author');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdInvite, setCreatedInvite] = useState<AgoraInviteCreated | null>(null);
@@ -167,7 +176,7 @@ export function CircleDrawer({
     }
   };
 
-  const handleRoleChange = async (memberUserId: string, nextRole: 'co_author' | 'viewer') => {
+  const handleRoleChange = async (memberUserId: string, nextRole: InvitableAgoraRole) => {
     if (busy) return;
     setError(null);
     setBusy(true);
@@ -266,11 +275,21 @@ export function CircleDrawer({
 
       {book.readOnly && (
         <div className="agora-readonly-banner" role="status" id="agoraReadOnlyBanner">
-          <Icon name={book.readOnlyReason === 'plan_lapsed' ? 'Lock' : 'Eye'} />
+          <Icon
+            name={
+              book.readOnlyReason === 'plan_lapsed'
+                ? 'Lock'
+                : book.readOnlyReason === 'reviewer'
+                  ? 'MessagesSquare'
+                  : 'Eye'
+            }
+          />
           <span>
             {book.readOnlyReason === 'plan_lapsed'
               ? t('agora.lapsedReadOnly')
-              : t('agora.viewerReadOnly')}
+              : book.readOnlyReason === 'reviewer'
+                ? t('agora.reviewerReadOnly')
+                : t('agora.viewerReadOnly')}
           </span>
         </div>
       )}
@@ -321,21 +340,55 @@ export function CircleDrawer({
                   </div>
                 </div>
                 <div className="agora-member-controls">
+                  {livePeer && !isSelf && (
+                    <div className="agora-peer-actions">
+                      <button
+                        type="button"
+                        className="tb-btn agora-peer-act-btn"
+                        data-peer-jump={member.userId}
+                        title={t('agora.jumpToWriter', { name: memberDisplay })}
+                        onClick={() => {
+                          onClose();
+                          getAgoraActions()?.jumpToPeer(livePeer);
+                        }}
+                      >
+                        {t('agora.jumpShort')}
+                      </button>
+                      <button
+                        type="button"
+                        className={
+                          'tb-btn agora-peer-act-btn' +
+                          (ag.followingPeerId === member.userId ? ' is-active' : '')
+                        }
+                        data-peer-follow={member.userId}
+                        aria-pressed={ag.followingPeerId === member.userId}
+                        onClick={() => {
+                          getAgoraActions()?.toggleFollowPeer(livePeer);
+                          if (ag.followingPeerId !== member.userId) onClose();
+                        }}
+                      >
+                        {ag.followingPeerId === member.userId
+                          ? t('agora.stopFollowing')
+                          : t('agora.followWriter')}
+                      </button>
+                    </div>
+                  )}
                   {isOwner && member.role !== 'owner' && !book.readOnly ? (
                     <>
                       <select
                         className="agora-role-select"
                         aria-label={t('agora.inviteRoleLabel')}
-                        value={member.role === 'viewer' ? 'viewer' : 'co_author'}
+                        value={normalizeInvitableRole(member.role)}
                         disabled={busy}
                         onChange={(e) =>
                           void handleRoleChange(
                             member.userId,
-                            e.target.value === 'viewer' ? 'viewer' : 'co_author',
+                            normalizeInvitableRole(e.target.value),
                           )
                         }
                       >
                         <option value="co_author">{t('agora.role.co_author')}</option>
+                        <option value="reviewer">{t('agora.role.reviewer')}</option>
                         <option value="viewer">{t('agora.role.viewer')}</option>
                       </select>
                       <button
@@ -409,10 +462,11 @@ export function CircleDrawer({
                 id="agoraInviteRole"
                 aria-label={t('agora.inviteRoleLabel')}
                 value={role}
-                onChange={(e) => setRole(e.target.value === 'viewer' ? 'viewer' : 'co_author')}
+                onChange={(e) => setRole(normalizeInvitableRole(e.target.value))}
                 disabled={busy}
               >
                 <option value="co_author">{t('agora.role.co_author')}</option>
+                <option value="reviewer">{t('agora.role.reviewer')}</option>
                 <option value="viewer">{t('agora.role.viewer')}</option>
               </select>
               <button
@@ -476,6 +530,35 @@ export function CircleDrawer({
           )}
         </div>
       )}
+
+      <div className="agora-section">
+        <div className="agora-drawer-tools">
+          <button
+            type="button"
+            className="tb-btn"
+            id="btnAgoraOpenCheckpoints"
+            onClick={() => {
+              onClose();
+              document.getElementById('btnHistory')?.click();
+            }}
+          >
+            <Icon name="History" />
+            <span>{t('agora.checkpointsOpen')}</span>
+          </button>
+          <button
+            type="button"
+            className="tb-btn"
+            id="btnAgoraOpenFeedbackFromDrawer"
+            onClick={() => {
+              onClose();
+              getAgoraActions()?.openFeedback('book');
+            }}
+          >
+            <Icon name="MessagesSquare" />
+            <span>{t('agora.feedbackTitle')}</span>
+          </button>
+        </div>
+      </div>
 
       {isOwner ? (
         <div className="agora-section">

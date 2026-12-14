@@ -24,6 +24,9 @@ export interface AgoraHostActions {
   saveShelfFirst: () => Promise<SaveShelfResult>;
   refreshStatus: () => Promise<void>;
   openDrawer: (initialPrompt?: 'close' | 'leave' | null) => void;
+  openFeedback: (tab?: 'chapter' | 'book') => void;
+  jumpToPeer: (peer: AgoraPeerPresence) => void;
+  toggleFollowPeer: (peer: AgoraPeerPresence) => void;
 }
 
 let hostActions: AgoraHostActions | null = null;
@@ -60,6 +63,11 @@ export interface AgoraRuntimeState {
   /** Drawer / dialog visibility. */
   drawerOpen: boolean;
   startDialogOpen: boolean;
+  /** Dedicated Studio Feedback panel state (Ask 7.2). */
+  feedbackOpen: boolean;
+  feedbackTab: 'chapter' | 'book';
+  /** Local-only peer userId currently being followed (Ask 7.3 — never broadcast, never locks). */
+  followingPeerId: string | null;
 }
 
 const INITIAL_SYNC: AgoraSyncSnapshot = {
@@ -84,6 +92,9 @@ let state: AgoraRuntimeState = {
   presenceBanner: null,
   drawerOpen: false,
   startDialogOpen: false,
+  feedbackOpen: false,
+  feedbackTab: 'chapter',
+  followingPeerId: null,
 };
 
 const listeners = new Set<() => void>();
@@ -125,6 +136,9 @@ export function resetAgoraState(): void {
     presenceBanner: null,
     drawerOpen: false,
     startDialogOpen: false,
+    feedbackOpen: false,
+    feedbackTab: 'chapter',
+    followingPeerId: null,
   };
   emit();
 }
@@ -189,6 +203,8 @@ export function setActiveAgoraBook(book: AgoraBookDetails | null): void {
     sync: book ? state.sync : { ...INITIAL_SYNC },
     peers: book ? state.peers : [],
     presenceBanner: book ? state.presenceBanner : null,
+    feedbackOpen: book ? state.feedbackOpen : false,
+    followingPeerId: book ? state.followingPeerId : null,
   };
   emit();
 }
@@ -237,7 +253,13 @@ export function setAgoraSyncState(
 }
 
 export function setAgoraPeers(peers: AgoraPeerPresence[]): void {
-  state = { ...state, peers };
+  const stillHere =
+    state.followingPeerId !== null && peers.some((p) => p.userId === state.followingPeerId);
+  state = {
+    ...state,
+    peers,
+    followingPeerId: stillHere ? state.followingPeerId : null,
+  };
   emit();
 }
 
@@ -276,6 +298,31 @@ export function setAgoraStartDialogOpen(open: boolean): void {
   emit();
 }
 
+export function setAgoraFeedbackOpen(open: boolean, tab?: 'chapter' | 'book'): void {
+  const nextTab = tab ?? state.feedbackTab;
+  if (state.feedbackOpen === open && state.feedbackTab === nextTab) return;
+  state = { ...state, feedbackOpen: open, feedbackTab: nextTab };
+  emit();
+}
+
+export function setAgoraFeedbackTab(tab: 'chapter' | 'book'): void {
+  if (state.feedbackTab === tab) return;
+  state = { ...state, feedbackTab: tab };
+  emit();
+}
+
+export function setFollowingPeerId(userId: string | null): void {
+  if (state.followingPeerId === userId) return;
+  state = { ...state, followingPeerId: userId };
+  emit();
+}
+
+export function stopFollowingPeer(): void {
+  if (state.followingPeerId === null) return;
+  state = { ...state, followingPeerId: null };
+  emit();
+}
+
 /* ---- Guards consumed by existing Studio modules (zero-cost when Agora is off) ---- */
 
 /** True when Agora is enabled and allowed for the current signed-in account. */
@@ -304,7 +351,7 @@ export function isActiveAgoraDeskBook(): boolean {
 
 /**
  * True when the open Agora book MUST be strictly read-only in TipTap:
- * - viewer role, OR
+ * - viewer or reviewer role (reviewers comment via REST, never edit prose), OR
  * - lapsed/trial/paused plan, OR
  * - removed from the circle.
  */
@@ -312,7 +359,18 @@ export function isAgoraEditorReadOnly(): boolean {
   if (state.blockingRemoval) return true;
   if (state.sync.state === 'removed') return true;
   if (!state.activeBook) return false;
-  return state.activeBook.readOnly || state.activeBook.role === 'viewer';
+  return (
+    state.activeBook.readOnly ||
+    state.activeBook.role === 'viewer' ||
+    state.activeBook.role === 'reviewer'
+  );
+}
+
+/** True when the current user can post/reply to margin comments in the active Agora book. */
+export function canAgoraComment(book = state.activeBook): boolean {
+  if (!book || state.blockingRemoval || state.sync.state === 'removed') return false;
+  if (!book.paid) return false;
+  return book.role === 'owner' || book.role === 'co_author' || book.role === 'reviewer';
 }
 
 export function getAgoraUnsyncedCount(): number {

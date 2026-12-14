@@ -358,6 +358,8 @@ export class DebouncedAgoraStore {
   /** The state each waiting timer would store, so flushAll can store it instead of dropping it. */
   private readonly queued = new Map<string, { bookId: string; docName: string; state: Uint8Array }>();
   private readonly pending = new Map<string, Promise<void>>();
+  private readonly mirrorTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private readonly mirrorPending = new Map<string, Promise<void>>();
 
   constructor(
     private readonly db: Db,
@@ -365,9 +367,40 @@ export class DebouncedAgoraStore {
     private readonly getLiveDocs: (bookId: string) => ReadonlyMap<string, Y.Doc>,
   ) {}
 
-  async storeNow(bookId: string, docName: string, state: Uint8Array): Promise<void> {
+  async storeNow(
+    bookId: string,
+    docName: string,
+    state: Uint8Array,
+    opts?: { mirrorImmediately?: boolean },
+  ): Promise<void> {
     await storeAgoraDocState(this.db, bookId, docName, state);
-    await mirrorAgoraToManuscript(this.db, bookId, this.getLiveDocs(bookId));
+    if (opts?.mirrorImmediately === false) {
+      this.scheduleMirror(bookId);
+    } else {
+      await mirrorAgoraToManuscript(this.db, bookId, this.getLiveDocs(bookId));
+    }
+  }
+
+  /** Coalesce manuscript JSON mirror writes per book so multi-chapter reconnect bursts mirror once. */
+  scheduleMirror(bookId: string): void {
+    const prev = this.mirrorTimers.get(bookId);
+    if (prev) clearTimeout(prev);
+    const timer = setTimeout(() => this.runMirror(bookId), Math.max(this.debounceMs, 50));
+    timer.unref?.();
+    this.mirrorTimers.set(bookId, timer);
+  }
+
+  private runMirror(bookId: string): void {
+    this.mirrorTimers.delete(bookId);
+    const job = mirrorAgoraToManuscript(this.db, bookId, this.getLiveDocs(bookId))
+      .then(() => undefined)
+      .catch((err) => {
+        console.error('[agora] coalesced mirror failed', { bookId, err });
+      });
+    this.mirrorPending.set(bookId, job);
+    void job.finally(() => {
+      if (this.mirrorPending.get(bookId) === job) this.mirrorPending.delete(bookId);
+    });
   }
 
   scheduleStore(bookId: string, docName: string, state: Uint8Array): void {
@@ -390,6 +423,11 @@ export class DebouncedAgoraStore {
         this.queued.delete(key);
       }
     }
+    const mTimer = this.mirrorTimers.get(bookId);
+    if (mTimer) {
+      clearTimeout(mTimer);
+      this.mirrorTimers.delete(bookId);
+    }
   }
 
   private runQueued(key: string): void {
@@ -406,12 +444,17 @@ export class DebouncedAgoraStore {
     });
   }
 
-  /** Stores every state still waiting for its timer, then waits for every store in flight. */
+  /** Stores every state still waiting for its timer, then waits for every store & mirror in flight. */
   async flushAll(): Promise<void> {
     for (const [key, timer] of [...this.timers]) {
       clearTimeout(timer);
       this.runQueued(key);
     }
     await Promise.allSettled([...this.pending.values()]);
+    for (const [bookId, timer] of [...this.mirrorTimers]) {
+      clearTimeout(timer);
+      this.runMirror(bookId);
+    }
+    await Promise.allSettled([...this.mirrorPending.values()]);
   }
 }

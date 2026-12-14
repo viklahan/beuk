@@ -168,3 +168,71 @@ export function diffPeerPresence(
   }
   return notices;
 }
+
+/**
+ * Smoothly scrolls the active TipTap editor viewport to a remote writer's caret
+ * offset without mutating document state or locking anything (Ask 7.3).
+ */
+export function scrollEditorToCaretOffset(
+  editor: Editor | null,
+  caretOffset: number | null,
+): boolean {
+  if (!editor || editor.isDestroyed) return false;
+  try {
+    const doc = editor.state.doc;
+    const bookDoc = toBook(doc);
+    const offset = typeof caretOffset === 'number' && caretOffset >= 0 ? caretOffset : 0;
+    const pos = Math.max(1, Math.min(doc.content.size, textOffsetToPos(bookDoc, offset)));
+    const domInfo = editor.view.domAtPos(pos);
+    const target =
+      domInfo.node instanceof Element ? domInfo.node : domInfo.node.parentElement;
+    if (target && typeof target.scrollIntoView === 'function') {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return true;
+    }
+  } catch {
+    /* ignore out-of-range position during transient chapter switch */
+  }
+  return false;
+}
+
+/**
+ * Extracts an active `@query` mention token ending at `cursorPos` inside a
+ * comment/reply textarea, or null when the caret is not inside a mention token.
+ */
+export function extractAtMentionQuery(
+  text: string,
+  cursorPos: number,
+): { start: number; end: number; query: string } | null {
+  const pos = Math.max(0, Math.min(text.length, cursorPos));
+  const before = text.slice(0, pos);
+  const m = /(?:^|[\s([{"'])@([^\s@]{0,40})$/.exec(before);
+  if (!m) return null;
+  const query = m[1] ?? '';
+  const start = pos - query.length - 1;
+  return { start, end: pos, query };
+}
+
+/**
+ * Filters active circle members for `@mention` autocomplete strictly within
+ * the active member list and enforces the maximum mention cap.
+ */
+export function filterMentionMembers<T extends { userId: string; name: string; email: string }>(
+  members: readonly T[],
+  query: string,
+  alreadyMentionedIds: readonly string[],
+  maxMentions = 10,
+): T[] {
+  if (alreadyMentionedIds.length >= maxMentions) return [];
+  const q = query.trim().toLowerCase();
+  const chosen = new Set(alreadyMentionedIds);
+  return members.filter((m) => {
+    if (chosen.has(m.userId)) return false;
+    if (!q) return true;
+    return (
+      m.name.toLowerCase().includes(q) ||
+      m.email.toLowerCase().includes(q)
+    );
+  });
+}
+

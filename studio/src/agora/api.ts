@@ -7,6 +7,10 @@ import type {
   AgoraBookDetails,
   AgoraBookSummary,
   AgoraCloseCircleResponse,
+  AgoraComment,
+  AgoraCommentAnchor,
+  AgoraCommentCategory,
+  AgoraCommentReply,
   AgoraInviteCreated,
   AgoraRemovalNotice,
   AgoraRole,
@@ -247,5 +251,99 @@ export async function uploadAgoraPicture(
       method: 'PUT',
       body: JSON.stringify({ mediaType, data }),
     },
+  );
+}
+
+/** Dedicated Agora book-read endpoint for active circle members. */
+export async function getAgoraBookManuscript(bookId: string): Promise<{
+  agoraBookId: string;
+  role: AgoraRole;
+  manuscript: {
+    id: string;
+    title: string;
+    revision: number;
+    createdAt: string;
+    updatedAt: string;
+    doc: Record<string, unknown>;
+  };
+}> {
+  return request(`/api/agora/books/${encodeURIComponent(bookId)}/manuscript`);
+}
+
+export async function listAgoraComments(
+  bookId: string,
+): Promise<{ comments: AgoraComment[] }> {
+  return request(`/api/agora/books/${encodeURIComponent(bookId)}/comments`);
+}
+
+export async function createAgoraComment(
+  bookId: string,
+  input: {
+    sectionKey?: string;
+    sectionId?: string;
+    body: string;
+    category?: AgoraCommentCategory;
+    anchor?: Partial<AgoraCommentAnchor>;
+    mentions?: string[];
+  },
+): Promise<{ comment: AgoraComment; sectionKey: string; sectionId: string }> {
+  return request(`/api/agora/books/${encodeURIComponent(bookId)}/comments`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function replyAgoraComment(
+  bookId: string,
+  commentId: string,
+  input: {
+    body: string;
+    mentions?: string[];
+    sectionKey?: string;
+  },
+): Promise<{
+  comment: AgoraComment;
+  reply: AgoraCommentReply;
+  sectionKey: string;
+  sectionId: string;
+}> {
+  return request(
+    `/api/agora/books/${encodeURIComponent(bookId)}/comments/${encodeURIComponent(commentId)}/replies`,
+    {
+      method: 'POST',
+      body: JSON.stringify(input),
+    },
+  );
+}
+
+export async function updateAgoraComment(
+  bookId: string,
+  commentId: string,
+  input: {
+    body?: string;
+    category?: AgoraCommentCategory;
+    resolved?: boolean;
+    mentions?: string[];
+    sectionKey?: string;
+  },
+): Promise<{ comment: AgoraComment; sectionKey: string; sectionId: string }> {
+  return request(
+    `/api/agora/books/${encodeURIComponent(bookId)}/comments/${encodeURIComponent(commentId)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    },
+  );
+}
+
+export async function deleteAgoraComment(
+  bookId: string,
+  commentId: string,
+  sectionKey?: string,
+): Promise<{ deleted: true; commentId: string; sectionKey: string }> {
+  const qs = sectionKey ? `?sectionKey=${encodeURIComponent(sectionKey)}` : '';
+  return request(
+    `/api/agora/books/${encodeURIComponent(bookId)}/comments/${encodeURIComponent(commentId)}${qs}`,
+    { method: 'DELETE' },
   );
 }
