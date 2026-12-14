@@ -71,6 +71,8 @@ export interface DraftCard {
   problem: string | null;
   /** The pull request it went into, if it went into one. */
   pr: PrMark | null;
+  /** Whether the draft has its lead picture's 640 copy, for its card on the desk's first screen. */
+  thumb?: boolean;
 }
 
 /** A draft read as the blog would read it once published: parsePost with the dated folder it would get. */
@@ -93,10 +95,11 @@ export function listDrafts(root: string): DraftCard[] {
     const dir = path.join(root, folder);
     if (!SLUG.test(slug) || !statSync(dir).isDirectory() || !existsSync(path.join(dir, 'post.html'))) continue;
     const saved = statSync(path.join(dir, 'post.html')).mtimeMs;
+    const thumb = existsSync(path.join(dir, 'thumb-640.jpg'));
     try {
-      out.push({ slug, dir, saved, post: loadDraft(root, slug), problem: null, pr: readPrMark(dir) });
+      out.push({ slug, dir, saved, post: loadDraft(root, slug), problem: null, pr: readPrMark(dir), thumb });
     } catch (e) {
-      out.push({ slug, dir, saved, post: null, problem: (e as Error).message.replace(/^.*?post\.html: /, ''), pr: readPrMark(dir) });
+      out.push({ slug, dir, saved, post: null, problem: (e as Error).message.replace(/^.*?post\.html: /, ''), pr: readPrMark(dir), thumb });
     }
   }
   return out.sort((a, b) => b.saved - a.saved);

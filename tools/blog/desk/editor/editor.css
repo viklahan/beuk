@@ -2,28 +2,37 @@
    the popovers and the picture dialog. The article itself is styled by blog.css alone: nothing here sets a rule
    under .post but the editor's own marks (a selected block, an empty field, a locked block, a note mark). */
 body.desk-editor{height:100vh;display:flex;flex-direction:column;overflow:hidden}
-.ed-bar{gap:14px}
-.ed-status{font-size:13.5px;color:var(--muted);max-width:52ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the bar keeps its height (50px: 10px padding, a 29px button, the border), so the sheet's geometry does not move:
+   the browser tests that type into Sources from the keyboard fail with the bar 4px taller (2026-12-13) */
+.ed-bar{gap:14px;height:50px;box-sizing:border-box}
+.ed-status{font-size:13px;color:var(--muted);max-width:52ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ed-status.problem{color:var(--bad);white-space:normal;max-width:70ch}
 .ed-status.busy{color:var(--muted)}
-.ed-status.ok{color:var(--accent)}
+.ed-status.ok{color:var(--accent2)}
+/* a dot in the state's colour before the words: saved, saving, or a problem */
+.ed-status::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;vertical-align:1px;background:var(--line-2)}
+.ed-status.ok::before{background:var(--good);box-shadow:0 0 0 3px var(--good-soft)}
+.ed-status.busy::before{background:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+.ed-status.problem::before{background:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}
 .ed-status .ed-btn{margin-left:8px}
-.ed-tools{display:flex;gap:8px}
+.ed-tools{display:flex;gap:8px;align-items:center}
 .ed{flex:1;min-height:0;display:grid;grid-template-columns:240px minmax(0,1fr) 360px}
-.ed-sections,.ed-inspector{overflow-y:auto;background:var(--panel);padding:16px 16px 48px;font-size:13px}
+.ed-sections,.ed-inspector{overflow-y:auto;background:var(--panel);padding:18px 16px 48px;font-size:13px}
 .ed-sections{border-right:1px solid var(--line)}
 .ed-inspector{border-left:1px solid var(--line)}
-.ed-sheet{position:relative;overflow-y:auto;padding:56px 56px 120px}
+/* the sheet sits on the desk's table, so the article's own card (blog.css .post) reads as the page it is */
+.ed-sheet{position:relative;overflow-y:auto;padding:56px 56px 120px;background:var(--desk) var(--dots)}
 .ed-sheet .post{margin:0 auto}
 
 /* buttons, fields */
 /* the studio's tool button (.tool-btn): bordered here, as the desk's buttons stand alone, not in a toolbar */
-.ed-btn{font:600 12.5px/1 var(--ui);padding:7px 11px;border-radius:7px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink-2);cursor:pointer}
+.ed-btn{font:600 12.5px/1 var(--ui);padding:7px 11px;border-radius:7px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink-2);cursor:pointer;transition:background .12s,border-color .12s,color .12s}
 .ed-btn:hover:not(:disabled){background:var(--panel-3);border-color:var(--muted);color:var(--ink)}
 .ed-btn:disabled{opacity:.4;cursor:not-allowed}
 .ed-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .ed-btn.link{border-color:transparent;background:transparent;color:var(--accent);padding-inline:4px}
-.ed-btn.wide{display:block;width:100%;margin-top:12px;padding:9px}
+.ed-btn.wide{display:block;width:100%;margin-top:12px;padding:9px;border-style:dashed;background:transparent;color:var(--accent2)}
+.ed-btn.wide:hover:not(:disabled){border-style:solid;border-color:var(--accent);background:var(--accent-soft);color:var(--accent2)}
 .ed-btn.danger:hover:not(:disabled){border-color:var(--bad);color:var(--bad)}
 .ed-btn.b{font-weight:800}
 .ed-btn.i{font-style:italic;font-family:var(--book)}
@@ -34,7 +43,7 @@ body.desk-editor{height:100vh;display:flex;flex-direction:column;overflow:hidden
 .ed-label{font-weight:700;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .ed-hint{font-size:12.5px;color:var(--muted);margin:2px 0 8px}
 .ed-field .ed-hint{margin:0}
-.ed-field input,.ed-field textarea,.ed-field select,.ed-panel select,.ed-linkpop input,.ed-dialog textarea,.ed-dialog input[type=text]{font:14px/1.4 var(--ui);padding:9px 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel-2);color:var(--ink);width:100%;box-sizing:border-box;outline:none}
+.ed-field input,.ed-field textarea,.ed-field select,.ed-panel select,.ed-linkpop input,.ed-dialog textarea,.ed-dialog input[type=text]{font:14px/1.4 var(--ui);padding:9px 12px;border:1px solid var(--line-2);border-radius:8px;background:#fffef9;color:var(--ink);width:100%;box-sizing:border-box;outline:none;transition:border-color .15s,box-shadow .15s}
 .ed-field input:focus,.ed-field textarea:focus,.ed-field select:focus,.ed-panel select:focus,.ed-linkpop input:focus,.ed-dialog textarea:focus,.ed-dialog input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .ed-field textarea,.ed-dialog textarea{resize:vertical}
 .ed-field input[readonly]{color:var(--muted)}
@@ -48,53 +57,68 @@ body.desk-editor{height:100vh;display:flex;flex-direction:column;overflow:hidden
 .ed-problem{color:var(--bad);font-size:13.5px;margin:6px 0;min-height:1em}
 
 /* the sections */
-.ed-h{font:600 15px var(--book);margin:0 0 10px}
-.ed-secs{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.ed-secs li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 6px;padding:6px 8px;border-radius:8px}
-.ed-secs li.now{background:var(--accent-soft)}
-.ed-sec-go{all:unset;cursor:pointer;font-weight:600;line-height:1.3;grid-column:1/-1}
+.ed-h{font:700 10.5px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:2px 0 12px}
+/* numbered as the article runs, the current one marked by an accent bar */
+.ed-secs{list-style:none;margin:0;padding:0;display:grid;gap:2px;counter-reset:ed-sec}
+.ed-secs li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 6px;padding:7px 8px 7px 34px;border-radius:8px;position:relative;counter-increment:ed-sec}
+.ed-secs li::before{content:counter(ed-sec,decimal-leading-zero);position:absolute;left:9px;top:8px;font:500 11px/1.6 var(--mono);color:var(--gold)}
+.ed-secs li:hover{background:var(--panel-3)}
+.ed-secs li.now{background:var(--panel-2);box-shadow:inset 3px 0 0 var(--accent),0 0 0 1px var(--line)}
+.ed-secs li.now::before{color:var(--accent)}
+.ed-sec-go{all:unset;cursor:pointer;font:600 14px/1.3 var(--book);color:var(--ink);grid-column:1/-1}
 .ed-sec-go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ed-sec-go:hover{color:var(--accent)}
-.ed-tag{font-size:10.5px;color:var(--gold-ink);font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+.ed-tag{justify-self:start;font-size:9.5px;color:var(--gold-ink);font-weight:800;text-transform:uppercase;letter-spacing:.12em;padding:2px 7px;border-radius:999px;background:var(--gold-soft)}
 .ed-sec-tools{display:flex;gap:4px;align-items:center;flex-wrap:wrap;grid-column:1/-1}
 /* a section's tools show on the current one, and on the one the pointer or the keyboard is at */
 .ed-secs li:not(.now):not(:hover):not(:focus-within) .ed-sec-tools{display:none}
 
 /* the inspector */
-.ed-group{border-bottom:1px solid var(--line);padding:4px 0 12px;margin-bottom:8px}
-.ed-group summary{cursor:pointer;list-style:none}
+/* each group a card, its name small and uppercase, a chevron that turns */
+.ed-group{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:0 14px;margin-bottom:12px;box-shadow:var(--lift)}
+.ed-group[open]{padding-bottom:14px}
+.ed-group summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:12px 0;margin:0 -2px}
 .ed-group summary::-webkit-details-marker{display:none}
-.ed-group summary h2{display:inline;font:600 16px var(--book)}
-.ed-group summary::before{content:"\25B8  ";color:var(--gold-ink)}
-.ed-group[open] summary::before{content:"\25BE  "}
+.ed-group summary h2{display:inline;margin:0;font:700 10.5px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.ed-group summary:hover h2{color:var(--accent2)}
+.ed-group summary::after{content:"";width:7px;height:7px;margin-right:3px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .15s}
+.ed-group[open] summary::after{transform:rotate(45deg) translate(-2px,-2px)}
+.ed-group[open] > summary{border-bottom:1px solid var(--line);margin-bottom:2px}
 .ed-panel{padding-top:10px}
-.ed-blockname{font-weight:700;margin:0 0 10px}
+.ed-blockname{font:600 15px var(--book);margin:0 0 10px}
 .ed-lead{width:100%;border-radius:8px;border:1px solid var(--line);margin:0 0 8px}
 .ed-sources{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.ed-sources>li{border:1px solid var(--line-2);border-radius:10px;padding:10px;background:var(--panel-2)}
+.ed-sources>li{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel)}
 .ed-src-head{display:flex;gap:6px;align-items:center;margin-bottom:8px}
 .ed-src-head .ed-hint{flex:1;margin:0}
 .ed-src-n{font:500 12px var(--mono);color:var(--gold-ink);min-width:2ch}
 .ed-src-kept{font-weight:600;margin:0 0 4px}
-.ed-sum{font-weight:600;margin:0 0 8px}
-.ed-sum.fail{color:var(--bad)}
-.ed-sum.ok{color:var(--good)}
+/* the checks' verdict: a pill in its state's colour */
+.ed-sum{display:inline-block;font-weight:600;margin:0 0 10px;padding:4px 11px;border-radius:999px;background:var(--panel-3)}
+.ed-sum.fail{color:var(--bad);background:var(--bad-soft)}
+.ed-sum.ok{color:var(--good);background:var(--good-soft)}
 .ed-checks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.ed-checks li{display:grid;grid-template-columns:1.2em 1.2em 1fr;gap:4px;font-size:13px;line-height:1.4}
-.ed-checks li.fail{color:var(--bad)}
+.ed-checks li{display:grid;grid-template-columns:1.2em 1.2em 1fr;gap:4px;font-size:13px;line-height:1.4;padding:6px 8px;border-radius:7px}
+.ed-checks li.fail{color:var(--bad);background:var(--bad-soft)}
 .ed-mark{font-weight:700}
 .ed-checks li.pass .ed-mark{color:var(--good)}
 .ed-rule{font-family:var(--mono);color:var(--muted)}
 
 /* the sheet: the toolbar, the insert points, and the editor's own marks */
-/* the studio's toolbar (.toolbar), floating: so it takes the one elevation */
-.ed-toolbar{position:absolute;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow);font-size:13px}
-.ed-toolbar select{font:600 12.5px var(--ui);padding:5px 6px;border:1px solid var(--line-2);border-radius:7px;background:var(--panel-2);color:var(--ink)}
-.ed-type{font-weight:700;padding:0 6px}
-.ed-sep{width:1px;align-self:stretch;background:var(--line);margin:0 3px}
+/* the floating toolbar, in ink so it reads as a tool over the page and not as part of it. Same sizes as before:
+   only its colours changed, so where it sits over the sheet does not move */
+.ed-toolbar{position:absolute;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px;background:var(--ink);border:1px solid #16242a;border-radius:11px;box-shadow:0 12px 28px -8px rgba(16,32,38,.5);font-size:13px;color:#e8eee9}
+.ed-toolbar .ed-btn{background:transparent;border-color:transparent;color:#dfe7e2}
+.ed-toolbar .ed-btn:hover:not(:disabled){background:rgba(255,255,255,.1);border-color:transparent;color:#fff}
+.ed-toolbar .ed-btn:disabled{opacity:.35}
+.ed-toolbar .ed-btn[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#1f1a0c}
+.ed-toolbar .ed-btn.danger:hover:not(:disabled){background:rgba(179,53,43,.35);color:#fff}
+.ed-toolbar select{font:600 12.5px var(--ui);padding:5px 6px;border:1px solid rgba(255,255,255,.18);border-radius:7px;background:#2c3f46;color:#f1f5f2}
+.ed-type{font-weight:700;padding:0 6px;color:#f1f5f2}
+.ed-sep{width:1px;align-self:stretch;background:rgba(255,255,255,.16);margin:0 3px}
 .ed-inserts{position:absolute;inset:0 auto auto 0;width:0;height:0}
-.ed-plus{position:absolute;width:26px;height:26px;padding:0;border-radius:50%;font:600 16px/1 var(--ui);opacity:.22}
-.ed-plus:hover,.ed-plus:focus-visible{opacity:1;border-color:var(--accent);color:var(--accent)}
+.ed-plus{position:absolute;width:26px;height:26px;padding:0;border-radius:50%;font:600 16px/1 var(--ui);opacity:.3;background:var(--panel-2);color:var(--accent2)}
+.ed-plus:hover,.ed-plus:focus-visible{opacity:1;border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
 .ed-sheet .ProseMirror{outline:none}
 .ed-sheet .ProseMirror-selectednode{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
 .ed-sheet [contenteditable]:focus{outline:none}
@@ -111,13 +135,13 @@ body.desk-editor{height:100vh;display:flex;flex-direction:column;overflow:hidden
 
 /* popovers and the picture dialog */
 .ed-pop{position:absolute;z-index:20;max-width:min(520px,calc(100vw - 16px));max-height:70vh;overflow-y:auto;padding:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);font-size:13px}
-.ed-pop-title{font:600 15px var(--book);margin:0 0 8px}
+.ed-pop-title{font:600 16px var(--book);margin:2px 0 10px}
 .ed-palette{width:480px;max-width:100%}
 .ed-pal-group h3{font:700 10.5px var(--ui);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:10px 0 6px}
 .ed-pal-items{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.ed-pal{font:600 13px/1.25 var(--ui);text-align:left;padding:8px 9px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;display:grid;gap:3px}
-.ed-pal:hover:not(:disabled){border-color:var(--muted);background:var(--panel-2)}
-.ed-pal:disabled{cursor:not-allowed;color:var(--muted)}
+.ed-pal{font:600 13px/1.25 var(--ui);text-align:left;padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);cursor:pointer;display:grid;gap:3px;transition:border-color .12s,background .12s,box-shadow .12s}
+.ed-pal:hover:not(:disabled),.ed-pal:focus-visible{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px var(--accent-soft)}
+.ed-pal:disabled{cursor:not-allowed;color:var(--muted);background:transparent;border-style:dashed}
 .ed-why{font:400 11.5px/1.3 var(--ui);color:var(--muted)}
 .ed-linkpop{width:340px;max-width:100%}
 .ed-citepop{width:380px;max-width:100%}
@@ -125,7 +149,8 @@ body.desk-editor{height:100vh;display:flex;flex-direction:column;overflow:hidden
 /* the studio's modal */
 .ed-dialog{width:min(560px,calc(100vw - 32px));border:1px solid var(--line);border-radius:14px;padding:24px 26px;background:var(--panel-2);color:var(--ink);box-shadow:var(--shadow)}
 .ed-dialog::backdrop{background:var(--scrim);backdrop-filter:blur(3px)}
-.ed-dialog h2{font:600 20px var(--book);margin:0 0 12px}
+.ed-dialog h2{font:600 22px var(--book);margin:0 0 14px}
+.ed-dialog h2::before{content:"";display:block;width:36px;height:2px;background:var(--amber);margin:0 0 14px}
 .ed-dialog-pic{max-width:100%;max-height:260px;display:block;margin:0 auto 6px;border-radius:8px}
 .ed-where{border:0;padding:0;margin:8px 0}
 .ed-where legend{font-weight:700;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;padding:0}
