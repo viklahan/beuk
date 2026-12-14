@@ -9252,6 +9252,7 @@ Points worth a look:
 
 ### `store.ebk.n.navName`
 
+- **Withdrawn 2026-12-14**: the line was removed from the KDP report. KDP took down its only source (help page G201605710, 404 in every locale); nothing here needs signing.
 - **en** (source, Claude's): Navigation file name
 - **es** Español: `Nombre del archivo de navegación`
 - **fr** Français: `Nom du fichier de navigation`
@@ -10584,6 +10585,7 @@ Points worth a look:
 
 ### `store.ebk.f.navName`
 
+- **Withdrawn 2026-12-14**: the line was removed from the KDP report. KDP took down its only source (help page G201605710, 404 in every locale); nothing here needs signing.
 - **en** (source, Claude's): Beuk names the navigation document {file}.
 - **es** Español: `Beuk llama {file} al documento de navegación.`
 - **fr** Français: `Beuk nomme le document de navigation {file}.`

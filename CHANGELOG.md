@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-14 — The Kindle eBook check quotes KDP's pages as they read today
+
+Every rule the Kindle eBook check quotes was read again against Amazon's pages today. Amazon has taken down one of its
+help pages, the one about the navigation document. The check's rule against nested links in fixed-layout books now
+quotes the same rule from Amazon's Kindle Publishing Guidelines instead. The warning about the navigation file's name
+is gone: no Amazon page still says what to name that file, and the check only quotes what Amazon says. One quote
+about Amazon's Kindle Create format is now in Amazon's new wording.
+
 ## 2026-12-14 — In a writing circle, a comment carries the name of the member who wrote it
 
 Agora, the writing circles, is still switched off. When it is on, every comment is now saved by the circle's server,
