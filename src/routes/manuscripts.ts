@@ -10,6 +10,12 @@ import { sessionOrScopedBearer } from '../oauth/bearer.js';
 import { uuidParam } from '../ids.js';
 import { HTTP_CODES } from '../help/codes.js';
 import { collectPicRefs, collectUnusedPictures, hydrateDoc, isMissingPictureError, missingPictures, writePictureRefs } from '../pictures.js';
+import type { Mailer } from '../mailer.js';
+import {
+  applyOutsideWriteToAgoraIfNeeded,
+  notifyCircleMembersOfBookDeletion,
+  type AgoraHub,
+} from '../agora/index.js';
 
 interface ManuscriptRow {
   id: string;
@@ -81,7 +87,12 @@ const missingBody = (missing: string[]) => ({
   missingPictures: missing,
 });
 
-export function manuscriptRoutes(db: Db, config: Config, tasks: BackgroundTasks): Router {
+export function manuscriptRoutes(
+  db: Db,
+  config: Config,
+  tasks: BackgroundTasks,
+  agora?: { hub: AgoraHub; mailer: Mailer },
+): Router {
   const router = Router();
   // Phase 2 (MCP): the studio's cookie sessions work as before; an
   // OAuth bearer may also read (beuk:read) or write (beuk:write) the
@@ -275,6 +286,71 @@ export function manuscriptRoutes(db: Db, config: Config, tasks: BackgroundTasks)
       if (base !== null) {
         const missing = await missingPictures(db, req.user!.id, refs);
         if (missing.length) return res.status(422).json(missingBody(missing));
+        // Agora Part 1: route outside writes (PUT /api/manuscripts/:id, MCP update_chapter,
+        // Aris) through three-way merge into the live Agora Y.Docs so live typing is preserved.
+        if (agora && doc !== undefined) {
+          const existingRes = await db.query<ManuscriptRow>(
+            'select id, title, doc, revision, created_at, updated_at from manuscripts where id = $1 and user_id = $2',
+            [req.params.id, req.user!.id],
+          );
+          const existing = existingRes.rows[0];
+          if (existing && (base === '*' || existing.revision === base)) {
+            const baseDocObj = (
+              typeof existing.doc === 'string' ? JSON.parse(existing.doc) : existing.doc
+            ) as Record<string, unknown>;
+            const merged = await applyOutsideWriteToAgoraIfNeeded({
+              db,
+              hub: agora.hub,
+              manuscriptId: existing.id,
+              baseDoc: baseDocObj,
+              incomingDoc: doc,
+              actorContext: {
+                source: req.oauthGrant ? 'mcp' : 'manuscript-put',
+                userId: req.user!.id,
+              },
+            });
+            if (merged.isAgora) {
+              await db.tx(async (tx) => {
+                if (title !== undefined) {
+                  await tx.query('update manuscripts set title = $2 where id = $1 and user_id = $3', [
+                    existing.id,
+                    title,
+                    req.user!.id,
+                  ]);
+                }
+                await writePictureRefs(tx, existing.id, req.user!.id, refs);
+                if (req.oauthGrant) {
+                  const beforeJson =
+                    typeof existing.doc === 'string' ? existing.doc : JSON.stringify(existing.doc);
+                  await tx.query(
+                    `insert into mcp_writes
+                       (user_id, client_id, token_id, manuscript_id, changed_sections, bytes_before, bytes_after)
+                     values ($1, $2, $3, $4, $5, $6, $7)`,
+                    [
+                      req.user!.id,
+                      req.oauthGrant.clientId,
+                      req.oauthGrant.tokenId,
+                      existing.id,
+                      JSON.stringify(changedSections(existing.doc, doc)),
+                      Buffer.byteLength(beforeJson),
+                      Buffer.byteLength(JSON.stringify(doc)),
+                    ],
+                  );
+                }
+              });
+              const freshRes = await db.query<ManuscriptRow>(
+                'select id, title, doc, revision, created_at, updated_at from manuscripts where id = $1 and user_id = $2',
+                [existing.id, req.user!.id],
+              );
+              const fresh = freshRes.rows[0]!;
+              await collect(req.user!.id);
+              res.set('ETag', etagOf(fresh.revision));
+              observe(fresh.id, fresh.doc);
+              if (wantsMinimal(req)) return res.json({ manuscript: metadata(fresh) });
+              return res.json({ manuscript: await withDoc(req, fresh) });
+            }
+          }
+        }
         let row: ManuscriptRow | undefined;
         try {
           row = await db.tx(async (tx) => {
@@ -367,6 +443,16 @@ export function manuscriptRoutes(db: Db, config: Config, tasks: BackgroundTasks)
       // RESTRICT, so this is the only way a book with one goes), then the
       // book. Beta shares stay, detached (shares.manuscript_id set null).
       const userId = req.user!.id;
+      if (agora) {
+        await notifyCircleMembersOfBookDeletion({
+          db,
+          mailer: agora.mailer,
+          hub: agora.hub,
+          manuscriptId: req.params.id,
+          ownerUserId: userId,
+          ownerEmail: req.user!.email,
+        });
+      }
       const deleted = await db.tx(async (tx) => {
         const own = await tx.query('select id from manuscripts where id = $1 and user_id = $2 for update', [req.params.id, userId]);
         if (!own.rows.length) return false;

@@ -7,6 +7,7 @@ import {
 } from '@book/editor/index.js';
 import { applyRemoteUpdate } from '../editor/rescueCore';
 import { MigrationBlockedError, aloneOnGeneration, migrateStoredBook, readStoredDoc, settleAndOpen, withMigrateLock, type BlockedOutcome } from './migrate';
+import { isAgoraBookId } from '../agora/state';
 import { sealBook } from '../revision/seal';
 
 /* The books on this device, as Y.Docs (step 4 part C; model v3, Agora Part 0B).
@@ -753,7 +754,8 @@ export class OpenBook {
    *  clock; a test may pass a later one. Returns how many went. */
   async collect(now: number = Date.now()): Promise<number> {
     this.blobTimer = null;
-    if (this.stale || this.closed) return 0;
+    // Agora Part 1: no client-side picture deletion in Agora books (server 30-day sweep owns cleanup).
+    if (this.stale || this.closed || isAgoraBookId(this.id)) return 0;
     const n = collectBlobs(this.ydoc, now);
     if (n) await storeState(this.persistence, true).catch(() => undefined);
     return n;
@@ -898,6 +900,32 @@ export function watchBook(spine: Y.Doc, fn: (docKey: string, tr: Y.Transaction) 
     };
     doc.on('afterTransaction', on);
     offs.push(() => doc.off('afterTransaction', on));
+  };
+  watch('', spine);
+  for (const [k, d] of bodyEntries(spine)) watch(k, d);
+  offs.push(onBodyAttached(spine, watch));
+  return () => {
+    for (const off of offs.splice(0)) off();
+  };
+}
+
+/** Binary-update twin of watchBook: be told of every Yjs 'update' on the spine (`docKey` '') or any body attached to
+ *  it (now and later), carrying the raw update bytes, origin, doc and transaction. Used by the Agora wire transport so
+ *  no caller outside the store attaches its own `doc.on('update', …)`. Returns the unsubscribe. */
+export function watchBookUpdates(
+  spine: Y.Doc,
+  fn: (docKey: string, update: Uint8Array, origin: unknown, doc: Y.Doc, tr: Y.Transaction) => void,
+): () => void {
+  const offs: (() => void)[] = [];
+  const seen = new Set<Y.Doc>();
+  const watch = (key: string, doc: Y.Doc): void => {
+    if (seen.has(doc)) return;
+    seen.add(doc);
+    const on = (update: Uint8Array, origin: unknown, d: Y.Doc, tr: Y.Transaction): void => {
+      fn(key, update, origin, d, tr);
+    };
+    doc.on('update', on);
+    offs.push(() => doc.off('update', on));
   };
   watch('', spine);
   for (const [k, d] of bodyEntries(spine)) watch(k, d);

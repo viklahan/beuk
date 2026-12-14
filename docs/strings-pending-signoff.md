@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 66 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
+**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 69 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 66 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 69 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -25,9 +25,12 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
+Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
+Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
 Last updated 2026-12-12 (section 66 added: My signatures, 80 keys, Gemini’s English (3 keys changed or new in the port) and 14 UNSIGNED drafts by Claude, the drop having carried none; numbered 66 because main’s 62 is dictation, 63 the frontispiece (#127), 64 Suggest mode (#237) and 65 the tour (#258); 66 joins the sections not approved).
 Last updated 2026-12-12 (section 65 added: the guided tour, 92 new keys from Gemini's drop with 14 UNSIGNED drafts; 45 of its English keys corrected from Gemini's for truth against main, their drafts redone, the list in the section; 65 joins the sections not approved; numbered 65 after main's 64, Suggest mode rebuilt, #237; it was 63, then 64, as #127 and #237 landed first).
 Last updated 2026-12-12 (section 64 added at merge: Suggest mode rebuilt, Reject all asks first, 1 key (`next.rev.rejectAllConfirm`), English and 14 UNSIGNED drafts by Claude; written as section 55 on the Suggest-mode branch (2026-12-11, where its second key, `next.rev.waiting`, was later removed with the rule it named), renumbered 62, then 63 (on-device dictation, #255, took 62), then 64 at merge: the frontispiece (#127) took 63; 64 joins the sections not approved).
+Last updated 2026-12-12 (section 68, then numbered 64, grows by Agora round 2's 83 keys, 74 of them with no draft in any language, the English carried in every pack). Before that: 2026-12-12 (section 64 added: Agora Part 1's studio strings, 34 keys, Gemini's English and 14 UNSIGNED drafts, taken as delivered; renumbered 64 at its merge with main, whose 62 is on-device dictation (#255) and 63 the frontispiece (#127); 64 was the next free number on main then, and a branch that merges after this one takes the next; 64 joins the sections not approved).
 Last updated 2026-12-12 (section 63 added: a frontispiece shows only its picture, the retype asks and the editor says so, 5 keys, English and 14 UNSIGNED drafts by Claude, written 2026-12-01 as section 31 on PR #127 and renumbered 63 at its merge with main, whose sections 31 to 62 were taken meanwhile (62 is on-device dictation, #255); 63 joins the sections not approved).
 Last updated 2026-12-12 (section 61 added: the spacing controls, 3 new keys and 3 changed, English and 14 UNSIGNED drafts by Claude; renumbered 61 at merge: main's 59 and 60 are the archive work (#248) and the .doc refusal (#247); 61 joins the sections not approved).
 Last updated 2026-12-12 (section 60 added: an older Word file (.doc) is refused, 1 key, English and 14 UNSIGNED drafts by Claude; renumbered 60 at merge (main's 59 is the archive); 60 joins the sections not approved). Before that: 2026-12-11 (section 58 added: Poem Mode's second round, 27 keys, Gemini's English and 14 UNSIGNED drafts; numbered after sections 55, 56 and 57, each on its own branch; 58 joins the sections not approved). Before that: 2026-12-11 (section 57 added: the Workshop's epigraph, a question before a replace and Undo, 9 keys, English and 14 UNSIGNED drafts by Claude; numbered after sections 55 (the Outline and Notebook notes' wording) and 56 (a note in the chapter), each on its own branch; 57 joins the sections not approved). Before that: 2026-12-11 (section 56 added: a note in the chapter shows as a note, 1 key, English and 14 UNSIGNED drafts by Claude; 56 joins the sections not approved; before it, section 55 added: the Outline, Notebook and scene-card notes say where they go, 4 changed keys, English and 14 UNSIGNED drafts by Claude; 55 joins the sections not approved). Before that: 2026-12-10 (section 54 added: letter spacing on chosen words, 17 keys: 14 of Gemini's and 3 of Claude's, all UNSIGNED; before it, section 53 added: the Editorial Revision Studio, 103 keys: Gemini's English and 14 UNSIGNED drafts, from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, and from the split pass the tooltips, the Delete toast and the held mode's two lines, all UNSIGNED; Suggest mode held, its 30 keys marked "held with Suggest mode (not shown)"; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
@@ -30672,3 +30675,2036 @@ them. `pics.dupName` (“{name} ({n})”) is the same in most languages by desig
 - **mr** मराठी: `{name} ({n})`
 - **ja** 日本語: `{name} ({n})`
 - **zh-Hans** 简体中文: `{name} ({n})`
+
+## 68. Agora Part 1: the circle in the studio — start, badge, sync line, members, removal notice; round 2: closing a circle, the notices, the guards, the emails and the invite page; round 3: storage-cap sync line, drawer close/revoke labels, and remaining server API/socket errors; round 4: shutdown close reason, origin checks, and picture validation errors (180 keys: 34 + 83 + 53 + 10, 2026-12-13) — unapproved
+
+UNSIGNED drafts. Agora Part 1 (live co-writing) is switched off by default (`AGORA_ENABLED`); these keys show only
+while it is on. English and the 14 drafts are Gemini's, taken as delivered in its Agora Part 1 drop (V, 2026-12-12:
+"Port it, add the deps"); Claude did not rewrite them and no native speaker has read them. The keys are in
+`src/i18n/strings/agora.json`. Round 2 (Gemini's round-2 drop, ported 2026-12-12) adds 83 keys, listed at the end of
+this section: closing a circle, the removal / circle-closed / book-deleted / owner-deleted notices, the guards while an
+Agora book is on the desk, and the server's own strings (the emails and the invite landing page, English-only in
+round 1, now read from `agora.json` through `src/agora/strings.ts`). Their English and drafts are Gemini's, taken as
+delivered; Claude did not rewrite them and no native speaker has read them. **74 of the 83 have no draft at all**: the
+drop carries their English text in all 14 packs, so they show in English in every interface language until they are
+translated; each such key says so below. The invite email's English replaces round 1's wording: V's call (see the
+round-2 review). Round 3 (2026-12-13) adds 53 keys at the end of this section: the chapter storage-cap sync line
+(`agora.docTooLargeOne`, `agora.docTooLarge`, `agora.error.docTooLarge`), dedicated Studio button labels replacing
+borrowed `history.close` (`agora.drawerClose`, `agora.revokeInvite`), and the remaining server API / WebSocket error
+and fallback strings. **All 53 have no draft in the other 14 languages yet**: `agora.json` carries their English text
+as a placeholder in every pack until translated. Round 4 (2026-12-13) adds the last 10 server keys at the end of this
+section (`agora.close.shutdown`, the 4 Origin-check errors, and the 5 picture validation errors); **all 10 carry the
+English placeholder in the 14 non-English packs** until translated.
+
+### `agora.startCircle`
+
+- **en** (source, unapproved): Start a circle…
+- **es** Español: `Iniciar un círculo…`
+- **fr** Français: `Créer un cercle…`
+- **de** Deutsch: `Kreis starten…`
+- **it** Italiano: `Avvia un cerchio…`
+- **pt** Português: `Iniciar um círculo…`
+- **nl** Nederlands: `Start een kring…`
+- **pl** Polski: `Rozpocznij krąg…`
+- **ru** Русский: `Создать круг…`
+- **tr** Türkçe: `Bir çember başlat…`
+- **ar** العربية: `ابدأ حلقة…`
+- **hi** हिन्दी: `मंडली शुरू करें…`
+- **mr** मराठी: `मंडळ सुरू करा…`
+- **ja** 日本語: `サークルを始める…`
+- **zh-Hans** 简体中文: `创建共写圈…`
+
+### `agora.badgeCount`
+
+- **en** (source, unapproved): {n} in the circle
+- **es** Español: `{n} en el círculo`
+- **fr** Français: `{n} dans le cercle`
+- **de** Deutsch: `{n} im Kreis`
+- **it** Italiano: `{n} nel cerchio`
+- **pt** Português: `{n} no círculo`
+- **nl** Nederlands: `{n} in de kring`
+- **pl** Polski: `{n} w kręgu`
+- **ru** Русский: `{n} в круге`
+- **tr** Türkçe: `Çemberde {n} kişi`
+- **ar** العربية: `{n} في الحلقة`
+- **hi** हिन्दी: `मंडली में {n}`
+- **mr** मराठी: `मंडळात {n}`
+- **ja** 日本語: `サークル内 {n}人`
+- **zh-Hans** 简体中文: `圈内 {n} 人`
+
+### `agora.status.connected`
+
+- **en** (source, unapproved): In the circle
+- **es** Español: `En el círculo`
+- **fr** Français: `Dans le cercle`
+- **de** Deutsch: `Im Kreis`
+- **it** Italiano: `Nel cerchio`
+- **pt** Português: `No círculo`
+- **nl** Nederlands: `In de kring`
+- **pl** Polski: `W kręgu`
+- **ru** Русский: `В круге`
+- **tr** Türkçe: `Çemberde`
+- **ar** العربية: `في الحلقة`
+- **hi** हिन्दी: `मंडली में`
+- **mr** मराठी: `मंडळात`
+- **ja** 日本語: `サークルに参加中`
+- **zh-Hans** 简体中文: `在圈内`
+
+### `agora.status.connecting`
+
+- **en** (source, unapproved): Connecting…
+- **es** Español: `Conectando…`
+- **fr** Français: `Connexion…`
+- **de** Deutsch: `Verbindet…`
+- **it** Italiano: `Connessione…`
+- **pt** Português: `A ligar…`
+- **nl** Nederlands: `Verbinden…`
+- **pl** Polski: `Łączenie…`
+- **ru** Русский: `Подключение…`
+- **tr** Türkçe: `Bağlanıyor…`
+- **ar** العربية: `جارٍ الاتصال…`
+- **hi** हिन्दी: `जुड़ रहा है…`
+- **mr** मराठी: `जोडत आहे…`
+- **ja** 日本語: `接続中…`
+- **zh-Hans** 简体中文: `正在连接…`
+
+### `agora.status.offline`
+
+- **en** (source, unapproved): Offline — {n} changes waiting
+- **es** Español: `Sin conexión — {n} cambios esperando`
+- **fr** Français: `Hors ligne — {n} modifications en attente`
+- **de** Deutsch: `Offline — {n} Änderungen warten`
+- **it** Italiano: `Offline — {n} modifiche in attesa`
+- **pt** Português: `Offline — {n} alterações à espera`
+- **nl** Nederlands: `Offline — {n} wijzigingen wachten`
+- **pl** Polski: `Offline — oczekujących zmian: {n}`
+- **ru** Русский: `Офлайн — ожидают отправки: {n}`
+- **tr** Türkçe: `Çevrimdışı — {n} değişiklik bekliyor`
+- **ar** العربية: `غير متصل — {n} تغييرات بالانتظار`
+- **hi** हिन्दी: `ऑफ़लाइन — {n} बदलाव प्रतीक्षा में`
+- **mr** मराठी: `ऑफलाइन — {n} बदल प्रतीक्षेत`
+- **ja** 日本語: `オフライン — 未送信の変更 {n}件`
+- **zh-Hans** 简体中文: `离线 — {n} 项更改等待同步`
+
+### `agora.status.offlineOne`
+
+- **en** (source, unapproved): Offline — 1 change waiting
+- **es** Español: `Sin conexión — 1 cambio esperando`
+- **fr** Français: `Hors ligne — 1 modification en attente`
+- **de** Deutsch: `Offline — 1 Änderung wartet`
+- **it** Italiano: `Offline — 1 modifica in attesa`
+- **pt** Português: `Offline — 1 alteração à espera`
+- **nl** Nederlands: `Offline — 1 wijziging wacht`
+- **pl** Polski: `Offline — 1 oczekująca zmiana`
+- **ru** Русский: `Офлайн — 1 изменение ждёт отправки`
+- **tr** Türkçe: `Çevrimdışı — 1 değişiklik bekliyor`
+- **ar** العربية: `غير متصل — تغيير واحد بالانتظار`
+- **hi** हिन्दी: `ऑफ़लाइन — 1 बदलाव प्रतीक्षा में`
+- **mr** मराठी: `ऑफलाइन — 1 बदल प्रतीक्षेत`
+- **ja** 日本語: `オフライン — 未送信の変更 1件`
+- **zh-Hans** 简体中文: `离线 — 1 项更改等待同步`
+
+### `agora.status.offlineZero`
+
+- **en** (source, unapproved): Offline
+- **es** Español: `Sin conexión`
+- **fr** Français: `Hors ligne`
+- **de** Deutsch: `Offline`
+- **it** Italiano: `Offline`
+- **pt** Português: `Offline`
+- **nl** Nederlands: `Offline`
+- **pl** Polski: `Offline`
+- **ru** Русский: `Офлайн`
+- **tr** Türkçe: `Çevrimdışı`
+- **ar** العربية: `غير متصل`
+- **hi** हिन्दी: `ऑफ़लाइन`
+- **mr** मराठी: `ऑफलाइन`
+- **ja** 日本語: `オフライン`
+- **zh-Hans** 简体中文: `离线`
+
+### `agora.status.removed`
+
+- **en** (source, unapproved): Not in this circle
+- **es** Español: `Fuera de este círculo`
+- **fr** Français: `Hors de ce cercle`
+- **de** Deutsch: `Nicht in diesem Kreis`
+- **it** Italiano: `Fuori da questo cerchio`
+- **pt** Português: `Fora deste círculo`
+- **nl** Nederlands: `Niet in deze kring`
+- **pl** Polski: `Poza tym kręgiem`
+- **ru** Русский: `Не в этом круге`
+- **tr** Türkçe: `Bu çemberde değil`
+- **ar** العربية: `خارج هذه الحلقة`
+- **hi** हिन्दी: `इस मंडली में नहीं`
+- **mr** मराठी: `या मंडळात नाही`
+- **ja** 日本語: `このサークルのメンバーではありません`
+- **zh-Hans** 简体中文: `不在此圈中`
+
+### `agora.status.saved`
+
+- **en** (source, unapproved): Saved to the circle
+- **es** Español: `Guardado en el círculo`
+- **fr** Français: `Enregistré dans le cercle`
+- **de** Deutsch: `Im Kreis gespeichert`
+- **it** Italiano: `Salvato nel cerchio`
+- **pt** Português: `Guardado no círculo`
+- **nl** Nederlands: `Opgeslagen in de kring`
+- **pl** Polski: `Zapisano w kręgu`
+- **ru** Русский: `Сохранено в круге`
+- **tr** Türkçe: `Çembere kaydedildi`
+- **ar** العربية: `تم الحفظ في الحلقة`
+- **hi** हिन्दी: `मंडली में सहेजा गया`
+- **mr** मराठी: `मंडळात जतन झाले`
+- **ja** 日本語: `サークルに保存しました`
+- **zh-Hans** 简体中文: `已保存到共写圈`
+
+### `agora.status.savedAria`
+
+- **en** (source, unapproved): Agora: saved to the circle
+- **es** Español: `Agora: guardado en el círculo`
+- **fr** Français: `Agora : enregistré dans le cercle`
+- **de** Deutsch: `Agora: im Kreis gespeichert`
+- **it** Italiano: `Agora: salvato nel cerchio`
+- **pt** Português: `Agora: guardado no círculo`
+- **nl** Nederlands: `Agora: opgeslagen in de kring`
+- **pl** Polski: `Agora: zapisano w kręgu`
+- **ru** Русский: `Agora: сохранено в круге`
+- **tr** Türkçe: `Agora: çembere kaydedildi`
+- **ar** العربية: `Agora: تم الحفظ في الحلقة`
+- **hi** हिन्दी: `Agora: मंडली में सहेजा गया`
+- **mr** मराठी: `Agora: मंडळात जतन झाले`
+- **ja** 日本語: `Agora: サークルに保存しました`
+- **zh-Hans** 简体中文: `Agora：已保存到共写圈`
+
+### `agora.paidGate`
+
+- **en** (source, unapproved): Agora is part of the paid plan
+- **es** Español: `Agora forma parte del plan de pago`
+- **fr** Français: `Agora fait partie de l’offre payante`
+- **de** Deutsch: `Agora ist Teil des kostenpflichtigen Tarifs`
+- **it** Italiano: `Agora fa parte del piano a pagamento`
+- **pt** Português: `Agora faz parte do plano pago`
+- **nl** Nederlands: `Agora hoort bij het betaalde abonnement`
+- **pl** Polski: `Agora jest częścią płatnego planu`
+- **ru** Русский: `Agora входит в платный тариф`
+- **tr** Türkçe: `Agora ücretli planın parçasıdır`
+- **ar** العربية: `Agora جزء من الخطة المدفوعة`
+- **hi** हिन्दी: `Agora सशुल्क योजना का हिस्सा है`
+- **mr** मराठी: `Agora सशुल्क योजनेचा भाग आहे`
+- **ja** 日本語: `Agoraは有料プランの機能です`
+- **zh-Hans** 简体中文: `Agora 属于付费计划功能`
+
+### `agora.joinCircle`
+
+- **en** (source, unapproved): Join the circle
+- **es** Español: `Unirse al círculo`
+- **fr** Français: `Rejoindre le cercle`
+- **de** Deutsch: `Dem Kreis beitreten`
+- **it** Italiano: `Unisciti al cerchio`
+- **pt** Português: `Entrar no círculo`
+- **nl** Nederlands: `Deelnemen aan de kring`
+- **pl** Polski: `Dołącz do kręgu`
+- **ru** Русский: `Войти в круг`
+- **tr** Türkçe: `Çembere katıl`
+- **ar** العربية: `انضم إلى الحلقة`
+- **hi** हिन्दी: `मंडली से जुड़ें`
+- **mr** मराठी: `मंडळात सामील व्हा`
+- **ja** 日本語: `サークルに参加する`
+- **zh-Hans** 简体中文: `加入共写圈`
+
+### `agora.circleDrawerTitle`
+
+- **en** (source, unapproved): In the circle
+- **es** Español: `En el círculo`
+- **fr** Français: `Dans le cercle`
+- **de** Deutsch: `Im Kreis`
+- **it** Italiano: `Nel cerchio`
+- **pt** Português: `No círculo`
+- **nl** Nederlands: `In de kring`
+- **pl** Polski: `W kręgu`
+- **ru** Русский: `В круге`
+- **tr** Türkçe: `Çemberde`
+- **ar** العربية: `في الحلقة`
+- **hi** हिन्दी: `मंडली में`
+- **mr** मराठी: `मंडळात`
+- **ja** 日本語: `サークルのメンバー`
+- **zh-Hans** 简体中文: `圈内成员`
+
+### `agora.inviteHeading`
+
+- **en** (source, unapproved): Invite to the circle
+- **es** Español: `Invitar al círculo`
+- **fr** Français: `Inviter dans le cercle`
+- **de** Deutsch: `In den Kreis einladen`
+- **it** Italiano: `Invita nel cerchio`
+- **pt** Português: `Convidar para o círculo`
+- **nl** Nederlands: `Uitnodigen voor de kring`
+- **pl** Polski: `Zaproś do kręgu`
+- **ru** Русский: `Пригласить в круг`
+- **tr** Türkçe: `Çembere davet et`
+- **ar** العربية: `دعوة إلى الحلقة`
+- **hi** हिन्दी: `मंडली में आमंत्रित करें`
+- **mr** मराठी: `मंडळात निमंत्रण द्या`
+- **ja** 日本語: `サークルに招待`
+- **zh-Hans** 简体中文: `邀请加入共写圈`
+
+### `agora.inviteEmailLabel`
+
+- **en** (source, unapproved): Email address
+- **es** Español: `Correo electrónico`
+- **fr** Français: `Adresse e-mail`
+- **de** Deutsch: `E-Mail-Adresse`
+- **it** Italiano: `Indirizzo email`
+- **pt** Português: `Endereço de email`
+- **nl** Nederlands: `E-mailadres`
+- **pl** Polski: `Adres e-mail`
+- **ru** Русский: `Электронная почта`
+- **tr** Türkçe: `E-posta adresi`
+- **ar** العربية: `البريد الإلكتروني`
+- **hi** हिन्दी: `ईमेल पता`
+- **mr** मराठी: `ईमेल पत्ता`
+- **ja** 日本語: `メールアドレス`
+- **zh-Hans** 简体中文: `电子邮箱`
+
+### `agora.inviteRoleLabel`
+
+- **en** (source, unapproved): Role
+- **es** Español: `Rol`
+- **fr** Français: `Rôle`
+- **de** Deutsch: `Rolle`
+- **it** Italiano: `Ruolo`
+- **pt** Português: `Função`
+- **nl** Nederlands: `Rol`
+- **pl** Polski: `Rola`
+- **ru** Русский: `Роль`
+- **tr** Türkçe: `Rol`
+- **ar** العربية: `الدور`
+- **hi** हिन्दी: `भूमिका`
+- **mr** मराठी: `भूमिका`
+- **ja** 日本語: `役割`
+- **zh-Hans** 简体中文: `角色`
+
+### `agora.inviteSend`
+
+- **en** (source, unapproved): Send invitation
+- **es** Español: `Enviar invitación`
+- **fr** Français: `Envoyer l’invitation`
+- **de** Deutsch: `Einladung senden`
+- **it** Italiano: `Invia invito`
+- **pt** Português: `Enviar convite`
+- **nl** Nederlands: `Uitnodiging versturen`
+- **pl** Polski: `Wyślij zaproszenie`
+- **ru** Русский: `Отправить приглашение`
+- **tr** Türkçe: `Davet gönder`
+- **ar** العربية: `إرسال الدعوة`
+- **hi** हिन्दी: `निमंत्रण भेजें`
+- **mr** मराठी: `निमंत्रण पाठवा`
+- **ja** 日本語: `招待を送る`
+- **zh-Hans** 简体中文: `发送邀请`
+
+### `agora.role.owner`
+
+- **en** (source, unapproved): Owner
+- **es** Español: `Propietario`
+- **fr** Français: `Propriétaire`
+- **de** Deutsch: `Eigentümer`
+- **it** Italiano: `Proprietario`
+- **pt** Português: `Proprietário`
+- **nl** Nederlands: `Eigenaar`
+- **pl** Polski: `Właściciel`
+- **ru** Русский: `Владелец`
+- **tr** Türkçe: `Sahip`
+- **ar** العربية: `المالك`
+- **hi** हिन्दी: `स्वामी`
+- **mr** मराठी: `मालक`
+- **ja** 日本語: `オーナー`
+- **zh-Hans** 简体中文: `所有者`
+
+### `agora.role.co_author`
+
+- **en** (source, unapproved): Co-author
+- **es** Español: `Coautor`
+- **fr** Français: `Co-auteur`
+- **de** Deutsch: `Co-Autor`
+- **it** Italiano: `Coautore`
+- **pt** Português: `Coautor`
+- **nl** Nederlands: `Co-auteur`
+- **pl** Polski: `Współautor`
+- **ru** Русский: `Соавтор`
+- **tr** Türkçe: `Ortak yazar`
+- **ar** العربية: `مؤلف مشارك`
+- **hi** हिन्दी: `सह-लेखक`
+- **mr** मराठी: `सह-लेखक`
+- **ja** 日本語: `共著者`
+- **zh-Hans** 简体中文: `合著者`
+
+### `agora.role.viewer`
+
+- **en** (source, unapproved): Viewer
+- **es** Español: `Lector`
+- **fr** Français: `Lecteur`
+- **de** Deutsch: `Betrachter`
+- **it** Italiano: `Lettore`
+- **pt** Português: `Leitor`
+- **nl** Nederlands: `Lezer`
+- **pl** Polski: `Czytelnik`
+- **ru** Русский: `Читатель`
+- **tr** Türkçe: `İzleyici`
+- **ar** العربية: `قارئ`
+- **hi** हिन्दी: `दर्शक`
+- **mr** मराठी: `वाचक`
+- **ja** 日本語: `閲覧者`
+- **zh-Hans** 简体中文: `只读成员`
+
+### `agora.viewerReadOnly`
+
+- **en** (source, unapproved): You are a viewer in this circle — editing is read-only.
+- **es** Español: `Eres lector en este círculo — la edición es solo de lectura.`
+- **fr** Français: `Vous êtes lecteur dans ce cercle — la modification est en lecture seule.`
+- **de** Deutsch: `Sie sind Betrachter in diesem Kreis — das Buch ist schreibgeschützt.`
+- **it** Italiano: `Sei lettore in questo cerchio — la modifica è in sola lettura.`
+- **pt** Português: `É leitor neste círculo — a edição é só de leitura.`
+- **nl** Nederlands: `U bent lezer in deze kring — bewerken is alleen-lezen.`
+- **pl** Polski: `Jesteś czytelnikiem w tym kręgu — edycja jest tylko do odczytu.`
+- **ru** Русский: `Ваша роль — читатель; редактирование доступно только для чтения.`
+- **tr** Türkçe: `Bu çemberde izleyicisiniz — düzenleme salt okunurdur.`
+- **ar** العربية: `أنت قارئ في هذه الحلقة — التعديل للقراءة فقط.`
+- **hi** हिन्दी: `आप इस मंडली में दर्शक हैं — संपादन केवल पढ़ने के लिए है।`
+- **mr** मराठी: `तुम्ही या मंडळात वाचक आहात — संपादन फक्त वाचण्यासाठी आहे.`
+- **ja** 日本語: `このサークルでは閲覧者です — 編集は読み取り専用です。`
+- **zh-Hans** 简体中文: `你是此圈中的只读成员 — 编辑器处于只读状态。`
+
+### `agora.lapsedReadOnly`
+
+- **en** (source, unapproved): Your Beuk subscription has paused. Reading and exporting stay open; renew to write in this circle.
+- **es** Español: `Tu suscripción de Beuk está en pausa. La lectura y exportación siguen abiertas; renueva para escribir en este círculo.`
+- **fr** Français: `Votre abonnement Beuk est en pause. La lecture et l’export restent ouverts ; renouvelez pour écrire dans ce cercle.`
+- **de** Deutsch: `Ihr Beuk-Abo pausiert. Lesen und Exportieren bleiben offen; erneuern Sie, um in diesem Kreis zu schreiben.`
+- **it** Italiano: `Il tuo abbonamento Beuk è in pausa. Lettura ed esportazione restano aperte; rinnova per scrivere in questo cerchio.`
+- **pt** Português: `A sua subscrição Beuk está em pausa. Leitura e exportação continuam abertas; renove para escrever neste círculo.`
+- **nl** Nederlands: `Uw Beuk-abonnement is gepauzeerd. Lezen en exporteren blijven open; verleng om in deze kring te schrijven.`
+- **pl** Polski: `Twoja subskrypcja Beuk jest wstrzymana. Czytanie i eksport działają nadal; odnów, aby pisać w tym kręgu.`
+- **ru** Русский: `Подписка Beuk приостановлена. Чтение и экспорт доступны; продлите подписку, чтобы писать в этом круге.`
+- **tr** Türkçe: `Beuk aboneliğiniz duraklatıldı. Okuma ve dışa aktarma açık kalır; yazmak için yenileyin.`
+- **ar** العربية: `اشتراك Beuk متوقف مؤقتاً. تبقى القراءة والتصدير مفتوحتين؛ جدّد الاشتراك للكتابة في هذه الحلقة.`
+- **hi** हिन्दी: `आपकी Beuk सदस्यता रुकी हुई है। पढ़ना और निर्यात खुला है; इस मंडली में लिखने के लिए नवीनीकरण करें।`
+- **mr** मराठी: `तुमचे Beuk सदस्यत्व थांबले आहे. वाचन व निर्यात सुरू राहते; या मंडळात लिहिण्यासाठी नूतनीकरण करा.`
+- **ja** 日本語: `Beukの契約が一時停止中です。閲覧と書き出しは継続できます。執筆するには更新してください。`
+- **zh-Hans** 简体中文: `你的 Beuk 订阅已暂停。阅读与导出仍可用；续订即可继续在此圈中写作。`
+
+### `agora.removeConfirm`
+
+- **en** (source, unapproved): {name} loses access now. Beuk removes the book from their devices the next time they open it. What they wrote stays in the book.
+- **es** Español: `{name} pierde el acceso ahora. Beuk eliminará el libro de sus dispositivos la próxima vez que lo abra. Lo que escribió permanece en el libro.`
+- **fr** Français: `{name} perd l’accès maintenant. Beuk supprimera le livre de ses appareils à sa prochaine ouverture. Ce qu’il a écrit reste dans le livre.`
+- **de** Deutsch: `{name} verliert jetzt den Zugang. Beuk entfernt das Buch beim nächsten Öffnen von seinen Geräten. Was geschrieben wurde, bleibt im Buch.`
+- **it** Italiano: `{name} perde subito l’accesso. Beuk rimuoverà il libro dai suoi dispositivi alla prossima apertura. Ciò che ha scritto resta nel libro.`
+- **pt** Português: `{name} perde o acesso agora. O Beuk remove o livro dos seus dispositivos da próxima vez que o abrir. O que escreveu fica no livro.`
+- **nl** Nederlands: `{name} verliest nu de toegang. Beuk verwijdert het boek van hun apparaten zodra ze het weer openen. Wat ze schreven blijft in het boek.`
+- **pl** Polski: `{name} traci teraz dostęp. Beuk usunie książkę z jego urządzeń przy następnym otwarciu. To, co napisał, zostaje w książce.`
+- **ru** Русский: `{name} теряет доступ сейчас. Beuk удалит книгу с его устройств при следующем открытии. Написанное останется в книге.`
+- **tr** Türkçe: `{name} erişimini hemen kaybeder. Beuk kitabı bir sonraki açılışta cihazlarından kaldırır. Yazdıkları kitapta kalır.`
+- **ar** العربية: `يفقد {name} الوصول الآن. سيزيل Beuk الكتاب من أجهزته عند فتحه التالي. ما كتبه يبقى في الكتاب.`
+- **hi** हिन्दी: `{name} की पहुँच अभी समाप्त हो जाएगी। अगली बार खोलने पर Beuk उनके उपकरणों से पुस्तक हटा देगा। उन्होंने जो लिखा है वह पुस्तक में रहेगा।`
+- **mr** मराठी: `{name} यांचा प्रवेश आताच बंद होईल. पुढील वेळी उघडल्यावर Beuk त्यांच्या उपकरणांवरून पुस्तक काढून टाकेल. त्यांनी लिहिलेले पुस्तकात राहील.`
+- **ja** 日本語: `{name}のアクセス権を今すぐ取り消します。次回開いたときにデバイスから本が削除されます。書いた内容は本に残ります。`
+- **zh-Hans** 简体中文: `{name} 将立即失去访问权限。下次打开时 Beuk 会从其设备移除此书。对方写下的内容仍保留在书中。`
+
+### `agora.removedHeadline`
+
+- **en** (source, unapproved): {owner} removed you from {book} on {date}. It will be removed from this device.
+- **es** Español: `{owner} te eliminó de {book} el {date}. Se eliminará de este dispositivo.`
+- **fr** Français: `{owner} vous a retiré de {book} le {date}. Il sera supprimé de cet appareil.`
+- **de** Deutsch: `{owner} hat Sie am {date} aus {book} entfernt. Es wird von diesem Gerät entfernt.`
+- **it** Italiano: `{owner} ti ha rimosso da {book} il {date}. Verrà rimosso da questo dispositivo.`
+- **pt** Português: `{owner} removeu-o de {book} em {date}. Será removido deste dispositivo.`
+- **nl** Nederlands: `{owner} heeft u op {date} verwijderd uit {book}. Het wordt van dit apparaat verwijderd.`
+- **pl** Polski: `{owner} usunął Cię z {book} dnia {date}. Książka zostanie usunięta z tego urządzenia.`
+- **ru** Русский: `{owner} удалил вас из {book} ({date}). Книга будет удалена с этого устройства.`
+- **tr** Türkçe: `{owner} sizi {date} tarihinde {book} kitabından çıkardı. Bu cihazdan kaldırılacak.`
+- **ar** العربية: `أزالَك {owner} من {book} في {date}. سيتم حذفه من هذا الجهاز.`
+- **hi** हिन्दी: `{owner} ने {date} को आपको {book} से हटा दिया। इसे इस उपकरण से हटा दिया जाएगा।`
+- **mr** मराठी: `{owner} यांनी {date} रोजी तुम्हाला {book} मधून काढून टाकले. ते या उपकरणावरून काढले जाईल.`
+- **ja** 日本語: `{date}に{owner}があなたを「{book}」から外しました。このデバイスから削除されます。`
+- **zh-Hans** 简体中文: `{owner} 于 {date} 将你移出了《{book}》。此书将从此设备移除。`
+
+### `agora.removedUnsynced`
+
+- **en** (source, unapproved): {n} changes made on this device never reached the circle and will be lost.
+- **es** Español: `{n} cambios hechos en este dispositivo nunca llegaron al círculo y se perderán.`
+- **fr** Français: `{n} modifications faites sur cet appareil n’ont jamais atteint le cercle et seront perdues.`
+- **de** Deutsch: `{n} Änderungen auf diesem Gerät haben den Kreis nie erreicht und gehen verloren.`
+- **it** Italiano: `{n} modifiche fatte su questo dispositivo non hanno mai raggiunto il cerchio e andranno perse.`
+- **pt** Português: `{n} alterações feitas neste dispositivo nunca chegaram ao círculo e perder-se-ão.`
+- **nl** Nederlands: `{n} wijzigingen op dit apparaat hebben de kring nooit bereikt en gaan verloren.`
+- **pl** Polski: `Zmiany z tego urządzenia ({n}) nie dotarły do kręgu i zostaną utracone.`
+- **ru** Русский: `Изменений с этого устройства, не дошедших до круга и подлежащих потере: {n}.`
+- **tr** Türkçe: `Bu cihazda yapılan {n} değişiklik çembere hiç ulaşmadı ve kaybolacak.`
+- **ar** العربية: `{n} تغييرات على هذا الجهاز لم تصل إلى الحلقة وستُفقد.`
+- **hi** हिन्दी: `इस उपकरण पर किए गए {n} बदलाव कभी मंडली तक नहीं पहुँचे और खो जाएंगे।`
+- **mr** मराठी: `या उपकरणावर केलेले {n} बदल मंडळापर्यंत कधीच पोहोचले नाहीत आणि नष्ट होतील.`
+- **ja** 日本語: `このデバイスで行った{n}件の変更はサークルに届かず失われます。`
+- **zh-Hans** 简体中文: `此设备上有 {n} 项更改从未同步到共写圈，将会丢失。`
+
+### `agora.removedUnsyncedOne`
+
+- **en** (source, unapproved): 1 change made on this device never reached the circle and will be lost.
+- **es** Español: `1 cambio hecho en este dispositivo nunca llegó al círculo y se perderá.`
+- **fr** Français: `1 modification faite sur cet appareil n’a jamais atteint le cercle et sera perdue.`
+- **de** Deutsch: `1 Änderung auf diesem Gerät hat den Kreis nie erreicht und geht verloren.`
+- **it** Italiano: `1 modifica fatta su questo dispositivo non ha mai raggiunto il cerchio e andrà persa.`
+- **pt** Português: `1 alteração feita neste dispositivo nunca chegou ao círculo e perder-se-á.`
+- **nl** Nederlands: `1 wijziging op dit apparaat heeft de kring nooit bereikt en gaat verloren.`
+- **pl** Polski: `1 zmiana z tego urządzenia nie dotarła do kręgu i zostanie utracona.`
+- **ru** Русский: `1 изменение с этого устройства не дошло до круга и будет потеряно.`
+- **tr** Türkçe: `Bu cihazda yapılan 1 değişiklik çembere hiç ulaşmadı ve kaybolacak.`
+- **ar** العربية: `تغيير واحد على هذا الجهاز لم يصل إلى الحلقة وسيُفقد.`
+- **hi** हिन्दी: `इस उपकरण पर किया गया 1 बदलाव कभी मंडली तक नहीं पहुँचा और खो जाएगा।`
+- **mr** मराठी: `या उपकरणावर केलेला 1 बदल मंडळापर्यंत कधीच पोहोचला नाही आणि नष्ट होईल.`
+- **ja** 日本語: `このデバイスで行った1件の変更はサークルに届かず失われます。`
+- **zh-Hans** 简体中文: `此设备上有 1 项更改从未同步到共写圈，将会丢失。`
+
+### `agora.removedDismiss`
+
+- **en** (source, unapproved): Remove from this device
+- **es** Español: `Eliminar de este dispositivo`
+- **fr** Français: `Supprimer de cet appareil`
+- **de** Deutsch: `Von diesem Gerät entfernen`
+- **it** Italiano: `Rimuovi da questo dispositivo`
+- **pt** Português: `Remover deste dispositivo`
+- **nl** Nederlands: `Verwijderen van dit apparaat`
+- **pl** Polski: `Usuń z tego urządzenia`
+- **ru** Русский: `Удалить с этого устройства`
+- **tr** Türkçe: `Bu cihazdan kaldır`
+- **ar** العربية: `إزالة من هذا الجهاز`
+- **hi** हिन्दी: `इस उपकरण से हटाएँ`
+- **mr** मराठी: `या उपकरणावरून काढा`
+- **ja** 日本語: `このデバイスから削除`
+- **zh-Hans** 简体中文: `从此设备移除`
+
+### `agora.presenceJoined`
+
+- **en** (source, unapproved): {name} joined the circle
+- **es** Español: `{name} se unió al círculo`
+- **fr** Français: `{name} a rejoint le cercle`
+- **de** Deutsch: `{name} ist dem Kreis beigetreten`
+- **it** Italiano: `{name} è entrato nel cerchio`
+- **pt** Português: `{name} entrou no círculo`
+- **nl** Nederlands: `{name} is toegetreden tot de kring`
+- **pl** Polski: `{name} dołączył do kręgu`
+- **ru** Русский: `{name} вошёл в круг`
+- **tr** Türkçe: `{name} çembere katıldı`
+- **ar** العربية: `انضم {name} إلى الحلقة`
+- **hi** हिन्दी: `{name} मंडली में शामिल हुए`
+- **mr** मराठी: `{name} मंडळात सामील झाले`
+- **ja** 日本語: `{name}がサークルに参加しました`
+- **zh-Hans** 简体中文: `{name} 加入了共写圈`
+
+### `agora.presenceLeft`
+
+- **en** (source, unapproved): {name} left the circle
+- **es** Español: `{name} salió del círculo`
+- **fr** Français: `{name} a quitté le cercle`
+- **de** Deutsch: `{name} hat den Kreis verlassen`
+- **it** Italiano: `{name} ha lasciato il cerchio`
+- **pt** Português: `{name} saiu do círculo`
+- **nl** Nederlands: `{name} heeft de kring verlaten`
+- **pl** Polski: `{name} opuścił krąg`
+- **ru** Русский: `{name} покинул круг`
+- **tr** Türkçe: `{name} çemberden ayrıldı`
+- **ar** العربية: `غادر {name} الحلقة`
+- **hi** हिन्दी: `{name} मंडली से बाहर गए`
+- **mr** मराठी: `{name} मंडळातून बाहेर पडले`
+- **ja** 日本語: `{name}がサークルを退出しました`
+- **zh-Hans** 简体中文: `{name} 离开了共写圈`
+
+### `agora.leaveCircle`
+
+- **en** (source, unapproved): Leave this circle
+- **es** Español: `Salir de este círculo`
+- **fr** Français: `Quitter ce cercle`
+- **de** Deutsch: `Diesen Kreis verlassen`
+- **it** Italiano: `Lascia questo cerchio`
+- **pt** Português: `Sair deste círculo`
+- **nl** Nederlands: `Deze kring verlaten`
+- **pl** Polski: `Opuść ten krąg`
+- **ru** Русский: `Покинуть круг`
+- **tr** Türkçe: `Bu çemberden ayrıl`
+- **ar** العربية: `مغادرة هذه الحلقة`
+- **hi** हिन्दी: `यह मंडली छोड़ें`
+- **mr** मराठी: `हे मंडळ सोडा`
+- **ja** 日本語: `このサークルを抜ける`
+- **zh-Hans** 简体中文: `退出此共写圈`
+
+### `agora.leaveConfirm`
+
+- **en** (source, unapproved): You will lose access to {book} and Beuk will remove it from this device. What you wrote stays in the book.
+- **es** Español: `Perderás el acceso a {book} y Beuk lo eliminará de este dispositivo. Lo que escribiste permanece en el libro.`
+- **fr** Français: `Vous perdrez l’accès à {book} et Beuk le supprimera de cet appareil. Ce que vous avez écrit reste dans le livre.`
+- **de** Deutsch: `Sie verlieren den Zugang zu {book} und Beuk entfernt es von diesem Gerät. Was Sie geschrieben haben, bleibt im Buch.`
+- **it** Italiano: `Perderai l’accesso a {book} e Beuk lo rimuoverà da questo dispositivo. Ciò che hai scritto resta nel libro.`
+- **pt** Português: `Perderá o acesso a {book} e o Beuk removê-lo-á deste dispositivo. O que escreveu fica no livro.`
+- **nl** Nederlands: `U verliest de toegang tot {book} en Beuk verwijdert het van dit apparaat. Wat u schreef blijft in het boek.`
+- **pl** Polski: `Stracisz dostęp do {book}, a Beuk usunie ją z tego urządzenia. To, co napisałeś, zostaje w książce.`
+- **ru** Русский: `Вы потеряете доступ к {book}, и Beuk удалит её с этого устройства. Написанное вами останется в книге.`
+- **tr** Türkçe: `{book} erişimini kaybedeceksiniz ve Beuk onu bu cihazdan kaldıracak. Yazdıklarınız kitapta kalır.`
+- **ar** العربية: `ستفقد الوصول إلى {book} وسيزيله Beuk من هذا الجهاز. ما كتبته يبقى في الكتاب.`
+- **hi** हिन्दी: `आपकी {book} तक पहुँच समाप्त हो जाएगी और Beuk इसे इस उपकरण से हटा देगा। आपका लिखा पुस्तक में रहेगा।`
+- **mr** मराठी: `तुमचा {book} वरील प्रवेश संपेल आणि Beuk ते या उपकरणावरून काढून टाकेल. तुम्ही लिहिलेले पुस्तकात राहील.`
+- **ja** 日本語: `「{book}」へのアクセスを失い、このデバイスから削除されます。書いた内容は本に残ります。`
+- **zh-Hans** 简体中文: `你将失去对《{book}》的访问权限，Beuk 会将其从此设备移除。你写下的内容仍保留在书中。`
+
+### `agora.startSaveFirst`
+
+- **en** (source, unapproved): Save your latest edits to the shelf before starting a circle.
+- **es** Español: `Guarda tus últimos cambios en el estante antes de iniciar un círculo.`
+- **fr** Français: `Enregistrez vos dernières modifications avant de créer un cercle.`
+- **de** Deutsch: `Speichern Sie zuerst Ihre letzten Änderungen, bevor Sie einen Kreis starten.`
+- **it** Italiano: `Salva prima le ultime modifiche sullo scaffale prima di avviare un cerchio.`
+- **pt** Português: `Guarde primeiro as últimas alterações antes de iniciar um círculo.`
+- **nl** Nederlands: `Sla eerst uw laatste wijzigingen op voordat u een kring start.`
+- **pl** Polski: `Zapisz najpierw ostatnie zmiany na półce przed rozpoczęciem kręgu.`
+- **ru** Русский: `Сначала сохраните последние правки на полку, прежде чем создавать круг.`
+- **tr** Türkçe: `Çember başlatmadan önce son düzenlemelerinizi rafa kaydedin.`
+- **ar** العربية: `احفظ أحدث تعديلاتك على الرف قبل بدء حلقة.`
+- **hi** हिन्दी: `मंडली शुरू करने से पहले अपने ताज़ा बदलाव शेल्फ़ पर सहेजें।`
+- **mr** मराठी: `मंडळ सुरू करण्यापूर्वी तुमचे नवीन बदल शेल्फवर जतन करा.`
+- **ja** 日本語: `サークルを始める前に最新の編集を棚に保存してください。`
+- **zh-Hans** 简体中文: `创建共写圈前，请先将最新编辑保存到书架。`
+
+### `agora.startConfirm`
+
+- **en** (source, unapproved): Start an Agora circle for {book}? Anyone you invite will write live with you.
+- **es** Español: `¿Iniciar un círculo de Agora para {book}? Quienes invites escribirán en vivo contigo.`
+- **fr** Français: `Créer un cercle Agora pour {book} ? Les personnes invitées écriront en direct avec vous.`
+- **de** Deutsch: `Einen Agora-Kreis für {book} starten? Eingeladene schreiben live mit Ihnen.`
+- **it** Italiano: `Avviare un cerchio Agora per {book}? Chi inviti scriverà dal vivo con te.`
+- **pt** Português: `Iniciar um círculo Agora para {book}? Quem convidar escreverá consigo em direto.`
+- **nl** Nederlands: `Een Agora-kring starten voor {book}? Genodigden schrijven live met u mee.`
+- **pl** Polski: `Rozpocząć krąg Agora dla {book}? Zaproszone osoby będą pisać z Tobą na żywo.`
+- **ru** Русский: `Создать круг Agora для {book}? Приглашённые смогут писать вместе с вами в реальном времени.`
+- **tr** Türkçe: `{book} için bir Agora çemberi başlatılsın mı? Davet ettikleriniz sizinle canlı yazar.`
+- **ar** العربية: `هل تريد بدء حلقة Agora لكتاب {book}؟ سيكتب المدعوون معك مباشرة.`
+- **hi** हिन्दी: `{book} के लिए Agora मंडली शुरू करें? जिन्हें आप आमंत्रित करेंगे वे आपके साथ लाइव लिखेंगे।`
+- **mr** मराठी: `{book} साठी Agora मंडळ सुरू करायचे का? तुम्ही निमंत्रित केलेले लेखक तुमच्यासोबत थेट लिहितील.`
+- **ja** 日本語: `「{book}」のAgoraサークルを始めますか？招待した人とリアルタイムで執筆できます。`
+- **zh-Hans** 简体中文: `要为《{book}》创建 Agora 共写圈吗？受邀成员将与你实时共写。`
+
+### `agora.soloSplitNotice`
+
+- **en** (source, unapproved): Your earlier unsynced solo edits were kept in a separate solo book on this device.
+- **es** Español: `Tus cambios anteriores sin sincronizar se conservaron en un libro individual aparte en este dispositivo.`
+- **fr** Français: `Vos modifications hors ligne précédentes ont été conservées dans un livre séparé sur cet appareil.`
+- **de** Deutsch: `Ihre früheren nicht synchronisierten Änderungen wurden als eigenes Buch auf diesem Gerät behalten.`
+- **it** Italiano: `Le tue modifiche precedenti non sincronizzate sono state conservate in un libro separato su questo dispositivo.`
+- **pt** Português: `As suas alterações anteriores não sincronizadas foram mantidas num livro separado neste dispositivo.`
+- **nl** Nederlands: `Uw eerdere niet-gesynchroniseerde bewerkingen zijn bewaard in een apart boek op dit apparaat.`
+- **pl** Polski: `Wcześniejsze niezsynchronizowane zmiany zostały zachowane jako osobna książka na tym urządzeniu.`
+- **ru** Русский: `Ваши прежние несинхронизированные правки сохранены как отдельная книга на этом устройстве.`
+- **tr** Türkçe: `Önceki eşitlenmemiş düzenlemeleriniz bu cihazda ayrı bir kitap olarak saklandı.`
+- **ar** العربية: `تم حفظ تعديلاتك الفردية غير المتزامنة في كتاب منفصل على هذا الجهاز.`
+- **hi** हिन्दी: `आपके पहले के असिंक किए गए बदलाव इस उपकरण पर एक अलग पुस्तक में सुरक्षित रखे गए हैं।`
+- **mr** मराठी: `तुमचे पूर्वीचे सिंक न झालेले बदल या उपकरणावर वेगळ्या पुस्तकात जतन ठेवले आहेत.`
+- **ja** 日本語: `以前の未同期の編集はこのデバイスに別の単独の本として残しました。`
+- **zh-Hans** 简体中文: `你此前未同步的个人编辑已保留为此设备上的另一本独立书稿。`
+
+### Round 2: the 83 keys added (2026-12-12)
+
+### `agora.closeCircle`
+
+- **en** (source, unapproved): Close circle
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.closeCircleTitle`
+
+- **en** (source, unapproved): Close circle and return to solo
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.closeCircleConfirm`
+
+- **en** (source, unapproved): Close this circle and return “{book}” to solo mode? Everyone else loses access now, and everything written stays in your book.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.closeCircleSuccess`
+
+- **en** (source, unapproved): Circle closed — book returned to solo mode
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.removeMember`
+
+- **en** (source, unapproved): Remove
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.removeMemberAria`
+
+- **en** (source, unapproved): Remove {name}
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.ownerOnlyClose`
+
+- **en** (source, unapproved): Only the book owner can close this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.updateTooLarge`
+
+- **en** (source, unapproved): A change is too large to sync (over 4 MB) — {n} changes waiting
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.updateTooLargeOne`
+
+- **en** (source, unapproved): A change is too large to sync (over 4 MB) — 1 change waiting
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.closedHeadline`
+
+- **en** (source, unapproved): {owner} closed the circle for {book} on {date}. It will be removed from this device.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.bookDeletedHeadline`
+
+- **en** (source, unapproved): {owner} deleted {book} on {date}. It will be removed from this device.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.ownerDeletedHeadline`
+
+- **en** (source, unapproved): {owner} deleted their Beuk account on {date}. {book} will be removed from this device.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.inviteWrongEmail`
+
+- **en** (source, unapproved): This invitation was sent to a different email address. Sign in with the invited address to accept it.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.titleValid`
+
+- **en** (source, unapproved): You’re invited into the circle of {book} — Agora
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.titleInvalid`
+
+- **en** (source, unapproved): Invitation — Agora
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.headline`
+
+- **en** (source, unapproved): You’re invited into the circle of {book}
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.subtitle`
+
+- **en** (source, unapproved): {owner} invited you to join as {role}.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.notFoundHeading`
+
+- **en** (source, unapproved): This invitation could not be found
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.notFoundCopy`
+
+- **en** (source, unapproved): Check the link in your email, or ask the book owner to send a fresh invitation.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.expiredHeading`
+
+- **en** (source, unapproved): This invitation has expired
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.expiredCopy`
+
+- **en** (source, unapproved): Agora invitations keep for 14 days. Ask the book owner to send a new invitation.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.revokedHeading`
+
+- **en** (source, unapproved): This invitation was revoked
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.revokedCopy`
+
+- **en** (source, unapproved): The book owner cancelled this invitation before it was used.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.acceptedHeading`
+
+- **en** (source, unapproved): This invitation has already been used
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.acceptedCopy`
+
+- **en** (source, unapproved): If you already joined this circle, open Beuk Studio to find the book on your shelf.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.disabledHeading`
+
+- **en** (source, unapproved): Agora is not enabled on this server
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.disabledCopy`
+
+- **en** (source, unapproved): Live co-writing is currently turned off here.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.goToStudio`
+
+- **en** (source, unapproved): Go to Beuk Studio
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.openInStudio`
+
+- **en** (source, unapproved): Open in Beuk Studio
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.alreadyMember`
+
+- **en** (source, unapproved): You are already in this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.signInPrompt`
+
+- **en** (source, unapproved): Sign in or create a Beuk account with {email} to join this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.signInCta`
+
+- **en** (source, unapproved): Sign in to join
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.createAccountCta`
+
+- **en** (source, unapproved): Create account and join
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.passwordLabel`
+
+- **en** (source, unapproved): Password
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.switchToRegister`
+
+- **en** (source, unapproved): New to Beuk? Create an account
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.switchToLogin`
+
+- **en** (source, unapproved): Already have an account? Sign in
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.wrongEmail`
+
+- **en** (source, unapproved): This invitation was sent to {invitedEmail}, but you are signed in as {currentEmail}. Sign out and sign in with {invitedEmail} to join.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.signOutAndSwitch`
+
+- **en** (source, unapproved): Sign out and switch account
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.paidNote`
+
+- **en** (source, unapproved): Your invitation stays open until {expires}. Subscribe to a paid Beuk plan to join this circle — Beuk’s free trial does not include Agora.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.viewPlans`
+
+- **en** (source, unapproved): View Beuk plans
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.signedInAs`
+
+- **en** (source, unapproved): Signed in as {email}. Accepting adds “{book}” to your shelf in Beuk Studio.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.joining`
+
+- **en** (source, unapproved): Joining the circle…
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.couldNotAccept`
+
+- **en** (source, unapproved): Could not accept this invitation.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.networkError`
+
+- **en** (source, unapproved): Network error — please try again.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.footerNote`
+
+- **en** (source, unapproved): Agora by Beuk · Invitations are single-use and valid for 14 days.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.inviteSubject`
+
+- **en** (source, V's approved wording, restored 2026-12-12; round 2 had replaced it): {owner} invited you to write {book} with them in Agora
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.email.inviteBody`
+
+- **en** (source, V's approved wording, restored 2026-12-12; round 2 had replaced it): {owner} asked you into the circle of {book}, as a {role}. Let's collaborate and write together.
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.email.inviteExpiry`
+
+- **en** (source, V's approved wording, restored 2026-12-12; round 2 had replaced it): This invitation keeps for {days} days.
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.email.removedSubject`
+
+- **en** (source, unapproved): You were removed from the circle of {book}
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.removedHeadline`
+
+- **en** (source, unapproved): Access to “{book}” has ended
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.removedBody`
+
+- **en** (source, unapproved): {owner} removed you from the Agora circle for “{book}”. Beuk will remove the book from your devices the next time you open it. What you wrote stays in the book.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.closedSubject`
+
+- **en** (source, unapproved): The circle for {book} was closed
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.closedHeadline`
+
+- **en** (source, unapproved): The circle for “{book}” has closed
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.closedBody`
+
+- **en** (source, unapproved): {owner} closed the Agora circle for “{book}” and returned the book to solo mode. Beuk will remove the book from your devices the next time you open it. What you wrote stays in the book.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.bookDeletedSubject`
+
+- **en** (source, unapproved): “{book}” was deleted by its owner
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.bookDeletedHeadline`
+
+- **en** (source, unapproved): “{book}” is no longer available
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.bookDeletedBody`
+
+- **en** (source, unapproved): {owner} deleted “{book}”. Beuk will remove the book from your devices the next time you open it.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.ownerDeletedSubject`
+
+- **en** (source, unapproved): “{book}” is no longer shared on Beuk
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.ownerDeletedHeadline`
+
+- **en** (source, unapproved): The circle for “{book}” has ended
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.ownerDeletedBody`
+
+- **en** (source, unapproved): {owner} deleted their Beuk account, which ended the Agora circle for “{book}”. Beuk will remove the book from your devices the next time you open it.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.exportHeading`
+
+- **en** (source, unapproved): Agora — Live Writing Circle
+- **es** Español: `Agora — Círculo de escritura en vivo`
+- **fr** Français: `Agora — Cercle d’écriture en direct`
+- **de** Deutsch: `Agora — Live-Schreibkreis`
+- **it** Italiano: `Agora — Circolo di scrittura dal vivo`
+- **pt** Português: `Agora — Círculo de escrita ao vivo`
+- **nl** Nederlands: `Agora — Live schrijfkring`
+- **pl** Polski: `Agora — Krąg pisania na żywo`
+- **ru** Русский: `Agora — Круг совместного письма`
+- **tr** Türkçe: `Agora — Canlı Yazım Çemberi`
+- **ar** العربية: `Agora — دائرة الكتابة المباشرة`
+- **hi** हिन्दी: `Agora — लाइव लेखन मंडल`
+- **mr** मराठी: `Agora — थेट लेखन मंडळ`
+- **ja** 日本語: `Agora — ライブ共同執筆サークル`
+- **zh-Hans** 简体中文: `Agora — 实时协作写作圈`
+
+### `agora.exportSignInDesc`
+
+- **en** (source, unapproved): Co-write this book live with collaborators in real time. Sign in to enable Agora.
+- **es** Español: `Coescribe este libro en vivo con colaboradores. Inicia sesión para activar Agora.`
+- **fr** Français: `Coécrivez ce livre en direct avec des collaborateurs. Connectez-vous pour activer Agora.`
+- **de** Deutsch: `Schreiben Sie dieses Buch live gemeinsam mit Mitwirkenden. Melden Sie sich an, um Agora zu aktivieren.`
+- **it** Italiano: `Scrivi questo libro dal vivo con altri collaboratori. Accedi per attivare Agora.`
+- **pt** Português: `Escreva este livro ao vivo com colaboradores. Entre na sua conta para ativar o Agora.`
+- **nl** Nederlands: `Schrijf dit boek live samen met medewerkers. Log in om Agora in te schakelen.`
+- **pl** Polski: `Współtwórz tę książkę na żywo ze współpracownikami. Zaloguj się, aby włączyć Agorę.`
+- **ru** Русский: `Пишите эту книгу вместе с соавторами в реальном времени. Войдите, чтобы включить Agora.`
+- **tr** Türkçe: `Bu kitabı ortak yazarlarla canlı olarak yazın. Agora’yı etkinleştirmek için oturum açın.`
+- **ar** العربية: `شارك في تأليف هذا الكتاب مباشرة مع المتعاونين. سجّل الدخول لتفعيل Agora.`
+- **hi** हिन्दी: `सहयोगियों के साथ इस पुस्तक को लाइव सह-लेखन करें। Agora सक्षम करने के लिए साइन इन करें।`
+- **mr** मराठी: `सहलेखकांसोबत हे पुस्तक थेट सहलेखन करा. Agora सक्षम करण्यासाठी साइन इन करा.`
+- **ja** 日本語: `共同執筆者と一緒にこの本をリアルタイムで執筆できます。Agoraを有効にするにはサインインしてください。`
+- **zh-Hans** 简体中文: `与协作者实时合著本书。请登录以启用 Agora。`
+
+### `agora.exportSignInBtn`
+
+- **en** (source, unapproved): Sign in to enable Agora
+- **es** Español: `Iniciar sesión para activar Agora`
+- **fr** Français: `Se connecter pour activer Agora`
+- **de** Deutsch: `Anmelden, um Agora zu aktivieren`
+- **it** Italiano: `Accedi per attivare Agora`
+- **pt** Português: `Entrar para ativar o Agora`
+- **nl** Nederlands: `Inloggen om Agora in te schakelen`
+- **pl** Polski: `Zaloguj się, aby włączyć Agorę`
+- **ru** Русский: `Войти, чтобы включить Agora`
+- **tr** Türkçe: `Agora’yı etkinleştirmek için oturum aç`
+- **ar** العربية: `تسجيل الدخول لتفعيل Agora`
+- **hi** हिन्दी: `Agora सक्षम करने के लिए साइन इन करें`
+- **mr** मराठी: `Agora सक्षम करण्यासाठी साइन इन करा`
+- **ja** 日本語: `サインインしてAgoraを有効化`
+- **zh-Hans** 简体中文: `登录以启用 Agora`
+
+### `agora.exportSoloDesc`
+
+- **en** (source, unapproved): Enable Agora to save this story to your shelf and switch this tab into live collaborative mode.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.exportEnableToggle`
+
+- **en** (source, unapproved): Enable Agora for this book
+- **es** Español: `Activar Agora para este libro`
+- **fr** Français: `Activer Agora pour ce livre`
+- **de** Deutsch: `Agora für dieses Buch aktivieren`
+- **it** Italiano: `Attiva Agora per questo libro`
+- **pt** Português: `Ativar Agora para este livro`
+- **nl** Nederlands: `Agora inschakelen voor dit boek`
+- **pl** Polski: `Włącz Agorę dla tej książki`
+- **ru** Русский: `Включить Agora для этой книги`
+- **tr** Türkçe: `Bu kitap için Agora’yı etkinleştir`
+- **ar** العربية: `تفعيل Agora لهذا الكتاب`
+- **hi** हिन्दी: `इस पुस्तक के लिए Agora सक्षम करें`
+- **mr** मराठी: `या पुस्तकासाठी Agora सक्षम करा`
+- **ja** 日本語: `この本でAgoraを有効にする`
+- **zh-Hans** 简体中文: `为本书启用 Agora`
+
+### `agora.exportSaveAndOpen`
+
+- **en** (source, unapproved): Save & start Agora
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.exportOpenTab`
+
+- **en** (source, unapproved): Open in Agora tab
+- **es** Español: `Abrir en pestaña de Agora`
+- **fr** Français: `Ouvrir dans un onglet Agora`
+- **de** Deutsch: `In Agora-Tab öffnen`
+- **it** Italiano: `Apri nella scheda Agora`
+- **pt** Português: `Abrir na aba do Agora`
+- **nl** Nederlands: `Openen in Agora-tabblad`
+- **pl** Polski: `Otwórz w karcie Agory`
+- **ru** Русский: `Открыть во вкладке Agora`
+- **tr** Türkçe: `Agora sekmesinde aç`
+- **ar** العربية: `فتح في علامة تبويب Agora`
+- **hi** हिन्दी: `Agora टैब में खोलें`
+- **mr** मराठी: `Agora टॅबमध्ये उघडा`
+- **ja** 日本語: `Agoraタブで開く`
+- **zh-Hans** 简体中文: `在 Agora 标签页中打开`
+
+### `agora.exportManageCircle`
+
+- **en** (source, unapproved): Manage circle
+- **es** Español: `Gestionar círculo`
+- **fr** Français: `Gérer le cercle`
+- **de** Deutsch: `Kreis verwalten`
+- **it** Italiano: `Gestisci circolo`
+- **pt** Português: `Gerenciar círculo`
+- **nl** Nederlands: `Kring beheren`
+- **pl** Polski: `Zarządzaj kręgiem`
+- **ru** Русский: `Управление кругом`
+- **tr** Türkçe: `Çemberi yönet`
+- **ar** العربية: `إدارة الدائرة`
+- **hi** हिन्दी: `मंडल प्रबंधित करें`
+- **mr** मराठी: `मंडळ व्यवस्थापित करा`
+- **ja** 日本語: `サークルを管理`
+- **zh-Hans** 简体中文: `管理写作圈`
+
+### `agora.exportActiveDesc`
+
+- **en** (source, unapproved): This book is an active Agora circle ({n} in the circle).
+- **es** Español: `Este libro es un círculo activo de Agora ({n} en el círculo).`
+- **fr** Français: `Ce livre est un cercle Agora actif ({n} dans le cercle).`
+- **de** Deutsch: `Dieses Buch ist ein aktiver Agora-Kreis ({n} im Kreis).`
+- **it** Italiano: `Questo libro è un circolo Agora attivo ({n} nel circolo).`
+- **pt** Português: `Este livro é um círculo ativo do Agora ({n} no círculo).`
+- **nl** Nederlands: `Dit boek is een actieve Agora-kring ({n} in de kring).`
+- **pl** Polski: `Ta książka jest aktywnym kręgiem Agory ({n} w kręgu).`
+- **ru** Русский: `Эта книга — активный круг Agora ({n} в круге).`
+- **tr** Türkçe: `Bu kitap etkin bir Agora çemberidir (çemberde {n} kişi).`
+- **ar** العربية: `هذا الكتاب دائرة Agora نشطة ({n} في الدائرة).`
+- **hi** हिन्दी: `यह पुस्तक एक सक्रिय Agora मंडल है (मंडल में {n})।`
+- **mr** मराठी: `हे पुस्तक सक्रिय Agora मंडळ आहे (मंडळात {n}).`
+- **ja** 日本語: `この本は有効なAgoraサークルです（サークル内 {n} 人）。`
+- **zh-Hans** 简体中文: `本书已是活跃的 Agora 写作圈（圈内 {n} 人）。`
+
+### `agora.modeIndicator`
+
+- **en** (source, unapproved): Agora mode
+- **es** Español: `Modo Agora`
+- **fr** Français: `Mode Agora`
+- **de** Deutsch: `Agora-Modus`
+- **it** Italiano: `Modalità Agora`
+- **pt** Português: `Modo Agora`
+- **nl** Nederlands: `Agora-modus`
+- **pl** Polski: `Tryb Agora`
+- **ru** Русский: `Режим Agora`
+- **tr** Türkçe: `Agora modu`
+- **ar** العربية: `وضع Agora`
+- **hi** हिन्दी: `Agora मोड`
+- **mr** मराठी: `Agora मोड`
+- **ja** 日本語: `Agoraモード`
+- **zh-Hans** 简体中文: `Agora 模式`
+
+### `agora.popupBlocked`
+
+- **en** (source, unapproved): Circle enabled and saved. Click "Open in Agora tab" if your browser blocked the new tab.
+- **es** Español: `Círculo activado y guardado. Haz clic en "Abrir en pestaña de Agora" si el navegador bloqueó la nueva pestaña.`
+- **fr** Français: `Cercle activé et enregistré. Cliquez sur « Ouvrir dans un onglet Agora » si votre navigateur a bloqué le nouvel onglet.`
+- **de** Deutsch: `Kreis aktiviert und gespeichert. Klicken Sie auf „In Agora-Tab öffnen“, falls Ihr Browser den neuen Tab blockiert hat.`
+- **it** Italiano: `Circolo attivato e salvato. Fai clic su "Apri nella scheda Agora" se il browser ha bloccato la nuova scheda.`
+- **pt** Português: `Círculo ativado e salvo. Clique em "Abrir na aba do Agora" se o navegador bloqueou a nova aba.`
+- **nl** Nederlands: `Kring ingeschakeld en opgeslagen. Klik op "Openen in Agora-tabblad" als je browser het nieuwe tabblad blokkeerde.`
+- **pl** Polski: `Krąg włączony i zapisany. Kliknij „Otwórz w karcie Agory”, jeśli przeglądarka zablokowała nową kartę.`
+- **ru** Русский: `Круг включён и сохранён. Нажмите «Открыть во вкладке Agora», если браузер заблокировал новую вкладку.`
+- **tr** Türkçe: `Çember etkinleştirildi ve kaydedildi. Tarayıcınız yeni sekmeyi engellediyse "Agora sekmesinde aç"a tıklayın.`
+- **ar** العربية: `تم تفعيل الدائرة وحفظها. انقر على «فتح في علامة تبويب Agora» إذا حظر متصفحك علامة التبويب الجديدة.`
+- **hi** हिन्दी: `मंडल सक्षम और सहेजा गया। यदि ब्राउज़र ने नया टैब ब्लॉक किया हो तो "Agora टैब में खोलें" पर क्लिक करें।`
+- **mr** मराठी: `मंडळ सक्षम आणि जतन केले गेले. ब्राउझरने नवीन टॅब ब्लॉक केल्यास "Agora टॅबमध्ये उघडा" वर क्लिक करा.`
+- **ja** 日本語: `サークルを有効化して保存しました。新しいタブがブロックされた場合は「Agoraタブで開く」をクリックしてください。`
+- **zh-Hans** 简体中文: `写作圈已启用并保存。如果浏览器阻止了新标签页，请点击“在 Agora 标签页中打开”。`
+
+### `agora.exportConfirmTitle`
+
+- **en** (source, unapproved): Share this story in Agora?
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.exportConfirmBody`
+
+- **en** (source, unapproved): Your current story “{book}” will be saved to your shelf and shared in an Agora circle so invited collaborators can write with you in real time.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.exportConfirmYes`
+
+- **en** (source, unapproved): Share & start Agora
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardBlocked`
+
+- **en** (source, unapproved): Close or leave the Agora circle before replacing the open book.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardImportTitle`
+
+- **en** (source, unapproved): Close or leave the Agora circle before importing a new manuscript.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardBackupTitle`
+
+- **en** (source, unapproved): Close or leave the Agora circle before opening a backup file.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardRestoreTitle`
+
+- **en** (source, unapproved): Whole-book local restore is unavailable while in Agora mode.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardSwitchTitle`
+
+- **en** (source, unapproved): Switch away from this Agora circle?
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardSwitchBody`
+
+- **en** (source, unapproved): You are currently collaborating in “{book}”. Switching books will leave this live session, while keeping the circle active on your shelf so you can reopen it anytime.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardSwitchYes`
+
+- **en** (source, unapproved): Switch books
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.docTooLargeOne`
+
+- **en** (source, unapproved): This chapter is too large to save to the circle — split it into two chapters or remove large pasted content (1 change waiting)
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.docTooLarge`
+
+- **en** (source, unapproved): This chapter is too large to save to the circle — split it into two chapters or remove large pasted content ({n} changes waiting)
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.docTooLarge`
+
+- **en** (source, unapproved): This chapter is too large to save to the circle. Split it into two chapters or remove large pasted content.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.drawerClose`
+
+- **en** (source, unapproved): Close
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.revokeInvite`
+
+- **en** (source, unapproved): Revoke invitation
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.untitledBook`
+
+- **en** (source, unapproved): Untitled Book
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.defaultOwner`
+
+- **en** (source, unapproved): The owner
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.signInRequired`
+
+- **en** (source, unapproved): Sign in required.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.notEnabled`
+
+- **en** (source, unapproved): Agora is not enabled.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.notAllowed`
+
+- **en** (source, unapproved): Agora is not enabled for this account.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.circleNotFound`
+
+- **en** (source, unapproved): Circle not found.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.notInCircle`
+
+- **en** (source, unapproved): Not in this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ifMatchRequired`
+
+- **en** (source, unapproved): Save your book first and send its current revision in If-Match before starting a circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.startFailed`
+
+- **en** (source, unapproved): Could not start the circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.invalidRole`
+
+- **en** (source, unapproved): Role must be co_author or viewer.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.invalidEmail`
+
+- **en** (source, unapproved): Please enter a valid email address.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.selfInvite`
+
+- **en** (source, unapproved): You are already the owner of this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerOnlyInvite`
+
+- **en** (source, unapproved): Only the book owner can send invitations.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerOnlyRevoke`
+
+- **en** (source, unapproved): Only the book owner can revoke invitations.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerOnlyRoles`
+
+- **en** (source, unapproved): Only the book owner can change member roles.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerOnlyRemove`
+
+- **en** (source, unapproved): Only the book owner can remove members.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerOnlyRestore`
+
+- **en** (source, unapproved): Only the book owner can restore a snapshot.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerRoleFixed`
+
+- **en** (source, unapproved): The book owner role cannot be changed.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerCannotBeRemoved`
+
+- **en** (source, unapproved): The book owner cannot be removed.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerCannotLeave`
+
+- **en** (source, unapproved): The book owner cannot leave their own circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.memberCap`
+
+- **en** (source, unapproved): This circle already has the maximum of {max} members.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.alreadyMember`
+
+- **en** (source, unapproved): That writer is already in this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.memberNotFound`
+
+- **en** (source, unapproved): Member not found in this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.inviteSendFailed`
+
+- **en** (source, unapproved): Could not send invitation.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.inviteNotFound`
+
+- **en** (source, unapproved): Invitation not found or already accepted.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.inviteRevokeFailed`
+
+- **en** (source, unapproved): Could not revoke invitation.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.inviteAcceptFailed`
+
+- **en** (source, unapproved): Could not accept invitation.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.cannotSnapshot`
+
+- **en** (source, unapproved): Cannot take snapshots with this role.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.snapshotNotFound`
+
+- **en** (source, unapproved): Snapshot not found.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.renewToRestore`
+
+- **en** (source, unapproved): Renew to restore snapshots.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.restoreConfirmRequired`
+
+- **en** (source, unapproved): Explicit confirmation is required before restoring a snapshot.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.restoreFailed`
+
+- **en** (source, unapproved): Could not restore snapshot.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureNotFound`
+
+- **en** (source, unapproved): Picture not found.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.readOnlyPictureUpload`
+
+- **en** (source, unapproved): Read-only members cannot upload pictures.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureStoreFailed`
+
+- **en** (source, unapproved): Could not store picture.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.invalidDocName`
+
+- **en** (source, unapproved): Invalid document name.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.authFailed`
+
+- **en** (source, unapproved): Authentication failed.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.connectionRefused`
+
+- **en** (source, unapproved): Connection refused.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.tooManyUpgrades`
+
+- **en** (source, unapproved): Too many upgrade requests.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.connectionLimit`
+
+- **en** (source, unapproved): Connection limit ({max}) reached.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.unauthQueueLimit`
+
+- **en** (source, unapproved): Unauthenticated message queue limit exceeded.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.connectionClosed`
+
+- **en** (source, unapproved): Connection closed.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.payloadTooLarge`
+
+- **en** (source, unapproved): Message exceeds maximum payload size.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.docNotAuthed`
+
+- **en** (source, unapproved): Document not authenticated on this connection.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.readOnlyDoc`
+
+- **en** (source, unapproved): Read-only access to this document.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.close.removed`
+
+- **en** (source, unapproved): Removed from circle
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.close.left`
+
+- **en** (source, unapproved): Left circle
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.close.accountDeleted`
+
+- **en** (source, unapproved): Account deleted
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.close.shutdown`
+
+- **en** (source, unapproved): Server shutting down
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.originMissing`
+
+- **en** (source, unapproved): Missing Origin header.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.originConfig`
+
+- **en** (source, unapproved): Invalid server appBaseUrl configuration.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.originMalformed`
+
+- **en** (source, unapproved): Malformed Origin header.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.originMismatch`
+
+- **en** (source, unapproved): Origin mismatch ({actual} !== {expected}).
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureInvalidHash`
+
+- **en** (source, unapproved): Invalid picture sha256 hash.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureUnsupportedType`
+
+- **en** (source, unapproved): Unsupported picture media type.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureInvalidBase64`
+
+- **en** (source, unapproved): Picture payload must be canonical base64.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureTooLarge`
+
+- **en** (source, unapproved): Picture exceeds maximum allowed size.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureHashMismatch`
+
+- **en** (source, unapproved): Picture hash does not match uploaded bytes.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+## 69. Agora Part 1 round 5 — neutral cap wording, Reviewer role, Feedback panel, and live Jump/Follow (31 keys: 3 reworded, 28 new — all 14 non-English packs UNSIGNED)
+
+Status: **UNSIGNED** for all 14 non-English language packs (`es`, `fr`, `de`, `it`, `pt`, `nl`, `pl`, `ru`, `tr`, `ar`, `hi`, `mr`, `ja`, `zh-Hans`). English is the source wording; each draft below awaits V's sign-off.
+
+### `agora.docTooLarge`
+
+- **en** (source): This section or book metadata is too large to save to the circle — trim large pasted content or split long chapters ({n} changes waiting)
+- **es** Español *(UNSIGNED)*: `Esta sección o los metadatos del libro son demasiado grandes para guardarlos en el círculo — recorta contenido pegado grande o divide capítulos largos ({n} cambios en espera)`
+- **fr** Français *(UNSIGNED)*: `Cette section ou les métadonnées du livre sont trop volumineuses pour être enregistrées dans le cercle — réduisez les contenus collés volumineux ou divisez les longs chapitres ({n} modifications en attente)`
+- **de** Deutsch *(UNSIGNED)*: `Dieser Abschnitt oder die Buch-Metadaten sind zu groß zum Speichern im Kreis — kürzen Sie große eingefügte Inhalte oder teilen Sie lange Kapitel ({n} ausstehende Änderungen)`
+- **it** Italiano *(UNSIGNED)*: `Questa sezione o i metadati del libro sono troppo grandi per essere salvati nel circolo — riduci i contenuti incollati voluminosi o dividi i capitoli lunghi ({n} modifiche in attesa)`
+- **pt** Português *(UNSIGNED)*: `Esta secção ou os metadados do livro são demasiado grandes para guardar no círculo — reduza conteúdo colado grande ou divida capítulos longos ({n} alterações em espera)`
+- **nl** Nederlands *(UNSIGNED)*: `Deze sectie of de boekmetadata zijn te groot om in de kring op te slaan — kort grote geplakte inhoud in of splits lange hoofdstukken ({n} wijzigingen in afwachting)`
+- **pl** Polski *(UNSIGNED)*: `Ta sekcja lub metadane książki są zbyt duże, aby zapisać je w kręgu — skróć duże wklejone treści lub podziel długie rozdziały (oczekujące zmiany: {n})`
+- **ru** Русский *(UNSIGNED)*: `Этот раздел или метаданные книги слишком велики для сохранения в круге — сократите крупные вставленные фрагменты или разделите длинные главы (ожидающих изменений: {n})`
+- **tr** Türkçe *(UNSIGNED)*: `Bu bölüm veya kitap üst verisi çembere kaydedilemeyecek kadar büyük — yapıştırılan büyük içerikleri kısaltın veya uzun bölümleri bölün ({n} değişiklik bekliyor)`
+- **ar** العربية *(UNSIGNED)*: `هذا القسم أو البيانات الوصفية للكتاب أكبر من أن يُحفظ في الدائرة — اختصر المحتوى الملصق الكبير أو قسّم الفصول الطويلة (تغييرات بانتظار الحفظ: {n})`
+- **hi** हिन्दी *(UNSIGNED)*: `यह अनुभाग या किताब का मेटाडेटा मंडल में सहेजने के लिए बहुत बड़ा है — बड़े पेस्ट किए गए अंश घटाएँ या लंबे अध्याय बाँटें ({n} बदलाव प्रतीक्षारत)`
+- **mr** मराठी *(UNSIGNED)*: `हा विभाग किंवा पुस्तकाचा मेटाडेटा मंडळात जतन करण्यासाठी खूप मोठा आहे — मोठा पेस्ट केलेला मजकूर कमी करा किंवा लांब प्रकरणे विभागा ({n} बदल प्रलंबित)`
+- **ja** 日本語 *(UNSIGNED)*: `このセクションまたは本のメタデータは大きすぎてサークルに保存できません — 大きな貼り付け内容を削るか、長い章を分割してください（{n} 件の変更が待機中）`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此章节或书籍元数据过大，无法保存到共写圈 — 请精简粘贴的大段内容或拆分长章节（{n} 项更改等待同步）`
+
+### `agora.docTooLargeOne`
+
+- **en** (source): This section or book metadata is too large to save to the circle — trim large pasted content or split long chapters (1 change waiting)
+- **es** Español *(UNSIGNED)*: `Esta sección o los metadatos del libro son demasiado grandes para guardarlos en el círculo — recorta contenido pegado grande o divide capítulos largos (1 cambio en espera)`
+- **fr** Français *(UNSIGNED)*: `Cette section ou les métadonnées du livre sont trop volumineuses pour être enregistrées dans le cercle — réduisez les contenus collés volumineux ou divisez les longs chapitres (1 modification en attente)`
+- **de** Deutsch *(UNSIGNED)*: `Dieser Abschnitt oder die Buch-Metadaten sind zu groß zum Speichern im Kreis — kürzen Sie große eingefügte Inhalte oder teilen Sie lange Kapitel (1 ausstehende Änderung)`
+- **it** Italiano *(UNSIGNED)*: `Questa sezione o i metadati del libro sono troppo grandi per essere salvati nel circolo — riduci i contenuti incollati voluminosi o dividi i capitoli lunghi (1 modifica in attesa)`
+- **pt** Português *(UNSIGNED)*: `Esta secção ou os metadados do livro são demasiado grandes para guardar no círculo — reduza conteúdo colado grande ou divida capítulos longos (1 alteração em espera)`
+- **nl** Nederlands *(UNSIGNED)*: `Deze sectie of de boekmetadata zijn te groot om in de kring op te slaan — kort grote geplakte inhoud in of splits lange hoofdstukken (1 wijziging in afwachting)`
+- **pl** Polski *(UNSIGNED)*: `Ta sekcja lub metadane książki są zbyt duże, aby zapisać je w kręgu — skróć duże wklejone treści lub podziel długie rozdziały (1 oczekująca zmiana)`
+- **ru** Русский *(UNSIGNED)*: `Этот раздел или метаданные книги слишком велики для сохранения в круге — сократите крупные вставленные фрагменты или разделите длинные главы (ожидает 1 изменение)`
+- **tr** Türkçe *(UNSIGNED)*: `Bu bölüm veya kitap üst verisi çembere kaydedilemeyecek kadar büyük — yapıştırılan büyük içerikleri kısaltın veya uzun bölümleri bölün (1 değişiklik bekliyor)`
+- **ar** العربية *(UNSIGNED)*: `هذا القسم أو البيانات الوصفية للكتاب أكبر من أن يُحفظ في الدائرة — اختصر المحتوى الملصق الكبير أو قسّم الفصول الطويلة (تغيير واحد بانتظار الحفظ)`
+- **hi** हिन्दी *(UNSIGNED)*: `यह अनुभाग या किताब का मेटाडेटा मंडल में सहेजने के लिए बहुत बड़ा है — बड़े पेस्ट किए गए अंश घटाएँ या लंबे अध्याय बाँटें (1 बदलाव प्रतीक्षारत)`
+- **mr** मराठी *(UNSIGNED)*: `हा विभाग किंवा पुस्तकाचा मेटाडेटा मंडळात जतन करण्यासाठी खूप मोठा आहे — मोठा पेस्ट केलेला मजकूर कमी करा किंवा लांब प्रकरणे विभागा (1 बदल प्रलंबित)`
+- **ja** 日本語 *(UNSIGNED)*: `このセクションまたは本のメタデータは大きすぎてサークルに保存できません — 大きな貼り付け内容を削るか、長い章を分割してください（1 件の変更が待機中）`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此章节或书籍元数据过大，无法保存到共写圈 — 请精简粘贴的大段内容或拆分长章节（1 项更改等待同步）`
+
+### `agora.error.docTooLarge`
+
+- **en** (source): This section or book metadata is too large to save to the circle. Trim large pasted content or split long chapters.
+- **es** Español *(UNSIGNED)*: `Esta sección o los metadatos del libro son demasiado grandes para guardarlos en el círculo. Recorta contenido pegado grande o divide capítulos largos.`
+- **fr** Français *(UNSIGNED)*: `Cette section ou les métadonnées du livre sont trop volumineuses pour être enregistrées dans le cercle. Réduisez les contenus collés volumineux ou divisez les longs chapitres.`
+- **de** Deutsch *(UNSIGNED)*: `Dieser Abschnitt oder die Buch-Metadaten sind zu groß zum Speichern im Kreis. Kürzen Sie große eingefügte Inhalte oder teilen Sie lange Kapitel.`
+- **it** Italiano *(UNSIGNED)*: `Questa sezione o i metadati del libro sono troppo grandi per essere salvati nel circolo. Riduci i contenuti incollati voluminosi o dividi i capitoli lunghi.`
+- **pt** Português *(UNSIGNED)*: `Esta secção ou os metadados do livro são demasiado grandes para guardar no círculo. Reduza conteúdo colado grande ou divida capítulos longos.`
+- **nl** Nederlands *(UNSIGNED)*: `Deze sectie of de boekmetadata zijn te groot om in de kring op te slaan. Kort grote geplakte inhoud in of splits lange hoofdstukken.`
+- **pl** Polski *(UNSIGNED)*: `Ta sekcja lub metadane książki są zbyt duże, aby zapisać je w kręgu. Skróć duże wklejone treści lub podziel długie rozdziały.`
+- **ru** Русский *(UNSIGNED)*: `Этот раздел или метаданные книги слишком велики для сохранения в круге. Сократите крупные вставленные фрагменты или разделите длинные главы.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu bölüm veya kitap üst verisi çembere kaydedilemeyecek kadar büyük. Yapıştırılan büyük içerikleri kısaltın veya uzun bölümleri bölün.`
+- **ar** العربية *(UNSIGNED)*: `هذا القسم أو البيانات الوصفية للكتاب أكبر من أن يُحفظ في الدائرة. اختصر المحتوى الملصق الكبير أو قسّم الفصول الطويلة.`
+- **hi** हिन्दी *(UNSIGNED)*: `यह अनुभाग या किताब का मेटाडेटा मंडल में सहेजने के लिए बहुत बड़ा है। बड़े पेस्ट किए गए अंश घटाएँ या लंबे अध्याय बाँटें।`
+- **mr** मराठी *(UNSIGNED)*: `हा विभाग किंवा पुस्तकाचा मेटाडेटा मंडळात जतन करण्यासाठी खूप मोठा आहे. मोठा पेस्ट केलेला मजकूर कमी करा किंवा लांब प्रकरणे विभागा.`
+- **ja** 日本語 *(UNSIGNED)*: `このセクションまたは本のメタデータは大きすぎてサークルに保存できません。大きな貼り付け内容を削るか、長い章を分割してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此章节或书籍元数据过大，无法保存到共写圈。请精简粘贴的大段内容或拆分长章节。`
+
+### `agora.role.reviewer`
+
+- **en** (source): Reviewer
+- **es** Español *(UNSIGNED)*: `Revisor`
+- **fr** Français *(UNSIGNED)*: `Relecteur`
+- **de** Deutsch *(UNSIGNED)*: `Prüfer`
+- **it** Italiano *(UNSIGNED)*: `Revisore`
+- **pt** Português *(UNSIGNED)*: `Revisor`
+- **nl** Nederlands *(UNSIGNED)*: `Beoordelaar`
+- **pl** Polski *(UNSIGNED)*: `Recenzent`
+- **ru** Русский *(UNSIGNED)*: `Рецензент`
+- **tr** Türkçe *(UNSIGNED)*: `İnceleyici`
+- **ar** العربية *(UNSIGNED)*: `مراجع`
+- **hi** हिन्दी *(UNSIGNED)*: `समीक्षक`
+- **mr** मराठी *(UNSIGNED)*: `समीक्षक`
+- **ja** 日本語 *(UNSIGNED)*: `レビュアー`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `审阅者`
+
+### `agora.reviewerReadOnly`
+
+- **en** (source): You are a reviewer in this circle. You can read and leave margin comments, but you cannot edit chapter prose.
+- **es** Español *(UNSIGNED)*: `Eres revisor en este círculo. Puedes leer y dejar comentarios al margen, pero no editar el texto del capítulo.`
+- **fr** Français *(UNSIGNED)*: `Vous êtes relecteur dans ce cercle. Vous pouvez lire et laisser des commentaires en marge, mais vous ne pouvez pas modifier le texte des chapitres.`
+- **de** Deutsch *(UNSIGNED)*: `Sie sind Prüfer in diesem Kreis. Sie können lesen und Randkommentare hinterlassen, aber den Kapiteltext nicht bearbeiten.`
+- **it** Italiano *(UNSIGNED)*: `Sei un revisore in questo circolo. Puoi leggere e lasciare commenti a margine, ma non puoi modificare il testo del capitolo.`
+- **pt** Português *(UNSIGNED)*: `É revisor neste círculo. Pode ler e deixar comentários à margem, mas não pode editar o texto do capítulo.`
+- **nl** Nederlands *(UNSIGNED)*: `U bent beoordelaar in deze kring. U kunt lezen en kanttekeningen plaatsen, maar de hoofdstuktekst niet bewerken.`
+- **pl** Polski *(UNSIGNED)*: `Jesteś recenzentem w tym kręgu. Możesz czytać i dodawać komentarze na marginesie, ale nie możesz edytować tekstu rozdziału.`
+- **ru** Русский *(UNSIGNED)*: `Вы рецензент в этом круге. Вы можете читать и оставлять комментарии на полях, но не можете редактировать текст глав.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu çemberde inceleyicisiniz. Okuyabilir ve kenar notu bırakabilirsiniz, ancak bölüm metnini düzenleyemezsiniz.`
+- **ar** العربية *(UNSIGNED)*: `أنت مراجع في هذه الدائرة. يمكنك القراءة وترك تعليقات هامشية، لكن لا يمكنك تعديل نص الفصل.`
+- **hi** हिन्दी *(UNSIGNED)*: `आप इस मंडल में समीक्षक हैं। आप पढ़ सकते हैं और हाशिए पर टिप्पणियाँ छोड़ सकते हैं, पर अध्याय का पाठ संपादित नहीं कर सकते।`
+- **mr** मराठी *(UNSIGNED)*: `तुम्ही या मंडळात समीक्षक आहात. तुम्ही वाचू शकता आणि समासात टिप्पण्या लिहू शकता, पण प्रकरणाचा मजकूर संपादित करू शकत नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `あなたはこのサークルのレビュアーです。閲覧と余白コメントはできますが、章の本文は編集できません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `你是此共写圈的审阅者。你可以阅读并留下页边批注，但不能编辑章节正文。`
+
+### `agora.error.commentForbidden`
+
+- **en** (source): Your role in this circle does not allow posting or editing comments.
+- **es** Español *(UNSIGNED)*: `Tu rol en este círculo no permite publicar ni editar comentarios.`
+- **fr** Français *(UNSIGNED)*: `Votre rôle dans ce cercle ne permet pas de publier ni de modifier des commentaires.`
+- **de** Deutsch *(UNSIGNED)*: `Ihre Rolle in diesem Kreis erlaubt das Verfassen oder Bearbeiten von Kommentaren nicht.`
+- **it** Italiano *(UNSIGNED)*: `Il tuo ruolo in questo circolo non consente di pubblicare o modificare commenti.`
+- **pt** Português *(UNSIGNED)*: `O seu papel neste círculo não permite publicar nem editar comentários.`
+- **nl** Nederlands *(UNSIGNED)*: `Uw rol in deze kring staat het plaatsen of bewerken van opmerkingen niet toe.`
+- **pl** Polski *(UNSIGNED)*: `Twoja rola w tym kręgu nie pozwala na dodawanie ani edytowanie komentarzy.`
+- **ru** Русский *(UNSIGNED)*: `Ваша роль в этом круге не позволяет публиковать или редактировать комментарии.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu çemberdeki rolünüz yorum göndermeye veya düzenlemeye izin vermiyor.`
+- **ar** العربية *(UNSIGNED)*: `دورك في هذه الدائرة لا يسمح بنشر التعليقات أو تعديلها.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस मंडल में आपकी भूमिका टिप्पणियाँ लिखने या संपादित करने की अनुमति नहीं देती।`
+- **mr** मराठी *(UNSIGNED)*: `या मंडळातील तुमची भूमिका टिप्पण्या लिहिण्यास किंवा संपादित करण्यास परवानगी देत नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `このサークルでのあなたの役割では、コメントの投稿や編集はできません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `你在此共写圈中的角色不允许发布或编辑批注。`
+
+### `agora.error.notMember`
+
+- **en** (source): You are not a member of this circle.
+- **es** Español *(UNSIGNED)*: `No eres miembro de este círculo.`
+- **fr** Français *(UNSIGNED)*: `Vous n’êtes pas membre de ce cercle.`
+- **de** Deutsch *(UNSIGNED)*: `Sie sind kein Mitglied dieses Kreises.`
+- **it** Italiano *(UNSIGNED)*: `Non sei membro di questo circolo.`
+- **pt** Português *(UNSIGNED)*: `Não é membro deste círculo.`
+- **nl** Nederlands *(UNSIGNED)*: `U bent geen lid van deze kring.`
+- **pl** Polski *(UNSIGNED)*: `Nie jesteś członkiem tego kręgu.`
+- **ru** Русский *(UNSIGNED)*: `Вы не участник этого круга.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu çemberin üyesi değilsiniz.`
+- **ar** العربية *(UNSIGNED)*: `لست عضوًا في هذه الدائرة.`
+- **hi** हिन्दी *(UNSIGNED)*: `आप इस मंडल के सदस्य नहीं हैं।`
+- **mr** मराठी *(UNSIGNED)*: `तुम्ही या मंडळाचे सदस्य नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `あなたはこのサークルのメンバーではありません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `你不是此共写圈的成员。`
+
+### `agora.checkpointPreRestore`
+
+- **en** (source): Before restore
+- **es** Español *(UNSIGNED)*: `Antes de restaurar`
+- **fr** Français *(UNSIGNED)*: `Avant restauration`
+- **de** Deutsch *(UNSIGNED)*: `Vor Wiederherstellung`
+- **it** Italiano *(UNSIGNED)*: `Prima del ripristino`
+- **pt** Português *(UNSIGNED)*: `Antes de restaurar`
+- **nl** Nederlands *(UNSIGNED)*: `Vóór herstel`
+- **pl** Polski *(UNSIGNED)*: `Przed przywróceniem`
+- **ru** Русский *(UNSIGNED)*: `До восстановления`
+- **tr** Türkçe *(UNSIGNED)*: `Geri yüklemeden önce`
+- **ar** العربية *(UNSIGNED)*: `قبل الاستعادة`
+- **hi** हिन्दी *(UNSIGNED)*: `पुनर्स्थापना से पहले`
+- **mr** मराठी *(UNSIGNED)*: `पुनर्संचयनापूर्वी`
+- **ja** 日本語 *(UNSIGNED)*: `復元前`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `恢复前`
+
+### `agora.checkpointsOpen`
+
+- **en** (source): Circle checkpoints
+- **es** Español *(UNSIGNED)*: `Puntos de control del círculo`
+- **fr** Français *(UNSIGNED)*: `Points de repère du cercle`
+- **de** Deutsch *(UNSIGNED)*: `Kreis-Sicherungen`
+- **it** Italiano *(UNSIGNED)*: `Punti di controllo del circolo`
+- **pt** Português *(UNSIGNED)*: `Pontos de controlo do círculo`
+- **nl** Nederlands *(UNSIGNED)*: `Kring-herstelpunten`
+- **pl** Polski *(UNSIGNED)*: `Punkty kontrolne kręgu`
+- **ru** Русский *(UNSIGNED)*: `Контрольные точки круга`
+- **tr** Türkçe *(UNSIGNED)*: `Çember kontrol noktaları`
+- **ar** العربية *(UNSIGNED)*: `نقاط حفظ الدائرة`
+- **hi** हिन्दी *(UNSIGNED)*: `मंडल जाँचबिंदु`
+- **mr** मराठी *(UNSIGNED)*: `मंडळ चेकपॉइंट्स`
+- **ja** 日本語 *(UNSIGNED)*: `サークルのチェックポイント`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `共写圈检查点`
+
+### `agora.feedbackTitle`
+
+- **en** (source): Feedback
+- **es** Español *(UNSIGNED)*: `Comentarios`
+- **fr** Français *(UNSIGNED)*: `Retours`
+- **de** Deutsch *(UNSIGNED)*: `Feedback`
+- **it** Italiano *(UNSIGNED)*: `Commenti`
+- **pt** Português *(UNSIGNED)*: `Comentários`
+- **nl** Nederlands *(UNSIGNED)*: `Feedback`
+- **pl** Polski *(UNSIGNED)*: `Uwagi`
+- **ru** Русский *(UNSIGNED)*: `Отзывы`
+- **tr** Türkçe *(UNSIGNED)*: `Geri bildirim`
+- **ar** العربية *(UNSIGNED)*: `الملاحظات`
+- **hi** हिन्दी *(UNSIGNED)*: `प्रतिक्रिया`
+- **mr** मराठी *(UNSIGNED)*: `अभिप्राय`
+- **ja** 日本語 *(UNSIGNED)*: `フィードバック`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `批注`
+
+### `agora.feedbackThisChapter`
+
+- **en** (source): This chapter
+- **es** Español *(UNSIGNED)*: `Este capítulo`
+- **fr** Français *(UNSIGNED)*: `Ce chapitre`
+- **de** Deutsch *(UNSIGNED)*: `Dieses Kapitel`
+- **it** Italiano *(UNSIGNED)*: `Questo capitolo`
+- **pt** Português *(UNSIGNED)*: `Este capítulo`
+- **nl** Nederlands *(UNSIGNED)*: `Dit hoofdstuk`
+- **pl** Polski *(UNSIGNED)*: `Ten rozdział`
+- **ru** Русский *(UNSIGNED)*: `Эта глава`
+- **tr** Türkçe *(UNSIGNED)*: `Bu bölüm`
+- **ar** العربية *(UNSIGNED)*: `هذا الفصل`
+- **hi** हिन्दी *(UNSIGNED)*: `यह अध्याय`
+- **mr** मराठी *(UNSIGNED)*: `हे प्रकरण`
+- **ja** 日本語 *(UNSIGNED)*: `この章`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `本章`
+
+### `agora.feedbackWholeBook`
+
+- **en** (source): Whole book
+- **es** Español *(UNSIGNED)*: `Todo el libro`
+- **fr** Français *(UNSIGNED)*: `Tout le livre`
+- **de** Deutsch *(UNSIGNED)*: `Ganzes Buch`
+- **it** Italiano *(UNSIGNED)*: `Tutto il libro`
+- **pt** Português *(UNSIGNED)*: `Livro inteiro`
+- **nl** Nederlands *(UNSIGNED)*: `Hele boek`
+- **pl** Polski *(UNSIGNED)*: `Cała książka`
+- **ru** Русский *(UNSIGNED)*: `Вся книга`
+- **tr** Türkçe *(UNSIGNED)*: `Tüm kitap`
+- **ar** العربية *(UNSIGNED)*: `الكتاب كاملًا`
+- **hi** हिन्दी *(UNSIGNED)*: `पूरी किताब`
+- **mr** मराठी *(UNSIGNED)*: `संपूर्ण पुस्तक`
+- **ja** 日本語 *(UNSIGNED)*: `本全体`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `全书`
+
+### `agora.feedbackOpen`
+
+- **en** (source): Open
+- **es** Español *(UNSIGNED)*: `Abiertos`
+- **fr** Français *(UNSIGNED)*: `Ouverts`
+- **de** Deutsch *(UNSIGNED)*: `Offen`
+- **it** Italiano *(UNSIGNED)*: `Aperti`
+- **pt** Português *(UNSIGNED)*: `Abertos`
+- **nl** Nederlands *(UNSIGNED)*: `Open`
+- **pl** Polski *(UNSIGNED)*: `Otwarte`
+- **ru** Русский *(UNSIGNED)*: `Открытые`
+- **tr** Türkçe *(UNSIGNED)*: `Açık`
+- **ar** العربية *(UNSIGNED)*: `مفتوحة`
+- **hi** हिन्दी *(UNSIGNED)*: `खुले`
+- **mr** मराठी *(UNSIGNED)*: `खुले`
+- **ja** 日本語 *(UNSIGNED)*: `未解決`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `未解决`
+
+### `agora.feedbackResolved`
+
+- **en** (source): Resolved
+- **es** Español *(UNSIGNED)*: `Resueltos`
+- **fr** Français *(UNSIGNED)*: `Résolus`
+- **de** Deutsch *(UNSIGNED)*: `Erledigt`
+- **it** Italiano *(UNSIGNED)*: `Risolti`
+- **pt** Português *(UNSIGNED)*: `Resolvidos`
+- **nl** Nederlands *(UNSIGNED)*: `Opgelost`
+- **pl** Polski *(UNSIGNED)*: `Rozwiązane`
+- **ru** Русский *(UNSIGNED)*: `Решённые`
+- **tr** Türkçe *(UNSIGNED)*: `Çözüldü`
+- **ar** العربية *(UNSIGNED)*: `محلولة`
+- **hi** हिन्दी *(UNSIGNED)*: `सुलझे`
+- **mr** मराठी *(UNSIGNED)*: `सोडवलेले`
+- **ja** 日本語 *(UNSIGNED)*: `解決済み`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `已解决`
+
+### `agora.feedbackPlaceholder`
+
+- **en** (source): Leave a comment on this passage… Type @ to mention a member
+- **es** Español *(UNSIGNED)*: `Deja un comentario sobre este pasaje… Escribe @ para mencionar a un miembro`
+- **fr** Français *(UNSIGNED)*: `Laissez un commentaire sur ce passage… Tapez @ pour mentionner un membre`
+- **de** Deutsch *(UNSIGNED)*: `Kommentar zu dieser Stelle hinterlassen… Tippen Sie @, um ein Mitglied zu erwähnen`
+- **it** Italiano *(UNSIGNED)*: `Lascia un commento su questo passaggio… Digita @ per menzionare un membro`
+- **pt** Português *(UNSIGNED)*: `Deixe um comentário nesta passagem… Escreva @ para mencionar um membro`
+- **nl** Nederlands *(UNSIGNED)*: `Laat een opmerking achter bij deze passage… Typ @ om een lid te noemen`
+- **pl** Polski *(UNSIGNED)*: `Zostaw komentarz do tego fragmentu… Wpisz @, aby wspomnieć członka`
+- **ru** Русский *(UNSIGNED)*: `Оставьте комментарий к этому отрывку… Введите @, чтобы упомянуть участника`
+- **tr** Türkçe *(UNSIGNED)*: `Bu pasaja yorum bırakın… Bir üyeden bahsetmek için @ yazın`
+- **ar** العربية *(UNSIGNED)*: `اترك تعليقًا على هذا المقطع… اكتب @ للإشارة إلى عضو`
+- **hi** हिन्दी *(UNSIGNED)*: `इस अंश पर टिप्पणी लिखें… किसी सदस्य को उल्लेखित करने के लिए @ लिखें`
+- **mr** मराठी *(UNSIGNED)*: `या उताऱ्यावर टिप्पणी लिहा… सदस्याचा उल्लेख करण्यासाठी @ टाइप करा`
+- **ja** 日本語 *(UNSIGNED)*: `この箇所にコメントを残す… @ を入力してメンバーをメンション`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `为此段落留下批注… 输入 @ 提及成员`
+
+### `agora.feedbackMentionHint`
+
+- **en** (source): Type @ to mention a circle member
+- **es** Español *(UNSIGNED)*: `Escribe @ para mencionar a un miembro`
+- **fr** Français *(UNSIGNED)*: `Tapez @ pour mentionner un membre`
+- **de** Deutsch *(UNSIGNED)*: `@ tippen, um ein Mitglied zu erwähnen`
+- **it** Italiano *(UNSIGNED)*: `Digita @ per menzionare un membro`
+- **pt** Português *(UNSIGNED)*: `Escreva @ para mencionar um membro`
+- **nl** Nederlands *(UNSIGNED)*: `Typ @ om een kringlid te noemen`
+- **pl** Polski *(UNSIGNED)*: `Wpisz @, aby wspomnieć członka`
+- **ru** Русский *(UNSIGNED)*: `Введите @, чтобы упомянуть участника`
+- **tr** Türkçe *(UNSIGNED)*: `Üye bahsetmek için @ yazın`
+- **ar** العربية *(UNSIGNED)*: `اكتب @ للإشارة إلى عضو في الدائرة`
+- **hi** हिन्दी *(UNSIGNED)*: `सदस्य का उल्लेख करने के लिए @ लिखें`
+- **mr** मराठी *(UNSIGNED)*: `सदस्याचा उल्लेख करण्यासाठी @ टाइप करा`
+- **ja** 日本語 *(UNSIGNED)*: `@ でサークルメンバーをメンション`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `输入 @ 提及共写圈成员`
+
+### `agora.feedbackPost`
+
+- **en** (source): Comment
+- **es** Español *(UNSIGNED)*: `Comentar`
+- **fr** Français *(UNSIGNED)*: `Commenter`
+- **de** Deutsch *(UNSIGNED)*: `Kommentieren`
+- **it** Italiano *(UNSIGNED)*: `Commenta`
+- **pt** Português *(UNSIGNED)*: `Comentar`
+- **nl** Nederlands *(UNSIGNED)*: `Plaatsen`
+- **pl** Polski *(UNSIGNED)*: `Skomentuj`
+- **ru** Русский *(UNSIGNED)*: `Отправить`
+- **tr** Türkçe *(UNSIGNED)*: `Yorum yap`
+- **ar** العربية *(UNSIGNED)*: `تعليق`
+- **hi** हिन्दी *(UNSIGNED)*: `टिप्पणी करें`
+- **mr** मराठी *(UNSIGNED)*: `टिप्पणी करा`
+- **ja** 日本語 *(UNSIGNED)*: `コメント`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `发布`
+
+### `agora.feedbackEmpty`
+
+- **en** (source): No feedback here yet.
+- **es** Español *(UNSIGNED)*: `Todavía no hay comentarios aquí.`
+- **fr** Français *(UNSIGNED)*: `Aucun retour ici pour l’instant.`
+- **de** Deutsch *(UNSIGNED)*: `Hier gibt es noch kein Feedback.`
+- **it** Italiano *(UNSIGNED)*: `Ancora nessun commento qui.`
+- **pt** Português *(UNSIGNED)*: `Ainda não há comentários aqui.`
+- **nl** Nederlands *(UNSIGNED)*: `Hier is nog geen feedback.`
+- **pl** Polski *(UNSIGNED)*: `Brak uwag w tym miejscu.`
+- **ru** Русский *(UNSIGNED)*: `Здесь пока нет комментариев.`
+- **tr** Türkçe *(UNSIGNED)*: `Burada henüz geri bildirim yok.`
+- **ar** العربية *(UNSIGNED)*: `لا توجد ملاحظات هنا بعد.`
+- **hi** हिन्दी *(UNSIGNED)*: `यहाँ अभी तक कोई प्रतिक्रिया नहीं है।`
+- **mr** मराठी *(UNSIGNED)*: `इथे अजून कोणताही अभिप्राय नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `ここにはまだフィードバックがありません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这里还没有批注。`
+
+### `agora.feedbackJump`
+
+- **en** (source): Jump to passage
+- **es** Español *(UNSIGNED)*: `Ir al pasaje`
+- **fr** Français *(UNSIGNED)*: `Aller au passage`
+- **de** Deutsch *(UNSIGNED)*: `Zur Stelle springen`
+- **it** Italiano *(UNSIGNED)*: `Vai al passaggio`
+- **pt** Português *(UNSIGNED)*: `Ir para a passagem`
+- **nl** Nederlands *(UNSIGNED)*: `Ga naar passage`
+- **pl** Polski *(UNSIGNED)*: `Przejdź do fragmentu`
+- **ru** Русский *(UNSIGNED)*: `К отрывку`
+- **tr** Türkçe *(UNSIGNED)*: `Pasaja git`
+- **ar** العربية *(UNSIGNED)*: `انتقل إلى المقطع`
+- **hi** हिन्दी *(UNSIGNED)*: `अंश पर जाएँ`
+- **mr** मराठी *(UNSIGNED)*: `उताऱ्यावर जा`
+- **ja** 日本語 *(UNSIGNED)*: `該当箇所へ移動`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `跳转到段落`
+
+### `agora.feedbackReply`
+
+- **en** (source): Reply
+- **es** Español *(UNSIGNED)*: `Responder`
+- **fr** Français *(UNSIGNED)*: `Répondre`
+- **de** Deutsch *(UNSIGNED)*: `Antworten`
+- **it** Italiano *(UNSIGNED)*: `Rispondi`
+- **pt** Português *(UNSIGNED)*: `Responder`
+- **nl** Nederlands *(UNSIGNED)*: `Antwoorden`
+- **pl** Polski *(UNSIGNED)*: `Odpowiedz`
+- **ru** Русский *(UNSIGNED)*: `Ответить`
+- **tr** Türkçe *(UNSIGNED)*: `Yanıtla`
+- **ar** العربية *(UNSIGNED)*: `رد`
+- **hi** हिन्दी *(UNSIGNED)*: `उत्तर दें`
+- **mr** मराठी *(UNSIGNED)*: `उत्तर द्या`
+- **ja** 日本語 *(UNSIGNED)*: `返信`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `回复`
+
+### `agora.feedbackReplyPlaceholder`
+
+- **en** (source): Write a reply…
+- **es** Español *(UNSIGNED)*: `Escribe una respuesta…`
+- **fr** Français *(UNSIGNED)*: `Écrire une réponse…`
+- **de** Deutsch *(UNSIGNED)*: `Antwort schreiben…`
+- **it** Italiano *(UNSIGNED)*: `Scrivi una risposta…`
+- **pt** Português *(UNSIGNED)*: `Escreva uma resposta…`
+- **nl** Nederlands *(UNSIGNED)*: `Schrijf een antwoord…`
+- **pl** Polski *(UNSIGNED)*: `Napisz odpowiedź…`
+- **ru** Русский *(UNSIGNED)*: `Написать ответ…`
+- **tr** Türkçe *(UNSIGNED)*: `Yanıt yazın…`
+- **ar** العربية *(UNSIGNED)*: `اكتب ردًا…`
+- **hi** हिन्दी *(UNSIGNED)*: `उत्तर लिखें…`
+- **mr** मराठी *(UNSIGNED)*: `उत्तर लिहा…`
+- **ja** 日本語 *(UNSIGNED)*: `返信を入力…`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `写下回复…`
+
+### `agora.feedbackResolve`
+
+- **en** (source): Resolve
+- **es** Español *(UNSIGNED)*: `Resolver`
+- **fr** Français *(UNSIGNED)*: `Résoudre`
+- **de** Deutsch *(UNSIGNED)*: `Erledigen`
+- **it** Italiano *(UNSIGNED)*: `Risolvi`
+- **pt** Português *(UNSIGNED)*: `Resolver`
+- **nl** Nederlands *(UNSIGNED)*: `Oplossen`
+- **pl** Polski *(UNSIGNED)*: `Rozwiąż`
+- **ru** Русский *(UNSIGNED)*: `Решить`
+- **tr** Türkçe *(UNSIGNED)*: `Çöz`
+- **ar** العربية *(UNSIGNED)*: `حل`
+- **hi** हिन्दी *(UNSIGNED)*: `सुलझाएँ`
+- **mr** मराठी *(UNSIGNED)*: `सोडवा`
+- **ja** 日本語 *(UNSIGNED)*: `解決にする`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `标记已解决`
+
+### `agora.feedbackReopen`
+
+- **en** (source): Reopen
+- **es** Español *(UNSIGNED)*: `Reabrir`
+- **fr** Français *(UNSIGNED)*: `Rouvrir`
+- **de** Deutsch *(UNSIGNED)*: `Wieder öffnen`
+- **it** Italiano *(UNSIGNED)*: `Riapri`
+- **pt** Português *(UNSIGNED)*: `Reabrir`
+- **nl** Nederlands *(UNSIGNED)*: `Heropenen`
+- **pl** Polski *(UNSIGNED)*: `Otwórz ponownie`
+- **ru** Русский *(UNSIGNED)*: `Открыть снова`
+- **tr** Türkçe *(UNSIGNED)*: `Yeniden aç`
+- **ar** العربية *(UNSIGNED)*: `إعادة فتح`
+- **hi** हिन्दी *(UNSIGNED)*: `फिर खोलें`
+- **mr** मराठी *(UNSIGNED)*: `पुन्हा उघडा`
+- **ja** 日本語 *(UNSIGNED)*: `再オープン`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `重新打开`
+
+### `agora.feedbackEdit`
+
+- **en** (source): Edit
+- **es** Español *(UNSIGNED)*: `Editar`
+- **fr** Français *(UNSIGNED)*: `Modifier`
+- **de** Deutsch *(UNSIGNED)*: `Bearbeiten`
+- **it** Italiano *(UNSIGNED)*: `Modifica`
+- **pt** Português *(UNSIGNED)*: `Editar`
+- **nl** Nederlands *(UNSIGNED)*: `Bewerken`
+- **pl** Polski *(UNSIGNED)*: `Edytuj`
+- **ru** Русский *(UNSIGNED)*: `Изменить`
+- **tr** Türkçe *(UNSIGNED)*: `Düzenle`
+- **ar** العربية *(UNSIGNED)*: `تعديل`
+- **hi** हिन्दी *(UNSIGNED)*: `संपादित करें`
+- **mr** मराठी *(UNSIGNED)*: `संपादित करा`
+- **ja** 日本語 *(UNSIGNED)*: `編集`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `编辑`
+
+### `agora.feedbackSave`
+
+- **en** (source): Save
+- **es** Español *(UNSIGNED)*: `Guardar`
+- **fr** Français *(UNSIGNED)*: `Enregistrer`
+- **de** Deutsch *(UNSIGNED)*: `Speichern`
+- **it** Italiano *(UNSIGNED)*: `Salva`
+- **pt** Português *(UNSIGNED)*: `Guardar`
+- **nl** Nederlands *(UNSIGNED)*: `Opslaan`
+- **pl** Polski *(UNSIGNED)*: `Zapisz`
+- **ru** Русский *(UNSIGNED)*: `Сохранить`
+- **tr** Türkçe *(UNSIGNED)*: `Kaydet`
+- **ar** العربية *(UNSIGNED)*: `حفظ`
+- **hi** हिन्दी *(UNSIGNED)*: `सहेजें`
+- **mr** मराठी *(UNSIGNED)*: `जतन करा`
+- **ja** 日本語 *(UNSIGNED)*: `保存`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `保存`
+
+### `agora.feedbackDelete`
+
+- **en** (source): Delete
+- **es** Español *(UNSIGNED)*: `Eliminar`
+- **fr** Français *(UNSIGNED)*: `Supprimer`
+- **de** Deutsch *(UNSIGNED)*: `Löschen`
+- **it** Italiano *(UNSIGNED)*: `Elimina`
+- **pt** Português *(UNSIGNED)*: `Eliminar`
+- **nl** Nederlands *(UNSIGNED)*: `Verwijderen`
+- **pl** Polski *(UNSIGNED)*: `Usuń`
+- **ru** Русский *(UNSIGNED)*: `Удалить`
+- **tr** Türkçe *(UNSIGNED)*: `Sil`
+- **ar** العربية *(UNSIGNED)*: `حذف`
+- **hi** हिन्दी *(UNSIGNED)*: `हटाएँ`
+- **mr** मराठी *(UNSIGNED)*: `हटवा`
+- **ja** 日本語 *(UNSIGNED)*: `削除`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `删除`
+
+### `agora.jumpShort`
+
+- **en** (source): Jump
+- **es** Español *(UNSIGNED)*: `Ir`
+- **fr** Français *(UNSIGNED)*: `Aller`
+- **de** Deutsch *(UNSIGNED)*: `Springen`
+- **it** Italiano *(UNSIGNED)*: `Vai`
+- **pt** Português *(UNSIGNED)*: `Ir`
+- **nl** Nederlands *(UNSIGNED)*: `Spring`
+- **pl** Polski *(UNSIGNED)*: `Skocz`
+- **ru** Русский *(UNSIGNED)*: `Перейти`
+- **tr** Türkçe *(UNSIGNED)*: `Git`
+- **ar** العربية *(UNSIGNED)*: `انتقال`
+- **hi** हिन्दी *(UNSIGNED)*: `जाएँ`
+- **mr** मराठी *(UNSIGNED)*: `जा`
+- **ja** 日本語 *(UNSIGNED)*: `移動`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `跳转`
+
+### `agora.jumpToWriter`
+
+- **en** (source): Jump to {name}
+- **es** Español *(UNSIGNED)*: `Ir a {name}`
+- **fr** Français *(UNSIGNED)*: `Aller à {name}`
+- **de** Deutsch *(UNSIGNED)*: `Zu {name} springen`
+- **it** Italiano *(UNSIGNED)*: `Vai da {name}`
+- **pt** Português *(UNSIGNED)*: `Ir para {name}`
+- **nl** Nederlands *(UNSIGNED)*: `Spring naar {name}`
+- **pl** Polski *(UNSIGNED)*: `Przejdź do {name}`
+- **ru** Русский *(UNSIGNED)*: `Перейти к {name}`
+- **tr** Türkçe *(UNSIGNED)*: `{name} konumuna git`
+- **ar** العربية *(UNSIGNED)*: `انتقل إلى {name}`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} पर जाएँ`
+- **mr** मराठी *(UNSIGNED)*: `{name} कडे जा`
+- **ja** 日本語 *(UNSIGNED)*: `{name} の位置へ移動`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `跳转到 {name}`
+
+### `agora.followWriter`
+
+- **en** (source): Follow
+- **es** Español *(UNSIGNED)*: `Seguir`
+- **fr** Français *(UNSIGNED)*: `Suivre`
+- **de** Deutsch *(UNSIGNED)*: `Folgen`
+- **it** Italiano *(UNSIGNED)*: `Segui`
+- **pt** Português *(UNSIGNED)*: `Seguir`
+- **nl** Nederlands *(UNSIGNED)*: `Volgen`
+- **pl** Polski *(UNSIGNED)*: `Śledź`
+- **ru** Русский *(UNSIGNED)*: `Следовать`
+- **tr** Türkçe *(UNSIGNED)*: `Takip et`
+- **ar** العربية *(UNSIGNED)*: `متابعة`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ॉलो करें`
+- **mr** मराठी *(UNSIGNED)*: `अनुसरा`
+- **ja** 日本語 *(UNSIGNED)*: `フォロー`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `跟随`
+
+### `agora.followingWriter`
+
+- **en** (source): Following {name}
+- **es** Español *(UNSIGNED)*: `Siguiendo a {name}`
+- **fr** Français *(UNSIGNED)*: `Suit {name}`
+- **de** Deutsch *(UNSIGNED)*: `Folgt {name}`
+- **it** Italiano *(UNSIGNED)*: `Stai seguendo {name}`
+- **pt** Português *(UNSIGNED)*: `A seguir {name}`
+- **nl** Nederlands *(UNSIGNED)*: `Volgt {name}`
+- **pl** Polski *(UNSIGNED)*: `Śledzisz {name}`
+- **ru** Русский *(UNSIGNED)*: `Следуете за {name}`
+- **tr** Türkçe *(UNSIGNED)*: `{name} takip ediliyor`
+- **ar** العربية *(UNSIGNED)*: `تتابع {name}`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} को फ़ॉलो कर रहे हैं`
+- **mr** मराठी *(UNSIGNED)*: `{name} यांचा मागोवा घेत आहात`
+- **ja** 日本語 *(UNSIGNED)*: `{name} をフォロー中`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `正在跟随 {name}`
+
+### `agora.stopFollowing`
+
+- **en** (source): Stop
+- **es** Español *(UNSIGNED)*: `Detener`
+- **fr** Français *(UNSIGNED)*: `Arrêter`
+- **de** Deutsch *(UNSIGNED)*: `Stopp`
+- **it** Italiano *(UNSIGNED)*: `Ferma`
+- **pt** Português *(UNSIGNED)*: `Parar`
+- **nl** Nederlands *(UNSIGNED)*: `Stoppen`
+- **pl** Polski *(UNSIGNED)*: `Zatrzymaj`
+- **ru** Русский *(UNSIGNED)*: `Стоп`
+- **tr** Türkçe *(UNSIGNED)*: `Durdur`
+- **ar** العربية *(UNSIGNED)*: `إيقاف`
+- **hi** हिन्दी *(UNSIGNED)*: `रोकें`
+- **mr** मराठी *(UNSIGNED)*: `थांबवा`
+- **ja** 日本語 *(UNSIGNED)*: `停止`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `停止`

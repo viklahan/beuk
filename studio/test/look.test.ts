@@ -41,6 +41,10 @@ const COLOUR_ALLOWLIST: { file: string; text: string; why: string }[] = [
   { file: 'styles/viewer.css', text: 'rgba(20,14,4,.25)', why: "1.0's .hc-casebg shadow, verbatim (Paper)" },
   { file: 'styles/viewer.css', text: 'rgba(0,0,0,.72)', why: "1.0's .hc-casebg shadow, verbatim (Candlelight)" },
   { file: 'styles/viewer.css', text: 'rgba(0,0,0,.5)', why: "1.0's .hc-casebg shadow, verbatim (Candlelight)" },
+  /* Agora Part 1: Olive & Cream palette scoped strictly to Agora's own top-bar badge (.agora-badge), per approved Agora design */
+  { file: 'agora/agora.css', text: '#45450C', why: "Agora's Olive & Cream badge border/dot, verbatim from approved Agora design" },
+  { file: 'agora/agora.css', text: '#F9F1DD', why: "Agora's Olive & Cream badge cream surface, verbatim from approved Agora design" },
+  { file: 'agora/agora.css', text: '#2B2B1E', why: "Agora's Olive & Cream badge ink, verbatim from approved Agora design" },
 ];
 
 describe('the look: tokens only, logical properties only (review focus #3, #1)', () => {

@@ -24,6 +24,7 @@ import {
   type ImportedBookContext,
 } from './state';
 import { stopsForTrack, type TourCenterTab, type TourTrackId } from './tracks';
+import { isActiveAgoraDeskBook } from '../agora/state';
 
 export const TOUR_DESK_FLAG = '1';
 
@@ -228,7 +229,8 @@ export function TourHost({ center = 'content', setCenter, onWrite }: Props) {
 
   const handleLoadSampleAndTour = useCallback(() => {
     const curY = live.current.bk.book?.ydoc ?? null;
-    if (curY && sampleLoaded(curY)) {
+    // Agora: a circle's book is never replaced by the sample; the tour goes on over the circle's own book
+    if ((curY && sampleLoaded(curY)) || isActiveAgoraDeskBook()) {
       handleStartSpotlight('login', false);
       return;
     }

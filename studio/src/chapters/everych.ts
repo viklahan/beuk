@@ -363,6 +363,65 @@ export function removeFromEvery(c: Closure, ydoc: Y.Doc, rowId: RowId): Applied 
   return { ydoc, counts, changes, snapId: snap.id, done: false };
 }
 
+/**
+ * Agora Part 1: "Use on every chapter" in an Agora book MUST take a server
+ * snapshot (`kind: 'chapterop'`) synchronously and write ONLY after the server
+ * confirms `{ stored: true }`. If the snapshot fails, nothing is written.
+ */
+export async function applyToEveryAgora(
+  c: Closure,
+  ydoc: Y.Doc,
+  sourceId: string,
+  picked: readonly RowId[],
+  takeServerSnapshot: () => Promise<{ stored: boolean; id: string }>,
+): Promise<Applied | null> {
+  const x = ctxOf(c, ydoc);
+  const rows = ROWS.filter((r) => picked.includes(r.id));
+  const got = changesFor(ydoc, sourceId, x, rows);
+  if (!got) return null;
+  const { changes } = got;
+  const counts: Partial<Record<RowId, number>> = {};
+  for (const r of rows) counts[r.id] = chaptersIn(changes, r.id).size;
+  if (!changes.length) return { ydoc, counts, changes, snapId: null, done: true };
+
+  const confirmed = await takeServerSnapshot();
+  if (!confirmed || !confirmed.stored) {
+    throw new Error('Could not save a circle snapshot before applying chapter settings.');
+  }
+
+  ydoc.transact(() => {
+    for (const ch of changes) ch.map.set(escKey(ch.key), structuredClone(ch.after));
+  });
+  return { ydoc, counts, changes, snapId: confirmed.id, done: false };
+}
+
+/**
+ * Agora Part 1: "Remove from every chapter" in an Agora book takes a server
+ * snapshot synchronously and writes ONLY after the server confirms `{ stored: true }`.
+ */
+export async function removeFromEveryAgora(
+  c: Closure,
+  ydoc: Y.Doc,
+  rowId: RowId,
+  takeServerSnapshot: () => Promise<{ stored: boolean; id: string }>,
+): Promise<Applied | null> {
+  const row = REMOVABLE.find((r) => r.id === rowId);
+  if (!row) return null;
+  const changes = removalsFor(ydoc, ctxOf(c, ydoc), row);
+  const counts: Partial<Record<RowId, number>> = { [row.id]: chaptersIn(changes, row.id).size };
+  if (!changes.length) return { ydoc, counts, changes, snapId: null, done: true };
+
+  const confirmed = await takeServerSnapshot();
+  if (!confirmed || !confirmed.stored) {
+    throw new Error('Could not save a circle snapshot before removing chapter settings.');
+  }
+
+  ydoc.transact(() => {
+    for (const ch of changes) ch.map.set(escKey(ch.key), structuredClone(ch.after));
+  });
+  return { ydoc, counts, changes, snapId: confirmed.id, done: false };
+}
+
 export type Undone = {
   /** Chapters given back every setting they had. */
   restored: number;

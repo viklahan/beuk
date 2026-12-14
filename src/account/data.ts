@@ -46,6 +46,12 @@ export const ACCOUNT_DELETED_TABLES = [
   'password_resets',
   'email_confirmations',
   'manuscripts',
+  // Agora Part 1 (migration 035): an owner's agora_books cascade their docs,
+  // members, invites, and snapshots; a member's own agora_members rows delete with their account,
+  // and so do the member's pending removal notices (agora_removal_notices.user_id).
+  'agora_books',
+  'agora_members',
+  'agora_removal_notices',
   'series_covenants',
   'user_themes',
   // My signatures (migration 034): the writer's signature fonts cascade with the account;
@@ -81,6 +87,8 @@ export const ACCOUNT_DELETED_TABLES = [
 export const ACCOUNT_DETACHED_TABLES: Readonly<Record<string, string>> = {
   billing_events: 'the Stripe webhook dedupe ledger (event id, type, outcome; no payload)',
   billing_subscriptions: 'only a live subscription this server could not cancel, left for the operator',
+  agora_invites: 'pending or past invites whose inviter deleted their account keep invited_by set null; invites for the owner\'s own books cascade with agora_books',
+  agora_snapshots: 'server-held snapshots whose creator deleted their account keep created_by set null; snapshots for the owner\'s own books cascade with agora_books',
 };
 
 export interface ShelfBook {
