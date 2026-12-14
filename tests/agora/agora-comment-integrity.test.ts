@@ -158,7 +158,7 @@ async function scene() {
   };
   const listed = async () => ((await e.api('GET', `/api/agora/books/${bookId}/comments`, owner.cookie)).body.comments as Rec[]) ?? [];
   const done = async () => { s.ws.close(); await e.close(); };
-  return { e, owner, co, rev, bookId, spine, k1, k2, revComment, send, listed, done };
+  return { e, owner, co, rev, bookId, spine, k1, k2, revComment, send, listed, done, s };
 }
 
 test('C-1: a co-author cannot add a comment over the socket (here one stamped with the owner\'s name)', async () => {
@@ -457,7 +457,7 @@ test('M-3: a membership that keeps changing during the auth is a retry, never a 
 test('M-2: a session hook that throws never turns a committed password change or revoke into a 500', async () => {
   const c = await scene();
   try {
-    (c.e.hub as unknown as Rec).disconnectUser = () => {
+    (c.e.hub as unknown as Rec).closeEndedSessions = () => {
       throw new Error('hook blew up');
     };
     const pw = 'correct horse battery staple 1';
@@ -521,6 +521,32 @@ test('M-5: comment errors answer in the writer\'s language', async () => {
     const gone = await c.e.api('DELETE', `/api/agora/books/${c.bookId}/comments/${randomUUID()}`, c.owner.cookie, undefined, fr);
     assert.equal(gone.status, 404);
     assert.equal(gone.body.error, agoraT('agora.error.commentNotFound', undefined, 'fr'));
+  } finally {
+    await c.done();
+  }
+});
+
+/* M-1 (round-5 review): every session hook closed the user's sockets on every device, including those whose session was
+   still valid (signing out on one device, revoking one device, changing the password from this one). Probe D: logout on
+   device 1 closed device 2's socket 4401 while device 2's session still answered. Only the sockets of ended sessions
+   close now. */
+test('M-1: signing out on one device closes that device\'s socket only', async () => {
+  const c = await scene();
+  try {
+    const second = await createSession(c.e.db, c.co.id, 7, 'Second device');
+    const cookie2 = `${SESSION_COOKIE}=${second.token}`;
+    const d2 = await c.e.socket(cookie2);
+    const closes: Array<{ who: string; code: number }> = [];
+    const d1Closed = new Promise<void>((r) => c.s.ws.once('close', (code: number) => { closes.push({ who: 'device 1', code }); r(); }));
+    d2.ws.once('close', (code: number) => closes.push({ who: 'device 2', code }));
+
+    const out = await c.e.api('POST', '/api/auth/logout', c.co.cookie);
+    assert.equal(out.status, 204);
+    await d1Closed;
+    await new Promise((r) => setTimeout(r, 400));
+    assert.deepEqual(closes, [{ who: 'device 1', code: 4401 }], 'only the signed-out device\'s socket closed');
+    assert.equal(d2.ws.readyState, WebSocket.OPEN, 'device 2 is still in the circle');
+    d2.ws.close();
   } finally {
     await c.done();
   }

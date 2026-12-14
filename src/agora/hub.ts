@@ -72,6 +72,8 @@ export interface SessionIdentity {
   email: string;
   /** When the session this identity came from expires (ms since the epoch), where the resolver knows it. */
   expiresAt?: number;
+  /** M-1: a key to the session this identity came from (the token's hash, never the token), where the resolver knows it. */
+  sessionKey?: string;
 }
 
 export type CookieSessionResolver = (req: IncomingMessage) => Promise<SessionIdentity | null>;
@@ -181,6 +183,8 @@ export interface ManagedConnection {
   id: string;
   userId: string;
   email: string;
+  /** M-1: the session the socket was opened with (SessionIdentity.sessionKey). */
+  sessionKey?: string;
   /** Per-document auth contexts multiplexed on this single socket. */
   documents: Map<string, DocumentAuthContext>;
   /** Per-book cached auth contexts shared across all chapters of that book on this socket. */
@@ -218,6 +222,8 @@ export interface AgoraServerDeps {
   checkUpgradeRateLimit?: (req: IncomingMessage) => Promise<boolean> | boolean;
   /** Optional preview-only Origin override (never set in production). */
   allowOrigin?: (origin: string, req: Pick<IncomingMessage, 'headers'>) => boolean;
+  /** M-1: whether the session with this key is still live (closeEndedSessions); without it, every socket closes. */
+  sessionAlive?: (sessionKey: string) => Promise<boolean>;
 }
 
 export interface AgoraHub {
@@ -299,6 +305,12 @@ export interface AgoraHub {
   invalidateMemberAuth(bookId: string, userId?: string): void;
 
   /**
+   * M-1: close the sockets of `userId` whose session has ended (signed out, revoked, reset), and only those; a socket
+   * whose session is still live stays open. Answers how many closed.
+   */
+  closeEndedSessions(userId: string): Promise<number>;
+
+  /**
    * Close open connections for `userId` immediately (optionally scoped to one `bookId`).
    * Used when a member is removed, leaves, signs out, or their account is deleted.
    */
@@ -347,7 +359,7 @@ export interface AgoraHub {
 let nextConnSeq = 1;
 
 export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
-  const { db, config, resolveSession, resolveAccess, checkUpgradeRateLimit, allowOrigin } = deps;
+  const { db, config, resolveSession, resolveAccess, checkUpgradeRateLimit, allowOrigin, sessionAlive } = deps;
   const liveDocs = new Map<string, Y.Doc>();
   const docStateBytes = new Map<string, number>();
   const connections = new Map<string, ManagedConnection>();
@@ -453,6 +465,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
       id,
       userId: user.id,
       email: user.email,
+      ...(user.sessionKey !== undefined ? { sessionKey: user.sessionKey } : {}),
       documents: new Map(),
       bookAuths: new Map(),
       pendingBookAuths: new Map(),
@@ -800,6 +813,28 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     return { accepted: true, rescue };
   };
 
+  const closeEndedSessions: AgoraHub['closeEndedSessions'] = async (userId) => {
+    let closed = 0;
+    for (const c of [...connections.values()]) {
+      if (c.closed || c.userId !== userId) continue;
+      let alive = false;
+      if (c.sessionKey !== undefined && sessionAlive) {
+        try {
+          alive = await sessionAlive(c.sessionKey);
+        } catch {
+          alive = false; // a check that fails closes the socket, as before M-1
+        }
+      }
+      if (alive || c.closed) continue;
+      c.bookAuths.clear();
+      c.pendingBookAuths.clear();
+      c.documents.clear();
+      c.close(4401, 'signed_out');
+      closed++;
+    }
+    return closed;
+  };
+
   const disconnectUser: AgoraHub['disconnectUser'] = (
     userId,
     bookId,
@@ -1032,6 +1067,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     storeDocumentNow,
     getLiveDocsForBook,
     invalidateMemberAuth,
+    closeEndedSessions,
     disconnectUser,
     disconnectBook,
     updateUserPlanState,
