@@ -22,6 +22,9 @@ typing; before, their typing kept pulling your view back.
 Signing out on one device no longer drops your other devices out of the circle; a circle whose members change
 while you connect no longer tells you that you were removed; and a comment that is refused now says why in your
 language.
+When the circle does not accept a change of yours (for instance, one made just as your role became read-only), the
+line under the book now says so and keeps the change on your device. Before, it showed as "waiting" with no end, and a
+later change being saved could make the line read "Saved to the circle" while that one was not.
 
 ## 2026-12-14 — Story Insights no longer shows an old page count as current
 
