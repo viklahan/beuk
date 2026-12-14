@@ -15,6 +15,7 @@ import WebSocket from 'ws';
 import * as Y from 'yjs';
 import { buildApp } from '../../src/app.js';
 import { createSession, SESSION_COOKIE } from '../../src/auth.js';
+import { hashPassword } from '../../src/password.js';
 import { attachAgoraWebSocket, DEFAULT_AGORA_CONFIG, sectionDocName, spineDocName } from '../../src/agora/index.js';
 import { createAgoraHub, type AgoraHub } from '../../src/agora/hub.js';
 import type { AccountAccess } from '../../src/access.js';
@@ -442,6 +443,32 @@ test('M-3: a membership that keeps changing during the auth is a retry, never a 
       return true;
     });
     await churn.shutdown();
+  } finally {
+    await c.done();
+  }
+});
+
+/* M-2 (round-5 review): the session hooks that close a user's Agora sockets ran unwrapped after the password change,
+   revoke-all and one-device revoke had already committed, so a hook that throws would answer 500 for a change that was
+   made. Logout already wrapped its hook. */
+test('M-2: a session hook that throws never turns a committed password change or revoke into a 500', async () => {
+  const c = await scene();
+  try {
+    (c.e.hub as unknown as Rec).disconnectUser = () => {
+      throw new Error('hook blew up');
+    };
+    const pw = 'correct horse battery staple 1';
+    await c.e.db.query('update users set password_hash = $1 where id = $2', [await hashPassword(pw), c.co.id]);
+    await createSession(c.e.db, c.co.id, 7, 'Other device');
+    const list = await c.e.api('GET', '/api/account/sessions', c.co.cookie);
+    const otherId = (list.body.sessions as Rec[]).find((s) => s.label === 'Other device')!.id;
+    const r1 = await c.e.api('POST', `/api/account/sessions/${otherId}/revoke`, c.co.cookie);
+    assert.equal(r1.status, 204, 'one-device revoke: ' + JSON.stringify(r1.body));
+    await createSession(c.e.db, c.co.id, 7, 'Third device');
+    const change = await c.e.api('POST', '/api/auth/password', c.co.cookie, { currentPassword: pw, newPassword: 'another long passphrase 2' });
+    assert.equal(change.status, 200, 'password change: ' + JSON.stringify(change.body));
+    const all = await c.e.api('POST', '/api/auth/sessions/revoke-all', c.co.cookie);
+    assert.equal(all.status, 200, 'revoke-all: ' + JSON.stringify(all.body));
   } finally {
     await c.done();
   }
