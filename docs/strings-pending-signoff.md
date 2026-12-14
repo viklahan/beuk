@@ -33040,3 +33040,25 @@ The studio's sync line when the circle answers a change with an error and does n
 - **mr** मराठी *(UNSIGNED)*: `मंडळाने एक बदल स्वीकारला नाही, म्हणून तो जतन झाला नाही ({n} बदल या डिव्हाइसवर ठेवले आहेत)`
 - **ja** 日本語 *(UNSIGNED)*: `サークルが変更を受け付けなかったため、保存されていません（この端末に変更 {n}件を保持）`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `共写圈未接受一项更改，因此未保存（{n} 项更改保留在此设备上）`
+
+## 72. KDP eBook check: the navigation file name as a note (1 key, 2026-12-14 — second sentence UNSIGNED in all 14 non-English packs)
+
+V, 2026-12-14: after KDP took down G201605710, show something general on the navigation line until V finds a live rule. The first sentence is V's signed `store.ebk.f.navName` (withdrawn in #271), word for word; the second sentence is Claude's draft.
+
+### `store.ebk.note.navName`
+
+- **en** (source, Claude's): Beuk names the navigation document {file}. The KDP pages this check quotes give no rule for its name.
+- **es** Español *(second sentence UNSIGNED)*: `Beuk llama {file} al documento de navegación. Las páginas de KDP que cita esta comprobación no fijan ninguna regla para su nombre.`
+- **fr** Français *(second sentence UNSIGNED)*: `Beuk nomme le document de navigation {file}. Les pages KDP citées par cette vérification ne fixent aucune règle pour son nom.`
+- **de** Deutsch *(second sentence UNSIGNED)*: `Beuk nennt das Navigationsdokument {file}. Die KDP-Seiten, die diese Prüfung zitiert, legen keine Regel für seinen Namen fest.`
+- **it** Italiano *(second sentence UNSIGNED)*: `Beuk chiama {file} il documento di navigazione. Le pagine KDP citate da questa verifica non stabiliscono alcuna regola per il suo nome.`
+- **pt** Português *(second sentence UNSIGNED)*: `O Beuk chama {file} ao documento de navegação. As páginas da KDP citadas por esta verificação não definem nenhuma regra para o seu nome.`
+- **nl** Nederlands *(second sentence UNSIGNED)*: `Beuk noemt het navigatiedocument {file}. De KDP-pagina's die deze controle citeert, geven geen regel voor de naam ervan.`
+- **pl** Polski *(second sentence UNSIGNED)*: `Beuk nazywa dokument nawigacji {file}. Strony KDP cytowane przez tę kontrolę nie podają żadnej zasady dotyczącej jego nazwy.`
+- **ru** Русский *(second sentence UNSIGNED)*: `Beuk называет документ навигации {file}. Страницы KDP, которые цитирует эта проверка, не задают правил для его имени.`
+- **tr** Türkçe *(second sentence UNSIGNED)*: `Beuk gezinme belgesine {file} adını veriyor. Bu denetimin alıntıladığı KDP sayfaları bu belgenin adı için bir kural koymuyor.`
+- **ar** العربية *(second sentence UNSIGNED)*: `يسمّي Beuk وثيقة التنقل {file}. صفحات KDP التي يقتبسها هذا الفحص لا تضع قاعدة لاسمها.`
+- **hi** हिन्दी *(second sentence UNSIGNED)*: `Beuk नेविगेशन दस्तावेज़ का नाम {file} रखता है। यह जाँच KDP के जिन पेजों को उद्धृत करती है, वे इसके नाम के लिए कोई नियम नहीं देते।`
+- **mr** मराठी *(second sentence UNSIGNED)*: `Beuk नेव्हिगेशन दस्तऐवजाला {file} हे नाव देतो. ही तपासणी KDP ची जी पाने उद्धृत करते, ती त्याच्या नावासाठी कोणताही नियम देत नाहीत.`
+- **ja** 日本語 *(second sentence UNSIGNED)*: `Beuk はナビゲーション文書を {file} という名前にしています。 このチェックが引用している KDP のページには、その名前についての決まりはありません。`
+- **zh-Hans** 简体中文 *(second sentence UNSIGNED)*: `Beuk 将导航文档命名为 {file}。 本检查引用的 KDP 页面没有对其名称作出规定。`
