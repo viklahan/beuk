@@ -45,6 +45,7 @@ import {
   type AgoraPeerPresence,
   type AgoraSocketLike,
 } from '../../src/agora/index';
+import { AGORA_SPINE_AUTH_TIMEOUT_MS } from '../../src/agora/transport';
 
 const EN: Record<string, string> = {
   'agora.status.connected': 'In the circle',
@@ -501,6 +502,82 @@ describe('Agora Part 1b — Studio 2.0', () => {
     };
     expect(diffPeerPresence([tab1], [tab1, tab2], t)).toEqual([]);
 
+    await ctrl.destroy();
+  });
+});
+
+/* M-4 (round-5 review, studio half): on a reconnect the transport authenticates the spine first and waits for its
+   status before re-syncing chapters. If that status never comes (the spine's auth answered with an error frame, or not
+   at all), the socket sat open with chapters never re-synced. Now it gives up after a while and reconnects. */
+describe('agora.transport.spineAuthTimeout', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('a reconnect whose spine status never comes closes the socket and tries again', async () => {
+    vi.useFakeTimers();
+    const spine = makeSampleSpine();
+    const socks: Array<ReturnType<typeof makeFakeSocket>> = [];
+    const mem = new Map<string, string>();
+    mem.set('beuk.agora.hydrated.ag-timeout-1', JSON.stringify(sectionKeys(spine)));
+    const ctrl = new AgoraSyncController({
+      agoraBookId: 'ag-timeout-1',
+      spine,
+      selfUserId: 'u1',
+      selfName: 'Ada',
+      selfRole: 'owner',
+      readOnly: false,
+      persistLocal: false,
+      socketFactory: () => {
+        const s = makeFakeSocket();
+        socks.push(s);
+        return s;
+      },
+      storage: {
+        getItem: (k: string) => mem.get(k) ?? null,
+        setItem: (k: string, v: string) => void mem.set(k, v),
+        removeItem: (k: string) => void mem.delete(k),
+      },
+    });
+    ctrl.start();
+    socks[0]!.emitOpen();
+    const sentSpine = socks[0]!.sent.map((s) => JSON.parse(s)).some((m) => m.type === 'sync_step_1' && String(m.documentName).endsWith('/spine'));
+    expect(sentSpine).toBe(true);
+    // the spine's status never comes
+    await vi.advanceTimersByTimeAsync(AGORA_SPINE_AUTH_TIMEOUT_MS + 10);
+    expect(socks[0]!.readyState).toBe(3);
+    expect(getAgoraState().sync.state).toBe('offline');
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(socks.length).toBeGreaterThan(1);
+    await ctrl.destroy();
+  });
+
+  it('a status that comes in time keeps the socket', async () => {
+    vi.useFakeTimers();
+    const spine = makeSampleSpine();
+    const sock = makeFakeSocket();
+    const mem = new Map<string, string>();
+    mem.set('beuk.agora.hydrated.ag-timeout-2', JSON.stringify(sectionKeys(spine)));
+    const ctrl = new AgoraSyncController({
+      agoraBookId: 'ag-timeout-2',
+      spine,
+      selfUserId: 'u1',
+      selfName: 'Ada',
+      selfRole: 'owner',
+      readOnly: false,
+      persistLocal: false,
+      socketFactory: () => sock,
+      storage: {
+        getItem: (k: string) => mem.get(k) ?? null,
+        setItem: (k: string, v: string) => void mem.set(k, v),
+        removeItem: (k: string) => void mem.delete(k),
+      },
+    });
+    ctrl.start();
+    sock.emitOpen();
+    sock.emitMessage({ type: 'status', documentName: 'book/ag-timeout-2/spine', readOnly: false, readOnlyReason: null });
+    await vi.advanceTimersByTimeAsync(AGORA_SPINE_AUTH_TIMEOUT_MS + 10);
+    expect(sock.readyState).toBe(1);
     await ctrl.destroy();
   });
 });

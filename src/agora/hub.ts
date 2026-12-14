@@ -587,12 +587,18 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
           } finally {
             settled = true;
             if (conn) {
-              if (conn.pendingBookAuths.get(parsed.bookId) === myPending) {
+              const current = conn.pendingBookAuths.get(parsed.bookId);
+              if (current === myPending) {
                 conn.pendingBookAuths.delete(parsed.bookId);
               }
-              const queuedForBook = conn.pendingBookQueues.get(parsed.bookId) ?? 0;
-              conn.pendingBookQueues.delete(parsed.bookId);
-              conn.unauthQueued = Math.max(0, conn.unauthQueued - queuedForBook);
+              // M-4 (round-5 review): an auth a membership change dropped (invalidateMemberAuth) leaves the book's queue
+              // count to the auth that replaced it; it clears the count only if it is still the book's auth, or none is
+              // pending (nothing leaks)
+              if (current === myPending || current === undefined) {
+                const queuedForBook = conn.pendingBookQueues.get(parsed.bookId) ?? 0;
+                conn.pendingBookQueues.delete(parsed.bookId);
+                conn.unauthQueued = Math.max(0, conn.unauthQueued - queuedForBook);
+              }
             }
           }
         };

@@ -551,3 +551,56 @@ test('M-1: signing out on one device closes that device\'s socket only', async (
     await c.done();
   }
 });
+
+/* M-4 (round-5 review, server half): a membership change drops the book's pending auth A; a message then starts auth B
+   and more messages queue behind B. When A settled, its finally deleted the book's whole queue count, B's messages
+   included, so the flood bound under-counted while B was pending. */
+test('M-4: an auth dropped by a membership change does not clear the queue count of the auth after it', async () => {
+  const c = await scene();
+  try {
+    const gates: Array<() => void> = [];
+    let gated = 0;
+    const hub = createAgoraHub({
+      db: c.e.db,
+      config: c.e.config.agora,
+      resolveSession: async () => ({ id: c.co.id, email: c.co.email }),
+      resolveAccess: async () => {
+        if (gated > 0) {
+          gated--;
+          await new Promise<void>((r) => gates.push(r));
+        }
+        return { billingOn: false, state: 'open' } as unknown as AccountAccess;
+      },
+    });
+    const conn = hub.registerConnection({ id: c.co.id, email: c.co.email }, { close: () => {} });
+    const req = { headers: { origin: 'https://beuk.studio' } } as unknown as IncomingMessage;
+    const doc = sectionDocName(c.bookId, c.k1);
+    const until = async (p: () => boolean) => { for (let i = 0; i < 200 && !p(); i++) await new Promise((r) => setTimeout(r, 10)); assert.ok(p()); };
+
+    gated = 2;
+    hub.recordUnauthMessage(conn, c.bookId);
+    const a = hub.authenticateDocument(req, doc, conn).catch(() => null); // auth A, held at its access check
+    await until(() => gates.length === 1);
+    hub.invalidateMemberAuth(c.bookId); // a membership change drops A
+    hub.recordUnauthMessage(conn, c.bookId);
+    const b = hub.authenticateDocument(req, doc, conn).catch(() => null); // auth B, held too
+    await until(() => gates.length === 2);
+    hub.recordUnauthMessage(conn, c.bookId);
+    hub.recordUnauthMessage(conn, c.bookId);
+    assert.equal(conn.pendingBookQueues.get(c.bookId), 4);
+
+    gates[0]!(); // A settles while B is still pending
+    await new Promise((r) => setTimeout(r, 50));
+    assert.equal(conn.pendingBookQueues.get(c.bookId), 4, 'B\'s queued messages are still counted');
+    assert.equal(conn.unauthQueued, 4);
+
+    gates[1]!(); // B settles: the count is cleared
+    await Promise.all([a, b]);
+    assert.equal(conn.pendingBookQueues.get(c.bookId), undefined);
+    assert.equal(conn.unauthQueued, 0);
+    hub.unregisterConnection(conn.id);
+    await hub.shutdown();
+  } finally {
+    await c.done();
+  }
+});
