@@ -83,30 +83,50 @@ export function verifyUpgradeOrigin(
   req: Pick<IncomingMessage, 'headers'>,
   appBaseUrl: string,
   allowOrigin?: (origin: string, req: Pick<IncomingMessage, 'headers'>) => boolean,
+  lang = 'en',
 ): { ok: true; origin: string } | { ok: false; reason: string } {
   const rawOrigin = req.headers.origin;
   if (typeof rawOrigin !== 'string' || !rawOrigin.trim()) {
-    return { ok: false, reason: 'Missing Origin header' };
+    return { ok: false, reason: agoraT('agora.error.originMissing', undefined, lang) };
   }
   let expectedOrigin: string;
   let actualOrigin: string;
   try {
     expectedOrigin = new URL(appBaseUrl).origin;
   } catch {
-    return { ok: false, reason: 'Invalid server appBaseUrl configuration' };
+    return { ok: false, reason: agoraT('agora.error.originConfig', undefined, lang) };
   }
   try {
     actualOrigin = new URL(rawOrigin).origin;
   } catch {
-    return { ok: false, reason: 'Malformed Origin header' };
+    return { ok: false, reason: agoraT('agora.error.originMalformed', undefined, lang) };
   }
   if (actualOrigin !== expectedOrigin) {
     if (allowOrigin && allowOrigin(actualOrigin, req)) {
       return { ok: true, origin: actualOrigin };
     }
-    return { ok: false, reason: `Origin mismatch (${actualOrigin} !== ${expectedOrigin})` };
+    return {
+      ok: false,
+      reason: agoraT(
+        'agora.error.originMismatch',
+        { actual: actualOrigin, expected: expectedOrigin },
+        lang,
+      ),
+    };
   }
   return { ok: true, origin: actualOrigin };
+}
+
+export interface CachedBookAuth {
+  userId: string;
+  email: string;
+  bookId: string;
+  manuscriptId: string;
+  role: MembershipCheck['role'];
+  readOnly: boolean;
+  readOnlyReason: AgoraReadOnlyReason;
+  readOnlyMessage: string | null;
+  plan: AgoraPlanStatus;
 }
 
 export interface DocumentAuthContext {
@@ -154,7 +174,13 @@ export interface ManagedConnection {
   email: string;
   /** Per-document auth contexts multiplexed on this single socket. */
   documents: Map<string, DocumentAuthContext>;
-  /** Number of messages queued before authentication finished. */
+  /** Per-book cached auth contexts shared across all chapters of that book on this socket. */
+  bookAuths: Map<string, CachedBookAuth>;
+  /** In-flight per-book auth promises so concurrent chapters share ONE DB auth check per book. */
+  pendingBookAuths: Map<string, Promise<CachedBookAuth>>;
+  /** Number of messages queued per pending book before that book's auth finishes. */
+  pendingBookQueues: Map<string, number>;
+  /** Total number of messages currently queued prior to book authentication finishing. */
   unauthQueued: number;
   closed: boolean;
   closeReason?: string;
@@ -226,8 +252,8 @@ export interface AgoraHub {
     conn?: ManagedConnection,
   ): Promise<DocumentAuthContext>;
 
-  /** Enforce unauth queue limit on a connection. */
-  recordUnauthMessage(conn: ManagedConnection): void;
+  /** Enforce per-book unauth queue limit and pending-book cap on a connection. */
+  recordUnauthMessage(conn: ManagedConnection, bookId?: string): void;
 
   /** Load (or return live) Y.Doc for `docName` from `agora_docs`. */
   loadDocument(docName: string): Promise<Y.Doc>;
@@ -333,7 +359,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     if (!config.enabled) {
       return { ok: false, status: 404, code: 'flag_off', reason: agoraT('agora.error.notEnabled', undefined, lang) };
     }
-    const originCheck = verifyUpgradeOrigin(req, config.appBaseUrl, allowOrigin);
+    const originCheck = verifyUpgradeOrigin(req, config.appBaseUrl, allowOrigin, lang);
     if (!originCheck.ok) {
       return { ok: false, status: 403, code: 'invalid_origin', reason: originCheck.reason };
     }
@@ -390,12 +416,18 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
       userId: user.id,
       email: user.email,
       documents: new Map(),
+      bookAuths: new Map(),
+      pendingBookAuths: new Map(),
+      pendingBookQueues: new Map(),
       unauthQueued: 0,
       closed: false,
       close: (code = 1000, reason = '') => {
         if (conn.closed) return;
         conn.closed = true;
         conn.closeReason = reason;
+        conn.pendingBookAuths.clear();
+        conn.pendingBookQueues.clear();
+        conn.unauthQueued = 0;
         connections.delete(id);
         hooks.close(code, reason);
       },
@@ -411,59 +443,123 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     const conn = connections.get(connId);
     if (conn) {
       conn.closed = true;
+      conn.bookAuths.clear();
+      conn.pendingBookAuths.clear();
+      conn.pendingBookQueues.clear();
+      conn.unauthQueued = 0;
       connections.delete(connId);
     }
   };
+
+  const buildDocumentAuthContext = (
+    bookAuth: CachedBookAuth,
+    parsed: { docName: string; kind: 'spine' | 'section' },
+  ): DocumentAuthContext => ({
+    userId: bookAuth.userId,
+    email: bookAuth.email,
+    bookId: bookAuth.bookId,
+    manuscriptId: bookAuth.manuscriptId,
+    docName: parsed.docName,
+    docKind: parsed.kind,
+    role: bookAuth.role,
+    readOnly: bookAuth.readOnly,
+    readOnlyReason: bookAuth.readOnlyReason,
+    readOnlyMessage: bookAuth.readOnlyMessage,
+    plan: bookAuth.plan,
+  });
 
   const authenticateDocument: AgoraHub['authenticateDocument'] = async (req, docName, conn) => {
     const lang = pickAgoraLang(req.headers['accept-language']);
     if (!config.enabled) {
       throw new AgoraAuthError('flag_off', 404, agoraT('agora.error.notEnabled', undefined, lang));
     }
-    const originCheck = verifyUpgradeOrigin(req, config.appBaseUrl, allowOrigin);
+    const originCheck = verifyUpgradeOrigin(req, config.appBaseUrl, allowOrigin, lang);
     if (!originCheck.ok) {
       throw new AgoraAuthError('invalid_origin', 403, originCheck.reason);
-    }
-    const user = await resolveSession(req);
-    if (!user) {
-      throw new AgoraAuthError('unauthenticated', 401, agoraT('agora.error.signInRequired', undefined, lang));
-    }
-    if (!isAccountAllowedForAgora(config, user.id)) {
-      throw new AgoraAuthError('not_allowed', 403, agoraT('agora.error.notAllowed', undefined, lang));
     }
     const parsed = parseAgoraDocName(docName);
     if (!parsed) {
       throw new AgoraAuthError('invalid_doc_name', 400, agoraT('agora.error.invalidDocName', undefined, lang));
     }
 
-    const resolved = await resolveAgoraMembership(db, config, resolveAccess, parsed.bookId, user.id, lang);
-    if (!resolved.ok) {
-      throw new AgoraAuthError(resolved.code, resolved.status, resolved.reason, resolved.removal);
+    if (conn) {
+      const cached = conn.bookAuths.get(parsed.bookId);
+      if (cached) {
+        const ctx = buildDocumentAuthContext(cached, parsed);
+        if (!conn.closed) conn.documents.set(parsed.docName, ctx);
+        return ctx;
+      }
     }
 
-    const ctx: DocumentAuthContext = {
-      userId: user.id,
-      email: user.email,
-      bookId: parsed.bookId,
-      manuscriptId: resolved.membership.manuscriptId,
-      docName: parsed.docName,
-      docKind: parsed.kind,
-      role: resolved.membership.role,
-      readOnly: resolved.membership.readOnly,
-      readOnlyReason: resolved.membership.readOnlyReason,
-      readOnlyMessage: resolved.membership.readOnlyMessage,
-      plan: resolved.membership.plan,
-    };
+    let pending = conn?.pendingBookAuths.get(parsed.bookId);
+    if (!pending) {
+      let settled = false;
+      const runBookAuth = async (): Promise<CachedBookAuth> => {
+        try {
+          const user = await resolveSession(req);
+          if (!user) {
+            throw new AgoraAuthError('unauthenticated', 401, agoraT('agora.error.signInRequired', undefined, lang));
+          }
+          if (!isAccountAllowedForAgora(config, user.id)) {
+            throw new AgoraAuthError('not_allowed', 403, agoraT('agora.error.notAllowed', undefined, lang));
+          }
+          const resolved = await resolveAgoraMembership(db, config, resolveAccess, parsed.bookId, user.id, lang);
+          if (!resolved.ok) {
+            throw new AgoraAuthError(resolved.code, resolved.status, resolved.reason, resolved.removal);
+          }
+          const bookAuth: CachedBookAuth = {
+            userId: user.id,
+            email: user.email,
+            bookId: parsed.bookId,
+            manuscriptId: resolved.membership.manuscriptId,
+            role: resolved.membership.role,
+            readOnly: resolved.membership.readOnly,
+            readOnlyReason: resolved.membership.readOnlyReason,
+            readOnlyMessage: resolved.membership.readOnlyMessage,
+            plan: resolved.membership.plan,
+          };
+          if (conn && !conn.closed) {
+            conn.bookAuths.set(parsed.bookId, bookAuth);
+          }
+          return bookAuth;
+        } finally {
+          settled = true;
+          if (conn) {
+            conn.pendingBookAuths.delete(parsed.bookId);
+            const queuedForBook = conn.pendingBookQueues.get(parsed.bookId) ?? 0;
+            conn.pendingBookQueues.delete(parsed.bookId);
+            conn.unauthQueued = Math.max(0, conn.unauthQueued - queuedForBook);
+          }
+        }
+      };
 
-    if (conn) {
+      pending = runBookAuth();
+      if (conn && !settled) {
+        conn.pendingBookAuths.set(parsed.bookId, pending);
+      }
+    }
+
+    const bookAuth = await pending;
+    const ctx = buildDocumentAuthContext(bookAuth, parsed);
+    if (conn && !conn.closed) {
       conn.documents.set(parsed.docName, ctx);
     }
     return ctx;
   };
 
-  const recordUnauthMessage: AgoraHub['recordUnauthMessage'] = (conn) => {
+  const recordUnauthMessage: AgoraHub['recordUnauthMessage'] = (conn, bookId = '__socket__') => {
+    if (bookId !== '__socket__' && conn.bookAuths.has(bookId)) {
+      return;
+    }
+    if (!conn.pendingBookQueues.has(bookId) && conn.pendingBookQueues.size >= config.maxPendingAuthBooks) {
+      const msg = agoraT('agora.error.unauthQueueLimit');
+      conn.close(4408, msg);
+      throw new AgoraAuthError('connection_cap', 429, msg);
+    }
+    const next = (conn.pendingBookQueues.get(bookId) ?? 0) + 1;
+    conn.pendingBookQueues.set(bookId, next);
     conn.unauthQueued++;
-    if (conn.unauthQueued > config.unauthQueueLimit) {
+    if (next > config.unauthQueueLimit) {
       const msg = agoraT('agora.error.unauthQueueLimit');
       conn.close(4408, msg);
       throw new AgoraAuthError('connection_cap', 429, msg);
@@ -628,9 +724,14 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
           break;
         }
       }
-      if (matchedDocName) {
+      const touchesBook =
+        matchedDocName !== null || c.bookAuths.has(bookId) || c.pendingBookAuths.has(bookId);
+      if (touchesBook) {
+        c.bookAuths.delete(bookId);
+        c.pendingBookAuths.delete(bookId);
+        c.pendingBookQueues.delete(bookId);
         if (notice) {
-          c.sendRemoved?.(matchedDocName, {
+          c.sendRemoved?.(matchedDocName ?? `book/${bookId}/spine`, {
             code: 'removed',
             message: notice.headline || reason,
             removal: notice,
@@ -660,10 +761,15 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
           break;
         }
       }
-      if (!matchedDocName) continue;
+      const touchesBook =
+        matchedDocName !== null || c.bookAuths.has(bookId) || c.pendingBookAuths.has(bookId);
+      if (!touchesBook) continue;
+      c.bookAuths.delete(bookId);
+      c.pendingBookAuths.delete(bookId);
+      c.pendingBookQueues.delete(bookId);
       const notice = noticesByUser?.get(c.userId);
       if (notice) {
-        c.sendRemoved?.(matchedDocName, {
+        c.sendRemoved?.(matchedDocName ?? `book/${bookId}/spine`, {
           code: 'removed',
           message: notice.headline || reason,
           removal: notice,
@@ -683,6 +789,21 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     let updated = 0;
     for (const c of connections.values()) {
       if (c.closed || c.userId !== userId) continue;
+      for (const bookAuth of c.bookAuths.values()) {
+        const canRoleWrite = bookAuth.role === 'owner' || bookAuth.role === 'co_author';
+        bookAuth.readOnly = !canRoleWrite || !plan.paid;
+        bookAuth.readOnlyReason = !plan.paid
+          ? 'plan_lapsed'
+          : !canRoleWrite
+            ? 'viewer'
+            : null;
+        bookAuth.readOnlyMessage = !plan.paid
+          ? plan.reason
+          : !canRoleWrite
+            ? agoraT('agora.viewerReadOnly')
+            : null;
+        bookAuth.plan = plan;
+      }
       for (const [docName, ctx] of c.documents) {
         const canRoleWrite = ctx.role === 'owner' || ctx.role === 'co_author';
         const nextReadOnly = !canRoleWrite || !plan.paid;
@@ -720,7 +841,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
   const refreshConnectedPlanStates: AgoraHub['refreshConnectedPlanStates'] = async () => {
     const userIds = new Set<string>();
     for (const c of connections.values()) {
-      if (!c.closed && c.documents.size > 0) userIds.add(c.userId);
+      if (!c.closed && (c.documents.size > 0 || c.bookAuths.size > 0)) userIds.add(c.userId);
     }
     let updated = 0;
     for (const userId of userIds) {
@@ -764,8 +885,9 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
   };
 
   const shutdown: AgoraHub['shutdown'] = async () => {
+    const reason = agoraT('agora.close.shutdown');
     for (const c of [...connections.values()]) {
-      c.close(1001, 'Server shutting down');
+      c.close(1001, reason);
     }
     await store.flushAll();
     liveDocs.clear();

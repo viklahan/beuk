@@ -27247,7 +27247,7 @@ to 62 were taken meanwhile, 62 being on-device dictation (#255); other open PRs 
 - **ja** 日本語: `キャンセル`
 - **zh-Hans** 简体中文: `取消`
 
-## 64. Agora Part 1: the circle in the studio — start, badge, sync line, members, removal notice; round 2: closing a circle, the notices, the guards, the emails and the invite page; round 3: storage-cap sync line, drawer close/revoke labels, and remaining server API/socket errors (170 keys: 34 + 83 + 53, 2026-12-13) — unapproved
+## 64. Agora Part 1: the circle in the studio — start, badge, sync line, members, removal notice; round 2: closing a circle, the notices, the guards, the emails and the invite page; round 3: storage-cap sync line, drawer close/revoke labels, and remaining server API/socket errors; round 4: shutdown close reason, origin checks, and picture validation errors (180 keys: 34 + 83 + 53 + 10, 2026-12-13) — unapproved
 
 UNSIGNED drafts. Agora Part 1 (live co-writing) is switched off by default (`AGORA_ENABLED`); these keys show only
 while it is on. English and the 14 drafts are Gemini's, taken as delivered in its Agora Part 1 drop (V, 2026-12-12:
@@ -27263,7 +27263,9 @@ round-2 review). Round 3 (2026-12-13) adds 53 keys at the end of this section: t
 (`agora.docTooLargeOne`, `agora.docTooLarge`, `agora.error.docTooLarge`), dedicated Studio button labels replacing
 borrowed `history.close` (`agora.drawerClose`, `agora.revokeInvite`), and the remaining server API / WebSocket error
 and fallback strings. **All 53 have no draft in the other 14 languages yet**: `agora.json` carries their English text
-as a placeholder in every pack until translated.
+as a placeholder in every pack until translated. Round 4 (2026-12-13) adds the last 10 server keys at the end of this
+section (`agora.close.shutdown`, the 4 Origin-check errors, and the 5 picture validation errors); **all 10 carry the
+English placeholder in the 14 non-English packs** until translated.
 
 ### `agora.startCircle`
 
@@ -28664,5 +28666,55 @@ as a placeholder in every pack until translated.
 ### `agora.close.accountDeleted`
 
 - **en** (source, unapproved): Account deleted
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.close.shutdown`
+
+- **en** (source, unapproved): Server shutting down
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.originMissing`
+
+- **en** (source, unapproved): Missing Origin header.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.originConfig`
+
+- **en** (source, unapproved): Invalid server appBaseUrl configuration.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.originMalformed`
+
+- **en** (source, unapproved): Malformed Origin header.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.originMismatch`
+
+- **en** (source, unapproved): Origin mismatch ({actual} !== {expected}).
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureInvalidHash`
+
+- **en** (source, unapproved): Invalid picture sha256 hash.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureUnsupportedType`
+
+- **en** (source, unapproved): Unsupported picture media type.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureInvalidBase64`
+
+- **en** (source, unapproved): Picture payload must be canonical base64.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureTooLarge`
+
+- **en** (source, unapproved): Picture exceeds maximum allowed size.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureHashMismatch`
+
+- **en** (source, unapproved): Picture hash does not match uploaded bytes.
 - **no draft in any of the 14 languages**: the drop carries the English text in every pack
 

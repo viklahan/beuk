@@ -166,6 +166,8 @@ export interface AgoraWireMessage {
   /** Plan / permission update pushed by server mid-session. */
   readOnly?: boolean;
   readOnlyReason?: AgoraReadOnlyReason;
+  /** Optional server-configured maximum WebSocket frame size in bytes (advertised in status frames). */
+  maxPayloadBytes?: number;
   removal?: AgoraRemovalNotice;
   code?: string;
   message?: string;

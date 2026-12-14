@@ -89,6 +89,7 @@ import {
   SERVER_RESCUE_ORIGIN,
   spineDocName,
   sweepUnusedAgoraPictures,
+  truncateWsCloseReason,
   verifyUpgradeOrigin,
   type AgoraConfig,
   type AgoraRemovalNotice,
@@ -238,6 +239,7 @@ async function createAgoraTestEnv(opts: {
   agoraOverrides?: Partial<AgoraConfig>;
   billingConfigured?: boolean;
   now?: () => Date;
+  onHubResolveAccess?: (userId: string) => Promise<void> | void;
 } = {}) {
   const db = await createTestDb();
 
@@ -277,12 +279,18 @@ async function createAgoraTestEnv(opts: {
   };
   const resolveAccess = (userId: string) =>
     accountAccess({ db, config, billing, now: getNow }, userId);
+  const hubResolveAccess = opts.onHubResolveAccess
+    ? async (userId: string) => {
+        await opts.onHubResolveAccess!(userId);
+        return resolveAccess(userId);
+      }
+    : resolveAccess;
 
   const hub = createAgoraHub({
     db,
     config: agoraConfig,
     resolveSession,
-    resolveAccess,
+    resolveAccess: hubResolveAccess,
   });
   const app = express();
   app.use(express.json({ limit: '5mb' }));
@@ -2598,3 +2606,541 @@ test('T8 (Round 3 Item 2): document state over 5 MiB storage limit sends doc_too
   }
 });
 
+// ---------------------------------------------------------------------------
+// Round 4 T10a (Fix 6): 200-chapter book on real AgoraSyncController with default config
+// Stays connected on 1 socket with 0 closes, makes 1 DB book-auth check per socket,
+// syncs chapter text across initial hydration AND reconnect burst.
+// ---------------------------------------------------------------------------
+
+test('T10a (Round 4 Fix 6): 200-chapter book stays connected on 1 socket with 1 DB auth check and syncs text', async () => {
+  const { AgoraSyncController } = await import('../../studio/src/agora/transport.ts');
+  let bookAuthCalls = 0;
+  const env = await createAgoraTestEnv({
+    onHubResolveAccess: () => {
+      bookAuthCalls++;
+    },
+  });
+  const attached = attachAgoraWebSocket(env.server, env.hub);
+  let ctrlA: InstanceType<typeof AgoraSyncController> | null = null;
+  let ctrlReconnect: InstanceType<typeof AgoraSyncController> | null = null;
+
+  try {
+    const owner = await env.makeUser('t10a-owner@example.com', 'subscribed', 'Owner');
+    const bigBook = sampleBookDoc('Two Hundred Chapters');
+    bigBook.sections = Array.from({ length: 200 }, (_, i) => ({
+      id: `sec-${i + 1}`,
+      kind: 'body',
+      type: 'chapter',
+      title: `Chapter ${i + 1}`,
+      subtitle: '',
+      number: String(i + 1),
+      content: i === 199 ? 'Final chapter marker.' : `Body of chapter ${i + 1}.`,
+      dropCap: true,
+      smallCaps: true,
+      included: true,
+      plateId: null,
+      plateAlt: '',
+      backdropId: null,
+      backdropStrength: 'whisper',
+      htLine1: null,
+      htLine2: '',
+      tocHeading: null,
+      scenes: [],
+    }));
+    bigBook.activeId = 'sec-1';
+
+    const ms = await env.seedManuscript(owner.id, bigBook);
+    const started = await env.api('POST', `/api/agora/books/${ms.id}/start`, owner.cookie, undefined, {
+      'If-Match': `"${ms.revision}"`,
+    });
+    assert.equal(started.status, 201);
+    const bookId = String(started.body.agoraBookId);
+
+    const spineA = new Y.Doc();
+    const storageA = makeMemoryStorage();
+    const wsA = makeWsFactory(owner.cookie);
+    const closeCodes: number[] = [];
+    const trackingFactory = (url: string) => {
+      const adapter = wsA.factory(url);
+      const rawWs = wsA.created[wsA.created.length - 1]!;
+      rawWs.on('close', (code) => closeCodes.push(code));
+      return adapter;
+    };
+
+    ctrlA = new AgoraSyncController({
+      agoraBookId: bookId,
+      spine: spineA,
+      selfUserId: owner.id,
+      selfName: owner.name,
+      selfRole: 'owner',
+      readOnly: false,
+      wsUrl: env.wsUrl,
+      socketFactory: trackingFactory,
+      persistLocal: false,
+      storage: storageA,
+    });
+    ctrlA.start();
+
+    await waitFor(
+      () => {
+        const keys = sectionKeys(spineA);
+        if (keys.length !== 200) return false;
+        const frag = bodyFragment(spineA, keys[199]!);
+        return Boolean(frag && frag.length > 0 && fragmentText(frag).includes('Final chapter marker.'));
+      },
+      8000,
+      'all 200 chapters hydrated',
+    );
+
+    assert.equal(wsA.created.length, 1, '200-chapter book must use 1 socket');
+    assert.equal(closeCodes.length, 0, `expected 0 closes on 200-chapter book, saw ${JSON.stringify(closeCodes)}`);
+    assert.equal(bookAuthCalls, 1, `expected exactly 1 DB auth check for 200-chapter book, got ${bookAuthCalls}`);
+
+    // Edit chapter 200 and verify it persists cleanly to Postgres.
+    const keysA = sectionKeys(spineA);
+    const lastKey = keysA[199]!;
+    const lastDoc = bodyDoc(spineA, lastKey)!;
+    const frag = bodyFragment(spineA, lastKey)!;
+    lastDoc.transact(() => {
+      const p = frag.get(0) as Y.XmlElement;
+      const t = p.get(0) as Y.XmlText;
+      t.insert(t.length, ' Synced!');
+    }, 'user-edit');
+
+    await waitFor(() => ctrlA!.getUnsyncedCount() === 0, 5000, 'chapter 200 edit stored');
+    assert.equal(closeCodes.length, 0, 'still 0 closes after editing chapter 200');
+    assert.equal(bookAuthCalls, 1, 'editing chapter 200 reuses cached book auth with 0 extra DB calls');
+
+    // Now test a reconnect burst on a fresh socket where spine + all 200 chapters are ALREADY hydrated
+    // (201 simultaneous sync_step_1 frames on open, BEFORE book auth finishes!).
+    await ctrlA.destroy();
+    ctrlA = null;
+
+    const wsReconnect = makeWsFactory(owner.cookie);
+    const reconnectCloseCodes: number[] = [];
+    const reconnectFactory = (url: string) => {
+      const adapter = wsReconnect.factory(url);
+      const rawWs = wsReconnect.created[wsReconnect.created.length - 1]!;
+      rawWs.on('close', (code) => reconnectCloseCodes.push(code));
+      return adapter;
+    };
+
+    ctrlReconnect = new AgoraSyncController({
+      agoraBookId: bookId,
+      spine: spineA,
+      selfUserId: owner.id,
+      selfName: owner.name,
+      selfRole: 'owner',
+      readOnly: false,
+      wsUrl: env.wsUrl,
+      socketFactory: reconnectFactory,
+      persistLocal: false,
+      storage: storageA,
+    });
+    ctrlReconnect.start();
+
+    await waitFor(
+      () => wsReconnect.created.length === 1 && wsReconnect.created[0]!.readyState === WebSocket.OPEN && bookAuthCalls === 2,
+      5000,
+      'reconnect socket authenticated once',
+    );
+    await new Promise((r) => setTimeout(r, 200));
+    assert.equal(reconnectCloseCodes.length, 0, `200-chapter reconnect burst must not close (saw ${JSON.stringify(reconnectCloseCodes)})`);
+    assert.equal(bookAuthCalls, 2, `200-chapter reconnect burst must make only 1 DB auth check (got ${bookAuthCalls - 1})`);
+  } finally {
+    await ctrlA?.destroy();
+    await ctrlReconnect?.destroy();
+    attached.close();
+    await env.close();
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Round 4 T10b (Fix 6): Flood for one unauthenticated book makes 1 DB check & closes 4408
+// ---------------------------------------------------------------------------
+
+test('T10b (Round 4 Fix 6): flood for one unauthenticated book makes 1 DB auth check and closes with 4408', async () => {
+  let bookAuthCalls = 0;
+  let releaseAuth: (() => void) | null = null;
+  const authGate = new Promise<void>((resolve) => {
+    releaseAuth = resolve;
+  });
+
+  const env = await createAgoraTestEnv({
+    agoraOverrides: { unauthQueueLimit: 2 },
+    onHubResolveAccess: async () => {
+      bookAuthCalls++;
+      await authGate;
+    },
+  });
+  const attached = attachAgoraWebSocket(env.server, env.hub);
+
+  try {
+    const owner = await env.makeUser('t10b-owner@example.com', 'subscribed', 'Owner');
+    const ms = await env.seedManuscript(owner.id, sampleBookDoc('Single Book Flood'));
+    const started = await env.api('POST', `/api/agora/books/${ms.id}/start`, owner.cookie, undefined, {
+      'If-Match': `"${ms.revision}"`,
+    });
+    const bookId = String(started.body.agoraBookId);
+
+    const ws = new WebSocket(env.wsUrl, {
+      headers: { origin: 'https://beuk.studio', cookie: owner.cookie },
+    });
+    await new Promise<void>((resolve, reject) => {
+      ws.once('open', () => resolve());
+      ws.once('error', reject);
+    });
+
+    const closePromise = new Promise<{ code: number; reason: string }>((resolve) => {
+      ws.once('close', (code, reason) => resolve({ code, reason: reason.toString('utf8') }));
+    });
+
+    const emptySv = Buffer.from(Y.encodeStateVector(new Y.Doc())).toString('base64');
+    ws.send(JSON.stringify({ type: 'sync_step_1', documentName: spineDocName(bookId), payload: emptySv }));
+    ws.send(JSON.stringify({ type: 'sync_step_1', documentName: sectionDocName(bookId, 'secA'), payload: emptySv }));
+    ws.send(JSON.stringify({ type: 'sync_step_1', documentName: sectionDocName(bookId, 'secB'), payload: emptySv }));
+
+    const closed = await Promise.race([
+      closePromise,
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
+    ]);
+    releaseAuth?.();
+
+    assert.ok(closed, 'socket must be closed when single-book unauth burst exceeds unauthQueueLimit');
+    assert.equal(closed!.code, 4408, `expected close code 4408, got ${closed!.code}`);
+    assert.equal(
+      bookAuthCalls,
+      1,
+      `flood for one unauthenticated book must share ONE DB auth check (expected 1, got ${bookAuthCalls})`,
+    );
+  } finally {
+    releaseAuth?.();
+    attached.close();
+    await env.close();
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Round 4 T10c (Fix 6): Flood across too many unauthenticated books closes 4408
+// ---------------------------------------------------------------------------
+
+test('T10c (Round 4 Fix 6): flood across too many distinct unauthenticated books closes with 4408', async () => {
+  let bookAuthCalls = 0;
+  let releaseAuth: (() => void) | null = null;
+  const authGate = new Promise<void>((resolve) => {
+    releaseAuth = resolve;
+  });
+
+  const env = await createAgoraTestEnv({
+    agoraOverrides: { maxPendingAuthBooks: 2, unauthQueueLimit: 512 },
+    onHubResolveAccess: async () => {
+      bookAuthCalls++;
+      await authGate;
+    },
+  });
+  const attached = attachAgoraWebSocket(env.server, env.hub);
+
+  try {
+    const owner = await env.makeUser('t10c-owner@example.com', 'subscribed', 'Owner');
+    const bookIds: string[] = [];
+    for (let i = 1; i <= 3; i++) {
+      const ms = await env.seedManuscript(owner.id, sampleBookDoc(`Book ${i}`));
+      const started = await env.api('POST', `/api/agora/books/${ms.id}/start`, owner.cookie, undefined, {
+        'If-Match': `"${ms.revision}"`,
+      });
+      bookIds.push(String(started.body.agoraBookId));
+    }
+
+    const ws = new WebSocket(env.wsUrl, {
+      headers: { origin: 'https://beuk.studio', cookie: owner.cookie },
+    });
+    await new Promise<void>((resolve, reject) => {
+      ws.once('open', () => resolve());
+      ws.once('error', reject);
+    });
+
+    const closePromise = new Promise<{ code: number; reason: string }>((resolve) => {
+      ws.once('close', (code, reason) => resolve({ code, reason: reason.toString('utf8') }));
+    });
+
+    const emptySv = Buffer.from(Y.encodeStateVector(new Y.Doc())).toString('base64');
+    ws.send(JSON.stringify({ type: 'sync_step_1', documentName: spineDocName(bookIds[0]!), payload: emptySv }));
+    ws.send(JSON.stringify({ type: 'sync_step_1', documentName: spineDocName(bookIds[1]!), payload: emptySv }));
+    ws.send(JSON.stringify({ type: 'sync_step_1', documentName: spineDocName(bookIds[2]!), payload: emptySv }));
+
+    const closed = await Promise.race([
+      closePromise,
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
+    ]);
+    releaseAuth?.();
+
+    assert.ok(closed, 'socket must close when concurrent pending auth books exceed maxPendingAuthBooks');
+    assert.equal(closed!.code, 4408, `expected close code 4408, got ${closed!.code}`);
+    assert.ok(
+      bookAuthCalls <= 2,
+      `3rd distinct pending book must never hit DB auth (expected <= 2, got ${bookAuthCalls})`,
+    );
+  } finally {
+    releaseAuth?.();
+    attached.close();
+    await env.close();
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Round 4 T11 (Fix 5 + Fix 1 Lead + Fix 3 Lead):
+//  - UTF-8 close reason >123 bytes truncates cleanly without degrading 4403 -> 1006
+//  - HTTP upgrade refusal uses strictly ASCII HTTP/1.1 reason phrase
+//  - Server advertises lowered maxPayloadBytes in status frame (no 1009 loop)
+//  - Oversized reconnect full-state resync does NOT permanently taint small pending edits
+// ---------------------------------------------------------------------------
+
+test('T11 (Round 4 Fix 5 + Fix 1/3 leads): UTF-8 close truncation, ASCII upgrade refusal, server maxPayloadBytes, and non-tainting reconnect resync', async () => {
+  // 1. Unit check on UTF-8 byte boundary truncation (Japanese 3-byte chars, emoji 4-byte chars).
+  const longJa = 'サークルから削除されました。'.repeat(10); // > 400 UTF-8 bytes
+  const truncated = truncateWsCloseReason(longJa);
+  assert.ok(Buffer.byteLength(truncated, 'utf8') <= 123, 'truncated reason must be <= 123 UTF-8 bytes');
+  assert.equal(truncated.includes('\uFFFD'), false, 'must not split multi-byte characters');
+
+  const { AgoraSyncController } = await import('../../studio/src/agora/transport.ts');
+  const loweredCap = 64 * 1024; // 64 KiB
+  const env = await createAgoraTestEnv({ agoraOverrides: { maxPayloadBytes: loweredCap } });
+  const attached = attachAgoraWebSocket(env.server, env.hub);
+  let ctrlA: InstanceType<typeof AgoraSyncController> | null = null;
+  let ctrlReconnect: InstanceType<typeof AgoraSyncController> | null = null;
+
+  try {
+    const owner = await env.makeUser('t11-owner@example.com', 'subscribed', 'Owner');
+    const member = await env.makeUser('t11-member@example.com', 'subscribed', 'Member');
+
+    // 2. HTTP upgrade refusal status line is strictly ASCII even with non-ASCII Accept-Language.
+    const badOriginUpgrade = await new Promise<string>((resolve, reject) => {
+      const req = http.request(env.base + '/agora', {
+        method: 'GET',
+        headers: {
+          Connection: 'Upgrade',
+          Upgrade: 'websocket',
+          'Sec-WebSocket-Version': '13',
+          'Sec-WebSocket-Key': Buffer.from('0123456789abcdef').toString('base64'),
+          Origin: 'https://evil.example',
+          'Accept-Language': 'ja',
+        },
+      });
+      req.on('response', (res) => {
+        resolve(`${res.statusCode} ${res.statusMessage ?? ''}`);
+        res.resume();
+      });
+      req.on('error', reject);
+      req.end();
+    });
+    assert.equal(badOriginUpgrade, '403 Forbidden');
+    assert.match(badOriginUpgrade, /^[\x20-\x7E]+$/, 'HTTP status line must be strictly ASCII');
+
+    // Seed a book whose chapter 1 starts at ~55 KiB (full-state JSON frame ~74 KiB > 64 KiB cap,
+    // while small edits and initial chunks stay well under 64 KiB).
+    const ms = await env.seedManuscript(owner.id, sampleBookDoc('Cap & Resync Novel', 'X'.repeat(55_000)));
+    const started = await env.api('POST', `/api/agora/books/${ms.id}/start`, owner.cookie, undefined, {
+      'If-Match': `"${ms.revision}"`,
+    });
+    const bookId = String(started.body.agoraBookId);
+    const inv = await env.api('POST', `/api/agora/books/${bookId}/invites`, owner.cookie, {
+      email: member.email,
+      role: 'co_author',
+    });
+    assert.equal((await env.api('POST', `/api/agora/invites/${inv.body.token}/accept`, member.cookie)).status, 200);
+
+    // 3. Long multi-byte UTF-8 close reason via disconnectUser closes cleanly with 4403 (NOT 1006).
+    const memberWs = new WebSocket(env.wsUrl, {
+      headers: { origin: 'https://beuk.studio', cookie: member.cookie },
+    });
+    await new Promise<void>((resolve, reject) => {
+      memberWs.once('open', () => resolve());
+      memberWs.once('error', reject);
+    });
+    const emptySv = Buffer.from(Y.encodeStateVector(new Y.Doc())).toString('base64');
+    memberWs.send(JSON.stringify({ type: 'sync_step_1', documentName: spineDocName(bookId), payload: emptySv }));
+    await waitFor(
+      () => [...env.hub.connections.values()].some((c) => c.userId === member.id && c.documents.size > 0),
+      2000,
+      'member authed on socket',
+    );
+    const memberClose = new Promise<{ code: number; reason: string }>((resolve) => {
+      memberWs.once('close', (code, reason) => resolve({ code, reason: reason.toString('utf8') }));
+    });
+    env.hub.disconnectUser(member.id, bookId, longJa);
+    const closedInfo = await memberClose;
+    assert.equal(closedInfo.code, 4403, `long UTF-8 close reason must still close with 4403, not 1006 (got ${closedInfo.code})`);
+    assert.ok(Buffer.byteLength(closedInfo.reason, 'utf8') <= 123);
+
+    // 4. Connect owner via real AgoraSyncController and verify server-advertised lowered maxPayloadBytes
+    // prevents a 1009 close loop when an 80 KiB edit (> 64 KiB cap) is attempted.
+    const spineA = new Y.Doc();
+    const storageA = makeMemoryStorage();
+    const wsA = makeWsFactory(owner.cookie);
+    const closeCodes: number[] = [];
+    const trackingFactory = (url: string) => {
+      const adapter = wsA.factory(url);
+      const rawWs = wsA.created[wsA.created.length - 1]!;
+      rawWs.on('close', (code) => closeCodes.push(code));
+      return adapter;
+    };
+
+    ctrlA = new AgoraSyncController({
+      agoraBookId: bookId,
+      spine: spineA,
+      selfUserId: owner.id,
+      selfName: owner.name,
+      selfRole: 'owner',
+      readOnly: false,
+      wsUrl: env.wsUrl,
+      socketFactory: trackingFactory,
+      persistLocal: false,
+      storage: storageA,
+    });
+    ctrlA.start();
+
+    await waitFor(() => firstSectionText(spineA).length >= 55_000, 4000, 'owner hydrated 55 KiB chapter');
+    // Wait briefly for status frame carrying maxPayloadBytes: 65536 to be processed.
+    await new Promise((r) => setTimeout(r, 100));
+
+    // Attempt a 60 KiB single edit (base64 frame ~80 KiB > 64 KiB server cap): client must refuse
+    // locally without triggering 1009!
+    appendTextToFirstSection(spineA, 'Y'.repeat(60_000));
+    await new Promise((r) => setTimeout(r, 150));
+    assert.equal(closeCodes.includes(1009), false, `must not close with 1009 (saw ${JSON.stringify(closeCodes)})`);
+    assert.equal(ctrlA.getOversizedError(), 'oversized', 'client must respect server-advertised maxPayloadBytes');
+    await ctrlA.destroy();
+    ctrlA = null;
+
+    // 5. Fix 3 Lead: Reconnect with a large hydrated doc (~55 KiB, full-state frame > 64 KiB) + a tiny
+    // offline edit -> full-state resync on open exceeds 64 KiB, but MUST NOT permanently mark the tiny
+    // pending edit as oversized; the subsequent `sync_step_1` diff (~50 bytes) succeeds and clears to 0!
+    const spineR = new Y.Doc();
+    const storageR = makeMemoryStorage();
+    const wsR1 = makeWsFactory(owner.cookie);
+    const ctrlR1 = new AgoraSyncController({
+      agoraBookId: bookId,
+      spine: spineR,
+      selfUserId: owner.id,
+      selfName: owner.name,
+      selfRole: 'owner',
+      readOnly: false,
+      wsUrl: env.wsUrl,
+      socketFactory: wsR1.factory,
+      persistLocal: false,
+      storage: storageR,
+    });
+    ctrlR1.start();
+    await waitFor(() => firstSectionText(spineR).length >= 55_000, 4000, 'spineR hydrated');
+    await new Promise((r) => setTimeout(r, 100));
+    // Close first controller cleanly so the next edit is made offline.
+    await ctrlR1.destroy();
+
+    const wsR2 = makeWsFactory(owner.cookie);
+    ctrlReconnect = new AgoraSyncController({
+      agoraBookId: bookId,
+      spine: spineR,
+      selfUserId: owner.id,
+      selfName: owner.name,
+      selfRole: 'owner',
+      readOnly: false,
+      wsUrl: env.wsUrl,
+      socketFactory: wsR2.factory,
+      persistLocal: false,
+      storage: storageR,
+    });
+    // Start offline first? Even simpler: connect, wait for open + status (64 KiB cap learned), drop socket,
+    // make tiny offline edit, let reconnect fire -> full-state resync > 64 KiB, sync_step_1 diff < 1 KiB -> acks!
+    ctrlReconnect.start();
+    await waitFor(() => wsR2.created.length === 1 && wsR2.created[0]!.readyState === WebSocket.OPEN, 3000, 'R2 connected');
+    await new Promise((r) => setTimeout(r, 150));
+
+    // Drop the socket to simulate offline, then make a tiny edit while offline.
+    wsR2.created[0]!.close();
+    await waitFor(() => wsR2.created[0]!.readyState === WebSocket.CLOSED, 2000, 'R2 closed');
+    appendTextToFirstSection(spineR, ' TINY_OFFLINE_EDIT');
+    assert.equal(ctrlReconnect.getUnsyncedCount(), 1);
+    assert.equal(ctrlReconnect.getOversizedError(), null);
+
+    // Wait for automatic reconnect -> full-state resync (~74 KiB > 64 KiB cap) is skipped without
+    // tainting the tiny pending edit, and server's sync_step_1 triggers the tiny diff which commits!
+    await waitFor(
+      () => wsR2.created.length >= 2 && ctrlReconnect!.getUnsyncedCount() === 0 && ctrlReconnect!.getOversizedError() === null,
+      5000,
+      'tiny offline edit synced cleanly via sync_step_1 diff without being tainted by full-state resync cap',
+    );
+    const serverSec = await env.hub.loadDocument(sectionDocName(bookId, sectionKeys(spineR)[0]!));
+    assert.equal(
+      fragmentText(serverSec.getXmlFragment('body')).includes('TINY_OFFLINE_EDIT'),
+      true,
+      'tiny offline edit must have persisted on the server',
+    );
+  } finally {
+    await ctrlA?.destroy();
+    await ctrlReconnect?.destroy();
+    attached.close();
+    await env.close();
+  }
+});
+
+
+// ---------------------------------------------------------------------------
+// Round 4 port review: the per-book auth cache (fix 6) must follow a role change. A co-author demoted to viewer, then
+// writing to a chapter their socket has not opened yet, is refused: the next chapter is not authorised from the
+// stale cached role.
+// ---------------------------------------------------------------------------
+
+test('Round 4 port: a co-author demoted to viewer cannot write a chapter their socket opens after the demotion', async () => {
+  const env = await createAgoraTestEnv();
+  const attached = attachAgoraWebSocket(env.server, env.hub);
+  try {
+    const owner = await env.makeUser('demote-owner@example.com', 'subscribed', 'Owner');
+    const co = await env.makeUser('demote-co@example.com', 'subscribed', 'Co');
+    const ms = await env.seedManuscript(owner.id, sampleBookDoc('Role Change', 'Start.'));
+    const started = await env.api('POST', `/api/agora/books/${ms.id}/start`, owner.cookie, undefined, { 'If-Match': `"${ms.revision}"` });
+    const bookId = String(started.body.agoraBookId);
+    const inv = await env.api('POST', `/api/agora/books/${bookId}/invites`, owner.cookie, { email: co.email, role: 'co_author' });
+    assert.equal((await env.api('POST', `/api/agora/invites/${inv.body.token}/accept`, co.cookie)).status, 200);
+    const ws = new WebSocket(env.wsUrl, { headers: { origin: 'https://beuk.studio', cookie: co.cookie } });
+    const frames: Array<Record<string, unknown>> = [];
+    ws.on('message', (raw) => {
+      try {
+        frames.push(JSON.parse(raw.toString('utf8')));
+      } catch {
+        /* not JSON */
+      }
+    });
+    await new Promise<void>((res, rej) => {
+      ws.once('open', () => res());
+      ws.once('error', rej);
+    });
+    try {
+      // the spine opens as a co-author: the book's auth is now cached on this socket
+      const emptySv = Buffer.from(Y.encodeStateVector(new Y.Doc())).toString('base64');
+      ws.send(JSON.stringify({ type: 'sync_step_1', documentName: spineDocName(bookId), payload: emptySv }));
+      await waitFor(() => frames.some((f) => f.type === 'sync_step_2' || f.type === 'status'), 3000, 'spine authed');
+      const patch = await env.api('PATCH', `/api/agora/books/${bookId}/members/${co.id}`, owner.cookie, { role: 'viewer' });
+      assert.equal(patch.status, 200);
+      // an update for a chapter this socket has not opened yet
+      const spineServer = await env.hub.loadDocument(spineDocName(bookId));
+      const key = sectionKeys(spineServer)[0]!;
+      const d = new Y.Doc();
+      const p = new Y.XmlElement('paragraph');
+      p.insert(0, [new Y.XmlText('VIEWER_WROTE_THIS')]);
+      d.getXmlFragment('body').insert(0, [p]);
+      const upd = Buffer.from(Y.encodeStateAsUpdate(d)).toString('base64');
+      ws.send(JSON.stringify({ type: 'update', documentName: sectionDocName(bookId, key), payload: upd, seq: 77 }));
+      await waitFor(() => frames.some((f) => f.seq === 77), 3000, 'answer to seq 77');
+      const ans = frames.find((f) => f.seq === 77)!;
+      assert.equal(ans.type, 'error', `the write is refused (got ${JSON.stringify(ans)})`);
+      assert.equal(ans.code, 'write_refused');
+      const sec = await env.hub.loadDocument(sectionDocName(bookId, key));
+      assert.ok(!fragmentText(sec.getXmlFragment('body')).includes('VIEWER_WROTE_THIS'), 'the viewer\'s text is not stored');
+    } finally {
+      ws.close();
+    }
+  } finally {
+    attached.close();
+    await env.close();
+  }
+});

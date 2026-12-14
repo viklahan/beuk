@@ -352,10 +352,13 @@ export class AgoraSyncController {
   private readonly uploadedPictures = new Set<string>();
   /** In-flight reconnect / sync_step_1 resync seq -> docName (never pushed into pendingEntries). */
   private readonly inFlightResyncs = new Map<number, string>();
+  /** Docs whose full-state resync exceeded maxWsPayloadBytes (transient; cleared on doc stored ack). */
+  private readonly resyncOversizedDocs = new Set<string>();
 
   private pendingEntries: PersistedPendingEntry[] = [];
   private spineExcludedSv: Map<number, number> = new Map();
   private socket: AgoraSocketLike | null = null;
+  private maxWsPayloadBytes = AGORA_MAX_WS_PAYLOAD_BYTES;
   private seq = 0;
   private unsyncedCount = 0;
   private oversizedError: string | null = null;
@@ -404,7 +407,8 @@ export class AgoraSyncController {
   private syncCountersFromPending(): void {
     this.unsyncedCount = this.pendingEntries.length;
     const hasDocTooLarge = this.pendingEntries.some((e) => e.docTooLarge === true);
-    const hasOversized = this.pendingEntries.some((e) => e.oversized === true);
+    const hasOversized =
+      this.pendingEntries.some((e) => e.oversized === true) || this.resyncOversizedDocs.size > 0;
     this.oversizedError = hasDocTooLarge ? 'doc_too_large' : hasOversized ? 'oversized' : null;
   }
 
@@ -465,16 +469,32 @@ export class AgoraSyncController {
 
     if (typeof window !== 'undefined') {
       const onOnline = () => {
-        if (!this.destroyed && !this.removed) this.connect();
+        if (!this.destroyed && !this.removed) {
+          this.reconnectDelayMs = 800;
+          this.connect();
+        }
       };
       const onOffline = () => {
-        if (!this.destroyed && !this.removed) {
-          setAgoraSyncState('offline', {
-            unsyncedCount: this.unsyncedCount,
-            serverAcked: false,
-            oversizedError: this.oversizedError,
-          });
+        if (this.destroyed || this.removed) return;
+        if (this.reconnectTimer) {
+          clearTimeout(this.reconnectTimer);
+          this.reconnectTimer = null;
         }
+        const stale = this.socket;
+        this.socket = null;
+        this.inFlightResyncs.clear();
+        if (stale) {
+          try {
+            stale.close(1000, 'offline');
+          } catch {
+            /* ignore */
+          }
+        }
+        setAgoraSyncState('offline', {
+          unsyncedCount: this.unsyncedCount,
+          serverAcked: false,
+          oversizedError: this.oversizedError,
+        });
       };
       window.addEventListener('online', onOnline);
       window.addEventListener('offline', onOffline);
@@ -590,7 +610,7 @@ export class AgoraSyncController {
       payload: bytesToBase64(update),
       seq: nextSeq,
     } satisfies AgoraWireMessage);
-    if (agoraFrameByteLength(frame) > AGORA_MAX_WS_PAYLOAD_BYTES) {
+    if (agoraFrameByteLength(frame) > this.maxWsPayloadBytes) {
       // Never silently drop oversized frames: persist as unsynced & surface a clear warning.
       this.pendingEntries.push({ docName, seq: nextSeq, oversized: true });
       this.persistPending();
@@ -629,6 +649,7 @@ export class AgoraSyncController {
   }
 
   private isSocketOpen(): boolean {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
     return this.socket !== null && this.socket.readyState === 1;
   }
 
@@ -667,14 +688,12 @@ export class AgoraSyncController {
       payload: bytesToBase64(payloadBytes),
       seq,
     } satisfies AgoraWireMessage);
-    if (agoraFrameByteLength(frame) > AGORA_MAX_WS_PAYLOAD_BYTES) {
-      const existing = this.pendingEntries.filter((e) => e.docName === docName && !e.oversized);
-      if (existing.length > 0) {
-        for (const e of existing) e.oversized = true;
-      } else if (!this.pendingEntries.some((e) => e.docName === docName && e.oversized)) {
-        this.pendingEntries.push({ docName, seq, oversized: true });
-      }
-      this.persistPending();
+    if (agoraFrameByteLength(frame) > this.maxWsPayloadBytes) {
+      // Do not permanently taint small pending edits as oversized when a full-state reconnect
+      // resync exceeds the frame cap; the smaller diff sent in response to `sync_step_1` can
+      // still succeed and clear `resyncOversizedDocs` upon `stored` ack.
+      this.resyncOversizedDocs.add(docName);
+      this.syncCountersFromPending();
       updateAgoraSync({
         state: this.isSocketOpen() ? 'connected' : 'offline',
         unsyncedCount: this.unsyncedCount,
@@ -692,6 +711,14 @@ export class AgoraSyncController {
   /** Opens (or reopens) the shared WebSocket to `/agora`. */
   connect(): void {
     if (this.destroyed || this.removed) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setAgoraSyncState('offline', {
+        unsyncedCount: this.unsyncedCount,
+        serverAcked: false,
+        oversizedError: this.oversizedError,
+      });
+      return;
+    }
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;
@@ -891,9 +918,21 @@ export class AgoraSyncController {
       return;
     }
 
-    if (msg.type === 'status' && typeof msg.readOnly === 'boolean') {
-      this.readOnly = msg.readOnly;
-      this.opts.onReadOnlyChange?.(msg.readOnly, msg.readOnlyReason ?? null);
+    if (msg.type === 'status') {
+      if (
+        typeof msg.maxPayloadBytes === 'number' &&
+        Number.isFinite(msg.maxPayloadBytes) &&
+        msg.maxPayloadBytes >= 1024
+      ) {
+        this.maxWsPayloadBytes = Math.min(
+          AGORA_MAX_WS_PAYLOAD_BYTES,
+          Math.floor(msg.maxPayloadBytes),
+        );
+      }
+      if (typeof msg.readOnly === 'boolean') {
+        this.readOnly = msg.readOnly;
+        this.opts.onReadOnlyChange?.(msg.readOnly, msg.readOnlyReason ?? null);
+      }
       return;
     }
 
@@ -941,6 +980,7 @@ export class AgoraSyncController {
         const resyncDoc = this.inFlightResyncs.get(ackSeq);
         if (resyncDoc !== undefined) {
           this.inFlightResyncs.delete(ackSeq);
+          this.resyncOversizedDocs.delete(resyncDoc);
           // Acknowledging a full-state/doc resync commits all earlier non-oversized pending edits on that doc.
           this.pendingEntries = this.pendingEntries.filter(
             (e) => e.oversized || !(e.docName === resyncDoc && e.seq <= ackSeq),
@@ -948,21 +988,25 @@ export class AgoraSyncController {
         } else {
           const matched = this.pendingEntries.find((e) => !e.oversized && e.seq === ackSeq);
           if (matched) {
+            this.resyncOversizedDocs.delete(matched.docName);
             // Acknowledging a doc update clears earlier non-oversized entries for that doc too.
             this.pendingEntries = this.pendingEntries.filter(
               (e) =>
                 e.oversized ||
                 (e.seq !== ackSeq && !(e.docName === matched.docName && e.seq <= ackSeq)),
             );
+          } else if (msg.documentName) {
+            this.resyncOversizedDocs.delete(msg.documentName);
           }
         }
       } else {
         this.inFlightResyncs.clear();
+        this.resyncOversizedDocs.clear();
         this.pendingEntries = this.pendingEntries.filter((e) => e.oversized);
       }
       this.persistPending();
 
-      if (this.pendingEntries.length === 0) {
+      if (this.pendingEntries.length === 0 && this.resyncOversizedDocs.size === 0) {
         // ONLY here — after explicit server acknowledgement with zero unsynced/oversized items —
         // may we claim "Saved to the circle".
         setAgoraSyncState('saved', {
@@ -1003,7 +1047,11 @@ export class AgoraSyncController {
         }
       }
 
-      if (msg.type === 'sync_step_2' && this.pendingEntries.length === 0) {
+      if (
+        msg.type === 'sync_step_2' &&
+        this.pendingEntries.length === 0 &&
+        this.resyncOversizedDocs.size === 0
+      ) {
         setAgoraSyncState('connected', {
           unsyncedCount: 0,
           serverAcked: false,
@@ -1199,6 +1247,7 @@ export class AgoraSyncController {
     this.offOnline?.();
     this.offOffline?.();
     this.inFlightResyncs.clear();
+    this.resyncOversizedDocs.clear();
 
     if (this.isSocketOpen()) {
       this.sendMessage({

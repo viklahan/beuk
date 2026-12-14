@@ -64,8 +64,10 @@ export interface AgoraConfig {
   maxPayloadBytes: number;
   /** Maximum simultaneous WebSocket connections per user (AGORA_MAX_CONNECTIONS_PER_USER). Default 12. */
   maxConnectionsPerUser: number;
-  /** Maximum queued messages before auth finishes (AGORA_UNAUTH_QUEUE_LIMIT). Default 32. */
+  /** Maximum queued messages per pending book before auth finishes (AGORA_UNAUTH_QUEUE_LIMIT). Default 512. */
   unauthQueueLimit: number;
+  /** Maximum distinct books simultaneously pending authentication on one socket (AGORA_MAX_PENDING_AUTH_BOOKS). Default 8. */
+  maxPendingAuthBooks: number;
   /** Debounce delay in milliseconds before persisting a Yjs doc update. Default 1200. */
   storeDebounceMs: number;
   /** Public site origin (e.g., https://beuk.studio) for strict WebSocket Origin validation. */
@@ -80,7 +82,8 @@ export const DEFAULT_AGORA_CONFIG: AgoraConfig = {
   pictureSweepDays: 30,
   maxPayloadBytes: AGORA_MAX_WS_PAYLOAD_BYTES,
   maxConnectionsPerUser: 12,
-  unauthQueueLimit: 32,
+  unauthQueueLimit: 512,
+  maxPendingAuthBooks: 8,
   storeDebounceMs: 1200,
   appBaseUrl: 'http://localhost:3000',
 };
@@ -112,6 +115,7 @@ export function loadAgoraConfig(
     maxPayloadBytes: int(env.AGORA_WS_MAX_PAYLOAD_BYTES, DEFAULT_AGORA_CONFIG.maxPayloadBytes, 64 * 1024),
     maxConnectionsPerUser: int(env.AGORA_MAX_CONNECTIONS_PER_USER, DEFAULT_AGORA_CONFIG.maxConnectionsPerUser, 1),
     unauthQueueLimit: int(env.AGORA_UNAUTH_QUEUE_LIMIT, DEFAULT_AGORA_CONFIG.unauthQueueLimit, 1),
+    maxPendingAuthBooks: int(env.AGORA_MAX_PENDING_AUTH_BOOKS, DEFAULT_AGORA_CONFIG.maxPendingAuthBooks, 1),
     storeDebounceMs: int(env.AGORA_STORE_DEBOUNCE_MS, DEFAULT_AGORA_CONFIG.storeDebounceMs, 50),
     appBaseUrl,
   };

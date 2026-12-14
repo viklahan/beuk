@@ -830,6 +830,10 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
     const targetPlan = evaluateAgoraPlan(await resolveAccess(targetUserId), lang);
     for (const c of hub.connections.values()) {
       if (c.closed || c.userId !== targetUserId) continue;
+      // The book's auth cached on this socket (round 4, fix 6) holds the old role, and a chapter the socket opens next
+      // is authorised from it: drop it, so that next chapter makes one fresh check and reads the new role.
+      c.bookAuths.delete(bookId);
+      c.pendingBookAuths.delete(bookId);
       for (const [docName, ctx] of c.documents) {
         if (ctx.bookId !== bookId) continue;
         ctx.role = nextRole;
@@ -1184,6 +1188,8 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
         req.params.sha256!,
         String(body.mediaType ?? ''),
         String(body.data ?? ''),
+        undefined,
+        lang,
       );
       res.status(201).json({ sha256: stored.sha256, mediaType: stored.mediaType, bytes: stored.bytes });
     } catch (err) {

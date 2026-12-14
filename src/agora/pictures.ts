@@ -19,6 +19,7 @@ import {
   PICTURE_MEDIA_RE,
   SHA256_RE,
 } from '../pictures.js';
+import { agoraT } from './strings.js';
 
 export interface AgoraPictureRecord {
   sha256: string;
@@ -71,22 +72,23 @@ export async function uploadAgoraPictureToOwnerStore(
   mediaType: string,
   base64Data: string,
   maxBytes = 20 * 1024 * 1024,
+  lang = 'en',
 ): Promise<AgoraPictureRecord> {
   if (!SHA256_RE.test(expectedSha256)) {
-    throw new AgoraPictureError(400, 'Invalid picture sha256 hash.');
+    throw new AgoraPictureError(400, agoraT('agora.error.pictureInvalidHash', undefined, lang));
   }
   if (typeof mediaType !== 'string' || !PICTURE_MEDIA_RE.test(mediaType)) {
-    throw new AgoraPictureError(415, 'Unsupported picture media type.');
+    throw new AgoraPictureError(415, agoraT('agora.error.pictureUnsupportedType', undefined, lang));
   }
   const parsed = canonicalBase64Sha(base64Data);
   if (!parsed) {
-    throw new AgoraPictureError(400, 'Picture payload must be canonical base64.');
+    throw new AgoraPictureError(400, agoraT('agora.error.pictureInvalidBase64', undefined, lang));
   }
   if (parsed.bytes > maxBytes) {
-    throw new AgoraPictureError(413, 'Picture exceeds maximum allowed size.');
+    throw new AgoraPictureError(413, agoraT('agora.error.pictureTooLarge', undefined, lang));
   }
   if (parsed.sha256 !== expectedSha256) {
-    throw new AgoraPictureError(400, 'Picture hash does not match uploaded bytes.');
+    throw new AgoraPictureError(400, agoraT('agora.error.pictureHashMismatch', undefined, lang));
   }
 
   await db.tx(async (tx) => {

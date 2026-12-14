@@ -169,7 +169,17 @@
       "agora.error.readOnlyDoc": "Read-only access to this document.",
       "agora.close.removed": "Removed from circle",
       "agora.close.left": "Left circle",
-      "agora.close.accountDeleted": "Account deleted"
+      "agora.close.accountDeleted": "Account deleted",
+      "agora.close.shutdown": "Server shutting down",
+      "agora.error.originMissing": "Missing Origin header.",
+      "agora.error.originConfig": "Invalid server appBaseUrl configuration.",
+      "agora.error.originMalformed": "Malformed Origin header.",
+      "agora.error.originMismatch": "Origin mismatch ({actual} !== {expected}).",
+      "agora.error.pictureInvalidHash": "Invalid picture sha256 hash.",
+      "agora.error.pictureUnsupportedType": "Unsupported picture media type.",
+      "agora.error.pictureInvalidBase64": "Picture payload must be canonical base64.",
+      "agora.error.pictureTooLarge": "Picture exceeds maximum allowed size.",
+      "agora.error.pictureHashMismatch": "Picture hash does not match uploaded bytes."
     },
     "es": {
       "agora.startCircle": "Iniciar un círculo…",
@@ -339,7 +349,17 @@
       "agora.error.readOnlyDoc": "Read-only access to this document.",
       "agora.close.removed": "Removed from circle",
       "agora.close.left": "Left circle",
-      "agora.close.accountDeleted": "Account deleted"
+      "agora.close.accountDeleted": "Account deleted",
+      "agora.close.shutdown": "Server shutting down",
+      "agora.error.originMissing": "Missing Origin header.",
+      "agora.error.originConfig": "Invalid server appBaseUrl configuration.",
+      "agora.error.originMalformed": "Malformed Origin header.",
+      "agora.error.originMismatch": "Origin mismatch ({actual} !== {expected}).",
+      "agora.error.pictureInvalidHash": "Invalid picture sha256 hash.",
+      "agora.error.pictureUnsupportedType": "Unsupported picture media type.",
+      "agora.error.pictureInvalidBase64": "Picture payload must be canonical base64.",
+      "agora.error.pictureTooLarge": "Picture exceeds maximum allowed size.",
+      "agora.error.pictureHashMismatch": "Picture hash does not match uploaded bytes."
     },
     "fr": {
       "agora.startCircle": "Créer un cercle…",
@@ -509,7 +529,17 @@
       "agora.error.readOnlyDoc": "Read-only access to this document.",
       "agora.close.removed": "Removed from circle",
       "agora.close.left": "Left circle",
-      "agora.close.accountDeleted": "Account deleted"
+      "agora.close.accountDeleted": "Account deleted",
+      "agora.close.shutdown": "Server shutting down",
+      "agora.error.originMissing": "Missing Origin header.",
+      "agora.error.originConfig": "Invalid server appBaseUrl configuration.",
+      "agora.error.originMalformed": "Malformed Origin header.",
+      "agora.error.originMismatch": "Origin mismatch ({actual} !== {expected}).",
+      "agora.error.pictureInvalidHash": "Invalid picture sha256 hash.",
+      "agora.error.pictureUnsupportedType": "Unsupported picture media type.",
+      "agora.error.pictureInvalidBase64": "Picture payload must be canonical base64.",
+      "agora.error.pictureTooLarge": "Picture exceeds maximum allowed size.",
+      "agora.error.pictureHashMismatch": "Picture hash does not match uploaded bytes."
     },
     "de": {
       "agora.startCircle": "Kreis starten…",
@@ -679,7 +709,17 @@
       "agora.error.readOnlyDoc": "Read-only access to this document.",
       "agora.close.removed": "Removed from circle",
       "agora.close.left": "Left circle",
-      "agora.close.accountDeleted": "Account deleted"
+      "agora.close.accountDeleted": "Account deleted",
+      "agora.close.shutdown": "Server shutting down",
+      "agora.error.originMissing": "Missing Origin header.",
+      "agora.error.originConfig": "Invalid server appBaseUrl configuration.",
+      "agora.error.originMalformed": "Malformed Origin header.",
+      "agora.error.originMismatch": "Origin mismatch ({actual} !== {expected}).",
+      "agora.error.pictureInvalidHash": "Invalid picture sha256 hash.",
+      "agora.error.pictureUnsupportedType": "Unsupported picture media type.",
+      "agora.error.pictureInvalidBase64": "Picture payload must be canonical base64.",
+      "agora.error.pictureTooLarge": "Picture exceeds maximum allowed size.",
+      "agora.error.pictureHashMismatch": "Picture hash does not match uploaded bytes."
     },
     "it": {
       "agora.startCircle": "Avvia un cerchio…",
@@ -849,7 +889,17 @@
       "agora.error.readOnlyDoc": "Read-only access to this document.",
       "agora.close.removed": "Removed from circle",
       "agora.close.left": "Left circle",
-      "agora.close.accountDeleted": "Account deleted"
+      "agora.close.accountDeleted": "Account deleted",
+      "agora.close.shutdown": "Server shutting down",
+      "agora.error.originMissing": "Missing Origin header.",
+      "agora.error.originConfig": "Invalid server appBaseUrl configuration.",
+      "agora.error.originMalformed": "Malformed Origin header.",
+      "agora.error.originMismatch": "Origin mismatch ({actual} !== {expected}).",
+      "agora.error.pictureInvalidHash": "Invalid picture sha256 hash.",
+      "agora.error.pictureUnsupportedType": "Unsupported picture media type.",
+      "agora.error.pictureInvalidBase64": "Picture payload must be canonical base64.",
+      "agora.error.pictureTooLarge": "Picture exceeds maximum allowed size.",
+      "agora.error.pictureHashMismatch": "Picture hash does not match uploaded bytes."
     },
     "pt": {
       "agora.startCircle": "Iniciar um círculo…",
@@ -1019,7 +1069,17 @@
       "agora.error.readOnlyDoc": "Read-only access to this document.",
       "agora.close.removed": "Removed from circle",
       "agora.close.left": "Left circle",
-      "agora.close.accountDeleted": "Account deleted"
+      "agora.close.accountDeleted": "Account deleted",
+      "agora.close.shutdown": "Server shutting down",
+      "agora.error.originMissing": "Missing Origin header.",
+      "agora.error.originConfig": "Invalid server appBaseUrl configuration.",
+      "agora.error.originMalformed": "Malformed Origin header.",
+      "agora.error.originMismatch": "Origin mismatch ({actual} !== {expected}).",
+      "agora.error.pictureInvalidHash": "Invalid picture sha256 hash.",
+      "agora.error.pictureUnsupportedType": "Unsupported picture media type.",
+      "agora.error.pictureInvalidBase64": "Picture payload must be canonical base64.",
+      "agora.error.pictureTooLarge": "Picture exceeds maximum allowed size.",
+      "agora.error.pictureHashMismatch": "Picture hash does not match uploaded bytes."
     },
     "nl": {
       "agora.startCircle": "Start een kring…",
@@ -1189,7 +1249,17 @@
       "agora.error.readOnlyDoc": "Read-only access to this document.",
       "agora.close.removed": "Removed from circle",
       "agora.close.left": "Left circle",
-      "agora.close.accountDeleted": "Account deleted"
+      "agora.close.accountDeleted": "Account deleted",
+      "agora.close.shutdown": "Server shutting down",
+      "agora.error.originMissing": "Missing Origin header.",
+      "agora.error.originConfig": "Invalid server appBaseUrl configuration.",
+      "agora.error.originMalformed": "Malformed Origin header.",
+      "agora.error.originMismatch": "Origin mismatch ({actual} !== {expected}).",
+      "agora.error.pictureInvalidHash": "Invalid picture sha256 hash.",
+      "agora.error.pictureUnsupportedType": "Unsupported picture media type.",
+      "agora.error.pictureInvalidBase64": "Picture payload must be canonical base64.",
+      "agora.error.pictureTooLarge": "Picture exceeds maximum allowed size.",
+      "agora.error.pictureHashMismatch": "Picture hash does not match uploaded bytes."
     },
     "pl": {
       "agora.startCircle": "Rozpocznij krąg…",
@@ -1359,7 +1429,17 @@
       "agora.error.readOnlyDoc": "Read-only access to this document.",
       "agora.close.removed": "Removed from circle",
       "agora.close.left": "Left circle",
-      "agora.close.accountDeleted": "Account deleted"
+      "agora.close.accountDeleted": "Account deleted",
+      "agora.close.shutdown": "Server shutting down",
+      "agora.error.originMissing": "Missing Origin header.",
+      "agora.error.originConfig": "Invalid server appBaseUrl configuration.",
+      "agora.error.originMalformed": "Malformed Origin header.",
+      "agora.error.originMismatch": "Origin mismatch ({actual} !== {expected}).",
+      "agora.error.pictureInvalidHash": "Invalid picture sha256 hash.",
+      "agora.error.pictureUnsupportedType": "Unsupported picture media type.",
+      "agora.error.pictureInvalidBase64": "Picture payload must be canonical base64.",
+      "agora.error.pictureTooLarge": "Picture exceeds maximum allowed size.",
+      "agora.error.pictureHashMismatch": "Picture hash does not match uploaded bytes."
     },
     "ru": {
       "agora.startCircle": "Создать круг…",
@@ -1529,7 +1609,17 @@
       "agora.error.readOnlyDoc": "Read-only access to this document.",
       "agora.close.removed": "Removed from circle",
       "agora.close.left": "Left circle",
-      "agora.close.accountDeleted": "Account deleted"
+      "agora.close.accountDeleted": "Account deleted",
+      "agora.close.shutdown": "Server shutting down",
+      "agora.error.originMissing": "Missing Origin header.",
+      "agora.error.originConfig": "Invalid server appBaseUrl configuration.",
+      "agora.error.originMalformed": "Malformed Origin header.",
+      "agora.error.originMismatch": "Origin mismatch ({actual} !== {expected}).",
+      "agora.error.pictureInvalidHash": "Invalid picture sha256 hash.",
+      "agora.error.pictureUnsupportedType": "Unsupported picture media type.",
+      "agora.error.pictureInvalidBase64": "Picture payload must be canonical base64.",
+      "agora.error.pictureTooLarge": "Picture exceeds maximum allowed size.",
+      "agora.error.pictureHashMismatch": "Picture hash does not match uploaded bytes."
     },
     "tr": {
       "agora.startCircle": "Bir çember başlat…",
@@ -1699,7 +1789,17 @@
       "agora.error.readOnlyDoc": "Read-only access to this document.",
       "agora.close.removed": "Removed from circle",
       "agora.close.left": "Left circle",
-      "agora.close.accountDeleted": "Account deleted"
+      "agora.close.accountDeleted": "Account deleted",
+      "agora.close.shutdown": "Server shutting down",
+      "agora.error.originMissing": "Missing Origin header.",
+      "agora.error.originConfig": "Invalid server appBaseUrl configuration.",
+      "agora.error.originMalformed": "Malformed Origin header.",
+      "agora.error.originMismatch": "Origin mismatch ({actual} !== {expected}).",
+      "agora.error.pictureInvalidHash": "Invalid picture sha256 hash.",
+      "agora.error.pictureUnsupportedType": "Unsupported picture media type.",
+      "agora.error.pictureInvalidBase64": "Picture payload must be canonical base64.",
+      "agora.error.pictureTooLarge": "Picture exceeds maximum allowed size.",
+      "agora.error.pictureHashMismatch": "Picture hash does not match uploaded bytes."
     },
     "ar": {
       "agora.startCircle": "ابدأ حلقة…",
@@ -1869,7 +1969,17 @@
       "agora.error.readOnlyDoc": "Read-only access to this document.",
       "agora.close.removed": "Removed from circle",
       "agora.close.left": "Left circle",
-      "agora.close.accountDeleted": "Account deleted"
+      "agora.close.accountDeleted": "Account deleted",
+      "agora.close.shutdown": "Server shutting down",
+      "agora.error.originMissing": "Missing Origin header.",
+      "agora.error.originConfig": "Invalid server appBaseUrl configuration.",
+      "agora.error.originMalformed": "Malformed Origin header.",
+      "agora.error.originMismatch": "Origin mismatch ({actual} !== {expected}).",
+      "agora.error.pictureInvalidHash": "Invalid picture sha256 hash.",
+      "agora.error.pictureUnsupportedType": "Unsupported picture media type.",
+      "agora.error.pictureInvalidBase64": "Picture payload must be canonical base64.",
+      "agora.error.pictureTooLarge": "Picture exceeds maximum allowed size.",
+      "agora.error.pictureHashMismatch": "Picture hash does not match uploaded bytes."
     },
     "hi": {
       "agora.startCircle": "मंडली शुरू करें…",
@@ -2039,7 +2149,17 @@
       "agora.error.readOnlyDoc": "Read-only access to this document.",
       "agora.close.removed": "Removed from circle",
       "agora.close.left": "Left circle",
-      "agora.close.accountDeleted": "Account deleted"
+      "agora.close.accountDeleted": "Account deleted",
+      "agora.close.shutdown": "Server shutting down",
+      "agora.error.originMissing": "Missing Origin header.",
+      "agora.error.originConfig": "Invalid server appBaseUrl configuration.",
+      "agora.error.originMalformed": "Malformed Origin header.",
+      "agora.error.originMismatch": "Origin mismatch ({actual} !== {expected}).",
+      "agora.error.pictureInvalidHash": "Invalid picture sha256 hash.",
+      "agora.error.pictureUnsupportedType": "Unsupported picture media type.",
+      "agora.error.pictureInvalidBase64": "Picture payload must be canonical base64.",
+      "agora.error.pictureTooLarge": "Picture exceeds maximum allowed size.",
+      "agora.error.pictureHashMismatch": "Picture hash does not match uploaded bytes."
     },
     "mr": {
       "agora.startCircle": "मंडळ सुरू करा…",
@@ -2209,7 +2329,17 @@
       "agora.error.readOnlyDoc": "Read-only access to this document.",
       "agora.close.removed": "Removed from circle",
       "agora.close.left": "Left circle",
-      "agora.close.accountDeleted": "Account deleted"
+      "agora.close.accountDeleted": "Account deleted",
+      "agora.close.shutdown": "Server shutting down",
+      "agora.error.originMissing": "Missing Origin header.",
+      "agora.error.originConfig": "Invalid server appBaseUrl configuration.",
+      "agora.error.originMalformed": "Malformed Origin header.",
+      "agora.error.originMismatch": "Origin mismatch ({actual} !== {expected}).",
+      "agora.error.pictureInvalidHash": "Invalid picture sha256 hash.",
+      "agora.error.pictureUnsupportedType": "Unsupported picture media type.",
+      "agora.error.pictureInvalidBase64": "Picture payload must be canonical base64.",
+      "agora.error.pictureTooLarge": "Picture exceeds maximum allowed size.",
+      "agora.error.pictureHashMismatch": "Picture hash does not match uploaded bytes."
     },
     "ja": {
       "agora.startCircle": "サークルを始める…",
@@ -2379,7 +2509,17 @@
       "agora.error.readOnlyDoc": "Read-only access to this document.",
       "agora.close.removed": "Removed from circle",
       "agora.close.left": "Left circle",
-      "agora.close.accountDeleted": "Account deleted"
+      "agora.close.accountDeleted": "Account deleted",
+      "agora.close.shutdown": "Server shutting down",
+      "agora.error.originMissing": "Missing Origin header.",
+      "agora.error.originConfig": "Invalid server appBaseUrl configuration.",
+      "agora.error.originMalformed": "Malformed Origin header.",
+      "agora.error.originMismatch": "Origin mismatch ({actual} !== {expected}).",
+      "agora.error.pictureInvalidHash": "Invalid picture sha256 hash.",
+      "agora.error.pictureUnsupportedType": "Unsupported picture media type.",
+      "agora.error.pictureInvalidBase64": "Picture payload must be canonical base64.",
+      "agora.error.pictureTooLarge": "Picture exceeds maximum allowed size.",
+      "agora.error.pictureHashMismatch": "Picture hash does not match uploaded bytes."
     },
     "zh-Hans": {
       "agora.startCircle": "创建共写圈…",
@@ -2549,7 +2689,17 @@
       "agora.error.readOnlyDoc": "Read-only access to this document.",
       "agora.close.removed": "Removed from circle",
       "agora.close.left": "Left circle",
-      "agora.close.accountDeleted": "Account deleted"
+      "agora.close.accountDeleted": "Account deleted",
+      "agora.close.shutdown": "Server shutting down",
+      "agora.error.originMissing": "Missing Origin header.",
+      "agora.error.originConfig": "Invalid server appBaseUrl configuration.",
+      "agora.error.originMalformed": "Malformed Origin header.",
+      "agora.error.originMismatch": "Origin mismatch ({actual} !== {expected}).",
+      "agora.error.pictureInvalidHash": "Invalid picture sha256 hash.",
+      "agora.error.pictureUnsupportedType": "Unsupported picture media type.",
+      "agora.error.pictureInvalidBase64": "Picture payload must be canonical base64.",
+      "agora.error.pictureTooLarge": "Picture exceeds maximum allowed size.",
+      "agora.error.pictureHashMismatch": "Picture hash does not match uploaded bytes."
     }
   }
 }

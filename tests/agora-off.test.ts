@@ -91,22 +91,30 @@ test('off: no hub is built (app.locals.agoraHub is undefined); on: it is', async
 });
 
 test('off: src/index.ts attaches the /agora upgrade only when the switch is on and the hub exists', () => {
-  // index.ts runs a real server and cannot be imported by a test; this reads the gate around its upgrade listener.
-  // Since the round-2 port the listener is registered by attachAgoraWebSocket (src/agora/wsServer.ts), so this holds
-  // both halves: index.ts calls it only inside the gate, once, and adds no listener of its own; the attach function
-  // registers exactly one upgrade listener.
-  const src = readFileSync(path.join(root, 'src', 'index.ts'), 'utf8');
-  const gate = src.indexOf('if (config.agora.enabled && agoraHub) {');
-  const attach = src.indexOf('attachAgoraWebSocket(server');
+  // index.ts runs a real server and cannot be imported by a test; this reads the gate around attachAgoraWebSocket
+  // and verifies wsServer.ts registers the sole upgrade listener inside attachAgoraWebSocket.
+  const indexSrc = readFileSync(path.join(root, 'src', 'index.ts'), 'utf8');
+  const gate = indexSrc.indexOf('if (config.agora.enabled && agoraHub) {');
+  const attachCall = indexSrc.indexOf('attachAgoraWebSocket(server');
   assert.ok(gate > 0, 'the gate is there');
-  assert.ok(attach > gate, 'the attach call is inside it');
-  assert.equal(src.split('attachAgoraWebSocket(server').length - 1, 1, 'it is called once');
-  assert.equal(src.split("server.on('upgrade'").length - 1, 0, 'and index.ts adds no upgrade listener of its own');
-  const ws = readFileSync(path.join(root, 'src', 'agora', 'wsServer.ts'), 'utf8');
-  const fn = ws.slice(ws.indexOf('export function attachAgoraWebSocket('));
-  assert.ok(fn.length > 0, 'attachAgoraWebSocket is there');
-  assert.equal(ws.split("server.on('upgrade'").length - 1, 1, 'wsServer registers exactly one upgrade listener');
-  assert.ok(fn.indexOf("server.on('upgrade'") > 0, 'and it is the attach function that registers it');
+  assert.ok(attachCall > gate, 'attachAgoraWebSocket(server, ...) is called inside the gate');
+  assert.equal(indexSrc.split('attachAgoraWebSocket(server').length - 1, 1, 'attachAgoraWebSocket is called once');
+  assert.equal(
+    indexSrc.split("server.on('upgrade'").length - 1,
+    0,
+    'index.ts adds no direct server.on("upgrade") listener of its own',
+  );
+
+  const wsSrc = readFileSync(path.join(root, 'src', 'agora', 'wsServer.ts'), 'utf8');
+  const fnStart = wsSrc.indexOf('export function attachAgoraWebSocket(');
+  const listener = wsSrc.indexOf("server.on('upgrade'");
+  assert.ok(fnStart > 0, 'attachAgoraWebSocket exists in src/agora/wsServer.ts');
+  assert.ok(listener > fnStart, 'server.on("upgrade") is registered inside attachAgoraWebSocket');
+  assert.equal(
+    wsSrc.split("server.on('upgrade'").length - 1,
+    1,
+    'wsServer.ts registers server.on("upgrade") exactly once',
+  );
 });
 
 test('off: no Agora route answers, signed in or not (every one is the app\'s ordinary 404)', async () => {
