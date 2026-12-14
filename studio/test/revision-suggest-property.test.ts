@@ -440,6 +440,8 @@ const TWO_TAB_SEEDS = process.env.BEUK_PROP_TWO_TAB_SEEDS
       // with Suggest mode switched off: a fault of the Suggest-mode two-tab drag path, not of #261 or #262. Pinned on
       // V's word so it is red on every run until that fault is fixed (not skipped, not marked as expected to fail).
       4294446387,
+      // 1531785524: drawn on main 0420060f's run (2026-12-14), the same fault.
+      1531785524,
       // 954479277: the seed the shrunk repro in revision-suggest-anchors.test.ts came from; red on y-tiptap's diff path,
       // so it runs where the step writer is on (always, once STEP_WRITER is on)
       ...(stepWriterOn() ? [954479277] : []),
