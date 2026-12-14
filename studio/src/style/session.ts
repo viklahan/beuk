@@ -6,6 +6,7 @@ import { placeKey } from '../notebook/notebook';
 import { repackHistory } from '../history/history';
 import { desk } from '../environment/page';
 import { allTextArrived, onSettleWrites, watchBook } from '../book/store';
+import { anchorsOnly } from '../revision/anchors';
 import { pictureSrc } from '../pictures/pictures';
 import { readThemes, serializeThemes, writeThemes } from './themes';
 
@@ -78,7 +79,8 @@ function verOf(ydoc: Y.Doc): Ver {
     watchBook(ydoc, (_docKey, tr: Y.Transaction) => {
       if (flushing && session?.ydoc === ydoc) return;
       // a chapter's comments and suggestions never reach the output (normalizeSection keeps none): nothing to redo
-      if (notesOnly(ydoc, tr)) return;
+      // nor a suggestion's anchors (a body doc's suggest-anchors map): where a suggestion sits, not the text
+      if (notesOnly(ydoc, tr) || anchorsOnly(tr)) return;
       box.n++;
       if (box.full) return;
       const body = tr.doc === ydoc ? null : bodyKeyOf(tr.doc);
@@ -133,7 +135,7 @@ function sigOf(out: Out): Sig {
   return {
     json,
     images: list(out.images, ['id', 'name', 'mediaType', 'ext', 'data', 'flourish', 'credit']),
-    fonts: list(out.fonts, ['id', 'name', 'family', 'ext', 'mediaType', 'data']),
+    fonts: list(out.fonts, ['id', 'name', 'family', 'ext', 'mediaType', 'data', 'kind', 'signatureKey', 'aspectRatio', 'svgPath']), // BEUK:signatures
     cover: out.cover === undefined ? [['undefined']] : list([out.cover], ['data', 'mediaType', 'ext', 'name']),
   };
 }

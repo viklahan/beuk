@@ -113,7 +113,9 @@ export async function resolve(spec, ctx, next) {
   }
   if (spec === 'react') {
     return {
-      url: 'data:text/javascript,' + encodeURIComponent('export function useSyncExternalStore(_s, get) { return get(); }'),
+      // the hooks the studio's .ts modules import (book/store.ts reaches revision/model.ts and revision/state.ts since
+      // main's sealBook): imported, never called here, since no component renders in this process
+      url: 'data:text/javascript,' + encodeURIComponent('export function useSyncExternalStore(_s, get) { return get(); } export function useEffect() {} export function useState(v) { return [typeof v === "function" ? v() : v, () => {}]; } export function useCallback(f) { return f; } export function useMemo(f) { return f(); } export function useRef(v) { return { current: v }; }'),
       shortCircuit: true,
     };
   }

@@ -72,8 +72,8 @@ test('mark: every inline Beuk mark is beuk-mark-small.svg, sized from its own as
       assert.deepEqual(named, PATHS, `${where}: the body and the gold of beuk-mark-small.svg`);
     }
   }
-  // client/index.html 1, Shell.tsx 1, the School's MARK 1, client/site 21 (top bars, footers, the landing page's studio mock-up)
-  assert.equal(n, 24, `inline marks found: ${n}`);
+  // client/index.html 1, Shell.tsx 1, the School's MARK 1, client/site 23 (top bars, footers, the landing page's studio mock-up)
+  assert.equal(n, 26, `inline marks found: ${n}`);
   assert.ok(MARK.includes(VB) && MARK.includes(PATHS[0]) && MARK.includes(PATHS[1]), 'MARK (src/school/render.ts)');
 });
 

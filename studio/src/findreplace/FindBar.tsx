@@ -20,6 +20,7 @@ import { clearMatches, showMatches } from './highlight';
 import { applyEdits, findIn, readDoc, type FindOpts, type Match, type Reading } from './match';
 import { ReplacePreview } from './ReplacePreview';
 import { isMac, openFind, setFind, shortcutOf, useFind } from './state';
+import { suggestModeActive } from '../revision/gate';
 import type { UiKey } from '../i18n/strings';
 
 /* BEUK:findreplace — the find bar (V, 2026-12-02: writers asked for Find and Replace). It sits above the writing page,
@@ -254,6 +255,17 @@ export function FindBar({ editor, ydoc, sectionMap, sectionType }: Props) {
       return;
     }
     const ed = editor;
+    if (suggestModeActive()) {
+      // BEUK:suggest (review M2): the words do not move until Accept, so every match is still where it was read; each
+      // becomes its own suggestion (one edit of the chapter would be one suggestion over everything between them).
+      // Nothing was replaced, so the toast says what was suggested and offers no Undo: Reject is the way back.
+      for (const e of use) {
+        const one = applyEdits(reading, [e]);
+        if (one !== null) applyTextEdit(ed, { text: one, start: e.start, end: e.start });
+      }
+      toast(t('next.rev.summarySug', { count: use.length, n: use.length }) + (edits.length - use.length ? ' · ' + t('fr.unsafe') : ''), 'ReplaceAll');
+      return;
+    }
     const before = editorText(ed);
     applyTextEdit(ed, { text: next, start: 0, end: 0 });
     const after = editorText(ed).text;

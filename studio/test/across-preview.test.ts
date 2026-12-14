@@ -382,14 +382,14 @@ describe('Across both pages in the print preview (Task 4)', () => {
       'real/lunas-beach-standalone whole bleed ar': '323d4ccdcc67e98a0c8e12b8af62583c0a223483f24a95b020f673e8a1f72455',
       'real/lunas-beach-standalone whole bleed en': 'ea3aeeaaf91ced163d50b92dfc99545f528696275d0f516febc529c6ccec2846',
       'real/lunas-beach-standalone whole en': '861759205a7facfd4ac69ce767de047c8165a77a08722607bb9eeb898c0849db',
-      'real/salt-road-book-one fill ar': 'f9fa0af042874584fbf8ebb81942d5d01dc3bf9ed3eddf89c9319109a60d996e',
-      'real/salt-road-book-one fill bleed ar': '992a13d6011eddd9aab6d59ca9a04b2f32711d7a233de6c9ca9682c4dbc499d0',
-      'real/salt-road-book-one fill bleed en': '3c701565726241d283a128cd3e54fc03edc7ddc028d3a7c75187cd0d0bec36fb',
-      'real/salt-road-book-one fill en': 'fd1e13b77e0829b9b92a487313201674bfd0c42d268f3ae0813b18a3ba14ff10',
-      'real/salt-road-book-one whole ar': '62b38de0e87e92d471b14b96339e339d5830ff3caea1df84094a232a67379ba8',
-      'real/salt-road-book-one whole bleed ar': 'fc73edc41b112ea070977d8a4970a14e32a2f0a20219661214f1e4859b46243a',
-      'real/salt-road-book-one whole bleed en': '7f4ec9f1c972501eb3d5b42091e873fc9cd7db2fb0cfb5b93714bfce2a7f0896',
-      'real/salt-road-book-one whole en': 'fe6ecf974ffe03a5e91bc66461a170eb9dbaa5195f2f065e739d5275a2d920d2',
+      'real/salt-road-book-one fill ar': 'f3250e4afd38b8b835a4fde25036907d813c3b565a6913e1818137339bec7e05',
+      'real/salt-road-book-one fill bleed ar': '989d00e66b9737c0407aab4703578af1d015fa872fd0e0616e4f864ce2b80ef3',
+      'real/salt-road-book-one fill bleed en': '46754003b29463e8a0c5e5b8458f02497b1d210f5a5a199e5a1fe73b1cb8ce70',
+      'real/salt-road-book-one fill en': 'f13e61738416e21fd915fc7f232bbb9b5de08b47e56cca453e594d14550c5bf0',
+      'real/salt-road-book-one whole ar': '29a87916f4082edfa43ae67dc91f7c17a846ec04f6310a2c1d8e25be3d7184c8',
+      'real/salt-road-book-one whole bleed ar': '661708acbdbcb260f64f8d1db1abf572d2be0371b48680fefa80688070edecff',
+      'real/salt-road-book-one whole bleed en': '9528467187a2fc309c5a67902631a78bc9e4a41ce3e2cf6d246ce06d2604b363',
+      'real/salt-road-book-one whole en': 'd464390f03dc33a4048c58236b77bd382232944244a6ad26940346b5e9fa7df3',
     };
     const got: Record<string, string> = {};
     const names = ['real/lantern-coast-print', 'real/lunas-beach-standalone', 'real/salt-road-book-one', 'real/bookbinders-letter'];

@@ -110,12 +110,16 @@ export const importUi: {
   confirm: (o: Rec) => Promise<unknown>;
   /** 1.0's vendored JSZip loaded (src/export/ExportModal.tsx loadJszip, set there). */
   jszip: () => Promise<void>;
+  /** The guided tour's post-import offer (ImportHost): called when a whole book that carries an import report opens
+   *  (never for the sample story); its title and its included chapters' count. */
+  onImported: (info: { title: string; chapters: number }) => void;
 } = {
   confirm: (o) => writeEnv.confirm(o),
   jszip: async () => undefined,
   replace: async () => null,
   ownArrival: null,
   sampleArrived: () => undefined,
+  onImported: () => undefined,
 };
 
 let sess: Sess | null = null;
@@ -419,6 +423,13 @@ function startReplace(s: Sess, doc: Rec, sample: boolean): void {
     }
     importUi.ownArrival = y;
     if (sample) importUi.sampleArrived(y);
+    else if (book.importReport) {
+      const meta = isRec(book.meta) ? book.meta : null;
+      const title = typeof meta?.title === 'string' ? meta.title.trim() : '';
+      const secs = Array.isArray(book.sections) ? book.sections : [];
+      const chapters = secs.filter((x) => isRec(x) && x.included !== false).length || secs.length;
+      importUi.onImported({ title, chapters });
+    }
     if (desk.ydoc === y) importRun((cc) => cc.api.irSyncReopen());
   })().finally(() => {
     pending = null;

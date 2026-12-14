@@ -6,6 +6,7 @@ import { styleSettle } from '../style/session';
 import { writeSections } from '../chapters/chop';
 import { sampleLoaded, deskIsUntouchedSample } from '../sample/sample';
 import { watchBook } from '../book/store';
+import { SuggestModeRefusal, suggestModeActive } from '../revision/gate';
 
 /* BEUK:imagelib — the image library (inventory A8): where a picture is used,
    taking it out of the book, the cleanup of unused pictures, and Undo.
@@ -106,6 +107,12 @@ export type Removal = ImglibRec & { ydoc: Y.Doc };
 /** 1.0's imglibRemove on the open book: History first ("Before removing a picture", shared by a run), every use
  *  cleared, the pictures out of the library; one transaction. Null when nothing was removed (an unknown or sample id). */
 export function removePictures(c: Closure, ydoc: Y.Doc, ids: string[]): Removal | null {
+  // BEUK:suggest: a picture in use is cleared from the chapters' text, which changes only by Accept in Suggest mode;
+  // an unused one touches no chapter and goes as always
+  if (suggestModeActive()) {
+    const usage = libraryView(c, ydoc).usage;
+    if (ids.some((id) => (usage[id]?.length ?? 0) > 0)) throw new SuggestModeRefusal();
+  }
   styleSettle(); // a Style edit held in its pause is written first: this write reads the book after it (wave 4a review)
   const seq = editSeqOf(ydoc);
   const L: Live = live(c, ydoc);
@@ -139,6 +146,7 @@ export function removePictures(c: Closure, ydoc: Y.Doc, ids: string[]): Removal 
  *  one transaction. False when the record is spent or belongs to another book (or another generation of it). */
 export function undoRemoval(c: Closure, ydoc: Y.Doc, rec: Removal, isLive: (y: Y.Doc) => boolean): boolean {
   styleSettle();
+  if (rec.used && suggestModeActive()) throw new SuggestModeRefusal(); // it would put the uses back into the text
   if (rec.undone || rec.ydoc !== ydoc || !isLive(ydoc)) return false;
   const L = live(c, ydoc);
   const st = libraryState(L.book, L.state.history);

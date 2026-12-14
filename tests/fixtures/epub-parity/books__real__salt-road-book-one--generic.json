@@ -27,7 +27,7 @@
   {
    "path": "OEBPS/Text/titlepage.xhtml",
    "binary": false,
-   "sha256": "f995db21abf0fd37ae890d8237e05dcd4044c628ade1470daee3337cbbfef332"
+   "sha256": "f3aaa83ae824e5fcbadaea352694f53c780addea4d2e9aece6e9cbb1368bc854"
   },
   {
    "path": "OEBPS/Text/preface.xhtml",
@@ -62,7 +62,7 @@
   {
    "path": "OEBPS/package.opf",
    "binary": false,
-   "sha256": "ed466d3c8742398aba355e93950944b821d5042678cf2592d188fb38952eab66"
+   "sha256": "81d7664c3eb5a2d59d3c6f737191c3a7f58b428491d0cd0e3b52ad16a0b77634"
   },
   {
    "path": "OEBPS/nav.xhtml",
@@ -72,7 +72,7 @@
   {
    "path": "OEBPS/toc.ncx",
    "binary": false,
-   "sha256": "933b71b584ca0d7e8957a1caf5bf409a138239fe9184423d1bd551e3e0fa9372"
+   "sha256": "2b4c85a02d42fd428829a680c43a258bfa91b60e2ad1baa225eb6194073b9771"
   }
  ]
 }
