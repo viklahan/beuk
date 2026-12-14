@@ -4,6 +4,13 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-14 — Story Insights no longer shows an old page count as current
+
+The page count in Story Insights comes from the reading desk, which measures the book again after each change. If you
+opened Insights while that measuring was still going on (just after typing, for instance), the card could show the
+count from before your change as if it were current. It now shows no number until the new count is in, then that
+count.
+
 ## 2026-12-14 — Typing is written to your book exactly as you typed it
 
 When you type, delete or drag words inside a paragraph, Beuk now writes exactly that change to the book, letter for
