@@ -1,0 +1,225 @@
+/* Agora C-1 (round-5 review): comments go through the server, for every role, and the socket cannot get round it.
+   A comment is a "~c:<id>" note on its section's map in the spine (src/book/editor/notes.ts); the comment endpoints
+   (src/agora/comments.ts) stamp who wrote it from the session. A co-author's socket can write the spine, so without a
+   check its update could add a comment under another member's name, delete someone's comment, or rewrite one.
+   What an honest client does to comments over the socket stays allowed: a chapter split or merge re-anchors its
+   comments and moves them between sections (studio/src/chapters/chop.ts), deleting a chapter takes its comments, and
+   duplicating one copies them under new ids. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import WebSocket from 'ws';
+import * as Y from 'yjs';
+import { buildApp } from '../../src/app.js';
+import { createSession, SESSION_COOKIE } from '../../src/auth.js';
+import { attachAgoraWebSocket, DEFAULT_AGORA_CONFIG, spineDocName } from '../../src/agora/index.js';
+import { readNoteField, removeSection, sectionByKey, sectionKeys, setMetaValue, writeNoteField } from '../../src/book/editor/index.js';
+import { createTestDb, testConfig } from '../helpers.js';
+import { fixturePath } from '../book-fixtures.js';
+
+type Rec = Record<string, any>;
+const BASE = (JSON.parse(readFileSync(fixturePath('real', 'bookbinders-letter.json'), 'utf8')) as { book: Rec }).book;
+
+function bookDoc(): Rec {
+  const book = structuredClone(BASE);
+  book.meta = { ...book.meta, bookId: `urn:uuid:${randomUUID()}`, title: 'Integrity', author: 'A', language: 'en' };
+  book.images = [];
+  book.fonts = [];
+  book.sections = [1, 2].map((n) => ({
+    id: `ch-${n}`, kind: 'body', type: 'chapter', title: `Chapter ${n}`, subtitle: '', number: String(n),
+    content: `Chapter ${n} prose.`, dropCap: false, smallCaps: false, included: true, plateId: null, plateAlt: '',
+  }));
+  return book;
+}
+
+async function env() {
+  const db = await createTestDb();
+  const config = testConfig({
+    appBaseUrl: 'https://beuk.studio',
+    billingEnabled: false,
+    agora: { ...DEFAULT_AGORA_CONFIG, enabled: true, allowlist: [], appBaseUrl: 'https://beuk.studio', storeDebounceMs: 25 },
+  });
+  const billing = { configured: false, checkoutUrl: async () => '', portalUrl: async () => '', verifyWebhook: () => { throw new Error('unused'); } };
+  const app = buildApp({ db, config, billing } as any);
+  const hub = app.locals.agoraHub;
+  const server: http.Server = await new Promise((r) => { const s = http.createServer(app).listen(0, '127.0.0.1', () => r(s)); });
+  const attached = attachAgoraWebSocket(server, hub);
+  const port = (server.address() as { port: number }).port;
+  const base = `http://127.0.0.1:${port}`;
+  const makeUser = async (email: string) => {
+    const id = (await db.query<{ id: string }>(`insert into users (email, password_hash) values ($1, 'x') returning id`, [email])).rows[0]!.id;
+    const s = await createSession(db, id, 7, 'Integrity test');
+    return { id, email, cookie: `${SESSION_COOKIE}=${s.token}` };
+  };
+  const api = async (method: string, path: string, cookie: string, body?: unknown, headers: Record<string, string> = {}) => {
+    const h: Record<string, string> = { cookie, ...headers };
+    if (body !== undefined) h['content-type'] = 'application/json';
+    const res = await fetch(base + path, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
+    const text = await res.text();
+    return { status: res.status, body: (text ? JSON.parse(text) : {}) as Rec };
+  };
+  const circle = async (owner: { id: string; cookie: string }, members: Array<{ u: { cookie: string; email: string }; role: string }>) => {
+    const ms = (await db.query<{ id: string; revision: number }>(`insert into manuscripts (user_id, title, doc) values ($1, 'I', $2) returning id, revision`, [owner.id, JSON.stringify(bookDoc())])).rows[0]!;
+    const st = await api('POST', `/api/agora/books/${ms.id}/start`, owner.cookie, undefined, { 'If-Match': `"${ms.revision}"` });
+    assert.equal(st.status, 201, JSON.stringify(st.body));
+    const bookId = String(st.body.agoraBookId);
+    for (const m of members) {
+      const inv = await api('POST', `/api/agora/books/${bookId}/invites`, owner.cookie, { email: m.u.email, role: m.role });
+      assert.equal(inv.status, 201, JSON.stringify(inv.body));
+      assert.equal((await api('POST', `/api/agora/invites/${inv.body.token}/accept`, m.u.cookie)).status, 200);
+    }
+    return bookId;
+  };
+  const socket = async (cookie: string) => {
+    const ws = new WebSocket(`ws://127.0.0.1:${port}/agora`, { headers: { origin: 'https://beuk.studio', cookie } });
+    const queue: Rec[] = [];
+    const waiters: Array<{ p: (m: Rec) => boolean; r: (m: Rec) => void }> = [];
+    ws.on('message', (raw: Buffer) => {
+      const m = JSON.parse(raw.toString('utf8')) as Rec;
+      const i = waiters.findIndex((w) => w.p(m));
+      if (i >= 0) waiters.splice(i, 1)[0]!.r(m);
+      else queue.push(m);
+    });
+    await new Promise<void>((r, j) => { ws.once('open', () => r()); ws.once('error', j); });
+    const waitFor = (p: (m: Rec) => boolean, label: string): Promise<Rec> => {
+      const i = queue.findIndex(p);
+      if (i >= 0) return Promise.resolve(queue.splice(i, 1)[0]!);
+      return new Promise((r, j) => {
+        const t = setTimeout(() => j(new Error('timeout: ' + label)), 5000);
+        waiters.push({ p, r: (m) => { clearTimeout(t); r(m); } });
+      });
+    };
+    return { ws, waitFor };
+  };
+  const close = async () => {
+    attached.close();
+    await hub.shutdown();
+    server.closeAllConnections?.();
+    await new Promise<void>((r) => server.close(() => r()));
+  };
+  return { hub, api, makeUser, circle, socket, close };
+}
+
+const b64 = (u8: Uint8Array) => Buffer.from(u8).toString('base64');
+
+/** An update made on a copy of the server's spine, as a client holding the spine would make it. */
+function spineUpdate(serverSpine: Y.Doc, change: (copy: Y.Doc) => void): Uint8Array {
+  const copy = new Y.Doc();
+  Y.applyUpdate(copy, Y.encodeStateAsUpdate(serverSpine));
+  const sv = Y.encodeStateVector(copy);
+  change(copy);
+  const up = Y.encodeStateAsUpdate(copy, sv);
+  copy.destroy();
+  return up;
+}
+const notesOf = (doc: Y.Doc, key: string): Rec[] => {
+  const v = readNoteField(sectionByKey(doc, key) as Y.Map<unknown>, 'comments');
+  return Array.isArray(v) ? structuredClone(v) : [];
+};
+const setNotes = (doc: Y.Doc, key: string, list: Rec[]) => {
+  const sec = sectionByKey(doc, key) as Y.Map<unknown>;
+  writeNoteField(doc, sec, 'comments', readNoteField(sec, 'comments'), list);
+};
+
+/** One circle: owner, co-author, reviewer; the reviewer's comment on chapter 1 through the endpoint; the co-author's
+ *  socket on the spine. `send` returns the server's answer to one spine update. */
+async function scene() {
+  const e = await env();
+  const owner = await e.makeUser('int-owner@example.com');
+  const co = await e.makeUser('int-co@example.com');
+  const rev = await e.makeUser('int-rev@example.com');
+  const bookId = await e.circle(owner, [{ u: co, role: 'co_author' }, { u: rev, role: 'reviewer' }]);
+  const spine: Y.Doc = await e.hub.loadDocument(spineDocName(bookId));
+  const [k1, k2] = sectionKeys(spine) as [string, string];
+  const posted = await e.api('POST', `/api/agora/books/${bookId}/comments`, rev.cookie, { sectionKey: k1, body: 'REVIEWER_NOTE', anchor: { quote: 'Chapter' } });
+  assert.equal(posted.status, 201, JSON.stringify(posted.body));
+  const revComment = posted.body.comment as Rec;
+  const s = await e.socket(co.cookie);
+  s.ws.send(JSON.stringify({ type: 'sync_step_1', documentName: spineDocName(bookId), payload: b64(Y.encodeStateVector(new Y.Doc())) }));
+  const st = await s.waitFor((m) => m.type === 'status' && m.documentName === spineDocName(bookId), 'spine status');
+  assert.equal(st.readOnly, false, 'a co-author writes the spine');
+  let seq = 0;
+  const send = async (update: Uint8Array): Promise<Rec> => {
+    const n = ++seq;
+    s.ws.send(JSON.stringify({ type: 'update', documentName: spineDocName(bookId), payload: b64(update), seq: n }));
+    return s.waitFor((m) => (m.type === 'stored' || m.type === 'error') && m.seq === n, `answer ${n}`);
+  };
+  const listed = async () => ((await e.api('GET', `/api/agora/books/${bookId}/comments`, owner.cookie)).body.comments as Rec[]) ?? [];
+  const done = async () => { s.ws.close(); await e.close(); };
+  return { e, owner, co, rev, bookId, spine, k1, k2, revComment, send, listed, done };
+}
+
+test('C-1: a co-author cannot add a comment over the socket (here one stamped with the owner\'s name)', async () => {
+  const c = await scene();
+  try {
+    const forgedId = randomUUID();
+    const now = new Date().toISOString();
+    const r = await c.send(spineUpdate(c.spine, (d) => setNotes(d, c.k1, [...notesOf(d, c.k1), {
+      id: forgedId, category: 'general', anchor: { quote: 'Chapter', before: '', after: '', offset: 0 }, body: 'FORGED_AS_OWNER',
+      replies: [], resolved: false, createdAt: now, updatedAt: now, authorId: c.owner.id, authorName: 'Int Owner',
+    }])));
+    assert.equal(r.type, 'error', 'the forged comment is refused');
+    assert.equal(r.code, 'write_refused');
+    assert.ok(!(await c.listed()).some((x) => x.id === forgedId), 'and is not in the book');
+    assert.ok(!notesOf(c.spine, c.k1).some((x) => x.id === forgedId), 'nor in the live spine');
+  } finally {
+    await c.done();
+  }
+});
+
+test('C-1: a co-author cannot delete another member\'s comment over the socket', async () => {
+  const c = await scene();
+  try {
+    const r = await c.send(spineUpdate(c.spine, (d) => setNotes(d, c.k1, notesOf(d, c.k1).filter((x) => x.id !== c.revComment.id))));
+    assert.equal(r.type, 'error');
+    assert.equal(r.code, 'write_refused');
+    assert.ok((await c.listed()).some((x) => x.id === c.revComment.id), "the reviewer's comment is still there");
+  } finally {
+    await c.done();
+  }
+});
+
+test('C-1: a co-author cannot rewrite, resolve or re-attribute a comment over the socket', async () => {
+  const c = await scene();
+  try {
+    for (const change of [{ body: 'REWRITTEN' }, { resolved: true }, { authorName: 'Someone Else' }, { replies: [{ id: 'r1', body: 'x', createdAt: '2026-12-14T00:00:00.000Z' }] }]) {
+      const r = await c.send(spineUpdate(c.spine, (d) => setNotes(d, c.k1, notesOf(d, c.k1).map((x) => (x.id === c.revComment.id ? { ...x, ...change } : x)))));
+      assert.equal(r.type, 'error', 'refused: ' + JSON.stringify(change));
+      assert.equal(r.code, 'write_refused');
+    }
+    const now = (await c.listed()).find((x) => x.id === c.revComment.id)!;
+    assert.equal(now.body, 'REVIEWER_NOTE');
+    assert.equal(now.resolved, false);
+  } finally {
+    await c.done();
+  }
+});
+
+test('C-1: what an honest client does to comments over the socket is still stored', async () => {
+  const c = await scene();
+  try {
+    // an ordinary spine change, no comment touched
+    assert.equal((await c.send(spineUpdate(c.spine, (d) => setMetaValue(d, 'title', 'Integrity, revised')))).type, 'stored', 'a title change');
+    // a split re-anchors: only the anchor changes
+    const reanchored = await c.send(spineUpdate(c.spine, (d) => setNotes(d, c.k1, notesOf(d, c.k1).map((x) => (x.id === c.revComment.id ? { ...x, anchor: { quote: 'prose', before: '', after: '', offset: 10 } } : x)))));
+    assert.equal(reanchored.type, 'stored', 'a re-anchored comment');
+    // a duplicate copies a chapter's comments under new ids
+    const copied = await c.send(spineUpdate(c.spine, (d) => setNotes(d, c.k2, [...notesOf(d, c.k2), ...notesOf(d, c.k1).map((x) => ({ ...x, id: 'cmt-' + randomUUID() }))])));
+    assert.equal(copied.type, 'stored', "a duplicated chapter's copied comments");
+    // a merge moves a comment to the other chapter, unchanged (its anchor re-pointed)
+    const moved = await c.send(spineUpdate(c.spine, (d) => {
+      const it = notesOf(d, c.k1).find((x) => x.id === c.revComment.id)!;
+      setNotes(d, c.k1, notesOf(d, c.k1).filter((x) => x.id !== c.revComment.id));
+      setNotes(d, c.k2, [...notesOf(d, c.k2), { ...it, anchor: { quote: 'Chapter', before: '', after: '', offset: 0 } }]);
+    }));
+    assert.equal(moved.type, 'stored', 'a comment moved between chapters');
+    assert.ok(notesOf(c.spine, c.k2).some((x) => x.id === c.revComment.id), 'it is in chapter 2 now');
+    // deleting a chapter takes its comments with it
+    const gone = await c.send(spineUpdate(c.spine, (d) => removeSection(d, c.k2)));
+    assert.equal(gone.type, 'stored', 'a chapter deleted with its comments');
+  } finally {
+    await c.done();
+  }
+});

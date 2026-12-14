@@ -57,6 +57,7 @@ import {
   storeAgoraDocState,
 } from './storage.js';
 import { agoraT, pickAgoraLang } from './strings.js';
+import { spineUpdateCommentRefusal } from './commentIntegrity.js';
 import type { DirectConnectionHandle } from './threeWay.js';
 import {
   parseAgoraDocName,
@@ -676,6 +677,18 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     }
 
     const doc = await loadDocument(docName);
+
+    // C-1: comments go through the server (comments.ts) for every role; a spine update may not add, delete or change
+    // one beyond what an honest client's own edits do (commentIntegrity.ts). Chapter text is in section docs, so typing
+    // never pays for this copy.
+    if (ctx.docKind === 'spine') {
+      const refused = spineUpdateCommentRefusal(doc, rawUpdate);
+      if (refused) {
+        console.warn(`[agora] refused a spine update from ${conn.id}: it ${refused}`);
+        return { accepted: false, code: 'write_refused', reason: agoraT('agora.error.commentViaServer') };
+      }
+    }
+
     const knownBytes = docStateBytes.get(docName);
     const PROBE_MARGIN_BYTES = 131_072; // 128 KiB headroom before probing
     const needsPreProbe =

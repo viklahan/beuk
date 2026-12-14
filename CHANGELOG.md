@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-14 — In a writing circle, a comment carries the name of the member who wrote it
+
+Agora, the writing circles, is still switched off. When it is on, every comment is now saved by the circle's server,
+which records who wrote it. Before this, a co-author's copy of the studio could change the book's comments directly, so a
+comment could be added under another member's name, or another member's comment rewritten or deleted. The server
+now refuses those changes. Splitting, merging, duplicating and deleting chapters still carry their comments as
+before.
+
 ## 2026-12-14 — Story Insights no longer shows an old page count as current
 
 The page count in Story Insights comes from the reading desk, which measures the book again after each change. If you

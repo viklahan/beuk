@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 69 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
+**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 70 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 69 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 70 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -25,6 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
+Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
 Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
 Last updated 2026-12-12 (section 66 added: My signatures, 80 keys, Gemini’s English (3 keys changed or new in the port) and 14 UNSIGNED drafts by Claude, the drop having carried none; numbered 66 because main’s 62 is dictation, 63 the frontispiece (#127), 64 Suggest mode (#237) and 65 the tour (#258); 66 joins the sections not approved).
@@ -32708,3 +32709,26 @@ Status: **UNSIGNED** for all 14 non-English language packs (`es`, `fr`, `de`, `i
 - **mr** मराठी *(UNSIGNED)*: `थांबवा`
 - **ja** 日本語 *(UNSIGNED)*: `停止`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `停止`
+
+## 70. Agora hardening after round 5: comments only through the circle's server (1 key, new — all 14 non-English packs UNSIGNED)
+
+Status: **UNSIGNED** for all 14 non-English language packs (`es`, `fr`, `de`, `it`, `pt`, `nl`, `pl`, `ru`, `tr`, `ar`, `hi`, `mr`, `ja`, `zh-Hans`). English is the source wording; the drafts are Claude's, each word for the circle taken from the pack's own Agora strings, and await V's sign-off.
+
+### `agora.error.commentViaServer`
+
+- **en** (source): This change to a comment was not accepted: comments are saved through the circle.
+- **es** Español *(UNSIGNED)*: `No se aceptó este cambio en un comentario: los comentarios se guardan a través del círculo.`
+- **fr** Français *(UNSIGNED)*: `Cette modification d’un commentaire n’a pas été acceptée : les commentaires sont enregistrés par le cercle.`
+- **de** Deutsch *(UNSIGNED)*: `Diese Änderung an einem Kommentar wurde nicht übernommen: Kommentare werden über den Kreis gespeichert.`
+- **it** Italiano *(UNSIGNED)*: `Questa modifica a un commento non è stata accettata: i commenti vengono salvati tramite il cerchio.`
+- **pt** Português *(UNSIGNED)*: `Esta alteração a um comentário não foi aceite: os comentários são guardados através do círculo.`
+- **nl** Nederlands *(UNSIGNED)*: `Deze wijziging in een opmerking is niet geaccepteerd: opmerkingen worden via de kring opgeslagen.`
+- **pl** Polski *(UNSIGNED)*: `Ta zmiana komentarza nie została przyjęta: komentarze są zapisywane przez krąg.`
+- **ru** Русский *(UNSIGNED)*: `Это изменение комментария не принято: комментарии сохраняются через круг.`
+- **tr** Türkçe *(UNSIGNED)*: `Bir yorumdaki bu değişiklik kabul edilmedi: yorumlar çember üzerinden kaydedilir.`
+- **ar** العربية *(UNSIGNED)*: `لم يُقبَل هذا التغيير على تعليق: تُحفَظ التعليقات عبر الحلقة.`
+- **hi** हिन्दी *(UNSIGNED)*: `किसी टिप्पणी में यह बदलाव स्वीकार नहीं हुआ: टिप्पणियाँ मंडली के ज़रिए सहेजी जाती हैं।`
+- **mr** मराठी *(UNSIGNED)*: `टिप्पणीतील हा बदल स्वीकारला गेला नाही: टिप्पण्या मंडळामार्फत जतन केल्या जातात.`
+- **ja** 日本語 *(UNSIGNED)*: `このコメントの変更は受け付けられませんでした。コメントはサークルを通じて保存されます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此评论更改未被接受：评论通过圈子保存。`
+
