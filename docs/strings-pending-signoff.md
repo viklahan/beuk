@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 69 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
+**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 70 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 69 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 70 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -25,6 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
+Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
 Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
 Last updated 2026-12-12 (section 66 added: My signatures, 80 keys, Gemini’s English (3 keys changed or new in the port) and 14 UNSIGNED drafts by Claude, the drop having carried none; numbered 66 because main’s 62 is dictation, 63 the frontispiece (#127), 64 Suggest mode (#237) and 65 the tour (#258); 66 joins the sections not approved).
@@ -32708,3 +32709,292 @@ Status: **UNSIGNED** for all 14 non-English language packs (`es`, `fr`, `de`, `i
 - **mr** मराठी *(UNSIGNED)*: `थांबवा`
 - **ja** 日本語 *(UNSIGNED)*: `停止`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `停止`
+
+## 70. Agora hardening after round 5: comments only through the circle's server, and bounded; a deleted member's name marked deactivated; the comment errors in agora.json (18 keys, new — 15 with all 14 non-English packs UNSIGNED, 3 English in every pack)
+
+Status: **UNSIGNED** for all 14 non-English language packs (`es`, `fr`, `de`, `it`, `pt`, `nl`, `pl`, `ru`, `tr`, `ar`, `hi`, `mr`, `ja`, `zh-Hans`). English is the source wording; the drafts are Claude's, each word for the circle taken from the pack's own Agora strings, and await V's sign-off.
+
+### `agora.error.commentViaServer`
+
+- **en** (source): This change to a comment was not accepted: comments are saved through the circle.
+- **es** Español *(UNSIGNED)*: `No se aceptó este cambio en un comentario: los comentarios se guardan a través del círculo.`
+- **fr** Français *(UNSIGNED)*: `Cette modification d’un commentaire n’a pas été acceptée : les commentaires sont enregistrés par le cercle.`
+- **de** Deutsch *(UNSIGNED)*: `Diese Änderung an einem Kommentar wurde nicht übernommen: Kommentare werden über den Kreis gespeichert.`
+- **it** Italiano *(UNSIGNED)*: `Questa modifica a un commento non è stata accettata: i commenti vengono salvati tramite il cerchio.`
+- **pt** Português *(UNSIGNED)*: `Esta alteração a um comentário não foi aceite: os comentários são guardados através do círculo.`
+- **nl** Nederlands *(UNSIGNED)*: `Deze wijziging in een opmerking is niet geaccepteerd: opmerkingen worden via de kring opgeslagen.`
+- **pl** Polski *(UNSIGNED)*: `Ta zmiana komentarza nie została przyjęta: komentarze są zapisywane przez krąg.`
+- **ru** Русский *(UNSIGNED)*: `Это изменение комментария не принято: комментарии сохраняются через круг.`
+- **tr** Türkçe *(UNSIGNED)*: `Bir yorumdaki bu değişiklik kabul edilmedi: yorumlar çember üzerinden kaydedilir.`
+- **ar** العربية *(UNSIGNED)*: `لم يُقبَل هذا التغيير على تعليق: تُحفَظ التعليقات عبر الحلقة.`
+- **hi** हिन्दी *(UNSIGNED)*: `किसी टिप्पणी में यह बदलाव स्वीकार नहीं हुआ: टिप्पणियाँ मंडली के ज़रिए सहेजी जाती हैं।`
+- **mr** मराठी *(UNSIGNED)*: `टिप्पणीतील हा बदल स्वीकारला गेला नाही: टिप्पण्या मंडळामार्फत जतन केल्या जातात.`
+- **ja** 日本語 *(UNSIGNED)*: `このコメントの変更は受け付けられませんでした。コメントはサークルを通じて保存されます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此评论更改未被接受：评论通过圈子保存。`
+
+### `agora.error.commentNoRoom`
+
+- **en** (source): There is no room left in this book for another comment. Delete comments that are done, then try again.
+- **es** Español *(UNSIGNED)*: `No queda espacio en este libro para otro comentario. Elimina los comentarios que ya estén resueltos y vuelve a intentarlo.`
+- **fr** Français *(UNSIGNED)*: `Il n’y a plus de place dans ce livre pour un autre commentaire. Supprimez les commentaires terminés, puis réessayez.`
+- **de** Deutsch *(UNSIGNED)*: `In diesem Buch ist kein Platz mehr für einen weiteren Kommentar. Lösche erledigte Kommentare und versuche es dann erneut.`
+- **it** Italiano *(UNSIGNED)*: `In questo libro non c’è più spazio per un altro commento. Elimina i commenti conclusi, poi riprova.`
+- **pt** Português *(UNSIGNED)*: `Já não há espaço neste livro para outro comentário. Elimine os comentários concluídos e tente novamente.`
+- **nl** Nederlands *(UNSIGNED)*: `Er is in dit boek geen ruimte meer voor nog een opmerking. Verwijder afgehandelde opmerkingen en probeer het opnieuw.`
+- **pl** Polski *(UNSIGNED)*: `W tej książce nie ma już miejsca na kolejny komentarz. Usuń zakończone komentarze i spróbuj ponownie.`
+- **ru** Русский *(UNSIGNED)*: `В этой книге больше нет места для ещё одного комментария. Удалите завершённые комментарии и попробуйте снова.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu kitapta başka bir yorum için yer kalmadı. Tamamlanan yorumları silip yeniden deneyin.`
+- **ar** العربية *(UNSIGNED)*: `لم تعد في هذا الكتاب مساحة لتعليق آخر. احذف التعليقات المنتهية، ثم حاول مرة أخرى.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस किताब में अब और टिप्पणी के लिए जगह नहीं बची है। पूरी हो चुकी टिप्पणियाँ हटाएँ, फिर दोबारा कोशिश करें।`
+- **mr** मराठी *(UNSIGNED)*: `या पुस्तकात आणखी एका टिप्पणीसाठी जागा उरलेली नाही. पूर्ण झालेल्या टिप्पण्या हटवा आणि पुन्हा प्रयत्न करा.`
+- **ja** 日本語 *(UNSIGNED)*: `この本には、これ以上コメントを追加する余地がありません。済んだコメントを削除してから、もう一度お試しください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这本书已没有空间再添加评论。请删除已处理完的评论，然后重试。`
+
+### `agora.error.tooManyComments`
+
+- **en** (source): This chapter has as many comments as it can hold ({n}). Delete comments that are done, then try again.
+- **es** Español *(UNSIGNED)*: `Este capítulo ya tiene todos los comentarios que admite ({n}). Elimina los comentarios que ya estén resueltos y vuelve a intentarlo.`
+- **fr** Français *(UNSIGNED)*: `Ce chapitre a atteint le nombre maximal de commentaires ({n}). Supprimez les commentaires terminés, puis réessayez.`
+- **de** Deutsch *(UNSIGNED)*: `Dieses Kapitel hat so viele Kommentare, wie es aufnehmen kann ({n}). Lösche erledigte Kommentare und versuche es dann erneut.`
+- **it** Italiano *(UNSIGNED)*: `Questo capitolo ha già tutti i commenti che può contenere ({n}). Elimina i commenti conclusi, poi riprova.`
+- **pt** Português *(UNSIGNED)*: `Este capítulo já tem todos os comentários que pode conter ({n}). Elimine os comentários concluídos e tente novamente.`
+- **nl** Nederlands *(UNSIGNED)*: `Dit hoofdstuk heeft het maximale aantal opmerkingen ({n}). Verwijder afgehandelde opmerkingen en probeer het opnieuw.`
+- **pl** Polski *(UNSIGNED)*: `Ten rozdział ma już maksymalną liczbę komentarzy ({n}). Usuń zakończone komentarze i spróbuj ponownie.`
+- **ru** Русский *(UNSIGNED)*: `В этой главе уже максимальное число комментариев ({n}). Удалите завершённые комментарии и попробуйте снова.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu bölüm alabileceği en fazla yoruma ulaştı ({n}). Tamamlanan yorumları silip yeniden deneyin.`
+- **ar** العربية *(UNSIGNED)*: `بلغ هذا الفصل الحد الأقصى من التعليقات ({n}). احذف التعليقات المنتهية، ثم حاول مرة أخرى.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस अध्याय में जितनी टिप्पणियाँ हो सकती हैं, उतनी हो चुकी हैं ({n})। पूरी हो चुकी टिप्पणियाँ हटाएँ, फिर दोबारा कोशिश करें।`
+- **mr** मराठी *(UNSIGNED)*: `या प्रकरणात जास्तीत जास्त टिप्पण्या झाल्या आहेत ({n}). पूर्ण झालेल्या टिप्पण्या हटवा आणि पुन्हा प्रयत्न करा.`
+- **ja** 日本語 *(UNSIGNED)*: `この章のコメントは上限（{n}件）に達しています。済んだコメントを削除してから、もう一度お試しください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `本章的评论已达上限（{n} 条）。请删除已处理完的评论，然后重试。`
+
+### `agora.error.tooManyReplies`
+
+- **en** (source): This comment has as many replies as it can hold ({n}). Start a new comment instead.
+- **es** Español *(UNSIGNED)*: `Este comentario ya tiene todas las respuestas que admite ({n}). Escribe un comentario nuevo en su lugar.`
+- **fr** Français *(UNSIGNED)*: `Ce commentaire a atteint le nombre maximal de réponses ({n}). Écrivez plutôt un nouveau commentaire.`
+- **de** Deutsch *(UNSIGNED)*: `Dieser Kommentar hat so viele Antworten, wie er aufnehmen kann ({n}). Schreibe stattdessen einen neuen Kommentar.`
+- **it** Italiano *(UNSIGNED)*: `Questo commento ha già tutte le risposte che può contenere ({n}). Scrivi invece un nuovo commento.`
+- **pt** Português *(UNSIGNED)*: `Este comentário já tem todas as respostas que pode conter ({n}). Escreva antes um comentário novo.`
+- **nl** Nederlands *(UNSIGNED)*: `Deze opmerking heeft het maximale aantal antwoorden ({n}). Begin in plaats daarvan een nieuwe opmerking.`
+- **pl** Polski *(UNSIGNED)*: `Ten komentarz ma już maksymalną liczbę odpowiedzi ({n}). Zamiast tego napisz nowy komentarz.`
+- **ru** Русский *(UNSIGNED)*: `У этого комментария уже максимальное число ответов ({n}). Напишите вместо этого новый комментарий.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu yorum alabileceği en fazla yanıta ulaştı ({n}). Bunun yerine yeni bir yorum başlatın.`
+- **ar** العربية *(UNSIGNED)*: `بلغ هذا التعليق الحد الأقصى من الردود ({n}). ابدأ تعليقًا جديدًا بدلًا من ذلك.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस टिप्पणी पर जितने उत्तर हो सकते हैं, उतने हो चुके हैं ({n})। इसके बजाय नई टिप्पणी शुरू करें।`
+- **mr** मराठी *(UNSIGNED)*: `या टिप्पणीवर जास्तीत जास्त उत्तरे झाली आहेत ({n}). त्याऐवजी नवी टिप्पणी सुरू करा.`
+- **ja** 日本語 *(UNSIGNED)*: `このコメントへの返信は上限（{n}件）に達しています。代わりに新しいコメントを始めてください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这条评论的回复已达上限（{n} 条）。请改为新建一条评论。`
+
+### `agora.comment.deactivated`
+
+- **en** (source): {name} · deactivated (V's ruling 2026-12-14: the name, then "deactivated")
+- **es** Español *(UNSIGNED)*: `{name} · desactivado`
+- **fr** Français *(UNSIGNED)*: `{name} · désactivé`
+- **de** Deutsch *(UNSIGNED)*: `{name} · deaktiviert`
+- **it** Italiano *(UNSIGNED)*: `{name} · disattivato`
+- **pt** Português *(UNSIGNED)*: `{name} · desativado`
+- **nl** Nederlands *(UNSIGNED)*: `{name} · gedeactiveerd`
+- **pl** Polski *(UNSIGNED)*: `{name} · dezaktywowane`
+- **ru** Русский *(UNSIGNED)*: `{name} · деактивирован`
+- **tr** Türkçe *(UNSIGNED)*: `{name} · devre dışı`
+- **ar** العربية *(UNSIGNED)*: `{name} · معطَّل`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} · निष्क्रिय`
+- **mr** मराठी *(UNSIGNED)*: `{name} · निष्क्रिय`
+- **ja** 日本語 *(UNSIGNED)*: `{name}・無効`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name} · 已停用`
+
+### `agora.error.commentBodyRequired`
+
+- **en** (source): Comment text is required.
+- **es** Español *(UNSIGNED)*: `El texto del comentario es obligatorio.`
+- **fr** Français *(UNSIGNED)*: `Le texte du commentaire est obligatoire.`
+- **de** Deutsch *(UNSIGNED)*: `Der Kommentartext ist erforderlich.`
+- **it** Italiano *(UNSIGNED)*: `Il testo del commento è obbligatorio.`
+- **pt** Português *(UNSIGNED)*: `O texto do comentário é obrigatório.`
+- **nl** Nederlands *(UNSIGNED)*: `De tekst van de opmerking is verplicht.`
+- **pl** Polski *(UNSIGNED)*: `Treść komentarza jest wymagana.`
+- **ru** Русский *(UNSIGNED)*: `Требуется текст комментария.`
+- **tr** Türkçe *(UNSIGNED)*: `Yorum metni gereklidir.`
+- **ar** العربية *(UNSIGNED)*: `نص التعليق مطلوب.`
+- **hi** हिन्दी *(UNSIGNED)*: `टिप्पणी का पाठ ज़रूरी है।`
+- **mr** मराठी *(UNSIGNED)*: `टिप्पणीचा मजकूर आवश्यक आहे.`
+- **ja** 日本語 *(UNSIGNED)*: `コメントの本文が必要です。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `必须填写评论内容。`
+
+### `agora.error.commentBodyEmpty`
+
+- **en** (source): Comment text cannot be empty.
+- **es** Español *(UNSIGNED)*: `El texto del comentario no puede estar vacío.`
+- **fr** Français *(UNSIGNED)*: `Le texte du commentaire ne peut pas être vide.`
+- **de** Deutsch *(UNSIGNED)*: `Der Kommentartext darf nicht leer sein.`
+- **it** Italiano *(UNSIGNED)*: `Il testo del commento non può essere vuoto.`
+- **pt** Português *(UNSIGNED)*: `O texto do comentário não pode estar vazio.`
+- **nl** Nederlands *(UNSIGNED)*: `De tekst van de opmerking mag niet leeg zijn.`
+- **pl** Polski *(UNSIGNED)*: `Treść komentarza nie może być pusta.`
+- **ru** Русский *(UNSIGNED)*: `Текст комментария не может быть пустым.`
+- **tr** Türkçe *(UNSIGNED)*: `Yorum metni boş olamaz.`
+- **ar** العربية *(UNSIGNED)*: `لا يمكن أن يكون نص التعليق فارغًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `टिप्पणी का पाठ खाली नहीं हो सकता।`
+- **mr** मराठी *(UNSIGNED)*: `टिप्पणीचा मजकूर रिकामा असू शकत नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `コメントの本文を空にすることはできません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `评论内容不能为空。`
+
+### `agora.error.commentBodyTooLong`
+
+- **en** (source): Comment text exceeds the maximum length of {n} characters.
+- **es** Español *(UNSIGNED)*: `El texto del comentario supera la longitud máxima de {n} caracteres.`
+- **fr** Français *(UNSIGNED)*: `Le texte du commentaire dépasse la longueur maximale de {n} caractères.`
+- **de** Deutsch *(UNSIGNED)*: `Der Kommentartext überschreitet die Höchstlänge von {n} Zeichen.`
+- **it** Italiano *(UNSIGNED)*: `Il testo del commento supera la lunghezza massima di {n} caratteri.`
+- **pt** Português *(UNSIGNED)*: `O texto do comentário excede o comprimento máximo de {n} caracteres.`
+- **nl** Nederlands *(UNSIGNED)*: `De tekst van de opmerking is langer dan het maximum van {n} tekens.`
+- **pl** Polski *(UNSIGNED)*: `Treść komentarza przekracza maksymalną długość (liczba znaków: {n}).`
+- **ru** Русский *(UNSIGNED)*: `Текст комментария превышает максимальную длину (число символов: {n}).`
+- **tr** Türkçe *(UNSIGNED)*: `Yorum metni en fazla {n} karakter olabilir.`
+- **ar** العربية *(UNSIGNED)*: `نص التعليق أطول من الحد الأقصى المسموح به (عدد الأحرف: {n}).`
+- **hi** हिन्दी *(UNSIGNED)*: `टिप्पणी का पाठ अधिकतम {n} अक्षरों की सीमा से लंबा है।`
+- **mr** मराठी *(UNSIGNED)*: `टिप्पणीचा मजकूर कमाल {n} अक्षरांच्या मर्यादेपेक्षा मोठा आहे.`
+- **ja** 日本語 *(UNSIGNED)*: `コメントの本文が上限（{n}文字）を超えています。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `评论内容超过了 {n} 个字符的长度上限。`
+
+### `agora.error.tooManyMentions`
+
+- **en** (source): A comment may mention at most {n} circle members.
+- **es** Español *(UNSIGNED)*: `Un comentario puede mencionar como máximo a {n} miembros del círculo.`
+- **fr** Français *(UNSIGNED)*: `Un commentaire peut mentionner au plus {n} membres du cercle.`
+- **de** Deutsch *(UNSIGNED)*: `Ein Kommentar darf höchstens {n} Mitglieder des Kreises erwähnen.`
+- **it** Italiano *(UNSIGNED)*: `Un commento può menzionare al massimo {n} membri del circolo.`
+- **pt** Português *(UNSIGNED)*: `Um comentário pode mencionar no máximo {n} membros do círculo.`
+- **nl** Nederlands *(UNSIGNED)*: `Een opmerking mag hoogstens {n} leden van de kring noemen.`
+- **pl** Polski *(UNSIGNED)*: `Komentarz może wspomnieć najwyżej tylu członków kręgu: {n}.`
+- **ru** Русский *(UNSIGNED)*: `В комментарии можно упомянуть не больше участников круга, чем {n}.`
+- **tr** Türkçe *(UNSIGNED)*: `Bir yorumda en fazla {n} çember üyesinden bahsedilebilir.`
+- **ar** العربية *(UNSIGNED)*: `يمكن أن يذكر التعليق عددًا أقصاه {n} من أعضاء الدائرة.`
+- **hi** हिन्दी *(UNSIGNED)*: `एक टिप्पणी में मंडल के अधिकतम {n} सदस्यों का उल्लेख किया जा सकता है।`
+- **mr** मराठी *(UNSIGNED)*: `एका टिप्पणीत मंडळातील जास्तीत जास्त {n} सदस्यांचा उल्लेख करता येतो.`
+- **ja** 日本語 *(UNSIGNED)*: `1つのコメントでメンションできるサークルのメンバーは{n}人までです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `一条评论最多可以提及 {n} 位共写圈成员。`
+
+### `agora.error.mentionNotMember`
+
+- **en** (source): You can only mention active members of this circle.
+- **es** Español *(UNSIGNED)*: `Solo puedes mencionar a miembros activos de este círculo.`
+- **fr** Français *(UNSIGNED)*: `Vous ne pouvez mentionner que des membres actifs de ce cercle.`
+- **de** Deutsch *(UNSIGNED)*: `Sie können nur aktive Mitglieder dieses Kreises erwähnen.`
+- **it** Italiano *(UNSIGNED)*: `Puoi menzionare solo i membri attivi di questo circolo.`
+- **pt** Português *(UNSIGNED)*: `Só pode mencionar membros ativos deste círculo.`
+- **nl** Nederlands *(UNSIGNED)*: `U kunt alleen actieve leden van deze kring noemen.`
+- **pl** Polski *(UNSIGNED)*: `Możesz wspominać tylko aktywnych członków tego kręgu.`
+- **ru** Русский *(UNSIGNED)*: `Упоминать можно только активных участников этого круга.`
+- **tr** Türkçe *(UNSIGNED)*: `Yalnızca bu çemberin etkin üyelerinden bahsedebilirsiniz.`
+- **ar** العربية *(UNSIGNED)*: `يمكنك ذكر الأعضاء النشطين في هذه الدائرة فقط.`
+- **hi** हिन्दी *(UNSIGNED)*: `आप केवल इस मंडल के सक्रिय सदस्यों का उल्लेख कर सकते हैं।`
+- **mr** मराठी *(UNSIGNED)*: `तुम्ही फक्त या मंडळातील सक्रिय सदस्यांचा उल्लेख करू शकता.`
+- **ja** 日本語 *(UNSIGNED)*: `メンションできるのは、このサークルの現在のメンバーだけです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `只能提及此共写圈的现有成员。`
+
+### `agora.error.chapterNotFound`
+
+- **en** (source): Chapter not found in this book.
+- **es** Español *(UNSIGNED)*: `No se encontró el capítulo en este libro.`
+- **fr** Français *(UNSIGNED)*: `Chapitre introuvable dans ce livre.`
+- **de** Deutsch *(UNSIGNED)*: `Das Kapitel wurde in diesem Buch nicht gefunden.`
+- **it** Italiano *(UNSIGNED)*: `Capitolo non trovato in questo libro.`
+- **pt** Português *(UNSIGNED)*: `Capítulo não encontrado neste livro.`
+- **nl** Nederlands *(UNSIGNED)*: `Hoofdstuk niet gevonden in dit boek.`
+- **pl** Polski *(UNSIGNED)*: `Nie znaleziono rozdziału w tej książce.`
+- **ru** Русский *(UNSIGNED)*: `Глава не найдена в этой книге.`
+- **tr** Türkçe *(UNSIGNED)*: `Bölüm bu kitapta bulunamadı.`
+- **ar** العربية *(UNSIGNED)*: `لم يُعثَر على الفصل في هذا الكتاب.`
+- **hi** हिन्दी *(UNSIGNED)*: `यह अध्याय इस किताब में नहीं मिला।`
+- **mr** मराठी *(UNSIGNED)*: `हे प्रकरण या पुस्तकात सापडले नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `この本に該当する章が見つかりません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `在本书中找不到该章节。`
+
+### `agora.error.commentNotFound`
+
+- **en** (source): Comment not found.
+- **es** Español *(UNSIGNED)*: `No se encontró el comentario.`
+- **fr** Français *(UNSIGNED)*: `Commentaire introuvable.`
+- **de** Deutsch *(UNSIGNED)*: `Der Kommentar wurde nicht gefunden.`
+- **it** Italiano *(UNSIGNED)*: `Commento non trovato.`
+- **pt** Português *(UNSIGNED)*: `Comentário não encontrado.`
+- **nl** Nederlands *(UNSIGNED)*: `Opmerking niet gevonden.`
+- **pl** Polski *(UNSIGNED)*: `Nie znaleziono komentarza.`
+- **ru** Русский *(UNSIGNED)*: `Комментарий не найден.`
+- **tr** Türkçe *(UNSIGNED)*: `Yorum bulunamadı.`
+- **ar** العربية *(UNSIGNED)*: `لم يُعثَر على التعليق.`
+- **hi** हिन्दी *(UNSIGNED)*: `टिप्पणी नहीं मिली।`
+- **mr** मराठी *(UNSIGNED)*: `टिप्पणी सापडली नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `コメントが見つかりません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `找不到该评论。`
+
+### `agora.error.commentEditAuthorOnly`
+
+- **en** (source): Only the comment author can edit this comment.
+- **es** Español *(UNSIGNED)*: `Solo el autor del comentario puede editarlo.`
+- **fr** Français *(UNSIGNED)*: `Seul l’auteur du commentaire peut le modifier.`
+- **de** Deutsch *(UNSIGNED)*: `Nur wer den Kommentar geschrieben hat, kann ihn bearbeiten.`
+- **it** Italiano *(UNSIGNED)*: `Solo l’autore del commento può modificarlo.`
+- **pt** Português *(UNSIGNED)*: `Só o autor do comentário o pode editar.`
+- **nl** Nederlands *(UNSIGNED)*: `Alleen de schrijver van de opmerking kan deze bewerken.`
+- **pl** Polski *(UNSIGNED)*: `Tylko autor komentarza może go edytować.`
+- **ru** Русский *(UNSIGNED)*: `Редактировать комментарий может только его автор.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu yorumu yalnızca yazan kişi düzenleyebilir.`
+- **ar** العربية *(UNSIGNED)*: `لا يمكن تعديل هذا التعليق إلا لكاتبه.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस टिप्पणी को केवल उसका लेखक संपादित कर सकता है।`
+- **mr** मराठी *(UNSIGNED)*: `ही टिप्पणी फक्त तिचे लेखक संपादित करू शकतात.`
+- **ja** 日本語 *(UNSIGNED)*: `このコメントを編集できるのは、書いた人だけです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `只有评论作者可以编辑此评论。`
+
+### `agora.error.commentResolveOthers`
+
+- **en** (source): You cannot resolve another member’s comment.
+- **es** Español *(UNSIGNED)*: `No puedes resolver el comentario de otro miembro.`
+- **fr** Français *(UNSIGNED)*: `Vous ne pouvez pas résoudre le commentaire d’un autre membre.`
+- **de** Deutsch *(UNSIGNED)*: `Sie können den Kommentar eines anderen Mitglieds nicht erledigen.`
+- **it** Italiano *(UNSIGNED)*: `Non puoi risolvere il commento di un altro membro.`
+- **pt** Português *(UNSIGNED)*: `Não pode resolver o comentário de outro membro.`
+- **nl** Nederlands *(UNSIGNED)*: `U kunt de opmerking van een ander lid niet oplossen.`
+- **pl** Polski *(UNSIGNED)*: `Nie możesz rozwiązać komentarza innego członka.`
+- **ru** Русский *(UNSIGNED)*: `Нельзя отметить решённым комментарий другого участника.`
+- **tr** Türkçe *(UNSIGNED)*: `Başka bir üyenin yorumunu çözemezsiniz.`
+- **ar** العربية *(UNSIGNED)*: `لا يمكنك حلّ تعليق عضو آخر.`
+- **hi** हिन्दी *(UNSIGNED)*: `आप किसी दूसरे सदस्य की टिप्पणी नहीं सुलझा सकते।`
+- **mr** मराठी *(UNSIGNED)*: `तुम्ही दुसऱ्या सदस्याची टिप्पणी सोडवू शकत नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `ほかのメンバーのコメントを解決済みにすることはできません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `你不能将其他成员的评论标记为已解决。`
+
+### `agora.error.commentDeleteAuthorOrOwner`
+
+- **en** (source): Only the comment author or book owner can delete this comment.
+- **es** Español *(UNSIGNED)*: `Solo el autor del comentario o el propietario del libro pueden eliminarlo.`
+- **fr** Français *(UNSIGNED)*: `Seuls l’auteur du commentaire ou le propriétaire du livre peuvent le supprimer.`
+- **de** Deutsch *(UNSIGNED)*: `Nur wer den Kommentar geschrieben hat oder wem das Buch gehört, kann ihn löschen.`
+- **it** Italiano *(UNSIGNED)*: `Solo l’autore del commento o il proprietario del libro possono eliminarlo.`
+- **pt** Português *(UNSIGNED)*: `Só o autor do comentário ou o proprietário do livro o podem eliminar.`
+- **nl** Nederlands *(UNSIGNED)*: `Alleen de schrijver van de opmerking of de eigenaar van het boek kan deze verwijderen.`
+- **pl** Polski *(UNSIGNED)*: `Tylko autor komentarza lub właściciel książki może go usunąć.`
+- **ru** Русский *(UNSIGNED)*: `Удалить комментарий может только его автор или владелец книги.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu yorumu yalnızca yazan kişi veya kitabın sahibi silebilir.`
+- **ar** العربية *(UNSIGNED)*: `لا يمكن حذف هذا التعليق إلا لكاتبه أو لمالك الكتاب.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस टिप्पणी को केवल उसका लेखक या किताब का स्वामी हटा सकता है।`
+- **mr** मराठी *(UNSIGNED)*: `ही टिप्पणी फक्त तिचे लेखक किंवा पुस्तकाचे मालक हटवू शकतात.`
+- **ja** 日本語 *(UNSIGNED)*: `このコメントを削除できるのは、書いた人か本の持ち主だけです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `只有评论作者或本书所有者可以删除此评论。`
+
+### `agora.error.mentionsNotArray`
+
+- **en** (source): Mentions must be an array of member IDs.
+- **no draft in any of the 14 languages**: English in every pack, as round 4 did for the API errors; only a malformed request reaches it (the studio never sends one)
+
+### `agora.error.mentionNotId`
+
+- **en** (source): Each mention must be a valid member ID.
+- **no draft in any of the 14 languages**: English in every pack, as round 4 did for the API errors; only a malformed request reaches it (the studio never sends one)
+
+### `agora.error.commentNothingToUpdate`
+
+- **en** (source): Specify body, category, or resolved.
+- **no draft in any of the 14 languages**: English in every pack, as round 4 did for the API errors; only a malformed request reaches it (the studio never sends one)

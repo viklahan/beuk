@@ -16,6 +16,7 @@
  *     cleanly if the save fails).
  */
 
+import { watchFollowerInput } from './followInput';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   PIC_MIN,
@@ -198,7 +199,6 @@ export function AgoraHost() {
   );
   const [drawerInitialPrompt, setDrawerInitialPrompt] = useState<'close' | 'leave' | null>(null);
   const savedTitleRef = useRef<string | null>(null);
-  const programmaticScrollUntilRef = useRef(0);
   const lastFollowTargetRef = useRef<{
     userId: string;
     chapterKey: string | null;
@@ -222,7 +222,6 @@ export function AgoraHost() {
   const jumpToPeer = useCallback(
     (peer: AgoraPeerPresence) => {
       if (!bk.spine) return;
-      programmaticScrollUntilRef.current = Date.now() + 500;
       const keys = sectionKeys(bk.spine);
       const targetIdx = peer.chapterKey ? keys.indexOf(peer.chapterKey) : -1;
       const switched = targetIdx >= 0 && targetIdx !== bk.active;
@@ -486,29 +485,7 @@ export function AgoraHost() {
   // Follow mode auto-cancels immediately if the local user scrolls or begins typing/clicking in the manuscript.
   useEffect(() => {
     if (!ag.followingPeerId) return;
-    const cancelIfManual = () => {
-      if (Date.now() <= programmaticScrollUntilRef.current) return;
-      stopFollowingPeer();
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
-      cancelIfManual();
-    };
-    const onPointerDown = (e: Event) => {
-      const target = e.target as HTMLElement | null;
-      if (target && target.closest('#agoraModeStrip, #modalAgoraCircle, #agoraFeedbackPanel')) return;
-      cancelIfManual();
-    };
-    window.addEventListener('wheel', cancelIfManual, { passive: true });
-    window.addEventListener('touchmove', cancelIfManual, { passive: true });
-    window.addEventListener('keydown', onKeyDown, true);
-    window.addEventListener('pointerdown', onPointerDown, true);
-    return () => {
-      window.removeEventListener('wheel', cancelIfManual);
-      window.removeEventListener('touchmove', cancelIfManual);
-      window.removeEventListener('keydown', onKeyDown, true);
-      window.removeEventListener('pointerdown', onPointerDown, true);
-    };
+    return watchFollowerInput(window, stopFollowingPeer);
   }, [ag.followingPeerId]);
 
   const currentUserId =

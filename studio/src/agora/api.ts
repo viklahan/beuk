@@ -272,7 +272,7 @@ export async function getAgoraBookManuscript(bookId: string): Promise<{
 
 export async function listAgoraComments(
   bookId: string,
-): Promise<{ comments: AgoraComment[] }> {
+): Promise<{ comments: AgoraComment[]; deactivatedAuthorIds?: string[] }> {
   return request(`/api/agora/books/${encodeURIComponent(bookId)}/comments`);
 }
 

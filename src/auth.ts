@@ -97,8 +97,15 @@ export async function purgeExpiredSessions(db: Db): Promise<number> {
  *  middleware (src/oauth/bearer.ts) both call it, so a route moved onto
  *  either keeps the same session behaviour. */
 export async function sessionUser(db: Db, token: string): Promise<AuthedUser | null> {
-  const result = await db.query<{ id: string; email: string; session_id: string; stale: boolean }>(
-    `select u.id, u.email, s.id as session_id,
+  const u = await sessionUserWithExpiry(db, token);
+  return u ? { id: u.id, email: u.email } : null;
+}
+
+/** sessionUser, with when the session expires: for a holder that keeps what it learned past this request (an Agora
+ *  socket caches its book auth, and must not outlive the session: round-5 review I-5). req.user stays id and email. */
+export async function sessionUserWithExpiry(db: Db, token: string): Promise<(AuthedUser & { expiresAt: Date }) | null> {
+  const result = await db.query<{ id: string; email: string; session_id: string; stale: boolean; expires_at: Date | string }>(
+    `select u.id, u.email, s.id as session_id, s.expires_at,
             (s.last_seen_at is null or s.last_seen_at < now() - make_interval(mins => $2)) as stale
      from sessions s
      join users u on u.id = s.user_id
@@ -120,7 +127,7 @@ export async function sessionUser(db: Db, token: string): Promise<AuthedUser | n
       console.error(JSON.stringify({ event: 'auth.last_seen_failed', at: new Date().toISOString(), error: err instanceof Error ? err.message : String(err) }));
     }
   }
-  return { id: row.id, email: row.email };
+  return { id: row.id, email: row.email, expiresAt: new Date(row.expires_at) };
 }
 
 export function requireAuth(db: Db) {

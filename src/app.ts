@@ -62,7 +62,7 @@ import { wrapRoutes } from './routes/wrap.js';
 import { BuildQueue } from './book/studio/queue.js';
 import { statusPageRoutes } from './routes/status-page.js';
 import { accountAccess, type AccountAccess } from './access.js';
-import { readCookie, SESSION_COOKIE, sessionUser } from './auth.js';
+import { readCookie, SESSION_COOKIE, sessionUserWithExpiry, tokenHash } from './auth.js';
 import { createAgoraApiRouter, createAgoraHub, createAgoraPageRouter, type AgoraHub } from './agora/index.js';
 
 export interface AppDeps {
@@ -172,6 +172,10 @@ export function buildApp({
   // AGORA_ENABLED is on: with it off agoraHub stays undefined, those routers behave as before Agora, and
   // app.locals.agoraHub stays undefined (src/index.ts then attaches no /agora socket).
   let agoraHub: AgoraHub | undefined;
+  // M-1 (Agora round-5 review): a session hook closes only the Agora sockets whose own session has ended
+  const closeEndedAgoraSessions = (userId: string): void => {
+    void agoraHub?.closeEndedSessions(userId).catch((err) => console.error('[agora] closing ended sessions failed', err));
+  };
   let agoraDeps: Parameters<typeof createAgoraApiRouter>[0] | undefined;
   if (config.agora.enabled) {
     const agoraNow = now ?? (() => new Date());
@@ -182,14 +186,17 @@ export function buildApp({
     };
     const agoraResolveSession = async (req: import('node:http').IncomingMessage) => {
       const token = readCookie(req as Request, SESSION_COOKIE);
-      const u = token ? await sessionUser(db, token) : null;
-      return u ? { id: u.id, email: u.email } : null;
+      const u = token ? await sessionUserWithExpiry(db, token) : null;
+      return u && token ? { id: u.id, email: u.email, expiresAt: u.expiresAt.getTime(), sessionKey: tokenHash(token) } : null;
     };
     agoraHub = createAgoraHub({
       db,
       config: config.agora,
       resolveSession: agoraResolveSession,
       resolveAccess: agoraResolveAccess,
+      // M-1: a session hook closes only the sockets whose own session is gone
+      sessionAlive: async (key) =>
+        (await db.query('select 1 from sessions where token_hash = $1 and expires_at > now()', [key])).rows.length > 0,
     });
     app.locals.agoraHub = agoraHub;
     agoraDeps = {
@@ -221,7 +228,7 @@ export function buildApp({
         onSignedIn: (user, _req, sessionToken) => security.signedIn(user, sessionToken),
         onRecoveryUsed: (user, left) => security.recoveryUsed(user, left),
         onSignedOut: (userId) => {
-          agoraHub?.disconnectUser(userId, undefined, 'signed_out');
+          closeEndedAgoraSessions(userId);
         },
       },
       { billing: billingProvider, now: now ?? (() => new Date()) },
@@ -232,7 +239,7 @@ export function buildApp({
   app.use(
     '/api/auth',
     accountRoutes(db, config, mail, accountTasks, accountLimits, signInLimit, (userId) => {
-      agoraHub?.disconnectUser(userId, undefined, 'signed_out');
+      closeEndedAgoraSessions(userId);
     }),
   );
   app.use('/api/manuscripts', manuscriptRoutes(db, config, accountTasks, agoraHub ? { hub: agoraHub, mailer: mail } : undefined));
@@ -352,7 +359,7 @@ export function buildApp({
   app.use(
     '/api/account/sessions',
     sessionRoutes(db, (userId) => {
-      agoraHub?.disconnectUser(userId, undefined, 'signed_out');
+      closeEndedAgoraSessions(userId);
     }),
   );
   app.use('/api/account', portal.api);

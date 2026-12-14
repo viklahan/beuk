@@ -69,6 +69,9 @@ import {
   type AgoraWireMessage,
 } from './types';
 
+/** M-4 (round-5 review): how long a reconnect waits for the spine's status before it closes the socket and tries again. */
+export const AGORA_SPINE_AUTH_TIMEOUT_MS = 15_000;
+
 export { AGORA_MAX_WS_PAYLOAD_BYTES } from './types';
 export type { AgoraWireMessage } from './types';
 
@@ -364,6 +367,7 @@ export class AgoraSyncController {
   private oversizedError: string | null = null;
   private spineHydrated = false;
   private awaitingSpineReconnectAuth = false;
+  private spineAuthTimer: ReturnType<typeof setTimeout> | null = null;
   private destroyed = false;
   private removed = false;
   private readOnly: boolean;
@@ -787,6 +791,14 @@ export class AgoraSyncController {
       );
       if (spineTracked) {
         this.awaitingSpineReconnectAuth = true;
+        // M-4: a spine status that never comes (its auth answered with an error, or not at all) would leave the
+        // chapters un-synced on this socket for good: give up after a while and reconnect, with the usual backoff
+        this.clearSpineAuthTimer();
+        this.spineAuthTimer = setTimeout(() => {
+          this.spineAuthTimer = null;
+          if (this.destroyed || this.socket !== ws || !this.awaitingSpineReconnectAuth) return;
+          ws.close(4000, 'spine_auth_timeout');
+        }, AGORA_SPINE_AUTH_TIMEOUT_MS);
         this.sendSyncStep1(spineTracked.docName, spineTracked.doc);
         if (!this.readOnly && pendingDocs.has(spineTracked.docName)) {
           const spineDiff = this.encodeDocDiffForServer(spineTracked, null);
@@ -808,6 +820,7 @@ export class AgoraSyncController {
       if (this.destroyed || this.socket !== ws) return;
       this.socket = null;
       this.awaitingSpineReconnectAuth = false;
+      this.clearSpineAuthTimer();
       this.inFlightResyncs.clear();
       // 4403 / 4401 = explicit server refusal / removal from circle
       if (ev.code === 4403 || ev.reason === 'removed' || ev.reason === 'not_member') {
@@ -825,6 +838,13 @@ export class AgoraSyncController {
     ws.onerror = () => {
       /* onclose follows and transitions cleanly to offline + backoff */
     };
+  }
+
+  private clearSpineAuthTimer(): void {
+    if (this.spineAuthTimer) {
+      clearTimeout(this.spineAuthTimer);
+      this.spineAuthTimer = null;
+    }
   }
 
   private flushChapterReconnectSync(): void {
@@ -960,6 +980,7 @@ export class AgoraSyncController {
       }
       if (this.awaitingSpineReconnectAuth && msg.documentName === agoraSpineDocName(this.agoraBookId)) {
         this.awaitingSpineReconnectAuth = false;
+        this.clearSpineAuthTimer();
         this.flushChapterReconnectSync();
       }
       return;
@@ -1269,6 +1290,7 @@ export class AgoraSyncController {
       clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;
     }
+    this.clearSpineAuthTimer();
     this.offBookUpdates?.();
     this.offBookUpdates = null;
     this.offSections?.();

@@ -32,8 +32,8 @@ import {
   type AccessResolver,
 } from './access.js';
 import type { AgoraHub, SessionIdentity } from './hub.js';
-import { mirrorAgoraToManuscript } from './storage.js';
-import { agoraT } from './strings.js';
+import { MAX_AGORA_DOC_STATE_BYTES } from './storage.js';
+import { agoraT, type AgoraStringKey } from './strings.js';
 import {
   AGORA_COMMENT_MAX_BODY_CHARS,
   AGORA_COMMENT_MAX_MENTIONS,
@@ -56,15 +56,32 @@ const VALID_CATEGORIES = new Set<AgoraCommentCategory>([
   'cut',
 ]);
 
+/** I-1 (round-5 review): how many comments one chapter holds, and how many replies one comment holds. Each is far past
+ *  what a circle of at most 25 members writes on a chapter; they bound what one member can pile into the spine. */
+export const AGORA_MAX_COMMENTS_PER_SECTION = 500;
+export const AGORA_MAX_REPLIES_PER_COMMENT = 100;
+
+/** What a comment write leaves free under the spine's cap (MAX_AGORA_DOC_STATE_BYTES): the note's own encoding
+ *  overhead, and room for the book's next ordinary writes (a chapter rename, a reorder). */
+const SPINE_ROOM_MARGIN_BYTES = 65_536;
+
 export class AgoraCommentError extends Error {
   readonly status: number;
   readonly code: string;
-  constructor(status: number, code: string, message: string) {
+  /** M-5 (round-5 review): the string the message came from, so the route answers in the writer's language. */
+  readonly i18n?: { key: AgoraStringKey; params?: Readonly<Record<string, string | number>> };
+  constructor(status: number, code: string, message: string, i18n?: AgoraCommentError['i18n']) {
     super(message);
     this.name = 'AgoraCommentError';
     this.status = status;
     this.code = code;
+    this.i18n = i18n;
   }
+}
+
+/** A comment error from a string in agora.json: English here, the writer's language at the route. */
+function commentError(status: number, code: string, key: AgoraStringKey, params?: Readonly<Record<string, string | number>>): AgoraCommentError {
+  return new AgoraCommentError(status, code, agoraT(key, params), { key, params });
 }
 
 export interface AgoraCommentCtx {
@@ -99,18 +116,14 @@ function normalizeAnchor(raw: unknown): AgoraCommentAnchor {
 
 function validateBody(raw: unknown, maxChars: number): string {
   if (typeof raw !== 'string') {
-    throw new AgoraCommentError(400, 'invalid_body', 'Comment text is required.');
+    throw commentError(400, 'invalid_body', 'agora.error.commentBodyRequired');
   }
   const trimmed = raw.trim();
   if (!trimmed) {
-    throw new AgoraCommentError(400, 'empty_body', 'Comment text cannot be empty.');
+    throw commentError(400, 'empty_body', 'agora.error.commentBodyEmpty');
   }
   if (trimmed.length > maxChars) {
-    throw new AgoraCommentError(
-      400,
-      'body_too_long',
-      `Comment text exceeds the maximum length of ${maxChars} characters.`,
-    );
+    throw commentError(400, 'body_too_long', 'agora.error.commentBodyTooLong', { n: maxChars });
   }
   return trimmed;
 }
@@ -123,20 +136,16 @@ async function validateMentions(
 ): Promise<string[]> {
   if (raw === undefined || raw === null) return [];
   if (!Array.isArray(raw)) {
-    throw new AgoraCommentError(400, 'invalid_mentions', 'Mentions must be an array of member IDs.');
+    throw commentError(400, 'invalid_mentions', 'agora.error.mentionsNotArray');
   }
   if (raw.length > AGORA_COMMENT_MAX_MENTIONS) {
-    throw new AgoraCommentError(
-      400,
-      'too_many_mentions',
-      `A comment may mention at most ${AGORA_COMMENT_MAX_MENTIONS} circle members.`,
-    );
+    throw commentError(400, 'too_many_mentions', 'agora.error.tooManyMentions', { n: AGORA_COMMENT_MAX_MENTIONS });
   }
   const deduped: string[] = [];
   const seen = new Set<string>();
   for (const item of raw) {
     if (typeof item !== 'string' || !item.trim()) {
-      throw new AgoraCommentError(400, 'invalid_mentions', 'Each mention must be a valid member ID.');
+      throw commentError(400, 'invalid_mentions', 'agora.error.mentionNotId');
     }
     const id = item.trim();
     if (!seen.has(id)) {
@@ -153,11 +162,7 @@ async function validateMentions(
   const activeIds = new Set(activeRes.rows.map((r) => r.user_id));
   for (const id of deduped) {
     if (!activeIds.has(id)) {
-      throw new AgoraCommentError(
-        400,
-        'invalid_mention_member',
-        'You can only mention active members of this circle.',
-      );
+      throw commentError(400, 'invalid_mention_member', 'agora.error.mentionNotMember');
     }
   }
   return deduped;
@@ -198,6 +203,18 @@ async function requireCommentMember(
   return { role: membership.role, authorName };
 }
 
+/** I-1: refuse, before anything is written, a comment write that would take the spine past its cap. Called inside the
+ *  write's own transaction, so a refusal leaves the live spine, every socket and the stored state as they were (the
+ *  cap was checked only when storing, after the change was live and broadcast). `note`: what the write adds, as
+ *  stored. Deletes and resolves are never refused: they free room or change a flag. */
+function assertSpineRoom(spine: Y.Doc, note: unknown, lang: string | undefined): void {
+  const now = Y.encodeStateAsUpdate(spine).byteLength;
+  const adds = Buffer.byteLength(JSON.stringify(note), 'utf8');
+  if (now + adds > MAX_AGORA_DOC_STATE_BYTES - SPINE_ROOM_MARGIN_BYTES) {
+    throw new AgoraCommentError(413, 'doc_too_large', agoraT('agora.error.commentNoRoom', undefined, lang));
+  }
+}
+
 function readSectionComments(secMap: Y.Map<unknown>): AgoraComment[] {
   const raw = readNoteField(secMap, 'comments');
   if (!Array.isArray(raw)) return [];
@@ -230,11 +247,11 @@ function resolveSectionInSpine(
     key = keyOfId(spine, sectionId.trim());
   }
   if (!key) {
-    throw new AgoraCommentError(404, 'section_not_found', 'Chapter not found in this book.');
+    throw commentError(404, 'section_not_found', 'agora.error.chapterNotFound');
   }
   const map = sectionByKey(spine, key);
   if (!(map instanceof Y.Map)) {
-    throw new AgoraCommentError(404, 'section_not_found', 'Chapter not found in this book.');
+    throw commentError(404, 'section_not_found', 'agora.error.chapterNotFound');
   }
   const { secId, title } = readSectionMeta(map, key);
   return { key, secId, title, map };
@@ -268,7 +285,7 @@ function findCommentInSpine(
       return { key, secId, title, map, comments, index };
     }
   }
-  throw new AgoraCommentError(404, 'comment_not_found', 'Comment not found.');
+  throw commentError(404, 'comment_not_found', 'agora.error.commentNotFound');
 }
 
 /** List all margin comments across every section of an Agora book. */
@@ -292,6 +309,27 @@ export async function listAgoraComments(
     }
   }
   return out;
+}
+
+const ACCOUNT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** M-7 (V's ruling, 2026-12-14): the authors of these comments and their replies whose Beuk account no longer exists,
+ *  sorted. The studio shows their name with "deactivated"; the stored authorId and authorName are never rewritten. A
+ *  member removed from a circle, or who left it, still has an account and is not one of them. An author id that is not
+ *  an account id (an older build's note) is never looked up and never counted. */
+export async function deactivatedCommentAuthors(db: Db, comments: readonly AgoraComment[]): Promise<string[]> {
+  const ids = new Set<string>();
+  for (const c of comments) {
+    if (typeof c.authorId === 'string' && ACCOUNT_ID.test(c.authorId)) ids.add(c.authorId.toLowerCase());
+    for (const r of Array.isArray(c.replies) ? c.replies : []) {
+      const a = (r as { authorId?: unknown }).authorId;
+      if (typeof a === 'string' && ACCOUNT_ID.test(a)) ids.add(a.toLowerCase());
+    }
+  }
+  if (ids.size === 0) return [];
+  const found = await db.query<{ id: string }>('select id::text as id from users where id = any($1::uuid[])', [[...ids]]);
+  const live = new Set(found.rows.map((r) => r.id.toLowerCase()));
+  return [...ids].filter((id) => !live.has(id)).sort();
 }
 
 /** Create a server-validated, server-attributed margin comment on a section. */
@@ -345,6 +383,10 @@ export async function createAgoraComment(
       resolvedSecId = sec.secId;
       const before = readNoteField(sec.map, 'comments');
       const existing = readSectionComments(sec.map);
+      if (existing.length >= AGORA_MAX_COMMENTS_PER_SECTION) {
+        throw new AgoraCommentError(413, 'too_many_comments', agoraT('agora.error.tooManyComments', { n: AGORA_MAX_COMMENTS_PER_SECTION }, ctx.lang));
+      }
+      assertSpineRoom(spine, comment, ctx.lang);
       const after = [...existing, comment];
       writeNoteField(spine, sec.map, 'comments', before, after);
     });
@@ -352,7 +394,7 @@ export async function createAgoraComment(
     await conn.disconnect();
   }
 
-  await mirrorAgoraToManuscript(ctx.db, ctx.bookId, ctx.hub.getLiveDocsForBook(ctx.bookId));
+  // M-9 (round-5 review): the connection's disconnect mirrored the manuscript already, whenever the write changed it
   return {
     comment: { ...comment, sectionKey: resolvedKey, sectionId: resolvedSecId },
     sectionKey: resolvedKey,
@@ -402,9 +444,14 @@ export async function replyAgoraComment(
       resolvedSecId = found.secId;
       const before = readNoteField(found.map, 'comments');
       const target = found.comments[found.index]!;
+      const replies = Array.isArray(target.replies) ? target.replies : [];
+      if (replies.length >= AGORA_MAX_REPLIES_PER_COMMENT) {
+        throw new AgoraCommentError(413, 'too_many_replies', agoraT('agora.error.tooManyReplies', { n: AGORA_MAX_REPLIES_PER_COMMENT }, ctx.lang));
+      }
+      assertSpineRoom(spine, reply, ctx.lang);
       const next: AgoraComment = {
         ...target,
-        replies: [...(Array.isArray(target.replies) ? target.replies : []), reply],
+        replies: [...replies, reply],
         updatedAt: nowIso,
       };
       const after = found.comments.slice();
@@ -416,7 +463,7 @@ export async function replyAgoraComment(
     await conn.disconnect();
   }
 
-  await mirrorAgoraToManuscript(ctx.db, ctx.bookId, ctx.hub.getLiveDocsForBook(ctx.bookId));
+  // M-9 (round-5 review): the connection's disconnect mirrored the manuscript already, whenever the write changed it
   return {
     comment: { ...updatedComment!, sectionKey: resolvedKey, sectionId: resolvedSecId },
     reply,
@@ -441,7 +488,7 @@ export async function updateAgoraComment(
   const wantsEdit = input.body !== undefined || input.category !== undefined || input.mentions !== undefined;
   const wantsResolve = typeof input.resolved === 'boolean';
   if (!wantsEdit && !wantsResolve) {
-    throw new AgoraCommentError(400, 'nothing_to_update', 'Specify body, category, or resolved.');
+    throw commentError(400, 'nothing_to_update', 'agora.error.commentNothingToUpdate');
   }
 
   const nextBody = input.body !== undefined ? validateBody(input.body, AGORA_COMMENT_MAX_BODY_CHARS) : undefined;
@@ -467,11 +514,13 @@ export async function updateAgoraComment(
       const isOwner = role === 'owner';
       const isCoAuthor = role === 'co_author';
 
-      if (wantsEdit && !isAuthor && !isOwner) {
-        throw new AgoraCommentError(403, 'forbidden', 'Only the comment author or book owner can edit this comment.');
+      // I-2 (round-5 review): the words are the author's. The owner may resolve or delete any comment, never rewrite
+      // another member's, which would still show that member as its author.
+      if (wantsEdit && !isAuthor) {
+        throw commentError(403, 'forbidden', 'agora.error.commentEditAuthorOnly');
       }
       if (wantsResolve && !isOwner && !isCoAuthor && !isAuthor) {
-        throw new AgoraCommentError(403, 'forbidden', 'You cannot resolve another member’s comment.');
+        throw commentError(403, 'forbidden', 'agora.error.commentResolveOthers');
       }
 
       resolvedKey = found.key;
@@ -494,6 +543,7 @@ export async function updateAgoraComment(
       if (nextMentions !== undefined && nextMentions.length === 0) {
         delete next.mentions;
       }
+      if (wantsEdit) assertSpineRoom(spine, next, ctx.lang);
       const after = found.comments.slice();
       after[found.index] = next;
       writeNoteField(spine, found.map, 'comments', before, after);
@@ -503,7 +553,7 @@ export async function updateAgoraComment(
     await conn.disconnect();
   }
 
-  await mirrorAgoraToManuscript(ctx.db, ctx.bookId, ctx.hub.getLiveDocsForBook(ctx.bookId));
+  // M-9 (round-5 review): the connection's disconnect mirrored the manuscript already, whenever the write changed it
   return {
     comment: { ...updatedComment!, sectionKey: resolvedKey, sectionId: resolvedSecId },
     sectionKey: resolvedKey,
@@ -531,7 +581,7 @@ export async function deleteAgoraComment(
       const isAuthor = Boolean(target.authorId && target.authorId === ctx.user.id);
       const isOwner = role === 'owner';
       if (!isAuthor && !isOwner) {
-        throw new AgoraCommentError(403, 'forbidden', 'Only the comment author or book owner can delete this comment.');
+        throw commentError(403, 'forbidden', 'agora.error.commentDeleteAuthorOrOwner');
       }
       resolvedKey = found.key;
       const before = readNoteField(found.map, 'comments');
@@ -542,6 +592,6 @@ export async function deleteAgoraComment(
     await conn.disconnect();
   }
 
-  await mirrorAgoraToManuscript(ctx.db, ctx.bookId, ctx.hub.getLiveDocsForBook(ctx.bookId));
+  // M-9 (round-5 review): the connection's disconnect mirrored the manuscript already, whenever the write changed it
   return { deleted: true, commentId, sectionKey: resolvedKey };
 }

@@ -4,6 +4,25 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-14 — In a writing circle, a comment carries the name of the member who wrote it
+
+Agora, the writing circles, is still switched off. When it is on, every comment is now saved by the circle's server,
+which records who wrote it. Before this, a co-author's copy of the studio could change the book's comments directly, so a
+comment could be added under another member's name, or another member's comment rewritten or deleted. The server
+now refuses those changes. Splitting, merging, duplicating and deleting chapters still carry their comments as
+before. And only the member who wrote a comment can change its words: the owner can still resolve or delete any
+comment, but no longer rewrite one that shows someone else's name. Comments are also bounded now: a chapter holds up
+to 500 comments and a comment up to 100 replies, and a comment that would not fit in the book's saved copy is refused
+with a message saying so. Before, it showed in the circle but was never saved, and after that no change to the book's
+chapter list could be saved either.
+And when a member deletes their Beuk account, their comments and replies stay in the book under their name, shown
+with "deactivated" next to it; a member who was only removed from the circle, or left it, is shown as before.
+Following another writer now stops the moment you scroll, type or click in the text yourself, even while they are
+typing; before, their typing kept pulling your view back.
+Signing out on one device no longer drops your other devices out of the circle; a circle whose members change
+while you connect no longer tells you that you were removed; and a comment that is refused now says why in your
+language.
+
 ## 2026-12-14 — Story Insights no longer shows an old page count as current
 
 The page count in Story Insights comes from the reading desk, which measures the book again after each change. If you
