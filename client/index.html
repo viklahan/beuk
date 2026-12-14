@@ -24149,7 +24149,7 @@
          matches the book as it stands, never a stale or invented one. */
       function insGlancePages() {
         const device = DEVICE_NAMES[state.device] || state.device || "";
-        const ready = deskState.sig && deskState.sig === deskSignature() && deskState.total > 0;
+        const ready = deskState.measured && deskState.measured === deskSignature() && deskState.total > 0;
         return ready
           ? { val: "≈ " + fmtNum(deskState.total), note: t("insights.gPagesNote", { device }), ready: true }
           : { val: "…", note: t("insights.gPagesWait", { device }), ready: false };
@@ -41280,7 +41280,7 @@
         if (!provisional) pcCacheSet(deskSignature(), res);
         return res;
       }
-      const deskState = { counts: {}, total: 0, sig: "", words: 0, run: null }; /* words: the book's word count the total was measured at; run (BEUK:typingperf): the last measuring pass — sections laid out vs kept, and whether it finished */
+      const deskState = { counts: {}, total: 0, sig: "", measured: "", words: 0, run: null }; /* measured: the signature the counts and total were measured at (sig is the run in progress, set when it starts, so a newer change can abandon it; until that run lands, the total is the previous book's); words: the book's word count the total was measured at; run (BEUK:typingperf): the last measuring pass — sections laid out vs kept, and whether it finished */
       let deskTimer = null;
       /* BEUK:typingperf — when the writer last typed in the editor. Laying
          a chapter out for the desk's page count can take longer than a
@@ -41302,7 +41302,7 @@
         deskState.sig = sig;
         const hit = pageCountCache.get(sig);
         const wordsNow = state.sections.filter((s) => s.included).reduce((n, s) => n + sectionWords(s), 0);
-        if (hit) { deskState.counts = hit.counts; deskState.total = hit.total; deskState.words = wordsNow; renderDesk(); return; }
+        if (hit) { deskState.counts = hit.counts; deskState.total = hit.total; deskState.measured = sig; deskState.words = wordsNow; renderDesk(); return; }
         /* Chunked: a long book measures a few sections at a time so
            the desk never stalls the writing. A newer signature
            abandons the run. */
@@ -41346,6 +41346,7 @@
           run.done = true;
           deskState.counts = counts;
           deskState.total = sections.reduce((a, s) => a + (counts[s.id] || 0), 0);
+          deskState.measured = sig;
           deskState.words = wordsNow;
           pcCacheSet(sig, { counts, total: deskState.total, w, h });
           renderDesk();
@@ -74661,7 +74662,7 @@
               const res = computeDeskCountsSync();
               if (!res) return scVerdict(false, "the preview flow has no measurable geometry in this environment");
               deskState.counts = res.counts; deskState.total = res.total;
-              deskState.sig = deskSignature($("flowWrap").clientWidth, $("flowWrap").clientHeight);
+              deskState.sig = deskState.measured = deskSignature($("flowWrap").clientWidth, $("flowWrap").clientHeight);
               renderDesk();
               const items = Array.from(document.querySelectorAll("#deskRail .desk-item"));
               const listOk = items.length === state.sections.length &&
