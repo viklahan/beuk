@@ -441,6 +441,11 @@ const TWO_TAB_SEEDS = process.env.BEUK_PROP_TWO_TAB_SEEDS
       // writer is on (Task 7), kept as cases.
       4294446387,
       1531785524,
+      // 2590517336 (drawn on PR #266's run): none of the seeds above leaves a suggestion drawn at the end, so the check
+      // "some suggestions are still drawn at the end" passed only when one of the four random seeds below drew one (red
+      // on #254's run 2026-12-14, seeds 1796582352, 560278803, 1628859990, 1016758521: 0 drawn). This one draws, so
+      // the check no longer rests on chance.
+      2590517336,
       // 954479277: the seed the shrunk repro in revision-suggest-anchors.test.ts came from; red on y-tiptap's diff path,
       // so it runs where the step writer is on (always, once STEP_WRITER is on)
       ...(stepWriterOn() ? [954479277] : []),
