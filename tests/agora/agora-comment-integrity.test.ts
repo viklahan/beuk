@@ -604,3 +604,29 @@ test('M-4: an auth dropped by a membership change does not clear the queue count
     await c.done();
   }
 });
+
+/* M-9 (round-5 review): each comment write mirrored the owner's manuscript twice, once in the direct connection's
+   disconnect (whenever the write changed the spine) and once more after it; each mirror bumps the revision. */
+test('M-9: one comment write mirrors the manuscript once', async () => {
+  const c = await scene();
+  try {
+    const rev = async () => (await c.e.db.query<{ revision: number }>(
+      'select m.revision from manuscripts m join agora_books b on b.manuscript_id = m.id where b.id = $1', [c.bookId])).rows[0]!.revision;
+    const r0 = await rev();
+    const posted = await c.e.api('POST', `/api/agora/books/${c.bookId}/comments`, c.co.cookie, { sectionKey: c.k1, body: 'ONE_MIRROR', anchor: { quote: 'Chapter' } });
+    assert.equal(posted.status, 201);
+    assert.equal(await rev(), r0 + 1, 'a create mirrors once');
+    const id = String((posted.body.comment as Rec).id);
+    const r1 = await rev();
+    assert.equal((await c.e.api('POST', `/api/agora/books/${c.bookId}/comments/${id}/replies`, c.rev.cookie, { body: 'A_REPLY' })).status, 201);
+    assert.equal(await rev(), r1 + 1, 'a reply mirrors once');
+    const r2 = await rev();
+    assert.equal((await c.e.api('PATCH', `/api/agora/books/${c.bookId}/comments/${id}`, c.co.cookie, { body: 'EDITED' })).status, 200);
+    assert.equal(await rev(), r2 + 1, 'an edit mirrors once');
+    const r3 = await rev();
+    assert.equal((await c.e.api('DELETE', `/api/agora/books/${c.bookId}/comments/${id}`, c.co.cookie)).status, 200);
+    assert.equal(await rev(), r3 + 1, 'a delete mirrors once');
+  } finally {
+    await c.done();
+  }
+});

@@ -32,7 +32,7 @@ import {
   type AccessResolver,
 } from './access.js';
 import type { AgoraHub, SessionIdentity } from './hub.js';
-import { MAX_AGORA_DOC_STATE_BYTES, mirrorAgoraToManuscript } from './storage.js';
+import { MAX_AGORA_DOC_STATE_BYTES } from './storage.js';
 import { agoraT, type AgoraStringKey } from './strings.js';
 import {
   AGORA_COMMENT_MAX_BODY_CHARS,
@@ -394,7 +394,7 @@ export async function createAgoraComment(
     await conn.disconnect();
   }
 
-  await mirrorAgoraToManuscript(ctx.db, ctx.bookId, ctx.hub.getLiveDocsForBook(ctx.bookId));
+  // M-9 (round-5 review): the connection's disconnect mirrored the manuscript already, whenever the write changed it
   return {
     comment: { ...comment, sectionKey: resolvedKey, sectionId: resolvedSecId },
     sectionKey: resolvedKey,
@@ -463,7 +463,7 @@ export async function replyAgoraComment(
     await conn.disconnect();
   }
 
-  await mirrorAgoraToManuscript(ctx.db, ctx.bookId, ctx.hub.getLiveDocsForBook(ctx.bookId));
+  // M-9 (round-5 review): the connection's disconnect mirrored the manuscript already, whenever the write changed it
   return {
     comment: { ...updatedComment!, sectionKey: resolvedKey, sectionId: resolvedSecId },
     reply,
@@ -553,7 +553,7 @@ export async function updateAgoraComment(
     await conn.disconnect();
   }
 
-  await mirrorAgoraToManuscript(ctx.db, ctx.bookId, ctx.hub.getLiveDocsForBook(ctx.bookId));
+  // M-9 (round-5 review): the connection's disconnect mirrored the manuscript already, whenever the write changed it
   return {
     comment: { ...updatedComment!, sectionKey: resolvedKey, sectionId: resolvedSecId },
     sectionKey: resolvedKey,
@@ -592,6 +592,6 @@ export async function deleteAgoraComment(
     await conn.disconnect();
   }
 
-  await mirrorAgoraToManuscript(ctx.db, ctx.bookId, ctx.hub.getLiveDocsForBook(ctx.bookId));
+  // M-9 (round-5 review): the connection's disconnect mirrored the manuscript already, whenever the write changed it
   return { deleted: true, commentId, sectionKey: resolvedKey };
 }
