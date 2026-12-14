@@ -19,6 +19,9 @@ And when a member deletes their Beuk account, their comments and replies stay in
 with "deactivated" next to it; a member who was only removed from the circle, or left it, is shown as before.
 Following another writer now stops the moment you scroll, type or click in the text yourself, even while they are
 typing; before, their typing kept pulling your view back.
+Signing out on one device no longer drops your other devices out of the circle; a circle whose members change
+while you connect no longer tells you that you were removed; and a comment that is refused now says why in your
+language.
 
 ## 2026-12-14 — Story Insights no longer shows an old page count as current
 
