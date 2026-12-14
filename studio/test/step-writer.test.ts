@@ -617,8 +617,8 @@ describe('the step writer installed: through the editor, behind STEP_WRITER', ()
     cleanupChapters();
   });
 
-  it('the flag is off by default (Task 7 turns it on after the gate)', () => {
-    expect(STEP_WRITER).toBe(false);
+  it('the flag is on by default (Task 7 turned it on after the gate)', () => {
+    expect(STEP_WRITER).toBe(true);
   });
 
   it('flag off: typing goes the old way, the writer counts nothing', async () => {
