@@ -32,7 +32,7 @@ import {
   type AccessResolver,
 } from './access.js';
 import type { AgoraHub, SessionIdentity } from './hub.js';
-import { mirrorAgoraToManuscript } from './storage.js';
+import { MAX_AGORA_DOC_STATE_BYTES, mirrorAgoraToManuscript } from './storage.js';
 import { agoraT } from './strings.js';
 import {
   AGORA_COMMENT_MAX_BODY_CHARS,
@@ -55,6 +55,15 @@ const VALID_CATEGORIES = new Set<AgoraCommentCategory>([
   'research',
   'cut',
 ]);
+
+/** I-1 (round-5 review): how many comments one chapter holds, and how many replies one comment holds. Each is far past
+ *  what a circle of at most 25 members writes on a chapter; they bound what one member can pile into the spine. */
+export const AGORA_MAX_COMMENTS_PER_SECTION = 500;
+export const AGORA_MAX_REPLIES_PER_COMMENT = 100;
+
+/** What a comment write leaves free under the spine's cap (MAX_AGORA_DOC_STATE_BYTES): the note's own encoding
+ *  overhead, and room for the book's next ordinary writes (a chapter rename, a reorder). */
+const SPINE_ROOM_MARGIN_BYTES = 65_536;
 
 export class AgoraCommentError extends Error {
   readonly status: number;
@@ -196,6 +205,18 @@ async function requireCommentMember(
   }
   const authorName = displayNameFromEmail(ctx.user.email) || ctx.user.email;
   return { role: membership.role, authorName };
+}
+
+/** I-1: refuse, before anything is written, a comment write that would take the spine past its cap. Called inside the
+ *  write's own transaction, so a refusal leaves the live spine, every socket and the stored state as they were (the
+ *  cap was checked only when storing, after the change was live and broadcast). `note`: what the write adds, as
+ *  stored. Deletes and resolves are never refused: they free room or change a flag. */
+function assertSpineRoom(spine: Y.Doc, note: unknown, lang: string | undefined): void {
+  const now = Y.encodeStateAsUpdate(spine).byteLength;
+  const adds = Buffer.byteLength(JSON.stringify(note), 'utf8');
+  if (now + adds > MAX_AGORA_DOC_STATE_BYTES - SPINE_ROOM_MARGIN_BYTES) {
+    throw new AgoraCommentError(413, 'doc_too_large', agoraT('agora.error.commentNoRoom', undefined, lang));
+  }
 }
 
 function readSectionComments(secMap: Y.Map<unknown>): AgoraComment[] {
@@ -345,6 +366,10 @@ export async function createAgoraComment(
       resolvedSecId = sec.secId;
       const before = readNoteField(sec.map, 'comments');
       const existing = readSectionComments(sec.map);
+      if (existing.length >= AGORA_MAX_COMMENTS_PER_SECTION) {
+        throw new AgoraCommentError(413, 'too_many_comments', agoraT('agora.error.tooManyComments', { n: AGORA_MAX_COMMENTS_PER_SECTION }, ctx.lang));
+      }
+      assertSpineRoom(spine, comment, ctx.lang);
       const after = [...existing, comment];
       writeNoteField(spine, sec.map, 'comments', before, after);
     });
@@ -402,9 +427,14 @@ export async function replyAgoraComment(
       resolvedSecId = found.secId;
       const before = readNoteField(found.map, 'comments');
       const target = found.comments[found.index]!;
+      const replies = Array.isArray(target.replies) ? target.replies : [];
+      if (replies.length >= AGORA_MAX_REPLIES_PER_COMMENT) {
+        throw new AgoraCommentError(413, 'too_many_replies', agoraT('agora.error.tooManyReplies', { n: AGORA_MAX_REPLIES_PER_COMMENT }, ctx.lang));
+      }
+      assertSpineRoom(spine, reply, ctx.lang);
       const next: AgoraComment = {
         ...target,
-        replies: [...(Array.isArray(target.replies) ? target.replies : []), reply],
+        replies: [...replies, reply],
         updatedAt: nowIso,
       };
       const after = found.comments.slice();
@@ -496,6 +526,7 @@ export async function updateAgoraComment(
       if (nextMentions !== undefined && nextMentions.length === 0) {
         delete next.mentions;
       }
+      if (wantsEdit) assertSpineRoom(spine, next, ctx.lang);
       const after = found.comments.slice();
       after[found.index] = next;
       writeNoteField(spine, found.map, 'comments', before, after);

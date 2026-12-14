@@ -16,6 +16,8 @@ import { buildApp } from '../../src/app.js';
 import { createSession, SESSION_COOKIE } from '../../src/auth.js';
 import { attachAgoraWebSocket, DEFAULT_AGORA_CONFIG, spineDocName } from '../../src/agora/index.js';
 import { insertSectionsAt, readNoteField, removeSection, sectionByKey, sectionKeys, setMetaValue, writeNoteField } from '../../src/book/editor/index.js';
+import { MAX_AGORA_DOC_STATE_BYTES } from '../../src/agora/storage.js';
+import { AGORA_MAX_COMMENTS_PER_SECTION, AGORA_MAX_REPLIES_PER_COMMENT } from '../../src/agora/comments.js';
 import { createTestDb, testConfig } from '../helpers.js';
 import { fixturePath } from '../book-fixtures.js';
 
@@ -279,6 +281,58 @@ test('C-1: a copy of a comment under a new id is allowed only into a new chapter
     }));
     assert.equal(r.type, 'error', 'a copy into an existing chapter is refused');
     assert.equal(r.code, 'write_refused');
+  } finally {
+    await c.done();
+  }
+});
+
+/* I-1 (round-5 review): a comment write checks the room left in the spine before it writes, and the comments of a
+   chapter and the replies of a comment are bounded. Before this a reviewer's comment past the cap was live but never
+   stored (500), and then every spine write was refused. */
+test('I-1: a comment that would take the spine past its cap is refused with 413; the live spine is unchanged; the owner still renames a chapter', async () => {
+  const c = await scene();
+  try {
+    // setup, server-side: fill the spine to about 20 KB under the cap
+    const room = MAX_AGORA_DOC_STATE_BYTES - Y.encodeStateAsUpdate(c.spine).byteLength - 20_000;
+    const conn = await c.e.hub.openDirectConnection(spineDocName(c.bookId), { source: 'test:fill', actorUserId: c.owner.id });
+    await conn.transact((d: Y.Doc) => setMetaValue(d, 'testFiller', 'x'.repeat(room)));
+    await conn.disconnect();
+    const sizeBefore = Y.encodeStateAsUpdate(c.spine).byteLength;
+
+    const r = await c.e.api('POST', `/api/agora/books/${c.bookId}/comments`, c.rev.cookie, { sectionKey: c.k1, body: 'y'.repeat(4000), anchor: { quote: 'Chapter' } });
+    assert.equal(r.status, 413, JSON.stringify(r.body).slice(0, 300));
+    assert.equal(r.body.code, 'doc_too_large');
+    assert.equal(Y.encodeStateAsUpdate(c.spine).byteLength, sizeBefore, 'the live spine is unchanged');
+    assert.equal(notesOf(c.spine, c.k1).length, 1, "only the reviewer's first comment");
+
+    const rename = await c.send(spineUpdate(c.spine, (d) => (sectionByKey(d, c.k2) as Y.Map<unknown>).set('title', 'Chapter Two')));
+    assert.equal(rename.type, 'stored', 'the owner side of the book still writes: ' + JSON.stringify(rename));
+  } finally {
+    await c.done();
+  }
+});
+
+test('I-1: a chapter holds at most AGORA_MAX_COMMENTS_PER_SECTION comments and a comment at most AGORA_MAX_REPLIES_PER_COMMENT replies', async () => {
+  const c = await scene();
+  try {
+    // setup, server-side: fill chapter 1 to the cap with copies of the reviewer's comment, and give it the reply cap
+    const first = notesOf(c.spine, c.k1)[0]!;
+    const conn = await c.e.hub.openDirectConnection(spineDocName(c.bookId), { source: 'test:fill', actorUserId: c.owner.id });
+    await conn.transact((d: Y.Doc) => {
+      const replies = Array.from({ length: AGORA_MAX_REPLIES_PER_COMMENT }, (_, i) => ({ id: `r${i}`, body: 'ok', authorId: c.rev.id, authorName: 'Rev', createdAt: first.createdAt }));
+      const list = [{ ...first, replies }, ...Array.from({ length: AGORA_MAX_COMMENTS_PER_SECTION - 1 }, (_, i) => ({ ...first, id: `fill-${i}` }))];
+      setNotes(d, c.k1, list);
+    });
+    await conn.disconnect();
+
+    const more = await c.e.api('POST', `/api/agora/books/${c.bookId}/comments`, c.rev.cookie, { sectionKey: c.k1, body: 'one more', anchor: { quote: 'Chapter' } });
+    assert.equal(more.status, 413, JSON.stringify(more.body));
+    assert.equal(more.body.code, 'too_many_comments');
+    const reply = await c.e.api('POST', `/api/agora/books/${c.bookId}/comments/${first.id}/replies`, c.rev.cookie, { body: 'one more reply' });
+    assert.equal(reply.status, 413, JSON.stringify(reply.body));
+    assert.equal(reply.body.code, 'too_many_replies');
+    const other = await c.e.api('POST', `/api/agora/books/${c.bookId}/comments`, c.rev.cookie, { sectionKey: c.k2, body: 'chapter two is open', anchor: { quote: 'Chapter' } });
+    assert.equal(other.status, 201, 'another chapter takes comments: ' + JSON.stringify(other.body));
   } finally {
     await c.done();
   }

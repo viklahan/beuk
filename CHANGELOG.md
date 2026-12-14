@@ -11,7 +11,10 @@ which records who wrote it. Before this, a co-author's copy of the studio could 
 comment could be added under another member's name, or another member's comment rewritten or deleted. The server
 now refuses those changes. Splitting, merging, duplicating and deleting chapters still carry their comments as
 before. And only the member who wrote a comment can change its words: the owner can still resolve or delete any
-comment, but no longer rewrite one that shows someone else's name.
+comment, but no longer rewrite one that shows someone else's name. Comments are also bounded now: a chapter holds up
+to 500 comments and a comment up to 100 replies, and a comment that would not fit in the book's saved copy is refused
+with a message saying so. Before, it showed in the circle but was never saved, and after that no change to the book's
+chapter list could be saved either.
 
 ## 2026-12-14 — Story Insights no longer shows an old page count as current
 

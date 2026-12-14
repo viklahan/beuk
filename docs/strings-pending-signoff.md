@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1); 14 UNSIGNED drafts by Claude; header range 40 to 70).
+Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
 Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
 Last updated 2026-12-12 (section 66 added: My signatures, 80 keys, Gemini’s English (3 keys changed or new in the port) and 14 UNSIGNED drafts by Claude, the drop having carried none; numbered 66 because main’s 62 is dictation, 63 the frontispiece (#127), 64 Suggest mode (#237) and 65 the tour (#258); 66 joins the sections not approved).
@@ -32710,7 +32710,7 @@ Status: **UNSIGNED** for all 14 non-English language packs (`es`, `fr`, `de`, `i
 - **ja** 日本語 *(UNSIGNED)*: `停止`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `停止`
 
-## 70. Agora hardening after round 5: comments only through the circle's server (1 key, new — all 14 non-English packs UNSIGNED)
+## 70. Agora hardening after round 5: comments only through the circle's server, and bounded (4 keys, new — all 14 non-English packs UNSIGNED)
 
 Status: **UNSIGNED** for all 14 non-English language packs (`es`, `fr`, `de`, `it`, `pt`, `nl`, `pl`, `ru`, `tr`, `ar`, `hi`, `mr`, `ja`, `zh-Hans`). English is the source wording; the drafts are Claude's, each word for the circle taken from the pack's own Agora strings, and await V's sign-off.
 
@@ -32732,3 +32732,56 @@ Status: **UNSIGNED** for all 14 non-English language packs (`es`, `fr`, `de`, `i
 - **ja** 日本語 *(UNSIGNED)*: `このコメントの変更は受け付けられませんでした。コメントはサークルを通じて保存されます。`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `此评论更改未被接受：评论通过圈子保存。`
 
+### `agora.error.commentNoRoom`
+
+- **en** (source): There is no room left in this book for another comment. Delete comments that are done, then try again.
+- **es** Español *(UNSIGNED)*: `No queda espacio en este libro para otro comentario. Elimina los comentarios que ya estén resueltos y vuelve a intentarlo.`
+- **fr** Français *(UNSIGNED)*: `Il n’y a plus de place dans ce livre pour un autre commentaire. Supprimez les commentaires terminés, puis réessayez.`
+- **de** Deutsch *(UNSIGNED)*: `In diesem Buch ist kein Platz mehr für einen weiteren Kommentar. Lösche erledigte Kommentare und versuche es dann erneut.`
+- **it** Italiano *(UNSIGNED)*: `In questo libro non c’è più spazio per un altro commento. Elimina i commenti conclusi, poi riprova.`
+- **pt** Português *(UNSIGNED)*: `Já não há espaço neste livro para outro comentário. Elimine os comentários concluídos e tente novamente.`
+- **nl** Nederlands *(UNSIGNED)*: `Er is in dit boek geen ruimte meer voor nog een opmerking. Verwijder afgehandelde opmerkingen en probeer het opnieuw.`
+- **pl** Polski *(UNSIGNED)*: `W tej książce nie ma już miejsca na kolejny komentarz. Usuń zakończone komentarze i spróbuj ponownie.`
+- **ru** Русский *(UNSIGNED)*: `В этой книге больше нет места для ещё одного комментария. Удалите завершённые комментарии и попробуйте снова.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu kitapta başka bir yorum için yer kalmadı. Tamamlanan yorumları silip yeniden deneyin.`
+- **ar** العربية *(UNSIGNED)*: `لم تعد في هذا الكتاب مساحة لتعليق آخر. احذف التعليقات المنتهية، ثم حاول مرة أخرى.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस किताब में अब और टिप्पणी के लिए जगह नहीं बची है। पूरी हो चुकी टिप्पणियाँ हटाएँ, फिर दोबारा कोशिश करें।`
+- **mr** मराठी *(UNSIGNED)*: `या पुस्तकात आणखी एका टिप्पणीसाठी जागा उरलेली नाही. पूर्ण झालेल्या टिप्पण्या हटवा आणि पुन्हा प्रयत्न करा.`
+- **ja** 日本語 *(UNSIGNED)*: `この本には、これ以上コメントを追加する余地がありません。済んだコメントを削除してから、もう一度お試しください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这本书已没有空间再添加评论。请删除已处理完的评论，然后重试。`
+
+### `agora.error.tooManyComments`
+
+- **en** (source): This chapter has as many comments as it can hold ({n}). Delete comments that are done, then try again.
+- **es** Español *(UNSIGNED)*: `Este capítulo ya tiene todos los comentarios que admite ({n}). Elimina los comentarios que ya estén resueltos y vuelve a intentarlo.`
+- **fr** Français *(UNSIGNED)*: `Ce chapitre a atteint le nombre maximal de commentaires ({n}). Supprimez les commentaires terminés, puis réessayez.`
+- **de** Deutsch *(UNSIGNED)*: `Dieses Kapitel hat so viele Kommentare, wie es aufnehmen kann ({n}). Lösche erledigte Kommentare und versuche es dann erneut.`
+- **it** Italiano *(UNSIGNED)*: `Questo capitolo ha già tutti i commenti che può contenere ({n}). Elimina i commenti conclusi, poi riprova.`
+- **pt** Português *(UNSIGNED)*: `Este capítulo já tem todos os comentários que pode conter ({n}). Elimine os comentários concluídos e tente novamente.`
+- **nl** Nederlands *(UNSIGNED)*: `Dit hoofdstuk heeft het maximale aantal opmerkingen ({n}). Verwijder afgehandelde opmerkingen en probeer het opnieuw.`
+- **pl** Polski *(UNSIGNED)*: `Ten rozdział ma już maksymalną liczbę komentarzy ({n}). Usuń zakończone komentarze i spróbuj ponownie.`
+- **ru** Русский *(UNSIGNED)*: `В этой главе уже максимальное число комментариев ({n}). Удалите завершённые комментарии и попробуйте снова.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu bölüm alabileceği en fazla yoruma ulaştı ({n}). Tamamlanan yorumları silip yeniden deneyin.`
+- **ar** العربية *(UNSIGNED)*: `بلغ هذا الفصل الحد الأقصى من التعليقات ({n}). احذف التعليقات المنتهية، ثم حاول مرة أخرى.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस अध्याय में जितनी टिप्पणियाँ हो सकती हैं, उतनी हो चुकी हैं ({n})। पूरी हो चुकी टिप्पणियाँ हटाएँ, फिर दोबारा कोशिश करें।`
+- **mr** मराठी *(UNSIGNED)*: `या प्रकरणात जास्तीत जास्त टिप्पण्या झाल्या आहेत ({n}). पूर्ण झालेल्या टिप्पण्या हटवा आणि पुन्हा प्रयत्न करा.`
+- **ja** 日本語 *(UNSIGNED)*: `この章のコメントは上限（{n}件）に達しています。済んだコメントを削除してから、もう一度お試しください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `本章的评论已达上限（{n} 条）。请删除已处理完的评论，然后重试。`
+
+### `agora.error.tooManyReplies`
+
+- **en** (source): This comment has as many replies as it can hold ({n}). Start a new comment instead.
+- **es** Español *(UNSIGNED)*: `Este comentario ya tiene todas las respuestas que admite ({n}). Escribe un comentario nuevo en su lugar.`
+- **fr** Français *(UNSIGNED)*: `Ce commentaire a atteint le nombre maximal de réponses ({n}). Écrivez plutôt un nouveau commentaire.`
+- **de** Deutsch *(UNSIGNED)*: `Dieser Kommentar hat so viele Antworten, wie er aufnehmen kann ({n}). Schreibe stattdessen einen neuen Kommentar.`
+- **it** Italiano *(UNSIGNED)*: `Questo commento ha già tutte le risposte che può contenere ({n}). Scrivi invece un nuovo commento.`
+- **pt** Português *(UNSIGNED)*: `Este comentário já tem todas as respostas que pode conter ({n}). Escreva antes um comentário novo.`
+- **nl** Nederlands *(UNSIGNED)*: `Deze opmerking heeft het maximale aantal antwoorden ({n}). Begin in plaats daarvan een nieuwe opmerking.`
+- **pl** Polski *(UNSIGNED)*: `Ten komentarz ma już maksymalną liczbę odpowiedzi ({n}). Zamiast tego napisz nowy komentarz.`
+- **ru** Русский *(UNSIGNED)*: `У этого комментария уже максимальное число ответов ({n}). Напишите вместо этого новый комментарий.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu yorum alabileceği en fazla yanıta ulaştı ({n}). Bunun yerine yeni bir yorum başlatın.`
+- **ar** العربية *(UNSIGNED)*: `بلغ هذا التعليق الحد الأقصى من الردود ({n}). ابدأ تعليقًا جديدًا بدلًا من ذلك.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस टिप्पणी पर जितने उत्तर हो सकते हैं, उतने हो चुके हैं ({n})। इसके बजाय नई टिप्पणी शुरू करें।`
+- **mr** मराठी *(UNSIGNED)*: `या टिप्पणीवर जास्तीत जास्त उत्तरे झाली आहेत ({n}). त्याऐवजी नवी टिप्पणी सुरू करा.`
+- **ja** 日本語 *(UNSIGNED)*: `このコメントへの返信は上限（{n}件）に達しています。代わりに新しいコメントを始めてください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这条评论的回复已达上限（{n} 条）。请改为新建一条评论。`

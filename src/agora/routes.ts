@@ -70,6 +70,7 @@ import {
 } from './snapshots.js';
 import {
   AgoraConversionError,
+  AgoraDocTooLargeError,
   convertManuscriptToAgora,
   mirrorAgoraToManuscript,
 } from './storage.js';
@@ -1307,6 +1308,11 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
   const handleCommentError = (res: Response, err: unknown): void => {
     if (err instanceof AgoraCommentError) {
       res.status(err.status).json({ code: err.code, error: err.message });
+      return;
+    }
+    // I-1: the store's own cap, should a comment write pass the room check and still not fit: a 413, not a 500
+    if (err instanceof AgoraDocTooLargeError) {
+      res.status(413).json({ code: 'doc_too_large', error: agoraT('agora.error.commentNoRoom') });
       return;
     }
     throw err;
