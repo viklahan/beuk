@@ -253,7 +253,7 @@ export function Shell() {
           className="tb-btn primary"
           id="btnExport"
           data-tip="tips.export"
-          aria-label="Export book"
+          aria-label={t('top.exportAria')}
           aria-disabled={canExport ? undefined : 'true'}
           title={!canExport && exportWait ? exportWait : undefined}
           onClick={canExport ? () => exportOpen() : exportWait ? () => toast(exportWait, 'Info') : undefined}

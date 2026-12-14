@@ -65,7 +65,8 @@
       "ra.paused": "Paused — {section}",
       "ra.noVoices": "No voice for {lang} is installed on this device, so there is nothing to read with yet. Voices live on your device, not in Beuk — add one in your system settings and it will appear here.",
       "ra.noSpeech": "This browser does not offer speech synthesis, so Read Aloud cannot run here.",
-      "ra.empty": "This section has no text to read yet."
+      "ra.empty": "This section has no text to read yet.",
+      "top.exportAria": "Export book"
     },
     "es": {
       "tips.uiLang": "El idioma de los menús y botones del estudio. Tu libro conserva su propio idioma.",
@@ -131,7 +132,8 @@
       "ra.paused": "En pausa — {section}",
       "ra.noVoices": "No hay ninguna voz para {lang} instalada en este dispositivo, así que aún no hay nada con qué leer. Las voces viven en tu dispositivo, no en Beuk: añade una en los ajustes del sistema y aparecerá aquí.",
       "ra.noSpeech": "Este navegador no ofrece síntesis de voz, así que Leer en voz alta no puede funcionar aquí.",
-      "ra.empty": "Esta sección aún no tiene texto para leer."
+      "ra.empty": "Esta sección aún no tiene texto para leer.",
+      "top.exportAria": "Exportar libro"
     },
     "fr": {
       "tips.uiLang": "La langue des menus et des boutons du studio. Votre livre garde sa propre langue.",
@@ -197,7 +199,8 @@
       "ra.paused": "En pause — {section}",
       "ra.noVoices": "Aucune voix pour {lang} n’est installée sur cet appareil : il n’y a donc encore rien pour lire. Les voix vivent sur votre appareil, pas dans Beuk — ajoutez-en une dans les réglages du système et elle apparaîtra ici.",
       "ra.noSpeech": "Ce navigateur ne propose pas de synthèse vocale : la lecture à voix haute ne peut pas fonctionner ici.",
-      "ra.empty": "Cette section n’a pas encore de texte à lire."
+      "ra.empty": "Cette section n’a pas encore de texte à lire.",
+      "top.exportAria": "Exporter le livre"
     },
     "de": {
       "tips.uiLang": "Die Sprache der Menüs und Schaltflächen im Studio. Ihr Buch behält seine eigene Sprache.",
@@ -263,7 +266,8 @@
       "ra.paused": "Pausiert — {section}",
       "ra.noVoices": "Auf diesem Gerät ist keine Stimme für {lang} installiert — noch gibt es nichts, womit vorgelesen werden könnte. Stimmen leben auf Ihrem Gerät, nicht in Beuk: Fügen Sie in den Systemeinstellungen eine hinzu, und sie erscheint hier.",
       "ra.noSpeech": "Dieser Browser bietet keine Sprachsynthese, daher kann „Vorlesen“ hier nicht laufen.",
-      "ra.empty": "Dieser Abschnitt hat noch keinen Text zum Vorlesen."
+      "ra.empty": "Dieser Abschnitt hat noch keinen Text zum Vorlesen.",
+      "top.exportAria": "Buch exportieren"
     },
     "it": {
       "tips.uiLang": "La lingua dei menu e dei pulsanti dello studio. Il tuo libro mantiene la sua lingua.",
@@ -329,7 +333,8 @@
       "ra.paused": "In pausa — {section}",
       "ra.noVoices": "Su questo dispositivo non è installata nessuna voce per {lang}, quindi non c’è ancora nulla con cui leggere. Le voci vivono sul tuo dispositivo, non in Beuk: aggiungine una nelle impostazioni di sistema e apparirà qui.",
       "ra.noSpeech": "Questo browser non offre la sintesi vocale, quindi Leggi ad alta voce non può funzionare qui.",
-      "ra.empty": "Questa sezione non ha ancora testo da leggere."
+      "ra.empty": "Questa sezione non ha ancora testo da leggere.",
+      "top.exportAria": "Esporta libro"
     },
     "pt": {
       "tips.uiLang": "O idioma dos menus e botões do estúdio. O seu livro mantém o próprio idioma.",
@@ -395,7 +400,8 @@
       "ra.paused": "Em pausa — {section}",
       "ra.noVoices": "Não está instalada nenhuma voz para {lang} neste dispositivo, por isso ainda não há nada com que ler. As vozes vivem no seu dispositivo, não no Beuk — adicione uma nas definições do sistema e ela aparecerá aqui.",
       "ra.noSpeech": "Este navegador não oferece síntese de voz, por isso Ler em voz alta não pode funcionar aqui.",
-      "ra.empty": "Esta secção ainda não tem texto para ler."
+      "ra.empty": "Esta secção ainda não tem texto para ler.",
+      "top.exportAria": "Exportar livro"
     },
     "nl": {
       "tips.uiLang": "De taal van de menu’s en knoppen van de studio. Je boek houdt zijn eigen taal.",
@@ -461,7 +467,8 @@
       "ra.paused": "Gepauzeerd — {section}",
       "ra.noVoices": "Er is op dit apparaat geen stem voor {lang} geïnstalleerd, dus er is nog niets om mee voor te lezen. Stemmen wonen op uw apparaat, niet in Beuk — voeg er een toe in uw systeeminstellingen en ze verschijnt hier.",
       "ra.noSpeech": "Deze browser biedt geen spraaksynthese, dus Voorlezen kan hier niet draaien.",
-      "ra.empty": "Deze sectie heeft nog geen tekst om voor te lezen."
+      "ra.empty": "Deze sectie heeft nog geen tekst om voor te lezen.",
+      "top.exportAria": "Boek exporteren"
     },
     "pl": {
       "tips.uiLang": "Język menu i przycisków studia. Twoja książka zachowuje własny język.",
@@ -527,7 +534,8 @@
       "ra.paused": "Wstrzymano — {section}",
       "ra.noVoices": "Na tym urządzeniu nie ma zainstalowanego głosu dla języka {lang}, więc nie ma jeszcze czym czytać. Głosy mieszkają na Twoim urządzeniu, nie w Beuk — dodaj jeden w ustawieniach systemu, a pojawi się tutaj.",
       "ra.noSpeech": "Ta przeglądarka nie oferuje syntezy mowy, więc Czytaj na głos nie może tu działać.",
-      "ra.empty": "Ta sekcja nie ma jeszcze tekstu do przeczytania."
+      "ra.empty": "Ta sekcja nie ma jeszcze tekstu do przeczytania.",
+      "top.exportAria": "Eksportuj książkę"
     },
     "ru": {
       "tips.uiLang": "Язык меню и кнопок студии. У книги остаётся свой язык.",
@@ -593,7 +601,8 @@
       "ra.paused": "Пауза — {section}",
       "ra.noVoices": "На этом устройстве не установлен голос для языка {lang}, поэтому читать пока нечем. Голоса живут на вашем устройстве, а не в Beuk, — добавьте один в системных настройках, и он появится здесь.",
       "ra.noSpeech": "Этот браузер не предлагает синтез речи, поэтому «Читать вслух» здесь работать не может.",
-      "ra.empty": "В этом разделе пока нет текста для чтения."
+      "ra.empty": "В этом разделе пока нет текста для чтения.",
+      "top.exportAria": "Экспортировать книгу"
     },
     "tr": {
       "tips.uiLang": "Stüdyonun menü ve düğmelerinin dili. Kitabınız kendi dilini korur.",
@@ -659,7 +668,8 @@
       "ra.paused": "Duraklatıldı — {section}",
       "ra.noVoices": "Bu cihazda {lang} için kurulu bir ses yok; bu yüzden henüz okuyacak bir şey yok. Sesler Beuk'ta değil, cihazınızda yaşar — sistem ayarlarından bir tane ekleyin, burada görünsün.",
       "ra.noSpeech": "Bu tarayıcı konuşma sentezi sunmuyor, bu yüzden Sesli Oku burada çalışamaz.",
-      "ra.empty": "Bu bölümde henüz okunacak metin yok."
+      "ra.empty": "Bu bölümde henüz okunacak metin yok.",
+      "top.exportAria": "Kitabı dışa aktar"
     },
     "ar": {
       "tips.uiLang": "لغة قوائم الاستوديو وأزراره. يحتفظ كتابك بلغته الخاصة.",
@@ -725,7 +735,8 @@
       "ra.paused": "متوقف مؤقتًا — {section}",
       "ra.noVoices": "لا يوجد صوت للغة {lang} مثبّت على هذا الجهاز، فلا يوجد بعد ما يُقرأ به. الأصوات تعيش على جهازك لا في Beuk — أضف واحدًا من إعدادات النظام وسيظهر هنا.",
       "ra.noSpeech": "هذا المتصفح لا يقدّم تركيب الكلام، لذا لا يمكن للقراءة بصوت عالٍ أن تعمل هنا.",
-      "ra.empty": "لا يوجد نص في هذا القسم لقراءته بعد."
+      "ra.empty": "لا يوجد نص في هذا القسم لقراءته بعد.",
+      "top.exportAria": "تصدير الكتاب"
     },
     "hi": {
       "tips.uiLang": "स्टूडियो के मेन्यू और बटनों की भाषा। आपकी किताब की अपनी भाषा बनी रहती है।",
@@ -791,7 +802,8 @@
       "ra.paused": "रुका हुआ — {section}",
       "ra.noVoices": "इस डिवाइस पर {lang} की कोई आवाज़ इंस्टॉल नहीं है, इसलिए अभी पढ़ने के लिए कोई आवाज़ नहीं है। आवाज़ें आपके डिवाइस में होती हैं, Beuk में नहीं — अपनी सिस्टम सेटिंग्स में एक आवाज़ जोड़ें, वह यहाँ दिखने लगेगी।",
       "ra.noSpeech": "यह ब्राउज़र बोलकर पढ़ने (स्पीच सिंथेसिस) की सुविधा नहीं देता, इसलिए पढ़कर सुनाएँ यहाँ नहीं चल सकता।",
-      "ra.empty": "इस सेक्शन में अभी पढ़ने के लिए कोई टेक्स्ट नहीं है।"
+      "ra.empty": "इस सेक्शन में अभी पढ़ने के लिए कोई टेक्स्ट नहीं है।",
+      "top.exportAria": "पुस्तक निर्यात करें"
     },
     "mr": {
       "tips.uiLang": "स्टुडिओच्या मेनू आणि बटणांची भाषा. तुमच्या पुस्तकाची भाषा वेगळीच राहते.",
@@ -857,7 +869,8 @@
       "ra.paused": "थांबवले — {section}",
       "ra.noVoices": "या डिव्हाइसवर {lang} साठी एकही आवाज इन्स्टॉल केलेला नाही, त्यामुळे वाचण्यासाठी अजून काहीच नाही. आवाज तुमच्या डिव्हाइसवर असतात, Beuk मध्ये नाही — तुमच्या सिस्टम सेटिंग्जमध्ये एखादा आवाज जोडा, तो इथे दिसेल.",
       "ra.noSpeech": "हा ब्राउझर बोलण्याची (स्पीच) सुविधा देत नाही, त्यामुळे इथे मोठ्याने वाचा चालू शकत नाही.",
-      "ra.empty": "या विभागात वाचण्यासाठी अजून मजकूर नाही."
+      "ra.empty": "या विभागात वाचण्यासाठी अजून मजकूर नाही.",
+      "top.exportAria": "पुस्तक निर्यात करा"
     },
     "ja": {
       "tips.uiLang": "スタジオのメニューとボタンの言語です。本は独自の言語のままです。",
@@ -923,7 +936,8 @@
       "ra.paused": "一時停止中 — {section}",
       "ra.noVoices": "このデバイスには {lang} の音声がインストールされていないため、まだ読み上げる声がありません。音声は Beuk ではなくあなたのデバイスにあります — システム設定で追加すると、ここに表示されます。",
       "ra.noSpeech": "このブラウザは音声合成を提供していないため、読み上げはここでは使えません。",
-      "ra.empty": "このセクションにはまだ読み上げるテキストがありません。"
+      "ra.empty": "このセクションにはまだ読み上げるテキストがありません。",
+      "top.exportAria": "本を書き出す"
     },
     "zh-Hans": {
       "tips.uiLang": "工作室菜单和按钮的语言。你的书保留自己的语言。",
@@ -989,7 +1003,8 @@
       "ra.paused": "已暂停 — {section}",
       "ra.noVoices": "此设备上没有安装 {lang} 的语音，因此目前还没有可用的朗读声音。语音存放在您的设备上，而不是 Beuk 中 — 在系统设置中添加一个，它就会出现在这里。",
       "ra.noSpeech": "此浏览器不提供语音合成，因此朗读功能无法在此运行。",
-      "ra.empty": "本节还没有可朗读的文本。"
+      "ra.empty": "本节还没有可朗读的文本。",
+      "top.exportAria": "导出书籍"
     }
   },
   "html": {

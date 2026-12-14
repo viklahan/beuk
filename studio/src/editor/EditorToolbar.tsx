@@ -575,7 +575,7 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
               <div id="raLangSug" hidden />
             </div>
           </div>
-          <button type="button" className="tool-btn" id="btnZen" data-tip="tips.zen" aria-label="Zen mode — hide everything but the page" onClick={() => envRun((c) => c.api.setZenMode(true))}>
+          <button type="button" className="tool-btn" id="btnZen" data-tip="tips.zen" aria-label={t('tips.zen')} onClick={() => envRun((c) => c.api.setZenMode(true))}>
             <Icon name="Leaf" />
             <span>{t('top.zen')}</span>
           </button>
@@ -714,7 +714,7 @@ function FootnoteDialog({ n, onCancel, onDone }: { n: number; onCancel: () => vo
       </h2>
       <div className="form-grid" style={{ marginTop: 16 }}>
         <div className="full">
-          <textarea className="txt-input" id="fnText" rows={3} placeholder={t('fn.placeholder')} aria-label="Footnote text" style={{ width: '100%', resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.5 }} ref={text} onKeyDown={onKey} />
+          <textarea className="txt-input" id="fnText" rows={3} placeholder={t('fn.placeholder')} aria-label={t('fn.placeholder')} style={{ width: '100%', resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.5 }} ref={text} onKeyDown={onKey} />
         </div>
       </div>
       <div className="modal-actions">
