@@ -315,6 +315,27 @@ export async function listAgoraComments(
   return out;
 }
 
+const ACCOUNT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** M-7 (V's ruling, 2026-12-14): the authors of these comments and their replies whose Beuk account no longer exists,
+ *  sorted. The studio shows their name with "deactivated"; the stored authorId and authorName are never rewritten. A
+ *  member removed from a circle, or who left it, still has an account and is not one of them. An author id that is not
+ *  an account id (an older build's note) is never looked up and never counted. */
+export async function deactivatedCommentAuthors(db: Db, comments: readonly AgoraComment[]): Promise<string[]> {
+  const ids = new Set<string>();
+  for (const c of comments) {
+    if (typeof c.authorId === 'string' && ACCOUNT_ID.test(c.authorId)) ids.add(c.authorId.toLowerCase());
+    for (const r of Array.isArray(c.replies) ? c.replies : []) {
+      const a = (r as { authorId?: unknown }).authorId;
+      if (typeof a === 'string' && ACCOUNT_ID.test(a)) ids.add(a.toLowerCase());
+    }
+  }
+  if (ids.size === 0) return [];
+  const found = await db.query<{ id: string }>('select id::text as id from users where id = any($1::uuid[])', [[...ids]]);
+  const live = new Set(found.rows.map((r) => r.id.toLowerCase()));
+  return [...ids].filter((id) => !live.has(id)).sort();
+}
+
 /** Create a server-validated, server-attributed margin comment on a section. */
 export async function createAgoraComment(
   ctx: AgoraCommentCtx,

@@ -15,6 +15,8 @@ comment, but no longer rewrite one that shows someone else's name. Comments are 
 to 500 comments and a comment up to 100 replies, and a comment that would not fit in the book's saved copy is refused
 with a message saying so. Before, it showed in the circle but was never saved, and after that no change to the book's
 chapter list could be saved either.
+And when a member deletes their Beuk account, their comments and replies stay in the book under their name, shown
+with "deactivated" next to it; a member who was only removed from the circle, or left it, is shown as before.
 
 ## 2026-12-14 — Story Insights no longer shows an old page count as current
 

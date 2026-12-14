@@ -384,3 +384,34 @@ test('I-5: after the session expires, the old socket cannot open another chapter
     await c.done();
   }
 });
+
+/* M-7 (V's ruling, 2026-12-14): when a member deletes their Beuk account, their comments stay in the book under their
+   name, shown with "deactivated". The server says which authors no longer have an account; the stored names stay. A
+   member removed from the circle still has an account and is not deactivated. */
+test('M-7: the comments list names the authors whose account is gone; a removed member is not one of them', async () => {
+  const c = await scene();
+  try {
+    const listing = async () => (await c.e.api('GET', `/api/agora/books/${c.bookId}/comments`, c.owner.cookie)).body;
+    // the co-author replies to the reviewer's comment, then the reviewer's account is deleted
+    const rep = await c.e.api('POST', `/api/agora/books/${c.bookId}/comments/${c.revComment.id}/replies`, c.co.cookie, { body: 'Agreed.' });
+    assert.equal(rep.status, 201, JSON.stringify(rep.body));
+    assert.deepEqual((await listing()).deactivatedAuthorIds, [], 'nobody is deactivated yet');
+
+    await c.e.db.query('delete from users where id = $1', [c.rev.id]);
+    const after = await listing();
+    assert.deepEqual(after.deactivatedAuthorIds, [c.rev.id]);
+    const kept = (after.comments as Rec[]).find((x) => x.id === c.revComment.id)!;
+    assert.equal(kept.body, 'REVIEWER_NOTE', 'the comment stays');
+    assert.equal(kept.authorId, c.rev.id, 'its stored author stays');
+    assert.equal(typeof kept.authorName, 'string');
+
+    // the owner removes the co-author from the circle: their account is still there, so they are not deactivated
+    const members = (await c.e.api('GET', `/api/agora/books/${c.bookId}/members`, c.owner.cookie)).body;
+    assert.ok(members, 'members listed');
+    const rm = await c.e.api('DELETE', `/api/agora/books/${c.bookId}/members/${c.co.id}`, c.owner.cookie);
+    assert.ok(rm.status === 200 || rm.status === 204, JSON.stringify(rm.body));
+    assert.deepEqual((await listing()).deactivatedAuthorIds, [c.rev.id], 'the removed co-author is not deactivated');
+  } finally {
+    await c.done();
+  }
+});

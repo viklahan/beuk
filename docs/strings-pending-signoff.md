@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1); 14 UNSIGNED drafts by Claude; header range 40 to 70).
+Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
 Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
 Last updated 2026-12-12 (section 66 added: My signatures, 80 keys, Gemini’s English (3 keys changed or new in the port) and 14 UNSIGNED drafts by Claude, the drop having carried none; numbered 66 because main’s 62 is dictation, 63 the frontispiece (#127), 64 Suggest mode (#237) and 65 the tour (#258); 66 joins the sections not approved).
@@ -32710,7 +32710,7 @@ Status: **UNSIGNED** for all 14 non-English language packs (`es`, `fr`, `de`, `i
 - **ja** 日本語 *(UNSIGNED)*: `停止`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `停止`
 
-## 70. Agora hardening after round 5: comments only through the circle's server, and bounded (4 keys, new — all 14 non-English packs UNSIGNED)
+## 70. Agora hardening after round 5: comments only through the circle's server, and bounded; a deleted member's name marked deactivated (5 keys, new — all 14 non-English packs UNSIGNED)
 
 Status: **UNSIGNED** for all 14 non-English language packs (`es`, `fr`, `de`, `it`, `pt`, `nl`, `pl`, `ru`, `tr`, `ar`, `hi`, `mr`, `ja`, `zh-Hans`). English is the source wording; the drafts are Claude's, each word for the circle taken from the pack's own Agora strings, and await V's sign-off.
 
@@ -32785,3 +32785,21 @@ Status: **UNSIGNED** for all 14 non-English language packs (`es`, `fr`, `de`, `i
 - **mr** मराठी *(UNSIGNED)*: `या टिप्पणीवर जास्तीत जास्त उत्तरे झाली आहेत ({n}). त्याऐवजी नवी टिप्पणी सुरू करा.`
 - **ja** 日本語 *(UNSIGNED)*: `このコメントへの返信は上限（{n}件）に達しています。代わりに新しいコメントを始めてください。`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `这条评论的回复已达上限（{n} 条）。请改为新建一条评论。`
+
+### `agora.comment.deactivated`
+
+- **en** (source): {name} · deactivated (V's ruling 2026-12-14: the name, then "deactivated")
+- **es** Español *(UNSIGNED)*: `{name} · desactivado`
+- **fr** Français *(UNSIGNED)*: `{name} · désactivé`
+- **de** Deutsch *(UNSIGNED)*: `{name} · deaktiviert`
+- **it** Italiano *(UNSIGNED)*: `{name} · disattivato`
+- **pt** Português *(UNSIGNED)*: `{name} · desativado`
+- **nl** Nederlands *(UNSIGNED)*: `{name} · gedeactiveerd`
+- **pl** Polski *(UNSIGNED)*: `{name} · dezaktywowane`
+- **ru** Русский *(UNSIGNED)*: `{name} · деактивирован`
+- **tr** Türkçe *(UNSIGNED)*: `{name} · devre dışı`
+- **ar** العربية *(UNSIGNED)*: `{name} · معطَّل`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} · निष्क्रिय`
+- **mr** मराठी *(UNSIGNED)*: `{name} · निष्क्रिय`
+- **ja** 日本語 *(UNSIGNED)*: `{name}・無効`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name} · 已停用`

@@ -34,6 +34,7 @@ import {
   AgoraCommentError,
   createAgoraComment,
   deleteAgoraComment,
+  deactivatedCommentAuthors,
   listAgoraComments,
   replyAgoraComment,
   updateAgoraComment,
@@ -1333,7 +1334,8 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
         user,
         lang,
       });
-      res.json({ comments });
+      // M-7: which authors no longer have an account (shown with "deactivated"; the comments are unchanged)
+      res.json({ comments, deactivatedAuthorIds: await deactivatedCommentAuthors(db, comments) });
     } catch (err) {
       handleCommentError(res, err);
     }
