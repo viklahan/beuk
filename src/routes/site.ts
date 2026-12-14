@@ -72,6 +72,7 @@ export function siteRoutes(config: Config): Router {
       '/terms',
       '/features',
       '/ramp',
+      '/agora',
       '/school',
       ...getSchoolContent().courses.flatMap((course) => [`/school/${course.slug}`, ...course.lessons.map((l) => `/school/${course.slug}/${l.slug}`)]),
       '/school/weekly',
