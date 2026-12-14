@@ -22,6 +22,8 @@ import type { AccountAccess } from '../../src/access.js';
 import type { IncomingMessage } from 'node:http';
 import { getMetaValue, insertSectionsAt, readNoteField, removeSection, sectionByKey, sectionKeys, setMetaValue, writeNoteField } from '../../src/book/editor/index.js';
 import { MAX_AGORA_DOC_STATE_BYTES } from '../../src/agora/storage.js';
+import { createAgoraSnapshot, getAgoraSnapshot, restoreAgoraSnapshotInPlace } from '../../src/agora/snapshots.js';
+import { replaceBodyFragmentText } from '../../src/agora/threeWay.js';
 import { AGORA_MAX_COMMENTS_PER_SECTION, AGORA_MAX_REPLIES_PER_COMMENT } from '../../src/agora/comments.js';
 import { createTestDb, testConfig } from '../helpers.js';
 import { fixturePath } from '../book-fixtures.js';
@@ -469,6 +471,33 @@ test('M-2: a session hook that throws never turns a committed password change or
     assert.equal(change.status, 200, 'password change: ' + JSON.stringify(change.body));
     const all = await c.e.api('POST', '/api/auth/sessions/revoke-all', c.co.cookie);
     assert.equal(all.status, 200, 'revoke-all: ' + JSON.stringify(all.body));
+  } finally {
+    await c.done();
+  }
+});
+
+/* M-6 (round-5 review): a restore took its pre_restore checkpoint, then awaited (the book assembled again, each chapter's
+   connection opened) before overwriting; a co-author's edit landing there was in neither the checkpoint nor the
+   result. Here the edit lands while the restore opens its connections. */
+test('M-6: an edit that lands while a restore opens its connections is kept in the pre_restore checkpoint', async () => {
+  const c = await scene();
+  try {
+    const hub = c.e.hub as AgoraHub;
+    const target = await createAgoraSnapshot(c.e.db, c.bookId, c.owner.id, 'manual', 'target', hub.getLiveDocsForBook(c.bookId));
+    let injected = false;
+    const openWithEditInWindow: typeof hub.openDirectConnection = async (docName, ctx) => {
+      if (!injected) {
+        injected = true;
+        const co = await hub.openDirectConnection(sectionDocName(c.bookId, c.k1), { source: 'test:co-author' });
+        await co.transact((d) => replaceBodyFragmentText(d, 'WRITTEN_IN_THE_WINDOW'));
+        await co.disconnect();
+      }
+      return hub.openDirectConnection(docName, ctx);
+    };
+    const result = await restoreAgoraSnapshotInPlace(c.e.db, c.bookId, target.id, c.owner.id, openWithEditInWindow, hub.getLiveDocsForBook);
+    assert.ok(injected, 'the edit was made during the restore');
+    const pre = await getAgoraSnapshot(c.e.db, c.bookId, result.preRestoreSnapshot.id);
+    assert.ok(JSON.stringify(pre!.doc).includes('WRITTEN_IN_THE_WINDOW'), 'the co-author\'s words are in the pre_restore checkpoint');
   } finally {
     await c.done();
   }
