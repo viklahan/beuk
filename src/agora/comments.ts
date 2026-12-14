@@ -467,8 +467,10 @@ export async function updateAgoraComment(
       const isOwner = role === 'owner';
       const isCoAuthor = role === 'co_author';
 
-      if (wantsEdit && !isAuthor && !isOwner) {
-        throw new AgoraCommentError(403, 'forbidden', 'Only the comment author or book owner can edit this comment.');
+      // I-2 (round-5 review): the words are the author's. The owner may resolve or delete any comment, never rewrite
+      // another member's, which would still show that member as its author.
+      if (wantsEdit && !isAuthor) {
+        throw new AgoraCommentError(403, 'forbidden', 'Only the comment author can edit this comment.');
       }
       if (wantsResolve && !isOwner && !isCoAuthor && !isAuthor) {
         throw new AgoraCommentError(403, 'forbidden', 'You cannot resolve another member’s comment.');

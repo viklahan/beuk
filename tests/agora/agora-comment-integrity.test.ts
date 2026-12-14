@@ -15,7 +15,7 @@ import * as Y from 'yjs';
 import { buildApp } from '../../src/app.js';
 import { createSession, SESSION_COOKIE } from '../../src/auth.js';
 import { attachAgoraWebSocket, DEFAULT_AGORA_CONFIG, spineDocName } from '../../src/agora/index.js';
-import { readNoteField, removeSection, sectionByKey, sectionKeys, setMetaValue, writeNoteField } from '../../src/book/editor/index.js';
+import { insertSectionsAt, readNoteField, removeSection, sectionByKey, sectionKeys, setMetaValue, writeNoteField } from '../../src/book/editor/index.js';
 import { createTestDb, testConfig } from '../helpers.js';
 import { fixturePath } from '../book-fixtures.js';
 
@@ -205,8 +205,13 @@ test('C-1: what an honest client does to comments over the socket is still store
     // a split re-anchors: only the anchor changes
     const reanchored = await c.send(spineUpdate(c.spine, (d) => setNotes(d, c.k1, notesOf(d, c.k1).map((x) => (x.id === c.revComment.id ? { ...x, anchor: { quote: 'prose', before: '', after: '', offset: 10 } } : x)))));
     assert.equal(reanchored.type, 'stored', 'a re-anchored comment');
-    // a duplicate copies a chapter's comments under new ids
-    const copied = await c.send(spineUpdate(c.spine, (d) => setNotes(d, c.k2, [...notesOf(d, c.k2), ...notesOf(d, c.k1).map((x) => ({ ...x, id: 'cmt-' + randomUUID() }))])));
+    // a duplicate is a new chapter whose comments are copies with ids of their own (chop.ts, freshNoteIds)
+    const copied = await c.send(spineUpdate(c.spine, (d) => {
+      insertSectionsAt(d, 2, [{
+        id: 'ch-copy', kind: 'body', type: 'chapter', title: 'Chapter 1 (copy)', subtitle: '', number: '3', dropCap: false, smallCaps: false,
+        included: true, plateId: null, plateAlt: '', comments: notesOf(d, c.k1).map((x) => ({ ...x, id: 'cmt-' + randomUUID() })),
+      }]);
+    }));
     assert.equal(copied.type, 'stored', "a duplicated chapter's copied comments");
     // a merge moves a comment to the other chapter, unchanged (its anchor re-pointed)
     const moved = await c.send(spineUpdate(c.spine, (d) => {
@@ -219,6 +224,61 @@ test('C-1: what an honest client does to comments over the socket is still store
     // deleting a chapter takes its comments with it
     const gone = await c.send(spineUpdate(c.spine, (d) => removeSection(d, c.k2)));
     assert.equal(gone.type, 'stored', 'a chapter deleted with its comments');
+  } finally {
+    await c.done();
+  }
+});
+
+test('I-2: only the author rewrites a comment; the owner may resolve another member\'s comment but not change its words', async () => {
+  const c = await scene();
+  try {
+    const path = `/api/agora/books/${c.bookId}/comments/${c.revComment.id}`;
+    const edit = await c.e.api('PATCH', path, c.owner.cookie, { body: 'This chapter is terrible.' });
+    assert.equal(edit.status, 403, 'the owner editing a reviewer\'s words is refused: ' + JSON.stringify(edit.body));
+    const resolve = await c.e.api('PATCH', path, c.owner.cookie, { resolved: true });
+    assert.equal(resolve.status, 200, 'the owner may resolve it: ' + JSON.stringify(resolve.body));
+    const own = await c.e.api('PATCH', path, c.rev.cookie, { body: 'REVIEWER_NOTE, revised' });
+    assert.equal(own.status, 200, 'the author edits their own: ' + JSON.stringify(own.body));
+    const now = (await c.listed()).find((x) => x.id === c.revComment.id)!;
+    assert.equal(now.body, 'REVIEWER_NOTE, revised');
+    assert.equal(now.resolved, true);
+  } finally {
+    await c.done();
+  }
+});
+
+test('C-1: a second copy of a comment under its own id is refused, wherever it sits (the check reads every copy)', async () => {
+  const c = await scene();
+  try {
+    // the reviewer's comment moves to chapter 2, unchanged: allowed
+    const moved = await c.send(spineUpdate(c.spine, (d) => {
+      const it = notesOf(d, c.k1).find((x) => x.id === c.revComment.id)!;
+      setNotes(d, c.k1, notesOf(d, c.k1).filter((x) => x.id !== c.revComment.id));
+      setNotes(d, c.k2, [...notesOf(d, c.k2), it]);
+    }));
+    assert.equal(moved.type, 'stored');
+    // a rewritten copy under the same id in chapter 1, which is read first: refused
+    const r = await c.send(spineUpdate(c.spine, (d) => {
+      const it = notesOf(d, c.k2).find((x) => x.id === c.revComment.id)!;
+      setNotes(d, c.k1, [...notesOf(d, c.k1), { ...it, body: 'FORGED_IN_THEIR_NAME' }]);
+    }));
+    assert.equal(r.type, 'error', 'the shadow copy is refused');
+    assert.equal(r.code, 'write_refused');
+    assert.ok(!(await c.listed()).some((x) => x.body === 'FORGED_IN_THEIR_NAME'));
+  } finally {
+    await c.done();
+  }
+});
+
+test('C-1: a copy of a comment under a new id is allowed only into a new chapter (a duplicate), not into one already there', async () => {
+  const c = await scene();
+  try {
+    const r = await c.send(spineUpdate(c.spine, (d) => {
+      const it = notesOf(d, c.k1).find((x) => x.id === c.revComment.id)!;
+      setNotes(d, c.k2, [...notesOf(d, c.k2), { ...it, id: 'cmt-' + randomUUID() }]);
+    }));
+    assert.equal(r.type, 'error', 'a copy into an existing chapter is refused');
+    assert.equal(r.code, 'write_refused');
   } finally {
     await c.done();
   }

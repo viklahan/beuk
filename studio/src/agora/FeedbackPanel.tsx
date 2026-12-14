@@ -568,7 +568,9 @@ export function FeedbackPanel({ currentUserId }: FeedbackPanelProps) {
             const c = entry.comment;
             const isAuthor = Boolean(currentUserId && c.authorId === currentUserId);
             const canResolve = allowComment && (isOwner || isCoAuthor || isAuthor);
-            const canEditOrDelete = allowComment && (isOwner || isAuthor);
+            // I-2: the words are the author's; the owner may delete any comment, not rewrite it (server: comments.ts)
+            const canEdit = allowComment && isAuthor;
+            const canDelete = allowComment && (isOwner || isAuthor);
             const rel = formatRelativeTime(c.createdAt);
 
             return (
@@ -735,28 +737,28 @@ export function FeedbackPanel({ currentUserId }: FeedbackPanelProps) {
                       {c.resolved ? t('agora.feedbackReopen') : t('agora.feedbackResolve')}
                     </button>
                   )}
-                  {canEditOrDelete && (
-                    <>
-                      <button
-                        type="button"
-                        className="agora-fb-link"
-                        disabled={busy}
-                        onClick={() => {
-                          setEditingId(c.id);
-                          setEditBody(c.body);
-                        }}
-                      >
-                        {t('agora.feedbackEdit')}
-                      </button>
-                      <button
-                        type="button"
-                        className="agora-fb-link is-danger"
-                        disabled={busy}
-                        onClick={() => void handleDelete(entry)}
-                      >
-                        {t('agora.feedbackDelete')}
-                      </button>
-                    </>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      className="agora-fb-link"
+                      disabled={busy}
+                      onClick={() => {
+                        setEditingId(c.id);
+                        setEditBody(c.body);
+                      }}
+                    >
+                      {t('agora.feedbackEdit')}
+                    </button>
+                  )}
+                  {canDelete && (
+                    <button
+                      type="button"
+                      className="agora-fb-link is-danger"
+                      disabled={busy}
+                      onClick={() => void handleDelete(entry)}
+                    >
+                      {t('agora.feedbackDelete')}
+                    </button>
                   )}
                 </div>
               </article>

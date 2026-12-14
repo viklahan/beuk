@@ -21,8 +21,10 @@ type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 
 export type CommentSet = {
-  /** comment id -> its section key and its signature (every field but id and anchor) */
-  byId: Map<string, { section: string; sig: string }>;
+  /** comment id -> every copy of it in the book: its section key and its signature (every field but id and anchor).
+   *  Every copy is kept, not the last one read: a second copy under the same id in a section read earlier would
+   *  otherwise hide behind the genuine one while findCommentInSpine (comments.ts) serves it. */
+  byId: Map<string, Array<{ section: string; sig: string }>>;
   /** the signatures present, for "an exact copy of one already in the book" */
   sigs: Set<string>;
   /** the section keys present */
@@ -36,7 +38,7 @@ function signature(comment: Rec): string {
 
 /** The book's comments, read from a spine. */
 export function commentSet(spine: Y.Doc): CommentSet {
-  const byId = new Map<string, { section: string; sig: string }>();
+  const byId = new Map<string, Array<{ section: string; sig: string }>>();
   const sigs = new Set<string>();
   const sections = new Set(sectionKeys(spine));
   for (const key of sections) {
@@ -47,7 +49,9 @@ export function commentSet(spine: Y.Doc): CommentSet {
     for (const c of list) {
       if (!isRec(c) || typeof c.id !== 'string') continue;
       const sig = signature(c);
-      byId.set(c.id, { section: key, sig });
+      const copies = byId.get(c.id);
+      if (copies) copies.push({ section: key, sig });
+      else byId.set(c.id, [{ section: key, sig }]);
       sigs.add(sig);
     }
   }
@@ -60,13 +64,23 @@ export function commentChangeRefused(before: CommentSet, after: CommentSet): str
   for (const [id, now] of after.byId) {
     const was = before.byId.get(id);
     if (was) {
-      if (was.sig !== now.sig) return `changes comment ${id}`;
-    } else if (!before.sigs.has(now.sig)) {
-      return `adds comment ${id}`;
+      // a comment keeps its words, its author and its state; only its anchor and its section may change. No new copy
+      // of it may appear (one already in the book before, from an older build, is left as it was).
+      if (now.length > was.length) return `adds a second copy of comment ${id}`;
+      if (now.some((n) => !was.some((w) => w.sig === n.sig))) return `changes comment ${id}`;
+    } else {
+      // a new id is only a duplicated chapter's copy: an exact copy of a comment already in the book, in a section
+      // that is new
+      if (now.length > 1) return `adds comment ${id} twice`;
+      const n = now[0]!;
+      if (!before.sigs.has(n.sig) || before.sections.has(n.section)) return `adds comment ${id}`;
     }
   }
   for (const [id, was] of before.byId) {
-    if (!after.byId.has(id) && after.sections.has(was.section)) return `removes comment ${id}`;
+    const now = after.byId.get(id) ?? [];
+    // a comment leaves only with its section
+    const left = was.length - now.length;
+    if (left > 0 && was.filter((w) => after.sections.has(w.section)).length > now.length) return `removes comment ${id}`;
   }
   return null;
 }
