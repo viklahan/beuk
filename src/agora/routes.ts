@@ -1306,14 +1306,16 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
   // -------------------------------------------------------------------------
   // Server-validated Margin Comments & Replies (Ask 7.1 — ALL roles)
   // -------------------------------------------------------------------------
-  const handleCommentError = (res: Response, err: unknown): void => {
+  const handleCommentError = (res: Response, err: unknown, lang: string): void => {
     if (err instanceof AgoraCommentError) {
-      res.status(err.status).json({ code: err.code, error: err.message });
+      // M-5: an error from a string answers in the writer's language
+      const error = err.i18n ? agoraT(err.i18n.key, err.i18n.params, lang) : err.message;
+      res.status(err.status).json({ code: err.code, error });
       return;
     }
     // I-1: the store's own cap, should a comment write pass the room check and still not fit: a 413, not a 500
     if (err instanceof AgoraDocTooLargeError) {
-      res.status(413).json({ code: 'doc_too_large', error: agoraT('agora.error.commentNoRoom') });
+      res.status(413).json({ code: 'doc_too_large', error: agoraT('agora.error.commentNoRoom', undefined, lang) });
       return;
     }
     throw err;
@@ -1337,7 +1339,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
       // M-7: which authors no longer have an account (shown with "deactivated"; the comments are unchanged)
       res.json({ comments, deactivatedAuthorIds: await deactivatedCommentAuthors(db, comments) });
     } catch (err) {
-      handleCommentError(res, err);
+      handleCommentError(res, err, lang);
     }
   });
 
@@ -1361,7 +1363,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
       );
       res.status(201).json(result);
     } catch (err) {
-      handleCommentError(res, err);
+      handleCommentError(res, err, lang);
     }
   });
 
@@ -1383,7 +1385,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
       );
       res.status(201).json(result);
     } catch (err) {
-      handleCommentError(res, err);
+      handleCommentError(res, err, lang);
     }
   });
 
@@ -1407,7 +1409,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
       );
       res.json(result);
     } catch (err) {
-      handleCommentError(res, err);
+      handleCommentError(res, err, lang);
     }
   });
 
@@ -1430,7 +1432,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
       );
       res.json(result);
     } catch (err) {
-      handleCommentError(res, err);
+      handleCommentError(res, err, lang);
     }
   });
 

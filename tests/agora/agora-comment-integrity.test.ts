@@ -24,6 +24,7 @@ import { getMetaValue, insertSectionsAt, readNoteField, removeSection, sectionBy
 import { MAX_AGORA_DOC_STATE_BYTES } from '../../src/agora/storage.js';
 import { createAgoraSnapshot, getAgoraSnapshot, restoreAgoraSnapshotInPlace } from '../../src/agora/snapshots.js';
 import { replaceBodyFragmentText } from '../../src/agora/threeWay.js';
+import { agoraT } from '../../src/agora/strings.js';
 import { AGORA_MAX_COMMENTS_PER_SECTION, AGORA_MAX_REPLIES_PER_COMMENT } from '../../src/agora/comments.js';
 import { createTestDb, testConfig } from '../helpers.js';
 import { fixturePath } from '../book-fixtures.js';
@@ -498,6 +499,28 @@ test('M-6: an edit that lands while a restore opens its connections is kept in t
     assert.ok(injected, 'the edit was made during the restore');
     const pre = await getAgoraSnapshot(c.e.db, c.bookId, result.preRestoreSnapshot.id);
     assert.ok(JSON.stringify(pre!.doc).includes('WRITTEN_IN_THE_WINDOW'), 'the co-author\'s words are in the pre_restore checkpoint');
+  } finally {
+    await c.done();
+  }
+});
+
+/* M-5 (round-5 review): the comment routes' errors were English literals, unlike the rest of src/agora after round 4.
+   They are strings in agora.json now, answered in the writer's language. */
+test('M-5: comment errors answer in the writer\'s language', async () => {
+  const c = await scene();
+  try {
+    const fr = { 'accept-language': 'fr' };
+    const empty = await c.e.api('POST', `/api/agora/books/${c.bookId}/comments`, c.co.cookie, { sectionKey: c.k1, body: '   ' }, fr);
+    assert.equal(empty.status, 400);
+    assert.equal(empty.body.code, 'empty_body');
+    assert.equal(empty.body.error, agoraT('agora.error.commentBodyEmpty', undefined, 'fr'));
+    assert.notEqual(empty.body.error, agoraT('agora.error.commentBodyEmpty', undefined, 'en'), 'a French text, not the English one');
+    const edit = await c.e.api('PATCH', `/api/agora/books/${c.bookId}/comments/${String(c.revComment.id)}`, c.co.cookie, { body: 'NOT_MINE' }, fr);
+    assert.equal(edit.status, 403);
+    assert.equal(edit.body.error, agoraT('agora.error.commentEditAuthorOnly', undefined, 'fr'));
+    const gone = await c.e.api('DELETE', `/api/agora/books/${c.bookId}/comments/${randomUUID()}`, c.owner.cookie, undefined, fr);
+    assert.equal(gone.status, 404);
+    assert.equal(gone.body.error, agoraT('agora.error.commentNotFound', undefined, 'fr'));
   } finally {
     await c.done();
   }

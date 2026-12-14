@@ -33,7 +33,7 @@ import {
 } from './access.js';
 import type { AgoraHub, SessionIdentity } from './hub.js';
 import { MAX_AGORA_DOC_STATE_BYTES, mirrorAgoraToManuscript } from './storage.js';
-import { agoraT } from './strings.js';
+import { agoraT, type AgoraStringKey } from './strings.js';
 import {
   AGORA_COMMENT_MAX_BODY_CHARS,
   AGORA_COMMENT_MAX_MENTIONS,
@@ -68,12 +68,20 @@ const SPINE_ROOM_MARGIN_BYTES = 65_536;
 export class AgoraCommentError extends Error {
   readonly status: number;
   readonly code: string;
-  constructor(status: number, code: string, message: string) {
+  /** M-5 (round-5 review): the string the message came from, so the route answers in the writer's language. */
+  readonly i18n?: { key: AgoraStringKey; params?: Readonly<Record<string, string | number>> };
+  constructor(status: number, code: string, message: string, i18n?: AgoraCommentError['i18n']) {
     super(message);
     this.name = 'AgoraCommentError';
     this.status = status;
     this.code = code;
+    this.i18n = i18n;
   }
+}
+
+/** A comment error from a string in agora.json: English here, the writer's language at the route. */
+function commentError(status: number, code: string, key: AgoraStringKey, params?: Readonly<Record<string, string | number>>): AgoraCommentError {
+  return new AgoraCommentError(status, code, agoraT(key, params), { key, params });
 }
 
 export interface AgoraCommentCtx {
@@ -108,18 +116,14 @@ function normalizeAnchor(raw: unknown): AgoraCommentAnchor {
 
 function validateBody(raw: unknown, maxChars: number): string {
   if (typeof raw !== 'string') {
-    throw new AgoraCommentError(400, 'invalid_body', 'Comment text is required.');
+    throw commentError(400, 'invalid_body', 'agora.error.commentBodyRequired');
   }
   const trimmed = raw.trim();
   if (!trimmed) {
-    throw new AgoraCommentError(400, 'empty_body', 'Comment text cannot be empty.');
+    throw commentError(400, 'empty_body', 'agora.error.commentBodyEmpty');
   }
   if (trimmed.length > maxChars) {
-    throw new AgoraCommentError(
-      400,
-      'body_too_long',
-      `Comment text exceeds the maximum length of ${maxChars} characters.`,
-    );
+    throw commentError(400, 'body_too_long', 'agora.error.commentBodyTooLong', { n: maxChars });
   }
   return trimmed;
 }
@@ -132,20 +136,16 @@ async function validateMentions(
 ): Promise<string[]> {
   if (raw === undefined || raw === null) return [];
   if (!Array.isArray(raw)) {
-    throw new AgoraCommentError(400, 'invalid_mentions', 'Mentions must be an array of member IDs.');
+    throw commentError(400, 'invalid_mentions', 'agora.error.mentionsNotArray');
   }
   if (raw.length > AGORA_COMMENT_MAX_MENTIONS) {
-    throw new AgoraCommentError(
-      400,
-      'too_many_mentions',
-      `A comment may mention at most ${AGORA_COMMENT_MAX_MENTIONS} circle members.`,
-    );
+    throw commentError(400, 'too_many_mentions', 'agora.error.tooManyMentions', { n: AGORA_COMMENT_MAX_MENTIONS });
   }
   const deduped: string[] = [];
   const seen = new Set<string>();
   for (const item of raw) {
     if (typeof item !== 'string' || !item.trim()) {
-      throw new AgoraCommentError(400, 'invalid_mentions', 'Each mention must be a valid member ID.');
+      throw commentError(400, 'invalid_mentions', 'agora.error.mentionNotId');
     }
     const id = item.trim();
     if (!seen.has(id)) {
@@ -162,11 +162,7 @@ async function validateMentions(
   const activeIds = new Set(activeRes.rows.map((r) => r.user_id));
   for (const id of deduped) {
     if (!activeIds.has(id)) {
-      throw new AgoraCommentError(
-        400,
-        'invalid_mention_member',
-        'You can only mention active members of this circle.',
-      );
+      throw commentError(400, 'invalid_mention_member', 'agora.error.mentionNotMember');
     }
   }
   return deduped;
@@ -251,11 +247,11 @@ function resolveSectionInSpine(
     key = keyOfId(spine, sectionId.trim());
   }
   if (!key) {
-    throw new AgoraCommentError(404, 'section_not_found', 'Chapter not found in this book.');
+    throw commentError(404, 'section_not_found', 'agora.error.chapterNotFound');
   }
   const map = sectionByKey(spine, key);
   if (!(map instanceof Y.Map)) {
-    throw new AgoraCommentError(404, 'section_not_found', 'Chapter not found in this book.');
+    throw commentError(404, 'section_not_found', 'agora.error.chapterNotFound');
   }
   const { secId, title } = readSectionMeta(map, key);
   return { key, secId, title, map };
@@ -289,7 +285,7 @@ function findCommentInSpine(
       return { key, secId, title, map, comments, index };
     }
   }
-  throw new AgoraCommentError(404, 'comment_not_found', 'Comment not found.');
+  throw commentError(404, 'comment_not_found', 'agora.error.commentNotFound');
 }
 
 /** List all margin comments across every section of an Agora book. */
@@ -492,7 +488,7 @@ export async function updateAgoraComment(
   const wantsEdit = input.body !== undefined || input.category !== undefined || input.mentions !== undefined;
   const wantsResolve = typeof input.resolved === 'boolean';
   if (!wantsEdit && !wantsResolve) {
-    throw new AgoraCommentError(400, 'nothing_to_update', 'Specify body, category, or resolved.');
+    throw commentError(400, 'nothing_to_update', 'agora.error.commentNothingToUpdate');
   }
 
   const nextBody = input.body !== undefined ? validateBody(input.body, AGORA_COMMENT_MAX_BODY_CHARS) : undefined;
@@ -521,10 +517,10 @@ export async function updateAgoraComment(
       // I-2 (round-5 review): the words are the author's. The owner may resolve or delete any comment, never rewrite
       // another member's, which would still show that member as its author.
       if (wantsEdit && !isAuthor) {
-        throw new AgoraCommentError(403, 'forbidden', 'Only the comment author can edit this comment.');
+        throw commentError(403, 'forbidden', 'agora.error.commentEditAuthorOnly');
       }
       if (wantsResolve && !isOwner && !isCoAuthor && !isAuthor) {
-        throw new AgoraCommentError(403, 'forbidden', 'You cannot resolve another member’s comment.');
+        throw commentError(403, 'forbidden', 'agora.error.commentResolveOthers');
       }
 
       resolvedKey = found.key;
@@ -585,7 +581,7 @@ export async function deleteAgoraComment(
       const isAuthor = Boolean(target.authorId && target.authorId === ctx.user.id);
       const isOwner = role === 'owner';
       if (!isAuthor && !isOwner) {
-        throw new AgoraCommentError(403, 'forbidden', 'Only the comment author or book owner can delete this comment.');
+        throw commentError(403, 'forbidden', 'agora.error.commentDeleteAuthorOrOwner');
       }
       resolvedKey = found.key;
       const before = readNoteField(found.map, 'comments');
