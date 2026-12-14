@@ -92,6 +92,8 @@ interface PersistedPendingEntry {
   seq: number;
   oversized?: boolean;
   docTooLarge?: boolean;
+  /** The circle answered this change with an error and did not store it (write_refused, a read-only document). */
+  refused?: boolean;
 }
 
 function pendingStorageKey(agoraBookId: string): string {
@@ -223,6 +225,7 @@ function loadPendingEntries(
         seq: item.seq,
         ...(item.oversized ? { oversized: true } : {}),
         ...(item.docTooLarge ? { docTooLarge: true } : {}),
+        ...(item.refused ? { refused: true } : {}),
       }));
   } catch {
     return [];
@@ -414,7 +417,8 @@ export class AgoraSyncController {
     const hasDocTooLarge = this.pendingEntries.some((e) => e.docTooLarge === true);
     const hasOversized =
       this.pendingEntries.some((e) => e.oversized === true) || this.resyncOversizedDocs.size > 0;
-    this.oversizedError = hasDocTooLarge ? 'doc_too_large' : hasOversized ? 'oversized' : null;
+    const hasRefused = this.pendingEntries.some((e) => e.refused === true);
+    this.oversizedError = hasDocTooLarge ? 'doc_too_large' : hasRefused ? 'write_refused' : hasOversized ? 'oversized' : null;
   }
 
   private persistPending(): void {
@@ -986,6 +990,32 @@ export class AgoraSyncController {
       return;
     }
 
+    // The circle did not store an update. src/agora/wsServer.ts answers such an update with an error that echoes its
+    // seq (write_refused, a read-only document, a closed connection); a sign-in error carries no seq and is not this.
+    // The change stays on this device, marked, and the line says it is not saved: a later save of another change
+    // never paints it green, and only an accepted resync of its chapter (the circle then holds it) clears it.
+    if (msg.type === 'error' && typeof msg.seq === 'number' && msg.code !== 'doc_too_large') {
+      const seq = msg.seq;
+      const resyncDoc = this.inFlightResyncs.get(seq);
+      this.inFlightResyncs.delete(seq);
+      const exact = this.pendingEntries.find((e) => e.seq === seq);
+      const forResync =
+        resyncDoc !== undefined ? this.pendingEntries.filter((e) => e.docName === resyncDoc && !e.oversized) : [];
+      if (exact) exact.refused = true;
+      else if (forResync.length > 0) for (const e of forResync) e.refused = true;
+      else this.pendingEntries.push({ docName: msg.documentName, seq, refused: true });
+      console.warn(`[agora] the circle did not store a change to ${msg.documentName}: ${msg.code ?? 'refused'}${msg.message ? ' (' + msg.message + ')' : ''}`);
+      this.persistPending();
+      updateAgoraSync({
+        state: this.isSocketOpen() ? 'connected' : 'offline',
+        unsyncedCount: this.unsyncedCount,
+        serverAcked: false,
+        errorMessage: msg.message ?? null,
+        oversizedError: this.oversizedError,
+      });
+      return;
+    }
+
     if (msg.type === 'error' && msg.code === 'doc_too_large') {
       if (typeof msg.seq === 'number') {
         this.inFlightResyncs.delete(msg.seq);
@@ -1043,6 +1073,7 @@ export class AgoraSyncController {
             this.pendingEntries = this.pendingEntries.filter(
               (e) =>
                 e.oversized ||
+                e.refused ||
                 (e.seq !== ackSeq && !(e.docName === matched.docName && e.seq <= ackSeq)),
             );
           } else if (msg.documentName) {
@@ -1052,7 +1083,7 @@ export class AgoraSyncController {
       } else {
         this.inFlightResyncs.clear();
         this.resyncOversizedDocs.clear();
-        this.pendingEntries = this.pendingEntries.filter((e) => e.oversized);
+        this.pendingEntries = this.pendingEntries.filter((e) => e.oversized || e.refused);
       }
       this.persistPending();
 
@@ -1350,6 +1381,13 @@ export function formatSyncLine(
       sync.unsyncedCount <= 1
         ? t('agora.docTooLargeOne')
         : t('agora.docTooLarge', { n: sync.unsyncedCount });
+    return { label, ariaLabel: `Agora: ${label}` };
+  }
+  if (sync.oversizedError === 'write_refused') {
+    const label =
+      sync.unsyncedCount <= 1
+        ? t('agora.writeRefusedOne')
+        : t('agora.writeRefused', { n: sync.unsyncedCount });
     return { label, ariaLabel: `Agora: ${label}` };
   }
   if (sync.oversizedError) {

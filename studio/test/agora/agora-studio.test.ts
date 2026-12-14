@@ -58,6 +58,8 @@ const EN: Record<string, string> = {
   'agora.status.savedAria': 'Agora: saved to the circle',
   'agora.presenceJoined': '{name} joined the circle',
   'agora.presenceLeft': '{name} left the circle',
+  'agora.writeRefusedOne': 'The circle did not accept a change, so it is not saved (1 change kept on this device)',
+  'agora.writeRefused': 'The circle did not accept a change, so it is not saved ({n} changes kept on this device)',
 };
 
 const t = (key: string, params?: Record<string, unknown>): string => {
@@ -578,6 +580,86 @@ describe('agora.transport.spineAuthTimeout', () => {
     sock.emitMessage({ type: 'status', documentName: 'book/ag-timeout-2/spine', readOnly: false, readOnlyReason: null });
     await vi.advanceTimersByTimeAsync(AGORA_SPINE_AUTH_TIMEOUT_MS + 10);
     expect(sock.readyState).toBe(1);
+    await ctrl.destroy();
+  });
+});
+
+/* The circle refuses a write (src/agora/wsServer.ts answers an update it does not store with an error that echoes the
+   update's seq: write_refused, a read-only document, a closed connection). Before, the studio dropped that answer: the
+   change stayed "waiting" forever, with no reason, and a later acknowledgement could paint the line green. */
+describe('agora.transport.writeRefused', () => {
+  const REASON = 'This change to a comment was not accepted: comments are saved through the circle.';
+  function start(id: string, mem: Map<string, string>, sock = makeFakeSocket()) {
+    const spine = makeSampleSpine();
+    mem.set('beuk.agora.hydrated.' + id, JSON.stringify(sectionKeys(spine)));
+    const ctrl = new AgoraSyncController({
+      agoraBookId: id,
+      spine,
+      selfUserId: 'u1',
+      selfName: 'Ada',
+      selfRole: 'owner',
+      readOnly: false,
+      persistLocal: false,
+      socketFactory: () => sock,
+      storage: {
+        getItem: (k: string) => mem.get(k) ?? null,
+        setItem: (k: string, v: string) => void mem.set(k, v),
+        removeItem: (k: string) => void mem.delete(k),
+      },
+    });
+    ctrl.start();
+    sock.emitOpen();
+    const key = sectionKeys(spine)[0]!;
+    const edit = (text: string) => {
+      const frag = bodyFragment(spine, key)!;
+      bodyDoc(spine, key)!.transact(() => ((frag.get(0) as Y.XmlElement).get(0) as Y.XmlText).insert(0, text));
+    };
+    const updates = () => sock.sent.map((s) => JSON.parse(s)).filter((m) => m.type === 'update');
+    return { ctrl, sock, edit, updates };
+  }
+
+  it('a refused change is kept on the device, the line says it is not saved, and a later save never paints it green', async () => {
+    const { ctrl, sock, edit, updates } = start('ag-refused-1', new Map());
+    edit('Quietly, ');
+    const first = updates()[0];
+    expect(first).toBeDefined();
+    sock.emitMessage({ type: 'error', documentName: first.documentName, code: 'write_refused', message: REASON, seq: first.seq });
+    expect(ctrl.getUnsyncedCount()).toBe(1);
+    expect(getAgoraState().sync.oversizedError).toBe('write_refused');
+    expect(formatSyncLine(getAgoraState().sync, t).label).toBe('The circle did not accept a change, so it is not saved (1 change kept on this device)');
+
+    // a later change on the same chapter is stored: the refused one is still not in the circle
+    edit('A ');
+    const second = updates()[1];
+    expect(second).toBeDefined();
+    sock.emitMessage({ type: 'stored', documentName: second.documentName, seq: second.seq });
+    expect(ctrl.getUnsyncedCount()).toBe(1);
+    expect(getAgoraState().sync.state).not.toBe('saved');
+    expect(formatSyncLine(getAgoraState().sync, t).label).toBe('The circle did not accept a change, so it is not saved (1 change kept on this device)');
+    await ctrl.destroy();
+  });
+
+  it('the refusal is remembered on the device: a reload still says the change is not saved', async () => {
+    const mem = new Map<string, string>();
+    const a = start('ag-refused-2', mem);
+    a.edit('Quietly, ');
+    const first = a.updates()[0];
+    a.sock.emitMessage({ type: 'error', documentName: first.documentName, code: 'write_refused', message: REASON, seq: first.seq });
+    await a.ctrl.destroy();
+    const b = start('ag-refused-2', mem);
+    expect(b.ctrl.getUnsyncedCount()).toBe(1);
+    expect(getAgoraState().sync.oversizedError).toBe('write_refused');
+    await b.ctrl.destroy();
+  });
+
+  it('an error that answers no update (a sign-in error carries no seq) marks nothing refused', async () => {
+    const { ctrl, sock, edit, updates } = start('ag-refused-3', new Map());
+    edit('Quietly, ');
+    const first = updates()[0];
+    sock.emitMessage({ type: 'error', documentName: first.documentName, code: 'not_member', message: 'Not a member.' });
+    expect(getAgoraState().sync.oversizedError).toBeNull();
+    sock.emitMessage({ type: 'stored', documentName: first.documentName, seq: first.seq });
+    expect(formatSyncLine(getAgoraState().sync, t).label).toBe('Saved to the circle');
     await ctrl.destroy();
   });
 });

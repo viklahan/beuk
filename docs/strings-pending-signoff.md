@@ -32998,3 +32998,43 @@ Status: **UNSIGNED** for all 14 non-English language packs (`es`, `fr`, `de`, `i
 
 - **en** (source): Specify body, category, or resolved.
 - **no draft in any of the 14 languages**: English in every pack, as round 4 did for the API errors; only a malformed request reaches it (the studio never sends one)
+
+## 71. Agora: a change the circle did not accept (2 keys, new — all 14 non-English packs UNSIGNED)
+
+The studio's sync line when the circle answers a change with an error and does not store it (write_refused, a read-only document): the change is kept on the device and the line says it is not saved. Drafts by Claude, in the same words each pack already uses for "circle" and "changes waiting".
+
+### `agora.writeRefusedOne`
+
+- **en** (source): The circle did not accept a change, so it is not saved (1 change kept on this device)
+- **es** Español *(UNSIGNED)*: `El círculo no aceptó un cambio, así que no está guardado (1 cambio conservado en este dispositivo)`
+- **fr** Français *(UNSIGNED)*: `Le cercle n’a pas accepté une modification : elle n’est pas enregistrée (1 modification conservée sur cet appareil)`
+- **de** Deutsch *(UNSIGNED)*: `Der Kreis hat eine Änderung nicht angenommen, sie ist nicht gespeichert (1 Änderung auf diesem Gerät behalten)`
+- **it** Italiano *(UNSIGNED)*: `Il cerchio non ha accettato una modifica, quindi non è salvata (1 modifica conservata su questo dispositivo)`
+- **pt** Português *(UNSIGNED)*: `O círculo não aceitou uma alteração, por isso não está guardada (1 alteração mantida neste dispositivo)`
+- **nl** Nederlands *(UNSIGNED)*: `De kring heeft een wijziging niet aangenomen, dus die is niet opgeslagen (1 wijziging bewaard op dit apparaat)`
+- **pl** Polski *(UNSIGNED)*: `Krąg nie przyjął zmiany, więc nie jest zapisana (1 zmiana zachowana na tym urządzeniu)`
+- **ru** Русский *(UNSIGNED)*: `Круг не принял изменение, поэтому оно не сохранено (1 изменение осталось на этом устройстве)`
+- **tr** Türkçe *(UNSIGNED)*: `Çember bir değişikliği kabul etmedi, bu yüzden kaydedilmedi (1 değişiklik bu cihazda tutuluyor)`
+- **ar** العربية *(UNSIGNED)*: `لم تقبل الحلقة تغييرًا، لذا لم يُحفظ (تغيير واحد محفوظ على هذا الجهاز)`
+- **hi** हिन्दी *(UNSIGNED)*: `मंडली ने एक बदलाव स्वीकार नहीं किया, इसलिए वह सहेजा नहीं गया (1 बदलाव इस डिवाइस पर रखा है)`
+- **mr** मराठी *(UNSIGNED)*: `मंडळाने एक बदल स्वीकारला नाही, म्हणून तो जतन झाला नाही (1 बदल या डिव्हाइसवर ठेवला आहे)`
+- **ja** 日本語 *(UNSIGNED)*: `サークルが変更を受け付けなかったため、保存されていません（この端末に変更 1件を保持）`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `共写圈未接受一项更改，因此未保存（1 项更改保留在此设备上）`
+
+### `agora.writeRefused`
+
+- **en** (source): The circle did not accept a change, so it is not saved ({n} changes kept on this device)
+- **es** Español *(UNSIGNED)*: `El círculo no aceptó un cambio, así que no está guardado ({n} cambios conservados en este dispositivo)`
+- **fr** Français *(UNSIGNED)*: `Le cercle n’a pas accepté une modification : elle n’est pas enregistrée ({n} modifications conservées sur cet appareil)`
+- **de** Deutsch *(UNSIGNED)*: `Der Kreis hat eine Änderung nicht angenommen, sie ist nicht gespeichert ({n} Änderungen auf diesem Gerät behalten)`
+- **it** Italiano *(UNSIGNED)*: `Il cerchio non ha accettato una modifica, quindi non è salvata ({n} modifiche conservate su questo dispositivo)`
+- **pt** Português *(UNSIGNED)*: `O círculo não aceitou uma alteração, por isso não está guardada ({n} alterações mantidas neste dispositivo)`
+- **nl** Nederlands *(UNSIGNED)*: `De kring heeft een wijziging niet aangenomen, dus die is niet opgeslagen ({n} wijzigingen bewaard op dit apparaat)`
+- **pl** Polski *(UNSIGNED)*: `Krąg nie przyjął zmiany, więc nie jest zapisana (zmian zachowanych na tym urządzeniu: {n})`
+- **ru** Русский *(UNSIGNED)*: `Круг не принял изменение, поэтому оно не сохранено (осталось на этом устройстве: {n})`
+- **tr** Türkçe *(UNSIGNED)*: `Çember bir değişikliği kabul etmedi, bu yüzden kaydedilmedi ({n} değişiklik bu cihazda tutuluyor)`
+- **ar** العربية *(UNSIGNED)*: `لم تقبل الحلقة تغييرًا، لذا لم يُحفظ ({n} تغييرات محفوظة على هذا الجهاز)`
+- **hi** हिन्दी *(UNSIGNED)*: `मंडली ने एक बदलाव स्वीकार नहीं किया, इसलिए वह सहेजा नहीं गया ({n} बदलाव इस डिवाइस पर रखे हैं)`
+- **mr** मराठी *(UNSIGNED)*: `मंडळाने एक बदल स्वीकारला नाही, म्हणून तो जतन झाला नाही ({n} बदल या डिव्हाइसवर ठेवले आहेत)`
+- **ja** 日本語 *(UNSIGNED)*: `サークルが変更を受け付けなかったため、保存されていません（この端末に変更 {n}件を保持）`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `共写圈未接受一项更改，因此未保存（{n} 项更改保留在此设备上）`

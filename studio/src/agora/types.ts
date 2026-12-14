@@ -57,7 +57,7 @@ export interface AgoraSyncSnapshot {
   lastSavedAt: number | null;
   serverAcked: boolean;
   errorMessage: string | null;
-  /** Non-null when a local update exceeds the 5 MiB wire limit ('oversized') or a chapter exceeds the server's 5 MiB storage limit ('doc_too_large'). */
+  /** Non-null when a local update exceeds the 5 MiB wire limit ('oversized'), a chapter exceeds the server's 5 MiB storage limit ('doc_too_large'), or the circle did not store a change ('write_refused'). */
   oversizedError: string | null;
 }
 
