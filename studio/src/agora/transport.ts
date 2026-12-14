@@ -1069,11 +1069,14 @@ export class AgoraSyncController {
           const matched = this.pendingEntries.find((e) => !e.oversized && e.seq === ackSeq);
           if (matched) {
             this.resyncOversizedDocs.delete(matched.docName);
-            // Acknowledging a doc update clears earlier non-oversized entries for that doc too.
+            // Acknowledging a doc update clears earlier entries for that doc too, except a change the circle did not store
+          // (refused, or too large: the server measures against the copy it holds, so a later small change fits and is
+          // stored without it). Only an accepted resync of the chapter, above, clears those.
             this.pendingEntries = this.pendingEntries.filter(
               (e) =>
                 e.oversized ||
                 e.refused ||
+                e.docTooLarge ||
                 (e.seq !== ackSeq && !(e.docName === matched.docName && e.seq <= ackSeq)),
             );
           } else if (msg.documentName) {
@@ -1083,7 +1086,7 @@ export class AgoraSyncController {
       } else {
         this.inFlightResyncs.clear();
         this.resyncOversizedDocs.clear();
-        this.pendingEntries = this.pendingEntries.filter((e) => e.oversized || e.refused);
+        this.pendingEntries = this.pendingEntries.filter((e) => e.oversized || e.refused || e.docTooLarge);
       }
       this.persistPending();
 

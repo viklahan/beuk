@@ -34,6 +34,8 @@ language.
 When the circle does not accept a change of yours (for instance, one made just as your role became read-only), the
 line under the book now says so and keeps the change on your device. Before, it showed as "waiting" with no end, and a
 later change being saved could make the line read "Saved to the circle" while that one was not.
+A change too large for the circle to save is now kept the same way: a later, smaller change being saved no longer
+makes the line read "Saved to the circle" while the large one is still not in the circle.
 
 ## 2026-12-14 — Story Insights no longer shows an old page count as current
 
