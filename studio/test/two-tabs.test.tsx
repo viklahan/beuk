@@ -385,6 +385,24 @@ describe('two tabs on one device: everything each writes is kept', { timeout: 90
     expect([...(await fromDevice(a)).images as Rec[]].map((im) => im.name).sort()).toEqual(['from-a.png', 'from-b.png']);
   });
 
+  it("the same file uploaded in tab A while tab B removes that picture: A's upload reuses the entry, and the entry survives the merge (final review I1)", async () => {
+    const p = pngFile('harbour.png', 7);
+    const { a, b, g } = await twoTabs(BOOK({ images: [{ id: 'p1', name: 'harbour.png', mediaType: 'image/png', ext: 'png', data: p.data }] }));
+    const ids = (y: Y.Doc) => ((getMetaValue(y, 'images') as Rec[] | undefined) ?? []).map((im) => String(im.id));
+    g.hold();
+    expect(removePictures(c, b.ydoc, ['p1'])).not.toBeNull(); // B lets it go
+    expect(ids(b.ydoc)).toEqual([]);
+    // A, which has not seen that, uploads the same file in Insert picture: "Already in your library", p1 chosen
+    await click($('btnInsertImage'));
+    await waitFor(() => expect($('imgFileInput')).not.toBeNull(), { timeout: 10_000 });
+    await act(async () => void fireEvent.change($('imgFileInput'), { target: { files: [p.file] } }));
+    await waitFor(() => expect(document.querySelector('#imgLib .img-cell.active')?.getAttribute('data-libimg')).toBe('p1'), { timeout: 10_000 });
+    expect(ids(a.ydoc)).toEqual(['p1']); // reused: no second entry
+    g.release();
+    await until(() => JSON.stringify(ids(a.ydoc)) === '["p1"]' && JSON.stringify(ids(b.ydoc)) === '["p1"]', 'p1 in both tabs after the merge');
+    expect((getMetaValue(b.ydoc, 'images') as Rec[])[0]!.data).toBe(p.data);
+  });
+
   it("a picture tab A re-adds while tab B lets it go, A's write arriving within BLOB_GC_MS: the picture and its bytes survive", async () => {
     const p = pngFile('harbour.png', 7);
     const sha = shaOfData(p.data);
@@ -401,11 +419,13 @@ describe('two tabs on one device: everything each writes is kept', { timeout: 90
     const t0 = Date.now();
     expect(removePictures(c, b.ydoc, ['p1'])).not.toBeNull();
     expect(ids(b.ydoc)).toEqual([]);
-    // tab A, which has not seen that, adds the same picture again: Insert Image, Upload of the same file (a new
-    // library picture, the same bytes)
-    await click($('btnInsertImage'));
-    await waitFor(() => expect($('imgFileInput')).not.toBeNull(), { timeout: 10_000 });
-    await act(async () => void fireEvent.change($('imgFileInput'), { target: { files: [p.file] } }));
+    // tab A, which has not seen that, adds the same picture again as a new library entry (the same bytes) through the
+    // write door every add goes through. Since the Pictures screen (BEUK:pictures, 2026-12-13) an Upload of the same
+    // file in A reuses p1 instead (addOrReusePicture); the door itself still appends (a credited copy of uncredited
+    // bytes, an import), so the sweep race this pins stays reachable
+    const up = await readPictureFile(p.file);
+    if (!up.ok) throw new Error('the test picture did not read');
+    addPicture(c, a.ydoc, { id: 'p2', ...up.im });
     await until(() => ids(a.ydoc).length === 2, "tab A's re-added picture");
     const again = ids(a.ydoc).find((x) => x !== 'p1')!;
     // A's write reaches B (both ways at once) within BLOB_GC_MS of B's change, before any sweep ran

@@ -48,15 +48,16 @@ export function useLibrary(ydoc: Y.Doc | null, open: boolean): { c: Closure | nu
   return { c, view: open ? view : null, refresh: read };
 }
 
-/** One library grid: 1.0's cells (`attr`: data-libimg or data-sceneimg), each in its .imglib-cell with the quiet delete
- *  control (none for a sample picture). */
+/** One library grid: 1.0's cells (`attr`: data-libimg or data-sceneimg), each in its .imglib-cell, with the quiet delete
+ *  control only when `onDelete` is given (none for a sample picture). The pickers give none since the Pictures screen
+ *  (BEUK:pictures, V 2026-12-13): picking happens there, managing on the Pictures screen. */
 export function LibraryGrid({ view, attr, selected, empty, onPick, onDelete }: {
   view: LibraryView;
   attr: 'data-libimg' | 'data-sceneimg';
   selected: string | null;
   empty: ReactNode;
   onPick: (id: string) => void;
-  onDelete: (id: string, opener: HTMLElement) => void;
+  onDelete?: (id: string, opener: HTMLElement) => void;
 }) {
   const { t } = useLocale();
   if (!view.images.length) return <p className="img-empty">{empty}</p>;
@@ -72,7 +73,7 @@ export function LibraryGrid({ view, attr, selected, empty, onPick, onDelete }: {
               {src ? <img src={src} alt="" /> : null}
               <span>{im.name}</span>
             </button>
-            {!view.sample.has(im.id) && (
+            {onDelete && !view.sample.has(im.id) && (
               <button
                 type="button"
                 className="imglib-del"
