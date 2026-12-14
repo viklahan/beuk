@@ -62,7 +62,7 @@ import { wrapRoutes } from './routes/wrap.js';
 import { BuildQueue } from './book/studio/queue.js';
 import { statusPageRoutes } from './routes/status-page.js';
 import { accountAccess, type AccountAccess } from './access.js';
-import { readCookie, SESSION_COOKIE, sessionUser } from './auth.js';
+import { readCookie, SESSION_COOKIE, sessionUserWithExpiry } from './auth.js';
 import { createAgoraApiRouter, createAgoraHub, createAgoraPageRouter, type AgoraHub } from './agora/index.js';
 
 export interface AppDeps {
@@ -182,8 +182,8 @@ export function buildApp({
     };
     const agoraResolveSession = async (req: import('node:http').IncomingMessage) => {
       const token = readCookie(req as Request, SESSION_COOKIE);
-      const u = token ? await sessionUser(db, token) : null;
-      return u ? { id: u.id, email: u.email } : null;
+      const u = token ? await sessionUserWithExpiry(db, token) : null;
+      return u ? { id: u.id, email: u.email, expiresAt: u.expiresAt.getTime() } : null;
     };
     agoraHub = createAgoraHub({
       db,

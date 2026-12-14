@@ -70,6 +70,8 @@ import {
 export interface SessionIdentity {
   id: string;
   email: string;
+  /** When the session this identity came from expires (ms since the epoch), where the resolver knows it. */
+  expiresAt?: number;
 }
 
 export type CookieSessionResolver = (req: IncomingMessage) => Promise<SessionIdentity | null>;
@@ -130,6 +132,8 @@ export interface CachedBookAuth {
   plan: AgoraPlanStatus;
   /** Membership generation observed when this auth check started. */
   membershipGen: number;
+  /** I-5: when the session the auth was made from expires (ms); past it the cached auth counts as absent. */
+  sessionExpiresAt?: number;
 }
 
 export interface DocumentAuthContext {
@@ -518,7 +522,8 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
       if (conn) {
         const cached = conn.bookAuths.get(parsed.bookId);
         if (cached) {
-          if (cached.membershipGen === currentMembershipGen(parsed.bookId, cached.userId)) {
+          const sessionLive = cached.sessionExpiresAt === undefined || Date.now() < cached.sessionExpiresAt;
+          if (sessionLive && cached.membershipGen === currentMembershipGen(parsed.bookId, cached.userId)) {
             const ctx = buildDocumentAuthContext(cached, parsed);
             if (!conn.closed) conn.documents.set(parsed.docName, ctx);
             return ctx;
@@ -556,6 +561,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
               readOnlyMessage: resolved.membership.readOnlyMessage,
               plan: resolved.membership.plan,
               membershipGen: startGen,
+              ...(user.expiresAt !== undefined ? { sessionExpiresAt: user.expiresAt } : {}),
             };
             // Only cache if membership generation has NOT changed while this DB check was in flight.
             const endGen = currentMembershipGen(parsed.bookId, user.id);

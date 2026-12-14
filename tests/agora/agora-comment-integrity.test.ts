@@ -15,7 +15,7 @@ import WebSocket from 'ws';
 import * as Y from 'yjs';
 import { buildApp } from '../../src/app.js';
 import { createSession, SESSION_COOKIE } from '../../src/auth.js';
-import { attachAgoraWebSocket, DEFAULT_AGORA_CONFIG, spineDocName } from '../../src/agora/index.js';
+import { attachAgoraWebSocket, DEFAULT_AGORA_CONFIG, sectionDocName, spineDocName } from '../../src/agora/index.js';
 import { getMetaValue, insertSectionsAt, readNoteField, removeSection, sectionByKey, sectionKeys, setMetaValue, writeNoteField } from '../../src/book/editor/index.js';
 import { MAX_AGORA_DOC_STATE_BYTES } from '../../src/agora/storage.js';
 import { AGORA_MAX_COMMENTS_PER_SECTION, AGORA_MAX_REPLIES_PER_COMMENT } from '../../src/agora/comments.js';
@@ -102,7 +102,7 @@ async function env() {
     server.closeAllConnections?.();
     await new Promise<void>((r) => server.close(() => r()));
   };
-  return { hub, api, makeUser, circle, socket, close };
+  return { db, hub, api, makeUser, circle, socket, close };
 }
 
 const b64 = (u8: Uint8Array) => Buffer.from(u8).toString('base64');
@@ -355,6 +355,31 @@ test('I-3: an update over the cap is refused AND left out of the live doc, even 
     assert.equal(getMetaValue(c.spine, 'testBig'), undefined, 'and not kept in the live spine');
     assert.ok(Y.encodeStateAsUpdate(c.spine).byteLength <= MAX_AGORA_DOC_STATE_BYTES, 'the live spine is within its cap');
     await conn.disconnect();
+  } finally {
+    await c.done();
+  }
+});
+
+/* I-5 (round-5 review): a socket's book auth is cached (one check per book per socket); it must not outlive the
+   session it was made from. */
+test('I-5: after the session expires, the old socket cannot open another chapter', async () => {
+  const c = await scene();
+  try {
+    const short = await createSession(c.e.db, c.co.id, 3 / 86_400, 'Short-lived'); // expires in 3 seconds
+    const s = await c.e.socket(`${SESSION_COOKIE}=${short.token}`);
+    s.ws.send(JSON.stringify({ type: 'sync_step_1', documentName: spineDocName(c.bookId), payload: b64(Y.encodeStateVector(new Y.Doc())) }));
+    const st = await s.waitFor((m) => m.type === 'status' && m.documentName === spineDocName(c.bookId), 'spine status');
+    assert.equal(st.readOnly, false, 'the live session opens the spine');
+    await new Promise((r) => setTimeout(r, Math.max(0, short.expiresAt.getTime() - Date.now()) + 300));
+    const chapter = sectionDocName(c.bookId, c.k2);
+    s.ws.send(JSON.stringify({ type: 'sync_step_1', documentName: chapter, payload: b64(Y.encodeStateVector(new Y.Doc())) }));
+    const answer = await Promise.race([
+      s.waitFor((m) => m.documentName === chapter && (m.type === 'sync_step_2' || m.type === 'error' || m.type === 'status'), 'chapter answer'),
+      new Promise<Rec>((r) => s.ws.once('close', (code: number) => r({ type: 'closed', code }))),
+    ]);
+    assert.notEqual(answer.type, 'sync_step_2', 'the chapter is not served: ' + JSON.stringify(answer).slice(0, 200));
+    assert.ok(answer.type === 'error' || answer.type === 'closed', JSON.stringify(answer).slice(0, 200));
+    s.ws.close();
   } finally {
     await c.done();
   }
