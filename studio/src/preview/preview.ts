@@ -394,7 +394,7 @@ export function setPreviewMounted(on: boolean): void {
 previewEnv.render = requestRender;
 previewEnv.device = () => String(loaded?.getState()?.device ?? view.device);
 previewEnv.deskSignature = () => (loaded && loaded.getState() ? String(loaded.api.deskSignature()) : '');
-previewEnv.desk = () => ((loaded?.api.deskState as unknown as DeskState) ?? { counts: {}, total: 0, sig: '', words: 0, run: null });
+previewEnv.desk = () => ((loaded?.api.deskState as unknown as DeskState) ?? { counts: {}, total: 0, sig: '', measured: '', words: 0, run: null });
 
 /* ---- the pane's life ---- */
 let started = false;

@@ -9,7 +9,7 @@ import { App } from '../src/App';
 import { resetSidePrefsCache } from '../src/book/sidePrefs';
 import { statsOf } from '../src/book/stats';
 import { importToDevice } from '../src/book/store';
-import { bookState, loadClosure, loadSample, setClosureLang, setClosureT, type Closure } from '../src/closure/index';
+import { bookState, loadClosure, loadSample, previewEnv, setClosureLang, setClosureT, type Closure } from '../src/closure/index';
 import { castHiddenList, castSection, insightsState, writeCastHidden } from '../src/insights/insights';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
 import { loadPack } from '../src/i18n/strings';
@@ -263,11 +263,22 @@ async function openInsights() {
   return document.getElementById('insBody')!;
 }
 const activeSection = () => document.getElementById('manuscript')?.getAttribute('data-section');
+type DeskRun = { counts: Record<string, number>; total: number; sig: string; run: { done: boolean } | null };
+/** The reading desk has measured the book as it stands: its last run is done and its signature is the book's. The
+ *  studio's preview starts that run when a book opens; how far it has got by any given moment is timing alone. */
+async function deskSettled(): Promise<DeskRun> {
+  await waitFor(() => {
+    const d = previewEnv.desk() as unknown as DeskRun;
+    expect(d.run?.done === true && d.sig === previewEnv.deskSignature() && d.total > 0, 'the desk has measured the book').toBe(true);
+  }, { timeout: 20_000 });
+  return previewEnv.desk() as unknown as DeskRun;
+}
 
 describe('Story Insights in the studio', () => {
-  it('insights.glance.numbers-true: words, reading time, chapters, sentence and dialogue equal the studio\'s counts; no page number while no desk has measured', async () => {
+  it('insights.glance.numbers-true: words, reading time, chapters, sentence and dialogue equal the studio\'s counts; once the desk has measured, the page count is its total', async () => {
     const f = fixtures('real').find((x) => x.name === 'real/lunas-beach-standalone')!;
     await studioWith(f.book);
+    const desk = await deskSettled();
     const body = await openInsights();
     const val = (id: string) => body.querySelector('#' + id + ' .ins-g-val')?.textContent;
     const y = open(f.book);
@@ -282,8 +293,38 @@ describe('Story Insights in the studio', () => {
     expect(val('insGDialogue')).toBe(dl.total ? c.api.fmtNum(dl.share * 100) + '%' : '—');
     expect(val('insGSentence')).toBeTruthy();
     expect(cad.overall).toBeGreaterThan(0);
-    expect(/\d/.test(val('insGPages') ?? '0')).toBe(false);
+    expect(val('insGPages')).toBe('≈\u202f' + c.api.fmtNum(desk.total)); // the card's narrow no-break space
     expect(document.getElementById('statWords')?.textContent ?? val('insGWords')).toBe(val('insGWords'));
+  });
+
+  it('insights.glance.pages-not-stale: opened while the desk measures a changed book again, the card shows no page number, then the new count once it lands', async () => {
+    const f = fixtures('real').find((x) => x.name === 'real/lunas-beach-standalone')!;
+    await studioWith(f.book);
+    await deskSettled();
+    const { loadPreview } = await import('../src/preview/preview');
+    const pv = await loadPreview();
+    const meta = pv.getState().meta as { title?: string };
+    const keepTitle = meta.title;
+    const before = previewEnv.deskSignature();
+    // a writer still typing: the desk's run waits for a quiet moment (DESK_TYPING_QUIET_MS) after each keystroke
+    const typing = setInterval(() => { pv.vars.editorTypedAt = performance.now(); }, 100);
+    try {
+      pv.vars.editorTypedAt = performance.now();
+      meta.title = (keepTitle || '') + ' (revised)'; // the title is in the desk's signature (the title page)
+      expect(previewEnv.deskSignature(), 'the change is one the desk measures').not.toBe(before);
+      pv.api.updateDesk();
+      expect((previewEnv.desk() as unknown as DeskRun).run?.done, 'the new run waits for the typing to stop').toBe(false);
+      const body = await openInsights();
+      const pages = body.querySelector('#insGPages .ins-g-val')?.textContent;
+      expect(pages !== undefined && pages !== null && !/\d/.test(pages), 'the last count was measured for the book before the change, so no number yet: ' + pages).toBe(true);
+      clearInterval(typing);
+      pv.vars.editorTypedAt = 0;
+      const desk = await deskSettled();
+      await waitFor(() => expect(body.querySelector('#insGPages .ins-g-val')?.textContent).toBe('≈\u202f' + c.api.fmtNum(desk.total)));
+    } finally {
+      clearInterval(typing);
+      meta.title = keepTitle;
+    }
   });
 
   it('insights.chart.click-opens-chapter: a rhythm column click, Enter on a cadence point, a dialogue row click each close the room and open that chapter; the mark carries the chapter\'s facts', async () => {
