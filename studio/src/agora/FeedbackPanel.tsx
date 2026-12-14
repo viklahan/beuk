@@ -19,6 +19,7 @@ import {
   sectionKeys,
 } from '@book/editor/index.js';
 import { useBook } from '../book/BookProvider';
+import { watchBook } from '../book/store';
 import { activeEditor } from '../editor/active';
 import { editorText } from '../editor/insert';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -92,12 +93,11 @@ export function useBookFeedback(spine: Y.Doc | null, untitledLabel: string): Fee
 
   useEffect(() => {
     if (!spine) return;
-    const bump = () => setTick((n) => n + 1);
-    const onUpdate = () => bump();
-    spine.on('update', onUpdate);
-    return () => {
-      spine.off('update', onUpdate);
-    };
+    // through the store's watcher (model-door G3), and only for the spine ('' key): comments live on its section maps,
+    // so a chapter's typing does not walk every comment again
+    return watchBook(spine, (docKey) => {
+      if (docKey === '') setTick((n) => n + 1);
+    });
   }, [spine]);
 
   return useMemo(() => collectBookFeedback(spine, untitledLabel), [spine, untitledLabel, tick]);
