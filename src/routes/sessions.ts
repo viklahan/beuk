@@ -23,7 +23,7 @@ export const UNLABELLED_SESSION = 'An earlier sign-in';
 
 const iso = (v: string | Date): string => new Date(v).toISOString();
 
-export function sessionRoutes(db: Db): Router {
+export function sessionRoutes(db: Db, onSessionRevoked?: (userId: string) => void): Router {
   const router = Router();
   router.use(requireAuth(db));
 
@@ -69,6 +69,7 @@ export function sessionRoutes(db: Db): Router {
       }
       // Conditional on the owner and on not being this session, so a race changes nothing it shouldn't.
       await db.query('delete from sessions where id = $1 and user_id = $2 and token_hash <> $3', [id, req.user!.id, current]);
+      onSessionRevoked?.(req.user!.id);
       return res.status(204).end();
     } catch (err) {
       return next(err);

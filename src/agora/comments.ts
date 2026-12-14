@@ -1,0 +1,547 @@
+/**
+ * Agora — Server-validated margin comments & replies (Ask 7.1).
+ *
+ * Every comment mutation (create, reply, edit, resolve/unresolve, delete) for
+ * ALL roles (owner, co_author, reviewer) flows through this module:
+ *  1. Fresh DB membership & role check via `resolveAgoraMembership` (never stale cache).
+ *  2. Server stamps `authorId` and `authorName` from the authenticated session
+ *     (any client-supplied author fields are ignored).
+ *  3. Enforces body/reply/quote length caps and validates `@mentions` strictly
+ *     against active, non-removed circle members (bounded to max 10).
+ *  4. Writes into the live spine `Y.Doc` section map (`~c:<id>`) via
+ *     `hub.openDirectConnection` + `readNoteField`/`writeNoteField` so changes
+ *     broadcast live over WebSockets, persist to `agora_docs`, mirror to
+ *     `manuscripts`, and NEVER enter exported EPUB/PDF/DOCX prose.
+ */
+
+import { randomUUID } from 'node:crypto';
+import * as Y from 'yjs';
+import {
+  keyOfId,
+  readNoteField,
+  sectionByKey,
+  sectionFields,
+  sectionKeys,
+  writeNoteField,
+} from '../book/editor/index.js';
+import type { Db } from '../db.js';
+import {
+  displayNameFromEmail,
+  resolveAgoraMembership,
+  roleHasRight,
+  type AccessResolver,
+} from './access.js';
+import type { AgoraHub, SessionIdentity } from './hub.js';
+import { mirrorAgoraToManuscript } from './storage.js';
+import { agoraT } from './strings.js';
+import {
+  AGORA_COMMENT_MAX_BODY_CHARS,
+  AGORA_COMMENT_MAX_MENTIONS,
+  AGORA_COMMENT_MAX_QUOTE_CHARS,
+  AGORA_REPLY_MAX_BODY_CHARS,
+  spineDocName,
+  type AgoraComment,
+  type AgoraCommentAnchor,
+  type AgoraCommentCategory,
+  type AgoraCommentReply,
+  type AgoraConfig,
+  type AgoraRole,
+} from './types.js';
+
+const VALID_CATEGORIES = new Set<AgoraCommentCategory>([
+  'general',
+  'craft',
+  'continuity',
+  'research',
+  'cut',
+]);
+
+export class AgoraCommentError extends Error {
+  readonly status: number;
+  readonly code: string;
+  constructor(status: number, code: string, message: string) {
+    super(message);
+    this.name = 'AgoraCommentError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export interface AgoraCommentCtx {
+  db: Db;
+  config: AgoraConfig;
+  hub: AgoraHub;
+  resolveAccess: AccessResolver;
+  bookId: string;
+  user: SessionIdentity;
+  lang?: string;
+}
+
+function normalizeCategory(raw: unknown): AgoraCommentCategory {
+  if (typeof raw === 'string' && VALID_CATEGORIES.has(raw as AgoraCommentCategory)) {
+    return raw as AgoraCommentCategory;
+  }
+  return 'general';
+}
+
+function normalizeAnchor(raw: unknown): AgoraCommentAnchor {
+  const a = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const str = (v: unknown, max: number): string =>
+    typeof v === 'string' ? v.slice(0, max) : '';
+  const offsetRaw = typeof a.offset === 'number' && Number.isFinite(a.offset) ? Math.floor(a.offset) : 0;
+  return {
+    quote: str(a.quote, AGORA_COMMENT_MAX_QUOTE_CHARS),
+    before: str(a.before, 160),
+    after: str(a.after, 160),
+    offset: Math.max(0, offsetRaw),
+  };
+}
+
+function validateBody(raw: unknown, maxChars: number): string {
+  if (typeof raw !== 'string') {
+    throw new AgoraCommentError(400, 'invalid_body', 'Comment text is required.');
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    throw new AgoraCommentError(400, 'empty_body', 'Comment text cannot be empty.');
+  }
+  if (trimmed.length > maxChars) {
+    throw new AgoraCommentError(
+      400,
+      'body_too_long',
+      `Comment text exceeds the maximum length of ${maxChars} characters.`,
+    );
+  }
+  return trimmed;
+}
+
+/** Validate `@mentions` against active, non-removed circle members of `bookId`. */
+async function validateMentions(
+  db: Db,
+  bookId: string,
+  raw: unknown,
+): Promise<string[]> {
+  if (raw === undefined || raw === null) return [];
+  if (!Array.isArray(raw)) {
+    throw new AgoraCommentError(400, 'invalid_mentions', 'Mentions must be an array of member IDs.');
+  }
+  if (raw.length > AGORA_COMMENT_MAX_MENTIONS) {
+    throw new AgoraCommentError(
+      400,
+      'too_many_mentions',
+      `A comment may mention at most ${AGORA_COMMENT_MAX_MENTIONS} circle members.`,
+    );
+  }
+  const deduped: string[] = [];
+  const seen = new Set<string>();
+  for (const item of raw) {
+    if (typeof item !== 'string' || !item.trim()) {
+      throw new AgoraCommentError(400, 'invalid_mentions', 'Each mention must be a valid member ID.');
+    }
+    const id = item.trim();
+    if (!seen.has(id)) {
+      seen.add(id);
+      deduped.push(id);
+    }
+  }
+  if (deduped.length === 0) return [];
+
+  const activeRes = await db.query<{ user_id: string }>(
+    `select user_id from agora_members where book_id = $1 and removed_at is null`,
+    [bookId],
+  );
+  const activeIds = new Set(activeRes.rows.map((r) => r.user_id));
+  for (const id of deduped) {
+    if (!activeIds.has(id)) {
+      throw new AgoraCommentError(
+        400,
+        'invalid_mention_member',
+        'You can only mention active members of this circle.',
+      );
+    }
+  }
+  return deduped;
+}
+
+async function requireCommentMember(
+  ctx: AgoraCommentCtx,
+  right: 'read' | 'comment',
+): Promise<{ role: AgoraRole; authorName: string }> {
+  const lang = ctx.lang ?? 'en';
+  const resolved = await resolveAgoraMembership(
+    ctx.db,
+    ctx.config,
+    ctx.resolveAccess,
+    ctx.bookId,
+    ctx.user.id,
+    lang,
+  );
+  if (!resolved.ok) {
+    throw new AgoraCommentError(resolved.status, resolved.code, resolved.reason);
+  }
+  const { membership } = resolved;
+  if (!roleHasRight(membership.role, right)) {
+    throw new AgoraCommentError(
+      403,
+      'forbidden',
+      agoraT('agora.error.commentForbidden', undefined, lang),
+    );
+  }
+  if (right === 'comment' && !membership.plan.paid) {
+    throw new AgoraCommentError(
+      403,
+      'plan_lapsed',
+      membership.plan.reason ?? agoraT('agora.lapsedReadOnly', undefined, lang),
+    );
+  }
+  const authorName = displayNameFromEmail(ctx.user.email) || ctx.user.email;
+  return { role: membership.role, authorName };
+}
+
+function readSectionComments(secMap: Y.Map<unknown>): AgoraComment[] {
+  const raw = readNoteField(secMap, 'comments');
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((item): item is AgoraComment => Boolean(item && typeof item === 'object' && typeof (item as { id?: unknown }).id === 'string'));
+}
+
+function readSectionMeta(map: Y.Map<unknown>, fallbackKey: string): { secId: string; title: string } {
+  const fields = Object.fromEntries(sectionFields(map));
+  const secId = typeof fields.id === 'string' && fields.id ? fields.id : fallbackKey;
+  const title =
+    typeof fields.title === 'string' && fields.title
+      ? fields.title
+      : typeof fields.name === 'string' && fields.name
+        ? fields.name
+        : '';
+  return { secId, title };
+}
+
+function resolveSectionInSpine(
+  spine: Y.Doc,
+  sectionKey?: string,
+  sectionId?: string,
+): { key: string; secId: string; title: string; map: Y.Map<unknown> } {
+  let key: string | null = null;
+  if (typeof sectionKey === 'string' && sectionKey.trim()) {
+    const candidate = sectionKey.trim();
+    if (sectionByKey(spine, candidate) instanceof Y.Map) key = candidate;
+  }
+  if (!key && typeof sectionId === 'string' && sectionId.trim()) {
+    key = keyOfId(spine, sectionId.trim());
+  }
+  if (!key) {
+    throw new AgoraCommentError(404, 'section_not_found', 'Chapter not found in this book.');
+  }
+  const map = sectionByKey(spine, key);
+  if (!(map instanceof Y.Map)) {
+    throw new AgoraCommentError(404, 'section_not_found', 'Chapter not found in this book.');
+  }
+  const { secId, title } = readSectionMeta(map, key);
+  return { key, secId, title, map };
+}
+
+function findCommentInSpine(
+  spine: Y.Doc,
+  commentId: string,
+  hintSectionKey?: string,
+): {
+  key: string;
+  secId: string;
+  title: string;
+  map: Y.Map<unknown>;
+  comments: AgoraComment[];
+  index: number;
+} {
+  const keys = sectionKeys(spine);
+  const orderedKeys =
+    hintSectionKey && keys.includes(hintSectionKey)
+      ? [hintSectionKey, ...keys.filter((k) => k !== hintSectionKey)]
+      : keys;
+
+  for (const key of orderedKeys) {
+    const map = sectionByKey(spine, key);
+    if (!(map instanceof Y.Map)) continue;
+    const comments = readSectionComments(map);
+    const index = comments.findIndex((c) => c.id === commentId);
+    if (index >= 0) {
+      const { secId, title } = readSectionMeta(map, key);
+      return { key, secId, title, map, comments, index };
+    }
+  }
+  throw new AgoraCommentError(404, 'comment_not_found', 'Comment not found.');
+}
+
+/** List all margin comments across every section of an Agora book. */
+export async function listAgoraComments(
+  ctx: AgoraCommentCtx,
+): Promise<AgoraComment[]> {
+  await requireCommentMember(ctx, 'read');
+  const spine = await ctx.hub.loadDocument(spineDocName(ctx.bookId));
+  const out: AgoraComment[] = [];
+  for (const key of sectionKeys(spine)) {
+    const map = sectionByKey(spine, key);
+    if (!(map instanceof Y.Map)) continue;
+    const { secId, title: secTitle } = readSectionMeta(map, key);
+    for (const c of readSectionComments(map)) {
+      out.push({
+        ...c,
+        sectionKey: key,
+        sectionId: secId,
+        sectionTitle: secTitle,
+      });
+    }
+  }
+  return out;
+}
+
+/** Create a server-validated, server-attributed margin comment on a section. */
+export async function createAgoraComment(
+  ctx: AgoraCommentCtx,
+  input: {
+    sectionKey?: unknown;
+    sectionId?: unknown;
+    body?: unknown;
+    category?: unknown;
+    anchor?: unknown;
+    mentions?: unknown;
+  },
+): Promise<{ comment: AgoraComment; sectionKey: string; sectionId: string }> {
+  const { authorName } = await requireCommentMember(ctx, 'comment');
+  const body = validateBody(input.body, AGORA_COMMENT_MAX_BODY_CHARS);
+  const category = normalizeCategory(input.category);
+  const anchor = normalizeAnchor(input.anchor);
+  const mentions = await validateMentions(ctx.db, ctx.bookId, input.mentions);
+
+  const nowIso = new Date().toISOString();
+  const comment: AgoraComment = {
+    id: randomUUID(),
+    category,
+    anchor,
+    body,
+    replies: [],
+    resolved: false,
+    resolvedAt: null,
+    createdAt: nowIso,
+    updatedAt: nowIso,
+    authorId: ctx.user.id,
+    authorName,
+    ...(mentions.length > 0 ? { mentions } : {}),
+  };
+
+  let resolvedKey = '';
+  let resolvedSecId = '';
+  const conn = await ctx.hub.openDirectConnection(spineDocName(ctx.bookId), {
+    source: 'agora:comment',
+    actorUserId: ctx.user.id,
+  });
+  try {
+    await conn.transact((spine) => {
+      const sec = resolveSectionInSpine(
+        spine,
+        typeof input.sectionKey === 'string' ? input.sectionKey : undefined,
+        typeof input.sectionId === 'string' ? input.sectionId : undefined,
+      );
+      resolvedKey = sec.key;
+      resolvedSecId = sec.secId;
+      const before = readNoteField(sec.map, 'comments');
+      const existing = readSectionComments(sec.map);
+      const after = [...existing, comment];
+      writeNoteField(spine, sec.map, 'comments', before, after);
+    });
+  } finally {
+    await conn.disconnect();
+  }
+
+  await mirrorAgoraToManuscript(ctx.db, ctx.bookId, ctx.hub.getLiveDocsForBook(ctx.bookId));
+  return {
+    comment: { ...comment, sectionKey: resolvedKey, sectionId: resolvedSecId },
+    sectionKey: resolvedKey,
+    sectionId: resolvedSecId,
+  };
+}
+
+/** Add a server-validated, server-attributed reply to an existing comment. */
+export async function replyAgoraComment(
+  ctx: AgoraCommentCtx,
+  commentId: string,
+  input: {
+    body?: unknown;
+    mentions?: unknown;
+    sectionKey?: unknown;
+  },
+): Promise<{ comment: AgoraComment; reply: AgoraCommentReply; sectionKey: string; sectionId: string }> {
+  const { authorName } = await requireCommentMember(ctx, 'comment');
+  const body = validateBody(input.body, AGORA_REPLY_MAX_BODY_CHARS);
+  const mentions = await validateMentions(ctx.db, ctx.bookId, input.mentions);
+
+  const nowIso = new Date().toISOString();
+  const reply: AgoraCommentReply = {
+    id: randomUUID(),
+    body,
+    createdAt: nowIso,
+    authorId: ctx.user.id,
+    authorName,
+    ...(mentions.length > 0 ? { mentions } : {}),
+  };
+
+  let updatedComment: AgoraComment | null = null;
+  let resolvedKey = '';
+  let resolvedSecId = '';
+  const conn = await ctx.hub.openDirectConnection(spineDocName(ctx.bookId), {
+    source: 'agora:comment-reply',
+    actorUserId: ctx.user.id,
+  });
+  try {
+    await conn.transact((spine) => {
+      const found = findCommentInSpine(
+        spine,
+        commentId,
+        typeof input.sectionKey === 'string' ? input.sectionKey : undefined,
+      );
+      resolvedKey = found.key;
+      resolvedSecId = found.secId;
+      const before = readNoteField(found.map, 'comments');
+      const target = found.comments[found.index]!;
+      const next: AgoraComment = {
+        ...target,
+        replies: [...(Array.isArray(target.replies) ? target.replies : []), reply],
+        updatedAt: nowIso,
+      };
+      const after = found.comments.slice();
+      after[found.index] = next;
+      writeNoteField(spine, found.map, 'comments', before, after);
+      updatedComment = next;
+    });
+  } finally {
+    await conn.disconnect();
+  }
+
+  await mirrorAgoraToManuscript(ctx.db, ctx.bookId, ctx.hub.getLiveDocsForBook(ctx.bookId));
+  return {
+    comment: { ...updatedComment!, sectionKey: resolvedKey, sectionId: resolvedSecId },
+    reply,
+    sectionKey: resolvedKey,
+    sectionId: resolvedSecId,
+  };
+}
+
+/** Edit body/category/mentions (author or owner) or resolve/unresolve (owner, co_author, or author). */
+export async function updateAgoraComment(
+  ctx: AgoraCommentCtx,
+  commentId: string,
+  input: {
+    body?: unknown;
+    category?: unknown;
+    resolved?: unknown;
+    mentions?: unknown;
+    sectionKey?: unknown;
+  },
+): Promise<{ comment: AgoraComment; sectionKey: string; sectionId: string }> {
+  const { role } = await requireCommentMember(ctx, 'comment');
+  const wantsEdit = input.body !== undefined || input.category !== undefined || input.mentions !== undefined;
+  const wantsResolve = typeof input.resolved === 'boolean';
+  if (!wantsEdit && !wantsResolve) {
+    throw new AgoraCommentError(400, 'nothing_to_update', 'Specify body, category, or resolved.');
+  }
+
+  const nextBody = input.body !== undefined ? validateBody(input.body, AGORA_COMMENT_MAX_BODY_CHARS) : undefined;
+  const nextCategory = input.category !== undefined ? normalizeCategory(input.category) : undefined;
+  const nextMentions = input.mentions !== undefined ? await validateMentions(ctx.db, ctx.bookId, input.mentions) : undefined;
+
+  let updatedComment: AgoraComment | null = null;
+  let resolvedKey = '';
+  let resolvedSecId = '';
+  const conn = await ctx.hub.openDirectConnection(spineDocName(ctx.bookId), {
+    source: 'agora:comment-update',
+    actorUserId: ctx.user.id,
+  });
+  try {
+    await conn.transact((spine) => {
+      const found = findCommentInSpine(
+        spine,
+        commentId,
+        typeof input.sectionKey === 'string' ? input.sectionKey : undefined,
+      );
+      const target = found.comments[found.index]!;
+      const isAuthor = Boolean(target.authorId && target.authorId === ctx.user.id);
+      const isOwner = role === 'owner';
+      const isCoAuthor = role === 'co_author';
+
+      if (wantsEdit && !isAuthor && !isOwner) {
+        throw new AgoraCommentError(403, 'forbidden', 'Only the comment author or book owner can edit this comment.');
+      }
+      if (wantsResolve && !isOwner && !isCoAuthor && !isAuthor) {
+        throw new AgoraCommentError(403, 'forbidden', 'You cannot resolve another member’s comment.');
+      }
+
+      resolvedKey = found.key;
+      resolvedSecId = found.secId;
+      const before = readNoteField(found.map, 'comments');
+      const nowIso = new Date().toISOString();
+      const next: AgoraComment = {
+        ...target,
+        ...(nextBody !== undefined ? { body: nextBody } : {}),
+        ...(nextCategory !== undefined ? { category: nextCategory } : {}),
+        ...(nextMentions !== undefined ? { mentions: nextMentions } : {}),
+        ...(wantsResolve
+          ? {
+              resolved: Boolean(input.resolved),
+              resolvedAt: input.resolved ? nowIso : null,
+            }
+          : {}),
+        updatedAt: nowIso,
+      };
+      if (nextMentions !== undefined && nextMentions.length === 0) {
+        delete next.mentions;
+      }
+      const after = found.comments.slice();
+      after[found.index] = next;
+      writeNoteField(spine, found.map, 'comments', before, after);
+      updatedComment = next;
+    });
+  } finally {
+    await conn.disconnect();
+  }
+
+  await mirrorAgoraToManuscript(ctx.db, ctx.bookId, ctx.hub.getLiveDocsForBook(ctx.bookId));
+  return {
+    comment: { ...updatedComment!, sectionKey: resolvedKey, sectionId: resolvedSecId },
+    sectionKey: resolvedKey,
+    sectionId: resolvedSecId,
+  };
+}
+
+/** Delete a comment (author or owner ONLY). */
+export async function deleteAgoraComment(
+  ctx: AgoraCommentCtx,
+  commentId: string,
+  hintSectionKey?: string,
+): Promise<{ deleted: true; commentId: string; sectionKey: string }> {
+  const { role } = await requireCommentMember(ctx, 'comment');
+
+  let resolvedKey = '';
+  const conn = await ctx.hub.openDirectConnection(spineDocName(ctx.bookId), {
+    source: 'agora:comment-delete',
+    actorUserId: ctx.user.id,
+  });
+  try {
+    await conn.transact((spine) => {
+      const found = findCommentInSpine(spine, commentId, hintSectionKey);
+      const target = found.comments[found.index]!;
+      const isAuthor = Boolean(target.authorId && target.authorId === ctx.user.id);
+      const isOwner = role === 'owner';
+      if (!isAuthor && !isOwner) {
+        throw new AgoraCommentError(403, 'forbidden', 'Only the comment author or book owner can delete this comment.');
+      }
+      resolvedKey = found.key;
+      const before = readNoteField(found.map, 'comments');
+      const after = found.comments.filter((c) => c.id !== commentId);
+      writeNoteField(spine, found.map, 'comments', before, after);
+    });
+  } finally {
+    await conn.disconnect();
+  }
+
+  await mirrorAgoraToManuscript(ctx.db, ctx.bookId, ctx.hub.getLiveDocsForBook(ctx.bookId));
+  return { deleted: true, commentId, sectionKey: resolvedKey };
+}

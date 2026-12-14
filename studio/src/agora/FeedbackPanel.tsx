@@ -1,0 +1,769 @@
+/**
+ * Agora — Dedicated Studio Feedback Panel (Ask 7.2).
+ *
+ * - Paper & Candlelight tokens (single-elevation hairline cards, zero-pill
+ *   metadata with `·` separators, tabular-nums, logical CSS properties).
+ * - Two tabs: "This chapter" and "Whole book", plus Open / Resolved filter.
+ * - Live reactive reads straight from the Yjs spine (updates immediately when
+ *   any member posts/replies/resolves/deletes via server REST routes).
+ * - ALL comment mutations route strictly through server-validated REST
+ *   endpoints (`/api/agora/books/:bookId/comments...`) — never direct Yjs writes.
+ * - `@mention` autocomplete popover populated strictly from active circle members.
+ */
+
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import * as Y from 'yjs';
+import {
+  sectionByKey,
+  sectionFields,
+  sectionKeys,
+} from '@book/editor/index.js';
+import { useBook } from '../book/BookProvider';
+import { watchBook } from '../book/store';
+import { activeEditor } from '../editor/active';
+import { editorText } from '../editor/insert';
+import { useLocale } from '../i18n/LocaleProvider';
+import {
+  buildAnchor,
+  expandAnchorForComment,
+  readSectionComments,
+  type AuthorComment,
+} from '../revision/model';
+import { jumpToEditorialAnchor } from '../revision/RevisionBar';
+import { Icon } from '../shell/Icon';
+import { useToast } from '../shell/Toasts';
+import {
+  createAgoraComment,
+  deleteAgoraComment,
+  replyAgoraComment,
+  updateAgoraComment,
+} from './api';
+import { extractAtMentionQuery, filterMentionMembers } from './presence';
+import {
+  canAgoraComment,
+  setAgoraFeedbackOpen,
+  setAgoraFeedbackTab,
+  useAgoraState,
+} from './state';
+import {
+  AGORA_COMMENT_MAX_BODY_CHARS,
+  AGORA_COMMENT_MAX_MENTIONS,
+  AGORA_REPLY_MAX_BODY_CHARS,
+  peerColorIndex,
+  type AgoraMember,
+} from './types';
+
+export interface FeedbackEntry {
+  sectionKey: string;
+  sectionIndex: number;
+  sectionTitle: string;
+  comment: AuthorComment;
+}
+
+/** Collect all comments across every section of the spine Y.Doc in book order. */
+export function collectBookFeedback(
+  spine: Y.Doc | null,
+  untitledLabel: string,
+): FeedbackEntry[] {
+  if (!spine) return [];
+  const keys = sectionKeys(spine);
+  const out: FeedbackEntry[] = [];
+  keys.forEach((key, idx) => {
+    const map = sectionByKey(spine, key);
+    if (!(map instanceof Y.Map)) return;
+    const fields = Object.fromEntries(sectionFields(map));
+    const rawTitle =
+      typeof fields.title === 'string' && fields.title.trim()
+        ? fields.title.trim()
+        : typeof fields.name === 'string' && fields.name.trim()
+          ? fields.name.trim()
+          : '';
+    const title = rawTitle || `${untitledLabel} ${idx + 1}`;
+    const comments = readSectionComments(map);
+    for (const c of comments) {
+      out.push({ sectionKey: key, sectionIndex: idx, sectionTitle: title, comment: c });
+    }
+  });
+  return out;
+}
+
+/** Reactive hook observing all section comment entries across the open spine. */
+export function useBookFeedback(spine: Y.Doc | null, untitledLabel: string): FeedbackEntry[] {
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    if (!spine) return;
+    // through the store's watcher (model-door G3), and only for the spine ('' key): comments live on its section maps,
+    // so a chapter's typing does not walk every comment again
+    return watchBook(spine, (docKey) => {
+      if (docKey === '') setTick((n) => n + 1);
+    });
+  }, [spine]);
+
+  return useMemo(() => collectBookFeedback(spine, untitledLabel), [spine, untitledLabel, tick]);
+}
+
+function formatRelativeTime(iso: string): string {
+  if (!iso) return '';
+  const ts = Date.parse(iso);
+  if (!Number.isFinite(ts)) return '';
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return 'just now';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h`;
+  const diffDay = Math.floor(diffHr / 24);
+  if (diffDay < 30) return `${diffDay}d`;
+  return new Date(ts).toLocaleDateString();
+}
+
+function renderWithMentions(body: string, members: readonly AgoraMember[]) {
+  if (!body) return null;
+  const names = members
+    .map((m) => (m.name || m.email).trim())
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length);
+  if (names.length === 0) return body;
+  const escaped = names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const re = new RegExp(`(@(?:${escaped.join('|')}))`, 'gi');
+  const parts = body.split(re);
+  return parts.map((part, idx) =>
+    part.startsWith('@') && names.some((n) => `@${n}`.toLowerCase() === part.toLowerCase()) ? (
+      <span className="agora-mention-hl" key={idx}>
+        {part}
+      </span>
+    ) : (
+      <span key={idx}>{part}</span>
+    ),
+  );
+}
+
+interface MentionTextareaProps {
+  id?: string;
+  value: string;
+  onChange: (nextValue: string) => void;
+  mentions: string[];
+  onMentionsChange: (nextMentions: string[]) => void;
+  members: readonly AgoraMember[];
+  placeholder: string;
+  maxLength: number;
+  disabled?: boolean;
+  rows?: number;
+  onSubmitShortcut?: () => void;
+}
+
+function MentionTextarea({
+  id,
+  value,
+  onChange,
+  mentions,
+  onMentionsChange,
+  members,
+  placeholder,
+  maxLength,
+  disabled,
+  rows = 3,
+  onSubmitShortcut,
+}: MentionTextareaProps) {
+  const areaRef = useRef<HTMLTextAreaElement>(null);
+  const [cursor, setCursor] = useState(0);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [dismissed, setDismissed] = useState(false);
+
+  const token = useMemo(
+    () => (dismissed ? null : extractAtMentionQuery(value, cursor)),
+    [dismissed, value, cursor],
+  );
+  const candidates = useMemo(
+    () =>
+      token
+        ? filterMentionMembers(members, token.query, mentions, AGORA_COMMENT_MAX_MENTIONS)
+        : [],
+    [token, members, mentions],
+  );
+
+  useEffect(() => {
+    setActiveIdx(0);
+  }, [token?.query]);
+
+  const pickMember = (member: AgoraMember) => {
+    if (!token) return;
+    const label = member.name || member.email;
+    const inserted = `@${label} `;
+    const nextText = value.slice(0, token.start) + inserted + value.slice(token.end);
+    onChange(nextText);
+    if (!mentions.includes(member.userId) && mentions.length < AGORA_COMMENT_MAX_MENTIONS) {
+      onMentionsChange([...mentions, member.userId]);
+    }
+    const nextPos = token.start + inserted.length;
+    setCursor(nextPos);
+    setDismissed(false);
+    requestAnimationFrame(() => {
+      areaRef.current?.focus();
+      areaRef.current?.setSelectionRange(nextPos, nextPos);
+    });
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (candidates.length > 0 && token) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setActiveIdx((i) => (i + 1) % candidates.length);
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActiveIdx((i) => (i - 1 + candidates.length) % candidates.length);
+        return;
+      }
+      if (e.key === 'Enter' || e.key === 'Tab') {
+        e.preventDefault();
+        pickMember(candidates[activeIdx]!);
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setDismissed(true);
+        return;
+      }
+    }
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && onSubmitShortcut) {
+      e.preventDefault();
+      onSubmitShortcut();
+    }
+  };
+
+  return (
+    <div className="agora-mention-wrap">
+      <textarea
+        ref={areaRef}
+        id={id}
+        className="agora-fb-textarea"
+        rows={rows}
+        maxLength={maxLength}
+        disabled={disabled}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => {
+          setDismissed(false);
+          onChange(e.target.value);
+          setCursor(e.target.selectionStart ?? e.target.value.length);
+        }}
+        onClick={(e) => setCursor(e.currentTarget.selectionStart ?? value.length)}
+        onKeyUp={(e) => setCursor(e.currentTarget.selectionStart ?? value.length)}
+        onKeyDown={handleKeyDown}
+      />
+      {candidates.length > 0 && token && (
+        <ul
+          className="agora-mention-popover"
+          role="listbox"
+          aria-label="Mention circle member"
+        >
+          {candidates.map((m, idx) => (
+            <li
+              key={m.userId}
+              role="option"
+              aria-selected={idx === activeIdx}
+              className={'agora-mention-item' + (idx === activeIdx ? ' is-active' : '')}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                pickMember(m);
+              }}
+            >
+              <span
+                className="agora-mention-dot"
+                data-agora-color={peerColorIndex(m.userId)}
+                aria-hidden="true"
+              />
+              <span className="agora-mention-name">{m.name || m.email}</span>
+              <span className="agora-mention-email">{m.email}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export interface FeedbackPanelProps {
+  currentUserId: string | null;
+}
+
+export function FeedbackPanel({ currentUserId }: FeedbackPanelProps) {
+  const { t } = useLocale();
+  const toast = useToast();
+  const ag = useAgoraState();
+  const bk = useBook();
+
+  const book = ag.activeBook;
+  const open = ag.feedbackOpen && Boolean(book);
+  const tab = ag.feedbackTab;
+
+  const [filter, setFilter] = useState<'open' | 'resolved'>('open');
+  const [draftBody, setDraftBody] = useState('');
+  const [draftMentions, setDraftMentions] = useState<string[]>([]);
+  const [replyForId, setReplyForId] = useState<string | null>(null);
+  const [replyBody, setReplyBody] = useState('');
+  const [replyMentions, setReplyMentions] = useState<string[]>([]);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editBody, setEditBody] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const allEntries = useBookFeedback(bk.spine, t('misc.untitledBook'));
+
+  const currentSectionKey = useMemo(() => {
+    if (!bk.spine || bk.active === null) return null;
+    const keys = sectionKeys(bk.spine);
+    return keys[bk.active] ?? null;
+  }, [bk.spine, bk.active]);
+
+  const scopedEntries = useMemo(() => {
+    const byScope =
+      tab === 'chapter' && currentSectionKey
+        ? allEntries.filter((e) => e.sectionKey === currentSectionKey)
+        : allEntries;
+    return byScope.filter((e) => (filter === 'open' ? !e.comment.resolved : e.comment.resolved));
+  }, [allEntries, tab, currentSectionKey, filter]);
+
+  const openChapterCount = useMemo(
+    () =>
+      allEntries.filter(
+        (e) => e.sectionKey === currentSectionKey && !e.comment.resolved,
+      ).length,
+    [allEntries, currentSectionKey],
+  );
+  const openBookCount = useMemo(
+    () => allEntries.filter((e) => !e.comment.resolved).length,
+    [allEntries],
+  );
+
+  if (!open || !book) return null;
+
+  const allowComment = canAgoraComment(book);
+  const isOwner = book.role === 'owner';
+  const isCoAuthor = book.role === 'co_author';
+
+  const captureCurrentAnchor = () => {
+    const ed = activeEditor()?.editor ?? null;
+    if (!ed || ed.isDestroyed) {
+      return { quote: '', before: '', after: '', offset: 0 };
+    }
+    const snap = editorText(ed);
+    const hasSelection = snap.end > snap.start;
+    const range = hasSelection
+      ? buildAnchor(snap.text, snap.start, snap.end)
+      : expandAnchorForComment(snap.text, snap.start, snap.end);
+    return {
+      quote: range.quote,
+      before: range.prefix,
+      after: range.suffix,
+      offset: range.start,
+    };
+  };
+
+  const handleCreate = async () => {
+    if (!allowComment || busy || !draftBody.trim() || !currentSectionKey) return;
+    setBusy(true);
+    try {
+      const anchor = captureCurrentAnchor();
+      await createAgoraComment(book.agoraBookId, {
+        sectionKey: currentSectionKey,
+        body: draftBody.trim(),
+        category: 'general',
+        anchor,
+        mentions: draftMentions,
+      });
+      setDraftBody('');
+      setDraftMentions([]);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err), 'TriangleAlert');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleReply = async (entry: FeedbackEntry) => {
+    if (!allowComment || busy || !replyBody.trim()) return;
+    setBusy(true);
+    try {
+      await replyAgoraComment(book.agoraBookId, entry.comment.id, {
+        body: replyBody.trim(),
+        mentions: replyMentions,
+        sectionKey: entry.sectionKey,
+      });
+      setReplyBody('');
+      setReplyMentions([]);
+      setReplyForId(null);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err), 'TriangleAlert');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleToggleResolve = async (entry: FeedbackEntry) => {
+    if (!allowComment || busy) return;
+    setBusy(true);
+    try {
+      await updateAgoraComment(book.agoraBookId, entry.comment.id, {
+        resolved: !entry.comment.resolved,
+        sectionKey: entry.sectionKey,
+      });
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err), 'TriangleAlert');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSaveEdit = async (entry: FeedbackEntry) => {
+    if (!allowComment || busy || !editBody.trim()) return;
+    setBusy(true);
+    try {
+      await updateAgoraComment(book.agoraBookId, entry.comment.id, {
+        body: editBody.trim(),
+        sectionKey: entry.sectionKey,
+      });
+      setEditingId(null);
+      setEditBody('');
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err), 'TriangleAlert');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDelete = async (entry: FeedbackEntry) => {
+    if (!allowComment || busy) return;
+    setBusy(true);
+    try {
+      await deleteAgoraComment(book.agoraBookId, entry.comment.id, entry.sectionKey);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err), 'TriangleAlert');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleJump = (entry: FeedbackEntry) => {
+    if (entry.sectionIndex !== bk.active) {
+      bk.select(entry.sectionIndex);
+      setTimeout(() => {
+        jumpToEditorialAnchor(activeEditor()?.editor ?? null, entry.comment.anchor);
+      }, 120);
+    } else {
+      jumpToEditorialAnchor(activeEditor()?.editor ?? null, entry.comment.anchor);
+    }
+  };
+
+  return (
+    <aside
+      className="agora-feedback-panel"
+      id="agoraFeedbackPanel"
+      role="complementary"
+      aria-label={t('agora.feedbackTitle')}
+    >
+      <div className="agora-fb-head">
+        <div className="agora-fb-title-row">
+          <h2 className="agora-fb-title">
+            <Icon name="MessagesSquare" />
+            <span>{t('agora.feedbackTitle')}</span>
+          </h2>
+          <button
+            type="button"
+            className="tb-btn"
+            aria-label={t('agora.drawerClose')}
+            onClick={() => setAgoraFeedbackOpen(false)}
+          >
+            <Icon name="X" />
+          </button>
+        </div>
+
+        <div className="agora-fb-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            id="tabAgoraFeedbackChapter"
+            aria-selected={tab === 'chapter'}
+            className={'agora-fb-tab' + (tab === 'chapter' ? ' is-active' : '')}
+            onClick={() => setAgoraFeedbackTab('chapter')}
+          >
+            <span>{t('agora.feedbackThisChapter')}</span>
+            <span className="agora-fb-num">{openChapterCount}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tabAgoraFeedbackBook"
+            aria-selected={tab === 'book'}
+            className={'agora-fb-tab' + (tab === 'book' ? ' is-active' : '')}
+            onClick={() => setAgoraFeedbackTab('book')}
+          >
+            <span>{t('agora.feedbackWholeBook')}</span>
+            <span className="agora-fb-num">{openBookCount}</span>
+          </button>
+        </div>
+
+        <div className="agora-fb-filter-row">
+          <button
+            type="button"
+            className={'agora-fb-filter' + (filter === 'open' ? ' is-active' : '')}
+            onClick={() => setFilter('open')}
+          >
+            {t('agora.feedbackOpen')}
+          </button>
+          <span className="agora-fb-sep" aria-hidden="true">·</span>
+          <button
+            type="button"
+            className={'agora-fb-filter' + (filter === 'resolved' ? ' is-active' : '')}
+            onClick={() => setFilter('resolved')}
+          >
+            {t('agora.feedbackResolved')}
+          </button>
+        </div>
+      </div>
+
+      {allowComment ? (
+        <div className="agora-fb-composer">
+          <MentionTextarea
+            id="agoraFeedbackComposer"
+            value={draftBody}
+            onChange={setDraftBody}
+            mentions={draftMentions}
+            onMentionsChange={setDraftMentions}
+            members={book.members}
+            placeholder={t('agora.feedbackPlaceholder')}
+            maxLength={AGORA_COMMENT_MAX_BODY_CHARS}
+            disabled={busy || !currentSectionKey}
+            rows={2}
+            onSubmitShortcut={() => void handleCreate()}
+          />
+          <div className="agora-fb-composer-foot">
+            <span className="agora-fb-hint">{t('agora.feedbackMentionHint')}</span>
+            <button
+              type="button"
+              className="tb-btn primary"
+              id="btnAgoraPostComment"
+              disabled={busy || !draftBody.trim() || !currentSectionKey}
+              onClick={() => void handleCreate()}
+            >
+              {t('agora.feedbackPost')}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <p className="agora-fb-readonly-note">
+          {book.readOnlyReason === 'plan_lapsed'
+            ? t('agora.lapsedReadOnly')
+            : t('agora.viewerReadOnly')}
+        </p>
+      )}
+
+      <div className="agora-fb-list">
+        {scopedEntries.length === 0 ? (
+          <p className="agora-fb-empty">{t('agora.feedbackEmpty')}</p>
+        ) : (
+          scopedEntries.map((entry) => {
+            const c = entry.comment;
+            const isAuthor = Boolean(currentUserId && c.authorId === currentUserId);
+            const canResolve = allowComment && (isOwner || isCoAuthor || isAuthor);
+            const canEditOrDelete = allowComment && (isOwner || isAuthor);
+            const rel = formatRelativeTime(c.createdAt);
+
+            return (
+              <article
+                className={'agora-fb-card' + (c.resolved ? ' is-resolved' : '')}
+                key={c.id}
+                data-comment-id={c.id}
+              >
+                <div className="agora-fb-card-meta">
+                  <span className="agora-fb-author">{c.authorName || t('agora.defaultOwner')}</span>
+                  {rel && (
+                    <>
+                      <span className="agora-fb-sep" aria-hidden="true">·</span>
+                      <span className="agora-fb-time">{rel}</span>
+                    </>
+                  )}
+                  {tab === 'book' && (
+                    <>
+                      <span className="agora-fb-sep" aria-hidden="true">·</span>
+                      <span className="agora-fb-chapter">{entry.sectionTitle}</span>
+                    </>
+                  )}
+                </div>
+
+                {c.anchor.quote && (
+                  <button
+                    type="button"
+                    className="agora-fb-quote"
+                    onClick={() => handleJump(entry)}
+                    title={t('agora.feedbackJump')}
+                  >
+                    “{c.anchor.quote}”
+                  </button>
+                )}
+
+                {editingId === c.id ? (
+                  <div className="agora-fb-edit-box">
+                    <textarea
+                      className="agora-fb-textarea"
+                      rows={2}
+                      maxLength={AGORA_COMMENT_MAX_BODY_CHARS}
+                      value={editBody}
+                      onChange={(e) => setEditBody(e.target.value)}
+                      disabled={busy}
+                    />
+                    <div className="agora-fb-actions">
+                      <button
+                        type="button"
+                        className="agora-fb-link"
+                        disabled={busy}
+                        onClick={() => {
+                          setEditingId(null);
+                          setEditBody('');
+                        }}
+                      >
+                        {t('set.cancel')}
+                      </button>
+                      <button
+                        type="button"
+                        className="agora-fb-link is-strong"
+                        disabled={busy || !editBody.trim()}
+                        onClick={() => void handleSaveEdit(entry)}
+                      >
+                        {t('agora.feedbackSave')}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="agora-fb-body">{renderWithMentions(c.body, book.members)}</p>
+                )}
+
+                {c.replies.length > 0 && (
+                  <ul className="agora-fb-replies">
+                    {c.replies.map((rep) => (
+                      <li key={rep.id} className="agora-fb-reply">
+                        <div className="agora-fb-card-meta">
+                          <span className="agora-fb-author">
+                            {rep.authorName || t('agora.defaultOwner')}
+                          </span>
+                          {formatRelativeTime(rep.createdAt) && (
+                            <>
+                              <span className="agora-fb-sep" aria-hidden="true">·</span>
+                              <span className="agora-fb-time">
+                                {formatRelativeTime(rep.createdAt)}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                        <p className="agora-fb-body">
+                          {renderWithMentions(rep.body, book.members)}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {replyForId === c.id && allowComment && (
+                  <div className="agora-fb-reply-box">
+                    <MentionTextarea
+                      value={replyBody}
+                      onChange={setReplyBody}
+                      mentions={replyMentions}
+                      onMentionsChange={setReplyMentions}
+                      members={book.members}
+                      placeholder={t('agora.feedbackReplyPlaceholder')}
+                      maxLength={AGORA_REPLY_MAX_BODY_CHARS}
+                      disabled={busy}
+                      rows={2}
+                      onSubmitShortcut={() => void handleReply(entry)}
+                    />
+                    <div className="agora-fb-actions">
+                      <button
+                        type="button"
+                        className="agora-fb-link"
+                        disabled={busy}
+                        onClick={() => {
+                          setReplyForId(null);
+                          setReplyBody('');
+                          setReplyMentions([]);
+                        }}
+                      >
+                        {t('set.cancel')}
+                      </button>
+                      <button
+                        type="button"
+                        className="agora-fb-link is-strong"
+                        disabled={busy || !replyBody.trim()}
+                        onClick={() => void handleReply(entry)}
+                      >
+                        {t('agora.feedbackReply')}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="agora-fb-actions">
+                  <button
+                    type="button"
+                    className="agora-fb-link"
+                    onClick={() => handleJump(entry)}
+                  >
+                    {t('agora.feedbackJump')}
+                  </button>
+                  {allowComment && (
+                    <button
+                      type="button"
+                      className="agora-fb-link"
+                      onClick={() => {
+                        setReplyForId(replyForId === c.id ? null : c.id);
+                        setReplyBody('');
+                        setReplyMentions([]);
+                      }}
+                    >
+                      {t('agora.feedbackReply')}
+                    </button>
+                  )}
+                  {canResolve && (
+                    <button
+                      type="button"
+                      className="agora-fb-link"
+                      disabled={busy}
+                      onClick={() => void handleToggleResolve(entry)}
+                    >
+                      {c.resolved ? t('agora.feedbackReopen') : t('agora.feedbackResolve')}
+                    </button>
+                  )}
+                  {canEditOrDelete && (
+                    <>
+                      <button
+                        type="button"
+                        className="agora-fb-link"
+                        disabled={busy}
+                        onClick={() => {
+                          setEditingId(c.id);
+                          setEditBody(c.body);
+                        }}
+                      >
+                        {t('agora.feedbackEdit')}
+                      </button>
+                      <button
+                        type="button"
+                        className="agora-fb-link is-danger"
+                        disabled={busy}
+                        onClick={() => void handleDelete(entry)}
+                      >
+                        {t('agora.feedbackDelete')}
+                      </button>
+                    </>
+                  )}
+                </div>
+              </article>
+            );
+          })
+        )}
+      </div>
+    </aside>
+  );
+}

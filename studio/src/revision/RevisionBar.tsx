@@ -14,6 +14,7 @@ import { useToast } from '../shell/Toasts';
 import { useConfirm } from '../shell/Dialog';
 import { acceptSuggestions } from './accept';
 import { placedSuggestions } from './plugin';
+import { getAgoraActions, useAgoraState } from '../agora/state';
 import {
   addCommentReply,
   addSectionComment,
@@ -156,6 +157,8 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
   const { t, lang } = useLocale();
   const toast = useToast();
   const ui = useEditorialUi();
+  const ag = useAgoraState();
+  const isAgoraBook = ag.activeBook !== null;
   const [cat, setCat] = useState<CommentCategory>('general');
   const [draft, setDraft] = useState('');
   const [replyDraft, setReplyDraft] = useState('');
@@ -212,6 +215,11 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
 
   const saveComment = () => {
     if (!ui.composer || !draft.trim()) return;
+    if (isAgoraBook) {
+      closeCommentComposer();
+      getAgoraActions()?.openFeedback('chapter');
+      return;
+    }
     const created = addSectionComment(ydoc, sectionMap, {
       anchor: ui.composer,
       body: draft,
@@ -414,6 +422,7 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
         <div className="rev-quick" id="revQuickCard">
           <div className="rev-quick-head">
             <span className="rev-meta-line">
+              {focusedComment.authorName ? `${focusedComment.authorName} · ` : ''}
               {t(CATEGORY_KEY[focusedComment.category])}
               {focusedComment.resolved ? ` · ${t('next.rev.filterResolved')}` : ''}
             </span>
@@ -427,68 +436,87 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
             <div className="rev-replies">
               {focusedComment.replies.map((rep) => (
                 <p className="rev-reply" key={rep.id}>
+                  {rep.authorName ? <strong>{rep.authorName}: </strong> : null}
                   {rep.body}
                 </p>
               ))}
             </div>
           )}
-          <div className="rev-reply-row">
-            <input
-              type="text"
-              className="txt-input rev-reply-input"
-              placeholder={t('next.rev.replyPh')}
-              value={replyDraft}
-              onChange={(e) => setReplyDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && replyDraft.trim()) {
-                  e.preventDefault();
-                  addCommentReply(ydoc, sectionMap, focusedComment.id, replyDraft);
-                  setReplyDraft('');
-                }
-              }}
-            />
-            <button
-              type="button"
-              className="rev-btn"
-              data-tip="next.rev.replyTip"
-              disabled={!replyDraft.trim()}
-              onClick={() => {
-                addCommentReply(ydoc, sectionMap, focusedComment.id, replyDraft);
-                setReplyDraft('');
-              }}
-            >
-              {t('next.rev.reply')}
-            </button>
-          </div>
-          <div className="rev-quick-actions">
-            <button
-              type="button"
-              className="rev-btn"
-              id="btnRevCmtResolve"
-              data-tip={focusedComment.resolved ? 'next.rev.reopenTip' : 'next.rev.resolveTip'}
-              onClick={() => {
-                setCommentResolved(ydoc, sectionMap, focusedComment.id, !focusedComment.resolved);
-                if (!focusedComment.resolved) focusEditorialItem(null);
-              }}
-            >
-              <Icon name={focusedComment.resolved ? 'RotateCcw' : 'CheckCircle2'} />
-              <span>{t(focusedComment.resolved ? 'next.rev.reopen' : 'next.rev.resolve')}</span>
-            </button>
-            <button
-              type="button"
-              className="rev-btn"
-              id="btnRevCmtDelete"
-              data-tip="next.rev.deleteTip"
-              onClick={() => {
-                const restore = deleteSectionComment(ydoc, sectionMap, focusedComment.id);
-                focusEditorialItem(null);
-                if (restore) deletedToast(toast, t, restore);
-              }}
-            >
-              <Icon name="Trash2" />
-              <span>{t('next.rev.delete')}</span>
-            </button>
-          </div>
+          {isAgoraBook ? (
+            <div className="rev-quick-actions">
+              <button
+                type="button"
+                className="rev-btn"
+                onClick={() => {
+                  focusEditorialItem(null);
+                  getAgoraActions()?.openFeedback('chapter');
+                }}
+              >
+                <Icon name="MessagesSquare" />
+                <span>{t('agora.feedbackTitle')}</span>
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="rev-reply-row">
+                <input
+                  type="text"
+                  className="txt-input rev-reply-input"
+                  placeholder={t('next.rev.replyPh')}
+                  value={replyDraft}
+                  onChange={(e) => setReplyDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && replyDraft.trim()) {
+                      e.preventDefault();
+                      addCommentReply(ydoc, sectionMap, focusedComment.id, replyDraft);
+                      setReplyDraft('');
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  className="rev-btn"
+                  data-tip="next.rev.replyTip"
+                  disabled={!replyDraft.trim()}
+                  onClick={() => {
+                    addCommentReply(ydoc, sectionMap, focusedComment.id, replyDraft);
+                    setReplyDraft('');
+                  }}
+                >
+                  {t('next.rev.reply')}
+                </button>
+              </div>
+              <div className="rev-quick-actions">
+                <button
+                  type="button"
+                  className="rev-btn"
+                  id="btnRevCmtResolve"
+                  data-tip={focusedComment.resolved ? 'next.rev.reopenTip' : 'next.rev.resolveTip'}
+                  onClick={() => {
+                    setCommentResolved(ydoc, sectionMap, focusedComment.id, !focusedComment.resolved);
+                    if (!focusedComment.resolved) focusEditorialItem(null);
+                  }}
+                >
+                  <Icon name={focusedComment.resolved ? 'RotateCcw' : 'CheckCircle2'} />
+                  <span>{t(focusedComment.resolved ? 'next.rev.reopen' : 'next.rev.resolve')}</span>
+                </button>
+                <button
+                  type="button"
+                  className="rev-btn"
+                  id="btnRevCmtDelete"
+                  data-tip="next.rev.deleteTip"
+                  onClick={() => {
+                    const restore = deleteSectionComment(ydoc, sectionMap, focusedComment.id);
+                    focusEditorialItem(null);
+                    if (restore) deletedToast(toast, t, restore);
+                  }}
+                >
+                  <Icon name="Trash2" />
+                  <span>{t('next.rev.delete')}</span>
+                </button>
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>

@@ -13,6 +13,7 @@ Status: **proposal, not built.** Written 2026-12-03 on `feat/l10n-extract`, besi
 | `client/reset/index.html` (`/reset?token=…`) | 6 KB | the app (`readClientPage`, Caddy proxies `/reset*`) | no (a token page) |
 | `client/support/index.html` (`/support`) | 14 KB | the app, slots filled (`fillSlots`), only with `KOFI_URL` | in the sitemap when Ko-fi is on |
 | `client/thanks/index.html` (`/thanks`) | 3 KB | the app, slots filled | no |
+| `src/agora/landing.ts` (`/agora/invite/:token`) | ~6 KB | the app (`createAgoraPageRouter`, behind `AGORA_ENABLED`) | no (private single-use token invite; English-only in Part 1 until Agora opens beyond the allowlist) |
 
 Facts that shape any plan:
 

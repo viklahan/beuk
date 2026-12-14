@@ -10,7 +10,9 @@ import { sectionKey } from '../pictures/pictures';
 import { Dialog } from '../shell/Dialog';
 import { Icon } from '../shell/Icon';
 import { useDismissToasts, useToast } from '../shell/Toasts';
-import { applyToEvery, countWords, ctxOf, planFor, removalPlan, removeFromEvery, ROWS, undoEvery, type Applied, type RowId, type RowPlan, type Said } from './everych';
+import { applyToEvery, applyToEveryAgora, countWords, ctxOf, planFor, removalPlan, removeFromEvery, removeFromEveryAgora, ROWS, undoEvery, type Applied, type RowId, type RowPlan, type Said } from './everych';
+import { createAgoraSnapshot } from '../agora/api';
+import { getAgoraState } from '../agora/state';
 
 /* "Use on every chapter…" (2026-11-24): the button at the end of a chapter's settings (after the art rows,
    src/editor/EditorMeta.tsx) and its dialog. What is copied, to which chapters, and how it is undone is
@@ -103,7 +105,7 @@ export function EveryChapter({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<un
     if (r.skipped === 0) toast(t('chop.undone'), 'Undo2');
     else toast(t('everych.undonePart', { n: r.skipped, snap: t('history.auto.chapterop') }), 'History');
   };
-  const apply = () => {
+  const apply = async () => {
     const why = arrivingRefusal(ydoc, t);
     if (why) {
       show(false);
@@ -111,9 +113,15 @@ export function EveryChapter({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<un
       return;
     }
     settleActiveEditor(); // the open chapter's pending normalisation first, so the snapshot's text is settled
+    const activeAgora = getAgoraState().activeBook;
     let rec: Applied | null;
     try {
-      rec = applyToEvery(c, ydoc, sourceId, ticked);
+      rec = activeAgora
+        ? await applyToEveryAgora(c, ydoc, sourceId, ticked, async () => {
+            const res = await createAgoraSnapshot(activeAgora.agoraBookId, 'chapterop', '');
+            return { stored: res.stored, id: res.snapshot.id };
+          })
+        : applyToEvery(c, ydoc, sourceId, ticked);
     } catch (e) {
       show(false);
       failed(e);
@@ -140,7 +148,7 @@ export function EveryChapter({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<un
   /** Why the removal cannot be opened now, or null: a chapter's text still arriving, or no chapter having any of it. */
   const rmWhy = waitReason ?? (rmAny ? null : t('everych.rmNoneAll'));
   const rmChosen = rmPlan.rows.find((r) => r.id === rmPicked && r.has > 0) ?? null;
-  const remove = () => {
+  const remove = async () => {
     const why = arrivingRefusal(ydoc, t);
     if (why) {
       rmShow(false);
@@ -149,9 +157,15 @@ export function EveryChapter({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<un
     }
     if (!rmChosen) return;
     settleActiveEditor(); // as the copy: the open chapter's pending normalisation first
+    const activeAgora = getAgoraState().activeBook;
     let rec: Applied | null;
     try {
-      rec = removeFromEvery(c, ydoc, rmChosen.id);
+      rec = activeAgora
+        ? await removeFromEveryAgora(c, ydoc, rmChosen.id, async () => {
+            const res = await createAgoraSnapshot(activeAgora.agoraBookId, 'chapterop', '');
+            return { stored: res.stored, id: res.snapshot.id };
+          })
+        : removeFromEvery(c, ydoc, rmChosen.id);
     } catch (e) {
       rmShow(false);
       toast(t('everych.rmFailed', { error: e instanceof Error && e.message ? e.message : String(e) }), 'TriangleAlert');
@@ -252,7 +266,7 @@ export function EveryChapter({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<un
           <button className="tb-btn" id="btnEveryChRmCancel" type="button" onClick={() => rmShow(false)}>
             {t('set.cancel')}
           </button>
-          <button className="tb-btn primary" id="btnEveryChRmApply" type="button" disabled={!rmChosen} onClick={remove}>
+          <button className="tb-btn primary" id="btnEveryChRmApply" type="button" disabled={!rmChosen} onClick={() => void remove()}>
             {t('everych.rmApply')}
           </button>
         </div>
@@ -299,7 +313,7 @@ export function EveryChapter({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<un
           <button className="tb-btn" id="btnEveryChCancel" type="button" onClick={() => show(false)}>
             {t('set.cancel')}
           </button>
-          <button className="tb-btn primary" id="btnEveryChApply" type="button" disabled={ticked.length === 0} onClick={apply}>
+          <button className="tb-btn primary" id="btnEveryChApply" type="button" disabled={ticked.length === 0} onClick={() => void apply()}>
             {t('everych.apply')}
           </button>
         </div>

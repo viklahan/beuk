@@ -21,6 +21,7 @@ import { useLocale } from '../i18n/LocaleProvider';
 import type { UiKey } from '../i18n/strings';
 import { Icon } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
+import { getAgoraActions, useAgoraState } from '../agora/state';
 import { openCovenant } from '../covenant/CovenantDialog';
 import { acceptedToast, CATEGORY_KEY, deletedToast, jumpToEditorialAnchor, jumpToSuggestion, listedDetached, rejectedToast, usePlacedIds } from './RevisionBar';
 import { acceptSuggestions } from './accept';
@@ -315,6 +316,8 @@ function RevisionsTab({
   const { t, lang } = useLocale();
   const toast = useToast();
   const ui = useEditorialUi();
+  const ag = useAgoraState();
+  const isAgoraBook = ag.activeBook !== null;
   const suggestOn = suggestModeAvailable();
   const [filter, setFilter] = useState<RevFilter>(suggestOn ? 'all' : 'comments');
   const [replyText, setReplyText] = useState<Record<string, string>>({});
@@ -526,12 +529,13 @@ function RevisionsTab({
                   <div className="rev-replies">
                     {c.replies.map((rep) => (
                       <p className="rev-reply" key={rep.id}>
+                        {rep.authorName ? <strong>{rep.authorName}: </strong> : null}
                         {rep.body}
                       </p>
                     ))}
                   </div>
                 )}
-                {sectionMap && (
+                {sectionMap && !isAgoraBook && (
                   <div className="rev-reply-row" onClick={(e) => e.stopPropagation()}>
                     <input
                       type="text"
@@ -563,30 +567,43 @@ function RevisionsTab({
                 )}
                 {sectionMap && (
                   <div className="rev-card-actions" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      type="button"
-                      className="rev-btn"
-                      data-cmt-resolve={c.id}
-                      data-tip={c.resolved ? 'next.rev.reopenTip' : 'next.rev.resolveTip'}
-                      onClick={() => setCommentResolved(ydoc, sectionMap, c.id, !c.resolved)}
-                    >
-                      <Icon name={c.resolved ? 'RotateCcw' : 'CheckCircle2'} />
-                      <span>{t(c.resolved ? 'next.rev.reopen' : 'next.rev.resolve')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="rev-btn"
-                      data-cmt-delete={c.id}
-                      data-tip="next.rev.deleteTip"
-                      onClick={() => {
-                        const restore = deleteSectionComment(ydoc, sectionMap, c.id);
-                        if (ui.activeId === c.id) focusEditorialItem(null);
-                        if (restore) deletedToast(toast, t, restore);
-                      }}
-                    >
-                      <Icon name="Trash2" />
-                      <span>{t('next.rev.delete')}</span>
-                    </button>
+                    {isAgoraBook ? (
+                      <button
+                        type="button"
+                        className="rev-btn"
+                        onClick={() => getAgoraActions()?.openFeedback('chapter')}
+                      >
+                        <Icon name="MessagesSquare" />
+                        <span>{t('agora.feedbackTitle')}</span>
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className="rev-btn"
+                          data-cmt-resolve={c.id}
+                          data-tip={c.resolved ? 'next.rev.reopenTip' : 'next.rev.resolveTip'}
+                          onClick={() => setCommentResolved(ydoc, sectionMap, c.id, !c.resolved)}
+                        >
+                          <Icon name={c.resolved ? 'RotateCcw' : 'CheckCircle2'} />
+                          <span>{t(c.resolved ? 'next.rev.reopen' : 'next.rev.resolve')}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="rev-btn"
+                          data-cmt-delete={c.id}
+                          data-tip="next.rev.deleteTip"
+                          onClick={() => {
+                            const restore = deleteSectionComment(ydoc, sectionMap, c.id);
+                            if (ui.activeId === c.id) focusEditorialItem(null);
+                            if (restore) deletedToast(toast, t, restore);
+                          }}
+                        >
+                          <Icon name="Trash2" />
+                          <span>{t('next.rev.delete')}</span>
+                        </button>
+                      </>
+                    )}
                   </div>
                 )}
               </article>

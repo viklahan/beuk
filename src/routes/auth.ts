@@ -50,6 +50,8 @@ export interface AuthHooks {
   onSignedIn?: (user: { id: string; email: string }, req: Request, sessionToken: string) => void;
   /** Account hardening: a recovery code was spent at /login/code; `left` is how many stay unused. */
   onRecoveryUsed?: (user: { id: string; email: string }, left: number) => void;
+  /** Called when a user signs out so live real-time connections (e.g. Agora sockets) can be closed immediately. */
+  onSignedOut?: (userId: string) => void;
 }
 
 /** The sign-in code step: a challenge lives 5 minutes and allows 5 codes. */
@@ -313,8 +315,15 @@ export function authRoutes(
 
   router.post('/logout', async (req, res, next) => {
     try {
-      await destroySession(db, req);
+      const signedOutUserId = await destroySession(db, req);
       clearSessionCookie(res, config.cookieSecure);
+      if (signedOutUserId && hooks.onSignedOut) {
+        try {
+          hooks.onSignedOut(signedOutUserId);
+        } catch (err) {
+          console.error('[auth] onSignedOut hook failed', err);
+        }
+      }
       return res.status(204).end();
     } catch (err) {
       return next(err);
