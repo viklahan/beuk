@@ -17,7 +17,7 @@ import { ySyncPluginKey, type ProsemirrorMapping } from '@tiptap/y-tiptap';
    The seam it is built for: the binding instance's `_prosemirrorChanged`, wrapped at runtime (as revision/ride.ts
    does), calling `writeTextSteps` inside the binding's own `ySyncPluginKey` transaction and then the original, whose
    updateYFragment should then find nothing to write. Nothing in y-tiptap is edited. Installed on every chapter editor
-   (createChapterEditor, under the anchor ride), behind STEP_WRITER (off by default; the gate turns it on).
+   (createChapterEditor, under the anchor ride), behind STEP_WRITER (on by default since the gate, Task 7).
 
    Only text-only batches are written here (every step a closed text replace inside one textblock, exactly y-tiptap's
    own isTextReplacement). Structural batches (block replaces, open slices, ReplaceAroundSteps, mark steps) stay on
@@ -280,8 +280,8 @@ export function writeTextSteps(ydoc: Y.Doc, frag: Y.XmlFragment, mapping: Prosem
    in the plugin view's one doc.transact(…, ySyncPluginKey) (ySyncPlugin.ts:168-171), so the text, the ride's anchors
    and the undo capture travel as one transaction, one update, one stack item. */
 
-/** The default: off until the gate (Task 7). */
-export const STEP_WRITER = false;
+/** The default: on since the gate (Task 7, 2026-12-14: every studio test file green with it on, but one red both ways). */
+export const STEP_WRITER = true;
 let override: boolean | null = null;
 
 /** Whether the writer writes: the tests' override if set, else STEP_WRITER. Read per call. */

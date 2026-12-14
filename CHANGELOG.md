@@ -4,6 +4,13 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-14 — Typing is written to your book exactly as you typed it
+
+When you type, delete or drag words inside a paragraph, Beuk now writes exactly that change to the book, letter for
+letter, instead of comparing the paragraph before and after and saving the difference. You see nothing new. Where
+it shows: the same paragraph open in two tabs, with a sentence dragged in each at almost the same moment, no longer
+ends up with the two moves woven into one jumbled sentence.
+
 ## 2026-12-12 — New: My signatures
 
 You can draw your signature (or upload a photo or scan of it) in the Style tab's new My signatures section, and Beuk

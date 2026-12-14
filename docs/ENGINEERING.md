@@ -4062,6 +4062,9 @@ Must fix before Suggest is switched on (final whole-branch review, 2026-12-11):
   either. The fix needs a design choice (V): a knowledge stamp so that a tab
   can tell a structural write was made without an entry, or writing the
   text to Yjs by the editor's own steps (forking the binding's write path).
+  V took the fork: the step writer (`studio/src/editor/stepWriter.ts`), on
+  since 2026-12-14 (Task 7). With it on, 954479277 and the other seeds red
+  with it off (3238950330, 4097487275, 4294446387, 1531785524) are green.
 - **The property test's two-tab check is words-only** in about 12% of its
   placed checks: those do not check that a suggestion is on its own words.
 
