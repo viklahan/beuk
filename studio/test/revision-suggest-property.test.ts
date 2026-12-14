@@ -436,6 +436,10 @@ const TWO_TAB_SEEDS = process.env.BEUK_PROP_TWO_TAB_SEEDS
   ? process.env.BEUK_PROP_TWO_TAB_SEEDS.split(',').map(Number)
   : [
       1476046130, 7, 99, 31337, 1721821913, 1473296979,
+      // 4294446387: a random seed CI drew on PR #262 (2026-12-13). Red on main 4e00b610 and on 7b116005 (before #261),
+      // with Suggest mode switched off: a fault of the Suggest-mode two-tab drag path, not of #261 or #262. Pinned on
+      // V's word so it is red on every run until that fault is fixed (not skipped, not marked as expected to fail).
+      4294446387,
       // 954479277: the seed the shrunk repro in revision-suggest-anchors.test.ts came from; red on y-tiptap's diff path,
       // so it runs where the step writer is on (always, once STEP_WRITER is on)
       ...(stepWriterOn() ? [954479277] : []),
