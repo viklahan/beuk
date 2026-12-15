@@ -197,6 +197,8 @@ export interface ManagedConnection {
   unauthQueued: number;
   closed: boolean;
   closeReason?: string;
+  /** I-5: fires when this socket's session expires (armed when a book's auth is cached); cleared on close. */
+  sessionTimer?: ReturnType<typeof setTimeout>;
   /** Transport hook invoked to close the underlying socket (code 4401/4403/4408/etc.). */
   close: (code?: number, reason?: string) => void;
   /** Transport hook invoked when a server-side update should be pushed. */
@@ -452,6 +454,46 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     return { ok: true, user };
   };
 
+  /* I-5: a socket's session ends at its expiry, even for chapters it already has open. Sessions do not slide (a use
+     moves only last_seen_at), so the expiry cached with a book's auth is exact. At it the socket closes as signed
+     out, as a sign-out does; an edit that arrives first is refused. One timer per socket: every book on it shares
+     the session. setTimeout cannot wait past 2^31-1 ms, so a longer wait is taken in steps. */
+  const MAX_TIMER_MS = 2_147_483_647;
+  const sessionExpired = (conn: ManagedConnection): boolean => {
+    const now = Date.now();
+    for (const a of conn.bookAuths.values()) {
+      if (a.sessionExpiresAt !== undefined && now >= a.sessionExpiresAt) return true;
+    }
+    return false;
+  };
+  const endExpiredSession = (conn: ManagedConnection): void => {
+    if (conn.closed) return;
+    conn.bookAuths.clear();
+    conn.pendingBookAuths.clear();
+    conn.documents.clear();
+    conn.close(4401, 'signed_out');
+  };
+  const armSessionExpiry = (conn: ManagedConnection, expiresAt: number): void => {
+    if (conn.closed || conn.sessionTimer !== undefined) return;
+    const fire = (): void => {
+      conn.sessionTimer = undefined;
+      if (conn.closed) return;
+      const left = expiresAt - Date.now();
+      if (left > 0) {
+        conn.sessionTimer = setTimeout(fire, Math.min(left, MAX_TIMER_MS));
+        conn.sessionTimer.unref?.();
+        return;
+      }
+      endExpiredSession(conn);
+    };
+    conn.sessionTimer = setTimeout(fire, Math.min(Math.max(0, expiresAt - Date.now()), MAX_TIMER_MS));
+    conn.sessionTimer.unref?.();
+  };
+  const disarmSessionExpiry = (conn: ManagedConnection): void => {
+    if (conn.sessionTimer !== undefined) clearTimeout(conn.sessionTimer);
+    conn.sessionTimer = undefined;
+  };
+
   const registerConnection: AgoraHub['registerConnection'] = (user, hooks) => {
     if (countUserConnections(user.id) >= config.maxConnectionsPerUser) {
       throw new AgoraAuthError(
@@ -476,6 +518,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
         if (conn.closed) return;
         conn.closed = true;
         conn.closeReason = reason;
+        disarmSessionExpiry(conn);
         conn.pendingBookAuths.clear();
         conn.pendingBookQueues.clear();
         conn.unauthQueued = 0;
@@ -494,6 +537,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
     const conn = connections.get(connId);
     if (conn) {
       conn.closed = true;
+      disarmSessionExpiry(conn);
       conn.bookAuths.clear();
       conn.pendingBookAuths.clear();
       conn.pendingBookQueues.clear();
@@ -582,6 +626,7 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
             const endGen = currentMembershipGen(parsed.bookId, user.id);
             if (conn && !conn.closed && endGen === startGen) {
               conn.bookAuths.set(parsed.bookId, bookAuth);
+              if (bookAuth.sessionExpiresAt !== undefined) armSessionExpiry(conn, bookAuth.sessionExpiresAt);
             }
             return bookAuth;
           } finally {
@@ -701,6 +746,10 @@ export function createAgoraHub(deps: AgoraServerDeps): AgoraHub {
 
   const handleClientUpdate: AgoraHub['handleClientUpdate'] = async (conn, docName, rawUpdate, opts) => {
     if (conn.closed) {
+      return { accepted: false, reason: agoraT('agora.error.connectionClosed') };
+    }
+    if (sessionExpired(conn)) {
+      endExpiredSession(conn); // I-5: the session ended; the edit is not taken
       return { accepted: false, reason: agoraT('agora.error.connectionClosed') };
     }
     if (rawUpdate.byteLength > config.maxPayloadBytes) {

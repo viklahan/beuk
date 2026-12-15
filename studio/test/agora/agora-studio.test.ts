@@ -60,6 +60,7 @@ const EN: Record<string, string> = {
   'agora.presenceLeft': '{name} left the circle',
   'agora.writeRefusedOne': 'The circle did not accept a change, so it is not saved (1 change kept on this device)',
   'agora.writeRefused': 'The circle did not accept a change, so it is not saved ({n} changes kept on this device)',
+  'agora.docTooLargeOne': 'This section or book metadata is too large to save to the circle — trim large pasted content or split long chapters (1 change waiting)',
 };
 
 const t = (key: string, params?: Record<string, unknown>): string => {
@@ -587,7 +588,7 @@ describe('agora.transport.spineAuthTimeout', () => {
 /* The circle refuses a write (src/agora/wsServer.ts answers an update it does not store with an error that echoes the
    update's seq: write_refused, a read-only document, a closed connection). Before, the studio dropped that answer: the
    change stayed "waiting" forever, with no reason, and a later acknowledgement could paint the line green. */
-describe('agora.transport.writeRefused', () => {
+describe('agora.transport: a change the circle did not store (writeRefused, docTooLarge)', () => {
   const REASON = 'This change to a comment was not accepted: comments are saved through the circle.';
   function start(id: string, mem: Map<string, string>, sock = makeFakeSocket()) {
     const spine = makeSampleSpine();
@@ -661,5 +662,40 @@ describe('agora.transport.writeRefused', () => {
     sock.emitMessage({ type: 'stored', documentName: first.documentName, seq: first.seq });
     expect(formatSyncLine(getAgoraState().sync, t).label).toBe('Saved to the circle');
     await ctrl.destroy();
+  });
+
+  /* V, 2026-12-14: a change too large for the circle is kept the same way. The server measures a chapter against the
+     copy it holds; once it has refused the large change, a later small one fits and is stored. Before, that later
+     acknowledgement cleared the large change and the line read "Saved to the circle" while the circle lacked it. */
+  describe('a change too large for the circle', () => {
+    const TOO_LARGE = 'This section or book metadata is too large to save to the circle — trim large pasted content or split long chapters (1 change waiting)';
+
+    it('a later save of another change keeps it, and the line never reads saved', async () => {
+      const { ctrl, sock, edit, updates } = start('ag-toolarge-1', new Map());
+      edit('Quietly, ');
+      const first = updates()[0];
+      sock.emitMessage({ type: 'error', documentName: first.documentName, code: 'doc_too_large', message: 'too large', seq: first.seq });
+      expect(ctrl.getUnsyncedCount()).toBe(1);
+      expect(formatSyncLine(getAgoraState().sync, t).label).toBe(TOO_LARGE);
+      edit('A ');
+      const second = updates()[1];
+      sock.emitMessage({ type: 'stored', documentName: second.documentName, seq: second.seq });
+      expect(ctrl.getUnsyncedCount()).toBe(1);
+      expect(getAgoraState().sync.oversizedError).toBe('doc_too_large');
+      expect(getAgoraState().sync.state).not.toBe('saved');
+      expect(formatSyncLine(getAgoraState().sync, t).label).toBe(TOO_LARGE);
+      await ctrl.destroy();
+    });
+
+    it('a stored message with no seq does not clear it either', async () => {
+      const { ctrl, sock, edit, updates } = start('ag-toolarge-2', new Map());
+      edit('Quietly, ');
+      const first = updates()[0];
+      sock.emitMessage({ type: 'error', documentName: first.documentName, code: 'doc_too_large', message: 'too large', seq: first.seq });
+      sock.emitMessage({ type: 'stored', documentName: first.documentName });
+      expect(ctrl.getUnsyncedCount()).toBe(1);
+      expect(getAgoraState().sync.oversizedError).toBe('doc_too_large');
+      await ctrl.destroy();
+    });
   });
 });

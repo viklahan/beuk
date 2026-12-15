@@ -374,19 +374,55 @@ test('I-5: after the session expires, the old socket cannot open another chapter
   try {
     const short = await createSession(c.e.db, c.co.id, 3 / 86_400, 'Short-lived'); // expires in 3 seconds
     const s = await c.e.socket(`${SESSION_COOKIE}=${short.token}`);
+    // listened for from the start: since the other half of I-5 the socket closes AT expiry, before the chapter is asked
+    const closedAt = new Promise<Rec>((r) => s.ws.once('close', (code: number) => r({ type: 'closed', code })));
     s.ws.send(JSON.stringify({ type: 'sync_step_1', documentName: spineDocName(c.bookId), payload: b64(Y.encodeStateVector(new Y.Doc())) }));
     const st = await s.waitFor((m) => m.type === 'status' && m.documentName === spineDocName(c.bookId), 'spine status');
     assert.equal(st.readOnly, false, 'the live session opens the spine');
     await new Promise((r) => setTimeout(r, Math.max(0, short.expiresAt.getTime() - Date.now()) + 300));
     const chapter = sectionDocName(c.bookId, c.k2);
-    s.ws.send(JSON.stringify({ type: 'sync_step_1', documentName: chapter, payload: b64(Y.encodeStateVector(new Y.Doc())) }));
+    if (s.ws.readyState === WebSocket.OPEN) s.ws.send(JSON.stringify({ type: 'sync_step_1', documentName: chapter, payload: b64(Y.encodeStateVector(new Y.Doc())) }));
     const answer = await Promise.race([
       s.waitFor((m) => m.documentName === chapter && (m.type === 'sync_step_2' || m.type === 'error' || m.type === 'status'), 'chapter answer'),
-      new Promise<Rec>((r) => s.ws.once('close', (code: number) => r({ type: 'closed', code }))),
+      closedAt,
     ]);
     assert.notEqual(answer.type, 'sync_step_2', 'the chapter is not served: ' + JSON.stringify(answer).slice(0, 200));
     assert.ok(answer.type === 'error' || answer.type === 'closed', JSON.stringify(answer).slice(0, 200));
     s.ws.close();
+  } finally {
+    await c.done();
+  }
+});
+
+/* I-5, the other half (found by Gemini's round 6, confirmed on main 2026-12-14): a chapter opened BEFORE the session
+   expired kept taking edits after it, for as long as the socket lived. Sessions do not slide (only last_seen_at moves),
+   so the socket's cached expiry is exact: at it, the socket closes as signed out, and an edit that arrives is refused. */
+test('I-5: after the session expires, an edit to a chapter opened before it is not stored, and the socket closes 4401', async () => {
+  const c = await scene();
+  try {
+    const short = await createSession(c.e.db, c.co.id, 4 / 86_400, 'Short-lived'); // expires in 4 seconds
+    const s = await c.e.socket(`${SESSION_COOKIE}=${short.token}`);
+    const closed = new Promise<number>((r) => s.ws.once('close', (code: number) => r(code)));
+    s.ws.send(JSON.stringify({ type: 'sync_step_1', documentName: spineDocName(c.bookId), payload: b64(Y.encodeStateVector(new Y.Doc())) }));
+    await s.waitFor((m) => m.type === 'status' && m.documentName === spineDocName(c.bookId), 'spine status');
+    const chapter = sectionDocName(c.bookId, c.k2);
+    const local = new Y.Doc();
+    s.ws.send(JSON.stringify({ type: 'sync_step_1', documentName: chapter, payload: b64(Y.encodeStateVector(local)) }));
+    const step2 = await s.waitFor((m) => m.type === 'sync_step_2' && m.documentName === chapter, 'chapter served while the session lives');
+    Y.applyUpdate(local, Buffer.from(String(step2.payload), 'base64'));
+    await new Promise((r) => setTimeout(r, Math.max(0, short.expiresAt.getTime() - Date.now()) + 300));
+    let upd = new Uint8Array();
+    local.once('update', (u: Uint8Array) => { upd = u; });
+    local.transact(() => { local.getText('probe').insert(0, 'WRITTEN_AFTER_EXPIRY'); });
+    if (s.ws.readyState === WebSocket.OPEN) s.ws.send(JSON.stringify({ type: 'update', documentName: chapter, seq: 9, payload: b64(upd) }));
+    const answer = await Promise.race([
+      s.waitFor((m) => m.documentName === chapter && m.type === 'stored', 'stored').then(() => 'stored' as const),
+      closed.then((code) => code),
+      new Promise<'timeout'>((r) => setTimeout(() => r('timeout'), 4000)),
+    ]);
+    assert.equal(answer, 4401, 'the socket closes as signed out; the edit is not stored (got ' + String(answer) + ')');
+    const live = await c.e.hub.loadDocument(chapter);
+    assert.equal(live.getText('probe').toString(), '', 'the edit is not in the live chapter');
   } finally {
     await c.done();
   }
