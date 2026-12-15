@@ -12,7 +12,7 @@ weatherReading: Broken cloud, 23 °C
 weatherNote: at local noon · the day’s high, 26 °C, came at 9 a.m.
 weatherIcon: weather.svg
 ---
-## Sources — published November 30 to December 6, fetched in full December 15, 2026
+## Sources — fetched in full December 15, 2026, all published November 30 to December 6
 
 - [Ingram Content Group — Ingram Industries Explores the Sale of Ingram Content Group (Dec. 2)](https://www.ingramcontent.com/news/ingram-industries-explores-the-sale-of-ingram-content-group)
 - [Defector — Here’s Why People Are Panicking About The Sale Of Ingram Content Group, by Kelsey McKinney (Dec. 4)](https://defector.com/heres-why-people-are-panicking-about-the-sale-of-ingram-content-group)
