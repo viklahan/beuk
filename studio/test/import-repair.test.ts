@@ -50,7 +50,8 @@ async function docx(paras: [string | null, string][]): Promise<Uint8Array> {
   z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
   z.file('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
   z.file('word/styles.xml', '<?xml version="1.0" encoding="UTF-8"?><w:styles ' + W + '><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style></w:styles>');
-  const body = paras.map(([st, s]) => '<w:p>' + (st ? '<w:pPr><w:pStyle w:val="' + st + '"/></w:pPr>' : '') + '<w:r><w:t xml:space="preserve">' + s.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</w:t></w:r></w:p>').join('');
+  /* a text that starts with a form feed starts on a new page (a page break before it, as Word writes one) */
+  const body = paras.map(([st, s]) => '<w:p>' + (st ? '<w:pPr><w:pStyle w:val="' + st + '"/></w:pPr>' : '') + (s.startsWith('\f') ? '<w:r><w:br w:type="page"/></w:r>' : '') + '<w:r><w:t xml:space="preserve">' + s.replace(/^\f/, '').replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</w:t></w:r></w:p>').join('');
   z.file('word/document.xml', '<?xml version="1.0" encoding="UTF-8"?><w:document ' + W + '><w:body>' + body + '</w:body></w:document>');
   return z.generateAsync({ type: 'uint8array' });
 }
@@ -298,5 +299,62 @@ describe('the repair leaves alone what needs no repair', () => {
     expect(paragraphs).toContain(WRAPPED.join(' '));
     const joined = rep.items.filter((i) => i.kind === 'repairFix' && (i.data as Rec).code === 'hardWrappedBlock');
     expect(joined.map((i) => (i.data as Rec).n)).toEqual([1]);
+  }, 120_000);
+});
+
+/* BEUK:fewchapters — a file whose own layout shows chapters the import could not read (V, 2026-12-15; the follow-up
+   owed since a writer's manuscript came in as one Preface on 2026-12-08): the words all arrive, so no count is off,
+   and nothing on the card said so. Six stories, each starting on a new page, titled in a style Beuk does not read
+   as a heading, come in as one chapter. The card now says how many new pages the file starts and, where those pages
+   open with lines in one style, names it. It is a warning, not an offer: a file with styles is never offered the
+   repair (V, 2026-12-09). */
+describe('a file that came in without its chapters says so on the card', () => {
+  beforeAll(setup, 180_000);
+  const STORIES = ['The Salt Ledger', 'Pier Nine at Dawn', 'A Missing Clearance Flag', 'Iron-Gall Ink', 'The South Light', 'Coal Smoke and Ballast'];
+  /* each story on a new page (a page break before its title), its title in the style given, two paragraphs of prose */
+  const stories = (style: string | null): [string | null, string][] =>
+    STORIES.flatMap((t, i) => [[style, '\f' + t], [null, PROSE + ' ' + i + '.'], [null, PROSE + ' again ' + i + '.']] as [string | null, string][]);
+  const few = (rep: Rep) => rep.items.find((i) => i.kind === 'fewChapters');
+
+  it('six stories on six new pages, titled in a style Beuk does not read as a heading: one chapter, and the card names the style', async () => {
+    const { rep, secs } = await importDocx(await docx([['Heading1', 'The Glass Harbor'], ...stories('StoryTitle')]), { supplied: true, repair: false });
+    expect(secs.filter((s) => s.type === 'chapter')).toHaveLength(1);
+    expect(few(rep) && few(rep)!.data).toMatchObject({ chapters: 1, pages: 6, style: 'StoryTitle' });
+    expect(rep.items.some((i) => i.kind === 'repairOffer')).toBe(false);
+    lastApi!.irRenderReport();
+    const box = document.querySelector('#irBody .ir-few');
+    expect(box && box.textContent).toContain('the file starts 6 new pages');
+    expect(box!.textContent).toContain('“StoryTitle”');
+    expect(box!.querySelector('[data-irrepair]')).toBeNull();
+  }, 120_000);
+
+  it('new pages that open with plain paragraphs: the card says so without naming a style', async () => {
+    const { rep } = await importDocx(await docx([['Heading1', 'The Glass Harbor'], ...stories(null)]), { supplied: true, repair: false });
+    expect(few(rep) && few(rep)!.data).toMatchObject({ chapters: 1, pages: 6, style: null });
+    lastApi!.irRenderReport();
+    const box = document.querySelector('#irBody .ir-few');
+    expect(box && box.textContent).toContain('the file starts 6 new pages');
+    expect(box!.textContent).not.toContain('“');
+  }, 120_000);
+
+  it('a file with no styles at all whose layout the repair cannot read: the same warning', async () => {
+    const { rep } = await importDocx(await docx(stories('StoryTitle')), { supplied: true, repair: false });
+    expect(rep.items.some((i) => i.kind === 'repairOffer')).toBe(false);
+    expect(few(rep) && few(rep)!.data).toMatchObject({ pages: 6, style: 'StoryTitle' });
+  }, 120_000);
+
+  it('no warning where the chapters came in, and none where the card already offers the repair', async () => {
+    const fine = await importDocx(await docx(STORIES.flatMap((t, i) => [['Heading1', '\f' + t], [null, PROSE + ' ' + i + '.']] as [string | null, string][])), { supplied: true, repair: false });
+    expect(fine.secs.filter((s) => s.type === 'chapter')).toHaveLength(6);
+    expect(few(fine.rep)).toBeUndefined();
+    const offered = await importDocx(SPECIMEN, { supplied: true, repair: false });
+    expect(offered.rep.items.some((i) => i.kind === 'repairOffer')).toBe(true);
+    expect(few(offered.rep)).toBeUndefined();
+  }, 120_000);
+
+  it('a short book whose new pages all came in as sections of their own: a copyright page and one story give no warning', async () => {
+    const story = await importDocx(await docx([[null, 'The Glass Harbor'], [null, '\fCopyright © 2026 by A. Writer. All rights reserved.'], ['Heading1', '\fThe Salt Ledger'], [null, PROSE + ' One.'], [null, PROSE + ' Two.']]), { supplied: true, repair: false });
+    expect(story.secs.filter((s) => s.type === 'chapter')).toHaveLength(1);
+    expect(few(story.rep)).toBeUndefined();
   }, 120_000);
 });

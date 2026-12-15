@@ -33120,3 +33120,151 @@ From Gemini's Agora round-6 drop (2026-12-14). The English is the text the studi
 - **mr** मराठी *(UNSIGNED)*: `पुस्तक निर्यात करा`
 - **ja** 日本語 *(UNSIGNED)*: `本を書き出す`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `导出书籍`
+
+## 74. Import card: a file whose new pages did not come in as chapters (8 keys, new — all 14 non-English packs UNSIGNED)
+
+V, 2026-12-15: "add the warning for styled files" (the follow-up owed since 2026-12-08, when a writer's manuscript came in as one Preface). A Word file that starts new pages the import did not keep as chapters now says so on the import card, and names the style that opens those pages when they share one. The English is new; the 14 translations are my drafts, not checked by a native speaker. In Polish, Russian, Arabic, Japanese and Chinese the counted lines read "label: {n}", as the repair's own heading does there, so no plural form has to agree. Word's heading style is named as Word names it in each language; Hindi and Marathi keep the English "Heading 1", since I could not confirm the name Word shows in those languages.
+
+### `ir.card.fewHead`
+
+- **en** (source): Chapters may be missing: the file starts {n} new page
+- **es** Español *(UNSIGNED)*: `Puede que falten capítulos: el archivo empieza {n} página nueva`
+- **fr** Français *(UNSIGNED)*: `Des chapitres manquent peut-être : le fichier commence {n} nouvelle page`
+- **de** Deutsch *(UNSIGNED)*: `Möglicherweise fehlen Kapitel: Die Datei beginnt {n} neue Seite`
+- **it** Italiano *(UNSIGNED)*: `Forse mancano dei capitoli: il file inizia {n} nuova pagina`
+- **pt** Português *(UNSIGNED)*: `Podem faltar capítulos: o ficheiro começa {n} página nova`
+- **nl** Nederlands *(UNSIGNED)*: `Er ontbreken misschien hoofdstukken: het bestand begint {n} nieuwe pagina`
+- **pl** Polski *(UNSIGNED)*: `Może brakować rozdziałów. Nowe strony w pliku: {n}`
+- **ru** Русский *(UNSIGNED)*: `Возможно, не хватает глав. Новых страниц в файле: {n}`
+- **tr** Türkçe *(UNSIGNED)*: `Bölümler eksik olabilir: dosya {n} yeni sayfa başlatıyor`
+- **ar** العربية *(UNSIGNED)*: `قد تكون هناك فصول مفقودة. الصفحات الجديدة في الملف: {n}`
+- **hi** हिन्दी *(UNSIGNED)*: `शायद कुछ अध्याय छूट गए हैं: फ़ाइल {n} नया पेज शुरू करती है`
+- **mr** मराठी *(UNSIGNED)*: `कदाचित काही प्रकरणे सुटली आहेत: फाइल {n} नवे पान सुरू करते`
+- **ja** 日本語 *(UNSIGNED)*: `章が抜けている可能性があります。ファイル内の改ページ: {n}`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `可能缺少章节：文件中的新页数为 {n}`
+
+### `ir.card.fewHeadPlural`
+
+- **en** (source): Chapters may be missing: the file starts {n} new pages
+- **es** Español *(UNSIGNED)*: `Puede que falten capítulos: el archivo empieza {n} páginas nuevas`
+- **fr** Français *(UNSIGNED)*: `Des chapitres manquent peut-être : le fichier commence {n} nouvelles pages`
+- **de** Deutsch *(UNSIGNED)*: `Möglicherweise fehlen Kapitel: Die Datei beginnt {n} neue Seiten`
+- **it** Italiano *(UNSIGNED)*: `Forse mancano dei capitoli: il file inizia {n} nuove pagine`
+- **pt** Português *(UNSIGNED)*: `Podem faltar capítulos: o ficheiro começa {n} páginas novas`
+- **nl** Nederlands *(UNSIGNED)*: `Er ontbreken misschien hoofdstukken: het bestand begint {n} nieuwe pagina’s`
+- **pl** Polski *(UNSIGNED)*: `Może brakować rozdziałów. Nowe strony w pliku: {n}`
+- **ru** Русский *(UNSIGNED)*: `Возможно, не хватает глав. Новых страниц в файле: {n}`
+- **tr** Türkçe *(UNSIGNED)*: `Bölümler eksik olabilir: dosya {n} yeni sayfa başlatıyor`
+- **ar** العربية *(UNSIGNED)*: `قد تكون هناك فصول مفقودة. الصفحات الجديدة في الملف: {n}`
+- **hi** हिन्दी *(UNSIGNED)*: `शायद कुछ अध्याय छूट गए हैं: फ़ाइल {n} नए पेज शुरू करती है`
+- **mr** मराठी *(UNSIGNED)*: `कदाचित काही प्रकरणे सुटली आहेत: फाइल {n} नवी पाने सुरू करते`
+- **ja** 日本語 *(UNSIGNED)*: `章が抜けている可能性があります。ファイル内の改ページ: {n}`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `可能缺少章节：文件中的新页数为 {n}`
+
+### `ir.card.fewIntoOne`
+
+- **en** (source): The book came in as one chapter.
+- **es** Español *(UNSIGNED)*: `El libro entró como un solo capítulo.`
+- **fr** Français *(UNSIGNED)*: `Le livre est arrivé en un seul chapitre.`
+- **de** Deutsch *(UNSIGNED)*: `Das Buch kam als ein einziges Kapitel an.`
+- **it** Italiano *(UNSIGNED)*: `Il libro è arrivato come un solo capitolo.`
+- **pt** Português *(UNSIGNED)*: `O livro entrou como um único capítulo.`
+- **nl** Nederlands *(UNSIGNED)*: `Het boek kwam binnen als één hoofdstuk.`
+- **pl** Polski *(UNSIGNED)*: `Książka przyszła jako jeden rozdział.`
+- **ru** Русский *(UNSIGNED)*: `Книга пришла одной главой.`
+- **tr** Türkçe *(UNSIGNED)*: `Kitap tek bir bölüm olarak geldi.`
+- **ar** العربية *(UNSIGNED)*: `وصل الكتاب فصلًا واحدًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `किताब एक ही अध्याय के रूप में आई।`
+- **mr** मराठी *(UNSIGNED)*: `पुस्तक एकाच प्रकरणाच्या रूपात आले.`
+- **ja** 日本語 *(UNSIGNED)*: `本は 1 つの章として取り込まれました。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这本书导入后只有一个章节。`
+
+### `ir.card.fewIntoNone`
+
+- **en** (source): The book came in with no chapters.
+- **es** Español *(UNSIGNED)*: `El libro entró sin capítulos.`
+- **fr** Français *(UNSIGNED)*: `Le livre est arrivé sans chapitre.`
+- **de** Deutsch *(UNSIGNED)*: `Das Buch kam ohne Kapitel an.`
+- **it** Italiano *(UNSIGNED)*: `Il libro è arrivato senza capitoli.`
+- **pt** Português *(UNSIGNED)*: `O livro entrou sem capítulos.`
+- **nl** Nederlands *(UNSIGNED)*: `Het boek kwam binnen zonder hoofdstukken.`
+- **pl** Polski *(UNSIGNED)*: `Książka przyszła bez rozdziałów.`
+- **ru** Русский *(UNSIGNED)*: `Книга пришла без глав.`
+- **tr** Türkçe *(UNSIGNED)*: `Kitap bölümsüz geldi.`
+- **ar** العربية *(UNSIGNED)*: `وصل الكتاب بلا فصول.`
+- **hi** हिन्दी *(UNSIGNED)*: `किताब बिना अध्यायों के आई।`
+- **mr** मराठी *(UNSIGNED)*: `पुस्तक प्रकरणांशिवाय आले.`
+- **ja** 日本語 *(UNSIGNED)*: `本は章なしで取り込まれました。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这本书导入后没有章节。`
+
+### `ir.card.fewStyle`
+
+- **en** (source): Those pages open with lines in the style “{style}”, which Beuk does not read as a chapter title. In your writing app, give those lines a heading style (Heading 1 in Word and Google Docs), then import the file again.
+- **es** Español *(UNSIGNED)*: `Esas páginas empiezan con líneas en el estilo «{style}», que Beuk no lee como título de capítulo. En tu programa de escritura, da a esas líneas un estilo de título (Título 1 en Word y Google Docs) y vuelve a importar el archivo.`
+- **fr** Français *(UNSIGNED)*: `Ces pages commencent par des lignes dans le style « {style} », que Beuk ne lit pas comme un titre de chapitre. Dans votre logiciel d’écriture, donnez à ces lignes un style de titre (Titre 1 dans Word et Google Docs), puis importez de nouveau le fichier.`
+- **de** Deutsch *(UNSIGNED)*: `Diese Seiten beginnen mit Zeilen in der Formatvorlage „{style}“, die Beuk nicht als Kapiteltitel liest. Geben Sie diesen Zeilen in Ihrem Schreibprogramm eine Überschriften-Formatvorlage (Überschrift 1 in Word und Google Docs) und importieren Sie die Datei dann erneut.`
+- **it** Italiano *(UNSIGNED)*: `Quelle pagine si aprono con righe nello stile «{style}», che Beuk non legge come titolo di capitolo. Nel tuo programma di scrittura, assegna a quelle righe uno stile di titolo (Titolo 1 in Word e Google Docs), poi importa di nuovo il file.`
+- **pt** Português *(UNSIGNED)*: `Essas páginas começam com linhas no estilo «{style}», que o Beuk não lê como título de capítulo. No seu programa de escrita, dê a essas linhas um estilo de título (Título 1 no Word e no Google Docs) e importe o ficheiro de novo.`
+- **nl** Nederlands *(UNSIGNED)*: `Die pagina’s beginnen met regels in de stijl ‘{style}’, die Beuk niet als hoofdstuktitel leest. Geef die regels in je schrijfprogramma een kopstijl (Kop 1 in Word en Google Docs) en importeer het bestand daarna opnieuw.`
+- **pl** Polski *(UNSIGNED)*: `Te strony zaczynają się wierszami w stylu „{style}”, którego Beuk nie odczytuje jako tytułu rozdziału. W swoim programie do pisania nadaj tym wierszom styl nagłówka (Nagłówek 1 w Wordzie i Dokumentach Google), a potem zaimportuj plik ponownie.`
+- **ru** Русский *(UNSIGNED)*: `Эти страницы начинаются строками в стиле «{style}», который Beuk не читает как название главы. В своей программе для письма задайте этим строкам стиль заголовка («Заголовок 1» в Word и Google Документах), а затем импортируйте файл снова.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu sayfalar “{style}” stilindeki satırlarla başlıyor; Beuk bu stili bölüm başlığı olarak okumuyor. Yazı programınızda bu satırlara bir başlık stili verin (Word ve Google Dokümanlar’da Başlık 1), sonra dosyayı yeniden içe aktarın.`
+- **ar** العربية *(UNSIGNED)*: `تبدأ هذه الصفحات بأسطر بنمط «{style}»، وهو نمط لا يقرؤه Beuk عنوانَ فصل. في برنامج الكتابة لديك، أعطِ هذه الأسطر نمط عنوان (عنوان 1 في Word وGoogle Docs)، ثم استورد الملف من جديد.`
+- **hi** हिन्दी *(UNSIGNED)*: `वे पेज “{style}” स्टाइल की पंक्तियों से शुरू होते हैं, जिसे Beuk अध्याय के शीर्षक की तरह नहीं पढ़ता। अपने लेखन ऐप में उन पंक्तियों को कोई हेडिंग स्टाइल दें (Word और Google Docs में Heading 1), फिर फ़ाइल को दोबारा आयात करें।`
+- **mr** मराठी *(UNSIGNED)*: `ती पाने “{style}” शैलीतील ओळींनी सुरू होतात, जी Beuk प्रकरणाचे शीर्षक म्हणून वाचत नाही. तुमच्या लेखन ॲपमध्ये त्या ओळींना एखादी हेडिंग शैली द्या (Word आणि Google Docs मध्ये Heading 1), मग फाइल पुन्हा आयात करा.`
+- **ja** 日本語 *(UNSIGNED)*: `それらのページは「{style}」スタイルの行で始まっていますが、Beuk はこのスタイルを章タイトルとして読みません。お使いの執筆アプリでそれらの行に見出しスタイル（Word と Google ドキュメントでは「見出し 1」）を設定してから、ファイルをもう一度取り込んでください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这些页面以“{style}”样式的行开头，Beuk 不会把这种样式读作章节标题。请在你的写作软件中给这些行设置一个标题样式（Word 和 Google 文档中为“标题 1”），然后重新导入文件。`
+
+### `ir.card.fewNoStyle`
+
+- **en** (source): Beuk found no chapter title it could read on those pages. In your writing app, give each chapter title a heading style (Heading 1 in Word and Google Docs), then import the file again.
+- **es** Español *(UNSIGNED)*: `Beuk no encontró en esas páginas ningún título de capítulo que pudiera leer. En tu programa de escritura, da a cada título de capítulo un estilo de título (Título 1 en Word y Google Docs) y vuelve a importar el archivo.`
+- **fr** Français *(UNSIGNED)*: `Beuk n’a trouvé sur ces pages aucun titre de chapitre qu’il puisse lire. Dans votre logiciel d’écriture, donnez à chaque titre de chapitre un style de titre (Titre 1 dans Word et Google Docs), puis importez de nouveau le fichier.`
+- **de** Deutsch *(UNSIGNED)*: `Beuk hat auf diesen Seiten keinen Kapiteltitel gefunden, den es lesen kann. Geben Sie jedem Kapiteltitel in Ihrem Schreibprogramm eine Überschriften-Formatvorlage (Überschrift 1 in Word und Google Docs) und importieren Sie die Datei dann erneut.`
+- **it** Italiano *(UNSIGNED)*: `Beuk non ha trovato in quelle pagine nessun titolo di capitolo che potesse leggere. Nel tuo programma di scrittura, assegna a ogni titolo di capitolo uno stile di titolo (Titolo 1 in Word e Google Docs), poi importa di nuovo il file.`
+- **pt** Português *(UNSIGNED)*: `O Beuk não encontrou nessas páginas nenhum título de capítulo que conseguisse ler. No seu programa de escrita, dê a cada título de capítulo um estilo de título (Título 1 no Word e no Google Docs) e importe o ficheiro de novo.`
+- **nl** Nederlands *(UNSIGNED)*: `Beuk vond op die pagina’s geen hoofdstuktitel die het kon lezen. Geef elke hoofdstuktitel in je schrijfprogramma een kopstijl (Kop 1 in Word en Google Docs) en importeer het bestand daarna opnieuw.`
+- **pl** Polski *(UNSIGNED)*: `Beuk nie znalazł na tych stronach tytułu rozdziału, który umiałby odczytać. W swoim programie do pisania nadaj każdemu tytułowi rozdziału styl nagłówka (Nagłówek 1 w Wordzie i Dokumentach Google), a potem zaimportuj plik ponownie.`
+- **ru** Русский *(UNSIGNED)*: `Beuk не нашёл на этих страницах ни одного названия главы, которое смог бы прочитать. В своей программе для письма задайте каждому названию главы стиль заголовка («Заголовок 1» в Word и Google Документах), а затем импортируйте файл снова.`
+- **tr** Türkçe *(UNSIGNED)*: `Beuk bu sayfalarda okuyabileceği bir bölüm başlığı bulamadı. Yazı programınızda her bölüm başlığına bir başlık stili verin (Word ve Google Dokümanlar’da Başlık 1), sonra dosyayı yeniden içe aktarın.`
+- **ar** العربية *(UNSIGNED)*: `لم يجد Beuk في هذه الصفحات عنوان فصل يستطيع قراءته. في برنامج الكتابة لديك، أعطِ كل عنوان فصل نمط عنوان (عنوان 1 في Word وGoogle Docs)، ثم استورد الملف من جديد.`
+- **hi** हिन्दी *(UNSIGNED)*: `Beuk को उन पेजों पर ऐसा कोई अध्याय-शीर्षक नहीं मिला जिसे वह पढ़ सके। अपने लेखन ऐप में हर अध्याय-शीर्षक को कोई हेडिंग स्टाइल दें (Word और Google Docs में Heading 1), फिर फ़ाइल को दोबारा आयात करें।`
+- **mr** मराठी *(UNSIGNED)*: `Beuk ला त्या पानांवर वाचता येईल असे कोणतेही प्रकरण-शीर्षक सापडले नाही. तुमच्या लेखन ॲपमध्ये प्रत्येक प्रकरण-शीर्षकाला एखादी हेडिंग शैली द्या (Word आणि Google Docs मध्ये Heading 1), मग फाइल पुन्हा आयात करा.`
+- **ja** 日本語 *(UNSIGNED)*: `それらのページに、Beuk が読める章タイトルは見つかりませんでした。お使いの執筆アプリで各章タイトルに見出しスタイル（Word と Google ドキュメントでは「見出し 1」）を設定してから、ファイルをもう一度取り込んでください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `Beuk 在这些页面上没有找到它能读懂的章节标题。请在你的写作软件中给每个章节标题设置一个标题样式（Word 和 Google 文档中为“标题 1”），然后重新导入文件。`
+
+### `ir.k.fewChapters`
+
+- **en** (source): The file starts {n} new page, but the book came in as one chapter or none: the card says how to fix the file
+- **es** Español *(UNSIGNED)*: `El archivo empieza {n} página nueva, pero el libro entró como un capítulo o ninguno: la tarjeta explica cómo arreglar el archivo`
+- **fr** Français *(UNSIGNED)*: `Le fichier commence {n} nouvelle page, mais le livre est arrivé en un chapitre ou aucun : la carte explique comment corriger le fichier`
+- **de** Deutsch *(UNSIGNED)*: `Die Datei beginnt {n} neue Seite, aber das Buch kam mit einem Kapitel oder keinem an: Die Karte sagt, wie Sie die Datei korrigieren`
+- **it** Italiano *(UNSIGNED)*: `Il file inizia {n} nuova pagina, ma il libro è arrivato con un capitolo o nessuno: la scheda spiega come correggere il file`
+- **pt** Português *(UNSIGNED)*: `O ficheiro começa {n} página nova, mas o livro entrou com um capítulo ou nenhum: o cartão explica como corrigir o ficheiro`
+- **nl** Nederlands *(UNSIGNED)*: `Het bestand begint {n} nieuwe pagina, maar het boek kwam binnen met één hoofdstuk of geen: de kaart zegt hoe je het bestand herstelt`
+- **pl** Polski *(UNSIGNED)*: `Nowe strony w pliku: {n}, a książka przyszła z jednym rozdziałem lub bez rozdziałów; karta mówi, jak poprawić plik`
+- **ru** Русский *(UNSIGNED)*: `Новых страниц в файле: {n}, а книга пришла одной главой или без глав; на карточке сказано, как исправить файл`
+- **tr** Türkçe *(UNSIGNED)*: `Dosya {n} yeni sayfa başlatıyor, ama kitap tek bölümle ya da bölümsüz geldi: kart dosyanın nasıl düzeltileceğini söylüyor`
+- **ar** العربية *(UNSIGNED)*: `الصفحات الجديدة في الملف: {n}، لكن الكتاب وصل بفصل واحد أو بلا فصول؛ تشرح البطاقة كيف تصلح الملف`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ाइल {n} नया पेज शुरू करती है, पर किताब एक अध्याय के रूप में या बिना अध्याय के आई: कार्ड बताता है कि फ़ाइल कैसे ठीक करें`
+- **mr** मराठी *(UNSIGNED)*: `फाइल {n} नवे पान सुरू करते, पण पुस्तक एका प्रकरणाच्या रूपात किंवा प्रकरणांशिवाय आले: फाइल कशी दुरुस्त करायची ते कार्ड सांगते`
+- **ja** 日本語 *(UNSIGNED)*: `ファイル内の改ページ: {n}。ただし本は 1 章か章なしで取り込まれました。ファイルの直し方はカードに表示しています`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `文件中的新页数为 {n}，但这本书导入后只有一个章节或没有章节；卡片上写明了如何修正文件`
+
+### `ir.k.fewChaptersPlural`
+
+- **en** (source): The file starts {n} new pages, but the book came in as one chapter or none: the card says how to fix the file
+- **es** Español *(UNSIGNED)*: `El archivo empieza {n} páginas nuevas, pero el libro entró como un capítulo o ninguno: la tarjeta explica cómo arreglar el archivo`
+- **fr** Français *(UNSIGNED)*: `Le fichier commence {n} nouvelles pages, mais le livre est arrivé en un chapitre ou aucun : la carte explique comment corriger le fichier`
+- **de** Deutsch *(UNSIGNED)*: `Die Datei beginnt {n} neue Seiten, aber das Buch kam mit einem Kapitel oder keinem an: Die Karte sagt, wie Sie die Datei korrigieren`
+- **it** Italiano *(UNSIGNED)*: `Il file inizia {n} nuove pagine, ma il libro è arrivato con un capitolo o nessuno: la scheda spiega come correggere il file`
+- **pt** Português *(UNSIGNED)*: `O ficheiro começa {n} páginas novas, mas o livro entrou com um capítulo ou nenhum: o cartão explica como corrigir o ficheiro`
+- **nl** Nederlands *(UNSIGNED)*: `Het bestand begint {n} nieuwe pagina’s, maar het boek kwam binnen met één hoofdstuk of geen: de kaart zegt hoe je het bestand herstelt`
+- **pl** Polski *(UNSIGNED)*: `Nowe strony w pliku: {n}, a książka przyszła z jednym rozdziałem lub bez rozdziałów; karta mówi, jak poprawić plik`
+- **ru** Русский *(UNSIGNED)*: `Новых страниц в файле: {n}, а книга пришла одной главой или без глав; на карточке сказано, как исправить файл`
+- **tr** Türkçe *(UNSIGNED)*: `Dosya {n} yeni sayfa başlatıyor, ama kitap tek bölümle ya da bölümsüz geldi: kart dosyanın nasıl düzeltileceğini söylüyor`
+- **ar** العربية *(UNSIGNED)*: `الصفحات الجديدة في الملف: {n}، لكن الكتاب وصل بفصل واحد أو بلا فصول؛ تشرح البطاقة كيف تصلح الملف`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ाइल {n} नए पेज शुरू करती है, पर किताब एक अध्याय के रूप में या बिना अध्याय के आई: कार्ड बताता है कि फ़ाइल कैसे ठीक करें`
+- **mr** मराठी *(UNSIGNED)*: `फाइल {n} नवी पाने सुरू करते, पण पुस्तक एका प्रकरणाच्या रूपात किंवा प्रकरणांशिवाय आले: फाइल कशी दुरुस्त करायची ते कार्ड सांगते`
+- **ja** 日本語 *(UNSIGNED)*: `ファイル内の改ページ: {n}。ただし本は 1 章か章なしで取り込まれました。ファイルの直し方はカードに表示しています`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `文件中的新页数为 {n}，但这本书导入后只有一个章节或没有章节；卡片上写明了如何修正文件`
