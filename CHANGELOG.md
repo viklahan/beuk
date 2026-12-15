@@ -4,6 +4,18 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-15 — A volume's title page in a PDF is no longer Chapter 1
+
+A box-set volume's PDF often opens on its own title page: "Volume One:", the title, "by" and the author's name, all
+set large, then the copyright page and the dedication, with the story starting at "Part One". Beuk read those large
+lines as headings, so the volume line became a part and the author's name became Chapter 1, holding the copyright
+page and the dedication; the story started at Chapter 2. Now, in a book whose chapters carry no numbers, those
+opening lines are the title page's, as they already were in a book with numbered chapters: the story's first
+chapter is Chapter 1, and the copyright page and the dedication go to their own pages. A copyright page whose lines
+each stand on their own comes in whole, to the end of its page, and the dedication page stays the dedication. A
+"Volume One" with its own chapters under it is still a part of the book. A book you have already imported keeps its
+chapters until you import its file again.
+
 ## 2026-12-15 — The import card says when a Word file's chapters did not come in
 
 Some Word files start each chapter on a new page but give the chapter titles a style Beuk cannot read as a heading.
