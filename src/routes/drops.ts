@@ -8,11 +8,12 @@ import { getSchoolContent } from '../school/content.js';
 import { renderSchoolNotFound } from '../school/render.js';
 
 /**
- * Beuk Drops (src/drops/*): prompts and giveaways at no set time. Mounted
- * before the School's own pages so /school/drops is never read as a course slug.
- *   GET /school/drops                        every drop that has appeared, newest first
- *   GET /school/drops/<n>                    one drop
- *   GET /school/drops/<n>/files/<file>       its picture, or its download (only the
+ * The Bodega (src/drops/*): Beuk's drops, prompts and giveaways at no set
+ * time, at beuk.studio/bodega (V, 2026-12-15), drawn in the School's shell
+ * with its own tab. Caddy sends /bodega and /bodega/* to the app.
+ *   GET /bodega                        every drop that has appeared, newest first
+ *   GET /bodega/<n>                    one drop
+ *   GET /bodega/<n>/files/<file>       its picture, or its download (only the
  *                                            two files its front matter names)
  * A drop dated in the future answers 404 until its day, files included, and a
  * closed giveaway's download answers 410.
@@ -28,12 +29,12 @@ export function dropsRoutes(config: Config, opts: { content?: () => DropsContent
   const notFound = (res: Response) => send(res, renderSchoolNotFound({ config, content: getSchoolContent() }, 'There is no drop at that address.'), 404);
   const numberOf = (s: string) => (/^[1-9]\d{0,3}$/.test(s) ? Number(s) : null);
 
-  router.get('/school/drops', (req, res) => {
-    if (req.path.endsWith('/')) return res.redirect(301, '/school/drops');
+  router.get('/bodega', (req, res) => {
+    if (req.path.endsWith('/')) return res.redirect(301, '/bodega');
     return send(res, renderDrops(config, content(), now()));
   });
 
-  router.get('/school/drops/:n/files/:file', (req, res) => {
+  router.get('/bodega/:n/files/:file', (req, res) => {
     const n = numberOf(req.params.n);
     const file = req.params.file;
     const c = content();
@@ -48,7 +49,7 @@ export function dropsRoutes(config: Config, opts: { content?: () => DropsContent
     return res.sendFile(full);
   });
 
-  router.get('/school/drops/:n', (req, res) => {
+  router.get('/bodega/:n', (req, res) => {
     const n = numberOf(req.params.n);
     const c = content();
     const d = n === null ? null : findDrop(c, n, now());

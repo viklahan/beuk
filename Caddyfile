@@ -244,6 +244,13 @@
 	handle @blog {
 		reverse_proxy app:3000
 	}
+	# The Bodega (src/routes/drops.ts): Beuk's drops, each drop and its
+	# picture or download, server-rendered by the app. Matched exactly, like
+	# the blog, so /bodegas stays the static mount's.
+	@bodega path /bodega /bodega/*
+	handle @bodega {
+		reverse_proxy app:3000
+	}
 
 	# M4 warmth pages → Node app (their support block and tip-jar slots
 	# depend on server config: SUPPORT_EMAIL / KOFI_URL). The app reads

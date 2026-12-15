@@ -1,4 +1,4 @@
-/* Beuk Drops (/school/drops …): prompts and giveaways at no set time, over
+/* The Bodega (/bodega …): prompts and giveaways at no set time, over
    site.css's tokens and school.css. Server-rendered by src/drops/render.ts. */
 .dr-pin,.dr-list{padding:30px 0 6px;display:grid;gap:18px}
 .dr-pin h2,.dr-list h2{font-size:clamp(24px,3.2vw,32px)}

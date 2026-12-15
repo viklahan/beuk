@@ -99,7 +99,7 @@ export interface SchoolPageOpts {
   path: string;
   body: string;
   data?: string;
-  /** Which School tab is current: the courses, Beuk Weekly, Bowmarket or Beuk Drops. */
+  /** Which School tab is current: the courses, Beuk Weekly, Bowmarket or The Bodega. */
   tab?: 'courses' | 'weekly' | 'bowmarket' | 'drops';
   /** Extra stylesheets after school.css (the Weekly's fonts and paper). */
   css?: string[];
@@ -111,7 +111,7 @@ export interface SchoolPageOpts {
 }
 
 /** The School's page shell: the public site's top bar and footer, School
- *  current, and the School's own Courses · Beuk Weekly · Bowmarket · Drops tabs. */
+ *  current, and the School's own Courses · Beuk Weekly · Bowmarket · The Bodega tabs. */
 export function schoolPage(config: Config, opts: SchoolPageOpts): string {
   const tab = opts.tab ?? 'courses';
   const lang = opts.lang ?? 'en';
@@ -168,7 +168,7 @@ export function schoolPage(config: Config, opts: SchoolPageOpts): string {
         <a href="/school"${tab === 'courses' ? ' aria-current="page"' : ''}>${link('school.tab.courses')}</a>
         <a href="/school/weekly"${tab === 'weekly' ? ' aria-current="page"' : ''}>${link('school.tab.weekly')}</a>
         <a href="/school/bowmarket"${tab === 'bowmarket' ? ' aria-current="page"' : ''}>${link('school.tab.bowmarket')}</a>
-        <a href="/school/drops"${tab === 'drops' ? ' aria-current="page"' : ''}>${link('school.tab.drops')}</a>
+        <a href="/bodega"${tab === 'drops' ? ' aria-current="page"' : ''}>${link('school.tab.drops')}</a>
       </div>
     </nav>
 
@@ -259,9 +259,9 @@ export function renderSchoolHome(ctx: SchoolCtx): string {
 ${ctx.newestDrop ? `
         <aside class="drop-box" aria-labelledby="drop-box-h">
           <p class="kicker">${escText(t(lang, 'school.drop.kicker', { n: ctx.newestDrop.number }))}</p>
-          <h2 id="drop-box-h"><a href="/school/drops/${ctx.newestDrop.number}">${esc(ctx.newestDrop.title)}</a></h2>
+          <h2 id="drop-box-h"><a href="/bodega/${ctx.newestDrop.number}">${esc(ctx.newestDrop.title)}</a></h2>
           <p>${esc(ctx.newestDrop.deck)}</p>
-          <p><a class="drop-box-all" href="/school/drops">${escText(t(lang, 'school.drop.all'))}</a></p>
+          <p><a class="drop-box-all" href="/bodega">${escText(t(lang, 'school.drop.all'))}</a></p>
         </aside>
 ` : ''}
         <section class="stages" aria-labelledby="stage-q">

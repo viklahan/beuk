@@ -138,7 +138,7 @@
 .s-tabs{border-bottom:1px solid var(--line);background:var(--bg)}
 .s-tabs-in{max-width:1120px;margin:0 auto;padding:0 22px;display:flex;gap:22px}
 @media(max-width:560px){.s-tabs-in{padding:0 16px}}
-/* four tabs since Beuk Drops: they stay on one line and scroll on the narrowest phones */
+/* four tabs since The Bodega joined: they stay on one line and scroll on the narrowest phones */
 .s-tabs-in{overflow-x:auto;scrollbar-width:none}
 .s-tabs a{white-space:nowrap}
 @media(max-width:420px){.s-tabs-in{gap:15px}}

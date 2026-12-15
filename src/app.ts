@@ -402,7 +402,7 @@ export function buildApp({
   app.use(blogRoutes(config));
   // Bowmarket too: /school/bowmarket is never a course slug.
   app.use(bowmarketRoutes(config));
-  // Beuk Drops too: /school/drops is never a course slug.
+  // The Bodega: Beuk's drops at /bodega (V, 2026-12-15), drawn in the School's shell (src/drops/*).
   app.use(dropsRoutes(config));
   app.use(school.pages);
   app.use(warmthRoutes(config, db));

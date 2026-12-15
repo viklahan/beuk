@@ -4174,7 +4174,7 @@ export const SELF_CHECK_CASES: RegistryCase[] = [
   },
   {
     id: 'drops.content.parses-clean',
-    title: 'Beuk Drops: every drop parses, drops are numbered without gaps and dated in order, and every picture or download a drop names is in its folder',
+    title: 'The Bodega: every drop parses, drops are numbered without gaps and dated in order, and every picture or download a drop names is in its folder',
     kind: 'server',
     run: async () => {
       const c = loadDropsContent();

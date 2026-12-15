@@ -6527,16 +6527,18 @@ Payment Links.
 - `checkBowmarketContent`, `tests/bowmarket.test.ts` and the Housekeeping
   case `bowmarket.content.parses-clean` keep it honest.
 
-### Beuk Drops: `/school/drops`
+### The Bodega: `/bodega`
 
-Small surprises for writers at no set time, the fourth School tab (V,
-2026-12-14, after Novelcrafter's Monthly Muse, but random rather than
-monthly). "Beuk Drops" is a stand-in name until V picks one. Slice 1 of
-four: prompt and giveaway pages, written by hand.
+Small surprises for writers at no set time (V, 2026-12-14, after
+Novelcrafter's Monthly Muse, but random rather than monthly), at
+beuk.studio/bodega (V, 2026-12-15). Each one is a drop. The pages wear the
+School's shell with The Bodega as its fourth tab; Caddy sends `/bodega`
+and `/bodega/*` to the app. Slice 1 of four: prompt and giveaway pages,
+written by hand.
 
 - **Content:** `content/drops/en/<NNN>/drop.md`, one folder per drop,
   numbered from 001 without gaps, with its picture and its download beside
-  it (served at `/school/drops/<n>/files/<file>`, only the two files its
+  it (served at `/bodega/<n>/files/<file>`, only the two files its
   front matter names). Format: `src/drops/content.ts`.
 - **Kinds:** `prompt` (the button opens the studio) and `giveaway` (the
   button downloads `file`: PDF, EPUB, DOCX, TXT, MD, ZIP or a picture,

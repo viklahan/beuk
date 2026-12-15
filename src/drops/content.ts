@@ -5,9 +5,9 @@ import { repoRoot } from '../warmth/pages.js';
 import { frontMatter } from '../weekly/content.js';
 
 /**
- * Beuk Drops (V, 2026-12-14): small surprises for writers, released at no
- * fixed time — a writing prompt or a free download to keep. "Beuk Drops" is
- * a stand-in name until V picks one. Like the Weekly and Bowmarket, the
+ * The Bodega (V, 2026-12-14; at beuk.studio/bodega since 2026-12-15): small
+ * surprises for writers, released at no fixed time — a writing prompt or a
+ * free download to keep. Each one is a drop. Like the Weekly and Bowmarket, the
  * files ARE the content:
  *
  *   content/drops/en/<NNN>/drop.md     one drop, numbered from 001 without gaps

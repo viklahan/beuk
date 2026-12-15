@@ -4,8 +4,8 @@ import { escapeHtml as esc } from '../warmth/markdown.js';
 import { isOpen, released, type Drop, type DropBlock, type DropsContent } from './content.js';
 
 /**
- * Beuk Drops pages ("Beuk Drops" is a stand-in name), in the School's shell
- * with the Drops tab current, on the site's own paper and ink
+ * The Bodega pages (/bodega), in the School's shell
+ * with The Bodega tab current, on the site's own paper and ink
  * (client/site/drops.css). Every drop page has the same eight parts in the
  * same order: the stamp line, the title and hook, the thing itself, Take
  * part, the one Beuk button, the craft note, a giveaway's small print, and
@@ -14,7 +14,7 @@ import { isOpen, released, type Drop, type DropBlock, type DropsContent } from '
  */
 
 const CSS = ['/site/drops.css'];
-const NAME = 'Beuk Drops';
+const NAME = 'The Bodega';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** 2026-12-31 → "31 Dec 2026" (or "31 Dec" without the year). */
@@ -22,7 +22,7 @@ export function dayLabel(d: string, withYear = true): string {
   const [y, m, day] = d.split('-').map(Number);
   return `${day} ${MONTHS[m - 1]}${withYear ? ` ${y}` : ''}`;
 }
-export const fileUrl = (d: Drop, f: string) => `/school/drops/${d.number}/files/${encodeURIComponent(f)}`;
+export const fileUrl = (d: Drop, f: string) => `/bodega/${d.number}/files/${encodeURIComponent(f)}`;
 const KIND_LABEL: Record<Drop['kind'], string> = { prompt: 'Prompt', giveaway: 'Giveaway' };
 
 function blocks(list: DropBlock[]): string {
@@ -53,7 +53,7 @@ function button(d: Drop, now: Date): string {
 function card(d: Drop, now: Date, pinned = false): string {
   return `<article class="dr-card${pinned ? ' is-pinned' : ''}">
           <p class="dr-stamp">${stamp(d, now)}</p>
-          <h3><a href="/school/drops/${d.number}">${esc(d.title)}</a></h3>
+          <h3><a href="/bodega/${d.number}">${esc(d.title)}</a></h3>
           <p class="dr-deck">${esc(d.deck)}</p>
         </article>`;
 }
@@ -78,7 +78,7 @@ export function renderDrops(config: Config, c: DropsContent, now: Date = new Dat
   return schoolPage(config, {
     title: `${NAME}: prompts and giveaways for writers`,
     description: shown.length ? `${NAME}: ${shown.map((d) => d.title).join(', ')}.` : `${NAME}: prompts and free downloads for writers, at no set time.`,
-    path: '/school/drops',
+    path: '/bodega',
     tab: 'drops',
     css: CSS,
     body,
@@ -95,11 +95,11 @@ export function renderDrop(config: Config, c: DropsContent, d: Drop, now: Date =
   const craft = d.craft.length ? `<section class="dr-craft" aria-labelledby="dr-c"><h2 id="dr-c">Craft note</h2>${blocks(d.craft)}</section>` : '';
   const small = d.small ? `<p class="dr-small">${esc(d.small)}</p>` : '';
   const around = `<nav class="dr-around" aria-label="More drops">
-          ${older ? `<a rel="prev" href="/school/drops/${older.number}">← Drop No. ${older.number}</a>` : '<span></span>'}
-          <a href="/school/drops">All drops</a>
-          ${newer ? `<a rel="next" href="/school/drops/${newer.number}">Drop No. ${newer.number} →</a>` : '<span></span>'}
+          ${older ? `<a rel="prev" href="/bodega/${older.number}">← Drop No. ${older.number}</a>` : '<span></span>'}
+          <a href="/bodega">All drops</a>
+          ${newer ? `<a rel="next" href="/bodega/${newer.number}">Drop No. ${newer.number} →</a>` : '<span></span>'}
         </nav>`;
-  const body = `        <p class="crumbs"><a href="/school/drops">${NAME}</a> › ${esc(d.title)}</p>
+  const body = `        <p class="crumbs"><a href="/bodega">${NAME}</a> › ${esc(d.title)}</p>
         <article class="dr-drop">
           <p class="dr-stamp">${stamp(d, now)}</p>
           <h1>${esc(d.title)}</h1>
@@ -115,7 +115,7 @@ export function renderDrop(config: Config, c: DropsContent, d: Drop, now: Date =
   return schoolPage(config, {
     title: `${d.title}: ${NAME} No. ${d.number}`,
     description: d.deck,
-    path: `/school/drops/${d.number}`,
+    path: `/bodega/${d.number}`,
     tab: 'drops',
     css: CSS,
     body,
