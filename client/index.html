@@ -42814,6 +42814,13 @@
            and last lines (a note on the setting, a credit) is on that page. */
         if (copyright) {
           for (let i = rest.length - 1; i >= 0; i--) if (rest[i].ord > copyright.ord && rest[i].ord < crLast) crBlocks.push(rest.splice(i, 1)[0]);
+          /* BEUK:volumetitle — a PDF says where its copyright page ends: what stands on that page after its last rights line
+             (a sentence run on from it, a joke of the writer's) is on that page too, and the next page (the dedication) is not */
+          const pageOf = IR_REC && IR_REC.format === "pdf" && IR_REC.pdfPageOf;
+          if (pageOf && pageOf.size) {
+            const crPages = new Set(crBlocks.map((r) => pageOf.get(irLoose(r.block))).filter(Boolean));
+            for (let i = rest.length - 1; i >= 0; i--) if (rest[i].ord > copyright.ord && crPages.has(pageOf.get(irLoose(rest[i].block)))) crBlocks.push(rest.splice(i, 1)[0]);
+          }
           copyright.bodyText = crBlocks.sort((a, b) => a.ord - b.ord).map((r) => r.block).join("\n\n");
         }
         /* Short, unpunctuated lines standing before the copyright
@@ -43265,6 +43272,46 @@
           if (!it.bodyText && next && next.cls === "chapter" && !next.head.number && !next.appendixLine && next.bodyText) { title = it.raw + " " + String(next.raw || "").replace(/^#{1,2}\s+/, "").trim(); it.bodyText = next.bodyText; next.cls = "skip"; } /* BEUK:joinsgiven — a space, no colon of the import's */
           it.cls = "matter"; it.matter = { kind: "back", type: "appendix", title };
         });
+        /* BEUK:volumetitle — a volume's own title page, in a book that does not number its chapters (the zone rule above
+           lifts a title or author heading only in a book that does): a box-set volume's PDF opens on "Volume One: The
+           Cheese Bandit Diaries", "by" and the author's name, all set large, then the copyright page and the dedication,
+           and the story starts at "PART ONE". Read as headings, the volume line was a part and the author's name a
+           chapter, numbered 1, holding the copyright page and the dedication; the story began at Chapter 2 (V,
+           2026-12-15). The headings the book opens on, before any other chapter or part, that are the author's name,
+           the book's title, or a volume label ("Volume One", "Book Two") with nothing after it but the title, are the
+           title page's lines, lifted as the zone rule lifts them, when that run ends where a part begins: a volume
+           label over its own chapters is a part of the book and stays one. Their text is read by shape, as the text
+           before a book's first chapter always is (copyright, dedication); a "by" alone under them is the byline. */
+        if (zoneNumbered.length < 2) {
+          const titleV = irLoose(identity.title), fileV = irLoose(fallbackTitle), authorV = irLoose(identity.author);
+          const headV = (it) => String(it.raw || "").replace(/^#{1,2}\s+/, "").trim();
+          const isTitleLine = (it) => {
+            if (!it || !(it.cls === "part" || (it.cls === "chapter" && !it.head.number))) return false;
+            const h = headV(it), hl = irLoose(h);
+            if (!hl) return false;
+            if (authorV && hl === authorV) return true;
+            if (it.cls === "chapter" && hl.length >= 3 && (hl === titleV || (!titleV && fileV.includes(hl)))) return true;
+            const tail = irLoose(h.replace(/^(?:volume|vol\.?|book)\s+[\p{L}\d]+\s*[:.\-–—]?\s*/iu, ""));
+            if (tail === hl) return false; /* no volume label */
+            return !tail || (tail.length >= 3 && (tail === titleV || (!titleV && fileV.includes(tail))));
+          };
+          let k = 0;
+          const run = [];
+          for (; k < items.length; k++) {
+            const it = items[k];
+            if (it.cls !== "chapter" && it.cls !== "part") continue;
+            if (!isTitleLine(it)) break;
+            run.push(it);
+          }
+          if (run.length && items[k] && items[k].cls === "part") {
+            run.forEach((it, ri) => {
+              irNote({ kind: "lifted", reason: "title-heading", text: it.raw });
+              it.cls = "lead"; it.titleHead = true;
+              /* the byline's "by", alone under a title line, goes with the name it introduces */
+              if (/^by$/i.test(String(it.bodyText || "").trim()) && run[ri + 1]) { irNote({ kind: "lifted", reason: "title-heading", text: it.bodyText }); it.bodyText = ""; }
+            });
+          }
+        }
         const isBodyItem = (it) => it.cls === "chapter" || it.cls === "part" || (it.cls === "matter" && it.matter.kind === "body");
         /* BEUK:titlepage — a title page set as headings ("# THE SALT ROAD: A Novel", "# Ada Wren": a PDF's title page,
            its lines set large): the book opens on headings with no text under them, which the zone rule above filed as
@@ -54959,6 +55006,7 @@
         try {
           const parts = [];
           ir.subs = []; ir.subtitles = [];
+          ir.pdfPageOf = new Map(); /* BEUK:volumetitle */
           /* BEUK:pdfnotes — each note a raised number carries is handed over as a Word file's is (ir.docNotes: irFinish
              sets it in the section its mark stands in), under the working number its mark holds in the text, with the
              number the PDF shows for it (ir.mdNoteLabels: written back as that number, BEUK:notelabels). A note
@@ -54976,7 +55024,11 @@
             else if (b.kind === "subtitle") { ir.subtitles.push(b.text); parts.push(irSent("SUBT", ir.subtitles.length - 1)); }
             else if (b.kind === "raw") parts.push(b.md);
             else if (b.kind === "p" && b.alone) { ir.docNotes.push({ id: "note-pdf-stood-" + ir.docNotes.length, n: "", label: b.alone, text: b.md, plain: structureText(b.md), stood: true, secId: null }); parts.push(irSent("NOTE", ir.docNotes.length - 1)); } /* BEUK:pdfnotes */
-            else if (b.kind === "p") parts.push(b.md);
+            else if (b.kind === "p") {
+              parts.push(b.md);
+              /* BEUK:volumetitle — the page a paragraph stands on, for the front pages' reader: a copyright page is one page */
+              if (b.page) { const k = irLoose(b.md); if (k && !ir.pdfPageOf.has(k)) ir.pdfPageOf.set(k, b.page); }
+            }
             else if (b.kind === "break") parts.push("***");
             else if (b.kind === "img") {
               const idx = ir.images.length;
