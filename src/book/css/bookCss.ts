@@ -30,6 +30,12 @@ export type BookCssTheme = {
 /** A section as far as the stylesheet looks at it: an epigraph switches its rule on, a heading below h3 its depths. */
 export type BookCssSection = { epigraph?: { text?: unknown } | null; content?: unknown } | null | undefined;
 
+/** BEUK:poemmode — one of the poem papers a book uses (POEM_BG_SPEC, with its id). */
+export type BookCssPoemBg = { id: string; ink: string; bg: string; bg2: string; rule: string; framed?: boolean };
+/** BEUK:poemmode — what the book's poems use beyond what a poem always could (poemCssUse): a right-set poem, a stanza
+ *  gap, a stanza that may break, a paper. */
+export type BookCssPoemLooks = { right: boolean; gaps: readonly string[]; breakOk: boolean; bgs: readonly BookCssPoemBg[] };
+
 /** One of the margin note inks (MARGIN_INKS). */
 export type BookCssInk = { hex: string; dark: string; rule: string };
 
@@ -67,7 +73,47 @@ export type BookCssInput = {
   fineTuneRules: readonly string[];
   displayRules: readonly string[];
   colourRules: readonly string[];
+  /** BEUK:poemmode — poemCssUse(state.sections, state.boxSetVolumes); absent reads as none. */
+  poemLooks?: BookCssPoemLooks;
+  /** BEUK:dropcapheight — the faces the drop cap is sized from, as the page reads them from the font files
+   *  (dropcapFacesOf(theme)): [ascent, descent, cap height] per em of the text's face at 400 (body) and of the cap's
+   *  face at the cap's weight (cap). Absent, or either face null (no metrics to read), the drop cap keeps the size it
+   *  had: it is not guessed. */
+  dropcapFaces?: BookCssDropcapFaces | null;
 };
+
+/** BEUK:dropcapheight — [ascent, descent, cap height], per em. */
+export type DropcapFaceMetrics = readonly [number, number, number];
+export type BookCssDropcapFaces = { body: DropcapFaceMetrics | null; cap: DropcapFaceMetrics | null };
+
+/* ==== BEUK:dropcapheight ====
+   The Style tab's "2 / 3 / 4 lines tall" is what the drop cap draws (V, 2026-12-01: "yes fix the drop cap height").
+   It was a fixed 0.92 x depth em at line-height 0.82, which drew about half the depth: 1.01 lines at depth 2, 1.57 at
+   3, 2.16 at 4 (measured on the sample, every theme, e2e/themes.mjs). Now, for depth N:
+   - the cap's height (its font's cap height x its size) runs from the top of the capitals on the paragraph's first
+     line to the baseline of its Nth line: (N - 1) line pitches + the text face's cap height;
+   - the float's own line box is set so the cap's baseline sits on the Nth line's baseline (a line's baseline stands
+     half its leading plus its face's ascent below its top: L/2 + (ascent - descent)/2, in its em);
+   - a margin at its foot makes the float's box end just inside the Nth line (N line pitches less 0.05em), so exactly
+     N lines are set beside it, whatever the cap's glyph does below its baseline.
+   It stays the float (BEUK:dropcapfloat). The metrics are the font files' own, read by the page (client/index.html's
+   DROPCAP_METRICS, from the files client/assets/fonts serves, by tools/fonts/dropcap-metrics.mjs; an uploaded face
+   from its own bytes) and handed in (dropcapFaces). The size and place for depth `depth` at the text's leading `lh`
+   (unitless), set from the line's start (right in a right-to-left book): the declarations, or null when a face has no
+   metrics. Also called by the print stylesheet's Large Print, at its own leading. */
+export function dropcapSize(depth: unknown, lh: unknown, rtl: boolean, body: DropcapFaceMetrics | null | undefined, cap: DropcapFaceMetrics | null | undefined): string | null {
+  const N = Number(depth), L = Number(lh);
+  if (!(N >= 1) || !(L > 0) || !body || !cap) return null;
+  const num = (x: number) => String(Math.round(x * 10000) / 10000);
+  const B1 = L / 2 + (body[0] - body[1]) / 2;            /* the first line's baseline, from the paragraph's top */
+  const F = ((N - 1) * L + body[2]) / cap[2];           /* the cap's size: its cap height spans line 1's capitals to line N's baseline */
+  const h = 2 * ((N - 1) * L + B1) - (cap[0] - cap[1]) * F; /* the float's line box: its baseline on line N's */
+  const foot = N * L - 0.05 - h;                         /* the float ends just inside line N */
+  const gap = 0.14 * 0.92 * N;                           /* the space after the cap, as it was */
+  return "font-size: " + num(F) + "em; line-height: " + num(h / F) + "; margin: 0 0 " + num(foot / F) + "em 0; padding: " +
+    (rtl ? "0 0 0 " + num(gap / F) + "em" : "0 " + num(gap / F) + "em 0 0") + ";";
+}
+/* ==== /BEUK:dropcapheight ==== */
 
 /* ---- Blitz CSS normalizer: one generator for preview + EPUB ---- */
 export function composeBookCss(input: BookCssInput): string {
@@ -79,6 +125,27 @@ export function composeBookCss(input: BookCssInput): string {
   const sections = input.sections as readonly BookCssSection[] | null | undefined;
   const boxSetVolumes = input.boxSetVolumes as readonly ({ sections?: unknown } | null | undefined)[] | null | undefined;
   const INSERT_CARD_LOOK = input.insertCardLook, MARGIN_INKS = input.marginInks, CHAPTER_TITLE_EM = input.chapterTitleEm;
+  const poemLooks: BookCssPoemLooks = input.poemLooks || { right: false, gaps: [], breakOk: false, bgs: [] };
+  /* BEUK:dropcapheight — the drop cap's size, from its faces' metrics (null: none to read, the size it had) */
+  const dropFaces = input.dropcapFaces;
+  const dropSize = dropFaces ? dropcapSize(t.dropDepth, leading, rtl, dropFaces.body, dropFaces.cap) : null;
+  /* BEUK:tracking, review fix pass (2026-12-11) — whether a section's stored text holds a span the page sets, read as
+     inlineMd reads it: a log's lines left out (M2: a log is as typed, holdRawContainers); a span after an even run of
+     backslashes (I1: each two are one the writer typed, an odd one over is the escape); a line break inside one (C1:
+     an older text, the page joins a paragraph's lines), never a blank line. inlineMd also leaves as text a span whose
+     words would cross bold or italic: such a book carries the rules too (five lines more), never the other way round. */
+  const holdsTrackSpan = (content: unknown): boolean => {
+    const s = String(content || "");
+    if (s.indexOf("{trk:") === -1) return false;
+    const span = /(?<!\\)(?:\\\\)*\{trk:(?:tight|snug|open|wide|display)\|(?:[^{}\n]|\n(?![ \t]*\n))+\}/;
+    if (s.indexOf(":::") === -1) return span.test(s);
+    let raw = false;
+    return span.test(s.split("\n").map((l) => {
+      const om = /^[ \t]*:::[ \t]+([A-Za-z][A-Za-z0-9-]*)(?:[ \t]+.*)?$/.exec(l);
+      if (om || /^[ \t]*:::[ \t]*$/.test(l)) { raw = !!om && String(om[1]).toLowerCase() === "log"; return ""; }
+      return raw ? "" : l;
+    }).join("\n"));
+  };
   const para = t.paraMode === "indent"
     ? S + "p { margin: 0; text-indent: " + (t.indentDepth || "1.5em") + "; }\n" + S + "p.first, " + S + "blockquote + p, " + S + ".scene-break + p, " + S + "h2 + p, " + S + "h3 + p { text-indent: 0; }"
     : S + "p { margin: 0 0 0.85em 0; text-indent: 0; }";
@@ -135,6 +202,24 @@ export function composeBookCss(input: BookCssInput): string {
        as its longest line and centred on the page as a whole. The EPUB and the standalone page (scope "")
        keep it at the margin: an e-reader cannot be relied on to shrink a block to its lines. */
     ...(scope ? [S + ".verse.poem-left { width: -moz-fit-content; width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }"] : []),
+    /* BEUK:poemmode — the poem's look (section.verseAlign "right", stanzaGap, stanzaKeep, poemBg), written only for a
+       book whose poems use it (input.poemLooks), so every other book's stylesheet is byte for byte what it was.
+       "poem-right": every line ranged to the end edge (the right; in a right-to-left book, the left), no hung
+       turn-over; in the preview it stands as a "left" poem does, only as wide as its longest line. The stanza gap:
+       tight or airy in place of the verse block's 0.9em. "poem-break-ok": a stanza may break across a page. A paper:
+       the chapter's opening and poem on a light page of its own ink, printed in its colours. */
+    ...(poemLooks.right ? [
+      S + ".verse.poem-right, " + S + ".verse.poem-right p.stanza { text-align: " + (rtl ? "left" : "right") + "; }",
+      S + ".verse.poem-right .vl { padding-left: 0; padding-right: 0; text-indent: 0; }",
+      ...(scope ? [S + ".verse.poem-right { width: -moz-fit-content; width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }"] : [])
+    ] : []),
+    ...(poemLooks.gaps.indexOf("tight") !== -1 ? [S + ".verse.poem-gap-tight p.stanza { margin-bottom: 0.48em; }"] : []),
+    ...(poemLooks.gaps.indexOf("airy") !== -1 ? [S + ".verse.poem-gap-airy p.stanza { margin-bottom: 1.65em; }"] : []),
+    ...(poemLooks.gaps.length ? [S + ".verse.poem p.stanza:last-child { margin-bottom: 0; }"] : []),
+    ...(poemLooks.breakOk ? [S + ".verse.poem-break-ok p.stanza { break-inside: auto; page-break-inside: auto; }"] : []),
+    ...(poemLooks.bgs.length ? [S + ".poem-page { padding: 1.75em 1.5em 2.2em; border-radius: 3px; box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }"] : []),
+    ...poemLooks.bgs.map((sp) => S + ".poem-page.poem-bg-" + sp.id + ", " + S + ".print-sec.poem-bg-" + sp.id + " { background-color: " + sp.bg + "; background-image: radial-gradient(120% 85% at 50% 0%, " + sp.bg + " 0%, " + sp.bg2 + " 100%); color: " + sp.ink + ";" +
+      (sp.framed ? " border: 1px solid " + sp.rule + "; box-shadow: inset 0 0 0 5px " + sp.bg + ", inset 0 0 0 6px " + sp.rule + ";" : "") + " -webkit-print-color-adjust: exact; print-color-adjust: exact; }"),
     /* Centre / right: signs, notes, sign-offs, with a breath around them. */
     S + ".align-center, " + S + ".align-right { margin: 0.85em 0; }",
     S + ".align-center, " + S + ".align-center p, " + S + ".align-center h2, " + S + ".align-center h3 { text-align: center; text-indent: 0; hyphens: manual; -webkit-hyphens: manual; }",
@@ -356,8 +441,13 @@ export function composeBookCss(input: BookCssInput): string {
        path took the float off and left a large inline letter on the first line, RAISED, not dropped (the bug V
        saw in Beuk's preview, and what a Blink reader of the EPUB would draw). WebKit 26.5 does the same with a
        span, which it never met for the same @supports reason. Kindle Previewer 4.0.5 and WebKit draw the float.
-       One rule now, the float, in every engine. */
-    S + ".dropcap { float: left; font-family: " + headFf + "; font-weight: 600; font-size: " + Math.round(t.dropDepth * 920) / 1000 + "em; line-height: 0.82; padding: 0.06em 0.14em 0 0; }",
+       One rule now, the float, in every engine.
+       BEUK:dropcapheight — sized to span the depth's lines (dropcapSize), and set from the line's start: floated right
+       in a right-to-left book (a paragraph there opening on a Latin letter takes one). A face with no metrics keeps the
+       size it had, mirrored the same way. */
+    dropSize
+      ? S + ".dropcap { float: " + (rtl ? "right" : "left") + "; font-family: " + headFf + "; font-weight: 600; " + dropSize + " }"
+      : S + ".dropcap { float: " + (rtl ? "right" : "left") + "; font-family: " + headFf + "; font-weight: 600; font-size: " + Math.round(t.dropDepth * 920) / 1000 + "em; line-height: 0.82; padding: " + (rtl ? "0.06em 0 0 0.14em" : "0.06em 0.14em 0 0") + "; }",
     S + ".leadin { font-variant: small-caps; -webkit-font-variant: small-caps; letter-spacing: 0.045em; font-weight: 600; }",
     /* A link wears the text's own ink, underlined; in print it is
        a plain span (printUnlink) and reads as the words alone. */
@@ -368,6 +458,13 @@ export function composeBookCss(input: BookCssInput): string {
        struck word, struck. */
     S + "sup.wmark, " + S + "sub.wmark { font-size: 0.72em; line-height: 0; }",
     S + "s { text-decoration: line-through; }",
+    /* BEUK:tracking (V, 2026-12-10) — a span of words the writer spaced ("{trk:STEP|WORDS}", inlineMd's
+       <span class="trk trk-STEP">): the step's em added to its letter-spacing. In a file made of the book (no scope)
+       written only for a book that holds a span, so every other book's stylesheet is byte for byte what it was; on the
+       studio's own page (a scope) always there, as the depths below are, since its stylesheet is not written again
+       each time the text changes. */
+    ...(scope || (Array.isArray(sections) ? sections : []).concat(...(Array.isArray(boxSetVolumes) ? boxSetVolumes : []).map((v) => (v && Array.isArray(v.sections) ? v.sections : []))).some((s) => s && holdsTrackSpan(s.content))
+      ? [S + ".trk-tight { letter-spacing: -0.02em; }", S + ".trk-snug { letter-spacing: -0.01em; }", S + ".trk-open { letter-spacing: 0.05em; }", S + ".trk-wide { letter-spacing: 0.12em; }", S + ".trk-display { letter-spacing: 0.2em; }"] : []),
     S + ".endnote-ref { font-size: 0.72em; line-height: 0; }",
     S + ".endnotes { margin-top: 2em; border-top: 1px solid currentColor; padding-top: 0.8em; font-size: 0.85em; }",
     S + ".endnotes-h { text-indent: 0; font-family: " + headFf + "; letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.8em; }",

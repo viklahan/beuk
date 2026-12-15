@@ -333,10 +333,16 @@ describe('each KDP check: a passing and a failing package give the right line an
     expect(pick(look(edit(p, chapter(p), (s) => s.replace('</body>', '<p><img src="../Images/x.jpg" alt="' + 'a'.repeat(150) + '"/></p></body>')), 'altLen'))).toEqual(S('warn', 'rec'));
   });
 
-  it('N-TOC (kdp-e-64, 66, 67, 68, 70, 71, 73, 75; CONFIRM kdp-e-72)', () => {
+  it('N-TOC (kdp-e-64, 66, 67, 68, 70, 71, 73, 75)', () => {
     const salt = pkg(SALT);
     const lantern = pkg(LANTERN);
     expect(pick(look(salt, 'logicalToc'))).toEqual(S('pass', 'ns'));
+    // V, 2026-12-14: KDP took down the page that named the navigation file (G201605710); until V finds a live rule the
+    // line says, in general terms, what Beuk named it and that the quoted pages set no rule for the name. A note, never
+    // a warning: it does not touch the verdict.
+    const named = line(audit(salt), 'logicalToc');
+    expect(named.note).toBe('Beuk names the navigation document nav.xhtml. The KDP pages this check quotes give no rule for its name.');
+    expect(named.decides).toBe(true);
     const noToc = edit(edit(salt, 'OEBPS/nav.xhtml', (s) => s.replace(/<nav epub:type="toc"[\s\S]*?<\/nav>/, '')), 'OEBPS/toc.ncx', (s) => s.replace(/<navMap>[\s\S]*<\/navMap>/, '<navMap/>'));
     expect(pick(look(noToc, 'logicalToc'))).toEqual(S('fail', 'ns'));
     expect(pick(look(salt, 'ncx'))).toEqual(S('pass', 'ns'));
@@ -385,10 +391,6 @@ describe('each KDP check: a passing and a failing package give the right line an
     expect([attr.decides, attr.confirm, attr.note]).toEqual([false, true, t('store.ebk.note.hidden')]);
     const css = line(audit(edit(lantern, 'OEBPS/Text/toc.xhtml', (s) => s.replace('<h1 class="toc-title">', '<h1 class="toc-title" style="display: none">'))), 'tocHidden');
     expect([css.status, css.sev, css.decides, css.confirm]).toEqual(['fail', 'ns', true, false]);
-    // CONFIRM kdp-e-72: "Name it toc.html or toc.xhtml"; Beuk's is nav.xhtml — a warning, never a fail
-    const nav = look(salt, 'navName');
-    expect(pick(nav)).toEqual(S('warn', 'ns'));
-    expect(nav.decides).toBe(false);
   });
 
   it('T-CSS (kdp-e-75 above; 77, 78, 79, 80, 85, 86, 87, 96, 97) and F-FONTS (kdp-e-81)', () => {
@@ -575,7 +577,7 @@ describe("the KDP eBook verdict follows V's rulings (SPEC.md §8)", () => {
     const worst = edit(pictures(p, jpeg(800, 1200, 4)), 'OEBPS/package.opf', (s) => s);
     const a = audit(worst, { cover: { data: jpeg(1600, 2560, 3, 5_200_000), mediaType: 'image/jpeg', ext: 'jpg' } });
     const confirm = (c.api.EBOOK_RULES.kdp!.lines as Rec[]).filter((L) => L.cap === 'confirm').map((L) => L.id as string);
-    expect(confirm.sort()).toEqual(['coverBytes', 'coverPage', 'navName', 'picColour', 'picFull']);
+    expect(confirm.sort()).toEqual(['coverBytes', 'coverPage', 'picColour', 'picFull']);
     // there is no other cap: every line's cap is CONFIRM or none
     expect((c.api.EBOOK_RULES.kdp!.lines as Rec[]).filter((L) => L.cap && L.cap !== 'confirm').map((L) => L.id)).toEqual([]);
     for (const id of confirm) {
@@ -583,8 +585,8 @@ describe("the KDP eBook verdict follows V's rulings (SPEC.md §8)", () => {
       expect(r.status, id).not.toBe('fail');
       expect(r.decides, id).toBe(false);
     }
-    expect(['coverBytes', 'navName', 'picColour', 'picFull'].map((id) => line(a, id).status)).toEqual(['warn', 'warn', 'warn', 'warn']);
-    expect(line(a, 'navName').note).toBe(t('store.ebk.note.confirm'));
+    expect(['coverBytes', 'picColour', 'picFull'].map((id) => line(a, id).status)).toEqual(['warn', 'warn', 'warn']);
+    expect(line(a, 'coverBytes').note).toBe(t('store.ebk.note.confirm'));
   });
 
   it('no silent caps: on real books, every "will block" or "not stated" line that does not decide is CONFIRM or a WARNING (V’s ruling), and says why when it is not a pass', () => {

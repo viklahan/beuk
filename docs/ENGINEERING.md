@@ -867,8 +867,11 @@ into every chapter editor right after Collaboration in `createEditor.ts`) keeps 
 - **The rule: y-tiptap stays pinned exactly.** A candidate y-tiptap is taken only when `test/insert.test.ts`,
   `test/undo-storm.test.ts`, `test/undo-caret.test.ts`, the `caret-keeper*.test.ts` suites, the keystroke
   rescue's `test/rescue-core.test.ts`, `test/keystroke-rescue.test.ts`, `test/keystroke-rescue-controls.test.ts`,
-  `test/keystroke-rescue-hard.test.ts` and `test/keystroke-rescue-ui.test.tsx`, and
-  `E2E_ONLY=caret node e2e/book.mjs` are green on it, before merge. Watch yjs#810.
+  `test/keystroke-rescue-hard.test.ts` and `test/keystroke-rescue-ui.test.tsx`, the step writer's
+  `test/step-writer.test.ts`, `test/step-writer-probes.test.ts` and `test/step-writer-equivalence.test.ts` (the
+  writer wraps `_prosemirrorChanged` and relies on 3.0.10's `syncedDoc`, mapping semantics, one XmlText per text
+  run and `updateYFragment`'s equality pass), and `E2E_ONLY=caret node e2e/book.mjs` are green on it, before
+  merge. Watch yjs#810.
 - **Measured.** jsdom (`caret-keeper-hard.test.ts`): one server rewrite of a 63,130-character, 400-paragraph
   chapter, keeper 1.15–3.63 ms of a 10.54–27.54 ms `applyUpdate` (the test asserts under half); 200 keystrokes
   300 paragraphs away, 200 results, all `alive`, nothing searched, 2.22–11.73 ms in all; the same with B's caret in
@@ -3588,6 +3591,637 @@ copyright, contents) have no menu.
   (`del`, `duplicate`, `split`, `merge`, `undo`, `last`, `mergeWhy`,
   `splitPlan`, `menu`, `closeMenu`).
 
+## Studio: comments and the split view (the Editorial Revision Studio, `studio/src/revision`)
+
+Gemini's Editorial Revision Studio, taken in by V on 2026-12-10 and split
+the same day ("Split it"). What ships: comments on the chapter's words
+(kind, replies, Resolve/Reopen, Delete with Undo), the split reference
+view (the chapter's comments, another chapter, the Covenant, the
+Outline), and the selection toolbar. Suggest mode is rebuilt and still held (below).
+The notes never reach anything that builds the book or shows it to
+someone else (`docs/book-format.md`, `section.comments`).
+
+- **Storage (`src/book/editor/notes.ts`, review C1).** In the shared doc
+  each note is its own key on its section's map (`~c:<id>`, `~r:<id>`),
+  holding the note in values.ts's stored form (one key per field; a
+  comment's `replies` a keyed list, `section.comments[].replies` in
+  `KEYED_PATHS`) and an order.ts position (`~pos`). Writes go through
+  `applyChange` against what the writer read, so two tabs on one device
+  adding, replying, resolving or deleting at once all keep their changes
+  (`studio/test/revision-concurrent.test.ts`). Only a note's creator makes
+  its key, so there is no container to race for. The book's JSON is
+  unchanged: `sections.ts` converts at the Y boundary, and an array
+  stored whole (by this branch before entries, or a list that is not
+  keyable) still reads and becomes entries on the next write.
+- **Across devices: no merge.** The Yjs sync is one device's (IndexedDB
+  and a BroadcastChannel, `studio/src/book/store.ts`); nothing applies a
+  Yjs update from another device (`studio/src/cloud` has no
+  `applyUpdate`). The shelf saves the whole book with If-Match; two
+  devices' concurrent saves meet as 1.0's three-way conflict
+  (`resolveConflict`, run by `studio/src/cloud/cloud.ts`): "Use the shelf
+  copy" opens the shelf's book and keeps this device's as a History
+  snapshot, "Keep both" saves this device's and keeps the shelf's as a
+  snapshot, "Keep mine" saves this device's over the shelf's. Either way
+  one copy's notes are the book's; the other's survive only in a snapshot
+  (or, with "Keep mine", not at all). Read from the code; not run
+  across two devices.
+- **Older builds (re-review I-1).** A tab still running the build before
+  this one (main) reads an entry `~c:<id>` as a field `c:<id>` holding
+  the raw stored form. Its backups, shelf saves, History snapshots and
+  Project Archives carry such fields and no `comments`; its chapter and
+  structure writes copy them into the live doc; a section it inserts
+  holds them only as fields. This build folds them back wherever it reads
+  a section (`foldStrayNotes`: `importBook`'s `stored()`, `chop.ts`
+  `writeFields`; `readNoteField` for a section map): a note it does not
+  hold is added after the others; a note it holds is replaced when the
+  field's copy is newer (`updatedAt`, else `createdAt`); a tie keeps its
+  own. The fields are never exported and are deleted from the map on the
+  next write of that note list. A value that only looks like one (not a
+  note whose id is the key's) stays a field, as does every such field
+  beside a note field that is not a list (`studio/test/revision-old-build.test.ts`,
+  main's read and write layer reproduced from its code).
+- **Cost (review I1).** A note write is not a change to the output:
+  `observeSections` does not call for it and the Style session does not
+  rebuild for it (`notesOnly`; `studio/test/revision-notes-cost.test.tsx`).
+- **Cost of the highlights (re-review I-2).** The comment highlights are
+  their own plugin's `DecorationSet` (`editorialDecorationsPlugin`), built
+  from scratch only when the notes change (the config
+  `syncEditorialEditor` sends) or the chapter's content comes from Yjs
+  (`ySyncPluginKey`: y-prosemirror replaces the changed blocks, and a
+  mapped highlight in a replaced block is dropped), and mapped through
+  every other edit. 30 keystrokes with 20 open comments build them 0
+  times (`studio/test/revision-deco-cost.test.tsx`). jsdom, 64k-character
+  chapter, 20 open comments: about 12–13 ms a keystroke before, 3–6 ms
+  after (3–4 ms with none).
+- **Keys.** Ctrl/Cmd+Alt+M (a comment) and Ctrl/Cmd+\ (the split, by the
+  character \ only) are the desk's: they do nothing from an input,
+  textarea, select or editable field outside the chapter's page, nor while
+  AltGr is held. The divider moves from the keyboard (arrows, Home, End,
+  Enter).
+
+### Suggest mode: rebuilt, still held
+
+Held back by V on 2026-12-10 and rebuilt on 2026-12-11 (design
+`docs/superpowers/specs/2026-12-11-suggest-mode-rework-design.md`,
+approach B, on the wild-fixes worktree; where a suggestion's place lives was
+then rebuilt the same day, `2026-12-11-suggest-anchors-ride-with-text-design.md`,
+below). It is still hidden: the switch
+`SUGGEST_MODE_AVAILABLE` in `studio/src/revision/state.ts` stays false
+until V turns it on. Off, nothing in the interface turns Suggest on,
+makes, shows or accepts a suggestion, and a book's stored `revisions` are
+kept as they are (`studio/test/revision-held.test.tsx`). The tests turn it
+on with `setSuggestModeForTests(true)`.
+
+**The record** (`studio/src/revision/record.ts`, `suggest.ts`). A
+suggestion is an edit of the editor's document, not of 1.0 markup text:
+its place is an anchor entry, two Yjs relative positions on the chapter's body
+fragment, kept in the body doc (below), `slice` is the ProseMirror slice the writer's words would put there
+(marks, paragraph splits and joins included), `deleted` is the plain text
+it would replace, `context` up to 24 characters either side, `author` the
+device's own id, `rev` and `place` (below). `detached: true` marks one that can
+never be placed.
+Gemini's offset form (`anchor`, `original`, `proposed`) reads only as
+detached, its words kept, never accepted (`revision-suggest-record`).
+
+**Recording** (`plugin.ts` filterTransaction, `record.ts`). In Suggest
+mode a transaction that changes the chapter is refused and recorded:
+each step becomes, or merges into, a suggestion. Typing at either end of
+the last suggestion (same author, exact place) grows it, its marks
+continued; Backspace right after any of the writer's own unaccepted
+insertions shrinks it (review fix I1; Delete there takes the next letter,
+as in Write mode: the caret is always after an insertion's words). Enter records a paragraph
+split, Backspace at a paragraph start a join, paste, drop and cut their
+slices with marks. Mark changes are refused with the mode's message. The
+editor's own appended transactions (its normalising) pass. An IME
+composition writes in the view as before. At its end (review fix C2) a
+`Y.UndoManager` over the chapter's body, made as the composition starts
+and tracking only the binding's own origin (`ySyncPluginKey`), undoes
+this editor's composing (only the writes the filter kept out of the
+undo, `addToHistory` false: an Accept made meanwhile stays accepted);
+another tab's words, even typed inside the composed ones, stay. A tool
+or dictation that changes words during a composition is recorded as a
+suggestion like any other edit; only the IME's own changes (ProseMirror's
+`composition` meta) pass. The composed change is recorded only when it is
+apart from everything another tab changed meanwhile; touching it,
+nothing is recorded (refused; the writer composes again)
+(`revision-suggest-compose`, two Y.Docs).
+
+**Where a suggestion's place lives: anchors ride with the text**
+(`studio/src/revision/anchors.ts`, `ride.ts`; design
+`docs/superpowers/specs/2026-12-11-suggest-anchors-ride-with-text-design.md`,
+approach A, V's ruling 2026-12-11). Why: the y-tiptap binding writes a changed
+paragraph to Yjs by its own start/end text difference, so the Yjs items under
+a suggestion's old positions could end up under other, identical words (a
+sentence dragged past one that ends alike) or be deleted. Only the editor's own
+step mapping, in the tab that made the edit, knows where the words went. Rounds
+5 to 9 of review had every other tab guess (searches, comparisons of the text
+around a suggestion), and each guess raced the writing tab. Now the
+writing tab's knowledge travels in the same Yjs update as the text.
+- **Where.** Each chapter's body doc holds one Y.Map, `suggest-anchors`, keyed
+  by record id. A value is `{ from, to, rev }` (two Yjs relative positions as
+  JSON) or `{ detached: true, rev }`. The spine record (`r:<id>`) keeps
+  everything else (slice, deleted, context, occ, marks) plus `rev` and `place`.
+  New records get no `from`, `to`, `blocks` or `detached` on the spine. The map
+  is not the chapter's text: the keystroke rescue and `isBodyKnown` do not see
+  it, and no export carries it (`docs/book-format.md`).
+- **Encoding** (`encodeAnchors`): on the suggestion's own characters. `from`
+  is assoc >= 0 on its first character, `to` assoc < 0 on its last, and an
+  insertion point assoc >= 0 on the character after it, so typing beside a
+  suggestion moves no anchor and writes nothing. With no character after (a
+  paragraph's or the chapter's end) the point is on the last character, assoc
+  < 0: a split then leaves it unplaced. An empty paragraph and the gaps between
+  blocks are encoded on the parent's children. The accepted exception: letters
+  typed exactly at a paragraph's or the chapter's end where a range starts
+  land inside the range; the ride re-points it in the same update, one write per
+  keystroke there.
+- **`rev`** is a counter. Making a suggestion writes 1 on both halves (the
+  entry and the spine record); growing it (typing at its end, a Backspace that
+  widens it: `record.ts` `grown()`) adds 1 to both. A tab draws and accepts
+  only where the two agree, so in another tab a grow whose halves arrive in two
+  messages is unplaced for one message, never wrong. A record with no `rev`
+  gets 1 at its first placing.
+- **`place`** on the spine record is `'anchors'` (its place is its entry) or
+  `'search'` (its place is looked for once, below). A record without `place`
+  reads as `'search'`. A record that is `'anchors'` with no entry in this tab's
+  body has not arrived: it is never drawn, never searched, and is listed in the
+  bar.
+- **The gate** is `placedRange` (`anchors.ts`), the only test for drawing a
+  suggestion and for Accept's placing (carry and the seal use it too). It gives
+  a range only when the record is not detached on the spine, its entry exists
+  and is not detached, the entry's `rev` is the record's, both anchors resolve
+  (an anchor whose character, or whose type, is deleted resolves to nothing:
+  never to the gap beside it), and the text between them is exactly the record's
+  `deleted`. It can refuse; it never moves anything.
+
+**Who writes anchors.** Nothing else does. Other tabs only read them; typing
+beside a suggestion writes nothing (a test types 1,000 letters on both sides of
+one: zero writes).
+- *Making and growing* (`record.ts`): the entry is written into the body, then
+  the spine record; an end that cannot be encoded writes `{ detached, rev: 1 }`.
+  Backspace that takes a suggestion back whole deletes its entry
+  (`shrinkLast`).
+- *The ride* (`ride.ts`, the tab that edits). `createEditor.ts` wraps the
+  binding instance's `_prosemirrorChanged` at runtime (y-tiptap 3.0.10 stays as
+  it is), on every chapter editor whether or not `SUGGEST_MODE_AVAILABLE` is on,
+  and unwraps it on destroy. The plugin accumulates a mapping of this tab's own
+  transactions, and resets it on any transaction that came from Yjs. Before the
+  original runs, the wrapper resolves the range of EVERY non-detached entry in
+  the body's anchor map, its record in this tab's store or not (an entry can
+  outlive its record, Reject, or precede it, the body's message before the
+  spine's; `ride.ts` `heldAt`). After it has
+  written the text, still inside the binding's own transaction, it carries each
+  range through the steps, transaction by transaction: `from` and points
+  right-biased, `to` left-biased (the side each is encoded on). Words a
+  transaction's steps deleted are followed only when that transaction was all
+  whole-block replaces (`follow.ts` `wholeBlocks`: a tool, the Find bar, the
+  editor's own normalising) and `followByText` is certain where they stand;
+  otherwise the entry is written `{ detached, rev }`. The new anchors are
+  written only where they now resolve elsewhere; `rev` is kept. It writes
+  nothing while an IME composes (ranges are held as they stood before the first
+  composing write), nothing when the binding wrote nothing, and runs no timer.
+  A drag, a split or a join writes a handful of entries; the other tabs get
+  them in the same update as the text (`anchors.atomic`, and the two-tab tests
+  that check both tabs after every message).
+- *Undo and redo* (`ride.ts` `watchUndo`). Yjs follows `redone` items only in
+  the tab that undid; in any other tab an item an undo brings back is a new
+  item. Each of this editor's undo stack items therefore carries (meta
+  `beukSuggestAnchors`) the entries as they were before its change. When one is
+  popped, this tab resolves the stored entry, and only where it holds exactly the
+  suggestion's own words (its record present and not detached, the same `rev`,
+  words equal to `deleted`) writes it again on the items now there. A stored
+  detached entry is written back detached, its record present or not (a Reject
+  in between leaves the entry; the toast's Undo would bring the record back at
+  the same `rev` onto identical words: final review I1, `revision-suggest-anchors`
+  "undo.drag-own after a Reject"). A stored placed entry with no record in this
+  tab is written again only where both its anchors' characters are ones the pop
+  brought back (`redone`), otherwise detached. The write is INSIDE the undo's own
+  transaction (the undo and redo are wrapped in one `body.transact` when an item
+  on that stack carries entries), so the anchors travel in the undo's own
+  update. The design's premise P5 allowed the write in the next update; it was
+  false: in that one message the anchors could name items that survived under
+  other, identical words (a drag's redo: the binding had kept the paragraph's
+  common end, "she said.", for the line dragged over it), and another tab drew
+  the suggestion there. Seen in the two-tab `undo.drag` test before the write
+  moved inside. The opposite step gets the entries as they stood before the pop.
+  Accept's Undo restores its records' entries as they were before the Accept
+  (the ride detached the replaced words' entries in the Accept's own update);
+  `accept.ts` takes the Accept's record from the pop's own transaction, in
+  either event order.
+- *The first placing* (`record.ts` `resolveRecords`), the one search left. It
+  runs for a record that is not detached, whose `place` is not `'anchors'`, with
+  no entry in this body, and whose `bodyAt` (below) this body has reached. It
+  looks for `deleted` with the whole stored context (24 characters either side;
+  a shorter context must reach the chapter's start or end) and places the record
+  only when it was unique when recorded (`occ.n === 1`) AND stands exactly once
+  in the chapter now: the unique rule, `suggest.ts` `placeSuggestion`, never the
+  spine positions. A record without `occ` is detached on any search. Found:
+  its entry is written, and `place: 'anchors'` and `rev` on the record. Not
+  found: `{ detached, rev }` is written, and nothing un-detaches it; only Reject
+  removes the record. It runs when an editor first has the records and after a
+  change of the page or the records, on the next turn, never during a
+  composition. By the design, two tabs doing it write the same answer: the rule allows
+  one place only. This is the only search: during a session no context is
+  compared and no timer runs.
+
+**Accept and Reject** (`accept.ts`, `RevisionBar.tsx`). Accept first runs the
+first placing for records flagged for it, then places each suggestion through
+`placedRange` and nothing else. A suggestion with no place (its entry detached,
+its words rewritten, its anchors on deleted items, the two halves of a grow
+apart, not arrived) is not applied: Accept counts it `detached` or `unplaced`,
+changes none of its words, and the others are applied. The bar lists it with its
+words, shown as detached, to copy or reject (`listedDetached`: marked detached,
+or drawn nowhere by the open editor). The bar follows what the page draws
+(`usePlacedIds`), so a suggestion whose anchors arrive after its record becomes
+acceptable without another change. Writers that rewrite a suggestion's words
+with no editor on the chapter (Find & Replace across the book, Rename, a server
+write) write no anchors, so the suggestion is left unplaced there, which the
+writer sees as detached.
+**Marks gained or lost after the suggestion** (re-check 7, M1). A record
+keeps `marks`, the marks typing over its words gave when it was made
+(ProseMirror's insertText: the marks shared across the range, or the
+marks at a point). Accept adds to the suggested words the marks the
+replaced words gained since and takes off the ones they lost
+(`record.ts` `restyled`), as Write mode typing over them does: a word
+made bold after the suggestion is replaced by bold words (before: plain).
+A record without `marks` (an earlier build) is applied as made. Driven:
+bold added after, bold removed after, each compared with Write mode.
+The drawn preview of the suggested words still shows them as made.
+Accept dispatches a real
+`tr.replace(from, to, slice)` that the editor's Undo takes back, the
+record with it. Accept all is one transaction in document order: one
+Undo. Reject has an Undo toast; Reject all asks first
+(`next.rev.rejectAllConfirm`), then a toast with Undo. A detached
+suggestion cannot be accepted; it is shown with its words, to copy or
+reject. Accept equals Write mode on 32 hand-written cases over three
+texts, kept as named regressions (`revision-suggest-equivalence`), and on
+300 generated ones a run (`revision-suggest-property`: a seeded generator
+written for the test, mulberry32, no dependency; a fresh seed each run,
+`BEUK_PROP_SEED` fixes it, printed with the case's seed, edit and
+document on a failure; shown to fail with Backspace-shrink switched off).
+
+**Showing it** (`plugin.ts`). The decorations are placed from the records
+once and mapped through each transaction that does not touch them; only a
+record that changed is placed again. One a local edit touches is taken
+off the page and placed again on the next turn, from its anchors (the binding
+writes a local edit, and the ride its anchors, after the transaction), exactly
+as Accept places it:
+the page never draws a mapped guess (review m4). After a change from Yjs
+(another tab, the book arriving) all are placed again on the next turn,
+not inside that transaction: there the binding's map from Yjs to the page
+is not settled, and a placing there differed from Accept's (re-review
+R1a). The decorations read the parsed record (`TextSuggestion`, with its
+`rev` and `place`), and a record's drawing key holds its `rev`, `place` and
+anchor entry; the plugin view also watches the body's anchor map, so another
+tab's entry arriving alone re-runs the per-record placing. The tests assert
+the drawn range is the range Accept changes. Counted with 20 open (`suggestDecoStats`):
+typing elsewhere places none again, typing into one places that one, once
+per keystroke. A Suggest keystroke is a note write, which neither the
+Style session nor the preview redraws for: 0 builds, 0 patches, 0 preview
+reads over ten keystrokes, and the Style session's next read after them
+is no rebuild (`revision-notes-cost`; each guard shown to fail it: the
+preview's `observeSections`, and the session's `notesOnly` by that read). An insertion is a
+widget with the words in their marks and `dir=auto`; a click on it keeps
+focus in the page (the widget-focus bug). A join shows a struck pilcrow.
+
+**Every other writer** asks one guard, `suggestModeActive()`
+(`studio/src/revision/gate.ts`; no imports, so the root suite's
+generators can ask it). In Suggest mode each writer of a chapter's words
+outside the editor refuses before reading or writing, with
+`next.rev.suggestKeepsWords`:
+
+| Writer | Where | In Suggest mode |
+|---|---|---|
+| Find & Replace in all chapters, the dash replacer | `findreplace/book.ts` `applyPlan` | refused (`ReplaceError('suggest')`) |
+| their Undo | `findreplace/book.ts` `undoApplied` | refused |
+| Replace all in the chapter | `findreplace/FindBar.tsx` `replaceAll` | one suggestion per match, a count, no Undo (Reject is the way back) |
+| Workshop insert | `generators/model.ts` `appendToSection` | refused |
+| Workshop take-back of an insert, its Undo | `generators/placements.ts` `removeInsert`, `undoTakeBack` | refused (a title's take-back is not the words: allowed) |
+| Rename a character, its Undo | `generators/rename.ts` `applyRename`, `undoRename` | refused, before History's snapshot |
+| Auto-format, its late Undo | `editor/EditorToolbar.tsx` | refused |
+| Removing a picture in use, its Undo | `pictures/imagelib.ts` `removePictures`, `undoRemoval` | refused; an unused picture goes as always |
+| Chapter split, merge, duplicate | `chapters/chop.ts` | allowed: the suggestions are carried (below) |
+| History restore, opening a backup or cloud copy, import | `history/`, `book/`, `import/` | allowed: a whole book or chapter replaced |
+| An MCP `update_chapter` arriving by sync | the server | allowed (V: the MCP stays as is) |
+| The keystroke rescue, storage migration | `editor/rescueCore.ts`, `book/migrate.ts` | allowed: they replay writes already made |
+
+Edits inside the editor (the toolbar's tools, dictation, an inserted
+picture) are transactions, recorded or refused as above.
+
+**Split, merge, duplicate, History restore and copies** (`studio/src/revision/carry.ts`,
+`seal.ts`, `studio/src/chapters/chop.ts`). Each of these writes the chapter's
+words anew, or leaves the book as a copy, so a record's anchors name nothing in
+the text it goes to. Nothing is searched while the writer works; the one search
+is the first placing above, run once, in the place the record arrives.
+- **Carried by mapping.** Each record is placed in the chapter as it was
+  (`carry.ts` `resolveOne`: its anchors; an older build's spine positions, in
+  their context; positions never held, searched once by the unique rule; else
+  detached), then mapped block by block into the text it goes to: a top-level
+  block maps only to the one block there with the same content, and only when
+  that content stands once on both sides. Its context and `occ` are read there;
+  its words and whole context must stand there exactly once (n === 1), and the
+  editor's own search must find it at exactly that place. Anything else is
+  detached, its words kept: a record across a split's cut (on the first chapter,
+  never applied half), one in a block the operation rewrote (a heading lifted into
+  the title, a renumbered note label), one in a repeated block. A duplicate's
+  records get new ids and the same flag.
+- **Flagged for the first placing.** A carried record is written
+  `place: 'search'`. `chop.ts` `writeFields` deletes the anchor entries of the
+  records flagged search or detached, and of those that left the chapter
+  (`carry.ts` `anchorsToDrop`), in the SAME body-doc transaction that writes the
+  chapter's new text, so no tab reads new text against old entries. A History
+  restore of one chapter (`restoreSection`) inserts a section with a new body key,
+  so no entry exists for it; its records are flagged `place: 'search'`
+  (`searchAgain`). Records come out placed once, by the unique rule, when the
+  chapter is next opened.
+- **The `bodyAt` stamp** (`anchors.ts`). The spine and a chapter's body are two
+  Y.Docs, and Yjs orders nothing between them: a tab could receive the flagged
+  record before the text it was flagged against. Searched there, it would be
+  searched in the old text, and found nowhere (detached for every tab) or on
+  other words. So `writeFields` takes the point the body write reached (the
+  writing doc's client id and its clock right after that transaction) and writes
+  it as `bodyAt` on each new-form, non-detached `place: 'search'` record of the
+  section. The first placing runs only on a body whose state holds that point
+  (`Y.getState(body.store, client) >= clock`): the update that wrote the text is
+  applied there. No timer. Until then the record is unplaced (not drawn, Accept
+  refuses, not detached). Placing drops the stamp; a record that moves to
+  a new body (`carried()`, `detached()`) drops it too; a copy never carries it.
+- **Every copy is sealed ON THE COPY** (`seal.ts`). The live doc is only read:
+  making a copy writes nothing to it (its spine's state vector, the raw
+  revisions and every entry are equal before and after a backup taken while
+  another tab is mid-edit: test `rc9.backup-live-unchanged`). In the copy:
+  a record drawn in the live doc (`placedRange`) leaves as `place: 'search'`
+  with the context and `occ` read from the live chapter now; a record with
+  anchors that is not drawn leaves `detached`, never searched for; a record
+  still flagged for its first placing leaves as it is, without `bodyAt`, and the
+  copy's own first placing decides it (if its body has not yet received the text
+  it waits for, it leaves detached); detached records and the old offset form
+  leave as they are. The doors: `OpenBook.export` and `exportOf` (`store.ts`:
+  the shelf's and the cloud's save, the backup download, the Project Archive)
+  return `sealBook(ydoc, exportBook(ydoc))`; History's `takeSnapshot` seals the
+  snapshot's copy (`live()` no longer seals); a chapter operation's Undo data
+  (`chop.ts` `sealUndoCopies`, and the entry put back into Recently removed by
+  `chopRestore.undo`) is sealed when it is taken, so an Undo cannot put back
+  records whose entries the operation's own write deleted. `sealSuggestions`
+  (writes into a Y.Doc copy) has no production caller. Opening such a copy
+  places each record once, by the unique rule; a suggestion on words that stand
+  more than once there is detached.
+
+What the review of 781c0e43 asked, and where it stands: C2 and C3 (markup
+offsets, plain-text proposals) are gone with the record form; I1's
+Suggest part is counted above; I2 (Accept, Reject, Reject all, Undo) and
+I3 (split and join) are done as described; I4 is the table; M1 (Accept
+re-parsing the paragraph) is gone with `tr.replace`; M2 (Replace all and
+Auto-format reporting a success that did nothing) is the table's rows;
+the widget-focus bug is fixed.
+
+### Known, not fixed: Suggest mode (2026-12-11)
+
+**What remains of anchors riding with the text.** Each fails closed: the
+suggestion is listed with its words, to copy or reject, and is never drawn or
+accepted on other words (unless the residue says otherwise).
+- **Two tabs making overlapping structural edits to one paragraph within one
+  sync interval.** Both write corrections to the same entry, the last writer
+  wins (the entry is one Y.Map value, replaced whole), and the anchor may point
+  at an item the other tab deleted, so the suggestion is unplaced. Driven for
+  one loss in both clientID orders (`revision-suggest-lifecycle`, "two tabs at
+  one loss"): each tab draws and accepts on the suggestion's own words or on
+  nothing.
+- **Copies made without the Suggest code.** The studio's doors seal every copy
+  (above). A copy made outside them (a server write, any other caller of
+  `exportBook` that does not go through `sealBook`; the server's paths were not
+  audited) carries `place: 'anchors'` records without their entries: they open
+  there as not arrived (listed, never drawn, never searched), and a record
+  stamped `bodyAt` waits for a body point that copy never reaches.
+- **Toolbar and Find-bar edits detach unless `followByText` is certain.**
+  `applyTextEdit` replaces whole paragraphs. The ride follows a suggestion in
+  such a paragraph only by `follow.ts` `followByText`: one paragraph changed, the
+  words inside the characters the old and new text share at their start or end by
+  both readings, not overlapping what the edit wrote. Otherwise it is detached:
+  a tool edit over several paragraphs or one that adds a block (the toolbar's
+  footnote adds its definition), a split by a tool, a heading, a list item, a
+  quote. Making `applyTextEdit` emit minimal steps would be the real fix; it
+  touches every tool, undo granularity and the caret keeper (V's call). Writers
+  with no editor on the chapter (book-wide Find & Replace, Rename, the dash
+  replacer, a server write) write no anchors, and their whole-chapter write
+  keeps each paragraph's common start and end: a suggestion whose own words
+  they rewrite is unplaced, but one whose words now stand on characters that
+  write kept (identical characters, other words around them) can stay placed
+  there.
+
+Residue ledgered during the build:
+- **A tab on an older build.** A tab running the code from before the ride
+  can move anchors onto identical words with nothing to correct them. The ride
+  is installed on every chapter editor whether or not `SUGGEST_MODE_AVAILABLE` is
+  on, so it ships dark in the deploy before the switch; only a tab left open
+  across both deploys can hit this. Accept's words check still refuses anchors
+  on words that are not the suggestion's own. Also, an older build's tab still
+  reads the new records as the legacy offset form (no `from`/`to`), detached.
+- **Undo of a split or merge is not an exact inverse when the suggestion's
+  words and context stand twice.** The Undo data is sealed when the operation
+  runs (`sealUndoCopies`), so its records come back `place: 'search'` and are
+  placed once by the unique rule; where the words and context stand twice, they
+  are detached.
+- **A transient unplaced state at backup or undo-capture time becomes a detach
+  in that copy.** The seal detaches every record with anchors that is not drawn
+  at that moment, and a record flagged for its first placing whose body has not
+  yet received the text it waits for (a backup taken in a tab whose body is
+  held: live it waits, the copy holds it detached; `revision-suggest-anchors`,
+  "a backup taken in tab 2 while the body is held"). The live book is untouched.
+- **Cloud save carries suggestions only once PR #242 is in, and its body must be
+  the sealed export.** 1.0's `serializeBook` (`normalizeSection`, `client/index.html`)
+  builds each section afresh and drops `revisions` (and `comments`), so until
+  #242 copies them from `exportOf`'s output, a suggestion does not travel through
+  cloud at all. That output is sealed; anything else sent in its place would be
+  a copy without the seal (above).
+- **Orphan entries.** Accept keeps the entry (its Undo restores it); Reject
+  and the removal of a record by other means do not delete it; only a suggestion
+  taken back whole by Backspace and a chapter operation do. The ride walks
+  every non-detached entry, record or not, so orphans are ridden on every local
+  write: the work grows with the suggestions ever made in the chapter (a cost,
+  not a wrong result), never with keystrokes.
+
+Must fix before Suggest is switched on (final whole-branch review, 2026-12-11):
+- **Insertion points have no words check.** For `deleted === ''`, `placedRange`
+  passes any point whose anchors resolve, so "fails closed" above (an older
+  build's tab), an IME's remote message mid-composition, and two tabs writing
+  at once do not hold for points: a point can end one identical letter off.
+- **A delete-only body write does not advance the clock,** so `bodyAt` "caught
+  up" can be true before the deletion arrives (a loss only). Fix: one insertion
+  in that transaction.
+- **`carry`'s `placedIn` searches without `bodyCaughtUp`** (a loss; rarely a
+  misplacement where the passage and its context stand twice). Fix: the
+  `bodyCaughtUp` gate.
+- **An entry another tab does not hold yet is not ridden there (a
+  misplacement).** Tab 1 makes a suggestion; before its entry reaches tab 2,
+  tab 2 drags a sentence past it. Tab 2's ride re-points only the entries it
+  holds, the binding's common-end diff leaves the entry's items under the
+  other sentence's identical words, and tab 1 rides no change from Yjs: drawn
+  and acceptable there in both tabs. Red at every commit tried from c20ab707
+  (before Task 7) to the branch head (property two-tab seed 954479277; the
+  shrunk repro is in the final-fix report). So "two tabs writing at once" above is not fail-closed for ranges
+  either. The fix needs a design choice (V): a knowledge stamp so that a tab
+  can tell a structural write was made without an entry, or writing the
+  text to Yjs by the editor's own steps (forking the binding's write path).
+  V took the fork: the step writer (`studio/src/editor/stepWriter.ts`), on
+  since 2026-12-14 (Task 7). With it on, 954479277 and the other seeds red
+  with it off (3238950330, 4097487275, 4294446387, 1531785524) are green.
+- **The property test's two-tab check is words-only** in about 12% of its
+  placed checks: those do not check that a suggestion is on its own words.
+
+- **Open, deferred: the caret after a redo in a chapter that holds a
+  suggestion.** After a drag, redo puts the caret at a different place than in a
+  chapter without a suggestion (observed: 32 vs 1). The suggestion plugin's own
+  placing transaction, which follows each undo there, clears the caret y-tiptap
+  saved for the render. Split and join are unaffected. Pre-existing on this
+  branch (observed identical at 81466a02), open, and to be fixed before Suggest
+  is switched on. Task 5's caret test compares the wrapped and the bare undo in
+  the same chapter, so it does not cover this.
+
+**Also known**
+- **An input method's interim text still syncs.** It is written to the
+  Y doc while it composes (y-tiptap writes every view transaction; keeping
+  it local would mean intercepting the binding or the providers), so
+  other tabs see it for the composition's length plus about 40 ms, until
+  its own writes are undone (C2). A composition that never ends cleanly
+  leaves its words. A composition touching another tab's change made
+  meanwhile is not recorded: the writer's composed words are gone and
+  must be composed again (refused, with the mode's message). A plugin
+  that handles text input itself during a composition (an input rule)
+  dispatches without the `composition` meta and is recorded, not let
+  through: TipTap's input rules are read to skip while composing, not
+  checked in a browser. Not tested in a real browser with an IME; jsdom
+  has none. The ride writes nothing during a composition and holds the ranges
+  from before it.
+- **A suggestion on repeated text** (words that, with their 24 characters
+  either side, stand more than once in the chapter: a refrain, a stanza's
+  repeated line) keeps its place in the chapter as it is open, by its anchors.
+  Where it has to be placed again by the unique rule (a backup, a History
+  restore, a book imported, a split, merge or duplicate, a split or merge
+  undone) it is detached, its words kept, never misplaced. A loss of use, by
+  design.
+- **Rewriting a suggested word detaches it,** retyping the same word included:
+  the words' items are deleted, and the ride follows only `followByText`'s
+  certain cases.
+- **A suggestion typed at the very start of a paragraph, then that paragraph
+  joined to the one before,** is followed by the editor's own mapping (the join
+  deletes the break beside the point, not the point), and Accept puts the words
+  where typing them there before the join would
+  (`revision-suggest-lifecycle`, the re-check 4 case of an insertion where two
+  paragraphs meet). The property test's join step still leaves such cases out.
+- **Not driven by a test:** a cloud copy opened (expected to be the backup's
+  path: places records once by the unique rule; not checked); Undo of a
+  Write-mode rewrite after the record was detached (the record is in the book's
+  notes, not the chapter's text, so Undo is not expected to bring it back; not
+  checked); the cost of a placing pass on a long chapter; the real double-Enter
+  path of an undone split (the tests split with `tr.split`); a nested list or
+  quote's anchors.
+- **A Suggest keystroke's cost** is the ride's `resolveAnchors` per placed
+  record before and after the binding writes, and `initProseMirrorDoc` over the
+  chapter once per undo or redo of an item that carries entries. Not measured.
+- **Records without `occ`** (made by a build of this rework before
+  2026-12-11's count; Suggest was never on, so only on test books) are
+  detached on any search.
+- **The count costs a read of the whole chapter** on each new
+  suggestion and each Backspace or Delete that widens one (`occOf`
+  builds the plain-text index; typing onto a suggestion does not). Not
+  measured.
+- **m2: an unaccepted insertion is edited only at its end.** Its words are a
+  widget, not editable: typing grows the latest suggestion at its end,
+  Backspace shrinks any own one from its end; the design's "typing inside
+  an unaccepted insertion" is not built.
+- **Old-form records in prod.** On 2026-12-11 prod held none (0 of 46
+  books hold any suggestion). The count must be taken again before the
+  switch is turned on; this build did not take it (it needs prod).
+- **Marks are refused**, not suggested: bold, italic and the rest are a
+  change of form, which Suggest mode does not record (the design's stated
+  limit).
+
+### Known, not fixed: comments (re-review of 781c0e43..7736b301, 2026-12-10)
+
+- **Deploying this: reload every open studio tab.** A tab still running
+  the build before this one keeps writing what it reads (above, "Older
+  builds"). This build folds its fields back, but cannot tell a field
+  that tab re-wrote from a note it never saw: a note deleted here comes
+  back if a stale tab writes the chapter afterwards with its old copy
+  (its `c:<id>` field, folded back as a note this build does not hold).
+  Nor can it keep such a tab's saves off the server: the server stores
+  the book it is sent, so a stale tab's shelf save puts `c:` / `r:`
+  fields in the stored book, where the MCP connector's `get_chapter`
+  (it reads the stored book; outside this repo) may show them, until
+  this build saves the book again (its export folds them). The outputs
+  built from such a book are the same as without notes
+  (`tests/revision-privacy.test.ts`, the older-build case). The
+  mitigation is the reload: once no tab runs the old build, nothing
+  writes those fields.
+- **M-1. Delete-with-Undo and delete-vs-edit lose another tab's change
+  to that comment, silently** (`studio/src/revision/model.ts`,
+  `src/book/editor/notes.ts`). Three cases, all run by the reviewer:
+  Undo writes the comment back as a new entry map built from the copy
+  taken at Delete, so a reply or resolve that another tab made to the
+  comment between the Delete and the Undo is gone after the Undo;
+  Delete then an immediate Undo on A, while B replies before syncing:
+  B's reply lands in the replaced map and is lost; a reply racing a
+  delete loses the reply. Each needs two live tabs on the same comment
+  inside a sync window, so the reach is small. Delete winning is a
+  defensible rule; losing a reply after the deleting side has Undone is
+  not.
+- **M-2. A chapter whose notes are stored the old way (one array) can
+  resurrect a deleted note** (`notes.ts`). If one tab deletes a note
+  while another adds one, the result is `["c1","c2","cmt_…"]`, with c1
+  back. Both writers turn the whole value into entries, and the adder
+  writes an entry for every old note, the deleted one included. The
+  whole form arises only from builds of this branch before this pass, or
+  from a list that is not keyable. Prod never wrote it.
+- **M-5. M6 is partly done.** The divider's tip still names only the
+  mouse. The split tabs have no arrow keys and no `aria-controls`. The
+  kind row still reuses `composerTitle` as its group label.
+
+## Studio: letter spacing on chosen words (BEUK:tracking)
+
+Stored with the text as `{trk:STEP|WORDS}`, STEP one of tight, snug, open,
+wide, display (em −0.02, −0.01, 0.05, 0.12, 0.2). The 2.0 editor reads it
+as the mark `tracking` (`src/book/editor/convert.ts`, `schema.ts`); 1.0's
+page reads it in `inlineMd` (`inlineTrackRead`), every plain reading in
+`inlineTagsStrip`, Word in `docxInlineRuns`, Markdown in
+`contentToMarkdown`, the share in `src/shares/render.ts`. A book file's
+stylesheet carries the five rules only when a section holds a span
+(`holdsTrackSpan` in `src/book/css/bookCss.ts`: log blocks left out, the
+backslash rule below, a line break inside an older span allowed).
+
+**A span per line** (review fix pass, 2026-12-11). The editor never stores
+a line break inside a span: the guard in `studio/src/editor/tracking.ts`
+takes the mark off every line break and off a hard break's backslash, in
+every block, and `setTracking` sets one span per line. 1.0 joins a
+paragraph's lines before reading it, so an older span holding a line
+break is still drawn; every plain reading and the stylesheet's test read
+it too (a blank line ends any span).
+
+**Backslashes before a form** (review fix pass, 2026-12-11; the same rule
+for `{trk:` and the six tags `<s>`, `</s>`, `<sup>`, `</sup>`, `<sub>`,
+`</sub>`). A run of n backslashes right before a form is n >> 1 backslashes
+the writer typed; when n is odd the form is the writer's characters (the
+escape), when even it is the span or the mark. A backslash anywhere else is
+a character. The converter writes a backslash of the writer's that ends
+right before a form doubled (`inlinePlan` in `convert.ts`, shared with
+`positions.ts` and the find, so text and offsets agree), and every reader
+uses the rule: `ESCAPE_RE` in `convert.ts`; `inlineMd`, `inlineEscRead`
+(under `inlineTagsStrip`), `docxEscRuns` (Word) and the Markdown export
+in `client/index.html`; `inline` and `escRead` in `src/shares/render.ts`;
+`holdsTrackSpan`. Imports write a file's own backslash run doubled before
+the escape (n → 2n + 1); in Markdown an odd run is already the escape and
+an even run takes one more (`irTrackWords`, the tag-escape sites, the
+Markdown tag reader). What changed meaning: a stored `\\` (two) before a
+form used to be a backslash and the escape; it is now a backslash and the
+span or mark. A read-only count of prod (2026-12-11, counts only): 45
+books; none holds a backslash, single or double, immediately before `<`
+or `{trk:`; one holds sup/sub/s tags, with no backslash next to them. So
+the rule changes the meaning of nothing stored.
+
+**Known, not changed: Word spaces a heading's span at the body size.**
+`docxTrackTwips` measures the step on the Word file's 12 pt body (Normal's
+`w:sz 24`, `src/book/docx/docx.ts`), so a span in a heading (Heading 2 at
+14 pt, the title at 26 pt) gets less than its em there. For V to decide.
+
 ## Studio: Outline — cards, list, status, tags and saved filters (client-only)
 
 A third tab beside **Chapter Content** and **Typography Studio**:
@@ -4207,7 +4841,7 @@ changelog, roadmap, `/reset` — gets this one):
 
 ```
 default-src 'self';
-script-src 'self' 'unsafe-inline';
+script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';
 style-src 'self' 'unsafe-inline';
 font-src 'self' data:;
 img-src 'self' data: https://images.pexels.com https://api.openverse.org;
@@ -4227,6 +4861,10 @@ What is still allowed, and why — honestly:
   **not** stop an injected inline script — it stops scripts from any
   other origin, plugins, `<base>` hijacks, foreign form targets and
   framing. Moving the studio to nonces/hashes would be the next step.
+- **`'wasm-unsafe-eval'` for scripts.** On-device dictation compiles its
+  speech engine (ONNX Runtime, WebAssembly) from `/studio/dictation-model/`,
+  Beuk's own origin. It permits WebAssembly compilation only;
+  JavaScript `eval` and `new Function` stay refused.
 - **`blob:` for frames and media.** A research file opens in the
   Notebook from an object URL made from the book's own bytes: a PDF in
   a frame, a recording or a clip in a player. The studio types each
@@ -5614,6 +6252,39 @@ The Word export writes no right-to-left paragraphs (no `w:bidi`) for any
 book, so its `QuoteAttribution` stays `jc=right`, the end of those
 left-to-right paragraphs. Self-checks: `chapter.captions`,
 `chapter.attribution`, `chapter.platecaption`.
+
+## Agora: `/agora`
+
+`/agora` (`client/site/agora.html`, with `agora.css`, `agora.js` and the two
+pictures in `client/site/agora/`) is the page for Agora, the circle: writing
+one book together, live. Agora is announced there as coming soon; the page's
+words are the announcement's, and what is planned after it is named as
+planned. It is a static site page like `/features` and `/ramp`: a Caddy
+rewrite, English-only (in the l10n ledger), in the sitemap, wearing the
+site's look (in the looks ledger). No top bar or footer links it yet.
+
+- **The headline gathers.** The `<h1>` is real text. `agora.js` reads where
+  the browser set each word (a `Range` per word), draws those words into an
+  off-screen canvas with the heading's own computed font, samples the ink
+  into grains (at most 9,000; 3,600 under 700px wide) and animates them on a
+  2D canvas laid over the hero: they lift off as four flocks, one per person
+  the lede names, circle (drawn toward the pointer), then spring back to
+  their places, and the canvas fades out to leave the real heading. Scatter
+  and Gather replay it. The loop stops when the grains are home and while
+  the hero is off screen. With `prefers-reduced-motion: reduce`, or without
+  a 2D canvas, the script does not start and the heading simply stays.
+- **Dawn and Dusk.** Dawn is the site's paper. Dusk sets `class="dusk"` on
+  `<html>` and re-points `site.css`'s own tokens to the studio's Candlelight
+  values, so the shared top bar, buttons, cards and footer follow. The
+  choice is kept in `localStorage` (`beuk.agora.theme`) and applied by a
+  small inline script before first paint. This is the one site page with a
+  dark choice; the others stay light.
+- **The scene** (sky, city, library, people) is inline SVG with no words in
+  it, coloured by the page's tokens; the lamps, lit windows and stars show
+  only at Dusk, the sun only at Dawn.
+- `tests/site-pages.test.ts` holds the page to the site pages' rules and to
+  its own (real heading, optional motion, no other host, picture sizes,
+  Candlelight values, the Caddy route).
 
 ## Ramp: `/ramp`
 
@@ -7344,6 +8015,24 @@ matter untouched) and undoes it.
 
 **Not verified.** Firefox and Safari. What a screen reader speaks. The
 14 translations are drafts no native speaker has read.
+
+## Gemini drops: the first pass (tools/gemini-drop)
+
+Features V builds with Gemini in Google AI Studio arrive as a whole copy of
+the repository, on an older main, with AI Studio's preview scaffolding mixed
+in. Before any of a drop is ported, run
+
+    node --import tsx tools/gemini-drop/check.mjs <drop-folder> --out report.md
+
+It finds the drop's base and sorts every changed file: never taken (server,
+auth, deploy, manifests, AI Studio's own), older than main, already on main,
+or the drop's own work. It also lists empty test files, changed translations
+and new dependencies. It walks the drop's page from the server's EPUB and
+cover roots with the server's own walker, and names anything reached that no
+list names. Its leads (new `{token:` syntax in stored text, weakened cookie
+or browser safeguards) need a person. The report is where an integration
+starts, not a verdict: the suites, the page self-checks and a review decide.
+Details and the known answers from both 2026-12 drops: `tools/gemini-drop/README.md`.
 
 ## What is deliberately NOT here yet
 

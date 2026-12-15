@@ -19,6 +19,8 @@
                           (Account hardening, task 4: and /account*, the account page, its confirm pages, account.js
                           and account.css, as Caddy proxies /account*. The Caddyfile's headers are its "?" defaults
                           there: whatever the app sets itself wins.)
+                          (Agora Part 1: and /agora, /agora/*, plus the `/agora` WebSocket upgrade when
+                          `app.locals.agoraHub` is present, with `appBaseUrl` set to the bound origin.)
 
    - anything else      → client/<path>, else 404
    Every response carries the Content-Security-Policy (and the other
@@ -57,12 +59,15 @@ export function caddyHeaders(caddyfile) {
   return out;
 }
 
-/** Wave 7a: the real app for /api/*, on PGlite (no Docker), loaded through tsx (the server is TypeScript). */
-async function realApi(repo, overrides = {}) {
+/** Wave 7a: the real app for /api/* (and /read/*, /account*, /agora*), on PGlite (no Docker), loaded through tsx. */
+async function realApi(repo, overrides = {}, origin = 'http://127.0.0.1') {
   const tsx = await import(pathToFileURL(path.join(repo, 'node_modules', 'tsx', 'dist', 'esm', 'api', 'index.mjs')).href);
   tsx.register();
   const helpers = await import(pathToFileURL(path.join(repo, 'tests', 'helpers.ts')).href);
   const { buildApp } = await import(pathToFileURL(path.join(repo, 'src', 'app.ts')).href);
+  const { attachAgoraWebSocket, loadAgoraConfig } = await import(
+    pathToFileURL(path.join(repo, 'src', 'agora', 'index.ts')).href
+  );
   const db = await helpers.createTestDb();
   const mail = {
     sent: [],
@@ -74,16 +79,21 @@ async function realApi(repo, overrides = {}) {
     verify: async () => ({ ok: true, detail: 'e2e' }),
   };
   const clock = { now: null };
-  const config = helpers.testConfig(overrides);
+  const appBaseUrl = overrides.appBaseUrl ?? origin;
+  const agora = overrides.agora
+    ? { ...overrides.agora, appBaseUrl: overrides.agora.appBaseUrl || appBaseUrl }
+    : loadAgoraConfig(process.env, appBaseUrl);
+  const config = helpers.testConfig({ appBaseUrl, ...overrides, agora });
   // BEUK:booklook — off, as tests/helpers.ts and test/cloud-server.ts have it: a share's look is built in a worker thread
   // (src/book/look/worker.ts), which does not inherit tsx's register() above and cannot resolve its .js imports of .ts
   // sources (share.look_failed … Cannot find module …/src/book/epub/sandbox.js); no e2e reads a share's look
   const app = buildApp({ db, config, mailer: mail, now: () => clock.now || new Date(), shareLook: false });
-  return { app, db, mail, clock, config };
+  return { app, db, mail, clock, config, attachAgoraWebSocket };
 }
 
 export async function startServer({ repo, port = 0, api = false, apiConfig = {} }) {
-  const shelf = api ? await realApi(repo, apiConfig) : null;
+  let shelf = null;
+  let agoraWs = null;
   const client = path.join(repo, 'client');
   const next = path.join(client, 'next');
   const headers = caddyHeaders(readFileSync(path.join(repo, 'Caddyfile'), 'utf8'));
@@ -120,8 +130,8 @@ export async function startServer({ repo, port = 0, api = false, apiConfig = {} 
       const f = path.resolve(base, '.' + rel);
       return f === base || f.startsWith(base + path.sep) ? f : null;
     };
-    // wave 7b: and the beta readers' page (/read/<token>…: Caddy proxies /read* to the app)
-    if ((p.startsWith('/api/') || p.startsWith('/read/')) && shelf) {
+    // wave 7b + Agora Part 1: proxy /api/*, /read/*, and /agora* to the real app
+    if ((p.startsWith('/api/') || p.startsWith('/read/') || p === '/agora' || p.startsWith('/agora/')) && shelf) {
       // the app sets its own headers for its answers
       for (const k of Object.keys(headers)) res.removeHeader(k);
       return shelf.app(req, res);
@@ -158,20 +168,31 @@ export async function startServer({ repo, port = 0, api = false, apiConfig = {} 
     sockets.add(s);
     s.on('close', () => sockets.delete(s));
   });
-  return new Promise((resolve) => {
-    server.listen(port, '127.0.0.1', () => {
-      const origin = `http://127.0.0.1:${server.address().port}`;
-      resolve({
-        origin,
-        headers,
-        state,
-        shelf,
-        stop: () =>
-          new Promise((r) => {
-            for (const s of sockets) s.destroy();
-            server.close(() => r());
-          }),
-      });
-    });
-  });
+  // Bind first so ephemeral port 0 resolves to the real origin before realApi builds appBaseUrl / Agora Origin check.
+  await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  try {
+    if (api) {
+      shelf = await realApi(repo, apiConfig, origin);
+      if (shelf.app.locals.agoraHub) {
+        agoraWs = shelf.attachAgoraWebSocket(server, shelf.app.locals.agoraHub);
+      }
+    }
+  } catch (err) {
+    for (const s of sockets) s.destroy();
+    await new Promise((r) => server.close(() => r()));
+    throw err;
+  }
+  return {
+    origin,
+    headers,
+    state,
+    shelf,
+    stop: async () => {
+      agoraWs?.close();
+      await shelf?.app?.locals?.agoraHub?.shutdown?.();
+      for (const s of sockets) s.destroy();
+      await new Promise((r) => server.close(() => r()));
+    },
+  };
 }

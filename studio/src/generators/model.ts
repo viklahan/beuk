@@ -15,6 +15,7 @@ import {
   type PromptItem,
   type SectionEpigraph,
 } from '../../../src/generators/types.js';
+import { suggestModeActive } from '../revision/gate.js';
 
 /**
  * The Workshop's writes into the open book. Each goes through the book's own doors, the ones every other studio edit
@@ -30,7 +31,7 @@ type Rec = Record<string, unknown>;
 /** Why a write was refused, as the writer is told it (WorkshopPanel's WRITE_ERR keys): the chapter is no longer in
  *  the book; the page has no text to add to; its text has not arrived in this tab yet. */
 export class WorkshopWriteError extends Error {
-  constructor(readonly code: 'noSection' | 'noText' | 'notArrived') {
+  constructor(readonly code: 'noSection' | 'noText' | 'notArrived' | 'suggest') {
     super(code);
     this.name = 'WorkshopWriteError';
   }
@@ -91,6 +92,54 @@ export function setSectionEpigraph(ydoc: Y.Doc, sectionId: string, epigraph: Sec
   });
 }
 
+/** The chapter's epigraph as stored (null: none, or nothing a reader would read as one). */
+export function sectionEpigraph(ydoc: Y.Doc, sectionId: string): SectionEpigraph | null {
+  const { map } = sectionMap(ydoc, sectionId);
+  const ep = map.get('epigraph');
+  const v = (ep instanceof Y.AbstractType ? ep.toJSON() : ep) as Partial<SectionEpigraph> | undefined;
+  if (!v || typeof v.text !== 'string' || !v.text.trim()) return null;
+  return { text: v.text, attributedTo: typeof v.attributedTo === 'string' ? v.attributedTo : '' };
+}
+
+/** Whether two epigraphs read the same (as setSectionEpigraph stores them: text and attribution trimmed). */
+export function sameEpigraph(a: SectionEpigraph | null, b: SectionEpigraph | null): boolean {
+  if (!a || !b) return !a && !b;
+  return a.text.trim() === b.text.trim() && (a.attributedTo ?? '').trim() === (b.attributedTo ?? '').trim();
+}
+
+/** One change of a chapter's epigraph, as the Workshop made it: what it held before and what it holds after, and the
+ *  stored value before (`stored`, undefined when the chapter had none), which Undo puts back exactly as it was. */
+export type EpigraphChange = { ydoc: Y.Doc; sectionId: string; before: SectionEpigraph | null; after: SectionEpigraph | null; stored: unknown };
+
+/** Attach (or, with null, remove) the chapter's epigraph and record the change for its Undo. */
+export function changeSectionEpigraph(ydoc: Y.Doc, sectionId: string, next: SectionEpigraph | null): EpigraphChange {
+  const before = sectionEpigraph(ydoc, sectionId);
+  const raw = sectionMap(ydoc, sectionId).map.get('epigraph');
+  const stored = raw instanceof Y.AbstractType ? raw.toJSON() : raw === undefined ? undefined : structuredClone(raw);
+  setSectionEpigraph(ydoc, sectionId, next);
+  return { ydoc, sectionId, before, after: sectionEpigraph(ydoc, sectionId), stored };
+}
+
+/** Undo one change: the epigraph before it goes back, but only while the chapter still holds what the change wrote
+ *  (the take-back's rule, placements.ts undoTakeBack). False, and nothing written, when it does not, or when the
+ *  chapter is gone. */
+export function undoEpigraphChange(rec: EpigraphChange): boolean {
+  if (rec.ydoc.isDestroyed) return false;
+  let now: SectionEpigraph | null;
+  try {
+    now = sectionEpigraph(rec.ydoc, rec.sectionId);
+  } catch {
+    return false;
+  }
+  if (!sameEpigraph(now, rec.after)) return false;
+  const { map } = sectionMap(rec.ydoc, rec.sectionId);
+  rec.ydoc.transact(() => {
+    if (rec.stored === undefined) map.delete('epigraph');
+    else map.set('epigraph', structuredClone(rec.stored));
+  });
+  return true;
+}
+
 /** Make an accepted chapter name the chapter's title (and its subtitle, when the name has one). */
 export function applyChapterTitle(ydoc: Y.Doc, sectionId: string, item: Pick<ChapterNameItem, 'title' | 'subtitle'>): void {
   const { map } = sectionMap(ydoc, sectionId);
@@ -128,6 +177,7 @@ export function saveToNotebook(ydoc: Y.Doc, note: WorkshopNote, now: () => Date 
 /** Add a block (a `::: insert` frame, a `::: note` brief) after the chapter's last paragraph. Refused while the
  *  chapter's text has not arrived in this tab (a write into it would merge with the real text when it comes). */
 export function appendToSection(ydoc: Y.Doc, sectionId: string, block: string): void {
+  if (suggestModeActive()) throw new WorkshopWriteError('suggest'); // BEUK:suggest: the words change only by Accept
   const { key, map } = sectionMap(ydoc, sectionId);
   const frag = sectionMapHasBody(map) ? bodyFragment(ydoc, key) : null;
   const doc = bodyDoc(ydoc, key);

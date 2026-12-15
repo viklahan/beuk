@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import { escKey, getMetaValue, sectionList } from '@book/editor/index.js';
+import { escKey, getMetaValue, keepListElement, sectionList } from '@book/editor/index.js';
 import type { BookImage, Closure } from '../closure/index';
 import { repackHistory } from '../history/history';
 import { setMeta } from '../book/hooks';
@@ -246,6 +246,78 @@ export function addPicture(c: Closure, ydoc: Y.Doc, im: BookImage, also?: () => 
   repackHistory(c, ydoc, () => {
     setMeta(ydoc, 'images', [...storedImages(ydoc), im] as never);
     also?.();
+  });
+}
+
+/** The library's first picture holding exactly these bytes (`data`, canonical base64 as every upload path writes it),
+ *  or null. Read from the book as it stands now, never from a drawn view. The name plays no part. `credited`: only an
+ *  entry that carries a credit counts (a stock photo's attribution is never traded for an uncredited copy). */
+export function samePictureIn(ydoc: Y.Doc, data: string, credited = false): BookImage | null {
+  const hit = storedImages(ydoc).find((x) => isRec(x) && x.data === data && (!credited || isRec(x.credit)));
+  return hit ? (hit as unknown as BookImage) : null;
+}
+
+/** BEUK:pictures (V, 2026-12-13) — an upload never adds the same picture twice. When the library already holds these
+ *  bytes, that entry is the result and `also` runs with it (one transaction; the entry is written afresh, unchanged,
+ *  so a removal of it made elsewhere and not yet merged — another tab, another device — does not take the picture this
+ *  writer was just told is in the library: final review I1. Its value is the same, so History needs no repack);
+ *  otherwise the
+ *  picture is added as addPicture adds it and `also` runs with it in the same transaction. */
+export function addOrReusePicture(c: Closure, ydoc: Y.Doc, im: BookImage, also?: (got: BookImage) => void): { im: BookImage; reused: boolean } {
+  const same = samePictureIn(ydoc, im.data, isRec((im as unknown as Rec).credit));
+  if (same) {
+    ydoc.transact(() => {
+      keepListElement(ydoc, 'images', same.id);
+      also?.(same);
+    });
+    return { im: same, reused: true };
+  }
+  addPicture(c, ydoc, im, also ? () => also(im) : undefined);
+  return { im, reused: false };
+}
+
+/** The longest picture name kept (1.0's bibleLine cap for a picture's name). */
+export const PICTURE_NAME_MAX = 160;
+
+/** BEUK:pictures — Rename on the Pictures screen: only that entry's name changes (its id, bytes and every use stay),
+ *  through History's repack like every change to the library. Trimmed; a blank name or an unknown id writes nothing
+ *  (false); a longer name is cut to PICTURE_NAME_MAX. */
+export function renamePicture(c: Closure, ydoc: Y.Doc, id: string, name: string): boolean {
+  const next = String(name).trim().slice(0, PICTURE_NAME_MAX);
+  const list = storedImages(ydoc);
+  if (!next || !list.some((x) => isRec(x) && x.id === id)) return false;
+  repackHistory(c, ydoc, () => {
+    setMeta(ydoc, 'images', storedImages(ydoc).map((x) => (isRec(x) && x.id === id ? { ...x, name: next } : x)) as never);
+  });
+  return true;
+}
+
+/** BEUK:pictures — "Same picture as": every entry holding the same bytes as another, mapped to the one kept as the
+ *  original: the first credited entry with those bytes, else the first entry. A credited copy (a stock photo with its
+ *  photographer's credit) is so never the one marked, and never the one the mark steers Clean up towards (final
+ *  review M8). */
+export function sameAsMap(images: BookImage[]): Map<string, string> {
+  const keep = new Map<string, string>();
+  for (const im of images) if (!keep.has(im.data) && isRec((im as unknown as Rec).credit)) keep.set(im.data, im.id);
+  for (const im of images) if (!keep.has(im.data)) keep.set(im.data, im.id);
+  const out = new Map<string, string>();
+  for (const im of images) {
+    const k = keep.get(im.data)!;
+    if (k !== im.id) out.set(im.id, k);
+  }
+  return out;
+}
+
+/** BEUK:pictures — the plate and backdrop lists' labels: the second and later pictures sharing a (non-empty) name read
+ *  dup(name, n), n = 2, 3, …; the first keeps its name. The stored names are untouched. */
+export function pickerLabels(list: { id: string; name: string }[], dup: (name: string, n: number) => string): string[] {
+  const seen = new Map<string, number>();
+  return list.map((im) => {
+    const name = String(im.name || '');
+    if (!name) return name;
+    const n = (seen.get(name) ?? 0) + 1;
+    seen.set(name, n);
+    return n === 1 ? name : dup(name, n);
   });
 }
 

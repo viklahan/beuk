@@ -41,6 +41,12 @@
       "af.noteLabels": {
         "few": "{n} etykiety przypisu",
         "many": "{n} etykiet przypisu"
+      },
+      "next.rev.summarySug": {
+        "many": "{n} sugestii"
+      },
+      "next.rev.summaryCom": {
+        "many": "{n} komentarzy"
       }
     },
     "ru": {
@@ -74,6 +80,12 @@
       "af.noteLabels": {
         "few": "{n} метки сноски",
         "many": "{n} меток сноски"
+      },
+      "next.rev.summarySug": {
+        "few": "{n} предложения"
+      },
+      "next.rev.summaryCom": {
+        "few": "{n} комментария"
       }
     },
     "ar": {
@@ -125,6 +137,22 @@
       "af.noteLabels": {
         "two": "{n} تسميتا حاشية",
         "few": "{n} تسميات حاشية"
+      },
+      "next.rev.summarySug": {
+        "two": "مقترحان",
+        "few": "{n} مقترحات"
+      },
+      "next.rev.summaryCom": {
+        "two": "تعليقان",
+        "few": "{n} تعليقات"
+      },
+      "next.rev.acceptedToast": {
+        "two": "تم قبول مقترحين",
+        "few": "تم قبول {n} مقترحات"
+      },
+      "next.rev.rejectedToast": {
+        "two": "تم رفض مقترحين",
+        "few": "تم رفض {n} مقترحات"
       }
     }
   },

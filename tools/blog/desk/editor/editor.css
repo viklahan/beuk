@@ -4,56 +4,58 @@
 body.desk-editor{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 .ed-bar{gap:14px}
 .ed-status{font-size:13.5px;color:var(--muted);max-width:52ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ed-status.problem{color:#9a3b2a;white-space:normal;max-width:70ch}
+.ed-status.problem{color:var(--bad);white-space:normal;max-width:70ch}
 .ed-status.busy{color:var(--muted)}
 .ed-status.ok{color:var(--accent)}
 .ed-status .ed-btn{margin-left:8px}
 .ed-tools{display:flex;gap:8px}
 .ed{flex:1;min-height:0;display:grid;grid-template-columns:240px minmax(0,1fr) 360px}
-.ed-sections,.ed-inspector{overflow-y:auto;background:var(--card);padding:16px 16px 48px;font-size:14px}
+.ed-sections,.ed-inspector{overflow-y:auto;background:var(--panel);padding:16px 16px 48px;font-size:13px}
 .ed-sections{border-right:1px solid var(--line)}
 .ed-inspector{border-left:1px solid var(--line)}
 .ed-sheet{position:relative;overflow-y:auto;padding:56px 56px 120px}
 .ed-sheet .post{margin:0 auto}
 
 /* buttons, fields */
-.ed-btn{font:600 12.5px/1 var(--ui);padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.ed-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+/* the studio's tool button (.tool-btn): bordered here, as the desk's buttons stand alone, not in a toolbar */
+.ed-btn{font:600 12.5px/1 var(--ui);padding:7px 11px;border-radius:7px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink-2);cursor:pointer}
+.ed-btn:hover:not(:disabled){background:var(--panel-3);border-color:var(--muted);color:var(--ink)}
 .ed-btn:disabled{opacity:.4;cursor:not-allowed}
-.ed-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--cta-ink)}
+.ed-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .ed-btn.link{border-color:transparent;background:transparent;color:var(--accent);padding-inline:4px}
 .ed-btn.wide{display:block;width:100%;margin-top:12px;padding:9px}
-.ed-btn.danger:hover:not(:disabled){border-color:#9a3b2a;color:#9a3b2a}
+.ed-btn.danger:hover:not(:disabled){border-color:var(--bad);color:var(--bad)}
 .ed-btn.b{font-weight:800}
 .ed-btn.i{font-style:italic;font-family:var(--book)}
 .ed-btn.code{font-family:var(--mono)}
 .ed-btn.pick{text-align:left;width:100%;font-weight:500;border-color:transparent}
 .ed-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .ed-field{display:grid;gap:4px;margin:0 0 12px}
-.ed-label{font-weight:600;font-size:13px}
+.ed-label{font-weight:700;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .ed-hint{font-size:12.5px;color:var(--muted);margin:2px 0 8px}
 .ed-field .ed-hint{margin:0}
-.ed-field input,.ed-field textarea,.ed-field select,.ed-panel select,.ed-linkpop input,.ed-dialog textarea,.ed-dialog input[type=text]{font:14px/1.4 var(--ui);padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.ed-field input,.ed-field textarea,.ed-field select,.ed-panel select,.ed-linkpop input,.ed-dialog textarea,.ed-dialog input[type=text]{font:14px/1.4 var(--ui);padding:9px 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel-2);color:var(--ink);width:100%;box-sizing:border-box;outline:none}
+.ed-field input:focus,.ed-field textarea:focus,.ed-field select:focus,.ed-panel select:focus,.ed-linkpop input:focus,.ed-dialog textarea:focus,.ed-dialog input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .ed-field textarea,.ed-dialog textarea{resize:vertical}
 .ed-field input[readonly]{color:var(--muted)}
 .ed-num{max-width:110px}
 .ed-check{display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:13.5px}
 .ed-kinds{border:0;padding:0;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:4px 14px}
-.ed-kinds legend{font-weight:600;font-size:13px;margin-bottom:4px;padding:0}
+.ed-kinds legend{font-weight:700;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;padding:0}
 .ed-kinds label{display:flex;gap:6px;align-items:center}
 .ed-sub{font:600 15px var(--book);margin:18px 0 8px}
 .ed-address{margin:0 0 14px}
-.ed-problem{color:#9a3b2a;font-size:13.5px;margin:6px 0;min-height:1em}
+.ed-problem{color:var(--bad);font-size:13.5px;margin:6px 0;min-height:1em}
 
 /* the sections */
 .ed-h{font:600 15px var(--book);margin:0 0 10px}
 .ed-secs{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .ed-secs li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 6px;padding:6px 8px;border-radius:8px}
-.ed-secs li.now{background:var(--bg2)}
+.ed-secs li.now{background:var(--accent-soft)}
 .ed-sec-go{all:unset;cursor:pointer;font-weight:600;line-height:1.3;grid-column:1/-1}
 .ed-sec-go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ed-sec-go:hover{color:var(--accent)}
-.ed-tag{font-size:11.5px;color:var(--amber2);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.ed-tag{font-size:10.5px;color:var(--gold-ink);font-weight:700;text-transform:uppercase;letter-spacing:.12em}
 .ed-sec-tools{display:flex;gap:4px;align-items:center;flex-wrap:wrap;grid-column:1/-1}
 /* a section's tools show on the current one, and on the one the pointer or the keyboard is at */
 .ed-secs li:not(.now):not(:hover):not(:focus-within) .ed-sec-tools{display:none}
@@ -63,30 +65,31 @@ body.desk-editor{height:100vh;display:flex;flex-direction:column;overflow:hidden
 .ed-group summary{cursor:pointer;list-style:none}
 .ed-group summary::-webkit-details-marker{display:none}
 .ed-group summary h2{display:inline;font:600 16px var(--book)}
-.ed-group summary::before{content:"\25B8  ";color:var(--amber2)}
+.ed-group summary::before{content:"\25B8  ";color:var(--gold-ink)}
 .ed-group[open] summary::before{content:"\25BE  "}
 .ed-panel{padding-top:10px}
 .ed-blockname{font-weight:700;margin:0 0 10px}
 .ed-lead{width:100%;border-radius:8px;border:1px solid var(--line);margin:0 0 8px}
 .ed-sources{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.ed-sources>li{border:1px solid var(--line);border-radius:9px;padding:10px}
+.ed-sources>li{border:1px solid var(--line-2);border-radius:10px;padding:10px;background:var(--panel-2)}
 .ed-src-head{display:flex;gap:6px;align-items:center;margin-bottom:8px}
 .ed-src-head .ed-hint{flex:1;margin:0}
-.ed-src-n{font:700 13px var(--mono);color:var(--amber2);min-width:2ch}
+.ed-src-n{font:500 12px var(--mono);color:var(--gold-ink);min-width:2ch}
 .ed-src-kept{font-weight:600;margin:0 0 4px}
 .ed-sum{font-weight:600;margin:0 0 8px}
-.ed-sum.fail{color:#9a3b2a}
-.ed-sum.ok{color:var(--accent)}
+.ed-sum.fail{color:var(--bad)}
+.ed-sum.ok{color:var(--good)}
 .ed-checks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .ed-checks li{display:grid;grid-template-columns:1.2em 1.2em 1fr;gap:4px;font-size:13px;line-height:1.4}
-.ed-checks li.fail{color:#9a3b2a}
+.ed-checks li.fail{color:var(--bad)}
 .ed-mark{font-weight:700}
-.ed-checks li.pass .ed-mark{color:var(--accent)}
+.ed-checks li.pass .ed-mark{color:var(--good)}
 .ed-rule{font-family:var(--mono);color:var(--muted)}
 
 /* the sheet: the toolbar, the insert points, and the editor's own marks */
-.ed-toolbar{position:absolute;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(34,51,58,.14);font-size:13px}
-.ed-toolbar select{font:600 12.5px var(--ui);padding:5px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+/* the studio's toolbar (.toolbar), floating: so it takes the one elevation */
+.ed-toolbar{position:absolute;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow);font-size:13px}
+.ed-toolbar select{font:600 12.5px var(--ui);padding:5px 6px;border:1px solid var(--line-2);border-radius:7px;background:var(--panel-2);color:var(--ink)}
 .ed-type{font-weight:700;padding:0 6px}
 .ed-sep{width:1px;align-self:stretch;background:var(--line);margin:0 3px}
 .ed-inserts{position:absolute;inset:0 auto auto 0;width:0;height:0}
@@ -101,29 +104,30 @@ body.desk-editor{height:100vh;display:flex;flex-direction:column;overflow:hidden
 .ed-sheet .ProseMirror .ed-empty::before{content:attr(data-empty);float:left;height:0;pointer-events:none;color:var(--muted);opacity:.65;font-style:normal}
 .ed-nolead{display:grid;place-items:center;min-height:180px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font:14px var(--ui);padding:20px;text-align:center}
 .desk-note{font-size:.62em;vertical-align:super;line-height:0;color:var(--accent2);font-family:var(--ui);font-weight:700;padding:0 1px;cursor:default}
-.desk-locked{margin:18px 0;padding:10px 12px;border:1px dashed var(--amber2);border-radius:8px;background:var(--bg2)}
-.desk-locked-why{margin:0 0 6px !important;font:600 12.5px var(--ui) !important;color:var(--amber2)}
+.desk-locked{margin:18px 0;padding:10px 12px;border:1px dashed var(--gold);border-radius:8px;background:var(--panel-3)}
+.desk-locked-why{margin:0 0 6px !important;font:600 12.5px var(--ui) !important;color:var(--gold-ink)}
 .desk-locked pre{margin:0;white-space:pre-wrap;font:12.5px/1.5 var(--mono);color:var(--ink)}
 .desk-quote-words{display:block}
 
 /* popovers and the picture dialog */
-.ed-pop{position:absolute;z-index:20;max-width:min(520px,calc(100vw - 16px));max-height:70vh;overflow-y:auto;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 36px rgba(34,51,58,.2);font-size:14px}
+.ed-pop{position:absolute;z-index:20;max-width:min(520px,calc(100vw - 16px));max-height:70vh;overflow-y:auto;padding:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);font-size:13px}
 .ed-pop-title{font:600 15px var(--book);margin:0 0 8px}
 .ed-palette{width:480px;max-width:100%}
-.ed-pal-group h3{font:700 11.5px var(--ui);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 0 6px}
+.ed-pal-group h3{font:700 10.5px var(--ui);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:10px 0 6px}
 .ed-pal-items{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.ed-pal{font:600 13px/1.25 var(--ui);text-align:left;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;display:grid;gap:3px}
-.ed-pal:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.ed-pal{font:600 13px/1.25 var(--ui);text-align:left;padding:8px 9px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;display:grid;gap:3px}
+.ed-pal:hover:not(:disabled){border-color:var(--muted);background:var(--panel-2)}
 .ed-pal:disabled{cursor:not-allowed;color:var(--muted)}
 .ed-why{font:400 11.5px/1.3 var(--ui);color:var(--muted)}
 .ed-linkpop{width:340px;max-width:100%}
 .ed-citepop{width:380px;max-width:100%}
 .ed-citelist{list-style:none;margin:0;padding:0}
-.ed-dialog{width:min(560px,calc(100vw - 32px));border:1px solid var(--line);border-radius:14px;padding:22px;background:var(--card);color:var(--ink)}
-.ed-dialog::backdrop{background:rgba(20,30,35,.45)}
+/* the studio's modal */
+.ed-dialog{width:min(560px,calc(100vw - 32px));border:1px solid var(--line);border-radius:14px;padding:24px 26px;background:var(--panel-2);color:var(--ink);box-shadow:var(--shadow)}
+.ed-dialog::backdrop{background:var(--scrim);backdrop-filter:blur(3px)}
 .ed-dialog h2{font:600 20px var(--book);margin:0 0 12px}
 .ed-dialog-pic{max-width:100%;max-height:260px;display:block;margin:0 auto 6px;border-radius:8px}
 .ed-where{border:0;padding:0;margin:8px 0}
-.ed-where legend{font-weight:600;font-size:13px;margin-bottom:6px;padding:0}
-.ed-where select{font:13.5px var(--ui);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);max-width:260px}
+.ed-where legend{font-weight:700;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;padding:0}
+.ed-where select{font:500 13px var(--ui);padding:7px 9px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel);color:var(--ink);max-width:260px}
 

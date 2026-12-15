@@ -46,8 +46,14 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-          cache-dependency-path: package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            studio/package-lock.json
       - run: npm ci
+      # tests/agora drive the studio's own transport (studio/src/agora/transport.ts), whose packages resolve from studio/
+      # (the mirror of the studio job's note below)
+      - run: npm ci
+        working-directory: studio
       - run: npm test
 
   # docs/engine-extraction-plan.md, step 0: every real test book's EPUB, for every export platform, built by the server

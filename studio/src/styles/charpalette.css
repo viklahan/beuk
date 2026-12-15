@@ -88,6 +88,28 @@
 .kn-specimen { font-family: "EB Garamond", Georgia, serif; font-size: 24px; line-height: 1.2; color: var(--ink); font-kerning: normal; font-feature-settings: "kern" 1; }
 .kn-specimen[data-kerning="off"] { font-kerning: none; font-feature-settings: "kern" 0; }
 .kn-hint { margin: 8px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+/* BEUK:tracking — the popover's book-wide part (heading spacing, its specimen) and the selected words' spacing */
+.kn-pop { width: 300px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; }
+.kn-close { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+.kn-close:hover { background: var(--panel-3); border-color: var(--line); color: var(--ink); }
+.kn-close:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.kn-close svg { width: 14px; height: 14px; }
+.kn-heading-box { margin-block: 0 4px; text-align: start; }
+.kn-sample-row, .kn-sec-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; }
+.kn-readout { margin-inline-start: auto; font-family: var(--mono-font); font-size: 11px; color: var(--muted); text-align: end; } /* a long readout wraps to its own line, never clipped */
+.kn-heading-specimen { font-family: "EB Garamond", Georgia, serif; font-size: 22px; line-height: 1.25; color: var(--ink); text-align: center; overflow-wrap: anywhere; font-kerning: normal; font-feature-settings: "kern" 1; }
+.kn-heading-specimen[data-kerning="off"] { font-kerning: none; font-feature-settings: "kern" 0; }
+.kn-sec { display: flex; flex-direction: column; gap: 6px; margin-block-start: 12px; padding-block-start: 10px; border-block-start: 1px solid var(--line); }
+.kn-sec-h { font-size: 12px; font-weight: 700; color: var(--ink); }
+.kn-sec-sub { font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+.kn-tiles { display: grid; gap: 4px; }
+.kn-tiles-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kn-tiles-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kn-tile { min-width: 0; min-height: 30px; padding: 4px 3px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--ink-2); font: inherit; font-size: 12px; line-height: 1.2; cursor: pointer; overflow-wrap: anywhere; } /* a long label wraps, never clipped */
+.kn-tile:hover:not(:disabled) { background: var(--panel-3); color: var(--ink); }
+.kn-tile.active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); }
+.kn-tile:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.kn-tile:disabled { color: var(--muted); cursor: default; opacity: .6; }
 .ms-page.ms-editing[data-kerning="off"] .ms-editor { font-kerning: none; font-feature-settings: "kern" 0; }
 
 /* BEUK:snippets — editor toolbar popover and Notebook controls */

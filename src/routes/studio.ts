@@ -17,6 +17,10 @@ import { clientDir } from '../warmth/pages.js';
  * - The service worker's scope is /studio (both addresses, offline too: final review I1), wider than its
  *   folder, so /studio/sw.js carries Service-Worker-Allowed: /studio.
  * - Hashed build files (/studio/assets/*) are immutable for a year.
+ * - The on-device dictation model and its ONNX Runtime files (/studio/dictation-model/*, BEUK:dictlocal; the build
+ *   copies them from studio/public/, where studio/scripts/fetch-dictation-model.mjs puts them) are immutable for a
+ *   year too, so a downloaded model starts offline. Their folder names the pinned revision's files: a new model
+ *   or runtime gets a new folder (the manifest's basePath), never new bytes at the same address.
  * - index.html, sw.js and its precache list revalidate on every load, so a deploy reaches the writer at once.
  * - Any other path under /studio/ without a file extension is the app's own route: it gets index.html.
  *   A missing file with an extension is a 404, never the page (a missing script must fail loudly).
@@ -76,7 +80,7 @@ export function studioRoutes(opts: { dir?: string; classic?: boolean; classicFil
       fallthrough: true,
       setHeaders(res, file) {
         const rel = path.relative(dir, file).split(path.sep).join('/');
-        if (rel.startsWith('assets/')) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        if (rel.startsWith('assets/') || rel.startsWith('dictation-model/')) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
         else res.setHeader('Cache-Control', 'no-cache');
         if (rel === 'sw.js') res.setHeader('Service-Worker-Allowed', '/studio');
       },

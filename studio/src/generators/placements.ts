@@ -14,6 +14,7 @@ import type {
   Placement,
 } from '../../../src/generators/types.js';
 import { appendToSection, applyBookTitle, applyChapterTitle, readGenerated, WorkshopWriteError } from './model';
+import { suggestModeActive } from '../revision/gate';
 
 /* The way back from what the Workshop wrote into the book (V, 2026-12-02: "Whatever we insert in the chapter from
    Workshop should also be deleted from the chapter from Workshop").
@@ -47,7 +48,7 @@ export type PlacedList = 'frames' | 'imagePrompts' | 'chapters' | 'titles';
 type PlacedItem = { id: string; placements?: Placement[] };
 
 export class TakeBackError extends Error {
-  constructor(readonly code: 'stale' | 'notArrived' | 'gone' | 'noItem') {
+  constructor(readonly code: 'stale' | 'notArrived' | 'gone' | 'noItem' | 'suggest') {
     super(code);
     this.name = 'TakeBackError';
   }
@@ -262,6 +263,7 @@ function writeChapterText(ydoc: Y.Doc, key: string, text: string): void {
 
 /** Take an inserted block out of its chapter. Throws TakeBackError when the chapter no longer holds it exactly once. */
 export function removeInsert(ydoc: Y.Doc, list: 'frames' | 'imagePrompts', itemId: string, sectionId: string, text: string): TakeBack {
+  if (suggestModeActive()) throw new TakeBackError('suggest'); // BEUK:suggest: the words change only by Accept
   const before = placementsOf(ydoc, list, itemId);
   if (!itemOf(readGenerated(ydoc), list, itemId)) throw new TakeBackError('noItem');
   const ch = chapterText(ydoc, sectionId);
@@ -335,6 +337,7 @@ function writeTitleFields(ydoc: Y.Doc, p: ChapterTitlePlacement | BookTitlePlace
  *  go back exactly. False: the book changed since, and nothing was written. */
 export function undoTakeBack(rec: TakeBack): boolean {
   const { ydoc } = rec;
+  if (rec.kind === 'insert' && suggestModeActive()) throw new TakeBackError('suggest'); // a title is not the words
   if (ydoc.isDestroyed) return false;
   if (rec.kind === 'insert') {
     const ch = chapterText(ydoc, rec.sectionId);

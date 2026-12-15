@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import { packValue } from './pics.js';
+import { packValue, unpackValue } from './pics.js';
 import { isPosition, spread } from './order.js';
 import { placeOrder } from './sections.js';
 
@@ -45,6 +45,8 @@ export const KEYED_PATHS: readonly string[] = [
   'generated.imagePrompts',
   // Recently removed (2026-12-08): each entry's id is its section's, so two writers' deletes merge entry by entry
   'removed',
+  // a comment's replies (notes.ts: each comment one entry of its section, its replies merging reply by reply)
+  'section.comments[].replies',
 ];
 
 type Rec = Record<string, unknown>;
@@ -123,6 +125,24 @@ function listIds(items: Y.Map<unknown>, order: Y.Map<unknown>): string[] {
   return [...placed.map((x) => x[1]), ...loose];
 }
 
+/** Write a fresh copy of one element of a top-level keyed list (its `items` entry and its `order` position), unchanged.
+ *  A delete only removes the item it has seen, so a removal of that element made concurrently elsewhere (another tab,
+ *  another device, not yet merged) no longer takes it: the copy survives the merge. For a writer that has just chosen
+ *  to keep using the element (studio BEUK:pictures, an upload that reuses an existing picture). The cost: a concurrent
+ *  edit of a field of the old copy is lost to this one. Call inside the write's transaction. False (nothing written):
+ *  the value is not a keyed list, or holds no such id. */
+export function keepListElement(ydoc: Y.Doc, key: string, id: string): boolean {
+  const list = ydoc.getMap<unknown>('meta').get(key); // 'meta': model.ts META
+  if (!isListMap(list)) return false;
+  const items = list.get('items') as Y.Map<unknown>, order = list.get('order') as Y.Map<unknown>;
+  if (!items.has(id)) return false;
+  const plain = fromStored(items.get(id));
+  const pos = order.get(id);
+  items.set(id, toStored(ydoc, unpackValue(ydoc, plain), key + '[]'));
+  if (pos !== undefined) order.set(id, pos);
+  return true;
+}
+
 /* ---- toStored / fromStored ---- */
 
 /** The value of field `k` of `v` to store. A picture's own data (a string `data` beside a string `mediaType`) is named
@@ -190,6 +210,50 @@ export function fromStored(s: unknown): unknown {
   const order = s.get(KEYS);
   const out: Rec = {};
   if (Array.isArray(order)) for (const k of order) if (typeof k === 'string' && fields.has(k) && !Object.hasOwn(out, k)) setOwn(out, k, fields.get(k));
+  for (const k of [...fields.keys()].filter((x) => !Object.hasOwn(out, x)).sort()) setOwn(out, k, fields.get(k));
+  return out;
+}
+
+/** fromStored for a stored value as JSON: what `toJSON()` of the stored types gives (a build before notes.ts copies a
+ *  note's entry so, re-review I-1). The same plain value fromStored gives. An object without a field order (not a
+ *  stored one) keeps its own key order. */
+export function fromStoredJSON(s: unknown): unknown {
+  if (!isRec(s)) return s === undefined ? s : structuredClone(s);
+  if (Object.hasOwn(s, ABSENT)) return MISSING;
+  if (val(s, LIST) === true) {
+    const items = val(s, 'items'), order = val(s, 'order');
+    if (!isRec(items) || !isRec(order)) return [];
+    const placed: [string, string][] = [];
+    const loose: string[] = [];
+    for (const id of Object.keys(items)) {
+      const p = val(order, id);
+      if (isPosition(p)) placed.push([p, id]);
+      else loose.push(id);
+    }
+    placed.sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0));
+    loose.sort();
+    const out: unknown[] = [];
+    for (const id of [...placed.map((x) => x[1]), ...loose]) {
+      const e = fromStoredJSON(val(items, id));
+      if (e !== MISSING) out.push(e);
+    }
+    return out;
+  }
+  const fields = new Map<string, unknown>();
+  for (const sk of Object.keys(s)) {
+    const k = unesc(sk);
+    if (k === null) continue;
+    const v = fromStoredJSON(val(s, sk));
+    if (v !== MISSING) fields.set(k, v);
+  }
+  const order = val(s, KEYS);
+  if (!Array.isArray(order)) {
+    const own: Rec = {};
+    for (const [k, v] of fields) setOwn(own, k, v);
+    return own;
+  }
+  const out: Rec = {};
+  for (const k of order) if (typeof k === 'string' && fields.has(k) && !Object.hasOwn(out, k)) setOwn(out, k, fields.get(k));
   for (const k of [...fields.keys()].filter((x) => !Object.hasOwn(out, x)).sort()) setOwn(out, k, fields.get(k));
   return out;
 }

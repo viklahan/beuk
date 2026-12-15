@@ -1,0 +1,368 @@
+/* BEUK:signatures (port) — Gemini's styles, its literal colours put on the tokens (studio/test/look.test.ts): the
+   pad and the specimen are paper in both themes, so they wear the poem pages' paper tokens, which 1.0 declares once
+   for both themes. The drop's --paper, --ink-3 and --serif-font are declared nowhere (they resolved to nothing): its
+   cards take --panel-2, its borders --line, and its text the studio's own face. */
+/* Signature Font Studio & My Signatures gallery — uses Beuk's Paper & Candlelight tokens */
+
+.sig-section {
+  margin-top: 22px;
+}
+
+.sig-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.sig-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+  transition: border-color 140ms ease;
+}
+
+.sig-card:hover {
+  border-color: var(--line);
+}
+
+.sig-card-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 76px;
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.sig-glyph-sample {
+  display: inline-block;
+  font-size: 46px;
+  line-height: 1.05;
+  color: var(--ink);
+  max-width: 100%;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.sig-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sig-card-name {
+  font-family: var(--ui-font);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sig-card-sub {
+  font-family: var(--ui-font);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.sig-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.sig-card-actions .tb-btn {
+  font-size: 12px;
+  padding: 4px 8px;
+}
+
+.sig-tp-box {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+}
+
+/* Signature Font Studio modal */
+.sig-modal {
+  width: min(940px, 95vw) !important;
+  max-width: 940px !important;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.sig-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sig-modal-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sig-modal-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: 20px;
+  padding: 16px 0;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+@media (max-width: 780px) {
+  .sig-modal-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sig-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sig-pad-wrap {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--poem-bg-parchment); /* paper in both themes: the pad's ink is dark */
+  overflow: hidden;
+  touch-action: none;
+}
+
+.sig-pad-canvas {
+  display: block;
+  width: 100%;
+  height: 210px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.sig-pad-baseline {
+  position: absolute;
+  inset-inline: 24px;
+  bottom: 52px;
+  border-bottom: 1px dashed var(--poem-bg-parchment-rule);
+  pointer-events: none;
+}
+
+.sig-pad-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-style: italic;
+  font-size: 16px;
+  color: var(--poem-bg-parchment-ink);
+  opacity: 0.45;
+}
+
+.sig-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 150px;
+  padding: 18px;
+  border: 1.5px dashed var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.sig-dropzone.over,
+.sig-dropzone:hover {
+  border-color: var(--accent);
+}
+
+.sig-upload-thumb {
+  max-width: 100%;
+  max-height: 120px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: var(--poem-bg-linen);
+  border: 1px solid var(--line);
+  padding: 6px;
+}
+
+.sig-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+}
+
+.sig-controls .full {
+  grid-column: 1 / -1;
+}
+
+.sig-row-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Specimen preview card */
+.sig-specimen-stage {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 22px 24px;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.sig-specimen-stage.paper {
+  background: var(--poem-bg-parchment);
+  color: var(--poem-bg-parchment-ink);
+  border-color: var(--poem-bg-parchment-rule);
+}
+
+.sig-specimen-stage.dark {
+  background: var(--poem-bg-parchment-ink);
+  color: var(--poem-bg-parchment);
+  border-color: var(--poem-bg-parchment-ink);
+}
+
+.sig-specimen-glyph {
+  display: inline-block;
+  line-height: 1.05;
+  max-width: 100%;
+  color: currentColor;
+  white-space: nowrap;
+}
+
+.sig-specimen-letter {
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.sig-specimen-letter .closing {
+  margin: 0 0 8px 0;
+  font-style: italic;
+}
+
+.sig-specimen-letter .printed {
+  margin: 6px 0 0 0;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  opacity: 0.78;
+}
+
+.sig-specimen-tp {
+  text-align: center;
+}
+
+.sig-specimen-tp .tp-t {
+  font-size: 20px;
+  margin: 0 0 4px 0;
+  letter-spacing: 0.02em;
+}
+
+.sig-specimen-tp .tp-a {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.72;
+  margin: 10px 0 6px 0;
+}
+
+.sig-specimen-ded {
+  text-align: center;
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.sig-stats {
+  font-family: var(--ui-font);
+  font-size: 12px;
+  color: var(--ink-2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sig-error {
+  font-size: 12.5px;
+  color: var(--bad);
+  margin: 0;
+}
+
+.sig-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+/* Insert signature dialog picker */
+.sig-pick-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+  margin: 6px 0 12px 0;
+}
+
+.sig-pick-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-2);
+  cursor: pointer;
+  color: var(--ink);
+  text-align: center;
+}
+
+.sig-pick-item.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* Your Fonts row enhancement for signature glyph swatch */
+.font-row .sig-font-swatch {
+  display: inline-block;
+  font-size: 24px;
+  line-height: 1;
+  margin-inline-end: 10px;
+  vertical-align: middle;
+}

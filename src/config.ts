@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { loadAgoraConfig, type AgoraConfig } from './agora/types.js';
 
 export interface Config {
   port: number;
@@ -243,6 +244,9 @@ export interface Config {
   arisOpenrouterBase: string;
   /** Aris: Anthropic API base (ARIS_ANTHROPIC_BASE); tests stub it. */
   arisAnthropicBase: string;
+  /** Agora Part 1 (live multi-writer co-writing): off by default (AGORA_ENABLED unset or not true/1).
+   *  With it off, src/app.ts mounts no Agora route and src/index.ts attaches no /agora socket. */
+  agora: AgoraConfig;
   /** Hardening: how many reverse-proxy hops sit in front of the app
    *  (TRUST_PROXY_HOPS, default 1 = Caddy). Handed to Express's
    *  `trust proxy` so req.ip is the real client address. Set 0 when the
@@ -476,6 +480,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     arisKeySecret: env.ARIS_KEY_SECRET || null,
     arisOpenrouterBase: (env.ARIS_OPENROUTER_BASE ?? 'https://openrouter.ai/api/v1').replace(/\/$/, ''),
     arisAnthropicBase: (env.ARIS_ANTHROPIC_BASE ?? 'https://api.anthropic.com').replace(/\/$/, ''),
+    agora: loadAgoraConfig(env, (env.APP_BASE_URL ?? 'https://localhost').replace(/\/$/, '')),
     trustProxyHops: Number(env.TRUST_PROXY_HOPS ?? 1),
     authRateBurst: Number(env.AUTH_RATE_BURST ?? 10),
     authRateRefillMs: Number(env.AUTH_RATE_REFILL_MS ?? 60_000),

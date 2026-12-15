@@ -285,3 +285,9 @@ export function useConfirm(): ConfirmFn {
   if (!v) throw new Error('useConfirm() outside <DialogStackProvider>');
   return v;
 }
+
+/** The confirm, or null outside <DialogStackProvider> — for a part that is also drawn on its own (the Style tab's
+ *  frame is, in its tests); the caller refuses what needs a yes when there is no one to ask. */
+export function useConfirmIfAny(): ConfirmFn | null {
+  return useContext(ConfirmContext);
+}

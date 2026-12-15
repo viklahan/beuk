@@ -2,7 +2,7 @@
  "doc": {
   "formatVersion": 1,
   "meta": {
-   "title": "Four Kitchens — Book One",
+   "title": "Four Kitchens",
    "subtitle": "",
    "author": "Mina Ortega",
    "publisher": "",
@@ -360,7 +360,9 @@
   "carried": {
    "em": 0,
    "strong": 2,
-   "links": 3
+   "links": 3,
+   "strike": 0,
+   "subsup": 0
   },
   "undo": {
    "snapId": null,
@@ -795,12 +797,12 @@
      "label": ""
     },
     "before": "",
-    "after": "Four Kitchens — Book One",
+    "after": "Four Kitchens",
     "reversible": true,
     "data": {
      "field": "title",
      "prev": "",
-     "value": "Four Kitchens — Book One",
+     "value": "Four Kitchens",
      "via": "epub",
      "stripped": "",
      "prevSource": "",
@@ -835,10 +837,10 @@
   "tally": {
    "v": 3,
    "counted": true,
-   "file": 1063,
+   "file": 1055,
    "book": 936,
    "aside": {
-    "pages": 127
+    "pages": 119
    },
    "unaccounted": 0,
    "marks": 0,

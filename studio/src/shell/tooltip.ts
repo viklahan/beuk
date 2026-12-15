@@ -87,7 +87,15 @@ export function installTips(opts: TipsOptions): TipsApi {
           return;
         }
         if (this.hasAttribute('title')) this.removeAttribute('title');
-        this.setAttribute('data-tip-text', v == null ? '' : String(v));
+        const next = v == null ? '' : String(v);
+        this.setAttribute('data-tip-text', next);
+        if (this.getAttribute('data-tip-auto-aria') === '1') {
+          if (next.trim()) this.setAttribute('aria-label', next);
+          else {
+            this.removeAttribute('aria-label');
+            this.removeAttribute('data-tip-auto-aria');
+          }
+        }
         if (tipCur && tipCur.el === this) tipRender();
       },
     });
@@ -105,8 +113,17 @@ export function installTips(opts: TipsOptions): TipsApi {
   function tipAbsorb(el: Element): void {
     if (!(el instanceof HTMLElement) || !el.hasAttribute('title') || tipKeepsTitle(el)) return;
     const v = el.getAttribute('title')!;
-    /* a control whose only name was its title keeps that name */
-    if (v.trim() && tipIsControl(el) && !el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby') && !(el.textContent || '').trim()) el.setAttribute('aria-label', v);
+    /* a control whose only name was its title keeps that name — and refreshes it when the language changes */
+    if (el.getAttribute('data-tip-auto-aria') === '1') {
+      if (v.trim()) el.setAttribute('aria-label', v);
+      else {
+        el.removeAttribute('aria-label');
+        el.removeAttribute('data-tip-auto-aria');
+      }
+    } else if (v.trim() && tipIsControl(el) && !el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby') && !(el.textContent || '').trim()) {
+      el.setAttribute('aria-label', v);
+      el.setAttribute('data-tip-auto-aria', '1');
+    }
     el.removeAttribute('title');
     el.setAttribute('data-tip-text', v);
     if (tipCur && tipCur.el === el) tipRender();
@@ -190,6 +207,7 @@ export function installTips(opts: TipsOptions): TipsApi {
     return el.getClientRects().length > 0 || !!el.querySelector('svg, i[data-lucide], img');
   }
   function tipTextFor(el: HTMLElement): string {
+    if (el.hasAttribute('title')) tipAbsorb(el);
     const k = el.getAttribute('data-tip');
     if (k && tipKeyOk(k)) {
       const s = t(k);
@@ -459,7 +477,7 @@ export function installTips(opts: TipsOptions): TipsApi {
       tipKeyboard = !!v;
     },
     refresh: () => {
-      if (tipCur) tipRender();
+      tipFlush();
     },
     uninstall: () => {
       tipHide(true);

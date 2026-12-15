@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useBook } from '../book/BookProvider';
 import { Desk } from '../book/Desk';
@@ -38,6 +38,9 @@ import { CLOUD_SLOTS, CloudHost, CloudSlot } from '../cloud/CloudHost';
 import { onAuthChange } from '../cloud/cloud';
 import { LangMenu } from './LangMenu';
 import { ThemeButton } from './ThemeButton';
+import { useEditorialUi } from '../revision/state';
+import { AgoraHost, AgoraModeStrip } from '../agora/AgoraHost';
+import { useAgoraState } from '../agora/state';
 
 /* The studio's frame, with 1.0's structure and ids (client/index.html
    <div id="app">): the top bar, the phone tab row, and the three panes —
@@ -83,11 +86,30 @@ export function Shell() {
   // 1.0's code in the closure reads t() and the interface language at call time
   syncClosureLocale(t as (k: string, p?: Record<string, unknown>) => string, lang);
   const bk = useBook();
+  const inAgora = useAgoraState().activeBook !== null;
   const [mobile, setMobile] = useState<MobilePane>('structure');
   const [folds, setFolds] = useState<Folds>(readFolds);
+  const revUi = useEditorialUi();
+  const autoFoldedRightRef = useRef(false);
+  const foldsRef = useRef(folds);
+  foldsRef.current = folds;
+  useEffect(() => {
+    if (revUi.splitOpen) {
+      if (!foldsRef.current.right && window.innerWidth < 1600) {
+        autoFoldedRightRef.current = true;
+        setFolds((f) => ({ ...f, right: true })); // look: data, not a style
+        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+      }
+    } else if (autoFoldedRightRef.current) {
+      autoFoldedRightRef.current = false;
+      setFolds((f) => ({ ...f, right: false })); // look: data, not a style
+      requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    }
+  }, [revUi.splitOpen]);
   // 1.0's panesFold.set(side, !folded): remember (both sides, as 1.0 writes them), then a resize so the reader and the
   // editor re-measure for their new width. (1.0's restore at start passes keep=false: nothing is written for it.)
   const fold = (side: 'left' | 'right') => {
+    if (side === 'right') autoFoldedRightRef.current = false;
     const next = { ...folds, [side]: !folds[side] };
     // 1.0 changes the class first, then dispatches: commit the fold-* class now so resize listeners measure the new width
     flushSync(() => setFolds(next));
@@ -180,6 +202,7 @@ export function Shell() {
 
   return (
     <div id="app" dir={dir}>
+      <AgoraModeStrip />
       <header id="topbar">
         <div className="brand">
           <svg className="brand-mark" width="24" height="31" viewBox="0 0 703 916" aria-hidden="true" focusable="false">
@@ -204,6 +227,7 @@ export function Shell() {
         {/* wave 7a: 1.0's offline pill, before the local pill; its account button, after the language menu (src/cloud/CloudHost.tsx) */}
         <CloudSlot id={CLOUD_SLOTS.net} />
         <LocalPill />
+        <AgoraHost />
         <LangMenu />
         <CloudSlot id={CLOUD_SLOTS.account} />
         <ThemeButton />
@@ -229,7 +253,7 @@ export function Shell() {
           className="tb-btn primary"
           id="btnExport"
           data-tip="tips.export"
-          aria-label="Export book"
+          aria-label={t('top.exportAria')}
           aria-disabled={canExport ? undefined : 'true'}
           title={!canExport && exportWait ? exportWait : undefined}
           onClick={canExport ? () => exportOpen() : exportWait ? () => toast(exportWait, 'Info') : undefined}
@@ -290,7 +314,13 @@ export function Shell() {
           <div className="side-actions">
             {/* wave 6: 1.0's Import Document (#btnImport), wired by 1.0's own initImport (src/import/ImportHost.tsx): it opens
                 1.0's #fileInput */}
-            <button type="button" className="side-btn" id="btnImport" aria-disabled={importReady ? undefined : 'true'} title={t('side.importTitle')}>
+            <button
+              type="button"
+              className="side-btn"
+              id="btnImport"
+              aria-disabled={importReady && !inAgora ? undefined : 'true'}
+              title={inAgora ? t('agora.guardImportTitle') : t('side.importTitle')}
+            >
               <Icon name="FileUp" />
               {t('side.import')}
             </button>
@@ -431,7 +461,7 @@ export function Shell() {
               {t('ws.tab')}
             </button>
           </div>
-          <div className="center-body" role="tabpanel">
+          <div className={'center-body' + (showContent && revUi.splitOpen ? ' is-split-active' : '')} role="tabpanel">
             <div id="panelContent" className="center-inner" style={showContent ? undefined : { display: 'none' }}>
               <PanelBoundary id="desk">
                 <Desk />
@@ -465,8 +495,11 @@ export function Shell() {
       </main>
       {ops.menu}
       <TourHost
+        center={center}
+        setCenter={setCenter}
         onWrite={() => {
           // 1.0's tourAct("write"): the page, the Write tab on a phone, the caret in the chapter
+          setCenter('content');
           setMobile('center');
           setMstyle(false);
           const host = document.getElementById('manuscript') as (HTMLElement & { beukEditor?: { commands: { focus: () => unknown } } }) | null;

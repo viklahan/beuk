@@ -4,6 +4,8 @@ import { loadCloud } from '../cloud/cloud';
 import { useLocale } from '../i18n/LocaleProvider';
 import { BodyModalStack } from '../shell/BodyModalStack';
 import { Icon } from '../shell/Icon';
+import { useToast } from '../shell/Toasts';
+import { useAgoraState } from '../agora/state';
 import { useBook, type LocalStatus } from './BookProvider';
 
 /* Wave 5a, round 2 (V: 1.0's layout, one Export button): the backup lives where 1.0 keeps it — 1.0's "Saving on this
@@ -60,6 +62,8 @@ export const LOCAL_QUIET_MS = 800;
 export function LocalPill() {
   const { t, lang } = useLocale();
   const bk = useBook();
+  const toast = useToast();
+  const inAgora = useAgoraState().activeBook !== null;
   const s = bk.local;
   const [open, setOpen] = useState(false);
   // the store's last completed write, followed as 1.0's pill follows its saves (only this small part re-renders).
@@ -220,7 +224,13 @@ export function LocalPill() {
             className="tb-btn"
             id="btnLocalOpenBackup"
             type="button"
+            aria-disabled={inAgora ? 'true' : undefined}
+            title={inAgora ? t('agora.guardBackupTitle') : undefined}
             onClick={() => {
+              if (inAgora) {
+                toast(t('agora.guardBackupTitle'), 'Info');
+                return;
+              }
               setOpen(false);
               if (input.current) {
                 input.current.value = '';

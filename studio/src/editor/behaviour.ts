@@ -1,11 +1,15 @@
 import { Extension, type Editor } from '@tiptap/core';
-import { Plugin, PluginKey, type EditorState, type Transaction } from '@tiptap/pm/state';
+import { Plugin, PluginKey, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
 import type { Node as PMNode, MarkType } from '@tiptap/pm/model';
-import { Decoration, DecorationSet } from '@tiptap/pm/view';
+import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import { ySyncPluginKey } from '@tiptap/y-tiptap';
 import { LINE_BLOCKS, canApplyMark, normalizeBlock } from '@book/editor/index.js';
 import { markToBook, toBook, toEditor } from './bridge';
 import { poemPlugin, poemState } from './poem';
+import { trackingGuardPlugin } from './tracking';
+import { editorialDecorationsPlugin, editorialRevisionPlugin, suggestDecorationsPlugin } from '../revision/plugin';
+import { anchorRidePlugin } from '../revision/ride';
+import { stepWriterPlugin } from './stepWriter';
 
 /* How the book's text behaves in the editor (Part B's contract):
 
@@ -18,15 +22,21 @@ import { poemPlugin, poemState } from './poem';
      writer MAKES: it inserts the book's mark of one, a backslash straight
      before the "\n" (Markdown's own spelling; still characters, never a
      node). Every surface sets that as a line break and shows no backslash
-     (client/index.html, BEUK:breaksshown). The editor shows the backslash,
-     dimmed (.ms-brmark), so the writer can see which of a paragraph's new
-     lines the page will keep, and take one back: Backspace straight after
-     a mark removes the mark and its new line together. In any other block
+     (client/index.html, BEUK:breaksshown). The editor draws the backslash
+     at no width (.ms-brmark, shell.css: in the text, never shown), and
+     treats the mark and its new line as one: Backspace straight after it
+     or between its two characters, and Delete straight before it, remove
+     both together; the arrow keys step over both in one press (the left
+     and right keys by the line's direction). In any other block
      (a heading, a list's item, a quotation's line, a note) Shift-Enter is
      the plain "\n" it was: the page reads no mark there, and would show
      the backslash. BEUK:poemmode — and so it is in a chapter that is a poem
      (poem.ts): every new line of a poem is a line on the page already, so
-     no mark is written there either.
+     no mark is written there either. Tab and Shift-Tab in a poem indent
+     the caret's line (or every line the selection touches) by four spaces,
+     or take up to four spaces (or one tab) away from its start: the
+     writer's own characters, as typed spaces are. In prose Tab is not
+     taken (it moves the focus, as it always did).
    - Normalising: Part B's normalizeBlock(parent, index) runs, in
      appendTransaction, on the blocks local edits touched, so the page always
      shows the form the text reads back as. It skips remote (ySync)
@@ -123,9 +133,77 @@ function fixAt(doc: PMNode, s: number, depth = 0): Fix | null {
 
 const sameList = (a: number[], b: number[]): boolean => a.length === b.length && a.every((x, i) => x === b[i]);
 
+/** The chapter's text after its last block (that block's `post`: the trailing whitespace the normaliser keeps out of
+ *  it), when local transactions removed that block's start: a join into the block before (Backspace at its start,
+ *  Delete at the end of the one before) or a deletion that took it from inside the block before. ProseMirror keeps the
+ *  surviving block's attrs, so the post went with the removed block and the chapter lost characters no selection held
+ *  (property run seed 2515359937, case 293: Write mode stored "… ngcj" where the same edits accepted from Suggest
+ *  mode, joined before the normaliser ran, stored "… ngcj "). A deletion from inside an earlier block to the end of
+ *  the last block's words carries it too, as deleting only the last words keeps it (V, 2026-12-12: "keep the
+ *  trailing space in both cases"). Only a deletion that also removed the chapter's first block (Select All and
+ *  Delete: the whole chapter replaced) takes the trailing whitespace with the words, as it always did (59379661
+ *  stored "" for Select All + Delete). Returns the post for the block that ends the chapter now, or null. Top level
+ *  only: a container's last child keeps ProseMirror's behaviour. */
+/** The position after the chapter's last character: the end of its last block's last textblock (inside a quote or a
+ *  list, the last line's end, not the block's). Null when the last block ends in no textblock (a scene break, a
+ *  picture). */
+function wordsEnd(doc: PMNode): number | null {
+  const last = doc.lastChild;
+  if (!last) return null;
+  let node = last;
+  let end = doc.content.size - last.nodeSize;
+  while (!node.isTextblock) {
+    if (node.isLeaf || !node.lastChild) return null;
+    end += node.nodeSize - 1 - node.lastChild.nodeSize;
+    node = node.lastChild;
+  }
+  return end + node.nodeSize - 1;
+}
+
+function lostPost(trs: readonly Transaction[], old: EditorState): string | null {
+  const last = old.doc.lastChild;
+  const post = last?.attrs.post;
+  if (!last || typeof post !== 'string' || post === '') return null;
+  let start = old.doc.content.size - last.nodeSize;
+  // after the block's last character (its last textblock's opening token, when that is empty): Backspace at a
+  // one-line quote's start deletes the closing tokens and keeps the words. A block that ends in no textblock carries
+  // nothing.
+  let end = wordsEnd(old.doc);
+  if (end === null) return null;
+  let joined = false;
+  let wordsGone = false;
+  let first = 0; // before the chapter's first block
+  let firstGone = false;
+  for (const t of trs) {
+    if (!t.docChanged) continue;
+    const s = t.mapping.mapResult(start, 1); // assoc 1: whether the block's opening token was removed
+    const e = t.mapping.mapResult(end, -1); // assoc -1: whether its last character was removed
+    const f = t.mapping.mapResult(first, 1); // assoc 1: whether the chapter's first block's opening token was removed
+    if (e.deleted) wordsGone = true;
+    if (s.deleted) joined = true;
+    if (f.deleted) firstGone = true;
+    start = s.pos;
+    end = e.pos;
+    first = f.pos;
+  }
+  if (!joined) return null;
+  const now = trs[trs.length - 1]!.doc;
+  // a change that leaves no words at all carries nothing: the chapter is empty, as Select All and Delete leaves it
+  if (now.textContent === '') return null;
+  if (!wordsGone) return post;
+  // the last words were deleted too: carried only by a deletion to their end (nothing written after where they
+  // ended: a toolbar rewrite that puts new blocks there has its own last block), and not by Select All and Delete
+  return !firstGone && end === wordsEnd(now) ? post : null;
+}
+
 export function normalizePlugin(): Plugin {
+  let view: EditorView | null = null;
   return new Plugin<{ dirty: number[] }>({
     key: normalizeKey,
+    view: (v) => {
+      view = v;
+      return { destroy: () => void (view = null) };
+    },
     state: {
       init: () => ({ dirty: [] }),
       apply(tr, value) {
@@ -137,11 +215,20 @@ export function normalizePlugin(): Plugin {
         return { dirty: [...new Set([...mapped, ...add])].sort((x, y) => x - y) };
       },
     },
-    appendTransaction(trs, _old, state) {
+    appendTransaction(trs, old, state) {
+      if (trs.some(isRemote)) return null;
       const dirty = normalizeKey.getState(state)?.dirty ?? [];
-      if (!dirty.length || trs.some(isRemote)) return null;
-      const flush = trs.some((t) => (t.getMeta(normalizeKey) as { flush?: boolean } | undefined)?.flush);
       const tr = state.tr;
+      // a join that removed the chapter's last block hands its post to the block that ends the chapter now (before the
+      // normaliser reads that block: childText writes the last child's post; its own post, if any, was never written)
+      // not during an IME composition (prosemirror-view 1.42.6 readDOMChange sets "composition" on the changes it
+      // reads while composing, dist/index.js:5277-5278): that edit keeps ProseMirror's own behaviour
+      const composing = !!view?.composing || trs.some((t) => t.getMeta('composition') !== undefined);
+      const post = composing ? null : lostPost(trs, old);
+      const end = tr.doc.lastChild;
+      if (post !== null && end && end.attrs.post !== post) tr.setNodeMarkup(tr.doc.content.size - end.nodeSize, undefined, { ...end.attrs, post });
+      if (!dirty.length) return tr.docChanged ? tr : null;
+      const flush = trs.some((t) => (t.getMeta(normalizeKey) as { flush?: boolean } | undefined)?.flush);
       let held = flush ? null : heldStart(state);
       let pending = dirty.slice().sort((x, y) => y - x); // last first
       const keep: number[] = [];
@@ -309,23 +396,122 @@ export const BookBehaviour = Extension.create<BehaviourOptions>({
       view.dispatch(state.tr.insertText(parent.type.name === 'paragraph' && !poemState(state).on ? LINE_BREAK : '\n').scrollIntoView());
       return true;
     };
-    /* straight after a mark: the mark and its new line go together (one alone would leave a backslash on the page) */
+    /* straight after a mark, or between its backslash and its new line: the mark and its new line go together (one
+       alone would leave a backslash on the page) */
     const unbreak = (): boolean => {
       const { state, view } = this.editor;
       const { empty, $from } = state.selection;
       const at = $from.parentOffset;
-      if (!empty || $from.parent.type.name !== 'paragraph' || at < LINE_BREAK.length) return false;
-      if ($from.parent.textBetween(at - LINE_BREAK.length, at) !== LINE_BREAK) return false;
-      view.dispatch(state.tr.delete($from.pos - LINE_BREAK.length, $from.pos).scrollIntoView());
+      if (!empty || $from.parent.type.name !== 'paragraph') return false;
+      if (at >= LINE_BREAK.length && $from.parent.textBetween(at - LINE_BREAK.length, at) === LINE_BREAK) {
+        view.dispatch(state.tr.delete($from.pos - LINE_BREAK.length, $from.pos).scrollIntoView());
+        return true;
+      }
+      if (at >= 1 && at < $from.parent.content.size && $from.parent.textBetween(at - 1, at + 1) === LINE_BREAK) {
+        view.dispatch(state.tr.delete($from.pos - 1, $from.pos + 1).scrollIntoView());
+        return true;
+      }
+      return false;
+    };
+    /* straight before a mark (or between its two characters): Delete removes the mark and its new line together */
+    const deleteBreakForward = (): boolean => {
+      const { state, view } = this.editor;
+      const { empty, $from } = state.selection;
+      const at = $from.parentOffset;
+      if (!empty || $from.parent.type.name !== 'paragraph') return false;
+      if (at + LINE_BREAK.length <= $from.parent.content.size && $from.parent.textBetween(at, at + LINE_BREAK.length) === LINE_BREAK) {
+        view.dispatch(state.tr.delete($from.pos, $from.pos + LINE_BREAK.length).scrollIntoView());
+        return true;
+      }
+      if (at >= 1 && at < $from.parent.content.size && $from.parent.textBetween(at - 1, at + 1) === LINE_BREAK) {
+        view.dispatch(state.tr.delete($from.pos - 1, $from.pos + 1).scrollIntoView());
+        return true;
+      }
+      return false;
+    };
+    /* the caret steps over a mark and its new line in one press: back to before the backslash, or on to after the
+       new line (an empty selection only; a Shift-extended selection moves as the browser moves it) */
+    const stepOverBreak = (forward: boolean): boolean => {
+      const { state, view } = this.editor;
+      const { empty, $from } = state.selection;
+      const at = $from.parentOffset;
+      if (!empty || $from.parent.type.name !== 'paragraph') return false;
+      const size = $from.parent.content.size;
+      let to: number | null = null;
+      if (forward) {
+        if (at + LINE_BREAK.length <= size && $from.parent.textBetween(at, at + LINE_BREAK.length) === LINE_BREAK) to = $from.pos + LINE_BREAK.length;
+      } else if (at >= LINE_BREAK.length && $from.parent.textBetween(at - LINE_BREAK.length, at) === LINE_BREAK) to = $from.pos - LINE_BREAK.length;
+      if (to === null) return false;
+      view.dispatch(state.tr.setSelection(TextSelection.create(state.doc, to)).scrollIntoView());
+      return true;
+    };
+    /* the left and right keys by the line's direction: in a right-to-left paragraph the left key goes forward */
+    const rtlAtCaret = (): boolean => {
+      const { view, state } = this.editor;
+      try {
+        const dom = view.domAtPos(state.selection.from).node;
+        const el = (dom.nodeType === 1 ? dom : dom.parentNode) as Element | null;
+        return !!el && typeof getComputedStyle === 'function' && getComputedStyle(el).direction === 'rtl';
+      } catch {
+        return false;
+      }
+    };
+    /* BEUK:poemmode — Tab and Shift-Tab in a poem: four spaces put at the start of each line the selection touches, or
+       up to four spaces (or one tab) taken away from it; in prose Tab is not taken */
+    const POEM_INDENT = '    ';
+    const poemIndent = (outdent: boolean): boolean => {
+      const { state, view } = this.editor;
+      if (!poemState(state).on) return false;
+      const { from, to, $from } = state.selection;
+      if (!$from.parent.isTextblock) return false;
+      const tr = state.tr;
+      const edits: { at: number; remove: number; insert: string }[] = [];
+      state.doc.nodesBetween(from, to, (node, pos) => {
+        if (!node.isTextblock) return true;
+        const blockStart = pos + 1;
+        const text = node.textContent;
+        const relFrom = Math.max(0, from - blockStart);
+        const relTo = Math.min(text.length, to - blockStart);
+        let lineStart = text.lastIndexOf('\n', Math.max(0, relFrom - 1)) + 1;
+        if (relFrom === 0) lineStart = 0;
+        while (lineStart <= relTo) {
+          if (outdent) {
+            let rm = 0;
+            if (text[lineStart] === '\t') rm = 1;
+            else {
+              while (rm < POEM_INDENT.length && text[lineStart + rm] === ' ') rm += 1;
+            }
+            if (rm > 0) edits.push({ at: blockStart + lineStart, remove: rm, insert: '' });
+          } else {
+            edits.push({ at: blockStart + lineStart, remove: 0, insert: POEM_INDENT });
+          }
+          const nextNl = text.indexOf('\n', lineStart);
+          if (nextNl === -1 || nextNl >= relTo) break;
+          lineStart = nextNl + 1;
+        }
+        return false;
+      });
+      if (!edits.length) return true;
+      for (let i = edits.length - 1; i >= 0; i--) {
+        const e = edits[i]!;
+        if (e.remove > 0) tr.delete(e.at, e.at + e.remove);
+        if (e.insert) tr.insertText(e.insert, e.at);
+      }
+      view.dispatch(tr.scrollIntoView());
       return true;
     };
     return {
       Enter: newline,
       'Shift-Enter': lineBreak,
       Backspace: unbreak,
+      Delete: deleteBreakForward,
+      ArrowLeft: () => stepOverBreak(rtlAtCaret()),
+      ArrowRight: () => stepOverBreak(!rtlAtCaret()),
+      Tab: () => poemIndent(false),
+      'Shift-Tab': () => poemIndent(true),
       'Mod-b': () => toggleBookMark(this.editor, 'strong', this.options.onRefuse) || true,
       'Mod-i': () => toggleBookMark(this.editor, 'em', this.options.onRefuse) || true,
     };
   },
-  addProseMirrorPlugins: () => [normalizePlugin(), breakMarkPlugin(), poemPlugin()],
+  addProseMirrorPlugins: () => [normalizePlugin(), breakMarkPlugin(), poemPlugin(), trackingGuardPlugin(), editorialRevisionPlugin(), editorialDecorationsPlugin(), suggestDecorationsPlugin(), anchorRidePlugin(), stepWriterPlugin()],
 });

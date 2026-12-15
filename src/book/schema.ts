@@ -170,6 +170,9 @@ const Theme = obj({
   // anything else as on)
   kerning: str.optional(),
   header: obj({ number: HeaderElement, title: HeaderElement, subtitle: HeaderElement }).optional(),
+  // BEUK:signatures: the title page's signature (a fonts[] family of kind "signature"); written only when chosen, not
+  // checked on load (titlePageSignatureOf reads any other placement as "below-author" and any other size as "md")
+  titlePageSignature: obj({ family: str, placement: str.optional(), size: str.optional() }).optional(),
 });
 
 const Colour = obj({ accent: str, tint: str, dropCap: str.optional(), printBlack: bool.optional() }); // CI:19425; dropCap: BEUK:dropcapcolour, written only when chosen
@@ -206,10 +209,14 @@ const Section = obj({
   // the print running head's short form; present only when set (BEUK:headfit)
   runHead: str.optional(),
   // Poem Mode (BEUK:poemmode): how the chapter is read, never a change to its text. Each present only when set:
-  // mode "verse" for a poem (absent reads as prose), verseAlign "left" when the writer chose left (absent reads as centred).
-  // enforced on load: normalizeSection keeps mode only when it is "verse" and verseAlign only when it is "left"
+  // mode "verse" for a poem (absent reads as prose), verseAlign "left" or "right" when the writer chose it (absent reads as
+  // centred), and the poem's look: stanzaGap "tight" or "airy", stanzaKeep false (a stanza may break across a page),
+  // poemBg one of the six papers. Enforced on load: normalizeSection keeps each only as one of these values.
   mode: z.enum(['verse']).optional(),
-  verseAlign: z.enum(['left']).optional(),
+  verseAlign: z.enum(['left', 'right']).optional(),
+  stanzaGap: z.enum(['tight', 'airy']).optional(),
+  stanzaKeep: z.literal(false).optional(),
+  poemBg: z.enum(['parchment', 'moonlight', 'blossom', 'sage', 'dusk', 'linen']).optional(),
   scenes: z.array(Scene),
   // outline fields: present only when set (CI:32939)
   synopsis: str.optional(),
@@ -236,7 +243,13 @@ const Image = obj({
 
 const Cover = obj({ data: binaryString, mediaType: str, ext: str, name: str }); // CI:42195, 43563
 
-const Font = obj({ id: str, name: str, family: str, ext: z.enum(['ttf', 'otf']), mediaType: str, data: binaryString }); // CI:19660-19669
+const Font = obj({
+  id: str, name: str, family: str, ext: z.enum(['ttf', 'otf']), mediaType: str, data: binaryString, // CI:19660-19669
+  // BEUK:signatures: a signature font (kind "signature", the only kind; absent on any other font), the My signatures key it
+  // came from, and its outline (an SVG path, Y down, in a svgWidth x svgHeight box) for the surfaces that set a picture
+  kind: str.optional(), signatureKey: str.optional(), aspectRatio: num.optional(),
+  svgPath: str.optional(), svgWidth: num.optional(), svgHeight: num.optional(),
+});
 
 const ResearchFile = obj({ id: str, name: str, mediaType: str, data: binaryString, bytes: num, at: str.optional() }); // CI:26557-26570
 
@@ -381,7 +394,7 @@ const HistoryDoc = obj({
 const HistoryEntry = obj({
   id: str, name: str, at: str, words: num,
   // enforced on load: applyBookDoc -> normalizeHistory (CI:50310, CI:32192) maps any value outside this list to null
-  auto: z.enum(['import', 'sample', 'restore', 'conflict', 'bookid', 'backup', 'sampleupdate', 'chapterop', 'imgremove', 'wsrename', 'wsremove', 'wstakeback', 'replace']).nullable().optional(),
+  auto: z.enum(['import', 'sample', 'restore', 'conflict', 'bookid', 'backup', 'sampleupdate', 'chapterop', 'imgremove', 'wsrename', 'wsremove', 'wstakeback', 'wsepigraph', 'replace']).nullable().optional(),
   chop: obj({ op: z.enum(['delete', 'duplicate', 'split', 'merge']), a: str, b: str }).optional(),
   doc: HistoryDoc.optional(), // older form
   chopDoc: HistoryDoc.optional(), // packed form

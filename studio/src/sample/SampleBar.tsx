@@ -13,6 +13,7 @@ import {
   deskEmpty, deskIsUntouchedSample, emptyAfterSample, ensureSamplePictures, fillSamplePictures, newBookArrival,
   preRenameArrival, sampleArrival, sampleLoaded, samplePicsMissing, sampleSigOf, setSampleRecord, staleSweep, sweepFor,
 } from './sample';
+import { isActiveAgoraDeskBook, useAgoraState } from '../agora/state';
 
 /* 1.0's sample bar in the sidebar (client/index.html .sample-bar:
    #btnSampleStory, #sampleNote, #btnNewBook; renderSampleButton,
@@ -42,6 +43,7 @@ export function SampleBar({ openHistory }: { openHistory?: () => void } = {}) {
   const [busy, setBusy] = useState(false);
   const warned = useRef(false);
   const ydoc = bk.book?.ydoc ?? null;
+  const inAgora = useAgoraState().activeBook !== null;
 
   useEffect(() => {
     if (!c) void loadClosure().then(setC).catch(() => undefined);
@@ -50,7 +52,7 @@ export function SampleBar({ openHistory }: { openHistory?: () => void } = {}) {
   // the sample's pictures, on any book that waits for them: fetched from /assets/sample/, filled in place (1.0's
   // samplePicsWarm / samplePicsArrived); told once when they cannot be fetched
   useEffect(() => {
-    if (!c || !ydoc) return;
+    if (!c || !ydoc || inAgora || isActiveAgoraDeskBook()) return;
     let alive = true;
     const book = bk.book!;
     // Task 7: the check reads the whole book (OpenBook.export()). While part of it has not arrived in this tab the export
@@ -95,7 +97,7 @@ export function SampleBar({ openHistory }: { openHistory?: () => void } = {}) {
   // an old copy of the sample is replaced by the current one, or given the current cover and author, its earlier
   // state in History first. Only a book 1.0's own tests identify as the sample is touched (sample.ts sweepFor).
   useEffect(() => {
-    if (!c || !ydoc || !bk.takeOutsideArrival(ydoc)) return;
+    if (!c || !ydoc || inAgora || isActiveAgoraDeskBook() || !bk.takeOutsideArrival(ydoc)) return;
     const sw = sweepFor(c, ydoc, t('misc.untitledBook'));
     if (!sw) return;
     const history = openHistory ? { label: t('history.open'), onClick: openHistory } : undefined;
@@ -138,7 +140,7 @@ export function SampleBar({ openHistory }: { openHistory?: () => void } = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [c, ydoc]);
 
-  if (!c) return null;
+  if (!c || inAgora) return null;
   const loaded = sampleLoaded(ydoc);
   const live = stats?.words ?? 0;
   // 1.0's sampleShippedWords is the sample counted as the stats count the desk; 1.0 ships that count as SAMPLE_WORDS
@@ -147,6 +149,10 @@ export function SampleBar({ openHistory }: { openHistory?: () => void } = {}) {
 
   /** 1.0's loadSampleStory → applySampleBookSync. */
   const load = async () => {
+    if (isActiveAgoraDeskBook()) {
+      toast(t('agora.guardBlocked'), 'Info');
+      return;
+    }
     const from = ydoc;
     if (from && sampleLoaded(from)) return;
     const untouched = deskIsUntouchedSample(c, from);
@@ -182,6 +188,10 @@ export function SampleBar({ openHistory }: { openHistory?: () => void } = {}) {
 
   /** 1.0's removeSampleStory → clearDeskToEmpty. */
   const remove = async () => {
+    if (isActiveAgoraDeskBook()) {
+      toast(t('agora.guardBlocked'), 'Info');
+      return;
+    }
     const from = ydoc;
     if (!from || !sampleLoaded(from)) return;
     if (!deskIsUntouchedSample(c, from)) {
@@ -199,6 +209,10 @@ export function SampleBar({ openHistory }: { openHistory?: () => void } = {}) {
 
   /** 1.0's startNewBook → startNewBookNow. */
   const startNew = async () => {
+    if (isActiveAgoraDeskBook()) {
+      toast(t('agora.guardBlocked'), 'Info');
+      return;
+    }
     const from = ydoc;
     if (!from) return void (await startFirst()); // a first visit: there is no book yet, so this opens the first one
     if (sampleLoaded(from)) return remove();
@@ -238,7 +252,7 @@ export function SampleBar({ openHistory }: { openHistory?: () => void } = {}) {
       <button type="button" className="tour-again" id="btnNewBook" title={t('newbook.title')} onClick={run(startNew)}>
         {t('newbook.btn')}
       </button>
-      {/* BEUK:tour — the replay link; tour/tour.ts starts it (1.0's tourInit listens on #btnTourAgain). The space is
+      {/* BEUK:tour — the replay link; the guided tour (tour/TourHost.tsx) opens its picker from it. The space is
           1.0's: its two links are inline-blocks with a line break between them in the markup */}
       {' '}
       <button type="button" className="tour-again" id="btnTourAgain">

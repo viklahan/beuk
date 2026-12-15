@@ -73,7 +73,10 @@ test('a scope prefixes every selector, and brings the studio surface\'s own rule
   // the headings below h3 are always on a studio page; the backdrops even while a KDP package is being built
   assert.ok(l.includes('.fc-page h4.inhead, .fc-page h5.inhead, .fc-page h6.inhead { font-size: 1em; }'));
   assert.ok(lines({ scope: sc, noBackdrops: true }).includes('.fc-page .bd-whisper { opacity: 0.13; }'));
-  assert.equal(sha(l.join('\n')), 'bf37c2801ddd5e05e798438d85cd4db4eb8e6cf997134a1012038aa7bd74b815', "BEUK:supsubs (2026-12-09) added the writer's sup/sub and s rules; with those two lines taken out this was 9f203179…, which main dca9b7a4's buildBookCss gave this for these inputs, with the drop cap rounded to 2.76em (V 2026-12-02; was a870c298…, the only difference)");
+  // BEUK:tracking (2026-12-10) added the five letter-spacing rules a studio surface always carries; with those five
+  // lines taken out this is bf37c280… (checked 2026-12-11), the pin below that note
+  assert.equal(sha(l.join('\n')), '6a819c5f396b7511be6b7ca5054e4d58c21628b03b884b15afa63dc935569a0f');
+  assert.equal(sha(l.filter((x) => !/\.trk-(tight|snug|open|wide|display) \{ letter-spacing/.test(x)).join('\n')), 'bf37c2801ddd5e05e798438d85cd4db4eb8e6cf997134a1012038aa7bd74b815', "BEUK:supsubs (2026-12-09) added the writer's sup/sub and s rules; with those two lines taken out this was 9f203179…, which main dca9b7a4's buildBookCss gave this for these inputs, with the drop cap rounded to 2.76em (V 2026-12-02; was a870c298…, the only difference)");
 });
 
 test('the book\'s contents switch their rules on, in a file', () => {

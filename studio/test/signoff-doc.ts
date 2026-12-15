@@ -32,6 +32,19 @@ const ranges = (s: string): [number, number][] =>
   [...s.matchAll(/(\d+)(?: to (\d+))?/g)].map((m) => [Number(m[1]), Number(m[2] ?? m[1])]);
 const names = (list: string, n: number) => ranges(list).some(([a, b]) => a <= n && n <= b);
 
+/** The header counts section `n` among those that are not approved, and not among the signed-off ones. Read as a range
+ *  ("40 to 57"), so a later unapproved section, which moves the range's end, does not turn this red. */
+export function expectHeaderNotApproved(doc: string, n: number): void {
+  const at = doc.indexOf('\n## Signed off');
+  expect(at, 'the doc has a "Signed off" part').toBeGreaterThan(0);
+  const head = doc.slice(0, at);
+  const notApproved = head.match(/\*\*Sections ([\d a-z,]+) are not approved\.\*\*/)?.[1] ?? '';
+  const signed = head.match(/Sections ([\d a-z,]+) are signed off: see "Signed off" below\./)?.[1] ?? '';
+  expect(notApproved, 'the header\'s "not approved" list').not.toBe('');
+  expect(names(notApproved, n), `the header counts section ${n} as not approved`).toBe(true);
+  expect(names(signed, n), `the header does not count section ${n} as signed off`).toBe(false);
+}
+
 /** The two header lines (above "## Signed off") count section `n` among the signed-off ones and not among those that
  *  are not approved, and the "Signed off" table has a row for it dated `date`. */
 export function expectHeaderSignedOff(doc: string, n: number, date: string): void {

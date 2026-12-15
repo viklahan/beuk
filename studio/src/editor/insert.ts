@@ -151,6 +151,12 @@ export function applyTextEdit(editor: Editor, next: TextEdit, opts: { merge?: bo
   editor.view.dispatch(tr);
   um?.stopCapturing();
   const st = editor.state; // after the dispatch (and anything appended to it)
-  lastEdit.set(editor, { doc: st.doc, from: st.selection.from, to: st.selection.to, text: next.text, start: clamp(next.start), end: clamp(next.end) });
+  // a plugin may have refused the edit (Suggest mode makes it a suggestion instead: revision/plugin.ts): then the
+  // editor still holds the old text, and 1.0's selection for the new text is not this document's
+  if (st.doc === state.doc && toText(old) !== next.text) {
+    lastEdit.delete(editor);
+    return true;
+  }
+  lastEdit.set(editor,{ doc: st.doc, from: st.selection.from, to: st.selection.to, text: next.text, start: clamp(next.start), end: clamp(next.end) });
   return true;
 }

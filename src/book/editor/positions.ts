@@ -1,5 +1,5 @@
 import { type Mark, type Node } from 'prosemirror-model';
-import { closeOf, escapedAt, openOf, openingOrder } from './convert.js';
+import { closeOf, inlinePlan, openOf, openingOrder } from './convert.js';
 import { DELIMITED_MARKS, LINE_BLOCKS, textblockPrefix } from './schema.js';
 
 /* BEUK:editor-positions — text offsets <-> ProseMirror positions (step 5
@@ -39,7 +39,7 @@ import { DELIMITED_MARKS, LINE_BLOCKS, textblockPrefix } from './schema.js';
    representable, else the floor of o. */
 
 const DELIM = new Set<string>(DELIMITED_MARKS);
-// openOf / closeOf / escapedAt: convert.ts's own, so the delimiters and backslashes counted here are the ones written
+// openOf / closeOf / inlinePlan: convert.ts's own, so the delimiters and backslashes counted here are the ones written
 
 /** One position's offset; `text`: a text cursor can stand here (inside a textblock). */
 type Table = { off: Int32Array; text: Uint8Array };
@@ -75,6 +75,7 @@ function walkInline(node: Node, pos: number, at: number, t: Table): number {
   // inlineText's walk: closes, then opens, then the text, for each child
   const kids: Node[] = [];
   node.forEach((k) => { kids.push(k); });
+  const plan = inlinePlan(kids); // the backslashes written in each child (I1: a run before a form that follows it too)
   const stack: Mark[] = [];
   let p = pos;
   for (let j = 0; j < kids.length; j++) {
@@ -91,7 +92,7 @@ function walkInline(node: Node, pos: number, at: number, t: Table): number {
     // inside a text node, character c sits at at + c plus the backslashes written before it (BEUK:supsubs: an escaped
     // tag's backslash belongs to its "<", like a mark's delimiters to its first character); position p + c (c >= 1) is
     // between characters
-    const esc = kid.isText ? escapedAt(kid) : [];
+    const esc = plan.esc[j]!;
     for (let c = 1, e = 0; c < len; c++) {
       while (e < esc.length && esc[e]! < c) e++;
       t.off[p + c] = at + c + e; t.text[p + c] = 1;

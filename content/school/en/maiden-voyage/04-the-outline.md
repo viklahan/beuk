@@ -14,8 +14,8 @@ The outline shows the whole book as cards. It is where you see the shape of the 
 3. Give each section a status, **To do**, **Draft**, **Revised** or **Final**, and filter the board by status or tag.
    say: Give each section a status: to do, draft, revised or final. Then filter the board to see just the sections that still need you.
    do: show "Revised"
-4. Switch between **Cards** and **List**. Synopses, statuses and tags are notes for you: they are never exported or counted as words.
-   say: Switch between cards and a list, whichever suits you. Synopses, statuses and tags are notes for you. They are never exported, and never counted as words.
+4. Switch between **Cards** and **List**. Synopses, statuses and tags are notes for you: they never go into the book (its EPUB, print or Word files) and are never counted as words. Only the Outline export, the Project archive and backups carry them.
+   say: Switch between cards and a list, whichever suits you. Synopses, statuses and tags are notes for you. They never go into the book, and never count as words.
    do: click "List"; wait 1; click "Cards"
 
 ## Takeaway

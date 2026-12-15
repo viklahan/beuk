@@ -25,6 +25,7 @@ import { jobRoutes } from './routes/jobs.js';
 import { manuscriptRoutes } from './routes/manuscripts.js';
 import { seriesCovenantRoutes } from './routes/series-covenants.js';
 import { userThemeRoutes } from './routes/user-themes.js';
+import { userSignatureRoutes } from './routes/user-signatures.js';
 import { pictureRoutes } from './routes/pictures.js';
 import { publicConfigRoutes, statusRoutes } from './routes/public.js';
 import { resetPageRoutes } from './routes/reset-page.js';
@@ -60,6 +61,9 @@ import { EpubQueue } from './book/epub/queue.js';
 import { wrapRoutes } from './routes/wrap.js';
 import { BuildQueue } from './book/studio/queue.js';
 import { statusPageRoutes } from './routes/status-page.js';
+import { accountAccess, type AccountAccess } from './access.js';
+import { readCookie, SESSION_COOKIE, sessionUserWithExpiry, tokenHash } from './auth.js';
+import { createAgoraApiRouter, createAgoraHub, createAgoraPageRouter, type AgoraHub } from './agora/index.js';
 
 export interface AppDeps {
   db: Db;
@@ -163,9 +167,51 @@ export function buildApp({
   for (const rule of ACCESS_RULES) app.post(rule.path, gate(rule.feature));
   // The trial-ending email (once per account); index.ts runs its tick.
   app.locals.trialReminders = new TrialReminders({ db, config, billing: billingProvider, mailer: mail, now: now ?? (() => new Date()) });
+  // Agora Part 1 (src/agora/WIRING.md section 5): the live co-writing hub, built before the routers that must tell it
+  // about a change (account deletion, book deletion and outside writes, the billing webhook). Built only while
+  // AGORA_ENABLED is on: with it off agoraHub stays undefined, those routers behave as before Agora, and
+  // app.locals.agoraHub stays undefined (src/index.ts then attaches no /agora socket).
+  let agoraHub: AgoraHub | undefined;
+  // M-1 (Agora round-5 review): a session hook closes only the Agora sockets whose own session has ended
+  const closeEndedAgoraSessions = (userId: string): void => {
+    void agoraHub?.closeEndedSessions(userId).catch((err) => console.error('[agora] closing ended sessions failed', err));
+  };
+  let agoraDeps: Parameters<typeof createAgoraApiRouter>[0] | undefined;
+  if (config.agora.enabled) {
+    const agoraNow = now ?? (() => new Date());
+    const agoraResolveAccess = async (userId: string): Promise<AccountAccess> => {
+      const access = await accountAccess({ db, config, billing: billingProvider, now: agoraNow }, userId);
+      // No such account (deleted mid-session): never paid, never trusted with a write.
+      return access ?? ({ billingOn: true, state: 'paused' } as AccountAccess);
+    };
+    const agoraResolveSession = async (req: import('node:http').IncomingMessage) => {
+      const token = readCookie(req as Request, SESSION_COOKIE);
+      const u = token ? await sessionUserWithExpiry(db, token) : null;
+      return u && token ? { id: u.id, email: u.email, expiresAt: u.expiresAt.getTime(), sessionKey: tokenHash(token) } : null;
+    };
+    agoraHub = createAgoraHub({
+      db,
+      config: config.agora,
+      resolveSession: agoraResolveSession,
+      resolveAccess: agoraResolveAccess,
+      // M-1: a session hook closes only the sockets whose own session is gone
+      sessionAlive: async (key) =>
+        (await db.query('select 1 from sessions where token_hash = $1 and expires_at > now()', [key])).rows.length > 0,
+    });
+    app.locals.agoraHub = agoraHub;
+    agoraDeps = {
+      db,
+      config: config.agora,
+      mailer: mail,
+      hub: agoraHub,
+      resolveSession: agoraResolveSession,
+      resolveAccess: agoraResolveAccess,
+      now,
+    };
+  }
   // Accounts portal (/account + /api/account): the sign-up hook sends the
   // email confirmation after the register response.
-  const portal = accountPortalRoutes({ db, config, mailer: mail, tasks: accountTasks, billing: billingProvider, now, limits: portalLimits });
+  const portal = accountPortalRoutes({ db, config, mailer: mail, tasks: accountTasks, billing: billingProvider, now, limits: portalLimits, agoraHub });
   // Owner-only invite sender (admin-gated). Sends through mail — the owner's Gmail in production.
   const invite = inviteRoutes(db, config, mail);
   // Account hardening: the security emails, after the response (src/email/security.ts).
@@ -181,17 +227,33 @@ export function buildApp({
         afterRegister: signupConfirmationHook({ db, config, mailer: mail, tasks: accountTasks, billing: billingProvider, now }),
         onSignedIn: (user, _req, sessionToken) => security.signedIn(user, sessionToken),
         onRecoveryUsed: (user, left) => security.recoveryUsed(user, left),
+        onSignedOut: (userId) => {
+          closeEndedAgoraSessions(userId);
+        },
       },
       { billing: billingProvider, now: now ?? (() => new Date()) },
       { now, signInLimit },
     ),
   );
   // P0 #5: forgot/reset password, change password, sign out everywhere.
-  app.use('/api/auth', accountRoutes(db, config, mail, accountTasks, accountLimits, signInLimit));
-  app.use('/api/manuscripts', manuscriptRoutes(db, config, accountTasks));
+  app.use(
+    '/api/auth',
+    accountRoutes(db, config, mail, accountTasks, accountLimits, signInLimit, (userId) => {
+      closeEndedAgoraSessions(userId);
+    }),
+  );
+  app.use('/api/manuscripts', manuscriptRoutes(db, config, accountTasks, agoraHub ? { hub: agoraHub, mailer: mail } : undefined));
+  // Agora Part 1 (src/agora/WIRING.md section 5): the HTTP API and the invite landing page, mounted only while
+  // AGORA_ENABLED is on; with it off /api/agora/* and /agora/* fall through to the ordinary 404s.
+  if (agoraDeps) {
+    app.use('/api/agora', createAgoraApiRouter(agoraDeps));
+    app.use('/agora', createAgoraPageRouter(agoraDeps));
+  }
   app.use('/api/series-covenants', seriesCovenantRoutes(db, config));
   // My themes (migration 022): the writer's own themes, per account.
   app.use('/api/themes', userThemeRoutes(db, config));
+  // My signatures (migration 034): the writer's own signature fonts, per account (signed in only).
+  app.use('/api/signatures', userSignatureRoutes(db, config));
   app.use('/api/pictures', pictureRoutes(db, config));
   app.use('/api/streak', streakRoutes(db, config, now));
   app.use('/api/exports', exportRoutes(db, config, now ?? (() => new Date())));
@@ -214,7 +276,7 @@ export function buildApp({
   }
   app.use(
     '/api/billing',
-    billingRoutes(db, config, billingProvider, now),
+    billingRoutes(db, config, billingProvider, now, agoraHub),
   );
   const hk = createHousekeepingContext(config, housekeeping);
   // Scheduled local backups + off-site copies + restore drill; the
@@ -294,7 +356,12 @@ export function buildApp({
   // Two-step sign-in: turning it on and off (signed in; start + enable pause on day 22).
   app.use('/api/account/two-step', twoStepRoutes({ db, now, security }));
   // Where you're signed in: the session list and signing one device out (never paused).
-  app.use('/api/account/sessions', sessionRoutes(db));
+  app.use(
+    '/api/account/sessions',
+    sessionRoutes(db, (userId) => {
+      closeEndedAgoraSessions(userId);
+    }),
+  );
   app.use('/api/account', portal.api);
   // Owner-only invite sender API; requireAdmin makes it a 404 for everyone else.
   app.use('/api/invite', invite.api);

@@ -1,6 +1,6 @@
 import type { Mark, Node } from 'prosemirror-model';
 import { DELIMITED_MARKS, LINE_BLOCKS, textblockPrefix, toDoc } from '@book/editor/index.js';
-import { closeOf, escapedAt, escapeTags, openOf, openingOrder, textOut } from '@book/editor/convert.js';
+import { closeOf, escapeTags, inlinePlan, openOf, openingOrder } from '@book/editor/convert.js';
 
 /* BEUK:findreplace — what Find and Replace may read and change in a chapter's text, and how a change is checked.
 
@@ -75,7 +75,7 @@ export type Reading = { text: string; runs: Run[]; blocks: string[]; kinds: stri
 const PROSE_BLOCKS = new Set(['paragraph', 'heading', 'footnoteDef', 'quoteLine', 'listItem']);
 const NOT_PROSE_MARKS = new Set(['footnoteRef', 'rawInline']);
 const DELIM = new Set<string>(DELIMITED_MARKS);
-// openOf / closeOf / textOut / escapedAt / escapeTags: the converter's own, so what is counted here is what is written
+// openOf / closeOf / inlinePlan / escapeTags: the converter's own, so what is counted here is what is written
 
 /** A run's own characters (the writer's: an escape's backslash left out). */
 export const runText = (r: Reading, run: Run): string => r.blocks[run.block]!.slice(run.at, run.at + run.end - run.start - (run.esc?.length ?? 0));
@@ -173,6 +173,7 @@ export function readDoc(doc: Node, text: string): Reading | null {
     node.forEach((k) => {
       kids.push(k);
     });
+    const plan = inlinePlan(kids); // what the converter writes for each child (I1: a backslash run before a form after it)
     const stack: Mark[] = [];
     let p = pos;
     for (let j = 0; j < kids.length; j++) {
@@ -191,14 +192,14 @@ export function readDoc(doc: Node, text: string): Reading | null {
         return;
       }
       const t = kid.text!;
-      const w = textOut(kid); // as written: a typed tag with the escape's backslash (BEUK:supsubs)
+      const w = plan.out[j]!; // as written: a typed tag with the escape's backslash (BEUK:supsubs)
       if (text.slice(at, at + w.length) !== w) bad = true;
       members[b]!.push(runs.length);
       runs.push({
         start: at, end: at + w.length, pos: p, block: b, at: blocks[b]!.length,
         prose: PROSE_BLOCKS.has(node.type.name) && !kid.marks.some((m) => NOT_PROSE_MARKS.has(m.type.name)),
         marks: marksSig(kid.marks), type: node.type.name,
-        ...(w.length !== t.length && { esc: escapedAt(kid) }),
+        ...(w.length !== t.length && { esc: plan.esc[j]! }),
       });
       blocks[b] += t;
       at += w.length;
@@ -487,7 +488,7 @@ export function applyEdits(r: Reading, edits: readonly Edit[]): string | null {
   let at = 0;
   for (const ri of edited) {
     const run = r.runs[ri]!;
-    out += r.text.slice(at, run.start) + (run.verbatim ? want[ri]! : escapeTags(want[ri]!));
+    out += r.text.slice(at, run.start) + (run.verbatim ? want[ri]! : escapeTags(want[ri]!, r.text.slice(run.end, run.end + 16))); // I1: what follows, for a trailing backslash
     at = run.end;
   }
   out += r.text.slice(at);

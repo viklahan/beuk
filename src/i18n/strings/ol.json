@@ -4,7 +4,7 @@
     "en": {
       "ol.tab": "Outline",
       "ol.title": "Outline",
-      "ol.sub": "Each card is a section of the book itself. Drag one to reorder the book, or open it on the desk from its title. Synopses, statuses and tags are notes for you: they stay in the book file and are never exported or counted as words.",
+      "ol.sub": "Each card is a section of the book itself. Drag one to reorder the book, or open it on the desk from its title. Synopses, statuses and tags are notes for you: never in the book (its EPUB, print or Word files), never counted as words. They leave Beuk only in the Outline export, the Project archive and backups.",
       "ol.viewAria": "Outline view",
       "ol.viewCards": "Cards",
       "ol.viewList": "List",
@@ -61,7 +61,7 @@
     "es": {
       "ol.tab": "Esquema",
       "ol.title": "Esquema",
-      "ol.sub": "Cada tarjeta es una sección del propio libro. Arrástrala para reordenar el libro o ábrela en el escritorio desde su título. Las sinopsis, los estados y las etiquetas son notas para ti: se guardan en el archivo del libro y nunca se exportan ni cuentan como palabras.",
+      "ol.sub": "Cada tarjeta es una sección del propio libro. Arrástrala para reordenar el libro o ábrela en el escritorio desde su título. Las sinopsis, los estados y las etiquetas son notas para ti: nunca entran en el libro (sus archivos EPUB, de impresión o de Word) ni cuentan como palabras. Solo salen de Beuk con la exportación del esquema, el archivo del proyecto y las copias de seguridad.",
       "ol.viewAria": "Vista del esquema",
       "ol.viewCards": "Tarjetas",
       "ol.viewList": "Lista",
@@ -118,7 +118,7 @@
     "fr": {
       "ol.tab": "Plan",
       "ol.title": "Plan",
-      "ol.sub": "Chaque fiche est une section du livre lui-même. Faites-la glisser pour réordonner le livre, ou ouvrez-la sur le bureau depuis son titre. Synopsis, statuts et étiquettes sont des notes pour vous : ils restent dans le fichier du livre, ne sont jamais exportés ni comptés comme mots.",
+      "ol.sub": "Chaque fiche est une section du livre lui-même. Faites-la glisser pour réordonner le livre, ou ouvrez-la sur le bureau depuis son titre. Synopsis, statuts et étiquettes sont des notes pour vous : jamais dans le livre (ses fichiers EPUB, d’impression ou Word), jamais comptés comme mots. Ils ne quittent Beuk que par l’export du plan, l’archive du projet et les sauvegardes.",
       "ol.viewAria": "Vue du plan",
       "ol.viewCards": "Fiches",
       "ol.viewList": "Liste",
@@ -175,7 +175,7 @@
     "de": {
       "ol.tab": "Gliederung",
       "ol.title": "Gliederung",
-      "ol.sub": "Jede Karte ist ein Abschnitt des Buches selbst. Ziehen Sie sie, um das Buch neu zu ordnen, oder öffnen Sie sie über ihren Titel am Schreibtisch. Exposés, Status und Schlagwörter sind Notizen für Sie: Sie bleiben in der Buchdatei und werden nie exportiert oder als Wörter gezählt.",
+      "ol.sub": "Jede Karte ist ein Abschnitt des Buches selbst. Ziehen Sie sie, um das Buch neu zu ordnen, oder öffnen Sie sie über ihren Titel am Schreibtisch. Exposés, Status und Schlagwörter sind Notizen für Sie: nie im Buch (seinen EPUB-, Druck- oder Word-Dateien), nie als Wörter gezählt. Aus Beuk heraus gelangen sie nur über den Gliederungsexport, das Projektarchiv und Sicherungskopien.",
       "ol.viewAria": "Ansicht der Gliederung",
       "ol.viewCards": "Karten",
       "ol.viewList": "Liste",
@@ -232,7 +232,7 @@
     "it": {
       "ol.tab": "Scaletta",
       "ol.title": "Scaletta",
-      "ol.sub": "Ogni scheda è una sezione del libro stesso. Trascinala per riordinare il libro, oppure aprila sulla scrivania dal suo titolo. Sinossi, stati ed etichette sono note per te: restano nel file del libro e non vengono mai esportati né contati come parole.",
+      "ol.sub": "Ogni scheda è una sezione del libro stesso. Trascinala per riordinare il libro, oppure aprila sulla scrivania dal suo titolo. Sinossi, stati ed etichette sono note per te: mai nel libro (i suoi file EPUB, di stampa o Word), mai contati come parole. Escono da Beuk solo con l’esportazione della scaletta, l’archivio del progetto e i backup.",
       "ol.viewAria": "Vista della scaletta",
       "ol.viewCards": "Schede",
       "ol.viewList": "Elenco",
@@ -289,7 +289,7 @@
     "pt": {
       "ol.tab": "Esquema",
       "ol.title": "Esquema",
-      "ol.sub": "Cada cartão é uma secção do próprio livro. Arraste-o para reordenar o livro ou abra-o na secretária a partir do título. Sinopses, estados e etiquetas são notas para si: ficam no ficheiro do livro e nunca são exportados nem contados como palavras.",
+      "ol.sub": "Cada cartão é uma secção do próprio livro. Arraste-o para reordenar o livro ou abra-o na secretária a partir do título. Sinopses, estados e etiquetas são notas para si: nunca entram no livro (os seus ficheiros EPUB, de impressão ou Word) nem são contados como palavras. Só saem do Beuk na exportação da estrutura, no arquivo do projeto e nas cópias de segurança.",
       "ol.viewAria": "Vista do esquema",
       "ol.viewCards": "Cartões",
       "ol.viewList": "Lista",
@@ -346,7 +346,7 @@
     "nl": {
       "ol.tab": "Opzet",
       "ol.title": "Opzet",
-      "ol.sub": "Elke kaart is een deel van het boek zelf. Sleep een kaart om het boek te herordenen, of open hem via de titel op het bureau. Synopsissen, statussen en labels zijn notities voor jou: ze blijven in het boekbestand en worden nooit geëxporteerd of als woorden geteld.",
+      "ol.sub": "Elke kaart is een deel van het boek zelf. Sleep een kaart om het boek te herordenen, of open hem via de titel op het bureau. Synopsissen, statussen en labels zijn notities voor jou: nooit in het boek (de EPUB-, druk- of Word-bestanden), nooit als woorden geteld. Ze verlaten Beuk alleen via de overzichtsexport, het projectarchief en back-ups.",
       "ol.viewAria": "Weergave van de opzet",
       "ol.viewCards": "Kaarten",
       "ol.viewList": "Lijst",
@@ -403,7 +403,7 @@
     "pl": {
       "ol.tab": "Konspekt",
       "ol.title": "Konspekt",
-      "ol.sub": "Każda karta to sekcja samej książki. Przeciągnij ją, by zmienić kolejność w książce, albo otwórz ją na biurku z poziomu tytułu. Streszczenia, statusy i tagi to notatki dla ciebie: zostają w pliku książki i nigdy nie trafiają do eksportu ani do liczby słów.",
+      "ol.sub": "Każda karta to sekcja samej książki. Przeciągnij ją, by zmienić kolejność w książce, albo otwórz ją na biurku z poziomu tytułu. Streszczenia, statusy i tagi to notatki dla ciebie: nigdy nie trafiają do książki (jej plików EPUB, do druku ani Word) ani do liczby słów. Opuszczają Beuk tylko w eksporcie konspektu, archiwum projektu i kopiach zapasowych.",
       "ol.viewAria": "Widok konspektu",
       "ol.viewCards": "Karty",
       "ol.viewList": "Lista",
@@ -460,7 +460,7 @@
     "ru": {
       "ol.tab": "План",
       "ol.title": "План",
-      "ol.sub": "Каждая карточка — это раздел самой книги. Перетащите её, чтобы изменить порядок в книге, или откройте её на рабочем столе по заголовку. Синопсисы, статусы и метки — это заметки для вас: они хранятся в файле книги и никогда не попадают в экспорт и в подсчёт слов.",
+      "ol.sub": "Каждая карточка — это раздел самой книги. Перетащите её, чтобы изменить порядок в книге, или откройте её на рабочем столе по заголовку. Синопсисы, статусы и метки — это заметки для вас: они никогда не попадают в книгу (её файлы EPUB, для печати или Word) и в подсчёт слов. Из Beuk они выходят только в экспорте плана, архиве проекта и резервных копиях.",
       "ol.viewAria": "Вид плана",
       "ol.viewCards": "Карточки",
       "ol.viewList": "Список",
@@ -517,7 +517,7 @@
     "tr": {
       "ol.tab": "Taslak planı",
       "ol.title": "Taslak planı",
-      "ol.sub": "Her kart kitabın kendi bölümlerinden biridir. Kitabı yeniden sıralamak için kartı sürükleyin ya da başlığından masada açın. Özetler, durumlar ve etiketler sizin için notlardır: kitap dosyasında kalır, asla dışa aktarılmaz ve sözcük olarak sayılmaz.",
+      "ol.sub": "Her kart kitabın kendi bölümlerinden biridir. Kitabı yeniden sıralamak için kartı sürükleyin ya da başlığından masada açın. Özetler, durumlar ve etiketler sizin için notlardır: asla kitaba (EPUB, baskı veya Word dosyalarına) girmez, sözcük olarak sayılmaz. Beuk’tan yalnızca taslak dışa aktarımı, proje arşivi ve yedeklerle çıkarlar.",
       "ol.viewAria": "Plan görünümü",
       "ol.viewCards": "Kartlar",
       "ol.viewList": "Liste",
@@ -574,7 +574,7 @@
     "ar": {
       "ol.tab": "المخطط",
       "ol.title": "المخطط",
-      "ol.sub": "كل بطاقة قسمٌ من الكتاب نفسه. اسحبها لإعادة ترتيب الكتاب، أو افتحها على المكتب من عنوانها. الملخصات والحالات والوسوم ملاحظات لك: تبقى في ملف الكتاب ولا تُصدَّر أبدًا ولا تُحسب كلماتٍ.",
+      "ol.sub": "كل بطاقة قسمٌ من الكتاب نفسه. اسحبها لإعادة ترتيب الكتاب، أو افتحها على المكتب من عنوانها. الملخصات والحالات والوسوم ملاحظات لك: لا تدخل الكتاب أبدًا (ملفات EPUB أو الطباعة أو Word) ولا تُحسب كلماتٍ. لا تخرج من Beuk إلا في تصدير المخطط وأرشيف المشروع والنسخ الاحتياطية.",
       "ol.viewAria": "عرض المخطط",
       "ol.viewCards": "بطاقات",
       "ol.viewList": "قائمة",
@@ -631,7 +631,7 @@
     "hi": {
       "ol.tab": "रूपरेखा",
       "ol.title": "रूपरेखा",
-      "ol.sub": "हर कार्ड किताब का ही एक सेक्शन है। किताब का क्रम बदलने के लिए कार्ड को खींचें, या उसके शीर्षक से उसे डेस्क पर खोलें। सारांश, स्थिति और टैग आपके लिए नोट्स हैं: ये किताब की फ़ाइल में रहते हैं, कभी एक्सपोर्ट नहीं होते और शब्दों में गिने नहीं जाते।",
+      "ol.sub": "हर कार्ड किताब का ही एक सेक्शन है। किताब का क्रम बदलने के लिए कार्ड को खींचें, या उसके शीर्षक से उसे डेस्क पर खोलें। सारांश, स्थिति और टैग आपके लिए नोट्स हैं: ये कभी किताब (उसकी EPUB, प्रिंट या Word फ़ाइलों) में नहीं जाते और शब्दों में गिने नहीं जाते। ये Beuk से सिर्फ़ रूपरेखा निर्यात, प्रोजेक्ट संग्रह और बैकअप में बाहर जाते हैं।",
       "ol.viewAria": "रूपरेखा का व्यू",
       "ol.viewCards": "कार्ड",
       "ol.viewList": "सूची",
@@ -688,7 +688,7 @@
     "mr": {
       "ol.tab": "आराखडा",
       "ol.title": "आराखडा",
-      "ol.sub": "प्रत्येक कार्ड हा पुस्तकाचाच एक विभाग आहे. पुस्तकाचा क्रम बदलण्यासाठी कार्ड ओढा, किंवा त्याच्या शीर्षकावरून ते डेस्कवर उघडा. सारांश, स्थिती आणि टॅग या तुमच्यासाठी टिपा आहेत: त्या पुस्तकाच्या फाइलमध्ये राहतात आणि कधीही एक्सपोर्ट होत नाहीत किंवा शब्दांमध्ये मोजल्या जात नाहीत.",
+      "ol.sub": "प्रत्येक कार्ड हा पुस्तकाचाच एक विभाग आहे. पुस्तकाचा क्रम बदलण्यासाठी कार्ड ओढा, किंवा त्याच्या शीर्षकावरून ते डेस्कवर उघडा. सारांश, स्थिती आणि टॅग या तुमच्यासाठी टिपा आहेत: त्या कधीही पुस्तकात (त्याच्या EPUB, छपाई किंवा Word फाइलींमध्ये) जात नाहीत आणि शब्दांमध्ये मोजल्या जात नाहीत. त्या Beuk मधून फक्त रूपरेषा निर्यात, प्रकल्प संग्रह आणि बॅकअपमध्येच बाहेर जातात.",
       "ol.viewAria": "आराखड्याचे दृश्य",
       "ol.viewCards": "कार्डे",
       "ol.viewList": "यादी",
@@ -745,7 +745,7 @@
     "ja": {
       "ol.tab": "アウトライン",
       "ol.title": "アウトライン",
-      "ol.sub": "カード一枚一枚が本そのもののセクションです。ドラッグすると本の順序が変わり、タイトルからデスクで開けます。あらすじ・ステータス・タグはあなたのためのメモで、本のファイルに残りますが、書き出されることも語数に数えられることもありません。",
+      "ol.sub": "カード一枚一枚が本そのもののセクションです。ドラッグすると本の順序が変わり、タイトルからデスクで開けます。あらすじ・ステータス・タグはあなたのためのメモです。本（EPUB、印刷用、Word のファイル）に入ることも、語数に数えられることもありません。Beuk の外に出るのは、アウトライン書き出し、プロジェクトアーカイブ、バックアップだけです。",
       "ol.viewAria": "アウトラインの表示",
       "ol.viewCards": "カード",
       "ol.viewList": "リスト",
@@ -802,7 +802,7 @@
     "zh-Hans": {
       "ol.tab": "大纲",
       "ol.title": "大纲",
-      "ol.sub": "每张卡片都是书本身的一个部分。拖动卡片即可调整全书顺序，点标题可在书桌上打开。梗概、状态和标签是写给你自己的笔记：它们保存在书的文件里，从不导出，也不计入字数。",
+      "ol.sub": "每张卡片都是书本身的一个部分。拖动卡片即可调整全书顺序，点标题可在书桌上打开。梗概、状态和标签是写给你自己的笔记：从不进入书中（EPUB、印刷或 Word 文件），也不计入字数。只有导出大纲、项目归档和备份会把它们带出 Beuk。",
       "ol.viewAria": "大纲视图",
       "ol.viewCards": "卡片",
       "ol.viewList": "列表",

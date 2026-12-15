@@ -27,12 +27,31 @@ import { IndentRuler } from './IndentRuler';
 import { useDeskSpacing } from './deskSpacing';
 import { useKerningState } from './KerningControl';
 import { setEditorPoem } from './poem';
+import { setEditorNoteLabel } from './writerNote';
 import { ySyncPluginKey } from '@tiptap/y-tiptap';
 import { noteWriting } from '../goals/goals';
 import { afterLocalEdit, LangBar, leaveSection, WordBar } from '../environment/EditorEnv';
 import { useSpine } from '../book/hooks';
 import { attachSceneCardRemap } from './sceneCardRemap';
 import { attachTypewriterScroll, bookResumeId, saveBookPlace, takePendingResume, useTypewriter } from './deskComfort';
+import { readRawRevisions, useSectionEditorial, writeRawRevisions } from '../revision/model';
+import { suggestionAuthor } from '../revision/suggest';
+import { syncEditorialEditor } from '../revision/plugin';
+import { RevisionBar } from '../revision/RevisionBar';
+import { focusEditorialItem, useEditorialUi } from '../revision/state';
+import { SelectionToolbar } from './SelectionToolbar';
+import { setTracking, trackingInfo, type TrackingInfo } from './tracking';
+import { refusalKey } from './trackingUi';
+import type { TrackingStep } from '@book/editor/index.js';
+import type { ToolKind } from './tools';
+import { sectionKeys } from '@book/editor/index.js';
+import { getActiveAgoraController } from '../agora/AgoraHost';
+import { updateEditorAgoraPresence } from '../agora/presence';
+import { isAgoraEditorReadOnly, useAgoraState } from '../agora/state';
+import { Icon } from '../shell/Icon';
+import { fmtNum } from '../history/HistoryDialog';
+import { bookLang, frontisHiddenWords } from '../structure/frontisNotice';
+import type { Closure } from '../closure/index';
 
 /* The open chapter: 1.0's insert toolbar (#insertToolbar, EditorToolbar:
    Bold and Italic as the editor's marks, every other button 1.0's own text
@@ -60,10 +79,13 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
   const toast = useToast();
   const host = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
+  // the toolbar's own tool runner, shared with the floating selection toolbar (the same dialogs and edits)
+  const toolbarActionRef = useRef<((kind: ToolKind) => void) | null>(null);
   // 1.0's toolbar layout: whole groups on even rows, labels folding to icons when they would need more than two
   useEffect(() => (bar.current ? tbLayoutInit(bar.current) : undefined), []);
   const [editor, setEditor] = useState<Editor | null>(null);
   const [marks, setMarks] = useState({ strong: false, em: false });
+  const [trk, setTrk] = useState<TrackingInfo>({ selected: false, step: null, any: false }); // BEUK:tracking
   const refuse = useRef(() => undefined as void);
   refuse.current = () => toast(t('next.markRefused'), 'Info');
   // the keystroke rescue's report (one per remote change that touched this writer's own letters): letters that could
@@ -77,19 +99,57 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
   const ydoc = useSpine();
   const pictures = useBookPictures(ydoc, t);
   const showArea = useShowArea(fragment, sectionMap);
-  const showAreaRef = useRef(showArea);
-  showAreaRef.current = showArea;
+  const ag = useAgoraState();
+  const agoraReadOnly = Boolean(
+    ag.blockingRemoval ||
+      ag.sync.state === 'removed' ||
+      (ag.activeBook &&
+        (ag.activeBook.readOnly ||
+          ag.activeBook.role === 'viewer' ||
+          ag.activeBook.role === 'reviewer')),
+  );
+  const canEdit = showArea && !agoraReadOnly;
+  const showAreaRef = useRef(canEdit);
+  showAreaRef.current = canEdit;
+  const activeChapterKey = ydoc ? sectionKeys(ydoc)[section] ?? null : null;
   /* BEUK:poemmode — the chapter's Poem Mode, as its section stores it. The page takes a class for the layout (the
      stylesheet does the rest: the paragraph's new lines are already lines here), and the editor is told, so that
      Shift-Enter writes a plain new line and an empty poem shows its starter lines (poem.ts). */
   const poem = usePoem(sectionMap);
   const spacing = useDeskSpacing();
   const typewriter = useTypewriter();
-  const { kerning } = useKerningState(ydoc);
+  const { kerning, toolbarOn: spacingOn } = useKerningState(ydoc);
+  /* The Editorial Revision Studio (src/revision): the section's comments and suggestions (its own Y map's `comments`
+     and `revisions`, never the chapter's text), drawn on the page, and Suggest mode's typing captured as suggestions */
+  const { comments, revisions } = useSectionEditorial(sectionMap);
+  const revUi = useEditorialUi();
   const ghost = poem.on ? [t('poem.ghost1'), t('poem.ghost2'), t('poem.ghost3')].join('\n') : '';
   useEffect(() => {
     if (editor) setEditorPoem(editor, { on: poem.on, ghost });
   }, [editor, poem.on, ghost]);
+  // BEUK:writernote — a "::: note" block is drawn as a note, under a label in the writer's language (writerNote.ts)
+  const noteLabel = t('ws.note.label');
+  useEffect(() => {
+    if (editor) setEditorNoteLabel(editor, noteLabel);
+  }, [editor, noteLabel]);
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    // BEUK:poemmode — Suggest mode rests in a poem (its typing is plain writing there; the writer's choice is kept for prose)
+    syncEditorialEditor(editor, {
+      mode: poem.on ? 'write' : revUi.mode,
+      comments,
+      revisions,
+      activeId: revUi.activeId,
+      onFocusItem: (id) => focusEditorialItem(id),
+      onRefuse: () => toast(t('next.rev.suggestKeepsWords'), 'Info'),
+      // Suggest mode's records: the section's own (revision/record.ts), never the chapter's text
+      store: ydoc && sectionMap ? suggestStore(ydoc, sectionMap) : null,
+    });
+  }, [editor, revUi.mode, poem.on, comments, revisions, revUi.activeId, ydoc, sectionMap, t]);
+  // BEUK:poemmode — the toolbar's groups change with Poem Mode: its layout (tbLayoutInit) re-measures on a resize
+  useEffect(() => {
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('resize'));
+  }, [poem.on]);
 
   useEffect(() => {
     if (!host.current) return;
@@ -98,10 +158,13 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
     const sync = () => {
       const next = { strong: markActive(ed.state, 'strong'), em: markActive(ed.state, 'em') };
       setMarks((m) => (m.strong === next.strong && m.em === next.em ? m : next));
+      // BEUK:tracking — and the selection's letter spacing (the bar's Spacing menu), as rarely
+      const k = trackingInfo(ed.state);
+      setTrk((c) => (c.selected === k.selected && c.step === k.step && c.any === k.any ? c : k));
     };
     ed.on('selectionUpdate', sync);
     ed.on('transaction', ({ transaction }) => {
-      if (transaction.storedMarksSet) sync();
+      if (transaction.storedMarksSet || transaction.docChanged) sync();
       // wave 3a: 1.0's editor input handler — a local edit of the page is writing activity (the streak, the shelf's
       // heartbeat); a change arriving from Yjs (another tab, an undo of a remote change) is not
       if (transaction.docChanged && transaction.getMeta(ySyncPluginKey) === undefined) {
@@ -129,6 +192,11 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
       const curBookId = bookResumeId(ydoc);
       const off = posToTextOffset(toBook(ed.state.doc), ed.state.selection.head);
       saveBookPlace(curBookId, secId, off, ydoc);
+      const ctrl = getActiveAgoraController();
+      if (ctrl && activeChapterKey) {
+        const anchorOff = posToTextOffset(toBook(ed.state.doc), ed.state.selection.anchor);
+        ctrl.setLocalPresence(activeChapterKey, off, anchorOff);
+      }
     };
     const schedulePlace = () => {
       if (placeTimer) clearTimeout(placeTimer);
@@ -175,11 +243,25 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
   }, [fragment]);
 
   // 1.0's syncEditor: a generated page hides the manuscript editor (area.disabled, display none; the insert toolbar and
-  // the word bar with it), except a copyright page that brought its own words
+  // the word bar with it), except a copyright page that brought its own words.
+  // Agora Part 1: viewers, paused/lapsed members, and removed members are strictly read-only.
   useEffect(() => {
-    if (editor && editor.isEditable !== showArea) editor.setEditable(showArea);
-    if (bar.current) bar.current.style.display = showArea ? '' : 'none';
-  }, [editor, showArea]);
+    const editableNow = showArea && !agoraReadOnly && !isAgoraEditorReadOnly();
+    if (editor && editor.isEditable !== editableNow) editor.setEditable(editableNow);
+    if (bar.current) bar.current.style.display = editableNow ? '' : 'none';
+  }, [editor, showArea, agoraReadOnly]);
+
+  // Agora Part 1: update remote co-author carets and faint non-locking paragraph tint.
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    updateEditorAgoraPresence(editor, activeChapterKey, ag.activeBook ? ag.peers : []);
+  }, [editor, activeChapterKey, ag.activeBook, ag.peers]);
+
+  // BEUK:tracking — letter spacing on the selected words: a step, or null to clear; a refusal is a toast
+  const space = (step: TrackingStep | null) => {
+    if (!editor) return;
+    setTracking(editor, step, (why) => toast(t(refusalKey(why)), 'Info'));
+  };
 
   const press = (name: 'strong' | 'em') => {
     if (!editor) return;
@@ -191,21 +273,69 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
   return (
     <>
       {ydoc && sectionMap && <EditorMeta ydoc={ydoc} section={sectionMap} />}
-      <EditorToolbar ref={bar} editor={editor} marks={marks} onMark={press} sectionType={sectionType} sectionTexts={sectionTexts} ydoc={ydoc} sectionMap={sectionMap} poem={poem} />
+      <EditorToolbar ref={bar} actionRef={toolbarActionRef} editor={editor} marks={marks} onMark={press} sectionType={sectionType} sectionTexts={sectionTexts} ydoc={ydoc} sectionMap={sectionMap} poem={poem} />
       {/* BEUK:findreplace — the find bar, above the page (src/findreplace/FindBar.tsx) */}
       <FindBar editor={editor} ydoc={ydoc} sectionMap={sectionMap} sectionType={sectionType} />
-      {ydoc && sectionMap && showArea && <PoemStrip ydoc={ydoc} section={sectionMap} poem={poem} dir={dir} />}
+      {showArea && (!poem.on || comments.length > 0 || revisions.length > 0) && <RevisionBar ydoc={ydoc} sectionMap={sectionMap} editor={editor} comments={comments} revisions={revisions} />}
+      {ydoc && sectionMap && showArea && <PoemStrip ydoc={ydoc} section={sectionMap} poem={poem} editor={editor} dir={dir} />}
       {ydoc && sectionMap && <SceneBar editor={editor} ydoc={ydoc} sectionId={sectionMap.get('id')} sectionType={sectionType} />}
       <LangBar />
       <WordBar sectionId={sectionMap ? sectionMap.get('id') : undefined} hidden={!showArea} />
       {ydoc && sectionMap && <StarterBar editor={editor} ydoc={ydoc} section={sectionMap} />}
       {ydoc && sectionMap && <GenEditor ydoc={ydoc} section={sectionMap} />}
+      {ydoc && sectionMap && <FrontisNote ydoc={ydoc} fragment={fragment} sectionMap={sectionMap} />}
       {/* BEUK:indentruler — the book's first-line indent, over the page (and the page told what to draw) */}
       <IndentRuler page={host} editor={editor} dir={dir} section={sectionMap} shown={showArea && !poem.on} />
       {/* BEUK:deskspacing / BEUK:deskcomfort — line spacing & typewriter scroll (device-only) */}
-      <div className={'ms-page ms-editing' + (poem.on ? ' ms-poem ms-poem-' + poem.align : '')} id="manuscript" dir={dir} lang={lang} data-section={section} data-desk-spacing={spacing === 'standard' ? undefined : spacing} data-typewriter={typewriter ? 'on' : undefined} data-kerning={kerning === 'off' ? 'off' : undefined} ref={host} style={showArea ? undefined : { display: 'none' }} />
+      <div className={'ms-page ms-editing' + (poem.on ? ' ms-poem ms-poem-' + poem.align + (poem.gap !== 'normal' ? ' ms-poem-gap-' + poem.gap : '') + (poem.bg ? ' ms-poem-bg ms-poem-bg-' + poem.bg : '') : '')} id="manuscript" dir={dir} lang={lang} data-section={section} data-desk-spacing={spacing === 'standard' ? undefined : spacing} data-typewriter={typewriter ? 'on' : undefined} data-kerning={kerning === 'off' ? 'off' : undefined} data-suggest-mode={revUi.mode === 'suggest' && !poem.on ? 'on' : undefined} ref={host} style={showArea ? undefined : { display: 'none' }} />
+      <SelectionToolbar editor={editor} host={host} marks={marks} onMark={press} onTool={(k) => toolbarActionRef.current?.(k)} shown={showArea} tracking={trk} onTracking={spacingOn || trk.any ? space : undefined} poemOn={poem.on} />
       {ydoc && <SectionImages editor={editor} ydoc={ydoc} sectionType={sectionType} />}
     </>
+  );
+}
+
+/** BEUK:frontishidden — above a frontispiece's editor, while its text holds words the frontispiece does not draw (it
+ *  draws only its picture): how many, and that they stay in the book. Re-read 200 ms after the text changes, and when
+ *  the section's own keys do (its type); nothing is written. */
+function FrontisNote({ ydoc, fragment, sectionMap }: { ydoc: Y.Doc; fragment: Y.XmlFragment; sectionMap: Y.Map<unknown> }) {
+  const { t, lang } = useLocale();
+  const [c, setC] = useState<Closure | null>(() => closureIfLoaded());
+  useEffect(() => {
+    if (c) return;
+    let alive = true;
+    void loadClosure().then((cc) => alive && setC(cc));
+    return () => {
+      alive = false;
+    };
+  }, [c]);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!c) return;
+    const read = () => {
+      const type = String(sectionMap.get(escKey('type')) ?? 'chapter');
+      setN(type === 'frontispiece' ? frontisHiddenWords(c, fragmentText(fragment), bookLang(ydoc)) : 0);
+    };
+    read();
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const later = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(read, 200);
+    };
+    // any change to the section's own keys (its type among them) re-reads: cheap, and no keysChanged walk (model-door G4)
+    fragment.observeDeep(later);
+    sectionMap.observe(read);
+    return () => {
+      if (timer) clearTimeout(timer);
+      fragment.unobserveDeep(later);
+      sectionMap.unobserve(read);
+    };
+  }, [c, ydoc, fragment, sectionMap]);
+  if (!n) return null;
+  return (
+    <p className="ms-note" role="note" id="frontisHiddenNote">
+      <Icon name="Info" />
+      <span>{t('frontis.hidden', { n: fmtNum(n, lang), count: n })}</span>
+    </p>
   );
 }
 
@@ -273,4 +403,17 @@ function useShowArea(fragment: Y.XmlFragment, sectionMap: Y.Map<unknown> | null)
   const words = useMemo(() => fragmentText(fragment).trim().length > 0, [fragment, type]);
   if (!c || !c.api.AUTO_TYPES.includes(type)) return true;
   return type === 'copyright' && words;
+}
+
+/** Where Suggest mode writes this section's suggestions (one store per section map: the same object each render). */
+const stores = new WeakMap<Y.Map<unknown>, ReturnType<typeof makeStore>>();
+const makeStore = (ydoc: Y.Doc, sectionMap: Y.Map<unknown>) => ({
+  author: suggestionAuthor(),
+  read: () => readRawRevisions(sectionMap),
+  write: (fn: (list: Record<string, unknown>[]) => Record<string, unknown>[]) => writeRawRevisions(ydoc, sectionMap, fn),
+});
+function suggestStore(ydoc: Y.Doc, sectionMap: Y.Map<unknown>) {
+  let s = stores.get(sectionMap);
+  if (!s) stores.set(sectionMap, (s = makeStore(ydoc, sectionMap)));
+  return s;
 }

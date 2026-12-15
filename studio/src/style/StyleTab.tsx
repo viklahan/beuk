@@ -10,6 +10,8 @@ import { STYLE_KEYS, styleBegin, styleRelease, styleRoot, styleRun, styleSettle,
 import { probeCloud } from '../pictures/stock';
 import { installMineRetry, mineLoad } from './mine';
 import { keepFromCreator, MyThemes } from './MyThemes';
+import { sigLoad } from '../signatures/store';
+import { MySignaturesSection } from '../signatures/MySignaturesSection';
 
 /* Step 5 wave 4a (inventory D1, D2): 1.0's Typography Studio — the centre pane's "Typography Studio" tab (#panelType,
    the mobile Style tab): its markup, ids, classes and keys (client/index.html "Tab: typography"), drawn by 1.0's own
@@ -123,7 +125,7 @@ export function StyleTab({ shown }: Props) {
     // per-user themes: the writer's list (signed in: the account's, with this device's copy; else this device's),
     // read once the studio knows who is signed in, and what waits sent again on online, page hide and every 30 s
     void probeCloud()
-      .then(() => (alive ? mineLoad() : undefined))
+      .then(() => (alive ? Promise.all([mineLoad(), sigLoad()]) : undefined)) // BEUK:signatures — My signatures beside My themes
       .catch(() => undefined);
     const offRetry = installMineRetry();
     return () => {
@@ -438,7 +440,7 @@ export function StyleFrame({ t }: { t: ReturnType<typeof useLocale>['t'] }) {
               <b>{t('type.justified')}</b>
               <span>text-align: justify</span>
             </div>
-            <button className="switch" id="tglJustify" type="button" aria-pressed="true" aria-label="Toggle justification" />
+            <button className="switch" id="tglJustify" type="button" aria-pressed="true" aria-label={t('type.justified')} />
           </div>
         </div>
         <div>
@@ -447,7 +449,7 @@ export function StyleFrame({ t }: { t: ReturnType<typeof useLocale>['t'] }) {
               <b>{t('type.hyphenation')}</b>
               <span>hyphens: auto</span>
             </div>
-            <button className="switch" id="tglHyph" type="button" aria-pressed="true" aria-label="Toggle hyphenation" />
+            <button className="switch" id="tglHyph" type="button" aria-pressed="true" aria-label={t('type.hyphenation')} />
           </div>
         </div>
       </div>
@@ -512,6 +514,8 @@ export function StyleFrame({ t }: { t: ReturnType<typeof useLocale>['t'] }) {
       <p className="studio-sub" style={{ marginTop: 10 }}>
         <span>{t('fonts.rights')}</span> <span>{t('fonts.embedNote')}</span>
       </p>
+      {/* BEUK:signatures — My signatures: the writer's signature fonts, the studio that makes one, the title page's */}
+      <MySignaturesSection t={t} />
       {/* 1.0's two hidden file inputs (they stand at the end of its <body>; here inside the tab, so the tab's session
           wraps their change events) */}
       <input type="file" id="flourishFileInput" accept="image/svg+xml,image/png,.svg,.png" style={{ display: 'none' }} />

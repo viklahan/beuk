@@ -4,6 +4,329 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-14 — Buttons a screen reader names change language with the studio
+
+When you switch the studio's language, a button whose only name is its tooltip now gets its new name read out in the
+new language straight away; before, a screen reader kept reading it in the language you started in. Five more controls
+had a fixed English name and now follow the language: the Zen button, the footnote box, the picture-suggestion
+search, and the Justified text and Hyphenation switches. The two buttons on a picture in a chapter (full-bleed and
+remove) and the Export button have names in every interface language now.
+
+## 2026-12-14 — The Kindle eBook check quotes KDP's pages as they read today
+
+Every rule the Kindle eBook check quotes was read again against Amazon's pages today. Amazon has taken down one of its
+help pages, the one about the navigation document. The check's rule against nested links in fixed-layout books now
+quotes the same rule from Amazon's Kindle Publishing Guidelines instead. The warning about the navigation file's name
+is gone: no Amazon page still says what to name that file, and the check only quotes what Amazon says. The
+navigation line now says what Beuk named the file and that the Amazon pages the check quotes give no rule for it. One quote
+about Amazon's Kindle Create format is now in Amazon's new wording.
+
+## 2026-12-14 — In a writing circle, a comment carries the name of the member who wrote it
+
+Agora, the writing circles, is still switched off. When it is on, every comment is now saved by the circle's server,
+which records who wrote it. Before this, a co-author's copy of the studio could change the book's comments directly, so a
+comment could be added under another member's name, or another member's comment rewritten or deleted. The server
+now refuses those changes. Splitting, merging, duplicating and deleting chapters still carry their comments as
+before. And only the member who wrote a comment can change its words: the owner can still resolve or delete any
+comment, but no longer rewrite one that shows someone else's name. Comments are also bounded now: a chapter holds up
+to 500 comments and a comment up to 100 replies, and a comment that would not fit in the book's saved copy is refused
+with a message saying so. Before, it showed in the circle but was never saved, and after that no change to the book's
+chapter list could be saved either.
+And when a member deletes their Beuk account, their comments and replies stay in the book under their name, shown
+with "deactivated" next to it; a member who was only removed from the circle, or left it, is shown as before.
+Following another writer now stops the moment you scroll, type or click in the text yourself, even while they are
+typing; before, their typing kept pulling your view back.
+Signing out on one device no longer drops your other devices out of the circle; a circle whose members change
+while you connect no longer tells you that you were removed; and a comment that is refused now says why in your
+language.
+When the circle does not accept a change of yours (for instance, one made just as your role became read-only), the
+line under the book now says so and keeps the change on your device. Before, it showed as "waiting" with no end, and a
+later change being saved could make the line read "Saved to the circle" while that one was not.
+A change too large for the circle to save is now kept the same way: a later, smaller change being saved no longer
+makes the line read "Saved to the circle" while the large one is still not in the circle.
+When your sign-in to Beuk runs out, a circle chapter you already had open stops taking your changes at that moment
+and you are asked to sign in again; before, it kept saving them until you closed the page.
+
+## 2026-12-14 — Story Insights no longer shows an old page count as current
+
+The page count in Story Insights comes from the reading desk, which measures the book again after each change. If you
+opened Insights while that measuring was still going on (just after typing, for instance), the card could show the
+count from before your change as if it were current. It now shows no number until the new count is in, then that
+count.
+
+## 2026-12-14 — Typing is written to your book exactly as you typed it
+
+When you type, delete or drag words inside a paragraph, Beuk now writes exactly that change to the book, letter for
+letter, instead of comparing the paragraph before and after and saving the difference. You see nothing new. Where
+it shows: the same paragraph open in two tabs, with a sentence dragged in each at almost the same moment, no longer
+ends up with the two moves woven into one jumbled sentence.
+
+## 2026-12-12 — New: My signatures
+
+You can draw your signature (or upload a photo or scan of it) in the Style tab's new My signatures section, and Beuk
+turns it into a small font of its own: one glyph, your signature. It is kept with your account when you are signed in
+(on this device when you are not), so you make it once and use it in any book. The writing toolbar's new Signature
+button puts it in a chapter, a letter or a dedication, left, centred or right, small, medium or large, with an optional
+caption under it (a printed name, a place and a date, each on its own line). The Style tab can also put it on the
+title page, below your name, above it, or in its place; in its place, your name stays the book's: in its details, in
+the EPUB's and Word's metadata, and as what a screen reader says. The preview, print, the EPUB, the standalone HTML and
+a beta reader's styled share set it in its own font (the share carries the font file). Word and the submission
+manuscript set it as a picture drawn from your signature's outline, with the caption's lines under it. The words of
+your caption are never changed; the block's first line (which signature, where, how big) is never printed, and if a
+book no longer holds the signature, only the caption is set. A font you uploaded yourself is never replaced by a
+signature of the same name: Beuk says so and leaves your font alone. Your signatures are in Download all my data and
+are deleted with your account. The new interface words are English with unsigned drafts in the other 14 languages.
+
+## 2026-12-12 — Changed: the quick tour is now a guided tour, offered at your first sign-in and after your first import
+
+The studio's quick tour is replaced by a guided tour with two walkthroughs. A signed-in writer (with a confirmed email,
+where this server sends mail) is offered a welcome at a quiet moment: start the 7-stop studio tour, on an empty desk
+load the sample story and tour it, or "Not now". After your first manuscript import, a 5-stop tour of shaping an
+imported book is offered once. Each stop opens the tab it talks about and lights up the control it names; Back, Next
+and the arrow keys move through it, and Esc ends it. "Show the quick tour" now opens a picker for either walkthrough.
+Whether you finished or skipped each tour is kept on this device and, when you are signed in, with your account, so it
+is not offered again on another device; it is in "Download all my data" (tour.json) and goes with "Delete my account".
+A device with no account is no longer offered the tour by itself; "Show the quick tour" still opens it. The new
+interface words are English with unsigned drafts in the other 14 languages. The tour's English was rewritten from the
+draft it arrived as, so that it says only what the studio does today: it does not offer Suggest mode (switched off),
+and it names the Covenant, Split, Style's own controls and the "Export a backup" link where they really are.
+
+## 2026-12-12 — Fixed: a drop cap is as tall as you asked
+
+- **"2 / 3 / 4 lines tall" now means that many lines.** The drop cap drew about half its setting: one line at 2, a line and a half at 3, two lines at 4. Now its capital runs from the top of the first line's capitals to the baseline of the line you chose, and exactly that many lines sit beside it, in every theme's fonts. Measured in Chromium and WebKit for all fifteen themes at 2, 3 and 4 lines.
+- **Your own heading font is measured too.** A font you uploaded is sized from its own measurements. A font Beuk can't measure keeps the drop cap it had.
+- **Right to left:** in an Arabic or Hebrew book, a paragraph that opens on a Latin letter now has its drop cap on the right.
+- **Only the drop cap moves.** Every EPUB, print file and web page of every test book differs from before in the drop cap's one style rule and nowhere else. Kindle hasn't been checked yet; a Kindle file is ready to open in Kindle Previewer.
+
+## 2026-12-12 — Added: you can add a frontispiece, and choose it again
+
+A frontispiece, the picture page that faces the title page, could until now only come in with an import, and a
+section changed away from it could not be changed back. It is now in Add a page and in the Section type menu, right
+after the half title. Added, it lands where it stands in a printed book: after the half title, before the title page.
+A book has one, like its title page: adding a second takes you to the one you have. A page you add never lands after
+your contents page, even in a book whose frontispiece stands after its contents (as Beuk's sample book's does). A
+frontispiece shows only its first picture, in the EPUB and in print. So when you change a section that has words into
+a frontispiece, Beuk now asks first, saying how many words it will not show (Cancel is the default), and a
+frontispiece's editor says the same in a quiet line above the page. Your words stay in your book, untouched, and come
+back if you change the section's type back. The new interface words are English with unsigned drafts in the other 14
+languages.
+
+## 2026-12-12 — New: dictate on this device, with an open speech model
+
+On a desktop or tablet, dictation can now listen on your own device instead of through your browser's speech service.
+It uses the open Whisper Base model, which Beuk downloads only when you say so: the first time it is needed, a dialog
+says why and how big the download is (about 105 MB, from Beuk itself, once per browser), and nothing is fetched until
+you press Download. After that your voice is turned into text in your browser and is never sent to Beuk or anyone else.
+It is used when your browser has no speech recognition (Firefox, for instance), when you turn on "Dictate on this
+device" in Project Settings, and for books in Punjabi or Assamese, for which no browser recogniser is known. Odia,
+which neither a browser nor the model takes, still falls back to your interface language and says so. Project
+Settings also removes the saved model. Phones keep the browser's own dictation. The new interface words are English
+with unsigned drafts in the other 14 languages.
+
+## 2026-12-12 — Changed: the spacing controls are one set, called Spacing, with a Reset
+
+The button on the writing toolbar that said "Kerning" now says "Spacing", because its popover sets more than kerning:
+the book's kerning, the chapter headings' spacing, and letter spacing on the words you have selected. The popover has
+a new "Reset to default" button: it puts the book's kerning back to On and the chapter headings back to Standard, and
+nothing else. Your other theme choices, Fine-tune's title size, and the spacing you gave to chosen words stay exactly as
+they are (that spacing has its own Clear). It is one Undo step, and it is greyed out while both are already at their
+defaults. The "A↔V" button on the selection bar, the one that spaces the words you have selected, used to appear on
+every selection; it now follows the same Project Settings box as the toolbar button, whose label says so ("Show the
+spacing controls on the toolbar and the selection bar"). Spacing already in your book is never touched by the box: it
+still shows and exports, and when you select words that carry spacing the button appears even with the box off, so you
+can clear it. The new interface words are English with unsigned drafts in the other 14 languages.
+
+## 2026-12-12 — Fixed: the small "Chapter One" line and Aris's proposals read clearly
+
+Fixed: the small line above a chapter title ("Chapter One"), and the small "Part" and "Book" lines, are set small and
+a little faded, and in some accent colours they were faint on the page: Seaglass, and any pale colour you chose, fell
+under the 4.5 to 1 that small type needs. These three lines now wear a shade of your accent made just dark enough on
+a white page or your page tint (just light enough on the phone preview and in Candlelight), in the preview, the
+EPUB, the standalone HTML and print. Your accent is untouched: titles, the drop cap, rules and ornaments keep
+exactly the colour you chose, and an accent that was already clear is not changed at all. Also: the text Aris
+proposes in the editor was drawn in a faded accent (3.91 to 1 on Paper); it is now the full accent, in italic so it
+still reads as a proposal. No interface words change.
+
+## 2026-12-11 — Fixed: Undo could leave words behind after moved text
+
+Fixed: Undo could leave words behind after you had moved text. Drag a few words to another place in a paragraph,
+join that paragraph to the one before it with Backspace, undo the join, then change something inside the moved
+words; undoing back from there could leave a stray copy of the moved words in the sentence, "Smiled road wasd road
+wasmi grey." where "Smiled road was grey." was written, and that text was saved. Now undoing those steps gives your
+words back as they were, and that is what is saved. The fix is in the shared-editing
+library the studio's editor is built on.
+
+## 2026-12-11 — Fixed: the Workshop asks before it replaces a chapter's epigraph, and can undo it
+
+Fixed: in the Workshop, "Attach to current chapter" on a chapter that already had a different epigraph replaced it
+without a word, and neither attaching nor "Remove chapter epigraph" could be undone. Now replacing one asks first,
+showing the epigraph there and the one coming; Cancel changes nothing. Every attach, replace and remove saves a
+snapshot in History first ("Before changing a chapter’s epigraph") and the message after it offers Undo. Undo puts
+the previous epigraph back only while the chapter still holds what the Workshop wrote; if it has changed since, Undo
+leaves it alone and says so, and the snapshot in History still holds the book as it was. Attaching the epigraph a
+chapter already has changes nothing. The new interface words are English with unsigned drafts in the other 14
+languages.
+
+## 2026-12-11 — Fixed: an illustration brief stays out of the book
+
+Fixed: "Insert brief in chapter" in the Workshop puts an illustration brief (its title, the prompt and the alt text)
+into the chapter as a note, but the book printed it as part of the chapter: in the preview, the print interior, the
+EPUB and Word. A note in a chapter is now yours alone. You still see it on the desk, drawn as a note with a label
+that says it never goes into the book. No book output carries any of it: the preview, print, the EPUB (the studio's
+and the server's), Word, the standalone HTML, the Markdown export, and a beta reader's share. Around it, the
+chapter is set exactly as it is without the note. The note stays in the chapter's text, so your book file, backups
+and History keep it. Other blocks, a letter or a text-message conversation, are set as before.
+
+## 2026-12-11 — Fixed: the Outline and Notebook say where their notes go
+
+Fixed: the Outline, its custom fields, the Notebook and the scene cards said their notes were "never exported". Since
+the Outline export and the Project archive came in, that was no longer true. They now say what is: these notes never
+go into the book (its EPUB, print or Word files) and are never counted as words; they leave Beuk only in the Outline
+export, the Project archive and backups. The Notebook names only the Project archive and backups, because the Outline
+export does not carry Notebook notes. Nothing about what is exported changed, only the words that describe it. The
+course lessons and the features page that repeated the old line say the same now.
+
+## 2026-12-11 — Fixed: comments and suggestions now travel with the shelf copy
+
+Fixed: the copy of a book saved to your shelf left out the Revision Studio's comments, their replies and the
+suggestions on each chapter. Opening that copy on another device showed none of them, and on the same device, taking
+the shelf's newer copy replaced the book with chapters that had lost them. The shelf copy now carries every chapter's
+comments, replies and suggestions exactly as the book holds them, and opening it brings them back. A book with none
+saves exactly as before.
+
+## 2026-12-11 — Suggest mode rebuilt (still switched off)
+
+Suggest mode, held back on 2026-12-10, is rebuilt. It is still switched off: nothing a writer sees changes
+until V turns it on. Here is what it does when it is on.
+
+A suggestion is now the edit itself: the words with their bold, italics and other marks, a new paragraph from
+Enter, two paragraphs joined by Backspace. Accept makes exactly the change typing it would have made, and the
+editor's Undo takes the Accept back, suggestion and all. Accept all is one step to undo. Reject has an Undo; Reject
+all asks first, then offers Undo too. Accept only ever changes the words a suggestion was made on: if those words
+were rewritten, by the writer (typing, Find & Replace, Rename) or in another tab, the suggestion is shown with its
+words, to copy or reject, and cannot be accepted, even if the same words are typed again or pasted elsewhere
+later. It is never moved onto the same words somewhere else in the chapter. A suggestion's place travels with the
+text: the tab that makes a change writes where the suggestion went in the same update as the change, so no other
+tab or device shows or accepts it on other words, even identical ones (a sentence dragged past a similar one, Enter,
+joining paragraphs, Undo and Redo, in this tab or another, a Reject and its Undo in between included). Joining a paragraph to the one before (Backspace at its
+start) keeps its suggestions on their words, and so does undoing the join. A tool that rewrites other words of that
+one paragraph (the Find bar's Replace, the toolbar) keeps its suggestions on their words too; a tool change that
+reaches more than one paragraph (a footnote added above it, for one), or dragging the suggested words to another
+place, shows them with their words, to copy or reject. If a word is made bold or italic after a suggestion was made
+on it, accepting the suggestion keeps that, as typing over the word would. A backup, History, the shelf, or
+splitting, joining or duplicating a chapter takes each suggestion with its words and places it again once, where
+those words stand exactly once with the same text around them; words that repeat (a refrain, a repeated line of
+a poem) are shown with their words, to copy or reject, and cannot be accepted. Making a copy never changes the
+suggestions in the book you have open. A suggestion is drawn and accepted only where its own words stand, or is
+listed with its words, unplaced. What remains, for the engineers in
+docs/ENGINEERING.md: two tabs making overlapping structural edits to one paragraph at the same moment can leave a
+suggestion unplaced (last writer wins); a copy of the book made by something without this code (a server write, an
+older build) can leave suggestions unplaced; the toolbar's and the Find bar's edits detach a suggestion unless the
+studio is certain where its words went; a tab left open on an older build can still move a suggestion onto identical
+words; undoing a split or merge cannot put back a suggestion whose words and context stand twice; a copy taken
+at the wrong instant holds a suggestion detached; Find & Replace across the book and Rename can leave a suggestion
+on identical letters they kept; a suggestion that only adds words has no words to check, so it can stand one
+identical letter off; and a sentence dragged in one tab before a suggestion just made in another tab has reached
+it can put that suggestion on identical words.
+
+While Suggest is on, the chapter's words change only by Accept, with one exception: an input method's interim
+letters (Japanese, Chinese, Korean and others) reach other tabs while they are being composed, and are taken back
+when the composition ends. Only the writer's own letters are taken back; what another tab typed meanwhile stays.
+Replace all in the chapter makes one suggestion
+per match. Find and Replace across the book, the dash replacer, Auto-format, the Workshop's inserts, take-backs
+and renames, and removing a picture in use say why they wait, and change nothing. Splitting, joining or
+duplicating a chapter takes its suggestions with their words, to the same place; one that spans the split stays on
+the first part, shown but never applied in half, and one whose paragraph the operation changed (a heading lifted
+into the title) or whose words repeat is shown but not applied. Typing a suggestion does not redraw the preview, and a click on suggested words
+leaves the cursor in the page. The words read in their own direction in a right-to-left book.
+
+Restoring one chapter from History brings back its suggestions too, as it now does its comments.
+
+Reject all's question is a new interface string, in all 15 languages; the 14 translations wait for V's sign-off
+(section 64).
+
+## 2026-12-11 — Fixed: a chapter restored from History keeps its comments
+
+Fixed: restoring one chapter from History brought back its words but not the comments it had in that snapshot;
+they were dropped. The chapter now returns with its comments as they stood then. Restoring the whole book, and
+backups, already kept them.
+
+## 2026-12-10 — Letter spacing on chosen words
+
+Select words and set how closely their letters sit: Tight, Snug, Open, Wide or Display. The Spacing button is on
+the small bar that comes up over a selection; its menu shows each step at its own spacing, and Clear takes the
+spacing away. The same steps are in the Kerning popover, when Project Settings shows it on the toolbar.
+
+The words are the writer's own and never change; only their spacing does. They are spaced in the preview, print,
+the EPUB (the studio's and the server's), the standalone HTML, Word and a beta reader's share. In Word the step is
+measured on the 12 pt body, so spaced words in a heading get less than their step (noted, not changed). Word counts,
+Insights, the narrator's script (its text and its Word file) and the Markdown export give the words alone. A book
+with no spaced words builds exactly as before; a span written inside a log block is the characters typed there.
+
+Spacing is set line by line. Enter or Shift-Enter inside spaced words closes them before the break and opens them
+again after it, and spacing set over a line break spaces each line's words. A brace typed inside spaced words is
+set outside the spacing. Spacing is refused, with a message saying why, on words that hold a brace or text kept as
+typed. Find and Replace finds words inside spaced words and keeps their spacing. Spacing is a change of form, so
+Suggest mode refuses it, as it refuses any other.
+
+A backslash typed right before spaced words, or before a struck, raised or lowered word, stays a backslash, and
+the spacing or the mark stays too. In the stored text two backslashes before the form are one the writer typed;
+one more makes the form the writer's characters. The editor, every surface and every import read it the same way.
+A count of the live books (2026-12-11) found no backslash before either form, so no stored book changes meaning.
+An import never makes spacing: characters in a file that spell its form ("{trk:") stay the words they are.
+
+The Kerning popover also sets the spacing of the chapter headings: Tight, Standard, Open or Wide, the steps the book
+already draws and the Style tab offers. A live specimen of the heading shows the choice. Every new control has its
+tooltip and can be reached from the keyboard. The new interface strings are in all 15 languages; the 14
+translations wait for V's sign-off (section 54).
+
+## 2026-12-10 — Comments and a side-by-side view on the desk
+
+Gemini's Editorial Revision Studio, taken in by V (2026-12-10), the first of two parts. Two new buttons on the
+writer's toolbar. Comment pins a note to the selected words, with a kind (general, prose, plot, continuity, fact),
+replies, and Resolve; Delete puts the note away with an Undo, as a chapter's delete does. The split view opens a
+second pane beside the page: the chapter's comments, another chapter to read from, the Covenant and the Outline;
+the line between the two moves with the mouse or the arrow keys. Selecting words brings up a small bar with Bold,
+Italic, Link, Redact, Quote and Comment; Alt+F10 reaches it from the keyboard and Escape puts it away. Shortcuts:
+Ctrl/Cmd+Alt+M for a comment, Ctrl/Cmd+\ for the split view. They are the desk's own: typing in the comment box or
+any other field leaves them alone, and none fires while AltGr is held, so AltGr's characters still type. Comments
+move with their words when a chapter is split, join when two are merged, and come back with Undo. Two tabs on one
+device adding, answering or resolving comments on one chapter at once all keep their changes. Two devices do not
+merge: as for any change to the book, when both save at once the shelf asks which copy to keep, and the other is
+kept as a snapshot in History (or, with Keep mine, replaced). Typing does not redraw a chapter's comment highlights
+from scratch at each key. A Beuk tab still open from before this change does not see the new comments, and its saves
+carry them in a form this version reads back; but it can bring back a comment deleted here, so reload open tabs after
+updating.
+
+The notes are the writer's own. They sit beside the chapter, never in it, so the EPUB, the print PDF, Word,
+Markdown, the standalone HTML and the preview build exactly as they would without them, and a beta reader's share,
+its look and an ARC copy never show them (tested byte for byte). A backup keeps them both ways. Writing a comment
+does not redraw the preview. Every new control has its tooltip, and the numbers use the interface's own digits.
+The new interface strings are in all 15 languages; the 14 translations wait for V's sign-off (section 53).
+
+Suggest mode (tracked changes) is not in this part. It is held back until it is reworked, and comes in its own
+change.
+
+## 2026-12-10 — Import keeps superscript, subscript and strikethrough
+
+The last of three steps (V, 2026-12-09: "keep what arrives"). A manuscript imported from Word, OpenDocument, RTF, a
+web page, an EPUB or Markdown now comes in with its "10³", "H₂O" and struck words as the file set them, ready in the
+editor, the preview, print and every export. Combined with bold, italics or a link, each is kept with them: a
+bold, struck, raised "4" stays all three. In Markdown that means `~~struck~~`, `<s>`, `<del>`, `<strike>`, `<sup>`,
+`<sub>` and a span styled as superscript.
+
+The import report no longer lists struck-through passages, or superscript and subscript passages, as left out:
+they are no longer left out. One kind is still listed: an RTF file's text shifted up or down off the line without
+being set as superscript or subscript; its words come in on the line, as before. A chapter title that holds any of
+the three comes in plain, as a title's bold already did. A raised number that is a footnote's mark is still the
+note, not a superscript.
+
+Words in a file that only look like one of these tags stay words: "<s>" written in the text of any file, in a
+plain-text file or a PDF, inside a Markdown code span or code block, or a lone "<sup>" in Markdown with nothing to
+close it. They are kept with a backslash before them (`\<s>`), so the book shows them exactly as typed. (Since the
+first step, such words in a .txt file or a PDF showed as the formatting they name.) Underline, small capitals and a
+typewriter font are still listed as before: a Beuk book has no mark for them.
+
 ## 2026-12-10 — Scene cards, snippets, plot-thread details, desk comfort, the outline and project archive, kerning on the toolbar
 
 Six pieces of studio work V asked for, written with Gemini and brought in whole (V, 2026-12-09: "all the changes are

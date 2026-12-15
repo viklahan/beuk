@@ -184,5 +184,8 @@ export function insertGhost(editor: Editor, text: string): InsertFacts | null {
   const end = at + text.length;
   const next = before.slice(0, at) + text + before.slice(cut);
   if (!applyTextEdit(editor, { text: next, start: end, end }, { meta: [ghostKey, { set: null } satisfies Meta] })) return null;
+  // in Suggest mode that transaction is recorded as a suggestion and refused, its meta with it: the proposal goes here
+  // (BEUK:suggest, review m5: else it stayed, and a second Insert recorded it twice)
+  if (!editor.isDestroyed && ghostKey.getState(editor.state)) editor.view.dispatch(editor.state.tr.setMeta(ghostKey, { set: null } satisfies Meta));
   return { bytesBefore: utf8(before), bytesAfter: utf8(editorText(editor).text), inserted: text };
 }

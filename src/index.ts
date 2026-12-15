@@ -15,6 +15,7 @@ import type { JobRunner } from './jobs/runner.js';
 import type { BackupScheduler } from './housekeeping/offsite.js';
 import type { OpsService } from './ops/service.js';
 import type { TrialReminders } from './trial-mail.js';
+import { attachAgoraWebSocket, type AgoraHub } from './agora/index.js';
 
 const config = loadConfig();
 if (!config.databaseUrl) {
@@ -132,12 +133,33 @@ const server = applyUpstreamKeepAlive(
   }),
 );
 
+// Agora Part 1 (src/agora/WIRING.md section 4): the multiplexed /agora WebSocket server (src/agora/wsServer.ts).
+// app.locals.agoraHub exists only while AGORA_ENABLED is on (src/app.ts), so with it off no upgrade listener and no
+// plan-refresh timer is attached at all. wsServer answers 404 to an upgrade on any other path and 503 when the
+// session or database read behind the upgrade check fails.
+const agoraHub = app.locals.agoraHub as AgoraHub | undefined;
+const agoraTimers: ReturnType<typeof setInterval>[] = [];
+if (config.agora.enabled && agoraHub) {
+  const agoraWs = attachAgoraWebSocket(server, agoraHub);
+  server.once('close', () => agoraWs.close());
+  // A trial that ends has no event of its own: re-check the connected writers' plans every minute so an expiry turns
+  // their open connections read-only (the billing webhook does it at once, src/routes/billing.ts).
+  const agoraPlanTimer = setInterval(() => {
+    agoraHub.refreshConnectedPlanStates().catch((err) => console.error('[agora] plan refresh failed', err));
+  }, 60_000);
+  agoraPlanTimer.unref();
+  agoraTimers.push(agoraPlanTimer);
+}
+
 const shutdown = createShutdown({
   server,
   graceMs: config.shutdownGraceMs,
   runner: jobsRunner,
-  closeDb: () => db.end(),
-  timers: [purgeTimer, backupTimer, trialTimer],
+  closeDb: async () => {
+    await agoraHub?.shutdown();
+    await db.end();
+  },
+  timers: [purgeTimer, backupTimer, trialTimer, ...agoraTimers],
 });
 process.on('SIGTERM', () => void shutdown('SIGTERM'));
 process.on('SIGINT', () => void shutdown('SIGINT'));

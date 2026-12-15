@@ -7,6 +7,8 @@ import {
 } from '@book/editor/index.js';
 import { applyRemoteUpdate } from '../editor/rescueCore';
 import { MigrationBlockedError, aloneOnGeneration, migrateStoredBook, readStoredDoc, settleAndOpen, withMigrateLock, type BlockedOutcome } from './migrate';
+import { isAgoraBookId } from '../agora/state';
+import { sealBook } from '../revision/seal';
 
 /* The books on this device, as Y.Docs (step 4 part C; model v3, Agora Part 0B).
 
@@ -752,7 +754,8 @@ export class OpenBook {
    *  clock; a test may pass a later one. Returns how many went. */
   async collect(now: number = Date.now()): Promise<number> {
     this.blobTimer = null;
-    if (this.stale || this.closed) return 0;
+    // Agora Part 1: no client-side picture deletion in Agora books (server 30-day sweep owns cleanup).
+    if (this.stale || this.closed || isAgoraBookId(this.id)) return 0;
     const n = collectBlobs(this.ydoc, now);
     if (n) await storeState(this.persistence, true).catch(() => undefined);
     return n;
@@ -790,7 +793,8 @@ export class OpenBook {
     settleWrites();
     const gaps = arrivalGaps(this.ydoc);
     if (gaps) throw new BookNotArrivedError(gaps);
-    return exportBook(this.ydoc);
+    // BEUK:suggest: the copy is sealed, never this book (revision/seal.ts; re-check 9)
+    return sealBook(this.ydoc, exportBook(this.ydoc));
   }
 
   /** The bodies of this generation (listed databases, and bodies attached here) whose key no section has had while
@@ -905,6 +909,32 @@ export function watchBook(spine: Y.Doc, fn: (docKey: string, tr: Y.Transaction) 
   };
 }
 
+/** Binary-update twin of watchBook: be told of every Yjs 'update' on the spine (`docKey` '') or any body attached to
+ *  it (now and later), carrying the raw update bytes, origin, doc and transaction. Used by the Agora wire transport so
+ *  no caller outside the store attaches its own `doc.on('update', …)`. Returns the unsubscribe. */
+export function watchBookUpdates(
+  spine: Y.Doc,
+  fn: (docKey: string, update: Uint8Array, origin: unknown, doc: Y.Doc, tr: Y.Transaction) => void,
+): () => void {
+  const offs: (() => void)[] = [];
+  const seen = new Set<Y.Doc>();
+  const watch = (key: string, doc: Y.Doc): void => {
+    if (seen.has(doc)) return;
+    seen.add(doc);
+    const on = (update: Uint8Array, origin: unknown, d: Y.Doc, tr: Y.Transaction): void => {
+      fn(key, update, origin, d, tr);
+    };
+    doc.on('update', on);
+    offs.push(() => doc.off('update', on));
+  };
+  watch('', spine);
+  for (const [k, d] of bodyEntries(spine)) watch(k, d);
+  offs.push(onBodyAttached(spine, watch));
+  return () => {
+    for (const off of offs.splice(0)) off();
+  };
+}
+
 /** Has the text of section `key` arrived on this tab? True for a section whose text is no body doc (it has none to
  *  wait for); else only when its body is attached and known (its creator's marker, bodies.ts R21). Until then the
  *  chapter is read-only for every writer on this tab: a write into a body that has not arrived would merge with the
@@ -950,7 +980,7 @@ export function exportOf(spine: Y.Doc): Rec {
   settleWrites();
   const gaps = arrivalGaps(spine);
   if (gaps) throw new BookNotArrivedError(gaps);
-  return exportBook(spine) as Rec;
+  return sealBook(spine, exportBook(spine) as Rec); // BEUK:suggest: the copy sealed (as OpenBook.export)
 }
 
 /** Delete the body databases of this generation whose key no section has had while this book was open (and take such

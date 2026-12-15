@@ -106,6 +106,9 @@ export type DocxDocumentInput = {
   tocHeadingOf: (s: DocxSection) => string;
   inBook: (s: DocxSection) => boolean;
   noteMarkShown: (n: unknown) => string;
+  /** BEUK:signatures — the title page's signature: the run holding its picture and where it goes (below the author's
+   *  name, above it, or in its place), or null. Absent or null: the title page is as it was. */
+  titleSignature?: (() => { runs: string; placement: string } | null) | null;
 };
 
 /** What the styles read: the theme's two faces, the paragraph look to write (the book's own, or the one a caller
@@ -114,11 +117,15 @@ export type DocxDocumentInput = {
 export type DocxStylesInput = { bodyFont?: string; headFont?: string; look: DocxLook; titleRunProps: string; esc: DocxEsc };
 
 /** The document's hyperlinks, in the order the text carried them (docxLinks), and esc. */
-export type DocxRelsInput = { links: readonly string[]; esc: DocxEsc };
+/** media (BEUK:signatures): the pictures' file names under word/media/, each related as rIdSig1, rIdSig2, … in order. */
+export type DocxRelsInput = { links: readonly string[]; media?: readonly string[]; esc: DocxEsc };
 
 /** The package's file set: the book's title and author (state.meta), its four written parts and esc. */
-export type DocxFilesInput = { meta: { title?: string; author?: string }; document: string; numbering: string; styles: string; rels: string; esc: DocxEsc };
-export type DocxFile = { path: string; content: string };
+export type DocxFilesInput = { meta: { title?: string; author?: string }; document: string; numbering: string; styles: string; rels: string;
+  /** BEUK:signatures — the pictures (a signature's outline, PNG), base64; none, and the package is as it was. */
+  media?: readonly { name: string; data: string }[]; esc: DocxEsc };
+/** base64 (BEUK:signatures): content is a picture's bytes in base64 (the zip writes them decoded). */
+export type DocxFile = { path: string; content: string; base64?: boolean };
 
 /** word/numbering.xml: the three list definitions every document has, a definition for each further kind of mark
  *  the document's lists hold (in the order met), and one numbering instance per list (docxNums). Was
@@ -172,7 +179,16 @@ export function composeDocxTitlePage(d: DocxDocument, input: DocxDocumentInput):
   d.firstSection = false;
   parts.push(docxPara(m.title || "Untitled Book", "Title", { align: "center" }));
   if (m.subtitle) parts.push(docxPara(m.subtitle, "Subtitle", { align: "center" }));
-  if (m.author) parts.push(docxPara(m.author, "Normal", Object.assign({ align: "center" }, ap)));
+  /* BEUK:signatures — the title page's signature, a picture of its outline: below the author's name, above it, or in
+     its place ("replace-author"; the name stays in the document's properties and the picture's alt text). With none,
+     or none that could be drawn, the author's line is as it was. */
+  const sig = input.titleSignature ? input.titleSignature() : null;
+  const author = m.author ? docxPara(m.author, "Normal", Object.assign({ align: "center" }, ap)) : "";
+  const sigP = sig ? docxPara("", "Normal", Object.assign({ align: "center", rawRuns: sig.runs }, ap)) : "";
+  if (!sig) { if (author) parts.push(author); }
+  else if (sig.placement === "replace-author") parts.push(sigP);
+  else if (sig.placement === "above-author") { parts.push(sigP); if (author) parts.push(author); }
+  else { if (author) parts.push(author); parts.push(sigP); }
   if (m.publisher) parts.push(docxPara(m.publisher, "Normal", Object.assign({ align: "center" }, ap)));
 }
 /** BEUK:toclinks (V, 2026-12-08: the Contents page links to its sections in Word too). The sections Word's Contents page
@@ -374,15 +390,16 @@ export function composeDocxDocumentRelsXml(input: DocxRelsInput): string {
   const links = input.links, esc = input.esc;
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>' +
     links.map((u, i) => '<Relationship Id="rIdLink' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="' + esc(u) + '" TargetMode="External"/>').join("") +
+    (input.media || []).map((n, i) => '<Relationship Id="rIdSig' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/' + esc(n) + '"/>').join("") +
     "</Relationships>";
 }
 /** The Word package's file set, in the order it is zipped. Was buildDocxFiles' body; buildDocxFiles(look, made)
  *  stays the page's entry point and writes the four parts in the order it always has (the document first: it fills
  *  the numbering and the links), then hands them here. */
 export function composeDocxFiles(input: DocxFilesInput): DocxFile[] {
-  const m = input.meta, esc = input.esc;
+  const m = input.meta, esc = input.esc, media = input.media || [];
   return [
-    { path: "[Content_Types].xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>' },
+    { path: "[Content_Types].xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' + (media.length ? '<Default Extension="png" ContentType="image/png"/>' : "") + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>' },
     { path: "_rels/.rels", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>' },
     { path: "word/document.xml", content: input.document },
     { path: "word/numbering.xml", content: input.numbering },
@@ -390,5 +407,5 @@ export function composeDocxFiles(input: DocxFilesInput): DocxFile[] {
     { path: "word/_rels/document.xml.rels", content: input.rels },
     { path: "docProps/core.xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + esc(m.title || "") + "</dc:title>" + (m.author ? "<dc:creator>" + esc(m.author) + "</dc:creator>" : "") + "<cp:lastModifiedBy>Beuk</cp:lastModifiedBy></cp:coreProperties>" },
     { path: "docProps/app.xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Beuk</Application></Properties>' }
-  ];
+  ].concat(media.map((x) => ({ path: "word/media/" + x.name, content: x.data, base64: true }))); /* BEUK:signatures */
 }
