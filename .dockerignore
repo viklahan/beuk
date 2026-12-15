@@ -15,3 +15,5 @@ client/next
 client/_*
 # The blog desk's drafts are unpublished writing: never in the image (V, 2026-12-07)
 content/blog/en/_draft-*
+# and the desk's drop drafts, likewise (V, 2026-12-15)
+content/drops/en/_draft-*

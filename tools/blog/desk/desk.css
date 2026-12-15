@@ -245,3 +245,33 @@ body.desk-preview{height:100vh;display:flex;flex-direction:column;overflow:hidde
   #published .posts form{grid-column:2;grid-row:auto}
   .desk-here{display:none}
 }
+
+/* Bodega drops (V, 2026-12-15): the switch between what the desk writes, the New screen's picker, and a drop's form */
+.desk-type{display:inline-flex;margin:0 0 18px}
+.desk-form select,.desk-form textarea{font:15px var(--ui);letter-spacing:0;text-transform:none;padding:10px 13px;border:1px solid var(--line-2);border-radius:9px;background:#fffef9;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+.desk-form textarea{font:16px/1.55 var(--book);resize:vertical;min-height:6em}
+.desk-form select:focus,.desk-form textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.desk-picker{margin-top:16px}
+.desk-picker select{font-size:17px;font-weight:600}
+/* the picker swaps the form under it, with no script; with no :has, both forms show */
+.desk-new:has(#desk-type option[value="blog"]:checked) .for-drop,
+.desk-new:has(#desk-type option[value="drop"]:checked) .for-blog{display:none}
+.desk-new section > p:first-child{margin-top:22px}
+.drop-edit{max-width:760px}
+.drop-form fieldset{display:grid;gap:18px;margin:0;padding:18px 22px 22px;border:1px solid var(--line);border-radius:14px;background:var(--panel-2);box-shadow:var(--lift)}
+.drop-form legend{padding:0 8px;font:600 19px var(--book);color:var(--ink)}
+.drop-form label.check{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;color:var(--ink-2)}
+.drop-form .field-lab{margin:0 0 -10px;font-weight:700;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.drop-form .field-lab .hint{font-weight:400;font-size:12.5px;letter-spacing:0;text-transform:none}
+.drop-steps{display:grid;gap:8px}
+.drop-form input[type=file]{padding:8px 10px;background:var(--panel-3)}
+.drop-form code{font:13px var(--mono)}
+/* a prompt has no download, closing day or small print */
+.drop-form:has(.drop-kind option[value="prompt"]:checked) .for-giveaway{display:none}
+.drop-checks{margin:18px 0 0;padding:4px 20px 14px;border:1px solid var(--line-2);border-radius:12px}
+.drop-checks h2{margin:14px 0 8px;font-size:17px}
+.drop-checks h2::after{display:none}
+.drop-checks.ok{border-color:#b6d1ba;background:var(--good-soft)}
+.drop-checks.bad{border-color:#e3b3aa;background:var(--bad-soft)}
+.drop-checks.bad li{color:var(--bad);line-height:1.5}
+.drop-edit > .desk-actions{margin:10px 0 0}

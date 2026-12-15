@@ -16,14 +16,14 @@ const MARK = readFileSync(new URL('../../../client/assets/brand/beuk-mark-small.
   .replace('<svg ', '<svg class="desk-mark" width="18" height="23" aria-hidden="true" focusable="false" ');
 /** The desk's name, as the site's lockup: the mark, "beuk", and what this is. Compact on the editor's and the
  *  preview's bars, where the mark alone leads back to the articles. */
-const brand = (compact = false) => compact
+export const brand = (compact = false) => compact
   ? `<a class="desk-brand compact" href="/" aria-label="Blog desk: all articles" title="All articles">${MARK}</a>`
   : `<a class="desk-brand" href="/" aria-label="Blog desk: all articles">${MARK}<span class="desk-word">beuk<span class="desk-sub">Blog desk</span></span></a>`;
 /** The strip over the desk's own screens (not the editor's or the preview's, which have their bars). */
 const topbar = () => `<div class="desk-topbar"><div class="desk-topbar-in">${brand()}<span class="desk-here" title="The desk answers on 127.0.0.1 only">On this machine only</span></div></div>
 `;
 
-function page(title: string, body: string, bodyClass = 'desk', head = '', chrome = bodyClass === 'desk'): string {
+export function page(title: string, body: string, bodyClass = 'desk', head = '', chrome = bodyClass === 'desk'): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -41,7 +41,7 @@ ${chrome ? topbar() : ''}${body}
 `;
 }
 
-const tokenField = (token: string) => `<input type="hidden" name="token" value="${esc(token)}" />`;
+export const tokenField = (token: string) => `<input type="hidden" name="token" value="${esc(token)}" />`;
 const meta = (p: BlogPost, planned = false) =>
   `${esc(p.category)} · ${planned ? 'planned for ' : ''}${esc(longDate(p.date))} · ${p.readMinutes} min read`;
 const saved = (ms: number) => new Date(ms).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
@@ -49,11 +49,17 @@ const saved = (ms: number) => new Date(ms).toLocaleString('en-GB', { day: 'numer
 const thumb = (src: string | null, cls: string) => src
   ? `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" decoding="async" />`
   : `<span class="${cls} none" aria-hidden="true">${MARK}</span>`;
-const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+export const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 function copyForm(token: string, slug: string, words: string, replace = false): string {
   return `<form method="post" action="/import">${tokenField(token)}<input type="hidden" name="slug" value="${esc(slug)}" />${replace ? '<input type="hidden" name="replace" value="yes" />' : ''}<button class="btn ${replace ? 'quiet' : 'small'}" type="submit">${words}</button></form>`;
 }
+
+/** What the desk writes (V, 2026-12-15: drops are posted from the desk too): the switch over its two home screens. */
+export type DeskType = 'blog' | 'drop';
+export const typeSwitch = (here: DeskType) => `<nav class="desk-views desk-type" aria-label="What the desk writes">${
+  ([['blog', '/', 'Blog posts'], ['drop', '/drops', 'Bodega drops']] as const)
+    .map(([t, href, words]) => `<a href="${href}"${t === here ? ' aria-current="page"' : ''}>${words}</a>`).join('')}</nav>`;
 
 export function articlesScreen(posts: BlogPost[], drafts: DraftCard[], token: string): string {
   const live = new Set(posts.map((p) => p.slug));
@@ -74,7 +80,7 @@ ${draftMeta(d)}
   const rows = posts.map((p) => `<li class="post" data-slug="${esc(p.slug)}">${thumb(`/blog/${p.slug}/thumb-640.jpg`, 'post-pic')}<a class="title" href="/preview/post/${esc(p.slug)}">${esc(p.title)}</a>
 <span class="meta">${meta(p)}</span>${copyForm(token, p.slug, 'Copy to a draft')}</li>`).join('\n');
   return page('Blog desk', `<header class="desk-top">
-<div><h1>Blog desk</h1><p class="lead">Write, preview and publish the articles of beuk.studio/blog. It runs on this machine only.</p>
+<div>${typeSwitch('blog')}<h1>Blog desk</h1><p class="lead">Write, preview and publish the articles of beuk.studio/blog. It runs on this machine only.</p>
 <p class="desk-stats"><span>${plural(drafts.length, 'draft')}</span><span>${plural(posts.length, 'published article')}</span>${posts[0] ? `<span>Newest ${esc(longDate(posts[0].date))}</span>` : ''}</p></div>
 <div class="desk-actions"><a class="btn" href="/new">New article</a><a class="btn" href="/import">Import existing</a></div>
 </header>
@@ -177,7 +183,7 @@ export function replaceScreen(p: BlogPost, savedAt: number | null, token: string
 export type View = 'desktop' | 'phone';
 export const VIEW_WIDTH: Record<View, number> = { desktop: 1280, phone: 390 };
 
-export function previewScreen(o: { title: string; src: string; draft: boolean; view: View; folder?: string; token: string }): string {
+export function previewScreen(o: { title: string; src: string; draft: boolean; view: View; folder?: string; token: string; address?: string; pdf?: boolean; back?: [string, string]; unpublished?: string }): string {
   const tab = (v: View, words: string) => `<a href="?view=${v}"${o.view === v ? ' aria-current="page"' : ''}>${words}</a>`;
   // the PDF (slice 3): printed by Chromium from the page in the frame, with the desk's print options
   const pdf = `<details class="desk-pdf"><summary class="btn small">PDF</summary>
@@ -191,14 +197,15 @@ export function previewScreen(o: { title: string; src: string; draft: boolean; v
 <p class="hint">For checking only: the PDF opens in a new tab, and the desk keeps no copy.</p>
 </form>
 </details>`;
-  const address = `beuk.studio/blog/${o.src.split('/').pop() ?? ''}`;
+  const address = o.address ?? `beuk.studio/blog/${o.src.split('/').pop() ?? ''}`;
+  const [backHref, backWords] = o.back ?? ['/', 'All articles'];
   return page(`${o.title} · Preview · Blog desk`, `<header class="desk-bar">
-${brand(true)}<a class="back" href="/">All articles</a>
+${brand(true)}<a class="back" href="${esc(backHref)}">${esc(backWords)}</a>
 <span class="desk-title">${esc(o.title)}</span>
 <nav class="desk-views" aria-label="Width">${tab('desktop', 'Desktop')}${tab('phone', 'Phone')}</nav>
-${pdf}
+${o.pdf === false ? '' : pdf}
 </header>
-${o.draft ? `<p class="desk-unpublished"><span class="desk-chip">Draft</span> Not published yet. This is the draft in ${esc(o.folder ?? '')}; the blog does not show it.</p>\n` : ''}<div class="desk-frame ${o.view}">
+${o.draft ? `<p class="desk-unpublished"><span class="desk-chip">Draft</span> ${esc(o.unpublished ?? `Not published yet. This is the draft in ${o.folder ?? ''}; the blog does not show it.`)}</p>\n` : ''}<div class="desk-frame ${o.view}">
 <div class="desk-device">${o.view === 'desktop' ? `<div class="desk-chrome" aria-hidden="true"><span class="desk-dots"></span><span class="desk-url">${esc(address)}</span></div>` : ''}
 <iframe src="${esc(o.src)}" width="${VIEW_WIDTH[o.view]}" title="The article as readers will see it"></iframe>
 </div>
@@ -220,20 +227,40 @@ export function messageScreen(title: string, words: string): string {
 </main>`);
 }
 
-/** A new article (spec 4): its address and the day it is planned for. The desk makes its draft of empty blocks. */
-export function newScreen(token: string, o: { slug?: string; date: string; problem?: string }): string {
-  return page('New article · Blog desk', `<main class="desk-main narrow">
-<p class="back"><a href="/">All articles</a></p>
-<h1>New article</h1>
-<p>The desk makes a draft in the blog's shape: an opening paragraph, a pull quote, three sections, a closing section with a list, and the sources. Every block starts empty.</p>
+/** Something new (spec 4; drops V, 2026-12-15): first, what it is. The picker swaps the form under it: a blog post
+ *  takes its address and published date, and the desk makes a draft of empty blocks; a Bodega drop takes its kind
+ *  and the day it appears, and the desk makes a drop draft with the next number. The page runs no script: the swap is
+ *  CSS (:has), and each form carries its own type, so the picker itself is never sent. */
+export function newScreen(token: string, o: { type?: DeskType; slug?: string; date: string; problem?: string; dropDate?: string; kind?: string }): string {
+  const type = o.type ?? 'blog';
+  const kind = o.kind === 'giveaway' ? 'giveaway' : 'prompt';
+  return page('New · Blog desk', `<main class="desk-main narrow desk-new">
+<p class="back"><a href="${type === 'drop' ? '/drops' : '/'}">${type === 'drop' ? 'All drops' : 'All articles'}</a></p>
+<h1>New</h1>
+<form class="desk-form desk-picker" action="/new" method="get"><label>What are you making?
+<select name="type" id="desk-type"><option value="blog"${type === 'blog' ? ' selected' : ''}>Blog post</option><option value="drop"${type === 'drop' ? ' selected' : ''}>Bodega drop</option></select></label>
+<noscript><button class="btn quiet small" type="submit">Show its form</button></noscript></form>
 ${o.problem ? `<p class="problem" role="alert">${esc(o.problem)}</p>` : ''}
-<form class="desk-form" method="post" action="/new">${tokenField(token)}
+<section class="for-blog">
+<p>The desk makes a draft in the blog's shape: an opening paragraph, a pull quote, three sections, a closing section with a list, and the sources. Every block starts empty.</p>
+<form class="desk-form" method="post" action="/new">${tokenField(token)}<input type="hidden" name="type" value="blog" />
 <label>Address <span class="hint">beuk.studio/blog/…, in lower-case words joined by hyphens</span>
 <input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" value="${esc(o.slug ?? '')}" autocomplete="off" /></label>
 <label>Published date <span class="hint">the date the blog shows; it can be changed in the editor</span>
 <input name="date" type="date" required value="${esc(o.date)}" /></label>
 <div class="desk-actions"><button class="btn" type="submit">Make the draft</button><a class="btn quiet" href="/">Cancel</a></div>
 </form>
+</section>
+<section class="for-drop">
+<p>The desk makes a drop draft with the next number, in the Bodega's shape: the drop, up to three steps to take part, and a craft note. The next screen sets everything else.</p>
+<form class="desk-form" method="post" action="/new">${tokenField(token)}<input type="hidden" name="type" value="drop" />
+<label>Kind <span class="hint">a prompt opens the studio; a giveaway is a file to download</span>
+<select name="kind"><option value="prompt"${kind === 'prompt' ? ' selected' : ''}>Prompt</option><option value="giveaway"${kind === 'giveaway' ? ' selected' : ''}>Giveaway</option></select></label>
+<label>Appears on <span class="hint">the day it shows at beuk.studio/bodega (UTC); until then it stays hidden, even once merged and deployed</span>
+<input name="date" type="date" required value="${esc(o.dropDate ?? o.date)}" /></label>
+<div class="desk-actions"><button class="btn" type="submit">Make the drop draft</button><a class="btn quiet" href="/drops">Cancel</a></div>
+</form>
+</section>
 </main>`);
 }
 
