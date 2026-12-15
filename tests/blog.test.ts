@@ -778,8 +778,9 @@ test('blog: every correction in tools/blog/corrections.json is for a post that i
   assert.deepEqual(slugs.filter((s) => !blog.bySlug.has(s)), []);
   // 12 until 2026-12-06; 20 since the "My advice" labels came out of every article that had them; 19 since
   // passive-income was rewritten in the repo; 23 since the pull quotes (V, 2026-12-07) gave four articles their
-  // first corrections (20-beautifully-designed, free-vs-paid, pre-launch, what-beta-readers).
-  assert.equal(slugs.length, 23);
+  // first corrections (20-beautifully-designed, free-vs-paid, pre-launch, what-beta-readers); 24 since
+  // traditional-vs-indie's dead SFWA source went to its archived copy (2026-12-15).
+  assert.equal(slugs.length, 24);
   // An article rewritten in the repo (V, 2026-12-06) is one the importer leaves alone: it is a post here, it has
   // no live corrections, and its old ones stay on record under "_absorbed".
   const rewritten = Object.keys(corrections._rewritten ?? {});

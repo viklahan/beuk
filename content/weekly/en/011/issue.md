@@ -15,7 +15,7 @@ formerly: 3
 ---
 ## Sources — fetched in full, all published 13 – 17 July 2026
 
-- [SFWA — Our Heads Are Better Than AI: Working Together on Challenges in Industry, by Kate Ristau (July 16)](https://sfwa.org/2026/07/16/press-release-july-16-2026/)
+- [SFWA — Our Heads Are Better Than AI: Working Together on Challenges in Industry, by Kate Ristau (July 16; archived copy, the page has left sfwa.org)](https://web.archive.org/web/20260728140146/https://sfwa.org/2026/07/16/press-release-july-16-2026/)
 - [Neil Clarke — AI and Short Fiction #1: Some recommendations for readers (July 14)](https://www.goodreads.com/author_blog_posts/26764410-ai-and-short-fiction-1-some-recommendations-for-readers)
 - [Neil Clarke — AI and Short Fiction #2: Some recommendations for editors (July 16)](https://www.goodreads.com/author_blog_posts/26770004-ai-and-short-fiction-2-some-recommendations-for-editors)
 - [ALLi — News Podcast: KDP Raises Its Top Royalty Ceiling; Bookshop.org Launches UK Audiobooks, by Dan Holloway (July 17)](https://selfpublishingadvice.org/podcast-kdp-raises-its-top-royalty-ceiling/)

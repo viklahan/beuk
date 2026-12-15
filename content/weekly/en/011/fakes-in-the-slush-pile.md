@@ -4,7 +4,7 @@ section: The AI Desk
 byline: The Beuk Desk
 deck: SFWA says AI-driven scammers are using one magazine credit to get into the next, and Clarkesworld’s editor tells readers and editors to handle suspicion quietly
 ---
-AI-driven scammers are getting into one publication and then using that credit to get into others, SFWA President Kate Ristau wrote in an [open letter to writers posted on July 16](https://sfwa.org/2026/07/16/press-release-july-16-2026/). SFWA’s own magazine, Planetside, was hit by scammers who had already got past other major publications. Planetside flagged the work and took it down, and the letter says it is changing how it verifies authors and overhauling editorial training.
+AI-driven scammers are getting into one publication and then using that credit to get into others, SFWA President Kate Ristau wrote in an [open letter to writers posted on July 16](https://web.archive.org/web/20260728140146/https://sfwa.org/2026/07/16/press-release-july-16-2026/). SFWA’s own magazine, Planetside, was hit by scammers who had already got past other major publications. Planetside flagged the work and took it down, and the letter says it is changing how it verifies authors and overhauling editorial training.
 
 The letter says some teams use AI detection tools, with humans making the final decision, to lighten the load on frontline volunteers. It rejects blocking submissions by geographical region, and its reading list includes posts from Cast of Wonders and Apex Books & Zine rescinding publication of stories earlier this month. Its line on tools: “AI cannot save us from AI.”
 
