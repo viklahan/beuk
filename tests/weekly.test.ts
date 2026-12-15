@@ -63,16 +63,19 @@ const SHELF: Record<number, { week: string; lead: string; shorts: string[]; lead
   24: { week: '2026-11-09', lead: 'what-harpercollins-told-indies', shorts: ['year-of-the-niche', 'norways-price-fence', 'audiobooks-at-35000-feet'] },
   25: { week: '2026-11-16', lead: 'royalty-math', shorts: ['sixty-four-million', 'three-more-flags', 'two-paris-houses', 'epub-34-at-the-door'] },
   26: { week: '2026-11-23', lead: 'vellum-blinks-twice', shorts: ['settlement-checks-in-the-mail', 'ten-percent-of-the-random-house', 'a-receipt-not-a-license'], leader: 'the-scandals-will-end' },
+  27: { week: '2026-11-30', lead: 'thirty-one-days-to-sign', shorts: ['epub-34-still-in-pencil', 'ears-ahead-of-screens', 'a-number-for-every-author', 'warsaw-argues-over-the-number-on-the-cover'], tips: 4 },
+  28: { week: '2026-12-07', lead: 'the-middleman-weighs-a-sale', shorts: ['kindle-india-moves-to-amazon-com', 'not-the-whole-team', 'medals-without-judges', 'new-jersey-votes-on-the-library-licence'], tips: 4 },
+  29: { week: '2026-12-14', lead: 'all-you-can-hear', shorts: ['an-epub-built-to-last', 'booktube-gets-a-shelf', 'the-next-round', 'thirty-times-the-cover-price'], tips: 4 },
 };
 const TIP_WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 
 test('weekly content: the School issue is Edition 23, parses clean, its lead is named, every front and fold story has a summary, every picture is on disk', () => {
   const w = loadWeeklyContent('en');
   assert.deepEqual(checkWeeklyContent(w), []);
-  assert.equal(w.issues.length, 26);
-  assert.deepEqual(w.issues.map((i) => i.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]);
+  assert.equal(w.issues.length, 29);
+  assert.deepEqual(w.issues.map((i) => i.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]);
   assert.deepEqual(w.issues.map((i) => i.week), [...w.issues.map((i) => i.week)].sort(), 'the numbers follow the dates');
-  assert.equal(w.latest!.number, 26);
+  assert.equal(w.latest!.number, 29);
   const one = w.issueByNumber.get(23)!;
   assert.deepEqual(one.formerly, [15, 7, 1, 3], 'it says which numbers it was published under before');
   assert.deepEqual(w.issueByNumber.get(21)!.formerly, [13, 5, 1], 'a renumbered news issue names its old numbers, newest first');
@@ -84,6 +87,8 @@ test('weekly content: the School issue is Edition 23, parses clean, its lead is 
   assert.equal(editionLabel(w.issueByNumber.get(9)!), 'July 2026 · Week 1 · Edition 9');
   assert.equal(editionLabel(w.issueByNumber.get(17)!), 'September 2026 · Week 1 · Edition 17');
   assert.equal(editionLabel(w.issueByNumber.get(26)!), 'November 2026 · Week 4 · Edition 26');
+  assert.equal(editionLabel(w.issueByNumber.get(27)!), 'November 2026 · Week 5 · Edition 27');
+  assert.equal(editionLabel(w.issueByNumber.get(29)!), 'December 2026 · Week 2 · Edition 29');
   assert.equal(one.weather, null, 'no weather reading was taken for it, so none is shown');
   assert.equal(one.lead.slug, 'school-opens');
   assert.equal(one.front.length, 3);
@@ -197,7 +202,7 @@ test('weekly pages: front page, a story, a picture; briefs have no page; unknown
   const db = await createTestDb();
   const s = await startTestServer(db);
   try {
-    // /school/weekly is the stand (V, 2026-11-21); the latest issue, Edition 26 today, is at its own number.
+    // /school/weekly is the stand (V, 2026-11-21); every issue, Edition 26 among them, is at its own number.
     const front = await getPage(s.base, '/school/weekly/26');
     assert.equal(front.status, 200);
     assert.match(front.html, /<h1>Beuk Weekly<\/h1>/);
@@ -470,5 +475,5 @@ test('Housekeeping self-check: Beuk Weekly content parses clean', async () => {
   const { testConfig } = await import('./helpers.js');
   const ctx = buildCheckContext(await createTestDb(), testConfig());
   const detail = await SELF_CHECK_CASES.find((c) => c.id === 'weekly.content.parses-clean')!.run!(ctx);
-  assert.match(detail, /26 issue\(s\); latest Edition 26, 2026-11-23: Vellum Blinks Twice/);
+  assert.match(detail, /29 issue\(s\); latest Edition 29, 2026-12-14: All You Can Hear/);
 });
