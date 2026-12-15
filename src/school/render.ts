@@ -31,6 +31,8 @@ export interface SchoolCtx {
   content: SchoolContent;
   /** The page's language (pickLang); English when absent. */
   lang?: string;
+  /** The newest Beuk Drop that has appeared, for the home page's box; no box when absent. */
+  newestDrop?: { number: number; title: string; deck: string };
 }
 
 /** The content's language (content/school/en, the media under en/): not the interface's. */
@@ -97,8 +99,8 @@ export interface SchoolPageOpts {
   path: string;
   body: string;
   data?: string;
-  /** Which School tab is current: the courses, Beuk Weekly or Bowmarket. */
-  tab?: 'courses' | 'weekly' | 'bowmarket';
+  /** Which School tab is current: the courses, Beuk Weekly, Bowmarket or Beuk Drops. */
+  tab?: 'courses' | 'weekly' | 'bowmarket' | 'drops';
   /** Extra stylesheets after school.css (the Weekly's fonts and paper). */
   css?: string[];
   /** Extra scripts after school.js (deferred, same origin). */
@@ -109,7 +111,7 @@ export interface SchoolPageOpts {
 }
 
 /** The School's page shell: the public site's top bar and footer, School
- *  current, and the School's own Courses · Beuk Weekly · Bowmarket tabs. */
+ *  current, and the School's own Courses · Beuk Weekly · Bowmarket · Drops tabs. */
 export function schoolPage(config: Config, opts: SchoolPageOpts): string {
   const tab = opts.tab ?? 'courses';
   const lang = opts.lang ?? 'en';
@@ -166,6 +168,7 @@ export function schoolPage(config: Config, opts: SchoolPageOpts): string {
         <a href="/school"${tab === 'courses' ? ' aria-current="page"' : ''}>${link('school.tab.courses')}</a>
         <a href="/school/weekly"${tab === 'weekly' ? ' aria-current="page"' : ''}>${link('school.tab.weekly')}</a>
         <a href="/school/bowmarket"${tab === 'bowmarket' ? ' aria-current="page"' : ''}>${link('school.tab.bowmarket')}</a>
+        <a href="/school/drops"${tab === 'drops' ? ' aria-current="page"' : ''}>${link('school.tab.drops')}</a>
       </div>
     </nav>
 
@@ -253,7 +256,14 @@ export function renderSchoolHome(ctx: SchoolCtx): string {
           <h1>${escText(t(lang, 'school.home.heading'))}</h1>
           <p class="lede">${escText(t(lang, 'school.home.lede'))}</p>
         </header>
-
+${ctx.newestDrop ? `
+        <aside class="drop-box" aria-labelledby="drop-box-h">
+          <p class="kicker">${escText(t(lang, 'school.drop.kicker', { n: ctx.newestDrop.number }))}</p>
+          <h2 id="drop-box-h"><a href="/school/drops/${ctx.newestDrop.number}">${esc(ctx.newestDrop.title)}</a></h2>
+          <p>${esc(ctx.newestDrop.deck)}</p>
+          <p><a class="drop-box-all" href="/school/drops">${escText(t(lang, 'school.drop.all'))}</a></p>
+        </aside>
+` : ''}
         <section class="stages" aria-labelledby="stage-q">
           <p class="kicker" id="stage-q">${escText(t(lang, 'school.stages.question'))}</p>
           <div class="chips" role="group" aria-label="${escAttr(t(lang, 'school.stages.aria'))}">${chips}</div>

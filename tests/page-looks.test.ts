@@ -16,6 +16,7 @@ import { changeConfirmEmail, changeNoticeEmail, signupConfirmEmail } from '../sr
 import { arcApprovedEmail, arcAuthorWaitingEmail, arcCodeEmail, arcDeclinedEmail, arcPendingEmail, arcReadyEmail } from '../src/arc/emails.js';
 import { getBlogContent } from '../src/blog/content.js';
 import { getBowmarketContent } from '../src/bowmarket/content.js';
+import { getDropsContent, released } from '../src/drops/content.js';
 import type { Config } from '../src/config.js';
 import type { Db } from '../src/db.js';
 import { inviteHtml } from '../src/email/invite.js';
@@ -205,6 +206,7 @@ before(async () => {
   fill.issue = String(issue.number);
   fill.story = [...issue.storyBySlug.values()].find((s) => s.hasPage)!.slug;
   fill.bow = [...getBowmarketContent().itemBySlug.keys()][0];
+  fill.drop = String(released(getDropsContent())[0].number);
   fill.post = getBlogContent().posts[0].slug;
 });
 

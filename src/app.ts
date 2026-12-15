@@ -50,6 +50,7 @@ import { schoolRoutes } from './routes/school.js';
 import { weeklyRoutes } from './routes/weekly.js';
 import { blogRoutes } from './routes/blog.js';
 import { bowmarketRoutes } from './routes/bowmarket.js';
+import { dropsRoutes } from './routes/drops.js';
 import { oauthApiRoutes, oauthAuthorizeRoutes, oauthMetadataRoutes } from './routes/oauth.js';
 import { clientErrorRoutes, type ClientErrorOptions } from './ops/client-errors.js';
 import { OpsService } from './ops/service.js';
@@ -401,6 +402,8 @@ export function buildApp({
   app.use(blogRoutes(config));
   // Bowmarket too: /school/bowmarket is never a course slug.
   app.use(bowmarketRoutes(config));
+  // Beuk Drops too: /school/drops is never a course slug.
+  app.use(dropsRoutes(config));
   app.use(school.pages);
   app.use(warmthRoutes(config, db));
   // Aris's one public page (404 unless ARIS_ENABLED); caddy proxies /aris* here.

@@ -4,6 +4,7 @@ import { getHelpContent } from '../help/content.js';
 import { getSchoolContent } from '../school/content.js';
 import { getWeeklyContent } from '../weekly/content.js';
 import { getBowmarketContent } from '../bowmarket/content.js';
+import { getDropsContent, released } from '../drops/content.js';
 import { getBlogContent } from '../blog/content.js';
 
 /** The comparison pages (client/site/compare/<slug>.html, served by Caddy at /compare/<slug>). */
@@ -79,6 +80,8 @@ export function siteRoutes(config: Config): Router {
       ...getWeeklyContent().issues.flatMap((i) => [`/school/weekly/${i.number}`, ...[...i.storyBySlug.values()].filter((s) => s.hasPage).map((s) => `/school/weekly/${i.number}/${s.slug}`)]),
       '/school/bowmarket',
       ...getBowmarketContent().items.map((i) => `/school/bowmarket/${i.slug}`),
+      '/school/drops',
+      ...released(getDropsContent()).map((d) => `/school/drops/${d.number}`),
       '/blog',
       ...getBlogContent().posts.map((p) => `/blog/${p.slug}`),
       '/compare',
