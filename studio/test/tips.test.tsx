@@ -187,4 +187,90 @@ describe('the studio installs the one tooltip', () => {
     expect(window.beukTips).toBeUndefined();
     T = installTips({ t, hasKey }); // for afterEach
   });
+
+  it('switching interface language (en -> de -> fr -> ar) updates open data-tip tooltips, absorbed title attributes, and auto-synthesized aria-labels immediately', async () => {
+    T.uninstall();
+    const { fireEvent, act, waitFor } = await import('@testing-library/react');
+    const dePack = (await import('../src/generated/packs/de.json')).default as Record<string, string>;
+    const frPack = (await import('../src/generated/packs/fr.json')).default as Record<string, string>;
+    const arPack = (await import('../src/generated/packs/ar.json')).default as Record<string, string>;
+
+    const { useLocale } = await import('../src/i18n/LocaleProvider');
+    const { TipsHost } = await import('../src/shell/TipsHost');
+
+    function Probe() {
+      const { lang, setLang, t: tr } = useLocale();
+      return (
+        <div>
+          <TipsHost />
+          <button id="btnDataTip" type="button" data-tip="tips.theme" aria-label={tr('tips.theme')}>
+            <svg width="16" height="16" aria-hidden="true" />
+          </button>
+          <button id="btnTitleTip" type="button" title={tr('img.removeFromSectionTitle')}>
+            <svg width="16" height="16" aria-hidden="true" />
+          </button>
+          <button id="btnSwitchDe" type="button" onClick={() => void setLang('de', { persist: false })}>de</button>
+          <button id="btnSwitchFr" type="button" onClick={() => void setLang('fr', { persist: false })}>fr</button>
+          <button id="btnSwitchAr" type="button" onClick={() => void setLang('ar', { persist: false })}>ar</button>
+          <span id="curLang">{lang}</span>
+        </div>
+      );
+    }
+
+    render(
+      <LocaleProvider initial="en">
+        <Probe />
+      </LocaleProvider>,
+    );
+
+    const dataBtn = document.getElementById('btnDataTip')!;
+    const titleBtn = document.getElementById('btnTitleTip')!;
+    place(dataBtn, 200, 200);
+    place(titleBtn, 260, 200);
+    sizeTip();
+
+    expect(window.beukTips!.textFor(dataBtn)).toBe((en as Record<string, string>)['tips.theme']);
+    expect(titleBtn.hasAttribute('title')).toBe(false);
+    expect(window.beukTips!.textFor(titleBtn)).toBe((en as Record<string, string>)['img.removeFromSectionTitle']);
+    expect(titleBtn.getAttribute('aria-label')).toBe((en as Record<string, string>)['img.removeFromSectionTitle']);
+
+    // Show the absorbed-title tooltip while in English, then switch to German (de)
+    window.beukTips!.show(titleBtn, 'focus');
+    expect(document.getElementById('beukTip')!.textContent).toBe((en as Record<string, string>)['img.removeFromSectionTitle']);
+
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnSwitchDe')!);
+    });
+    await waitFor(() => expect(document.getElementById('curLang')!.textContent).toBe('de'));
+    expect(document.getElementById('curLang')!.textContent).toBe('de');
+    expect(document.documentElement.getAttribute('lang')).toBe('de');
+    expect(titleBtn.hasAttribute('title')).toBe(false);
+    expect(document.getElementById('beukTip')!.textContent).toBe(dePack['img.removeFromSectionTitle']);
+    expect(titleBtn.getAttribute('aria-label')).toBe(dePack['img.removeFromSectionTitle']);
+    expect(window.beukTips!.textFor(dataBtn)).toBe(dePack['tips.theme']);
+
+    // Switch to French (fr) with the data-tip tooltip open
+    window.beukTips!.show(dataBtn, 'focus');
+    expect(document.getElementById('beukTip')!.textContent).toBe(dePack['tips.theme']);
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnSwitchFr')!);
+    });
+    await waitFor(() => expect(document.getElementById('curLang')!.textContent).toBe('fr'));
+    expect(document.getElementById('beukTip')!.textContent).toBe(frPack['tips.theme']);
+    expect(window.beukTips!.textFor(titleBtn)).toBe(frPack['img.removeFromSectionTitle']);
+    expect(titleBtn.getAttribute('aria-label')).toBe(frPack['img.removeFromSectionTitle']);
+
+    // Switch to Arabic (ar): RTL dir + localized tooltip
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnSwitchAr')!);
+    });
+    await waitFor(() => expect(document.getElementById('curLang')!.textContent).toBe('ar'));
+    expect(document.documentElement.getAttribute('dir')).toBe('rtl');
+    expect(document.getElementById('beukTip')!.textContent).toBe(arPack['tips.theme']);
+    expect(window.beukTips!.textFor(titleBtn)).toBe(arPack['img.removeFromSectionTitle']);
+    expect(titleBtn.getAttribute('aria-label')).toBe(arPack['img.removeFromSectionTitle']);
+
+    cleanup();
+    T = installTips({ t, hasKey }); // for afterEach
+  });
 });

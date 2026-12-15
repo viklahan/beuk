@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-14 — Buttons a screen reader names change language with the studio
+
+When you switch the studio's language, a button whose only name is its tooltip now gets its new name read out in the
+new language straight away; before, a screen reader kept reading it in the language you started in. Five more controls
+had a fixed English name and now follow the language: the Zen button, the footnote box, the picture-suggestion
+search, and the Justified text and Hyphenation switches. The two buttons on a picture in a chapter (full-bleed and
+remove) and the Export button have names in every interface language now.
+
 ## 2026-12-14 — The Kindle eBook check quotes KDP's pages as they read today
 
 Every rule the Kindle eBook check quotes was read again against Amazon's pages today. Amazon has taken down one of its
