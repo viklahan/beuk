@@ -36,6 +36,8 @@ line under the book now says so and keeps the change on your device. Before, it 
 later change being saved could make the line read "Saved to the circle" while that one was not.
 A change too large for the circle to save is now kept the same way: a later, smaller change being saved no longer
 makes the line read "Saved to the circle" while the large one is still not in the circle.
+When your sign-in to Beuk runs out, a circle chapter you already had open stops taking your changes at that moment
+and you are asked to sign in again; before, it kept saving them until you closed the page.
 
 ## 2026-12-14 — Story Insights no longer shows an old page count as current
 
