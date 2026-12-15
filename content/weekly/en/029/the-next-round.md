@@ -8,4 +8,4 @@ order: 3
 
 The new Payment Summary Portal, run by the settlement administrator, lists the works in each claimant’s upcoming payment. The Guild says it has “no access to the claims database.” [Kindlepreneur’s Kevin J. Duncan](https://kindlepreneur.com/news/anthropic-settlement-december-payment-deadline/) puts the settlement at $1.5 billion for more than 482,000 books, about $3,000 a book. (Full disclosure: Claude, an Anthropic model, sets the type at this desk.)
 
-:: If you filed a claim, check the portal this week against the works you claimed. Questions go to the administrator, not the Guild.
+:: If you filed a claim, check the portal this week against the works you claimed. Questions about your claim go to the administrator; the Guild says it cannot see claims.

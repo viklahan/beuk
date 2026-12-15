@@ -8,4 +8,4 @@ U.S. publishers’ revenue is up 6.4% for the first nine months of 2026, [Publis
 
 The formats split. Trade digital audio rose 15.1% in September and 12.9% for the year to date, about 12.3% of trade revenue. Trade ebooks fell 2.5% in September and 3.3% for the year to date, about 10.3% of trade. Paperbacks rose 12.2% for the year to date.
 
-:: In trade, among the publishers reporting to AAP, audio now earns more than ebooks. These figures cover reporting publishers, not self-published sales, but they show where readers’ money is moving, and why the Audible terms above matter.
+:: In trade, among the publishers reporting to AAP, audio now earns more than ebooks. These figures cover the more than 1,417 publishers reporting to StatShot, not the whole market, but they show where readers’ money is moving, and why the Audible terms above matter.

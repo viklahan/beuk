@@ -8,6 +8,6 @@ Have audiobooks on Spotify through a distributor? Ask whether your titles are in
 
 Sell your books and post on YouTube? Check whether you are eligible for YouTube Shopping, so viewers can reach your book from the video.
 
-Building an ebook? Embed every font and leave out remote content and scripts; that is the file EPUB/A describes, and every archive can keep it.
+Building an ebook? Leave out externally hosted fonts and content and embedded scripts; that is what EPUB/A asks for, and CLOCKSS says it makes a file easier to preserve.
 
 Filed an Anthropic settlement claim? Check the administrator’s Payment Summary Portal this week against the works you claimed.

@@ -8,4 +8,4 @@ New Jersey’s library ebook bill, S1674, cleared the Senate Education Committee
 
 Against it were the publisher-backed American Center for Reading and Expression, whose Dan Novack said, “We cannot sell rights that we do not possess”; the AAP; and OverDrive founder Steve Potash, who said the average cost to a New Jersey library of an ebook loan last year was “96 cents.” Hoboken library director Jennie Pu said her library paid $60 a copy for 24-month licences of one bestseller, adding: “more funding alone won’t fix this.”
 
-:: Indie ebooks reach libraries through the same licensing systems. Supporters argue that libraries freed from re-licensing the same bestsellers would spend more on midlist, debut, local and backlist authors. Single source: Words & Money.
+:: Librarians say the high prices for the most in-demand books are “unfairly draining funds away from indie publishers and authors.” Supporters argue that libraries freed from “re-licensing the same books over and over” would “expand readership for midlist, debut, local, and backlist authors.” Single source: Words & Money.
