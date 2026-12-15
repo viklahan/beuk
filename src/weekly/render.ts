@@ -249,8 +249,16 @@ export function renderIssue(config: Config, weekly: WeeklyContent, issue: Issue)
 
 const COUNT_WORDS = [
   'No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen',
-  'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty', 'Twenty-one', 'Twenty-two', 'Twenty-three', 'Twenty-four', 'Twenty-five', 'Twenty-six',
+  'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen',
 ];
+const TENS_WORDS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+/** A count in words, "Twenty-six", up to ninety-nine; beyond that, digits. */
+function countWord(n: number): string {
+  if (n < 20) return COUNT_WORDS[n] ?? String(n);
+  if (n > 99) return String(n);
+  const ones = n % 10;
+  return `${TENS_WORDS[Math.floor(n / 10)]}${ones ? `-${COUNT_WORDS[ones].toLowerCase()}` : ''}`;
+}
 /** How many other headlines the newest issue's tile names. */
 export const TILE_INSIDE = 4;
 
@@ -294,7 +302,7 @@ export function renderStand(config: Config, weekly: WeeklyContent): string {
   const newest = weekly.latest!;
   const back = [...weekly.issues].reverse().filter((i) => i.number !== newest.number);
   const n = weekly.issues.length;
-  const count = `${COUNT_WORDS[n] ?? n} ${n === 1 ? 'issue' : 'issues'}`;
+  const count = `${countWord(n)} ${n === 1 ? 'issue' : 'issues'}`;
   const body = `        <div class="paper">
         <header class="mast">
           <div></div>

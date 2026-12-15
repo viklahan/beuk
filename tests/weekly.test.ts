@@ -252,7 +252,7 @@ test('weekly pages: front page, a story, a picture; briefs have no page; unknown
 
     assert.equal((await getPage(s.base, '/school/weekly/23/brief-your-words')).status, 404, 'a brief has no page of its own');
     assert.equal((await getPage(s.base, '/school/weekly/25/takeaway')).status, 404, 'a takeaway has no page of its own');
-    assert.equal((await getPage(s.base, '/school/weekly/27')).status, 404);
+    assert.equal((await getPage(s.base, '/school/weekly/30')).status, 404);
     assert.equal((await getPage(s.base, '/school/weekly/1/nope')).status, 404);
 
     // The School issue was No. 1, then No. 3, then Edition 7, then Edition 15: its stories' old addresses lead to the new ones.
@@ -428,7 +428,7 @@ test('the stand: /school/weekly shows every issue as a tile, the newest first an
     assert.equal(page.html.split('<h1>').length - 1, 1);
     assert.match(page.html, /<h1>Beuk Weekly<\/h1>/);
     assert.match(page.html, /<a href="\/school\/weekly" aria-current="page">Beuk Weekly<\/a>/, 'the Beuk Weekly tab is current');
-    assert.match(page.html, /<span>Twenty-six issues on the stand<\/span>/);
+    assert.match(page.html, /<span>Twenty-nine issues on the stand<\/span>/);
     assert.ok(!page.html.includes('class="banner"') && !page.html.includes('issue-bar'), 'it is the stand, not an issue');
 
     const stand = between(page.html, '<ol class="stand"', '</ol>');
