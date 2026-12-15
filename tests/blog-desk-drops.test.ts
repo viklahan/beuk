@@ -75,8 +75,8 @@ test('blog desk drops: the type picker, a new drop, its form, its files and its 
     assert.match(list, /The Lost-Property Office/);
     assert.match(list, /href="\/new\?type=drop"/);
     const newPage = await (await fetch(`${desk.base}/new?type=drop`)).text();
-    assert.match(newPage, /<select name="type" id="desk-type"/);
-    assert.match(newPage, /<option value="drop" selected/);
+    assert.match(newPage, /<input type="radio" name="type" value="blog" id="type-blog" \/>/);
+    assert.match(newPage, /<input type="radio" name="type" value="drop" id="type-drop" checked \/>/);
     assert.match(newPage, /class="for-blog"/);
     assert.match(newPage, /class="for-drop"/);
     const token = tokenOf(newPage);
@@ -96,6 +96,10 @@ test('blog desk drops: the type picker, a new drop, its form, its files and its 
     // the form shows what the draft still needs
     const empty = await (await fetch(`${desk.base}/drops/edit/2`)).text();
     assert.match(empty, /class="drop-checks bad"/);
+    // the checks and a live look at the drop sit beside the form; the kind is a pair of tiles
+    assert.match(empty, /<aside class="drop-side"[^>]*>\s*<div class="drop-checks bad"|<aside class="drop-side"[\s\S]*class="drop-checks bad"[\s\S]*<iframe src="\/drops\/draft\/2"/);
+    assert.match(empty, /<input type="radio" name="kind" value="giveaway" id="kind-giveaway" checked \/>/);
+    assert.match(empty, /class="drop-pic none"/);
 
     // a save from another origin is refused
     const offsite = await fetch(`${desk.base}/drops/edit/2`, { method: 'POST', headers: { origin: 'http://evil.example' }, body: dropForm(token, GIVEAWAY) });
@@ -111,6 +115,8 @@ test('blog desk drops: the type picker, a new drop, its form, its files and its 
     const savedPage = await withPic.text();
     assert.match(savedPage, /Saved /);
     assert.match(savedPage, /class="drop-checks ok"/);
+    assert.match(savedPage, /<img src="\/drops\/draft\/2\/files\/desk\.png" alt="A checklist on a desk\." \/>/, 'the picture shows on the form');
+    assert.equal((await fetch(`${desk.base}/drops/draft/2/files/desk.png`)).status, 200);
     const f = readFields(readFileSync(path.join(drops, '_draft-002', 'drop.md'), 'utf8'));
     assert.equal(f.file, 'revision-checklist.pdf', 'the file name made safe');
     assert.deepEqual(f.steps, ['Download the list.', 'Print it, or keep it beside the chapter.']);

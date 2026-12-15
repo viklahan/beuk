@@ -237,8 +237,10 @@ export function newScreen(token: string, o: { type?: DeskType; slug?: string; da
   return page('New · Blog desk', `<main class="desk-main narrow desk-new">
 <p class="back"><a href="${type === 'drop' ? '/drops' : '/'}">${type === 'drop' ? 'All drops' : 'All articles'}</a></p>
 <h1>New</h1>
-<form class="desk-form desk-picker" action="/new" method="get"><label>What are you making?
-<select name="type" id="desk-type"><option value="blog"${type === 'blog' ? ' selected' : ''}>Blog post</option><option value="drop"${type === 'drop' ? ' selected' : ''}>Bodega drop</option></select></label>
+<form class="desk-form desk-picker" action="/new" method="get"><fieldset class="tiles"><legend>What are you making?</legend>
+<label class="tile"><input type="radio" name="type" value="blog" id="type-blog"${type === 'blog' ? ' checked' : ''} /><span class="tile-name">Blog post</span><span class="tile-say">An article for beuk.studio/blog, written in the editor</span></label>
+<label class="tile"><input type="radio" name="type" value="drop" id="type-drop"${type === 'drop' ? ' checked' : ''} /><span class="tile-name">Bodega drop</span><span class="tile-say">A prompt or a giveaway for beuk.studio/bodega</span></label>
+</fieldset>
 <noscript><button class="btn quiet small" type="submit">Show its form</button></noscript></form>
 ${o.problem ? `<p class="problem" role="alert">${esc(o.problem)}</p>` : ''}
 <section class="for-blog">
@@ -254,8 +256,10 @@ ${o.problem ? `<p class="problem" role="alert">${esc(o.problem)}</p>` : ''}
 <section class="for-drop">
 <p>The desk makes a drop draft with the next number, in the Bodega's shape: the drop, up to three steps to take part, and a craft note. The next screen sets everything else.</p>
 <form class="desk-form" method="post" action="/new">${tokenField(token)}<input type="hidden" name="type" value="drop" />
-<label>Kind <span class="hint">a prompt opens the studio; a giveaway is a file to download</span>
-<select name="kind"><option value="prompt"${kind === 'prompt' ? ' selected' : ''}>Prompt</option><option value="giveaway"${kind === 'giveaway' ? ' selected' : ''}>Giveaway</option></select></label>
+<fieldset class="tiles"><legend>Kind</legend>
+<label class="tile"><input type="radio" name="kind" value="prompt"${kind === 'prompt' ? ' checked' : ''} /><span class="tile-name">Prompt</span><span class="tile-say">Something to write from; its button opens the studio</span></label>
+<label class="tile"><input type="radio" name="kind" value="giveaway"${kind === 'giveaway' ? ' checked' : ''} /><span class="tile-name">Giveaway</span><span class="tile-say">Something to keep; its button downloads a file</span></label>
+</fieldset>
 <label>Appears on <span class="hint">the day it shows at beuk.studio/bodega (UTC); until then it stays hidden, even once merged and deployed</span>
 <input name="date" type="date" required value="${esc(o.dropDate ?? o.date)}" /></label>
 <div class="desk-actions"><button class="btn" type="submit">Make the drop draft</button><a class="btn quiet" href="/drops">Cancel</a></div>

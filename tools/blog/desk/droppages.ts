@@ -50,15 +50,22 @@ export function dropEditScreen(o: { number: number; f: DropFields; problems: str
   const checks = o.problems.length
     ? `<section class="drop-checks bad"><h2>Before it can be published</h2><ul>\n${o.problems.map((p) => `<li>${esc(p)}</li>`).join('\n')}\n</ul></section>`
     : '<section class="drop-checks ok"><h2>The Bodega’s checks pass</h2><p>Preview it, then publish it as a pull request.</p></section>';
+  const side = `<aside class="drop-side" aria-label="Checks and preview">
+${checks}
+<section class="drop-peek"><h2>As it will look <span class="hint">as last saved</span></h2>
+<iframe src="/drops/draft/${o.number}" title="Drop No. ${o.number}, as the Bodega will show it" loading="lazy"></iframe>
+<p class="desk-actions"><a class="btn small" href="/drops/preview/${o.number}">Full preview</a><a class="btn small" href="/drops/publish/${o.number}">Publish…</a></p></section>
+</aside>`;
   return page(`Drop No. ${o.number} · Blog desk`, `<main class="desk-main drop-edit">
 <p class="back"><a href="/drops">All drops</a></p>
 <h1>Drop No. ${o.number}${f.title ? `: ${esc(f.title)}` : ''}</h1>
-<p class="desk-actions"><a class="btn small" href="/drops/preview/${o.number}">Preview</a><a class="btn small" href="/drops/publish/${o.number}">Publish…</a></p>
-${o.refused ? `<p class="problem" role="alert">Nothing was saved: ${esc(o.refused)}</p>\n` : o.said ? `<p class="pub-status ok">${esc(o.said)}</p>\n` : ''}${checks}
+${o.refused ? `<p class="problem" role="alert">Nothing was saved: ${esc(o.refused)}</p>\n` : o.said ? `<p class="pub-status ok">${esc(o.said)}</p>\n` : ''}<div class="drop-cols">
 <form class="desk-form drop-form" method="post" action="/drops/edit/${o.number}" enctype="multipart/form-data">${tokenField(o.token)}
 <fieldset><legend>The drop</legend>
-<label>Kind <span class="hint">a prompt’s button opens the studio; a giveaway’s button downloads its file</span>
-<select name="kind" class="drop-kind"><option value="prompt"${f.kind === 'prompt' ? ' selected' : ''}>Prompt</option><option value="giveaway"${f.kind === 'giveaway' ? ' selected' : ''}>Giveaway</option></select></label>
+<div class="tiles drop-kind"><span class="field-lab">Kind</span>
+<label class="tile"><input type="radio" name="kind" value="prompt" id="kind-prompt"${f.kind === 'prompt' ? ' checked' : ''} /><span class="tile-name">Prompt</span><span class="tile-say">Its button opens the studio</span></label>
+<label class="tile"><input type="radio" name="kind" value="giveaway" id="kind-giveaway"${f.kind === 'giveaway' ? ' checked' : ''} /><span class="tile-name">Giveaway</span><span class="tile-say">Its button downloads its file</span></label>
+</div>
 ${input('title', 'Title', 'the drop’s name, as its page and the list show it', ' maxlength="120"')}
 ${input('deck', 'Hook', 'one line under the title: what you get', ' maxlength="200"')}
 ${input('button', 'Button', 'the words on the one main button', ' maxlength="40"')}
@@ -70,6 +77,7 @@ ${input('button', 'Button', 'the words on the one main button', ' maxlength="40"
 <input name="closes" type="date" value="${esc(f.closes)}" /></label>
 </fieldset>
 <fieldset><legend>Files</legend>
+${f.picture ? `<figure class="drop-pic"><img src="/drops/draft/${o.number}/files/${encodeURIComponent(f.picture)}" alt="${esc(f.pictureAlt)}" /><figcaption><code>${esc(f.picture)}</code></figcaption></figure>` : '<p class="drop-pic none">No picture yet. Every drop has one, at the top of its page.</p>'}
 <label>Picture <span class="hint">every drop has one, at the top of its page: .jpg, .png or .webp, up to 25 MB${f.picture ? `. Now: <code>${esc(f.picture)}</code>` : ''}</span>
 <input name="picture" type="file" accept=".jpg,.jpeg,.png,.webp" /></label>
 ${f.picture ? '<label class="check"><input type="checkbox" name="removePicture" value="yes" /> Remove the picture</label>' : ''}
@@ -97,8 +105,10 @@ ${steps}
 </div>
 ${area('craft', 'Craft note', 'optional: a short note on the craft behind it', f.craft, 5)}
 </fieldset>
-<div class="desk-actions"><button class="btn" type="submit">Save</button><a class="btn quiet" href="/drops">Back to the drops</a></div>
+<div class="desk-actions drop-save"><button class="btn" type="submit">Save</button><a class="btn quiet" href="/drops">Back to the drops</a></div>
 </form>
+${side}
+</div>
 </main>`);
 }
 
