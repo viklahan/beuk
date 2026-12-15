@@ -5,7 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { checkDropsContent, loadDropsContent, parseDrop } from '../src/drops/content.js';
 import { startDesk } from '../tools/blog/desk/desk.js';
-import { blankDrop, dropContentChecks, dropText, readFields, writeDrop } from '../tools/blog/desk/drops.js';
+import { blankDrop, checkDropDraft, dropContentChecks, dropText, readFields, writeDrop } from '../tools/blog/desk/drops.js';
 
 /* Bodega drops in the blog desk (V, 2026-12-15): one desk, a type picker at the top, and a drop's own form,
    preview, checks and pull request. A drop is written in the format the Bodega reads (src/drops/content.ts). */
@@ -38,7 +38,7 @@ function dropForm(token: string, o: Record<string, string | string[]>, files: Re
 }
 const GIVEAWAY = {
   kind: 'giveaway', title: 'The Revision Checklist', deck: 'A one-page list for the second draft.', date: '2026-12-20', closes: '2026-12-31',
-  button: 'Download it', small: 'Yours to use for your own books.', pictureAlt: '',
+  button: 'Download it', small: 'Yours to use for your own books.', pictureAlt: 'A checklist on a desk.',
   thing: 'Twelve questions to ask of every chapter before you send it out.', step: ['Download the list.', 'Print it, or keep it beside the chapter.', ''], craft: '',
 };
 
@@ -104,7 +104,11 @@ test('blog desk drops: the type picker, a new drop, its form, its files and its 
     // a giveaway with its download: drop.md written in the Bodega's format, the file beside it, the checks clear
     const saved = await fetch(`${desk.base}/drops/edit/2`, { method: 'POST', body: dropForm(token, GIVEAWAY, { file: ['Revision Checklist.PDF', '%PDF-1.4 a list'] }) });
     assert.equal(saved.status, 200);
-    const savedPage = await saved.text();
+    // every drop has a picture: the desk holds it back until it has one
+    assert.match(await saved.clone().text(), /add a picture: every drop has one/);
+    const withPic = await fetch(`${desk.base}/drops/edit/2`, { method: 'POST', body: dropForm(token, GIVEAWAY, { picture: ['Desk.PNG', 'png bytes'] }) });
+    assert.equal(withPic.status, 200);
+    const savedPage = await withPic.text();
     assert.match(savedPage, /Saved /);
     assert.match(savedPage, /class="drop-checks ok"/);
     const f = readFields(readFileSync(path.join(drops, '_draft-002', 'drop.md'), 'utf8'));
@@ -144,9 +148,41 @@ test('blog desk drops: the type picker, a new drop, its form, its files and its 
     assert.equal(g.file, '');
     assert.equal(g.small, '');
     assert.ok(!existsSync(path.join(drops, '_draft-002', 'revision-checklist.pdf')));
-    assert.deepEqual(readdirSync(path.join(drops, '_draft-002')).sort(), ['drop.md']);
+    assert.deepEqual(readdirSync(path.join(drops, '_draft-002')).sort(), ['desk.png', 'drop.md']);
+
+    // twist, reward and the AI-made label: the download's name says so, the checks hold the mark tick
+    const ai = { ...GIVEAWAY, twist: 'villain', reward: 'template', aiMade: 'Gemini' };
+    const unticked = await (await fetch(`${desk.base}/drops/edit/2`, { method: 'POST', body: dropForm(token, ai, { file: ['pack.zip', 'zip'] }) })).text();
+    assert.match(unticked, /needs marksChecked: yes/);
+    const h = readFields(readFileSync(path.join(drops, '_draft-002', 'drop.md'), 'utf8'));
+    assert.equal(h.file, 'pack-made-with-ai.zip');
+    assert.ok(existsSync(path.join(drops, '_draft-002', 'pack-made-with-ai.zip')));
+    assert.match(unticked, /<option value="villain" selected>/);
+    const ticked = await (await fetch(`${desk.base}/drops/edit/2`, { method: 'POST', body: dropForm(token, { ...ai, marksChecked: 'yes' }) })).text();
+    assert.match(ticked, /class="drop-checks ok"/);
+    assert.match(ticked, /name="marksChecked" value="yes" checked/);
+    const shown = await (await fetch(`${desk.base}/drops/draft/2`)).text();
+    assert.match(shown, /Twist: Told from the villain’s side/);
+    assert.match(shown, /You get: A template/);
+    assert.match(shown, /Made with AI \(Gemini\)/);
   } finally {
     await desk.close();
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+test('blog desk drops: a twist comes once in ten drops (the plan\'s rotation rule)', () => {
+  const { repo, drops } = sampleRepo();
+  try {
+    writeFileSync(path.join(drops, '001', 'drop.md'), readFileSync(path.join(drops, '001', 'drop.md'), 'utf8').replace('button: Start it in Beuk', 'button: Start it in Beuk\ntwist: villain'));
+    mkdirSync(path.join(drops, '_draft-002'));
+    const f = { ...blankDrop('prompt', '2026-12-20'), title: 'T', deck: 'D', thing: 'A thing.', steps: ['Do it.'], picture: 'p.png', pictureAlt: 'A picture.', twist: 'villain' };
+    writeFileSync(path.join(drops, '_draft-002', 'drop.md'), dropText(2, f));
+    writeFileSync(path.join(drops, '_draft-002', 'p.png'), 'png');
+    assert.deepEqual(checkDropDraft(drops, 2), ['the twist "Told from the villain’s side" was used by drop 1; each twist comes once in ten drops']);
+    writeFileSync(path.join(drops, '_draft-002', 'drop.md'), dropText(2, { ...f, twist: 'genre-swap' }));
+    assert.deepEqual(checkDropDraft(drops, 2), []);
+  } finally {
     rmSync(repo, { recursive: true, force: true });
   }
 });

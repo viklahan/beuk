@@ -8,7 +8,7 @@ import { randomBytes } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { checkDropsContent, DOWNLOAD_TYPES, loadDropsContent, parseDrop, SAFE_FILE, type Drop, type DropsContent } from '../../../src/drops/content.js';
+import { checkDropsContent, DOWNLOAD_TYPES, DROP_TWISTS, loadDropsContent, parseDrop, SAFE_FILE, type Drop, type DropsContent } from '../../../src/drops/content.js';
 import { frontMatter } from '../../../src/weekly/content.js';
 import { addWorktree, forGitHub, isDay, removeWorktree, type Ran, type Setup, type Step } from './publish.js';
 
@@ -37,6 +37,13 @@ export interface DropFields {
   pictureAlt: string;
   file: string;
   small: string;
+  /** Keys of DROP_TWISTS and DROP_REWARDS, or empty. */
+  twist: string;
+  reward: string;
+  /** The AI tool that made the picture or download, or empty; marksChecked is the tick that every picture was
+   *  opened at full size and none shows a visible mark. */
+  aiMade: string;
+  marksChecked: boolean;
   thing: string;
   steps: string[];
   craft: string;
@@ -45,7 +52,7 @@ export interface DropFields {
 const KIND_BUTTON = { prompt: 'Start it in Beuk', giveaway: 'Download it' } as const;
 
 export function blankDrop(kind: DropFields['kind'], date: string): DropFields {
-  return { kind, title: '', deck: '', date, closes: '', button: KIND_BUTTON[kind], picture: '', pictureAlt: '', file: '', small: '', thing: '', steps: [], craft: '' };
+  return { kind, title: '', deck: '', date, closes: '', button: KIND_BUTTON[kind], picture: '', pictureAlt: '', file: '', small: '', twist: '', reward: '', aiMade: '', marksChecked: false, thing: '', steps: [], craft: '' };
 }
 
 /** One line of front matter: whitespace folded, and never a value frontMatter would read as a list. */
@@ -57,6 +64,7 @@ export function dropText(n: number, f: DropFields): string {
   const head: Array<[string, string]> = [
     ['number', String(n)], ['kind', f.kind], ['title', f.title], ['deck', f.deck], ['date', f.date], ['closes', f.closes],
     ['button', f.button], ['picture', f.picture], ['pictureAlt', f.pictureAlt], ['file', f.file], ['small', f.small],
+    ['twist', f.twist], ['reward', f.reward], ['aiMade', f.aiMade], ['marksChecked', f.marksChecked ? 'yes' : ''],
   ];
   const lines = ['---', ...head.map(([k, v]) => [k, oneLine(v)]).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), '---'];
   const steps = f.steps.map((s) => oneLine(s.replace(/^\d+[.)]\s*/, ''))).filter(Boolean);
@@ -84,6 +92,7 @@ export function readFields(text: string): DropFields {
     kind: s('kind') === 'giveaway' ? 'giveaway' : 'prompt',
     title: s('title'), deck: s('deck'), date: s('date'), closes: s('closes'), button: s('button'),
     picture: s('picture'), pictureAlt: s('pictureAlt'), file: s('file'), small: s('small'),
+    twist: s('twist'), reward: s('reward'), aiMade: s('aiMade'), marksChecked: s('marksChecked') === 'yes',
     thing: parts.get('The drop') ?? (heads.length ? '' : t.trim()),
     steps: (parts.get('Take part') ?? '').split('\n').map((l) => l.trim().replace(/^\d+[.)]\s*/, '')).filter(Boolean),
     craft: parts.get('Craft note') ?? '',
@@ -130,8 +139,11 @@ export function readDropDraft(root: string, n: number): { drop: Drop } | { probl
 /** Every problem the Bodega's checks would raise with this draft among the published drops: as published, the
  *  publish's own content step runs the same checks on a copy of main. */
 export function checkDropDraft(root: string, n: number): string[] {
+  // every drop has a picture (V, 2026-12-15); the Bodega reads drops without one, the desk does not publish them
+  const NO_PICTURE = 'add a picture: every drop has one, at the top of its page';
+  const noPicture = !readFields(readFileSync(path.join(dropDraftDir(root, n), 'drop.md'), 'utf8')).picture;
   const read = readDropDraft(root, n);
-  if ('problem' in read) return [read.problem];
+  if ('problem' in read) return noPicture ? [NO_PICTURE, ...(/picture and pictureAlt/.test(read.problem) ? [] : [read.problem])] : [read.problem];
   let published: DropsContent;
   try {
     published = loadPublishedDrops(root);
@@ -143,6 +155,12 @@ export function checkDropDraft(root: string, n: number): string[] {
   const problems = checkDropsContent({ ...published, all: [read.drop, ...others].sort((a, b) => b.number - a.number) })
     .map((p) => p.replace(/^.*?drop\.md: /, ''));
   // a draft ahead of a missing number: name the number it waits on, not the whole list
+  // the plan's rotation rule: each twist at most once in ten drops
+  if (read.drop.twist) {
+    const last = others.filter((d) => d.number < n && d.number >= n - 9 && d.twist === read.drop.twist).map((d) => d.number);
+    if (last.length) problems.push(`the twist "${DROP_TWISTS[read.drop.twist]}" was used by drop ${last.join(', ')}; each twist comes once in ten drops`);
+  }
+  if (noPicture) problems.unshift(NO_PICTURE);
   const max = Math.max(0, ...others.map((d) => d.number));
   if (n > max + 1) return [`drop ${n} needs drop${n - max > 2 ? 's' : ''} ${Array.from({ length: n - max - 1 }, (_, i) => max + 1 + i).join(', ')} published first`, ...problems.filter((p) => !/numbered from 1/.test(p))];
   return problems;
@@ -230,6 +248,15 @@ export function saveDropDraft(root: string, n: number, f: DropFields, up: { pict
   } else if (up.removeFile && before.file) {
     gone.push(before.file);
     next.file = '';
+  }
+  // an AI-made download says so in its name (the drops plan, AI-made picture packs)
+  if (next.aiMade.trim() && next.file && !next.file.includes('made-with-ai')) {
+    const ext = path.extname(next.file);
+    const named = `${next.file.slice(0, next.file.length - ext.length)}-made-with-ai${ext}`;
+    const fresh = writes.find(([w]) => w === next.file);
+    if (fresh) fresh[0] = named;
+    else if (existsSync(path.join(dir, next.file))) renameSync(path.join(dir, next.file), path.join(dir, named));
+    next.file = named;
   }
   if (next.picture && next.picture === next.file) return { refused: 'The picture and the download need different file names.' };
   // a prompt hands nothing out: its download and small print go when it stops being a giveaway

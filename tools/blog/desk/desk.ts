@@ -536,6 +536,7 @@ export async function startDesk(o: { root?: string; drops?: string; port: number
         kind: text('kind') === 'giveaway' ? 'giveaway' : 'prompt',
         title: text('title'), deck: text('deck'), date: text('date'), closes: text('closes'), button: text('button'),
         picture: '', pictureAlt: text('pictureAlt'), file: '', small: text('small'),
+        twist: text('twist'), reward: text('reward'), aiMade: text('aiMade').trim(), marksChecked: text('marksChecked') === 'yes',
         thing: text('thing'), steps: fd.getAll('step').map(String), craft: text('craft'),
       };
       const done = saveDropDraft(drops, n, fields, {

@@ -566,8 +566,13 @@ post keeps every rule in section 3; a drop is held to its own format, not to the
 content/drops/en/<NNN>/drop.md, with its picture and download beside it, exactly as src/drops/content.ts
 reads them: front matter number, kind (prompt | giveaway), title, deck, date, button, and optionally closes,
 picture + pictureAlt, file and small (the last two for a giveaway only); then ## The drop, ## Take part (one
-to three numbered steps) and an optional ## Craft note. The form has a field for each, and nothing more:
-twists, rewards and the AI-picture mark are not in the format yet, so they are not in the form.
+to three numbered steps) and an optional ## Craft note. Also optional (V, 2026-12-15): twist and reward, each
+one key from DROP_TWISTS and DROP_REWARDS, shown on the page; and aiMade, the AI tool that made the picture or
+download. An AI-made drop is labelled "Made with AI (<tool>)", needs marksChecked: yes (every picture opened
+at full size, none with a visible mark), has "made-with-ai" in its download's name, and never calls itself
+exclusive, original art, yours alone or one of a kind. The form has a field for each, and nothing more.
+The desk adds two rules the Bodega does not: every drop has a picture (V, 2026-12-15), and a twist comes
+once in ten drops (the drops plan's rotation rule). Setting aiMade renames the download to say so.
 
 10.3 Drafts
 A new drop takes the next number and lives in content/drops/en/_draft-NNN until it is published. The Bodega

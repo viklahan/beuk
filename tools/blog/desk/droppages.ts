@@ -3,7 +3,7 @@
    and a running publish refreshes itself. */
 import { dayLabel } from '../../../src/drops/render.js';
 import type { Drop } from '../../../src/drops/content.js';
-import { DOWNLOAD_TYPES } from '../../../src/drops/content.js';
+import { DOWNLOAD_TYPES, DROP_REWARDS, DROP_TWISTS } from '../../../src/drops/content.js';
 import type { DropDraftCard, DropFields, DropPublication } from './drops.js';
 import { esc, page, plural, tokenField, typeSwitch } from './pages.js';
 
@@ -45,6 +45,8 @@ export function dropEditScreen(o: { number: number; f: DropFields; problems: str
   const area = (name: string, label: string, hint: string, value: string, rows: number) =>
     `<label>${label} <span class="hint">${hint}</span>\n<textarea name="${name}" rows="${rows}">${esc(value)}</textarea></label>`;
   const steps = [0, 1, 2].map((i) => `<input name="step" value="${esc(f.steps[i] ?? '')}" aria-label="Step ${i + 1}" placeholder="${i === 0 ? 'Pick one…' : ''}" autocomplete="off" />`).join('\n');
+  const choose = (name: 'twist' | 'reward', label: string, hint: string, list: Record<string, string>) =>
+    `<label>${label} <span class="hint">${hint}</span>\n<select name="${name}"><option value="">None</option>${Object.entries(list).map(([k, v]) => `<option value="${k}"${f[name] === k ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`;
   const checks = o.problems.length
     ? `<section class="drop-checks bad"><h2>Before it can be published</h2><ul>\n${o.problems.map((p) => `<li>${esc(p)}</li>`).join('\n')}\n</ul></section>`
     : '<section class="drop-checks ok"><h2>The Bodega’s checks pass</h2><p>Preview it, then publish it as a pull request.</p></section>';
@@ -68,7 +70,7 @@ ${input('button', 'Button', 'the words on the one main button', ' maxlength="40"
 <input name="closes" type="date" value="${esc(f.closes)}" /></label>
 </fieldset>
 <fieldset><legend>Files</legend>
-<label>Picture <span class="hint">optional: .jpg, .png or .webp, up to 25 MB${f.picture ? `. Now: <code>${esc(f.picture)}</code>` : ''}</span>
+<label>Picture <span class="hint">every drop has one, at the top of its page: .jpg, .png or .webp, up to 25 MB${f.picture ? `. Now: <code>${esc(f.picture)}</code>` : ''}</span>
 <input name="picture" type="file" accept=".jpg,.jpeg,.png,.webp" /></label>
 ${f.picture ? '<label class="check"><input type="checkbox" name="removePicture" value="yes" /> Remove the picture</label>' : ''}
 ${input('pictureAlt', 'Picture description', 'what the picture shows, for someone who cannot see it; needed with a picture', ' maxlength="300"')}
@@ -77,6 +79,15 @@ ${input('pictureAlt', 'Picture description', 'what the picture shows, for someon
 ${f.file ? '<label class="check for-giveaway"><input type="checkbox" name="removeFile" value="yes" /> Remove the download</label>' : ''}
 <label class="for-giveaway">Small print <span class="hint">optional, one line: what the reader may do with it</span>
 <input name="small" value="${esc(f.small)}" autocomplete="off" maxlength="300" /></label>
+</fieldset>
+<fieldset><legend>Made with AI</legend>
+<label>AI tool <span class="hint">leave empty when a person made the picture and download. Filled in, the page says “Made with AI (…)” and the download’s name gets “made-with-ai”</span>
+<input name="aiMade" value="${esc(f.aiMade)}" placeholder="Gemini" autocomplete="off" maxlength="30" /></label>
+<label class="check"><input type="checkbox" name="marksChecked" value="yes"${f.marksChecked ? ' checked' : ''} /> I opened every picture at full size, and none shows a visible mark</label>
+</fieldset>
+<fieldset><legend>Keeping it new</legend>
+${choose('twist', 'Twist', 'optional, shown on the page; each twist comes once in ten drops', DROP_TWISTS)}
+${choose('reward', 'Reward', 'optional: what the writer takes away, shown on the page', DROP_REWARDS)}
 </fieldset>
 <fieldset><legend>The page</legend>
 ${area('thing', 'The drop', 'the prompt card, or what the giveaway holds. Paragraphs with an empty line between; a line that starts “> ” is a quote; lines that start “- ” are a list; *italic* and **bold**', f.thing, 9)}

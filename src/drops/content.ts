@@ -20,6 +20,14 @@ import { frontMatter } from '../weekly/content.js';
  * (both or neither), small (a giveaway's small print, one line). A giveaway
  * names its download in file; a prompt's button opens the studio.
  *
+ * Optional, from the drops plan's "keeping each drop new" (V, 2026-12-15):
+ * twist and reward, each one key from DROP_TWISTS and DROP_REWARDS, shown on
+ * the drop's page; and aiMade, the AI tool that made its picture or download
+ * (for example Gemini). An AI-made drop is labelled "Made with AI (<tool>)",
+ * needs marksChecked: yes (every picture opened at full size, none with a
+ * visible mark), names its download with "made-with-ai" in the file name, and
+ * never calls itself exclusive, original art or yours alone.
+ *
  * A drop dated in the future is not shown or served until its day (UTC), so
  * drops can be written ahead and appear at odd times. Activities and
  * contests come in a later slice and are refused here for now.
@@ -33,6 +41,32 @@ import { frontMatter } from '../weekly/content.js';
 export const DROPS_LANGS = ['en'] as const;
 export const DROP_KINDS = ['prompt', 'giveaway'] as const;
 export type DropKind = (typeof DROP_KINDS)[number];
+
+/** The twists a drop can carry, keyed as drop.md names them, with the words its page shows. */
+export const DROP_TWISTS = {
+  'word-limit': 'A word limit or a banned word',
+  'genre-swap': 'A genre swap',
+  'second-half': 'A second half that unlocks later',
+  'carried-over': 'An object carried over from an earlier drop',
+  season: 'A season or a date writers care about',
+  'one-form': 'Only dialogue, or only one sentence',
+  villain: 'Told from the villain’s side',
+  untitled: 'No title until it is opened',
+} as const;
+export type DropTwist = keyof typeof DROP_TWISTS;
+/** What a writer takes away, keyed as drop.md names it, with the words its page shows. */
+export const DROP_REWARDS = {
+  keepsake: 'A keepsake (a theme, frame or ornaments)',
+  template: 'A template',
+  'name-pack': 'A name or place pack',
+  'early-look': 'An early look at a feature',
+  'shelf-mark': 'A mark on your shelf',
+  fun: 'Nothing but the fun of it',
+} as const;
+export type DropReward = keyof typeof DROP_REWARDS;
+/** Words an AI-made drop never uses about itself: nobody owns AI pictures outright, and others can make the same ones. */
+export const AI_NEVER_SAYS = ['exclusive', 'original art', 'yours alone', 'one of a kind'] as const;
+const AI_TOOL = /^[A-Za-z0-9][A-Za-z0-9 .-]{0,29}$/;
 
 export type DropBlock =
   | { kind: 'p'; html: string; text: string }
@@ -54,6 +88,10 @@ export interface Drop {
   /** A giveaway's download, a file in the drop's folder. */
   file: string | null;
   small: string | null;
+  twist: DropTwist | null;
+  reward: DropReward | null;
+  /** The AI tool that made the drop's picture or download, or null when a person made them. */
+  aiMade: string | null;
   thing: DropBlock[];
   steps: { html: string; text: string }[];
   craft: DropBlock[];
@@ -173,6 +211,26 @@ export function parseDrop(source: string, file: string, dir: string): Drop {
   if (!steps.length || steps.length > 3) throw new Error(`${file}: "## Take part" has one to three steps`);
   const craft = parts.has('Craft note') ? blocksOf(parts.get('Craft note')!, file, 'Craft note') : [];
 
+  const twist = str(meta, 'twist');
+  if (twist && !Object.hasOwn(DROP_TWISTS, twist)) throw new Error(`${file}: twist is one of ${Object.keys(DROP_TWISTS).join(', ')}`);
+  const reward = str(meta, 'reward');
+  if (reward && !Object.hasOwn(DROP_REWARDS, reward)) throw new Error(`${file}: reward is one of ${Object.keys(DROP_REWARDS).join(', ')}`);
+  const aiMade = str(meta, 'aiMade');
+  const marksChecked = str(meta, 'marksChecked');
+  if (marksChecked && marksChecked !== 'yes') throw new Error(`${file}: marksChecked is yes, or left out`);
+  if (aiMade) {
+    if (!AI_TOOL.test(aiMade)) throw new Error(`${file}: aiMade names the AI tool in a few plain words, like Gemini`);
+    if (!picture && !dl) throw new Error(`${file}: aiMade labels the drop's picture or download, and it has neither`);
+    if (marksChecked !== 'yes') throw new Error(`${file}: an AI-made drop needs marksChecked: yes, once every picture has been opened at full size and none shows a visible mark`);
+    if (dl && !dl.toLowerCase().includes('made-with-ai')) throw new Error(`${file}: an AI-made download says so in its name, like ${path.basename(dl, path.extname(dl))}-made-with-ai${path.extname(dl)}`);
+    const words = [str(meta, 'title'), str(meta, 'deck'), small, ...[...thing, ...craft].flatMap((b) => (b.kind === 'list' ? b.items.map((i) => i.text) : [b.text])), ...steps.map((x) => x.text)]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+    const said = AI_NEVER_SAYS.find((w) => words.includes(w));
+    if (said) throw new Error(`${file}: an AI-made drop never calls itself "${said}"`);
+  } else if (marksChecked) throw new Error(`${file}: marksChecked goes with aiMade`);
+
   return {
     number,
     kind: kind as DropKind,
@@ -185,6 +243,9 @@ export function parseDrop(source: string, file: string, dir: string): Drop {
     pictureAlt,
     file: dl,
     small,
+    twist: twist as DropTwist | null,
+    reward: reward as DropReward | null,
+    aiMade,
     thing,
     steps,
     craft,
