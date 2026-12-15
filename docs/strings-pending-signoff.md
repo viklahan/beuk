@@ -33121,7 +33121,7 @@ From Gemini's Agora round-6 drop (2026-12-14). The English is the text the studi
 - **ja** 日本語 *(UNSIGNED)*: `本を書き出す`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `导出书籍`
 
-## 74. Import card: a file whose new pages did not come in as chapters (8 keys, new — all 14 non-English packs UNSIGNED)
+## 74. Import card: a file whose new pages did not come in as chapters (9 keys, new — all 14 non-English packs UNSIGNED)
 
 V, 2026-12-15: "add the warning for styled files" (the follow-up owed since 2026-12-08, when a writer's manuscript came in as one Preface). A Word file that starts new pages the import did not keep as chapters now says so on the import card, and names the style that opens those pages when they share one. The English is new; the 14 translations are my drafts, not checked by a native speaker. In Polish, Russian, Arabic, Japanese and Chinese the counted lines read "label: {n}", as the repair's own heading does there, so no plural form has to agree. Word's heading style is named as Word names it in each language; Hindi and Marathi keep the English "Heading 1", since I could not confirm the name Word shows in those languages.
 
@@ -33268,3 +33268,23 @@ V, 2026-12-15: "add the warning for styled files" (the follow-up owed since 2026
 - **mr** मराठी *(UNSIGNED)*: `फाइल {n} नवी पाने सुरू करते, पण पुस्तक एका प्रकरणाच्या रूपात किंवा प्रकरणांशिवाय आले: फाइल कशी दुरुस्त करायची ते कार्ड सांगते`
 - **ja** 日本語 *(UNSIGNED)*: `ファイル内の改ページ: {n}。ただし本は 1 章か章なしで取り込まれました。ファイルの直し方はカードに表示しています`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `文件中的新页数为 {n}，但这本书导入后只有一个章节或没有章节；卡片上写明了如何修正文件`
+
+### `ir.card.fewRepair`
+
+V, 2026-12-15: "offer the repair there too". The button beside it is the repair's own (`ir.card.repairGo`); each draft names that button by its verb (Reparieren for Gliederung reparieren, 修復 for 構成を修復する).
+
+- **en** (source): Or let Beuk do it: Repair opens a chapter at each line that starts a new page. It changes where chapters begin, not what the book says, and History keeps this import.
+- **es** Español *(UNSIGNED)*: `O deja que Beuk lo haga: Reparar abre un capítulo en cada línea que empieza una página nueva. Cambia dónde empiezan los capítulos, no lo que dice el libro, y el Historial conserva esta importación.`
+- **fr** Français *(UNSIGNED)*: `Ou laissez Beuk le faire : Réparer ouvre un chapitre à chaque ligne qui commence une nouvelle page. Cela change l’endroit où les chapitres commencent, pas ce que dit le livre, et l’Historique garde cette importation.`
+- **de** Deutsch *(UNSIGNED)*: `Oder lassen Sie Beuk das erledigen: Reparieren beginnt bei jeder Zeile, die eine neue Seite beginnt, ein Kapitel. Das ändert, wo Kapitel beginnen, nicht, was im Buch steht, und der Verlauf behält diesen Import.`
+- **it** Italiano *(UNSIGNED)*: `Oppure lascia fare a Beuk: Ripara apre un capitolo a ogni riga che inizia una nuova pagina. Cambia dove iniziano i capitoli, non ciò che dice il libro, e la Cronologia conserva questa importazione.`
+- **pt** Português *(UNSIGNED)*: `Ou deixe o Beuk fazê-lo: Reparar abre um capítulo em cada linha que começa uma página nova. Muda onde os capítulos começam, não o que o livro diz, e o Histórico guarda esta importação.`
+- **nl** Nederlands *(UNSIGNED)*: `Of laat Beuk het doen: Herstellen begint een hoofdstuk bij elke regel die een nieuwe pagina begint. Het verandert waar hoofdstukken beginnen, niet wat er in het boek staat, en de Geschiedenis bewaart deze import.`
+- **pl** Polski *(UNSIGNED)*: `Albo zostaw to Beukowi: Napraw otwiera rozdział przy każdym wierszu, który zaczyna nową stronę. Zmienia to miejsca, w których zaczynają się rozdziały, a nie treść książki, a Historia zachowuje ten import.`
+- **ru** Русский *(UNSIGNED)*: `Или доверьте это Beuk: «Исправить» открывает главу на каждой строке, с которой начинается новая страница. Меняется то, где начинаются главы, а не то, что написано в книге, и История сохраняет этот импорт.`
+- **tr** Türkçe *(UNSIGNED)*: `Ya da Beuk yapsın: Onar, yeni bir sayfa başlatan her satırda bir bölüm açar. Bölümlerin nerede başladığını değiştirir, kitabın söylediğini değil; Geçmiş bu içe aktarımı saklar.`
+- **ar** العربية *(UNSIGNED)*: `أو دع Beuk يفعل ذلك: يفتح «الإصلاح» فصلًا عند كل سطر يبدأ صفحة جديدة. يغيّر ذلك مواضع بدء الفصول، لا ما يقوله الكتاب، ويحتفظ السجلّ بهذا الاستيراد.`
+- **hi** हिन्दी *(UNSIGNED)*: `या यह Beuk पर छोड़ दें: मरम्मत हर उस पंक्ति पर एक अध्याय शुरू करती है जिससे नया पेज शुरू होता है। इससे अध्याय कहाँ शुरू होते हैं यह बदलता है, किताब में क्या लिखा है वह नहीं, और इतिहास इस आयात को रखता है।`
+- **mr** मराठी *(UNSIGNED)*: `किंवा हे Beuk ला करू द्या: दुरुस्ती नवे पान सुरू करणाऱ्या प्रत्येक ओळीवर एक प्रकरण सुरू करते. यात प्रकरणे कुठे सुरू होतात ते बदलते, पुस्तकात काय लिहिले आहे ते नाही, आणि इतिहास ही आयात जपून ठेवतो.`
+- **ja** 日本語 *(UNSIGNED)*: `Beuk に任せることもできます。「修復」は、新しいページを始める各行で章を始めます。変わるのは章の始まる位置で、本に書かれた内容ではありません。今回の取り込みは履歴に残ります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `也可以交给 Beuk：修复会在每个开始新页面的行处开始一个章节。它改变的是章节从哪里开始，而不是书里写的内容；历史记录会保留这次导入。`

@@ -56,14 +56,14 @@ async function docx(paras: [string | null, string][]): Promise<Uint8Array> {
   return z.generateAsync({ type: 'uint8array' });
 }
 let lastApi: Api | null = null;
-async function importDocx(bytes: Uint8Array, o: { supplied: boolean; repair: boolean; name?: string }): Promise<{ rep: Rep; secs: Sec[]; doc: Rec }> {
+async function importDocx(bytes: Uint8Array, o: { supplied: boolean; repair: boolean; pages?: boolean; name?: string }): Promise<{ rep: Rep; secs: Sec[]; doc: Rec }> {
   document.body.innerHTML = markup.summary + markup.reopen + markup.report + markup.fileInput;
   const m = make(env(o.supplied));
   lastApi = m.api;
   m.api.applyBookDoc(m.api.buildEmptyBook());
   const buf = () => { const ab = new ArrayBuffer(bytes.length); new Uint8Array(ab).set(bytes); return ab; };
   const file = { name: o.name || 'book-valhalla-en.docx', arrayBuffer: async () => buf(), text: async () => new TextDecoder('utf-8').decode(bytes) };
-  const rep = ((await m.api.readImportFile(file, o.repair ? { repair: true } : undefined)) as () => Rep)();
+  const rep = ((await m.api.readImportFile(file, o.repair ? (o.pages ? { repair: true, pages: true } : { repair: true }) : undefined)) as () => Rep)();
   const doc = m.api.snapshotBookDoc() as Rec & { sections: Sec[] };
   return { rep, secs: doc.sections, doc };
 }
@@ -325,7 +325,29 @@ describe('a file that came in without its chapters says so on the card', () => {
     const box = document.querySelector('#irBody .ir-few');
     expect(box && box.textContent).toContain('the file starts 6 new pages');
     expect(box!.textContent).toContain('“StoryTitle”');
-    expect(box!.querySelector('[data-irrepair]')).toBeNull();
+    /* V, 2026-12-15: "offer the repair there too": its own repair, which opens a chapter at each new page */
+    expect(box!.querySelector('[data-irrepair="pages"]')!.textContent).toBe('Repair the structure');
+    expect(box!.textContent).toContain('opens a chapter at each line that starts a new page');
+  }, 120_000);
+
+  it('asked for from the warning: six chapters, titled with the lines that open the six new pages, every word kept', async () => {
+    const file = await docx([['Heading1', 'The Glass Harbor'], ...stories('StoryTitle')]);
+    const plain = await importDocx(file, { supplied: true, repair: false });
+    const { rep, secs } = await importDocx(file, { supplied: true, repair: true, pages: true });
+    const chapters = secs.filter((s) => s.kind === 'body' && s.type === 'chapter');
+    /* the file's own Heading 1 keeps its place, now a chapter with no words of its own: the repair removes no heading
+       the writer set (structure only, V, 2026-12-09) */
+    expect(chapters.map((c) => c.title)).toEqual(['The Glass Harbor', ...STORIES]);
+    expect(loose(chapters[0].content)).toBe('');
+    expect(few(rep)).toBeUndefined();
+    /* each chapter holds its own story's words, as the file gives them; the book's title line is no chapter */
+    expect(plain.secs.filter((s) => s.kind === 'body' && s.type === 'chapter')).toHaveLength(1);
+    for (const [i, c] of chapters.slice(1).entries()) expect(loose(c.content)).toBe(loose(PROSE + ' ' + i + '. ' + PROSE + ' again ' + i + '.'));
+  }, 120_000);
+
+  it('the plain repair, asked for from its own offer, does not take the new pages as chapters: only the warning\'s does', async () => {
+    const { secs } = await importDocx(await docx([['Heading1', 'The Glass Harbor'], ...stories('StoryTitle')]), { supplied: true, repair: true });
+    expect(secs.filter((s) => s.kind === 'body' && s.type === 'chapter')).toHaveLength(1);
   }, 120_000);
 
   it('new pages that open with plain paragraphs: the card says so without naming a style', async () => {
@@ -358,3 +380,4 @@ describe('a file that came in without its chapters says so on the card', () => {
     expect(few(story.rep)).toBeUndefined();
   }, 120_000);
 });
+

@@ -10,8 +10,10 @@ Some Word files start each chapter on a new page but give the chapter titles a s
 Every word of such a file arrives, but the book comes in as one long chapter, and until now nothing said so. The import
 card now tells you how many new pages the file starts. When those pages open with lines in one style, it names that
 style. It also says how to fix the file: give the chapter titles a heading style in your writing app (Heading 1 in
-Word and Google Docs), then import the file again. Nothing in your book is changed. A short book whose new pages
-became sections of their own, like a copyright page and one story, gets no warning.
+Word and Google Docs), then import the file again. Or press Repair the structure on the card: Beuk imports the file
+again and opens a chapter at each line that starts a new page, keeping every word as it stands. History keeps the
+import before it. A short book whose new pages became sections of their own, like a copyright page and one story,
+gets no warning.
 
 ## 2026-12-14 — Buttons a screen reader names change language with the studio
 
