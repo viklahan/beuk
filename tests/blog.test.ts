@@ -791,7 +791,7 @@ test('blog: every correction in tools/blog/corrections.json is for a post that i
   }
 });
 
-test('blog: every article carries one pull quote, and a quoted one\'s page is in its sources (V, 2026-12-07)', () => {
+test('blog: the approved pull quotes stand, and a quoted one\'s page is in its sources (V, 2026-12-07; any number per article, V, 2026-12-12)', () => {
   // The 18 approved pull quotes go in through tools/blog/corrections.json: each was found word for word on a page
   // read in full, and that page is among the article's sources. A re-import that lost one would fail here.
   const PULLS: [string, string, string][] = [
@@ -815,9 +815,6 @@ test('blog: every article carries one pull quote, and a quoted one\'s page is in
     ['what-ai-means-for-independent-authors', 'Machines lack minds', 'https://media.cadc.uscourts.gov/opinions/docs/2025/03/23-5233.pdf'],
   ];
   const blog = loadBlogContent('en');
-  for (const p of blog.posts) {
-    assert.equal(p.body.split('<aside class="pull">').length - 1, 1, `${p.slug}: one pull quote`);
-  }
   for (const [slug, start, href] of PULLS) {
     const body = blog.bySlug.get(slug)!.body;
     const [text, sources] = body.split('<section class="sources">');

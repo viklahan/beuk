@@ -158,7 +158,9 @@ test('the article rules: each one names what is wrong, in words', () => {
       const got = fails(t, slug);
       assert.ok(got.some((f) => f.startsWith(`${rule}: `) && words.test(f)), `${rule}: ${got.join(' | ')}`);
     };
-    one('a', text.replace('<h2>', '<aside class="pull">\n<p>Two.</p>\n</aside>\n<h2>'), /2 pull quotes/);
+    // V, 2026-12-12: an article holds as many pull quotes as it likes, or none
+    assert.ok(!fails(text.replace('<h2>', '<aside class="pull">\n<p>Two.</p>\n</aside>\n<h2>')).some((f) => f.startsWith('a: ')), 'a second pull quote passes');
+    assert.ok(!fails(text.replace(/<aside class="pull">[\s\S]*?<\/aside>\n/, '')).some((f) => f.startsWith('a: ')), 'no pull quote passes');
     const nine = sources.replace(/<li id="s(\d+)">.*?<\/li>\n/g, (m, n) => (Number(n) > 9 ? '' : m));
     one('b', text.replace(sources, nine).replace(/<sup><a href="#s(1\d|[2-9]\d)">[^<]*<\/a><\/sup>/g, ''), /9 sources/);
     one('c', text.replace(closing, closing.replace(/<(ul|ol)( class="check")?>\n([\s\S]*?)<\/\1>\n/g, '<p>No list.</p>\n')), /holds no list/);
@@ -242,7 +244,7 @@ test('the palette: the 19 blocks in their six groups, each one a block the blog 
   const why = (name: string, i: number) => whyNot(PALETTE.find((e) => e.name === name)!, ed.state, i);
   assert.equal(why('Lede', 0), null);
   assert.match(why('Lede', 3)!, /opens the article/);
-  assert.match(why('Pull quote', 3)!, /one pull quote/);
+  assert.equal(why('Pull quote', 3), null, 'a second pull quote is offered (V, 2026-12-12)');
   assert.match(why('Picture', closing + 1)!, /closing section/);
   assert.equal(why('Picture', closing), null, 'right before the closing heading is the section before it');
   // review, 2026-12-07: the blog's test fails a picture above the first heading
@@ -300,7 +302,7 @@ ${src.slice(at)}`;
   assert.ok(ed.save().text!.includes('<blockquote class="featured">“Words worth a second look.”<cite>Someone else</cite></blockquote>'), 'and a new one added');
   // from the menu, after the first paragraph: an empty featured quote, as many as the writer likes
   const menu = PALETTE.find((e) => e.name === 'Featured quote')!;
-  assert.equal(whyNot(menu, ed.state, 3), null, 'a second one is offered, unlike the pull quote');
+  assert.equal(whyNot(menu, ed.state, 3), null, 'a second one is offered');
   assert.equal(serialize(nodeToEl(menu.make!())!), '<blockquote class="featured"></blockquote>');
   // saved empty and opened again, a quote or a featured quote is still one to write in: before caf0e32b an empty
   // quote came back locked ("the editor cannot hold it"), its missing last child read as a cite
