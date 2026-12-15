@@ -1,0 +1,194 @@
+import assert from 'node:assert/strict';
+import type { AddressInfo } from 'node:net';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { test } from 'node:test';
+import express from 'express';
+import { checkDropsContent, findDrop, isOpen, loadDropsContent, parseDrop, released } from '../src/drops/content.js';
+import { dayLabel } from '../src/drops/render.js';
+import { dropsRoutes } from '../src/routes/drops.js';
+import { getSchoolContent } from '../src/school/content.js';
+import { createTestDb, startTestServer, testConfig } from './helpers.js';
+
+/* The Bodega (V, 2026-12-14): prompts and giveaways for writers at no set
+   time, slice 1 (prompt and download giveaway pages, written by hand). */
+
+const root = path.resolve(import.meta.dirname, '..');
+const FIXTURE = path.join(root, 'tests', 'fixtures', 'drops', 'en');
+const DAY = new Date('2026-12-20T12:00:00Z');
+
+const OK = `---
+number: 4
+kind: giveaway
+title: T
+deck: D
+date: 2026-12-10
+closes: 2026-12-24
+button: Download
+file: a.pdf
+---
+## The drop
+
+A paragraph.
+
+## Take part
+
+1. One.
+2. Two.
+`;
+const parse = (src: string) => parseDrop(src, '/x/004/drop.md', '/x/004');
+
+test('drops content: the fixture drops parse clean, newest first; a future drop waits for its day', () => {
+  const c = loadDropsContent(FIXTURE);
+  assert.deepEqual(checkDropsContent(c), []);
+  assert.deepEqual(c.all.map((d) => d.number), [3, 2, 1]);
+  assert.deepEqual(released(c, DAY).map((d) => d.number), [2, 1], 'drop 3 is dated 2027-01-05');
+  assert.equal(findDrop(c, 3, DAY), null);
+  assert.ok(findDrop(c, 3, new Date('2027-01-05T00:00:00Z')), 'it appears at the start of its UTC day');
+  const g = findDrop(c, 2, DAY)!;
+  assert.equal(g.kind, 'giveaway');
+  assert.equal(g.steps.length, 3);
+  assert.deepEqual(g.thing.map((b) => b.kind), ['p', 'quote']);
+  assert.ok(isOpen(g, new Date('2026-12-24T23:00:00Z')), 'open through its last day');
+  assert.ok(!isOpen(g, new Date('2026-12-25T00:00:00Z')));
+  const p = findDrop(c, 1, DAY)!;
+  assert.equal(p.thing[0].kind, 'list');
+  assert.equal(dayLabel('2026-12-24'), '24 Dec 2026');
+  assert.equal(dayLabel('2026-12-24', false), '24 Dec');
+});
+
+test('drops content: the live drops parse clean, and no course may take the address', () => {
+  const c = loadDropsContent();
+  assert.deepEqual(checkDropsContent(c), []);
+  assert.ok(c.all.length >= 1);
+  assert.ok(!getSchoolContent().courseBySlug.has('drops'));
+});
+
+test('drops content: bad kinds, dates, files, pictures and sections are refused', () => {
+  assert.equal(parse(OK).file, 'a.pdf');
+  assert.throws(() => parse(OK.replace('kind: giveaway', 'kind: contest')), /later slice/);
+  assert.throws(() => parse(OK.replace('kind: giveaway', 'kind: raffle')), /prompt or giveaway/);
+  assert.throws(() => parse(OK.replace('number: 4', 'number: 5')), /folder named 005/);
+  assert.throws(() => parse(OK.replace('date: 2026-12-10', 'date: 2026-02-30')), /date is a day/);
+  assert.throws(() => parse(OK.replace('closes: 2026-12-24', 'closes: 2026-12-01')), /close before it appears/);
+  assert.throws(() => parse(OK.replace('file: a.pdf', 'file: ../../.env')), /plain file name/);
+  assert.throws(() => parse(OK.replace('file: a.pdf', 'file: run.exe')), /plain file name/);
+  assert.throws(() => parse(OK.replace('file: a.pdf\n', '')), /names its download/);
+  assert.throws(() => parse(OK.replace('kind: giveaway', 'kind: prompt')), /only a giveaway has a file/);
+  assert.throws(() => parse(OK.replace('file: a.pdf', 'file: a.pdf\npicture: p.png')), /go together/);
+  assert.throws(() => parse(OK.replace('## Take part', '## Rules')), /not one of/);
+  assert.throws(() => parse(OK.replace('1. One.\n2. Two.', '1. One.\n2. Two.\n3. Three.\n4. Four.')), /one to three steps/);
+  assert.throws(() => parse(OK.replace('2. Two.', '3. Two.')), /numbered list/);
+  assert.throws(() => parse(OK.replace('## The drop\n\nA paragraph.\n\n', '')), /starts with "## The drop"|needs "## The drop"/);
+  const raw = parse(OK.replace('A paragraph.', '<script>alert(1)</script>')).thing[0];
+  assert.equal(raw.kind === 'p' && raw.html, '&lt;script&gt;alert(1)&lt;/script&gt;', 'raw HTML is escaped');
+});
+
+test('drops content: gaps in the numbering, drops out of date order and missing files are problems', () => {
+  const c = loadDropsContent(FIXTURE);
+  const gap = { ...c, all: c.all.filter((d) => d.number !== 2) };
+  assert.match(checkDropsContent(gap).join('\n'), /without gaps/);
+  const order = { ...c, all: c.all.map((d) => (d.number === 3 ? { ...d, date: '2026-11-01' } : d)) };
+  assert.match(checkDropsContent(order).join('\n'), /dated before drop 2/);
+  const missing = { ...c, all: c.all.map((d) => (d.number === 2 ? { ...d, file: 'gone.pdf' } : d)) };
+  assert.match(checkDropsContent(missing).join('\n'), /gone\.pdf is not in the drop's folder/);
+});
+
+async function fixtureServer(now: Date) {
+  const app = express();
+  app.use(dropsRoutes(testConfig(), { content: () => loadDropsContent(FIXTURE), now: () => now }));
+  const server = app.listen(0);
+  await new Promise<void>((r) => server.once('listening', () => r()));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  return { base, close: () => new Promise<void>((r) => server.close(() => r())) };
+}
+
+test('drops pages: the list pins an open giveaway; each drop has its eight parts in order; downloads serve only while open', async () => {
+  const s = await fixtureServer(DAY);
+  try {
+    const list = await fetch(`${s.base}/bodega`);
+    assert.equal(list.status, 200);
+    const html = await list.text();
+    assert.match(html, /<a href="\/bodega" aria-current="page">The Bodega<\/a>/);
+    assert.match(html, /href="\/site\/drops\.css"/);
+    assert.ok(html.indexOf('id="dr-open"') < html.indexOf('id="dr-all"'), 'the open giveaway is pinned on top');
+    assert.match(html, /Drop No\. 2 · 10 Dec 2026 · Giveaway · Open until 24 Dec/);
+    assert.doesNotMatch(html, /Not Yet/, 'a future drop is not listed');
+    assert.equal((await fetch(`${s.base}/bodega/`, { redirect: 'manual' })).status, 301);
+
+    const g = await (await fetch(`${s.base}/bodega/2`)).text();
+    const parts = ['class="dr-stamp"', '<h1>The Scene Card</h1>', 'class="dr-hook"', 'class="dr-thing"', 'id="dr-t">Take part', 'class="dr-btn"', 'id="dr-c">Craft note', 'class="dr-small"', 'class="dr-around"'];
+    const at = parts.map((p) => g.indexOf(p));
+    assert.ok(at.every((i) => i > 0), `every part is there: ${parts.filter((_, i) => at[i] < 0).join(', ')}`);
+    assert.deepEqual([...at].sort((a, b) => a - b), at, 'the parts come in order');
+    assert.match(g, /href="\/bodega\/2\/files\/scene-card\.txt" download>Download the card</);
+    assert.match(g, /<blockquote>Every scene is a small story\.<\/blockquote>/);
+    assert.match(g, /<a rel="prev" href="\/bodega\/1">/);
+    assert.doesNotMatch(g, /rel="next"/, 'drop 3 is not out yet');
+
+    const p = await (await fetch(`${s.base}/bodega/1`)).text();
+    assert.match(p, /<a class="dr-btn" href="\/studio">Start it in Beuk<\/a>/);
+    assert.match(p, /<strong>out<\/strong>/);
+    assert.match(p, /<a rel="next" href="\/bodega\/2">/);
+
+    const dl = await fetch(`${s.base}/bodega/2/files/scene-card.txt`);
+    assert.equal(dl.status, 200);
+    assert.match(dl.headers.get('content-disposition') ?? '', /attachment; filename="scene-card\.txt"/);
+    assert.match(await dl.text(), /SCENE CARD/);
+    const pic = await fetch(`${s.base}/bodega/2/files/card.png`);
+    assert.equal(pic.status, 200);
+    assert.equal(pic.headers.get('content-type'), 'image/png');
+    for (const bad of ['drop.md', '..%2F001%2Fdrop.md', 'other.txt']) assert.equal((await fetch(`${s.base}/bodega/2/files/${bad}`)).status, 404, bad);
+    for (const bad of ['3', '0', '01', '9', 'x']) assert.equal((await fetch(`${s.base}/bodega/${bad}`)).status, 404, bad);
+  } finally {
+    await s.close();
+  }
+  const late = await fixtureServer(new Date('2026-12-26T12:00:00Z'));
+  try {
+    const g = await (await fetch(`${late.base}/bodega/2`)).text();
+    assert.match(g, /This giveaway closed on 24 Dec 2026\./);
+    assert.doesNotMatch(g, /class="dr-btn"/);
+    assert.equal((await fetch(`${late.base}/bodega/2/files/scene-card.txt`)).status, 410);
+    assert.doesNotMatch(await (await fetch(`${late.base}/bodega`)).text(), /id="dr-open"/, 'nothing pinned once it closes');
+  } finally {
+    await late.close();
+  }
+});
+
+test('drops in the app: the live list and drop answer, the School home shows the newest drop, the sitemap lists them', async () => {
+  const s = await startTestServer(await createTestDb());
+  try {
+    const live = released(loadDropsContent());
+    const list = await fetch(`${s.base}/bodega`);
+    assert.equal(list.status, 200);
+    const one = await fetch(`${s.base}/bodega/${live[0].number}`);
+    assert.equal(one.status, 200);
+    assert.match(await one.text(), new RegExp(`<h1>${live[0].title}</h1>`));
+    const home = await (await fetch(`${s.base}/school`)).text();
+    assert.match(home, /<aside class="drop-box"/);
+    assert.match(home, new RegExp(`New drop · No\\. ${live[0].number}`));
+    assert.match(home, /<a href="\/bodega">The Bodega<\/a>/);
+    const sitemap = await (await fetch(`${s.base}/sitemap.xml`)).text();
+    assert.match(sitemap, /\/bodega</);
+    assert.match(sitemap, new RegExp(`/bodega/${live[0].number}<`));
+  } finally {
+    await s.close();
+  }
+});
+
+test('drops: the stylesheet exists, every School tab names The Bodega, and Caddy sends /bodega to the app', () => {
+  const caddy = readFileSync(path.join(root, 'Caddyfile'), 'utf8');
+  assert.ok(caddy.includes('\t@bodega path /bodega /bodega/*\n\thandle @bodega {\n\t\treverse_proxy app:3000\n\t}'));
+  assert.ok(caddy.indexOf('handle @bodega {') < caddy.indexOf('# === STATIC CLIENT ==='), 'before the static mount');
+  assert.match(readFileSync(path.join(root, 'client', 'site', 'drops.css'), 'utf8'), /\.dr-btn/);
+  assert.match(readFileSync(path.join(root, 'client', 'site', 'school.css'), 'utf8'), /\.drop-box/);
+  assert.match(readFileSync(path.join(root, 'src', 'school', 'render.ts'), 'utf8'), /href="\/bodega"/);
+});
+
+test('Housekeeping self-check: The Bodega content parses clean', async () => {
+  const { SELF_CHECK_CASES, buildCheckContext } = await import('../src/housekeeping/registry.js');
+  const ctx = buildCheckContext(await createTestDb(), testConfig());
+  const detail = await SELF_CHECK_CASES.find((c) => c.id === 'drops.content.parses-clean')!.run!(ctx);
+  const c = loadDropsContent();
+  assert.match(String(detail), new RegExp(`^${c.all.length} drop\\(s\\), ${released(c).length} out`));
+});

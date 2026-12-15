@@ -40,6 +40,7 @@ import { checkSchoolContent, loadSchoolContent } from '../school/content.js';
 import { readLessonMedia } from '../school/media.js';
 import { checkWeeklyContent, loadWeeklyContent } from '../weekly/content.js';
 import { checkBowmarketContent, forSale, loadBowmarketContent } from '../bowmarket/content.js';
+import { checkDropsContent, loadDropsContent, released } from '../drops/content.js';
 import { studioEpub } from '../book/epub/build.js';
 import { epubState } from '../book/epub/state.js';
 import { studioWrap } from '../book/wrap/build.js';
@@ -4169,6 +4170,19 @@ export const SELF_CHECK_CASES: RegistryCase[] = [
       if (!c.items.length) throw new NotConfigured('no item under content/bowmarket/en yet');
       const selling = c.items.filter(forSale).length;
       return `${c.items.length} item(s), ${c.items.filter((i) => i.kind === 'set').length} box set(s); ${selling} on sale, ${c.items.length - selling} coming soon`;
+    },
+  },
+  {
+    id: 'drops.content.parses-clean',
+    title: 'The Bodega: every drop parses, drops are numbered without gaps and dated in order, and every picture or download a drop names is in its folder',
+    kind: 'server',
+    run: async () => {
+      const c = loadDropsContent();
+      const problems = checkDropsContent(c);
+      assert(problems.length === 0, problems.join('; '));
+      if (!c.all.length) throw new NotConfigured('no drop under content/drops/en yet');
+      const out = released(c);
+      return `${c.all.length} drop(s), ${out.length} out and ${c.all.length - out.length} waiting for their day; newest out: ${out[0] ? `No. ${out[0].number}, ${out[0].title}` : 'none yet'}`;
     },
   },
   {

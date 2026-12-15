@@ -1,0 +1,249 @@
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { inlineHtml, inlineText } from '../help/content.js';
+import { repoRoot } from '../warmth/pages.js';
+import { frontMatter } from '../weekly/content.js';
+
+/**
+ * The Bodega (V, 2026-12-14; at beuk.studio/bodega since 2026-12-15): small
+ * surprises for writers, released at no fixed time — a writing prompt or a
+ * free download to keep. Each one is a drop. Like the Weekly and Bowmarket, the
+ * files ARE the content:
+ *
+ *   content/drops/en/<NNN>/drop.md     one drop, numbered from 001 without gaps
+ *   content/drops/en/<NNN>/<file>      its picture and its download, beside it
+ *
+ * Front matter: number (the folder's own), kind (prompt | giveaway), title,
+ * deck (the one line that says what you get), date (YYYY-MM-DD, the day it
+ * appears), button (the label on the one main button); optional closes
+ * (YYYY-MM-DD, the last day a giveaway can be taken), picture + pictureAlt
+ * (both or neither), small (a giveaway's small print, one line). A giveaway
+ * names its download in file; a prompt's button opens the studio.
+ *
+ * A drop dated in the future is not shown or served until its day (UTC), so
+ * drops can be written ahead and appear at odd times. Activities and
+ * contests come in a later slice and are refused here for now.
+ *
+ * Body, in this order: `## The drop` (paragraphs, `> ` quotes and `- ` lists:
+ * the prompt card or what the giveaway holds), `## Take part` (a numbered
+ * list, three steps at most) and, optionally, `## Craft note`. Raw HTML is
+ * always escaped.
+ */
+
+export const DROPS_LANGS = ['en'] as const;
+export const DROP_KINDS = ['prompt', 'giveaway'] as const;
+export type DropKind = (typeof DROP_KINDS)[number];
+
+export type DropBlock =
+  | { kind: 'p'; html: string; text: string }
+  | { kind: 'quote'; html: string; text: string }
+  | { kind: 'list'; items: { html: string; text: string }[] };
+
+export interface Drop {
+  number: number;
+  kind: DropKind;
+  title: string;
+  deck: string;
+  /** YYYY-MM-DD: the day it appears. */
+  date: string;
+  /** YYYY-MM-DD: the last day it can be taken, or null when it stays open. */
+  closes: string | null;
+  button: string;
+  picture: string | null;
+  pictureAlt: string | null;
+  /** A giveaway's download, a file in the drop's folder. */
+  file: string | null;
+  small: string | null;
+  thing: DropBlock[];
+  steps: { html: string; text: string }[];
+  craft: DropBlock[];
+  dir: string;
+  source: string;
+}
+
+export interface DropsContent {
+  /** Every drop on disk, newest number first, released or not. */
+  all: Drop[];
+  dir: string;
+  stamp: string;
+}
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const SAFE_PICTURE = /^[a-z0-9][a-z0-9._-]*\.(jpg|jpeg|png|webp)$/i;
+/** What a giveaway may hand out: files a writer opens, never anything that runs. */
+export const DOWNLOAD_TYPES: Record<string, string> = {
+  '.pdf': 'application/pdf',
+  '.epub': 'application/epub+zip',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
+  '.zip': 'application/zip',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+};
+export const SAFE_FILE = /^[a-z0-9][a-z0-9._-]*$/i;
+
+export function dropsDir(lang: (typeof DROPS_LANGS)[number] = 'en'): string {
+  return path.join(repoRoot(), 'content', 'drops', lang);
+}
+
+const str = (meta: Record<string, unknown>, key: string): string | null => {
+  const v = meta[key];
+  if (typeof v === 'number') return String(v);
+  return typeof v === 'string' && v.trim() ? v.trim() : null;
+};
+const need = (meta: Record<string, unknown>, key: string, file: string): string => {
+  const v = str(meta, key);
+  if (!v) throw new Error(`${file}: front matter needs "${key}"`);
+  return v;
+};
+const realDate = (d: string) => DATE_RE.test(d) && new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d;
+
+function blocksOf(md: string, file: string, where: string): DropBlock[] {
+  const out: DropBlock[] = [];
+  for (const para of md.split(/\n\s*\n/)) {
+    const lines = para.split('\n').map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) continue;
+    if (lines.every((l) => l.startsWith('- '))) {
+      out.push({ kind: 'list', items: lines.map((l) => ({ html: inlineHtml(l.slice(2).trim()), text: inlineText(l.slice(2).trim()) })) });
+      continue;
+    }
+    if (lines.some((l) => l.startsWith('- '))) throw new Error(`${file}: in ${where}, a list stands alone, with an empty line before and after it`);
+    const t = lines.join(' ');
+    if (t.startsWith('#')) throw new Error(`${file}: in ${where}, "${t.slice(0, 40)}" is not one of the drop's headings (The drop, Take part, Craft note)`);
+    if (t.startsWith('> ')) out.push({ kind: 'quote', html: inlineHtml(t.slice(2).trim()), text: inlineText(t.slice(2).trim()) });
+    else out.push({ kind: 'p', html: inlineHtml(t), text: inlineText(t) });
+  }
+  return out;
+}
+
+const SECTIONS = ['The drop', 'Take part', 'Craft note'] as const;
+
+/** `dir` is the drop's own folder (its name is the number, 001). */
+export function parseDrop(source: string, file: string, dir: string): Drop {
+  const { meta, body } = frontMatter(source, file);
+  const number = meta.number;
+  if (typeof number !== 'number' || !Number.isInteger(number) || number < 1) throw new Error(`${file}: number is a whole number from 1`);
+  const folder = path.basename(dir);
+  if (folder !== String(number).padStart(3, '0')) throw new Error(`${file}: drop ${number} belongs in a folder named ${String(number).padStart(3, '0')}`);
+  const kind = need(meta, 'kind', file);
+  if (kind === 'activity' || kind === 'contest') throw new Error(`${file}: ${kind} drops come in a later slice; this one takes prompt or giveaway`);
+  if (!(DROP_KINDS as readonly string[]).includes(kind)) throw new Error(`${file}: kind is prompt or giveaway`);
+  const date = need(meta, 'date', file);
+  if (!realDate(date)) throw new Error(`${file}: date is a day like 2026-12-18`);
+  const closes = str(meta, 'closes');
+  if (closes && !realDate(closes)) throw new Error(`${file}: closes is a day like 2026-12-31`);
+  if (closes && closes < date) throw new Error(`${file}: a drop cannot close before it appears`);
+  const picture = str(meta, 'picture');
+  const pictureAlt = str(meta, 'pictureAlt');
+  if (picture && !SAFE_PICTURE.test(picture)) throw new Error(`${file}: picture "${picture}" must be a plain .jpg/.png/.webp file name`);
+  if (!!picture !== !!pictureAlt) throw new Error(`${file}: picture and pictureAlt go together`);
+  const dl = str(meta, 'file');
+  if (dl && (!SAFE_FILE.test(dl) || !DOWNLOAD_TYPES[path.extname(dl).toLowerCase()]))
+    throw new Error(`${file}: file "${dl}" must be a plain file name ending in ${Object.keys(DOWNLOAD_TYPES).join(', ')}`);
+  if (kind === 'giveaway' && !dl) throw new Error(`${file}: a giveaway names its download in file`);
+  if (kind === 'prompt' && dl) throw new Error(`${file}: only a giveaway has a file`);
+  const small = str(meta, 'small');
+  if (small && kind !== 'giveaway') throw new Error(`${file}: only a giveaway has small print`);
+
+  const parts = new Map<string, string>();
+  const text = body.replace(/\r\n/g, '\n');
+  const heads = [...text.matchAll(/^## (.+)$/gm)];
+  if (text.slice(0, heads[0]?.index ?? text.length).trim()) throw new Error(`${file}: the body starts with "## The drop"`);
+  heads.forEach((h, i) => {
+    const name = h[1].trim();
+    if (!(SECTIONS as readonly string[]).includes(name)) throw new Error(`${file}: "## ${name}" is not one of The drop, Take part, Craft note`);
+    if (parts.has(name)) throw new Error(`${file}: "## ${name}" comes twice`);
+    parts.set(name, text.slice(h.index! + h[0].length, heads[i + 1]?.index ?? text.length));
+  });
+  const order = heads.map((h) => h[1].trim());
+  if (order.join('|') !== SECTIONS.filter((s) => parts.has(s)).join('|')) throw new Error(`${file}: the sections go The drop, Take part, Craft note`);
+  if (!parts.has('The drop') || !parts.has('Take part')) throw new Error(`${file}: a drop needs "## The drop" and "## Take part"`);
+
+  const thing = blocksOf(parts.get('The drop')!, file, 'The drop');
+  if (!thing.length) throw new Error(`${file}: "## The drop" is empty`);
+  const stepLines = parts.get('Take part')!.split('\n').map((l) => l.trim()).filter(Boolean);
+  const steps = stepLines.map((l, i) => {
+    const m = /^(\d+)\.\s+(.+)$/.exec(l);
+    if (!m || Number(m[1]) !== i + 1) throw new Error(`${file}: "## Take part" is a numbered list (1. 2. 3.)`);
+    return { html: inlineHtml(m[2]), text: inlineText(m[2]) };
+  });
+  if (!steps.length || steps.length > 3) throw new Error(`${file}: "## Take part" has one to three steps`);
+  const craft = parts.has('Craft note') ? blocksOf(parts.get('Craft note')!, file, 'Craft note') : [];
+
+  return {
+    number,
+    kind: kind as DropKind,
+    title: need(meta, 'title', file),
+    deck: need(meta, 'deck', file),
+    date,
+    closes,
+    button: need(meta, 'button', file),
+    picture,
+    pictureAlt,
+    file: dl,
+    small,
+    thing,
+    steps,
+    craft,
+    dir,
+    source: file,
+  };
+}
+
+export function loadDropsContent(dir: string = dropsDir()): DropsContent {
+  const stamp: string[] = [];
+  const folders = existsSync(dir) ? readdirSync(dir).filter((f) => /^\d{3}$/.test(f) && statSync(path.join(dir, f)).isDirectory()) : [];
+  const all = folders.map((f) => {
+    const file = path.join(dir, f, 'drop.md');
+    if (!existsSync(file)) throw new Error(`${path.join(dir, f)}: the folder has no drop.md`);
+    stamp.push(`${file}:${statSync(file).mtimeMs}`);
+    return parseDrop(readFileSync(file, 'utf8'), file, path.join(dir, f));
+  });
+  all.sort((a, b) => b.number - a.number);
+  return { all, dir, stamp: stamp.sort().join('|') };
+}
+
+/** Today as YYYY-MM-DD in UTC: the day a drop appears and the day it closes are UTC days. */
+export const today = (now: Date = new Date()): string => now.toISOString().slice(0, 10);
+
+/** The drops a visitor can see today, newest first. */
+export function released(c: DropsContent, now: Date = new Date()): Drop[] {
+  const d = today(now);
+  return c.all.filter((x) => x.date <= d);
+}
+export function isOpen(drop: Drop, now: Date = new Date()): boolean {
+  return !drop.closes || today(now) <= drop.closes;
+}
+export function findDrop(c: DropsContent, n: number, now: Date = new Date()): Drop | null {
+  return released(c, now).find((x) => x.number === n) ?? null;
+}
+
+/** Problems an edit can introduce; the tests and the Housekeeping check require none. */
+export function checkDropsContent(c: DropsContent): string[] {
+  const problems: string[] = [];
+  const numbers = c.all.map((x) => x.number).sort((a, b) => a - b);
+  numbers.forEach((n, i) => {
+    if (n !== i + 1) problems.push(`drops are numbered from 1 without gaps; found ${numbers.join(', ')}`);
+  });
+  for (const d of c.all) {
+    for (const f of [d.picture, d.file].filter((x): x is string => !!x))
+      if (!existsSync(path.join(d.dir, f))) problems.push(`${d.source}: ${f} is not in the drop's folder`);
+  }
+  const byDate = [...c.all].sort((a, b) => a.number - b.number);
+  for (let i = 1; i < byDate.length; i++)
+    if (byDate[i].date < byDate[i - 1].date) problems.push(`${byDate[i].source}: drop ${byDate[i].number} is dated before drop ${byDate[i - 1].number}`);
+  return [...new Set(problems)];
+}
+
+let cache: { content: DropsContent; checkedAt: number } | null = null;
+
+export function getDropsContent(): DropsContent {
+  if (cache && (process.env.NODE_ENV === 'production' || Date.now() - cache.checkedAt < 2000)) return cache.content;
+  const fresh = loadDropsContent();
+  if (!cache || cache.content.stamp !== fresh.stamp) cache = { content: fresh, checkedAt: Date.now() };
+  else cache.checkedAt = Date.now();
+  return cache.content;
+}

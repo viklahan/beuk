@@ -6527,6 +6527,40 @@ Payment Links.
 - `checkBowmarketContent`, `tests/bowmarket.test.ts` and the Housekeeping
   case `bowmarket.content.parses-clean` keep it honest.
 
+### The Bodega: `/bodega`
+
+Small surprises for writers at no set time (V, 2026-12-14, after
+Novelcrafter's Monthly Muse, but random rather than monthly), at
+beuk.studio/bodega (V, 2026-12-15). Each one is a drop. The pages wear the
+School's shell with The Bodega as its fourth tab; Caddy sends `/bodega`
+and `/bodega/*` to the app. Slice 1 of four: prompt and giveaway pages,
+written by hand.
+
+- **Content:** `content/drops/en/<NNN>/drop.md`, one folder per drop,
+  numbered from 001 without gaps, with its picture and its download beside
+  it (served at `/bodega/<n>/files/<file>`, only the two files its
+  front matter names). Format: `src/drops/content.ts`.
+- **Kinds:** `prompt` (the button opens the studio) and `giveaway` (the
+  button downloads `file`: PDF, EPUB, DOCX, TXT, MD, ZIP or a picture,
+  never anything that runs). Activities and contests are refused until
+  their slice.
+- **At no set time.** A drop dated in the future is neither listed nor
+  served until its UTC day, so drops can be written ahead. A giveaway with
+  `closes` is pinned on top of the list while open; after its last day its
+  page says it closed and its download answers 410.
+- **Eight parts, always in this order:** the stamp line (Drop No., date,
+  kind, open until), title and hook, the thing itself, Take part (one to
+  three numbered steps), the one Beuk button, the craft note (optional),
+  a giveaway's small print, and the way around (previous, all, next).
+- **The School home** shows the newest drop that is out in a small box
+  under its heading (`SchoolCtx.newestDrop`).
+- **Later slices:** a Drops mode in the Blog desk (upload screen); the
+  studio `?drop=` door and the activity toys; claims for limited
+  giveaways, opt-in mail and the studio mark.
+- `checkDropsContent`, `tests/drops.test.ts` (with its own drops under
+  `tests/fixtures/drops/`) and the Housekeeping case
+  `drops.content.parses-clean` keep it honest.
+
 ## Features and comparison pages: `/features`, `/compare`, `/compare/<name>`
 
 - **`/features`** (`client/site/features.html`) shows the studio feature by feature in eleven real screenshots and one captioned illustration under `client/site/shots/` (WebP, 600–1280 px wide, all under 100 KB, each with alt text and its real size). They were retaken on 3 December 2026 in the 2.0 studio's production build (served locally by `studio/e2e/serve.mjs`, light theme), each from a fresh browser with the bundled sample, *The Lantern Coast*, under its new packaged cover: the writing desk with the device preview, the Typography Studio, the Print Interior View, the cover maker on the sample's own cover and the print wrap, the export dialog as it opens, Story Insights, Goals and a History snapshot. Each is the screen cropped, never resized or painted over. Every line describes the studio as it is today (checked against the 2.0 code the same day). The beta-reader section has two real screenshots, taken the same day against the real server on embedded Postgres (`serve.mjs` with `api: true`) on a throwaway local test account with the sample on its shelf: the reader page below the end of Chapter Three with two posted comments and a third being written, and the studio's Reader comments window. The comment bodies are stand-ins written for the picture. (The October 2026 set showed the retired 1.0 studio.) Beside them, under the section's text, sits the page's one illustration (`readers-illustration.webp`, a watercolour supplied by the owner), captioned as an illustration, not a screenshot. The road-so-far chart isn't pictured because the browser had logged the sample's length on only one day.

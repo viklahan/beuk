@@ -7,6 +7,9 @@
       "school.tab.courses": "Courses",
       "school.tab.weekly": "Beuk Weekly",
       "school.tab.bowmarket": "Bowmarket",
+      "school.tab.drops": "The Bodega",
+      "school.drop.kicker": "New drop · No. {n}",
+      "school.drop.all": "See every drop",
       "school.footline": "Beuk School is free. Lessons are narrated by an AI voice and recorded on the live studio.",
       "school.level.novice": "Novice",
       "school.level.beginner": "Beginner",
@@ -88,6 +91,8 @@
     "school.lesson.title": "{lesson} and {course} are titles from the course content.",
     "school.course.minutes": "Under a number: '45 / minutes, about'.",
     "school.tab.bowmarket": "Bowmarket is a name: keep it.",
+    "school.tab.drops": "The Bodega: surprise prompts and free downloads for writers, released at no set time, at /bodega. A name: keep it.",
+    "school.drop.kicker": "Over the School home page's box for the newest drop. {n} is the drop's number.",
     "school.lesson.sources": "The heading over a lesson's list of the pages its facts come from (a store's own help pages)."
   }
 }

@@ -352,48 +352,48 @@
   "bytes": 3281
  },
  "school/home": {
-  "sha256": "fdd535622f0e1ced01217699102d83d92ab6831f5aea3dc272fd65a9dea11d57",
-  "bytes": 13938
+  "sha256": "122292c042d9893cdc67148433af52bf2fd104583940b4e146e00c1df209b32b",
+  "bytes": 13979
  },
  "school/home-empty": {
-  "sha256": "e0c533fa32c404bf1d83dc6edc94d5f72413d029c4ec9ccb26fa1910447f8068",
-  "bytes": 11664
+  "sha256": "ade42fb73fb288e319190891b59571e7bf173bf5edcf6e965570d59fe5a78a06",
+  "bytes": 11705
  },
  "school/course": {
-  "sha256": "1d54c99d9478cb5c0d313ed1aaa841a9be29599cbe64c438e30b5a1cbabe1968",
-  "bytes": 12547
+  "sha256": "16911b5460d06ec63b3c5aba3f1bf736e0afb5f88d4903159dce5488e14871b0",
+  "bytes": 12588
  },
  "school/course-cover": {
-  "sha256": "89321833ef303eaf9d98f0d8fc2c1e2bae1999177c629cc132e558cdc4d5a73c",
-  "bytes": 12385
+  "sha256": "9115fb1af7f8521cb5376f34984d0061c348650ec01762b19a854d8070143c28",
+  "bytes": 12426
  },
  "school/course-empty": {
-  "sha256": "40e113c3f264e8be44e620b3a4427ca069d855dacf85a3fd266d09752fe8e4fa",
-  "bytes": 10764
+  "sha256": "6963393a2c39d85c8a50655c291117a7684a52910eb0d91c2ff6c777a88b9211",
+  "bytes": 10805
  },
  "school/lesson-1": {
-  "sha256": "4e4d6106b0023298897216f488e4aa08a7155db44ed5ce6997c0c972faac1a65",
-  "bytes": 13571
+  "sha256": "a11386e962aecf5eb709b619e229bd423a63c78cc38193252e562ee244a7b4e9",
+  "bytes": 13612
  },
  "school/lesson-2": {
-  "sha256": "c11e99b926470d16e364408a813b0140aa97c38407e3329f54e067340eef6d5d",
-  "bytes": 12501
+  "sha256": "92cd2f10cda6236b8fd40831b841f0ed69491c2fd701e71f92d9e6c98bf6d3b7",
+  "bytes": 12542
  },
  "school/lesson-3": {
-  "sha256": "d7002d83204097319e0e64596f8b4e4f079b555fb100e4862f0a0f90c4bdc0e6",
-  "bytes": 11789
+  "sha256": "800762796354e71d492676fa0bf75e95aff84103f3c2c1e1c058d16235d6bcdf",
+  "bytes": 11830
  },
  "school/not-found": {
-  "sha256": "34ca412b08c87d93c868a227f8f1071d1afd8e341179032a80722975a0b040d5",
-  "bytes": 9967
+  "sha256": "e2def1b7ddf3ee64286bc9fc8167b058d974ef49d97bf1d605f6bdd8fbd90824",
+  "bytes": 10008
  },
  "school/shell-weekly": {
-  "sha256": "be665f698139e4a2e38e0868dbf586f183f51885c679a2771f240e44e1dd0426",
-  "bytes": 9690
+  "sha256": "62a633d19bc9a20a1da820a17e405514ba4d48080d2600e6a5ef325993d69abe",
+  "bytes": 9731
  },
  "school/shell-bowmarket": {
-  "sha256": "cf6028c26a929cf992d6e891ede92b0d8199b3aa5f2d3e1faf86443670a47552",
-  "bytes": 9594
+  "sha256": "9e090cce395db499cd5491bb3e70b47c9532bc2f591a032e63fc001ac666eced",
+  "bytes": 9635
  },
  "reader/open": {
   "sha256": "87da4b37015be16b81cfac2dc9c3308d767da0b6b2db2a2fbd8ca85f09ca16ba",
