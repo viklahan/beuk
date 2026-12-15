@@ -440,7 +440,7 @@ export function StyleFrame({ t }: { t: ReturnType<typeof useLocale>['t'] }) {
               <b>{t('type.justified')}</b>
               <span>text-align: justify</span>
             </div>
-            <button className="switch" id="tglJustify" type="button" aria-pressed="true" aria-label="Toggle justification" />
+            <button className="switch" id="tglJustify" type="button" aria-pressed="true" aria-label={t('type.justified')} />
           </div>
         </div>
         <div>
@@ -449,7 +449,7 @@ export function StyleFrame({ t }: { t: ReturnType<typeof useLocale>['t'] }) {
               <b>{t('type.hyphenation')}</b>
               <span>hyphens: auto</span>
             </div>
-            <button className="switch" id="tglHyph" type="button" aria-pressed="true" aria-label="Toggle hyphenation" />
+            <button className="switch" id="tglHyph" type="button" aria-pressed="true" aria-label={t('type.hyphenation')} />
           </div>
         </div>
       </div>

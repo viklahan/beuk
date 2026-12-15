@@ -124,9 +124,9 @@ export function checkArticle(o: { text: string; slug: string; dir: string; publi
   }
   const content = contentProblems(post, o.published);
 
-  // a. Exactly one pull quote.
+  // a. Pull quotes: none, one or several (V, 2026-12-12). Counted, never failed.
   const pulls = body.split('<aside class="pull">').length - 1;
-  add('a', pulls === 1 ? [] : [pulls ? `${pulls} pull quotes: an article has exactly one` : 'No pull quote: an article has exactly one'], 'One pull quote.');
+  add('a', [], pulls ? `${s(pulls, 'pull quote')}.` : 'No pull quote.');
 
   // b. At least 10 sources.
   const n = (sourcesPart.match(/<li id="s\d+">/g) ?? []).length;

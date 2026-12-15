@@ -105,7 +105,7 @@ export function SectionImages({ editor, ydoc, sectionType }: { editor: Editor | 
                 type="button"
                 className={'si-btn' + (tk.full ? ' on' : '')}
                 data-tokdisp={i}
-                title="Toggle full-bleed display"
+                title={t('img.toggleFullBleedTitle')}
                 onClick={() => edit((x) => {
                   const now = c.api.imageTokensIn(x)[i];
                   return now ? updateToken(c.api, x, i, { full: !now.full }) : x;
@@ -118,7 +118,7 @@ export function SectionImages({ editor, ydoc, sectionType }: { editor: Editor | 
                 type="button"
                 className="si-btn"
                 data-tokdel={i}
-                title="Remove image from this section"
+                title={t('img.removeFromSectionTitle')}
                 onClick={() => {
                   edit((x) => removeToken(c.api, x, i));
                   toast(TOKEN_REMOVED, 'Trash2');

@@ -33062,3 +33062,61 @@ V, 2026-12-14: after KDP took down G201605710, show something general on the nav
 - **mr** मराठी *(second sentence UNSIGNED)*: `Beuk नेव्हिगेशन दस्तऐवजाला {file} हे नाव देतो. ही तपासणी KDP ची जी पाने उद्धृत करते, ती त्याच्या नावासाठी कोणताही नियम देत नाहीत.`
 - **ja** 日本語 *(second sentence UNSIGNED)*: `Beuk はナビゲーション文書を {file} という名前にしています。 このチェックが引用している KDP のページには、その名前についての決まりはありません。`
 - **zh-Hans** 简体中文 *(second sentence UNSIGNED)*: `Beuk 将导航文档命名为 {file}。 本检查引用的 KDP 页面没有对其名称作出规定。`
+
+## 73. Studio labels that follow the interface language: two picture-button names and the Export button's name (3 keys, new — all 14 non-English packs UNSIGNED)
+
+From Gemini's Agora round-6 drop (2026-12-14). The English is the text the studio already showed, unchanged; the 14 translations are Gemini's drafts, not checked by a native speaker. Two of the keys are the picture buttons' names in a chapter (they were fixed English); the third is the top bar's Export button name for screen readers (it was fixed English).
+
+### `img.toggleFullBleedTitle`
+
+- **en** (source, the studio's existing English): Toggle full-bleed display
+- **es** Español *(UNSIGNED)*: `Alternar visualización a sangre completa`
+- **fr** Français *(UNSIGNED)*: `Basculer l’affichage plein bord`
+- **de** Deutsch *(UNSIGNED)*: `Randabfallende Anzeige umschalten`
+- **it** Italiano *(UNSIGNED)*: `Attiva o disattiva la visualizzazione al vivo`
+- **pt** Português *(UNSIGNED)*: `Alternar apresentação em sangria total`
+- **nl** Nederlands *(UNSIGNED)*: `Weergave tot de rand in- of uitschakelen`
+- **pl** Polski *(UNSIGNED)*: `Przełącz wyświetlanie na spad`
+- **ru** Русский *(UNSIGNED)*: `Переключить отображение в обрез`
+- **tr** Türkçe *(UNSIGNED)*: `Tam taşmalı görünümü aç/kapat`
+- **ar** العربية *(UNSIGNED)*: `تبديل العرض بملء الصفحة`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ुल-ब्लीड प्रदर्शन बदलें`
+- **mr** मराठी *(UNSIGNED)*: `फुल-ब्लीड प्रदर्शन बदला`
+- **ja** 日本語 *(UNSIGNED)*: `裁ち落とし表示を切り替え`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `切换全出血显示`
+
+### `img.removeFromSectionTitle`
+
+- **en** (source, the studio's existing English): Remove image from this section
+- **es** Español *(UNSIGNED)*: `Quitar imagen de esta sección`
+- **fr** Français *(UNSIGNED)*: `Retirer l’image de cette section`
+- **de** Deutsch *(UNSIGNED)*: `Bild aus diesem Abschnitt entfernen`
+- **it** Italiano *(UNSIGNED)*: `Rimuovi immagine da questa sezione`
+- **pt** Português *(UNSIGNED)*: `Remover imagem desta secção`
+- **nl** Nederlands *(UNSIGNED)*: `Afbeelding uit dit deel verwijderen`
+- **pl** Polski *(UNSIGNED)*: `Usuń obraz z tej sekcji`
+- **ru** Русский *(UNSIGNED)*: `Удалить изображение из этого раздела`
+- **tr** Türkçe *(UNSIGNED)*: `Görseli bu bölümden kaldır`
+- **ar** العربية *(UNSIGNED)*: `إزالة الصورة من هذا القسم`
+- **hi** हिन्दी *(UNSIGNED)*: `इस खंड से चित्र हटाएँ`
+- **mr** मराठी *(UNSIGNED)*: `या विभागातून चित्र काढा`
+- **ja** 日本語 *(UNSIGNED)*: `このセクションから画像を削除`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `从此章节中移除图片`
+
+### `top.exportAria`
+
+- **en** (source, the studio's existing English): Export book
+- **es** Español *(UNSIGNED)*: `Exportar libro`
+- **fr** Français *(UNSIGNED)*: `Exporter le livre`
+- **de** Deutsch *(UNSIGNED)*: `Buch exportieren`
+- **it** Italiano *(UNSIGNED)*: `Esporta libro`
+- **pt** Português *(UNSIGNED)*: `Exportar livro`
+- **nl** Nederlands *(UNSIGNED)*: `Boek exporteren`
+- **pl** Polski *(UNSIGNED)*: `Eksportuj książkę`
+- **ru** Русский *(UNSIGNED)*: `Экспортировать книгу`
+- **tr** Türkçe *(UNSIGNED)*: `Kitabı dışa aktar`
+- **ar** العربية *(UNSIGNED)*: `تصدير الكتاب`
+- **hi** हिन्दी *(UNSIGNED)*: `पुस्तक निर्यात करें`
+- **mr** मराठी *(UNSIGNED)*: `पुस्तक निर्यात करा`
+- **ja** 日本語 *(UNSIGNED)*: `本を書き出す`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `导出书籍`

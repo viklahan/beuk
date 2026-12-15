@@ -48,7 +48,9 @@
       "pics.already": "Already in your library: “{name}”",
       "pics.manage": "Manage pictures",
       "pics.close": "Close",
-      "pics.dupName": "{name} ({n})"
+      "pics.dupName": "{name} ({n})",
+      "img.toggleFullBleedTitle": "Toggle full-bleed display",
+      "img.removeFromSectionTitle": "Remove image from this section"
     },
     "es": {
       "history.auto.imgremove": "Antes de quitar una imagen",
@@ -97,7 +99,9 @@
       "pics.already": "Ya está en tu biblioteca: «{name}»",
       "pics.manage": "Gestionar imágenes",
       "pics.close": "Cerrar",
-      "pics.dupName": "{name} ({n})"
+      "pics.dupName": "{name} ({n})",
+      "img.toggleFullBleedTitle": "Alternar visualización a sangre completa",
+      "img.removeFromSectionTitle": "Quitar imagen de esta sección"
     },
     "fr": {
       "history.auto.imgremove": "Avant de retirer une image",
@@ -146,7 +150,9 @@
       "pics.already": "Déjà dans votre bibliothèque : « {name} »",
       "pics.manage": "Gérer les images",
       "pics.close": "Fermer",
-      "pics.dupName": "{name} ({n})"
+      "pics.dupName": "{name} ({n})",
+      "img.toggleFullBleedTitle": "Basculer l’affichage plein bord",
+      "img.removeFromSectionTitle": "Retirer l’image de cette section"
     },
     "de": {
       "history.auto.imgremove": "Vor dem Entfernen eines Bildes",
@@ -195,7 +201,9 @@
       "pics.already": "Schon in Ihrer Bibliothek: „{name}“",
       "pics.manage": "Bilder verwalten",
       "pics.close": "Schließen",
-      "pics.dupName": "{name} ({n})"
+      "pics.dupName": "{name} ({n})",
+      "img.toggleFullBleedTitle": "Randabfallende Anzeige umschalten",
+      "img.removeFromSectionTitle": "Bild aus diesem Abschnitt entfernen"
     },
     "it": {
       "history.auto.imgremove": "Prima di rimuovere un’immagine",
@@ -244,7 +252,9 @@
       "pics.already": "Già nella tua libreria: «{name}»",
       "pics.manage": "Gestisci immagini",
       "pics.close": "Chiudi",
-      "pics.dupName": "{name} ({n})"
+      "pics.dupName": "{name} ({n})",
+      "img.toggleFullBleedTitle": "Attiva o disattiva la visualizzazione al vivo",
+      "img.removeFromSectionTitle": "Rimuovi immagine da questa sezione"
     },
     "pt": {
       "history.auto.imgremove": "Antes de remover uma imagem",
@@ -293,7 +303,9 @@
       "pics.already": "Já está na sua biblioteca: “{name}”",
       "pics.manage": "Gerir imagens",
       "pics.close": "Fechar",
-      "pics.dupName": "{name} ({n})"
+      "pics.dupName": "{name} ({n})",
+      "img.toggleFullBleedTitle": "Alternar apresentação em sangria total",
+      "img.removeFromSectionTitle": "Remover imagem desta secção"
     },
     "nl": {
       "history.auto.imgremove": "Vóór het verwijderen van een afbeelding",
@@ -342,7 +354,9 @@
       "pics.already": "Staat al in uw bibliotheek: “{name}”",
       "pics.manage": "Afbeeldingen beheren",
       "pics.close": "Sluiten",
-      "pics.dupName": "{name} ({n})"
+      "pics.dupName": "{name} ({n})",
+      "img.toggleFullBleedTitle": "Weergave tot de rand in- of uitschakelen",
+      "img.removeFromSectionTitle": "Afbeelding uit dit deel verwijderen"
     },
     "pl": {
       "history.auto.imgremove": "Przed usunięciem obrazu",
@@ -391,7 +405,9 @@
       "pics.already": "Już jest w Twojej bibliotece: „{name}”",
       "pics.manage": "Zarządzaj obrazami",
       "pics.close": "Zamknij",
-      "pics.dupName": "{name} ({n})"
+      "pics.dupName": "{name} ({n})",
+      "img.toggleFullBleedTitle": "Przełącz wyświetlanie na spad",
+      "img.removeFromSectionTitle": "Usuń obraz z tej sekcji"
     },
     "ru": {
       "history.auto.imgremove": "Перед удалением изображения",
@@ -440,7 +456,9 @@
       "pics.already": "Уже в вашей библиотеке: «{name}»",
       "pics.manage": "Управление изображениями",
       "pics.close": "Закрыть",
-      "pics.dupName": "{name} ({n})"
+      "pics.dupName": "{name} ({n})",
+      "img.toggleFullBleedTitle": "Переключить отображение в обрез",
+      "img.removeFromSectionTitle": "Удалить изображение из этого раздела"
     },
     "tr": {
       "history.auto.imgremove": "Bir görseli kaldırmadan önce",
@@ -489,7 +507,9 @@
       "pics.already": "Zaten kitaplığınızda: “{name}”",
       "pics.manage": "Görselleri yönet",
       "pics.close": "Kapat",
-      "pics.dupName": "{name} ({n})"
+      "pics.dupName": "{name} ({n})",
+      "img.toggleFullBleedTitle": "Tam taşmalı görünümü aç/kapat",
+      "img.removeFromSectionTitle": "Görseli bu bölümden kaldır"
     },
     "ar": {
       "history.auto.imgremove": "قبل إزالة صورة",
@@ -538,7 +558,9 @@
       "pics.already": "موجودة في مكتبتك بالفعل: «{name}»",
       "pics.manage": "إدارة الصور",
       "pics.close": "إغلاق",
-      "pics.dupName": "{name} ({n})"
+      "pics.dupName": "{name} ({n})",
+      "img.toggleFullBleedTitle": "تبديل العرض بملء الصفحة",
+      "img.removeFromSectionTitle": "إزالة الصورة من هذا القسم"
     },
     "hi": {
       "history.auto.imgremove": "तस्वीर हटाने से पहले",
@@ -587,7 +609,9 @@
       "pics.already": "पहले से आपकी लाइब्रेरी में है: “{name}”",
       "pics.manage": "तस्वीरें प्रबंधित करें",
       "pics.close": "बंद करें",
-      "pics.dupName": "{name} ({n})"
+      "pics.dupName": "{name} ({n})",
+      "img.toggleFullBleedTitle": "फ़ुल-ब्लीड प्रदर्शन बदलें",
+      "img.removeFromSectionTitle": "इस खंड से चित्र हटाएँ"
     },
     "mr": {
       "history.auto.imgremove": "चित्र हटवण्यापूर्वी",
@@ -636,7 +660,9 @@
       "pics.already": "आधीच तुमच्या संग्रहात आहे: “{name}”",
       "pics.manage": "चित्रे व्यवस्थापित करा",
       "pics.close": "बंद करा",
-      "pics.dupName": "{name} ({n})"
+      "pics.dupName": "{name} ({n})",
+      "img.toggleFullBleedTitle": "फुल-ब्लीड प्रदर्शन बदला",
+      "img.removeFromSectionTitle": "या विभागातून चित्र काढा"
     },
     "ja": {
       "history.auto.imgremove": "画像を削除する前",
@@ -685,7 +711,9 @@
       "pics.already": "すでにライブラリにあります：「{name}」",
       "pics.manage": "画像を管理",
       "pics.close": "閉じる",
-      "pics.dupName": "{name} ({n})"
+      "pics.dupName": "{name} ({n})",
+      "img.toggleFullBleedTitle": "裁ち落とし表示を切り替え",
+      "img.removeFromSectionTitle": "このセクションから画像を削除"
     },
     "zh-Hans": {
       "history.auto.imgremove": "移除图片之前",
@@ -734,7 +762,9 @@
       "pics.already": "已在你的图库中：“{name}”",
       "pics.manage": "管理图片",
       "pics.close": "关闭",
-      "pics.dupName": "{name} ({n})"
+      "pics.dupName": "{name} ({n})",
+      "img.toggleFullBleedTitle": "切换全出血显示",
+      "img.removeFromSectionTitle": "从此章节中移除图片"
     }
   },
   "html": {

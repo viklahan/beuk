@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-14 — Buttons a screen reader names change language with the studio
+
+When you switch the studio's language, a button whose only name is its tooltip now gets its new name read out in the
+new language straight away; before, a screen reader kept reading it in the language you started in. Five more controls
+had a fixed English name and now follow the language: the Zen button, the footnote box, the picture-suggestion
+search, and the Justified text and Hyphenation switches. The two buttons on a picture in a chapter (full-bleed and
+remove) and the Export button have names in every interface language now.
+
 ## 2026-12-14 — The Kindle eBook check quotes KDP's pages as they read today
 
 Every rule the Kindle eBook check quotes was read again against Amazon's pages today. Amazon has taken down one of its
@@ -34,6 +42,10 @@ language.
 When the circle does not accept a change of yours (for instance, one made just as your role became read-only), the
 line under the book now says so and keeps the change on your device. Before, it showed as "waiting" with no end, and a
 later change being saved could make the line read "Saved to the circle" while that one was not.
+A change too large for the circle to save is now kept the same way: a later, smaller change being saved no longer
+makes the line read "Saved to the circle" while the large one is still not in the circle.
+When your sign-in to Beuk runs out, a circle chapter you already had open stops taking your changes at that moment
+and you are asked to sign in again; before, it kept saving them until you closed the page.
 
 ## 2026-12-14 — Story Insights no longer shows an old page count as current
 

@@ -178,7 +178,7 @@ export function SceneDialog({ c, ydoc, sectionId, at, onClose, onManage }: Props
               id="sceneSuggestQuery"
               type="text"
               style={{ flex: '1 1 220px' }}
-              aria-label="Suggestion search words"
+              aria-label={t('scene.suggest')}
               ref={queryEl}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
