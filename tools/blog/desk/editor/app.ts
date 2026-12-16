@@ -17,6 +17,7 @@ import { schema } from './schema.js';
 import { Sheet } from './sheet.js';
 import { keepSources } from './sources.js';
 import { h, type Check, type Ctx } from './ui.js';
+import { mountColumns } from './columns.js';
 import { BreakView, LockedView, PictureView, placeholders, SourcesView } from './views.js';
 
 let token = document.querySelector('meta[name="desk-token"]')?.getAttribute('content') ?? '';
@@ -353,6 +354,12 @@ async function open(): Promise<void> {
     focusBtn.title = on ? 'Bring back the sections and the side panel' : 'Hide the sections and the side panel';
     window.dispatchEvent(new Event('resize')); // the sheet is wider: its toolbar and insert points are placed again
     view.focus();
+  });
+  // the side columns: drag a grip to resize, fold either away (V, 2026-12-16); the sheet places its toolbar again
+  let placing = 0;
+  mountColumns(root, () => {
+    cancelAnimationFrame(placing);
+    placing = requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
   });
   // a picture dragged over the page shows where it can be let go
   const sheetEl = document.getElementById('ed-sheet')!;
