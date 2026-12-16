@@ -3146,3 +3146,38 @@ test('Round 4 port: a co-author demoted to viewer cannot write a chapter their s
     await env.close();
   }
 });
+
+// V, 2026-12-16: the live socket moves to /agora/ws, so /agora itself stays the public page (client/site/agora.html,
+// which Caddy serves). Before this, Caddy sent /agora to the app, which shadowed that page; see tests/site-pages.test.ts.
+test('the live socket answers at /agora/ws only: /agora itself is no socket', async () => {
+  const env = await createAgoraTestEnv();
+  const attached = attachAgoraWebSocket(env.server, env.hub);
+  const upgradeAt = (p: string) =>
+    new Promise<number>((resolve, reject) => {
+      const req = http.request(env.base + p, {
+        method: 'GET',
+        headers: {
+          Connection: 'Upgrade',
+          Upgrade: 'websocket',
+          'Sec-WebSocket-Version': '13',
+          'Sec-WebSocket-Key': Buffer.from('0123456789abcdef').toString('base64'),
+          Origin: 'https://evil.example',
+        },
+      });
+      req.on('response', (res) => {
+        resolve(res.statusCode ?? 0);
+        res.resume();
+      });
+      req.on('error', reject);
+      req.end();
+    });
+  try {
+    // the socket's path is served (and this upgrade then refused for its origin); any other path is not a socket
+    assert.equal(await upgradeAt('/agora/ws'), 403);
+    assert.equal(await upgradeAt('/agora'), 404);
+    assert.equal(await upgradeAt('/agora/wsx'), 404);
+  } finally {
+    attached.close();
+    await env.close();
+  }
+});
