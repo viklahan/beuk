@@ -40,7 +40,7 @@ import { LangMenu } from './LangMenu';
 import { ThemeButton } from './ThemeButton';
 import { useEditorialUi } from '../revision/state';
 import { AgoraHost, AgoraModeStrip } from '../agora/AgoraHost';
-import { useAgoraState } from '../agora/state';
+import { isAgoraExportAllowed, useAgoraState } from '../agora/state';
 
 /* The studio's frame, with 1.0's structure and ids (client/index.html
    <div id="app">): the top bar, the phone tab row, and the three panes —
@@ -86,7 +86,8 @@ export function Shell() {
   // 1.0's code in the closure reads t() and the interface language at call time
   syncClosureLocale(t as (k: string, p?: Record<string, unknown>) => string, lang);
   const bk = useBook();
-  const inAgora = useAgoraState().activeBook !== null;
+  const agoraBook = useAgoraState().activeBook;
+  const inAgora = agoraBook !== null;
   const [mobile, setMobile] = useState<MobilePane>('structure');
   const [folds, setFolds] = useState<Folds>(readFolds);
   const revUi = useEditorialUi();
@@ -179,7 +180,10 @@ export function Shell() {
     on();
     return () => window.removeEventListener(EXPORT_BUILT_EVENT, on);
   }, []);
-  const canExport = bookOpen && exportReady;
+  // V 2026-12-16: a circle's reviewers and viewers do not export; the button says so (its title, and when pressed)
+  const exportBarred = !isAgoraExportAllowed(agoraBook);
+  const exportBarredWhy = exportBarred ? t('agora.exportOwnersOnly') : null;
+  const canExport = bookOpen && exportReady && !exportBarred;
   // R48: an Export that is not ready because part of the book has not arrived in this tab says why (its title, and a
   // toast when pressed), as the studio's other waiting controls do
   const exportWait = useExportWait(bookOpen && !exportReady ? (bk.book?.ydoc ?? null) : null);
@@ -255,8 +259,8 @@ export function Shell() {
           data-tip="tips.export"
           aria-label={t('top.exportAria')}
           aria-disabled={canExport ? undefined : 'true'}
-          title={!canExport && exportWait ? exportWait : undefined}
-          onClick={canExport ? () => exportOpen() : exportWait ? () => toast(exportWait, 'Info') : undefined}
+          title={!canExport ? (exportBarredWhy ?? exportWait ?? undefined) : undefined}
+          onClick={canExport ? () => exportOpen() : (exportBarredWhy ?? exportWait) ? () => toast((exportBarredWhy ?? exportWait)!, 'Info') : undefined}
         >
           <Icon name="Download" />
           <span className="tb-label">{t('top.export')}</span>
