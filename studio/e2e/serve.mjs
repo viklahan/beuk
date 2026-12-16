@@ -19,7 +19,7 @@
                           (Account hardening, task 4: and /account*, the account page, its confirm pages, account.js
                           and account.css, as Caddy proxies /account*. The Caddyfile's headers are its "?" defaults
                           there: whatever the app sets itself wins.)
-                          (Agora Part 1: and /agora, /agora/*, plus the `/agora` WebSocket upgrade when
+                          (Agora Part 1: and /agora/*, plus the `/agora/ws` WebSocket upgrade when
                           `app.locals.agoraHub` is present, with `appBaseUrl` set to the bound origin.)
 
    - anything else      → client/<path>, else 404
@@ -131,7 +131,7 @@ export async function startServer({ repo, port = 0, api = false, apiConfig = {} 
       return f === base || f.startsWith(base + path.sep) ? f : null;
     };
     // wave 7b + Agora Part 1: proxy /api/*, /read/*, and /agora* to the real app
-    if ((p.startsWith('/api/') || p.startsWith('/read/') || p === '/agora' || p.startsWith('/agora/')) && shelf) {
+    if ((p.startsWith('/api/') || p.startsWith('/read/') || p.startsWith('/agora/')) && shelf) {
       // the app sets its own headers for its answers
       for (const k of Object.keys(headers)) res.removeHeader(k);
       return shelf.app(req, res);

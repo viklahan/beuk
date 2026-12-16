@@ -10,6 +10,7 @@
 #                tools/page-selfchecks/known-not-passing.json (run.mjs exits 1 unless the result is exactly the ledger)
 #   e2e          studio/e2e/book.mjs, one job per group (E2E_ONLY=<group>), against ONE production build of the
 #                studio (the studio-build job, shared as an artifact)
+#   e2e-agora    studio/e2e/agora-two-writers.mjs, Agora's two writers in real browsers, on the same build
 #
 # Runners: standard ubuntu-latest only. Never a larger runner: those are billed even on a public repo.
 # Secrets: none. The suites run on controlled fakes (tests/helpers.ts sets the tool env seams off), and the logs of
@@ -325,3 +326,34 @@ jobs:
           path: ${{ runner.temp }}/e2e-out/
           retention-days: 7
           if-no-files-found: ignore
+
+  # Agora's two writers in real browsers (studio/e2e/agora-two-writers.mjs: carets and tint, simultaneous typing,
+  # offline and reconnect, removal while open), against the same production build, with AGORA_ENABLED on in its own
+  # server. Never run before 2026-12-16 (V: "run it"); a job of its own, as each e2e group is.
+  e2e-agora:
+    name: e2e agora two writers
+    needs: studio-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: mcr.microsoft.com/playwright:v1.61.1-resolute
+      options: --ipc=host --init
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            studio/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: studio
+      - uses: actions/download-artifact@v8
+        with:
+          name: client-next
+          path: .
+      - uses: ./.github/actions/browser
+      - name: agora-two-writers.mjs
+        run: node --no-wasm-code-gc studio/e2e/agora-two-writers.mjs

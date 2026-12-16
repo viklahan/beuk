@@ -221,6 +221,12 @@ export interface AgoraWireMessage {
  */
 export const AGORA_MAX_WS_PAYLOAD_BYTES = 5 * 1024 * 1024;
 
+/**
+ * The path of the live socket, shared by the server (`src/agora/wsServer.ts`) and Studio's transport. Not `/agora`
+ * itself: that is the public page (`client/site/agora.html`), which Caddy serves (V, 2026-12-16).
+ */
+export const AGORA_SOCKET_PATH = '/agora/ws';
+
 const utf8FrameEncoder = new TextEncoder();
 
 /** UTF-8 byte length of a serialized JSON WebSocket frame. */
