@@ -8,7 +8,7 @@ import { randomBytes } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { checkDropsContent, DOWNLOAD_TYPES, DROP_TWISTS, loadDropsContent, parseDrop, SAFE_FILE, type Drop, type DropsContent } from '../../../src/drops/content.js';
+import { checkDropsContent, DOWNLOAD_TYPES, DROP_TWISTS, loadDropsContent, parseDrop, SAFE_FILE, TURN, type Drop, type DropsContent } from '../../../src/drops/content.js';
 import { frontMatter } from '../../../src/weekly/content.js';
 import { addWorktree, forGitHub, isDay, removeWorktree, type Ran, type Setup, type Step } from './publish.js';
 
@@ -25,10 +25,14 @@ export const DROP_MARK = '.desk-pr.json';
 export const dropsRootOf = (blogRoot: string) => path.resolve(blogRoot, '..', '..', 'drops', 'en');
 export const dropDraftDir = (root: string, n: number) => path.join(root, dropDraftFolder(n));
 
-/** What the drop form holds: drop.md, field by field. The three sections are the writer's own text. */
+/** What the drop form holds: drop.md, field by field. The article's parts are the writer's own text: the opening
+ *  scene, the sections before Your turn (each under its own "## " heading), what Your turn hands the reader, its
+ *  steps, and any sections after it. */
 export interface DropFields {
   kind: 'prompt' | 'giveaway';
   title: string;
+  /** One plain line under the title: what this drop is. */
+  what: string;
   deck: string;
   date: string;
   closes: string;
@@ -44,15 +48,21 @@ export interface DropFields {
    *  opened at full size and none shows a visible mark. */
   aiMade: string;
   marksChecked: boolean;
-  thing: string;
+  /** The opening, before the first heading: the scene. */
+  lede: string;
+  /** The sections before Your turn, "## " headings included. */
+  sections: string;
+  /** Your turn: the prompt card or what the giveaway holds. */
+  turn: string;
   steps: string[];
-  craft: string;
+  /** Sections after Your turn, "## " headings included, or empty. */
+  after: string;
 }
 
 const KIND_BUTTON = { prompt: 'Start it in Beuk', giveaway: 'Download it' } as const;
 
 export function blankDrop(kind: DropFields['kind'], date: string): DropFields {
-  return { kind, title: '', deck: '', date, closes: '', button: KIND_BUTTON[kind], picture: '', pictureAlt: '', file: '', small: '', twist: '', reward: '', aiMade: '', marksChecked: false, thing: '', steps: [], craft: '' };
+  return { kind, title: '', what: '', deck: '', date, closes: '', button: KIND_BUTTON[kind], picture: '', pictureAlt: '', file: '', small: '', twist: '', reward: '', aiMade: '', marksChecked: false, lede: '', sections: '', turn: '', steps: [], after: '' };
 }
 
 /** One line of front matter: whitespace folded, and never a value frontMatter would read as a list. */
@@ -62,14 +72,14 @@ const lf = (t: string) => t.replace(/\r\n?/g, '\n').trim();
 /** drop.md for the fields, in the order the Bodega's own drops are written. Empty fields are left out. */
 export function dropText(n: number, f: DropFields): string {
   const head: Array<[string, string]> = [
-    ['number', String(n)], ['kind', f.kind], ['title', f.title], ['deck', f.deck], ['date', f.date], ['closes', f.closes],
+    ['number', String(n)], ['kind', f.kind], ['title', f.title], ['what', f.what], ['deck', f.deck], ['date', f.date], ['closes', f.closes],
     ['button', f.button], ['picture', f.picture], ['pictureAlt', f.pictureAlt], ['file', f.file], ['small', f.small],
     ['twist', f.twist], ['reward', f.reward], ['aiMade', f.aiMade], ['marksChecked', f.marksChecked ? 'yes' : ''],
   ];
   const lines = ['---', ...head.map(([k, v]) => [k, oneLine(v)]).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), '---'];
   const steps = f.steps.map((s) => oneLine(s.replace(/^\d+[.)]\s*/, ''))).filter(Boolean);
-  const body = [`## The drop\n\n${lf(f.thing)}`, `## Take part\n\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}`];
-  if (lf(f.craft)) body.push(`## Craft note\n\n${lf(f.craft)}`);
+  const turn = [lf(f.turn), steps.map((s, i) => `${i + 1}. ${s}`).join('\n')].filter(Boolean).join('\n\n');
+  const body = [lf(f.lede), lf(f.sections), `## ${TURN}\n\n${turn}`.trim(), lf(f.after)].filter(Boolean);
   return `${lines.join('\n')}\n${body.join('\n\n')}\n`;
 }
 
@@ -84,18 +94,25 @@ export function readFields(text: string): DropFields {
     // no front matter: the whole file is the body
   }
   const s = (k: string) => (meta[k] === undefined || meta[k] === null ? '' : Array.isArray(meta[k]) ? `[${(meta[k] as unknown[]).join(', ')}]` : String(meta[k]));
-  const parts = new Map<string, string>();
   const t = body.replace(/\r\n?/g, '\n');
   const heads = [...t.matchAll(/^## (.+)$/gm)];
-  heads.forEach((h, i) => parts.set(h[1].trim(), t.slice(h.index! + h[0].length, heads[i + 1]?.index ?? t.length).trim()));
+  const start = heads[0]?.index ?? t.length;
+  const at = heads.findIndex((h) => h[1].trim() === TURN);
+  // with no Your turn, everything after the opening stays in the sections, for the checks to name
+  const turnStart = at < 0 ? t.length : heads[at].index!;
+  const turnEnd = at < 0 ? t.length : heads[at + 1]?.index ?? t.length;
+  const turnLines = at < 0 ? [] : t.slice(turnStart + heads[at][0].length, turnEnd).split('\n');
+  const first = turnLines.findIndex((l) => /^\s*\d+[.)]\s/.test(l));
   return {
     kind: s('kind') === 'giveaway' ? 'giveaway' : 'prompt',
-    title: s('title'), deck: s('deck'), date: s('date'), closes: s('closes'), button: s('button'),
+    title: s('title'), what: s('what'), deck: s('deck'), date: s('date'), closes: s('closes'), button: s('button'),
     picture: s('picture'), pictureAlt: s('pictureAlt'), file: s('file'), small: s('small'),
     twist: s('twist'), reward: s('reward'), aiMade: s('aiMade'), marksChecked: s('marksChecked') === 'yes',
-    thing: parts.get('The drop') ?? (heads.length ? '' : t.trim()),
-    steps: (parts.get('Take part') ?? '').split('\n').map((l) => l.trim().replace(/^\d+[.)]\s*/, '')).filter(Boolean),
-    craft: parts.get('Craft note') ?? '',
+    lede: t.slice(0, start).trim(),
+    sections: t.slice(start, turnStart).trim(),
+    turn: (first < 0 ? turnLines : turnLines.slice(0, first)).join('\n').trim(),
+    steps: first < 0 ? [] : turnLines.slice(first).map((l) => l.trim().replace(/^\d+[.)]\s*/, '')).filter(Boolean),
+    after: t.slice(turnEnd).trim(),
   };
 }
 
@@ -105,6 +122,8 @@ export interface DropDraftCard {
   saved: number;
   problems: string[];
   pr: { number: number | null; url: string | null; branch: string } | null;
+  /** The draft edits the published drop of its number. */
+  edit: boolean;
 }
 
 /** The published drops, as the Bodega reads them. */
@@ -137,34 +156,88 @@ export function readDropDraft(root: string, n: number): { drop: Drop } | { probl
 }
 
 /** Every problem the Bodega's checks would raise with this draft among the published drops: as published, the
- *  publish's own content step runs the same checks on a copy of main. */
+ *  publish's own content step runs the same checks on a copy of main. An edit's draft stands in for the drop it
+ *  edits. */
 export function checkDropDraft(root: string, n: number): string[] {
-  // every drop has a picture (V, 2026-12-15); the Bodega reads drops without one, the desk does not publish them
+  // every drop has a picture (V, 2026-12-15) and a plain line on what it is (V, 2026-12-16); the Bodega reads drops
+  // without them, the desk does not publish them
   const NO_PICTURE = 'add a picture: every drop has one, at the top of its page';
-  const noPicture = !readFields(readFileSync(path.join(dropDraftDir(root, n), 'drop.md'), 'utf8')).picture;
+  const NO_WHAT = 'add the line under the title that says, in plain words, what the drop is';
+  const fields = readFields(readFileSync(path.join(dropDraftDir(root, n), 'drop.md'), 'utf8'));
+  const own = [...(fields.picture ? [] : [NO_PICTURE]), ...(fields.what.trim() ? [] : [NO_WHAT])];
+  const edit = isDropEdit(root, n);
   const read = readDropDraft(root, n);
-  if ('problem' in read) return noPicture ? [NO_PICTURE, ...(/picture and pictureAlt/.test(read.problem) ? [] : [read.problem])] : [read.problem];
+  if ('problem' in read) return [...own, ...(!fields.picture && /picture and pictureAlt/.test(read.problem) ? [] : [read.problem])];
   let published: DropsContent;
   try {
     published = loadPublishedDrops(root);
   } catch (e) {
     return [`the published drops cannot be read: ${(e as Error).message}`];
   }
-  if (published.all.some((d) => d.number === n)) return [`drop ${n} is published already; a new drop takes the next number`];
-  const others = published.all;
+  const there = published.all.some((d) => d.number === n);
+  if (edit && !there) return [`drop ${n} is not among the published drops any more, so there is nothing to edit; make a new drop instead`];
+  if (!edit && there) return [`drop ${n} is published already; a new drop takes the next number`];
+  const others = published.all.filter((d) => d.number !== n);
   const problems = checkDropsContent({ ...published, all: [read.drop, ...others].sort((a, b) => b.number - a.number) })
     .map((p) => p.replace(/^.*?drop\.md: /, ''));
-  // a draft ahead of a missing number: name the number it waits on, not the whole list
   // the plan's rotation rule: each twist at most once in ten drops
   if (read.drop.twist) {
     const last = others.filter((d) => d.number < n && d.number >= n - 9 && d.twist === read.drop.twist).map((d) => d.number);
     if (last.length) problems.push(`the twist "${DROP_TWISTS[read.drop.twist]}" was used by drop ${last.join(', ')}; each twist comes once in ten drops`);
   }
-  if (noPicture) problems.unshift(NO_PICTURE);
+  problems.unshift(...own);
+  // a draft ahead of a missing number: name the number it waits on, not the whole list
   const max = Math.max(0, ...others.map((d) => d.number));
   if (n > max + 1) return [`drop ${n} needs drop${n - max > 2 ? 's' : ''} ${Array.from({ length: n - max - 1 }, (_, i) => max + 1 + i).join(', ')} published first`, ...problems.filter((p) => !/numbered from 1/.test(p))];
   return problems;
 }
+
+// ---------------------------------------------------------------- editing and unpublishing a published drop
+
+/** The mark in a draft's folder that says it edits the published drop of its number (V, 2026-12-16: "add Edit and
+ *  Unpublish"). Without it, a draft is a new drop. */
+export const DROP_EDIT = '.desk-edit';
+export const isDropEdit = (root: string, n: number) => existsSync(path.join(dropDraftDir(root, n), DROP_EDIT));
+
+/** A published drop into a draft of its own number, to edit in the desk's form: drop.md and the files it names, with
+ *  the edit mark. A draft already there (an edit begun earlier) is kept as it is. */
+export function editPublishedDrop(root: string, n: number): 'made' | 'exists' | { refused: string } {
+  let published: DropsContent;
+  try {
+    published = loadPublishedDrops(root);
+  } catch (e) {
+    return { refused: `the published drops cannot be read: ${(e as Error).message}` };
+  }
+  const d = published.all.find((x) => x.number === n);
+  if (!d) return { refused: `there is no published drop ${n}` };
+  const dir = dropDraftDir(root, n);
+  if (existsSync(dir)) return isDropEdit(root, n) ? 'exists' : { refused: `the folder ${dropDraftFolder(n)} is there already and is not an edit; move it aside first` };
+  const tmp = path.join(root, `_draft-~edit-${randomBytes(6).toString('hex')}`);
+  mkdirSync(tmp);
+  try {
+    for (const name of ['drop.md', d.picture, d.file].filter((x): x is string => !!x)) copyFileSync(path.join(d.dir, name), path.join(tmp, name));
+    writeFileSync(path.join(tmp, DROP_EDIT), `${JSON.stringify({ edits: n }, null, 2)}\n`);
+    renameSync(tmp, dir);
+  } catch (e) {
+    rmSync(tmp, { recursive: true, force: true });
+    return { refused: `the drop could not be copied: ${(e as Error).message}` };
+  }
+  return 'made';
+}
+
+/** Why the published drop cannot be unpublished, or null when it can. The Bodega numbers its drops from 1 without
+ *  gaps, so only the newest can go; and its tests and Housekeeping check need at least one drop on main. */
+export function unpublishProblem(published: Drop[], n: number): string | null {
+  const max = Math.max(0, ...published.map((d) => d.number));
+  if (!published.some((d) => d.number === n)) return `there is no published drop ${n}`;
+  if (n !== max) return `only the newest drop (No. ${max}) can be unpublished: the Bodega numbers its drops from 1 without gaps, so taking out No. ${n} would leave a gap. Edit it instead`;
+  if (published.length === 1) return 'it is the only drop: the Bodega’s tests and its Housekeeping check need at least one drop on main. Publish another drop first, or edit this one';
+  return null;
+}
+
+/** Where the mark of an unpublish's pull request is kept: a folder git ignores (_draft-*) and the Bodega and the
+ *  drafts list never read (no three-digit name of its own). */
+export const unpublishDir = (root: string, n: number) => path.join(root, `${dropDraftFolder(n)}-unpublish`);
 
 export function listDropDrafts(root: string): DropDraftCard[] {
   if (!existsSync(root)) return [];
@@ -174,7 +247,7 @@ export function listDropDrafts(root: string): DropDraftCard[] {
     .map((m) => {
       const n = Number(m[1]);
       const file = path.join(root, m[0], 'drop.md');
-      return { number: n, fields: readFields(readFileSync(file, 'utf8')), saved: statSync(file).mtimeMs, problems: checkDropDraft(root, n), pr: readDropMark(dropDraftDir(root, n)) };
+      return { number: n, fields: readFields(readFileSync(file, 'utf8')), saved: statSync(file).mtimeMs, problems: checkDropDraft(root, n), pr: readDropMark(dropDraftDir(root, n)), edit: isDropEdit(root, n) };
     })
     .sort((a, b) => b.number - a.number);
 }
@@ -296,13 +369,18 @@ export const onItsDay = (date: string) => new Date(`${date}T12:00:00Z`);
 
 // ---------------------------------------------------------------- publishing a drop (as spec 5, for the Bodega)
 
+/** What a publish does to main: a new drop, an edit of a published one, or a published one taken out. */
+export type DropMode = 'new' | 'edit' | 'unpublish';
+
 export interface DropPublication {
   number: number;
+  mode: DropMode;
   title: string;
   branch: string;
   prTitle: string;
   body: string;
-  files: string[];
+  /** The repo paths the pull request touches, each with what happens to it. */
+  files: Array<{ path: string; change: 'added' | 'changed' | 'removed' }>;
   state: 'checking' | 'checked' | 'failed' | 'opening' | 'opened';
   steps: Step[];
   base: string | null;
@@ -310,19 +388,26 @@ export interface DropPublication {
   pr: { number: number; url: string } | null;
 }
 
-const DROP_STEPS: Array<[string, string]> = [
+const WRITE_STEP: Record<DropMode, string> = {
+  new: 'Write the drop into it',
+  edit: 'Write the edited drop over the published one',
+  unpublish: 'Take the drop out of it',
+};
+const DROP_STEPS = (mode: DropMode): Array<[string, string]> => [
   ['fetch', 'Fetch main from GitHub'],
   ['worktree', 'Make a clean copy of main'],
-  ['write', 'Write the drop into it'],
+  ['write', WRITE_STEP[mode]],
   ['content', 'The Bodega’s content checks'],
   ['tests', 'The Bodega’s tests'],
   ['branch', 'Check the branch is free on GitHub'],
-  ['commit', 'Commit the drop’s files'],
+  ['commit', mode === 'unpublish' ? 'Commit the removal' : 'Commit the drop’s files'],
   ['push', 'Push the branch to GitHub'],
   ['pr', 'Open the pull request'],
 ];
-const freshSteps = (): Step[] => DROP_STEPS.map(([id, name]) => ({ id, name, state: 'waiting', said: '' }));
+const freshSteps = (mode: DropMode): Step[] => DROP_STEPS(mode).map(([id, name]) => ({ id, name, state: 'waiting', said: '' }));
 const tail = (r: Ran) => (r.err || r.out).trim().split('\n').slice(-3).join(' ').slice(0, 400) || `it stopped with code ${r.code}`;
+/** The branch each kind of publish pushes to: never main, never anything else. */
+export const dropBranch = (n: number, mode: DropMode) => `bodega/${pad(n)}${mode === 'new' ? '' : `-${mode}`}`;
 
 async function step<T>(p: DropPublication, id: string, act: (st: Step) => Promise<T>): Promise<T> {
   const st = p.steps.find((x) => x.id === id)!;
@@ -342,19 +427,60 @@ async function git(s: Setup, cwd: string, ...args: string[]): Promise<string> {
   if (r.code !== 0) throw new Error(tail(r));
   return r.out.trim();
 }
-const draftDirOf = (s: Setup, n: number) => dropDraftDir(path.join(s.repo, 'content', 'drops', 'en'), n);
+const dropsOf = (s: Setup) => path.join(s.repo, 'content', 'drops', 'en');
+const draftDirOf = (s: Setup, n: number) => dropDraftDir(dropsOf(s), n);
+/** Where a publish keeps its pull request's mark: the draft's folder, or an unpublish's own. */
+const markDirOf = (s: Setup, p: DropPublication) => (p.mode === 'unpublish' ? unpublishDir(dropsOf(s), p.number) : draftDirOf(s, p.number));
 
-/** The draft's files into the worktree as content/drops/en/<NNN>/: drop.md and the files it names, nothing else. */
-export function writeDrop(wt: string, draftDir: string, n: number): { files: string[]; title: string } | { refused: string } {
+const sameBytes = (a: string, b: string) => existsSync(a) && existsSync(b) && readFileSync(a).equals(readFileSync(b));
+
+/** The draft's files into the worktree as content/drops/en/<NNN>/: drop.md and the files it names, nothing else. A
+ *  new drop goes only where main has none; an edit replaces the published drop's folder, files it no longer names
+ *  included, and is refused when it changes nothing. */
+export function writeDrop(wt: string, draftDir: string, n: number, edit = false): { files: DropPublication['files']; title: string } | { refused: string } {
   const en = path.join(wt, 'content', 'drops', 'en');
   const to = path.join(en, pad(n));
-  if (existsSync(to)) return { refused: `main has drop ${n} already: the draft takes the next number. Make a new drop and copy this one's words into it.` };
+  const at = (name: string) => `content/drops/en/${pad(n)}/${name}`;
+  if (!edit && existsSync(to)) return { refused: `main has drop ${n} already: the draft takes the next number. Make a new drop and copy this one's words into it.` };
+  if (edit && !existsSync(path.join(to, 'drop.md'))) return { refused: `main has no drop ${n} to edit any more` };
   const f = readFields(readFileSync(path.join(draftDir, 'drop.md'), 'utf8'));
   const names = ['drop.md', f.picture, f.file].filter((x): x is string => !!x);
   for (const name of names) if (!existsSync(path.join(draftDir, name))) return { refused: `${name} is not in the draft's folder` };
+  const files: DropPublication['files'] = [];
+  if (edit) {
+    for (const name of readdirSync(to)) {
+      if (!names.includes(name) && statSync(path.join(to, name)).isFile()) files.push({ path: at(name), change: 'removed' });
+    }
+    for (const name of names) {
+      if (!existsSync(path.join(to, name))) files.push({ path: at(name), change: 'added' });
+      else if (!sameBytes(path.join(to, name), path.join(draftDir, name))) files.push({ path: at(name), change: 'changed' });
+    }
+    if (!files.length) return { refused: `the draft is the same as drop ${n} on main: there is nothing to publish` };
+    for (const x of files.filter((y) => y.change === 'removed')) unlinkSync(path.join(wt, x.path));
+  } else {
+    files.push(...names.map((name) => ({ path: at(name), change: 'added' as const })));
+  }
   mkdirSync(to, { recursive: true });
   for (const name of names) copyFileSync(path.join(draftDir, name), path.join(to, name));
-  return { files: names.map((x) => `content/drops/en/${pad(n)}/${x}`), title: f.title };
+  return { files: files.sort((a, b) => a.path.localeCompare(b.path)), title: f.title };
+}
+
+/** The published drop's folder out of the worktree, if the Bodega lets it go (unpublishProblem). */
+export function removeDrop(wt: string, n: number): { files: DropPublication['files']; title: string } | { refused: string } {
+  const en = path.join(wt, 'content', 'drops', 'en');
+  let published: DropsContent;
+  try {
+    published = loadDropsContent(en);
+  } catch (e) {
+    return { refused: `main's drops cannot be read: ${(e as Error).message}` };
+  }
+  const problem = unpublishProblem(published.all, n);
+  if (problem) return { refused: problem };
+  const dir = path.join(en, pad(n));
+  const title = published.all.find((d) => d.number === n)!.title;
+  const files = readdirSync(dir).filter((name) => statSync(path.join(dir, name)).isFile()).sort().map((name) => ({ path: `content/drops/en/${pad(n)}/${name}`, change: 'removed' as const }));
+  rmSync(dir, { recursive: true, force: true });
+  return { files, title };
 }
 
 /** The Bodega's content checks on the worktree: every drop parses, and checkDropsContent finds nothing. */
@@ -380,16 +506,32 @@ export async function dropTests(s: Setup, wt: string): Promise<{ passed: boolean
   return { passed: false, said: `${fail} of ${tests} failed: ${names.join('; ') || tail(r)}` };
 }
 
-export function dropPrBody(p: DropPublication, f: DropFields): string {
+export function dropPrBody(p: DropPublication, f: DropFields | null): string {
   const said = (id: string) => p.steps.find((x) => x.id === id)!;
+  const lead =
+    p.mode === 'unpublish'
+      ? [
+          `Takes Drop No. ${p.number}, “${oneLine(p.title)}”, out of the Bodega. Unpublished in the blog desk.`,
+          '',
+          `Once this is merged and the site deployed, beuk.studio/bodega/${p.number} answers “not found”, and the drop leaves the /bodega list and the sitemap.`,
+        ]
+      : p.mode === 'edit'
+        ? [
+            `An edit to Drop No. ${p.number} for the Bodega, made in the blog desk: “${oneLine(f!.title)}”.`,
+            '',
+            `beuk.studio/bodega/${p.number} shows the change once this is merged and the site deployed${f!.date ? ` (the drop appears on ${f!.date}, UTC)` : ''}.`,
+          ]
+        : [
+            `Drop No. ${p.number} for the Bodega, written in the blog desk: a ${f!.kind}, “${oneLine(f!.title)}”.`,
+            '',
+            `It appears at beuk.studio/bodega/${p.number} on ${f!.date} (UTC), once this is merged and the site deployed${f!.closes ? `, and closes after ${f!.closes}` : ''}. Until its day it stays hidden.`,
+          ];
   return forGitHub([
-    `Drop No. ${p.number} for the Bodega, written in the blog desk: a ${f.kind}, “${oneLine(f.title)}”.`,
+    ...lead,
     '',
-    `It appears at beuk.studio/bodega/${p.number} on ${f.date} (UTC), once this is merged and the site deployed${f.closes ? `, and closes after ${f.closes}` : ''}. Until its day it stays hidden.`,
+    '**What changes in the repo**',
     '',
-    '**What goes into the repo**',
-    '',
-    ...p.files.map((x) => `- \`${x}\` (added)`),
+    ...p.files.map((x) => `- \`${x.path}\` (${x.change})`),
     '',
     '**Checks**',
     '',
@@ -400,7 +542,7 @@ export function dropPrBody(p: DropPublication, f: DropFields): string {
 async function runDropChecks(s: Setup, p: DropPublication): Promise<void> {
   const draftDir = draftDirOf(s, p.number);
   p.state = 'checking';
-  p.steps = freshSteps();
+  p.steps = freshSteps(p.mode);
   p.files = [];
   try {
     p.base = await step(p, 'fetch', async () => {
@@ -409,11 +551,11 @@ async function runDropChecks(s: Setup, p: DropPublication): Promise<void> {
     });
     p.worktree = await step(p, 'worktree', () => addWorktree(s, p.base!));
     await step(p, 'write', async (st) => {
-      const w = writeDrop(p.worktree!, draftDir, p.number);
+      const w = p.mode === 'unpublish' ? removeDrop(p.worktree!, p.number) : writeDrop(p.worktree!, draftDir, p.number, p.mode === 'edit');
       if ('refused' in w) throw new Error(w.refused);
       p.files = w.files;
       p.title = w.title;
-      p.prTitle = `Bodega: Drop No. ${p.number}, ${oneLine(w.title)}`;
+      p.prTitle = p.mode === 'unpublish' ? `Bodega: unpublish Drop No. ${p.number}, ${oneLine(w.title)}` : `Bodega: ${p.mode === 'edit' ? 'edit ' : ''}Drop No. ${p.number}, ${oneLine(w.title)}`;
       st.said = `content/drops/en/${pad(p.number)}`;
     });
     await step(p, 'content', async () => {
@@ -425,7 +567,7 @@ async function runDropChecks(s: Setup, p: DropPublication): Promise<void> {
       if (!t.passed) throw new Error(t.said);
       st.said = t.said;
     });
-    p.body = dropPrBody(p, readFields(readFileSync(path.join(draftDir, 'drop.md'), 'utf8')));
+    p.body = dropPrBody(p, p.mode === 'unpublish' ? null : readFields(readFileSync(path.join(draftDir, 'drop.md'), 'utf8')));
     p.state = 'checked';
   } catch {
     p.state = 'failed';
@@ -434,21 +576,23 @@ async function runDropChecks(s: Setup, p: DropPublication): Promise<void> {
   }
 }
 
-export function checkDrop(s: Setup, n: number): { pub: DropPublication; done: Promise<void> } {
-  const pub: DropPublication = { number: n, title: '', branch: `bodega/${pad(n)}`, prTitle: '', body: '', files: [], state: 'checking', steps: freshSteps(), base: null, worktree: null, pr: null };
+export function checkDrop(s: Setup, n: number, mode: DropMode = 'new'): { pub: DropPublication; done: Promise<void> } {
+  const pub: DropPublication = { number: n, mode, title: '', branch: dropBranch(n, mode), prTitle: '', body: '', files: [], state: 'checking', steps: freshSteps(mode), base: null, worktree: null, pr: null };
   return { pub, done: runDropChecks(s, pub) };
 }
 
 const stateOf = (p: DropPublication): DropPublication['state'] => p.state;
 
-/** "Open pull request": commit the drop's folder alone on the worktree's detached HEAD, push it to origin as
- *  bodega/<NNN> (never anywhere else), and open the pull request with gh. Never a merge, never a deploy. */
+/** "Open pull request": commit the drop's folder alone on the worktree's detached HEAD, push it to origin as its
+ *  bodega/ branch (never anywhere else), and open the pull request with gh. Never a merge, never a deploy. */
 export async function openDrop(s: Setup, p: DropPublication): Promise<void> {
   if (p.state !== 'checked') return;
   p.state = 'opening';
-  const draftDir = draftDirOf(s, p.number);
-  const mark = (pr: { number: number; url: string } | null) =>
-    writeFileSync(path.join(draftDir, DROP_MARK), `${JSON.stringify({ number: pr?.number ?? null, url: pr?.url ?? null, branch: p.branch, at: s.today() }, null, 2)}\n`);
+  const mark = (pr: { number: number; url: string } | null) => {
+    const dir = markDirOf(s, p);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path.join(dir, DROP_MARK), `${JSON.stringify({ number: pr?.number ?? null, url: pr?.url ?? null, branch: p.branch, at: s.today() }, null, 2)}\n`);
+  };
   try {
     await git(s, s.repo, 'fetch', 'origin', 'main');
     if ((await git(s, s.repo, 'rev-parse', 'refs/remotes/origin/main')) !== p.base) {
@@ -468,7 +612,7 @@ export async function openDrop(s: Setup, p: DropPublication): Promise<void> {
       await git(s, wt, 'add', '-A', '--', `content/drops/en/${pad(p.number)}`);
       const stray = [await git(s, wt, 'diff', '--name-only'), await git(s, wt, 'ls-files', '--others', '--exclude-standard')].filter(Boolean).join('\n');
       if (stray) throw new Error(`something else changed in the copy of main, and is not committed: ${stray.split('\n').join(', ')}`);
-      await git(s, wt, 'commit', '-q', '-m', p.prTitle, '-m', 'Written in the blog desk. The checks are in the pull request.');
+      await git(s, wt, 'commit', '-q', '-m', p.prTitle, '-m', `${p.mode === 'unpublish' ? 'Unpublished' : p.mode === 'edit' ? 'Edited' : 'Written'} in the blog desk. The checks are in the pull request.`);
       st.said = await git(s, wt, 'rev-parse', '--short', 'HEAD');
     });
     await step(p, 'push', () => git(s, wt, 'push', '-q', 'origin', `HEAD:refs/heads/${p.branch}`));
@@ -499,4 +643,9 @@ export async function openDrop(s: Setup, p: DropPublication): Promise<void> {
 export function removeDropDraft(root: string, n: number): void {
   if (!hasDropDraft(root, n)) return;
   rmSync(dropDraftDir(root, n), { recursive: true, force: true, maxRetries: 5 });
+}
+
+/** An unpublish's mark, once main no longer has the drop: a person's click only. */
+export function removeUnpublishMark(root: string, n: number): void {
+  rmSync(unpublishDir(root, n), { recursive: true, force: true, maxRetries: 5 });
 }

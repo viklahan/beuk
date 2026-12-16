@@ -11,30 +11,48 @@
 .dr-card h3 a:hover{text-decoration:underline}
 .dr-stamp{margin:0;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
 .dr-deck{margin:0;font-family:var(--book);font-size:17px;line-height:1.55;color:var(--muted)}
+/* what the Bodega is, as the opening of an article, before any drop (V, 2026-12-16) */
+.dr-about{max-width:720px;margin:4px 0 6px;font-family:var(--book);font-size:18.5px;line-height:1.7}
+.dr-about p{margin:0 0 14px;text-align:justify;hyphens:auto}
+.dr-about p:first-child{font-size:21px;line-height:1.6}
+.dr-what{margin:0;font-size:16px;font-weight:600;line-height:1.5}
+.dr-card .dr-what{font-size:14.5px}
 .dr-none{font-family:var(--book);font-size:18px;color:var(--muted);padding:26px 0}
 
-/* one drop: the eight parts, top to bottom */
-.dr-drop{max-width:720px;padding:22px 0 10px;display:grid;gap:18px}
+/* one drop: an article, top to bottom (V, 2026-12-16) */
+.dr-drop{max-width:720px;padding:22px 0 10px;display:grid;gap:22px}
+.dr-head{display:grid;gap:12px}
 .dr-drop h1{font-size:clamp(32px,4.6vw,48px);text-wrap:balance;margin:0}
 .dr-hook{margin:0;font-family:var(--book);font-size:20px;line-height:1.55;color:var(--muted)}
 .dr-recipe{margin:0;display:flex;flex-wrap:wrap;gap:8px}
 .dr-recipe span{font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--card)}
 .dr-pic{margin:0}
 .dr-pic img{display:block;width:100%;height:auto;border-radius:12px}
-.dr-thing{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;font-family:var(--book);font-size:18px;line-height:1.65}
-.dr-thing p,.dr-craft p{margin:0 0 12px}
-.dr-thing p:last-child,.dr-craft p:last-child{margin-bottom:0}
-.dr-thing ul{margin:0 0 12px;padding-left:1.2em;display:grid;gap:8px}
-.dr-thing blockquote{margin:0 0 12px;padding-left:16px;border-left:3px solid var(--accent2);font-style:italic}
-.dr-steps h2,.dr-craft h2{font-size:22px;margin:0 0 8px}
-.dr-steps ol{margin:0;padding-left:1.3em;display:grid;gap:6px;font-size:17px;line-height:1.55}
-.dr-go{margin:4px 0 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.dr-btn{display:inline-block;font-weight:800;font-size:17px;border-radius:999px;padding:13px 28px;background:var(--cta);color:var(--cta-ink);text-decoration:none}
+.dr-lede,.dr-part,.dr-turn{font-family:var(--book);font-size:18.5px;line-height:1.7}
+.dr-lede p,.dr-part p,.dr-turn p{margin:0 0 14px;text-align:justify;hyphens:auto}
+.dr-lede > p:first-child{font-size:21px;line-height:1.6}
+.dr-lede > p:first-child::first-letter{float:left;font-size:3.3em;line-height:.85;padding:6px 8px 0 0;font-weight:600;color:var(--accent)}
+.dr-part h2,.dr-turn h2{font-size:clamp(22px,2.8vw,27px);margin:0 0 12px;text-wrap:balance}
+.dr-part{border-top:1px solid var(--line);padding-top:22px}
+.dr-part ul,.dr-lede ul{margin:0 0 14px;padding-left:1.2em;display:grid;gap:6px}
+.dr-part blockquote,.dr-lede blockquote{margin:6px 0 16px;padding:14px 18px;border-left:3px solid var(--accent2);background:var(--card);border-radius:0 10px 10px 0;font-style:italic}
+.dr-pull{margin:8px auto 16px;padding:16px 0;border-top:2px solid var(--amber);border-bottom:2px solid var(--amber);text-align:center}
+.dr-pull p{margin:0!important;font-size:clamp(21px,2.8vw,25px);font-style:italic;line-height:1.4;text-align:center!important;hyphens:manual!important;color:var(--accent2)}
+/* Your turn: where the reader is handed the drop */
+.dr-turn{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:14px;padding:24px 26px;display:grid;gap:4px}
+.dr-turn ul{margin:2px 0 16px;padding:14px 18px;list-style:none;display:grid;gap:8px;border:1px dashed var(--line);border-radius:10px}
+.dr-turn ul li::before{content:"·";color:var(--accent);font-weight:800;margin-right:10px}
+.dr-steps{margin:0 0 6px;padding-left:1.4em;display:grid;gap:10px;font-family:var(--ui,inherit);font-size:17px;line-height:1.55}
+.dr-steps li::marker{color:var(--accent);font-weight:800}
+.dr-go{margin:10px 0 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.dr-btn{display:inline-block;font-family:var(--ui,inherit);font-weight:800;font-size:17px;border-radius:999px;padding:13px 28px;background:var(--cta);color:var(--cta-ink);text-decoration:none}
 .dr-btn:hover{background:var(--accent2)}
 .dr-hint{font-size:14px;color:var(--muted)}
 .dr-closed{margin:4px 0 0;font-weight:700;color:var(--muted)}
-.dr-craft{border-top:1px solid var(--line);padding-top:16px;font-family:var(--book);font-size:17px;line-height:1.6}
-.dr-ai{margin:0;font-size:14.5px;font-weight:700;color:var(--muted)}
+.dr-ai{margin:8px 0 0!important;font-size:14.5px;font-weight:700;color:var(--muted);text-align:left!important}
 .dr-small{margin:0;font-size:13.5px;color:var(--muted)}
+.dr-from{max-width:720px;margin:6px 0 0;padding:14px 0 0;border-top:1px solid var(--line);font-size:15px;line-height:1.55;color:var(--muted)}
+.dr-from p{margin:0}
+.dr-from a{color:var(--accent);font-weight:700}
 .dr-around{max-width:720px;display:flex;justify-content:space-between;gap:12px;padding:24px 0 10px;border-top:1px solid var(--line);margin-top:14px;font-weight:800;font-size:15px}
 .dr-around a{color:var(--accent)}

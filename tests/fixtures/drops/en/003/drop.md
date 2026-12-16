@@ -6,10 +6,12 @@ deck: This one waits for its day.
 date: 2027-01-05
 button: Start it in Beuk
 ---
-## The drop
+Not yet.
+
+## Waiting
 
 A secret.
 
-## Take part
+## Your turn
 
 1. Wait.
