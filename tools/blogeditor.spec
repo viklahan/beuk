@@ -545,3 +545,53 @@ D9. The two bare tables.
     They are left as they are, for the round trip. Wrapping them is a look change, for another PR if you
     want it.
     DECIDED: left as they are.
+
+D10. Drops in the desk, or a tool of their own.
+    V asked whether the Bodega's upload screen should be part of this desk or separate.
+    DECIDED (V, 2026-12-15): part of this desk. Section 10.
+
+
+10. BODEGA DROPS
+
+The desk also writes the Bodega's drops (src/drops/content.ts reads them; PR 281 added the Bodega). Same
+desk, same rules from section 0: it runs on this machine, it never deploys, never merges, never pushes to
+rocket, and nothing new is installed.
+
+10.1 Choosing the type
+The articles list and the drops list (/drops) have a switch at the top: Blog posts, Bodega drops. New has a
+type picker, "Blog post" or "Bodega drop", that swaps the form below it without script (CSS :has). A blog
+post keeps every rule in section 3; a drop is held to its own format, not to the word count or the sources.
+
+10.2 The stored drop
+content/drops/en/<NNN>/drop.md, with its picture and download beside it, exactly as src/drops/content.ts
+reads them: front matter number, kind (prompt | giveaway), title, deck, date, button, and optionally closes,
+picture + pictureAlt, file and small (the last two for a giveaway only); then ## The drop, ## Take part (one
+to three numbered steps) and an optional ## Craft note. Also optional (V, 2026-12-15): twist and reward, each
+one key from DROP_TWISTS and DROP_REWARDS, shown on the page; and aiMade, the AI tool that made the picture or
+download. An AI-made drop is labelled "Made with AI (<tool>)", needs marksChecked: yes (every picture opened
+at full size, none with a visible mark), has "made-with-ai" in its download's name, and never calls itself
+exclusive, original art, yours alone or one of a kind. The form has a field for each, and nothing more.
+The desk adds two rules the Bodega does not: every drop has a picture (V, 2026-12-15), and a twist comes
+once in ten drops (the drops plan's rotation rule). Setting aiMade renames the download to say so.
+
+10.3 Drafts
+A new drop takes the next number and lives in content/drops/en/_draft-NNN until it is published. The Bodega
+reads only three-digit folders, so it never shows a draft; .gitignore and .dockerignore keep drafts out of
+git and the image. The desk runs drops only when its root is a checkout's content/blog/en, or when it is
+started with drops: a content folder on its own has no drops beside it to write into.
+Saving: the form posts as multipart, with the run's token, from the desk's own origin. An upload's name is
+made safe; a picture is .jpg, .png or .webp, a download one of the Bodega's DOWNLOAD_TYPES, each up to 25 MB.
+A new file replaces the one the drop named. Turning a giveaway into a prompt removes its download and small
+print. The checks panel shows what parseDrop and checkDropsContent say about the draft among the published
+drops (numbers without gaps, dates in order, named files present), and that its number is not taken.
+
+10.4 Preview
+/drops/preview/N frames the draft as the Bodega will serve it on its day (noon UTC on its date), among the
+published drops. Its files come from the draft's folder, and only the picture and download that drop.md
+names. There is no PDF for a drop.
+
+10.5 Publish
+As for an article (section 5), in a worktree of origin/main: copy drop.md and the files it names to
+content/drops/en/NNN (refused if main has NNN already), run checkDropsContent and tests/drops.test.ts,
+commit that folder alone on branch bodega/NNN, push it, and open the pull request "Bodega: Drop No. N,
+Title". V merges and deploys. The draft is removed only on a click, and only once main has the drop.

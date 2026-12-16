@@ -50,7 +50,7 @@ export function blockName(n: PMNode): string {
   return NAMES[n.type.name] ?? n.type.name;
 }
 const plainCaption = (c: Node[] | null) => (c ?? []).map((x) => (typeof x === 'string' ? x : '')).join('');
-const words = (doc: PMNode) => doc.textBetween(0, doc.content.size, ' ', ' ').split(/\s+/).filter(Boolean).length;
+export const words = (doc: PMNode) => doc.textBetween(0, doc.content.size, ' ', ' ').split(/\s+/).filter(Boolean).length;
 
 export class Panels {
   private sectionsPanel: Panel;
@@ -67,7 +67,10 @@ export class Panels {
       right.append(h('details', { class: 'ed-group', open: true }, h('summary', {}, h('h2', {}, title)), body));
       return body;
     };
-    this.sectionsPanel = new Panel(left, () => this.sectionsKey(), () => this.drawSections());
+    // the sections sit in a card, as the inspector's groups and the drop form's parts do
+    const secsBox = h('div', { class: 'ed-group ed-secs-box' });
+    left.append(secsBox);
+    this.sectionsPanel = new Panel(secsBox, () => this.sectionsKey(), () => this.drawSections());
     this.block = new Panel(group('Block', 'block'), () => this.blockKey(), () => this.drawBlock());
     this.article = new Panel(group('Article', 'article'), () => JSON.stringify([ctx.front(), this.leadStamp]), () => this.drawArticle());
     this.sources = new Panel(group('Sources', 'sources'), () => JSON.stringify([readSources(this.state.doc), [...citations(this.state.doc)]]), () => this.drawSources());
@@ -194,6 +197,7 @@ export class Panels {
         h('p', { class: 'ed-hint' }, 'The desk keeps this block exactly as it is written in post.html. It can be moved or deleted; it is never rewritten.'));
     }
     out.push(tool('Add a block after this one', { class: 'ed-btn wide', 'data-pops': '' }, () => this.ctx.palette(b.index + 1, document.getElementById('ed-block')!)));
+    out.push(h('p', { class: 'ed-hint' }, 'To add a picture, drag it onto the page or paste it: it goes in after the block it lands on, or the block the cursor is in.'));
     return out;
   }
 

@@ -156,3 +156,22 @@ body.desk-editor{height:100vh;display:flex;flex-direction:column;overflow:hidden
 .ed-where legend{font-weight:700;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;padding:0}
 .ed-where select{font:500 13px var(--ui);padding:7px 9px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel);color:var(--ink);max-width:260px}
 
+
+/* the bar's length: words and minutes, beside the tools */
+.ed-words{font:500 12px var(--mono);color:var(--muted);white-space:nowrap;padding-right:4px}
+/* Publish… with rules left to keep: the count in the button, so the Checks need not be opened for it */
+.desk .btn.small.go.fixes{white-space:nowrap}
+.ed-tools .btn{white-space:nowrap}
+/* Focus: the sections and the side panel go, and the page sits alone on the desk */
+.ed-focus .ed{grid-template-columns:minmax(0,1fr)}
+.ed-focus .ed-sections,.ed-focus .ed-inspector{display:none}
+.ed-focus .ed-sheet{padding-top:64px}
+/* the side panels: cards on the desk's table, as the drop form's parts are */
+.ed-sections,.ed-inspector{background:var(--panel-3) var(--dots)}
+.ed-group{border-radius:14px;padding:0 16px}
+.ed-group summary h2{font:600 16px var(--book);letter-spacing:0;text-transform:none;color:var(--ink)}
+.ed-secs-box{padding:14px 12px 14px}
+.ed-secs-box .ed-h{font:600 16px var(--book);letter-spacing:0;text-transform:none;color:var(--ink);margin:0 4px 12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+/* a picture dragged over the page: where it can be let go */
+.ed-sheet.ed-dropping{box-shadow:inset 0 0 0 3px var(--accent)}
+.ed-sheet.ed-dropping::after{content:"Let go to add the picture after the block under the pointer";position:sticky;bottom:18px;display:block;width:max-content;max-width:90%;margin:18px auto 0;padding:9px 14px;border-radius:999px;background:var(--ink);color:#f1f5f2;font:600 13px var(--ui);pointer-events:none}

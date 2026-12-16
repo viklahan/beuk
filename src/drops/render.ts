@@ -1,7 +1,7 @@
 import type { Config } from '../config.js';
 import { schoolPage } from '../school/render.js';
 import { escapeHtml as esc } from '../warmth/markdown.js';
-import { isOpen, released, type Drop, type DropBlock, type DropsContent } from './content.js';
+import { DROP_REWARDS, DROP_TWISTS, isOpen, released, type Drop, type DropBlock, type DropsContent } from './content.js';
 
 /**
  * The Bodega pages (/bodega), in the School's shell
@@ -94,6 +94,13 @@ export function renderDrop(config: Config, c: DropsContent, d: Drop, now: Date =
     : '';
   const craft = d.craft.length ? `<section class="dr-craft" aria-labelledby="dr-c"><h2 id="dr-c">Craft note</h2>${blocks(d.craft)}</section>` : '';
   const small = d.small ? `<p class="dr-small">${esc(d.small)}</p>` : '';
+  // the drop's recipe, as the writer reads it: its twist and what they take away
+  const recipe = [d.twist ? `<span>Twist: ${esc(DROP_TWISTS[d.twist])}</span>` : '', d.reward ? `<span>You get: ${esc(DROP_REWARDS[d.reward])}</span>` : '']
+    .filter(Boolean)
+    .join('');
+  const recipeLine = recipe ? `<p class="dr-recipe">${recipe}</p>` : '';
+  // the label every AI-made drop wears, by its picture or its download (the drops plan, AI-made picture packs)
+  const ai = d.aiMade ? `<p class="dr-ai">Made with AI (${esc(d.aiMade)}). Free to use on your cover drafts and promo posts.</p>` : '';
   const around = `<nav class="dr-around" aria-label="More drops">
           ${older ? `<a rel="prev" href="/bodega/${older.number}">← Drop No. ${older.number}</a>` : '<span></span>'}
           <a href="/bodega">All drops</a>
@@ -104,10 +111,12 @@ export function renderDrop(config: Config, c: DropsContent, d: Drop, now: Date =
           <p class="dr-stamp">${stamp(d, now)}</p>
           <h1>${esc(d.title)}</h1>
           <p class="dr-hook">${esc(d.deck)}</p>
+          ${recipeLine}
           ${picture}
           <section class="dr-thing" aria-label="The drop">${blocks(d.thing)}</section>
           <section class="dr-steps" aria-labelledby="dr-t"><h2 id="dr-t">Take part</h2><ol>${d.steps.map((s) => `<li>${s.html}</li>`).join('')}</ol></section>
           ${button(d, now)}
+          ${ai}
           ${craft}
           ${small}
         </article>
