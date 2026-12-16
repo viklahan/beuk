@@ -352,12 +352,12 @@
   "bytes": 3281
  },
  "school/home": {
-  "sha256": "122292c042d9893cdc67148433af52bf2fd104583940b4e146e00c1df209b32b",
-  "bytes": 13979
+  "sha256": "2a3203c93f69b67582ce680c3c5d5a7c9f312afe9fa288046b7598bbe4b5387e",
+  "bytes": 13978
  },
  "school/home-empty": {
-  "sha256": "ade42fb73fb288e319190891b59571e7bf173bf5edcf6e965570d59fe5a78a06",
-  "bytes": 11705
+  "sha256": "ae94c40754657d564e95a1026ed666f653237ac0b6cfd09accb984b8ad685a0d",
+  "bytes": 11704
  },
  "school/course": {
   "sha256": "16911b5460d06ec63b3c5aba3f1bf736e0afb5f88d4903159dce5488e14871b0",
