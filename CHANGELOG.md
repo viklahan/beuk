@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-16 — The Agora page says who can do what
+
+beuk.studio/agora names every role in a circle and what it can do: the owner, a co-author, a reviewer and a
+viewer, read from the rules the server keeps (a test fails when the roles an owner can invite change and the
+page does not). The page named only co-authors and viewers before. Comments are in the circle already, so the
+"Conversations" line under "Coming after that" now names what is still to come: giving a comment to the
+person who should act on it, and a check before exporting a book with comments still open.
+
 ## 2026-12-15 — The missing-chapters warning reads OpenDocument and RTF files too
 
 The import card's warning about a book whose new pages did not come in as chapters now reads OpenDocument (.odt)

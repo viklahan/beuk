@@ -69,6 +69,11 @@ html.dusk .footline{color:var(--muted)}
 .ag-sec p{margin:0 0 14px;font-size:17px}
 .ag-sec .fact h3{color:var(--head)}
 .ag-sec .fact p{font-size:15.5px;margin:0}
+/* Who can do what: four roles, two by two (site.css would set the fourth card across the row) */
+.facts.ag-roles{grid-template-columns:1fr 1fr}
+.facts.ag-roles>.fact:last-child{grid-column:auto}
+@media(max-width:560px){.facts.ag-roles{grid-template-columns:1fr}}
+.ag-roles+.note{margin-top:16px}
 .ag-narrow{max-width:880px}
 .ag-who{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 28px}
 .ag-who li{position:relative;padding-left:22px;font-size:17px}
