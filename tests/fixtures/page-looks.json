@@ -238,6 +238,7 @@
     "arc-author-waiting": { "look": "house-email", "reason": "The author's \"a reader is waiting\" account email, drawn in the house style with the account footer's words." },
     "agora-invite": { "look": "agora-email", "reason": "Agora Part 1's circle invitation (src/agora/email.ts buildAgoraInviteEmail): Agora's own brand, not the house style." },
     "agora-removed": { "look": "agora-email", "reason": "Agora Part 1's removal notice to a removed member (buildAgoraRemovalEmail)." },
+    "agora-assigned": { "look": "agora-email", "reason": "Agora Part 3: a comment assigned to a circle member (buildAgoraAssignedEmail), in the invitation's look." },
     "agora-owner-deleted": { "look": "agora-email", "reason": "Agora Part 1's notice that a circle's owner deleted their account (buildOwnerDeletedAccountEmail), sent by notifyCircleMembersOfOwnerDeletion from account deletion (src/routes/account-portal.ts, round 2)." },
     "agora-circle-closed": { "look": "agora-email", "reason": "Agora round 2: the owner closed the circle (buildAgoraCircleClosedEmail, POST /api/agora/books/:id/close)." },
     "agora-book-deleted": { "look": "agora-email", "reason": "Agora round 2: the owner deleted the circle's book (buildAgoraBookDeletedEmail, from DELETE /api/manuscripts/:id)." },

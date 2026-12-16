@@ -92,6 +92,8 @@ export interface AgoraCommentCtx {
   bookId: string;
   user: SessionIdentity;
   lang?: string;
+  /** the router's clock (Part 3 stamps assignedAt with it) */
+  now?: () => Date;
 }
 
 function normalizeCategory(raw: unknown): AgoraCommentCategory {
@@ -482,14 +484,18 @@ export async function updateAgoraComment(
     resolved?: unknown;
     mentions?: unknown;
     sectionKey?: unknown;
+    /** Agora Part 3: a member's account id to assign the comment to, or null to clear it. */
+    assignedTo?: unknown;
   },
-): Promise<{ comment: AgoraComment; sectionKey: string; sectionId: string }> {
+): Promise<{ comment: AgoraComment; sectionKey: string; sectionId: string; sectionTitle: string; assigned: AgoraAssignment | null }> {
   const { role } = await requireCommentMember(ctx, 'comment');
   const wantsEdit = input.body !== undefined || input.category !== undefined || input.mentions !== undefined;
   const wantsResolve = typeof input.resolved === 'boolean';
-  if (!wantsEdit && !wantsResolve) {
+  const wantsAssign = input.assignedTo !== undefined;
+  if (!wantsEdit && !wantsResolve && !wantsAssign) {
     throw commentError(400, 'nothing_to_update', 'agora.error.commentNothingToUpdate');
   }
+  const assignee = wantsAssign ? await validateAssignee(ctx.db, ctx.bookId, input.assignedTo) : null;
 
   const nextBody = input.body !== undefined ? validateBody(input.body, AGORA_COMMENT_MAX_BODY_CHARS) : undefined;
   const nextCategory = input.category !== undefined ? normalizeCategory(input.category) : undefined;
@@ -498,6 +504,8 @@ export async function updateAgoraComment(
   let updatedComment: AgoraComment | null = null;
   let resolvedKey = '';
   let resolvedSecId = '';
+  let resolvedTitle = '';
+  let assigned: AgoraAssignment | null = null;
   const conn = await ctx.hub.openDirectConnection(spineDocName(ctx.bookId), {
     source: 'agora:comment-update',
     actorUserId: ctx.user.id,
@@ -522,9 +530,14 @@ export async function updateAgoraComment(
       if (wantsResolve && !isOwner && !isCoAuthor && !isAuthor) {
         throw commentError(403, 'forbidden', 'agora.error.commentResolveOthers');
       }
+      // Part 3: the owner and co-authors assign any comment; an editor or reviewer only a comment they wrote
+      if (wantsAssign && !isOwner && !isCoAuthor && !isAuthor) {
+        throw commentError(403, 'forbidden', 'agora.error.commentAssignOthers');
+      }
 
       resolvedKey = found.key;
       resolvedSecId = found.secId;
+      resolvedTitle = found.title;
       const before = readNoteField(found.map, 'comments');
       const nowIso = new Date().toISOString();
       const next: AgoraComment = {
@@ -543,6 +556,22 @@ export async function updateAgoraComment(
       if (nextMentions !== undefined && nextMentions.length === 0) {
         delete next.mentions;
       }
+      if (wantsAssign) {
+        delete next.assignedTo;
+        delete next.assignedName;
+        delete next.assignedBy;
+        delete next.assignedAt;
+        if (assignee) {
+          next.assignedTo = assignee.id;
+          next.assignedName = assignee.name;
+          next.assignedBy = ctx.user.id;
+          next.assignedAt = ctx.now ? ctx.now().toISOString() : nowIso;
+          // told only when it is newly theirs, and not when you assign yourself
+          if (assignee.id !== target.assignedTo && assignee.id !== ctx.user.id) {
+            assigned = { commentId, to: assignee.id, toEmail: assignee.email, body: next.body };
+          }
+        }
+      }
       if (wantsEdit) assertSpineRoom(spine, next, ctx.lang);
       const after = found.comments.slice();
       after[found.index] = next;
@@ -558,7 +587,72 @@ export async function updateAgoraComment(
     comment: { ...updatedComment!, sectionKey: resolvedKey, sectionId: resolvedSecId },
     sectionKey: resolvedKey,
     sectionId: resolvedSecId,
+    sectionTitle: resolvedTitle,
+    assigned,
   };
+}
+
+/** Agora Part 3: a comment newly assigned to someone, for the email that tells them (sent after the write commits). */
+export interface AgoraAssignment {
+  commentId: string;
+  to: string;
+  toEmail: string;
+  /** the comment's own words; never the anchored passage of the book */
+  body: string;
+}
+
+/** Part 3: who may be assigned a comment: a current member of the circle whose role can comment (never a viewer,
+ *  never someone who has left or been removed). Anything else is a plain 400. */
+async function validateAssignee(db: Db, bookId: string, raw: unknown): Promise<{ id: string; email: string; name: string } | null> {
+  if (raw === null) return null;
+  if (typeof raw !== 'string' || !ACCOUNT_ID.test(raw)) {
+    throw commentError(400, 'invalid_assignee', 'agora.error.assigneeNotMember');
+  }
+  const r = await db.query<{ role: AgoraRole; email: string }>(
+    `select m.role, u.email from agora_members m join users u on u.id = m.user_id
+     where m.book_id = $1 and m.user_id = $2 and m.removed_at is null`,
+    [bookId, raw],
+  );
+  const row = r.rows[0];
+  if (!row || !roleHasRight(row.role, 'comment')) {
+    throw commentError(400, 'invalid_assignee', 'agora.error.assigneeNotMember');
+  }
+  return { id: raw, email: row.email, name: displayNameFromEmail(row.email) || row.email };
+}
+
+/** Part 3: clear every assignment one member holds in a book, when they leave, are removed or become a viewer. The
+ *  comments stay as they were (open or resolved), only unassigned. Returns how many were cleared. */
+export async function clearAgoraAssignments(hub: AgoraHub, bookId: string, userId: string, actorUserId: string): Promise<number> {
+  let cleared = 0;
+  const conn = await hub.openDirectConnection(spineDocName(bookId), {
+    source: 'agora:assignments-clear',
+    actorUserId,
+  });
+  try {
+    await conn.transact((spine) => {
+      for (const key of sectionKeys(spine)) {
+        const map = sectionByKey(spine, key);
+        if (!(map instanceof Y.Map)) continue;
+        const comments = readSectionComments(map);
+        if (!comments.some((c) => c.assignedTo === userId)) continue;
+        const before = readNoteField(map, 'comments');
+        const after = comments.map((c) => {
+          if (c.assignedTo !== userId) return c;
+          cleared++;
+          const next = { ...c };
+          delete next.assignedTo;
+          delete next.assignedName;
+          delete next.assignedBy;
+          delete next.assignedAt;
+          return next;
+        });
+        writeNoteField(spine, map, 'comments', before, after);
+      }
+    });
+  } finally {
+    await conn.disconnect();
+  }
+  return cleared;
 }
 
 /** Delete a comment (author or owner ONLY). */

@@ -396,6 +396,8 @@ const EMAIL_KIND_NEEDLES: Record<string, string> = {
   'agora-circle-closed': 'closes the circle',
   'agora-book-deleted': 'deletes the book',
   'agora-owner-deleted': 'or deletes their account',
+  // Part 3 (2026-12-16; the privacy wording awaits V's approval)
+  'agora-assigned': 'when someone in the circle assigns you a comment',
 };
 
 function srcKinds(): Set<string> {

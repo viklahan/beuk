@@ -8,7 +8,7 @@ import {
   buildAgoraBookDeletedEmail,
   buildAgoraCircleClosedEmail,
   buildAgoraInviteEmail,
-  buildAgoraRemovalEmail,
+  buildAgoraRemovalEmail, buildAgoraAssignedEmail,
   buildOwnerDeletedAccountEmail,
 } from '../src/agora/email.js';
 import { loadAgoraConfig } from '../src/agora/types.js';
@@ -397,6 +397,8 @@ function emailRenders(c: Config): Record<string, () => string | string[]> {
     'arc-author-waiting': () => [arcAuthorWaitingEmail(c, 'The Tide Clock', 1).html, arcAuthorWaitingEmail(c, 'The Tide Clock', 3).html],
     'agora-invite': () => buildAgoraInviteEmail({ to: 'rhea@example.com', ownerName: 'Ada Moss', bookTitle: 'The Tide Clock', role: 'co_author', inviteUrl: `${c.appBaseUrl}/agora/invite/T` }).html ?? '',
     'agora-removed': () => buildAgoraRemovalEmail({ to: 'rhea@example.com', ownerName: 'Ada Moss', bookTitle: 'The Tide Clock' }).html ?? '',
+    'agora-assigned': () =>
+      buildAgoraAssignedEmail({ to: 'rhea@example.com', assignerName: 'Ada Moss', bookTitle: 'The Tide Clock', chapterTitle: 'Chapter 3', commentBody: 'The tide times here disagree with chapter 2.', bookUrl: 'https://beuk.studio/studio/?book=x' }).html ?? '',
     'agora-owner-deleted': () => buildOwnerDeletedAccountEmail({ to: 'rhea@example.com', ownerName: 'Ada Moss', bookTitle: 'The Tide Clock' }).html ?? '',
     'agora-circle-closed': () => buildAgoraCircleClosedEmail({ to: 'rhea@example.com', ownerName: 'Ada Moss', bookTitle: 'The Tide Clock' }).html ?? '',
     'agora-book-deleted': () => buildAgoraBookDeletedEmail({ to: 'rhea@example.com', ownerName: 'Ada Moss', bookTitle: 'The Tide Clock' }).html ?? '',
