@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { COMPARE_SLUGS } from '../src/routes/site.js';
+import { INVITABLE_ROLES } from '../src/agora/types.js';
 import { createTestDb, startTestServer } from './helpers.js';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -392,4 +393,21 @@ test('/agora: the headline is real text, the motion is optional, nothing comes f
   }
   const caddy = read('Caddyfile');
   assert.match(caddy, /redir \/agora\/ \/agora 308\n\thandle \/agora \{[^}]*rewrite \* \/site\/agora\.html/);
+});
+
+/* V 2026-12-16: the Agora page says who can do what. Its role cards are the owner plus exactly the roles an owner can
+ * invite (src/agora/types.ts), so a role added or withdrawn there fails here until the page says it. */
+test('/agora: "Who can do what" names the owner and exactly the roles an owner can invite', () => {
+  const html = read('client', 'site', 'agora.html');
+  const sec = /<section class="ag-sec" id="roles">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
+  assert.match(sec, /<h2>Who can do what<\/h2>/);
+  const label = (r: string) => r.replace('_', '-').replace(/^./, (c) => c.toUpperCase());
+  const cards = [...sec.matchAll(/<div class="fact"><h3>([^<]+)<\/h3>/g)].map((m) => m[1]);
+  assert.deepEqual(cards, ['Owner', ...INVITABLE_ROLES.map(label)]);
+  assert.match(html, /href="#roles"/, 'How it works points to it');
+  // V 2026-12-16 "Limit export to owner and co-authors" (studio/src/agora/state.ts isAgoraExportAllowed): the cards say so
+  const card = (name: string) => new RegExp(`<h3>${name}</h3><p>([^<]*)</p>`).exec(sec)?.[1] ?? '';
+  for (const r of ['Owner', 'Co-author']) assert.match(card(r), /\bexport/, `${r} exports`);
+  for (const r of ['Reviewer', 'Viewer']) assert.match(card(r), /export/, `${r}: says they don't export`);
+  assert.doesNotMatch(html, /still read and export the book/, 'a lapsed reviewer or viewer never exports');
 });
