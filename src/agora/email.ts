@@ -158,6 +158,59 @@ export function buildAgoraInviteEmail(p: InviteEmailParams): MailMessage {
   return { to: p.to, subject, text, html, attachments };
 }
 
+export interface AssignedEmailParams {
+  to: string;
+  assignerName: string;
+  bookTitle: string;
+  chapterTitle: string;
+  /** the comment's own words; never the book's text (the anchored passage) */
+  commentBody: string;
+  bookUrl: string;
+  lang?: string;
+}
+
+/** Agora Part 3: a comment assigned to you. The subject, one sentence, the comment's own words (at most 200
+ *  characters) and the button, in the invitation's look. It never quotes the book. */
+export function buildAgoraAssignedEmail(p: AssignedEmailParams): MailMessage {
+  const lang = p.lang ?? 'en';
+  const words = Array.from(p.commentBody.trim());
+  const quoted = words.length > 200 ? words.slice(0, 200).join('').trimEnd() + '…' : words.join('');
+  const subject = agoraT('agora.email.assignedSubject', { assigner: p.assignerName, book: p.bookTitle }, lang);
+  // an untitled chapter has no name to give: the sentence names the book only
+  const bodyCopy = p.chapterTitle.trim()
+    ? agoraT('agora.email.assignedBody', { assigner: p.assignerName, chapter: p.chapterTitle, book: p.bookTitle }, lang)
+    : agoraT('agora.email.assignedBodyNoChapter', { assigner: p.assignerName, book: p.bookTitle }, lang);
+  const ctaLabel = agoraT('agora.email.assignedOpen', undefined, lang);
+  const text = [bodyCopy, '', quoted, '', `${ctaLabel}: ${p.bookUrl}`].join('\n');
+  const { attachments, headerHtml } = loadWordmarkAttachment();
+  const html = `<!doctype html>
+<html lang="${escapeHtml(lang)}">
+<head><meta charset="utf-8" /><title>${escapeHtml(subject)}</title></head>
+<body style="margin:0;padding:32px 16px;background-color:${AGORA_CREAM};color:${AGORA_INK};font-family:Georgia,'Times New Roman',serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;margin:0 auto;background-color:#FFFDF7;border:1px solid ${AGORA_BORDER};border-radius:10px;overflow:hidden;">
+    <tr>
+      <td style="padding:28px 32px 18px;border-bottom:1px solid ${AGORA_BORDER};background-color:${AGORA_CREAM};">
+        ${headerHtml}
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:28px 32px 24px;line-height:1.65;font-size:16px;color:${AGORA_INK};">
+        <p style="margin:0 0 14px;">${escapeHtml(bodyCopy)}</p>
+        <blockquote style="margin:0 0 18px;padding:10px 16px;border-left:3px solid ${AGORA_OLIVE};background-color:${AGORA_CREAM};">${escapeHtml(quoted)}</blockquote>
+        <p style="margin:24px 0 0;">
+          <a href="${escapeHtml(p.bookUrl)}"
+             style="display:inline-block;padding:12px 24px;background-color:${AGORA_OLIVE};color:${AGORA_CREAM};text-decoration:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;border-radius:6px;">
+            ${escapeHtml(ctaLabel)}
+          </a>
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+  return { to: p.to, subject, text, html, attachments };
+}
+
 export interface RemovalEmailParams {
   to: string;
   ownerName: string;

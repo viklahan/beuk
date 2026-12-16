@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useBook } from '../book/BookProvider';
 import { Desk } from '../book/Desk';
@@ -40,7 +40,9 @@ import { LangMenu } from './LangMenu';
 import { ThemeButton } from './ThemeButton';
 import { useEditorialUi } from '../revision/state';
 import { AgoraHost, AgoraModeStrip } from '../agora/AgoraHost';
-import { isAgoraExportAllowed, useAgoraState } from '../agora/state';
+import { isAgoraExportAllowed, setPendingAgoraComment, useAgoraState } from '../agora/state';
+import { ExportCheckDialog, openCommentsByChapter } from '../agora/ExportCheckDialog';
+import { useBookFeedback } from '../agora/FeedbackPanel';
 
 /* The studio's frame, with 1.0's structure and ids (client/index.html
    <div id="app">): the top bar, the phone tab row, and the three panes —
@@ -184,6 +186,22 @@ export function Shell() {
   const exportBarred = !isAgoraExportAllowed(agoraBook);
   const exportBarredWhy = exportBarred ? t('agora.exportOwnersOnly') : null;
   const canExport = bookOpen && exportReady && !exportBarred;
+  // Agora Part 3: a circle book with comments still open says so before Export opens (ExportCheckDialog)
+  const circleFeedback = useBookFeedback(inAgora ? (bk.spine ?? null) : null, t('misc.untitledBook'));
+  const openGroups = useMemo(() => (inAgora ? openCommentsByChapter(circleFeedback) : []), [inAgora, circleFeedback]);
+  const [exportCheck, setExportCheck] = useState(false);
+  const startExport = () => (openGroups.length ? setExportCheck(true) : exportOpen());
+  // nothing left open (resolved elsewhere) or another book: the warning goes, and the press is spent — it never comes
+  // back by itself when a comment is added later (review I-1)
+  const noneOpen = openGroups.length === 0;
+  useEffect(() => {
+    if (noneOpen) setExportCheck(false);
+  }, [noneOpen]);
+  useEffect(() => setExportCheck(false), [agoraBook?.agoraBookId]);
+  const toComment = (id: string | undefined) => {
+    setExportCheck(false);
+    if (id) setPendingAgoraComment(id);
+  };
   // R48: an Export that is not ready because part of the book has not arrived in this tab says why (its title, and a
   // toast when pressed), as the studio's other waiting controls do
   const exportWait = useExportWait(bookOpen && !exportReady ? (bk.book?.ydoc ?? null) : null);
@@ -260,7 +278,7 @@ export function Shell() {
           aria-label={t('top.exportAria')}
           aria-disabled={canExport ? undefined : 'true'}
           title={!canExport ? (exportBarredWhy ?? exportWait ?? undefined) : undefined}
-          onClick={canExport ? () => exportOpen() : (exportBarredWhy ?? exportWait) ? () => toast((exportBarredWhy ?? exportWait)!, 'Info') : undefined}
+          onClick={canExport ? startExport : (exportBarredWhy ?? exportWait) ? () => toast((exportBarredWhy ?? exportWait)!, 'Info') : undefined}
         >
           <Icon name="Download" />
           <span className="tb-label">{t('top.export')}</span>
@@ -530,6 +548,20 @@ export function Shell() {
       <CovenantHost />
       {bookOpen ? <CoverMaker key={bk.book!.id + ':' + bk.book!.epoch} /> : null}
       {bookOpen ? <ExportModal key={'export:' + bk.book!.id + ':' + bk.book!.epoch} /> : null}
+      {agoraBook ? (
+        <ExportCheckDialog
+          open={exportCheck && openGroups.length > 0}
+          role={agoraBook.role}
+          groups={openGroups}
+          onClose={() => setExportCheck(false)}
+          onResolve={() => toComment(openGroups[0]?.comments[0]?.id)}
+          onOpenComment={(id) => toComment(id)}
+          onExportAnyway={() => {
+            setExportCheck(false);
+            exportOpen();
+          }}
+        />
+      ) : null}
       {/* wave 5b: 1.0's print view and Print Interior View, in place before the preview starts (its full screen wires them) */}
       <PrintModals />
       {/* wave 6: 1.0's import and its report, outside the book's generations (an import opens a new one) */}

@@ -63,6 +63,12 @@ export interface AgoraComment {
   authorId?: string;
   authorName?: string;
   mentions?: string[];
+  /** Agora Part 3: whose job the comment is (one circle member who can comment), absent when nobody's. */
+  assignedTo?: string;
+  /** The assignee's display name when it was assigned, as `authorName` is. */
+  assignedName?: string;
+  assignedBy?: string;
+  assignedAt?: string;
 }
 
 /**

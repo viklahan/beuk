@@ -325,6 +325,8 @@ export async function updateAgoraComment(
     resolved?: boolean;
     mentions?: string[];
     sectionKey?: string;
+    /** Agora Part 3: a member's account id, or null to clear the assignment */
+    assignedTo?: string | null;
   },
 ): Promise<{ comment: AgoraComment; sectionKey: string; sectionId: string }> {
   return request(

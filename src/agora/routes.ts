@@ -38,11 +38,14 @@ import {
   listAgoraComments,
   replyAgoraComment,
   updateAgoraComment,
+  clearAgoraAssignments,
+  type AgoraAssignment,
 } from './comments.js';
 import {
   buildAgoraBookDeletedEmail,
   buildAgoraCircleClosedEmail,
   buildAgoraRemovalEmail,
+  buildAgoraAssignedEmail,
   buildOwnerDeletedAccountEmail,
   OWNER_ACCOUNT_DELETE_CONFIRM_LINE,
 } from './email.js';
@@ -336,8 +339,8 @@ export async function cleanupMemberOnAccountDeletion(opts: {
 }): Promise<{ disconnected: number; sharesRevoked: number }> {
   const { db, hub, userId } = opts;
   const disconnected = hub.disconnectUser(userId, undefined, agoraT('agora.close.accountDeleted'));
-  const memberships = await db.query<{ manuscript_id: string }>(
-    `select ab.manuscript_id
+  const memberships = await db.query<{ manuscript_id: string; book_id: string }>(
+    `select ab.manuscript_id, ab.id::text as book_id
      from agora_members am
      join agora_books ab on ab.id = am.book_id
      where am.user_id = $1 and ab.owner_id <> $1`,
@@ -346,6 +349,12 @@ export async function cleanupMemberOnAccountDeletion(opts: {
   let sharesRevoked = 0;
   for (const row of memberships.rows) {
     sharesRevoked += await revokeMemberBookShares(db, row.manuscript_id, userId);
+    // Part 3: no card keeps "Assigned to" an account that is gone; a failure here never stops the account's deletion
+    try {
+      await clearAgoraAssignments(hub, row.book_id, userId, userId);
+    } catch (err) {
+      console.warn(`agora: clearing a deleted account's assignments in book ${row.book_id} failed: ${(err as Error).message}`);
+    }
   }
   return { disconnected, sharesRevoked };
 }
@@ -384,6 +393,10 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
   }
   const { db, config, mailer, hub, resolveSession, resolveAccess } = deps;
   const getNow = deps.now ?? (() => new Date());
+  /* Part 3: at most one "assigned to you" email per comment and person in 10 minutes, so reassigning back and forth
+     sends one. In memory: prod runs one app container; a restart forgets it, which can only send one more. */
+  const ASSIGN_MAIL_GAP_MS = 10 * 60_000;
+  const assignMailAt = new Map<string, number>();
 
   // Feature-flag gate: when AGORA_ENABLED is off, nothing answers (404).
   router.use((_req: Request, _res: Response, next: NextFunction) => {
@@ -923,6 +936,8 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
     // Bump membership generation and drop any cached or in-flight per-book auth
     // so neither subsequent chapters nor a settling in-flight check can reuse the old role.
     hub.invalidateMemberAuth(bookId, targetUserId);
+    // Part 3: a member who can no longer comment (a viewer) cannot act on a comment, so theirs are cleared
+    if (!roleHasRight(updated.rows[0].role, 'comment')) await clearAgoraAssignments(hub, bookId, targetUserId, user.id);
 
     // Re-evaluate live connection readOnly status immediately.
     const targetPlan = evaluateAgoraPlan(await resolveAccess(targetUserId), lang);
@@ -1053,6 +1068,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
     });
 
     const disconnected = hub.disconnectUser(targetUserId, bookId, 'removed', notice);
+    await clearAgoraAssignments(hub, bookId, targetUserId, user.id); // Part 3: nobody's job is left with them
     // email-kind: agora-removed
     const mail = await mailer.send(
       buildAgoraRemovalEmail({
@@ -1126,6 +1142,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
     }
 
     const disconnected = hub.disconnectUser(user.id, bookId, agoraT('agora.close.left', undefined, lang));
+    await clearAgoraAssignments(hub, bookId, user.id, user.id); // Part 3
     res.json({ left: true, disconnected, revokedShares });
   });
 
@@ -1397,7 +1414,7 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
     const body = (req.body ?? {}) as Record<string, unknown>;
     try {
       const result = await updateAgoraComment(
-        { db, config, hub, resolveAccess, bookId: req.params.bookId!, user, lang },
+        { db, config, hub, resolveAccess, bookId: req.params.bookId!, user, lang, now: getNow },
         req.params.commentId!,
         {
           body: body.body,
@@ -1405,13 +1422,41 @@ export function createAgoraApiRouter(deps: AgoraRouterDeps): Router {
           resolved: body.resolved,
           mentions: body.mentions,
           sectionKey: body.sectionKey,
+          assignedTo: body.assignedTo,
         },
       );
-      res.json(result);
+      if (result.assigned) await mailAssignee(req.params.bookId!, user, result.assigned, result.sectionTitle);
+      res.json({ comment: result.comment, sectionKey: result.sectionKey, sectionId: result.sectionId });
     } catch (err) {
       handleCommentError(res, err, lang);
     }
   });
+
+  /** Part 3: tell a member a comment is theirs now, once per comment and person in 10 minutes. */
+  async function mailAssignee(bookId: string, by: SessionIdentity, a: AgoraAssignment, chapterTitle: string): Promise<void> {
+    const key = `${a.commentId}:${a.to}`;
+    const now = getNow().getTime();
+    const last = assignMailAt.get(key);
+    if (last !== undefined && now - last < ASSIGN_MAIL_GAP_MS) return;
+    assignMailAt.set(key, now);
+    const b = (await db.query<{ title: string; manuscript_id: string }>(
+      'select m.title, ab.manuscript_id from agora_books ab join manuscripts m on m.id = ab.manuscript_id where ab.id = $1',
+      [bookId],
+    )).rows[0];
+    if (!b) return;
+    const base = String(config.appBaseUrl || '').replace(/\/+$/, '');
+    // email-kind: agora-assigned
+    await mailer.send(
+      buildAgoraAssignedEmail({
+        to: a.toEmail,
+        assignerName: displayNameFromEmail(by.email) || by.email,
+        bookTitle: b.title,
+        chapterTitle,
+        commentBody: a.body,
+        bookUrl: `${base}/studio/?book=${encodeURIComponent(b.manuscript_id)}&comment=${encodeURIComponent(a.commentId)}`,
+      }),
+    );
+  }
 
   /** DELETE /api/agora/books/:bookId/comments/:commentId — Delete a comment (author or owner only). */
   router.delete('/books/:bookId/comments/:commentId', async (req: Request, res: Response) => {

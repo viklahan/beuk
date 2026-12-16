@@ -866,6 +866,35 @@
 .agora-fb-link.is-danger:hover {
   color: var(--bad);
 }
+/* Agora Part 3: the comment the email's link opened */
+.agora-fb-card.is-target {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Agora Part 3: whose the comment is, and the picker that gives it to someone */
+.agora-fb-assigned {
+  margin: 2px 0 0;
+  color: var(--accent);
+  font-family: var(--ui-font);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.agora-fb-assign {
+  max-width: 160px;
+  padding: 1px 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--ui-font);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.agora-fb-assign:hover,
+.agora-fb-assign:focus-visible {
+  color: var(--ink);
+}
 .agora-fb-inline-form {
   display: flex;
   flex-direction: column;
@@ -882,4 +911,32 @@
   .agora-remote-para {
     transition: none;
   }
+}
+
+/* Agora Part 3: "Comments are still open" before an export (ExportCheckDialog) */
+.agora-xc-list {
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 10px 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.agora-xc-group + .agora-xc-group {
+  margin-top: 8px;
+}
+.agora-xc-chapter {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-family: var(--ui-font);
+  font-size: 12px;
+  font-weight: 700;
+}
+.agora-xc-group ul {
+  margin: 0;
+  padding-inline-start: 16px;
+}
+.agora-xc-comment {
+  text-align: start;
+  font-weight: 500;
 }

@@ -47,6 +47,11 @@ export type AuthorComment = {
   authorId?: string;
   authorName?: string;
   mentions?: string[];
+  /** Agora Part 3: whose job the comment is (src/book/agoraWire.ts); kept as stored so no write on this device drops it */
+  assignedTo?: string;
+  assignedName?: string;
+  assignedBy?: string;
+  assignedAt?: string;
 };
 
 export type SuggestionKind = 'insert' | 'delete' | 'replace';
@@ -310,6 +315,12 @@ export function normalizeComments(raw: unknown): AuthorComment[] {
       ...(typeof item.authorId === 'string' && item.authorId ? { authorId: item.authorId } : {}),
       ...(typeof item.authorName === 'string' && item.authorName ? { authorName: item.authorName } : {}),
       ...(mentions ? { mentions } : {}),
+      // Agora Part 3: an assignment as the server stored it (a text field each, or not there)
+      ...(['assignedTo', 'assignedName', 'assignedBy', 'assignedAt'] as const).reduce<Record<string, string>>((o, f) => {
+        const v = item[f];
+        if (typeof v === 'string' && v) o[f] = v;
+        return o;
+      }, {}),
     });
   }
   return out;

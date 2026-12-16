@@ -4,6 +4,19 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-16 — Agora: give a comment to someone, and check before exporting with comments open
+
+In a writing circle a comment can now be given to the member who should act on it. The owner and co-authors
+assign any comment; an editor or reviewer only one they wrote; a viewer cannot be given one. The card says
+"Assigned to you" or "Assigned to" and the name, and the Feedback panel has an "Assigned to me" filter with a
+count (open comments only). The person given a comment gets one email: who gave it, the chapter, and the
+comment's own words, never the book's text, at most once per comment in ten minutes, and its button opens the
+book at that comment. Leaving the circle, being removed or becoming a viewer clears that member's assignments.
+
+Pressing Export on a circle book with comments still open lists them by chapter first. The owner chooses
+Resolve first or Export anyway; a co-author can only resolve first, and is told the owner can export anyway.
+beuk.studio/agora says so under "Who can do what", and no longer lists Conversations as coming.
+
 ## 2026-12-16 — The Agora page says who can do what
 
 beuk.studio/agora names every role in a circle and what it can do: the owner, a co-author, a reviewer and a

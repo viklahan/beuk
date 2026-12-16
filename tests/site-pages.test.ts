@@ -410,4 +410,10 @@ test('/agora: "Who can do what" names the owner and exactly the roles an owner c
   for (const r of ['Owner', 'Co-author']) assert.match(card(r), /\bexport/, `${r} exports`);
   for (const r of ['Reviewer', 'Viewer']) assert.match(card(r), /export/, `${r}: says they don't export`);
   assert.doesNotMatch(html, /still read and export the book/, 'a lapsed reviewer or viewer never exports');
+  // Agora Part 3 (#296): giving a comment to someone and the check before an export are built, so the page says what
+  // they do and no longer lists them as coming
+  const coming = /<h2>Coming after that<\/h2>([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
+  assert.doesNotMatch(coming, /Conversations|give a comment/, 'Part 3 is not "coming" any more');
+  assert.match(sec, /give any comment to the person who should act on it/);
+  assert.match(sec, /lists the comments still open/);
 });

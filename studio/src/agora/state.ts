@@ -68,6 +68,9 @@ export interface AgoraRuntimeState {
   feedbackTab: 'chapter' | 'book';
   /** Local-only peer userId currently being followed (Ask 7.3 — never broadcast, never locks). */
   followingPeerId: string | null;
+  /** Agora Part 3: a comment the address asked for (?comment=, the "assigned to you" email); the Feedback panel opens at
+   *  it once it is in the book, then clears this. */
+  pendingCommentId: string | null;
 }
 
 const INITIAL_SYNC: AgoraSyncSnapshot = {
@@ -95,6 +98,7 @@ let state: AgoraRuntimeState = {
   feedbackOpen: false,
   feedbackTab: 'chapter',
   followingPeerId: null,
+  pendingCommentId: null,
 };
 
 const listeners = new Set<() => void>();
@@ -139,6 +143,7 @@ export function resetAgoraState(): void {
     feedbackOpen: false,
     feedbackTab: 'chapter',
     followingPeerId: null,
+  pendingCommentId: null,
   };
   emit();
 }
@@ -308,6 +313,12 @@ export function setAgoraFeedbackOpen(open: boolean, tab?: 'chapter' | 'book'): v
 export function setAgoraFeedbackTab(tab: 'chapter' | 'book'): void {
   if (state.feedbackTab === tab) return;
   state = { ...state, feedbackTab: tab };
+  emit();
+}
+
+export function setPendingAgoraComment(commentId: string | null): void {
+  if (state.pendingCommentId === commentId) return;
+  state = { ...state, pendingCommentId: commentId };
   emit();
 }
 
