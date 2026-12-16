@@ -16,6 +16,15 @@ book at that comment. Leaving the circle, being removed or becoming a viewer cle
 
 Pressing Export on a circle book with comments still open lists them by chapter first. The owner chooses
 Resolve first or Export anyway; a co-author can only resolve first, and is told the owner can export anyway.
+
+## 2026-12-16 — Agora's live socket moves to /agora/ws; /agora is the public page again
+
+Since Agora Part 1 came in (2026-12-14), Caddy sent `/agora` to the app for the live socket, which shadowed the
+public Agora page (`client/site/agora.html`): beuk.studio/agora answered "Cannot GET /agora" though the sitemap
+listed it. The socket now lives at `/agora/ws` (`AGORA_SOCKET_PATH` in `src/book/agoraWire.ts`, which both the
+server and Studio's transport read), Caddy sends only `/agora/*` to the app, and `/agora` is the page again. A
+site-pages check now fails when any earlier matcher takes a page's exact path.
+
 ## 2026-12-15 — The missing-chapters warning reads OpenDocument and RTF files too
 
 The import card's warning about a book whose new pages did not come in as chapters now reads OpenDocument (.odt)

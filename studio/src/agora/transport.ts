@@ -2,7 +2,7 @@
  * Agora Part 1 — Multi-document WebSocket sync transport for Studio 2.0.
  *
  * Design invariants:
- * - ONE shared WebSocket to `/agora` carries the spine (`book/<id>/spine`)
+ * - ONE shared WebSocket to `/agora/ws` (AGORA_SOCKET_PATH) carries the spine (`book/<id>/spine`)
  *   and every chapter body (`book/<id>/sec/<sectionKey>`), matching the
  *   Part 1 server protocol (`src/agora/wsServer.ts`, `src/agora/hub.ts`, and
  *   shared wire types in `src/book/agoraWire.ts`).
@@ -56,6 +56,7 @@ import {
   setBlockingRemoval,
   updateAgoraSync,
 } from './state';
+import { AGORA_SOCKET_PATH } from '@book/agoraWire.js';
 import {
   AGORA_MAX_WS_PAYLOAD_BYTES,
   agoraDeviceStorageKey,
@@ -330,9 +331,9 @@ export function agoraSectionDocName(agoraBookId: string, sectionKey: string): st
 }
 
 export function defaultAgoraWsUrl(): string {
-  if (typeof window === 'undefined') return 'ws://localhost:3000/agora';
+  if (typeof window === 'undefined') return `ws://localhost:3000${AGORA_SOCKET_PATH}`;
   const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  return `${proto}//${window.location.host}/agora`;
+  return `${proto}//${window.location.host}${AGORA_SOCKET_PATH}`;
 }
 
 interface TrackedDoc {
@@ -733,7 +734,7 @@ export class AgoraSyncController {
     this.sendRawFrame(frame);
   }
 
-  /** Opens (or reopens) the shared WebSocket to `/agora`. */
+  /** Opens (or reopens) the shared WebSocket to `/agora/ws`. */
   connect(): void {
     if (this.destroyed || this.removed) return;
     if (this.reconnectTimer) {

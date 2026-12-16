@@ -30,8 +30,9 @@ import { stopOtherDesks } from './others.js';
 import {
   checkDrop, checkDropDraft, dropDraftFile, dropDraftFolder, dropFileType, dropsRootOf, hasDropDraft, listDropDrafts, loadPublishedDrops, MAX_UPLOAD,
   newDropDraft, onItsDay, openDrop, readDropDraft, readDropMark, readFields, removeDropDraft, dropDraftDir, saveDropDraft, type DropFields, type DropPublication, type Upload,
+  editPublishedDrop, isDropEdit, removeUnpublishMark, unpublishDir, unpublishProblem,
 } from './drops.js';
-import { dropEditScreen, dropPublishScreen, dropsScreen } from './droppages.js';
+import { dropEditScreen, dropPublishScreen, dropsScreen, dropUnpublishScreen } from './droppages.js';
 import { pdfOptions, printPdf } from './pdf.js';
 import { check, forgetPr, mergedState, open, publishDate, removeDraft, removeWorktree, runCommand, suggestedDate, sweepWorktrees, type Merged, type Publication, type Setup } from './publish.js';
 import { checkArticle, pagePlaced } from './rules.js';
@@ -141,6 +142,8 @@ export async function startDesk(o: { root?: string; drops?: string; port: number
   // the Bodega's drops sit beside the blog's articles: <repo>/content/drops/en (V, 2026-12-15)
   const drops = o.drops ? path.resolve(o.drops) : root.endsWith(path.join('content', 'blog', 'en')) ? dropsRootOf(root) : null;
   const dropPubs = new Map<number, DropPublication>();
+  /** Unpublishes, by drop number: apart from the drafts' publishes, as a drop can have both. */
+  const unpubs = new Map<number, DropPublication>();
   await sweepWorktrees(setup);
   let base = '';
   let port = 0;
@@ -508,7 +511,7 @@ export async function startDesk(o: { root?: string; drops?: string; port: number
     const pub = publishedDrops(drops);
     const live: DropsContent = 'broken' in pub ? { all: [], dir: drops, stamp: '' } : pub;
     const editScreen = (n: number, more: { said?: string; refused?: string } = {}) =>
-      dropEditScreen({ number: n, f: readFields(readFileSync(path.join(dropDraftDir(drops, n), 'drop.md'), 'utf8')), problems: checkDropDraft(drops, n), token, ...more });
+      dropEditScreen({ number: n, f: readFields(readFileSync(path.join(dropDraftDir(drops, n), 'drop.md'), 'utf8')), problems: checkDropDraft(drops, n), edit: isDropEdit(drops, n), token, ...more });
 
     // a drop's form: multipart, for its picture and download; the run's token, from the desk's own page
     let m = /^\/drops\/edit\/(\d+)$/.exec(p);
@@ -534,10 +537,10 @@ export async function startDesk(o: { root?: string; drops?: string; port: number
       };
       const fields: DropFields = {
         kind: text('kind') === 'giveaway' ? 'giveaway' : 'prompt',
-        title: text('title'), deck: text('deck'), date: text('date'), closes: text('closes'), button: text('button'),
+        title: text('title'), what: text('what'), deck: text('deck'), date: text('date'), closes: text('closes'), button: text('button'),
         picture: '', pictureAlt: text('pictureAlt'), file: '', small: text('small'),
         twist: text('twist'), reward: text('reward'), aiMade: text('aiMade').trim(), marksChecked: text('marksChecked') === 'yes',
-        thing: text('thing'), steps: fd.getAll('step').map(String), craft: text('craft'),
+        lede: text('lede'), sections: text('sections'), turn: text('turn'), steps: fd.getAll('step').map(String), after: text('after'),
       };
       const done = saveDropDraft(drops, n, fields, {
         picture: await upload('picture'), file: await upload('file'), removePicture: text('removePicture') === 'yes', removeFile: text('removeFile') === 'yes',
@@ -552,9 +555,10 @@ export async function startDesk(o: { root?: string; drops?: string; port: number
       const n = dropNumber(m[1]);
       if (n === null || !hasDropDraft(drops, n)) return notHere(res);
       const act = m[2];
+      const edit = isDropEdit(drops, n);
       const screen = (onMain: boolean | null = null) => dropPublishScreen({
         number: n, f: readFields(readFileSync(path.join(dropDraftDir(drops, n), 'drop.md'), 'utf8')), problems: checkDropDraft(drops, n),
-        pub: dropPubs.get(n) ?? null, mark: readDropMark(dropDraftDir(drops, n)), onMain, token,
+        pub: dropPubs.get(n) ?? null, mark: readDropMark(dropDraftDir(drops, n)), onMain, edit, token,
       });
       if (req.method === 'GET' && !act) return send(res, 200, screen());
       if (req.method !== 'POST' || !act) return send(res, 405, messageScreen('Not here', 'The desk does not take that.'));
@@ -567,7 +571,7 @@ export async function startDesk(o: { root?: string; drops?: string; port: number
           const old = now?.state === 'checked' ? now.worktree : null;
           if (now) now.state = 'checking';
           if (old) await removeWorktree(setup, old);
-          const started = checkDrop(setup, n);
+          const started = checkDrop(setup, n, edit ? 'edit' : 'new');
           dropPubs.set(n, started.pub);
           started.done.catch(() => undefined);
         }
@@ -577,12 +581,15 @@ export async function startDesk(o: { root?: string; drops?: string; port: number
         if (now?.state === 'checked') openDrop(setup, now).catch(() => undefined);
         return send(res, 303, '', 'text/plain', { location: `/drops/publish/${n}` });
       }
-      // whether main has the drop: asked of GitHub, never assumed
+      // whether main has the drop: asked of GitHub, never assumed. An edit's drop was on main all along, so main has
+      // it only once its drop.md there is the draft's, byte for byte
       const onMain = async () => {
         const fetched = await setup.run('git', ['fetch', 'origin', 'main'], { cwd: setup.repo, env: setup.env });
         if (fetched.code !== 0) return null;
-        const r = await setup.run('git', ['cat-file', '-e', `refs/remotes/origin/main:content/drops/en/${String(n).padStart(3, '0')}/drop.md`], { cwd: setup.repo, env: setup.env });
-        return r.code === 0;
+        const at = `refs/remotes/origin/main:content/drops/en/${String(n).padStart(3, '0')}/drop.md`;
+        if (!edit) return (await setup.run('git', ['cat-file', '-e', at], { cwd: setup.repo, env: setup.env })).code === 0;
+        const r = await setup.run('git', ['cat-file', 'blob', at], { cwd: setup.repo, env: setup.env });
+        return r.code === 0 && r.out === readFileSync(path.join(dropDraftDir(drops, n), 'drop.md'), 'utf8');
       };
       if (act === 'merged') {
         const there = await onMain();
@@ -591,14 +598,80 @@ export async function startDesk(o: { root?: string; drops?: string; port: number
       }
       // remove: only once main has the drop, and only on a person's click
       if (busy) return send(res, 409, messageScreen('A step is running', 'Wait for it to finish, then try again.'));
-      if (!(await onMain())) return send(res, 409, messageScreen('The draft stays', `Main does not have drop ${n} yet, so the draft is still the only copy.`));
+      if (!(await onMain())) return send(res, 409, messageScreen('The draft stays', edit ? `Main does not have this edit of drop ${n} yet, so the draft is still the only copy of it.` : `Main does not have drop ${n} yet, so the draft is still the only copy.`));
       removeDropDraft(drops, n);
       dropPubs.delete(n);
       return send(res, 303, '', 'text/plain', { location: '/drops#drafts' });
     }
 
+    // a published drop into the form, to edit: a draft of its own number, marked as an edit (V, 2026-12-16)
+    m = /^\/drops\/published\/(\d+)\/edit$/.exec(p);
+    if (m) {
+      const n = dropNumber(m[1]);
+      if (n === null || !live.all.some((d) => d.number === n)) return notHere(res);
+      if (req.method !== 'POST') return send(res, 405, messageScreen('Not here', 'The desk does not take that.'));
+      const f = await form(req);
+      if (f.get('token') !== token || !sameOrigin) return notFromDesk();
+      const made = editPublishedDrop(drops, n);
+      if (typeof made === 'object') return send(res, 409, messageScreen('Cannot edit it yet', `Drop ${n} cannot be opened for editing: ${made.refused}.`));
+      return send(res, 303, '', 'text/plain', { location: `/drops/edit/${n}` });
+    }
+
+    // unpublishing a published drop: a pull request that takes its folder out, as a publish adds one (V, 2026-12-16)
+    m = /^\/drops\/unpublish\/(\d+)(?:\/(check|open|merged|clear))?$/.exec(p);
+    if (m) {
+      const n = dropNumber(m[1]);
+      if (n === null) return notHere(res);
+      const d = live.all.find((x) => x.number === n) ?? null;
+      const mark = readDropMark(unpublishDir(drops, n));
+      if (!d && !mark && !unpubs.has(n)) return notHere(res);
+      const act = m[2];
+      const screen = (gone: boolean | null = null) =>
+        dropUnpublishScreen({ number: n, drop: d, problem: d ? unpublishProblem(live.all, n) : null, pub: unpubs.get(n) ?? null, mark, gone, token });
+      if (req.method === 'GET' && !act) return send(res, 200, screen());
+      if (req.method !== 'POST' || !act) return send(res, 405, messageScreen('Not here', 'The desk does not take that.'));
+      const f = await form(req);
+      if (f.get('token') !== token || !sameOrigin) return notFromDesk();
+      const now = unpubs.get(n);
+      const busy = now && (now.state === 'checking' || now.state === 'opening');
+      if (act === 'check') {
+        if (!busy && d && !unpublishProblem(live.all, n) && !mark) {
+          const old = now?.state === 'checked' ? now.worktree : null;
+          if (now) now.state = 'checking';
+          if (old) await removeWorktree(setup, old);
+          const started = checkDrop(setup, n, 'unpublish');
+          unpubs.set(n, started.pub);
+          started.done.catch(() => undefined);
+        }
+        return send(res, 303, '', 'text/plain', { location: `/drops/unpublish/${n}` });
+      }
+      if (act === 'open') {
+        if (now?.state === 'checked') openDrop(setup, now).catch(() => undefined);
+        return send(res, 303, '', 'text/plain', { location: `/drops/unpublish/${n}` });
+      }
+      // whether main still has the drop: asked of GitHub, never assumed
+      const goneFromMain = async () => {
+        const fetched = await setup.run('git', ['fetch', 'origin', 'main'], { cwd: setup.repo, env: setup.env });
+        if (fetched.code !== 0) return null;
+        const r = await setup.run('git', ['cat-file', '-e', `refs/remotes/origin/main:content/drops/en/${String(n).padStart(3, '0')}/drop.md`], { cwd: setup.repo, env: setup.env });
+        return r.code !== 0;
+      };
+      if (busy) return send(res, 409, messageScreen('A step is running', 'Wait for it to finish, then try again.'));
+      const gone = await goneFromMain();
+      if (gone === null) return send(res, 503, messageScreen('GitHub did not answer', 'The desk could not fetch main. Try again in a moment.'));
+      if (act === 'merged') return send(res, 200, screen(gone));
+      // clear: the mark goes only once main no longer has the drop, and only on a person's click
+      if (!gone) return send(res, 409, messageScreen('The mark stays', `Main still has drop ${n}: the pull request that takes it out is not merged yet.`));
+      removeUnpublishMark(drops, n);
+      unpubs.delete(n);
+      return send(res, 303, '', 'text/plain', { location: '/drops#published' });
+    }
+
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, messageScreen('Not here', 'The desk does not take that.'));
-    if (p === '/drops') return send(res, 200, dropsScreen(live.all, listDropDrafts(drops), 'broken' in pub ? pub.broken : null));
+    if (p === '/drops') {
+      const unpublishing = new Map(live.all.map((d) => [d.number, readDropMark(unpublishDir(drops, d.number))] as const).filter(([, mk]) => !!mk));
+      return send(res, 200, dropsScreen(live.all, listDropDrafts(drops), 'broken' in pub ? pub.broken : null, { token, unpublishing, canUnpublish: (n) => !unpublishProblem(live.all, n) }));
+    }
 
     const view: View = url.searchParams.get('view') === 'phone' ? 'phone' : 'desktop';
     m = /^\/drops\/preview\/(live\/)?(\d+)$/.exec(p);
