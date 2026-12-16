@@ -167,6 +167,8 @@ test('drops pages: the list pins an open giveaway; each drop is an article, its 
     const html = await list.text();
     assert.match(html, /<a href="\/bodega" aria-current="page">The Bodega<\/a>/);
     assert.match(html, /href="\/site\/drops\.css"/);
+    assert.match(html, /<figure class="dr-shop"><img src="\/site\/bodega-1440\.webp" srcset="\/site\/bodega-800\.webp 800w, \/site\/bodega-1440\.webp 1440w"[^>]* width="1440" height="960"[^>]* alt="A watercolour of a corner shop[^"]+" \/><\/figure>/);
+    assert.ok(html.indexOf('<h1>Small surprises') < html.indexOf('class="dr-shop"') && html.indexOf('class="dr-shop"') < html.indexOf('class="dr-about"'), 'the picture sits between the heading and what the Bodega is');
     assert.ok(html.indexOf('id="dr-open"') < html.indexOf('id="dr-all"'), 'the open giveaway is pinned on top');
     assert.match(html, /Drop No\. 2 · 10 Dec 2026 · Giveaway · Open until 24 Dec/);
     assert.doesNotMatch(html, /Not Yet/, 'a future drop is not listed');
@@ -237,6 +239,14 @@ test('drops: the stylesheet exists, every School tab names The Bodega, and Caddy
   assert.ok(caddy.includes('\t@bodega path /bodega /bodega/*\n\thandle @bodega {\n\t\treverse_proxy app:3000\n\t}'));
   assert.ok(caddy.indexOf('handle @bodega {') < caddy.indexOf('# === STATIC CLIENT ==='), 'before the static mount');
   assert.match(readFileSync(path.join(root, 'client', 'site', 'drops.css'), 'utf8'), /\.dr-btn/);
+  for (const [name, width, height] of [['bodega-1440.webp', 1440, 960], ['bodega-800.webp', 800, 533]] as const) {
+    const pic = readFileSync(path.join(root, 'client', 'site', name));
+    assert.equal(pic.subarray(0, 4).toString('latin1') + pic.subarray(8, 12).toString('latin1'), 'RIFFWEBP', `${name} is a WebP`);
+    assert.ok(pic.length < 400_000, `${name} stays small for the web (${pic.length} bytes)`);
+    const vp8 = pic.subarray(12, 16).toString('latin1');
+    assert.equal(vp8, 'VP8 ', `${name} is a plain lossy WebP`);
+    assert.deepEqual([pic.readUInt16LE(26) & 0x3fff, pic.readUInt16LE(28) & 0x3fff], [width, height], `${name} is ${width}×${height}`);
+  }
   assert.match(readFileSync(path.join(root, 'src', 'school', 'render.ts'), 'utf8'), /href="\/bodega"/);
 });
 

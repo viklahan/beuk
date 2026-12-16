@@ -6561,6 +6561,13 @@ written by hand or in the Blog desk.
   giveaway, at no set time), and that drops are free and judge nobody.
   Each drop's page ends with a line saying it comes from the Bodega,
   linking to `/bodega`.
+- **The Bodega's picture** (V, 2026-12-16: "use this image on the /bodega
+  landing page"): V's watercolour of a corner shop sits between the heading
+  and those paragraphs, at the article's 720px width (`.dr-shop`). It is
+  `client/site/bodega-1440.webp` (about 340 KB) and `bodega-800.webp`
+  (about 115 KB, for phones through `srcset`), made from V's 2496×1664
+  JPEG of 4.3 MB at WebP quality 75. To replace it, make both sizes again
+  under the same names; `tests/drops.test.ts` checks their size and shape.
 - **A drop is an article** (V, 2026-12-16: "prepare a scenario, a story,
   it needs to be an article"), not a card with a link. Its page goes: the
   stamp line (Drop No., date, kind, open until), the title, the `what`
