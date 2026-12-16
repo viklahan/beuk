@@ -582,6 +582,25 @@ export async function updateAgoraComment(
     await conn.disconnect();
   }
 
+  // Part 3: the assignee was checked before the write. Should they have left or been removed (or made a viewer) in
+  // between, the leave/remove clean-up may have run before this write landed: check again, and undo it and send nothing.
+  if (assignee) {
+    try {
+      await validateAssignee(ctx.db, ctx.bookId, assignee.id);
+    } catch (err) {
+      if (!(err instanceof AgoraCommentError)) throw err;
+      await clearAgoraAssignments(ctx.hub, ctx.bookId, assignee.id, ctx.user.id);
+      assigned = null;
+      const c = updatedComment as AgoraComment | null;
+      if (c) {
+        delete c.assignedTo;
+        delete c.assignedName;
+        delete c.assignedBy;
+        delete c.assignedAt;
+      }
+    }
+  }
+
   // M-9 (round-5 review): the connection's disconnect mirrored the manuscript already, whenever the write changed it
   return {
     comment: { ...updatedComment!, sectionKey: resolvedKey, sectionId: resolvedSecId },
@@ -608,8 +627,10 @@ async function validateAssignee(db: Db, bookId: string, raw: unknown): Promise<{
   if (typeof raw !== 'string' || !ACCOUNT_ID.test(raw)) {
     throw commentError(400, 'invalid_assignee', 'agora.error.assigneeNotMember');
   }
-  const r = await db.query<{ role: AgoraRole; email: string }>(
-    `select m.role, u.email from agora_members m join users u on u.id = m.user_id
+  // the account's own id from the row, never the string as sent: a uuid matches in any case, and everything later
+  // (the clean-up on leave, the throttle, "is it the same person") compares exact strings
+  const r = await db.query<{ id: string; role: AgoraRole; email: string }>(
+    `select m.user_id::text as id, m.role, u.email from agora_members m join users u on u.id = m.user_id
      where m.book_id = $1 and m.user_id = $2 and m.removed_at is null`,
     [bookId, raw],
   );
@@ -617,7 +638,7 @@ async function validateAssignee(db: Db, bookId: string, raw: unknown): Promise<{
   if (!row || !roleHasRight(row.role, 'comment')) {
     throw commentError(400, 'invalid_assignee', 'agora.error.assigneeNotMember');
   }
-  return { id: raw, email: row.email, name: displayNameFromEmail(row.email) || row.email };
+  return { id: row.id, email: row.email, name: displayNameFromEmail(row.email) || row.email };
 }
 
 /** Part 3: clear every assignment one member holds in a book, when they leave, are removed or become a viewer. The

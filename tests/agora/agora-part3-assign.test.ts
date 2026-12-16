@@ -209,3 +209,18 @@ test('leaving, being removed, or becoming a viewer clears that member\'s assignm
     await s.e.close();
   }
 });
+
+test('an id written in capitals names the same member: stored as the account\'s own id, so leaving still clears it', async () => {
+  const s = await scene();
+  try {
+    const r = await s.assign(s.owner, s.ownerNote, s.co.id.toUpperCase());
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.equal(r.body.comment.assignedTo, s.co.id);
+    assert.equal((await s.assign(s.owner, s.ownerNote, s.co.id)).status, 200);
+    assert.equal(s.e.sent.length, 1, 'the same person, so no second email');
+    assert.equal((await s.e.api('POST', `/api/agora/books/${s.bookId}/leave`, s.co.cookie)).status, 200);
+    assert.equal((await s.stored(s.ownerNote)).assignedTo, undefined);
+  } finally {
+    await s.e.close();
+  }
+});
