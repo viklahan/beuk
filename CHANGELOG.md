@@ -15,6 +15,7 @@ book at that comment. Leaving the circle, being removed or becoming a viewer cle
 
 Pressing Export on a circle book with comments still open lists them by chapter first. The owner chooses
 Resolve first or Export anyway; a co-author can only resolve first, and is told the owner can export anyway.
+beuk.studio/agora says so under "Who can do what", and no longer lists Conversations as coming.
 
 ## 2026-12-16 — The Agora page says who can do what
 
