@@ -1,16 +1,21 @@
 import type { Config } from '../config.js';
 import { schoolPage } from '../school/render.js';
 import { escapeHtml as esc } from '../warmth/markdown.js';
-import { DROP_REWARDS, DROP_TWISTS, isOpen, released, type Drop, type DropBlock, type DropsContent } from './content.js';
+import { DROP_REWARDS, DROP_TWISTS, isOpen, released, TURN, type Drop, type DropBlock, type DropsContent, type DropSection } from './content.js';
 
 /**
  * The Bodega pages (/bodega), in the School's shell
  * with The Bodega tab current, on the site's own paper and ink
- * (client/site/drops.css). Every drop page has the same eight parts in the
- * same order: the stamp line, the title and hook, the thing itself, Take
- * part, the one Beuk button, the craft note, a giveaway's small print, and
- * the way around. The list page shows every drop that has appeared, newest
- * first, with any giveaway still open pinned on top.
+ * (client/site/drops.css). A drop's page reads as an article (V,
+ * 2026-12-16): the stamp line, the title, the plain line on what the drop
+ * is, the hook and its picture, then the article itself: the opening scene,
+ * its sections, and Your turn, boxed, with the steps and the one Beuk
+ * button; then a giveaway's small print, a closing line on what the Bodega
+ * is (for a reader who landed on the drop first), and the way around. The
+ * list page opens with what the Bodega and a drop are, written as the start
+ * of an article (V, 2026-12-16: "the user needs to know that before they can
+ * use it"), then shows every drop that has appeared, newest first, with any
+ * giveaway still open pinned on top.
  */
 
 const CSS = ['/site/drops.css'];
@@ -32,7 +37,9 @@ function blocks(list: DropBlock[]): string {
         ? `<ul>${b.items.map((i) => `<li>${i.html}</li>`).join('')}</ul>`
         : b.kind === 'quote'
           ? `<blockquote>${b.html}</blockquote>`
-          : `<p>${b.html}</p>`,
+          : b.kind === 'pull'
+            ? `<aside class="dr-pull"><p>${b.html}</p></aside>`
+            : `<p>${b.html}</p>`,
     )
     .join('');
 }
@@ -54,9 +61,20 @@ function card(d: Drop, now: Date, pinned = false): string {
   return `<article class="dr-card${pinned ? ' is-pinned' : ''}">
           <p class="dr-stamp">${stamp(d, now)}</p>
           <h3><a href="/bodega/${d.number}">${esc(d.title)}</a></h3>
+          ${d.what ? `<p class="dr-what">${esc(d.what)}</p>` : ''}
           <p class="dr-deck">${esc(d.deck)}</p>
         </article>`;
 }
+
+/** What the Bodega is and what a drop is, as the opening of an article: the first thing on /bodega, before any drop. */
+const ABOUT = `<section class="dr-about" id="what" aria-label="What the Bodega is">
+          <p>A bodega is the shop on the corner: small, close by, and open when everything else has shut. Nobody goes in with a plan. You go out for milk and come back with the milk, a peach and a paper, because something new was sitting by the till.</p>
+          <p>Beuk’s Bodega works the same way, for writers. Every so often, with no schedule and no countdown, something new turns up on its shelf, and each new thing is called a <strong>drop</strong>. Some drops are <strong>prompts</strong>: a short piece with a story at its heart, which ends by handing you a scene to write in Beuk’s studio. Others are <strong>giveaways</strong>: a free download for the book you are making, such as a template or a pack of pictures, yours to keep.</p>
+          <p>Drops are free. Nobody judges what you write, and there is nothing to win. A few giveaways close after a set day, and their page says when. The only way to catch one is to look in now and then.</p>
+        </section>`;
+
+/** The line under a drop's article, for a reader who landed on the drop first. */
+const FROM = `<aside class="dr-from"><p>This drop is from ${NAME}, Beuk’s corner shop for writers, where a prompt or a free download turns up at no set time. <a href="/bodega">See every drop</a></p></aside>`;
 
 export function renderDrops(config: Config, c: DropsContent, now: Date = new Date()): string {
   const shown = released(c, now);
@@ -71,8 +89,8 @@ export function renderDrops(config: Config, c: DropsContent, now: Date = new Dat
   const body = `        <section class="s-hero">
           <p class="kicker">${NAME}</p>
           <h1>Small surprises for writers</h1>
-          <p class="lede">A prompt to start something, or a free download to keep. Drops come at no set time, so look in now and then.</p>
         </section>
+        ${ABOUT}
         ${shown.length ? `${pin}
         ${list}` : '<p class="dr-none">No drops yet. The first one is on its way.</p>'}`;
   return schoolPage(config, {
@@ -92,7 +110,9 @@ export function renderDrop(config: Config, c: DropsContent, d: Drop, now: Date =
   const picture = d.picture
     ? `<figure class="dr-pic"><img src="${esc(fileUrl(d, d.picture))}" alt="${esc(d.pictureAlt!)}" /></figure>`
     : '';
-  const craft = d.craft.length ? `<section class="dr-craft" aria-labelledby="dr-c"><h2 id="dr-c">Craft note</h2>${blocks(d.craft)}</section>` : '';
+  const section = (x: DropSection, i: number, where: string) =>
+    `<section class="dr-part" aria-labelledby="dr-${where}${i}"><h2 id="dr-${where}${i}">${esc(x.heading)}</h2>${blocks(x.blocks)}</section>`;
+  const what = d.what ? `<p class="dr-what">${esc(d.what)}</p>` : '';
   const small = d.small ? `<p class="dr-small">${esc(d.small)}</p>` : '';
   // the drop's recipe, as the writer reads it: its twist and what they take away
   const recipe = [d.twist ? `<span>Twist: ${esc(DROP_TWISTS[d.twist])}</span>` : '', d.reward ? `<span>You get: ${esc(DROP_REWARDS[d.reward])}</span>` : '']
@@ -108,18 +128,21 @@ export function renderDrop(config: Config, c: DropsContent, d: Drop, now: Date =
         </nav>`;
   const body = `        <p class="crumbs"><a href="/bodega">${NAME}</a> › ${esc(d.title)}</p>
         <article class="dr-drop">
-          <p class="dr-stamp">${stamp(d, now)}</p>
-          <h1>${esc(d.title)}</h1>
-          <p class="dr-hook">${esc(d.deck)}</p>
-          ${recipeLine}
+          <header class="dr-head">
+            <p class="dr-stamp">${stamp(d, now)}</p>
+            <h1>${esc(d.title)}</h1>
+            ${what}
+            <p class="dr-hook">${esc(d.deck)}</p>
+            ${recipeLine}
+          </header>
           ${picture}
-          <section class="dr-thing" aria-label="The drop">${blocks(d.thing)}</section>
-          <section class="dr-steps" aria-labelledby="dr-t"><h2 id="dr-t">Take part</h2><ol>${d.steps.map((s) => `<li>${s.html}</li>`).join('')}</ol></section>
-          ${button(d, now)}
-          ${ai}
-          ${craft}
+          <div class="dr-lede">${blocks(d.lede)}</div>
+          ${d.before.map((x, i) => section(x, i, 'b')).join('\n          ')}
+          <section class="dr-turn" aria-labelledby="dr-t"><h2 id="dr-t">${TURN}</h2>${blocks(d.turn)}<ol class="dr-steps">${d.steps.map((x) => `<li>${x.html}</li>`).join('')}</ol>${button(d, now)}${ai}</section>
+          ${d.after.map((x, i) => section(x, i, 'a')).join('\n          ')}
           ${small}
         </article>
+        ${FROM}
         ${around}`;
   return schoolPage(config, {
     title: `${d.title}: ${NAME} No. ${d.number}`,

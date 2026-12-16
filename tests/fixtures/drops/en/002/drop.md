@@ -11,13 +11,17 @@ picture: card.png
 pictureAlt: The scene card, filled in
 small: Free for anyone, until 24 December. Keep it, print it, share it.
 ---
-## The drop
+Every writer has a scene that will not move.
+
+## Six boxes
 
 A plain card with six boxes: who wants what, what's in the way, and what changes by the end.
 
-> Every scene is a small story.
+>> Every scene is a small story.
 
-## Take part
+## Your turn
+
+The card is yours.
 
 1. Download the card.
 2. Fill it in for the scene you're stuck on.
