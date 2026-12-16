@@ -12,7 +12,7 @@ import { closerPlugin, findWords, leaveList, oneLinePaste, placed } from './bloc
 import { articleToDoc, docToText } from './convert.js';
 import { setFront } from './front.js';
 import { BOLD, CODE, ITALIC, toggleOf } from './marks.js';
-import { Panels } from './panels.js';
+import { Panels, words } from './panels.js';
 import { schema } from './schema.js';
 import { Sheet } from './sheet.js';
 import { keepSources } from './sources.js';
@@ -26,6 +26,9 @@ const statusEl = document.getElementById('ed-status')!;
 const nameEl = document.getElementById('ed-name')!;
 const undoBtn = document.getElementById('ed-undo') as HTMLButtonElement;
 const redoBtn = document.getElementById('ed-redo') as HTMLButtonElement;
+const wordsEl = document.getElementById('ed-words');
+const focusBtn = document.getElementById('ed-focus') as HTMLButtonElement | null;
+const publishEl = document.getElementById('ed-publish');
 const api = (rest = '') => `/api/draft/${slug}${rest}`;
 const headers = (type?: string): Record<string, string> => ({ 'x-desk-token': token, ...(type ? { 'content-type': type } : {}) });
 
@@ -62,6 +65,22 @@ async function replyOf(r: Response): Promise<Record<string, any> | null> {
 function say(words: string, kind: 'ok' | 'problem' | 'busy' = 'ok', ...more: globalThis.Node[]): void {
   statusEl.className = `ed-status ${kind}`;
   statusEl.replaceChildren(words, ...more);
+}
+
+/** The bar's length: words as the Article panel counts them, and minutes at 200 words a minute (as the School counts). */
+function tally(doc: Parameters<typeof words>[0]): void {
+  if (!wordsEl) return;
+  const n = words(doc);
+  wordsEl.textContent = `${n.toLocaleString('en-GB')} ${n === 1 ? 'word' : 'words'} · ${Math.max(1, Math.ceil(n / 200))} min read`;
+}
+
+/** Publish… says how many of the article rules the last save did not keep, so the Checks need not be opened for it. */
+function publishLabel(checks: Check[]): void {
+  if (!publishEl) return;
+  // the desk's "could not run" carries no rule letter: no count is true then
+  const failed = checks.some((c) => c.rule === '') ? 0 : checks.filter((c) => c.status === 'fail').length;
+  publishEl.textContent = failed ? `Publish… (${failed} to fix)` : 'Publish…';
+  publishEl.classList.toggle('fixes', failed > 0);
 }
 
 const hardBreak: Command = (state, dispatch) => {
@@ -148,6 +167,7 @@ async function open(): Promise<void> {
       if (r.ok) {
         version = j.version;
         checks = j.checks;
+        publishLabel(checks);
         lastText = text;
         savedAt = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
         if (!again && edits === at) {
@@ -300,7 +320,10 @@ async function open(): Promise<void> {
       const before = view.state.doc;
       view.updateState(view.state.apply(tr));
       // a change a plugin refused leaves the document as it was: nothing to save, and its refusal stays on show
-      if (view.state.doc !== before) changed();
+      if (view.state.doc !== before) {
+        changed();
+        tally(view.state.doc);
+      }
       undoBtn.disabled = !undoDepth(view.state);
       redoBtn.disabled = !redoDepth(view.state);
       sheet.update();
@@ -323,11 +346,43 @@ async function open(): Promise<void> {
     view.focus();
   });
 
+  // Focus: the sections and the side panel go, and the page sits alone; pressed again, they come back
+  focusBtn?.addEventListener('click', () => {
+    const on = document.body.classList.toggle('ed-focus');
+    focusBtn.setAttribute('aria-pressed', String(on));
+    focusBtn.title = on ? 'Bring back the sections and the side panel' : 'Hide the sections and the side panel';
+    window.dispatchEvent(new Event('resize')); // the sheet is wider: its toolbar and insert points are placed again
+    view.focus();
+  });
+  // a picture dragged over the page shows where it can be let go
+  const sheetEl = document.getElementById('ed-sheet')!;
+  let over = 0;
+  const dropping = (on: boolean) => sheetEl.classList.toggle('ed-dropping', on);
+  sheetEl.addEventListener('dragenter', (e) => {
+    if (!e.dataTransfer?.types.includes('Files')) return;
+    over += 1;
+    dropping(true);
+  });
+  sheetEl.addEventListener('dragleave', () => {
+    over = Math.max(0, over - 1);
+    if (!over) dropping(false);
+  });
+  window.addEventListener('drop', () => {
+    over = 0;
+    dropping(false);
+  });
+  window.addEventListener('dragend', () => {
+    over = 0;
+    dropping(false);
+  });
+
   sheet.attach(ctx);
   const panels = new Panels(ctx, document.getElementById('ed-sections')!, document.getElementById('ed-inspector')!);
   sheet.drawHead();
   sheet.update();
   panels.refresh();
+  tally(view.state.doc);
+  publishLabel(checks);
   say(got.published ? 'A copy of the published article. Changes save to the draft only.' : 'Changes save as you write.', 'ok');
   // opened from a finding on the publish screen: its words, selected (a selection is no change, so nothing saves)
   const find = new URLSearchParams(location.search).get('find');
