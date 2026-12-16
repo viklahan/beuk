@@ -3,7 +3,7 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import { initProseMirrorDoc } from '@tiptap/y-tiptap';
 import { bookSchema, toDoc } from '@book/editor/index.js';
 import { resolveOne } from './record';
-import { withoutBodyAt, type BodyAt } from './anchors';
+import { bodyAtOf, bodyCaughtUp, withoutBodyAt, type BodyAt } from './anchors';
 import { contextAround, occFrom, occOf, placeSuggestion, plainBetween, plainIndex, sliceFromJSON, type Placed, type YPlace } from './suggest';
 
 /* BEUK:suggest — a chapter's suggestions through a split, a merge or a duplicate (design: "Splits, merges, old builds";
@@ -39,22 +39,27 @@ export function isNewFormSuggestion(r: unknown): r is Rec {
 export type ChapterBody = { ydoc: Y.Doc; fragment: Y.XmlFragment } | null;
 
 /** The chapter as the editor has it: its document and, from its body, the place its records' positions resolve in. */
-function chapterOf(text: string, body: ChapterBody): { doc: PMNode; place: YPlace | null } {
+type Chapter = { doc: PMNode; place: YPlace | null; body: Y.Doc | null };
+function chapterOf(text: string, body: ChapterBody): Chapter {
   if (body) {
     try {
       const init = initProseMirrorDoc(body.fragment as never, bookSchema as never);
       const doc = init.doc as unknown as PMNode;
       // the body is what the text was read from; a body that is not this text names nothing in it
-      if (sameBlocks(doc, toDoc(text) as unknown as PMNode)) return { doc, place: { ydoc: body.ydoc, fragment: body.fragment, mapping: init.mapping as never } };
+      if (sameBlocks(doc, toDoc(text) as unknown as PMNode)) return { doc, place: { ydoc: body.ydoc, fragment: body.fragment, mapping: init.mapping as never }, body: body.ydoc };
     } catch {
       /* no body to read: placed by context alone */
     }
   }
-  return { doc: toDoc(text) as unknown as PMNode, place: null };
+  return { doc: toDoc(text) as unknown as PMNode, place: null, body: body?.ydoc ?? null };
 }
 
 /** `r` placed in the chapter as it was, as the editor places it (null: detached). */
-function placedIn(ch: { doc: PMNode; place: YPlace | null }, r: Rec): Placed | null {
+function placedIn(ch: Chapter, r: Rec): Placed | null {
+  // a record still waiting for the text it was flagged against (anchors.ts bodyAt) is never searched in a body that
+  // does not hold that text: it would be found nowhere, or on other words. Detached, as the editor (record.ts) never
+  // places it and a copy leaves it (seal.ts). With no body known, nothing can say it arrived: detached too.
+  if (bodyAtOf(r) && (!ch.body || !bodyCaughtUp(ch.body, r))) return null;
   if (ch.place) {
     // by its anchors (or, an older build's record, its spine positions); one that lost positions this chapter held is
     // not carried (sealed, re-check 5: never a search); only positions it never held are searched for, once (re-check 3)
