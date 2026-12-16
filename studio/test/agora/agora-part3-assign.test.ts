@@ -7,7 +7,7 @@ import en from '../../src/generated/packs/en.json';
 import meta from '../../src/generated/strings-meta.json';
 import { translate, type Pack, type PluralForms } from '../../src/i18n/translate';
 import { setAgoraFetch, updateAgoraComment } from '../../src/agora/api';
-import { assignableMembers, assignedLabel, canAssignComment, filterFeedback, type FeedbackEntry } from '../../src/agora/FeedbackPanel';
+import { assignableMembers, assignedLabel, canAssignComment, commentDoorFilter, filterFeedback, type FeedbackEntry } from '../../src/agora/FeedbackPanel';
 import type { AgoraComment, AgoraMember } from '../../src/agora/types';
 import { normalizeComments } from '../../src/revision/model';
 
@@ -70,6 +70,14 @@ describe('agora.part3.assign', () => {
     expect(c).toMatchObject({ assignedTo: CO, assignedName: 'Bea Co', assignedBy: ME, assignedAt: '2026-12-16T10:00:00.000Z' });
     const [d] = normalizeComments([{ ...stored, assignedTo: 42, assignedName: '', assignedBy: null, assignedAt: {} }]);
     for (const f of ['assignedTo', 'assignedName', 'assignedBy', 'assignedAt']) expect(f in d!, f).toBe(false);
+  });
+
+  it('the comment door: an open comment shows under Open, a resolved one under Resolved; one not (yet) here, nothing', () => {
+    const list = [entry(comment('a')), entry(comment('b', { resolved: true, resolvedAt: '2026-12-16T01:00:00Z' }))];
+    expect(commentDoorFilter(list, 'a')).toBe('open');
+    expect(commentDoorFilter(list, 'b')).toBe('resolved');
+    expect(commentDoorFilter(list, 'zzz')).toBeNull();
+    expect(commentDoorFilter(list, null)).toBeNull();
   });
 
   it('the picker sends assignedTo with the chapter key; Nobody sends null', async () => {

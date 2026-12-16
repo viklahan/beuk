@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { studioDoor } from '../src/cloud/doors';
+import { getAgoraState, resetAgoraState } from '../src/agora/state';
 
 /* Task 2 (studio-2 cutover): 1.0's studioDoorFromUrl and portalDoorBook, each behaviour of the brief. */
 
@@ -93,5 +94,29 @@ describe('the entry doors', () => {
     studioDoor(a, out, null, vi.fn());
     expect(a.openAuth).not.toHaveBeenCalled();
     expect(location.search).toBe('?x=1');
+  });
+  // Agora Part 3: the "assigned to you" email's button opens the book at the comment
+  it('?book=<uuid>&comment=<uuid> opens the book and leaves the comment for the Feedback panel; both words go', async () => {
+    resetAgoraState();
+    const C = '5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b';
+    at(`/studio/?book=${ID}&comment=${C}&x=1#h`);
+    const a = mk();
+    studioDoor(a, inn, null, vi.fn());
+    await flush();
+    expect(a.cloudOpenBook).toHaveBeenCalledWith(ID);
+    expect(getAgoraState().pendingCommentId).toBe(C);
+    expect(location.search + location.hash).toBe('?x=1#h');
+  });
+  it('a malformed ?comment= is dropped from the address and remembered nowhere; ?comment= alone is no door', async () => {
+    resetAgoraState();
+    at(`/studio/?book=${ID}&comment=not-an-id`);
+    studioDoor(mk(), inn, null, vi.fn());
+    await flush();
+    expect(getAgoraState().pendingCommentId).toBeNull();
+    expect(location.search).toBe('');
+    at('/studio/?comment=5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b');
+    studioDoor(mk(), inn, null, vi.fn());
+    expect(getAgoraState().pendingCommentId).toBeNull();
+    expect(location.search).toBe('?comment=5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b');
   });
 });

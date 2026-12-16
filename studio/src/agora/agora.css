@@ -866,6 +866,11 @@
 .agora-fb-link.is-danger:hover {
   color: var(--bad);
 }
+/* Agora Part 3: the comment the email's link opened */
+.agora-fb-card.is-target {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 /* Agora Part 3: whose the comment is, and the picker that gives it to someone */
 .agora-fb-assigned {
   margin: 2px 0 0;

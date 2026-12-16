@@ -43,6 +43,7 @@ import { extractAtMentionQuery, filterMentionMembers } from './presence';
 import {
   canAgoraComment,
   setAgoraFeedbackOpen,
+  setPendingAgoraComment,
   setAgoraFeedbackTab,
   useAgoraState,
 } from './state';
@@ -112,6 +113,13 @@ export type FeedbackFilter = 'open' | 'resolved' | 'mine';
 export function filterFeedback(entries: readonly FeedbackEntry[], filter: FeedbackFilter, me: string | null): FeedbackEntry[] {
   if (filter === 'mine') return me ? entries.filter((e) => !e.comment.resolved && e.comment.assignedTo === me) : [];
   return entries.filter((e) => (filter === 'open' ? !e.comment.resolved : e.comment.resolved));
+}
+
+/** Agora Part 3's comment door: which list shows the comment the address asked for, or null while it is not here. */
+export function commentDoorFilter(entries: readonly FeedbackEntry[], id: string | null): FeedbackFilter | null {
+  if (!id) return null;
+  const e = entries.find((x) => x.comment.id === id);
+  return e ? (e.comment.resolved ? 'resolved' : 'open') : null;
 }
 
 /** The card's line for an assigned comment ("Assigned to you" / "Assigned to {name}"), or null when nobody's. */
@@ -390,6 +398,24 @@ export function FeedbackPanel({ currentUserId }: FeedbackPanelProps) {
 
   const allEntries = useBookFeedback(bk.spine, t('misc.untitledBook'));
   const deactivated = useDeactivatedAuthors(book?.agoraBookId ?? null, allEntries);
+
+  // Part 3: the comment the address asked for (?comment=): once it is in the book, the panel opens on the whole book,
+  // in the list that holds it, and the card is brought into view
+  const pendingComment = ag.pendingCommentId;
+  useEffect(() => {
+    if (!book) return;
+    const list = commentDoorFilter(allEntries, pendingComment);
+    if (!list || !pendingComment) return;
+    setFilter(list);
+    setAgoraFeedbackOpen(true, 'book');
+    setPendingAgoraComment(null);
+    const id = pendingComment;
+    requestAnimationFrame(() => {
+      const card = document.querySelector(`.agora-fb-card[data-comment-id="${CSS.escape(id)}"]`);
+      card?.scrollIntoView({ block: 'center' });
+      card?.classList.add('is-target');
+    });
+  }, [book, allEntries, pendingComment]);
 
   const currentSectionKey = useMemo(() => {
     if (!bk.spine || bk.active === null) return null;
