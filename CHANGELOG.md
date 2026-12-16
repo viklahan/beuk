@@ -4,6 +4,15 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-16 — The Agora page says who can do what
+
+beuk.studio/agora names every role in a circle and what it can do: the owner, a co-author, a reviewer and a
+viewer, read from the rules the server keeps (a test fails when the roles an owner can invite change and the
+page does not). The page named only co-authors and viewers before. Comments are in the circle already, so the
+"Conversations" line under "Coming after that" now names what is still to come: giving a comment to the
+person who should act on it, and a check before exporting a book with comments still open. The cards and
+the paragraph on lapsed plans also say who exports: the owner and co-authors, not reviewers or viewers.
+
 ## 2026-12-16 — In a circle, the owner and co-authors export the book
 
 A writing circle's reviewers and viewers read the book in the studio but no longer take it away: the Export button
