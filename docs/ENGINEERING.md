@@ -6561,6 +6561,13 @@ written by hand or in the Blog desk.
   giveaway, at no set time), and that drops are free and judge nobody.
   Each drop's page ends with a line saying it comes from the Bodega,
   linking to `/bodega`.
+- **The Bodega's picture** (V, 2026-12-16: "use this image on the /bodega
+  landing page"): V's watercolour of a corner shop sits between the heading
+  and those paragraphs, at the article's 720px width (`.dr-shop`). It is
+  `client/site/bodega-1440.webp` (about 340 KB) and `bodega-800.webp`
+  (about 115 KB, for phones through `srcset`), made from V's 2496×1664
+  JPEG of 4.3 MB at WebP quality 75. To replace it, make both sizes again
+  under the same names; `tests/drops.test.ts` checks their size and shape.
 - **A drop is an article** (V, 2026-12-16: "prepare a scenario, a story,
   it needs to be an article"), not a card with a link. Its page goes: the
   stamp line (Drop No., date, kind, open until), the title, the `what`
@@ -6585,6 +6592,14 @@ written by hand or in the Blog desk.
   and never the only one, because `tests/drops.test.ts` and the
   Housekeeping case need at least one. Every path ends at an open pull
   request; merging and deploying are V's.
+- **The drop's form** has the form on the left and the page on the right,
+  redrawn as it is typed (V, 2026-12-16): `tools/blog/desk/droplive.ts`
+  posts the form's text fields to `POST /drops/live/NNN`, which answers
+  with the page and the checks from `liveDrop`, unsaved. A picture chosen
+  and not saved shows from the browser; Save still writes the draft. The
+  frame shows the site's desktop width scaled to fit, or a phone's, and
+  is sandboxed: the page runs no script. Without the script it shows the
+  draft as last saved.
 - **Later slices:** the studio `?drop=` door and the activity toys;
   claims for limited giveaways, opt-in mail and the studio mark.
 - `checkDropsContent`, `tests/drops.test.ts` (with its own drops under
