@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AgoraExportSection } from '../agora/AgoraExportSection';
+import { isAgoraExportAllowed } from '../agora/state';
 import { isAgoraExportVisible, useAgoraState } from '../agora/state';
 import { ArcSection, arcShown } from '../arc/ArcPanel';
 import { cloudIfLoaded } from '../cloud/cloud';
@@ -188,6 +189,7 @@ function setBuilt(v: boolean): void {
  *  While part of the book has not arrived in this tab, it does not open, and the reason is said (R34). */
 export function exportOpen(): void {
   if (!built || !opener) return;
+  if (!isAgoraExportAllowed()) return; // the button says why (src/shell/Shell.tsx)
   const b = opener;
   const end = exportBegin();
   if (!end) return sayExportRefused();

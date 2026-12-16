@@ -9,6 +9,8 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameS
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { checkDropsContent, DOWNLOAD_TYPES, DROP_TWISTS, loadDropsContent, parseDrop, SAFE_FILE, TURN, type Drop, type DropsContent } from '../../../src/drops/content.js';
+import type { Config } from '../../../src/config.js';
+import { renderDrop } from '../../../src/drops/render.js';
 import { frontMatter } from '../../../src/weekly/content.js';
 import { addWorktree, forGitHub, isDay, removeWorktree, type Ran, type Setup, type Step } from './publish.js';
 
@@ -143,12 +145,12 @@ export function hasDropDraft(root: string, n: number): boolean {
 }
 
 /** The draft as the Bodega will read it once published, or why it cannot be read yet. */
-export function readDropDraft(root: string, n: number): { drop: Drop } | { problem: string } {
+export function readDropDraft(root: string, n: number, text?: string): { drop: Drop } | { problem: string } {
   const dir = dropDraftDir(root, n);
   const file = path.join(dir, 'drop.md');
   try {
     // parseDrop names the folder by the number; the draft's files are in its own folder
-    const drop = parseDrop(readFileSync(file, 'utf8'), file, path.join(root, pad(n)));
+    const drop = parseDrop(text ?? readFileSync(file, 'utf8'), file, path.join(root, pad(n)));
     return { drop: { ...drop, dir, source: `drop ${n}` } };
   } catch (e) {
     return { problem: (e as Error).message.replace(/^.*?drop\.md: /, '') };
@@ -158,15 +160,15 @@ export function readDropDraft(root: string, n: number): { drop: Drop } | { probl
 /** Every problem the Bodega's checks would raise with this draft among the published drops: as published, the
  *  publish's own content step runs the same checks on a copy of main. An edit's draft stands in for the drop it
  *  edits. */
-export function checkDropDraft(root: string, n: number): string[] {
+export function checkDropDraft(root: string, n: number, text?: string): string[] {
   // every drop has a picture (V, 2026-12-15) and a plain line on what it is (V, 2026-12-16); the Bodega reads drops
   // without them, the desk does not publish them
   const NO_PICTURE = 'add a picture: every drop has one, at the top of its page';
   const NO_WHAT = 'add the line under the title that says, in plain words, what the drop is';
-  const fields = readFields(readFileSync(path.join(dropDraftDir(root, n), 'drop.md'), 'utf8'));
+  const fields = readFields(text ?? readFileSync(path.join(dropDraftDir(root, n), 'drop.md'), 'utf8'));
   const own = [...(fields.picture ? [] : [NO_PICTURE]), ...(fields.what.trim() ? [] : [NO_WHAT])];
   const edit = isDropEdit(root, n);
-  const read = readDropDraft(root, n);
+  const read = readDropDraft(root, n, text);
   if ('problem' in read) return [...own, ...(!fields.picture && /picture and pictureAlt/.test(read.problem) ? [] : [read.problem])];
   let published: DropsContent;
   try {
@@ -190,6 +192,62 @@ export function checkDropDraft(root: string, n: number): string[] {
   const max = Math.max(0, ...others.map((d) => d.number));
   if (n > max + 1) return [`drop ${n} needs drop${n - max > 2 ? 's' : ''} ${Array.from({ length: n - max - 1 }, (_, i) => max + 1 + i).join(', ')} published first`, ...problems.filter((p) => !/numbered from 1/.test(p))];
   return problems;
+}
+
+/** The form's text fields, as Save and the live preview both read them. */
+export function dropFieldsOf(text: (k: string) => string, steps: string[]): DropFields {
+  return {
+    kind: text('kind') === 'giveaway' ? 'giveaway' : 'prompt',
+    title: text('title'), what: text('what'), deck: text('deck'), date: text('date'), closes: text('closes'), button: text('button'),
+    picture: '', pictureAlt: text('pictureAlt'), file: '', small: text('small'),
+    twist: text('twist'), reward: text('reward'), aiMade: text('aiMade').trim(), marksChecked: text('marksChecked') === 'yes',
+    lede: text('lede'), sections: text('sections'), turn: text('turn'), steps, after: text('after'),
+  };
+}
+
+/** The drop.md the form holds right now, unsaved, for the live preview beside the form (V, 2026-12-16: "change on
+ *  the left and the preview gets updated on the right"). It is never written: the draft's saved picture and download
+ *  stay, unless a file is chosen in the form and not yet saved, whose name stands in for it. The form's own fields
+ *  come as Save sends them; nothing here reads a file's bytes. */
+export function liveDropText(root: string, n: number, f: DropFields, chosen: { picture?: string; file?: string; removePicture?: boolean; removeFile?: boolean } = {}): string {
+  const before = readFields(readFileSync(path.join(dropDraftDir(root, n), 'drop.md'), 'utf8'));
+  const next: DropFields = { ...f, picture: before.picture, file: before.file };
+  if (chosen.picture) next.picture = safeName(chosen.picture);
+  else if (chosen.removePicture) {
+    next.picture = '';
+    next.pictureAlt = '';
+  }
+  if (chosen.file) next.file = safeName(chosen.file);
+  else if (chosen.removeFile) next.file = '';
+  if (next.aiMade.trim() && next.file && !next.file.includes('made-with-ai')) {
+    const ext = path.extname(next.file);
+    next.file = `${next.file.slice(0, next.file.length - ext.length)}-made-with-ai${ext}`;
+  }
+  if (next.kind === 'prompt') {
+    next.file = '';
+    next.small = '';
+  }
+  return dropText(n, next);
+}
+
+/** The live preview's answer for the form's fields as sent (droplive.ts): the drop's page as the Bodega would draw
+ *  it, or null when the Bodega cannot read the form yet; the checks it would meet; and, for a picture chosen and not
+ *  saved, the address the page gives it, which the form's page fills from the reader's own machine. */
+export function liveDrop(root: string, n: number, f: URLSearchParams, published: DropsContent, config: Config): { html: string | null; problems: string[]; picture: string | null } {
+  const text = (k: string) => f.get(k) ?? '';
+  const chosen = { picture: text('pictureChosen'), file: text('fileChosen'), removePicture: text('removePicture') === 'yes', removeFile: text('removeFile') === 'yes' };
+  const md = liveDropText(root, n, dropFieldsOf(text, f.getAll('step')), chosen);
+  // a file chosen and not saved is not in the folder yet: Save brings it, so the checks do not ask for it
+  const named = readFields(md);
+  const coming = [chosen.picture ? named.picture : '', chosen.file ? named.file : ''].filter(Boolean);
+  const problems = checkDropDraft(root, n, md).filter((x) => !coming.some((c) => x.endsWith(`${c} is not in the drop's folder`)));
+  const read = readDropDraft(root, n, md);
+  let html: string | null = null;
+  if (!('problem' in read)) {
+    const all = [read.drop, ...published.all.filter((x) => x.number !== n)].sort((a, b) => b.number - a.number);
+    html = renderDrop(config, { ...published, all }, read.drop, onItsDay(read.drop.date)).replaceAll(`/bodega/${n}/files/`, `/drops/draft/${n}/files/`);
+  }
+  return { html, problems, picture: chosen.picture ? `/drops/draft/${n}/files/${encodeURIComponent(named.picture)}` : null };
 }
 
 // ---------------------------------------------------------------- editing and unpublishing a published drop

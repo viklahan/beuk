@@ -4,7 +4,6 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
-
 ## 2026-12-16 — Agora: give a comment to someone, and check before exporting with comments open
 
 In a writing circle a comment can now be given to the member who should act on it. The owner and co-authors
@@ -16,6 +15,13 @@ book at that comment. Leaving the circle, being removed or becoming a viewer cle
 
 Pressing Export on a circle book with comments still open lists them by chapter first. The owner chooses
 Resolve first or Export anyway; a co-author can only resolve first, and is told the owner can export anyway.
+
+## 2026-12-16 — In a circle, the owner and co-authors export the book
+
+A writing circle's reviewers and viewers read the book in the studio but no longer take it away: the Export button
+says "Only the book’s owner and co-authors can export it." (on the button and when pressed) and opens nothing, and
+"Export a backup" downloads nothing and says the same. The owner and co-authors export as before. This is the
+studio's door, not a lock on the words: a reviewer or viewer still reads every word of the book.
 
 ## 2026-12-16 — Agora's live socket moves to /agora/ws; /agora is the public page again
 

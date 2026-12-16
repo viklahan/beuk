@@ -40,7 +40,7 @@ import { LangMenu } from './LangMenu';
 import { ThemeButton } from './ThemeButton';
 import { useEditorialUi } from '../revision/state';
 import { AgoraHost, AgoraModeStrip } from '../agora/AgoraHost';
-import { setPendingAgoraComment, useAgoraState } from '../agora/state';
+import { isAgoraExportAllowed, setPendingAgoraComment, useAgoraState } from '../agora/state';
 import { ExportCheckDialog, openCommentsByChapter } from '../agora/ExportCheckDialog';
 import { useBookFeedback } from '../agora/FeedbackPanel';
 
@@ -182,7 +182,10 @@ export function Shell() {
     on();
     return () => window.removeEventListener(EXPORT_BUILT_EVENT, on);
   }, []);
-  const canExport = bookOpen && exportReady;
+  // V 2026-12-16: a circle's reviewers and viewers do not export; the button says so (its title, and when pressed)
+  const exportBarred = !isAgoraExportAllowed(agoraBook);
+  const exportBarredWhy = exportBarred ? t('agora.exportOwnersOnly') : null;
+  const canExport = bookOpen && exportReady && !exportBarred;
   // Agora Part 3: a circle book with comments still open says so before Export opens (ExportCheckDialog)
   const circleFeedback = useBookFeedback(inAgora ? (bk.spine ?? null) : null, t('misc.untitledBook'));
   const openGroups = useMemo(() => (inAgora ? openCommentsByChapter(circleFeedback) : []), [inAgora, circleFeedback]);
@@ -274,8 +277,8 @@ export function Shell() {
           data-tip="tips.export"
           aria-label={t('top.exportAria')}
           aria-disabled={canExport ? undefined : 'true'}
-          title={!canExport && exportWait ? exportWait : undefined}
-          onClick={canExport ? startExport : exportWait ? () => toast(exportWait, 'Info') : undefined}
+          title={!canExport ? (exportBarredWhy ?? exportWait ?? undefined) : undefined}
+          onClick={canExport ? startExport : (exportBarredWhy ?? exportWait) ? () => toast((exportBarredWhy ?? exportWait)!, 'Info') : undefined}
         >
           <Icon name="Download" />
           <span className="tb-label">{t('top.export')}</span>

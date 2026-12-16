@@ -11,6 +11,9 @@
 .dr-card h3 a:hover{text-decoration:underline}
 .dr-stamp{margin:0;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
 .dr-deck{margin:0;font-family:var(--book);font-size:17px;line-height:1.55;color:var(--muted)}
+/* the Bodega's own picture, at the top of /bodega, the article's width (V, 2026-12-16) */
+.dr-shop{max-width:720px;margin:6px 0 22px}
+.dr-shop img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 /* what the Bodega is, as the opening of an article, before any drop (V, 2026-12-16) */
 .dr-about{max-width:720px;margin:4px 0 6px;font-family:var(--book);font-size:18.5px;line-height:1.7}
 .dr-about p{margin:0 0 14px;text-align:justify;hyphens:auto}
