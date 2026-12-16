@@ -148,6 +148,21 @@ describe('agora.part3.exportCheck', () => {
     expect(check()!.textContent).toContain(E['agora.exportCheckOwnerOnly']);
   }, 60_000);
 
+  // Review I-1: the warning closes when nothing is left open, and does not come back unasked with the next comment
+  it('every listed comment resolved while the warning is up: it goes; a new comment later does not bring it back', async () => {
+    await openCircle('owner', [note('c1', 'Soon resolved elsewhere.')]);
+    await pressExport();
+    await waitFor(() => expect(check()).not.toBeNull());
+    const y = spine();
+    const sec = sectionByKey(y, sectionKeys(y)[1]!) as Y.Map<unknown>;
+    await act(async () => { writeNoteField(y, sec, 'comments', readNoteField(sec, 'comments'), [note('c1', 'Soon resolved elsewhere.', true)]); });
+    await waitFor(() => expect(check()).toBeNull());
+    await act(async () => { writeNoteField(y, sec, 'comments', readNoteField(sec, 'comments'), [note('c1', 'Soon resolved elsewhere.', true), note('c2', 'A new one.')]); });
+    await settle(50);
+    expect(check(), 'no Export was pressed since').toBeNull();
+    expect(exportOpen()).toBe(false);
+  }, 60_000);
+
   it('every comment resolved: Export opens as ever', async () => {
     await openCircle('owner', [note('c1', 'Done with.', true)]);
     await pressExport();

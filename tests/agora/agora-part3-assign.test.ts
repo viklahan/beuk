@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import * as Y from 'yjs';
 import { buildApp } from '../../src/app.js';
 import { createSession, SESSION_COOKIE } from '../../src/auth.js';
-import { DEFAULT_AGORA_CONFIG, spineDocName } from '../../src/agora/index.js';
+import { cleanupMemberOnAccountDeletion, DEFAULT_AGORA_CONFIG, spineDocName } from '../../src/agora/index.js';
 import { readNoteField, sectionByKey, sectionKeys } from '../../src/book/editor/index.js';
 import type { MailMessage } from '../../src/mailer.js';
 import { createTestDb, testConfig } from '../helpers.js';
@@ -24,13 +24,13 @@ const BASE = (JSON.parse(readFileSync(fixturePath('real', 'bookbinders-letter.js
 /* a passage of the book that must never reach an email (the anti-goal: mail never carries the writer's text) */
 const BOOK_WORDS = 'QUILLMARK-PASSAGE-7731';
 
-function bookDoc(): Rec {
+function bookDoc(firstTitle = 'Chapter 1'): Rec {
   const book = structuredClone(BASE);
   book.meta = { ...book.meta, bookId: `urn:uuid:${randomUUID()}`, title: 'The Glass Harbor', author: 'A', language: 'en' };
   book.images = [];
   book.fonts = [];
   book.sections = [1, 2].map((n) => ({
-    id: `ch-${n}`, kind: 'body', type: 'chapter', title: `Chapter ${n}`, subtitle: '', number: String(n),
+    id: `ch-${n}`, kind: 'body', type: 'chapter', title: n === 1 ? firstTitle : `Chapter ${n}`, subtitle: '', number: String(n),
     content: `Chapter ${n} opens. ${BOOK_WORDS} sits in the prose.`, dropCap: false, smallCaps: false, included: true, plateId: null, plateAlt: '',
   }));
   return book;
@@ -76,13 +76,13 @@ async function env() {
 }
 
 /** Owner, co-author, reviewer, viewer; one comment by the owner and one by the reviewer on chapter 1. */
-async function scene() {
+async function scene(firstTitle?: string) {
   const e = await env();
   const owner = await e.makeUser('ada.quill@example.com');
   const co = await e.makeUser('co.writer@example.com');
   const rev = await e.makeUser('rev.reader@example.com');
   const viewer = await e.makeUser('view.only@example.com');
-  const ms = (await e.db.query<{ id: string; revision: number }>(`insert into manuscripts (user_id, title, doc) values ($1, 'The Glass Harbor', $2) returning id, revision`, [owner.id, JSON.stringify(bookDoc())])).rows[0]!;
+  const ms = (await e.db.query<{ id: string; revision: number }>(`insert into manuscripts (user_id, title, doc) values ($1, 'The Glass Harbor', $2) returning id, revision`, [owner.id, JSON.stringify(bookDoc(firstTitle))])).rows[0]!;
   const st = await e.api('POST', `/api/agora/books/${ms.id}/start`, owner.cookie, undefined, { 'If-Match': `"${ms.revision}"` });
   assert.equal(st.status, 201, JSON.stringify(st.body));
   const bookId = String(st.body.agoraBookId);
@@ -220,6 +220,37 @@ test('an id written in capitals names the same member: stored as the account\'s 
     assert.equal(s.e.sent.length, 1, 'the same person, so no second email');
     assert.equal((await s.e.api('POST', `/api/agora/books/${s.bookId}/leave`, s.co.cookie)).status, 200);
     assert.equal((await s.stored(s.ownerNote)).assignedTo, undefined);
+  } finally {
+    await s.e.close();
+  }
+});
+
+// Review I-2: deleting an account is leaving too: no card keeps pointing at an account that is gone
+test('a member who deletes their account no longer holds any assignment', async () => {
+  const s = await scene();
+  try {
+    assert.equal((await s.assign(s.owner, s.ownerNote, s.co.id)).status, 200);
+    assert.equal((await s.assign(s.owner, s.revNote, s.rev.id)).status, 200);
+    await cleanupMemberOnAccountDeletion({ db: s.e.db, hub: s.e.hub, userId: s.co.id });
+    const after = await s.stored(s.ownerNote);
+    assert.equal(after.assignedTo, undefined);
+    assert.equal(after.assignedName, undefined);
+    assert.equal((await s.stored(s.revNote)).assignedTo, s.rev.id, 'others keep theirs');
+  } finally {
+    await s.e.close();
+  }
+});
+
+// Review M-5: an untitled chapter's comment: the email reads as a sentence, not "in  of The Glass Harbor"
+test('the email for a comment in an untitled chapter names the book only', async () => {
+  const s = await scene('');
+  try {
+    assert.equal((await s.assign(s.owner, s.ownerNote, s.co.id)).status, 200);
+    assert.equal(s.e.sent.length, 1);
+    const text = String(s.e.sent[0]!.text);
+    assert.doesNotMatch(text, / in {2,}of /);
+    assert.doesNotMatch(text, / in of /);
+    assert.match(text, /a comment to look at in The Glass Harbor:/);
   } finally {
     await s.e.close();
   }

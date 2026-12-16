@@ -188,6 +188,13 @@ export function Shell() {
   const openGroups = useMemo(() => (inAgora ? openCommentsByChapter(circleFeedback) : []), [inAgora, circleFeedback]);
   const [exportCheck, setExportCheck] = useState(false);
   const startExport = () => (openGroups.length ? setExportCheck(true) : exportOpen());
+  // nothing left open (resolved elsewhere) or another book: the warning goes, and the press is spent — it never comes
+  // back by itself when a comment is added later (review I-1)
+  const noneOpen = openGroups.length === 0;
+  useEffect(() => {
+    if (noneOpen) setExportCheck(false);
+  }, [noneOpen]);
+  useEffect(() => setExportCheck(false), [agoraBook?.agoraBookId]);
   const toComment = (id: string | undefined) => {
     setExportCheck(false);
     if (id) setPendingAgoraComment(id);

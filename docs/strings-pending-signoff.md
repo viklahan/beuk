@@ -33289,9 +33289,9 @@ V, 2026-12-15: "offer the repair there too". The button beside it is the repair'
 - **ja** 日本語 *(UNSIGNED)*: `Beuk に任せることもできます。「修復」は、新しいページを始める各行で章を始めます。変わるのは章の始まる位置で、本に書かれた内容ではありません。今回の取り込みは履歴に残ります。`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `也可以交给 Beuk：修复会在每个开始新页面的行处开始一个章节。它改变的是章节从哪里开始，而不是书里写的内容；历史记录会保留这次导入。`
 
-## 76. Agora Part 3: assigning a comment, its email, and the check before an export (15 keys, 2026-12-16 — English in every pack, no draft)
+## 76. Agora Part 3: assigning a comment, its email, and the check before an export (16 keys, 2026-12-16 — English in every pack, no draft)
 
-Design approved by V 2026-12-16. As Agora's other strings: every pack carries the English text until a translation is drafted and signed.
+V approved the design on 2026-12-16. As Agora's other strings: every pack carries the English text until a translation is drafted and signed.
 
 ### `agora.email.assignedSubject`
 
@@ -33301,6 +33301,11 @@ Design approved by V 2026-12-16. As Agora's other strings: every pack carries th
 ### `agora.email.assignedBody`
 
 - **en** (source, unapproved): {assigner} gave you a comment to look at in {chapter} of {book}:
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.email.assignedBodyNoChapter`
+
+- **en** (source, unapproved): {assigner} gave you a comment to look at in {book}:
 - **no draft in any of the 14 languages**: every pack carries the English text
 
 ### `agora.email.assignedOpen`

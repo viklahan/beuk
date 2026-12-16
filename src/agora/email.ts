@@ -176,7 +176,10 @@ export function buildAgoraAssignedEmail(p: AssignedEmailParams): MailMessage {
   const words = Array.from(p.commentBody.trim());
   const quoted = words.length > 200 ? words.slice(0, 200).join('').trimEnd() + '…' : words.join('');
   const subject = agoraT('agora.email.assignedSubject', { assigner: p.assignerName, book: p.bookTitle }, lang);
-  const bodyCopy = agoraT('agora.email.assignedBody', { assigner: p.assignerName, chapter: p.chapterTitle, book: p.bookTitle }, lang);
+  // an untitled chapter has no name to give: the sentence names the book only
+  const bodyCopy = p.chapterTitle.trim()
+    ? agoraT('agora.email.assignedBody', { assigner: p.assignerName, chapter: p.chapterTitle, book: p.bookTitle }, lang)
+    : agoraT('agora.email.assignedBodyNoChapter', { assigner: p.assignerName, book: p.bookTitle }, lang);
   const ctaLabel = agoraT('agora.email.assignedOpen', undefined, lang);
   const text = [bodyCopy, '', quoted, '', `${ctaLabel}: ${p.bookUrl}`].join('\n');
   const { attachments, headerHtml } = loadWordmarkAttachment();

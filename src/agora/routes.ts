@@ -339,8 +339,8 @@ export async function cleanupMemberOnAccountDeletion(opts: {
 }): Promise<{ disconnected: number; sharesRevoked: number }> {
   const { db, hub, userId } = opts;
   const disconnected = hub.disconnectUser(userId, undefined, agoraT('agora.close.accountDeleted'));
-  const memberships = await db.query<{ manuscript_id: string }>(
-    `select ab.manuscript_id
+  const memberships = await db.query<{ manuscript_id: string; book_id: string }>(
+    `select ab.manuscript_id, ab.id::text as book_id
      from agora_members am
      join agora_books ab on ab.id = am.book_id
      where am.user_id = $1 and ab.owner_id <> $1`,
@@ -349,6 +349,12 @@ export async function cleanupMemberOnAccountDeletion(opts: {
   let sharesRevoked = 0;
   for (const row of memberships.rows) {
     sharesRevoked += await revokeMemberBookShares(db, row.manuscript_id, userId);
+    // Part 3: no card keeps "Assigned to" an account that is gone; a failure here never stops the account's deletion
+    try {
+      await clearAgoraAssignments(hub, row.book_id, userId, userId);
+    } catch (err) {
+      console.warn(`agora: clearing a deleted account's assignments in book ${row.book_id} failed: ${(err as Error).message}`);
+    }
   }
   return { disconnected, sharesRevoked };
 }
