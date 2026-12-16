@@ -254,7 +254,7 @@ async function createFullAppEnv(opts?: {
   const addr = server.address();
   if (!addr || typeof addr === 'string') throw new Error('bind failed');
   const base = `http://127.0.0.1:${addr.port}`;
-  const wsUrl = `ws://127.0.0.1:${addr.port}/agora`;
+  const wsUrl = `ws://127.0.0.1:${addr.port}/agora/ws`;
 
   async function makeUser(email: string): Promise<TestUser> {
     const ins = await db.query<{ id: string }>(

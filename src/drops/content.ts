@@ -32,10 +32,18 @@ import { frontMatter } from '../weekly/content.js';
  * drops can be written ahead and appear at odd times. Activities and
  * contests come in a later slice and are refused here for now.
  *
- * Body, in this order: `## The drop` (paragraphs, `> ` quotes and `- ` lists:
- * the prompt card or what the giveaway holds), `## Take part` (a numbered
- * list, three steps at most) and, optionally, `## Craft note`. Raw HTML is
- * always escaped.
+ * Optional what (V, 2026-12-16: "what is Lost Property Office?"): one plain
+ * line under the title that says what the drop is, so nobody has to guess
+ * from its name. The desk asks every new drop for one.
+ *
+ * The body is an article (V, 2026-12-16: "prepare a scenario, a story, it
+ * needs to be an article"). It opens with its lede, the paragraphs before the
+ * first heading: the scene that pulls a reader in. Then come one to six
+ * sections under headings the writer chooses, and `## Your turn`, where the
+ * reader is handed the drop: the prompt card or what the giveaway holds,
+ * then one to five numbered steps. Sections may follow Your turn too. Each
+ * part holds paragraphs, `> ` quotes, `- ` lists and at most one `>> ` pull
+ * quote (a line of the article's own, set large). Raw HTML is always escaped.
  */
 
 export const DROPS_LANGS = ['en'] as const;
@@ -71,7 +79,14 @@ const AI_TOOL = /^[A-Za-z0-9][A-Za-z0-9 .-]{0,29}$/;
 export type DropBlock =
   | { kind: 'p'; html: string; text: string }
   | { kind: 'quote'; html: string; text: string }
+  | { kind: 'pull'; html: string; text: string }
   | { kind: 'list'; items: { html: string; text: string }[] };
+
+/** One part of a drop's article under its own heading. */
+export interface DropSection {
+  heading: string;
+  blocks: DropBlock[];
+}
 
 export interface Drop {
   number: number;
@@ -83,6 +98,8 @@ export interface Drop {
   /** YYYY-MM-DD: the last day it can be taken, or null when it stays open. */
   closes: string | null;
   button: string;
+  /** One plain line under the title: what this drop is. */
+  what: string | null;
   picture: string | null;
   pictureAlt: string | null;
   /** A giveaway's download, a file in the drop's folder. */
@@ -92,9 +109,15 @@ export interface Drop {
   reward: DropReward | null;
   /** The AI tool that made the drop's picture or download, or null when a person made them. */
   aiMade: string | null;
-  thing: DropBlock[];
+  /** The opening, before the first heading: the scene. */
+  lede: DropBlock[];
+  /** The article's sections before Your turn, in order. */
+  before: DropSection[];
+  /** Your turn: the prompt card or what the giveaway holds, then the steps. */
+  turn: DropBlock[];
   steps: { html: string; text: string }[];
-  craft: DropBlock[];
+  /** Sections after Your turn, if any. */
+  after: DropSection[];
   dir: string;
   source: string;
 }
@@ -150,14 +173,22 @@ function blocksOf(md: string, file: string, where: string): DropBlock[] {
     }
     if (lines.some((l) => l.startsWith('- '))) throw new Error(`${file}: in ${where}, a list stands alone, with an empty line before and after it`);
     const t = lines.join(' ');
-    if (t.startsWith('#')) throw new Error(`${file}: in ${where}, "${t.slice(0, 40)}" is not one of the drop's headings (The drop, Take part, Craft note)`);
-    if (t.startsWith('> ')) out.push({ kind: 'quote', html: inlineHtml(t.slice(2).trim()), text: inlineText(t.slice(2).trim()) });
+    if (t.startsWith('#')) throw new Error(`${file}: in ${where}, "${t.slice(0, 40)}": a section heading is "## " and the heading's words`);
+    if (/^\d+\.\s/.test(t)) throw new Error(`${file}: in ${where}, a numbered list belongs at the end of "## ${TURN}"`);
+    if (t.startsWith('>> ')) {
+      if (out.some((b) => b.kind === 'pull')) throw new Error(`${file}: ${where} has more than one pull quote (">> ")`);
+      out.push({ kind: 'pull', html: inlineHtml(t.slice(3).trim()), text: inlineText(t.slice(3).trim()) });
+    } else if (t.startsWith('> ')) out.push({ kind: 'quote', html: inlineHtml(t.slice(2).trim()), text: inlineText(t.slice(2).trim()) });
     else out.push({ kind: 'p', html: inlineHtml(t), text: inlineText(t) });
   }
   return out;
 }
 
-const SECTIONS = ['The drop', 'Take part', 'Craft note'] as const;
+/** The one heading every drop has: where the reader is handed the drop. */
+export const TURN = 'Your turn';
+/** The most steps Your turn holds, and the most sections the article has besides it. */
+export const MAX_STEPS = 5;
+export const MAX_SECTIONS = 6;
 
 /** `dir` is the drop's own folder (its name is the number, 001). */
 export function parseDrop(source: string, file: string, dir: string): Drop {
@@ -186,30 +217,41 @@ export function parseDrop(source: string, file: string, dir: string): Drop {
   const small = str(meta, 'small');
   if (small && kind !== 'giveaway') throw new Error(`${file}: only a giveaway has small print`);
 
-  const parts = new Map<string, string>();
   const text = body.replace(/\r\n/g, '\n');
   const heads = [...text.matchAll(/^## (.+)$/gm)];
-  if (text.slice(0, heads[0]?.index ?? text.length).trim()) throw new Error(`${file}: the body starts with "## The drop"`);
-  heads.forEach((h, i) => {
-    const name = h[1].trim();
-    if (!(SECTIONS as readonly string[]).includes(name)) throw new Error(`${file}: "## ${name}" is not one of The drop, Take part, Craft note`);
-    if (parts.has(name)) throw new Error(`${file}: "## ${name}" comes twice`);
-    parts.set(name, text.slice(h.index! + h[0].length, heads[i + 1]?.index ?? text.length));
-  });
-  const order = heads.map((h) => h[1].trim());
-  if (order.join('|') !== SECTIONS.filter((s) => parts.has(s)).join('|')) throw new Error(`${file}: the sections go The drop, Take part, Craft note`);
-  if (!parts.has('The drop') || !parts.has('Take part')) throw new Error(`${file}: a drop needs "## The drop" and "## Take part"`);
-
-  const thing = blocksOf(parts.get('The drop')!, file, 'The drop');
-  if (!thing.length) throw new Error(`${file}: "## The drop" is empty`);
-  const stepLines = parts.get('Take part')!.split('\n').map((l) => l.trim()).filter(Boolean);
-  const steps = stepLines.map((l, i) => {
-    const m = /^(\d+)\.\s+(.+)$/.exec(l);
-    if (!m || Number(m[1]) !== i + 1) throw new Error(`${file}: "## Take part" is a numbered list (1. 2. 3.)`);
-    return { html: inlineHtml(m[2]), text: inlineText(m[2]) };
-  });
-  if (!steps.length || steps.length > 3) throw new Error(`${file}: "## Take part" has one to three steps`);
-  const craft = parts.has('Craft note') ? blocksOf(parts.get('Craft note')!, file, 'Craft note') : [];
+  const lede = blocksOf(text.slice(0, heads[0]?.index ?? text.length), file, 'the opening');
+  if (!lede.some((b) => b.kind === 'p')) throw new Error(`${file}: the article opens with at least one paragraph before its first heading: the scene`);
+  const sections = heads.map((h, i) => ({ heading: h[1].trim(), md: text.slice(h.index! + h[0].length, heads[i + 1]?.index ?? text.length) }));
+  const at = sections.findIndex((x) => x.heading === TURN);
+  if (at < 0) throw new Error(`${file}: a drop needs "## ${TURN}", where the reader is handed the drop`);
+  if (sections.filter((x) => x.heading === TURN).length > 1) throw new Error(`${file}: "## ${TURN}" comes twice`);
+  if (at === 0) throw new Error(`${file}: the article has at least one section before "## ${TURN}"`);
+  if (sections.length - 1 > MAX_SECTIONS) throw new Error(`${file}: the article has at most ${MAX_SECTIONS} sections besides "## ${TURN}"`);
+  const section = (x: { heading: string; md: string }): DropSection => {
+    if (x.heading.length > 80) throw new Error(`${file}: the heading "${x.heading.slice(0, 40)}…" is longer than 80 characters`);
+    const b = blocksOf(x.md, file, `"## ${x.heading}"`);
+    if (!b.length) throw new Error(`${file}: "## ${x.heading}" is empty`);
+    return { heading: x.heading, blocks: b };
+  };
+  const before = sections.slice(0, at).map(section);
+  const after = sections.slice(at + 1).map(section);
+  // Your turn: blocks, then the numbered steps as its last lines
+  const turnLines = sections[at].md.split('\n');
+  const first = turnLines.findIndex((l) => /^\s*\d+\.\s/.test(l));
+  if (first < 0) throw new Error(`${file}: "## ${TURN}" ends with its steps, a numbered list (1. 2. 3.)`);
+  const turn = blocksOf(turnLines.slice(0, first).join('\n'), file, `"## ${TURN}"`);
+  const steps = turnLines
+    .slice(first)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l, i) => {
+      const m = /^(\d+)\.\s+(.+)$/.exec(l);
+      if (!m || Number(m[1]) !== i + 1) throw new Error(`${file}: "## ${TURN}" ends with its steps, a numbered list (1. 2. 3.), and nothing after them`);
+      return { html: inlineHtml(m[2]), text: inlineText(m[2]) };
+    });
+  if (steps.length > MAX_STEPS) throw new Error(`${file}: "## ${TURN}" has one to five steps`);
+  const what = str(meta, 'what');
+  if (what && what.length > 200) throw new Error(`${file}: what is one line of 200 characters at most`);
 
   const twist = str(meta, 'twist');
   if (twist && !Object.hasOwn(DROP_TWISTS, twist)) throw new Error(`${file}: twist is one of ${Object.keys(DROP_TWISTS).join(', ')}`);
@@ -223,7 +265,7 @@ export function parseDrop(source: string, file: string, dir: string): Drop {
     if (!picture && !dl) throw new Error(`${file}: aiMade labels the drop's picture or download, and it has neither`);
     if (marksChecked !== 'yes') throw new Error(`${file}: an AI-made drop needs marksChecked: yes, once every picture has been opened at full size and none shows a visible mark`);
     if (dl && !dl.toLowerCase().includes('made-with-ai')) throw new Error(`${file}: an AI-made download says so in its name, like ${path.basename(dl, path.extname(dl))}-made-with-ai${path.extname(dl)}`);
-    const words = [str(meta, 'title'), str(meta, 'deck'), small, ...[...thing, ...craft].flatMap((b) => (b.kind === 'list' ? b.items.map((i) => i.text) : [b.text])), ...steps.map((x) => x.text)]
+    const words = [str(meta, 'title'), str(meta, 'deck'), small, what, ...[...before, ...after].map((x) => x.heading), ...[...lede, ...turn, ...[...before, ...after].flatMap((x) => x.blocks)].flatMap((b) => (b.kind === 'list' ? b.items.map((i) => i.text) : [b.text])), ...steps.map((x) => x.text)]
       .filter(Boolean)
       .join(' ')
       .toLowerCase();
@@ -239,6 +281,7 @@ export function parseDrop(source: string, file: string, dir: string): Drop {
     date,
     closes,
     button: need(meta, 'button', file),
+    what,
     picture,
     pictureAlt,
     file: dl,
@@ -246,9 +289,11 @@ export function parseDrop(source: string, file: string, dir: string): Drop {
     twist: twist as DropTwist | null,
     reward: reward as DropReward | null,
     aiMade,
-    thing,
+    lede,
+    before,
+    turn,
     steps,
-    craft,
+    after,
     dir,
     source: file,
   };

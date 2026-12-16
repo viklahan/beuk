@@ -148,6 +148,13 @@ test('Caddy serves each page at its exact path, and a trailing slash redirects t
       `${p.url} → ${target}`,
     );
   }
+  // and no earlier matcher takes a page's exact path first (until 2026-12-16 "@agora path /agora /agora/*" sent /agora to
+  // the app, which answered "Cannot GET /agora": the page was in the sitemap and never shown)
+  for (const p of PAGES) {
+    for (const line of caddy.split('\n').filter((l) => /^\t@\S+ path /.test(l))) {
+      assert.ok(!line.trim().split(/\s+/).slice(2).includes(p.url), `${line.trim()} takes ${p.url} before its page`);
+    }
+  }
   // The static catch-all stays last.
   assert.ok(caddy.indexOf('handle /compare/dabble {') < caddy.indexOf('# === STATIC CLIENT ==='));
 });

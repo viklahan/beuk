@@ -5,7 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { checkDropsContent, loadDropsContent, parseDrop } from '../src/drops/content.js';
 import { startDesk } from '../tools/blog/desk/desk.js';
-import { blankDrop, checkDropDraft, dropContentChecks, dropText, readFields, writeDrop } from '../tools/blog/desk/drops.js';
+import { blankDrop, checkDropDraft, dropContentChecks, dropText, editPublishedDrop, isDropEdit, listDropDrafts, readFields, removeDrop, unpublishProblem, writeDrop } from '../tools/blog/desk/drops.js';
 
 /* Bodega drops in the blog desk (V, 2026-12-15): one desk, a type picker at the top, and a drop's own form,
    preview, checks and pull request. A drop is written in the format the Bodega reads (src/drops/content.ts). */
@@ -37,9 +37,11 @@ function dropForm(token: string, o: Record<string, string | string[]>, files: Re
   return fd;
 }
 const GIVEAWAY = {
-  kind: 'giveaway', title: 'The Revision Checklist', deck: 'A one-page list for the second draft.', date: '2026-12-20', closes: '2026-12-31',
+  kind: 'giveaway', title: 'The Revision Checklist', what: 'A free download: a one-page checklist for revising a chapter.', deck: 'A one-page list for the second draft.', date: '2026-12-20', closes: '2026-12-31',
   button: 'Download it', small: 'Yours to use for your own books.', pictureAlt: 'A checklist on a desk.',
-  thing: 'Twelve questions to ask of every chapter before you send it out.', step: ['Download the list.', 'Print it, or keep it beside the chapter.', ''], craft: '',
+  lede: 'Tomasz had read his chapter nine times and still could not say what was wrong with it.',
+  sections: '## Twelve questions\n\nThe list asks of a chapter what an editor would.',
+  turn: 'Twelve questions to ask of every chapter before you send it out.', step: ['Download the list.', 'Print it, or keep it beside the chapter.', ''], after: '',
 };
 
 test('blog desk drops: drop.md comes back field for field through the desk, for the real drop 1 (format)', () => {
@@ -47,8 +49,15 @@ test('blog desk drops: drop.md comes back field for field through the desk, for 
   const f = readFields(text);
   assert.equal(f.kind, 'prompt');
   assert.equal(f.title, 'The Lost-Property Office');
-  assert.equal(f.steps.length, 3);
+  assert.equal(f.steps.length, 5);
+  assert.match(f.what, /^A writing prompt\./);
+  assert.match(f.lede, /^At ten to six/, 'the scene, before any heading');
+  assert.deepEqual([...f.sections.matchAll(/^## (.+)$/gm)].map((m) => m[1]), ['What a lost thing already knows', 'A clock on the shelf', 'Two doors into the same scene']);
+  assert.match(f.turn, /^Shelf C goes tomorrow\./);
+  assert.doesNotMatch(f.turn, /^1\./m, 'the steps are their own boxes');
+  assert.equal(f.after, '');
   const again = dropText(1, f);
+  assert.equal(again, text, 'written back byte for byte');
   // the same drop, as the Bodega reads it: every field and block the same
   const a = parseDrop(text, 'a', path.join(DROPS, '001'));
   const b = parseDrop(again, 'b', path.join(DROPS, '001'));
@@ -182,7 +191,7 @@ test('blog desk drops: a twist comes once in ten drops (the plan\'s rotation rul
   try {
     writeFileSync(path.join(drops, '001', 'drop.md'), readFileSync(path.join(drops, '001', 'drop.md'), 'utf8').replace('button: Start it in Beuk', 'button: Start it in Beuk\ntwist: villain'));
     mkdirSync(path.join(drops, '_draft-002'));
-    const f = { ...blankDrop('prompt', '2026-12-20'), title: 'T', deck: 'D', thing: 'A thing.', steps: ['Do it.'], picture: 'p.png', pictureAlt: 'A picture.', twist: 'villain' };
+    const f = { ...blankDrop('prompt', '2026-12-20'), title: 'T', what: 'A writing prompt.', deck: 'D', lede: 'A scene.', sections: '## Why\n\nA reason.', turn: 'A thing.', steps: ['Do it.'], picture: 'p.png', pictureAlt: 'A picture.', twist: 'villain' };
     writeFileSync(path.join(drops, '_draft-002', 'drop.md'), dropText(2, f));
     writeFileSync(path.join(drops, '_draft-002', 'p.png'), 'png');
     assert.deepEqual(checkDropDraft(drops, 2), ['the twist "Told from the villain’s side" was used by drop 1; each twist comes once in ten drops']);
@@ -216,7 +225,7 @@ test('blog desk drops: publishing writes the drop where the Bodega reads it, and
     cpSync(path.join(repo, 'content'), path.join(wt, 'content'), { recursive: true });
     const draft = path.join(drops, '_draft-002');
     mkdirSync(draft);
-    const f = { ...blankDrop('giveaway', '2026-12-20'), title: 'The Revision Checklist', deck: 'A one-page list.', thing: 'Twelve questions.', steps: ['Download it.'], file: 'list.pdf' };
+    const f = { ...blankDrop('giveaway', '2026-12-20'), title: 'The Revision Checklist', deck: 'A one-page list.', lede: 'A scene.', sections: '## The list\n\nWhat it asks.', turn: 'Twelve questions.', steps: ['Download it.'], file: 'list.pdf' };
     writeFileSync(path.join(draft, 'drop.md'), dropText(2, f));
     writeFileSync(path.join(draft, 'list.pdf'), '%PDF');
     writeFileSync(path.join(draft, 'stray.txt'), 'not named by the drop');
@@ -233,5 +242,163 @@ test('blog desk drops: publishing writes the drop where the Bodega reads it, and
   } finally {
     rmSync(repo, { recursive: true, force: true });
     rmSync(wt, { recursive: true, force: true });
+  }
+});
+
+/* Edit and Unpublish (V, 2026-12-16): a published drop opens in the desk's form as an edit, and its pull request
+   changes the drop in place; only the newest drop can be unpublished, and never the only one. */
+
+test('blog desk drops: Edit copies a published drop into the form, and its publish changes only what changed', () => {
+  const { repo, drops } = sampleRepo();
+  const wt = mkdtempSync(path.join(tmpdir(), 'desk-wt-'));
+  try {
+    cpSync(path.join(repo, 'content'), path.join(wt, 'content'), { recursive: true });
+    assert.deepEqual(editPublishedDrop(drops, 9), { refused: 'there is no published drop 9' });
+    assert.equal(editPublishedDrop(drops, 1), 'made');
+    assert.equal(editPublishedDrop(drops, 1), 'exists', 'an edit begun earlier is kept');
+    assert.ok(isDropEdit(drops, 1));
+    const card = listDropDrafts(drops).find((d) => d.number === 1)!;
+    assert.equal(card.edit, true);
+    assert.equal(card.fields.title, 'The Lost-Property Office');
+    // drop 1 has no picture yet, and the desk asks for one; it is not "published already"
+    assert.ok(card.problems.every((p) => !/published already/.test(p)), card.problems.join('; '));
+    assert.ok(card.problems.some((p) => /add a picture/.test(p)));
+    const draft = path.join(drops, '_draft-001');
+    // nothing changed: nothing to publish
+    assert.match((writeDrop(wt, draft, 1, true) as { refused: string }).refused, /nothing to publish/);
+    // a new hook and a picture: drop.md changed, the picture added, and the edit mark stays out of the repo
+    const f = readFields(readFileSync(path.join(draft, 'drop.md'), 'utf8'));
+    writeFileSync(path.join(draft, 'drop.md'), dropText(1, { ...f, deck: 'Five things left behind.', picture: 'desk.png', pictureAlt: 'A lost-property shelf.' }));
+    writeFileSync(path.join(draft, 'desk.png'), 'png');
+    const wrote = writeDrop(wt, draft, 1, true);
+    assert.ok(!('refused' in wrote), JSON.stringify(wrote));
+    assert.deepEqual(wrote.files, [{ path: 'content/drops/en/001/desk.png', change: 'added' }, { path: 'content/drops/en/001/drop.md', change: 'changed' }]);
+    assert.deepEqual(readdirSync(path.join(wt, 'content', 'drops', 'en', '001')).sort(), ['desk.png', 'drop.md']);
+    assert.deepEqual(dropContentChecks(wt), []);
+    // the picture taken out again: it leaves the repo
+    writeFileSync(path.join(draft, 'drop.md'), dropText(1, { ...f, deck: 'Five things left behind.' }));
+    const again = writeDrop(wt, draft, 1, true);
+    assert.ok(!('refused' in again));
+    assert.deepEqual(again.files, [{ path: 'content/drops/en/001/desk.png', change: 'removed' }, { path: 'content/drops/en/001/drop.md', change: 'changed' }]);
+    assert.ok(!existsSync(path.join(wt, 'content', 'drops', 'en', '001', 'desk.png')));
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+    rmSync(wt, { recursive: true, force: true });
+  }
+});
+
+test('blog desk drops: only the newest drop can be unpublished, never the only one, and the Bodega still checks clean', () => {
+  const { repo, drops } = sampleRepo();
+  const wt = mkdtempSync(path.join(tmpdir(), 'desk-wt-'));
+  try {
+    const one = loadDropsContent(drops).all;
+    assert.match(unpublishProblem(one, 1)!, /the only drop/);
+    // a second drop on main
+    mkdirSync(path.join(drops, '002'));
+    const f = { ...blankDrop('giveaway', '2026-12-20'), title: 'The Revision Checklist', what: 'A free download.', deck: 'A one-page list.', lede: 'A scene.', sections: '## The list\n\nWhat it asks.', turn: 'Twelve questions.', steps: ['Download it.'], file: 'list.pdf' };
+    writeFileSync(path.join(drops, '002', 'drop.md'), dropText(2, f));
+    writeFileSync(path.join(drops, '002', 'list.pdf'), '%PDF');
+    const two = loadDropsContent(drops).all;
+    assert.match(unpublishProblem(two, 1)!, /only the newest drop \(No\. 2\)/);
+    assert.equal(unpublishProblem(two, 2), null);
+    assert.match(unpublishProblem(two, 3)!, /no published drop 3/);
+    cpSync(path.join(repo, 'content'), path.join(wt, 'content'), { recursive: true });
+    assert.ok('refused' in removeDrop(wt, 1));
+    const gone = removeDrop(wt, 2);
+    assert.ok(!('refused' in gone), JSON.stringify(gone));
+    assert.equal(gone.title, 'The Revision Checklist');
+    assert.deepEqual(gone.files, [{ path: 'content/drops/en/002/drop.md', change: 'removed' }, { path: 'content/drops/en/002/list.pdf', change: 'removed' }]);
+    assert.ok(!existsSync(path.join(wt, 'content', 'drops', 'en', '002')));
+    assert.deepEqual(dropContentChecks(wt), []);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+    rmSync(wt, { recursive: true, force: true });
+  }
+});
+
+test('blog desk drops: the drops list offers Edit and Unpublish, and the unpublish screen says why it cannot', async () => {
+  const { repo, blog, drops } = sampleRepo();
+  const desk = await startDesk({ root: blog, port: 0 });
+  try {
+    const list = await (await fetch(`${desk.base}/drops`)).text();
+    assert.match(list, /action="\/drops\/published\/1\/edit"/);
+    assert.doesNotMatch(list, /href="\/drops\/unpublish\/1"/, 'the only drop offers no Unpublish');
+    const token = tokenOf(list);
+    assert.equal((await fetch(`${desk.base}/drops/published/1/edit`, form({ token: 'nope' }))).status, 403);
+    const made = await fetch(`${desk.base}/drops/published/1/edit`, form({ token }));
+    assert.equal(made.status, 303);
+    assert.equal(made.headers.get('location'), '/drops/edit/1');
+    assert.ok(isDropEdit(drops, 1));
+    const edit = await (await fetch(`${desk.base}/drops/edit/1`)).text();
+    assert.match(edit, /Editing published drop No\. 1/);
+    assert.match(edit, /name="what" value="A writing prompt\./);
+    assert.equal((edit.match(/name="step"/g) ?? []).length, 5);
+    assert.match(edit, /<textarea name="lede" rows="9">At ten to six/);
+    assert.match(edit, /<textarea name="sections" rows="16">## What a lost thing already knows/);
+    assert.match(edit, /<textarea name="turn" rows="7">Shelf C goes tomorrow\./);
+    assert.match(await (await fetch(`${desk.base}/drops`)).text(), /Edit of the published drop/);
+    const un = await (await fetch(`${desk.base}/drops/unpublish/1`)).text();
+    assert.match(un, /cannot be unpublished: it is the only drop/);
+    assert.doesNotMatch(un, /Run the checks/);
+  } finally {
+    await desk.close();
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+test('blog desk drops: the form\'s preview redraws from the form as it is typed, unsaved, with its checks', async () => {
+  // V, 2026-12-16: "Can we have 2 views where we change on the left and the preview gets updated on the right?"
+  const { repo, blog, drops } = sampleRepo();
+  const desk = await startDesk({ root: blog, port: 0 });
+  try {
+    const token = tokenOf(await (await fetch(`${desk.base}/drops`)).text());
+    assert.equal((await fetch(`${desk.base}/drops/published/1/edit`, form({ token }))).status, 303);
+    const page = await fetch(`${desk.base}/drops/edit/1`);
+    assert.match(page.headers.get('content-security-policy') ?? '', /script-src 'self';/, 'the form runs the desk\'s own script, and only that');
+    const html = await page.text();
+    assert.match(html, /<aside class="drop-side" aria-label="Checks and preview" data-live="\/drops\/live\/1">/);
+    assert.match(html, /<script type="module" src="\/desk\/js\/droplive\.js"><\/script>/);
+    assert.match(html, /<iframe src="\/drops\/draft\/1"/, 'without the script, the draft as last saved');
+    const js = await fetch(`${desk.base}/desk/js/droplive.js`);
+    assert.equal(js.status, 200);
+    assert.match(await js.text(), /srcdoc/);
+    assert.match((await fetch(`${desk.base}/drops/draft/1`)).headers.get('content-security-policy') ?? '', /script-src 'none'/, 'the drop page itself still runs none');
+
+    const saved = readFileSync(path.join(drops, '_draft-001', 'drop.md'), 'utf8');
+    const f = readFields(saved);
+    const fields = (more: Record<string, string> = {}) => {
+      const b = new URLSearchParams({ token, kind: f.kind, title: f.title, what: f.what, deck: f.deck, date: f.date, closes: f.closes, button: f.button,
+        pictureAlt: f.pictureAlt, small: f.small, twist: f.twist, reward: f.reward, aiMade: f.aiMade, lede: f.lede, sections: f.sections, turn: f.turn, after: f.after });
+      for (const s of f.steps) b.append('step', s);
+      for (const [k, v] of Object.entries(more)) b.set(k, v);
+      return { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: b.toString() };
+    };
+    const live = async (more: Record<string, string> = {}) => {
+      const r = await fetch(`${desk.base}/drops/live/1`, fields(more));
+      assert.equal(r.status, 200);
+      return (await r.json()) as { html: string | null; problems: string[]; picture: string | null };
+    };
+
+    const typed = await live({ title: 'The Lost-Property Office, Revisited' });
+    assert.match(typed.html!, /The Lost-Property Office, Revisited/, 'the page shows what was typed');
+    assert.ok(typed.problems.some((p) => /^add a picture/.test(p)), 'drop 1 has no picture yet');
+    assert.equal(readFileSync(path.join(drops, '_draft-001', 'drop.md'), 'utf8'), saved, 'nothing is saved');
+
+    const pic = await live({ pictureChosen: 'Shelf C.JPG', pictureAlt: 'Shelf C of the lost-property office.' });
+    assert.equal(pic.picture, '/drops/draft/1/files/shelf-c.jpg', 'a picture chosen, not saved, is named for the page to show from this machine');
+    assert.match(pic.html!, /<img src="\/drops\/draft\/1\/files\/shelf-c\.jpg" alt="Shelf C of the lost-property office\." \/>/);
+    assert.deepEqual(pic.problems, [], 'with a picture and its description, the checks pass');
+    assert.ok(!existsSync(path.join(drops, '_draft-001', 'shelf-c.jpg')), 'no file is written');
+
+    const broken = await live({ lede: '' });
+    assert.equal(broken.html, null, 'a form the Bodega cannot read draws no page');
+    assert.ok(broken.problems.some((p) => /opens with at least one paragraph/.test(p)), 'and the checks say why');
+
+    assert.equal((await fetch(`${desk.base}/drops/live/1`, fields({ token: 'nope' }))).status, 403);
+    assert.equal((await fetch(`${desk.base}/drops/live/1`, { ...fields(), headers: { 'content-type': 'application/x-www-form-urlencoded', origin: 'http://evil.example' } })).status, 403);
+    assert.equal((await fetch(`${desk.base}/drops/live/9`, fields())).status, 404);
+  } finally {
+    await desk.close();
+    rmSync(repo, { recursive: true, force: true });
   }
 });

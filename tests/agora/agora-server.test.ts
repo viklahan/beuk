@@ -414,7 +414,7 @@ async function createAgoraTestEnv(opts: {
     hub,
     server,
     base,
-    wsUrl: `ws://127.0.0.1:${addr.port}/agora`,
+    wsUrl: `ws://127.0.0.1:${addr.port}/agora/ws`,
     sentMail,
     resolveAccess,
     fakeReq,
@@ -1638,7 +1638,7 @@ test('T2 (Round 2 Item 1): with AGORA_ENABLED unset, no Agora route or socket an
 
       // WebSocket upgrade to /agora must NOT be accepted when AGORA_ENABLED is unset.
       const wsRejected = await new Promise<boolean>((resolve) => {
-        const ws = new WebSocket(`ws://127.0.0.1:${addr.port}/agora`, {
+        const ws = new WebSocket(`ws://127.0.0.1:${addr.port}/agora/ws`, {
           headers: { origin: 'https://beuk.studio' },
         });
         ws.on('open', () => {
@@ -2917,7 +2917,7 @@ test('T11 (Round 4 Fix 5 + Fix 1/3 leads): UTF-8 close truncation, ASCII upgrade
 
     // 2. HTTP upgrade refusal status line is strictly ASCII even with non-ASCII Accept-Language.
     const badOriginUpgrade = await new Promise<string>((resolve, reject) => {
-      const req = http.request(env.base + '/agora', {
+      const req = http.request(env.base + '/agora/ws', {
         method: 'GET',
         headers: {
           Connection: 'Upgrade',
@@ -3141,6 +3141,41 @@ test('Round 4 port: a co-author demoted to viewer cannot write a chapter their s
     } finally {
       ws.close();
     }
+  } finally {
+    attached.close();
+    await env.close();
+  }
+});
+
+// V, 2026-12-16: the live socket moves to /agora/ws, so /agora itself stays the public page (client/site/agora.html,
+// which Caddy serves). Before this, Caddy sent /agora to the app, which shadowed that page; see tests/site-pages.test.ts.
+test('the live socket answers at /agora/ws only: /agora itself is no socket', async () => {
+  const env = await createAgoraTestEnv();
+  const attached = attachAgoraWebSocket(env.server, env.hub);
+  const upgradeAt = (p: string) =>
+    new Promise<number>((resolve, reject) => {
+      const req = http.request(env.base + p, {
+        method: 'GET',
+        headers: {
+          Connection: 'Upgrade',
+          Upgrade: 'websocket',
+          'Sec-WebSocket-Version': '13',
+          'Sec-WebSocket-Key': Buffer.from('0123456789abcdef').toString('base64'),
+          Origin: 'https://evil.example',
+        },
+      });
+      req.on('response', (res) => {
+        resolve(res.statusCode ?? 0);
+        res.resume();
+      });
+      req.on('error', reject);
+      req.end();
+    });
+  try {
+    // the socket's path is served (and this upgrade then refused for its origin); any other path is not a socket
+    assert.equal(await upgradeAt('/agora/ws'), 403);
+    assert.equal(await upgradeAt('/agora'), 404);
+    assert.equal(await upgradeAt('/agora/wsx'), 404);
   } finally {
     attached.close();
     await env.close();

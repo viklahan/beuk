@@ -12,6 +12,14 @@ page does not). The page named only co-authors and viewers before. Comments are 
 "Conversations" line under "Coming after that" now names what is still to come: giving a comment to the
 person who should act on it, and a check before exporting a book with comments still open.
 
+## 2026-12-16 — Agora's live socket moves to /agora/ws; /agora is the public page again
+
+Since Agora Part 1 came in (2026-12-14), Caddy sent `/agora` to the app for the live socket, which shadowed the
+public Agora page (`client/site/agora.html`): beuk.studio/agora answered "Cannot GET /agora" though the sitemap
+listed it. The socket now lives at `/agora/ws` (`AGORA_SOCKET_PATH` in `src/book/agoraWire.ts`, which both the
+server and Studio's transport read), Caddy sends only `/agora/*` to the app, and `/agora` is the page again. A
+site-pages check now fails when any earlier matcher takes a page's exact path.
+
 ## 2026-12-15 — The missing-chapters warning reads OpenDocument and RTF files too
 
 The import card's warning about a book whose new pages did not come in as chapters now reads OpenDocument (.odt)
