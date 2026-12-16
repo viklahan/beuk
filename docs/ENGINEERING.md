@@ -6575,8 +6575,8 @@ written by hand or in the Blog desk.
   `- ` lists and at most one `>> ` pull quote. A giveaway's small print,
   the line from the Bodega and the way around (previous, all, next) close
   the page.
-- **The School home** shows the newest drop that is out in a small box
-  under its heading (`SchoolCtx.newestDrop`).
+- **The School home** shows no drop (V, 2026-12-16: "we do not want
+  that"); drops live at `/bodega`, reached by The Bodega tab.
 - **The Blog desk** writes drops too (`tools/blog/desk/drops.ts`): a new
   drop, Edit on a published one (a draft `_draft-NNN` with a `.desk-edit`
   mark, published as branch `bodega/NNN-edit` with each file added,

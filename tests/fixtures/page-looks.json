@@ -138,6 +138,7 @@
 
     "GET /school/weekly": { "look": "site", "samples": [{ "path": "/school/weekly", "status": 200 }], "reason": "Beuk Weekly's stand: the site shell plus school.css, fonts-weekly.css and weekly.css." },
     "GET /school/weekly/:n": { "look": "site", "samples": [{ "path": "/school/weekly/{issue}", "status": 200 }], "reason": "One Weekly issue." },
+    "GET /school/weekly/monthly/:month": { "look": "site", "samples": [{ "path": "/school/weekly/monthly/{monthly}", "status": 200 }], "reason": "Beuk Monthly: one month in one sheet, bound in among the weeklies." },
     "GET /school/weekly/:n/img/:file": { "look": "not-a-page", "reason": "A Weekly picture." },
     "GET /blog": { "look": "site", "samples": [{ "path": "/blog", "status": 200 }], "reason": "The Beuk Blog's index (src/blog/render.ts): the site shell plus blog.css, every article as a tile." },
     "GET /blog/:slug": { "look": "site", "samples": [{ "path": "/blog/{post}", "status": 200 }], "reason": "One Beuk Blog article: the site shell plus blog.css, the article as a sheet of paper as /privacy and /terms." },

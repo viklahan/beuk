@@ -31,8 +31,6 @@ export interface SchoolCtx {
   content: SchoolContent;
   /** The page's language (pickLang); English when absent. */
   lang?: string;
-  /** The newest Beuk Drop that has appeared, for the home page's box; no box when absent. */
-  newestDrop?: { number: number; title: string; deck: string };
 }
 
 /** The content's language (content/school/en, the media under en/): not the interface's. */
@@ -256,14 +254,6 @@ export function renderSchoolHome(ctx: SchoolCtx): string {
           <h1>${escText(t(lang, 'school.home.heading'))}</h1>
           <p class="lede">${escText(t(lang, 'school.home.lede'))}</p>
         </header>
-${ctx.newestDrop ? `
-        <aside class="drop-box" aria-labelledby="drop-box-h">
-          <p class="kicker">${escText(t(lang, 'school.drop.kicker', { n: ctx.newestDrop.number }))}</p>
-          <h2 id="drop-box-h"><a href="/bodega/${ctx.newestDrop.number}">${esc(ctx.newestDrop.title)}</a></h2>
-          <p>${esc(ctx.newestDrop.deck)}</p>
-          <p><a class="drop-box-all" href="/bodega">${escText(t(lang, 'school.drop.all'))}</a></p>
-        </aside>
-` : ''}
         <section class="stages" aria-labelledby="stage-q">
           <p class="kicker" id="stage-q">${escText(t(lang, 'school.stages.question'))}</p>
           <div class="chips" role="group" aria-label="${escAttr(t(lang, 'school.stages.aria'))}">${chips}</div>

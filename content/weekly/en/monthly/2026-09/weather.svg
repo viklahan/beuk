@@ -1,0 +1,12 @@
+<svg viewBox="0 0 64 38" width="58" height="34" aria-hidden="true">
+  <g fill="#f1e8d4" stroke="currentColor" stroke-width="1.5">
+    <circle cx="31" cy="14" r="8"/>
+    <circle cx="43" cy="15" r="6"/>
+    <circle cx="21" cy="17" r="5.5"/>
+    <rect x="17" y="15" width="32" height="8" rx="4"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <path d="M6 28 H40 C45 28 46 23 42 22"/>
+    <path d="M12 33 H50 C55 33 56 28 52 27"/>
+  </g>
+</svg>
