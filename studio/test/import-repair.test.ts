@@ -381,3 +381,50 @@ describe('a file that came in without its chapters says so on the card', () => {
   }, 120_000);
 });
 
+
+describe('the same warning, and its repair, for an OpenDocument or RTF file', () => {
+  beforeAll(setup, 180_000);
+  const STORIES = ['The Salt Ledger', 'Pier Nine at Dawn', 'A Missing Clearance Flag', 'Iron-Gall Ink', 'The South Light', 'Coal Smoke and Ballast'];
+  const few = (rep: Rep) => rep.items.find((i) => i.kind === 'fewChapters');
+  const x = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  /* Writer's own way: an automatic paragraph style ("P1") over the writer's style, with a page break before it */
+  async function odt(titleStyle: string | null): Promise<Uint8Array> {
+    const JSZip = (globalThis as Rec).JSZip as new () => { file: (p: string, s: string, o?: Rec) => void; generateAsync: (o: Rec) => Promise<Uint8Array> };
+    const z = new JSZip();
+    const NS = 'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" office:version="1.3"';
+    z.file('mimetype', 'application/vnd.oasis.opendocument.text', { compression: 'STORE' });
+    z.file('META-INF/manifest.xml', '<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.text"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/></manifest:manifest>');
+    z.file('styles.xml', '<?xml version="1.0" encoding="UTF-8"?><office:document-styles ' + NS + '><office:styles><style:style style:name="Story_20_Title" style:display-name="Story Title" style:family="paragraph"/></office:styles></office:document-styles>');
+    const auto = '<style:style style:name="P1" style:family="paragraph"' + (titleStyle ? ' style:parent-style-name="' + titleStyle + '"' : '') + '><style:paragraph-properties fo:break-before="page"/></style:style>';
+    const body = '<text:h text:outline-level="1">The Glass Harbor</text:h>' + STORIES.map((t, i) => '<text:p text:style-name="P1">' + x(t) + '</text:p><text:p>' + x(PROSE + ' ' + i + '.') + '</text:p><text:p>' + x(PROSE + ' again ' + i + '.') + '</text:p>').join('');
+    z.file('content.xml', '<?xml version="1.0" encoding="UTF-8"?><office:document-content ' + NS + '><office:automatic-styles>' + auto + '</office:automatic-styles><office:body><office:text>' + body + '</office:text></office:body></office:document-content>');
+    return z.generateAsync({ type: 'uint8array' });
+  }
+  /* RTF two ways: \page between the stories, or the title's style asking for a page break before it (\pagebb) */
+  const B = String.fromCharCode(92);
+  const rtfE = (s: string) => s.replace(/[\\{}]/g, (c) => B + c);
+  function rtf(how: 'page' | 'pagebb'): Uint8Array {
+    const head = '{' + B + 'rtf1' + B + 'ansi' + B + 'deff0{' + B + 'fonttbl{' + B + 'f0 Times;}}{' + B + 'stylesheet{' + B + 's0 Normal;}{' + B + 's1' + B + 'outlinelevel0 heading 1;}{' + B + 's2' + (how === 'pagebb' ? B + 'pagebb' : '') + ' Story Title;}}\n';
+    const p = (s: string, st = 's0') => B + 'pard' + B + st + ' ' + rtfE(s) + B + 'par\n';
+    const body = p('The Glass Harbor', 's1') + STORIES.map((t, i) => (how === 'page' ? B + 'page\n' : '') + p(t, 's2') + p(PROSE + ' ' + i + '.') + p(PROSE + ' again ' + i + '.')).join('');
+    return new TextEncoder().encode(head + body + '}');
+  }
+  const cases: [string, string, () => Promise<Uint8Array>, string | null][] = [
+    ['an OpenDocument file, its titles in a style of the writer\'s', 'stories.odt', () => odt('Story_20_Title'), 'Story Title'],
+    ['an OpenDocument file, its titles plain paragraphs', 'stories.odt', () => odt(null), null],
+    ['an RTF file with a page break between the stories', 'stories.rtf', async () => rtf('page'), 'Story Title'],
+    ['an RTF file whose title style starts a new page', 'stories.rtf', async () => rtf('pagebb'), 'Story Title'],
+  ];
+  for (const [what, name, make, style] of cases) {
+    it(what + ': one chapter, the card says so, and its repair gives the six stories as chapters', async () => {
+      const bytes = await make();
+      const { rep, secs } = await importDocx(bytes, { supplied: true, repair: false, name });
+      expect(secs.filter((s) => s.type === 'chapter')).toHaveLength(1);
+      expect(few(rep) && few(rep)!.data).toMatchObject({ chapters: 1, pages: 6, style });
+      lastApi!.irRenderReport();
+      expect(document.querySelector('#irBody .ir-few [data-irrepair="pages"]')).not.toBeNull();
+      const fixed = await importDocx(bytes, { supplied: true, repair: true, pages: true, name });
+      expect(fixed.secs.filter((s) => s.kind === 'body' && s.type === 'chapter').map((c) => c.title)).toEqual(['The Glass Harbor', ...STORIES]);
+    }, 120_000);
+  }
+});
