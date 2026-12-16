@@ -6552,8 +6552,8 @@ written by hand.
   kind, open until), title and hook, the thing itself, Take part (one to
   three numbered steps), the one Beuk button, the craft note (optional),
   a giveaway's small print, and the way around (previous, all, next).
-- **The School home** shows the newest drop that is out in a small box
-  under its heading (`SchoolCtx.newestDrop`).
+- **The School home** shows no drop (V, 2026-12-16: "we do not want
+  that"); drops live at `/bodega`, reached by The Bodega tab.
 - **Later slices:** a Drops mode in the Blog desk (upload screen); the
   studio `?drop=` door and the activity toys; claims for limited
   giveaways, opt-in mail and the studio mark.
