@@ -66,6 +66,10 @@ function card(d: Drop, now: Date, pinned = false): string {
         </article>`;
 }
 
+/** The Bodega's own picture (V's, 2026-12-16), at the top of the article on /bodega: a watercolour of the shop on the corner.
+ *  client/site/bodega-1440.webp and bodega-800.webp, made from V's 2496×1664 JPEG (WebP, quality 75). */
+const PICTURE = `<figure class="dr-shop"><img src="/site/bodega-1440.webp" srcset="/site/bodega-800.webp 800w, /site/bodega-1440.webp 1440w" sizes="(max-width: 764px) calc(100vw - 32px), 720px" width="1440" height="960" fetchpriority="high" decoding="async" alt="A watercolour of a corner shop under a green awning that reads Bodega, Deli, Grocery, with crates of fruit and buckets of flowers out front, a cat on the step, people passing and yellow cabs in the street." /></figure>`;
+
 /** What the Bodega is and what a drop is, as the opening of an article: the first thing on /bodega, before any drop. */
 const ABOUT = `<section class="dr-about" id="what" aria-label="What the Bodega is">
           <p>A bodega is the shop on the corner: small, close by, and open when everything else has shut. Nobody goes in with a plan. You go out for milk and come back with the milk, a peach and a paper, because something new was sitting by the till.</p>
@@ -90,6 +94,7 @@ export function renderDrops(config: Config, c: DropsContent, now: Date = new Dat
           <p class="kicker">${NAME}</p>
           <h1>Small surprises for writers</h1>
         </section>
+        ${PICTURE}
         ${ABOUT}
         ${shown.length ? `${pin}
         ${list}` : '<p class="dr-none">No drops yet. The first one is on its way.</p>'}`;
