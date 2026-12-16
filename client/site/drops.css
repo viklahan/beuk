@@ -17,6 +17,8 @@
 .dr-drop{max-width:720px;padding:22px 0 10px;display:grid;gap:18px}
 .dr-drop h1{font-size:clamp(32px,4.6vw,48px);text-wrap:balance;margin:0}
 .dr-hook{margin:0;font-family:var(--book);font-size:20px;line-height:1.55;color:var(--muted)}
+.dr-recipe{margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.dr-recipe span{font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--card)}
 .dr-pic{margin:0}
 .dr-pic img{display:block;width:100%;height:auto;border-radius:12px}
 .dr-thing{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;font-family:var(--book);font-size:18px;line-height:1.65}
@@ -32,6 +34,7 @@
 .dr-hint{font-size:14px;color:var(--muted)}
 .dr-closed{margin:4px 0 0;font-weight:700;color:var(--muted)}
 .dr-craft{border-top:1px solid var(--line);padding-top:16px;font-family:var(--book);font-size:17px;line-height:1.6}
+.dr-ai{margin:0;font-size:14.5px;font-weight:700;color:var(--muted)}
 .dr-small{margin:0;font-size:13.5px;color:var(--muted)}
 .dr-around{max-width:720px;display:flex;justify-content:space-between;gap:12px;padding:24px 0 10px;border-top:1px solid var(--line);margin-top:14px;font-weight:800;font-size:15px}
 .dr-around a{color:var(--accent)}

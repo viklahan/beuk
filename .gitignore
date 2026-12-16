@@ -47,6 +47,8 @@ __pycache__/
 
 # The blog desk's drafts are unpublished writing: never in this public repo (V, 2026-12-07, tools/blogeditor.spec D4)
 content/blog/en/_draft-*/
+# the desk's drop drafts, likewise: unpublished until their pull request (V, 2026-12-15)
+content/drops/en/_draft-*/
 
 # Local archive bundles (never committed; GitHub refuses files over 100 MB)
 *.zip

@@ -16,6 +16,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { blogDir, type BlogContent } from '../../../src/blog/content.js';
 import { blogCssHref, renderBlogIndex, renderBlogPost } from '../../../src/blog/render.js';
+import { released, type Drop, type DropsContent } from '../../../src/drops/content.js';
+import { renderDrop, renderDrops } from '../../../src/drops/render.js';
 import { MARK } from '../../../src/school/render.js';
 import type { Config } from '../../../src/config.js';
 import { frontMatter } from '../../../src/weekly/content.js';
@@ -25,6 +27,11 @@ import {
   previewScreen, publishScreen, replaceScreen, type View,
 } from './pages.js';
 import { stopOtherDesks } from './others.js';
+import {
+  checkDrop, checkDropDraft, dropDraftFile, dropDraftFolder, dropFileType, dropsRootOf, hasDropDraft, listDropDrafts, loadPublishedDrops, MAX_UPLOAD,
+  newDropDraft, onItsDay, openDrop, readDropDraft, readDropMark, readFields, removeDropDraft, dropDraftDir, saveDropDraft, type DropFields, type DropPublication, type Upload,
+} from './drops.js';
+import { dropEditScreen, dropPublishScreen, dropsScreen } from './droppages.js';
 import { pdfOptions, printPdf } from './pdf.js';
 import { check, forgetPr, mergedState, open, publishDate, removeDraft, removeWorktree, runCommand, suggestedDate, sweepWorktrees, type Merged, type Publication, type Setup } from './publish.js';
 import { checkArticle, pagePlaced } from './rules.js';
@@ -123,12 +130,17 @@ function localDay(): string {
 }
 
 /** `publish` replaces parts of the publishing setup (a test's stand-ins for GitHub); the drafts are root's. */
-export async function startDesk(o: { root?: string; port: number; publish?: Partial<Omit<Setup, 'repo'>> }): Promise<Desk> {
+/** `drops` is the Bodega's content folder; by default the one beside root when root is a checkout's content/blog/en,
+ *  and none otherwise (a content root alone, as the tests make, has no drops beside it to write into). */
+export async function startDesk(o: { root?: string; drops?: string; port: number; publish?: Partial<Omit<Setup, 'repo'>> }): Promise<Desk> {
   const root = path.resolve(o.root ?? blogDir('en'));
   const token = randomBytes(16).toString('hex');
   // publishing works in the git checkout that holds root (content/blog/en): its drafts, its origin
   const setup: Setup = { repo: path.resolve(root, '..', '..', '..'), run: runCommand, python: python(), packages: REPO, tmp: tmpdir(), today: localDay, env: process.env, ...o.publish };
   const pubs = new Map<string, Publication>();
+  // the Bodega's drops sit beside the blog's articles: <repo>/content/drops/en (V, 2026-12-15)
+  const drops = o.drops ? path.resolve(o.drops) : root.endsWith(path.join('content', 'blog', 'en')) ? dropsRootOf(root) : null;
+  const dropPubs = new Map<number, DropPublication>();
   await sweepWorktrees(setup);
   let base = '';
   let port = 0;
@@ -237,10 +249,17 @@ export async function startDesk(o: { root?: string; port: number; publish?: Part
       if (f.get('token') !== token || !sameOrigin) {
         return send(res, 403, messageScreen('Not from the desk', 'This form did not come from the desk running on this machine. Open the desk again and try once more.'));
       }
+      if (f.get('type') === 'drop') {
+        if (!drops) return send(res, 404, messageScreen('No drops here', 'This desk was started on a content folder with no Bodega beside it.'));
+        const date = (f.get('date') ?? '').trim();
+        const made = newDropDraft(drops, f.get('kind') ?? '', date);
+        if ('refused' in made) return send(res, 400, newScreen(token, { type: 'drop', date: setup.today(), dropDate: date, kind: f.get('kind') ?? '', problem: made.refused }));
+        return send(res, 303, '', 'text/plain', { location: `/drops/edit/${made.number}` });
+      }
       const slug = (f.get('slug') ?? '').trim();
       const date = (f.get('date') ?? '').trim();
       const problem = newDraft(root, slug, date, /^\d{4}-\d{2}-\d{2}$/.test(date) ? newArticleText(date) : '');
-      if (problem) return send(res, 400, newScreen(token, { slug, date, problem }));
+      if (problem) return send(res, 400, newScreen(token, { slug, date, problem, dropDate: setup.today() }));
       return send(res, 303, '', 'text/plain', { location: `/edit/${slug}` });
     }
 
@@ -299,6 +318,11 @@ export async function startDesk(o: { root?: string; port: number; publish?: Part
         throw e;
       }
     }
+    // the Bodega's drops (V, 2026-12-15): their list, a drop's form, its preview, its publish
+    if (p === '/drops' || p.startsWith('/drops/') || p === '/bodega' || p.startsWith('/bodega/')) {
+      return drops ? dropsRoute(drops, req, res, url, sameOrigin) : send(res, 404, messageScreen('No drops here', 'This desk was started on a content folder with no Bodega beside it.'));
+    }
+
     // publishing (slice 3, spec 5): the review screen, and its forms, as Import's: the run's token, from the desk's own page
     const pubRoute = /^\/publish\/([^/]+)(?:\/(check|open|merged|remove|forget))?$/.exec(p);
     if (pubRoute) {
@@ -365,7 +389,7 @@ export async function startDesk(o: { root?: string; port: number; publish?: Part
 
     if (p === '/new') {
       // today, or the day after the newest article when that is later (D1(b)): the editor can change it
-      return send(res, 200, newScreen(token, { date: suggestedDate(loadPublished(root), setup.today()) }));
+      return send(res, 200, newScreen(token, { type: url.searchParams.get('type') === 'drop' ? 'drop' : 'blog', date: suggestedDate(loadPublished(root), setup.today()), dropDate: setup.today() }));
     }
     // the article's tile as the blog index will show it once published: the site's own index, with only that tile
     const tile = /^\/tile\/([^/]+)$/.exec(p);
@@ -464,6 +488,170 @@ export async function startDesk(o: { root?: string; port: number; publish?: Part
       // the one change to the renderer's page (spec 6): the draft's own pictures come from the draft's folder
       const html = renderBlogPost(config(), withDraft(loadPublished(root), draft), draft);
       return send(res, 200, html.replaceAll(`/blog/${slug}/`, `/draft/${slug}/`));
+    }
+    return notHere(res);
+  }
+
+  /** The published drops, or why they cannot be read (the list says so; the drafts still show). */
+  const publishedDrops = (drops: string): DropsContent | { broken: string } => {
+    try {
+      return loadPublishedDrops(drops);
+    } catch (e) {
+      return { broken: (e as Error).message };
+    }
+  };
+  const dropNumber = (s: string) => (/^[1-9]\d{0,2}$/.test(s) ? Number(s) : null);
+
+  async function dropsRoute(drops: string, req: http.IncomingMessage, res: http.ServerResponse, url: URL, sameOrigin: boolean): Promise<void> {
+    const p = url.pathname;
+    const notFromDesk = () => send(res, 403, messageScreen('Not from the desk', 'This form did not come from the desk running on this machine. Open the desk again and try once more.'));
+    const pub = publishedDrops(drops);
+    const live: DropsContent = 'broken' in pub ? { all: [], dir: drops, stamp: '' } : pub;
+    const editScreen = (n: number, more: { said?: string; refused?: string } = {}) =>
+      dropEditScreen({ number: n, f: readFields(readFileSync(path.join(dropDraftDir(drops, n), 'drop.md'), 'utf8')), problems: checkDropDraft(drops, n), token, ...more });
+
+    // a drop's form: multipart, for its picture and download; the run's token, from the desk's own page
+    let m = /^\/drops\/edit\/(\d+)$/.exec(p);
+    if (m) {
+      const n = dropNumber(m[1]);
+      if (n === null || !hasDropDraft(drops, n)) return notHere(res);
+      if (req.method === 'GET') return send(res, 200, editScreen(n));
+      if (req.method !== 'POST') return send(res, 405, messageScreen('Not here', 'The desk does not take that.'));
+      let fd: FormData;
+      try {
+        const bytes = await bytesOf(req, 2 * MAX_UPLOAD + 1024 * 1024);
+        fd = await new Request(`${base}${p}`, { method: 'POST', headers: { 'content-type': String(req.headers['content-type'] ?? '') }, body: new Uint8Array(bytes) }).formData();
+      } catch (e) {
+        if (e instanceof TooLong) return send(res, 413, editScreen(n, { refused: 'the picture and the download together are larger than the desk takes (25 MB each).' }));
+        return send(res, 400, editScreen(n, { refused: 'the form could not be read. Try once more.' }));
+      }
+      if (fd.get('token') !== token || !sameOrigin) return notFromDesk();
+      const text = (k: string) => { const v = fd.get(k); return typeof v === 'string' ? v : ''; };
+      const upload = async (k: string): Promise<Upload | undefined> => {
+        const v = fd.get(k);
+        if (!v || typeof v === 'string' || !v.size) return undefined;
+        return { name: v.name, bytes: Buffer.from(await v.arrayBuffer()) };
+      };
+      const fields: DropFields = {
+        kind: text('kind') === 'giveaway' ? 'giveaway' : 'prompt',
+        title: text('title'), deck: text('deck'), date: text('date'), closes: text('closes'), button: text('button'),
+        picture: '', pictureAlt: text('pictureAlt'), file: '', small: text('small'),
+        twist: text('twist'), reward: text('reward'), aiMade: text('aiMade').trim(), marksChecked: text('marksChecked') === 'yes',
+        thing: text('thing'), steps: fd.getAll('step').map(String), craft: text('craft'),
+      };
+      const done = saveDropDraft(drops, n, fields, {
+        picture: await upload('picture'), file: await upload('file'), removePicture: text('removePicture') === 'yes', removeFile: text('removeFile') === 'yes',
+      });
+      if ('refused' in done) return send(res, 422, editScreen(n, { refused: done.refused }));
+      return send(res, 200, editScreen(n, { said: `Saved ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}.` }));
+    }
+
+    // publishing a drop: the run's token, from the desk's own page, as an article's
+    m = /^\/drops\/publish\/(\d+)(?:\/(check|open|merged|remove))?$/.exec(p);
+    if (m) {
+      const n = dropNumber(m[1]);
+      if (n === null || !hasDropDraft(drops, n)) return notHere(res);
+      const act = m[2];
+      const screen = (onMain: boolean | null = null) => dropPublishScreen({
+        number: n, f: readFields(readFileSync(path.join(dropDraftDir(drops, n), 'drop.md'), 'utf8')), problems: checkDropDraft(drops, n),
+        pub: dropPubs.get(n) ?? null, mark: readDropMark(dropDraftDir(drops, n)), onMain, token,
+      });
+      if (req.method === 'GET' && !act) return send(res, 200, screen());
+      if (req.method !== 'POST' || !act) return send(res, 405, messageScreen('Not here', 'The desk does not take that.'));
+      const f = await form(req);
+      if (f.get('token') !== token || !sameOrigin) return notFromDesk();
+      const now = dropPubs.get(n);
+      const busy = now && (now.state === 'checking' || now.state === 'opening');
+      if (act === 'check') {
+        if (!busy && !checkDropDraft(drops, n).length) {
+          const old = now?.state === 'checked' ? now.worktree : null;
+          if (now) now.state = 'checking';
+          if (old) await removeWorktree(setup, old);
+          const started = checkDrop(setup, n);
+          dropPubs.set(n, started.pub);
+          started.done.catch(() => undefined);
+        }
+        return send(res, 303, '', 'text/plain', { location: `/drops/publish/${n}` });
+      }
+      if (act === 'open') {
+        if (now?.state === 'checked') openDrop(setup, now).catch(() => undefined);
+        return send(res, 303, '', 'text/plain', { location: `/drops/publish/${n}` });
+      }
+      // whether main has the drop: asked of GitHub, never assumed
+      const onMain = async () => {
+        const fetched = await setup.run('git', ['fetch', 'origin', 'main'], { cwd: setup.repo, env: setup.env });
+        if (fetched.code !== 0) return null;
+        const r = await setup.run('git', ['cat-file', '-e', `refs/remotes/origin/main:content/drops/en/${String(n).padStart(3, '0')}/drop.md`], { cwd: setup.repo, env: setup.env });
+        return r.code === 0;
+      };
+      if (act === 'merged') {
+        const there = await onMain();
+        if (there === null) return send(res, 503, messageScreen('GitHub did not answer', 'The desk could not fetch main. Try again in a moment.'));
+        return send(res, 200, screen(there));
+      }
+      // remove: only once main has the drop, and only on a person's click
+      if (busy) return send(res, 409, messageScreen('A step is running', 'Wait for it to finish, then try again.'));
+      if (!(await onMain())) return send(res, 409, messageScreen('The draft stays', `Main does not have drop ${n} yet, so the draft is still the only copy.`));
+      removeDropDraft(drops, n);
+      dropPubs.delete(n);
+      return send(res, 303, '', 'text/plain', { location: '/drops#drafts' });
+    }
+
+    if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, messageScreen('Not here', 'The desk does not take that.'));
+    if (p === '/drops') return send(res, 200, dropsScreen(live.all, listDropDrafts(drops), 'broken' in pub ? pub.broken : null));
+
+    const view: View = url.searchParams.get('view') === 'phone' ? 'phone' : 'desktop';
+    m = /^\/drops\/preview\/(live\/)?(\d+)$/.exec(p);
+    if (m) {
+      const n = dropNumber(m[2]);
+      if (n === null) return notHere(res);
+      if (m[1]) {
+        const d = live.all.find((x) => x.number === n);
+        return d ? send(res, 200, previewScreen({ title: d.title, src: `/bodega/${n}`, draft: false, view, token, address: `beuk.studio/bodega/${n}`, pdf: false, back: ['/drops', 'All drops'] })) : notHere(res);
+      }
+      if (!hasDropDraft(drops, n)) return notHere(res);
+      const f = readFields(readFileSync(path.join(dropDraftDir(drops, n), 'drop.md'), 'utf8'));
+      return send(res, 200, previewScreen({
+        title: `Drop No. ${n}${f.title ? `: ${f.title}` : ''}`, src: `/drops/draft/${n}`, draft: true, view, token, address: `beuk.studio/bodega/${n}`, pdf: false,
+        back: ['/drops', 'All drops'], unpublished: `Not published yet. This is the draft in ${dropDraftFolder(n)}, shown as it will look on its day; the Bodega does not show it.`,
+      }));
+    }
+    // the draft's page, as the Bodega will serve it on its day; its own files come from the draft's folder
+    m = /^\/drops\/draft\/(\d+)(?:\/files\/([^/]+))?$/.exec(p);
+    if (m) {
+      const n = dropNumber(m[1]);
+      if (n === null || !hasDropDraft(drops, n)) return notHere(res);
+      if (m[2]) {
+        let name: string;
+        try {
+          name = decodeURIComponent(m[2]);
+        } catch {
+          return notHere(res);
+        }
+        const at = dropDraftFile(drops, n, name);
+        return at ? send(res, 200, readFileSync(at), dropFileType(name)) : notHere(res);
+      }
+      const read = readDropDraft(drops, n);
+      if ('problem' in read) return send(res, 200, cannotShowScreen(`drop ${n}`, read.problem));
+      const all: Drop[] = [read.drop, ...live.all.filter((x) => x.number !== n)].sort((a, b) => b.number - a.number);
+      const html = renderDrop(config(), { ...live, all }, read.drop, onItsDay(read.drop.date));
+      return send(res, 200, html.replaceAll(`/bodega/${n}/files/`, `/drops/draft/${n}/files/`));
+    }
+    // the Bodega itself, as the site serves it, so the preview's own links work inside the frame
+    if (p === '/bodega') return send(res, 200, renderDrops(config(), live));
+    m = /^\/bodega\/(\d+)(?:\/files\/([^/]+))?$/.exec(p);
+    if (m) {
+      const n = dropNumber(m[1]);
+      const d = n === null ? undefined : released(live).find((x) => x.number === n);
+      if (!d) return notHere(res);
+      if (!m[2]) return send(res, 200, renderDrop(config(), live, d));
+      let name: string;
+      try {
+        name = decodeURIComponent(m[2]);
+      } catch {
+        return notHere(res);
+      }
+      return (name === d.picture || name === d.file) && existsSync(path.join(d.dir, name)) ? send(res, 200, readFileSync(path.join(d.dir, name)), dropFileType(name)) : notHere(res);
     }
     return notHere(res);
   }

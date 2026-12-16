@@ -5,7 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import express from 'express';
 import { checkDropsContent, findDrop, isOpen, loadDropsContent, parseDrop, released } from '../src/drops/content.js';
-import { dayLabel } from '../src/drops/render.js';
+import { dayLabel, renderDrop } from '../src/drops/render.js';
 import { dropsRoutes } from '../src/routes/drops.js';
 import { getSchoolContent } from '../src/school/content.js';
 import { createTestDb, startTestServer, testConfig } from './helpers.js';
@@ -82,6 +82,39 @@ test('drops content: bad kinds, dates, files, pictures and sections are refused'
   assert.throws(() => parse(OK.replace('## The drop\n\nA paragraph.\n\n', '')), /starts with "## The drop"|needs "## The drop"/);
   const raw = parse(OK.replace('A paragraph.', '<script>alert(1)</script>')).thing[0];
   assert.equal(raw.kind === 'p' && raw.html, '&lt;script&gt;alert(1)&lt;/script&gt;', 'raw HTML is escaped');
+});
+
+test('drops content: twist, reward and the AI-made label (V, 2026-12-15)', () => {
+  const d = parse(OK.replace('file: a.pdf', 'file: a.pdf\ntwist: villain\nreward: template'));
+  assert.equal(d.twist, 'villain');
+  assert.equal(d.reward, 'template');
+  assert.equal(d.aiMade, null);
+  assert.equal(parse(OK).twist, null, 'both are optional');
+  assert.throws(() => parse(OK.replace('file: a.pdf', 'file: a.pdf\ntwist: surprise')), /twist is one of/);
+  assert.throws(() => parse(OK.replace('file: a.pdf', 'file: a.pdf\nreward: cash')), /reward is one of/);
+  assert.throws(() => parse(OK.replace('file: a.pdf', 'file: a.pdf\ntwist: __proto__')), /twist is one of/);
+
+  const AI = OK.replace('file: a.pdf', 'file: pack-made-with-ai.zip\naiMade: Gemini\nmarksChecked: yes');
+  assert.equal(parse(AI).aiMade, 'Gemini');
+  assert.throws(() => parse(AI.replace('marksChecked: yes\n', '')), /needs marksChecked: yes/, 'not until every picture was looked at');
+  assert.throws(() => parse(AI.replace('marksChecked: yes', 'marksChecked: no')), /marksChecked is yes/);
+  assert.throws(() => parse(AI.replace('pack-made-with-ai.zip', 'pack.zip')), /says so in its name, like pack-made-with-ai\.zip/);
+  assert.throws(() => parse(AI.replace('A paragraph.', 'Exclusive art, just for you.')), /never calls itself "exclusive"/);
+  assert.throws(() => parse(AI.replace('deck: D', 'deck: Original art for your cover')), /"original art"/);
+  assert.throws(() => parse(AI.replace('aiMade: Gemini', 'aiMade: <b>')), /AI tool/);
+  assert.throws(() => parse(OK.replace('file: a.pdf', 'file: a.pdf\nmarksChecked: yes')), /goes with aiMade/);
+  const prompt = OK.replace('kind: giveaway', 'kind: prompt').replace('file: a.pdf\n', '').replace('closes: 2026-12-24\n', '');
+  assert.throws(() => parse(prompt.replace('button: Download', 'button: Go\naiMade: Gemini\nmarksChecked: yes')), /neither/, 'there is nothing to label');
+
+  // the page shows them: the recipe under the hook, the label after the button
+  const both = parse(AI.replace('aiMade: Gemini', 'aiMade: Gemini\ntwist: one-form\nreward: keepsake'));
+  const c = { all: [both], dir: '/x', stamp: '' };
+  const html = renderDrop(testConfig(), c, both, DAY);
+  assert.match(html, /<p class="dr-recipe"><span>Twist: Only dialogue, or only one sentence<\/span><span>You get: A keepsake \(a theme, frame or ornaments\)<\/span><\/p>/);
+  assert.match(html, /<p class="dr-ai">Made with AI \(Gemini\)\. Free to use on your cover drafts and promo posts\.<\/p>/);
+  assert.ok(html.indexOf('class="dr-hook"') < html.indexOf('class="dr-recipe"') && html.indexOf('class="dr-btn"') < html.indexOf('class="dr-ai"'));
+  const plain = renderDrop(testConfig(), { all: [parse(OK)], dir: '/x', stamp: '' }, parse(OK), DAY);
+  assert.doesNotMatch(plain, /dr-recipe|dr-ai/, 'a drop without them shows neither');
 });
 
 test('drops content: gaps in the numbering, drops out of date order and missing files are problems', () => {
