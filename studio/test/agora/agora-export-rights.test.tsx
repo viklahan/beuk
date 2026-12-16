@@ -6,7 +6,7 @@ import en from '../../src/generated/packs/en.json';
 import { App } from '../../src/App';
 import { resetSidePrefsCache } from '../../src/book/sidePrefs';
 import { LocaleProvider } from '../../src/i18n/LocaleProvider';
-import { isAgoraExportAllowed, resetAgoraState, setActiveAgoraBook, type AgoraBookDetails } from '../../src/agora/index';
+import { agoraLapsedNoteKey, isAgoraExportAllowed, resetAgoraState, setActiveAgoraBook, type AgoraBookDetails } from '../../src/agora/index';
 import { ROLE_RIGHTS } from '../../../src/agora/types';
 
 /* V 2026-12-16: "Limit export to owner and co-authors." In a circle, a reviewer or a viewer reads the book but does not
@@ -98,12 +98,21 @@ describe('export in a circle: the owner and co-authors only', () => {
     }
   });
 
+  it('a paused plan: only an owner or a co-author is told exporting stays open; a reviewer or a viewer is not', () => {
+    const paused = (role: AgoraBookDetails['role']) => ({ ...details(role), readOnly: true, readOnlyReason: 'plan_lapsed' as const });
+    expect(agoraLapsedNoteKey(paused('owner'))).toBe('agora.lapsedReadOnly');
+    expect(agoraLapsedNoteKey(paused('co_author'))).toBe('agora.lapsedReadOnly');
+    for (const role of ['reviewer', 'viewer', 'editor'] as const) expect(agoraLapsedNoteKey(paused(role))).toBe('agora.lapsedNoExport');
+    expect(E['agora.lapsedReadOnly']).toMatch(/export/i);
+    expect(E['agora.lapsedNoExport']).toBeTruthy();
+    expect(E['agora.lapsedNoExport']).not.toMatch(/export/i);
+  });
   it('a viewer: Export says why on the button and when pressed, and opens nothing; Export a backup downloads nothing', async () => {
     await openStudio();
     const made = vi.spyOn(URL, 'createObjectURL');
     await act(async () => setActiveAgoraBook(details('viewer')));
     const ex = document.getElementById('btnExport')!;
-    await waitFor(() => expect(ex.getAttribute('title')).toBe(WHY()));
+    await waitFor(() => expect(ex.title).toBe(WHY()));
     expect(ex.getAttribute('aria-disabled')).toBe('true');
     await act(async () => { fireEvent.click(ex); });
     await settle(20);
@@ -122,7 +131,7 @@ describe('export in a circle: the owner and co-authors only', () => {
     await act(async () => setActiveAgoraBook(details('co_author')));
     const ex = document.getElementById('btnExport')!;
     expect(ex.getAttribute('aria-disabled')).toBeNull();
-    expect(ex.getAttribute('title')).not.toBe(WHY());
+    expect(ex.title).not.toBe(WHY());
     await act(async () => { fireEvent.click(ex); });
     await waitFor(() => expect(exportOpen()).toBe(true));
   }, 60_000);

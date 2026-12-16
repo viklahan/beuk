@@ -357,6 +357,11 @@ export function isAgoraExportAllowed(book = state.activeBook): boolean {
   return book.role === 'owner' || book.role === 'co_author';
 }
 
+/** The paused-plan note's key: "Reading and exporting stay open" is true only for those who may export. */
+export function agoraLapsedNoteKey(book: AgoraBookDetails): 'agora.lapsedReadOnly' | 'agora.lapsedNoExport' {
+  return isAgoraExportAllowed(book) ? 'agora.lapsedReadOnly' : 'agora.lapsedNoExport';
+}
+
 /**
  * True when the open Agora book MUST be strictly read-only in TipTap:
  * - viewer or reviewer role (reviewers comment via REST, never edit prose), OR
