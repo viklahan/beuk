@@ -912,3 +912,31 @@
     transition: none;
   }
 }
+
+/* Agora Part 3: "Comments are still open" before an export (ExportCheckDialog) */
+.agora-xc-list {
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 10px 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.agora-xc-group + .agora-xc-group {
+  margin-top: 8px;
+}
+.agora-xc-chapter {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-family: var(--ui-font);
+  font-size: 12px;
+  font-weight: 700;
+}
+.agora-xc-group ul {
+  margin: 0;
+  padding-inline-start: 16px;
+}
+.agora-xc-comment {
+  text-align: start;
+  font-weight: 500;
+}

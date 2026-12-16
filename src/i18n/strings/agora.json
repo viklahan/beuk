@@ -237,7 +237,12 @@
       "agora.assignedToYou": "Assigned to you",
       "agora.assignLabel": "Assign to",
       "agora.assignNobody": "Nobody",
-      "agora.feedbackMine": "Assigned to me"
+      "agora.feedbackMine": "Assigned to me",
+      "agora.exportCheckTitle": "Comments are still open",
+      "agora.exportCheckBody": "These comments in the circle are still open. Resolve them before you export the book?",
+      "agora.exportCheckResolve": "Resolve first",
+      "agora.exportCheckAnyway": "Export anyway",
+      "agora.exportCheckOwnerOnly": "Only the book’s owner can export it while comments are still open."
     },
     "es": {
       "agora.startCircle": "Iniciar un círculo…",
@@ -475,7 +480,12 @@
       "agora.assignedToYou": "Assigned to you",
       "agora.assignLabel": "Assign to",
       "agora.assignNobody": "Nobody",
-      "agora.feedbackMine": "Assigned to me"
+      "agora.feedbackMine": "Assigned to me",
+      "agora.exportCheckTitle": "Comments are still open",
+      "agora.exportCheckBody": "These comments in the circle are still open. Resolve them before you export the book?",
+      "agora.exportCheckResolve": "Resolve first",
+      "agora.exportCheckAnyway": "Export anyway",
+      "agora.exportCheckOwnerOnly": "Only the book’s owner can export it while comments are still open."
     },
     "fr": {
       "agora.startCircle": "Créer un cercle…",
@@ -713,7 +723,12 @@
       "agora.assignedToYou": "Assigned to you",
       "agora.assignLabel": "Assign to",
       "agora.assignNobody": "Nobody",
-      "agora.feedbackMine": "Assigned to me"
+      "agora.feedbackMine": "Assigned to me",
+      "agora.exportCheckTitle": "Comments are still open",
+      "agora.exportCheckBody": "These comments in the circle are still open. Resolve them before you export the book?",
+      "agora.exportCheckResolve": "Resolve first",
+      "agora.exportCheckAnyway": "Export anyway",
+      "agora.exportCheckOwnerOnly": "Only the book’s owner can export it while comments are still open."
     },
     "de": {
       "agora.startCircle": "Kreis starten…",
@@ -951,7 +966,12 @@
       "agora.assignedToYou": "Assigned to you",
       "agora.assignLabel": "Assign to",
       "agora.assignNobody": "Nobody",
-      "agora.feedbackMine": "Assigned to me"
+      "agora.feedbackMine": "Assigned to me",
+      "agora.exportCheckTitle": "Comments are still open",
+      "agora.exportCheckBody": "These comments in the circle are still open. Resolve them before you export the book?",
+      "agora.exportCheckResolve": "Resolve first",
+      "agora.exportCheckAnyway": "Export anyway",
+      "agora.exportCheckOwnerOnly": "Only the book’s owner can export it while comments are still open."
     },
     "it": {
       "agora.startCircle": "Avvia un cerchio…",
@@ -1189,7 +1209,12 @@
       "agora.assignedToYou": "Assigned to you",
       "agora.assignLabel": "Assign to",
       "agora.assignNobody": "Nobody",
-      "agora.feedbackMine": "Assigned to me"
+      "agora.feedbackMine": "Assigned to me",
+      "agora.exportCheckTitle": "Comments are still open",
+      "agora.exportCheckBody": "These comments in the circle are still open. Resolve them before you export the book?",
+      "agora.exportCheckResolve": "Resolve first",
+      "agora.exportCheckAnyway": "Export anyway",
+      "agora.exportCheckOwnerOnly": "Only the book’s owner can export it while comments are still open."
     },
     "pt": {
       "agora.startCircle": "Iniciar um círculo…",
@@ -1427,7 +1452,12 @@
       "agora.assignedToYou": "Assigned to you",
       "agora.assignLabel": "Assign to",
       "agora.assignNobody": "Nobody",
-      "agora.feedbackMine": "Assigned to me"
+      "agora.feedbackMine": "Assigned to me",
+      "agora.exportCheckTitle": "Comments are still open",
+      "agora.exportCheckBody": "These comments in the circle are still open. Resolve them before you export the book?",
+      "agora.exportCheckResolve": "Resolve first",
+      "agora.exportCheckAnyway": "Export anyway",
+      "agora.exportCheckOwnerOnly": "Only the book’s owner can export it while comments are still open."
     },
     "nl": {
       "agora.startCircle": "Start een kring…",
@@ -1665,7 +1695,12 @@
       "agora.assignedToYou": "Assigned to you",
       "agora.assignLabel": "Assign to",
       "agora.assignNobody": "Nobody",
-      "agora.feedbackMine": "Assigned to me"
+      "agora.feedbackMine": "Assigned to me",
+      "agora.exportCheckTitle": "Comments are still open",
+      "agora.exportCheckBody": "These comments in the circle are still open. Resolve them before you export the book?",
+      "agora.exportCheckResolve": "Resolve first",
+      "agora.exportCheckAnyway": "Export anyway",
+      "agora.exportCheckOwnerOnly": "Only the book’s owner can export it while comments are still open."
     },
     "pl": {
       "agora.startCircle": "Rozpocznij krąg…",
@@ -1903,7 +1938,12 @@
       "agora.assignedToYou": "Assigned to you",
       "agora.assignLabel": "Assign to",
       "agora.assignNobody": "Nobody",
-      "agora.feedbackMine": "Assigned to me"
+      "agora.feedbackMine": "Assigned to me",
+      "agora.exportCheckTitle": "Comments are still open",
+      "agora.exportCheckBody": "These comments in the circle are still open. Resolve them before you export the book?",
+      "agora.exportCheckResolve": "Resolve first",
+      "agora.exportCheckAnyway": "Export anyway",
+      "agora.exportCheckOwnerOnly": "Only the book’s owner can export it while comments are still open."
     },
     "ru": {
       "agora.startCircle": "Создать круг…",
@@ -2141,7 +2181,12 @@
       "agora.assignedToYou": "Assigned to you",
       "agora.assignLabel": "Assign to",
       "agora.assignNobody": "Nobody",
-      "agora.feedbackMine": "Assigned to me"
+      "agora.feedbackMine": "Assigned to me",
+      "agora.exportCheckTitle": "Comments are still open",
+      "agora.exportCheckBody": "These comments in the circle are still open. Resolve them before you export the book?",
+      "agora.exportCheckResolve": "Resolve first",
+      "agora.exportCheckAnyway": "Export anyway",
+      "agora.exportCheckOwnerOnly": "Only the book’s owner can export it while comments are still open."
     },
     "tr": {
       "agora.startCircle": "Bir çember başlat…",
@@ -2379,7 +2424,12 @@
       "agora.assignedToYou": "Assigned to you",
       "agora.assignLabel": "Assign to",
       "agora.assignNobody": "Nobody",
-      "agora.feedbackMine": "Assigned to me"
+      "agora.feedbackMine": "Assigned to me",
+      "agora.exportCheckTitle": "Comments are still open",
+      "agora.exportCheckBody": "These comments in the circle are still open. Resolve them before you export the book?",
+      "agora.exportCheckResolve": "Resolve first",
+      "agora.exportCheckAnyway": "Export anyway",
+      "agora.exportCheckOwnerOnly": "Only the book’s owner can export it while comments are still open."
     },
     "ar": {
       "agora.startCircle": "ابدأ حلقة…",
@@ -2617,7 +2667,12 @@
       "agora.assignedToYou": "Assigned to you",
       "agora.assignLabel": "Assign to",
       "agora.assignNobody": "Nobody",
-      "agora.feedbackMine": "Assigned to me"
+      "agora.feedbackMine": "Assigned to me",
+      "agora.exportCheckTitle": "Comments are still open",
+      "agora.exportCheckBody": "These comments in the circle are still open. Resolve them before you export the book?",
+      "agora.exportCheckResolve": "Resolve first",
+      "agora.exportCheckAnyway": "Export anyway",
+      "agora.exportCheckOwnerOnly": "Only the book’s owner can export it while comments are still open."
     },
     "hi": {
       "agora.startCircle": "मंडली शुरू करें…",
@@ -2855,7 +2910,12 @@
       "agora.assignedToYou": "Assigned to you",
       "agora.assignLabel": "Assign to",
       "agora.assignNobody": "Nobody",
-      "agora.feedbackMine": "Assigned to me"
+      "agora.feedbackMine": "Assigned to me",
+      "agora.exportCheckTitle": "Comments are still open",
+      "agora.exportCheckBody": "These comments in the circle are still open. Resolve them before you export the book?",
+      "agora.exportCheckResolve": "Resolve first",
+      "agora.exportCheckAnyway": "Export anyway",
+      "agora.exportCheckOwnerOnly": "Only the book’s owner can export it while comments are still open."
     },
     "mr": {
       "agora.startCircle": "मंडळ सुरू करा…",
@@ -3093,7 +3153,12 @@
       "agora.assignedToYou": "Assigned to you",
       "agora.assignLabel": "Assign to",
       "agora.assignNobody": "Nobody",
-      "agora.feedbackMine": "Assigned to me"
+      "agora.feedbackMine": "Assigned to me",
+      "agora.exportCheckTitle": "Comments are still open",
+      "agora.exportCheckBody": "These comments in the circle are still open. Resolve them before you export the book?",
+      "agora.exportCheckResolve": "Resolve first",
+      "agora.exportCheckAnyway": "Export anyway",
+      "agora.exportCheckOwnerOnly": "Only the book’s owner can export it while comments are still open."
     },
     "ja": {
       "agora.startCircle": "サークルを始める…",
@@ -3331,7 +3396,12 @@
       "agora.assignedToYou": "Assigned to you",
       "agora.assignLabel": "Assign to",
       "agora.assignNobody": "Nobody",
-      "agora.feedbackMine": "Assigned to me"
+      "agora.feedbackMine": "Assigned to me",
+      "agora.exportCheckTitle": "Comments are still open",
+      "agora.exportCheckBody": "These comments in the circle are still open. Resolve them before you export the book?",
+      "agora.exportCheckResolve": "Resolve first",
+      "agora.exportCheckAnyway": "Export anyway",
+      "agora.exportCheckOwnerOnly": "Only the book’s owner can export it while comments are still open."
     },
     "zh-Hans": {
       "agora.startCircle": "创建共写圈…",
@@ -3569,7 +3639,12 @@
       "agora.assignedToYou": "Assigned to you",
       "agora.assignLabel": "Assign to",
       "agora.assignNobody": "Nobody",
-      "agora.feedbackMine": "Assigned to me"
+      "agora.feedbackMine": "Assigned to me",
+      "agora.exportCheckTitle": "Comments are still open",
+      "agora.exportCheckBody": "These comments in the circle are still open. Resolve them before you export the book?",
+      "agora.exportCheckResolve": "Resolve first",
+      "agora.exportCheckAnyway": "Export anyway",
+      "agora.exportCheckOwnerOnly": "Only the book’s owner can export it while comments are still open."
     }
   }
 }
