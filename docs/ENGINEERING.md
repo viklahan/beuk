@@ -6585,6 +6585,14 @@ written by hand or in the Blog desk.
   and never the only one, because `tests/drops.test.ts` and the
   Housekeeping case need at least one. Every path ends at an open pull
   request; merging and deploying are V's.
+- **The drop's form** has the form on the left and the page on the right,
+  redrawn as it is typed (V, 2026-12-16): `tools/blog/desk/droplive.ts`
+  posts the form's text fields to `POST /drops/live/NNN`, which answers
+  with the page and the checks from `liveDrop`, unsaved. A picture chosen
+  and not saved shows from the browser; Save still writes the draft. The
+  frame shows the site's desktop width scaled to fit, or a phone's, and
+  is sandboxed: the page runs no script. Without the script it shows the
+  draft as last saved.
 - **Later slices:** the studio `?drop=` door and the activity toys;
   claims for limited giveaways, opt-in mail and the studio mark.
 - `checkDropsContent`, `tests/drops.test.ts` (with its own drops under

@@ -53,6 +53,14 @@ ${published.length ? `<ol class="posts">\n${rows}\n</ol>\n<p class="hint">Edit o
 </main>`);
 }
 
+/** The Bodega's checks on a drop, as the form's side shows them: the list of what stops it, or that they pass. The
+ *  live preview's script draws the same box from the list it gets back (droplive.ts). */
+export function dropChecks(problems: string[]): string {
+  return problems.length
+    ? `<section class="drop-checks bad"><h2>Before it can be published</h2><ul>\n${problems.map((p) => `<li>${esc(p)}</li>`).join('\n')}\n</ul></section>`
+    : '<section class="drop-checks ok"><h2>The Bodega’s checks pass</h2><p>Save it, then preview it and publish it as a pull request.</p></section>';
+}
+
 /** A drop's form: every field of drop.md, the giveaway's only when the kind is giveaway. */
 export function dropEditScreen(o: { number: number; f: DropFields; problems: string[]; token: string; edit?: boolean; said?: string; refused?: string }): string {
   const { f } = o;
@@ -63,14 +71,16 @@ export function dropEditScreen(o: { number: number; f: DropFields; problems: str
   const steps = Array.from({ length: MAX_STEPS }, (_, i) => i).map((i) => `<input name="step" value="${esc(f.steps[i] ?? '')}" aria-label="Step ${i + 1}" placeholder="${i === 0 ? 'Pick one…' : ''}" autocomplete="off" />`).join('\n');
   const choose = (name: 'twist' | 'reward', label: string, hint: string, list: Record<string, string>) =>
     `<label>${label} <span class="hint">${hint}</span>\n<select name="${name}"><option value="">None</option>${Object.entries(list).map(([k, v]) => `<option value="${k}"${f[name] === k ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`;
-  const checks = o.problems.length
-    ? `<section class="drop-checks bad"><h2>Before it can be published</h2><ul>\n${o.problems.map((p) => `<li>${esc(p)}</li>`).join('\n')}\n</ul></section>`
-    : '<section class="drop-checks ok"><h2>The Bodega’s checks pass</h2><p>Preview it, then publish it as a pull request.</p></section>';
-  const side = `<aside class="drop-side" aria-label="Checks and preview">
-${checks}
-<section class="drop-peek"><h2>As it will look <span class="hint">as last saved</span></h2>
-<iframe src="/drops/draft/${o.number}" title="Drop No. ${o.number}, as the Bodega will show it" loading="lazy"></iframe>
-<p class="desk-actions"><a class="btn small" href="/drops/preview/${o.number}">Full preview</a><a class="btn small" href="/drops/publish/${o.number}">Publish…</a></p></section>
+  const checks = dropChecks(o.problems);
+  // the preview beside the form (V, 2026-12-16: "change on the left and the preview gets updated on the right"): the
+  // page as the form holds it, redrawn as it is typed, at the site's desktop width scaled to fit, or at a phone's.
+  // Without its script it shows the draft as last saved, at the column's own width
+  const side = `<aside class="drop-side" aria-label="Checks and preview" data-live="/drops/live/${o.number}">
+<div id="drop-checks">${checks}</div>
+<section class="drop-peek"><h2>As it will look <span class="hint" id="drop-peek-state">as last saved</span></h2>
+<p class="drop-views desk-views" role="group" aria-label="Width" hidden><button type="button" data-view="desktop" aria-pressed="true">Desktop</button><button type="button" data-view="phone" aria-pressed="false">Phone</button></p>
+<div class="drop-frame desktop"><iframe src="/drops/draft/${o.number}" sandbox="allow-same-origin" title="Drop No. ${o.number}, as the Bodega will show it"></iframe></div>
+<p class="desk-actions"><a class="btn small" href="/drops/preview/${o.number}">Full preview</a><a class="btn small" href="/drops/publish/${o.number}">Publish…</a><span class="hint">both show the drop as last saved</span></p></section>
 </aside>`;
   return page(`Drop No. ${o.number} · Blog desk`, `<main class="desk-main drop-edit">
 <p class="back"><a href="/drops">All drops</a></p>
@@ -126,11 +136,12 @@ ${steps}
 </div>
 ${area('after', 'After Your turn', 'optional: more sections, each starting with a line “## ” and its heading', f.after, 5)}
 </fieldset>
-<div class="desk-actions drop-save"><button class="btn" type="submit">Save</button><a class="btn quiet" href="/drops">Back to the drops</a></div>
+<div class="desk-actions drop-save"><button class="btn" type="submit">Save</button><a class="btn quiet" href="/drops">Back to the drops</a><span class="drop-dirty" hidden>Changes not saved yet</span></div>
 </form>
 ${side}
 </div>
-</main>`);
+</main>
+<script type="module" src="/desk/js/droplive.js"></script>`, 'desk drop-desk', '', true);
 }
 
 const STATE_WORDS: Record<string, string> = { waiting: 'not run', running: 'running', passed: 'passed', failed: 'failed', skipped: 'skipped' };

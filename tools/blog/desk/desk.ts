@@ -30,7 +30,7 @@ import { stopOtherDesks } from './others.js';
 import {
   checkDrop, checkDropDraft, dropDraftFile, dropDraftFolder, dropFileType, dropsRootOf, hasDropDraft, listDropDrafts, loadPublishedDrops, MAX_UPLOAD,
   newDropDraft, onItsDay, openDrop, readDropDraft, readDropMark, readFields, removeDropDraft, dropDraftDir, saveDropDraft, type DropFields, type DropPublication, type Upload,
-  editPublishedDrop, isDropEdit, removeUnpublishMark, unpublishDir, unpublishProblem,
+  dropFieldsOf, editPublishedDrop, isDropEdit, liveDrop, removeUnpublishMark, unpublishDir, unpublishProblem,
 } from './drops.js';
 import { dropEditScreen, dropPublishScreen, dropsScreen, dropUnpublishScreen } from './droppages.js';
 import { pdfOptions, printPdf } from './pdf.js';
@@ -68,6 +68,8 @@ const PACKAGES = ['prosemirror-model', 'prosemirror-state', 'prosemirror-view', 
 const IMPORT_MAP = JSON.stringify({ imports: Object.fromEntries(PACKAGES.map((n) => [n, `/desk/pm/${n}.js`])) });
 /** The editor's page runs the desk's own scripts and its import map, which is allowed by its hash: nothing else. */
 const EDITOR_POLICY = `frame-ancestors 'self'; script-src 'self' 'sha256-${createHash('sha256').update(IMPORT_MAP).digest('base64')}'; object-src 'none'; base-uri 'none'`;
+/** A drop's form runs one script of the desk's own, the live preview beside it (V, 2026-12-16): nothing else. */
+const DROP_FORM_POLICY = "frame-ancestors 'self'; script-src 'self'; object-src 'none'; base-uri 'none'";
 const JS = 'text/javascript; charset=utf-8';
 /** A section break as the blog's page draws one (src/blog/render.ts BREAK; a test holds the two equal). */
 const BREAK = `<div class="brk" aria-hidden="true"><span></span>${MARK.replace('width="24" height="31"', 'width="14" height="18"')}<span></span></div>`;
@@ -84,7 +86,7 @@ function packageFile(name: string): string | null {
  *  repo already has, takes the types out. The server's files (desk, store, rules, pages) are never served. */
 const transpiled = new Map<string, { mtime: number; js: string }>();
 async function browserModule(name: string): Promise<string | null> {
-  if (!/^(?:article|editor\/[a-z]+)$/.test(name)) return null;
+  if (!/^(?:article|droplive|editor\/[a-z]+)$/.test(name)) return null;
   const file = path.join(HERE, `${name}.ts`);
   if (!existsSync(file)) return null;
   const mtime = statSync(file).mtimeMs;
@@ -155,6 +157,8 @@ export async function startDesk(o: { root?: string; drops?: string; port: number
     });
     res.end(body);
   };
+  /** A drop's form page: its own policy lets the live preview's script run. */
+  const sendForm = (res: http.ServerResponse, status: number, html: string) => send(res, status, html, undefined, { 'content-security-policy': DROP_FORM_POLICY });
   const notHere = (res: http.ServerResponse) => send(res, 404, messageScreen('Not on the desk', 'That page isn’t on the desk.'));
   const config = () => ({ appBaseUrl: base }) as unknown as Config; // the renderer reads appBaseUrl only (spec 6)
 
@@ -513,20 +517,38 @@ export async function startDesk(o: { root?: string; drops?: string; port: number
     const editScreen = (n: number, more: { said?: string; refused?: string } = {}) =>
       dropEditScreen({ number: n, f: readFields(readFileSync(path.join(dropDraftDir(drops, n), 'drop.md'), 'utf8')), problems: checkDropDraft(drops, n), edit: isDropEdit(drops, n), token, ...more });
 
-    // a drop's form: multipart, for its picture and download; the run's token, from the desk's own page
-    let m = /^\/drops\/edit\/(\d+)$/.exec(p);
+    // the drop's page as the form holds it now, unsaved, with the checks it would meet: the live preview beside the
+    // form (V, 2026-12-16). Nothing is written (drops.ts, liveDrop)
+    let m = /^\/drops\/live\/(\d+)$/.exec(p);
     if (m) {
       const n = dropNumber(m[1]);
       if (n === null || !hasDropDraft(drops, n)) return notHere(res);
-      if (req.method === 'GET') return send(res, 200, editScreen(n));
+      if (req.method !== 'POST') return send(res, 405, messageScreen('Not here', 'The desk does not take that.'));
+      let f: URLSearchParams;
+      try {
+        f = await form(req);
+      } catch {
+        return send(res, 413, JSON.stringify({ refused: 'the form is longer than the live preview takes' }), JSON_TYPE);
+      }
+      if (f.get('token') !== token || !sameOrigin) return send(res, 403, JSON.stringify({ refused: 'not from the desk' }), JSON_TYPE);
+      const answer = liveDrop(drops, n, f, live, config());
+      return send(res, 200, JSON.stringify(answer), JSON_TYPE);
+    }
+
+    // a drop's form: multipart, for its picture and download; the run's token, from the desk's own page
+    m = /^\/drops\/edit\/(\d+)$/.exec(p);
+    if (m) {
+      const n = dropNumber(m[1]);
+      if (n === null || !hasDropDraft(drops, n)) return notHere(res);
+      if (req.method === 'GET') return sendForm(res, 200, editScreen(n));
       if (req.method !== 'POST') return send(res, 405, messageScreen('Not here', 'The desk does not take that.'));
       let fd: FormData;
       try {
         const bytes = await bytesOf(req, 2 * MAX_UPLOAD + 1024 * 1024);
         fd = await new Request(`${base}${p}`, { method: 'POST', headers: { 'content-type': String(req.headers['content-type'] ?? '') }, body: new Uint8Array(bytes) }).formData();
       } catch (e) {
-        if (e instanceof TooLong) return send(res, 413, editScreen(n, { refused: 'the picture and the download together are larger than the desk takes (25 MB each).' }));
-        return send(res, 400, editScreen(n, { refused: 'the form could not be read. Try once more.' }));
+        if (e instanceof TooLong) return sendForm(res, 413, editScreen(n, { refused: 'the picture and the download together are larger than the desk takes (25 MB each).' }));
+        return sendForm(res, 400, editScreen(n, { refused: 'the form could not be read. Try once more.' }));
       }
       if (fd.get('token') !== token || !sameOrigin) return notFromDesk();
       const text = (k: string) => { const v = fd.get(k); return typeof v === 'string' ? v : ''; };
@@ -535,18 +557,12 @@ export async function startDesk(o: { root?: string; drops?: string; port: number
         if (!v || typeof v === 'string' || !v.size) return undefined;
         return { name: v.name, bytes: Buffer.from(await v.arrayBuffer()) };
       };
-      const fields: DropFields = {
-        kind: text('kind') === 'giveaway' ? 'giveaway' : 'prompt',
-        title: text('title'), what: text('what'), deck: text('deck'), date: text('date'), closes: text('closes'), button: text('button'),
-        picture: '', pictureAlt: text('pictureAlt'), file: '', small: text('small'),
-        twist: text('twist'), reward: text('reward'), aiMade: text('aiMade').trim(), marksChecked: text('marksChecked') === 'yes',
-        lede: text('lede'), sections: text('sections'), turn: text('turn'), steps: fd.getAll('step').map(String), after: text('after'),
-      };
+      const fields = dropFieldsOf(text, fd.getAll('step').map(String));
       const done = saveDropDraft(drops, n, fields, {
         picture: await upload('picture'), file: await upload('file'), removePicture: text('removePicture') === 'yes', removeFile: text('removeFile') === 'yes',
       });
-      if ('refused' in done) return send(res, 422, editScreen(n, { refused: done.refused }));
-      return send(res, 200, editScreen(n, { said: `Saved ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}.` }));
+      if ('refused' in done) return sendForm(res, 422, editScreen(n, { refused: done.refused }));
+      return sendForm(res, 200, editScreen(n, { said: `Saved ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}.` }));
     }
 
     // publishing a drop: the run's token, from the desk's own page, as an article's
