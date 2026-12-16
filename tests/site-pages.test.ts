@@ -405,4 +405,9 @@ test('/agora: "Who can do what" names the owner and exactly the roles an owner c
   const cards = [...sec.matchAll(/<div class="fact"><h3>([^<]+)<\/h3>/g)].map((m) => m[1]);
   assert.deepEqual(cards, ['Owner', ...INVITABLE_ROLES.map(label)]);
   assert.match(html, /href="#roles"/, 'How it works points to it');
+  // V 2026-12-16 "Limit export to owner and co-authors" (studio/src/agora/state.ts isAgoraExportAllowed): the cards say so
+  const card = (name: string) => new RegExp(`<h3>${name}</h3><p>([^<]*)</p>`).exec(sec)?.[1] ?? '';
+  for (const r of ['Owner', 'Co-author']) assert.match(card(r), /\bexport/, `${r} exports`);
+  for (const r of ['Reviewer', 'Viewer']) assert.match(card(r), /export/, `${r}: says they don't export`);
+  assert.doesNotMatch(html, /still read and export the book/, 'a lapsed reviewer or viewer never exports');
 });
