@@ -4071,8 +4071,14 @@ Must fix before Suggest is switched on (final whole-branch review, 2026-12-11):
   main f8f802c0: `BEUK_PROP_SEED=1813578142`, case 168 types "xx" at 13 and
   "dfh" at 22, then Delete at the end of "xx"; Accept places all but one
   suggestion (`res.detached` 1), so the result is not what Write mode gives.
-  Pinned red as `it.fails` in `studio/test/revision-suggest-property.test.ts`
-  (it turns red when fixed). Cause not yet investigated.
+  **Fixed 2026-12-16.** Cause: the Delete at the heading's end is a join, one
+  `ReplaceStep(13, 15)` with `structure` set, and `editsOf` (`suggest.ts`)
+  took only unstructured steps, so it recorded the transaction's net change:
+  the whole next paragraph (13-44) re-made as heading content from its stored
+  words, without the pending "dfh". "dfh" lay inside that range and
+  `applyEdits` skipped it as an overlap. A join is now recorded as its own
+  step, the block boundary alone. The case is a plain pinned case in
+  `studio/test/revision-suggest-property.test.ts` (red without the fix).
 - **The property test's two-tab check is words-only** in about 12% of its
   placed checks: those do not check that a suggestion is on its own words.
 

@@ -264,7 +264,11 @@ const wholeBlocks = (s: Slice): boolean => s.openStart === 0 && s.openEnd === 0 
 export function editsOf(a: PMNode, tr: Transaction): Edit[] | null {
   const b = tr.doc;
   const steps = tr.steps;
-  if (steps.length && steps.every((s) => s instanceof ReplaceStep && !(s as unknown as { structure?: boolean }).structure)) {
+  // A join's step (ReplaceStep with `structure`, e.g. Delete at a heading's end) is taken as itself: the block
+  // boundary alone. The net change of a join re-makes the whole joined block from its stored words, so a suggestion
+  // pending inside that block fell inside the join's range and Accept skipped it as an overlap (property seed
+  // 1813578142, case 168; 2026-12-16).
+  if (steps.length && steps.every((s) => s instanceof ReplaceStep)) {
     const edits: Edit[] = [];
     let ok = true;
     steps.forEach((s, i) => {

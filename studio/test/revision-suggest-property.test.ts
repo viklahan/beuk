@@ -287,10 +287,17 @@ async function equivalenceCase(runSeed: number, i: number): Promise<'compared' |
    the paragraph joined: nothing recorded" (red at 81466a02 and after, so older than the anchors). Root cause: the Delete
    is at the chapter's very end (57 and 51 are the last paragraph's end), where Delete changes nothing in Write mode
    too; the join after it is what changed the text, so the case was compared, and asked for a record of a no-op. The
-   record path was right: the case now asks for no record when the edit alone changes nothing. */
+   record path was right: the case now asks for no record when the edit alone changes nothing.
+   The third (2026-12-15, CI on PR #284; fixed 2026-12-16): "xx" typed at the heading's end (13), "dfh" typed inside the
+   next paragraph (22), then Delete at the end of "xx", which joins the two. The join is one ReplaceStep(13, 15) with
+   `structure` set, and editsOf took only unstructured steps, so it recorded the transaction's net change instead: the
+   whole next paragraph (13-44) re-made as heading content, its words as stored, without the pending "dfh". "dfh" then
+   lay inside the join's range and Accept's applyEdits skipped it as an overlap (detached 1). The join is now recorded
+   as its own step, the block boundary alone, so the two do not overlap. */
 const PINNED: [runSeed: number, i: number][] = [
   [1421621252, 59],
   [1213744573, 43],
+  [1813578142, 168],
 ];
 describe('Accept gives what Write mode gives: pinned cases', () => {
   for (const [seed, i] of PINNED)
@@ -319,22 +326,6 @@ describe(`Accept gives what Write mode gives: generated cases (seed ${RUN_SEED})
   });
 });
 
-/* Pinned red (2026-12-15): a counterexample the generated cases found on CI (PR #284's run, an import change that
-   touches no editor code), replayed on main f8f802c0 with BEUK_PROP_SEED=1813578142: case 168 types "xx" at 13 and
-   "dfh" at 22, then Delete at the end of "xx", and Accept places all but one suggestion (res.detached 1). It fails
-   closed (a suggestion not applied, no words changed elsewhere), but Accept does not give what Write mode gives. On
-   docs/ENGINEERING.md's list of what must be fixed before Suggest is switched on. The pin passes only on that hole:
-   any other error is logged and swallowed, so it.fails reports it red. When it is fixed, this turns red: make it a
-   plain it(). */
-it.fails('seed 1813578142, case 168: type "xx", type "dfh", Delete at the end of "xx": Accept leaves one suggestion detached', async () => {
-  try {
-    await equivalenceCase(1813578142, 168);
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    if (/case 168 \(seed 1082187206\).*: none detached/s.test(msg)) throw e;
-    console.error(`not the pinned hole, so not counted as its failure: ${msg}`);
-  }
-}, 120_000);
 
 /* Re-check 8: a sentence dragged inside its paragraph (ProseMirror's own drop, Write mode) after a suggestion was made
    on one of the paragraph's words. The Yjs binding writes the paragraph as its own start/end difference, so the
