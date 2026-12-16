@@ -188,7 +188,7 @@ test('drops pages: the list pins an open giveaway; each drop has its eight parts
   }
 });
 
-test('drops in the app: the live list and drop answer, the School home shows the newest drop, the sitemap lists them', async () => {
+test('drops in the app: the live list and drop answer, the School home shows no drop (V, 2026-12-16), the sitemap lists them', async () => {
   const s = await startTestServer(await createTestDb());
   try {
     const live = released(loadDropsContent());
@@ -198,8 +198,8 @@ test('drops in the app: the live list and drop answer, the School home shows the
     assert.equal(one.status, 200);
     assert.match(await one.text(), new RegExp(`<h1>${live[0].title}</h1>`));
     const home = await (await fetch(`${s.base}/school`)).text();
-    assert.match(home, /<aside class="drop-box"/);
-    assert.match(home, new RegExp(`New drop · No\\. ${live[0].number}`));
+    assert.doesNotMatch(home, /drop-box|New drop|See every drop/, 'drops stay at /bodega, off the School home');
+    assert.doesNotMatch(home, new RegExp(`href="/bodega/${live[0].number}"`));
     assert.match(home, /<a href="\/bodega">The Bodega<\/a>/);
     const sitemap = await (await fetch(`${s.base}/sitemap.xml`)).text();
     assert.match(sitemap, /\/bodega</);
@@ -214,7 +214,6 @@ test('drops: the stylesheet exists, every School tab names The Bodega, and Caddy
   assert.ok(caddy.includes('\t@bodega path /bodega /bodega/*\n\thandle @bodega {\n\t\treverse_proxy app:3000\n\t}'));
   assert.ok(caddy.indexOf('handle @bodega {') < caddy.indexOf('# === STATIC CLIENT ==='), 'before the static mount');
   assert.match(readFileSync(path.join(root, 'client', 'site', 'drops.css'), 'utf8'), /\.dr-btn/);
-  assert.match(readFileSync(path.join(root, 'client', 'site', 'school.css'), 'utf8'), /\.drop-box/);
   assert.match(readFileSync(path.join(root, 'src', 'school', 'render.ts'), 'utf8'), /href="\/bodega"/);
 });
 
