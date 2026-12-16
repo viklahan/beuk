@@ -52,6 +52,7 @@ import {
   AGORA_REPLY_MAX_BODY_CHARS,
   peerColorIndex,
   type AgoraMember,
+  type AgoraRole,
 } from './types';
 
 export interface FeedbackEntry {
@@ -90,6 +91,36 @@ export function collectBookFeedback(
 
 /** M-7 (V's ruling, 2026-12-14): an author whose Beuk account is gone keeps their name, with "deactivated" next to it.
  *  Marked at display only; the stored authorName is never rewritten. */
+type T = (key: string, params?: Record<string, unknown>) => string;
+
+/** Agora Part 3: who may assign a comment: the owner and co-authors any; an editor or reviewer only one they wrote;
+ *  a viewer none (the server's rule, src/agora/comments.ts). */
+export function canAssignComment(role: AgoraRole, isAuthor: boolean): boolean {
+  if (role === 'owner' || role === 'co_author') return true;
+  return (role === 'editor' || role === 'reviewer') && isAuthor;
+}
+
+/** Agora Part 3: who can be given a comment: every member who can comment (never a viewer), by name. */
+export function assignableMembers(members: readonly AgoraMember[]): AgoraMember[] {
+  const label = (m: AgoraMember) => m.name || m.email;
+  return members.filter((m) => m.role !== 'viewer').sort((a, b) => label(a).localeCompare(label(b)));
+}
+
+export type FeedbackFilter = 'open' | 'resolved' | 'mine';
+
+/** The panel's filters: Open, Resolved, and Agora Part 3's "Assigned to me" (my open comments only). */
+export function filterFeedback(entries: readonly FeedbackEntry[], filter: FeedbackFilter, me: string | null): FeedbackEntry[] {
+  if (filter === 'mine') return me ? entries.filter((e) => !e.comment.resolved && e.comment.assignedTo === me) : [];
+  return entries.filter((e) => (filter === 'open' ? !e.comment.resolved : e.comment.resolved));
+}
+
+/** The card's line for an assigned comment ("Assigned to you" / "Assigned to {name}"), or null when nobody's. */
+export function assignedLabel(c: { assignedTo?: string; assignedName?: string }, me: string | null, t: T): string | null {
+  if (!c.assignedTo) return null;
+  if (me && c.assignedTo === me) return t('agora.assignedToYou');
+  return t('agora.assignedTo', { name: c.assignedName || '' });
+}
+
 export function authorLabel(
   name: string,
   authorId: string | undefined,
@@ -347,7 +378,7 @@ export function FeedbackPanel({ currentUserId }: FeedbackPanelProps) {
   const open = ag.feedbackOpen && Boolean(book);
   const tab = ag.feedbackTab;
 
-  const [filter, setFilter] = useState<'open' | 'resolved'>('open');
+  const [filter, setFilter] = useState<FeedbackFilter>('open');
   const [draftBody, setDraftBody] = useState('');
   const [draftMentions, setDraftMentions] = useState<string[]>([]);
   const [replyForId, setReplyForId] = useState<string | null>(null);
@@ -371,8 +402,14 @@ export function FeedbackPanel({ currentUserId }: FeedbackPanelProps) {
       tab === 'chapter' && currentSectionKey
         ? allEntries.filter((e) => e.sectionKey === currentSectionKey)
         : allEntries;
-    return byScope.filter((e) => (filter === 'open' ? !e.comment.resolved : e.comment.resolved));
-  }, [allEntries, tab, currentSectionKey, filter]);
+    return filterFeedback(byScope, filter, currentUserId);
+  }, [allEntries, tab, currentSectionKey, filter, currentUserId]);
+  // Part 3: how many open comments in this tab are mine to act on
+  const mineCount = useMemo(() => {
+    const byScope =
+      tab === 'chapter' && currentSectionKey ? allEntries.filter((e) => e.sectionKey === currentSectionKey) : allEntries;
+    return filterFeedback(byScope, 'mine', currentUserId).length;
+  }, [allEntries, tab, currentSectionKey, currentUserId]);
 
   const openChapterCount = useMemo(
     () =>
@@ -456,6 +493,21 @@ export function FeedbackPanel({ currentUserId }: FeedbackPanelProps) {
     try {
       await updateAgoraComment(book.agoraBookId, entry.comment.id, {
         resolved: !entry.comment.resolved,
+        sectionKey: entry.sectionKey,
+      });
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err), 'TriangleAlert');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleAssign = async (entry: FeedbackEntry, to: string) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await updateAgoraComment(book.agoraBookId, entry.comment.id, {
+        assignedTo: to || null,
         sectionKey: entry.sectionKey,
       });
     } catch (err) {
@@ -569,6 +621,15 @@ export function FeedbackPanel({ currentUserId }: FeedbackPanelProps) {
           >
             {t('agora.feedbackResolved')}
           </button>
+          <span className="agora-fb-sep" aria-hidden="true">·</span>
+          <button
+            type="button"
+            id="btnAgoraFeedbackMine"
+            className={'agora-fb-filter' + (filter === 'mine' ? ' is-active' : '')}
+            onClick={() => setFilter('mine')}
+          >
+            {t('agora.feedbackMine')} <span className="agora-fb-num">{mineCount}</span>
+          </button>
         </div>
       </div>
 
@@ -619,6 +680,13 @@ export function FeedbackPanel({ currentUserId }: FeedbackPanelProps) {
             // I-2: the words are the author's; the owner may delete any comment, not rewrite it (server: comments.ts)
             const canEdit = allowComment && isAuthor;
             const canDelete = allowComment && (isOwner || isAuthor);
+            const canAssign = allowComment && !c.resolved && canAssignComment(book.role, isAuthor);
+            const assigned = assignedLabel(c, currentUserId, t as T);
+            const people = assignableMembers(book.members);
+            // an assignee the member list no longer names still shows as chosen (the server clears it when they go)
+            if (c.assignedTo && !people.some((m) => m.userId === c.assignedTo)) {
+              people.push({ userId: c.assignedTo, name: c.assignedName || '', email: '', role: 'reviewer', addedAt: '' });
+            }
             const rel = formatRelativeTime(c.createdAt);
 
             return (
@@ -642,6 +710,7 @@ export function FeedbackPanel({ currentUserId }: FeedbackPanelProps) {
                     </>
                   )}
                 </div>
+                {assigned && <p className="agora-fb-assigned">{assigned}</p>}
 
                 {c.anchor.quote && (
                   <button
@@ -797,6 +866,23 @@ export function FeedbackPanel({ currentUserId }: FeedbackPanelProps) {
                     >
                       {t('agora.feedbackEdit')}
                     </button>
+                  )}
+                  {canAssign && (
+                    <select
+                      className="agora-fb-assign"
+                      aria-label={t('agora.assignLabel')}
+                      title={t('agora.assignLabel')}
+                      value={c.assignedTo ?? ''}
+                      disabled={busy}
+                      onChange={(e) => void handleAssign(entry, e.target.value)}
+                    >
+                      <option value="">{c.assignedTo ? t('agora.assignNobody') : t('agora.assignLabel') + '…'}</option>
+                      {people.map((m) => (
+                        <option key={m.userId} value={m.userId}>
+                          {m.userId === currentUserId ? t('agora.assignedToYou') : m.name || m.email}
+                        </option>
+                      ))}
+                    </select>
                   )}
                   {canDelete && (
                     <button

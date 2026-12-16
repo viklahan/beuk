@@ -232,7 +232,12 @@
       "agora.email.assignedBody": "{assigner} gave you a comment to look at in {chapter} of {book}:",
       "agora.email.assignedOpen": "Open the book",
       "agora.error.assigneeNotMember": "A comment can be given only to someone in the circle who can comment.",
-      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment."
+      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment.",
+      "agora.assignedTo": "Assigned to {name}",
+      "agora.assignedToYou": "Assigned to you",
+      "agora.assignLabel": "Assign to",
+      "agora.assignNobody": "Nobody",
+      "agora.feedbackMine": "Assigned to me"
     },
     "es": {
       "agora.startCircle": "Iniciar un círculo…",
@@ -465,7 +470,12 @@
       "agora.email.assignedBody": "{assigner} gave you a comment to look at in {chapter} of {book}:",
       "agora.email.assignedOpen": "Open the book",
       "agora.error.assigneeNotMember": "A comment can be given only to someone in the circle who can comment.",
-      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment."
+      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment.",
+      "agora.assignedTo": "Assigned to {name}",
+      "agora.assignedToYou": "Assigned to you",
+      "agora.assignLabel": "Assign to",
+      "agora.assignNobody": "Nobody",
+      "agora.feedbackMine": "Assigned to me"
     },
     "fr": {
       "agora.startCircle": "Créer un cercle…",
@@ -698,7 +708,12 @@
       "agora.email.assignedBody": "{assigner} gave you a comment to look at in {chapter} of {book}:",
       "agora.email.assignedOpen": "Open the book",
       "agora.error.assigneeNotMember": "A comment can be given only to someone in the circle who can comment.",
-      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment."
+      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment.",
+      "agora.assignedTo": "Assigned to {name}",
+      "agora.assignedToYou": "Assigned to you",
+      "agora.assignLabel": "Assign to",
+      "agora.assignNobody": "Nobody",
+      "agora.feedbackMine": "Assigned to me"
     },
     "de": {
       "agora.startCircle": "Kreis starten…",
@@ -931,7 +946,12 @@
       "agora.email.assignedBody": "{assigner} gave you a comment to look at in {chapter} of {book}:",
       "agora.email.assignedOpen": "Open the book",
       "agora.error.assigneeNotMember": "A comment can be given only to someone in the circle who can comment.",
-      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment."
+      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment.",
+      "agora.assignedTo": "Assigned to {name}",
+      "agora.assignedToYou": "Assigned to you",
+      "agora.assignLabel": "Assign to",
+      "agora.assignNobody": "Nobody",
+      "agora.feedbackMine": "Assigned to me"
     },
     "it": {
       "agora.startCircle": "Avvia un cerchio…",
@@ -1164,7 +1184,12 @@
       "agora.email.assignedBody": "{assigner} gave you a comment to look at in {chapter} of {book}:",
       "agora.email.assignedOpen": "Open the book",
       "agora.error.assigneeNotMember": "A comment can be given only to someone in the circle who can comment.",
-      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment."
+      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment.",
+      "agora.assignedTo": "Assigned to {name}",
+      "agora.assignedToYou": "Assigned to you",
+      "agora.assignLabel": "Assign to",
+      "agora.assignNobody": "Nobody",
+      "agora.feedbackMine": "Assigned to me"
     },
     "pt": {
       "agora.startCircle": "Iniciar um círculo…",
@@ -1397,7 +1422,12 @@
       "agora.email.assignedBody": "{assigner} gave you a comment to look at in {chapter} of {book}:",
       "agora.email.assignedOpen": "Open the book",
       "agora.error.assigneeNotMember": "A comment can be given only to someone in the circle who can comment.",
-      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment."
+      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment.",
+      "agora.assignedTo": "Assigned to {name}",
+      "agora.assignedToYou": "Assigned to you",
+      "agora.assignLabel": "Assign to",
+      "agora.assignNobody": "Nobody",
+      "agora.feedbackMine": "Assigned to me"
     },
     "nl": {
       "agora.startCircle": "Start een kring…",
@@ -1630,7 +1660,12 @@
       "agora.email.assignedBody": "{assigner} gave you a comment to look at in {chapter} of {book}:",
       "agora.email.assignedOpen": "Open the book",
       "agora.error.assigneeNotMember": "A comment can be given only to someone in the circle who can comment.",
-      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment."
+      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment.",
+      "agora.assignedTo": "Assigned to {name}",
+      "agora.assignedToYou": "Assigned to you",
+      "agora.assignLabel": "Assign to",
+      "agora.assignNobody": "Nobody",
+      "agora.feedbackMine": "Assigned to me"
     },
     "pl": {
       "agora.startCircle": "Rozpocznij krąg…",
@@ -1863,7 +1898,12 @@
       "agora.email.assignedBody": "{assigner} gave you a comment to look at in {chapter} of {book}:",
       "agora.email.assignedOpen": "Open the book",
       "agora.error.assigneeNotMember": "A comment can be given only to someone in the circle who can comment.",
-      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment."
+      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment.",
+      "agora.assignedTo": "Assigned to {name}",
+      "agora.assignedToYou": "Assigned to you",
+      "agora.assignLabel": "Assign to",
+      "agora.assignNobody": "Nobody",
+      "agora.feedbackMine": "Assigned to me"
     },
     "ru": {
       "agora.startCircle": "Создать круг…",
@@ -2096,7 +2136,12 @@
       "agora.email.assignedBody": "{assigner} gave you a comment to look at in {chapter} of {book}:",
       "agora.email.assignedOpen": "Open the book",
       "agora.error.assigneeNotMember": "A comment can be given only to someone in the circle who can comment.",
-      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment."
+      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment.",
+      "agora.assignedTo": "Assigned to {name}",
+      "agora.assignedToYou": "Assigned to you",
+      "agora.assignLabel": "Assign to",
+      "agora.assignNobody": "Nobody",
+      "agora.feedbackMine": "Assigned to me"
     },
     "tr": {
       "agora.startCircle": "Bir çember başlat…",
@@ -2329,7 +2374,12 @@
       "agora.email.assignedBody": "{assigner} gave you a comment to look at in {chapter} of {book}:",
       "agora.email.assignedOpen": "Open the book",
       "agora.error.assigneeNotMember": "A comment can be given only to someone in the circle who can comment.",
-      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment."
+      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment.",
+      "agora.assignedTo": "Assigned to {name}",
+      "agora.assignedToYou": "Assigned to you",
+      "agora.assignLabel": "Assign to",
+      "agora.assignNobody": "Nobody",
+      "agora.feedbackMine": "Assigned to me"
     },
     "ar": {
       "agora.startCircle": "ابدأ حلقة…",
@@ -2562,7 +2612,12 @@
       "agora.email.assignedBody": "{assigner} gave you a comment to look at in {chapter} of {book}:",
       "agora.email.assignedOpen": "Open the book",
       "agora.error.assigneeNotMember": "A comment can be given only to someone in the circle who can comment.",
-      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment."
+      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment.",
+      "agora.assignedTo": "Assigned to {name}",
+      "agora.assignedToYou": "Assigned to you",
+      "agora.assignLabel": "Assign to",
+      "agora.assignNobody": "Nobody",
+      "agora.feedbackMine": "Assigned to me"
     },
     "hi": {
       "agora.startCircle": "मंडली शुरू करें…",
@@ -2795,7 +2850,12 @@
       "agora.email.assignedBody": "{assigner} gave you a comment to look at in {chapter} of {book}:",
       "agora.email.assignedOpen": "Open the book",
       "agora.error.assigneeNotMember": "A comment can be given only to someone in the circle who can comment.",
-      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment."
+      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment.",
+      "agora.assignedTo": "Assigned to {name}",
+      "agora.assignedToYou": "Assigned to you",
+      "agora.assignLabel": "Assign to",
+      "agora.assignNobody": "Nobody",
+      "agora.feedbackMine": "Assigned to me"
     },
     "mr": {
       "agora.startCircle": "मंडळ सुरू करा…",
@@ -3028,7 +3088,12 @@
       "agora.email.assignedBody": "{assigner} gave you a comment to look at in {chapter} of {book}:",
       "agora.email.assignedOpen": "Open the book",
       "agora.error.assigneeNotMember": "A comment can be given only to someone in the circle who can comment.",
-      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment."
+      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment.",
+      "agora.assignedTo": "Assigned to {name}",
+      "agora.assignedToYou": "Assigned to you",
+      "agora.assignLabel": "Assign to",
+      "agora.assignNobody": "Nobody",
+      "agora.feedbackMine": "Assigned to me"
     },
     "ja": {
       "agora.startCircle": "サークルを始める…",
@@ -3261,7 +3326,12 @@
       "agora.email.assignedBody": "{assigner} gave you a comment to look at in {chapter} of {book}:",
       "agora.email.assignedOpen": "Open the book",
       "agora.error.assigneeNotMember": "A comment can be given only to someone in the circle who can comment.",
-      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment."
+      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment.",
+      "agora.assignedTo": "Assigned to {name}",
+      "agora.assignedToYou": "Assigned to you",
+      "agora.assignLabel": "Assign to",
+      "agora.assignNobody": "Nobody",
+      "agora.feedbackMine": "Assigned to me"
     },
     "zh-Hans": {
       "agora.startCircle": "创建共写圈…",
@@ -3494,7 +3564,12 @@
       "agora.email.assignedBody": "{assigner} gave you a comment to look at in {chapter} of {book}:",
       "agora.email.assignedOpen": "Open the book",
       "agora.error.assigneeNotMember": "A comment can be given only to someone in the circle who can comment.",
-      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment."
+      "agora.error.commentAssignOthers": "Only the owner and co-authors can assign another member's comment.",
+      "agora.assignedTo": "Assigned to {name}",
+      "agora.assignedToYou": "Assigned to you",
+      "agora.assignLabel": "Assign to",
+      "agora.assignNobody": "Nobody",
+      "agora.feedbackMine": "Assigned to me"
     }
   }
 }

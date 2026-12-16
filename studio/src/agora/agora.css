@@ -866,6 +866,30 @@
 .agora-fb-link.is-danger:hover {
   color: var(--bad);
 }
+/* Agora Part 3: whose the comment is, and the picker that gives it to someone */
+.agora-fb-assigned {
+  margin: 2px 0 0;
+  color: var(--accent);
+  font-family: var(--ui-font);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.agora-fb-assign {
+  max-width: 160px;
+  padding: 1px 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--ui-font);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.agora-fb-assign:hover,
+.agora-fb-assign:focus-visible {
+  color: var(--ink);
+}
 .agora-fb-inline-form {
   display: flex;
   flex-direction: column;
