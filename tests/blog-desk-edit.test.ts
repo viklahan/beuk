@@ -59,6 +59,10 @@ test('blog desk editor: its page runs only its own scripts, and every module it 
     await importDraft(desk, 'the-most-overused-book-fonts');
     const page = await call(desk, { path: '/edit/the-most-overused-book-fonts' });
     assert.equal(page.status, 200);
+    // the bar: the length (filled by the editor), Focus, and Publish… with an id for its count of rules to fix
+    assert.match(page.body, /<span class="ed-words" id="ed-words"><\/span>/);
+    assert.match(page.body, /<button class="btn small" type="button" id="ed-focus" aria-pressed="false"[^>]*>Focus<\/button>/);
+    assert.match(page.body, /<a class="btn small go" id="ed-publish" href="\/publish\/the-most-overused-book-fonts">Publish…<\/a>/);
     // the import map is the page's one inline script, allowed by its hash and nothing else
     const map = page.body.match(/<script type="importmap">([\s\S]*?)<\/script>/)![1];
     const hash = createHash('sha256').update(map).digest('base64');

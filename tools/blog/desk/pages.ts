@@ -275,7 +275,7 @@ export function editorScreen(o: { slug: string; title: string; token: string; im
 ${brand(true)}<a class="back" href="/">All articles</a>
 <span class="desk-title" id="ed-name">${esc(o.title || o.slug)}</span>
 <span class="ed-status" id="ed-status" role="status">Opening the draft…</span>
-<span class="ed-tools"><button class="btn small" type="button" id="ed-undo" disabled>Undo</button><button class="btn small" type="button" id="ed-redo" disabled>Redo</button><a class="btn small" href="/preview/draft/${esc(o.slug)}" target="_blank" rel="noopener">Preview</a><a class="btn small go" href="/publish/${esc(o.slug)}">Publish…</a></span>
+<span class="ed-tools"><span class="ed-words" id="ed-words"></span><button class="btn small" type="button" id="ed-focus" aria-pressed="false" title="Hide the sections and the side panel">Focus</button><button class="btn small" type="button" id="ed-undo" disabled>Undo</button><button class="btn small" type="button" id="ed-redo" disabled>Redo</button><a class="btn small" href="/preview/draft/${esc(o.slug)}" target="_blank" rel="noopener">Preview</a><a class="btn small go" id="ed-publish" href="/publish/${esc(o.slug)}">Publish…</a></span>
 </header>
 <div class="ed" id="ed" data-slug="${esc(o.slug)}">
 <nav class="ed-sections" id="ed-sections" aria-label="Sections"></nav>
