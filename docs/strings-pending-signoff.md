@@ -33288,3 +33288,82 @@ V, 2026-12-15: "offer the repair there too". The button beside it is the repair'
 - **mr** मराठी *(UNSIGNED)*: `किंवा हे Beuk ला करू द्या: दुरुस्ती नवे पान सुरू करणाऱ्या प्रत्येक ओळीवर एक प्रकरण सुरू करते. यात प्रकरणे कुठे सुरू होतात ते बदलते, पुस्तकात काय लिहिले आहे ते नाही, आणि इतिहास ही आयात जपून ठेवतो.`
 - **ja** 日本語 *(UNSIGNED)*: `Beuk に任せることもできます。「修復」は、新しいページを始める各行で章を始めます。変わるのは章の始まる位置で、本に書かれた内容ではありません。今回の取り込みは履歴に残ります。`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `也可以交给 Beuk：修复会在每个开始新页面的行处开始一个章节。它改变的是章节从哪里开始，而不是书里写的内容；历史记录会保留这次导入。`
+
+## 76. Agora Part 3: assigning a comment, its email, and the check before an export (15 keys, 2026-12-16 — English in every pack, no draft)
+
+Design approved by V 2026-12-16. As Agora's other strings: every pack carries the English text until a translation is drafted and signed.
+
+### `agora.email.assignedSubject`
+
+- **en** (source, unapproved): {assigner} assigned you a comment in {book}
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.email.assignedBody`
+
+- **en** (source, unapproved): {assigner} gave you a comment to look at in {chapter} of {book}:
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.email.assignedOpen`
+
+- **en** (source, unapproved): Open the book
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.error.assigneeNotMember`
+
+- **en** (source, unapproved): A comment can be given only to someone in the circle who can comment.
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.error.commentAssignOthers`
+
+- **en** (source, unapproved): Only the owner and co-authors can assign another member's comment.
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.assignedTo`
+
+- **en** (source, unapproved): Assigned to {name}
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.assignedToYou`
+
+- **en** (source, unapproved): Assigned to you
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.assignLabel`
+
+- **en** (source, unapproved): Assign to
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.assignNobody`
+
+- **en** (source, unapproved): Nobody
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.feedbackMine`
+
+- **en** (source, unapproved): Assigned to me
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.exportCheckTitle`
+
+- **en** (source, unapproved): Comments are still open
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.exportCheckBody`
+
+- **en** (source, unapproved): These comments in the circle are still open. Resolve them before you export the book?
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.exportCheckResolve`
+
+- **en** (source, unapproved): Resolve first
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.exportCheckAnyway`
+
+- **en** (source, unapproved): Export anyway
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.exportCheckOwnerOnly`
+
+- **en** (source, unapproved): Only the book’s owner can export it while comments are still open.
+- **no draft in any of the 14 languages**: every pack carries the English text
