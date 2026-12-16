@@ -78,6 +78,7 @@ export function siteRoutes(config: Config): Router {
       ...getSchoolContent().courses.flatMap((course) => [`/school/${course.slug}`, ...course.lessons.map((l) => `/school/${course.slug}/${l.slug}`)]),
       '/school/weekly',
       ...getWeeklyContent().issues.flatMap((i) => [`/school/weekly/${i.number}`, ...[...i.storyBySlug.values()].filter((s) => s.hasPage).map((s) => `/school/weekly/${i.number}/${s.slug}`)]),
+      ...(getWeeklyContent().monthlies ?? []).filter((m) => m.after !== null).map((m) => `/school/weekly/monthly/${m.month}`),
       '/school/bowmarket',
       ...getBowmarketContent().items.map((i) => `/school/bowmarket/${i.slug}`),
       '/bodega',
