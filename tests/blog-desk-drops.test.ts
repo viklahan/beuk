@@ -345,3 +345,60 @@ test('blog desk drops: the drops list offers Edit and Unpublish, and the unpubli
     rmSync(repo, { recursive: true, force: true });
   }
 });
+
+test('blog desk drops: the form\'s preview redraws from the form as it is typed, unsaved, with its checks', async () => {
+  // V, 2026-12-16: "Can we have 2 views where we change on the left and the preview gets updated on the right?"
+  const { repo, blog, drops } = sampleRepo();
+  const desk = await startDesk({ root: blog, port: 0 });
+  try {
+    const token = tokenOf(await (await fetch(`${desk.base}/drops`)).text());
+    assert.equal((await fetch(`${desk.base}/drops/published/1/edit`, form({ token }))).status, 303);
+    const page = await fetch(`${desk.base}/drops/edit/1`);
+    assert.match(page.headers.get('content-security-policy') ?? '', /script-src 'self';/, 'the form runs the desk\'s own script, and only that');
+    const html = await page.text();
+    assert.match(html, /<aside class="drop-side" aria-label="Checks and preview" data-live="\/drops\/live\/1">/);
+    assert.match(html, /<script type="module" src="\/desk\/js\/droplive\.js"><\/script>/);
+    assert.match(html, /<iframe src="\/drops\/draft\/1"/, 'without the script, the draft as last saved');
+    const js = await fetch(`${desk.base}/desk/js/droplive.js`);
+    assert.equal(js.status, 200);
+    assert.match(await js.text(), /srcdoc/);
+    assert.match((await fetch(`${desk.base}/drops/draft/1`)).headers.get('content-security-policy') ?? '', /script-src 'none'/, 'the drop page itself still runs none');
+
+    const saved = readFileSync(path.join(drops, '_draft-001', 'drop.md'), 'utf8');
+    const f = readFields(saved);
+    const fields = (more: Record<string, string> = {}) => {
+      const b = new URLSearchParams({ token, kind: f.kind, title: f.title, what: f.what, deck: f.deck, date: f.date, closes: f.closes, button: f.button,
+        pictureAlt: f.pictureAlt, small: f.small, twist: f.twist, reward: f.reward, aiMade: f.aiMade, lede: f.lede, sections: f.sections, turn: f.turn, after: f.after });
+      for (const s of f.steps) b.append('step', s);
+      for (const [k, v] of Object.entries(more)) b.set(k, v);
+      return { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: b.toString() };
+    };
+    const live = async (more: Record<string, string> = {}) => {
+      const r = await fetch(`${desk.base}/drops/live/1`, fields(more));
+      assert.equal(r.status, 200);
+      return (await r.json()) as { html: string | null; problems: string[]; picture: string | null };
+    };
+
+    const typed = await live({ title: 'The Lost-Property Office, Revisited' });
+    assert.match(typed.html!, /The Lost-Property Office, Revisited/, 'the page shows what was typed');
+    assert.ok(typed.problems.some((p) => /^add a picture/.test(p)), 'drop 1 has no picture yet');
+    assert.equal(readFileSync(path.join(drops, '_draft-001', 'drop.md'), 'utf8'), saved, 'nothing is saved');
+
+    const pic = await live({ pictureChosen: 'Shelf C.JPG', pictureAlt: 'Shelf C of the lost-property office.' });
+    assert.equal(pic.picture, '/drops/draft/1/files/shelf-c.jpg', 'a picture chosen, not saved, is named for the page to show from this machine');
+    assert.match(pic.html!, /<img src="\/drops\/draft\/1\/files\/shelf-c\.jpg" alt="Shelf C of the lost-property office\." \/>/);
+    assert.deepEqual(pic.problems, [], 'with a picture and its description, the checks pass');
+    assert.ok(!existsSync(path.join(drops, '_draft-001', 'shelf-c.jpg')), 'no file is written');
+
+    const broken = await live({ lede: '' });
+    assert.equal(broken.html, null, 'a form the Bodega cannot read draws no page');
+    assert.ok(broken.problems.some((p) => /opens with at least one paragraph/.test(p)), 'and the checks say why');
+
+    assert.equal((await fetch(`${desk.base}/drops/live/1`, fields({ token: 'nope' }))).status, 403);
+    assert.equal((await fetch(`${desk.base}/drops/live/1`, { ...fields(), headers: { 'content-type': 'application/x-www-form-urlencoded', origin: 'http://evil.example' } })).status, 403);
+    assert.equal((await fetch(`${desk.base}/drops/live/9`, fields())).status, 404);
+  } finally {
+    await desk.close();
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
