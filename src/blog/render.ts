@@ -7,6 +7,7 @@ import { MARK } from '../school/render.js';
 import { escapeHtml as esc } from '../warmth/markdown.js';
 import { clientDir, SITE_FOOT, SITE_HOME_HREF, SITE_ICON_HTML, SITE_NAV } from '../warmth/pages.js';
 import { INLINE_PICTURE, type BlogContent, type BlogPost } from './content.js';
+import { withLeadInEnds } from './leadin.js';
 
 /**
  * /site/blog.css with its bytes' hash as ?v=, as the pictures carry theirs: the page and its stylesheet
@@ -262,12 +263,12 @@ ${article.slice(at).trimEnd()}
 
 export function renderBlogPost(config: Config, blog: BlogContent, p: BlogPost, lang = 'en'): string {
   const at = p.body.indexOf('<section class="sources">');
-  const article = withCloser(withoutNoteMarks(
+  const article = withLeadInEnds(withCloser(withoutNoteMarks(
     (at < 0 ? p.body : p.body.slice(0, at))
       .trim()
       .replace(/<hr \/>/g, BREAK)
       .replace(INLINE_PICTURE, (_m, file: string, w: string, h: string, alt: string, caption?: string) => inlinePicture(p, file, w, h, alt, caption)),
-  ));
+  )));
   const sources = collapsedSources(at < 0 ? '' : p.body.slice(at).trim(), lang);
   const i = blog.posts.indexOf(p);
   const newer = i > 0 ? blog.posts[i - 1] : undefined;

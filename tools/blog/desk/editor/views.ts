@@ -5,6 +5,7 @@ import type { Node as PMNode } from 'prosemirror-model';
 import { Plugin } from 'prosemirror-state';
 import { Decoration, DecorationSet, type NodeView } from 'prosemirror-view';
 import type { El, Node } from '../article.js';
+import { restOf } from './leadin.js';
 import { h, type Ctx } from './ui.js';
 
 /** The tags a picture's caption or a source line holds (the parser's INLINE, the sources' cite and spans). */
@@ -127,9 +128,11 @@ export const placeholders = () => new Plugin({
   props: {
     decorations(state) {
       const marks: Decoration[] = [];
-      state.doc.descendants((n, pos) => {
+      state.doc.descendants((n, pos, parent, index) => {
         const say = EMPTY[n.type.name];
         if (say && n.content.size === 0) marks.push(Decoration.node(pos, pos + n.nodeSize, { class: 'ed-empty', 'data-empty': say(n) }));
+        const rest = restOf(n, pos, parent, index);
+        if (rest) marks.push(rest);
         return !n.isTextblock;
       });
       return DecorationSet.create(state.doc, marks);
