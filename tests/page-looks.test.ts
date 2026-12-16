@@ -205,6 +205,7 @@ before(async () => {
   const issue = [...getWeeklyContent().issueByNumber.values()][0];
   fill.issue = String(issue.number);
   fill.story = [...issue.storyBySlug.values()].find((s) => s.hasPage)!.slug;
+  fill.monthly = getWeeklyContent().monthlies![0].month;
   fill.bow = [...getBowmarketContent().itemBySlug.keys()][0];
   fill.drop = String(released(getDropsContent())[0].number);
   fill.post = getBlogContent().posts[0].slug;

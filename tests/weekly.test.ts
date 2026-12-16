@@ -432,7 +432,8 @@ test('the stand: /school/weekly shows every issue as a tile, the newest first an
     assert.ok(!page.html.includes('class="banner"') && !page.html.includes('issue-bar'), 'it is the stand, not an issue');
 
     const stand = between(page.html, '<ol class="stand"', '</ol>');
-    const tiles = stand.split('<li class="tile').slice(1);
+    // A Beuk Monthly tile (class "mtile") stands among them after its month's last weekly; it is not an issue's tile.
+    const tiles = stand.split('<li class="tile').slice(1).map((t) => t.split('<li class="mtile')[0]);
     assert.equal(tiles.length, w.issues.length, 'a tile for every issue');
     const order = tiles.map((t) => Number(/<a href="\/school\/weekly\/(\d+)">/.exec(t)![1]));
     assert.deepEqual(order, w.issues.map((i) => i.number).reverse(), 'newest first');

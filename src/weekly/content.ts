@@ -53,6 +53,24 @@ import { repoRoot } from '../warmth/pages.js';
  * Story body: paragraphs, `## Subhead`, `> ` pull quotes and `:: ` "Why it
  * matters" boxes, with the same inline Markdown as Help. Raw HTML is always
  * escaped.
+ *
+ * Beuk Monthly (V, 2026-11-24 and 2026-12-15): one sheet a month, bound in
+ * among the weeklies right after the last weekly of its month. It never takes
+ * a number, so no weekly is renumbered for it:
+ *
+ *   content/weekly/<lang>/monthly/<YYYY-MM>/issue.md   its masthead details
+ *   content/weekly/<lang>/monthly/<YYYY-MM>/<part>.md  its five parts
+ *
+ * issue.md front matter: banner, bannerDeck and the weather box
+ * (weatherPlace, weatherReading, optional weatherNote and weatherIcon, as a
+ * news issue's); optional note. Its body is the Sources foot, as an issue's.
+ * The parts, each with title, section (the kicker) and optional deck:
+ * digest.md (the month's weeklies: a `@ <n> ` paragraph is Edition n's entry,
+ * its headline and week taken from the issue), presses.md (from the public
+ * changelog), slipway.md (from the public roadmap), school.md (new in the
+ * School) and takeaways.md (exactly three paragraphs, one per takeaway).
+ * Besides paragraphs, a part may hold `- [tag] text` rows (a dated ledger)
+ * and `:: ` boxes.
  */
 
 export const WEEKLY_LANGS = ['en'] as const;
@@ -124,11 +142,48 @@ export interface Issue {
   dir: string;
 }
 
+export type MonthlyPart = 'digest' | 'presses' | 'slipway' | 'school' | 'takeaways';
+export const MONTHLY_PARTS: MonthlyPart[] = ['digest', 'presses', 'slipway', 'school', 'takeaways'];
+
+export type MonthlyBlock =
+  | StoryBlock
+  | { kind: 'entry'; edition: number; html: string; text: string }
+  | { kind: 'row'; tag: string; html: string; text: string };
+
+export interface MonthlySection {
+  part: MonthlyPart;
+  title: string;
+  section: string;
+  deck: string | null;
+  blocks: MonthlyBlock[];
+  file: string;
+}
+
+export interface Monthly {
+  /** YYYY-MM, the folder's name. */
+  month: string;
+  banner: string;
+  bannerDeck: string;
+  weather: Weather | null;
+  note: string | null;
+  /** In MONTHLY_PARTS order. */
+  sections: MonthlySection[];
+  sourcesHead: string | null;
+  sources: { html: string; text: string }[];
+  /** The number of the last weekly of its month, which it follows; null when the month has none (a problem). */
+  after: number | null;
+  /** Words a reader reads: banner, deck, the parts' headings and text. */
+  words: number;
+  dir: string;
+}
+
 export interface WeeklyContent {
   issues: Issue[];
   issueByNumber: Map<number, Issue>;
   latest: Issue | null;
   stamp: string;
+  /** Beuk Monthly, oldest first. Absent means none. */
+  monthlies?: Monthly[];
 }
 
 export function weeklyDir(lang: (typeof WEEKLY_LANGS)[number] = 'en'): string {
@@ -235,6 +290,22 @@ export function inkSvg(source: string, file: string): string {
   return text.replace(/\s*\n\s*/g, '');
 }
 
+/** The weather box from issue.md's front matter (an issue's or a monthly's), its icon checked; null when it names no place. */
+function weatherOf(meta: Record<string, unknown>, dir: string, file: string, stamp: string[]): Weather | null {
+  const place = opt(meta, 'weatherPlace');
+  if (!place) return null;
+  const iconName = opt(meta, 'weatherIcon');
+  let icon: string | null = null;
+  if (iconName) {
+    if (!/^[a-z0-9][a-z0-9._-]*\.svg$/i.test(iconName)) throw new Error(`${file}: weatherIcon must be a plain .svg file name`);
+    const svgFile = path.join(dir, iconName);
+    if (!existsSync(svgFile)) throw new Error(`${file}: weatherIcon ${iconName} is not in the issue folder`);
+    stamp.push(`${svgFile}:${statSync(svgFile).mtimeMs}`);
+    icon = inkSvg(readFileSync(svgFile, 'utf8'), svgFile);
+  }
+  return { place, reading: need(meta, 'weatherReading', file), note: opt(meta, 'weatherNote'), icon };
+}
+
 /** issue.md's body: the Sources foot (a `## ` heading and `- ` lines). */
 function parseSources(body: string, file: string): { head: string | null; items: { html: string; text: string }[] } {
   let head: string | null = null;
@@ -276,20 +347,7 @@ export function loadWeeklyContent(lang: (typeof WEEKLY_LANGS)[number] = 'en'): W
     if (!lead) throw new Error(`${ifile}: lead "${leadSlug}" is not a story in this issue`);
     lead.place = 'lead';
     lead.hasPage = true;
-    const weatherPlace = opt(meta, 'weatherPlace');
-    let weather: Weather | null = null;
-    if (weatherPlace) {
-      const iconName = opt(meta, 'weatherIcon');
-      let icon: string | null = null;
-      if (iconName) {
-        if (!/^[a-z0-9][a-z0-9._-]*\.svg$/i.test(iconName)) throw new Error(`${ifile}: weatherIcon must be a plain .svg file name`);
-        const svgFile = path.join(idir, iconName);
-        if (!existsSync(svgFile)) throw new Error(`${ifile}: weatherIcon ${iconName} is not in the issue folder`);
-        stamp.push(`${svgFile}:${statSync(svgFile).mtimeMs}`);
-        icon = inkSvg(readFileSync(svgFile, 'utf8'), svgFile);
-      }
-      weather = { place: weatherPlace, reading: need(meta, 'weatherReading', ifile), note: opt(meta, 'weatherNote'), icon };
-    }
+    const weather = weatherOf(meta, idir, ifile, stamp);
     const sources = parseSources(body, ifile);
     const by = (p: WeeklyPlace) => stories.filter((s) => s !== lead && s.place === p).sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
     issues.push({
@@ -321,7 +379,81 @@ export function loadWeeklyContent(lang: (typeof WEEKLY_LANGS)[number] = 'en'): W
     });
   }
   issues.sort((a, b) => a.number - b.number);
-  return { issues, issueByNumber: new Map(issues.map((i) => [i.number, i])), latest: issues[issues.length - 1] ?? null, stamp: stamp.join('|') };
+  const monthlies = loadMonthlies(path.join(dir, 'monthly'), issues, stamp);
+  return { issues, issueByNumber: new Map(issues.map((i) => [i.number, i])), latest: issues[issues.length - 1] ?? null, stamp: stamp.join('|'), monthlies };
+}
+
+/** One part of a monthly: paragraphs, `- [tag] text` rows, `@ <n> ` digest entries, `## ` subheads, `> ` pulls and `:: ` boxes. */
+export function parseMonthlySection(source: string, file: string): MonthlySection {
+  const part = path.basename(file, '.md') as MonthlyPart;
+  if (!MONTHLY_PARTS.includes(part)) throw new Error(`${file}: a monthly's parts are ${MONTHLY_PARTS.join(', ')}`);
+  const { meta, body } = frontMatter(source, file);
+  const blocks: MonthlyBlock[] = [];
+  for (const para of body.split(/\n\s*\n/)) {
+    const lines = para.split('\n').map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) continue;
+    if (lines.every((l) => l.startsWith('- '))) {
+      for (const l of lines) {
+        const m = /^- \[([^\]]+)\]\s+(.+)$/.exec(l);
+        if (!m) throw new Error(`${file}: a row is "- [tag] text"`);
+        blocks.push({ kind: 'row', tag: m[1].trim(), html: inlineHtml(m[2]), text: inlineText(m[2]) });
+      }
+      continue;
+    }
+    const t = lines.join(' ');
+    const entry = /^@ (\d{1,4}) (.+)$/.exec(t);
+    if (entry) blocks.push({ kind: 'entry', edition: Number(entry[1]), html: inlineHtml(entry[2]), text: inlineText(entry[2]) });
+    else if (t.startsWith('## ')) blocks.push({ kind: 'sub', text: t.slice(3).trim() });
+    else if (t.startsWith(':: ')) blocks.push({ kind: 'why', html: inlineHtml(t.slice(3).trim()), text: inlineText(t.slice(3).trim()) });
+    else if (t.startsWith('> ')) blocks.push({ kind: 'pull', html: inlineHtml(t.slice(2).trim()), text: inlineText(t.slice(2).trim()) });
+    else blocks.push({ kind: 'p', html: inlineHtml(t), text: inlineText(t) });
+  }
+  if (!blocks.length) throw new Error(`${file}: a part needs something in it`);
+  return { part, title: need(meta, 'title', file), section: need(meta, 'section', file), deck: opt(meta, 'deck'), blocks, file };
+}
+
+const wordsIn = (text: string) => text.split(/\s+/).filter(Boolean).length;
+
+function loadMonthlies(mdir: string, issues: Issue[], stamp: string[]): Monthly[] {
+  if (!existsSync(mdir)) return [];
+  const out: Monthly[] = [];
+  for (const folder of readdirSync(mdir).sort()) {
+    const dir = path.join(mdir, folder);
+    if (!statSync(dir).isDirectory()) continue;
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(folder)) throw new Error(`${dir}: a monthly's folder is its month, YYYY-MM`);
+    const ifile = path.join(dir, 'issue.md');
+    const { meta, body } = frontMatter(readFileSync(ifile, 'utf8'), ifile);
+    stamp.push(`${ifile}:${statSync(ifile).mtimeMs}`);
+    const sections = MONTHLY_PARTS.map((part) => {
+      const f = path.join(dir, `${part}.md`);
+      if (!existsSync(f)) throw new Error(`${dir}: a monthly needs ${part}.md`);
+      stamp.push(`${f}:${statSync(f).mtimeMs}`);
+      return parseMonthlySection(readFileSync(f, 'utf8'), f);
+    });
+    const extra = readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'issue.md' && !MONTHLY_PARTS.includes(path.basename(f, '.md') as MonthlyPart));
+    if (extra.length) throw new Error(`${dir}: ${extra.join(', ')} is not a part of a monthly`);
+    const sources = parseSources(body, ifile);
+    const banner = need(meta, 'banner', ifile);
+    const bannerDeck = need(meta, 'bannerDeck', ifile);
+    const ofMonth = issues.filter((i) => i.week.startsWith(`${folder}-`));
+    const words =
+      wordsIn(`${banner} ${bannerDeck}`) +
+      sections.reduce((n, sec) => n + wordsIn([sec.section, sec.title, sec.deck ?? '', ...sec.blocks.map((b) => ('tag' in b ? `${b.tag} ${b.text}` : b.text))].join(' ')), 0);
+    out.push({
+      month: folder,
+      banner,
+      bannerDeck,
+      weather: weatherOf(meta, dir, ifile, stamp),
+      note: opt(meta, 'note'),
+      sections,
+      sourcesHead: sources.head,
+      sources: sources.items,
+      after: ofMonth.length ? ofMonth[ofMonth.length - 1].number : null,
+      words,
+      dir,
+    });
+  }
+  return out;
 }
 
 /** Problems an edit can introduce; the tests and the Housekeeping check require none. */
@@ -344,6 +476,20 @@ export function checkWeeklyContent(c: WeeklyContent): string[] {
       if (s.link && !/^(https:\/\/|\/)/.test(s.link)) problems.push(`${s.file}: link must be https:// or a site path`);
     }
   });
+  for (const m of c.monthlies ?? []) {
+    const ofMonth = c.issues.filter((i) => i.week.startsWith(`${m.month}-`));
+    if (m.after === null) problems.push(`monthly ${m.month}: no weekly is dated in its month, so it has nowhere to stand`);
+    if (m.weather && !m.sources.length) problems.push(`monthly ${m.month}: a weather reading needs its source in the monthly's sources`);
+    const digest = m.sections.find((x) => x.part === 'digest')!;
+    const entries = digest.blocks.flatMap((b) => (b.kind === 'entry' ? [b.edition] : []));
+    for (const n of entries) {
+      if (!ofMonth.some((i) => i.number === n)) problems.push(`monthly ${m.month}: the digest names Edition ${n}, which is not a weekly of its month`);
+    }
+    for (const i of ofMonth) if (!entries.includes(i.number)) problems.push(`monthly ${m.month}: the digest leaves out Edition ${i.number}`);
+    if (new Set(entries).size !== entries.length) problems.push(`monthly ${m.month}: the digest names an edition twice`);
+    const takeaways = m.sections.find((x) => x.part === 'takeaways')!;
+    if (takeaways.blocks.length !== 3 || takeaways.blocks.some((b) => b.kind !== 'p')) problems.push(`monthly ${m.month}: exactly three takeaways, one paragraph each`);
+  }
   return problems;
 }
 
