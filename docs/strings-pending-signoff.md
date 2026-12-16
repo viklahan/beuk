@@ -33288,3 +33288,12 @@ V, 2026-12-15: "offer the repair there too". The button beside it is the repair'
 - **mr** मराठी *(UNSIGNED)*: `किंवा हे Beuk ला करू द्या: दुरुस्ती नवे पान सुरू करणाऱ्या प्रत्येक ओळीवर एक प्रकरण सुरू करते. यात प्रकरणे कुठे सुरू होतात ते बदलते, पुस्तकात काय लिहिले आहे ते नाही, आणि इतिहास ही आयात जपून ठेवतो.`
 - **ja** 日本語 *(UNSIGNED)*: `Beuk に任せることもできます。「修復」は、新しいページを始める各行で章を始めます。変わるのは章の始まる位置で、本に書かれた内容ではありません。今回の取り込みは履歴に残ります。`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `也可以交给 Beuk：修复会在每个开始新页面的行处开始一个章节。它改变的是章节从哪里开始，而不是书里写的内容；历史记录会保留这次导入。`
+
+## 75. Agora: export is the owner's and co-authors' (1 key, 2026-12-16 — English in every pack, no draft)
+
+V 2026-12-16: "Limit export to owner and co-authors." The Export button's reason and the refusal of "Export a backup" for a circle's reviewers and viewers. As Agora's other strings: every pack carries the English text until a translation is drafted and signed.
+
+### `agora.exportOwnersOnly`
+
+- **en** (source, unapproved): Only the book’s owner and co-authors can export it.
+- **no draft in any of the 14 languages**: every pack carries the English text

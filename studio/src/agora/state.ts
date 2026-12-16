@@ -349,6 +349,14 @@ export function isActiveAgoraDeskBook(): boolean {
   return state.activeBook !== null;
 }
 
+/** V 2026-12-16: "Limit export to owner and co-authors." In a circle only the owner and co-authors take the book away
+ *  (every Export format, share links, ARC, a backup file); a reviewer, a viewer or an editor reads it in the studio.
+ *  No circle book open: export as ever. (The text is readable all the same: this is the studio's door, not a lock.) */
+export function isAgoraExportAllowed(book = state.activeBook): boolean {
+  if (!book) return true;
+  return book.role === 'owner' || book.role === 'co_author';
+}
+
 /**
  * True when the open Agora book MUST be strictly read-only in TipTap:
  * - viewer or reviewer role (reviewers comment via REST, never edit prose), OR
