@@ -27,11 +27,13 @@ closes: 2026-12-24
 button: Download
 file: a.pdf
 ---
-## The drop
-
 A paragraph.
 
-## Take part
+## The craft
+
+Another paragraph.
+
+## Your turn
 
 1. One.
 2. Two.
@@ -48,11 +50,16 @@ test('drops content: the fixture drops parse clean, newest first; a future drop 
   const g = findDrop(c, 2, DAY)!;
   assert.equal(g.kind, 'giveaway');
   assert.equal(g.steps.length, 3);
-  assert.deepEqual(g.thing.map((b) => b.kind), ['p', 'quote']);
+  assert.deepEqual(g.lede.map((b) => b.kind), ['p']);
+  assert.deepEqual(g.before.map((x) => x.heading), ['Six boxes']);
+  assert.deepEqual(g.before[0].blocks.map((b) => b.kind), ['p', 'pull']);
+  assert.deepEqual(g.turn.map((b) => b.kind), ['p']);
+  assert.deepEqual(g.after.map((x) => x.heading), ['Craft note']);
   assert.ok(isOpen(g, new Date('2026-12-24T23:00:00Z')), 'open through its last day');
   assert.ok(!isOpen(g, new Date('2026-12-25T00:00:00Z')));
   const p = findDrop(c, 1, DAY)!;
-  assert.equal(p.thing[0].kind, 'list');
+  assert.equal(p.turn[0].kind, 'list');
+  assert.deepEqual(p.after, []);
   assert.equal(dayLabel('2026-12-24'), '24 Dec 2026');
   assert.equal(dayLabel('2026-12-24', false), '24 Dec');
 });
@@ -76,11 +83,27 @@ test('drops content: bad kinds, dates, files, pictures and sections are refused'
   assert.throws(() => parse(OK.replace('file: a.pdf\n', '')), /names its download/);
   assert.throws(() => parse(OK.replace('kind: giveaway', 'kind: prompt')), /only a giveaway has a file/);
   assert.throws(() => parse(OK.replace('file: a.pdf', 'file: a.pdf\npicture: p.png')), /go together/);
-  assert.throws(() => parse(OK.replace('## Take part', '## Rules')), /not one of/);
-  assert.throws(() => parse(OK.replace('1. One.\n2. Two.', '1. One.\n2. Two.\n3. Three.\n4. Four.')), /one to three steps/);
+  assert.throws(() => parse(OK.replace('## Your turn', '## Rules')), /needs "## Your turn"/);
+  assert.throws(() => parse(OK.replace('1. One.', 'More.\n\n## Your turn\n\n1. One.')), /comes twice/);
+  assert.throws(() => parse(OK.replace('A paragraph.\n\n', '')), /opens with at least one paragraph/);
+  assert.throws(() => parse(OK.replace('A paragraph.\n\n', '> Only a quote.\n\n')), /opens with at least one paragraph/, 'the scene is told, not quoted');
+  assert.throws(() => parse(OK.replace('## The craft\n\nAnother paragraph.\n\n', '')), /at least one section before/);
+  assert.throws(() => parse(OK.replace('Another paragraph.', 'Another paragraph.\n\n## Empty')), /"## Empty" is empty/);
+  const many = Array.from({ length: 7 }, (_, i) => `## Part ${i}\n\nWords.\n\n`).join('');
+  assert.throws(() => parse(OK.replace('## The craft\n\nAnother paragraph.\n\n', many)), /at most 6 sections/);
+  assert.throws(() => parse(OK.replace('## Your turn\n\n1. One.\n2. Two.\n', '## Your turn\n\nNo steps.\n')), /ends with its steps/);
+  assert.throws(() => parse(OK.replace('2. Two.', '2. Two.\n\nAfter the steps.')), /nothing after them/);
+  assert.throws(() => parse(OK.replace('1. One.\n2. Two.', '1. One.\n2. Two.\n3. Three.\n4. Four.\n5. Five.\n6. Six.')), /one to five steps/);
   assert.throws(() => parse(OK.replace('2. Two.', '3. Two.')), /numbered list/);
-  assert.throws(() => parse(OK.replace('## The drop\n\nA paragraph.\n\n', '')), /starts with "## The drop"|needs "## The drop"/);
-  const raw = parse(OK.replace('A paragraph.', '<script>alert(1)</script>')).thing[0];
+  assert.throws(() => parse(OK.replace('Another paragraph.', '1. A list in the wrong place.')), /numbered list belongs at the end/);
+  assert.throws(() => parse(OK.replace('Another paragraph.', '>> One.\n\n>> Two.')), /more than one pull quote/);
+  assert.throws(() => parse(OK.replace('Another paragraph.', '### Smaller')), /a section heading is "## "/);
+  const after = parse(`${OK}\n## Afterwards\n\nA last word.\n`);
+  assert.deepEqual([after.before.map((x) => x.heading), after.after.map((x) => x.heading)], [['The craft'], ['Afterwards']]);
+  assert.equal(after.steps.length, 2);
+  const pull = parse(OK.replace('Another paragraph.', '>> A line set large.')).before[0].blocks[0];
+  assert.deepEqual([pull.kind, pull.kind !== 'list' && pull.text], ['pull', 'A line set large.']);
+  const raw = parse(OK.replace('A paragraph.', '<script>alert(1)</script>')).lede[0];
   assert.equal(raw.kind === 'p' && raw.html, '&lt;script&gt;alert(1)&lt;/script&gt;', 'raw HTML is escaped');
 });
 
@@ -136,7 +159,7 @@ async function fixtureServer(now: Date) {
   return { base, close: () => new Promise<void>((r) => server.close(() => r())) };
 }
 
-test('drops pages: the list pins an open giveaway; each drop has its eight parts in order; downloads serve only while open', async () => {
+test('drops pages: the list pins an open giveaway; each drop is an article, its parts in order; downloads serve only while open', async () => {
   const s = await fixtureServer(DAY);
   try {
     const list = await fetch(`${s.base}/bodega`);
@@ -150,12 +173,12 @@ test('drops pages: the list pins an open giveaway; each drop has its eight parts
     assert.equal((await fetch(`${s.base}/bodega/`, { redirect: 'manual' })).status, 301);
 
     const g = await (await fetch(`${s.base}/bodega/2`)).text();
-    const parts = ['class="dr-stamp"', '<h1>The Scene Card</h1>', 'class="dr-hook"', 'class="dr-thing"', 'id="dr-t">Take part', 'class="dr-btn"', 'id="dr-c">Craft note', 'class="dr-small"', 'class="dr-around"'];
+    const parts = ['class="dr-stamp"', '<h1>The Scene Card</h1>', 'class="dr-hook"', 'class="dr-pic"', 'class="dr-lede"', 'id="dr-b0">Six boxes', 'id="dr-t">Your turn', 'class="dr-steps"', 'class="dr-btn"', 'id="dr-a0">Craft note', 'class="dr-small"', 'class="dr-from"', 'class="dr-around"'];
     const at = parts.map((p) => g.indexOf(p));
     assert.ok(at.every((i) => i > 0), `every part is there: ${parts.filter((_, i) => at[i] < 0).join(', ')}`);
     assert.deepEqual([...at].sort((a, b) => a - b), at, 'the parts come in order');
     assert.match(g, /href="\/bodega\/2\/files\/scene-card\.txt" download>Download the card</);
-    assert.match(g, /<blockquote>Every scene is a small story\.<\/blockquote>/);
+    assert.match(g, /<aside class="dr-pull"><p>Every scene is a small story\.<\/p><\/aside>/);
     assert.match(g, /<a rel="prev" href="\/bodega\/1">/);
     assert.doesNotMatch(g, /rel="next"/, 'drop 3 is not out yet');
 

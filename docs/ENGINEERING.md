@@ -6537,12 +6537,11 @@ Payment Links.
 
 ### The Bodega: `/bodega`
 
-Small surprises for writers at no set time (V, 2026-12-14, after
-Novelcrafter's Monthly Muse, but random rather than monthly), at
+Small surprises for writers at no set time (V, 2026-12-14), at
 beuk.studio/bodega (V, 2026-12-15). Each one is a drop. The pages wear the
 School's shell with The Bodega as its fourth tab; Caddy sends `/bodega`
 and `/bodega/*` to the app. Slice 1 of four: prompt and giveaway pages,
-written by hand.
+written by hand or in the Blog desk.
 
 - **Content:** `content/drops/en/<NNN>/drop.md`, one folder per drop,
   numbered from 001 without gaps, with its picture and its download beside
@@ -6556,15 +6555,38 @@ written by hand.
   served until its UTC day, so drops can be written ahead. A giveaway with
   `closes` is pinned on top of the list while open; after its last day its
   page says it closed and its download answers 410.
-- **Eight parts, always in this order:** the stamp line (Drop No., date,
-  kind, open until), title and hook, the thing itself, Take part (one to
-  three numbered steps), the one Beuk button, the craft note (optional),
-  a giveaway's small print, and the way around (previous, all, next).
+- **The Bodega explains itself first** (V, 2026-12-16: "the user needs to
+  know that before they can use it"). `/bodega` opens with three short
+  paragraphs (`#what`): what a bodega is, what a drop is (a prompt or a
+  giveaway, at no set time), and that drops are free and judge nobody.
+  Each drop's page ends with a line saying it comes from the Bodega,
+  linking to `/bodega`.
+- **A drop is an article** (V, 2026-12-16: "prepare a scenario, a story,
+  it needs to be an article"), not a card with a link. Its page goes: the
+  stamp line (Drop No., date, kind, open until), the title, the `what`
+  line (one plain sentence saying what the drop is, up to 200
+  characters; the list shows it too), the hook, the twist and reward
+  line, the picture, then the article. The body opens with its lede, the
+  paragraphs before the first heading (the scene). One to six sections
+  under headings the writer chooses come before `## Your turn` and may
+  follow it. Your turn hands the reader the drop: the prompt card or what
+  the giveaway holds, then one to five numbered steps, the one Beuk
+  button and the AI label if any. Each part holds paragraphs, `> ` quotes,
+  `- ` lists and at most one `>> ` pull quote. A giveaway's small print,
+  the line from the Bodega and the way around (previous, all, next) close
+  the page.
 - **The School home** shows the newest drop that is out in a small box
   under its heading (`SchoolCtx.newestDrop`).
-- **Later slices:** a Drops mode in the Blog desk (upload screen); the
-  studio `?drop=` door and the activity toys; claims for limited
-  giveaways, opt-in mail and the studio mark.
+- **The Blog desk** writes drops too (`tools/blog/desk/drops.ts`): a new
+  drop, Edit on a published one (a draft `_draft-NNN` with a `.desk-edit`
+  mark, published as branch `bodega/NNN-edit` with each file added,
+  changed or removed), and Unpublish (branch `bodega/NNN-unpublish`). Only
+  the newest drop can be unpublished, because the numbers have no gaps,
+  and never the only one, because `tests/drops.test.ts` and the
+  Housekeeping case need at least one. Every path ends at an open pull
+  request; merging and deploying are V's.
+- **Later slices:** the studio `?drop=` door and the activity toys;
+  claims for limited giveaways, opt-in mail and the studio mark.
 - `checkDropsContent`, `tests/drops.test.ts` (with its own drops under
   `tests/fixtures/drops/`) and the Housekeeping case
   `drops.content.parses-clean` keep it honest.

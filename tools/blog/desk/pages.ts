@@ -254,7 +254,7 @@ ${o.problem ? `<p class="problem" role="alert">${esc(o.problem)}</p>` : ''}
 </form>
 </section>
 <section class="for-drop">
-<p>The desk makes a drop draft with the next number, in the Bodega's shape: the drop, up to three steps to take part, and a craft note. The next screen sets everything else.</p>
+<p>The desk makes a drop draft with the next number, in the Bodega's shape: a short article that says what the drop is, why it works, up to five steps to take part, an example, how to do it in Beuk, and a craft note. The next screen sets everything else.</p>
 <form class="desk-form" method="post" action="/new">${tokenField(token)}<input type="hidden" name="type" value="drop" />
 <fieldset class="tiles"><legend>Kind</legend>
 <label class="tile"><input type="radio" name="kind" value="prompt"${kind === 'prompt' ? ' checked' : ''} /><span class="tile-name">Prompt</span><span class="tile-say">Something to write from; its button opens the studio</span></label>
