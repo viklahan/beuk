@@ -2,7 +2,6 @@ import { Router, type NextFunction, type Request, type Response } from 'express'
 import { requireAuth } from '../auth.js';
 import type { Config } from '../config.js';
 import type { Db } from '../db.js';
-import { getDropsContent, released } from '../drops/content.js';
 import { getSchoolContent } from '../school/content.js';
 import { listProgress, setLessonDone } from '../school/progress.js';
 import { renderCourse, renderLesson, renderSchoolHome, renderSchoolNotFound, SCHOOL_FEATURES, type SchoolCtx } from '../school/render.js';
@@ -36,8 +35,7 @@ export function schoolRoutes(db: Db, config: Config): { pages: Router; api: Rout
   // Express routing is not strict, so /school/ lands here too: send it to the one address.
   pages.get('/school', (req, res) => {
     if (req.path.endsWith('/')) return res.redirect(301, '/school');
-    const newest = released(getDropsContent())[0];
-    return send(res, renderSchoolHome({ ...ctx(req, res), newestDrop: newest && { number: newest.number, title: newest.title, deck: newest.deck } }));
+    return send(res, renderSchoolHome(ctx(req, res)));
   });
   pages.get('/school/:course', (req, res, next) => {
     if (!/^[a-z0-9-]+$/.test(req.params.course)) return next();
