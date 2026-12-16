@@ -9,7 +9,7 @@ import { live, takeSnapshot, writeHistory } from '../history/history';
 import { writeOrdered } from '../structure/structure';
 import { freshNoteIds, mergeChapterNotes, setChapterNotes, splitChapterNotes } from '../revision/model';
 import { anchorsToDrop, copiedSuggestions, waitForBody, type ChapterBody } from '../revision/carry';
-import { bodyPoint, deleteAnchors, type BodyAt } from '../revision/anchors';
+import { bodyPoint, deleteAnchors, tickIfDeleteOnly, type BodyAt } from '../revision/anchors';
 import { sealBook } from '../revision/seal';
 
 /** The body (Yjs) of the section with this 1.0 id, as it is before an operation writes it: its suggestions' positions
@@ -143,9 +143,12 @@ export function writeFields(spine: Y.Doc, key: string, plain0: Rec, prev0: Rec |
       // transaction as the text they named (revision/carry.ts anchorsToDrop): one update, so no tab ever reads an
       // entry against the new text; those records are placed once, by the unique rule, when the chapter is opened
       const drop = anchorsToDrop(prev ? prev.revisions : readNoteField(map, 'revisions'), plain.revisions);
+      const clockBefore = Y.getState(body.store, body.clientID);
       body.transact(() => {
         prosemirrorToYXmlFragment(toDoc(v0), frag);
         deleteAnchors(body, drop);
+        // a write that only cut text moves no clock: one tick, so the stamp below names this update (anchors.ts)
+        tickIfDeleteOnly(body, clockBefore);
       }, spine._transaction?.origin ?? null);
       // fix round 1: the body and the spine reach another tab in either order; a record flagged for its first placing
       // is searched only in a body holding this write (revision/anchors.ts bodyAt)

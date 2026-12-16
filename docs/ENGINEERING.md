@@ -4047,7 +4047,12 @@ Must fix before Suggest is switched on (final whole-branch review, 2026-12-11):
   at once do not hold for points: a point can end one identical letter off.
 - **A delete-only body write does not advance the clock,** so `bodyAt` "caught
   up" can be true before the deletion arrives (a loss only). Fix: one insertion
-  in that transaction.
+  in that transaction. **Fixed 2026-12-16.** `writeFields` (`chapters/chop.ts`)
+  reads the body's clock before its text write; when the transaction inserted
+  nothing, `tickIfDeleteOnly` (`revision/anchors.ts`) sets one entry in the
+  body's own `suggest-clock` map (never read, never part of the words), so
+  `bodyPoint` names that update. `studio/test/revision-suggest-bodyat-clock.test.ts`
+  (delete-only red without the fix; the insertion case green either way).
 - **`carry`'s `placedIn` searches without `bodyCaughtUp`** (a loss; rarely a
   misplacement where the passage and its context stand twice). Fix: the
   `bodyCaughtUp` gate.
