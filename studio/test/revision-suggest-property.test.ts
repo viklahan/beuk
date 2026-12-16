@@ -319,6 +319,23 @@ describe(`Accept gives what Write mode gives: generated cases (seed ${RUN_SEED})
   });
 });
 
+/* Pinned red (2026-12-15): a counterexample the generated cases found on CI (PR #284's run, an import change that
+   touches no editor code), replayed on main f8f802c0 with BEUK_PROP_SEED=1813578142: case 168 types "xx" at 13 and
+   "dfh" at 22, then Delete at the end of "xx", and Accept places all but one suggestion (res.detached 1). It fails
+   closed (a suggestion not applied, no words changed elsewhere), but Accept does not give what Write mode gives. On
+   docs/ENGINEERING.md's list of what must be fixed before Suggest is switched on. The pin passes only on that hole:
+   any other error is logged and swallowed, so it.fails reports it red. When it is fixed, this turns red: make it a
+   plain it(). */
+it.fails('seed 1813578142, case 168: type "xx", type "dfh", Delete at the end of "xx": Accept leaves one suggestion detached', async () => {
+  try {
+    await equivalenceCase(1813578142, 168);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (/case 168 \(seed 1082187206\).*: none detached/s.test(msg)) throw e;
+    console.error(`not the pinned hole, so not counted as its failure: ${msg}`);
+  }
+}, 120_000);
+
 /* Re-check 8: a sentence dragged inside its paragraph (ProseMirror's own drop, Write mode) after a suggestion was made
    on one of the paragraph's words. The Yjs binding writes the paragraph as its own start/end difference, so the
    suggestion's Yjs items can end up under another sentence's words (sentences that end alike: "she said."). Whatever
