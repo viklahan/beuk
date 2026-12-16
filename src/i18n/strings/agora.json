@@ -227,7 +227,9 @@
       "agora.error.mentionNotId": "Each mention must be a valid member ID.",
       "agora.error.commentNothingToUpdate": "Specify body, category, or resolved.",
       "agora.writeRefusedOne": "The circle did not accept a change, so it is not saved (1 change kept on this device)",
-      "agora.writeRefused": "The circle did not accept a change, so it is not saved ({n} changes kept on this device)"
+      "agora.writeRefused": "The circle did not accept a change, so it is not saved ({n} changes kept on this device)",
+      "agora.exportOwnersOnly": "Only the book’s owner and co-authors can export it.",
+      "agora.lapsedNoExport": "Your Beuk subscription has paused. Reading stays open; renew to take part in this circle again."
     },
     "es": {
       "agora.startCircle": "Iniciar un círculo…",
@@ -455,7 +457,9 @@
       "agora.error.mentionNotId": "Each mention must be a valid member ID.",
       "agora.error.commentNothingToUpdate": "Specify body, category, or resolved.",
       "agora.writeRefusedOne": "El círculo no aceptó un cambio, así que no está guardado (1 cambio conservado en este dispositivo)",
-      "agora.writeRefused": "El círculo no aceptó un cambio, así que no está guardado ({n} cambios conservados en este dispositivo)"
+      "agora.writeRefused": "El círculo no aceptó un cambio, así que no está guardado ({n} cambios conservados en este dispositivo)",
+      "agora.exportOwnersOnly": "Only the book’s owner and co-authors can export it.",
+      "agora.lapsedNoExport": "Your Beuk subscription has paused. Reading stays open; renew to take part in this circle again."
     },
     "fr": {
       "agora.startCircle": "Créer un cercle…",
@@ -683,7 +687,9 @@
       "agora.error.mentionNotId": "Each mention must be a valid member ID.",
       "agora.error.commentNothingToUpdate": "Specify body, category, or resolved.",
       "agora.writeRefusedOne": "Le cercle n’a pas accepté une modification : elle n’est pas enregistrée (1 modification conservée sur cet appareil)",
-      "agora.writeRefused": "Le cercle n’a pas accepté une modification : elle n’est pas enregistrée ({n} modifications conservées sur cet appareil)"
+      "agora.writeRefused": "Le cercle n’a pas accepté une modification : elle n’est pas enregistrée ({n} modifications conservées sur cet appareil)",
+      "agora.exportOwnersOnly": "Only the book’s owner and co-authors can export it.",
+      "agora.lapsedNoExport": "Your Beuk subscription has paused. Reading stays open; renew to take part in this circle again."
     },
     "de": {
       "agora.startCircle": "Kreis starten…",
@@ -911,7 +917,9 @@
       "agora.error.mentionNotId": "Each mention must be a valid member ID.",
       "agora.error.commentNothingToUpdate": "Specify body, category, or resolved.",
       "agora.writeRefusedOne": "Der Kreis hat eine Änderung nicht angenommen, sie ist nicht gespeichert (1 Änderung auf diesem Gerät behalten)",
-      "agora.writeRefused": "Der Kreis hat eine Änderung nicht angenommen, sie ist nicht gespeichert ({n} Änderungen auf diesem Gerät behalten)"
+      "agora.writeRefused": "Der Kreis hat eine Änderung nicht angenommen, sie ist nicht gespeichert ({n} Änderungen auf diesem Gerät behalten)",
+      "agora.exportOwnersOnly": "Only the book’s owner and co-authors can export it.",
+      "agora.lapsedNoExport": "Your Beuk subscription has paused. Reading stays open; renew to take part in this circle again."
     },
     "it": {
       "agora.startCircle": "Avvia un cerchio…",
@@ -1139,7 +1147,9 @@
       "agora.error.mentionNotId": "Each mention must be a valid member ID.",
       "agora.error.commentNothingToUpdate": "Specify body, category, or resolved.",
       "agora.writeRefusedOne": "Il cerchio non ha accettato una modifica, quindi non è salvata (1 modifica conservata su questo dispositivo)",
-      "agora.writeRefused": "Il cerchio non ha accettato una modifica, quindi non è salvata ({n} modifiche conservate su questo dispositivo)"
+      "agora.writeRefused": "Il cerchio non ha accettato una modifica, quindi non è salvata ({n} modifiche conservate su questo dispositivo)",
+      "agora.exportOwnersOnly": "Only the book’s owner and co-authors can export it.",
+      "agora.lapsedNoExport": "Your Beuk subscription has paused. Reading stays open; renew to take part in this circle again."
     },
     "pt": {
       "agora.startCircle": "Iniciar um círculo…",
@@ -1367,7 +1377,9 @@
       "agora.error.mentionNotId": "Each mention must be a valid member ID.",
       "agora.error.commentNothingToUpdate": "Specify body, category, or resolved.",
       "agora.writeRefusedOne": "O círculo não aceitou uma alteração, por isso não está guardada (1 alteração mantida neste dispositivo)",
-      "agora.writeRefused": "O círculo não aceitou uma alteração, por isso não está guardada ({n} alterações mantidas neste dispositivo)"
+      "agora.writeRefused": "O círculo não aceitou uma alteração, por isso não está guardada ({n} alterações mantidas neste dispositivo)",
+      "agora.exportOwnersOnly": "Only the book’s owner and co-authors can export it.",
+      "agora.lapsedNoExport": "Your Beuk subscription has paused. Reading stays open; renew to take part in this circle again."
     },
     "nl": {
       "agora.startCircle": "Start een kring…",
@@ -1595,7 +1607,9 @@
       "agora.error.mentionNotId": "Each mention must be a valid member ID.",
       "agora.error.commentNothingToUpdate": "Specify body, category, or resolved.",
       "agora.writeRefusedOne": "De kring heeft een wijziging niet aangenomen, dus die is niet opgeslagen (1 wijziging bewaard op dit apparaat)",
-      "agora.writeRefused": "De kring heeft een wijziging niet aangenomen, dus die is niet opgeslagen ({n} wijzigingen bewaard op dit apparaat)"
+      "agora.writeRefused": "De kring heeft een wijziging niet aangenomen, dus die is niet opgeslagen ({n} wijzigingen bewaard op dit apparaat)",
+      "agora.exportOwnersOnly": "Only the book’s owner and co-authors can export it.",
+      "agora.lapsedNoExport": "Your Beuk subscription has paused. Reading stays open; renew to take part in this circle again."
     },
     "pl": {
       "agora.startCircle": "Rozpocznij krąg…",
@@ -1823,7 +1837,9 @@
       "agora.error.mentionNotId": "Each mention must be a valid member ID.",
       "agora.error.commentNothingToUpdate": "Specify body, category, or resolved.",
       "agora.writeRefusedOne": "Krąg nie przyjął zmiany, więc nie jest zapisana (1 zmiana zachowana na tym urządzeniu)",
-      "agora.writeRefused": "Krąg nie przyjął zmiany, więc nie jest zapisana (zmian zachowanych na tym urządzeniu: {n})"
+      "agora.writeRefused": "Krąg nie przyjął zmiany, więc nie jest zapisana (zmian zachowanych na tym urządzeniu: {n})",
+      "agora.exportOwnersOnly": "Only the book’s owner and co-authors can export it.",
+      "agora.lapsedNoExport": "Your Beuk subscription has paused. Reading stays open; renew to take part in this circle again."
     },
     "ru": {
       "agora.startCircle": "Создать круг…",
@@ -2051,7 +2067,9 @@
       "agora.error.mentionNotId": "Each mention must be a valid member ID.",
       "agora.error.commentNothingToUpdate": "Specify body, category, or resolved.",
       "agora.writeRefusedOne": "Круг не принял изменение, поэтому оно не сохранено (1 изменение осталось на этом устройстве)",
-      "agora.writeRefused": "Круг не принял изменение, поэтому оно не сохранено (осталось на этом устройстве: {n})"
+      "agora.writeRefused": "Круг не принял изменение, поэтому оно не сохранено (осталось на этом устройстве: {n})",
+      "agora.exportOwnersOnly": "Only the book’s owner and co-authors can export it.",
+      "agora.lapsedNoExport": "Your Beuk subscription has paused. Reading stays open; renew to take part in this circle again."
     },
     "tr": {
       "agora.startCircle": "Bir çember başlat…",
@@ -2279,7 +2297,9 @@
       "agora.error.mentionNotId": "Each mention must be a valid member ID.",
       "agora.error.commentNothingToUpdate": "Specify body, category, or resolved.",
       "agora.writeRefusedOne": "Çember bir değişikliği kabul etmedi, bu yüzden kaydedilmedi (1 değişiklik bu cihazda tutuluyor)",
-      "agora.writeRefused": "Çember bir değişikliği kabul etmedi, bu yüzden kaydedilmedi ({n} değişiklik bu cihazda tutuluyor)"
+      "agora.writeRefused": "Çember bir değişikliği kabul etmedi, bu yüzden kaydedilmedi ({n} değişiklik bu cihazda tutuluyor)",
+      "agora.exportOwnersOnly": "Only the book’s owner and co-authors can export it.",
+      "agora.lapsedNoExport": "Your Beuk subscription has paused. Reading stays open; renew to take part in this circle again."
     },
     "ar": {
       "agora.startCircle": "ابدأ حلقة…",
@@ -2507,7 +2527,9 @@
       "agora.error.mentionNotId": "Each mention must be a valid member ID.",
       "agora.error.commentNothingToUpdate": "Specify body, category, or resolved.",
       "agora.writeRefusedOne": "لم تقبل الحلقة تغييرًا، لذا لم يُحفظ (تغيير واحد محفوظ على هذا الجهاز)",
-      "agora.writeRefused": "لم تقبل الحلقة تغييرًا، لذا لم يُحفظ ({n} تغييرات محفوظة على هذا الجهاز)"
+      "agora.writeRefused": "لم تقبل الحلقة تغييرًا، لذا لم يُحفظ ({n} تغييرات محفوظة على هذا الجهاز)",
+      "agora.exportOwnersOnly": "Only the book’s owner and co-authors can export it.",
+      "agora.lapsedNoExport": "Your Beuk subscription has paused. Reading stays open; renew to take part in this circle again."
     },
     "hi": {
       "agora.startCircle": "मंडली शुरू करें…",
@@ -2735,7 +2757,9 @@
       "agora.error.mentionNotId": "Each mention must be a valid member ID.",
       "agora.error.commentNothingToUpdate": "Specify body, category, or resolved.",
       "agora.writeRefusedOne": "मंडली ने एक बदलाव स्वीकार नहीं किया, इसलिए वह सहेजा नहीं गया (1 बदलाव इस डिवाइस पर रखा है)",
-      "agora.writeRefused": "मंडली ने एक बदलाव स्वीकार नहीं किया, इसलिए वह सहेजा नहीं गया ({n} बदलाव इस डिवाइस पर रखे हैं)"
+      "agora.writeRefused": "मंडली ने एक बदलाव स्वीकार नहीं किया, इसलिए वह सहेजा नहीं गया ({n} बदलाव इस डिवाइस पर रखे हैं)",
+      "agora.exportOwnersOnly": "Only the book’s owner and co-authors can export it.",
+      "agora.lapsedNoExport": "Your Beuk subscription has paused. Reading stays open; renew to take part in this circle again."
     },
     "mr": {
       "agora.startCircle": "मंडळ सुरू करा…",
@@ -2963,7 +2987,9 @@
       "agora.error.mentionNotId": "Each mention must be a valid member ID.",
       "agora.error.commentNothingToUpdate": "Specify body, category, or resolved.",
       "agora.writeRefusedOne": "मंडळाने एक बदल स्वीकारला नाही, म्हणून तो जतन झाला नाही (1 बदल या डिव्हाइसवर ठेवला आहे)",
-      "agora.writeRefused": "मंडळाने एक बदल स्वीकारला नाही, म्हणून तो जतन झाला नाही ({n} बदल या डिव्हाइसवर ठेवले आहेत)"
+      "agora.writeRefused": "मंडळाने एक बदल स्वीकारला नाही, म्हणून तो जतन झाला नाही ({n} बदल या डिव्हाइसवर ठेवले आहेत)",
+      "agora.exportOwnersOnly": "Only the book’s owner and co-authors can export it.",
+      "agora.lapsedNoExport": "Your Beuk subscription has paused. Reading stays open; renew to take part in this circle again."
     },
     "ja": {
       "agora.startCircle": "サークルを始める…",
@@ -3191,7 +3217,9 @@
       "agora.error.mentionNotId": "Each mention must be a valid member ID.",
       "agora.error.commentNothingToUpdate": "Specify body, category, or resolved.",
       "agora.writeRefusedOne": "サークルが変更を受け付けなかったため、保存されていません（この端末に変更 1件を保持）",
-      "agora.writeRefused": "サークルが変更を受け付けなかったため、保存されていません（この端末に変更 {n}件を保持）"
+      "agora.writeRefused": "サークルが変更を受け付けなかったため、保存されていません（この端末に変更 {n}件を保持）",
+      "agora.exportOwnersOnly": "Only the book’s owner and co-authors can export it.",
+      "agora.lapsedNoExport": "Your Beuk subscription has paused. Reading stays open; renew to take part in this circle again."
     },
     "zh-Hans": {
       "agora.startCircle": "创建共写圈…",
@@ -3419,7 +3447,9 @@
       "agora.error.mentionNotId": "Each mention must be a valid member ID.",
       "agora.error.commentNothingToUpdate": "Specify body, category, or resolved.",
       "agora.writeRefusedOne": "共写圈未接受一项更改，因此未保存（1 项更改保留在此设备上）",
-      "agora.writeRefused": "共写圈未接受一项更改，因此未保存（{n} 项更改保留在此设备上）"
+      "agora.writeRefused": "共写圈未接受一项更改，因此未保存（{n} 项更改保留在此设备上）",
+      "agora.exportOwnersOnly": "Only the book’s owner and co-authors can export it.",
+      "agora.lapsedNoExport": "Your Beuk subscription has paused. Reading stays open; renew to take part in this circle again."
     }
   }
 }

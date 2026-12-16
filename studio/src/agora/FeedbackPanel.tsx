@@ -41,6 +41,7 @@ import {
 } from './api';
 import { extractAtMentionQuery, filterMentionMembers } from './presence';
 import {
+  agoraLapsedNoteKey,
   canAgoraComment,
   setAgoraFeedbackOpen,
   setAgoraFeedbackTab,
@@ -603,7 +604,7 @@ export function FeedbackPanel({ currentUserId }: FeedbackPanelProps) {
       ) : (
         <p className="agora-fb-readonly-note">
           {book.readOnlyReason === 'plan_lapsed'
-            ? t('agora.lapsedReadOnly')
+            ? t(agoraLapsedNoteKey(book))
             : t('agora.viewerReadOnly')}
         </p>
       )}

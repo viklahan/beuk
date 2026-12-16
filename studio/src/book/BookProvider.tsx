@@ -21,7 +21,7 @@ import { BY_WRITER, BookNotArrivedError, REGISTRY_KEY_V3, bookMeta, forgetMovedU
 import { DeskBusy } from './DeskBusy';
 import { DeskBusyError, deskBusyBegin, deskBusyBeginWhenIdle, deskBusyPaint, deskBusyStep, deskBusyTitle, type DeskJob } from './deskJob';
 import { bookResumeId, readSavedPlace, resumeEnabled, setPendingResume } from '../editor/deskComfort';
-import { isActiveAgoraDeskBook } from '../agora/state';
+import { isActiveAgoraDeskBook, isAgoraExportAllowed } from '../agora/state';
 
 /* useBook(): the book open in the studio (/studio/), its outline, and what the writer can
    do with it (open a backup, export one). One open book in step 4; the
@@ -714,6 +714,11 @@ export function BookProvider({ children }: { children: ReactNode }) {
     (plainOnly = false) => {
       const b = current.current;
       if (!b) return true;
+      // V 2026-12-16: a backup file is the whole book: in a circle, the owner's and co-authors' only
+      if (!isAgoraExportAllowed()) {
+        toast(t('agora.exportOwnersOnly'), 'Info');
+        return false;
+      }
       if (backupBusyRef.current) return false; // the export under way is the one file; the lock box is left as it is
       // BEUK:lockcopy — the lock box read once and emptied at once (1.0's lockFieldsTake, the scope "backup"); a refusal is
       // said in the box

@@ -32,7 +32,7 @@ import {
   updateAgoraMemberRole,
 } from './api';
 import { wipeAgoraLocalDatabases, wipeRemovedAgoraBookFromDevice } from './conversion';
-import { getAgoraActions, setActiveAgoraBook, useAgoraState } from './state';
+import { agoraLapsedNoteKey, getAgoraActions, setActiveAgoraBook, useAgoraState } from './state';
 import {
   peerColorIndex,
   type AgoraBookDetails,
@@ -286,7 +286,7 @@ export function CircleDrawer({
           />
           <span>
             {book.readOnlyReason === 'plan_lapsed'
-              ? t('agora.lapsedReadOnly')
+              ? t(agoraLapsedNoteKey(book))
               : book.readOnlyReason === 'reviewer'
                 ? t('agora.reviewerReadOnly')
                 : t('agora.viewerReadOnly')}

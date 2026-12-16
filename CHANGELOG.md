@@ -12,6 +12,13 @@ page does not). The page named only co-authors and viewers before. Comments are 
 "Conversations" line under "Coming after that" now names what is still to come: giving a comment to the
 person who should act on it, and a check before exporting a book with comments still open.
 
+## 2026-12-16 — In a circle, the owner and co-authors export the book
+
+A writing circle's reviewers and viewers read the book in the studio but no longer take it away: the Export button
+says "Only the book’s owner and co-authors can export it." (on the button and when pressed) and opens nothing, and
+"Export a backup" downloads nothing and says the same. The owner and co-authors export as before. This is the
+studio's door, not a lock on the words: a reviewer or viewer still reads every word of the book.
+
 ## 2026-12-16 — Agora's live socket moves to /agora/ws; /agora is the public page again
 
 Since Agora Part 1 came in (2026-12-14), Caddy sent `/agora` to the app for the live socket, which shadowed the
