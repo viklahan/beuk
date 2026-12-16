@@ -414,7 +414,7 @@ async function createAgoraTestEnv(opts: {
     hub,
     server,
     base,
-    wsUrl: `ws://127.0.0.1:${addr.port}/agora`,
+    wsUrl: `ws://127.0.0.1:${addr.port}/agora/ws`,
     sentMail,
     resolveAccess,
     fakeReq,
@@ -1638,7 +1638,7 @@ test('T2 (Round 2 Item 1): with AGORA_ENABLED unset, no Agora route or socket an
 
       // WebSocket upgrade to /agora must NOT be accepted when AGORA_ENABLED is unset.
       const wsRejected = await new Promise<boolean>((resolve) => {
-        const ws = new WebSocket(`ws://127.0.0.1:${addr.port}/agora`, {
+        const ws = new WebSocket(`ws://127.0.0.1:${addr.port}/agora/ws`, {
           headers: { origin: 'https://beuk.studio' },
         });
         ws.on('open', () => {
@@ -2917,7 +2917,7 @@ test('T11 (Round 4 Fix 5 + Fix 1/3 leads): UTF-8 close truncation, ASCII upgrade
 
     // 2. HTTP upgrade refusal status line is strictly ASCII even with non-ASCII Accept-Language.
     const badOriginUpgrade = await new Promise<string>((resolve, reject) => {
-      const req = http.request(env.base + '/agora', {
+      const req = http.request(env.base + '/agora/ws', {
         method: 'GET',
         headers: {
           Connection: 'Upgrade',

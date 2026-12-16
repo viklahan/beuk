@@ -83,7 +83,7 @@ async function env() {
     return bookId;
   };
   const socket = async (cookie: string) => {
-    const ws = new WebSocket(`ws://127.0.0.1:${port}/agora`, { headers: { origin: 'https://beuk.studio', cookie } });
+    const ws = new WebSocket(`ws://127.0.0.1:${port}/agora/ws`, { headers: { origin: 'https://beuk.studio', cookie } });
     const queue: Rec[] = [];
     const waiters: Array<{ p: (m: Rec) => boolean; r: (m: Rec) => void }> = [];
     ws.on('message', (raw: Buffer) => {
