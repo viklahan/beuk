@@ -44133,7 +44133,7 @@
         const u8 = rtfRawUtf8(String(src || ""));
         const s = u8.text;
         if (!/^\s*\{\\rtf/.test(s)) throw new Error("this is not an RTF file");
-        const res = { blocks: [], notes: [], aside: { headers: "", comments: "", deleted: "", hidden: "", listMarks: "", noteMarks: "" }, info: { title: "", author: "", subject: "" },
+        const res = { pageParas: [], blocks: [], notes: [], aside: { headers: "", comments: "", deleted: "", hidden: "", listMarks: "", noteMarks: "" }, info: { title: "", author: "", subject: "" },
           counts: { pictures: 0, underline: 0, strike: 0, subsup: 0, smallcaps: 0, mono: 0, links: 0, linksOk: 0, comments: 0, headers: 0, textboxes: 0, ins: 0, del: 0, utf8: u8.n } };
         const C = res.counts;
         const decoders = {};
@@ -44141,7 +44141,8 @@
         const fontMono = {}; /* the fonts the file itself calls fixed-pitch: a typewriter face (counted where a passage is set in one, never kept) */
         const styles = {};
         let ansiCp = 1252, deff = -1, curFont = -1;
-        const freshPara = () => ({ intbl: false, itap: 0, s: 0, outline: -1, list: false, ilvl: 0 });
+        const freshPara = () => ({ intbl: false, itap: 0, s: 0, outline: -1, list: false, ilvl: 0, pbb: false });
+        const stylePbb = {}; /* BEUK:fewchapters — the styles that start a new page (\pagebb in the style sheet) */
         let para = freshPara();
         let st = { dest: "body", own: false, buf: null, b: false, i: false, u: false, k: false, ss: false, nudge: false, sc: false, v: false, del: false, rev: false, f: -1, uc: 1, href: "" }; /* BEUK:supsubs — ss: "sup" or "sub" (\super, \sub: kept as the mark); nudge: \upN or \dnN, a baseline moved with no change of size (counted and dropped as "subsup", as before) */
         const stack = [];
@@ -44306,6 +44307,7 @@
           const text = runsText(runs);
           if (text) {
             const name = String(styles[para.s] || "").trim();
+            res.pageParas.push({ text, style: para.s ? name : "", before: para.pbb || !!stylePbb[para.s] }); /* BEUK:fewchapters — \s0 is the plain paragraph */
             const hm = name.match(/^heading\s*([1-9])$/i);
             const level = hm ? Number(hm[1]) : (para.outline >= 0 && para.outline < 9 ? para.outline + 1 : 0);
             const isList = para.list || !!listMark.trim();
@@ -44372,7 +44374,7 @@
             else res.blocks.push(img);
           } else if (g.dest === "fldinst") lastInst = g.buf.t;
           else if (/^info:/.test(g.dest)) res.info[g.dest.slice(5)] = g.buf.t.replace(/\s+/g, " ").trim();
-          else if (g.dest === "style") { if (!g.buf.charStyle) styles[g.buf.num] = g.buf.t.replace(/;[\s\S]*$/, "").trim(); }
+          else if (g.dest === "style") { if (!g.buf.charStyle) { styles[g.buf.num] = g.buf.t.replace(/;[\s\S]*$/, "").trim(); if (g.buf.pbb) stylePbb[g.buf.num] = true; } }
           else if (g.dest === "hdr") { if (/\S/.test(g.buf.t)) C.headers++; res.aside.headers += g.buf.t + "\n"; }
           else if (g.dest === "cmt") res.aside.comments += g.buf.t + "\n";
           else if (g.dest === "note") {
@@ -44513,11 +44515,12 @@
             case "s": if (d === "style") st.buf.num = p || 0; else if (content()) para.s = p || 0; break;
             case "cs": case "ds": case "ts": case "tsrowd": if (d === "style") st.buf.charStyle = true; break;
             case "outlinelevel": if (content()) para.outline = p == null ? -1 : p; break;
+            case "pagebb": if (d === "style") st.buf.pbb = p !== 0; else if (content()) para.pbb = p !== 0; break; /* BEUK:fewchapters */
             /* A paragraph is in a list when it names its list (\ls) or carries a list mark (\listtext, \pntext).
                A level alone (\ilvl) says nothing: Google Docs writes \ilvl0 on every paragraph of a file. */
             case "ls": if (content()) para.list = true; break;
             case "ilvl": if (content()) para.ilvl = p || 0; break; /* BEUK:nestedlists — the item's depth in its list: counted for the report where the paragraph is in a list */
-            case "par": case "page": case "sect": flush(); endPara(); break;
+            case "par": case "page": case "sect": flush(); endPara(); if (w === "page" && d === "body") res.pageParas.push({ text: "", after: true }); break; /* BEUK:fewchapters — a page break */
             case "cell": case "nestcell": flush(); endCell(w === "nestcell"); break;
             case "row": case "nestrow": endRow(w === "nestrow", false); break;
             case "trowd": case "trhdr": case "cellx": case "clmgf": case "clmrg": case "clvmgf": case "clvmrg": if (d === "body") rowWord(w, p, false); break; /* BEUK:tableimport */
@@ -44683,6 +44686,7 @@
           ["underline", "subsup", "smallcaps", "mono", "links"].forEach((k) => { if (C[k]) d[k] = C[k]; }); /* BEUK:supsubs — a strikethrough is kept (the runs carry it); "subsup" is now only a baseline nudge (\up, \dn) */
           if (C.utf8) d.rtfUtf8 = C.utf8; /* BEUK:rtfutf8 */
           ir.scan = { scanned: true, comments: C.comments, ins: C.ins, del: C.del, headers: C.headers, textboxes: C.textboxes };
+          try { ir.scan.pageStarts = irPageStartsOf(rd.pageParas || []); } catch (e) { ir.scan.pageStarts = null; } /* BEUK:fewchapters */
           const parts = [];
           const heads = [];
           ir.subs = ir.subs || [];
@@ -44888,6 +44892,10 @@
               display: at(st, "style", "display-name"), b: w ? (w === "bold" || Number(w) >= 600) : null, i: fs ? (fs === "italic" || fs === "oblique") : null,
               u: ul ? ul !== "none" : null, s: lt ? lt !== "none" : null, sup: pos ? /^\s*(?:super|[1-9]\d*%)/.test(pos) : null, sub: pos ? /^\s*(?:sub|-[1-9]\d*%)/.test(pos) : null,
               sc: fv ? fv === "small-caps" : null, mono: fn ? monoFont(fn) : null };
+            /* BEUK:fewchapters — a page break before or after the paragraph ("page" only), and whether the style is an automatic one (Writer's "P1"), never a name the writer sees */
+            const pp = Array.prototype.filter.call(st.children, (c) => is(c, "style", "paragraph-properties"))[0];
+            const bb = pp ? at(pp, "fo", "break-before") : "", ba = pp ? at(pp, "fo", "break-after") : "";
+            Object.assign(styles[at(st, "style", "name")], { pb: bb ? bb === "page" : null, pa: ba ? ba === "page" : null, auto: !!st.parentNode && st.parentNode.localName === "automatic-styles" });
           });
           Array.prototype.forEach.call(d.getElementsByTagNameNS(NS.text, "list-style"), (ls) => {
             const first = Array.prototype.filter.call(ls.children, (c) => c.namespaceURI === NS.text && at(c, "text", "level") === "1")[0] || ls.firstElementChild;
@@ -45068,6 +45076,20 @@
         const root = doc.getElementsByTagNameNS(NS.office, "text")[0];
         if (!root) throw new Error("no text in content.xml");
         blocks(root, "");
+        /* BEUK:fewchapters — where the file starts new pages, for the import card (a book that came in as one chapter) */
+        let pageStarts = null;
+        try {
+          const shown = (sn) => { for (let n = sn, hop = 0; n && hop < 12; hop++) { const st = styles[n]; if (!st) return n.replace(/_20_/g, " "); if (!st.auto) return st.display || n.replace(/_20_/g, " "); n = st.parent; } return ""; };
+          const paras = [];
+          const walk = (el) => Array.prototype.forEach.call(el.children, (c) => {
+            if (is(c, "text", "p") || is(c, "text", "h")) {
+              const sn = at(c, "text", "style-name");
+              paras.push({ text: c.textContent, style: shown(sn), before: chain(sn, (st) => (st.pb == null ? null : st.pb)) === true, after: chain(sn, (st) => (st.pa == null ? null : st.pa)) === true });
+            } else if (!(is(c, "text", "note") || is(c, "office", "annotation") || is(c, "text", "table-of-content") || is(c, "text", "tracked-changes"))) walk(c);
+          });
+          walk(root);
+          pageStarts = irPageStartsOf(paras);
+        } catch (e) { pageStarts = null; }
         const metaXml = await part("meta.xml");
         const mdoc = metaXml ? parse(metaXml) : null;
         const metaText = (ns, name) => { const e = mdoc && !mdoc.getElementsByTagName("parsererror").length ? mdoc.getElementsByTagNameNS(NS[ns], name)[0] : null; return e ? e.textContent.replace(/\s+/g, " ").trim() : ""; };
@@ -45075,7 +45097,7 @@
         if (counts.toc) messages.push({ type: "warning", message: "The file's own table of contents was left out: Beuk builds the book's contents itself." });
         if (counts.picturesLost) messages.push({ type: "warning", message: counts.picturesLost + " picture" + (counts.picturesLost === 1 ? " was" : "s were") + " left out: only JPG and PNG pictures can be imported." });
         return { html: html.join("") + docsNotesHtml(notes), messages,
-          scan: { scanned: true, comments: counts.comments, ins: 0, del: counts.del, textboxes: counts.textboxes, headers: 0 },
+          scan: { scanned: true, comments: counts.comments, ins: 0, del: counts.del, textboxes: counts.textboxes, headers: 0, pageStarts },
           identity: { title: metaText("dc", "title"), author: metaText("meta", "initial-creator") || metaText("dc", "creator") } };
       }
       /* A web page: Google Docs' "Web Page (.html, zipped)" download, or
@@ -50995,6 +51017,21 @@
          at least half of them share one; null when they are plain paragraphs or mixed. texts: each such page's first
          line, as the file gives it. The import card reads them to say that a book which came in as one chapter has pages
          the file itself starts (the converter drops page breaks). */
+      /* BEUK:fewchapters — the one counting rule every reader's page starts go through: paras in the file's order, each
+         { text, style, before, after } (style: the name the writer sees, "" for a plain paragraph; before: the paragraph
+         starts a new page; after: a page break follows it). A paragraph with no words passes its break on to the next. */
+      function irPageStartsOf(paras) {
+        let pending = false, n = 0;
+        const by = {}, texts = [];
+        for (const pa of paras || []) {
+          const text = String(pa.text || "").trim();
+          if (!text) { if (pa.before || pa.after) pending = true; continue; }
+          if (pending || pa.before) { n++; const k = pa.style || ""; by[k] = (by[k] || 0) + 1; texts.push(text); }
+          pending = !!pa.after;
+        }
+        const top = Object.keys(by).sort((a, b) => by[b] - by[a])[0];
+        return { n, style: top && by[top] * 2 >= n ? top : null, texts };
+      }
       function irDocxPageStarts(xml, stylesXml) {
         const on = (tag) => !/w:val="(0|false|off)"/.test(tag);
         const styles = {};
@@ -51006,8 +51043,7 @@
           styles[id] = { name: (/<w:name w:val="([^"]*)"/.exec(m[2]) || [])[1] || id, based: (/<w:basedOn w:val="([^"]*)"/.exec(m[2]) || [])[1] || "", pb: pb ? on(pb[0]) : null };
         }
         const styleBreaks = (id) => { for (let s = styles[id], k = 0; s && k < 12; k++, s = styles[s.based]) if (s.pb !== null) return s.pb; return false; };
-        let pending = false, n = 0;
-        const by = {}, texts = [];
+        const paras = [];
         const words = (b) => [...b.matchAll(/<w:t\b[^>]*>([^<]*)<\/w:t>/g)].map((x) => x[1]).join("")
           .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
         for (const m of String(xml || "").matchAll(/<w:p\b(?![A-Za-z])[^>]*>([\s\S]*?)<\/w:p>/g)) {
@@ -51017,14 +51053,11 @@
           const runs = body.slice(pPr.length);
           const firstWords = runs.search(/<w:t\b[^>]*>[^<]*\S/);
           const brs = [...runs.matchAll(/<w:br\b[^>]*w:type="page"[^>]*>/g)].map((b) => b.index);
-          if (firstWords < 0) { if (brs.length) pending = true; continue; }
-          const opens = pending || (own ? on(own[0]) : styleBreaks(sid)) || brs.some((i) => i < firstWords);
-          if (opens) { n++; by[sid] = (by[sid] || 0) + 1; texts.push(words(runs).trim()); }
-          pending = brs.some((i) => i > firstWords);
+          if (firstWords < 0) { paras.push({ text: "", after: brs.length > 0 }); continue; }
+          paras.push({ text: words(runs), style: sid ? (styles[sid] ? styles[sid].name : sid) : "",
+            before: (own ? on(own[0]) : styleBreaks(sid)) || brs.some((i) => i < firstWords), after: brs.some((i) => i > firstWords) });
         }
-        const top = Object.keys(by).sort((a, b) => by[b] - by[a])[0];
-        const style = top && by[top] * 2 >= n ? (styles[top] ? styles[top].name : top) : null;
-        return { n, style, texts };
+        return irPageStartsOf(paras);
       }
       async function irScanDocxXml(buf) {
         const out = { comments: 0, ins: 0, del: 0, textboxes: 0, headers: 0, scanned: false };
