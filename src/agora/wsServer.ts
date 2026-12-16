@@ -1,5 +1,5 @@
 /**
- * Agora Part 1 — Multiplexed WebSocket server (`/agora`).
+ * Agora Part 1 — Multiplexed WebSocket server (`AGORA_SOCKET_PATH`, `/agora/ws`).
  *
  * Bridges Studio's JSON wire protocol (`AgoraWireMessage` in `src/book/agoraWire.ts`)
  * onto `AgoraHub` (`src/agora/hub.ts`) using Node's `ws@8.18.0`:
@@ -19,6 +19,7 @@ import { WebSocketServer, type WebSocket } from 'ws';
 import * as Y from 'yjs';
 import { AgoraAuthError, type AgoraHub, type ManagedConnection } from './hub.js';
 import { agoraT, pickAgoraLang } from './strings.js';
+import { AGORA_SOCKET_PATH } from '../book/agoraWire.js';
 import { parseAgoraDocName, type AgoraWireMessage } from './types.js';
 
 function toBase64(bytes: Uint8Array): string {
@@ -89,7 +90,7 @@ export interface AgoraUpgradeHandler {
   close: () => void;
 }
 
-/** Build the multiplexed `/agora` WebSocket upgrade handler backed by `AgoraHub`. */
+/** Build the multiplexed `/agora/ws` WebSocket upgrade handler backed by `AgoraHub`. */
 export function createAgoraUpgradeHandler(hub: AgoraHub): AgoraUpgradeHandler {
   const wss = new WebSocketServer({
     noServer: true,
@@ -142,7 +143,7 @@ export function createAgoraUpgradeHandler(hub: AgoraHub): AgoraUpgradeHandler {
     } catch {
       pathname = '';
     }
-    if (pathname !== '/agora') {
+    if (pathname !== AGORA_SOCKET_PATH) {
       // No other upgrade is served here; answer instead of leaving the socket open (the branch's index.ts did so).
       refuse(socket, '404 Not Found');
       return;
@@ -438,7 +439,7 @@ export function createAgoraUpgradeHandler(hub: AgoraHub): AgoraUpgradeHandler {
   };
 }
 
-/** Attach the multiplexed `/agora` WebSocket server onto an HTTP server. */
+/** Attach the multiplexed `/agora/ws` WebSocket server onto an HTTP server. */
 export function attachAgoraWebSocket(server: HttpServer, hub: AgoraHub): AttachedAgoraWebSocket {
   const handler = createAgoraUpgradeHandler(hub);
   server.on('upgrade', handler.onUpgrade);

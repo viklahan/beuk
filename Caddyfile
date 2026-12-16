@@ -202,8 +202,9 @@
 	handle /api/* {
 		reverse_proxy app:3000
 	}
-	# Agora Part 1: live co-writing WebSocket (/agora) and invite landing page (/agora/invite/*).
-	@agora path /agora /agora/*
+	# Agora Part 1: live co-writing WebSocket (/agora/ws) and invite landing page (/agora/invite/*). Not /agora
+	# itself: that is the public page, handled below (V, 2026-12-16).
+	@agora path /agora/*
 	handle @agora {
 		reverse_proxy app:3000
 	}

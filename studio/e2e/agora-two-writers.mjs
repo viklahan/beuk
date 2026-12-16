@@ -179,6 +179,19 @@ async function runTwoWritersSuite() {
   try {
     const ctxA = await browser.newContext();
     const ctxB = await browser.newContext();
+    // The guided tour's first-visit invitation (studio/src/tour) covers the editor and takes the first click, so
+    // mark it done before the page loads, as studio/e2e/book.mjs newContext does (its first CI run, 2026-12-16:
+    // "#tourInviteBack subtree intercepts pointer events").
+    for (const ctx of [ctxA, ctxB]) {
+      await ctx.addInitScript(() => {
+        try {
+          localStorage.setItem('beuk.tour.v1', 'done');
+          localStorage.setItem('beuk.tour.v2', JSON.stringify({ login: 'done', import: 'done' }));
+        } catch {
+          /* no storage */
+        }
+      });
+    }
 
     const suffix = Date.now().toString(36);
     const emailA = `writer-a-${suffix}@example.test`;
