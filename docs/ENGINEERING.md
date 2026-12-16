@@ -4065,6 +4065,14 @@ Must fix before Suggest is switched on (final whole-branch review, 2026-12-11):
   V took the fork: the step writer (`studio/src/editor/stepWriter.ts`), on
   since 2026-12-14 (Task 7). With it on, 954479277 and the other seeds red
   with it off (3238950330, 4097487275, 4294446387, 1531785524) are green.
+- **Accept leaves a suggestion detached after a Delete next to it (fails
+  closed, a loss).** Found by the one-tab property test's random seed on CI
+  (2026-12-15, PR #284's run, a change with no editor code) and replayed on
+  main f8f802c0: `BEUK_PROP_SEED=1813578142`, case 168 types "xx" at 13 and
+  "dfh" at 22, then Delete at the end of "xx"; Accept places all but one
+  suggestion (`res.detached` 1), so the result is not what Write mode gives.
+  Pinned red as `it.fails` in `studio/test/revision-suggest-property.test.ts`
+  (it turns red when fixed). Cause not yet investigated.
 - **The property test's two-tab check is words-only** in about 12% of its
   placed checks: those do not check that a suggestion is on its own words.
 
