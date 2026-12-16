@@ -4,6 +4,13 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-15 — The missing-chapters warning reads OpenDocument and RTF files too
+
+The import card's warning about a book whose new pages did not come in as chapters now reads OpenDocument (.odt)
+and RTF files as well as Word files: a page break set on the paragraph or its style, or a page break between
+paragraphs. The card names the style the writer gave those lines (never the app's own "P1"), and Repair the
+structure opens a chapter at each line that starts a new page, as it does for a Word file.
+
 ## 2026-12-15 — A volume's title page in a PDF is no longer Chapter 1
 
 A box-set volume's PDF often opens on its own title page: "Volume One:", the title, "by" and the author's name, all
