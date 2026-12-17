@@ -54,6 +54,15 @@ export function bodyAtOf(r: Record<string, unknown>): BodyAt | null {
 export function bodyPoint(body: Y.Doc): BodyAt {
   return { client: body.clientID, clock: Y.getState(body.store, body.clientID) };
 }
+/** A body's own clock counts insertions only (a deletion goes in the delete set), so a write that only cut text would
+ *  leave `bodyPoint` where it was, and a tab holding the body from before the cut would read "caught up" before the
+ *  cut reached it. Call inside the transaction that writes the text, with the clock read before it: when the
+ *  transaction inserted nothing, one entry in a map of its own (never read, never part of the chapter's words) moves
+ *  the clock, so the stamp names this update. */
+export const BODY_TICK = 'suggest-clock';
+export function tickIfDeleteOnly(body: Y.Doc, clockBefore: number): void {
+  if (Y.getState(body.store, body.clientID) === clockBefore) body.getMap<number>(BODY_TICK).set('w', clockBefore);
+}
 /** True when `body` holds the text record `r` was flagged against (or it waits for nothing). */
 export function bodyCaughtUp(body: Y.Doc, r: Record<string, unknown>): boolean {
   const at = bodyAtOf(r);
