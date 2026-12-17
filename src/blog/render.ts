@@ -8,6 +8,7 @@ import { escapeHtml as esc } from '../warmth/markdown.js';
 import { clientDir, SITE_FOOT, SITE_HOME_HREF, SITE_ICON_HTML, SITE_NAV } from '../warmth/pages.js';
 import { INLINE_PICTURE, type BlogContent, type BlogPost } from './content.js';
 import { withLeadInEnds } from './leadin.js';
+import { fontSheets, fontStyle } from './fonts.js';
 
 /**
  * /site/blog.css with its bytes' hash as ?v=, as the pictures carry theirs: the page and its stylesheet
@@ -124,7 +125,8 @@ function blogPage(config: Config, o: BlogPageOpts, lang = 'en'): string {
     ${image}
     <meta name="twitter:card" content="summary_large_image" />
     <!-- Self-hosted (assets/fonts): opening Beuk tells no font host the visitor's address. -->
-    <link rel="stylesheet" href="/assets/fonts/fonts-site.css" />
+    <link rel="stylesheet" href="/assets/fonts/fonts-site.css" />${a ? fontSheets([a.bodyFont, a.headingFont]).map((href) => `
+    <link rel="stylesheet" href="${href}" />`).join('') : ''}
     <link rel="stylesheet" href="/site/site.css" />
     <link rel="stylesheet" href="${blogCssHref()}" />
   </head>
@@ -278,7 +280,7 @@ export function renderBlogPost(config: Config, blog: BlogContent, p: BlogPost, l
   const more = (q: BlogPost | undefined, cls: string, label: string) =>
     q ? `<a class="${cls}" href="${postUrl(q)}"><span>${escText(label)}</span>${esc(q.title)}</a>` : '<span></span>';
   const body = `        <nav class="crumbs" aria-label="${escAttr(t(lang, 'blog.name'))}"><a href="/blog">${escText(t(lang, 'blog.all'))}</a></nav>
-        <article class="post">
+        <article class="post"${fontStyle(p.bodyFont, p.headingFont) ? ` style="${escAttr(fontStyle(p.bodyFont, p.headingFont))}"` : ''}>
           <header class="post-head">
             <p class="post-kick">${esc(p.category)}</p>
             <h1>${esc(p.title)}</h1>

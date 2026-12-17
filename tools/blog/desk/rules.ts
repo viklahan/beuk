@@ -117,7 +117,7 @@ export function checkArticle(o: { text: string; slug: string; dir: string; publi
       slug: o.slug, dir: o.dir, file: 'post.html', date, title: str('title'), category: str('category'), standfirst: str('standfirst'),
       readMinutes: n('readMinutes'), made: str('made'), stampCaption: null, thumbnail: str('thumbnail') || 'thumb.jpg',
       thumbnailWidth: n('thumbnailWidth'), thumbnailHeight: n('thumbnailHeight'), thumbnailAlt: str('thumbnailAlt'),
-      thumbnailCaption: str('thumbnailCaption') || null, pictureVersion: '',
+      thumbnailCaption: str('thumbnailCaption') || null, bodyFont: null, headingFont: null, pictureVersion: '',
       pictures: [...body.matchAll(INLINE_PICTURE)].map((m) => ({ file: m[1], width: Number(m[2]), height: Number(m[3]), version: '', alt: m[4], caption: m[5] ?? null })),
       body,
     };

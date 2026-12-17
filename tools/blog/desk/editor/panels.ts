@@ -10,7 +10,7 @@ import {
   addSection, addToBox, around, current, kindsHere, LIST_KINDS, listKind, moveSection, placed, sections, selectionAt, setList,
   setTextKind, tableAct, TEXT_KINDS, textBlock, toggleCite, type ListKind, type Section, type TableAct, type TextKind,
 } from './blocks.js';
-import { getFront } from './front.js';
+import { FONT_GROUPS, getFront, POST_FONTS } from './front.js';
 import { schema } from './schema.js';
 import { addSource, addSourcesSection, citations, moveSource, readSources, removeSource, setSource, sourcesAt } from './sources.js';
 import { h, oneLine, tool, type Ctx, type Kid } from './ui.js';
@@ -236,6 +236,10 @@ export class Panels {
     const set = (k: string) => (e: Event) => this.ctx.setFront(k, oneLine((e.target as HTMLInputElement).value));
     const text = (k: string, attrs: Record<string, unknown> = {}) => h('input', { type: 'text', value: get(k), oninput: set(k), ...attrs });
     const area = (k: string, rows = 3) => h('textarea', { rows: String(rows), value: get(k), oninput: set(k) });
+    // V, 2026-12-12: the article's own faces, from the families the blog serves; the first entry takes the line away
+    const fontMenu = (k: string) => h('select', { onchange: (e: Event) => this.ctx.setFront(k, (e.target as HTMLSelectElement).value) },
+      h('option', { value: '', selected: get(k) === '' }, k === 'bodyFont' ? 'Literata (the blog\u2019s own)' : 'As the body'),
+      ...FONT_GROUPS.map(([sheet, label]) => h('optgroup', { label }, ...POST_FONTS.filter((x) => x[1] === sheet).map(([name]) => h('option', { value: name, selected: name === get(k), style: `font-family:'${name}'` }, name)))));
     const out: Kid[] = [
       field('Title', text('title')),
       field('Category', text('category', { list: 'ed-categories' }), 'One of the blog’s categories, or a new one.'),
@@ -253,6 +257,9 @@ export class Panels {
       field('Standfirst', area('standfirst'), 'The sentence or two under the title.'),
       field('Read minutes', h('input', { type: 'number', min: '1', max: '99', class: 'ed-num', value: get('readMinutes'), oninput: set('readMinutes') }), this.wordsEl),
       field('How this was made', area('made', 4)),
+      h('h3', { class: 'ed-sub' }, 'Fonts'),
+      field('Body font', fontMenu('bodyFont'), 'The article\u2019s text. Literata unless you choose another.'),
+      field('Heading font', fontMenu('headingFont'), 'The title and the headings. The body\u2019s font unless you choose another.'),
       h('h3', { class: 'ed-sub' }, 'Lead picture'),
     ];
     const has = get('thumbnailWidth') !== '';

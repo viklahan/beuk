@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { frontMatter } from '../weekly/content.js';
 import { repoRoot } from '../warmth/pages.js';
+import { POST_FONTS } from './fonts.js';
 
 /**
  * The Beuk Blog (V, 2026-12-03: "start a new /blog link and add some blog
@@ -47,6 +48,9 @@ export interface BlogPost {
   thumbnailAlt: string;
   /** The lead picture's caption, as the page wrote it under its cover, or null: none. */
   thumbnailCaption: string | null;
+  /** The article's own faces (V, 2026-12-12), each a family of fonts.ts POST_FONTS, or null: the blog's Literata. */
+  bodyFont: string | null;
+  headingFont: string | null;
   /** A short hash of the two pictures' bytes, carried on their addresses as `?v=`. They are
    *  served with a day's public cache, so a picture replaced under an unchanged address stayed
    *  the old one at Cloudflare and in browsers for up to a day (V, 2026-12-03: the beta-readers
@@ -131,6 +135,11 @@ export function parsePost(source: string, file: string, folder: string, dir: str
   if (date !== m[1]) throw new Error(`${file}: dated ${date}, but its folder says ${m[1]}`);
   const thumbnail = need(meta, 'thumbnail', file);
   if (!/^[a-z0-9][a-z0-9._-]*\.jpe?g$/i.test(thumbnail)) throw new Error(`${file}: thumbnail is a .jpg file name in the post's folder`);
+  const font = (key: string): string | null => {
+    const v = typeof meta[key] === 'string' ? (meta[key] as string).trim() : '';
+    if (v && !Object.hasOwn(POST_FONTS, v)) throw new Error(`${file}: ${key} "${v}" is not a font the blog serves`);
+    return v || null;
+  };
   return {
     slug: m[2],
     dir,
@@ -147,6 +156,8 @@ export function parsePost(source: string, file: string, folder: string, dir: str
     thumbnailHeight: num(meta, 'thumbnailHeight', file),
     thumbnailAlt: typeof meta.thumbnailAlt === 'string' ? meta.thumbnailAlt.trim() : '',
     thumbnailCaption: typeof meta.thumbnailCaption === 'string' && meta.thumbnailCaption.trim() ? meta.thumbnailCaption.trim() : null,
+    bodyFont: font('bodyFont'),
+    headingFont: font('headingFont'),
     pictureVersion: pictureVersion(dir, thumbnail),
     pictures: [...body.matchAll(INLINE_PICTURE)].map((m) => ({
       file: m[1], width: Number(m[2]), height: Number(m[3]), version: pictureVersion(dir, m[1]), alt: m[4], caption: m[5] ?? null,

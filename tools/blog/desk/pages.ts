@@ -284,6 +284,9 @@ ${brand(true)}<a class="back" href="/">All articles</a>
 </div>
 <template id="ed-break">${o.breakMark}</template>
 <noscript><p class="problem">The editor needs JavaScript.</p></noscript>`, 'desk desk-editor', `
+<link rel="stylesheet" href="/assets/fonts/fonts.css" />
+<link rel="stylesheet" href="/assets/fonts/fonts-display.css" />
+<link rel="stylesheet" href="/assets/fonts/fonts-scripts.css" />
 <link rel="stylesheet" href="${esc(o.blogCss)}" />
 <link rel="stylesheet" href="/desk/pm/prosemirror.css" />
 <link rel="stylesheet" href="/desk/editor.css" />
