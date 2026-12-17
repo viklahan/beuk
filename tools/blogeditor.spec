@@ -287,6 +287,11 @@ rule is held by tests/blog.test.ts ("test") or by checkBlogContent in src/blog/c
 
 The five rules in the job:
 a. Pull quotes: any number, or none (V, 2026-12-12). Counted on the review screen, never failed.
+   An article's own fonts (V, 2026-12-12): the front matter may carry bodyFont and headingFont, each a family of
+   src/blog/fonts.ts POST_FONTS (the 35 Beuk serves from /assets/fonts beside Literata; no font host is asked).
+   The desk writes them from Article > Fonts, before importedFrom; the blog's page sets them on <article
+   class="post"> as --book and --post-head and links only the sheets they need. An article that names none is
+   the page it was. A name outside the list fails rule n.
 b. At least 10 sources. (test)
 c. At least one h2, and the last section, the closing card, holds a list, ul or ol. (tests: one closer
    card; every closer is a list)

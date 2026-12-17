@@ -1,10 +1,62 @@
 /* The article's front matter, as the editor's inspector changes it: one value at a time, a new key in the importer's
-   order (tools/blog/import_post.py writes them in this order; rule n checks it), and a line the desk does not read
+   order (tools/blog/import_post.py writes them in this order; rule n checks it; bodyFont and headingFont, which only
+   the desk writes, stand before importedFrom), and a line the desk does not read
    kept where it stands. A browser module: the rules (server side) take the order from here. */
 import type { FrontLine } from '../article.js';
 
 export const FRONT_ORDER = ['title', 'category', 'date', 'standfirst', 'readMinutes', 'made', 'stampCaption', 'thumbnail',
-  'thumbnailWidth', 'thumbnailHeight', 'thumbnailAlt', 'thumbnailCaption', 'importedFrom'];
+  'thumbnailWidth', 'thumbnailHeight', 'thumbnailAlt', 'thumbnailCaption', 'bodyFont', 'headingFont', 'importedFrom'];
+
+/** An article's own faces (V, 2026-12-12): the families the blog serves, as src/blog/fonts.ts POST_FONTS has them
+ *  (a test holds the two equal): the name, the sheet that declares it, the generic that ends its stack. */
+export const POST_FONTS: [name: string, sheet: 'site' | 'fonts' | 'display' | 'scripts', generic: string][] = [
+  ['Karla', 'site', 'sans-serif'],
+  ['IBM Plex Mono', 'site', 'monospace'],
+  ['Alegreya', 'fonts', 'serif'],
+  ['Cinzel', 'fonts', 'serif'],
+  ['Cormorant Garamond', 'fonts', 'serif'],
+  ['Crimson Pro', 'fonts', 'serif'],
+  ['EB Garamond', 'fonts', 'serif'],
+  ['Gentium Book Plus', 'fonts', 'serif'],
+  ['Inter', 'fonts', 'sans-serif'],
+  ['Libre Baskerville', 'fonts', 'serif'],
+  ['Libre Caslon Text', 'fonts', 'serif'],
+  ['Lora', 'fonts', 'serif'],
+  ['Merriweather', 'fonts', 'serif'],
+  ['Montserrat', 'fonts', 'sans-serif'],
+  ['Newsreader', 'fonts', 'serif'],
+  ['Oswald', 'fonts', 'sans-serif'],
+  ['PT Serif', 'fonts', 'serif'],
+  ['Playfair Display', 'fonts', 'serif'],
+  ['Source Sans 3', 'fonts', 'sans-serif'],
+  ['Source Serif 4', 'fonts', 'serif'],
+  ['Spectral', 'fonts', 'serif'],
+  ['Abril Fatface', 'display', 'serif'],
+  ['Patrick Hand', 'display', 'cursive'],
+  ['Pinyon Script', 'display', 'cursive'],
+  ['Amiri', 'scripts', 'serif'],
+  ['Noto Nastaliq Urdu', 'scripts', 'serif'],
+  ['Noto Serif Bengali', 'scripts', 'serif'],
+  ['Noto Serif Devanagari', 'scripts', 'serif'],
+  ['Noto Serif Gujarati', 'scripts', 'serif'],
+  ['Noto Serif Gurmukhi', 'scripts', 'serif'],
+  ['Noto Serif Kannada', 'scripts', 'serif'],
+  ['Noto Serif Malayalam', 'scripts', 'serif'],
+  ['Noto Serif Oriya', 'scripts', 'serif'],
+  ['Noto Serif Tamil', 'scripts', 'serif'],
+  ['Noto Serif Telugu', 'scripts', 'serif'],
+];
+/** The menu's groups, by sheet. */
+export const FONT_GROUPS: [sheet: string, label: string][] = [['site', 'The blog\u2019s own'], ['fonts', 'Text and titles'], ['display', 'Display'], ['scripts', 'Other scripts']];
+
+/** The article element's style for its two faces, as src/blog/fonts.ts fontStyle writes it. */
+export function fontStyle(body: string, heading: string): string {
+  const stack = (name: string) => {
+    const f = POST_FONTS.find((x) => x[0] === name);
+    return f ? `'${f[0]}','Literata',${f[2]}` : '';
+  };
+  return [stack(body) && `--book:${stack(body)}`, stack(heading) && `--post-head:${stack(heading)}`].filter(Boolean).join(';');
+}
 
 export function getFront(front: FrontLine[], key: string): string {
   return front.find((l) => l.key === key && l.raw === undefined)?.value ?? '';

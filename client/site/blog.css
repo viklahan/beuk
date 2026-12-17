@@ -73,6 +73,8 @@
 
 .post-body h2{font-size:clamp(23px,2.8vw,28px);margin:6px 0 14px;scroll-margin-top:84px}
 .post-body h3{font-size:20px;margin:26px 0 10px}
+/* an article's own heading face (V, 2026-12-12): set on the article by its front matter, else inherited */
+.post h1,.post-body h2,.post-body h3{font-family:var(--post-head,inherit)}
 .post-body p{margin:0 0 16px}
 .post-body a{color:var(--accent2);text-decoration-thickness:1px;text-underline-offset:2px;overflow-wrap:anywhere}
 .post-body a:hover{color:var(--accent)}

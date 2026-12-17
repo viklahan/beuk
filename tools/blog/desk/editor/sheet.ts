@@ -7,7 +7,7 @@ import {
   setList, setTextKind, TEXT_KINDS, textBlock, whyNot, type Entry, type ListKind, type TextKind,
 } from './blocks.js';
 import { flatten } from './convert.js';
-import { getFront } from './front.js';
+import { fontStyle, getFront } from './front.js';
 import { active, BOLD, CODE, ITALIC, linkRange, setLink, SUP, toggleOf } from './marks.js';
 import { blockName } from './panels.js';
 import { schema } from './schema.js';
@@ -25,6 +25,7 @@ const longDate = (iso: string) => {
 export class Sheet {
   /** The editor mounts here: the post page's div.post-body. */
   readonly body = h('div', { class: 'post-body' });
+  private post = h('article', { class: 'post' });
   private kick = h('p', { class: 'post-kick' });
   private title = h('h1', { contenteditable: 'plaintext-only', 'data-empty': 'Title', spellcheck: 'true' });
   private stand = h('p', { class: 'post-stand', contenteditable: 'plaintext-only', 'data-empty': 'Standfirst: the sentence or two under the title', spellcheck: 'true' });
@@ -38,8 +39,8 @@ export class Sheet {
   private leadStamp = String(Date.now());
 
   constructor(private root: HTMLElement) {
-    root.append(h('article', { class: 'post' }, h('header', { class: 'post-head' }, this.kick, this.title, this.stand, this.meta), this.lead, this.body),
-      this.bar, this.inserts);
+    this.post.append(h('header', { class: 'post-head' }, this.kick, this.title, this.stand, this.meta), this.lead, this.body);
+    root.append(this.post, this.bar, this.inserts);
     for (const [el, key] of [[this.title, 'title'], [this.stand, 'standfirst']] as const) {
       el.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') e.preventDefault(); // a front value is one line
@@ -78,6 +79,7 @@ export class Sheet {
     const get = (k: string) => getFront(f, k);
     if (document.activeElement !== this.title) this.title.textContent = get('title');
     if (document.activeElement !== this.stand) this.stand.textContent = get('standfirst');
+    this.post.style.cssText = fontStyle(get('bodyFont'), get('headingFont')); // the article's own faces, as the blog sets them
     this.kick.textContent = get('category') || 'Category';
     this.kick.classList.toggle('ed-empty', !get('category'));
     this.meta.textContent = `The Beuk Blog · ${get('category') || '…'} · ${get('date') ? longDate(get('date')) : '…'} · ${get('readMinutes') || '…'} min read`;
