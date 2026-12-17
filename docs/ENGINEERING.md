@@ -4055,7 +4055,13 @@ Must fix before Suggest is switched on (final whole-branch review, 2026-12-11):
   (delete-only red without the fix; the insertion case green either way).
 - **`carry`'s `placedIn` searches without `bodyCaughtUp`** (a loss; rarely a
   misplacement where the passage and its context stand twice). Fix: the
-  `bodyCaughtUp` gate.
+  `bodyCaughtUp` gate. **Fixed 2026-12-16.** `placedIn` (`revision/carry.ts`)
+  returns nothing for a record whose stamp its body does not hold (or with no
+  body known), so a split, merge or duplicate leaves it detached with its words
+  kept, as the editor (`record.ts`) never places it and a copy leaves it
+  (`seal.ts`). `studio/test/revision-carry-waits.test.ts`: split, merge and
+  duplicate, waiting (red without the fix: carried by search) and not waiting
+  (carried, both ways).
 - **An entry another tab does not hold yet is not ridden there (a
   misplacement).** Tab 1 makes a suggestion; before its entry reaches tab 2,
   tab 2 drags a sentence past it. Tab 2's ride re-points only the entries it
