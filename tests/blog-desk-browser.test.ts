@@ -211,7 +211,8 @@ test('blog desk in a browser: a new article\'s published date is set in the edit
   try {
     await b.page.goto(`${b.desk.base}/new`);
     await b.page.locator('input[name="slug"]').fill('a-dated-article');
-    await b.page.locator('form.desk-form button[type="submit"]').click();
+    // /new holds the blog form and the drop form (#283); this one is the blog's
+    await b.page.locator('section.for-blog form.desk-form button[type="submit"]').click();
     await b.page.locator('.ProseMirror').waitFor();
     const draft = path.join(b.root, '_draft-a-dated-article', 'post.html');
     const box = b.page.locator('#ed-article label.ed-field', { hasText: 'Published date' }).locator('input');
