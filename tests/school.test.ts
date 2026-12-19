@@ -301,7 +301,7 @@ test('sections.md: names in order, each with a blurb; a course must name a liste
   assert.throws(() => parseSections('stray\n## A\nx\n', 'x.md'), /before the first/);
   assert.deepEqual(parseSections('<!-- a\nnote -->\n## A\nx\n', 'x.md'), [{ name: 'A', blurb: 'x' }]);
   const c = loadSchoolContent('en');
-  assert.deepEqual(c.sections.map((s) => s.name), ['Start here', 'While you write', 'Make it print', 'Books in company']);
+  assert.deepEqual(c.sections.map((s) => s.name), ['Start here', 'While you write', 'Make it print', 'Export and more', 'Narration', 'Books in company']);
   const pp = c.courseBySlug.get('print-properly');
   assert.ok(pp);
   assert.equal(pp.lessons.length, 6);
