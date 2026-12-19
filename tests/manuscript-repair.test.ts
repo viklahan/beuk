@@ -223,3 +223,14 @@ test('wrapped text (short lines throughout) keeps the file\'s own line layout wh
   const out = repairText(['Chapter 1', '', 'Roses are red', 'Violets are blue', '', 'Sugar is sweet', 'And so are you'].join('\n'));
   assert.equal(out.text, '# Chapter 1\n\nRoses are red\nViolets are blue\n\nSugar is sweet\nAnd so are you');
 });
+
+/* A named page whose line is a heading already ("# Preface"): the import's own repairs mark lines before this repair
+   runs (the page starts, BEUK:fewchapters; the contents page's titles, BEUK:contentstitles). The repair read the line
+   as the named page it is, then wrote "# " before it again: the book got a chapter titled "# Preface". */
+test('a named page that is a heading already is written once, never "# # Preface"', () => {
+  const PROSE = 'This is an ordinary paragraph of prose, long enough that nobody would take it for a heading.';
+  const out = repairText(['# Preface', '', PROSE, '', '# The Red Kite', '', PROSE, '', '# Acknowledgements', '', PROSE].join('\n')).text;
+  assert.doesNotMatch(out, /^#{1,6}[ \t]+#/m);
+  assert.match(out, /^# Preface$/m);
+  assert.match(out, /^# Acknowledgements$/m);
+});

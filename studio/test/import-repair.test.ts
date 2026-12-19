@@ -56,14 +56,14 @@ async function docx(paras: [string | null, string][]): Promise<Uint8Array> {
   return z.generateAsync({ type: 'uint8array' });
 }
 let lastApi: Api | null = null;
-async function importDocx(bytes: Uint8Array, o: { supplied: boolean; repair: boolean; pages?: boolean; name?: string }): Promise<{ rep: Rep; secs: Sec[]; doc: Rec }> {
+async function importDocx(bytes: Uint8Array, o: { supplied: boolean; repair: boolean; pages?: boolean; contents?: boolean; name?: string }): Promise<{ rep: Rep; secs: Sec[]; doc: Rec }> {
   document.body.innerHTML = markup.summary + markup.reopen + markup.report + markup.fileInput;
   const m = make(env(o.supplied));
   lastApi = m.api;
   m.api.applyBookDoc(m.api.buildEmptyBook());
   const buf = () => { const ab = new ArrayBuffer(bytes.length); new Uint8Array(ab).set(bytes); return ab; };
   const file = { name: o.name || 'book-valhalla-en.docx', arrayBuffer: async () => buf(), text: async () => new TextDecoder('utf-8').decode(bytes) };
-  const rep = ((await m.api.readImportFile(file, o.repair ? (o.pages ? { repair: true, pages: true } : { repair: true }) : undefined)) as () => Rep)();
+  const rep = ((await m.api.readImportFile(file, o.repair ? (o.pages ? { repair: true, pages: true } : o.contents ? { repair: true, contents: true } : { repair: true }) : undefined)) as () => Rep)();
   const doc = m.api.snapshotBookDoc() as Rec & { sections: Sec[] };
   return { rep, secs: doc.sections, doc };
 }
@@ -427,4 +427,95 @@ describe('the same warning, and its repair, for an OpenDocument or RTF file', ()
       expect(fixed.secs.filter((s) => s.kind === 'body' && s.type === 'chapter').map((c) => c.title)).toEqual(['The Glass Harbor', ...STORIES]);
     }, 120_000);
   }
+});
+
+/* BEUK:contentstitles — a file whose typed contents page names sections that came in as plain lines. The shape is
+   Quiet Shelf's EPUB as a writer brought it on 2026-12-18 (the writer's file stays local; this book is made up): a
+   title-page file, then ONE chapter file holding the whole book, its only heading an invented "Chapter One", every
+   title a plain paragraph, and a contents page typed as "title, tab, page" with a roman page for the preface. The
+   book came in as one 51,221-word Preface, with no warning and no offer: the repair's offer wants a file with no
+   heading at all, and its chapters are numbered ones; the few-chapters warning reads Word, ODT and RTF page breaks. */
+describe('a file whose contents page names sections that came in as plain lines', () => {
+  beforeAll(setup, 180_000);
+  /* a stray backslash the writer typed stays (the words as they stand); a title may start with a digit */
+  const STORIES = ['The Red Kite', 'Seven Steps', 'A Wrong Turn\\', '27 Minutes'];
+  const BACK = ['Acknowledgements', 'Glossary'];
+  const x = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const story = (i: number) => [PROSE + ' ' + i + '.', PROSE + ' again ' + i + '.'];
+  /* the paragraphs of the one chapter file; o.headed: the titles as real headings (a file made well) */
+  function body(o: { contents?: boolean; headed?: boolean } = {}): string {
+    const p = (s: string) => '<p>' + x(s) + '</p>';
+    const h = (s: string) => (o.headed ? '<h2>' + x(s) + '</h2>' : p(s));
+    const toc = o.contents === false ? [] : ['Table Of Content', 'Preface\tIII', ...STORIES.map((t, i) => t + '\t' + (1 + i * 7)), ...BACK.map((t, i) => t + '\t' + (40 + i))];
+    return ['<h1>Chapter One</h1>', p('A Made-Up Book'), p('Small Tales for Testing'), p('By A. Writer'), p('For Someone,'), h('Preface'), p('Dear reader, ' + PROSE + '.'),
+      ...toc.map(p), ...STORIES.flatMap((t, i) => [h(t), ...story(i).map(p)]), h('Acknowledgements'), p('Thank you, ' + PROSE + '.'), h('Glossary'), p('Kite — ' + PROSE + '.')].join('\n');
+  }
+  async function epub(o: { contents?: boolean; headed?: boolean } = {}): Promise<Uint8Array> {
+    const JSZip = (globalThis as Rec).JSZip as new () => { file: (p: string, s: string, o?: Rec) => void; generateAsync: (o: Rec) => Promise<Uint8Array> };
+    const z = new JSZip();
+    const page = (title: string, inner: string) => '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en"><head><meta charset="utf-8"/><title>' + title + '</title></head><body>' + inner + '</body></html>';
+    z.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
+    z.file('META-INF/container.xml', '<?xml version="1.0" encoding="UTF-8"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
+    z.file('OEBPS/content.opf', '<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="en"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bookid">urn:uuid:made-up-1</dc:identifier><dc:title>A Made-Up Book Manuscript Word</dc:title><dc:creator>A. WRITER</dc:creator><dc:language>en</dc:language><meta property="dcterms:modified">2026-12-18T00:00:00Z</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="titlepage" href="titlepage.xhtml" media-type="application/xhtml+xml"/><item id="ch01" href="ch01.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="titlepage"/><itemref idref="ch01"/></spine></package>');
+    z.file('OEBPS/nav.xhtml', '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><title>Contents</title></head><body><nav epub:type="toc" id="toc"><h1>Contents</h1><ol><li><a href="titlepage.xhtml">A Made-Up Book Manuscript Word</a></li><li><a href="ch01.xhtml">Chapter One</a></li></ol></nav></body></html>');
+    z.file('OEBPS/titlepage.xhtml', page('A Made-Up Book Manuscript Word', '<div><h1>A Made-Up Book Manuscript Word</h1><p>A. WRITER</p></div>'));
+    z.file('OEBPS/ch01.xhtml', page('Chapter One', '<section class="chapter">' + body(o) + '</section>'));
+    return z.generateAsync({ type: 'uint8array' });
+  }
+  const offer = (rep: Rep) => rep.items.find((i) => i.kind === 'contentsTitles');
+  const titles = (secs: Sec[]) => secs.filter((s) => loose(s.content) !== '' || s.kind === 'body').map((s) => s.title);
+  const named = (secs: Sec[], title: string) => secs.find((s) => s.title === title);
+
+  it('imported as it is, the stories run into the preface; the card says how many sections the contents page names, and offers its repair', async () => {
+    const { rep, secs } = await importDocx(await epub(), { supplied: true, repair: false, name: 'made-up.epub' });
+    /* the import as it was: the words, as one preface (the bug, still the plain import: nothing moves on its own) */
+    expect(loose(named(secs, 'Preface')!.content)).toContain(loose(story(3)[1]));
+    expect(secs.some((s) => s.title === 'The Red Kite')).toBe(false);
+    expect((rep.tally as Rec).unaccounted).toBe(0);
+    /* the four stories and the glossary: five lines the contents page names that came in as plain lines (Preface and
+       Acknowledgements already open pages of their own, the import reads those names) */
+    expect(offer(rep) && offer(rep)!.data).toMatchObject({ found: 5 });
+    expect(rep.items.some((i) => i.kind === 'repairOffer' || i.kind === 'fewChapters')).toBe(false);
+    lastApi!.irRenderReport();
+    const box = document.querySelector('#irBody .ir-toc');
+    expect(box && box.textContent).toContain('the file’s contents page names 5 sections that came in as plain lines');
+    expect(box!.querySelector('[data-irrepair="contents"]')!.textContent).toBe('Repair the structure');
+    expect(box!.textContent).toContain('opens a section at each line the contents page names');
+  }, 120_000);
+
+  it('asked for from the card: a section at each line the contents page names, titled as typed, each holding its own words', async () => {
+    const { rep, secs } = await importDocx(await epub(), { supplied: true, repair: true, contents: true, name: 'made-up.epub' });
+    const chapters = secs.filter((s) => s.kind === 'body' && s.type === 'chapter');
+    /* the stories, in order, their titles as the writer typed them (the backslash, the leading digits) */
+    expect(chapters.map((c) => c.title).filter((t) => STORIES.includes(t))).toEqual(STORIES);
+    for (const [i, t] of STORIES.entries()) expect(loose(named(secs, t)!.content)).toBe(loose(story(i).join(' ')));
+    /* the preface holds the preface; the back pages are pages of their own */
+    expect(loose(named(secs, 'Preface')!.content)).toBe(loose('Dear reader, ' + PROSE + '.'));
+    expect(loose(named(secs, 'Acknowledgements')!.content)).toBe(loose('Thank you, ' + PROSE + '.'));
+    expect(loose(named(secs, 'Glossary')!.content)).toBe(loose('Kite — ' + PROSE + '.'));
+    /* every word accounted for, and no second offer */
+    expect((rep.tally as Rec).unaccounted).toBe(0);
+    expect(offer(rep)).toBeUndefined();
+    expect(titles(secs)).toEqual(expect.arrayContaining([...STORIES, 'Preface', 'Acknowledgements', 'Glossary']));
+  }, 120_000);
+
+  it('no offer where the titles are headings already, or where the file has no contents page', async () => {
+    const well = await importDocx(await epub({ headed: true }), { supplied: true, repair: false, name: 'made-up.epub' });
+    expect(well.secs.filter((s) => STORIES.includes(s.title))).toHaveLength(4);
+    expect(offer(well.rep)).toBeUndefined();
+    const none = await importDocx(await epub({ contents: false }), { supplied: true, repair: false, name: 'made-up.epub' });
+    expect(offer(none.rep)).toBeUndefined();
+  }, 120_000);
+
+  it('a contents page whose lines the book does not repeat on lines of their own gives no offer', async () => {
+    /* the same contents page, but each title is only inside a sentence: fewer than three whole lines match */
+    const file = await epub();
+    const JSZip = (globalThis as Rec).JSZip as { loadAsync: (b: Uint8Array) => Promise<{ file: (p: string, s?: string) => { async: (t: string) => Promise<string> } | void; generateAsync: (o: Rec) => Promise<Uint8Array> }> };
+    const z = await JSZip.loadAsync(file);
+    const ch = await (z.file('OEBPS/ch01.xhtml') as { async: (t: string) => Promise<string> }).async('string');
+    let seen = 0;
+    z.file('OEBPS/ch01.xhtml', ch.replace(/<p>(Preface|The Red Kite|Seven Steps|A Wrong Turn\\|27 Minutes|Glossary)<\/p>/g, (_m, t: string) => '<p>So began ' + t + ', ' + PROSE + ' ' + (seen++) + '.</p>'));
+    const { rep } = await importDocx(await z.generateAsync({ type: 'uint8array' }), { supplied: true, repair: false, name: 'made-up.epub' });
+    expect(offer(rep)).toBeUndefined();
+  }, 120_000);
 });
