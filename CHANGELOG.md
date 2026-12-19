@@ -4,6 +4,20 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-18 — A file's own contents page can rebuild its sections
+
+Some files reach Beuk with every title as a plain paragraph: an EPUB made in one chapter file with no
+headings, a manuscript styled by hand. Their stories ran on into one section (a writer's book came in as a
+single 51,221-word Preface) and the import said nothing. When the file has a typed contents page ("Contents"
+or "Table of Contents", then three or more titles with their page numbers, arabic or roman), the import card
+now says how many of the sections it names came in as plain lines, and offers Repair: a section opens at each
+line the contents page names, its words exactly as typed, and the contents page itself is set aside as the
+typed contents. Nothing moves until the writer presses it, and History keeps the import before it. "Table Of
+Content", as writers type it, is read as a contents title wherever a heading names it.
+
+Also fixed: the repair wrote "# # Preface" (a page titled "# Preface") when a named page's line was already a
+heading, as the page-start repair makes it.
+
 ## 2026-12-16 — Agora: give a comment to someone, and check before exporting with comments open
 
 In a writing circle a comment can now be given to the member who should act on it. The owner and co-authors

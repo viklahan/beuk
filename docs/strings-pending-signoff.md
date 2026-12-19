@@ -33385,3 +33385,115 @@ V approved the design on 2026-12-16. As Agora's other strings: every pack carrie
 
 - **en** (source, unapproved): Only the book’s owner can export it while comments are still open.
 - **no draft in any of the 14 languages**: every pack carries the English text
+
+## 77. Import card: a file whose contents page names sections that came in as plain lines (6 keys, new — all 14 non-English packs UNSIGNED)
+
+V, 2026-12-18: an EPUB from the wild (Quiet Shelf's, one chapter file, every title a plain paragraph) came in as one 51,221-word Preface with no warning. The card now says how many sections the file's own contents page names that came in as plain lines, and offers a repair that opens a section at each of them, its words as they stand. The English is new; the 14 translations are my drafts, not checked by a native speaker. As in section 74, Polish, Russian, Arabic, Japanese and Chinese read "label: {n}" in the counted lines, so no plural form has to agree, and Turkish uses one form for both; Word's heading style is named as section 74 names it in each language. "Section" is the book's word for any page of it (a story, the preface, the glossary), not a chapter.
+
+### `ir.card.tocHead`
+
+- **en** (source): Sections may be missing: the file’s contents page names {n} section that came in as a plain line
+- **es** Español *(UNSIGNED)*: `Puede que falten secciones: el índice del archivo nombra {n} sección que entró como una línea normal`
+- **fr** Français *(UNSIGNED)*: `Des sections manquent peut-être : la table des matières du fichier nomme {n} section arrivée comme une ligne ordinaire`
+- **de** Deutsch *(UNSIGNED)*: `Möglicherweise fehlen Abschnitte: Das Inhaltsverzeichnis der Datei nennt {n} Abschnitt, der als normale Zeile ankam`
+- **it** Italiano *(UNSIGNED)*: `Forse mancano delle sezioni: l’indice del file nomina {n} sezione arrivata come una riga normale`
+- **pt** Português *(UNSIGNED)*: `Podem faltar secções: o índice do ficheiro nomeia {n} secção que entrou como uma linha normal`
+- **nl** Nederlands *(UNSIGNED)*: `Er ontbreken misschien onderdelen: de inhoudsopgave van het bestand noemt {n} onderdeel dat als gewone regel binnenkwam`
+- **pl** Polski *(UNSIGNED)*: `Może brakować części. Pozycje spisu treści, które przyszły jako zwykłe wiersze: {n}`
+- **ru** Русский *(UNSIGNED)*: `Возможно, не хватает разделов. Пунктов оглавления, пришедших обычными строками: {n}`
+- **tr** Türkçe *(UNSIGNED)*: `Bölümler eksik olabilir: dosyanın içindekiler sayfası düz satır olarak gelen {n} bölümü adlandırıyor`
+- **ar** العربية *(UNSIGNED)*: `قد تكون هناك أقسام مفقودة. عناوين في فهرس الملف وصلت سطورًا عادية: {n}`
+- **hi** हिन्दी *(UNSIGNED)*: `शायद कुछ खंड छूट गए हैं: फ़ाइल की विषय-सूची {n} ऐसे खंड का नाम देती है जो सादी पंक्ति के रूप में आया`
+- **mr** मराठी *(UNSIGNED)*: `कदाचित काही विभाग सुटले आहेत: फाइलची अनुक्रमणिका साध्या ओळीच्या रूपात आलेल्या {n} विभागाचे नाव देते`
+- **ja** 日本語 *(UNSIGNED)*: `セクションが抜けている可能性があります。目次にあり普通の行として取り込まれた見出し: {n}`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `可能缺少部分：文件目录中列出、却作为普通行导入的标题数为 {n}`
+
+### `ir.card.tocHeadPlural`
+
+- **en** (source): Sections may be missing: the file’s contents page names {n} sections that came in as plain lines
+- **es** Español *(UNSIGNED)*: `Puede que falten secciones: el índice del archivo nombra {n} secciones que entraron como líneas normales`
+- **fr** Français *(UNSIGNED)*: `Des sections manquent peut-être : la table des matières du fichier nomme {n} sections arrivées comme des lignes ordinaires`
+- **de** Deutsch *(UNSIGNED)*: `Möglicherweise fehlen Abschnitte: Das Inhaltsverzeichnis der Datei nennt {n} Abschnitte, die als normale Zeilen ankamen`
+- **it** Italiano *(UNSIGNED)*: `Forse mancano delle sezioni: l’indice del file nomina {n} sezioni arrivate come righe normali`
+- **pt** Português *(UNSIGNED)*: `Podem faltar secções: o índice do ficheiro nomeia {n} secções que entraram como linhas normais`
+- **nl** Nederlands *(UNSIGNED)*: `Er ontbreken misschien onderdelen: de inhoudsopgave van het bestand noemt {n} onderdelen die als gewone regels binnenkwamen`
+- **pl** Polski *(UNSIGNED)*: `Może brakować części. Pozycje spisu treści, które przyszły jako zwykłe wiersze: {n}`
+- **ru** Русский *(UNSIGNED)*: `Возможно, не хватает разделов. Пунктов оглавления, пришедших обычными строками: {n}`
+- **tr** Türkçe *(UNSIGNED)*: `Bölümler eksik olabilir: dosyanın içindekiler sayfası düz satır olarak gelen {n} bölümü adlandırıyor`
+- **ar** العربية *(UNSIGNED)*: `قد تكون هناك أقسام مفقودة. عناوين في فهرس الملف وصلت سطورًا عادية: {n}`
+- **hi** हिन्दी *(UNSIGNED)*: `शायद कुछ खंड छूट गए हैं: फ़ाइल की विषय-सूची {n} ऐसे खंडों के नाम देती है जो सादी पंक्तियों के रूप में आए`
+- **mr** मराठी *(UNSIGNED)*: `कदाचित काही विभाग सुटले आहेत: फाइलची अनुक्रमणिका साध्या ओळींच्या रूपात आलेल्या {n} विभागांची नावे देते`
+- **ja** 日本語 *(UNSIGNED)*: `セクションが抜けている可能性があります。目次にあり普通の行として取り込まれた見出し: {n}`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `可能缺少部分：文件目录中列出、却作为普通行导入的标题数为 {n}`
+
+### `ir.card.tocWhy`
+
+- **en** (source): Their titles are in the book as ordinary paragraphs, so each section’s words ran on into the one before. In your writing app, give each title a heading style (Heading 1 in Word and Google Docs), then import the file again.
+- **es** Español *(UNSIGNED)*: `Sus títulos están en el libro como párrafos corrientes, así que las palabras de cada sección se juntaron con la anterior. En tu programa de escritura, da a cada título un estilo de título (Título 1 en Word y Google Docs) y vuelve a importar el archivo.`
+- **fr** Français *(UNSIGNED)*: `Leurs titres sont dans le livre comme des paragraphes ordinaires, si bien que le texte de chaque section s’est ajouté à la précédente. Dans votre logiciel d’écriture, donnez à chaque titre un style de titre (Titre 1 dans Word et Google Docs), puis importez de nouveau le fichier.`
+- **de** Deutsch *(UNSIGNED)*: `Ihre Titel stehen im Buch als gewöhnliche Absätze, daher ist der Text jedes Abschnitts in den vorigen gelaufen. Geben Sie jedem Titel in Ihrem Schreibprogramm eine Überschriften-Formatvorlage (Überschrift 1 in Word und Google Docs) und importieren Sie die Datei dann erneut.`
+- **it** Italiano *(UNSIGNED)*: `I loro titoli sono nel libro come paragrafi normali, quindi il testo di ogni sezione è finito in quella precedente. Nel tuo programma di scrittura, assegna a ogni titolo uno stile di titolo (Titolo 1 in Word e Google Docs), poi importa di nuovo il file.`
+- **pt** Português *(UNSIGNED)*: `Os seus títulos estão no livro como parágrafos comuns, por isso o texto de cada secção juntou-se ao da anterior. No seu programa de escrita, dê a cada título um estilo de título (Título 1 no Word e no Google Docs) e importe o ficheiro de novo.`
+- **nl** Nederlands *(UNSIGNED)*: `Hun titels staan in het boek als gewone alinea’s, dus de tekst van elk onderdeel liep door in het vorige. Geef elke titel in je schrijfprogramma een kopstijl (Kop 1 in Word en Google Docs) en importeer het bestand daarna opnieuw.`
+- **pl** Polski *(UNSIGNED)*: `Ich tytuły są w książce zwykłymi akapitami, więc tekst każdej części dołączył do poprzedniej. W swoim programie do pisania nadaj każdemu tytułowi styl nagłówka (Nagłówek 1 w Wordzie i Dokumentach Google), a potem zaimportuj plik ponownie.`
+- **ru** Русский *(UNSIGNED)*: `Их названия стоят в книге обычными абзацами, поэтому текст каждого раздела слился с предыдущим. В своей программе для письма задайте каждому названию стиль заголовка («Заголовок 1» в Word и Google Документах), а затем импортируйте файл снова.`
+- **tr** Türkçe *(UNSIGNED)*: `Başlıkları kitapta sıradan paragraflar olarak duruyor, bu yüzden her bölümün metni bir öncekine karıştı. Yazı programınızda her başlığa bir başlık stili verin (Word ve Google Dokümanlar’da Başlık 1), sonra dosyayı yeniden içe aktarın.`
+- **ar** العربية *(UNSIGNED)*: `عناوينها موجودة في الكتاب فقراتٍ عادية، لذلك اتصل نص كل قسم بالقسم الذي قبله. في برنامج الكتابة لديك، أعطِ كل عنوان نمط عنوان (عنوان 1 في Word وGoogle Docs)، ثم استورد الملف من جديد.`
+- **hi** हिन्दी *(UNSIGNED)*: `उनके शीर्षक किताब में सामान्य अनुच्छेदों के रूप में हैं, इसलिए हर खंड के शब्द पिछले खंड में मिल गए। अपने लेखन ऐप में हर शीर्षक को कोई हेडिंग स्टाइल दें (Word और Google Docs में Heading 1), फिर फ़ाइल को दोबारा आयात करें।`
+- **mr** मराठी *(UNSIGNED)*: `त्यांची शीर्षके पुस्तकात साध्या परिच्छेदांच्या रूपात आहेत, त्यामुळे प्रत्येक विभागाचे शब्द आधीच्या विभागात मिसळले. तुमच्या लेखन ॲपमध्ये प्रत्येक शीर्षकाला एखादी हेडिंग शैली द्या (Word आणि Google Docs मध्ये Heading 1), मग फाइल पुन्हा आयात करा.`
+- **ja** 日本語 *(UNSIGNED)*: `それらのタイトルは本の中で普通の段落になっているため、各セクションの本文が前のセクションにつながっています。お使いの執筆アプリで各タイトルに見出しスタイル（Word と Google ドキュメントでは「見出し 1」）を設定してから、ファイルをもう一度取り込んでください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这些标题在书中是普通段落，因此每个部分的文字都并入了前一个部分。请在你的写作软件中给每个标题设置一个标题样式（Word 和 Google 文档中为“标题 1”），然后重新导入文件。`
+
+### `ir.card.tocRepair`
+
+- **en** (source): Or let Beuk do it: Repair opens a section at each line the contents page names, with its words as they stand. It changes where sections begin, not what the book says, and History keeps this import.
+- **es** Español *(UNSIGNED)*: `O deja que Beuk lo haga: Reparar abre una sección en cada línea que nombra el índice, con sus palabras tal como están. Cambia dónde empiezan las secciones, no lo que dice el libro, y el Historial conserva esta importación.`
+- **fr** Français *(UNSIGNED)*: `Ou laissez Beuk le faire : Réparer ouvre une section à chaque ligne que nomme la table des matières, avec ses mots tels quels. Cela change l’endroit où les sections commencent, pas ce que dit le livre, et l’Historique garde cette importation.`
+- **de** Deutsch *(UNSIGNED)*: `Oder lassen Sie Beuk das erledigen: Reparieren beginnt bei jeder Zeile, die das Inhaltsverzeichnis nennt, einen Abschnitt, mit ihren Worten, wie sie dastehen. Das ändert, wo Abschnitte beginnen, nicht, was im Buch steht, und der Verlauf behält diesen Import.`
+- **it** Italiano *(UNSIGNED)*: `Oppure lascia fare a Beuk: Ripara apre una sezione a ogni riga che l’indice nomina, con le sue parole così come sono. Cambia dove iniziano le sezioni, non ciò che dice il libro, e la Cronologia conserva questa importazione.`
+- **pt** Português *(UNSIGNED)*: `Ou deixe o Beuk fazê-lo: Reparar abre uma secção em cada linha que o índice nomeia, com as palavras tal como estão. Muda onde as secções começam, não o que o livro diz, e o Histórico guarda esta importação.`
+- **nl** Nederlands *(UNSIGNED)*: `Of laat Beuk het doen: Herstellen begint een onderdeel bij elke regel die de inhoudsopgave noemt, met de woorden zoals ze staan. Het verandert waar onderdelen beginnen, niet wat er in het boek staat, en de Geschiedenis bewaart deze import.`
+- **pl** Polski *(UNSIGNED)*: `Albo zostaw to Beukowi: Napraw otwiera część przy każdym wierszu, który wymienia spis treści, z jego słowami bez zmian. Zmienia to miejsca, w których zaczynają się części, a nie treść książki, a Historia zachowuje ten import.`
+- **ru** Русский *(UNSIGNED)*: `Или доверьте это Beuk: «Исправить» открывает раздел на каждой строке, которую называет оглавление, оставляя её слова как есть. Меняется то, где начинаются разделы, а не то, что написано в книге, и История сохраняет этот импорт.`
+- **tr** Türkçe *(UNSIGNED)*: `Ya da Beuk yapsın: Onar, içindekiler sayfasının adlandırdığı her satırda, sözcüklerine dokunmadan bir bölüm açar. Bölümlerin nerede başladığını değiştirir, kitabın söylediğini değil; Geçmiş bu içe aktarımı saklar.`
+- **ar** العربية *(UNSIGNED)*: `أو دع Beuk يفعل ذلك: يفتح «الإصلاح» قسمًا عند كل سطر يذكره الفهرس، بكلماته كما هي. يغيّر ذلك مواضع بدء الأقسام، لا ما يقوله الكتاب، ويحتفظ السجلّ بهذا الاستيراد.`
+- **hi** हिन्दी *(UNSIGNED)*: `या यह Beuk पर छोड़ दें: मरम्मत विषय-सूची में नामित हर पंक्ति पर, उसके शब्द जस-के-तस रखते हुए, एक खंड शुरू करती है। इससे खंड कहाँ शुरू होते हैं यह बदलता है, किताब में क्या लिखा है वह नहीं, और इतिहास इस आयात को रखता है।`
+- **mr** मराठी *(UNSIGNED)*: `किंवा हे Beuk ला करू द्या: दुरुस्ती अनुक्रमणिकेत नाव असलेल्या प्रत्येक ओळीवर, तिचे शब्द जसेच्या तसे ठेवून, एक विभाग सुरू करते. यात विभाग कुठे सुरू होतात ते बदलते, पुस्तकात काय लिहिले आहे ते नाही, आणि इतिहास ही आयात जपून ठेवतो.`
+- **ja** 日本語 *(UNSIGNED)*: `Beuk に任せることもできます。「修復」は、目次が挙げている各行で、その言葉をそのままにしてセクションを始めます。変わるのはセクションの始まる位置で、本に書かれた内容ではありません。今回の取り込みは履歴に残ります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `也可以交给 Beuk：修复会在目录列出的每一行处开始一个部分，文字保持原样。它改变的是各部分从哪里开始，而不是书里写的内容；历史记录会保留这次导入。`
+
+### `ir.k.contentsTitles`
+
+- **en** (source): The file’s contents page names {n} section that came in as a plain line: the card says how to fix the file
+- **es** Español *(UNSIGNED)*: `El índice del archivo nombra {n} sección que entró como una línea normal: la tarjeta explica cómo arreglar el archivo`
+- **fr** Français *(UNSIGNED)*: `La table des matières du fichier nomme {n} section arrivée comme une ligne ordinaire : la carte explique comment corriger le fichier`
+- **de** Deutsch *(UNSIGNED)*: `Das Inhaltsverzeichnis der Datei nennt {n} Abschnitt, der als normale Zeile ankam: Die Karte sagt, wie Sie die Datei korrigieren`
+- **it** Italiano *(UNSIGNED)*: `L’indice del file nomina {n} sezione arrivata come una riga normale: la scheda spiega come correggere il file`
+- **pt** Português *(UNSIGNED)*: `O índice do ficheiro nomeia {n} secção que entrou como uma linha normal: o cartão explica como corrigir o ficheiro`
+- **nl** Nederlands *(UNSIGNED)*: `De inhoudsopgave van het bestand noemt {n} onderdeel dat als gewone regel binnenkwam: de kaart zegt hoe je het bestand herstelt`
+- **pl** Polski *(UNSIGNED)*: `Pozycje spisu treści pliku, które przyszły jako zwykłe wiersze: {n}; karta mówi, jak poprawić plik`
+- **ru** Русский *(UNSIGNED)*: `Пунктов оглавления файла, пришедших обычными строками: {n}; на карточке сказано, как исправить файл`
+- **tr** Türkçe *(UNSIGNED)*: `Dosyanın içindekiler sayfası düz satır olarak gelen {n} bölümü adlandırıyor: kart dosyanın nasıl düzeltileceğini söylüyor`
+- **ar** العربية *(UNSIGNED)*: `عناوين في فهرس الملف وصلت سطورًا عادية: {n}؛ تشرح البطاقة كيف تصلح الملف`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ाइल की विषय-सूची {n} ऐसे खंड का नाम देती है जो सादी पंक्ति के रूप में आया: कार्ड बताता है कि फ़ाइल कैसे ठीक करें`
+- **mr** मराठी *(UNSIGNED)*: `फाइलची अनुक्रमणिका साध्या ओळीच्या रूपात आलेल्या {n} विभागाचे नाव देते: फाइल कशी दुरुस्त करायची ते कार्ड सांगते`
+- **ja** 日本語 *(UNSIGNED)*: `目次にあり普通の行として取り込まれた見出し: {n}。ファイルの直し方はカードに表示しています`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `文件目录中列出、却作为普通行导入的标题数为 {n}；卡片上写明了如何修正文件`
+
+### `ir.k.contentsTitlesPlural`
+
+- **en** (source): The file’s contents page names {n} sections that came in as plain lines: the card says how to fix the file
+- **es** Español *(UNSIGNED)*: `El índice del archivo nombra {n} secciones que entraron como líneas normales: la tarjeta explica cómo arreglar el archivo`
+- **fr** Français *(UNSIGNED)*: `La table des matières du fichier nomme {n} sections arrivées comme des lignes ordinaires : la carte explique comment corriger le fichier`
+- **de** Deutsch *(UNSIGNED)*: `Das Inhaltsverzeichnis der Datei nennt {n} Abschnitte, die als normale Zeilen ankamen: Die Karte sagt, wie Sie die Datei korrigieren`
+- **it** Italiano *(UNSIGNED)*: `L’indice del file nomina {n} sezioni arrivate come righe normali: la scheda spiega come correggere il file`
+- **pt** Português *(UNSIGNED)*: `O índice do ficheiro nomeia {n} secções que entraram como linhas normais: o cartão explica como corrigir o ficheiro`
+- **nl** Nederlands *(UNSIGNED)*: `De inhoudsopgave van het bestand noemt {n} onderdelen die als gewone regels binnenkwamen: de kaart zegt hoe je het bestand herstelt`
+- **pl** Polski *(UNSIGNED)*: `Pozycje spisu treści pliku, które przyszły jako zwykłe wiersze: {n}; karta mówi, jak poprawić plik`
+- **ru** Русский *(UNSIGNED)*: `Пунктов оглавления файла, пришедших обычными строками: {n}; на карточке сказано, как исправить файл`
+- **tr** Türkçe *(UNSIGNED)*: `Dosyanın içindekiler sayfası düz satır olarak gelen {n} bölümü adlandırıyor: kart dosyanın nasıl düzeltileceğini söylüyor`
+- **ar** العربية *(UNSIGNED)*: `عناوين في فهرس الملف وصلت سطورًا عادية: {n}؛ تشرح البطاقة كيف تصلح الملف`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ाइल की विषय-सूची {n} ऐसे खंडों के नाम देती है जो सादी पंक्तियों के रूप में आए: कार्ड बताता है कि फ़ाइल कैसे ठीक करें`
+- **mr** मराठी *(UNSIGNED)*: `फाइलची अनुक्रमणिका साध्या ओळींच्या रूपात आलेल्या {n} विभागांची नावे देते: फाइल कशी दुरुस्त करायची ते कार्ड सांगते`
+- **ja** 日本語 *(UNSIGNED)*: `目次にあり普通の行として取り込まれた見出し: {n}。ファイルの直し方はカードに表示しています`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `文件目录中列出、却作为普通行导入的标题数为 {n}；卡片上写明了如何修正文件`
