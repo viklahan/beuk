@@ -255,7 +255,7 @@ export function composeDocxSectionBody(d: DocxDocument, s: DocxSection, input: D
     return;
   }
   /* BEUK:wordback — a numbered Part is written "Part One: Ebb", as its chapters are, so the Word import reads it back as a Part */
-  const heading = s.type === "chapter" ? ((s.number ? "Chapter " + s.number + ": " : "") + (s.title || "Untitled Chapter"))
+  const heading = s.type === "chapter" ? ((chapterNumShown(s) ? "Chapter " + s.number + ": " : "") + (s.title || "Untitled Chapter")) /* BEUK:barechapter */
     : s.type === "part" && s.number ? "Part " + s.number + (s.title ? ": " + s.title : "") : (s.title || "");
   parts.push(docxPara(heading, "Heading1"));
   if (s.subtitle) parts.push(docxPara(s.subtitle, "Normal", Object.assign({ align: "center", rawRuns: docxRun(s.subtitle, { i: true }) }, ap)));
@@ -408,4 +408,18 @@ export function composeDocxFiles(input: DocxFilesInput): DocxFile[] {
     { path: "docProps/core.xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + esc(m.title || "") + "</dc:title>" + (m.author ? "<dc:creator>" + esc(m.author) + "</dc:creator>" : "") + "<cp:lastModifiedBy>Beuk</cp:lastModifiedBy></cp:coreProperties>" },
     { path: "docProps/app.xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Beuk</Application></Properties>' }
   ].concat(media.map((x) => ({ path: "word/media/" + x.name, content: x.data, base64: true }))); /* BEUK:signatures */
+}
+
+/* BEUK:barechapter (V, 2026-12-20) — a chapter whose heading was only its label and number ("Chapter One") holds that
+   heading as its title and the number as its number (the import's parseChapterHeading), and every place that set the
+   number before the title said it twice: "Ch. One — Chapter One" in the outline, "Chapter One" over "Chapter One" on its
+   opening page, "Chapter One: Chapter One" in the exports. Where the title is the label and the number again, the number
+   is not set before it: the heading stands once, as the writer typed it, and the book still holds both (a later title,
+   or another numbering, sets them apart again). One rule for the whole page: `npm run engine` writes it there as a
+   top-level function, and the chapter opening, the outline's labels and every export call it. */
+export function chapterNumShown(s: { number?: unknown; title?: unknown }): string {
+  const n = String((s && s.number) || '').trim();
+  if (!n) return '';
+  const ti = String((s && s.title) || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  return ti === ('chapter ' + n).toLowerCase() ? '' : String(s.number);
 }

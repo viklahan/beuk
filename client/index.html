@@ -23452,7 +23452,7 @@
       }
       function sectionLabel(s) {
         if (s.type === "part") return (s.number ? "Part " + s.number + " · " : "") + (s.title || "Untitled");
-        if (s.kind === "body") return (s.type === "chapter" && s.number ? "Chapter " + s.number + " · " : "") + (s.title || "Untitled");
+        if (s.kind === "body") return (s.type === "chapter" && chapterNumShown(s) ? "Chapter " + s.number + " · " : "") + (s.title || "Untitled"); /* BEUK:barechapter */
         return s.title;
       }
       /* ==== BEUK:rights ==== — what the book says about its own rights.
@@ -33818,7 +33818,7 @@
            book's page) — picture-book print sets no opening for it. */
         const untitled = section.type === "chapter" && !section.number && !String(section.title || "").trim();
         let h = '<header class="chapter-opening ch-' + esc(style) + (bdLayer ? " has-bd" : "") + (untitled ? " ch-untitled" : "") + '">' + (bdLayer || "");
-        if (section.type === "chapter" && section.number) h += '<p class="chapter-number">Chapter ' + esc(section.number) + "</p>";
+        if (section.type === "chapter" && chapterNumShown(section)) h += '<p class="chapter-number">Chapter ' + esc(section.number) + "</p>"; /* BEUK:barechapter */
         /* The heading flourish stands with the title — above it by
            default, or below it (under any subtitle) — book-wide,
            from the one styling choice. It is decoration, like the
@@ -34778,7 +34778,7 @@
             const isActive = s.id === state.activeId;
             const name = isPart
               ? (s.number ? t("import.type.part") + " " + s.number + " — " : "") + (s.title || t("side.untitled"))
-              : s.kind === "body" ? (s.number ? t("side.chapterAbbr") + " " + s.number + " — " : "") + (s.title || t("side.untitled")) : s.title;
+              : s.kind === "body" ? (chapterNumShown(s) ? t("side.chapterAbbr") + " " + s.number + " — " : "") + (s.title || t("side.untitled")) : s.title; /* BEUK:barechapter */
             html += '<div class="sec-item' + (isActive ? " active" : "") + (gCollapsed && !isActive ? " og-hidden" : "") + (inBook(s) ? "" : " excluded") + (isPart ? " part-item" : "") + (g === "Body" && inPart && !isPart ? " in-part" : "") + '" data-sec="' + esc(s.id) + '" role="button" tabindex="0" draggable="true">' +
               '<span class="drag"><i data-lucide="' + (isPart ? "bookmark" : s.kind === "body" ? "grip-vertical" : s.type === "toc" ? "list-ordered" : s.type === "cover" ? "image" : "file-text") + '"></i></span>' +
               '<span class="sec-name">' + esc(name) + '</span>' +
@@ -37857,7 +37857,7 @@
         const k = "import.type." + s.type, l = t(k);
         return l !== k ? l : "";
       }
-      const olName = (s) => { const n = olNumLabel(s), ti = String(s.title || "").trim(); return ti ? (s.type === "chapter" && s.number ? n + " — " + ti : ti) : (n || t("side.untitled")); };
+      const olName = (s) => { const n = olNumLabel(s), ti = String(s.title || "").trim(); return ti ? (s.type === "chapter" && chapterNumShown(s) ? n + " — " + ti : ti) : (n || t("side.untitled")); };
       function olScenes(s) {
         const txt = String(s.content || "");
         if (!txt.trim() || AUTO_TYPES.includes(s.type) || s.type === "part") return 0;
@@ -48315,7 +48315,7 @@
         if (typeof repairForImport !== "function" || !IR_REPAIR_HOLD) return text;
         if (IR_REPAIR_HOLD.ask) {
           if (IR_REPAIR_HOLD.pages) text = irPagesAsChapters(text); /* BEUK:fewchapters */
-          if (IR_REPAIR_HOLD.contents) text = irContentsAsHeadings(text).text; /* BEUK:contentstitles */
+          if (IR_REPAIR_HOLD.contents) { const cr = irContentsAsHeadings(text); text = cr.text; (cr.invented || []).forEach((h) => irAside("titlePage", h)); } /* BEUK:contentstitles, BEUK:inventedchapter */
           const r = repairForImport(text, IR_REPAIR_OPTS);
           if (IR_REC) IR_REC.repair = r;
           irRepairAside(text, r);
@@ -48392,7 +48392,18 @@
           return "# " + line.trim();
         });
         if (found < 3) return { text, titles: [] };
-        return { text: out.join("\n"), titles };
+        /* BEUK:inventedchapter (V, 2026-12-20) — the file's first heading a bare chapter number ("Chapter One", no
+           title), standing before the contents page, which does not name it: the file's maker set it over the title
+           page (the EPUB of 2026-12-18 held its title, by-line, contact lines and dedication under an "<h1>Chapter
+           One</h1>" the manuscript never had). It is no chapter of the book: its line comes out (its words counted with
+           the title page's, irRepairAtParse) and what stood under it is the book's front, read as every front is. */
+        const invented = [];
+        const first = out.findIndex((l) => /^#{1,6}[ \t]/.test(l));
+        if (first >= 0 && first < at) {
+          const h = bare(out[first]), m = h.match(CHAPTER_NUM_RE);
+          if (m && !m[2] && /^chapter\s/i.test(h) && want.indexOf(key(h)) < 0) { invented.push(h); out[first] = ""; }
+        }
+        return { text: out.join("\n"), titles, invented };
       }
       /* What the repair took out, handed to the tally as it happens (BEUK:importtally), so the tally names it rather than
          counting it lost: the page headers, the scene-break lines in another shape (now the book's own break), each
@@ -49102,12 +49113,17 @@
           if (!parsed[di]) return;
           const { doc, body, types } = parsed[di];
           /* an ARC copy's copyright page is never set aside: it is the copy's own (BEUK:arccopy) */
-          const skip = types.some((t) => EPUBIN_SKIP.has(t)) || (types.indexOf("copyright-page") !== -1 && !arc && (rd.meta.beuk || !!body.querySelector(".copyright")));
+          /* BEUK:titlepagefile — a page that says nothing about itself (no epub:type), before any page of the book's text,
+             holding nothing but the book's own title and its author as the package names them (an EPUB from another tool,
+             2026-12-18: titlepage.xhtml, its h1 the title and a line the creator), is the title page: it came in as a
+             two-word chapter. Its lines are read as a title page's are, and its words are the title page's in the tally. */
+          const titleFile = !types.length && !arc && !pages.some((p) => !p.skip) && epubTitleOnlyPage(body, rd.meta);
+          const skip = titleFile || types.some((t) => EPUBIN_SKIP.has(t)) || (types.indexOf("copyright-page") !== -1 && !arc && (rd.meta.beuk || !!body.querySelector(".copyright")));
           if (skip) { ir.epubSkipped++; irAside("pages", irTallyDomText(body, null)); }
           /* BEUK:titlepage — the title page is left out as a page (Beuk sets its own from the book's details), and its
              lines are read by the rule every format shares for what those details have a place for: the subtitle, the
              publisher and the ISBN, which the package often does not carry */
-          if (skip && types.indexOf("titlepage") !== -1 && !titleLines.length) {
+          if (skip && (titleFile || types.indexOf("titlepage") !== -1) && !titleLines.length) {
             Array.prototype.slice.call(body.getElementsByTagName("*")).forEach((e) => {
               if (!/^(p|h[1-6]|div|li)$/.test(epubTag(e)) || Array.prototype.some.call(e.children, (k) => /^(p|h[1-6]|div|li|ul|ol|section|header)$/.test(epubTag(k)))) return;
               const v = irTextBr(e).replace(/\s+/g, " ").trim();
@@ -49240,6 +49256,21 @@
           }
         }
         return epubSettle(pieces, ir);
+      }
+      /* BEUK:titlepagefile — the page's lines, each the book's title, its author or "By" and the author, and the title
+         among them: nothing else on it (no picture, no other words). */
+      function epubTitleOnlyPage(body, meta) {
+        const title = irLoose(meta && meta.title), author = irLoose(meta && meta.author);
+        if (!title || body.getElementsByTagName("img").length || body.getElementsByTagName("svg").length) return false;
+        const ok = new Set([title].concat(author ? [author, "by" + author] : []));
+        const lines = [];
+        Array.prototype.slice.call(body.getElementsByTagName("*")).forEach((e) => {
+          if (!/^(p|h[1-6]|div|li)$/.test(epubTag(e)) || Array.prototype.some.call(e.children, (k) => /^(p|h[1-6]|div|li|ul|ol|section|header)$/.test(epubTag(k)))) return;
+          const v = irLoose(irTextBr(e));
+          if (v) lines.push(v);
+        });
+        const all = irLoose(body.textContent);
+        return lines.length > 0 && lines.length <= 4 && lines.some((l) => l === title) && lines.every((l) => ok.has(l)) && all === lines.join("");
       }
       function importEpubRead(name, rd) {
         const ir = irBegin(name, "epub");
@@ -51247,7 +51278,7 @@
       function irFinish(ir, pieces, det) {
         IR_REC = null;
         const secById = (id) => state.sections.find((s) => s.id === id) || null;
-        const secName = (s) => s ? (s.kind === "body" && s.type === "chapter" ? (s.number ? t("side.chapterAbbr") + " " + s.number + " — " : "") + (s.title || t("side.untitled")) : (s.title || t("import.type." + s.type))) : "";
+        const secName = (s) => s ? (s.kind === "body" && s.type === "chapter" ? (chapterNumShown(s) ? t("side.chapterAbbr") + " " + s.number + " — " : "") + (s.title || t("side.untitled")) : (s.title || t("import.type." + s.type))) : "";
         /* BEUK:tableimport — the blocks a table's placeholder stands as: a "::: table" block (irTableFence); plain rows
            (irTableLines, the caption a paragraph above them) where a block cannot hold it — more columns than
            IR_TABLE_MAX_COLS, or a placeholder inside another block (tb.loose); a table with no words, its caption alone */
@@ -58909,7 +58940,7 @@
           }
           default: {
             let h;
-            if (s.type === "chapter") h = "## " + (s.number ? "Chapter " + s.number + ": " : "") + (s.title || "Untitled");
+            if (s.type === "chapter") h = "## " + (chapterNumShown(s) ? "Chapter " + s.number + ": " : "") + (s.title || "Untitled"); /* BEUK:barechapter */
             else h = "## " + (s.title || "");
             if (s.subtitle) h += "\n\n*" + s.subtitle + "*";
             if (s.epigraph && s.epigraph.text) {
@@ -62130,7 +62161,7 @@
           return;
         }
         /* BEUK:wordback — a numbered Part is written "Part One: Ebb", as its chapters are, so the Word import reads it back as a Part */
-        const heading = s.type === "chapter" ? ((s.number ? "Chapter " + s.number + ": " : "") + (s.title || "Untitled Chapter"))
+        const heading = s.type === "chapter" ? ((chapterNumShown(s) ? "Chapter " + s.number + ": " : "") + (s.title || "Untitled Chapter")) /* BEUK:barechapter */
           : s.type === "part" && s.number ? "Part " + s.number + (s.title ? ": " + s.title : "") : (s.title || "");
         parts.push(docxPara(heading, "Heading1"));
         if (s.subtitle) parts.push(docxPara(s.subtitle, "Normal", Object.assign({ align: "center", rawRuns: docxRun(s.subtitle, { i: true }) }, ap)));
@@ -62249,6 +62280,12 @@
           { path: "docProps/core.xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + esc(m.title || "") + "</dc:title>" + (m.author ? "<dc:creator>" + esc(m.author) + "</dc:creator>" : "") + "<cp:lastModifiedBy>Beuk</cp:lastModifiedBy></cp:coreProperties>" },
           { path: "docProps/app.xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Beuk</Application></Properties>' }
         ].concat(media.map((x) => ({ path: "word/media/" + x.name, content: x.data, base64: true }))); /* BEUK:signatures */
+      }
+      function chapterNumShown(s) {
+        const n = String((s && s.number) || '').trim();
+        if (!n) return '';
+        const ti = String((s && s.title) || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        return ti === ('chapter ' + n).toLowerCase() ? '' : String(s.number);
       }
       /* ==== /BEUK:generated:docx ==== */
       function buildDocxNumberingXml() {
@@ -62635,7 +62672,7 @@
       }
       const msWordsLine = (plan) => "about " + plan.rounded.toLocaleString("en-US") + " " + plan.unit;
       function msHeading(s) {
-        if (s.type === "chapter") return s.number ? "Chapter " + s.number + (s.title ? ": " + s.title : "") : (s.title || "Untitled Chapter");
+        if (s.type === "chapter") return chapterNumShown(s) ? "Chapter " + s.number + (s.title ? ": " + s.title : "") : (s.title || "Untitled Chapter"); /* BEUK:barechapter */
         if (s.type === "part") return s.number ? "Part " + s.number + (s.title ? ": " + s.title : "") : (s.title || "Part");
         return s.title || "";
       }
@@ -63220,11 +63257,11 @@
       /* The spoken header ACX asks every file to carry ("Prologue",
          "Chapter 1"). */
       function acxSpokenHeader(s) {
-        if (s.type === "chapter") return (s.number ? "Chapter " + s.number + (s.title ? ": " + s.title : "") : (s.title || "Untitled Chapter"));
+        if (s.type === "chapter") return (chapterNumShown(s) ? "Chapter " + s.number + (s.title ? ": " + s.title : "") : (s.title || "Untitled Chapter")); /* BEUK:barechapter */
         return s.title || sectionLabel(s) || "Untitled";
       }
       function acxFileTitle(s) {
-        const raw = s.type === "chapter" ? (s.number ? "Chapter " + s.number + (s.title ? " - " + s.title : "") : (s.title || "Chapter")) : (s.title || "Section");
+        const raw = s.type === "chapter" ? (chapterNumShown(s) ? "Chapter " + s.number + (s.title ? " - " + s.title : "") : (s.title || "Chapter")) : (s.title || "Section"); /* BEUK:barechapter */
         return raw.replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim().slice(0, 80) || "Section";
       }
       /* One section's script lines. Footnotes become narrator-decision

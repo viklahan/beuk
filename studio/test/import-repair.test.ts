@@ -447,7 +447,7 @@ describe('a file whose contents page names sections that came in as plain lines'
     const p = (s: string) => '<p>' + x(s) + '</p>';
     const h = (s: string) => (o.headed ? '<h2>' + x(s) + '</h2>' : p(s));
     const toc = o.contents === false ? [] : ['Table Of Content', 'Preface\tIII', ...STORIES.map((t, i) => t + '\t' + (1 + i * 7)), ...BACK.map((t, i) => t + '\t' + (40 + i))];
-    return ['<h1>Chapter One</h1>', p('A Made-Up Book'), p('Small Tales for Testing'), p('By A. Writer'), p('For Someone,'), h('Preface'), p('Dear reader, ' + PROSE + '.'),
+    return ['<h1>Chapter One</h1>', p('A Made-Up Book'), p('Small Tales for Testing'), p('By A. Writer'), p('A. Writer'), p('a.writer@example.invalid'), p('+1 555 0100'), p('Springfield'), p('For Someone,'), h('Preface'), p('Dear reader, ' + PROSE + '.'),
       ...toc.map(p), ...STORIES.flatMap((t, i) => [h(t), ...story(i).map(p)]), h('Acknowledgements'), p('Thank you, ' + PROSE + '.'), h('Glossary'), p('Kite — ' + PROSE + '.')].join('\n');
   }
   async function epub(o: { contents?: boolean; headed?: boolean } = {}): Promise<Uint8Array> {
@@ -505,6 +505,32 @@ describe('a file whose contents page names sections that came in as plain lines'
     expect(offer(well.rep)).toBeUndefined();
     const none = await importDocx(await epub({ contents: false }), { supplied: true, repair: false, name: 'made-up.epub' });
     expect(offer(none.rep)).toBeUndefined();
+  }, 120_000);
+
+  /* BEUK:titlepagefile — the title-page file says nothing about itself (no epub:type) and holds only the book's title
+     and its author, as the package names them: it is the title page, not a two-word chapter */
+  it('a page holding only the book\u2019s title and author is the title page, not a chapter', async () => {
+    const { rep, secs } = await importDocx(await epub(), { supplied: true, repair: false, name: 'made-up.epub' });
+    expect(secs.some((s) => s.title === 'A Made-Up Book Manuscript Word')).toBe(false);
+    expect((rep.tally as Rec).unaccounted).toBe(0);
+  }, 120_000);
+
+  /* BEUK:inventedchapter (V, 2026-12-20) — the file's only heading, a bare "Chapter One" its maker set over the title
+     page, is no chapter of the book: it stands before the contents page and the contents page does not name it. Asked
+     for from the card, its lines are the book's front, read by the rules every format shares: the title page (its
+     subtitle to the book's details, its contact lines to the manuscript's), and the dedication. */
+  it('asked for: the invented "Chapter One" over the title page is no chapter; its lines are the book\u2019s front', async () => {
+    const { rep, secs, doc } = await importDocx(await epub(), { supplied: true, repair: true, contents: true, name: 'made-up.epub' });
+    expect(secs.some((s) => s.title === 'Chapter One')).toBe(false);
+    const chapters = secs.filter((s) => s.kind === 'body' && s.type === 'chapter');
+    expect(chapters[0] && chapters[0].title).toBe('The Red Kite');
+    const ded = secs.find((s) => s.type === 'dedication');
+    expect(loose(ded!.content)).toBe(loose('For Someone,'));
+    expect((doc.meta as Rec).subtitle).toBe('Small Tales for Testing');
+    expect((doc.manuscript as Rec).email).toBe('a.writer@example.invalid');
+    /* no line of the title page is in any section */
+    for (const sec of secs) expect(sec.content).not.toMatch(/example\.invalid|555 0100|Small Tales for Testing/);
+    expect((rep.tally as Rec).unaccounted).toBe(0);
   }, 120_000);
 
   it('a contents page whose lines the book does not repeat on lines of their own gives no offer', async () => {
