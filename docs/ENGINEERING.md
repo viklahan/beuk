@@ -5195,6 +5195,17 @@ repo) on every pull request, on every push to `main`, and by hand
   `python -I -X utf8 <file>` on Python 3.14, the version the editor runs on
   at the Legion. They need only the standard library and no network: each
   test puts its source page in a throwaway cache (V, 2026-12-07).
+- **blog desk (browser)**: the blog desk's tests that the server job
+  condition-skips, run where their tools are: the 13 that drive Chromium
+  (`tests/blog-desk-browser.test.ts`, the editor's keys, clicks, pastes
+  and autosave; `tests/blog-desk-pdf.test.ts`, the PDF) and the 2 that make
+  pictures with the importer's `write_pictures`, which needs Pillow
+  (`tests/blog-desk-edit.test.ts`, `tests/blog-desk-import.test.ts`). The
+  job runs in Playwright's image with `.github/actions/browser`, and makes
+  a Pillow 13.0.0 venv on uv's Python 3.14 (`DESK_PYTHON`); Pillow stays
+  out of both package.json files. Until 2026-12-20 these 15 never ran in
+  CI. A skip here would be fake-green, so the job fails unless the TAP
+  summary says `# skipped 0`.
 - **page self-checks**: `node tools/page-selfchecks/run.mjs` with
   playwright-core 1.61.1 installed outside the checkout
   (`.github/actions/browser`, which exports `PLAYWRIGHT_CORE`) and
