@@ -4,7 +4,7 @@
    A check states what it found: a pass says so too. */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { checkBlogContent, INLINE_PICTURE, parsePost, type BlogContent, type BlogPost } from '../../../src/blog/content.js';
+import { checkBlogContent, parsePost, picturesIn, withoutPictures, type BlogContent, type BlogPost } from '../../../src/blog/content.js';
 import { longDate } from '../../../src/blog/render.js';
 import { frontMatter } from '../../../src/weekly/content.js';
 import { parseArticle } from './article.js';
@@ -118,7 +118,7 @@ export function checkArticle(o: { text: string; slug: string; dir: string; publi
       readMinutes: n('readMinutes'), made: str('made'), stampCaption: null, thumbnail: str('thumbnail') || 'thumb.jpg',
       thumbnailWidth: n('thumbnailWidth'), thumbnailHeight: n('thumbnailHeight'), thumbnailAlt: str('thumbnailAlt'),
       thumbnailCaption: str('thumbnailCaption') || null, bodyFont: null, headingFont: null, pictureVersion: '',
-      pictures: [...body.matchAll(INLINE_PICTURE)].map((m) => ({ file: m[1], width: Number(m[2]), height: Number(m[3]), version: '', alt: m[4], caption: m[5] ?? null })),
+      pictures: picturesIn(body),
       body,
     };
   }
@@ -138,7 +138,7 @@ export function checkArticle(o: { text: string; slug: string; dir: string; publi
   `The closing card, “${closingName}”, holds a list.`);
 
   // d. No picture in the closing section.
-  const late = closingAt < 0 ? 0 : articleLines.slice(closingAt).filter((l) => l.includes('<figure class="pic">')).length;
+  const late = closingAt < 0 ? 0 : articleLines.slice(closingAt).filter((l) => l.startsWith('<figure class="pic')).length;
   add('d', late ? [`${s(late, 'picture')} in the closing section, “${closingName}”: pictures stand before it`] : [], 'No picture in the closing section.');
 
   // e. The line layout, as the importer writes it (the tests split the body on newlines). A block that does not read
@@ -172,7 +172,7 @@ export function checkArticle(o: { text: string; slug: string; dir: string; publi
 
   // i. Pictures in the one form, each with its files, none placed twice.
   const i = [...content.i];
-  if (/fonts\.googleapis|<img|<style|<script/.test(body.replace(INLINE_PICTURE, ''))) i.push('A picture, style, script or web font outside the one picture form');
+  if (/fonts\.googleapis|<img|<style|<script/.test(withoutPictures(body))) i.push('A picture, style, script or web font outside the one picture form');
   add('i', i, post.pictures.length ? `${s(post.pictures.length, 'picture')} in the article, each with its file and its 640 copy; the lead picture's files are here.` : 'The lead picture\'s files are here; no picture in the article.');
 
   // j. A lead picture, never taller than wide.
@@ -202,7 +202,7 @@ export function checkArticle(o: { text: string; slug: string; dir: string; publi
   let headed = false;
   lines.forEach((line, k) => {
     if (line.startsWith('<h2>')) headed = true;
-    if (!line.startsWith('<figure class="pic">')) return;
+    if (!line.startsWith('<figure class="pic">') && !line.startsWith('<figure class="pic pair">')) return;
     const prev = lines[k - 1] ?? '';
     const next = lines[k + 1] ?? '';
     const file = /src="([^"]+)"/.exec(line)?.[1] ?? 'a picture';

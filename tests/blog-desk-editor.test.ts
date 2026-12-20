@@ -12,7 +12,7 @@ import { Fragment, Slice, type Node as PMNode } from 'prosemirror-model';
 import { AllSelection, EditorState, NodeSelection, TextSelection, type Transaction } from 'prosemirror-state';
 import { history, undo } from 'prosemirror-history';
 import {
-  addSection, addToBox, around, closerPlugin, closingIndex, current, deleteBlock, insertBlock, kindsHere, leaveList, moveBlock, moveSection, oneLinePaste,
+  addSection, addToBox, around, closerPlugin, closingIndex, current, deleteBlock, insertBlock, kindsHere, leaveList, moveBlock, moveSection, oneLinePaste, pairPictures, splitPair,
   findWords, PALETTE, placed, sections, selectionAt, setList, setTextKind, tableAct, toggleCite, whyNot, type Section,
 } from '../tools/blog/desk/editor/blocks.js';
 import { articleToDoc, blockToNode, docToText, flatten, newArticleText, nodeToEl, renumberSources } from '../tools/blog/desk/editor/convert.js';
@@ -227,14 +227,14 @@ function editing(text: string) {
 }
 const fonts = () => readFileSync(path.join(ROOT, '2026-12-06-the-most-overused-book-fonts', 'post.html'), 'utf8');
 
-test('the palette: the 19 blocks in their six groups, each one a block the blog reads', () => {
+test('the palette: the 20 blocks in their six groups, each one a block the blog reads', () => {
   assert.deepEqual([...new Set(PALETTE.map((e) => e.group))], ['Text', 'Quotes', 'Lists', 'Boxes and data', 'Pictures and breaks', 'Ending']);
   assert.deepEqual(PALETTE.map((e) => e.name), ['Paragraph', 'Lede', 'Heading', 'Sub-heading', 'Label', 'Pull quote', 'Quote', 'Excerpt', 'Featured quote',
-    'Bullet list', 'Numbered list', 'Check list', 'Numbered checks', 'Example box', 'Table', 'Picture', 'Section break', 'Closing card', 'Sources']);
+    'Bullet list', 'Numbered list', 'Check list', 'Numbered checks', 'Example box', 'Table', 'Code block', 'Picture', 'Section break', 'Closing card', 'Sources']);
   const kinds: Record<string, string> = {
     Paragraph: 'paragraph', Lede: 'lede', Heading: 'heading', 'Sub-heading': 'subheading', Label: 'label', 'Pull quote': 'pull', Quote: 'quote',
     Excerpt: 'excerpt', 'Bullet list': 'bullets', 'Numbered list': 'numbered', 'Check list': 'checks', 'Numbered checks': 'numbered-checks',
-    'Example box': 'example', Table: 'table', 'Section break': 'break', 'Featured quote': 'featured',
+    'Example box': 'example', Table: 'table', 'Section break': 'break', 'Featured quote': 'featured', 'Code block': 'code',
   };
   for (const e of PALETTE.filter((x) => x.make)) {
     const written = serialize(nodeToEl(e.make!())!);
@@ -316,6 +316,67 @@ ${src.slice(at)}`;
     assert.deepEqual(kinds, ['paragraph', empty.includes('featured') ? 'featured' : 'quote'], empty);
     assert.equal(doc.save().text, `---\ntitle: T\n---\n<p>Words.</p>\n${empty}\n`);
   }
+});
+
+test('a code block: read and written back byte for byte, its lines, spaces and characters kept; typed into; made from the menu (V, 2026-12-20)', () => {
+  const src = fonts();
+  const code = '<pre><code>body {<br />  font-family: "Literata", Georgia, serif;<br />  margin: 0 &lt;auto&gt; &amp; more;<br /><br />}</code></pre>';
+  const at = src.indexOf('<hr />');
+  const text = `${src.slice(0, at)}${code}\n${src.slice(at)}`;
+  assert.equal(parseArticle(text).blocks.find((b) => b.raw === code)!.kind, 'code');
+  // anything else in a pre is not a code block the desk writes: kept as stored, locked
+  for (const other of ['<pre class="x"><code>a</code></pre>', '<pre><code><b>a</b></code></pre>', '<pre>a</pre>', '<pre><code class="css">a</code></pre>']) {
+    assert.equal(parseArticle(`---\ntitle: T\n---\n${other}\n`).blocks[0].kind, 'locked', other);
+  }
+  const ed = editing(text);
+  assert.deepEqual(ed.save().problems, []);
+  assert.equal(ed.save().text, text, 'read and written back, byte for byte');
+  const node = flatten(ed.state.doc).find((n) => n.type.name === 'code_block')!;
+  assert.equal(node.textContent, 'body {\n  font-family: "Literata", Georgia, serif;\n  margin: 0 <auto> & more;\n\n}', 'its lines as typed');
+  // typed: new lines and leading spaces go in as written, the block still one stored line
+  const b = ed.at((n) => n.type.name === 'code_block');
+  ed.run(ed.state.tr.insertText('/* the body */\n', b.pos + 1));
+  const saved = ed.save().text!;
+  assert.ok(saved.includes('<pre><code>/* the body */<br />body {<br />  font-family'), 'a typed line, then the code');
+  assert.equal(parseArticle(saved).blocks.filter((x) => x.kind === 'code').length, 1);
+  // from the menu: an empty one, read back as a code block; not in the closing card
+  const menu = PALETTE.find((e) => e.name === 'Code block')!;
+  assert.equal(serialize(nodeToEl(menu.make!())!), '<pre><code></code></pre>');
+  const closing = closingIndex(flatten(ed.state.doc));
+  assert.match(whyNot(menu, ed.state, closing + 1)!, /^Not in the closing card/);
+  assert.equal(whyNot(menu, ed.state, closing), null);
+});
+
+test('a picture pair: two pictures one after the other made a pair under the first one\'s caption, and two again (V, 2026-12-20)', () => {
+  const src = fonts();
+  const pic3 = src.split('\n').find((l) => l.includes('src="pic-3.jpg"'))!;
+  const second = '<figure class="pic"><img src="pic-5.jpg" width="1600" height="1600" alt="A second picture, described for a reader who cannot see it." /></figure>';
+  const text = src.replace(`${pic3}\n`, `${pic3}\n${second}\n`);
+  const ed = editing(text);
+  // only from a picture, and only with a picture right after it
+  ed.at((n) => n.type.name === 'paragraph');
+  assert.equal(pairPictures(ed.state), 'Select a picture first.');
+  ed.at((n) => n.type.name === 'picture' && n.attrs.src === 'pic-5.jpg');
+  assert.match(pairPictures(ed.state) as string, /two pictures one after the other/);
+  // a pair has one caption: a second picture that has its own is refused, never dropped
+  const captioned = editing(text.replace(second, second.replace('</figure>', '<figcaption>Its own words.</figcaption></figure>')));
+  captioned.at((n) => n.type.name === 'picture' && n.attrs.src === 'pic-3.jpg');
+  assert.match(pairPictures(captioned.state) as string, /take the second picture’s caption off first/);
+  ed.at((n) => n.type.name === 'picture' && n.attrs.src === 'pic-3.jpg');
+  ed.run(pairPictures(ed.state));
+  const paired = ed.save().text!;
+  const caption = /<figcaption>(.*?)<\/figcaption>/.exec(pic3)![1];
+  const line = paired.split('\n').find((l) => l.startsWith('<figure class="pic pair">'))!;
+  assert.equal(line, `<figure class="pic pair">${/<img [^>]*\/>/.exec(pic3)![0]}${/<img [^>]*\/>/.exec(second)![0]}<figcaption>${caption}</figcaption></figure>`);
+  assert.equal(paired.split('\n').length, text.split('\n').length - 1, 'two lines became one');
+  // read again, it is a pair, and comes back byte for byte
+  assert.equal(parseArticle(paired).blocks.find((x) => x.raw === line)!.kind, 'pair');
+  const again = editing(paired);
+  assert.deepEqual(again.save(), { text: paired, problems: [] });
+  // two pictures again: the caption goes back with the first, and the article is as it was
+  again.at((n) => n.type.name === 'picture_pair');
+  again.run(splitPair(again.state));
+  assert.equal(again.save().text, text);
 });
 
 test('inserting, moving and deleting a block: the closing section follows, and every other block keeps its bytes', () => {

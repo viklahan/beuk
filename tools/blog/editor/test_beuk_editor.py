@@ -91,6 +91,24 @@ class CitationsOfTwoSources(unittest.TestCase):
         self.assertTrue(all("1,2" not in s and "2 Then" not in s for s, _ in be.claims(b)))
 
 
+class CodeBlocks(unittest.TestCase):
+    """A code block (the desk's <pre><code>, V 2026-12-20) is code, not prose: no claim, quotation or statement."""
+
+    BODY = ('<p>Set the face on the body. <sup><a href="#s1">1</a></sup></p>\n'
+            '<pre><code>body {<br />  font-family: "Literata", Georgia, serif;<br />}</code></pre>\n'
+            '<p>Then check it.</p>')
+
+    def test_no_claim_or_quotation_is_read_from_code(self):
+        self.assertEqual([s.strip() for s, _ in be.claims(self.BODY)], ["Set the face on the body.", "Then check it."])
+        self.assertEqual(be.quotations(self.BODY), [])
+
+    def test_no_statement_is_read_from_code(self):
+        self.assertEqual(be.statements(self.BODY), ["Set the face on the body.", "Then check it."])
+
+    def test_the_reading_text_leaves_code_out(self):
+        self.assertNotIn("font-family", be.reading_text(self.BODY))
+
+
 class FigureForms(unittest.TestCase):
     """The page may write a figure another way: £93 as £93.00, 145 percent as 145%."""
 

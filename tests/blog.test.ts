@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { checkBlogContent, checkMovedPosts, INLINE_PICTURE, loadBlogContent, MOVED_POSTS, pictureVersion, type BlogContent, type BlogPost } from '../src/blog/content.js';
+import { checkBlogContent, checkMovedPosts, INLINE_PICTURE, loadBlogContent, MOVED_POSTS, pictureVersion, picturesIn, withoutPictures, type BlogContent, type BlogPost } from '../src/blog/content.js';
 import { blogCssHref, longDate, quotesPrices, renderBlogIndex, renderBlogPost, withCloser } from '../src/blog/render.js';
 import { createTestDb, startTestServer, testConfig } from './helpers.js';
 
@@ -52,7 +52,7 @@ test('blog content: the twenty-six articles, newest first, whole', () => {
     assert.ok(!p.body.includes('claude.ai'), `${p.slug}: no claude.ai link`);
     // The written page's own fonts, logos, stamps and styles stay behind; a picture placed through
     // pictures.txt is the only <img> an article may hold, in the one form the importer writes.
-    assert.ok(!/fonts\.googleapis|<img|<style|<script/.test(p.body.replace(INLINE_PICTURE, '')), `${p.slug}: the article's own fonts, pictures and styles stayed behind`);
+    assert.ok(!/fonts\.googleapis|<img|<style|<script/.test(withoutPictures(p.body)), `${p.slug}: the article's own fonts, pictures and styles stayed behind`);
     const sources = (p.body.match(/<li id="s\d+">/g) ?? []).length;
     assert.ok(sources >= 10, `${p.slug}: ${sources} sources`);
   }
@@ -586,7 +586,7 @@ test('blog: no picture in an article\'s last section, the closing list (V, 2026-
     const end = blocks.findIndex((b) => b.startsWith('<section class="sources">'));
     const article = blocks.slice(0, end);
     const closing = article.map((b, k) => [b, k] as const).filter(([b]) => b.startsWith('<h2>')).pop()!;
-    const late = article.slice(closing[1]).filter((b) => b.includes('<figure class="pic">'));
+    const late = article.slice(closing[1]).filter((b) => b.startsWith('<figure class="pic'));
     assert.deepEqual(late, [], `${p.slug}: a picture in its closing section, ${closing[0]}`);
   }
   // the five that broke it on 2026-12-05 now end the section before the closing list with their last picture
@@ -661,6 +661,39 @@ test('blog content: the check names what an article must not hold', () => {
   assert.match(own(ok.replace('<section', '<img src="pic-1.jpg" width="1600" height="873" alt="" />\n<section')).join(' | '), /a picture in the article that is not/);
   assert.match(own(ok.replace('<section', fig('pic-1.jpg').replace('alt=""', 'alt="x" onerror="y"') + '<section')).join(' | '), /a picture in the article that is not|onerror/);
   assert.match(own(ok.replace('<section', fig('pic-1.jpg') + fig('pic-1.jpg') + '<section')).join(' | '), /one picture placed twice/);
+});
+
+test('blog content: a code block and a picture pair, as the desk writes them, pass the check and are served (V, 2026-12-20)', () => {
+  const real = loadBlogContent('en');
+  const p = real.posts.find((x) => x.slug === 'the-most-overused-book-fonts')!;
+  const as = (body: string): BlogPost => ({ ...p, body, pictures: picturesIn(body, (f) => pictureVersion(p.dir, f)) });
+  const check = (body: string) => {
+    const post = as(body);
+    return checkBlogContent({ posts: [post], bySlug: new Map([[post.slug, post]]), stamp: '' });
+  };
+  const ok = '<p>Words.<sup><a href="#s1">1</a></sup></p>\n<section class="sources">\n<h2>Sources</h2>\n<ol>\n<li id="s1">A source.</li>\n</ol>\n</section>';
+  const code = '<pre><code>body {<br />  font-family: "Literata", Georgia, serif;<br />  margin: 0 &lt;auto&gt; &amp; more;<br />}</code></pre>';
+  const pair = '<figure class="pic pair"><img src="pic-3.jpg" width="1600" height="1600" alt="" /><img src="pic-5.jpg" width="1600" height="1600" alt="" /><figcaption>Both, side by side.</figcaption></figure>';
+  const body = ok.replace('<section', `${code}\n${pair}\n<section`);
+  assert.deepEqual(check(body), [], 'a code block and a pair are what the blog serves');
+  // a pair's two pictures are two of the article's pictures, the caption going with the first
+  assert.deepEqual(as(body).pictures.map((x) => [x.file, x.caption]), [['pic-3.jpg', 'Both, side by side.'], ['pic-5.jpg', null]]);
+  assert.match(check(body.replace('pic-5.jpg', 'pic-9.jpg')).join(' | '), /its picture pic-9\.jpg is missing/);
+  assert.match(check(body.replace('class="pic pair"', 'class="pic trio"')).join(' | '), /<figure class="trio"> is not something the blog serves|a picture in the article that is not/);
+  assert.match(check(body.replace('<pre>', '<pre class="x">')).join(' | '), /<pre class="x"> is not something the blog serves/);
+  assert.equal(withoutPictures(body).includes('<img'), false);
+  // served: the code as written; each picture of the pair its half-column copy, lazily, with its own version
+  const html = renderBlogPost(testConfig(), real, as(body));
+  assert.ok(html.includes(code), 'the code block, its lines and characters as stored');
+  const [v3, v5] = ['pic-3.jpg', 'pic-5.jpg'].map((f) => pictureVersion(p.dir, f));
+  assert.ok(/^[0-9a-f]{10}$/.test(v3) && /^[0-9a-f]{10}$/.test(v5));
+  const img = (f: string, v: string) => `<img src="/blog/${p.slug}/${f.replace('.jpg', '-640.jpg')}?v=${v}" srcset="/blog/${p.slug}/${f.replace('.jpg', '-640.jpg')}?v=${v} 640w, /blog/${p.slug}/${f}?v=${v} 1600w" sizes="(max-width: 560px) calc(100vw - 78px), (max-width: 780px) calc(50vw - 45px), 324px" width="1600" height="1600" alt="" loading="lazy" decoding="async" />`;
+  assert.ok(html.includes(`<figure class="pic pair">${img('pic-3.jpg', v3)}${img('pic-5.jpg', v5)}<figcaption>Both, side by side.</figcaption></figure>`), 'the pair, served');
+  // blog.css draws both: the code block on its own ground, scrolling sideways; the pair in two columns, one on a phone
+  const css = readFileSync(path.join(import.meta.dirname, '..', 'client', 'site', 'blog.css'), 'utf8');
+  assert.match(css, /\.post-body pre\{[^}]*overflow-x:auto[^}]*white-space:pre/);
+  assert.match(css, /\.post-body figure\.pic\.pair\{display:grid;grid-template-columns:1fr 1fr/);
+  assert.match(css, /@media\(max-width:560px\)\{\.post-body figure\.pic\.pair\{grid-template-columns:1fr\}/);
 });
 
 test('blog pages: the index, an article, its picture; the site shell; unknown addresses are "page not found"', async () => {

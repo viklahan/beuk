@@ -119,7 +119,8 @@ repo included.
 2. THE BLOCK MAP
 
 The 19 blocks the desk offers, in six groups, then the inline marks. Every markup sample below is a real
-line from a post; "…" marks lines left out.
+line from a post; "…" marks lines left out. Two blocks came after v1 (2026-12-20): the code block (14a) and
+the picture pair (15a), so the palette now holds 20 (the pair is made from two pictures, not from the palette).
 
 TEXT
 1. Paragraph: <p>…</p>
@@ -223,6 +224,13 @@ BOXES AND DATA
     - In the posts: 13 wrapped, and 2 bare <table> with no tablewrap (reader-friendly-margins-line-lengths,
       what-ai-means-for-independent-authors).
     - A new table is always wrapped. A bare one is kept bare (D9).
+14a. Code block (V, 2026-12-20: "Build it", after the code-and-pairs preview). No post holds one yet:
+      <pre><code>body {<br />  font-family: "Literata", Georgia, serif;<br />}</code></pre>
+    - One line, as every block: each line of the code its words, a <br /> between lines. No mark, no attribute.
+      Spaces are kept; &lt; &gt; &amp; as the serializer writes them.
+    - blog.css (.post-body pre) sets it in IBM Plex Mono on the site's pale green, left aligned, never
+      hyphenated; a long line scrolls sideways. Not in the closing card.
+    - Any other <pre> is kept locked. beuk_editor.py reads no claim, quotation or statement from it.
 
 PICTURES AND BREAKS
 15. Picture:
@@ -235,6 +243,17 @@ PICTURES AND BREAKS
     - Pictures are numbered pic-1, pic-2, … in reading order, as the importer numbers them. The desk renames
       the files when a picture moves (my call).
     - In the posts: 135, of which 35 have a caption.
+15a. Picture pair (V, 2026-12-20). No post holds one yet:
+      <figure class="pic pair"><img src="pic-3.jpg" width="1600" height="1600" alt="" /><img src="pic-4.jpg" width="1600" height="1600" alt="" /><figcaption>Both, side by side.</figcaption></figure>
+    - One line, in exactly the form PICTURE_PAIR in src/blog/content.ts matches. Each img as in 15; one
+      optional figcaption, under both.
+    - The blog counts its two pictures as two (picturesIn): the caption goes with the first, the second has
+      none, so the captions table holds the caption once.
+    - Made in the desk from a picture and the picture right after it ("Pair with the next picture"); a second
+      picture with its own caption is refused, never dropped. "Make them two pictures again" splits it, the
+      caption going with the first.
+    - The renderer serves each picture at half the column (sizes 324px, its 640 px copy); blog.css sets the
+      two side by side at one height (object-fit: cover), stacked below 560 px.
 16. Section break: <hr />
     - The renderer draws each one as the Beuk mark between rules (div.brk). In the posts: 158.
 
@@ -469,8 +488,9 @@ PDF (slice 3)
 
 8. NOT IN V1
 
-- Code blocks, picture pairs, and any restyle.
-- Any change to blog.css, to BODY_TAGS, BODY_CLASSES or BODY_ATTRS, or to the renderer.
+- Any restyle. (Code blocks and picture pairs came after v1: 14a and 15a, with their changes to blog.css,
+  BODY_TAGS (pre), BODY_CLASSES (figure pair) and the renderer, V 2026-12-20.)
+- Any other change to blog.css, to BODY_TAGS, BODY_CLASSES or BODY_ATTRS, or to the renderer.
 - Nested lists.
 - Changing a published post's address, or deleting a published post.
 - Other languages: BLOG_LANGS is ['en'].
