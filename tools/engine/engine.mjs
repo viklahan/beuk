@@ -41,7 +41,7 @@ export const MODULES = [
   {
     id: 'docx', source: 'src/book/docx/docx.ts',
     exports: ['composeDocxNumberingXml', 'composeDocxDocumentStart', 'composeDocxTitlePage', 'docxTocListed', 'docxTocMarks', 'docxMarkSection', 'composeDocxDocumentSection', 'composeDocxSectionBody', 'composeDocxDocumentEnd', 'docxParaLookOf', 'docxBookSpacing',
-      'composeDocxStylesXml', 'composeDocxDocumentRelsXml', 'composeDocxFiles'],
+      'composeDocxStylesXml', 'composeDocxDocumentRelsXml', 'composeDocxFiles', 'chapterNumShown'],
   },
 ];
 

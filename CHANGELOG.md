@@ -4,6 +4,23 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-20 — "Chapter One" is named once, and a title page made by another tool is a title page
+
+A chapter whose heading was only "Chapter One" (or "Chapter 3") said it twice: "Ch. One — Chapter One" in the
+outline, a "Chapter One" line over a "Chapter One" title on its opening page, "Chapter One: Chapter One" in the
+Word, Markdown, manuscript and audiobook exports. Where the title is the label and the number again, it now stands
+once, everywhere; the book still holds the number and the heading as the file gave them, and a chapter with a title
+of its own keeps "Chapter Two" before "The Muster".
+
+An EPUB whose title page does not say what it is (no `epub:type`) but holds nothing except the book's title and its
+author, as the book's details name them, is read as the title page. It used to come in as a two-word chapter.
+
+When the writer presses Repair on a file whose contents page names its sections, a bare "Chapter One" heading that
+stands before the contents page, and that the contents page does not list, is no longer kept as a chapter: one EPUB
+maker sets that heading over the manuscript's own title page. The lines under it are read as the book's front, as
+every front is: the subtitle goes to the book's details, the email and phone to the manuscript details (never into
+the book), and the dedication to the Dedication page. Its two words are counted with the title page's.
+
 ## 2026-12-18 — A file's own contents page can rebuild its sections
 
 Some files reach Beuk with every title as a plain paragraph: an EPUB made in one chapter file with no
