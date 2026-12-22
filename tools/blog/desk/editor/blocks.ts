@@ -1,4 +1,4 @@
-/* What the desk's editor does to blocks (tools/blogeditor.spec, slice 2): the palette's 18 blocks in their six groups,
+/* What the desk's editor does to blocks (tools/blogeditor.spec, slice 2): the palette's blocks in their six groups,
    inserting, moving and deleting a block, its kind, the sections (one per h2: moved, added, made the closing one),
    lists, quotes' cites, tables and example boxes. Each is a transaction over the editor's state, so the tests run
    them without a browser. A block keeps its node when it only moves, so the save still knows it as untouched. */
@@ -98,6 +98,7 @@ const LIGHT = 'Not in the closing card: the blog sets its words cream on a light
 const CARD_REFUSES = new Map([
   ['example', LIGHT], ['table', LIGHT],
   ['featured', 'Not in the closing card: the blog sets its words dark teal on the dark card there. It goes in a section before.'],
+  ['code_block', 'Not in the closing card: a code block stands in a section, on the page’s own ground. It goes in a section before.'],
 ]);
 /** How many of those stand in the closing card. */
 function notInCard(flat: PMNode[]): number {
@@ -199,7 +200,7 @@ export function toggleCite(state: EditorState): Transaction | null {
   return tr.setSelection(TextSelection.create(tr.doc, at + 1));
 }
 
-// ---------------------------------------------------------------- the palette (spec 2, the 18 blocks in six groups)
+// ---------------------------------------------------------------- the palette (spec 2, the 20 blocks in six groups)
 
 export interface Entry {
   group: string;
@@ -230,6 +231,7 @@ export const PALETTE: Entry[] = [
       return N.table.create({ wrapped: true }, [N.table_head.create(null, row(true)), N.table_body.create(null, row(false))]);
     },
   },
+  { group: 'Boxes and data', name: 'Code block', make: empty(N.code_block) },
   { group: 'Pictures and breaks', name: 'Picture', special: 'picture' },
   { group: 'Pictures and breaks', name: 'Section break', make: empty(N.hr) },
   { group: 'Ending', name: 'Closing card', special: 'closing' },
@@ -251,6 +253,33 @@ export function whyNot(e: Entry, state: EditorState, index: number): string | nu
   if (e.special === 'closing') return 'The last section is the closing card. To make another the closing card, use “Make this the closing section” in the sections list.';
   if (e.special === 'sources') return flat.some(isSources) ? 'The article has its Sources: edit them in the Sources panel.' : null;
   return null;
+}
+
+// ---------------------------------------------------------------- picture pairs (V, 2026-12-20)
+
+/** The picture the cursor is on and the picture right after it, made one pair: side by side, under the first one's
+ *  caption. A string says why not. The second's caption is never dropped: a pair has one caption, so a second picture
+ *  that has one is refused until the writer takes it off. */
+export function pairPictures(state: EditorState): Transaction | string {
+  const b = current(state);
+  if (!b || b.node.type !== N.picture) return 'Select a picture first.';
+  const flat = flatten(state.doc);
+  const next = flat[b.index + 1];
+  if (!next || next.type !== N.picture) return 'A pair is two pictures one after the other: put the second right after this one.';
+  if (next.attrs.caption) return 'A pair has one caption, under both: take the second picture’s caption off first.';
+  const pic = (n: PMNode) => ({ src: n.attrs.src, width: n.attrs.width, height: n.attrs.height, alt: n.attrs.alt });
+  flat.splice(b.index, 2, N.picture_pair.create({ first: pic(b.node), second: pic(next), caption: b.node.attrs.caption }));
+  return withBlocks(state, flat, b.index);
+}
+
+/** A pair made two pictures again, one after the other; the caption goes with the first. */
+export function splitPair(state: EditorState): Transaction | null {
+  const b = current(state);
+  if (!b || b.node.type !== N.picture_pair) return null;
+  const flat = flatten(state.doc);
+  const { first, second, caption } = b.node.attrs as { first: Record<string, string>; second: Record<string, string>; caption: unknown };
+  flat.splice(b.index, 1, N.picture.create({ ...first, caption }), N.picture.create({ ...second, caption: null }));
+  return withBlocks(state, flat, b.index);
 }
 
 // ---------------------------------------------------------------- sections (one per h2)

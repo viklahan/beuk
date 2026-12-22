@@ -138,6 +138,15 @@ function toNode(b: Block): PMNode {
         caption: cap ? cap.children : null,
       });
     }
+    case 'pair': {
+      const [one, two, cap] = kids;
+      const pic = (img: El) => ({ src: attr(img, 'src'), width: attr(img, 'width'), height: attr(img, 'height'), alt: attr(img, 'alt') ?? '' });
+      return schema.nodes.picture_pair.create({ first: pic(one), second: pic(two), caption: cap ? cap.children : null });
+    }
+    case 'code': {
+      const lines = (kids[0].children as Node[]).map((c) => (typeof c === 'string' ? c : '\n')).join('');
+      return schema.nodes.code_block.create(null, lines ? schema.text(lines) : null);
+    }
     case 'sources': return schema.nodes.sources.create({ el });
     default: throw new Error(`a ${b.kind} block`);
   }
@@ -225,6 +234,20 @@ export function nodeToEl(n: PMNode): El | null {
       const a = n.attrs;
       const img = make('img', [['src', a.src as string], ['width', String(a.width)], ['height', String(a.height)], ['alt', a.alt as string]]);
       return make('figure', [['class', 'pic']], [img, ...(a.caption ? [make('figcaption', [], a.caption as Node[])] : [])]);
+    }
+    case 'picture_pair': {
+      const img = (p: Record<string, string>) => make('img', [['src', p.src], ['width', String(p.width)], ['height', String(p.height)], ['alt', p.alt]]);
+      const cap = n.attrs.caption as Node[] | null;
+      return make('figure', [['class', 'pic pair']], [img(n.attrs.first), img(n.attrs.second), ...(cap ? [make('figcaption', [], cap)] : [])]);
+    }
+    case 'code_block': {
+      // each line its words, a <br /> between: one stored line, as every block (no empty words between two breaks)
+      const parts: Node[] = [];
+      n.textContent.split('\n').forEach((line, i) => {
+        if (i) parts.push(make('br'));
+        if (line) parts.push(line);
+      });
+      return make('pre', [], [make('code', [], parts)]);
     }
     case 'sources': return n.attrs.el as El;
     case 'locked': return null;
@@ -320,6 +343,7 @@ export function articleToDoc(a: Article): Loaded {
 const NAMES: Record<string, string> = {
   paragraph: 'paragraph', plain_p: 'paragraph', heading: 'heading', hr: 'section break', pull: 'pull quote', quote: 'quote',
   quote_paras: 'quote', excerpt: 'excerpt', featured: 'featured quote', list: 'list', example: 'example box', table: 'table', picture: 'picture', sources: 'Sources section',
+  code_block: 'code block', picture_pair: 'picture pair',
 };
 const short = (s: string) => (s.length > 70 ? `${s.slice(0, 70)}…` : s).replace(/\n/g, ' ');
 

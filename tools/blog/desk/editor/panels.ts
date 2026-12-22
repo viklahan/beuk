@@ -7,8 +7,8 @@ import type { EditorState } from 'prosemirror-state';
 import { NodeSelection } from 'prosemirror-state';
 import type { Node } from '../article.js';
 import {
-  addSection, addToBox, around, current, kindsHere, LIST_KINDS, listKind, moveSection, placed, sections, selectionAt, setList,
-  setTextKind, tableAct, TEXT_KINDS, textBlock, toggleCite, type ListKind, type Section, type TableAct, type TextKind,
+  addSection, addToBox, around, current, kindsHere, LIST_KINDS, listKind, moveSection, pairPictures, placed, sections, selectionAt, setList,
+  setTextKind, splitPair, tableAct, TEXT_KINDS, textBlock, toggleCite, type ListKind, type Section, type TableAct, type TextKind,
 } from './blocks.js';
 import { FONT_GROUPS, getFront, POST_FONTS } from './front.js';
 import { schema } from './schema.js';
@@ -42,6 +42,7 @@ const field = (label: string, input: HTMLElement, hint?: Kid) => h('label', { cl
 const NAMES: Record<string, string> = {
   paragraph: 'Paragraph', heading: 'Heading', pull: 'Pull quote', quote: 'Quote', quote_paras: 'Quote', excerpt: 'Excerpt', featured: 'Featured quote', list: 'List',
   example: 'Example box', table: 'Table', picture: 'Picture', hr: 'Section break', sources: 'Sources', locked: 'Kept as written',
+  code_block: 'Code block', picture_pair: 'Picture pair',
 };
 export function blockName(n: PMNode): string {
   if (n.type === N.paragraph) return TEXT_KINDS.find(([k]) => k === (n.attrs.cls || 'paragraph'))![1];
@@ -190,6 +191,8 @@ export class Panels {
         tool('Add a label', {}, () => run(addToBox(this.state, 'label'))), tool('Add a list', {}, () => run(addToBox(this.state, 'list')))));
     }
     if (n.type === N.picture) out.push(...this.pictureFields(b.pos, n));
+    if (n.type === N.picture_pair) out.push(...this.pairFields(b.pos, n));
+    if (n.type === N.code_block) out.push(h('p', { class: 'ed-hint' }, 'Type or paste the code as it is: Enter starts a new line, spaces are kept, and nothing in it is made bold or a link. A long line scrolls on the page.'));
     if (n.type === N.hr) out.push(h('p', { class: 'ed-hint' }, 'The blog’s mark, between two parts of a section.'));
     if (n.type === N.sources) out.push(h('p', { class: 'ed-hint' }, 'Readers get the sources as this one line, which opens the list. Change them under Sources.'));
     if (n.type === N.locked) {
@@ -225,6 +228,50 @@ export class Panels {
       } }), 'An illustration: leave the alt text empty, and no caption'),
       field('Caption', caption),
       h('p', { class: 'ed-hint' }, 'To move the picture, use ↑ and ↓ on the block’s toolbar.'),
+      tool('Pair with the next picture', {}, () => {
+        this.ctx.run(pairPictures(this.state));
+        this.ctx.view.focus();
+      }),
+      h('p', { class: 'ed-hint' }, 'A pair sets this picture and the one right after it side by side, under this one’s caption. On a phone they stack.'),
+    ];
+  }
+
+  /** A pair: each picture's alt text, the one caption, and the way back to two pictures. */
+  private pairFields(pos: number, n: PMNode): Kid[] {
+    const set = (attrs: Record<string, unknown>) => {
+      const now = this.state.doc.nodeAt(pos);
+      if (now?.type === N.picture_pair) this.ctx.run(this.state.tr.setNodeMarkup(pos, null, { ...now.attrs, ...attrs }));
+    };
+    const one = (which: 'first' | 'second') => (n.attrs[which] as Record<string, string>);
+    const illustration = one('first').alt === '' && one('second').alt === '' && !n.attrs.caption;
+    const altFor = (which: 'first' | 'second') => h('textarea', { rows: '3', value: one(which).alt, disabled: illustration, oninput: (e: Event) => {
+      const now = this.state.doc.nodeAt(pos);
+      if (now?.type === N.picture_pair) set({ [which]: { ...(now.attrs[which] as Record<string, string>), alt: oneLine((e.target as HTMLTextAreaElement).value) } });
+    } });
+    const alts = [altFor('first'), altFor('second')];
+    const caption = h('input', { type: 'text', value: plainCaption(n.attrs.caption as Node[] | null), disabled: illustration,
+      oninput: (e: Event) => {
+        const v = oneLine((e.target as HTMLInputElement).value);
+        set({ caption: v ? [v] : null });
+      } });
+    const size = (which: 'first' | 'second') => `${one(which).src}, ${one(which).width} × ${one(which).height} px`;
+    return [
+      h('p', { class: 'ed-hint' }, `Left: ${size('first')}. Right: ${size('second')}.`),
+      field('Alt text, left', alts[0], 'What the left picture shows, for a reader who cannot see it.'),
+      field('Alt text, right', alts[1], 'What the right picture shows.'),
+      h('label', { class: 'ed-check' }, h('input', { type: 'checkbox', checked: illustration, onchange: (e: Event) => {
+        const on = (e.target as HTMLInputElement).checked;
+        const now = this.state.doc.nodeAt(pos);
+        if (on && now?.type === N.picture_pair) {
+          set({ first: { ...(now.attrs.first as Record<string, string>), alt: '' }, second: { ...(now.attrs.second as Record<string, string>), alt: '' }, caption: null });
+        }
+        for (const x of [...alts, caption]) x.disabled = on;
+      } }), 'Illustrations: leave both alt texts empty, and no caption'),
+      field('Caption', caption, 'One caption, under both pictures.'),
+      tool('Make them two pictures again', {}, () => {
+        this.ctx.run(splitPair(this.state));
+        this.ctx.view.focus();
+      }),
     ];
   }
 

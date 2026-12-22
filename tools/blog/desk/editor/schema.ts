@@ -84,12 +84,28 @@ export const schema = new Schema({
       toDOM: (n: PMNode) => [n.attrs.header ? 'th' : 'td', Object.fromEntries(n.attrs.attrs as [string, string][]), 0] as DOMOutputSpec,
     },
 
+    /** A code block (V, 2026-12-20): its lines as plain text, no marks; Enter starts a new line in it. Stored as
+     *  <pre><code> with a <br /> between lines (../article.ts). */
+    code_block: {
+      group: 'block', content: 'text*', marks: '', code: true, defining: true,
+      toDOM: () => ['pre', ['code', 0]] as DOMOutputSpec,
+      parseDOM: [{ tag: 'pre', preserveWhitespace: 'full' as const }],
+    },
+
     // PICTURES AND BREAKS
     /** figure.pic, in the one form the blog serves: its caption kept as stored markup. */
     picture: {
       group: 'block', atom: true, selectable: true, draggable: true,
       attrs: { src: {}, width: {}, height: {}, alt: { default: '' }, caption: { default: null } },
       toDOM: (n: PMNode) => ['figure', { class: 'pic' }, ['img', { src: n.attrs.src, width: n.attrs.width, height: n.attrs.height, alt: n.attrs.alt }]] as DOMOutputSpec,
+    },
+    /** figure.pic.pair: two pictures side by side under one caption (V, 2026-12-20). Each picture's file, size and
+     *  alt in `first` and `second`; the caption kept as stored markup. */
+    picture_pair: {
+      group: 'block', atom: true, selectable: true, draggable: true,
+      attrs: { first: {}, second: {}, caption: { default: null } },
+      toDOM: (n: PMNode) => ['figure', { class: 'pic pair' }, ...[n.attrs.first, n.attrs.second].map((p: Record<string, string>) =>
+        ['img', { src: p.src, width: p.width, height: p.height, alt: p.alt }])] as DOMOutputSpec,
     },
     hr: { group: 'block', atom: true, selectable: true, toDOM: () => ['div', { class: 'brk', 'aria-hidden': 'true' }, ['span'], ['span']] as DOMOutputSpec },
 
