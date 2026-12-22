@@ -35,6 +35,8 @@ export interface Snapshot {
   subtitle: string;
   author: string;
   language: string;
+  /** BEUK:poemshare — the copy is of this one section (a single poem), not of the book; kept when it is refreshed. */
+  only?: { id: string };
   sections: SnapshotSection[];
 }
 
@@ -67,16 +69,17 @@ function str(v: unknown, max = 2000): string {
 
 /** The structure of the stored text, and no character of it changed: line ends, runs of spaces, a scene-break line,
  *  blank lines. (The name is from when this was the studio's beautifier minus its quote curling.) */
-function tidy(text: string): string {
+function tidy(text: string, verse = false): string {
   let s = String(text ?? '').replace(/\r\n?/g, '\n');
-  s = s.replace(/[ \t]+/g, ' ');
+  // a poem's lines keep the spaces the writer set them in with (verseLine)
+  s = verse ? s.replace(/\t/g, '    ') : s.replace(/[ \t]+/g, ' ');
   s = s.replace(/^[ \t]*([*#]{3,}|-{3,}|_{3,})[ \t]*$/gm, '***');
   /* The owner, 2026-11-22: "We do not change anything from what the writer gives us." This page went on turning
      "..." into an ellipsis and "--" or "---" into a dash after every other surface had stopped (the studio's
      structureText is the same steps with no tidying). The reading copy sets the characters the book stores. */
   s = s.split('\n').map((l) => l.replace(/\s+$/g, '')).join('\n');
   s = s.replace(/\n{3,}/g, '\n\n');
-  return s.trim();
+  return verse ? s.replace(/^\n+|\s+$/g, '') : s.trim();
 }
 
 interface NoteCtx {
@@ -241,6 +244,10 @@ const BREAK_MARK = '\\\n';
 const BREAK_HELD = String.fromCharCode(0xe070);
 const paraLine = (block: string): string =>
   block.indexOf(BREAK_MARK) === -1 ? block.replace(/\n/g, ' ') : block.split(BREAK_MARK).map((part) => part.replace(/\n/g, ' ')).join(BREAK_HELD);
+/* BEUK:poemmode — a chapter in Poem Mode: every new line is a line of the poem, set as one, and the spaces it starts
+   with are its indent. A break mark already in the text ends its line and is not shown (client/index.html, poemSeg). */
+const verseLines = (block: string): string =>
+  block.split('\n').map((l, k, all) => (k < all.length - 1 ? l.replace(/\\$/, '') : l).replace(/^ +/, (sp) => '\u00a0'.repeat(sp.length))).join(BREAK_HELD);
 const breaksShown = (html: string): string => (html.indexOf(BREAK_HELD) === -1 ? html : html.split(BREAK_HELD).join('<br>'));
 
 function parseImageLine(line: string): { alt: string; id: string; full: boolean } | null {
@@ -271,6 +278,8 @@ interface RawSection {
   title: string;
   subtitle: string;
   number: string;
+  /** A chapter in Poem Mode (the studio's poemAlignOf: a body section, never a Part). */
+  verse: boolean;
   content: string;
   included: boolean;
   plateId: string | null;
@@ -323,13 +332,13 @@ function outsideNotes(block: string): string[] {
 }
 
 function sectionBody(sec: RawSection, index: number, ctx: RenderCtx, shown: string): string {
-  const text = markWriterNotes(tidy(shown));
+  const text = markWriterNotes(tidy(shown, sec.verse));
   if (!text) return '';
   // each piece with its block's index in the stored text (data-p); a block a note shares with words is split around it
   const pieces: Array<[string, number]> = [];
   text
     .split(/\n\s*\n/)
-    .map((b) => b.trim())
+    .map((b) => (sec.verse ? b.replace(/^\n+|\s+$/g, '') : b.trim()))
     .filter(Boolean)
     .forEach((b, p) => {
       for (const run of outsideNotes(b)) pieces.push([run, p]);
@@ -337,14 +346,16 @@ function sectionBody(sec: RawSection, index: number, ctx: RenderCtx, shown: stri
   const prefix = `s${index}-`;
   const defined = new Set<string>();
   for (const [b] of pieces) {
-    const dm = NOTE_DEF_RE.exec(b);
+    const dm = NOTE_DEF_RE.exec(b.trim());
     if (dm) defined.add(noteLabelOf(dm[1]));
   }
   const notes: NoteCtx = { prefix, defined, seen: new Set() };
   const endnotes: Array<{ n: string; text: string; p: number }> = [];
   const out: string[] = [];
   let breakIdx = 0;
-  pieces.forEach(([block, p]) => {
+  const para = (s: string) => breaksShown(inline(sec.verse ? verseLines(s) : paraLine(s), notes));
+  pieces.forEach(([piece, p]) => {
+    const block = piece.trim();
     if (/^(\*\*\*|❦|⁂)$/.test(block)) {
       const sc = sec.scenes.find((e) => e.at === breakIdx);
       breakIdx++;
@@ -364,7 +375,7 @@ function sectionBody(sec: RawSection, index: number, ctx: RenderCtx, shown: stri
     if (lines.some((l) => parseImageLine(l))) {
       let buf: string[] = [];
       const flush = () => {
-        if (buf.length) out.push(`<p data-p="${p}">${breaksShown(inline(paraLine(buf.join('\n')), notes))}</p>`);
+        if (buf.length) out.push(`<p data-p="${p}">${para(buf.join('\n'))}</p>`);
         buf = [];
       };
       for (const l of lines) {
@@ -394,7 +405,7 @@ function sectionBody(sec: RawSection, index: number, ctx: RenderCtx, shown: stri
       out.push(`<${tag} data-p="${p}">${inline(block.slice(hd[0].length), notes)}</${tag}>`);
       return;
     }
-    out.push(`<p data-p="${p}">${breaksShown(inline(paraLine(block), notes))}</p>`);
+    out.push(`<p data-p="${p}">${para(piece)}</p>`);
   });
   if (endnotes.length) {
     out.push(
@@ -432,6 +443,7 @@ function normalizeSections(doc: Record<string, unknown>): RawSection[] {
         title: str(s.title, 500),
         subtitle: str(s.subtitle, 500),
         number: str(s.number, 60),
+        verse: s.mode === 'verse' && (str(s.kind, 20) || 'body') === 'body' && s.type !== 'part',
         content: str(s.content, 5_000_000) || str(s.text, 5_000_000),
         included: s.included !== false,
         plateId: typeof s.plateId === 'string' ? s.plateId : null,
@@ -466,10 +478,20 @@ export function collectImages(doc: Record<string, unknown>): Map<string, Snapsho
   return map;
 }
 
-/** Render a frozen reading copy of a studio book document. */
+/** A poem is listed by its title, an untitled one by its first line, as the studio's Contents page lists it
+ *  (client/index.html, contentsLabel). */
+function verseLabel(sec: RawSection): string {
+  if (sec.title.trim()) return sec.title;
+  const line = tidy(sec.content).split('\n').map((l) => l.trim()).find((l) => l && !/^(\[\^[^\]\s]+\]:|!\[|:::|\*\*\*$)/.test(l)) ?? '';
+  return tagsStrip(line.replace(/\\$/, '').replace(/\[\^[^\]\s]+\]/g, '').replace(/\*/g, '')).trim();
+}
+
+/** Render a frozen reading copy of a studio book document; with `only`, of that one section of it (its notes
+ *  numbered as they are in the book), which leaves no section at all when the book no longer has it to read. */
 export function renderSnapshot(
   docIn: unknown,
   fallbackTitle: string,
+  only?: string,
 ): { snapshot: Snapshot; images: Record<string, SnapshotImage> } {
   const doc = (docIn && typeof docIn === 'object' ? docIn : {}) as Record<string, unknown>;
   const meta = (doc.meta && typeof doc.meta === 'object' ? doc.meta : doc) as Record<string, unknown>;
@@ -479,7 +501,7 @@ export function renderSnapshot(
   /* BEUK:notelabels — the notes are numbered through the whole book, as the studio numbers them (every section, in order) */
   const shown = notesAsShown(all.map((sec) => sec.content));
   all.forEach((sec, index) => {
-    if (!sec.included || SKIP_TYPES.has(sec.type)) return;
+    if (!sec.included || SKIP_TYPES.has(sec.type) || (only !== undefined && sec.id !== only)) return;
     let body = sectionBody(sec, index, ctx, shown[index] ?? sec.content);
     const plate =
       sec.plateId && sec.plateAlt.trim() ? figure(sec.plateId, sec.plateAlt, 'plate', ctx) : '';
@@ -490,7 +512,7 @@ export function renderSnapshot(
       (sec.subtitle ? `<p class="ch-sub">${barredEsc(sec.subtitle)}</p>` : '');
     body = plate + heading + body;
     const label =
-      redactPlain([sec.number, sec.title].filter(Boolean).join(' · ')) || sec.type;
+      redactPlain((sec.verse && verseLabel(sec)) || [sec.number, sec.title].filter(Boolean).join(' · ')) || sec.type;
     sections.push({
       id: sec.id,
       kind: sec.kind,
@@ -513,6 +535,7 @@ export function renderSnapshot(
       subtitle: str(meta.subtitle, 500),
       author: str(meta.author, 300),
       language: /^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$/.test(str(meta.language, 20)) ? str(meta.language, 20) : 'en',
+      ...(only !== undefined ? { only: { id: only } } : {}),
       sections,
     },
     images,

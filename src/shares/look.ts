@@ -416,7 +416,10 @@ export function prepareLook(
   // 1. sections
   const rawById = new Map(raw.sections.map((s) => [s.id, s]));
   const plainIds = new Set(plain.sections.map((s) => s.id));
-  const front = (['titlepage', 'copyright'] as const)
+  /* BEUK:poemshare — a copy of one section carries that section's page alone: no title page, no copyright page, no
+     Contents page of a book the reader was not given. */
+  const single = plain.only !== undefined;
+  const front = (single ? [] : (['titlepage', 'copyright'] as const))
     .map((type) => raw.sections.find((s) => s.type === type))
     .filter((s): s is RawLook['sections'][number] => !!s && !plainIds.has(s.id));
   const plan: Array<{ id: string; label: string; html: string; plainHtml: string | null; contents?: true }> = front.map((s) => ({
@@ -425,7 +428,7 @@ export function prepareLook(
   /* BEUK:sharecontents (V, 2026-12-09) — the book's Contents page, at its place in the book: before the first
      section of the reading copy that follows it. */
   const rawAt = new Map(raw.sections.map((s, i) => [s.id, i]));
-  const toc = raw.sections.find((s) => s.type === 'toc' && !plainIds.has(s.id));
+  const toc = single ? undefined : raw.sections.find((s) => s.type === 'toc' && !plainIds.has(s.id));
   const tocEntry = toc ? { id: toc.id, label: labelOf(toc.title), html: toc.html, plainHtml: null, contents: true as const } : null;
   for (const ps of plain.sections) {
     const rs = rawById.get(ps.id);

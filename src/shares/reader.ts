@@ -472,8 +472,11 @@ export function renderReaderPage(input: ReaderPageInput): string {
     ? safe.replace(/ href="#c-(\d+)"/g, (m, i: string) => (Number(i) < sections.length ? ` href="${base}?c=${Number(i)}"` : m))
     : safe;
   const contentsWord = escText(t(ui, 'reader.contents'));
-  const contentsLink =
-    contentsAt >= 0
+  /* BEUK:poemshare — a copy of one section (a single poem) has one page: nothing to list, nothing to turn to */
+  const single = snapshot.only !== undefined && sections.length === 1;
+  const contentsLink = single
+    ? ''
+    : contentsAt >= 0
       ? `<a class="rd-contents" href="${base}?c=${contentsAt}"${n === contentsAt ? ' aria-current="page"' : ''}>${contentsWord}</a>`
       : `<button type="button" class="rd-menu" id="rdContents" hidden aria-controls="rdNav" aria-expanded="false">${contentsWord}</button>`;
   const commentsHere = input.allowComments && (cur?.comments ?? true);
@@ -512,14 +515,14 @@ export function renderReaderPage(input: ReaderPageInput): string {
       <h1 class="rd-book">${barred(snapshot.title)}</h1>
       ${snapshot.subtitle ? `<p class="rd-by"><em>${barred(snapshot.subtitle)}</em></p>` : ''}
       ${snapshot.author ? `<p class="rd-by">${tText(ui, 'reader.by', { author: snapshot.author }, barred)}</p>` : ''}
-      <details class="rd-nav" id="rdNav"><summary>${escText(t(ui, 'reader.chapters', { count: sections.length, n: sections.length }))}</summary><ol>${nav}</ol></details>
+      ${single ? '' : `<details class="rd-nav" id="rdNav"><summary>${escText(t(ui, 'reader.chapters', { count: sections.length, n: sections.length }))}</summary><ol>${nav}</ol></details>`}
     </header>
     <main class="${look ? 'rd-lookpage' : 'rd-page'}" id="rdRoot"${look ? ` dir="${look.dir === 'rtl' ? 'rtl' : 'ltr'}"` : ''} data-base="${esc(base)}" data-section="${esc(cur?.id ?? '')}" data-allow="${commentsHere ? '1' : '0'}"
       data-cta="${escAttr(t(ui, 'reader.js.cta'))}" data-empty="${escAttr(t(ui, 'reader.js.empty'))}" data-anon="${escAttr(t(ui, 'reader.js.anon'))}"
       data-sending="${escAttr(t(ui, 'reader.js.sending'))}" data-thanks="${escAttr(t(ui, 'reader.js.thanks'))}" data-failed="${escAttr(t(ui, 'reader.js.failed'))}">
 ${look ? `<div class="rd-booklook">${html}</div>` : html}
     </main>
-    <nav class="rd-pager">${prev}${next}</nav>
+    ${single ? '' : `<nav class="rd-pager">${prev}${next}</nav>`}
     <section class="rd-box" aria-label="${escAttr(t(ui, 'reader.commentsAria'))}">
       <h2>${escText(t(ui, 'reader.commentsHeading'))}</h2>
       <div id="rdList"><p class="rd-hint">${escText(t(ui, 'reader.noScript'))}</p></div>
@@ -527,7 +530,7 @@ ${look ? `<div class="rd-booklook">${html}</div>` : html}
     </section>`;
   return shell({
     nonce,
-    title: t(ui, 'reader.title', { title: redactPlain(snapshot.title) }),
+    title: t(ui, 'reader.title', { title: single ? cur!.label : redactPlain(snapshot.title) }),
     lang: snapshot.language,
     ui,
     body,
