@@ -4,6 +4,26 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-22 — BYOK: bring your own AI key
+
+Beuk works in full without AI, and still does. A writer who wants it can now connect a key from an AI provider:
+OpenRouter, Anthropic, or any OpenAI-compatible service. It is off until you switch it on.
+
+**One place for the key.** Enter it under "Your AI key" on your account page, and every tool that uses AI uses it.
+Beuk tests the key there, lets you choose a model, or a different one for each kind of work, and removes the key when
+you say so. Your provider bills you for the calls; Beuk adds nothing.
+
+**What it does.** Type / on an empty line to write a beat, continue, fill a gap or summarize the section. Select a
+passage to rewrite, expand or condense it. An editorial read goes through the book section by section, and a finding
+it cannot quote from your pages is thrown away.
+
+**You always know.** The menu names the key and model before a call, "Using your key" shows during it, and each draft
+says what wrote it and shows the exact words that were sent. Words appear as they are written, and Stop ends the call.
+Nothing enters the book until you insert it. Your account page lists the latest calls.
+
+The [BYOK page](/byok) says which parts of the studio use the key and what each one sends, and the
+[privacy page](/privacy) says what Beuk keeps.
+
 ## 2026-12-22 — Poem Mode, further: an index of first lines, poems in print, and one poem to share
 
 Poem Mode was asked for by a reader aged ten. A book of poems now has what a printed one has.

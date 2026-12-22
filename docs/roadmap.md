@@ -5,7 +5,7 @@ column and moves along as the work moves. Dates are the day a feature
 reached the build; the [changelog](/changelog) explains the changes in
 plain words.
 
-Last updated: 2026-11-15.
+Last updated: 2026-12-22.
 
 **The statuses.** *In progress*: being built right now. *Planned*: agreed,
 and in the order it will be built. *Exploring*: wanted, not yet designed
@@ -32,9 +32,6 @@ In the order they will be built.
 - **Launch on beuk.studio.** The production server set up by the launch
   checklist (server, firewall, DNS and mail records, a first backup and
   restore drill), then a smoke test after every deploy.
-- **Bring your own AI key.** Connect your own AI key, built on the
-  Covenant's per-entry AI setting (stored in the book today, hidden until
-  this lands).
 - **Typography themes per account.** Your own typesetting themes, kept
   with your account and used across books.
 - **Series tombstone.** A server-side record that a series was left or
@@ -44,7 +41,7 @@ In the order they will be built.
 
 - **Co-authoring with AI.** Writing alongside an AI that knows your
   Covenant and your Notebook, with every suggestion yours to take or
-  leave. Needs the AI key above first.
+  leave.
 - **Beuk Weekly, every week.** The School's newspaper (issue No. 1 is
   out) published weekly, with news, articles, author notices, contests
   and things to do around the site. Drafted with help; a person reads
@@ -63,6 +60,11 @@ In the order they will be built.
 
 Newest first.
 
+- **2026-12-22 — Bring your own AI key (BYOK).** Connect a key from an AI
+  provider, once, on your account page, and the writing desk can draft,
+  rewrite, summarize and give an editorial read. It is off until you
+  switch it on, the studio says whenever your key is in use, and nothing
+  enters the book until you insert it.
 - **2026-10-31 — Web pages and Word documents as research.** Save a web
   page from your browser or add a Word document to a Notebook note, and
   read it right there: its words, headings, lists, tables, links and

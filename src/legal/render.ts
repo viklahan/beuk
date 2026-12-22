@@ -23,7 +23,7 @@ import { repoRoot, SITE_FOOT, SITE_HOME_HREF, SITE_ICON_HTML, SITE_NAV } from '.
  *                             page never describes a feature this
  *                             server has switched off. Flags: billing,
  *                             kofi, offsite, stock, mail, schedule,
- *                             noschedule.
+ *                             noschedule, byok.
  *   {{slot}}                  filled from config after rendering.
  *
  * Operator slots (LEGAL_* in .env): a slot that is not set renders a
@@ -79,6 +79,8 @@ export interface LegalFlags {
   /** Scheduled local backups on (BACKUP_INTERVAL_HOURS > 0), and its opposite. */
   schedule: boolean;
   noschedule: boolean;
+  /** The tools that work on a writer's own AI key (ARIS_ENABLED). */
+  byok: boolean;
   /** Operator details that are published (LEGAL_* set). Unset ones are
    *  simply left out of the page, never shown as "to be completed". */
   jurisdiction: boolean;
@@ -98,6 +100,7 @@ export function legalFlags(config: Config): LegalFlags {
     mail: Boolean(config.smtpUrl && config.mailFrom),
     schedule: config.backupIntervalHours > 0,
     noschedule: !(config.backupIntervalHours > 0),
+    byok: config.arisEnabled,
     jurisdiction: Boolean(config.legal.jurisdiction),
     hosting: Boolean(config.legal.hostingLocation),
   };
