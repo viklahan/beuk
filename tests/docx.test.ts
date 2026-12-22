@@ -100,6 +100,8 @@ function document(theme: Record<string, unknown>, sections: DocxSection[], o: Pa
     collectDocxNotesFrom: (c) => (String(c).includes('[^1]') ? [{ n: 1, text: 'A note.' }] : []),
     notesAsShown: (s) => s.content,
     sectionLabel: (s) => 'L:' + s.title,
+    contentsLabel: (s) => 'L:' + s.title,
+    firstLineEntries: () => [],
     halfTitleLine1: () => 'H1',
     halfTitleLine2: () => 'H2',
     copyrightPageParas: () => ['C1', 'C2'],

@@ -1,7 +1,7 @@
 import type { Editor } from '@tiptap/core';
 import * as Y from 'yjs';
 import { DOMSerializer, Fragment, Slice, type Node as PMNode, type Schema } from '@tiptap/pm/model';
-import { Plugin, PluginKey, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
+import { Plugin, PluginKey, Selection, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import { ySyncPluginKey } from '@tiptap/y-tiptap';
 import { textOffsetToPos, toText } from '@book/editor/index.js';
@@ -227,6 +227,18 @@ export function editorialRevisionPlugin(): Plugin<EditorialPluginConfig> {
         }
         tr.setMeta('addToHistory', false); // the IME's interim words never enter the undo
         return true;
+      }
+      if (tr.doc.eq(state.doc)) {
+        // a letter typed over the same letter: nothing to suggest. Let through, it would still write to the chapter's
+        // Yjs text (the old letter deleted, a new one in its place). Only the caret goes where the edit leaves it.
+        const doc = state.doc;
+        const sel = tr.selection.toJSON();
+        later(() => {
+          const v = view;
+          if (!v || v.isDestroyed || v.state.doc !== doc) return;
+          v.dispatch(v.state.tr.setSelection(Selection.fromJSON(v.state.doc, sel)).setMeta('addToHistory', false).scrollIntoView());
+        });
+        return false;
       }
       if (!changesWords(state.doc, tr.doc)) {
         // the same book text (the editor's own tidying) passes; a change of form is refused

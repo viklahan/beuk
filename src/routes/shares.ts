@@ -25,6 +25,7 @@ import { LOOK_FONT_TYPES, isServedFont, lookFontFaceCss, type StoredLook } from 
  * the session's user id, never the request; another writer's share or
  * comment answers 404, so existence is not leaked):
  *   POST   /api/shares                         create from a shelf manuscript → token ONCE
+ *                                              ({sectionId}: a copy of that one section, a single poem; kept on republish)
  *   GET    /api/shares[?manuscriptId=]         list (reader + comment counts, status)
  *   GET    /api/shares/comments?manuscriptId=  every comment on that manuscript's shares
  *   PUT    /api/shares/:id                     expiry / comment settings
@@ -74,6 +75,8 @@ export const QUOTE_MAX = 500;
 export const RECIPIENT_NAME_MAX = 60;
 export const RECIPIENTS_PER_SHARE = 50;
 const UNIQUE_VIOLATION = '23505';
+/** BEUK:poemshare — a copy of one section, when the book (as it is on the shelf) has no such section to read. */
+export const ONLY_NOTHING = 'that page is not in the book on your shelf, or has no words in it yet';
 
 /** A campaign's share (ARC slice 1) is managed in the ARC panel: the beta
  *  routes that change it, or its readers, answer 409 with these words
@@ -209,6 +212,7 @@ function shareJson(row: ShareRow, now: Date) {
     id: row.id,
     manuscriptId: row.manuscript_id,
     title: row.title,
+    sectionId: row.snapshot?.only?.id ?? null,
     status: status(row, now),
     createdAt: iso(row.created_at),
     publishedAt: iso(row.published_at),
@@ -371,6 +375,9 @@ export function shareOwnerRoutes(db: Db, now: () => Date = () => new Date(), loo
       const manuscriptId = typeof body.manuscriptId === 'string' ? body.manuscriptId : '';
       if (!UUID_RE.test(manuscriptId)) return res.status(400).json({ error: 'manuscriptId is required' });
       // updated_at in the same read as the doc: the look build's stamp (a later save leaves the look plain: changed).
+      const only = body.sectionId;
+      if (only !== undefined && (typeof only !== 'string' || !SECTION_RE.test(only)))
+        return res.status(400).json({ error: 'sectionId must name a section of the book' });
       const m = await db.query<{ id: string; title: string; doc: unknown; updated_at: string }>(
         'select id, title, doc, updated_at::text as updated_at from manuscripts where id = $1 and user_id = $2',
         [manuscriptId, req.user!.id],
@@ -380,9 +387,10 @@ export function shareOwnerRoutes(db: Db, now: () => Date = () => new Date(), loo
       const expiry = parseExpiry(body, now());
       if (expiry === 'bad')
         return res.status(400).json({ error: 'expiresAt must be a future date (or null for no expiry)' });
-      const { snapshot, images } = renderSnapshot(await hydrateDoc(db, req.user!.id, manuscript.doc), manuscript.title);
+      const { snapshot, images } = renderSnapshot(await hydrateDoc(db, req.user!.id, manuscript.doc), manuscript.title, only);
+      if (only !== undefined && !snapshot.sections.length) return res.status(409).json({ error: ONLY_NOTHING });
       const title =
-        (typeof body.title === 'string' && body.title.trim().slice(0, 200)) || snapshot.title;
+        (typeof body.title === 'string' && body.title.trim().slice(0, 200)) || (only !== undefined ? snapshot.sections[0].label : snapshot.title);
       const token = randomBytes(24).toString('base64url');
       const created = await db.query<ShareRow>(
         `insert into shares (owner_id, manuscript_id, token_hash, title, snapshot, images, expires_at,
@@ -507,7 +515,9 @@ export function shareOwnerRoutes(db: Db, now: () => Date = () => new Date(), loo
       );
       if (!m.rows[0])
         return res.status(409).json({ error: 'the manuscript this copy came from is no longer on your shelf' });
-      const { snapshot, images } = renderSnapshot(await hydrateDoc(db, req.user!.id, m.rows[0].doc), m.rows[0].title);
+      const { snapshot, images } = renderSnapshot(await hydrateDoc(db, req.user!.id, m.rows[0].doc), m.rows[0].title, share.snapshot?.only?.id);
+      // the poem is gone from the book, or left out of it: the readers keep the copy they have
+      if (snapshot.only && !snapshot.sections.length) return res.status(409).json({ error: ONLY_NOTHING });
       // BEUK:booklook — the old look goes in the same write as the new snapshot: its text and
       // pins belong to the old copy (and its pictures were in the images replaced here), so
       // readers get the new plain copy until the new look is ready, even if that build never

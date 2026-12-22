@@ -111,7 +111,7 @@ export function arriveForExport(c: Closure, book: Rec): State {
 
 /** Wave 5b (constraint 58): the print settings as 1.0's serializeBook writes them, in its order. */
 export const PRINT_KEYS = ['printTrim', 'printRecto', 'printLargePrint', 'printPictureBook', 'printBleed', 'printMarginMode', 'printCustomMargins', 'printHeadContent', 'printHeadPlace',
-  'printOmitChapterHead', 'printOmitBlankHead', 'printFolio', 'printNotes', 'printTocLinks'] as const;
+  'printOmitChapterHead', 'printOmitBlankHead', 'printFolio', 'printNotes', 'printPoemStart', 'printTocLinks'] as const;
 /** serializeBook's own lines for the print keys (client/index.html serializeBook: printPictureBook and printBleed as
  *  booleans, the custom margins copied). */
 export function printSerialized(st: Rec): Rec {
@@ -129,6 +129,8 @@ export function printSerialized(st: Rec): Rec {
     printOmitBlankHead: st.printOmitBlankHead,
     printFolio: st.printFolio,
     printNotes: st.printNotes,
+    // BEUK:poemprint: written only when set
+    printPoemStart: st.printPoemStart === 'page' || st.printPoemStart === 'follow' ? st.printPoemStart : undefined,
     // BEUK:toclinks: written only when on, as serializeBook writes it (absent otherwise: a book without it stays without it)
     printTocLinks: st.printTocLinks === true ? true : undefined,
   };
@@ -156,6 +158,7 @@ export function arrivePrint(c: Closure, doc: Rec, s: Rec): Rec {
   if (typeof doc.printOmitBlankHead === 'boolean') s.printOmitBlankHead = doc.printOmitBlankHead;
   if (['centre', 'outer', 'none'].includes(doc.printFolio as string)) s.printFolio = doc.printFolio;
   s.printNotes = doc.printNotes === 'page' || doc.printNotes === 'end' ? doc.printNotes : 'end';
+  s.printPoemStart = doc.printPoemStart === 'page' || doc.printPoemStart === 'follow' ? doc.printPoemStart : ''; // BEUK:poemprint
   s.printTocLinks = doc.printTocLinks === true; // BEUK:toclinks: off unless the book says on
   return s;
 }

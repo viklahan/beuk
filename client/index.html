@@ -4202,6 +4202,16 @@
                 <option value="none" data-i18n="print.folioNone">None</option>
               </select>
             </div>
+            <!-- BEUK:poemprint -->
+            <div class="pm-row" id="pmPoemRow" hidden>
+              <label for="selPoemStart" data-i18n="print.poemStart">Poems start</label>
+              <select id="selPoemStart">
+                <option value="" data-i18n="print.poemStartChapter">As chapters do</option>
+                <option value="page" data-i18n="print.poemStartPage">Each on a new page</option>
+                <option value="follow" data-i18n="print.poemStartFollow">One after another</option>
+              </select>
+            </div>
+            <p class="pm-hint" id="pmPoemHint" data-i18n="print.poemHint" hidden>“Each on a new page” starts every poem on the next page, left or right. “One after another” sets a poem straight below the poem before it; one with its own paper, picture or notes still starts a new page. When the running head is on, a poem that fills only one page of its own prints without it, and a longer poem’s later pages carry its title and “(continued)”.</p>
             <!-- BEUK:footnotes -->
             <div class="pm-row">
               <label for="selPrintNotes" data-i18n="print.notes">Notes in print</label>
@@ -9759,19 +9769,19 @@
          (tool.verseInPoem), and the import report's poems (ir.card.poem*, ir.k.poemDetected: BEUK:poemimport). All 13
          packs (the 12 beside English are drafts for V's sign-off: docs/strings-pending-signoff.md) */
       const POEMMODE_STRINGS = {
-        "en": { "poem.mode": "Poem Mode", "poem.alignAria": "How the lines of the poem are set", "poem.titlePh": "Name your poem", "poem.ghost1": "Write your first line here…", "poem.ghost2": "…press Enter for the next one…", "poem.ghost3": "…and a blank line starts a new stanza.", "tool.verseInPoem": "Verse — not needed here: this whole chapter is a poem, so every line break is kept already", "poem.gapAria": "Stanza spacing", "poem.gapTight": "Tight", "poem.gapStandard": "Standard", "poem.gapAiry": "Airy", "poem.keepWhole": "Keep stanzas whole", "poem.keepTip": "Keep each stanza together across page breaks in print and Word", "poem.bgAria": "Poem page background", "poem.bgLabel": "Page", "poem.bgPlain": "Plain paper", "poem.bgParchment": "Parchment", "poem.bgMoonlight": "Moonlight", "poem.bgBlossom": "Blossom", "poem.bgSage": "Sage", "poem.bgDusk": "Dusk", "poem.bgLinen": "Linen Frame", "poem.countLines": "{n} line", "poem.countLinesPlural": "{n} lines", "poem.countStanzas": "{n} stanza", "poem.countStanzasPlural": "{n} stanzas", "poem.lineSyllables": "Line {line}: {syl} syl", "poem.autoformatBlocked": "Auto-Format is turned off in Poem Mode to protect your line breaks and punctuation", "poem.suggestBlocked": "Suggest Mode is paused in Poem Mode to keep verse lines clean", "ir.card.poemHead": "{n} chapter detected in Poem Mode", "ir.card.poemHeadPlural": "{n} chapters detected in Poem Mode", "ir.card.poemLede": "Beuk set this poetry in Poem Mode so every line break and stanza stays intact. You can switch any chapter back to prose with one click.", "ir.card.poemToProse": "Switch to prose", "ir.k.poemDetected": "Detected as a poem in {title}" },
-        "es": { "poem.mode": "Modo poema", "poem.alignAria": "Cómo se colocan los versos del poema", "poem.titlePh": "Ponle nombre a tu poema", "poem.ghost1": "Escribe aquí tu primer verso…", "poem.ghost2": "…pulsa Intro para el siguiente…", "poem.ghost3": "…y una línea en blanco empieza una estrofa nueva.", "tool.verseInPoem": "Verso — aquí no hace falta: todo el capítulo es un poema, así que cada salto de línea ya se conserva", "poem.gapAria": "Espaciado entre estrofas", "poem.gapTight": "Ceñido", "poem.gapStandard": "Normal", "poem.gapAiry": "Amplio", "poem.keepWhole": "Mantener estrofas enteras", "poem.keepTip": "Mantiene cada estrofa unida ante los saltos de página en impresión y Word", "poem.bgAria": "Fondo de página del poema", "poem.bgLabel": "Página", "poem.bgPlain": "Papel liso", "poem.bgParchment": "Pergamino", "poem.bgMoonlight": "Claro de luna", "poem.bgBlossom": "Floración", "poem.bgSage": "Salvia", "poem.bgDusk": "Crepúsculo", "poem.bgLinen": "Marco de lino", "poem.countLines": "{n} verso", "poem.countLinesPlural": "{n} versos", "poem.countStanzas": "{n} estrofa", "poem.countStanzasPlural": "{n} estrofas", "poem.lineSyllables": "Verso {line}: {syl} síl.", "poem.autoformatBlocked": "El formato automático está desactivado en Modo poema para proteger tus saltos de línea y tu puntuación", "poem.suggestBlocked": "El modo sugerencias queda en pausa en Modo poema para mantener limpios los versos", "ir.card.poemHead": "{n} capítulo detectado en Modo poema", "ir.card.poemHeadPlural": "{n} capítulos detectados en Modo poema", "ir.card.poemLede": "Beuk puso esta poesía en Modo poema para que cada salto de línea y cada estrofa se conserven intactos. Puedes devolver cualquier capítulo a prosa con un clic.", "ir.card.poemToProse": "Cambiar a prosa", "ir.k.poemDetected": "Detectado como poema en {title}" },
-        "fr": { "poem.mode": "Mode poème", "poem.alignAria": "Disposition des vers du poème", "poem.titlePh": "Donnez un nom à votre poème", "poem.ghost1": "Écrivez ici votre premier vers…", "poem.ghost2": "…appuyez sur Entrée pour le suivant…", "poem.ghost3": "…et une ligne vide commence une nouvelle strophe.", "tool.verseInPoem": "Vers — inutile ici : tout le chapitre est un poème, chaque retour à la ligne est donc déjà gardé", "poem.gapAria": "Espacement des strophes", "poem.gapTight": "Serré", "poem.gapStandard": "Courant", "poem.gapAiry": "Aéré", "poem.keepWhole": "Garder chaque strophe entière", "poem.keepTip": "Garde chaque strophe d’un bloc aux sauts de page pour l’impression et Word", "poem.bgAria": "Fond de page du poème", "poem.bgLabel": "Feuille", "poem.bgPlain": "Papier uni", "poem.bgParchment": "Parchemin", "poem.bgMoonlight": "Clair de lune", "poem.bgBlossom": "Floraison", "poem.bgSage": "Sauge", "poem.bgDusk": "Crépuscule", "poem.bgLinen": "Cadre lin", "poem.countLines": "{n} vers", "poem.countLinesPlural": "{n} vers", "poem.countStanzas": "{n} strophe", "poem.countStanzasPlural": "{n} strophes", "poem.lineSyllables": "Vers {line} : {syl} syl.", "poem.autoformatBlocked": "La mise en forme automatique est désactivée en Mode poème afin de préserver vos retours à la ligne et votre ponctuation", "poem.suggestBlocked": "Le mode suggestion est en pause en Mode poème pour garder les vers nets", "ir.card.poemHead": "{n} chapitre détecté en Mode poème", "ir.card.poemHeadPlural": "{n} chapitres détectés en Mode poème", "ir.card.poemLede": "Beuk a placé cette poésie en Mode poème afin de préserver chaque retour à la ligne et chaque strophe. Vous pouvez repasser un chapitre en prose en un clic.", "ir.card.poemToProse": "Passer en prose", "ir.k.poemDetected": "Détecté comme poème dans {title}" },
-        "de": { "poem.mode": "Gedichtmodus", "poem.alignAria": "Ausrichtung der Gedichtzeilen", "poem.titlePh": "Geben Sie Ihrem Gedicht einen Namen", "poem.ghost1": "Schreiben Sie hier Ihre erste Zeile…", "poem.ghost2": "…drücken Sie Eingabe für die nächste…", "poem.ghost3": "…und eine Leerzeile beginnt eine neue Strophe.", "tool.verseInPoem": "Vers — hier nicht nötig: Das ganze Kapitel ist ein Gedicht, jeder Zeilenumbruch bleibt also schon erhalten", "poem.gapAria": "Strophenabstand", "poem.gapTight": "Eng", "poem.gapStandard": "Normal", "poem.gapAiry": "Luftig", "poem.keepWhole": "Strophen zusammenhalten", "poem.keepTip": "Hält jede Strophe bei Seitenumbrüchen im Druck und in Word zusammen", "poem.bgAria": "Seitenhintergrund des Gedichts", "poem.bgLabel": "Seite", "poem.bgPlain": "Schlichtes Papier", "poem.bgParchment": "Pergament", "poem.bgMoonlight": "Mondlicht", "poem.bgBlossom": "Blüte", "poem.bgSage": "Salbei", "poem.bgDusk": "Abendrot", "poem.bgLinen": "Leinenrahmen", "poem.countLines": "{n} Zeile", "poem.countLinesPlural": "{n} Zeilen", "poem.countStanzas": "{n} Strophe", "poem.countStanzasPlural": "{n} Strophen", "poem.lineSyllables": "Zeile {line}: {syl} Silb.", "poem.autoformatBlocked": "Die automatische Formatierung ist im Gedichtmodus aus, um Ihre Zeilenumbrüche und Zeichensetzung zu schützen", "poem.suggestBlocked": "Der Vorschlagsmodus ruht im Gedichtmodus, damit die Verszeilen sauber bleiben", "ir.card.poemHead": "{n} Kapitel im Gedichtmodus erkannt", "ir.card.poemHeadPlural": "{n} Kapitel im Gedichtmodus erkannt", "ir.card.poemLede": "Beuk hat diese Verse im Gedichtmodus angelegt, damit jeder Zeilenumbruch und jede Strophe erhalten bleibt. Sie können jedes Kapitel mit einem Klick auf Prosa umstellen.", "ir.card.poemToProse": "Auf Prosa umstellen", "ir.k.poemDetected": "Als Gedicht erkannt in {title}" },
-        "it": { "poem.mode": "Modalità poesia", "poem.alignAria": "Come sono disposti i versi della poesia", "poem.titlePh": "Dai un nome alla tua poesia", "poem.ghost1": "Scrivi qui il tuo primo verso…", "poem.ghost2": "…premi Invio per il successivo…", "poem.ghost3": "…e una riga vuota inizia una nuova strofa.", "tool.verseInPoem": "Versi — qui non serve: tutto il capitolo è una poesia, quindi ogni a capo è già conservato", "poem.gapAria": "Spaziatura tra le strofe", "poem.gapTight": "Stretta", "poem.gapStandard": "Normale", "poem.gapAiry": "Ampia", "poem.keepWhole": "Tieni intere le strofe", "poem.keepTip": "Mantiene unita ogni strofa nei cambi pagina per la stampa e Word", "poem.bgAria": "Sfondo pagina della poesia", "poem.bgLabel": "Pagina", "poem.bgPlain": "Carta semplice", "poem.bgParchment": "Pergamena", "poem.bgMoonlight": "Chiaro di luna", "poem.bgBlossom": "Fioritura", "poem.bgSage": "Salvia", "poem.bgDusk": "Crepuscolo", "poem.bgLinen": "Cornice di lino", "poem.countLines": "{n} verso", "poem.countLinesPlural": "{n} versi", "poem.countStanzas": "{n} strofa", "poem.countStanzasPlural": "{n} strofe", "poem.lineSyllables": "Verso {line}: {syl} sill.", "poem.autoformatBlocked": "La formattazione automatica è spenta in Modalità poesia per proteggere i tuoi a capo e la punteggiatura", "poem.suggestBlocked": "La modalità suggerimenti è in pausa in Modalità poesia per tenere puliti i versi", "ir.card.poemHead": "{n} capitolo rilevato in Modalità poesia", "ir.card.poemHeadPlural": "{n} capitoli rilevati in Modalità poesia", "ir.card.poemLede": "Beuk ha impostato questa poesia in Modalità poesia per conservare ogni a capo e ogni strofa. Puoi riportare qualsiasi capitolo alla prosa con un clic.", "ir.card.poemToProse": "Passa alla prosa", "ir.k.poemDetected": "Rilevato come poesia in {title}" },
-        "pt": { "poem.mode": "Modo poema", "poem.alignAria": "Como ficam dispostos os versos do poema", "poem.titlePh": "Dê um nome ao seu poema", "poem.ghost1": "Escreva aqui o seu primeiro verso…", "poem.ghost2": "…prima Enter para o seguinte…", "poem.ghost3": "…e uma linha em branco começa uma nova estrofe.", "tool.verseInPoem": "Verso — aqui não é preciso: o capítulo inteiro é um poema, por isso cada quebra de linha já é mantida", "poem.gapAria": "Espaçamento entre estrofes", "poem.gapTight": "Compacto", "poem.gapStandard": "Normal", "poem.gapAiry": "Arejado", "poem.keepWhole": "Manter estrofes inteiras", "poem.keepTip": "Mantém cada estrofe junta nas quebras de página em impressão e Word", "poem.bgAria": "Fundo da página do poema", "poem.bgLabel": "Página", "poem.bgPlain": "Papel liso", "poem.bgParchment": "Pergaminho", "poem.bgMoonlight": "Luar", "poem.bgBlossom": "Florada", "poem.bgSage": "Sálvia", "poem.bgDusk": "Crepúsculo", "poem.bgLinen": "Moldura de linho", "poem.countLines": "{n} verso", "poem.countLinesPlural": "{n} versos", "poem.countStanzas": "{n} estrofe", "poem.countStanzasPlural": "{n} estrofes", "poem.lineSyllables": "Verso {line}: {syl} síl.", "poem.autoformatBlocked": "A formatação automática fica desativada no Modo poema para proteger as suas quebras de linha e pontuação", "poem.suggestBlocked": "O modo de sugestões fica em pausa no Modo poema para manter os versos limpos", "ir.card.poemHead": "{n} capítulo detetado no Modo poema", "ir.card.poemHeadPlural": "{n} capítulos detetados no Modo poema", "ir.card.poemLede": "O Beuk colocou esta poesia no Modo poema para que cada quebra de linha e estrofe permaneça intacta. Pode voltar qualquer capítulo para prosa com um clique.", "ir.card.poemToProse": "Mudar para prosa", "ir.k.poemDetected": "Detetado como poema em {title}" },
-        "nl": { "poem.mode": "Gedichtmodus", "poem.alignAria": "Hoe de regels van het gedicht worden gezet", "poem.titlePh": "Geef uw gedicht een naam", "poem.ghost1": "Schrijf hier uw eerste regel…", "poem.ghost2": "…druk op Enter voor de volgende…", "poem.ghost3": "…en een lege regel begint een nieuwe strofe.", "tool.verseInPoem": "Vers — hier niet nodig: het hele hoofdstuk is een gedicht, dus elke regelafbreking blijft al behouden", "poem.gapAria": "Witruimte tussen strofen", "poem.gapTight": "Compact", "poem.gapStandard": "Normaal", "poem.gapAiry": "Ruim", "poem.keepWhole": "Strofen bijeenhouden", "poem.keepTip": "Houdt elke strofe samen over pagina-einden heen in druk en Word", "poem.bgAria": "Pagina-achtergrond van het gedicht", "poem.bgLabel": "Pagina", "poem.bgPlain": "Effen papier", "poem.bgParchment": "Perkament", "poem.bgMoonlight": "Maanlicht", "poem.bgBlossom": "Bloesem", "poem.bgSage": "Salie", "poem.bgDusk": "Schemering", "poem.bgLinen": "Linnen kader", "poem.countLines": "{n} regel", "poem.countLinesPlural": "{n} regels", "poem.countStanzas": "{n} strofe", "poem.countStanzasPlural": "{n} strofen", "poem.lineSyllables": "Regel {line}: {syl} lettergr.", "poem.autoformatBlocked": "Automatisch opmaken staat uit in Gedichtmodus om uw regelafbrekingen en interpunctie te beschermen", "poem.suggestBlocked": "Suggestiemodus is gepauzeerd in Gedichtmodus om dichtregels schoon te houden", "ir.card.poemHead": "{n} hoofdstuk herkend in Gedichtmodus", "ir.card.poemHeadPlural": "{n} hoofdstukken herkend in Gedichtmodus", "ir.card.poemLede": "Beuk heeft deze poëzie in Gedichtmodus gezet zodat elke regelafbreking en strofe behouden blijft. U kunt elk hoofdstuk met één klik terugzetten naar proza.", "ir.card.poemToProse": "Naar proza omzetten", "ir.k.poemDetected": "Herkend als gedicht in {title}" },
-        "pl": { "poem.mode": "Tryb wiersza", "poem.alignAria": "Układ wersów wiersza", "poem.titlePh": "Nadaj tytuł swojemu wierszowi", "poem.ghost1": "Napisz tutaj pierwszy wers…", "poem.ghost2": "…naciśnij Enter, aby zacząć następny…", "poem.ghost3": "…a pusta linia zaczyna nową strofę.", "tool.verseInPoem": "Wiersz — tutaj niepotrzebny: cały rozdział jest wierszem, więc każdy podział wiersza jest już zachowany", "poem.gapAria": "Odstęp między strofami", "poem.gapTight": "Zwarty", "poem.gapStandard": "Zwykły", "poem.gapAiry": "Przestronny", "poem.keepWhole": "Nie dziel strof", "poem.keepTip": "Utrzymuje każdą strofę w całości przy podziałach stron w druku i Wordzie", "poem.bgAria": "Tło strony wiersza", "poem.bgLabel": "Strona", "poem.bgPlain": "Zwykły papier", "poem.bgParchment": "Pergamin", "poem.bgMoonlight": "Światło księżyca", "poem.bgBlossom": "Kwiat wiśni", "poem.bgSage": "Szałwia", "poem.bgDusk": "Zmierzch", "poem.bgLinen": "Lniana ramka", "poem.countLines": "{n} wers", "poem.countLinesPlural": "{n} wersy", "poem.countStanzas": "{n} strofa", "poem.countStanzasPlural": "{n} strofy", "poem.lineSyllables": "Wers {line}: {syl} syl.", "poem.autoformatBlocked": "Automatyczne formatowanie jest wyłączone w Trybie wiersza, aby chronić podziały wersów i interpunkcję", "poem.suggestBlocked": "Tryb sugestii jest wstrzymany w Trybie wiersza, aby zachować przejrzystość wersów", "ir.card.poemHead": "Wykryto {n} rozdział w Trybie wiersza", "ir.card.poemHeadPlural": "Wykryto {n} rozdziały w Trybie wiersza", "ir.card.poemLede": "Beuk ustawił tę poezję w Trybie wiersza, aby każdy podział wiersza i każda strofa pozostały nienaruszone. Każdy rozdział możesz przełączyć na prozę jednym kliknięciem.", "ir.card.poemToProse": "Przełącz na prozę", "ir.k.poemDetected": "Wykryto jako wiersz w {title}" },
-        "ru": { "poem.mode": "Режим стихотворения", "poem.alignAria": "Как выровнены строки стихотворения", "poem.titlePh": "Дайте название своему стихотворению", "poem.ghost1": "Напишите здесь первую строку…", "poem.ghost2": "…нажмите Enter, чтобы начать следующую…", "poem.ghost3": "…а пустая строка начинает новую строфу.", "tool.verseInPoem": "Стихи — здесь не нужно: вся глава уже стихотворение, поэтому каждый перенос строки сохраняется", "poem.gapAria": "Интервал между строфами", "poem.gapTight": "Плотный", "poem.gapStandard": "Обычный", "poem.gapAiry": "Свободный", "poem.keepWhole": "Не разрывать строфы", "poem.keepTip": "Сохраняет каждую строфу целиком при разрывах страниц в печати и Word", "poem.bgAria": "Фон страницы стихотворения", "poem.bgLabel": "Страница", "poem.bgPlain": "Обычная бумага", "poem.bgParchment": "Пергамент", "poem.bgMoonlight": "Лунный свет", "poem.bgBlossom": "Цветение", "poem.bgSage": "Шалфей", "poem.bgDusk": "Сумерки", "poem.bgLinen": "Льняная рамка", "poem.countLines": "{n} строка", "poem.countLinesPlural": "{n} строк", "poem.countStanzas": "{n} строфа", "poem.countStanzasPlural": "{n} строф", "poem.lineSyllables": "Строка {line}: {syl} сл.", "poem.autoformatBlocked": "Автоформатирование отключено в Режиме стихотворения, чтобы сохранить переносы строк и пунктуацию", "poem.suggestBlocked": "Режим правок приостановлен в Режиме стихотворения, чтобы стихотворные строки оставались чистыми", "ir.card.poemHead": "Обнаружена {n} глава в Режиме стихотворения", "ir.card.poemHeadPlural": "Обнаружено глав в Режиме стихотворения: {n}", "ir.card.poemLede": "Beuk перевёл эти стихи в Режим стихотворения, чтобы каждый перенос строки и каждая строфа сохранились. Любую главу можно вернуть в прозу одним нажатием.", "ir.card.poemToProse": "Переключить в прозу", "ir.k.poemDetected": "Распознано как стихотворение в «{title}»" },
-        "tr": { "poem.mode": "Şiir Modu", "poem.alignAria": "Şiirin dizelerinin hizalanması", "poem.titlePh": "Şiirinize bir ad verin", "poem.ghost1": "İlk dizenizi buraya yazın…", "poem.ghost2": "…sonraki dize için Enter’a basın…", "poem.ghost3": "…boş bir satır da yeni bir kıta başlatır.", "tool.verseInPoem": "Şiir — burada gerekmez: bölümün tamamı bir şiir, bu yüzden her satır sonu zaten korunuyor", "poem.gapAria": "Kıta aralığı", "poem.gapTight": "Sıkı", "poem.gapStandard": "Normal", "poem.gapAiry": "Ferah", "poem.keepWhole": "Kıtaları bölme", "poem.keepTip": "Baskı ve Word’de sayfa sonlarında her kıtayı bir arada tutar", "poem.bgAria": "Şiir sayfası arka planı", "poem.bgLabel": "Sayfa", "poem.bgPlain": "Düz kâğıt", "poem.bgParchment": "Parşömen", "poem.bgMoonlight": "Ay ışığı", "poem.bgBlossom": "Çiçeklenme", "poem.bgSage": "Adaçayı", "poem.bgDusk": "Alacakaranlık", "poem.bgLinen": "Keten çerçeve", "poem.countLines": "{n} dize", "poem.countLinesPlural": "{n} dize", "poem.countStanzas": "{n} kıta", "poem.countStanzasPlural": "{n} kıta", "poem.lineSyllables": "Dize {line}: {syl} hece", "poem.autoformatBlocked": "Dize sonlarınızı ve noktalama işaretlerinizi korumak için Şiir Modunda otomatik biçimlendirme kapalıdır", "poem.suggestBlocked": "Dizeleri temiz tutmak için Şiir Modunda öneri modu duraklatılır", "ir.card.poemHead": "Şiir Modunda {n} bölüm algılandı", "ir.card.poemHeadPlural": "Şiir Modunda {n} bölüm algılandı", "ir.card.poemLede": "Beuk, her dize sonu ve kıtanın bozulmaması için bu şiiri Şiir Moduna aldı. İstediğiniz bölümü tek tıkla düzyazıya çevirebilirsiniz.", "ir.card.poemToProse": "Düzyazıya geç", "ir.k.poemDetected": "{title} içinde şiir olarak algılandı" },
-        "ar": { "poem.mode": "وضع القصيدة", "poem.alignAria": "طريقة محاذاة أسطر القصيدة", "poem.titlePh": "سمِّ قصيدتك", "poem.ghost1": "اكتب سطرك الأول هنا…", "poem.ghost2": "…واضغط Enter للسطر التالي…", "poem.ghost3": "…وسطر فارغ يبدأ مقطعًا جديدًا.", "tool.verseInPoem": "شعر — لا حاجة إليه هنا: الفصل كله قصيدة، ولذلك فكل فاصل أسطر محفوظ أصلًا", "poem.gapAria": "التباعد بين المقاطع", "poem.gapTight": "ضيق", "poem.gapStandard": "عادي", "poem.gapAiry": "واسع", "poem.keepWhole": "إبقاء كل مقطع متماسكًا", "poem.keepTip": "يبقي كل مقطع معًا عند فواصل الصفحات في الطباعة وملفات Word", "poem.bgAria": "خلفية صفحة القصيدة", "poem.bgLabel": "الصفحة", "poem.bgPlain": "ورق عادي", "poem.bgParchment": "رقّ قديم", "poem.bgMoonlight": "ضوء القمر", "poem.bgBlossom": "إزهار", "poem.bgSage": "المريمية", "poem.bgDusk": "الغسق", "poem.bgLinen": "إطار كتان", "poem.countLines": "{n} سطر", "poem.countLinesPlural": "{n} أسطر", "poem.countStanzas": "{n} مقطع", "poem.countStanzasPlural": "{n} مقاطع", "poem.lineSyllables": "السطر {line}: {syl} مقطعًا", "poem.autoformatBlocked": "التنسيق التلقائي متوقف في وضع القصيدة لحماية فواصل الأسطر وعلامات الترقيم", "poem.suggestBlocked": "وضع الاقتراحات متوقف مؤقتًا في وضع القصيدة للحفاظ على صفاء الأبيات", "ir.card.poemHead": "تم اكتشاف فصل واحد ({n}) في وضع القصيدة", "ir.card.poemHeadPlural": "تم اكتشاف {n} فصول في وضع القصيدة", "ir.card.poemLede": "ضبط Beuk هذا الشعر في وضع القصيدة ليبقى كل سطر ومقطع كما هو. يمكنك تحويل أي فصل إلى نثر بنقرة واحدة.", "ir.card.poemToProse": "تحويل إلى نثر", "ir.k.poemDetected": "تم اكتشافه كقصيدة في {title}" },
-        "ja": { "poem.mode": "詩モード", "poem.alignAria": "詩の行の揃え方", "poem.titlePh": "詩に名前をつけましょう", "poem.ghost1": "ここに最初の行を書きます…", "poem.ghost2": "…Enter キーで次の行へ…", "poem.ghost3": "…空行を入れると、新しい連が始まります。", "tool.verseInPoem": "韻文 — ここでは不要です。この章全体が詩なので、改行はすべてそのまま保たれます", "poem.gapAria": "連の間隔", "poem.gapTight": "狭め", "poem.gapStandard": "標準", "poem.gapAiry": "広め", "poem.keepWhole": "連を分割しない", "poem.keepTip": "印刷と Word で改ページをまたいで連が分断されないようにします", "poem.bgAria": "詩のページ背景", "poem.bgLabel": "ページ", "poem.bgPlain": "無地の紙", "poem.bgParchment": "羊皮紙", "poem.bgMoonlight": "月明かり", "poem.bgBlossom": "桜色", "poem.bgSage": "セージ", "poem.bgDusk": "薄暮", "poem.bgLinen": "リネン枠", "poem.countLines": "{n} 行", "poem.countLinesPlural": "{n} 行", "poem.countStanzas": "{n} 連", "poem.countStanzasPlural": "{n} 連", "poem.lineSyllables": "{line} 行目: {syl} 音節", "poem.autoformatBlocked": "改行と句読点を守るため、詩モードでは自動整形がオフになっています", "poem.suggestBlocked": "詩行をすっきり保つため、詩モードでは提案モードを一時停止しています", "ir.card.poemHead": "詩モードの章を {n} 件検出しました", "ir.card.poemHeadPlural": "詩モードの章を {n} 件検出しました", "ir.card.poemLede": "すべての改行と連がそのまま保たれるよう、Beuk はこの詩を詩モードに設定しました。どの章もワンクリックで散文に戻せます。", "ir.card.poemToProse": "散文に切り替え", "ir.k.poemDetected": "「{title}」で詩として検出" },
-        "zh-Hans": { "poem.mode": "诗歌模式", "poem.alignAria": "诗行的对齐方式", "poem.titlePh": "给你的诗起个名字", "poem.ghost1": "在这里写下第一行…", "poem.ghost2": "…按 Enter 写下一行…", "poem.ghost3": "…空一行就开始新的一节。", "tool.verseInPoem": "诗行 — 这里不需要：整章都是一首诗，所以每个换行都已保留", "poem.gapAria": "诗节间距", "poem.gapTight": "紧凑", "poem.gapStandard": "标准", "poem.gapAiry": "舒朗", "poem.keepWhole": "保持诗节完整", "poem.keepTip": "在印刷和 Word 导出中避免将同一诗节拆跨两页", "poem.bgAria": "诗歌页面背景", "poem.bgLabel": "纸面", "poem.bgPlain": "素白纸", "poem.bgParchment": "羊皮纸", "poem.bgMoonlight": "月光", "poem.bgBlossom": "花笺", "poem.bgSage": "鼠尾草", "poem.bgDusk": "暮色", "poem.bgLinen": "亚麻边框", "poem.countLines": "{n} 行", "poem.countLinesPlural": "{n} 行", "poem.countStanzas": "{n} 节", "poem.countStanzasPlural": "{n} 节", "poem.lineSyllables": "第 {line} 行：{syl} 音节", "poem.autoformatBlocked": "为保护您的换行和标点，诗歌模式下已关闭自动排版", "poem.suggestBlocked": "为保持诗行整洁，诗歌模式下已暂停建议模式", "ir.card.poemHead": "检测到 {n} 个诗歌模式章节", "ir.card.poemHeadPlural": "检测到 {n} 个诗歌模式章节", "ir.card.poemLede": "Beuk 已将这部分诗作设为诗歌模式，以完整保留每个换行和诗节。您可以一键将任意章节切回散文。", "ir.card.poemToProse": "切换为散文", "ir.k.poemDetected": "在《{title}》中识别为诗歌" }
+        "en": { "poem.mode": "Poem Mode", "poem.alignAria": "How the lines of the poem are set", "poem.titlePh": "Name your poem", "poem.ghost1": "Write your first line here…", "poem.ghost2": "…press Enter for the next one…", "poem.ghost3": "…and a blank line starts a new stanza.", "tool.verseInPoem": "Verse — not needed here: this whole chapter is a poem, so every line break is kept already", "poem.gapAria": "Stanza spacing", "poem.gapTight": "Tight", "poem.gapStandard": "Standard", "poem.gapAiry": "Airy", "poem.keepWhole": "Keep stanzas whole", "poem.keepTip": "Keep each stanza together across page breaks in print and Word", "poem.bgAria": "Poem page background", "poem.bgLabel": "Page", "poem.bgPlain": "Plain paper", "poem.bgParchment": "Parchment", "poem.bgMoonlight": "Moonlight", "poem.bgBlossom": "Blossom", "poem.bgSage": "Sage", "poem.bgDusk": "Dusk", "poem.bgLinen": "Linen Frame", "poem.countLines": "{n} line", "poem.countLinesPlural": "{n} lines", "poem.countStanzas": "{n} stanza", "poem.countStanzasPlural": "{n} stanzas", "poem.lineSyllables": "Line {line}: {syl} syl", "poem.autoformatBlocked": "Auto-Format is turned off in Poem Mode to protect your line breaks and punctuation", "poem.suggestBlocked": "Suggest Mode is paused in Poem Mode to keep verse lines clean", "ir.card.poemHead": "{n} chapter detected in Poem Mode", "ir.card.poemHeadPlural": "{n} chapters detected in Poem Mode", "ir.card.poemLede": "Beuk set this poetry in Poem Mode so every line break and stanza stays intact. You can switch any chapter back to prose with one click.", "ir.card.poemToProse": "Switch to prose", "ir.k.poemDetected": "Detected as a poem in {title}", "poem.indexHeading": "Index heading", "poem.indexEmpty": "This page fills itself in from the poems in your book. It has none to list yet, so it is left out of the book for now.", "poem.share": "Share poem", "poem.shareTitle": "Share this poem", "poem.cardH": "As a picture", "poem.cardSub": "The whole poem on one card, a PNG 1080 pixels wide, in your book’s typefaces and on the poem’s paper. It is drawn on this device and sent nowhere.", "poem.cardAlt": "{title}, as a picture", "poem.cardDrawing": "Drawing the card…", "poem.cardDownload": "Download PNG", "poem.cardLeft": "The card carries the poem’s lines. A picture, note, letter or table in this chapter is not on it.", "poem.cardLong": "This poem is too long for one picture. A reading link carries all of it.", "poem.cardFailed": "The card could not be drawn in this browser.", "poem.shareEmpty": "There is no line to share yet. Write one, then come back.", "poem.linkH": "As a reading link", "poem.linkSub": "A read-only page with this poem on it and no other page of the book. It names the book and its author. The poem is copied as it is now; later changes show only when you republish.", "poem.linkWhere": "Your links are listed in Export, under “{where}”. Republish or revoke this one there.", "poem.linkLeftOut": "This poem is left out of the book, so it cannot have a reading link. Its picture can still be made.", "poem.linkNoServer": "the server could not be reached" },
+        "es": { "poem.mode": "Modo poema", "poem.alignAria": "Cómo se colocan los versos del poema", "poem.titlePh": "Ponle nombre a tu poema", "poem.ghost1": "Escribe aquí tu primer verso…", "poem.ghost2": "…pulsa Intro para el siguiente…", "poem.ghost3": "…y una línea en blanco empieza una estrofa nueva.", "tool.verseInPoem": "Verso — aquí no hace falta: todo el capítulo es un poema, así que cada salto de línea ya se conserva", "poem.gapAria": "Espaciado entre estrofas", "poem.gapTight": "Ceñido", "poem.gapStandard": "Normal", "poem.gapAiry": "Amplio", "poem.keepWhole": "Mantener estrofas enteras", "poem.keepTip": "Mantiene cada estrofa unida ante los saltos de página en impresión y Word", "poem.bgAria": "Fondo de página del poema", "poem.bgLabel": "Página", "poem.bgPlain": "Papel liso", "poem.bgParchment": "Pergamino", "poem.bgMoonlight": "Claro de luna", "poem.bgBlossom": "Floración", "poem.bgSage": "Salvia", "poem.bgDusk": "Crepúsculo", "poem.bgLinen": "Marco de lino", "poem.countLines": "{n} verso", "poem.countLinesPlural": "{n} versos", "poem.countStanzas": "{n} estrofa", "poem.countStanzasPlural": "{n} estrofas", "poem.lineSyllables": "Verso {line}: {syl} síl.", "poem.autoformatBlocked": "El formato automático está desactivado en Modo poema para proteger tus saltos de línea y tu puntuación", "poem.suggestBlocked": "El modo sugerencias queda en pausa en Modo poema para mantener limpios los versos", "ir.card.poemHead": "{n} capítulo detectado en Modo poema", "ir.card.poemHeadPlural": "{n} capítulos detectados en Modo poema", "ir.card.poemLede": "Beuk puso esta poesía en Modo poema para que cada salto de línea y cada estrofa se conserven intactos. Puedes devolver cualquier capítulo a prosa con un clic.", "ir.card.poemToProse": "Cambiar a prosa", "ir.k.poemDetected": "Detectado como poema en {title}", "poem.indexHeading": "Título del índice", "poem.indexEmpty": "Esta página se rellena sola con los poemas de tu libro. Aún no hay ninguno que listar, así que por ahora queda fuera del libro.", "poem.share": "Compartir el poema", "poem.shareTitle": "Compartir este poema", "poem.cardH": "Como imagen", "poem.cardSub": "El poema entero en una tarjeta, un PNG de 1080 píxeles de ancho, con las tipografías de tu libro y sobre el papel del poema. Se dibuja en este dispositivo y no se envía a ningún sitio.", "poem.cardAlt": "{title}, como imagen", "poem.cardDrawing": "Dibujando la tarjeta…", "poem.cardDownload": "Descargar PNG", "poem.cardLeft": "La tarjeta lleva los versos del poema. Las imágenes, notas, cartas o tablas de este capítulo no aparecen en ella.", "poem.cardLong": "Este poema es demasiado largo para una sola imagen. Un enlace de lectura lo lleva entero.", "poem.cardFailed": "No se pudo dibujar la tarjeta en este navegador.", "poem.shareEmpty": "Todavía no hay ningún verso que compartir. Escribe uno y vuelve.", "poem.linkH": "Como enlace de lectura", "poem.linkSub": "Una página de solo lectura con este poema y ninguna otra página del libro. Nombra el libro y a su autor. El poema se copia tal como está ahora; los cambios posteriores solo se ven cuando vuelves a publicar.", "poem.linkWhere": "Tus enlaces aparecen en Exportar, en «{where}». Vuelve a publicar o revoca este allí.", "poem.linkLeftOut": "Este poema está fuera del libro, así que no puede tener un enlace de lectura. Su imagen sí se puede hacer.", "poem.linkNoServer": "no se pudo contactar con el servidor" },
+        "fr": { "poem.mode": "Mode poème", "poem.alignAria": "Disposition des vers du poème", "poem.titlePh": "Donnez un nom à votre poème", "poem.ghost1": "Écrivez ici votre premier vers…", "poem.ghost2": "…appuyez sur Entrée pour le suivant…", "poem.ghost3": "…et une ligne vide commence une nouvelle strophe.", "tool.verseInPoem": "Vers — inutile ici : tout le chapitre est un poème, chaque retour à la ligne est donc déjà gardé", "poem.gapAria": "Espacement des strophes", "poem.gapTight": "Serré", "poem.gapStandard": "Courant", "poem.gapAiry": "Aéré", "poem.keepWhole": "Garder chaque strophe entière", "poem.keepTip": "Garde chaque strophe d’un bloc aux sauts de page pour l’impression et Word", "poem.bgAria": "Fond de page du poème", "poem.bgLabel": "Feuille", "poem.bgPlain": "Papier uni", "poem.bgParchment": "Parchemin", "poem.bgMoonlight": "Clair de lune", "poem.bgBlossom": "Floraison", "poem.bgSage": "Sauge", "poem.bgDusk": "Crépuscule", "poem.bgLinen": "Cadre lin", "poem.countLines": "{n} vers", "poem.countLinesPlural": "{n} vers", "poem.countStanzas": "{n} strophe", "poem.countStanzasPlural": "{n} strophes", "poem.lineSyllables": "Vers {line} : {syl} syl.", "poem.autoformatBlocked": "La mise en forme automatique est désactivée en Mode poème afin de préserver vos retours à la ligne et votre ponctuation", "poem.suggestBlocked": "Le mode suggestion est en pause en Mode poème pour garder les vers nets", "ir.card.poemHead": "{n} chapitre détecté en Mode poème", "ir.card.poemHeadPlural": "{n} chapitres détectés en Mode poème", "ir.card.poemLede": "Beuk a placé cette poésie en Mode poème afin de préserver chaque retour à la ligne et chaque strophe. Vous pouvez repasser un chapitre en prose en un clic.", "ir.card.poemToProse": "Passer en prose", "ir.k.poemDetected": "Détecté comme poème dans {title}", "poem.indexHeading": "Titre de l’index", "poem.indexEmpty": "Cette page se remplit toute seule à partir des poèmes de votre livre. Il n’y en a encore aucun à lister : elle est donc laissée hors du livre pour l’instant.", "poem.share": "Partager le poème", "poem.shareTitle": "Partager ce poème", "poem.cardH": "En image", "poem.cardSub": "Le poème entier sur une carte, un PNG de 1080 pixels de large, dans les polices de votre livre et sur le papier du poème. Elle est dessinée sur cet appareil et n’est envoyée nulle part.", "poem.cardAlt": "{title}, en image", "poem.cardDrawing": "Dessin de la carte…", "poem.cardDownload": "Télécharger le PNG", "poem.cardLeft": "La carte porte les vers du poème. Une image, une note, une lettre ou un tableau de ce chapitre n’y figure pas.", "poem.cardLong": "Ce poème est trop long pour une seule image. Un lien de lecture le donne en entier.", "poem.cardFailed": "La carte n’a pas pu être dessinée dans ce navigateur.", "poem.shareEmpty": "Il n’y a encore aucun vers à partager. Écrivez-en un, puis revenez.", "poem.linkH": "En lien de lecture", "poem.linkSub": "Une page en lecture seule avec ce poème et aucune autre page du livre. Elle nomme le livre et son auteur. Le poème est copié tel qu’il est maintenant ; les changements ultérieurs n’apparaissent que si vous republiez.", "poem.linkWhere": "Vos liens figurent dans l’export, sous « {where} ». Republiez ou révoquez celui-ci à cet endroit.", "poem.linkLeftOut": "Ce poème est exclu du livre, il ne peut donc pas avoir de lien de lecture. Son image reste possible.", "poem.linkNoServer": "le serveur est injoignable" },
+        "de": { "poem.mode": "Gedichtmodus", "poem.alignAria": "Ausrichtung der Gedichtzeilen", "poem.titlePh": "Geben Sie Ihrem Gedicht einen Namen", "poem.ghost1": "Schreiben Sie hier Ihre erste Zeile…", "poem.ghost2": "…drücken Sie Eingabe für die nächste…", "poem.ghost3": "…und eine Leerzeile beginnt eine neue Strophe.", "tool.verseInPoem": "Vers — hier nicht nötig: Das ganze Kapitel ist ein Gedicht, jeder Zeilenumbruch bleibt also schon erhalten", "poem.gapAria": "Strophenabstand", "poem.gapTight": "Eng", "poem.gapStandard": "Normal", "poem.gapAiry": "Luftig", "poem.keepWhole": "Strophen zusammenhalten", "poem.keepTip": "Hält jede Strophe bei Seitenumbrüchen im Druck und in Word zusammen", "poem.bgAria": "Seitenhintergrund des Gedichts", "poem.bgLabel": "Seite", "poem.bgPlain": "Schlichtes Papier", "poem.bgParchment": "Pergament", "poem.bgMoonlight": "Mondlicht", "poem.bgBlossom": "Blüte", "poem.bgSage": "Salbei", "poem.bgDusk": "Abendrot", "poem.bgLinen": "Leinenrahmen", "poem.countLines": "{n} Zeile", "poem.countLinesPlural": "{n} Zeilen", "poem.countStanzas": "{n} Strophe", "poem.countStanzasPlural": "{n} Strophen", "poem.lineSyllables": "Zeile {line}: {syl} Silb.", "poem.autoformatBlocked": "Die automatische Formatierung ist im Gedichtmodus aus, um Ihre Zeilenumbrüche und Zeichensetzung zu schützen", "poem.suggestBlocked": "Der Vorschlagsmodus ruht im Gedichtmodus, damit die Verszeilen sauber bleiben", "ir.card.poemHead": "{n} Kapitel im Gedichtmodus erkannt", "ir.card.poemHeadPlural": "{n} Kapitel im Gedichtmodus erkannt", "ir.card.poemLede": "Beuk hat diese Verse im Gedichtmodus angelegt, damit jeder Zeilenumbruch und jede Strophe erhalten bleibt. Sie können jedes Kapitel mit einem Klick auf Prosa umstellen.", "ir.card.poemToProse": "Auf Prosa umstellen", "ir.k.poemDetected": "Als Gedicht erkannt in {title}", "poem.indexHeading": "Überschrift des Verzeichnisses", "poem.indexEmpty": "Diese Seite füllt sich von selbst mit den Gedichten Ihres Buches. Noch gibt es keines aufzulisten, daher bleibt sie vorerst aus dem Buch.", "poem.share": "Gedicht teilen", "poem.shareTitle": "Dieses Gedicht teilen", "poem.cardH": "Als Bild", "poem.cardSub": "Das ganze Gedicht auf einer Karte, ein PNG mit 1080 Pixeln Breite, in den Schriften deines Buchs und auf dem Papier des Gedichts. Sie wird auf diesem Gerät gezeichnet und nirgendwohin gesendet.", "poem.cardAlt": "{title}, als Bild", "poem.cardDrawing": "Die Karte wird gezeichnet …", "poem.cardDownload": "PNG herunterladen", "poem.cardLeft": "Die Karte trägt die Verse des Gedichts. Ein Bild, eine Anmerkung, ein Brief oder eine Tabelle aus diesem Kapitel steht nicht darauf.", "poem.cardLong": "Dieses Gedicht ist zu lang für ein Bild. Ein Leselink enthält es ganz.", "poem.cardFailed": "Die Karte konnte in diesem Browser nicht gezeichnet werden.", "poem.shareEmpty": "Es gibt noch keine Zeile zum Teilen. Schreib eine und komm wieder.", "poem.linkH": "Als Leselink", "poem.linkSub": "Eine schreibgeschützte Seite mit diesem Gedicht und keiner anderen Seite des Buchs. Sie nennt Buch und Autor. Das Gedicht wird so kopiert, wie es jetzt ist; spätere Änderungen erscheinen erst, wenn du neu veröffentlichst.", "poem.linkWhere": "Deine Links stehen im Export unter „{where}“. Dort kannst du diesen neu veröffentlichen oder widerrufen.", "poem.linkLeftOut": "Dieses Gedicht ist aus dem Buch ausgeschlossen und kann deshalb keinen Leselink haben. Sein Bild lässt sich trotzdem machen.", "poem.linkNoServer": "der Server war nicht erreichbar" },
+        "it": { "poem.mode": "Modalità poesia", "poem.alignAria": "Come sono disposti i versi della poesia", "poem.titlePh": "Dai un nome alla tua poesia", "poem.ghost1": "Scrivi qui il tuo primo verso…", "poem.ghost2": "…premi Invio per il successivo…", "poem.ghost3": "…e una riga vuota inizia una nuova strofa.", "tool.verseInPoem": "Versi — qui non serve: tutto il capitolo è una poesia, quindi ogni a capo è già conservato", "poem.gapAria": "Spaziatura tra le strofe", "poem.gapTight": "Stretta", "poem.gapStandard": "Normale", "poem.gapAiry": "Ampia", "poem.keepWhole": "Tieni intere le strofe", "poem.keepTip": "Mantiene unita ogni strofa nei cambi pagina per la stampa e Word", "poem.bgAria": "Sfondo pagina della poesia", "poem.bgLabel": "Pagina", "poem.bgPlain": "Carta semplice", "poem.bgParchment": "Pergamena", "poem.bgMoonlight": "Chiaro di luna", "poem.bgBlossom": "Fioritura", "poem.bgSage": "Salvia", "poem.bgDusk": "Crepuscolo", "poem.bgLinen": "Cornice di lino", "poem.countLines": "{n} verso", "poem.countLinesPlural": "{n} versi", "poem.countStanzas": "{n} strofa", "poem.countStanzasPlural": "{n} strofe", "poem.lineSyllables": "Verso {line}: {syl} sill.", "poem.autoformatBlocked": "La formattazione automatica è spenta in Modalità poesia per proteggere i tuoi a capo e la punteggiatura", "poem.suggestBlocked": "La modalità suggerimenti è in pausa in Modalità poesia per tenere puliti i versi", "ir.card.poemHead": "{n} capitolo rilevato in Modalità poesia", "ir.card.poemHeadPlural": "{n} capitoli rilevati in Modalità poesia", "ir.card.poemLede": "Beuk ha impostato questa poesia in Modalità poesia per conservare ogni a capo e ogni strofa. Puoi riportare qualsiasi capitolo alla prosa con un clic.", "ir.card.poemToProse": "Passa alla prosa", "ir.k.poemDetected": "Rilevato come poesia in {title}", "poem.indexHeading": "Titolo dell’indice", "poem.indexEmpty": "Questa pagina si compila da sola con le poesie del tuo libro. Non ce n’è ancora nessuna da elencare, quindi per ora resta fuori dal libro.", "poem.share": "Condividi la poesia", "poem.shareTitle": "Condividi questa poesia", "poem.cardH": "Come immagine", "poem.cardSub": "L’intera poesia su una scheda, un PNG largo 1080 pixel, con i caratteri del tuo libro e sulla carta della poesia. Viene disegnata su questo dispositivo e non viene inviata da nessuna parte.", "poem.cardAlt": "{title}, come immagine", "poem.cardDrawing": "Disegno della scheda…", "poem.cardDownload": "Scarica PNG", "poem.cardLeft": "La scheda porta i versi della poesia. Un’immagine, una nota, una lettera o una tabella di questo capitolo non vi compare.", "poem.cardLong": "Questa poesia è troppo lunga per una sola immagine. Un link di lettura la contiene tutta.", "poem.cardFailed": "Non è stato possibile disegnare la scheda in questo browser.", "poem.shareEmpty": "Non c’è ancora nessun verso da condividere. Scrivine uno, poi torna qui.", "poem.linkH": "Come link di lettura", "poem.linkSub": "Una pagina di sola lettura con questa poesia e nessun’altra pagina del libro. Riporta il libro e l’autore. La poesia viene copiata com’è adesso; le modifiche successive si vedono solo quando ripubblichi.", "poem.linkWhere": "I tuoi link sono elencati in Esporta, sotto “{where}”. Da lì puoi ripubblicare o revocare questo.", "poem.linkLeftOut": "Questa poesia è esclusa dal libro, quindi non può avere un link di lettura. La sua immagine si può fare comunque.", "poem.linkNoServer": "il server non è raggiungibile" },
+        "pt": { "poem.mode": "Modo poema", "poem.alignAria": "Como ficam dispostos os versos do poema", "poem.titlePh": "Dê um nome ao seu poema", "poem.ghost1": "Escreva aqui o seu primeiro verso…", "poem.ghost2": "…prima Enter para o seguinte…", "poem.ghost3": "…e uma linha em branco começa uma nova estrofe.", "tool.verseInPoem": "Verso — aqui não é preciso: o capítulo inteiro é um poema, por isso cada quebra de linha já é mantida", "poem.gapAria": "Espaçamento entre estrofes", "poem.gapTight": "Compacto", "poem.gapStandard": "Normal", "poem.gapAiry": "Arejado", "poem.keepWhole": "Manter estrofes inteiras", "poem.keepTip": "Mantém cada estrofe junta nas quebras de página em impressão e Word", "poem.bgAria": "Fundo da página do poema", "poem.bgLabel": "Página", "poem.bgPlain": "Papel liso", "poem.bgParchment": "Pergaminho", "poem.bgMoonlight": "Luar", "poem.bgBlossom": "Florada", "poem.bgSage": "Sálvia", "poem.bgDusk": "Crepúsculo", "poem.bgLinen": "Moldura de linho", "poem.countLines": "{n} verso", "poem.countLinesPlural": "{n} versos", "poem.countStanzas": "{n} estrofe", "poem.countStanzasPlural": "{n} estrofes", "poem.lineSyllables": "Verso {line}: {syl} síl.", "poem.autoformatBlocked": "A formatação automática fica desativada no Modo poema para proteger as suas quebras de linha e pontuação", "poem.suggestBlocked": "O modo de sugestões fica em pausa no Modo poema para manter os versos limpos", "ir.card.poemHead": "{n} capítulo detetado no Modo poema", "ir.card.poemHeadPlural": "{n} capítulos detetados no Modo poema", "ir.card.poemLede": "O Beuk colocou esta poesia no Modo poema para que cada quebra de linha e estrofe permaneça intacta. Pode voltar qualquer capítulo para prosa com um clique.", "ir.card.poemToProse": "Mudar para prosa", "ir.k.poemDetected": "Detetado como poema em {title}", "poem.indexHeading": "Título do índice", "poem.indexEmpty": "Esta página preenche-se sozinha com os poemas do seu livro. Ainda não há nenhum para listar, por isso fica fora do livro por agora.", "poem.share": "Partilhar o poema", "poem.shareTitle": "Partilhar este poema", "poem.cardH": "Como imagem", "poem.cardSub": "O poema inteiro num cartão, um PNG com 1080 píxeis de largura, nos tipos de letra do seu livro e no papel do poema. É desenhado neste dispositivo e não é enviado para lado nenhum.", "poem.cardAlt": "{title}, como imagem", "poem.cardDrawing": "A desenhar o cartão…", "poem.cardDownload": "Transferir PNG", "poem.cardLeft": "O cartão leva os versos do poema. Uma imagem, nota, carta ou tabela deste capítulo não aparece nele.", "poem.cardLong": "Este poema é demasiado longo para uma só imagem. Uma ligação de leitura leva-o inteiro.", "poem.cardFailed": "Não foi possível desenhar o cartão neste navegador.", "poem.shareEmpty": "Ainda não há nenhum verso para partilhar. Escreva um e volte.", "poem.linkH": "Como ligação de leitura", "poem.linkSub": "Uma página só de leitura com este poema e nenhuma outra página do livro. Indica o livro e o autor. O poema é copiado como está agora; as alterações posteriores só aparecem quando voltar a publicar.", "poem.linkWhere": "As suas ligações estão em Exportar, em “{where}”. Volte a publicar ou revogue esta aí.", "poem.linkLeftOut": "Este poema está fora do livro, por isso não pode ter uma ligação de leitura. A imagem pode ser feita na mesma.", "poem.linkNoServer": "não foi possível contactar o servidor" },
+        "nl": { "poem.mode": "Gedichtmodus", "poem.alignAria": "Hoe de regels van het gedicht worden gezet", "poem.titlePh": "Geef uw gedicht een naam", "poem.ghost1": "Schrijf hier uw eerste regel…", "poem.ghost2": "…druk op Enter voor de volgende…", "poem.ghost3": "…en een lege regel begint een nieuwe strofe.", "tool.verseInPoem": "Vers — hier niet nodig: het hele hoofdstuk is een gedicht, dus elke regelafbreking blijft al behouden", "poem.gapAria": "Witruimte tussen strofen", "poem.gapTight": "Compact", "poem.gapStandard": "Normaal", "poem.gapAiry": "Ruim", "poem.keepWhole": "Strofen bijeenhouden", "poem.keepTip": "Houdt elke strofe samen over pagina-einden heen in druk en Word", "poem.bgAria": "Pagina-achtergrond van het gedicht", "poem.bgLabel": "Pagina", "poem.bgPlain": "Effen papier", "poem.bgParchment": "Perkament", "poem.bgMoonlight": "Maanlicht", "poem.bgBlossom": "Bloesem", "poem.bgSage": "Salie", "poem.bgDusk": "Schemering", "poem.bgLinen": "Linnen kader", "poem.countLines": "{n} regel", "poem.countLinesPlural": "{n} regels", "poem.countStanzas": "{n} strofe", "poem.countStanzasPlural": "{n} strofen", "poem.lineSyllables": "Regel {line}: {syl} lettergr.", "poem.autoformatBlocked": "Automatisch opmaken staat uit in Gedichtmodus om uw regelafbrekingen en interpunctie te beschermen", "poem.suggestBlocked": "Suggestiemodus is gepauzeerd in Gedichtmodus om dichtregels schoon te houden", "ir.card.poemHead": "{n} hoofdstuk herkend in Gedichtmodus", "ir.card.poemHeadPlural": "{n} hoofdstukken herkend in Gedichtmodus", "ir.card.poemLede": "Beuk heeft deze poëzie in Gedichtmodus gezet zodat elke regelafbreking en strofe behouden blijft. U kunt elk hoofdstuk met één klik terugzetten naar proza.", "ir.card.poemToProse": "Naar proza omzetten", "ir.k.poemDetected": "Herkend als gedicht in {title}", "poem.indexHeading": "Kop van het register", "poem.indexEmpty": "Deze pagina vult zichzelf met de gedichten in uw boek. Er is nog niets om te vermelden, dus ze blijft voorlopig uit het boek.", "poem.share": "Gedicht delen", "poem.shareTitle": "Dit gedicht delen", "poem.cardH": "Als afbeelding", "poem.cardSub": "Het hele gedicht op één kaart, een PNG van 1080 pixels breed, in de lettertypen van je boek en op het papier van het gedicht. De kaart wordt op dit apparaat getekend en nergens heen gestuurd.", "poem.cardAlt": "{title}, als afbeelding", "poem.cardDrawing": "De kaart wordt getekend…", "poem.cardDownload": "PNG downloaden", "poem.cardLeft": "De kaart bevat de regels van het gedicht. Een afbeelding, noot, brief of tabel in dit hoofdstuk staat er niet op.", "poem.cardLong": "Dit gedicht is te lang voor één afbeelding. Een leeslink bevat het helemaal.", "poem.cardFailed": "De kaart kon in deze browser niet worden getekend.", "poem.shareEmpty": "Er is nog geen regel om te delen. Schrijf er een en kom terug.", "poem.linkH": "Als leeslink", "poem.linkSub": "Een alleen-lezenpagina met dit gedicht en geen andere pagina van het boek. Het boek en de auteur worden genoemd. Het gedicht wordt gekopieerd zoals het nu is; latere wijzigingen verschijnen pas als je opnieuw publiceert.", "poem.linkWhere": "Je links staan in Exporteren, onder ‘{where}’. Publiceer deze daar opnieuw of trek hem in.", "poem.linkLeftOut": "Dit gedicht is uit het boek weggelaten en kan dus geen leeslink krijgen. De afbeelding kan wel worden gemaakt.", "poem.linkNoServer": "de server was niet bereikbaar" },
+        "pl": { "poem.mode": "Tryb wiersza", "poem.alignAria": "Układ wersów wiersza", "poem.titlePh": "Nadaj tytuł swojemu wierszowi", "poem.ghost1": "Napisz tutaj pierwszy wers…", "poem.ghost2": "…naciśnij Enter, aby zacząć następny…", "poem.ghost3": "…a pusta linia zaczyna nową strofę.", "tool.verseInPoem": "Wiersz — tutaj niepotrzebny: cały rozdział jest wierszem, więc każdy podział wiersza jest już zachowany", "poem.gapAria": "Odstęp między strofami", "poem.gapTight": "Zwarty", "poem.gapStandard": "Zwykły", "poem.gapAiry": "Przestronny", "poem.keepWhole": "Nie dziel strof", "poem.keepTip": "Utrzymuje każdą strofę w całości przy podziałach stron w druku i Wordzie", "poem.bgAria": "Tło strony wiersza", "poem.bgLabel": "Strona", "poem.bgPlain": "Zwykły papier", "poem.bgParchment": "Pergamin", "poem.bgMoonlight": "Światło księżyca", "poem.bgBlossom": "Kwiat wiśni", "poem.bgSage": "Szałwia", "poem.bgDusk": "Zmierzch", "poem.bgLinen": "Lniana ramka", "poem.countLines": "{n} wers", "poem.countLinesPlural": "{n} wersy", "poem.countStanzas": "{n} strofa", "poem.countStanzasPlural": "{n} strofy", "poem.lineSyllables": "Wers {line}: {syl} syl.", "poem.autoformatBlocked": "Automatyczne formatowanie jest wyłączone w Trybie wiersza, aby chronić podziały wersów i interpunkcję", "poem.suggestBlocked": "Tryb sugestii jest wstrzymany w Trybie wiersza, aby zachować przejrzystość wersów", "ir.card.poemHead": "Wykryto {n} rozdział w Trybie wiersza", "ir.card.poemHeadPlural": "Wykryto {n} rozdziały w Trybie wiersza", "ir.card.poemLede": "Beuk ustawił tę poezję w Trybie wiersza, aby każdy podział wiersza i każda strofa pozostały nienaruszone. Każdy rozdział możesz przełączyć na prozę jednym kliknięciem.", "ir.card.poemToProse": "Przełącz na prozę", "ir.k.poemDetected": "Wykryto jako wiersz w {title}", "poem.indexHeading": "Nagłówek indeksu", "poem.indexEmpty": "Ta strona wypełnia się sama wierszami z twojej książki. Nie ma jeszcze żadnego do wymienienia, więc na razie jest pomijana.", "poem.share": "Udostępnij wiersz", "poem.shareTitle": "Udostępnij ten wiersz", "poem.cardH": "Jako obraz", "poem.cardSub": "Cały wiersz na jednej karcie: PNG o szerokości 1080 pikseli, w krojach pisma twojej książki i na papierze wiersza. Karta powstaje na tym urządzeniu i nigdzie nie jest wysyłana.", "poem.cardAlt": "{title}, jako obraz", "poem.cardDrawing": "Rysowanie karty…", "poem.cardDownload": "Pobierz PNG", "poem.cardLeft": "Karta zawiera wersy wiersza. Obraz, przypis, list lub tabela z tego rozdziału się na niej nie znajdzie.", "poem.cardLong": "Ten wiersz jest za długi na jeden obraz. Link do czytania zawiera go w całości.", "poem.cardFailed": "Nie udało się narysować karty w tej przeglądarce.", "poem.shareEmpty": "Nie ma jeszcze wersu do udostępnienia. Napisz go i wróć.", "poem.linkH": "Jako link do czytania", "poem.linkSub": "Strona tylko do odczytu z tym wierszem i żadną inną stroną książki. Podaje tytuł książki i autora. Wiersz jest kopiowany w obecnej postaci; późniejsze zmiany widać dopiero po ponownej publikacji.", "poem.linkWhere": "Twoje linki są w eksporcie, w sekcji „{where}”. Tam opublikujesz ten link ponownie albo go unieważnisz.", "poem.linkLeftOut": "Ten wiersz jest pominięty w książce, więc nie może mieć linku do czytania. Obraz nadal można zrobić.", "poem.linkNoServer": "nie udało się połączyć z serwerem" },
+        "ru": { "poem.mode": "Режим стихотворения", "poem.alignAria": "Как выровнены строки стихотворения", "poem.titlePh": "Дайте название своему стихотворению", "poem.ghost1": "Напишите здесь первую строку…", "poem.ghost2": "…нажмите Enter, чтобы начать следующую…", "poem.ghost3": "…а пустая строка начинает новую строфу.", "tool.verseInPoem": "Стихи — здесь не нужно: вся глава уже стихотворение, поэтому каждый перенос строки сохраняется", "poem.gapAria": "Интервал между строфами", "poem.gapTight": "Плотный", "poem.gapStandard": "Обычный", "poem.gapAiry": "Свободный", "poem.keepWhole": "Не разрывать строфы", "poem.keepTip": "Сохраняет каждую строфу целиком при разрывах страниц в печати и Word", "poem.bgAria": "Фон страницы стихотворения", "poem.bgLabel": "Страница", "poem.bgPlain": "Обычная бумага", "poem.bgParchment": "Пергамент", "poem.bgMoonlight": "Лунный свет", "poem.bgBlossom": "Цветение", "poem.bgSage": "Шалфей", "poem.bgDusk": "Сумерки", "poem.bgLinen": "Льняная рамка", "poem.countLines": "{n} строка", "poem.countLinesPlural": "{n} строк", "poem.countStanzas": "{n} строфа", "poem.countStanzasPlural": "{n} строф", "poem.lineSyllables": "Строка {line}: {syl} сл.", "poem.autoformatBlocked": "Автоформатирование отключено в Режиме стихотворения, чтобы сохранить переносы строк и пунктуацию", "poem.suggestBlocked": "Режим правок приостановлен в Режиме стихотворения, чтобы стихотворные строки оставались чистыми", "ir.card.poemHead": "Обнаружена {n} глава в Режиме стихотворения", "ir.card.poemHeadPlural": "Обнаружено глав в Режиме стихотворения: {n}", "ir.card.poemLede": "Beuk перевёл эти стихи в Режим стихотворения, чтобы каждый перенос строки и каждая строфа сохранились. Любую главу можно вернуть в прозу одним нажатием.", "ir.card.poemToProse": "Переключить в прозу", "ir.k.poemDetected": "Распознано как стихотворение в «{title}»", "poem.indexHeading": "Заголовок указателя", "poem.indexEmpty": "Эта страница заполняется сама из стихотворений книги. Пока перечислять нечего, поэтому в книгу она не входит.", "poem.share": "Поделиться стихотворением", "poem.shareTitle": "Поделиться этим стихотворением", "poem.cardH": "Картинкой", "poem.cardSub": "Всё стихотворение на одной карточке: PNG шириной 1080 пикселей, шрифтами вашей книги и на бумаге стихотворения. Она рисуется на этом устройстве и никуда не отправляется.", "poem.cardAlt": "{title}, картинкой", "poem.cardDrawing": "Карточка рисуется…", "poem.cardDownload": "Скачать PNG", "poem.cardLeft": "На карточке стоят строки стихотворения. Картинки, примечания, письма или таблицы из этой главы на неё не попадают.", "poem.cardLong": "Это стихотворение слишком длинное для одной картинки. По ссылке для чтения оно открывается целиком.", "poem.cardFailed": "Не удалось нарисовать карточку в этом браузере.", "poem.shareEmpty": "Пока нет ни одной строки. Напишите её и возвращайтесь.", "poem.linkH": "Ссылкой для чтения", "poem.linkSub": "Страница только для чтения с этим стихотворением и ни с одной другой страницей книги. На ней указаны книга и автор. Стихотворение копируется таким, какое оно сейчас; поздние правки видны только после повторной публикации.", "poem.linkWhere": "Ваши ссылки перечислены в экспорте, в разделе «{where}». Там эту ссылку можно опубликовать заново или отозвать.", "poem.linkLeftOut": "Это стихотворение исключено из книги, поэтому ссылки для чтения у него быть не может. Картинку сделать можно.", "poem.linkNoServer": "сервер недоступен" },
+        "tr": { "poem.mode": "Şiir Modu", "poem.alignAria": "Şiirin dizelerinin hizalanması", "poem.titlePh": "Şiirinize bir ad verin", "poem.ghost1": "İlk dizenizi buraya yazın…", "poem.ghost2": "…sonraki dize için Enter’a basın…", "poem.ghost3": "…boş bir satır da yeni bir kıta başlatır.", "tool.verseInPoem": "Şiir — burada gerekmez: bölümün tamamı bir şiir, bu yüzden her satır sonu zaten korunuyor", "poem.gapAria": "Kıta aralığı", "poem.gapTight": "Sıkı", "poem.gapStandard": "Normal", "poem.gapAiry": "Ferah", "poem.keepWhole": "Kıtaları bölme", "poem.keepTip": "Baskı ve Word’de sayfa sonlarında her kıtayı bir arada tutar", "poem.bgAria": "Şiir sayfası arka planı", "poem.bgLabel": "Sayfa", "poem.bgPlain": "Düz kâğıt", "poem.bgParchment": "Parşömen", "poem.bgMoonlight": "Ay ışığı", "poem.bgBlossom": "Çiçeklenme", "poem.bgSage": "Adaçayı", "poem.bgDusk": "Alacakaranlık", "poem.bgLinen": "Keten çerçeve", "poem.countLines": "{n} dize", "poem.countLinesPlural": "{n} dize", "poem.countStanzas": "{n} kıta", "poem.countStanzasPlural": "{n} kıta", "poem.lineSyllables": "Dize {line}: {syl} hece", "poem.autoformatBlocked": "Dize sonlarınızı ve noktalama işaretlerinizi korumak için Şiir Modunda otomatik biçimlendirme kapalıdır", "poem.suggestBlocked": "Dizeleri temiz tutmak için Şiir Modunda öneri modu duraklatılır", "ir.card.poemHead": "Şiir Modunda {n} bölüm algılandı", "ir.card.poemHeadPlural": "Şiir Modunda {n} bölüm algılandı", "ir.card.poemLede": "Beuk, her dize sonu ve kıtanın bozulmaması için bu şiiri Şiir Moduna aldı. İstediğiniz bölümü tek tıkla düzyazıya çevirebilirsiniz.", "ir.card.poemToProse": "Düzyazıya geç", "ir.k.poemDetected": "{title} içinde şiir olarak algılandı", "poem.indexHeading": "Dizin başlığı", "poem.indexEmpty": "Bu sayfa kitabınızdaki şiirlerden kendiliğinden dolar. Henüz listelenecek şiir yok, bu yüzden şimdilik kitabın dışında bırakılıyor.", "poem.share": "Şiiri paylaş", "poem.shareTitle": "Bu şiiri paylaş", "poem.cardH": "Resim olarak", "poem.cardSub": "Şiirin tamamı tek kartta: 1080 piksel genişliğinde bir PNG, kitabınızın yazı tipleriyle ve şiirin kâğıdı üzerinde. Bu cihazda çizilir ve hiçbir yere gönderilmez.", "poem.cardAlt": "{title}, resim olarak", "poem.cardDrawing": "Kart çiziliyor…", "poem.cardDownload": "PNG indir", "poem.cardLeft": "Kartta şiirin dizeleri yer alır. Bu bölümdeki resim, not, mektup ya da tablo kartta bulunmaz.", "poem.cardLong": "Bu şiir tek bir resim için fazla uzun. Okuma bağlantısı tamamını içerir.", "poem.cardFailed": "Kart bu tarayıcıda çizilemedi.", "poem.shareEmpty": "Henüz paylaşılacak bir dize yok. Bir tane yazıp geri dönün.", "poem.linkH": "Okuma bağlantısı olarak", "poem.linkSub": "Yalnızca bu şiirin bulunduğu, kitabın başka hiçbir sayfasını içermeyen salt okunur bir sayfa. Kitabın ve yazarın adını gösterir. Şiir şimdiki hâliyle kopyalanır; sonraki değişiklikler ancak yeniden yayımladığınızda görünür.", "poem.linkWhere": "Bağlantılarınız Dışa Aktar’da, “{where}” altında listelenir. Bunu orada yeniden yayımlayın ya da iptal edin.", "poem.linkLeftOut": "Bu şiir kitabın dışında bırakılmış, bu yüzden okuma bağlantısı olamaz. Resmi yine de yapılabilir.", "poem.linkNoServer": "sunucuya ulaşılamadı" },
+        "ar": { "poem.mode": "وضع القصيدة", "poem.alignAria": "طريقة محاذاة أسطر القصيدة", "poem.titlePh": "سمِّ قصيدتك", "poem.ghost1": "اكتب سطرك الأول هنا…", "poem.ghost2": "…واضغط Enter للسطر التالي…", "poem.ghost3": "…وسطر فارغ يبدأ مقطعًا جديدًا.", "tool.verseInPoem": "شعر — لا حاجة إليه هنا: الفصل كله قصيدة، ولذلك فكل فاصل أسطر محفوظ أصلًا", "poem.gapAria": "التباعد بين المقاطع", "poem.gapTight": "ضيق", "poem.gapStandard": "عادي", "poem.gapAiry": "واسع", "poem.keepWhole": "إبقاء كل مقطع متماسكًا", "poem.keepTip": "يبقي كل مقطع معًا عند فواصل الصفحات في الطباعة وملفات Word", "poem.bgAria": "خلفية صفحة القصيدة", "poem.bgLabel": "الصفحة", "poem.bgPlain": "ورق عادي", "poem.bgParchment": "رقّ قديم", "poem.bgMoonlight": "ضوء القمر", "poem.bgBlossom": "إزهار", "poem.bgSage": "المريمية", "poem.bgDusk": "الغسق", "poem.bgLinen": "إطار كتان", "poem.countLines": "{n} سطر", "poem.countLinesPlural": "{n} أسطر", "poem.countStanzas": "{n} مقطع", "poem.countStanzasPlural": "{n} مقاطع", "poem.lineSyllables": "السطر {line}: {syl} مقطعًا", "poem.autoformatBlocked": "التنسيق التلقائي متوقف في وضع القصيدة لحماية فواصل الأسطر وعلامات الترقيم", "poem.suggestBlocked": "وضع الاقتراحات متوقف مؤقتًا في وضع القصيدة للحفاظ على صفاء الأبيات", "ir.card.poemHead": "تم اكتشاف فصل واحد ({n}) في وضع القصيدة", "ir.card.poemHeadPlural": "تم اكتشاف {n} فصول في وضع القصيدة", "ir.card.poemLede": "ضبط Beuk هذا الشعر في وضع القصيدة ليبقى كل سطر ومقطع كما هو. يمكنك تحويل أي فصل إلى نثر بنقرة واحدة.", "ir.card.poemToProse": "تحويل إلى نثر", "ir.k.poemDetected": "تم اكتشافه كقصيدة في {title}", "poem.indexHeading": "عنوان الفهرس", "poem.indexEmpty": "تمتلئ هذه الصفحة تلقائيًا من قصائد كتابك. لا توجد قصيدة لإدراجها بعد، لذلك تبقى خارج الكتاب الآن.", "poem.share": "مشاركة القصيدة", "poem.shareTitle": "شارك هذه القصيدة", "poem.cardH": "كصورة", "poem.cardSub": "القصيدة كاملة على بطاقة واحدة، صورة PNG بعرض 1080 بكسل، بخطوط كتابك وعلى ورق القصيدة. تُرسم على هذا الجهاز ولا تُرسل إلى أي مكان.", "poem.cardAlt": "{title}، كصورة", "poem.cardDrawing": "جارٍ رسم البطاقة…", "poem.cardDownload": "تنزيل PNG", "poem.cardLeft": "تحمل البطاقة أبيات القصيدة. أما الصورة أو الحاشية أو الرسالة أو الجدول في هذا الفصل فلا تظهر عليها.", "poem.cardLong": "هذه القصيدة أطول من أن تتسع لها صورة واحدة. رابط القراءة يحملها كاملة.", "poem.cardFailed": "تعذّر رسم البطاقة في هذا المتصفح.", "poem.shareEmpty": "لا يوجد سطر لمشاركته بعد. اكتب واحدًا ثم عُد.", "poem.linkH": "كرابط قراءة", "poem.linkSub": "صفحة للقراءة فقط فيها هذه القصيدة ولا شيء من صفحات الكتاب الأخرى. تذكر الكتاب ومؤلفه. تُنسخ القصيدة كما هي الآن، ولا تظهر التغييرات اللاحقة إلا عند إعادة النشر.", "poem.linkWhere": "روابطك مدرجة في التصدير تحت «{where}». أعد نشر هذا الرابط أو ألغِه من هناك.", "poem.linkLeftOut": "هذه القصيدة مستبعدة من الكتاب، لذا لا يمكن أن يكون لها رابط قراءة. ما زال بالإمكان صنع صورتها.", "poem.linkNoServer": "تعذّر الوصول إلى الخادم" },
+        "ja": { "poem.mode": "詩モード", "poem.alignAria": "詩の行の揃え方", "poem.titlePh": "詩に名前をつけましょう", "poem.ghost1": "ここに最初の行を書きます…", "poem.ghost2": "…Enter キーで次の行へ…", "poem.ghost3": "…空行を入れると、新しい連が始まります。", "tool.verseInPoem": "韻文 — ここでは不要です。この章全体が詩なので、改行はすべてそのまま保たれます", "poem.gapAria": "連の間隔", "poem.gapTight": "狭め", "poem.gapStandard": "標準", "poem.gapAiry": "広め", "poem.keepWhole": "連を分割しない", "poem.keepTip": "印刷と Word で改ページをまたいで連が分断されないようにします", "poem.bgAria": "詩のページ背景", "poem.bgLabel": "ページ", "poem.bgPlain": "無地の紙", "poem.bgParchment": "羊皮紙", "poem.bgMoonlight": "月明かり", "poem.bgBlossom": "桜色", "poem.bgSage": "セージ", "poem.bgDusk": "薄暮", "poem.bgLinen": "リネン枠", "poem.countLines": "{n} 行", "poem.countLinesPlural": "{n} 行", "poem.countStanzas": "{n} 連", "poem.countStanzasPlural": "{n} 連", "poem.lineSyllables": "{line} 行目: {syl} 音節", "poem.autoformatBlocked": "改行と句読点を守るため、詩モードでは自動整形がオフになっています", "poem.suggestBlocked": "詩行をすっきり保つため、詩モードでは提案モードを一時停止しています", "ir.card.poemHead": "詩モードの章を {n} 件検出しました", "ir.card.poemHeadPlural": "詩モードの章を {n} 件検出しました", "ir.card.poemLede": "すべての改行と連がそのまま保たれるよう、Beuk はこの詩を詩モードに設定しました。どの章もワンクリックで散文に戻せます。", "ir.card.poemToProse": "散文に切り替え", "ir.k.poemDetected": "「{title}」で詩として検出", "poem.indexHeading": "索引の見出し", "poem.indexEmpty": "このページは、本の中の詩から自動的に作られます。まだ載せる詩がないため、今のところ本には含まれません。", "poem.share": "詩を共有", "poem.shareTitle": "この詩を共有", "poem.cardH": "画像として", "poem.cardSub": "詩の全体を1枚のカードにします。幅1080ピクセルのPNGで、本の書体と詩の用紙を使います。この端末で描かれ、どこにも送信されません。", "poem.cardAlt": "{title}（画像）", "poem.cardDrawing": "カードを描いています…", "poem.cardDownload": "PNGをダウンロード", "poem.cardLeft": "カードに載るのは詩の行です。この章の絵、注、手紙、表は載りません。", "poem.cardLong": "この詩は1枚の画像には長すぎます。閲覧リンクなら全文を載せられます。", "poem.cardFailed": "このブラウザではカードを描けませんでした。", "poem.shareEmpty": "まだ共有できる行がありません。1行書いてから戻ってきてください。", "poem.linkH": "閲覧リンクとして", "poem.linkSub": "この詩だけを載せ、本のほかのページは含まない閲覧専用ページです。本と著者の名前が表示されます。詩は今の状態で写され、後の変更は再公開したときだけ反映されます。", "poem.linkWhere": "リンクは書き出し画面の「{where}」に一覧表示されます。このリンクの再公開や取り消しもそこで行えます。", "poem.linkLeftOut": "この詩は本から外されているため、閲覧リンクは作れません。画像は作れます。", "poem.linkNoServer": "サーバーに接続できませんでした" },
+        "zh-Hans": { "poem.mode": "诗歌模式", "poem.alignAria": "诗行的对齐方式", "poem.titlePh": "给你的诗起个名字", "poem.ghost1": "在这里写下第一行…", "poem.ghost2": "…按 Enter 写下一行…", "poem.ghost3": "…空一行就开始新的一节。", "tool.verseInPoem": "诗行 — 这里不需要：整章都是一首诗，所以每个换行都已保留", "poem.gapAria": "诗节间距", "poem.gapTight": "紧凑", "poem.gapStandard": "标准", "poem.gapAiry": "舒朗", "poem.keepWhole": "保持诗节完整", "poem.keepTip": "在印刷和 Word 导出中避免将同一诗节拆跨两页", "poem.bgAria": "诗歌页面背景", "poem.bgLabel": "纸面", "poem.bgPlain": "素白纸", "poem.bgParchment": "羊皮纸", "poem.bgMoonlight": "月光", "poem.bgBlossom": "花笺", "poem.bgSage": "鼠尾草", "poem.bgDusk": "暮色", "poem.bgLinen": "亚麻边框", "poem.countLines": "{n} 行", "poem.countLinesPlural": "{n} 行", "poem.countStanzas": "{n} 节", "poem.countStanzasPlural": "{n} 节", "poem.lineSyllables": "第 {line} 行：{syl} 音节", "poem.autoformatBlocked": "为保护您的换行和标点，诗歌模式下已关闭自动排版", "poem.suggestBlocked": "为保持诗行整洁，诗歌模式下已暂停建议模式", "ir.card.poemHead": "检测到 {n} 个诗歌模式章节", "ir.card.poemHeadPlural": "检测到 {n} 个诗歌模式章节", "ir.card.poemLede": "Beuk 已将这部分诗作设为诗歌模式，以完整保留每个换行和诗节。您可以一键将任意章节切回散文。", "ir.card.poemToProse": "切换为散文", "ir.k.poemDetected": "在《{title}》中识别为诗歌", "poem.indexHeading": "索引标题", "poem.indexEmpty": "此页会根据书中的诗自动生成。目前还没有可列出的诗，因此暂不收入书中。", "poem.share": "分享这首诗", "poem.shareTitle": "分享这首诗", "poem.cardH": "作为图片", "poem.cardSub": "整首诗放在一张卡片上：宽 1080 像素的 PNG，使用本书的字体和这首诗的纸张。卡片在本设备上绘制，不会发送到任何地方。", "poem.cardAlt": "{title}（图片）", "poem.cardDrawing": "正在绘制卡片…", "poem.cardDownload": "下载 PNG", "poem.cardLeft": "卡片上只有诗行。本章中的图片、注释、信件或表格不会出现在卡片上。", "poem.cardLong": "这首诗太长，一张图片放不下。阅读链接可以包含全文。", "poem.cardFailed": "无法在此浏览器中绘制卡片。", "poem.shareEmpty": "还没有可分享的诗行。写一行再回来吧。", "poem.linkH": "作为阅读链接", "poem.linkSub": "只读页面，只有这首诗，没有书中其他页面。页面会注明书名和作者。诗按现在的样子复制；之后的修改只有在重新发布后才会显示。", "poem.linkWhere": "你的链接列在导出中的“{where}”下。可在那里重新发布或撤销此链接。", "poem.linkLeftOut": "这首诗已从书中排除，因此不能有阅读链接。仍可生成图片。", "poem.linkNoServer": "无法连接服务器" }
       };
       Object.keys(POEMMODE_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], POEMMODE_STRINGS[code]); });
       /* ==== /BEUK:poemmode ==== */
@@ -10768,19 +10778,19 @@
       /* ==== /BEUK:spineback ==== */
 
       /* Structure upgrade: matter library, reordering, Parts — assigned per pack so completeness holds. */
-      Object.assign(UI_STRINGS.en, { "import.type.foreword": "Foreword", "import.type.preface": "Preface", "import.type.appendix": "Appendix", "import.type.cta": "Call to Action", "import.type.part": "Part", "side.addPage": "Add a page", "side.addPart": "Add Part", "toast.pageAdded": "{name} added", "toast.pageExists": "{name} is already in your book — here it is", "toast.moveTier": "Pages stay within their own part of the book — change its type to move it there.", "toast.partAdded": "Part added" });
-      Object.assign(UI_STRINGS.es, { "import.type.foreword": "Prólogo (de otro autor)", "import.type.preface": "Prefacio", "import.type.appendix": "Apéndice", "import.type.cta": "Llamada a la acción", "import.type.part": "Parte", "side.addPage": "Añadir una página", "side.addPart": "Añadir parte", "toast.pageAdded": "{name} añadido", "toast.pageExists": "{name} ya está en tu libro — aquí está", "toast.moveTier": "Las páginas permanecen en su propia parte del libro: cambia su tipo para moverla allí.", "toast.partAdded": "Parte añadida" });
-      Object.assign(UI_STRINGS.fr, { "import.type.foreword": "Avant-propos", "import.type.preface": "Préface", "import.type.appendix": "Annexe", "import.type.cta": "Appel à l'action", "import.type.part": "Partie", "side.addPage": "Ajouter une page", "side.addPart": "Ajouter une partie", "toast.pageAdded": "{name} ajouté", "toast.pageExists": "{name} est déjà dans votre livre — le voici", "toast.moveTier": "Les pages restent dans leur propre partie du livre — changez son type pour l'y déplacer.", "toast.partAdded": "Partie ajoutée" });
-      Object.assign(UI_STRINGS.de, { "import.type.foreword": "Vorwort", "import.type.preface": "Vorbemerkung", "import.type.appendix": "Anhang", "import.type.cta": "Handlungsaufruf", "import.type.part": "Teil", "side.addPage": "Seite hinzufügen", "side.addPart": "Teil hinzufügen", "toast.pageAdded": "{name} hinzugefügt", "toast.pageExists": "{name} ist bereits in Ihrem Buch — hier ist es", "toast.moveTier": "Seiten bleiben in ihrem eigenen Teil des Buches — ändern Sie ihren Typ, um sie dorthin zu verschieben.", "toast.partAdded": "Teil hinzugefügt" });
-      Object.assign(UI_STRINGS.it, { "import.type.foreword": "Prefazione (di altro autore)", "import.type.preface": "Premessa", "import.type.appendix": "Appendice", "import.type.cta": "Invito all'azione", "import.type.part": "Parte", "side.addPage": "Aggiungi una pagina", "side.addPart": "Aggiungi parte", "toast.pageAdded": "{name} aggiunto", "toast.pageExists": "{name} è già nel tuo libro — eccolo", "toast.moveTier": "Le pagine restano nella loro parte del libro: cambia il tipo per spostarla lì.", "toast.partAdded": "Parte aggiunta" });
-      Object.assign(UI_STRINGS.pt, { "import.type.foreword": "Prefácio (de outro autor)", "import.type.preface": "Introdução do autor", "import.type.appendix": "Apêndice", "import.type.cta": "Chamada para ação", "import.type.part": "Parte", "side.addPage": "Adicionar uma página", "side.addPart": "Adicionar parte", "toast.pageAdded": "{name} adicionado", "toast.pageExists": "{name} já está no seu livro — aqui está", "toast.moveTier": "As páginas ficam na sua própria parte do livro — mude o tipo para a mover para lá.", "toast.partAdded": "Parte adicionada" });
-      Object.assign(UI_STRINGS.nl, { "import.type.foreword": "Voorwoord", "import.type.preface": "Ten geleide", "import.type.appendix": "Bijlage", "import.type.cta": "Oproep tot actie", "import.type.part": "Deel", "side.addPage": "Pagina toevoegen", "side.addPart": "Deel toevoegen", "toast.pageAdded": "{name} toegevoegd", "toast.pageExists": "{name} staat al in je boek — hier is het", "toast.moveTier": "Pagina's blijven in hun eigen deel van het boek — wijzig het type om ze daarheen te verplaatsen.", "toast.partAdded": "Deel toegevoegd" });
-      Object.assign(UI_STRINGS.pl, { "import.type.foreword": "Przedmowa", "import.type.preface": "Wstęp autora", "import.type.appendix": "Aneks", "import.type.cta": "Wezwanie do działania", "import.type.part": "Część", "side.addPage": "Dodaj stronę", "side.addPart": "Dodaj część", "toast.pageAdded": "Dodano: {name}", "toast.pageExists": "{name} jest już w Twojej książce — oto ona", "toast.moveTier": "Strony pozostają we własnej części książki — zmień jej typ, aby ją tam przenieść.", "toast.partAdded": "Dodano część" });
-      Object.assign(UI_STRINGS.ru, { "import.type.foreword": "Предисловие", "import.type.preface": "От автора", "import.type.appendix": "Приложение", "import.type.cta": "Призыв к действию", "import.type.part": "Часть", "side.addPage": "Добавить страницу", "side.addPart": "Добавить часть", "toast.pageAdded": "Добавлено: {name}", "toast.pageExists": "{name} уже есть в вашей книге — вот она", "toast.moveTier": "Страницы остаются в своей части книги — смените её тип, чтобы переместить её туда.", "toast.partAdded": "Часть добавлена" });
-      Object.assign(UI_STRINGS.tr, { "import.type.foreword": "Önsöz (başkasından)", "import.type.preface": "Önsöz", "import.type.appendix": "Ek", "import.type.cta": "Eylem çağrısı", "import.type.part": "Bölüm (kısım)", "side.addPage": "Sayfa ekle", "side.addPart": "Kısım ekle", "toast.pageAdded": "{name} eklendi", "toast.pageExists": "{name} zaten kitabınızda — işte burada", "toast.moveTier": "Sayfalar kitabın kendi bölümünde kalır — oraya taşımak için türünü değiştirin.", "toast.partAdded": "Kısım eklendi" });
-      Object.assign(UI_STRINGS.ar, { "import.type.foreword": "تقديم", "import.type.preface": "تمهيد", "import.type.appendix": "ملحق", "import.type.cta": "دعوة إلى اتخاذ إجراء", "import.type.part": "جزء", "side.addPage": "إضافة صفحة", "side.addPart": "إضافة جزء", "toast.pageAdded": "أُضيف {name}", "toast.pageExists": "{name} موجود في كتابك — ها هو", "toast.moveTier": "تبقى الصفحات في جزئها من الكتاب — غيّر نوعها لنقلها إلى هناك.", "toast.partAdded": "أُضيف الجزء" });
-      Object.assign(UI_STRINGS.ja, { "import.type.foreword": "序文", "import.type.preface": "はじめに", "import.type.appendix": "付録", "import.type.cta": "行動への呼びかけ", "import.type.part": "部", "side.addPage": "ページを追加", "side.addPart": "部を追加", "toast.pageAdded": "{name}を追加しました", "toast.pageExists": "{name}はすでに本にあります — こちらです", "toast.moveTier": "ページは本の自分の区分の中にとどまります — 移動するにはタイプを変更してください。", "toast.partAdded": "部を追加しました" });
-      Object.assign(UI_STRINGS["zh-Hans"], { "import.type.foreword": "序言", "import.type.preface": "自序", "import.type.appendix": "附录", "import.type.cta": "行动号召", "import.type.part": "篇", "side.addPage": "添加页面", "side.addPart": "添加篇", "toast.pageAdded": "已添加{name}", "toast.pageExists": "{name}已在你的书中 — 就是它", "toast.moveTier": "页面留在书的各自部分内 — 更改其类型即可移到那里。", "toast.partAdded": "已添加篇" });
+      Object.assign(UI_STRINGS.en, { "import.type.foreword": "Foreword", "import.type.preface": "Preface", "import.type.appendix": "Appendix", "import.type.cta": "Call to Action", "import.type.part": "Part", "side.addPage": "Add a page", "side.addPart": "Add Part", "toast.pageAdded": "{name} added", "toast.pageExists": "{name} is already in your book — here it is", "toast.moveTier": "Pages stay within their own part of the book — change its type to move it there.", "toast.partAdded": "Part added", "import.type.firstlines": "Index of First Lines" });
+      Object.assign(UI_STRINGS.es, { "import.type.foreword": "Prólogo (de otro autor)", "import.type.preface": "Prefacio", "import.type.appendix": "Apéndice", "import.type.cta": "Llamada a la acción", "import.type.part": "Parte", "side.addPage": "Añadir una página", "side.addPart": "Añadir parte", "toast.pageAdded": "{name} añadido", "toast.pageExists": "{name} ya está en tu libro — aquí está", "toast.moveTier": "Las páginas permanecen en su propia parte del libro: cambia su tipo para moverla allí.", "toast.partAdded": "Parte añadida", "import.type.firstlines": "Índice de primeros versos" });
+      Object.assign(UI_STRINGS.fr, { "import.type.foreword": "Avant-propos", "import.type.preface": "Préface", "import.type.appendix": "Annexe", "import.type.cta": "Appel à l'action", "import.type.part": "Partie", "side.addPage": "Ajouter une page", "side.addPart": "Ajouter une partie", "toast.pageAdded": "{name} ajouté", "toast.pageExists": "{name} est déjà dans votre livre — le voici", "toast.moveTier": "Les pages restent dans leur propre partie du livre — changez son type pour l'y déplacer.", "toast.partAdded": "Partie ajoutée", "import.type.firstlines": "Index des premiers vers" });
+      Object.assign(UI_STRINGS.de, { "import.type.foreword": "Vorwort", "import.type.preface": "Vorbemerkung", "import.type.appendix": "Anhang", "import.type.cta": "Handlungsaufruf", "import.type.part": "Teil", "side.addPage": "Seite hinzufügen", "side.addPart": "Teil hinzufügen", "toast.pageAdded": "{name} hinzugefügt", "toast.pageExists": "{name} ist bereits in Ihrem Buch — hier ist es", "toast.moveTier": "Seiten bleiben in ihrem eigenen Teil des Buches — ändern Sie ihren Typ, um sie dorthin zu verschieben.", "toast.partAdded": "Teil hinzugefügt", "import.type.firstlines": "Verzeichnis der Anfangszeilen" });
+      Object.assign(UI_STRINGS.it, { "import.type.foreword": "Prefazione (di altro autore)", "import.type.preface": "Premessa", "import.type.appendix": "Appendice", "import.type.cta": "Invito all'azione", "import.type.part": "Parte", "side.addPage": "Aggiungi una pagina", "side.addPart": "Aggiungi parte", "toast.pageAdded": "{name} aggiunto", "toast.pageExists": "{name} è già nel tuo libro — eccolo", "toast.moveTier": "Le pagine restano nella loro parte del libro: cambia il tipo per spostarla lì.", "toast.partAdded": "Parte aggiunta", "import.type.firstlines": "Indice dei capoversi" });
+      Object.assign(UI_STRINGS.pt, { "import.type.foreword": "Prefácio (de outro autor)", "import.type.preface": "Introdução do autor", "import.type.appendix": "Apêndice", "import.type.cta": "Chamada para ação", "import.type.part": "Parte", "side.addPage": "Adicionar uma página", "side.addPart": "Adicionar parte", "toast.pageAdded": "{name} adicionado", "toast.pageExists": "{name} já está no seu livro — aqui está", "toast.moveTier": "As páginas ficam na sua própria parte do livro — mude o tipo para a mover para lá.", "toast.partAdded": "Parte adicionada", "import.type.firstlines": "Índice de primeiros versos" });
+      Object.assign(UI_STRINGS.nl, { "import.type.foreword": "Voorwoord", "import.type.preface": "Ten geleide", "import.type.appendix": "Bijlage", "import.type.cta": "Oproep tot actie", "import.type.part": "Deel", "side.addPage": "Pagina toevoegen", "side.addPart": "Deel toevoegen", "toast.pageAdded": "{name} toegevoegd", "toast.pageExists": "{name} staat al in je boek — hier is het", "toast.moveTier": "Pagina's blijven in hun eigen deel van het boek — wijzig het type om ze daarheen te verplaatsen.", "toast.partAdded": "Deel toegevoegd", "import.type.firstlines": "Register van eerste regels" });
+      Object.assign(UI_STRINGS.pl, { "import.type.foreword": "Przedmowa", "import.type.preface": "Wstęp autora", "import.type.appendix": "Aneks", "import.type.cta": "Wezwanie do działania", "import.type.part": "Część", "side.addPage": "Dodaj stronę", "side.addPart": "Dodaj część", "toast.pageAdded": "Dodano: {name}", "toast.pageExists": "{name} jest już w Twojej książce — oto ona", "toast.moveTier": "Strony pozostają we własnej części książki — zmień jej typ, aby ją tam przenieść.", "toast.partAdded": "Dodano część", "import.type.firstlines": "Indeks pierwszych wersów" });
+      Object.assign(UI_STRINGS.ru, { "import.type.foreword": "Предисловие", "import.type.preface": "От автора", "import.type.appendix": "Приложение", "import.type.cta": "Призыв к действию", "import.type.part": "Часть", "side.addPage": "Добавить страницу", "side.addPart": "Добавить часть", "toast.pageAdded": "Добавлено: {name}", "toast.pageExists": "{name} уже есть в вашей книге — вот она", "toast.moveTier": "Страницы остаются в своей части книги — смените её тип, чтобы переместить её туда.", "toast.partAdded": "Часть добавлена", "import.type.firstlines": "Указатель первых строк" });
+      Object.assign(UI_STRINGS.tr, { "import.type.foreword": "Önsöz (başkasından)", "import.type.preface": "Önsöz", "import.type.appendix": "Ek", "import.type.cta": "Eylem çağrısı", "import.type.part": "Bölüm (kısım)", "side.addPage": "Sayfa ekle", "side.addPart": "Kısım ekle", "toast.pageAdded": "{name} eklendi", "toast.pageExists": "{name} zaten kitabınızda — işte burada", "toast.moveTier": "Sayfalar kitabın kendi bölümünde kalır — oraya taşımak için türünü değiştirin.", "toast.partAdded": "Kısım eklendi", "import.type.firstlines": "İlk Dizeler Dizini" });
+      Object.assign(UI_STRINGS.ar, { "import.type.foreword": "تقديم", "import.type.preface": "تمهيد", "import.type.appendix": "ملحق", "import.type.cta": "دعوة إلى اتخاذ إجراء", "import.type.part": "جزء", "side.addPage": "إضافة صفحة", "side.addPart": "إضافة جزء", "toast.pageAdded": "أُضيف {name}", "toast.pageExists": "{name} موجود في كتابك — ها هو", "toast.moveTier": "تبقى الصفحات في جزئها من الكتاب — غيّر نوعها لنقلها إلى هناك.", "toast.partAdded": "أُضيف الجزء", "import.type.firstlines": "فهرس مطالع القصائد" });
+      Object.assign(UI_STRINGS.ja, { "import.type.foreword": "序文", "import.type.preface": "はじめに", "import.type.appendix": "付録", "import.type.cta": "行動への呼びかけ", "import.type.part": "部", "side.addPage": "ページを追加", "side.addPart": "部を追加", "toast.pageAdded": "{name}を追加しました", "toast.pageExists": "{name}はすでに本にあります — こちらです", "toast.moveTier": "ページは本の自分の区分の中にとどまります — 移動するにはタイプを変更してください。", "toast.partAdded": "部を追加しました", "import.type.firstlines": "初行索引" });
+      Object.assign(UI_STRINGS["zh-Hans"], { "import.type.foreword": "序言", "import.type.preface": "自序", "import.type.appendix": "附录", "import.type.cta": "行动号召", "import.type.part": "篇", "side.addPage": "添加页面", "side.addPart": "添加篇", "toast.pageAdded": "已添加{name}", "toast.pageExists": "{name}已在你的书中 — 就是它", "toast.moveTier": "页面留在书的各自部分内 — 更改其类型即可移到那里。", "toast.partAdded": "已添加篇", "import.type.firstlines": "首句索引" });
       Object.assign(UI_STRINGS.en, { "import.replaceTitle": "Replace the book on the desk?", "import.replaceBody": "Importing {name} clears everything on the desk now — every chapter, every front and back page, the title, the cover and the pictures — and puts the imported book in its place. {history} keeps a copy of what is here, so you can bring it back.", "import.replaceYes": "Clear the desk and import", "import.replaceNo": "Keep my book" }); /* BEUK:importreplace */
       Object.assign(UI_STRINGS.es, { "import.replaceTitle": "¿Reemplazar el libro del escritorio?", "import.replaceBody": "Importar {name} borra todo lo que hay ahora en el escritorio — cada capítulo, cada página preliminar y final, el título, la portada y las imágenes — y pone el libro importado en su lugar. {history} guarda una copia de lo que hay aquí, para que puedas recuperarlo.", "import.replaceYes": "Vaciar el escritorio e importar", "import.replaceNo": "Conservar mi libro" }); /* BEUK:importreplace */
       Object.assign(UI_STRINGS.fr, { "import.replaceTitle": "Remplacer le livre sur le bureau ?", "import.replaceBody": "Importer {name} efface tout ce qui se trouve sur le bureau — chaque chapitre, chaque page liminaire et finale, le titre, la couverture et les images — et met le livre importé à sa place. {history} garde une copie de ce qui est ici, pour que vous puissiez le récupérer.", "import.replaceYes": "Vider le bureau et importer", "import.replaceNo": "Garder mon livre" }); /* BEUK:importreplace */
@@ -12921,7 +12931,12 @@
         "print.omitChapterDesc": "The first page of every chapter and section — a foreword, the acknowledgments, about the author — stays clean, the way a title page does; its page number still prints.",
         "print.omitBlank": "No head or folio on blank pages",
         "print.omitBlankDesc": "Blank spread buffers — the empty verso before a chapter — print completely bare.",
-        "print.folio": "Page numbers", "print.folioCentre": "Bottom centre", "print.folioOuter": "Bottom outer corner", "print.folioNone": "None"
+        "print.folio": "Page numbers", "print.folioCentre": "Bottom centre", "print.folioOuter": "Bottom outer corner", "print.folioNone": "None",
+        "print.poemStart": "Poems start",
+        "print.poemStartChapter": "As chapters do",
+        "print.poemStartPage": "Each on a new page",
+        "print.poemStartFollow": "One after another",
+        "print.poemHint": "“Each on a new page” starts every poem on the next page, left or right. “One after another” sets a poem straight below the poem before it; one with its own paper, picture or notes still starts a new page. When the running head is on, a poem that fills only one page of its own prints without it, and a longer poem’s later pages carry its title and “(continued)”."
       });
       Object.assign(UI_STRINGS.es, {
         "print.layoutH": "Márgenes, cabecera y números de página", "print.marginsMode": "Márgenes",
@@ -12935,7 +12950,12 @@
         "print.omitChapterDesc": "La primera página de cada capítulo y sección — un prólogo, los agradecimientos, sobre el autor — queda limpia, como una portadilla; su número de página sí se imprime.",
         "print.omitBlank": "Sin cabecera ni folio en las páginas en blanco",
         "print.omitBlankDesc": "Las páginas en blanco de relleno — el verso vacío antes de un capítulo — se imprimen completamente desnudas.",
-        "print.folio": "Números de página", "print.folioCentre": "Abajo, centrado", "print.folioOuter": "Esquina exterior inferior", "print.folioNone": "Ninguno"
+        "print.folio": "Números de página", "print.folioCentre": "Abajo, centrado", "print.folioOuter": "Esquina exterior inferior", "print.folioNone": "Ninguno",
+        "print.poemStart": "Los poemas empiezan",
+        "print.poemStartChapter": "Como los capítulos",
+        "print.poemStartPage": "Cada uno en una página nueva",
+        "print.poemStartFollow": "Uno tras otro",
+        "print.poemHint": "«Cada uno en una página nueva» empieza cada poema en la página siguiente, izquierda o derecha. «Uno tras otro» coloca un poema justo debajo del anterior; si tiene papel, imagen o notas propias, empieza igualmente en una página nueva. Con la cabecera activada, un poema que ocupa una sola página propia se imprime sin ella, y las páginas siguientes de un poema más largo llevan su título y «(continuación)»."
       });
       Object.assign(UI_STRINGS.fr, {
         "print.layoutH": "Marges, en-tête courant et numéros de page", "print.marginsMode": "Marges",
@@ -12949,7 +12969,12 @@
         "print.omitChapterDesc": "La première page de chaque chapitre et de chaque section — un avant-propos, les remerciements, à propos de l'auteur — reste nette, comme une page de titre ; son numéro de page s'imprime quand même.",
         "print.omitBlank": "Ni en-tête ni folio sur les pages blanches",
         "print.omitBlankDesc": "Les pages blanches d'attente — le verso vide avant un chapitre — s'impriment entièrement nues.",
-        "print.folio": "Numéros de page", "print.folioCentre": "En bas, centré", "print.folioOuter": "Coin extérieur du bas", "print.folioNone": "Aucun"
+        "print.folio": "Numéros de page", "print.folioCentre": "En bas, centré", "print.folioOuter": "Coin extérieur du bas", "print.folioNone": "Aucun",
+        "print.poemStart": "Début des poèmes",
+        "print.poemStartChapter": "Comme les chapitres",
+        "print.poemStartPage": "Chacun sur une nouvelle page",
+        "print.poemStartFollow": "Les uns à la suite des autres",
+        "print.poemHint": "« Chacun sur une nouvelle page » commence chaque poème à la page suivante, à gauche ou à droite. « Les uns à la suite des autres » place un poème juste sous le précédent ; s’il a son propre papier, une image ou des notes, il commence quand même sur une nouvelle page. Quand l’en-tête courant est activé, un poème qui n’occupe qu’une page à lui s’imprime sans en-tête, et les pages suivantes d’un poème plus long portent son titre et « (suite) »."
       });
       Object.assign(UI_STRINGS.de, {
         "print.layoutH": "Ränder, Kopfzeile & Seitenzahlen", "print.marginsMode": "Ränder",
@@ -12963,7 +12988,12 @@
         "print.omitChapterDesc": "Die erste Seite jedes Kapitels und jedes Abschnitts — ein Vorwort, die Danksagung, über den Autor — bleibt leer wie eine Titelseite; ihre Seitenzahl wird trotzdem gedruckt.",
         "print.omitBlank": "Keine Kopfzeile und kein Folio auf Leerseiten",
         "print.omitBlankDesc": "Leere Pufferblätter — das leere Verso vor einem Kapitel — werden völlig leer gedruckt.",
-        "print.folio": "Seitenzahlen", "print.folioCentre": "Unten mittig", "print.folioOuter": "Untere Außenecke", "print.folioNone": "Keine"
+        "print.folio": "Seitenzahlen", "print.folioCentre": "Unten mittig", "print.folioOuter": "Untere Außenecke", "print.folioNone": "Keine",
+        "print.poemStart": "Gedichte beginnen",
+        "print.poemStartChapter": "Wie Kapitel",
+        "print.poemStartPage": "Jedes auf einer neuen Seite",
+        "print.poemStartFollow": "Fortlaufend hintereinander",
+        "print.poemHint": "„Jedes auf einer neuen Seite“ beginnt jedes Gedicht auf der nächsten Seite, links oder rechts. „Fortlaufend hintereinander“ setzt ein Gedicht direkt unter das vorige; eines mit eigenem Papier, Bild oder Anmerkungen beginnt trotzdem auf einer neuen Seite. Ist die Kopfzeile eingeschaltet, wird ein Gedicht, das nur eine eigene Seite füllt, ohne sie gedruckt, und die weiteren Seiten eines längeren Gedichts tragen seinen Titel und „(Fortsetzung)“."
       });
       Object.assign(UI_STRINGS.it, {
         "print.layoutH": "Margini, testatina e numeri di pagina", "print.marginsMode": "Margini",
@@ -12977,7 +13007,12 @@
         "print.omitChapterDesc": "La prima pagina di ogni capitolo e di ogni sezione — una prefazione, i ringraziamenti, l'autore — resta pulita, come un frontespizio; il suo numero di pagina viene comunque stampato.",
         "print.omitBlank": "Né testatina né folio sulle pagine bianche",
         "print.omitBlankDesc": "Le pagine bianche di riempimento — il verso vuoto prima di un capitolo — si stampano completamente nude.",
-        "print.folio": "Numeri di pagina", "print.folioCentre": "In basso, centrato", "print.folioOuter": "Angolo esterno inferiore", "print.folioNone": "Nessuno"
+        "print.folio": "Numeri di pagina", "print.folioCentre": "In basso, centrato", "print.folioOuter": "Angolo esterno inferiore", "print.folioNone": "Nessuno",
+        "print.poemStart": "Inizio delle poesie",
+        "print.poemStartChapter": "Come i capitoli",
+        "print.poemStartPage": "Ognuna su una nuova pagina",
+        "print.poemStartFollow": "Una dopo l’altra",
+        "print.poemHint": "“Ognuna su una nuova pagina” fa iniziare ogni poesia alla pagina successiva, sinistra o destra. “Una dopo l’altra” mette una poesia subito sotto la precedente; se ha una carta, un’immagine o delle note proprie, inizia comunque su una nuova pagina. Con la testatina attiva, una poesia che occupa una sola pagina propria viene stampata senza, e le pagine successive di una poesia più lunga portano il titolo e “(continua)”."
       });
       Object.assign(UI_STRINGS.pt, {
         "print.layoutH": "Margens, cabeçalho e números de página", "print.marginsMode": "Margens",
@@ -12991,7 +13026,12 @@
         "print.omitChapterDesc": "A primeira página de cada capítulo e de cada secção — um prefácio, os agradecimentos, sobre o autor — fica limpa, como uma página de título; o seu número de página continua a imprimir.",
         "print.omitBlank": "Sem cabeçalho nem fólio nas páginas em branco",
         "print.omitBlankDesc": "As páginas em branco de enchimento — o verso vazio antes de um capítulo — imprimem completamente nuas.",
-        "print.folio": "Números de página", "print.folioCentre": "Em baixo, centrado", "print.folioOuter": "Canto exterior inferior", "print.folioNone": "Nenhum"
+        "print.folio": "Números de página", "print.folioCentre": "Em baixo, centrado", "print.folioOuter": "Canto exterior inferior", "print.folioNone": "Nenhum",
+        "print.poemStart": "Os poemas começam",
+        "print.poemStartChapter": "Como os capítulos",
+        "print.poemStartPage": "Cada um numa página nova",
+        "print.poemStartFollow": "Um a seguir ao outro",
+        "print.poemHint": "“Cada um numa página nova” começa cada poema na página seguinte, à esquerda ou à direita. “Um a seguir ao outro” coloca um poema logo abaixo do anterior; se tiver papel, imagem ou notas próprias, começa mesmo assim numa página nova. Com o cabeçalho ligado, um poema que ocupa só uma página sua é impresso sem ele, e as páginas seguintes de um poema mais longo levam o título e “(continuação)”."
       });
       Object.assign(UI_STRINGS.nl, {
         "print.layoutH": "Marges, kopregel & paginanummers", "print.marginsMode": "Marges",
@@ -13005,7 +13045,12 @@
         "print.omitChapterDesc": "De eerste pagina van elk hoofdstuk en elke sectie — een voorwoord, het dankwoord, over de auteur — blijft schoon, zoals een titelpagina; het paginanummer wordt wel afgedrukt.",
         "print.omitBlank": "Geen kopregel of folio op blanco pagina's",
         "print.omitBlankDesc": "Blanco spreidingsbuffers — het lege verso vóór een hoofdstuk — worden helemaal kaal gedrukt.",
-        "print.folio": "Paginanummers", "print.folioCentre": "Onderaan in het midden", "print.folioOuter": "Onderste buitenhoek", "print.folioNone": "Geen"
+        "print.folio": "Paginanummers", "print.folioCentre": "Onderaan in het midden", "print.folioOuter": "Onderste buitenhoek", "print.folioNone": "Geen",
+        "print.poemStart": "Gedichten beginnen",
+        "print.poemStartChapter": "Zoals hoofdstukken",
+        "print.poemStartPage": "Elk op een nieuwe pagina",
+        "print.poemStartFollow": "Achter elkaar door",
+        "print.poemHint": "‘Elk op een nieuwe pagina’ begint elk gedicht op de volgende pagina, links of rechts. ‘Achter elkaar door’ zet een gedicht direct onder het vorige; een gedicht met eigen papier, afbeelding of noten begint toch op een nieuwe pagina. Staat de kopregel aan, dan wordt een gedicht dat maar één eigen pagina vult zonder kopregel gedrukt, en de latere pagina’s van een langer gedicht dragen de titel en ‘(vervolg)’."
       });
       Object.assign(UI_STRINGS.pl, {
         "print.layoutH": "Marginesy, żywa pagina i numery stron", "print.marginsMode": "Marginesy",
@@ -13019,7 +13064,12 @@
         "print.omitChapterDesc": "Pierwsza strona każdego rozdziału i każdej części — przedmowy, podziękowań, notki o autorze — pozostaje czysta, jak strona tytułowa; jej numer strony nadal się drukuje.",
         "print.omitBlank": "Bez żywej paginy i folia na pustych stronach",
         "print.omitBlankDesc": "Puste strony buforowe — puste verso przed rozdziałem — drukują się zupełnie gołe.",
-        "print.folio": "Numery stron", "print.folioCentre": "U dołu, na środku", "print.folioOuter": "Dolny zewnętrzny róg", "print.folioNone": "Brak"
+        "print.folio": "Numery stron", "print.folioCentre": "U dołu, na środku", "print.folioOuter": "Dolny zewnętrzny róg", "print.folioNone": "Brak",
+        "print.poemStart": "Wiersze zaczynają się",
+        "print.poemStartChapter": "Tak jak rozdziały",
+        "print.poemStartPage": "Każdy na nowej stronie",
+        "print.poemStartFollow": "Jeden po drugim",
+        "print.poemHint": "„Każdy na nowej stronie” zaczyna każdy wiersz na następnej stronie, lewej lub prawej. „Jeden po drugim” umieszcza wiersz tuż pod poprzednim; wiersz z własnym papierem, obrazem lub przypisami i tak zaczyna się na nowej stronie. Gdy żywa pagina jest włączona, wiersz zajmujący tylko jedną własną stronę drukuje się bez niej, a dalsze strony dłuższego wiersza mają jego tytuł i „(ciąg dalszy)”."
       });
       Object.assign(UI_STRINGS.ru, {
         "print.layoutH": "Поля, колонтитул и номера страниц", "print.marginsMode": "Поля",
@@ -13033,7 +13083,12 @@
         "print.omitChapterDesc": "Первая страница каждой главы и каждого раздела — предисловия, благодарностей, страницы об авторе — остаётся чистой, как титульный лист; её номер страницы всё равно печатается.",
         "print.omitBlank": "Без колонтитула и фолио на пустых страницах",
         "print.omitBlankDesc": "Пустые буферные страницы — пустой оборот перед главой — печатаются совершенно голыми.",
-        "print.folio": "Номера страниц", "print.folioCentre": "Внизу по центру", "print.folioOuter": "Нижний внешний угол", "print.folioNone": "Нет"
+        "print.folio": "Номера страниц", "print.folioCentre": "Внизу по центру", "print.folioOuter": "Нижний внешний угол", "print.folioNone": "Нет",
+        "print.poemStart": "Стихотворения начинаются",
+        "print.poemStartChapter": "Как главы",
+        "print.poemStartPage": "Каждое с новой страницы",
+        "print.poemStartFollow": "Подряд, одно за другим",
+        "print.poemHint": "«Каждое с новой страницы» начинает каждое стихотворение на следующей странице, левой или правой. «Подряд, одно за другим» ставит стихотворение сразу под предыдущим; если у него своя бумага, картинка или примечания, оно всё равно начинается с новой страницы. Когда колонтитул включён, стихотворение, занимающее только одну свою страницу, печатается без него, а на следующих страницах длинного стихотворения стоят его название и «(продолжение)»."
       });
       Object.assign(UI_STRINGS.tr, {
         "print.layoutH": "Kenar boşlukları, üst bilgi ve sayfa numaraları", "print.marginsMode": "Kenar boşlukları",
@@ -13047,7 +13102,12 @@
         "print.omitChapterDesc": "Her bölümün ve her kısmın ilk sayfası — bir önsöz, teşekkürler, yazar hakkında — bir başlık sayfası gibi temiz kalır; sayfa numarası yine de basılır.",
         "print.omitBlank": "Boş sayfalarda üst bilgi ve folyo yok",
         "print.omitBlankDesc": "Boş yayılım tamponları — bir bölümden önceki boş verso — tamamen çıplak basılır.",
-        "print.folio": "Sayfa numaraları", "print.folioCentre": "Alt orta", "print.folioOuter": "Alt dış köşe", "print.folioNone": "Yok"
+        "print.folio": "Sayfa numaraları", "print.folioCentre": "Alt orta", "print.folioOuter": "Alt dış köşe", "print.folioNone": "Yok",
+        "print.poemStart": "Şiirlerin başlangıcı",
+        "print.poemStartChapter": "Bölümler gibi",
+        "print.poemStartPage": "Her biri yeni sayfada",
+        "print.poemStartFollow": "Art arda",
+        "print.poemHint": "“Her biri yeni sayfada” her şiiri sonraki sayfada, solda ya da sağda başlatır. “Art arda” bir şiiri öncekinin hemen altına yerleştirir; kendi kâğıdı, resmi ya da notları olan şiir yine yeni sayfada başlar. Üst bilgi açıkken yalnızca kendine ait tek sayfayı dolduran şiir üst bilgisiz basılır, daha uzun bir şiirin sonraki sayfaları ise başlığını ve “(devamı)” ibaresini taşır."
       });
       Object.assign(UI_STRINGS.ar, {
         "print.layoutH": "الهوامش والترويسة وأرقام الصفحات", "print.marginsMode": "الهوامش",
@@ -13061,7 +13121,12 @@
         "print.omitChapterDesc": "تبقى الصفحة الأولى من كل فصل وكل قسم — تمهيد، أو كلمة شكر، أو نبذة عن المؤلف — نظيفة كصفحة العنوان؛ ورقم صفحتها يُطبع مع ذلك.",
         "print.omitBlank": "لا ترويسة ولا رقم على الصفحات الفارغة",
         "print.omitBlankDesc": "الصفحات الفارغة الفاصلة — الوجه الفارغ قبل فصل — تُطبع عارية تمامًا.",
-        "print.folio": "أرقام الصفحات", "print.folioCentre": "أسفل المنتصف", "print.folioOuter": "الركن الخارجي السفلي", "print.folioNone": "لا شيء"
+        "print.folio": "أرقام الصفحات", "print.folioCentre": "أسفل المنتصف", "print.folioOuter": "الركن الخارجي السفلي", "print.folioNone": "لا شيء",
+        "print.poemStart": "بداية القصائد",
+        "print.poemStartChapter": "مثل الفصول",
+        "print.poemStartPage": "كل قصيدة في صفحة جديدة",
+        "print.poemStartFollow": "واحدة تلو الأخرى",
+        "print.poemHint": "«كل قصيدة في صفحة جديدة» يبدأ كل قصيدة في الصفحة التالية، يمينًا أو يسارًا. «واحدة تلو الأخرى» يضع القصيدة أسفل سابقتها مباشرة، أما القصيدة التي لها ورق أو صورة أو حواشٍ خاصة بها فتبدأ في صفحة جديدة. عند تفعيل الترويسة، تُطبع القصيدة التي تشغل صفحة واحدة خاصة بها من دونها، وتحمل الصفحات التالية من القصيدة الأطول عنوانها وكلمة «(تابع)»."
       });
       Object.assign(UI_STRINGS.ja, {
         "print.layoutH": "余白、柱、ページ番号", "print.marginsMode": "余白",
@@ -13075,7 +13140,12 @@
         "print.omitChapterDesc": "各章と各セクション（まえがき、謝辞、著者紹介など）の最初のページは、タイトルページのようにすっきりと保たれます。ページ番号は印刷されます。",
         "print.omitBlank": "空白ページに柱もフォリオも置かない",
         "print.omitBlankDesc": "空白の見開きバッファー — 章の前の空の裏ページ — は完全に裸で印刷されます。",
-        "print.folio": "ページ番号", "print.folioCentre": "下部中央", "print.folioOuter": "下部外側の隅", "print.folioNone": "なし"
+        "print.folio": "ページ番号", "print.folioCentre": "下部中央", "print.folioOuter": "下部外側の隅", "print.folioNone": "なし",
+        "print.poemStart": "詩の始まり",
+        "print.poemStartChapter": "章と同じ",
+        "print.poemStartPage": "それぞれ新しいページから",
+        "print.poemStartFollow": "続けて並べる",
+        "print.poemHint": "「それぞれ新しいページから」は、どの詩も左右を問わず次のページから始めます。「続けて並べる」は、詩を前の詩のすぐ下に置きます。専用の用紙、絵、注がある詩は、この場合も新しいページから始まります。柱がオンのとき、1ページだけに収まる詩には柱を印刷せず、長い詩の2ページ目以降には題名と「（続き）」を入れます。"
       });
       Object.assign(UI_STRINGS["zh-Hans"], {
         "print.layoutH": "页边距、书眉与页码", "print.marginsMode": "页边距",
@@ -13089,7 +13159,12 @@
         "print.omitChapterDesc": "每一章和每一节（前言、致谢、作者简介等）的第一页如标题页般保持干净；其页码仍会打印。",
         "print.omitBlank": "空白页不设书眉与页码",
         "print.omitBlankDesc": "空白的对页缓冲——章前的空左页——将完全裸印。",
-        "print.folio": "页码", "print.folioCentre": "底部居中", "print.folioOuter": "底部外侧角", "print.folioNone": "无"
+        "print.folio": "页码", "print.folioCentre": "底部居中", "print.folioOuter": "底部外侧角", "print.folioNone": "无",
+        "print.poemStart": "诗歌起始位置",
+        "print.poemStartChapter": "与章节相同",
+        "print.poemStartPage": "每首另起一页",
+        "print.poemStartFollow": "依次接排",
+        "print.poemHint": "“每首另起一页”让每首诗从下一页开始，左右页均可。“依次接排”把一首诗直接排在前一首下面；有自己的纸张、图片或注释的诗仍另起一页。开启书眉时，只占自己一页的诗不印书眉，较长的诗从第二页起印上诗题和“（续）”。"
       });
       /* BEUK:footnotes — Notes in print: at the foot of the page / at the end of the chapter. */
       [
@@ -15316,7 +15391,12 @@
         "insights.crutchSuffixNote": "Words ending in -{s} are found by their ending, so that count is approximate — a few such words are not adverbs at all, and words listed above are not counted twice. A chapter needs 150 words or more to be named where a word gathers.",
         "insights.crutchChipTip": "{r} per 10,000 words in this chapter",
         "insights.crutchAbsent": "Not found anywhere in the book: {list}.", "insights.crutchNone": "None of these words appear in the book.",
-        "insights.crutchNoLang": "This section reads books in English, Spanish, French and German for now."
+        "insights.crutchNoLang": "This section reads books in English, Spanish, French and German for now.",
+        "insights.poemsH": "Your poems",
+        "insights.poemsSub": "A poem is counted in lines and stanzas, not sentences, so the average sentence, reading ease and sentence variety leave poems out.",
+        "insights.poemLongest": "longest line: {n} characters",
+        "insights.poemTurns": "lines likely to turn over on a phone: {n}",
+        "insights.poemsFoot": "Turned-over lines are an estimate: about {n} characters fit across a 6.1-inch phone at a usual text size. Typeface and text size move that number."
       });
       Object.assign(UI_STRINGS.es, {
         "insights.glanceH": "De un vistazo",
@@ -15346,7 +15426,12 @@
         "insights.crutchSuffixNote": "Las palabras acabadas en -{s} se encuentran por su terminación, así que ese recuento es aproximado: algunas no son adverbios, y las palabras de la lista no se cuentan dos veces. Un capítulo necesita 150 palabras o más para aparecer donde una palabra se acumula.",
         "insights.crutchChipTip": "{r} por cada 10.000 palabras en este capítulo",
         "insights.crutchAbsent": "No aparecen en ninguna parte del libro: {list}.", "insights.crutchNone": "Ninguna de estas palabras aparece en el libro.",
-        "insights.crutchNoLang": "Por ahora, esta sección lee libros en inglés, español, francés y alemán."
+        "insights.crutchNoLang": "Por ahora, esta sección lee libros en inglés, español, francés y alemán.",
+        "insights.poemsH": "Tus poemas",
+        "insights.poemsSub": "Un poema se cuenta en versos y estrofas, no en frases; por eso la frase media, la facilidad de lectura y la variedad de frases dejan fuera los poemas.",
+        "insights.poemLongest": "verso más largo: {n} caracteres",
+        "insights.poemTurns": "versos que probablemente se partan en un teléfono: {n}",
+        "insights.poemsFoot": "Los versos partidos son una estimación: en un teléfono de 6,1 pulgadas caben unos {n} caracteres a un tamaño de letra habitual. La tipografía y el tamaño cambian esa cifra."
       });
       Object.assign(UI_STRINGS.fr, {
         "insights.glanceH": "En un coup d’œil",
@@ -15376,7 +15461,12 @@
         "insights.crutchSuffixNote": "Les mots en -{s} sont repérés par leur terminaison : ce décompte est donc approximatif — quelques-uns ne sont pas des adverbes, et les mots de la liste ne sont pas comptés deux fois. Un chapitre doit compter au moins 150 mots pour être nommé là où un mot se rassemble.",
         "insights.crutchChipTip": "{r} pour 10 000 mots dans ce chapitre",
         "insights.crutchAbsent": "Absents de tout le livre : {list}.", "insights.crutchNone": "Aucun de ces mots n’apparaît dans le livre.",
-        "insights.crutchNoLang": "Pour l’instant, cette section lit les livres en anglais, espagnol, français et allemand."
+        "insights.crutchNoLang": "Pour l’instant, cette section lit les livres en anglais, espagnol, français et allemand.",
+        "insights.poemsH": "Vos poèmes",
+        "insights.poemsSub": "Un poème se compte en vers et en strophes, pas en phrases : la phrase moyenne, la facilité de lecture et la variété des phrases laissent donc les poèmes de côté.",
+        "insights.poemLongest": "vers le plus long : {n} caractères",
+        "insights.poemTurns": "vers qui passeront sans doute à la ligne sur un téléphone : {n}",
+        "insights.poemsFoot": "Les vers qui passent à la ligne sont une estimation : environ {n} caractères tiennent sur un téléphone de 6,1 pouces à une taille de texte courante. La police et la taille font varier ce nombre."
       });
       Object.assign(UI_STRINGS.de, {
         "insights.glanceH": "Auf einen Blick",
@@ -15406,7 +15496,12 @@
         "insights.crutchSuffixNote": "Wörter auf -{s} werden an ihrer Endung erkannt, diese Zählung ist also ungefähr – einige davon sind gar keine Adverbien, und Wörter der Liste werden nicht doppelt gezählt. Ein Kapitel braucht mindestens 150 Wörter, um dort genannt zu werden, wo sich ein Wort sammelt.",
         "insights.crutchChipTip": "{r} je 10.000 Wörter in diesem Kapitel",
         "insights.crutchAbsent": "Nirgends im Buch zu finden: {list}.", "insights.crutchNone": "Keines dieser Wörter kommt im Buch vor.",
-        "insights.crutchNoLang": "Dieser Abschnitt liest vorerst Bücher auf Englisch, Spanisch, Französisch und Deutsch."
+        "insights.crutchNoLang": "Dieser Abschnitt liest vorerst Bücher auf Englisch, Spanisch, Französisch und Deutsch.",
+        "insights.poemsH": "Ihre Gedichte",
+        "insights.poemsSub": "Ein Gedicht wird in Zeilen und Strophen gezählt, nicht in Sätzen. Durchschnittssatz, Lesbarkeit und Satzvielfalt lassen Gedichte daher aus.",
+        "insights.poemLongest": "längste Zeile: {n} Zeichen",
+        "insights.poemTurns": "Zeilen, die auf einem Telefon wohl umbrechen: {n}",
+        "insights.poemsFoot": "Umbrochene Zeilen sind eine Schätzung: Auf ein 6,1-Zoll-Telefon passen bei üblicher Schriftgröße etwa {n} Zeichen. Schrift und Größe verschieben diese Zahl."
       });
       Object.assign(UI_STRINGS.it, {
         "insights.glanceH": "A colpo d’occhio",
@@ -15436,7 +15531,12 @@
         "insights.crutchSuffixNote": "Le parole in -{s} si trovano dalla desinenza, quindi quel conteggio è approssimativo: alcune non sono avverbi, e le parole già in elenco non sono contate due volte. Un capitolo deve avere almeno 150 parole per essere indicato dove una parola si raccoglie.",
         "insights.crutchChipTip": "{r} ogni 10.000 parole in questo capitolo",
         "insights.crutchAbsent": "Assenti da tutto il libro: {list}.", "insights.crutchNone": "Nessuna di queste parole compare nel libro.",
-        "insights.crutchNoLang": "Per ora questa sezione legge libri in inglese, spagnolo, francese e tedesco."
+        "insights.crutchNoLang": "Per ora questa sezione legge libri in inglese, spagnolo, francese e tedesco.",
+        "insights.poemsH": "Le tue poesie",
+        "insights.poemsSub": "Una poesia si conta in versi e strofe, non in frasi: per questo la frase media, la facilità di lettura e la varietà delle frasi lasciano fuori le poesie.",
+        "insights.poemLongest": "verso più lungo: {n} caratteri",
+        "insights.poemTurns": "versi che probabilmente andranno a capo su un telefono: {n}",
+        "insights.poemsFoot": "I versi che vanno a capo sono una stima: su un telefono da 6,1 pollici entrano circa {n} caratteri a una dimensione di testo comune. Carattere e dimensione cambiano quel numero."
       });
       Object.assign(UI_STRINGS.pt, {
         "insights.glanceH": "Num relance",
@@ -15466,7 +15566,12 @@
         "insights.crutchSuffixNote": "As palavras terminadas em -{s} são encontradas pela terminação, por isso essa contagem é aproximada — algumas não são advérbios, e as palavras da lista não são contadas duas vezes. Um capítulo precisa de 150 palavras ou mais para ser indicado onde uma palavra se junta.",
         "insights.crutchChipTip": "{r} por 10 000 palavras neste capítulo",
         "insights.crutchAbsent": "Não aparecem em parte nenhuma do livro: {list}.", "insights.crutchNone": "Nenhuma destas palavras aparece no livro.",
-        "insights.crutchNoLang": "Por agora, esta secção lê livros em inglês, espanhol, francês e alemão."
+        "insights.crutchNoLang": "Por agora, esta secção lê livros em inglês, espanhol, francês e alemão.",
+        "insights.poemsH": "Os seus poemas",
+        "insights.poemsSub": "Um poema conta-se em versos e estrofes, não em frases; por isso a frase média, a facilidade de leitura e a variedade de frases deixam os poemas de fora.",
+        "insights.poemLongest": "verso mais longo: {n} caracteres",
+        "insights.poemTurns": "versos que provavelmente quebram num telemóvel: {n}",
+        "insights.poemsFoot": "Os versos quebrados são uma estimativa: num telemóvel de 6,1 polegadas cabem cerca de {n} caracteres num tamanho de texto habitual. O tipo e o tamanho da letra alteram esse número."
       });
       Object.assign(UI_STRINGS.nl, {
         "insights.glanceH": "In één oogopslag",
@@ -15496,7 +15601,12 @@
         "insights.crutchSuffixNote": "Woorden op -{s} worden aan hun uitgang herkend, dus die telling is bij benadering — enkele zijn helemaal geen bijwoorden, en woorden uit de lijst worden niet dubbel geteld. Een hoofdstuk heeft minstens 150 woorden nodig om genoemd te worden waar een woord zich verzamelt.",
         "insights.crutchChipTip": "{r} per 10.000 woorden in dit hoofdstuk",
         "insights.crutchAbsent": "Nergens in het boek te vinden: {list}.", "insights.crutchNone": "Geen van deze woorden komt in het boek voor.",
-        "insights.crutchNoLang": "Dit onderdeel leest voorlopig boeken in het Engels, Spaans, Frans en Duits."
+        "insights.crutchNoLang": "Dit onderdeel leest voorlopig boeken in het Engels, Spaans, Frans en Duits.",
+        "insights.poemsH": "Uw gedichten",
+        "insights.poemsSub": "Een gedicht wordt geteld in regels en strofen, niet in zinnen. De gemiddelde zin, het leesgemak en de zinsvariatie laten gedichten daarom buiten beschouwing.",
+        "insights.poemLongest": "langste regel: {n} tekens",
+        "insights.poemTurns": "regels die op een telefoon waarschijnlijk doorlopen: {n}",
+        "insights.poemsFoot": "Doorlopende regels zijn een schatting: op een telefoon van 6,1 inch passen bij een gewone tekstgrootte ongeveer {n} tekens. Lettertype en tekstgrootte verschuiven dat getal."
       });
       Object.assign(UI_STRINGS.pl, {
         "insights.glanceH": "W skrócie",
@@ -15526,7 +15636,12 @@
         "insights.crutchSuffixNote": "Słowa zakończone na -{s} rozpoznawane są po końcówce, więc ta liczba jest przybliżona — niektóre wcale nie są przysłówkami, a słowa z listy nie są liczone dwa razy. Rozdział musi mieć co najmniej 150 słów, by trafić tam, gdzie słowo się gromadzi.",
         "insights.crutchChipTip": "{r} na 10 000 słów w tym rozdziale",
         "insights.crutchAbsent": "Nigdzie w książce: {list}.", "insights.crutchNone": "Żadne z tych słów nie pojawia się w książce.",
-        "insights.crutchNoLang": "Na razie ta sekcja czyta książki po angielsku, hiszpańsku, francusku i niemiecku."
+        "insights.crutchNoLang": "Na razie ta sekcja czyta książki po angielsku, hiszpańsku, francusku i niemiecku.",
+        "insights.poemsH": "Twoje wiersze",
+        "insights.poemsSub": "Wiersz liczy się w wersach i strofach, a nie w zdaniach, dlatego średnie zdanie, łatwość czytania i różnorodność zdań pomijają wiersze.",
+        "insights.poemLongest": "najdłuższy wers, w znakach: {n}",
+        "insights.poemTurns": "wersy, które na telefonie pewnie się zawiną: {n}",
+        "insights.poemsFoot": "Zawinięte wersy to szacunek: na telefonie 6,1 cala mieści się około {n} znaków przy zwykłym rozmiarze tekstu. Krój i rozmiar pisma zmieniają tę liczbę."
       });
       Object.assign(UI_STRINGS.ru, {
         "insights.glanceH": "Коротко",
@@ -15556,7 +15671,12 @@
         "insights.crutchSuffixNote": "Слова на -{s} находятся по окончанию, поэтому этот подсчёт приблизителен: некоторые из них вовсе не наречия, а слова из списка не считаются дважды. Чтобы глава попала туда, где собирается слово, в ней должно быть не меньше 150 слов.",
         "insights.crutchChipTip": "{r} на 10 000 слов в этой главе",
         "insights.crutchAbsent": "Нигде в книге не встречаются: {list}.", "insights.crutchNone": "Ни одно из этих слов не встречается в книге.",
-        "insights.crutchNoLang": "Пока этот раздел читает книги на английском, испанском, французском и немецком."
+        "insights.crutchNoLang": "Пока этот раздел читает книги на английском, испанском, французском и немецком.",
+        "insights.poemsH": "Ваши стихотворения",
+        "insights.poemsSub": "Стихотворение считают строками и строфами, а не предложениями, поэтому средняя длина предложения, лёгкость чтения и разнообразие предложений его не учитывают.",
+        "insights.poemLongest": "самая длинная строка, знаков: {n}",
+        "insights.poemTurns": "строк, которые на телефоне, вероятно, перенесутся: {n}",
+        "insights.poemsFoot": "Переносы строк — оценка: на экране телефона 6,1 дюйма при обычном размере текста помещается около {n} знаков. Шрифт и размер меняют это число."
       });
       Object.assign(UI_STRINGS.tr, {
         "insights.glanceH": "Bir bakışta",
@@ -15586,7 +15706,12 @@
         "insights.crutchSuffixNote": "-{s} ile biten kelimeler sonlarına bakılarak bulunur, bu yüzden o sayım yaklaşıktır: bazıları hiç zarf değildir ve listedeki kelimeler iki kez sayılmaz. Bir bölümün, bir kelimenin toplandığı yer olarak anılması için en az 150 kelime içermesi gerekir.",
         "insights.crutchChipTip": "bu bölümde 10.000 kelimede {r}",
         "insights.crutchAbsent": "Kitabın hiçbir yerinde yok: {list}.", "insights.crutchNone": "Bu kelimelerin hiçbiri kitapta geçmiyor.",
-        "insights.crutchNoLang": "Bu bölüm şimdilik İngilizce, İspanyolca, Fransızca ve Almanca kitapları okuyor."
+        "insights.crutchNoLang": "Bu bölüm şimdilik İngilizce, İspanyolca, Fransızca ve Almanca kitapları okuyor.",
+        "insights.poemsH": "Şiirleriniz",
+        "insights.poemsSub": "Bir şiir cümleyle değil, dize ve kıtayla sayılır; bu yüzden ortalama cümle, okuma kolaylığı ve cümle çeşitliliği şiirleri dışarıda bırakır.",
+        "insights.poemLongest": "en uzun dize: {n} karakter",
+        "insights.poemTurns": "telefonda büyük olasılıkla alta kayacak dizeler: {n}",
+        "insights.poemsFoot": "Alta kayan dizeler bir tahmindir: 6,1 inçlik bir telefona alışılmış yazı boyutunda yaklaşık {n} karakter sığar. Yazı tipi ve boyut bu sayıyı değiştirir."
       });
       Object.assign(UI_STRINGS.ar, {
         "insights.glanceH": "نظرة سريعة",
@@ -15616,7 +15741,12 @@
         "insights.crutchSuffixNote": "تُعرف الكلمات المنتهية بـ -{s} من نهايتها، لذا فهذا العدّ تقريبي — بعضها ليس ظرفًا أصلًا، والكلمات المدرجة أعلاه لا تُعدّ مرتين. يحتاج الفصل إلى 150 كلمة أو أكثر ليُذكر حيث تتجمّع كلمة.",
         "insights.crutchChipTip": "{r} لكل 10,000 كلمة في هذا الفصل",
         "insights.crutchAbsent": "لا تَرِد في أي موضع من الكتاب: {list}.", "insights.crutchNone": "لا ترد أيّ من هذه الكلمات في الكتاب.",
-        "insights.crutchNoLang": "يقرأ هذا القسم حاليًا الكتب بالإنجليزية والإسبانية والفرنسية والألمانية."
+        "insights.crutchNoLang": "يقرأ هذا القسم حاليًا الكتب بالإنجليزية والإسبانية والفرنسية والألمانية.",
+        "insights.poemsH": "قصائدك",
+        "insights.poemsSub": "تُحسب القصيدة بالأسطر والمقاطع لا بالجمل، لذلك لا تدخل القصائد في متوسط الجملة وسهولة القراءة وتنوع الجمل.",
+        "insights.poemLongest": "أطول سطر، بالأحرف: {n}",
+        "insights.poemTurns": "أسطر يُرجَّح أن تلتف على الهاتف: {n}",
+        "insights.poemsFoot": "الأسطر الملتفة تقدير: يتسع هاتف بقياس 6.1 بوصة لنحو {n} حرفًا بحجم نص معتاد. يغيّر الخط وحجمه هذا الرقم."
       });
       Object.assign(UI_STRINGS.ja, {
         "insights.glanceH": "ひと目で",
@@ -15646,7 +15776,12 @@
         "insights.crutchSuffixNote": "-{s} で終わる語は語尾で見つけるため、その数は概算です。副詞でないものも少し含まれ、上の一覧にある語は二重に数えません。語が集まる章として挙げるのは、150語以上の章だけです。",
         "insights.crutchChipTip": "この章では1万語あたり{r}",
         "insights.crutchAbsent": "本のどこにも見つかりません：{list}。", "insights.crutchNone": "これらの語は本に出てきません。",
-        "insights.crutchNoLang": "この項目は、いまのところ英語・スペイン語・フランス語・ドイツ語の本を読みます。"
+        "insights.crutchNoLang": "この項目は、いまのところ英語・スペイン語・フランス語・ドイツ語の本を読みます。",
+        "insights.poemsH": "あなたの詩",
+        "insights.poemsSub": "詩は文ではなく行と連で数えます。そのため、平均文長、読みやすさ、文の変化には詩を含めていません。",
+        "insights.poemLongest": "最も長い行：{n}文字",
+        "insights.poemTurns": "スマートフォンで折り返しそうな行：{n}",
+        "insights.poemsFoot": "折り返しの行数は目安です。6.1インチのスマートフォンでは、普通の文字サイズで約{n}文字が入ります。書体と文字サイズで変わります。"
       });
       Object.assign(UI_STRINGS["zh-Hans"], {
         "insights.glanceH": "一览",
@@ -15676,7 +15811,12 @@
         "insights.crutchSuffixNote": "以 -{s} 结尾的词按词尾识别，因此该计数是近似的——其中少数并非副词，上面已列出的词不会重复计数。章节须有 150 词或以上，才会被列为某个词集中的地方。",
         "insights.crutchChipTip": "本章每 10,000 词 {r} 次",
         "insights.crutchAbsent": "全书中没有出现：{list}。", "insights.crutchNone": "这些词都没有出现在书中。",
-        "insights.crutchNoLang": "这一部分目前只读英语、西班牙语、法语和德语的书。"
+        "insights.crutchNoLang": "这一部分目前只读英语、西班牙语、法语和德语的书。",
+        "insights.poemsH": "你的诗",
+        "insights.poemsSub": "诗按行和节来计，而不是按句子，因此平均句长、易读度和句子变化都不计入诗。",
+        "insights.poemLongest": "最长的一行：{n} 个字符",
+        "insights.poemTurns": "在手机上可能折行的行数：{n}",
+        "insights.poemsFoot": "折行数是估计值：6.1 英寸手机在常用字号下一行约可容纳 {n} 个字符。字体和字号会改变这个数字。"
       });
       Object.assign(UI_PLURAL_FORMS.pl, {
         "insights.gChaptersMore": { many: "i {n} sekcji więcej" },
@@ -19097,7 +19237,8 @@
         "acx.done": "Audio script downloaded — files: {n}",
         "acx.fail": "Audio script failed: {msg}",
         "acx.empty": "Nothing to narrate yet — add chapters first.",
-        "acx.close": "Close"
+        "acx.close": "Close",
+        "acx.why.index": "An index is for looking things up on the page, so it is left out"
       });
       Object.assign(UI_STRINGS.es, {
         "acx.secH": "Guion de audio para ACX (Audible)",
@@ -19166,7 +19307,8 @@
         "acx.done": "Guion de audio descargado — archivos: {n}",
         "acx.fail": "Falló el guion de audio: {msg}",
         "acx.empty": "Aún no hay nada que narrar: añade capítulos primero.",
-        "acx.close": "Cerrar"
+        "acx.close": "Cerrar",
+        "acx.why.index": "Un índice sirve para buscar en la página, así que se omite"
       });
       Object.assign(UI_STRINGS.fr, {
         "acx.secH": "Script audio pour ACX (Audible)",
@@ -19235,7 +19377,8 @@
         "acx.done": "Script audio téléchargé — fichiers : {n}",
         "acx.fail": "Échec du script audio : {msg}",
         "acx.empty": "Rien à narrer pour l'instant — ajoutez d'abord des chapitres.",
-        "acx.close": "Fermer"
+        "acx.close": "Fermer",
+        "acx.why.index": "Un index sert à chercher dans la page, il est donc omis"
       });
       Object.assign(UI_STRINGS.de, {
         "acx.secH": "Hörbuch-Skript für ACX (Audible)",
@@ -19304,7 +19447,8 @@
         "acx.done": "Hörbuch-Skript heruntergeladen — Dateien: {n}",
         "acx.fail": "Hörbuch-Skript fehlgeschlagen: {msg}",
         "acx.empty": "Noch nichts einzusprechen — fügen Sie zuerst Kapitel hinzu.",
-        "acx.close": "Schließen"
+        "acx.close": "Schließen",
+        "acx.why.index": "Ein Register dient dem Nachschlagen auf der Seite und wird daher ausgelassen"
       });
       Object.assign(UI_STRINGS.it, {
         "acx.secH": "Copione audio per ACX (Audible)",
@@ -19373,7 +19517,8 @@
         "acx.done": "Copione audio scaricato — file: {n}",
         "acx.fail": "Copione audio non riuscito: {msg}",
         "acx.empty": "Ancora niente da narrare: aggiungi prima dei capitoli.",
-        "acx.close": "Chiudi"
+        "acx.close": "Chiudi",
+        "acx.why.index": "Un indice serve a cercare sulla pagina, perciò viene escluso"
       });
       Object.assign(UI_STRINGS.pt, {
         "acx.secH": "Guião de áudio para ACX (Audible)",
@@ -19442,7 +19587,8 @@
         "acx.done": "Guião de áudio transferido — ficheiros: {n}",
         "acx.fail": "O guião de áudio falhou: {msg}",
         "acx.empty": "Ainda nada para narrar — adicione capítulos primeiro.",
-        "acx.close": "Fechar"
+        "acx.close": "Fechar",
+        "acx.why.index": "Um índice serve para consultar na página, por isso fica de fora"
       });
       Object.assign(UI_STRINGS.nl, {
         "acx.secH": "Audioscript voor ACX (Audible)",
@@ -19511,7 +19657,8 @@
         "acx.done": "Audioscript gedownload — bestanden: {n}",
         "acx.fail": "Audioscript mislukt: {msg}",
         "acx.empty": "Nog niets om in te spreken — voeg eerst hoofdstukken toe.",
-        "acx.close": "Sluiten"
+        "acx.close": "Sluiten",
+        "acx.why.index": "Een register is om op de pagina iets op te zoeken en wordt daarom weggelaten"
       });
       Object.assign(UI_STRINGS.pl, {
         "acx.secH": "Skrypt audio dla ACX (Audible)",
@@ -19580,7 +19727,8 @@
         "acx.done": "Pobrano skrypt audio — pliki: {n}",
         "acx.fail": "Skrypt audio nie powiódł się: {msg}",
         "acx.empty": "Nie ma jeszcze czego nagrać — najpierw dodaj rozdziały.",
-        "acx.close": "Zamknij"
+        "acx.close": "Zamknij",
+        "acx.why.index": "Indeks służy do wyszukiwania na stronie, więc jest pomijany"
       });
       Object.assign(UI_STRINGS.ru, {
         "acx.secH": "Аудиосценарий для ACX (Audible)",
@@ -19649,7 +19797,8 @@
         "acx.done": "Аудиосценарий скачан — файлов: {n}",
         "acx.fail": "Ошибка аудиосценария: {msg}",
         "acx.empty": "Пока нечего читать — сначала добавьте главы.",
-        "acx.close": "Закрыть"
+        "acx.close": "Закрыть",
+        "acx.why.index": "Указатель нужен для поиска по странице, поэтому он пропущен"
       });
       Object.assign(UI_STRINGS.tr, {
         "acx.secH": "ACX (Audible) için sesli kitap metni",
@@ -19718,7 +19867,8 @@
         "acx.done": "Sesli kitap metni indirildi — dosya: {n}",
         "acx.fail": "Sesli kitap metni başarısız: {msg}",
         "acx.empty": "Henüz seslendirilecek bir şey yok — önce bölüm ekleyin.",
-        "acx.close": "Kapat"
+        "acx.close": "Kapat",
+        "acx.why.index": "Dizin sayfada arama yapmak içindir, bu yüzden dışarıda bırakıldı"
       });
       Object.assign(UI_STRINGS.ar, {
         "acx.secH": "نص صوتي لـ ACX (Audible)",
@@ -19787,7 +19937,8 @@
         "acx.done": "نُزِّل النص الصوتي — الملفات: {n}",
         "acx.fail": "فشل النص الصوتي: {msg}",
         "acx.empty": "لا شيء للرواية بعد — أضف فصولًا أولًا.",
-        "acx.close": "إغلاق"
+        "acx.close": "إغلاق",
+        "acx.why.index": "الفهرس مخصص للبحث في الصفحة، لذلك يُستبعد"
       });
       Object.assign(UI_STRINGS.ja, {
         "acx.secH": "ACX（Audible）用オーディオ台本",
@@ -19856,7 +20007,8 @@
         "acx.done": "オーディオ台本をダウンロードしました — ファイル数：{n}",
         "acx.fail": "オーディオ台本に失敗しました：{msg}",
         "acx.empty": "まだ朗読するものがありません — 先に章を追加してください。",
-        "acx.close": "閉じる"
+        "acx.close": "閉じる",
+        "acx.why.index": "索引はページ上で調べるためのものなので、省いています"
       });
       Object.assign(UI_STRINGS["zh-Hans"], {
         "acx.secH": "ACX（Audible）有声书脚本",
@@ -19925,7 +20077,8 @@
         "acx.done": "有声书脚本已下载 — 文件数：{n}",
         "acx.fail": "有声书脚本生成失败：{msg}",
         "acx.empty": "尚无可朗读内容 — 请先添加章节。",
-        "acx.close": "关闭"
+        "acx.close": "关闭",
+        "acx.why.index": "索引供在页面上查找之用，因此略去"
       });
       /* ==== /BEUK:acx ==== */
       /* ==== BEUK:manuscript ==== */
@@ -22326,7 +22479,7 @@
         { type: "alsoby", label: "Also by the Author" },
         { type: "colophon", label: "Colophon" }
       ];
-      const AUTO_TYPES = ["cover", "halftitle", "titlepage", "copyright", "toc"];
+      const AUTO_TYPES = ["cover", "halftitle", "titlepage", "copyright", "toc", "firstlines"]; /* BEUK:firstlines — the Index of First Lines is made from the book's poems */
       const state = {
         meta: { title: "", subtitle: "", author: "", publisher: "", isbn: "", language: "en", langSource: "auto", langGuess: "", year: String(new Date().getFullYear()), rights: "", description: "", a11ySummary: "", bookId: newBookId() },
         theme: Object.assign({}, PRESETS[0].theme),
@@ -22347,6 +22500,7 @@
         boxSetVolumes: [],
         printTrim: "6x9",
         printRecto: true,
+        printPoemStart: "", /* BEUK:poemprint — where a poem starts in print: "" as chapters do, "page", "follow" */
         printTocLinks: false, /* BEUK:toclinks — the print interior's Contents entries as links, for a PDF read on screen (off: the printer's file) */
         printLargePrint: false,
         printPictureBook: false,
@@ -23026,6 +23180,7 @@
         state.activeId = d.activeId; state.exportPlatform = d.exportPlatform;
         state.printTrim = d.printTrim; state.printRecto = d.printRecto; state.printLargePrint = d.printLargePrint; state.printPictureBook = false;
         state.printTocLinks = false; /* BEUK:toclinks */
+        state.printPoemStart = ""; /* BEUK:poemprint */
         state.printBleed = false; /* BEUK:bleed */
         state.printNotes = d.printNotes; /* BEUK:footnotes */
         state.outline = null; /* BEUK:outline */
@@ -23420,6 +23575,7 @@
         if (s.type === "part") return 0; /* a divider is structure, not prose */
         if (s.type === "frontispiece") return countWords(frontispieceCaption(s)); /* a plate is a picture, not prose: only its caption is read */
         if (s.type === "toc") return state.sections.filter((x) => x.kind === "body").reduce((n, x) => n + countWords(x.title), 0);
+        if (s.type === "firstlines") return 0; /* BEUK:firstlines — its words are the poems' own, counted where they stand */
         if (s.type === "copyright" && String(s.content || "").trim()) return countWords(s.content) + countWords(s.title);
         if (AUTO_TYPES.includes(s.type)) { const gen = countWords(state.meta.title) + countWords(state.meta.author); return gen ? gen + 24 : 0; }
         if (!String(s.content || "").trim()) return 0;
@@ -23472,6 +23628,15 @@
         if (s.type === "part") return (s.number ? "Part " + s.number + " · " : "") + (s.title || "Untitled");
         if (s.kind === "body") return (s.type === "chapter" && chapterNumShown(s) ? "Chapter " + s.number + " · " : "") + (s.title || "Untitled"); /* BEUK:barechapter */
         return s.title;
+      }
+      /* BEUK:firstlines — a section's name on the Contents page, in the EPUB's navigation and in the Index of First
+         Lines' own order: as sectionLabel names it, but a poem goes by its title alone (a collection's contents list
+         poems, not chapter numbers), and one without a title by its first line, as an untitled poem is always cited.
+         A poem with neither keeps sectionLabel's name. The sidebar and every other label are sectionLabel's still. */
+      function contentsLabel(s) {
+        if (s.type === "firstlines") return tocHeadingOf(s); /* the page's own heading: its title may be empty, and a page is never without a name */
+        if (!poemAlignOf(s)) return sectionLabel(s);
+        return String(s.title || "").trim() ? s.title : (poemFirstLine(s) || sectionLabel(s));
       }
       /* ==== BEUK:rights ==== — what the book says about its own rights.
          Four choices: All rights reserved (the default), Public domain,
@@ -23709,7 +23874,7 @@
         const points = [];
         let words = 0, count = 0;
         insBodySections(sections).forEach((s) => {
-          const lens = insSentences(s.content);
+          const lens = poemAlignOf(s) ? [] : insSentences(s.content); /* BEUK:poeminsights */
           if (!lens.length) { points.push({ id: s.id, name: sectionLabel(s), short: insShortName(s), avg: null }); return; }
           const sum = lens.reduce((a, b) => a + b, 0);
           words += sum; count += lens.length;
@@ -23947,7 +24112,7 @@
         return { buckets, total: n, median: rank(0.5), p90: rank(0.9), mode: n ? mode : -1 };
       }
       function insVariety(sections) {
-        const secs = insBodySections(sections).map((s) => ({ id: s.id, name: sectionLabel(s), short: insShortName(s), lens: insRunsOf(s.content).map((r) => r.length) }));
+        const secs = insBodySections(sections).map((s) => ({ id: s.id, name: sectionLabel(s), short: insShortName(s), lens: poemAlignOf(s) ? [] : insRunsOf(s.content).map((r) => r.length) })); /* BEUK:poeminsights */
         const all = [];
         secs.forEach((s) => { for (let i = 0; i < s.lens.length; i++) all.push(s.lens[i]); });
         return { secs, all };
@@ -23956,12 +24121,59 @@
         if (insBase(lang) !== "en") return null;
         let W = 0, S = 0, Y = 0;
         const points = insBodySections(sections).map((s) => {
-          const f = insSectionFacts(s.content, lang, null);
+          const f = insSectionFacts(poemAlignOf(s) ? "" : s.content, lang, null); /* BEUK:poeminsights */
           W += f.words; S += f.sentences; Y += f.syl;
           return { id: s.id, name: sectionLabel(s), short: insShortName(s), score: insFlesch(f.words, f.sentences, f.syl), words: f.words, sentences: f.sentences, syl: f.syl };
         });
         return { points, overall: insFlesch(W, S, Y) };
       }
+      /* ==== BEUK:poeminsights ==== — poems in the room (Poem Mode v1.1). A poem is not made of sentences: its lines
+         break where the poet breaks them and often carry no full stop, so a whole poem read as one sentence of eighty
+         words. The three sentence measures (the average sentence, reading ease, sentence variety) leave poems out: a
+         poem's place in their charts stays, empty, as a chapter with no text yet. The word counts, the word list, the
+         words to look at, the echoes and the dialogue share read poems as they always did.
+         What a poem is measured in is lines and stanzas, counted from the very parts the book is set from (verseParts),
+         with its longest line and the lines a phone is likely to turn over. Facts about the page, never a score: no
+         rhyme, no metre, no syllables.
+         INS_PHONE_LINE: how many characters fit on a phone's line. The iPhone profile's reading area is 353 px wide
+         (PAGE_GEOMETRY.iphone: 393 less 20 at each side); at 17 px, the first preset's size, the median of fifteen of
+         Beuk's text faces sets 46 characters of verse in it (38 in Libre Baskerville at 18 px, 58 in EB Garamond at
+         16; measured in Chromium, 2026-12-22). It is an estimate and the room says so. A wide character (CJK, Hangul,
+         full-width) takes the room of two; an indent counts. */
+      const INS_PHONE_LINE = 46;
+      const INS_WIDE_RE = /[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]/;
+      function insPoems(sections) {
+        return insBodySections(sections).filter((s) => poemAlignOf(s)).map((s) => {
+          let stanzas = 0, lines = 0, turns = 0, longest = 0;
+          parseContainers(String(s.content || "")).forEach((seg) => {
+            const fenced = containerKind(seg.kind);
+            if (fenced && seg.kind !== "verse") return;
+            verseParts(fenced ? seg : poemSeg(seg, "left")).forEach((pt) => {
+              if (!pt.lines) return;
+              const said = pt.lines.map((l) => containerIndent(l) + poemLineText(l)).filter((l) => l.trim());
+              if (!said.length) return;
+              stanzas++;
+              said.forEach((l) => {
+                const chars = Array.from(l);
+                lines++;
+                longest = Math.max(longest, chars.length);
+                if (chars.reduce((a, ch) => a + (INS_WIDE_RE.test(ch) ? 2 : 1), 0) > INS_PHONE_LINE) turns++;
+              });
+            });
+          });
+          return { id: s.id, name: contentsLabel(s), short: insShortName(s), stanzas, lines, longest, turns };
+        }).filter((p) => p.lines > 0);
+      }
+      function insPoemSize(p) {
+        return t("poem.countLines", { n: fmtNum(p.lines), count: p.lines }) + " · " + t("poem.countStanzas", { n: fmtNum(p.stanzas), count: p.stanzas });
+      }
+      function insRenderPoems(d) {
+        if (!d.poems || !d.poems.length) return "";
+        const rows = d.poems.map((p) => '<button type="button" class="ins-echo ins-poem" data-sec="' + esc(p.id) + '"><span class="ins-echo-phrase">' + esc(p.name) + '</span><span class="ins-echo-meta">' +
+          esc([insPoemSize(p), t("insights.poemLongest", { n: fmtNum(p.longest) }), p.turns ? t("insights.poemTurns", { n: fmtNum(p.turns) }) : ""].filter(Boolean).join(" · ")) + "</span></button>").join("");
+        return insSec("insights.poemsH", "insights.poemsSub", rows + '<p class="ins-foot">' + esc(t("insights.poemsFoot", { n: fmtNum(INS_PHONE_LINE) })) + "</p>", "ins-poems-sec");
+      }
+      /* ==== /BEUK:poeminsights ==== */
       /* Pure over (sections, language): what the self-checks and the
          performance check hold against known books. */
       function insComputeFor(sections, lang) {
@@ -23974,6 +24186,7 @@
           crutch: insCrutch(sections, lang),
           variety: insVariety(sections),
           readability: insReadability(sections, lang),
+          poems: insPoems(sections), /* BEUK:poeminsights */
           lang
         };
         const facts = {};
@@ -23981,6 +24194,7 @@
         d.cadence.points.forEach((p) => { if (facts[p.id]) facts[p.id].avg = p.avg; });
         d.dialogue.rows.forEach((r) => { if (facts[r.id] && r.total > 0) facts[r.id].dlg = r.share; });
         if (d.readability) d.readability.points.forEach((p) => { if (facts[p.id]) facts[p.id].ease = p.score; });
+        d.poems.forEach((p) => { if (facts[p.id]) facts[p.id].verse = { lines: p.lines, stanzas: p.stanzas }; });
         d.facts = facts;
         d.chapters = insBodySections(sections).filter((s) => s.type === "chapter").length;
         d.otherBody = insBodySections(sections).length - d.chapters;
@@ -23991,7 +24205,7 @@
         return [bookLang(), getUiLang(), state.meta.title || "", state.meta.author || "",
           state.sections.map((s) => {
             const c = String(s.content || "");
-            return s.id + ":" + (s.included ? 1 : 0) + ":" + s.kind + ":" + s.type + ":" + (s.number || "") + ":" + (s.title || "") + ":" + (s.subtitle || "") + ":" + c.length + ":" + pcHash(c);
+            return s.id + ":" + (s.included ? 1 : 0) + ":" + s.kind + ":" + s.type + (poemAlignOf(s) ? "/verse" : "") + ":" + (s.number || "") + ":" + (s.title || "") + ":" + (s.subtitle || "") + ":" + c.length + ":" + pcHash(c);
           }).join("|")].join("~");
       }
       function computeInsights() {
@@ -24027,13 +24241,14 @@
           words: t("side.statsWords", { n: fmtNum(f.words), count: f.words }),
           avg: f.avg == null ? null : t("insights.tipAvg", { n: insFmt1(f.avg) }),
           dlg: f.dlg == null ? null : t("insights.tipDlg", { p: fmtNum(f.dlg * 100) }),
-          ease: f.ease == null ? null : t("insights.tipEase", { n: fmtNum(f.ease) })
+          ease: f.ease == null ? null : t("insights.tipEase", { n: fmtNum(f.ease) }),
+          verse: f.verse ? insPoemSize(f.verse) : null /* BEUK:poeminsights */
         };
       }
       function insFactAria(id, lead) {
         const f = insFacts[id]; if (!f) return "";
         const v = insFactValues(f);
-        const order = [lead].concat(["words", "avg", "dlg", "ease"].filter((k) => k !== lead));
+        const order = [lead].concat(["words", "avg", "dlg", "ease", "verse"].filter((k) => k !== lead));
         return f.name + ": " + order.map((k) => v[k]).filter(Boolean).join(", ");
       }
       /* Shared x positions for every chapter chart: a gutter for the
@@ -24338,7 +24553,7 @@
       /* The order the room is read in. Another section joins by
          splicing its renderer in here (each takes (d, ctx) and returns
          HTML, or "" to stay out). */
-      const INS_RENDERERS = [insRenderGlance, insRenderWords, insRenderRhythm, insRenderCadence, insRenderReadability, insRenderDialogue, insRenderVariety, insRenderCrutch, insRenderEchoes];
+      const INS_RENDERERS = [insRenderGlance, insRenderWords, insRenderRhythm, insRenderCadence, insRenderReadability, insRenderDialogue, insRenderVariety, insRenderPoems, insRenderCrutch, insRenderEchoes];
       function insBuildHtml(d, ctx) {
         insFacts = d.facts || {};
         let html = "";
@@ -31534,6 +31749,66 @@
           }).join("\n\n");
         }).join("\n\n");
       }
+      /* BEUK:firstlines — the first line of a poem as a reader sees it, for the Contents page (contentsLabel) and the
+         Index of First Lines: the first line of verse that has words, its marks read (emphasis, links, spacing) and
+         its note marks left out; a redacted stretch is its blocks, never its words. "" when the poem has no line yet.
+         A fenced verse block inside the poem is verse too; a letter, a table or any other fenced block is not. */
+      function poemFirstLine(s) {
+        if (!poemAlignOf(s)) return "";
+        for (const seg of parseContainers(String(s.content || ""))) {
+          if (containerKind(seg.kind) && seg.kind !== "verse") continue;
+          for (const pt of verseParts(containerKind(seg.kind) ? seg : poemSeg(seg, "left"))) {
+            if (!pt.lines) continue;
+            for (const l of pt.lines) {
+              const words = poemLineText(l);
+              if (words) return words;
+            }
+          }
+        }
+        return "";
+      }
+      /* BEUK:poemcard — a poem for its card (the studio draws it as a picture: studio/src/editor/poemCard.ts): its
+         stanzas, each line with the spaces it starts with counted (`indent`) and its words as inlineMd sets them, a
+         redacted stretch as its blocks and the note marks left out. A scene break is a stanza of its own, `rule`.
+         `left` is true when something in the chapter is no verse (a picture, a note, a letter, a table) and so is
+         not on the card. `paper` is the poem's paper, null for the plain page. Reads only. */
+      function poemCardOf(s) {
+        const words = (x) => inlineMd(splitRedactions(String(x)).map((p) => (p.redacted != null ? redactBlocks(p.redacted) : p.text)).join("").replace(/\[(\^[^\]\s]+|\d{1,3})\]/g, ""));
+        const out = { align: poemAlignOf(s), title: words(s.title || ""), author: words(state.meta.author || ""), paper: poemBgOf(s) ? POEM_BG_SPEC[poemBgOf(s)] : null, rtl: isRtlLang(bookLang()), lang: state.meta.language || "en", leftOut: false, stanzas: [] };
+        if (!out.align) return null;
+        parseContainers(String(s.content || "")).forEach((seg) => {
+          const own = containerKind(seg.kind);
+          if (own && seg.kind !== "verse") { out.leftOut = true; return; }
+          verseParts(own ? seg : poemSeg(seg, "left")).forEach((pt) => {
+            if (!pt.lines) {
+              if (CONTAINER_BREAK_RE.test(pt.block)) out.stanzas.push({ rule: true, lines: [] });
+              else out.leftOut = true;
+              return;
+            }
+            const lines = pt.lines.map((l) => ({ indent: /^[ \t]*/.exec(l)[0].replace(/\t/g, "    ").length, html: words(l.trim()) }));
+            if (lines.length) out.stanzas.push({ lines });
+          });
+        });
+        return out;
+      }
+      const POEM_LINE_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", "#60": "<", "#123": "{" };
+      function poemLineText(line) {
+        const bare = splitRedactions(String(line)).map((p) => (p.redacted != null ? redactBlocks(p.redacted) : p.text)).join("")
+          .replace(/\[(\^[^\]\s]+|\d{1,3})\]/g, "");
+        return inlineMd(bare).replace(/<[^>]+>/g, "").replace(/&(amp|lt|gt|quot|#39|#60|#123);/g, (m, e) => POEM_LINE_ENTITIES[e]).replace(/\s+/g, " ").trim();
+      }
+      /* The Index of First Lines (a generated back-matter page, section type "firstlines"): every poem in the book, by
+         its first line, in the alphabetical order of the book's language; an opening quotation mark, dash or ellipsis
+         does not count in the order. A poem with no line yet is not in it, and a book with no poem to list has no such
+         page (emptyOut). `title` is "" for a poem without one, or titled with its own first line. */
+      function firstLineEntries() {
+        const key = (x) => x.replace(/^[^\p{L}\p{N}]+/u, "") || x;
+        let order;
+        try { order = new Intl.Collator(state.meta.language || "en", { numeric: true }); } catch (e) { order = new Intl.Collator("en", { numeric: true }); }
+        return state.sections.filter((s) => poemAlignOf(s) && inBook(s)).map((s) => ({ s: s, line: poemFirstLine(s) })).filter((e) => e.line)
+          .map((e) => { const title = String(e.s.title || "").trim(); return { s: e.s, line: e.line, title: title === e.line ? "" : title, key: key(e.line) }; })
+          .sort((a, b) => order.compare(a.key, b.key));
+      }
       /* ==== /BEUK:poemmode ==== */
       /* ==== BEUK:signatures-engine ==== My signatures (V, 2026-12-12). A signature is a font: a single-glyph TrueType the
          studio makes from the writer's drawing or photo (studio/src/signatures/ttfForge.ts), its glyph at U+E090. A book
@@ -33878,7 +34153,9 @@
          same way: "Contents" until the writer names it otherwise. */
       function halfTitleLine1(s) { return (s && typeof s.htLine1 === "string" && s.htLine1 !== "") ? s.htLine1 : (state.meta.title || ""); }
       function halfTitleLine2(s) { return (s && typeof s.htLine2 === "string") ? s.htLine2 : ""; }
-      function tocHeadingOf(s) { return (s && typeof s.tocHeading === "string" && s.tocHeading.trim()) ? s.tocHeading : "Contents"; }
+      /* BEUK:firstlines — the Index of First Lines names itself the same way, in the same field */
+      function tocHeadingDefault(s) { return s && s.type === "firstlines" ? "Index of First Lines" : "Contents"; }
+      function tocHeadingOf(s) { return (s && typeof s.tocHeading === "string" && s.tocHeading.trim()) ? s.tocHeading : tocHeadingDefault(s); }
       /* The frontispiece plate: its picture, and under it the writer's
          caption when the marker has one — kept on the plate's page
          (the picture is held short enough for it, see buildBookCss). */
@@ -33942,7 +34219,7 @@
                HTML hand in no targets and set the entry as text. */
             const href = (opts && opts.tocHref) || null;
             const label = (e) => {
-              const words = sectionLabel(e.s);
+              const words = contentsLabel(e.s); /* BEUK:firstlines — a poem by its title */
               const span = '<span class="toc-label">' + esc(words) + "</span>";
               /* an entry with no words (an untitled title page) stays text: a link with nothing to read is invisible
                  on the page and nameless to a screen reader (V, 2026-12-09) */
@@ -33952,6 +34229,18 @@
             const li = (e, cls) => '<li' + (cls ? ' class="' + cls + '"' : "") + ">" + label(e) + '<span class="toc-dots"></span></li>';
             return '<div class="toc"><h1 class="toc-title">' + esc(tocHeadingOf(section)) + '</h1><ol class="toc-list">' +
               tree.map((e) => li(e, e.s.type === "part" ? "toc-part" : "") + e.children.map((c) => li(c, "toc-child")).join("")).join("") + "</ol></div>";
+          }
+          /* BEUK:firstlines — set as the Contents page is (its classes, its links), each entry the poem's first line and,
+             after the leader, its title */
+          case "firstlines": {
+            const entries = firstLineEntries();
+            const href = (opts && opts.tocHref) || null;
+            if (!entries.length && !forExport) return '<p class="empty-note">This index fills itself in from the poems in your book. It has none yet.</p>';
+            return '<div class="toc first-lines"><h1 class="toc-title">' + esc(tocHeadingOf(section)) + '</h1><ol class="toc-list">' + entries.map((e) => {
+              const span = '<span class="toc-label">' + esc(e.line) + "</span>";
+              const to = href ? href(e.s) : "";
+              return "<li>" + (to ? '<a class="toc-link" href="' + esc(to) + '">' + span + "</a>" : span) + (e.title ? ' <span class="toc-dots"></span> <em class="fl-title">' + esc(e.title) + "</em>" : "") + "</li>";
+            }).join("") + "</ol></div>";
           }
           default:
             return '<header class="chapter-opening ch-' + esc(state.theme.headerStyle || "classic_centered") + '"><h1 class="chapter-title small">' + esc(section.title) + '</h1><div class="chapter-rule">' + ornamentHtml(state.theme.ornament, forExport, dataCover) + "</div></header>" +
@@ -34811,7 +35100,7 @@
               ? (s.number ? t("import.type.part") + " " + s.number + " — " : "") + (s.title || t("side.untitled"))
               : s.kind === "body" ? (chapterNumShown(s) ? t("side.chapterAbbr") + " " + s.number + " — " : "") + (s.title || t("side.untitled")) : s.title; /* BEUK:barechapter */
             html += '<div class="sec-item' + (isActive ? " active" : "") + (gCollapsed && !isActive ? " og-hidden" : "") + (inBook(s) ? "" : " excluded") + (isPart ? " part-item" : "") + (g === "Body" && inPart && !isPart ? " in-part" : "") + '" data-sec="' + esc(s.id) + '" role="button" tabindex="0" draggable="true">' +
-              '<span class="drag"><i data-lucide="' + (isPart ? "bookmark" : s.kind === "body" ? "grip-vertical" : s.type === "toc" ? "list-ordered" : s.type === "cover" ? "image" : "file-text") + '"></i></span>' +
+              '<span class="drag"><i data-lucide="' + (isPart ? "bookmark" : s.kind === "body" ? "grip-vertical" : isTocLike(s) ? "list-ordered" : s.type === "cover" ? "image" : "file-text") + '"></i></span>' +
               '<span class="sec-name">' + esc(name) + '</span>' +
               '<span class="sec-wc" id="wc-' + s.id + '"' + (s.included && emptyOut(s) ? ' title="' + esc(t("side.emptyOut")) + '"' : "") + '>' + (s.included && emptyOut(s) ? esc(t("side.emptyOutShort")) : fmtNum(sectionWords(s)) + " " + t("side.wordUnit", { count: sectionWords(s) })) + "</span>" +
               '<span class="sec-tools">' +
@@ -37238,10 +37527,11 @@
          not in FRONT (FRONT is also the pages a new book starts with); its name is the import's own ("Frontispiece"), and
          it stands in the Section type menu where it stands in a book: after the half title, facing the title page. */
       TYPE_TITLES.frontispiece = "Frontispiece";
+      TYPE_TITLES.firstlines = "Index of First Lines"; /* BEUK:firstlines — a poetry book's own back matter; never in a new book by itself */
       const RETYPE_GROUPS = [
         { kind: "front", types: FRONT.map((f) => f.type).flatMap((ty) => ty === "halftitle" ? [ty, "frontispiece"] : [ty]).concat(["foreword", "preface"]) },
         { kind: "body", types: ["prologue", "chapter", "epigraph", "epilogue", "part"] },
-        { kind: "back", types: BACK.map((b) => b.type).concat(["appendix", "cta"]) }
+        { kind: "back", types: BACK.map((b) => b.type).concat(["appendix", "firstlines", "cta"]) }
       ];
       function renderSecTypeControl(s) {
         const sel = $("secTypeSel"); if (!sel || !s) return;
@@ -37316,13 +37606,13 @@
          traditional order: half title, frontispiece, title page, copyright). */
       const MATTER_ORDER = {
         front: { cover: 0, halftitle: 1, frontispiece: 2, titlepage: 3, copyright: 4, dedication: 5, epigraph: 6, foreword: 7, preface: 8, toc: 9 },
-        back: { appendix: 0, acknowledgments: 1, aboutauthor: 2, alsoby: 3, cta: 4, colophon: 5 }
+        back: { appendix: 0, firstlines: 0.5, acknowledgments: 1, aboutauthor: 2, alsoby: 3, cta: 4, colophon: 5 }
       };
       const MATTER_LIBRARY = [
         { kind: "front", types: ["halftitle", "frontispiece", "titlepage", "copyright", "dedication", "epigraph", "toc", "foreword", "preface"] },
-        { kind: "back", types: ["appendix", "acknowledgments", "aboutauthor", "alsoby", "cta", "colophon"] }
+        { kind: "back", types: ["appendix", "firstlines", "acknowledgments", "aboutauthor", "alsoby", "cta", "colophon"] }
       ];
-      const SINGLETON_TYPES = ["halftitle", "frontispiece", "titlepage", "copyright", "toc"]; /* a book has one frontispiece (the import makes at most one) */
+      const SINGLETON_TYPES = ["halftitle", "frontispiece", "titlepage", "copyright", "toc", "firstlines"]; /* a book has one frontispiece (the import makes at most one) */
       function insertMatter(type) {
         const grp = MATTER_LIBRARY.find((g) => g.types.includes(type));
         if (!grp) return null;
@@ -38676,8 +38966,10 @@
       /* BEUK:toclinks (V, 2026-12-08) — the same-document targets of a Contents page, for the HTML export and the print
          interior's opt-in: each section the Contents page lists is given the id "sec-" + its own id. None at all (null)
          when no Contents page is in the book, so such a book is written byte for byte as before. */
+      /* BEUK:firstlines — the pages whose entries are links to the book's sections: the Contents, the Index of First Lines */
+      const isTocLike = (s) => s.type === "toc" || s.type === "firstlines";
       function tocAnchors() {
-        if (!state.sections.some((s) => s.type === "toc" && inBook(s))) return null;
+        if (!state.sections.some((s) => isTocLike(s) && inBook(s))) return null;
         const m = new Map();
         tocTree().forEach((e) => [e.s].concat(e.children.map((c) => c.s)).forEach((s) => { if (s.id) m.set(s, "sec-" + String(s.id).replace(/[^A-Za-z0-9_-]/g, "_")); }));
         return m;
@@ -38880,7 +39172,7 @@
           host.innerHTML = '<div class="gen-panel"><div class="meta-grid">' +
             genFieldHtml("genTocHeading", t("gen.tocHeading"), tocHeadingOf(s), true) +
             '</div><div><span class="field-lab">' + esc(t("gen.tocEntries")) + '</span><ol class="gen-toc-list">' +
-            items.map((x) => "<li>" + esc(sectionLabel(x)) + "</li>").join("") + "</ol></div></div>";
+            items.map((x) => "<li>" + esc(contentsLabel(x)) + "</li>").join("") + "</ol></div></div>";
           $("genTocHeading").addEventListener("input", (e) => {
             const v = e.target.value;
             s.tocHeading = (v === "Contents") ? null : v;
@@ -41729,7 +42021,7 @@
         flow.style.setProperty("--orn-bg", getComputedStyle($("deviceScreen")).backgroundColor);
         /* BEUK:toclinks — the Contents page's entries are links here too: pressing one opens its section (the click on
            #pageFlow, initPreview). The preview shows one section, so the href names the section, not a place on the page. */
-        const tocA = s.type === "toc" ? tocAnchors() : null;
+        const tocA = isTocLike(s) ? tocAnchors() : null;
         flow.innerHTML = tocA ? sectionHtml(s, false, false, { tocHref: tocHrefOf(tocA) }) : sectionHtml(s);
         renderDeviceDisplayNote(); /* BEUK:kindlebackdrop — this chapter's backdrop note on a Kindle profile */
         $("rhBook").textContent = state.meta.title || "";
@@ -42016,7 +42308,7 @@
          is not in the print interior (the cover, an excluded one). */
       function hcChapterSpread(model) {
         const s = activeSection(); if (!s || !model) return null;
-        const pg = model.pages.find((p) => p.section && p.section.id === s.id);
+        const pg = model.pages.find((p) => (p.opens ? p.opens.some((x) => x.id === s.id) : p.section && p.section.id === s.id));
         return pg ? Math.floor(pg.n / 2) : null;
       }
       const HC_BOARD_IN = 0.09; /* drawing only: how thick a board looks — not a print specification */
@@ -46417,6 +46709,7 @@
          page, copyright, contents) and a body piece never are. */
       const STARTER_BLANK_RE = /\[\[([^\[\]\n]{1,120})\]\]/g;
       function emptyOut(s) {
+        if (s && s.type === "firstlines") return !state.sections.some((x) => poemFirstLine(x) && inBook(x)); /* BEUK:firstlines — no poem to list, no page */
         return !!s && s.kind !== "body" && !AUTO_TYPES.includes(s.type) && s.type !== "toc" &&
           !String(s.content || "").trim() && !s.plateId && !s.backdropId;
       }
@@ -58436,7 +58729,7 @@
           "<head><title>" + esc(title) + '</title><link rel="stylesheet" type="text/css" href="../Styles/blitz.css"/></head>\n' +
           '<body' + (epubType ? ' epub:type="' + epubType + '"' : "") + ">\n" + bodyInner + "\n</body>\n</html>";
       }
-      const EPUB_TYPES = { cover: "cover", halftitle: "halftitle", titlepage: "titlepage", copyright: "copyright-page", epigraph: "epigraph", dedication: "dedication", toc: "toc", prologue: "prologue", chapter: "chapter", epilogue: "epilogue", acknowledgments: "acknowledgments", aboutauthor: "other-credits", alsoby: "other-credits", colophon: "colophon", foreword: "foreword", preface: "preface", appendix: "appendix", cta: "other-credits", part: "part" };
+      const EPUB_TYPES = { cover: "cover", halftitle: "halftitle", titlepage: "titlepage", copyright: "copyright-page", epigraph: "epigraph", dedication: "dedication", toc: "toc", prologue: "prologue", chapter: "chapter", epilogue: "epilogue", acknowledgments: "acknowledgments", aboutauthor: "other-credits", alsoby: "other-credits", colophon: "colophon", foreword: "foreword", preface: "preface", appendix: "appendix", firstlines: "index", cta: "other-credits", part: "part" };
 
       /* One generator for the whole package: the EPUB download and the
          package inspector both read from this exact file set. */
@@ -58449,7 +58742,7 @@
       };
       function epubPlanPage(p, tocHref) {
         if (p.plate) return xhtmlDoc("Plate — " + (p.section.title || "Chapter"), plateHtml(p.section, true, false, true), "");
-        const title = p.section.kind === "body" ? (p.section.title || "Chapter") : p.section.title;
+        const title = p.section.kind === "body" ? (p.section.title || "Chapter") : p.section.type === "firstlines" ? tocHeadingOf(p.section) : p.section.title;
         return xhtmlDoc(title, sectionHtml(p.section, true, false, { skipPlate: true, tocHref: tocHref }), EPUB_TYPES[p.section.type] || "");
       }
       /* epubFiles with its section pages written ahead (`made`: file → page), a slice at a time, the page given back
@@ -58544,7 +58837,7 @@
         files.push({ path: "OEBPS/package.opf", content: opf });
         const navItems = plan.filter((p) => !p.plate && p.section.type !== "toc" && p.section.type !== "halftitle" && p.section.type !== "cover" && p.section.type !== "frontispiece");
         const coverPlan = plan.find((p) => p.section.type === "cover");
-        const navLabel = (p) => esc(sectionLabel(p.section));
+        const navLabel = (p) => esc(contentsLabel(p.section)); /* BEUK:firstlines — a poem by its title */
         /* Parts nest the body entries that follow them — in the
            nav document and the NCX alike. A book without Parts
            produces the same flat lists it always has. */
@@ -58961,8 +59254,10 @@
             return "## Copyright\n\n" + copyrightPageParas().join("\n\n"); /* BEUK:rights */
           }
           case "toc": {
-            return "## " + tocHeadingOf(s) + "\n\n" + tocTree().map((e) => "- " + sectionLabel(e.s) + e.children.map((c) => "\n  - " + sectionLabel(c.s)).join("")).join("\n");
+            return "## " + tocHeadingOf(s) + "\n\n" + tocTree().map((e) => "- " + contentsLabel(e.s) + e.children.map((c) => "\n  - " + contentsLabel(c.s)).join("")).join("\n");
           }
+          case "firstlines": /* BEUK:firstlines */
+            return "## " + tocHeadingOf(s) + "\n\n" + firstLineEntries().map((e) => "- " + e.line + (e.title ? " (*" + e.title + "*)" : "")).join("\n");
           case "part": {
             let h = "# " + (s.number ? "Part " + s.number + ": " : "") + (s.title || "Part");
             if (s.subtitle) h += "\n\n*" + s.subtitle + "*";
@@ -59308,13 +59603,14 @@
       function printHeadOwner(s, cur) { return s && (s.kind === "body" || s.kind === "back") ? s : cur; }
       function printHeadRoomPt() { const t = trimSize(); const mg = printMargins(); return (t.w - mg.inside - mg.outside) * 72; }
       const printHeadFitMemo = new Map();
-      function printFitHead(text) {
+      function printFitHead(text, tail) {
         text = String(text || "");
+        tail = String(tail || ""); /* BEUK:poemprint — kept whole after the text, however the text is cut */
         if (!text || typeof document === "undefined") return text;
         const sizePt = printBigType() ? 10 : 8.5;
         const face = fontStack(labelFaceOf(state.theme));
         const limit = printHeadRoomPt() * 0.95;
-        const key = face + "|" + sizePt + "|" + limit.toFixed(2) + "|" + bookLang() + "|" + text;
+        const key = face + "|" + sizePt + "|" + limit.toFixed(2) + "|" + bookLang() + "|" + text + (tail ? "\u0001" + tail : "");
         if (printHeadFitMemo.has(key)) return printHeadFitMemo.get(key);
         const cv = printFitHead.cv || (printFitHead.cv = document.createElement("canvas"));
         const ctx = cv.getContext("2d");
@@ -59322,23 +59618,80 @@
         const lang = bookLang();
         /* canvas px to pt, plus the 0.14em tracking after every letter */
         const widthPt = (s) => { const u = s.toLocaleUpperCase(lang); return ctx.measureText(u).width * 0.75 + 0.14 * sizePt * Array.from(u).length; };
-        let out = text;
-        if (widthPt(text) > limit) {
+        let out = text + tail;
+        if (widthPt(text + tail) > limit) {
           const chars = Array.from(text);
           const tidy = (n) => chars.slice(0, n).join("").replace(/[\s,;:.\-–—]+$/, "");
           let lo = 0, hi = chars.length - 1;
-          while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (widthPt(tidy(mid) + "…") <= limit) lo = mid; else hi = mid - 1; }
+          while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (widthPt(tidy(mid) + "…" + tail) <= limit) lo = mid; else hi = mid - 1; }
           let cut = tidy(lo);
           /* back to the last whole word, when the cut fell inside one */
           const sp = cut.search(/\s\S*$/);
           if (sp > 0 && lo > 0 && !/\s/.test(chars[lo - 1]) && !/\s/.test(chars[lo] || " ")) cut = cut.slice(0, sp).replace(/[\s,;:.\-–—]+$/, "");
-          out = cut + "…";
+          out = cut + "…" + tail;
         }
         if (printHeadFitMemo.size > 4000) printHeadFitMemo.clear();
         printHeadFitMemo.set(key, out);
         return out;
       }
       /* ==== /BEUK:headfit ==== */
+      /* ==== BEUK:poemprint ==== Print's verse rules (Poem Mode v1.1).
+         1. Where a poem starts (state.printPoemStart): "" as chapters do
+            (on a right-hand page when the book opens chapters there);
+            "page" on the next page, left or right, so a one-page poem
+            leaves no blank page after it; "follow" as "page", except that
+            a poem straight after another poem runs on below it.
+         2. A poem that fits on one page carries no running head there.
+         3. A longer poem's later pages carry its title (or its first line)
+            and "(continued)" in the book's language, in the running head's
+            own place and type. No running head in the book, no marker.
+         Poems that run on share pages, so rules 2 and 3 leave them be: they
+         keep the book's ordinary head. The renderer applies 2 and 3 from the
+         beuk-heads meta (deploy/renderer/heads.mjs) and the Print Interior
+         View from the same functions. A book
+         in a language not in the table gets the title alone. */
+      const POEM_PRINT_STARTS = ["page", "follow"];
+      const POEM_CONTINUED = {
+        en: "(continued)", es: "(continuación)", fr: "(suite)", de: "(Fortsetzung)", it: "(continua)", pt: "(continuação)", nl: "(vervolg)", pl: "(ciąg dalszy)",
+        ru: "(продолжение)", tr: "(devamı)", ar: "(تابع)", ja: "（続き）", zh: "（续）", hi: "(जारी)", mr: "(पुढे चालू)"
+      };
+      function printPoemStartOf() { return POEM_PRINT_STARTS.includes(state.printPoemStart) ? state.printPoemStart : ""; }
+      /* A poem that opens on the next page, not on a recto. */
+      function printPoemNext(s) { return !!printPoemStartOf() && !!poemAlignOf(s) && !isPairedSpread(s); }
+      /* A poem that can share a page: no picture page, painting or paper of
+         its own, and no notes (they are set at the foot of its own pages). */
+      function printPoemPlain(s) {
+        return !!poemAlignOf(s) && !isPairedSpread(s) && !backdropInEffect(s) && !poemBgOf(s) && !/\[\^/.test(String(s.content || ""));
+      }
+      /* The sections of the interior that run on below the one before. */
+      function printPoemRunOns(secs) {
+        const on = new Set();
+        if (printPoemStartOf() !== "follow") return on;
+        secs.forEach((s, k) => { if (k && printPoemPlain(s) && printPoemPlain(secs[k - 1])) on.add(s); });
+        return on;
+      }
+      /* The head a poem's later pages carry; "" when it has no title and no line. */
+      function printPoemContinued(s) {
+        const name = printRunHeadOf(s) || poemFirstLine(s);
+        if (!name) return "";
+        const mark = POEM_CONTINUED[String(state.meta.language || "en").toLowerCase().split("-")[0]] || "";
+        return printFitHead(name, mark ? " " + mark : "");
+      }
+      /* The poems rules 2 and 3 apply to (section -> its later pages' head). */
+      function printPoemHeads(secs) {
+        const out = new Map();
+        if (!secs.some((s) => poemAlignOf(s))) return out;
+        const on = printPoemRunOns(secs);
+        secs.forEach((s, k) => { if (poemAlignOf(s) && !on.has(s) && !on.has(secs[k + 1])) out.set(s, printPoemContinued(s)); });
+        return out;
+      }
+      function printPoemStartCss(S, next, runs) {
+        return [
+          ...(next ? [S + ".print-sec.chapter-sec.poem-next { page-break-before: always; break-before: page; }"] : []),
+          ...(runs ? [S + ".print-sec.chapter-sec.poem-run { page-break-before: auto; break-before: auto; }", S + ".poem-run { padding-top: 1.2em; }"] : [])
+        ];
+      }
+      /* ==== /BEUK:poemprint ==== */
       /* The running head's content as a CSS margin-box value, per
          the writer's choice: a literal string for the book's own
          words, string(chapterTitle) for the chapter's — the print
@@ -59372,11 +59725,15 @@
         if (printHeadContentCss() == null) return null;
         const heads = {};
         let chapter = null;
-        state.sections.filter((s) => inBook(s) && s.type !== "cover").forEach((s, k) => {
+        const secs = state.sections.filter((s) => inBook(s) && s.type !== "cover");
+        const poemHeads = printPoemHeads(secs), runOns = printPoemRunOns(secs), poems = {}, runs = []; /* BEUK:poemprint */
+        secs.forEach((s, k) => {
           chapter = printHeadOwner(s, chapter);
           heads["ps-" + k] = printPageHeadText(chapter);
+          if (poemHeads.has(s)) poems["ps-" + k] = poemHeads.get(s);
+          if (runOns.has(s)) runs.push("ps-" + k);
         });
-        return { box: state.printHeadPlace === "bottom" ? "bottom-center" : "top-center", style: printHeadStyle(), omitOpenings: !!state.printOmitChapterHead, omitBlank: !!state.printOmitBlankHead, heads };
+        return { box: state.printHeadPlace === "bottom" ? "bottom-center" : "top-center", style: printHeadStyle(), omitOpenings: !!state.printOmitChapterHead, omitBlank: !!state.printOmitBlankHead, heads, ...(poemHeads.size ? { poems } : {}), ...(runs.length ? { runs } : {}) };
       }
       /* ==== /BEUK:runheads ==== */
       /* Where the folio (page number) actually sits. The writer's
@@ -59959,7 +60316,7 @@
          chapter on a recto when chapters open on a recto. */
       function printStartAttr(s) {
         if (isPairedSpread(s)) return ' data-start="verso"';
-        if (s.kind === "body" && state.printRecto) return ' data-start="recto"';
+        if (s.kind === "body" && state.printRecto && !printPoemNext(s)) return ' data-start="recto"';
         return "";
       }
       /* Display pages carry no running head and no folio, as in any
@@ -60009,8 +60366,9 @@
         try {
           const printSecs = state.sections.filter((s) => inBook(s) && s.type !== "cover");
           const tocTo = state.printTocLinks === true && !printForPressNow ? printTocHrefOf(printSecs) : null; /* BEUK:toclinks */
+          const runOns = printPoemRunOns(printSecs); /* BEUK:poemprint */
           pairs = printSecs
-            .map((s, k) => { const ao = printAcrossOpts(s); const pbg = poemBgOf(s); /* BEUK:poemmode */ return { s: s, ao: ao, html: '<section class="print-sec' + (s.kind === "body" ? " chapter-sec" : "") + (printIsDisplaySec(s) ? " display-sec" : "") + (isPairedSpread(s) ? " spread-sec" : "") + (pbg ? " poem-sec poem-bg-" + pbg : "") + '" id="ps-' + k + '"' + printStartAttr(s) + '>\n' + printPressHtml(printPagedLayer(s, printUnlink(sectionHtml(s, true, true, tocTo && s.type === "toc" ? Object.assign({}, ao, { tocHref: tocTo }) : ao)))) + "\n</section>" }; });
+            .map((s, k) => { const ao = printAcrossOpts(s); const pbg = poemBgOf(s); /* BEUK:poemmode */ return { s: s, ao: ao, html: '<section class="print-sec' + (s.kind === "body" ? " chapter-sec" : "") + (printIsDisplaySec(s) ? " display-sec" : "") + (isPairedSpread(s) ? " spread-sec" : "") + (pbg ? " poem-sec poem-bg-" + pbg : "") + (runOns.has(s) ? " poem-run" : printPoemNext(s) ? " poem-next" : "") + '" id="ps-' + k + '"' + printStartAttr(s) + '>\n' + printPressHtml(printPagedLayer(s, printUnlink(sectionHtml(s, true, true, tocTo && isTocLike(s) ? Object.assign({}, ao, { tocHref: tocTo }) : ao)))) + "\n</section>" }; });
         } finally { printNotesAtFootNow = false; printLayoutNow = false; }
         /* A Large Print edition says so in the book itself, in the
            position the typesetter controls: the colophon carries the
@@ -60021,6 +60379,7 @@
           target.html = target.html.replace(/<\/section>\s*$/, '<p class="lp-edition">' + esc(t("print.lpEdition")) + "</p>\n</section>");
         }
         const secs = pairs.map((p) => p.html).join("\n");
+        const poemStartCss = printPoemStartCss("", pairs.some((p) => printPoemNext(p.s)), printPoemRunOns(pairs.map((p) => p.s)).size > 0).join("\n"); /* BEUK:poemprint */
         /* BEUK:platefit — a plate shown whole stays in its page: the
            renderer draws beneath the page only a figure that opens
            exactly `<figure class="plate-page"` (spreads.mjs PLATE_RE),
@@ -60045,7 +60404,7 @@
           (atFoot ? '<meta name="beuk-footnotes" content="' + esc(JSON.stringify(printFootnoteConfig())) + '"/>\n' : "") +
           (printBleedOn() ? '<meta name="beuk-bleed" content="' + esc(JSON.stringify(printBleedConfig())) + '"/>\n' : "") + /* BEUK:bleed */
           (printHeadsConfig() ? '<meta name="beuk-heads" content="' + esc(JSON.stringify(printHeadsConfig())) + '"/>\n' : "") + /* BEUK:runheads */ "<title>" +
-          esc(m.title) + " — Print Interior (" + tr.label + (state.printLargePrint ? ", " + t("print.lpTag") : "") + ')</title>\n<style>\n' + css + (wholeCss ? "\n" + wholeCss : "") + (acrossCss ? "\n" + acrossCss : "") + "\n</style>\n</head>\n<body>\n" + secs + "\n</body>\n</html>";
+          esc(m.title) + " — Print Interior (" + tr.label + (state.printLargePrint ? ", " + t("print.lpTag") : "") + ')</title>\n<style>\n' + css + (wholeCss ? "\n" + wholeCss : "") + (acrossCss ? "\n" + acrossCss : "") + (poemStartCss ? "\n" + poemStartCss : "") + "\n</style>\n</head>\n<body>\n" + secs + "\n</body>\n</html>";
       }
       /* ==== BEUK:print ==== */
       /* Print for press. IngramSpark requires a PDF/X-1a:2001 or
@@ -60534,6 +60893,9 @@
         const hp = $("selHeadPlace"); if (hp) hp.value = state.printHeadPlace;
         const sf = $("selFolio"); if (sf) sf.value = state.printFolio;
         const sn = $("selPrintNotes"); if (sn) sn.value = state.printNotes === "end" ? "end" : "page"; /* BEUK:footnotes */
+        /* BEUK:poemprint — offered when the book has a poem */
+        const ps = $("selPoemStart"), anyPoem = state.sections.some((s) => poemAlignOf(s) && inBook(s));
+        if (ps) { ps.value = printPoemStartOf(); $("pmPoemRow").hidden = !anyPoem; $("pmPoemHint").hidden = !anyPoem; }
         const oc = $("tglOmitChapter"); if (oc) oc.setAttribute("aria-pressed", String(!!state.printOmitChapterHead));
         const ob = $("tglOmitBlank"); if (ob) ob.setAttribute("aria-pressed", String(!!state.printOmitBlankHead));
         icons();
@@ -60582,6 +60944,7 @@
         $("selHeadPlace").addEventListener("change", (e) => { state.printHeadPlace = e.target.value; renderPrintControls(); });
         $("selFolio").addEventListener("change", (e) => { state.printFolio = e.target.value; renderPrintControls(); });
         $("selPrintNotes").addEventListener("change", (e) => { state.printNotes = e.target.value === "end" ? "end" : "page"; renderPrintControls(); }); /* BEUK:footnotes */
+        if ($("selPoemStart")) $("selPoemStart").addEventListener("change", (e) => { state.printPoemStart = POEM_PRINT_STARTS.includes(e.target.value) ? e.target.value : ""; renderPrintControls(); }); /* BEUK:poemprint */
         $("tglOmitChapter").addEventListener("click", () => { state.printOmitChapterHead = !state.printOmitChapterHead; renderPrintControls(); });
         $("tglOmitBlank").addEventListener("click", () => { state.printOmitBlankHead = !state.printOmitBlankHead; renderPrintControls(); });
         $("btnClosePrint").addEventListener("click", () => $("modalPrint").classList.remove("open"));
@@ -60636,6 +60999,7 @@
           "\n" + printFootnoteCss(".piv-book") + "\n" + pivFootnoteCutCss() +
           /* BEUK:layout — margin notes, sideways and upside-down, as they print (a page is a column here). */
           "\n" + printLayoutCss(".piv-book", state.printTrim, true) +
+          (printPoemStartOf() === "follow" ? "\n" + printPoemStartCss(".piv-book ", false, true)[1] : "") + /* BEUK:poemprint */
           /* The spread shows the press tints the print file carries (BEUK:print). */
           "\n" + printColourCss(".piv-book ") + printSolidTintCss(buildBookCss(".piv-book"));
       }
@@ -60650,7 +61014,7 @@
           contentH: (trim.h - mg.top - mg.bottom) * PIV_PX
         };
       }
-      function pivSectionFlow(s, g) {
+      function pivSectionFlow(s, g, run) {
         const flow = document.createElement("div");
         flow.className = "piv-book";
         flow.style.width = g.contentW + "px";
@@ -60668,7 +61032,9 @@
            halves when they are (the plate, and the opening's Spread page layer),
            else the whole plate and no layer; its own backdrop never drawn */
         const acrossOpts = printIsAcross(s) ? { across: printAcrossCached(s) || {} } : undefined;
-        try { flow.innerHTML = printUnlink(sectionHtml(s, true, true, acrossOpts)); /* print sets a link's words only */ } finally { printNotesAtFootNow = false; printLayoutNow = false; }
+        /* BEUK:poemprint — poems that run on share one flow, each in a box of its own as each has its own section in print */
+        const html = (x) => printUnlink(sectionHtml(x, true, true, acrossOpts));
+        try { flow.innerHTML = run ? run.map((x, k) => '<div class="piv-run' + (k ? " poem-run" : "") + '">' + html(x) + "</div>").join("") : html(s); /* print sets a link's words only */ } finally { printNotesAtFootNow = false; printLayoutNow = false; }
         return flow;
       }
       function buildPrintViewModel() {
@@ -60681,10 +61047,15 @@
         let curChapter = null;
         const fnByPage = new Map(); /* BEUK:footnotes */
         const secs = state.sections.filter((s) => inBook(s) && s.type !== "cover");
-        secs.forEach((s) => {
+        const runOns = printPoemRunOns(secs), poemHeads = printPoemHeads(secs); /* BEUK:poemprint */
+        secs.forEach((s, k) => {
+          if (runOns.has(s)) return; /* (laid out with the poem it follows) */
+          let end = k + 1;
+          while (end < secs.length && runOns.has(secs[end])) end++;
+          const run = end > k + 1 ? secs.slice(k, end) : null;
           /* A paired spread opens on a verso (its plate) so the opening
              faces it; every other chapter keeps the recto rule. */
-          if (isPairedSpread(s) ? next % 2 === 1 : (s.kind === "body" && state.printRecto && next % 2 === 0)) {
+          if (isPairedSpread(s) ? next % 2 === 1 : (s.kind === "body" && state.printRecto && !printPoemNext(s) && next % 2 === 0)) {
             pages.push({ n: next, blank: true, section: null, col: 0, chapter: curChapter });
             next += 1;
           }
@@ -60694,17 +61065,32 @@
              blank verso still belongs to the chapter before it.
              A back matter piece carries its own (BEUK:headfit). */
           curChapter = printHeadOwner(s, curChapter);
-          const flow = pivSectionFlow(s, g);
+          const flow = pivSectionFlow(s, g, run);
           measure.appendChild(flow);
           /* BEUK:footnotes — notes at the page foot, laid out the way the
              print renderer lays them: the flow comes back cut where its
              notes need room, with each column's notes to draw. */
-          const fnl = printNotesAtFoot() ? pivFootnoteLayout(flow, g) : null;
+          const fnl = printNotesAtFoot() && !run ? pivFootnoteLayout(flow, g) : null;
           if (fnl) fnByPage.set(s.id, fnl);
           /* (a note running on past the section's text has pages added
              at its end, holding only the note — fnl.pages counts them) */
           const cols = Math.max(1, Math.round(flow.scrollWidth / (g.contentW + PIV_GAP)), fnl && fnl.pages ? fnl.pages : 0);
-          for (let c = 0; c < cols; c++) pages.push({ n: next + c, blank: false, section: s, col: c, chapter: curChapter });
+          /* BEUK:poemprint — which page each poem of a run opens on; a page's head is the last poem's to open by it */
+          const opensAt = run ? Array.from(flow.children, (el) => { const a = flow.getBoundingClientRect(), b = el.getClientRects()[0] || a; return Math.max(0, Math.min(cols - 1, Math.round((flow.dir === "rtl" ? a.right - b.right : b.left - a.left) / (g.contentW + PIV_GAP)))); }) : null;
+          for (let c = 0; c < cols; c++) {
+            const pg = { n: next + c, blank: false, section: s, col: c, chapter: curChapter };
+            if (run) {
+              pg.run = run;
+              pg.opens = run.filter((x, i) => opensAt[i] === c);
+              run.forEach((x, i) => { if (opensAt[i] <= c) pg.chapter = printHeadOwner(x, pg.chapter); });
+            } else if (poemHeads.has(s)) {
+              const first = isPairedSpread(s) ? 1 : 0;
+              if (c > first) pg.head = poemHeads.get(s); /* a longer poem's later pages */
+              else if (cols === first + 1) pg.head = ""; /* a poem on one page */
+            }
+            pages.push(pg);
+          }
+          if (run) curChapter = printHeadOwner(run[run.length - 1], curChapter);
           next += cols;
         });
         measure.innerHTML = "";
@@ -60792,13 +61178,15 @@
            opening page when chapter openings stay clean. */
         const folioPos = printFolioPos();
         const headText = printPageHeadText(page.chapter);
+        /* BEUK:poemprint — a poem's own head: none on its one page, its title and "(continued)" on a longer one's later pages */
+        const shownHead = page.head === undefined || state.printHeadContent === "none" ? headText : page.head || (page.col > (isPairedSpread(page.section) ? 1 : 0) ? headText : "");
         const paired = !page.blank && isPairedSpread(page.section);
         const plateLeaf = paired && page.col === 0;
         /* BEUK:runheads — every section's opening page, chapter or not (V, 2026-10-31) */
         const chapterOpening = !page.blank && page.col === (paired ? 1 : 0) && !!page.section;
         const bareBlank = page.blank && state.printOmitBlankHead;
         const displayLeaf = !page.blank && printIsDisplaySec(page.section) && !plateLeaf;
-        const showHead = page.n !== 1 && !plateLeaf && !bareBlank && !displayLeaf && !!headText && !(chapterOpening && state.printOmitChapterHead);
+        const showHead = page.n !== 1 && !plateLeaf && !bareBlank && !displayLeaf && !!shownHead && !(chapterOpening && state.printOmitChapterHead);
         const showFolio = page.n !== 1 && !plateLeaf && !bareBlank && !displayLeaf && folioPos !== "none";
         if (showHead) {
           const head = document.createElement("div");
@@ -60806,7 +61194,7 @@
           head.style.fontFamily = fontStack(state.theme.headFont);
           if (state.printHeadPlace === "bottom") head.style.bottom = Math.max(2, (mg.bottom * PIV_PX - 14) / 2 + 17) + "px";
           else head.style.top = Math.max(2, (mg.top * PIV_PX - 13) / 2) + "px";
-          head.textContent = headText;
+          head.textContent = shownHead;
           host.appendChild(head);
         }
         if (showFolio) {
@@ -60914,7 +61302,7 @@
           clip.style.top = (mg.top * PIV_PX) + "px";
           clip.style.width = g.contentW + "px";
           clip.style.height = g.contentH + "px";
-          const flow = pivSectionFlow(page.section, g);
+          const flow = pivSectionFlow(page.section, g, page.run);
           const fnl = model.fn && model.fn.get(page.section.id); /* BEUK:footnotes */
           if (fnl) flow.innerHTML = fnl.html;
           if (pairedOpening || across) { /* (an across leaf: its layer is the one above, or none) */
@@ -60973,7 +61361,7 @@
         const js = $("pivJump");
         if (model) {
           js.innerHTML = model.sections.map((s) => {
-            const start = model.pages.find((p) => p.section === s);
+            const start = model.pages.find((p) => (p.opens ? p.opens.includes(s) : p.section === s));
             const label = s.kind === "body"
               ? (s.number ? s.number + " · " : "") + (s.title || t("side.untitled"))
               : (s.title || s.type);
@@ -61577,7 +61965,8 @@
           plan.push({ volIdx: vi, volume: vol, kind: "titlepage", file: "Text/" + vp + "-titlepage.xhtml", id: "sec-" + vp + "-titlepage", label: "Title Page" });
           let chN = 0;
           const usedFiles = {};
-          (vol.sections || []).filter(inBook).forEach((s) => {
+          /* BEUK:firstlines — whether a volume's Index of First Lines has a poem to list is read against that volume */
+          withVolumeContext(vol, () => (vol.sections || []).filter(inBook)).forEach((s) => {
             if (["cover", "titlepage", "toc", "halftitle"].includes(s.type)) return;
             let file = s.type === "chapter" ? "Text/" + vp + "-chapter_" + String(++chN).padStart(2, "0") + ".xhtml" : "Text/" + vp + "-" + s.type + ".xhtml";
             /* Two pieces of one type in a volume (three Parts, two appendices) each get their own file, as a single book's
@@ -61586,7 +61975,7 @@
                own check boxset.volumes.whole-books, run with the sample book, which has three Parts, on the desk). */
             if (usedFiles[file]) file = file.replace(/\.xhtml$/, "_" + (++usedFiles[file]) + ".xhtml");
             else usedFiles[file] = 1;
-            plan.push({ volIdx: vi, volume: vol, kind: "section", section: s, file, id: "sec-" + file.replace("Text/", "").replace(/\.xhtml$/, ""), label: sectionLabel(s) });
+            plan.push({ volIdx: vi, volume: vol, kind: "section", section: s, file, id: "sec-" + file.replace("Text/", "").replace(/\.xhtml$/, ""), label: contentsLabel(s) });
           });
         });
         return plan;
@@ -61622,7 +62011,7 @@
           if (tp) return withVolumeContext(vol, () => xhtmlDoc(vm.title || "Title Page", sectionHtml(tp, true), EPUB_TYPES.titlepage || ""));
           return xhtmlDoc(vm.title || "Title Page", volumeTitlePageHtml(vol), "titlepage");
         }
-        return withVolumeContext(vol, () => xhtmlDoc(entry.section.kind === "body" ? (entry.section.title || "Chapter") : entry.section.title, sectionHtml(entry.section, true), EPUB_TYPES[entry.section.type] || ""));
+        return withVolumeContext(vol, () => xhtmlDoc(entry.section.kind === "body" ? (entry.section.title || "Chapter") : entry.section.type === "firstlines" ? tocHeadingOf(entry.section) : entry.section.title, sectionHtml(entry.section, true), EPUB_TYPES[entry.section.type] || ""));
       }
       function boxSetTitle() {
         const vols = boxSetVolumesAll();
@@ -62140,7 +62529,7 @@
         return sections.filter((x) => x.type !== "toc" && x.type !== "halftitle" && x.type !== "cover");
       }
       function docxTocMarks(inBookSecs) {
-        if (!inBookSecs.some((s) => s.type === "toc")) return null;
+        if (!inBookSecs.some((s) => s.type === "toc" || s.type === "firstlines")) return null; /* BEUK:firstlines — its entries link as the Contents' do */
         const marks = new Map();
         docxTocListed(inBookSecs).forEach((s, k) => marks.set(s, k + 1));
         return marks;
@@ -62162,7 +62551,7 @@
         docxMarkSection(d, s, at);
       }
       function composeDocxSectionBody(d, s, input) {
-        const { docxPara, docxRun, docxPageBreak, docxContentParas, collectDocxNotesFrom, notesAsShown, sectionLabel, halfTitleLine1, halfTitleLine2, copyrightPageParas, tocHeadingOf, inBook } = input;
+        const { docxPara, docxRun, docxPageBreak, docxContentParas, collectDocxNotesFrom, notesAsShown, sectionLabel, contentsLabel, firstLineEntries, halfTitleLine1, halfTitleLine2, copyrightPageParas, tocHeadingOf, inBook } = input;
         const parts = d.parts, notes = d.notes, ap = d.ap, lookOf = d.lookOf, sp = d.sp, wordOf = d.wordOf;
         if (s.type === "cover") return;
         if (s.type === "titlepage") { composeDocxTitlePage(d, input); return; } /* BEUK:wordtitle — in the book's order, a page of its own */
@@ -62186,8 +62575,21 @@
             const n = d.marks ? d.marks.get(x) : undefined;
             const look = Object.assign({ after: sp.toc }, ap);
             // an entry with no words (an untitled title page) is no link: a hyperlink with nothing to read (V, 2026-12-09)
-            parts.push(n === undefined || !String(sectionLabel(x)).trim() ? docxPara(sectionLabel(x), "Normal", look)
-              : docxPara(sectionLabel(x), "Normal", Object.assign(look, { rawRuns: '<w:hyperlink w:anchor="_BeukSec' + n + '">' + input.docxInlineRuns(sectionLabel(x)) + "</w:hyperlink>" })));
+            const words = contentsLabel(x); /* BEUK:firstlines — a poem by its title */
+            parts.push(n === undefined || !String(words).trim() ? docxPara(words, "Normal", look)
+              : docxPara(words, "Normal", Object.assign(look, { rawRuns: '<w:hyperlink w:anchor="_BeukSec' + n + '">' + input.docxInlineRuns(words) + "</w:hyperlink>" })));
+          });
+          return;
+        }
+        /* BEUK:firstlines — the Index of First Lines: each poem's first line, linked to the poem, then its title in italic */
+        if (s.type === "firstlines") {
+          parts.push(docxPara(tocHeadingOf(s), "Heading1"));
+          firstLineEntries().forEach((e) => {
+            const n = d.marks ? d.marks.get(e.s) : undefined;
+            const line = docxRun(e.line, {});
+            parts.push(docxPara(e.line, "Normal", Object.assign({ after: sp.toc }, ap, {
+              rawRuns: (n === undefined ? line : '<w:hyperlink w:anchor="_BeukSec' + n + '">' + line + "</w:hyperlink>") + (e.title ? docxRun("  " + e.title, { i: true }) : ""),
+            })));
           });
           return;
         }
@@ -62488,7 +62890,7 @@
         return {
           meta: state.meta, sections: state.sections, theme: state.theme, hadColumns: docxHadColumns, pageProps: DOCX_PAGE_PROPS,
           docxPara: docxPara, docxRun: docxRun, docxInlineRuns: docxInlineRuns, docxPageBreak: docxPageBreak, docxContentParas: docxContentParas,
-          collectDocxNotesFrom: collectDocxNotesFrom, notesAsShown: notesAsShown, sectionLabel: sectionLabel, halfTitleLine1: halfTitleLine1,
+          collectDocxNotesFrom: collectDocxNotesFrom, notesAsShown: notesAsShown, sectionLabel: sectionLabel, contentsLabel: contentsLabel, firstLineEntries: firstLineEntries, halfTitleLine1: halfTitleLine1,
           halfTitleLine2: halfTitleLine2, copyrightPageParas: copyrightPageParas, tocHeadingOf: tocHeadingOf, inBook: inBook, noteMarkShown: noteMarkShown,
           titleSignature: docxTitleSignature /* BEUK:signatures */
         };
@@ -63232,7 +63634,7 @@
          opening credits announce (sources.submission). copyright → ACX
          is silent; the author may opt to read the rights line in the
          closing credits instead. frontispiece → a picture page. */
-      const ACX_DEFAULT_SKIP = { cover: "picture", halftitle: "auto", titlepage: "auto", toc: "toc", copyright: "copyright", frontispiece: "picture", colophon: "colophon" };
+      const ACX_DEFAULT_SKIP = { cover: "picture", halftitle: "auto", titlepage: "auto", toc: "toc", firstlines: "index", copyright: "copyright", frontispiece: "picture", colophon: "colophon" };
       const ACX_SCENE_BREAK = /^(\*\*\*|❦|⁂)$/;
       const ACX_NOTE_MARK = /\[(\^\d+|\^[^\]\s]+\uE080\d+|\d{1,3})\]/g; /* BEUK:notemarks — or under a mark of the writer's, keyed by notesAsShown */ /* BEUK:notelabels — a mark under a number ($1: "^n", or the bare number; noteLabelOf; noteNumberRe's pattern). The script reads each section through notesAsShown, so "[NOTE n]" says the number the note shows; a mark still under a name there has no note and stays in the script as the writer typed it. */
       function acxNormalize(a) {
@@ -63306,9 +63708,10 @@
         if (s.plateId && s.plateAlt) lines.push({ k: "image", text: altSaid(s.plateAlt) });
         /* Generated pages the author chose to narrate anyway: read what the page shows. */
         if (s.type === "toc") {
-          state.sections.filter((x) => x.included && x.kind === "body" && x.type !== "part").forEach((x) => lines.push({ k: "para", text: sectionLabel(x) }));
+          state.sections.filter((x) => x.included && x.kind === "body" && x.type !== "part").forEach((x) => lines.push({ k: "para", text: contentsLabel(x) }));
           return lines;
         }
+        if (s.type === "firstlines") { firstLineEntries().forEach((e) => lines.push({ k: "para", text: e.line + (e.title ? " (" + e.title + ")" : "") })); return lines; } /* BEUK:firstlines */
         if (s.type === "copyright" && !String(s.content || "").trim()) { lines.push({ k: "para", text: rightsLine() }); return lines; }
         const notes = {};
         const shown = notesAsShown(s); /* BEUK:notelabels — each note under the number it shows in the book */
@@ -63383,7 +63786,7 @@
             excluded.push({ id: s.id, label: sectionLabel(s), reason: "part", toggle: false });
             return;
           }
-          if (why) { excluded.push({ id: s.id, label: sectionLabel(s), reason: why, toggle: ["toc", "copyright", "colophon", "user"].includes(why) }); return; }
+          if (why) { excluded.push({ id: s.id, label: sectionLabel(s), reason: why, toggle: ["toc", "index", "copyright", "colophon", "user"].includes(why) }); return; }
           const lines = acxSectionLines(s, pendingPart);
           pendingPart = [];
           const f = { kind: "section", sectionId: s.id, label: sectionLabel(s), title: acxFileTitle(s), lines: lines };
@@ -69432,6 +69835,7 @@
           printOmitBlankHead: state.printOmitBlankHead,
           printFolio: state.printFolio,
           printNotes: state.printNotes, /* BEUK:footnotes */
+          ...(printPoemStartOf() ? { printPoemStart: printPoemStartOf() } : {}), /* BEUK:poemprint — written only when set */
           ...(state.printTocLinks === true ? { printTocLinks: true } : {}), /* BEUK:toclinks — written only when on: a book without it is saved byte for byte as before */
           storeCheck: normalizeStoreCheck(state.storeCheck), /* BEUK:store */
           goals: Object.assign({}, state.goals),
@@ -69570,6 +69974,7 @@
            set with its notes at each chapter's end, and keeps that look
            until the writer changes it. */
         state.printNotes = doc.printNotes === "page" || doc.printNotes === "end" ? doc.printNotes : "end";
+        state.printPoemStart = POEM_PRINT_STARTS.includes(doc.printPoemStart) ? doc.printPoemStart : ""; /* BEUK:poemprint */
         state.printTocLinks = doc.printTocLinks === true; /* BEUK:toclinks — off unless the book says on */
         state.goals = normalizeGoals(doc.goals);
         /* Snapshots live with the book: a document that carries
@@ -82216,7 +82621,7 @@
                 });
               });
               /* the writer's words: the labels are the contents tree's own, in its order */
-              const want = tocTree().reduce((a, e) => a.concat([esc(sectionLabel(e.s))], e.children.map((c) => esc(sectionLabel(c.s)))), []);
+              const want = tocTree().reduce((a, e) => a.concat([esc(contentsLabel(e.s))], e.children.map((c) => esc(contentsLabel(c.s)))), []);
               const got = (scText(epubFiles("generic"), "OEBPS/Text/toc.xhtml").match(/<span class="toc-label">[^<]*<\/span>/g) || []).map((x) => x.replace(/<[^>]+>/g, ""));
               if (JSON.stringify(got) !== JSON.stringify(want)) bad.push("the Contents labels differ from the contents tree's");
               if (!parts || !children) bad.push("the sample's Parts (" + parts + ") and the chapters under them (" + children + ") were not both linked");
@@ -98902,6 +99307,24 @@
         "ir.card.poemLede": "Beuk ने इस कविता को कविता मोड में रखा है ताकि हर पंक्ति-विराम और छंद सुरक्षित रहे। आप किसी भी अध्याय को एक क्लिक में गद्य में बदल सकते हैं।",
         "ir.card.poemToProse": "गद्य में बदलें",
         "ir.k.poemDetected": "{title} में कविता के रूप में पहचाना गया",
+        "poem.indexHeading": "सूची का शीर्षक",
+        "poem.indexEmpty": "यह पृष्ठ आपकी किताब की कविताओं से अपने आप भरता है। अभी सूची में रखने के लिए कोई कविता नहीं है, इसलिए फ़िलहाल यह किताब में शामिल नहीं है।",
+        "poem.share": "कविता साझा करें",
+        "poem.shareTitle": "यह कविता साझा करें",
+        "poem.cardH": "चित्र के रूप में",
+        "poem.cardSub": "पूरी कविता एक कार्ड पर: 1080 पिक्सेल चौड़ा PNG, आपकी किताब के टाइपफ़ेस में और कविता के काग़ज़ पर। यह इसी डिवाइस पर बनता है और कहीं नहीं भेजा जाता।",
+        "poem.cardAlt": "{title}, चित्र के रूप में",
+        "poem.cardDrawing": "कार्ड बनाया जा रहा है…",
+        "poem.cardDownload": "PNG डाउनलोड करें",
+        "poem.cardLeft": "कार्ड पर कविता की पंक्तियाँ होती हैं। इस अध्याय का चित्र, टिप्पणी, पत्र या तालिका उस पर नहीं होती।",
+        "poem.cardLong": "यह कविता एक चित्र के लिए बहुत लंबी है। पढ़ने की लिंक में पूरी कविता होती है।",
+        "poem.cardFailed": "इस ब्राउज़र में कार्ड नहीं बन सका।",
+        "poem.shareEmpty": "अभी साझा करने के लिए कोई पंक्ति नहीं है। एक लिखें, फिर लौटें।",
+        "poem.linkH": "पढ़ने की लिंक के रूप में",
+        "poem.linkSub": "सिर्फ़ पढ़ने का पन्ना, जिस पर यह कविता है और किताब का कोई दूसरा पन्ना नहीं। इस पर किताब और लेखक का नाम होता है। कविता अभी जैसी है वैसी ही कॉपी होती है; बाद के बदलाव दोबारा प्रकाशित करने पर ही दिखते हैं।",
+        "poem.linkWhere": "आपकी लिंक निर्यात में “{where}” के नीचे होती हैं। इसे वहीं दोबारा प्रकाशित करें या रद्द करें।",
+        "poem.linkLeftOut": "यह कविता किताब से बाहर रखी गई है, इसलिए इसकी पढ़ने की लिंक नहीं बन सकती। इसका चित्र फिर भी बन सकता है।",
+        "poem.linkNoServer": "सर्वर तक पहुँच नहीं हो सकी",
         "agora.startCircle": "मंडली शुरू करें…",
         "agora.badgeCount": "मंडली में {n}",
         "agora.status.connected": "मंडली में",
@@ -99582,6 +100005,7 @@
         "toast.pageExists": "{name} पहले से आपकी किताब में है — यह रहा",
         "toast.moveTier": "पेज किताब के अपने ही हिस्से में रहते हैं — उसे वहाँ ले जाने के लिए उसका प्रकार बदलें।",
         "toast.partAdded": "भाग जोड़ा गया",
+        "import.type.firstlines": "प्रथम पंक्ति सूची",
         "import.replaceTitle": "डेस्क पर रखी किताब बदल दें?",
         "import.replaceBody": "{name} इम्पोर्ट करने से डेस्क पर अभी जो कुछ है, सब हट जाएगा — हर अध्याय, शुरुआती और आखिरी हर पेज, शीर्षक, कवर और तस्वीरें — और उसकी जगह इम्पोर्ट की गई किताब आ जाएगी। {history} में अभी की चीज़ों की एक कॉपी रहती है, ताकि आप उसे वापस ला सकें।",
         "import.replaceYes": "डेस्क खाली करें और इम्पोर्ट करें",
@@ -99803,6 +100227,11 @@
         "print.folioCentre": "नीचे बीच में",
         "print.folioOuter": "नीचे बाहर वाले कोने में",
         "print.folioNone": "कोई नहीं",
+        "print.poemStart": "कविताएँ शुरू हों",
+        "print.poemStartChapter": "अध्यायों की तरह",
+        "print.poemStartPage": "हर कविता नए पन्ने पर",
+        "print.poemStartFollow": "एक के बाद एक",
+        "print.poemHint": "“हर कविता नए पन्ने पर” हर कविता को अगले पन्ने पर शुरू करता है, बायाँ हो या दायाँ। “एक के बाद एक” कविता को पिछली कविता के ठीक नीचे रखता है; जिसका अपना काग़ज़, चित्र या टिप्पणियाँ हों, वह फिर भी नए पन्ने पर शुरू होती है। पेज के ऊपर की शीर्ष-पंक्ति चालू हो तो सिर्फ़ अपने एक पन्ने में समाने वाली कविता उसके बिना छपती है, और लंबी कविता के अगले पन्नों पर उसका शीर्षक और “(जारी)” आता है।",
         "print.notes": "प्रिंट में नोट",
         "print.notesFoot": "पेज के नीचे",
         "print.notesEnd": "अध्याय के आखिर में",
@@ -100058,6 +100487,11 @@
         "insights.crutchAbsent": "किताब में कहीं नहीं मिले: {list}।",
         "insights.crutchNone": "इनमें से कोई भी शब्द किताब में नहीं है।",
         "insights.crutchNoLang": "यह हिस्सा अभी अंग्रेज़ी, स्पेनिश, फ़्रेंच और जर्मन किताबें ही पढ़ता है।",
+        "insights.poemsH": "आपकी कविताएँ",
+        "insights.poemsSub": "कविता वाक्यों में नहीं, पंक्तियों और छंदों में गिनी जाती है, इसलिए औसत वाक्य, पठन सरलता और वाक्य विविधता में कविताएँ शामिल नहीं हैं।",
+        "insights.poemLongest": "सबसे लंबी पंक्ति: {n} अक्षर",
+        "insights.poemTurns": "फ़ोन पर शायद मुड़ने वाली पंक्तियाँ: {n}",
+        "insights.poemsFoot": "मुड़ने वाली पंक्तियाँ एक अनुमान हैं: 6.1 इंच के फ़ोन पर सामान्य अक्षर आकार में लगभग {n} अक्षर आते हैं। फ़ॉन्ट और आकार से यह संख्या बदलती है।",
         "acct.forgotLink": "पासवर्ड भूल गए?",
         "acct.forgotTitle": "अपना पासवर्ड रीसेट करें",
         "acct.forgotSub": "अपने शेल्फ़ का ईमेल पता दें। अगर उसका कोई अकाउंट है, तो हम नया पासवर्ड चुनने का लिंक भेजेंगे — यह एक बार, 60 मिनट तक काम करता है।",
@@ -100374,6 +100808,7 @@
         "acx.fail": "ऑडियो स्क्रिप्ट नहीं बन पाई: {msg}",
         "acx.empty": "अभी पढ़ने को कुछ नहीं — पहले अध्याय जोड़ें।",
         "acx.close": "बंद करें",
+        "acx.why.index": "सूची पृष्ठ पर खोजने के लिए होती है, इसलिए इसे छोड़ा गया है",
         "ms.secH": "भेजने लायक पांडुलिपि (.docx)",
         "ms.secP": "एजेंटों और प्रकाशकों को भेजने के लिए स्टैंडर्ड पांडुलिपि फ़ॉर्मैट: आपके संपर्क विवरण और शब्द गिनती वाला शीर्षक पेज, 12 pt Times New Roman, डबल स्पेसिंग, एक इंच के हाशिये, हर अध्याय नए पेज पर, और Surname / TITLE / पेज वाला हेडर। किताब की कोई भी टाइपसेटिंग इसमें नहीं जाती।",
         "ms.open": "भेजने लायक पांडुलिपि तैयार करें",
@@ -103607,6 +104042,24 @@
         "ir.card.poemLede": "प्रत्येक ओळ-खंड आणि कडवे जसेच्या तसे राहावे म्हणून Beuk ने ही कविता कविता मोडमध्ये ठेवली आहे. तुम्ही कोणतेही प्रकरण एका क्लिकमध्ये गद्यात बदलू शकता.",
         "ir.card.poemToProse": "गद्यात बदला",
         "ir.k.poemDetected": "{title} मध्ये कविता म्हणून ओळखले",
+        "poem.indexHeading": "सूचीचे शीर्षक",
+        "poem.indexEmpty": "हे पान तुमच्या पुस्तकातील कवितांवरून आपोआप भरते. अजून सूचीत टाकण्यासाठी एकही कविता नाही, म्हणून सध्या ते पुस्तकात येत नाही.",
+        "poem.share": "कविता शेअर करा",
+        "poem.shareTitle": "ही कविता शेअर करा",
+        "poem.cardH": "चित्र म्हणून",
+        "poem.cardSub": "संपूर्ण कविता एका कार्डवर: 1080 पिक्सेल रुंद PNG, तुमच्या पुस्तकाच्या टाइपफेसमध्ये आणि कवितेच्या कागदावर. ते याच डिव्हाइसवर तयार होते आणि कुठेही पाठवले जात नाही.",
+        "poem.cardAlt": "{title}, चित्र म्हणून",
+        "poem.cardDrawing": "कार्ड तयार होत आहे…",
+        "poem.cardDownload": "PNG डाउनलोड करा",
+        "poem.cardLeft": "कार्डवर कवितेच्या ओळी असतात. या प्रकरणातील चित्र, टीप, पत्र किंवा तक्ता त्यावर नसतो.",
+        "poem.cardLong": "ही कविता एका चित्रासाठी खूप मोठी आहे. वाचनाच्या लिंकमध्ये ती पूर्ण असते.",
+        "poem.cardFailed": "या ब्राउझरमध्ये कार्ड तयार करता आले नाही.",
+        "poem.shareEmpty": "अजून शेअर करण्यासाठी एकही ओळ नाही. एक लिहा आणि परत या.",
+        "poem.linkH": "वाचनाची लिंक म्हणून",
+        "poem.linkSub": "फक्त वाचनाचे पान, ज्यावर ही कविता आहे आणि पुस्तकाचे दुसरे कोणतेही पान नाही. त्यावर पुस्तकाचे आणि लेखकाचे नाव असते. कविता आत्ता आहे तशी कॉपी होते; नंतरचे बदल पुन्हा प्रकाशित केल्यावरच दिसतात.",
+        "poem.linkWhere": "तुमच्या लिंक निर्यातमध्ये “{where}” खाली असतात. ही लिंक तिथेच पुन्हा प्रकाशित करा किंवा रद्द करा.",
+        "poem.linkLeftOut": "ही कविता पुस्तकातून वगळली आहे, त्यामुळे तिची वाचनाची लिंक बनू शकत नाही. तिचे चित्र मात्र बनवता येते.",
+        "poem.linkNoServer": "सर्व्हरशी संपर्क होऊ शकला नाही",
         "agora.startCircle": "मंडळ सुरू करा…",
         "agora.badgeCount": "मंडळात {n}",
         "agora.status.connected": "मंडळात",
@@ -104287,6 +104740,7 @@
         "toast.pageExists": "{name} आधीच तुमच्या पुस्तकात आहे — हे पाहा",
         "toast.moveTier": "पाने पुस्तकाच्या आपल्याच भागात राहतात — तिथे हलवण्यासाठी त्याचा प्रकार बदला.",
         "toast.partAdded": "भाग जोडला",
+        "import.type.firstlines": "पहिल्या ओळींची सूची",
         "import.replaceTitle": "डेस्कवरचे पुस्तक बदलायचे?",
         "import.replaceBody": "{name} इम्पोर्ट केल्यास डेस्कवर आत्ता असलेले सर्व काही पुसले जाईल — प्रत्येक प्रकरण, सुरुवातीचे आणि शेवटचे प्रत्येक पान, शीर्षक, मुखपृष्ठ आणि चित्रे — आणि त्याच्या जागी इम्पोर्ट केलेले पुस्तक येईल. इथे जे आहे त्याची प्रत {history} मध्ये राहते, त्यामुळे तुम्ही ते परत आणू शकता.",
         "import.replaceYes": "डेस्क रिकामा करून इम्पोर्ट करा",
@@ -104508,6 +104962,11 @@
         "print.folioCentre": "तळाशी मध्यभागी",
         "print.folioOuter": "तळाशी बाहेरच्या कोपऱ्यात",
         "print.folioNone": "काहीही नाही",
+        "print.poemStart": "कविता सुरू होतात",
+        "print.poemStartChapter": "प्रकरणांप्रमाणे",
+        "print.poemStartPage": "प्रत्येक नवीन पानावर",
+        "print.poemStartFollow": "एकामागून एक",
+        "print.poemHint": "“प्रत्येक नवीन पानावर” प्रत्येक कविता पुढच्या पानावर सुरू करते, डावे असो वा उजवे. “एकामागून एक” कविता आधीच्या कवितेच्या लगेच खाली ठेवते; स्वतःचा कागद, चित्र किंवा टिपा असलेली कविता तरीही नवीन पानावर सुरू होते. पानावरची शीर्षओळ चालू असताना, स्वतःच्या एकाच पानावर मावणारी कविता तिच्याशिवाय छापली जाते, आणि मोठ्या कवितेच्या पुढच्या पानांवर तिचे शीर्षक आणि “(पुढे चालू)” येते.",
         "print.notes": "छपाईतील टिपा",
         "print.notesFoot": "पानाच्या तळाशी",
         "print.notesEnd": "प्रकरणाच्या शेवटी",
@@ -104763,6 +105222,11 @@
         "insights.crutchAbsent": "पुस्तकात कुठेही आढळले नाहीत: {list}.",
         "insights.crutchNone": "यापैकी एकही शब्द पुस्तकात नाही.",
         "insights.crutchNoLang": "हा विभाग सध्या इंग्रजी, स्पॅनिश, फ्रेंच आणि जर्मन पुस्तकेच वाचतो.",
+        "insights.poemsH": "तुमच्या कविता",
+        "insights.poemsSub": "कविता वाक्यांत नव्हे तर ओळी आणि कडव्यांत मोजली जाते, म्हणून सरासरी वाक्य, वाचनसुलभता आणि वाक्यवैविध्य यांत कविता धरलेल्या नाहीत.",
+        "insights.poemLongest": "सर्वात लांब ओळ: {n} अक्षरे",
+        "insights.poemTurns": "फोनवर बहुधा दुमडणाऱ्या ओळी: {n}",
+        "insights.poemsFoot": "दुमडणाऱ्या ओळी हा अंदाज आहे: 6.1 इंची फोनवर नेहमीच्या अक्षर आकारात सुमारे {n} अक्षरे मावतात. फॉन्ट आणि आकारामुळे ही संख्या बदलते.",
         "acct.forgotLink": "पासवर्ड विसरलात?",
         "acct.forgotTitle": "तुमचा पासवर्ड रीसेट करा",
         "acct.forgotSub": "तुमच्या शेल्फचा ईमेल पत्ता द्या. त्यासाठी अकाउंट असल्यास, नवा पासवर्ड निवडण्याची लिंक आम्ही पाठवू — ती एकदाच, 60 मिनिटांसाठी चालते.",
@@ -105079,6 +105543,7 @@
         "acx.fail": "ऑडिओ स्क्रिप्ट तयार झाली नाही: {msg}",
         "acx.empty": "अजून वाचण्यासारखे काही नाही — आधी प्रकरणे जोडा.",
         "acx.close": "बंद करा",
+        "acx.why.index": "सूची पानावर शोधण्यासाठी असते, म्हणून ती वगळली आहे",
         "ms.secH": "पाठवण्यासाठीचे हस्तलिखित (.docx)",
         "ms.secP": "एजंट आणि प्रकाशकांना पाठवण्यासाठी हस्तलिखिताचा प्रमाणित फॉरमॅट: तुमचा संपर्क तपशील आणि शब्दसंख्या असलेले शीर्षकपान, 12 pt Times New Roman, दुहेरी ओळ-अंतर, एक इंच समास, प्रत्येक प्रकरण नव्या पानावर आणि आडनाव / शीर्षक / पान क्रमांक असलेला हेडर. पुस्तकाची कोणतीही मांडणी यात येत नाही.",
         "ms.open": "पाठवण्यासाठीचे हस्तलिखित तयार करा",

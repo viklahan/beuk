@@ -63,8 +63,8 @@ describe("wave 5b: the print settings are 1.0's data (constraint 58)", () => {
       const one = exportRun((cc) => ser(cc))!;
       const mine = printSerialized(st);
       for (const k of PRINT_KEYS) expect(mine[k], `${f.name} ${k}`).toEqual(one[k]);
-      // printTocLinks (BEUK:toclinks) is written only when on: absent here, every other key always
-      expect(Object.keys(one).filter((k) => (PRINT_KEYS as readonly string[]).includes(k))).toEqual(PRINT_KEYS.filter((k) => k !== 'printTocLinks'));
+      // printTocLinks (BEUK:toclinks) and printPoemStart (BEUK:poemprint) are written only when set: absent here, every other key always
+      expect(Object.keys(one).filter((k) => (PRINT_KEYS as readonly string[]).includes(k))).toEqual(PRINT_KEYS.filter((k) => k !== 'printTocLinks' && k !== 'printPoemStart'));
       y.destroy();
     }
   }, 240_000);
@@ -78,7 +78,7 @@ describe("wave 5b: the print settings are 1.0's data (constraint 58)", () => {
     const one = exportRun((cc) => ser(cc))!;
     expect(one.printTocLinks).toBe(true);
     expect(printSerialized(st).printTocLinks).toBe(true);
-    expect(Object.keys(one).filter((k) => (PRINT_KEYS as readonly string[]).includes(k))).toEqual([...PRINT_KEYS]);
+    expect(Object.keys(one).filter((k) => (PRINT_KEYS as readonly string[]).includes(k))).toEqual(PRINT_KEYS.filter((k) => k !== 'printPoemStart'));
     y.destroy();
   });
 

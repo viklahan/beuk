@@ -67,7 +67,7 @@ const DROP_1209_KEYS = [
  *  Suggest-mode refusal); listed for V's sign-off in docs/strings-pending-signoff.md section 53.
  *  2026-12-11 (Suggest anchors, Task 7): `next.rev.waiting`, added by re-check 8 and never counted here (CI red on
  *  #237 at 72b505f3: 105 keys against 104), is removed with the pending rule it named; the set is 104 again.
- *  2026-12-22: 2 for the side pane's Research tab (`next.rev.tabFiles`, `next.rev.tabFilesTip`; sign-off section 80): 106. */
+ *  2026-12-22: 2 for the side pane's Research tab (`next.rev.tabFiles`, `next.rev.tabFilesTip`; sign-off section 81): 106. */
 const REVISION_KEYS = Object.keys(
   (JSON.parse(readFileSync(path.join(import.meta.dirname, '..', '..', 'src', 'i18n', 'strings', 'revision.json'), 'utf8')) as { strings: { en: Record<string, string> } }).strings.en,
 );

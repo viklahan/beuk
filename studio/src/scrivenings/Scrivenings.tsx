@@ -96,7 +96,7 @@ export function useRunMoves(desk: RefObject<HTMLDivElement | null>, on: boolean,
     const tools = desk.current?.querySelector<HTMLElement>('#insertToolbar');
     const bar = tools && getComputedStyle(tools).position === 'sticky' ? tools.offsetHeight : 0;
     // the toolbar stands over the top of the page: the caret is kept clear of it, as of the window's own edge
-    view?.setProps({ scrollThreshold: { top: bar + 8, right: 0, bottom: 0, left: 0 }, scrollMargin: { top: bar + 24, right: 5, bottom: 5, left: 5 } });
+    view?.setProps({ scrollThreshold: { top: bar + 8, right: 0, bottom: 0, left: 0 }, scrollMargin: { top: bar + 24, right: 5, bottom: 5, left: 5 } }); // look: data, not a style
     if (!to || to.index !== active || !view) {
       // chosen in the outline, or the view was just turned on: bring the chapter's rule to the top
       const rule = desk.current?.querySelector<HTMLElement>('.scriv-rule[aria-current]');
@@ -105,7 +105,7 @@ export function useRunMoves(desk: RefObject<HTMLDivElement | null>, on: boolean,
     }
     if ('top' in to) {
       if (scroller) scroller.scrollTop += page.getBoundingClientRect().top - to.top;
-      const at = view.posAtCoords({ left: to.x, top: to.y });
+      const at = view.posAtCoords({ left: to.x, top: to.y }); // look: data, not a style
       land(view, at ? at.pos : 0, 1);
     } else {
       land(view, to.edge === 'start' ? 0 : view.state.doc.content.size, to.edge === 'start' ? 1 : -1);

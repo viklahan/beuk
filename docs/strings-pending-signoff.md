@@ -33498,7 +33498,551 @@ V, 2026-12-18: an EPUB from the wild (Quiet Shelf's, one chapter file, every tit
 - **ja** 日本語 *(UNSIGNED)*: `目次にあり普通の行として取り込まれた見出し: {n}。ファイルの直し方はカードに表示しています`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `文件目录中列出、却作为普通行导入的标题数为 {n}；卡片上写明了如何修正文件`
 
-## 78. Series tombstone: the series went on another device (1 key, new — all 14 non-English packs UNSIGNED)
+## 78. Poem Mode v1.1: the Index of First Lines, poems in Insights, print's verse rules, Share poem (30 keys, 2026-12-22 — all 14 non-English packs UNSIGNED)
+
+UNSIGNED drafts by Claude, English included for V to confirm. No native reader has read any of them.
+
+### `poem.indexHeading`
+
+- **en** (source): Index heading
+- **es** Español: `Título del índice`
+- **fr** Français: `Titre de l’index`
+- **de** Deutsch: `Überschrift des Verzeichnisses`
+- **it** Italiano: `Titolo dell’indice`
+- **pt** Português: `Título do índice`
+- **nl** Nederlands: `Kop van het register`
+- **pl** Polski: `Nagłówek indeksu`
+- **ru** Русский: `Заголовок указателя`
+- **tr** Türkçe: `Dizin başlığı`
+- **ar** العربية: `عنوان الفهرس`
+- **hi** हिन्दी: `सूची का शीर्षक`
+- **mr** मराठी: `सूचीचे शीर्षक`
+- **ja** 日本語: `索引の見出し`
+- **zh-Hans** 简体中文: `索引标题`
+
+### `poem.indexEmpty`
+
+- **en** (source): This page fills itself in from the poems in your book. It has none to list yet, so it is left out of the book for now.
+- **es** Español: `Esta página se rellena sola con los poemas de tu libro. Aún no hay ninguno que listar, así que por ahora queda fuera del libro.`
+- **fr** Français: `Cette page se remplit toute seule à partir des poèmes de votre livre. Il n’y en a encore aucun à lister : elle est donc laissée hors du livre pour l’instant.`
+- **de** Deutsch: `Diese Seite füllt sich von selbst mit den Gedichten Ihres Buches. Noch gibt es keines aufzulisten, daher bleibt sie vorerst aus dem Buch.`
+- **it** Italiano: `Questa pagina si compila da sola con le poesie del tuo libro. Non ce n’è ancora nessuna da elencare, quindi per ora resta fuori dal libro.`
+- **pt** Português: `Esta página preenche-se sozinha com os poemas do seu livro. Ainda não há nenhum para listar, por isso fica fora do livro por agora.`
+- **nl** Nederlands: `Deze pagina vult zichzelf met de gedichten in uw boek. Er is nog niets om te vermelden, dus ze blijft voorlopig uit het boek.`
+- **pl** Polski: `Ta strona wypełnia się sama wierszami z twojej książki. Nie ma jeszcze żadnego do wymienienia, więc na razie jest pomijana.`
+- **ru** Русский: `Эта страница заполняется сама из стихотворений книги. Пока перечислять нечего, поэтому в книгу она не входит.`
+- **tr** Türkçe: `Bu sayfa kitabınızdaki şiirlerden kendiliğinden dolar. Henüz listelenecek şiir yok, bu yüzden şimdilik kitabın dışında bırakılıyor.`
+- **ar** العربية: `تمتلئ هذه الصفحة تلقائيًا من قصائد كتابك. لا توجد قصيدة لإدراجها بعد، لذلك تبقى خارج الكتاب الآن.`
+- **hi** हिन्दी: `यह पृष्ठ आपकी किताब की कविताओं से अपने आप भरता है। अभी सूची में रखने के लिए कोई कविता नहीं है, इसलिए फ़िलहाल यह किताब में शामिल नहीं है।`
+- **mr** मराठी: `हे पान तुमच्या पुस्तकातील कवितांवरून आपोआप भरते. अजून सूचीत टाकण्यासाठी एकही कविता नाही, म्हणून सध्या ते पुस्तकात येत नाही.`
+- **ja** 日本語: `このページは、本の中の詩から自動的に作られます。まだ載せる詩がないため、今のところ本には含まれません。`
+- **zh-Hans** 简体中文: `此页会根据书中的诗自动生成。目前还没有可列出的诗，因此暂不收入书中。`
+
+### `poem.share`
+
+- **en** (source): Share poem
+- **es** Español: `Compartir el poema`
+- **fr** Français: `Partager le poème`
+- **de** Deutsch: `Gedicht teilen`
+- **it** Italiano: `Condividi la poesia`
+- **pt** Português: `Partilhar o poema`
+- **nl** Nederlands: `Gedicht delen`
+- **pl** Polski: `Udostępnij wiersz`
+- **ru** Русский: `Поделиться стихотворением`
+- **tr** Türkçe: `Şiiri paylaş`
+- **ar** العربية: `مشاركة القصيدة`
+- **hi** हिन्दी: `कविता साझा करें`
+- **mr** मराठी: `कविता शेअर करा`
+- **ja** 日本語: `詩を共有`
+- **zh-Hans** 简体中文: `分享这首诗`
+
+### `poem.shareTitle`
+
+- **en** (source): Share this poem
+- **es** Español: `Compartir este poema`
+- **fr** Français: `Partager ce poème`
+- **de** Deutsch: `Dieses Gedicht teilen`
+- **it** Italiano: `Condividi questa poesia`
+- **pt** Português: `Partilhar este poema`
+- **nl** Nederlands: `Dit gedicht delen`
+- **pl** Polski: `Udostępnij ten wiersz`
+- **ru** Русский: `Поделиться этим стихотворением`
+- **tr** Türkçe: `Bu şiiri paylaş`
+- **ar** العربية: `شارك هذه القصيدة`
+- **hi** हिन्दी: `यह कविता साझा करें`
+- **mr** मराठी: `ही कविता शेअर करा`
+- **ja** 日本語: `この詩を共有`
+- **zh-Hans** 简体中文: `分享这首诗`
+
+### `poem.cardH`
+
+- **en** (source): As a picture
+- **es** Español: `Como imagen`
+- **fr** Français: `En image`
+- **de** Deutsch: `Als Bild`
+- **it** Italiano: `Come immagine`
+- **pt** Português: `Como imagem`
+- **nl** Nederlands: `Als afbeelding`
+- **pl** Polski: `Jako obraz`
+- **ru** Русский: `Картинкой`
+- **tr** Türkçe: `Resim olarak`
+- **ar** العربية: `كصورة`
+- **hi** हिन्दी: `चित्र के रूप में`
+- **mr** मराठी: `चित्र म्हणून`
+- **ja** 日本語: `画像として`
+- **zh-Hans** 简体中文: `作为图片`
+
+### `poem.cardSub`
+
+- **en** (source): The whole poem on one card, a PNG 1080 pixels wide, in your book’s typefaces and on the poem’s paper. It is drawn on this device and sent nowhere.
+- **es** Español: `El poema entero en una tarjeta, un PNG de 1080 píxeles de ancho, con las tipografías de tu libro y sobre el papel del poema. Se dibuja en este dispositivo y no se envía a ningún sitio.`
+- **fr** Français: `Le poème entier sur une carte, un PNG de 1080 pixels de large, dans les polices de votre livre et sur le papier du poème. Elle est dessinée sur cet appareil et n’est envoyée nulle part.`
+- **de** Deutsch: `Das ganze Gedicht auf einer Karte, ein PNG mit 1080 Pixeln Breite, in den Schriften deines Buchs und auf dem Papier des Gedichts. Sie wird auf diesem Gerät gezeichnet und nirgendwohin gesendet.`
+- **it** Italiano: `L’intera poesia su una scheda, un PNG largo 1080 pixel, con i caratteri del tuo libro e sulla carta della poesia. Viene disegnata su questo dispositivo e non viene inviata da nessuna parte.`
+- **pt** Português: `O poema inteiro num cartão, um PNG com 1080 píxeis de largura, nos tipos de letra do seu livro e no papel do poema. É desenhado neste dispositivo e não é enviado para lado nenhum.`
+- **nl** Nederlands: `Het hele gedicht op één kaart, een PNG van 1080 pixels breed, in de lettertypen van je boek en op het papier van het gedicht. De kaart wordt op dit apparaat getekend en nergens heen gestuurd.`
+- **pl** Polski: `Cały wiersz na jednej karcie: PNG o szerokości 1080 pikseli, w krojach pisma twojej książki i na papierze wiersza. Karta powstaje na tym urządzeniu i nigdzie nie jest wysyłana.`
+- **ru** Русский: `Всё стихотворение на одной карточке: PNG шириной 1080 пикселей, шрифтами вашей книги и на бумаге стихотворения. Она рисуется на этом устройстве и никуда не отправляется.`
+- **tr** Türkçe: `Şiirin tamamı tek kartta: 1080 piksel genişliğinde bir PNG, kitabınızın yazı tipleriyle ve şiirin kâğıdı üzerinde. Bu cihazda çizilir ve hiçbir yere gönderilmez.`
+- **ar** العربية: `القصيدة كاملة على بطاقة واحدة، صورة PNG بعرض 1080 بكسل، بخطوط كتابك وعلى ورق القصيدة. تُرسم على هذا الجهاز ولا تُرسل إلى أي مكان.`
+- **hi** हिन्दी: `पूरी कविता एक कार्ड पर: 1080 पिक्सेल चौड़ा PNG, आपकी किताब के टाइपफ़ेस में और कविता के काग़ज़ पर। यह इसी डिवाइस पर बनता है और कहीं नहीं भेजा जाता।`
+- **mr** मराठी: `संपूर्ण कविता एका कार्डवर: 1080 पिक्सेल रुंद PNG, तुमच्या पुस्तकाच्या टाइपफेसमध्ये आणि कवितेच्या कागदावर. ते याच डिव्हाइसवर तयार होते आणि कुठेही पाठवले जात नाही.`
+- **ja** 日本語: `詩の全体を1枚のカードにします。幅1080ピクセルのPNGで、本の書体と詩の用紙を使います。この端末で描かれ、どこにも送信されません。`
+- **zh-Hans** 简体中文: `整首诗放在一张卡片上：宽 1080 像素的 PNG，使用本书的字体和这首诗的纸张。卡片在本设备上绘制，不会发送到任何地方。`
+
+### `poem.cardAlt`
+
+- **en** (source): {title}, as a picture
+- **es** Español: `{title}, como imagen`
+- **fr** Français: `{title}, en image`
+- **de** Deutsch: `{title}, als Bild`
+- **it** Italiano: `{title}, come immagine`
+- **pt** Português: `{title}, como imagem`
+- **nl** Nederlands: `{title}, als afbeelding`
+- **pl** Polski: `{title}, jako obraz`
+- **ru** Русский: `{title}, картинкой`
+- **tr** Türkçe: `{title}, resim olarak`
+- **ar** العربية: `{title}، كصورة`
+- **hi** हिन्दी: `{title}, चित्र के रूप में`
+- **mr** मराठी: `{title}, चित्र म्हणून`
+- **ja** 日本語: `{title}（画像）`
+- **zh-Hans** 简体中文: `{title}（图片）`
+
+### `poem.cardDrawing`
+
+- **en** (source): Drawing the card…
+- **es** Español: `Dibujando la tarjeta…`
+- **fr** Français: `Dessin de la carte…`
+- **de** Deutsch: `Die Karte wird gezeichnet …`
+- **it** Italiano: `Disegno della scheda…`
+- **pt** Português: `A desenhar o cartão…`
+- **nl** Nederlands: `De kaart wordt getekend…`
+- **pl** Polski: `Rysowanie karty…`
+- **ru** Русский: `Карточка рисуется…`
+- **tr** Türkçe: `Kart çiziliyor…`
+- **ar** العربية: `جارٍ رسم البطاقة…`
+- **hi** हिन्दी: `कार्ड बनाया जा रहा है…`
+- **mr** मराठी: `कार्ड तयार होत आहे…`
+- **ja** 日本語: `カードを描いています…`
+- **zh-Hans** 简体中文: `正在绘制卡片…`
+
+### `poem.cardDownload`
+
+- **en** (source): Download PNG
+- **es** Español: `Descargar PNG`
+- **fr** Français: `Télécharger le PNG`
+- **de** Deutsch: `PNG herunterladen`
+- **it** Italiano: `Scarica PNG`
+- **pt** Português: `Transferir PNG`
+- **nl** Nederlands: `PNG downloaden`
+- **pl** Polski: `Pobierz PNG`
+- **ru** Русский: `Скачать PNG`
+- **tr** Türkçe: `PNG indir`
+- **ar** العربية: `تنزيل PNG`
+- **hi** हिन्दी: `PNG डाउनलोड करें`
+- **mr** मराठी: `PNG डाउनलोड करा`
+- **ja** 日本語: `PNGをダウンロード`
+- **zh-Hans** 简体中文: `下载 PNG`
+
+### `poem.cardLeft`
+
+- **en** (source): The card carries the poem’s lines. A picture, note, letter or table in this chapter is not on it.
+- **es** Español: `La tarjeta lleva los versos del poema. Las imágenes, notas, cartas o tablas de este capítulo no aparecen en ella.`
+- **fr** Français: `La carte porte les vers du poème. Une image, une note, une lettre ou un tableau de ce chapitre n’y figure pas.`
+- **de** Deutsch: `Die Karte trägt die Verse des Gedichts. Ein Bild, eine Anmerkung, ein Brief oder eine Tabelle aus diesem Kapitel steht nicht darauf.`
+- **it** Italiano: `La scheda porta i versi della poesia. Un’immagine, una nota, una lettera o una tabella di questo capitolo non vi compare.`
+- **pt** Português: `O cartão leva os versos do poema. Uma imagem, nota, carta ou tabela deste capítulo não aparece nele.`
+- **nl** Nederlands: `De kaart bevat de regels van het gedicht. Een afbeelding, noot, brief of tabel in dit hoofdstuk staat er niet op.`
+- **pl** Polski: `Karta zawiera wersy wiersza. Obraz, przypis, list lub tabela z tego rozdziału się na niej nie znajdzie.`
+- **ru** Русский: `На карточке стоят строки стихотворения. Картинки, примечания, письма или таблицы из этой главы на неё не попадают.`
+- **tr** Türkçe: `Kartta şiirin dizeleri yer alır. Bu bölümdeki resim, not, mektup ya da tablo kartta bulunmaz.`
+- **ar** العربية: `تحمل البطاقة أبيات القصيدة. أما الصورة أو الحاشية أو الرسالة أو الجدول في هذا الفصل فلا تظهر عليها.`
+- **hi** हिन्दी: `कार्ड पर कविता की पंक्तियाँ होती हैं। इस अध्याय का चित्र, टिप्पणी, पत्र या तालिका उस पर नहीं होती।`
+- **mr** मराठी: `कार्डवर कवितेच्या ओळी असतात. या प्रकरणातील चित्र, टीप, पत्र किंवा तक्ता त्यावर नसतो.`
+- **ja** 日本語: `カードに載るのは詩の行です。この章の絵、注、手紙、表は載りません。`
+- **zh-Hans** 简体中文: `卡片上只有诗行。本章中的图片、注释、信件或表格不会出现在卡片上。`
+
+### `poem.cardLong`
+
+- **en** (source): This poem is too long for one picture. A reading link carries all of it.
+- **es** Español: `Este poema es demasiado largo para una sola imagen. Un enlace de lectura lo lleva entero.`
+- **fr** Français: `Ce poème est trop long pour une seule image. Un lien de lecture le donne en entier.`
+- **de** Deutsch: `Dieses Gedicht ist zu lang für ein Bild. Ein Leselink enthält es ganz.`
+- **it** Italiano: `Questa poesia è troppo lunga per una sola immagine. Un link di lettura la contiene tutta.`
+- **pt** Português: `Este poema é demasiado longo para uma só imagem. Uma ligação de leitura leva-o inteiro.`
+- **nl** Nederlands: `Dit gedicht is te lang voor één afbeelding. Een leeslink bevat het helemaal.`
+- **pl** Polski: `Ten wiersz jest za długi na jeden obraz. Link do czytania zawiera go w całości.`
+- **ru** Русский: `Это стихотворение слишком длинное для одной картинки. По ссылке для чтения оно открывается целиком.`
+- **tr** Türkçe: `Bu şiir tek bir resim için fazla uzun. Okuma bağlantısı tamamını içerir.`
+- **ar** العربية: `هذه القصيدة أطول من أن تتسع لها صورة واحدة. رابط القراءة يحملها كاملة.`
+- **hi** हिन्दी: `यह कविता एक चित्र के लिए बहुत लंबी है। पढ़ने की लिंक में पूरी कविता होती है।`
+- **mr** मराठी: `ही कविता एका चित्रासाठी खूप मोठी आहे. वाचनाच्या लिंकमध्ये ती पूर्ण असते.`
+- **ja** 日本語: `この詩は1枚の画像には長すぎます。閲覧リンクなら全文を載せられます。`
+- **zh-Hans** 简体中文: `这首诗太长，一张图片放不下。阅读链接可以包含全文。`
+
+### `poem.cardFailed`
+
+- **en** (source): The card could not be drawn in this browser.
+- **es** Español: `No se pudo dibujar la tarjeta en este navegador.`
+- **fr** Français: `La carte n’a pas pu être dessinée dans ce navigateur.`
+- **de** Deutsch: `Die Karte konnte in diesem Browser nicht gezeichnet werden.`
+- **it** Italiano: `Non è stato possibile disegnare la scheda in questo browser.`
+- **pt** Português: `Não foi possível desenhar o cartão neste navegador.`
+- **nl** Nederlands: `De kaart kon in deze browser niet worden getekend.`
+- **pl** Polski: `Nie udało się narysować karty w tej przeglądarce.`
+- **ru** Русский: `Не удалось нарисовать карточку в этом браузере.`
+- **tr** Türkçe: `Kart bu tarayıcıda çizilemedi.`
+- **ar** العربية: `تعذّر رسم البطاقة في هذا المتصفح.`
+- **hi** हिन्दी: `इस ब्राउज़र में कार्ड नहीं बन सका।`
+- **mr** मराठी: `या ब्राउझरमध्ये कार्ड तयार करता आले नाही.`
+- **ja** 日本語: `このブラウザではカードを描けませんでした。`
+- **zh-Hans** 简体中文: `无法在此浏览器中绘制卡片。`
+
+### `poem.shareEmpty`
+
+- **en** (source): There is no line to share yet. Write one, then come back.
+- **es** Español: `Todavía no hay ningún verso que compartir. Escribe uno y vuelve.`
+- **fr** Français: `Il n’y a encore aucun vers à partager. Écrivez-en un, puis revenez.`
+- **de** Deutsch: `Es gibt noch keine Zeile zum Teilen. Schreib eine und komm wieder.`
+- **it** Italiano: `Non c’è ancora nessun verso da condividere. Scrivine uno, poi torna qui.`
+- **pt** Português: `Ainda não há nenhum verso para partilhar. Escreva um e volte.`
+- **nl** Nederlands: `Er is nog geen regel om te delen. Schrijf er een en kom terug.`
+- **pl** Polski: `Nie ma jeszcze wersu do udostępnienia. Napisz go i wróć.`
+- **ru** Русский: `Пока нет ни одной строки. Напишите её и возвращайтесь.`
+- **tr** Türkçe: `Henüz paylaşılacak bir dize yok. Bir tane yazıp geri dönün.`
+- **ar** العربية: `لا يوجد سطر لمشاركته بعد. اكتب واحدًا ثم عُد.`
+- **hi** हिन्दी: `अभी साझा करने के लिए कोई पंक्ति नहीं है। एक लिखें, फिर लौटें।`
+- **mr** मराठी: `अजून शेअर करण्यासाठी एकही ओळ नाही. एक लिहा आणि परत या.`
+- **ja** 日本語: `まだ共有できる行がありません。1行書いてから戻ってきてください。`
+- **zh-Hans** 简体中文: `还没有可分享的诗行。写一行再回来吧。`
+
+### `poem.linkH`
+
+- **en** (source): As a reading link
+- **es** Español: `Como enlace de lectura`
+- **fr** Français: `En lien de lecture`
+- **de** Deutsch: `Als Leselink`
+- **it** Italiano: `Come link di lettura`
+- **pt** Português: `Como ligação de leitura`
+- **nl** Nederlands: `Als leeslink`
+- **pl** Polski: `Jako link do czytania`
+- **ru** Русский: `Ссылкой для чтения`
+- **tr** Türkçe: `Okuma bağlantısı olarak`
+- **ar** العربية: `كرابط قراءة`
+- **hi** हिन्दी: `पढ़ने की लिंक के रूप में`
+- **mr** मराठी: `वाचनाची लिंक म्हणून`
+- **ja** 日本語: `閲覧リンクとして`
+- **zh-Hans** 简体中文: `作为阅读链接`
+
+### `poem.linkSub`
+
+- **en** (source): A read-only page with this poem on it and no other page of the book. It names the book and its author. The poem is copied as it is now; later changes show only when you republish.
+- **es** Español: `Una página de solo lectura con este poema y ninguna otra página del libro. Nombra el libro y a su autor. El poema se copia tal como está ahora; los cambios posteriores solo se ven cuando vuelves a publicar.`
+- **fr** Français: `Une page en lecture seule avec ce poème et aucune autre page du livre. Elle nomme le livre et son auteur. Le poème est copié tel qu’il est maintenant ; les changements ultérieurs n’apparaissent que si vous republiez.`
+- **de** Deutsch: `Eine schreibgeschützte Seite mit diesem Gedicht und keiner anderen Seite des Buchs. Sie nennt Buch und Autor. Das Gedicht wird so kopiert, wie es jetzt ist; spätere Änderungen erscheinen erst, wenn du neu veröffentlichst.`
+- **it** Italiano: `Una pagina di sola lettura con questa poesia e nessun’altra pagina del libro. Riporta il libro e l’autore. La poesia viene copiata com’è adesso; le modifiche successive si vedono solo quando ripubblichi.`
+- **pt** Português: `Uma página só de leitura com este poema e nenhuma outra página do livro. Indica o livro e o autor. O poema é copiado como está agora; as alterações posteriores só aparecem quando voltar a publicar.`
+- **nl** Nederlands: `Een alleen-lezenpagina met dit gedicht en geen andere pagina van het boek. Het boek en de auteur worden genoemd. Het gedicht wordt gekopieerd zoals het nu is; latere wijzigingen verschijnen pas als je opnieuw publiceert.`
+- **pl** Polski: `Strona tylko do odczytu z tym wierszem i żadną inną stroną książki. Podaje tytuł książki i autora. Wiersz jest kopiowany w obecnej postaci; późniejsze zmiany widać dopiero po ponownej publikacji.`
+- **ru** Русский: `Страница только для чтения с этим стихотворением и ни с одной другой страницей книги. На ней указаны книга и автор. Стихотворение копируется таким, какое оно сейчас; поздние правки видны только после повторной публикации.`
+- **tr** Türkçe: `Yalnızca bu şiirin bulunduğu, kitabın başka hiçbir sayfasını içermeyen salt okunur bir sayfa. Kitabın ve yazarın adını gösterir. Şiir şimdiki hâliyle kopyalanır; sonraki değişiklikler ancak yeniden yayımladığınızda görünür.`
+- **ar** العربية: `صفحة للقراءة فقط فيها هذه القصيدة ولا شيء من صفحات الكتاب الأخرى. تذكر الكتاب ومؤلفه. تُنسخ القصيدة كما هي الآن، ولا تظهر التغييرات اللاحقة إلا عند إعادة النشر.`
+- **hi** हिन्दी: `सिर्फ़ पढ़ने का पन्ना, जिस पर यह कविता है और किताब का कोई दूसरा पन्ना नहीं। इस पर किताब और लेखक का नाम होता है। कविता अभी जैसी है वैसी ही कॉपी होती है; बाद के बदलाव दोबारा प्रकाशित करने पर ही दिखते हैं।`
+- **mr** मराठी: `फक्त वाचनाचे पान, ज्यावर ही कविता आहे आणि पुस्तकाचे दुसरे कोणतेही पान नाही. त्यावर पुस्तकाचे आणि लेखकाचे नाव असते. कविता आत्ता आहे तशी कॉपी होते; नंतरचे बदल पुन्हा प्रकाशित केल्यावरच दिसतात.`
+- **ja** 日本語: `この詩だけを載せ、本のほかのページは含まない閲覧専用ページです。本と著者の名前が表示されます。詩は今の状態で写され、後の変更は再公開したときだけ反映されます。`
+- **zh-Hans** 简体中文: `只读页面，只有这首诗，没有书中其他页面。页面会注明书名和作者。诗按现在的样子复制；之后的修改只有在重新发布后才会显示。`
+
+### `poem.linkWhere`
+
+- **en** (source): Your links are listed in Export, under “{where}”. Republish or revoke this one there.
+- **es** Español: `Tus enlaces aparecen en Exportar, en «{where}». Vuelve a publicar o revoca este allí.`
+- **fr** Français: `Vos liens figurent dans l’export, sous « {where} ». Republiez ou révoquez celui-ci à cet endroit.`
+- **de** Deutsch: `Deine Links stehen im Export unter „{where}“. Dort kannst du diesen neu veröffentlichen oder widerrufen.`
+- **it** Italiano: `I tuoi link sono elencati in Esporta, sotto “{where}”. Da lì puoi ripubblicare o revocare questo.`
+- **pt** Português: `As suas ligações estão em Exportar, em “{where}”. Volte a publicar ou revogue esta aí.`
+- **nl** Nederlands: `Je links staan in Exporteren, onder ‘{where}’. Publiceer deze daar opnieuw of trek hem in.`
+- **pl** Polski: `Twoje linki są w eksporcie, w sekcji „{where}”. Tam opublikujesz ten link ponownie albo go unieważnisz.`
+- **ru** Русский: `Ваши ссылки перечислены в экспорте, в разделе «{where}». Там эту ссылку можно опубликовать заново или отозвать.`
+- **tr** Türkçe: `Bağlantılarınız Dışa Aktar’da, “{where}” altında listelenir. Bunu orada yeniden yayımlayın ya da iptal edin.`
+- **ar** العربية: `روابطك مدرجة في التصدير تحت «{where}». أعد نشر هذا الرابط أو ألغِه من هناك.`
+- **hi** हिन्दी: `आपकी लिंक निर्यात में “{where}” के नीचे होती हैं। इसे वहीं दोबारा प्रकाशित करें या रद्द करें।`
+- **mr** मराठी: `तुमच्या लिंक निर्यातमध्ये “{where}” खाली असतात. ही लिंक तिथेच पुन्हा प्रकाशित करा किंवा रद्द करा.`
+- **ja** 日本語: `リンクは書き出し画面の「{where}」に一覧表示されます。このリンクの再公開や取り消しもそこで行えます。`
+- **zh-Hans** 简体中文: `你的链接列在导出中的“{where}”下。可在那里重新发布或撤销此链接。`
+
+### `poem.linkLeftOut`
+
+- **en** (source): This poem is left out of the book, so it cannot have a reading link. Its picture can still be made.
+- **es** Español: `Este poema está fuera del libro, así que no puede tener un enlace de lectura. Su imagen sí se puede hacer.`
+- **fr** Français: `Ce poème est exclu du livre, il ne peut donc pas avoir de lien de lecture. Son image reste possible.`
+- **de** Deutsch: `Dieses Gedicht ist aus dem Buch ausgeschlossen und kann deshalb keinen Leselink haben. Sein Bild lässt sich trotzdem machen.`
+- **it** Italiano: `Questa poesia è esclusa dal libro, quindi non può avere un link di lettura. La sua immagine si può fare comunque.`
+- **pt** Português: `Este poema está fora do livro, por isso não pode ter uma ligação de leitura. A imagem pode ser feita na mesma.`
+- **nl** Nederlands: `Dit gedicht is uit het boek weggelaten en kan dus geen leeslink krijgen. De afbeelding kan wel worden gemaakt.`
+- **pl** Polski: `Ten wiersz jest pominięty w książce, więc nie może mieć linku do czytania. Obraz nadal można zrobić.`
+- **ru** Русский: `Это стихотворение исключено из книги, поэтому ссылки для чтения у него быть не может. Картинку сделать можно.`
+- **tr** Türkçe: `Bu şiir kitabın dışında bırakılmış, bu yüzden okuma bağlantısı olamaz. Resmi yine de yapılabilir.`
+- **ar** العربية: `هذه القصيدة مستبعدة من الكتاب، لذا لا يمكن أن يكون لها رابط قراءة. ما زال بالإمكان صنع صورتها.`
+- **hi** हिन्दी: `यह कविता किताब से बाहर रखी गई है, इसलिए इसकी पढ़ने की लिंक नहीं बन सकती। इसका चित्र फिर भी बन सकता है।`
+- **mr** मराठी: `ही कविता पुस्तकातून वगळली आहे, त्यामुळे तिची वाचनाची लिंक बनू शकत नाही. तिचे चित्र मात्र बनवता येते.`
+- **ja** 日本語: `この詩は本から外されているため、閲覧リンクは作れません。画像は作れます。`
+- **zh-Hans** 简体中文: `这首诗已从书中排除，因此不能有阅读链接。仍可生成图片。`
+
+### `poem.linkNoServer`
+
+- **en** (source): the server could not be reached
+- **es** Español: `no se pudo contactar con el servidor`
+- **fr** Français: `le serveur est injoignable`
+- **de** Deutsch: `der Server war nicht erreichbar`
+- **it** Italiano: `il server non è raggiungibile`
+- **pt** Português: `não foi possível contactar o servidor`
+- **nl** Nederlands: `de server was niet bereikbaar`
+- **pl** Polski: `nie udało się połączyć z serwerem`
+- **ru** Русский: `сервер недоступен`
+- **tr** Türkçe: `sunucuya ulaşılamadı`
+- **ar** العربية: `تعذّر الوصول إلى الخادم`
+- **hi** हिन्दी: `सर्वर तक पहुँच नहीं हो सकी`
+- **mr** मराठी: `सर्व्हरशी संपर्क होऊ शकला नाही`
+- **ja** 日本語: `サーバーに接続できませんでした`
+- **zh-Hans** 简体中文: `无法连接服务器`
+
+### `print.poemStart`
+
+- **en** (source): Poems start
+- **es** Español: `Los poemas empiezan`
+- **fr** Français: `Début des poèmes`
+- **de** Deutsch: `Gedichte beginnen`
+- **it** Italiano: `Inizio delle poesie`
+- **pt** Português: `Os poemas começam`
+- **nl** Nederlands: `Gedichten beginnen`
+- **pl** Polski: `Wiersze zaczynają się`
+- **ru** Русский: `Стихотворения начинаются`
+- **tr** Türkçe: `Şiirlerin başlangıcı`
+- **ar** العربية: `بداية القصائد`
+- **hi** हिन्दी: `कविताएँ शुरू हों`
+- **mr** मराठी: `कविता सुरू होतात`
+- **ja** 日本語: `詩の始まり`
+- **zh-Hans** 简体中文: `诗歌起始位置`
+
+### `print.poemStartChapter`
+
+- **en** (source): As chapters do
+- **es** Español: `Como los capítulos`
+- **fr** Français: `Comme les chapitres`
+- **de** Deutsch: `Wie Kapitel`
+- **it** Italiano: `Come i capitoli`
+- **pt** Português: `Como os capítulos`
+- **nl** Nederlands: `Zoals hoofdstukken`
+- **pl** Polski: `Tak jak rozdziały`
+- **ru** Русский: `Как главы`
+- **tr** Türkçe: `Bölümler gibi`
+- **ar** العربية: `مثل الفصول`
+- **hi** हिन्दी: `अध्यायों की तरह`
+- **mr** मराठी: `प्रकरणांप्रमाणे`
+- **ja** 日本語: `章と同じ`
+- **zh-Hans** 简体中文: `与章节相同`
+
+### `print.poemStartPage`
+
+- **en** (source): Each on a new page
+- **es** Español: `Cada uno en una página nueva`
+- **fr** Français: `Chacun sur une nouvelle page`
+- **de** Deutsch: `Jedes auf einer neuen Seite`
+- **it** Italiano: `Ognuna su una nuova pagina`
+- **pt** Português: `Cada um numa página nova`
+- **nl** Nederlands: `Elk op een nieuwe pagina`
+- **pl** Polski: `Każdy na nowej stronie`
+- **ru** Русский: `Каждое с новой страницы`
+- **tr** Türkçe: `Her biri yeni sayfada`
+- **ar** العربية: `كل قصيدة في صفحة جديدة`
+- **hi** हिन्दी: `हर कविता नए पन्ने पर`
+- **mr** मराठी: `प्रत्येक नवीन पानावर`
+- **ja** 日本語: `それぞれ新しいページから`
+- **zh-Hans** 简体中文: `每首另起一页`
+
+### `print.poemStartFollow`
+
+- **en** (source): One after another
+- **es** Español: `Uno tras otro`
+- **fr** Français: `Les uns à la suite des autres`
+- **de** Deutsch: `Fortlaufend hintereinander`
+- **it** Italiano: `Una dopo l’altra`
+- **pt** Português: `Um a seguir ao outro`
+- **nl** Nederlands: `Achter elkaar door`
+- **pl** Polski: `Jeden po drugim`
+- **ru** Русский: `Подряд, одно за другим`
+- **tr** Türkçe: `Art arda`
+- **ar** العربية: `واحدة تلو الأخرى`
+- **hi** हिन्दी: `एक के बाद एक`
+- **mr** मराठी: `एकामागून एक`
+- **ja** 日本語: `続けて並べる`
+- **zh-Hans** 简体中文: `依次接排`
+
+### `print.poemHint`
+
+- **en** (source): “Each on a new page” starts every poem on the next page, left or right. “One after another” sets a poem straight below the poem before it; one with its own paper, picture or notes still starts a new page. When the running head is on, a poem that fills only one page of its own prints without it, and a longer poem’s later pages carry its title and “(continued)”.
+- **es** Español: `«Cada uno en una página nueva» empieza cada poema en la página siguiente, izquierda o derecha. «Uno tras otro» coloca un poema justo debajo del anterior; si tiene papel, imagen o notas propias, empieza igualmente en una página nueva. Con la cabecera activada, un poema que ocupa una sola página propia se imprime sin ella, y las páginas siguientes de un poema más largo llevan su título y «(continuación)».`
+- **fr** Français: `« Chacun sur une nouvelle page » commence chaque poème à la page suivante, à gauche ou à droite. « Les uns à la suite des autres » place un poème juste sous le précédent ; s’il a son propre papier, une image ou des notes, il commence quand même sur une nouvelle page. Quand l’en-tête courant est activé, un poème qui n’occupe qu’une page à lui s’imprime sans en-tête, et les pages suivantes d’un poème plus long portent son titre et « (suite) ».`
+- **de** Deutsch: `„Jedes auf einer neuen Seite“ beginnt jedes Gedicht auf der nächsten Seite, links oder rechts. „Fortlaufend hintereinander“ setzt ein Gedicht direkt unter das vorige; eines mit eigenem Papier, Bild oder Anmerkungen beginnt trotzdem auf einer neuen Seite. Ist die Kopfzeile eingeschaltet, wird ein Gedicht, das nur eine eigene Seite füllt, ohne sie gedruckt, und die weiteren Seiten eines längeren Gedichts tragen seinen Titel und „(Fortsetzung)“.`
+- **it** Italiano: `“Ognuna su una nuova pagina” fa iniziare ogni poesia alla pagina successiva, sinistra o destra. “Una dopo l’altra” mette una poesia subito sotto la precedente; se ha una carta, un’immagine o delle note proprie, inizia comunque su una nuova pagina. Con la testatina attiva, una poesia che occupa una sola pagina propria viene stampata senza, e le pagine successive di una poesia più lunga portano il titolo e “(continua)”.`
+- **pt** Português: `“Cada um numa página nova” começa cada poema na página seguinte, à esquerda ou à direita. “Um a seguir ao outro” coloca um poema logo abaixo do anterior; se tiver papel, imagem ou notas próprias, começa mesmo assim numa página nova. Com o cabeçalho ligado, um poema que ocupa só uma página sua é impresso sem ele, e as páginas seguintes de um poema mais longo levam o título e “(continuação)”.`
+- **nl** Nederlands: `‘Elk op een nieuwe pagina’ begint elk gedicht op de volgende pagina, links of rechts. ‘Achter elkaar door’ zet een gedicht direct onder het vorige; een gedicht met eigen papier, afbeelding of noten begint toch op een nieuwe pagina. Staat de kopregel aan, dan wordt een gedicht dat maar één eigen pagina vult zonder kopregel gedrukt, en de latere pagina’s van een langer gedicht dragen de titel en ‘(vervolg)’.`
+- **pl** Polski: `„Każdy na nowej stronie” zaczyna każdy wiersz na następnej stronie, lewej lub prawej. „Jeden po drugim” umieszcza wiersz tuż pod poprzednim; wiersz z własnym papierem, obrazem lub przypisami i tak zaczyna się na nowej stronie. Gdy żywa pagina jest włączona, wiersz zajmujący tylko jedną własną stronę drukuje się bez niej, a dalsze strony dłuższego wiersza mają jego tytuł i „(ciąg dalszy)”.`
+- **ru** Русский: `«Каждое с новой страницы» начинает каждое стихотворение на следующей странице, левой или правой. «Подряд, одно за другим» ставит стихотворение сразу под предыдущим; если у него своя бумага, картинка или примечания, оно всё равно начинается с новой страницы. Когда колонтитул включён, стихотворение, занимающее только одну свою страницу, печатается без него, а на следующих страницах длинного стихотворения стоят его название и «(продолжение)».`
+- **tr** Türkçe: `“Her biri yeni sayfada” her şiiri sonraki sayfada, solda ya da sağda başlatır. “Art arda” bir şiiri öncekinin hemen altına yerleştirir; kendi kâğıdı, resmi ya da notları olan şiir yine yeni sayfada başlar. Üst bilgi açıkken yalnızca kendine ait tek sayfayı dolduran şiir üst bilgisiz basılır, daha uzun bir şiirin sonraki sayfaları ise başlığını ve “(devamı)” ibaresini taşır.`
+- **ar** العربية: `«كل قصيدة في صفحة جديدة» يبدأ كل قصيدة في الصفحة التالية، يمينًا أو يسارًا. «واحدة تلو الأخرى» يضع القصيدة أسفل سابقتها مباشرة، أما القصيدة التي لها ورق أو صورة أو حواشٍ خاصة بها فتبدأ في صفحة جديدة. عند تفعيل الترويسة، تُطبع القصيدة التي تشغل صفحة واحدة خاصة بها من دونها، وتحمل الصفحات التالية من القصيدة الأطول عنوانها وكلمة «(تابع)».`
+- **hi** हिन्दी: `“हर कविता नए पन्ने पर” हर कविता को अगले पन्ने पर शुरू करता है, बायाँ हो या दायाँ। “एक के बाद एक” कविता को पिछली कविता के ठीक नीचे रखता है; जिसका अपना काग़ज़, चित्र या टिप्पणियाँ हों, वह फिर भी नए पन्ने पर शुरू होती है। पेज के ऊपर की शीर्ष-पंक्ति चालू हो तो सिर्फ़ अपने एक पन्ने में समाने वाली कविता उसके बिना छपती है, और लंबी कविता के अगले पन्नों पर उसका शीर्षक और “(जारी)” आता है।`
+- **mr** मराठी: `“प्रत्येक नवीन पानावर” प्रत्येक कविता पुढच्या पानावर सुरू करते, डावे असो वा उजवे. “एकामागून एक” कविता आधीच्या कवितेच्या लगेच खाली ठेवते; स्वतःचा कागद, चित्र किंवा टिपा असलेली कविता तरीही नवीन पानावर सुरू होते. पानावरची शीर्षओळ चालू असताना, स्वतःच्या एकाच पानावर मावणारी कविता तिच्याशिवाय छापली जाते, आणि मोठ्या कवितेच्या पुढच्या पानांवर तिचे शीर्षक आणि “(पुढे चालू)” येते.`
+- **ja** 日本語: `「それぞれ新しいページから」は、どの詩も左右を問わず次のページから始めます。「続けて並べる」は、詩を前の詩のすぐ下に置きます。専用の用紙、絵、注がある詩は、この場合も新しいページから始まります。柱がオンのとき、1ページだけに収まる詩には柱を印刷せず、長い詩の2ページ目以降には題名と「（続き）」を入れます。`
+- **zh-Hans** 简体中文: `“每首另起一页”让每首诗从下一页开始，左右页均可。“依次接排”把一首诗直接排在前一首下面；有自己的纸张、图片或注释的诗仍另起一页。开启书眉时，只占自己一页的诗不印书眉，较长的诗从第二页起印上诗题和“（续）”。`
+
+### `insights.poemsH`
+
+- **en** (source): Your poems
+- **es** Español: `Tus poemas`
+- **fr** Français: `Vos poèmes`
+- **de** Deutsch: `Ihre Gedichte`
+- **it** Italiano: `Le tue poesie`
+- **pt** Português: `Os seus poemas`
+- **nl** Nederlands: `Uw gedichten`
+- **pl** Polski: `Twoje wiersze`
+- **ru** Русский: `Ваши стихотворения`
+- **tr** Türkçe: `Şiirleriniz`
+- **ar** العربية: `قصائدك`
+- **hi** हिन्दी: `आपकी कविताएँ`
+- **mr** मराठी: `तुमच्या कविता`
+- **ja** 日本語: `あなたの詩`
+- **zh-Hans** 简体中文: `你的诗`
+
+### `insights.poemsSub`
+
+- **en** (source): A poem is counted in lines and stanzas, not sentences, so the average sentence, reading ease and sentence variety leave poems out.
+- **es** Español: `Un poema se cuenta en versos y estrofas, no en frases; por eso la frase media, la facilidad de lectura y la variedad de frases dejan fuera los poemas.`
+- **fr** Français: `Un poème se compte en vers et en strophes, pas en phrases : la phrase moyenne, la facilité de lecture et la variété des phrases laissent donc les poèmes de côté.`
+- **de** Deutsch: `Ein Gedicht wird in Zeilen und Strophen gezählt, nicht in Sätzen. Durchschnittssatz, Lesbarkeit und Satzvielfalt lassen Gedichte daher aus.`
+- **it** Italiano: `Una poesia si conta in versi e strofe, non in frasi: per questo la frase media, la facilità di lettura e la varietà delle frasi lasciano fuori le poesie.`
+- **pt** Português: `Um poema conta-se em versos e estrofes, não em frases; por isso a frase média, a facilidade de leitura e a variedade de frases deixam os poemas de fora.`
+- **nl** Nederlands: `Een gedicht wordt geteld in regels en strofen, niet in zinnen. De gemiddelde zin, het leesgemak en de zinsvariatie laten gedichten daarom buiten beschouwing.`
+- **pl** Polski: `Wiersz liczy się w wersach i strofach, a nie w zdaniach, dlatego średnie zdanie, łatwość czytania i różnorodność zdań pomijają wiersze.`
+- **ru** Русский: `Стихотворение считают строками и строфами, а не предложениями, поэтому средняя длина предложения, лёгкость чтения и разнообразие предложений его не учитывают.`
+- **tr** Türkçe: `Bir şiir cümleyle değil, dize ve kıtayla sayılır; bu yüzden ortalama cümle, okuma kolaylığı ve cümle çeşitliliği şiirleri dışarıda bırakır.`
+- **ar** العربية: `تُحسب القصيدة بالأسطر والمقاطع لا بالجمل، لذلك لا تدخل القصائد في متوسط الجملة وسهولة القراءة وتنوع الجمل.`
+- **hi** हिन्दी: `कविता वाक्यों में नहीं, पंक्तियों और छंदों में गिनी जाती है, इसलिए औसत वाक्य, पठन सरलता और वाक्य विविधता में कविताएँ शामिल नहीं हैं।`
+- **mr** मराठी: `कविता वाक्यांत नव्हे तर ओळी आणि कडव्यांत मोजली जाते, म्हणून सरासरी वाक्य, वाचनसुलभता आणि वाक्यवैविध्य यांत कविता धरलेल्या नाहीत.`
+- **ja** 日本語: `詩は文ではなく行と連で数えます。そのため、平均文長、読みやすさ、文の変化には詩を含めていません。`
+- **zh-Hans** 简体中文: `诗按行和节来计，而不是按句子，因此平均句长、易读度和句子变化都不计入诗。`
+
+### `insights.poemLongest`
+
+- **en** (source): longest line: {n} characters
+- **es** Español: `verso más largo: {n} caracteres`
+- **fr** Français: `vers le plus long : {n} caractères`
+- **de** Deutsch: `längste Zeile: {n} Zeichen`
+- **it** Italiano: `verso più lungo: {n} caratteri`
+- **pt** Português: `verso mais longo: {n} caracteres`
+- **nl** Nederlands: `langste regel: {n} tekens`
+- **pl** Polski: `najdłuższy wers, w znakach: {n}`
+- **ru** Русский: `самая длинная строка, знаков: {n}`
+- **tr** Türkçe: `en uzun dize: {n} karakter`
+- **ar** العربية: `أطول سطر، بالأحرف: {n}`
+- **hi** हिन्दी: `सबसे लंबी पंक्ति: {n} अक्षर`
+- **mr** मराठी: `सर्वात लांब ओळ: {n} अक्षरे`
+- **ja** 日本語: `最も長い行：{n}文字`
+- **zh-Hans** 简体中文: `最长的一行：{n} 个字符`
+
+### `insights.poemTurns`
+
+- **en** (source): lines likely to turn over on a phone: {n}
+- **es** Español: `versos que probablemente se partan en un teléfono: {n}`
+- **fr** Français: `vers qui passeront sans doute à la ligne sur un téléphone : {n}`
+- **de** Deutsch: `Zeilen, die auf einem Telefon wohl umbrechen: {n}`
+- **it** Italiano: `versi che probabilmente andranno a capo su un telefono: {n}`
+- **pt** Português: `versos que provavelmente quebram num telemóvel: {n}`
+- **nl** Nederlands: `regels die op een telefoon waarschijnlijk doorlopen: {n}`
+- **pl** Polski: `wersy, które na telefonie pewnie się zawiną: {n}`
+- **ru** Русский: `строк, которые на телефоне, вероятно, перенесутся: {n}`
+- **tr** Türkçe: `telefonda büyük olasılıkla alta kayacak dizeler: {n}`
+- **ar** العربية: `أسطر يُرجَّح أن تلتف على الهاتف: {n}`
+- **hi** हिन्दी: `फ़ोन पर शायद मुड़ने वाली पंक्तियाँ: {n}`
+- **mr** मराठी: `फोनवर बहुधा दुमडणाऱ्या ओळी: {n}`
+- **ja** 日本語: `スマートフォンで折り返しそうな行：{n}`
+- **zh-Hans** 简体中文: `在手机上可能折行的行数：{n}`
+
+### `insights.poemsFoot`
+
+- **en** (source): Turned-over lines are an estimate: about {n} characters fit across a 6.1-inch phone at a usual text size. Typeface and text size move that number.
+- **es** Español: `Los versos partidos son una estimación: en un teléfono de 6,1 pulgadas caben unos {n} caracteres a un tamaño de letra habitual. La tipografía y el tamaño cambian esa cifra.`
+- **fr** Français: `Les vers qui passent à la ligne sont une estimation : environ {n} caractères tiennent sur un téléphone de 6,1 pouces à une taille de texte courante. La police et la taille font varier ce nombre.`
+- **de** Deutsch: `Umbrochene Zeilen sind eine Schätzung: Auf ein 6,1-Zoll-Telefon passen bei üblicher Schriftgröße etwa {n} Zeichen. Schrift und Größe verschieben diese Zahl.`
+- **it** Italiano: `I versi che vanno a capo sono una stima: su un telefono da 6,1 pollici entrano circa {n} caratteri a una dimensione di testo comune. Carattere e dimensione cambiano quel numero.`
+- **pt** Português: `Os versos quebrados são uma estimativa: num telemóvel de 6,1 polegadas cabem cerca de {n} caracteres num tamanho de texto habitual. O tipo e o tamanho da letra alteram esse número.`
+- **nl** Nederlands: `Doorlopende regels zijn een schatting: op een telefoon van 6,1 inch passen bij een gewone tekstgrootte ongeveer {n} tekens. Lettertype en tekstgrootte verschuiven dat getal.`
+- **pl** Polski: `Zawinięte wersy to szacunek: na telefonie 6,1 cala mieści się około {n} znaków przy zwykłym rozmiarze tekstu. Krój i rozmiar pisma zmieniają tę liczbę.`
+- **ru** Русский: `Переносы строк — оценка: на экране телефона 6,1 дюйма при обычном размере текста помещается около {n} знаков. Шрифт и размер меняют это число.`
+- **tr** Türkçe: `Alta kayan dizeler bir tahmindir: 6,1 inçlik bir telefona alışılmış yazı boyutunda yaklaşık {n} karakter sığar. Yazı tipi ve boyut bu sayıyı değiştirir.`
+- **ar** العربية: `الأسطر الملتفة تقدير: يتسع هاتف بقياس 6.1 بوصة لنحو {n} حرفًا بحجم نص معتاد. يغيّر الخط وحجمه هذا الرقم.`
+- **hi** हिन्दी: `मुड़ने वाली पंक्तियाँ एक अनुमान हैं: 6.1 इंच के फ़ोन पर सामान्य अक्षर आकार में लगभग {n} अक्षर आते हैं। फ़ॉन्ट और आकार से यह संख्या बदलती है।`
+- **mr** मराठी: `दुमडणाऱ्या ओळी हा अंदाज आहे: 6.1 इंची फोनवर नेहमीच्या अक्षर आकारात सुमारे {n} अक्षरे मावतात. फॉन्ट आणि आकारामुळे ही संख्या बदलते.`
+- **ja** 日本語: `折り返しの行数は目安です。6.1インチのスマートフォンでは、普通の文字サイズで約{n}文字が入ります。書体と文字サイズで変わります。`
+- **zh-Hans** 简体中文: `折行数是估计值：6.1 英寸手机在常用字号下一行约可容纳 {n} 个字符。字体和字号会改变这个数字。`
+
+### `acx.why.index`
+
+- **en** (source): An index is for looking things up on the page, so it is left out
+- **es** Español: `Un índice sirve para buscar en la página, así que se omite`
+- **fr** Français: `Un index sert à chercher dans la page, il est donc omis`
+- **de** Deutsch: `Ein Register dient dem Nachschlagen auf der Seite und wird daher ausgelassen`
+- **it** Italiano: `Un indice serve a cercare sulla pagina, perciò viene escluso`
+- **pt** Português: `Um índice serve para consultar na página, por isso fica de fora`
+- **nl** Nederlands: `Een register is om op de pagina iets op te zoeken en wordt daarom weggelaten`
+- **pl** Polski: `Indeks służy do wyszukiwania na stronie, więc jest pomijany`
+- **ru** Русский: `Указатель нужен для поиска по странице, поэтому он пропущен`
+- **tr** Türkçe: `Dizin sayfada arama yapmak içindir, bu yüzden dışarıda bırakıldı`
+- **ar** العربية: `الفهرس مخصص للبحث في الصفحة، لذلك يُستبعد`
+- **hi** हिन्दी: `सूची पृष्ठ पर खोजने के लिए होती है, इसलिए इसे छोड़ा गया है`
+- **mr** मराठी: `सूची पानावर शोधण्यासाठी असते, म्हणून ती वगळली आहे`
+- **ja** 日本語: `索引はページ上で調べるためのものなので、省いています`
+- **zh-Hans** 简体中文: `索引供在页面上查找之用，因此略去`
+
+### `import.type.firstlines`
+
+- **en** (source): Index of First Lines
+- **es** Español: `Índice de primeros versos`
+- **fr** Français: `Index des premiers vers`
+- **de** Deutsch: `Verzeichnis der Anfangszeilen`
+- **it** Italiano: `Indice dei capoversi`
+- **pt** Português: `Índice de primeiros versos`
+- **nl** Nederlands: `Register van eerste regels`
+- **pl** Polski: `Indeks pierwszych wersów`
+- **ru** Русский: `Указатель первых строк`
+- **tr** Türkçe: `İlk Dizeler Dizini`
+- **ar** العربية: `فهرس مطالع القصائد`
+- **hi** हिन्दी: `प्रथम पंक्ति सूची`
+- **mr** मराठी: `पहिल्या ओळींची सूची`
+- **ja** 日本語: `初行索引`
+- **zh-Hans** 简体中文: `首句索引`
+
+## 79. Series tombstone: the series went on another device (1 key, new — all 14 non-English packs UNSIGNED)
 
 Told once when the shelf refuses a late edit to a series Covenant that was left or renamed on another device. Drafts by Claude.
 
@@ -33520,7 +34064,7 @@ Told once when the shelf refuses a late edit to a series Covenant that was left 
 - **ja** 日本語 *(UNSIGNED)*: `このシリーズは別の端末で離脱または名前変更されたため、ここに保持していた編集は保存されませんでした。もう一度読むには、本の設定からシリーズに参加してください。`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `这个系列已在另一台设备上退出或重命名，因此此处保留的编辑未被保存。要再次阅读，请在书籍设置中重新加入该系列。`
 
-## 79. Scrivenings: the book as one page (4 keys, new — all 14 non-English packs UNSIGNED)
+## 80. Scrivenings: the book as one page (4 keys, new — all 14 non-English packs UNSIGNED)
 
 The switch at the end of the desk's toolbar, its two tooltips, and the tooltip on another chapter's name. Drafts by Claude.
 
@@ -33596,7 +34140,7 @@ The switch at the end of the desk's toolbar, its two tooltips, and the tooltip o
 - **ja** 日本語 *(UNSIGNED)*: `この章を開く`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `打开这一章`
 
-## 80. The side pane: research files (2 keys, new — all 14 non-English packs UNSIGNED)
+## 81. The side pane: research files (2 keys, new — all 14 non-English packs UNSIGNED)
 
 The Research tab of the pane beside the page, and its tooltip. The words for research files and the Notebook follow each pack's own (`rs.filesLab`, `nb.title`). Drafts by Claude.
 

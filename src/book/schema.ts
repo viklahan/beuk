@@ -71,7 +71,7 @@ export const KNOWN = {
   sectionTypes: [
     'cover', 'halftitle', 'titlepage', 'copyright', 'epigraph', 'dedication', 'toc', 'foreword', 'preface', 'frontispiece',
     'prologue', 'chapter', 'epilogue', 'part',
-    'acknowledgments', 'aboutauthor', 'alsoby', 'colophon', 'appendix', 'cta',
+    'acknowledgments', 'aboutauthor', 'alsoby', 'colophon', 'appendix', 'cta', 'firstlines',
   ],
   /** The chapter header styles the Type panel offers, CI:3089-3092. 1.0 does not check the value on load, so the schema takes any string. */
   headerStyles: ['classic_centered', 'modern_stacked', 'editorial_left', 'ornate_framed'],
@@ -503,12 +503,12 @@ export const TOP_LEVEL_KEYS = [
   'meta', 'theme', 'activePreset', 'colour', 'outline', 'sections', 'activeId', 'cover', 'coverRecipe', 'images', 'fonts',
   'customThemes', 'exportPlatform', 'printTrim', 'printRecto', 'printLargePrint', 'printPictureBook', 'printBleed',
   'printMarginMode', 'printCustomMargins', 'printHeadContent', 'printHeadPlace', 'printOmitChapterHead', 'printOmitBlankHead',
-  'printFolio', 'printNotes', 'printTocLinks', 'storeCheck', 'goals', 'history', 'historyPool', 'importReport', 'bible', 'notebook', 'research',
+  'printFolio', 'printNotes', 'printPoemStart', 'printTocLinks', 'storeCheck', 'goals', 'history', 'historyPool', 'importReport', 'bible', 'notebook', 'research',
   'audio', 'manuscript', 'dictation', 'generated', 'removed',
 ] as const;
 
 /** Keys serializeBook omits when empty (CI:50152-50182), plus `formatVersion` and `generated`. */
-export const OPTIONAL_TOP_LEVEL = ['colour', 'outline', 'printTocLinks', 'bible', 'notebook', 'research', 'formatVersion', 'generated', 'removed'] as const;
+export const OPTIONAL_TOP_LEVEL = ['colour', 'outline', 'printPoemStart', 'printTocLinks', 'bible', 'notebook', 'research', 'formatVersion', 'generated', 'removed'] as const;
 
 /** Keys serializeBook always writes today but that real, older books lack; applyBookDoc backfills them (CI:50269-50295,
  *  inventory section 3). Found in tests/fixtures/books/real: printPictureBook, printBleed, printNotes and manuscript are
@@ -543,6 +543,7 @@ export const BookV1 = obj({
   printTrim: str, // KNOWN.printTrims; warn-only
   printRecto: bool, printLargePrint: bool,
   printPictureBook: bool.optional(), printBleed: bool.optional(),
+  printPoemStart: z.enum(['page', 'follow']).optional(), // BEUK:poemprint: written only when set (where a poem starts in print; absent = as chapters do)
   printTocLinks: bool.optional(), // BEUK:toclinks: written only when on (the print interior's Contents as links, for a PDF read on screen)
   printMarginMode: z.enum(['auto', 'custom']),
   printCustomMargins: PrintMargins,

@@ -516,10 +516,13 @@ describe('the words, in every interface language', () => {
     'poem.keepWhole', 'poem.keepTip',
     'poem.bgAria', 'poem.bgLabel', 'poem.bgPlain', 'poem.bgParchment', 'poem.bgMoonlight', 'poem.bgBlossom', 'poem.bgSage', 'poem.bgDusk', 'poem.bgLinen',
     'poem.autoformatBlocked', 'poem.suggestBlocked',
+    'poem.indexHeading', 'poem.indexEmpty',
+    'poem.share', 'poem.shareTitle', 'poem.shareEmpty', 'poem.cardH', 'poem.cardSub', 'poem.cardDrawing', 'poem.cardDownload', 'poem.cardLeft', 'poem.cardLong', 'poem.cardFailed',
+    'poem.linkH', 'poem.linkSub', 'poem.linkLeftOut', 'poem.linkNoServer',
     'ir.card.poemLede', 'ir.card.poemToProse',
   ];
   const PARAM_KEYS = [
-    'poem.countLines', 'poem.countLinesPlural', 'poem.countStanzas', 'poem.countStanzasPlural', 'poem.lineSyllables',
+    'poem.countLines', 'poem.countLinesPlural', 'poem.countStanzas', 'poem.countStanzasPlural', 'poem.lineSyllables', 'poem.cardAlt', 'poem.linkWhere',
     'ir.card.poemHead', 'ir.card.poemHeadPlural', 'ir.k.poemDetected',
   ];
   const ALL_KEYS = [...PLAIN_KEYS, ...PARAM_KEYS];

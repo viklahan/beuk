@@ -32,6 +32,26 @@ itself emptied) and refuses the late edit. The other device says so once and goe
 own words are never touched. To have the series again, join it from the book's settings: it starts fresh. Help
 explains the refused save under BEUK-C804.
 
+## 2026-12-22 — Poem Mode, further: an index of first lines, poems in print, and one poem to share
+
+Poem Mode was asked for by a reader aged ten. A book of poems now has what a printed one has.
+
+**Index of First Lines.** A page for the back of the book that lists every poem by its first line, in the
+alphabetical order of the book's language, each entry a link to its poem. Beuk writes it and keeps it current. Poems
+stand in the contents by title, and an untitled poem by its first line.
+
+**Insights.** Poems no longer count in the sentence measures, where a poem with no full stops read as one enormous
+sentence. Each poem has its own facts instead: stanzas, lines, the longest line, and how many lines turn over.
+Beuk does not score rhyme or syllables.
+
+**Print.** Poems can start as chapters do, each on the next page, or one after another. A poem that fits on one page
+has no running head over it, and a longer poem's later pages carry its title and "(continued)".
+
+**Share poem.** One poem can go out by itself: as a picture, in the book's typefaces and on the poem's paper, or as a
+reading link that shows that poem and no other page of the book. The picture is drawn on the writer's own device
+and sent nowhere. On plain reading pages a poem's lines and stanzas now stand as written; they used to run
+together as prose.
+
 ## 2026-12-20 — "Chapter One" is named once, and a title page made by another tool is a title page
 
 A chapter whose heading was only "Chapter One" (or "Chapter 3") said it twice: "Ch. One — Chapter One" in the

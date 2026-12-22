@@ -115,7 +115,7 @@ function InsightsBody({ onClose }: { onClose: () => void }) {
         const lead = (mark.getAttribute('data-lead') || 'words') as keyof typeof v;
         add('ins-tip-v', v[lead] || v.words);
         add('ins-tip-n', f.name);
-        (['words', 'avg', 'dlg', 'ease'] as const).filter((k) => k !== lead && v[k]).forEach((k) => add('ins-tip-m', v[k]!));
+        (['words', 'avg', 'dlg', 'ease', 'verse'] as const).filter((k) => k !== lead && v[k]).forEach((k) => add('ins-tip-m', v[k]!));
       } else return;
       if (sec) add('ins-tip-h', live.current.t('insights.tipOpen'));
       const b = body.current;

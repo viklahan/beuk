@@ -27,7 +27,12 @@
       "print.folio": "Page numbers",
       "print.folioCentre": "Bottom centre",
       "print.folioOuter": "Bottom outer corner",
-      "print.folioNone": "None"
+      "print.folioNone": "None",
+      "print.poemStart": "Poems start",
+      "print.poemStartChapter": "As chapters do",
+      "print.poemStartPage": "Each on a new page",
+      "print.poemStartFollow": "One after another",
+      "print.poemHint": "“Each on a new page” starts every poem on the next page, left or right. “One after another” sets a poem straight below the poem before it; one with its own paper, picture or notes still starts a new page. When the running head is on, a poem that fills only one page of its own prints without it, and a longer poem’s later pages carry its title and “(continued)”."
     },
     "es": {
       "print.layoutH": "Márgenes, cabecera y números de página",
@@ -55,7 +60,12 @@
       "print.folio": "Números de página",
       "print.folioCentre": "Abajo, centrado",
       "print.folioOuter": "Esquina exterior inferior",
-      "print.folioNone": "Ninguno"
+      "print.folioNone": "Ninguno",
+      "print.poemStart": "Los poemas empiezan",
+      "print.poemStartChapter": "Como los capítulos",
+      "print.poemStartPage": "Cada uno en una página nueva",
+      "print.poemStartFollow": "Uno tras otro",
+      "print.poemHint": "«Cada uno en una página nueva» empieza cada poema en la página siguiente, izquierda o derecha. «Uno tras otro» coloca un poema justo debajo del anterior; si tiene papel, imagen o notas propias, empieza igualmente en una página nueva. Con la cabecera activada, un poema que ocupa una sola página propia se imprime sin ella, y las páginas siguientes de un poema más largo llevan su título y «(continuación)»."
     },
     "fr": {
       "print.layoutH": "Marges, en-tête courant et numéros de page",
@@ -83,7 +93,12 @@
       "print.folio": "Numéros de page",
       "print.folioCentre": "En bas, centré",
       "print.folioOuter": "Coin extérieur du bas",
-      "print.folioNone": "Aucun"
+      "print.folioNone": "Aucun",
+      "print.poemStart": "Début des poèmes",
+      "print.poemStartChapter": "Comme les chapitres",
+      "print.poemStartPage": "Chacun sur une nouvelle page",
+      "print.poemStartFollow": "Les uns à la suite des autres",
+      "print.poemHint": "« Chacun sur une nouvelle page » commence chaque poème à la page suivante, à gauche ou à droite. « Les uns à la suite des autres » place un poème juste sous le précédent ; s’il a son propre papier, une image ou des notes, il commence quand même sur une nouvelle page. Quand l’en-tête courant est activé, un poème qui n’occupe qu’une page à lui s’imprime sans en-tête, et les pages suivantes d’un poème plus long portent son titre et « (suite) »."
     },
     "de": {
       "print.layoutH": "Ränder, Kopfzeile & Seitenzahlen",
@@ -111,7 +126,12 @@
       "print.folio": "Seitenzahlen",
       "print.folioCentre": "Unten mittig",
       "print.folioOuter": "Untere Außenecke",
-      "print.folioNone": "Keine"
+      "print.folioNone": "Keine",
+      "print.poemStart": "Gedichte beginnen",
+      "print.poemStartChapter": "Wie Kapitel",
+      "print.poemStartPage": "Jedes auf einer neuen Seite",
+      "print.poemStartFollow": "Fortlaufend hintereinander",
+      "print.poemHint": "„Jedes auf einer neuen Seite“ beginnt jedes Gedicht auf der nächsten Seite, links oder rechts. „Fortlaufend hintereinander“ setzt ein Gedicht direkt unter das vorige; eines mit eigenem Papier, Bild oder Anmerkungen beginnt trotzdem auf einer neuen Seite. Ist die Kopfzeile eingeschaltet, wird ein Gedicht, das nur eine eigene Seite füllt, ohne sie gedruckt, und die weiteren Seiten eines längeren Gedichts tragen seinen Titel und „(Fortsetzung)“."
     },
     "it": {
       "print.layoutH": "Margini, testatina e numeri di pagina",
@@ -139,7 +159,12 @@
       "print.folio": "Numeri di pagina",
       "print.folioCentre": "In basso, centrato",
       "print.folioOuter": "Angolo esterno inferiore",
-      "print.folioNone": "Nessuno"
+      "print.folioNone": "Nessuno",
+      "print.poemStart": "Inizio delle poesie",
+      "print.poemStartChapter": "Come i capitoli",
+      "print.poemStartPage": "Ognuna su una nuova pagina",
+      "print.poemStartFollow": "Una dopo l’altra",
+      "print.poemHint": "“Ognuna su una nuova pagina” fa iniziare ogni poesia alla pagina successiva, sinistra o destra. “Una dopo l’altra” mette una poesia subito sotto la precedente; se ha una carta, un’immagine o delle note proprie, inizia comunque su una nuova pagina. Con la testatina attiva, una poesia che occupa una sola pagina propria viene stampata senza, e le pagine successive di una poesia più lunga portano il titolo e “(continua)”."
     },
     "pt": {
       "print.layoutH": "Margens, cabeçalho e números de página",
@@ -167,7 +192,12 @@
       "print.folio": "Números de página",
       "print.folioCentre": "Em baixo, centrado",
       "print.folioOuter": "Canto exterior inferior",
-      "print.folioNone": "Nenhum"
+      "print.folioNone": "Nenhum",
+      "print.poemStart": "Os poemas começam",
+      "print.poemStartChapter": "Como os capítulos",
+      "print.poemStartPage": "Cada um numa página nova",
+      "print.poemStartFollow": "Um a seguir ao outro",
+      "print.poemHint": "“Cada um numa página nova” começa cada poema na página seguinte, à esquerda ou à direita. “Um a seguir ao outro” coloca um poema logo abaixo do anterior; se tiver papel, imagem ou notas próprias, começa mesmo assim numa página nova. Com o cabeçalho ligado, um poema que ocupa só uma página sua é impresso sem ele, e as páginas seguintes de um poema mais longo levam o título e “(continuação)”."
     },
     "nl": {
       "print.layoutH": "Marges, kopregel & paginanummers",
@@ -195,7 +225,12 @@
       "print.folio": "Paginanummers",
       "print.folioCentre": "Onderaan in het midden",
       "print.folioOuter": "Onderste buitenhoek",
-      "print.folioNone": "Geen"
+      "print.folioNone": "Geen",
+      "print.poemStart": "Gedichten beginnen",
+      "print.poemStartChapter": "Zoals hoofdstukken",
+      "print.poemStartPage": "Elk op een nieuwe pagina",
+      "print.poemStartFollow": "Achter elkaar door",
+      "print.poemHint": "‘Elk op een nieuwe pagina’ begint elk gedicht op de volgende pagina, links of rechts. ‘Achter elkaar door’ zet een gedicht direct onder het vorige; een gedicht met eigen papier, afbeelding of noten begint toch op een nieuwe pagina. Staat de kopregel aan, dan wordt een gedicht dat maar één eigen pagina vult zonder kopregel gedrukt, en de latere pagina’s van een langer gedicht dragen de titel en ‘(vervolg)’."
     },
     "pl": {
       "print.layoutH": "Marginesy, żywa pagina i numery stron",
@@ -223,7 +258,12 @@
       "print.folio": "Numery stron",
       "print.folioCentre": "U dołu, na środku",
       "print.folioOuter": "Dolny zewnętrzny róg",
-      "print.folioNone": "Brak"
+      "print.folioNone": "Brak",
+      "print.poemStart": "Wiersze zaczynają się",
+      "print.poemStartChapter": "Tak jak rozdziały",
+      "print.poemStartPage": "Każdy na nowej stronie",
+      "print.poemStartFollow": "Jeden po drugim",
+      "print.poemHint": "„Każdy na nowej stronie” zaczyna każdy wiersz na następnej stronie, lewej lub prawej. „Jeden po drugim” umieszcza wiersz tuż pod poprzednim; wiersz z własnym papierem, obrazem lub przypisami i tak zaczyna się na nowej stronie. Gdy żywa pagina jest włączona, wiersz zajmujący tylko jedną własną stronę drukuje się bez niej, a dalsze strony dłuższego wiersza mają jego tytuł i „(ciąg dalszy)”."
     },
     "ru": {
       "print.layoutH": "Поля, колонтитул и номера страниц",
@@ -251,7 +291,12 @@
       "print.folio": "Номера страниц",
       "print.folioCentre": "Внизу по центру",
       "print.folioOuter": "Нижний внешний угол",
-      "print.folioNone": "Нет"
+      "print.folioNone": "Нет",
+      "print.poemStart": "Стихотворения начинаются",
+      "print.poemStartChapter": "Как главы",
+      "print.poemStartPage": "Каждое с новой страницы",
+      "print.poemStartFollow": "Подряд, одно за другим",
+      "print.poemHint": "«Каждое с новой страницы» начинает каждое стихотворение на следующей странице, левой или правой. «Подряд, одно за другим» ставит стихотворение сразу под предыдущим; если у него своя бумага, картинка или примечания, оно всё равно начинается с новой страницы. Когда колонтитул включён, стихотворение, занимающее только одну свою страницу, печатается без него, а на следующих страницах длинного стихотворения стоят его название и «(продолжение)»."
     },
     "tr": {
       "print.layoutH": "Kenar boşlukları, üst bilgi ve sayfa numaraları",
@@ -279,7 +324,12 @@
       "print.folio": "Sayfa numaraları",
       "print.folioCentre": "Alt orta",
       "print.folioOuter": "Alt dış köşe",
-      "print.folioNone": "Yok"
+      "print.folioNone": "Yok",
+      "print.poemStart": "Şiirlerin başlangıcı",
+      "print.poemStartChapter": "Bölümler gibi",
+      "print.poemStartPage": "Her biri yeni sayfada",
+      "print.poemStartFollow": "Art arda",
+      "print.poemHint": "“Her biri yeni sayfada” her şiiri sonraki sayfada, solda ya da sağda başlatır. “Art arda” bir şiiri öncekinin hemen altına yerleştirir; kendi kâğıdı, resmi ya da notları olan şiir yine yeni sayfada başlar. Üst bilgi açıkken yalnızca kendine ait tek sayfayı dolduran şiir üst bilgisiz basılır, daha uzun bir şiirin sonraki sayfaları ise başlığını ve “(devamı)” ibaresini taşır."
     },
     "ar": {
       "print.layoutH": "الهوامش والترويسة وأرقام الصفحات",
@@ -307,7 +357,12 @@
       "print.folio": "أرقام الصفحات",
       "print.folioCentre": "أسفل المنتصف",
       "print.folioOuter": "الركن الخارجي السفلي",
-      "print.folioNone": "لا شيء"
+      "print.folioNone": "لا شيء",
+      "print.poemStart": "بداية القصائد",
+      "print.poemStartChapter": "مثل الفصول",
+      "print.poemStartPage": "كل قصيدة في صفحة جديدة",
+      "print.poemStartFollow": "واحدة تلو الأخرى",
+      "print.poemHint": "«كل قصيدة في صفحة جديدة» يبدأ كل قصيدة في الصفحة التالية، يمينًا أو يسارًا. «واحدة تلو الأخرى» يضع القصيدة أسفل سابقتها مباشرة، أما القصيدة التي لها ورق أو صورة أو حواشٍ خاصة بها فتبدأ في صفحة جديدة. عند تفعيل الترويسة، تُطبع القصيدة التي تشغل صفحة واحدة خاصة بها من دونها، وتحمل الصفحات التالية من القصيدة الأطول عنوانها وكلمة «(تابع)»."
     },
     "hi": {
       "print.layoutH": "हाशिये, पेज के ऊपर की शीर्ष-पंक्ति और पेज नंबर",
@@ -335,7 +390,12 @@
       "print.folio": "पेज नंबर",
       "print.folioCentre": "नीचे बीच में",
       "print.folioOuter": "नीचे बाहर वाले कोने में",
-      "print.folioNone": "कोई नहीं"
+      "print.folioNone": "कोई नहीं",
+      "print.poemStart": "कविताएँ शुरू हों",
+      "print.poemStartChapter": "अध्यायों की तरह",
+      "print.poemStartPage": "हर कविता नए पन्ने पर",
+      "print.poemStartFollow": "एक के बाद एक",
+      "print.poemHint": "“हर कविता नए पन्ने पर” हर कविता को अगले पन्ने पर शुरू करता है, बायाँ हो या दायाँ। “एक के बाद एक” कविता को पिछली कविता के ठीक नीचे रखता है; जिसका अपना काग़ज़, चित्र या टिप्पणियाँ हों, वह फिर भी नए पन्ने पर शुरू होती है। पेज के ऊपर की शीर्ष-पंक्ति चालू हो तो सिर्फ़ अपने एक पन्ने में समाने वाली कविता उसके बिना छपती है, और लंबी कविता के अगले पन्नों पर उसका शीर्षक और “(जारी)” आता है।"
     },
     "mr": {
       "print.layoutH": "समास, पानावरची शीर्षओळ आणि पान क्रमांक",
@@ -363,7 +423,12 @@
       "print.folio": "पान क्रमांक",
       "print.folioCentre": "तळाशी मध्यभागी",
       "print.folioOuter": "तळाशी बाहेरच्या कोपऱ्यात",
-      "print.folioNone": "काहीही नाही"
+      "print.folioNone": "काहीही नाही",
+      "print.poemStart": "कविता सुरू होतात",
+      "print.poemStartChapter": "प्रकरणांप्रमाणे",
+      "print.poemStartPage": "प्रत्येक नवीन पानावर",
+      "print.poemStartFollow": "एकामागून एक",
+      "print.poemHint": "“प्रत्येक नवीन पानावर” प्रत्येक कविता पुढच्या पानावर सुरू करते, डावे असो वा उजवे. “एकामागून एक” कविता आधीच्या कवितेच्या लगेच खाली ठेवते; स्वतःचा कागद, चित्र किंवा टिपा असलेली कविता तरीही नवीन पानावर सुरू होते. पानावरची शीर्षओळ चालू असताना, स्वतःच्या एकाच पानावर मावणारी कविता तिच्याशिवाय छापली जाते, आणि मोठ्या कवितेच्या पुढच्या पानांवर तिचे शीर्षक आणि “(पुढे चालू)” येते."
     },
     "ja": {
       "print.layoutH": "余白、柱、ページ番号",
@@ -391,7 +456,12 @@
       "print.folio": "ページ番号",
       "print.folioCentre": "下部中央",
       "print.folioOuter": "下部外側の隅",
-      "print.folioNone": "なし"
+      "print.folioNone": "なし",
+      "print.poemStart": "詩の始まり",
+      "print.poemStartChapter": "章と同じ",
+      "print.poemStartPage": "それぞれ新しいページから",
+      "print.poemStartFollow": "続けて並べる",
+      "print.poemHint": "「それぞれ新しいページから」は、どの詩も左右を問わず次のページから始めます。「続けて並べる」は、詩を前の詩のすぐ下に置きます。専用の用紙、絵、注がある詩は、この場合も新しいページから始まります。柱がオンのとき、1ページだけに収まる詩には柱を印刷せず、長い詩の2ページ目以降には題名と「（続き）」を入れます。"
     },
     "zh-Hans": {
       "print.layoutH": "页边距、书眉与页码",
@@ -419,7 +489,12 @@
       "print.folio": "页码",
       "print.folioCentre": "底部居中",
       "print.folioOuter": "底部外侧角",
-      "print.folioNone": "无"
+      "print.folioNone": "无",
+      "print.poemStart": "诗歌起始位置",
+      "print.poemStartChapter": "与章节相同",
+      "print.poemStartPage": "每首另起一页",
+      "print.poemStartFollow": "依次接排",
+      "print.poemHint": "“每首另起一页”让每首诗从下一页开始，左右页均可。“依次接排”把一首诗直接排在前一首下面；有自己的纸张、图片或注释的诗仍另起一页。开启书眉时，只占自己一页的诗不印书眉，较长的诗从第二页起印上诗题和“（续）”。"
     }
   },
   "html": {

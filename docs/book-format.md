@@ -70,6 +70,7 @@ Reading a book that was already read changes nothing and fires no step except th
 | `printFolio` | `"centre"`, `"outer"`, `"none"` | no | `"centre"` | CI:20537, CI:50295 |
 | `printNotes` | `"page"` or `"end"` | backfilled | `"end"` on read; a new book gets `"page"` | CI:50300, CI:20561 |
 | `printTocLinks` | `true` | yes (written only when on) | off: the print interior's Contents entries are plain text. On, they link to their sections, for a PDF read on screen; the print-ready PDF never carries them | new in 2.0 (2026-12-09) |
+| `printPoemStart` | `"page"` or `"follow"` | yes (written only when set) | absent: a poem starts as chapters do. `page`: on the next page, left or right; `follow`: below the poem before it | new in 2.0 (2026-12-22) |
 | `storeCheck` | object | no | `storeDefaults` | CI:49076, CI:49079 |
 | `goals` | object | no | `{daily: 0, project: 0, deadline: ""}` | CI:31136 |
 | `history` | array of entry | no | `[]` | CI:32183 |
