@@ -10,7 +10,7 @@ import {
   addSection, addToBox, around, current, kindsHere, LIST_KINDS, listKind, moveSection, placed, sections, selectionAt, setList,
   setTextKind, tableAct, TEXT_KINDS, textBlock, toggleCite, type ListKind, type Section, type TableAct, type TextKind,
 } from './blocks.js';
-import { getFront } from './front.js';
+import { FONT_GROUPS, getFront, POST_FONTS } from './front.js';
 import { schema } from './schema.js';
 import { addSource, addSourcesSection, citations, moveSource, readSources, removeSource, setSource, sourcesAt } from './sources.js';
 import { h, oneLine, tool, type Ctx, type Kid } from './ui.js';
@@ -50,7 +50,7 @@ export function blockName(n: PMNode): string {
   return NAMES[n.type.name] ?? n.type.name;
 }
 const plainCaption = (c: Node[] | null) => (c ?? []).map((x) => (typeof x === 'string' ? x : '')).join('');
-const words = (doc: PMNode) => doc.textBetween(0, doc.content.size, ' ', ' ').split(/\s+/).filter(Boolean).length;
+export const words = (doc: PMNode) => doc.textBetween(0, doc.content.size, ' ', ' ').split(/\s+/).filter(Boolean).length;
 
 export class Panels {
   private sectionsPanel: Panel;
@@ -67,7 +67,10 @@ export class Panels {
       right.append(h('details', { class: 'ed-group', open: true }, h('summary', {}, h('h2', {}, title)), body));
       return body;
     };
-    this.sectionsPanel = new Panel(left, () => this.sectionsKey(), () => this.drawSections());
+    // the sections sit in a card, as the inspector's groups and the drop form's parts do
+    const secsBox = h('div', { class: 'ed-group ed-secs-box' });
+    left.append(secsBox);
+    this.sectionsPanel = new Panel(secsBox, () => this.sectionsKey(), () => this.drawSections());
     this.block = new Panel(group('Block', 'block'), () => this.blockKey(), () => this.drawBlock());
     this.article = new Panel(group('Article', 'article'), () => JSON.stringify([ctx.front(), this.leadStamp]), () => this.drawArticle());
     this.sources = new Panel(group('Sources', 'sources'), () => JSON.stringify([readSources(this.state.doc), [...citations(this.state.doc)]]), () => this.drawSources());
@@ -194,6 +197,7 @@ export class Panels {
         h('p', { class: 'ed-hint' }, 'The desk keeps this block exactly as it is written in post.html. It can be moved or deleted; it is never rewritten.'));
     }
     out.push(tool('Add a block after this one', { class: 'ed-btn wide', 'data-pops': '' }, () => this.ctx.palette(b.index + 1, document.getElementById('ed-block')!)));
+    out.push(h('p', { class: 'ed-hint' }, 'To add a picture, drag it onto the page or paste it: it goes in after the block it lands on, or the block the cursor is in.'));
     return out;
   }
 
@@ -232,6 +236,10 @@ export class Panels {
     const set = (k: string) => (e: Event) => this.ctx.setFront(k, oneLine((e.target as HTMLInputElement).value));
     const text = (k: string, attrs: Record<string, unknown> = {}) => h('input', { type: 'text', value: get(k), oninput: set(k), ...attrs });
     const area = (k: string, rows = 3) => h('textarea', { rows: String(rows), value: get(k), oninput: set(k) });
+    // V, 2026-12-12: the article's own faces, from the families the blog serves; the first entry takes the line away
+    const fontMenu = (k: string) => h('select', { onchange: (e: Event) => this.ctx.setFront(k, (e.target as HTMLSelectElement).value) },
+      h('option', { value: '', selected: get(k) === '' }, k === 'bodyFont' ? 'Literata (the blog\u2019s own)' : 'As the body'),
+      ...FONT_GROUPS.map(([sheet, label]) => h('optgroup', { label }, ...POST_FONTS.filter((x) => x[1] === sheet).map(([name]) => h('option', { value: name, selected: name === get(k), style: `font-family:'${name}'` }, name)))));
     const out: Kid[] = [
       field('Title', text('title')),
       field('Category', text('category', { list: 'ed-categories' }), 'One of the blog’s categories, or a new one.'),
@@ -249,6 +257,9 @@ export class Panels {
       field('Standfirst', area('standfirst'), 'The sentence or two under the title.'),
       field('Read minutes', h('input', { type: 'number', min: '1', max: '99', class: 'ed-num', value: get('readMinutes'), oninput: set('readMinutes') }), this.wordsEl),
       field('How this was made', area('made', 4)),
+      h('h3', { class: 'ed-sub' }, 'Fonts'),
+      field('Body font', fontMenu('bodyFont'), 'The article\u2019s text. Literata unless you choose another.'),
+      field('Heading font', fontMenu('headingFont'), 'The title and the headings. The body\u2019s font unless you choose another.'),
       h('h3', { class: 'ed-sub' }, 'Lead picture'),
     ];
     const has = get('thumbnailWidth') !== '';

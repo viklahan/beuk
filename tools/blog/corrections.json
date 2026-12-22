@@ -2013,6 +2013,21 @@
       "from": "My advice: ask, never require, and a",
       "to": "I would advise you to ask, never require, and a",
       "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "and its FAQ says customers \"have the right to know which reviewers were given products for free\". On wording, the FAQ is practical: \"A simple disclosure like 'Company X gave me this product to try . . . .' will usually be effective.\"",
+      "to": "and its FAQ says a shop that gives customers free products to review must say which reviews those are: \"Knowing that reviewers got the product for free would probably affect the weight your customers give to the reviews.\" On wording, the FAQ is practical: \"A disclosure like 'Company X gave me [name of product] to try, and I think it's great' gives your readers the information they need.\"",
+      "why": "Claim DRIFT (misquote and out of date). Neither the FTC FAQ PDF the page cited (2016 edition, read on the Wayback Machine) nor the FAQ page FTC serves today (read in a browser 15 Dec 2026) says customers \"have the right to know which reviewers were given products for free\". Today's FAQ answers Yes to a shop asking whether it must \"disclose which reviews were of products the reviewer received for free\", because \"Knowing that reviewers got the product for free would probably affect the weight your customers give to the reviews\". Its wording example is now \"A disclosure like “Company X gave me [name of product] to try, and I think it’s great” gives your readers the information they need\"; the old PDF's \"A simple disclosure like ...\" line is gone from it."
+    },
+    {
+      "from": "<span class=\"st\">Endorsement Guides FAQs (PDF)</span> <span class=\"sp\">US Federal Trade Commission.</span> <a href=\"https://www.ftc.gov/system/files/documents/plain-language/pdf-0205-endorsement-guides-faqs_0.pdf\">https://www.ftc.gov/system/files/documents/plain-language/pdf-0205-endorsement-guides-faqs_0.pdf</a> <span class=\"ss\">Supports: Customers&#x27; right to know who got products free; the sample disclosure wording.</span>",
+      "to": "<span class=\"st\">FTC&#x27;s Endorsement Guides: What People Are Asking</span> <span class=\"sp\">US Federal Trade Commission.</span> <a href=\"https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking\">https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking</a> <span class=\"ss\">Supports: A shop must say which reviews were of products given free; the sample disclosure wording.</span>",
+      "why": "Dead link: the FAQ PDF answers 404 (the last Wayback copy is the 2016 edition). The FTC now serves the FAQ as this page (ftc.gov refuses scripts, so it was read in a browser, 15 Dec 2026); both quotes in the text are from it."
+    },
+    {
+      "from": "<span class=\"sp\">Science Fiction and Fantasy Writers Association.</span> <a href=\"https://sfwa.org/2025/06/24/sfwa-presents-get-to-knowour-netgalley-partnership-program/\">https://sfwa.org/2025/06/24/sfwa-presents-get-to-knowour-netgalley-partnership-program/</a>",
+      "to": "<span class=\"sp\">Science Fiction and Fantasy Writers Association; archived copy.</span> <a href=\"https://web.archive.org/web/20260614124752/https://sfwa.org/2025/06/24/sfwa-presents-get-to-knowour-netgalley-partnership-program/\">https://web.archive.org/web/20260614124752/https://sfwa.org/2025/06/24/sfwa-presents-get-to-knowour-netgalley-partnership-program/</a>",
+      "why": "Dead link: SFWA took the post down (checked 15 Dec 2026: the page answers 404 and the site search does not find it). The Wayback Machine copy of 14 June 2026 was read: “605,000 active members”, the chart text “Reviewer (77%)”, $550 for six months direct and $80 a month through SFWA, and the DRM choice “cannot share, print, or keep the book beyond 55 days”."
     }
   ],
   "best-llm-skills-writing": [
@@ -2061,6 +2076,16 @@
       "from": "at Stanford: “the brain trust had no authority. They could not tell the director what to do.”",
       "to": "at Stanford: “the brain trust had no authority”, and “they could not tell the director what to do.”",
       "why": "V, 2026-12-07: “fix the Catmull quote in beta-readers”. Source 9, the Stanford transcript (PDF, read 2026-12-07 through the Internet Archive copy of 25 May 2025), prints a doubled full stop after every sentence: “the brain trust had no authority.. They could not tell the director what to do..”. The quotation joined the two sentences with one stop, so it was not word for word on the page (the Beuk editor's source check). Now two quotations, each word for word on the page; Catmull's words and their order unchanged."
+    },
+    {
+      "from": "<a href=\"https://stvp.stanford.edu/wp-content/uploads/sites/3/2024/09/inside-the-braintrust-transcript.pdf\">“Inside the Braintrust (transcript)”</a>. Ed Catmull, Stanford eCorner, 30 April 2014.",
+      "to": "<a href=\"https://web.archive.org/web/20250525224125/https://stvp.stanford.edu/wp-content/uploads/sites/3/2024/09/inside-the-braintrust-transcript.pdf\">“Inside the Braintrust (transcript)”</a>. Ed Catmull, Stanford eCorner, 30 April 2014; archived copy.",
+      "why": "Dead link: Stanford removed the transcript PDF (checked 15 Dec 2026: the page answers 404 and the site search does not find it; its clip page stvp.stanford.edu/av/inside-braintrust carries only the video). The Wayback Machine copy of 25 May 2025 was read in full: “the brain trust had no authority”, and the director “was not coming into the room in a defensive posture”."
+    },
+    {
+      "from": "<a href=\"https://sfwa.org/2024/04/02/what-is-sensitivity-reading/\">“What Is Sensitivity Reading?”</a>. Georgina Kamsika, Science Fiction and Fantasy Writers Association, 2 April 2024.",
+      "to": "<a href=\"https://web.archive.org/web/20240717025700/https://www.sfwa.org/2024/04/02/what-is-sensitivity-reading/\">“What Is Sensitivity Reading?”</a>. Georgina Kamsika, Science Fiction and Fantasy Writers Association, 2 April 2024; archived copy.",
+      "why": "Dead link: SFWA took the post down (checked 15 Dec 2026: the page answers 404 and the site search does not find it). The Wayback Machine copy of 17 July 2024 was read: feedback “that an author can accept, reject, or question”, by Georgina Kamsika."
     }
   ],
   "pre-launch-checklist": [
@@ -2073,6 +2098,13 @@
       "from": "40</a>. Supports the two-postponement, six-month limit.</li>\n</ol>",
       "to": "40</a>. Supports the two-postponement, six-month limit.</li>\n<li id=\"s29\">“Tabula Rasa: Volume Four”, John McPhee. <span class=\"pub\">The New Yorker, the 20 May 2024 issue.</span> <a href=\"https://www.newyorker.com/magazine/2024/05/20/tabula-rasa-volume-four\">newyorker.com/magazine/2024/05/20/tabula-rasa-volume-four</a>. Supports the quotation from John McPhee.</li>\n</ol>",
       "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), its page added to the sources; found word for word on the page, read in full 2026-12-07 (https://www.newyorker.com/magazine/2024/05/20/tabula-rasa-volume-four)"
+    }
+  ],
+  "traditional-vs-indie": [
+    {
+      "from": "<li><a href=\"https://www.sfwa.org/tag/jim-macdonald\"><cite>Guest Post: Yog’s Law and Self-Publishing</cite></a>. Science Fiction and Fantasy Writers Association (tag page).",
+      "to": "<li><a href=\"https://web.archive.org/web/20260905132630/https://sfwa.org/2014/07/07/guest-post-yogs-law-self-publishing/\"><cite>Guest Post: Yog’s Law and Self-Publishing</cite></a>. John Scalzi, Science Fiction and Fantasy Writers Association, 7 July 2014; archived copy.",
+      "why": "Dead link: the tag page and the post it listed are gone from sfwa.org (checked 15 Dec 2026: the page answers 404 and the site search does not find it). The post itself, read on the Wayback Machine (5 Sep 2026 copy), is by John Scalzi, 7 July 2014, and quotes Yog’s Law: “Money flows toward the writer.”"
     }
   ]
 }

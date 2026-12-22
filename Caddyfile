@@ -100,6 +100,10 @@
 	#      (JSZip, mammoth, lucide, jsPDF) are vendored under
 	#      /assets/vendor/ with SRI, so NO third-party script host is
 	#      allowed and 'unsafe-eval' is not granted.
+	#  script-src 'wasm-unsafe-eval' — on-device dictation (BEUK:dictlocal)
+	#      compiles its speech engine (ONNX Runtime, WebAssembly, served
+	#      from /studio/dictation-model/). It allows WebAssembly compilation
+	#      only; JavaScript eval stays refused.
 	#  style-src 'unsafe-inline' — inline <style> blocks and style=""
 	#      attributes throughout the studio markup.
 	#  ==== BEUK:fonts ==== NO font host: every web font is self-hosted
@@ -155,7 +159,7 @@
 	#      https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/report-to
 	# The /read reader sends its own stricter policy (the "?" prefix
 	# leaves it alone); /reset and the warmth pages get this one.
-	header ?Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://images.pexels.com https://api.openverse.org; connect-src 'self' https://images.pexels.com https://api.openverse.org; worker-src 'self'; manifest-src 'self'; media-src 'self' blob:; frame-src 'self' blob:; form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; report-uri /api/csp-report; report-to csp"
+	header ?Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://images.pexels.com https://api.openverse.org; connect-src 'self' https://images.pexels.com https://api.openverse.org; worker-src 'self'; manifest-src 'self'; media-src 'self' blob:; frame-src 'self' blob:; form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; report-uri /api/csp-report; report-to csp"
 	# Reporting API endpoint for "report-to csp". A relative URL is
 	# resolved against the response URL (https://w3c.github.io/reporting/
 	# "process reporting endpoints": parsed "with base URL set to
@@ -198,6 +202,12 @@
 	handle /api/* {
 		reverse_proxy app:3000
 	}
+	# Agora Part 1: live co-writing WebSocket (/agora/ws) and invite landing page (/agora/invite/*). Not /agora
+	# itself: that is the public page, handled below (V, 2026-12-16).
+	@agora path /agora/*
+	handle @agora {
+		reverse_proxy app:3000
+	}
 
 	# OAuth 2.1 for the remote MCP server (src/routes/oauth.ts): the
 	# authorize + consent pages, and the RFC 8414 / RFC 9728 discovery
@@ -233,6 +243,13 @@
 	# /blogroll stays the static mount's (and its "page not found").
 	@blog path /blog /blog/*
 	handle @blog {
+		reverse_proxy app:3000
+	}
+	# The Bodega (src/routes/drops.ts): Beuk's drops, each drop and its
+	# picture or download, server-rendered by the app. Matched exactly, like
+	# the blog, so /bodegas stays the static mount's.
+	@bodega path /bodega /bodega/*
+	handle @bodega {
 		reverse_proxy app:3000
 	}
 
@@ -348,6 +365,15 @@
 		header Cache-Control "no-cache"
 		root * /srv/client
 		rewrite * /site/ramp.html
+		file_server
+	}
+	# Agora: the circle, coming soon (client/site/agora.html, with agora.css,
+	# agora.js and agora/ beside it under /site/).
+	redir /agora/ /agora 308
+	handle /agora {
+		header Cache-Control "no-cache"
+		root * /srv/client
+		rewrite * /site/agora.html
 		file_server
 	}
 	redir /compare/ /compare 308

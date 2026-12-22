@@ -9,7 +9,9 @@ import {
   sectionByKey,
   sectionKeys,
   sectionMapHasBody,
+  textOffsetToPos,
 } from '@book/editor/index.js';
+import { toBook } from '../editor/bridge';
 import { useBook } from '../book/BookProvider';
 import { textArrived, watchBook } from '../book/store';
 import { activeEditor } from '../editor/active';
@@ -19,10 +21,12 @@ import { useLocale } from '../i18n/LocaleProvider';
 import type { UiKey } from '../i18n/strings';
 import { Icon } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
+import { getAgoraActions, useAgoraState } from '../agora/state';
 import { openCovenant } from '../covenant/CovenantDialog';
-import { CATEGORY_KEY, deletedToast, jumpToEditorialAnchor } from './RevisionBar';
+import { acceptedToast, CATEGORY_KEY, deletedToast, jumpToEditorialAnchor, jumpToSuggestion, listedDetached, rejectedToast, usePlacedIds } from './RevisionBar';
+import { acceptSuggestions } from './accept';
+import { placedSuggestions } from './plugin';
 import {
-  acceptSuggestionInEditor,
   addCommentReply,
   deleteSectionComment,
   expandAnchorForComment,
@@ -312,12 +316,16 @@ function RevisionsTab({
   const { t, lang } = useLocale();
   const toast = useToast();
   const ui = useEditorialUi();
+  const ag = useAgoraState();
+  const isAgoraBook = ag.activeBook !== null;
   const suggestOn = suggestModeAvailable();
   const [filter, setFilter] = useState<RevFilter>(suggestOn ? 'all' : 'comments');
   const [replyText, setReplyText] = useState<Record<string, string>>({});
 
   const ed = activeEditor()?.editor ?? null;
   const currentText = ed && !ed.isDestroyed ? editorText(ed).text : '';
+  // the ids the page draws, kept current (drawing alone changes no prop): each entry's detached line and the order
+  const placedIds = usePlacedIds(ed);
 
   type FeedItem =
     | { type: 'suggestion'; sortOffset: number; detached: boolean; item: TextSuggestion }
@@ -325,17 +333,23 @@ function RevisionsTab({
 
   const feed = useMemo<FeedItem[]>(() => {
     const out: FeedItem[] = [];
+    const book = ed && !ed.isDestroyed ? toBook(ed.state.doc) : null;
+    const toPos = (off: number) => (book ? textOffsetToPos(book, off) : off);
     if (filter === 'all' || filter === 'suggestions') {
+      // where the page draws each suggestion (its position, mapped to the text's order through the comments' scale:
+      // both are positions in the open chapter's document); one that is not drawn goes last, as detached
+      const placed = ed && !ed.isDestroyed ? placedSuggestions(ed.state) : new Map<string, { from: number; to: number }>();
       for (const s of revisions) {
-        const res = currentText ? resolveAnchor(currentText, s.anchor) : { start: s.anchor.start, detached: false };
-        out.push({ type: 'suggestion', sortOffset: res.start, detached: res.detached, item: s });
+        const p = placed.get(s.id);
+        // drawn nowhere (unplaced) is listed as detached: one state to the writer (RevisionBar listedDetached)
+        out.push({ type: 'suggestion', sortOffset: p ? p.from : Infinity, detached: listedDetached(s, placedIds), item: s });
       }
     }
     if (filter === 'all' || filter === 'comments') {
       for (const c of comments) {
         if (c.resolved) continue;
         const res = currentText ? resolveAnchor(currentText, c.anchor) : { start: c.anchor.start, detached: false };
-        out.push({ type: 'comment', sortOffset: res.start, detached: res.detached, item: c });
+        out.push({ type: 'comment', sortOffset: toPos(res.start), detached: res.detached, item: c });
       }
     }
     if (filter === 'resolved') {
@@ -347,7 +361,7 @@ function RevisionsTab({
     }
     out.sort((a, b) => a.sortOffset - b.sortOffset);
     return out;
-  }, [comments, revisions, filter, currentText]);
+  }, [comments, revisions, filter, currentText, placedIds]);
 
   const resolvedCount = comments.filter((c) => c.resolved).length;
   const openCommentsCount = comments.length - resolvedCount;
@@ -410,7 +424,7 @@ function RevisionsTab({
                   data-rev-card={s.id}
                   onClick={() => {
                     focusEditorialItem(s.id);
-                    jumpToEditorialAnchor(activeEditor()?.editor ?? null, s.anchor);
+                    jumpToSuggestion(activeEditor()?.editor ?? null, s.id);
                   }}
                 >
                   <div className="rev-card-top">
@@ -425,7 +439,7 @@ function RevisionsTab({
                       onClick={(e) => {
                         e.stopPropagation();
                         focusEditorialItem(s.id);
-                        jumpToEditorialAnchor(activeEditor()?.editor ?? null, s.anchor);
+                        jumpToSuggestion(activeEditor()?.editor ?? null, s.id);
                       }}
                     >
                       {t('next.rev.jump')}
@@ -447,10 +461,10 @@ function RevisionsTab({
                         disabled={entry.detached}
                         onClick={() => {
                           const live = activeEditor()?.editor ?? null;
-                          if (live && acceptSuggestionInEditor(ydoc, sectionMap, live, s.id)) {
-                            focusEditorialItem(null);
-                            toast(t('next.rev.acceptedToast', { count: 1, n: fmtNum(1, lang) }), 'Check');
-                          }
+                          if (!live) return;
+                          const r = acceptSuggestions(live, ydoc, sectionMap, [s.id]);
+                          if (r.accepted > 0) focusEditorialItem(null);
+                          acceptedToast(toast, t, lang, r);
                         }}
                       >
                         <Icon name="Check" />
@@ -462,8 +476,9 @@ function RevisionsTab({
                         data-sug-reject={s.id}
                         data-tip="next.rev.rejectTip"
                         onClick={() => {
-                          rejectSectionRevision(ydoc, sectionMap, s.id);
+                          const restore = rejectSectionRevision(ydoc, sectionMap, s.id);
                           focusEditorialItem(null);
+                          if (restore) rejectedToast(toast, t, lang, 1, restore);
                         }}
                       >
                         <Icon name="X" />
@@ -514,12 +529,13 @@ function RevisionsTab({
                   <div className="rev-replies">
                     {c.replies.map((rep) => (
                       <p className="rev-reply" key={rep.id}>
+                        {rep.authorName ? <strong>{rep.authorName}: </strong> : null}
                         {rep.body}
                       </p>
                     ))}
                   </div>
                 )}
-                {sectionMap && (
+                {sectionMap && !isAgoraBook && (
                   <div className="rev-reply-row" onClick={(e) => e.stopPropagation()}>
                     <input
                       type="text"
@@ -551,30 +567,43 @@ function RevisionsTab({
                 )}
                 {sectionMap && (
                   <div className="rev-card-actions" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      type="button"
-                      className="rev-btn"
-                      data-cmt-resolve={c.id}
-                      data-tip={c.resolved ? 'next.rev.reopenTip' : 'next.rev.resolveTip'}
-                      onClick={() => setCommentResolved(ydoc, sectionMap, c.id, !c.resolved)}
-                    >
-                      <Icon name={c.resolved ? 'RotateCcw' : 'CheckCircle2'} />
-                      <span>{t(c.resolved ? 'next.rev.reopen' : 'next.rev.resolve')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="rev-btn"
-                      data-cmt-delete={c.id}
-                      data-tip="next.rev.deleteTip"
-                      onClick={() => {
-                        const restore = deleteSectionComment(ydoc, sectionMap, c.id);
-                        if (ui.activeId === c.id) focusEditorialItem(null);
-                        if (restore) deletedToast(toast, t, restore);
-                      }}
-                    >
-                      <Icon name="Trash2" />
-                      <span>{t('next.rev.delete')}</span>
-                    </button>
+                    {isAgoraBook ? (
+                      <button
+                        type="button"
+                        className="rev-btn"
+                        onClick={() => getAgoraActions()?.openFeedback('chapter')}
+                      >
+                        <Icon name="MessagesSquare" />
+                        <span>{t('agora.feedbackTitle')}</span>
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className="rev-btn"
+                          data-cmt-resolve={c.id}
+                          data-tip={c.resolved ? 'next.rev.reopenTip' : 'next.rev.resolveTip'}
+                          onClick={() => setCommentResolved(ydoc, sectionMap, c.id, !c.resolved)}
+                        >
+                          <Icon name={c.resolved ? 'RotateCcw' : 'CheckCircle2'} />
+                          <span>{t(c.resolved ? 'next.rev.reopen' : 'next.rev.resolve')}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="rev-btn"
+                          data-cmt-delete={c.id}
+                          data-tip="next.rev.deleteTip"
+                          onClick={() => {
+                            const restore = deleteSectionComment(ydoc, sectionMap, c.id);
+                            if (ui.activeId === c.id) focusEditorialItem(null);
+                            if (restore) deletedToast(toast, t, restore);
+                          }}
+                        >
+                          <Icon name="Trash2" />
+                          <span>{t('next.rev.delete')}</span>
+                        </button>
+                      </>
+                    )}
                   </div>
                 )}
               </article>

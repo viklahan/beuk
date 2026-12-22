@@ -21,6 +21,7 @@ import { BY_WRITER, BookNotArrivedError, REGISTRY_KEY_V3, bookMeta, forgetMovedU
 import { DeskBusy } from './DeskBusy';
 import { DeskBusyError, deskBusyBegin, deskBusyBeginWhenIdle, deskBusyPaint, deskBusyStep, deskBusyTitle, type DeskJob } from './deskJob';
 import { bookResumeId, readSavedPlace, resumeEnabled, setPendingResume } from '../editor/deskComfort';
+import { isActiveAgoraDeskBook, isAgoraExportAllowed } from '../agora/state';
 
 /* useBook(): the book open in the studio (/studio/), its outline, and what the writer can
    do with it (open a backup, export one). One open book in step 4; the
@@ -120,7 +121,7 @@ export type BookApi = {
    *  said otherwise; an arrival that replaces the desk's book on its own (the shelf's newer copy at sign-in, the sample's
    *  pre-rename sweep) passes `{ by: 'auto', follows: <the desk's book id> }`, so it never takes the registry's last book
    *  from the writer's current one. */
-  replaceWith: (doc: Record<string, unknown>, from: Y.Doc | null, by?: Opener, opts?: { job?: DeskJob | null; quiet?: boolean }) => Promise<OpenBook | null>;
+  replaceWith: (doc: Record<string, unknown>, from: Y.Doc | null, by?: Opener, opts?: { job?: DeskJob | null; quiet?: boolean; allowInAgora?: boolean }) => Promise<OpenBook | null>;
   /** Is this Y.Doc still the live, current book of this tab (not replaced, not stale)? Read at call time, never from a
    *  render: an async path that awaited a confirm asks this before it writes. */
   isLive: (ydoc: Y.Doc | null) => boolean;
@@ -332,6 +333,10 @@ export function BookProvider({ children }: { children: ReactNode }) {
   };
   const openMoved = useRef<(id: string, title?: string) => Promise<void>>(async () => undefined);
   openMoved.current = async (id: string, title = '') => {
+    if (isActiveAgoraDeskBook()) {
+      toast(t('agora.guardBlocked'), 'Info');
+      return;
+    }
     // BEUK:deskbusy — one book on its way to the desk at a time, under the overlay
     const job = deskBusyBegin(title, 'device');
     if (!job) return void toast(t('deskbusy.wait'), 'Info');
@@ -549,6 +554,10 @@ export function BookProvider({ children }: { children: ReactNode }) {
 
   const openBackupRun = useCallback(
     async (file: File) => {
+      if (isActiveAgoraDeskBook()) {
+        toast(t('agora.guardBackupTitle'), 'Info');
+        return;
+      }
       let text = '';
       try {
         text = await file.text();
@@ -665,6 +674,10 @@ export function BookProvider({ children }: { children: ReactNode }) {
 
   const replaceBook = useCallback(
     async (doc: Record<string, unknown>, from: Y.Doc, by: Opener = BY_WRITER) => {
+      if (isActiveAgoraDeskBook()) {
+        toast(t('agora.guardRestoreTitle'), 'Info');
+        return false;
+      }
       if (!isLive(from)) return false;
       try {
         return (await replace(doc, by, { from })) !== null;
@@ -678,10 +691,14 @@ export function BookProvider({ children }: { children: ReactNode }) {
   );
 
   const replaceWith = useCallback(
-    async (doc: Record<string, unknown>, from: Y.Doc | null, by: Opener = BY_WRITER, opts: { job?: DeskJob | null; quiet?: boolean } = {}) => {
+    async (doc: Record<string, unknown>, from: Y.Doc | null, by: Opener = BY_WRITER, opts: { job?: DeskJob | null; quiet?: boolean; allowInAgora?: boolean } = {}) => {
+      if (isActiveAgoraDeskBook() && !opts.allowInAgora) {
+        if (by.by !== 'auto') toast(t('agora.guardBlocked'), 'Info');
+        return null;
+      }
       if (from ? !isLive(from) : current.current !== null) return null;
       try {
-        return await replace(doc, by, { ...opts, from });
+        return await replace(doc, by, { job: opts.job, quiet: opts.quiet, from });
       } catch (e) {
         if (e instanceof DeskBusyError) toast(t('deskbusy.wait'), 'Info');
         else toast(t(e instanceof BookImportError ? 'local.backupBad' : 'local.blocked'), 'HardDrive');
@@ -697,6 +714,11 @@ export function BookProvider({ children }: { children: ReactNode }) {
     (plainOnly = false) => {
       const b = current.current;
       if (!b) return true;
+      // V 2026-12-16: a backup file is the whole book: in a circle, the owner's and co-authors' only
+      if (!isAgoraExportAllowed()) {
+        toast(t('agora.exportOwnersOnly'), 'Info');
+        return false;
+      }
       if (backupBusyRef.current) return false; // the export under way is the one file; the lock box is left as it is
       // BEUK:lockcopy — the lock box read once and emptied at once (1.0's lockFieldsTake, the scope "backup"); a refusal is
       // said in the box

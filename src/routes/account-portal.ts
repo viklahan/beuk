@@ -41,6 +41,12 @@ import { pickLang } from '../i18n/server.js';
 import { ZipWriter } from '../account/zip.js';
 import { sendSignupEmail } from '../email/welcome.js';
 import { twoStepStatus } from '../twostep/store.js';
+import {
+  cleanupMemberOnAccountDeletion,
+  getOwnerDeletionWarning,
+  notifyCircleMembersOfOwnerDeletion,
+  type AgoraHub,
+} from '../agora/index.js';
 
 /**
  * Accounts — "your typesetting portal".
@@ -97,6 +103,7 @@ export interface PortalDeps {
   billing: BillingProvider;
   now?: () => Date;
   limits?: PortalLimits;
+  agoraHub?: AgoraHub;
 }
 
 /** The session's user, or null — for pages, which never answer 401. */
@@ -145,7 +152,7 @@ export function signupConfirmationHook(
 }
 
 export function accountPortalRoutes(deps: PortalDeps): { pages: Router; api: Router } {
-  const { db, config, mailer, tasks, billing } = deps;
+  const { db, config, mailer, tasks, billing, agoraHub } = deps;
   const now = deps.now ?? (() => new Date());
   const limits = deps.limits ?? DEFAULT_PORTAL_LIMITS;
   const lim = (l: { max: number; windowMs: number }) => new SlidingWindowLimiter(l.max, l.windowMs);
@@ -269,6 +276,7 @@ export function accountPortalRoutes(deps: PortalDeps): { pages: Router; api: Rou
         accountPage: '/account',
         plan: await studioPlan(req.user!.id),
         twoStep: await twoStepStatus(db, req.user!.id),
+        ...(agoraHub ? { agoraWarning: await getOwnerDeletionWarning(db, req.user!.id) } : {}),
       });
     } catch (err) {
       return next(err);
@@ -455,6 +463,17 @@ export function accountPortalRoutes(deps: PortalDeps): { pages: Router; api: Rou
         return res.status(403).json({ error: 'current password is incorrect' });
       }
       const billingOutcome = await cancelBillingForDeletedAccount({ db, billing, config }, user.id);
+      if (agoraHub) {
+        await notifyCircleMembersOfOwnerDeletion({
+          db,
+          mailer,
+          hub: agoraHub,
+          ownerUserId: user.id,
+          ownerEmail: user.email,
+          now: now(),
+        });
+        await cleanupMemberOnAccountDeletion({ db, hub: agoraHub, userId: user.id });
+      }
       const result = await deleteAccount(db, config, user.id, billingOutcome.leftForOperator);
       if (billingOutcome.leftForOperator.length) {
         console.warn(

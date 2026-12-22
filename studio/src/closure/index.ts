@@ -469,7 +469,7 @@ export type ClosureApi = {
   dictOpenLangPicker: (anchor?: unknown) => void;
   dictPopClose: () => void;
   dictSyncUi: () => void;
-  dictLangInfo: () => { lang: string; fallback: boolean; book: string; code: string; chosen: boolean };
+  dictLangInfo: () => { lang: string; fallback: boolean; book: string; code: string; chosen: boolean; localOnly?: boolean };
   dictSetLang: (code: string) => boolean;
   dictSupported: () => boolean;
   dict: Record<string, unknown> & { want: boolean; seen: boolean; applying: boolean; spanStart: number; gen: number; rec: unknown };
@@ -629,7 +629,7 @@ export type ClosureApi = {
   removeUploadedFont: (id: string) => void;
   fillFontSelects: () => void;
   refreshFontPickers: () => void;
-  registerUploadedFont: (f: unknown) => Promise<boolean>;
+  registerUploadedFont: (f: unknown, force?: boolean) => Promise<boolean>; // force (BEUK:signatures): a signature redrawn under the same id
   registerAllFonts: () => void;
   registeredFontIds: Record<string, boolean>;
   fontOptionsHtml: (list: string[]) => string;
@@ -1082,6 +1082,7 @@ export type ClosureVars = {
   zenReducedOverride: boolean | null;
   zdHiddenOv: boolean | null;
   dictCtorOverride: unknown;
+  dictLocalBridge: unknown;
   currentCenterTab: string;
   zdTimer: unknown;
   zdStart: number | null;
@@ -1161,8 +1162,8 @@ export const closureLang = (): string => currentLang;
 /* Wave 4b (E1): 1.0's reading desk lives in the preview's own module (src/preview/preview.ts). The main closure's
    deskState / deskSignature are that desk's (read live: before the preview has measured anything, an empty desk, 1.0's
    "still measuring" state), and its renderPreview asks the preview to draw (1.0's Style handlers call it). */
-export type DeskState = { counts: Record<string, number>; total: number; sig: string; words: number; run: unknown };
-const NO_DESK: DeskState = Object.freeze({ counts: Object.freeze({}), total: 0, sig: '', words: 0, run: null }) as DeskState;
+export type DeskState = { counts: Record<string, number>; total: number; sig: string; measured: string; words: number; run: unknown };
+const NO_DESK: DeskState = Object.freeze({ counts: Object.freeze({}), total: 0, sig: '', measured: '', words: 0, run: null }) as DeskState;
 export const previewEnv: { render: () => void; deskSignature: () => string; desk: () => DeskState; device: () => string } = {
   render: () => undefined,
   device: () => DEFAULT_DEVICE,
@@ -1178,6 +1179,9 @@ const liveDesk = {
   },
   get sig() {
     return previewEnv.desk().sig;
+  },
+  get measured() {
+    return previewEnv.desk().measured;
   },
   get words() {
     return previewEnv.desk().words;

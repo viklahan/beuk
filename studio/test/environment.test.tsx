@@ -500,7 +500,8 @@ describe('language detection (lang self-checks): 1.0\'s own detectLanguageInText
 const ES_TEXT = 'El viejo farero subía cada mañana las escaleras de piedra y miraba el mar que brillaba bajo el sol. No hablaba con nadie en el pueblo, pero todos lo conocían y los niños le llevaban pan y cartas. Cuando llegaba el invierno, la niebla cubría el puerto y él encendía la lámpara para los barcos.';
 const openRow = async (label: string, marker: string) => {
   const all = Array.from(document.querySelectorAll<HTMLElement>('#structureScroll .sec-item'));
-  const row = all.find((r) => (r.querySelector('.sec-name')?.textContent ?? '').endsWith(' — ' + label));
+  /* BEUK:barechapter — a chapter titled "Chapter 2" (its number 2) is listed once, as "Chapter 2"; a titled one as "Ch. 2 — Title" */
+  const row = all.find((r) => { const n = r.querySelector('.sec-name')?.textContent ?? ''; return n === label || n.endsWith(' — ' + label); });
   if (!row) throw new Error('no row ' + label + ' in ' + JSON.stringify(all.map((r) => r.querySelector('.sec-name')?.textContent)));
   fireEvent.click(row);
   await waitFor(() => expect(editorText(activeEditor()!.editor).text).toContain(marker), { timeout: 10_000 });

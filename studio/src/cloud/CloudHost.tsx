@@ -15,6 +15,7 @@ import { authAnnounce, bootCloud, cloudLang, cloudUi, deskChanged, loadCloud, ty
 import { importWire } from '../import/import';
 import { platformInit } from './platform';
 import { swRegistration } from '../sw-register';
+import { getAgoraState, isActiveAgoraDeskBook } from '../agora/state';
 
 /* Step 5 wave 7a (H1-H4): 1.0's shelf in the studio — its markup, verbatim (client/index.html #modalAuth, #modalShelf,
    #btnAccount, #netPill, #syncRow; extracted at build time into src/generated/cloud-markup.json), wired as 1.0's
@@ -178,7 +179,7 @@ function wire(cm: CloudClosure, off: (() => void)[]): void {
 }
 
 export function CloudHost() {
-  const { lang } = useLocale();
+  const { t, lang } = useLocale();
   const bk = useBook();
   const confirm = useConfirm();
   const toast = useToast();
@@ -195,7 +196,19 @@ export function CloudHost() {
     return b && live.current.isLive(b.ydoc) ? b.ydoc : null;
   };
   cloudUi.replace = async (doc, from, by, job) => {
-    const b = await live.current.replaceWith(doc, from, by, { job });
+    if (isActiveAgoraDeskBook()) {
+      if (by?.by === 'auto') return null;
+      const activeTitle =
+        getAgoraState().activeBook?.title || live.current.title || t('misc.untitledBook');
+      const ok = await confirm({
+        title: t('agora.guardSwitchTitle'),
+        body: t('agora.guardSwitchBody', { book: activeTitle }),
+        yes: t('agora.guardSwitchYes'),
+        no: t('set.cancel'),
+      });
+      if (ok !== true) return null;
+    }
+    const b = await live.current.replaceWith(doc, from, by, { job, allowInAgora: true });
     return b ? b.ydoc : null;
   };
   cloudUi.confirm = (o) => confirm(o as never);

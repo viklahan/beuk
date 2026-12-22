@@ -33,7 +33,10 @@ export function schoolRoutes(db: Db, config: Config): { pages: Router; api: Rout
   };
 
   // Express routing is not strict, so /school/ lands here too: send it to the one address.
-  pages.get('/school', (req, res) => (req.path.endsWith('/') ? res.redirect(301, '/school') : send(res, renderSchoolHome(ctx(req, res)))));
+  pages.get('/school', (req, res) => {
+    if (req.path.endsWith('/')) return res.redirect(301, '/school');
+    return send(res, renderSchoolHome(ctx(req, res)));
+  });
   pages.get('/school/:course', (req, res, next) => {
     if (!/^[a-z0-9-]+$/.test(req.params.course)) return next();
     const c = ctx(req, res);

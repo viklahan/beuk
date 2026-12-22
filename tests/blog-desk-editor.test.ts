@@ -16,7 +16,10 @@ import {
   findWords, PALETTE, placed, sections, selectionAt, setList, setTextKind, tableAct, toggleCite, whyNot, type Section,
 } from '../tools/blog/desk/editor/blocks.js';
 import { articleToDoc, blockToNode, docToText, flatten, newArticleText, nodeToEl, renumberSources } from '../tools/blog/desk/editor/convert.js';
-import { FRONT_ORDER, getFront, setFront } from '../tools/blog/desk/editor/front.js';
+import { fontStyle as deskFontStyle, FRONT_ORDER, getFront, POST_FONTS as DESK_FONTS, setFront } from '../tools/blog/desk/editor/front.js';
+import { fontSheets, fontStyle, POST_FONTS } from '../src/blog/fonts.js';
+import { renderBlogPost } from '../src/blog/render.js';
+import { testConfig } from './helpers.js';
 import { active, BOLD, ITALIC, linkRange, setLink, toggleOf } from '../tools/blog/desk/editor/marks.js';
 import { schema } from '../tools/blog/desk/editor/schema.js';
 import {
@@ -158,7 +161,9 @@ test('the article rules: each one names what is wrong, in words', () => {
       const got = fails(t, slug);
       assert.ok(got.some((f) => f.startsWith(`${rule}: `) && words.test(f)), `${rule}: ${got.join(' | ')}`);
     };
-    one('a', text.replace('<h2>', '<aside class="pull">\n<p>Two.</p>\n</aside>\n<h2>'), /2 pull quotes/);
+    // V, 2026-12-12: an article holds as many pull quotes as it likes, or none
+    assert.ok(!fails(text.replace('<h2>', '<aside class="pull">\n<p>Two.</p>\n</aside>\n<h2>')).some((f) => f.startsWith('a: ')), 'a second pull quote passes');
+    assert.ok(!fails(text.replace(/<aside class="pull">[\s\S]*?<\/aside>\n/, '')).some((f) => f.startsWith('a: ')), 'no pull quote passes');
     const nine = sources.replace(/<li id="s(\d+)">.*?<\/li>\n/g, (m, n) => (Number(n) > 9 ? '' : m));
     one('b', text.replace(sources, nine).replace(/<sup><a href="#s(1\d|[2-9]\d)">[^<]*<\/a><\/sup>/g, ''), /9 sources/);
     one('c', text.replace(closing, closing.replace(/<(ul|ol)( class="check")?>\n([\s\S]*?)<\/\1>\n/g, '<p>No list.</p>\n')), /holds no list/);
@@ -242,7 +247,7 @@ test('the palette: the 19 blocks in their six groups, each one a block the blog 
   const why = (name: string, i: number) => whyNot(PALETTE.find((e) => e.name === name)!, ed.state, i);
   assert.equal(why('Lede', 0), null);
   assert.match(why('Lede', 3)!, /opens the article/);
-  assert.match(why('Pull quote', 3)!, /one pull quote/);
+  assert.equal(why('Pull quote', 3), null, 'a second pull quote is offered (V, 2026-12-12)');
   assert.match(why('Picture', closing + 1)!, /closing section/);
   assert.equal(why('Picture', closing), null, 'right before the closing heading is the section before it');
   // review, 2026-12-07: the blog's test fails a picture above the first heading
@@ -300,7 +305,7 @@ ${src.slice(at)}`;
   assert.ok(ed.save().text!.includes('<blockquote class="featured">“Words worth a second look.”<cite>Someone else</cite></blockquote>'), 'and a new one added');
   // from the menu, after the first paragraph: an empty featured quote, as many as the writer likes
   const menu = PALETTE.find((e) => e.name === 'Featured quote')!;
-  assert.equal(whyNot(menu, ed.state, 3), null, 'a second one is offered, unlike the pull quote');
+  assert.equal(whyNot(menu, ed.state, 3), null, 'a second one is offered');
   assert.equal(serialize(nodeToEl(menu.make!())!), '<blockquote class="featured"></blockquote>');
   // saved empty and opened again, a quote or a featured quote is still one to write in: before caf0e32b an empty
   // quote came back locked ("the editor cannot hold it"), its missing last child read as a cite
@@ -565,6 +570,47 @@ test('the front matter: a value changed where it stands, a new key put in the im
   assert.deepEqual(setFront(odd, 'category', 'Type')[2], { key: '', value: '', raw: 'not a key line' });
   // the article as written: the order the rules check
   assert.deepEqual(FRONT_ORDER.slice(0, 3), ['title', 'category', 'date']);
+});
+
+test('an article\'s own fonts: the desk offers the families the blog serves, the front matter keeps them, the page sets them (V, 2026-12-12)', () => {
+  // the two lists are one list, and each family is declared by the sheet named for it
+  assert.deepEqual(DESK_FONTS.map(([name, sheet, generic]) => [name, { sheet, generic }]), Object.entries(POST_FONTS));
+  const sheetFile = { site: 'fonts-site.css', fonts: 'fonts.css', display: 'fonts-display.css', scripts: 'fonts-scripts.css' };
+  const sheets = new Map(Object.entries(sheetFile).map(([k, f]) => [k, readFileSync(path.join(ROOT, '..', '..', '..', 'client', 'assets', 'fonts', f), 'utf8')]));
+  for (const [name, sheet] of DESK_FONTS) assert.ok(sheets.get(sheet)!.includes(`font-family: '${name}'`), `${name} is declared in ${sheetFile[sheet]}`);
+  assert.equal(deskFontStyle('Lora', 'Playfair Display'), fontStyle('Lora', 'Playfair Display'));
+  assert.equal(deskFontStyle('', 'Cinzel'), fontStyle(null, 'Cinzel'));
+  assert.equal(fontStyle(null, null), '');
+  assert.deepEqual(fontSheets(['Karla', null]), [], 'a face of the blog\'s own sheet asks for no other');
+  assert.deepEqual(fontSheets(['Lora', 'Pinyon Script']), ['/assets/fonts/fonts.css', '/assets/fonts/fonts-display.css']);
+
+  const blog = loadBlogContent('en');
+  const p = blog.posts[0];
+  // an article that names none is the page it was
+  const plain = renderBlogPost(testConfig(), blog, p);
+  assert.ok(plain.includes('<article class="post">') && !plain.includes('/assets/fonts/fonts.css'));
+  const set = renderBlogPost(testConfig(), blog, { ...p, bodyFont: 'Lora', headingFont: 'Abril Fatface' });
+  assert.ok(set.includes(`<article class="post" style="--book:'Lora','Literata',serif;--post-head:'Abril Fatface','Literata',serif">`), set.match(/<article class="post"[^>]*>/)?.[0]);
+  assert.ok(set.includes('<link rel="stylesheet" href="/assets/fonts/fonts.css" />') && set.includes('<link rel="stylesheet" href="/assets/fonts/fonts-display.css" />'));
+
+  // the front matter: the two keys before importedFrom, a font the blog does not serve refused in words
+  const text = readFileSync(path.join(p.dir, 'post.html'), 'utf8');
+  const a = parseArticle(text);
+  const front = setFront(setFront(a.front, 'headingFont', 'Cinzel'), 'bodyFont', 'Lora');
+  const keys = front.map((l) => l.key);
+  assert.equal(keys.indexOf('headingFont'), keys.indexOf('bodyFont') + 1);
+  if (keys.includes('importedFrom')) assert.equal(keys.indexOf('importedFrom'), keys.indexOf('headingFont') + 1);
+  const dir = mkdtempSync(path.join(tmpdir(), 'desk-fonts-'));
+  try {
+    cpSync(p.dir, dir, { recursive: true });
+    const fails = (t: string) => checkArticle({ text: t, slug: p.slug, dir, published: blog }).filter((c) => c.status === 'fail').map((c) => `${c.rule}: ${c.says}`);
+    const at = text.indexOf('\n---\n');
+    const withFonts = (body: string) => (text.includes('\nimportedFrom: ') ? text.replace('\nimportedFrom: ', `\nbodyFont: ${body}\nimportedFrom: `) : `${text.slice(0, at)}\nbodyFont: ${body}${text.slice(at)}`);
+    assert.deepEqual(fails(withFonts('Lora')), []);
+    assert.ok(fails(withFonts('Comic Sans MS')).some((f) => f.startsWith('n: ') && /not a font the blog serves/.test(f)), fails(withFonts('Comic Sans MS')).join(' | '));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('bold and italic: on writes strong and em, off takes away either stored form; a link is set, changed and taken away', () => {

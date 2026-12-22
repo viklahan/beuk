@@ -278,6 +278,12 @@
 .ms-editor .ms-rev-del.is-active {
   background: color-mix(in srgb, var(--bad) 26%, transparent);
 }
+/* a block break suggested away (a join): the struck pilcrow stands for it; never selected or copied as text */
+.ms-editor .ms-rev-pilcrow {
+  padding-inline: 1px;
+  user-select: none;
+  font-style: normal;
+}
 .ms-editor .ms-rev-ins {
   display: inline;
   padding-inline: 3px;

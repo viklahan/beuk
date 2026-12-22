@@ -7,8 +7,11 @@ import { CovenantMarks } from '../covenant/marks';
 import { attachEditorExtras } from './extras';
 import { holdPositionMigrations, wrapUndoInTransaction } from './positionMigrations';
 import { CaretKeeper, type KeeperResult } from './caretKeeper';
+import { installAnchorRide } from '../revision/ride';
+import { installStepWriter } from './stepWriter';
 import { WriterNotes } from './writerNote';
 import type { RescueReport } from './rescueEditor';
+import { AgoraPresenceExtension } from '../agora/presence';
 
 export { positionMigrationStore } from './positionMigrations';
 export type { EditorPictures } from './schema';
@@ -47,7 +50,7 @@ export function createChapterEditor(o: ChapterEditorOptions): Editor {
   const held = holdPositionMigrations(o.fragment);
   const editor = new Editor({
     element: o.element,
-    extensions: [...bookExtensions(o.pictures), Collaboration.configure({ fragment: o.fragment }), CaretKeeper.configure({ fragment: o.fragment, onResult: o.onCaretResult, onRescue: o.onRescueResult }), BookBehaviour.configure({ onRefuse: o.onRefuse }), CovenantMarks, WriterNotes],
+    extensions: [...bookExtensions(o.pictures), Collaboration.configure({ fragment: o.fragment }), CaretKeeper.configure({ fragment: o.fragment, onResult: o.onCaretResult, onRescue: o.onRescueResult }), BookBehaviour.configure({ onRefuse: o.onRefuse }), CovenantMarks, WriterNotes, AgoraPresenceExtension],
     injectCSS: false,
     enableInputRules: false,
     enablePasteRules: false,
@@ -65,6 +68,12 @@ export function createChapterEditor(o: ChapterEditorOptions): Editor {
   });
   wrapUndoInTransaction(editor, held);
   editor.on('destroy', held.release);
+  // the step writer (editor/stepWriter.ts, behind STEP_WRITER): a text-only change written to Yjs from its own steps;
+  // installed before the ride, so the ride wraps it; off again on destroy
+  editor.on('destroy', installStepWriter(editor));
+  // BEUK:suggest — suggestions' anchors re-pointed in the binding's own write of each of this editor's changes
+  // (revision/ride.ts); off again on destroy
+  editor.on('destroy', installAnchorRide(editor));
   // behaviour registered by modules that load later (editor/extras.ts): this editor gets it now and as it arrives
   attachEditorExtras(editor);
   return editor;

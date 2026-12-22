@@ -390,6 +390,14 @@ const EMAIL_KIND_NEEDLES: Record<string, string> = {
   'arc-author-waiting': 'when a reader is waiting for your approval',
   // The send in src/arc/mail.ts that every reader email goes through (Task 2's own kind).
   'arc-reader': 'Every email to a reader says why it was sent',
+  // Agora (writing circles), sent only while AGORA_ENABLED is on.
+  'agora-invite': 'an invitation to write a book with its owner',
+  'agora-removed': 'when the owner removes you from a circle',
+  'agora-circle-closed': 'closes the circle',
+  'agora-book-deleted': 'deletes the book',
+  'agora-owner-deleted': 'or deletes their account',
+  // Part 3 (2026-12-16; the privacy wording awaits V's approval)
+  'agora-assigned': 'when someone in the circle assigns you a comment',
 };
 
 function srcKinds(): Set<string> {

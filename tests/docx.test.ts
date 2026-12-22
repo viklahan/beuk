@@ -182,3 +182,12 @@ test('the title page (BEUK:wordtitle): where the book puts it, on a page of its 
   assert.deepEqual(document({ paraMode: 'indent' }, [{ type: 'chapter', kind: 'body', number: '1', title: 'Start', content: 'Text.' }]).parts,
     [...T, '[break]', '[Heading1|Chapter 1: Start|{}]', '[content chapter]']);
 });
+
+test('a chapter whose heading was only "Chapter One" is written once, not "Chapter One: Chapter One" (BEUK:barechapter)', () => {
+  const parts = document({ paraMode: 'indent' }, [
+    { type: 'chapter', kind: 'body', number: 'One', title: 'Chapter One', content: 'Text.' },
+    { type: 'chapter', kind: 'body', number: '2', title: 'Start', content: 'Text.' },
+  ]).parts;
+  assert.ok(parts.includes('[Heading1|Chapter One|{}]'), parts.join(' '));
+  assert.ok(parts.includes('[Heading1|Chapter 2: Start|{}]'), parts.join(' '));
+});

@@ -97,8 +97,8 @@ export interface SchoolPageOpts {
   path: string;
   body: string;
   data?: string;
-  /** Which School tab is current: the courses, Beuk Weekly or Bowmarket. */
-  tab?: 'courses' | 'weekly' | 'bowmarket';
+  /** Which School tab is current: the courses, Beuk Weekly, Bowmarket or The Bodega. */
+  tab?: 'courses' | 'weekly' | 'bowmarket' | 'drops';
   /** Extra stylesheets after school.css (the Weekly's fonts and paper). */
   css?: string[];
   /** Extra scripts after school.js (deferred, same origin). */
@@ -109,7 +109,7 @@ export interface SchoolPageOpts {
 }
 
 /** The School's page shell: the public site's top bar and footer, School
- *  current, and the School's own Courses · Beuk Weekly · Bowmarket tabs. */
+ *  current, and the School's own Courses · Beuk Weekly · Bowmarket · The Bodega tabs. */
 export function schoolPage(config: Config, opts: SchoolPageOpts): string {
   const tab = opts.tab ?? 'courses';
   const lang = opts.lang ?? 'en';
@@ -166,6 +166,7 @@ export function schoolPage(config: Config, opts: SchoolPageOpts): string {
         <a href="/school"${tab === 'courses' ? ' aria-current="page"' : ''}>${link('school.tab.courses')}</a>
         <a href="/school/weekly"${tab === 'weekly' ? ' aria-current="page"' : ''}>${link('school.tab.weekly')}</a>
         <a href="/school/bowmarket"${tab === 'bowmarket' ? ' aria-current="page"' : ''}>${link('school.tab.bowmarket')}</a>
+        <a href="/bodega"${tab === 'drops' ? ' aria-current="page"' : ''}>${link('school.tab.drops')}</a>
       </div>
     </nav>
 
@@ -253,7 +254,6 @@ export function renderSchoolHome(ctx: SchoolCtx): string {
           <h1>${escText(t(lang, 'school.home.heading'))}</h1>
           <p class="lede">${escText(t(lang, 'school.home.lede'))}</p>
         </header>
-
         <section class="stages" aria-labelledby="stage-q">
           <p class="kicker" id="stage-q">${escText(t(lang, 'school.stages.question'))}</p>
           <div class="chips" role="group" aria-label="${escAttr(t(lang, 'school.stages.aria'))}">${chips}</div>

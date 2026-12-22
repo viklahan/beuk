@@ -22,7 +22,10 @@ export function sectionName(s: SectionLike, t: T): string {
   const title = typeof s.title === 'string' ? s.title : s.title == null ? '' : String(s.title);
   const num = s.number;
   if (s.type === 'part') return (num ? t('import.type.part') + ' ' + num + ' — ' : '') + (title || t('side.untitled'));
-  if (s.kind === 'body') return (num ? t('side.chapterAbbr') + ' ' + num + ' — ' : '') + (title || t('side.untitled'));
+  /* BEUK:barechapter (V, 2026-12-20) — a title that is the label and the number again ("Chapter One") stands once,
+     not "Ch. One — Chapter One" (1.0's chapterNumShown) */
+  const same = !!num && title.trim().replace(/\s+/g, ' ').toLowerCase() === ('chapter ' + String(num).trim()).toLowerCase();
+  if (s.kind === 'body') return (num && !same ? t('side.chapterAbbr') + ' ' + num + ' — ' : '') + (title || t('side.untitled'));
   return title;
 }
 

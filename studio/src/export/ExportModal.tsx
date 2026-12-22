@@ -1,4 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AgoraExportSection } from '../agora/AgoraExportSection';
+import { isAgoraExportAllowed } from '../agora/state';
+import { isAgoraExportVisible, useAgoraState } from '../agora/state';
 import { ArcSection, arcShown } from '../arc/ArcPanel';
 import { cloudIfLoaded } from '../cloud/cloud';
 import { createPortal } from 'react-dom';
@@ -186,6 +189,7 @@ function setBuilt(v: boolean): void {
  *  While part of the book has not arrived in this tab, it does not open, and the reason is said (R34). */
 export function exportOpen(): void {
   if (!built || !opener) return;
+  if (!isAgoraExportAllowed()) return; // the button says why (src/shell/Shell.tsx)
   const b = opener;
   const end = exportBegin();
   if (!end) return sayExportRefused();
@@ -218,12 +222,51 @@ export function ExportModal() {
   // ARC slice 1: the ARC panel's section (src/arc/ArcPanel.tsx), appended to the modal's box once it is built; the
   // archive group claims it (src/export/groups.ts). Hidden unless signed in with the book on the shelf (arcShown), so a
   // section with nothing in it never shows the archive group by itself.
+  const ag = useAgoraState();
+  const agoraVisible = isAgoraExportVisible(ag);
+  const [agoraSec, setAgoraSec] = useState<HTMLElement | null>(null);
   const [arcSec, setArcSec] = useState<HTMLElement | null>(null);
   const [outlineExportSec, setOutlineExportSec] = useState<HTMLElement | null>(null);
   const [projectArchiveSec, setProjectArchiveSec] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
     if (arcSec) arcSec.hidden = !arcShown();
   });
+  // Mount #agoraExportSec right before #betaSec ("Beta readers") ONLY while Agora is available;
+  // when Agora is off it stays completely absent from the DOM so solo export layout & tests stay identical.
+  useLayoutEffect(() => {
+    const modal = backs.current.modal;
+    if (!modal || !agoraVisible) {
+      setAgoraSec((prev) => {
+        prev?.remove();
+        return null;
+      });
+      return;
+    }
+    const existing = modal.querySelector<HTMLElement>('#agoraExportSec');
+    if (existing) {
+      setAgoraSec(existing);
+      return;
+    }
+    const sec = document.createElement('div');
+    sec.id = 'agoraExportSec';
+    sec.className = 'fmt-sec';
+    const beta = modal.querySelector<HTMLElement>('#betaSec');
+    const archiveBody = modal.querySelector<HTMLElement>('#exgBody-archive');
+    if (beta) {
+      beta.before(sec);
+    } else if (archiveBody) {
+      const archive = archiveBody.querySelector<HTMLElement>('#archiveSec');
+      const arc = archiveBody.querySelector<HTMLElement>('#arcSec');
+      const pa = archiveBody.querySelector<HTMLElement>('#projectArchiveSec');
+      if (archive) archive.after(sec);
+      else if (arc) arc.before(sec);
+      else if (pa) pa.before(sec);
+      else archiveBody.append(sec);
+    } else {
+      (modal.querySelector<HTMLElement>('.modal') ?? modal).append(sec);
+    }
+    setAgoraSec(sec);
+  }, [agoraVisible, proofHost]);
   exportUi.toast = (msg, icon) => toast(msg, toastIcon(icon));
   if (!host.current && typeof document !== 'undefined') {
     host.current = document.createElement('div');
@@ -368,6 +411,7 @@ export function ExportModal() {
       backs.current = NO_BACKS;
       setOpen(CLOSED);
       setProofHost(null);
+      setAgoraSec(null);
       setArcSec(null);
       setOutlineExportSec(null);
       setProjectArchiveSec(null);
@@ -412,6 +456,7 @@ export function ExportModal() {
       })}
       <LockPdfStack />
       {proofHost ? createPortal(<ExportProof />, proofHost) : null}
+      {agoraSec ? createPortal(<AgoraExportSection onCloseExport={() => stackClose('modal')} />, agoraSec) : null}
       {arcSec ? createPortal(<ArcSection />, arcSec) : null}
       {outlineExportSec ? createPortal(<OutlineExportSection />, outlineExportSec) : null}
       {projectArchiveSec ? createPortal(<ProjectArchiveSection />, projectArchiveSec) : null}

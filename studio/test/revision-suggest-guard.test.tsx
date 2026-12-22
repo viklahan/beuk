@@ -11,7 +11,10 @@ import { toBook } from '../src/editor/bridge';
 import { applyTextEdit, editorText } from '../src/editor/insert';
 import { desk } from '../src/environment/page';
 import { writeChapterText } from '../src/findreplace/book';
+import { openFind, resetFind, setFind } from '../src/findreplace/state';
+import { applyEdits, findIn, readText } from '../src/findreplace/match';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
+import { acceptSuggestions } from '../src/revision/accept';
 import { readSectionRevisions } from '../src/revision/model';
 import { resetEditorialUi, setSuggestModeForTests, setWriteMode } from '../src/revision/state';
 import { fixtures } from './fixtures';
@@ -43,6 +46,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   setSuggestModeForTests(null);
+  resetFind();
   cleanup();
   resetEditorialUi();
   vi.restoreAllMocks();
@@ -135,12 +139,13 @@ describe('Suggest mode: no path changes the words', () => {
     });
     await settle();
     expect(s.text()).toBe(before);
-    expect(s.revisions()).toHaveLength(1);
-    const r = s.revisions()[0]!;
-    // accepted, it gives exactly the text the drop would have made
-    expect(before.slice(0, (r.anchor as { start: number }).start) + r.proposed + before.slice((r.anchor as { end: number }).end)).toBe(
-      before.slice(3, 20) + before.slice(0, 3) + before.slice(20),
-    );
+    // a move is two suggestions (design, "Left to the builder"): the words out where they were, and in where dropped
+    expect(s.revisions().map((r) => r.kind).sort()).toEqual(['delete', 'insert']);
+    // accepted, they give exactly the text the drop would have made
+    await act(async () => {
+      acceptSuggestions(s.ed, s.ydoc, s.sec as never, null);
+    });
+    expect(s.text()).toBe(before.slice(3, 20) + before.slice(0, 3) + before.slice(20));
   });
 
   it("the toolbar's text tools (applyTextEdit) become a suggestion; the words stay, and the editor's text reads true after", async () => {
@@ -235,6 +240,55 @@ describe('Suggest mode: no path changes the words', () => {
     });
     await waitFor(() => expect(s.text()).toBe(before.slice(0, 4) + before.slice(12)));
     expect(s.revisions()).toHaveLength(0);
+  });
+});
+
+describe('Suggest mode: the writers outside the editor (review I1, M2)', () => {
+  it('Replace all in the chapter makes one suggestion per match, says so with no Undo, and the stored chapter does not move', async () => {
+    const s = await open(true);
+    const stored = fragmentText(bodyFragment(s.ydoc, s.key)!);
+    // a plain word the chapter holds more than once (outside any markup)
+    const counts = new Map<string, number>();
+    for (const w of stored.split(/[^A-Za-z]+/)) if (/^[a-z]{4,}$/.test(w)) counts.set(w, (counts.get(w) ?? 0) + 1);
+    const word = [...counts].sort((a, b) => b[1] - a[1])[0]![0];
+    // the find bar's own engine: its matches, the ones it can replace, and what Replace all writes in Write mode
+    const reading = readText(stored)!;
+    const W = word.toUpperCase();
+    const safe = findIn(reading, { query: word, matchCase: true, wholeWord: true }).filter((m) => applyEdits(reading, [{ start: m.start, end: m.end, to: W }]) !== null);
+    const n = safe.length;
+    const written = applyEdits(reading, safe.map((m) => ({ start: m.start, end: m.end, to: W })))!;
+    expect(n, 'the chapter has the word more than once').toBeGreaterThan(1);
+    await act(async () => {
+      openFind(true);
+      setFind({ query: word, to: W, wholeWord: true, matchCase: true, scope: 'chapter' });
+    });
+    await waitFor(() => expect(document.getElementById('frReplaceAll')).not.toBeNull());
+    await act(async () => {
+      fireEvent.click(document.getElementById('frReplaceAll')!);
+    });
+    await settle();
+    expect(fragmentText(bodyFragment(s.ydoc, s.key)!)).toBe(stored);
+    expect(s.text()).toBe(stored);
+    expect(s.revisions()).toHaveLength(n);
+    expect(s.revisions().every((r) => r.kind === 'replace' && r.original === word && r.proposed === W)).toBe(true);
+    await waitFor(() => expect(s.toasts().some((x) => x.includes(`${n} suggestions`))).toBe(true));
+    // and accepting them all gives what Replace all gives in Write mode
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnRevAcceptAll')!);
+    });
+    await waitFor(() => expect(s.text()).toBe(written));
+  });
+
+  it('Auto-format is refused in Suggest mode, with the word to the writer; the chapter does not move', async () => {
+    const s = await open(true);
+    const stored = fragmentText(bodyFragment(s.ydoc, s.key)!);
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnBeautify')!);
+    });
+    await settle();
+    expect(fragmentText(bodyFragment(s.ydoc, s.key)!)).toBe(stored);
+    expect(s.revisions()).toHaveLength(0);
+    await waitFor(() => expect(s.toasts().some((x) => x.includes('turn Suggest off'))).toBe(true));
   });
 });
 

@@ -354,7 +354,7 @@ export const VARS = ['insVarPick', 'insCache', 'insFacts',
   // wave 3a: the writing log, its clock and the Goals room's view state
   'wlog', 'wlogRebase', 'wlogLastTick', 'wlogFgOverride', 'goalJustWriteCache', 'goalKeptPeriod', 'goalCalCursor', 'roadState',
   // wave 3a: Zen's and dictation's test overrides and transition flag, 1.0's centre tab
-  'zenTransitioning', 'zenReducedOverride', 'zdHiddenOv', 'dictCtorOverride', 'currentCenterTab',
+  'zenTransitioning', 'zenReducedOverride', 'zdHiddenOv', 'dictCtorOverride', 'dictLocalBridge', 'currentCenterTab',
   // wave 3a: the day cycle's clock state (1.0's window.beukZen.dayTimerActive / dayRunning)
   'zdTimer', 'zdStart',
   // wave 4a: the theme creator's draft and the font pickers' signature

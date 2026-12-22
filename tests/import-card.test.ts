@@ -26,6 +26,10 @@ const HOLDS: Record<string, string[]> = {
   // the offer to repair a styleless file's structure (2026-12-09, BEUK:importrepair)
   'ir.acc.h.repair': [],
   'ir.card.repairHead': ['{n}'], 'ir.card.repairHeadPlural': ['{n}'], 'ir.card.repairLede': [], 'ir.card.repairGo': [],
+  // a file whose new pages did not come in as chapters (2026-12-15, BEUK:fewchapters)
+  'ir.card.fewHead': ['{n}'], 'ir.card.fewHeadPlural': ['{n}'], 'ir.card.fewIntoOne': [], 'ir.card.fewIntoNone': [], 'ir.card.fewStyle': ['{style}'], 'ir.card.fewNoStyle': [], 'ir.card.fewRepair': [],
+  // a file whose contents page names sections that came in as plain lines (2026-12-18, BEUK:contentstitles)
+  'ir.card.tocHead': ['{n}'], 'ir.card.tocHeadPlural': ['{n}'], 'ir.card.tocWhy': [], 'ir.card.tocRepair': [],
   'ir.card.titleChars': ['{n}'], 'ir.card.titleCharsPlural': ['{n}'], 'ir.card.titleCounts': ['{n}'], 'ir.card.titleCountsPlural': ['{n}'], 'ir.card.titlePics': ['{n}'], 'ir.card.titlePicsPlural': ['{n}'],
   'ir.card.titleNotes': ['{n}'], 'ir.card.titleNotesPlural': ['{n}'], 'ir.card.titleThings': ['{n}'], 'ir.card.noTally': [], 'ir.card.figFile': [], 'ir.card.figBook': [], 'ir.card.figAside': [], 'ir.card.joined': [],
   'ir.card.more': ['{n}'], 'ir.card.morePlural': ['{n}'], 'ir.card.seeThem': [], 'ir.card.countDiffers': ['{what}', '{file}', '{book}', '{why}'], 'ir.card.pics': ['{n}'], 'ir.card.picsPlural': ['{n}'],

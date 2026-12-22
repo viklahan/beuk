@@ -5,8 +5,8 @@ import { useLocale } from '../i18n/LocaleProvider';
 import { Dialog } from '../shell/Dialog';
 import { Icon } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
-import { LibraryGrid, useLibrary, useLibraryActions } from './Library';
-import { addPicture, PICTURE_ACCEPT, PICTURE_ADDED, PICTURE_TYPE_REFUSED, readPictureFile, sectionKey, sectionMapById, setSectionKeys } from './pictures';
+import { LibraryGrid, useLibrary } from './Library';
+import { addOrReusePicture, PICTURE_ACCEPT, PICTURE_ADDED, PICTURE_TYPE_REFUSED, readPictureFile, sectionKey, sectionMapById, setSectionKeys } from './pictures';
 import { sceneAltOffer, sceneEntry, scenesWith, scenesWithout, stockPicture, suggestVerdict } from './scene';
 import { stockDownload, stockSearch, stockThumb } from './stock';
 
@@ -19,9 +19,9 @@ import { stockDownload, stockSearch, stockThumb } from './stock';
    joins the library at once, as in 1.0). The scene entry is 1.0's
    { at, imageId, name, caption, alt } in the section's `scenes`. */
 
-type Props = { c: Closure; ydoc: Y.Doc; sectionId: unknown; at: number; onClose: () => void };
+type Props = { c: Closure; ydoc: Y.Doc; sectionId: unknown; at: number; onClose: () => void; onManage: () => void };
 
-export function SceneDialog({ c, ydoc, sectionId, at, onClose }: Props) {
+export function SceneDialog({ c, ydoc, sectionId, at, onClose, onManage }: Props) {
   const { t } = useLocale();
   const toast = useToast();
   const lib = useLibrary(ydoc, true);
@@ -29,8 +29,6 @@ export function SceneDialog({ c, ydoc, sectionId, at, onClose }: Props) {
   const file = useRef<HTMLInputElement>(null);
   const altEl = useRef<HTMLInputElement>(null);
   const queryEl = useRef<HTMLInputElement>(null);
-  // 1.0's imglibRemove clears scenePending.imageId when that picture is removed
-  const actions = useLibraryActions(ydoc, lib, undefined, (ids) => setImageId((cur) => (cur && ids.includes(cur) ? null : cur)));
   // 1.0's openScenePicker: scenePending and the fields from the break's entry
   const [init] = useState(() => {
     const s = { scenes: sectionKey(sectionMapById(ydoc, sectionId), 'scenes') };
@@ -63,11 +61,10 @@ export function SceneDialog({ c, ydoc, sectionId, at, onClose }: Props) {
       toast(up.why === 'type' ? PICTURE_TYPE_REFUSED : t('toast.coverReadFail'), 'TriangleAlert');
       return;
     }
-    const im = { id: c.api.uid(), ...up.im } as BookImage;
-    addPicture(c, ydoc, im);
-    select(im.id, undefined, im);
+    const got = addOrReusePicture(c, ydoc, { id: c.api.uid(), ...up.im } as BookImage);
+    select(got.im.id, undefined, got.im);
     lib.refresh();
-    toast(PICTURE_ADDED, 'Image');
+    toast(got.reused ? t('pics.already', { name: got.im.name }) : PICTURE_ADDED, 'Image');
   };
 
   const confirm = () => {
@@ -127,12 +124,11 @@ export function SceneDialog({ c, ydoc, sectionId, at, onClose }: Props) {
       setStatus(t('covermk.photoFail'));
       return;
     }
-    const im = stockPicture(c.api.uid(), ph, got.type, got.data) as BookImage;
-    addPicture(c, ydoc, im);
-    select(im.id, ph.alt || '', im);
+    const added = addOrReusePicture(c, ydoc, stockPicture(c.api.uid(), ph, got.type, got.data) as BookImage);
+    select(added.im.id, ph.alt || '', added.im);
     lib.refresh();
     setStatus('');
-    toast(t('covermk.photoUse'), 'Image');
+    toast(added.reused ? t('pics.already', { name: added.im.name }) : t('covermk.photoUse'), 'Image');
   };
 
   return (
@@ -155,12 +151,16 @@ export function SceneDialog({ c, ydoc, sectionId, at, onClose }: Props) {
           {t('scene.libraryLabel')}
         </label>
         <div className="img-lib" id="sceneLib" style={{ marginTop: 8 }} ref={grid}>
-          {view && <LibraryGrid view={view} attr="data-sceneimg" selected={imageId} empty={t('scene.noLibrary')} onPick={(id) => select(id)} onDelete={actions.requestDelete} />}
+          {view && <LibraryGrid view={view} attr="data-sceneimg" selected={imageId} empty={t('scene.noLibrary')} onPick={(id) => select(id)} />}
         </div>
         <div className="fmt-actions" style={{ margin: '10px 0 4px' }}>
           <button className="tb-btn" id="btnSceneUpload" type="button" onClick={() => file.current?.click()}>
             <Icon name="Upload" />
             <span>{t('scene.upload')}</span>
+          </button>
+          <button className="tb-btn" id="btnSceneManage" type="button" onClick={onManage}>
+            <Icon name="Images" />
+            <span>{t('pics.manage')}</span>
           </button>
           <button className="tb-btn" id="btnSceneSuggest" type="button" aria-expanded={suggest} onClick={toggleSuggest}>
             <Icon name="Sparkles" />
@@ -178,7 +178,7 @@ export function SceneDialog({ c, ydoc, sectionId, at, onClose }: Props) {
               id="sceneSuggestQuery"
               type="text"
               style={{ flex: '1 1 220px' }}
-              aria-label="Suggestion search words"
+              aria-label={t('scene.suggest')}
               ref={queryEl}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -254,7 +254,6 @@ export function SceneDialog({ c, ydoc, sectionId, at, onClose }: Props) {
           }}
         />
       </Dialog>
-      {actions.confirm}
     </>
   );
 }

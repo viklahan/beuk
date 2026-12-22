@@ -4,7 +4,7 @@
   "exportedAt": "2026-10-28T00:38:20.508Z",
   "book": {
     "meta": {
-      "title": "Four Kitchens — Book One",
+      "title": "Four Kitchens",
       "subtitle": "Recipes from four tables",
       "author": "Mina Ortega",
       "publisher": "",
@@ -17,7 +17,8 @@
       "description": "Four dishes from four kitchens: Hyderabad, Naples, Tokyo and Mexico City.",
       "a11ySummary": "",
       "bookId": "urn:uuid:251a9f7f-7a72-46d5-8976-5bc74d0e17c8",
-      "series": "Four Kitchens"
+      "series": "Four Kitchens",
+      "seriesNumber": 1
     },
     "theme": {
       "bodyFont": "Source Sans 3",
@@ -180,6 +181,7 @@
     "slimmed": [
       "images[0].data"
     ],
-    "why": "Series book with colour, no bible"
+    "why": "Series book with colour, no bible",
+    "edited": "V's ruling 2026-12-01 (\"same for Four Kitchens and Salt Road\", after The Lantern Coast): the title is \"Four Kitchens\". The gallery backup said \"Four Kitchens — Book One\"; \"Book One\" is series information, so it is meta.seriesNumber 1 beside the existing meta.series \"Four Kitchens\". The book has no cover, so there is no cover title to match. Its \"Also by\" page names the other books in the writer's own words and is left as it is. Nothing else changed."
   }
 }

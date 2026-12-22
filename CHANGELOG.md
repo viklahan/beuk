@@ -4,6 +4,223 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-20 — "Chapter One" is named once, and a title page made by another tool is a title page
+
+A chapter whose heading was only "Chapter One" (or "Chapter 3") said it twice: "Ch. One — Chapter One" in the
+outline, a "Chapter One" line over a "Chapter One" title on its opening page, "Chapter One: Chapter One" in the
+Word, Markdown, manuscript and audiobook exports. Where the title is the label and the number again, it now stands
+once, everywhere; the book still holds the number and the heading as the file gave them, and a chapter with a title
+of its own keeps "Chapter Two" before "The Muster".
+
+An EPUB whose title page does not say what it is (no `epub:type`) but holds nothing except the book's title and its
+author, as the book's details name them, is read as the title page. It used to come in as a two-word chapter.
+
+When the writer presses Repair on a file whose contents page names its sections, a bare "Chapter One" heading that
+stands before the contents page, and that the contents page does not list, is no longer kept as a chapter: one EPUB
+maker sets that heading over the manuscript's own title page. The lines under it are read as the book's front, as
+every front is: the subtitle goes to the book's details, the email and phone to the manuscript details (never into
+the book), and the dedication to the Dedication page. Its two words are counted with the title page's.
+
+## 2026-12-18 — A file's own contents page can rebuild its sections
+
+Some files reach Beuk with every title as a plain paragraph: an EPUB made in one chapter file with no
+headings, a manuscript styled by hand. Their stories ran on into one section (a writer's book came in as a
+single 51,221-word Preface) and the import said nothing. When the file has a typed contents page ("Contents"
+or "Table of Contents", then three or more titles with their page numbers, arabic or roman), the import card
+now says how many of the sections it names came in as plain lines, and offers Repair: a section opens at each
+line the contents page names, its words exactly as typed, and the contents page itself is set aside as the
+typed contents. Nothing moves until the writer presses it, and History keeps the import before it. "Table Of
+Content", as writers type it, is read as a contents title wherever a heading names it.
+
+Also fixed: the repair wrote "# # Preface" (a page titled "# Preface") when a named page's line was already a
+heading, as the page-start repair makes it.
+
+## 2026-12-16 — Agora: give a comment to someone, and check before exporting with comments open
+
+In a writing circle a comment can now be given to the member who should act on it. The owner and co-authors
+assign any comment; an editor or reviewer only one they wrote; a viewer cannot be given one. The card says
+"Assigned to you" or "Assigned to" and the name, and the Feedback panel has an "Assigned to me" filter with a
+count (open comments only). The person given a comment gets one email: who gave it, the chapter, and the
+comment's own words, never the book's text, at most once per comment in ten minutes, and its button opens the
+book at that comment. Leaving the circle, being removed or becoming a viewer clears that member's assignments.
+
+Pressing Export on a circle book with comments still open lists them by chapter first. The owner chooses
+Resolve first or Export anyway; a co-author can only resolve first, and is told the owner can export anyway.
+beuk.studio/agora says so under "Who can do what", and no longer lists Conversations as coming.
+
+## 2026-12-16 — The Agora page says who can do what
+
+beuk.studio/agora names every role in a circle and what it can do: the owner, a co-author, a reviewer and a
+viewer, read from the rules the server keeps (a test fails when the roles an owner can invite change and the
+page does not). The page named only co-authors and viewers before. Comments are in the circle already, so the
+"Conversations" line under "Coming after that" now names what is still to come: giving a comment to the
+person who should act on it, and a check before exporting a book with comments still open. The cards and
+the paragraph on lapsed plans also say who exports: the owner and co-authors, not reviewers or viewers.
+
+## 2026-12-16 — In a circle, the owner and co-authors export the book
+
+A writing circle's reviewers and viewers read the book in the studio but no longer take it away: the Export button
+says "Only the book’s owner and co-authors can export it." (on the button and when pressed) and opens nothing, and
+"Export a backup" downloads nothing and says the same. The owner and co-authors export as before. This is the
+studio's door, not a lock on the words: a reviewer or viewer still reads every word of the book.
+
+## 2026-12-16 — Agora's live socket moves to /agora/ws; /agora is the public page again
+
+Since Agora Part 1 came in (2026-12-14), Caddy sent `/agora` to the app for the live socket, which shadowed the
+public Agora page (`client/site/agora.html`): beuk.studio/agora answered "Cannot GET /agora" though the sitemap
+listed it. The socket now lives at `/agora/ws` (`AGORA_SOCKET_PATH` in `src/book/agoraWire.ts`, which both the
+server and Studio's transport read), Caddy sends only `/agora/*` to the app, and `/agora` is the page again. A
+site-pages check now fails when any earlier matcher takes a page's exact path.
+
+## 2026-12-15 — The missing-chapters warning reads OpenDocument and RTF files too
+
+The import card's warning about a book whose new pages did not come in as chapters now reads OpenDocument (.odt)
+and RTF files as well as Word files: a page break set on the paragraph or its style, or a page break between
+paragraphs. The card names the style the writer gave those lines (never the app's own "P1"), and Repair the
+structure opens a chapter at each line that starts a new page, as it does for a Word file.
+
+## 2026-12-15 — A volume's title page in a PDF is no longer Chapter 1
+
+A box-set volume's PDF often opens on its own title page: "Volume One:", the title, "by" and the author's name, all
+set large, then the copyright page and the dedication, with the story starting at "Part One". Beuk read those large
+lines as headings, so the volume line became a part and the author's name became Chapter 1, holding the copyright
+page and the dedication; the story started at Chapter 2. Now, in a book whose chapters carry no numbers, those
+opening lines are the title page's, as they already were in a book with numbered chapters: the story's first
+chapter is Chapter 1, and the copyright page and the dedication go to their own pages. A copyright page whose lines
+each stand on their own comes in whole, to the end of its page, and the dedication page stays the dedication. A
+"Volume One" with its own chapters under it is still a part of the book. A book you have already imported keeps its
+chapters until you import its file again.
+
+## 2026-12-15 — The import card says when a Word file's chapters did not come in
+
+Some Word files start each chapter on a new page but give the chapter titles a style Beuk cannot read as a heading.
+Every word of such a file arrives, but the book comes in as one long chapter, and until now nothing said so. The import
+card now tells you how many new pages the file starts. When those pages open with lines in one style, it names that
+style. It also says how to fix the file: give the chapter titles a heading style in your writing app (Heading 1 in
+Word and Google Docs), then import the file again. Or press Repair the structure on the card: Beuk imports the file
+again and opens a chapter at each line that starts a new page, keeping every word as it stands. History keeps the
+import before it. A short book whose new pages became sections of their own, like a copyright page and one story,
+gets no warning.
+
+## 2026-12-14 — Buttons a screen reader names change language with the studio
+
+When you switch the studio's language, a button whose only name is its tooltip now gets its new name read out in the
+new language straight away; before, a screen reader kept reading it in the language you started in. Five more controls
+had a fixed English name and now follow the language: the Zen button, the footnote box, the picture-suggestion
+search, and the Justified text and Hyphenation switches. The two buttons on a picture in a chapter (full-bleed and
+remove) and the Export button have names in every interface language now.
+
+## 2026-12-14 — The Kindle eBook check quotes KDP's pages as they read today
+
+Every rule the Kindle eBook check quotes was read again against Amazon's pages today. Amazon has taken down one of its
+help pages, the one about the navigation document. The check's rule against nested links in fixed-layout books now
+quotes the same rule from Amazon's Kindle Publishing Guidelines instead. The warning about the navigation file's name
+is gone: no Amazon page still says what to name that file, and the check only quotes what Amazon says. The
+navigation line now says what Beuk named the file and that the Amazon pages the check quotes give no rule for it. One quote
+about Amazon's Kindle Create format is now in Amazon's new wording.
+
+## 2026-12-14 — In a writing circle, a comment carries the name of the member who wrote it
+
+Agora, the writing circles, is still switched off. When it is on, every comment is now saved by the circle's server,
+which records who wrote it. Before this, a co-author's copy of the studio could change the book's comments directly, so a
+comment could be added under another member's name, or another member's comment rewritten or deleted. The server
+now refuses those changes. Splitting, merging, duplicating and deleting chapters still carry their comments as
+before. And only the member who wrote a comment can change its words: the owner can still resolve or delete any
+comment, but no longer rewrite one that shows someone else's name. Comments are also bounded now: a chapter holds up
+to 500 comments and a comment up to 100 replies, and a comment that would not fit in the book's saved copy is refused
+with a message saying so. Before, it showed in the circle but was never saved, and after that no change to the book's
+chapter list could be saved either.
+And when a member deletes their Beuk account, their comments and replies stay in the book under their name, shown
+with "deactivated" next to it; a member who was only removed from the circle, or left it, is shown as before.
+Following another writer now stops the moment you scroll, type or click in the text yourself, even while they are
+typing; before, their typing kept pulling your view back.
+Signing out on one device no longer drops your other devices out of the circle; a circle whose members change
+while you connect no longer tells you that you were removed; and a comment that is refused now says why in your
+language.
+When the circle does not accept a change of yours (for instance, one made just as your role became read-only), the
+line under the book now says so and keeps the change on your device. Before, it showed as "waiting" with no end, and a
+later change being saved could make the line read "Saved to the circle" while that one was not.
+A change too large for the circle to save is now kept the same way: a later, smaller change being saved no longer
+makes the line read "Saved to the circle" while the large one is still not in the circle.
+When your sign-in to Beuk runs out, a circle chapter you already had open stops taking your changes at that moment
+and you are asked to sign in again; before, it kept saving them until you closed the page.
+
+## 2026-12-14 — Story Insights no longer shows an old page count as current
+
+The page count in Story Insights comes from the reading desk, which measures the book again after each change. If you
+opened Insights while that measuring was still going on (just after typing, for instance), the card could show the
+count from before your change as if it were current. It now shows no number until the new count is in, then that
+count.
+
+## 2026-12-14 — Typing is written to your book exactly as you typed it
+
+When you type, delete or drag words inside a paragraph, Beuk now writes exactly that change to the book, letter for
+letter, instead of comparing the paragraph before and after and saving the difference. You see nothing new. Where
+it shows: the same paragraph open in two tabs, with a sentence dragged in each at almost the same moment, no longer
+ends up with the two moves woven into one jumbled sentence.
+
+## 2026-12-12 — New: My signatures
+
+You can draw your signature (or upload a photo or scan of it) in the Style tab's new My signatures section, and Beuk
+turns it into a small font of its own: one glyph, your signature. It is kept with your account when you are signed in
+(on this device when you are not), so you make it once and use it in any book. The writing toolbar's new Signature
+button puts it in a chapter, a letter or a dedication, left, centred or right, small, medium or large, with an optional
+caption under it (a printed name, a place and a date, each on its own line). The Style tab can also put it on the
+title page, below your name, above it, or in its place; in its place, your name stays the book's: in its details, in
+the EPUB's and Word's metadata, and as what a screen reader says. The preview, print, the EPUB, the standalone HTML and
+a beta reader's styled share set it in its own font (the share carries the font file). Word and the submission
+manuscript set it as a picture drawn from your signature's outline, with the caption's lines under it. The words of
+your caption are never changed; the block's first line (which signature, where, how big) is never printed, and if a
+book no longer holds the signature, only the caption is set. A font you uploaded yourself is never replaced by a
+signature of the same name: Beuk says so and leaves your font alone. Your signatures are in Download all my data and
+are deleted with your account. The new interface words are English with unsigned drafts in the other 14 languages.
+
+## 2026-12-12 — Changed: the quick tour is now a guided tour, offered at your first sign-in and after your first import
+
+The studio's quick tour is replaced by a guided tour with two walkthroughs. A signed-in writer (with a confirmed email,
+where this server sends mail) is offered a welcome at a quiet moment: start the 7-stop studio tour, on an empty desk
+load the sample story and tour it, or "Not now". After your first manuscript import, a 5-stop tour of shaping an
+imported book is offered once. Each stop opens the tab it talks about and lights up the control it names; Back, Next
+and the arrow keys move through it, and Esc ends it. "Show the quick tour" now opens a picker for either walkthrough.
+Whether you finished or skipped each tour is kept on this device and, when you are signed in, with your account, so it
+is not offered again on another device; it is in "Download all my data" (tour.json) and goes with "Delete my account".
+A device with no account is no longer offered the tour by itself; "Show the quick tour" still opens it. The new
+interface words are English with unsigned drafts in the other 14 languages. The tour's English was rewritten from the
+draft it arrived as, so that it says only what the studio does today: it does not offer Suggest mode (switched off),
+and it names the Covenant, Split, Style's own controls and the "Export a backup" link where they really are.
+
+## 2026-12-12 — Fixed: a drop cap is as tall as you asked
+
+- **"2 / 3 / 4 lines tall" now means that many lines.** The drop cap drew about half its setting: one line at 2, a line and a half at 3, two lines at 4. Now its capital runs from the top of the first line's capitals to the baseline of the line you chose, and exactly that many lines sit beside it, in every theme's fonts. Measured in Chromium and WebKit for all fifteen themes at 2, 3 and 4 lines.
+- **Your own heading font is measured too.** A font you uploaded is sized from its own measurements. A font Beuk can't measure keeps the drop cap it had.
+- **Right to left:** in an Arabic or Hebrew book, a paragraph that opens on a Latin letter now has its drop cap on the right.
+- **Only the drop cap moves.** Every EPUB, print file and web page of every test book differs from before in the drop cap's one style rule and nowhere else. Kindle hasn't been checked yet; a Kindle file is ready to open in Kindle Previewer.
+
+## 2026-12-12 — Added: you can add a frontispiece, and choose it again
+
+A frontispiece, the picture page that faces the title page, could until now only come in with an import, and a
+section changed away from it could not be changed back. It is now in Add a page and in the Section type menu, right
+after the half title. Added, it lands where it stands in a printed book: after the half title, before the title page.
+A book has one, like its title page: adding a second takes you to the one you have. A page you add never lands after
+your contents page, even in a book whose frontispiece stands after its contents (as Beuk's sample book's does). A
+frontispiece shows only its first picture, in the EPUB and in print. So when you change a section that has words into
+a frontispiece, Beuk now asks first, saying how many words it will not show (Cancel is the default), and a
+frontispiece's editor says the same in a quiet line above the page. Your words stay in your book, untouched, and come
+back if you change the section's type back. The new interface words are English with unsigned drafts in the other 14
+languages.
+
+## 2026-12-12 — New: dictate on this device, with an open speech model
+
+On a desktop or tablet, dictation can now listen on your own device instead of through your browser's speech service.
+It uses the open Whisper Base model, which Beuk downloads only when you say so: the first time it is needed, a dialog
+says why and how big the download is (about 105 MB, from Beuk itself, once per browser), and nothing is fetched until
+you press Download. After that your voice is turned into text in your browser and is never sent to Beuk or anyone else.
+It is used when your browser has no speech recognition (Firefox, for instance), when you turn on "Dictate on this
+device" in Project Settings, and for books in Punjabi or Assamese, for which no browser recogniser is known. Odia,
+which neither a browser nor the model takes, still falls back to your interface language and says so. Project
+Settings also removes the saved model. Phones keep the browser's own dictation. The new interface words are English
+with unsigned drafts in the other 14 languages.
+
 ## 2026-12-12 — Changed: the spacing controls are one set, called Spacing, with a Reset
 
 The button on the writing toolbar that said "Kerning" now says "Spacing", because its popover sets more than kerning:
@@ -74,6 +291,57 @@ suggestions on each chapter. Opening that copy on another device showed none of 
 the shelf's newer copy replaced the book with chapters that had lost them. The shelf copy now carries every chapter's
 comments, replies and suggestions exactly as the book holds them, and opening it brings them back. A book with none
 saves exactly as before.
+
+## 2026-12-11 — Suggest mode rebuilt (still switched off)
+
+Suggest mode, held back on 2026-12-10, is rebuilt. It is still switched off: nothing a writer sees changes
+until V turns it on. Here is what it does when it is on.
+
+A suggestion is now the edit itself: the words with their bold, italics and other marks, a new paragraph from
+Enter, two paragraphs joined by Backspace. Accept makes exactly the change typing it would have made, and the
+editor's Undo takes the Accept back, suggestion and all. Accept all is one step to undo. Reject has an Undo; Reject
+all asks first, then offers Undo too. Accept only ever changes the words a suggestion was made on: if those words
+were rewritten, by the writer (typing, Find & Replace, Rename) or in another tab, the suggestion is shown with its
+words, to copy or reject, and cannot be accepted, even if the same words are typed again or pasted elsewhere
+later. It is never moved onto the same words somewhere else in the chapter. A suggestion's place travels with the
+text: the tab that makes a change writes where the suggestion went in the same update as the change, so no other
+tab or device shows or accepts it on other words, even identical ones (a sentence dragged past a similar one, Enter,
+joining paragraphs, Undo and Redo, in this tab or another, a Reject and its Undo in between included). Joining a paragraph to the one before (Backspace at its
+start) keeps its suggestions on their words, and so does undoing the join. A tool that rewrites other words of that
+one paragraph (the Find bar's Replace, the toolbar) keeps its suggestions on their words too; a tool change that
+reaches more than one paragraph (a footnote added above it, for one), or dragging the suggested words to another
+place, shows them with their words, to copy or reject. If a word is made bold or italic after a suggestion was made
+on it, accepting the suggestion keeps that, as typing over the word would. A backup, History, the shelf, or
+splitting, joining or duplicating a chapter takes each suggestion with its words and places it again once, where
+those words stand exactly once with the same text around them; words that repeat (a refrain, a repeated line of
+a poem) are shown with their words, to copy or reject, and cannot be accepted. Making a copy never changes the
+suggestions in the book you have open. A suggestion is drawn and accepted only where its own words stand, or is
+listed with its words, unplaced. What remains, for the engineers in
+docs/ENGINEERING.md: two tabs making overlapping structural edits to one paragraph at the same moment can leave a
+suggestion unplaced (last writer wins); a copy of the book made by something without this code (a server write, an
+older build) can leave suggestions unplaced; the toolbar's and the Find bar's edits detach a suggestion unless the
+studio is certain where its words went; a tab left open on an older build can still move a suggestion onto identical
+words; undoing a split or merge cannot put back a suggestion whose words and context stand twice; a copy taken
+at the wrong instant holds a suggestion detached; Find & Replace across the book and Rename can leave a suggestion
+on identical letters they kept; a suggestion that only adds words has no words to check, so it can stand one
+identical letter off; and a sentence dragged in one tab before a suggestion just made in another tab has reached
+it can put that suggestion on identical words.
+
+While Suggest is on, the chapter's words change only by Accept, with one exception: an input method's interim
+letters (Japanese, Chinese, Korean and others) reach other tabs while they are being composed, and are taken back
+when the composition ends. Only the writer's own letters are taken back; what another tab typed meanwhile stays.
+Replace all in the chapter makes one suggestion
+per match. Find and Replace across the book, the dash replacer, Auto-format, the Workshop's inserts, take-backs
+and renames, and removing a picture in use say why they wait, and change nothing. Splitting, joining or
+duplicating a chapter takes its suggestions with their words, to the same place; one that spans the split stays on
+the first part, shown but never applied in half, and one whose paragraph the operation changed (a heading lifted
+into the title) or whose words repeat is shown but not applied. Typing a suggestion does not redraw the preview, and a click on suggested words
+leaves the cursor in the page. The words read in their own direction in a right-to-left book.
+
+Restoring one chapter from History brings back its suggestions too, as it now does its comments.
+
+Reject all's question is a new interface string, in all 15 languages; the 14 translations wait for V's sign-off
+(section 64).
 
 ## 2026-12-11 — Fixed: a chapter restored from History keeps its comments
 

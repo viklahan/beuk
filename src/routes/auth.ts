@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { Router, type Request, type Response } from 'express';
+import { z } from 'zod';
 import type { Config } from '../config.js';
 import type { Db } from '../db.js';
 import { checkPassword, dummyPasswordHash, hashPassword, verifyAgainstDummy } from '../password.js';
@@ -9,6 +10,7 @@ import {
   clearSessionCookie,
   createSession,
   destroySession,
+  requireAuth,
   setSessionCookie,
   tokenHash,
 } from '../auth.js';
@@ -17,6 +19,14 @@ import { initStreakState } from '../streak.js';
 import { accessSummary, accountAccess, type AccessDeps } from '../access.js';
 import { twoStepOn, twoStepStatus, verifySecondFactor } from '../twostep/store.js';
 import { deviceLabel } from '../account/device.js';
+import { mailNotConfiguredReason } from '../mailer.js';
+import { readAccountTourSnapshot, writeAccountTourState, type AccountTourState } from '../tour-state.js';
+
+/** PATCH /api/auth/tour: one guided-tour track's outcome (migration 033). */
+const tourPatchSchema = z.object({
+  track: z.enum(['login', 'import']),
+  status: z.enum(['pending', 'done', 'skipped']),
+});
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -40,6 +50,8 @@ export interface AuthHooks {
   onSignedIn?: (user: { id: string; email: string }, req: Request, sessionToken: string) => void;
   /** Account hardening: a recovery code was spent at /login/code; `left` is how many stay unused. */
   onRecoveryUsed?: (user: { id: string; email: string }, left: number) => void;
+  /** Called when a user signs out so live real-time connections (e.g. Agora sockets) can be closed immediately. */
+  onSignedOut?: (userId: string) => void;
 }
 
 /** The sign-in code step: a challenge lives 5 minutes and allows 5 codes. */
@@ -303,8 +315,15 @@ export function authRoutes(
 
   router.post('/logout', async (req, res, next) => {
     try {
-      await destroySession(db, req);
+      const signedOutUserId = await destroySession(db, req);
       clearSessionCookie(res, config.cookieSecure);
+      if (signedOutUserId && hooks.onSignedOut) {
+        try {
+          hooks.onSignedOut(signedOutUserId);
+        } catch (err) {
+          console.error('[auth] onSignedOut hook failed', err);
+        }
+      }
       return res.status(204).end();
     } catch (err) {
       return next(err);
@@ -324,16 +343,43 @@ export function authRoutes(
       // (oauthScopes is only set for bearers; undefined serializes to
       // nothing).
       const scopes = req.oauthScopes;
-      if (!access || !req.user) return res.json({ user: req.user, scopes });
+      // The guided tour (migration 033): the studio's session only — a bearer
+      // (the MCP server) is not offered a tour, so its answer is unchanged.
+      // Email confirmation gates the first-login tour only where this server
+      // can send the confirmation mail. A failed read leaves them out (the
+      // studio then falls back to this device's own record) and is logged.
+      let tourBits: { emailConfirmed?: boolean; emailVerificationRequired?: boolean; tour?: AccountTourState } = {};
+      if (req.user && !scopes) {
+        try {
+          const snap = await readAccountTourSnapshot(db, req.user.id);
+          tourBits = { emailConfirmed: snap.emailConfirmed, emailVerificationRequired: mailNotConfiguredReason(config) === null, tour: snap.tour };
+        } catch (err) {
+          console.log(JSON.stringify({ event: 'auth.me.tour_failed', at: new Date().toISOString(), userId: req.user.id, error: err instanceof Error ? err.message : String(err) }));
+        }
+      }
+      if (!access || !req.user) return res.json({ user: req.user, scopes, ...tourBits });
       // A failed access lookup must never sign the writer out: the studio
       // boots on this answer. Say who they are, leave `access` out, log it.
       try {
         const found = await accountAccess({ db, config, billing: access.billing, now: access.now }, req.user.id);
-        return res.json({ user: req.user, scopes, access: found ? accessSummary(found) : undefined });
+        return res.json({ user: req.user, scopes, access: found ? accessSummary(found) : undefined, ...tourBits });
       } catch (err) {
         console.log(JSON.stringify({ event: 'auth.me.access_failed', at: new Date().toISOString(), userId: req.user.id, error: err instanceof Error ? err.message : String(err) }));
-        return res.json({ user: req.user, scopes });
+        return res.json({ user: req.user, scopes, ...tourBits });
       }
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  // The guided tour's outcome per track, kept with the account so a tour
+  // finished or skipped on one device is not offered again on another.
+  router.patch('/tour', requireAuth(db), async (req, res, next) => {
+    try {
+      const parsed = tourPatchSchema.safeParse(req.body);
+      if (!parsed.success) return res.status(400).json({ error: 'invalid tour status update' });
+      const tour = await writeAccountTourState(db, req.user!.id, parsed.data.track, parsed.data.status);
+      return res.json({ ok: true, tour });
     } catch (err) {
       return next(err);
     }

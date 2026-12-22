@@ -5,6 +5,8 @@
    lifted), so it is written here against those. The address is rewritten from location.pathname, so the doors work under
    any base path (/studio/ since the cutover; /next/ before it) with nothing hard-coded. */
 
+import { setPendingAgoraComment } from '../agora/state';
+
 type Fn = (...a: unknown[]) => unknown;
 export type DoorApi = { openAuth: Fn; setAuthMode: Fn; cloudOpenBook: (id: string) => unknown };
 export type DoorFacts = { available: boolean; user: unknown };
@@ -25,6 +27,12 @@ export function studioDoor(api: DoorApi, facts: DoorFacts, settled: Promise<unkn
     if (book !== null) {
       bookId = DOOR_BOOK.test(book) ? book : null;
       if (!door) door = 'book';
+      // Agora Part 3: ?comment= beside ?book= (the "assigned to you" email): the Feedback panel opens at it
+      const comment = q.get('comment');
+      if (comment !== null) {
+        q.delete('comment');
+        if (bookId && DOOR_BOOK.test(comment)) setPendingAgoraComment(comment.toLowerCase());
+      }
     }
     if (door) {
       q.delete('signup');

@@ -17,12 +17,12 @@
   {
    "path": "OEBPS/Styles/blitz.css",
    "binary": false,
-   "sha256": "3de42e84a8966c6f1a2fe42dd3650e115d39d0f90ba402c9db7a9fda2321784e"
+   "sha256": "a5a0fac5dbb52c118eda93218ca1acb9b8ca4455ab1da10865a0cfd572345d68"
   },
   {
    "path": "OEBPS/Text/titlepage.xhtml",
    "binary": false,
-   "sha256": "a74c04d57fd981f0f4f14e70b1cd9cd8592b757c5d95b43baaf44151c5c7a99f"
+   "sha256": "0f7a024d555a4c577ea516897fb7d97c51c324e70376b0c2f88faeedeabadcdb"
   },
   {
    "path": "OEBPS/Text/plate_01.xhtml",
@@ -52,7 +52,7 @@
   {
    "path": "OEBPS/package.opf",
    "binary": false,
-   "sha256": "8046b515f357b86284819eb2217fdb3c6bcdd6825910415a5167bd630e6c29bd"
+   "sha256": "d6961d3a53473d3a88a7d053ed9507a9e99d2d55222a9ba20bcb95f8f225f7a2"
   },
   {
    "path": "OEBPS/nav.xhtml",
@@ -62,7 +62,7 @@
   {
    "path": "OEBPS/toc.ncx",
    "binary": false,
-   "sha256": "ef7ad328c4dc69675d1d21d5337e050e7112ecc1e9f02d3f704687a8ad75bc13"
+   "sha256": "1160f66bdf67999184aa59e6d8b57ef7fa701b8a1ae2598c0ab47139c249f547"
   }
  ]
 }

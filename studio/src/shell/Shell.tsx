@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useBook } from '../book/BookProvider';
 import { Desk } from '../book/Desk';
@@ -39,6 +39,10 @@ import { onAuthChange } from '../cloud/cloud';
 import { LangMenu } from './LangMenu';
 import { ThemeButton } from './ThemeButton';
 import { useEditorialUi } from '../revision/state';
+import { AgoraHost, AgoraModeStrip } from '../agora/AgoraHost';
+import { isAgoraExportAllowed, setPendingAgoraComment, useAgoraState } from '../agora/state';
+import { ExportCheckDialog, openCommentsByChapter } from '../agora/ExportCheckDialog';
+import { useBookFeedback } from '../agora/FeedbackPanel';
 
 /* The studio's frame, with 1.0's structure and ids (client/index.html
    <div id="app">): the top bar, the phone tab row, and the three panes —
@@ -84,6 +88,8 @@ export function Shell() {
   // 1.0's code in the closure reads t() and the interface language at call time
   syncClosureLocale(t as (k: string, p?: Record<string, unknown>) => string, lang);
   const bk = useBook();
+  const agoraBook = useAgoraState().activeBook;
+  const inAgora = agoraBook !== null;
   const [mobile, setMobile] = useState<MobilePane>('structure');
   const [folds, setFolds] = useState<Folds>(readFolds);
   const revUi = useEditorialUi();
@@ -176,7 +182,26 @@ export function Shell() {
     on();
     return () => window.removeEventListener(EXPORT_BUILT_EVENT, on);
   }, []);
-  const canExport = bookOpen && exportReady;
+  // V 2026-12-16: a circle's reviewers and viewers do not export; the button says so (its title, and when pressed)
+  const exportBarred = !isAgoraExportAllowed(agoraBook);
+  const exportBarredWhy = exportBarred ? t('agora.exportOwnersOnly') : null;
+  const canExport = bookOpen && exportReady && !exportBarred;
+  // Agora Part 3: a circle book with comments still open says so before Export opens (ExportCheckDialog)
+  const circleFeedback = useBookFeedback(inAgora ? (bk.spine ?? null) : null, t('misc.untitledBook'));
+  const openGroups = useMemo(() => (inAgora ? openCommentsByChapter(circleFeedback) : []), [inAgora, circleFeedback]);
+  const [exportCheck, setExportCheck] = useState(false);
+  const startExport = () => (openGroups.length ? setExportCheck(true) : exportOpen());
+  // nothing left open (resolved elsewhere) or another book: the warning goes, and the press is spent — it never comes
+  // back by itself when a comment is added later (review I-1)
+  const noneOpen = openGroups.length === 0;
+  useEffect(() => {
+    if (noneOpen) setExportCheck(false);
+  }, [noneOpen]);
+  useEffect(() => setExportCheck(false), [agoraBook?.agoraBookId]);
+  const toComment = (id: string | undefined) => {
+    setExportCheck(false);
+    if (id) setPendingAgoraComment(id);
+  };
   // R48: an Export that is not ready because part of the book has not arrived in this tab says why (its title, and a
   // toast when pressed), as the studio's other waiting controls do
   const exportWait = useExportWait(bookOpen && !exportReady ? (bk.book?.ydoc ?? null) : null);
@@ -199,6 +224,7 @@ export function Shell() {
 
   return (
     <div id="app" dir={dir}>
+      <AgoraModeStrip />
       <header id="topbar">
         <div className="brand">
           <svg className="brand-mark" width="24" height="31" viewBox="0 0 703 916" aria-hidden="true" focusable="false">
@@ -223,6 +249,7 @@ export function Shell() {
         {/* wave 7a: 1.0's offline pill, before the local pill; its account button, after the language menu (src/cloud/CloudHost.tsx) */}
         <CloudSlot id={CLOUD_SLOTS.net} />
         <LocalPill />
+        <AgoraHost />
         <LangMenu />
         <CloudSlot id={CLOUD_SLOTS.account} />
         <ThemeButton />
@@ -248,10 +275,10 @@ export function Shell() {
           className="tb-btn primary"
           id="btnExport"
           data-tip="tips.export"
-          aria-label="Export book"
+          aria-label={t('top.exportAria')}
           aria-disabled={canExport ? undefined : 'true'}
-          title={!canExport && exportWait ? exportWait : undefined}
-          onClick={canExport ? () => exportOpen() : exportWait ? () => toast(exportWait, 'Info') : undefined}
+          title={!canExport ? (exportBarredWhy ?? exportWait ?? undefined) : undefined}
+          onClick={canExport ? startExport : (exportBarredWhy ?? exportWait) ? () => toast((exportBarredWhy ?? exportWait)!, 'Info') : undefined}
         >
           <Icon name="Download" />
           <span className="tb-label">{t('top.export')}</span>
@@ -309,7 +336,13 @@ export function Shell() {
           <div className="side-actions">
             {/* wave 6: 1.0's Import Document (#btnImport), wired by 1.0's own initImport (src/import/ImportHost.tsx): it opens
                 1.0's #fileInput */}
-            <button type="button" className="side-btn" id="btnImport" aria-disabled={importReady ? undefined : 'true'} title={t('side.importTitle')}>
+            <button
+              type="button"
+              className="side-btn"
+              id="btnImport"
+              aria-disabled={importReady && !inAgora ? undefined : 'true'}
+              title={inAgora ? t('agora.guardImportTitle') : t('side.importTitle')}
+            >
               <Icon name="FileUp" />
               {t('side.import')}
             </button>
@@ -484,8 +517,11 @@ export function Shell() {
       </main>
       {ops.menu}
       <TourHost
+        center={center}
+        setCenter={setCenter}
         onWrite={() => {
           // 1.0's tourAct("write"): the page, the Write tab on a phone, the caret in the chapter
+          setCenter('content');
           setMobile('center');
           setMstyle(false);
           const host = document.getElementById('manuscript') as (HTMLElement & { beukEditor?: { commands: { focus: () => unknown } } }) | null;
@@ -512,6 +548,20 @@ export function Shell() {
       <CovenantHost />
       {bookOpen ? <CoverMaker key={bk.book!.id + ':' + bk.book!.epoch} /> : null}
       {bookOpen ? <ExportModal key={'export:' + bk.book!.id + ':' + bk.book!.epoch} /> : null}
+      {agoraBook ? (
+        <ExportCheckDialog
+          open={exportCheck && openGroups.length > 0}
+          role={agoraBook.role}
+          groups={openGroups}
+          onClose={() => setExportCheck(false)}
+          onResolve={() => toComment(openGroups[0]?.comments[0]?.id)}
+          onOpenComment={(id) => toComment(id)}
+          onExportAnyway={() => {
+            setExportCheck(false);
+            exportOpen();
+          }}
+        />
+      ) : null}
       {/* wave 5b: 1.0's print view and Print Interior View, in place before the preview starts (its full screen wires them) */}
       <PrintModals />
       {/* wave 6: 1.0's import and its report, outside the book's generations (an import opens a new one) */}

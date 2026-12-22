@@ -64,6 +64,7 @@ export function translateCover(c: Closure, root: ParentNode): void {
   root.querySelectorAll('[data-i18n-ph]').forEach((el) => el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph')!)));
   root.querySelectorAll('[data-i18n-title]').forEach((el) => el.setAttribute('title', t(el.getAttribute('data-i18n-title')!)));
   root.querySelectorAll('[data-i18n-aria]').forEach((el) => el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')!)));
+  window.beukTips?.scan(root instanceof Element ? root : undefined);
 }
 
 /** The Lucide build 1.0 links (same file, same integrity): 1.0's spine icons and the icon grids read window.lucide. */

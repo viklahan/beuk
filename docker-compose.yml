@@ -152,6 +152,14 @@ services:
       ARIS_KEY_SECRET: ${ARIS_KEY_SECRET:-}
       ARIS_OPENROUTER_BASE: ${ARIS_OPENROUTER_BASE:-}
       ARIS_ANTHROPIC_BASE: ${ARIS_ANTHROPIC_BASE:-}
+      # Agora Part 1 (live co-writing): off by default.
+      AGORA_ENABLED: ${AGORA_ENABLED:-false}
+      AGORA_ALLOWLIST: ${AGORA_ALLOWLIST:-}
+      AGORA_MAX_MEMBERS: ${AGORA_MAX_MEMBERS:-25}
+      AGORA_INVITE_EXPIRY_DAYS: ${AGORA_INVITE_EXPIRY_DAYS:-14}
+      AGORA_PICTURE_SWEEP_DAYS: ${AGORA_PICTURE_SWEEP_DAYS:-30}
+      AGORA_WS_MAX_PAYLOAD_BYTES: ${AGORA_WS_MAX_PAYLOAD_BYTES:-5242880}
+      AGORA_MAX_CONNECTIONS_PER_USER: ${AGORA_MAX_CONNECTIONS_PER_USER:-12}
       # Hardening: one trusted proxy hop (Caddy) so req.ip is the real
       # client for the auth rate limit and the founders throttle.
       TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}

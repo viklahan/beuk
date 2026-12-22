@@ -5,7 +5,7 @@ import type { Config } from '../config.js';
 import { getSchoolContent } from '../school/content.js';
 import { renderSchoolNotFound } from '../school/render.js';
 import { getWeeklyContent } from '../weekly/content.js';
-import { renderIssue, renderStand, renderStory, renderWeeklyEmpty } from '../weekly/render.js';
+import { renderIssue, renderMonthly, renderStand, renderStory, renderWeeklyEmpty } from '../weekly/render.js';
 
 /**
  * Beuk Weekly (src/weekly/*): the School's newspaper. Mounted before the
@@ -14,6 +14,7 @@ import { renderIssue, renderStand, renderStory, renderWeeklyEmpty } from '../wee
  *   GET /school/weekly/<n>             issue n
  *   GET /school/weekly/<n>/<story>     a story with a page of its own
  *   GET /school/weekly/<n>/img/<file>  a picture from issue n's folder
+ *   GET /school/weekly/monthly/<YYYY-MM>  Beuk Monthly for that month
  * An issue that was renumbered says so (issue.md `formerly`): a story's
  * address under the old number leads to it under the new one, unless the
  * issue now holding that number has a story of the same name.
@@ -40,6 +41,13 @@ export function weeklyRoutes(config: Config): Router {
     const issue = w.issueByNumber.get(Number(req.params.n));
     if (!issue) return notFound(res, 'There is no issue with that number yet.');
     return send(res, renderIssue(config, w, issue));
+  });
+
+  router.get('/school/weekly/monthly/:month', (req, res) => {
+    const w = getWeeklyContent();
+    const m = /^\d{4}-\d{2}$/.test(req.params.month) ? w.monthlies?.find((x) => x.month === req.params.month) : undefined;
+    if (!m || m.after === null) return notFound(res, 'There is no Beuk Monthly for that month.');
+    return send(res, renderMonthly(config, w, m));
   });
 
   router.get('/school/weekly/:n/img/:file', (req, res) => {

@@ -138,6 +138,10 @@
 .s-tabs{border-bottom:1px solid var(--line);background:var(--bg)}
 .s-tabs-in{max-width:1120px;margin:0 auto;padding:0 22px;display:flex;gap:22px}
 @media(max-width:560px){.s-tabs-in{padding:0 16px}}
+/* four tabs since The Bodega joined: they stay on one line and scroll on the narrowest phones */
+.s-tabs-in{overflow-x:auto;scrollbar-width:none}
+.s-tabs a{white-space:nowrap}
+@media(max-width:420px){.s-tabs-in{gap:15px}}
 .s-tabs a{font-weight:800;font-size:14.5px;color:var(--ink);text-decoration:none;padding:11px 0 9px;border-bottom:2px solid transparent}
 .s-tabs a[aria-current="page"]{color:var(--accent2);border-bottom-color:var(--accent)}
 
@@ -146,3 +150,5 @@
    speck. The Weekly's decks take that one character from Old Standard TT's
    italic, the paper's text face, at the size of the letters round it. */
 @font-face{font-family:"Beuk Weekly Plus";font-style:italic;font-weight:100 900;font-display:swap;src:url(/assets/fonts/oldstandardtt/oldstandardtt-latin-italic-400.woff2) format("woff2");unicode-range:U+002B}
+
+/* the home page's box for the newest Beuk Drop (src/school/render.ts renderSchoolHome) */

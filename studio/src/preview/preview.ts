@@ -1,6 +1,7 @@
 import type * as Y from 'yjs';
 import { META, ORDER, SECS, observeSections } from '@book/editor/index.js';
 import { allTextArrived, watchBook } from '../book/store';
+import { anchorsOnly } from '../revision/anchors';
 import { closureIfLoaded, closureLang, closureT, cloudFacts, fmtDateIntl, previewEnv, printEnv, stateFromBook, structEnv, untitledStrings, type DeskState, type State } from '../closure/index';
 import { drawIcons } from '../insights/insights';
 import { activeEditor, activeEditorSectionId } from '../editor/active';
@@ -393,7 +394,7 @@ export function setPreviewMounted(on: boolean): void {
 previewEnv.render = requestRender;
 previewEnv.device = () => String(loaded?.getState()?.device ?? view.device);
 previewEnv.deskSignature = () => (loaded && loaded.getState() ? String(loaded.api.deskSignature()) : '');
-previewEnv.desk = () => ((loaded?.api.deskState as unknown as DeskState) ?? { counts: {}, total: 0, sig: '', words: 0, run: null });
+previewEnv.desk = () => ((loaded?.api.deskState as unknown as DeskState) ?? { counts: {}, total: 0, sig: '', measured: '', words: 0, run: null });
 
 /* ---- the pane's life ---- */
 let started = false;
@@ -531,6 +532,7 @@ export function queueTyped(ydoc: Y.Doc): () => void {
   };
   const off = watchBook(ydoc, (docKey, tr) => {
     if (!started || !tr.changed.size) return;
+    if (anchorsOnly(tr)) return; // a suggestion's anchors only: not the book's text, nothing to draw
     if (docKey === '' && underMeta(tr)) {
       requestRender();
       return;

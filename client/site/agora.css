@@ -1,0 +1,86 @@
+/* Agora (/agora, client/site/agora.html): the page's own styles, on top of
+   site.css. Two times of day: Dawn is the site's paper; Dusk is the studio's
+   Candlelight values (client/index.html), set on <html class="dusk"> by
+   agora.js. Dusk re-points site.css's own tokens, so the top bar, buttons,
+   cards and footer follow without a rule each. */
+:root{
+  --head:#0d4a5f; --gold:#a87e2c;
+  --sil:#22333a; --ppl:#22333a; --sil2:#7a8a81; --sil3:#c2cbb5; --cloud:#fffdf4; --lamp:0;
+  --sky:linear-gradient(180deg,#eef0e2 0%,#f8f4e9 58%,#f3e8cf 100%);
+  --f0:#b7791f; --f1:#b3523a; --f2:#2f7a83; --f3:#7d4f86;
+}
+html.dusk{
+  color-scheme:dark;
+  --bg:#0f1b20; --bg2:#0a1317; --card:#152429; --ink:#eef1ea; --muted:#94a7a4; --line:#253840;
+  --accent:#5fb0c9; --accent2:#eef1ea; --amber:#d6a94f; --amber2:#d6a94f; --cta:#5fb0c9; --cta-ink:#05161c;
+  --head:#eef1ea; --gold:#d6a94f;
+  --sil:#05161c; --ppl:#62797f; --sil2:#0f1b20; --sil3:#253840; --cloud:#1a2b31; --lamp:1;
+  --sky:linear-gradient(180deg,#0a1317 0%,#0f1b20 52%,#173039 100%);
+  --f0:#e0a84b; --f1:#e58a6f; --f2:#6cc3cb; --f3:#c29ad0;
+}
+html.dusk .topbar{background:rgba(15,27,32,.92)}
+html.dusk .footline{color:var(--muted)}
+
+/* ---------- hero: the sky, the square, the headline that gathers ---------- */
+.ag-hero{position:relative;overflow:hidden;min-height:800px;padding:0;background:var(--sky)}
+.ag-sky,.ag-scene{position:absolute;left:0;width:100%;display:block}
+.ag-sky{top:0;height:300px}
+.ag-scene{bottom:0;height:380px}
+.ag-hero-in{position:relative;max-width:1120px;margin:0 auto;padding:72px 22px 390px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.ag-hero .kicker{margin:0}
+.ag-hl{max-width:15em;font-size:clamp(36px,5.4vw,68px);line-height:1.12;letter-spacing:-.015em;color:var(--head);transition:color .5s}
+.ag-hero.live .ag-hl{color:transparent;transition:color .12s}
+.ag-tag{margin:0;font-family:var(--book);font-style:italic;font-size:20px;color:var(--muted)}
+.ag-lede{margin:8px 0 0;max-width:34em;font-family:var(--book);font-size:20px;line-height:1.55}
+.ag-lede em{color:var(--accent);font-weight:500}
+.ag-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
+.ag-motion{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.ag-motion button{border:0;background:transparent;color:var(--accent);font:inherit;font-weight:700;min-height:44px;padding:0 10px;cursor:pointer;text-decoration:underline}
+.ag-stage{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .4s}
+.ag-chips{position:absolute;left:0;top:0;pointer-events:none}
+.ag-chip{position:absolute;left:0;top:0;opacity:0;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;color:var(--ink)}
+.ag-chip i{width:8px;height:8px;border-radius:50%;background:var(--f0)}
+.ag-chip[data-chip="1"] i{background:var(--f1)}
+.ag-chip[data-chip="2"] i{background:var(--f2)}
+.ag-chip[data-chip="3"] i{background:var(--f3)}
+.ag-theme{position:absolute;z-index:2;top:14px;right:22px;display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.ag-theme button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:700;padding:0 14px;min-height:44px;cursor:pointer}
+.ag-theme button[aria-pressed="true"]{background:var(--cta);color:var(--cta-ink)}
+@keyframes agfly{from{transform:translate(-40px,6px)}to{transform:translate(70px,-8px)}}
+.ag-sky .bd{animation:agfly 24s ease-in-out infinite alternate}
+.ag-sky .b2{animation-duration:31s;animation-direction:alternate-reverse}
+@media (prefers-reduced-motion: reduce){
+  .ag-motion{display:none}
+  .ag-sky .bd{animation:none}
+}
+
+/* ---------- the word, the picture, the sections ---------- */
+.ag-meaning{padding:72px 0 24px;text-align:center}
+.ag-meaning .wrap{max-width:720px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.ag-meaning img{width:200px;height:200px;border-radius:50%;border:1px solid var(--line)}
+.ag-meaning p{margin:0;font-family:var(--book);font-size:18px}
+.ag-meaning .kicker{font-family:var(--ui);font-size:11.5px}
+.ag-meaning .ag-greek{margin-top:8px;font-size:52px;line-height:1.1;color:var(--head)}
+.ag-meaning .wrap::after{content:"";width:60px;height:2px;background:var(--gold);margin-top:16px}
+.ag-art{margin:40px 0}
+.ag-art img{border:1px solid var(--line);border-radius:16px}
+.ag-sec{padding:40px 0}
+.ag-sec h2{font-size:30px;color:var(--head);border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:18px}
+.ag-sec p{margin:0 0 14px;font-size:17px}
+.ag-sec .fact h3{color:var(--head)}
+.ag-sec .fact p{font-size:15.5px;margin:0}
+/* Who can do what: four roles, two by two (site.css would set the fourth card across the row) */
+.facts.ag-roles{grid-template-columns:1fr 1fr}
+.facts.ag-roles>.fact:last-child{grid-column:auto}
+@media(max-width:560px){.facts.ag-roles{grid-template-columns:1fr}}
+.ag-roles+.note{margin-top:16px}
+.ag-narrow{max-width:880px}
+.ag-who{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 28px}
+.ag-who li{position:relative;padding-left:22px;font-size:17px}
+.ag-who li::before{content:"";position:absolute;left:0;top:.55em;width:10px;height:10px;border:2px solid var(--gold);border-radius:50%}
+.ag-sec .ag-pull{margin:22px 0 0;font-family:var(--book);font-style:italic;font-size:20px;color:var(--accent)}
+.ag-sec .ag-status{margin:22px 0 0;font-size:14.5px;color:var(--muted);line-height:2.1}
+.ag-status span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--ink);white-space:nowrap}
+.ag-next{margin:0 0 16px;padding-left:20px}
+.ag-next li{margin-bottom:8px;font-size:17px}
+.final-cta h2{color:var(--head)}

@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 61 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
+**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 70 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 61 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 70 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -25,6 +25,14 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
+Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
+Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
+Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
+Last updated 2026-12-12 (section 66 added: My signatures, 80 keys, Gemini’s English (3 keys changed or new in the port) and 14 UNSIGNED drafts by Claude, the drop having carried none; numbered 66 because main’s 62 is dictation, 63 the frontispiece (#127), 64 Suggest mode (#237) and 65 the tour (#258); 66 joins the sections not approved).
+Last updated 2026-12-12 (section 65 added: the guided tour, 92 new keys from Gemini's drop with 14 UNSIGNED drafts; 45 of its English keys corrected from Gemini's for truth against main, their drafts redone, the list in the section; 65 joins the sections not approved; numbered 65 after main's 64, Suggest mode rebuilt, #237; it was 63, then 64, as #127 and #237 landed first).
+Last updated 2026-12-12 (section 64 added at merge: Suggest mode rebuilt, Reject all asks first, 1 key (`next.rev.rejectAllConfirm`), English and 14 UNSIGNED drafts by Claude; written as section 55 on the Suggest-mode branch (2026-12-11, where its second key, `next.rev.waiting`, was later removed with the rule it named), renumbered 62, then 63 (on-device dictation, #255, took 62), then 64 at merge: the frontispiece (#127) took 63; 64 joins the sections not approved).
+Last updated 2026-12-12 (section 68, then numbered 64, grows by Agora round 2's 83 keys, 74 of them with no draft in any language, the English carried in every pack). Before that: 2026-12-12 (section 64 added: Agora Part 1's studio strings, 34 keys, Gemini's English and 14 UNSIGNED drafts, taken as delivered; renumbered 64 at its merge with main, whose 62 is on-device dictation (#255) and 63 the frontispiece (#127); 64 was the next free number on main then, and a branch that merges after this one takes the next; 64 joins the sections not approved).
+Last updated 2026-12-12 (section 63 added: a frontispiece shows only its picture, the retype asks and the editor says so, 5 keys, English and 14 UNSIGNED drafts by Claude, written 2026-12-01 as section 31 on PR #127 and renumbered 63 at its merge with main, whose sections 31 to 62 were taken meanwhile (62 is on-device dictation, #255); 63 joins the sections not approved).
 Last updated 2026-12-12 (section 61 added: the spacing controls, 3 new keys and 3 changed, English and 14 UNSIGNED drafts by Claude; renumbered 61 at merge: main's 59 and 60 are the archive work (#248) and the .doc refusal (#247); 61 joins the sections not approved).
 Last updated 2026-12-12 (section 60 added: an older Word file (.doc) is refused, 1 key, English and 14 UNSIGNED drafts by Claude; renumbered 60 at merge (main's 59 is the archive); 60 joins the sections not approved). Before that: 2026-12-11 (section 58 added: Poem Mode's second round, 27 keys, Gemini's English and 14 UNSIGNED drafts; numbered after sections 55, 56 and 57, each on its own branch; 58 joins the sections not approved). Before that: 2026-12-11 (section 57 added: the Workshop's epigraph, a question before a replace and Undo, 9 keys, English and 14 UNSIGNED drafts by Claude; numbered after sections 55 (the Outline and Notebook notes' wording) and 56 (a note in the chapter), each on its own branch; 57 joins the sections not approved). Before that: 2026-12-11 (section 56 added: a note in the chapter shows as a note, 1 key, English and 14 UNSIGNED drafts by Claude; 56 joins the sections not approved; before it, section 55 added: the Outline, Notebook and scene-card notes say where they go, 4 changed keys, English and 14 UNSIGNED drafts by Claude; 55 joins the sections not approved). Before that: 2026-12-10 (section 54 added: letter spacing on chosen words, 17 keys: 14 of Gemini's and 3 of Claude's, all UNSIGNED; before it, section 53 added: the Editorial Revision Studio, 103 keys: Gemini's English and 14 UNSIGNED drafts, from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, and from the split pass the tooltips, the Delete toast and the held mode's two lines, all UNSIGNED; Suggest mode held, its 30 keys marked "held with Suggest mode (not shown)"; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 Last updated 2026-12-11 (section 59 added: the shelf and the archive on a large account, 25 keys, Gemini's English and 14 UNSIGNED drafts with Claude's singulars and Portuguese file words; 59 joins the sections not approved). Before that: 2026-12-11 (section 58 added: Poem Mode's second round, 27 keys, Gemini's English and 14 UNSIGNED drafts; numbered after sections 55, 56 and 57, each on its own branch; 58 joins the sections not approved). Before that: 2026-12-11 (section 57 added: the Workshop's epigraph, a question before a replace and Undo, 9 keys, English and 14 UNSIGNED drafts by Claude; numbered after sections 55 (the Outline and Notebook notes' wording) and 56 (a note in the chapter), each on its own branch; 57 joins the sections not approved). Before that: 2026-12-11 (section 56 added: a note in the chapter shows as a note, 1 key, English and 14 UNSIGNED drafts by Claude; 56 joins the sections not approved; before it, section 55 added: the Outline, Notebook and scene-card notes say where they go, 4 changed keys, English and 14 UNSIGNED drafts by Claude; 55 joins the sections not approved). Before that: 2026-12-10 (section 54 added: letter spacing on chosen words, 17 keys: 14 of Gemini's and 3 of Claude's, all UNSIGNED; before it, section 53 added: the Editorial Revision Studio, 103 keys: Gemini's English and 14 UNSIGNED drafts, from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, and from the split pass the tooltips, the Delete toast and the held mode's two lines, all UNSIGNED; Suggest mode held, its 30 keys marked "held with Suggest mode (not shown)"; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
@@ -9244,6 +9252,7 @@ Points worth a look:
 
 ### `store.ebk.n.navName`
 
+- **Withdrawn 2026-12-14**: the line was removed from the KDP report. KDP took down its only source (help page G201605710, 404 in every locale); nothing here needs signing.
 - **en** (source, Claude's): Navigation file name
 - **es** Español: `Nombre del archivo de navegación`
 - **fr** Français: `Nom du fichier de navigation`
@@ -10576,6 +10585,7 @@ Points worth a look:
 
 ### `store.ebk.f.navName`
 
+- **Withdrawn 2026-12-14**: the line was removed from the KDP report. KDP took down its only source (help page G201605710, 404 in every locale); nothing here needs signing.
 - **en** (source, Claude's): Beuk names the navigation document {file}.
 - **es** Español: `Beuk llama {file} al documento de navegación.`
 - **fr** Français: `Beuk nomme le document de navigation {file}.`
@@ -26748,3 +26758,6742 @@ Changed. The box’s help text.
 - **mr** मराठी: `अंतरात केर्निंग (AV आणि To सारख्या अक्षर-जोड्यांमधील जागा), प्रकरण-शीर्षकांचे अंतर आणि निवडलेल्या शब्दांचे अक्षर-अंतर यांचा समावेश आहे. लेखकाच्या टूलबारवर अंतर बटण आणि निवड पट्टीत अक्षर-अंतर बटण दाखवण्यासाठी हे चालू करा. पुस्तकात आधीपासून असलेले अंतर दोन्ही स्थितींत तसेच राहते.`
 - **ja** 日本語: `字間には、カーニング（AV や To のような文字ペアの間隔）、章見出しの字間、選んだ語の字間が含まれます。オンにすると、書き込みツールバーに「字間」ボタン、選択バーに文字間隔ボタンが表示されます。本にすでにある字間は、どちらの場合も残ります。`
 - **zh-Hans** 简体中文: `间距包括字距调整（AV、To 这类字母对之间的空隙）、章节标题的间距，以及所选文字的字间距。开启后，写作工具栏会显示“间距”按钮，选择栏会显示字间距按钮。书中已有的间距在两种情况下都会保留。`
+
+## 62. On-device dictation: the download dialog, the Project Settings switch, the on-device error (19 keys, 2026-12-12) — unapproved
+
+UNSIGNED drafts, all of `src/i18n/strings/dictlocal.json`. The English and the 14 drafts of the first 18 keys are Gemini’s (its on-device dictation drop, where they were its section 51), ported as written; `dictlocal.errEngine` is Claude’s, English and drafts. No native speaker has read them. The number is the next free one on main when this was written (62); another branch may take it first, and whichever merges later renumbers.
+
+### `dictlocal.dlTitle`
+
+The download dialog’s heading.
+
+- **en** (source, unapproved): Download speech model for this device
+- **es** Español: `Descargar modelo de voz para este dispositivo`
+- **fr** Français: `Télécharger le modèle vocal sur cet appareil`
+- **de** Deutsch: `Sprachmodell für dieses Gerät herunterladen`
+- **it** Italiano: `Scarica il modello vocale per questo dispositivo`
+- **pt** Português: `Descarregar modelo de voz para este dispositivo`
+- **nl** Nederlands: `Spraakmodel voor dit apparaat downloaden`
+- **pl** Polski: `Pobierz model mowy na to urządzenie`
+- **ru** Русский: `Загрузить речевую модель на это устройство`
+- **tr** Türkçe: `Bu cihaz için konuşma modelini indir`
+- **ar** العربية: `تنزيل نموذج الصوت على هذا الجهاز`
+- **hi** हिन्दी: `इस डिवाइस के लिए स्पीच मॉडल डाउनलोड करें`
+- **mr** मराठी: `या डिव्हाइससाठी स्पीच मॉडेल डाउनलोड करा`
+- **ja** 日本語: `この端末用に音声モデルをダウンロード`
+- **zh-Hans** 简体中文: `为此设备下载语音模型`
+
+### `dictlocal.dlReasonFallback`
+
+The dialog’s first line when the browser has no speech recognition of its own.
+
+- **en** (source, unapproved): This browser doesn't have built-in speech recognition. You can dictate on this device instead using an open speech model.
+- **es** Español: `Este navegador no tiene reconocimiento de voz integrado. Puedes dictar en este dispositivo con un modelo de voz abierto.`
+- **fr** Français: `Ce navigateur ne dispose pas de reconnaissance vocale intégrée. Vous pouvez dicter sur cet appareil grâce à un modèle vocal ouvert.`
+- **de** Deutsch: `Dieser Browser bietet keine eingebaute Spracherkennung. Sie können stattdessen mit einem offenen Sprachmodell direkt auf diesem Gerät diktieren.`
+- **it** Italiano: `Questo browser non dispone di riconoscimento vocale integrato. Puoi dettare su questo dispositivo usando un modello vocale aperto.`
+- **pt** Português: `Este navegador não tem reconhecimento de voz integrado. Podes ditar neste dispositivo com um modelo de voz aberto.`
+- **nl** Nederlands: `Deze browser heeft geen ingebouwde spraakherkenning. U kunt in plaats daarvan op dit apparaat dicteren met een open spraakmodel.`
+- **pl** Polski: `Ta przeglądarka nie ma wbudowanego rozpoznawania mowy. Możesz dyktować na tym urządzeniu za pomocą otwartego modelu mowy.`
+- **ru** Русский: `В этом браузере нет встроенного распознавания речи. Вы можете диктовать на этом устройстве с помощью открытой речевой модели.`
+- **tr** Türkçe: `Bu tarayıcıda yerleşik konuşma tanıma yok. Bunun yerine açık bir konuşma modeliyle bu cihazda dikte edebilirsiniz.`
+- **ar** العربية: `لا يوفّر هذا المتصفح التعرّف على الصوت مدمجاً. يمكنك الإملاء على هذا الجهاز بدلاً من ذلك باستخدام نموذج صوت مفتوح.`
+- **hi** हिन्दी: `इस ब्राउज़र में अंतर्निहित वाक् पहचान नहीं है। आप एक खुले स्पीच मॉडल के साथ इसी डिवाइस पर बोलकर लिख सकते हैं।`
+- **mr** मराठी: `या ब्राउझरमध्ये अंगभूत वाक् ओळख नाही. तुम्ही खुल्या स्पीच मॉडेलसह याच डिव्हाइसवर बोलून लिहू शकता.`
+- **ja** 日本語: `このブラウザーには音声認識が組み込まれていません。代わりにオープンな音声モデルを使って、この端末上で音声入力できます。`
+- **zh-Hans** 简体中文: `此浏览器没有内置语音识别。你可以改用开放的语音模型在这台设备上听写。`
+
+### `dictlocal.dlReasonOptIn`
+
+The dialog’s first line when the writer turned on “Dictate on this device”.
+
+- **en** (source, unapproved): You chose to dictate on this device. Download the speech model once to transcribe locally.
+- **es** Español: `Elegiste dictar en este dispositivo. Descarga el modelo de voz una sola vez para transcribir localmente.`
+- **fr** Français: `Vous avez choisi de dicter sur cet appareil. Téléchargez le modèle vocal une seule fois pour transcrire localement.`
+- **de** Deutsch: `Sie haben das Diktieren auf diesem Gerät gewählt. Laden Sie das Sprachmodell einmalig herunter, um lokal zu transkribieren.`
+- **it** Italiano: `Hai scelto di dettare su questo dispositivo. Scarica il modello vocale una sola volta per trascrivere in locale.`
+- **pt** Português: `Escolheste ditar neste dispositivo. Descarrega o modelo de voz uma única vez para transcrever localmente.`
+- **nl** Nederlands: `U hebt ervoor gekozen op dit apparaat te dicteren. Download het spraakmodel eenmalig om lokaal te transcriberen.`
+- **pl** Polski: `Wybrano dyktowanie na tym urządzeniu. Pobierz model mowy raz, aby transkrybować lokalnie.`
+- **ru** Русский: `Вы выбрали диктовку на этом устройстве. Загрузите речевую модель один раз для локальной расшифровки.`
+- **tr** Türkçe: `Bu cihazda dikte etmeyi seçtiniz. Yerel olarak yazıya dökmek için konuşma modelini bir kez indirin.`
+- **ar** العربية: `اخترت الإملاء على هذا الجهاز. نزّل نموذج الصوت مرة واحدة للتحويل محلياً.`
+- **hi** हिन्दी: `आपने इसी डिवाइस पर बोलकर लिखना चुना है। स्थानीय रूप से लिखने के लिए स्पीच मॉडल एक बार डाउनलोड करें।`
+- **mr** मराठी: `तुम्ही याच डिव्हाइसवर बोलून लिहिणे निवडले आहे. स्थानिक पातळीवर लिहिण्यासाठी स्पीच मॉडेल एकदा डाउनलोड करा.`
+- **ja** 日本語: `この端末での音声入力を選択しました。ローカルで文字起こしするために音声モデルを一度だけダウンロードしてください。`
+- **zh-Hans** 简体中文: `你选择了在这台设备上听写。只需下载一次语音模型即可本地转写。`
+
+### `dictlocal.dlReasonLang`
+
+The dialog’s first line when the book’s language has no browser recogniser but the on-device model takes it (Punjabi, Assamese).
+
+- **en** (source, unapproved): This browser has no dictation voice for this language, so Beuk can listen on this device instead.
+- **es** Español: `Este navegador no tiene voz de dictado para este idioma, así que Beuk puede escuchar en este dispositivo.`
+- **fr** Français: `Ce navigateur n'a pas de voix de dictée pour cette langue : Beuk peut écouter sur cet appareil à la place.`
+- **de** Deutsch: `Dieser Browser hat keine Diktierstimme für diese Sprache — Beuk kann stattdessen auf diesem Gerät zuhören.`
+- **it** Italiano: `Questo browser non ha una voce di dettatura per questa lingua: Beuk può ascoltare su questo dispositivo.`
+- **pt** Português: `Este navegador não tem voz de ditado para este idioma, por isso o Beuk pode ouvir neste dispositivo.`
+- **nl** Nederlands: `Deze browser heeft geen dicteerstem voor deze taal; Beuk kan in plaats daarvan op dit apparaat meeluisteren.`
+- **pl** Polski: `Ta przeglądarka nie ma głosu dyktowania dla tego języka — Beuk może zamiast tego słuchać na tym urządzeniu.`
+- **ru** Русский: `В этом браузере нет голоса диктовки для этого языка — Beuk может распознавать речь прямо на этом устройстве.`
+- **tr** Türkçe: `Bu tarayıcıda bu dil için dikte sesi yok; Beuk bunun yerine bu cihazda dinleyebilir.`
+- **ar** العربية: `لا يملك هذا المتصفح صوت إملاء لهذه اللغة، لذا يمكن لـ Beuk الاستماع على هذا الجهاز بدلاً منه.`
+- **hi** हिन्दी: `इस ब्राउज़र में इस भाषा के लिए बोलकर लिखने की सुविधा नहीं है, इसलिए Beuk इसी डिवाइस पर सुन सकता है।`
+- **mr** मराठी: `या ब्राउझरमध्ये या भाषेसाठी बोलून लिहिण्याची सुविधा नाही, म्हणून Beuk याच डिव्हाइसवर ऐकू शकते.`
+- **ja** 日本語: `このブラウザーはこの言語の音声入力に対応していないため、代わりに Beuk がこの端末上で聞き取れます。`
+- **zh-Hans** 简体中文: `此浏览器不支持该语言的听写语音，Beuk 可以改在这台设备上为你收听。`
+
+### `dictlocal.dlBody`
+
+The size and what happens after the download. {mb} is the download in MiB, rounded (about 105 on most browsers, 92 on Safari before 26).
+
+- **en** (source, unapproved): This is a one-time download of about {mb} MB from Beuk. Once saved in this browser, dictation works offline without downloading again.
+- **es** Español: `Es una descarga única de unos {mb} MB desde Beuk. Una vez guardado en este navegador, el dictado funciona sin conexión y sin volver a descargarlo.`
+- **fr** Français: `Il s'agit d'un téléchargement unique d'environ {mb} Mo depuis Beuk. Une fois enregistré dans ce navigateur, la dictée fonctionne hors ligne sans nouveau téléchargement.`
+- **de** Deutsch: `Dies ist ein einmaliger Download von etwa {mb} MB von Beuk. Einmal im Browser gespeichert, funktioniert das Diktieren offline ohne erneutes Herunterladen.`
+- **it** Italiano: `È un download unico di circa {mb} MB da Beuk. Una volta salvato in questo browser, la dettatura funziona offline senza scaricarlo di nuovo.`
+- **pt** Português: `Trata-se de uma transferência única de cerca de {mb} MB a partir do Beuk. Depois de guardado neste navegador, o ditado funciona offline sem voltar a descarregar.`
+- **nl** Nederlands: `Dit is een eenmalige download van ongeveer {mb} MB vanaf Beuk. Eenmaal opgeslagen in deze browser werkt dicteren offline zonder opnieuw te downloaden.`
+- **pl** Polski: `To jednorazowe pobranie około {mb} MB z Beuk. Po zapisaniu w tej przeglądarce dyktowanie działa offline bez ponownego pobierania.`
+- **ru** Русский: `Это разовая загрузка около {mb} МБ с сервера Beuk. После сохранения в браузере диктовка работает офлайн без повторной загрузки.`
+- **tr** Türkçe: `Bu, Beuk'tan yaklaşık {mb} MB boyutunda tek seferlik bir indirmedir. Bu tarayıcıya kaydedildikten sonra dikte yeniden indirilmeden çevrimdışı çalışır.`
+- **ar** العربية: `هذا تنزيل لمرة واحدة بحجم نحو {mb} ميغابايت من Beuk. بعد حفظه في هذا المتصفح، يعمل الإملاء دون اتصال ودون إعادة تنزيل.`
+- **hi** हिन्दी: `यह Beuk से लगभग {mb} MB का एक बार का डाउनलोड है। इस ब्राउज़र में सहेजे जाने के बाद, बोलकर लिखना बिना दोबारा डाउनलोड किए ऑफ़लाइन काम करता है।`
+- **mr** मराठी: `हे Beuk कडून सुमारे {mb} MB चे एकदाच होणारे डाउनलोड आहे. या ब्राउझरमध्ये जतन झाल्यावर पुन्हा डाउनलोड न करता ऑफलाइन बोलून लिहिता येते.`
+- **ja** 日本語: `Beuk から約 {mb} MB を一度だけダウンロードします。このブラウザーに保存されると、再ダウンロードなしでオフラインでも音声入力できます。`
+- **zh-Hans** 简体中文: `这是从 Beuk 进行的一次性下载，约 {mb} MB。保存到此浏览器后，听写即可离线使用，无需再次下载。`
+
+### `dictlocal.privacy`
+
+The privacy line, in the dialog and in the dictation popover when the on-device engine is the one listening.
+
+- **en** (source, unapproved): Dictation runs on this device. Your voice is never sent to Beuk or any other server.
+- **es** Español: `El dictado se ejecuta en este dispositivo. Tu voz nunca se envía a Beuk ni a ningún otro servidor.`
+- **fr** Français: `La dictée s'exécute sur cet appareil. Votre voix n'est jamais envoyée à Beuk ni à aucun autre serveur.`
+- **de** Deutsch: `Das Diktieren läuft auf diesem Gerät. Ihre Stimme wird niemals an Beuk oder einen anderen Server gesendet.`
+- **it** Italiano: `La dettatura gira su questo dispositivo. La tua voce non viene mai inviata a Beuk né ad altri server.`
+- **pt** Português: `O ditado corre neste dispositivo. A tua voz nunca é enviada para o Beuk nem para qualquer outro servidor.`
+- **nl** Nederlands: `Dicteren draait op dit apparaat. Uw stem wordt nooit naar Beuk of een andere server verzonden.`
+- **pl** Polski: `Dyktowanie działa na tym urządzeniu. Twój głos nigdy nie jest wysyłany do Beuk ani na żaden inny serwer.`
+- **ru** Русский: `Диктовка работает на этом устройстве. Ваш голос никогда не отправляется в Beuk или на какой-либо другой сервер.`
+- **tr** Türkçe: `Dikte bu cihazda çalışır. Sesiniz asla Beuk'a veya başka bir sunucuya gönderilmez.`
+- **ar** العربية: `يعمل الإملاء على هذا الجهاز. لا يُرسل صوتك أبداً إلى Beuk أو أي خادم آخر.`
+- **hi** हिन्दी: `बोलकर लिखना इसी डिवाइस पर चलता है। आपकी आवाज़ कभी Beuk या किसी अन्य सर्वर को नहीं भेजी जाती।`
+- **mr** मराठी: `बोलून लिहिणे याच डिव्हाइसवर चालते. तुमचा आवाज कधीही Beuk किंवा इतर कोणत्याही सर्व्हरवर पाठवला जात नाही.`
+- **ja** 日本語: `音声入力はこの端末上で行われます。音声が Beuk や他のサーバーに送信されることはありません。`
+- **zh-Hans** 简体中文: `听写在这台设备上本地运行。你的声音绝不会发送到 Beuk 或任何其他服务器。`
+
+### `dictlocal.download`
+
+The dialog’s Download button, and Project Settings’ download button.
+
+- **en** (source, unapproved): Download ({mb} MB)
+- **es** Español: `Descargar ({mb} MB)`
+- **fr** Français: `Télécharger ({mb} Mo)`
+- **de** Deutsch: `Herunterladen ({mb} MB)`
+- **it** Italiano: `Scarica ({mb} MB)`
+- **pt** Português: `Descarregar ({mb} MB)`
+- **nl** Nederlands: `Downloaden ({mb} MB)`
+- **pl** Polski: `Pobierz ({mb} MB)`
+- **ru** Русский: `Загрузить ({mb} МБ)`
+- **tr** Türkçe: `İndir ({mb} MB)`
+- **ar** العربية: `تنزيل ({mb} ميغابايت)`
+- **hi** हिन्दी: `डाउनलोड करें ({mb} MB)`
+- **mr** मराठी: `डाउनलोड करा ({mb} MB)`
+- **ja** 日本語: `ダウンロード（{mb} MB）`
+- **zh-Hans** 简体中文: `下载（{mb} MB）`
+
+### `dictlocal.retry`
+
+The Download button after a failed download.
+
+- **en** (source, unapproved): Try again
+- **es** Español: `Volver a intentarlo`
+- **fr** Français: `Réessayer`
+- **de** Deutsch: `Erneut versuchen`
+- **it** Italiano: `Riprova`
+- **pt** Português: `Tentar novamente`
+- **nl** Nederlands: `Opnieuw proberen`
+- **pl** Polski: `Spróbuj ponownie`
+- **ru** Русский: `Повторить`
+- **tr** Türkçe: `Tekrar dene`
+- **ar** العربية: `حاول مجدداً`
+- **hi** हिन्दी: `फिर से कोशिश करें`
+- **mr** मराठी: `पुन्हा प्रयत्न करा`
+- **ja** 日本語: `再試行`
+- **zh-Hans** 简体中文: `重试`
+
+### `dictlocal.cancel`
+
+The dialog’s Cancel button.
+
+- **en** (source, unapproved): Cancel
+- **es** Español: `Cancelar`
+- **fr** Français: `Annuler`
+- **de** Deutsch: `Abbrechen`
+- **it** Italiano: `Annulla`
+- **pt** Português: `Cancelar`
+- **nl** Nederlands: `Annuleren`
+- **pl** Polski: `Anuluj`
+- **ru** Русский: `Отмена`
+- **tr** Türkçe: `İptal`
+- **ar** العربية: `إلغاء`
+- **hi** हिन्दी: `रद्द करें`
+- **mr** मराठी: `रद्द करा`
+- **ja** 日本語: `キャンセル`
+- **zh-Hans** 简体中文: `取消`
+
+### `dictlocal.dlProgress`
+
+The progress line while downloading.
+
+- **en** (source, unapproved): Downloading… {pct}%
+- **es** Español: `Descargando… {pct}%`
+- **fr** Français: `Téléchargement… {pct} %`
+- **de** Deutsch: `Wird heruntergeladen… {pct} %`
+- **it** Italiano: `Download… {pct}%`
+- **pt** Português: `A descarregar… {pct}%`
+- **nl** Nederlands: `Downloaden… {pct}%`
+- **pl** Polski: `Pobieranie… {pct}%`
+- **ru** Русский: `Загрузка… {pct}%`
+- **tr** Türkçe: `İndiriliyor… %{pct}`
+- **ar** العربية: `جارٍ التنزيل… {pct}%`
+- **hi** हिन्दी: `डाउनलोड हो रहा है… {pct}%`
+- **mr** मराठी: `डाउनलोड होत आहे… {pct}%`
+- **ja** 日本語: `ダウンロード中… {pct}%`
+- **zh-Hans** 简体中文: `正在下载… {pct}%`
+
+### `dictlocal.dlSize`
+
+The size beside the progress line.
+
+- **en** (source, unapproved): About {mb} MB
+- **es** Español: `Unos {mb} MB`
+- **fr** Français: `Environ {mb} Mo`
+- **de** Deutsch: `Etwa {mb} MB`
+- **it** Italiano: `Circa {mb} MB`
+- **pt** Português: `Cerca de {mb} MB`
+- **nl** Nederlands: `Ongeveer {mb} MB`
+- **pl** Polski: `Około {mb} MB`
+- **ru** Русский: `Около {mb} МБ`
+- **tr** Türkçe: `Yaklaşık {mb} MB`
+- **ar** العربية: `نحو {mb} ميغابايت`
+- **hi** हिन्दी: `लगभग {mb} MB`
+- **mr** मराठी: `सुमारे {mb} MB`
+- **ja** 日本語: `約 {mb} MB`
+- **zh-Hans** 简体中文: `约 {mb} MB`
+
+### `dictlocal.dlError`
+
+A failed download (no connection, a full disk, or the server without the model).
+
+- **en** (source, unapproved): The speech model could not be downloaded. Check your connection and free space, then try again.
+- **es** Español: `No se pudo descargar el modelo de voz. Comprueba tu conexión y el espacio libre, y vuelve a intentarlo.`
+- **fr** Français: `Impossible de télécharger le modèle vocal. Vérifiez votre connexion et l'espace disponible, puis réessayez.`
+- **de** Deutsch: `Das Sprachmodell konnte nicht heruntergeladen werden. Prüfen Sie Ihre Verbindung und den freien Speicherplatz und versuchen Sie es erneut.`
+- **it** Italiano: `Impossibile scaricare il modello vocale. Controlla la connessione e lo spazio disponibile, poi riprova.`
+- **pt** Português: `Não foi possível descarregar o modelo de voz. Verifica a tua ligação e o espaço livre e tenta novamente.`
+- **nl** Nederlands: `Het spraakmodel kon niet worden gedownload. Controleer uw verbinding en vrije schijfruimte en probeer het opnieuw.`
+- **pl** Polski: `Nie udało się pobrać modelu mowy. Sprawdź połączenie oraz wolne miejsce i spróbuj ponownie.`
+- **ru** Русский: `Не удалось загрузить речевую модель. Проверьте соединение и свободное место и попробуйте снова.`
+- **tr** Türkçe: `Konuşma modeli indirilemedi. Bağlantınızı ve boş alanı kontrol edip tekrar deneyin.`
+- **ar** العربية: `تعذّر تنزيل نموذج الصوت. تحقّق من اتصالك والمساحة المتاحة ثم حاول مجدداً.`
+- **hi** हिन्दी: `स्पीच मॉडल डाउनलोड नहीं हो सका। अपना कनेक्शन और खाली जगह जांचें, फिर दोबारा कोशिश करें।`
+- **mr** मराठी: `स्पीच मॉडेल डाउनलोड होऊ शकले नाही. तुमचे कनेक्शन आणि मोकळी जागा तपासा, नंतर पुन्हा प्रयत्न करा.`
+- **ja** 日本語: `音声モデルをダウンロードできませんでした。接続と空き容量を確認して、もう一度お試しください。`
+- **zh-Hans** 简体中文: `无法下载语音模型。请检查网络连接和可用空间后再试。`
+
+### `dictlocal.settingLabel`
+
+Project Settings: the per-device switch (desktop and tablet only).
+
+- **en** (source, unapproved): Dictate on this device
+- **es** Español: `Dictar en este dispositivo`
+- **fr** Français: `Dicter sur cet appareil`
+- **de** Deutsch: `Auf diesem Gerät diktieren`
+- **it** Italiano: `Detta su questo dispositivo`
+- **pt** Português: `Ditar neste dispositivo`
+- **nl** Nederlands: `Op dit apparaat dicteren`
+- **pl** Polski: `Dyktuj na tym urządzeniu`
+- **ru** Русский: `Диктовать на этом устройстве`
+- **tr** Türkçe: `Bu cihazda dikte et`
+- **ar** العربية: `الإملاء على هذا الجهاز`
+- **hi** हिन्दी: `इसी डिवाइस पर बोलकर लिखें`
+- **mr** मराठी: `याच डिव्हाइसवर बोलून लिहा`
+- **ja** 日本語: `この端末で音声入力する`
+- **zh-Hans** 简体中文: `在这台设备上听写`
+
+### `dictlocal.settingDesc`
+
+Project Settings: what the switch does.
+
+- **en** (source, unapproved): Use the on-device speech model (about {mb} MB, downloaded once) instead of your browser's speech service. Stored on this device only, never in the book.
+- **es** Español: `Usa el modelo de voz local (unos {mb} MB, descarga única) en lugar del servicio de voz de tu navegador. Solo se guarda en este dispositivo, nunca en el libro.`
+- **fr** Français: `Utiliser le modèle vocal local (environ {mb} Mo, téléchargé une fois) au lieu du service vocal du navigateur. Enregistré sur cet appareil uniquement, jamais dans le livre.`
+- **de** Deutsch: `Das lokale Sprachmodell (etwa {mb} MB, einmaliger Download) statt des Sprachdienstes Ihres Browsers verwenden. Nur auf diesem Gerät gespeichert, nie im Buch.`
+- **it** Italiano: `Usa il modello vocale locale (circa {mb} MB, scaricato una volta) al posto del servizio vocale del browser. Salvato solo su questo dispositivo, mai nel libro.`
+- **pt** Português: `Usar o modelo de voz local (cerca de {mb} MB, descarregado uma vez) em vez do serviço de voz do navegador. Guardado apenas neste dispositivo, nunca no livro.`
+- **nl** Nederlands: `Gebruik het lokale spraakmodel (ongeveer {mb} MB, eenmalig gedownload) in plaats van de spraakdienst van uw browser. Alleen op dit apparaat opgeslagen, nooit in het boek.`
+- **pl** Polski: `Używaj lokalnego modelu mowy (około {mb} MB, pobierany raz) zamiast usługi mowy przeglądarki. Zapisywane tylko na tym urządzeniu, nigdy w książce.`
+- **ru** Русский: `Использовать локальную речевую модель (около {mb} МБ, загружается один раз) вместо речевой службы браузера. Хранится только на этом устройстве, никогда не попадает в книгу.`
+- **tr** Türkçe: `Tarayıcınızın konuşma hizmeti yerine cihaz içi konuşma modelini (yaklaşık {mb} MB, bir kez indirilir) kullanın. Yalnızca bu cihazda saklanır, asla kitapta saklanmaz.`
+- **ar** العربية: `استخدم نموذج الصوت المحلي (نحو {mb} ميغابايت، يُنزّل مرة واحدة) بدلاً من خدمة الصوت في المتصفح. يُحفظ على هذا الجهاز فقط، ولا يُحفظ في الكتاب أبداً.`
+- **hi** हिन्दी: `ब्राउज़र की वाक् सेवा के बजाय इसी डिवाइस का स्पीच मॉडल (लगभग {mb} MB, एक बार डाउनलोड) उपयोग करें। केवल इस डिवाइस पर सहेजा जाता है, किताब में कभी नहीं।`
+- **mr** मराठी: `ब्राउझरच्या वाक् सेवेऐवजी डिव्हाइसवरील स्पीच मॉडेल (सुमारे {mb} MB, एकदा डाउनलोड) वापरा. फक्त या डिव्हाइसवर जतन होते, पुस्तकात कधीच नाही.`
+- **ja** 日本語: `ブラウザーの音声サービスの代わりに、端末内の音声モデル（約 {mb} MB、一度だけダウンロード）を使います。この端末にのみ保存され、書籍には保存されません。`
+- **zh-Hans** 简体中文: `使用本地语音模型（约 {mb} MB，仅下载一次），代替浏览器的语音服务。仅保存在此设备，绝不写入书稿。`
+
+### `dictlocal.modelReady`
+
+Project Settings: the model is saved on this device.
+
+- **en** (source, unapproved): Speech model saved on this device (~{mb} MB).
+- **es** Español: `Modelo de voz guardado en este dispositivo (~{mb} MB).`
+- **fr** Français: `Modèle vocal enregistré sur cet appareil (~{mb} Mo).`
+- **de** Deutsch: `Sprachmodell auf diesem Gerät gespeichert (~{mb} MB).`
+- **it** Italiano: `Modello vocale salvato su questo dispositivo (~{mb} MB).`
+- **pt** Português: `Modelo de voz guardado neste dispositivo (~{mb} MB).`
+- **nl** Nederlands: `Spraakmodel opgeslagen op dit apparaat (~{mb} MB).`
+- **pl** Polski: `Model mowy zapisany na tym urządzeniu (~{mb} MB).`
+- **ru** Русский: `Речевая модель сохранена на этом устройстве (~{mb} МБ).`
+- **tr** Türkçe: `Konuşma modeli bu cihaza kaydedildi (~{mb} MB).`
+- **ar** العربية: `نموذج الصوت محفوظ على هذا الجهاز (~{mb} ميغابايت).`
+- **hi** हिन्दी: `स्पीच मॉडल इस डिवाइस पर सहेजा गया है (~{mb} MB)।`
+- **mr** मराठी: `स्पीच मॉडेल या डिव्हाइसवर जतन आहे (~{mb} MB).`
+- **ja** 日本語: `音声モデルはこの端末に保存されています（約 {mb} MB）。`
+- **zh-Hans** 简体中文: `语音模型已保存在此设备（约 {mb} MB）。`
+
+### `dictlocal.removeModel`
+
+Project Settings: the button that deletes the saved model.
+
+- **en** (source, unapproved): Remove speech model
+- **es** Español: `Eliminar modelo de voz`
+- **fr** Français: `Supprimer le modèle vocal`
+- **de** Deutsch: `Sprachmodell entfernen`
+- **it** Italiano: `Rimuovi modello vocale`
+- **pt** Português: `Remover modelo de voz`
+- **nl** Nederlands: `Spraakmodel verwijderen`
+- **pl** Polski: `Usuń model mowy`
+- **ru** Русский: `Удалить речевую модель`
+- **tr** Türkçe: `Konuşma modelini kaldır`
+- **ar** العربية: `إزالة نموذج الصوت`
+- **hi** हिन्दी: `स्पीच मॉडल हटाएं`
+- **mr** मराठी: `स्पीच मॉडेल काढा`
+- **ja** 日本語: `音声モデルを削除`
+- **zh-Hans** 简体中文: `移除语音模型`
+
+### `dictlocal.removedToast`
+
+The toast after Remove.
+
+- **en** (source, unapproved): Speech model removed from this device.
+- **es** Español: `Modelo de voz eliminado de este dispositivo.`
+- **fr** Français: `Modèle vocal supprimé de cet appareil.`
+- **de** Deutsch: `Sprachmodell von diesem Gerät entfernt.`
+- **it** Italiano: `Modello vocale rimosso da questo dispositivo.`
+- **pt** Português: `Modelo de voz removido deste dispositivo.`
+- **nl** Nederlands: `Spraakmodel van dit apparaat verwijderd.`
+- **pl** Polski: `Usunięto model mowy z tego urządzenia.`
+- **ru** Русский: `Речевая модель удалена с этого устройства.`
+- **tr** Türkçe: `Konuşma modeli bu cihazdan kaldırıldı.`
+- **ar** العربية: `أُزيل نموذج الصوت من هذا الجهاز.`
+- **hi** हिन्दी: `इस डिवाइस से स्पीच मॉडल हटा दिया गया।`
+- **mr** मराठी: `या डिव्हाइसवरून स्पीच मॉडेल काढले.`
+- **ja** 日本語: `この端末から音声モデルを削除しました。`
+- **zh-Hans** 简体中文: `已从此设备移除语音模型。`
+
+### `dictlocal.slowNotice`
+
+The notice when one phrase took more than 8 seconds to transcribe.
+
+- **en** (source, unapproved): On-device dictation is taking a while on this machine. Pause briefly between sentences to let it catch up.
+- **es** Español: `El dictado en este dispositivo está tardando un poco. Haz una breve pausa entre frases para darle tiempo.`
+- **fr** Français: `La dictée sur cet appareil prend un peu de temps. Marquez une courte pause entre vos phrases pour le laisser suivre.`
+- **de** Deutsch: `Das lokale Diktieren dauert auf diesem Gerät etwas länger. Machen Sie zwischen Sätzen eine kurze Pause.`
+- **it** Italiano: `La dettatura su questo dispositivo richiede un po' di tempo. Fai una breve pausa tra le frasi.`
+- **pt** Português: `O ditado neste dispositivo está a demorar um pouco. Faz uma breve pausa entre frases para acompanhar.`
+- **nl** Nederlands: `Lokaal dicteren duurt even op dit apparaat. Pauzeer kort tussen zinnen om het bij te laten blijven.`
+- **pl** Polski: `Lokalne dyktowanie działa wolniej na tym urządzeniu. Rób krótkie przerwy między zdaniami.`
+- **ru** Русский: `Локальная диктовка на этом устройстве работает медленно. Делайте короткие паузы между фразами.`
+- **tr** Türkçe: `Cihaz içi dikte bu bilgisayarda biraz zaman alıyor. Yetişebilmesi için cümleler arasında kısa duraklamalar yapın.`
+- **ar** العربية: `يستغرق الإملاء على هذا الجهاز بعض الوقت. توقّف قليلاً بين الجمل ليتمكّن من المتابعة.`
+- **hi** हिन्दी: `इस मशीन पर डिवाइस में बोलकर लिखना थोड़ा समय ले रहा है। वाक्यों के बीच थोड़ा रुकें।`
+- **mr** मराठी: `या मशीनवर डिव्हाइसमधील बोलून लिहिण्याला थोडा वेळ लागत आहे. वाक्यांदरम्यान थोडा विराम घ्या.`
+- **ja** 日本語: `この端末での音声入力に時間がかかっています。文と文の間で少し間を置いてください。`
+- **zh-Hans** 简体中文: `本地听写在这台设备上速度较慢。请在句间稍作停顿以便跟上。`
+
+### `dictlocal.errEngine`
+
+New in the port (Claude’s English and drafts, not Gemini’s). The toast when the on-device engine fails (the model or its runtime would not load or run); before, that failure showed `dict.errNetwork`, which blames the browser’s speech service.
+
+- **en** (source, unapproved): On-device dictation stopped: the speech model couldn't run in this browser. Try again in a moment.
+- **es** Español: `El dictado en este dispositivo se detuvo: el modelo de voz no pudo ejecutarse en este navegador. Vuelve a intentarlo en un momento.`
+- **fr** Français: `La dictée sur cet appareil s'est arrêtée : le modèle vocal n'a pas pu fonctionner dans ce navigateur. Réessayez dans un instant.`
+- **de** Deutsch: `Das lokale Diktieren wurde beendet: Das Sprachmodell konnte in diesem Browser nicht ausgeführt werden. Versuchen Sie es gleich noch einmal.`
+- **it** Italiano: `La dettatura su questo dispositivo si è interrotta: il modello vocale non è riuscito a funzionare in questo browser. Riprova tra un momento.`
+- **pt** Português: `O ditado neste dispositivo parou: o modelo de voz não conseguiu funcionar neste navegador. Tenta novamente daqui a pouco.`
+- **nl** Nederlands: `Lokaal dicteren is gestopt: het spraakmodel kon niet draaien in deze browser. Probeer het zo meteen opnieuw.`
+- **pl** Polski: `Lokalne dyktowanie zostało przerwane: model mowy nie mógł działać w tej przeglądarce. Spróbuj ponownie za chwilę.`
+- **ru** Русский: `Локальная диктовка остановлена: речевая модель не смогла работать в этом браузере. Попробуйте ещё раз чуть позже.`
+- **tr** Türkçe: `Cihaz içi dikte durdu: konuşma modeli bu tarayıcıda çalışamadı. Birazdan tekrar deneyin.`
+- **ar** العربية: `توقّف الإملاء على هذا الجهاز: تعذّر تشغيل نموذج الصوت في هذا المتصفح. حاول مجدداً بعد قليل.`
+- **hi** हिन्दी: `इस डिवाइस पर बोलकर लिखना रुक गया: स्पीच मॉडल इस ब्राउज़र में नहीं चल सका। थोड़ी देर में दोबारा कोशिश करें।`
+- **mr** मराठी: `या डिव्हाइसवर बोलून लिहिणे थांबले: स्पीच मॉडेल या ब्राउझरमध्ये चालू शकले नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.`
+- **ja** 日本語: `この端末での音声入力が止まりました。このブラウザでは音声モデルを実行できませんでした。少し待ってから、もう一度お試しください。`
+- **zh-Hans** 简体中文: `本地听写已停止：语音模型无法在此浏览器中运行。请稍后再试。`
+
+## 63. A frontispiece shows only its picture: the retype asks, the editor says so (5 keys, 2026-12-01; renumbered 2026-12-12) — unapproved
+
+UNSIGNED drafts. A frontispiece draws only its picture (the engine's `frontBackHtml` in `client/index.html`: the first
+picture marker in its text, with that marker's caption). Retyping a section that has words into a frontispiece made those
+words vanish from the EPUB and print without a word to the writer, though they stay in the book. Now the 2.0 studio's
+retype asks first, with Cancel as the default (`studio/src/structure/StructureUi.tsx` `SecTypeControl`), and a
+frontispiece whose text holds words it does not draw says so in a quiet line above its editor
+(`studio/src/editor/ChapterEditor.tsx` `FrontisNote`). Both use the same words, `frontis.hidden` and its `Plural`
+twin. The keys are in `src/i18n/strings/frontishidden.json` (the generated `BEUK:frontishidden` block, and for Hindi and
+Marathi the `BEUK:ui-hi-mr` block). The English of `frontis.hidden` is the controller's wording (review of #127,
+2026-12-01); the rest of the English is Claude's, for V to confirm. All 14 other languages below are drafts written by
+Claude by hand: not approved, not read by a native speaker. No translation service or API was called. Written
+2026-12-01 as section 31 on PR #127; renumbered 63 when that PR was brought up to main on 2026-12-12 (main's sections 31
+to 62 were taken meanwhile, 62 being on-device dictation (#255); other open PRs claim 63 too; whoever lands later renumbers).
+
+- `frontis.hidden` / `frontis.hiddenPlural` take `{n}` (the number, formatted) and are chosen by the count, as
+  `editor.countSection` is. Polish, Russian and Arabic have more plural forms than one twin can hold, so their twin puts
+  the number in brackets after a colon, which fits every count. Turkish, Japanese and Chinese do not inflect after a
+  number, so their two strings match.
+- `frontis.cancel` is each pack's existing word for Cancel (the same as `imglib.cancel`).
+- Each language's word for the frontispiece is its `import.type.frontispiece` draft (section 30).
+
+### `frontis.retypeTitle`
+
+- **en** (source, unapproved): Make this section a frontispiece?
+- **es** Español: `¿Convertir esta sección en frontispicio?`
+- **fr** Français: `Faire de cette section un frontispice ?`
+- **de** Deutsch: `Diesen Abschnitt zum Frontispiz machen?`
+- **it** Italiano: `Trasformare questa sezione in antiporta?`
+- **pt** Português: `Transformar esta secção num frontispício?`
+- **nl** Nederlands: `Dit deel een frontispice maken?`
+- **pl** Polski: `Zmienić tę sekcję we frontyspis?`
+- **ru** Русский: `Сделать этот раздел фронтисписом?`
+- **tr** Türkçe: `Bu bölüm ön resim yapılsın mı?`
+- **ar** العربية: `هل تجعل هذا القسم صورة الواجهة؟`
+- **hi** हिन्दी: `इस सेक्शन को मुख-चित्र बनाएँ?`
+- **mr** मराठी: `हा विभाग मुखचित्र करायचा?`
+- **ja** 日本語: `このセクションを口絵にしますか？`
+- **zh-Hans** 简体中文: `把这一部分设为卷首插图？`
+
+### `frontis.hidden`
+
+- **en** (source, unapproved): A frontispiece shows only its picture. This section's {n} word stays in your book but won't appear in the EPUB or print until you change its type back.
+- **es** Español: `Un frontispicio muestra solo su imagen. La {n} palabra de esta sección sigue en tu libro, pero no aparecerá en el EPUB ni en la impresión hasta que vuelvas a cambiar su tipo.`
+- **fr** Français: `Un frontispice n’affiche que son image. Le {n} mot de cette section reste dans votre livre, mais n’apparaîtra ni dans l’EPUB ni à l’impression tant que vous n’aurez pas rétabli son type.`
+- **de** Deutsch: `Ein Frontispiz zeigt nur sein Bild. Dieser Abschnitt hat {n} Wort; es bleibt in Ihrem Buch, erscheint aber weder im EPUB noch im Druck, bis Sie den Typ zurückändern.`
+- **it** Italiano: `Un'antiporta mostra solo la sua immagine. La {n} parola di questa sezione resta nel libro, ma non comparirà né nell'EPUB né nella stampa finché non ne cambi di nuovo il tipo.`
+- **pt** Português: `Um frontispício mostra apenas a sua imagem. A {n} palavra desta secção continua no seu livro, mas não aparecerá no EPUB nem na impressão até voltar a mudar o tipo.`
+- **nl** Nederlands: `Een frontispice toont alleen de afbeelding. Het {n} woord van dit deel blijft in uw boek, maar verschijnt niet in de EPUB of de druk tot u het type terugzet.`
+- **pl** Polski: `Frontyspis pokazuje tylko swój obraz. {n} słowo tej sekcji zostaje w książce, ale nie pojawi się w EPUB ani w druku, dopóki nie zmienisz z powrotem jej typu.`
+- **ru** Русский: `Фронтиспис показывает только своё изображение. {n} слово этого раздела остаётся в книге, но не появится ни в EPUB, ни в печати, пока вы не вернёте прежний тип.`
+- **tr** Türkçe: `Ön resim yalnızca resmini gösterir. Bu bölümün {n} kelimesi kitabınızda kalır, ancak türünü geri değiştirene kadar EPUB'da ve baskıda görünmez.`
+- **ar** العربية: `تعرض صورة الواجهة صورتها فقط. تبقى كلمات هذا القسم (عددها: {n}) في كتابك، لكنها لن تظهر في EPUB ولا في الطباعة حتى تعيد نوعه كما كان.`
+- **hi** हिन्दी: `मुख-चित्र में सिर्फ़ उसकी तस्वीर दिखती है। इस सेक्शन का {n} शब्द आपकी किताब में रहेगा, लेकिन जब तक आप इसका प्रकार वापस नहीं बदलते, वह EPUB या प्रिंट में नहीं दिखेगा।`
+- **mr** मराठी: `मुखचित्रात फक्त त्याचे चित्र दिसते. या विभागातील {n} शब्द तुमच्या पुस्तकात राहील, पण तुम्ही त्याचा प्रकार परत बदलेपर्यंत तो EPUB किंवा प्रिंटमध्ये दिसणार नाही.`
+- **ja** 日本語: `口絵には絵だけが表示されます。このセクションの {n} 語は本の中に残りますが、種類を元に戻すまで EPUB にも印刷にも表示されません。`
+- **zh-Hans** 简体中文: `卷首插图只显示它的图片。本节的 {n} 个词仍保留在你的书中，但在你把类型改回去之前，不会出现在 EPUB 或印刷版中。`
+
+### `frontis.hiddenPlural`
+
+- **en** (source, unapproved): A frontispiece shows only its picture. This section's {n} words stay in your book but won't appear in the EPUB or print until you change its type back.
+- **es** Español: `Un frontispicio muestra solo su imagen. Las {n} palabras de esta sección siguen en tu libro, pero no aparecerán en el EPUB ni en la impresión hasta que vuelvas a cambiar su tipo.`
+- **fr** Français: `Un frontispice n’affiche que son image. Les {n} mots de cette section restent dans votre livre, mais n’apparaîtront ni dans l’EPUB ni à l’impression tant que vous n’aurez pas rétabli son type.`
+- **de** Deutsch: `Ein Frontispiz zeigt nur sein Bild. Dieser Abschnitt hat {n} Wörter; sie bleiben in Ihrem Buch, erscheinen aber weder im EPUB noch im Druck, bis Sie den Typ zurückändern.`
+- **it** Italiano: `Un'antiporta mostra solo la sua immagine. Le {n} parole di questa sezione restano nel libro, ma non compariranno né nell'EPUB né nella stampa finché non ne cambi di nuovo il tipo.`
+- **pt** Português: `Um frontispício mostra apenas a sua imagem. As {n} palavras desta secção continuam no seu livro, mas não aparecerão no EPUB nem na impressão até voltar a mudar o tipo.`
+- **nl** Nederlands: `Een frontispice toont alleen de afbeelding. De {n} woorden van dit deel blijven in uw boek, maar verschijnen niet in de EPUB of de druk tot u het type terugzet.`
+- **pl** Polski: `Frontyspis pokazuje tylko swój obraz. Słowa tej sekcji (liczba: {n}) zostają w książce, ale nie pojawią się w EPUB ani w druku, dopóki nie zmienisz z powrotem jej typu.`
+- **ru** Русский: `Фронтиспис показывает только своё изображение. Слова этого раздела (всего: {n}) остаются в книге, но не появятся ни в EPUB, ни в печати, пока вы не вернёте прежний тип.`
+- **tr** Türkçe: `Ön resim yalnızca resmini gösterir. Bu bölümün {n} kelimesi kitabınızda kalır, ancak türünü geri değiştirene kadar EPUB'da ve baskıda görünmez.`
+- **ar** العربية: `تعرض صورة الواجهة صورتها فقط. تبقى كلمات هذا القسم (عددها: {n}) في كتابك، لكنها لن تظهر في EPUB ولا في الطباعة حتى تعيد نوعه كما كان.`
+- **hi** हिन्दी: `मुख-चित्र में सिर्फ़ उसकी तस्वीर दिखती है। इस सेक्शन के {n} शब्द आपकी किताब में रहेंगे, लेकिन जब तक आप इसका प्रकार वापस नहीं बदलते, वे EPUB या प्रिंट में नहीं दिखेंगे।`
+- **mr** मराठी: `मुखचित्रात फक्त त्याचे चित्र दिसते. या विभागातील {n} शब्द तुमच्या पुस्तकात राहतील, पण तुम्ही त्याचा प्रकार परत बदलेपर्यंत ते EPUB किंवा प्रिंटमध्ये दिसणार नाहीत.`
+- **ja** 日本語: `口絵には絵だけが表示されます。このセクションの {n} 語は本の中に残りますが、種類を元に戻すまで EPUB にも印刷にも表示されません。`
+- **zh-Hans** 简体中文: `卷首插图只显示它的图片。本节的 {n} 个词仍保留在你的书中，但在你把类型改回去之前，不会出现在 EPUB 或印刷版中。`
+
+### `frontis.retypeYes`
+
+- **en** (source, unapproved): Make it a frontispiece
+- **es** Español: `Convertir en frontispicio`
+- **fr** Français: `En faire un frontispice`
+- **de** Deutsch: `Zum Frontispiz machen`
+- **it** Italiano: `Trasforma in antiporta`
+- **pt** Português: `Transformar em frontispício`
+- **nl** Nederlands: `Maak er een frontispice van`
+- **pl** Polski: `Zmień we frontyspis`
+- **ru** Русский: `Сделать фронтисписом`
+- **tr** Türkçe: `Ön resim yap`
+- **ar** العربية: `اجعله صورة الواجهة`
+- **hi** हिन्दी: `मुख-चित्र बनाएँ`
+- **mr** मराठी: `मुखचित्र करा`
+- **ja** 日本語: `口絵にする`
+- **zh-Hans** 简体中文: `设为卷首插图`
+
+### `frontis.cancel`
+
+- **en** (source, unapproved): Cancel
+- **es** Español: `Cancelar`
+- **fr** Français: `Annuler`
+- **de** Deutsch: `Abbrechen`
+- **it** Italiano: `Annulla`
+- **pt** Português: `Cancelar`
+- **nl** Nederlands: `Annuleren`
+- **pl** Polski: `Anuluj`
+- **ru** Русский: `Отмена`
+- **tr** Türkçe: `Vazgeç`
+- **ar** العربية: `إلغاء`
+- **hi** हिन्दी: `रद्द करें`
+- **mr** मराठी: `रद्द करा`
+- **ja** 日本語: `キャンセル`
+- **zh-Hans** 简体中文: `取消`
+
+## 64. Suggest mode rebuilt: Reject all asks first (1 key, 2026-12-11) — unapproved
+
+UNSIGNED drafts. The rework of Suggest mode (design 2026-12-11, approach B; review I4) puts a confirm before Reject all. English is Claude's, for V to confirm; the 14 other languages are Claude's drafts, each naming Undo as that language's existing `chop.undo` does. No native speaker has read them. Suggest mode is still held (SUGGEST_MODE_AVAILABLE = false): no writer sees this string until it is turned on.
+
+### `next.rev.rejectAllConfirm`
+
+- **en** (source, Claude's): Reject every suggestion in this chapter? The chapter's words do not change, and Undo brings the suggestions back.
+- **es** Español: `¿Rechazar todas las sugerencias de este capítulo? Las palabras del capítulo no cambian, y Deshacer devuelve las sugerencias.`
+- **fr** Français: `Refuser toutes les suggestions de ce chapitre ? Les mots du chapitre ne changent pas, et Annuler rétablit les suggestions.`
+- **de** Deutsch: `Alle Vorschläge in diesem Kapitel ablehnen? Die Wörter des Kapitels ändern sich nicht, und Rückgängig holt die Vorschläge zurück.`
+- **it** Italiano: `Rifiutare tutti i suggerimenti di questo capitolo? Le parole del capitolo non cambiano, e Annulla ripristina i suggerimenti.`
+- **pt** Português: `Rejeitar todas as sugestões deste capítulo? As palavras do capítulo não mudam, e Anular repõe as sugestões.`
+- **nl** Nederlands: `Alle voorstellen in dit hoofdstuk afwijzen? De woorden van het hoofdstuk veranderen niet, en Ongedaan maken zet de voorstellen terug.`
+- **pl** Polski: `Odrzucić wszystkie sugestie w tym rozdziale? Słowa rozdziału się nie zmienią, a Cofnij przywróci sugestie.`
+- **ru** Русский: `Отклонить все предложения в этой главе? Слова главы не изменятся, а «Отменить» вернёт предложения.`
+- **tr** Türkçe: `Bu bölümdeki tüm öneriler reddedilsin mi? Bölümün sözcükleri değişmez; Geri al önerileri geri getirir.`
+- **ar** العربية: `رفض كل المقترحات في هذا الفصل؟ لا تتغيّر كلمات الفصل، ويعيد «تراجع» المقترحات.`
+- **hi** हिन्दी: `इस अध्याय के सभी सुझाव अस्वीकार करें? अध्याय के शब्द नहीं बदलते, और «पहले जैसा करें» सुझाव वापस ले आता है।`
+- **mr** मराठी: `या प्रकरणातील सर्व सूचना नाकारायच्या? प्रकरणातील शब्द बदलत नाहीत, आणि «पूर्ववत करा» सूचना परत आणते.`
+- **ja** 日本語: `この章の提案をすべて却下しますか？章の文章は変わりません。「元に戻す」で提案を戻せます。`
+- **zh-Hans** 简体中文: `拒绝本章的全部建议？章节文字不会改变，“撤销”可恢复这些建议。`
+
+## 65. The guided tour: the welcome invites, the tour picker and the two spotlight walkthroughs (92 new keys, 2026-12-12; English corrected for truth) — unapproved
+
+UNSIGNED drafts. The guided tour that replaces the quick tour in the studio: a welcome invite at a verified writer's first sign-in and after a first manuscript import, a picker behind "Show the quick tour", and a spotlight walkthrough of 7 or 5 stops. Gemini wrote the English and the 14 drafts; they came in its drop (`next-strings.json`) and now have their own source, `src/i18n/strings/guidedtour.json`. No native speaker has read them. The wording is V's to settle before any of it is approved. Numbered 65 after main's last (64, Suggest mode rebuilt); it may renumber when another open PR lands first.
+
+**The English was corrected from Gemini's for truth (2026-12-12).** Gemini's English made claims about the studio that main does not back. Each claim was checked against main's code, and 45 of the 92 keys were rewritten to say what main does. Their 14 drafts were drafted again with them, from each language's existing studio terms (Split, Style, Covenant, Workshop, Store-ready?, Open Print View, Export a backup, Show the quick tour, Hardcover, Kerning, Title spacing and the others), and they are UNSIGNED like the rest. The other 47 keys are Gemini's English and drafts, unchanged. What was corrected:
+
+- **Suggest mode is switched off on main** (its toolbar and selection-bar buttons are not drawn). Every mention is gone: the revision stop is now "Comments & Split" (a comment on a selected passage; Split's reference pane with comments, another chapter, the Covenant, or the chapter's outline and notebook), and the selection-bar tip names Bold, Italic, Link and Comment. "Non-destructive revision", "revise safely", "without breaking prose", and the claims about unaccepted suggestions in exports, the preview and backups are gone with it. Keys: `inv.loginLead`, `inv.row1Desc`, `inv.impRow1Title`, `inv.impRow1Desc`, `picker.loginDesc`, `login.revision.title`, `login.revision.body`, `login.revision.tip`, `import.polish.title`, `import.polish.body`, `import.polish.tip`, `import.preview.tip`, `import.publish.tip`.
+- **The Outline** tracks a status, a point of view, tags and a synopsis for each chapter, with scene cards, in Cards, List and Grid views; "pacing", "board or table view" and jumping to "that exact scene" are gone (a card opens its chapter). Keys: `inv.row3Desc`, `login.outline.body`, `login.outline.tip`.
+- **Margins** are set on the export screen, not in Style; Style has themes, not "templates"; its kerning control is "Kerning" (On/Off) and its heading control "Title spacing", so the Style copy no longer says "optical kerning", "heading tracking" or "margins". Keys: `inv.row2Desc`, `inv.impRow2Desc`, `login.style.title`, `login.style.body`, `login.style.tip`, `import.typeset.title`, `import.typeset.body`.
+- **The Import Report** reopens from the button under Import only until it is dismissed; "always" is gone. Key: `import.chapters.tip`.
+- **The `.beuk-backup.json` download** is "Export a backup" on the Saved pill at the top, not in Export; Export offers a whole-project archive. Keys: `import.publish.body`, `import.publish.tip`, `login.export.body`.
+- **Split and merge** work on chapters, not scenes, and "so pagination starts cleanly" is gone. Key: `import.chapters.body`.
+- **The import count** is the number of sections the import brought in, not "chapters ready to shape". Keys: `inv.importMetaNamed`, `inv.importMetaCount`.
+- **Names:** the feature is "Covenant" on its button and in its title (Gemini's "Story Bible" appears in main only in a few tips, and Split's tab for it reads "Bible"), Split View is "Split", the print preview is the Hardcover device and Export's Open Print View (there are no "print spreads" in the preview), and the replay link is "Show the quick tour", under the sample story in the sidebar. Keys: `inv.row3Title`, `inv.row4Title`, `inv.row4Desc`, `inv.impRow3Desc`, `login.world.title`, `login.world.tip`, `login.export.title`, `login.export.tip`, `notNowTip`, `inv.loginMeta`, `import.preview.body`.
+- **Smaller claims:** the shelf save happens only for a book on the shelf (not "automatic cloud shelf sync"); "90-second" is gone; Not now means the invite is not offered again; the Workshop makes names, titles and prompts on the device; Zen has an optional picture and ambient sound you turn on; Paper and Candlelight are the studio's two looks (whether they leave book colours alone was not checked, so that claim is gone). Keys: `login.desk.body`, `inv.loginMeta`, `notNowTip`, `login.world.body`, `login.zen.body`, `login.zen.tip`, `import.typeset.tip`, `import.preview.body`.
+
+### `next.tour.trackLogin`
+
+- **en** (source, unapproved): Studio tour
+- **es** Español: `Recorrido del estudio`
+- **fr** Français: `Visite du studio`
+- **de** Deutsch: `Studio-Rundgang`
+- **it** Italiano: `Tour dello studio`
+- **pt** Português: `Tour do estúdio`
+- **nl** Nederlands: `Studiorondleiding`
+- **pl** Polski: `Przewodnik po studiu`
+- **ru** Русский: `Экскурсия по студии`
+- **tr** Türkçe: `Stüdyo turu`
+- **ar** العربية: `جولة الاستوديو`
+- **hi** हिन्दी: `स्टूडियो टूर`
+- **mr** मराठी: `स्टुडिओ सहल`
+- **ja** 日本語: `スタジオツアー`
+- **zh-Hans** 简体中文: `工作室导览`
+
+### `next.tour.trackImport`
+
+- **en** (source, unapproved): Post-import tour
+- **es** Español: `Guía tras importar`
+- **fr** Français: `Guide post-import`
+- **de** Deutsch: `Nach-Import-Führung`
+- **it** Italiano: `Guida post-import`
+- **pt** Português: `Guia pós-importação`
+- **nl** Nederlands: `Gids na import`
+- **pl** Polski: `Przewodnik po imporcie`
+- **ru** Русский: `Гид после импорта`
+- **tr** Türkçe: `İçe aktarma rehberi`
+- **ar** العربية: `دليل ما بعد الاستيراد`
+- **hi** हिन्दी: `आयात-पश्चात गाइड`
+- **mr** मराठी: `आयातीनंतरची मार्गदर्शिका`
+- **ja** 日本語: `インポート後ガイド`
+- **zh-Hans** 简体中文: `导入后指引`
+
+### `next.tour.back`
+
+- **en** (source, unapproved): Back
+- **es** Español: `Atrás`
+- **fr** Français: `Retour`
+- **de** Deutsch: `Zurück`
+- **it** Italiano: `Indietro`
+- **pt** Português: `Voltar`
+- **nl** Nederlands: `Terug`
+- **pl** Polski: `Wstecz`
+- **ru** Русский: `Назад`
+- **tr** Türkçe: `Geri`
+- **ar** العربية: `السابق`
+- **hi** हिन्दी: `पीछे`
+- **mr** मराठी: `मागे`
+- **ja** 日本語: `戻る`
+- **zh-Hans** 简体中文: `上一步`
+
+### `next.tour.next`
+
+- **en** (source, unapproved): Next
+- **es** Español: `Siguiente`
+- **fr** Français: `Suivant`
+- **de** Deutsch: `Weiter`
+- **it** Italiano: `Avanti`
+- **pt** Português: `Próximo`
+- **nl** Nederlands: `Volgende`
+- **pl** Polski: `Dalej`
+- **ru** Русский: `Далее`
+- **tr** Türkçe: `İleri`
+- **ar** العربية: `التالي`
+- **hi** हिन्दी: `आगे`
+- **mr** मराठी: `पुढे`
+- **ja** 日本語: `次へ`
+- **zh-Hans** 简体中文: `下一步`
+
+### `next.tour.done`
+
+- **en** (source, unapproved): Done
+- **es** Español: `Listo`
+- **fr** Français: `Terminer`
+- **de** Deutsch: `Fertig`
+- **it** Italiano: `Fatto`
+- **pt** Português: `Concluir`
+- **nl** Nederlands: `Klaar`
+- **pl** Polski: `Gotowe`
+- **ru** Русский: `Готово`
+- **tr** Türkçe: `Bitti`
+- **ar** العربية: `تم`
+- **hi** हिन्दी: `पूर्ण`
+- **mr** मराठी: `पूर्ण`
+- **ja** 日本語: `完了`
+- **zh-Hans** 简体中文: `完成`
+
+### `next.tour.close`
+
+- **en** (source, unapproved): Close
+- **es** Español: `Cerrar`
+- **fr** Français: `Fermer`
+- **de** Deutsch: `Schließen`
+- **it** Italiano: `Chiudi`
+- **pt** Português: `Fechar`
+- **nl** Nederlands: `Sluiten`
+- **pl** Polski: `Zamknij`
+- **ru** Русский: `Закрыть`
+- **tr** Türkçe: `Kapat`
+- **ar** العربية: `إغلاق`
+- **hi** हिन्दी: `बंद करें`
+- **mr** मराठी: `बंद करा`
+- **ja** 日本語: `閉じる`
+- **zh-Hans** 简体中文: `关闭`
+
+### `next.tour.notNow`
+
+- **en** (source, unapproved): Not now
+- **es** Español: `Ahora no`
+- **fr** Français: `Pas maintenant`
+- **de** Deutsch: `Nicht jetzt`
+- **it** Italiano: `Non ora`
+- **pt** Português: `Agora não`
+- **nl** Nederlands: `Niet nu`
+- **pl** Polski: `Nie teraz`
+- **ru** Русский: `Не сейчас`
+- **tr** Türkçe: `Şimdi değil`
+- **ar** العربية: `ليس الآن`
+- **hi** हिन्दी: `अभी नहीं`
+- **mr** मराठी: `आत्ता नको`
+- **ja** 日本語: `あとで`
+- **zh-Hans** 简体中文: `暂不`
+
+### `next.tour.backTip`
+
+- **en** (source, unapproved): Previous stop (Left arrow)
+- **es** Español: `Paso anterior (Flecha izquierda)`
+- **fr** Français: `Étape précédente (Flèche gauche)`
+- **de** Deutsch: `Vorherige Station (Pfeil links)`
+- **it** Italiano: `Tappa precedente (Freccia sinistra)`
+- **pt** Português: `Parada anterior (Seta esquerda)`
+- **nl** Nederlands: `Vorige stap (Pijl links)`
+- **pl** Polski: `Poprzedni krok (Strzałka w lewo)`
+- **ru** Русский: `Предыдущий шаг (Стрелка влево)`
+- **tr** Türkçe: `Önceki durak (Sol ok)`
+- **ar** العربية: `الخطوة السابقة (السهم الأيسر)`
+- **hi** हिन्दी: `पिछला चरण (बायाँ तीर)`
+- **mr** मराठी: `मागील टप्पा (डावा बाण)`
+- **ja** 日本語: `前のステップ（左矢印）`
+- **zh-Hans** 简体中文: `上一站（左方向键）`
+
+### `next.tour.nextTip`
+
+- **en** (source, unapproved): Next stop (Right arrow)
+- **es** Español: `Siguiente paso (Flecha derecha)`
+- **fr** Français: `Étape suivante (Flèche droite)`
+- **de** Deutsch: `Nächste Station (Pfeil rechts)`
+- **it** Italiano: `Tappa successiva (Freccia destra)`
+- **pt** Português: `Próxima parada (Seta direita)`
+- **nl** Nederlands: `Volgende stap (Pijl rechts)`
+- **pl** Polski: `Następny krok (Strzałka w prawo)`
+- **ru** Русский: `Следующий шаг (Стрелка вправо)`
+- **tr** Türkçe: `Sonraki durak (Sağ ok)`
+- **ar** العربية: `الخطوة التالية (السهم الأيمن)`
+- **hi** हिन्दी: `अगला चरण (दायाँ तीर)`
+- **mr** मराठी: `पुढील टप्पा (उजवा बाण)`
+- **ja** 日本語: `次のステップ（右矢印）`
+- **zh-Hans** 简体中文: `下一站（右方向键）`
+
+### `next.tour.doneTip`
+
+- **en** (source, unapproved): Finish the tour and return to your desk
+- **es** Español: `Finalizar el recorrido y volver a tu mesa`
+- **fr** Français: `Terminer la visite et revenir au bureau`
+- **de** Deutsch: `Rundgang beenden und zum Schreibtisch zurückkehren`
+- **it** Italiano: `Termina il tour e torna alla scrivania`
+- **pt** Português: `Encerrar o tour e voltar à sua mesa`
+- **nl** Nederlands: `Rondleiding voltooien en terug naar je bureau`
+- **pl** Polski: `Zakończ przewodnik i wróć do biurka`
+- **ru** Русский: `Завершить экскурсию и вернуться к столу`
+- **tr** Türkçe: `Turu tamamla ve masana dön`
+- **ar** العربية: `إنهاء الجولة والعودة إلى مكتبك`
+- **hi** हिन्दी: `टूर समाप्त करें और डेस्क पर लौटें`
+- **mr** मराठी: `सहल पूर्ण करा आणि डेस्कवर परत या`
+- **ja** 日本語: `ツアーを終えてデスクへ戻る`
+- **zh-Hans** 简体中文: `结束导览并返回书桌`
+
+### `next.tour.closeTip`
+
+- **en** (source, unapproved): Close the tour — replay anytime from the sidebar
+- **es** Español: `Cerrar el recorrido — repítelo cuando quieras desde la barra lateral`
+- **fr** Français: `Fermer la visite — relancez-la à tout moment depuis la barre latérale`
+- **de** Deutsch: `Rundgang schließen — jederzeit in der Seitenleiste wiederholbar`
+- **it** Italiano: `Chiudi il tour — riproducilo quando vuoi dalla barra laterale`
+- **pt** Português: `Fechar o tour — repita quando quiser pela barra lateral`
+- **nl** Nederlands: `Sluiten — start de rondleiding altijd opnieuw via de zijbalk`
+- **pl** Polski: `Zamknij przewodnik — odtwórz go kiedy chcesz z paska bocznego`
+- **ru** Русский: `Закрыть — можно повторить в любой момент из боковой панели`
+- **tr** Türkçe: `Turu kapat — kenar çubuğundan istediğin zaman tekrar başlat`
+- **ar** العربية: `إغلاق الجولة — يمكنك إعادتها متى شئت من الشريط الجانبي`
+- **hi** हिन्दी: `बंद करें — साइडबार से कभी भी दोबारा चलाएँ`
+- **mr** मराठी: `बंद करा — साइडबारमधून कधीही पुन्हा सुरू करा`
+- **ja** 日本語: `閉じる — サイドバーからいつでも再生できます`
+- **zh-Hans** 简体中文: `关闭导览 — 可随时从侧边栏重新开启`
+
+### `next.tour.startTip`
+
+- **en** (source, unapproved): Start the interactive spotlight walkthrough
+- **es** Español: `Iniciar el recorrido interactivo destacado`
+- **fr** Français: `Lancer la visite interactive guidée`
+- **de** Deutsch: `Interaktiven Spotlight-Rundgang starten`
+- **it** Italiano: `Avvia la visita guidata interattiva`
+- **pt** Português: `Iniciar o tour interativo guiado`
+- **nl** Nederlands: `Start de interactieve rondleiding`
+- **pl** Polski: `Rozpocznij interaktywny spacer po studiu`
+- **ru** Русский: `Начать интерактивную экскурсию`
+- **tr** Türkçe: `Etkileşimli vurgu turunu başlat`
+- **ar** العربية: `بدء الجولة التفاعلية المباشرة`
+- **hi** हिन्दी: `इंटरैक्टिव स्पॉटलाइट टूर शुरू करें`
+- **mr** मराठी: `परस्परसंवादी स्पॉटलाइट सहल सुरू करा`
+- **ja** 日本語: `インタラクティブなツアーを開始`
+- **zh-Hans** 简体中文: `开始交互式聚光导览`
+
+### `next.tour.sampleStartTip`
+
+- **en** (source, unapproved): Open the built-in sample story and explore Beuk live
+- **es** Español: `Abrir la historia de ejemplo y explorar Beuk en vivo`
+- **fr** Français: `Charger le récit d’exemple et découvrir Beuk en direct`
+- **de** Deutsch: `Beispielgeschichte öffnen und Beuk live erleben`
+- **it** Italiano: `Carica il libro di esempio ed esplora Beuk dal vivo`
+- **pt** Português: `Abrir o livro de exemplo e explorar o Beuk ao vivo`
+- **nl** Nederlands: `Open het voorbeeldboek en ontdek Beuk live`
+- **pl** Polski: `Otwórz przykładową książkę i poznaj Beuk na żywo`
+- **ru** Русский: `Открыть пример книги и познакомиться с Beuk вживую`
+- **tr** Türkçe: `Örnek kitabı aç ve Beuk’u canlı keşfet`
+- **ar** العربية: `فتح القصة التجريبية واستكشاف بويك مباشرة`
+- **hi** हिन्दी: `नमूना कहानी खोलें और Beuk को लाइव देखें`
+- **mr** मराठी: `नमुना पुस्तक उघडा आणि Beuk थेट अनुभवा`
+- **ja** 日本語: `サンプル物語を開いてBeukを実際に体験`
+- **zh-Hans** 简体中文: `载入示例书籍并实时体验 Beuk`
+
+### `next.tour.notNowTip`
+
+- **en** (source, unapproved): Not now — it won’t be offered again; “Show the quick tour” in the sidebar replays it
+- **es** Español: `Ahora no — no se volverá a ofrecer; «Ver la visita rápida» en la barra lateral la repite`
+- **fr** Français: `Pas maintenant — elle ne sera plus proposée ; « Revoir la visite rapide » dans la barre latérale la relance`
+- **de** Deutsch: `Nicht jetzt — er wird nicht noch einmal angeboten; „Kurzen Rundgang zeigen“ in der Seitenleiste startet ihn erneut`
+- **it** Italiano: `Non ora — non verrà più proposta; «Mostra la breve visita» nella barra laterale la ripete`
+- **pt** Português: `Agora não — não voltará a ser proposta; «Ver a visita rápida» na barra lateral repete-a`
+- **nl** Nederlands: `Niet nu — hij wordt niet opnieuw aangeboden; ‘Toon de korte rondleiding’ in de zijbalk start hem opnieuw`
+- **pl** Polski: `Nie teraz — nie zostanie zaproponowany ponownie; „Pokaż krótki przewodnik” na pasku bocznym uruchomi go znowu`
+- **ru** Русский: `Не сейчас — больше не будет предложено; «Показать краткий обзор» на боковой панели запустит его снова`
+- **tr** Türkçe: `Şimdi değil — bir daha önerilmez; kenar çubuğundaki “Kısa turu göster” onu yeniden başlatır`
+- **ar** العربية: `ليس الآن — لن تُعرض مرة أخرى؛ «اعرض الجولة السريعة» في الشريط الجانبي تعيدها`
+- **hi** हिन्दी: `अभी नहीं — यह दोबारा पेश नहीं किया जाएगा; साइडबार में “छोटा-सा टूर दिखाएँ” इसे फिर से चलाता है`
+- **mr** मराठी: `आत्ता नको — हे पुन्हा सुचवले जाणार नाही; साइडबारमधील “झटपट ओळख दाखवा” ते पुन्हा चालवते`
+- **ja** 日本語: `あとで — 今後は案内されません。サイドバーの「クイックツアーをもう一度見る」から再生できます`
+- **zh-Hans** 简体中文: `暂不 — 之后不会再提示；侧栏中的“再看一遍快速导览”可重新播放`
+
+### `next.tour.live`
+
+- **en** (source, unapproved): Step {step} of {total}: {title}
+- **es** Español: `Paso {step} de {total}: {title}`
+- **fr** Français: `Étape {step} sur {total} : {title}`
+- **de** Deutsch: `Schritt {step} von {total}: {title}`
+- **it** Italiano: `Passaggio {step} di {total}: {title}`
+- **pt** Português: `Etapa {step} de {total}: {title}`
+- **nl** Nederlands: `Stap {step} van {total}: {title}`
+- **pl** Polski: `Krok {step} z {total}: {title}`
+- **ru** Русский: `Шаг {step} из {total}: {title}`
+- **tr** Türkçe: `Adım {step} / {total}: {title}`
+- **ar** العربية: `الخطوة {step} من {total}: {title}`
+- **hi** हिन्दी: `चरण {step} / {total}: {title}`
+- **mr** मराठी: `टप्पा {step} / {total}: {title}`
+- **ja** 日本語: `ステップ {step} / {total}: {title}`
+- **zh-Hans** 简体中文: `第 {step} 步，共 {total} 步：{title}`
+
+### `next.tour.skippedToast`
+
+- **en** (source, unapproved): You can replay the tour anytime from the sidebar.
+- **es** Español: `Puedes repetir el recorrido en cualquier momento desde la barra lateral.`
+- **fr** Français: `Vous pouvez relancer la visite à tout moment depuis la barre latérale.`
+- **de** Deutsch: `Sie können den Rundgang jederzeit über die Seitenleiste neu starten.`
+- **it** Italiano: `Puoi ripetere il tour in qualsiasi momento dalla barra laterale.`
+- **pt** Português: `Você pode repetir o tour quando quiser na barra lateral.`
+- **nl** Nederlands: `Je kunt de rondleiding altijd opnieuw starten via de zijbalk.`
+- **pl** Polski: `Możesz wrócić do przewodnika w każdej chwili z paska bocznego.`
+- **ru** Русский: `Вы можете запустить экскурсию снова из боковой панели.`
+- **tr** Türkçe: `Turu istediğin zaman kenar çubuğundan yeniden başlatabilirsin.`
+- **ar** العربية: `يمكنك إعادة تشغيل الجولة في أي وقت من الشريط الجانبي.`
+- **hi** हिन्दी: `आप साइडबार से कभी भी टूर दोबारा शुरू कर सकते हैं।`
+- **mr** मराठी: `तुम्ही साइडबारमधून कधीही सहल पुन्हा सुरू करू शकता.`
+- **ja** 日本語: `ツアーはサイドバーからいつでも再生できます。`
+- **zh-Hans** 简体中文: `你随时可以从侧边栏重新开启导览。`
+
+### `next.tour.doneToast`
+
+- **en** (source, unapproved): Tour complete — welcome to your desk.
+- **es** Español: `Recorrido completado — bienvenido a tu escritorio.`
+- **fr** Français: `Visite terminée — bienvenue à votre bureau.`
+- **de** Deutsch: `Rundgang abgeschlossen — willkommen am Schreibtisch.`
+- **it** Italiano: `Tour completato — benvenuto alla tua scrivania.`
+- **pt** Português: `Tour concluído — bem-vindo à sua mesa.`
+- **nl** Nederlands: `Rondleiding voltooid — welkom aan je bureau.`
+- **pl** Polski: `Przewodnik ukończony — witamy przy biurku.`
+- **ru** Русский: `Экскурсия завершена — добро пожаловать за рабочий стол.`
+- **tr** Türkçe: `Tur tamamlandı — masana hoş geldin.`
+- **ar** العربية: `اكتملت الجولة — مرحباً بك إلى مكتبك.`
+- **hi** हिन्दी: `टूर पूरा हुआ — आपके लेखन डेस्क पर स्वागत है।`
+- **mr** मराठी: `सहल पूर्ण झाली — तुमच्या लेखन डेस्कवर स्वागत आहे.`
+- **ja** 日本語: `ツアー完了 — 執筆デスクへようこそ。`
+- **zh-Hans** 简体中文: `导览已完成 — 欢迎回到你的书桌。`
+
+### `next.tour.inv.loginKicker`
+
+- **en** (source, unapproved): Welcome to Beuk Studio
+- **es** Español: `Bienvenido a Beuk Studio`
+- **fr** Français: `Bienvenue dans Beuk Studio`
+- **de** Deutsch: `Willkommen im Beuk Studio`
+- **it** Italiano: `Benvenuto in Beuk Studio`
+- **pt** Português: `Bem-vindo ao Beuk Studio`
+- **nl** Nederlands: `Welkom bij Beuk Studio`
+- **pl** Polski: `Witamy w Beuk Studio`
+- **ru** Русский: `Добро пожаловать в Beuk Studio`
+- **tr** Türkçe: `Beuk Studio’ya Hoş Geldin`
+- **ar** العربية: `مرحباً بك في Beuk Studio`
+- **hi** हिन्दी: `Beuk Studio में स्वागत है`
+- **mr** मराठी: `Beuk Studio मध्ये स्वागत आहे`
+- **ja** 日本語: `Beuk Studio へようこそ`
+- **zh-Hans** 简体中文: `欢迎来到 Beuk Studio`
+
+### `next.tour.inv.loginTitle`
+
+- **en** (source, unapproved): Welcome to your writing desk.
+- **es** Español: `Bienvenido a tu mesa de escritura.`
+- **fr** Français: `Bienvenue à votre table d’écriture.`
+- **de** Deutsch: `Willkommen an Ihrem Schreibtisch.`
+- **it** Italiano: `Benvenuto alla tua scrivania.`
+- **pt** Português: `Bem-vindo à sua mesa de escrita.`
+- **nl** Nederlands: `Welkom aan je schrijfbureau.`
+- **pl** Polski: `Witamy przy Twoim biurku.`
+- **ru** Русский: `Добро пожаловать за письменный стол.`
+- **tr** Türkçe: `Yazı masana hoş geldin.`
+- **ar** العربية: `مرحباً بك إلى مكتب الكتابة.`
+- **hi** हिन्दी: `आपके लेखन डेस्क पर स्वागत है।`
+- **mr** मराठी: `तुमच्या लेखन डेस्कवर स्वागत आहे.`
+- **ja** 日本語: `あなたの執筆デスクへようこそ。`
+- **zh-Hans** 简体中文: `欢迎回到你的写作书桌。`
+
+### `next.tour.inv.loginMeta`
+
+- **en** (source, unapproved): Optional · 7 stops · Replay it from the sidebar
+- **es** Español: `Opcional · 7 paradas · Repítela desde la barra lateral`
+- **fr** Français: `Facultative · 7 étapes · À revoir depuis la barre latérale`
+- **de** Deutsch: `Freiwillig · 7 Stationen · In der Seitenleiste wiederholbar`
+- **it** Italiano: `Facoltativa · 7 tappe · Ripetila dalla barra laterale`
+- **pt** Português: `Opcional · 7 paragens · Repita-a a partir da barra lateral`
+- **nl** Nederlands: `Optioneel · 7 stappen · Opnieuw te bekijken via de zijbalk`
+- **pl** Polski: `Opcjonalnie · 7 kroków · Powtórz go z paska bocznego`
+- **ru** Русский: `Необязательно · 7 шагов · Повторить можно с боковой панели`
+- **tr** Türkçe: `İsteğe bağlı · 7 durak · Kenar çubuğundan yeniden başlatın`
+- **ar** العربية: `اختيارية · 7 محطات · أعدها من الشريط الجانبي`
+- **hi** हिन्दी: `वैकल्पिक · 7 पड़ाव · साइडबार से दोबारा देखें`
+- **mr** मराठी: `ऐच्छिक · 7 टप्पे · साइडबारमधून पुन्हा पाहा`
+- **ja** 日本語: `任意 · 7ステップ · サイドバーから再生できます`
+- **zh-Hans** 简体中文: `可选 · 7 站 · 可从侧栏重新播放`
+
+### `next.tour.inv.loginLead`
+
+- **en** (source, unapproved): Beuk brings writing, comments, book typography and store-ready exports into one calm workspace. Would you like a quick live look around?
+- **es** Español: `Beuk reúne la escritura, los comentarios, la tipografía de libro y las exportaciones listas para la tienda en un espacio sereno. ¿Quieres echar un vistazo rápido en vivo?`
+- **fr** Français: `Beuk réunit l’écriture, les commentaires, la typographie de livre et des exports prêts pour les boutiques dans un espace apaisé. Voulez-vous faire un rapide tour en direct ?`
+- **de** Deutsch: `Beuk vereint Schreiben, Kommentare, Buchtypografie und shopfertige Exporte an einem ruhigen Ort. Möchten Sie sich kurz live umsehen?`
+- **it** Italiano: `Beuk riunisce scrittura, commenti, tipografia editoriale ed esportazioni pronte per gli store in un unico spazio sereno. Vuoi fare un breve giro dal vivo?`
+- **pt** Português: `O Beuk reúne a escrita, os comentários, a tipografia de livro e exportações prontas para as lojas num espaço calmo. Quer dar uma vista de olhos rápida ao vivo?`
+- **nl** Nederlands: `Beuk brengt schrijven, opmerkingen, boektypografie en winkelklare exports samen op één rustige plek. Zin in een korte live rondleiding?`
+- **pl** Polski: `Beuk łączy pisanie, komentarze, typografię książkową i eksport gotowy dla sklepów w jednej spokojnej przestrzeni. Chcesz szybko rozejrzeć się na żywo?`
+- **ru** Русский: `Beuk объединяет письмо, комментарии, книжную типографику и экспорт, готовый для магазинов, в одном спокойном пространстве. Хотите быстро осмотреться вживую?`
+- **tr** Türkçe: `Beuk; yazmayı, yorumları, kitap tipografisini ve mağazaya hazır dışa aktarımları sakin bir alanda birleştirir. Kısa bir canlı tura ne dersiniz?`
+- **ar** العربية: `يجمع بويك الكتابة والتعليقات وتنضيد الكتب والتصدير الجاهز للمتاجر في مساحة هادئة واحدة. هل تود جولة سريعة ومباشرة؟`
+- **hi** हिन्दी: `Beuk लेखन, टिप्पणियाँ, पुस्तक टाइपोग्राफी और स्टोर के लिए तैयार एक्सपोर्ट को एक शांत जगह में लाता है। क्या आप एक छोटा-सा लाइव टूर देखना चाहेंगे?`
+- **mr** मराठी: `Beuk लेखन, टिपा, पुस्तक टायपोग्राफी आणि स्टोअरसाठी तयार एक्सपोर्ट एका शांत जागेत एकत्र आणते. छोटी थेट ओळख पाहायला आवडेल का?`
+- **ja** 日本語: `Beuk は執筆、コメント、本の組版、ストア向けの書き出しをひとつの静かな空間にまとめています。実際の画面をさっと見て回りませんか？`
+- **zh-Hans** 简体中文: `Beuk 将写作、批注、书籍排版与可上架的导出融于一处安静空间。要来一趟简短的实时导览吗？`
+
+### `next.tour.inv.importKicker`
+
+- **en** (source, unapproved): Manuscript imported
+- **es** Español: `Manuscrito importado`
+- **fr** Français: `Manuscrit importé`
+- **de** Deutsch: `Manuskript importiert`
+- **it** Italiano: `Manoscritto importato`
+- **pt** Português: `Manuscrito importado`
+- **nl** Nederlands: `Manuscript geïmporteerd`
+- **pl** Polski: `Zaimportowano rękopis`
+- **ru** Русский: `Рукопись импортирована`
+- **tr** Türkçe: `Taslak içe aktarıldı`
+- **ar** العربية: `تم استيراد المخطوطة`
+- **hi** हिन्दी: `पांडुलिपि आयात हुई`
+- **mr** मराठी: `हस्तलिखित आयात झाले`
+- **ja** 日本語: `原稿を読み込みました`
+- **zh-Hans** 简体中文: `书稿已导入`
+
+### `next.tour.inv.importTitle`
+
+- **en** (source, unapproved): Your manuscript is on the desk.
+- **es** Español: `Tu manuscrito ya está en la mesa.`
+- **fr** Français: `Votre manuscrit est sur le bureau.`
+- **de** Deutsch: `Ihr Manuskript liegt auf dem Tisch.`
+- **it** Italiano: `Il tuo manoscritto è sulla scrivania.`
+- **pt** Português: `Seu manuscrito está na mesa.`
+- **nl** Nederlands: `Je manuscript ligt op je bureau.`
+- **pl** Polski: `Twój rękopis jest już na biurku.`
+- **ru** Русский: `Ваша рукопись уже на столе.`
+- **tr** Türkçe: `Taslağın masanda hazır.`
+- **ar** العربية: `مخطوطتك أصبحت على المكتب.`
+- **hi** हिन्दी: `आपकी पांडुलिपि डेस्क पर तैयार है।`
+- **mr** मराठी: `तुमचे हस्तलिखित डेस्कवर तयार आहे.`
+- **ja** 日本語: `原稿がデスクに届きました。`
+- **zh-Hans** 简体中文: `你的书稿已摆上书桌。`
+
+### `next.tour.inv.importMetaNamed`
+
+- **en** (source, unapproved): {title} · sections: {n} · 5-stop guide
+- **es** Español: `{title} · secciones: {n} · guía de 5 paradas`
+- **fr** Français: `{title} · sections : {n} · guide en 5 étapes`
+- **de** Deutsch: `{title} · Abschnitte: {n} · Rundgang in 5 Stationen`
+- **it** Italiano: `{title} · sezioni: {n} · guida in 5 tappe`
+- **pt** Português: `{title} · secções: {n} · guia de 5 paragens`
+- **nl** Nederlands: `{title} · secties: {n} · gids in 5 stappen`
+- **pl** Polski: `{title} · sekcje: {n} · przewodnik w 5 krokach`
+- **ru** Русский: `{title} · разделов: {n} · обзор из 5 шагов`
+- **tr** Türkçe: `{title} · bölüm sayısı: {n} · 5 duraklı rehber`
+- **ar** العربية: `{title} · الأقسام: {n} · دليل من 5 محطات`
+- **hi** हिन्दी: `{title} · खंड: {n} · 5 पड़ावों की गाइड`
+- **mr** मराठी: `{title} · विभाग: {n} · 5 टप्प्यांची ओळख`
+- **ja** 日本語: `{title} · セクション数: {n} · 5ステップのガイド`
+- **zh-Hans** 简体中文: `{title} · 章节数：{n} · 5 站导览`
+
+### `next.tour.inv.importMetaCount`
+
+- **en** (source, unapproved): Sections: {n} · 5-stop guide
+- **es** Español: `Secciones: {n} · guía de 5 paradas`
+- **fr** Français: `Sections : {n} · guide en 5 étapes`
+- **de** Deutsch: `Abschnitte: {n} · Rundgang in 5 Stationen`
+- **it** Italiano: `Sezioni: {n} · guida in 5 tappe`
+- **pt** Português: `Secções: {n} · guia de 5 paragens`
+- **nl** Nederlands: `Secties: {n} · gids in 5 stappen`
+- **pl** Polski: `Sekcje: {n} · przewodnik w 5 krokach`
+- **ru** Русский: `Разделов: {n} · обзор из 5 шагов`
+- **tr** Türkçe: `Bölüm sayısı: {n} · 5 duraklı rehber`
+- **ar** العربية: `الأقسام: {n} · دليل من 5 محطات`
+- **hi** हिन्दी: `खंड: {n} · 5 पड़ावों की गाइड`
+- **mr** मराठी: `विभाग: {n} · 5 टप्प्यांची ओळख`
+- **ja** 日本語: `セクション数: {n} · 5ステップのガイド`
+- **zh-Hans** 简体中文: `章节数：{n} · 5 站导览`
+
+### `next.tour.inv.importLead`
+
+- **en** (source, unapproved): Take a brief interactive tour tailored to polishing, typesetting, and exporting your newly imported story.
+- **es** Español: `Haz un breve recorrido pensado para pulir, maquetar y exportar tu obra recién importada.`
+- **fr** Français: `Suivez une courte visite conçue pour réviser, composer et exporter votre manuscrit fraîchement importé.`
+- **de** Deutsch: `Machen Sie eine kurze Führung, abgestimmt auf das Überarbeiten, Setzen und Exportieren Ihres importierten Manuskripts.`
+- **it** Italiano: `Segui una breve guida pensata per revisionare, impaginare ed esportare il tuo testo appena importato.`
+- **pt** Português: `Faça um tour curto feito para revisar, diagramar e exportar sua história recém-importada.`
+- **nl** Nederlands: `Volg een korte gids om je pas geïmporteerde verhaal te redigeren, vorm te geven en te exporteren.`
+- **pl** Polski: `Przejdź krótką trasę dopasowaną do redakcji, składu i eksportu świeżo zaimportowanej historii.`
+- **ru** Русский: `Пройдите короткий интерактивный маршрут по редактуре, вёрстке и экспорту только что импортированной книги.`
+- **tr** Türkçe: `Yeni içe aktardığın öyküyü düzenlemek, dizgisini yapmak ve dışa aktarmak için kısa bir rehbere göz at.`
+- **ar** العربية: `خُذ جولة قصيرة مصممة لتحرير مخطوطتك المستوردة حديثاً وتنضيدها وتصديرها.`
+- **hi** हिन्दी: `अपनी नई आयातित कहानी को सँवारने, टाइपसेट करने और निर्यात करने के लिए संक्षिप्त इंटरैक्टिव गाइड देखें।`
+- **mr** मराठी: `नुकतीच आयात केलेली कथा संपादित, टायपसेट आणि निर्यात करण्यासाठी ही संक्षिप्त सहल पहा.`
+- **ja** 日本語: `読み込んだばかりの物語を整え、組版し、書き出すまでの流れを短くご案内します。`
+- **zh-Hans** 简体中文: `花一分钟了解如何整理、修订、排版并导出你刚刚导入的作品。`
+
+### `next.tour.inv.row1Title`
+
+- **en** (source, unapproved): Write & revise cleanly
+- **es** Español: `Escribe y revisa con limpieza`
+- **fr** Français: `Écrire et réviser sereinement`
+- **de** Deutsch: `Schreiben & sauber lektorieren`
+- **it** Italiano: `Scrivi e revisiona con cura`
+- **pt** Português: `Escreva e revise com clareza`
+- **nl** Nederlands: `Schrijf & redigeer zuiver`
+- **pl** Polski: `Pisz i redaguj czysto`
+- **ru** Русский: `Пишите и правьте бережно`
+- **tr** Türkçe: `Temizce yaz ve düzenle`
+- **ar** العربية: `اكتب وراجع بنقاء`
+- **hi** हिन्दी: `स्वच्छ लेखन व संशोधन`
+- **mr** मराठी: `स्वच्छ लेखन व सुधारणा`
+- **ja** 日本語: `執筆と安全な推敲`
+- **zh-Hans** 简体中文: `纯净写作与修订`
+
+### `next.tour.inv.row1Desc`
+
+- **en** (source, unapproved): Draft chapters, leave inline comments, and open Split to keep a reference beside the page.
+- **es** Español: `Redacta capítulos, deja comentarios en el texto y abre Dividir para tener una referencia junto a la página.`
+- **fr** Français: `Rédigez vos chapitres, laissez des commentaires dans le texte et ouvrez Scinder pour garder une référence à côté de la page.`
+- **de** Deutsch: `Kapitel entwerfen, Kommentare im Text hinterlassen und mit Teilen eine Referenz neben die Seite holen.`
+- **it** Italiano: `Scrivi i capitoli, lascia commenti nel testo e apri Dividi per tenere un riferimento accanto alla pagina.`
+- **pt** Português: `Escreva capítulos, deixe comentários no texto e abra Dividir para ter uma referência ao lado da página.`
+- **nl** Nederlands: `Schrijf hoofdstukken, laat opmerkingen in de tekst achter en open Splitsen om een referentie naast de pagina te houden.`
+- **pl** Polski: `Pisz rozdziały, zostawiaj komentarze w tekście i otwórz Podziel, by mieć odniesienie obok strony.`
+- **ru** Русский: `Пишите главы, оставляйте комментарии в тексте и откройте «Разделить», чтобы держать справку рядом со страницей.`
+- **tr** Türkçe: `Bölümler yazın, metne yorum bırakın ve sayfanın yanında bir başvuru tutmak için Böl’ü açın.`
+- **ar** العربية: `اكتب الفصول، واترك تعليقات داخل النص، وافتح «تقسيم» لتبقي مرجعاً بجانب الصفحة.`
+- **hi** हिन्दी: `अध्याय लिखें, पाठ में टिप्पणियाँ छोड़ें, और पेज के पास संदर्भ रखने के लिए “विभाजित” खोलें।`
+- **mr** मराठी: `प्रकरणे लिहा, मजकुरात टिपा ठेवा आणि पानाशेजारी संदर्भ ठेवण्यासाठी “विभागणी” उघडा.`
+- **ja** 日本語: `章を書き、本文にコメントを残し、「分割」でページの横に参照を開けます。`
+- **zh-Hans** 简体中文: `撰写章节、在正文中留下批注，并打开“分屏”在页面旁放一份参考。`
+
+### `next.tour.inv.row2Title`
+
+- **en** (source, unapproved): Typeset & kern like a press
+- **es** Español: `Maqueta y ajusta el kerning`
+- **fr** Français: `Composer et créneler`
+- **de** Deutsch: `Satz & optisches Kerning`
+- **it** Italiano: `Tipografia e kerning ottico`
+- **pt** Português: `Diagramação e kerning óptico`
+- **nl** Nederlands: `Zetwerk & optische kerning`
+- **pl** Polski: `Skład i kerning optyczny`
+- **ru** Русский: `Вёрстка и оптический кернинг`
+- **tr** Türkçe: `Dizgi ve optik kerning`
+- **ar** العربية: `تنضيد وتقنين بصري`
+- **hi** हिन्दी: `टाइपसेटिंग व ऑप्टिकल कर्निंग`
+- **mr** मराठी: `टायपसेटिंग व ऑप्टिकल कर्निंग`
+- **ja** 日本語: `書籍組版と光学カーニング`
+- **zh-Hans** 简体中文: `出版级排版与字距微调`
+
+### `next.tour.inv.row2Desc`
+
+- **en** (source, unapproved): Themes, fonts, kerning, drop caps and ornaments, live in the preview.
+- **es** Español: `Temas, fuentes, interletraje de pares, capitulares y ornamentos, en vivo en la vista previa.`
+- **fr** Français: `Thèmes, polices, crénage, lettrines et ornements, en direct dans l’aperçu.`
+- **de** Deutsch: `Themes, Schriften, Unterschneidung, Initialen und Ornamente, live in der Vorschau.`
+- **it** Italiano: `Temi, font, crenatura, capilettera e ornamenti, dal vivo nell’anteprima.`
+- **pt** Português: `Temas, tipos de letra, ajuste de pares, capitulares e ornamentos, ao vivo na pré-visualização.`
+- **nl** Nederlands: `Thema’s, lettertypen, spatiëring per letterpaar, initialen en ornamenten, live in het voorbeeld.`
+- **pl** Polski: `Motywy, fonty, podcinanie par liter, inicjały i ozdobniki, na żywo w podglądzie.`
+- **ru** Русский: `Темы, шрифты, кернинг, буквицы и орнаменты — сразу в предпросмотре.`
+- **tr** Türkçe: `Temalar, yazı tipleri, harf çifti aralığı, süslü baş harfler ve süslemeler, önizlemede canlı.`
+- **ar** العربية: `سمات وخطوط وضبط لأزواج الأحرف وحروف استهلالية وزخارف، مباشرة في المعاينة.`
+- **hi** हिन्दी: `थीम, फ़ॉन्ट, अक्षर-युग्म दूरी, ड्रॉप कैप और सजावट, प्रीव्यू में लाइव।`
+- **mr** मराठी: `थीम, फॉन्ट, अक्षर-जोडी अंतर, ड्रॉप कॅप आणि अलंकार, प्रीव्ह्यूमध्ये थेट.`
+- **ja** 日本語: `テーマ、フォント、カーニング、ドロップキャップ、飾り罫をプレビューですぐ確認。`
+- **zh-Hans** 简体中文: `主题、字体、字偶间距、首字下沉与装饰，在预览中实时呈现。`
+
+### `next.tour.inv.row3Title`
+
+- **en** (source, unapproved): Outline & Covenant
+- **es** Español: `Esquema y Pacto`
+- **fr** Français: `Plan et Pacte`
+- **de** Deutsch: `Gliederung & Pakt`
+- **it** Italiano: `Scaletta e Patto`
+- **pt** Português: `Esquema e Pacto`
+- **nl** Nederlands: `Opzet & Verbond`
+- **pl** Polski: `Konspekt i Przymierze`
+- **ru** Русский: `План и Завет`
+- **tr** Türkçe: `Taslak planı ve Ahit`
+- **ar** العربية: `المخطط والميثاق`
+- **hi** हिन्दी: `रूपरेखा और अनुबंध`
+- **mr** मराठी: `आराखडा आणि करार`
+- **ja** 日本語: `アウトラインと盟約`
+- **zh-Hans** 简体中文: `大纲与盟约`
+
+### `next.tour.inv.row3Desc`
+
+- **en** (source, unapproved): Give chapters a status, a point of view and a synopsis, keep people and places in the Covenant, and find names in the Workshop.
+- **es** Español: `Da a los capítulos un estado, un punto de vista y una sinopsis, guarda personajes y lugares en el Pacto y busca nombres en el Taller.`
+- **fr** Français: `Donnez aux chapitres un statut, un point de vue et un synopsis, gardez personnages et lieux dans le Pacte et trouvez des noms dans l’Atelier.`
+- **de** Deutsch: `Kapiteln einen Status, eine Erzählperspektive und eine Synopse geben, Figuren und Orte im Pakt festhalten und Namen in der Werkstatt finden.`
+- **it** Italiano: `Dai ai capitoli uno stato, un punto di vista e una sinossi, tieni personaggi e luoghi nel Patto e trova nomi nella Bottega.`
+- **pt** Português: `Dê aos capítulos um estado, um ponto de vista e uma sinopse, guarde personagens e lugares no Pacto e encontre nomes na Oficina.`
+- **nl** Nederlands: `Geef hoofdstukken een status, een vertelperspectief en een synopsis, bewaar personages en plaatsen in het Verbond en vind namen in de Werkplaats.`
+- **pl** Polski: `Nadaj rozdziałom status, punkt widzenia i streszczenie, trzymaj postacie i miejsca w Przymierzu, a imiona znajdź w Warsztacie.`
+- **ru** Русский: `Задайте главам статус, точку зрения и синопсис, храните героев и места в Завете, а имена ищите в Мастерской.`
+- **tr** Türkçe: `Bölümlere bir durum, bir bakış açısı ve bir özet verin, karakterleri ve yerleri Ahit’te tutun, isimleri Atölye’de bulun.`
+- **ar** العربية: `امنح الفصول حالةً ووجهة نظر وملخصاً، واحفظ الشخصيات والأماكن في الميثاق، واعثر على الأسماء في الورشة.`
+- **hi** हिन्दी: `अध्यायों को स्थिति, दृष्टिकोण और सारांश दें, पात्रों और जगहों को अनुबंध में रखें, और कार्यशाला में नाम खोजें।`
+- **mr** मराठी: `प्रकरणांना स्थिती, दृष्टिकोन आणि सारांश द्या, पात्रे व ठिकाणे करारात ठेवा आणि कार्यशाळेत नावे शोधा.`
+- **ja** 日本語: `章にステータス・視点・あらすじを付け、人物や場所は盟約に、名前探しは工房で。`
+- **zh-Hans** 简体中文: `为章节设定状态、视角与梗概，把人物和地点记在盟约里，并在工坊中寻找名字。`
+
+### `next.tour.inv.row4Title`
+
+- **en** (source, unapproved): Preview & export
+- **es** Español: `Vista previa y exportación`
+- **fr** Français: `Aperçu et export`
+- **de** Deutsch: `Vorschau & Export`
+- **it** Italiano: `Anteprima ed esportazione`
+- **pt** Português: `Pré-visualização e exportação`
+- **nl** Nederlands: `Voorbeeld & export`
+- **pl** Polski: `Podgląd i eksport`
+- **ru** Русский: `Предпросмотр и экспорт`
+- **tr** Türkçe: `Önizleme ve dışa aktarma`
+- **ar** العربية: `المعاينة والتصدير`
+- **hi** हिन्दी: `प्रीव्यू और एक्सपोर्ट`
+- **mr** मराठी: `प्रीव्ह्यू आणि एक्सपोर्ट`
+- **ja** 日本語: `プレビューと書き出し`
+- **zh-Hans** 简体中文: `预览与导出`
+
+### `next.tour.inv.row4Desc`
+
+- **en** (source, unapproved): Check the book on an e-reader or as a hardcover, then export EPUB, a print-ready PDF or Word.
+- **es** Español: `Revisa el libro en un lector electrónico o en tapa dura y exporta EPUB, un PDF listo para imprimir o Word.`
+- **fr** Français: `Vérifiez le livre sur une liseuse ou en relié, puis exportez un EPUB, un PDF prêt à imprimer ou un fichier Word.`
+- **de** Deutsch: `Das Buch auf einem E-Reader oder als Hardcover prüfen, dann EPUB, ein druckfertiges PDF oder Word exportieren.`
+- **it** Italiano: `Controlla il libro su un e-reader o in copertina rigida, poi esporta EPUB, un PDF pronto per la stampa o Word.`
+- **pt** Português: `Veja o livro num leitor digital ou em capa dura e exporte EPUB, um PDF pronto para impressão ou Word.`
+- **nl** Nederlands: `Bekijk het boek op een e-reader of als gebonden boek en exporteer EPUB, een drukklare pdf of Word.`
+- **pl** Polski: `Sprawdź książkę na czytniku albo w twardej oprawie, a potem eksportuj EPUB, PDF gotowy do druku lub Word.`
+- **ru** Русский: `Проверьте книгу на ридере или в твёрдом переплёте, затем экспортируйте EPUB, PDF, готовый к печати, или Word.`
+- **tr** Türkçe: `Kitabı bir e-okuyucuda ya da sert kapak olarak kontrol edin, sonra EPUB, baskıya hazır PDF veya Word olarak dışa aktarın.`
+- **ar** العربية: `تفقّد الكتاب على قارئ إلكتروني أو بغلاف مقوّى، ثم صدّره EPUB أو PDF جاهزاً للطباعة أو Word.`
+- **hi** हिन्दी: `किताब को ई-रीडर पर या हार्डकवर के रूप में देखें, फिर EPUB, प्रिंट के लिए तैयार PDF या Word एक्सपोर्ट करें।`
+- **mr** मराठी: `पुस्तक ई-रीडरवर किंवा हार्डकव्हर म्हणून पाहा, मग EPUB, प्रिंटसाठी तयार PDF किंवा Word एक्सपोर्ट करा.`
+- **ja** 日本語: `電子書籍リーダーやハードカバーで本を確認し、EPUB・印刷用PDF・Word に書き出せます。`
+- **zh-Hans** 简体中文: `在电子阅读器或精装本视图中检查书稿，然后导出 EPUB、可印刷 PDF 或 Word。`
+
+### `next.tour.inv.impRow1Title`
+
+- **en** (source, unapproved): Organize & comment
+- **es** Español: `Ordena y comenta`
+- **fr** Français: `Organiser et commenter`
+- **de** Deutsch: `Ordnen & kommentieren`
+- **it** Italiano: `Ordina e commenta`
+- **pt** Português: `Organize e comente`
+- **nl** Nederlands: `Ordenen & opmerkingen`
+- **pl** Polski: `Uporządkuj i komentuj`
+- **ru** Русский: `Порядок и комментарии`
+- **tr** Türkçe: `Düzenle ve yorum yap`
+- **ar** العربية: `نظّم وعلّق`
+- **hi** हिन्दी: `व्यवस्थित करें और टिप्पणी दें`
+- **mr** मराठी: `मांडणी आणि टिपा`
+- **ja** 日本語: `整理とコメント`
+- **zh-Hans** 简体中文: `整理与批注`
+
+### `next.tour.inv.impRow1Desc`
+
+- **en** (source, unapproved): Reorder, split or merge chapters, and leave inline comments as you read.
+- **es** Español: `Reordena, divide o une capítulos y deja comentarios en el texto mientras lees.`
+- **fr** Français: `Réordonnez, scindez ou fusionnez les chapitres, et laissez des commentaires dans le texte au fil de la lecture.`
+- **de** Deutsch: `Kapitel umsortieren, teilen oder zusammenführen und beim Lesen Kommentare im Text hinterlassen.`
+- **it** Italiano: `Riordina, dividi o unisci i capitoli e lascia commenti nel testo mentre leggi.`
+- **pt** Português: `Reordene, divida ou junte capítulos e deixe comentários no texto enquanto lê.`
+- **nl** Nederlands: `Herschik, splits of voeg hoofdstukken samen en laat tijdens het lezen opmerkingen in de tekst achter.`
+- **pl** Polski: `Zmieniaj kolejność, dziel lub scalaj rozdziały i zostawiaj komentarze w tekście podczas czytania.`
+- **ru** Русский: `Меняйте порядок глав, разделяйте и объединяйте их и оставляйте комментарии по ходу чтения.`
+- **tr** Türkçe: `Bölümleri yeniden sıralayın, bölün veya birleştirin; okurken metne yorum bırakın.`
+- **ar** العربية: `أعد ترتيب الفصول أو قسّمها أو ادمجها، واترك تعليقات داخل النص أثناء القراءة.`
+- **hi** हिन्दी: `अध्यायों का क्रम बदलें, उन्हें बाँटें या मिलाएँ, और पढ़ते हुए पाठ में टिप्पणियाँ छोड़ें।`
+- **mr** मराठी: `प्रकरणांचा क्रम बदला, त्यांचे भाग करा किंवा जोडा, आणि वाचताना मजकुरात टिपा ठेवा.`
+- **ja** 日本語: `章の並べ替え・分割・結合をして、読みながら本文にコメントを残せます。`
+- **zh-Hans** 简体中文: `调整章节顺序、拆分或合并章节，并在阅读时于正文中留下批注。`
+
+### `next.tour.inv.impRow2Title`
+
+- **en** (source, unapproved): Apply book typography
+- **es** Español: `Aplica tipografía de libro`
+- **fr** Français: `Appliquer la typographie du livre`
+- **de** Deutsch: `Buchtypografie anwenden`
+- **it** Italiano: `Applica la tipografia del libro`
+- **pt** Português: `Aplique tipografia de livro`
+- **nl** Nederlands: `Pas boektypografie toe`
+- **pl** Polski: `Zastosuj typografię książki`
+- **ru** Русский: `Примените книжную типографику`
+- **tr** Türkçe: `Kitap tipografisi uygula`
+- **ar** العربية: `طبّق تنضيد الكتاب`
+- **hi** हिन्दी: `पुस्तक टाइपोग्राफी लागू करें`
+- **mr** मराठी: `पुस्तक टायपोग्राफी लावा`
+- **ja** 日本語: `書籍デザインを適用`
+- **zh-Hans** 简体中文: `套用成书排版`
+
+### `next.tour.inv.impRow2Desc`
+
+- **en** (source, unapproved): Pick a theme, then set fonts, kerning and title spacing in Style.
+- **es** Español: `Elige un tema y ajusta en Estilo las fuentes, el interletraje de pares y el espaciado del título.`
+- **fr** Français: `Choisissez un thème, puis réglez dans Style les polices, le crénage et l’interlettrage du titre.`
+- **de** Deutsch: `Ein Theme wählen und dann unter Stil Schriften, Unterschneidung und die Laufweite des Titels einstellen.`
+- **it** Italiano: `Scegli un tema, poi imposta in Stile font, crenatura e spaziatura del titolo.`
+- **pt** Português: `Escolha um tema e defina em Estilo os tipos de letra, o ajuste de pares e o espaçamento do título.`
+- **nl** Nederlands: `Kies een thema en stel daarna onder Stijl lettertypen, spatiëring per letterpaar en titelspatiëring in.`
+- **pl** Polski: `Wybierz motyw, a potem w Stylu ustaw fonty, podcinanie par liter i rozstrzelenie tytułu.`
+- **ru** Русский: `Выберите тему, затем во вкладке «Стиль» настройте шрифты, кернинг и разрядку заголовка.`
+- **tr** Türkçe: `Bir tema seçin, sonra Stil’de yazı tiplerini, harf çifti aralığını ve başlık harf aralığını ayarlayın.`
+- **ar** العربية: `اختر سمة، ثم اضبط في «الأسلوب» الخطوط وضبط أزواج الأحرف وتباعد أحرف العنوان.`
+- **hi** हिन्दी: `एक थीम चुनें, फिर स्टाइल में फ़ॉन्ट, अक्षर-युग्म दूरी और शीर्षक के अक्षरों की दूरी सेट करें।`
+- **mr** मराठी: `एक थीम निवडा, मग शैलीमध्ये फॉन्ट, अक्षर-जोडी अंतर आणि शीर्षकातील अक्षरांमधील अंतर ठरवा.`
+- **ja** 日本語: `テーマを選び、スタイルでフォント、カーニング、タイトルの字間を整えます。`
+- **zh-Hans** 简体中文: `选择一个主题，然后在“样式”中设置字体、字偶间距和标题字距。`
+
+### `next.tour.inv.impRow3Title`
+
+- **en** (source, unapproved): Preview & export ready
+- **es** Español: `Revisa y exporta`
+- **fr** Français: `Vérifier et exporter`
+- **de** Deutsch: `Prüfen & exportbereit`
+- **it** Italiano: `Controlla ed esporta`
+- **pt** Português: `Revise e exporte`
+- **nl** Nederlands: `Controleer & exporteer`
+- **pl** Polski: `Sprawdź i wyeksportuj`
+- **ru** Русский: `Проверьте и экспортируйте`
+- **tr** Türkçe: `Önizle ve dışa aktar`
+- **ar** العربية: `عاين وصدّر بثقة`
+- **hi** हिन्दी: `जाँचें और निर्यात करें`
+- **mr** मराठी: `तपासा आणि निर्यात करा`
+- **ja** 日本語: `プレビューして書き出す`
+- **zh-Hans** 简体中文: `预览并准备发布`
+
+### `next.tour.inv.impRow3Desc`
+
+- **en** (source, unapproved): Check e-reader pages and the hardcover, run Store-ready?, then export.
+- **es** Español: `Revisa las páginas en el lector y la tapa dura, pulsa «¿Listo para la tienda?» y exporta.`
+- **fr** Français: `Vérifiez les pages sur liseuse et la version reliée, lancez « Prêt pour la boutique ? », puis exportez.`
+- **de** Deutsch: `E-Reader-Seiten und das Hardcover prüfen, „Bereit für den Shop?“ ausführen, dann exportieren.`
+- **it** Italiano: `Controlla le pagine sull’e-reader e la copertina rigida, avvia «Pronto per lo store?», poi esporta.`
+- **pt** Português: `Veja as páginas no leitor digital e a capa dura, execute «Pronto para a loja?» e exporte.`
+- **nl** Nederlands: `Bekijk de e-readerpagina’s en het gebonden boek, start ‘Klaar voor de winkel?’ en exporteer.`
+- **pl** Polski: `Sprawdź strony na czytniku i twardą oprawę, uruchom „Gotowe dla sklepu?”, a potem eksportuj.`
+- **ru** Русский: `Проверьте страницы на ридере и твёрдый переплёт, запустите «Готово для магазина?», затем экспортируйте.`
+- **tr** Türkçe: `E-okuyucu sayfalarını ve sert kapağı kontrol edin, “Mağazaya hazır mı?”yı çalıştırın, sonra dışa aktarın.`
+- **ar** العربية: `تفقّد صفحات القارئ الإلكتروني والغلاف المقوّى، وشغّل «جاهز للمتجر؟»، ثم صدّر.`
+- **hi** हिन्दी: `ई-रीडर पेज और हार्डकवर देखें, “स्टोर के लिए तैयार?” चलाएँ, फिर एक्सपोर्ट करें।`
+- **mr** मराठी: `ई-रीडर पाने आणि हार्डकव्हर पाहा, “स्टोअरसाठी तयार?” चालवा, मग एक्सपोर्ट करा.`
+- **ja** 日本語: `電子書籍リーダーの画面とハードカバーを確認し、「ストア入稿OK？」を実行してから書き出します。`
+- **zh-Hans** 简体中文: `检查电子阅读器页面和精装本，运行“可以上架了吗？”，然后导出。`
+
+### `next.tour.inv.startLogin`
+
+- **en** (source, unapproved): Start the guided tour
+- **es** Español: `Iniciar recorrido guiado`
+- **fr** Français: `Lancer la visite guidée`
+- **de** Deutsch: `Geführten Rundgang starten`
+- **it** Italiano: `Avvia il tour guidato`
+- **pt** Português: `Iniciar tour guiado`
+- **nl** Nederlands: `Start de rondleiding`
+- **pl** Polski: `Rozpocznij przewodnik`
+- **ru** Русский: `Начать экскурсию`
+- **tr** Türkçe: `Rehberli turu başlat`
+- **ar** العربية: `بدء الجولة الإرشادية`
+- **hi** हिन्दी: `गाइडेड टूर शुरू करें`
+- **mr** मराठी: `मार्गदर्शित सहल सुरू करा`
+- **ja** 日本語: `ガイドツアーを始める`
+- **zh-Hans** 简体中文: `开始引导导览`
+
+### `next.tour.inv.startImport`
+
+- **en** (source, unapproved): Start post-import tour
+- **es** Español: `Iniciar guía tras importar`
+- **fr** Français: `Lancer le guide post-import`
+- **de** Deutsch: `Import-Führung starten`
+- **it** Italiano: `Avvia guida post-import`
+- **pt** Português: `Iniciar guia pós-importação`
+- **nl** Nederlands: `Start gids na import`
+- **pl** Polski: `Rozpocznij przewodnik po imporcie`
+- **ru** Русский: `Начать гид после импорта`
+- **tr** Türkçe: `İçe aktarma rehberini başlat`
+- **ar** العربية: `بدء دليل ما بعد الاستيراد`
+- **hi** हिन्दी: `आयात-पश्चात टूर शुरू करें`
+- **mr** मराठी: `आयातीनंतरची सहल सुरू करा`
+- **ja** 日本語: `インポート後ツアーを始める`
+- **zh-Hans** 简体中文: `开始导入后导览`
+
+### `next.tour.inv.startWithSample`
+
+- **en** (source, unapproved): Load sample book & tour
+- **es** Español: `Cargar ejemplo y recorrer`
+- **fr** Français: `Charger l’exemple et visiter`
+- **de** Deutsch: `Beispielbuch laden & starten`
+- **it** Italiano: `Carica esempio e inizia`
+- **pt** Português: `Carregar exemplo e iniciar`
+- **nl** Nederlands: `Laad voorbeeldboek & start`
+- **pl** Polski: `Załaduj przykład i zwiedź`
+- **ru** Русский: `Открыть пример и начать`
+- **tr** Türkçe: `Örnek kitabı yükle ve gez`
+- **ar** العربية: `تحميل قصة تجريبية وبدء الجولة`
+- **hi** हिन्दी: `नमूना पुस्तक लोड करें व टूर करें`
+- **mr** मराठी: `नमुना पुस्तक लोड करा व पहा`
+- **ja** 日本語: `サンプル本でツアーを始める`
+- **zh-Hans** 简体中文: `载入示例书并导览`
+
+### `next.tour.inv.skipImport`
+
+- **en** (source, unapproved): Skip, start editing
+- **es** Español: `Omitir y empezar a editar`
+- **fr** Français: `Passer et commencer à éditer`
+- **de** Deutsch: `Überspringen & bearbeiten`
+- **it** Italiano: `Salta e inizia a modificare`
+- **pt** Português: `Pular e começar a editar`
+- **nl** Nederlands: `Overslaan & direct bewerken`
+- **pl** Polski: `Pomiń i zacznij edycję`
+- **ru** Русский: `Пропустить и править`
+- **tr** Türkçe: `Atla ve düzenlemeye başla`
+- **ar** العربية: `تخطي وبدء التحرير`
+- **hi** हिन्दी: `छोड़ें और संपादन शुरू करें`
+- **mr** मराठी: `वगळा आणि संपादन सुरू करा`
+- **ja** 日本語: `スキップして編集を始める`
+- **zh-Hans** 简体中文: `跳过，直接开始编辑`
+
+### `next.tour.picker.kicker`
+
+- **en** (source, unapproved): Guided tours
+- **es** Español: `Recorridos guiados`
+- **fr** Français: `Visites guidées`
+- **de** Deutsch: `Geführte Rundgänge`
+- **it** Italiano: `Tour guidati`
+- **pt** Português: `Tours guiados`
+- **nl** Nederlands: `Rondleidingen`
+- **pl** Polski: `Przewodniki`
+- **ru** Русский: `Экскурсии`
+- **tr** Türkçe: `Rehberli turlar`
+- **ar** العربية: `الجولات الإرشادية`
+- **hi** हिन्दी: `गाइडेड टूर`
+- **mr** मराठी: `मार्गदर्शित सहली`
+- **ja** 日本語: `ガイドツアー`
+- **zh-Hans** 简体中文: `引导导览`
+
+### `next.tour.picker.title`
+
+- **en** (source, unapproved): Choose a walkthrough
+- **es** Español: `Elige un recorrido`
+- **fr** Français: `Choisir une visite`
+- **de** Deutsch: `Rundgang wählen`
+- **it** Italiano: `Scegli un percorso`
+- **pt** Português: `Escolha um passeio`
+- **nl** Nederlands: `Kies een rondleiding`
+- **pl** Polski: `Wybierz trasę`
+- **ru** Русский: `Выберите маршрут`
+- **tr** Türkçe: `Bir tur seç`
+- **ar** العربية: `اختر جولة`
+- **hi** हिन्दी: `एक टूर चुनें`
+- **mr** मराठी: `एक सहल निवडा`
+- **ja** 日本語: `ツアーを選ぶ`
+- **zh-Hans** 简体中文: `选择一条导览路线`
+
+### `next.tour.picker.lead`
+
+- **en** (source, unapproved): Explore Beuk live at your own pace. Nothing in your manuscript is altered while touring.
+- **es** Español: `Explora Beuk a tu ritmo. Nada en tu manuscrito se modifica durante el recorrido.`
+- **fr** Français: `Découvrez Beuk en direct à votre rythme. Votre manuscrit reste intact.`
+- **de** Deutsch: `Entdecken Sie Beuk live in Ihrem Tempo. Ihr Manuskript bleibt unverändert.`
+- **it** Italiano: `Esplora Beuk dal vivo al tuo ritmo. Nulla nel tuo libro viene modificato.`
+- **pt** Português: `Explore o Beuk ao vivo no seu ritmo. Nada no seu livro é alterado.`
+- **nl** Nederlands: `Verken Beuk live in je eigen tempo. Niets in je tekst wordt gewijzigd.`
+- **pl** Polski: `Poznaj Beuk na żywo we własnym tempie. Twój tekst pozostanie nietknięty.`
+- **ru** Русский: `Изучайте Beuk вживую в своём темпе. Ваш текст останется нетронутым.`
+- **tr** Türkçe: `Beuk’u kendi hızında canlı keşfet. Metninde hiçbir değişiklik yapılmaz.`
+- **ar** العربية: `استكشف بويك مباشرة على مهلك. لا يُعدّل أي حرف في مخطوطتك.`
+- **hi** हिन्दी: `अपनी गति से Beuk को लाइव देखें। आपकी पांडुलिपि में कुछ नहीं बदलेगा।`
+- **mr** मराठी: `तुमच्या गतीने Beuk थेट अनुभवा. हस्तलिखितात काहीही बदलले जाणार नाही.`
+- **ja** 日本語: `ご自身のペースでBeukを体験できます。原稿の内容は一切変更されません。`
+- **zh-Hans** 简体中文: `按你的节奏实时体验 Beuk，导览不会改动你的任何文稿。`
+
+### `next.tour.picker.loginName`
+
+- **en** (source, unapproved): Studio Orientation
+- **es** Español: `Orientación del estudio`
+- **fr** Français: `Découverte du studio`
+- **de** Deutsch: `Studio-Orientierung`
+- **it** Italiano: `Orientamento dello studio`
+- **pt** Português: `Orientação do estúdio`
+- **nl** Nederlands: `Studio-oriëntatie`
+- **pl** Polski: `Orientacja w studiu`
+- **ru** Русский: `Знакомство со студией`
+- **tr** Türkçe: `Stüdyo Tanıtımı`
+- **ar** العربية: `التعرّف على الاستوديو`
+- **hi** हिन्दी: `स्टूडियो परिचय`
+- **mr** मराठी: `स्टुडिओ ओळख`
+- **ja** 日本語: `スタジオ案内`
+- **zh-Hans** 简体中文: `工作室全览`
+
+### `next.tour.picker.loginDesc`
+
+- **en** (source, unapproved): Writing, comments and Split, Style, Outline, Covenant and Workshop, Zen, and Export.
+- **es** Español: `Escritura, comentarios y Dividir, Estilo, Esquema, Pacto y Taller, Zen y Exportar.`
+- **fr** Français: `Écriture, commentaires et Scinder, Style, Plan, Pacte et Atelier, Zen et Export.`
+- **de** Deutsch: `Schreiben, Kommentare und Teilen, Stil, Gliederung, Pakt und Werkstatt, Zen und Export.`
+- **it** Italiano: `Scrittura, commenti e Dividi, Stile, Scaletta, Patto e Bottega, Zen ed Esporta.`
+- **pt** Português: `Escrita, comentários e Dividir, Estilo, Esquema, Pacto e Oficina, Zen e Exportar.`
+- **nl** Nederlands: `Schrijven, opmerkingen en Splitsen, Stijl, Opzet, Verbond en Werkplaats, Zen en Exporteren.`
+- **pl** Polski: `Pisanie, komentarze i Podziel, Styl, Konspekt, Przymierze i Warsztat, Zen oraz Eksport.`
+- **ru** Русский: `Письмо, комментарии и «Разделить», «Стиль», план, Завет и Мастерская, Zen и экспорт.`
+- **tr** Türkçe: `Yazma, yorumlar ve Böl, Stil, Taslak planı, Ahit ve Atölye, Zen ve Dışa aktarma.`
+- **ar** العربية: `الكتابة، والتعليقات و«تقسيم»، والأسلوب، والمخطط، والميثاق والورشة، وZen، والتصدير.`
+- **hi** हिन्दी: `लेखन, टिप्पणियाँ और विभाजित, स्टाइल, रूपरेखा, अनुबंध और कार्यशाला, ज़ेन, और एक्सपोर्ट।`
+- **mr** मराठी: `लेखन, टिपा आणि विभागणी, शैली, आराखडा, करार आणि कार्यशाळा, झेन, आणि एक्सपोर्ट.`
+- **ja** 日本語: `執筆、コメントと分割、スタイル、アウトライン、盟約と工房、Zen、書き出し。`
+- **zh-Hans** 简体中文: `写作、批注与分屏、样式、大纲、盟约与工坊、Zen，以及导出。`
+
+### `next.tour.picker.importName`
+
+- **en** (source, unapproved): Post-Import Polish
+- **es** Español: `Pulido tras importar`
+- **fr** Français: `Finition post-import`
+- **de** Deutsch: `Feinschliff nach Import`
+- **it** Italiano: `Rifinitura post-import`
+- **pt** Português: `Acabamento pós-importação`
+- **nl** Nederlands: `Afwerking na import`
+- **pl** Polski: `Dopracowanie po imporcie`
+- **ru** Русский: `Доводка после импорта`
+- **tr** Türkçe: `İçe Aktarma Sonrası İnce Ayar`
+- **ar** العربية: `صقل المخطوطة المستوردة`
+- **hi** हिन्दी: `आयात-पश्चात परिष्करण`
+- **mr** मराठी: `आयातीनंतरचे परिष्करण`
+- **ja** 日本語: `インポート後の仕上げ`
+- **zh-Hans** 简体中文: `导入后精修`
+
+### `next.tour.picker.importDesc`
+
+- **en** (source, unapproved): Focused steps to structure, typeset, preview, and export an imported draft.
+- **es** Español: `Pasos concretos para estructurar, maquetar, revisar y exportar un borrador importado.`
+- **fr** Français: `Étapes ciblées pour structurer, composer, prévisualiser et exporter un texte importé.`
+- **de** Deutsch: `Gezielte Schritte zum Strukturieren, Setzen, Prüfen und Exportieren.`
+- **it** Italiano: `Passaggi mirati per strutturare, impaginare, controllare ed esportare una bozza importata.`
+- **pt** Português: `Passos diretos para estruturar, diagramar, revisar e exportar um rascunho importado.`
+- **nl** Nederlands: `Gerichte stappen om een geïmporteerd manuscript te vormen en exporteren.`
+- **pl** Polski: `Konkretne kroki do ułożenia, złożenia, sprawdzenia i eksportu rękopisu.`
+- **ru** Русский: `Короткий путь от импортированного черновика до вёрстки и экспорта.`
+- **tr** Türkçe: `İçe aktarılan taslağı yapılandırma, dizgi, önizleme ve dışa aktarma adımları.`
+- **ar** العربية: `خطوات مركّزة لترتيب وتنضيد ومعاينة وتصدير مسودتك المستوردة.`
+- **hi** हिन्दी: `आयातित पांडुलिपि को सजाने, टाइपसेट, पूर्वावलोकन और निर्यात के सटीक चरण।`
+- **mr** मराठी: `आयातित हस्तलिखित रचण्यासाठी, टायपसेट आणि निर्यात करण्यासाठी नेमके टप्पे.`
+- **ja** 日本語: `読み込んだ原稿の整理、組版、確認、書き出しに絞った5ステップ。`
+- **zh-Hans** 简体中文: `针对已导入书稿的结构整理、排版、预览与导出 5 步指南。`
+
+### `next.tour.picker.stops`
+
+- **en** (source, unapproved): {n} stops
+- **es** Español: `{n} paradas`
+- **fr** Français: `{n} étapes`
+- **de** Deutsch: `{n} Stationen`
+- **it** Italiano: `{n} tappe`
+- **pt** Português: `{n} paradas`
+- **nl** Nederlands: `{n} stappen`
+- **pl** Polski: `{n} kroków`
+- **ru** Русский: `{n} шагов`
+- **tr** Türkçe: `{n} durak`
+- **ar** العربية: `{n} محطات`
+- **hi** हिन्दी: `{n} पड़ाव`
+- **mr** मराठी: `{n} टप्पे`
+- **ja** 日本語: `{n}ステップ`
+- **zh-Hans** 简体中文: `{n} 站`
+
+### `next.tour.act.import`
+
+- **en** (source, unapproved): Import a manuscript
+- **es** Español: `Importar un manuscrito`
+- **fr** Français: `Importer un manuscrit`
+- **de** Deutsch: `Manuskript importieren`
+- **it** Italiano: `Importa un manoscritto`
+- **pt** Português: `Importar um manuscrito`
+- **nl** Nederlands: `Manuscript importeren`
+- **pl** Polski: `Zaimportuj rękopis`
+- **ru** Русский: `Импортировать рукопись`
+- **tr** Türkçe: `Taslak içe aktar`
+- **ar** العربية: `استيراد مخطوطة`
+- **hi** हिन्दी: `पांडुलिपि आयात करें`
+- **mr** मराठी: `हस्तलिखित आयात करा`
+- **ja** 日本語: `原稿をインポート`
+- **zh-Hans** 简体中文: `导入书稿`
+
+### `next.tour.act.sample`
+
+- **en** (source, unapproved): Explore with the sample story
+- **es** Español: `Explorar con la historia de ejemplo`
+- **fr** Français: `Explorer avec l’histoire d’exemple`
+- **de** Deutsch: `Mit Beispielgeschichte erkunden`
+- **it** Italiano: `Esplora con il racconto d’esempio`
+- **pt** Português: `Explorar com a história de exemplo`
+- **nl** Nederlands: `Verken met het voorbeeldverhaal`
+- **pl** Polski: `Poznaj na przykładowym tekście`
+- **ru** Русский: `Открыть пример книги`
+- **tr** Türkçe: `Örnek öyküyle keşfet`
+- **ar** العربية: `استكشاف القصة التجريبية`
+- **hi** हिन्दी: `नमूना कहानी के साथ देखें`
+- **mr** मराठी: `नमुना कथेतून पहा`
+- **ja** 日本語: `サンプル物語で試す`
+- **zh-Hans** 简体中文: `用示例故事体验`
+
+### `next.tour.act.write`
+
+- **en** (source, unapproved): Start writing
+- **es** Español: `Empezar a escribir`
+- **fr** Français: `Commencer à écrire`
+- **de** Deutsch: `Mit dem Schreiben beginnen`
+- **it** Italiano: `Inizia a scrivere`
+- **pt** Português: `Começar a escrever`
+- **nl** Nederlands: `Begin met schrijven`
+- **pl** Polski: `Zacznij pisać`
+- **ru** Русский: `Начать писать`
+- **tr** Türkçe: `Yazmaya başla`
+- **ar** العربية: `ابدأ الكتابة`
+- **hi** हिन्दी: `लिखना शुरू करें`
+- **mr** मराठी: `लिहायला सुरुवात करा`
+- **ja** 日本語: `書き始める`
+- **zh-Hans** 简体中文: `开始写作`
+
+### `next.tour.act.startEditing`
+
+- **en** (source, unapproved): Finish & start editing
+- **es** Español: `Terminar y empezar a editar`
+- **fr** Français: `Terminer et éditer`
+- **de** Deutsch: `Beenden & bearbeiten`
+- **it** Italiano: `Fine e inizia a modificare`
+- **pt** Português: `Concluir e editar`
+- **nl** Nederlands: `Afronden & bewerken`
+- **pl** Polski: `Zakończ i edytuj`
+- **ru** Русский: `Завершить и править`
+- **tr** Türkçe: `Bitir ve düzenle`
+- **ar** العربية: `إنهاء وبدء التحرير`
+- **hi** हिन्दी: `समाप्त करें और संपादन शुरू करें`
+- **mr** मराठी: `पूर्ण करा व संपादन सुरू करा`
+- **ja** 日本語: `完了して編集を始める`
+- **zh-Hans** 简体中文: `完成并开始编辑`
+
+### `next.tour.login.desk.title`
+
+- **en** (source, unapproved): Your quiet writing desk
+- **es** Español: `Tu mesa tranquila de escritura`
+- **fr** Français: `Votre table d’écriture`
+- **de** Deutsch: `Ihr ruhiger Schreibtisch`
+- **it** Italiano: `La tua scrivania tranquilla`
+- **pt** Português: `Sua mesa tranquila de escrita`
+- **nl** Nederlands: `Je rustige schrijfbureau`
+- **pl** Polski: `Twoje spokojne biurko`
+- **ru** Русский: `Ваш тихий письменный стол`
+- **tr** Türkçe: `Sakin yazı masan`
+- **ar** العربية: `مكتب كتابتك الهادئ`
+- **hi** हिन्दी: `आपका शांत लेखन डेस्क`
+- **mr** मराठी: `तुमचा शांत लेखन डेस्क`
+- **ja** 日本語: `静かな執筆デスク`
+- **zh-Hans** 简体中文: `你的安静写作书桌`
+
+### `next.tour.login.desk.body`
+
+- **en** (source, unapproved): Write straight on the page. Beuk saves on this device as you type, and to your shelf when the book is on it. Your chapters are in the sidebar: click one to open it, drag one to reorder.
+- **es** Español: `Escribe directamente en la página. Beuk guarda en este dispositivo mientras escribes, y en tu estantería cuando el libro está en ella. Tus capítulos están en la barra lateral: haz clic en uno para abrirlo o arrástralo para reordenarlo.`
+- **fr** Français: `Écrivez directement sur la page. Beuk enregistre sur cet appareil au fil de la frappe, et sur votre étagère quand le livre s’y trouve. Vos chapitres sont dans la barre latérale : cliquez pour en ouvrir un, faites-le glisser pour le déplacer.`
+- **de** Deutsch: `Schreiben Sie direkt auf der Seite. Beuk speichert beim Tippen auf diesem Gerät und in Ihrem Regal, wenn das Buch dort steht. Ihre Kapitel stehen in der Seitenleiste: Klicken öffnet eines, Ziehen ordnet es um.`
+- **it** Italiano: `Scrivi direttamente sulla pagina. Beuk salva su questo dispositivo mentre scrivi, e nel tuo scaffale quando il libro è lì. I capitoli sono nella barra laterale: fai clic per aprirne uno, trascinalo per riordinarlo.`
+- **pt** Português: `Escreva diretamente na página. O Beuk guarda neste dispositivo enquanto escreve, e na sua estante quando o livro está nela. Os capítulos estão na barra lateral: clique num para o abrir, arraste-o para mudar a ordem.`
+- **nl** Nederlands: `Schrijf direct op de pagina. Beuk slaat tijdens het typen op dit apparaat op, en in je boekenkast als het boek daarin staat. Je hoofdstukken staan in de zijbalk: klik om er een te openen, sleep om de volgorde te wijzigen.`
+- **pl** Polski: `Pisz prosto na stronie. Beuk zapisuje na tym urządzeniu w trakcie pisania, a na Twojej półce, gdy książka na niej jest. Rozdziały są na pasku bocznym: kliknij, by otworzyć, przeciągnij, by zmienić kolejność.`
+- **ru** Русский: `Пишите прямо на странице. Beuk сохраняет текст на этом устройстве по мере набора, а на вашу полку — когда книга на ней. Главы — на боковой панели: щёлкните, чтобы открыть, перетащите, чтобы изменить порядок.`
+- **tr** Türkçe: `Doğrudan sayfaya yazın. Beuk siz yazarken bu cihaza, kitap rafınızdaysa rafınıza da kaydeder. Bölümleriniz kenar çubuğunda: açmak için tıklayın, sırasını değiştirmek için sürükleyin.`
+- **ar** العربية: `اكتب مباشرة على الصفحة. يحفظ بويك على هذا الجهاز أثناء الكتابة، وعلى رفّك حين يكون الكتاب عليه. فصولك في الشريط الجانبي: انقر فصلاً لفتحه، واسحبه لتغيير ترتيبه.`
+- **hi** हिन्दी: `सीधे पेज पर लिखें। आप लिखते हैं तो Beuk इस डिवाइस पर सेव करता है, और किताब आपकी शेल्फ़ पर हो तो वहाँ भी। आपके अध्याय साइडबार में हैं: खोलने के लिए क्लिक करें, क्रम बदलने के लिए खींचें।`
+- **mr** मराठी: `थेट पानावर लिहा. तुम्ही लिहिता तसे Beuk या डिव्हाइसवर सेव्ह करते, आणि पुस्तक तुमच्या शेल्फवर असल्यास तिथेही. तुमची प्रकरणे साइडबारमध्ये आहेत: उघडण्यासाठी क्लिक करा, क्रम बदलण्यासाठी ओढा.`
+- **ja** 日本語: `ページに直接書けます。入力するそばからこの端末に保存され、本が本棚にあれば本棚にも保存されます。章はサイドバーにあり、クリックで開き、ドラッグで並べ替えられます。`
+- **zh-Hans** 简体中文: `直接在页面上写作。Beuk 会在你输入时保存到本设备；书在你的书架上时，也会保存到书架。章节都在侧栏中：点击即可打开，拖动即可调整顺序。`
+
+### `next.tour.login.desk.tip`
+
+- **en** (source, unapproved): Select any passage on the page to open the quick mini formatting bar.
+- **es** Español: `Selecciona cualquier texto en la página para abrir la minibarra de formato.`
+- **fr** Français: `Sélectionnez un passage pour afficher la mini-barre de mise en forme.`
+- **de** Deutsch: `Markieren Sie Text, um die kompakte Formatierungsleiste einzublenden.`
+- **it** Italiano: `Seleziona qualsiasi testo per aprire la mini barra di formattazione.`
+- **pt** Português: `Selecione qualquer trecho para abrir a minibarra de formatação.`
+- **nl** Nederlands: `Selecteer tekst voor de compacte mini-opmaakbalk.`
+- **pl** Polski: `Zaznacz fragment tekstu, aby otworzyć podręczny pasek formatowania.`
+- **ru** Русский: `Выделите текст на странице, чтобы открыть мини-панель форматирования.`
+- **tr** Türkçe: `Hızlı biçimlendirme çubuğunu açmak için sayfada herhangi bir metni seç.`
+- **ar** العربية: `حدّد أي نص على الصفحة لإظهار شريط التنسيق السريع.`
+- **hi** हिन्दी: `त्वरित फ़ॉर्मैटिंग बार खोलने के लिए पृष्ठ पर कोई भी पाठ चुनें।`
+- **mr** मराठी: `जलद फॉरमॅटिंग बार उघडण्यासाठी पानावरील कोणताही मजकूर निवडा.`
+- **ja** 日本語: `本文を選択すると、コンパクトな書式ツールバーが表示されます。`
+- **zh-Hans** 简体中文: `选中页面上的任意文字即可呼出迷你格式工具条。`
+
+### `next.tour.login.revision.title`
+
+- **en** (source, unapproved): Comments & Split
+- **es** Español: `Comentarios y Dividir`
+- **fr** Français: `Commentaires et Scinder`
+- **de** Deutsch: `Kommentare & Teilen`
+- **it** Italiano: `Commenti e Dividi`
+- **pt** Português: `Comentários e Dividir`
+- **nl** Nederlands: `Opmerkingen & Splitsen`
+- **pl** Polski: `Komentarze i Podziel`
+- **ru** Русский: `Комментарии и «Разделить»`
+- **tr** Türkçe: `Yorumlar ve Böl`
+- **ar** العربية: `التعليقات و«تقسيم»`
+- **hi** हिन्दी: `टिप्पणियाँ और विभाजित`
+- **mr** मराठी: `टिपा आणि विभागणी`
+- **ja** 日本語: `コメントと分割`
+- **zh-Hans** 简体中文: `批注与分屏`
+
+### `next.tour.login.revision.body`
+
+- **en** (source, unapproved): Select a passage and add a comment to it. Split opens a reference beside your page: your comments, another chapter, the Covenant, or this chapter’s outline and notebook.
+- **es** Español: `Selecciona un pasaje y añádele un comentario. Dividir abre una referencia junto a tu página: tus comentarios, otro capítulo, el Pacto o el esquema y el cuaderno de este capítulo.`
+- **fr** Français: `Sélectionnez un passage et ajoutez-y un commentaire. Scinder ouvre une référence à côté de votre page : vos commentaires, un autre chapitre, le Pacte, ou le plan et le carnet de ce chapitre.`
+- **de** Deutsch: `Markieren Sie eine Passage und fügen Sie einen Kommentar hinzu. Teilen öffnet eine Referenz neben Ihrer Seite: Ihre Kommentare, ein anderes Kapitel, den Pakt oder Gliederung und Notizbuch dieses Kapitels.`
+- **it** Italiano: `Seleziona un passaggio e aggiungi un commento. Dividi apre un riferimento accanto alla pagina: i tuoi commenti, un altro capitolo, il Patto o la scaletta e il taccuino di questo capitolo.`
+- **pt** Português: `Selecione uma passagem e acrescente-lhe um comentário. Dividir abre uma referência ao lado da página: os seus comentários, outro capítulo, o Pacto ou o esquema e o caderno deste capítulo.`
+- **nl** Nederlands: `Selecteer een passage en voeg er een opmerking aan toe. Splitsen opent een referentie naast je pagina: je opmerkingen, een ander hoofdstuk, het Verbond of de opzet en het notitieboek van dit hoofdstuk.`
+- **pl** Polski: `Zaznacz fragment i dodaj do niego komentarz. Podziel otwiera odniesienie obok strony: Twoje komentarze, inny rozdział, Przymierze albo konspekt i notatnik tego rozdziału.`
+- **ru** Русский: `Выделите отрывок и добавьте к нему комментарий. «Разделить» открывает справку рядом со страницей: ваши комментарии, другую главу, Завет или план и блокнот этой главы.`
+- **tr** Türkçe: `Bir bölüm seçip ona yorum ekleyin. Böl, sayfanızın yanında bir başvuru açar: yorumlarınız, başka bir bölüm, Ahit ya da bu bölümün taslak planı ve not defteri.`
+- **ar** العربية: `حدّد مقطعاً وأضف إليه تعليقاً. يفتح «تقسيم» مرجعاً بجانب صفحتك: تعليقاتك، أو فصلاً آخر، أو الميثاق، أو مخطط هذا الفصل ودفتره.`
+- **hi** हिन्दी: `कोई अंश चुनें और उस पर टिप्पणी जोड़ें। “विभाजित” आपके पेज के पास एक संदर्भ खोलता है: आपकी टिप्पणियाँ, कोई दूसरा अध्याय, अनुबंध, या इस अध्याय की रूपरेखा और नोटबुक।`
+- **mr** मराठी: `एखादा उतारा निवडा आणि त्यावर टीप जोडा. “विभागणी” तुमच्या पानाशेजारी संदर्भ उघडते: तुमच्या टिपा, दुसरे प्रकरण, करार, किंवा या प्रकरणाचा आराखडा आणि वही.`
+- **ja** 日本語: `文章を選んでコメントを付けられます。「分割」はページの横に参照を開きます。コメント一覧、別の章、盟約、またはこの章のアウトラインとノートです。`
+- **zh-Hans** 简体中文: `选中一段文字即可为它添加批注。“分屏”会在页面旁打开参考：你的批注、另一章、盟约，或本章的大纲与笔记本。`
+
+### `next.tour.login.revision.tip`
+
+- **en** (source, unapproved): Ctrl/Cmd+Alt+M adds a comment; Ctrl/Cmd+\ opens Split.
+- **es** Español: `Ctrl/Cmd+Alt+M añade un comentario; Ctrl/Cmd+\ abre Dividir.`
+- **fr** Français: `Ctrl/Cmd+Alt+M ajoute un commentaire ; Ctrl/Cmd+\ ouvre Scinder.`
+- **de** Deutsch: `Strg/Cmd+Alt+M fügt einen Kommentar hinzu; Strg/Cmd+\ öffnet Teilen.`
+- **it** Italiano: `Ctrl/Cmd+Alt+M aggiunge un commento; Ctrl/Cmd+\ apre Dividi.`
+- **pt** Português: `Ctrl/Cmd+Alt+M acrescenta um comentário; Ctrl/Cmd+\ abre Dividir.`
+- **nl** Nederlands: `Ctrl/Cmd+Alt+M voegt een opmerking toe; Ctrl/Cmd+\ opent Splitsen.`
+- **pl** Polski: `Ctrl/Cmd+Alt+M dodaje komentarz; Ctrl/Cmd+\ otwiera Podziel.`
+- **ru** Русский: `Ctrl/Cmd+Alt+M добавляет комментарий; Ctrl/Cmd+\ открывает «Разделить».`
+- **tr** Türkçe: `Ctrl/Cmd+Alt+M yorum ekler; Ctrl/Cmd+\ Böl’ü açar.`
+- **ar** العربية: `يضيف Ctrl/Cmd+Alt+M تعليقاً؛ ويفتح Ctrl/Cmd+\ «تقسيم».`
+- **hi** हिन्दी: `Ctrl/Cmd+Alt+M टिप्पणी जोड़ता है; Ctrl/Cmd+\ “विभाजित” खोलता है।`
+- **mr** मराठी: `Ctrl/Cmd+Alt+M टीप जोडते; Ctrl/Cmd+\ “विभागणी” उघडते.`
+- **ja** 日本語: `Ctrl/Cmd+Alt+M でコメントを追加、Ctrl/Cmd+\ で分割を開きます。`
+- **zh-Hans** 简体中文: `Ctrl/Cmd+Alt+M 添加批注；Ctrl/Cmd+\ 打开分屏。`
+
+### `next.tour.login.style.title`
+
+- **en** (source, unapproved): Typography & kerning
+- **es** Español: `Tipografía e interletraje`
+- **fr** Français: `Typographie et crénage`
+- **de** Deutsch: `Typografie & Unterschneidung`
+- **it** Italiano: `Tipografia e crenatura`
+- **pt** Português: `Tipografia e ajuste de pares`
+- **nl** Nederlands: `Typografie & letterpaarspatiëring`
+- **pl** Polski: `Typografia i podcinanie`
+- **ru** Русский: `Типографика и кернинг`
+- **tr** Türkçe: `Tipografi ve harf çifti aralığı`
+- **ar** العربية: `التنضيد وضبط أزواج الأحرف`
+- **hi** हिन्दी: `टाइपोग्राफी और अक्षर-युग्म दूरी`
+- **mr** मराठी: `टायपोग्राफी आणि अक्षर-जोडी अंतर`
+- **ja** 日本語: `組版とカーニング`
+- **zh-Hans** 简体中文: `排版与字偶间距`
+
+### `next.tour.login.style.body`
+
+- **en** (source, unapproved): The Style tab turns your draft into a typeset book: a theme, fonts and sizes, kerning and title spacing, drop caps, ornaments and colours.
+- **es** Español: `La pestaña Estilo convierte tu borrador en un libro compuesto: un tema, fuentes y tamaños, interletraje de pares y espaciado del título, capitulares, ornamentos y colores.`
+- **fr** Français: `L’onglet Style fait de votre brouillon un livre composé : un thème, des polices et des tailles, le crénage et l’interlettrage du titre, des lettrines, des ornements et des couleurs.`
+- **de** Deutsch: `Der Tab Stil macht aus Ihrem Entwurf ein gesetztes Buch: ein Theme, Schriften und Größen, Unterschneidung und Laufweite des Titels, Initialen, Ornamente und Farben.`
+- **it** Italiano: `La scheda Stile trasforma la bozza in un libro composto: un tema, font e dimensioni, crenatura e spaziatura del titolo, capilettera, ornamenti e colori.`
+- **pt** Português: `O separador Estilo transforma o rascunho num livro composto: um tema, tipos de letra e tamanhos, ajuste de pares e espaçamento do título, capitulares, ornamentos e cores.`
+- **nl** Nederlands: `Het tabblad Stijl maakt van je concept een gezet boek: een thema, lettertypen en groottes, spatiëring per letterpaar en titelspatiëring, initialen, ornamenten en kleuren.`
+- **pl** Polski: `Karta Styl zamienia szkic w złożoną książkę: motyw, fonty i rozmiary, podcinanie par liter i rozstrzelenie tytułu, inicjały, ozdobniki i kolory.`
+- **ru** Русский: `Вкладка «Стиль» превращает черновик в свёрстанную книгу: тема, шрифты и размеры, кернинг и разрядка заголовка, буквицы, орнаменты и цвета.`
+- **tr** Türkçe: `Stil sekmesi taslağınızı dizilmiş bir kitaba dönüştürür: bir tema, yazı tipleri ve boyutlar, harf çifti aralığı ve başlık harf aralığı, süslü baş harfler, süslemeler ve renkler.`
+- **ar** العربية: `يحوّل تبويب «الأسلوب» مسودتك إلى كتاب منضَّد: سمة، وخطوط وأحجام، وضبط أزواج الأحرف وتباعد أحرف العنوان، وحروف استهلالية، وزخارف وألوان.`
+- **hi** हिन्दी: `स्टाइल टैब आपके ड्राफ़्ट को टाइपसेट किताब बनाता है: एक थीम, फ़ॉन्ट और साइज़, अक्षर-युग्म दूरी और शीर्षक के अक्षरों की दूरी, ड्रॉप कैप, सजावट और रंग।`
+- **mr** मराठी: `शैली टॅब तुमच्या मसुद्याला जुळवलेले पुस्तक बनवतो: एक थीम, फॉन्ट आणि आकार, अक्षर-जोडी अंतर आणि शीर्षकातील अक्षरांमधील अंतर, ड्रॉप कॅप, अलंकार आणि रंग.`
+- **ja** 日本語: `スタイルタブで原稿を組版された本に整えます。テーマ、フォントとサイズ、カーニングとタイトルの字間、ドロップキャップ、飾り罫、色。`
+- **zh-Hans** 简体中文: `“样式”标签页把草稿排成一本书：主题、字体与字号、字偶间距与标题字距、首字下沉、装饰与颜色。`
+
+### `next.tour.login.style.tip`
+
+- **en** (source, unapproved): The preview beside the page follows every change; choose an e-reader or the hardcover above it.
+- **es** Español: `La vista previa junto a la página sigue cada cambio; elige encima un lector electrónico o la tapa dura.`
+- **fr** Français: `L’aperçu à côté de la page suit chaque changement ; choisissez au-dessus une liseuse ou la version reliée.`
+- **de** Deutsch: `Die Vorschau neben der Seite folgt jeder Änderung; darüber wählen Sie einen E-Reader oder das Hardcover.`
+- **it** Italiano: `L’anteprima accanto alla pagina segue ogni modifica; sopra puoi scegliere un e-reader o la copertina rigida.`
+- **pt** Português: `A pré-visualização ao lado da página acompanha cada alteração; escolha por cima um leitor digital ou a capa dura.`
+- **nl** Nederlands: `Het voorbeeld naast de pagina volgt elke wijziging; kies erboven een e-reader of het gebonden boek.`
+- **pl** Polski: `Podgląd obok strony pokazuje każdą zmianę; nad nim wybierzesz czytnik albo twardą oprawę.`
+- **ru** Русский: `Предпросмотр рядом со страницей показывает каждое изменение; над ним выберите ридер или твёрдый переплёт.`
+- **tr** Türkçe: `Sayfanın yanındaki önizleme her değişikliği izler; üstünden bir e-okuyucu ya da sert kapağı seçin.`
+- **ar** العربية: `تتابع المعاينة بجانب الصفحة كل تغيير؛ اختر فوقها قارئاً إلكترونياً أو الغلاف المقوّى.`
+- **hi** हिन्दी: `पेज के पास वाला प्रीव्यू हर बदलाव दिखाता है; उसके ऊपर कोई ई-रीडर या हार्डकवर चुनें।`
+- **mr** मराठी: `पानाशेजारचा प्रीव्ह्यू प्रत्येक बदल दाखवतो; त्याच्या वर ई-रीडर किंवा हार्डकव्हर निवडा.`
+- **ja** 日本語: `ページ横のプレビューが変更をすべて反映します。上部で電子書籍リーダーかハードカバーを選べます。`
+- **zh-Hans** 简体中文: `页面旁的预览会跟随每一处改动；可在其上方选择电子阅读器或精装本。`
+
+### `next.tour.login.outline.title`
+
+- **en** (source, unapproved): Outline & scene cards
+- **es** Español: `Esquema y fichas de escena`
+- **fr** Français: `Plan et fiches de scènes`
+- **de** Deutsch: `Gliederung & Szenenkarten`
+- **it** Italiano: `Scaletta e schede scena`
+- **pt** Português: `Estrutura e cartões de cena`
+- **nl** Nederlands: `Structuur & scènekaarten`
+- **pl** Polski: `Plan i karty scen`
+- **ru** Русский: `План и карточки сцен`
+- **tr** Türkçe: `Taslak ve sahne kartları`
+- **ar** العربية: `المخطط وبطاقات المشاهد`
+- **hi** हिन्दी: `रूपरेखा और दृश्य कार्ड`
+- **mr** मराठी: `आराखडा आणि प्रसंग कार्ड्स`
+- **ja** 日本語: `アウトラインとシーンカード`
+- **zh-Hans** 简体中文: `大纲与场景卡片`
+
+### `next.tour.login.outline.body`
+
+- **en** (source, unapproved): See the whole book as cards, a list or a grid. Give each chapter a status, a point of view, tags and a synopsis, and plan its scenes on scene cards.
+- **es** Español: `Mira el libro entero como tarjetas, lista o cuadrícula. Da a cada capítulo un estado, un punto de vista, etiquetas y una sinopsis, y planifica sus escenas en tarjetas de escena.`
+- **fr** Français: `Voyez tout le livre en fiches, en liste ou en grille. Donnez à chaque chapitre un statut, un point de vue, des étiquettes et un synopsis, et préparez ses scènes sur des fiches de scène.`
+- **de** Deutsch: `Sehen Sie das ganze Buch als Karten, Liste oder Raster. Geben Sie jedem Kapitel einen Status, eine Erzählperspektive, Tags und eine Synopse und planen Sie seine Szenen auf Szenenkarten.`
+- **it** Italiano: `Guarda tutto il libro come schede, elenco o griglia. Dai a ogni capitolo uno stato, un punto di vista, tag e una sinossi, e pianifica le scene sulle schede di scena.`
+- **pt** Português: `Veja o livro inteiro em cartões, lista ou grelha. Dê a cada capítulo um estado, um ponto de vista, etiquetas e uma sinopse, e planeie as cenas em cartões de cena.`
+- **nl** Nederlands: `Bekijk het hele boek als kaarten, lijst of raster. Geef elk hoofdstuk een status, een vertelperspectief, tags en een synopsis, en plan de scènes op scènekaarten.`
+- **pl** Polski: `Zobacz całą książkę jako karty, listę lub siatkę. Nadaj każdemu rozdziałowi status, punkt widzenia, tagi i streszczenie, a sceny zaplanuj na kartach scen.`
+- **ru** Русский: `Смотрите на всю книгу в виде карточек, списка или сетки. Задайте каждой главе статус, точку зрения, теги и синопсис и разложите её сцены по карточкам.`
+- **tr** Türkçe: `Kitabın tamamını kartlar, liste ya da ızgara olarak görün. Her bölüme bir durum, bir bakış açısı, etiketler ve bir özet verin; sahnelerini sahne kartlarında planlayın.`
+- **ar** العربية: `شاهد الكتاب كله بطاقاتٍ أو قائمةً أو شبكة. امنح كل فصل حالةً ووجهة نظر ووسوماً وملخصاً، وخطّط مشاهده على بطاقات المشاهد.`
+- **hi** हिन्दी: `पूरी किताब को कार्ड, सूची या ग्रिड के रूप में देखें। हर अध्याय को स्थिति, दृष्टिकोण, टैग और सारांश दें, और उसके दृश्यों की योजना सीन कार्ड पर बनाएँ।`
+- **mr** मराठी: `संपूर्ण पुस्तक कार्डे, यादी किंवा जाळी म्हणून पाहा. प्रत्येक प्रकरणाला स्थिती, दृष्टिकोन, टॅग आणि सारांश द्या, आणि त्याच्या दृश्यांची आखणी दृश्य-कार्डांवर करा.`
+- **ja** 日本語: `本全体をカード・リスト・グリッドで見渡せます。各章にステータス、視点、タグ、あらすじを付け、場面はシーンカードで組み立てます。`
+- **zh-Hans** 简体中文: `以卡片、列表或网格查看整本书。为每章设定状态、视角、标签与梗概，并在场景卡上规划其中的场景。`
+
+### `next.tour.login.outline.tip`
+
+- **en** (source, unapproved): Open a chapter from its card to go straight back to it on your desk.
+- **es** Español: `Abre un capítulo desde su tarjeta para volver directamente a él en tu escritorio.`
+- **fr** Français: `Ouvrez un chapitre depuis sa fiche pour y revenir directement sur votre bureau.`
+- **de** Deutsch: `Öffnen Sie ein Kapitel über seine Karte, um direkt dorthin auf Ihren Schreibtisch zurückzukehren.`
+- **it** Italiano: `Apri un capitolo dalla sua scheda per tornarci subito sulla scrivania.`
+- **pt** Português: `Abra um capítulo a partir do seu cartão para voltar diretamente a ele na secretária.`
+- **nl** Nederlands: `Open een hoofdstuk vanaf zijn kaart om er meteen naar terug te gaan op je bureau.`
+- **pl** Polski: `Otwórz rozdział z jego karty, by od razu wrócić do niego na biurku.`
+- **ru** Русский: `Откройте главу с её карточки, чтобы сразу вернуться к ней за письменным столом.`
+- **tr** Türkçe: `Bir bölümü kartından açarak masanızda doğrudan ona dönün.`
+- **ar** العربية: `افتح فصلاً من بطاقته لتعود إليه مباشرة على مكتبك.`
+- **hi** हिन्दी: `किसी अध्याय को उसके कार्ड से खोलें और सीधे अपनी डेस्क पर उस तक लौटें।`
+- **mr** मराठी: `एखादे प्रकरण त्याच्या कार्डवरून उघडा आणि थेट तुमच्या डेस्कवर त्याकडे परत जा.`
+- **ja** 日本語: `カードから章を開くと、デスクのその章にすぐ戻れます。`
+- **zh-Hans** 简体中文: `从卡片打开某一章，即可直接回到书桌上的这一章。`
+
+### `next.tour.login.world.title`
+
+- **en** (source, unapproved): Covenant & Workshop
+- **es** Español: `Pacto y Taller`
+- **fr** Français: `Pacte et Atelier`
+- **de** Deutsch: `Pakt & Werkstatt`
+- **it** Italiano: `Patto e Bottega`
+- **pt** Português: `Pacto e Oficina`
+- **nl** Nederlands: `Verbond & Werkplaats`
+- **pl** Polski: `Przymierze i Warsztat`
+- **ru** Русский: `Завет и Мастерская`
+- **tr** Türkçe: `Ahit ve Atölye`
+- **ar** العربية: `الميثاق والورشة`
+- **hi** हिन्दी: `अनुबंध और कार्यशाला`
+- **mr** मराठी: `करार आणि कार्यशाळा`
+- **ja** 日本語: `盟約と工房`
+- **zh-Hans** 简体中文: `盟约与工坊`
+
+### `next.tour.login.world.body`
+
+- **en** (source, unapproved): Keep your book’s people, places and things in the Covenant, shared across a series if you like, and open the Workshop for names, titles and prompts, made on this device with no connection needed.
+- **es** Español: `Guarda las personas, lugares y cosas de tu libro en el Pacto, compartido con toda una serie si quieres, y abre el Taller para nombres, títulos e ideas, creados en este dispositivo sin necesidad de conexión.`
+- **fr** Français: `Gardez les personnes, lieux et objets de votre livre dans le Pacte, partagé avec toute une série si vous le souhaitez, et ouvrez l’Atelier pour des noms, des titres et des pistes, créés sur cet appareil sans connexion.`
+- **de** Deutsch: `Halten Sie Personen, Orte und Dinge Ihres Buchs im Pakt fest, auf Wunsch für eine ganze Reihe, und öffnen Sie die Werkstatt für Namen, Titel und Impulse, erzeugt auf diesem Gerät, ganz ohne Verbindung.`
+- **it** Italiano: `Tieni persone, luoghi e cose del libro nel Patto, condiviso con un’intera serie se vuoi, e apri la Bottega per nomi, titoli e spunti, creati su questo dispositivo senza bisogno di connessione.`
+- **pt** Português: `Guarde as pessoas, os lugares e as coisas do livro no Pacto, partilhado com uma série inteira se quiser, e abra a Oficina para nomes, títulos e sugestões, criados neste dispositivo sem precisar de ligação.`
+- **nl** Nederlands: `Bewaar de personen, plaatsen en dingen van je boek in het Verbond, desgewenst gedeeld met een hele reeks, en open de Werkplaats voor namen, titels en schrijfprompts, gemaakt op dit apparaat zonder verbinding.`
+- **pl** Polski: `Trzymaj ludzi, miejsca i rzeczy z książki w Przymierzu, jeśli chcesz wspólnym dla całej serii, a w Warsztacie znajdziesz imiona, tytuły i podpowiedzi tworzone na tym urządzeniu, bez połączenia.`
+- **ru** Русский: `Храните людей, места и вещи книги в Завете — при желании общем для всей серии, — а в Мастерской берите имена, названия и подсказки, созданные на этом устройстве без подключения к сети.`
+- **tr** Türkçe: `Kitabınızın kişilerini, yerlerini ve nesnelerini Ahit’te tutun, isterseniz bütün bir seriyle paylaşın; isimler, başlıklar ve fikirler için Atölye’yi açın, hepsi bağlantı gerekmeden bu cihazda üretilir.`
+- **ar** العربية: `احفظ شخصيات كتابك وأماكنه وأشياءه في الميثاق، مشتركاً بين سلسلة كاملة إن شئت، وافتح الورشة لأسماء وعناوين وأفكار تُصنع على هذا الجهاز دون حاجة إلى اتصال.`
+- **hi** हिन्दी: `अपनी किताब के लोग, जगहें और चीज़ें अनुबंध में रखें, चाहें तो पूरी सीरीज़ में साझा करके, और नाम, शीर्षक और प्रॉम्प्ट के लिए कार्यशाला खोलें, जो बिना कनेक्शन के इसी डिवाइस पर बनते हैं।`
+- **mr** मराठी: `तुमच्या पुस्तकातील व्यक्ती, ठिकाणे आणि गोष्टी करारात ठेवा, हवे तर पूर्ण मालिकेत सामायिक, आणि नावे, शीर्षके व सूचनांसाठी कार्यशाळा उघडा, ज्या कनेक्शनशिवाय याच डिव्हाइसवर तयार होतात.`
+- **ja** 日本語: `本の人物・場所・物は盟約にまとめ、必要ならシリーズ全体で共有できます。工房では名前、タイトル、執筆のヒントを、この端末だけで接続なしに作れます。`
+- **zh-Hans** 简体中文: `把书中的人物、地点与事物记在盟约里，也可在整个系列间共享；打开工坊获取名字、标题与写作提示，全部在本设备生成，无需联网。`
+
+### `next.tour.login.world.tip`
+
+- **en** (source, unapproved): Covenant entries also show live in Split, beside the page, while you draft.
+- **es** Español: `Las entradas del Pacto también se ven en vivo en Dividir, junto a la página, mientras escribes.`
+- **fr** Français: `Les entrées du Pacte s’affichent aussi en direct dans Scinder, à côté de la page, pendant que vous écrivez.`
+- **de** Deutsch: `Pakt-Einträge erscheinen beim Schreiben auch live unter Teilen, neben der Seite.`
+- **it** Italiano: `Le voci del Patto compaiono dal vivo anche in Dividi, accanto alla pagina, mentre scrivi.`
+- **pt** Português: `As entradas do Pacto também aparecem ao vivo em Dividir, ao lado da página, enquanto escreve.`
+- **nl** Nederlands: `Verbond-items verschijnen tijdens het schrijven ook live in Splitsen, naast de pagina.`
+- **pl** Polski: `Wpisy Przymierza widać też na żywo w Podziel, obok strony, gdy piszesz.`
+- **ru** Русский: `Записи Завета также видны вживую в «Разделить», рядом со страницей, пока вы пишете.`
+- **tr** Türkçe: `Ahit kayıtları siz yazarken Böl’de, sayfanın yanında da canlı görünür.`
+- **ar** العربية: `تظهر مدخلات الميثاق أيضاً مباشرة في «تقسيم»، بجانب الصفحة، أثناء الكتابة.`
+- **hi** हिन्दी: `लिखते समय अनुबंध की प्रविष्टियाँ “विभाजित” में, पेज के पास, लाइव भी दिखती हैं।`
+- **mr** मराठी: `लिहिताना करारातील नोंदी “विभागणी”मध्ये, पानाशेजारी, थेटही दिसतात.`
+- **ja** 日本語: `盟約の項目は、執筆中も「分割」でページの横にリアルタイムで表示できます。`
+- **zh-Hans** 简体中文: `写作时，盟约条目也会在页面旁的“分屏”中实时显示。`
+
+### `next.tour.login.zen.title`
+
+- **en** (source, unapproved): Zen writing room
+- **es** Español: `Sala Zen de escritura`
+- **fr** Français: `Salle d’écriture Zen`
+- **de** Deutsch: `Zen-Schreibraum`
+- **it** Italiano: `Stanza di scrittura Zen`
+- **pt** Português: `Sala Zen de escrita`
+- **nl** Nederlands: `Zen-schrijfkamer`
+- **pl** Polski: `Pokój pisania Zen`
+- **ru** Русский: `Комната Дзен`
+- **tr** Türkçe: `Zen yazı odası`
+- **ar** العربية: `غرفة الكتابة زِن`
+- **hi** हिन्दी: `ज़ेन लेखन कक्ष`
+- **mr** मराठी: `झेन लेखन कक्ष`
+- **ja** 日本語: `禅モードの執筆室`
+- **zh-Hans** 简体中文: `禅意写作室`
+
+### `next.tour.login.zen.body`
+
+- **en** (source, unapproved): Zen leaves only the page and your words, with a picture behind them if you like, and ambient sound when you turn it on.
+- **es** Español: `Zen deja solo la página y tus palabras, con una imagen detrás si quieres y sonido ambiente cuando lo activas.`
+- **fr** Français: `Zen ne laisse que la page et vos mots, avec une image derrière si vous le souhaitez, et un son d’ambiance quand vous l’activez.`
+- **de** Deutsch: `Zen lässt nur die Seite und Ihre Worte, auf Wunsch mit einem Bild dahinter und mit Hintergrundklang, wenn Sie ihn einschalten.`
+- **it** Italiano: `Zen lascia solo la pagina e le tue parole, con un’immagine dietro se vuoi e un suono d’ambiente quando lo attivi.`
+- **pt** Português: `O Zen deixa apenas a página e as suas palavras, com uma imagem por trás se quiser e som ambiente quando o ligar.`
+- **nl** Nederlands: `Zen laat alleen de pagina en je woorden over, desgewenst met een afbeelding erachter, en sfeergeluid als je dat aanzet.`
+- **pl** Polski: `Zen zostawia tylko stronę i Twoje słowa, jeśli chcesz z obrazem w tle, a dźwięk otoczenia gra, gdy go włączysz.`
+- **ru** Русский: `Режим Zen оставляет только страницу и ваши слова, при желании с картиной позади, и фоновый звук, если вы его включите.`
+- **tr** Türkçe: `Zen yalnızca sayfayı ve sözcüklerinizi bırakır; isterseniz arkada bir resim olur, açtığınızda da ortam sesi.`
+- **ar** العربية: `يُبقي وضع Zen الصفحة وكلماتك فقط، مع صورة خلفها إن شئت، وصوت محيطي حين تشغّله.`
+- **hi** हिन्दी: `ज़ेन में सिर्फ़ पेज और आपके शब्द रहते हैं, चाहें तो पीछे एक चित्र, और चालू करने पर परिवेश की ध्वनि।`
+- **mr** मराठी: `झेनमध्ये फक्त पान आणि तुमचे शब्द उरतात, हवे तर मागे एखादे चित्र, आणि तुम्ही सुरू केल्यास सभोवतालचा आवाज.`
+- **ja** 日本語: `Zen ではページと言葉だけが残ります。好みで背景に絵を置き、オンにすれば環境音も流せます。`
+- **zh-Hans** 简体中文: `Zen 模式只留下页面和你的文字；可选背景画面，开启后还有环境音。`
+
+### `next.tour.login.zen.tip`
+
+- **en** (source, unapproved): Press Esc to come back to the full studio.
+- **es** Español: `Pulsa Esc para volver al estudio completo.`
+- **fr** Français: `Appuyez sur Échap pour revenir au studio complet.`
+- **de** Deutsch: `Mit Esc kehren Sie zum vollständigen Studio zurück.`
+- **it** Italiano: `Premi Esc per tornare allo studio completo.`
+- **pt** Português: `Prima Esc para voltar ao estúdio completo.`
+- **nl** Nederlands: `Druk op Esc om terug te gaan naar de volledige studio.`
+- **pl** Polski: `Naciśnij Esc, by wrócić do pełnego studia.`
+- **ru** Русский: `Нажмите Esc, чтобы вернуться в полную студию.`
+- **tr** Türkçe: `Tam stüdyoya dönmek için Esc’ye basın.`
+- **ar** العربية: `اضغط Esc للعودة إلى الاستوديو كاملاً.`
+- **hi** हिन्दी: `पूरे स्टूडियो पर लौटने के लिए Esc दबाएँ।`
+- **mr** मराठी: `पूर्ण स्टुडिओवर परत येण्यासाठी Esc दाबा.`
+- **ja** 日本語: `Esc キーで元のスタジオに戻ります。`
+- **zh-Hans** 简体中文: `按 Esc 返回完整工作室。`
+
+### `next.tour.login.export.title`
+
+- **en** (source, unapproved): Preview & export
+- **es** Español: `Vista previa y exportación`
+- **fr** Français: `Aperçu et export`
+- **de** Deutsch: `Vorschau & Export`
+- **it** Italiano: `Anteprima ed esportazione`
+- **pt** Português: `Pré-visualização e exportação`
+- **nl** Nederlands: `Voorbeeld & export`
+- **pl** Polski: `Podgląd i eksport`
+- **ru** Русский: `Предпросмотр и экспорт`
+- **tr** Türkçe: `Önizleme ve dışa aktarma`
+- **ar** العربية: `المعاينة والتصدير`
+- **hi** हिन्दी: `प्रीव्यू और एक्सपोर्ट`
+- **mr** मराठी: `प्रीव्ह्यू आणि एक्सपोर्ट`
+- **ja** 日本語: `プレビューと書き出し`
+- **zh-Hans** 简体中文: `预览与导出`
+
+### `next.tour.login.export.body`
+
+- **en** (source, unapproved): Look at your book on an e-reader or as a hardcover, open the Print View, run Store-ready?, and export EPUB, a print-ready PDF, Word, Markdown or a whole-project archive.
+- **es** Español: `Mira tu libro en un lector electrónico o en tapa dura, abre la vista de impresión, pulsa «¿Listo para la tienda?» y exporta EPUB, un PDF listo para imprimir, Word, Markdown o un archivo del proyecto completo.`
+- **fr** Français: `Regardez votre livre sur une liseuse ou en relié, ouvrez la vue d’impression, lancez « Prêt pour la boutique ? » et exportez un EPUB, un PDF prêt à imprimer, un fichier Word, du Markdown ou une archive du projet entier.`
+- **de** Deutsch: `Sehen Sie Ihr Buch auf einem E-Reader oder als Hardcover an, öffnen Sie die Druckansicht, führen Sie „Bereit für den Shop?“ aus und exportieren Sie EPUB, ein druckfertiges PDF, Word, Markdown oder ein Archiv des ganzen Projekts.`
+- **it** Italiano: `Guarda il libro su un e-reader o in copertina rigida, apri la vista di stampa, avvia «Pronto per lo store?» ed esporta EPUB, un PDF pronto per la stampa, Word, Markdown o un archivio dell’intero progetto.`
+- **pt** Português: `Veja o livro num leitor digital ou em capa dura, abra a vista de impressão, execute «Pronto para a loja?» e exporte EPUB, um PDF pronto para impressão, Word, Markdown ou um arquivo do projeto inteiro.`
+- **nl** Nederlands: `Bekijk je boek op een e-reader of als gebonden boek, open de drukweergave, start ‘Klaar voor de winkel?’ en exporteer EPUB, een drukklare pdf, Word, Markdown of een archief van het hele project.`
+- **pl** Polski: `Obejrzyj książkę na czytniku lub w twardej oprawie, otwórz widok druku, uruchom „Gotowe dla sklepu?” i eksportuj EPUB, PDF gotowy do druku, Word, Markdown albo archiwum całego projektu.`
+- **ru** Русский: `Посмотрите книгу на ридере или в твёрдом переплёте, откройте вид для печати, запустите «Готово для магазина?» и экспортируйте EPUB, PDF, готовый к печати, Word, Markdown или архив всего проекта.`
+- **tr** Türkçe: `Kitabınıza bir e-okuyucuda ya da sert kapak olarak bakın, baskı görünümünü açın, “Mağazaya hazır mı?”yı çalıştırın ve EPUB, baskıya hazır PDF, Word, Markdown ya da tüm projenin arşivini dışa aktarın.`
+- **ar** العربية: `شاهد كتابك على قارئ إلكتروني أو بغلاف مقوّى، وافتح عرض الطباعة، وشغّل «جاهز للمتجر؟»، وصدّر EPUB أو PDF جاهزاً للطباعة أو Word أو Markdown أو أرشيفاً للمشروع كله.`
+- **hi** हिन्दी: `अपनी किताब को ई-रीडर पर या हार्डकवर के रूप में देखें, प्रिंट व्यू खोलें, “स्टोर के लिए तैयार?” चलाएँ, और EPUB, प्रिंट के लिए तैयार PDF, Word, Markdown या पूरे प्रोजेक्ट का आर्काइव एक्सपोर्ट करें।`
+- **mr** मराठी: `तुमचे पुस्तक ई-रीडरवर किंवा हार्डकव्हर म्हणून पाहा, प्रिंट व्ह्यू उघडा, “स्टोअरसाठी तयार?” चालवा, आणि EPUB, प्रिंटसाठी तयार PDF, Word, Markdown किंवा संपूर्ण प्रोजेक्टचे संग्रहण एक्सपोर्ट करा.`
+- **ja** 日本語: `電子書籍リーダーやハードカバーで本を確かめ、印刷ビューを開き、「ストア入稿OK？」を実行して、EPUB・印刷用PDF・Word・Markdown・プロジェクト全体のアーカイブに書き出せます。`
+- **zh-Hans** 简体中文: `在电子阅读器或精装本视图中查看书稿，打开打印视图，运行“可以上架了吗？”，并导出 EPUB、可印刷 PDF、Word、Markdown 或整个项目的归档。`
+
+### `next.tour.login.export.tip`
+
+- **en** (source, unapproved): “Show the quick tour”, under the sample story in the sidebar, replays either tour.
+- **es** Español: `«Ver la visita rápida», bajo la historia de ejemplo en la barra lateral, repite cualquiera de las dos visitas.`
+- **fr** Français: `« Revoir la visite rapide », sous l’histoire d’exemple dans la barre latérale, relance l’une ou l’autre visite.`
+- **de** Deutsch: `„Kurzen Rundgang zeigen“ unter der Beispielgeschichte in der Seitenleiste startet beide Rundgänge erneut.`
+- **it** Italiano: `«Mostra la breve visita», sotto la storia di esempio nella barra laterale, ripete l’una o l’altra visita.`
+- **pt** Português: `«Ver a visita rápida», por baixo da história de exemplo na barra lateral, repete qualquer uma das visitas.`
+- **nl** Nederlands: `‘Toon de korte rondleiding’, onder het voorbeeldverhaal in de zijbalk, start elk van beide rondleidingen opnieuw.`
+- **pl** Polski: `„Pokaż krótki przewodnik”, pod przykładową historią na pasku bocznym, uruchomi ponownie każdy z nich.`
+- **ru** Русский: `«Показать краткий обзор» под примером истории на боковой панели запустит любой из обзоров снова.`
+- **tr** Türkçe: `Kenar çubuğunda örnek hikâyenin altındaki “Kısa turu göster”, iki turdan birini yeniden başlatır.`
+- **ar** العربية: `«اعرض الجولة السريعة»، تحت القصة النموذجية في الشريط الجانبي، تعيد أيّاً من الجولتين.`
+- **hi** हिन्दी: `साइडबार में नमूना कहानी के नीचे “छोटा-सा टूर दिखाएँ” दोनों में से कोई भी टूर फिर से चलाता है।`
+- **mr** मराठी: `साइडबारमध्ये नमुना कथेखालील “झटपट ओळख दाखवा” दोन्हीपैकी कोणतीही ओळख पुन्हा चालवते.`
+- **ja** 日本語: `サイドバーのサンプルストーリーの下にある「クイックツアーをもう一度見る」から、どちらのツアーも再生できます。`
+- **zh-Hans** 简体中文: `侧栏中示例故事下方的“再看一遍快速导览”可重新播放任一导览。`
+
+### `next.tour.import.chapters.title`
+
+- **en** (source, unapproved): Review chapters & structure
+- **es** Español: `Revisa capítulos y estructura`
+- **fr** Français: `Vérifier chapitres et structure`
+- **de** Deutsch: `Kapitel & Struktur prüfen`
+- **it** Italiano: `Controlla capitoli e struttura`
+- **pt** Português: `Revise capítulos e estrutura`
+- **nl** Nederlands: `Controleer hoofdstukken & opbouw`
+- **pl** Polski: `Sprawdź rozdziały i strukturę`
+- **ru** Русский: `Проверьте главы и структуру`
+- **tr** Türkçe: `Bölümleri ve yapıyı gözden geçir`
+- **ar** العربية: `راجع الفصول والبنية`
+- **hi** हिन्दी: `अध्याय और संरचना जाँचें`
+- **mr** मराठी: `प्रकरणे आणि रचना तपासा`
+- **ja** 日本語: `章と構成を確認する`
+- **zh-Hans** 简体中文: `检查章节与结构`
+
+### `next.tour.import.chapters.body`
+
+- **en** (source, unapproved): Your imported sections are in the sidebar. Drag to reorder them, split or merge chapters, and set each section’s type, such as front or back matter.
+- **es** Español: `Las secciones importadas están en la barra lateral. Arrástralas para reordenarlas, divide o une capítulos y elige el tipo de cada sección, como preliminares o finales.`
+- **fr** Français: `Vos sections importées sont dans la barre latérale. Faites-les glisser pour les réordonner, scindez ou fusionnez des chapitres, et choisissez le type de chaque section, par exemple pages liminaires ou annexes.`
+- **de** Deutsch: `Ihre importierten Abschnitte stehen in der Seitenleiste. Ziehen Sie sie, um sie umzusortieren, teilen oder verbinden Sie Kapitel und legen Sie den Typ jedes Abschnitts fest, etwa Titelei oder Anhang.`
+- **it** Italiano: `Le sezioni importate sono nella barra laterale. Trascinale per riordinarle, dividi o unisci i capitoli e imposta il tipo di ogni sezione, come parti iniziali o finali.`
+- **pt** Português: `As secções importadas estão na barra lateral. Arraste-as para mudar a ordem, divida ou junte capítulos e defina o tipo de cada secção, como páginas preliminares ou finais.`
+- **nl** Nederlands: `Je geïmporteerde secties staan in de zijbalk. Sleep ze om de volgorde te wijzigen, splits of voeg hoofdstukken samen en stel per sectie het type in, zoals voorwerk of nawerk.`
+- **pl** Polski: `Zaimportowane sekcje są na pasku bocznym. Przeciągaj je, by zmienić kolejność, dziel lub scalaj rozdziały i ustaw typ każdej sekcji, np. strony wstępne lub końcowe.`
+- **ru** Русский: `Импортированные разделы — на боковой панели. Перетаскивайте их, чтобы изменить порядок, разделяйте и объединяйте главы и задавайте тип каждого раздела, например вступительные или заключительные страницы.`
+- **tr** Türkçe: `İçe aktarılan bölümleriniz kenar çubuğunda. Sıralamak için sürükleyin, bölümleri bölün veya birleştirin ve her bölümün türünü, örneğin ön ya da arka sayfaları, belirleyin.`
+- **ar** العربية: `أقسامك المستوردة في الشريط الجانبي. اسحبها لتغيير ترتيبها، وقسّم الفصول أو ادمجها، وحدّد نوع كل قسم، مثل الصفحات التمهيدية أو الختامية.`
+- **hi** हिन्दी: `आपके इम्पोर्ट किए गए खंड साइडबार में हैं। क्रम बदलने के लिए उन्हें खींचें, अध्यायों को बाँटें या मिलाएँ, और हर खंड का प्रकार चुनें, जैसे शुरुआती या अंतिम पन्ने।`
+- **mr** मराठी: `तुमचे इम्पोर्ट केलेले विभाग साइडबारमध्ये आहेत. क्रम बदलण्यासाठी त्यांना ओढा, प्रकरणांचे भाग करा किंवा जोडा, आणि प्रत्येक विभागाचा प्रकार ठरवा, उदा. सुरुवातीची किंवा शेवटची पाने.`
+- **ja** 日本語: `読み込んだセクションはサイドバーにあります。ドラッグで並べ替え、章を分割・結合し、前付けや後付けなど各セクションの種類を設定できます。`
+- **zh-Hans** 简体中文: `导入的章节都在侧栏中。拖动即可调整顺序，可拆分或合并章节，并设置每一节的类型，例如前置页或后置页。`
+
+### `next.tour.import.chapters.tip`
+
+- **en** (source, unapproved): Until you dismiss the Import Report, a button under Import opens it again.
+- **es** Español: `Hasta que cierres definitivamente el informe de importación, un botón bajo Importar lo vuelve a abrir.`
+- **fr** Français: `Tant que vous n’avez pas écarté le rapport d’import, un bouton sous Importer le rouvre.`
+- **de** Deutsch: `Bis Sie den Importbericht verwerfen, öffnet ihn eine Schaltfläche unter „Importieren“ erneut.`
+- **it** Italiano: `Finché non archivi il rapporto di importazione, un pulsante sotto Importa lo riapre.`
+- **pt** Português: `Até dispensar o relatório de importação, um botão por baixo de Importar volta a abri-lo.`
+- **nl** Nederlands: `Zolang je het importrapport niet hebt weggezet, opent een knop onder Importeren het opnieuw.`
+- **pl** Polski: `Dopóki nie odrzucisz raportu importu, przycisk pod Importem otworzy go ponownie.`
+- **ru** Русский: `Пока вы не скроете отчёт об импорте, кнопка под «Импортом» открывает его снова.`
+- **tr** Türkçe: `İçe aktarma raporunu kapatıp kaldırana kadar, İçe aktar’ın altındaki bir düğme onu yeniden açar.`
+- **ar** العربية: `إلى أن تتجاهل تقرير الاستيراد، يعيد زرٌّ تحت «استيراد» فتحه.`
+- **hi** हिन्दी: `जब तक आप इम्पोर्ट रिपोर्ट को हटा नहीं देते, इम्पोर्ट के नीचे एक बटन उसे फिर खोलता है।`
+- **mr** मराठी: `तुम्ही इम्पोर्ट अहवाल काढून टाकेपर्यंत, इम्पोर्टखालील एक बटण तो पुन्हा उघडते.`
+- **ja** 日本語: `読み込みレポートを閉じて片付けるまでは、読み込みの下のボタンでもう一度開けます。`
+- **zh-Hans** 简体中文: `在你忽略导入报告之前，“导入”下方的按钮可以再次打开它。`
+
+### `next.tour.import.polish.title`
+
+- **en** (source, unapproved): Comment as you read
+- **es** Español: `Comenta mientras lees`
+- **fr** Français: `Commenter au fil de la lecture`
+- **de** Deutsch: `Beim Lesen kommentieren`
+- **it** Italiano: `Commenta mentre leggi`
+- **pt** Português: `Comente enquanto lê`
+- **nl** Nederlands: `Opmerkingen tijdens het lezen`
+- **pl** Polski: `Komentuj podczas czytania`
+- **ru** Русский: `Комментируйте по ходу чтения`
+- **tr** Türkçe: `Okurken yorum yapın`
+- **ar** العربية: `علّق أثناء القراءة`
+- **hi** हिन्दी: `पढ़ते हुए टिप्पणी दें`
+- **mr** मराठी: `वाचताना टिपा द्या`
+- **ja** 日本語: `読みながらコメント`
+- **zh-Hans** 简体中文: `边读边批注`
+
+### `next.tour.import.polish.body`
+
+- **en** (source, unapproved): Select a passage to leave a comment on it as you read. Split keeps another chapter, the Covenant or this chapter’s notes beside the page.
+- **es** Español: `Selecciona un pasaje para dejarle un comentario mientras lees. Dividir mantiene otro capítulo, el Pacto o las notas de este capítulo junto a la página.`
+- **fr** Français: `Sélectionnez un passage pour y laisser un commentaire au fil de la lecture. Scinder garde un autre chapitre, le Pacte ou les notes de ce chapitre à côté de la page.`
+- **de** Deutsch: `Markieren Sie beim Lesen eine Passage, um sie zu kommentieren. Teilen hält ein anderes Kapitel, den Pakt oder die Notizen dieses Kapitels neben der Seite.`
+- **it** Italiano: `Seleziona un passaggio per lasciarvi un commento mentre leggi. Dividi tiene accanto alla pagina un altro capitolo, il Patto o le note di questo capitolo.`
+- **pt** Português: `Selecione uma passagem para lhe deixar um comentário enquanto lê. Dividir mantém outro capítulo, o Pacto ou as notas deste capítulo ao lado da página.`
+- **nl** Nederlands: `Selecteer tijdens het lezen een passage om er een opmerking bij te zetten. Splitsen houdt een ander hoofdstuk, het Verbond of de notities van dit hoofdstuk naast de pagina.`
+- **pl** Polski: `Zaznacz fragment, by zostawić przy nim komentarz podczas czytania. Podziel trzyma obok strony inny rozdział, Przymierze albo notatki tego rozdziału.`
+- **ru** Русский: `Выделите отрывок, чтобы оставить к нему комментарий по ходу чтения. «Разделить» держит рядом со страницей другую главу, Завет или заметки этой главы.`
+- **tr** Türkçe: `Okurken bir bölüm seçip ona yorum bırakın. Böl; başka bir bölümü, Ahit’i ya da bu bölümün notlarını sayfanın yanında tutar.`
+- **ar** العربية: `حدّد مقطعاً لتترك عليه تعليقاً أثناء القراءة. يُبقي «تقسيم» فصلاً آخر أو الميثاق أو ملاحظات هذا الفصل بجانب الصفحة.`
+- **hi** हिन्दी: `पढ़ते हुए किसी अंश को चुनकर उस पर टिप्पणी छोड़ें। “विभाजित” किसी दूसरे अध्याय, अनुबंध या इस अध्याय के नोट्स को पेज के पास रखता है।`
+- **mr** मराठी: `वाचताना एखादा उतारा निवडून त्यावर टीप ठेवा. “विभागणी” दुसरे प्रकरण, करार किंवा या प्रकरणाच्या नोंदी पानाशेजारी ठेवते.`
+- **ja** 日本語: `読みながら文章を選んでコメントを残せます。「分割」で別の章、盟約、この章のメモをページの横に置けます。`
+- **zh-Hans** 简体中文: `阅读时选中一段文字即可留下批注。“分屏”可把另一章、盟约或本章笔记放在页面旁。`
+
+### `next.tour.import.polish.tip`
+
+- **en** (source, unapproved): Select text on the page for one-click Bold, Italic, Link or Comment.
+- **es** Español: `Selecciona texto en la página para aplicar con un clic Negrita, Cursiva, Enlace o Comentario.`
+- **fr** Français: `Sélectionnez du texte sur la page pour Gras, Italique, Lien ou Commentaire en un clic.`
+- **de** Deutsch: `Markieren Sie Text auf der Seite für Fett, Kursiv, Link oder Kommentar mit einem Klick.`
+- **it** Italiano: `Seleziona del testo nella pagina per Grassetto, Corsivo, Link o Commento con un clic.`
+- **pt** Português: `Selecione texto na página para Negrito, Itálico, Ligação ou Comentário com um clique.`
+- **nl** Nederlands: `Selecteer tekst op de pagina voor Vet, Cursief, Link of Opmerking met één klik.`
+- **pl** Polski: `Zaznacz tekst na stronie, by jednym kliknięciem dodać pogrubienie, kursywę, link lub komentarz.`
+- **ru** Русский: `Выделите текст на странице — и полужирный, курсив, ссылка или комментарий в один щелчок.`
+- **tr** Türkçe: `Sayfada metin seçerek tek tıkla Kalın, İtalik, Bağlantı veya Yorum uygulayın.`
+- **ar** العربية: `حدّد نصاً على الصفحة لتطبّق بنقرة واحدة الغامق أو المائل أو الرابط أو التعليق.`
+- **hi** हिन्दी: `पेज पर टेक्स्ट चुनें और एक क्लिक में बोल्ड, इटैलिक, लिंक या टिप्पणी लगाएँ।`
+- **mr** मराठी: `पानावर मजकूर निवडा आणि एका क्लिकमध्ये ठळक, तिरपे, दुवा किंवा टीप लावा.`
+- **ja** 日本語: `ページ上の文字を選ぶと、太字・斜体・リンク・コメントをワンクリックで使えます。`
+- **zh-Hans** 简体中文: `在页面上选中文字，即可一键加粗、斜体、添加链接或批注。`
+
+### `next.tour.import.typeset.title`
+
+- **en** (source, unapproved): Typeset & kern
+- **es** Español: `Compón y ajusta el interletraje`
+- **fr** Français: `Composer et créner`
+- **de** Deutsch: `Setzen & kernen`
+- **it** Italiano: `Componi e regola la crenatura`
+- **pt** Português: `Compor e ajustar o kerning`
+- **nl** Nederlands: `Zetten & kernen`
+- **pl** Polski: `Skład i kerning`
+- **ru** Русский: `Вёрстка и кернинг`
+- **tr** Türkçe: `Dizgi ve kerning`
+- **ar** العربية: `التنضيد وتقارب الأحرف`
+- **hi** हिन्दी: `टाइपसेट और कर्न करें`
+- **mr** मराठी: `जुळणी आणि कर्निंग`
+- **ja** 日本語: `組版とカーニング`
+- **zh-Hans** 简体中文: `排版与字偶间距`
+
+### `next.tour.import.typeset.body`
+
+- **en** (source, unapproved): Pick a theme in Style, then fine-tune fonts, kerning, title spacing, drop caps and ornaments.
+- **es** Español: `Elige un tema en Estilo y afina las fuentes, el interletraje de pares, el espaciado del título, las capitulares y los ornamentos.`
+- **fr** Français: `Choisissez un thème dans Style, puis affinez les polices, le crénage, l’interlettrage du titre, les lettrines et les ornements.`
+- **de** Deutsch: `Wählen Sie unter Stil ein Theme und verfeinern Sie dann Schriften, Unterschneidung, die Laufweite des Titels, Initialen und Ornamente.`
+- **it** Italiano: `Scegli un tema in Stile, poi rifinisci font, crenatura, spaziatura del titolo, capilettera e ornamenti.`
+- **pt** Português: `Escolha um tema em Estilo e afine os tipos de letra, o ajuste de pares, o espaçamento do título, as capitulares e os ornamentos.`
+- **nl** Nederlands: `Kies een thema onder Stijl en verfijn daarna lettertypen, spatiëring per letterpaar, titelspatiëring, initialen en ornamenten.`
+- **pl** Polski: `Wybierz motyw w Stylu, a potem dopracuj fonty, podcinanie par liter, rozstrzelenie tytułu, inicjały i ozdobniki.`
+- **ru** Русский: `Выберите тему во вкладке «Стиль», затем настройте шрифты, кернинг, разрядку заголовка, буквицы и орнаменты.`
+- **tr** Türkçe: `Stil’de bir tema seçin, sonra yazı tiplerini, harf çifti aralığını, başlık harf aralığını, süslü baş harfleri ve süslemeleri ince ayarlayın.`
+- **ar** العربية: `اختر سمة في «الأسلوب»، ثم اضبط بدقة الخطوط وضبط أزواج الأحرف وتباعد أحرف العنوان والحروف الاستهلالية والزخارف.`
+- **hi** हिन्दी: `स्टाइल में एक थीम चुनें, फिर फ़ॉन्ट, अक्षर-युग्म दूरी, शीर्षक के अक्षरों की दूरी, ड्रॉप कैप और सजावट को बारीकी से सेट करें।`
+- **mr** मराठी: `शैलीमध्ये एक थीम निवडा, मग फॉन्ट, अक्षर-जोडी अंतर, शीर्षकातील अक्षरांमधील अंतर, ड्रॉप कॅप आणि अलंकार बारकाईने ठरवा.`
+- **ja** 日本語: `スタイルでテーマを選び、フォント、カーニング、タイトルの字間、ドロップキャップ、飾り罫を微調整します。`
+- **zh-Hans** 简体中文: `在“样式”中选择主题，再细调字体、字偶间距、标题字距、首字下沉与装饰。`
+
+### `next.tour.import.typeset.tip`
+
+- **en** (source, unapproved): Paper and Candlelight, on the top bar, are the studio’s two looks.
+- **es** Español: `Papel y Luz de vela, en la barra superior, son los dos aspectos del estudio.`
+- **fr** Français: `Papier et Chandelle, dans la barre du haut, sont les deux apparences du studio.`
+- **de** Deutsch: `Papier und Kerzenlicht in der oberen Leiste sind die beiden Ansichten des Studios.`
+- **it** Italiano: `Carta e Lume di candela, nella barra in alto, sono i due aspetti dello studio.`
+- **pt** Português: `Papel e Luz de vela, na barra superior, são os dois aspetos do estúdio.`
+- **nl** Nederlands: `Papier en Kaarslicht, in de bovenbalk, zijn de twee weergaven van de studio.`
+- **pl** Polski: `Papier i Blask świec na górnym pasku to dwa wyglądy studia.`
+- **ru** Русский: `«Бумага» и «При свечах» на верхней панели — два оформления студии.`
+- **tr** Türkçe: `Üst çubuktaki Kâğıt ve Mum ışığı, stüdyonun iki görünümüdür.`
+- **ar** العربية: `«الورق» و«ضوء الشموع» في الشريط العلوي هما مظهرا الاستوديو.`
+- **hi** हिन्दी: `ऊपर की पट्टी पर कागज़ और मोमबत्ती की रोशनी स्टूडियो के दो रूप हैं।`
+- **mr** मराठी: `वरच्या पट्टीवरील कागद आणि मेणबत्ती हे स्टुडिओचे दोन रूप आहेत.`
+- **ja** 日本語: `上部バーのペーパーとキャンドルライトが、スタジオの2つの外観です。`
+- **zh-Hans** 简体中文: `顶栏中的“纸面”与“烛光”是工作室的两种外观。`
+
+### `next.tour.import.preview.title`
+
+- **en** (source, unapproved): Inspect e-reader & print pages
+- **es** Español: `Inspecciona páginas digitales e impresas`
+- **fr** Français: `Inspecter liseuse et impression`
+- **de** Deutsch: `E-Reader- & Druckseiten prüfen`
+- **it** Italiano: `Esamina pagine e-reader e stampa`
+- **pt** Português: `Confira páginas digitais e impressas`
+- **nl** Nederlands: `Inspecteer e-reader & drukwerk`
+- **pl** Polski: `Sprawdź czytnik i druk`
+- **ru** Русский: `Осмотрите ридер и печатные полосы`
+- **tr** Türkçe: `E-okuyucu ve baskı sayfalarını incele`
+- **ar** العربية: `افحص القارئ الإلكتروني والطباعة`
+- **hi** हिन्दी: `ई-रीडर और प्रिंट पृष्ठ जाँचें`
+- **mr** मराठी: `ई-रीडर व छापील पाने पहा`
+- **ja** 日本語: `電子版と印刷ページを確認`
+- **zh-Hans** 简体中文: `核对电子书与印刷页`
+
+### `next.tour.import.preview.body`
+
+- **en** (source, unapproved): Flip through the preview beside the page on the e-reader you choose, or as a hardcover, and catch layout problems early.
+- **es** Español: `Hojea la vista previa junto a la página en el lector electrónico que elijas, o en tapa dura, y detecta pronto los problemas de maquetación.`
+- **fr** Français: `Feuilletez l’aperçu à côté de la page sur la liseuse de votre choix, ou en relié, et repérez tôt les problèmes de mise en page.`
+- **de** Deutsch: `Blättern Sie in der Vorschau neben der Seite auf dem E-Reader Ihrer Wahl oder als Hardcover und erkennen Sie Layoutprobleme früh.`
+- **it** Italiano: `Sfoglia l’anteprima accanto alla pagina sull’e-reader che scegli, o in copertina rigida, e individua presto i problemi di impaginazione.`
+- **pt** Português: `Folheie a pré-visualização ao lado da página no leitor digital que escolher, ou em capa dura, e detete cedo os problemas de paginação.`
+- **nl** Nederlands: `Blader door het voorbeeld naast de pagina op de e-reader van je keuze, of als gebonden boek, en zie opmaakproblemen vroeg.`
+- **pl** Polski: `Przeglądaj podgląd obok strony na wybranym czytniku lub w twardej oprawie i wcześnie wyłapuj problemy z układem.`
+- **ru** Русский: `Листайте предпросмотр рядом со страницей на выбранном ридере или в твёрдом переплёте и замечайте проблемы вёрстки заранее.`
+- **tr** Türkçe: `Sayfanın yanındaki önizlemede seçtiğiniz e-okuyucuda ya da sert kapak olarak gezinin, sayfa düzeni sorunlarını erkenden yakalayın.`
+- **ar** العربية: `تصفّح المعاينة بجانب الصفحة على القارئ الإلكتروني الذي تختاره أو بغلاف مقوّى، والتقط مشكلات التخطيط مبكراً.`
+- **hi** हिन्दी: `पेज के पास वाले प्रीव्यू को अपनी चुनी ई-रीडर पर या हार्डकवर के रूप में पलटें, और लेआउट की गड़बड़ियाँ जल्दी पकड़ें।`
+- **mr** मराठी: `पानाशेजारचा प्रीव्ह्यू तुम्ही निवडलेल्या ई-रीडरवर किंवा हार्डकव्हर म्हणून चाळा, आणि मांडणीतील अडचणी लवकर पकडा.`
+- **ja** 日本語: `ページ横のプレビューを、選んだ電子書籍リーダーやハードカバーでめくり、レイアウトの問題を早めに見つけられます。`
+- **zh-Hans** 简体中文: `在页面旁的预览中，用你选择的电子阅读器或精装本翻阅书稿，及早发现版式问题。`
+
+### `next.tour.import.preview.tip`
+
+- **en** (source, unapproved): For the print interior, open Export and choose Open Print View.
+- **es** Español: `Para el interior impreso, abre Exportar y elige «Abrir vista de impresión».`
+- **fr** Français: `Pour l’intérieur imprimé, ouvrez Exporter et choisissez « Ouvrir la vue d'impression ».`
+- **de** Deutsch: `Für den gedruckten Innenteil öffnen Sie „Exportieren“ und wählen „Druckansicht öffnen“.`
+- **it** Italiano: `Per l’interno stampato, apri Esporta e scegli «Apri vista di stampa».`
+- **pt** Português: `Para o miolo impresso, abra Exportar e escolha «Abrir vista de impressão».`
+- **nl** Nederlands: `Voor het gedrukte binnenwerk open je Exporteren en kies je ‘Drukweergave openen’.`
+- **pl** Polski: `Aby zobaczyć wnętrze do druku, otwórz Eksport i wybierz „Otwórz widok druku”.`
+- **ru** Русский: `Чтобы увидеть печатный блок, откройте «Экспорт» и выберите «Открыть вид для печати».`
+- **tr** Türkçe: `Baskı iç sayfaları için Dışa aktar’ı açıp “Baskı görünümünü aç”ı seçin.`
+- **ar** العربية: `لرؤية الصفحات الداخلية المطبوعة، افتح «تصدير» واختر «فتح عرض الطباعة».`
+- **hi** हिन्दी: `छपे हुए भीतरी पन्नों के लिए एक्सपोर्ट खोलें और “प्रिंट व्यू खोलें” चुनें।`
+- **mr** मराठी: `छापील आतील पानांसाठी एक्सपोर्ट उघडा आणि “प्रिंट व्ह्यू उघडा” निवडा.`
+- **ja** 日本語: `印刷用の本文は、「書き出す」を開いて「印刷ビューを開く」を選びます。`
+- **zh-Hans** 简体中文: `要查看印刷内页，请打开“导出”并选择“打开打印视图”。`
+
+### `next.tour.import.publish.title`
+
+- **en** (source, unapproved): Store checks & export
+- **es** Español: `Comprobaciones y exportación`
+- **fr** Français: `Contrôles boutiques et export`
+- **de** Deutsch: `Shop-Checks & Export`
+- **it** Italiano: `Controlli store ed esportazione`
+- **pt** Português: `Verificações de loja e exportação`
+- **nl** Nederlands: `Winkelcontroles & export`
+- **pl** Polski: `Kontrole sklepów i eksport`
+- **ru** Русский: `Проверки и экспорт`
+- **tr** Türkçe: `Mağaza kontrolleri ve dışa aktarma`
+- **ar** العربية: `فحوصات المتاجر والتصدير`
+- **hi** हिन्दी: `स्टोर जाँच और निर्यात`
+- **mr** मराठी: `स्टोअर तपासण्या आणि निर्यात`
+- **ja** 日本語: `ストアチェックと書き出し`
+- **zh-Hans** 简体中文: `书店检查与导出`
+
+### `next.tour.import.publish.body`
+
+- **en** (source, unapproved): When the book looks right, open Export: Store-ready? checks it against KDP’s and IngramSpark’s print rules, and you can build an EPUB, a print-ready PDF, Word or a whole-project archive.
+- **es** Español: `Cuando el libro esté bien, abre Exportar: «¿Listo para la tienda?» lo comprueba con las normas de impresión de KDP e IngramSpark, y puedes crear un EPUB, un PDF listo para imprimir, Word o un archivo del proyecto completo.`
+- **fr** Français: `Quand le livre vous convient, ouvrez Exporter : « Prêt pour la boutique ? » le vérifie selon les règles d’impression de KDP et d’IngramSpark, et vous pouvez produire un EPUB, un PDF prêt à imprimer, un fichier Word ou une archive du projet entier.`
+- **de** Deutsch: `Wenn das Buch passt, öffnen Sie „Exportieren“: „Bereit für den Shop?“ prüft es gegen die Druckregeln von KDP und IngramSpark, und Sie können ein EPUB, ein druckfertiges PDF, Word oder ein Archiv des ganzen Projekts erstellen.`
+- **it** Italiano: `Quando il libro ti convince, apri Esporta: «Pronto per lo store?» lo verifica secondo le regole di stampa di KDP e IngramSpark, e puoi creare un EPUB, un PDF pronto per la stampa, Word o un archivio dell’intero progetto.`
+- **pt** Português: `Quando o livro estiver como quer, abra Exportar: «Pronto para a loja?» verifica-o face às regras de impressão da KDP e da IngramSpark, e pode criar um EPUB, um PDF pronto para impressão, Word ou um arquivo do projeto inteiro.`
+- **nl** Nederlands: `Als het boek goed is, open je Exporteren: ‘Klaar voor de winkel?’ toetst het aan de drukregels van KDP en IngramSpark, en je kunt een EPUB, een drukklare pdf, Word of een archief van het hele project maken.`
+- **pl** Polski: `Gdy książka wygląda dobrze, otwórz Eksport: „Gotowe dla sklepu?” sprawdzi ją według zasad druku KDP i IngramSpark, a Ty zbudujesz EPUB, PDF gotowy do druku, Word lub archiwum całego projektu.`
+- **ru** Русский: `Когда книга готова, откройте «Экспорт»: «Готово для магазина?» проверит её по правилам печати KDP и IngramSpark, а вы сможете собрать EPUB, PDF, готовый к печати, Word или архив всего проекта.`
+- **tr** Türkçe: `Kitap istediğiniz gibi olduğunda Dışa aktar’ı açın: “Mağazaya hazır mı?” onu KDP ve IngramSpark’ın baskı kurallarına göre denetler; EPUB, baskıya hazır PDF, Word ya da tüm projenin arşivini oluşturabilirsiniz.`
+- **ar** العربية: `حين يبدو الكتاب جيداً، افتح «تصدير»: يتحقق «جاهز للمتجر؟» منه وفق قواعد الطباعة لدى KDP وIngramSpark، ويمكنك إنشاء EPUB أو PDF جاهز للطباعة أو Word أو أرشيف للمشروع كله.`
+- **hi** हिन्दी: `जब किताब ठीक लगे, एक्सपोर्ट खोलें: “स्टोर के लिए तैयार?” उसे KDP और IngramSpark के प्रिंट नियमों पर जाँचता है, और आप EPUB, प्रिंट के लिए तैयार PDF, Word या पूरे प्रोजेक्ट का आर्काइव बना सकते हैं।`
+- **mr** मराठी: `पुस्तक बरोबर दिसले की एक्सपोर्ट उघडा: “स्टोअरसाठी तयार?” ते KDP आणि IngramSpark च्या छपाई नियमांनुसार तपासते, आणि तुम्ही EPUB, प्रिंटसाठी तयार PDF, Word किंवा संपूर्ण प्रोजेक्टचे संग्रहण तयार करू शकता.`
+- **ja** 日本語: `本が整ったら「書き出す」を開きます。「ストア入稿OK？」が KDP と IngramSpark の印刷ルールで確認し、EPUB・印刷用PDF・Word・プロジェクト全体のアーカイブを作れます。`
+- **zh-Hans** 简体中文: `书稿满意后，打开“导出”：“可以上架了吗？”会按 KDP 与 IngramSpark 的印刷规则检查，你还可以生成 EPUB、可印刷 PDF、Word 或整个项目的归档。`
+
+### `next.tour.import.publish.tip`
+
+- **en** (source, unapproved): “Export a backup”, on the “Saved” pill at the top, keeps the whole book in one .beuk-backup.json file.
+- **es** Español: `«Exportar una copia de seguridad», en la píldora «Guardado» de arriba, guarda el libro entero en un solo archivo .beuk-backup.json.`
+- **fr** Français: `« Exporter une sauvegarde », dans la pastille « Enregistré » en haut, garde tout le livre dans un seul fichier .beuk-backup.json.`
+- **de** Deutsch: `„Sicherung exportieren“ in der Anzeige „Gespeichert“ oben hält das ganze Buch in einer einzigen .beuk-backup.json-Datei fest.`
+- **it** Italiano: `«Esporta un backup», nella pillola «Salvato» in alto, conserva l’intero libro in un unico file .beuk-backup.json.`
+- **pt** Português: `«Exportar uma cópia de segurança», na etiqueta «Guardado» no topo, guarda o livro inteiro num único ficheiro .beuk-backup.json.`
+- **nl** Nederlands: `‘Back-up exporteren’, in het label ‘Opgeslagen’ bovenaan, bewaart het hele boek in één .beuk-backup.json-bestand.`
+- **pl** Polski: `„Eksportuj kopię zapasową” w znaczku „Zapisano” u góry zapisuje całą książkę w jednym pliku .beuk-backup.json.`
+- **ru** Русский: `«Экспортировать резервную копию» в значке «Сохранено» вверху сохраняет всю книгу в одном файле .beuk-backup.json.`
+- **tr** Türkçe: `Üstteki “Kayıtlı” etiketindeki “Yedek dışa aktar”, kitabın tamamını tek bir .beuk-backup.json dosyasında saklar.`
+- **ar** العربية: `«تصدير نسخة احتياطية»، في شارة «محفوظ» في الأعلى، تحفظ الكتاب كله في ملف .beuk-backup.json واحد.`
+- **hi** हिन्दी: `ऊपर “सेव हो गया” पिल में “बैकअप एक्सपोर्ट करें” पूरी किताब को एक .beuk-backup.json फ़ाइल में रखता है।`
+- **mr** मराठी: `वरच्या “सेव्ह झाले” पिलमधील “बॅकअप एक्सपोर्ट करा” संपूर्ण पुस्तक एका .beuk-backup.json फाइलमध्ये ठेवते.`
+- **ja** 日本語: `上部の「保存済み」表示にある「バックアップを書き出す」で、本全体をひとつの .beuk-backup.json ファイルに保存できます。`
+- **zh-Hans** 简体中文: `顶部“已保存”标签中的“导出备份”会把整本书保存为一个 .beuk-backup.json 文件。`
+
+## 66. My signatures: the Style tab’s My signatures, the Signature Font Studio, the toolbar’s Signature button and the title page’s signature (80 keys, 2026-12-12) — unapproved
+
+UNSIGNED drafts. The port of Gemini’s Signature Font feature (V, 2026-12-12). The English is Gemini’s, but for the three keys marked below.
+Gemini’s drop carried no translations: its 14 other languages were the English copied verbatim (79 of 79 keys in each). Every draft
+below was written in the port by a Claude localization agent; no native speaker has read them. Numbered 66 at the merge with main: main’s 62 is on-device dictation (#255), 63 the frontispiece (#127), 64 Suggest mode (#237) and 65 the guided tour (#258). The keys are in `src/i18n/strings/signatures.json`.
+
+### `sig.sectionH`
+
+- **en** (source, unapproved): Signature Fonts
+- **es** Español: `Fuentes de firma`
+- **fr** Français: `Polices de signature`
+- **de** Deutsch: `Unterschrift-Schriften`
+- **it** Italiano: `Font firma`
+- **pt** Português: `Fontes de assinatura`
+- **nl** Nederlands: `Handtekeninglettertypen`
+- **pl** Polski: `Czcionki podpisu`
+- **ru** Русский: `Шрифты-подписи`
+- **tr** Türkçe: `İmza yazı tipleri`
+- **ar** العربية: `خطوط التوقيع`
+- **hi** हिन्दी: `हस्ताक्षर फ़ॉन्ट`
+- **mr** मराठी: `स्वाक्षरी फॉन्ट`
+- **ja** 日本語: `署名フォント`
+- **zh-Hans** 简体中文: `签名字体`
+
+### `sig.sectionSubAccount`
+
+- **en** (source, unapproved): Turn a photo, scan, or hand-drawn signature into a crisp vector .ttf font kept in your account for every book.
+- **es** Español: `Convierte una foto, un escaneo o una firma hecha a mano en una fuente vectorial .ttf nítida que se guarda en tu cuenta para todos tus libros.`
+- **fr** Français: `Transformez une photo, un scan ou une signature manuscrite en une police vectorielle .ttf nette, conservée dans votre compte pour tous vos livres.`
+- **de** Deutsch: `Machen Sie aus einem Foto, einem Scan oder einer handgezeichneten Unterschrift eine gestochen scharfe Vektorschrift (.ttf), die in Ihrem Konto für jedes Buch bereitliegt.`
+- **it** Italiano: `Trasforma una foto, una scansione o una firma fatta a mano in un nitido font vettoriale .ttf, conservato nel tuo account per tutti i tuoi libri.`
+- **pt** Português: `Transforme uma fotografia, uma digitalização ou uma assinatura feita à mão numa fonte vetorial .ttf nítida, guardada na sua conta para todos os livros.`
+- **nl** Nederlands: `Maak van een foto, scan of handgetekende handtekening een scherp vectorlettertype (.ttf) dat in uw account bewaard blijft voor al uw boeken.`
+- **pl** Polski: `Zamień zdjęcie, skan lub odręczny podpis w wyraźną wektorową czcionkę .ttf przechowywaną na Twoim koncie dla wszystkich książek.`
+- **ru** Русский: `Превратите фото, скан или нарисованную от руки подпись в чёткий векторный шрифт .ttf, который хранится в вашем аккаунте для всех книг.`
+- **tr** Türkçe: `Bir fotoğrafı, taramayı veya elle çizilmiş bir imzayı, hesabınızda her kitap için saklanan net bir vektör .ttf yazı tipine dönüştürün.`
+- **ar** العربية: `حوّل صورة أو مسحًا ضوئيًا أو توقيعًا مرسومًا باليد إلى خط متجهي واضح بصيغة .ttf يُحفظ في حسابك لكل كتبك.`
+- **hi** हिन्दी: `किसी फ़ोटो, स्कैन या हाथ से बने हस्ताक्षर को एक साफ़ वेक्टर .ttf फ़ॉन्ट में बदलें, जो हर किताब के लिए आपके खाते में रखा रहता है।`
+- **mr** मराठी: `फोटो, स्कॅन किंवा हाताने काढलेली स्वाक्षरी एका स्पष्ट वेक्टर .ttf फॉन्टमध्ये बदला; तो प्रत्येक पुस्तकासाठी तुमच्या खात्यात जपून ठेवला जातो.`
+- **ja** 日本語: `写真、スキャン、手書きの署名を、くっきりしたベクターの .ttf フォントに変換します。フォントはアカウントに保存され、どの本でも使えます。`
+- **zh-Hans** 简体中文: `将照片、扫描件或手写签名转换为清晰的矢量 .ttf 字体，保存在你的账户中，供每本书使用。`
+
+### `sig.sectionSubLocal`
+
+- **en** (source, unapproved): Turn a photo, scan, or hand-drawn signature into a crisp vector .ttf font. Sign in to reuse your signatures across devices.
+- **es** Español: `Convierte una foto, un escaneo o una firma hecha a mano en una fuente vectorial .ttf nítida. Inicia sesión para reutilizar tus firmas en todos tus dispositivos.`
+- **fr** Français: `Transformez une photo, un scan ou une signature manuscrite en une police vectorielle .ttf nette. Connectez-vous pour réutiliser vos signatures sur tous vos appareils.`
+- **de** Deutsch: `Machen Sie aus einem Foto, einem Scan oder einer handgezeichneten Unterschrift eine gestochen scharfe Vektorschrift (.ttf). Melden Sie sich an, um Ihre Unterschriften auf allen Geräten zu verwenden.`
+- **it** Italiano: `Trasforma una foto, una scansione o una firma fatta a mano in un nitido font vettoriale .ttf. Accedi per riutilizzare le tue firme su tutti i dispositivi.`
+- **pt** Português: `Transforme uma fotografia, uma digitalização ou uma assinatura feita à mão numa fonte vetorial .ttf nítida. Inicie sessão para reutilizar as suas assinaturas em vários dispositivos.`
+- **nl** Nederlands: `Maak van een foto, scan of handgetekende handtekening een scherp vectorlettertype (.ttf). Log in om uw handtekeningen op al uw apparaten te gebruiken.`
+- **pl** Polski: `Zamień zdjęcie, skan lub odręczny podpis w wyraźną wektorową czcionkę .ttf. Zaloguj się, aby używać swoich podpisów na wszystkich urządzeniach.`
+- **ru** Русский: `Превратите фото, скан или нарисованную от руки подпись в чёткий векторный шрифт .ttf. Войдите, чтобы использовать свои подписи на всех устройствах.`
+- **tr** Türkçe: `Bir fotoğrafı, taramayı veya elle çizilmiş bir imzayı net bir vektör .ttf yazı tipine dönüştürün. İmzalarınızı tüm cihazlarda kullanmak için oturum açın.`
+- **ar** العربية: `حوّل صورة أو مسحًا ضوئيًا أو توقيعًا مرسومًا باليد إلى خط متجهي واضح بصيغة .ttf. سجّل الدخول لتستخدم توقيعاتك على أجهزتك كلها.`
+- **hi** हिन्दी: `किसी फ़ोटो, स्कैन या हाथ से बने हस्ताक्षर को एक साफ़ वेक्टर .ttf फ़ॉन्ट में बदलें। अपने हस्ताक्षर दूसरे डिवाइस पर भी इस्तेमाल करने के लिए साइन इन करें।`
+- **mr** मराठी: `फोटो, स्कॅन किंवा हाताने काढलेली स्वाक्षरी एका स्पष्ट वेक्टर .ttf फॉन्टमध्ये बदला. तुमच्या स्वाक्षऱ्या इतर डिव्हाइसवरही वापरण्यासाठी साइन इन करा.`
+- **ja** 日本語: `写真、スキャン、手書きの署名を、くっきりしたベクターの .ttf フォントに変換します。サインインすると、署名をほかの端末でも使えます。`
+- **zh-Hans** 简体中文: `将照片、扫描件或手写签名转换为清晰的矢量 .ttf 字体。登录后即可在多台设备上重复使用你的签名。`
+
+### `sig.createBtn`
+
+- **en** (source, unapproved): Create signature font
+- **es** Español: `Crear fuente de firma`
+- **fr** Français: `Créer une police de signature`
+- **de** Deutsch: `Unterschrift-Schrift erstellen`
+- **it** Italiano: `Crea font firma`
+- **pt** Português: `Criar fonte de assinatura`
+- **nl** Nederlands: `Handtekeninglettertype maken`
+- **pl** Polski: `Utwórz czcionkę podpisu`
+- **ru** Русский: `Создать шрифт-подпись`
+- **tr** Türkçe: `İmza yazı tipi oluştur`
+- **ar** العربية: `إنشاء خط توقيع`
+- **hi** हिन्दी: `हस्ताक्षर फ़ॉन्ट बनाएँ`
+- **mr** मराठी: `स्वाक्षरी फॉन्ट तयार करा`
+- **ja** 日本語: `署名フォントを作成`
+- **zh-Hans** 简体中文: `创建签名字体`
+
+### `sig.inThisBook`
+
+- **en** (source, unapproved): Installed in this book
+- **es** Español: `Instalada en este libro`
+- **fr** Français: `Installée dans ce livre`
+- **de** Deutsch: `In diesem Buch installiert`
+- **it** Italiano: `Installato in questo libro`
+- **pt** Português: `Instalada neste livro`
+- **nl** Nederlands: `Geïnstalleerd in dit boek`
+- **pl** Polski: `Zainstalowana w tej książce`
+- **ru** Русский: `Установлен в этой книге`
+- **tr** Türkçe: `Bu kitapta yüklü`
+- **ar** العربية: `مثبّت في هذا الكتاب`
+- **hi** हिन्दी: `इस किताब में इंस्टॉल है`
+- **mr** मराठी: `या पुस्तकात इन्स्टॉल केलेला`
+- **ja** 日本語: `この本にインストール済み`
+- **zh-Hans** 简体中文: `已安装到本书`
+
+### `sig.accountSaved`
+
+- **en** (source, unapproved): In your account library
+- **es** Español: `En la biblioteca de tu cuenta`
+- **fr** Français: `Dans la bibliothèque de votre compte`
+- **de** Deutsch: `In der Bibliothek Ihres Kontos`
+- **it** Italiano: `Nella libreria del tuo account`
+- **pt** Português: `Na biblioteca da sua conta`
+- **nl** Nederlands: `In de bibliotheek van uw account`
+- **pl** Polski: `W bibliotece Twojego konta`
+- **ru** Русский: `В библиотеке вашего аккаунта`
+- **tr** Türkçe: `Hesap kitaplığınızda`
+- **ar** العربية: `في مكتبة حسابك`
+- **hi** हिन्दी: `आपके खाते की लाइब्रेरी में`
+- **mr** मराठी: `तुमच्या खात्याच्या संग्रहात`
+- **ja** 日本語: `アカウントのライブラリに保存済み`
+- **zh-Hans** 简体中文: `在你的账户库中`
+
+### `sig.onTitlePage`
+
+- **en** (source, unapproved): On Title Page
+- **es** Español: `En la página de título`
+- **fr** Français: `Sur la page de titre`
+- **de** Deutsch: `Auf dem Titelblatt`
+- **it** Italiano: `Sul frontespizio`
+- **pt** Português: `Na página de título`
+- **nl** Nederlands: `Op de titelpagina`
+- **pl** Polski: `Na stronie tytułowej`
+- **ru** Русский: `На титульном листе`
+- **tr** Türkçe: `Başlık sayfasında`
+- **ar** العربية: `في صفحة العنوان`
+- **hi** हिन्दी: `शीर्षक पेज पर`
+- **mr** मराठी: `शीर्षक पानावर`
+- **ja** 日本語: `扉に配置中`
+- **zh-Hans** 简体中文: `在标题页上`
+
+### `sig.addToBook`
+
+- **en** (source, unapproved): Add to this book
+- **es** Español: `Añadir a este libro`
+- **fr** Français: `Ajouter à ce livre`
+- **de** Deutsch: `Zu diesem Buch hinzufügen`
+- **it** Italiano: `Aggiungi a questo libro`
+- **pt** Português: `Adicionar a este livro`
+- **nl** Nederlands: `Aan dit boek toevoegen`
+- **pl** Polski: `Dodaj do tej książki`
+- **ru** Русский: `Добавить в эту книгу`
+- **tr** Türkçe: `Bu kitaba ekle`
+- **ar** العربية: `إضافة إلى هذا الكتاب`
+- **hi** हिन्दी: `इस किताब में जोड़ें`
+- **mr** मराठी: `या पुस्तकात जोडा`
+- **ja** 日本語: `この本に追加`
+- **zh-Hans** 简体中文: `添加到本书`
+
+### `sig.useTitlePage`
+
+- **en** (source, unapproved): Use on Title Page
+- **es** Español: `Usar en la página de título`
+- **fr** Français: `Utiliser sur la page de titre`
+- **de** Deutsch: `Auf dem Titelblatt verwenden`
+- **it** Italiano: `Usa sul frontespizio`
+- **pt** Português: `Usar na página de título`
+- **nl** Nederlands: `Op de titelpagina gebruiken`
+- **pl** Polski: `Użyj na stronie tytułowej`
+- **ru** Русский: `Использовать на титульном листе`
+- **tr** Türkçe: `Başlık sayfasında kullan`
+- **ar** العربية: `استخدامه في صفحة العنوان`
+- **hi** हिन्दी: `शीर्षक पेज पर इस्तेमाल करें`
+- **mr** मराठी: `शीर्षक पानावर वापरा`
+- **ja** 日本語: `扉で使う`
+- **zh-Hans** 简体中文: `用于标题页`
+
+### `sig.tpActive`
+
+- **en** (source, unapproved): On Title Page
+- **es** Español: `En la página de título`
+- **fr** Français: `Sur la page de titre`
+- **de** Deutsch: `Auf dem Titelblatt`
+- **it** Italiano: `Sul frontespizio`
+- **pt** Português: `Na página de título`
+- **nl** Nederlands: `Op de titelpagina`
+- **pl** Polski: `Na stronie tytułowej`
+- **ru** Русский: `На титульном листе`
+- **tr** Türkçe: `Başlık sayfasında`
+- **ar** العربية: `في صفحة العنوان`
+- **hi** हिन्दी: `शीर्षक पेज पर`
+- **mr** मराठी: `शीर्षक पानावर`
+- **ja** 日本語: `扉に配置中`
+- **zh-Hans** 简体中文: `在标题页上`
+
+### `sig.downloadTtf`
+
+- **en** (source, unapproved): Download .ttf
+- **es** Español: `Descargar .ttf`
+- **fr** Français: `Télécharger le .ttf`
+- **de** Deutsch: `.ttf herunterladen`
+- **it** Italiano: `Scarica .ttf`
+- **pt** Português: `Descarregar .ttf`
+- **nl** Nederlands: `.ttf downloaden`
+- **pl** Polski: `Pobierz .ttf`
+- **ru** Русский: `Скачать .ttf`
+- **tr** Türkçe: `.ttf indir`
+- **ar** العربية: `تنزيل .ttf`
+- **hi** हिन्दी: `.ttf डाउनलोड करें`
+- **mr** मराठी: `.ttf डाउनलोड करा`
+- **ja** 日本語: `.ttf をダウンロード`
+- **zh-Hans** 简体中文: `下载 .ttf`
+
+### `sig.downloadShort`
+
+- **en** (source, unapproved): Download .{ext}
+- **es** Español: `Descargar .{ext}`
+- **fr** Français: `Télécharger le .{ext}`
+- **de** Deutsch: `.{ext} herunterladen`
+- **it** Italiano: `Scarica .{ext}`
+- **pt** Português: `Descarregar .{ext}`
+- **nl** Nederlands: `.{ext} downloaden`
+- **pl** Polski: `Pobierz .{ext}`
+- **ru** Русский: `Скачать .{ext}`
+- **tr** Türkçe: `.{ext} indir`
+- **ar** العربية: `تنزيل .{ext}`
+- **hi** हिन्दी: `.{ext} डाउनलोड करें`
+- **mr** मराठी: `.{ext} डाउनलोड करा`
+- **ja** 日本語: `.{ext} をダウンロード`
+- **zh-Hans** 简体中文: `下载 .{ext}`
+
+### `sig.retrace`
+
+- **en** (source, unapproved): Edit / retrace signature
+- **es** Español: `Editar / volver a trazar la firma`
+- **fr** Français: `Modifier / retracer la signature`
+- **de** Deutsch: `Unterschrift bearbeiten / neu nachzeichnen`
+- **it** Italiano: `Modifica / ricalca la firma`
+- **pt** Português: `Editar / voltar a traçar a assinatura`
+- **nl** Nederlands: `Handtekening bewerken / opnieuw overtrekken`
+- **pl** Polski: `Edytuj / obrysuj podpis ponownie`
+- **ru** Русский: `Изменить / обвести подпись заново`
+- **tr** Türkçe: `İmzayı düzenle / yeniden çiz`
+- **ar** العربية: `تعديل التوقيع / إعادة تتبّعه`
+- **hi** हिन्दी: `हस्ताक्षर बदलें / फिर से बनाएँ`
+- **mr** मराठी: `स्वाक्षरी संपादित करा / पुन्हा गिरवा`
+- **ja** 日本語: `署名を編集/なぞり直す`
+- **zh-Hans** 简体中文: `编辑/重新描摹签名`
+
+### `sig.installed`
+
+- **en** (source, unapproved): “{name}” added to this book’s fonts
+- **es** Español: `«{name}» añadida a las fuentes de este libro`
+- **fr** Français: `« {name} » ajoutée aux polices de ce livre`
+- **de** Deutsch: `„{name}“ zu den Schriften dieses Buchs hinzugefügt`
+- **it** Italiano: `«{name}» aggiunto ai font di questo libro`
+- **pt** Português: `«{name}» adicionada às fontes deste livro`
+- **nl** Nederlands: `‘{name}’ toegevoegd aan de lettertypen van dit boek`
+- **pl** Polski: `„{name}” dodano do czcionek tej książki`
+- **ru** Русский: `«{name}» добавлен в шрифты этой книги`
+- **tr** Türkçe: `“{name}” bu kitabın yazı tiplerine eklendi`
+- **ar** العربية: `أُضيف «{name}» إلى خطوط هذا الكتاب`
+- **hi** हिन्दी: `“{name}” इस किताब के फ़ॉन्ट में जोड़ा गया`
+- **mr** मराठी: `“{name}” या पुस्तकाच्या फॉन्टमध्ये जोडला`
+- **ja** 日本語: `「{name}」をこの本のフォントに追加しました`
+- **zh-Hans** 简体中文: `“{name}”已添加到本书的字体`
+
+### `sig.tpApplied`
+
+- **en** (source, unapproved): “{name}” placed on the Title Page
+- **es** Español: `«{name}» colocada en la página de título`
+- **fr** Français: `« {name} » placée sur la page de titre`
+- **de** Deutsch: `„{name}“ auf dem Titelblatt platziert`
+- **it** Italiano: `«{name}» inserito sul frontespizio`
+- **pt** Português: `«{name}» colocada na página de título`
+- **nl** Nederlands: `‘{name}’ op de titelpagina geplaatst`
+- **pl** Polski: `„{name}” umieszczono na stronie tytułowej`
+- **ru** Русский: `«{name}» размещён на титульном листе`
+- **tr** Türkçe: `“{name}” başlık sayfasına yerleştirildi`
+- **ar** العربية: `وُضع «{name}» في صفحة العنوان`
+- **hi** हिन्दी: `“{name}” शीर्षक पेज पर लगाया गया`
+- **mr** मराठी: `“{name}” शीर्षक पानावर ठेवला`
+- **ja** 日本語: `「{name}」を扉に配置しました`
+- **zh-Hans** 简体中文: `“{name}”已放在标题页上`
+
+### `sig.deleteTitle`
+
+- **en** (source, unapproved): Remove signature font?
+- **es** Español: `¿Quitar la fuente de firma?`
+- **fr** Français: `Retirer la police de signature ?`
+- **de** Deutsch: `Unterschrift-Schrift entfernen?`
+- **it** Italiano: `Rimuovere il font firma?`
+- **pt** Português: `Remover a fonte de assinatura?`
+- **nl** Nederlands: `Handtekeninglettertype verwijderen?`
+- **pl** Polski: `Usunąć czcionkę podpisu?`
+- **ru** Русский: `Удалить шрифт-подпись?`
+- **tr** Türkçe: `İmza yazı tipi kaldırılsın mı?`
+- **ar** العربية: `إزالة خط التوقيع؟`
+- **hi** हिन्दी: `हस्ताक्षर फ़ॉन्ट हटाएँ?`
+- **mr** मराठी: `स्वाक्षरी फॉन्ट काढायचा?`
+- **ja** 日本語: `署名フォントを削除しますか？`
+- **zh-Hans** 简体中文: `移除签名字体？`
+
+### `sig.deleteBody`
+
+- **en** (source, unapproved): Remove “{name}” from your signature library? Books that already use it keep their embedded font.
+- **es** Español: `¿Quitar «{name}» de tu biblioteca de firmas? Los libros que ya la usan conservan su fuente incrustada.`
+- **fr** Français: `Retirer « {name} » de votre bibliothèque de signatures ? Les livres qui l'utilisent déjà conservent leur police incorporée.`
+- **de** Deutsch: `„{name}“ aus Ihrer Unterschriften-Bibliothek entfernen? Bücher, die sie bereits verwenden, behalten ihre eingebettete Schrift.`
+- **it** Italiano: `Rimuovere «{name}» dalla tua libreria di firme? I libri che lo usano già mantengono il font incorporato.`
+- **pt** Português: `Remover «{name}» da sua biblioteca de assinaturas? Os livros que já a utilizam mantêm a fonte incorporada.`
+- **nl** Nederlands: `‘{name}’ uit uw handtekeningbibliotheek verwijderen? Boeken die het al gebruiken, houden hun ingesloten lettertype.`
+- **pl** Polski: `Usunąć „{name}” z biblioteki podpisów? Książki, które już jej używają, zachowają osadzoną czcionkę.`
+- **ru** Русский: `Удалить «{name}» из библиотеки подписей? Книги, которые уже его используют, сохранят встроенный шрифт.`
+- **tr** Türkçe: `“{name}” imza kitaplığınızdan kaldırılsın mı? Onu zaten kullanan kitaplar gömülü yazı tiplerini korur.`
+- **ar** العربية: `هل تريد إزالة «{name}» من مكتبة توقيعاتك؟ الكتب التي تستخدمه بالفعل تحتفظ بخطها المضمّن.`
+- **hi** हिन्दी: `“{name}” को अपनी हस्ताक्षर लाइब्रेरी से हटाएँ? जो किताबें इसे पहले से इस्तेमाल कर रही हैं, उनमें एम्बेड किया फ़ॉन्ट बना रहेगा।`
+- **mr** मराठी: `“{name}” तुमच्या स्वाक्षरी संग्रहातून काढायचा? जी पुस्तके तो आधीच वापरतात, त्यांच्यातील एम्बेड केलेला फॉन्ट तसाच राहील.`
+- **ja** 日本語: `「{name}」を署名ライブラリから削除しますか？すでに使っている本では、埋め込まれたフォントがそのまま残ります。`
+- **zh-Hans** 简体中文: `要从签名库中移除“{name}”吗？已使用它的书会保留其嵌入的字体。`
+
+### `sig.deleteYes`
+
+- **en** (source, unapproved): Remove signature
+- **es** Español: `Quitar firma`
+- **fr** Français: `Retirer la signature`
+- **de** Deutsch: `Unterschrift entfernen`
+- **it** Italiano: `Rimuovi firma`
+- **pt** Português: `Remover assinatura`
+- **nl** Nederlands: `Handtekening verwijderen`
+- **pl** Polski: `Usuń podpis`
+- **ru** Русский: `Удалить подпись`
+- **tr** Türkçe: `İmzayı kaldır`
+- **ar** العربية: `إزالة التوقيع`
+- **hi** हिन्दी: `हस्ताक्षर हटाएँ`
+- **mr** मराठी: `स्वाक्षरी काढा`
+- **ja** 日本語: `署名を削除`
+- **zh-Hans** 简体中文: `移除签名`
+
+### `sig.deleted`
+
+- **en** (source, unapproved): “{name}” removed from your signature library
+- **es** Español: `«{name}» se quitó de tu biblioteca de firmas`
+- **fr** Français: `« {name} » retirée de votre bibliothèque de signatures`
+- **de** Deutsch: `„{name}“ aus Ihrer Unterschriften-Bibliothek entfernt`
+- **it** Italiano: `«{name}» rimosso dalla tua libreria di firme`
+- **pt** Português: `«{name}» removida da sua biblioteca de assinaturas`
+- **nl** Nederlands: `‘{name}’ verwijderd uit uw handtekeningbibliotheek`
+- **pl** Polski: `„{name}” usunięto z biblioteki podpisów`
+- **ru** Русский: `«{name}» удалён из библиотеки подписей`
+- **tr** Türkçe: `“{name}” imza kitaplığınızdan kaldırıldı`
+- **ar** العربية: `أُزيل «{name}» من مكتبة توقيعاتك`
+- **hi** हिन्दी: `“{name}” आपकी हस्ताक्षर लाइब्रेरी से हटाया गया`
+- **mr** मराठी: `“{name}” तुमच्या स्वाक्षरी संग्रहातून काढला`
+- **ja** 日本語: `「{name}」を署名ライブラリから削除しました`
+- **zh-Hans** 简体中文: `已从签名库中移除“{name}”`
+
+### `sig.tpLabel`
+
+- **en** (source, unapproved): Title Page author signature
+- **es** Español: `Firma del autor en la página de título`
+- **fr** Français: `Signature de l'auteur sur la page de titre`
+- **de** Deutsch: `Unterschrift des Autors auf dem Titelblatt`
+- **it** Italiano: `Firma dell'autore sul frontespizio`
+- **pt** Português: `Assinatura do autor na página de título`
+- **nl** Nederlands: `Handtekening van de auteur op de titelpagina`
+- **pl** Polski: `Podpis autora na stronie tytułowej`
+- **ru** Русский: `Подпись автора на титульном листе`
+- **tr** Türkçe: `Başlık sayfasında yazar imzası`
+- **ar** العربية: `توقيع المؤلف في صفحة العنوان`
+- **hi** हिन्दी: `शीर्षक पेज पर लेखक के हस्ताक्षर`
+- **mr** मराठी: `शीर्षक पानावरील लेखकाची स्वाक्षरी`
+- **ja** 日本語: `扉の著者署名`
+- **zh-Hans** 简体中文: `标题页作者签名`
+
+### `sig.tpNone`
+
+- **en** (source, unapproved): None — plain author name
+- **es** Español: `Ninguna — solo el nombre del autor`
+- **fr** Français: `Aucune — nom de l'auteur seul`
+- **de** Deutsch: `Keine — nur der Autorenname`
+- **it** Italiano: `Nessuna — solo il nome dell'autore`
+- **pt** Português: `Nenhuma — apenas o nome do autor`
+- **nl** Nederlands: `Geen — alleen de auteursnaam`
+- **pl** Polski: `Brak — samo nazwisko autora`
+- **ru** Русский: `Нет — только имя автора`
+- **tr** Türkçe: `Yok — yalnızca yazar adı`
+- **ar** العربية: `بلا توقيع — اسم المؤلف فقط`
+- **hi** हिन्दी: `कोई नहीं — सिर्फ़ लेखक का नाम`
+- **mr** मराठी: `काहीही नाही — फक्त लेखकाचे नाव`
+- **ja** 日本語: `なし — 著者名のみ`
+- **zh-Hans** 简体中文: `无——仅显示作者姓名`
+
+### `sig.tpPlacement`
+
+- **en** (source, unapproved): Placement
+- **es** Español: `Ubicación`
+- **fr** Français: `Emplacement`
+- **de** Deutsch: `Platzierung`
+- **it** Italiano: `Posizione`
+- **pt** Português: `Posição`
+- **nl** Nederlands: `Plaatsing`
+- **pl** Polski: `Położenie`
+- **ru** Русский: `Размещение`
+- **tr** Türkçe: `Konum`
+- **ar** العربية: `الموضع`
+- **hi** हिन्दी: `जगह`
+- **mr** मराठी: `जागा`
+- **ja** 日本語: `配置`
+- **zh-Hans** 简体中文: `位置`
+
+### `sig.tpBelow`
+
+- **en** (source, unapproved): Below author name
+- **es** Español: `Debajo del nombre del autor`
+- **fr** Français: `Sous le nom de l'auteur`
+- **de** Deutsch: `Unter dem Autorennamen`
+- **it** Italiano: `Sotto il nome dell'autore`
+- **pt** Português: `Abaixo do nome do autor`
+- **nl** Nederlands: `Onder de auteursnaam`
+- **pl** Polski: `Pod nazwiskiem autora`
+- **ru** Русский: `Под именем автора`
+- **tr** Türkçe: `Yazar adının altında`
+- **ar** العربية: `أسفل اسم المؤلف`
+- **hi** हिन्दी: `लेखक के नाम के नीचे`
+- **mr** मराठी: `लेखकाच्या नावाच्या खाली`
+- **ja** 日本語: `著者名の下`
+- **zh-Hans** 简体中文: `作者姓名下方`
+
+### `sig.tpAbove`
+
+- **en** (source, unapproved): Above author name
+- **es** Español: `Encima del nombre del autor`
+- **fr** Français: `Au-dessus du nom de l'auteur`
+- **de** Deutsch: `Über dem Autorennamen`
+- **it** Italiano: `Sopra il nome dell'autore`
+- **pt** Português: `Acima do nome do autor`
+- **nl** Nederlands: `Boven de auteursnaam`
+- **pl** Polski: `Nad nazwiskiem autora`
+- **ru** Русский: `Над именем автора`
+- **tr** Türkçe: `Yazar adının üstünde`
+- **ar** العربية: `أعلى اسم المؤلف`
+- **hi** हिन्दी: `लेखक के नाम के ऊपर`
+- **mr** मराठी: `लेखकाच्या नावाच्या वर`
+- **ja** 日本語: `著者名の上`
+- **zh-Hans** 简体中文: `作者姓名上方`
+
+### `sig.tpReplace`
+
+Changed from the drop's English (“Replace author line (keeps accessible text)”): it says where the name stays.
+
+- **en** (source, unapproved): In place of the author’s name (the name stays in the book’s details)
+- **es** Español: `En lugar del nombre del autor (el nombre se conserva en los datos del libro)`
+- **fr** Français: `À la place du nom de l'auteur (le nom reste dans les informations du livre)`
+- **de** Deutsch: `Anstelle des Autorennamens (der Name bleibt in den Buchangaben erhalten)`
+- **it** Italiano: `Al posto del nome dell'autore (il nome resta nei dati del libro)`
+- **pt** Português: `Em vez do nome do autor (o nome mantém-se nos dados do livro)`
+- **nl** Nederlands: `In plaats van de auteursnaam (de naam blijft in de boekgegevens staan)`
+- **pl** Polski: `Zamiast nazwiska autora (nazwisko pozostaje w danych książki)`
+- **ru** Русский: `Вместо имени автора (имя остаётся в данных книги)`
+- **tr** Türkçe: `Yazar adının yerine (ad, kitabın bilgilerinde kalır)`
+- **ar** العربية: `بدلًا من اسم المؤلف (يبقى الاسم في بيانات الكتاب)`
+- **hi** हिन्दी: `लेखक के नाम की जगह (नाम किताब के ब्योरे में बना रहता है)`
+- **mr** मराठी: `लेखकाच्या नावाऐवजी (नाव पुस्तकाच्या तपशिलात राहते)`
+- **ja** 日本語: `著者名の代わりに（名前は本の詳細情報に残ります）`
+- **zh-Hans** 简体中文: `替代作者姓名（姓名仍保留在本书信息中）`
+
+### `sig.sizeLabel`
+
+- **en** (source, unapproved): Size
+- **es** Español: `Tamaño`
+- **fr** Français: `Taille`
+- **de** Deutsch: `Größe`
+- **it** Italiano: `Dimensione`
+- **pt** Português: `Tamanho`
+- **nl** Nederlands: `Grootte`
+- **pl** Polski: `Rozmiar`
+- **ru** Русский: `Размер`
+- **tr** Türkçe: `Boyut`
+- **ar** العربية: `الحجم`
+- **hi** हिन्दी: `साइज़`
+- **mr** मराठी: `आकार`
+- **ja** 日本語: `サイズ`
+- **zh-Hans** 简体中文: `大小`
+
+### `sig.sizeSm`
+
+- **en** (source, unapproved): Small
+- **es** Español: `Pequeño`
+- **fr** Français: `Petite`
+- **de** Deutsch: `Klein`
+- **it** Italiano: `Piccola`
+- **pt** Português: `Pequeno`
+- **nl** Nederlands: `Klein`
+- **pl** Polski: `Mały`
+- **ru** Русский: `Маленький`
+- **tr** Türkçe: `Küçük`
+- **ar** العربية: `صغير`
+- **hi** हिन्दी: `छोटा`
+- **mr** मराठी: `लहान`
+- **ja** 日本語: `小`
+- **zh-Hans** 简体中文: `小`
+
+### `sig.sizeMd`
+
+- **en** (source, unapproved): Medium
+- **es** Español: `Mediano`
+- **fr** Français: `Moyenne`
+- **de** Deutsch: `Mittel`
+- **it** Italiano: `Media`
+- **pt** Português: `Médio`
+- **nl** Nederlands: `Middel`
+- **pl** Polski: `Średni`
+- **ru** Русский: `Средний`
+- **tr** Türkçe: `Orta`
+- **ar** العربية: `متوسط`
+- **hi** हिन्दी: `मध्यम`
+- **mr** मराठी: `मध्यम`
+- **ja** 日本語: `中`
+- **zh-Hans** 简体中文: `中`
+
+### `sig.sizeLg`
+
+- **en** (source, unapproved): Large
+- **es** Español: `Grande`
+- **fr** Français: `Grande`
+- **de** Deutsch: `Groß`
+- **it** Italiano: `Grande`
+- **pt** Português: `Grande`
+- **nl** Nederlands: `Groot`
+- **pl** Polski: `Duży`
+- **ru** Русский: `Большой`
+- **tr** Türkçe: `Büyük`
+- **ar** العربية: `كبير`
+- **hi** हिन्दी: `बड़ा`
+- **mr** मराठी: `मोठा`
+- **ja** 日本語: `大`
+- **zh-Hans** 简体中文: `大`
+
+### `sig.studioTitle`
+
+- **en** (source, unapproved): Signature Font Studio
+- **es** Español: `Estudio de fuentes de firma`
+- **fr** Français: `Atelier de polices de signature`
+- **de** Deutsch: `Studio für Unterschrift-Schriften`
+- **it** Italiano: `Studio font firma`
+- **pt** Português: `Estúdio de fontes de assinatura`
+- **nl** Nederlands: `Studio voor handtekeninglettertypen`
+- **pl** Polski: `Studio czcionek podpisu`
+- **ru** Русский: `Студия шрифтов-подписей`
+- **tr** Türkçe: `İmza Yazı Tipi Stüdyosu`
+- **ar** العربية: `استوديو خطوط التوقيع`
+- **hi** हिन्दी: `हस्ताक्षर फ़ॉन्ट स्टूडियो`
+- **mr** मराठी: `स्वाक्षरी फॉन्ट स्टुडिओ`
+- **ja** 日本語: `署名フォントスタジオ`
+- **zh-Hans** 简体中文: `签名字体工作室`
+
+### `sig.close`
+
+- **en** (source, unapproved): Close
+- **es** Español: `Cerrar`
+- **fr** Français: `Fermer`
+- **de** Deutsch: `Schließen`
+- **it** Italiano: `Chiudi`
+- **pt** Português: `Fechar`
+- **nl** Nederlands: `Sluiten`
+- **pl** Polski: `Zamknij`
+- **ru** Русский: `Закрыть`
+- **tr** Türkçe: `Kapat`
+- **ar** العربية: `إغلاق`
+- **hi** हिन्दी: `बंद करें`
+- **mr** मराठी: `बंद करा`
+- **ja** 日本語: `閉じる`
+- **zh-Hans** 简体中文: `关闭`
+
+### `sig.cancel`
+
+- **en** (source, unapproved): Cancel
+- **es** Español: `Cancelar`
+- **fr** Français: `Annuler`
+- **de** Deutsch: `Abbrechen`
+- **it** Italiano: `Annulla`
+- **pt** Português: `Cancelar`
+- **nl** Nederlands: `Annuleren`
+- **pl** Polski: `Anuluj`
+- **ru** Русский: `Отмена`
+- **tr** Türkçe: `İptal`
+- **ar** العربية: `إلغاء`
+- **hi** हिन्दी: `रद्द करें`
+- **mr** मराठी: `रद्द करा`
+- **ja** 日本語: `キャンセル`
+- **zh-Hans** 简体中文: `取消`
+
+### `sig.nameLabel`
+
+- **en** (source, unapproved): Signature font name
+- **es** Español: `Nombre de la fuente de firma`
+- **fr** Français: `Nom de la police de signature`
+- **de** Deutsch: `Name der Unterschrift-Schrift`
+- **it** Italiano: `Nome del font firma`
+- **pt** Português: `Nome da fonte de assinatura`
+- **nl** Nederlands: `Naam van het handtekeninglettertype`
+- **pl** Polski: `Nazwa czcionki podpisu`
+- **ru** Русский: `Название шрифта-подписи`
+- **tr** Türkçe: `İmza yazı tipi adı`
+- **ar** العربية: `اسم خط التوقيع`
+- **hi** हिन्दी: `हस्ताक्षर फ़ॉन्ट का नाम`
+- **mr** मराठी: `स्वाक्षरी फॉन्टचे नाव`
+- **ja** 日本語: `署名フォント名`
+- **zh-Hans** 简体中文: `签名字体名称`
+
+### `sig.namePh`
+
+- **en** (source, unapproved): e.g. Jane Austen Signature
+- **es** Español: `p. ej., Firma de Jane Austen`
+- **fr** Français: `ex. : Signature Jane Austen`
+- **de** Deutsch: `z. B. Unterschrift Jane Austen`
+- **it** Italiano: `es. Firma Jane Austen`
+- **pt** Português: `p. ex. Assinatura de Jane Austen`
+- **nl** Nederlands: `bijv. Handtekening Jane Austen`
+- **pl** Polski: `np. Podpis Jane Austen`
+- **ru** Русский: `например, Подпись Jane Austen`
+- **tr** Türkçe: `ör. Jane Austen İmzası`
+- **ar** العربية: `مثال: توقيع Jane Austen`
+- **hi** हिन्दी: `जैसे Jane Austen हस्ताक्षर`
+- **mr** मराठी: `उदा. Jane Austen स्वाक्षरी`
+- **ja** 日本語: `例：Jane Austen の署名`
+- **zh-Hans** 简体中文: `例如：Jane Austen 签名`
+
+### `sig.inputMode`
+
+- **en** (source, unapproved): Signature input mode
+- **es** Español: `Modo de entrada de la firma`
+- **fr** Français: `Mode de saisie de la signature`
+- **de** Deutsch: `Eingabeart der Unterschrift`
+- **it** Italiano: `Modalità di inserimento della firma`
+- **pt** Português: `Modo de introdução da assinatura`
+- **nl** Nederlands: `Invoermodus voor de handtekening`
+- **pl** Polski: `Sposób wprowadzania podpisu`
+- **ru** Русский: `Способ ввода подписи`
+- **tr** Türkçe: `İmza giriş modu`
+- **ar** العربية: `طريقة إدخال التوقيع`
+- **hi** हिन्दी: `हस्ताक्षर देने का तरीका`
+- **mr** मराठी: `स्वाक्षरी देण्याची पद्धत`
+- **ja** 日本語: `署名の入力方法`
+- **zh-Hans** 简体中文: `签名输入方式`
+
+### `sig.modeDraw`
+
+- **en** (source, unapproved): Draw
+- **es** Español: `Dibujar`
+- **fr** Français: `Dessiner`
+- **de** Deutsch: `Zeichnen`
+- **it** Italiano: `Disegna`
+- **pt** Português: `Desenhar`
+- **nl** Nederlands: `Tekenen`
+- **pl** Polski: `Rysuj`
+- **ru** Русский: `Нарисовать`
+- **tr** Türkçe: `Çiz`
+- **ar** العربية: `رسم`
+- **hi** हिन्दी: `हाथ से बनाएँ`
+- **mr** मराठी: `रेखाटा`
+- **ja** 日本語: `手書き`
+- **zh-Hans** 简体中文: `手绘`
+
+### `sig.modeUpload`
+
+- **en** (source, unapproved): Upload photo / scan
+- **es** Español: `Subir foto / escaneo`
+- **fr** Français: `Importer une photo / un scan`
+- **de** Deutsch: `Foto / Scan hochladen`
+- **it** Italiano: `Carica foto / scansione`
+- **pt** Português: `Carregar fotografia / digitalização`
+- **nl** Nederlands: `Foto / scan uploaden`
+- **pl** Polski: `Prześlij zdjęcie / skan`
+- **ru** Русский: `Загрузить фото / скан`
+- **tr** Türkçe: `Fotoğraf / tarama yükle`
+- **ar** العربية: `رفع صورة / مسح ضوئي`
+- **hi** हिन्दी: `फ़ोटो / स्कैन अपलोड करें`
+- **mr** मराठी: `फोटो / स्कॅन अपलोड करा`
+- **ja** 日本語: `写真/スキャンをアップロード`
+- **zh-Hans** 简体中文: `上传照片/扫描件`
+
+### `sig.undo`
+
+- **en** (source, unapproved): Undo
+- **es** Español: `Deshacer`
+- **fr** Français: `Annuler`
+- **de** Deutsch: `Rückgängig`
+- **it** Italiano: `Annulla`
+- **pt** Português: `Desfazer`
+- **nl** Nederlands: `Ongedaan maken`
+- **pl** Polski: `Cofnij`
+- **ru** Русский: `Отменить`
+- **tr** Türkçe: `Geri al`
+- **ar** العربية: `تراجع`
+- **hi** हिन्दी: `पहले जैसा करें`
+- **mr** मराठी: `पूर्ववत करा`
+- **ja** 日本語: `元に戻す`
+- **zh-Hans** 简体中文: `撤销`
+
+### `sig.clear`
+
+- **en** (source, unapproved): Clear
+- **es** Español: `Borrar`
+- **fr** Français: `Effacer`
+- **de** Deutsch: `Leeren`
+- **it** Italiano: `Cancella`
+- **pt** Português: `Limpar`
+- **nl** Nederlands: `Wissen`
+- **pl** Polski: `Wyczyść`
+- **ru** Русский: `Очистить`
+- **tr** Türkçe: `Temizle`
+- **ar** العربية: `مسح`
+- **hi** हिन्दी: `खाली करें`
+- **mr** मराठी: `रिकामे करा`
+- **ja** 日本語: `クリア`
+- **zh-Hans** 简体中文: `清除`
+
+### `sig.drawHint`
+
+- **en** (source, unapproved): Sign smoothly on the baseline with mouse, trackpad, touch, or stylus
+- **es** Español: `Firma con trazo suave sobre la línea base con el ratón, el trackpad, el dedo o un lápiz óptico`
+- **fr** Français: `Signez d'un geste fluide sur la ligne de base, à la souris, au pavé tactile, au doigt ou au stylet`
+- **de** Deutsch: `Unterschreiben Sie flüssig auf der Grundlinie – mit Maus, Trackpad, Finger oder Stift`
+- **it** Italiano: `Firma con un tratto fluido sulla linea di base con mouse, trackpad, dito o pennino`
+- **pt** Português: `Assine com um traço suave sobre a linha de base com o rato, o trackpad, o dedo ou uma caneta digital`
+- **nl** Nederlands: `Onderteken vloeiend op de basislijn met muis, trackpad, vinger of stylus`
+- **pl** Polski: `Podpisz się płynnie na linii bazowej myszą, gładzikiem, palcem lub rysikiem`
+- **ru** Русский: `Распишитесь плавно по базовой линии мышью, тачпадом, пальцем или стилусом`
+- **tr** Türkçe: `Fare, dokunmatik yüzey, parmak veya kalemle taban çizgisi üzerinde akıcı biçimde imzalayın`
+- **ar** العربية: `وقّع بسلاسة على خط الأساس باستخدام الفأرة أو لوحة اللمس أو الإصبع أو القلم`
+- **hi** हिन्दी: `माउस, ट्रैकपैड, उँगली या स्टाइलस से बेसलाइन पर आराम से हस्ताक्षर करें`
+- **mr** मराठी: `माउस, ट्रॅकपॅड, बोट किंवा स्टायलसने बेसलाइनवर सहजपणे स्वाक्षरी करा`
+- **ja** 日本語: `マウス、トラックパッド、指、スタイラスで、ベースラインに沿ってなめらかに署名してください`
+- **zh-Hans** 简体中文: `使用鼠标、触控板、手指或触控笔沿基线流畅地签名`
+
+### `sig.penWeight`
+
+- **en** (source, unapproved): Pen weight
+- **es** Español: `Grosor del trazo`
+- **fr** Français: `Épaisseur du trait`
+- **de** Deutsch: `Strichstärke`
+- **it** Italiano: `Spessore del tratto`
+- **pt** Português: `Espessura do traço`
+- **nl** Nederlands: `Pendikte`
+- **pl** Polski: `Grubość pióra`
+- **ru** Русский: `Толщина пера`
+- **tr** Türkçe: `Kalem kalınlığı`
+- **ar** العربية: `سُمك القلم`
+- **hi** हिन्दी: `पेन की मोटाई`
+- **mr** मराठी: `पेनची जाडी`
+- **ja** 日本語: `ペンの太さ`
+- **zh-Hans** 简体中文: `笔画粗细`
+
+### `sig.smoothness`
+
+- **en** (source, unapproved): Curve smoothness
+- **es** Español: `Suavizado de curvas`
+- **fr** Français: `Lissage des courbes`
+- **de** Deutsch: `Kurvenglättung`
+- **it** Italiano: `Morbidezza delle curve`
+- **pt** Português: `Suavidade das curvas`
+- **nl** Nederlands: `Gladheid van de curven`
+- **pl** Polski: `Wygładzanie krzywych`
+- **ru** Русский: `Сглаживание кривых`
+- **tr** Türkçe: `Eğri yumuşaklığı`
+- **ar** العربية: `نعومة المنحنيات`
+- **hi** हिन्दी: `घुमाव की चिकनाई`
+- **mr** मराठी: `वक्रांचा गुळगुळीतपणा`
+- **ja** 日本語: `曲線のなめらかさ`
+- **zh-Hans** 简体中文: `曲线平滑度`
+
+### `sig.uploadedAlt`
+
+- **en** (source, unapproved): Uploaded signature source
+- **es** Español: `Imagen original de la firma subida`
+- **fr** Français: `Image source de la signature importée`
+- **de** Deutsch: `Hochgeladene Vorlage der Unterschrift`
+- **it** Italiano: `Immagine originale della firma caricata`
+- **pt** Português: `Imagem original da assinatura carregada`
+- **nl** Nederlands: `Geüploade bron van de handtekening`
+- **pl** Polski: `Przesłany obraz źródłowy podpisu`
+- **ru** Русский: `Загруженный исходник подписи`
+- **tr** Türkçe: `Yüklenen imza kaynağı`
+- **ar** العربية: `مصدر التوقيع المرفوع`
+- **hi** हिन्दी: `अपलोड किए गए हस्ताक्षर की मूल तस्वीर`
+- **mr** मराठी: `अपलोड केलेल्या स्वाक्षरीचे मूळ चित्र`
+- **ja** 日本語: `アップロードした署名の元画像`
+- **zh-Hans** 简体中文: `上传的签名原图`
+
+### `sig.replacePhoto`
+
+- **en** (source, unapproved): Click or drop another image to replace
+- **es** Español: `Haz clic o suelta otra imagen para reemplazarla`
+- **fr** Français: `Cliquez ou déposez une autre image pour la remplacer`
+- **de** Deutsch: `Klicken oder ein anderes Bild hier ablegen, um es zu ersetzen`
+- **it** Italiano: `Fai clic o trascina un'altra immagine per sostituirla`
+- **pt** Português: `Clique ou largue outra imagem para a substituir`
+- **nl** Nederlands: `Klik of sleep een andere afbeelding hierheen om te vervangen`
+- **pl** Polski: `Kliknij lub upuść inny obraz, aby go zastąpić`
+- **ru** Русский: `Нажмите или перетащите другое изображение, чтобы заменить`
+- **tr** Türkçe: `Değiştirmek için tıklayın veya başka bir görsel bırakın`
+- **ar** العربية: `انقر أو أفلت صورة أخرى لاستبدالها`
+- **hi** हिन्दी: `बदलने के लिए क्लिक करें या दूसरी तस्वीर यहाँ छोड़ें`
+- **mr** मराठी: `बदलण्यासाठी क्लिक करा किंवा दुसरे चित्र इथे सोडा`
+- **ja** 日本語: `クリックするか別の画像をドロップして置き換え`
+- **zh-Hans** 简体中文: `点击或拖入另一张图片以替换`
+
+### `sig.uploadPrompt`
+
+- **en** (source, unapproved): Drop a signature photo, scan, or SVG here
+- **es** Español: `Suelta aquí una foto, un escaneo o un SVG de la firma`
+- **fr** Français: `Déposez ici une photo, un scan ou un SVG de signature`
+- **de** Deutsch: `Foto, Scan oder SVG der Unterschrift hier ablegen`
+- **it** Italiano: `Trascina qui una foto, una scansione o un SVG della firma`
+- **pt** Português: `Largue aqui uma fotografia, uma digitalização ou um SVG da assinatura`
+- **nl** Nederlands: `Sleep hier een foto, scan of SVG van een handtekening naartoe`
+- **pl** Polski: `Upuść tutaj zdjęcie, skan lub plik SVG z podpisem`
+- **ru** Русский: `Перетащите сюда фото, скан или SVG подписи`
+- **tr** Türkçe: `İmza fotoğrafını, taramasını veya SVG dosyasını buraya bırakın`
+- **ar** العربية: `أفلت هنا صورة أو مسحًا ضوئيًا أو ملف SVG للتوقيع`
+- **hi** हिन्दी: `हस्ताक्षर की फ़ोटो, स्कैन या SVG यहाँ छोड़ें`
+- **mr** मराठी: `स्वाक्षरीचा फोटो, स्कॅन किंवा SVG इथे सोडा`
+- **ja** 日本語: `署名の写真、スキャン、SVG をここにドロップ`
+- **zh-Hans** 简体中文: `将签名照片、扫描件或 SVG 拖到此处`
+
+### `sig.uploadFormats`
+
+- **en** (source, unapproved): PNG, JPG, WebP, or SVG — traced locally on your device
+- **es** Español: `PNG, JPG, WebP o SVG — se traza localmente en tu dispositivo`
+- **fr** Français: `PNG, JPG, WebP ou SVG — vectorisé localement sur votre appareil`
+- **de** Deutsch: `PNG, JPG, WebP oder SVG — wird lokal auf Ihrem Gerät nachgezeichnet`
+- **it** Italiano: `PNG, JPG, WebP o SVG — vettorializzato localmente sul tuo dispositivo`
+- **pt** Português: `PNG, JPG, WebP ou SVG — vetorizado localmente no seu dispositivo`
+- **nl** Nederlands: `PNG, JPG, WebP of SVG — lokaal op uw apparaat overgetrokken`
+- **pl** Polski: `PNG, JPG, WebP lub SVG — obrysowywane lokalnie na Twoim urządzeniu`
+- **ru** Русский: `PNG, JPG, WebP или SVG — обводится локально на вашем устройстве`
+- **tr** Türkçe: `PNG, JPG, WebP veya SVG — cihazınızda yerel olarak izlenir`
+- **ar** العربية: `PNG أو JPG أو WebP أو SVG — يُتتبّع محليًا على جهازك`
+- **hi** हिन्दी: `PNG, JPG, WebP या SVG — आपके डिवाइस पर ही ट्रेस किया जाता है`
+- **mr** मराठी: `PNG, JPG, WebP किंवा SVG — तुमच्या डिव्हाइसवरच ट्रेस केले जाते`
+- **ja** 日本語: `PNG、JPG、WebP、SVG — お使いの端末上でトレースされます`
+- **zh-Hans** 简体中文: `PNG、JPG、WebP 或 SVG——在你的设备上本地描摹`
+
+### `sig.contrast`
+
+- **en** (source, unapproved): Ink contrast
+- **es** Español: `Contraste de la tinta`
+- **fr** Français: `Contraste de l'encre`
+- **de** Deutsch: `Tintenkontrast`
+- **it** Italiano: `Contrasto dell'inchiostro`
+- **pt** Português: `Contraste da tinta`
+- **nl** Nederlands: `Inktcontrast`
+- **pl** Polski: `Kontrast atramentu`
+- **ru** Русский: `Контраст чернил`
+- **tr** Türkçe: `Mürekkep kontrastı`
+- **ar** العربية: `تباين الحبر`
+- **hi** हिन्दी: `स्याही का कंट्रास्ट`
+- **mr** मराठी: `शाईचा कॉन्ट्रास्ट`
+- **ja** 日本語: `インクのコントラスト`
+- **zh-Hans** 简体中文: `墨迹对比度`
+
+### `sig.straighten`
+
+- **en** (source, unapproved): Straighten
+- **es** Español: `Enderezar`
+- **fr** Français: `Redresser`
+- **de** Deutsch: `Begradigen`
+- **it** Italiano: `Raddrizza`
+- **pt** Português: `Endireitar`
+- **nl** Nederlands: `Rechtzetten`
+- **pl** Polski: `Wyprostuj`
+- **ru** Русский: `Выровнять наклон`
+- **tr** Türkçe: `Düzleştir`
+- **ar** العربية: `تقويم الميل`
+- **hi** हिन्दी: `सीधा करें`
+- **mr** मराठी: `सरळ करा`
+- **ja** 日本語: `傾き補正`
+- **zh-Hans** 简体中文: `校正倾斜`
+
+### `sig.despeckle`
+
+- **en** (source, unapproved): Clean paper specks
+- **es** Español: `Limpiar manchas del papel`
+- **fr** Français: `Nettoyer les taches du papier`
+- **de** Deutsch: `Papierflecken entfernen`
+- **it** Italiano: `Pulisci le macchie della carta`
+- **pt** Português: `Limpar manchas do papel`
+- **nl** Nederlands: `Papiervlekjes verwijderen`
+- **pl** Polski: `Usuń plamki z papieru`
+- **ru** Русский: `Убрать пятнышки бумаги`
+- **tr** Türkçe: `Kâğıt lekelerini temizle`
+- **ar** العربية: `تنظيف بقع الورق`
+- **hi** हिन्दी: `कागज़ के धब्बे साफ़ करें`
+- **mr** मराठी: `कागदावरील ठिपके साफ करा`
+- **ja** 日本語: `紙のシミを除去`
+- **zh-Hans** 简体中文: `清除纸面斑点`
+
+### `sig.specimenContext`
+
+- **en** (source, unapproved): Preview context
+- **es** Español: `Contexto de la vista previa`
+- **fr** Français: `Contexte de l'aperçu`
+- **de** Deutsch: `Vorschau-Kontext`
+- **it** Italiano: `Contesto dell'anteprima`
+- **pt** Português: `Contexto da pré-visualização`
+- **nl** Nederlands: `Voorbeeldcontext`
+- **pl** Polski: `Kontekst podglądu`
+- **ru** Русский: `Контекст предпросмотра`
+- **tr** Türkçe: `Önizleme bağlamı`
+- **ar** العربية: `سياق المعاينة`
+- **hi** हिन्दी: `प्रीव्यू का संदर्भ`
+- **mr** मराठी: `प्रीव्ह्यूचा संदर्भ`
+- **ja** 日本語: `プレビューの場面`
+- **zh-Hans** 简体中文: `预览场景`
+
+### `sig.ctxLetter`
+
+- **en** (source, unapproved): Letter
+- **es** Español: `Carta`
+- **fr** Français: `Lettre`
+- **de** Deutsch: `Brief`
+- **it** Italiano: `Lettera`
+- **pt** Português: `Carta`
+- **nl** Nederlands: `Brief`
+- **pl** Polski: `List`
+- **ru** Русский: `Письмо`
+- **tr** Türkçe: `Mektup`
+- **ar** العربية: `خطاب`
+- **hi** हिन्दी: `चिट्ठी`
+- **mr** मराठी: `पत्र`
+- **ja** 日本語: `手紙`
+- **zh-Hans** 简体中文: `书信`
+
+### `sig.ctxTitlePage`
+
+- **en** (source, unapproved): Title Page
+- **es** Español: `Página de título`
+- **fr** Français: `Page de titre`
+- **de** Deutsch: `Titelblatt`
+- **it** Italiano: `Frontespizio`
+- **pt** Português: `Página de título`
+- **nl** Nederlands: `Titelpagina`
+- **pl** Polski: `Strona tytułowa`
+- **ru** Русский: `Титульный лист`
+- **tr** Türkçe: `Başlık sayfası`
+- **ar** العربية: `صفحة العنوان`
+- **hi** हिन्दी: `शीर्षक पेज`
+- **mr** मराठी: `शीर्षक पान`
+- **ja** 日本語: `扉`
+- **zh-Hans** 简体中文: `标题页`
+
+### `sig.ctxDedication`
+
+- **en** (source, unapproved): Dedication
+- **es** Español: `Dedicatoria`
+- **fr** Français: `Dédicace`
+- **de** Deutsch: `Widmung`
+- **it** Italiano: `Dedica`
+- **pt** Português: `Dedicatória`
+- **nl** Nederlands: `Opdracht`
+- **pl** Polski: `Dedykacja`
+- **ru** Русский: `Посвящение`
+- **tr** Türkçe: `İthaf`
+- **ar** العربية: `الإهداء`
+- **hi** हिन्दी: `समर्पण`
+- **mr** मराठी: `अर्पणपत्रिका`
+- **ja** 日本語: `献辞`
+- **zh-Hans** 简体中文: `献词`
+
+### `sig.surface`
+
+- **en** (source, unapproved): Preview surface
+- **es** Español: `Superficie de la vista previa`
+- **fr** Français: `Fond de l'aperçu`
+- **de** Deutsch: `Vorschau-Hintergrund`
+- **it** Italiano: `Superficie dell'anteprima`
+- **pt** Português: `Superfície da pré-visualização`
+- **nl** Nederlands: `Voorbeeldondergrond`
+- **pl** Polski: `Tło podglądu`
+- **ru** Русский: `Фон предпросмотра`
+- **tr** Türkçe: `Önizleme yüzeyi`
+- **ar** العربية: `سطح المعاينة`
+- **hi** हिन्दी: `प्रीव्यू की सतह`
+- **mr** मराठी: `प्रीव्ह्यूचा पृष्ठभाग`
+- **ja** 日本語: `プレビューの背景`
+- **zh-Hans** 简体中文: `预览底色`
+
+### `sig.surfacePaper`
+
+- **en** (source, unapproved): Paper
+- **es** Español: `Papel`
+- **fr** Français: `Papier`
+- **de** Deutsch: `Papier`
+- **it** Italiano: `Carta`
+- **pt** Português: `Papel`
+- **nl** Nederlands: `Papier`
+- **pl** Polski: `Papier`
+- **ru** Русский: `Бумага`
+- **tr** Türkçe: `Kâğıt`
+- **ar** العربية: `ورق`
+- **hi** हिन्दी: `कागज़`
+- **mr** मराठी: `कागद`
+- **ja** 日本語: `ペーパー`
+- **zh-Hans** 简体中文: `纸面`
+
+### `sig.surfaceDark`
+
+- **en** (source, unapproved): Dark
+- **es** Español: `Oscuro`
+- **fr** Français: `Sombre`
+- **de** Deutsch: `Dunkel`
+- **it** Italiano: `Scuro`
+- **pt** Português: `Escuro`
+- **nl** Nederlands: `Donker`
+- **pl** Polski: `Ciemne`
+- **ru** Русский: `Тёмный`
+- **tr** Türkçe: `Koyu`
+- **ar** العربية: `داكن`
+- **hi** हिन्दी: `गहरा`
+- **mr** मराठी: `गडद`
+- **ja** 日本語: `ダーク`
+- **zh-Hans** 简体中文: `深色`
+
+### `sig.specimenEmpty`
+
+- **en** (source, unapproved): Draw your signature or upload a photo to preview the live compiled .ttf font.
+- **es** Español: `Dibuja tu firma o sube una foto para ver en directo la fuente .ttf compilada.`
+- **fr** Français: `Dessinez votre signature ou importez une photo pour voir en direct la police .ttf compilée.`
+- **de** Deutsch: `Zeichnen Sie Ihre Unterschrift oder laden Sie ein Foto hoch, um die fertig kompilierte .ttf-Schrift live zu sehen.`
+- **it** Italiano: `Disegna la tua firma o carica una foto per vedere in tempo reale il font .ttf compilato.`
+- **pt** Português: `Desenhe a sua assinatura ou carregue uma fotografia para pré-visualizar em tempo real a fonte .ttf compilada.`
+- **nl** Nederlands: `Teken uw handtekening of upload een foto om het gecompileerde .ttf-lettertype live te bekijken.`
+- **pl** Polski: `Narysuj podpis lub prześlij zdjęcie, aby zobaczyć na żywo skompilowaną czcionkę .ttf.`
+- **ru** Русский: `Нарисуйте подпись или загрузите фото, чтобы увидеть готовый шрифт .ttf в реальном времени.`
+- **tr** Türkçe: `Derlenmiş .ttf yazı tipini canlı önizlemek için imzanızı çizin veya bir fotoğraf yükleyin.`
+- **ar** العربية: `ارسم توقيعك أو ارفع صورة لمعاينة خط .ttf المُجمَّع مباشرة.`
+- **hi** हिन्दी: `तैयार .ttf फ़ॉन्ट का लाइव प्रीव्यू देखने के लिए अपने हस्ताक्षर बनाएँ या फ़ोटो अपलोड करें।`
+- **mr** मराठी: `तयार झालेल्या .ttf फॉन्टचा थेट प्रीव्ह्यू पाहण्यासाठी तुमची स्वाक्षरी रेखाटा किंवा फोटो अपलोड करा.`
+- **ja** 日本語: `署名を手書きするか写真をアップロードすると、生成された .ttf フォントをリアルタイムでプレビューできます。`
+- **zh-Hans** 简体中文: `手绘签名或上传照片，即可实时预览编译好的 .ttf 字体。`
+
+### `sig.statsLine`
+
+- **en** (source, unapproved): {contours} contours · {kb} KB · {family}.ttf
+- **es** Español: `{contours} contornos · {kb} KB · {family}.ttf`
+- **fr** Français: `{contours} contours · {kb} Ko · {family}.ttf`
+- **de** Deutsch: `{contours} Konturen · {kb} KB · {family}.ttf`
+- **it** Italiano: `{contours} contorni · {kb} KB · {family}.ttf`
+- **pt** Português: `{contours} contornos · {kb} KB · {family}.ttf`
+- **nl** Nederlands: `{contours} contouren · {kb} KB · {family}.ttf`
+- **pl** Polski: `Kontury: {contours} · {kb} KB · {family}.ttf`
+- **ru** Русский: `Контуров: {contours} · {kb} КБ · {family}.ttf`
+- **tr** Türkçe: `{contours} kontur · {kb} KB · {family}.ttf`
+- **ar** العربية: `المحيطات: {contours} · {kb} كيلوبايت · {family}.ttf`
+- **hi** हिन्दी: `{contours} कंटूर · {kb} KB · {family}.ttf`
+- **mr** मराठी: `{contours} कंटूर · {kb} KB · {family}.ttf`
+- **ja** 日本語: `輪郭 {contours} 個 · {kb} KB · {family}.ttf`
+- **zh-Hans** 简体中文: `{contours} 个轮廓 · {kb} KB · {family}.ttf`
+
+### `sig.verified`
+
+- **en** (source, unapproved): TrueType verified
+- **es** Español: `TrueType verificado`
+- **fr** Français: `TrueType vérifié`
+- **de** Deutsch: `TrueType geprüft`
+- **it** Italiano: `TrueType verificato`
+- **pt** Português: `TrueType verificado`
+- **nl** Nederlands: `TrueType gecontroleerd`
+- **pl** Polski: `TrueType zweryfikowany`
+- **ru** Русский: `TrueType проверен`
+- **tr** Türkçe: `TrueType doğrulandı`
+- **ar** العربية: `تم التحقق من TrueType`
+- **hi** हिन्दी: `TrueType जाँचा गया`
+- **mr** मराठी: `TrueType तपासला`
+- **ja** 日本語: `TrueType 検証済み`
+- **zh-Hans** 简体中文: `TrueType 已验证`
+
+### `sig.glyphNote`
+
+- **en** (source, unapproved): TrueType (.ttf) vector outlines adapt automatically to ink colour, dark mode, and 300 dpi print.
+- **es** Español: `Los contornos vectoriales TrueType (.ttf) se adaptan automáticamente al color de la tinta, al modo oscuro y a la impresión a 300 ppp.`
+- **fr** Français: `Les contours vectoriels TrueType (.ttf) s'adaptent automatiquement à la couleur de l'encre, au mode sombre et à l'impression en 300 ppp.`
+- **de** Deutsch: `TrueType-Vektorkonturen (.ttf) passen sich automatisch an Tintenfarbe, Dunkelmodus und 300-dpi-Druck an.`
+- **it** Italiano: `I contorni vettoriali TrueType (.ttf) si adattano automaticamente al colore dell'inchiostro, alla modalità scura e alla stampa a 300 dpi.`
+- **pt** Português: `Os contornos vetoriais TrueType (.ttf) adaptam-se automaticamente à cor da tinta, ao modo escuro e à impressão a 300 ppp.`
+- **nl** Nederlands: `TrueType-vectorcontouren (.ttf) passen zich automatisch aan inktkleur, donkere modus en afdrukken op 300 dpi aan.`
+- **pl** Polski: `Wektorowe kontury TrueType (.ttf) automatycznie dopasowują się do koloru atramentu, trybu ciemnego i druku w 300 dpi.`
+- **ru** Русский: `Векторные контуры TrueType (.ttf) автоматически подстраиваются под цвет чернил, тёмную тему и печать с разрешением 300 dpi.`
+- **tr** Türkçe: `TrueType (.ttf) vektör hatları mürekkep rengine, koyu moda ve 300 dpi baskıya otomatik olarak uyum sağlar.`
+- **ar** العربية: `تتكيّف المحيطات المتجهية بصيغة TrueType (.ttf) تلقائيًا مع لون الحبر والوضع الداكن والطباعة بدقة 300 نقطة في البوصة.`
+- **hi** हिन्दी: `TrueType (.ttf) वेक्टर आउटलाइन स्याही के रंग, डार्क मोड और 300 dpi प्रिंट के हिसाब से अपने-आप ढल जाती हैं।`
+- **mr** मराठी: `TrueType (.ttf) वेक्टर बाह्यरेषा शाईचा रंग, डार्क मोड आणि 300 dpi छपाईनुसार आपोआप जुळवून घेतात.`
+- **ja** 日本語: `TrueType（.ttf）のベクターアウトラインは、インクの色、ダークモード、300 dpi の印刷に自動で対応します。`
+- **zh-Hans** 简体中文: `TrueType（.ttf）矢量轮廓会自动适应墨色、深色模式和 300 dpi 印刷。`
+
+### `sig.usageHint`
+
+Changed from the drop's English, which named the Cover Maker (not ported) and said nothing of Word.
+
+- **en** (source, unapproved): Available in this book’s fonts, in chapters and letters, on the title page, and as a .ttf download (mapped to the signature glyph and the letter S). Word and the submission manuscript set it as a picture.
+- **es** Español: `Disponible en las fuentes de este libro, en capítulos y cartas, en la página de título y como descarga .ttf (asignada al glifo de la firma y a la letra S). Word y el manuscrito para envío la colocan como imagen.`
+- **fr** Français: `Disponible dans les polices de ce livre, dans les chapitres et les lettres, sur la page de titre et en téléchargement .ttf (associée au glyphe de signature et à la lettre S). Word et le manuscrit de soumission l'insèrent comme image.`
+- **de** Deutsch: `Verfügbar in den Schriften dieses Buchs, in Kapiteln und Briefen, auf dem Titelblatt und als .ttf-Download (belegt auf der Unterschrift-Glyphe und dem Buchstaben S). Word und das Einsendungsmanuskript setzen sie als Bild.`
+- **it** Italiano: `Disponibile tra i font di questo libro, nei capitoli e nelle lettere, sul frontespizio e come download .ttf (associato al glifo della firma e alla lettera S). Word e il manoscritto per l'invio lo inseriscono come immagine.`
+- **pt** Português: `Disponível nas fontes deste livro, em capítulos e cartas, na página de título e como transferência .ttf (associada ao glifo da assinatura e à letra S). O Word e o manuscrito para submissão inserem-na como imagem.`
+- **nl** Nederlands: `Beschikbaar bij de lettertypen van dit boek, in hoofdstukken en brieven, op de titelpagina en als .ttf-download (gekoppeld aan de handtekeningglyph en de letter S). Word en het inzendmanuscript plaatsen het als afbeelding.`
+- **pl** Polski: `Dostępna wśród czcionek tej książki, w rozdziałach i listach, na stronie tytułowej oraz do pobrania jako .ttf (przypisana do glifu podpisu i litery S). Word i maszynopis do wysyłki wstawiają ją jako obraz.`
+- **ru** Русский: `Доступен в шрифтах этой книги, в главах и письмах, на титульном листе и для скачивания как .ttf (привязан к глифу подписи и букве S). Word и рукопись для подачи вставляют его как изображение.`
+- **tr** Türkçe: `Bu kitabın yazı tiplerinde, bölümlerde ve mektuplarda, başlık sayfasında ve .ttf indirmesi olarak kullanılabilir (imza glifine ve S harfine eşlenir). Word ve gönderim müsveddesi onu resim olarak yerleştirir.`
+- **ar** العربية: `متاح ضمن خطوط هذا الكتاب، وفي الفصول والخطابات، وفي صفحة العنوان، وللتنزيل بصيغة .ttf (مربوطًا بالحرف الرسومي للتوقيع وبالحرف S). يضعه Word ومخطوطة التقديم كصورة.`
+- **hi** हिन्दी: `इस किताब के फ़ॉन्ट में, अध्यायों और चिट्ठियों में, शीर्षक पेज पर, और .ttf डाउनलोड के रूप में उपलब्ध (हस्ताक्षर ग्लिफ़ और अक्षर S पर मैप किया गया)। Word और भेजने के लिए पांडुलिपि इसे तस्वीर के रूप में लगाते हैं।`
+- **mr** मराठी: `या पुस्तकाच्या फॉन्टमध्ये, प्रकरणांत आणि पत्रांत, शीर्षक पानावर आणि .ttf डाउनलोड म्हणून उपलब्ध (स्वाक्षरी ग्लिफ आणि S अक्षराशी जोडलेला). Word आणि पाठवण्यासाठीचे हस्तलिखित तो चित्र म्हणून ठेवतात.`
+- **ja** 日本語: `この本のフォントとして、章や手紙、扉で使え、.ttf としてダウンロードもできます（署名グリフと文字 S に割り当て）。Word と投稿用原稿では画像として配置されます。`
+- **zh-Hans** 简体中文: `可在本书的字体中、章节和书信里、标题页上使用，也可作为 .ttf 下载（映射到签名字形和字母 S）。Word 和投稿稿件会将其作为图片放置。`
+
+### `sig.saving`
+
+- **en** (source, unapproved): Saving…
+- **es** Español: `Guardando…`
+- **fr** Français: `Enregistrement…`
+- **de** Deutsch: `Wird gespeichert…`
+- **it** Italiano: `Salvataggio…`
+- **pt** Português: `A guardar…`
+- **nl** Nederlands: `Opslaan…`
+- **pl** Polski: `Zapisywanie…`
+- **ru** Русский: `Сохранение…`
+- **tr** Türkçe: `Kaydediliyor…`
+- **ar** العربية: `جارٍ الحفظ…`
+- **hi** हिन्दी: `सेव हो रहा है…`
+- **mr** मराठी: `सेव्ह होत आहे…`
+- **ja** 日本語: `保存中…`
+- **zh-Hans** 简体中文: `正在保存…`
+
+### `sig.saveAndAdd`
+
+- **en** (source, unapproved): Save & add to book
+- **es** Español: `Guardar y añadir al libro`
+- **fr** Français: `Enregistrer et ajouter au livre`
+- **de** Deutsch: `Speichern und zum Buch hinzufügen`
+- **it** Italiano: `Salva e aggiungi al libro`
+- **pt** Português: `Guardar e adicionar ao livro`
+- **nl** Nederlands: `Opslaan en aan boek toevoegen`
+- **pl** Polski: `Zapisz i dodaj do książki`
+- **ru** Русский: `Сохранить и добавить в книгу`
+- **tr** Türkçe: `Kaydet ve kitaba ekle`
+- **ar** العربية: `حفظ وإضافة إلى الكتاب`
+- **hi** हिन्दी: `सेव करें और किताब में जोड़ें`
+- **mr** मराठी: `सेव्ह करा आणि पुस्तकात जोडा`
+- **ja** 日本語: `保存して本に追加`
+- **zh-Hans** 简体中文: `保存并添加到本书`
+
+### `sig.saved`
+
+- **en** (source, unapproved): Signature font “{name}” created and added to this book
+- **es** Español: `Fuente de firma «{name}» creada y añadida a este libro`
+- **fr** Français: `Police de signature « {name} » créée et ajoutée à ce livre`
+- **de** Deutsch: `Unterschrift-Schrift „{name}“ erstellt und zu diesem Buch hinzugefügt`
+- **it** Italiano: `Font firma «{name}» creato e aggiunto a questo libro`
+- **pt** Português: `Fonte de assinatura «{name}» criada e adicionada a este livro`
+- **nl** Nederlands: `Handtekeninglettertype ‘{name}’ gemaakt en aan dit boek toegevoegd`
+- **pl** Polski: `Utworzono czcionkę podpisu „{name}” i dodano ją do tej książki`
+- **ru** Русский: `Шрифт-подпись «{name}» создан и добавлен в эту книгу`
+- **tr** Türkçe: `“{name}” imza yazı tipi oluşturuldu ve bu kitaba eklendi`
+- **ar** العربية: `أُنشئ خط التوقيع «{name}» وأُضيف إلى هذا الكتاب`
+- **hi** हिन्दी: `हस्ताक्षर फ़ॉन्ट “{name}” बनाया गया और इस किताब में जोड़ा गया`
+- **mr** मराठी: `स्वाक्षरी फॉन्ट “{name}” तयार झाला आणि या पुस्तकात जोडला`
+- **ja** 日本語: `署名フォント「{name}」を作成し、この本に追加しました`
+- **zh-Hans** 简体中文: `签名字体“{name}”已创建并添加到本书`
+
+### `sig.saveFail`
+
+- **en** (source, unapproved): Could not save signature font
+- **es** Español: `No se pudo guardar la fuente de firma`
+- **fr** Français: `Impossible d'enregistrer la police de signature`
+- **de** Deutsch: `Unterschrift-Schrift konnte nicht gespeichert werden`
+- **it** Italiano: `Impossibile salvare il font firma`
+- **pt** Português: `Não foi possível guardar a fonte de assinatura`
+- **nl** Nederlands: `Kan het handtekeninglettertype niet opslaan`
+- **pl** Polski: `Nie udało się zapisać czcionki podpisu`
+- **ru** Русский: `Не удалось сохранить шрифт-подпись`
+- **tr** Türkçe: `İmza yazı tipi kaydedilemedi`
+- **ar** العربية: `تعذّر حفظ خط التوقيع`
+- **hi** हिन्दी: `हस्ताक्षर फ़ॉन्ट सेव नहीं हो सका`
+- **mr** मराठी: `स्वाक्षरी फॉन्ट सेव्ह करता आला नाही`
+- **ja** 日本語: `署名フォントを保存できませんでした`
+- **zh-Hans** 简体中文: `无法保存签名字体`
+
+### `sig.toolbarLabel`
+
+- **en** (source, unapproved): Signature
+- **es** Español: `Firma`
+- **fr** Français: `Signature`
+- **de** Deutsch: `Unterschrift`
+- **it** Italiano: `Firma`
+- **pt** Português: `Assinatura`
+- **nl** Nederlands: `Handtekening`
+- **pl** Polski: `Podpis`
+- **ru** Русский: `Подпись`
+- **tr** Türkçe: `İmza`
+- **ar** العربية: `توقيع`
+- **hi** हिन्दी: `हस्ताक्षर`
+- **mr** मराठी: `स्वाक्षरी`
+- **ja** 日本語: `署名`
+- **zh-Hans** 简体中文: `签名`
+
+### `sig.toolbarTitle`
+
+- **en** (source, unapproved): Insert author signature glyph block
+- **es** Español: `Insertar un bloque con el glifo de la firma del autor`
+- **fr** Français: `Insérer un bloc avec le glyphe de signature de l'auteur`
+- **de** Deutsch: `Block mit der Unterschrift-Glyphe des Autors einfügen`
+- **it** Italiano: `Inserisci un blocco con il glifo della firma dell'autore`
+- **pt** Português: `Inserir um bloco com o glifo da assinatura do autor`
+- **nl** Nederlands: `Blok met de handtekeningglyph van de auteur invoegen`
+- **pl** Polski: `Wstaw blok z glifem podpisu autora`
+- **ru** Русский: `Вставить блок с глифом подписи автора`
+- **tr** Türkçe: `Yazar imzası glif bloğu ekle`
+- **ar** العربية: `إدراج كتلة بالحرف الرسومي لتوقيع المؤلف`
+- **hi** हिन्दी: `लेखक के हस्ताक्षर ग्लिफ़ का ब्लॉक डालें`
+- **mr** मराठी: `लेखकाच्या स्वाक्षरी ग्लिफचा ब्लॉक घाला`
+- **ja** 日本語: `著者の署名グリフのブロックを挿入`
+- **zh-Hans** 简体中文: `插入作者签名字形块`
+
+### `sig.insertTitle`
+
+- **en** (source, unapproved): Insert Signature
+- **es** Español: `Insertar firma`
+- **fr** Français: `Insérer une signature`
+- **de** Deutsch: `Unterschrift einfügen`
+- **it** Italiano: `Inserisci firma`
+- **pt** Português: `Inserir assinatura`
+- **nl** Nederlands: `Handtekening invoegen`
+- **pl** Polski: `Wstaw podpis`
+- **ru** Русский: `Вставить подпись`
+- **tr** Türkçe: `İmza ekle`
+- **ar** العربية: `إدراج توقيع`
+- **hi** हिन्दी: `हस्ताक्षर डालें`
+- **mr** मराठी: `स्वाक्षरी घाला`
+- **ja** 日本語: `署名を挿入`
+- **zh-Hans** 简体中文: `插入签名`
+
+### `sig.insertSub`
+
+- **en** (source, unapproved): Stamp a vector signature font into this chapter, letter, dedication, or back matter.
+- **es** Español: `Estampa una fuente de firma vectorial en este capítulo, carta, dedicatoria o en las páginas finales.`
+- **fr** Français: `Apposez une police de signature vectorielle dans ce chapitre, cette lettre, cette dédicace ou les pages finales.`
+- **de** Deutsch: `Setzen Sie eine vektorielle Unterschrift-Schrift in dieses Kapitel, diesen Brief, diese Widmung oder den Anhang.`
+- **it** Italiano: `Imprimi un font firma vettoriale in questo capitolo, lettera, dedica o nelle pagine finali.`
+- **pt** Português: `Aplique uma fonte de assinatura vetorial neste capítulo, carta, dedicatória ou nas páginas finais.`
+- **nl** Nederlands: `Zet een vectorhandtekeninglettertype in dit hoofdstuk, deze brief, deze opdracht of achterin.`
+- **pl** Polski: `Wstaw wektorową czcionkę podpisu do tego rozdziału, listu, dedykacji lub materiałów końcowych.`
+- **ru** Русский: `Поставьте векторный шрифт-подпись в эту главу, письмо, посвящение или заключительные страницы.`
+- **tr** Türkçe: `Bu bölüme, mektuba, ithafa veya arka sayfalara vektör bir imza yazı tipi yerleştirin.`
+- **ar** العربية: `اختم بخط توقيع متجهي في هذا الفصل أو الخطاب أو الإهداء أو الصفحات الأخيرة.`
+- **hi** हिन्दी: `इस अध्याय, चिट्ठी, समर्पण या आखिरी पन्नों में वेक्टर हस्ताक्षर फ़ॉन्ट लगाएँ।`
+- **mr** मराठी: `या प्रकरणात, पत्रात, अर्पणपत्रिकेत किंवा शेवटच्या पानांत वेक्टर स्वाक्षरी फॉन्ट उमटवा.`
+- **ja** 日本語: `ベクターの署名フォントを、この章、手紙、献辞、後付けに押します。`
+- **zh-Hans** 简体中文: `在本章、书信、献词或后置页中盖上矢量签名字体。`
+
+### `sig.chooseLabel`
+
+- **en** (source, unapproved): Choose signature font
+- **es** Español: `Elegir fuente de firma`
+- **fr** Français: `Choisir une police de signature`
+- **de** Deutsch: `Unterschrift-Schrift wählen`
+- **it** Italiano: `Scegli il font firma`
+- **pt** Português: `Escolher fonte de assinatura`
+- **nl** Nederlands: `Handtekeninglettertype kiezen`
+- **pl** Polski: `Wybierz czcionkę podpisu`
+- **ru** Русский: `Выберите шрифт-подпись`
+- **tr** Türkçe: `İmza yazı tipi seçin`
+- **ar** العربية: `اختر خط التوقيع`
+- **hi** हिन्दी: `हस्ताक्षर फ़ॉन्ट चुनें`
+- **mr** मराठी: `स्वाक्षरी फॉन्ट निवडा`
+- **ja** 日本語: `署名フォントを選択`
+- **zh-Hans** 简体中文: `选择签名字体`
+
+### `sig.alignLabel`
+
+- **en** (source, unapproved): Alignment
+- **es** Español: `Alineación`
+- **fr** Français: `Alignement`
+- **de** Deutsch: `Ausrichtung`
+- **it** Italiano: `Allineamento`
+- **pt** Português: `Alinhamento`
+- **nl** Nederlands: `Uitlijning`
+- **pl** Polski: `Wyrównanie`
+- **ru** Русский: `Выравнивание`
+- **tr** Türkçe: `Hizalama`
+- **ar** العربية: `المحاذاة`
+- **hi** हिन्दी: `संरेखण`
+- **mr** मराठी: `संरेखन`
+- **ja** 日本語: `配置`
+- **zh-Hans** 简体中文: `对齐`
+
+### `sig.alignLeft`
+
+- **en** (source, unapproved): Left
+- **es** Español: `Izquierda`
+- **fr** Français: `Gauche`
+- **de** Deutsch: `Links`
+- **it** Italiano: `Sinistra`
+- **pt** Português: `Esquerda`
+- **nl** Nederlands: `Links`
+- **pl** Polski: `Do lewej`
+- **ru** Русский: `Влево`
+- **tr** Türkçe: `Sol`
+- **ar** العربية: `يسار`
+- **hi** हिन्दी: `बाएँ`
+- **mr** मराठी: `डावीकडे`
+- **ja** 日本語: `左揃え`
+- **zh-Hans** 简体中文: `左对齐`
+
+### `sig.alignCenter`
+
+- **en** (source, unapproved): Centre
+- **es** Español: `Centro`
+- **fr** Français: `Centre`
+- **de** Deutsch: `Zentriert`
+- **it** Italiano: `Centro`
+- **pt** Português: `Centro`
+- **nl** Nederlands: `Midden`
+- **pl** Polski: `Do środka`
+- **ru** Русский: `По центру`
+- **tr** Türkçe: `Orta`
+- **ar** العربية: `توسيط`
+- **hi** हिन्दी: `बीच में`
+- **mr** मराठी: `मध्यभागी`
+- **ja** 日本語: `中央揃え`
+- **zh-Hans** 简体中文: `居中`
+
+### `sig.alignRight`
+
+- **en** (source, unapproved): Right
+- **es** Español: `Derecha`
+- **fr** Français: `Droite`
+- **de** Deutsch: `Rechts`
+- **it** Italiano: `Destra`
+- **pt** Português: `Direita`
+- **nl** Nederlands: `Rechts`
+- **pl** Polski: `Do prawej`
+- **ru** Русский: `Вправо`
+- **tr** Türkçe: `Sağ`
+- **ar** العربية: `يمين`
+- **hi** हिन्दी: `दाएँ`
+- **mr** मराठी: `उजवीकडे`
+- **ja** 日本語: `右揃え`
+- **zh-Hans** 简体中文: `右对齐`
+
+### `sig.captionLabel`
+
+- **en** (source, unapproved): Printed name or date underneath (optional)
+- **es** Español: `Nombre impreso o fecha debajo (opcional)`
+- **fr** Français: `Nom imprimé ou date en dessous (facultatif)`
+- **de** Deutsch: `Gedruckter Name oder Datum darunter (optional)`
+- **it** Italiano: `Nome stampato o data sotto (facoltativo)`
+- **pt** Português: `Nome impresso ou data por baixo (opcional)`
+- **nl** Nederlands: `Gedrukte naam of datum eronder (optioneel)`
+- **pl** Polski: `Imię i nazwisko drukiem lub data pod spodem (opcjonalnie)`
+- **ru** Русский: `Имя печатными буквами или дата под подписью (необязательно)`
+- **tr** Türkçe: `Altına basılı ad veya tarih (isteğe bağlı)`
+- **ar** العربية: `اسم مطبوع أو تاريخ أسفله (اختياري)`
+- **hi** हिन्दी: `नीचे छपा नाम या तारीख (वैकल्पिक)`
+- **mr** मराठी: `खाली छापलेले नाव किंवा तारीख (ऐच्छिक)`
+- **ja** 日本語: `下に入れる活字の名前または日付（任意）`
+- **zh-Hans** 简体中文: `下方的印刷姓名或日期（可选）`
+
+### `sig.captionPh`
+
+- **en** (source, unapproved): e.g. April Carooke — Gullwick, 1924
+- **es** Español: `p. ej., April Carooke — Gullwick, 1924`
+- **fr** Français: `ex. : April Carooke — Gullwick, 1924`
+- **de** Deutsch: `z. B. April Carooke — Gullwick, 1924`
+- **it** Italiano: `es. April Carooke — Gullwick, 1924`
+- **pt** Português: `p. ex. April Carooke — Gullwick, 1924`
+- **nl** Nederlands: `bijv. April Carooke — Gullwick, 1924`
+- **pl** Polski: `np. April Carooke — Gullwick, 1924`
+- **ru** Русский: `например, April Carooke — Gullwick, 1924`
+- **tr** Türkçe: `ör. April Carooke — Gullwick, 1924`
+- **ar** العربية: `مثال: April Carooke — Gullwick، 1924`
+- **hi** हिन्दी: `जैसे April Carooke — Gullwick, 1924`
+- **mr** मराठी: `उदा. April Carooke — Gullwick, 1924`
+- **ja** 日本語: `例：April Carooke — Gullwick、1924`
+- **zh-Hans** 简体中文: `例如：April Carooke — Gullwick，1924`
+
+### `sig.noneYet`
+
+- **en** (source, unapproved): You have not created a signature font yet. Open Signature Font Studio to draw or upload one.
+- **es** Español: `Aún no has creado ninguna fuente de firma. Abre el Estudio de fuentes de firma para dibujar o subir una.`
+- **fr** Français: `Vous n'avez pas encore créé de police de signature. Ouvrez l'Atelier de polices de signature pour en dessiner ou en importer une.`
+- **de** Deutsch: `Sie haben noch keine Unterschrift-Schrift erstellt. Öffnen Sie das Studio für Unterschrift-Schriften, um eine zu zeichnen oder hochzuladen.`
+- **it** Italiano: `Non hai ancora creato un font firma. Apri lo Studio font firma per disegnarne o caricarne uno.`
+- **pt** Português: `Ainda não criou nenhuma fonte de assinatura. Abra o Estúdio de fontes de assinatura para desenhar ou carregar uma.`
+- **nl** Nederlands: `U hebt nog geen handtekeninglettertype gemaakt. Open de studio voor handtekeninglettertypen om er een te tekenen of te uploaden.`
+- **pl** Polski: `Nie masz jeszcze żadnej czcionki podpisu. Otwórz Studio czcionek podpisu, aby narysować lub przesłać podpis.`
+- **ru** Русский: `Вы ещё не создали ни одного шрифта-подписи. Откройте студию шрифтов-подписей, чтобы нарисовать или загрузить подпись.`
+- **tr** Türkçe: `Henüz bir imza yazı tipi oluşturmadınız. Bir tane çizmek veya yüklemek için İmza Yazı Tipi Stüdyosu'nu açın.`
+- **ar** العربية: `لم تنشئ خط توقيع بعد. افتح استوديو خطوط التوقيع لترسم توقيعًا أو ترفعه.`
+- **hi** हिन्दी: `आपने अभी तक कोई हस्ताक्षर फ़ॉन्ट नहीं बनाया है। उसे बनाने या अपलोड करने के लिए हस्ताक्षर फ़ॉन्ट स्टूडियो खोलें।`
+- **mr** मराठी: `तुम्ही अजून एकही स्वाक्षरी फॉन्ट तयार केलेला नाही. तो रेखाटण्यासाठी किंवा अपलोड करण्यासाठी स्वाक्षरी फॉन्ट स्टुडिओ उघडा.`
+- **ja** 日本語: `まだ署名フォントを作成していません。署名フォントスタジオを開いて、手書きするかアップロードしてください。`
+- **zh-Hans** 简体中文: `你还没有创建签名字体。打开签名字体工作室，手绘或上传一个。`
+
+### `sig.createNewLink`
+
+- **en** (source, unapproved): Create new signature font…
+- **es** Español: `Crear nueva fuente de firma…`
+- **fr** Français: `Créer une nouvelle police de signature…`
+- **de** Deutsch: `Neue Unterschrift-Schrift erstellen…`
+- **it** Italiano: `Crea un nuovo font firma…`
+- **pt** Português: `Criar nova fonte de assinatura…`
+- **nl** Nederlands: `Nieuw handtekeninglettertype maken…`
+- **pl** Polski: `Utwórz nową czcionkę podpisu…`
+- **ru** Русский: `Создать новый шрифт-подпись…`
+- **tr** Türkçe: `Yeni imza yazı tipi oluştur…`
+- **ar** العربية: `إنشاء خط توقيع جديد…`
+- **hi** हिन्दी: `नया हस्ताक्षर फ़ॉन्ट बनाएँ…`
+- **mr** मराठी: `नवीन स्वाक्षरी फॉन्ट तयार करा…`
+- **ja** 日本語: `新しい署名フォントを作成…`
+- **zh-Hans** 简体中文: `创建新的签名字体…`
+
+### `sig.insertBtn`
+
+- **en** (source, unapproved): Insert signature
+- **es** Español: `Insertar firma`
+- **fr** Français: `Insérer la signature`
+- **de** Deutsch: `Unterschrift einfügen`
+- **it** Italiano: `Inserisci firma`
+- **pt** Português: `Inserir assinatura`
+- **nl** Nederlands: `Handtekening invoegen`
+- **pl** Polski: `Wstaw podpis`
+- **ru** Русский: `Вставить подпись`
+- **tr** Türkçe: `İmzayı ekle`
+- **ar** العربية: `إدراج التوقيع`
+- **hi** हिन्दी: `हस्ताक्षर डालें`
+- **mr** मराठी: `स्वाक्षरी घाला`
+- **ja** 日本語: `署名を挿入`
+- **zh-Hans** 简体中文: `插入签名`
+
+### `sig.familyTaken`
+
+New in the port: the install refuses to replace a font of the same name that is not a signature.
+
+- **en** (source, unapproved): This book already has a font named “{name}” that is not a signature, so the signature was not added. Rename the signature and try again.
+- **es** Español: `Este libro ya tiene una fuente llamada «{name}» que no es una firma, así que la firma no se añadió. Cambia el nombre de la firma e inténtalo de nuevo.`
+- **fr** Français: `Ce livre a déjà une police nommée « {name} » qui n'est pas une signature ; la signature n'a donc pas été ajoutée. Renommez la signature et réessayez.`
+- **de** Deutsch: `Dieses Buch hat bereits eine Schrift namens „{name}“, die keine Unterschrift ist, daher wurde die Unterschrift nicht hinzugefügt. Benennen Sie die Unterschrift um und versuchen Sie es erneut.`
+- **it** Italiano: `Questo libro ha già un font chiamato «{name}» che non è una firma, quindi la firma non è stata aggiunta. Rinomina la firma e riprova.`
+- **pt** Português: `Este livro já tem uma fonte chamada «{name}» que não é uma assinatura, por isso a assinatura não foi adicionada. Mude o nome da assinatura e tente novamente.`
+- **nl** Nederlands: `Dit boek heeft al een lettertype met de naam ‘{name}’ dat geen handtekening is, dus de handtekening is niet toegevoegd. Geef de handtekening een andere naam en probeer het opnieuw.`
+- **pl** Polski: `Ta książka ma już czcionkę o nazwie „{name}”, która nie jest podpisem, więc podpisu nie dodano. Zmień nazwę podpisu i spróbuj ponownie.`
+- **ru** Русский: `В этой книге уже есть шрифт «{name}», который не является подписью, поэтому подпись не добавлена. Переименуйте подпись и попробуйте снова.`
+- **tr** Türkçe: `Bu kitapta imza olmayan “{name}” adlı bir yazı tipi zaten var, bu yüzden imza eklenmedi. İmzayı yeniden adlandırıp tekrar deneyin.`
+- **ar** العربية: `في هذا الكتاب خط اسمه «{name}» وليس توقيعًا، لذلك لم يُضف التوقيع. غيّر اسم التوقيع وحاول مجددًا.`
+- **hi** हिन्दी: `इस किताब में “{name}” नाम का एक फ़ॉन्ट पहले से है जो हस्ताक्षर नहीं है, इसलिए हस्ताक्षर नहीं जोड़ा गया। हस्ताक्षर का नाम बदलें और फिर कोशिश करें।`
+- **mr** मराठी: `या पुस्तकात “{name}” नावाचा एक फॉन्ट आधीच आहे, जो स्वाक्षरी नाही, म्हणून स्वाक्षरी जोडली नाही. स्वाक्षरीचे नाव बदला आणि पुन्हा प्रयत्न करा.`
+- **ja** 日本語: `この本にはすでに「{name}」という署名ではないフォントがあるため、署名は追加されませんでした。署名の名前を変えて、もう一度お試しください。`
+- **zh-Hans** 简体中文: `本书已有一个名为“{name}”的字体，且它不是签名，因此未添加签名。请重命名签名后重试。`
+
+## 67. The Pictures screen: the toolbar’s Pictures button, the screen, Rename, the duplicate notice and Manage pictures (15 keys, 2026-12-13) — unapproved
+
+UNSIGNED drafts. The Pictures screen (V, 2026-12-13: “go with the Pictures screen, button next to Insert picture”). The English is from the design V approved;
+every draft below was written in the port by Claude, following each pack’s existing words for a picture (`imglib.*`, `img.*`); no native speaker has read
+them. `pics.dupName` (“{name} ({n})”) is the same in most languages by design. The keys are in `src/i18n/strings/imagelib.json`.
+
+### `tool.pictures`
+
+- **en** (source, unapproved): Pictures
+- **es** Español: `Imágenes`
+- **fr** Français: `Images`
+- **de** Deutsch: `Bilder`
+- **it** Italiano: `Immagini`
+- **pt** Português: `Imagens`
+- **nl** Nederlands: `Afbeeldingen`
+- **pl** Polski: `Obrazy`
+- **ru** Русский: `Изображения`
+- **tr** Türkçe: `Görseller`
+- **ar** العربية: `الصور`
+- **hi** हिन्दी: `तस्वीरें`
+- **mr** मराठी: `चित्रे`
+- **ja** 日本語: `画像`
+- **zh-Hans** 简体中文: `图片`
+
+### `tool.picturesTitle`
+
+- **en** (source, unapproved): See every picture in this book and where it is used
+- **es** Español: `Ver todas las imágenes de este libro y dónde se usan`
+- **fr** Français: `Voir toutes les images de ce livre et où elles sont utilisées`
+- **de** Deutsch: `Alle Bilder dieses Buchs sehen und wo sie verwendet werden`
+- **it** Italiano: `Vedi tutte le immagini di questo libro e dove sono usate`
+- **pt** Português: `Ver todas as imagens deste livro e onde são usadas`
+- **nl** Nederlands: `Bekijk alle afbeeldingen in dit boek en waar ze worden gebruikt`
+- **pl** Polski: `Zobacz wszystkie obrazy w tej książce i miejsca, w których są użyte`
+- **ru** Русский: `Все изображения этой книги и где они используются`
+- **tr** Türkçe: `Bu kitaptaki tüm görselleri ve nerede kullanıldıklarını görün`
+- **ar** العربية: `اعرض كل صور هذا الكتاب وأماكن استخدامها`
+- **hi** हिन्दी: `इस किताब की हर तस्वीर और वह कहाँ इस्तेमाल हुई है, देखें`
+- **mr** मराठी: `या पुस्तकातील प्रत्येक चित्र आणि ते कुठे वापरले आहे ते पाहा`
+- **ja** 日本語: `この本のすべての画像と、その使用箇所を表示`
+- **zh-Hans** 简体中文: `查看本书中的所有图片及其使用位置`
+
+### `pics.title`
+
+- **en** (source, unapproved): Pictures
+- **es** Español: `Imágenes`
+- **fr** Français: `Images`
+- **de** Deutsch: `Bilder`
+- **it** Italiano: `Immagini`
+- **pt** Português: `Imagens`
+- **nl** Nederlands: `Afbeeldingen`
+- **pl** Polski: `Obrazy`
+- **ru** Русский: `Изображения`
+- **tr** Türkçe: `Görseller`
+- **ar** العربية: `الصور`
+- **hi** हिन्दी: `तस्वीरें`
+- **mr** मराठी: `चित्रे`
+- **ja** 日本語: `画像`
+- **zh-Hans** 简体中文: `图片`
+
+### `pics.sub`
+
+- **en** (source, unapproved): Every picture in this book and where each one is used. Removing a picture takes it out of every place it is used.
+- **es** Español: `Todas las imágenes de este libro y dónde se usa cada una. Quitar una imagen la saca de todos los lugares donde se usa.`
+- **fr** Français: `Toutes les images de ce livre et l’endroit où chacune est utilisée. Retirer une image l’enlève de chaque endroit où elle est utilisée.`
+- **de** Deutsch: `Alle Bilder dieses Buchs und wo jedes verwendet wird. Wenn Sie ein Bild entfernen, verschwindet es überall, wo es verwendet wird.`
+- **it** Italiano: `Tutte le immagini di questo libro e dove viene usata ciascuna. Rimuovere un’immagine la toglie da ogni punto in cui è usata.`
+- **pt** Português: `Todas as imagens deste livro e onde cada uma é usada. Remover uma imagem retira-a de todos os sítios onde é usada.`
+- **nl** Nederlands: `Alle afbeeldingen in dit boek en waar elke afbeelding wordt gebruikt. Een afbeelding verwijderen haalt haar weg uit elke plek waar ze wordt gebruikt.`
+- **pl** Polski: `Wszystkie obrazy w tej książce i miejsca, w których każdy jest użyty. Usunięcie obrazu zabiera go z każdego miejsca, w którym jest użyty.`
+- **ru** Русский: `Все изображения этой книги и где используется каждое из них. Удаление изображения убирает его из всех мест, где оно используется.`
+- **tr** Türkçe: `Bu kitaptaki tüm görseller ve her birinin kullanıldığı yerler. Bir görseli kaldırmak onu kullanıldığı her yerden çıkarır.`
+- **ar** العربية: `كل صور هذا الكتاب ومكان استخدام كل منها. إزالة صورة تحذفها من كل مكان تُستخدم فيه.`
+- **hi** हिन्दी: `इस किताब की हर तस्वीर, और हर एक कहाँ इस्तेमाल हुई है। किसी तस्वीर को हटाने से वह हर उस जगह से हट जाती है जहाँ वह इस्तेमाल हुई है।`
+- **mr** मराठी: `या पुस्तकातील प्रत्येक चित्र, आणि प्रत्येक कुठे वापरले आहे. एखादे चित्र हटवल्यास ते जिथे जिथे वापरले आहे तिथून काढले जाते.`
+- **ja** 日本語: `この本のすべての画像と、それぞれの使用箇所です。画像を削除すると、使われているすべての場所から取り除かれます。`
+- **zh-Hans** 简体中文: `本书中的所有图片，以及每张图片的使用位置。移除一张图片会将它从所有使用它的位置移除。`
+
+(Final review M11, 2026-12-13: the clause "Undo puts it back" was cut in every language — Undo is a 10-second toast that refuses after any other edit, so the sentence was not always true.)
+
+### `pics.empty`
+
+- **en** (source, unapproved): No pictures in this book yet. Upload one here, or where you place it.
+- **es** Español: `Este libro aún no tiene imágenes. Sube una aquí o donde vayas a colocarla.`
+- **fr** Français: `Ce livre n’a pas encore d’image. Téléversez-en une ici, ou là où vous la placez.`
+- **de** Deutsch: `Dieses Buch hat noch keine Bilder. Laden Sie hier eines hoch oder dort, wo Sie es platzieren.`
+- **it** Italiano: `Questo libro non ha ancora immagini. Caricane una qui, o dove la inserisci.`
+- **pt** Português: `Este livro ainda não tem imagens. Carregue uma aqui, ou onde a colocar.`
+- **nl** Nederlands: `Dit boek heeft nog geen afbeeldingen. Upload er hier een, of waar u haar plaatst.`
+- **pl** Polski: `Ta książka nie ma jeszcze obrazów. Prześlij obraz tutaj albo tam, gdzie go umieszczasz.`
+- **ru** Русский: `В этой книге пока нет изображений. Загрузите изображение здесь или там, где вы его размещаете.`
+- **tr** Türkçe: `Bu kitapta henüz görsel yok. Buraya ya da yerleştirdiğiniz yere bir görsel yükleyin.`
+- **ar** العربية: `لا توجد صور في هذا الكتاب بعد. ارفع صورة هنا، أو حيث تضعها.`
+- **hi** हिन्दी: `इस किताब में अभी कोई तस्वीर नहीं है। यहाँ एक अपलोड करें, या वहाँ जहाँ आप उसे लगाते हैं।`
+- **mr** मराठी: `या पुस्तकात अजून एकही चित्र नाही. इथे एक अपलोड करा, किंवा जिथे ते ठेवता तिथे.`
+- **ja** 日本語: `この本にはまだ画像がありません。ここで、または配置する場所でアップロードしてください。`
+- **zh-Hans** 简体中文: `本书还没有图片。在这里上传一张，或在放置图片的地方上传。`
+
+### `pics.unused`
+
+- **en** (source, unapproved): Not used
+- **es** Español: `Sin usar`
+- **fr** Français: `Non utilisée`
+- **de** Deutsch: `Nicht verwendet`
+- **it** Italiano: `Non usata`
+- **pt** Português: `Não usada`
+- **nl** Nederlands: `Niet gebruikt`
+- **pl** Polski: `Nieużywany`
+- **ru** Русский: `Не используется`
+- **tr** Türkçe: `Kullanılmıyor`
+- **ar** العربية: `غير مستخدمة`
+- **hi** हिन्दी: `इस्तेमाल नहीं हुई`
+- **mr** मराठी: `वापरलेले नाही`
+- **ja** 日本語: `未使用`
+- **zh-Hans** 简体中文: `未使用`
+
+### `pics.sameAs`
+
+- **en** (source, unapproved): Same picture as “{name}”
+- **es** Español: `La misma imagen que «{name}»`
+- **fr** Français: `Même image que « {name} »`
+- **de** Deutsch: `Dasselbe Bild wie „{name}“`
+- **it** Italiano: `Stessa immagine di «{name}»`
+- **pt** Português: `A mesma imagem que “{name}”`
+- **nl** Nederlands: `Dezelfde afbeelding als “{name}”`
+- **pl** Polski: `Ten sam obraz co „{name}”`
+- **ru** Русский: `То же изображение, что и «{name}»`
+- **tr** Türkçe: `“{name}” ile aynı görsel`
+- **ar** العربية: `الصورة نفسها مثل «{name}»`
+- **hi** हिन्दी: `“{name}” जैसी ही तस्वीर`
+- **mr** मराठी: `“{name}” सारखेच चित्र`
+- **ja** 日本語: `「{name}」と同じ画像`
+- **zh-Hans** 简体中文: `与“{name}”相同的图片`
+
+### `pics.rename`
+
+- **en** (source, unapproved): Rename
+- **es** Español: `Renombrar`
+- **fr** Français: `Renommer`
+- **de** Deutsch: `Umbenennen`
+- **it** Italiano: `Rinomina`
+- **pt** Português: `Mudar o nome`
+- **nl** Nederlands: `Hernoemen`
+- **pl** Polski: `Zmień nazwę`
+- **ru** Русский: `Переименовать`
+- **tr** Türkçe: `Yeniden adlandır`
+- **ar** العربية: `إعادة تسمية`
+- **hi** हिन्दी: `नाम बदलें`
+- **mr** मराठी: `नाव बदला`
+- **ja** 日本語: `名前を変更`
+- **zh-Hans** 简体中文: `重命名`
+
+### `pics.renameAria`
+
+- **en** (source, unapproved): Rename “{name}”
+- **es** Español: `Renombrar «{name}»`
+- **fr** Français: `Renommer « {name} »`
+- **de** Deutsch: `„{name}“ umbenennen`
+- **it** Italiano: `Rinomina «{name}»`
+- **pt** Português: `Mudar o nome de “{name}”`
+- **nl** Nederlands: `“{name}” hernoemen`
+- **pl** Polski: `Zmień nazwę „{name}”`
+- **ru** Русский: `Переименовать «{name}»`
+- **tr** Türkçe: `“{name}” adını değiştir`
+- **ar** العربية: `إعادة تسمية «{name}»`
+- **hi** हिन्दी: `“{name}” का नाम बदलें`
+- **mr** मराठी: `“{name}” चे नाव बदला`
+- **ja** 日本語: `「{name}」の名前を変更`
+- **zh-Hans** 简体中文: `重命名“{name}”`
+
+### `pics.renameSave`
+
+- **en** (source, unapproved): Save
+- **es** Español: `Guardar`
+- **fr** Français: `Enregistrer`
+- **de** Deutsch: `Speichern`
+- **it** Italiano: `Salva`
+- **pt** Português: `Guardar`
+- **nl** Nederlands: `Opslaan`
+- **pl** Polski: `Zapisz`
+- **ru** Русский: `Сохранить`
+- **tr** Türkçe: `Kaydet`
+- **ar** العربية: `حفظ`
+- **hi** हिन्दी: `सहेजें`
+- **mr** मराठी: `जतन करा`
+- **ja** 日本語: `保存`
+- **zh-Hans** 简体中文: `保存`
+
+### `pics.renamed`
+
+- **en** (source, unapproved): Renamed to “{name}”
+- **es** Español: `Renombrada como «{name}»`
+- **fr** Français: `Renommée en « {name} »`
+- **de** Deutsch: `Umbenannt in „{name}“`
+- **it** Italiano: `Rinominata in «{name}»`
+- **pt** Português: `Nome mudado para “{name}”`
+- **nl** Nederlands: `Hernoemd naar “{name}”`
+- **pl** Polski: `Zmieniono nazwę na „{name}”`
+- **ru** Русский: `Переименовано в «{name}»`
+- **tr** Türkçe: `Yeni adı: “{name}”`
+- **ar** العربية: `أُعيدت التسمية إلى «{name}»`
+- **hi** हिन्दी: `नाम बदलकर “{name}” किया गया`
+- **mr** मराठी: `नाव बदलून “{name}” केले`
+- **ja** 日本語: `「{name}」に名前を変更しました`
+- **zh-Hans** 简体中文: `已重命名为“{name}”`
+
+### `pics.already`
+
+- **en** (source, unapproved): Already in your library: “{name}”
+- **es** Español: `Ya está en tu biblioteca: «{name}»`
+- **fr** Français: `Déjà dans votre bibliothèque : « {name} »`
+- **de** Deutsch: `Schon in Ihrer Bibliothek: „{name}“`
+- **it** Italiano: `Già nella tua libreria: «{name}»`
+- **pt** Português: `Já está na sua biblioteca: “{name}”`
+- **nl** Nederlands: `Staat al in uw bibliotheek: “{name}”`
+- **pl** Polski: `Już jest w Twojej bibliotece: „{name}”`
+- **ru** Русский: `Уже в вашей библиотеке: «{name}»`
+- **tr** Türkçe: `Zaten kitaplığınızda: “{name}”`
+- **ar** العربية: `موجودة في مكتبتك بالفعل: «{name}»`
+- **hi** हिन्दी: `पहले से आपकी लाइब्रेरी में है: “{name}”`
+- **mr** मराठी: `आधीच तुमच्या संग्रहात आहे: “{name}”`
+- **ja** 日本語: `すでにライブラリにあります：「{name}」`
+- **zh-Hans** 简体中文: `已在你的图库中：“{name}”`
+
+### `pics.manage`
+
+- **en** (source, unapproved): Manage pictures
+- **es** Español: `Gestionar imágenes`
+- **fr** Français: `Gérer les images`
+- **de** Deutsch: `Bilder verwalten`
+- **it** Italiano: `Gestisci immagini`
+- **pt** Português: `Gerir imagens`
+- **nl** Nederlands: `Afbeeldingen beheren`
+- **pl** Polski: `Zarządzaj obrazami`
+- **ru** Русский: `Управление изображениями`
+- **tr** Türkçe: `Görselleri yönet`
+- **ar** العربية: `إدارة الصور`
+- **hi** हिन्दी: `तस्वीरें प्रबंधित करें`
+- **mr** मराठी: `चित्रे व्यवस्थापित करा`
+- **ja** 日本語: `画像を管理`
+- **zh-Hans** 简体中文: `管理图片`
+
+### `pics.close`
+
+- **en** (source, unapproved): Close
+- **es** Español: `Cerrar`
+- **fr** Français: `Fermer`
+- **de** Deutsch: `Schließen`
+- **it** Italiano: `Chiudi`
+- **pt** Português: `Fechar`
+- **nl** Nederlands: `Sluiten`
+- **pl** Polski: `Zamknij`
+- **ru** Русский: `Закрыть`
+- **tr** Türkçe: `Kapat`
+- **ar** العربية: `إغلاق`
+- **hi** हिन्दी: `बंद करें`
+- **mr** मराठी: `बंद करा`
+- **ja** 日本語: `閉じる`
+- **zh-Hans** 简体中文: `关闭`
+
+### `pics.dupName`
+
+- **en** (source, unapproved): {name} ({n})
+- **es** Español: `{name} ({n})`
+- **fr** Français: `{name} ({n})`
+- **de** Deutsch: `{name} ({n})`
+- **it** Italiano: `{name} ({n})`
+- **pt** Português: `{name} ({n})`
+- **nl** Nederlands: `{name} ({n})`
+- **pl** Polski: `{name} ({n})`
+- **ru** Русский: `{name} ({n})`
+- **tr** Türkçe: `{name} ({n})`
+- **ar** العربية: `{name} ({n})`
+- **hi** हिन्दी: `{name} ({n})`
+- **mr** मराठी: `{name} ({n})`
+- **ja** 日本語: `{name} ({n})`
+- **zh-Hans** 简体中文: `{name} ({n})`
+
+## 68. Agora Part 1: the circle in the studio — start, badge, sync line, members, removal notice; round 2: closing a circle, the notices, the guards, the emails and the invite page; round 3: storage-cap sync line, drawer close/revoke labels, and remaining server API/socket errors; round 4: shutdown close reason, origin checks, and picture validation errors (180 keys: 34 + 83 + 53 + 10, 2026-12-13) — unapproved
+
+UNSIGNED drafts. Agora Part 1 (live co-writing) is switched off by default (`AGORA_ENABLED`); these keys show only
+while it is on. English and the 14 drafts are Gemini's, taken as delivered in its Agora Part 1 drop (V, 2026-12-12:
+"Port it, add the deps"); Claude did not rewrite them and no native speaker has read them. The keys are in
+`src/i18n/strings/agora.json`. Round 2 (Gemini's round-2 drop, ported 2026-12-12) adds 83 keys, listed at the end of
+this section: closing a circle, the removal / circle-closed / book-deleted / owner-deleted notices, the guards while an
+Agora book is on the desk, and the server's own strings (the emails and the invite landing page, English-only in
+round 1, now read from `agora.json` through `src/agora/strings.ts`). Their English and drafts are Gemini's, taken as
+delivered; Claude did not rewrite them and no native speaker has read them. **74 of the 83 have no draft at all**: the
+drop carries their English text in all 14 packs, so they show in English in every interface language until they are
+translated; each such key says so below. The invite email's English replaces round 1's wording: V's call (see the
+round-2 review). Round 3 (2026-12-13) adds 53 keys at the end of this section: the chapter storage-cap sync line
+(`agora.docTooLargeOne`, `agora.docTooLarge`, `agora.error.docTooLarge`), dedicated Studio button labels replacing
+borrowed `history.close` (`agora.drawerClose`, `agora.revokeInvite`), and the remaining server API / WebSocket error
+and fallback strings. **All 53 have no draft in the other 14 languages yet**: `agora.json` carries their English text
+as a placeholder in every pack until translated. Round 4 (2026-12-13) adds the last 10 server keys at the end of this
+section (`agora.close.shutdown`, the 4 Origin-check errors, and the 5 picture validation errors); **all 10 carry the
+English placeholder in the 14 non-English packs** until translated.
+
+### `agora.startCircle`
+
+- **en** (source, unapproved): Start a circle…
+- **es** Español: `Iniciar un círculo…`
+- **fr** Français: `Créer un cercle…`
+- **de** Deutsch: `Kreis starten…`
+- **it** Italiano: `Avvia un cerchio…`
+- **pt** Português: `Iniciar um círculo…`
+- **nl** Nederlands: `Start een kring…`
+- **pl** Polski: `Rozpocznij krąg…`
+- **ru** Русский: `Создать круг…`
+- **tr** Türkçe: `Bir çember başlat…`
+- **ar** العربية: `ابدأ حلقة…`
+- **hi** हिन्दी: `मंडली शुरू करें…`
+- **mr** मराठी: `मंडळ सुरू करा…`
+- **ja** 日本語: `サークルを始める…`
+- **zh-Hans** 简体中文: `创建共写圈…`
+
+### `agora.badgeCount`
+
+- **en** (source, unapproved): {n} in the circle
+- **es** Español: `{n} en el círculo`
+- **fr** Français: `{n} dans le cercle`
+- **de** Deutsch: `{n} im Kreis`
+- **it** Italiano: `{n} nel cerchio`
+- **pt** Português: `{n} no círculo`
+- **nl** Nederlands: `{n} in de kring`
+- **pl** Polski: `{n} w kręgu`
+- **ru** Русский: `{n} в круге`
+- **tr** Türkçe: `Çemberde {n} kişi`
+- **ar** العربية: `{n} في الحلقة`
+- **hi** हिन्दी: `मंडली में {n}`
+- **mr** मराठी: `मंडळात {n}`
+- **ja** 日本語: `サークル内 {n}人`
+- **zh-Hans** 简体中文: `圈内 {n} 人`
+
+### `agora.status.connected`
+
+- **en** (source, unapproved): In the circle
+- **es** Español: `En el círculo`
+- **fr** Français: `Dans le cercle`
+- **de** Deutsch: `Im Kreis`
+- **it** Italiano: `Nel cerchio`
+- **pt** Português: `No círculo`
+- **nl** Nederlands: `In de kring`
+- **pl** Polski: `W kręgu`
+- **ru** Русский: `В круге`
+- **tr** Türkçe: `Çemberde`
+- **ar** العربية: `في الحلقة`
+- **hi** हिन्दी: `मंडली में`
+- **mr** मराठी: `मंडळात`
+- **ja** 日本語: `サークルに参加中`
+- **zh-Hans** 简体中文: `在圈内`
+
+### `agora.status.connecting`
+
+- **en** (source, unapproved): Connecting…
+- **es** Español: `Conectando…`
+- **fr** Français: `Connexion…`
+- **de** Deutsch: `Verbindet…`
+- **it** Italiano: `Connessione…`
+- **pt** Português: `A ligar…`
+- **nl** Nederlands: `Verbinden…`
+- **pl** Polski: `Łączenie…`
+- **ru** Русский: `Подключение…`
+- **tr** Türkçe: `Bağlanıyor…`
+- **ar** العربية: `جارٍ الاتصال…`
+- **hi** हिन्दी: `जुड़ रहा है…`
+- **mr** मराठी: `जोडत आहे…`
+- **ja** 日本語: `接続中…`
+- **zh-Hans** 简体中文: `正在连接…`
+
+### `agora.status.offline`
+
+- **en** (source, unapproved): Offline — {n} changes waiting
+- **es** Español: `Sin conexión — {n} cambios esperando`
+- **fr** Français: `Hors ligne — {n} modifications en attente`
+- **de** Deutsch: `Offline — {n} Änderungen warten`
+- **it** Italiano: `Offline — {n} modifiche in attesa`
+- **pt** Português: `Offline — {n} alterações à espera`
+- **nl** Nederlands: `Offline — {n} wijzigingen wachten`
+- **pl** Polski: `Offline — oczekujących zmian: {n}`
+- **ru** Русский: `Офлайн — ожидают отправки: {n}`
+- **tr** Türkçe: `Çevrimdışı — {n} değişiklik bekliyor`
+- **ar** العربية: `غير متصل — {n} تغييرات بالانتظار`
+- **hi** हिन्दी: `ऑफ़लाइन — {n} बदलाव प्रतीक्षा में`
+- **mr** मराठी: `ऑफलाइन — {n} बदल प्रतीक्षेत`
+- **ja** 日本語: `オフライン — 未送信の変更 {n}件`
+- **zh-Hans** 简体中文: `离线 — {n} 项更改等待同步`
+
+### `agora.status.offlineOne`
+
+- **en** (source, unapproved): Offline — 1 change waiting
+- **es** Español: `Sin conexión — 1 cambio esperando`
+- **fr** Français: `Hors ligne — 1 modification en attente`
+- **de** Deutsch: `Offline — 1 Änderung wartet`
+- **it** Italiano: `Offline — 1 modifica in attesa`
+- **pt** Português: `Offline — 1 alteração à espera`
+- **nl** Nederlands: `Offline — 1 wijziging wacht`
+- **pl** Polski: `Offline — 1 oczekująca zmiana`
+- **ru** Русский: `Офлайн — 1 изменение ждёт отправки`
+- **tr** Türkçe: `Çevrimdışı — 1 değişiklik bekliyor`
+- **ar** العربية: `غير متصل — تغيير واحد بالانتظار`
+- **hi** हिन्दी: `ऑफ़लाइन — 1 बदलाव प्रतीक्षा में`
+- **mr** मराठी: `ऑफलाइन — 1 बदल प्रतीक्षेत`
+- **ja** 日本語: `オフライン — 未送信の変更 1件`
+- **zh-Hans** 简体中文: `离线 — 1 项更改等待同步`
+
+### `agora.status.offlineZero`
+
+- **en** (source, unapproved): Offline
+- **es** Español: `Sin conexión`
+- **fr** Français: `Hors ligne`
+- **de** Deutsch: `Offline`
+- **it** Italiano: `Offline`
+- **pt** Português: `Offline`
+- **nl** Nederlands: `Offline`
+- **pl** Polski: `Offline`
+- **ru** Русский: `Офлайн`
+- **tr** Türkçe: `Çevrimdışı`
+- **ar** العربية: `غير متصل`
+- **hi** हिन्दी: `ऑफ़लाइन`
+- **mr** मराठी: `ऑफलाइन`
+- **ja** 日本語: `オフライン`
+- **zh-Hans** 简体中文: `离线`
+
+### `agora.status.removed`
+
+- **en** (source, unapproved): Not in this circle
+- **es** Español: `Fuera de este círculo`
+- **fr** Français: `Hors de ce cercle`
+- **de** Deutsch: `Nicht in diesem Kreis`
+- **it** Italiano: `Fuori da questo cerchio`
+- **pt** Português: `Fora deste círculo`
+- **nl** Nederlands: `Niet in deze kring`
+- **pl** Polski: `Poza tym kręgiem`
+- **ru** Русский: `Не в этом круге`
+- **tr** Türkçe: `Bu çemberde değil`
+- **ar** العربية: `خارج هذه الحلقة`
+- **hi** हिन्दी: `इस मंडली में नहीं`
+- **mr** मराठी: `या मंडळात नाही`
+- **ja** 日本語: `このサークルのメンバーではありません`
+- **zh-Hans** 简体中文: `不在此圈中`
+
+### `agora.status.saved`
+
+- **en** (source, unapproved): Saved to the circle
+- **es** Español: `Guardado en el círculo`
+- **fr** Français: `Enregistré dans le cercle`
+- **de** Deutsch: `Im Kreis gespeichert`
+- **it** Italiano: `Salvato nel cerchio`
+- **pt** Português: `Guardado no círculo`
+- **nl** Nederlands: `Opgeslagen in de kring`
+- **pl** Polski: `Zapisano w kręgu`
+- **ru** Русский: `Сохранено в круге`
+- **tr** Türkçe: `Çembere kaydedildi`
+- **ar** العربية: `تم الحفظ في الحلقة`
+- **hi** हिन्दी: `मंडली में सहेजा गया`
+- **mr** मराठी: `मंडळात जतन झाले`
+- **ja** 日本語: `サークルに保存しました`
+- **zh-Hans** 简体中文: `已保存到共写圈`
+
+### `agora.status.savedAria`
+
+- **en** (source, unapproved): Agora: saved to the circle
+- **es** Español: `Agora: guardado en el círculo`
+- **fr** Français: `Agora : enregistré dans le cercle`
+- **de** Deutsch: `Agora: im Kreis gespeichert`
+- **it** Italiano: `Agora: salvato nel cerchio`
+- **pt** Português: `Agora: guardado no círculo`
+- **nl** Nederlands: `Agora: opgeslagen in de kring`
+- **pl** Polski: `Agora: zapisano w kręgu`
+- **ru** Русский: `Agora: сохранено в круге`
+- **tr** Türkçe: `Agora: çembere kaydedildi`
+- **ar** العربية: `Agora: تم الحفظ في الحلقة`
+- **hi** हिन्दी: `Agora: मंडली में सहेजा गया`
+- **mr** मराठी: `Agora: मंडळात जतन झाले`
+- **ja** 日本語: `Agora: サークルに保存しました`
+- **zh-Hans** 简体中文: `Agora：已保存到共写圈`
+
+### `agora.paidGate`
+
+- **en** (source, unapproved): Agora is part of the paid plan
+- **es** Español: `Agora forma parte del plan de pago`
+- **fr** Français: `Agora fait partie de l’offre payante`
+- **de** Deutsch: `Agora ist Teil des kostenpflichtigen Tarifs`
+- **it** Italiano: `Agora fa parte del piano a pagamento`
+- **pt** Português: `Agora faz parte do plano pago`
+- **nl** Nederlands: `Agora hoort bij het betaalde abonnement`
+- **pl** Polski: `Agora jest częścią płatnego planu`
+- **ru** Русский: `Agora входит в платный тариф`
+- **tr** Türkçe: `Agora ücretli planın parçasıdır`
+- **ar** العربية: `Agora جزء من الخطة المدفوعة`
+- **hi** हिन्दी: `Agora सशुल्क योजना का हिस्सा है`
+- **mr** मराठी: `Agora सशुल्क योजनेचा भाग आहे`
+- **ja** 日本語: `Agoraは有料プランの機能です`
+- **zh-Hans** 简体中文: `Agora 属于付费计划功能`
+
+### `agora.joinCircle`
+
+- **en** (source, unapproved): Join the circle
+- **es** Español: `Unirse al círculo`
+- **fr** Français: `Rejoindre le cercle`
+- **de** Deutsch: `Dem Kreis beitreten`
+- **it** Italiano: `Unisciti al cerchio`
+- **pt** Português: `Entrar no círculo`
+- **nl** Nederlands: `Deelnemen aan de kring`
+- **pl** Polski: `Dołącz do kręgu`
+- **ru** Русский: `Войти в круг`
+- **tr** Türkçe: `Çembere katıl`
+- **ar** العربية: `انضم إلى الحلقة`
+- **hi** हिन्दी: `मंडली से जुड़ें`
+- **mr** मराठी: `मंडळात सामील व्हा`
+- **ja** 日本語: `サークルに参加する`
+- **zh-Hans** 简体中文: `加入共写圈`
+
+### `agora.circleDrawerTitle`
+
+- **en** (source, unapproved): In the circle
+- **es** Español: `En el círculo`
+- **fr** Français: `Dans le cercle`
+- **de** Deutsch: `Im Kreis`
+- **it** Italiano: `Nel cerchio`
+- **pt** Português: `No círculo`
+- **nl** Nederlands: `In de kring`
+- **pl** Polski: `W kręgu`
+- **ru** Русский: `В круге`
+- **tr** Türkçe: `Çemberde`
+- **ar** العربية: `في الحلقة`
+- **hi** हिन्दी: `मंडली में`
+- **mr** मराठी: `मंडळात`
+- **ja** 日本語: `サークルのメンバー`
+- **zh-Hans** 简体中文: `圈内成员`
+
+### `agora.inviteHeading`
+
+- **en** (source, unapproved): Invite to the circle
+- **es** Español: `Invitar al círculo`
+- **fr** Français: `Inviter dans le cercle`
+- **de** Deutsch: `In den Kreis einladen`
+- **it** Italiano: `Invita nel cerchio`
+- **pt** Português: `Convidar para o círculo`
+- **nl** Nederlands: `Uitnodigen voor de kring`
+- **pl** Polski: `Zaproś do kręgu`
+- **ru** Русский: `Пригласить в круг`
+- **tr** Türkçe: `Çembere davet et`
+- **ar** العربية: `دعوة إلى الحلقة`
+- **hi** हिन्दी: `मंडली में आमंत्रित करें`
+- **mr** मराठी: `मंडळात निमंत्रण द्या`
+- **ja** 日本語: `サークルに招待`
+- **zh-Hans** 简体中文: `邀请加入共写圈`
+
+### `agora.inviteEmailLabel`
+
+- **en** (source, unapproved): Email address
+- **es** Español: `Correo electrónico`
+- **fr** Français: `Adresse e-mail`
+- **de** Deutsch: `E-Mail-Adresse`
+- **it** Italiano: `Indirizzo email`
+- **pt** Português: `Endereço de email`
+- **nl** Nederlands: `E-mailadres`
+- **pl** Polski: `Adres e-mail`
+- **ru** Русский: `Электронная почта`
+- **tr** Türkçe: `E-posta adresi`
+- **ar** العربية: `البريد الإلكتروني`
+- **hi** हिन्दी: `ईमेल पता`
+- **mr** मराठी: `ईमेल पत्ता`
+- **ja** 日本語: `メールアドレス`
+- **zh-Hans** 简体中文: `电子邮箱`
+
+### `agora.inviteRoleLabel`
+
+- **en** (source, unapproved): Role
+- **es** Español: `Rol`
+- **fr** Français: `Rôle`
+- **de** Deutsch: `Rolle`
+- **it** Italiano: `Ruolo`
+- **pt** Português: `Função`
+- **nl** Nederlands: `Rol`
+- **pl** Polski: `Rola`
+- **ru** Русский: `Роль`
+- **tr** Türkçe: `Rol`
+- **ar** العربية: `الدور`
+- **hi** हिन्दी: `भूमिका`
+- **mr** मराठी: `भूमिका`
+- **ja** 日本語: `役割`
+- **zh-Hans** 简体中文: `角色`
+
+### `agora.inviteSend`
+
+- **en** (source, unapproved): Send invitation
+- **es** Español: `Enviar invitación`
+- **fr** Français: `Envoyer l’invitation`
+- **de** Deutsch: `Einladung senden`
+- **it** Italiano: `Invia invito`
+- **pt** Português: `Enviar convite`
+- **nl** Nederlands: `Uitnodiging versturen`
+- **pl** Polski: `Wyślij zaproszenie`
+- **ru** Русский: `Отправить приглашение`
+- **tr** Türkçe: `Davet gönder`
+- **ar** العربية: `إرسال الدعوة`
+- **hi** हिन्दी: `निमंत्रण भेजें`
+- **mr** मराठी: `निमंत्रण पाठवा`
+- **ja** 日本語: `招待を送る`
+- **zh-Hans** 简体中文: `发送邀请`
+
+### `agora.role.owner`
+
+- **en** (source, unapproved): Owner
+- **es** Español: `Propietario`
+- **fr** Français: `Propriétaire`
+- **de** Deutsch: `Eigentümer`
+- **it** Italiano: `Proprietario`
+- **pt** Português: `Proprietário`
+- **nl** Nederlands: `Eigenaar`
+- **pl** Polski: `Właściciel`
+- **ru** Русский: `Владелец`
+- **tr** Türkçe: `Sahip`
+- **ar** العربية: `المالك`
+- **hi** हिन्दी: `स्वामी`
+- **mr** मराठी: `मालक`
+- **ja** 日本語: `オーナー`
+- **zh-Hans** 简体中文: `所有者`
+
+### `agora.role.co_author`
+
+- **en** (source, unapproved): Co-author
+- **es** Español: `Coautor`
+- **fr** Français: `Co-auteur`
+- **de** Deutsch: `Co-Autor`
+- **it** Italiano: `Coautore`
+- **pt** Português: `Coautor`
+- **nl** Nederlands: `Co-auteur`
+- **pl** Polski: `Współautor`
+- **ru** Русский: `Соавтор`
+- **tr** Türkçe: `Ortak yazar`
+- **ar** العربية: `مؤلف مشارك`
+- **hi** हिन्दी: `सह-लेखक`
+- **mr** मराठी: `सह-लेखक`
+- **ja** 日本語: `共著者`
+- **zh-Hans** 简体中文: `合著者`
+
+### `agora.role.viewer`
+
+- **en** (source, unapproved): Viewer
+- **es** Español: `Lector`
+- **fr** Français: `Lecteur`
+- **de** Deutsch: `Betrachter`
+- **it** Italiano: `Lettore`
+- **pt** Português: `Leitor`
+- **nl** Nederlands: `Lezer`
+- **pl** Polski: `Czytelnik`
+- **ru** Русский: `Читатель`
+- **tr** Türkçe: `İzleyici`
+- **ar** العربية: `قارئ`
+- **hi** हिन्दी: `दर्शक`
+- **mr** मराठी: `वाचक`
+- **ja** 日本語: `閲覧者`
+- **zh-Hans** 简体中文: `只读成员`
+
+### `agora.viewerReadOnly`
+
+- **en** (source, unapproved): You are a viewer in this circle — editing is read-only.
+- **es** Español: `Eres lector en este círculo — la edición es solo de lectura.`
+- **fr** Français: `Vous êtes lecteur dans ce cercle — la modification est en lecture seule.`
+- **de** Deutsch: `Sie sind Betrachter in diesem Kreis — das Buch ist schreibgeschützt.`
+- **it** Italiano: `Sei lettore in questo cerchio — la modifica è in sola lettura.`
+- **pt** Português: `É leitor neste círculo — a edição é só de leitura.`
+- **nl** Nederlands: `U bent lezer in deze kring — bewerken is alleen-lezen.`
+- **pl** Polski: `Jesteś czytelnikiem w tym kręgu — edycja jest tylko do odczytu.`
+- **ru** Русский: `Ваша роль — читатель; редактирование доступно только для чтения.`
+- **tr** Türkçe: `Bu çemberde izleyicisiniz — düzenleme salt okunurdur.`
+- **ar** العربية: `أنت قارئ في هذه الحلقة — التعديل للقراءة فقط.`
+- **hi** हिन्दी: `आप इस मंडली में दर्शक हैं — संपादन केवल पढ़ने के लिए है।`
+- **mr** मराठी: `तुम्ही या मंडळात वाचक आहात — संपादन फक्त वाचण्यासाठी आहे.`
+- **ja** 日本語: `このサークルでは閲覧者です — 編集は読み取り専用です。`
+- **zh-Hans** 简体中文: `你是此圈中的只读成员 — 编辑器处于只读状态。`
+
+### `agora.lapsedReadOnly`
+
+- **en** (source, unapproved): Your Beuk subscription has paused. Reading and exporting stay open; renew to write in this circle.
+- **es** Español: `Tu suscripción de Beuk está en pausa. La lectura y exportación siguen abiertas; renueva para escribir en este círculo.`
+- **fr** Français: `Votre abonnement Beuk est en pause. La lecture et l’export restent ouverts ; renouvelez pour écrire dans ce cercle.`
+- **de** Deutsch: `Ihr Beuk-Abo pausiert. Lesen und Exportieren bleiben offen; erneuern Sie, um in diesem Kreis zu schreiben.`
+- **it** Italiano: `Il tuo abbonamento Beuk è in pausa. Lettura ed esportazione restano aperte; rinnova per scrivere in questo cerchio.`
+- **pt** Português: `A sua subscrição Beuk está em pausa. Leitura e exportação continuam abertas; renove para escrever neste círculo.`
+- **nl** Nederlands: `Uw Beuk-abonnement is gepauzeerd. Lezen en exporteren blijven open; verleng om in deze kring te schrijven.`
+- **pl** Polski: `Twoja subskrypcja Beuk jest wstrzymana. Czytanie i eksport działają nadal; odnów, aby pisać w tym kręgu.`
+- **ru** Русский: `Подписка Beuk приостановлена. Чтение и экспорт доступны; продлите подписку, чтобы писать в этом круге.`
+- **tr** Türkçe: `Beuk aboneliğiniz duraklatıldı. Okuma ve dışa aktarma açık kalır; yazmak için yenileyin.`
+- **ar** العربية: `اشتراك Beuk متوقف مؤقتاً. تبقى القراءة والتصدير مفتوحتين؛ جدّد الاشتراك للكتابة في هذه الحلقة.`
+- **hi** हिन्दी: `आपकी Beuk सदस्यता रुकी हुई है। पढ़ना और निर्यात खुला है; इस मंडली में लिखने के लिए नवीनीकरण करें।`
+- **mr** मराठी: `तुमचे Beuk सदस्यत्व थांबले आहे. वाचन व निर्यात सुरू राहते; या मंडळात लिहिण्यासाठी नूतनीकरण करा.`
+- **ja** 日本語: `Beukの契約が一時停止中です。閲覧と書き出しは継続できます。執筆するには更新してください。`
+- **zh-Hans** 简体中文: `你的 Beuk 订阅已暂停。阅读与导出仍可用；续订即可继续在此圈中写作。`
+
+### `agora.removeConfirm`
+
+- **en** (source, unapproved): {name} loses access now. Beuk removes the book from their devices the next time they open it. What they wrote stays in the book.
+- **es** Español: `{name} pierde el acceso ahora. Beuk eliminará el libro de sus dispositivos la próxima vez que lo abra. Lo que escribió permanece en el libro.`
+- **fr** Français: `{name} perd l’accès maintenant. Beuk supprimera le livre de ses appareils à sa prochaine ouverture. Ce qu’il a écrit reste dans le livre.`
+- **de** Deutsch: `{name} verliert jetzt den Zugang. Beuk entfernt das Buch beim nächsten Öffnen von seinen Geräten. Was geschrieben wurde, bleibt im Buch.`
+- **it** Italiano: `{name} perde subito l’accesso. Beuk rimuoverà il libro dai suoi dispositivi alla prossima apertura. Ciò che ha scritto resta nel libro.`
+- **pt** Português: `{name} perde o acesso agora. O Beuk remove o livro dos seus dispositivos da próxima vez que o abrir. O que escreveu fica no livro.`
+- **nl** Nederlands: `{name} verliest nu de toegang. Beuk verwijdert het boek van hun apparaten zodra ze het weer openen. Wat ze schreven blijft in het boek.`
+- **pl** Polski: `{name} traci teraz dostęp. Beuk usunie książkę z jego urządzeń przy następnym otwarciu. To, co napisał, zostaje w książce.`
+- **ru** Русский: `{name} теряет доступ сейчас. Beuk удалит книгу с его устройств при следующем открытии. Написанное останется в книге.`
+- **tr** Türkçe: `{name} erişimini hemen kaybeder. Beuk kitabı bir sonraki açılışta cihazlarından kaldırır. Yazdıkları kitapta kalır.`
+- **ar** العربية: `يفقد {name} الوصول الآن. سيزيل Beuk الكتاب من أجهزته عند فتحه التالي. ما كتبه يبقى في الكتاب.`
+- **hi** हिन्दी: `{name} की पहुँच अभी समाप्त हो जाएगी। अगली बार खोलने पर Beuk उनके उपकरणों से पुस्तक हटा देगा। उन्होंने जो लिखा है वह पुस्तक में रहेगा।`
+- **mr** मराठी: `{name} यांचा प्रवेश आताच बंद होईल. पुढील वेळी उघडल्यावर Beuk त्यांच्या उपकरणांवरून पुस्तक काढून टाकेल. त्यांनी लिहिलेले पुस्तकात राहील.`
+- **ja** 日本語: `{name}のアクセス権を今すぐ取り消します。次回開いたときにデバイスから本が削除されます。書いた内容は本に残ります。`
+- **zh-Hans** 简体中文: `{name} 将立即失去访问权限。下次打开时 Beuk 会从其设备移除此书。对方写下的内容仍保留在书中。`
+
+### `agora.removedHeadline`
+
+- **en** (source, unapproved): {owner} removed you from {book} on {date}. It will be removed from this device.
+- **es** Español: `{owner} te eliminó de {book} el {date}. Se eliminará de este dispositivo.`
+- **fr** Français: `{owner} vous a retiré de {book} le {date}. Il sera supprimé de cet appareil.`
+- **de** Deutsch: `{owner} hat Sie am {date} aus {book} entfernt. Es wird von diesem Gerät entfernt.`
+- **it** Italiano: `{owner} ti ha rimosso da {book} il {date}. Verrà rimosso da questo dispositivo.`
+- **pt** Português: `{owner} removeu-o de {book} em {date}. Será removido deste dispositivo.`
+- **nl** Nederlands: `{owner} heeft u op {date} verwijderd uit {book}. Het wordt van dit apparaat verwijderd.`
+- **pl** Polski: `{owner} usunął Cię z {book} dnia {date}. Książka zostanie usunięta z tego urządzenia.`
+- **ru** Русский: `{owner} удалил вас из {book} ({date}). Книга будет удалена с этого устройства.`
+- **tr** Türkçe: `{owner} sizi {date} tarihinde {book} kitabından çıkardı. Bu cihazdan kaldırılacak.`
+- **ar** العربية: `أزالَك {owner} من {book} في {date}. سيتم حذفه من هذا الجهاز.`
+- **hi** हिन्दी: `{owner} ने {date} को आपको {book} से हटा दिया। इसे इस उपकरण से हटा दिया जाएगा।`
+- **mr** मराठी: `{owner} यांनी {date} रोजी तुम्हाला {book} मधून काढून टाकले. ते या उपकरणावरून काढले जाईल.`
+- **ja** 日本語: `{date}に{owner}があなたを「{book}」から外しました。このデバイスから削除されます。`
+- **zh-Hans** 简体中文: `{owner} 于 {date} 将你移出了《{book}》。此书将从此设备移除。`
+
+### `agora.removedUnsynced`
+
+- **en** (source, unapproved): {n} changes made on this device never reached the circle and will be lost.
+- **es** Español: `{n} cambios hechos en este dispositivo nunca llegaron al círculo y se perderán.`
+- **fr** Français: `{n} modifications faites sur cet appareil n’ont jamais atteint le cercle et seront perdues.`
+- **de** Deutsch: `{n} Änderungen auf diesem Gerät haben den Kreis nie erreicht und gehen verloren.`
+- **it** Italiano: `{n} modifiche fatte su questo dispositivo non hanno mai raggiunto il cerchio e andranno perse.`
+- **pt** Português: `{n} alterações feitas neste dispositivo nunca chegaram ao círculo e perder-se-ão.`
+- **nl** Nederlands: `{n} wijzigingen op dit apparaat hebben de kring nooit bereikt en gaan verloren.`
+- **pl** Polski: `Zmiany z tego urządzenia ({n}) nie dotarły do kręgu i zostaną utracone.`
+- **ru** Русский: `Изменений с этого устройства, не дошедших до круга и подлежащих потере: {n}.`
+- **tr** Türkçe: `Bu cihazda yapılan {n} değişiklik çembere hiç ulaşmadı ve kaybolacak.`
+- **ar** العربية: `{n} تغييرات على هذا الجهاز لم تصل إلى الحلقة وستُفقد.`
+- **hi** हिन्दी: `इस उपकरण पर किए गए {n} बदलाव कभी मंडली तक नहीं पहुँचे और खो जाएंगे।`
+- **mr** मराठी: `या उपकरणावर केलेले {n} बदल मंडळापर्यंत कधीच पोहोचले नाहीत आणि नष्ट होतील.`
+- **ja** 日本語: `このデバイスで行った{n}件の変更はサークルに届かず失われます。`
+- **zh-Hans** 简体中文: `此设备上有 {n} 项更改从未同步到共写圈，将会丢失。`
+
+### `agora.removedUnsyncedOne`
+
+- **en** (source, unapproved): 1 change made on this device never reached the circle and will be lost.
+- **es** Español: `1 cambio hecho en este dispositivo nunca llegó al círculo y se perderá.`
+- **fr** Français: `1 modification faite sur cet appareil n’a jamais atteint le cercle et sera perdue.`
+- **de** Deutsch: `1 Änderung auf diesem Gerät hat den Kreis nie erreicht und geht verloren.`
+- **it** Italiano: `1 modifica fatta su questo dispositivo non ha mai raggiunto il cerchio e andrà persa.`
+- **pt** Português: `1 alteração feita neste dispositivo nunca chegou ao círculo e perder-se-á.`
+- **nl** Nederlands: `1 wijziging op dit apparaat heeft de kring nooit bereikt en gaat verloren.`
+- **pl** Polski: `1 zmiana z tego urządzenia nie dotarła do kręgu i zostanie utracona.`
+- **ru** Русский: `1 изменение с этого устройства не дошло до круга и будет потеряно.`
+- **tr** Türkçe: `Bu cihazda yapılan 1 değişiklik çembere hiç ulaşmadı ve kaybolacak.`
+- **ar** العربية: `تغيير واحد على هذا الجهاز لم يصل إلى الحلقة وسيُفقد.`
+- **hi** हिन्दी: `इस उपकरण पर किया गया 1 बदलाव कभी मंडली तक नहीं पहुँचा और खो जाएगा।`
+- **mr** मराठी: `या उपकरणावर केलेला 1 बदल मंडळापर्यंत कधीच पोहोचला नाही आणि नष्ट होईल.`
+- **ja** 日本語: `このデバイスで行った1件の変更はサークルに届かず失われます。`
+- **zh-Hans** 简体中文: `此设备上有 1 项更改从未同步到共写圈，将会丢失。`
+
+### `agora.removedDismiss`
+
+- **en** (source, unapproved): Remove from this device
+- **es** Español: `Eliminar de este dispositivo`
+- **fr** Français: `Supprimer de cet appareil`
+- **de** Deutsch: `Von diesem Gerät entfernen`
+- **it** Italiano: `Rimuovi da questo dispositivo`
+- **pt** Português: `Remover deste dispositivo`
+- **nl** Nederlands: `Verwijderen van dit apparaat`
+- **pl** Polski: `Usuń z tego urządzenia`
+- **ru** Русский: `Удалить с этого устройства`
+- **tr** Türkçe: `Bu cihazdan kaldır`
+- **ar** العربية: `إزالة من هذا الجهاز`
+- **hi** हिन्दी: `इस उपकरण से हटाएँ`
+- **mr** मराठी: `या उपकरणावरून काढा`
+- **ja** 日本語: `このデバイスから削除`
+- **zh-Hans** 简体中文: `从此设备移除`
+
+### `agora.presenceJoined`
+
+- **en** (source, unapproved): {name} joined the circle
+- **es** Español: `{name} se unió al círculo`
+- **fr** Français: `{name} a rejoint le cercle`
+- **de** Deutsch: `{name} ist dem Kreis beigetreten`
+- **it** Italiano: `{name} è entrato nel cerchio`
+- **pt** Português: `{name} entrou no círculo`
+- **nl** Nederlands: `{name} is toegetreden tot de kring`
+- **pl** Polski: `{name} dołączył do kręgu`
+- **ru** Русский: `{name} вошёл в круг`
+- **tr** Türkçe: `{name} çembere katıldı`
+- **ar** العربية: `انضم {name} إلى الحلقة`
+- **hi** हिन्दी: `{name} मंडली में शामिल हुए`
+- **mr** मराठी: `{name} मंडळात सामील झाले`
+- **ja** 日本語: `{name}がサークルに参加しました`
+- **zh-Hans** 简体中文: `{name} 加入了共写圈`
+
+### `agora.presenceLeft`
+
+- **en** (source, unapproved): {name} left the circle
+- **es** Español: `{name} salió del círculo`
+- **fr** Français: `{name} a quitté le cercle`
+- **de** Deutsch: `{name} hat den Kreis verlassen`
+- **it** Italiano: `{name} ha lasciato il cerchio`
+- **pt** Português: `{name} saiu do círculo`
+- **nl** Nederlands: `{name} heeft de kring verlaten`
+- **pl** Polski: `{name} opuścił krąg`
+- **ru** Русский: `{name} покинул круг`
+- **tr** Türkçe: `{name} çemberden ayrıldı`
+- **ar** العربية: `غادر {name} الحلقة`
+- **hi** हिन्दी: `{name} मंडली से बाहर गए`
+- **mr** मराठी: `{name} मंडळातून बाहेर पडले`
+- **ja** 日本語: `{name}がサークルを退出しました`
+- **zh-Hans** 简体中文: `{name} 离开了共写圈`
+
+### `agora.leaveCircle`
+
+- **en** (source, unapproved): Leave this circle
+- **es** Español: `Salir de este círculo`
+- **fr** Français: `Quitter ce cercle`
+- **de** Deutsch: `Diesen Kreis verlassen`
+- **it** Italiano: `Lascia questo cerchio`
+- **pt** Português: `Sair deste círculo`
+- **nl** Nederlands: `Deze kring verlaten`
+- **pl** Polski: `Opuść ten krąg`
+- **ru** Русский: `Покинуть круг`
+- **tr** Türkçe: `Bu çemberden ayrıl`
+- **ar** العربية: `مغادرة هذه الحلقة`
+- **hi** हिन्दी: `यह मंडली छोड़ें`
+- **mr** मराठी: `हे मंडळ सोडा`
+- **ja** 日本語: `このサークルを抜ける`
+- **zh-Hans** 简体中文: `退出此共写圈`
+
+### `agora.leaveConfirm`
+
+- **en** (source, unapproved): You will lose access to {book} and Beuk will remove it from this device. What you wrote stays in the book.
+- **es** Español: `Perderás el acceso a {book} y Beuk lo eliminará de este dispositivo. Lo que escribiste permanece en el libro.`
+- **fr** Français: `Vous perdrez l’accès à {book} et Beuk le supprimera de cet appareil. Ce que vous avez écrit reste dans le livre.`
+- **de** Deutsch: `Sie verlieren den Zugang zu {book} und Beuk entfernt es von diesem Gerät. Was Sie geschrieben haben, bleibt im Buch.`
+- **it** Italiano: `Perderai l’accesso a {book} e Beuk lo rimuoverà da questo dispositivo. Ciò che hai scritto resta nel libro.`
+- **pt** Português: `Perderá o acesso a {book} e o Beuk removê-lo-á deste dispositivo. O que escreveu fica no livro.`
+- **nl** Nederlands: `U verliest de toegang tot {book} en Beuk verwijdert het van dit apparaat. Wat u schreef blijft in het boek.`
+- **pl** Polski: `Stracisz dostęp do {book}, a Beuk usunie ją z tego urządzenia. To, co napisałeś, zostaje w książce.`
+- **ru** Русский: `Вы потеряете доступ к {book}, и Beuk удалит её с этого устройства. Написанное вами останется в книге.`
+- **tr** Türkçe: `{book} erişimini kaybedeceksiniz ve Beuk onu bu cihazdan kaldıracak. Yazdıklarınız kitapta kalır.`
+- **ar** العربية: `ستفقد الوصول إلى {book} وسيزيله Beuk من هذا الجهاز. ما كتبته يبقى في الكتاب.`
+- **hi** हिन्दी: `आपकी {book} तक पहुँच समाप्त हो जाएगी और Beuk इसे इस उपकरण से हटा देगा। आपका लिखा पुस्तक में रहेगा।`
+- **mr** मराठी: `तुमचा {book} वरील प्रवेश संपेल आणि Beuk ते या उपकरणावरून काढून टाकेल. तुम्ही लिहिलेले पुस्तकात राहील.`
+- **ja** 日本語: `「{book}」へのアクセスを失い、このデバイスから削除されます。書いた内容は本に残ります。`
+- **zh-Hans** 简体中文: `你将失去对《{book}》的访问权限，Beuk 会将其从此设备移除。你写下的内容仍保留在书中。`
+
+### `agora.startSaveFirst`
+
+- **en** (source, unapproved): Save your latest edits to the shelf before starting a circle.
+- **es** Español: `Guarda tus últimos cambios en el estante antes de iniciar un círculo.`
+- **fr** Français: `Enregistrez vos dernières modifications avant de créer un cercle.`
+- **de** Deutsch: `Speichern Sie zuerst Ihre letzten Änderungen, bevor Sie einen Kreis starten.`
+- **it** Italiano: `Salva prima le ultime modifiche sullo scaffale prima di avviare un cerchio.`
+- **pt** Português: `Guarde primeiro as últimas alterações antes de iniciar um círculo.`
+- **nl** Nederlands: `Sla eerst uw laatste wijzigingen op voordat u een kring start.`
+- **pl** Polski: `Zapisz najpierw ostatnie zmiany na półce przed rozpoczęciem kręgu.`
+- **ru** Русский: `Сначала сохраните последние правки на полку, прежде чем создавать круг.`
+- **tr** Türkçe: `Çember başlatmadan önce son düzenlemelerinizi rafa kaydedin.`
+- **ar** العربية: `احفظ أحدث تعديلاتك على الرف قبل بدء حلقة.`
+- **hi** हिन्दी: `मंडली शुरू करने से पहले अपने ताज़ा बदलाव शेल्फ़ पर सहेजें।`
+- **mr** मराठी: `मंडळ सुरू करण्यापूर्वी तुमचे नवीन बदल शेल्फवर जतन करा.`
+- **ja** 日本語: `サークルを始める前に最新の編集を棚に保存してください。`
+- **zh-Hans** 简体中文: `创建共写圈前，请先将最新编辑保存到书架。`
+
+### `agora.startConfirm`
+
+- **en** (source, unapproved): Start an Agora circle for {book}? Anyone you invite will write live with you.
+- **es** Español: `¿Iniciar un círculo de Agora para {book}? Quienes invites escribirán en vivo contigo.`
+- **fr** Français: `Créer un cercle Agora pour {book} ? Les personnes invitées écriront en direct avec vous.`
+- **de** Deutsch: `Einen Agora-Kreis für {book} starten? Eingeladene schreiben live mit Ihnen.`
+- **it** Italiano: `Avviare un cerchio Agora per {book}? Chi inviti scriverà dal vivo con te.`
+- **pt** Português: `Iniciar um círculo Agora para {book}? Quem convidar escreverá consigo em direto.`
+- **nl** Nederlands: `Een Agora-kring starten voor {book}? Genodigden schrijven live met u mee.`
+- **pl** Polski: `Rozpocząć krąg Agora dla {book}? Zaproszone osoby będą pisać z Tobą na żywo.`
+- **ru** Русский: `Создать круг Agora для {book}? Приглашённые смогут писать вместе с вами в реальном времени.`
+- **tr** Türkçe: `{book} için bir Agora çemberi başlatılsın mı? Davet ettikleriniz sizinle canlı yazar.`
+- **ar** العربية: `هل تريد بدء حلقة Agora لكتاب {book}؟ سيكتب المدعوون معك مباشرة.`
+- **hi** हिन्दी: `{book} के लिए Agora मंडली शुरू करें? जिन्हें आप आमंत्रित करेंगे वे आपके साथ लाइव लिखेंगे।`
+- **mr** मराठी: `{book} साठी Agora मंडळ सुरू करायचे का? तुम्ही निमंत्रित केलेले लेखक तुमच्यासोबत थेट लिहितील.`
+- **ja** 日本語: `「{book}」のAgoraサークルを始めますか？招待した人とリアルタイムで執筆できます。`
+- **zh-Hans** 简体中文: `要为《{book}》创建 Agora 共写圈吗？受邀成员将与你实时共写。`
+
+### `agora.soloSplitNotice`
+
+- **en** (source, unapproved): Your earlier unsynced solo edits were kept in a separate solo book on this device.
+- **es** Español: `Tus cambios anteriores sin sincronizar se conservaron en un libro individual aparte en este dispositivo.`
+- **fr** Français: `Vos modifications hors ligne précédentes ont été conservées dans un livre séparé sur cet appareil.`
+- **de** Deutsch: `Ihre früheren nicht synchronisierten Änderungen wurden als eigenes Buch auf diesem Gerät behalten.`
+- **it** Italiano: `Le tue modifiche precedenti non sincronizzate sono state conservate in un libro separato su questo dispositivo.`
+- **pt** Português: `As suas alterações anteriores não sincronizadas foram mantidas num livro separado neste dispositivo.`
+- **nl** Nederlands: `Uw eerdere niet-gesynchroniseerde bewerkingen zijn bewaard in een apart boek op dit apparaat.`
+- **pl** Polski: `Wcześniejsze niezsynchronizowane zmiany zostały zachowane jako osobna książka na tym urządzeniu.`
+- **ru** Русский: `Ваши прежние несинхронизированные правки сохранены как отдельная книга на этом устройстве.`
+- **tr** Türkçe: `Önceki eşitlenmemiş düzenlemeleriniz bu cihazda ayrı bir kitap olarak saklandı.`
+- **ar** العربية: `تم حفظ تعديلاتك الفردية غير المتزامنة في كتاب منفصل على هذا الجهاز.`
+- **hi** हिन्दी: `आपके पहले के असिंक किए गए बदलाव इस उपकरण पर एक अलग पुस्तक में सुरक्षित रखे गए हैं।`
+- **mr** मराठी: `तुमचे पूर्वीचे सिंक न झालेले बदल या उपकरणावर वेगळ्या पुस्तकात जतन ठेवले आहेत.`
+- **ja** 日本語: `以前の未同期の編集はこのデバイスに別の単独の本として残しました。`
+- **zh-Hans** 简体中文: `你此前未同步的个人编辑已保留为此设备上的另一本独立书稿。`
+
+### Round 2: the 83 keys added (2026-12-12)
+
+### `agora.closeCircle`
+
+- **en** (source, unapproved): Close circle
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.closeCircleTitle`
+
+- **en** (source, unapproved): Close circle and return to solo
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.closeCircleConfirm`
+
+- **en** (source, unapproved): Close this circle and return “{book}” to solo mode? Everyone else loses access now, and everything written stays in your book.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.closeCircleSuccess`
+
+- **en** (source, unapproved): Circle closed — book returned to solo mode
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.removeMember`
+
+- **en** (source, unapproved): Remove
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.removeMemberAria`
+
+- **en** (source, unapproved): Remove {name}
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.ownerOnlyClose`
+
+- **en** (source, unapproved): Only the book owner can close this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.updateTooLarge`
+
+- **en** (source, unapproved): A change is too large to sync (over 4 MB) — {n} changes waiting
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.updateTooLargeOne`
+
+- **en** (source, unapproved): A change is too large to sync (over 4 MB) — 1 change waiting
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.closedHeadline`
+
+- **en** (source, unapproved): {owner} closed the circle for {book} on {date}. It will be removed from this device.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.bookDeletedHeadline`
+
+- **en** (source, unapproved): {owner} deleted {book} on {date}. It will be removed from this device.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.ownerDeletedHeadline`
+
+- **en** (source, unapproved): {owner} deleted their Beuk account on {date}. {book} will be removed from this device.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.inviteWrongEmail`
+
+- **en** (source, unapproved): This invitation was sent to a different email address. Sign in with the invited address to accept it.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.titleValid`
+
+- **en** (source, unapproved): You’re invited into the circle of {book} — Agora
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.titleInvalid`
+
+- **en** (source, unapproved): Invitation — Agora
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.headline`
+
+- **en** (source, unapproved): You’re invited into the circle of {book}
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.subtitle`
+
+- **en** (source, unapproved): {owner} invited you to join as {role}.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.notFoundHeading`
+
+- **en** (source, unapproved): This invitation could not be found
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.notFoundCopy`
+
+- **en** (source, unapproved): Check the link in your email, or ask the book owner to send a fresh invitation.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.expiredHeading`
+
+- **en** (source, unapproved): This invitation has expired
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.expiredCopy`
+
+- **en** (source, unapproved): Agora invitations keep for 14 days. Ask the book owner to send a new invitation.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.revokedHeading`
+
+- **en** (source, unapproved): This invitation was revoked
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.revokedCopy`
+
+- **en** (source, unapproved): The book owner cancelled this invitation before it was used.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.acceptedHeading`
+
+- **en** (source, unapproved): This invitation has already been used
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.acceptedCopy`
+
+- **en** (source, unapproved): If you already joined this circle, open Beuk Studio to find the book on your shelf.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.disabledHeading`
+
+- **en** (source, unapproved): Agora is not enabled on this server
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.disabledCopy`
+
+- **en** (source, unapproved): Live co-writing is currently turned off here.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.goToStudio`
+
+- **en** (source, unapproved): Go to Beuk Studio
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.openInStudio`
+
+- **en** (source, unapproved): Open in Beuk Studio
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.alreadyMember`
+
+- **en** (source, unapproved): You are already in this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.signInPrompt`
+
+- **en** (source, unapproved): Sign in or create a Beuk account with {email} to join this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.signInCta`
+
+- **en** (source, unapproved): Sign in to join
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.createAccountCta`
+
+- **en** (source, unapproved): Create account and join
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.passwordLabel`
+
+- **en** (source, unapproved): Password
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.switchToRegister`
+
+- **en** (source, unapproved): New to Beuk? Create an account
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.switchToLogin`
+
+- **en** (source, unapproved): Already have an account? Sign in
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.wrongEmail`
+
+- **en** (source, unapproved): This invitation was sent to {invitedEmail}, but you are signed in as {currentEmail}. Sign out and sign in with {invitedEmail} to join.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.signOutAndSwitch`
+
+- **en** (source, unapproved): Sign out and switch account
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.paidNote`
+
+- **en** (source, unapproved): Your invitation stays open until {expires}. Subscribe to a paid Beuk plan to join this circle — Beuk’s free trial does not include Agora.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.viewPlans`
+
+- **en** (source, unapproved): View Beuk plans
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.signedInAs`
+
+- **en** (source, unapproved): Signed in as {email}. Accepting adds “{book}” to your shelf in Beuk Studio.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.joining`
+
+- **en** (source, unapproved): Joining the circle…
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.couldNotAccept`
+
+- **en** (source, unapproved): Could not accept this invitation.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.networkError`
+
+- **en** (source, unapproved): Network error — please try again.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.landing.footerNote`
+
+- **en** (source, unapproved): Agora by Beuk · Invitations are single-use and valid for 14 days.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.inviteSubject`
+
+- **en** (source, V's approved wording, restored 2026-12-12; round 2 had replaced it): {owner} invited you to write {book} with them in Agora
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.email.inviteBody`
+
+- **en** (source, V's approved wording, restored 2026-12-12; round 2 had replaced it): {owner} asked you into the circle of {book}, as a {role}. Let's collaborate and write together.
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.email.inviteExpiry`
+
+- **en** (source, V's approved wording, restored 2026-12-12; round 2 had replaced it): This invitation keeps for {days} days.
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.email.removedSubject`
+
+- **en** (source, unapproved): You were removed from the circle of {book}
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.removedHeadline`
+
+- **en** (source, unapproved): Access to “{book}” has ended
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.removedBody`
+
+- **en** (source, unapproved): {owner} removed you from the Agora circle for “{book}”. Beuk will remove the book from your devices the next time you open it. What you wrote stays in the book.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.closedSubject`
+
+- **en** (source, unapproved): The circle for {book} was closed
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.closedHeadline`
+
+- **en** (source, unapproved): The circle for “{book}” has closed
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.closedBody`
+
+- **en** (source, unapproved): {owner} closed the Agora circle for “{book}” and returned the book to solo mode. Beuk will remove the book from your devices the next time you open it. What you wrote stays in the book.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.bookDeletedSubject`
+
+- **en** (source, unapproved): “{book}” was deleted by its owner
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.bookDeletedHeadline`
+
+- **en** (source, unapproved): “{book}” is no longer available
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.bookDeletedBody`
+
+- **en** (source, unapproved): {owner} deleted “{book}”. Beuk will remove the book from your devices the next time you open it.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.ownerDeletedSubject`
+
+- **en** (source, unapproved): “{book}” is no longer shared on Beuk
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.ownerDeletedHeadline`
+
+- **en** (source, unapproved): The circle for “{book}” has ended
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.email.ownerDeletedBody`
+
+- **en** (source, unapproved): {owner} deleted their Beuk account, which ended the Agora circle for “{book}”. Beuk will remove the book from your devices the next time you open it.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.exportHeading`
+
+- **en** (source, unapproved): Agora — Live Writing Circle
+- **es** Español: `Agora — Círculo de escritura en vivo`
+- **fr** Français: `Agora — Cercle d’écriture en direct`
+- **de** Deutsch: `Agora — Live-Schreibkreis`
+- **it** Italiano: `Agora — Circolo di scrittura dal vivo`
+- **pt** Português: `Agora — Círculo de escrita ao vivo`
+- **nl** Nederlands: `Agora — Live schrijfkring`
+- **pl** Polski: `Agora — Krąg pisania na żywo`
+- **ru** Русский: `Agora — Круг совместного письма`
+- **tr** Türkçe: `Agora — Canlı Yazım Çemberi`
+- **ar** العربية: `Agora — دائرة الكتابة المباشرة`
+- **hi** हिन्दी: `Agora — लाइव लेखन मंडल`
+- **mr** मराठी: `Agora — थेट लेखन मंडळ`
+- **ja** 日本語: `Agora — ライブ共同執筆サークル`
+- **zh-Hans** 简体中文: `Agora — 实时协作写作圈`
+
+### `agora.exportSignInDesc`
+
+- **en** (source, unapproved): Co-write this book live with collaborators in real time. Sign in to enable Agora.
+- **es** Español: `Coescribe este libro en vivo con colaboradores. Inicia sesión para activar Agora.`
+- **fr** Français: `Coécrivez ce livre en direct avec des collaborateurs. Connectez-vous pour activer Agora.`
+- **de** Deutsch: `Schreiben Sie dieses Buch live gemeinsam mit Mitwirkenden. Melden Sie sich an, um Agora zu aktivieren.`
+- **it** Italiano: `Scrivi questo libro dal vivo con altri collaboratori. Accedi per attivare Agora.`
+- **pt** Português: `Escreva este livro ao vivo com colaboradores. Entre na sua conta para ativar o Agora.`
+- **nl** Nederlands: `Schrijf dit boek live samen met medewerkers. Log in om Agora in te schakelen.`
+- **pl** Polski: `Współtwórz tę książkę na żywo ze współpracownikami. Zaloguj się, aby włączyć Agorę.`
+- **ru** Русский: `Пишите эту книгу вместе с соавторами в реальном времени. Войдите, чтобы включить Agora.`
+- **tr** Türkçe: `Bu kitabı ortak yazarlarla canlı olarak yazın. Agora’yı etkinleştirmek için oturum açın.`
+- **ar** العربية: `شارك في تأليف هذا الكتاب مباشرة مع المتعاونين. سجّل الدخول لتفعيل Agora.`
+- **hi** हिन्दी: `सहयोगियों के साथ इस पुस्तक को लाइव सह-लेखन करें। Agora सक्षम करने के लिए साइन इन करें।`
+- **mr** मराठी: `सहलेखकांसोबत हे पुस्तक थेट सहलेखन करा. Agora सक्षम करण्यासाठी साइन इन करा.`
+- **ja** 日本語: `共同執筆者と一緒にこの本をリアルタイムで執筆できます。Agoraを有効にするにはサインインしてください。`
+- **zh-Hans** 简体中文: `与协作者实时合著本书。请登录以启用 Agora。`
+
+### `agora.exportSignInBtn`
+
+- **en** (source, unapproved): Sign in to enable Agora
+- **es** Español: `Iniciar sesión para activar Agora`
+- **fr** Français: `Se connecter pour activer Agora`
+- **de** Deutsch: `Anmelden, um Agora zu aktivieren`
+- **it** Italiano: `Accedi per attivare Agora`
+- **pt** Português: `Entrar para ativar o Agora`
+- **nl** Nederlands: `Inloggen om Agora in te schakelen`
+- **pl** Polski: `Zaloguj się, aby włączyć Agorę`
+- **ru** Русский: `Войти, чтобы включить Agora`
+- **tr** Türkçe: `Agora’yı etkinleştirmek için oturum aç`
+- **ar** العربية: `تسجيل الدخول لتفعيل Agora`
+- **hi** हिन्दी: `Agora सक्षम करने के लिए साइन इन करें`
+- **mr** मराठी: `Agora सक्षम करण्यासाठी साइन इन करा`
+- **ja** 日本語: `サインインしてAgoraを有効化`
+- **zh-Hans** 简体中文: `登录以启用 Agora`
+
+### `agora.exportSoloDesc`
+
+- **en** (source, unapproved): Enable Agora to save this story to your shelf and switch this tab into live collaborative mode.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.exportEnableToggle`
+
+- **en** (source, unapproved): Enable Agora for this book
+- **es** Español: `Activar Agora para este libro`
+- **fr** Français: `Activer Agora pour ce livre`
+- **de** Deutsch: `Agora für dieses Buch aktivieren`
+- **it** Italiano: `Attiva Agora per questo libro`
+- **pt** Português: `Ativar Agora para este livro`
+- **nl** Nederlands: `Agora inschakelen voor dit boek`
+- **pl** Polski: `Włącz Agorę dla tej książki`
+- **ru** Русский: `Включить Agora для этой книги`
+- **tr** Türkçe: `Bu kitap için Agora’yı etkinleştir`
+- **ar** العربية: `تفعيل Agora لهذا الكتاب`
+- **hi** हिन्दी: `इस पुस्तक के लिए Agora सक्षम करें`
+- **mr** मराठी: `या पुस्तकासाठी Agora सक्षम करा`
+- **ja** 日本語: `この本でAgoraを有効にする`
+- **zh-Hans** 简体中文: `为本书启用 Agora`
+
+### `agora.exportSaveAndOpen`
+
+- **en** (source, unapproved): Save & start Agora
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.exportOpenTab`
+
+- **en** (source, unapproved): Open in Agora tab
+- **es** Español: `Abrir en pestaña de Agora`
+- **fr** Français: `Ouvrir dans un onglet Agora`
+- **de** Deutsch: `In Agora-Tab öffnen`
+- **it** Italiano: `Apri nella scheda Agora`
+- **pt** Português: `Abrir na aba do Agora`
+- **nl** Nederlands: `Openen in Agora-tabblad`
+- **pl** Polski: `Otwórz w karcie Agory`
+- **ru** Русский: `Открыть во вкладке Agora`
+- **tr** Türkçe: `Agora sekmesinde aç`
+- **ar** العربية: `فتح في علامة تبويب Agora`
+- **hi** हिन्दी: `Agora टैब में खोलें`
+- **mr** मराठी: `Agora टॅबमध्ये उघडा`
+- **ja** 日本語: `Agoraタブで開く`
+- **zh-Hans** 简体中文: `在 Agora 标签页中打开`
+
+### `agora.exportManageCircle`
+
+- **en** (source, unapproved): Manage circle
+- **es** Español: `Gestionar círculo`
+- **fr** Français: `Gérer le cercle`
+- **de** Deutsch: `Kreis verwalten`
+- **it** Italiano: `Gestisci circolo`
+- **pt** Português: `Gerenciar círculo`
+- **nl** Nederlands: `Kring beheren`
+- **pl** Polski: `Zarządzaj kręgiem`
+- **ru** Русский: `Управление кругом`
+- **tr** Türkçe: `Çemberi yönet`
+- **ar** العربية: `إدارة الدائرة`
+- **hi** हिन्दी: `मंडल प्रबंधित करें`
+- **mr** मराठी: `मंडळ व्यवस्थापित करा`
+- **ja** 日本語: `サークルを管理`
+- **zh-Hans** 简体中文: `管理写作圈`
+
+### `agora.exportActiveDesc`
+
+- **en** (source, unapproved): This book is an active Agora circle ({n} in the circle).
+- **es** Español: `Este libro es un círculo activo de Agora ({n} en el círculo).`
+- **fr** Français: `Ce livre est un cercle Agora actif ({n} dans le cercle).`
+- **de** Deutsch: `Dieses Buch ist ein aktiver Agora-Kreis ({n} im Kreis).`
+- **it** Italiano: `Questo libro è un circolo Agora attivo ({n} nel circolo).`
+- **pt** Português: `Este livro é um círculo ativo do Agora ({n} no círculo).`
+- **nl** Nederlands: `Dit boek is een actieve Agora-kring ({n} in de kring).`
+- **pl** Polski: `Ta książka jest aktywnym kręgiem Agory ({n} w kręgu).`
+- **ru** Русский: `Эта книга — активный круг Agora ({n} в круге).`
+- **tr** Türkçe: `Bu kitap etkin bir Agora çemberidir (çemberde {n} kişi).`
+- **ar** العربية: `هذا الكتاب دائرة Agora نشطة ({n} في الدائرة).`
+- **hi** हिन्दी: `यह पुस्तक एक सक्रिय Agora मंडल है (मंडल में {n})।`
+- **mr** मराठी: `हे पुस्तक सक्रिय Agora मंडळ आहे (मंडळात {n}).`
+- **ja** 日本語: `この本は有効なAgoraサークルです（サークル内 {n} 人）。`
+- **zh-Hans** 简体中文: `本书已是活跃的 Agora 写作圈（圈内 {n} 人）。`
+
+### `agora.modeIndicator`
+
+- **en** (source, unapproved): Agora mode
+- **es** Español: `Modo Agora`
+- **fr** Français: `Mode Agora`
+- **de** Deutsch: `Agora-Modus`
+- **it** Italiano: `Modalità Agora`
+- **pt** Português: `Modo Agora`
+- **nl** Nederlands: `Agora-modus`
+- **pl** Polski: `Tryb Agora`
+- **ru** Русский: `Режим Agora`
+- **tr** Türkçe: `Agora modu`
+- **ar** العربية: `وضع Agora`
+- **hi** हिन्दी: `Agora मोड`
+- **mr** मराठी: `Agora मोड`
+- **ja** 日本語: `Agoraモード`
+- **zh-Hans** 简体中文: `Agora 模式`
+
+### `agora.popupBlocked`
+
+- **en** (source, unapproved): Circle enabled and saved. Click "Open in Agora tab" if your browser blocked the new tab.
+- **es** Español: `Círculo activado y guardado. Haz clic en "Abrir en pestaña de Agora" si el navegador bloqueó la nueva pestaña.`
+- **fr** Français: `Cercle activé et enregistré. Cliquez sur « Ouvrir dans un onglet Agora » si votre navigateur a bloqué le nouvel onglet.`
+- **de** Deutsch: `Kreis aktiviert und gespeichert. Klicken Sie auf „In Agora-Tab öffnen“, falls Ihr Browser den neuen Tab blockiert hat.`
+- **it** Italiano: `Circolo attivato e salvato. Fai clic su "Apri nella scheda Agora" se il browser ha bloccato la nuova scheda.`
+- **pt** Português: `Círculo ativado e salvo. Clique em "Abrir na aba do Agora" se o navegador bloqueou a nova aba.`
+- **nl** Nederlands: `Kring ingeschakeld en opgeslagen. Klik op "Openen in Agora-tabblad" als je browser het nieuwe tabblad blokkeerde.`
+- **pl** Polski: `Krąg włączony i zapisany. Kliknij „Otwórz w karcie Agory”, jeśli przeglądarka zablokowała nową kartę.`
+- **ru** Русский: `Круг включён и сохранён. Нажмите «Открыть во вкладке Agora», если браузер заблокировал новую вкладку.`
+- **tr** Türkçe: `Çember etkinleştirildi ve kaydedildi. Tarayıcınız yeni sekmeyi engellediyse "Agora sekmesinde aç"a tıklayın.`
+- **ar** العربية: `تم تفعيل الدائرة وحفظها. انقر على «فتح في علامة تبويب Agora» إذا حظر متصفحك علامة التبويب الجديدة.`
+- **hi** हिन्दी: `मंडल सक्षम और सहेजा गया। यदि ब्राउज़र ने नया टैब ब्लॉक किया हो तो "Agora टैब में खोलें" पर क्लिक करें।`
+- **mr** मराठी: `मंडळ सक्षम आणि जतन केले गेले. ब्राउझरने नवीन टॅब ब्लॉक केल्यास "Agora टॅबमध्ये उघडा" वर क्लिक करा.`
+- **ja** 日本語: `サークルを有効化して保存しました。新しいタブがブロックされた場合は「Agoraタブで開く」をクリックしてください。`
+- **zh-Hans** 简体中文: `写作圈已启用并保存。如果浏览器阻止了新标签页，请点击“在 Agora 标签页中打开”。`
+
+### `agora.exportConfirmTitle`
+
+- **en** (source, unapproved): Share this story in Agora?
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.exportConfirmBody`
+
+- **en** (source, unapproved): Your current story “{book}” will be saved to your shelf and shared in an Agora circle so invited collaborators can write with you in real time.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.exportConfirmYes`
+
+- **en** (source, unapproved): Share & start Agora
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardBlocked`
+
+- **en** (source, unapproved): Close or leave the Agora circle before replacing the open book.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardImportTitle`
+
+- **en** (source, unapproved): Close or leave the Agora circle before importing a new manuscript.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardBackupTitle`
+
+- **en** (source, unapproved): Close or leave the Agora circle before opening a backup file.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardRestoreTitle`
+
+- **en** (source, unapproved): Whole-book local restore is unavailable while in Agora mode.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardSwitchTitle`
+
+- **en** (source, unapproved): Switch away from this Agora circle?
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardSwitchBody`
+
+- **en** (source, unapproved): You are currently collaborating in “{book}”. Switching books will leave this live session, while keeping the circle active on your shelf so you can reopen it anytime.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.guardSwitchYes`
+
+- **en** (source, unapproved): Switch books
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.docTooLargeOne`
+
+- **en** (source, unapproved): This chapter is too large to save to the circle — split it into two chapters or remove large pasted content (1 change waiting)
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.docTooLarge`
+
+- **en** (source, unapproved): This chapter is too large to save to the circle — split it into two chapters or remove large pasted content ({n} changes waiting)
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.docTooLarge`
+
+- **en** (source, unapproved): This chapter is too large to save to the circle. Split it into two chapters or remove large pasted content.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.drawerClose`
+
+- **en** (source, unapproved): Close
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.revokeInvite`
+
+- **en** (source, unapproved): Revoke invitation
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.untitledBook`
+
+- **en** (source, unapproved): Untitled Book
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.defaultOwner`
+
+- **en** (source, unapproved): The owner
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.signInRequired`
+
+- **en** (source, unapproved): Sign in required.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.notEnabled`
+
+- **en** (source, unapproved): Agora is not enabled.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.notAllowed`
+
+- **en** (source, unapproved): Agora is not enabled for this account.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.circleNotFound`
+
+- **en** (source, unapproved): Circle not found.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.notInCircle`
+
+- **en** (source, unapproved): Not in this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ifMatchRequired`
+
+- **en** (source, unapproved): Save your book first and send its current revision in If-Match before starting a circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.startFailed`
+
+- **en** (source, unapproved): Could not start the circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.invalidRole`
+
+- **en** (source, unapproved): Role must be co_author or viewer.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.invalidEmail`
+
+- **en** (source, unapproved): Please enter a valid email address.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.selfInvite`
+
+- **en** (source, unapproved): You are already the owner of this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerOnlyInvite`
+
+- **en** (source, unapproved): Only the book owner can send invitations.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerOnlyRevoke`
+
+- **en** (source, unapproved): Only the book owner can revoke invitations.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerOnlyRoles`
+
+- **en** (source, unapproved): Only the book owner can change member roles.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerOnlyRemove`
+
+- **en** (source, unapproved): Only the book owner can remove members.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerOnlyRestore`
+
+- **en** (source, unapproved): Only the book owner can restore a snapshot.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerRoleFixed`
+
+- **en** (source, unapproved): The book owner role cannot be changed.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerCannotBeRemoved`
+
+- **en** (source, unapproved): The book owner cannot be removed.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.ownerCannotLeave`
+
+- **en** (source, unapproved): The book owner cannot leave their own circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.memberCap`
+
+- **en** (source, unapproved): This circle already has the maximum of {max} members.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.alreadyMember`
+
+- **en** (source, unapproved): That writer is already in this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.memberNotFound`
+
+- **en** (source, unapproved): Member not found in this circle.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.inviteSendFailed`
+
+- **en** (source, unapproved): Could not send invitation.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.inviteNotFound`
+
+- **en** (source, unapproved): Invitation not found or already accepted.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.inviteRevokeFailed`
+
+- **en** (source, unapproved): Could not revoke invitation.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.inviteAcceptFailed`
+
+- **en** (source, unapproved): Could not accept invitation.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.cannotSnapshot`
+
+- **en** (source, unapproved): Cannot take snapshots with this role.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.snapshotNotFound`
+
+- **en** (source, unapproved): Snapshot not found.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.renewToRestore`
+
+- **en** (source, unapproved): Renew to restore snapshots.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.restoreConfirmRequired`
+
+- **en** (source, unapproved): Explicit confirmation is required before restoring a snapshot.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.restoreFailed`
+
+- **en** (source, unapproved): Could not restore snapshot.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureNotFound`
+
+- **en** (source, unapproved): Picture not found.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.readOnlyPictureUpload`
+
+- **en** (source, unapproved): Read-only members cannot upload pictures.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureStoreFailed`
+
+- **en** (source, unapproved): Could not store picture.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.invalidDocName`
+
+- **en** (source, unapproved): Invalid document name.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.authFailed`
+
+- **en** (source, unapproved): Authentication failed.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.connectionRefused`
+
+- **en** (source, unapproved): Connection refused.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.tooManyUpgrades`
+
+- **en** (source, unapproved): Too many upgrade requests.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.connectionLimit`
+
+- **en** (source, unapproved): Connection limit ({max}) reached.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.unauthQueueLimit`
+
+- **en** (source, unapproved): Unauthenticated message queue limit exceeded.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.connectionClosed`
+
+- **en** (source, unapproved): Connection closed.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.payloadTooLarge`
+
+- **en** (source, unapproved): Message exceeds maximum payload size.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.docNotAuthed`
+
+- **en** (source, unapproved): Document not authenticated on this connection.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.readOnlyDoc`
+
+- **en** (source, unapproved): Read-only access to this document.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.close.removed`
+
+- **en** (source, unapproved): Removed from circle
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.close.left`
+
+- **en** (source, unapproved): Left circle
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.close.accountDeleted`
+
+- **en** (source, unapproved): Account deleted
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.close.shutdown`
+
+- **en** (source, unapproved): Server shutting down
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.originMissing`
+
+- **en** (source, unapproved): Missing Origin header.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.originConfig`
+
+- **en** (source, unapproved): Invalid server appBaseUrl configuration.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.originMalformed`
+
+- **en** (source, unapproved): Malformed Origin header.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.originMismatch`
+
+- **en** (source, unapproved): Origin mismatch ({actual} !== {expected}).
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureInvalidHash`
+
+- **en** (source, unapproved): Invalid picture sha256 hash.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureUnsupportedType`
+
+- **en** (source, unapproved): Unsupported picture media type.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureInvalidBase64`
+
+- **en** (source, unapproved): Picture payload must be canonical base64.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureTooLarge`
+
+- **en** (source, unapproved): Picture exceeds maximum allowed size.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+### `agora.error.pictureHashMismatch`
+
+- **en** (source, unapproved): Picture hash does not match uploaded bytes.
+- **no draft in any of the 14 languages**: the drop carries the English text in every pack
+
+## 69. Agora Part 1 round 5 — neutral cap wording, Reviewer role, Feedback panel, and live Jump/Follow (31 keys: 3 reworded, 28 new — all 14 non-English packs UNSIGNED)
+
+Status: **UNSIGNED** for all 14 non-English language packs (`es`, `fr`, `de`, `it`, `pt`, `nl`, `pl`, `ru`, `tr`, `ar`, `hi`, `mr`, `ja`, `zh-Hans`). English is the source wording; each draft below awaits V's sign-off.
+
+### `agora.docTooLarge`
+
+- **en** (source): This section or book metadata is too large to save to the circle — trim large pasted content or split long chapters ({n} changes waiting)
+- **es** Español *(UNSIGNED)*: `Esta sección o los metadatos del libro son demasiado grandes para guardarlos en el círculo — recorta contenido pegado grande o divide capítulos largos ({n} cambios en espera)`
+- **fr** Français *(UNSIGNED)*: `Cette section ou les métadonnées du livre sont trop volumineuses pour être enregistrées dans le cercle — réduisez les contenus collés volumineux ou divisez les longs chapitres ({n} modifications en attente)`
+- **de** Deutsch *(UNSIGNED)*: `Dieser Abschnitt oder die Buch-Metadaten sind zu groß zum Speichern im Kreis — kürzen Sie große eingefügte Inhalte oder teilen Sie lange Kapitel ({n} ausstehende Änderungen)`
+- **it** Italiano *(UNSIGNED)*: `Questa sezione o i metadati del libro sono troppo grandi per essere salvati nel circolo — riduci i contenuti incollati voluminosi o dividi i capitoli lunghi ({n} modifiche in attesa)`
+- **pt** Português *(UNSIGNED)*: `Esta secção ou os metadados do livro são demasiado grandes para guardar no círculo — reduza conteúdo colado grande ou divida capítulos longos ({n} alterações em espera)`
+- **nl** Nederlands *(UNSIGNED)*: `Deze sectie of de boekmetadata zijn te groot om in de kring op te slaan — kort grote geplakte inhoud in of splits lange hoofdstukken ({n} wijzigingen in afwachting)`
+- **pl** Polski *(UNSIGNED)*: `Ta sekcja lub metadane książki są zbyt duże, aby zapisać je w kręgu — skróć duże wklejone treści lub podziel długie rozdziały (oczekujące zmiany: {n})`
+- **ru** Русский *(UNSIGNED)*: `Этот раздел или метаданные книги слишком велики для сохранения в круге — сократите крупные вставленные фрагменты или разделите длинные главы (ожидающих изменений: {n})`
+- **tr** Türkçe *(UNSIGNED)*: `Bu bölüm veya kitap üst verisi çembere kaydedilemeyecek kadar büyük — yapıştırılan büyük içerikleri kısaltın veya uzun bölümleri bölün ({n} değişiklik bekliyor)`
+- **ar** العربية *(UNSIGNED)*: `هذا القسم أو البيانات الوصفية للكتاب أكبر من أن يُحفظ في الدائرة — اختصر المحتوى الملصق الكبير أو قسّم الفصول الطويلة (تغييرات بانتظار الحفظ: {n})`
+- **hi** हिन्दी *(UNSIGNED)*: `यह अनुभाग या किताब का मेटाडेटा मंडल में सहेजने के लिए बहुत बड़ा है — बड़े पेस्ट किए गए अंश घटाएँ या लंबे अध्याय बाँटें ({n} बदलाव प्रतीक्षारत)`
+- **mr** मराठी *(UNSIGNED)*: `हा विभाग किंवा पुस्तकाचा मेटाडेटा मंडळात जतन करण्यासाठी खूप मोठा आहे — मोठा पेस्ट केलेला मजकूर कमी करा किंवा लांब प्रकरणे विभागा ({n} बदल प्रलंबित)`
+- **ja** 日本語 *(UNSIGNED)*: `このセクションまたは本のメタデータは大きすぎてサークルに保存できません — 大きな貼り付け内容を削るか、長い章を分割してください（{n} 件の変更が待機中）`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此章节或书籍元数据过大，无法保存到共写圈 — 请精简粘贴的大段内容或拆分长章节（{n} 项更改等待同步）`
+
+### `agora.docTooLargeOne`
+
+- **en** (source): This section or book metadata is too large to save to the circle — trim large pasted content or split long chapters (1 change waiting)
+- **es** Español *(UNSIGNED)*: `Esta sección o los metadatos del libro son demasiado grandes para guardarlos en el círculo — recorta contenido pegado grande o divide capítulos largos (1 cambio en espera)`
+- **fr** Français *(UNSIGNED)*: `Cette section ou les métadonnées du livre sont trop volumineuses pour être enregistrées dans le cercle — réduisez les contenus collés volumineux ou divisez les longs chapitres (1 modification en attente)`
+- **de** Deutsch *(UNSIGNED)*: `Dieser Abschnitt oder die Buch-Metadaten sind zu groß zum Speichern im Kreis — kürzen Sie große eingefügte Inhalte oder teilen Sie lange Kapitel (1 ausstehende Änderung)`
+- **it** Italiano *(UNSIGNED)*: `Questa sezione o i metadati del libro sono troppo grandi per essere salvati nel circolo — riduci i contenuti incollati voluminosi o dividi i capitoli lunghi (1 modifica in attesa)`
+- **pt** Português *(UNSIGNED)*: `Esta secção ou os metadados do livro são demasiado grandes para guardar no círculo — reduza conteúdo colado grande ou divida capítulos longos (1 alteração em espera)`
+- **nl** Nederlands *(UNSIGNED)*: `Deze sectie of de boekmetadata zijn te groot om in de kring op te slaan — kort grote geplakte inhoud in of splits lange hoofdstukken (1 wijziging in afwachting)`
+- **pl** Polski *(UNSIGNED)*: `Ta sekcja lub metadane książki są zbyt duże, aby zapisać je w kręgu — skróć duże wklejone treści lub podziel długie rozdziały (1 oczekująca zmiana)`
+- **ru** Русский *(UNSIGNED)*: `Этот раздел или метаданные книги слишком велики для сохранения в круге — сократите крупные вставленные фрагменты или разделите длинные главы (ожидает 1 изменение)`
+- **tr** Türkçe *(UNSIGNED)*: `Bu bölüm veya kitap üst verisi çembere kaydedilemeyecek kadar büyük — yapıştırılan büyük içerikleri kısaltın veya uzun bölümleri bölün (1 değişiklik bekliyor)`
+- **ar** العربية *(UNSIGNED)*: `هذا القسم أو البيانات الوصفية للكتاب أكبر من أن يُحفظ في الدائرة — اختصر المحتوى الملصق الكبير أو قسّم الفصول الطويلة (تغيير واحد بانتظار الحفظ)`
+- **hi** हिन्दी *(UNSIGNED)*: `यह अनुभाग या किताब का मेटाडेटा मंडल में सहेजने के लिए बहुत बड़ा है — बड़े पेस्ट किए गए अंश घटाएँ या लंबे अध्याय बाँटें (1 बदलाव प्रतीक्षारत)`
+- **mr** मराठी *(UNSIGNED)*: `हा विभाग किंवा पुस्तकाचा मेटाडेटा मंडळात जतन करण्यासाठी खूप मोठा आहे — मोठा पेस्ट केलेला मजकूर कमी करा किंवा लांब प्रकरणे विभागा (1 बदल प्रलंबित)`
+- **ja** 日本語 *(UNSIGNED)*: `このセクションまたは本のメタデータは大きすぎてサークルに保存できません — 大きな貼り付け内容を削るか、長い章を分割してください（1 件の変更が待機中）`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此章节或书籍元数据过大，无法保存到共写圈 — 请精简粘贴的大段内容或拆分长章节（1 项更改等待同步）`
+
+### `agora.error.docTooLarge`
+
+- **en** (source): This section or book metadata is too large to save to the circle. Trim large pasted content or split long chapters.
+- **es** Español *(UNSIGNED)*: `Esta sección o los metadatos del libro son demasiado grandes para guardarlos en el círculo. Recorta contenido pegado grande o divide capítulos largos.`
+- **fr** Français *(UNSIGNED)*: `Cette section ou les métadonnées du livre sont trop volumineuses pour être enregistrées dans le cercle. Réduisez les contenus collés volumineux ou divisez les longs chapitres.`
+- **de** Deutsch *(UNSIGNED)*: `Dieser Abschnitt oder die Buch-Metadaten sind zu groß zum Speichern im Kreis. Kürzen Sie große eingefügte Inhalte oder teilen Sie lange Kapitel.`
+- **it** Italiano *(UNSIGNED)*: `Questa sezione o i metadati del libro sono troppo grandi per essere salvati nel circolo. Riduci i contenuti incollati voluminosi o dividi i capitoli lunghi.`
+- **pt** Português *(UNSIGNED)*: `Esta secção ou os metadados do livro são demasiado grandes para guardar no círculo. Reduza conteúdo colado grande ou divida capítulos longos.`
+- **nl** Nederlands *(UNSIGNED)*: `Deze sectie of de boekmetadata zijn te groot om in de kring op te slaan. Kort grote geplakte inhoud in of splits lange hoofdstukken.`
+- **pl** Polski *(UNSIGNED)*: `Ta sekcja lub metadane książki są zbyt duże, aby zapisać je w kręgu. Skróć duże wklejone treści lub podziel długie rozdziały.`
+- **ru** Русский *(UNSIGNED)*: `Этот раздел или метаданные книги слишком велики для сохранения в круге. Сократите крупные вставленные фрагменты или разделите длинные главы.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu bölüm veya kitap üst verisi çembere kaydedilemeyecek kadar büyük. Yapıştırılan büyük içerikleri kısaltın veya uzun bölümleri bölün.`
+- **ar** العربية *(UNSIGNED)*: `هذا القسم أو البيانات الوصفية للكتاب أكبر من أن يُحفظ في الدائرة. اختصر المحتوى الملصق الكبير أو قسّم الفصول الطويلة.`
+- **hi** हिन्दी *(UNSIGNED)*: `यह अनुभाग या किताब का मेटाडेटा मंडल में सहेजने के लिए बहुत बड़ा है। बड़े पेस्ट किए गए अंश घटाएँ या लंबे अध्याय बाँटें।`
+- **mr** मराठी *(UNSIGNED)*: `हा विभाग किंवा पुस्तकाचा मेटाडेटा मंडळात जतन करण्यासाठी खूप मोठा आहे. मोठा पेस्ट केलेला मजकूर कमी करा किंवा लांब प्रकरणे विभागा.`
+- **ja** 日本語 *(UNSIGNED)*: `このセクションまたは本のメタデータは大きすぎてサークルに保存できません。大きな貼り付け内容を削るか、長い章を分割してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此章节或书籍元数据过大，无法保存到共写圈。请精简粘贴的大段内容或拆分长章节。`
+
+### `agora.role.reviewer`
+
+- **en** (source): Reviewer
+- **es** Español *(UNSIGNED)*: `Revisor`
+- **fr** Français *(UNSIGNED)*: `Relecteur`
+- **de** Deutsch *(UNSIGNED)*: `Prüfer`
+- **it** Italiano *(UNSIGNED)*: `Revisore`
+- **pt** Português *(UNSIGNED)*: `Revisor`
+- **nl** Nederlands *(UNSIGNED)*: `Beoordelaar`
+- **pl** Polski *(UNSIGNED)*: `Recenzent`
+- **ru** Русский *(UNSIGNED)*: `Рецензент`
+- **tr** Türkçe *(UNSIGNED)*: `İnceleyici`
+- **ar** العربية *(UNSIGNED)*: `مراجع`
+- **hi** हिन्दी *(UNSIGNED)*: `समीक्षक`
+- **mr** मराठी *(UNSIGNED)*: `समीक्षक`
+- **ja** 日本語 *(UNSIGNED)*: `レビュアー`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `审阅者`
+
+### `agora.reviewerReadOnly`
+
+- **en** (source): You are a reviewer in this circle. You can read and leave margin comments, but you cannot edit chapter prose.
+- **es** Español *(UNSIGNED)*: `Eres revisor en este círculo. Puedes leer y dejar comentarios al margen, pero no editar el texto del capítulo.`
+- **fr** Français *(UNSIGNED)*: `Vous êtes relecteur dans ce cercle. Vous pouvez lire et laisser des commentaires en marge, mais vous ne pouvez pas modifier le texte des chapitres.`
+- **de** Deutsch *(UNSIGNED)*: `Sie sind Prüfer in diesem Kreis. Sie können lesen und Randkommentare hinterlassen, aber den Kapiteltext nicht bearbeiten.`
+- **it** Italiano *(UNSIGNED)*: `Sei un revisore in questo circolo. Puoi leggere e lasciare commenti a margine, ma non puoi modificare il testo del capitolo.`
+- **pt** Português *(UNSIGNED)*: `É revisor neste círculo. Pode ler e deixar comentários à margem, mas não pode editar o texto do capítulo.`
+- **nl** Nederlands *(UNSIGNED)*: `U bent beoordelaar in deze kring. U kunt lezen en kanttekeningen plaatsen, maar de hoofdstuktekst niet bewerken.`
+- **pl** Polski *(UNSIGNED)*: `Jesteś recenzentem w tym kręgu. Możesz czytać i dodawać komentarze na marginesie, ale nie możesz edytować tekstu rozdziału.`
+- **ru** Русский *(UNSIGNED)*: `Вы рецензент в этом круге. Вы можете читать и оставлять комментарии на полях, но не можете редактировать текст глав.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu çemberde inceleyicisiniz. Okuyabilir ve kenar notu bırakabilirsiniz, ancak bölüm metnini düzenleyemezsiniz.`
+- **ar** العربية *(UNSIGNED)*: `أنت مراجع في هذه الدائرة. يمكنك القراءة وترك تعليقات هامشية، لكن لا يمكنك تعديل نص الفصل.`
+- **hi** हिन्दी *(UNSIGNED)*: `आप इस मंडल में समीक्षक हैं। आप पढ़ सकते हैं और हाशिए पर टिप्पणियाँ छोड़ सकते हैं, पर अध्याय का पाठ संपादित नहीं कर सकते।`
+- **mr** मराठी *(UNSIGNED)*: `तुम्ही या मंडळात समीक्षक आहात. तुम्ही वाचू शकता आणि समासात टिप्पण्या लिहू शकता, पण प्रकरणाचा मजकूर संपादित करू शकत नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `あなたはこのサークルのレビュアーです。閲覧と余白コメントはできますが、章の本文は編集できません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `你是此共写圈的审阅者。你可以阅读并留下页边批注，但不能编辑章节正文。`
+
+### `agora.error.commentForbidden`
+
+- **en** (source): Your role in this circle does not allow posting or editing comments.
+- **es** Español *(UNSIGNED)*: `Tu rol en este círculo no permite publicar ni editar comentarios.`
+- **fr** Français *(UNSIGNED)*: `Votre rôle dans ce cercle ne permet pas de publier ni de modifier des commentaires.`
+- **de** Deutsch *(UNSIGNED)*: `Ihre Rolle in diesem Kreis erlaubt das Verfassen oder Bearbeiten von Kommentaren nicht.`
+- **it** Italiano *(UNSIGNED)*: `Il tuo ruolo in questo circolo non consente di pubblicare o modificare commenti.`
+- **pt** Português *(UNSIGNED)*: `O seu papel neste círculo não permite publicar nem editar comentários.`
+- **nl** Nederlands *(UNSIGNED)*: `Uw rol in deze kring staat het plaatsen of bewerken van opmerkingen niet toe.`
+- **pl** Polski *(UNSIGNED)*: `Twoja rola w tym kręgu nie pozwala na dodawanie ani edytowanie komentarzy.`
+- **ru** Русский *(UNSIGNED)*: `Ваша роль в этом круге не позволяет публиковать или редактировать комментарии.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu çemberdeki rolünüz yorum göndermeye veya düzenlemeye izin vermiyor.`
+- **ar** العربية *(UNSIGNED)*: `دورك في هذه الدائرة لا يسمح بنشر التعليقات أو تعديلها.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस मंडल में आपकी भूमिका टिप्पणियाँ लिखने या संपादित करने की अनुमति नहीं देती।`
+- **mr** मराठी *(UNSIGNED)*: `या मंडळातील तुमची भूमिका टिप्पण्या लिहिण्यास किंवा संपादित करण्यास परवानगी देत नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `このサークルでのあなたの役割では、コメントの投稿や編集はできません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `你在此共写圈中的角色不允许发布或编辑批注。`
+
+### `agora.error.notMember`
+
+- **en** (source): You are not a member of this circle.
+- **es** Español *(UNSIGNED)*: `No eres miembro de este círculo.`
+- **fr** Français *(UNSIGNED)*: `Vous n’êtes pas membre de ce cercle.`
+- **de** Deutsch *(UNSIGNED)*: `Sie sind kein Mitglied dieses Kreises.`
+- **it** Italiano *(UNSIGNED)*: `Non sei membro di questo circolo.`
+- **pt** Português *(UNSIGNED)*: `Não é membro deste círculo.`
+- **nl** Nederlands *(UNSIGNED)*: `U bent geen lid van deze kring.`
+- **pl** Polski *(UNSIGNED)*: `Nie jesteś członkiem tego kręgu.`
+- **ru** Русский *(UNSIGNED)*: `Вы не участник этого круга.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu çemberin üyesi değilsiniz.`
+- **ar** العربية *(UNSIGNED)*: `لست عضوًا في هذه الدائرة.`
+- **hi** हिन्दी *(UNSIGNED)*: `आप इस मंडल के सदस्य नहीं हैं।`
+- **mr** मराठी *(UNSIGNED)*: `तुम्ही या मंडळाचे सदस्य नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `あなたはこのサークルのメンバーではありません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `你不是此共写圈的成员。`
+
+### `agora.checkpointPreRestore`
+
+- **en** (source): Before restore
+- **es** Español *(UNSIGNED)*: `Antes de restaurar`
+- **fr** Français *(UNSIGNED)*: `Avant restauration`
+- **de** Deutsch *(UNSIGNED)*: `Vor Wiederherstellung`
+- **it** Italiano *(UNSIGNED)*: `Prima del ripristino`
+- **pt** Português *(UNSIGNED)*: `Antes de restaurar`
+- **nl** Nederlands *(UNSIGNED)*: `Vóór herstel`
+- **pl** Polski *(UNSIGNED)*: `Przed przywróceniem`
+- **ru** Русский *(UNSIGNED)*: `До восстановления`
+- **tr** Türkçe *(UNSIGNED)*: `Geri yüklemeden önce`
+- **ar** العربية *(UNSIGNED)*: `قبل الاستعادة`
+- **hi** हिन्दी *(UNSIGNED)*: `पुनर्स्थापना से पहले`
+- **mr** मराठी *(UNSIGNED)*: `पुनर्संचयनापूर्वी`
+- **ja** 日本語 *(UNSIGNED)*: `復元前`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `恢复前`
+
+### `agora.checkpointsOpen`
+
+- **en** (source): Circle checkpoints
+- **es** Español *(UNSIGNED)*: `Puntos de control del círculo`
+- **fr** Français *(UNSIGNED)*: `Points de repère du cercle`
+- **de** Deutsch *(UNSIGNED)*: `Kreis-Sicherungen`
+- **it** Italiano *(UNSIGNED)*: `Punti di controllo del circolo`
+- **pt** Português *(UNSIGNED)*: `Pontos de controlo do círculo`
+- **nl** Nederlands *(UNSIGNED)*: `Kring-herstelpunten`
+- **pl** Polski *(UNSIGNED)*: `Punkty kontrolne kręgu`
+- **ru** Русский *(UNSIGNED)*: `Контрольные точки круга`
+- **tr** Türkçe *(UNSIGNED)*: `Çember kontrol noktaları`
+- **ar** العربية *(UNSIGNED)*: `نقاط حفظ الدائرة`
+- **hi** हिन्दी *(UNSIGNED)*: `मंडल जाँचबिंदु`
+- **mr** मराठी *(UNSIGNED)*: `मंडळ चेकपॉइंट्स`
+- **ja** 日本語 *(UNSIGNED)*: `サークルのチェックポイント`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `共写圈检查点`
+
+### `agora.feedbackTitle`
+
+- **en** (source): Feedback
+- **es** Español *(UNSIGNED)*: `Comentarios`
+- **fr** Français *(UNSIGNED)*: `Retours`
+- **de** Deutsch *(UNSIGNED)*: `Feedback`
+- **it** Italiano *(UNSIGNED)*: `Commenti`
+- **pt** Português *(UNSIGNED)*: `Comentários`
+- **nl** Nederlands *(UNSIGNED)*: `Feedback`
+- **pl** Polski *(UNSIGNED)*: `Uwagi`
+- **ru** Русский *(UNSIGNED)*: `Отзывы`
+- **tr** Türkçe *(UNSIGNED)*: `Geri bildirim`
+- **ar** العربية *(UNSIGNED)*: `الملاحظات`
+- **hi** हिन्दी *(UNSIGNED)*: `प्रतिक्रिया`
+- **mr** मराठी *(UNSIGNED)*: `अभिप्राय`
+- **ja** 日本語 *(UNSIGNED)*: `フィードバック`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `批注`
+
+### `agora.feedbackThisChapter`
+
+- **en** (source): This chapter
+- **es** Español *(UNSIGNED)*: `Este capítulo`
+- **fr** Français *(UNSIGNED)*: `Ce chapitre`
+- **de** Deutsch *(UNSIGNED)*: `Dieses Kapitel`
+- **it** Italiano *(UNSIGNED)*: `Questo capitolo`
+- **pt** Português *(UNSIGNED)*: `Este capítulo`
+- **nl** Nederlands *(UNSIGNED)*: `Dit hoofdstuk`
+- **pl** Polski *(UNSIGNED)*: `Ten rozdział`
+- **ru** Русский *(UNSIGNED)*: `Эта глава`
+- **tr** Türkçe *(UNSIGNED)*: `Bu bölüm`
+- **ar** العربية *(UNSIGNED)*: `هذا الفصل`
+- **hi** हिन्दी *(UNSIGNED)*: `यह अध्याय`
+- **mr** मराठी *(UNSIGNED)*: `हे प्रकरण`
+- **ja** 日本語 *(UNSIGNED)*: `この章`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `本章`
+
+### `agora.feedbackWholeBook`
+
+- **en** (source): Whole book
+- **es** Español *(UNSIGNED)*: `Todo el libro`
+- **fr** Français *(UNSIGNED)*: `Tout le livre`
+- **de** Deutsch *(UNSIGNED)*: `Ganzes Buch`
+- **it** Italiano *(UNSIGNED)*: `Tutto il libro`
+- **pt** Português *(UNSIGNED)*: `Livro inteiro`
+- **nl** Nederlands *(UNSIGNED)*: `Hele boek`
+- **pl** Polski *(UNSIGNED)*: `Cała książka`
+- **ru** Русский *(UNSIGNED)*: `Вся книга`
+- **tr** Türkçe *(UNSIGNED)*: `Tüm kitap`
+- **ar** العربية *(UNSIGNED)*: `الكتاب كاملًا`
+- **hi** हिन्दी *(UNSIGNED)*: `पूरी किताब`
+- **mr** मराठी *(UNSIGNED)*: `संपूर्ण पुस्तक`
+- **ja** 日本語 *(UNSIGNED)*: `本全体`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `全书`
+
+### `agora.feedbackOpen`
+
+- **en** (source): Open
+- **es** Español *(UNSIGNED)*: `Abiertos`
+- **fr** Français *(UNSIGNED)*: `Ouverts`
+- **de** Deutsch *(UNSIGNED)*: `Offen`
+- **it** Italiano *(UNSIGNED)*: `Aperti`
+- **pt** Português *(UNSIGNED)*: `Abertos`
+- **nl** Nederlands *(UNSIGNED)*: `Open`
+- **pl** Polski *(UNSIGNED)*: `Otwarte`
+- **ru** Русский *(UNSIGNED)*: `Открытые`
+- **tr** Türkçe *(UNSIGNED)*: `Açık`
+- **ar** العربية *(UNSIGNED)*: `مفتوحة`
+- **hi** हिन्दी *(UNSIGNED)*: `खुले`
+- **mr** मराठी *(UNSIGNED)*: `खुले`
+- **ja** 日本語 *(UNSIGNED)*: `未解決`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `未解决`
+
+### `agora.feedbackResolved`
+
+- **en** (source): Resolved
+- **es** Español *(UNSIGNED)*: `Resueltos`
+- **fr** Français *(UNSIGNED)*: `Résolus`
+- **de** Deutsch *(UNSIGNED)*: `Erledigt`
+- **it** Italiano *(UNSIGNED)*: `Risolti`
+- **pt** Português *(UNSIGNED)*: `Resolvidos`
+- **nl** Nederlands *(UNSIGNED)*: `Opgelost`
+- **pl** Polski *(UNSIGNED)*: `Rozwiązane`
+- **ru** Русский *(UNSIGNED)*: `Решённые`
+- **tr** Türkçe *(UNSIGNED)*: `Çözüldü`
+- **ar** العربية *(UNSIGNED)*: `محلولة`
+- **hi** हिन्दी *(UNSIGNED)*: `सुलझे`
+- **mr** मराठी *(UNSIGNED)*: `सोडवलेले`
+- **ja** 日本語 *(UNSIGNED)*: `解決済み`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `已解决`
+
+### `agora.feedbackPlaceholder`
+
+- **en** (source): Leave a comment on this passage… Type @ to mention a member
+- **es** Español *(UNSIGNED)*: `Deja un comentario sobre este pasaje… Escribe @ para mencionar a un miembro`
+- **fr** Français *(UNSIGNED)*: `Laissez un commentaire sur ce passage… Tapez @ pour mentionner un membre`
+- **de** Deutsch *(UNSIGNED)*: `Kommentar zu dieser Stelle hinterlassen… Tippen Sie @, um ein Mitglied zu erwähnen`
+- **it** Italiano *(UNSIGNED)*: `Lascia un commento su questo passaggio… Digita @ per menzionare un membro`
+- **pt** Português *(UNSIGNED)*: `Deixe um comentário nesta passagem… Escreva @ para mencionar um membro`
+- **nl** Nederlands *(UNSIGNED)*: `Laat een opmerking achter bij deze passage… Typ @ om een lid te noemen`
+- **pl** Polski *(UNSIGNED)*: `Zostaw komentarz do tego fragmentu… Wpisz @, aby wspomnieć członka`
+- **ru** Русский *(UNSIGNED)*: `Оставьте комментарий к этому отрывку… Введите @, чтобы упомянуть участника`
+- **tr** Türkçe *(UNSIGNED)*: `Bu pasaja yorum bırakın… Bir üyeden bahsetmek için @ yazın`
+- **ar** العربية *(UNSIGNED)*: `اترك تعليقًا على هذا المقطع… اكتب @ للإشارة إلى عضو`
+- **hi** हिन्दी *(UNSIGNED)*: `इस अंश पर टिप्पणी लिखें… किसी सदस्य को उल्लेखित करने के लिए @ लिखें`
+- **mr** मराठी *(UNSIGNED)*: `या उताऱ्यावर टिप्पणी लिहा… सदस्याचा उल्लेख करण्यासाठी @ टाइप करा`
+- **ja** 日本語 *(UNSIGNED)*: `この箇所にコメントを残す… @ を入力してメンバーをメンション`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `为此段落留下批注… 输入 @ 提及成员`
+
+### `agora.feedbackMentionHint`
+
+- **en** (source): Type @ to mention a circle member
+- **es** Español *(UNSIGNED)*: `Escribe @ para mencionar a un miembro`
+- **fr** Français *(UNSIGNED)*: `Tapez @ pour mentionner un membre`
+- **de** Deutsch *(UNSIGNED)*: `@ tippen, um ein Mitglied zu erwähnen`
+- **it** Italiano *(UNSIGNED)*: `Digita @ per menzionare un membro`
+- **pt** Português *(UNSIGNED)*: `Escreva @ para mencionar um membro`
+- **nl** Nederlands *(UNSIGNED)*: `Typ @ om een kringlid te noemen`
+- **pl** Polski *(UNSIGNED)*: `Wpisz @, aby wspomnieć członka`
+- **ru** Русский *(UNSIGNED)*: `Введите @, чтобы упомянуть участника`
+- **tr** Türkçe *(UNSIGNED)*: `Üye bahsetmek için @ yazın`
+- **ar** العربية *(UNSIGNED)*: `اكتب @ للإشارة إلى عضو في الدائرة`
+- **hi** हिन्दी *(UNSIGNED)*: `सदस्य का उल्लेख करने के लिए @ लिखें`
+- **mr** मराठी *(UNSIGNED)*: `सदस्याचा उल्लेख करण्यासाठी @ टाइप करा`
+- **ja** 日本語 *(UNSIGNED)*: `@ でサークルメンバーをメンション`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `输入 @ 提及共写圈成员`
+
+### `agora.feedbackPost`
+
+- **en** (source): Comment
+- **es** Español *(UNSIGNED)*: `Comentar`
+- **fr** Français *(UNSIGNED)*: `Commenter`
+- **de** Deutsch *(UNSIGNED)*: `Kommentieren`
+- **it** Italiano *(UNSIGNED)*: `Commenta`
+- **pt** Português *(UNSIGNED)*: `Comentar`
+- **nl** Nederlands *(UNSIGNED)*: `Plaatsen`
+- **pl** Polski *(UNSIGNED)*: `Skomentuj`
+- **ru** Русский *(UNSIGNED)*: `Отправить`
+- **tr** Türkçe *(UNSIGNED)*: `Yorum yap`
+- **ar** العربية *(UNSIGNED)*: `تعليق`
+- **hi** हिन्दी *(UNSIGNED)*: `टिप्पणी करें`
+- **mr** मराठी *(UNSIGNED)*: `टिप्पणी करा`
+- **ja** 日本語 *(UNSIGNED)*: `コメント`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `发布`
+
+### `agora.feedbackEmpty`
+
+- **en** (source): No feedback here yet.
+- **es** Español *(UNSIGNED)*: `Todavía no hay comentarios aquí.`
+- **fr** Français *(UNSIGNED)*: `Aucun retour ici pour l’instant.`
+- **de** Deutsch *(UNSIGNED)*: `Hier gibt es noch kein Feedback.`
+- **it** Italiano *(UNSIGNED)*: `Ancora nessun commento qui.`
+- **pt** Português *(UNSIGNED)*: `Ainda não há comentários aqui.`
+- **nl** Nederlands *(UNSIGNED)*: `Hier is nog geen feedback.`
+- **pl** Polski *(UNSIGNED)*: `Brak uwag w tym miejscu.`
+- **ru** Русский *(UNSIGNED)*: `Здесь пока нет комментариев.`
+- **tr** Türkçe *(UNSIGNED)*: `Burada henüz geri bildirim yok.`
+- **ar** العربية *(UNSIGNED)*: `لا توجد ملاحظات هنا بعد.`
+- **hi** हिन्दी *(UNSIGNED)*: `यहाँ अभी तक कोई प्रतिक्रिया नहीं है।`
+- **mr** मराठी *(UNSIGNED)*: `इथे अजून कोणताही अभिप्राय नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `ここにはまだフィードバックがありません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这里还没有批注。`
+
+### `agora.feedbackJump`
+
+- **en** (source): Jump to passage
+- **es** Español *(UNSIGNED)*: `Ir al pasaje`
+- **fr** Français *(UNSIGNED)*: `Aller au passage`
+- **de** Deutsch *(UNSIGNED)*: `Zur Stelle springen`
+- **it** Italiano *(UNSIGNED)*: `Vai al passaggio`
+- **pt** Português *(UNSIGNED)*: `Ir para a passagem`
+- **nl** Nederlands *(UNSIGNED)*: `Ga naar passage`
+- **pl** Polski *(UNSIGNED)*: `Przejdź do fragmentu`
+- **ru** Русский *(UNSIGNED)*: `К отрывку`
+- **tr** Türkçe *(UNSIGNED)*: `Pasaja git`
+- **ar** العربية *(UNSIGNED)*: `انتقل إلى المقطع`
+- **hi** हिन्दी *(UNSIGNED)*: `अंश पर जाएँ`
+- **mr** मराठी *(UNSIGNED)*: `उताऱ्यावर जा`
+- **ja** 日本語 *(UNSIGNED)*: `該当箇所へ移動`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `跳转到段落`
+
+### `agora.feedbackReply`
+
+- **en** (source): Reply
+- **es** Español *(UNSIGNED)*: `Responder`
+- **fr** Français *(UNSIGNED)*: `Répondre`
+- **de** Deutsch *(UNSIGNED)*: `Antworten`
+- **it** Italiano *(UNSIGNED)*: `Rispondi`
+- **pt** Português *(UNSIGNED)*: `Responder`
+- **nl** Nederlands *(UNSIGNED)*: `Antwoorden`
+- **pl** Polski *(UNSIGNED)*: `Odpowiedz`
+- **ru** Русский *(UNSIGNED)*: `Ответить`
+- **tr** Türkçe *(UNSIGNED)*: `Yanıtla`
+- **ar** العربية *(UNSIGNED)*: `رد`
+- **hi** हिन्दी *(UNSIGNED)*: `उत्तर दें`
+- **mr** मराठी *(UNSIGNED)*: `उत्तर द्या`
+- **ja** 日本語 *(UNSIGNED)*: `返信`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `回复`
+
+### `agora.feedbackReplyPlaceholder`
+
+- **en** (source): Write a reply…
+- **es** Español *(UNSIGNED)*: `Escribe una respuesta…`
+- **fr** Français *(UNSIGNED)*: `Écrire une réponse…`
+- **de** Deutsch *(UNSIGNED)*: `Antwort schreiben…`
+- **it** Italiano *(UNSIGNED)*: `Scrivi una risposta…`
+- **pt** Português *(UNSIGNED)*: `Escreva uma resposta…`
+- **nl** Nederlands *(UNSIGNED)*: `Schrijf een antwoord…`
+- **pl** Polski *(UNSIGNED)*: `Napisz odpowiedź…`
+- **ru** Русский *(UNSIGNED)*: `Написать ответ…`
+- **tr** Türkçe *(UNSIGNED)*: `Yanıt yazın…`
+- **ar** العربية *(UNSIGNED)*: `اكتب ردًا…`
+- **hi** हिन्दी *(UNSIGNED)*: `उत्तर लिखें…`
+- **mr** मराठी *(UNSIGNED)*: `उत्तर लिहा…`
+- **ja** 日本語 *(UNSIGNED)*: `返信を入力…`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `写下回复…`
+
+### `agora.feedbackResolve`
+
+- **en** (source): Resolve
+- **es** Español *(UNSIGNED)*: `Resolver`
+- **fr** Français *(UNSIGNED)*: `Résoudre`
+- **de** Deutsch *(UNSIGNED)*: `Erledigen`
+- **it** Italiano *(UNSIGNED)*: `Risolvi`
+- **pt** Português *(UNSIGNED)*: `Resolver`
+- **nl** Nederlands *(UNSIGNED)*: `Oplossen`
+- **pl** Polski *(UNSIGNED)*: `Rozwiąż`
+- **ru** Русский *(UNSIGNED)*: `Решить`
+- **tr** Türkçe *(UNSIGNED)*: `Çöz`
+- **ar** العربية *(UNSIGNED)*: `حل`
+- **hi** हिन्दी *(UNSIGNED)*: `सुलझाएँ`
+- **mr** मराठी *(UNSIGNED)*: `सोडवा`
+- **ja** 日本語 *(UNSIGNED)*: `解決にする`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `标记已解决`
+
+### `agora.feedbackReopen`
+
+- **en** (source): Reopen
+- **es** Español *(UNSIGNED)*: `Reabrir`
+- **fr** Français *(UNSIGNED)*: `Rouvrir`
+- **de** Deutsch *(UNSIGNED)*: `Wieder öffnen`
+- **it** Italiano *(UNSIGNED)*: `Riapri`
+- **pt** Português *(UNSIGNED)*: `Reabrir`
+- **nl** Nederlands *(UNSIGNED)*: `Heropenen`
+- **pl** Polski *(UNSIGNED)*: `Otwórz ponownie`
+- **ru** Русский *(UNSIGNED)*: `Открыть снова`
+- **tr** Türkçe *(UNSIGNED)*: `Yeniden aç`
+- **ar** العربية *(UNSIGNED)*: `إعادة فتح`
+- **hi** हिन्दी *(UNSIGNED)*: `फिर खोलें`
+- **mr** मराठी *(UNSIGNED)*: `पुन्हा उघडा`
+- **ja** 日本語 *(UNSIGNED)*: `再オープン`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `重新打开`
+
+### `agora.feedbackEdit`
+
+- **en** (source): Edit
+- **es** Español *(UNSIGNED)*: `Editar`
+- **fr** Français *(UNSIGNED)*: `Modifier`
+- **de** Deutsch *(UNSIGNED)*: `Bearbeiten`
+- **it** Italiano *(UNSIGNED)*: `Modifica`
+- **pt** Português *(UNSIGNED)*: `Editar`
+- **nl** Nederlands *(UNSIGNED)*: `Bewerken`
+- **pl** Polski *(UNSIGNED)*: `Edytuj`
+- **ru** Русский *(UNSIGNED)*: `Изменить`
+- **tr** Türkçe *(UNSIGNED)*: `Düzenle`
+- **ar** العربية *(UNSIGNED)*: `تعديل`
+- **hi** हिन्दी *(UNSIGNED)*: `संपादित करें`
+- **mr** मराठी *(UNSIGNED)*: `संपादित करा`
+- **ja** 日本語 *(UNSIGNED)*: `編集`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `编辑`
+
+### `agora.feedbackSave`
+
+- **en** (source): Save
+- **es** Español *(UNSIGNED)*: `Guardar`
+- **fr** Français *(UNSIGNED)*: `Enregistrer`
+- **de** Deutsch *(UNSIGNED)*: `Speichern`
+- **it** Italiano *(UNSIGNED)*: `Salva`
+- **pt** Português *(UNSIGNED)*: `Guardar`
+- **nl** Nederlands *(UNSIGNED)*: `Opslaan`
+- **pl** Polski *(UNSIGNED)*: `Zapisz`
+- **ru** Русский *(UNSIGNED)*: `Сохранить`
+- **tr** Türkçe *(UNSIGNED)*: `Kaydet`
+- **ar** العربية *(UNSIGNED)*: `حفظ`
+- **hi** हिन्दी *(UNSIGNED)*: `सहेजें`
+- **mr** मराठी *(UNSIGNED)*: `जतन करा`
+- **ja** 日本語 *(UNSIGNED)*: `保存`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `保存`
+
+### `agora.feedbackDelete`
+
+- **en** (source): Delete
+- **es** Español *(UNSIGNED)*: `Eliminar`
+- **fr** Français *(UNSIGNED)*: `Supprimer`
+- **de** Deutsch *(UNSIGNED)*: `Löschen`
+- **it** Italiano *(UNSIGNED)*: `Elimina`
+- **pt** Português *(UNSIGNED)*: `Eliminar`
+- **nl** Nederlands *(UNSIGNED)*: `Verwijderen`
+- **pl** Polski *(UNSIGNED)*: `Usuń`
+- **ru** Русский *(UNSIGNED)*: `Удалить`
+- **tr** Türkçe *(UNSIGNED)*: `Sil`
+- **ar** العربية *(UNSIGNED)*: `حذف`
+- **hi** हिन्दी *(UNSIGNED)*: `हटाएँ`
+- **mr** मराठी *(UNSIGNED)*: `हटवा`
+- **ja** 日本語 *(UNSIGNED)*: `削除`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `删除`
+
+### `agora.jumpShort`
+
+- **en** (source): Jump
+- **es** Español *(UNSIGNED)*: `Ir`
+- **fr** Français *(UNSIGNED)*: `Aller`
+- **de** Deutsch *(UNSIGNED)*: `Springen`
+- **it** Italiano *(UNSIGNED)*: `Vai`
+- **pt** Português *(UNSIGNED)*: `Ir`
+- **nl** Nederlands *(UNSIGNED)*: `Spring`
+- **pl** Polski *(UNSIGNED)*: `Skocz`
+- **ru** Русский *(UNSIGNED)*: `Перейти`
+- **tr** Türkçe *(UNSIGNED)*: `Git`
+- **ar** العربية *(UNSIGNED)*: `انتقال`
+- **hi** हिन्दी *(UNSIGNED)*: `जाएँ`
+- **mr** मराठी *(UNSIGNED)*: `जा`
+- **ja** 日本語 *(UNSIGNED)*: `移動`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `跳转`
+
+### `agora.jumpToWriter`
+
+- **en** (source): Jump to {name}
+- **es** Español *(UNSIGNED)*: `Ir a {name}`
+- **fr** Français *(UNSIGNED)*: `Aller à {name}`
+- **de** Deutsch *(UNSIGNED)*: `Zu {name} springen`
+- **it** Italiano *(UNSIGNED)*: `Vai da {name}`
+- **pt** Português *(UNSIGNED)*: `Ir para {name}`
+- **nl** Nederlands *(UNSIGNED)*: `Spring naar {name}`
+- **pl** Polski *(UNSIGNED)*: `Przejdź do {name}`
+- **ru** Русский *(UNSIGNED)*: `Перейти к {name}`
+- **tr** Türkçe *(UNSIGNED)*: `{name} konumuna git`
+- **ar** العربية *(UNSIGNED)*: `انتقل إلى {name}`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} पर जाएँ`
+- **mr** मराठी *(UNSIGNED)*: `{name} कडे जा`
+- **ja** 日本語 *(UNSIGNED)*: `{name} の位置へ移動`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `跳转到 {name}`
+
+### `agora.followWriter`
+
+- **en** (source): Follow
+- **es** Español *(UNSIGNED)*: `Seguir`
+- **fr** Français *(UNSIGNED)*: `Suivre`
+- **de** Deutsch *(UNSIGNED)*: `Folgen`
+- **it** Italiano *(UNSIGNED)*: `Segui`
+- **pt** Português *(UNSIGNED)*: `Seguir`
+- **nl** Nederlands *(UNSIGNED)*: `Volgen`
+- **pl** Polski *(UNSIGNED)*: `Śledź`
+- **ru** Русский *(UNSIGNED)*: `Следовать`
+- **tr** Türkçe *(UNSIGNED)*: `Takip et`
+- **ar** العربية *(UNSIGNED)*: `متابعة`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ॉलो करें`
+- **mr** मराठी *(UNSIGNED)*: `अनुसरा`
+- **ja** 日本語 *(UNSIGNED)*: `フォロー`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `跟随`
+
+### `agora.followingWriter`
+
+- **en** (source): Following {name}
+- **es** Español *(UNSIGNED)*: `Siguiendo a {name}`
+- **fr** Français *(UNSIGNED)*: `Suit {name}`
+- **de** Deutsch *(UNSIGNED)*: `Folgt {name}`
+- **it** Italiano *(UNSIGNED)*: `Stai seguendo {name}`
+- **pt** Português *(UNSIGNED)*: `A seguir {name}`
+- **nl** Nederlands *(UNSIGNED)*: `Volgt {name}`
+- **pl** Polski *(UNSIGNED)*: `Śledzisz {name}`
+- **ru** Русский *(UNSIGNED)*: `Следуете за {name}`
+- **tr** Türkçe *(UNSIGNED)*: `{name} takip ediliyor`
+- **ar** العربية *(UNSIGNED)*: `تتابع {name}`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} को फ़ॉलो कर रहे हैं`
+- **mr** मराठी *(UNSIGNED)*: `{name} यांचा मागोवा घेत आहात`
+- **ja** 日本語 *(UNSIGNED)*: `{name} をフォロー中`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `正在跟随 {name}`
+
+### `agora.stopFollowing`
+
+- **en** (source): Stop
+- **es** Español *(UNSIGNED)*: `Detener`
+- **fr** Français *(UNSIGNED)*: `Arrêter`
+- **de** Deutsch *(UNSIGNED)*: `Stopp`
+- **it** Italiano *(UNSIGNED)*: `Ferma`
+- **pt** Português *(UNSIGNED)*: `Parar`
+- **nl** Nederlands *(UNSIGNED)*: `Stoppen`
+- **pl** Polski *(UNSIGNED)*: `Zatrzymaj`
+- **ru** Русский *(UNSIGNED)*: `Стоп`
+- **tr** Türkçe *(UNSIGNED)*: `Durdur`
+- **ar** العربية *(UNSIGNED)*: `إيقاف`
+- **hi** हिन्दी *(UNSIGNED)*: `रोकें`
+- **mr** मराठी *(UNSIGNED)*: `थांबवा`
+- **ja** 日本語 *(UNSIGNED)*: `停止`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `停止`
+
+## 70. Agora hardening after round 5: comments only through the circle's server, and bounded; a deleted member's name marked deactivated; the comment errors in agora.json (18 keys, new — 15 with all 14 non-English packs UNSIGNED, 3 English in every pack)
+
+Status: **UNSIGNED** for all 14 non-English language packs (`es`, `fr`, `de`, `it`, `pt`, `nl`, `pl`, `ru`, `tr`, `ar`, `hi`, `mr`, `ja`, `zh-Hans`). English is the source wording; the drafts are Claude's, each word for the circle taken from the pack's own Agora strings, and await V's sign-off.
+
+### `agora.error.commentViaServer`
+
+- **en** (source): This change to a comment was not accepted: comments are saved through the circle.
+- **es** Español *(UNSIGNED)*: `No se aceptó este cambio en un comentario: los comentarios se guardan a través del círculo.`
+- **fr** Français *(UNSIGNED)*: `Cette modification d’un commentaire n’a pas été acceptée : les commentaires sont enregistrés par le cercle.`
+- **de** Deutsch *(UNSIGNED)*: `Diese Änderung an einem Kommentar wurde nicht übernommen: Kommentare werden über den Kreis gespeichert.`
+- **it** Italiano *(UNSIGNED)*: `Questa modifica a un commento non è stata accettata: i commenti vengono salvati tramite il cerchio.`
+- **pt** Português *(UNSIGNED)*: `Esta alteração a um comentário não foi aceite: os comentários são guardados através do círculo.`
+- **nl** Nederlands *(UNSIGNED)*: `Deze wijziging in een opmerking is niet geaccepteerd: opmerkingen worden via de kring opgeslagen.`
+- **pl** Polski *(UNSIGNED)*: `Ta zmiana komentarza nie została przyjęta: komentarze są zapisywane przez krąg.`
+- **ru** Русский *(UNSIGNED)*: `Это изменение комментария не принято: комментарии сохраняются через круг.`
+- **tr** Türkçe *(UNSIGNED)*: `Bir yorumdaki bu değişiklik kabul edilmedi: yorumlar çember üzerinden kaydedilir.`
+- **ar** العربية *(UNSIGNED)*: `لم يُقبَل هذا التغيير على تعليق: تُحفَظ التعليقات عبر الحلقة.`
+- **hi** हिन्दी *(UNSIGNED)*: `किसी टिप्पणी में यह बदलाव स्वीकार नहीं हुआ: टिप्पणियाँ मंडली के ज़रिए सहेजी जाती हैं।`
+- **mr** मराठी *(UNSIGNED)*: `टिप्पणीतील हा बदल स्वीकारला गेला नाही: टिप्पण्या मंडळामार्फत जतन केल्या जातात.`
+- **ja** 日本語 *(UNSIGNED)*: `このコメントの変更は受け付けられませんでした。コメントはサークルを通じて保存されます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此评论更改未被接受：评论通过圈子保存。`
+
+### `agora.error.commentNoRoom`
+
+- **en** (source): There is no room left in this book for another comment. Delete comments that are done, then try again.
+- **es** Español *(UNSIGNED)*: `No queda espacio en este libro para otro comentario. Elimina los comentarios que ya estén resueltos y vuelve a intentarlo.`
+- **fr** Français *(UNSIGNED)*: `Il n’y a plus de place dans ce livre pour un autre commentaire. Supprimez les commentaires terminés, puis réessayez.`
+- **de** Deutsch *(UNSIGNED)*: `In diesem Buch ist kein Platz mehr für einen weiteren Kommentar. Lösche erledigte Kommentare und versuche es dann erneut.`
+- **it** Italiano *(UNSIGNED)*: `In questo libro non c’è più spazio per un altro commento. Elimina i commenti conclusi, poi riprova.`
+- **pt** Português *(UNSIGNED)*: `Já não há espaço neste livro para outro comentário. Elimine os comentários concluídos e tente novamente.`
+- **nl** Nederlands *(UNSIGNED)*: `Er is in dit boek geen ruimte meer voor nog een opmerking. Verwijder afgehandelde opmerkingen en probeer het opnieuw.`
+- **pl** Polski *(UNSIGNED)*: `W tej książce nie ma już miejsca na kolejny komentarz. Usuń zakończone komentarze i spróbuj ponownie.`
+- **ru** Русский *(UNSIGNED)*: `В этой книге больше нет места для ещё одного комментария. Удалите завершённые комментарии и попробуйте снова.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu kitapta başka bir yorum için yer kalmadı. Tamamlanan yorumları silip yeniden deneyin.`
+- **ar** العربية *(UNSIGNED)*: `لم تعد في هذا الكتاب مساحة لتعليق آخر. احذف التعليقات المنتهية، ثم حاول مرة أخرى.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस किताब में अब और टिप्पणी के लिए जगह नहीं बची है। पूरी हो चुकी टिप्पणियाँ हटाएँ, फिर दोबारा कोशिश करें।`
+- **mr** मराठी *(UNSIGNED)*: `या पुस्तकात आणखी एका टिप्पणीसाठी जागा उरलेली नाही. पूर्ण झालेल्या टिप्पण्या हटवा आणि पुन्हा प्रयत्न करा.`
+- **ja** 日本語 *(UNSIGNED)*: `この本には、これ以上コメントを追加する余地がありません。済んだコメントを削除してから、もう一度お試しください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这本书已没有空间再添加评论。请删除已处理完的评论，然后重试。`
+
+### `agora.error.tooManyComments`
+
+- **en** (source): This chapter has as many comments as it can hold ({n}). Delete comments that are done, then try again.
+- **es** Español *(UNSIGNED)*: `Este capítulo ya tiene todos los comentarios que admite ({n}). Elimina los comentarios que ya estén resueltos y vuelve a intentarlo.`
+- **fr** Français *(UNSIGNED)*: `Ce chapitre a atteint le nombre maximal de commentaires ({n}). Supprimez les commentaires terminés, puis réessayez.`
+- **de** Deutsch *(UNSIGNED)*: `Dieses Kapitel hat so viele Kommentare, wie es aufnehmen kann ({n}). Lösche erledigte Kommentare und versuche es dann erneut.`
+- **it** Italiano *(UNSIGNED)*: `Questo capitolo ha già tutti i commenti che può contenere ({n}). Elimina i commenti conclusi, poi riprova.`
+- **pt** Português *(UNSIGNED)*: `Este capítulo já tem todos os comentários que pode conter ({n}). Elimine os comentários concluídos e tente novamente.`
+- **nl** Nederlands *(UNSIGNED)*: `Dit hoofdstuk heeft het maximale aantal opmerkingen ({n}). Verwijder afgehandelde opmerkingen en probeer het opnieuw.`
+- **pl** Polski *(UNSIGNED)*: `Ten rozdział ma już maksymalną liczbę komentarzy ({n}). Usuń zakończone komentarze i spróbuj ponownie.`
+- **ru** Русский *(UNSIGNED)*: `В этой главе уже максимальное число комментариев ({n}). Удалите завершённые комментарии и попробуйте снова.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu bölüm alabileceği en fazla yoruma ulaştı ({n}). Tamamlanan yorumları silip yeniden deneyin.`
+- **ar** العربية *(UNSIGNED)*: `بلغ هذا الفصل الحد الأقصى من التعليقات ({n}). احذف التعليقات المنتهية، ثم حاول مرة أخرى.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस अध्याय में जितनी टिप्पणियाँ हो सकती हैं, उतनी हो चुकी हैं ({n})। पूरी हो चुकी टिप्पणियाँ हटाएँ, फिर दोबारा कोशिश करें।`
+- **mr** मराठी *(UNSIGNED)*: `या प्रकरणात जास्तीत जास्त टिप्पण्या झाल्या आहेत ({n}). पूर्ण झालेल्या टिप्पण्या हटवा आणि पुन्हा प्रयत्न करा.`
+- **ja** 日本語 *(UNSIGNED)*: `この章のコメントは上限（{n}件）に達しています。済んだコメントを削除してから、もう一度お試しください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `本章的评论已达上限（{n} 条）。请删除已处理完的评论，然后重试。`
+
+### `agora.error.tooManyReplies`
+
+- **en** (source): This comment has as many replies as it can hold ({n}). Start a new comment instead.
+- **es** Español *(UNSIGNED)*: `Este comentario ya tiene todas las respuestas que admite ({n}). Escribe un comentario nuevo en su lugar.`
+- **fr** Français *(UNSIGNED)*: `Ce commentaire a atteint le nombre maximal de réponses ({n}). Écrivez plutôt un nouveau commentaire.`
+- **de** Deutsch *(UNSIGNED)*: `Dieser Kommentar hat so viele Antworten, wie er aufnehmen kann ({n}). Schreibe stattdessen einen neuen Kommentar.`
+- **it** Italiano *(UNSIGNED)*: `Questo commento ha già tutte le risposte che può contenere ({n}). Scrivi invece un nuovo commento.`
+- **pt** Português *(UNSIGNED)*: `Este comentário já tem todas as respostas que pode conter ({n}). Escreva antes um comentário novo.`
+- **nl** Nederlands *(UNSIGNED)*: `Deze opmerking heeft het maximale aantal antwoorden ({n}). Begin in plaats daarvan een nieuwe opmerking.`
+- **pl** Polski *(UNSIGNED)*: `Ten komentarz ma już maksymalną liczbę odpowiedzi ({n}). Zamiast tego napisz nowy komentarz.`
+- **ru** Русский *(UNSIGNED)*: `У этого комментария уже максимальное число ответов ({n}). Напишите вместо этого новый комментарий.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu yorum alabileceği en fazla yanıta ulaştı ({n}). Bunun yerine yeni bir yorum başlatın.`
+- **ar** العربية *(UNSIGNED)*: `بلغ هذا التعليق الحد الأقصى من الردود ({n}). ابدأ تعليقًا جديدًا بدلًا من ذلك.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस टिप्पणी पर जितने उत्तर हो सकते हैं, उतने हो चुके हैं ({n})। इसके बजाय नई टिप्पणी शुरू करें।`
+- **mr** मराठी *(UNSIGNED)*: `या टिप्पणीवर जास्तीत जास्त उत्तरे झाली आहेत ({n}). त्याऐवजी नवी टिप्पणी सुरू करा.`
+- **ja** 日本語 *(UNSIGNED)*: `このコメントへの返信は上限（{n}件）に達しています。代わりに新しいコメントを始めてください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这条评论的回复已达上限（{n} 条）。请改为新建一条评论。`
+
+### `agora.comment.deactivated`
+
+- **en** (source): {name} · deactivated (V's ruling 2026-12-14: the name, then "deactivated")
+- **es** Español *(UNSIGNED)*: `{name} · desactivado`
+- **fr** Français *(UNSIGNED)*: `{name} · désactivé`
+- **de** Deutsch *(UNSIGNED)*: `{name} · deaktiviert`
+- **it** Italiano *(UNSIGNED)*: `{name} · disattivato`
+- **pt** Português *(UNSIGNED)*: `{name} · desativado`
+- **nl** Nederlands *(UNSIGNED)*: `{name} · gedeactiveerd`
+- **pl** Polski *(UNSIGNED)*: `{name} · dezaktywowane`
+- **ru** Русский *(UNSIGNED)*: `{name} · деактивирован`
+- **tr** Türkçe *(UNSIGNED)*: `{name} · devre dışı`
+- **ar** العربية *(UNSIGNED)*: `{name} · معطَّل`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} · निष्क्रिय`
+- **mr** मराठी *(UNSIGNED)*: `{name} · निष्क्रिय`
+- **ja** 日本語 *(UNSIGNED)*: `{name}・無効`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name} · 已停用`
+
+### `agora.error.commentBodyRequired`
+
+- **en** (source): Comment text is required.
+- **es** Español *(UNSIGNED)*: `El texto del comentario es obligatorio.`
+- **fr** Français *(UNSIGNED)*: `Le texte du commentaire est obligatoire.`
+- **de** Deutsch *(UNSIGNED)*: `Der Kommentartext ist erforderlich.`
+- **it** Italiano *(UNSIGNED)*: `Il testo del commento è obbligatorio.`
+- **pt** Português *(UNSIGNED)*: `O texto do comentário é obrigatório.`
+- **nl** Nederlands *(UNSIGNED)*: `De tekst van de opmerking is verplicht.`
+- **pl** Polski *(UNSIGNED)*: `Treść komentarza jest wymagana.`
+- **ru** Русский *(UNSIGNED)*: `Требуется текст комментария.`
+- **tr** Türkçe *(UNSIGNED)*: `Yorum metni gereklidir.`
+- **ar** العربية *(UNSIGNED)*: `نص التعليق مطلوب.`
+- **hi** हिन्दी *(UNSIGNED)*: `टिप्पणी का पाठ ज़रूरी है।`
+- **mr** मराठी *(UNSIGNED)*: `टिप्पणीचा मजकूर आवश्यक आहे.`
+- **ja** 日本語 *(UNSIGNED)*: `コメントの本文が必要です。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `必须填写评论内容。`
+
+### `agora.error.commentBodyEmpty`
+
+- **en** (source): Comment text cannot be empty.
+- **es** Español *(UNSIGNED)*: `El texto del comentario no puede estar vacío.`
+- **fr** Français *(UNSIGNED)*: `Le texte du commentaire ne peut pas être vide.`
+- **de** Deutsch *(UNSIGNED)*: `Der Kommentartext darf nicht leer sein.`
+- **it** Italiano *(UNSIGNED)*: `Il testo del commento non può essere vuoto.`
+- **pt** Português *(UNSIGNED)*: `O texto do comentário não pode estar vazio.`
+- **nl** Nederlands *(UNSIGNED)*: `De tekst van de opmerking mag niet leeg zijn.`
+- **pl** Polski *(UNSIGNED)*: `Treść komentarza nie może być pusta.`
+- **ru** Русский *(UNSIGNED)*: `Текст комментария не может быть пустым.`
+- **tr** Türkçe *(UNSIGNED)*: `Yorum metni boş olamaz.`
+- **ar** العربية *(UNSIGNED)*: `لا يمكن أن يكون نص التعليق فارغًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `टिप्पणी का पाठ खाली नहीं हो सकता।`
+- **mr** मराठी *(UNSIGNED)*: `टिप्पणीचा मजकूर रिकामा असू शकत नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `コメントの本文を空にすることはできません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `评论内容不能为空。`
+
+### `agora.error.commentBodyTooLong`
+
+- **en** (source): Comment text exceeds the maximum length of {n} characters.
+- **es** Español *(UNSIGNED)*: `El texto del comentario supera la longitud máxima de {n} caracteres.`
+- **fr** Français *(UNSIGNED)*: `Le texte du commentaire dépasse la longueur maximale de {n} caractères.`
+- **de** Deutsch *(UNSIGNED)*: `Der Kommentartext überschreitet die Höchstlänge von {n} Zeichen.`
+- **it** Italiano *(UNSIGNED)*: `Il testo del commento supera la lunghezza massima di {n} caratteri.`
+- **pt** Português *(UNSIGNED)*: `O texto do comentário excede o comprimento máximo de {n} caracteres.`
+- **nl** Nederlands *(UNSIGNED)*: `De tekst van de opmerking is langer dan het maximum van {n} tekens.`
+- **pl** Polski *(UNSIGNED)*: `Treść komentarza przekracza maksymalną długość (liczba znaków: {n}).`
+- **ru** Русский *(UNSIGNED)*: `Текст комментария превышает максимальную длину (число символов: {n}).`
+- **tr** Türkçe *(UNSIGNED)*: `Yorum metni en fazla {n} karakter olabilir.`
+- **ar** العربية *(UNSIGNED)*: `نص التعليق أطول من الحد الأقصى المسموح به (عدد الأحرف: {n}).`
+- **hi** हिन्दी *(UNSIGNED)*: `टिप्पणी का पाठ अधिकतम {n} अक्षरों की सीमा से लंबा है।`
+- **mr** मराठी *(UNSIGNED)*: `टिप्पणीचा मजकूर कमाल {n} अक्षरांच्या मर्यादेपेक्षा मोठा आहे.`
+- **ja** 日本語 *(UNSIGNED)*: `コメントの本文が上限（{n}文字）を超えています。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `评论内容超过了 {n} 个字符的长度上限。`
+
+### `agora.error.tooManyMentions`
+
+- **en** (source): A comment may mention at most {n} circle members.
+- **es** Español *(UNSIGNED)*: `Un comentario puede mencionar como máximo a {n} miembros del círculo.`
+- **fr** Français *(UNSIGNED)*: `Un commentaire peut mentionner au plus {n} membres du cercle.`
+- **de** Deutsch *(UNSIGNED)*: `Ein Kommentar darf höchstens {n} Mitglieder des Kreises erwähnen.`
+- **it** Italiano *(UNSIGNED)*: `Un commento può menzionare al massimo {n} membri del circolo.`
+- **pt** Português *(UNSIGNED)*: `Um comentário pode mencionar no máximo {n} membros do círculo.`
+- **nl** Nederlands *(UNSIGNED)*: `Een opmerking mag hoogstens {n} leden van de kring noemen.`
+- **pl** Polski *(UNSIGNED)*: `Komentarz może wspomnieć najwyżej tylu członków kręgu: {n}.`
+- **ru** Русский *(UNSIGNED)*: `В комментарии можно упомянуть не больше участников круга, чем {n}.`
+- **tr** Türkçe *(UNSIGNED)*: `Bir yorumda en fazla {n} çember üyesinden bahsedilebilir.`
+- **ar** العربية *(UNSIGNED)*: `يمكن أن يذكر التعليق عددًا أقصاه {n} من أعضاء الدائرة.`
+- **hi** हिन्दी *(UNSIGNED)*: `एक टिप्पणी में मंडल के अधिकतम {n} सदस्यों का उल्लेख किया जा सकता है।`
+- **mr** मराठी *(UNSIGNED)*: `एका टिप्पणीत मंडळातील जास्तीत जास्त {n} सदस्यांचा उल्लेख करता येतो.`
+- **ja** 日本語 *(UNSIGNED)*: `1つのコメントでメンションできるサークルのメンバーは{n}人までです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `一条评论最多可以提及 {n} 位共写圈成员。`
+
+### `agora.error.mentionNotMember`
+
+- **en** (source): You can only mention active members of this circle.
+- **es** Español *(UNSIGNED)*: `Solo puedes mencionar a miembros activos de este círculo.`
+- **fr** Français *(UNSIGNED)*: `Vous ne pouvez mentionner que des membres actifs de ce cercle.`
+- **de** Deutsch *(UNSIGNED)*: `Sie können nur aktive Mitglieder dieses Kreises erwähnen.`
+- **it** Italiano *(UNSIGNED)*: `Puoi menzionare solo i membri attivi di questo circolo.`
+- **pt** Português *(UNSIGNED)*: `Só pode mencionar membros ativos deste círculo.`
+- **nl** Nederlands *(UNSIGNED)*: `U kunt alleen actieve leden van deze kring noemen.`
+- **pl** Polski *(UNSIGNED)*: `Możesz wspominać tylko aktywnych członków tego kręgu.`
+- **ru** Русский *(UNSIGNED)*: `Упоминать можно только активных участников этого круга.`
+- **tr** Türkçe *(UNSIGNED)*: `Yalnızca bu çemberin etkin üyelerinden bahsedebilirsiniz.`
+- **ar** العربية *(UNSIGNED)*: `يمكنك ذكر الأعضاء النشطين في هذه الدائرة فقط.`
+- **hi** हिन्दी *(UNSIGNED)*: `आप केवल इस मंडल के सक्रिय सदस्यों का उल्लेख कर सकते हैं।`
+- **mr** मराठी *(UNSIGNED)*: `तुम्ही फक्त या मंडळातील सक्रिय सदस्यांचा उल्लेख करू शकता.`
+- **ja** 日本語 *(UNSIGNED)*: `メンションできるのは、このサークルの現在のメンバーだけです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `只能提及此共写圈的现有成员。`
+
+### `agora.error.chapterNotFound`
+
+- **en** (source): Chapter not found in this book.
+- **es** Español *(UNSIGNED)*: `No se encontró el capítulo en este libro.`
+- **fr** Français *(UNSIGNED)*: `Chapitre introuvable dans ce livre.`
+- **de** Deutsch *(UNSIGNED)*: `Das Kapitel wurde in diesem Buch nicht gefunden.`
+- **it** Italiano *(UNSIGNED)*: `Capitolo non trovato in questo libro.`
+- **pt** Português *(UNSIGNED)*: `Capítulo não encontrado neste livro.`
+- **nl** Nederlands *(UNSIGNED)*: `Hoofdstuk niet gevonden in dit boek.`
+- **pl** Polski *(UNSIGNED)*: `Nie znaleziono rozdziału w tej książce.`
+- **ru** Русский *(UNSIGNED)*: `Глава не найдена в этой книге.`
+- **tr** Türkçe *(UNSIGNED)*: `Bölüm bu kitapta bulunamadı.`
+- **ar** العربية *(UNSIGNED)*: `لم يُعثَر على الفصل في هذا الكتاب.`
+- **hi** हिन्दी *(UNSIGNED)*: `यह अध्याय इस किताब में नहीं मिला।`
+- **mr** मराठी *(UNSIGNED)*: `हे प्रकरण या पुस्तकात सापडले नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `この本に該当する章が見つかりません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `在本书中找不到该章节。`
+
+### `agora.error.commentNotFound`
+
+- **en** (source): Comment not found.
+- **es** Español *(UNSIGNED)*: `No se encontró el comentario.`
+- **fr** Français *(UNSIGNED)*: `Commentaire introuvable.`
+- **de** Deutsch *(UNSIGNED)*: `Der Kommentar wurde nicht gefunden.`
+- **it** Italiano *(UNSIGNED)*: `Commento non trovato.`
+- **pt** Português *(UNSIGNED)*: `Comentário não encontrado.`
+- **nl** Nederlands *(UNSIGNED)*: `Opmerking niet gevonden.`
+- **pl** Polski *(UNSIGNED)*: `Nie znaleziono komentarza.`
+- **ru** Русский *(UNSIGNED)*: `Комментарий не найден.`
+- **tr** Türkçe *(UNSIGNED)*: `Yorum bulunamadı.`
+- **ar** العربية *(UNSIGNED)*: `لم يُعثَر على التعليق.`
+- **hi** हिन्दी *(UNSIGNED)*: `टिप्पणी नहीं मिली।`
+- **mr** मराठी *(UNSIGNED)*: `टिप्पणी सापडली नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `コメントが見つかりません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `找不到该评论。`
+
+### `agora.error.commentEditAuthorOnly`
+
+- **en** (source): Only the comment author can edit this comment.
+- **es** Español *(UNSIGNED)*: `Solo el autor del comentario puede editarlo.`
+- **fr** Français *(UNSIGNED)*: `Seul l’auteur du commentaire peut le modifier.`
+- **de** Deutsch *(UNSIGNED)*: `Nur wer den Kommentar geschrieben hat, kann ihn bearbeiten.`
+- **it** Italiano *(UNSIGNED)*: `Solo l’autore del commento può modificarlo.`
+- **pt** Português *(UNSIGNED)*: `Só o autor do comentário o pode editar.`
+- **nl** Nederlands *(UNSIGNED)*: `Alleen de schrijver van de opmerking kan deze bewerken.`
+- **pl** Polski *(UNSIGNED)*: `Tylko autor komentarza może go edytować.`
+- **ru** Русский *(UNSIGNED)*: `Редактировать комментарий может только его автор.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu yorumu yalnızca yazan kişi düzenleyebilir.`
+- **ar** العربية *(UNSIGNED)*: `لا يمكن تعديل هذا التعليق إلا لكاتبه.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस टिप्पणी को केवल उसका लेखक संपादित कर सकता है।`
+- **mr** मराठी *(UNSIGNED)*: `ही टिप्पणी फक्त तिचे लेखक संपादित करू शकतात.`
+- **ja** 日本語 *(UNSIGNED)*: `このコメントを編集できるのは、書いた人だけです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `只有评论作者可以编辑此评论。`
+
+### `agora.error.commentResolveOthers`
+
+- **en** (source): You cannot resolve another member’s comment.
+- **es** Español *(UNSIGNED)*: `No puedes resolver el comentario de otro miembro.`
+- **fr** Français *(UNSIGNED)*: `Vous ne pouvez pas résoudre le commentaire d’un autre membre.`
+- **de** Deutsch *(UNSIGNED)*: `Sie können den Kommentar eines anderen Mitglieds nicht erledigen.`
+- **it** Italiano *(UNSIGNED)*: `Non puoi risolvere il commento di un altro membro.`
+- **pt** Português *(UNSIGNED)*: `Não pode resolver o comentário de outro membro.`
+- **nl** Nederlands *(UNSIGNED)*: `U kunt de opmerking van een ander lid niet oplossen.`
+- **pl** Polski *(UNSIGNED)*: `Nie możesz rozwiązać komentarza innego członka.`
+- **ru** Русский *(UNSIGNED)*: `Нельзя отметить решённым комментарий другого участника.`
+- **tr** Türkçe *(UNSIGNED)*: `Başka bir üyenin yorumunu çözemezsiniz.`
+- **ar** العربية *(UNSIGNED)*: `لا يمكنك حلّ تعليق عضو آخر.`
+- **hi** हिन्दी *(UNSIGNED)*: `आप किसी दूसरे सदस्य की टिप्पणी नहीं सुलझा सकते।`
+- **mr** मराठी *(UNSIGNED)*: `तुम्ही दुसऱ्या सदस्याची टिप्पणी सोडवू शकत नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `ほかのメンバーのコメントを解決済みにすることはできません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `你不能将其他成员的评论标记为已解决。`
+
+### `agora.error.commentDeleteAuthorOrOwner`
+
+- **en** (source): Only the comment author or book owner can delete this comment.
+- **es** Español *(UNSIGNED)*: `Solo el autor del comentario o el propietario del libro pueden eliminarlo.`
+- **fr** Français *(UNSIGNED)*: `Seuls l’auteur du commentaire ou le propriétaire du livre peuvent le supprimer.`
+- **de** Deutsch *(UNSIGNED)*: `Nur wer den Kommentar geschrieben hat oder wem das Buch gehört, kann ihn löschen.`
+- **it** Italiano *(UNSIGNED)*: `Solo l’autore del commento o il proprietario del libro possono eliminarlo.`
+- **pt** Português *(UNSIGNED)*: `Só o autor do comentário ou o proprietário do livro o podem eliminar.`
+- **nl** Nederlands *(UNSIGNED)*: `Alleen de schrijver van de opmerking of de eigenaar van het boek kan deze verwijderen.`
+- **pl** Polski *(UNSIGNED)*: `Tylko autor komentarza lub właściciel książki może go usunąć.`
+- **ru** Русский *(UNSIGNED)*: `Удалить комментарий может только его автор или владелец книги.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu yorumu yalnızca yazan kişi veya kitabın sahibi silebilir.`
+- **ar** العربية *(UNSIGNED)*: `لا يمكن حذف هذا التعليق إلا لكاتبه أو لمالك الكتاب.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस टिप्पणी को केवल उसका लेखक या किताब का स्वामी हटा सकता है।`
+- **mr** मराठी *(UNSIGNED)*: `ही टिप्पणी फक्त तिचे लेखक किंवा पुस्तकाचे मालक हटवू शकतात.`
+- **ja** 日本語 *(UNSIGNED)*: `このコメントを削除できるのは、書いた人か本の持ち主だけです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `只有评论作者或本书所有者可以删除此评论。`
+
+### `agora.error.mentionsNotArray`
+
+- **en** (source): Mentions must be an array of member IDs.
+- **no draft in any of the 14 languages**: English in every pack, as round 4 did for the API errors; only a malformed request reaches it (the studio never sends one)
+
+### `agora.error.mentionNotId`
+
+- **en** (source): Each mention must be a valid member ID.
+- **no draft in any of the 14 languages**: English in every pack, as round 4 did for the API errors; only a malformed request reaches it (the studio never sends one)
+
+### `agora.error.commentNothingToUpdate`
+
+- **en** (source): Specify body, category, or resolved.
+- **no draft in any of the 14 languages**: English in every pack, as round 4 did for the API errors; only a malformed request reaches it (the studio never sends one)
+
+## 71. Agora: a change the circle did not accept (2 keys, new — all 14 non-English packs UNSIGNED)
+
+The studio's sync line when the circle answers a change with an error and does not store it (write_refused, a read-only document): the change is kept on the device and the line says it is not saved. Drafts by Claude, in the same words each pack already uses for "circle" and "changes waiting".
+
+### `agora.writeRefusedOne`
+
+- **en** (source): The circle did not accept a change, so it is not saved (1 change kept on this device)
+- **es** Español *(UNSIGNED)*: `El círculo no aceptó un cambio, así que no está guardado (1 cambio conservado en este dispositivo)`
+- **fr** Français *(UNSIGNED)*: `Le cercle n’a pas accepté une modification : elle n’est pas enregistrée (1 modification conservée sur cet appareil)`
+- **de** Deutsch *(UNSIGNED)*: `Der Kreis hat eine Änderung nicht angenommen, sie ist nicht gespeichert (1 Änderung auf diesem Gerät behalten)`
+- **it** Italiano *(UNSIGNED)*: `Il cerchio non ha accettato una modifica, quindi non è salvata (1 modifica conservata su questo dispositivo)`
+- **pt** Português *(UNSIGNED)*: `O círculo não aceitou uma alteração, por isso não está guardada (1 alteração mantida neste dispositivo)`
+- **nl** Nederlands *(UNSIGNED)*: `De kring heeft een wijziging niet aangenomen, dus die is niet opgeslagen (1 wijziging bewaard op dit apparaat)`
+- **pl** Polski *(UNSIGNED)*: `Krąg nie przyjął zmiany, więc nie jest zapisana (1 zmiana zachowana na tym urządzeniu)`
+- **ru** Русский *(UNSIGNED)*: `Круг не принял изменение, поэтому оно не сохранено (1 изменение осталось на этом устройстве)`
+- **tr** Türkçe *(UNSIGNED)*: `Çember bir değişikliği kabul etmedi, bu yüzden kaydedilmedi (1 değişiklik bu cihazda tutuluyor)`
+- **ar** العربية *(UNSIGNED)*: `لم تقبل الحلقة تغييرًا، لذا لم يُحفظ (تغيير واحد محفوظ على هذا الجهاز)`
+- **hi** हिन्दी *(UNSIGNED)*: `मंडली ने एक बदलाव स्वीकार नहीं किया, इसलिए वह सहेजा नहीं गया (1 बदलाव इस डिवाइस पर रखा है)`
+- **mr** मराठी *(UNSIGNED)*: `मंडळाने एक बदल स्वीकारला नाही, म्हणून तो जतन झाला नाही (1 बदल या डिव्हाइसवर ठेवला आहे)`
+- **ja** 日本語 *(UNSIGNED)*: `サークルが変更を受け付けなかったため、保存されていません（この端末に変更 1件を保持）`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `共写圈未接受一项更改，因此未保存（1 项更改保留在此设备上）`
+
+### `agora.writeRefused`
+
+- **en** (source): The circle did not accept a change, so it is not saved ({n} changes kept on this device)
+- **es** Español *(UNSIGNED)*: `El círculo no aceptó un cambio, así que no está guardado ({n} cambios conservados en este dispositivo)`
+- **fr** Français *(UNSIGNED)*: `Le cercle n’a pas accepté une modification : elle n’est pas enregistrée ({n} modifications conservées sur cet appareil)`
+- **de** Deutsch *(UNSIGNED)*: `Der Kreis hat eine Änderung nicht angenommen, sie ist nicht gespeichert ({n} Änderungen auf diesem Gerät behalten)`
+- **it** Italiano *(UNSIGNED)*: `Il cerchio non ha accettato una modifica, quindi non è salvata ({n} modifiche conservate su questo dispositivo)`
+- **pt** Português *(UNSIGNED)*: `O círculo não aceitou uma alteração, por isso não está guardada ({n} alterações mantidas neste dispositivo)`
+- **nl** Nederlands *(UNSIGNED)*: `De kring heeft een wijziging niet aangenomen, dus die is niet opgeslagen ({n} wijzigingen bewaard op dit apparaat)`
+- **pl** Polski *(UNSIGNED)*: `Krąg nie przyjął zmiany, więc nie jest zapisana (zmian zachowanych na tym urządzeniu: {n})`
+- **ru** Русский *(UNSIGNED)*: `Круг не принял изменение, поэтому оно не сохранено (осталось на этом устройстве: {n})`
+- **tr** Türkçe *(UNSIGNED)*: `Çember bir değişikliği kabul etmedi, bu yüzden kaydedilmedi ({n} değişiklik bu cihazda tutuluyor)`
+- **ar** العربية *(UNSIGNED)*: `لم تقبل الحلقة تغييرًا، لذا لم يُحفظ ({n} تغييرات محفوظة على هذا الجهاز)`
+- **hi** हिन्दी *(UNSIGNED)*: `मंडली ने एक बदलाव स्वीकार नहीं किया, इसलिए वह सहेजा नहीं गया ({n} बदलाव इस डिवाइस पर रखे हैं)`
+- **mr** मराठी *(UNSIGNED)*: `मंडळाने एक बदल स्वीकारला नाही, म्हणून तो जतन झाला नाही ({n} बदल या डिव्हाइसवर ठेवले आहेत)`
+- **ja** 日本語 *(UNSIGNED)*: `サークルが変更を受け付けなかったため、保存されていません（この端末に変更 {n}件を保持）`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `共写圈未接受一项更改，因此未保存（{n} 项更改保留在此设备上）`
+
+## 72. KDP eBook check: the navigation file name as a note (1 key, 2026-12-14 — second sentence UNSIGNED in all 14 non-English packs)
+
+V, 2026-12-14: after KDP took down G201605710, show something general on the navigation line until V finds a live rule. The first sentence is V's signed `store.ebk.f.navName` (withdrawn in #271), word for word; the second sentence is Claude's draft.
+
+### `store.ebk.note.navName`
+
+- **en** (source, Claude's): Beuk names the navigation document {file}. The KDP pages this check quotes give no rule for its name.
+- **es** Español *(second sentence UNSIGNED)*: `Beuk llama {file} al documento de navegación. Las páginas de KDP que cita esta comprobación no fijan ninguna regla para su nombre.`
+- **fr** Français *(second sentence UNSIGNED)*: `Beuk nomme le document de navigation {file}. Les pages KDP citées par cette vérification ne fixent aucune règle pour son nom.`
+- **de** Deutsch *(second sentence UNSIGNED)*: `Beuk nennt das Navigationsdokument {file}. Die KDP-Seiten, die diese Prüfung zitiert, legen keine Regel für seinen Namen fest.`
+- **it** Italiano *(second sentence UNSIGNED)*: `Beuk chiama {file} il documento di navigazione. Le pagine KDP citate da questa verifica non stabiliscono alcuna regola per il suo nome.`
+- **pt** Português *(second sentence UNSIGNED)*: `O Beuk chama {file} ao documento de navegação. As páginas da KDP citadas por esta verificação não definem nenhuma regra para o seu nome.`
+- **nl** Nederlands *(second sentence UNSIGNED)*: `Beuk noemt het navigatiedocument {file}. De KDP-pagina's die deze controle citeert, geven geen regel voor de naam ervan.`
+- **pl** Polski *(second sentence UNSIGNED)*: `Beuk nazywa dokument nawigacji {file}. Strony KDP cytowane przez tę kontrolę nie podają żadnej zasady dotyczącej jego nazwy.`
+- **ru** Русский *(second sentence UNSIGNED)*: `Beuk называет документ навигации {file}. Страницы KDP, которые цитирует эта проверка, не задают правил для его имени.`
+- **tr** Türkçe *(second sentence UNSIGNED)*: `Beuk gezinme belgesine {file} adını veriyor. Bu denetimin alıntıladığı KDP sayfaları bu belgenin adı için bir kural koymuyor.`
+- **ar** العربية *(second sentence UNSIGNED)*: `يسمّي Beuk وثيقة التنقل {file}. صفحات KDP التي يقتبسها هذا الفحص لا تضع قاعدة لاسمها.`
+- **hi** हिन्दी *(second sentence UNSIGNED)*: `Beuk नेविगेशन दस्तावेज़ का नाम {file} रखता है। यह जाँच KDP के जिन पेजों को उद्धृत करती है, वे इसके नाम के लिए कोई नियम नहीं देते।`
+- **mr** मराठी *(second sentence UNSIGNED)*: `Beuk नेव्हिगेशन दस्तऐवजाला {file} हे नाव देतो. ही तपासणी KDP ची जी पाने उद्धृत करते, ती त्याच्या नावासाठी कोणताही नियम देत नाहीत.`
+- **ja** 日本語 *(second sentence UNSIGNED)*: `Beuk はナビゲーション文書を {file} という名前にしています。 このチェックが引用している KDP のページには、その名前についての決まりはありません。`
+- **zh-Hans** 简体中文 *(second sentence UNSIGNED)*: `Beuk 将导航文档命名为 {file}。 本检查引用的 KDP 页面没有对其名称作出规定。`
+
+## 73. Studio labels that follow the interface language: two picture-button names and the Export button's name (3 keys, new — all 14 non-English packs UNSIGNED)
+
+From Gemini's Agora round-6 drop (2026-12-14). The English is the text the studio already showed, unchanged; the 14 translations are Gemini's drafts, not checked by a native speaker. Two of the keys are the picture buttons' names in a chapter (they were fixed English); the third is the top bar's Export button name for screen readers (it was fixed English).
+
+### `img.toggleFullBleedTitle`
+
+- **en** (source, the studio's existing English): Toggle full-bleed display
+- **es** Español *(UNSIGNED)*: `Alternar visualización a sangre completa`
+- **fr** Français *(UNSIGNED)*: `Basculer l’affichage plein bord`
+- **de** Deutsch *(UNSIGNED)*: `Randabfallende Anzeige umschalten`
+- **it** Italiano *(UNSIGNED)*: `Attiva o disattiva la visualizzazione al vivo`
+- **pt** Português *(UNSIGNED)*: `Alternar apresentação em sangria total`
+- **nl** Nederlands *(UNSIGNED)*: `Weergave tot de rand in- of uitschakelen`
+- **pl** Polski *(UNSIGNED)*: `Przełącz wyświetlanie na spad`
+- **ru** Русский *(UNSIGNED)*: `Переключить отображение в обрез`
+- **tr** Türkçe *(UNSIGNED)*: `Tam taşmalı görünümü aç/kapat`
+- **ar** العربية *(UNSIGNED)*: `تبديل العرض بملء الصفحة`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ुल-ब्लीड प्रदर्शन बदलें`
+- **mr** मराठी *(UNSIGNED)*: `फुल-ब्लीड प्रदर्शन बदला`
+- **ja** 日本語 *(UNSIGNED)*: `裁ち落とし表示を切り替え`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `切换全出血显示`
+
+### `img.removeFromSectionTitle`
+
+- **en** (source, the studio's existing English): Remove image from this section
+- **es** Español *(UNSIGNED)*: `Quitar imagen de esta sección`
+- **fr** Français *(UNSIGNED)*: `Retirer l’image de cette section`
+- **de** Deutsch *(UNSIGNED)*: `Bild aus diesem Abschnitt entfernen`
+- **it** Italiano *(UNSIGNED)*: `Rimuovi immagine da questa sezione`
+- **pt** Português *(UNSIGNED)*: `Remover imagem desta secção`
+- **nl** Nederlands *(UNSIGNED)*: `Afbeelding uit dit deel verwijderen`
+- **pl** Polski *(UNSIGNED)*: `Usuń obraz z tej sekcji`
+- **ru** Русский *(UNSIGNED)*: `Удалить изображение из этого раздела`
+- **tr** Türkçe *(UNSIGNED)*: `Görseli bu bölümden kaldır`
+- **ar** العربية *(UNSIGNED)*: `إزالة الصورة من هذا القسم`
+- **hi** हिन्दी *(UNSIGNED)*: `इस खंड से चित्र हटाएँ`
+- **mr** मराठी *(UNSIGNED)*: `या विभागातून चित्र काढा`
+- **ja** 日本語 *(UNSIGNED)*: `このセクションから画像を削除`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `从此章节中移除图片`
+
+### `top.exportAria`
+
+- **en** (source, the studio's existing English): Export book
+- **es** Español *(UNSIGNED)*: `Exportar libro`
+- **fr** Français *(UNSIGNED)*: `Exporter le livre`
+- **de** Deutsch *(UNSIGNED)*: `Buch exportieren`
+- **it** Italiano *(UNSIGNED)*: `Esporta libro`
+- **pt** Português *(UNSIGNED)*: `Exportar livro`
+- **nl** Nederlands *(UNSIGNED)*: `Boek exporteren`
+- **pl** Polski *(UNSIGNED)*: `Eksportuj książkę`
+- **ru** Русский *(UNSIGNED)*: `Экспортировать книгу`
+- **tr** Türkçe *(UNSIGNED)*: `Kitabı dışa aktar`
+- **ar** العربية *(UNSIGNED)*: `تصدير الكتاب`
+- **hi** हिन्दी *(UNSIGNED)*: `पुस्तक निर्यात करें`
+- **mr** मराठी *(UNSIGNED)*: `पुस्तक निर्यात करा`
+- **ja** 日本語 *(UNSIGNED)*: `本を書き出す`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `导出书籍`
+
+## 74. Import card: a file whose new pages did not come in as chapters (9 keys, new — all 14 non-English packs UNSIGNED)
+
+V, 2026-12-15: "add the warning for styled files" (the follow-up owed since 2026-12-08, when a writer's manuscript came in as one Preface). A Word file that starts new pages the import did not keep as chapters now says so on the import card, and names the style that opens those pages when they share one. The English is new; the 14 translations are my drafts, not checked by a native speaker. In Polish, Russian, Arabic, Japanese and Chinese the counted lines read "label: {n}", as the repair's own heading does there, so no plural form has to agree. Word's heading style is named as Word names it in each language; Hindi and Marathi keep the English "Heading 1", since I could not confirm the name Word shows in those languages.
+
+### `ir.card.fewHead`
+
+- **en** (source): Chapters may be missing: the file starts {n} new page
+- **es** Español *(UNSIGNED)*: `Puede que falten capítulos: el archivo empieza {n} página nueva`
+- **fr** Français *(UNSIGNED)*: `Des chapitres manquent peut-être : le fichier commence {n} nouvelle page`
+- **de** Deutsch *(UNSIGNED)*: `Möglicherweise fehlen Kapitel: Die Datei beginnt {n} neue Seite`
+- **it** Italiano *(UNSIGNED)*: `Forse mancano dei capitoli: il file inizia {n} nuova pagina`
+- **pt** Português *(UNSIGNED)*: `Podem faltar capítulos: o ficheiro começa {n} página nova`
+- **nl** Nederlands *(UNSIGNED)*: `Er ontbreken misschien hoofdstukken: het bestand begint {n} nieuwe pagina`
+- **pl** Polski *(UNSIGNED)*: `Może brakować rozdziałów. Nowe strony w pliku: {n}`
+- **ru** Русский *(UNSIGNED)*: `Возможно, не хватает глав. Новых страниц в файле: {n}`
+- **tr** Türkçe *(UNSIGNED)*: `Bölümler eksik olabilir: dosya {n} yeni sayfa başlatıyor`
+- **ar** العربية *(UNSIGNED)*: `قد تكون هناك فصول مفقودة. الصفحات الجديدة في الملف: {n}`
+- **hi** हिन्दी *(UNSIGNED)*: `शायद कुछ अध्याय छूट गए हैं: फ़ाइल {n} नया पेज शुरू करती है`
+- **mr** मराठी *(UNSIGNED)*: `कदाचित काही प्रकरणे सुटली आहेत: फाइल {n} नवे पान सुरू करते`
+- **ja** 日本語 *(UNSIGNED)*: `章が抜けている可能性があります。ファイル内の改ページ: {n}`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `可能缺少章节：文件中的新页数为 {n}`
+
+### `ir.card.fewHeadPlural`
+
+- **en** (source): Chapters may be missing: the file starts {n} new pages
+- **es** Español *(UNSIGNED)*: `Puede que falten capítulos: el archivo empieza {n} páginas nuevas`
+- **fr** Français *(UNSIGNED)*: `Des chapitres manquent peut-être : le fichier commence {n} nouvelles pages`
+- **de** Deutsch *(UNSIGNED)*: `Möglicherweise fehlen Kapitel: Die Datei beginnt {n} neue Seiten`
+- **it** Italiano *(UNSIGNED)*: `Forse mancano dei capitoli: il file inizia {n} nuove pagine`
+- **pt** Português *(UNSIGNED)*: `Podem faltar capítulos: o ficheiro começa {n} páginas novas`
+- **nl** Nederlands *(UNSIGNED)*: `Er ontbreken misschien hoofdstukken: het bestand begint {n} nieuwe pagina’s`
+- **pl** Polski *(UNSIGNED)*: `Może brakować rozdziałów. Nowe strony w pliku: {n}`
+- **ru** Русский *(UNSIGNED)*: `Возможно, не хватает глав. Новых страниц в файле: {n}`
+- **tr** Türkçe *(UNSIGNED)*: `Bölümler eksik olabilir: dosya {n} yeni sayfa başlatıyor`
+- **ar** العربية *(UNSIGNED)*: `قد تكون هناك فصول مفقودة. الصفحات الجديدة في الملف: {n}`
+- **hi** हिन्दी *(UNSIGNED)*: `शायद कुछ अध्याय छूट गए हैं: फ़ाइल {n} नए पेज शुरू करती है`
+- **mr** मराठी *(UNSIGNED)*: `कदाचित काही प्रकरणे सुटली आहेत: फाइल {n} नवी पाने सुरू करते`
+- **ja** 日本語 *(UNSIGNED)*: `章が抜けている可能性があります。ファイル内の改ページ: {n}`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `可能缺少章节：文件中的新页数为 {n}`
+
+### `ir.card.fewIntoOne`
+
+- **en** (source): The book came in as one chapter.
+- **es** Español *(UNSIGNED)*: `El libro entró como un solo capítulo.`
+- **fr** Français *(UNSIGNED)*: `Le livre est arrivé en un seul chapitre.`
+- **de** Deutsch *(UNSIGNED)*: `Das Buch kam als ein einziges Kapitel an.`
+- **it** Italiano *(UNSIGNED)*: `Il libro è arrivato come un solo capitolo.`
+- **pt** Português *(UNSIGNED)*: `O livro entrou como um único capítulo.`
+- **nl** Nederlands *(UNSIGNED)*: `Het boek kwam binnen als één hoofdstuk.`
+- **pl** Polski *(UNSIGNED)*: `Książka przyszła jako jeden rozdział.`
+- **ru** Русский *(UNSIGNED)*: `Книга пришла одной главой.`
+- **tr** Türkçe *(UNSIGNED)*: `Kitap tek bir bölüm olarak geldi.`
+- **ar** العربية *(UNSIGNED)*: `وصل الكتاب فصلًا واحدًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `किताब एक ही अध्याय के रूप में आई।`
+- **mr** मराठी *(UNSIGNED)*: `पुस्तक एकाच प्रकरणाच्या रूपात आले.`
+- **ja** 日本語 *(UNSIGNED)*: `本は 1 つの章として取り込まれました。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这本书导入后只有一个章节。`
+
+### `ir.card.fewIntoNone`
+
+- **en** (source): The book came in with no chapters.
+- **es** Español *(UNSIGNED)*: `El libro entró sin capítulos.`
+- **fr** Français *(UNSIGNED)*: `Le livre est arrivé sans chapitre.`
+- **de** Deutsch *(UNSIGNED)*: `Das Buch kam ohne Kapitel an.`
+- **it** Italiano *(UNSIGNED)*: `Il libro è arrivato senza capitoli.`
+- **pt** Português *(UNSIGNED)*: `O livro entrou sem capítulos.`
+- **nl** Nederlands *(UNSIGNED)*: `Het boek kwam binnen zonder hoofdstukken.`
+- **pl** Polski *(UNSIGNED)*: `Książka przyszła bez rozdziałów.`
+- **ru** Русский *(UNSIGNED)*: `Книга пришла без глав.`
+- **tr** Türkçe *(UNSIGNED)*: `Kitap bölümsüz geldi.`
+- **ar** العربية *(UNSIGNED)*: `وصل الكتاب بلا فصول.`
+- **hi** हिन्दी *(UNSIGNED)*: `किताब बिना अध्यायों के आई।`
+- **mr** मराठी *(UNSIGNED)*: `पुस्तक प्रकरणांशिवाय आले.`
+- **ja** 日本語 *(UNSIGNED)*: `本は章なしで取り込まれました。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这本书导入后没有章节。`
+
+### `ir.card.fewStyle`
+
+- **en** (source): Those pages open with lines in the style “{style}”, which Beuk does not read as a chapter title. In your writing app, give those lines a heading style (Heading 1 in Word and Google Docs), then import the file again.
+- **es** Español *(UNSIGNED)*: `Esas páginas empiezan con líneas en el estilo «{style}», que Beuk no lee como título de capítulo. En tu programa de escritura, da a esas líneas un estilo de título (Título 1 en Word y Google Docs) y vuelve a importar el archivo.`
+- **fr** Français *(UNSIGNED)*: `Ces pages commencent par des lignes dans le style « {style} », que Beuk ne lit pas comme un titre de chapitre. Dans votre logiciel d’écriture, donnez à ces lignes un style de titre (Titre 1 dans Word et Google Docs), puis importez de nouveau le fichier.`
+- **de** Deutsch *(UNSIGNED)*: `Diese Seiten beginnen mit Zeilen in der Formatvorlage „{style}“, die Beuk nicht als Kapiteltitel liest. Geben Sie diesen Zeilen in Ihrem Schreibprogramm eine Überschriften-Formatvorlage (Überschrift 1 in Word und Google Docs) und importieren Sie die Datei dann erneut.`
+- **it** Italiano *(UNSIGNED)*: `Quelle pagine si aprono con righe nello stile «{style}», che Beuk non legge come titolo di capitolo. Nel tuo programma di scrittura, assegna a quelle righe uno stile di titolo (Titolo 1 in Word e Google Docs), poi importa di nuovo il file.`
+- **pt** Português *(UNSIGNED)*: `Essas páginas começam com linhas no estilo «{style}», que o Beuk não lê como título de capítulo. No seu programa de escrita, dê a essas linhas um estilo de título (Título 1 no Word e no Google Docs) e importe o ficheiro de novo.`
+- **nl** Nederlands *(UNSIGNED)*: `Die pagina’s beginnen met regels in de stijl ‘{style}’, die Beuk niet als hoofdstuktitel leest. Geef die regels in je schrijfprogramma een kopstijl (Kop 1 in Word en Google Docs) en importeer het bestand daarna opnieuw.`
+- **pl** Polski *(UNSIGNED)*: `Te strony zaczynają się wierszami w stylu „{style}”, którego Beuk nie odczytuje jako tytułu rozdziału. W swoim programie do pisania nadaj tym wierszom styl nagłówka (Nagłówek 1 w Wordzie i Dokumentach Google), a potem zaimportuj plik ponownie.`
+- **ru** Русский *(UNSIGNED)*: `Эти страницы начинаются строками в стиле «{style}», который Beuk не читает как название главы. В своей программе для письма задайте этим строкам стиль заголовка («Заголовок 1» в Word и Google Документах), а затем импортируйте файл снова.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu sayfalar “{style}” stilindeki satırlarla başlıyor; Beuk bu stili bölüm başlığı olarak okumuyor. Yazı programınızda bu satırlara bir başlık stili verin (Word ve Google Dokümanlar’da Başlık 1), sonra dosyayı yeniden içe aktarın.`
+- **ar** العربية *(UNSIGNED)*: `تبدأ هذه الصفحات بأسطر بنمط «{style}»، وهو نمط لا يقرؤه Beuk عنوانَ فصل. في برنامج الكتابة لديك، أعطِ هذه الأسطر نمط عنوان (عنوان 1 في Word وGoogle Docs)، ثم استورد الملف من جديد.`
+- **hi** हिन्दी *(UNSIGNED)*: `वे पेज “{style}” स्टाइल की पंक्तियों से शुरू होते हैं, जिसे Beuk अध्याय के शीर्षक की तरह नहीं पढ़ता। अपने लेखन ऐप में उन पंक्तियों को कोई हेडिंग स्टाइल दें (Word और Google Docs में Heading 1), फिर फ़ाइल को दोबारा आयात करें।`
+- **mr** मराठी *(UNSIGNED)*: `ती पाने “{style}” शैलीतील ओळींनी सुरू होतात, जी Beuk प्रकरणाचे शीर्षक म्हणून वाचत नाही. तुमच्या लेखन ॲपमध्ये त्या ओळींना एखादी हेडिंग शैली द्या (Word आणि Google Docs मध्ये Heading 1), मग फाइल पुन्हा आयात करा.`
+- **ja** 日本語 *(UNSIGNED)*: `それらのページは「{style}」スタイルの行で始まっていますが、Beuk はこのスタイルを章タイトルとして読みません。お使いの執筆アプリでそれらの行に見出しスタイル（Word と Google ドキュメントでは「見出し 1」）を設定してから、ファイルをもう一度取り込んでください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这些页面以“{style}”样式的行开头，Beuk 不会把这种样式读作章节标题。请在你的写作软件中给这些行设置一个标题样式（Word 和 Google 文档中为“标题 1”），然后重新导入文件。`
+
+### `ir.card.fewNoStyle`
+
+- **en** (source): Beuk found no chapter title it could read on those pages. In your writing app, give each chapter title a heading style (Heading 1 in Word and Google Docs), then import the file again.
+- **es** Español *(UNSIGNED)*: `Beuk no encontró en esas páginas ningún título de capítulo que pudiera leer. En tu programa de escritura, da a cada título de capítulo un estilo de título (Título 1 en Word y Google Docs) y vuelve a importar el archivo.`
+- **fr** Français *(UNSIGNED)*: `Beuk n’a trouvé sur ces pages aucun titre de chapitre qu’il puisse lire. Dans votre logiciel d’écriture, donnez à chaque titre de chapitre un style de titre (Titre 1 dans Word et Google Docs), puis importez de nouveau le fichier.`
+- **de** Deutsch *(UNSIGNED)*: `Beuk hat auf diesen Seiten keinen Kapiteltitel gefunden, den es lesen kann. Geben Sie jedem Kapiteltitel in Ihrem Schreibprogramm eine Überschriften-Formatvorlage (Überschrift 1 in Word und Google Docs) und importieren Sie die Datei dann erneut.`
+- **it** Italiano *(UNSIGNED)*: `Beuk non ha trovato in quelle pagine nessun titolo di capitolo che potesse leggere. Nel tuo programma di scrittura, assegna a ogni titolo di capitolo uno stile di titolo (Titolo 1 in Word e Google Docs), poi importa di nuovo il file.`
+- **pt** Português *(UNSIGNED)*: `O Beuk não encontrou nessas páginas nenhum título de capítulo que conseguisse ler. No seu programa de escrita, dê a cada título de capítulo um estilo de título (Título 1 no Word e no Google Docs) e importe o ficheiro de novo.`
+- **nl** Nederlands *(UNSIGNED)*: `Beuk vond op die pagina’s geen hoofdstuktitel die het kon lezen. Geef elke hoofdstuktitel in je schrijfprogramma een kopstijl (Kop 1 in Word en Google Docs) en importeer het bestand daarna opnieuw.`
+- **pl** Polski *(UNSIGNED)*: `Beuk nie znalazł na tych stronach tytułu rozdziału, który umiałby odczytać. W swoim programie do pisania nadaj każdemu tytułowi rozdziału styl nagłówka (Nagłówek 1 w Wordzie i Dokumentach Google), a potem zaimportuj plik ponownie.`
+- **ru** Русский *(UNSIGNED)*: `Beuk не нашёл на этих страницах ни одного названия главы, которое смог бы прочитать. В своей программе для письма задайте каждому названию главы стиль заголовка («Заголовок 1» в Word и Google Документах), а затем импортируйте файл снова.`
+- **tr** Türkçe *(UNSIGNED)*: `Beuk bu sayfalarda okuyabileceği bir bölüm başlığı bulamadı. Yazı programınızda her bölüm başlığına bir başlık stili verin (Word ve Google Dokümanlar’da Başlık 1), sonra dosyayı yeniden içe aktarın.`
+- **ar** العربية *(UNSIGNED)*: `لم يجد Beuk في هذه الصفحات عنوان فصل يستطيع قراءته. في برنامج الكتابة لديك، أعطِ كل عنوان فصل نمط عنوان (عنوان 1 في Word وGoogle Docs)، ثم استورد الملف من جديد.`
+- **hi** हिन्दी *(UNSIGNED)*: `Beuk को उन पेजों पर ऐसा कोई अध्याय-शीर्षक नहीं मिला जिसे वह पढ़ सके। अपने लेखन ऐप में हर अध्याय-शीर्षक को कोई हेडिंग स्टाइल दें (Word और Google Docs में Heading 1), फिर फ़ाइल को दोबारा आयात करें।`
+- **mr** मराठी *(UNSIGNED)*: `Beuk ला त्या पानांवर वाचता येईल असे कोणतेही प्रकरण-शीर्षक सापडले नाही. तुमच्या लेखन ॲपमध्ये प्रत्येक प्रकरण-शीर्षकाला एखादी हेडिंग शैली द्या (Word आणि Google Docs मध्ये Heading 1), मग फाइल पुन्हा आयात करा.`
+- **ja** 日本語 *(UNSIGNED)*: `それらのページに、Beuk が読める章タイトルは見つかりませんでした。お使いの執筆アプリで各章タイトルに見出しスタイル（Word と Google ドキュメントでは「見出し 1」）を設定してから、ファイルをもう一度取り込んでください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `Beuk 在这些页面上没有找到它能读懂的章节标题。请在你的写作软件中给每个章节标题设置一个标题样式（Word 和 Google 文档中为“标题 1”），然后重新导入文件。`
+
+### `ir.k.fewChapters`
+
+- **en** (source): The file starts {n} new page, but the book came in as one chapter or none: the card says how to fix the file
+- **es** Español *(UNSIGNED)*: `El archivo empieza {n} página nueva, pero el libro entró como un capítulo o ninguno: la tarjeta explica cómo arreglar el archivo`
+- **fr** Français *(UNSIGNED)*: `Le fichier commence {n} nouvelle page, mais le livre est arrivé en un chapitre ou aucun : la carte explique comment corriger le fichier`
+- **de** Deutsch *(UNSIGNED)*: `Die Datei beginnt {n} neue Seite, aber das Buch kam mit einem Kapitel oder keinem an: Die Karte sagt, wie Sie die Datei korrigieren`
+- **it** Italiano *(UNSIGNED)*: `Il file inizia {n} nuova pagina, ma il libro è arrivato con un capitolo o nessuno: la scheda spiega come correggere il file`
+- **pt** Português *(UNSIGNED)*: `O ficheiro começa {n} página nova, mas o livro entrou com um capítulo ou nenhum: o cartão explica como corrigir o ficheiro`
+- **nl** Nederlands *(UNSIGNED)*: `Het bestand begint {n} nieuwe pagina, maar het boek kwam binnen met één hoofdstuk of geen: de kaart zegt hoe je het bestand herstelt`
+- **pl** Polski *(UNSIGNED)*: `Nowe strony w pliku: {n}, a książka przyszła z jednym rozdziałem lub bez rozdziałów; karta mówi, jak poprawić plik`
+- **ru** Русский *(UNSIGNED)*: `Новых страниц в файле: {n}, а книга пришла одной главой или без глав; на карточке сказано, как исправить файл`
+- **tr** Türkçe *(UNSIGNED)*: `Dosya {n} yeni sayfa başlatıyor, ama kitap tek bölümle ya da bölümsüz geldi: kart dosyanın nasıl düzeltileceğini söylüyor`
+- **ar** العربية *(UNSIGNED)*: `الصفحات الجديدة في الملف: {n}، لكن الكتاب وصل بفصل واحد أو بلا فصول؛ تشرح البطاقة كيف تصلح الملف`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ाइल {n} नया पेज शुरू करती है, पर किताब एक अध्याय के रूप में या बिना अध्याय के आई: कार्ड बताता है कि फ़ाइल कैसे ठीक करें`
+- **mr** मराठी *(UNSIGNED)*: `फाइल {n} नवे पान सुरू करते, पण पुस्तक एका प्रकरणाच्या रूपात किंवा प्रकरणांशिवाय आले: फाइल कशी दुरुस्त करायची ते कार्ड सांगते`
+- **ja** 日本語 *(UNSIGNED)*: `ファイル内の改ページ: {n}。ただし本は 1 章か章なしで取り込まれました。ファイルの直し方はカードに表示しています`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `文件中的新页数为 {n}，但这本书导入后只有一个章节或没有章节；卡片上写明了如何修正文件`
+
+### `ir.k.fewChaptersPlural`
+
+- **en** (source): The file starts {n} new pages, but the book came in as one chapter or none: the card says how to fix the file
+- **es** Español *(UNSIGNED)*: `El archivo empieza {n} páginas nuevas, pero el libro entró como un capítulo o ninguno: la tarjeta explica cómo arreglar el archivo`
+- **fr** Français *(UNSIGNED)*: `Le fichier commence {n} nouvelles pages, mais le livre est arrivé en un chapitre ou aucun : la carte explique comment corriger le fichier`
+- **de** Deutsch *(UNSIGNED)*: `Die Datei beginnt {n} neue Seiten, aber das Buch kam mit einem Kapitel oder keinem an: Die Karte sagt, wie Sie die Datei korrigieren`
+- **it** Italiano *(UNSIGNED)*: `Il file inizia {n} nuove pagine, ma il libro è arrivato con un capitolo o nessuno: la scheda spiega come correggere il file`
+- **pt** Português *(UNSIGNED)*: `O ficheiro começa {n} páginas novas, mas o livro entrou com um capítulo ou nenhum: o cartão explica como corrigir o ficheiro`
+- **nl** Nederlands *(UNSIGNED)*: `Het bestand begint {n} nieuwe pagina’s, maar het boek kwam binnen met één hoofdstuk of geen: de kaart zegt hoe je het bestand herstelt`
+- **pl** Polski *(UNSIGNED)*: `Nowe strony w pliku: {n}, a książka przyszła z jednym rozdziałem lub bez rozdziałów; karta mówi, jak poprawić plik`
+- **ru** Русский *(UNSIGNED)*: `Новых страниц в файле: {n}, а книга пришла одной главой или без глав; на карточке сказано, как исправить файл`
+- **tr** Türkçe *(UNSIGNED)*: `Dosya {n} yeni sayfa başlatıyor, ama kitap tek bölümle ya da bölümsüz geldi: kart dosyanın nasıl düzeltileceğini söylüyor`
+- **ar** العربية *(UNSIGNED)*: `الصفحات الجديدة في الملف: {n}، لكن الكتاب وصل بفصل واحد أو بلا فصول؛ تشرح البطاقة كيف تصلح الملف`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ाइल {n} नए पेज शुरू करती है, पर किताब एक अध्याय के रूप में या बिना अध्याय के आई: कार्ड बताता है कि फ़ाइल कैसे ठीक करें`
+- **mr** मराठी *(UNSIGNED)*: `फाइल {n} नवी पाने सुरू करते, पण पुस्तक एका प्रकरणाच्या रूपात किंवा प्रकरणांशिवाय आले: फाइल कशी दुरुस्त करायची ते कार्ड सांगते`
+- **ja** 日本語 *(UNSIGNED)*: `ファイル内の改ページ: {n}。ただし本は 1 章か章なしで取り込まれました。ファイルの直し方はカードに表示しています`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `文件中的新页数为 {n}，但这本书导入后只有一个章节或没有章节；卡片上写明了如何修正文件`
+
+### `ir.card.fewRepair`
+
+V, 2026-12-15: "offer the repair there too". The button beside it is the repair's own (`ir.card.repairGo`); each draft names that button by its verb (Reparieren for Gliederung reparieren, 修復 for 構成を修復する).
+
+- **en** (source): Or let Beuk do it: Repair opens a chapter at each line that starts a new page. It changes where chapters begin, not what the book says, and History keeps this import.
+- **es** Español *(UNSIGNED)*: `O deja que Beuk lo haga: Reparar abre un capítulo en cada línea que empieza una página nueva. Cambia dónde empiezan los capítulos, no lo que dice el libro, y el Historial conserva esta importación.`
+- **fr** Français *(UNSIGNED)*: `Ou laissez Beuk le faire : Réparer ouvre un chapitre à chaque ligne qui commence une nouvelle page. Cela change l’endroit où les chapitres commencent, pas ce que dit le livre, et l’Historique garde cette importation.`
+- **de** Deutsch *(UNSIGNED)*: `Oder lassen Sie Beuk das erledigen: Reparieren beginnt bei jeder Zeile, die eine neue Seite beginnt, ein Kapitel. Das ändert, wo Kapitel beginnen, nicht, was im Buch steht, und der Verlauf behält diesen Import.`
+- **it** Italiano *(UNSIGNED)*: `Oppure lascia fare a Beuk: Ripara apre un capitolo a ogni riga che inizia una nuova pagina. Cambia dove iniziano i capitoli, non ciò che dice il libro, e la Cronologia conserva questa importazione.`
+- **pt** Português *(UNSIGNED)*: `Ou deixe o Beuk fazê-lo: Reparar abre um capítulo em cada linha que começa uma página nova. Muda onde os capítulos começam, não o que o livro diz, e o Histórico guarda esta importação.`
+- **nl** Nederlands *(UNSIGNED)*: `Of laat Beuk het doen: Herstellen begint een hoofdstuk bij elke regel die een nieuwe pagina begint. Het verandert waar hoofdstukken beginnen, niet wat er in het boek staat, en de Geschiedenis bewaart deze import.`
+- **pl** Polski *(UNSIGNED)*: `Albo zostaw to Beukowi: Napraw otwiera rozdział przy każdym wierszu, który zaczyna nową stronę. Zmienia to miejsca, w których zaczynają się rozdziały, a nie treść książki, a Historia zachowuje ten import.`
+- **ru** Русский *(UNSIGNED)*: `Или доверьте это Beuk: «Исправить» открывает главу на каждой строке, с которой начинается новая страница. Меняется то, где начинаются главы, а не то, что написано в книге, и История сохраняет этот импорт.`
+- **tr** Türkçe *(UNSIGNED)*: `Ya da Beuk yapsın: Onar, yeni bir sayfa başlatan her satırda bir bölüm açar. Bölümlerin nerede başladığını değiştirir, kitabın söylediğini değil; Geçmiş bu içe aktarımı saklar.`
+- **ar** العربية *(UNSIGNED)*: `أو دع Beuk يفعل ذلك: يفتح «الإصلاح» فصلًا عند كل سطر يبدأ صفحة جديدة. يغيّر ذلك مواضع بدء الفصول، لا ما يقوله الكتاب، ويحتفظ السجلّ بهذا الاستيراد.`
+- **hi** हिन्दी *(UNSIGNED)*: `या यह Beuk पर छोड़ दें: मरम्मत हर उस पंक्ति पर एक अध्याय शुरू करती है जिससे नया पेज शुरू होता है। इससे अध्याय कहाँ शुरू होते हैं यह बदलता है, किताब में क्या लिखा है वह नहीं, और इतिहास इस आयात को रखता है।`
+- **mr** मराठी *(UNSIGNED)*: `किंवा हे Beuk ला करू द्या: दुरुस्ती नवे पान सुरू करणाऱ्या प्रत्येक ओळीवर एक प्रकरण सुरू करते. यात प्रकरणे कुठे सुरू होतात ते बदलते, पुस्तकात काय लिहिले आहे ते नाही, आणि इतिहास ही आयात जपून ठेवतो.`
+- **ja** 日本語 *(UNSIGNED)*: `Beuk に任せることもできます。「修復」は、新しいページを始める各行で章を始めます。変わるのは章の始まる位置で、本に書かれた内容ではありません。今回の取り込みは履歴に残ります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `也可以交给 Beuk：修复会在每个开始新页面的行处开始一个章节。它改变的是章节从哪里开始，而不是书里写的内容；历史记录会保留这次导入。`
+
+## 75. Agora: export is the owner's and co-authors' (2 keys, 2026-12-16 — English in every pack, no draft)
+
+V 2026-12-16: "Limit export to owner and co-authors." The Export button's reason and the refusal of "Export a backup" for a circle's reviewers and viewers. A paused plan's note for them no longer says exporting stays open (`agora.lapsedReadOnly` and its signed translations stay as they are, for owners and co-authors, for whom they are still true). As Agora's other strings: every pack carries the English text until a translation is drafted and signed.
+
+### `agora.exportOwnersOnly`
+
+- **en** (source, unapproved): Only the book’s owner and co-authors can export it.
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.lapsedNoExport`
+
+- **en** (source, unapproved): Your Beuk subscription has paused. Reading stays open; renew to take part in this circle again.
+
+## 76. Agora Part 3: assigning a comment, its email, and the check before an export (16 keys, 2026-12-16 — English in every pack, no draft)
+
+V approved the design on 2026-12-16. As Agora's other strings: every pack carries the English text until a translation is drafted and signed.
+
+### `agora.email.assignedSubject`
+
+- **en** (source, unapproved): {assigner} assigned you a comment in {book}
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.email.assignedBody`
+
+- **en** (source, unapproved): {assigner} gave you a comment to look at in {chapter} of {book}:
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.email.assignedBodyNoChapter`
+
+- **en** (source, unapproved): {assigner} gave you a comment to look at in {book}:
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.email.assignedOpen`
+
+- **en** (source, unapproved): Open the book
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.error.assigneeNotMember`
+
+- **en** (source, unapproved): A comment can be given only to someone in the circle who can comment.
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.error.commentAssignOthers`
+
+- **en** (source, unapproved): Only the owner and co-authors can assign another member's comment.
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.assignedTo`
+
+- **en** (source, unapproved): Assigned to {name}
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.assignedToYou`
+
+- **en** (source, unapproved): Assigned to you
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.assignLabel`
+
+- **en** (source, unapproved): Assign to
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.assignNobody`
+
+- **en** (source, unapproved): Nobody
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.feedbackMine`
+
+- **en** (source, unapproved): Assigned to me
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.exportCheckTitle`
+
+- **en** (source, unapproved): Comments are still open
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.exportCheckBody`
+
+- **en** (source, unapproved): These comments in the circle are still open. Resolve them before you export the book?
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.exportCheckResolve`
+
+- **en** (source, unapproved): Resolve first
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.exportCheckAnyway`
+
+- **en** (source, unapproved): Export anyway
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+### `agora.exportCheckOwnerOnly`
+
+- **en** (source, unapproved): Only the book’s owner can export it while comments are still open.
+- **no draft in any of the 14 languages**: every pack carries the English text
+
+## 77. Import card: a file whose contents page names sections that came in as plain lines (6 keys, new — all 14 non-English packs UNSIGNED)
+
+V, 2026-12-18: an EPUB from the wild (Quiet Shelf's, one chapter file, every title a plain paragraph) came in as one 51,221-word Preface with no warning. The card now says how many sections the file's own contents page names that came in as plain lines, and offers a repair that opens a section at each of them, its words as they stand. The English is new; the 14 translations are my drafts, not checked by a native speaker. As in section 74, Polish, Russian, Arabic, Japanese and Chinese read "label: {n}" in the counted lines, so no plural form has to agree, and Turkish uses one form for both; Word's heading style is named as section 74 names it in each language. "Section" is the book's word for any page of it (a story, the preface, the glossary), not a chapter.
+
+### `ir.card.tocHead`
+
+- **en** (source): Sections may be missing: the file’s contents page names {n} section that came in as a plain line
+- **es** Español *(UNSIGNED)*: `Puede que falten secciones: el índice del archivo nombra {n} sección que entró como una línea normal`
+- **fr** Français *(UNSIGNED)*: `Des sections manquent peut-être : la table des matières du fichier nomme {n} section arrivée comme une ligne ordinaire`
+- **de** Deutsch *(UNSIGNED)*: `Möglicherweise fehlen Abschnitte: Das Inhaltsverzeichnis der Datei nennt {n} Abschnitt, der als normale Zeile ankam`
+- **it** Italiano *(UNSIGNED)*: `Forse mancano delle sezioni: l’indice del file nomina {n} sezione arrivata come una riga normale`
+- **pt** Português *(UNSIGNED)*: `Podem faltar secções: o índice do ficheiro nomeia {n} secção que entrou como uma linha normal`
+- **nl** Nederlands *(UNSIGNED)*: `Er ontbreken misschien onderdelen: de inhoudsopgave van het bestand noemt {n} onderdeel dat als gewone regel binnenkwam`
+- **pl** Polski *(UNSIGNED)*: `Może brakować części. Pozycje spisu treści, które przyszły jako zwykłe wiersze: {n}`
+- **ru** Русский *(UNSIGNED)*: `Возможно, не хватает разделов. Пунктов оглавления, пришедших обычными строками: {n}`
+- **tr** Türkçe *(UNSIGNED)*: `Bölümler eksik olabilir: dosyanın içindekiler sayfası düz satır olarak gelen {n} bölümü adlandırıyor`
+- **ar** العربية *(UNSIGNED)*: `قد تكون هناك أقسام مفقودة. عناوين في فهرس الملف وصلت سطورًا عادية: {n}`
+- **hi** हिन्दी *(UNSIGNED)*: `शायद कुछ खंड छूट गए हैं: फ़ाइल की विषय-सूची {n} ऐसे खंड का नाम देती है जो सादी पंक्ति के रूप में आया`
+- **mr** मराठी *(UNSIGNED)*: `कदाचित काही विभाग सुटले आहेत: फाइलची अनुक्रमणिका साध्या ओळीच्या रूपात आलेल्या {n} विभागाचे नाव देते`
+- **ja** 日本語 *(UNSIGNED)*: `セクションが抜けている可能性があります。目次にあり普通の行として取り込まれた見出し: {n}`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `可能缺少部分：文件目录中列出、却作为普通行导入的标题数为 {n}`
+
+### `ir.card.tocHeadPlural`
+
+- **en** (source): Sections may be missing: the file’s contents page names {n} sections that came in as plain lines
+- **es** Español *(UNSIGNED)*: `Puede que falten secciones: el índice del archivo nombra {n} secciones que entraron como líneas normales`
+- **fr** Français *(UNSIGNED)*: `Des sections manquent peut-être : la table des matières du fichier nomme {n} sections arrivées comme des lignes ordinaires`
+- **de** Deutsch *(UNSIGNED)*: `Möglicherweise fehlen Abschnitte: Das Inhaltsverzeichnis der Datei nennt {n} Abschnitte, die als normale Zeilen ankamen`
+- **it** Italiano *(UNSIGNED)*: `Forse mancano delle sezioni: l’indice del file nomina {n} sezioni arrivate come righe normali`
+- **pt** Português *(UNSIGNED)*: `Podem faltar secções: o índice do ficheiro nomeia {n} secções que entraram como linhas normais`
+- **nl** Nederlands *(UNSIGNED)*: `Er ontbreken misschien onderdelen: de inhoudsopgave van het bestand noemt {n} onderdelen die als gewone regels binnenkwamen`
+- **pl** Polski *(UNSIGNED)*: `Może brakować części. Pozycje spisu treści, które przyszły jako zwykłe wiersze: {n}`
+- **ru** Русский *(UNSIGNED)*: `Возможно, не хватает разделов. Пунктов оглавления, пришедших обычными строками: {n}`
+- **tr** Türkçe *(UNSIGNED)*: `Bölümler eksik olabilir: dosyanın içindekiler sayfası düz satır olarak gelen {n} bölümü adlandırıyor`
+- **ar** العربية *(UNSIGNED)*: `قد تكون هناك أقسام مفقودة. عناوين في فهرس الملف وصلت سطورًا عادية: {n}`
+- **hi** हिन्दी *(UNSIGNED)*: `शायद कुछ खंड छूट गए हैं: फ़ाइल की विषय-सूची {n} ऐसे खंडों के नाम देती है जो सादी पंक्तियों के रूप में आए`
+- **mr** मराठी *(UNSIGNED)*: `कदाचित काही विभाग सुटले आहेत: फाइलची अनुक्रमणिका साध्या ओळींच्या रूपात आलेल्या {n} विभागांची नावे देते`
+- **ja** 日本語 *(UNSIGNED)*: `セクションが抜けている可能性があります。目次にあり普通の行として取り込まれた見出し: {n}`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `可能缺少部分：文件目录中列出、却作为普通行导入的标题数为 {n}`
+
+### `ir.card.tocWhy`
+
+- **en** (source): Their titles are in the book as ordinary paragraphs, so each section’s words ran on into the one before. In your writing app, give each title a heading style (Heading 1 in Word and Google Docs), then import the file again.
+- **es** Español *(UNSIGNED)*: `Sus títulos están en el libro como párrafos corrientes, así que las palabras de cada sección se juntaron con la anterior. En tu programa de escritura, da a cada título un estilo de título (Título 1 en Word y Google Docs) y vuelve a importar el archivo.`
+- **fr** Français *(UNSIGNED)*: `Leurs titres sont dans le livre comme des paragraphes ordinaires, si bien que le texte de chaque section s’est ajouté à la précédente. Dans votre logiciel d’écriture, donnez à chaque titre un style de titre (Titre 1 dans Word et Google Docs), puis importez de nouveau le fichier.`
+- **de** Deutsch *(UNSIGNED)*: `Ihre Titel stehen im Buch als gewöhnliche Absätze, daher ist der Text jedes Abschnitts in den vorigen gelaufen. Geben Sie jedem Titel in Ihrem Schreibprogramm eine Überschriften-Formatvorlage (Überschrift 1 in Word und Google Docs) und importieren Sie die Datei dann erneut.`
+- **it** Italiano *(UNSIGNED)*: `I loro titoli sono nel libro come paragrafi normali, quindi il testo di ogni sezione è finito in quella precedente. Nel tuo programma di scrittura, assegna a ogni titolo uno stile di titolo (Titolo 1 in Word e Google Docs), poi importa di nuovo il file.`
+- **pt** Português *(UNSIGNED)*: `Os seus títulos estão no livro como parágrafos comuns, por isso o texto de cada secção juntou-se ao da anterior. No seu programa de escrita, dê a cada título um estilo de título (Título 1 no Word e no Google Docs) e importe o ficheiro de novo.`
+- **nl** Nederlands *(UNSIGNED)*: `Hun titels staan in het boek als gewone alinea’s, dus de tekst van elk onderdeel liep door in het vorige. Geef elke titel in je schrijfprogramma een kopstijl (Kop 1 in Word en Google Docs) en importeer het bestand daarna opnieuw.`
+- **pl** Polski *(UNSIGNED)*: `Ich tytuły są w książce zwykłymi akapitami, więc tekst każdej części dołączył do poprzedniej. W swoim programie do pisania nadaj każdemu tytułowi styl nagłówka (Nagłówek 1 w Wordzie i Dokumentach Google), a potem zaimportuj plik ponownie.`
+- **ru** Русский *(UNSIGNED)*: `Их названия стоят в книге обычными абзацами, поэтому текст каждого раздела слился с предыдущим. В своей программе для письма задайте каждому названию стиль заголовка («Заголовок 1» в Word и Google Документах), а затем импортируйте файл снова.`
+- **tr** Türkçe *(UNSIGNED)*: `Başlıkları kitapta sıradan paragraflar olarak duruyor, bu yüzden her bölümün metni bir öncekine karıştı. Yazı programınızda her başlığa bir başlık stili verin (Word ve Google Dokümanlar’da Başlık 1), sonra dosyayı yeniden içe aktarın.`
+- **ar** العربية *(UNSIGNED)*: `عناوينها موجودة في الكتاب فقراتٍ عادية، لذلك اتصل نص كل قسم بالقسم الذي قبله. في برنامج الكتابة لديك، أعطِ كل عنوان نمط عنوان (عنوان 1 في Word وGoogle Docs)، ثم استورد الملف من جديد.`
+- **hi** हिन्दी *(UNSIGNED)*: `उनके शीर्षक किताब में सामान्य अनुच्छेदों के रूप में हैं, इसलिए हर खंड के शब्द पिछले खंड में मिल गए। अपने लेखन ऐप में हर शीर्षक को कोई हेडिंग स्टाइल दें (Word और Google Docs में Heading 1), फिर फ़ाइल को दोबारा आयात करें।`
+- **mr** मराठी *(UNSIGNED)*: `त्यांची शीर्षके पुस्तकात साध्या परिच्छेदांच्या रूपात आहेत, त्यामुळे प्रत्येक विभागाचे शब्द आधीच्या विभागात मिसळले. तुमच्या लेखन ॲपमध्ये प्रत्येक शीर्षकाला एखादी हेडिंग शैली द्या (Word आणि Google Docs मध्ये Heading 1), मग फाइल पुन्हा आयात करा.`
+- **ja** 日本語 *(UNSIGNED)*: `それらのタイトルは本の中で普通の段落になっているため、各セクションの本文が前のセクションにつながっています。お使いの執筆アプリで各タイトルに見出しスタイル（Word と Google ドキュメントでは「見出し 1」）を設定してから、ファイルをもう一度取り込んでください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这些标题在书中是普通段落，因此每个部分的文字都并入了前一个部分。请在你的写作软件中给每个标题设置一个标题样式（Word 和 Google 文档中为“标题 1”），然后重新导入文件。`
+
+### `ir.card.tocRepair`
+
+- **en** (source): Or let Beuk do it: Repair opens a section at each line the contents page names, with its words as they stand. It changes where sections begin, not what the book says, and History keeps this import.
+- **es** Español *(UNSIGNED)*: `O deja que Beuk lo haga: Reparar abre una sección en cada línea que nombra el índice, con sus palabras tal como están. Cambia dónde empiezan las secciones, no lo que dice el libro, y el Historial conserva esta importación.`
+- **fr** Français *(UNSIGNED)*: `Ou laissez Beuk le faire : Réparer ouvre une section à chaque ligne que nomme la table des matières, avec ses mots tels quels. Cela change l’endroit où les sections commencent, pas ce que dit le livre, et l’Historique garde cette importation.`
+- **de** Deutsch *(UNSIGNED)*: `Oder lassen Sie Beuk das erledigen: Reparieren beginnt bei jeder Zeile, die das Inhaltsverzeichnis nennt, einen Abschnitt, mit ihren Worten, wie sie dastehen. Das ändert, wo Abschnitte beginnen, nicht, was im Buch steht, und der Verlauf behält diesen Import.`
+- **it** Italiano *(UNSIGNED)*: `Oppure lascia fare a Beuk: Ripara apre una sezione a ogni riga che l’indice nomina, con le sue parole così come sono. Cambia dove iniziano le sezioni, non ciò che dice il libro, e la Cronologia conserva questa importazione.`
+- **pt** Português *(UNSIGNED)*: `Ou deixe o Beuk fazê-lo: Reparar abre uma secção em cada linha que o índice nomeia, com as palavras tal como estão. Muda onde as secções começam, não o que o livro diz, e o Histórico guarda esta importação.`
+- **nl** Nederlands *(UNSIGNED)*: `Of laat Beuk het doen: Herstellen begint een onderdeel bij elke regel die de inhoudsopgave noemt, met de woorden zoals ze staan. Het verandert waar onderdelen beginnen, niet wat er in het boek staat, en de Geschiedenis bewaart deze import.`
+- **pl** Polski *(UNSIGNED)*: `Albo zostaw to Beukowi: Napraw otwiera część przy każdym wierszu, który wymienia spis treści, z jego słowami bez zmian. Zmienia to miejsca, w których zaczynają się części, a nie treść książki, a Historia zachowuje ten import.`
+- **ru** Русский *(UNSIGNED)*: `Или доверьте это Beuk: «Исправить» открывает раздел на каждой строке, которую называет оглавление, оставляя её слова как есть. Меняется то, где начинаются разделы, а не то, что написано в книге, и История сохраняет этот импорт.`
+- **tr** Türkçe *(UNSIGNED)*: `Ya da Beuk yapsın: Onar, içindekiler sayfasının adlandırdığı her satırda, sözcüklerine dokunmadan bir bölüm açar. Bölümlerin nerede başladığını değiştirir, kitabın söylediğini değil; Geçmiş bu içe aktarımı saklar.`
+- **ar** العربية *(UNSIGNED)*: `أو دع Beuk يفعل ذلك: يفتح «الإصلاح» قسمًا عند كل سطر يذكره الفهرس، بكلماته كما هي. يغيّر ذلك مواضع بدء الأقسام، لا ما يقوله الكتاب، ويحتفظ السجلّ بهذا الاستيراد.`
+- **hi** हिन्दी *(UNSIGNED)*: `या यह Beuk पर छोड़ दें: मरम्मत विषय-सूची में नामित हर पंक्ति पर, उसके शब्द जस-के-तस रखते हुए, एक खंड शुरू करती है। इससे खंड कहाँ शुरू होते हैं यह बदलता है, किताब में क्या लिखा है वह नहीं, और इतिहास इस आयात को रखता है।`
+- **mr** मराठी *(UNSIGNED)*: `किंवा हे Beuk ला करू द्या: दुरुस्ती अनुक्रमणिकेत नाव असलेल्या प्रत्येक ओळीवर, तिचे शब्द जसेच्या तसे ठेवून, एक विभाग सुरू करते. यात विभाग कुठे सुरू होतात ते बदलते, पुस्तकात काय लिहिले आहे ते नाही, आणि इतिहास ही आयात जपून ठेवतो.`
+- **ja** 日本語 *(UNSIGNED)*: `Beuk に任せることもできます。「修復」は、目次が挙げている各行で、その言葉をそのままにしてセクションを始めます。変わるのはセクションの始まる位置で、本に書かれた内容ではありません。今回の取り込みは履歴に残ります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `也可以交给 Beuk：修复会在目录列出的每一行处开始一个部分，文字保持原样。它改变的是各部分从哪里开始，而不是书里写的内容；历史记录会保留这次导入。`
+
+### `ir.k.contentsTitles`
+
+- **en** (source): The file’s contents page names {n} section that came in as a plain line: the card says how to fix the file
+- **es** Español *(UNSIGNED)*: `El índice del archivo nombra {n} sección que entró como una línea normal: la tarjeta explica cómo arreglar el archivo`
+- **fr** Français *(UNSIGNED)*: `La table des matières du fichier nomme {n} section arrivée comme une ligne ordinaire : la carte explique comment corriger le fichier`
+- **de** Deutsch *(UNSIGNED)*: `Das Inhaltsverzeichnis der Datei nennt {n} Abschnitt, der als normale Zeile ankam: Die Karte sagt, wie Sie die Datei korrigieren`
+- **it** Italiano *(UNSIGNED)*: `L’indice del file nomina {n} sezione arrivata come una riga normale: la scheda spiega come correggere il file`
+- **pt** Português *(UNSIGNED)*: `O índice do ficheiro nomeia {n} secção que entrou como uma linha normal: o cartão explica como corrigir o ficheiro`
+- **nl** Nederlands *(UNSIGNED)*: `De inhoudsopgave van het bestand noemt {n} onderdeel dat als gewone regel binnenkwam: de kaart zegt hoe je het bestand herstelt`
+- **pl** Polski *(UNSIGNED)*: `Pozycje spisu treści pliku, które przyszły jako zwykłe wiersze: {n}; karta mówi, jak poprawić plik`
+- **ru** Русский *(UNSIGNED)*: `Пунктов оглавления файла, пришедших обычными строками: {n}; на карточке сказано, как исправить файл`
+- **tr** Türkçe *(UNSIGNED)*: `Dosyanın içindekiler sayfası düz satır olarak gelen {n} bölümü adlandırıyor: kart dosyanın nasıl düzeltileceğini söylüyor`
+- **ar** العربية *(UNSIGNED)*: `عناوين في فهرس الملف وصلت سطورًا عادية: {n}؛ تشرح البطاقة كيف تصلح الملف`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ाइल की विषय-सूची {n} ऐसे खंड का नाम देती है जो सादी पंक्ति के रूप में आया: कार्ड बताता है कि फ़ाइल कैसे ठीक करें`
+- **mr** मराठी *(UNSIGNED)*: `फाइलची अनुक्रमणिका साध्या ओळीच्या रूपात आलेल्या {n} विभागाचे नाव देते: फाइल कशी दुरुस्त करायची ते कार्ड सांगते`
+- **ja** 日本語 *(UNSIGNED)*: `目次にあり普通の行として取り込まれた見出し: {n}。ファイルの直し方はカードに表示しています`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `文件目录中列出、却作为普通行导入的标题数为 {n}；卡片上写明了如何修正文件`
+
+### `ir.k.contentsTitlesPlural`
+
+- **en** (source): The file’s contents page names {n} sections that came in as plain lines: the card says how to fix the file
+- **es** Español *(UNSIGNED)*: `El índice del archivo nombra {n} secciones que entraron como líneas normales: la tarjeta explica cómo arreglar el archivo`
+- **fr** Français *(UNSIGNED)*: `La table des matières du fichier nomme {n} sections arrivées comme des lignes ordinaires : la carte explique comment corriger le fichier`
+- **de** Deutsch *(UNSIGNED)*: `Das Inhaltsverzeichnis der Datei nennt {n} Abschnitte, die als normale Zeilen ankamen: Die Karte sagt, wie Sie die Datei korrigieren`
+- **it** Italiano *(UNSIGNED)*: `L’indice del file nomina {n} sezioni arrivate come righe normali: la scheda spiega come correggere il file`
+- **pt** Português *(UNSIGNED)*: `O índice do ficheiro nomeia {n} secções que entraram como linhas normais: o cartão explica como corrigir o ficheiro`
+- **nl** Nederlands *(UNSIGNED)*: `De inhoudsopgave van het bestand noemt {n} onderdelen die als gewone regels binnenkwamen: de kaart zegt hoe je het bestand herstelt`
+- **pl** Polski *(UNSIGNED)*: `Pozycje spisu treści pliku, które przyszły jako zwykłe wiersze: {n}; karta mówi, jak poprawić plik`
+- **ru** Русский *(UNSIGNED)*: `Пунктов оглавления файла, пришедших обычными строками: {n}; на карточке сказано, как исправить файл`
+- **tr** Türkçe *(UNSIGNED)*: `Dosyanın içindekiler sayfası düz satır olarak gelen {n} bölümü adlandırıyor: kart dosyanın nasıl düzeltileceğini söylüyor`
+- **ar** العربية *(UNSIGNED)*: `عناوين في فهرس الملف وصلت سطورًا عادية: {n}؛ تشرح البطاقة كيف تصلح الملف`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ाइल की विषय-सूची {n} ऐसे खंडों के नाम देती है जो सादी पंक्तियों के रूप में आए: कार्ड बताता है कि फ़ाइल कैसे ठीक करें`
+- **mr** मराठी *(UNSIGNED)*: `फाइलची अनुक्रमणिका साध्या ओळींच्या रूपात आलेल्या {n} विभागांची नावे देते: फाइल कशी दुरुस्त करायची ते कार्ड सांगते`
+- **ja** 日本語 *(UNSIGNED)*: `目次にあり普通の行として取り込まれた見出し: {n}。ファイルの直し方はカードに表示しています`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `文件目录中列出、却作为普通行导入的标题数为 {n}；卡片上写明了如何修正文件`

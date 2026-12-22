@@ -32,9 +32,10 @@ export const EXPORT_GROUPS: readonly GroupDef[] = [
   { id: 'files', title: 'expg.files', sub: 'expg.filesSub', icon: 'file-text', claims: ['#btnDownloadMd', '#btnDownloadHtml', '#btnDownloadDocx', '#btnMsOpen', '#outlineExportSec'] },
   { id: 'audio', title: 'expg.audio', sub: 'expg.audioSub', icon: 'headphones', claims: ['#btnAcxOpen'] },
   { id: 'boxset', title: 'expg.boxset', sub: 'expg.boxsetSub', icon: 'library-big', claims: ['#btnBuildBoxSet'] },
+  // #agoraExportSec: Agora collaborative circle entry (before Beta readers, mounted only when Agora is enabled);
   // #betaSec: the share section 1.0's cloud module injects after the archive (betaInjectDom); #arcSec: 2.0's ARC panel's
   // section (src/arc/ArcPanel.tsx); #projectArchiveSec: local full-project .zip archive (src/export/projectArchive.ts)
-  { id: 'archive', title: 'expg.archive', sub: 'expg.archiveSub', icon: 'archive', claims: ['#archiveSec', '#betaSec', '#arcSec', '#projectArchiveSec'] },
+  { id: 'archive', title: 'expg.archive', sub: 'expg.archiveSub', icon: 'archive', claims: ['#archiveSec', '#agoraExportSec', '#betaSec', '#arcSec', '#projectArchiveSec'] },
 ];
 /** The parts that stay outside the groups, always in view: the title, its line, Store-ready, Close. */
 export const EXPORT_FIXED: readonly string[] = ['#expH', '[data-i18n="exp.sub"]', '#btnStoreReady', '#btnCloseExport'];
@@ -184,6 +185,13 @@ export function groupExport(back: HTMLElement): ExportGroups {
       const home = homes[i];
       if (home === 'fixed') return;
       if (home) {
+        if (p.id === 'agoraExportSec') {
+          const beta = home.body.querySelector(':scope > #betaSec');
+          if (beta) {
+            beta.before(p);
+            return;
+          }
+        }
         home.body.append(p);
         return;
       }

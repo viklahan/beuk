@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { COMPARE_SLUGS } from '../src/routes/site.js';
+import { INVITABLE_ROLES } from '../src/agora/types.js';
 import { createTestDb, startTestServer } from './helpers.js';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -12,6 +13,7 @@ const read = (...p: string[]) => readFileSync(path.join(root, ...p), 'utf8');
 const PAGES: { file: string[]; url: string }[] = [
   { file: ['client', 'site', 'features.html'], url: '/features' },
   { file: ['client', 'site', 'ramp.html'], url: '/ramp' },
+  { file: ['client', 'site', 'agora.html'], url: '/agora' },
   { file: ['client', 'site', 'compare', 'index.html'], url: '/compare' },
   ...COMPARE_SLUGS.map((s) => ({ file: ['client', 'site', 'compare', `${s}.html`], url: `/compare/${s}` })),
 ];
@@ -47,7 +49,8 @@ test('the site pages exist, make no false claims, carry link previews and a cano
     assert.ok(html.includes('href="/studio"'), `${p.url} opens the studio`);
     for (const d of ['/features', '/compare', '/help', '/privacy', '/terms']) assert.ok(html.includes(`href="${d}"`), `${p.url} links ${d}`);
     // Beuk's price is V's decided wording.
-    if (p.url !== '/features' && p.url !== '/ramp') assert.ok(html.includes('21 days free, then $20 a month — everything included'), `${p.url} states the price wording`);
+    // /agora states its own terms (the paid plan; the trial does not include Agora), so it does not repeat the line.
+    if (p.url !== '/features' && p.url !== '/ramp' && p.url !== '/agora') assert.ok(html.includes('21 days free, then $20 a month — everything included'), `${p.url} states the price wording`);
   }
   assert.ok(read('client', 'site', 'features.html').includes('Price: 21 days free, then $20 a month — everything included.'));
   assert.ok(read('client', 'site', 'ramp.html').includes('21 days free, then $20 a month — everything included'));
@@ -144,6 +147,13 @@ test('Caddy serves each page at its exact path, and a trailing slash redirects t
       caddy.includes(`\thandle ${p.url} {\n\t\theader Cache-Control "no-cache"\n\t\troot * /srv/client\n\t\trewrite * ${target}\n\t\tfile_server\n\t}\n`),
       `${p.url} → ${target}`,
     );
+  }
+  // and no earlier matcher takes a page's exact path first (until 2026-12-16 "@agora path /agora /agora/*" sent /agora to
+  // the app, which answered "Cannot GET /agora": the page was in the sitemap and never shown)
+  for (const p of PAGES) {
+    for (const line of caddy.split('\n').filter((l) => /^\t@\S+ path /.test(l))) {
+      assert.ok(!line.trim().split(/\s+/).slice(2).includes(p.url), `${line.trim()} takes ${p.url} before its page`);
+    }
   }
   // The static catch-all stays last.
   assert.ok(caddy.indexOf('handle /compare/dabble {') < caddy.indexOf('# === STATIC CLIENT ==='));
@@ -344,4 +354,66 @@ test('no site page keeps an old promise: 7-day trial, free week, no account need
   const files = walk(path.join(root, 'client', 'site'));
   assert.ok(files.length >= 9, 'landing, features, ramp and the compare pages');
   for (const f of files) assert.doesNotMatch(readFileSync(f, 'utf8'), /7-day|free week|No account needed|export always|Without an account/i, path.relative(root, f));
+});
+
+test('/agora: the headline is real text, the motion is optional, nothing comes from another host, and Caddy serves it', () => {
+  const html = read('client', 'site', 'agora.html');
+  const css = read('client', 'site', 'agora.css');
+  const js = read('client', 'site', 'agora.js');
+  // The words are in the page; the canvas over them is decoration and says so.
+  assert.match(html, /<h1 class="ag-hl" id="agora-head">Write your book with the people you love\.<\/h1>/);
+  assert.match(html, /<canvas class="ag-stage" id="agora-stage" aria-hidden="true"><\/canvas>/);
+  assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
+  // Honest status: Agora is announced, not shipped; what comes after it is named as planned.
+  assert.match(html, /Agora &middot; coming soon/);
+  assert.match(html, /These are planned, not yet built\./);
+  // Reduced motion: the script does not start, the replay controls go, the birds hold still.
+  assert.match(js, /prefers-reduced-motion: reduce/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)\{\s*\.ag-motion\{display:none\}\s*\.ag-sky \.bd\{animation:none\}/);
+  // Its own files only: no other host in the page, its sheet or its script.
+  for (const [name, text] of [['agora.html', html.replace(/https:\/\/beuk\.studio\//g, '').replace(/xmlns="[^"]+"/g, '')], ['agora.css', css], ['agora.js', js]] as const)
+    assert.doesNotMatch(text, /https?:\/\//, `${name} names no other host`);
+  assert.ok(html.includes('<script src="/site/agora.js"></script>') && html.includes('<link rel="stylesheet" href="/site/agora.css" />'));
+  // Each picture carries its file's real size and a description.
+  const imgs = [...html.matchAll(/<img ([^>]+)>/g)].map((m) => m[1]);
+  assert.equal(imgs.length, 2);
+  for (const a of imgs) {
+    const src = /src="([^"]+)"/.exec(a)?.[1] ?? '';
+    assert.match(src, /^\/site\/agora\/[a-z-]+\.webp$/, src);
+    assert.ok((/alt="([^"]*)"/.exec(a)?.[1] ?? '').length > 40, `${src} has a real description`);
+    const buf = readFileSync(path.join(root, 'client', src));
+    assert.equal(buf.toString('ascii', 12, 16), 'VP8 ', src);
+    assert.deepEqual([Number(/width="(\d+)"/.exec(a)?.[1]), Number(/height="(\d+)"/.exec(a)?.[1])], [buf.readUInt16LE(26) & 0x3fff, buf.readUInt16LE(28) & 0x3fff], src);
+  }
+  // Dusk is the studio's Candlelight, value for value (client/index.html names them).
+  const studio = read('client', 'index.html');
+  for (const v of ['#0f1b20', '#152429', '#eef1ea', '#94a7a4', '#253840', '#5fb0c9', '#05161c', '#d6a94f']) {
+    assert.ok(css.includes(v), `agora.css has ${v}`);
+    assert.ok(studio.toLowerCase().includes(v), `the studio has ${v}`);
+  }
+  const caddy = read('Caddyfile');
+  assert.match(caddy, /redir \/agora\/ \/agora 308\n\thandle \/agora \{[^}]*rewrite \* \/site\/agora\.html/);
+});
+
+/* V 2026-12-16: the Agora page says who can do what. Its role cards are the owner plus exactly the roles an owner can
+ * invite (src/agora/types.ts), so a role added or withdrawn there fails here until the page says it. */
+test('/agora: "Who can do what" names the owner and exactly the roles an owner can invite', () => {
+  const html = read('client', 'site', 'agora.html');
+  const sec = /<section class="ag-sec" id="roles">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
+  assert.match(sec, /<h2>Who can do what<\/h2>/);
+  const label = (r: string) => r.replace('_', '-').replace(/^./, (c) => c.toUpperCase());
+  const cards = [...sec.matchAll(/<div class="fact"><h3>([^<]+)<\/h3>/g)].map((m) => m[1]);
+  assert.deepEqual(cards, ['Owner', ...INVITABLE_ROLES.map(label)]);
+  assert.match(html, /href="#roles"/, 'How it works points to it');
+  // V 2026-12-16 "Limit export to owner and co-authors" (studio/src/agora/state.ts isAgoraExportAllowed): the cards say so
+  const card = (name: string) => new RegExp(`<h3>${name}</h3><p>([^<]*)</p>`).exec(sec)?.[1] ?? '';
+  for (const r of ['Owner', 'Co-author']) assert.match(card(r), /\bexport/, `${r} exports`);
+  for (const r of ['Reviewer', 'Viewer']) assert.match(card(r), /export/, `${r}: says they don't export`);
+  assert.doesNotMatch(html, /still read and export the book/, 'a lapsed reviewer or viewer never exports');
+  // Agora Part 3 (#296): giving a comment to someone and the check before an export are built, so the page says what
+  // they do and no longer lists them as coming
+  const coming = /<h2>Coming after that<\/h2>([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
+  assert.doesNotMatch(coming, /Conversations|give a comment/, 'Part 3 is not "coming" any more');
+  assert.match(sec, /give any comment to the person who should act on it/);
+  assert.match(sec, /lists the comments still open/);
 });

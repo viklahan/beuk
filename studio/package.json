@@ -11,10 +11,12 @@
     "extract": "node scripts/extract-studio.mjs",
     "typecheck": "node scripts/extract-studio.mjs && tsc --noEmit -p tsconfig.json",
     "build": "node scripts/extract-studio.mjs && tsc --noEmit -p tsconfig.build.json && vite build",
+    "dictation-model": "node scripts/fetch-dictation-model.mjs",
     "test": "vitest run",
     "e2e": "node e2e/shell.mjs"
   },
   "dependencies": {
+    "@huggingface/transformers": "4.3.2",
     "@tiptap/core": "3.32.0",
     "@tiptap/extension-collaboration": "3.32.0",
     "@tiptap/pm": "3.32.0",
@@ -51,6 +53,7 @@
     "prosemirror-transform": "1.12.2",
     "yjs": "file:../vendor/yjs",
     "prosemirror-changeset": "2.4.4",
-    "prosemirror-schema-list": "1.5.1"
+    "prosemirror-schema-list": "1.5.1",
+    "onnxruntime-web": "1.31.1"
   }
 }

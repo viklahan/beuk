@@ -132,6 +132,9 @@ export async function collectUnusedPictures(db: Db, userId: string, graceSeconds
        and not exists (
          select 1 from user_theme_pictures t where t.user_id = p.user_id and t.sha256 = p.sha256
        )
+       and not exists (
+         select 1 from user_signature_pictures s where s.user_id = p.user_id and s.sha256 = p.sha256
+       )
      returning p.sha256`,
     [userId, Math.max(0, graceSeconds)],
   );

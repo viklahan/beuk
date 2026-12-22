@@ -40,6 +40,7 @@ import { checkSchoolContent, loadSchoolContent } from '../school/content.js';
 import { readLessonMedia } from '../school/media.js';
 import { checkWeeklyContent, loadWeeklyContent } from '../weekly/content.js';
 import { checkBowmarketContent, forSale, loadBowmarketContent } from '../bowmarket/content.js';
+import { checkDropsContent, loadDropsContent, released } from '../drops/content.js';
 import { studioEpub } from '../book/epub/build.js';
 import { epubState } from '../book/epub/state.js';
 import { studioWrap } from '../book/wrap/build.js';
@@ -4128,6 +4129,7 @@ export const SELF_CHECK_CASES: RegistryCase[] = [
       const c = loadSchoolContent('en');
       let watch = 0;
       let listen = 0;
+      let pictures = 0;
       let total = 0;
       const broken: string[] = [];
       for (const course of c.courses) {
@@ -4137,13 +4139,16 @@ export const SELF_CHECK_CASES: RegistryCase[] = [
           if (!m) continue;
           if (m.video) watch += 1;
           if (m.audio) listen += 1;
-          if (!m.video && !m.audio) broken.push(`${course.slug}/${l.slug}: manifest names no playable file`);
+          // Step pictures alone are a whole manifest: the Read view shows them, with no Watch or Listen.
+          const shown = m.shots.some((s) => s !== null);
+          if (shown) pictures += 1;
+          if (!m.video && !m.audio && !shown) broken.push(`${course.slug}/${l.slug}: manifest names no video, audio or picture that is there`);
           if (m.shots.length && m.shots.some((s) => s === null)) broken.push(`${course.slug}/${l.slug}: a screenshot named in the manifest is missing`);
         }
       }
       assert(broken.length === 0, broken.join('; '));
-      if (watch === 0 && listen === 0) throw new NotConfigured(`no lesson media under SCHOOL_MEDIA_DIR (${config.schoolMediaDir}); all ${total} lessons are Read-only`);
-      return `${watch} of ${total} lessons have video, ${listen} have audio; the rest are Read-only`;
+      if (watch === 0 && listen === 0 && pictures === 0) throw new NotConfigured(`no lesson media under SCHOOL_MEDIA_DIR (${config.schoolMediaDir}); all ${total} lessons are Read-only`);
+      return `${watch} of ${total} lessons have video, ${listen} have audio, ${pictures} have step pictures; the rest are Read-only`;
     },
   },
   {
@@ -4169,6 +4174,19 @@ export const SELF_CHECK_CASES: RegistryCase[] = [
       if (!c.items.length) throw new NotConfigured('no item under content/bowmarket/en yet');
       const selling = c.items.filter(forSale).length;
       return `${c.items.length} item(s), ${c.items.filter((i) => i.kind === 'set').length} box set(s); ${selling} on sale, ${c.items.length - selling} coming soon`;
+    },
+  },
+  {
+    id: 'drops.content.parses-clean',
+    title: 'The Bodega: every drop parses, drops are numbered without gaps and dated in order, and every picture or download a drop names is in its folder',
+    kind: 'server',
+    run: async () => {
+      const c = loadDropsContent();
+      const problems = checkDropsContent(c);
+      assert(problems.length === 0, problems.join('; '));
+      if (!c.all.length) throw new NotConfigured('no drop under content/drops/en yet');
+      const out = released(c);
+      return `${c.all.length} drop(s), ${out.length} out and ${c.all.length - out.length} waiting for their day; newest out: ${out[0] ? `No. ${out[0].number}, ${out[0].title}` : 'none yet'}`;
     },
   },
   {

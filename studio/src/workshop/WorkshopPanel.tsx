@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import * as Y from 'yjs';
+import { useFlash } from './useFlash';
 import { getMetaValue, keyOfId, sectionByKey, sectionMapHasBody } from '@book/editor/index.js';
 import {
   BOOK_LANGUAGES,
@@ -95,7 +96,7 @@ const ERA_KEY: Readonly<Record<string, UiKey>> = {
   'Fantasy Gothic': 'ws.eraName.fantasyGothic', '1920s': 'ws.eraName.1920s', '1960s': 'ws.eraName.1960s', '1890s': 'ws.eraName.1890s',
 };
 const presetKey = (id: string, f: 'label' | 'genre' | 'premise'): UiKey => `ws.preset.${id}.${f}` as UiKey;
-const WRITE_ERR: Readonly<Record<WorkshopWriteError['code'], UiKey>> = { noSection: 'ws.err.noSection', noText: 'ws.err.noText', notArrived: 'ws.err.notArrived' };
+const WRITE_ERR: Readonly<Record<WorkshopWriteError['code'], UiKey>> = { noSection: 'ws.err.noSection', noText: 'ws.err.noText', notArrived: 'ws.err.notArrived', suggest: 'next.rev.suggestKeepsWords' };
 
 /** An option's key: its list's prefix and its value (ws.nameKind + person = ws.nameKind.person), every one in the pack. */
 const keyOf = (prefix: string, value: string): UiKey => `${prefix}.${value}` as UiKey;
@@ -210,7 +211,7 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
   const [drawer, setDrawer] = useState<'presets' | 'options' | null>(null);
   const [candidatesBySub, setCandidatesBySub] = useState<Partial<Record<GenerateKind, GeneratedItem[]>>>({});
   const [error, setError] = useState<string | null>(null);
-  const [flash, setFlash] = useState<string | null>(null);
+  const [flash, showFlash] = useFlash();
   const [renameTo, setRenameTo] = useState<string | null>(null);
   const [takeBack, setTakeBack] = useState<TakeBackAsk | null>(null);
   const [epiAsk, setEpiAsk] = useState<EpigraphAsk | null>(null);
@@ -263,8 +264,7 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
     try {
       fn();
       if (done) {
-        setFlash(done);
-        window.setTimeout(() => setFlash((f) => (f === done ? null : f)), 1800);
+        showFlash(done);
       }
     } catch (e) {
       toast(t(e instanceof WorkshopWriteError ? WRITE_ERR[e.code] : 'ws.err.unknown'), 'TriangleAlert');
@@ -481,8 +481,7 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
   const copy = async (img: ImagePromptItem) => {
     try {
       await navigator.clipboard.writeText(img.prompt);
-      setFlash('copy:' + img.id);
-      window.setTimeout(() => setFlash((f) => (f === 'copy:' + img.id ? null : f)), 1800);
+      showFlash('copy:' + img.id);
     } catch {
       toast(t('ws.copyRefused'), 'TriangleAlert');
     }

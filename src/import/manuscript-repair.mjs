@@ -289,7 +289,9 @@ export function repairManuscript(input, options = {}) {
       if (!apartAfter(i)) { const t = titleUnder(c.n); if (t === -1) continue; c.title = bare[t]; c.titleAt = t; c.style = 'bare number, title on the next line'; }
       candidates.push(c);
     } else if (BACK_MATTER[loose(s)] && apartBefore(i) && apartAfter(i)) {
-      candidates.push({ i, kind: 'matter', type: BACK_MATTER[loose(s)], title: s, strong: true, style: 'named page' });
+      /* the title without a heading mark the line may carry already: the import's page-start and contents repairs mark
+         lines before this one runs, and "# " written again made a page titled "# Preface" */
+      candidates.push({ i, kind: 'matter', type: BACK_MATTER[loose(s)], title: s.replace(/^#{1,6}[ \t]+/, ''), strong: true, style: 'named page' });
     }
   }
   /* a weak shape (a bare number, "3. Title") is a chapter only where the count calls for it, or the contents page names it */

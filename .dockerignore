@@ -9,8 +9,11 @@ tests
 !content/**/*.md
 # Beuk 2.0 studio: the image builds its own (studio stage)
 studio/node_modules
+studio/public/dictation-model
 client/next
 # Bench scratch in the web root (probe PDFs, book backups): never in the image
 client/_*
 # The blog desk's drafts are unpublished writing: never in the image (V, 2026-12-07)
 content/blog/en/_draft-*
+# and the desk's drop drafts, likewise (V, 2026-12-15)
+content/drops/en/_draft-*

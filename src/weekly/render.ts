@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { Config } from '../config.js';
 import { MARK, schoolPage } from '../school/render.js';
 import { escapeHtml as esc } from '../warmth/markdown.js';
-import type { Issue, Story, StoryBlock, WeeklyContent } from './content.js';
+import type { Issue, Monthly, MonthlyBlock, Story, StoryBlock, WeeklyContent } from './content.js';
 
 /**
  * Beuk Weekly pages, in the School's shell (Beuk's own top bar and footer,
@@ -24,6 +24,11 @@ import type { Issue, Story, StoryBlock, WeeklyContent } from './content.js';
  * whole under the lead, the leader (the paper's opinion) after them in the
  * same grid, then the takeaway box, the Sources foot and the
  * shelf of all issues (#issues). Every issue closes on the same imprint.
+ *
+ * Beuk Monthly stands among them, right after the last weekly of its month
+ * (/school/weekly/monthly/<YYYY-MM>): on the stand, on every shelf, and with
+ * its own bar from the weekly before it to the weekly after. It takes no
+ * number, so the weeklies keep theirs.
  *
  * The printed edition link appears only when that issue's PDF is on the
  * server (<SCHOOL_MEDIA_DIR>/weekly/en/issue-NNN.pdf). Nothing is shown for
@@ -46,6 +51,23 @@ export function weekLabel(week: string): string {
 export function editionLabel(issue: Pick<Issue, 'week' | 'number'>): string {
   const [y, m, d] = issue.week.split('-').map(Number);
   return `${MONTHS[m - 1]} ${y} · Week ${Math.ceil(d / 7)} · Edition ${issue.number}`;
+}
+/** "August 2026" from 2026-08. */
+export function monthLabel(month: string): string {
+  const [y, m] = month.split('-').map(Number);
+  return `${MONTHS[m - 1]} ${y}`;
+}
+export const monthlyUrl = (m: Pick<Monthly, 'month'>) => `/school/weekly/monthly/${m.month}`;
+
+type ShelfItem = { kind: 'issue'; issue: Issue } | { kind: 'monthly'; monthly: Monthly };
+/** Every weekly and every monthly in reading order, oldest first: a monthly right after the weekly it follows. */
+export function readingOrder(weekly: WeeklyContent): ShelfItem[] {
+  const out: ShelfItem[] = [];
+  for (const issue of weekly.issues) {
+    out.push({ kind: 'issue', issue });
+    for (const monthly of weekly.monthlies ?? []) if (monthly.after === issue.number) out.push({ kind: 'monthly', monthly });
+  }
+  return out;
 }
 const pad = (n: number) => String(n).padStart(3, '0');
 export const issueUrl = (n: number) => `/school/weekly/${n}`;
@@ -103,15 +125,20 @@ function issueBar(weekly: WeeklyContent, issue: Issue): string {
         </nav>`;
 }
 
-/** The shelf at the foot of every issue: all of them, newest first, the one being read marked. */
-function issueShelf(weekly: WeeklyContent, issue: Issue): string {
+/** The shelf at the foot of every issue: all of them, newest first, each monthly after its month's last weekly, the one being read marked. */
+function issueShelf(weekly: WeeklyContent, current: Issue | Monthly): string {
   if (weekly.issues.length < 2) return '';
-  const rows = [...weekly.issues]
+  const rows = readingOrder(weekly)
     .reverse()
-    .map(
-      (i) =>
-        `<li${i.number === issue.number ? ' class="current"' : ''}><a href="${issueUrl(i.number)}"${i.number === issue.number ? ' aria-current="page"' : ''}><span class="is-no">Edition ${i.number}</span><span class="is-week">${esc(weekLabel(i.week))}</span><span class="is-head">${esc(i.banner)}</span></a></li>`,
-    )
+    .map((item) => {
+      if (item.kind === 'monthly') {
+        const m = item.monthly;
+        const here = m === current;
+        return `<li class="monthly${here ? ' current' : ''}"><a href="${monthlyUrl(m)}"${here ? ' aria-current="page"' : ''}><span class="is-no">Monthly</span><span class="is-week">${esc(monthLabel(m.month))}</span><span class="is-head">${esc(m.banner)}</span></a></li>`;
+      }
+      const i = item.issue;
+      return `<li${i === current ? ' class="current"' : ''}><a href="${issueUrl(i.number)}"${i === current ? ' aria-current="page"' : ''}><span class="is-no">Edition ${i.number}</span><span class="is-week">${esc(weekLabel(i.week))}</span><span class="is-head">${esc(i.banner)}</span></a></li>`;
+    })
     .join('\n            ');
   return `<section class="issues" id="issues" aria-labelledby="issues-h">
           <h2 id="issues-h">All issues</h2>
@@ -249,8 +276,16 @@ export function renderIssue(config: Config, weekly: WeeklyContent, issue: Issue)
 
 const COUNT_WORDS = [
   'No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen',
-  'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty', 'Twenty-one', 'Twenty-two', 'Twenty-three', 'Twenty-four', 'Twenty-five', 'Twenty-six',
+  'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen',
 ];
+const TENS_WORDS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+/** A count in words, "Twenty-six", up to ninety-nine; beyond that, digits. */
+function countWord(n: number): string {
+  if (n < 20) return COUNT_WORDS[n] ?? String(n);
+  if (n > 99) return String(n);
+  const ones = n % 10;
+  return `${TENS_WORDS[Math.floor(n / 10)]}${ones ? `-${COUNT_WORDS[ones].toLowerCase()}` : ''}`;
+}
 /** How many other headlines the newest issue's tile names. */
 export const TILE_INSIDE = 4;
 
@@ -284,6 +319,18 @@ function standTile(issue: Issue, latest: boolean): string {
           </li>`;
 }
 
+/** A monthly on the stand: a small tile after its month's last weekly, one link to the monthly. */
+function monthlyTile(m: Monthly): string {
+  return `<li class="mtile">
+            <a href="${monthlyUrl(m)}">
+              <span class="t-plate">Beuk Monthly</span>
+              <span class="t-date"><span>${esc(monthLabel(m.month))}</span><span>The month in one sheet</span></span>
+              <h2 class="t-banner">${esc(m.banner)}</h2>
+              <p class="t-deck">${esc(m.bannerDeck)}</p>
+            </a>
+          </li>`;
+}
+
 /**
  * The stand (/school/weekly): every issue as a tile, newest first. The
  * newest is the large tile in the middle; the back issues are small tiles
@@ -292,9 +339,11 @@ function standTile(issue: Issue, latest: boolean): string {
  */
 export function renderStand(config: Config, weekly: WeeklyContent): string {
   const newest = weekly.latest!;
-  const back = [...weekly.issues].reverse().filter((i) => i.number !== newest.number);
+  const back = readingOrder(weekly)
+    .reverse()
+    .filter((x) => !(x.kind === 'issue' && x.issue.number === newest.number));
   const n = weekly.issues.length;
-  const count = `${COUNT_WORDS[n] ?? n} ${n === 1 ? 'issue' : 'issues'}`;
+  const count = `${countWord(n)} ${n === 1 ? 'issue' : 'issues'}`;
   const body = `        <div class="paper">
         <header class="mast">
           <div></div>
@@ -310,7 +359,7 @@ export function renderStand(config: Config, weekly: WeeklyContent): string {
           <span>Free every week</span>
         </div>
         <ol class="stand" aria-label="Every issue of Beuk Weekly, newest first">
-          ${[standTile(newest, true), ...back.map((i) => standTile(i, false))].join('\n          ')}
+          ${[standTile(newest, true), ...back.map((x) => (x.kind === 'issue' ? standTile(x.issue, false) : monthlyTile(x.monthly)))].join('\n          ')}
         </ol>
         <footer class="imprint">
           <span>Printed and published by Beuk</span>
@@ -359,6 +408,129 @@ export function renderStory(config: Config, issue: Issue, s: Story): string {
     title: `${s.title} — Beuk Weekly`,
     description: s.deck ?? s.summary ?? s.title,
     path: storyUrl(s),
+    body,
+    tab: 'weekly',
+    css: CSS,
+    bodyClass: 'weekly',
+  });
+}
+
+/** A monthly's bar: the weekly before it and the weekly after, where it stands, and the stand. */
+function monthlyBar(weekly: WeeklyContent, m: Monthly): string {
+  const order = readingOrder(weekly);
+  const at = order.findIndex((x) => x.kind === 'monthly' && x.monthly === m);
+  const label = (x: ShelfItem) => (x.kind === 'issue' ? `Edition ${x.issue.number}` : `${monthLabel(x.monthly.month)} Monthly`);
+  const url = (x: ShelfItem) => (x.kind === 'issue' ? issueUrl(x.issue.number) : monthlyUrl(x.monthly));
+  const prev = order[at - 1];
+  const next = order[at + 1];
+  const newest = weekly.latest!;
+  const parts = [
+    prev ? `<a class="ib-prev" href="${url(prev)}" rel="prev">‹ ${esc(label(prev))}</a>` : '',
+    `<span class="ib-pos"><a href="${monthlyUrl(m)}" aria-current="page">${esc(monthLabel(m.month))} Monthly</a></span>`,
+    '<a class="ib-all" href="/school/weekly">All issues</a>',
+    next && !(next.kind === 'issue' && next.issue === newest) ? `<a class="ib-next" href="${url(next)}" rel="next">${esc(label(next))} ›</a>` : '',
+    m.after !== newest.number
+      ? `<a class="ib-new" href="${issueUrl(newest.number)}"${next?.kind === 'issue' && next.issue === newest ? ' rel="next"' : ''}>Newest issue: Edition ${newest.number} ›</a>`
+      : '',
+  ].filter(Boolean);
+  return `<nav class="issue-bar" aria-label="Beuk Weekly issues">
+          ${parts.join('\n          ')}
+        </nav>`;
+}
+
+/** A part's blocks: rows run together as one ledger, digest entries carry their edition's number, week and headline from the issue itself. */
+function monthlyBlocks(weekly: WeeklyContent, blocks: MonthlyBlock[]): string {
+  const out: string[] = [];
+  let rows: string[] = [];
+  const flush = () => {
+    if (rows.length) out.push(`<ul class="m-ledger">${rows.join('')}</ul>`);
+    rows = [];
+  };
+  for (const b of blocks) {
+    if (b.kind === 'row') {
+      rows.push(`<li><span class="m-tag">${esc(b.tag)}</span><span>${b.html}</span></li>`);
+      continue;
+    }
+    flush();
+    if (b.kind === 'entry') {
+      const i = weekly.issueByNumber.get(b.edition);
+      out.push(`<article class="m-entry">
+            <p class="m-ed"><a href="${issueUrl(b.edition)}">Edition ${b.edition}</a>${i ? `<span>${esc(weekLabel(i.week))}</span>` : ''}</p>
+            ${i ? `<h3><a href="${issueUrl(b.edition)}">${esc(i.banner)}</a></h3>` : ''}
+            <p>${b.html}</p>
+          </article>`);
+    } else if (b.kind === 'sub') out.push(`<p class="subhead">${esc(b.text)}</p>`);
+    else if (b.kind === 'pull') out.push(`<p class="pull">${b.html}</p>`);
+    else if (b.kind === 'why') out.push(`<div class="m-box">${b.html}</div>`);
+    else out.push(`<p>${b.html}</p>`);
+  }
+  flush();
+  return out.join('\n          ');
+}
+
+/**
+ * Beuk Monthly (/school/weekly/monthly/<YYYY-MM>): one sheet for the month.
+ * The Beuk mark and the weather box in the ears; the dateline; the bar; the
+ * banner; then the digest of the month's weeklies, what shipped (from the
+ * changelog), what is on the slipway (from the roadmap), what is new in the
+ * School, the three takeaways, the Sources foot, the shelf and the imprint.
+ */
+export function renderMonthly(config: Config, weekly: WeeklyContent, m: Monthly): string {
+  const wx = m.weather;
+  const bound = weekly.issues.filter((i) => i.week.startsWith(`${m.month}-`)).length;
+  const parts = m.sections
+    .filter((sec) => sec.part !== 'takeaways')
+    .map(
+      (sec) => `<section class="m-part m-${sec.part}" aria-labelledby="m-${sec.part}">
+          <p class="kick">${esc(sec.section)}</p>
+          <h2 id="m-${sec.part}">${esc(sec.title)}</h2>
+          ${sec.deck ? `<p class="m-deck">${esc(sec.deck)}</p>` : ''}
+          ${monthlyBlocks(weekly, sec.blocks)}
+        </section>`,
+    )
+    .join('\n        ');
+  const tk = m.sections.find((sec) => sec.part === 'takeaways')!;
+  const body = `        <div class="paper monthly">
+        <header class="mast${wx ? ' news' : ''}">
+          <div class="ear logo-ear">${MARK}<span class="word">beuk</span><span class="sub">beuk.studio</span></div>
+          <div>
+            <h1>Beuk Monthly</h1>
+            <p class="mast-tag">The indie publisher’s month, in one sheet</p>
+          </div>
+          ${wx ? `<div class="ear wx"><b>The Weather Elsewhere</b>${wx.icon ?? ''}${esc(wx.place)}<br />${esc(wx.reading)}${wx.note ? `<span class="wx-note">${esc(wx.note)}</span>` : ''}</div>` : '<div></div>'}
+        </header>
+        <div class="dateline">
+          <span>${esc(monthLabel(m.month))} · Monthly</span>
+          <span>${countWord(bound)} Beuk Weekly ${bound === 1 ? 'issue' : 'issues'} bound in</span>
+          <span>beuk.studio/school/weekly</span>
+          <span>Free every month</span>
+        </div>
+        ${monthlyBar(weekly, m)}${m.note ? `
+        <p class="mast-note">${esc(m.note)}</p>` : ''}
+        <h2 class="banner">${esc(m.banner)}</h2>
+        <p class="banner-deck">${esc(m.bannerDeck)}</p>
+        ${parts}
+        <section class="takeaway" aria-label="${esc(tk.title)}">
+          <h3>${esc(tk.title)}</h3>
+          ${tk.deck ? `<p class="sub">${esc(tk.deck)}</p>` : ''}
+          <ol>${tk.blocks.map((b) => `<li><span>${'html' in b ? b.html : esc(b.text)}</span></li>`).join('')}</ol>
+        </section>
+        ${
+          m.sources.length
+            ? `<section class="sources" aria-label="Sources">${m.sourcesHead ? `<h4>${esc(m.sourcesHead)}</h4>` : ''}<ul>${m.sources.map((x) => `<li>${x.html}</li>`).join('')}</ul></section>`
+            : ''
+        }
+        ${issueShelf(weekly, m)}
+        <footer class="imprint">
+          <span>Printed and published by Beuk</span>
+          <span>Free every month</span>
+          <span>Printed on recycled electrons</span>
+        </footer>
+        </div>`;
+  return schoolPage(config, {
+    title: `Beuk Monthly — ${monthLabel(m.month)}`,
+    description: `${m.banner}. ${m.bannerDeck}. Beuk Monthly, ${monthLabel(m.month)}.`,
+    path: monthlyUrl(m),
     body,
     tab: 'weekly',
     css: CSS,

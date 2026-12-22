@@ -100,6 +100,17 @@ ${para("If you didn't ask for this, ignore this email — your password stays as
   });
 }
 
+
+/** M-2 (Agora round-5 review): a session hook runs after the change is committed; a hook that throws is logged and
+ *  never turns that change into a 500 (as logout's hook in routes/auth.ts). */
+function runSessionHook(hook: ((userId: string) => void) | undefined, userId: string): void {
+  if (!hook) return;
+  try {
+    hook(userId);
+  } catch (err) {
+    console.error('[account] session hook failed', err);
+  }
+}
 export function accountRoutes(
   db: Db,
   config: Config,
@@ -108,6 +119,8 @@ export function accountRoutes(
   limits: AccountLimits = DEFAULT_ACCOUNT_LIMITS,
   /** The per-account sign-in limit (src/routes/auth.ts): a successful reset clears it. */
   signInLimit?: SignInLimitHandle,
+  /** Optional callback fired when a user's sessions are revoked (e.g. close Agora sockets). */
+  onSessionsRevoked?: (userId: string) => void,
 ): Router {
   const router = Router();
   const forgotIp = new SlidingWindowLimiter(limits.forgotPerIp.max, limits.forgotPerIp.windowMs);
@@ -211,13 +224,14 @@ export function accountRoutes(
           'update password_resets set used_at = now() where user_id = $1 and used_at is null',
           [row.user_id],
         );
-        return { sessionsRevoked: revoked.rows.length, email: changed.rows[0]?.email ?? '' };
+        return { userId: row.user_id, sessionsRevoked: revoked.rows.length, email: changed.rows[0]?.email ?? '' };
       });
       if (!outcome) {
         return res.status(400).json({ error: 'this reset link is invalid, already used, or expired — request a new one' });
       }
       // Whoever controls the inbox is never locked out of signing in.
       if (outcome.email) signInLimit?.clear(outcome.email);
+      runSessionHook(onSessionsRevoked, outcome.userId);
       clearSessionCookie(res, config.cookieSecure);
       return res.json({ ok: true, sessionsRevoked: outcome.sessionsRevoked });
     } catch (err) {
@@ -262,6 +276,7 @@ export function accountRoutes(
         );
         return others.rows.length;
       });
+      if (revoked > 0) runSessionHook(onSessionsRevoked, user.id);
       return res.json({ ok: true, otherSessionsRevoked: revoked });
     } catch (err) {
       return next(err);
@@ -280,6 +295,7 @@ export function accountRoutes(
         await revokeUserOAuthTokens(tx, req.user!.id);
         return gone;
       });
+      runSessionHook(onSessionsRevoked, req.user!.id);
       clearSessionCookie(res, config.cookieSecure);
       return res.json({ ok: true, revoked: revoked.rows.length });
     } catch (err) {
