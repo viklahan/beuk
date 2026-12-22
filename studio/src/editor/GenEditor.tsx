@@ -119,6 +119,10 @@ export function GenEditor({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<unkno
   const get = (k: string) => sectionKey(section, k);
   const s: Rec = { type, htLine1: get('htLine1'), htLine2: get('htLine2'), tocHeading: get('tocHeading') };
   const read = <T,>(fn: () => T): T => withState(c, { meta: m, sections: [] }, fn);
+  /** Every section as the engine reads it: a display read (R35a), so a chapter whose text has not arrived in this tab
+   *  is there by its title, marked arriving. */
+  const allSections = () => read(() => (sectionsPlain(ydoc, { display: true }) as Rec[])
+    .map((x) => ({ s: c.api.normalizeSection(structuredClone(x)) as Rec, pending: x[PENDING] === true })));
   const writeSec = (patch: Rec) => {
     ydoc.transact(() => {
       for (const [k, v] of Object.entries(patch)) section.set(escKey(k), v);
@@ -272,12 +276,11 @@ export function GenEditor({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<unkno
       </div>
     );
   } else if (type === 'toc') {
-    const items = read(() => {
-      // a display read (R35a): a chapter whose text has not arrived in this tab is listed by its title, marked arriving
-      const all = (sectionsPlain(ydoc, { display: true }) as Rec[]).map((x) => ({ s: c.api.normalizeSection(structuredClone(x)), pending: x[PENDING] === true }));
+    const all = allSections();
+    const items = withState(c, { meta: m, sections: all.map((x) => x.s) }, () => {
       return all
         .filter(({ s: x }) => c.api.inBook(x) && x.type !== 'toc' && x.type !== 'halftitle' && x.type !== 'cover' && x.type !== 'frontispiece')
-        .map(({ s: x, pending }) => ({ label: c.api.sectionLabel(x) as string, pending }));
+        .map(({ s: x, pending }) => ({ label: c.api.contentsLabel(x) as string, pending }));
     });
     body = (
       <div className="gen-panel">
@@ -301,6 +304,49 @@ export function GenEditor({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<unkno
               <li key={i}>
                 {label}
                 {pending && <span className="gen-arriving" data-arriving=""> — {t('next.arrivingShort')}</span>}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    );
+  } else if (type === 'firstlines') {
+    // BEUK:firstlines — the Index of First Lines: its heading (the Contents page's own field), and what it lists now
+    const all = allSections();
+    const { entries, arriving } = withState(c, { meta: m, sections: all.map((x) => x.s) }, () => ({
+      entries: c.api.firstLineEntries().map((e) => ({ line: e.line, title: e.title })),
+      // a poem whose text has not arrived in this tab has no first line to show yet: it is named, marked arriving
+      arriving: all.filter(({ s: x, pending }) => pending && x.included !== false && c.api.poemAlignOf(x) !== '').map(({ s: x }) => c.api.contentsLabel(x)),
+    }));
+    body = (
+      <div className="gen-panel">
+        <div className="meta-grid">
+          <Field
+            id="genIndexHeading"
+            label={t('poem.indexHeading')}
+            value={shownOr('genIndexHeading', read(() => c.api.tocHeadingOf(s)))}
+            wide
+            onInput={(v) => {
+              const next = v === c.api.tocHeadingDefault(s) ? null : v;
+              writeSec({ tocHeading: next });
+              keepTyped('genIndexHeading', v, read(() => c.api.tocHeadingOf({ ...s, tocHeading: next })));
+            }}
+          />
+        </div>
+        <div>
+          <span className="field-lab">{t('gen.tocEntries')}</span>
+          {entries.length === 0 && arriving.length === 0 && <p className="cover-note" id="genIndexEmpty">{t('poem.indexEmpty')}</p>}
+          <ol className="gen-toc-list">
+            {entries.map((e, i) => (
+              <li key={i}>
+                {e.line}
+                {e.title && <em> ({e.title})</em>}
+              </li>
+            ))}
+            {arriving.map((label, i) => (
+              <li key={`a${i}`}>
+                {label}
+                <span className="gen-arriving" data-arriving=""> — {t('next.arrivingShort')}</span>
               </li>
             ))}
           </ol>

@@ -89,7 +89,7 @@ export function Outline({ tools, structure, removed }: { tools?: RowTools; struc
                 if (gk === 'body' && r.isPart) inPart = true;
                 const isActive = bk.active === r.index;
                 const count = stats?.sections.get(r.id) ?? stats?.sections.get(String(r.index));
-                const icon: IconName = r.isPart ? 'Bookmark' : r.kind === 'body' ? 'GripVertical' : r.type === 'toc' ? 'ListOrdered' : r.type === 'cover' ? 'Image' : 'FileText';
+                const icon: IconName = r.isPart ? 'Bookmark' : r.kind === 'body' ? 'GripVertical' : r.type === 'toc' || r.type === 'firstlines' ? 'ListOrdered' : r.type === 'cover' ? 'Image' : 'FileText';
                 const open = () => r.editable && bk.select(r.index);
                 const cls =
                   'sec-item' +

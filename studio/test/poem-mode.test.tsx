@@ -516,6 +516,7 @@ describe('the words, in every interface language', () => {
     'poem.keepWhole', 'poem.keepTip',
     'poem.bgAria', 'poem.bgLabel', 'poem.bgPlain', 'poem.bgParchment', 'poem.bgMoonlight', 'poem.bgBlossom', 'poem.bgSage', 'poem.bgDusk', 'poem.bgLinen',
     'poem.autoformatBlocked', 'poem.suggestBlocked',
+    'poem.indexHeading', 'poem.indexEmpty',
     'ir.card.poemLede', 'ir.card.poemToProse',
   ];
   const PARAM_KEYS = [

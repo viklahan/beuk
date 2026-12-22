@@ -100,6 +100,10 @@ export type DocxDocumentInput = {
   collectDocxNotesFrom: (content: unknown) => { n: unknown; text: string }[];
   notesAsShown: (s: DocxSection) => unknown;
   sectionLabel: (s: DocxSection) => string;
+  /** BEUK:firstlines — a section's name on the Contents page: sectionLabel's, but a poem by its title. */
+  contentsLabel: (s: DocxSection) => string;
+  /** BEUK:firstlines — the Index of First Lines' entries, in its order. */
+  firstLineEntries: () => { s: DocxSection; line: string; title: string }[];
   halfTitleLine1: (s: DocxSection) => string;
   halfTitleLine2: (s: DocxSection) => string;
   copyrightPageParas: () => string[];
@@ -198,7 +202,7 @@ export function docxTocListed(sections: DocxSection[]): DocxSection[] {
   return sections.filter((x) => x.type !== "toc" && x.type !== "halftitle" && x.type !== "cover");
 }
 export function docxTocMarks(inBookSecs: DocxSection[]): Map<DocxSection, number> | null {
-  if (!inBookSecs.some((s) => s.type === "toc")) return null;
+  if (!inBookSecs.some((s) => s.type === "toc" || s.type === "firstlines")) return null; /* BEUK:firstlines — its entries link as the Contents' do */
   const marks: Map<DocxSection, number> = new Map();
   docxTocListed(inBookSecs).forEach((s, k) => marks.set(s, k + 1));
   return marks;
@@ -225,7 +229,7 @@ export function composeDocxDocumentSection(d: DocxDocument, s: DocxSection, inpu
 /** One section of the Word document: its heading, its matter or its text, its notes collected for the end. Was
  *  docxDocumentSection's body. */
 export function composeDocxSectionBody(d: DocxDocument, s: DocxSection, input: DocxDocumentInput): void {
-  const { docxPara, docxRun, docxPageBreak, docxContentParas, collectDocxNotesFrom, notesAsShown, sectionLabel, halfTitleLine1, halfTitleLine2, copyrightPageParas, tocHeadingOf, inBook } = input;
+  const { docxPara, docxRun, docxPageBreak, docxContentParas, collectDocxNotesFrom, notesAsShown, sectionLabel, contentsLabel, firstLineEntries, halfTitleLine1, halfTitleLine2, copyrightPageParas, tocHeadingOf, inBook } = input;
   const parts = d.parts, notes = d.notes, ap = d.ap, lookOf = d.lookOf, sp = d.sp, wordOf = d.wordOf;
   if (s.type === "cover") return;
   if (s.type === "titlepage") { composeDocxTitlePage(d, input); return; } /* BEUK:wordtitle — in the book's order, a page of its own */
@@ -249,8 +253,21 @@ export function composeDocxSectionBody(d: DocxDocument, s: DocxSection, input: D
       const n = d.marks ? d.marks.get(x) : undefined;
       const look = Object.assign({ after: sp.toc }, ap);
       // an entry with no words (an untitled title page) is no link: a hyperlink with nothing to read (V, 2026-12-09)
-      parts.push(n === undefined || !String(sectionLabel(x)).trim() ? docxPara(sectionLabel(x), "Normal", look)
-        : docxPara(sectionLabel(x), "Normal", Object.assign(look, { rawRuns: '<w:hyperlink w:anchor="_BeukSec' + n + '">' + input.docxInlineRuns(sectionLabel(x)) + "</w:hyperlink>" })));
+      const words = contentsLabel(x); /* BEUK:firstlines — a poem by its title */
+      parts.push(n === undefined || !String(words).trim() ? docxPara(words, "Normal", look)
+        : docxPara(words, "Normal", Object.assign(look, { rawRuns: '<w:hyperlink w:anchor="_BeukSec' + n + '">' + input.docxInlineRuns(words) + "</w:hyperlink>" })));
+    });
+    return;
+  }
+  /* BEUK:firstlines — the Index of First Lines: each poem's first line, linked to the poem, then its title in italic */
+  if (s.type === "firstlines") {
+    parts.push(docxPara(tocHeadingOf(s), "Heading1"));
+    firstLineEntries().forEach((e) => {
+      const n = d.marks ? d.marks.get(e.s) : undefined;
+      const line = docxRun(e.line, {});
+      parts.push(docxPara(e.line, "Normal", Object.assign({ after: sp.toc }, ap, {
+        rawRuns: (n === undefined ? line : '<w:hyperlink w:anchor="_BeukSec' + n + '">' + line + "</w:hyperlink>") + (e.title ? docxRun("  " + e.title, { i: true }) : ""),
+      })));
     });
     return;
   }

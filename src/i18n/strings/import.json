@@ -12,7 +12,8 @@
       "toast.pageAdded": "{name} added",
       "toast.pageExists": "{name} is already in your book — here it is",
       "toast.moveTier": "Pages stay within their own part of the book — change its type to move it there.",
-      "toast.partAdded": "Part added"
+      "toast.partAdded": "Part added",
+      "import.type.firstlines": "Index of First Lines"
     },
     "es": {
       "import.type.foreword": "Prólogo (de otro autor)",
@@ -25,7 +26,8 @@
       "toast.pageAdded": "{name} añadido",
       "toast.pageExists": "{name} ya está en tu libro — aquí está",
       "toast.moveTier": "Las páginas permanecen en su propia parte del libro: cambia su tipo para moverla allí.",
-      "toast.partAdded": "Parte añadida"
+      "toast.partAdded": "Parte añadida",
+      "import.type.firstlines": "Índice de primeros versos"
     },
     "fr": {
       "import.type.foreword": "Avant-propos",
@@ -38,7 +40,8 @@
       "toast.pageAdded": "{name} ajouté",
       "toast.pageExists": "{name} est déjà dans votre livre — le voici",
       "toast.moveTier": "Les pages restent dans leur propre partie du livre — changez son type pour l'y déplacer.",
-      "toast.partAdded": "Partie ajoutée"
+      "toast.partAdded": "Partie ajoutée",
+      "import.type.firstlines": "Index des premiers vers"
     },
     "de": {
       "import.type.foreword": "Vorwort",
@@ -51,7 +54,8 @@
       "toast.pageAdded": "{name} hinzugefügt",
       "toast.pageExists": "{name} ist bereits in Ihrem Buch — hier ist es",
       "toast.moveTier": "Seiten bleiben in ihrem eigenen Teil des Buches — ändern Sie ihren Typ, um sie dorthin zu verschieben.",
-      "toast.partAdded": "Teil hinzugefügt"
+      "toast.partAdded": "Teil hinzugefügt",
+      "import.type.firstlines": "Verzeichnis der Anfangszeilen"
     },
     "it": {
       "import.type.foreword": "Prefazione (di altro autore)",
@@ -64,7 +68,8 @@
       "toast.pageAdded": "{name} aggiunto",
       "toast.pageExists": "{name} è già nel tuo libro — eccolo",
       "toast.moveTier": "Le pagine restano nella loro parte del libro: cambia il tipo per spostarla lì.",
-      "toast.partAdded": "Parte aggiunta"
+      "toast.partAdded": "Parte aggiunta",
+      "import.type.firstlines": "Indice dei capoversi"
     },
     "pt": {
       "import.type.foreword": "Prefácio (de outro autor)",
@@ -77,7 +82,8 @@
       "toast.pageAdded": "{name} adicionado",
       "toast.pageExists": "{name} já está no seu livro — aqui está",
       "toast.moveTier": "As páginas ficam na sua própria parte do livro — mude o tipo para a mover para lá.",
-      "toast.partAdded": "Parte adicionada"
+      "toast.partAdded": "Parte adicionada",
+      "import.type.firstlines": "Índice de primeiros versos"
     },
     "nl": {
       "import.type.foreword": "Voorwoord",
@@ -90,7 +96,8 @@
       "toast.pageAdded": "{name} toegevoegd",
       "toast.pageExists": "{name} staat al in je boek — hier is het",
       "toast.moveTier": "Pagina's blijven in hun eigen deel van het boek — wijzig het type om ze daarheen te verplaatsen.",
-      "toast.partAdded": "Deel toegevoegd"
+      "toast.partAdded": "Deel toegevoegd",
+      "import.type.firstlines": "Register van eerste regels"
     },
     "pl": {
       "import.type.foreword": "Przedmowa",
@@ -103,7 +110,8 @@
       "toast.pageAdded": "Dodano: {name}",
       "toast.pageExists": "{name} jest już w Twojej książce — oto ona",
       "toast.moveTier": "Strony pozostają we własnej części książki — zmień jej typ, aby ją tam przenieść.",
-      "toast.partAdded": "Dodano część"
+      "toast.partAdded": "Dodano część",
+      "import.type.firstlines": "Indeks pierwszych wersów"
     },
     "ru": {
       "import.type.foreword": "Предисловие",
@@ -116,7 +124,8 @@
       "toast.pageAdded": "Добавлено: {name}",
       "toast.pageExists": "{name} уже есть в вашей книге — вот она",
       "toast.moveTier": "Страницы остаются в своей части книги — смените её тип, чтобы переместить её туда.",
-      "toast.partAdded": "Часть добавлена"
+      "toast.partAdded": "Часть добавлена",
+      "import.type.firstlines": "Указатель первых строк"
     },
     "tr": {
       "import.type.foreword": "Önsöz (başkasından)",
@@ -129,7 +138,8 @@
       "toast.pageAdded": "{name} eklendi",
       "toast.pageExists": "{name} zaten kitabınızda — işte burada",
       "toast.moveTier": "Sayfalar kitabın kendi bölümünde kalır — oraya taşımak için türünü değiştirin.",
-      "toast.partAdded": "Kısım eklendi"
+      "toast.partAdded": "Kısım eklendi",
+      "import.type.firstlines": "İlk Dizeler Dizini"
     },
     "ar": {
       "import.type.foreword": "تقديم",
@@ -142,7 +152,8 @@
       "toast.pageAdded": "أُضيف {name}",
       "toast.pageExists": "{name} موجود في كتابك — ها هو",
       "toast.moveTier": "تبقى الصفحات في جزئها من الكتاب — غيّر نوعها لنقلها إلى هناك.",
-      "toast.partAdded": "أُضيف الجزء"
+      "toast.partAdded": "أُضيف الجزء",
+      "import.type.firstlines": "فهرس مطالع القصائد"
     },
     "hi": {
       "import.type.foreword": "प्राक्कथन",
@@ -155,7 +166,8 @@
       "toast.pageAdded": "{name} जोड़ा गया",
       "toast.pageExists": "{name} पहले से आपकी किताब में है — यह रहा",
       "toast.moveTier": "पेज किताब के अपने ही हिस्से में रहते हैं — उसे वहाँ ले जाने के लिए उसका प्रकार बदलें।",
-      "toast.partAdded": "भाग जोड़ा गया"
+      "toast.partAdded": "भाग जोड़ा गया",
+      "import.type.firstlines": "प्रथम पंक्ति सूची"
     },
     "mr": {
       "import.type.foreword": "पुरोवचन",
@@ -168,7 +180,8 @@
       "toast.pageAdded": "{name} जोडले",
       "toast.pageExists": "{name} आधीच तुमच्या पुस्तकात आहे — हे पाहा",
       "toast.moveTier": "पाने पुस्तकाच्या आपल्याच भागात राहतात — तिथे हलवण्यासाठी त्याचा प्रकार बदला.",
-      "toast.partAdded": "भाग जोडला"
+      "toast.partAdded": "भाग जोडला",
+      "import.type.firstlines": "पहिल्या ओळींची सूची"
     },
     "ja": {
       "import.type.foreword": "序文",
@@ -181,7 +194,8 @@
       "toast.pageAdded": "{name}を追加しました",
       "toast.pageExists": "{name}はすでに本にあります — こちらです",
       "toast.moveTier": "ページは本の自分の区分の中にとどまります — 移動するにはタイプを変更してください。",
-      "toast.partAdded": "部を追加しました"
+      "toast.partAdded": "部を追加しました",
+      "import.type.firstlines": "初行索引"
     },
     "zh-Hans": {
       "import.type.foreword": "序言",
@@ -194,7 +208,8 @@
       "toast.pageAdded": "已添加{name}",
       "toast.pageExists": "{name}已在你的书中 — 就是它",
       "toast.moveTier": "页面留在书的各自部分内 — 更改其类型即可移到那里。",
-      "toast.partAdded": "已添加篇"
+      "toast.partAdded": "已添加篇",
+      "import.type.firstlines": "首句索引"
     }
   },
   "html": {

@@ -35,7 +35,9 @@
       "ir.card.poemHeadPlural": "{n} chapters detected in Poem Mode",
       "ir.card.poemLede": "Beuk set this poetry in Poem Mode so every line break and stanza stays intact. You can switch any chapter back to prose with one click.",
       "ir.card.poemToProse": "Switch to prose",
-      "ir.k.poemDetected": "Detected as a poem in {title}"
+      "ir.k.poemDetected": "Detected as a poem in {title}",
+      "poem.indexHeading": "Index heading",
+      "poem.indexEmpty": "This page fills itself in from the poems in your book. It has none to list yet, so it is left out of the book for now."
     },
     "es": {
       "poem.mode": "Modo poema",
@@ -71,7 +73,9 @@
       "ir.card.poemHeadPlural": "{n} capítulos detectados en Modo poema",
       "ir.card.poemLede": "Beuk puso esta poesía en Modo poema para que cada salto de línea y cada estrofa se conserven intactos. Puedes devolver cualquier capítulo a prosa con un clic.",
       "ir.card.poemToProse": "Cambiar a prosa",
-      "ir.k.poemDetected": "Detectado como poema en {title}"
+      "ir.k.poemDetected": "Detectado como poema en {title}",
+      "poem.indexHeading": "Título del índice",
+      "poem.indexEmpty": "Esta página se rellena sola con los poemas de tu libro. Aún no hay ninguno que listar, así que por ahora queda fuera del libro."
     },
     "fr": {
       "poem.mode": "Mode poème",
@@ -107,7 +111,9 @@
       "ir.card.poemHeadPlural": "{n} chapitres détectés en Mode poème",
       "ir.card.poemLede": "Beuk a placé cette poésie en Mode poème afin de préserver chaque retour à la ligne et chaque strophe. Vous pouvez repasser un chapitre en prose en un clic.",
       "ir.card.poemToProse": "Passer en prose",
-      "ir.k.poemDetected": "Détecté comme poème dans {title}"
+      "ir.k.poemDetected": "Détecté comme poème dans {title}",
+      "poem.indexHeading": "Titre de l’index",
+      "poem.indexEmpty": "Cette page se remplit toute seule à partir des poèmes de votre livre. Il n’y en a encore aucun à lister : elle est donc laissée hors du livre pour l’instant."
     },
     "de": {
       "poem.mode": "Gedichtmodus",
@@ -143,7 +149,9 @@
       "ir.card.poemHeadPlural": "{n} Kapitel im Gedichtmodus erkannt",
       "ir.card.poemLede": "Beuk hat diese Verse im Gedichtmodus angelegt, damit jeder Zeilenumbruch und jede Strophe erhalten bleibt. Sie können jedes Kapitel mit einem Klick auf Prosa umstellen.",
       "ir.card.poemToProse": "Auf Prosa umstellen",
-      "ir.k.poemDetected": "Als Gedicht erkannt in {title}"
+      "ir.k.poemDetected": "Als Gedicht erkannt in {title}",
+      "poem.indexHeading": "Überschrift des Verzeichnisses",
+      "poem.indexEmpty": "Diese Seite füllt sich von selbst mit den Gedichten Ihres Buches. Noch gibt es keines aufzulisten, daher bleibt sie vorerst aus dem Buch."
     },
     "it": {
       "poem.mode": "Modalità poesia",
@@ -179,7 +187,9 @@
       "ir.card.poemHeadPlural": "{n} capitoli rilevati in Modalità poesia",
       "ir.card.poemLede": "Beuk ha impostato questa poesia in Modalità poesia per conservare ogni a capo e ogni strofa. Puoi riportare qualsiasi capitolo alla prosa con un clic.",
       "ir.card.poemToProse": "Passa alla prosa",
-      "ir.k.poemDetected": "Rilevato come poesia in {title}"
+      "ir.k.poemDetected": "Rilevato come poesia in {title}",
+      "poem.indexHeading": "Titolo dell’indice",
+      "poem.indexEmpty": "Questa pagina si compila da sola con le poesie del tuo libro. Non ce n’è ancora nessuna da elencare, quindi per ora resta fuori dal libro."
     },
     "pt": {
       "poem.mode": "Modo poema",
@@ -215,7 +225,9 @@
       "ir.card.poemHeadPlural": "{n} capítulos detetados no Modo poema",
       "ir.card.poemLede": "O Beuk colocou esta poesia no Modo poema para que cada quebra de linha e estrofe permaneça intacta. Pode voltar qualquer capítulo para prosa com um clique.",
       "ir.card.poemToProse": "Mudar para prosa",
-      "ir.k.poemDetected": "Detetado como poema em {title}"
+      "ir.k.poemDetected": "Detetado como poema em {title}",
+      "poem.indexHeading": "Título do índice",
+      "poem.indexEmpty": "Esta página preenche-se sozinha com os poemas do seu livro. Ainda não há nenhum para listar, por isso fica fora do livro por agora."
     },
     "nl": {
       "poem.mode": "Gedichtmodus",
@@ -251,7 +263,9 @@
       "ir.card.poemHeadPlural": "{n} hoofdstukken herkend in Gedichtmodus",
       "ir.card.poemLede": "Beuk heeft deze poëzie in Gedichtmodus gezet zodat elke regelafbreking en strofe behouden blijft. U kunt elk hoofdstuk met één klik terugzetten naar proza.",
       "ir.card.poemToProse": "Naar proza omzetten",
-      "ir.k.poemDetected": "Herkend als gedicht in {title}"
+      "ir.k.poemDetected": "Herkend als gedicht in {title}",
+      "poem.indexHeading": "Kop van het register",
+      "poem.indexEmpty": "Deze pagina vult zichzelf met de gedichten in uw boek. Er is nog niets om te vermelden, dus ze blijft voorlopig uit het boek."
     },
     "pl": {
       "poem.mode": "Tryb wiersza",
@@ -287,7 +301,9 @@
       "ir.card.poemHeadPlural": "Wykryto {n} rozdziały w Trybie wiersza",
       "ir.card.poemLede": "Beuk ustawił tę poezję w Trybie wiersza, aby każdy podział wiersza i każda strofa pozostały nienaruszone. Każdy rozdział możesz przełączyć na prozę jednym kliknięciem.",
       "ir.card.poemToProse": "Przełącz na prozę",
-      "ir.k.poemDetected": "Wykryto jako wiersz w {title}"
+      "ir.k.poemDetected": "Wykryto jako wiersz w {title}",
+      "poem.indexHeading": "Nagłówek indeksu",
+      "poem.indexEmpty": "Ta strona wypełnia się sama wierszami z twojej książki. Nie ma jeszcze żadnego do wymienienia, więc na razie jest pomijana."
     },
     "ru": {
       "poem.mode": "Режим стихотворения",
@@ -323,7 +339,9 @@
       "ir.card.poemHeadPlural": "Обнаружено глав в Режиме стихотворения: {n}",
       "ir.card.poemLede": "Beuk перевёл эти стихи в Режим стихотворения, чтобы каждый перенос строки и каждая строфа сохранились. Любую главу можно вернуть в прозу одним нажатием.",
       "ir.card.poemToProse": "Переключить в прозу",
-      "ir.k.poemDetected": "Распознано как стихотворение в «{title}»"
+      "ir.k.poemDetected": "Распознано как стихотворение в «{title}»",
+      "poem.indexHeading": "Заголовок указателя",
+      "poem.indexEmpty": "Эта страница заполняется сама из стихотворений книги. Пока перечислять нечего, поэтому в книгу она не входит."
     },
     "tr": {
       "poem.mode": "Şiir Modu",
@@ -359,7 +377,9 @@
       "ir.card.poemHeadPlural": "Şiir Modunda {n} bölüm algılandı",
       "ir.card.poemLede": "Beuk, her dize sonu ve kıtanın bozulmaması için bu şiiri Şiir Moduna aldı. İstediğiniz bölümü tek tıkla düzyazıya çevirebilirsiniz.",
       "ir.card.poemToProse": "Düzyazıya geç",
-      "ir.k.poemDetected": "{title} içinde şiir olarak algılandı"
+      "ir.k.poemDetected": "{title} içinde şiir olarak algılandı",
+      "poem.indexHeading": "Dizin başlığı",
+      "poem.indexEmpty": "Bu sayfa kitabınızdaki şiirlerden kendiliğinden dolar. Henüz listelenecek şiir yok, bu yüzden şimdilik kitabın dışında bırakılıyor."
     },
     "ar": {
       "poem.mode": "وضع القصيدة",
@@ -395,7 +415,9 @@
       "ir.card.poemHeadPlural": "تم اكتشاف {n} فصول في وضع القصيدة",
       "ir.card.poemLede": "ضبط Beuk هذا الشعر في وضع القصيدة ليبقى كل سطر ومقطع كما هو. يمكنك تحويل أي فصل إلى نثر بنقرة واحدة.",
       "ir.card.poemToProse": "تحويل إلى نثر",
-      "ir.k.poemDetected": "تم اكتشافه كقصيدة في {title}"
+      "ir.k.poemDetected": "تم اكتشافه كقصيدة في {title}",
+      "poem.indexHeading": "عنوان الفهرس",
+      "poem.indexEmpty": "تمتلئ هذه الصفحة تلقائيًا من قصائد كتابك. لا توجد قصيدة لإدراجها بعد، لذلك تبقى خارج الكتاب الآن."
     },
     "hi": {
       "poem.mode": "कविता मोड",
@@ -431,7 +453,9 @@
       "ir.card.poemHeadPlural": "कविता मोड में {n} अध्याय मिले",
       "ir.card.poemLede": "Beuk ने इस कविता को कविता मोड में रखा है ताकि हर पंक्ति-विराम और छंद सुरक्षित रहे। आप किसी भी अध्याय को एक क्लिक में गद्य में बदल सकते हैं।",
       "ir.card.poemToProse": "गद्य में बदलें",
-      "ir.k.poemDetected": "{title} में कविता के रूप में पहचाना गया"
+      "ir.k.poemDetected": "{title} में कविता के रूप में पहचाना गया",
+      "poem.indexHeading": "सूची का शीर्षक",
+      "poem.indexEmpty": "यह पृष्ठ आपकी किताब की कविताओं से अपने आप भरता है। अभी सूची में रखने के लिए कोई कविता नहीं है, इसलिए फ़िलहाल यह किताब में शामिल नहीं है।"
     },
     "mr": {
       "poem.mode": "कविता मोड",
@@ -467,7 +491,9 @@
       "ir.card.poemHeadPlural": "कविता मोडमध्ये {n} प्रकरणे आढळली",
       "ir.card.poemLede": "प्रत्येक ओळ-खंड आणि कडवे जसेच्या तसे राहावे म्हणून Beuk ने ही कविता कविता मोडमध्ये ठेवली आहे. तुम्ही कोणतेही प्रकरण एका क्लिकमध्ये गद्यात बदलू शकता.",
       "ir.card.poemToProse": "गद्यात बदला",
-      "ir.k.poemDetected": "{title} मध्ये कविता म्हणून ओळखले"
+      "ir.k.poemDetected": "{title} मध्ये कविता म्हणून ओळखले",
+      "poem.indexHeading": "सूचीचे शीर्षक",
+      "poem.indexEmpty": "हे पान तुमच्या पुस्तकातील कवितांवरून आपोआप भरते. अजून सूचीत टाकण्यासाठी एकही कविता नाही, म्हणून सध्या ते पुस्तकात येत नाही."
     },
     "ja": {
       "poem.mode": "詩モード",
@@ -503,7 +529,9 @@
       "ir.card.poemHeadPlural": "詩モードの章を {n} 件検出しました",
       "ir.card.poemLede": "すべての改行と連がそのまま保たれるよう、Beuk はこの詩を詩モードに設定しました。どの章もワンクリックで散文に戻せます。",
       "ir.card.poemToProse": "散文に切り替え",
-      "ir.k.poemDetected": "「{title}」で詩として検出"
+      "ir.k.poemDetected": "「{title}」で詩として検出",
+      "poem.indexHeading": "索引の見出し",
+      "poem.indexEmpty": "このページは、本の中の詩から自動的に作られます。まだ載せる詩がないため、今のところ本には含まれません。"
     },
     "zh-Hans": {
       "poem.mode": "诗歌模式",
@@ -539,7 +567,9 @@
       "ir.card.poemHeadPlural": "检测到 {n} 个诗歌模式章节",
       "ir.card.poemLede": "Beuk 已将这部分诗作设为诗歌模式，以完整保留每个换行和诗节。您可以一键将任意章节切回散文。",
       "ir.card.poemToProse": "切换为散文",
-      "ir.k.poemDetected": "在《{title}》中识别为诗歌"
+      "ir.k.poemDetected": "在《{title}》中识别为诗歌",
+      "poem.indexHeading": "索引标题",
+      "poem.indexEmpty": "此页会根据书中的诗自动生成。目前还没有可列出的诗，因此暂不收入书中。"
     }
   },
   "html": {

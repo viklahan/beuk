@@ -71,7 +71,7 @@ export const KNOWN = {
   sectionTypes: [
     'cover', 'halftitle', 'titlepage', 'copyright', 'epigraph', 'dedication', 'toc', 'foreword', 'preface', 'frontispiece',
     'prologue', 'chapter', 'epilogue', 'part',
-    'acknowledgments', 'aboutauthor', 'alsoby', 'colophon', 'appendix', 'cta',
+    'acknowledgments', 'aboutauthor', 'alsoby', 'colophon', 'appendix', 'cta', 'firstlines',
   ],
   /** The chapter header styles the Type panel offers, CI:3089-3092. 1.0 does not check the value on load, so the schema takes any string. */
   headerStyles: ['classic_centered', 'modern_stacked', 'editorial_left', 'ornate_framed'],

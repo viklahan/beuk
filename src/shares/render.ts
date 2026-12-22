@@ -46,7 +46,7 @@ export interface SnapshotImage {
 /** Section types the reading copy does not carry as pages: the cover
  *  and generated pages (title pages, contents) are replaced by the
  *  reader's own header and chapter navigation. */
-const SKIP_TYPES = new Set(['cover', 'toc', 'halftitle', 'titlepage']);
+const SKIP_TYPES = new Set(['cover', 'toc', 'firstlines', 'halftitle', 'titlepage']);
 
 /** Raster types only — an SVG can carry script, so it never ships. */
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);

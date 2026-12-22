@@ -71,6 +71,13 @@ export type ClosureApi = {
   halfTitleLine2: (s: unknown) => string;
   tocHeadingOf: (s: unknown) => string;
   sectionLabel: (s: unknown) => string;
+  /** BEUK:firstlines — a section's name on the Contents page (a poem by its title), the first line of a poem, and the
+   *  Index of First Lines' entries, read against `state` */
+  contentsLabel: (s: unknown) => string;
+  tocHeadingDefault: (s: unknown) => string;
+  poemAlignOf: (s: unknown) => string;
+  poemFirstLine: (s: unknown) => string;
+  firstLineEntries: () => { s: Record<string, unknown>; line: string; title: string }[];
   imIsPlaceholderTitle: (s: string) => boolean;
   // wave 1b: the chapter operations (B2) — 1.0's plans and rules, read against `state`
   chopSplitPlan: (s: unknown, pos: number) => { c1: string; c2: string; title: string; lifted: boolean; sc1: unknown[]; sc2: unknown[]; cards1: SceneCard[]; cards2: SceneCard[] } | null;
@@ -125,7 +132,8 @@ export type ClosureApi = {
   computeInsights: () => InsightsData;
   insComputeFor: (sections: unknown[], lang: string) => InsightsData;
   insBuildHtml: (d: InsightsData, ctx: { W: number }) => string;
-  insFactValues: (f: InsightsFact) => { words: string; avg: string | null; dlg: string | null; ease: string | null };
+  insFactValues: (f: InsightsFact) => { words: string; avg: string | null; dlg: string | null; ease: string | null; verse: string | null };
+  insPoems: (sections: unknown[]) => { id: string; name: string; short: string; stanzas: number; lines: number; longest: number; turns: number }[];
   insFactAria: (id: string, lead: string) => string;
   insVarietyInner: (d: InsightsData, ctx: { W: number }) => string;
   insRenderReadability: (d: unknown, ctx: { W: number }) => string;
@@ -1022,7 +1030,7 @@ export type TextAreaLike = {
   dispatchEvent: (e: unknown) => boolean;
 };
 export type TourStep = { id: string; title: string; body: string; anchor: number; beside?: boolean; last?: boolean; groups: string[][] };
-export type InsightsFact = { name: string; short: string; words: number; avg: number | null; dlg: number | null; ease: number | null };
+export type InsightsFact = { name: string; short: string; words: number; avg: number | null; dlg: number | null; ease: number | null; verse?: { lines: number; stanzas: number } };
 export type InsightsData = Record<string, unknown> & { totalWords: number; facts: Record<string, InsightsFact>; variety: { secs: { id: string; name: string; lens: number[] }[]; all: number[] }; frequency: { total: number }; lang: string };
 export type CastRow = { key: string; name: string; total: number; sections: number; per: number[] };
 export type CastData = { caseless: boolean; minCount: number; names: CastRow[]; cols: { id: string; label: string; col: string; words: number }[] };
