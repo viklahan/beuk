@@ -40,7 +40,7 @@ test('monthly content: August, September and November parse clean, each placed a
     assert.ok(m.words >= 1200 && m.words <= 1800, `${m.month}: ${m.words} words, the brief asks 1,200–1,800`);
     assert.ok(m.weather && m.sources.length > 0, `${m.month}: a weather box with its source`);
   }
-  // The weeklies are still 1…29 in order, every one of them in the reading order once.
+  // The weeklies are still 1…30 in order, every one of them in the reading order once.
   assert.deepEqual(w.issues.map((i) => i.number), Array.from({ length: w.issues.length }, (_x, k) => k + 1));
   const order = readingOrder(w).map((x) => (x.kind === 'issue' ? x.issue.number : x.monthly.month));
   assert.deepEqual(order.filter((x) => typeof x === 'number'), w.issues.map((i) => i.number));

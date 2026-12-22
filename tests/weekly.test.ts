@@ -66,16 +66,19 @@ const SHELF: Record<number, { week: string; lead: string; shorts: string[]; lead
   27: { week: '2026-11-30', lead: 'thirty-one-days-to-sign', shorts: ['epub-34-still-in-pencil', 'ears-ahead-of-screens', 'a-number-for-every-author', 'warsaw-argues-over-the-number-on-the-cover'], tips: 4 },
   28: { week: '2026-12-07', lead: 'the-middleman-weighs-a-sale', shorts: ['kindle-india-moves-to-amazon-com', 'not-the-whole-team', 'medals-without-judges', 'new-jersey-votes-on-the-library-licence'], tips: 4 },
   29: { week: '2026-12-14', lead: 'all-you-can-hear', shorts: ['an-epub-built-to-last', 'booktube-gets-a-shelf', 'the-next-round', 'thirty-times-the-cover-price'], tips: 4 },
+  30: { week: '2026-12-21', lead: 'no-way-in-at-bn-press', shorts: ['wattpad-stops-taking-coins', 'october-sets-the-record', 'a-new-paymaster-at-spotify', 'the-copyright-office-moves-out'], tips: 4 },
 };
 const TIP_WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 
 test('weekly content: the School issue is Edition 23, parses clean, its lead is named, every front and fold story has a summary, every picture is on disk', () => {
   const w = loadWeeklyContent('en');
   assert.deepEqual(checkWeeklyContent(w), []);
-  assert.equal(w.issues.length, 29);
-  assert.deepEqual(w.issues.map((i) => i.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]);
+  assert.equal(w.issues.length, 30);
+  assert.deepEqual(w.issues.map((i) => i.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]);
   assert.deepEqual(w.issues.map((i) => i.week), [...w.issues.map((i) => i.week)].sort(), 'the numbers follow the dates');
-  assert.equal(w.latest!.number, 29);
+  assert.equal(w.latest!.number, 30);
+  // Inline Markdown italicises a pair of underscores, inside an address too: write %5F there.
+  for (const i of w.issues) for (const x of i.sources) assert.doesNotMatch(x.html, /href="[^"]*</, `Edition ${i.number}: a source address has markup in it: ${x.text}`);
   const one = w.issueByNumber.get(23)!;
   assert.deepEqual(one.formerly, [15, 7, 1, 3], 'it says which numbers it was published under before');
   assert.deepEqual(w.issueByNumber.get(21)!.formerly, [13, 5, 1], 'a renumbered news issue names its old numbers, newest first');
@@ -89,6 +92,7 @@ test('weekly content: the School issue is Edition 23, parses clean, its lead is 
   assert.equal(editionLabel(w.issueByNumber.get(26)!), 'November 2026 · Week 4 · Edition 26');
   assert.equal(editionLabel(w.issueByNumber.get(27)!), 'November 2026 · Week 5 · Edition 27');
   assert.equal(editionLabel(w.issueByNumber.get(29)!), 'December 2026 · Week 2 · Edition 29');
+  assert.equal(editionLabel(w.issueByNumber.get(30)!), 'December 2026 · Week 3 · Edition 30');
   assert.equal(one.weather, null, 'no weather reading was taken for it, so none is shown');
   assert.equal(one.lead.slug, 'school-opens');
   assert.equal(one.front.length, 3);
@@ -428,7 +432,7 @@ test('the stand: /school/weekly shows every issue as a tile, the newest first an
     assert.equal(page.html.split('<h1>').length - 1, 1);
     assert.match(page.html, /<h1>Beuk Weekly<\/h1>/);
     assert.match(page.html, /<a href="\/school\/weekly" aria-current="page">Beuk Weekly<\/a>/, 'the Beuk Weekly tab is current');
-    assert.match(page.html, /<span>Twenty-nine issues on the stand<\/span>/);
+    assert.match(page.html, /<span>Thirty issues on the stand<\/span>/);
     assert.ok(!page.html.includes('class="banner"') && !page.html.includes('issue-bar'), 'it is the stand, not an issue');
 
     const stand = between(page.html, '<ol class="stand"', '</ol>');
@@ -476,5 +480,5 @@ test('Housekeeping self-check: Beuk Weekly content parses clean', async () => {
   const { testConfig } = await import('./helpers.js');
   const ctx = buildCheckContext(await createTestDb(), testConfig());
   const detail = await SELF_CHECK_CASES.find((c) => c.id === 'weekly.content.parses-clean')!.run!(ctx);
-  assert.match(detail, /29 issue\(s\); latest Edition 29, 2026-12-14: All You Can Hear/);
+  assert.match(detail, /30 issue\(s\); latest Edition 30, 2026-12-21: No Way In at B&N Press/);
 });
