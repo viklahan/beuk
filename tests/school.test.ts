@@ -251,7 +251,10 @@ test('Housekeeping self-checks: School content parses clean, the progress table 
   const config = testConfig();
   const ctx = buildCheckContext(db, config);
   const run = (id: string) => SELF_CHECK_CASES.find((c) => c.id === id)!.run!(ctx);
-  assert.match(await run('school.content.parses-clean'), /16 course\(s\), 119 lesson\(s\)/);
+  // Counted from the content itself, so a new course never breaks this test.
+  const content = loadSchoolContent('en');
+  const total = content.courses.reduce((n, c) => n + c.lessons.length, 0);
+  assert.ok((await run('school.content.parses-clean')).includes(`${content.courses.length} course(s), ${total} lesson(s)`));
   assert.match(await run('school.schema.progress-table'), /0 lesson\(s\) marked done/);
   // No media on this server: reported as not configured, never as a pass.
   await assert.rejects(run('school.media.manifests-whole'), (e: unknown) => e instanceof NotConfigured);
@@ -260,11 +263,18 @@ test('Housekeeping self-checks: School content parses clean, the progress table 
   writeFileSync(path.join(dir, 'video.mp4'), 'x');
   writeFileSync(path.join(dir, 'step-1.jpg'), 'x');
   writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ video: { file: 'video.mp4', seconds: 60 }, shots: ['step-1.jpg'] }));
-  assert.match(await run('school.media.manifests-whole'), /1 of 119 lessons have video, 0 have audio/);
+  assert.ok((await run('school.media.manifests-whole')).includes(`1 of ${total} lessons have video, 0 have audio, 1 have step pictures`));
   // A manifest naming a screenshot that is not there fails the check.
   writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ video: { file: 'video.mp4', seconds: 60 }, shots: ['step-1.jpg', 'step-2.jpg'] }));
   await new Promise((r) => setTimeout(r, 20));
   await assert.rejects(run('school.media.manifests-whole'), /screenshot named in the manifest is missing/);
+  // Step pictures with no video or audio are fine; a manifest with nothing to show is not.
+  writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ shots: ['step-1.jpg'] }));
+  await new Promise((r) => setTimeout(r, 20));
+  assert.ok((await run('school.media.manifests-whole')).includes(`0 of ${total} lessons have video, 0 have audio, 1 have step pictures`));
+  writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ shots: [] }));
+  await new Promise((r) => setTimeout(r, 20));
+  await assert.rejects(run('school.media.manifests-whole'), /names no video, audio or picture/);
 });
 
 test('a course cover, when set, is a real file under client/ and leads the course card', async () => {
