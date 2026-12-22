@@ -26,6 +26,7 @@ import {
   removeSection,
   sectionByKey,
   sectionKeys,
+  setSectionOrder,
   TEXT,
   toDoc,
   writeChanges,
@@ -282,24 +283,39 @@ export async function applyThreeWayManuscriptWrite(
           }
         }
       }
+
+      // 4. Carry a move: when the outside writer put the sections both copies hold in another order, take that order.
+      //    A section only the live book holds keeps its slot; with no move, a live writer's own move stands.
+      const kept = (list: RawSection[], other: Map<string, RawSection>) =>
+        list.flatMap((s) => (typeof s.id === 'string' && other.has(s.id) ? [s.id] : []));
+      if (kept(baseSections, incomingById).join('\n') !== kept(incomingSections, baseById).join('\n')) {
+        setSectionOrder(
+          spine,
+          incomingSections.flatMap((s) => (typeof s.id === 'string' ? (keyOfId(spine, s.id) ?? []) : [])),
+        );
+      }
     });
+
+    // 5. Write brand-new section bodies while the spine is still open. Closing any of these connections stores and
+    //    mirrors the WHOLE book, which cannot be exported while the spine names a section whose text has not arrived:
+    //    so every new body is written first, and only then is anything closed.
+    const opened: DirectConnectionHandle[] = [];
+    try {
+      for (const nb of newSectionBodies) {
+        const conn = await openDirectConnection(sectionDocName(bookId, nb.sectionKey), actorContext);
+        opened.push(conn);
+        await conn.transact((bodyDoc) => {
+          replaceBodyFragmentText(bodyDoc, nb.text);
+        });
+      }
+    } finally {
+      for (const conn of opened) await conn.disconnect();
+    }
   } finally {
     await spineConn.disconnect();
   }
 
-  // 4. Write brand-new section bodies via direct connections so the hub stores & broadcasts them.
-  for (const nb of newSectionBodies) {
-    const conn = await openDirectConnection(sectionDocName(bookId, nb.sectionKey), actorContext);
-    try {
-      await conn.transact((bodyDoc) => {
-        replaceBodyFragmentText(bodyDoc, nb.text);
-      });
-    } finally {
-      await conn.disconnect();
-    }
-  }
-
-  // 5. Three-way merge changed section bodies against live Y.Doc content.
+  // 6. Three-way merge changed section bodies against live Y.Doc content.
   for (const upd of bodyUpdates) {
     const conn = await openDirectConnection(sectionDocName(bookId, upd.sectionKey), actorContext);
     try {
