@@ -60968,9 +60968,9 @@
           "\n" + printFootnoteCss(".piv-book") + "\n" + pivFootnoteCutCss() +
           /* BEUK:layout — margin notes, sideways and upside-down, as they print (a page is a column here). */
           "\n" + printLayoutCss(".piv-book", state.printTrim, true) +
+          (printPoemStartOf() === "follow" ? "\n" + printPoemStartCss(".piv-book ", false, true)[1] : "") + /* BEUK:poemprint */
           /* The spread shows the press tints the print file carries (BEUK:print). */
-          "\n" + printColourCss(".piv-book ") + printSolidTintCss(buildBookCss(".piv-book")) +
-          (printPoemStartOf() === "follow" ? "\n" + printPoemStartCss(".piv-book ", false, true)[1] : ""); /* BEUK:poemprint */
+          "\n" + printColourCss(".piv-book ") + printSolidTintCss(buildBookCss(".piv-book"));
       }
       function pivGeometry() {
         const trim = trimSize();

@@ -89,7 +89,6 @@ const READER_CSS = `
 .rd-page p{text-indent:1.4em;margin:0}
 .rd-page p.ch-num,.rd-page p.ch-sub,.rd-page .endnote,.rd-page .endnotes-h{text-indent:0}
 .rd-page h2+p,.rd-page .ch-sub+p,.rd-page .scene-break+p,.rd-page h3+p,.rd-page h4+p,.rd-page h5+p,.rd-page h6+p{text-indent:0}
-.rd-page p.vs{text-indent:0;margin:0 0 1em}
 .rd-page h5,.rd-page h6{font-size:1em}
 .rd-page h5,.rd-page h6{font-style:italic}
 .rd-page h6{font-weight:400}
@@ -540,6 +539,8 @@ ${look ? `<div class="rd-booklook">${html}</div>` : html}
       (who ? namedCss(stampText(stampSvgName(who.name), who.createdAt)) : '') +
         // BEUK:tracking — the spacing of a span of words the writer spaced, on a page that holds one (a look page: the book's CSS)
         (!look && html.includes('class="trk ') ? TRACK_READER_CSS : '') +
+        // a poem's stanzas (render.ts), on a page that holds one: every other reading page is as it was
+        (!look && html.includes('<p class="vs"') ? '.rd-page p.vs{text-indent:0;margin:0 0 1em}\n' : '') +
         (look ? LOOK_PAGE_CSS : '') +
         (look && who ? LOOK_STAMP_CSS : '') || undefined,
     // The look's stylesheets, all same origin (style-src and font-src 'self'): every font

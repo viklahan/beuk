@@ -119,7 +119,7 @@ test('the Word block is the module: its functions, run in a plain context, make 
           meta, sections, theme, hadColumns, pageProps: '<PP/>',
           docxPara: said('para'), docxRun: said('run'), docxInlineRuns: said('inline'), docxPageBreak: said('break'), docxContentParas: (...a: unknown[]) => [said('content')(...a), ''],
           collectDocxNotesFrom: (c: unknown) => (String(c).includes('[^1]') ? [{ n: 1, text: 'A note.' }] : []), notesAsShown: (s: docx.DocxSection) => s.content,
-          sectionLabel: (s: docx.DocxSection) => 'L:' + s.title, halfTitleLine1: () => 'H1', halfTitleLine2: (s: docx.DocxSection) => (s.kind ? 'H2' : ''),
+          sectionLabel: (s: docx.DocxSection) => 'L:' + s.title, contentsLabel: (s: docx.DocxSection) => 'L:' + s.title, firstLineEntries: () => [], halfTitleLine1: () => 'H1', halfTitleLine2: (s: docx.DocxSection) => (s.kind ? 'H2' : ''),
           copyrightPageParas: () => ['C1', 'C2'], tocHeadingOf: () => 'Contents', inBook: (s: docx.DocxSection) => s.type !== 'acknowledgments', noteMarkShown: (n: unknown) => '#' + n,
         };
         const run = (start: typeof docx.composeDocxDocumentStart, section: typeof docx.composeDocxDocumentSection, end: typeof docx.composeDocxDocumentEnd) => {

@@ -84,6 +84,7 @@ test('a copy of one poem holds that poem and nothing else of the book, plain and
   assert.deepEqual(row.images, {});
   assert.doesNotMatch(JSON.stringify(row), OTHERS, 'what is stored for the link names nothing else of the book');
   const html = await page(`/read/${token}`);
+  assert.ok(html.includes('.rd-page p.vs{text-indent:0'), 'the stanzas stand apart'); // only a page with a poem carries the rule (site-pages-identity)
   assert.match(html, /<title>[^<]*Tide[^<]*<\/title>/);
   assert.match(html, /<h1 class="rd-book">Small Hours<\/h1>/);
   assert.match(html, /data-section="stide"/);

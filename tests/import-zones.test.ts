@@ -38,7 +38,7 @@ test('import zones: Appendix is a back-matter type with a label in all fifteen l
   assert.equal((html.match(/"import\.type\.appendix": "/g) || []).length, 15);
   assert.match(html, /"appendix": \{ kind: "back", type: "appendix", title: "Appendix" \}/);
   assert.match(html, /appendix: "appendix"/);
-  assert.match(html, /back: \{ appendix: 0, acknowledgments: 1/);
+  assert.match(html, /back: \{ appendix: 0, firstlines: 0\.5, acknowledgments: 1/);
 });
 
 test('import zones: the copyright page keeps its disclaimer, edition line and printer\'s key', async () => {
