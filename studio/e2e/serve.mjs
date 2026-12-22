@@ -162,6 +162,11 @@ export async function startServer({ repo, port = 0, api = false, apiConfig = {} 
     if (f && send(f)) return;
     return notFound();
   });
+  // Node closes an idle keep-alive socket after 5 s. The checks run in this same process, so work that holds the loop
+  // past that (a bulk import) let a request go out on a socket about to be closed: "read ECONNRESET". Production has
+  // the same rule (src/http-server.ts, applyUpstreamKeepAlive); stop() below still cuts every socket at once.
+  server.keepAliveTimeout = 125_000;
+  server.headersTimeout = 126_000;
   // Track sockets so stop() really cuts the network (keep-alive included).
   const sockets = new Set();
   server.on('connection', (s) => {
