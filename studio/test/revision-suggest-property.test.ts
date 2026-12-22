@@ -293,11 +293,15 @@ async function equivalenceCase(runSeed: number, i: number): Promise<'compared' |
    `structure` set, and editsOf took only unstructured steps, so it recorded the transaction's net change instead: the
    whole next paragraph (13-44) re-made as heading content, its words as stored, without the pending "dfh". "dfh" then
    lay inside the join's range and Accept's applyEdits skipped it as an overlap (detached 1). The join is now recorded
-   as its own step, the block boundary alone, so the two do not overlap. */
+   as its own step, the block boundary alone, so the two do not overlap.
+   The fourth (2026-12-22, CI on PR #314): "in l" typed over the "i" of "light". The first letter typed is the one
+   selected, so the document did not change, and the plugin let the transaction through as the editor's own tidying:
+   the chapter's Yjs text had its "i" deleted and written again. Such a transaction now moves the caret only. */
 const PINNED: [runSeed: number, i: number][] = [
   [1421621252, 59],
   [1213744573, 43],
   [1813578142, 168],
+  [2325097147, 274],
 ];
 describe('Accept gives what Write mode gives: pinned cases', () => {
   for (const [seed, i] of PINNED)
