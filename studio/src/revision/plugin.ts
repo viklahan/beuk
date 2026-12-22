@@ -73,7 +73,19 @@ export const suggestDecoStats = { full: 0, one: 0 };
 
 export function syncEditorialEditor(editor: Editor, cfg: EditorialPluginConfig): void {
   if (editor.isDestroyed) return;
-  editor.view.dispatch(editor.state.tr.setMeta(editorialPluginKey, cfg).setMeta('addToHistory', false));
+  dispatchBeside(editor.view, editor.state.tr.setMeta(editorialPluginKey, cfg).setMeta('addToHistory', false));
+}
+
+/** Dispatch a transaction that only redraws suggestions, leaving the caret y-tiptap holds for its next render as it
+ *  was. After an undo or a redo the binding keeps the popped step's caret (`beforeTransactionSelection`), and the next
+ *  change from Yjs (the redo) restores it; but any dispatch makes the binding sync the page, which ends in a Yjs
+ *  transaction that forgets it. The redraw that follows each undo in a chapter with a suggestion is not the writer
+ *  moving on, so without this a redo there put the caret elsewhere (test/revision-suggest-undo-caret.test.ts). */
+function dispatchBeside(view: EditorView, tr: Transaction): void {
+  const binding = (ySyncPluginKey.getState(view.state) as { binding?: { beforeTransactionSelection: unknown } | null } | undefined)?.binding;
+  const held = binding?.beforeTransactionSelection ?? null;
+  view.dispatch(tr);
+  if (binding && held !== null && !view.isDestroyed) binding.beforeTransactionSelection ??= held;
 }
 
 /* ---- Recording ---- */
@@ -668,7 +680,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
         anchorsQueued = true;
         queueMicrotask(() => {
           anchorsQueued = false;
-          if (!v0.isDestroyed) v0.dispatch(v0.state.tr.setMeta(sugDecoKey, 'anchors').setMeta('addToHistory', false));
+          if (!v0.isDestroyed) dispatchBeside(v0, v0.state.tr.setMeta(sugDecoKey, 'anchors').setMeta('addToHistory', false));
         });
       };
       const watchAnchors = (v: EditorView) => {
@@ -693,7 +705,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           if (!sugDecoKey.getState(v.state)?.stale) return;
           queueMicrotask(() => {
             if (v.isDestroyed || !sugDecoKey.getState(v.state)?.stale) return;
-            v.dispatch(v.state.tr.setMeta(sugDecoKey, 'place').setMeta('addToHistory', false));
+            dispatchBeside(v, v.state.tr.setMeta(sugDecoKey, 'place').setMeta('addToHistory', false));
           });
         },
       };

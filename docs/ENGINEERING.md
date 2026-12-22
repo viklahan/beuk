@@ -4045,6 +4045,14 @@ Must fix before Suggest is switched on (final whole-branch review, 2026-12-11):
   passes any point whose anchors resolve, so "fails closed" above (an older
   build's tab), an IME's remote message mid-composition, and two tabs writing
   at once do not hold for points: a point can end one identical letter off.
+  **Closed for this build's tabs by the step writer, checked 2026-12-22**: the
+  two-tab property test now makes half its suggestions points and names the
+  letter each must stand before (next items). 80 random seeds green with the
+  writer on; with it off (`BEUK_STEP_WRITER=0`) the same test goes red. **Still
+  open: a tab running a build from before 2026-12-14**, whose writer rewrites
+  whole paragraphs and rides nothing. No words check was added: a point has no
+  words, and a check of the words around it would detach points two writers
+  type near. Reload every open tab when Suggest is switched on.
 - **A delete-only body write does not advance the clock,** so `bodyAt` "caught
   up" can be true before the deletion arrives (a loss only). Fix: one insertion
   in that transaction. **Fixed 2026-12-16.** `writeFields` (`chapters/chop.ts`)
@@ -4092,15 +4100,18 @@ Must fix before Suggest is switched on (final whole-branch review, 2026-12-11):
   `studio/test/revision-suggest-property.test.ts` (red without the fix).
 - **The property test's two-tab check is words-only** in about 12% of its
   placed checks: those do not check that a suggestion is on its own words.
+  **Fixed 2026-12-22.** A second run of the same seeds ("tagged") gives every
+  "said" a letter spacing of its own, which travels with the letters, so each
+  placed check names the owner: none is words-only.
 
-- **Open, deferred: the caret after a redo in a chapter that holds a
-  suggestion.** After a drag, redo puts the caret at a different place than in a
-  chapter without a suggestion (observed: 32 vs 1). The suggestion plugin's own
-  placing transaction, which follows each undo there, clears the caret y-tiptap
-  saved for the render. Split and join are unaffected. Pre-existing on this
-  branch (observed identical at 81466a02), open, and to be fixed before Suggest
-  is switched on. Task 5's caret test compares the wrapped and the bare undo in
-  the same chapter, so it does not cover this.
+- **The caret after a redo in a chapter that holds a suggestion.** After a
+  drag or typing, redo put the caret at a different place than in a chapter
+  without a suggestion: the redraw that follows each undo there is a dispatch,
+  and any dispatch made y-tiptap forget the caret it had kept for the redo.
+  **Fixed 2026-12-22.** `dispatchBeside` (`revision/plugin.ts`) puts that caret
+  back after a dispatch that only redraws suggestions.
+  `studio/test/revision-suggest-undo-caret.test.ts` compares the same chapter
+  with and without a suggestion.
 
 **Also known**
 - **An input method's interim text still syncs.** It is written to the
