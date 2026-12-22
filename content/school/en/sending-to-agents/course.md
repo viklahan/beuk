@@ -1,6 +1,5 @@
 ---
 title: Sending to agents
-cover: /site/school/sending-to-agents.webp
 blurb: The plain Word manuscript an agent or a publisher reads: your title page, the page and the type, what goes in, and what to check before it leaves.
 order: 23
 stages: [ship]
