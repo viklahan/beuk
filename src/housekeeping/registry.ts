@@ -4129,6 +4129,7 @@ export const SELF_CHECK_CASES: RegistryCase[] = [
       const c = loadSchoolContent('en');
       let watch = 0;
       let listen = 0;
+      let pictures = 0;
       let total = 0;
       const broken: string[] = [];
       for (const course of c.courses) {
@@ -4138,13 +4139,16 @@ export const SELF_CHECK_CASES: RegistryCase[] = [
           if (!m) continue;
           if (m.video) watch += 1;
           if (m.audio) listen += 1;
-          if (!m.video && !m.audio) broken.push(`${course.slug}/${l.slug}: manifest names no playable file`);
+          // Step pictures alone are a whole manifest: the Read view shows them, with no Watch or Listen.
+          const shown = m.shots.some((s) => s !== null);
+          if (shown) pictures += 1;
+          if (!m.video && !m.audio && !shown) broken.push(`${course.slug}/${l.slug}: manifest names no video, audio or picture that is there`);
           if (m.shots.length && m.shots.some((s) => s === null)) broken.push(`${course.slug}/${l.slug}: a screenshot named in the manifest is missing`);
         }
       }
       assert(broken.length === 0, broken.join('; '));
-      if (watch === 0 && listen === 0) throw new NotConfigured(`no lesson media under SCHOOL_MEDIA_DIR (${config.schoolMediaDir}); all ${total} lessons are Read-only`);
-      return `${watch} of ${total} lessons have video, ${listen} have audio; the rest are Read-only`;
+      if (watch === 0 && listen === 0 && pictures === 0) throw new NotConfigured(`no lesson media under SCHOOL_MEDIA_DIR (${config.schoolMediaDir}); all ${total} lessons are Read-only`);
+      return `${watch} of ${total} lessons have video, ${listen} have audio, ${pictures} have step pictures; the rest are Read-only`;
     },
   },
   {
