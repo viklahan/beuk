@@ -48,7 +48,9 @@ import {
   exportBook,
   fragmentText,
   importBook,
+  keyOfId,
   sectionKeys,
+  setSectionOrder,
 } from '../../src/book/editor/index.js';
 import { accountAccess } from '../../src/access.js';
 import { buildApp } from '../../src/app.js';
@@ -925,6 +927,52 @@ test('three-way outside write (MCP / Aris) preserves concurrent live typing', as
     const finalText = fragmentText(bodyFragment(after.spine, secKey)!);
     assert.match(finalText, /Alpha line one revised by MCP\./);
     assert.match(finalText, /\[live typing\]/);
+  } finally {
+    await env.close();
+  }
+});
+
+test('three-way outside write carries new sections, a move and a delete into the live book', async () => {
+  const env = await createAgoraTestEnv();
+  try {
+    const owner = await env.makeUser('threeway-structure@example.com');
+    const seed = sampleBookDoc('Structure', 'One.');
+    const first = (seed.sections as Array<Record<string, unknown>>)[0]!;
+    const chapter = (id: string, content: string) => ({ ...first, id, title: id, content });
+    const ms = await env.seedManuscript(owner.id, { ...seed, sections: [chapter('a', 'One.'), chapter('b', 'Two.'), chapter('c', 'Three.')] });
+    const { agoraBookId } = await convertManuscriptToAgora(env.db, ms.id, owner.id, ms.revision);
+    type Doc = Record<string, unknown> & { sections: Array<{ id: string; content: string }> };
+    const stored = async () =>
+      (await env.db.query<{ doc: Doc }>('select doc from manuscripts where id = $1', [ms.id])).rows[0]!.doc;
+    const shape = (d: Doc) => d.sections.map((s) => [s.id, s.content]);
+    const write = async (change: (d: Doc) => void) => {
+      const base = await stored();
+      const incoming = structuredClone(base);
+      change(incoming);
+      return applyThreeWayManuscriptWrite(agoraBookId, base, incoming, env.hub.openDirectConnection);
+    };
+
+    // two at once: storing the first one's text must not trip over the second's
+    const added = await write((d) => d.sections.splice(1, 0, chapter('n1', 'New *one*.'), chapter('n2', 'New two.')));
+    assert.equal(added.sectionsInserted, 2);
+    assert.deepEqual(shape(await stored()), [['a', 'One.'], ['n1', 'New *one*.'], ['n2', 'New two.'], ['b', 'Two.'], ['c', 'Three.']]);
+
+    await write((d) => d.sections.unshift(d.sections.pop()!));
+    assert.deepEqual((await stored()).sections.map((s) => s.id), ['c', 'a', 'n1', 'n2', 'b']);
+
+    // a writer moves "b" to the front live; an outside edit from the older copy leaves that move alone
+    const older = await stored();
+    const conn = await env.hub.openDirectConnection(spineDocName(agoraBookId));
+    await conn.transact((spine) => setSectionOrder(spine, ['b', 'c', 'a', 'n1', 'n2'].map((id) => keyOfId(spine, id)!)));
+    await conn.disconnect();
+    const edited = structuredClone(older);
+    edited.sections.find((s) => s.id === 'a')!.content = 'One, edited.';
+    await applyThreeWayManuscriptWrite(agoraBookId, older, edited, env.hub.openDirectConnection);
+    assert.deepEqual(shape(await stored()), [['b', 'Two.'], ['c', 'Three.'], ['a', 'One, edited.'], ['n1', 'New *one*.'], ['n2', 'New two.']]);
+
+    const gone = await write((d) => d.sections.splice(1, 1));
+    assert.equal(gone.sectionsRemoved, 1);
+    assert.deepEqual((await stored()).sections.map((s) => s.id), ['b', 'a', 'n1', 'n2']);
   } finally {
     await env.close();
   }
