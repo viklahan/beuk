@@ -199,7 +199,7 @@ export function arisRoutes(db: Db, config: Config): Router {
       const key = seriesName ? seriesKey(seriesName) : '';
       if (key) {
         const cov = await db.query<{ doc: unknown }>(
-          'select doc from series_covenants where user_id = $1 and series_key = $2',
+          'select doc from series_covenants where user_id = $1 and series_key = $2 and deleted_at is null',
           [req.user!.id, key],
         );
         const cdoc = cov.rows[0]?.doc as { entries?: unknown } | undefined;
@@ -388,7 +388,7 @@ export function arisRoutes(db: Db, config: Config): Router {
       const seriesId = seriesName ? seriesKey(seriesName) : '';
       if (seriesId) {
         const cov = await db.query<{ doc: unknown }>(
-          'select doc from series_covenants where user_id = $1 and series_key = $2',
+          'select doc from series_covenants where user_id = $1 and series_key = $2 and deleted_at is null',
           [req.user!.id, seriesId],
         );
         const cdoc = cov.rows[0]?.doc as { entries?: unknown } | undefined;

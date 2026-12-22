@@ -33497,3 +33497,25 @@ V, 2026-12-18: an EPUB from the wild (Quiet Shelf's, one chapter file, every tit
 - **mr** मराठी *(UNSIGNED)*: `फाइलची अनुक्रमणिका साध्या ओळींच्या रूपात आलेल्या {n} विभागांची नावे देते: फाइल कशी दुरुस्त करायची ते कार्ड सांगते`
 - **ja** 日本語 *(UNSIGNED)*: `目次にあり普通の行として取り込まれた見出し: {n}。ファイルの直し方はカードに表示しています`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `文件目录中列出、却作为普通行导入的标题数为 {n}；卡片上写明了如何修正文件`
+
+## 78. Series tombstone: the series went on another device (1 key, new — all 14 non-English packs UNSIGNED)
+
+Told once when the shelf refuses a late edit to a series Covenant that was left or renamed on another device. Drafts by Claude.
+
+### `bible.seriesGone`
+
+- **en** (source): This series was left or renamed on another device, so the edit kept here was not saved. To read it again, join the series from the book's settings.
+- **es** Español *(UNSIGNED)*: `Esta serie se abandonó o se renombró en otro dispositivo, así que la edición guardada aquí no se envió. Para leerla de nuevo, únete a la serie desde los ajustes del libro.`
+- **fr** Français *(UNSIGNED)*: `Cette série a été quittée ou renommée sur un autre appareil ; la modification gardée ici n’a donc pas été enregistrée. Pour la relire, rejoignez la série depuis les réglages du livre.`
+- **de** Deutsch *(UNSIGNED)*: `Diese Reihe wurde auf einem anderen Gerät verlassen oder umbenannt, daher wurde die hier gehaltene Änderung nicht gespeichert. Um sie wieder zu lesen, tritt der Reihe in den Bucheinstellungen erneut bei.`
+- **it** Italiano *(UNSIGNED)*: `Questa serie è stata abbandonata o rinominata su un altro dispositivo, quindi la modifica conservata qui non è stata salvata. Per leggerla di nuovo, unisciti alla serie dalle impostazioni del libro.`
+- **pt** Português *(UNSIGNED)*: `Esta série foi abandonada ou renomeada noutro dispositivo, por isso a edição guardada aqui não foi gravada. Para a ler de novo, junte-se à série nas definições do livro.`
+- **nl** Nederlands *(UNSIGNED)*: `Deze reeks is op een ander apparaat verlaten of hernoemd, dus de hier bewaarde wijziging is niet opgeslagen. Om de reeks weer te lezen, sluit je je er opnieuw bij aan via de boekinstellingen.`
+- **pl** Polski *(UNSIGNED)*: `Ta seria została opuszczona lub przemianowana na innym urządzeniu, więc zmiana zachowana tutaj nie została zapisana. Aby ją znów czytać, dołącz do serii w ustawieniach książki.`
+- **ru** Русский *(UNSIGNED)*: `Эту серию покинули или переименовали на другом устройстве, поэтому сохранённая здесь правка не была отправлена. Чтобы снова её читать, присоединитесь к серии в настройках книги.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu seri başka bir cihazda bırakıldı veya yeniden adlandırıldı; bu yüzden burada tutulan düzenleme kaydedilmedi. Yeniden okumak için kitabın ayarlarından seriye katılın.`
+- **ar** العربية *(UNSIGNED)*: `تم ترك هذه السلسلة أو إعادة تسميتها على جهاز آخر، لذا لم يُحفظ التعديل المحتفظ به هنا. لقراءتها مجددًا، انضم إلى السلسلة من إعدادات الكتاب.`
+- **hi** हिन्दी *(UNSIGNED)*: `यह शृंखला किसी दूसरे डिवाइस पर छोड़ दी गई या उसका नाम बदल दिया गया, इसलिए यहाँ रखा गया संपादन सहेजा नहीं गया। इसे फिर से पढ़ने के लिए, पुस्तक की सेटिंग्स से शृंखला में शामिल हों।`
+- **mr** मराठी *(UNSIGNED)*: `ही मालिका दुसऱ्या डिव्हाइसवर सोडली गेली किंवा तिचे नाव बदलले गेले, त्यामुळे येथे ठेवलेला बदल जतन झाला नाही. ती पुन्हा वाचण्यासाठी, पुस्तकाच्या सेटिंग्जमधून मालिकेत सामील व्हा.`
+- **ja** 日本語 *(UNSIGNED)*: `このシリーズは別の端末で離脱または名前変更されたため、ここに保持していた編集は保存されませんでした。もう一度読むには、本の設定からシリーズに参加してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这个系列已在另一台设备上退出或重命名，因此此处保留的编辑未被保存。要再次阅读，请在书籍设置中重新加入该系列。`

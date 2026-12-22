@@ -2,7 +2,7 @@ import { Router } from 'express';
 import type { Db } from '../db.js';
 import type { Config } from '../config.js';
 import { sessionOrScopedBearer } from '../oauth/bearer.js';
-import { HTTP_CODES } from '../help/codes.js';
+import { HTTP_CODES, STUDIO_CODES } from '../help/codes.js';
 
 interface SeriesRow {
   series_key: string;
@@ -10,6 +10,10 @@ interface SeriesRow {
   doc: unknown;
   revision: number;
   updated_at: string;
+  /** Set when the series is a tombstone (migration 036): the writer left
+   *  or renamed it, and the row stays so no other device can make it
+   *  again from an unsent edit. */
+  deleted_at: string | null;
 }
 
 /** The identity of a series: its name lowercased, every run of
@@ -58,7 +62,24 @@ function validDoc(doc: unknown): doc is Record<string, unknown> {
 }
 
 const notFound = { error: 'series not found' };
-const COLUMNS = 'series_key, name, doc, revision, updated_at';
+const COLUMNS = 'series_key, name, doc, revision, updated_at, deleted_at';
+
+/** The tombstone as the client sees it: enough to know the series went
+ *  and when, never the Covenant it held (the doc was emptied on
+ *  removal). 410, not 404: a 404 is what a second device's unsent edit
+ *  used to read as "make it again". */
+const tombstone = (row: SeriesRow) => ({
+  key: row.series_key,
+  name: row.name,
+  revision: row.revision,
+  removed_at: row.deleted_at,
+});
+const gone = (res: import('express').Response, row: SeriesRow) =>
+  res.status(410).json({
+    error: 'series removed: this series was left or renamed on another device',
+    code: STUDIO_CODES.seriesRemoved,
+    series: tombstone(row),
+  });
 
 export function seriesCovenantRoutes(db: Db, config: Config): Router {
   const router = Router();
@@ -73,7 +94,7 @@ export function seriesCovenantRoutes(db: Db, config: Config): Router {
   router.get('/', async (req, res, next) => {
     try {
       const result = await db.query<SeriesRow>(
-        'select series_key, name, revision, updated_at from series_covenants where user_id = $1 order by updated_at desc',
+        'select series_key, name, revision, updated_at, deleted_at from series_covenants where user_id = $1 and deleted_at is null order by updated_at desc',
         [req.user!.id],
       );
       return res.json({ series: result.rows.map(summary) });
@@ -91,6 +112,7 @@ export function seriesCovenantRoutes(db: Db, config: Config): Router {
       const row = result.rows[0];
       // 404 (not 403) for other users' series: existence is not leaked.
       if (!row) return res.status(404).json(notFound);
+      if (row.deleted_at) return gone(res, row);
       res.set('ETag', etagOf(row.revision));
       return res.json({ series: full(row) });
     } catch (err) {
@@ -127,7 +149,8 @@ export function seriesCovenantRoutes(db: Db, config: Config): Router {
         const updated = await db.query<SeriesRow>(
           `update series_covenants
            set doc = $3, name = $4, revision = revision + 1, updated_at = now()
-           where user_id = $1 and series_key = $2 and ($5::integer is null or revision = $5::integer)
+           where user_id = $1 and series_key = $2 and deleted_at is null
+             and ($5::integer is null or revision = $5::integer)
            returning ${COLUMNS}`,
           [userId, key, JSON.stringify(doc), name, base === '*' ? null : base],
         );
@@ -140,9 +163,17 @@ export function seriesCovenantRoutes(db: Db, config: Config): Router {
         // No base: only a brand-new series may be written. The insert
         // yields nothing when the row exists (the unique key decides, so
         // two racing creators cannot both win).
+        // A tombstone by this name is revived: the writer is joining the
+        // series again on purpose (no base means this device never held
+        // the old row), so it starts fresh from this doc. The revision
+        // keeps counting past the tombstone's, so an older device's
+        // unsent edit still cannot land on it.
         const created = await db.query<SeriesRow>(
           `insert into series_covenants (user_id, series_key, name, doc) values ($1, $2, $3, $4)
-           on conflict (user_id, series_key) do nothing
+           on conflict (user_id, series_key) do update
+             set doc = excluded.doc, name = excluded.name, revision = series_covenants.revision + 1,
+                 updated_at = now(), deleted_at = null, deleted_revision = null
+             where series_covenants.deleted_at is not null
            returning ${COLUMNS}`,
           [userId, key, name, JSON.stringify(doc)],
         );
@@ -162,6 +193,10 @@ export function seriesCovenantRoutes(db: Db, config: Config): Router {
       );
       const row = current.rows[0];
       if (!row) return res.status(404).json(notFound);
+      // The series went on another device: the edit is refused, never
+      // used to make the series again. (With no base the insert above
+      // would have revived it, so only a based PUT reaches here.)
+      if (row.deleted_at) return gone(res, row);
       res.set('ETag', etagOf(row.revision));
       if (base === null)
         return res.status(428).json({ error: 'revision required (If-Match header or body.revision)', series: full(row) });
@@ -175,8 +210,15 @@ export function seriesCovenantRoutes(db: Db, config: Config): Router {
 
   router.delete('/:key', async (req, res, next) => {
     try {
+      // Removed means gone: the Covenant is emptied, not kept. The row
+      // stays as a tombstone so another device's unsent edit meets a
+      // 410, not a 404 it would answer by making the series again.
       const result = await db.query(
-        'delete from series_covenants where user_id = $1 and series_key = $2 returning id',
+        `update series_covenants
+         set deleted_at = now(), deleted_revision = revision, revision = revision + 1,
+             doc = '{}'::jsonb, updated_at = now()
+         where user_id = $1 and series_key = $2 and deleted_at is null
+         returning id`,
         [req.user!.id, seriesKey(req.params.key)],
       );
       if (!result.rows.length) return res.status(404).json(notFound);

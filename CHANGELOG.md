@@ -4,6 +4,15 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-22 — A series you left stays left
+
+A series Covenant you leave or rename on one device no longer comes back from another. When you left a series on
+your laptop while your desktop still held an unsent edit to its Covenant, the desktop found the series gone and made
+it again from its own copy. The shelf now keeps a record that the series went (its name and when, the Covenant
+itself emptied) and refuses the late edit. The other device says so once and goes on without the series; the book's
+own words are never touched. To have the series again, join it from the book's settings: it starts fresh. Help
+explains the refused save under BEUK-C804.
+
 ## 2026-12-20 — "Chapter One" is named once, and a title page made by another tool is a title page
 
 A chapter whose heading was only "Chapter One" (or "Chapter 3") said it twice: "Ch. One — Chapter One" in the

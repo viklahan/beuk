@@ -528,7 +528,7 @@ export async function writeAccountExport(
 
   // Series Covenants (the shared story bible of each series), whole.
   const series = await db.query<{ series_key: string; name: string; doc: unknown; revision: number; created_at: string; updated_at: string }>(
-    'select series_key, name, doc, revision, created_at, updated_at from series_covenants where user_id = $1 order by created_at',
+    'select series_key, name, doc, revision, created_at, updated_at from series_covenants where user_id = $1 and deleted_at is null order by created_at',
     [userId],
   );
   await zip.add(
