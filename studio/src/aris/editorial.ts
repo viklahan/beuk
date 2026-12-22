@@ -1,9 +1,9 @@
 import { cloudFacts } from '../closure/index';
-import { apiFetch } from './net';
-import { arisStatus } from './state';
-import { DEFAULT_MODELS } from './propose';
+import { apiFetch, apiStream } from './net';
+import { shelfFirst } from './shelf';
+import { keyNote, keyWords, usingKey, type KeyLine } from './use';
 
-/* The editorial read, behind the laurel. The studio drives the loop —
+/* The editorial read, beside the BYOK switch. The studio drives the loop —
    one section per POST /api/aris/editorial, the rolling digest carried
    forward — accumulates findings and claims, and asks the server's
    verdict endpoint for the deterministic gate. The report renders in a
@@ -21,6 +21,12 @@ type Claims = {
 let dialog: HTMLDialogElement | null = null;
 let running = false;
 let abandoned = false;
+/** Ends the section now being read, at the provider too. */
+let out: AbortController | null = null;
+const abandonRun = () => {
+  abandoned = true;
+  out?.abort();
+};
 
 const el = (tag: string, attrs: Record<string, string>, text?: string): HTMLElement => {
   const node = document.createElement(tag);
@@ -44,19 +50,20 @@ function ensureDialog(): HTMLDialogElement {
   const close = el('button', { type: 'button', 'data-aris': 'editorial-close', 'aria-label': 'Close' }, '✕');
   close.addEventListener('click', () => shut(d));
   const title = el('h3', {}, 'Editorial read');
-  const status = el('p', { 'data-aris': 'editorial-status' }, 'Aris reads the whole book, section by section, and reports only what it can quote.');
+  const status = el('p', { 'data-aris': 'editorial-status' }, 'Reads the whole book, section by section, and reports only what it can quote.');
   const run = el('button', { type: 'button', 'data-aris': 'editorial-run' }, 'Run the read');
   const abandon = el('button', { type: 'button', 'data-aris': 'editorial-abandon', hidden: '' }, 'Abandon');
   run.addEventListener('click', () => void runRead(d));
-  abandon.addEventListener('click', () => { abandoned = true; });
+  abandon.addEventListener('click', abandonRun);
   const actions = el('div', { 'data-aris': 'editorial-actions' });
   actions.append(run, abandon);
   const report = el('div', { 'data-aris': 'editorial-report', hidden: '' });
-  d.append(close, title, status, actions, report);
+  const key = el('p', { 'data-aris': 'editorial-key' });
+  d.append(close, title, status, key, actions, report);
   d.addEventListener('click', (e) => { if (e.target === d) shut(d); });
   // However it closes — ✕, backdrop, Esc — a run in flight stops. The read
   // must never keep spending the writer's key behind a closed door.
-  d.addEventListener('close', () => { abandoned = true; });
+  d.addEventListener('close', abandonRun);
   document.body.appendChild(d);
   dialog = d;
   return d;
@@ -64,6 +71,7 @@ function ensureDialog(): HTMLDialogElement {
 
 export function openEditorial(): void {
   const d = ensureDialog();
+  d.querySelector('[data-aris="editorial-key"]')?.replaceChildren(keyNote('editorial'), ' One call for each section with words in it.');
   if (typeof d.showModal === 'function') d.showModal();
   else d.setAttribute('open', '');
 }
@@ -78,12 +86,6 @@ async function runRead(d: HTMLDialogElement): Promise<void> {
   const fail = (msg: string) => put(d, '[data-aris="editorial-status"]', msg);
   const manuscriptId = cloudFacts.linkedId;
   if (!manuscriptId) return fail('this book is not on your shelf yet — save it to the shelf first');
-  const key = arisStatus()?.keys[0] as { provider?: unknown } | undefined;
-  const provider = typeof key?.provider === 'string' ? key.provider : '';
-  if (!provider) return fail('add a provider key on your /aris page first');
-  const model = DEFAULT_MODELS[provider];
-  if (!model) return fail(`no default model for ${provider}`);
-
   running = true;
   abandoned = false;
   const runBtn = d.querySelector<HTMLButtonElement>('[data-aris="editorial-run"]');
@@ -100,18 +102,29 @@ async function runRead(d: HTMLDialogElement): Promise<void> {
   let gate = '';
   let ledgerFindings: Finding[] = [];
   try {
+    error = await shelfFirst();
     let index = 0;
-    let count = 1;
+    let count = error ? 0 : 1;
     while (index < count && !abandoned) {
       if (!d.open) { abandoned = true; break; } // the dialog closed under the run (belt to the close event's braces)
-      const r = await apiFetch('/api/aris/editorial', {
-        method: 'POST',
-        body: JSON.stringify({ manuscriptId, sectionIndex: index, digest, provider, model }),
-      });
-      if (!r) { error = 'Aris could not be reached'; break; }
+      out = new AbortController();
+      const using = usingKey();
+      const r = await apiStream(
+        '/api/aris/editorial',
+        { manuscriptId, sectionIndex: index, digest },
+        (event, data) => {
+          if (event !== 'start') return;
+          const k: KeyLine = { provider: String(data.provider), last4: String(data.last4), model: String(data.model) };
+          using.named(k);
+          put(d, '[data-aris="editorial-key"]', `Reading with ${keyWords(k)}.`);
+        },
+        out.signal,
+      ).finally(using.done);
+      if (abandoned) break;
+      if (!r) { error = 'the server could not be reached'; break; }
       if ('__error' in r) { error = String(r.__error); break; }
       const section = r.section as { index: number; count: number; label: string; empty?: boolean } | undefined;
-      if (!section || typeof section.count !== 'number') { error = 'Aris sent back something unreadable'; break; }
+      if (!section || typeof section.count !== 'number') { error = 'the answer came back unreadable'; break; }
       count = section.count;
       put(d, '[data-aris="editorial-status"]', `Reading ${section.label} — ${section.index + 1} of ${count}`);
       const report = r.report as
@@ -134,7 +147,7 @@ async function runRead(d: HTMLDialogElement): Promise<void> {
       if (v && !('__error' in v)) {
         gate = String(v.gate);
         ledgerFindings = (v.ledgerFindings as Finding[]) ?? [];
-      } else error = v ? String(v.__error) : 'Aris could not be reached';
+      } else error = v ? String(v.__error) : 'the server could not be reached';
     }
   } catch {
     error = 'the read broke off unexpectedly';
@@ -193,7 +206,7 @@ function render(
       box.appendChild(item);
     }
   }
-  if (!findings.length) box.appendChild(el('p', {}, 'No findings Aris could quote.'));
+  if (!findings.length) box.appendChild(el('p', {}, 'No findings it could quote.'));
   if (rejected > 0)
     box.appendChild(el('p', { 'data-aris': 'editorial-rejected' }, `${rejected} finding${rejected === 1 ? '' : 's'} were rejected for lacking a verbatim quote — the lens is held to its own law.`));
   if (claims.travel.length || claims.calendar.length) {

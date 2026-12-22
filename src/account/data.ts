@@ -43,6 +43,8 @@ export const ACCOUNT_DELETED_TABLES = [
   'aris_settings',
   'aris_keys',
   'ai_writes',
+  // One central key (migration 036): the record of each call made with the writer's key.
+  'aris_key_uses',
   'password_resets',
   'email_confirmations',
   'manuscripts',

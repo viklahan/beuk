@@ -195,7 +195,7 @@ test('the landing top bar is site links only: the tour bar beneath it is the way
   assert.ok(bar, 'the top bar is labelled Site, like every other site page');
   assert.doesNotMatch(bar, /href="#/, 'no in-page link in the top bar');
   const order = [...bar.matchAll(/<a class="(?:nl|btn-sm)" href="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(order, ['/features', '/ramp', '/compare', '/school', '/aris', '/help', '/studio?signin', '/studio']);
+  assert.deepEqual(order, ['/features', '/ramp', '/compare', '/school', '/byok', '/help', '/studio?signin', '/studio']);
   // One line each, at any width: a label never breaks in two.
   assert.match(html, /\.topbar nav a\.nl\{[^}]*white-space:nowrap/);
   // What gives way as the window narrows, in order: the tagline, then the
@@ -212,15 +212,15 @@ test('the landing top bar is site links only: the tour bar beneath it is the way
 
 test('the landing links Aris only where Aris is on: hidden in the markup, shown when the public config says so', async () => {
   const html = read('client', 'site', 'index.html');
-  // /aris is 404 while ARIS_ENABLED is off, and this page is a static file
+  // /byok is 404 while ARIS_ENABLED is off, and this page is a static file
   // that cannot know. Both links ship hidden; the page asks the server's
   // public config, then shows them.
-  assert.match(html, /<a class="nl" href="\/aris" data-aris hidden>Aris<\/a>/);
-  assert.match(html, /<a href="\/aris" data-aris hidden>Aris<\/a>/);
-  assert.equal((html.match(/href="\/aris"/g) ?? []).length, 2);
-  // It never asks /aris itself: with Aris off that request is a 404, and a
+  assert.match(html, /<a class="nl" href="\/byok" data-aris hidden>BYOK<\/a>/);
+  assert.match(html, /<a href="\/byok" data-aris hidden>BYOK<\/a>/);
+  assert.equal((html.match(/href="\/byok"/g) ?? []).length, 2);
+  // It never asks /byok itself: with it off that request is a 404, and a
   // 404 is a console error on every load (site audit, 2026-11-20).
-  assert.doesNotMatch(html, /fetch\(\s*["']\/aris/);
+  assert.doesNotMatch(html, /fetch\(\s*["']\/byok/);
   assert.match(html, /fetch\("\/api\/config\/public", \{ credentials: "omit" \}\)/);
   assert.match(html, /if \(j && j\.aris === true\) [\s\S]{0,120}querySelectorAll\("\[data-aris\]"\)[\s\S]{0,80}hidden = false/);
   // What the page reads: aris: true only while Aris is on. Off, the key is

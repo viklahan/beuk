@@ -12,7 +12,6 @@ import { cloudFacts, resetCloudFacts } from '../src/closure/index';
 import { mountAris } from '../src/aris/index';
 import { setArisFetch } from '../src/aris/net';
 import { resetArisState, setArisStatus } from '../src/aris/state';
-import { DEFAULT_MODELS } from '../src/aris/propose';
 
 /* Task 11: the selection toolbar (rewrite, expand, condense) on a real chapter editor in jsdom, the server answered
    by an injected fetch (the shape of aris-summon.test.tsx). */
@@ -154,7 +153,7 @@ describe('aris selection toolbar', () => {
     await settle();
     const d = posted('/api/aris/draft');
     expect(d).toHaveLength(1);
-    expect(d[0].body).toEqual({ manuscriptId: MS, sectionId: 'sec-1', action: 'condense', selection: { text: PHRASE }, provider: 'anthropic', model: DEFAULT_MODELS.anthropic });
+    expect(d[0].body).toEqual({ manuscriptId: MS, sectionId: 'sec-1', action: 'condense', selection: { text: PHRASE }, stream: true });
     expect(ghost()!.textContent).toContain('Short.');
     expect(toolbar()).toBeNull(); // the ghost has the spot now
     expect([...ghost()!.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Insert', 'Edit first', 'Discard', 'retry']);

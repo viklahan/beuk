@@ -3,11 +3,10 @@ import path from 'node:path';
 import { repoRoot } from '../warmth/pages.js';
 
 /**
- * Aris's single source: content/aris/persona.md. "## Page" renders the
- * public /aris page; "## Core" is every lens's system prompt; "## Laconic"
- * and "## Homeric" are the voice dial for talking surfaces only. The
- * writer-facing persona and the model's instructions are the same text,
- * so they cannot drift. Read once per process.
+ * content/aris/persona.md, read once per process. "## Core" is the system
+ * prompt of every key-based tool (BYOK) and "## Editorial" the editorial
+ * read's; "## Page", "## Laconic" and "## Homeric" belong to Aris, Beuk's
+ * own editor, and nothing renders them yet.
  */
 export type ArisPersona = { page: string; core: string; laconic: string; homeric: string; editorial: string };
 

@@ -1,4 +1,5 @@
 import type { ProposeAction } from './propose';
+import { keyNote } from './use';
 
 /* The summon menu: a beat (with its instruction) and three one-press actions. Plain DOM, built inside the summon
    widget: a React root inside a ProseMirror widget would have to render synchronously while the view updates, and
@@ -46,6 +47,7 @@ export function renderMenu(choose: (c: MenuChoice) => void, dismiss: () => void)
   beatRow.appendChild(input);
   el.appendChild(beatRow);
   for (const [action, label] of ITEMS) el.appendChild(item(label, () => choose({ action })));
+  el.appendChild(keyNote('write'));
   // the keyboard: ArrowDown / ArrowUp move through the items (the beat's input among them, wrapping), Enter runs the
   // focused one (in the input: the beat), Escape dismisses. The editor never sees these keys (the widget stops them).
   el.addEventListener('keydown', (e) => {
