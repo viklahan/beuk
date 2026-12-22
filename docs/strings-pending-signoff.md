@@ -33519,3 +33519,79 @@ Told once when the shelf refuses a late edit to a series Covenant that was left 
 - **mr** मराठी *(UNSIGNED)*: `ही मालिका दुसऱ्या डिव्हाइसवर सोडली गेली किंवा तिचे नाव बदलले गेले, त्यामुळे येथे ठेवलेला बदल जतन झाला नाही. ती पुन्हा वाचण्यासाठी, पुस्तकाच्या सेटिंग्जमधून मालिकेत सामील व्हा.`
 - **ja** 日本語 *(UNSIGNED)*: `このシリーズは別の端末で離脱または名前変更されたため、ここに保持していた編集は保存されませんでした。もう一度読むには、本の設定からシリーズに参加してください。`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `这个系列已在另一台设备上退出或重命名，因此此处保留的编辑未被保存。要再次阅读，请在书籍设置中重新加入该系列。`
+
+## 79. Scrivenings: the book as one page (4 keys, new — all 14 non-English packs UNSIGNED)
+
+The switch at the end of the desk's toolbar, its two tooltips, and the tooltip on another chapter's name. Drafts by Claude.
+
+### `scriv.mode`
+
+- **en** (source): One page
+- **es** Español *(UNSIGNED)*: `Una página`
+- **fr** Français *(UNSIGNED)*: `Une seule page`
+- **de** Deutsch *(UNSIGNED)*: `Eine Seite`
+- **it** Italiano *(UNSIGNED)*: `Una pagina`
+- **pt** Português *(UNSIGNED)*: `Uma página`
+- **nl** Nederlands *(UNSIGNED)*: `Eén pagina`
+- **pl** Polski *(UNSIGNED)*: `Jedna strona`
+- **ru** Русский *(UNSIGNED)*: `Одна страница`
+- **tr** Türkçe *(UNSIGNED)*: `Tek sayfa`
+- **ar** العربية *(UNSIGNED)*: `صفحة واحدة`
+- **hi** हिन्दी *(UNSIGNED)*: `एक पृष्ठ`
+- **mr** मराठी *(UNSIGNED)*: `एक पान`
+- **ja** 日本語 *(UNSIGNED)*: `一枚のページ`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `一页`
+
+### `scriv.onTitle`
+
+- **en** (source): Scrivenings: read and edit every chapter as one continuous page, each still its own chapter
+- **es** Español *(UNSIGNED)*: `Scrivenings: lee y edita todos los capítulos como una sola página continua; cada uno sigue siendo su propio capítulo`
+- **fr** Français *(UNSIGNED)*: `Scrivenings : lire et modifier tous les chapitres comme une seule page continue, chacun restant son propre chapitre`
+- **de** Deutsch *(UNSIGNED)*: `Scrivenings: Alle Kapitel als eine fortlaufende Seite lesen und bearbeiten; jedes bleibt sein eigenes Kapitel`
+- **it** Italiano *(UNSIGNED)*: `Scrivenings: leggi e modifica tutti i capitoli come un’unica pagina continua; ognuno resta il proprio capitolo`
+- **pt** Português *(UNSIGNED)*: `Scrivenings: ler e editar todos os capítulos como uma só página contínua, cada um continuando a ser o seu próprio capítulo`
+- **nl** Nederlands *(UNSIGNED)*: `Scrivenings: alle hoofdstukken lezen en bewerken als één doorlopende pagina; elk blijft zijn eigen hoofdstuk`
+- **pl** Polski *(UNSIGNED)*: `Scrivenings: czytaj i edytuj wszystkie rozdziały jako jedną ciągłą stronę; każdy pozostaje osobnym rozdziałem`
+- **ru** Русский *(UNSIGNED)*: `Scrivenings: читайте и редактируйте все главы как одну сплошную страницу; каждая остаётся отдельной главой`
+- **tr** Türkçe *(UNSIGNED)*: `Scrivenings: tüm bölümleri tek bir kesintisiz sayfa olarak oku ve düzenle; her biri kendi bölümü olarak kalır`
+- **ar** العربية *(UNSIGNED)*: `Scrivenings: اقرأ كل الفصول وحرّرها كصفحة واحدة متصلة، ويبقى كل فصل فصلًا بذاته`
+- **hi** हिन्दी *(UNSIGNED)*: `Scrivenings: सभी अध्यायों को एक सतत पृष्ठ की तरह पढ़ें और संपादित करें; हर अध्याय अपना अध्याय बना रहता है`
+- **mr** मराठी *(UNSIGNED)*: `Scrivenings: सर्व प्रकरणे एका सलग पानासारखी वाचा आणि संपादित करा; प्रत्येक प्रकरण स्वतःचे प्रकरण राहते`
+- **ja** 日本語 *(UNSIGNED)*: `Scrivenings：すべての章を一枚の連続したページとして読み、編集します。各章はそれぞれの章のままです`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `Scrivenings：把所有章节当作一个连续的页面来阅读和编辑；每一章仍是独立的章节`
+
+### `scriv.offTitle`
+
+- **en** (source): Back to one chapter at a time
+- **es** Español *(UNSIGNED)*: `Volver a un capítulo a la vez`
+- **fr** Français *(UNSIGNED)*: `Revenir à un chapitre à la fois`
+- **de** Deutsch *(UNSIGNED)*: `Zurück zu einem Kapitel nach dem anderen`
+- **it** Italiano *(UNSIGNED)*: `Torna a un capitolo alla volta`
+- **pt** Português *(UNSIGNED)*: `Voltar a um capítulo de cada vez`
+- **nl** Nederlands *(UNSIGNED)*: `Terug naar één hoofdstuk tegelijk`
+- **pl** Polski *(UNSIGNED)*: `Wróć do jednego rozdziału naraz`
+- **ru** Русский *(UNSIGNED)*: `Снова по одной главе`
+- **tr** Türkçe *(UNSIGNED)*: `Tek seferde bir bölüme geri dön`
+- **ar** العربية *(UNSIGNED)*: `العودة إلى فصل واحد في كل مرة`
+- **hi** हिन्दी *(UNSIGNED)*: `एक बार में एक अध्याय पर वापस`
+- **mr** मराठी *(UNSIGNED)*: `एका वेळी एक प्रकरण, पुन्हा`
+- **ja** 日本語 *(UNSIGNED)*: `一度に一章に戻る`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `回到一次一章`
+
+### `scriv.open`
+
+- **en** (source): Open this chapter
+- **es** Español *(UNSIGNED)*: `Abrir este capítulo`
+- **fr** Français *(UNSIGNED)*: `Ouvrir ce chapitre`
+- **de** Deutsch *(UNSIGNED)*: `Dieses Kapitel öffnen`
+- **it** Italiano *(UNSIGNED)*: `Apri questo capitolo`
+- **pt** Português *(UNSIGNED)*: `Abrir este capítulo`
+- **nl** Nederlands *(UNSIGNED)*: `Dit hoofdstuk openen`
+- **pl** Polski *(UNSIGNED)*: `Otwórz ten rozdział`
+- **ru** Русский *(UNSIGNED)*: `Открыть эту главу`
+- **tr** Türkçe *(UNSIGNED)*: `Bu bölümü aç`
+- **ar** العربية *(UNSIGNED)*: `فتح هذا الفصل`
+- **hi** हिन्दी *(UNSIGNED)*: `यह अध्याय खोलें`
+- **mr** मराठी *(UNSIGNED)*: `हे प्रकरण उघडा`
+- **ja** 日本語 *(UNSIGNED)*: `この章を開く`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `打开这一章`

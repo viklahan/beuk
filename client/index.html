@@ -9322,6 +9322,24 @@
       };
       Object.keys(SCENECARDS_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], SCENECARDS_STRINGS[code]); });
       /* ==== /BEUK:scenecards ==== */
+      /* ==== BEUK:scrivenings strings ==== — the source is src/i18n/strings/scrivenings.json (docs/strings.md) */
+      const SCRIVENINGS_STRINGS = {
+        "en": { "scriv.mode": "One page", "scriv.onTitle": "Scrivenings: read and edit every chapter as one continuous page, each still its own chapter", "scriv.offTitle": "Back to one chapter at a time", "scriv.open": "Open this chapter" },
+        "es": { "scriv.mode": "Una página", "scriv.onTitle": "Scrivenings: lee y edita todos los capítulos como una sola página continua; cada uno sigue siendo su propio capítulo", "scriv.offTitle": "Volver a un capítulo a la vez", "scriv.open": "Abrir este capítulo" },
+        "fr": { "scriv.mode": "Une seule page", "scriv.onTitle": "Scrivenings : lire et modifier tous les chapitres comme une seule page continue, chacun restant son propre chapitre", "scriv.offTitle": "Revenir à un chapitre à la fois", "scriv.open": "Ouvrir ce chapitre" },
+        "de": { "scriv.mode": "Eine Seite", "scriv.onTitle": "Scrivenings: Alle Kapitel als eine fortlaufende Seite lesen und bearbeiten; jedes bleibt sein eigenes Kapitel", "scriv.offTitle": "Zurück zu einem Kapitel nach dem anderen", "scriv.open": "Dieses Kapitel öffnen" },
+        "it": { "scriv.mode": "Una pagina", "scriv.onTitle": "Scrivenings: leggi e modifica tutti i capitoli come un’unica pagina continua; ognuno resta il proprio capitolo", "scriv.offTitle": "Torna a un capitolo alla volta", "scriv.open": "Apri questo capitolo" },
+        "pt": { "scriv.mode": "Uma página", "scriv.onTitle": "Scrivenings: ler e editar todos os capítulos como uma só página contínua, cada um continuando a ser o seu próprio capítulo", "scriv.offTitle": "Voltar a um capítulo de cada vez", "scriv.open": "Abrir este capítulo" },
+        "nl": { "scriv.mode": "Eén pagina", "scriv.onTitle": "Scrivenings: alle hoofdstukken lezen en bewerken als één doorlopende pagina; elk blijft zijn eigen hoofdstuk", "scriv.offTitle": "Terug naar één hoofdstuk tegelijk", "scriv.open": "Dit hoofdstuk openen" },
+        "pl": { "scriv.mode": "Jedna strona", "scriv.onTitle": "Scrivenings: czytaj i edytuj wszystkie rozdziały jako jedną ciągłą stronę; każdy pozostaje osobnym rozdziałem", "scriv.offTitle": "Wróć do jednego rozdziału naraz", "scriv.open": "Otwórz ten rozdział" },
+        "ru": { "scriv.mode": "Одна страница", "scriv.onTitle": "Scrivenings: читайте и редактируйте все главы как одну сплошную страницу; каждая остаётся отдельной главой", "scriv.offTitle": "Снова по одной главе", "scriv.open": "Открыть эту главу" },
+        "tr": { "scriv.mode": "Tek sayfa", "scriv.onTitle": "Scrivenings: tüm bölümleri tek bir kesintisiz sayfa olarak oku ve düzenle; her biri kendi bölümü olarak kalır", "scriv.offTitle": "Tek seferde bir bölüme geri dön", "scriv.open": "Bu bölümü aç" },
+        "ar": { "scriv.mode": "صفحة واحدة", "scriv.onTitle": "Scrivenings: اقرأ كل الفصول وحرّرها كصفحة واحدة متصلة، ويبقى كل فصل فصلًا بذاته", "scriv.offTitle": "العودة إلى فصل واحد في كل مرة", "scriv.open": "فتح هذا الفصل" },
+        "ja": { "scriv.mode": "一枚のページ", "scriv.onTitle": "Scrivenings：すべての章を一枚の連続したページとして読み、編集します。各章はそれぞれの章のままです", "scriv.offTitle": "一度に一章に戻る", "scriv.open": "この章を開く" },
+        "zh-Hans": { "scriv.mode": "一页", "scriv.onTitle": "Scrivenings：把所有章节当作一个连续的页面来阅读和编辑；每一章仍是独立的章节", "scriv.offTitle": "回到一次一章", "scriv.open": "打开这一章" }
+      };
+      Object.keys(SCRIVENINGS_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], SCRIVENINGS_STRINGS[code]); });
+      /* ==== /BEUK:scrivenings ==== */
       /* ==== BEUK:finetune strings ==== — the Typography Studio's Fine-tune disclosure under Chapter Header Style: its
          name, the chapter title's size and spacing in named steps, and the one hint (V, 2026-12-02); Tight and the book's Kerning (2026-12-08).
          English and the 12 packs beside it here; Hindi and Marathi in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED
@@ -98489,6 +98507,10 @@
         "sc.save": "कार्ड सहेजें",
         "sc.saved": "दृश्य कार्ड सहेजा गया",
         "sc.cleared": "दृश्य कार्ड साफ़ किया गया",
+        "scriv.mode": "एक पृष्ठ",
+        "scriv.onTitle": "Scrivenings: सभी अध्यायों को एक सतत पृष्ठ की तरह पढ़ें और संपादित करें; हर अध्याय अपना अध्याय बना रहता है",
+        "scriv.offTitle": "एक बार में एक अध्याय पर वापस",
+        "scriv.open": "यह अध्याय खोलें",
         /* BEUK:finetune (section 34 of docs/strings-pending-signoff.md, UNSIGNED drafts) */
         "type.fineTune": "बारीक़ी से सेट करें",
         "type.titleSize": "शीर्षक का साइज़",
@@ -103188,6 +103210,10 @@
         "sc.save": "कार्ड जतन करा",
         "sc.saved": "प्रसंग कार्ड जतन केले",
         "sc.cleared": "प्रसंग कार्ड मोकळे केले",
+        "scriv.mode": "एक पान",
+        "scriv.onTitle": "Scrivenings: सर्व प्रकरणे एका सलग पानासारखी वाचा आणि संपादित करा; प्रत्येक प्रकरण स्वतःचे प्रकरण राहते",
+        "scriv.offTitle": "एका वेळी एक प्रकरण, पुन्हा",
+        "scriv.open": "हे प्रकरण उघडा",
         /* BEUK:finetune (section 34 of docs/strings-pending-signoff.md, UNSIGNED drafts) */
         "type.fineTune": "सूक्ष्म जुळवणी",
         "type.titleSize": "शीर्षकाचा आकार",

@@ -8123,6 +8123,26 @@ matter untouched) and undoes it.
 **Not verified.** Firefox and Safari. What a screen reader speaks. The
 14 translations are drafts no native speaker has read.
 
+## Studio: Scrivenings, the book as one page (2.0, 2026-12-22)
+
+`studio/src/scrivenings/`. The switch (`#btnScrivenings`, in the toolbar's last group beside Zen; above the page for
+a circle's read-only member, who has no toolbar) is a device setting, `beuk.scrivenings.v1`; nothing is written to
+the book.
+
+- **One editor.** The open chapter is the Desk's ordinary editor, in its place in the run; every other body chapter
+  is drawn once by `pageDom.ts` with the same schema and the same markup, and no editor. Suggest mode, comments, an
+  Agora member's read-only state, scene cards, the streak and everything that asks `activeEditor()` depend on there
+  being one. A live editor per chapter was drafted on 2026-12-07 and not used for that reason.
+- **What is on the page** (`runRows`): body sections in book order. A Part is its name; generated pages are left out.
+- **Moving between chapters** (`useRunMoves`): a click opens the chapter with the caret at the clicked point and the
+  page held still, which works because a drawn chapter and an edited one have the same height; the browser check
+  compared both for every chapter it opened. Up and Down cross a chapter's edge only from its first or last line.
+- **Redrawing**: a drawn chapter follows its own text (another tab, a circle, Find & Replace) through `watchBook`.
+- **Measured** (headless Chromium, 4 cores): The Three Musketeers (79 sections, 1.29 M characters) turns on in 514
+  ms, and typing to paint is 17 ms p50, 23 ms p95 with the 67 other pages on screen.
+- **Zen** shows the open chapter alone. Its column rules (`environment.css`) had named `#panelContent > .desk`, which
+  the split view's two wrappers broke, so `#manuscript` no longer scrolled inside itself; they now name the wrappers.
+
 ## Gemini drops: the first pass (tools/gemini-drop)
 
 Features V builds with Gemini in Google AI Studio arrive as a whole copy of

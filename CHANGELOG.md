@@ -4,6 +4,19 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-22 — Every chapter on one page (Scrivenings)
+
+The desk can now show the whole story as one continuous page. The scroll button beside Zen turns it on: every
+chapter stands in book order under its name, and you read straight through. Click any word and you are writing
+there; the page does not move. The arrow keys walk from the last line of one chapter into the first of the next and
+back. Each chapter is still its own chapter: nothing is joined, and the choice is kept on the device, not in the
+book. Suggestions, comments, the side pane and a circle's readers work as they do on one chapter, in the chapter you
+are in. Chapter settings and pictures are for one chapter at a time, so they wait until you turn it off. Zen still
+shows the chapter you are writing alone.
+
+Also fixed: in Zen the page scrolls inside itself again. Since the side pane arrived it ran down behind Zen's own
+controls, and typewriter scrolling did nothing there.
+
 ## 2026-12-22 — A series you left stays left
 
 A series Covenant you leave or rename on one device no longer comes back from another. When you left a series on
