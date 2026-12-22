@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { requireAuth } from '../auth.js';
+import { TokenBucketLimiter } from '../ratelimit.js';
 import type { Config } from '../config.js';
 import type { Db } from '../db.js';
 import { seriesKey } from '../routes/series-covenants.js';
@@ -12,16 +13,30 @@ import {
   parseEditorialReply,
 } from './editorial.js';
 import { verdict, verifyCounts, type CountClaim, type EditorialClaims, type EditorialFinding } from './ledger.js';
-import { buildDraftPrompt, type CovenantEntry, type DraftAction } from './prompts.js';
-import { ArisUpstreamError, providerFor } from './providers.js';
+import { covenantEntries, buildDraftPrompt, type CovenantEntry, type DraftAction } from './prompts.js';
+import { DEFAULT_MODELS, isProvider, JOBS, keyInUse, modelFor, openKey, PROVIDERS, recordUse, savedKeys, type Job, type JobModels, type ReadyKey } from './key.js';
+import { ArisUpstreamError, providerFor, type ArisMessage, type ArisReply } from './providers.js';
+import { openEventStream, readerGone, type EventStream } from './sse.js';
 import { mintProposalToken, verifyProposalToken, type ProposalKind } from './token.js';
-import { decryptKey, encryptKey } from './vault.js';
+import { encryptKey } from './vault.js';
 
-const PROVIDERS = ['openrouter', 'anthropic', 'openai-compat'] as const;
 const ACTIONS = ['beat', 'continue', 'fill', 'summarize', 'rewrite', 'expand', 'condense'] as const;
 const SELECTION_ACTIONS = new Set<string>(['rewrite', 'expand', 'condense']);
 const MODEL_MAX = 200;
-const DRAFT_MAX_TOKENS = 2048;
+/** Room for the reply. A model that thinks first spends the same allowance on its thinking, so a tight one would end the
+ *  passage early or leave none; it is a ceiling, not a target. */
+const DRAFT_MAX_TOKENS = 8_192;
+const ANTHROPIC_MAX_TOKENS = 16_000;
+const JOB_OF: Record<DraftAction, Job> = {
+  beat: 'write',
+  continue: 'write',
+  fill: 'write',
+  summarize: 'summarize',
+  rewrite: 'rewrite',
+  expand: 'rewrite',
+  condense: 'rewrite',
+};
+const USES_SHOWN = 20;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const API_KEY_MAX = 512;
 const VOICES = ['laconic', 'homeric'] as const;
@@ -30,11 +45,14 @@ type Voice = (typeof VOICES)[number];
 interface ArisStatus {
   enabled: true;
   optedIn: boolean;
-  /** Has this account ever summoned Aris (a settings row or a saved key)? The studio shows the dormant laurel to a
-   *  known account that sent Aris away, and nothing at all to one that never invited it. */
+  /** Has this account ever turned BYOK on (a settings row or a saved key)? The studio shows the dim switch to a
+   *  known account that turned it off, and nothing at all to one that never turned it on. */
   known: boolean;
   voice: Voice;
-  keys: { provider: string; last4: string; baseUrl?: string; model?: string }[];
+  keys: { provider: string; last4: string; baseUrl?: string; model?: string; models?: JobModels }[];
+  /** The key every feature calls with, and the model each kind of work uses (null: the writer has yet to choose). */
+  inUse: { provider: string; last4: string; models: Record<Job, string | null> } | null;
+  defaultModels: typeof DEFAULT_MODELS;
 }
 
 /**
@@ -48,6 +66,7 @@ interface ArisStatus {
  */
 export function arisRoutes(db: Db, config: Config): Router {
   const router = Router();
+  const keyTests = new TokenBucketLimiter({ burst: 10, refillMs: 30_000 });
 
   router.use((_req, res, next) => {
     if (!config.arisEnabled) {
@@ -65,33 +84,113 @@ export function arisRoutes(db: Db, config: Config): Router {
 
   // No aris_settings row means the defaults (not opted in, laconic).
   async function loadStatus(userId: number | string): Promise<ArisStatus> {
-    const [keyRows, settings] = await Promise.all([
-      db.query<{ provider: string; key_last4: string; base_url: string | null; model: string | null }>(
-        'select provider, key_last4, base_url, model from aris_keys where user_id = $1 order by created_at, provider',
-        [userId],
-      ),
+    const [{ keys: saved, inUse }, settings] = await Promise.all([
+      savedKeys(db, userId),
       db.query<{ opted_in: boolean; voice: Voice }>('select opted_in, voice from aris_settings where user_id = $1', [
         userId,
       ]),
     ]);
-    const keys = keyRows.rows.map((r) => ({
+    const keys = saved.map((r) => ({
       provider: r.provider,
       last4: r.key_last4,
       ...(r.base_url ? { baseUrl: r.base_url } : {}),
       ...(r.model ? { model: r.model } : {}),
+      ...(Object.keys(r.models).length ? { models: r.models } : {}),
     }));
     const row = settings.rows[0];
-    return { enabled: true, optedIn: row?.opted_in ?? false, known: settings.rows.length > 0 || keys.length > 0, voice: row?.voice ?? 'laconic', keys };
+    return {
+      enabled: true,
+      optedIn: row?.opted_in ?? false,
+      known: settings.rows.length > 0 || keys.length > 0,
+      voice: row?.voice ?? 'laconic',
+      keys,
+      inUse: inUse && {
+        provider: inUse.provider,
+        last4: inUse.key_last4,
+        models: Object.fromEntries(JOBS.map((j) => [j, modelFor(inUse, j)])) as Record<Job, string | null>,
+      },
+      defaultModels: DEFAULT_MODELS,
+    };
   }
 
-  // Engine routes (draft, review) sit behind this until the user has opted in on /aris.
+  /** The Covenant of the manuscript's series: meta.series names it, series_covenants is keyed by that name's
+   *  seriesKey(). No series, or no row, means none. */
+  async function covenantsOf(userId: number | string, series: unknown): Promise<CovenantEntry[]> {
+    const key = typeof series === 'string' && series ? seriesKey(series) : '';
+    if (!key) return [];
+    const cov = await db.query<{ doc: unknown }>('select doc from series_covenants where user_id = $1 and series_key = $2 and deleted_at is null', [
+      userId,
+      key,
+    ]);
+    return covenantEntries(cov.rows[0]?.doc);
+  }
+
+  /**
+   * One call with the writer's key, answered as JSON or, when the body asks `stream: true`, as events: `start` (which
+   * key and model, before anything is sent), `text` (each piece, for a draft), then `done` or `error`. `result` turns
+   * the reply into the answer's body; an `error` in it is an answer the lens could not use.
+   */
+  async function answer(
+    req: Request,
+    res: Response,
+    o: {
+      key: ReadyKey;
+      action: string;
+      manuscriptId: string;
+      messages: ArisMessage[];
+      maxTokens: number;
+      showText: boolean;
+      result: (reply: ArisReply) => Record<string, unknown>;
+    },
+  ): Promise<void> {
+    const { key } = o;
+    const signal = readerGone(res);
+    const events: EventStream | null = (req.body as { stream?: unknown }).stream === true ? openEventStream(res) : null;
+    const fail = (status: number, body: Record<string, unknown>) => {
+      if (events) events.send('error', { ...body, status });
+      else if (!res.destroyed) res.status(status).json(body);
+    };
+    try {
+      events?.send('start', { provider: key.provider, last4: key.last4, model: key.model });
+      const reply = await recordUse(
+        db,
+        { userId: req.user!.id, provider: key.provider, model: key.model, action: o.action, manuscriptId: o.manuscriptId, signal },
+        () =>
+          providerFor(key.provider, config).chat({
+            apiKey: key.apiKey,
+            model: key.model,
+            messages: o.messages,
+            maxTokens: key.provider === 'anthropic' ? ANTHROPIC_MAX_TOKENS : o.maxTokens,
+            signal,
+            ...(key.baseUrl ? { baseUrl: key.baseUrl } : {}),
+            // streamed from the provider too: a long reply is then bounded by silence, not by a clock
+            ...(events ? { onText: (piece: string) => (o.showText ? events.send('text', { piece }) : undefined) } : {}),
+          }),
+      );
+      const body = o.result(reply);
+      if ('error' in body) fail(502, body);
+      else if (events) events.send('done', body);
+      else res.json(body);
+    } catch (err) {
+      if (err instanceof ArisUpstreamError) fail(502, { error: `${err.provider} refused the request`, detail: err.detail });
+      else if (events) {
+        // the headers are gone, so the error handler cannot answer: say it here, and log it as it would
+        console.error('[aris] a streamed call failed:', err);
+        fail(500, { error: 'something went wrong on Beuk’s side — retry' });
+      } else throw err;
+    } finally {
+      events?.end();
+    }
+  }
+
+  // Engine routes (draft, review) sit behind this until the user has opted in on /byok.
   async function requireOptIn(req: Request, res: Response, next: NextFunction) {
     try {
       const r = await db.query<{ opted_in: boolean }>('select opted_in from aris_settings where user_id = $1', [
         req.user!.id,
       ]);
       if (!r.rows[0]?.opted_in) {
-        res.status(403).json({ error: 'turn Aris on from your /aris page first' });
+        res.status(403).json({ error: 'turn BYOK on from your /byok page first' });
         return;
       }
       next();
@@ -110,7 +209,7 @@ export function arisRoutes(db: Db, config: Config): Router {
 
   router.put('/settings', async (req, res, next) => {
     try {
-      const body = (req.body ?? {}) as { optedIn?: unknown; voice?: unknown };
+      const body = (req.body ?? {}) as { optedIn?: unknown; voice?: unknown; keyInUse?: unknown };
       if (body.optedIn !== undefined && typeof body.optedIn !== 'boolean') {
         res.status(400).json({ error: 'optedIn must be a boolean' });
         return;
@@ -119,15 +218,23 @@ export function arisRoutes(db: Db, config: Config): Router {
         res.status(400).json({ error: 'voice must be one of: laconic, homeric' });
         return;
       }
+      if (body.keyInUse !== undefined) {
+        const { keys } = await savedKeys(db, req.user!.id);
+        if (!keys.some((k) => k.provider === body.keyInUse)) {
+          res.status(400).json({ error: 'keyInUse must name one of your saved keys' });
+          return;
+        }
+      }
       // Omitted fields keep their stored value (or the column default on first write).
       await db.query(
-        `insert into aris_settings (user_id, opted_in, voice)
-         values ($1, coalesce($2::boolean, false), coalesce($3::text, 'laconic'))
+        `insert into aris_settings (user_id, opted_in, voice, key_in_use)
+         values ($1, coalesce($2::boolean, false), coalesce($3::text, 'laconic'), $4::text)
          on conflict (user_id) do update
            set opted_in = coalesce($2::boolean, aris_settings.opted_in),
                voice = coalesce($3::text, aris_settings.voice),
+               key_in_use = coalesce($4::text, aris_settings.key_in_use),
                updated_at = now()`,
-        [req.user!.id, body.optedIn ?? null, body.voice ?? null],
+        [req.user!.id, body.optedIn ?? null, body.voice ?? null, body.keyInUse ?? null],
       );
       res.json(await loadStatus(req.user!.id));
     } catch (err) {
@@ -145,15 +252,10 @@ export function arisRoutes(db: Db, config: Config): Router {
       const str = (v: unknown) => (typeof v === 'string' ? v : undefined);
       const manuscriptId = str(b.manuscriptId);
       const sectionId = str(b.sectionId);
-      const model = str(b.model)?.trim();
       if (!manuscriptId || !sectionId) return bad('manuscriptId and sectionId are required');
       if (typeof b.action !== 'string' || !(ACTIONS as readonly string[]).includes(b.action))
         return bad(`action must be one of: ${ACTIONS.join(', ')}`);
       const action = b.action as DraftAction;
-      if (typeof b.provider !== 'string' || !(PROVIDERS as readonly string[]).includes(b.provider))
-        return bad('provider must be one of: openrouter, anthropic, openai-compat');
-      const provider = b.provider;
-      if (!model || model.length > MODEL_MAX) return bad('model is required');
       if (b.instruction !== undefined && typeof b.instruction !== 'string') return bad('instruction must be a string');
       if (b.cursorOffset !== undefined && (!Number.isInteger(b.cursorOffset) || (b.cursorOffset as number) < 0))
         return bad('cursorOffset must be a non-negative integer');
@@ -184,36 +286,11 @@ export function arisRoutes(db: Db, config: Config): Router {
       if (b.cursorOffset !== undefined && (b.cursorOffset as number) > sectionText.length)
         return bad('cursorOffset is outside the section');
 
-      const keyRow = (
-        await db.query<{ key_ciphertext: string; base_url: string | null; model: string | null }>(
-          'select key_ciphertext, base_url, model from aris_keys where user_id = $1 and provider = $2',
-          [req.user!.id, provider],
-        )
-      ).rows[0];
-      if (!keyRow) return bad(`no ${provider} key on your /aris page`);
+      const key = await keyInUse(db, config, req.user!.id, JOB_OF[action]);
+      if ('error' in key) return res.status(key.status).json({ error: key.error });
+      const covenants = await covenantsOf(req.user!.id, doc?.meta?.series);
 
-      // Covenant: the manuscript's meta.series names a series; series_covenants
-      // is keyed by that name's seriesKey(). No series, or no row, means none.
-      let covenants: CovenantEntry[] = [];
-      const seriesName = typeof doc?.meta?.series === 'string' ? doc.meta.series : '';
-      const key = seriesName ? seriesKey(seriesName) : '';
-      if (key) {
-        const cov = await db.query<{ doc: unknown }>(
-          'select doc from series_covenants where user_id = $1 and series_key = $2 and deleted_at is null',
-          [req.user!.id, key],
-        );
-        const cdoc = cov.rows[0]?.doc as { entries?: unknown } | undefined;
-        if (Array.isArray(cdoc?.entries))
-          covenants = (cdoc!.entries as Record<string, unknown>[])
-            .filter((e) => e && typeof e.kind === 'string' && typeof e.name === 'string')
-            .map((e) => ({
-              kind: e.kind as string,
-              name: e.name as string,
-              note: typeof e.note === 'string' ? e.note : '',
-            }));
-      }
-
-      let messages;
+      let messages: ArisMessage[];
       try {
         messages = buildDraftPrompt({
           action,
@@ -230,49 +307,32 @@ export function arisRoutes(db: Db, config: Config): Router {
         throw err;
       }
 
-      // A key the server cannot read (corrupt row, rotated secret) is stale
-      // state, not an upstream fault: 409, never an opaque 500.
-      let apiKey: string;
-      try {
-        apiKey = decryptKey(config.arisKeySecret!, keyRow.key_ciphertext);
-      } catch {
-        return res
-          .status(409)
-          .json({ error: `your ${provider} key could not be read — re-enter it on your /aris page` });
-      }
-
-      // The key's stored model wins; the client's default is only the fallback.
-      const effectiveModel = keyRow.model ?? model;
-      let reply;
-      try {
-        reply = await providerFor(provider, config).chat({
-          apiKey,
-          model: effectiveModel,
-          messages,
-          maxTokens: DRAFT_MAX_TOKENS,
-          ...(keyRow.base_url ? { baseUrl: keyRow.base_url } : {}),
-        });
-      } catch (err) {
-        if (err instanceof ArisUpstreamError) {
-          return res.status(502).json({ error: `${err.provider} refused the request`, detail: err.detail });
-        }
-        throw err;
-      }
-
       const kind: ProposalKind = SELECTION_ACTIONS.has(action) ? 'replaced-own-prose' : 'generated-new';
-      const token = mintProposalToken(config.arisKeySecret!, {
-        userId: String(req.user!.id),
-        manuscriptId,
-        sectionId,
+      await answer(req, res, {
+        key,
         action,
-        kind,
-        provider,
-        model: reply.model,
-        proposalChars: reply.text.length,
-        nonce: randomUUID(),
-        ts: Date.now(),
+        manuscriptId,
+        messages,
+        maxTokens: DRAFT_MAX_TOKENS,
+        showText: true,
+        result: (reply) => ({
+          proposal: { text: reply.text, model: reply.model, provider: key.provider, action, ...(reply.cut ? { cut: true } : {}) },
+          token: mintProposalToken(config.arisKeySecret!, {
+            userId: String(req.user!.id),
+            manuscriptId,
+            sectionId,
+            action,
+            kind,
+            provider: key.provider,
+            model: reply.model,
+            proposalChars: reply.text.length,
+            nonce: randomUUID(),
+            ts: Date.now(),
+          }),
+          // exactly what left Beuk, for the writer to read ("what was sent")
+          sent: messages,
+        }),
       });
-      res.json({ proposal: { text: reply.text, model: reply.model, provider, action }, token });
     } catch (err) {
       next(err);
     }
@@ -325,7 +385,6 @@ export function arisRoutes(db: Db, config: Config): Router {
     }
   });
 
-  // Show-once: the response carries the last four characters, never the key.
   // Editorial: one batch = one section read through the editorial lens.
   // The client drives the loop (sectionIndex 0..count-1), carrying the
   // rolling digest; the section text is read server-side like a draft's.
@@ -338,11 +397,6 @@ export function arisRoutes(db: Db, config: Config): Router {
       if (!Number.isInteger(b.sectionIndex) || (b.sectionIndex as number) < 0)
         return bad('sectionIndex must be a non-negative integer');
       const sectionIndex = b.sectionIndex as number;
-      if (typeof b.provider !== 'string' || !(PROVIDERS as readonly string[]).includes(b.provider))
-        return bad('provider must be one of: openrouter, anthropic, openai-compat');
-      const provider = b.provider;
-      const model = typeof b.model === 'string' ? b.model.trim() : '';
-      if (!model || model.length > MODEL_MAX) return bad('model is required');
       if (b.digest !== undefined && typeof b.digest !== 'string') return bad('digest must be a string');
       const digest = (b.digest as string | undefined) ?? '';
       if (digest.length > DIGEST_MAX_CHARS) return bad('the digest outgrew its budget — restart the read');
@@ -367,60 +421,22 @@ export function arisRoutes(db: Db, config: Config): Router {
       const section = { index: sectionIndex, count, label };
       if (!sectionText.trim()) return res.json({ section: { ...section, empty: true } });
 
-      const keyRow = (
-        await db.query<{ key_ciphertext: string; base_url: string | null; model: string | null }>(
-          'select key_ciphertext, base_url, model from aris_keys where user_id = $1 and provider = $2',
-          [req.user!.id, provider],
-        )
-      ).rows[0];
-      if (!keyRow) return bad(`no ${provider} key on your /aris page`);
-      let apiKey: string;
-      try {
-        apiKey = decryptKey(config.arisKeySecret!, keyRow.key_ciphertext);
-      } catch {
-        return res
-          .status(409)
-          .json({ error: `your ${provider} key could not be read — re-enter it on your /aris page` });
-      }
-
-      let covenants: CovenantEntry[] = [];
-      const seriesName = typeof doc?.meta?.series === 'string' ? doc.meta.series : '';
-      const seriesId = seriesName ? seriesKey(seriesName) : '';
-      if (seriesId) {
-        const cov = await db.query<{ doc: unknown }>(
-          'select doc from series_covenants where user_id = $1 and series_key = $2 and deleted_at is null',
-          [req.user!.id, seriesId],
-        );
-        const cdoc = cov.rows[0]?.doc as { entries?: unknown } | undefined;
-        if (Array.isArray(cdoc?.entries))
-          covenants = (cdoc!.entries as Record<string, unknown>[])
-            .filter((e) => e && typeof e.kind === 'string' && typeof e.name === 'string')
-            .map((e) => ({
-              kind: e.kind as string,
-              name: e.name as string,
-              note: typeof e.note === 'string' ? e.note : '',
-            }));
-      }
-
+      const key = await keyInUse(db, config, req.user!.id, 'editorial');
+      if ('error' in key) return res.status(key.status).json({ error: key.error });
+      const covenants = await covenantsOf(req.user!.id, doc?.meta?.series);
       const messages = buildEditorialPrompt({ sectionText, sectionLabel: label, digest, bookTitle: row.title, covenants });
-      let reply;
-      try {
-        reply = await providerFor(provider, config).chat({
-          apiKey,
-          model: keyRow.model ?? model,
-          messages,
-          maxTokens: EDITORIAL_MAX_TOKENS,
-          ...(keyRow.base_url ? { baseUrl: keyRow.base_url } : {}),
-        });
-      } catch (err) {
-        if (err instanceof ArisUpstreamError) {
-          return res.status(502).json({ error: `${err.provider} refused the request`, detail: err.detail });
-        }
-        throw err;
-      }
-      const report = parseEditorialReply(reply.text, sectionText, sectionText.length > EDITORIAL_WINDOW_CHARS);
-      if ('error' in report) return res.status(502).json({ error: report.error });
-      res.json({ section, report });
+      await answer(req, res, {
+        key,
+        action: 'editorial',
+        manuscriptId,
+        messages,
+        maxTokens: EDITORIAL_MAX_TOKENS,
+        showText: false, // a JSON report in the making: nothing to read until it is parsed
+        result: (reply) => {
+          const report = parseEditorialReply(reply.text, sectionText, sectionText.length > EDITORIAL_WINDOW_CHARS);
+          return 'error' in report ? { error: report.error } : { section, report };
+        },
+      });
     } catch (err) {
       next(err);
     }
@@ -447,12 +463,13 @@ export function arisRoutes(db: Db, config: Config): Router {
     }
   });
 
+  // Show-once: the response carries the last four characters, never the key.
   router.put('/key', async (req, res, next) => {
     try {
       const body = (req.body ?? {}) as { provider?: unknown; apiKey?: unknown; baseUrl?: unknown; model?: unknown };
       const provider = body.provider;
-      if (typeof provider !== 'string' || !(PROVIDERS as readonly string[]).includes(provider)) {
-        res.status(400).json({ error: 'provider must be one of: openrouter, anthropic, openai-compat' });
+      if (!isProvider(provider)) {
+        res.status(400).json({ error: `provider must be one of: ${PROVIDERS.join(', ')}` });
         return;
       }
       const apiKey = typeof body.apiKey === 'string' ? body.apiKey.trim() : '';
@@ -500,10 +517,103 @@ export function arisRoutes(db: Db, config: Config): Router {
            set key_ciphertext = excluded.key_ciphertext,
                key_last4 = excluded.key_last4,
                base_url = excluded.base_url,
-               model = excluded.model`,
+               model = excluded.model,
+               models = '{}'::jsonb`,
         [req.user!.id, provider, encryptKey(config.arisKeySecret!, apiKey), last4, baseUrl, model],
       );
       res.json({ provider, last4 });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // The models a saved key works with: `model` for everything, `models` for one kind of work. Never asks for the key again.
+  router.put('/key/:provider/models', async (req, res, next) => {
+    try {
+      const b = (req.body ?? {}) as { model?: unknown; models?: unknown };
+      const clean = (v: unknown): string | null | undefined => {
+        if (v === undefined || v === null) return null;
+        if (typeof v !== 'string' || v.trim().length > MODEL_MAX) return undefined;
+        return v.trim() || null;
+      };
+      const model = clean(b.model);
+      const given = (b.models ?? {}) as Record<string, unknown>;
+      const models: JobModels = {};
+      let ok = model !== undefined && typeof given === 'object' && !Array.isArray(given);
+      for (const [job, v] of ok ? Object.entries(given) : []) {
+        const m = clean(v);
+        if (m === undefined || !(JOBS as readonly string[]).includes(job)) ok = false;
+        else if (m) models[job as Job] = m;
+      }
+      if (!ok) return res.status(400).json({ error: `model must be a short string, and models may name: ${JOBS.join(', ')}` });
+      const r = await db.query('update aris_keys set model = $3, models = $4::jsonb where user_id = $1 and provider = $2 returning id', [
+        req.user!.id,
+        req.params.provider,
+        model,
+        JSON.stringify(models),
+      ]);
+      if (!r.rows.length) return res.status(404).json({ error: 'no such key is saved' });
+      res.json(await loadStatus(req.user!.id));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Test a saved key: the provider is asked about the key and its models, which costs no tokens. A refusal is a 200
+  // with ok:false and the provider's own words: the test worked, the key did not.
+  router.post('/key/:provider/test', async (req, res, next) => {
+    try {
+      const { keys } = await savedKeys(db, req.user!.id);
+      const k = keys.find((x) => x.provider === req.params.provider);
+      if (!k) return res.status(404).json({ error: 'no such key is saved' });
+      const turn = keyTests.take(String(req.user!.id));
+      if (!turn.ok) {
+        res.setHeader('Retry-After', String(turn.retryAfterSec));
+        return res.status(429).json({ error: 'too many key tests in a row — wait a little and try again' });
+      }
+      const apiKey = openKey(config, k);
+      if (typeof apiKey !== 'string') return res.status(apiKey.status).json({ error: apiKey.error });
+      try {
+        const found = await providerFor(k.provider, config, { timeoutMs: 20_000 }).check({
+          apiKey,
+          ...(k.base_url ? { baseUrl: k.base_url } : {}),
+        });
+        res.json({ ok: true, ...found });
+      } catch (err) {
+        if (!(err instanceof ArisUpstreamError)) throw err;
+        res.json({ ok: false, status: err.status, detail: err.detail });
+      }
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // The record of the key's use: when, for what, on which book, with which model. The writer's own rows only.
+  router.get('/uses', async (req, res, next) => {
+    try {
+      const [recent, month] = await Promise.all([
+        db.query<{ provider: string; model: string; action: string; outcome: string; created_at: string | Date; title: string | null }>(
+          `select u.provider, u.model, u.action, u.outcome, u.created_at, m.title
+           from aris_key_uses u left join manuscripts m on m.id = u.manuscript_id and m.user_id = u.user_id
+           where u.user_id = $1 order by u.created_at desc, u.id limit ${USES_SHOWN}`,
+          [req.user!.id],
+        ),
+        db.query<{ n: number }>(
+          `select count(*)::int as n from aris_key_uses where user_id = $1 and created_at > now() - interval '30 days'`,
+          [req.user!.id],
+        ),
+      ]);
+      res.json({
+        last30Days: month.rows[0]!.n,
+        recent: recent.rows.map((r) => ({
+          at: new Date(r.created_at).toISOString(),
+          provider: r.provider,
+          model: r.model,
+          action: r.action,
+          outcome: r.outcome,
+          book: r.title,
+        })),
+      });
     } catch (err) {
       next(err);
     }

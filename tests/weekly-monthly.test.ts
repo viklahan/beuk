@@ -23,24 +23,27 @@ const between = (html: string, start: string, end: string) => {
   return html.slice(i, html.indexOf(end, i) + end.length);
 };
 
-/** Each monthly on disk and the edition it stands after: the last weekly whose week starts in its month. */
+/** Published monthlies and the edition each stands after: the last weekly whose week starts in its month. Pins, so a
+    lost or moved one shows; a new monthly needs no line here, its place is worked out from the weeklies below. */
 const PLACED = { '2026-08': 16, '2026-09': 20, '2026-11': 27 } as const;
 
 test('monthly content: August, September and November parse clean, each placed after its month’s last weekly, the weeklies unnumbered by them', () => {
   const w = loadWeeklyContent('en');
   assert.deepEqual(checkWeeklyContent(w), []);
   const months = (w.monthlies ?? []).map((m) => m.month);
-  assert.deepEqual(months, Object.keys(PLACED));
+  for (const month of Object.keys(PLACED)) assert.ok(months.includes(month), `${month} is still on disk`);
+  assert.deepEqual(months, [...months].sort(), 'in date order');
   for (const m of w.monthlies!) {
-    const expected = PLACED[m.month as keyof typeof PLACED];
-    assert.equal(m.after, expected, `${m.month} stands after Edition ${expected}`);
     const ofMonth = w.issues.filter((i) => i.week.startsWith(`${m.month}-`));
-    assert.equal(ofMonth[ofMonth.length - 1].number, expected, `Edition ${expected} is the last weekly of ${m.month}`);
+    const expected = ofMonth[ofMonth.length - 1].number;
+    assert.equal(m.after, expected, `${m.month} stands after Edition ${expected}, the last weekly of its month`);
+    const pin = PLACED[m.month as keyof typeof PLACED];
+    if (pin) assert.equal(expected, pin, `Edition ${pin} is still the last weekly of ${m.month}`);
     assert.deepEqual(m.sections.map((s) => s.part), MONTHLY_PARTS);
     assert.ok(m.words >= 1200 && m.words <= 1800, `${m.month}: ${m.words} words, the brief asks 1,200–1,800`);
     assert.ok(m.weather && m.sources.length > 0, `${m.month}: a weather box with its source`);
   }
-  // The weeklies are still 1…30 in order, every one of them in the reading order once.
+  // The weeklies are still numbered from 1 in order, every one of them in the reading order once.
   assert.deepEqual(w.issues.map((i) => i.number), Array.from({ length: w.issues.length }, (_x, k) => k + 1));
   const order = readingOrder(w).map((x) => (x.kind === 'issue' ? x.issue.number : x.monthly.month));
   assert.deepEqual(order.filter((x) => typeof x === 'number'), w.issues.map((i) => i.number));
@@ -94,7 +97,7 @@ test('monthly pages: each opens with its masthead, digest links into its own wee
       assert.ok(page.html.includes(`<li class="monthly current"><a href="/school/weekly/monthly/${m.month}" aria-current="page">`), `${m.month}: marked on its own shelf`);
       assert.ok(!/fonts\.googleapis|fonts\.gstatic/.test(page.html));
     }
-    assert.equal((await getPage(s.base, '/school/weekly/monthly/2026-10')).status, 404, 'no October monthly on disk');
+    assert.equal((await getPage(s.base, '/school/weekly/monthly/2026-04')).status, 404, 'no monthly from before the paper began');
     assert.equal((await getPage(s.base, '/school/weekly/monthly/august')).status, 404);
 
     // The stand: a monthly tile straight after its weekly's tile (newest first, so just before it).
@@ -104,7 +107,7 @@ test('monthly pages: each opens with its masthead, digest links into its own wee
     assert.equal(tiles.filter((t) => /^\d+$/.test(t)).length, w.issues.length, 'every weekly keeps its tile');
 
     // The shelf on a weekly page, newest first like the stand: the monthly just above its weekly.
-    const shelf = between((await getPage(s.base, '/school/weekly/29')).html, '<section class="issues"', '</section>');
+    const shelf = between((await getPage(s.base, `/school/weekly/${w.latest!.number}`)).html, '<section class="issues"', '</section>');
     const rows = [...shelf.matchAll(/<a href="\/school\/weekly\/([^"]+)">/g)].map((x) => x[1]);
     for (const [month, n] of Object.entries(PLACED)) assert.equal(rows[rows.indexOf(String(n)) - 1], `monthly/${month}`, `${month} on the shelf after Edition ${n}`);
 

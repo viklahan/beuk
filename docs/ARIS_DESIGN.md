@@ -360,6 +360,12 @@ billing.
    `ai_writes` records facts not policy; summarize ships in W1;
    Workshop room is W2 (parity before differentiation).
 
+- 2026-12-22 (V): the key is entered in one central place, `/account#ai-key`, and used site-wide; the writer is told
+  whenever it is used; a page says which parts of the studio use AI. Later the same day: the key-based tools are named
+  BYOK, and Aris is only Beuk's own editor, with no key and no outside AI. The page and the opt-in are at `/byok`, so
+  what this document says of `/aris` and the laurel is history. Built as ENGINEERING.md,
+  "The writer's AI key: one place, used everywhere".
+
 ## What's left to the builder
 
 Model defaults per lens; prompt contracts' exact wording; streaming UX;

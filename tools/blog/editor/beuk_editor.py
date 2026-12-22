@@ -389,7 +389,7 @@ def claims(body_with_sups):
         if b.startswith("<table"):
             out += [(text(r), set()) for r in re.findall(r"<tr>(.*?)</tr>", b, re.S)]
             continue
-        if b.startswith('<blockquote class="excerpt">') or b.startswith("<figure") or b.startswith("<h2"):
+        if b.startswith('<blockquote class="excerpt">') or b.startswith(("<figure", "<pre")) or b.startswith("<h2"):
             continue
         for s in sentences(cite_text(b)):
             out.append((re.sub(r"⟦s\d+⟧", "", s), set(re.findall(r"⟦(s\d+)⟧", s))))
@@ -403,7 +403,7 @@ def quotations(body_with_sups):
     for b in blocks(body_with_sups):
         if b.startswith("<table"):
             units = [text(r) for r in re.findall(r"<tr>(.*?)</tr>", b, re.S)]
-        elif b.startswith('<blockquote class="excerpt">') or b.startswith("<figure") or b.startswith("<h2"):
+        elif b.startswith('<blockquote class="excerpt">') or b.startswith(("<figure", "<pre")) or b.startswith("<h2"):
             continue
         else:
             units = sentences(cite_text(b))
@@ -429,7 +429,7 @@ def statements(body):
         if b.startswith("<table"):
             out += [text(r) for r in re.findall(r"<tr>(.*?)</tr>", b, re.S)]
             continue
-        if b.startswith("<figure") or b.startswith("<h2"):
+        if b.startswith(("<figure", "<pre")) or b.startswith("<h2"):
             continue
         first = True
         for s in sentences(text(b)):

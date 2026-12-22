@@ -10,7 +10,7 @@ interface SeriesRow {
   doc: unknown;
   revision: number;
   updated_at: string;
-  /** Set when the series is a tombstone (migration 036): the writer left
+  /** Set when the series is a tombstone (migration 037): the writer left
    *  or renamed it, and the row stays so no other device can make it
    *  again from an unsent edit. */
   deleted_at: string | null;

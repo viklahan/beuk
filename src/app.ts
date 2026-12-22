@@ -45,6 +45,7 @@ import { warmthRoutes } from './routes/warmth.js';
 import { renderNotFoundPage, WARMTH_FEATURES } from './warmth/pages.js';
 import { pickLang } from './i18n/server.js';
 import { arisPageRoutes } from './routes/aris-page.js';
+import { byokPageRoutes } from './routes/byok-page.js';
 import { siteRoutes } from './routes/site.js';
 import { schoolRoutes } from './routes/school.js';
 import { weeklyRoutes } from './routes/weekly.js';
@@ -406,8 +407,9 @@ export function buildApp({
   app.use(dropsRoutes(config));
   app.use(school.pages);
   app.use(warmthRoutes(config, db));
-  // Aris's one public page (404 unless ARIS_ENABLED); caddy proxies /aris* here.
-  app.use(arisPageRoutes(db, config));
+  // Bring your own key, and Aris's address (both 404 unless ARIS_ENABLED); caddy proxies /byok* and /aris* here.
+  app.use(byokPageRoutes(db, config));
+  app.use(arisPageRoutes(config));
   // The public site's robots.txt and sitemap.xml (they carry APP_BASE_URL).
   app.use(siteRoutes(config));
   app.use(statusPage.page);

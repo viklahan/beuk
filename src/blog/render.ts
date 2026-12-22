@@ -6,7 +6,7 @@ import { escAttr, escText, htmlLangAttrs, t } from '../i18n/server.js';
 import { MARK } from '../school/render.js';
 import { escapeHtml as esc } from '../warmth/markdown.js';
 import { clientDir, SITE_FOOT, SITE_HOME_HREF, SITE_ICON_HTML, SITE_NAV } from '../warmth/pages.js';
-import { INLINE_PICTURE, type BlogContent, type BlogPost } from './content.js';
+import { INLINE_PICTURE, PICTURE_PAIR, type BlogContent, type BlogPost } from './content.js';
 import { withLeadInEnds } from './leadin.js';
 import { fontSheets, fontStyle } from './fonts.js';
 
@@ -74,6 +74,20 @@ function inlinePicture(p: BlogPost, file: string, width: string, height: string,
     ? `${Math.min(660, Math.ceil((TALL_PICTURE_MAX_PX * Number(width)) / Number(height)))}px`
     : '(max-width: 780px) calc(100vw - 78px), 660px';
   return `<figure class="pic${tall ? ' tall' : ''}"><img src="${small}" srcset="${small} 640w, ${big} ${width}w" sizes="${sizes}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async" />${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`;
+}
+
+/** Two pictures side by side under one caption (PICTURE_PAIR): each takes half the column (660 px less the 12 px gap,
+ *  324 px) and so its 640 px copy, and below 560 px the two stack, each the column's width (blog.css). Each is cut to
+ *  the taller one's height, so two different shapes still end together; their alt text and caption as written. */
+function pairPicture(p: BlogPost, pics: [string, string, string, string][], caption?: string): string {
+  const imgs = pics.map(([file, width, height, alt]) => {
+    const pic = p.pictures.find((x) => x.file === file);
+    const q = pic?.version ? `?v=${pic.version}` : '';
+    const big = `/blog/${p.slug}/${file}${q}`;
+    const small = `/blog/${p.slug}/${file.replace(/\.jpg$/, '-640.jpg')}${q}`;
+    return `<img src="${small}" srcset="${small} 640w, ${big} ${width}w" sizes="(max-width: 560px) calc(100vw - 78px), (max-width: 780px) calc(50vw - 45px), 324px" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async" />`;
+  });
+  return `<figure class="pic pair">${imgs.join('')}${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`;
 }
 
 function navClass(href: string): string {
@@ -269,7 +283,9 @@ export function renderBlogPost(config: Config, blog: BlogContent, p: BlogPost, l
     (at < 0 ? p.body : p.body.slice(0, at))
       .trim()
       .replace(/<hr \/>/g, BREAK)
-      .replace(INLINE_PICTURE, (_m, file: string, w: string, h: string, alt: string, caption?: string) => inlinePicture(p, file, w, h, alt, caption)),
+      .replace(INLINE_PICTURE, (_m, file: string, w: string, h: string, alt: string, caption?: string) => inlinePicture(p, file, w, h, alt, caption))
+      .replace(PICTURE_PAIR, (_m, f1: string, w1: string, h1: string, a1: string, f2: string, w2: string, h2: string, a2: string, caption?: string) =>
+        pairPicture(p, [[f1, w1, h1, a1], [f2, w2, h2, a2]], caption)),
   )));
   const sources = collapsedSources(at < 0 ? '' : p.body.slice(at).trim(), lang);
   const i = blog.posts.indexOf(p);

@@ -276,8 +276,13 @@
 	handle @homeport {
 		reverse_proxy app:3000
 	}
-	# Aris: the one page that explains and enables it, plus its script
-	# (served by the app only while ARIS_ENABLED; 404 otherwise).
+	# Bring your own key: the one page that explains and enables it, plus its
+	# script (served by the app only while ARIS_ENABLED; 404 otherwise).
+	@byok path /byok /byok/*
+	handle @byok {
+		reverse_proxy app:3000
+	}
+	# Aris, Beuk's editor: her address and her page's parts (as above).
 	@aris path /aris /aris/*
 	handle @aris {
 		reverse_proxy app:3000

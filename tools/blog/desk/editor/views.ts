@@ -1,4 +1,4 @@
-/* How the sheet shows the blocks the schema cannot draw alone: a picture (its 640 px copy, from the draft's folder), a
+/* How the sheet shows the blocks the schema cannot draw alone: a picture or a pair (640 px copies, from the draft's folder), a
    section break (the blog's own mark), the sources (one "Sources (n)" line, as readers get them) and a locked block
    (kept as written, with why). Each draws itself again when its node changes; none of them is edited in place. */
 import type { Node as PMNode } from 'prosemirror-model';
@@ -53,6 +53,21 @@ export class PictureView extends Shown {
       h('img', { src: this.ctx.url(String(a.src).replace(/\.jpg$/, '-640.jpg')), width: a.width, height: a.height, alt: a.alt, draggable: 'false' }),
       ...(cap ? [h('figcaption', {}, ...cap.map(shown))] : []),
     );
+  }
+}
+
+/** A picture pair (V, 2026-12-20): its two 640 px copies side by side, its caption under both, as blog.css sets it. */
+export class PairView extends Shown {
+  constructor(node: PMNode, private ctx: Ctx) {
+    super(node, 'figure');
+    this.draw();
+  }
+  draw(): void {
+    const a = this.node.attrs;
+    this.dom.className = 'pic pair';
+    const cap = a.caption as Node[] | null;
+    const img = (p: Record<string, string>) => h('img', { src: this.ctx.url(String(p.src).replace(/\.jpg$/, '-640.jpg')), width: p.width, height: p.height, alt: p.alt, draggable: 'false' });
+    this.dom.replaceChildren(img(a.first), img(a.second), ...(cap ? [h('figcaption', {}, ...cap.map(shown))] : []));
   }
 }
 

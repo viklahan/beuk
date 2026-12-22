@@ -94,6 +94,8 @@ export const BACKUP_TABLES = [
   // audit. Only FK parent is users.
   'aris_settings',
   'ai_writes',
+  // One central key (migration 036): when, for what and with which model the writer's key was used. Never the key.
+  'aris_key_uses',
   'founders_applications',
   'shares',
   // ARC campaigns (migration 031): the order is explained above.

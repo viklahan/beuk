@@ -45,6 +45,35 @@ const TASKS: Record<DraftAction, string> = {
 
 const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
 
+/** An entry's notes may run to 20,000 characters: this much of them travels, so one entry cannot fill the budget. */
+export const COVENANT_NOTES_MAX = 600;
+
+/**
+ * The entries of a stored series Covenant (src/book/schema.ts BibleEntry) as the prompt carries them: the description,
+ * the facts under their fields' names, then the notes. An entry marked `ai: 'never'` is left out, and so are the marked
+ * changes: what is true only later in the series is not true of the section at hand.
+ */
+export function covenantEntries(doc: unknown): CovenantEntry[] {
+  const d = (doc ?? {}) as { entries?: unknown; fields?: unknown };
+  const fields = (d.fields ?? {}) as Record<string, unknown>;
+  const str = (v: unknown) => (typeof v === 'string' ? oneLine(v) : '');
+  const out: CovenantEntry[] = [];
+  for (const e of (Array.isArray(d.entries) ? d.entries : []) as Record<string, unknown>[]) {
+    if (!e || typeof e !== 'object' || e.ai === 'never' || !str(e.name)) continue;
+    const kind = str(e.type) || 'lore';
+    const labels = new Map(
+      (Array.isArray(fields[kind]) ? (fields[kind] as { id?: unknown; label?: unknown }[]) : []).map((f) => [f?.id, str(f?.label)]),
+    );
+    const facts = Object.entries((e.facts ?? {}) as Record<string, unknown>)
+      .filter(([id, v]) => labels.get(id) && str(v)) // a fact whose field this kind no longer has is not shown in the studio either
+      .map(([id, v]) => `${labels.get(id)}: ${str(v)}.`);
+    let notes = str(e.notes);
+    if (notes.length > COVENANT_NOTES_MAX) notes = notes.slice(0, COVENANT_NOTES_MAX).replace(/\s+\S*$/, '') + ' …';
+    out.push({ kind, name: str(e.name), note: [str(e.description), ...facts, notes].filter(Boolean).join(' ') });
+  }
+  return out;
+}
+
 /** Shared with the editorial lens (src/aris/editorial.ts). */
 export function covenantBlock(entries: CovenantEntry[]): string {
   const lines: string[] = [];

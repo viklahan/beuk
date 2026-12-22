@@ -4,10 +4,10 @@ import http from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { INLINE_PICTURE, loadBlogContent } from '../src/blog/content.js';
+import { INLINE_PICTURE, loadBlogContent, PICTURE_PAIR } from '../src/blog/content.js';
 import { renderBlogPost } from '../src/blog/render.js';
 import type { Config } from '../src/config.js';
-import { BLOCK_KINDS, closingHeading, parseArticle, PICTURE_FORM, serializeArticle } from '../tools/blog/desk/article.js';
+import { BLOCK_KINDS, closingHeading, PAIR_FORM, parseArticle, PICTURE_FORM, serializeArticle } from '../tools/blog/desk/article.js';
 import { startDesk } from '../tools/blog/desk/desk.js';
 import { loadPublished } from '../tools/blog/desk/store.js';
 import { testConfig } from './helpers.js';
@@ -36,10 +36,11 @@ test('blog desk: every published post comes back byte for byte through the desk\
 
 test('blog desk: the posts hold every block the desk offers, in each of their stored forms (spec 2)', () => {
   assert.deepEqual(BLOCK_KINDS, ['paragraph', 'lede', 'heading', 'subheading', 'label', 'pull', 'quote', 'excerpt', 'featured',
-    'bullets', 'numbered', 'checks', 'numbered-checks', 'example', 'table', 'picture', 'break', 'sources']);
-  // The featured quote is new (V, 2026-12-07) and no post holds one yet: tests/blog.test.ts holds that the blog
-  // serves it, and the editor's tests hold its one form, read and written back byte for byte.
-  const NOT_YET = new Set(['featured']);
+    'bullets', 'numbered', 'checks', 'numbered-checks', 'example', 'table', 'code', 'picture', 'pair', 'break', 'sources']);
+  // The featured quote (V, 2026-12-07), the code block and the picture pair (V, 2026-12-20) are new and no post holds
+  // one yet: tests/blog.test.ts holds that the blog serves them, and the editor's tests hold their forms, read and
+  // written back byte for byte.
+  const NOT_YET = new Set(['featured', 'code', 'pair']);
   const seen = new Set<string>();
   for (const folder of published()) {
     for (const b of parseArticle(readFileSync(path.join(BLOG, folder, 'post.html'), 'utf8')).blocks) {
@@ -87,6 +88,7 @@ test('blog desk: the closing section is the one the renderer sets apart as the c
 
 test('blog desk: its picture form is the content check\'s, and its loader orders the posts as the blog does', () => {
   assert.equal(PICTURE_FORM.source, INLINE_PICTURE.source);
+  assert.equal(PAIR_FORM.source, PICTURE_PAIR.source);
   assert.deepEqual(loadPublished(BLOG).posts.map((p) => p.slug), loadBlogContent('en').posts.map((p) => p.slug));
   // and refuses what the blog refuses: a post folder without its date stops the blog, so it stops the desk
   const root = mkdtempSync(path.join(tmpdir(), 'blog-desk-'));

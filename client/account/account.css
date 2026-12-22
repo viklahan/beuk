@@ -137,3 +137,19 @@
   .portal-card { padding: 0.3rem 1rem 0.9rem; }
   .portal-list li { flex-direction: column; }
 }
+
+/* Your AI key (client/account/ai-key.js). */
+.portal-form select {
+  font: inherit;
+  font-size: 1.05rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fffdf8;
+  color: var(--ink);
+  width: 100%;
+}
+.portal-form details label { margin-top: 0.8rem; }
+.ai-key-compat { display: grid; gap: 0.8rem; }
+.ai-key-acts { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
+.ai-keys li > details { flex-basis: 100%; margin: 0; }

@@ -45,7 +45,7 @@ const num = (n: number) => n.toLocaleString('en-US');
 /** A count line: the plural form chosen by the number, the number written as the page always wrote it. */
 const counted = (lang: string, key: string, n: number, more: Record<string, string> = {}) => tText(lang, key, { count: n, n: num(n), ...more }, esc);
 
-export function portalChrome(config: Config, title: string, body: string, opts: { signedIn: boolean; script?: boolean; lang?: string }): string {
+export function portalChrome(config: Config, title: string, body: string, opts: { signedIn: boolean; script?: boolean; aiKey?: boolean; lang?: string }): string {
   const lang = opts.lang ?? 'en';
   return `<!doctype html>
 <html ${htmlLangAttrs(lang)}>
@@ -77,7 +77,7 @@ ${body}
       <p class="foot-note">${esc(t(lang, 'site.brandFootnote'))}</p>
       <p class="foot-links">${supportFootLink(config)}${siteFootLinksHtml(lang)}${footVersionHtml()}</p>
     </footer>
-    ${opts.script ? '<script src="/account/account.js" defer></script>' : ''}
+    ${opts.script ? '<script src="/account/account.js" defer></script>' : ''}${opts.aiKey ? '\n    <script src="/account/ai-key.js" defer></script>' : ''}
   </body>
 </html>
 `;
@@ -393,7 +393,7 @@ ${o.archive
 
       ${planSection(lang, plan, opts.billingReturn ?? null)}
 
-      <section class="portal-card" id="security" aria-labelledby="security-h">
+      ${config.arisEnabled ? `${aiKeySection(lang)}\n\n      ` : ''}<section class="portal-card" id="security" aria-labelledby="security-h">
         <h2 id="security-h">${escText(t(lang, 'account.security.heading'))}</h2>
         <details class="portal-more">
           <summary>${escText(t(lang, 'account.password.change'))}</summary>
@@ -432,7 +432,19 @@ ${o.archive
           </form>
         </details>
       </section>`;
-  return portalChrome(config, t(lang, 'account.heading'), body, { signedIn: true, script: true, lang });
+  return portalChrome(config, t(lang, 'account.heading'), body, { signedIn: true, script: true, aiKey: config.arisEnabled, lang });
+}
+
+/** The one place the writer's AI key is entered, for every feature that uses it (src/aris/key.ts). The controls and the
+ *  record of the key's use are filled by client/account/ai-key.js from /api/aris. */
+function aiKeySection(lang: string): string {
+  return `<section class="portal-card" id="ai-key" aria-labelledby="ai-key-h">
+        <h2 id="ai-key-h">${escText(t(lang, 'account.aiKey.heading'))}</h2>
+        <p>${escText(t(lang, 'account.aiKey.body'))}</p>
+        <p class="portal-msg" role="status" aria-live="polite" data-ai-key-msg hidden></p>
+        <noscript><p class="note-line">${escText(t(lang, 'account.aiKey.noscript'))}</p></noscript>
+        <div data-ai-key></div>
+      </section>`;
 }
 
 /** Before the delete form: a live subscription is not cancelled by

@@ -82,6 +82,31 @@ export interface BlogPicture {
 export const INLINE_PICTURE =
   /<figure class="pic"><img src="(pic-\d+\.jpg)" width="(\d+)" height="(\d+)" alt="([^"<>]*)" \/>(?:<figcaption>((?:(?!<\/?figcaption|<\/?figure|<img)[^\n])*)<\/figcaption>)?<\/figure>/g;
 
+/** Two pictures side by side under one caption (V, 2026-12-20: "Build it", the code-and-pairs preview), as the desk
+ *  writes them: [1]-[4] the first picture's file, width, height and alt, [5]-[8] the second's, [9] the caption's
+ *  inner HTML, if it has one. On a phone the two stack (blog.css, figure.pic.pair). */
+export const PICTURE_PAIR =
+  /<figure class="pic pair"><img src="(pic-\d+\.jpg)" width="(\d+)" height="(\d+)" alt="([^"<>]*)" \/><img src="(pic-\d+\.jpg)" width="(\d+)" height="(\d+)" alt="([^"<>]*)" \/>(?:<figcaption>((?:(?!<\/?figcaption|<\/?figure|<img)[^\n])*)<\/figcaption>)?<\/figure>/g;
+
+/** The pictures inside an article, in reading order: a pair's two count as two, the pair's caption going with the
+ *  first and the second having none (so the captions counted are the captions written). `version` is the caller's. */
+export function picturesIn(body: string, version: (file: string) => string = () => ''): BlogPicture[] {
+  const either = new RegExp(`${INLINE_PICTURE.source}|${PICTURE_PAIR.source}`, 'g');
+  const out: BlogPicture[] = [];
+  for (const m of body.matchAll(either)) {
+    if (m[1] !== undefined) {
+      out.push({ file: m[1], width: Number(m[2]), height: Number(m[3]), version: version(m[1]), alt: m[4], caption: m[5] ?? null });
+    } else {
+      out.push({ file: m[6], width: Number(m[7]), height: Number(m[8]), version: version(m[6]), alt: m[9], caption: m[14] ?? null });
+      out.push({ file: m[10], width: Number(m[11]), height: Number(m[12]), version: version(m[10]), alt: m[13], caption: null });
+    }
+  }
+  return out;
+}
+
+/** An article's body with its pictures taken out, both forms: what is left holds no <img>. */
+export const withoutPictures = (body: string): string => body.replace(INLINE_PICTURE, '').replace(PICTURE_PAIR, '');
+
 export interface BlogContent {
   /** Newest first. */
   posts: BlogPost[];
@@ -159,9 +184,7 @@ export function parsePost(source: string, file: string, folder: string, dir: str
     bodyFont: font('bodyFont'),
     headingFont: font('headingFont'),
     pictureVersion: pictureVersion(dir, thumbnail),
-    pictures: [...body.matchAll(INLINE_PICTURE)].map((m) => ({
-      file: m[1], width: Number(m[2]), height: Number(m[3]), version: pictureVersion(dir, m[1]), alt: m[4], caption: m[5] ?? null,
-    })),
+    pictures: picturesIn(body, (f) => pictureVersion(dir, f)),
     body: body.trim(),
   };
 }
@@ -195,11 +218,11 @@ export function loadBlogContent(lang: (typeof BLOG_LANGS)[number] = 'en'): BlogC
 export const BODY_TAGS = new Set([
   'p', 'h2', 'h3', 'hr', 'ul', 'ol', 'li', 'blockquote', 'cite', 'aside', 'div', 'table', 'caption', 'thead', 'tbody',
   'tr', 'th', 'td', 'a', 'b', 'strong', 'i', 'em', 'code', 'small', 'sup', 'sub', 'br', 'span', 'section', 'figure', 'img',
-  'figcaption',
+  'figcaption', 'pre',
 ]);
 export const BODY_CLASSES: Record<string, string[]> = {
   p: ['lede', 'label'], ul: ['check'], ol: ['check'], blockquote: ['excerpt', 'featured'], aside: ['pull'],
-  div: ['example', 'tablewrap'], span: ['src-title', 'src-pub', 'src-note'], section: ['sources'], figure: ['pic'],
+  div: ['example', 'tablewrap'], span: ['src-title', 'src-pub', 'src-note'], section: ['sources'], figure: ['pic', 'pair'],
   tr: ['grp'],
 };
 const BODY_ATTRS: Record<string, string[]> = {
@@ -215,11 +238,12 @@ export function checkBlogContent(c: BlogContent): string[] {
       if (!existsSync(path.join(p.dir, f))) out.push(`${p.file}: its picture ${f} is missing`);
     }
     // A picture inside the article is only ever one of its own, in the one form the importer writes.
-    const figures = (p.body.match(/<figure\b/g) ?? []).length;
+    // a pair is one figure holding two of the pictures
+    const figures = (p.body.match(/<figure\b/g) ?? []).length + (p.body.match(PICTURE_PAIR) ?? []).length;
     const imgs = (p.body.match(/<img\b/g) ?? []).length;
     const captions = (p.body.match(/<figcaption\b/g) ?? []).length;
     if (figures !== p.pictures.length || imgs !== p.pictures.length || captions !== p.pictures.filter((x) => x.caption !== null).length) {
-      out.push(`${p.file}: a picture in the article that is not <figure class="pic"><img src="pic-<n>.jpg" width height alt="…" /> and, if it has one, its <figcaption></figure>`);
+      out.push(`${p.file}: a picture in the article that is not <figure class="pic"><img src="pic-<n>.jpg" width height alt="…" /> (or a pair, <figure class="pic pair"> with two such <img>) and, if it has one, its <figcaption></figure>`);
     }
     if (new Set(p.pictures.map((x) => x.file)).size !== p.pictures.length) out.push(`${p.file}: one picture placed twice`);
     for (const x of p.pictures) {

@@ -11,14 +11,18 @@ import { applyTextEdit, editorText } from '../editor/insert';
    The same spot also carries the pending note while a proposal is on its way, and the server's own words when it
    refused. The widget lives inside the editor's surface, so it takes the book's direction and language from it. */
 
-export type GhostResolve = 'insert' | 'edit' | 'discard' | 'retry';
+export type GhostResolve = 'insert' | 'edit' | 'discard' | 'retry' | 'stop' | 'sent';
 type OnResolve = (r: GhostResolve, text?: string) => void;
 /** A ghost for a selection: Insert REPLACES [from, to) (document positions, mapped along with the document); `orig` is
  *  that range's text as it was selected, so a range edited since is told apart from one merely moved. `at` is `to`. */
 export type Replace = { from: number; to: number; orig: string };
+/** Under a proposal: which key and model wrote it, and whether what was sent can be read. */
+type About = { facts: string; sent: boolean };
+/** A pending note's changing words, kept outside the document's state: a stream would otherwise dispatch per word. */
+type Live = { note: string; text: string };
 type Ghost =
-  | { kind: 'proposal'; at: number; text: string; editing: boolean; onResolve: OnResolve; ver: number; replace?: Replace }
-  | { kind: 'pending' | 'notice'; at: number; text: string; onResolve?: OnResolve; ver: number; replace?: Replace };
+  | { kind: 'proposal'; about?: About; at: number; text: string; editing: boolean; onResolve: OnResolve; ver: number; replace?: Replace }
+  | { kind: 'pending' | 'notice'; live?: Live; at: number; text: string; onResolve?: OnResolve; ver: number; replace?: Replace };
 type Meta = { set: Ghost | null } | { editing: true };
 
 /** The text of [from, to) as a selection's ghost compares it. */
@@ -76,13 +80,35 @@ function render(editor: Editor, g: Ghost): HTMLElement {
     }));
     dot();
     controls.appendChild(control('retry', () => g.onResolve('retry')));
+    if (g.about?.sent) {
+      dot();
+      controls.appendChild(control('what was sent', () => g.onResolve('sent')));
+    }
+    if (g.about?.facts) {
+      const f = document.createElement('span');
+      f.setAttribute('data-aris', 'facts');
+      f.textContent = g.about.facts;
+      controls.appendChild(f);
+    }
   } else {
+    if (g.live) {
+      const t = document.createElement('span');
+      t.setAttribute('data-aris', 'text');
+      t.textContent = g.live.text;
+      el.appendChild(t);
+    }
     const n = document.createElement('span');
     n.setAttribute('data-aris', 'notice');
     if (g.kind === 'pending') n.setAttribute('aria-busy', 'true');
     n.setAttribute('role', 'status');
-    n.textContent = g.text;
+    n.textContent = g.live?.note ?? g.text;
     el.appendChild(n);
+    if (g.kind === 'pending' && g.onResolve) {
+      controls.appendChild(control('Stop', () => {
+        clearGhost(editor);
+        g.onResolve?.('stop');
+      }));
+    }
     if (g.kind === 'notice') {
       controls.appendChild(control('Discard', () => {
         clearGhost(editor);
@@ -147,19 +173,34 @@ export const ghostAt = (state: EditorState): { kind: Ghost['kind']; at: number; 
 };
 
 /** Show `text` as a proposal at `at`, with Insert · Edit first · Discard · retry. Replaces whatever ghost was there. */
-export function showGhost(editor: Editor, at: number, text: string, onResolve: OnResolve, replace?: Replace): number {
+export function showGhost(editor: Editor, at: number, text: string, onResolve: OnResolve, replace?: Replace, about?: About): number {
   const v = ++ver;
-  setGhost(editor, { kind: 'proposal', at, text, editing: false, onResolve, ver: v, replace });
+  setGhost(editor, { kind: 'proposal', about, at, text, editing: false, onResolve, ver: v, replace });
   return v;
 }
 
-/** Show a note at `at`: 'pending' while a proposal is on its way, 'notice' for the server's own words (with Discard,
+/** Show a note at `at`: 'pending' while a proposal is on its way (with Stop when `onResolve` is given), 'notice' for the server's own words (with Discard,
  *  and retry when `onResolve` is given). */
 export function showNotice(editor: Editor, at: number, kind: 'pending' | 'notice', text: string, onResolve?: OnResolve, replace?: Replace): number {
   const v = ++ver;
-  setGhost(editor, { kind, at, text, onResolve, ver: v, replace });
+  setGhost(editor, { kind, at, text, onResolve, ver: v, replace, ...(kind === 'pending' ? { live: { note: text, text: '' } } : {}) });
   return v;
 }
+
+/** Change the pending note `v` in place: the widget's own DOM, and `live` for a redraw. */
+function live(editor: Editor, v: number, part: 'notice' | 'text', words: string): void {
+  if (editor.isDestroyed) return;
+  const g = ghostKey.getState(editor.state);
+  if (!g || g.ver !== v || g.kind !== 'pending' || !g.live) return;
+  if (part === 'notice') g.live.note = words;
+  else g.live.text = words;
+  const el = editor.view.dom.querySelector(`[data-aris="ghost"] [data-aris="${part}"]`);
+  if (el) el.textContent = words;
+}
+/** The pending note's words. */
+export const noteGhost = (editor: Editor, v: number, note: string): void => live(editor, v, 'notice', note);
+/** The proposal so far, while it is being written: readable, not yet insertable. */
+export const writeGhost = (editor: Editor, v: number, soFar: string): void => live(editor, v, 'text', soFar);
 
 export function clearGhost(editor: Editor): void {
   if (!editor.isDestroyed && ghostKey.getState(editor.state)) setGhost(editor, null);

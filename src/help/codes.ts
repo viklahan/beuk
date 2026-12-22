@@ -39,6 +39,6 @@ export const HTTP_CODES = {
  *  Help search does not resolve the bare status to them (a "410" a writer
  *  pastes is a closed share link, BEUK-H410, not this). */
 export const STUDIO_CODES = {
-  /** PUT/GET /api/series-covenants/:key on a tombstone (migration 036): the series was left on another device. */
+  /** PUT/GET /api/series-covenants/:key on a tombstone (migration 037): the series was left on another device. */
   seriesRemoved: 'BEUK-C804',
 } as const;

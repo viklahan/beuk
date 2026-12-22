@@ -57,6 +57,7 @@ import {
  *   POST /account/confirm         form post {token} → result page
  *   GET  /account/deleted         the page after "Delete my account"
  *   GET  /account/account.css|js  the page's stylesheet and form script
+ *   GET  /account/ai-key.js       "Your AI key" (only used while Aris is enabled)
  *
  * API (signed in unless noted), mounted at /api/account:
  *   GET  /summary                 {email, emailConfirmed, pendingEmail, emailDelivery, plan,
@@ -184,6 +185,7 @@ export function accountPortalRoutes(deps: PortalDeps): { pages: Router; api: Rou
   };
   pages.get('/account/account.css', asset('account.css', 'css'));
   pages.get('/account/account.js', asset('account.js', 'application/javascript'));
+  pages.get('/account/ai-key.js', asset('ai-key.js', 'application/javascript'));
 
   pages.get(['/account', '/account/'], async (req, res, next) => {
     try {

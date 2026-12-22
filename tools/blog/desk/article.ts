@@ -11,9 +11,10 @@ export interface El {
   children: Node[];
 }
 
-/** The 18 blocks a post stores (the 19th, the closing card, is the renderer's: closingHeading). */
+/** The 20 blocks a post stores (the closing card is the renderer's: closingHeading). The code block and the picture
+ *  pair came on 2026-12-20 (V: "Build it"). */
 export const BLOCK_KINDS = ['paragraph', 'lede', 'heading', 'subheading', 'label', 'pull', 'quote', 'excerpt', 'featured',
-  'bullets', 'numbered', 'checks', 'numbered-checks', 'example', 'table', 'picture', 'break', 'sources'] as const;
+  'bullets', 'numbered', 'checks', 'numbered-checks', 'example', 'table', 'code', 'picture', 'pair', 'break', 'sources'] as const;
 export type BlockKind = (typeof BLOCK_KINDS)[number] | 'locked';
 
 export interface Block {
@@ -47,6 +48,10 @@ const ROWS = new Set(['ul', 'ol', 'table', 'thead', 'tbody', 'section', 'div', '
 /** src/blog/content.ts INLINE_PICTURE, the one picture form the blog serves; a test holds the two equal. */
 export const PICTURE_FORM =
   /<figure class="pic"><img src="(pic-\d+\.jpg)" width="(\d+)" height="(\d+)" alt="([^"<>]*)" \/>(?:<figcaption>((?:(?!<\/?figcaption|<\/?figure|<img)[^\n])*)<\/figcaption>)?<\/figure>/g;
+
+/** src/blog/content.ts PICTURE_PAIR, two pictures under one caption; a test holds the two equal. */
+export const PAIR_FORM =
+  /<figure class="pic pair"><img src="(pic-\d+\.jpg)" width="(\d+)" height="(\d+)" alt="([^"<>]*)" \/><img src="(pic-\d+\.jpg)" width="(\d+)" height="(\d+)" alt="([^"<>]*)" \/>(?:<figcaption>((?:(?!<\/?figcaption|<\/?figure|<img)[^\n])*)<\/figcaption>)?<\/figure>/g;
 
 // ---------------------------------------------------------------- reading markup
 
@@ -190,6 +195,13 @@ function oneLine(el: El): boolean {
   const body = cite ? el.children.slice(0, -1) : el.children;
   return inline(body) && (!cite || (cite.attrs.length === 0 && inline(cite.children)));
 }
+/** A code block: <pre><code>, its lines as words with a <br /> between them, so the block stays on one stored line
+ *  as every block does; no mark inside (V, 2026-12-20). Empty while it is being written. */
+function code(el: El): boolean {
+  const c = el.children[0];
+  return el.tag === 'pre' && el.attrs.length === 0 && el.children.length === 1 && typeof c !== 'string' && c.tag === 'code' && c.attrs.length === 0
+    && c.children.every((n) => typeof n === 'string' || (n.tag === 'br' && n.attrs.length === 0 && n.children.length === 0));
+}
 function example(el: El): boolean {
   return el.tag === 'div' && cls(el) === 'example' && onlyElements(el) && elements(el).length > 0
     && elements(el).every((k) => (k.tag === 'p' && (cls(k) === '' || cls(k) === 'label') && inline(k.children)) || ((k.tag === 'ul' || k.tag === 'ol') && list(k)));
@@ -232,6 +244,8 @@ function kindOf(el: El): BlockKind | null {
   if (el.tag === 'div' && cls(el) === 'tablewrap' && onlyElements(el) && elements(el).length === 1 && table(elements(el)[0])) return 'table';
   if (table(el)) return 'table';
   if (el.tag === 'figure' && new RegExp(`^${PICTURE_FORM.source}$`).test(serialize(el))) return 'picture';
+  if (el.tag === 'figure' && new RegExp(`^${PAIR_FORM.source}$`).test(serialize(el))) return 'pair';
+  if (code(el)) return 'code';
   if (sources(el)) return 'sources';
   return null;
 }

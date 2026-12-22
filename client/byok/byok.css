@@ -1,0 +1,10 @@
+/* /byok, on Help's sheets: only what the page adds. */
+.byok-controls { margin: 2.5rem 0; padding: .4rem 1.25rem 1rem; border: 1px solid rgba(128,128,128,.35); border-radius: 10px; }
+.byok-row { display: flex; gap: .5rem; align-items: center; margin: .4rem 0; }
+.byok-row input, .byok-row label { cursor: pointer; }
+.byok-msg.bad { color: #b3261e; }
+:root[data-theme="candlelight"] .byok-msg.bad { color: #ffb4a9; }
+.byok-faq-item { border-top: 1px solid rgba(128,128,128,.3); padding: .3rem 0; }
+.byok-faq-item:last-of-type { border-bottom: 1px solid rgba(128,128,128,.3); }
+.byok-faq-item summary { padding: .55rem .2rem; font-weight: 600; cursor: pointer; }
+.byok-faq-item > :not(summary) { margin: .3rem .2rem .8rem; }

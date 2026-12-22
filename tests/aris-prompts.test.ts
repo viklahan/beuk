@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { loadPersona } from '../src/aris/persona.js';
 import { buildDraftPrompt, DRAFT_WINDOW_CHARS } from '../src/aris/prompts.js';
@@ -26,9 +27,8 @@ test('persona file parses into its four sections', () => {
     assert.ok(p[k].trim().length > 0, `${k} is empty`);
     assert.doesNotMatch(p[k], /^## /m, `${k} swallowed another section`);
   }
-  assert.match(p.page, /opt-in|turn Aris on/i, 'Page explains the opt-in');
-  assert.match(p.page, /\bkey\b/i, 'Page explains the key');
   assert.match(p.page, /ἄριστος/, 'Page carries the name');
+  assert.doesNotMatch(p.core + p.editorial, /\bAris\b/, 'the key-based tools do not carry the editor’s name');
   assert.match(p.core, /propose/i, 'Core states propose-only');
   assert.match(p.core, /never/i);
   assert.notEqual(p.laconic.trim(), p.homeric.trim());
@@ -163,18 +163,17 @@ test('a cursor inside a surrogate pair snaps back so the pair never splits', () 
   assert.ok(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(u), 'no lone surrogate anywhere');
 });
 
-test('the page states what is not here yet, the BYOK walkthrough and the upper bound of what travels', () => {
-  const { page, core } = loadPersona();
-  assert.doesNotMatch(page, /has read every page/i);
-  assert.match(page, /reads what you show it/);
-  assert.match(page, /coming soon/i);
-  assert.match(page, /selected text and surrounding context/i);
-  assert.match(page, /openrouter\.ai\/keys/);
+test('the BYOK page has the key walkthrough and the upper bound of what travels', () => {
+  const { core } = loadPersona();
+  const page = readFileSync('content/byok.md', 'utf8');
+  assert.match(page, /text around your cursor in that section/i);
+  assert.match(page, /up to 6,000 characters in all/);
+  assert.match(page, /openrouter\.ai\/settings\/keys/);
   assert.match(page, /platform\.claude\.com/);
-  assert.match(page, /revoke it at your provider/i);
-  assert.match(page, /spending cap/i);
+  assert.match(page, /revoking it at your provider/i);
+  assert.match(page, /credit limit/i);
   assert.match(page, /never backed up/i);
-  assert.match(page, /provider.s privacy terms/i);
+  assert.match(page, /your key and their terms/i);
   assert.doesNotMatch(core, /—/, 'core stays dash-free');
   assert.match(core, /In what you add, never contradict a covenant entry/);
   assert.doesNotMatch(core, /follow the covenant/);

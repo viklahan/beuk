@@ -54,7 +54,7 @@ export function installSeriesNet(c: Closure): void {
   net.ask = (spec) => resumeOn(ask0(spec));
 }
 
-/* Roadmap "Series tombstone". The shelf keeps a record of a series the writer left or renamed (migration 036), and
+/* Roadmap "Series tombstone". The shelf keeps a record of a series the writer left or renamed (migration 037), and
    answers 410 to it instead of 404. 1.0's code reads a 404 on its save as "the row went, make it again from this
    device's copy" (bibleSeriesAnswer), which is exactly how a series left on one device came back from another's
    unsent edit; it has no 410 branch at all, so without this the save would be counted waiting and sent every 30 s

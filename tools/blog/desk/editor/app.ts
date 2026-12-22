@@ -18,7 +18,7 @@ import { Sheet } from './sheet.js';
 import { keepSources } from './sources.js';
 import { h, type Check, type Ctx } from './ui.js';
 import { mountColumns } from './columns.js';
-import { BreakView, LockedView, PictureView, placeholders, SourcesView } from './views.js';
+import { BreakView, LockedView, PairView, PictureView, placeholders, SourcesView } from './views.js';
 
 let token = document.querySelector('meta[name="desk-token"]')?.getAttribute('content') ?? '';
 const root = document.getElementById('ed')!;
@@ -293,6 +293,7 @@ async function open(): Promise<void> {
     attributes: { 'aria-label': 'The article', spellcheck: 'true' },
     nodeViews: {
       picture: (node) => new PictureView(node, ctx),
+      picture_pair: (node) => new PairView(node, ctx),
       hr: (node) => new BreakView(node),
       sources: (node) => new SourcesView(node),
       locked: (node) => new LockedView(node),

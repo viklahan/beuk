@@ -21,7 +21,7 @@ async function get(base: string, p: string, headers: Record<string, string> = {}
 const count = (s: string, needle: string) => s.split(needle).length - 1;
 
 test('page not found: a reader asking for a page gets the site\'s own 404; a switched-off page is the same page as one that never existed', async () => {
-  // Aris off and no Ko-fi, as production is set: /aris and /support are switched off.
+  // Aris off and no Ko-fi, as production is set: /byok, /aris and /support are switched off.
   const off = await startTestServer(await createTestDb(), undefined, { arisEnabled: false, kofiUrl: null });
   try {
     const never = await get(off.base, '/no-such-page', AS_PAGE);
@@ -32,20 +32,20 @@ test('page not found: a reader asking for a page gets the site\'s own 404; a swi
     assert.match(never.text, /<a href="\/\?home">Back to the front page<\/a>/);
     assert.match(never.text, /<a href="\/studio">Open the studio<\/a>/);
     assert.doesNotMatch(never.text, /Cannot GET/);
-    for (const p of ['/support', '/support/', '/aris', '/aris/']) {
+    for (const p of ['/support', '/support/', '/aris', '/aris/', '/byok', '/byok/']) {
       const r = await get(off.base, p, AS_PAGE);
       assert.equal(r.status, 404, p);
       assert.equal(r.text, never.text, `${p}: byte for byte the page an unknown address gets`);
       assert.equal(r.type, never.type, p);
     }
     // Not asked for as a page (a monitor, curl, a script's fetch): the plain 404 it always was.
-    for (const p of ['/support', '/aris', '/no-such-page']) {
+    for (const p of ['/support', '/aris', '/byok', '/no-such-page']) {
       const r = await get(off.base, p);
       assert.equal(r.status, 404, p);
       assert.doesNotMatch(r.text, /Page not found — Beuk|warmth\.css/, `${p} without Accept: text/html keeps the plain 404`);
     }
     // A missing script, style or picture is never answered with a page, whatever the Accept.
-    for (const p of ['/aris/aris.css', '/aris/aris.js', '/help/static/evil.js', '/studio/assets/missing.js', '/no-such-file.png']) {
+    for (const p of ['/aris/aris.css', '/byok/byok.js', '/help/static/evil.js', '/studio/assets/missing.js', '/no-such-file.png']) {
       const r = await get(off.base, p, AS_PAGE);
       assert.equal(r.status, 404, p);
       assert.doesNotMatch(r.text, /Page not found — Beuk|warmth\.css/, `${p} keeps the plain 404`);
@@ -68,7 +68,7 @@ test('page not found: a reader asking for a page gets the site\'s own 404; a swi
   // Switched on, the same addresses are their pages: the gate itself is as it was.
   const on = await startTestServer(await createTestDb(), undefined, { arisEnabled: true, arisKeySecret: 'test-secret', kofiUrl: KOFI });
   try {
-    for (const p of ['/support', '/aris']) {
+    for (const p of ['/support', '/byok']) {
       const r = await get(on.base, p, AS_PAGE);
       assert.equal(r.status, 200, p);
       assert.doesNotMatch(r.text, /Page not found/, p);
@@ -103,7 +103,7 @@ test('one tab icon: every page family names the file the landing page names', as
   // The rendered pages: Help (and the pages in its frame), the legal pages, the account page, the School, the 404.
   const server = await startTestServer(await createTestDb(), undefined, { kofiUrl: KOFI, arisEnabled: true, arisKeySecret: 'test-secret' });
   try {
-    for (const p of ['/help/', '/help/import-a-manuscript', '/help/errors', '/changelog', '/roadmap', '/status', '/aris', '/privacy', '/terms', '/account', '/thanks', '/support', '/reset', '/school', '/no-such-page']) {
+    for (const p of ['/help/', '/help/import-a-manuscript', '/help/errors', '/changelog', '/roadmap', '/status', '/byok', '/privacy', '/terms', '/account', '/thanks', '/support', '/reset', '/school', '/no-such-page']) {
       const r = await get(server.base, p, AS_PAGE);
       assert.deepEqual(iconsOf(r.text), ['/assets/icon-192.png'], `${p} (${r.status})`);
     }

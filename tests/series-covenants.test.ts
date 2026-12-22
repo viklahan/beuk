@@ -57,7 +57,7 @@ test('create then read', async () => {
 });
 
 /* Roadmap "Series tombstone": a series left on one device must not come back
-   from another device's unsent edit. Before migration 036 the row was deleted
+   from another device's unsent edit. Before migration 037 the row was deleted
    outright; the other device's based PUT met a 404, dropped its revision and
    PUT again with no base, which made the series anew. */
 test('tombstone: a based PUT after a removal gets 410 and never recreates', async () => {
