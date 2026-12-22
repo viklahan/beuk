@@ -354,6 +354,8 @@ function sectionBody(sec: RawSection, index: number, ctx: RenderCtx, shown: stri
   const out: string[] = [];
   let breakIdx = 0;
   const para = (s: string) => breaksShown(inline(sec.verse ? verseLines(s) : paraLine(s), notes));
+  // a stanza stands apart from the next and is not set in as a paragraph of prose is (reader.ts, .rd-page p.vs)
+  const P = (p: number) => (sec.verse ? `<p class="vs" data-p="${p}">` : `<p data-p="${p}">`);
   pieces.forEach(([piece, p]) => {
     const block = piece.trim();
     if (/^(\*\*\*|❦|⁂)$/.test(block)) {
@@ -375,7 +377,7 @@ function sectionBody(sec: RawSection, index: number, ctx: RenderCtx, shown: stri
     if (lines.some((l) => parseImageLine(l))) {
       let buf: string[] = [];
       const flush = () => {
-        if (buf.length) out.push(`<p data-p="${p}">${para(buf.join('\n'))}</p>`);
+        if (buf.length) out.push(`${P(p)}${para(buf.join('\n'))}</p>`);
         buf = [];
       };
       for (const l of lines) {
@@ -405,7 +407,7 @@ function sectionBody(sec: RawSection, index: number, ctx: RenderCtx, shown: stri
       out.push(`<${tag} data-p="${p}">${inline(block.slice(hd[0].length), notes)}</${tag}>`);
       return;
     }
-    out.push(`<p data-p="${p}">${para(piece)}</p>`);
+    out.push(`${P(p)}${para(piece)}</p>`);
   });
   if (endnotes.length) {
     out.push(

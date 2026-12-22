@@ -62,8 +62,8 @@ const page = async (p: string) => (await fetch(server.base + p)).text();
 test('the plain copy sets a poem line by line, its indents kept; prose is as it was', () => {
   const { snapshot } = renderSnapshot(doc, '');
   const html = (id: string) => snapshot.sections.find((s) => s.id === id)!.html;
-  assert.ok(html('stide').includes('<p data-p="0">The tide comes in on quiet feet,<br>\u00a0\u00a0\u00a0\u00a0it counts <em>the stones</em><br>and goes.</p>'), html('stide'));
-  assert.ok(html('stide').includes('<p data-p="1">And so do I.</p>'));
+  assert.ok(html('stide').includes('<p class="vs" data-p="0">The tide comes in on quiet feet,<br>\u00a0\u00a0\u00a0\u00a0it counts <em>the stones</em><br>and goes.</p>'), html('stide'));
+  assert.ok(html('stide').includes('<p class="vs" data-p="1">And so do I.</p>'));
   const prose = renderSnapshot({ sections: [{ id: 'a', kind: 'body', type: 'chapter', title: 'A', content: TIDE }] }, '').snapshot.sections[0].html;
   assert.ok(prose.includes('<p data-p="0">The tide comes in on quiet feet,  it counts <em>the stones</em> and goes.</p>'), prose);
   // a poem is listed as the Contents page lists it: its title, an untitled one by its first line

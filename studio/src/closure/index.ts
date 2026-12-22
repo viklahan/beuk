@@ -32,6 +32,18 @@ import { repairForImport } from '../../../src/import/repair-for-import.mjs';
 
 export type Fn = (...args: never[]) => unknown;
 /** The 1.0 functions 2.0 calls, typed loosely (their real types are 1.0's). */
+/** 1.0's poemCardOf: a poem's words for its card. `html`: a line as inlineMd sets it. */
+export type PoemCardText = {
+  align: 'center' | 'left' | 'right';
+  title: string;
+  author: string;
+  paper: { ink: string; bg: string; bg2: string; rule: string; framed?: boolean } | null;
+  rtl: boolean;
+  lang: string;
+  leftOut: boolean;
+  stanzas: { rule?: boolean; lines: { indent: number; html: string }[] }[];
+};
+
 export type ClosureApi = {
   countWords: (text: unknown, lang?: unknown) => number;
   buildBookCss: (scope: string) => string;
@@ -78,6 +90,8 @@ export type ClosureApi = {
   poemAlignOf: (s: unknown) => string;
   poemFirstLine: (s: unknown) => string;
   firstLineEntries: () => { s: Record<string, unknown>; line: string; title: string }[];
+  /** BEUK:poemcard: a poem for its card (src/editor/poemCard.ts); null for a section that is no poem. */
+  poemCardOf: (s: unknown) => PoemCardText | null;
   imIsPlaceholderTitle: (s: string) => boolean;
   // wave 1b: the chapter operations (B2) — 1.0's plans and rules, read against `state`
   chopSplitPlan: (s: unknown, pos: number) => { c1: string; c2: string; title: string; lifted: boolean; sc1: unknown[]; sc2: unknown[]; cards1: SceneCard[]; cards2: SceneCard[] } | null;

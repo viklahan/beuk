@@ -24,6 +24,8 @@ import {
   type PoemCadence,
   type PoemGap,
 } from './poem';
+import { PoemShareDialog } from './PoemShare';
+import { isAgoraExportAllowed, useAgoraState } from '../agora/state';
 
 /* BEUK:poemmode — Poem Mode on the writer's desk (the rules are in poem.ts):
 
@@ -48,6 +50,9 @@ import {
      where its lines begin (the book's stylesheet mirrors, as it does for a
      verse block), so there "left" is named Right and "right" is named Left;
      what is stored is the same.
+
+     Share poem opens the poem's own dialog (PoemShare.tsx): its card as a
+     picture, and a reading link to this one page.
 
    Both show only what the section stores (usePoem re-reads it when the
    section changes, here or in another tab), so they can never disagree
@@ -177,6 +182,9 @@ export function PoemStrip({
 }) {
   const { t, lang } = useLocale();
   const cadence = usePoemCadence(editor, poem.on);
+  const [sharing, setSharing] = useState(false);
+  // a circle's book leaves the studio only by its owner or a co-author (the Export button's own rule)
+  const maySend = isAgoraExportAllowed(useAgoraState().activeBook);
   if (!poem.on) return null;
 
   const fmt = (n: number) => new Intl.NumberFormat(lang).format(n);
@@ -229,6 +237,11 @@ export function PoemStrip({
         >
           {t('poem.keepWhole')}
         </button>
+        {maySend && (
+          <button type="button" id="btnPoemShare" className="poem-keep-btn poem-share-btn" aria-haspopup="dialog" onClick={() => setSharing(true)}>
+            {t('poem.share')}
+          </button>
+        )}
       </div>
       <div className="poem-strip-row poem-strip-sub">
         <div className="poem-bg-group" id="segPoemBg" role="group" aria-label={t('poem.bgAria')}>
@@ -269,6 +282,7 @@ export function PoemStrip({
           )}
         </div>
       </div>
+      {sharing && maySend && <PoemShareDialog ydoc={ydoc} section={section} onClose={() => setSharing(false)} />}
     </div>
   );
 }

@@ -54,7 +54,7 @@ export const EXTRA_ROOTS = [
   'sectionChars', 'emptyOut', 'inBook', 'sectionComplete', 'READ_WPM', 'AUTO_TYPES',
   // studio-2 task 4: the generated-page editor's values (renderGenEditor: the half title's lines, the contents heading;
   // its entries are sectionLabel's, lifted below for the store audit), 1.0's own, read against `state`
-  'halfTitleLine1', 'halfTitleLine2', 'tocHeadingOf', 'tocHeadingDefault', 'contentsLabel', 'poemFirstLine', 'firstLineEntries', 'poemAlignOf',
+  'halfTitleLine1', 'halfTitleLine2', 'tocHeadingOf', 'tocHeadingDefault', 'contentsLabel', 'poemFirstLine', 'firstLineEntries', 'poemCardOf', 'poemAlignOf',
   'chopSplitPlan', 'chopMergePlan', 'chopMergeWhy', 'chopNumberStyle', 'chopStyleFits', 'chopName', 'chopSig', 'chopCanDelete', 'chopCanDuplicate',
   'chopCanSplitKind', 'chopGenerated', 'chopChapters', 'chopNumbers', 'chopClone', 'normalizeScenes', 'CHOP_TOAST_MS',
   // Batch 1 (2026-12-08): Recently removed, 1.0's own entry rules (serializeBook packs the list through them)
