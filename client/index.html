@@ -23616,6 +23616,7 @@
          poems, not chapter numbers), and one without a title by its first line, as an untitled poem is always cited.
          A poem with neither keeps sectionLabel's name. The sidebar and every other label are sectionLabel's still. */
       function contentsLabel(s) {
+        if (s.type === "firstlines") return tocHeadingOf(s); /* the page's own heading: its title may be empty, and a page is never without a name */
         if (!poemAlignOf(s)) return sectionLabel(s);
         return String(s.title || "").trim() ? s.title : (poemFirstLine(s) || sectionLabel(s));
       }
@@ -58710,7 +58711,7 @@
       };
       function epubPlanPage(p, tocHref) {
         if (p.plate) return xhtmlDoc("Plate — " + (p.section.title || "Chapter"), plateHtml(p.section, true, false, true), "");
-        const title = p.section.kind === "body" ? (p.section.title || "Chapter") : p.section.title;
+        const title = p.section.kind === "body" ? (p.section.title || "Chapter") : p.section.type === "firstlines" ? tocHeadingOf(p.section) : p.section.title;
         return xhtmlDoc(title, sectionHtml(p.section, true, false, { skipPlate: true, tocHref: tocHref }), EPUB_TYPES[p.section.type] || "");
       }
       /* epubFiles with its section pages written ahead (`made`: file → page), a slice at a time, the page given back
@@ -61979,7 +61980,7 @@
           if (tp) return withVolumeContext(vol, () => xhtmlDoc(vm.title || "Title Page", sectionHtml(tp, true), EPUB_TYPES.titlepage || ""));
           return xhtmlDoc(vm.title || "Title Page", volumeTitlePageHtml(vol), "titlepage");
         }
-        return withVolumeContext(vol, () => xhtmlDoc(entry.section.kind === "body" ? (entry.section.title || "Chapter") : entry.section.title, sectionHtml(entry.section, true), EPUB_TYPES[entry.section.type] || ""));
+        return withVolumeContext(vol, () => xhtmlDoc(entry.section.kind === "body" ? (entry.section.title || "Chapter") : entry.section.type === "firstlines" ? tocHeadingOf(entry.section) : entry.section.title, sectionHtml(entry.section, true), EPUB_TYPES[entry.section.type] || ""));
       }
       function boxSetTitle() {
         const vols = boxSetVolumesAll();

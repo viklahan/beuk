@@ -144,6 +144,17 @@ describe('the Index of First Lines', () => {
     expect(files()['OEBPS/Text/firstlines.xhtml']).toContain('<h1 class="toc-title">First Lines</h1>');
   });
 
+  it('goes by its heading in the navigation and its own <title>, and is never nameless (EPUBCheck refuses both empty)', () => {
+    for (const [heading, says] of [['', 'Index of First Lines'], ['Every First Line', 'Every First Line']] as const) {
+      const b = COLLECTION();
+      Object.assign((b.sections as Rec[]).at(-1)!, { title: '', tocHeading: heading });
+      on(b);
+      const f = files();
+      expect(f['OEBPS/Text/firstlines.xhtml']).toContain('<title>' + says + '</title>');
+      expect(f['OEBPS/nav.xhtml']).toContain('href="Text/firstlines.xhtml">' + says + '</a>');
+    }
+  });
+
   it('a book with no poem is written byte for byte as before: no index, no class of one, no rule', () => {
     const b = structuredClone(fixtures('all').find((f) => f.name === 'real/lantern-coast-book-one')!.book);
     on(b);
