@@ -282,9 +282,10 @@ test('a course cover, when set, is a real file under client/ and leads the cours
     // Sectioned: the course sits in its band, with its level and counts.
     assert.match(html, /<section class="band" aria-labelledby="sec-1">\s*<div class="band-h">\s*<h2 id="sec-1">Start here<\/h2>\s*<p>The whole studio, end to end, on one book\.<\/p>/);
     assert.match(html, /<span class="lv" title="Level: Novice"><span class="bars" aria-hidden="true"><i class="on"><\/i><i><\/i><i><\/i><\/span>Novice<\/span><span class="n">12 lessons<\/span>/);
-    assert.match(html, /<h2 id="sec-2">While you write<\/h2>[\s\S]*?href="\/school\/the-working-draft"/, 'the second band holds The working draft');
-    assert.match(html, /<h2 id="sec-3">Make it print<\/h2>[\s\S]*?href="\/school\/print-properly"/, 'the third band holds Print, properly');
-    assert.match(html, /<h2 id="sec-4">Books in company<\/h2>[\s\S]*?href="\/school\/beta-readers"/, 'the fourth band holds Beta readers');
+    assert.match(html, /<h2 id="sec-2">From the Studio<\/h2>[\s\S]*?href="\/school\/chapter-content"/, 'the second band holds the two-minute tours');
+    assert.match(html, /<h2 id="sec-3">While you write<\/h2>[\s\S]*?href="\/school\/the-working-draft"/, 'the third band holds The working draft');
+    assert.match(html, /<h2 id="sec-4">Make it print<\/h2>[\s\S]*?href="\/school\/print-properly"/, 'the fourth band holds Print, properly');
+    assert.match(html, /<h2 id="sec-7">Books in company<\/h2>[\s\S]*?href="\/school\/beta-readers"/, 'the last band holds Beta readers');
   } finally {
     await s.close();
   }
@@ -301,7 +302,7 @@ test('sections.md: names in order, each with a blurb; a course must name a liste
   assert.throws(() => parseSections('stray\n## A\nx\n', 'x.md'), /before the first/);
   assert.deepEqual(parseSections('<!-- a\nnote -->\n## A\nx\n', 'x.md'), [{ name: 'A', blurb: 'x' }]);
   const c = loadSchoolContent('en');
-  assert.deepEqual(c.sections.map((s) => s.name), ['Start here', 'While you write', 'Make it print', 'Export and more', 'Narration', 'Books in company']);
+  assert.deepEqual(c.sections.map((s) => s.name), ['Start here', 'From the Studio', 'While you write', 'Make it print', 'Export and more', 'Narration', 'Books in company']);
   const pp = c.courseBySlug.get('print-properly');
   assert.ok(pp);
   assert.equal(pp.lessons.length, 6);

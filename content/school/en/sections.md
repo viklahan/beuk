@@ -5,6 +5,9 @@
 ## Start here
 The whole studio, end to end, on one book.
 
+## From the Studio
+One part of the studio at a time, two minutes each.
+
 ## While you write
 Notes, plans and a way back, for the long middle of a book.
 
