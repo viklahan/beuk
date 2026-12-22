@@ -17,6 +17,12 @@ shows the chapter you are writing alone.
 Also fixed: in Zen the page scrolls inside itself again. Since the side pane arrived it ran down behind Zen's own
 controls, and typewriter scrolling did nothing there.
 
+## 2026-12-22 — Research files beside the page
+
+The pane beside the page has a Research tab when the book's Notebook holds files. Pick one and read it while you
+write: a map, a PDF, a recording, a clip, a text file, a Word document or a saved web page, shown as the Notebook
+shows it. It is for reading; files are added and removed in the Notebook, as before.
+
 ## 2026-12-22 — A series you left stays left
 
 A series Covenant you leave or rename on one device no longer comes back from another. When you left a series on

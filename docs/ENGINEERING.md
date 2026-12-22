@@ -8143,6 +8143,13 @@ the book.
 - **Zen** shows the open chapter alone. Its column rules (`environment.css`) had named `#panelContent > .desk`, which
   the split view's two wrappers broke, so `#manuscript` no longer scrolled inside itself; they now name the wrappers.
 
+## Studio: research files in the side pane (2.0, 2026-12-22)
+
+`FilesRefTab` in `studio/src/revision/SplitReferencePane.tsx`: the Notebook's own `RsView` (exported, with an `id`
+so both can stand on the page) over the files `readResearch` gives, chosen from a list. The tab is there only while
+the book has research files; the device remembers the tab, so a book without any opens the pane on its first tab.
+Nothing is written. Headless Chromium has no PDF viewer: there a PDF was checked to its frame, not to its pages.
+
 ## Gemini drops: the first pass (tools/gemini-drop)
 
 Features V builds with Gemini in Google AI Studio arrive as a whole copy of

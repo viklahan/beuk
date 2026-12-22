@@ -33595,3 +33595,43 @@ The switch at the end of the desk's toolbar, its two tooltips, and the tooltip o
 - **mr** मराठी *(UNSIGNED)*: `हे प्रकरण उघडा`
 - **ja** 日本語 *(UNSIGNED)*: `この章を開く`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `打开这一章`
+
+## 80. The side pane: research files (2 keys, new — all 14 non-English packs UNSIGNED)
+
+The Research tab of the pane beside the page, and its tooltip. The words for research files and the Notebook follow each pack's own (`rs.filesLab`, `nb.title`). Drafts by Claude.
+
+### `next.rev.tabFiles`
+
+- **en** (source): Research
+- **es** Español *(UNSIGNED)*: `Documentación`
+- **fr** Français *(UNSIGNED)*: `Recherche`
+- **de** Deutsch *(UNSIGNED)*: `Recherche`
+- **it** Italiano *(UNSIGNED)*: `Ricerche`
+- **pt** Português *(UNSIGNED)*: `Pesquisa`
+- **nl** Nederlands *(UNSIGNED)*: `Onderzoek`
+- **pl** Polski *(UNSIGNED)*: `Pliki`
+- **ru** Русский *(UNSIGNED)*: `Материалы`
+- **tr** Türkçe *(UNSIGNED)*: `Araştırma`
+- **ar** العربية *(UNSIGNED)*: `البحث`
+- **hi** हिन्दी *(UNSIGNED)*: `रिसर्च`
+- **mr** मराठी *(UNSIGNED)*: `संशोधन`
+- **ja** 日本語 *(UNSIGNED)*: `資料`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `资料`
+
+### `next.rev.tabFilesTip`
+
+- **en** (source): Read one of the Notebook's research files beside the page
+- **es** Español *(UNSIGNED)*: `Leer uno de los archivos de documentación del cuaderno junto a la página`
+- **fr** Français *(UNSIGNED)*: `Lire un des fichiers de recherche du carnet à côté de la page`
+- **de** Deutsch *(UNSIGNED)*: `Eine Recherchedatei aus dem Notizbuch neben der Seite lesen`
+- **it** Italiano *(UNSIGNED)*: `Leggi uno dei file di ricerca del taccuino accanto alla pagina`
+- **pt** Português *(UNSIGNED)*: `Ler um dos ficheiros de pesquisa do caderno ao lado da página`
+- **nl** Nederlands *(UNSIGNED)*: `Lees een onderzoeksbestand uit het notitieboek naast de pagina`
+- **pl** Polski *(UNSIGNED)*: `Czytaj plik z researchu z notatnika obok strony`
+- **ru** Русский *(UNSIGNED)*: `Читать файл материалов из записной книжки рядом со страницей`
+- **tr** Türkçe *(UNSIGNED)*: `Defterdeki araştırma dosyalarından birini sayfanın yanında oku`
+- **ar** العربية *(UNSIGNED)*: `اقرأ أحد ملفات البحث في الدفتر بجانب الصفحة`
+- **hi** हिन्दी *(UNSIGNED)*: `नोटबुक की कोई रिसर्च फ़ाइल पृष्ठ के बगल में पढ़ें`
+- **mr** मराठी *(UNSIGNED)*: `नोटबुकमधील संशोधनाची एखादी फाइल पानाशेजारी वाचा`
+- **ja** 日本語 *(UNSIGNED)*: `ノートの資料ファイルをページの横で読む`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `在页面旁边阅读笔记本里的资料文件`
