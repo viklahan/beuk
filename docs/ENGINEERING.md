@@ -138,7 +138,7 @@ stored server-side as a SHA-256 hash.
 | `/api/housekeeping/*` | the admin surface — **404 to everyone who is not a signed-in admin** (see Housekeeping) |
 | `GET /api/health` | `{ok, db}` liveness |
 | `GET /api/status` | public, scrubbed health summary: app, version, build stamp, db up/down, latest Self-checks outcome (see Warmth) |
-| `GET /api/config/public` | public config for pages/clients: support contact (`email`, `name`, `replyPromise` — each `null` until set in `.env`) + Ko-fi jar URL (or `null`) + `aris: true` only while `ARIS_ENABLED` is on (absent otherwise; the landing page shows its Aris links from it) |
+| `GET /api/config/public` | public config for pages/clients: support contact (`email`, `name`, `replyPromise` — each `null` until set in `.env`) + Ko-fi jar URL (or `null`) + `aris: true` only while `ARIS_ENABLED` is on (absent otherwise; the landing page shows its BYOK links from it) |
 | `GET /help/` · `/help/<slug>` · `/help/errors` · `/help/errors/<code>` | public, server-rendered Help pages from `content/help/` (see Help & Support); `/help/<old>.html` and `/help/index.html` answer **301** to the new URLs |
 | `GET /help/search?q=` · `POST /help/search` | public, the no-JavaScript search results page (the form posts, so a long pasted message fits) |
 | `GET /api/help/search?q=` · `POST /api/help/search {q}` | public help search → `{q, codes, errors, guides, sections, total, trigram, logId}`; exact codes first, then full text, then trigram; **429** + `Retry-After` past the per-IP limit (30 burst, one more every 2 s); 400 without `q` |
@@ -5515,6 +5515,31 @@ The same Compose file runs locally — only `.env` differs.
   `APP_BASE_URL`). The landing page and every Help page carry Open Graph
   and Twitter card tags over one 1200 × 630 preview image
   (`client/site/og.png`).
+
+## The writer's AI key: one place, used everywhere (2026-12-22)
+
+- To writers these tools are BYOK (V, 2026-12-22): Aris is Beuk's own editor, who uses no key and no outside AI. The
+  code, `/api/aris`, `ARIS_ENABLED` and the `aris_*` tables keep their old name; no writer-facing text of a key-based
+  tool does. The page is `/byok` (`content/byok.md`); `/aris` leads there until her own page is made.
+- The key is entered, tested, chosen and removed only on `/account#ai-key` (`client/account/ai-key.js`; present while
+  `ARIS_ENABLED` is on). `/byok` has the opt-in and shows which key is in use. No feature asks for a
+  key of its own, and no client names a key or a model: a `provider` or `model` sent to `/draft` or `/editorial` is ignored.
+- `src/aris/key.ts` is the only way to call a provider. `keyInUse(db, config, userId, job)` answers with the key the
+  writer chose (`aris_settings.key_in_use`, else their first saved one) and the model for that kind of work
+  (`aris_keys.models[job]`, else `aris_keys.model`, else `DEFAULT_MODELS`). `recordUse` writes the row in
+  `aris_key_uses` BEFORE the call and its outcome after: no record, no call. A new feature that uses AI goes through
+  both, adds its job to `JOBS`, and is named on the BYOK page (`content/byok.md`, "Where it works in the
+  studio").
+- `POST /api/aris/key/:provider/test` asks the provider about the key and its models and spends no tokens. OpenRouter's
+  model list is public, so its key is checked at `GET /key`; an OpenAI-compatible service with no
+  model list, or one that shows it to a made-up key too, answers `keyChecked: false`, and the page says so.
+- Drafts and editorial reads stream when the body asks `stream: true` (`src/aris/sse.ts`): `start` (key and model),
+  `text`, then `done` or `error`. When the browser goes, the provider call is aborted and recorded as `stopped`.
+- What the writer sees in the studio is `studio/src/aris/use.ts`: the key named where a call can be started, "Using
+  your key" beside the BYOK switch while one is out, and the key and model under the proposal, with "what was sent".
+- A call reads the shelf's copy, so the studio saves what is unsaved before a call (`studio/src/aris/shelf.ts`).
+- The series Covenant reaches the prompt through `covenantEntries` (`src/aris/prompts.ts`) in the shape the studio saves;
+  entries marked `ai: 'never'` stay home, and a book outside a series sends none.
 
 ## Accounts — your typesetting portal (/account)
 

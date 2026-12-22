@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createServer, type Server, type ServerResponse } from 'node:http';
 import { after, before, test } from 'node:test';
+import { DEFAULT_MODELS } from '../src/aris/key.js';
 import { verifyProposalToken } from '../src/aris/token.js';
 import { Client, createTestDb, registerUser, startTestServer } from './helpers.js';
 
@@ -100,12 +101,12 @@ test('a beat drafts prose and mints a verifiable token', async () => {
   }
 });
 
-test('no stored key is a clean 400 naming the /aris page', async () => {
+test('no stored key is a clean 400 naming the account page', async () => {
   const { server, client, manuscriptId } = await boot({ withKey: false });
   try {
     const r = await client.post('/api/aris/draft', body(manuscriptId));
     assert.equal(r.status, 400);
-    assert.deepEqual(r.body, { error: 'no openrouter key on your /aris page' });
+    assert.deepEqual(r.body, { error: 'no AI key yet — add one under "Your AI key" on your account page' });
   } finally {
     await server.close();
   }
@@ -167,13 +168,24 @@ test("the covenant of the manuscript's series reaches the prompt", async () => {
   try {
     const put = await client.put(`/api/series-covenants/${encodeURIComponent('salt road saga')}`, {
       name: 'Salt Road Saga',
-      doc: { entries: [{ id: 'e1', kind: 'character', name: 'Mara', note: 'one-eyed ferrywoman' }] },
+      // the shape the studio saves (bibleNormalizeEntry; src/book/schema.ts BibleEntry)
+      doc: {
+        entries: [
+          { id: 'e1', type: 'character', name: 'Mara', aliases: [], description: 'one-eyed ferrywoman', notes: 'Never swears.\n' + 'long '.repeat(400), imageId: null, tags: [], exactCase: false, exclude: [], facts: { f1: 'left', gone: 'orphan fact' } },
+          { id: 'e2', type: 'place', name: 'Gullwick', aliases: [], description: 'the secret harbour', notes: '', imageId: null, tags: [], exactCase: false, exclude: [], ai: 'never' },
+        ],
+        fields: { character: [{ id: 'f1', label: 'Eye lost' }] },
+      },
     });
     assert.ok(put.status === 200 || put.status === 201, `covenant put ${put.status}`);
     handler = ok('x');
     const r = await client.post('/api/aris/draft', body(manuscriptId));
     assert.equal(r.status, 200);
-    assert.match(JSON.stringify(seenBody), /one-eyed ferrywoman/);
+    const sent = JSON.stringify(seenBody);
+    assert.match(sent, /- character · Mara: one-eyed ferrywoman Eye lost: left\. Never swears\. long /);
+    assert.doesNotMatch(sent, /orphan fact/);
+    assert.doesNotMatch(sent, /Gullwick|secret harbour/, "an entry marked ai: 'never' stays home");
+    assert.ok(sent.split('long ').length < 150, 'one entry’s notes cannot fill the budget');
   } finally {
     await server.close();
   }
@@ -204,7 +216,7 @@ test('a stored key the server cannot read is an honest 409, not a 500', async ()
     await db.query("update aris_keys set key_ciphertext = 'not-a-real-ciphertext' where provider = 'openrouter'");
     const r = await client.post('/api/aris/draft', body(manuscriptId));
     assert.equal(r.status, 409);
-    assert.deepEqual(r.body, { error: 'your openrouter key could not be read — re-enter it on your /aris page' });
+    assert.deepEqual(r.body, { error: 'your openrouter key could not be read — enter it again on your account page' });
   } finally {
     await server.close();
   }
@@ -245,13 +257,13 @@ test("a key's stored model wins over the model the client sent", async () => {
   }
 });
 
-test('a key with no stored model falls back to the client model', async () => {
+test('a key with no stored model uses the server default, never what a client sends', async () => {
   const { server, client, manuscriptId } = await boot();
   try {
     handler = (res) => json(res, 200, { choices: [{ message: { content: 'Salt.' } }] });
     const r = await client.post('/api/aris/draft', body(manuscriptId, { model: 'client/default' }));
     assert.equal(r.status, 200);
-    assert.equal(seenBody.model, 'client/default');
+    assert.equal(seenBody.model, DEFAULT_MODELS.openrouter);
   } finally {
     await server.close();
   }

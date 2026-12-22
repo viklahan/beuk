@@ -1,10 +1,15 @@
+export type ArisJob = 'write' | 'rewrite' | 'summarize' | 'editorial';
+/** The key every feature calls with (chosen on the account page), and the model each kind of work uses. */
+export type KeyInUse = { provider: string; last4: string; models?: Partial<Record<ArisJob, string | null>> };
+
 export interface ArisStatus {
   enabled: boolean;
   optedIn: boolean;
-  /** Has this account ever summoned Aris? A known account that sent it away gets the dormant laurel. */
+  /** Has this account ever turned BYOK on? A known account that turned it off gets the dim switch. */
   known: boolean;
   voice: string;
   keys: unknown[];
+  inUse?: KeyInUse | null;
 }
 
 let status: ArisStatus | null = null;

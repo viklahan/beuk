@@ -13,7 +13,6 @@ import { mountAris } from '../src/aris/index';
 import { setArisFetch } from '../src/aris/net';
 import { setInsertRetryMs } from '../src/aris/flow';
 import { insertFailure, resetArisState, setArisStatus } from '../src/aris/state';
-import { DEFAULT_MODELS } from '../src/aris/propose';
 
 /* Task 10: the summon menu, the ghost proposal, and the insert flow, on a real chapter editor (TipTap on a Y fragment)
    in jsdom, with the server answered by an injected fetch. */
@@ -193,7 +192,7 @@ describe('aris summon', () => {
     expect([...g!.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Insert', 'Edit first', 'Discard', 'retry']);
     const d = posted('/api/aris/draft');
     expect(d).toHaveLength(1);
-    expect(d[0].body).toEqual({ manuscriptId: MS, sectionId: 'sec-1', action: 'continue', cursorOffset: 0, provider: 'anthropic', model: DEFAULT_MODELS.anthropic });
+    expect(d[0].body).toEqual({ manuscriptId: MS, sectionId: 'sec-1', action: 'continue', cursorOffset: 0, stream: true });
   });
 
   it('insert lands the text, records the facts, and clears the ghost', async () => {

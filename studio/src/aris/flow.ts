@@ -5,22 +5,36 @@ import { editorSection } from '../editor/active';
 import { toBook } from '../editor/bridge';
 import { cloudFacts } from '../closure/index';
 import { editorText } from '../editor/insert';
-import { ghostAt, ghostPlugin, insertGhost, rangeText, showGhost, showNotice, type Replace } from './ghost';
+import { ghostAt, ghostPlugin, insertGhost, noteGhost, rangeText, showGhost, showNotice, writeGhost, type Replace } from './ghost';
 import type { MenuChoice } from './menu';
 import { apiFetch } from './net';
 import { propose, type ProposeAction, type ProposeArgs } from './propose';
 import { selectionPlugin } from './selection';
 import { setInsertFailure } from './state';
+import { showSent } from './sent';
 import { summonPlugin } from './summon';
+import { keyWords } from './use';
 
 /* The flow from a menu choice to the audit row: propose → the ghost → Insert (or Edit first, Discard, retry) →
    POST /api/aris/insert with the facts the insert measured. */
 
-/** Ask for a proposal with `args` and show it at `at` (the pending note first). A ghost replaced or discarded while
- *  the request was out drops its answer. */
+/** Ask for a proposal with `args` and show it at `at` (the pending note first, saying whose key is at work, then
+ *  the text as it is written). A ghost replaced, discarded or stopped while the request was out ends the request: nobody
+ *  is waiting for the rest, and the writer's key stops being spent. */
 async function ask(editor: Editor, at: number, args: ProposeArgs, replace?: Replace): Promise<void> {
-  const mine = showNotice(editor, at, 'pending', 'drafting…', undefined, replace);
-  const r = await propose(args);
+  const out = new AbortController();
+  const mine = showNotice(editor, at, 'pending', 'drafting with your key…', () => out.abort(), replace);
+  const stillMine = () => {
+    const live = !editor.isDestroyed && ghostAt(editor.state)?.ver === mine;
+    if (!live) out.abort();
+    return live;
+  };
+  const watch = setInterval(stillMine, 500); // a model that thinks first sends nothing for a while: look anyway
+  const r = await propose(args, {
+    signal: out.signal,
+    onKey: (k) => { if (stillMine()) noteGhost(editor, mine, `drafting with ${keyWords(k)}…`); },
+    onText: (soFar) => { if (stillMine()) writeGhost(editor, mine, lf(soFar)); },
+  }).finally(() => clearInterval(watch));
   if (editor.isDestroyed) return;
   const g = ghostAt(editor.state);
   if (!g || g.ver !== mine) return;
@@ -36,10 +50,13 @@ async function ask(editor: Editor, at: number, args: ProposeArgs, replace?: Repl
   }
   // line endings as the page holds them: an untouched proposal must never read as edited because of a carriage return
   const proposal = lf(r.text);
+  const by = r.key ? `written with ${keyWords(r.key)}` : '';
+  const facts = [by, r.cut ? 'it stopped at the model’s length limit, so it may end early' : ''].filter(Boolean).join(' · ');
   showGhost(editor, g.at, proposal, (res, text) => {
-    if (res === 'insert') void insert(editor, r.token, proposal, lf(text ?? proposal));
+    if (res === 'sent') showSent(r.sent ?? []);
+    else if (res === 'insert') void insert(editor, r.token, proposal, lf(text ?? proposal));
     else again(res);
-  }, g.replace);
+  }, g.replace, { facts, sent: !!r.sent?.length });
 }
 
 let insertRetryMs = 2000;
@@ -69,7 +86,7 @@ async function insert(editor: Editor, token: string, proposal: string, text: str
     return;
   }
   // the writer's text stands; only the record failed — said plainly, never reverted
-  const why = r ? String(r.__error) : 'Aris could not be reached';
+  const why = r ? String(r.__error) : 'the server could not be reached';
   setInsertFailure(why);
   console.warn('[aris] the insert is in your text, but its record was not kept: ' + why);
   if (!editor.isDestroyed)

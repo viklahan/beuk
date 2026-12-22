@@ -11,7 +11,7 @@ import type { CalendarClaim, CountClaim, EditorialClaims, EditorialFinding, Trav
  * part of the report. Arithmetic never happens here (src/aris/ledger.ts).
  */
 export const EDITORIAL_WINDOW_CHARS = 24_000;
-export const EDITORIAL_MAX_TOKENS = 4096;
+export const EDITORIAL_MAX_TOKENS = 8192;
 // Must leave most of EDITORIAL_MAX_TOKENS (~4 chars/token) for the findings
 // and claims: a digest that filled the output budget would cut the reply
 // mid-JSON on exactly the long books the lens targets.

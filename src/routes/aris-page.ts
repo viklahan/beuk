@@ -1,70 +1,26 @@
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { Router, type NextFunction, type Request, type Response } from 'express';
-import { loadPersona } from '../aris/persona.js';
 import type { Config } from '../config.js';
-import type { Db } from '../db.js';
-import { getHelpContent } from '../help/content.js';
-import { chrome } from '../help/render.js';
-import { readShelfStatus } from '../help/status.js';
-import { renderMarkdown } from '../warmth/markdown.js';
 import { clientDir } from '../warmth/pages.js';
 
 /**
- * /aris — the only page that explains Aris and the only place its opt-in
- * lives. Since the 2026-11-18 relaunch it reads as a product launch:
+ * /aris — Aris is Beuk's own editor, who uses no key and no outside AI (V, 2026-12-22). Her page is still to be made, so
+ * the address leads to /byok, where the key-based tools that used to carry her name are explained. What her page was
+ * built with stays here for the next one: the hero that gathers into her name (client/aris/calling.js), the opened-card
+ * dialog (client/aris/journey.js), the styles, and the six card pictures.
  *
- *   1. THE CALLING — a live hero (client/aris/calling.js): motes gather
- *      into a dense A; a click or scroll bursts them; they settle as the
- *      name. The writer can stir them; Aris composes itself again.
- *   2. THE JOURNEY — six cards (the landing's voyage pattern), each a
- *      station of the persona's "## Page" copy, opened on click. The
- *      markdown stays the single source: this file only slices it by its
- *      own "### " headings and fails loudly if one goes missing.
- *   3. THE ALTAR — the opt-in, voice and keys controls, filled by
- *      client/aris/aris.js from /api/aris/status.
- *
- *   GET /aris               the page
- *   GET /aris/aris.js       the controls' script
+ *   GET /aris               302 to /byok
  *   GET /aris/aris.css      the styles
  *   GET /aris/calling.js    the hero engine
+ *   GET /aris/journey.js    the card dialog
  *   GET /aris/cards/1..6    a card's image: the writer drops
  *                           card-<n>.webp/.jpg/.jpeg/.png into
  *                           content/aris/cards/; until then a built-in
  *                           SVG placeholder answers, never a broken image
  *
- * With ARIS_ENABLED unset none of these exist: they fall through to the
- * site's ordinary 404.
+ * With ARIS_ENABLED unset none of these exist: they fall through to the site's ordinary 404.
  */
-
-/** The six stations of the journey: face title + which "### " slice of
- *  persona.md's "## Page" fills the opened card ('' = the intro). */
-const CARDS: { title: string; section: string }[] = [
-  { title: 'The noblest reader', section: '' },
-  { title: 'The five nevers', section: 'What Aris will never do' },
-  { title: 'The calling', section: 'How you call it' },
-  { title: 'The key', section: 'Your key, in plain words' },
-  { title: 'The journey', section: 'What travels, and where' },
-  { title: 'The ledger', section: 'The ledger' },
-];
-/** Rendered with the altar, not as cards: the switch, the voices, and the
- *  key walkthrough sitting directly above the form it documents. */
-const ALTAR_SECTIONS = ['Turning it on', 'Two voices, later', 'Your key, step by step'];
-/** The hero's flanking panels: is/is-not to the left of the stage, the
- *  call to the right. calling.js reveals them when the name settles; on
- *  narrow screens the same copy stacks below the hero instead. */
-const THRESHOLD_SECTIONS = ['Is, and is not', 'When you call'];
-
-/** Slice "## Page" by its own "### " headings; '' keys the intro. */
-function pageSections(md: string): Map<string, string> {
-  const parts = md.split(/^### +/m);
-  const sections = new Map<string, string>([['', parts[0].trim()]]);
-  for (const part of parts.slice(1)) {
-    const nl = part.indexOf('\n');
-    sections.set(part.slice(0, nl).trim(), part.slice(nl + 1).trim());
-  }
-  return sections;
-}
 
 const CARD_EXTS = ['webp', 'jpg', 'jpeg', 'png'] as const;
 const CARD_TYPES: Record<string, string> = { webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' };
@@ -83,7 +39,7 @@ const CARD_PLACEHOLDER = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6
   </g>
 </svg>`;
 
-export function arisPageRoutes(db: Db, config: Config): Router {
+export function arisPageRoutes(config: Config): Router {
   const router = Router();
 
   const asset = (file: string, type: string) => async (_req: Request, res: Response, next: NextFunction) => {
@@ -97,7 +53,6 @@ export function arisPageRoutes(db: Db, config: Config): Router {
     }
   };
   router.get('/aris/aris.css', asset('aris.css', 'css'));
-  router.get('/aris/aris.js', asset('aris.js', 'application/javascript'));
   router.get('/aris/calling.js', asset('calling.js', 'application/javascript'));
   router.get('/aris/journey.js', asset('journey.js', 'application/javascript'));
 
@@ -122,93 +77,9 @@ export function arisPageRoutes(db: Db, config: Config): Router {
     }
   });
 
-  router.get(['/aris', '/aris/'], async (_req, res, next) => {
-    try {
-      if (!config.arisEnabled) return next();
-      const sections = pageSections(loadPersona().page);
-      const slice = (name: string): string => {
-        const s = sections.get(name);
-        if (s === undefined) throw new Error(`persona.md ## Page: missing "### ${name}" — the /aris cards slice by it`);
-        return s;
-      };
-      // A card face opens the shared plate dialog (client/aris/journey.js):
-      // the art keeps its 3:2 shape beside the copy instead of stretching
-      // into a banner. The copy rides along in a <template> per card.
-      const cards = CARDS.map(
-        (c, i) => `<article class="aris-card">
-  <button type="button" class="aris-card-face" aria-haspopup="dialog">
-    <img src="/aris/cards/${i + 1}" alt="" loading="lazy" width="600" height="400" />
-    <span class="aris-card-kicker">Journey with Aris · ${i + 1} of ${CARDS.length}</span>
-    <span class="aris-card-title">${c.title}</span>
-  </button>
-  <template class="aris-card-copy">
-${renderMarkdown(slice(c.section))}
-  </template>
-</article>`,
-      ).join('\n');
-      const plate = `<dialog class="aris-plate" aria-label="Journey with Aris, opened">
-  <button type="button" class="aris-plate-close" aria-label="Close">✕</button>
-  <img alt="" />
-  <div class="aris-plate-text">
-    <p class="aris-card-kicker"></p>
-    <h3 class="aris-plate-title"></h3>
-    <div class="aris-plate-body"></div>
-  </div>
-</dialog>`;
-      const altar = ALTAR_SECTIONS.map((name) => `<h3>${name}</h3>\n${renderMarkdown(slice(name))}`).join('\n');
-      const threshold = THRESHOLD_SECTIONS.map(
-        (name, i) =>
-          `<aside class="aris-tablet aris-threshold aris-threshold-${i === 0 ? 'left' : 'right'}" data-calling-panel>\n${renderMarkdown(slice(name))}\n</aside>`,
-      ).join('\n');
-      const thresholdStack = `<div class="aris-threshold-stack">\n${THRESHOLD_SECTIONS.map(
-        (name) => `<div class="aris-tablet">\n${renderMarkdown(slice(name))}\n</div>`,
-      ).join('\n')}\n</div>`;
-      // The FAQ: "### Asked and answered" holds bold question lines, each
-      // followed by its answer — split into native <details> plates.
-      const faqParts = slice('Asked and answered').split(/^\*\*(.+?)\*\*\s*$/m);
-      const faqItems: string[] = [];
-      for (let i = 1; i < faqParts.length; i += 2) {
-        faqItems.push(
-          `<details class="aris-faq-item"><summary>${faqParts[i].trim()}</summary>\n${renderMarkdown((faqParts[i + 1] ?? '').trim())}\n</details>`,
-        );
-      }
-      if (!faqItems.length) throw new Error('persona.md ## Page: "### Asked and answered" holds no **question** lines');
-      const faq = `<section class="aris-faq" aria-label="Asked and answered">\n<h2>Asked and answered</h2>\n${faqItems.join('\n')}\n</section>`;
-      const ctx = { config, content: getHelpContent(), status: await readShelfStatus(db, config) };
-      const html = chrome(ctx, {
-        title: 'Aris — Beuk',
-        description: 'Aris, the optional writing companion in Beuk: who it is, what it will and will not do, and how to summon it.',
-        body: `<link rel="stylesheet" href="/aris/aris.css" />
-<article class="aris-page">
-<section class="aris-hero" aria-label="The Calling">
-  <canvas id="calling"></canvas>
-${threshold}
-  <p class="aris-hero-line" data-calling-line>Aris waits at your threshold.</p>
-  <p class="aris-hero-hint" data-calling-hint>click or scroll to call</p>
-</section>
-${thresholdStack}
-<section class="aris-journey" aria-label="Journey with Aris">
-${cards}
-${plate}
-</section>
-${faq}
-<section class="aris-altar" aria-label="Turning it on">
-${altar}
-<section class="aris-controls" id="summon" data-aris-controls aria-label="Summon Aris">
-  <p class="aris-quiet" data-aris-signed-out>Aris is summoned from your account. <a href="/account">Sign in</a> to set it up.</p>
-  <div data-aris-signed-in hidden></div>
-  <p class="aris-msg" data-aris-msg role="status" hidden></p>
-</section>
-</section>
-</article>
-<script src="/aris/calling.js" defer></script>
-<script src="/aris/journey.js" defer></script>
-<script src="/aris/aris.js" defer></script>`,
-      });
-      res.type('html').send(html);
-    } catch (err) {
-      next(err);
-    }
+  router.get(['/aris', '/aris/'], (_req, res, next) => {
+    if (!config.arisEnabled) return next();
+    res.redirect(302, '/byok');
   });
 
   return router;
