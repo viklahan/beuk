@@ -256,7 +256,7 @@ test('weekly pages: front page, a story, a picture; briefs have no page; unknown
 
     assert.equal((await getPage(s.base, '/school/weekly/23/brief-your-words')).status, 404, 'a brief has no page of its own');
     assert.equal((await getPage(s.base, '/school/weekly/25/takeaway')).status, 404, 'a takeaway has no page of its own');
-    assert.equal((await getPage(s.base, '/school/weekly/30')).status, 404);
+    assert.equal((await getPage(s.base, `/school/weekly/${w.latest!.number + 1}`)).status, 404, 'no issue after the latest');
     assert.equal((await getPage(s.base, '/school/weekly/1/nope')).status, 404);
 
     // The School issue was No. 1, then No. 3, then Edition 7, then Edition 15: its stories' old addresses lead to the new ones.
