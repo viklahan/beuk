@@ -84,7 +84,6 @@ test('a copy of one poem holds that poem and nothing else of the book, plain and
   assert.deepEqual(row.images, {});
   assert.doesNotMatch(JSON.stringify(row), OTHERS, 'what is stored for the link names nothing else of the book');
   const html = await page(`/read/${token}`);
-  assert.ok(html.includes('.rd-page p.vs{text-indent:0'), 'the stanzas stand apart'); // only a page with a poem carries the rule (site-pages-identity)
   assert.match(html, /<title>[^<]*Tide[^<]*<\/title>/);
   assert.match(html, /<h1 class="rd-book">Small Hours<\/h1>/);
   assert.match(html, /data-section="stide"/);
@@ -93,6 +92,11 @@ test('a copy of one poem holds that poem and nothing else of the book, plain and
   // asked for another page, it answers with the one it has
   assert.match(await page(`/read/${token}?c=3`), /data-section="stide"/);
   assert.equal((await fetch(`${server.base}/read/${token}/img/im1`)).status, 404);
+  // the look carries the book's own stylesheet; without one, the plain page sets the stanzas apart itself
+  assert.ok(!html.includes('p.vs{'), 'the look page needs no rule of the plain one');
+  await db.query("update shares set look = null where id = $1", [share.id]);
+  const plain = await page(`/read/${token}`);
+  assert.ok(plain.includes('<p class="vs" data-p="1">And so do I.</p>') && plain.includes('.rd-page p.vs{text-indent:0'), 'the stanzas stand apart');
 });
 
 test('refreshed, the copy is still of that poem; gone from the book, the readers keep the copy they have', async () => {
