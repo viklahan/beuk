@@ -36,7 +36,9 @@ const between = (html: string, start: string, end: string) => {
    the School issue Edition 23, and the issues first published as No. 1–6 are
    Editions 21–26. Edition 17 (7 Sept) was the first to carry a leader; the summer
    issues carry one too, except Edition 11, and so do Editions 1, 2 and 7.
-   tips: the takeaway's instructions, five unless said. */
+   tips: the takeaway's instructions, five unless said.
+   These are pins on published editions, so a renumbering or a lost story shows. A new edition needs no line here:
+   wantOf() reads what it carries from its own files, and every check below still runs on it. */
 const SHELF: Record<number, { week: string; lead: string; shorts: string[]; leader?: string; tips?: number }> = {
   1: { week: '2026-05-11', lead: 'the-publishers-sue-meta-and-name-zuckerberg', shorts: ['comics-sell-creators-struggle', 'spanish-ebooks-flatten-audio-climbs', 'epub-sets-a-course-for-iso'], leader: 'a-badge-is-not-a-contract', tips: 3 },
   2: { week: '2026-05-18', lead: 'the-anthropic-deal-gets-its-hearing', shorts: ['koreas-publishers-want-ai-to-pay', 'a-new-keeper-for-the-subject-codes', 'should-an-epub-say-whether-ai-helped'], leader: 'ignore-the-mood-not-the-paperwork', tips: 3 },
@@ -69,14 +71,28 @@ const SHELF: Record<number, { week: string; lead: string; shorts: string[]; lead
   30: { week: '2026-12-21', lead: 'no-way-in-at-bn-press', shorts: ['wattpad-stops-taking-coins', 'october-sets-the-record', 'a-new-paymaster-at-spotify', 'the-copyright-office-moves-out'], tips: 4 },
 };
 const TIP_WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+const SCHOOL_ISSUE = 23;
+/** Every edition but the School one is a news issue. */
+const newsIssues = (w: WeeklyContent) => w.issues.filter((i) => i.number !== SCHOOL_ISSUE);
+const wantOf = (i: Issue): (typeof SHELF)[number] =>
+  SHELF[i.number] ?? { week: i.week, lead: i.lead.slug, shorts: i.shorts.map((x) => x.slug), leader: i.leaders[0]?.slug, tips: i.takeaways[0]?.blocks.length };
+
+/** 1–99 in words, "Thirty-one": written here, not imported, so the page's own wording is checked against something else. */
+const inWords = (n: number) => {
+  const ones = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+  const tens = '- - twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+  const said = n < 20 ? ones[n] : tens[Math.floor(n / 10)] + (n % 10 ? `-${ones[n % 10]}` : '');
+  return said[0].toUpperCase() + said.slice(1);
+};
 
 test('weekly content: the School issue is Edition 23, parses clean, its lead is named, every front and fold story has a summary, every picture is on disk', () => {
   const w = loadWeeklyContent('en');
   assert.deepEqual(checkWeeklyContent(w), []);
-  assert.equal(w.issues.length, 30);
-  assert.deepEqual(w.issues.map((i) => i.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]);
+  const pinned = Math.max(...Object.keys(SHELF).map(Number));
+  assert.ok(w.issues.length >= pinned, `no published edition is missing: ${w.issues.length} on disk, ${pinned} pinned`);
+  assert.deepEqual(w.issues.map((i) => i.number), w.issues.map((_i, k) => k + 1), 'numbered from 1 with no gap');
   assert.deepEqual(w.issues.map((i) => i.week), [...w.issues.map((i) => i.week)].sort(), 'the numbers follow the dates');
-  assert.equal(w.latest!.number, 30);
+  assert.equal(w.latest!.number, w.issues.length, 'the latest is the last');
   // Inline Markdown italicises a pair of underscores, inside an address too: write %5F there.
   for (const i of w.issues) for (const x of i.sources) assert.doesNotMatch(x.html, /href="[^"]*</, `Edition ${i.number}: a source address has markup in it: ${x.text}`);
   const one = w.issueByNumber.get(23)!;
@@ -106,8 +122,9 @@ test('weekly content: the School issue is Edition 23, parses clean, its lead is 
 
 test('weekly content: each news issue has its lead, its short stories in order, one takeaway of five, a weather reading and the source for it', () => {
   const w = loadWeeklyContent('en');
-  for (const [n, want] of Object.entries(SHELF)) {
-    const issue = w.issueByNumber.get(Number(n))!;
+  for (const issue of newsIssues(w)) {
+    const want = wantOf(issue);
+    assert.ok(issue.shorts.length > 0, `Edition ${issue.number} has short stories`);
     assert.equal(issue.week, want.week);
     assert.equal(issue.lead.slug, want.lead);
     assert.equal(issue.lead.byline, 'The Beuk Desk');
@@ -278,10 +295,12 @@ test('weekly pages: front page, a story, a picture; briefs have no page; unknown
     assert.equal((await getPage(s.base, '/school/weekly/2/twenty-four-trims', 'manual')).status, 404);
 
     // A news issue: the Beuk lockup and the weather in the ears, every story whole, the takeaway, the sources, the imprint.
-    for (const [n, want] of Object.entries(SHELF)) {
+    for (const issue of newsIssues(w)) {
+      const n = issue.number;
+      const want = wantOf(issue);
       const page = await getPage(s.base, `/school/weekly/${n}`);
       assert.equal(page.status, 200);
-      assert.ok(page.html.includes(`<span>${editionLabel(w.issueByNumber.get(Number(n))!)}</span>`), `Edition ${n}'s dateline`);
+      assert.ok(page.html.includes(`<span>${editionLabel(issue)}</span>`), `Edition ${n}'s dateline`);
       assert.match(page.html, /<div class="ear logo-ear"><svg class="mark"[^>]*>.*?<\/svg><span class="word">beuk<\/span><span class="sub">beuk\.studio<\/span><\/div>/);
       assert.match(page.html, /<div class="ear wx"><b>The Weather Elsewhere<\/b><svg viewBox="-?\d+ -?\d+ 64 38"/);
       assert.match(page.html, /<p class="mast-tag">The indie publisher's broadsheet<\/p>/);
@@ -432,7 +451,7 @@ test('the stand: /school/weekly shows every issue as a tile, the newest first an
     assert.equal(page.html.split('<h1>').length - 1, 1);
     assert.match(page.html, /<h1>Beuk Weekly<\/h1>/);
     assert.match(page.html, /<a href="\/school\/weekly" aria-current="page">Beuk Weekly<\/a>/, 'the Beuk Weekly tab is current');
-    assert.match(page.html, /<span>Thirty issues on the stand<\/span>/);
+    assert.ok(page.html.includes(`<span>${inWords(w.issues.length)} issues on the stand</span>`), 'the stand counts its issues, in words');
     assert.ok(!page.html.includes('class="banner"') && !page.html.includes('issue-bar'), 'it is the stand, not an issue');
 
     const stand = between(page.html, '<ol class="stand"', '</ol>');
@@ -480,5 +499,7 @@ test('Housekeeping self-check: Beuk Weekly content parses clean', async () => {
   const { testConfig } = await import('./helpers.js');
   const ctx = buildCheckContext(await createTestDb(), testConfig());
   const detail = await SELF_CHECK_CASES.find((c) => c.id === 'weekly.content.parses-clean')!.run!(ctx);
-  assert.match(detail, /30 issue\(s\); latest Edition 30, 2026-12-21: No Way In at B&N Press/);
+  const w = loadWeeklyContent('en');
+  const newest = w.issues[w.issues.length - 1];
+  assert.ok(detail.includes(`${w.issues.length} issue(s); latest Edition ${newest.number}, ${newest.week}: ${newest.banner}`), detail);
 });
