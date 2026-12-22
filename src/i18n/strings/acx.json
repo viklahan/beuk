@@ -68,7 +68,8 @@
       "acx.done": "Audio script downloaded — files: {n}",
       "acx.fail": "Audio script failed: {msg}",
       "acx.empty": "Nothing to narrate yet — add chapters first.",
-      "acx.close": "Close"
+      "acx.close": "Close",
+      "acx.why.index": "An index is for looking things up on the page, so it is left out"
     },
     "es": {
       "acx.secH": "Guion de audio para ACX (Audible)",
@@ -137,7 +138,8 @@
       "acx.done": "Guion de audio descargado — archivos: {n}",
       "acx.fail": "Falló el guion de audio: {msg}",
       "acx.empty": "Aún no hay nada que narrar: añade capítulos primero.",
-      "acx.close": "Cerrar"
+      "acx.close": "Cerrar",
+      "acx.why.index": "Un índice sirve para buscar en la página, así que se omite"
     },
     "fr": {
       "acx.secH": "Script audio pour ACX (Audible)",
@@ -206,7 +208,8 @@
       "acx.done": "Script audio téléchargé — fichiers : {n}",
       "acx.fail": "Échec du script audio : {msg}",
       "acx.empty": "Rien à narrer pour l'instant — ajoutez d'abord des chapitres.",
-      "acx.close": "Fermer"
+      "acx.close": "Fermer",
+      "acx.why.index": "Un index sert à chercher dans la page, il est donc omis"
     },
     "de": {
       "acx.secH": "Hörbuch-Skript für ACX (Audible)",
@@ -275,7 +278,8 @@
       "acx.done": "Hörbuch-Skript heruntergeladen — Dateien: {n}",
       "acx.fail": "Hörbuch-Skript fehlgeschlagen: {msg}",
       "acx.empty": "Noch nichts einzusprechen — fügen Sie zuerst Kapitel hinzu.",
-      "acx.close": "Schließen"
+      "acx.close": "Schließen",
+      "acx.why.index": "Ein Register dient dem Nachschlagen auf der Seite und wird daher ausgelassen"
     },
     "it": {
       "acx.secH": "Copione audio per ACX (Audible)",
@@ -344,7 +348,8 @@
       "acx.done": "Copione audio scaricato — file: {n}",
       "acx.fail": "Copione audio non riuscito: {msg}",
       "acx.empty": "Ancora niente da narrare: aggiungi prima dei capitoli.",
-      "acx.close": "Chiudi"
+      "acx.close": "Chiudi",
+      "acx.why.index": "Un indice serve a cercare sulla pagina, perciò viene escluso"
     },
     "pt": {
       "acx.secH": "Guião de áudio para ACX (Audible)",
@@ -413,7 +418,8 @@
       "acx.done": "Guião de áudio transferido — ficheiros: {n}",
       "acx.fail": "O guião de áudio falhou: {msg}",
       "acx.empty": "Ainda nada para narrar — adicione capítulos primeiro.",
-      "acx.close": "Fechar"
+      "acx.close": "Fechar",
+      "acx.why.index": "Um índice serve para consultar na página, por isso fica de fora"
     },
     "nl": {
       "acx.secH": "Audioscript voor ACX (Audible)",
@@ -482,7 +488,8 @@
       "acx.done": "Audioscript gedownload — bestanden: {n}",
       "acx.fail": "Audioscript mislukt: {msg}",
       "acx.empty": "Nog niets om in te spreken — voeg eerst hoofdstukken toe.",
-      "acx.close": "Sluiten"
+      "acx.close": "Sluiten",
+      "acx.why.index": "Een register is om op de pagina iets op te zoeken en wordt daarom weggelaten"
     },
     "pl": {
       "acx.secH": "Skrypt audio dla ACX (Audible)",
@@ -551,7 +558,8 @@
       "acx.done": "Pobrano skrypt audio — pliki: {n}",
       "acx.fail": "Skrypt audio nie powiódł się: {msg}",
       "acx.empty": "Nie ma jeszcze czego nagrać — najpierw dodaj rozdziały.",
-      "acx.close": "Zamknij"
+      "acx.close": "Zamknij",
+      "acx.why.index": "Indeks służy do wyszukiwania na stronie, więc jest pomijany"
     },
     "ru": {
       "acx.secH": "Аудиосценарий для ACX (Audible)",
@@ -620,7 +628,8 @@
       "acx.done": "Аудиосценарий скачан — файлов: {n}",
       "acx.fail": "Ошибка аудиосценария: {msg}",
       "acx.empty": "Пока нечего читать — сначала добавьте главы.",
-      "acx.close": "Закрыть"
+      "acx.close": "Закрыть",
+      "acx.why.index": "Указатель нужен для поиска по странице, поэтому он пропущен"
     },
     "tr": {
       "acx.secH": "ACX (Audible) için sesli kitap metni",
@@ -689,7 +698,8 @@
       "acx.done": "Sesli kitap metni indirildi — dosya: {n}",
       "acx.fail": "Sesli kitap metni başarısız: {msg}",
       "acx.empty": "Henüz seslendirilecek bir şey yok — önce bölüm ekleyin.",
-      "acx.close": "Kapat"
+      "acx.close": "Kapat",
+      "acx.why.index": "Dizin sayfada arama yapmak içindir, bu yüzden dışarıda bırakıldı"
     },
     "ar": {
       "acx.secH": "نص صوتي لـ ACX (Audible)",
@@ -758,7 +768,8 @@
       "acx.done": "نُزِّل النص الصوتي — الملفات: {n}",
       "acx.fail": "فشل النص الصوتي: {msg}",
       "acx.empty": "لا شيء للرواية بعد — أضف فصولًا أولًا.",
-      "acx.close": "إغلاق"
+      "acx.close": "إغلاق",
+      "acx.why.index": "الفهرس مخصص للبحث في الصفحة، لذلك يُستبعد"
     },
     "hi": {
       "acx.secH": "ACX (Audible) के लिए ऑडियो स्क्रिप्ट",
@@ -827,7 +838,8 @@
       "acx.done": "ऑडियो स्क्रिप्ट डाउनलोड हो गई — फ़ाइलें: {n}",
       "acx.fail": "ऑडियो स्क्रिप्ट नहीं बन पाई: {msg}",
       "acx.empty": "अभी पढ़ने को कुछ नहीं — पहले अध्याय जोड़ें।",
-      "acx.close": "बंद करें"
+      "acx.close": "बंद करें",
+      "acx.why.index": "सूची पृष्ठ पर खोजने के लिए होती है, इसलिए इसे छोड़ा गया है"
     },
     "mr": {
       "acx.secH": "ACX (Audible) साठी ऑडिओ स्क्रिप्ट",
@@ -896,7 +908,8 @@
       "acx.done": "ऑडिओ स्क्रिप्ट डाउनलोड झाली — फाइल: {n}",
       "acx.fail": "ऑडिओ स्क्रिप्ट तयार झाली नाही: {msg}",
       "acx.empty": "अजून वाचण्यासारखे काही नाही — आधी प्रकरणे जोडा.",
-      "acx.close": "बंद करा"
+      "acx.close": "बंद करा",
+      "acx.why.index": "सूची पानावर शोधण्यासाठी असते, म्हणून ती वगळली आहे"
     },
     "ja": {
       "acx.secH": "ACX（Audible）用オーディオ台本",
@@ -965,7 +978,8 @@
       "acx.done": "オーディオ台本をダウンロードしました — ファイル数：{n}",
       "acx.fail": "オーディオ台本に失敗しました：{msg}",
       "acx.empty": "まだ朗読するものがありません — 先に章を追加してください。",
-      "acx.close": "閉じる"
+      "acx.close": "閉じる",
+      "acx.why.index": "索引はページ上で調べるためのものなので、省いています"
     },
     "zh-Hans": {
       "acx.secH": "ACX（Audible）有声书脚本",
@@ -1034,7 +1048,8 @@
       "acx.done": "有声书脚本已下载 — 文件数：{n}",
       "acx.fail": "有声书脚本生成失败：{msg}",
       "acx.empty": "尚无可朗读内容 — 请先添加章节。",
-      "acx.close": "关闭"
+      "acx.close": "关闭",
+      "acx.why.index": "索引供在页面上查找之用，因此略去"
     }
   },
   "html": {

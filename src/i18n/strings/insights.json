@@ -54,7 +54,12 @@
       "insights.crutchChipTip": "{r} per 10,000 words in this chapter",
       "insights.crutchAbsent": "Not found anywhere in the book: {list}.",
       "insights.crutchNone": "None of these words appear in the book.",
-      "insights.crutchNoLang": "This section reads books in English, Spanish, French and German for now."
+      "insights.crutchNoLang": "This section reads books in English, Spanish, French and German for now.",
+      "insights.poemsH": "Your poems",
+      "insights.poemsSub": "A poem is counted in lines and stanzas, not sentences, so the average sentence, reading ease and sentence variety leave poems out.",
+      "insights.poemLongest": "longest line: {n} characters",
+      "insights.poemTurns": "lines likely to turn over on a phone: {n}",
+      "insights.poemsFoot": "Turned-over lines are an estimate: about {n} characters fit across a 6.1-inch phone at a usual text size. Typeface and text size move that number."
     },
     "es": {
       "insights.glanceH": "De un vistazo",
@@ -109,7 +114,12 @@
       "insights.crutchChipTip": "{r} por cada 10.000 palabras en este capítulo",
       "insights.crutchAbsent": "No aparecen en ninguna parte del libro: {list}.",
       "insights.crutchNone": "Ninguna de estas palabras aparece en el libro.",
-      "insights.crutchNoLang": "Por ahora, esta sección lee libros en inglés, español, francés y alemán."
+      "insights.crutchNoLang": "Por ahora, esta sección lee libros en inglés, español, francés y alemán.",
+      "insights.poemsH": "Tus poemas",
+      "insights.poemsSub": "Un poema se cuenta en versos y estrofas, no en frases; por eso la frase media, la facilidad de lectura y la variedad de frases dejan fuera los poemas.",
+      "insights.poemLongest": "verso más largo: {n} caracteres",
+      "insights.poemTurns": "versos que probablemente se partan en un teléfono: {n}",
+      "insights.poemsFoot": "Los versos partidos son una estimación: en un teléfono de 6,1 pulgadas caben unos {n} caracteres a un tamaño de letra habitual. La tipografía y el tamaño cambian esa cifra."
     },
     "fr": {
       "insights.glanceH": "En un coup d’œil",
@@ -164,7 +174,12 @@
       "insights.crutchChipTip": "{r} pour 10 000 mots dans ce chapitre",
       "insights.crutchAbsent": "Absents de tout le livre : {list}.",
       "insights.crutchNone": "Aucun de ces mots n’apparaît dans le livre.",
-      "insights.crutchNoLang": "Pour l’instant, cette section lit les livres en anglais, espagnol, français et allemand."
+      "insights.crutchNoLang": "Pour l’instant, cette section lit les livres en anglais, espagnol, français et allemand.",
+      "insights.poemsH": "Vos poèmes",
+      "insights.poemsSub": "Un poème se compte en vers et en strophes, pas en phrases : la phrase moyenne, la facilité de lecture et la variété des phrases laissent donc les poèmes de côté.",
+      "insights.poemLongest": "vers le plus long : {n} caractères",
+      "insights.poemTurns": "vers qui passeront sans doute à la ligne sur un téléphone : {n}",
+      "insights.poemsFoot": "Les vers qui passent à la ligne sont une estimation : environ {n} caractères tiennent sur un téléphone de 6,1 pouces à une taille de texte courante. La police et la taille font varier ce nombre."
     },
     "de": {
       "insights.glanceH": "Auf einen Blick",
@@ -219,7 +234,12 @@
       "insights.crutchChipTip": "{r} je 10.000 Wörter in diesem Kapitel",
       "insights.crutchAbsent": "Nirgends im Buch zu finden: {list}.",
       "insights.crutchNone": "Keines dieser Wörter kommt im Buch vor.",
-      "insights.crutchNoLang": "Dieser Abschnitt liest vorerst Bücher auf Englisch, Spanisch, Französisch und Deutsch."
+      "insights.crutchNoLang": "Dieser Abschnitt liest vorerst Bücher auf Englisch, Spanisch, Französisch und Deutsch.",
+      "insights.poemsH": "Ihre Gedichte",
+      "insights.poemsSub": "Ein Gedicht wird in Zeilen und Strophen gezählt, nicht in Sätzen. Durchschnittssatz, Lesbarkeit und Satzvielfalt lassen Gedichte daher aus.",
+      "insights.poemLongest": "längste Zeile: {n} Zeichen",
+      "insights.poemTurns": "Zeilen, die auf einem Telefon wohl umbrechen: {n}",
+      "insights.poemsFoot": "Umbrochene Zeilen sind eine Schätzung: Auf ein 6,1-Zoll-Telefon passen bei üblicher Schriftgröße etwa {n} Zeichen. Schrift und Größe verschieben diese Zahl."
     },
     "it": {
       "insights.glanceH": "A colpo d’occhio",
@@ -274,7 +294,12 @@
       "insights.crutchChipTip": "{r} ogni 10.000 parole in questo capitolo",
       "insights.crutchAbsent": "Assenti da tutto il libro: {list}.",
       "insights.crutchNone": "Nessuna di queste parole compare nel libro.",
-      "insights.crutchNoLang": "Per ora questa sezione legge libri in inglese, spagnolo, francese e tedesco."
+      "insights.crutchNoLang": "Per ora questa sezione legge libri in inglese, spagnolo, francese e tedesco.",
+      "insights.poemsH": "Le tue poesie",
+      "insights.poemsSub": "Una poesia si conta in versi e strofe, non in frasi: per questo la frase media, la facilità di lettura e la varietà delle frasi lasciano fuori le poesie.",
+      "insights.poemLongest": "verso più lungo: {n} caratteri",
+      "insights.poemTurns": "versi che probabilmente andranno a capo su un telefono: {n}",
+      "insights.poemsFoot": "I versi che vanno a capo sono una stima: su un telefono da 6,1 pollici entrano circa {n} caratteri a una dimensione di testo comune. Carattere e dimensione cambiano quel numero."
     },
     "pt": {
       "insights.glanceH": "Num relance",
@@ -329,7 +354,12 @@
       "insights.crutchChipTip": "{r} por 10 000 palavras neste capítulo",
       "insights.crutchAbsent": "Não aparecem em parte nenhuma do livro: {list}.",
       "insights.crutchNone": "Nenhuma destas palavras aparece no livro.",
-      "insights.crutchNoLang": "Por agora, esta secção lê livros em inglês, espanhol, francês e alemão."
+      "insights.crutchNoLang": "Por agora, esta secção lê livros em inglês, espanhol, francês e alemão.",
+      "insights.poemsH": "Os seus poemas",
+      "insights.poemsSub": "Um poema conta-se em versos e estrofes, não em frases; por isso a frase média, a facilidade de leitura e a variedade de frases deixam os poemas de fora.",
+      "insights.poemLongest": "verso mais longo: {n} caracteres",
+      "insights.poemTurns": "versos que provavelmente quebram num telemóvel: {n}",
+      "insights.poemsFoot": "Os versos quebrados são uma estimativa: num telemóvel de 6,1 polegadas cabem cerca de {n} caracteres num tamanho de texto habitual. O tipo e o tamanho da letra alteram esse número."
     },
     "nl": {
       "insights.glanceH": "In één oogopslag",
@@ -384,7 +414,12 @@
       "insights.crutchChipTip": "{r} per 10.000 woorden in dit hoofdstuk",
       "insights.crutchAbsent": "Nergens in het boek te vinden: {list}.",
       "insights.crutchNone": "Geen van deze woorden komt in het boek voor.",
-      "insights.crutchNoLang": "Dit onderdeel leest voorlopig boeken in het Engels, Spaans, Frans en Duits."
+      "insights.crutchNoLang": "Dit onderdeel leest voorlopig boeken in het Engels, Spaans, Frans en Duits.",
+      "insights.poemsH": "Uw gedichten",
+      "insights.poemsSub": "Een gedicht wordt geteld in regels en strofen, niet in zinnen. De gemiddelde zin, het leesgemak en de zinsvariatie laten gedichten daarom buiten beschouwing.",
+      "insights.poemLongest": "langste regel: {n} tekens",
+      "insights.poemTurns": "regels die op een telefoon waarschijnlijk doorlopen: {n}",
+      "insights.poemsFoot": "Doorlopende regels zijn een schatting: op een telefoon van 6,1 inch passen bij een gewone tekstgrootte ongeveer {n} tekens. Lettertype en tekstgrootte verschuiven dat getal."
     },
     "pl": {
       "insights.glanceH": "W skrócie",
@@ -439,7 +474,12 @@
       "insights.crutchChipTip": "{r} na 10 000 słów w tym rozdziale",
       "insights.crutchAbsent": "Nigdzie w książce: {list}.",
       "insights.crutchNone": "Żadne z tych słów nie pojawia się w książce.",
-      "insights.crutchNoLang": "Na razie ta sekcja czyta książki po angielsku, hiszpańsku, francusku i niemiecku."
+      "insights.crutchNoLang": "Na razie ta sekcja czyta książki po angielsku, hiszpańsku, francusku i niemiecku.",
+      "insights.poemsH": "Twoje wiersze",
+      "insights.poemsSub": "Wiersz liczy się w wersach i strofach, a nie w zdaniach, dlatego średnie zdanie, łatwość czytania i różnorodność zdań pomijają wiersze.",
+      "insights.poemLongest": "najdłuższy wers, w znakach: {n}",
+      "insights.poemTurns": "wersy, które na telefonie pewnie się zawiną: {n}",
+      "insights.poemsFoot": "Zawinięte wersy to szacunek: na telefonie 6,1 cala mieści się około {n} znaków przy zwykłym rozmiarze tekstu. Krój i rozmiar pisma zmieniają tę liczbę."
     },
     "ru": {
       "insights.glanceH": "Коротко",
@@ -494,7 +534,12 @@
       "insights.crutchChipTip": "{r} на 10 000 слов в этой главе",
       "insights.crutchAbsent": "Нигде в книге не встречаются: {list}.",
       "insights.crutchNone": "Ни одно из этих слов не встречается в книге.",
-      "insights.crutchNoLang": "Пока этот раздел читает книги на английском, испанском, французском и немецком."
+      "insights.crutchNoLang": "Пока этот раздел читает книги на английском, испанском, французском и немецком.",
+      "insights.poemsH": "Ваши стихотворения",
+      "insights.poemsSub": "Стихотворение считают строками и строфами, а не предложениями, поэтому средняя длина предложения, лёгкость чтения и разнообразие предложений его не учитывают.",
+      "insights.poemLongest": "самая длинная строка, знаков: {n}",
+      "insights.poemTurns": "строк, которые на телефоне, вероятно, перенесутся: {n}",
+      "insights.poemsFoot": "Переносы строк — оценка: на экране телефона 6,1 дюйма при обычном размере текста помещается около {n} знаков. Шрифт и размер меняют это число."
     },
     "tr": {
       "insights.glanceH": "Bir bakışta",
@@ -549,7 +594,12 @@
       "insights.crutchChipTip": "bu bölümde 10.000 kelimede {r}",
       "insights.crutchAbsent": "Kitabın hiçbir yerinde yok: {list}.",
       "insights.crutchNone": "Bu kelimelerin hiçbiri kitapta geçmiyor.",
-      "insights.crutchNoLang": "Bu bölüm şimdilik İngilizce, İspanyolca, Fransızca ve Almanca kitapları okuyor."
+      "insights.crutchNoLang": "Bu bölüm şimdilik İngilizce, İspanyolca, Fransızca ve Almanca kitapları okuyor.",
+      "insights.poemsH": "Şiirleriniz",
+      "insights.poemsSub": "Bir şiir cümleyle değil, dize ve kıtayla sayılır; bu yüzden ortalama cümle, okuma kolaylığı ve cümle çeşitliliği şiirleri dışarıda bırakır.",
+      "insights.poemLongest": "en uzun dize: {n} karakter",
+      "insights.poemTurns": "telefonda büyük olasılıkla alta kayacak dizeler: {n}",
+      "insights.poemsFoot": "Alta kayan dizeler bir tahmindir: 6,1 inçlik bir telefona alışılmış yazı boyutunda yaklaşık {n} karakter sığar. Yazı tipi ve boyut bu sayıyı değiştirir."
     },
     "ar": {
       "insights.glanceH": "نظرة سريعة",
@@ -604,7 +654,12 @@
       "insights.crutchChipTip": "{r} لكل 10,000 كلمة في هذا الفصل",
       "insights.crutchAbsent": "لا تَرِد في أي موضع من الكتاب: {list}.",
       "insights.crutchNone": "لا ترد أيّ من هذه الكلمات في الكتاب.",
-      "insights.crutchNoLang": "يقرأ هذا القسم حاليًا الكتب بالإنجليزية والإسبانية والفرنسية والألمانية."
+      "insights.crutchNoLang": "يقرأ هذا القسم حاليًا الكتب بالإنجليزية والإسبانية والفرنسية والألمانية.",
+      "insights.poemsH": "قصائدك",
+      "insights.poemsSub": "تُحسب القصيدة بالأسطر والمقاطع لا بالجمل، لذلك لا تدخل القصائد في متوسط الجملة وسهولة القراءة وتنوع الجمل.",
+      "insights.poemLongest": "أطول سطر، بالأحرف: {n}",
+      "insights.poemTurns": "أسطر يُرجَّح أن تلتف على الهاتف: {n}",
+      "insights.poemsFoot": "الأسطر الملتفة تقدير: يتسع هاتف بقياس 6.1 بوصة لنحو {n} حرفًا بحجم نص معتاد. يغيّر الخط وحجمه هذا الرقم."
     },
     "hi": {
       "insights.glanceH": "एक नज़र में",
@@ -659,7 +714,12 @@
       "insights.crutchChipTip": "इस अध्याय में हर 10,000 शब्दों में {r}",
       "insights.crutchAbsent": "किताब में कहीं नहीं मिले: {list}।",
       "insights.crutchNone": "इनमें से कोई भी शब्द किताब में नहीं है।",
-      "insights.crutchNoLang": "यह हिस्सा अभी अंग्रेज़ी, स्पेनिश, फ़्रेंच और जर्मन किताबें ही पढ़ता है।"
+      "insights.crutchNoLang": "यह हिस्सा अभी अंग्रेज़ी, स्पेनिश, फ़्रेंच और जर्मन किताबें ही पढ़ता है।",
+      "insights.poemsH": "आपकी कविताएँ",
+      "insights.poemsSub": "कविता वाक्यों में नहीं, पंक्तियों और छंदों में गिनी जाती है, इसलिए औसत वाक्य, पठन सरलता और वाक्य विविधता में कविताएँ शामिल नहीं हैं।",
+      "insights.poemLongest": "सबसे लंबी पंक्ति: {n} अक्षर",
+      "insights.poemTurns": "फ़ोन पर शायद मुड़ने वाली पंक्तियाँ: {n}",
+      "insights.poemsFoot": "मुड़ने वाली पंक्तियाँ एक अनुमान हैं: 6.1 इंच के फ़ोन पर सामान्य अक्षर आकार में लगभग {n} अक्षर आते हैं। फ़ॉन्ट और आकार से यह संख्या बदलती है।"
     },
     "mr": {
       "insights.glanceH": "एका नजरेत",
@@ -714,7 +774,12 @@
       "insights.crutchChipTip": "या प्रकरणात दर 10,000 शब्दांमागे {r}",
       "insights.crutchAbsent": "पुस्तकात कुठेही आढळले नाहीत: {list}.",
       "insights.crutchNone": "यापैकी एकही शब्द पुस्तकात नाही.",
-      "insights.crutchNoLang": "हा विभाग सध्या इंग्रजी, स्पॅनिश, फ्रेंच आणि जर्मन पुस्तकेच वाचतो."
+      "insights.crutchNoLang": "हा विभाग सध्या इंग्रजी, स्पॅनिश, फ्रेंच आणि जर्मन पुस्तकेच वाचतो.",
+      "insights.poemsH": "तुमच्या कविता",
+      "insights.poemsSub": "कविता वाक्यांत नव्हे तर ओळी आणि कडव्यांत मोजली जाते, म्हणून सरासरी वाक्य, वाचनसुलभता आणि वाक्यवैविध्य यांत कविता धरलेल्या नाहीत.",
+      "insights.poemLongest": "सर्वात लांब ओळ: {n} अक्षरे",
+      "insights.poemTurns": "फोनवर बहुधा दुमडणाऱ्या ओळी: {n}",
+      "insights.poemsFoot": "दुमडणाऱ्या ओळी हा अंदाज आहे: 6.1 इंची फोनवर नेहमीच्या अक्षर आकारात सुमारे {n} अक्षरे मावतात. फॉन्ट आणि आकारामुळे ही संख्या बदलते."
     },
     "ja": {
       "insights.glanceH": "ひと目で",
@@ -769,7 +834,12 @@
       "insights.crutchChipTip": "この章では1万語あたり{r}",
       "insights.crutchAbsent": "本のどこにも見つかりません：{list}。",
       "insights.crutchNone": "これらの語は本に出てきません。",
-      "insights.crutchNoLang": "この項目は、いまのところ英語・スペイン語・フランス語・ドイツ語の本を読みます。"
+      "insights.crutchNoLang": "この項目は、いまのところ英語・スペイン語・フランス語・ドイツ語の本を読みます。",
+      "insights.poemsH": "あなたの詩",
+      "insights.poemsSub": "詩は文ではなく行と連で数えます。そのため、平均文長、読みやすさ、文の変化には詩を含めていません。",
+      "insights.poemLongest": "最も長い行：{n}文字",
+      "insights.poemTurns": "スマートフォンで折り返しそうな行：{n}",
+      "insights.poemsFoot": "折り返しの行数は目安です。6.1インチのスマートフォンでは、普通の文字サイズで約{n}文字が入ります。書体と文字サイズで変わります。"
     },
     "zh-Hans": {
       "insights.glanceH": "一览",
@@ -824,7 +894,12 @@
       "insights.crutchChipTip": "本章每 10,000 词 {r} 次",
       "insights.crutchAbsent": "全书中没有出现：{list}。",
       "insights.crutchNone": "这些词都没有出现在书中。",
-      "insights.crutchNoLang": "这一部分目前只读英语、西班牙语、法语和德语的书。"
+      "insights.crutchNoLang": "这一部分目前只读英语、西班牙语、法语和德语的书。",
+      "insights.poemsH": "你的诗",
+      "insights.poemsSub": "诗按行和节来计，而不是按句子，因此平均句长、易读度和句子变化都不计入诗。",
+      "insights.poemLongest": "最长的一行：{n} 个字符",
+      "insights.poemTurns": "在手机上可能折行的行数：{n}",
+      "insights.poemsFoot": "折行数是估计值：6.1 英寸手机在常用字号下一行约可容纳 {n} 个字符。字体和字号会改变这个数字。"
     }
   },
   "html": {

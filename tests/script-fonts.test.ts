@@ -254,7 +254,7 @@ test('an embedded script face carries its script\'s unicode-range (the preview\'
 
 test('the Print Interior View sets the book\'s direction on its page flow and turns right-to-left columns the other way', () => {
   const html = readFileSync(path.join(ROOT, 'client', 'index.html'), 'utf8');
-  const fn = /function pivSectionFlow\(s, g\) \{([\s\S]*?)\n      \}/.exec(html)![1];
+  const fn = /function pivSectionFlow\(s, g, run\) \{([\s\S]*?)\n      \}/.exec(html)![1];
   assert.ok(fn.includes('flow.dir = isRtlLang(bookLang()) ? "rtl" : "ltr";'));
   assert.ok(html.includes('flow.style.transform = "translateX(" + ((flow.dir === "rtl" ? 1 : -1) * page.col * (g.contentW + PIV_GAP)) + "px)";'));
   // the uploaded-font self-check no longer counts the script faces as an unused uploaded face

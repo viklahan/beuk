@@ -12,7 +12,7 @@ import { applyTextEdit, editorText } from './insert';
 /* BEUK:snippets — reusable Notebook notes marked `snippet: true` inserted verbatim
    at the editor caret as a single undo step via insert.ts helpers. */
 
-const DEFAULT_AUTO_TYPES = ['cover', 'halftitle', 'titlepage', 'copyright', 'toc', 'endnotes'];
+const DEFAULT_AUTO_TYPES = ['cover', 'halftitle', 'titlepage', 'copyright', 'toc', 'firstlines', 'endnotes'];
 
 export type SnippetInsertResult =
   | { ok: true }

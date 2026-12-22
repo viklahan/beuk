@@ -2236,13 +2236,20 @@ share or comment is a 404, never a 403):
 
 | Endpoint | What |
 |---|---|
-| `POST /api/shares` | `{manuscriptId, title?, expiresAt?\|expiresInDays?, allowComments?, readerNameRequired?}` → `201 {share, token, path}`. The token (32 url-safe chars, 192 random bits) is returned **this once**; only its SHA-256 is stored, like session tokens |
+| `POST /api/shares` | `{manuscriptId, sectionId?, title?, expiresAt?\|expiresInDays?, allowComments?, readerNameRequired?}` → `201 {share, token, path}`. The token (32 url-safe chars, 192 random bits) is returned **this once**; only its SHA-256 is stored, like session tokens |
 | `GET /api/shares[?manuscriptId=]` | the caller's links: `status` (`active` / `revoked` / `expired`), `readerCount`, `commentCount`, `openCommentCount`, `sectionCount`, dates — never the token |
 | `PUT /api/shares/:id` | `{expiresAt: ISO\|null, expiresInDays?, allowComments?, readerNameRequired?, title?}` — a past expiry is a 400; `null` clears it |
 | `POST /api/shares/:id/republish` | re-renders the copy from the shelf manuscript's current text (409 if revoked, or if the manuscript was deleted) |
 | `POST /api/shares/:id/revoke` · `DELETE /api/shares/:id` | close the link (410 from then on) · remove it and its comments |
 | `GET /api/shares/:id/comments` · `GET /api/shares/comments?manuscriptId=` | comments on one link · on every link of one manuscript (the studio's panel) |
 | `POST /api/shares/:id/comments/:cid/resolve` · `…/unresolve` · `DELETE …/:cid` | |
+
+**One page only.** With `sectionId` the copy holds that section and nothing else
+of the book: no title page, copyright, Contents or pager, and only the pictures that
+section uses. The page names the book and its author. An id the book does not have is
+a 400; a section with nothing to read (or left out of the book) is a 409. A republish keeps the
+scope, and answers 409 when the section is gone, leaving readers the copy they have. The
+scope is stored in the snapshot, so there is no migration.
 
 **The frozen copy.** At share time (and on every republish) the server
 renders the studio's book JSON into one HTML body per readable section
@@ -5733,8 +5740,44 @@ verse block's own rules: a "left" poem ranges right.
   shows a stanza's lines run on.
 - The narration script: each line of a stanza is a line of the script's
   paragraph (`poemLinesMarked`).
-- Word counts and Story Insights read the text and not the mode: the same
-  numbers with Poem Mode on and off.
+- Word counts read the text and not the mode. Story Insights keeps poems out
+  of its sentence measures (v1.1, below).
+
+**Version 1.1 (2026-12-22).** A book with no poem in it is built byte for byte as before.
+
+- *The Index of First Lines* is a generated back-matter page, section type
+  `firstlines` (`firstLineEntries`): each poem in the book by its first line, in
+  the alphabetical order of the book's language, linked to its page. A book with
+  no poem to list has no such page. Print shows no page numbers in it, as in
+  its Contents. A poem stands in the Contents by its title, an untitled one by
+  its first line.
+- *Insights* leave poems out of every measure made of sentences and give each
+  poem's facts instead: stanzas, lines, the longest line, and the lines that turn
+  over. Nothing scores rhyme or syllables.
+- *Print* (BEUK:poemprint). `printPoemStart` (`docs/book-format.md`): unset, a
+  poem starts as chapters do; `page`, on the next page, left or right; `follow`,
+  below the poem before it. A poem that fits one page has no running head, and a
+  longer one is headed by its title and "(continued)" in the book's language.
+  Which poems those are is known only once pages exist, so the print file names
+  them in the `beuk-heads` meta (`poems`, `runs`) and `deploy/renderer/heads.mjs`
+  decides per page; the Print Interior View applies the same rules. Poems that
+  follow one another keep the ordinary heads. **The renderer must be deployed
+  with the app**: an older renderer ignores the two fields and prints the
+  ordinary heads.
+- *Share poem* (`#btnPoemShare`, `studio/src/editor/PoemShare.tsx`) offers a
+  picture and a reading link. The picture (`poemCard.ts`) is a PNG 1080 pixels
+  wide drawn on the device: `poemCardOf` in the page reads the poem (a redaction
+  is its blocks, a note mark is left out), `planCard` sets it in the largest type
+  at which no line turns over. Nothing is cut: a longer poem makes a taller card,
+  and one past 15,000 pixels gets none and is told so. The preview is a `data:`
+  URL because the site's policy refuses `blob:` pictures. The link is
+  `POST /api/shares` with `sectionId` ("Beta-reader share links"). A circle's
+  book offers Share poem only to those who may export it.
+
+Tests: `studio/test/poem-index.test.ts`, `poem-insights.test.ts`,
+`poem-print.test.ts`, `poem-share.test.tsx`; `tests/print-heads.test.ts`,
+`tests/share-one-poem.test.ts`. The card's drawing is not covered by either
+suite (jsdom draws nothing); it was looked at in Chromium.
 
 **Known limits of this first version.**
 

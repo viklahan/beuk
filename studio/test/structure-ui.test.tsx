@@ -128,7 +128,7 @@ describe('the sidebar structure controls', () => {
     });
     expect(tog.getAttribute('aria-expanded')).toBe('true');
     const types = Array.from(document.querySelectorAll('[data-matter]')).map((b) => b.getAttribute('data-matter'));
-    expect(types.length).toBe(15); // 1.0's MATTER_LIBRARY: 9 front (the frontispiece among them, BEUK:frontismatter) and 6 back
+    expect(types.length).toBe(16); // 1.0's MATTER_LIBRARY: 9 front (the frontispiece among them, BEUK:frontismatter) and 7 back (the Index of First Lines, BEUK:firstlines)
     await act(async () => {
       fireEvent.click(document.querySelector('[data-matter="foreword"]')!);
     });
