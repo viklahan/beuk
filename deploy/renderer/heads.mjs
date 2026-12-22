@@ -65,7 +65,14 @@ export function headsConfig(html) {
     if (!/^ps-\d+$/.test(id)) continue;
     heads[id] = typeof text === 'string' ? text.slice(0, MAX_TEXT) : '';
   }
-  return { box: cfg.box, style: cfg.style, omitOpenings: cfg.omitOpenings === true, omitBlank: cfg.omitBlank === true, heads };
+  const out = { box: cfg.box, style: cfg.style, omitOpenings: cfg.omitOpenings === true, omitBlank: cfg.omitBlank === true, heads };
+  // a book with poems (BEUK:poemprint): the head each poem's later pages carry, and the poems that run on
+  if (cfg.poems && typeof cfg.poems === 'object') {
+    out.poems = {};
+    for (const [id, text] of Object.entries(cfg.poems)) if (/^ps-\d+$/.test(id) && typeof text === 'string') out.poems[id] = text.slice(0, MAX_TEXT);
+  }
+  if (Array.isArray(cfg.runs)) out.runs = cfg.runs.filter((id) => typeof id === 'string' && /^ps-\d+$/.test(id));
+  return out;
 }
 
 /** The final pass's extra rule: the stylesheet's own head stands down
@@ -81,11 +88,17 @@ export function withHeadsCss(html, cfg) {
 /** Every page's head (0-based page index → text, or null for none), from
  *  the sections' start pages (`starts`, id → page) and the sections a
  *  blank page was put before (`before`), exactly as the Print Interior
- *  View draws them: a blank page belongs to the section before it. */
+ *  View draws them: a blank page belongs to the section before it.
+ *  Poems (cfg.poems): one that fits on one page carries no head there; a
+ *  longer one's later pages carry its own words ("Tide (continued)"). A
+ *  poem that runs on below another (cfg.runs) opens no page of its own,
+ *  so it bares none; the page carries the last poem to start on it. */
 export function pageHeads({ plan, starts, before = new Set(), pageCount, cfg }) {
   const order = plan.filter((s) => starts.has(s.id)).map((s) => ({ ...s, at: starts.get(s.id) })).sort((a, b) => a.at - b.at);
   const blank = new Set();
   for (const s of order) if (before.has(s.id) && s.at > 0) blank.add(s.at - 1);
+  const runs = new Set(cfg.runs || []);
+  const opened = new Set(order.filter((s) => !runs.has(s.id)).map((s) => (s.spread ? s.at + 1 : s.at)));
   const out = new Array(pageCount).fill(null);
   let k = -1;
   for (let p = 0; p < pageCount; p++) {
@@ -98,7 +111,14 @@ export function pageHeads({ plan, starts, before = new Set(), pageCount, cfg }) 
     }
     if (s.display) continue;
     if (s.spread && p === s.at) continue; // the plate's own page
-    if (cfg.omitOpenings && p === (s.spread ? s.at + 1 : s.at)) continue;
+    if (cfg.omitOpenings && opened.has(p)) continue;
+    if (cfg.poems && Object.hasOwn(cfg.poems, s.id)) {
+      const first = s.spread ? s.at + 1 : s.at;
+      const next = order[k + 1];
+      const last = next ? next.at - (blank.has(next.at - 1) ? 2 : 1) : pageCount - 1;
+      if (p > first && cfg.poems[s.id]) { out[p] = cfg.poems[s.id]; continue; }
+      if (p === first && last === first) continue;
+    }
     out[p] = cfg.heads[s.id] || null;
   }
   return out;

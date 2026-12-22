@@ -204,3 +204,44 @@ test('print heads: the renderer draws them after spreads and notes, before bleed
   assert.match(html, /const chapterOpening = !page\.blank && page\.col === \(paired \? 1 : 0\) && !!page\.section;/, 'every section opening');
   assert.match(html, /\(omitChapter \? "\\n\.print-sec \{ page: chapterstart; \}" : ""\)/, 'the stylesheet\'s rule too');
 });
+
+/* BEUK:poemprint — print's verse rules, page by page. ps-1 is a poem on one page, ps-2 one on three pages, ps-3 one on
+   one page with a picture page before it, ps-4 to ps-6 poems that run on below one another. */
+const POEM_PLAN = [0, 1, 2, 3, 4, 5, 6].map((k) => ({ id: 'ps-' + k, display: false, spread: k === 3 }));
+const POEM_CFG = {
+  ...CFG, omitOpenings: false,
+  heads: Object.fromEntries(POEM_PLAN.map((s) => [s.id, 'Small Hours'])),
+  poems: { 'ps-1': 'Tide (continued)', 'ps-2': 'Bell (continued)', 'ps-3': 'Moth (continued)', evil: 'x', 'ps-9': 7 },
+  runs: ['ps-5', 'ps-6', 'evil', 3],
+};
+// 0 prose, 1 prose | 2 blank | 3 a one-page poem | 4, 5, 6 | 7 blank | 8 picture, 9 the poem | 10 (ps-4, ps-5), 11 (ps-6), 12
+const POEM_STARTS = new Map([['ps-0', 0], ['ps-1', 3], ['ps-2', 4], ['ps-3', 8], ['ps-4', 10], ['ps-5', 10], ['ps-6', 11]]);
+const POEM_BLANKS = new Set(['ps-1', 'ps-3']);
+
+test('print heads: a poem on one page has none; a longer one says "(continued)" on its later pages', () => {
+  const cfg = heads.headsConfig(metaDoc(POEM_CFG));
+  assert.deepEqual(cfg.poems, { 'ps-1': 'Tide (continued)', 'ps-2': 'Bell (continued)', 'ps-3': 'Moth (continued)' }, 'only section ids and text');
+  assert.deepEqual(cfg.runs, ['ps-5', 'ps-6']);
+  const at = { plan: POEM_PLAN, starts: POEM_STARTS, before: POEM_BLANKS, pageCount: 13 };
+  assert.deepEqual(heads.pageHeads({ ...at, cfg }), [
+    null, 'Small Hours', null,
+    null, // the poem's one page
+    'Small Hours', 'Bell (continued)', 'Bell (continued)', null,
+    null, null, // the picture, and the poem's one page
+    'Small Hours', 'Small Hours', 'Small Hours', // poems that share pages keep the book's head
+  ]);
+  // openings bare: a poem that runs on opens no page of its own
+  const bare = heads.pageHeads({ ...at, cfg: { ...cfg, omitOpenings: true } });
+  assert.deepEqual(bare.slice(4), [null, 'Bell (continued)', 'Bell (continued)', null, null, null, null, 'Small Hours', 'Small Hours']);
+  // an untitled poem with no line: bare on one page, the book's head on more
+  const none = heads.pageHeads({ ...at, cfg: { ...cfg, poems: { 'ps-1': '', 'ps-2': '' } } });
+  assert.deepEqual(none.slice(3, 7), [null, 'Small Hours', 'Small Hours', 'Small Hours']);
+});
+
+test('print heads: the last poem of a book ends with the book', () => {
+  const plan = [{ id: 'ps-0', display: false, spread: false }, { id: 'ps-1', display: false, spread: false }];
+  const cfg = { ...heads.headsConfig(metaDoc(POEM_CFG)), poems: { 'ps-1': 'Tide (continued)' } };
+  const run = (pageCount: number) => heads.pageHeads({ plan, starts: new Map([['ps-0', 0], ['ps-1', 1]]), pageCount, cfg });
+  assert.deepEqual(run(2), [null, null]);
+  assert.deepEqual(run(3), [null, 'Small Hours', 'Tide (continued)']);
+});

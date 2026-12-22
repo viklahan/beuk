@@ -4202,6 +4202,16 @@
                 <option value="none" data-i18n="print.folioNone">None</option>
               </select>
             </div>
+            <!-- BEUK:poemprint -->
+            <div class="pm-row" id="pmPoemRow" hidden>
+              <label for="selPoemStart" data-i18n="print.poemStart">Poems start</label>
+              <select id="selPoemStart">
+                <option value="" data-i18n="print.poemStartChapter">As chapters do</option>
+                <option value="page" data-i18n="print.poemStartPage">Each on a new page</option>
+                <option value="follow" data-i18n="print.poemStartFollow">One after another</option>
+              </select>
+            </div>
+            <p class="pm-hint" id="pmPoemHint" data-i18n="print.poemHint" hidden>“Each on a new page” starts every poem on the next page, left or right. “One after another” sets a poem straight below the poem before it; one with its own paper, picture or notes still starts a new page. When the running head is on, a poem that fills only one page of its own prints without it, and a longer poem’s later pages carry its title and “(continued)”.</p>
             <!-- BEUK:footnotes -->
             <div class="pm-row">
               <label for="selPrintNotes" data-i18n="print.notes">Notes in print</label>
@@ -12903,7 +12913,12 @@
         "print.omitChapterDesc": "The first page of every chapter and section — a foreword, the acknowledgments, about the author — stays clean, the way a title page does; its page number still prints.",
         "print.omitBlank": "No head or folio on blank pages",
         "print.omitBlankDesc": "Blank spread buffers — the empty verso before a chapter — print completely bare.",
-        "print.folio": "Page numbers", "print.folioCentre": "Bottom centre", "print.folioOuter": "Bottom outer corner", "print.folioNone": "None"
+        "print.folio": "Page numbers", "print.folioCentre": "Bottom centre", "print.folioOuter": "Bottom outer corner", "print.folioNone": "None",
+        "print.poemStart": "Poems start",
+        "print.poemStartChapter": "As chapters do",
+        "print.poemStartPage": "Each on a new page",
+        "print.poemStartFollow": "One after another",
+        "print.poemHint": "“Each on a new page” starts every poem on the next page, left or right. “One after another” sets a poem straight below the poem before it; one with its own paper, picture or notes still starts a new page. When the running head is on, a poem that fills only one page of its own prints without it, and a longer poem’s later pages carry its title and “(continued)”."
       });
       Object.assign(UI_STRINGS.es, {
         "print.layoutH": "Márgenes, cabecera y números de página", "print.marginsMode": "Márgenes",
@@ -12917,7 +12932,12 @@
         "print.omitChapterDesc": "La primera página de cada capítulo y sección — un prólogo, los agradecimientos, sobre el autor — queda limpia, como una portadilla; su número de página sí se imprime.",
         "print.omitBlank": "Sin cabecera ni folio en las páginas en blanco",
         "print.omitBlankDesc": "Las páginas en blanco de relleno — el verso vacío antes de un capítulo — se imprimen completamente desnudas.",
-        "print.folio": "Números de página", "print.folioCentre": "Abajo, centrado", "print.folioOuter": "Esquina exterior inferior", "print.folioNone": "Ninguno"
+        "print.folio": "Números de página", "print.folioCentre": "Abajo, centrado", "print.folioOuter": "Esquina exterior inferior", "print.folioNone": "Ninguno",
+        "print.poemStart": "Los poemas empiezan",
+        "print.poemStartChapter": "Como los capítulos",
+        "print.poemStartPage": "Cada uno en una página nueva",
+        "print.poemStartFollow": "Uno tras otro",
+        "print.poemHint": "«Cada uno en una página nueva» empieza cada poema en la página siguiente, izquierda o derecha. «Uno tras otro» coloca un poema justo debajo del anterior; si tiene papel, imagen o notas propias, empieza igualmente en una página nueva. Con la cabecera activada, un poema que ocupa una sola página propia se imprime sin ella, y las páginas siguientes de un poema más largo llevan su título y «(continuación)»."
       });
       Object.assign(UI_STRINGS.fr, {
         "print.layoutH": "Marges, en-tête courant et numéros de page", "print.marginsMode": "Marges",
@@ -12931,7 +12951,12 @@
         "print.omitChapterDesc": "La première page de chaque chapitre et de chaque section — un avant-propos, les remerciements, à propos de l'auteur — reste nette, comme une page de titre ; son numéro de page s'imprime quand même.",
         "print.omitBlank": "Ni en-tête ni folio sur les pages blanches",
         "print.omitBlankDesc": "Les pages blanches d'attente — le verso vide avant un chapitre — s'impriment entièrement nues.",
-        "print.folio": "Numéros de page", "print.folioCentre": "En bas, centré", "print.folioOuter": "Coin extérieur du bas", "print.folioNone": "Aucun"
+        "print.folio": "Numéros de page", "print.folioCentre": "En bas, centré", "print.folioOuter": "Coin extérieur du bas", "print.folioNone": "Aucun",
+        "print.poemStart": "Début des poèmes",
+        "print.poemStartChapter": "Comme les chapitres",
+        "print.poemStartPage": "Chacun sur une nouvelle page",
+        "print.poemStartFollow": "Les uns à la suite des autres",
+        "print.poemHint": "« Chacun sur une nouvelle page » commence chaque poème à la page suivante, à gauche ou à droite. « Les uns à la suite des autres » place un poème juste sous le précédent ; s’il a son propre papier, une image ou des notes, il commence quand même sur une nouvelle page. Quand l’en-tête courant est activé, un poème qui n’occupe qu’une page à lui s’imprime sans en-tête, et les pages suivantes d’un poème plus long portent son titre et « (suite) »."
       });
       Object.assign(UI_STRINGS.de, {
         "print.layoutH": "Ränder, Kopfzeile & Seitenzahlen", "print.marginsMode": "Ränder",
@@ -12945,7 +12970,12 @@
         "print.omitChapterDesc": "Die erste Seite jedes Kapitels und jedes Abschnitts — ein Vorwort, die Danksagung, über den Autor — bleibt leer wie eine Titelseite; ihre Seitenzahl wird trotzdem gedruckt.",
         "print.omitBlank": "Keine Kopfzeile und kein Folio auf Leerseiten",
         "print.omitBlankDesc": "Leere Pufferblätter — das leere Verso vor einem Kapitel — werden völlig leer gedruckt.",
-        "print.folio": "Seitenzahlen", "print.folioCentre": "Unten mittig", "print.folioOuter": "Untere Außenecke", "print.folioNone": "Keine"
+        "print.folio": "Seitenzahlen", "print.folioCentre": "Unten mittig", "print.folioOuter": "Untere Außenecke", "print.folioNone": "Keine",
+        "print.poemStart": "Gedichte beginnen",
+        "print.poemStartChapter": "Wie Kapitel",
+        "print.poemStartPage": "Jedes auf einer neuen Seite",
+        "print.poemStartFollow": "Fortlaufend hintereinander",
+        "print.poemHint": "„Jedes auf einer neuen Seite“ beginnt jedes Gedicht auf der nächsten Seite, links oder rechts. „Fortlaufend hintereinander“ setzt ein Gedicht direkt unter das vorige; eines mit eigenem Papier, Bild oder Anmerkungen beginnt trotzdem auf einer neuen Seite. Ist die Kopfzeile eingeschaltet, wird ein Gedicht, das nur eine eigene Seite füllt, ohne sie gedruckt, und die weiteren Seiten eines längeren Gedichts tragen seinen Titel und „(Fortsetzung)“."
       });
       Object.assign(UI_STRINGS.it, {
         "print.layoutH": "Margini, testatina e numeri di pagina", "print.marginsMode": "Margini",
@@ -12959,7 +12989,12 @@
         "print.omitChapterDesc": "La prima pagina di ogni capitolo e di ogni sezione — una prefazione, i ringraziamenti, l'autore — resta pulita, come un frontespizio; il suo numero di pagina viene comunque stampato.",
         "print.omitBlank": "Né testatina né folio sulle pagine bianche",
         "print.omitBlankDesc": "Le pagine bianche di riempimento — il verso vuoto prima di un capitolo — si stampano completamente nude.",
-        "print.folio": "Numeri di pagina", "print.folioCentre": "In basso, centrato", "print.folioOuter": "Angolo esterno inferiore", "print.folioNone": "Nessuno"
+        "print.folio": "Numeri di pagina", "print.folioCentre": "In basso, centrato", "print.folioOuter": "Angolo esterno inferiore", "print.folioNone": "Nessuno",
+        "print.poemStart": "Inizio delle poesie",
+        "print.poemStartChapter": "Come i capitoli",
+        "print.poemStartPage": "Ognuna su una nuova pagina",
+        "print.poemStartFollow": "Una dopo l’altra",
+        "print.poemHint": "“Ognuna su una nuova pagina” fa iniziare ogni poesia alla pagina successiva, sinistra o destra. “Una dopo l’altra” mette una poesia subito sotto la precedente; se ha una carta, un’immagine o delle note proprie, inizia comunque su una nuova pagina. Con la testatina attiva, una poesia che occupa una sola pagina propria viene stampata senza, e le pagine successive di una poesia più lunga portano il titolo e “(continua)”."
       });
       Object.assign(UI_STRINGS.pt, {
         "print.layoutH": "Margens, cabeçalho e números de página", "print.marginsMode": "Margens",
@@ -12973,7 +13008,12 @@
         "print.omitChapterDesc": "A primeira página de cada capítulo e de cada secção — um prefácio, os agradecimentos, sobre o autor — fica limpa, como uma página de título; o seu número de página continua a imprimir.",
         "print.omitBlank": "Sem cabeçalho nem fólio nas páginas em branco",
         "print.omitBlankDesc": "As páginas em branco de enchimento — o verso vazio antes de um capítulo — imprimem completamente nuas.",
-        "print.folio": "Números de página", "print.folioCentre": "Em baixo, centrado", "print.folioOuter": "Canto exterior inferior", "print.folioNone": "Nenhum"
+        "print.folio": "Números de página", "print.folioCentre": "Em baixo, centrado", "print.folioOuter": "Canto exterior inferior", "print.folioNone": "Nenhum",
+        "print.poemStart": "Os poemas começam",
+        "print.poemStartChapter": "Como os capítulos",
+        "print.poemStartPage": "Cada um numa página nova",
+        "print.poemStartFollow": "Um a seguir ao outro",
+        "print.poemHint": "“Cada um numa página nova” começa cada poema na página seguinte, à esquerda ou à direita. “Um a seguir ao outro” coloca um poema logo abaixo do anterior; se tiver papel, imagem ou notas próprias, começa mesmo assim numa página nova. Com o cabeçalho ligado, um poema que ocupa só uma página sua é impresso sem ele, e as páginas seguintes de um poema mais longo levam o título e “(continuação)”."
       });
       Object.assign(UI_STRINGS.nl, {
         "print.layoutH": "Marges, kopregel & paginanummers", "print.marginsMode": "Marges",
@@ -12987,7 +13027,12 @@
         "print.omitChapterDesc": "De eerste pagina van elk hoofdstuk en elke sectie — een voorwoord, het dankwoord, over de auteur — blijft schoon, zoals een titelpagina; het paginanummer wordt wel afgedrukt.",
         "print.omitBlank": "Geen kopregel of folio op blanco pagina's",
         "print.omitBlankDesc": "Blanco spreidingsbuffers — het lege verso vóór een hoofdstuk — worden helemaal kaal gedrukt.",
-        "print.folio": "Paginanummers", "print.folioCentre": "Onderaan in het midden", "print.folioOuter": "Onderste buitenhoek", "print.folioNone": "Geen"
+        "print.folio": "Paginanummers", "print.folioCentre": "Onderaan in het midden", "print.folioOuter": "Onderste buitenhoek", "print.folioNone": "Geen",
+        "print.poemStart": "Gedichten beginnen",
+        "print.poemStartChapter": "Zoals hoofdstukken",
+        "print.poemStartPage": "Elk op een nieuwe pagina",
+        "print.poemStartFollow": "Achter elkaar door",
+        "print.poemHint": "‘Elk op een nieuwe pagina’ begint elk gedicht op de volgende pagina, links of rechts. ‘Achter elkaar door’ zet een gedicht direct onder het vorige; een gedicht met eigen papier, afbeelding of noten begint toch op een nieuwe pagina. Staat de kopregel aan, dan wordt een gedicht dat maar één eigen pagina vult zonder kopregel gedrukt, en de latere pagina’s van een langer gedicht dragen de titel en ‘(vervolg)’."
       });
       Object.assign(UI_STRINGS.pl, {
         "print.layoutH": "Marginesy, żywa pagina i numery stron", "print.marginsMode": "Marginesy",
@@ -13001,7 +13046,12 @@
         "print.omitChapterDesc": "Pierwsza strona każdego rozdziału i każdej części — przedmowy, podziękowań, notki o autorze — pozostaje czysta, jak strona tytułowa; jej numer strony nadal się drukuje.",
         "print.omitBlank": "Bez żywej paginy i folia na pustych stronach",
         "print.omitBlankDesc": "Puste strony buforowe — puste verso przed rozdziałem — drukują się zupełnie gołe.",
-        "print.folio": "Numery stron", "print.folioCentre": "U dołu, na środku", "print.folioOuter": "Dolny zewnętrzny róg", "print.folioNone": "Brak"
+        "print.folio": "Numery stron", "print.folioCentre": "U dołu, na środku", "print.folioOuter": "Dolny zewnętrzny róg", "print.folioNone": "Brak",
+        "print.poemStart": "Wiersze zaczynają się",
+        "print.poemStartChapter": "Tak jak rozdziały",
+        "print.poemStartPage": "Każdy na nowej stronie",
+        "print.poemStartFollow": "Jeden po drugim",
+        "print.poemHint": "„Każdy na nowej stronie” zaczyna każdy wiersz na następnej stronie, lewej lub prawej. „Jeden po drugim” umieszcza wiersz tuż pod poprzednim; wiersz z własnym papierem, obrazem lub przypisami i tak zaczyna się na nowej stronie. Gdy żywa pagina jest włączona, wiersz zajmujący tylko jedną własną stronę drukuje się bez niej, a dalsze strony dłuższego wiersza mają jego tytuł i „(ciąg dalszy)”."
       });
       Object.assign(UI_STRINGS.ru, {
         "print.layoutH": "Поля, колонтитул и номера страниц", "print.marginsMode": "Поля",
@@ -13015,7 +13065,12 @@
         "print.omitChapterDesc": "Первая страница каждой главы и каждого раздела — предисловия, благодарностей, страницы об авторе — остаётся чистой, как титульный лист; её номер страницы всё равно печатается.",
         "print.omitBlank": "Без колонтитула и фолио на пустых страницах",
         "print.omitBlankDesc": "Пустые буферные страницы — пустой оборот перед главой — печатаются совершенно голыми.",
-        "print.folio": "Номера страниц", "print.folioCentre": "Внизу по центру", "print.folioOuter": "Нижний внешний угол", "print.folioNone": "Нет"
+        "print.folio": "Номера страниц", "print.folioCentre": "Внизу по центру", "print.folioOuter": "Нижний внешний угол", "print.folioNone": "Нет",
+        "print.poemStart": "Стихотворения начинаются",
+        "print.poemStartChapter": "Как главы",
+        "print.poemStartPage": "Каждое с новой страницы",
+        "print.poemStartFollow": "Подряд, одно за другим",
+        "print.poemHint": "«Каждое с новой страницы» начинает каждое стихотворение на следующей странице, левой или правой. «Подряд, одно за другим» ставит стихотворение сразу под предыдущим; если у него своя бумага, картинка или примечания, оно всё равно начинается с новой страницы. Когда колонтитул включён, стихотворение, занимающее только одну свою страницу, печатается без него, а на следующих страницах длинного стихотворения стоят его название и «(продолжение)»."
       });
       Object.assign(UI_STRINGS.tr, {
         "print.layoutH": "Kenar boşlukları, üst bilgi ve sayfa numaraları", "print.marginsMode": "Kenar boşlukları",
@@ -13029,7 +13084,12 @@
         "print.omitChapterDesc": "Her bölümün ve her kısmın ilk sayfası — bir önsöz, teşekkürler, yazar hakkında — bir başlık sayfası gibi temiz kalır; sayfa numarası yine de basılır.",
         "print.omitBlank": "Boş sayfalarda üst bilgi ve folyo yok",
         "print.omitBlankDesc": "Boş yayılım tamponları — bir bölümden önceki boş verso — tamamen çıplak basılır.",
-        "print.folio": "Sayfa numaraları", "print.folioCentre": "Alt orta", "print.folioOuter": "Alt dış köşe", "print.folioNone": "Yok"
+        "print.folio": "Sayfa numaraları", "print.folioCentre": "Alt orta", "print.folioOuter": "Alt dış köşe", "print.folioNone": "Yok",
+        "print.poemStart": "Şiirlerin başlangıcı",
+        "print.poemStartChapter": "Bölümler gibi",
+        "print.poemStartPage": "Her biri yeni sayfada",
+        "print.poemStartFollow": "Art arda",
+        "print.poemHint": "“Her biri yeni sayfada” her şiiri sonraki sayfada, solda ya da sağda başlatır. “Art arda” bir şiiri öncekinin hemen altına yerleştirir; kendi kâğıdı, resmi ya da notları olan şiir yine yeni sayfada başlar. Üst bilgi açıkken yalnızca kendine ait tek sayfayı dolduran şiir üst bilgisiz basılır, daha uzun bir şiirin sonraki sayfaları ise başlığını ve “(devamı)” ibaresini taşır."
       });
       Object.assign(UI_STRINGS.ar, {
         "print.layoutH": "الهوامش والترويسة وأرقام الصفحات", "print.marginsMode": "الهوامش",
@@ -13043,7 +13103,12 @@
         "print.omitChapterDesc": "تبقى الصفحة الأولى من كل فصل وكل قسم — تمهيد، أو كلمة شكر، أو نبذة عن المؤلف — نظيفة كصفحة العنوان؛ ورقم صفحتها يُطبع مع ذلك.",
         "print.omitBlank": "لا ترويسة ولا رقم على الصفحات الفارغة",
         "print.omitBlankDesc": "الصفحات الفارغة الفاصلة — الوجه الفارغ قبل فصل — تُطبع عارية تمامًا.",
-        "print.folio": "أرقام الصفحات", "print.folioCentre": "أسفل المنتصف", "print.folioOuter": "الركن الخارجي السفلي", "print.folioNone": "لا شيء"
+        "print.folio": "أرقام الصفحات", "print.folioCentre": "أسفل المنتصف", "print.folioOuter": "الركن الخارجي السفلي", "print.folioNone": "لا شيء",
+        "print.poemStart": "بداية القصائد",
+        "print.poemStartChapter": "مثل الفصول",
+        "print.poemStartPage": "كل قصيدة في صفحة جديدة",
+        "print.poemStartFollow": "واحدة تلو الأخرى",
+        "print.poemHint": "«كل قصيدة في صفحة جديدة» يبدأ كل قصيدة في الصفحة التالية، يمينًا أو يسارًا. «واحدة تلو الأخرى» يضع القصيدة أسفل سابقتها مباشرة، أما القصيدة التي لها ورق أو صورة أو حواشٍ خاصة بها فتبدأ في صفحة جديدة. عند تفعيل الترويسة، تُطبع القصيدة التي تشغل صفحة واحدة خاصة بها من دونها، وتحمل الصفحات التالية من القصيدة الأطول عنوانها وكلمة «(تابع)»."
       });
       Object.assign(UI_STRINGS.ja, {
         "print.layoutH": "余白、柱、ページ番号", "print.marginsMode": "余白",
@@ -13057,7 +13122,12 @@
         "print.omitChapterDesc": "各章と各セクション（まえがき、謝辞、著者紹介など）の最初のページは、タイトルページのようにすっきりと保たれます。ページ番号は印刷されます。",
         "print.omitBlank": "空白ページに柱もフォリオも置かない",
         "print.omitBlankDesc": "空白の見開きバッファー — 章の前の空の裏ページ — は完全に裸で印刷されます。",
-        "print.folio": "ページ番号", "print.folioCentre": "下部中央", "print.folioOuter": "下部外側の隅", "print.folioNone": "なし"
+        "print.folio": "ページ番号", "print.folioCentre": "下部中央", "print.folioOuter": "下部外側の隅", "print.folioNone": "なし",
+        "print.poemStart": "詩の始まり",
+        "print.poemStartChapter": "章と同じ",
+        "print.poemStartPage": "それぞれ新しいページから",
+        "print.poemStartFollow": "続けて並べる",
+        "print.poemHint": "「それぞれ新しいページから」は、どの詩も左右を問わず次のページから始めます。「続けて並べる」は、詩を前の詩のすぐ下に置きます。専用の用紙、絵、注がある詩は、この場合も新しいページから始まります。柱がオンのとき、1ページだけに収まる詩には柱を印刷せず、長い詩の2ページ目以降には題名と「（続き）」を入れます。"
       });
       Object.assign(UI_STRINGS["zh-Hans"], {
         "print.layoutH": "页边距、书眉与页码", "print.marginsMode": "页边距",
@@ -13071,7 +13141,12 @@
         "print.omitChapterDesc": "每一章和每一节（前言、致谢、作者简介等）的第一页如标题页般保持干净；其页码仍会打印。",
         "print.omitBlank": "空白页不设书眉与页码",
         "print.omitBlankDesc": "空白的对页缓冲——章前的空左页——将完全裸印。",
-        "print.folio": "页码", "print.folioCentre": "底部居中", "print.folioOuter": "底部外侧角", "print.folioNone": "无"
+        "print.folio": "页码", "print.folioCentre": "底部居中", "print.folioOuter": "底部外侧角", "print.folioNone": "无",
+        "print.poemStart": "诗歌起始位置",
+        "print.poemStartChapter": "与章节相同",
+        "print.poemStartPage": "每首另起一页",
+        "print.poemStartFollow": "依次接排",
+        "print.poemHint": "“每首另起一页”让每首诗从下一页开始，左右页均可。“依次接排”把一首诗直接排在前一首下面；有自己的纸张、图片或注释的诗仍另起一页。开启书眉时，只占自己一页的诗不印书眉，较长的诗从第二页起印上诗题和“（续）”。"
       });
       /* BEUK:footnotes — Notes in print: at the foot of the page / at the end of the chapter. */
       [
@@ -22407,6 +22482,7 @@
         boxSetVolumes: [],
         printTrim: "6x9",
         printRecto: true,
+        printPoemStart: "", /* BEUK:poemprint — where a poem starts in print: "" as chapters do, "page", "follow" */
         printTocLinks: false, /* BEUK:toclinks — the print interior's Contents entries as links, for a PDF read on screen (off: the printer's file) */
         printLargePrint: false,
         printPictureBook: false,
@@ -23086,6 +23162,7 @@
         state.activeId = d.activeId; state.exportPlatform = d.exportPlatform;
         state.printTrim = d.printTrim; state.printRecto = d.printRecto; state.printLargePrint = d.printLargePrint; state.printPictureBook = false;
         state.printTocLinks = false; /* BEUK:toclinks */
+        state.printPoemStart = ""; /* BEUK:poemprint */
         state.printBleed = false; /* BEUK:bleed */
         state.printNotes = d.printNotes; /* BEUK:footnotes */
         state.outline = null; /* BEUK:outline */
@@ -42175,7 +42252,7 @@
          is not in the print interior (the cover, an excluded one). */
       function hcChapterSpread(model) {
         const s = activeSection(); if (!s || !model) return null;
-        const pg = model.pages.find((p) => p.section && p.section.id === s.id);
+        const pg = model.pages.find((p) => (p.opens ? p.opens.some((x) => x.id === s.id) : p.section && p.section.id === s.id));
         return pg ? Math.floor(pg.n / 2) : null;
       }
       const HC_BOARD_IN = 0.09; /* drawing only: how thick a board looks — not a print specification */
@@ -59470,13 +59547,14 @@
       function printHeadOwner(s, cur) { return s && (s.kind === "body" || s.kind === "back") ? s : cur; }
       function printHeadRoomPt() { const t = trimSize(); const mg = printMargins(); return (t.w - mg.inside - mg.outside) * 72; }
       const printHeadFitMemo = new Map();
-      function printFitHead(text) {
+      function printFitHead(text, tail) {
         text = String(text || "");
+        tail = String(tail || ""); /* BEUK:poemprint — kept whole after the text, however the text is cut */
         if (!text || typeof document === "undefined") return text;
         const sizePt = printBigType() ? 10 : 8.5;
         const face = fontStack(labelFaceOf(state.theme));
         const limit = printHeadRoomPt() * 0.95;
-        const key = face + "|" + sizePt + "|" + limit.toFixed(2) + "|" + bookLang() + "|" + text;
+        const key = face + "|" + sizePt + "|" + limit.toFixed(2) + "|" + bookLang() + "|" + text + (tail ? "\u0001" + tail : "");
         if (printHeadFitMemo.has(key)) return printHeadFitMemo.get(key);
         const cv = printFitHead.cv || (printFitHead.cv = document.createElement("canvas"));
         const ctx = cv.getContext("2d");
@@ -59484,23 +59562,80 @@
         const lang = bookLang();
         /* canvas px to pt, plus the 0.14em tracking after every letter */
         const widthPt = (s) => { const u = s.toLocaleUpperCase(lang); return ctx.measureText(u).width * 0.75 + 0.14 * sizePt * Array.from(u).length; };
-        let out = text;
-        if (widthPt(text) > limit) {
+        let out = text + tail;
+        if (widthPt(text + tail) > limit) {
           const chars = Array.from(text);
           const tidy = (n) => chars.slice(0, n).join("").replace(/[\s,;:.\-–—]+$/, "");
           let lo = 0, hi = chars.length - 1;
-          while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (widthPt(tidy(mid) + "…") <= limit) lo = mid; else hi = mid - 1; }
+          while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (widthPt(tidy(mid) + "…" + tail) <= limit) lo = mid; else hi = mid - 1; }
           let cut = tidy(lo);
           /* back to the last whole word, when the cut fell inside one */
           const sp = cut.search(/\s\S*$/);
           if (sp > 0 && lo > 0 && !/\s/.test(chars[lo - 1]) && !/\s/.test(chars[lo] || " ")) cut = cut.slice(0, sp).replace(/[\s,;:.\-–—]+$/, "");
-          out = cut + "…";
+          out = cut + "…" + tail;
         }
         if (printHeadFitMemo.size > 4000) printHeadFitMemo.clear();
         printHeadFitMemo.set(key, out);
         return out;
       }
       /* ==== /BEUK:headfit ==== */
+      /* ==== BEUK:poemprint ==== Print's verse rules (Poem Mode v1.1).
+         1. Where a poem starts (state.printPoemStart): "" as chapters do
+            (on a right-hand page when the book opens chapters there);
+            "page" on the next page, left or right, so a one-page poem
+            leaves no blank page after it; "follow" as "page", except that
+            a poem straight after another poem runs on below it.
+         2. A poem that fits on one page carries no running head there.
+         3. A longer poem's later pages carry its title (or its first line)
+            and "(continued)" in the book's language, in the running head's
+            own place and type. No running head in the book, no marker.
+         Poems that run on share pages, so rules 2 and 3 leave them be: they
+         keep the book's ordinary head. The renderer applies 2 and 3 from the
+         beuk-heads meta (deploy/renderer/heads.mjs) and the Print Interior
+         View from the same functions. A book
+         in a language not in the table gets the title alone. */
+      const POEM_PRINT_STARTS = ["page", "follow"];
+      const POEM_CONTINUED = {
+        en: "(continued)", es: "(continuación)", fr: "(suite)", de: "(Fortsetzung)", it: "(continua)", pt: "(continuação)", nl: "(vervolg)", pl: "(ciąg dalszy)",
+        ru: "(продолжение)", tr: "(devamı)", ar: "(تابع)", ja: "（続き）", zh: "（续）", hi: "(जारी)", mr: "(पुढे चालू)"
+      };
+      function printPoemStartOf() { return POEM_PRINT_STARTS.includes(state.printPoemStart) ? state.printPoemStart : ""; }
+      /* A poem that opens on the next page, not on a recto. */
+      function printPoemNext(s) { return !!printPoemStartOf() && !!poemAlignOf(s) && !isPairedSpread(s); }
+      /* A poem that can share a page: no picture page, painting or paper of
+         its own, and no notes (they are set at the foot of its own pages). */
+      function printPoemPlain(s) {
+        return !!poemAlignOf(s) && !isPairedSpread(s) && !backdropInEffect(s) && !poemBgOf(s) && !/\[\^/.test(String(s.content || ""));
+      }
+      /* The sections of the interior that run on below the one before. */
+      function printPoemRunOns(secs) {
+        const on = new Set();
+        if (printPoemStartOf() !== "follow") return on;
+        secs.forEach((s, k) => { if (k && printPoemPlain(s) && printPoemPlain(secs[k - 1])) on.add(s); });
+        return on;
+      }
+      /* The head a poem's later pages carry; "" when it has no title and no line. */
+      function printPoemContinued(s) {
+        const name = printRunHeadOf(s) || poemFirstLine(s);
+        if (!name) return "";
+        const mark = POEM_CONTINUED[String(state.meta.language || "en").toLowerCase().split("-")[0]] || "";
+        return printFitHead(name, mark ? " " + mark : "");
+      }
+      /* The poems rules 2 and 3 apply to (section -> its later pages' head). */
+      function printPoemHeads(secs) {
+        const out = new Map();
+        if (!secs.some((s) => poemAlignOf(s))) return out;
+        const on = printPoemRunOns(secs);
+        secs.forEach((s, k) => { if (poemAlignOf(s) && !on.has(s) && !on.has(secs[k + 1])) out.set(s, printPoemContinued(s)); });
+        return out;
+      }
+      function printPoemStartCss(S, next, runs) {
+        return [
+          ...(next ? [S + ".print-sec.chapter-sec.poem-next { page-break-before: always; break-before: page; }"] : []),
+          ...(runs ? [S + ".print-sec.chapter-sec.poem-run { page-break-before: auto; break-before: auto; }", S + ".poem-run { padding-top: 1.2em; }"] : [])
+        ];
+      }
+      /* ==== /BEUK:poemprint ==== */
       /* The running head's content as a CSS margin-box value, per
          the writer's choice: a literal string for the book's own
          words, string(chapterTitle) for the chapter's — the print
@@ -59534,11 +59669,15 @@
         if (printHeadContentCss() == null) return null;
         const heads = {};
         let chapter = null;
-        state.sections.filter((s) => inBook(s) && s.type !== "cover").forEach((s, k) => {
+        const secs = state.sections.filter((s) => inBook(s) && s.type !== "cover");
+        const poemHeads = printPoemHeads(secs), runOns = printPoemRunOns(secs), poems = {}, runs = []; /* BEUK:poemprint */
+        secs.forEach((s, k) => {
           chapter = printHeadOwner(s, chapter);
           heads["ps-" + k] = printPageHeadText(chapter);
+          if (poemHeads.has(s)) poems["ps-" + k] = poemHeads.get(s);
+          if (runOns.has(s)) runs.push("ps-" + k);
         });
-        return { box: state.printHeadPlace === "bottom" ? "bottom-center" : "top-center", style: printHeadStyle(), omitOpenings: !!state.printOmitChapterHead, omitBlank: !!state.printOmitBlankHead, heads };
+        return { box: state.printHeadPlace === "bottom" ? "bottom-center" : "top-center", style: printHeadStyle(), omitOpenings: !!state.printOmitChapterHead, omitBlank: !!state.printOmitBlankHead, heads, ...(poemHeads.size ? { poems } : {}), ...(runs.length ? { runs } : {}) };
       }
       /* ==== /BEUK:runheads ==== */
       /* Where the folio (page number) actually sits. The writer's
@@ -60121,7 +60260,7 @@
          chapter on a recto when chapters open on a recto. */
       function printStartAttr(s) {
         if (isPairedSpread(s)) return ' data-start="verso"';
-        if (s.kind === "body" && state.printRecto) return ' data-start="recto"';
+        if (s.kind === "body" && state.printRecto && !printPoemNext(s)) return ' data-start="recto"';
         return "";
       }
       /* Display pages carry no running head and no folio, as in any
@@ -60171,8 +60310,9 @@
         try {
           const printSecs = state.sections.filter((s) => inBook(s) && s.type !== "cover");
           const tocTo = state.printTocLinks === true && !printForPressNow ? printTocHrefOf(printSecs) : null; /* BEUK:toclinks */
+          const runOns = printPoemRunOns(printSecs); /* BEUK:poemprint */
           pairs = printSecs
-            .map((s, k) => { const ao = printAcrossOpts(s); const pbg = poemBgOf(s); /* BEUK:poemmode */ return { s: s, ao: ao, html: '<section class="print-sec' + (s.kind === "body" ? " chapter-sec" : "") + (printIsDisplaySec(s) ? " display-sec" : "") + (isPairedSpread(s) ? " spread-sec" : "") + (pbg ? " poem-sec poem-bg-" + pbg : "") + '" id="ps-' + k + '"' + printStartAttr(s) + '>\n' + printPressHtml(printPagedLayer(s, printUnlink(sectionHtml(s, true, true, tocTo && isTocLike(s) ? Object.assign({}, ao, { tocHref: tocTo }) : ao)))) + "\n</section>" }; });
+            .map((s, k) => { const ao = printAcrossOpts(s); const pbg = poemBgOf(s); /* BEUK:poemmode */ return { s: s, ao: ao, html: '<section class="print-sec' + (s.kind === "body" ? " chapter-sec" : "") + (printIsDisplaySec(s) ? " display-sec" : "") + (isPairedSpread(s) ? " spread-sec" : "") + (pbg ? " poem-sec poem-bg-" + pbg : "") + (runOns.has(s) ? " poem-run" : printPoemNext(s) ? " poem-next" : "") + '" id="ps-' + k + '"' + printStartAttr(s) + '>\n' + printPressHtml(printPagedLayer(s, printUnlink(sectionHtml(s, true, true, tocTo && isTocLike(s) ? Object.assign({}, ao, { tocHref: tocTo }) : ao)))) + "\n</section>" }; });
         } finally { printNotesAtFootNow = false; printLayoutNow = false; }
         /* A Large Print edition says so in the book itself, in the
            position the typesetter controls: the colophon carries the
@@ -60183,6 +60323,7 @@
           target.html = target.html.replace(/<\/section>\s*$/, '<p class="lp-edition">' + esc(t("print.lpEdition")) + "</p>\n</section>");
         }
         const secs = pairs.map((p) => p.html).join("\n");
+        const poemStartCss = printPoemStartCss("", pairs.some((p) => printPoemNext(p.s)), printPoemRunOns(pairs.map((p) => p.s)).size > 0).join("\n"); /* BEUK:poemprint */
         /* BEUK:platefit — a plate shown whole stays in its page: the
            renderer draws beneath the page only a figure that opens
            exactly `<figure class="plate-page"` (spreads.mjs PLATE_RE),
@@ -60207,7 +60348,7 @@
           (atFoot ? '<meta name="beuk-footnotes" content="' + esc(JSON.stringify(printFootnoteConfig())) + '"/>\n' : "") +
           (printBleedOn() ? '<meta name="beuk-bleed" content="' + esc(JSON.stringify(printBleedConfig())) + '"/>\n' : "") + /* BEUK:bleed */
           (printHeadsConfig() ? '<meta name="beuk-heads" content="' + esc(JSON.stringify(printHeadsConfig())) + '"/>\n' : "") + /* BEUK:runheads */ "<title>" +
-          esc(m.title) + " — Print Interior (" + tr.label + (state.printLargePrint ? ", " + t("print.lpTag") : "") + ')</title>\n<style>\n' + css + (wholeCss ? "\n" + wholeCss : "") + (acrossCss ? "\n" + acrossCss : "") + "\n</style>\n</head>\n<body>\n" + secs + "\n</body>\n</html>";
+          esc(m.title) + " — Print Interior (" + tr.label + (state.printLargePrint ? ", " + t("print.lpTag") : "") + ')</title>\n<style>\n' + css + (wholeCss ? "\n" + wholeCss : "") + (acrossCss ? "\n" + acrossCss : "") + (poemStartCss ? "\n" + poemStartCss : "") + "\n</style>\n</head>\n<body>\n" + secs + "\n</body>\n</html>";
       }
       /* ==== BEUK:print ==== */
       /* Print for press. IngramSpark requires a PDF/X-1a:2001 or
@@ -60696,6 +60837,9 @@
         const hp = $("selHeadPlace"); if (hp) hp.value = state.printHeadPlace;
         const sf = $("selFolio"); if (sf) sf.value = state.printFolio;
         const sn = $("selPrintNotes"); if (sn) sn.value = state.printNotes === "end" ? "end" : "page"; /* BEUK:footnotes */
+        /* BEUK:poemprint — offered when the book has a poem */
+        const ps = $("selPoemStart"), anyPoem = state.sections.some((s) => poemAlignOf(s) && inBook(s));
+        if (ps) { ps.value = printPoemStartOf(); $("pmPoemRow").hidden = !anyPoem; $("pmPoemHint").hidden = !anyPoem; }
         const oc = $("tglOmitChapter"); if (oc) oc.setAttribute("aria-pressed", String(!!state.printOmitChapterHead));
         const ob = $("tglOmitBlank"); if (ob) ob.setAttribute("aria-pressed", String(!!state.printOmitBlankHead));
         icons();
@@ -60744,6 +60888,7 @@
         $("selHeadPlace").addEventListener("change", (e) => { state.printHeadPlace = e.target.value; renderPrintControls(); });
         $("selFolio").addEventListener("change", (e) => { state.printFolio = e.target.value; renderPrintControls(); });
         $("selPrintNotes").addEventListener("change", (e) => { state.printNotes = e.target.value === "end" ? "end" : "page"; renderPrintControls(); }); /* BEUK:footnotes */
+        if ($("selPoemStart")) $("selPoemStart").addEventListener("change", (e) => { state.printPoemStart = POEM_PRINT_STARTS.includes(e.target.value) ? e.target.value : ""; renderPrintControls(); }); /* BEUK:poemprint */
         $("tglOmitChapter").addEventListener("click", () => { state.printOmitChapterHead = !state.printOmitChapterHead; renderPrintControls(); });
         $("tglOmitBlank").addEventListener("click", () => { state.printOmitBlankHead = !state.printOmitBlankHead; renderPrintControls(); });
         $("btnClosePrint").addEventListener("click", () => $("modalPrint").classList.remove("open"));
@@ -60799,7 +60944,8 @@
           /* BEUK:layout — margin notes, sideways and upside-down, as they print (a page is a column here). */
           "\n" + printLayoutCss(".piv-book", state.printTrim, true) +
           /* The spread shows the press tints the print file carries (BEUK:print). */
-          "\n" + printColourCss(".piv-book ") + printSolidTintCss(buildBookCss(".piv-book"));
+          "\n" + printColourCss(".piv-book ") + printSolidTintCss(buildBookCss(".piv-book")) +
+          (printPoemStartOf() === "follow" ? "\n" + printPoemStartCss(".piv-book ", false, true)[1] : ""); /* BEUK:poemprint */
       }
       function pivGeometry() {
         const trim = trimSize();
@@ -60812,7 +60958,7 @@
           contentH: (trim.h - mg.top - mg.bottom) * PIV_PX
         };
       }
-      function pivSectionFlow(s, g) {
+      function pivSectionFlow(s, g, run) {
         const flow = document.createElement("div");
         flow.className = "piv-book";
         flow.style.width = g.contentW + "px";
@@ -60830,7 +60976,9 @@
            halves when they are (the plate, and the opening's Spread page layer),
            else the whole plate and no layer; its own backdrop never drawn */
         const acrossOpts = printIsAcross(s) ? { across: printAcrossCached(s) || {} } : undefined;
-        try { flow.innerHTML = printUnlink(sectionHtml(s, true, true, acrossOpts)); /* print sets a link's words only */ } finally { printNotesAtFootNow = false; printLayoutNow = false; }
+        /* BEUK:poemprint — poems that run on share one flow, each in a box of its own as each has its own section in print */
+        const html = (x) => printUnlink(sectionHtml(x, true, true, acrossOpts));
+        try { flow.innerHTML = run ? run.map((x, k) => '<div class="piv-run' + (k ? " poem-run" : "") + '">' + html(x) + "</div>").join("") : html(s); /* print sets a link's words only */ } finally { printNotesAtFootNow = false; printLayoutNow = false; }
         return flow;
       }
       function buildPrintViewModel() {
@@ -60843,10 +60991,15 @@
         let curChapter = null;
         const fnByPage = new Map(); /* BEUK:footnotes */
         const secs = state.sections.filter((s) => inBook(s) && s.type !== "cover");
-        secs.forEach((s) => {
+        const runOns = printPoemRunOns(secs), poemHeads = printPoemHeads(secs); /* BEUK:poemprint */
+        secs.forEach((s, k) => {
+          if (runOns.has(s)) return; /* (laid out with the poem it follows) */
+          let end = k + 1;
+          while (end < secs.length && runOns.has(secs[end])) end++;
+          const run = end > k + 1 ? secs.slice(k, end) : null;
           /* A paired spread opens on a verso (its plate) so the opening
              faces it; every other chapter keeps the recto rule. */
-          if (isPairedSpread(s) ? next % 2 === 1 : (s.kind === "body" && state.printRecto && next % 2 === 0)) {
+          if (isPairedSpread(s) ? next % 2 === 1 : (s.kind === "body" && state.printRecto && !printPoemNext(s) && next % 2 === 0)) {
             pages.push({ n: next, blank: true, section: null, col: 0, chapter: curChapter });
             next += 1;
           }
@@ -60856,17 +61009,32 @@
              blank verso still belongs to the chapter before it.
              A back matter piece carries its own (BEUK:headfit). */
           curChapter = printHeadOwner(s, curChapter);
-          const flow = pivSectionFlow(s, g);
+          const flow = pivSectionFlow(s, g, run);
           measure.appendChild(flow);
           /* BEUK:footnotes — notes at the page foot, laid out the way the
              print renderer lays them: the flow comes back cut where its
              notes need room, with each column's notes to draw. */
-          const fnl = printNotesAtFoot() ? pivFootnoteLayout(flow, g) : null;
+          const fnl = printNotesAtFoot() && !run ? pivFootnoteLayout(flow, g) : null;
           if (fnl) fnByPage.set(s.id, fnl);
           /* (a note running on past the section's text has pages added
              at its end, holding only the note — fnl.pages counts them) */
           const cols = Math.max(1, Math.round(flow.scrollWidth / (g.contentW + PIV_GAP)), fnl && fnl.pages ? fnl.pages : 0);
-          for (let c = 0; c < cols; c++) pages.push({ n: next + c, blank: false, section: s, col: c, chapter: curChapter });
+          /* BEUK:poemprint — which page each poem of a run opens on; a page's head is the last poem's to open by it */
+          const opensAt = run ? Array.from(flow.children, (el) => { const a = flow.getBoundingClientRect(), b = el.getClientRects()[0] || a; return Math.max(0, Math.min(cols - 1, Math.round((flow.dir === "rtl" ? a.right - b.right : b.left - a.left) / (g.contentW + PIV_GAP)))); }) : null;
+          for (let c = 0; c < cols; c++) {
+            const pg = { n: next + c, blank: false, section: s, col: c, chapter: curChapter };
+            if (run) {
+              pg.run = run;
+              pg.opens = run.filter((x, i) => opensAt[i] === c);
+              run.forEach((x, i) => { if (opensAt[i] <= c) pg.chapter = printHeadOwner(x, pg.chapter); });
+            } else if (poemHeads.has(s)) {
+              const first = isPairedSpread(s) ? 1 : 0;
+              if (c > first) pg.head = poemHeads.get(s); /* a longer poem's later pages */
+              else if (cols === first + 1) pg.head = ""; /* a poem on one page */
+            }
+            pages.push(pg);
+          }
+          if (run) curChapter = printHeadOwner(run[run.length - 1], curChapter);
           next += cols;
         });
         measure.innerHTML = "";
@@ -60954,13 +61122,15 @@
            opening page when chapter openings stay clean. */
         const folioPos = printFolioPos();
         const headText = printPageHeadText(page.chapter);
+        /* BEUK:poemprint — a poem's own head: none on its one page, its title and "(continued)" on a longer one's later pages */
+        const shownHead = page.head === undefined || state.printHeadContent === "none" ? headText : page.head || (page.col > (isPairedSpread(page.section) ? 1 : 0) ? headText : "");
         const paired = !page.blank && isPairedSpread(page.section);
         const plateLeaf = paired && page.col === 0;
         /* BEUK:runheads — every section's opening page, chapter or not (V, 2026-10-31) */
         const chapterOpening = !page.blank && page.col === (paired ? 1 : 0) && !!page.section;
         const bareBlank = page.blank && state.printOmitBlankHead;
         const displayLeaf = !page.blank && printIsDisplaySec(page.section) && !plateLeaf;
-        const showHead = page.n !== 1 && !plateLeaf && !bareBlank && !displayLeaf && !!headText && !(chapterOpening && state.printOmitChapterHead);
+        const showHead = page.n !== 1 && !plateLeaf && !bareBlank && !displayLeaf && !!shownHead && !(chapterOpening && state.printOmitChapterHead);
         const showFolio = page.n !== 1 && !plateLeaf && !bareBlank && !displayLeaf && folioPos !== "none";
         if (showHead) {
           const head = document.createElement("div");
@@ -60968,7 +61138,7 @@
           head.style.fontFamily = fontStack(state.theme.headFont);
           if (state.printHeadPlace === "bottom") head.style.bottom = Math.max(2, (mg.bottom * PIV_PX - 14) / 2 + 17) + "px";
           else head.style.top = Math.max(2, (mg.top * PIV_PX - 13) / 2) + "px";
-          head.textContent = headText;
+          head.textContent = shownHead;
           host.appendChild(head);
         }
         if (showFolio) {
@@ -61076,7 +61246,7 @@
           clip.style.top = (mg.top * PIV_PX) + "px";
           clip.style.width = g.contentW + "px";
           clip.style.height = g.contentH + "px";
-          const flow = pivSectionFlow(page.section, g);
+          const flow = pivSectionFlow(page.section, g, page.run);
           const fnl = model.fn && model.fn.get(page.section.id); /* BEUK:footnotes */
           if (fnl) flow.innerHTML = fnl.html;
           if (pairedOpening || across) { /* (an across leaf: its layer is the one above, or none) */
@@ -61135,7 +61305,7 @@
         const js = $("pivJump");
         if (model) {
           js.innerHTML = model.sections.map((s) => {
-            const start = model.pages.find((p) => p.section === s);
+            const start = model.pages.find((p) => (p.opens ? p.opens.includes(s) : p.section === s));
             const label = s.kind === "body"
               ? (s.number ? s.number + " · " : "") + (s.title || t("side.untitled"))
               : (s.title || s.type);
@@ -69609,6 +69779,7 @@
           printOmitBlankHead: state.printOmitBlankHead,
           printFolio: state.printFolio,
           printNotes: state.printNotes, /* BEUK:footnotes */
+          ...(printPoemStartOf() ? { printPoemStart: printPoemStartOf() } : {}), /* BEUK:poemprint — written only when set */
           ...(state.printTocLinks === true ? { printTocLinks: true } : {}), /* BEUK:toclinks — written only when on: a book without it is saved byte for byte as before */
           storeCheck: normalizeStoreCheck(state.storeCheck), /* BEUK:store */
           goals: Object.assign({}, state.goals),
@@ -69747,6 +69918,7 @@
            set with its notes at each chapter's end, and keeps that look
            until the writer changes it. */
         state.printNotes = doc.printNotes === "page" || doc.printNotes === "end" ? doc.printNotes : "end";
+        state.printPoemStart = POEM_PRINT_STARTS.includes(doc.printPoemStart) ? doc.printPoemStart : ""; /* BEUK:poemprint */
         state.printTocLinks = doc.printTocLinks === true; /* BEUK:toclinks — off unless the book says on */
         state.goals = normalizeGoals(doc.goals);
         /* Snapshots live with the book: a document that carries
@@ -99979,6 +100151,11 @@
         "print.folioCentre": "नीचे बीच में",
         "print.folioOuter": "नीचे बाहर वाले कोने में",
         "print.folioNone": "कोई नहीं",
+        "print.poemStart": "कविताएँ शुरू हों",
+        "print.poemStartChapter": "अध्यायों की तरह",
+        "print.poemStartPage": "हर कविता नए पन्ने पर",
+        "print.poemStartFollow": "एक के बाद एक",
+        "print.poemHint": "“हर कविता नए पन्ने पर” हर कविता को अगले पन्ने पर शुरू करता है, बायाँ हो या दायाँ। “एक के बाद एक” कविता को पिछली कविता के ठीक नीचे रखता है; जिसका अपना काग़ज़, चित्र या टिप्पणियाँ हों, वह फिर भी नए पन्ने पर शुरू होती है। पेज के ऊपर की शीर्ष-पंक्ति चालू हो तो सिर्फ़ अपने एक पन्ने में समाने वाली कविता उसके बिना छपती है, और लंबी कविता के अगले पन्नों पर उसका शीर्षक और “(जारी)” आता है।",
         "print.notes": "प्रिंट में नोट",
         "print.notesFoot": "पेज के नीचे",
         "print.notesEnd": "अध्याय के आखिर में",
@@ -104686,6 +104863,11 @@
         "print.folioCentre": "तळाशी मध्यभागी",
         "print.folioOuter": "तळाशी बाहेरच्या कोपऱ्यात",
         "print.folioNone": "काहीही नाही",
+        "print.poemStart": "कविता सुरू होतात",
+        "print.poemStartChapter": "प्रकरणांप्रमाणे",
+        "print.poemStartPage": "प्रत्येक नवीन पानावर",
+        "print.poemStartFollow": "एकामागून एक",
+        "print.poemHint": "“प्रत्येक नवीन पानावर” प्रत्येक कविता पुढच्या पानावर सुरू करते, डावे असो वा उजवे. “एकामागून एक” कविता आधीच्या कवितेच्या लगेच खाली ठेवते; स्वतःचा कागद, चित्र किंवा टिपा असलेली कविता तरीही नवीन पानावर सुरू होते. पानावरची शीर्षओळ चालू असताना, स्वतःच्या एकाच पानावर मावणारी कविता तिच्याशिवाय छापली जाते, आणि मोठ्या कवितेच्या पुढच्या पानांवर तिचे शीर्षक आणि “(पुढे चालू)” येते.",
         "print.notes": "छपाईतील टिपा",
         "print.notesFoot": "पानाच्या तळाशी",
         "print.notesEnd": "प्रकरणाच्या शेवटी",
