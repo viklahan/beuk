@@ -109,6 +109,53 @@ class CodeBlocks(unittest.TestCase):
         self.assertNotIn("font-family", be.reading_text(self.BODY))
 
 
+class V7PullQuotesAndLinks(unittest.TestCase):
+    """The v7 prompt (V, 2026-12-07): a pull quote after the introduction and one per body section at most, none in
+    the conclusion, never repeated; one Beuk line at most, after the introduction; no links in the article text."""
+
+    BASE = (Path(__file__).resolve().parent / "calibration" / "base.post.html").read_text(encoding="utf-8")
+    BODY = BASE.split("\n---\n", 1)[1]
+    PULL = '<aside class="pull">\n<p>The selling can be passive. The building never is.</p>\n</aside>'
+
+    def shape(self, body):
+        return [f for f in be.check_shape({}, body, None, None) if f["check"] in ("shape.pull", "shape.beuk-line", "layout.link")]
+
+    def heads(self):
+        return [m for m in __import__("re").findall(r"<h2>[^\n]*</h2>\n<p>[^\n]*</p>\n", self.BODY)]
+
+    def test_the_base_article_keeps_them(self):
+        self.assertEqual(self.shape(self.BODY), [])
+
+    def test_a_quote_with_its_name_in_each_section_passes(self):
+        first = self.heads()[0]
+        body = self.BODY.replace(first, first + '<aside class="pull">\n<p>“A line someone said.”</p>\n<p class="by">Someone</p>\n</aside>\n', 1)
+        self.assertEqual(self.shape(body), [])
+
+    def test_two_in_one_section_are_flagged(self):
+        first = self.heads()[0]
+        q = lambda w: f'<aside class="pull">\n<p>“{w}”</p>\n<cite>Someone</cite>\n</aside>\n'
+        body = self.BODY.replace(first, first + q("One line.") + q("Another line."), 1)
+        self.assertEqual([f["message"][:29] for f in self.shape(body)], ["more than one pull quote in “"])
+
+    def test_one_in_the_conclusion_is_flagged(self):
+        conclusion = next(h for h in self.heads() if h.startswith("<h2>So, is it passive?</h2>"))   # before the Freebie
+        body = self.BODY.replace(conclusion, conclusion + '<aside class="pull">\n<p>“A line.”</p>\n<cite>Someone</cite>\n</aside>\n', 1)
+        self.assertTrue(any("conclusion takes none" in f["message"] for f in self.shape(body)), self.shape(body))
+
+    def test_a_repeat_and_a_second_beuk_line_are_flagged(self):
+        first = self.heads()[0]
+        found = self.shape(self.BODY.replace(first, first + self.PULL + "\n", 1))
+        self.assertIn("the same pull quote twice: never repeated", [f["message"] for f in found])
+        self.assertIn("2 Beuk lines (pull quotes that name no one); at most one", [f["message"] for f in found])
+
+    def test_a_link_in_the_text_is_flagged_and_a_link_to_a_post_is_not(self):
+        para = self.heads()[0].split("\n")[1]
+        out = para.replace("</p>", ' <a href="https://example.org/x">here</a></p>')
+        own = para.replace("</p>", ' <a href="/blog/arc-team">here</a></p>')
+        self.assertEqual([f["check"] for f in self.shape(self.BODY.replace(para, out, 1))], ["layout.link"])
+        self.assertEqual(self.shape(self.BODY.replace(para, own, 1)), [])
+
+
 class FigureForms(unittest.TestCase):
     """The page may write a figure another way: £93 as £93.00, 145 percent as 145%."""
 

@@ -1,4 +1,4 @@
-/* The article rules (tools/blogeditor.spec, section 3, a to o), checked on every save and shown to the writer.
+/* The article rules (tools/blogeditor.spec, section 3, a to o, and q to t from the v7 prompt), checked on every save and shown to the writer.
    Each is held by tests/blog.test.ts or by checkBlogContent; here they are read off the very text that was saved,
    with checkBlogContent itself where it says the thing, so the desk and the blog cannot disagree on what a rule is.
    A check states what it found: a pass says so too. */
@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { checkBlogContent, parsePost, picturesIn, withoutPictures, type BlogContent, type BlogPost } from '../../../src/blog/content.js';
 import { longDate } from '../../../src/blog/render.js';
+import { pullQuotes, sourcingProblems } from '../../../src/blog/sourcing.js';
 import { frontMatter } from '../../../src/weekly/content.js';
 import { parseArticle } from './article.js';
 import { FRONT_ORDER } from './editor/front.js';
@@ -250,6 +251,16 @@ export function checkArticle(o: { text: string; slug: string; dir: string; publi
   const same = /^\d{4}-\d{2}-\d{2}$/.test(date) ? o.published.posts.find((p) => p.date === date && p.slug !== o.slug) : undefined;
   add('o', same ? [`${longDate(date)} already has an article, “${same.title}”: one article a day`] : [],
     /^\d{4}-\d{2}-\d{2}$/.test(date) ? `No other article on ${longDate(date)}.` : 'No date yet to check.');
+
+  // q to t. The v7 prompt's sourcing rules (src/blog/sourcing.ts), held by tests/blog.test.ts too.
+  const v7 = sourcingProblems(body);
+  const quotes = pullQuotes(article);
+  const ours = quotes.filter((x) => !x.by).length;
+  const cap = (x: string) => x[0].toUpperCase() + x.slice(1);
+  add('q', v7.q.map(cap), 'No link in the article text but to the blog’s own pages: the sources sit at the end.');
+  add('r', v7.r.map(cap), ours ? 'One Beuk line, the most an article holds.' : quotes.length ? 'No Beuk line: every pull quote names who said it.' : 'No Beuk line.');
+  add('s', v7.s.map(cap), quotes.length > 1 ? `No pull quote twice among the ${quotes.length}.` : 'No pull quote twice.');
+  add('t', v7.t.map(cap), 'No two sources share a link.');
 
   return checks;
 }
