@@ -509,6 +509,77 @@
       "guide": "share",
       "maps": { "epubcheck": [], "validator": [], "http": [{ "status": 410, "route": "GET /read/:token · GET|POST /read/:token/comments" }], "store": [] },
       "sources": ["src/shares/reader.ts renderGonePage", "src/routes/shares.ts 410 responses", "README.md 'Beta-reader share links'"]
+    },
+    {
+      "code": "BEUK-C405",
+      "category": "content",
+      "title": "Open comments or suggestions remain before export",
+      "severity": "warning",
+      "says": [
+        { "from": "studio", "code": "agora.export.openComments", "text": "Open comments remain in this manuscript — check before exporting" }
+      ],
+      "cause": "One or more beta-reader or Agora circle comments are still unresolved on chapters included in this export. Comments never print in the exported EPUB or PDF, but the studio pauses so you do not ship a draft before finishing a requested revision.",
+      "steps": [
+        "Open the Comments panel to jump to each unresolved note or assigned comment.",
+        "Resolve the notes you have addressed, or confirm Export anyway if you are exporting a review proof."
+      ],
+      "guide": "share",
+      "maps": { "epubcheck": [], "validator": ["agora.open-comments"], "http": [], "store": [] },
+      "sources": ["CHANGELOG.md 2026-12-16 'Agora: give a comment to someone, and check before exporting with comments open'"]
+    },
+    {
+      "code": "BEUK-I305",
+      "category": "content",
+      "title": "Chapters missing or title page misread on import",
+      "severity": "warning",
+      "says": [
+        { "from": "studio", "code": "import.chapters.missing", "text": "Some chapters in this file did not come in as separate sections" },
+        { "from": "studio", "code": "import.toc.rebuild", "text": "Rebuild sections from this file's contents page" }
+      ],
+      "cause": "Word (.docx), OpenDocument (.odt), RTF and PDF files sometimes style chapter headings as bold body text rather than Heading 1/2 styles, or put a volume title page where a splitter expects Chapter 1.",
+      "steps": [
+        "Click Rebuild sections from the file's own contents page on the import card when offered.",
+        "Check Front Matter to verify the title page stayed a title page rather than Chapter 1.",
+        "Use Split chapter in the sidebar if two chapters landed in a single section."
+      ],
+      "guide": "import-a-manuscript",
+      "maps": { "epubcheck": [], "validator": ["import.chapters"], "http": [], "store": [] },
+      "sources": ["CHANGELOG.md 2026-12-15 to 2026-12-20 import card, ODT/RTF warning, PDF title page, and TOC section rebuild"]
+    },
+    {
+      "code": "BEUK-P208",
+      "category": "store",
+      "title": "Print cover wrap or spine width outside printer range",
+      "severity": "error",
+      "says": [
+        { "from": "studio", "code": "print.wrap.bounds", "text": "Full print wrap dimensions do not match the selected trim, page count and paper stock" }
+      ],
+      "cause": "Print-on-demand presses (KDP, IngramSpark, Lulu) calculate exact spine width from final interior page count and paper thickness, plus 0.125 in (3.175 mm) bleed on all outer edges. Adding or removing chapters after generating a wrap changes the required spine width.",
+      "steps": [
+        "Re-export the print interior PDF first so Beuk records the exact final page count.",
+        "Open the Cover Maker's Spine and Back cover panel and re-generate the wrap PDF so spine and bleed recalculate automatically.",
+        "Verify the trim size and paper stock (White vs Cream) match your printer's setup."
+      ],
+      "guide": "print-interiors",
+      "maps": { "epubcheck": [], "validator": ["print.wrap.bounds"], "http": [], "store": ["KDP", "IngramSpark", "Lulu"] },
+      "sources": ["client/site/index.html STORE_RULES.kdp G201953020", "content/help/guides/print-interiors.md"]
+    },
+    {
+      "code": "BEUK-S504",
+      "category": "sharing",
+      "title": "Only the circle owner or co-authors can export",
+      "severity": "info",
+      "says": [
+        { "from": "server", "code": "HTTP 403", "text": "Only the owner and co-authors of this circle can export the finished book" }
+      ],
+      "cause": "In an Agora writing circle, readers and commenters can read, suggest and leave passage notes, while exporting the finished EPUB, DOCX or print-ready PDF is reserved for the circle's owner and co-authors.",
+      "steps": [
+        "Ask the circle owner to export the latest edition or promote your role to co-author if you share publishing duties.",
+        "You can still comment and assign notes on every chapter you have access to."
+      ],
+      "guide": "share",
+      "maps": { "epubcheck": [], "validator": [], "http": [{ "status": 403, "route": "POST /api/agora/:id/export" }], "store": [] },
+      "sources": ["CHANGELOG.md 2026-12-16 'In a circle, the owner and co-authors export the book'"]
     }
   ]
 }

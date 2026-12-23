@@ -1,660 +1,2074 @@
-/* BEUK:lighthouse — the Help home's status as a night harbour (three.js r128,
+/* BEUK:lighthouse — the Help & Status night harbour plate (three.js r128,
    Beuk's vendored copy; nothing loads from another origin).
 
-   The lighthouse is the server: its lamp breathes and its beam sweeps while
-   /api/status/public answers, flickers amber when a part needs a look, and
-   goes dark when the server does not answer. Each part the server reports is
-   a named buoy: green up, orange needs a look (not set up included), red
-   dead. Hover or tap a buoy for the server's own words; drag to turn the
-   view a little, right-drag to pan and tilt it; the button sends a
-   shooting star.
+   Rendered in linear HDR through a multisampled target and a Beuk printed-plate
+   post-pass (soft optical halation, unified ACES filmic tone mapping, and subtle
+   rag-paper tooth matched to the page's Paper or Candlelight palette).
 
-   Kind to the machine: drawn only while the scene is on screen and the tab
-   is visible, polled every 30 s only while visible, one still frame at a
-   time for people who turn motion off. Without three.js or WebGL the
-   server's plain reading underneath is opened instead. */
+   The lighthouse is the server: its brass Fresnel optic turns and its beam sweeps
+   while /api/status/public answers, flickers amber when a part needs a look, and
+   goes dark when the server does not answer. Each reported part is a weathered
+   steel navigation buoy: sea-green up, harbour amber needs a look / not set up,
+   signal red down. Drag to turn, right-drag to tilt, double-click to recentre,
+   hover or tap a buoy for its reading. */
 (function () {
   'use strict';
+
   function start() {
-  var host = document.getElementById('lighthouse');
-  if (!host) return;
-  var reading = document.querySelector('.lh-reading');
-  var meteorBtn = document.getElementById('lh-meteor');
-  // Without three.js or WebGL the server's plain reading stands, opened.
-  function plain() { host.hidden = true; if (reading) reading.open = true; if (meteorBtn) meteorBtn.hidden = true; }
-  if (!window.THREE) { plain(); return; }
-  var T = THREE;
+    var host = document.getElementById('lighthouse');
+    if (!host) return;
+    var reading = document.querySelector('.lh-reading');
+    var meteorBtn = document.getElementById('lh-meteor');
 
-  var POLL_MS = 30000;
-  var STATUS_URL = host.getAttribute('data-status-url') || '/api/status/public';
-  // Three colours: green up, orange needs a look, red dead. Not set up is not dead.
-  var COL = { ok: 0x3ee87a, attention: 0xff9628, off: 0xff9628, down: 0xff3b30 };
-  var WORD = { ok: 'up', attention: 'needs a look', off: 'needs a look', down: 'dead' };
-  // The parts the server reports (src/ops/status.ts), in its order: used until the first answer.
-  var PARTS = [
-    { id: 'studio', name: 'Studio', state: 'ok', text: '' },
-    { id: 'shelf', name: 'Shelf', state: 'ok', text: '' },
-    { id: 'help', name: 'Help', state: 'ok', text: '' },
-    { id: 'serverChecks', name: 'Server checks', state: 'ok', text: '' },
-    { id: 'email', name: 'Email', state: 'ok', text: '' },
-    { id: 'backups', name: 'Backups', state: 'ok', text: '' }
-  ];
-  var mode = 'up'; // up | warn (a part needs a look) | down (the server did not answer)
-  var headline = '', lastAnswer = 0, nextLook = 0;
-  function stateOf(p) {
-    if (mode === 'down') return p.id === 'studio' ? 'attention' : 'down';
-    return COL[p.state] !== undefined ? p.state : 'attention';
-  }
-  function tipText(p) {
-    if (mode === 'down') return p.id === 'studio' ? 'Once it has loaded, the studio keeps working on your device without the server.' : 'No answer from the server right now.';
-    return p.text;
-  }
+    function plain() {
+      host.hidden = true;
+      if (reading) reading.open = true;
+      if (meteorBtn) meteorBtn.hidden = true;
+    }
+    if (!window.THREE) { plain(); return; }
+    var T = THREE;
 
-  var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var onScreen = true, queued = false;
-  function running() { return onScreen && !document.hidden; }
-  function kick() { if (!queued && running() && typeof frame === 'function') { queued = true; requestAnimationFrame(frame); } }
+    var POLL_MS = 30000;
+    var STATUS_URL = host.getAttribute('data-status-url') || '/api/status/public';
+    // Beuk maritime signal colours: emerald-green up, warm lantern amber needs a look, crimson down.
+    var COL = { ok: 0x4be08a, attention: 0xf2a13b, off: 0xe69838, down: 0xe8483c };
+    var TAG_COL = { ok: '#56e393', attention: '#f0b156', off: '#e6a54a', down: '#f06458' };
+    var WORD = { ok: 'up', attention: 'needs a look', off: 'not set up', down: 'down' };
+    var PARTS = [
+      { id: 'studio', name: 'Studio', state: 'ok', text: '' },
+      { id: 'shelf', name: 'Shelf', state: 'ok', text: '' },
+      { id: 'help', name: 'Help', state: 'ok', text: '' },
+      { id: 'serverChecks', name: 'Server checks', state: 'ok', text: '' },
+      { id: 'email', name: 'Email', state: 'ok', text: '' },
+      { id: 'backups', name: 'Backups', state: 'ok', text: '' }
+    ];
+    var mode = 'up'; // up | warn | down
+    var headline = '', lastAnswer = 0, nextLook = 0;
 
-  /* ---------------- renderer: MSAA plus supersampling for clean edges ---------------- */
-  var renderer;
-  try { renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch (e) { plain(); return; }
-  renderer.setPixelRatio(Math.min((window.devicePixelRatio || 1) * 1.5, 2.5));
-  renderer.outputEncoding = T.sRGBEncoding;
-  renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  host.insertBefore(renderer.domElement, host.firstChild);
-  var scene = new T.Scene();
-  var camera = new T.PerspectiveCamera(38, 2, 0.1, 600);
-  var camAngle = 0, camTarget = 0, camDist = 27;
-  // How far a drag may go: the turn either side, and the camera's rise and fall (it never goes under the water).
-  var YAW_MAX = 0.6, TILT_MIN = -3.5, TILT_MAX = 9;
-  var camTilt = 0, tiltTarget = 0;
-  function placeCamera() {
-    camera.position.set(Math.sin(camAngle) * camDist, 6.2 + (camDist - 27) * 0.08 + camTilt, Math.cos(camAngle) * camDist);
-    camera.lookAt(0, 3.6, 0);
-  }
+    function stateOf(p) {
+      if (mode === 'down') return p.id === 'studio' ? 'attention' : 'down';
+      return COL[p.state] !== undefined ? p.state : 'attention';
+    }
+    function tipText(p) {
+      if (mode === 'down') {
+        return p.id === 'studio'
+          ? 'Once loaded, the studio keeps working on your device without the server.'
+          : 'No answer from the server right now.';
+      }
+      return p.text || (p.state === 'ok' ? 'Answering normally.' : 'Check the plain reading below.');
+    }
 
-  var MOON = new T.Vector3(-0.42, 0.24, -1).normalize();
+    var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var onScreen = true, queued = false, contextLost = false;
+    function running() { return onScreen && !document.hidden && !contextLost; }
+    function kick() {
+      if (!queued && running() && typeof frame === 'function') {
+        queued = true;
+        requestAnimationFrame(frame);
+      }
+    }
 
-  /* ---------------- shared GLSL ---------------- */
-  var NOISE = `
-    float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
-    float hash13(vec3 p3){ p3 = fract(p3 * .1031); p3 += dot(p3, p3.zyx + 31.32); return fract((p3.x + p3.y) * p3.z); }
-    vec3 hash33(vec3 p3){ p3 = fract(p3 * vec3(.1031, .1030, .0973)); p3 += dot(p3, p3.yxz + 33.33); return fract((p3.xxy + p3.yxx) * p3.zyx); }
-    float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0-2.0*f);
-      return mix(mix(hash12(i), hash12(i+vec2(1,0)), u.x), mix(hash12(i+vec2(0,1)), hash12(i+vec2(1,1)), u.x), u.y); }
-    float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * vnoise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; } return s; }
-    vec3 skyBase(vec3 d, vec3 moon, float dark){
-      float y = clamp(d.y, -0.2, 1.0);
-      vec3 zen = vec3(0.006, 0.018, 0.034);
-      vec3 hor = mix(vec3(0.055, 0.115, 0.15), vec3(0.03, 0.06, 0.08), dark);
-      vec3 c = mix(hor, zen, pow(clamp(y, 0.0, 1.0), 0.45));
-      float m = max(dot(d, moon), 0.0);
-      c += vec3(0.22, 0.30, 0.36) * pow(m, 18.0) * 0.55 + vec3(0.10, 0.14, 0.17) * pow(m, 4.0) * 0.35;
-      return c;
-    }`;
+    /* ---------------- WebGL renderer + software WebGL guard ---------------- */
+    var renderer;
+    try {
+      renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    } catch (e) { plain(); return; }
 
-  /* ---------------- sky: gradient, moon, stars, Milky Way, clouds, shooting star ---------------- */
-  var skyU = { uTime: { value: 0 }, uMoon: { value: MOON }, uDark: { value: 0 },
-    uMH: { value: new T.Vector3(0, 1, 0) }, uMT: { value: new T.Vector3(0, 1, 0) }, uMA: { value: 0 } };
-  var sky = new T.Mesh(new T.SphereGeometry(400, 64, 32), new T.ShaderMaterial({
-    side: T.BackSide, depthWrite: false, toneMapped: false, uniforms: skyU,
-    vertexShader: 'varying vec3 vP; void main(){ vP = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
-    fragmentShader: NOISE + `
-      uniform float uTime, uDark, uMA; uniform vec3 uMoon, uMH, uMT; varying vec3 vP;
-      void main(){
-        vec3 d = normalize(vP);
-        vec3 c = skyBase(d, uMoon, uDark);
-        float above = smoothstep(-0.01, 0.06, d.y);
-        // Milky Way: a soft band across the sky, mottled with dust
-        vec3 bandN = normalize(vec3(0.55, 0.35, 0.75));
-        float band = exp(-pow(dot(d, bandN) / 0.16, 2.0));
-        vec2 bp = d.xz / (d.y + 0.35) * 3.0;
-        float dust = fbm(bp * 2.2) ; float lanes = smoothstep(0.45, 0.75, fbm(bp * 4.0 + 3.1));
-        c += vec3(0.08, 0.09, 0.11) * band * dust * (1.0 - 0.7 * lanes) * above;
-        // stars: one per cell at most, varied size and colour, twinkling
-        float starAcc = 0.0; vec3 starCol = vec3(0.0);
-        vec3 sp = d * 170.0;
-        vec3 cell = floor(sp);
-        for (int i = 0; i < 2; i++) {
-          vec3 cc = cell + float(i) * vec3(0.5);
-          vec3 h = hash33(floor(cc));
-          float thresh = 0.965 - band * 0.05;
-          if (h.x > thresh) {
-            vec3 ctr = floor(cc) + 0.2 + 0.6 * hash33(floor(cc) + 7.0);
-            float dist = length(sp - ctr);
-            float size = mix(0.10, 0.34, pow(h.y, 3.0));
-            float tw = 0.75 + 0.25 * sin(uTime * (1.5 + h.z * 4.0) + h.y * 40.0);
-            float s = smoothstep(size, 0.0, dist) * tw * mix(0.5, 1.6, h.z);
-            starAcc += s;
-            starCol += s * mix(vec3(0.75, 0.85, 1.0), vec3(1.0, 0.86, 0.7), h.y);
+    var gl = renderer.getContext();
+    var dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
+    var glRenderer = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
+    var isSoftwareGl = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(glRenderer);
+    var isWebGL2 = !!(renderer.capabilities && renderer.capabilities.isWebGL2);
+
+    var dpr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr);
+    renderer.outputEncoding = T.LinearEncoding;
+    renderer.toneMapping = T.NoToneMapping;
+    renderer.physicallyCorrectLights = false;
+    host.insertBefore(renderer.domElement, host.firstChild);
+
+    /* ---------------- Render target + Beuk printed-plate post-pass ---------------- */
+    function readPaperColor() {
+      var cs = getComputedStyle(document.documentElement);
+      var hex = (cs.getPropertyValue('--panel') || '#f8f4e9').trim();
+      var col = new T.Color('#f8f4e9');
+      try { col.set(hex); } catch (x) { /* fallback */ }
+      var isCandle = document.documentElement.getAttribute('data-theme') === 'candlelight';
+      return { color: col, isCandle: isCandle };
+    }
+
+    var hasFloatBuf = isWebGL2 && !isSoftwareGl && !!(gl && (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')));
+    function createRenderTarget(w, h) {
+      var opts = {
+        minFilter: T.LinearFilter,
+        magFilter: T.LinearFilter,
+        format: T.RGBAFormat,
+        type: hasFloatBuf ? T.HalfFloatType : T.UnsignedByteType,
+        encoding: T.LinearEncoding,
+        depthBuffer: true,
+        stencilBuffer: false
+      };
+      var rt;
+      if (isWebGL2 && !isSoftwareGl && typeof T.WebGLMultisampleRenderTarget === 'function') {
+        rt = new T.WebGLMultisampleRenderTarget(w, h, opts);
+        rt.samples = 4;
+      } else {
+        rt = new T.WebGLRenderTarget(w, h, opts);
+      }
+      return rt;
+    }
+
+    var rt = createRenderTarget(2, 2);
+    var drawSize = new T.Vector2();
+    var postScene = new T.Scene();
+    var postCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    var paperInit = readPaperColor();
+    var postU = {
+      tScene: { value: rt.texture },
+      uRes: { value: new T.Vector2(1, 1) },
+      uPaper: { value: paperInit.color.clone() },
+      uCandle: { value: paperInit.isCandle ? 1.0 : 0.0 },
+      uExposure: { value: 0.72 }
+    };
+
+    var postMat = new T.ShaderMaterial({
+      uniforms: postU,
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      fragmentShader: `
+        precision highp float;
+        uniform sampler2D tScene;
+        uniform vec2 uRes;
+        uniform vec3 uPaper;
+        uniform float uCandle, uExposure;
+        varying vec2 vUv;
+
+        float hash12(vec2 p){
+          vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+          p3 += dot(p3, p3.yzx + 33.33);
+          return fract((p3.x + p3.y) * p3.z);
+        }
+        float vnoise(vec2 p){
+          vec2 i = floor(p), f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+            mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }
+
+        // Guard every tap against NaN / Inf so no black artifact can ever appear or spread
+        vec3 safeTex(vec2 uv){
+          vec3 s = texture2D(tScene, clamp(uv, vec2(0.001), vec2(0.999))).rgb;
+          vec3 valid = vec3(
+            (s.r >= 0.0 && s.r <= 64.0) ? s.r : 0.0,
+            (s.g >= 0.0 && s.g <= 64.0) ? s.g : 0.0,
+            (s.b >= 0.0 && s.b <= 64.0) ? s.b : 0.0
+          );
+          return clamp(valid, vec3(0.0), vec3(12.0));
+        }
+
+        vec3 acesFilm(vec3 x){
+          const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+          vec3 v = max(x, vec3(0.0));
+          return clamp((v * (a * v + b)) / (v * (c * v + d) + e), 0.0, 1.0);
+        }
+
+        // Soft highlight extraction for natural lantern & buoy optical halation
+        vec3 brightOf(vec2 uv){
+          vec3 s = safeTex(uv);
+          float lum = dot(s, vec3(0.2126, 0.7152, 0.0722));
+          float knee = smoothstep(0.70, 2.0, lum);
+          return s * knee;
+        }
+
+        void main(){
+          vec2 px = 1.0 / max(uRes, vec2(1.0));
+          vec3 c = safeTex(vUv);
+
+          // Subtle micro-detail clarity without jagged halos
+          vec3 n1 = safeTex(vUv + vec2(px.x, 0.0));
+          vec3 n2 = safeTex(vUv - vec2(px.x, 0.0));
+          vec3 n3 = safeTex(vUv + vec2(0.0, px.y));
+          vec3 n4 = safeTex(vUv - vec2(0.0, px.y));
+          vec3 avg = 0.25 * (n1 + n2 + n3 + n4);
+          vec3 detail = clamp(c - avg, vec3(-0.06), vec3(0.06));
+          c = max(c + detail * 0.22, vec3(0.0));
+
+          // Multi-radius optical halation around bright lamps and moon
+          vec3 bloom = vec3(0.0);
+          vec2 r1 = px * 3.5;
+          vec2 r2 = px * 8.0;
+          vec2 r3 = px * 15.0;
+          bloom += brightOf(vUv + vec2( r1.x,  r1.y)) + brightOf(vUv + vec2(-r1.x,  r1.y));
+          bloom += brightOf(vUv + vec2( r1.x, -r1.y)) + brightOf(vUv + vec2(-r1.x, -r1.y));
+          bloom += (brightOf(vUv + vec2( r2.x, 0.0)) + brightOf(vUv + vec2(-r2.x, 0.0))
+                  + brightOf(vUv + vec2(0.0,  r2.y)) + brightOf(vUv + vec2(0.0, -r2.y))) * 0.72;
+          bloom += (brightOf(vUv + vec2( r3.x,  r3.y)) + brightOf(vUv + vec2(-r3.x,  r3.y))
+                  + brightOf(vUv + vec2( r3.x, -r3.y)) + brightOf(vUv + vec2(-r3.x, -r3.y))) * 0.42;
+          c += bloom * 0.045;
+
+          // Unified ACES filmic tone mapping
+          c = acesFilm(c * uExposure);
+
+          // Gentle Beuk maritime colour grading: deep sea-slate shadows, warm lantern gold highlights
+          float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+          vec3 shadowTint = vec3(0.016, 0.042, 0.058);
+          c = mix(c, max(c, shadowTint * 0.45), (1.0 - smoothstep(0.0, 0.22, lum)) * 0.22);
+          c += vec3(0.014, 0.009, -0.005) * smoothstep(0.35, 0.92, lum) * 0.24;
+
+          // Soft natural plate vignette
+          vec2 q = vUv - 0.5;
+          float vig = 1.0 - dot(q * vec2(1.02, 1.15), q * vec2(1.02, 1.15)) * 0.56;
+          c *= clamp(vig, 0.58, 1.0);
+
+          // Subtle cotton-rag paper tooth & laid grain (Beuk bookplate signature)
+          vec2 gp = gl_FragCoord.xy;
+          float tooth = (vnoise(gp * 0.58) - 0.5) * 0.018 + (hash12(gp * 0.91) - 0.5) * 0.008;
+          float laid = (vnoise(vec2(gp.x * 0.08, gp.y * 0.72)) - 0.5) * 0.007;
+          float grain = (tooth + laid) * mix(1.0, 0.75, uCandle);
+          c += uPaper * grain;
+
+          // Deep harbour floor (subtle lift in Paper mode without looking milky)
+          vec3 floorCol = mix(vec3(0.010, 0.024, 0.034), vec3(0.006, 0.016, 0.024), uCandle);
+          c = max(c, floorCol);
+
+          // Linear -> sRGB output (safe base > 0)
+          c = pow(clamp(c, vec3(0.0001), vec3(1.0)), vec3(1.0 / 2.2));
+          gl_FragColor = vec4(c, 1.0);
+        }
+      `
+    });
+    postScene.add(new T.Mesh(new T.PlaneGeometry(2, 2), postMat));
+
+    function syncTheme() {
+      var p = readPaperColor();
+      postU.uPaper.value.copy(p.color);
+      postU.uCandle.value = p.isCandle ? 1.0 : 0.0;
+      kick();
+    }
+    if (window.MutationObserver) {
+      new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    }
+
+    /* ---------------- Scene, camera & procedural maritime PMREM IBL ---------------- */
+    var scene = new T.Scene();
+    var camera = new T.PerspectiveCamera(36, 2, 0.2, 650);
+    var camAngle = 0.08, camTarget = 0.08, camDist = 27.5;
+    var YAW_MAX = 0.65, TILT_MIN = -2.8, TILT_MAX = 8.5;
+    var camTilt = 0, tiltTarget = 0;
+
+    function placeCamera() {
+      var y = 6.0 + (camDist - 27.5) * 0.08 + camTilt;
+      camera.position.set(Math.sin(camAngle) * camDist, Math.max(2.6, y), Math.cos(camAngle) * camDist);
+      camera.lookAt(0, 3.8, 0);
+    }
+
+    var MOON = new T.Vector3(-0.44, 0.25, -1.0).normalize();
+
+    // Procedural PMREM environment map built strictly with MeshBasicMaterial so Three.js r128
+    // applies its built-in RGBE encoding cleanly (never raw ShaderMaterial inside fromScene!).
+    var pmremEnvRT = null;
+    if (typeof T.PMREMGenerator === 'function') {
+      try {
+        var pmrem = new T.PMREMGenerator(renderer);
+        var envScene = new T.Scene();
+        envScene.background = new T.Color(0x06141b);
+
+        var envObjs = [];
+        // Misty teal horizon band
+        var envHor = new T.Mesh(
+          new T.CylinderGeometry(14, 14, 5.5, 24, 1, true),
+          new T.MeshBasicMaterial({ color: 0x102833, side: T.BackSide })
+        );
+        envHor.position.y = 0.8;
+        envScene.add(envHor); envObjs.push(envHor);
+
+        // Deep indigo zenith dome
+        var envTop = new T.Mesh(
+          new T.CircleGeometry(14, 24),
+          new T.MeshBasicMaterial({ color: 0x040d14, side: T.DoubleSide })
+        );
+        envTop.rotation.x = Math.PI / 2;
+        envTop.position.y = 8;
+        envScene.add(envTop); envObjs.push(envTop);
+
+        // Dark sea nadir floor
+        var envBot = new T.Mesh(
+          new T.CircleGeometry(14, 24),
+          new T.MeshBasicMaterial({ color: 0x030a0f, side: T.DoubleSide })
+        );
+        envBot.rotation.x = -Math.PI / 2;
+        envBot.position.y = -4;
+        envScene.add(envBot); envObjs.push(envBot);
+
+        // Soft moonlit reflection panel toward MOON direction
+        var envMoon = new T.Mesh(
+          new T.CircleGeometry(3.2, 20),
+          new T.MeshBasicMaterial({ color: 0x486a7c, side: T.DoubleSide })
+        );
+        envMoon.position.copy(MOON).multiplyScalar(11);
+        envMoon.lookAt(0, 0, 0);
+        envScene.add(envMoon); envObjs.push(envMoon);
+
+        // Subtle warm harbour lantern reflection accent
+        var envLantern = new T.Mesh(
+          new T.CircleGeometry(2.6, 16),
+          new T.MeshBasicMaterial({ color: 0x4a3316, side: T.DoubleSide })
+        );
+        envLantern.position.set(2.5, 1.5, 10.5);
+        envLantern.lookAt(0, 0, 0);
+        envScene.add(envLantern); envObjs.push(envLantern);
+
+        pmremEnvRT = pmrem.fromScene(envScene, 0.06);
+        scene.environment = pmremEnvRT.texture;
+        envObjs.forEach(function (o) { o.geometry.dispose(); o.material.dispose(); });
+        pmrem.dispose();
+      } catch (e) { /* safe fallback */ }
+    }
+
+    /* ---------------- Procedural texture helpers (albedo + roughness + normal) ---------------- */
+    function seededNoise2D(x, y) {
+      var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+      return n - Math.floor(n);
+    }
+    function smoothNoise2D(x, y) {
+      var ix = Math.floor(x), iy = Math.floor(y);
+      var fx = x - ix, fy = y - iy;
+      var ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+      var a = seededNoise2D(ix, iy), b = seededNoise2D(ix + 1, iy);
+      var c = seededNoise2D(ix, iy + 1), d = seededNoise2D(ix + 1, iy + 1);
+      return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+    }
+    function fbm2D(x, y, octaves) {
+      var v = 0, amp = 0.5, freq = 1;
+      for (var i = 0; i < octaves; i++) {
+        v += amp * smoothNoise2D(x * freq, y * freq);
+        freq *= 2.02;
+        amp *= 0.5;
+      }
+      return v;
+    }
+
+    function makeCanvasTex(canvas, isColor, repeatX, repeatY) {
+      var tex = new T.CanvasTexture(canvas);
+      tex.wrapS = T.RepeatWrapping;
+      tex.wrapT = T.RepeatWrapping;
+      tex.repeat.set(repeatX || 1, repeatY || 1);
+      tex.encoding = isColor ? T.sRGBEncoding : T.LinearEncoding;
+      if (renderer.capabilities && renderer.capabilities.getMaxAnisotropy) {
+        tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      }
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function heightToNormalCanvas(heights, w, h, strength) {
+      var cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      var ctx = cv.getContext('2d');
+      var img = ctx.createImageData(w, h);
+      var d = img.data;
+      for (var y = 0; y < h; y++) {
+        var ym = (y - 1 + h) % h, yp = (y + 1) % h;
+        for (var x = 0; x < w; x++) {
+          var xm = (x - 1 + w) % w, xp = (x + 1) % w;
+          var dx = (heights[y * w + xp] - heights[y * w + xm]) * strength;
+          var dy = (heights[yp * w + x] - heights[ym * w + x]) * strength;
+          var nx = -dx, ny = -dy, nz = 1.0;
+          var inv = 1.0 / Math.sqrt(nx * nx + ny * ny + nz * nz);
+          var idx = (y * w + x) * 4;
+          d[idx] = Math.round((nx * inv * 0.5 + 0.5) * 255);
+          d[idx + 1] = Math.round((ny * inv * 0.5 + 0.5) * 255);
+          d[idx + 2] = Math.round((nz * inv * 0.5 + 0.5) * 255);
+          d[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      return cv;
+    }
+
+    /* ---------------- Shared GLSL (ocean swell + Beuk maritime sky) ---------------- */
+    // Analytical wave function shared between JS (for buoy heave/pitch) and GLSL (for ocean surface)
+    var WAVES = [
+      { dx: 0.88, dz: 0.47, amp: 0.14, freq: 0.24, speed: 1.05 },
+      { dx: -0.62, dz: 0.78, amp: 0.09, freq: 0.37, speed: 1.32 },
+      { dx: 0.35, dz: -0.94, amp: 0.06, freq: 0.58, speed: 1.65 },
+      { dx: -0.94, dz: -0.34, amp: 0.04, freq: 0.85, speed: 2.05 }
+    ];
+    function swellAt(x, z, t) {
+      var h = 0, dhdx = 0, dhdz = 0;
+      for (var i = 0; i < WAVES.length; i++) {
+        var w = WAVES[i];
+        var ph = (x * w.dx + z * w.dz) * w.freq + t * w.speed;
+        var s = Math.sin(ph), c = Math.cos(ph);
+        h += s * w.amp;
+        dhdx += c * w.amp * w.freq * w.dx;
+        dhdz += c * w.amp * w.freq * w.dz;
+      }
+      return { y: h, dx: dhdx, dz: dhdz };
+    }
+
+    var NOISE_GLSL = `
+      float hash12(vec2 p){
+        vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.x + p3.y) * p3.z);
+      }
+      float hash13(vec3 p3){
+        p3 = fract(p3 * 0.1031);
+        p3 += dot(p3, p3.zyx + 31.32);
+        return fract((p3.x + p3.y) * p3.z);
+      }
+      vec3 hash33(vec3 p3){
+        p3 = fract(p3 * vec3(0.1031, 0.1030, 0.0973));
+        p3 += dot(p3, p3.yxz + 33.33);
+        return fract((p3.xxy + p3.yxx) * p3.zyx);
+      }
+      float vnoise(vec2 p){
+        vec2 i = floor(p), f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+          mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
+          u.y
+        );
+      }
+      float fbm(vec2 p){
+        float s = 0.0, a = 0.5;
+        mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+        for (int i = 0; i < 5; i++) {
+          s += a * vnoise(p);
+          p = rot * p * 2.04 + vec2(1.7, 9.2);
+          a *= 0.5;
+        }
+        return s;
+      }
+      // Beuk maritime twilight sky (deep voyage teal-indigo zenith -> misty sea-teal & faint warm horizon)
+      vec3 skyBase(vec3 d, vec3 moon, float dark){
+        float y = clamp(d.y, -0.25, 1.0);
+        vec3 zen = mix(vec3(0.008, 0.026, 0.044), vec3(0.004, 0.012, 0.022), dark);
+        vec3 mid = mix(vec3(0.024, 0.068, 0.094), vec3(0.012, 0.032, 0.048), dark);
+        vec3 hor = mix(vec3(0.068, 0.138, 0.168), vec3(0.028, 0.058, 0.075), dark);
+        vec3 c = mix(hor, mid, smoothstep(0.0, 0.24, max(y, 0.0)));
+        c = mix(c, zen, pow(max(y, 0.0001), 0.52));
+        // Faint lingering maritime amber band right on the horizon (echoing Beuk's brass/gold)
+        float warmBand = exp(-abs(y - 0.015) * 18.0) * (1.0 - dark * 0.72);
+        c += vec3(0.036, 0.026, 0.012) * warmBand;
+        // Moon atmospheric scatter (safe pow base > 0)
+        float m = max(dot(d, moon), 0.0001);
+        c += vec3(0.20, 0.29, 0.34) * pow(m, 22.0) * 0.55;
+        c += vec3(0.08, 0.13, 0.16) * pow(m, 4.5) * 0.34;
+        return c;
+      }
+    `;
+
+    /* ---------------- Sky dome: gradient, Milky Way, stars, moon, layered clouds, meteor ---------------- */
+    var skyU = {
+      uTime: { value: 0 },
+      uMoon: { value: MOON },
+      uDark: { value: 0 },
+      uMH: { value: new T.Vector3(0, 1, 0) },
+      uMT: { value: new T.Vector3(0, 1, 0) },
+      uMA: { value: 0 }
+    };
+    var sky = new T.Mesh(
+      new T.SphereGeometry(460, 64, 32),
+      new T.ShaderMaterial({
+        side: T.BackSide,
+        depthWrite: false,
+        uniforms: skyU,
+        vertexShader: 'varying vec3 vP; void main(){ vP = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
+        fragmentShader: NOISE_GLSL + `
+          uniform float uTime, uDark, uMA;
+          uniform vec3 uMoon, uMH, uMT;
+          varying vec3 vP;
+          void main(){
+            vec3 d = normalize(vP);
+            vec3 c = skyBase(d, uMoon, uDark);
+            float above = smoothstep(-0.01, 0.07, d.y);
+
+            // Soft Milky Way veil
+            vec3 bandN = normalize(vec3(0.52, 0.36, 0.77));
+            float band = exp(-pow(dot(d, bandN) / 0.17, 2.0));
+            vec2 bp = d.xz / (max(d.y, 0.04) + 0.35) * 2.8;
+            float dust = fbm(bp * 2.1);
+            float lanes = smoothstep(0.46, 0.76, fbm(bp * 3.8 + 3.1));
+            c += vec3(0.052, 0.068, 0.084) * band * dust * (1.0 - 0.68 * lanes) * above;
+
+            // Crisp stars with subtle scintillation
+            vec3 sp = d * 185.0;
+            vec3 cell = floor(sp);
+            for (int i = 0; i < 2; i++) {
+              vec3 cc = cell + float(i) * vec3(0.5);
+              vec3 r = hash33(cc);
+              if (r.z > 0.968) {
+                vec3 sc = normalize(cc + 0.15 + r * 0.7);
+                float dist = length(d - sc);
+                float rad = mix(0.00055, 0.00175, pow(max(r.x, 0.0001), 3.2));
+                float bri = smoothstep(rad, 0.0, dist);
+                float tw = 0.78 + 0.22 * sin(uTime * (1.3 + r.y * 3.2) + r.x * 40.0);
+                vec3 scol = mix(vec3(0.78, 0.88, 1.0), vec3(1.0, 0.89, 0.72), r.y);
+                c += scol * bri * bri * tw * 1.45 * above;
+              }
+            }
+
+            // Moon disc with maria shading + soft atmospheric corona
+            float md = acos(clamp(dot(d, uMoon), -1.0, 1.0));
+            float moonR = 0.0245;
+            if (md < moonR * 1.4) {
+              vec3 up = vec3(0.0, 1.0, 0.0);
+              vec3 mx = normalize(cross(up, uMoon));
+              vec3 my = cross(uMoon, mx);
+              vec2 mp = vec2(dot(d - uMoon, mx), dot(d - uMoon, my)) / moonR;
+              float r2 = dot(mp, mp);
+              if (r2 < 1.0) {
+                float edge = smoothstep(1.0, 0.86, r2);
+                float maria = fbm(mp * 3.1 + vec2(2.3, 1.1));
+                float limb = sqrt(max(0.0, 1.0 - r2));
+                vec3 mcol = mix(vec3(0.70, 0.76, 0.80), vec3(1.18, 1.15, 1.06), smoothstep(0.32, 0.72, maria));
+                mcol *= 0.65 + 0.35 * limb;
+                c = mix(c, mcol * 1.45, edge);
+              }
+            }
+            c += vec3(0.38, 0.47, 0.53) * exp(-md * 20.0) * 0.42;
+
+            // Layered maritime night clouds with silver-moonlit rims
+            if (d.y > 0.012) {
+              vec2 cp = d.xz / (d.y + 0.14) * 0.78;
+              vec2 drift = vec2(uTime * 0.0055, uTime * 0.0018);
+              float n1 = fbm(cp + drift);
+              float n2 = fbm(cp * 2.15 - drift * 0.7 + 4.3);
+              float cloud = smoothstep(0.48, 0.82, n1 * 0.72 + n2 * 0.28);
+              float horizonFade = smoothstep(0.015, 0.17, d.y) * smoothstep(0.88, 0.26, d.y);
+              float lit = max(dot(d, uMoon), 0.0001);
+              float silverEdge = smoothstep(0.44, 0.64, n1) * (1.0 - smoothstep(0.64, 0.84, n1));
+              vec3 cDark = mix(vec3(0.018, 0.044, 0.062), vec3(0.009, 0.022, 0.032), uDark);
+              vec3 cRim = vec3(0.16, 0.24, 0.29) * (0.28 + 1.15 * pow(lit, 3.2));
+              vec3 cCol = cDark + cRim * (0.35 + silverEdge * 1.25);
+              c = mix(c, cCol, cloud * horizonFade * 0.72);
+            }
+
+            // Shooting star
+            if (uMA > 0.001) {
+              vec3 ab = uMH - uMT;
+              float l2 = max(dot(ab, ab), 1e-6);
+              float s = clamp(dot(d - uMT, ab) / l2, 0.0001, 1.0);
+              float dist = length(d - (uMT + ab * s));
+              float core = exp(-dist * 1150.0) * pow(s, 1.6);
+              float glow = exp(-dist * 240.0) * pow(s, 2.2) * 0.35;
+              c += vec3(1.15, 1.08, 0.90) * (core * 2.4 + glow) * uMA;
+            }
+
+            gl_FragColor = vec4(c, 1.0);
           }
-        }
-        float moonVeil = 1.0 - smoothstep(0.93, 0.995, dot(d, uMoon)) * 0.9;
-        c += starCol * above * moonVeil * (1.0 - smoothstep(0.0, 0.25, 0.25 - d.y));
-        // the moon: a disc with maria and a soft limb
-        float md = acos(clamp(dot(d, uMoon), -1.0, 1.0));
-        float disc = smoothstep(0.0215, 0.0195, md);
-        vec3 mt = normalize(cross(uMoon, vec3(0, 1, 0))); vec3 mb = cross(mt, uMoon);
-        vec2 mp = vec2(dot(d, mt), dot(d, mb)) / 0.02;
-        float maria = fbm(mp * 2.3 + 4.0);
-        vec3 moonCol = mix(vec3(1.0, 0.98, 0.92), vec3(0.72, 0.74, 0.76), smoothstep(0.45, 0.7, maria));
-        moonCol *= 0.92 + 0.08 * (1.0 - length(mp) * 0.5);
-        c = mix(c, moonCol * 1.25, disc);
-        // clouds: thin drifting wisps, silvered near the moon
-        vec2 cp = d.xz / (d.y + 0.12) * 1.6 + vec2(uTime * 0.012, uTime * 0.004);
-        float cl = smoothstep(0.52, 0.85, fbm(cp * 1.3) * 0.75 + fbm(cp * 4.1) * 0.35);
-        float lit = pow(max(dot(d, uMoon), 0.0), 8.0);
-        vec3 cloudCol = mix(vec3(0.05, 0.08, 0.10), vec3(0.42, 0.48, 0.52), lit);
-        c = mix(c, cloudCol, cl * 0.75 * above * (1.0 - disc * 0.6));
-        // shooting star: a short great-circle streak with a bright head and a fading tail
-        if (uMA > 0.0) {
-          vec3 ab = uMH - uMT; float s = clamp(dot(d - uMT, ab) / dot(ab, ab), 0.0, 1.0);
-          float dd = length(d - (uMT + ab * s));
-          float w = mix(0.0010, 0.0032, s);
-          float m = smoothstep(w, 0.0, dd) * s * s;
-          float head = exp(-length(d - uMH) / 0.0045) * 1.4;
-          c += vec3(0.95, 0.97, 1.0) * (m * 2.4 + head) * uMA;
-        }
-        // haze at the horizon
-        c = mix(c, skyBase(vec3(d.x, 0.0, d.z), uMoon, uDark) * 1.1, smoothstep(0.12, 0.0, d.y) * 0.85);
-        gl_FragColor = vec4(c, 1.0);
-      }`
-  }));
-  scene.add(sky);
-
-  /* ---------------- sea ---------------- */
-  var NL = 7;
-  var seaU = {
-    uTime: { value: 0 }, uMoon: { value: MOON }, uDark: { value: 0 },
-    uBeamDir: { value: new T.Vector2(1, 0) }, uBeam: { value: 1 }, uBeamCol: { value: new T.Color(0xffd890) },
-    uLP: { value: Array.from({ length: NL }, function () { return new T.Vector3(); }) },
-    uLC: { value: Array.from({ length: NL }, function () { return new T.Vector3(); }) }
-  };
-  var sea = new T.Mesh(new T.PlaneGeometry(800, 800, 300, 300), new T.ShaderMaterial({
-    uniforms: seaU, toneMapped: false,
-    vertexShader: `
-      uniform float uTime; varying vec3 vW;
-      float swell(vec2 p, float t){
-        return sin(dot(p, vec2(0.21, 0.13)) + t * 0.9) * 0.22 + sin(dot(p, vec2(-0.15, 0.27)) + t * 1.15) * 0.16 + sin(dot(p, vec2(0.41, -0.33)) + t * 1.7) * 0.06;
-      }
-      void main(){ vec4 wp = modelMatrix * vec4(position, 1.0);
-        float fade = 1.0 / (1.0 + length(wp.xz) * 0.02);
-        wp.y += swell(wp.xz, uTime) * fade; vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
-    fragmentShader: NOISE + `
-      uniform float uTime, uDark, uBeam; uniform vec3 uMoon; uniform vec2 uBeamDir; uniform vec3 uBeamCol;
-      uniform vec3 uLP[${NL}]; uniform vec3 uLC[${NL}]; varying vec3 vW;
-      float ripples(vec2 p, float t){
-        float h = 0.0;
-        h += vnoise(p * 0.9 + vec2(t * 0.35, t * 0.12)) * 0.5;
-        h += vnoise(p * 2.1 - vec2(t * 0.25, -t * 0.4)) * 0.25;
-        h += vnoise(p * 4.7 + vec2(-t * 0.6, t * 0.5)) * 0.12;
-        h += vnoise(p * 9.3 + vec2(t * 0.9, t * 0.7)) * 0.06;
-        return h;
-      }
-      void main(){
-        vec3 V = cameraPosition - vW; float dist = length(V); V /= dist;
-        // detail fades with distance so the far sea never shimmers
-        float amp = 0.55 / (1.0 + dist * 0.045);
-        float e = 0.06 + dist * 0.004;
-        vec2 p = vW.xz;
-        float hx = ripples(p + vec2(e, 0.0), uTime) - ripples(p - vec2(e, 0.0), uTime);
-        float hz = ripples(p + vec2(0.0, e), uTime) - ripples(p - vec2(0.0, e), uTime);
-        vec3 N = normalize(vec3(-hx * amp / e, 1.0, -hz * amp / e));
-        float fres = 0.02 + 0.98 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
-        vec3 R = reflect(-V, N); R.y = abs(R.y);
-        vec3 refl = skyBase(R, uMoon, uDark);
-        // the moon's path: a sharp glint on each ripple facing it
-        float mg = pow(max(dot(R, uMoon), 0.0), 900.0) * 9.0 + pow(max(dot(R, uMoon), 0.0), 90.0) * 0.5;
-        refl += vec3(1.0, 0.97, 0.9) * mg;
-        vec3 deep = vec3(0.004, 0.022, 0.03);
-        vec3 c = mix(deep, refl, fres);
-        // lights on the water: the lamp and each buoy, drawn out into streaks by the ripples
-        for (int i = 0; i < ${NL}; i++) {
-          vec3 L = uLP[i] - vW; float ld = length(L); L /= ld;
-          float sp = pow(max(dot(R, L), 0.0), 220.0) * 6.0 + pow(max(dot(R, L), 0.0), 30.0) * 0.25;
-          c += uLC[i] * sp / (1.0 + ld * 0.08);
-          c += uLC[i] * 0.06 / (1.0 + ld * ld * 0.12);
-        }
-        // the beam crossing the sea
-        float r = length(vW.xz); vec2 dir = vW.xz / max(r, 0.001);
-        float a = max(dot(dir, uBeamDir), 0.0);
-        float beam = pow(a, 80.0) * smoothstep(90.0, 3.0, r) * uBeam;
-        c += uBeamCol * beam * (0.18 + 0.6 * pow(max(N.y - 0.9, 0.0) * 10.0, 2.0)) * 0.6;
-        // foam where the swell meets the rock
-        float foamRing = smoothstep(7.4, 5.4, r) * smoothstep(4.6, 5.3, r);
-        float foam = foamRing * smoothstep(0.45, 0.8, fbm(p * 1.6 + vec2(uTime * 0.2, -uTime * 0.15)));
-        c = mix(c, vec3(0.32, 0.38, 0.4), foam * 0.55);
-        // into the haze at the horizon
-        vec3 hazeCol = skyBase(normalize(vec3(-V.x, 0.0, -V.z)), uMoon, uDark) * 1.1;
-        c = mix(c, hazeCol, smoothstep(60.0, 300.0, dist));
-        gl_FragColor = vec4(c, 1.0);
-      }`
-  }));
-  sea.rotation.x = -Math.PI / 2;
-  scene.add(sea);
-
-  /* ---------------- light ---------------- */
-  scene.add(new T.HemisphereLight(0x6f93a6, 0x050b0d, 0.45));
-  var moonLight = new T.DirectionalLight(0xb9d3e6, 0.7);
-  moonLight.position.copy(MOON).multiplyScalar(50); scene.add(moonLight);
-
-  /* ---------------- the rock ---------------- */
-  function n3(x, y, z) { return Math.sin(x * 1.7 + Math.sin(z * 1.3)) * 0.5 + Math.sin(z * 2.3 + x * 0.7) * 0.3 + Math.sin(y * 3.1 + x * 2.9 + z * 1.1) * 0.2; }
-  var rockGeo = new T.SphereGeometry(1, 192, 96); // indexed, so its normals are smooth
-  var pos = rockGeo.attributes.position, cols = [];
-  for (var i = 0; i < pos.count; i++) {
-    var x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-    var k = 1 + n3(x * 3, y * 3, z * 3) * 0.12 + n3(x * 9, y * 9, z * 9) * 0.045 + n3(x * 23, y * 23, z * 23) * 0.015;
-    x *= 6.0 * k; z *= 6.0 * k; y = y > 0 ? y * 1.5 * k : y * 2.5;
-    if (y > 0.9) y = 0.9 + (y - 0.9) * 0.25; // a flat top for the tower to stand on
-    pos.setXYZ(i, x, y - 0.25, z);
-    var wet = THREE.MathUtils.smoothstep(y, -0.1, 0.6);
-    var g = 0.018 + 0.03 * wet + Math.max(0, n3(x * 4, y * 4, z * 4)) * 0.012;
-    cols.push(g * 0.9, g * (0.95 + 0.25 * wet), g * 0.92);
-  }
-  rockGeo.setAttribute('color', new T.Float32BufferAttribute(cols, 3));
-  rockGeo.computeVertexNormals();
-  var rock = new T.Mesh(rockGeo, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.05 }));
-  scene.add(rock);
-
-  /* ---------------- the lighthouse ---------------- */
-  function seeded(n) { return function () { n = (n + 0x6D2B79F5) | 0; var t = Math.imul(n ^ (n >>> 15), 1 | n); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-  function towerTextures() {
-    var W = 1024, H = 2048, rnd = seeded(7);
-    var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
-    var b = document.createElement('canvas'); b.width = W; b.height = H; var y = b.getContext('2d');
-    var V = function (v) { return H * (1 - v); };
-    // old lime plaster, never quite one colour
-    x.fillStyle = '#ddd5c2'; x.fillRect(0, 0, W, H);
-    y.fillStyle = '#808080'; y.fillRect(0, 0, W, H);
-    for (var i = 0; i < 180; i++) { var px = rnd() * W, py = rnd() * H, pr = 30 + rnd() * 140; var g = x.createRadialGradient(px, py, 0, px, py, pr);
-      var tone = rnd() < 0.5 ? '120,105,80' : (rnd() < 0.5 ? '235,230,215' : '150,150,135'); g.addColorStop(0, 'rgba(' + tone + ',' + (0.05 + rnd() * 0.08) + ')'); g.addColorStop(1, 'rgba(' + tone + ',0)'); x.fillStyle = g; x.fillRect(px - pr, py - pr, pr * 2, pr * 2); }
-    // the red bands: faded, chalky, and peeling back to the plaster
-    function band(v0, v1) {
-      var top = V(v1), h = V(v0) - V(v1);
-      x.fillStyle = '#8f2a22'; x.fillRect(0, top, W, h);
-      for (var k = 0; k < 900; k++) { x.fillStyle = 'rgba(' + (rnd() < 0.5 ? '200,120,100' : '70,20,15') + ',' + (rnd() * 0.12) + ')'; x.fillRect(rnd() * W, top + rnd() * h, 3 + rnd() * 18, 2 + rnd() * 6); }
-      for (var p = 0; p < 70; p++) { var fx = rnd() * W, fy = top + (rnd() < 0.5 ? rnd() * 18 : h - rnd() * 18 - 10) + (rnd() - 0.5) * h * 0.6, fw = 8 + rnd() * 40, fh = 4 + rnd() * 16;
-        x.fillStyle = 'rgba(205,195,175,' + (0.6 + rnd() * 0.4) + ')'; x.beginPath(); x.ellipse(fx, fy, fw, fh, rnd() * 3, 0, Math.PI * 2); x.fill();
-        y.fillStyle = 'rgba(40,40,40,.6)'; y.beginPath(); y.ellipse(fx, fy, fw, fh, rnd() * 3, 0, Math.PI * 2); y.fill(); }
-      // ragged edges
-      for (var e = 0; e < W; e += 6) { x.fillStyle = '#8f2a22'; x.fillRect(e, top - rnd() * 5, 6, 5); x.fillRect(e, top + h, 6, rnd() * 5); }
-    }
-    band(0.24, 0.37); band(0.6, 0.73);
-    // masonry courses: the stone shows through the render as faint lines, deeper near the foot
-    for (var cy = H; cy > 0; cy -= 34) {
-      var low = cy / H;
-      x.fillStyle = 'rgba(60,55,45,' + (0.05 + 0.12 * low * low) + ')'; x.fillRect(0, cy, W, 2);
-      y.fillStyle = 'rgba(30,30,30,' + (0.35 + 0.4 * low) + ')'; y.fillRect(0, cy, W, 2.5);
-      var off = (cy / 34) % 2 ? 0 : 60;
-      if (low > 0.72) for (var jx = off; jx < W; jx += 120) { x.fillStyle = 'rgba(60,55,45,' + (0.08 + 0.1 * low) + ')'; x.fillRect(jx, cy - 34, 2, 34); y.fillStyle = 'rgba(30,30,30,.6)'; y.fillRect(jx, cy - 34, 2.5, 34); }
-    }
-    // windows and the door, then rust weeping from their sills
-    function rust(rx, ry, len, wdt, a) { var gr = x.createLinearGradient(0, ry, 0, ry + len); gr.addColorStop(0, 'rgba(110,55,25,' + a + ')'); gr.addColorStop(1, 'rgba(110,55,25,0)'); x.fillStyle = gr; x.fillRect(rx, ry, wdt, len); }
-    [[0.47, 0.25], [0.8, 0.75], [0.45, 0.75], [0.82, 0.25]].forEach(function (w) {
-      var wx = w[1] * W, wy = V(w[0]);
-      x.fillStyle = '#6e6a60'; x.fillRect(wx - 30, wy - 48, 60, 96);
-      x.fillStyle = '#141b1d'; x.fillRect(wx - 21, wy - 39, 42, 78);
-      x.fillStyle = 'rgba(255,205,120,0.35)'; x.fillRect(wx - 19, wy - 1, 38, 2); x.fillRect(wx - 1, wy - 37, 2, 74);
-      y.fillStyle = '#303030'; y.fillRect(wx - 21, wy - 39, 42, 78); y.fillStyle = '#b0b0b0'; y.fillRect(wx - 30, wy + 40, 60, 8);
-      for (var r = 0; r < 5; r++) rust(wx - 22 + rnd() * 44, wy + 46, 120 + rnd() * 260, 2 + rnd() * 5, 0.25 + rnd() * 0.3);
-    });
-    x.fillStyle = '#5c5850'; x.fillRect(W / 2 - 58, V(0.15), 116, H * 0.15 - 20);
-    x.fillStyle = '#2b1f17'; x.fillRect(W / 2 - 46, V(0.15) + 12, 92, H * 0.15 - 32);
-    for (var dpl = 0; dpl < 6; dpl++) { x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(W / 2 - 46, V(0.15) + 30 + dpl * 46, 92, 2); }
-    // streaks from the gallery: salt and rust running down from the top
-    for (var s2 = 0; s2 < 90; s2++) { var sx = rnd() * W; rust(sx, 0, 200 + rnd() * 700, 1.5 + rnd() * 4, 0.08 + rnd() * 0.18); }
-    for (var s3 = 0; s3 < 60; s3++) { var gx = rnd() * W, gl = 300 + rnd() * 900; var sg = x.createLinearGradient(0, 0, 0, gl); sg.addColorStop(0, 'rgba(70,70,60,.12)'); sg.addColorStop(1, 'rgba(70,70,60,0)'); x.fillStyle = sg; x.fillRect(gx, 0, 3 + rnd() * 10, gl); }
-    // hairline cracks
-    for (var ck = 0; ck < 26; ck++) { var kx = rnd() * W, ky = H * (0.25 + rnd() * 0.7); x.strokeStyle = 'rgba(50,45,35,.45)'; y.strokeStyle = 'rgba(20,20,20,.9)'; x.lineWidth = y.lineWidth = 1.2;
-      x.beginPath(); y.beginPath(); x.moveTo(kx, ky); y.moveTo(kx, ky);
-      for (var seg = 0; seg < 8; seg++) { kx += (rnd() - 0.5) * 30; ky += 8 + rnd() * 22; x.lineTo(kx, ky); y.lineTo(kx, ky); } x.stroke(); y.stroke(); }
-    // the sea's mark: a green-brown wet band at the foot, crusted with salt above it
-    var tide = x.createLinearGradient(0, H * 0.78, 0, H); tide.addColorStop(0, 'rgba(70,80,55,0)'); tide.addColorStop(0.35, 'rgba(70,80,55,.35)'); tide.addColorStop(0.7, 'rgba(45,60,40,.7)'); tide.addColorStop(1, 'rgba(25,35,28,.92)'); x.fillStyle = tide; x.fillRect(0, H * 0.78, W, H * 0.22);
-    for (var al = 0; al < 1400; al++) { var ax = rnd() * W, ay = H * (0.82 + rnd() * 0.18); x.fillStyle = 'rgba(' + (rnd() < 0.6 ? '40,70,40' : '80,70,40') + ',' + (0.1 + rnd() * 0.3) + ')'; x.beginPath(); x.arc(ax, ay, 2 + rnd() * 9, 0, Math.PI * 2); x.fill(); }
-    for (var sl = 0; sl < 500; sl++) { var lx = rnd() * W, ly = H * (0.7 + rnd() * 0.12); x.fillStyle = 'rgba(245,245,235,' + (0.08 + rnd() * 0.2) + ')'; x.beginPath(); x.arc(lx, ly, 1 + rnd() * 6, 0, Math.PI * 2); x.fill(); }
-    // fine grit everywhere
-    for (var gr2 = 0; gr2 < 40000; gr2++) { var v = rnd(); x.fillStyle = 'rgba(' + (v < 0.5 ? '35,30,25' : '255,255,250') + ',' + (rnd() * 0.07) + ')'; x.fillRect(rnd() * W, rnd() * H, 2, 2); y.fillStyle = 'rgba(' + (v < 0.5 ? '60,60,60' : '170,170,170') + ',.25)'; y.fillRect(rnd() * W, rnd() * H, 2, 2); }
-    var map = new T.CanvasTexture(c); map.encoding = T.sRGBEncoding; map.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    var bump = new T.CanvasTexture(b); bump.anisotropy = map.anisotropy;
-    return { map: map, bump: bump };
-  }
-  function stoneTextures() {
-    var W = 1024, H = 128, rnd = seeded(11);
-    var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
-    var b = document.createElement('canvas'); b.width = W; b.height = H; var y = b.getContext('2d');
-    x.fillStyle = '#4d4a43'; x.fillRect(0, 0, W, H); y.fillStyle = '#909090'; y.fillRect(0, 0, W, H);
-    for (var row = 0; row < 3; row++) { var off = row % 2 ? 40 : 0;
-      for (var bx = -off; bx < W; bx += 80 + rnd() * 30) { var bw = 70 + rnd() * 30, by = row * (H / 3);
-        var t = 60 + rnd() * 40; x.fillStyle = 'rgb(' + t + ',' + (t - 3) + ',' + (t - 10) + ')'; x.fillRect(bx + 3, by + 3, bw - 6, H / 3 - 6);
-        y.fillStyle = '#c0c0c0'; y.fillRect(bx + 3, by + 3, bw - 6, H / 3 - 6); } }
-    var wet = x.createLinearGradient(0, 0, 0, H); wet.addColorStop(0, 'rgba(30,45,32,.2)'); wet.addColorStop(1, 'rgba(20,32,24,.7)'); x.fillStyle = wet; x.fillRect(0, 0, W, H);
-    for (var i = 0; i < 4000; i++) { x.fillStyle = 'rgba(' + (rnd() < 0.5 ? '20,20,18' : '200,200,190') + ',' + (rnd() * 0.1) + ')'; x.fillRect(rnd() * W, rnd() * H, 2, 2); }
-    var map = new T.CanvasTexture(c); map.encoding = T.sRGBEncoding; map.wrapS = T.RepeatWrapping; map.repeat.set(3, 1);
-    var bump = new T.CanvasTexture(b); bump.wrapS = T.RepeatWrapping; bump.repeat.set(3, 1);
-    return { map: map, bump: bump };
-  }
-  var tower = new T.Group(); tower.position.y = 0.62; scene.add(tower);
-  var prof = []; for (var pi = 0; pi <= 24; pi++) { var v = pi / 24; prof.push(new T.Vector2(1.38 - 0.42 * v - 0.06 * Math.sin(v * Math.PI), v * 6.6)); }
-  var tt = towerTextures();
-  var body = new T.Mesh(new T.LatheGeometry(prof, 160), new T.MeshStandardMaterial({ map: tt.map, bumpMap: tt.bump, bumpScale: 0.035, roughness: 0.9 }));
-  tower.add(body);
-  var st = stoneTextures();
-  var plinth = new T.Mesh(new T.CylinderGeometry(1.62, 1.8, 0.55, 128), new T.MeshStandardMaterial({ map: st.map, bumpMap: st.bump, bumpScale: 0.05, roughness: 0.85 })); plinth.position.y = -0.05; tower.add(plinth);
-  var dark = new T.MeshStandardMaterial({ color: 0x23201c, roughness: 0.7, metalness: 0.5 });
-  var deck = new T.Mesh(new T.CylinderGeometry(1.32, 1.12, 0.16, 96), dark); deck.position.y = 6.68; tower.add(deck);
-  var rail = new T.Mesh(new T.TorusGeometry(1.26, 0.022, 10, 128), dark); rail.rotation.x = Math.PI / 2; rail.position.y = 7.18; tower.add(rail);
-  var rail2 = rail.clone(); rail2.position.y = 6.95; tower.add(rail2);
-  for (var r = 0; r < 28; r++) { var post = new T.Mesh(new T.CylinderGeometry(0.018, 0.018, 0.48, 8), dark); var ang = r / 28 * Math.PI * 2; post.position.set(Math.cos(ang) * 1.26, 6.98, Math.sin(ang) * 1.26); tower.add(post); }
-  var base = new T.Mesh(new T.CylinderGeometry(0.78, 0.8, 0.34, 64), dark); base.position.y = 6.93; tower.add(base);
-  var glassMat = new T.MeshStandardMaterial({ color: 0x223338, emissive: 0xffd36e, emissiveIntensity: 1.2, roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.9 });
-  var lantern = new T.Mesh(new T.CylinderGeometry(0.7, 0.7, 0.96, 64, 1, true), glassMat); lantern.position.y = 7.58; tower.add(lantern);
-  var core = new T.Mesh(new T.SphereGeometry(0.2, 32, 16), new T.MeshBasicMaterial({ color: 0xffe6a8, toneMapped: false })); core.position.y = 7.58; tower.add(core);
-  for (var m = 0; m < 10; m++) { var bar = new T.Mesh(new T.BoxGeometry(0.035, 0.98, 0.035), dark); var a2 = m / 10 * Math.PI * 2; bar.position.set(Math.cos(a2) * 0.71, 7.58, Math.sin(a2) * 0.71); tower.add(bar); }
-  var band2 = new T.Mesh(new T.TorusGeometry(0.71, 0.025, 8, 96), dark); band2.rotation.x = Math.PI / 2; band2.position.y = 8.06; tower.add(band2);
-  var roof = new T.Mesh(new T.ConeGeometry(0.95, 0.62, 96, 1), new T.MeshStandardMaterial({ color: 0x3f1a14, roughness: 0.65, metalness: 0.4 })); roof.position.y = 8.38; tower.add(roof);
-  var vent = new T.Mesh(new T.SphereGeometry(0.13, 24, 16), dark); vent.position.y = 8.74; tower.add(vent);
-  var rod = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.5, 6), dark); rod.position.y = 9.05; tower.add(rod);
-  var lampLight = new T.PointLight(0xffd36e, 0.9, 18, 2); lampLight.position.y = 7.58; tower.add(lampLight);
-
-  // a little soft glow around the lantern
-  function glowTex() {
-    if (glowTex.t) return glowTex.t;
-    var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d');
-    var gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.18, 'rgba(255,255,255,.55)'); gr.addColorStop(0.5, 'rgba(255,255,255,.12)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = gr; x.fillRect(0, 0, 128, 128); glowTex.t = new T.CanvasTexture(c); return glowTex.t;
-  }
-  var lampGlow = new T.Sprite(new T.SpriteMaterial({ map: glowTex(), color: 0xffd890, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }));
-  lampGlow.scale.set(4.2, 4.2, 1); lampGlow.position.y = 7.58; tower.add(lampGlow);
-
-  // the beam: two soft volumetric cones; their sides fade by the angle to the eye, so no hard edge
-  var beamGroup = new T.Group(); beamGroup.position.y = 7.58; tower.add(beamGroup);
-  var beamMat = new T.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, toneMapped: false,
-    uniforms: { uColor: { value: new T.Color(0xffd890) }, uStrength: { value: 1 } },
-    vertexShader: 'varying float vY; varying vec3 vN; varying vec3 vV; void main(){ vY = uv.y; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'uniform vec3 uColor; uniform float uStrength; varying float vY; varying vec3 vN; varying vec3 vV; void main(){ float edge = pow(abs(dot(normalize(vN), normalize(vV))), 2.2); float a = pow(vY, 2.0) * 0.55 * edge * uStrength; gl_FragColor = vec4(uColor * a, a); }'
-  });
-  [0, Math.PI].forEach(function (rot) {
-    var cone = new T.Mesh(new T.ConeGeometry(4.2, 46, 64, 1, true), beamMat);
-    cone.rotation.z = Math.PI / 2; cone.position.x = 23;
-    var arm = new T.Group(); arm.rotation.y = rot; arm.add(cone); beamGroup.add(arm);
-  });
-
-  /* ---------------- a ship passing in the fog ---------------- */
-  var HAZE = new T.Color(0x13242b);
-  var ship = new T.Group();
-  var shipMat = new T.MeshBasicMaterial({ color: 0x0b161b, fog: false });
-  var hullShape = new T.Shape(); hullShape.moveTo(-9, 0.6); hullShape.lineTo(-8.2, -0.9); hullShape.lineTo(7.6, -0.9); hullShape.lineTo(9.6, 1.1); hullShape.lineTo(-9, 1.1); hullShape.lineTo(-9, 0.6);
-  var hull = new T.Mesh(new T.ShapeGeometry(hullShape), shipMat); ship.add(hull);
-  function box(w, h, x0, y0) { var m = new T.Mesh(new T.PlaneGeometry(w, h), shipMat); m.position.set(x0 + w / 2, y0 + h / 2, 0); ship.add(m); }
-  box(3.2, 2.6, -8.4, 1.1); box(2.4, 1.0, -8.0, 3.7); box(0.7, 1.8, -6.6, 3.7);      // the bridge and funnel aft
-  for (var cn = 0; cn < 5; cn++) box(2.4, 1.1 + (cn % 2) * 0.6, -4.4 + cn * 2.55, 1.1); // containers
-  box(0.12, 4.2, 6.2, 1.1); box(0.12, 3.4, 0.4, 1.1);                                  // masts
-  ship.position.set(-150, 0.4, -128); ship.scale.setScalar(1.15);
-  scene.add(ship);
-  function navLight(col, x0, y0, size) { var sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex(), color: col, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); sp.scale.set(size, size, 1); sp.position.set(x0, y0, 0.1); ship.add(sp); return sp; }
-  var mastTop = navLight(0xfff2d0, 6.26, 5.4, 1.6), stern = navLight(0xff5040, -8.6, 2.0, 1.1);
-  var portholes = []; for (var ph = 0; ph < 7; ph++) portholes.push(navLight(0xffc878, -7.6 + ph * 0.38, 2.6 + (ph % 2) * 0.55, 0.5));
-  // the fog bank: a soft band of haze over the horizon, in front of the ship
-  var fogMat = new T.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false,
-    uniforms: { uTime: { value: 0 }, uCol: { value: HAZE.clone() } },
-    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: NOISE + 'uniform float uTime; uniform vec3 uCol; varying vec2 vUv; void main(){ float n = fbm(vec2(vUv.x * 9.0 + uTime * 0.03, vUv.y * 2.0)); float a = smoothstep(1.0, 0.15, vUv.y) * smoothstep(0.0, 0.08, vUv.y) * (0.45 + 0.5 * n); gl_FragColor = vec4(uCol * (0.9 + 0.3 * n), a * 0.85); }' });
-  var fog = new T.Mesh(new T.PlaneGeometry(520, 12, 1, 1), fogMat); fog.position.set(0, 3.2, -118); scene.add(fog);
-  var fog2 = new T.Mesh(new T.PlaneGeometry(520, 6, 1, 1), fogMat); fog2.position.set(0, 1.4, -140); scene.add(fog2);
-
-  /* ---------------- buoys ---------------- */
-  var buoys = [];
-  var SPOTS = [[-12, 5], [-6.5, 10.5], [1.5, 13], [8.5, 9.5], [13, 3.5], [-21, -4]];
-  var bprof = [[0, -0.5], [0.42, -0.45], [0.58, -0.1], [0.6, 0.15], [0.5, 0.35], [0.22, 0.5], [0.12, 0.62], [0, 0.64]].map(function (q) { return new T.Vector2(q[0], q[1]); });
-  PARTS.forEach(function (p, i) {
-    var g = new T.Group();
-    var hull = new T.Mesh(new T.LatheGeometry(bprof, 64), new T.MeshStandardMaterial({ color: i % 2 ? 0x3d120e : 0x0e2a22, roughness: 0.6, metalness: 0.35 }));
-    hull.position.y = 0.3; g.add(hull);
-    var stripe = new T.Mesh(new T.TorusGeometry(0.6, 0.03, 8, 64), new T.MeshStandardMaterial({ color: 0x8c877a, roughness: 0.7 })); stripe.rotation.x = Math.PI / 2; stripe.position.y = 0.45; g.add(stripe);
-    var mast = new T.Mesh(new T.CylinderGeometry(0.04, 0.05, 0.9, 12), new T.MeshStandardMaterial({ color: 0x2a3436, metalness: 0.6, roughness: 0.4 })); mast.position.y = 1.35; g.add(mast);
-    var bulbMat = new T.MeshBasicMaterial({ color: COL.ok, toneMapped: false });
-    var bulb = new T.Mesh(new T.SphereGeometry(0.15, 32, 16), bulbMat); bulb.position.y = 1.86; g.add(bulb);
-    var cage = new T.Mesh(new T.CylinderGeometry(0.2, 0.2, 0.32, 24, 1, true), new T.MeshStandardMaterial({ color: 0x2a3436, wireframe: true })); cage.position.y = 1.86; g.add(cage);
-    var glow = new T.PointLight(COL.ok, 0.35, 4, 2); glow.position.y = 1.86; g.add(glow);
-    var halo = new T.Sprite(new T.SpriteMaterial({ map: glowTex(), color: COL.ok, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }));
-    halo.scale.set(1.5, 1.5, 1); halo.position.y = 1.86; g.add(halo);
-    g.position.set(SPOTS[i][0], 0, SPOTS[i][1]);
-    g.userData = { part: p, bulbMat: bulbMat, glow: glow, halo: halo, phase: i * 1.3, idx: i + 1 };
-    g.traverse(function (o) { o.userData.buoy = g; });
-    g.userData.part = p; g.userData.bulbMat = bulbMat; g.userData.glow = glow; g.userData.halo = halo; g.userData.phase = i * 1.3; g.userData.idx = i + 1;
-    scene.add(g); buoys.push(g);
-  });
-
-  /* ---------------- name tags ---------------- */
-  buoys.forEach(function (b) {
-    var el = document.createElement('div'); el.className = 'tag';
-    el.innerHTML = '<i></i><span></span><small></small>'; host.appendChild(el); b.userData.tag = el;
-  });
-
-  /* Tags give way: each is placed over its buoy, then nudged up until it
-     clears every tag nearer the front, easing there so a bobbing buoy
-     never makes its name jump. */
-  var tv = new T.Vector3();
-  function placeTags() {
-    var W = host.clientWidth, H = host.clientHeight, list = [];
-    buoys.forEach(function (b) {
-      var tag = b.userData.tag;
-      tv.set(0, 2.35, 0); b.localToWorld(tv); tv.project(camera);
-      if (tv.z > 1) { tag.style.display = 'none'; return; }
-      tag.style.display = '';
-      if (!b.userData.tw) { b.userData.tw = tag.offsetWidth; b.userData.th = tag.offsetHeight; }
-      var tw = b.userData.tw, tx = Math.min(Math.max((tv.x + 1) / 2 * W, tw / 2 + 6), W - tw / 2 - 6); // never cut off at the frame's edge
-      list.push({ b: b, x: tx, y: (1 - tv.y) / 2 * H, w: tw, h: b.userData.th });
-    });
-    list.sort(function (a, c) { return c.y - a.y; }); // front (lowest on screen) first
-    var placed = [];
-    list.forEach(function (t) {
-      var y = t.y, moved = true;
-      while (moved) {
-        moved = false;
-        for (var i = 0; i < placed.length; i++) {
-          var o = placed[i];
-          if (Math.abs(t.x - o.x) < (t.w + o.w) / 2 + 6 && y > o.y - o.h - 4 && y - t.h < o.y + 4) { y = o.y - o.h - 4; moved = true; }
-        }
-      }
-      placed.push({ x: t.x, y: y, w: t.w, h: t.h });
-      var ud = t.b.userData, want = y - t.y;
-      ud.lift = ud.lift === undefined ? want : ud.lift + (want - ud.lift) * 0.2;
-      ud.tag.style.transform = 'translate(' + t.x + 'px,' + (t.y + ud.lift) + 'px) translate(-50%, -100%)';
-    });
-  }
-
-  /* ---------------- state ---------------- */
-  var lineEl = document.getElementById('status-line'), sinceEl = document.getElementById('lh-since');
-  function applyMode() {
-    buoys.forEach(function (b) {
-      var s = stateOf(b.userData.part), c = new T.Color(COL[s]);
-      b.userData.state = s; b.userData.color = c;
-      b.userData.bulbMat.color.copy(c); b.userData.glow.color.copy(c); b.userData.halo.material.color.copy(c);
-      var tag = b.userData.tag, dot = tag.querySelector('i');
-      dot.style.background = dot.style.color = '#' + c.getHexString();
-      tag.querySelector('span').textContent = b.userData.part.name;
-      tag.querySelector('small').textContent = s === 'ok' ? '' : ' · ' + (s === 'off' ? 'not set up' : WORD[s]);
-      b.userData.tw = 0;
-    });
-    if (lineEl) lineEl.textContent = mode === 'down'
-      ? "The light is out. The server isn't answering. Anything already open in the studio keeps working on your device."
-      : 'The light is on. ' + headline;
-    kick();
-  }
-  function ago(ms) { var s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? s + ' s' : Math.round(s / 60) + ' min'; }
-  function tickSince() {
-    if (!sinceEl) return;
-    var now = Date.now();
-    sinceEl.textContent = (lastAnswer ? (mode === 'down' ? 'last answer ' : 'checked ') + ago(now - lastAnswer) + ' ago' : 'no answer yet') +
-      ' · next look in ' + ago(Math.max(0, nextLook - now));
-  }
-  var pollTimer = null;
-  function poll() {
-    clearTimeout(pollTimer);
-    var ctl = window.AbortController ? new AbortController() : null;
-    var stop = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
-    fetch(STATUS_URL, { cache: 'no-store', headers: { Accept: 'application/json' }, signal: ctl ? ctl.signal : undefined })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (!d || !Array.isArray(d.components)) throw new Error('no reading');
-        d.components.forEach(function (c) {
-          var p = PARTS.filter(function (x) { return x.id === c.id; })[0];
-          if (!p) return;
-          p.name = String(c.name || p.name).replace(/\s*\(.*\)\s*$/, '');
-          p.state = c.state; p.text = String(c.summary || '');
-        });
-        headline = String(d.headline || '');
-        mode = d.overall === 'ok' ? 'up' : 'warn';
-        lastAnswer = Date.now();
+        `
       })
-      .catch(function () { mode = 'down'; })
-      .then(function () {
-        clearTimeout(stop);
-        nextLook = Date.now() + POLL_MS;
-        applyMode(); tickSince();
-        if (!document.hidden) pollTimer = setTimeout(poll, POLL_MS);
-      });
-  }
-  setInterval(function () { if (!document.hidden) tickSince(); }, 1000);
+    );
+    scene.add(sky);
 
-  /* ---------------- shooting stars ---------------- */
-  var meteor = null, nextMeteor = 2.5;
-  function launch(t) {
-    var az = -Math.PI / 2 + (Math.random() - 0.5) * 1.1, el = 0.13 + Math.random() * 0.12;
-    var start = new T.Vector3(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el));
-    var side = Math.random() < 0.5 ? -1 : 1;
-    var dir = new T.Vector3(side * 0.9, -0.28, (Math.random() - 0.5) * 0.3).normalize();
-    meteor = { t0: t, dur: 0.75 + Math.random() * 0.5, start: start, dir: dir, len: 0.22 + Math.random() * 0.12 };
-    nextMeteor = t + 6 + Math.random() * 9;
-  }
-  if (meteorBtn) { meteorBtn.hidden = false; meteorBtn.addEventListener('click', function () { launch(clock.getElapsedTime()); kick(); }); }
-
-  /* ---------------- hover / tap ---------------- */
-  var ray = new T.Raycaster(), mouse = new T.Vector2(), tip = document.getElementById('tip'), hovered = null;
-  var pickables = []; buoys.forEach(function (b) { b.traverse(function (o) { if (o.isMesh) pickables.push(o); }); });
-  function pick(ev) {
-    var rc = renderer.domElement.getBoundingClientRect();
-    mouse.set(((ev.clientX - rc.left) / rc.width) * 2 - 1, -((ev.clientY - rc.top) / rc.height) * 2 + 1);
-    ray.setFromCamera(mouse, camera);
-    var hit = ray.intersectObjects(pickables, false)[0];
-    hovered = hit ? hit.object.userData.buoy : null;
-    renderer.domElement.style.cursor = hovered ? 'pointer' : 'grab';
-    if (!hovered) { tip.classList.remove('show'); return; }
-    var p = hovered.userData.part, s = hovered.userData.state;
-    tip.textContent = ''; var hb = document.createElement('b'); hb.textContent = p.name + ' · ' + (s === 'off' ? 'not set up' : WORD[s]); tip.appendChild(hb); tip.appendChild(document.createTextNode(tipText(p)));
-    tip.classList.add('show');
-  }
-  /* Left button (or a finger) turns the view; the right button pans and
-     tilts it, as on the Aris hero. The browser's own menu stays out of the
-     scene, and the pointer is captured so a drag that leaves the canvas
-     still ends when the button lifts.
-
-     The menu belongs to the press, not to the place the button lifts: on
-     Windows the browser opens it where the right button comes up, so a tilt
-     that ends above or below the scene opened it there, on the page. A
-     right press on the scene therefore owes one menu, stopped wherever it
-     lands; the debt lapses shortly after the button lifts, so a right click
-     elsewhere on the page keeps its menu. */
-  var drag = null, cvs = renderer.domElement;
-  var menuOwed = false, menuLapse = 0, MENU_LAPSE_MS = 500;
-  cvs.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
-  window.addEventListener('contextmenu', function (ev) { if (menuOwed) { menuOwed = false; clearTimeout(menuLapse); ev.preventDefault(); } }, true);
-  function dragOver() {
-    drag = null;
-    if (menuOwed) { clearTimeout(menuLapse); menuLapse = setTimeout(function () { menuOwed = false; }, MENU_LAPSE_MS); }
-  }
-  cvs.addEventListener('pointermove', function (ev) {
-    kick();
-    if (drag !== null) {
-      camTarget = Math.max(-YAW_MAX, Math.min(YAW_MAX, drag.a + (ev.clientX - drag.x) * -0.004));
-      if (drag.tilt) tiltTarget = Math.max(TILT_MIN, Math.min(TILT_MAX, drag.t + (ev.clientY - drag.y) * 0.03));
-    }
-    pick(ev);
-  });
-  cvs.addEventListener('pointerdown', function (ev) {
-    if (ev.button !== 0 && ev.button !== 2) return;
-    try { cvs.setPointerCapture(ev.pointerId); } catch (x) { /* synthetic */ }
-    drag = { x: ev.clientX, y: ev.clientY, a: camTarget, t: tiltTarget, tilt: ev.button === 2 };
-    if (ev.button === 2) { clearTimeout(menuLapse); menuOwed = true; }
-    pick(ev);
-  });
-  window.addEventListener('pointerup', dragOver);
-  window.addEventListener('pointercancel', dragOver);
-  renderer.domElement.addEventListener('pointerleave', function () { tip.classList.remove('show'); hovered = null; });
-
-  /* ---------------- loop ---------------- */
-  function size() { var w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-    // a narrow scene steps the camera back, so every buoy stays in frame
-    var tanH = Math.tan(camera.fov * Math.PI / 360) * camera.aspect; camDist = Math.max(27, 20 / tanH); kick(); }
-  window.addEventListener('resize', size); size();
-  var clock = new T.Clock(), sweep = 0.6, v = new T.Vector3(), last = 0;
-  var lampWorld = new T.Vector3();
-  function frame() {
-    queued = false;
-    var t = clock.getElapsedTime(), dt = Math.min(t - last, 0.05); last = t;
-    var tm = reduce ? 0 : t;
-    camAngle += (camTarget - camAngle) * 0.08; camTilt += (tiltTarget - camTilt) * 0.08; placeCamera();
-    skyU.uTime.value = tm; seaU.uTime.value = tm;
-    var up = mode !== 'down';
-    if (up && !reduce) sweep += (mode === 'warn' ? 0.95 : 0.55) * dt;
-    beamGroup.rotation.y = sweep;
-    seaU.uBeamDir.value.set(Math.cos(sweep), -Math.sin(sweep));
-    var lamp = !up ? 0 : mode === 'warn' ? (0.5 + 0.5 * Math.abs(Math.sin(t * 7)) * (Math.sin(t * 1.3) > -0.2 ? 1 : 0.3)) : (0.86 + 0.14 * Math.sin(t * 2.4));
-    var lampCol = new T.Color(mode === 'warn' ? 0xffb060 : 0xffd890);
-    glassMat.emissive.copy(lampCol); glassMat.emissiveIntensity = 0.15 + lamp * 1.4;
-    core.material.color.copy(lampCol).multiplyScalar(up ? 0.4 + lamp : 0.12);
-    lampLight.color.copy(lampCol); lampLight.intensity = lamp * 0.9;
-    lampGlow.material.color.copy(lampCol); lampGlow.material.opacity = lamp;
-    beamMat.uniforms.uStrength.value = up ? lamp : 0; beamMat.uniforms.uColor.value.copy(lampCol);
-    seaU.uBeam.value = up ? lamp : 0; seaU.uBeamCol.value.copy(lampCol);
-    skyU.uDark.value = up ? 0 : 1; seaU.uDark.value = up ? 0 : 1;
-    lampWorld.set(0, 7.58 + tower.position.y, 0);
-    seaU.uLP.value[0].copy(lampWorld); seaU.uLC.value[0].set(lampCol.r, lampCol.g, lampCol.b).multiplyScalar(lamp * 1.4);
-    buoys.forEach(function (b) {
-      var ph = b.userData.phase, s = b.userData.state;
-      b.position.y = Math.sin(tm * 1.3 + ph) * 0.16 - 0.05;
-      b.rotation.z = Math.sin(tm * 1.05 + ph) * 0.09; b.rotation.x = Math.cos(tm * 0.85 + ph) * 0.07;
-      var pulse = s === 'off' ? 0.08 : s === 'ok' ? (0.85 + 0.15 * Math.sin(t * 2 + ph)) : (0.35 + 0.65 * Math.abs(Math.sin(t * (s === 'bad' ? 4 : 2.5) + ph)));
-      if (b === hovered) pulse = Math.max(pulse, 1.25);
-      b.userData.bulbMat.color.copy(b.userData.color).multiplyScalar(0.25 + pulse);
-      b.userData.glow.intensity = 0.35 * pulse; b.userData.halo.material.opacity = Math.min(1, pulse);
-      v.set(0, 1.86, 0); b.localToWorld(v);
-      seaU.uLP.value[b.userData.idx].copy(v);
-      seaU.uLC.value[b.userData.idx].set(b.userData.color.r, b.userData.color.g, b.userData.color.b).multiplyScalar(pulse * 0.9);
-    });
-    // the ship: one slow crossing about every three minutes
-    ship.position.x = -150 + ((tm * 1.6 + 105) % 300);
-    mastTop.material.opacity = 0.55 + 0.45 * (Math.sin(t * 3.1) > 0.6 ? 1 : 0.35); fogMat.uniforms.uTime.value = tm;
-    shipMat.color.copy(HAZE).multiplyScalar(0.62);
-    // shooting star
-    if (!reduce && t > nextMeteor && !meteor) launch(t);
-    if (meteor) {
-      var k = (t - meteor.t0) / meteor.dur;
-      if (k >= 1) { meteor = null; skyU.uMA.value = 0; }
-      else {
-        var travel = 0.42 * k;
-        var head = meteor.start.clone().addScaledVector(meteor.dir, travel).normalize();
-        var tail = meteor.start.clone().addScaledVector(meteor.dir, Math.max(0, travel - meteor.len * Math.min(1, k * 2.5))).normalize();
-        skyU.uMH.value.copy(head); skyU.uMT.value.copy(tail);
-        skyU.uMA.value = Math.sin(Math.PI * Math.min(1, k * 1.15)) * 1.1;
+    /* ---------------- Distant coastal headlands (soft misty flanks framing the open bay) ---------------- */
+    var coastGeo = new T.CylinderGeometry(235, 240, 14, 96, 1, true);
+    var cPos = coastGeo.attributes.position;
+    for (var ci = 0; ci < cPos.count; ci++) {
+      var cx = cPos.getX(ci), cy = cPos.getY(ci), cz = cPos.getZ(ci);
+      var ang = Math.atan2(cz, cx);
+      if (cy > 0) {
+        // Leave the central open sea (-Z, ang = -PI/2) clear; raise soft headlands along the flanks
+        var dCenter = Math.atan2(Math.sin(ang + Math.PI * 0.5), Math.cos(ang + Math.PI * 0.5));
+        var flankMask = 1.0 - Math.exp(-Math.pow(dCenter / 0.62, 2.0));
+        var ridge =
+          Math.sin(ang * 3.0 + 0.6) * 2.8 +
+          Math.sin(ang * 7.0 - 1.2) * 1.5 +
+          fbm2D(Math.cos(ang) * 3.5 + 5.0, Math.sin(ang) * 3.5 + 5.0, 3) * 4.8;
+        var hgt = -1.2 + Math.max(0.0, ridge + 2.4) * flankMask;
+        cPos.setY(ci, hgt);
+      } else {
+        cPos.setY(ci, -3.0);
       }
     }
-    placeTags();
-    if (hovered) {
-      v.set(0, 2.2, 0); hovered.localToWorld(v); v.project(camera);
-      tip.style.left = ((v.x + 1) / 2 * host.clientWidth) + 'px'; tip.style.top = ((1 - v.y) / 2 * host.clientHeight) + 'px';
+    coastGeo.computeVertexNormals();
+    var coastU = { uDark: { value: 0 }, uMoon: { value: MOON } };
+    var coast = new T.Mesh(
+      coastGeo,
+      new T.ShaderMaterial({
+        side: T.BackSide,
+        transparent: true,
+        depthWrite: false,
+        uniforms: coastU,
+        vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+        fragmentShader: NOISE_GLSL + `
+          uniform float uDark;
+          uniform vec3 uMoon;
+          varying vec3 vW;
+          void main(){
+            vec3 d = normalize(vW);
+            vec3 haze = skyBase(vec3(d.x, 0.02, d.z), uMoon, uDark);
+            vec3 land = mix(vec3(0.018, 0.044, 0.056), vec3(0.009, 0.022, 0.030), uDark);
+            // Tiny distant harbour cottage lights tucked above the waterline
+            float ang = atan(vW.z, vW.x);
+            float cell = floor(ang * 65.0);
+            float rnd = hash12(vec2(cell, 3.7));
+            float lightBand = smoothstep(0.25, 0.9, vW.y) * smoothstep(2.2, 1.0, vW.y);
+            float town = step(0.88, rnd) * lightBand * smoothstep(0.42, 0.0, abs(fract(ang * 65.0) - 0.5));
+            vec3 col = mix(land, haze, 0.70) + vec3(0.95, 0.70, 0.36) * town * (0.42 - uDark * 0.22);
+            float a = smoothstep(-0.4, 0.8, vW.y) * 0.85;
+            gl_FragColor = vec4(col, a);
+          }
+        `
+      })
+    );
+    scene.add(coast);
+
+    /* ---------------- Ocean: analytical Gerstner swell + distance-filtered normals + Schlick Fresnel ---------------- */
+    var seaLP = [], seaLC = [], buoyPosU = [];
+    for (var li = 0; li < 7; li++) {
+      seaLP.push(new T.Vector3(0, 10, 0));
+      seaLC.push(new T.Vector3(0, 0, 0));
     }
-    renderer.render(scene, camera);
-    if (!reduce || meteor || Math.abs(camTarget - camAngle) > 0.001 || Math.abs(tiltTarget - camTilt) > 0.01) kick();
+    for (var bi = 0; bi < 6; bi++) {
+      buoyPosU.push(new T.Vector2(999, 999));
+    }
+    var seaU = {
+      uTime: { value: 0 },
+      uMoon: { value: MOON },
+      uDark: { value: 0 },
+      uBeamDir: { value: new T.Vector2(1, 0) },
+      uBeam: { value: 1 },
+      uBeamCol: { value: new T.Color(0xffd890) },
+      uLP: { value: seaLP },
+      uLC: { value: seaLC },
+      uBuoyXZ: { value: buoyPosU }
+    };
+
+    var seaGeo = new T.PlaneGeometry(520, 520, isSoftwareGl ? 72 : 136, isSoftwareGl ? 72 : 136);
+    seaGeo.rotateX(-Math.PI / 2);
+    var sea = new T.Mesh(
+      seaGeo,
+      new T.ShaderMaterial({
+        uniforms: seaU,
+        vertexShader: `
+          uniform float uTime;
+          varying vec3 vW;
+          varying float vCrest;
+          void main(){
+            vec3 p = position;
+            float dist = length(p.xz);
+            float env = smoothstep(230.0, 18.0, dist);
+            float w1 = sin(dot(p.xz, vec2(0.88, 0.47)) * 0.24 + uTime * 1.05) * 0.14;
+            float w2 = sin(dot(p.xz, vec2(-0.62, 0.78)) * 0.37 + uTime * 1.32) * 0.09;
+            float w3 = sin(dot(p.xz, vec2(0.35, -0.94)) * 0.58 + uTime * 1.65) * 0.06;
+            float w4 = sin(dot(p.xz, vec2(-0.94, -0.34)) * 0.85 + uTime * 2.05) * 0.04;
+            float h = (w1 + w2 + w3 + w4) * env;
+            p.y += h;
+            vCrest = h;
+            vec4 wp = modelMatrix * vec4(p, 1.0);
+            vW = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: NOISE_GLSL + `
+          uniform float uTime, uDark, uBeam;
+          uniform vec3 uMoon, uBeamCol;
+          uniform vec2 uBeamDir;
+          uniform vec3 uLP[7];
+          uniform vec3 uLC[7];
+          uniform vec2 uBuoyXZ[6];
+          varying vec3 vW;
+          varying float vCrest;
+
+          // Analytical swell derivatives + distance-filtered capillary ripples (prevents far shimmer/aliasing)
+          vec3 waterNormal(vec2 p, float dist){
+            float dx = 0.0, dz = 0.0;
+            float ph1 = dot(p, vec2(0.88, 0.47)) * 0.24 + uTime * 1.05;
+            dx += cos(ph1) * 0.14 * 0.24 * 0.88; dz += cos(ph1) * 0.14 * 0.24 * 0.47;
+            float ph2 = dot(p, vec2(-0.62, 0.78)) * 0.37 + uTime * 1.32;
+            dx += cos(ph2) * 0.09 * 0.37 * -0.62; dz += cos(ph2) * 0.09 * 0.37 * 0.78;
+            float ph3 = dot(p, vec2(0.35, -0.94)) * 0.58 + uTime * 1.65;
+            dx += cos(ph3) * 0.06 * 0.58 * 0.35; dz += cos(ph3) * 0.06 * 0.58 * -0.94;
+            float ph4 = dot(p, vec2(-0.94, -0.34)) * 0.85 + uTime * 2.05;
+            dx += cos(ph4) * 0.04 * 0.85 * -0.94; dz += cos(ph4) * 0.04 * 0.85 * -0.34;
+
+            // Fine capillary texture smoothly damped by distance so horizon stays silky
+            float fineFade = smoothstep(130.0, 12.0, dist);
+            float e = 0.28;
+            vec2 q1 = p * 0.55 + vec2(uTime * 0.26, uTime * 0.15);
+            vec2 q2 = p * 1.15 - vec2(uTime * 0.19, uTime * 0.31);
+            float h0 = vnoise(q1) * 0.55 + vnoise(q2) * 0.30;
+            float hx = vnoise(q1 + vec2(e, 0.0)) * 0.55 + vnoise(q2 + vec2(e, 0.0)) * 0.30;
+            float hz = vnoise(q1 + vec2(0.0, e)) * 0.55 + vnoise(q2 + vec2(0.0, e)) * 0.30;
+            dx += ((hx - h0) / e) * 0.16 * fineFade;
+            dz += ((hz - h0) / e) * 0.16 * fineFade;
+
+            float swellFade = smoothstep(235.0, 22.0, dist);
+            return normalize(vec3(-dx * swellFade, 1.0, -dz * swellFade));
+          }
+
+          void main(){
+            vec3 toCam = cameraPosition - vW;
+            float dist = length(toCam);
+            vec3 V = toCam / max(dist, 0.0001);
+            vec3 N = waterNormal(vW.xz, dist);
+
+            // Schlick Fresnel (F0 = 0.02 for seawater, safe multiplication)
+            float NoV = clamp(dot(N, V), 0.0, 1.0);
+            float om = 1.0 - NoV;
+            float om2 = om * om;
+            float F = 0.02 + 0.98 * (om2 * om2 * om);
+
+            vec3 R = reflect(-V, N);
+            R.y = max(R.y, 0.012);
+            vec3 refl = skyBase(R, uMoon, uDark);
+
+            // Deep Beuk harbour water body colour with subtle subsurface teal scatter on swell crests
+            vec3 deepWater = mix(vec3(0.008, 0.032, 0.044), vec3(0.004, 0.015, 0.022), uDark);
+            vec3 scatter = vec3(0.018, 0.072, 0.088) * smoothstep(-0.08, 0.22, vCrest) * (1.0 - uDark * 0.65);
+            vec3 c = mix(deepWater + scatter, refl * 1.18, clamp(F * 1.05 + 0.04, 0.0, 0.96));
+
+            // Moon glitter path across ocean facets
+            vec3 H = normalize(uMoon + V);
+            float NoH = max(dot(N, H), 0.0001);
+            float moonGlint = pow(NoH, 260.0) * 2.0 + pow(NoH, 44.0) * 0.24;
+            c += vec3(0.66, 0.80, 0.88) * moonGlint * (0.65 + 0.35 * (1.0 - uDark));
+
+            // Dynamic reflections from lighthouse lantern (0) and 6 harbour buoys (1..6)
+            for (int i = 0; i < 7; i++) {
+              vec3 Lvec = uLP[i] - vW;
+              float d = length(Lvec);
+              vec3 L = Lvec / max(d, 0.001);
+              vec3 LH = normalize(L + V);
+              float lh = max(dot(N, LH), 0.0001);
+              float spec = pow(lh, i == 0 ? 72.0 : 120.0);
+              float sheen = pow(lh, i == 0 ? 14.0 : 24.0) * 0.22;
+              float att = 1.0 / (1.0 + d * d * (i == 0 ? 0.0055 : 0.085));
+              c += uLC[i] * (spec * 1.85 + sheen) * att;
+            }
+
+            // Sweeping lighthouse beam grazing the water surface
+            float r2 = length(vW.xz);
+            if (r2 > 2.2 && uBeam > 0.001) {
+              vec2 dir2 = vW.xz / r2;
+              float al = abs(dot(dir2, uBeamDir));
+              float beamCone = smoothstep(0.92, 0.996, al);
+              float waveCatch = 0.55 + 0.45 * smoothstep(0.88, 0.99, N.y);
+              float falloff = exp(-r2 * 0.022) * smoothstep(2.4, 7.5, r2);
+              c += uBeamCol * beamCone * falloff * waveCatch * uBeam * 0.34;
+            }
+
+            // Soft organic tidal surf & foam collar around the rocky skerry
+            float rkAngle = atan(vW.z, vW.x);
+            float rkRad = 5.15 + 0.55 * sin(rkAngle * 3.0 + 0.5) + 0.35 * cos(rkAngle * 5.0 - 0.8);
+            float shoreDist = r2 - rkRad;
+            if (shoreDist > -0.8 && shoreDist < 4.5) {
+              float surge = sin(shoreDist * 2.6 - uTime * 2.1 + vnoise(vW.xz * 0.8) * 2.4);
+              float lace = smoothstep(0.32, 0.72, fbm(vW.xz * 1.45 - vec2(uTime * 0.14)));
+              float band = exp(-max(shoreDist, 0.0) * 0.95) * smoothstep(-0.6, 0.25, shoreDist);
+              float foam = band * (0.48 + 0.52 * max(surge, 0.0)) * (0.45 + 0.55 * lace);
+              vec3 foamCol = mix(vec3(0.18, 0.28, 0.32), vec3(0.08, 0.14, 0.17), uDark);
+              c = mix(c, foamCol + uLC[0] * 0.05, clamp(foam * 0.72, 0.0, 0.75));
+            }
+
+            // Subtle ripple & foam rings around each buoy's hull
+            for (int b = 0; b < 6; b++) {
+              float bd = length(vW.xz - uBuoyXZ[b]);
+              if (bd < 2.4) {
+                float ring = sin(bd * 7.5 - uTime * 3.2) * 0.5 + 0.5;
+                float collar = exp(-abs(bd - 0.78) * 3.6) * 0.32 + exp(-bd * 1.4) * ring * 0.12;
+                vec3 bFoam = vec3(0.16, 0.24, 0.28) + uLC[b + 1] * 0.16;
+                c += bFoam * collar * smoothstep(2.4, 0.65, bd);
+              }
+            }
+
+            // Seamless horizon fog matching exact skyBase so water melts naturally into the distance
+            vec3 haze = skyBase(vec3(-V.x, 0.015, -V.z), uMoon, uDark);
+            float fogAmt = 1.0 - exp(-pow(max(dist * 0.0086, 0.0001), 1.55));
+            c = mix(c, haze, clamp(fogAmt, 0.0, 1.0));
+
+            gl_FragColor = vec4(c, 1.0);
+          }
+        `
+      })
+    );
+    scene.add(sea);
+
+    /* ---------------- Lighting (balanced moonlight key + maritime fill + dynamic lantern) ---------------- */
+    var hemi = new T.HemisphereLight(0x3a6072, 0x08131a, 0.34);
+    scene.add(hemi);
+
+    var moonLight = new T.DirectionalLight(0x98c0d4, 0.72);
+    moonLight.position.copy(MOON).multiplyScalar(65);
+    scene.add(moonLight);
+
+    // Subtle cool rim from behind-right to separate dark silhouettes cleanly from the night sky
+    var rimLight = new T.DirectionalLight(0x3c687c, 0.24);
+    rimLight.position.set(28, 16, -24);
+    scene.add(rimLight);
+
+    /* ---------------- Weathered Granite Skerry Rock Island (multi-rock + normal & roughness maps) ---------------- */
+    function makeGraniteTextures() {
+      var w = 256, h = 256;
+      var colCv = document.createElement('canvas'); colCv.width = w; colCv.height = h;
+      var colCtx = colCv.getContext('2d'); var colImg = colCtx.createImageData(w, h);
+      var roughCv = document.createElement('canvas'); roughCv.width = w; roughCv.height = h;
+      var roughCtx = roughCv.getContext('2d'); var roughImg = roughCtx.createImageData(w, h);
+      var heights = new Float32Array(w * h);
+
+      for (var y = 0; y < h; y++) {
+        for (var x = 0; x < w; x++) {
+          var nx = x / w * 6.0, ny = y / h * 6.0;
+          var n1 = fbm2D(nx, ny, 4);
+          var cracks = Math.abs(fbm2D(nx * 2.1 + 7.1, ny * 2.1 + 3.4, 3) - 0.5) * 2.0;
+          var grit = seededNoise2D(x * 1.7, y * 1.7);
+          var elev = n1 * 0.65 + cracks * 0.25 + grit * 0.1;
+          heights[y * w + x] = elev;
+
+          var vNorm = y / h; // top to bottom
+          var idx = (y * w + x) * 4;
+          var base = 46 + n1 * 38 + (grit - 0.5) * 14;
+          var r = base * 0.94, g = base * 0.98, b = base * 1.04;
+          // Subtle coastal lichen patches
+          if (n1 > 0.62 && cracks > 0.35) {
+            r += 12; g += 15; b += 4;
+          }
+          // Dark fracture crevices
+          var crev = Math.min(1, cracks * 2.6);
+          r *= 0.62 + 0.38 * crev;
+          g *= 0.62 + 0.38 * crev;
+          b *= 0.64 + 0.36 * crev;
+
+          colImg.data[idx] = Math.max(0, Math.min(255, Math.round(r)));
+          colImg.data[idx + 1] = Math.max(0, Math.min(255, Math.round(g)));
+          colImg.data[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
+          colImg.data[idx + 3] = 255;
+
+          var rough = Math.round((0.74 + (1.0 - n1) * 0.2 + (1.0 - crev) * 0.08 - vNorm * 0.06) * 255);
+          rough = Math.max(90, Math.min(248, rough));
+          roughImg.data[idx] = rough;
+          roughImg.data[idx + 1] = rough;
+          roughImg.data[idx + 2] = rough;
+          roughImg.data[idx + 3] = 255;
+        }
+      }
+      colCtx.putImageData(colImg, 0, 0);
+      roughCtx.putImageData(roughImg, 0, 0);
+      var normCv = heightToNormalCanvas(heights, w, h, 3.2);
+      return {
+        map: makeCanvasTex(colCv, true, 2, 2),
+        roughnessMap: makeCanvasTex(roughCv, false, 2, 2),
+        normalMap: makeCanvasTex(normCv, false, 2, 2)
+      };
+    }
+
+    var graniteTex = makeGraniteTextures();
+    var rockMat = new T.MeshStandardMaterial({
+      map: graniteTex.map,
+      roughnessMap: graniteTex.roughnessMap,
+      normalMap: graniteTex.normalMap,
+      normalScale: new T.Vector2(1.1, 1.1),
+      vertexColors: true,
+      roughness: 0.92,
+      metalness: 0.04,
+      envMapIntensity: 0.7
+    });
+
+    function buildCragMesh(radiusX, radiusY, radiusZ, segs, seed, flattenTop) {
+      var geo = new T.SphereGeometry(1, segs, Math.round(segs * 0.72));
+      var pos = geo.attributes.position;
+      var cols = [];
+      var col = new T.Color();
+      for (var i = 0; i < pos.count; i++) {
+        var x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        var ang = Math.atan2(z, x);
+        // Layered basalt displacement without flat ugly chopping
+        var ridge =
+          0.16 * Math.sin(ang * 3.0 + seed) +
+          0.10 * Math.cos(ang * 5.0 - seed * 1.4) +
+          0.07 * Math.sin(y * 4.5 + ang * 2.0 + seed) +
+          (fbm2D(x * 2.4 + seed * 3.1, z * 2.4 + y * 1.8, 3) - 0.5) * 0.24;
+        var sx = x * radiusX * (1.0 + ridge);
+        var sz = z * radiusZ * (1.0 + ridge);
+        var sy = y * radiusY * (1.0 + ridge * 0.42);
+        // Natural coastal rock plateau on the main skerry for the granite plinth
+        if (flattenTop && sy > 0.72) {
+          var over = sy - 0.72;
+          sy = 0.72 + Math.tanh(over * 1.1) * 0.42;
+        }
+        pos.setXYZ(i, sx, sy, sz);
+
+        // Wet glossy tidal zone near waterline (dark slate-kelp) transitioning to dry coastal granite above
+        var hWorld = sy + (flattenTop ? 0.22 : -0.15);
+        if (hWorld < 0.35) {
+          col.setRGB(0.28, 0.34, 0.32); // wet dark granite + kelp
+        } else if (hWorld < 0.95) {
+          var t = (hWorld - 0.35) / 0.6;
+          col.setRGB(0.28 + t * 0.46, 0.34 + t * 0.44, 0.32 + t * 0.44);
+        } else {
+          col.setRGB(0.80, 0.81, 0.79);
+        }
+        cols.push(col.r, col.g, col.b);
+      }
+      geo.setAttribute('color', new T.Float32BufferAttribute(cols, 3));
+      geo.computeVertexNormals();
+      return new T.Mesh(geo, rockMat);
+    }
+
+    var islandGroup = new T.Group();
+    // Main granite skerry
+    var mainRock = buildCragMesh(5.2, 2.05, 4.75, 48, 0.7, true);
+    mainRock.position.set(0, -0.05, 0);
+    islandGroup.add(mainRock);
+
+    // Flanking tidal boulders & sea-stack shoulders for natural silhouette (zero clay-lump feel)
+    var boulders = [
+      { x: -4.4, y: -0.42, z: 1.5, rx: 1.9, ry: 1.1, rz: 1.6, s: 2.1 },
+      { x: 4.3, y: -0.52, z: 1.8, rx: 1.8, ry: 0.95, rz: 1.5, s: 4.4 },
+      { x: 3.1, y: -0.28, z: -3.2, rx: 2.2, ry: 1.35, rz: 1.9, s: 6.2 },
+      { x: -3.4, y: -0.45, z: -2.9, rx: 1.7, ry: 1.15, rz: 1.5, s: 8.7 },
+      { x: 0.8, y: -0.62, z: 4.1, rx: 1.5, ry: 0.8, rz: 1.25, s: 11.3 },
+      { x: -1.9, y: -0.58, z: 3.9, rx: 1.2, ry: 0.68, rz: 1.1, s: 13.8 }
+    ];
+    boulders.forEach(function (b) {
+      var m = buildCragMesh(b.rx, b.ry, b.rz, 24, b.s, false);
+      m.position.set(b.x, b.y, b.z);
+      islandGroup.add(m);
+    });
+
+    // Cut-stone landing apron & iron mooring bollard
+    var apronMat = new T.MeshStandardMaterial({
+      map: graniteTex.map,
+      roughnessMap: graniteTex.roughnessMap,
+      normalMap: graniteTex.normalMap,
+      color: 0x9da5a3,
+      roughness: 0.88,
+      metalness: 0.05
+    });
+    var apron = new T.Mesh(new T.CylinderGeometry(2.55, 2.85, 0.52, 32), apronMat);
+    apron.position.set(0, 1.02, 0);
+    islandGroup.add(apron);
+
+    // Dressed coping ring around the apron
+    var coping = new T.Mesh(new T.TorusGeometry(2.56, 0.09, 10, 40), apronMat);
+    coping.rotation.x = Math.PI / 2;
+    coping.position.y = 1.27;
+    islandGroup.add(coping);
+
+    scene.add(islandGroup);
+
+    /* ---------------- Lighthouse Architecture (15+ realistic parts, Fresnel optic, PBR masonry) ---------------- */
+    function makeTowerTextures() {
+      var w = 512, h = 512;
+      var colCv = document.createElement('canvas'); colCv.width = w; colCv.height = h;
+      var colCtx = colCv.getContext('2d'); var colImg = colCtx.createImageData(w, h);
+      var roughCv = document.createElement('canvas'); roughCv.width = w; roughCv.height = h;
+      var roughCtx = roughCv.getContext('2d'); var roughImg = roughCtx.createImageData(w, h);
+      var heights = new Float32Array(w * h);
+
+      for (var y = 0; y < h; y++) {
+        var v = y / h; // 0 = top, 1 = bottom
+        // Classic maritime bands: warm aged lime-white & Beuk deep oxblood-terracotta
+        var isRedBand = (v > 0.16 && v < 0.42) || (v > 0.64 && v < 0.86);
+        var bandEdgeDist = Math.min(
+          Math.abs(v - 0.16), Math.abs(v - 0.42),
+          Math.abs(v - 0.64), Math.abs(v - 0.86)
+        );
+        // Subtle horizontal masonry stone courses underneath lime plaster
+        var courseY = v * 28.0;
+        var courseFrac = courseY - Math.floor(courseY);
+        var courseLine = (courseFrac < 0.065) ? 1.0 : 0.0;
+
+        for (var x = 0; x < w; x++) {
+          var u = x / w;
+          var nx = u * 10.0, ny = v * 10.0;
+          var plaster = fbm2D(nx, ny, 4);
+          var streak = fbm2D(u * 26.0, v * 4.0 + 3.1, 3);
+          var grit = seededNoise2D(x * 0.9, y * 0.9);
+          var blockU = u * 18.0 + (Math.floor(courseY) % 2) * 0.5;
+          var vJoint = ((blockU - Math.floor(blockU)) < 0.04) ? 0.6 : 0.0;
+
+          var mortar = Math.max(courseLine, vJoint) * 0.35;
+          heights[y * w + x] = plaster * 0.68 + grit * 0.15 - mortar * 0.45;
+
+          var r, g, b;
+          if (isRedBand) {
+            r = 148 + (plaster - 0.5) * 26;
+            g = 52 + (plaster - 0.5) * 16;
+            b = 42 + (plaster - 0.5) * 14;
+          } else {
+            // Warm Beuk paper-lime plaster (#e4ddcc)
+            r = 224 + (plaster - 0.5) * 22;
+            g = 216 + (plaster - 0.5) * 20;
+            b = 198 + (plaster - 0.5) * 18;
+          }
+
+          // Subtle weathering streaks from gallery eaves and salt-damp near base
+          var rainStreak = Math.max(0, streak - 0.52) * 0.45 * (1.0 - v * 0.5);
+          r *= 1.0 - rainStreak * 0.24 - mortar * 0.18;
+          g *= 1.0 - rainStreak * 0.22 - mortar * 0.18;
+          b *= 1.0 - rainStreak * 0.18 - mortar * 0.16;
+
+          // Slight weathered paint bleed at band transitions
+          if (bandEdgeDist < 0.008) {
+            r *= 0.94; g *= 0.94; b *= 0.94;
+          }
+
+          // Salt spray & dark coastal dampness on the lowest 16%
+          var damp = Math.max(0, (v - 0.84) / 0.16);
+          if (damp > 0) {
+            var dAmt = damp * (0.55 + 0.45 * plaster);
+            r = r * (1.0 - dAmt * 0.52) + 28 * dAmt;
+            g = g * (1.0 - dAmt * 0.46) + 38 * dAmt;
+            b = b * (1.0 - dAmt * 0.48) + 34 * dAmt;
+          }
+
+          var idx = (y * w + x) * 4;
+          colImg.data[idx] = Math.max(0, Math.min(255, Math.round(r)));
+          colImg.data[idx + 1] = Math.max(0, Math.min(255, Math.round(g)));
+          colImg.data[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
+          colImg.data[idx + 3] = 255;
+
+          // Matte chalky lime plaster (0.88) vs damp stone base (0.42)
+          var roughVal = (0.86 + (1.0 - plaster) * 0.10 - damp * 0.42);
+          var rByte = Math.max(85, Math.min(246, Math.round(roughVal * 255)));
+          roughImg.data[idx] = rByte;
+          roughImg.data[idx + 1] = rByte;
+          roughImg.data[idx + 2] = rByte;
+          roughImg.data[idx + 3] = 255;
+        }
+      }
+      colCtx.putImageData(colImg, 0, 0);
+      roughCtx.putImageData(roughImg, 0, 0);
+      var normCv = heightToNormalCanvas(heights, w, h, 2.2);
+      return {
+        map: makeCanvasTex(colCv, true, 1, 1),
+        roughnessMap: makeCanvasTex(roughCv, false, 1, 1),
+        normalMap: makeCanvasTex(normCv, false, 1, 1)
+      };
+    }
+
+    var towerTex = makeTowerTextures();
+    var tower = new T.Group();
+    tower.position.y = 1.24;
+
+    // 1. Cut-stone battered masonry plinth
+    var plinth = new T.Mesh(new T.CylinderGeometry(1.72, 1.94, 0.95, 32), apronMat);
+    plinth.position.y = 0.44;
+    tower.add(plinth);
+    var plinthMould = new T.Mesh(new T.CylinderGeometry(1.68, 1.76, 0.16, 32), apronMat);
+    plinthMould.position.y = 0.96;
+    tower.add(plinthMould);
+
+    // 2. Smooth tapered lighthouse shaft (64 segments for silky silhouette)
+    var shaftMat = new T.MeshStandardMaterial({
+      map: towerTex.map,
+      roughnessMap: towerTex.roughnessMap,
+      normalMap: towerTex.normalMap,
+      normalScale: new T.Vector2(0.75, 0.75),
+      roughness: 0.94,
+      metalness: 0.02,
+      envMapIntensity: 0.65
+    });
+    var shaft = new T.Mesh(new T.CylinderGeometry(1.06, 1.66, 6.25, 64, 1), shaftMat);
+    shaft.position.y = 4.12;
+    tower.add(shaft);
+
+    // 3. Shared weathered cast-iron & brass & verdigris-copper PBR materials
+    var castIronMat = new T.MeshStandardMaterial({
+      color: 0x1a282e,
+      roughness: 0.44,
+      metalness: 0.72,
+      envMapIntensity: 1.15
+    });
+    var brassMat = new T.MeshStandardMaterial({
+      color: 0xc99b3f,
+      roughness: 0.28,
+      metalness: 0.88,
+      envMapIntensity: 1.35
+    });
+    var copperRoofMat = new T.MeshStandardMaterial({
+      color: 0x26484b, // maritime verdigris-patinated copper (echoes Beuk's teal)
+      roughness: 0.48,
+      metalness: 0.56,
+      envMapIntensity: 1.1
+    });
+
+    // 4. Real 3D arched entry door with stone surround & brass bulkhead light
+    var doorGroup = new T.Group();
+    doorGroup.position.set(0, 1.48, 1.64);
+    var doorFrame = new T.Mesh(new T.BoxGeometry(0.68, 1.16, 0.22), apronMat);
+    doorGroup.add(doorFrame);
+    var doorPanelMat = new T.MeshStandardMaterial({ color: 0x251a14, roughness: 0.76, metalness: 0.12 });
+    var doorPanel = new T.Mesh(new T.BoxGeometry(0.50, 0.98, 0.24), doorPanelMat);
+    doorPanel.position.y = -0.02;
+    doorGroup.add(doorPanel);
+    var doorLintel = new T.Mesh(new T.BoxGeometry(0.80, 0.14, 0.28), apronMat);
+    doorLintel.position.y = 0.62;
+    doorGroup.add(doorLintel);
+    var doorStep = new T.Mesh(new T.BoxGeometry(0.92, 0.16, 0.44), apronMat);
+    doorStep.position.set(0, -0.58, 0.12);
+    doorGroup.add(doorStep);
+    var sconceMat = new T.MeshBasicMaterial({ color: 0xffd28a });
+    var sconce = new T.Mesh(new T.SphereGeometry(0.055, 12, 10), sconceMat);
+    sconce.position.set(0.36, 0.36, 0.14);
+    doorGroup.add(sconce);
+    tower.add(doorGroup);
+
+    // 5. Recessed tower windows with warm interior keeper-room glow
+    var winGlowMat = new T.MeshStandardMaterial({
+      color: 0x3b2c1a,
+      emissive: new T.Color(0xffb858),
+      emissiveIntensity: 0.85,
+      roughness: 0.18,
+      metalness: 0.1
+    });
+    var winSpecs = [
+      { y: 3.15, ang: 0.32, r: 1.44 },
+      { y: 4.75, ang: -0.45, r: 1.29 },
+      { y: 6.05, ang: 0.18, r: 1.17 }
+    ];
+    winSpecs.forEach(function (ws) {
+      var wg = new T.Group();
+      wg.position.set(Math.sin(ws.ang) * ws.r, ws.y, Math.cos(ws.ang) * ws.r);
+      wg.rotation.y = ws.ang;
+      var surround = new T.Mesh(new T.BoxGeometry(0.42, 0.60, 0.16), apronMat);
+      wg.add(surround);
+      var pane = new T.Mesh(new T.BoxGeometry(0.28, 0.44, 0.18), winGlowMat);
+      wg.add(pane);
+      var sill = new T.Mesh(new T.BoxGeometry(0.50, 0.08, 0.22), apronMat);
+      sill.position.set(0, -0.31, 0.03);
+      wg.add(sill);
+      tower.add(wg);
+    });
+
+    // 6. Stone corbel brackets supporting the cantilevered gallery deck
+    var corbelCount = 16;
+    var corbelGeo = new T.BoxGeometry(0.14, 0.40, 0.34);
+    for (var k = 0; k < corbelCount; k++) {
+      var ca = (k / corbelCount) * Math.PI * 2;
+      var corb = new T.Mesh(corbelGeo, apronMat);
+      corb.position.set(Math.cos(ca) * 1.18, 7.06, Math.sin(ca) * 1.18);
+      corb.rotation.y = -ca + Math.PI / 2;
+      corb.rotation.x = 0.28;
+      tower.add(corb);
+    }
+
+    // 7. Cantilevered cast-iron gallery deck & slim stanchion railing
+    var deckBase = new T.Mesh(new T.CylinderGeometry(1.56, 1.32, 0.20, 48), castIronMat);
+    deckBase.position.y = 7.30;
+    tower.add(deckBase);
+    var deckRim = new T.Mesh(new T.TorusGeometry(1.56, 0.045, 10, 48), castIronMat);
+    deckRim.rotation.x = Math.PI / 2;
+    deckRim.position.y = 7.40;
+    tower.add(deckRim);
+
+    var railTop = new T.Mesh(new T.TorusGeometry(1.52, 0.026, 8, 48), castIronMat);
+    railTop.rotation.x = Math.PI / 2;
+    railTop.position.y = 8.06;
+    tower.add(railTop);
+    var railMid = new T.Mesh(new T.TorusGeometry(1.52, 0.018, 8, 48), castIronMat);
+    railMid.rotation.x = Math.PI / 2;
+    railMid.position.y = 7.74;
+    tower.add(railMid);
+
+    var postGeo = new T.CylinderGeometry(0.020, 0.024, 0.66, 8);
+    for (var p = 0; p < 16; p++) {
+      var pa = (p / 16) * Math.PI * 2;
+      var post = new T.Mesh(postGeo, castIronMat);
+      post.position.set(Math.cos(pa) * 1.52, 7.73, Math.sin(pa) * 1.52);
+      tower.add(post);
+    }
+
+    // 8. Watch-room parapet & glazed lantern room with diagonal astragal mullions
+    var parapet = new T.Mesh(new T.CylinderGeometry(1.00, 1.04, 0.56, 40), castIronMat);
+    parapet.position.y = 7.66;
+    tower.add(parapet);
+
+    var glassMat = new T.MeshStandardMaterial({
+      color: 0xdbe8ec,
+      emissive: new T.Color(0xffd890),
+      emissiveIntensity: 0.45,
+      transparent: true,
+      opacity: 0.34,
+      roughness: 0.08,
+      metalness: 0.12,
+      envMapIntensity: 1.4,
+      depthWrite: false
+    });
+    var lanternGlass = new T.Mesh(new T.CylinderGeometry(0.95, 0.95, 1.28, 40, 1, true), glassMat);
+    lanternGlass.position.y = 8.56;
+    tower.add(lanternGlass);
+
+    // Slim diagonal astragal bars (authentic maritime lantern glazing)
+    var barGeo = new T.CylinderGeometry(0.018, 0.018, 1.38, 8);
+    for (var m = 0; m < 10; m++) {
+      var ma = (m / 10) * Math.PI * 2;
+      var bar = new T.Mesh(barGeo, castIronMat);
+      bar.position.set(Math.cos(ma) * 0.96, 8.56, Math.sin(ma) * 0.96);
+      bar.rotation.z = 0.20 * Math.cos(ma);
+      bar.rotation.x = -0.20 * Math.sin(ma);
+      tower.add(bar);
+    }
+    var lanternTopRing = new T.Mesh(new T.TorusGeometry(0.97, 0.04, 10, 40), castIronMat);
+    lanternTopRing.rotation.x = Math.PI / 2;
+    lanternTopRing.position.y = 9.20;
+    tower.add(lanternTopRing);
+
+    // 9. Rotating Brass Fresnel Optic Drum inside the lantern (rotates with the beam!)
+    var opticGroup = new T.Group();
+    opticGroup.position.y = 8.56;
+    var coreMat = new T.MeshBasicMaterial({ color: new T.Color(2.8, 2.25, 1.35) });
+    var core = new T.Mesh(new T.SphereGeometry(0.30, 20, 16), coreMat);
+    opticGroup.add(core);
+    // Brass Fresnel frame bands
+    for (var fr = -1; fr <= 1; fr++) {
+      var bandRing = new T.Mesh(new T.TorusGeometry(0.56, 0.028, 8, 28), brassMat);
+      bandRing.rotation.x = Math.PI / 2;
+      bandRing.position.y = fr * 0.34;
+      opticGroup.add(bandRing);
+    }
+    // Two opposing bullseye Fresnel lens faces aligned with the dual light beams
+    [-1, 1].forEach(function (side) {
+      var bullseyeRim = new T.Mesh(new T.TorusGeometry(0.28, 0.032, 10, 24), brassMat);
+      bullseyeRim.rotation.y = Math.PI / 2;
+      bullseyeRim.position.x = side * 0.56;
+      opticGroup.add(bullseyeRim);
+      var innerRim = new T.Mesh(new T.TorusGeometry(0.16, 0.018, 8, 20), brassMat);
+      innerRim.rotation.y = Math.PI / 2;
+      innerRim.position.x = side * 0.57;
+      opticGroup.add(innerRim);
+    });
+    tower.add(opticGroup);
+
+    // 10. Patinated copper cupola dome (LatheGeometry), cornice eaves, brass ball finial & weathervane
+    var domePts = [];
+    for (var di = 0; di <= 14; di++) {
+      var dt = di / 14;
+      var dr = Math.cos(dt * Math.PI * 0.5) * 1.12;
+      var dy = Math.sin(dt * Math.PI * 0.5) * 0.92;
+      domePts.push(new T.Vector2(Math.max(0.01, dr), dy));
+    }
+    var cupola = new T.Mesh(new T.LatheGeometry(domePts, 40), copperRoofMat);
+    cupola.position.y = 9.20;
+    tower.add(cupola);
+    var eaves = new T.Mesh(new T.CylinderGeometry(1.18, 1.16, 0.09, 40), castIronMat);
+    eaves.position.y = 9.22;
+    tower.add(eaves);
+    var finialStem = new T.Mesh(new T.CylinderGeometry(0.04, 0.07, 0.32, 12), brassMat);
+    finialStem.position.y = 10.22;
+    tower.add(finialStem);
+    var finialBall = new T.Mesh(new T.SphereGeometry(0.16, 18, 14), brassMat);
+    finialBall.position.y = 10.42;
+    tower.add(finialBall);
+    var lightningRod = new T.Mesh(new T.CylinderGeometry(0.012, 0.018, 0.65, 8), brassMat);
+    lightningRod.position.y = 10.85;
+    tower.add(lightningRod);
+
+    // Dynamic lantern point light + subtle atmospheric glow sprite
+    var lampLight = new T.PointLight(0xffd890, 2.2, 24, 1.8);
+    lampLight.position.y = 8.56;
+    tower.add(lampLight);
+
+    function glowTex() {
+      var c = document.createElement('canvas'); c.width = c.height = 128;
+      var g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      gr.addColorStop(0, 'rgba(255,255,255,0.95)');
+      gr.addColorStop(0.22, 'rgba(255,244,215,0.52)');
+      gr.addColorStop(0.55, 'rgba(255,220,160,0.14)');
+      gr.addColorStop(1, 'rgba(255,220,160,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+      var t = new T.CanvasTexture(c);
+      t.encoding = T.sRGBEncoding;
+      return t;
+    }
+    var gTex = glowTex();
+    var lampGlow = new T.Sprite(new T.SpriteMaterial({
+      map: gTex,
+      color: 0xffd890,
+      transparent: true,
+      blending: T.AdditiveBlending,
+      depthWrite: false
+    }));
+    lampGlow.position.y = 8.56;
+    lampGlow.scale.set(5.4, 5.4, 1);
+    tower.add(lampGlow);
+
+    // 11. Smooth Volumetric Lighthouse Light Beams (non-degenerate tapered cylinder, zero pow(0) NaN!)
+    var beamGroup = new T.Group();
+    beamGroup.position.y = 8.56;
+    var beamLen = 56;
+    var beamMat = new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      side: T.DoubleSide,
+      uniforms: {
+        uColor: { value: new T.Color(0xffd890) },
+        uStrength: { value: 1.0 },
+        uTime: { value: 0 }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vN, vV, vW;
+        void main(){
+          vUv = uv;
+          vec4 w = modelMatrix * vec4(position, 1.0);
+          vW = w.xyz;
+          vN = normalize(mat3(modelMatrix) * normal);
+          vV = normalize(cameraPosition - w.xyz);
+          gl_Position = projectionMatrix * viewMatrix * w;
+        }
+      `,
+      fragmentShader: NOISE_GLSL + `
+        uniform vec3 uColor;
+        uniform float uStrength, uTime;
+        varying vec2 vUv;
+        varying vec3 vN, vV, vW;
+        void main(){
+          // Soft axial attenuation from lantern outward (pure multiplication — zero NaN at far rim!)
+          float t = clamp(1.0 - vUv.y, 0.0, 1.0);
+          float fade = 1.0 - t;
+          float axial = smoothstep(0.0, 0.08, t) * fade * fade * fade;
+          // Ultra-smooth cylindrical edge fade so beam never shows hard silhouette lines
+          float ndv = abs(dot(normalize(vN), normalize(vV)));
+          float edge = smoothstep(0.08, 0.90, ndv);
+          edge = edge * edge;
+          // Gentle sea-mist density drift inside the light cone
+          float mist = 0.85 + 0.15 * vnoise(vW.xz * 0.14 + vec2(uTime * 0.15, -uTime * 0.08));
+          float a = axial * edge * mist * 0.34 * uStrength;
+          gl_FragColor = vec4(uColor * a * 1.4, a);
+        }
+      `
+    });
+    function makeBeam(dirSign) {
+      // Tapered open-ended cylinder (non-zero apex radius = clean normals everywhere, zero tip degeneracy)
+      var geo = new T.CylinderGeometry(0.42, 6.4, beamLen, 40, 1, true);
+      geo.translate(0, -beamLen / 2, 0);
+      geo.rotateZ(dirSign * Math.PI / 2);
+      var mesh = new T.Mesh(geo, beamMat);
+      mesh.position.x = dirSign * 0.62;
+      return mesh;
+    }
+    beamGroup.add(makeBeam(1), makeBeam(-1));
+    tower.add(beamGroup);
+    scene.add(tower);
+
+    /* ---------------- Realistic Weathered Steel Harbour Buoys (ZERO wireframe!) ---------------- */
+    function makeBuoyPaintTexture(hullHex, stripeHex) {
+      var w = 256, h = 256;
+      var colCv = document.createElement('canvas'); colCv.width = w; colCv.height = h;
+      var colCtx = colCv.getContext('2d');
+      var roughCv = document.createElement('canvas'); roughCv.width = w; roughCv.height = h;
+      var roughCtx = roughCv.getContext('2d');
+      var baseCol = new T.Color(hullHex);
+      var strCol = new T.Color(stripeHex);
+      var colImg = colCtx.createImageData(w, h);
+      var roughImg = roughCtx.createImageData(w, h);
+      var heights = new Float32Array(w * h);
+
+      for (var y = 0; y < h; y++) {
+        var v = y / h;
+        var inStripe = v > 0.34 && v < 0.50;
+        var wetZone = Math.max(0, (v - 0.66) / 0.34);
+        for (var x = 0; x < w; x++) {
+          var n = fbm2D(x / w * 8.0, v * 8.0, 4);
+          var rust = Math.max(0, fbm2D(x / w * 14.0 + 4.2, v * 14.0 + 1.9, 3) - 0.64) * 2.6;
+          heights[y * w + x] = n * 0.6 + rust * 0.4;
+          var c = inStripe ? strCol : baseCol;
+          var r = c.r * 255, g = c.g * 255, b = c.b * 255;
+          // Paint weathering & subtle salt/rust flecking
+          r = r * (0.86 + n * 0.24) + rust * 65;
+          g = g * (0.86 + n * 0.24) + rust * 22;
+          b = b * (0.86 + n * 0.24) - rust * 15;
+          // Dark algae & wet waterline grime
+          if (wetZone > 0) {
+            r *= 1.0 - wetZone * 0.55;
+            g *= 1.0 - wetZone * 0.44;
+            b *= 1.0 - wetZone * 0.48;
+          }
+          var idx = (y * w + x) * 4;
+          colImg.data[idx] = Math.max(0, Math.min(255, Math.round(r)));
+          colImg.data[idx + 1] = Math.max(0, Math.min(255, Math.round(g)));
+          colImg.data[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
+          colImg.data[idx + 3] = 255;
+
+          // Glossy wet waterline (0.24), semi-matte weathered marine paint above (0.64)
+          var rough = Math.round((0.62 + rust * 0.28 - wetZone * 0.38) * 255);
+          rough = Math.max(55, Math.min(240, rough));
+          roughImg.data[idx] = rough;
+          roughImg.data[idx + 1] = rough;
+          roughImg.data[idx + 2] = rough;
+          roughImg.data[idx + 3] = 255;
+        }
+      }
+      colCtx.putImageData(colImg, 0, 0);
+      roughCtx.putImageData(roughImg, 0, 0);
+      return {
+        map: makeCanvasTex(colCv, true, 1, 1),
+        roughnessMap: makeCanvasTex(roughCv, false, 1, 1),
+        normalMap: makeCanvasTex(heightToNormalCanvas(heights, w, h, 1.8), false, 1, 1)
+      };
+    }
+
+    var buoyTexTeal = makeBuoyPaintTexture(0x164c5e, 0xe4dcc8); // Beuk harbour teal & warm cream
+    var buoyTexRust = makeBuoyPaintTexture(0x7c3026, 0xe4dcc8); // Beuk maritime oxblood & warm cream
+
+    var buoyHullMatTeal = new T.MeshStandardMaterial({
+      map: buoyTexTeal.map,
+      roughnessMap: buoyTexTeal.roughnessMap,
+      normalMap: buoyTexTeal.normalMap,
+      normalScale: new T.Vector2(0.55, 0.55),
+      roughness: 0.78,
+      metalness: 0.28,
+      envMapIntensity: 1.05
+    });
+    var buoyHullMatRust = new T.MeshStandardMaterial({
+      map: buoyTexRust.map,
+      roughnessMap: buoyTexRust.roughnessMap,
+      normalMap: buoyTexRust.normalMap,
+      normalScale: new T.Vector2(0.55, 0.55),
+      roughness: 0.78,
+      metalness: 0.28,
+      envMapIntensity: 1.05
+    });
+
+    // Shared LatheGeometry for authentic maritime buoy hull + submerged counterweight skirt
+    var buoyHullPts = [
+      new T.Vector2(0.01, -0.78),
+      new T.Vector2(0.32, -0.74),
+      new T.Vector2(0.46, -0.30),
+      new T.Vector2(0.86, 0.04),
+      new T.Vector2(0.88, 0.22),
+      new T.Vector2(0.76, 0.42),
+      new T.Vector2(0.52, 0.52),
+      new T.Vector2(0.01, 0.54)
+    ];
+    var buoyHullGeo = new T.LatheGeometry(buoyHullPts, 32);
+    var buoyFenderGeo = new T.TorusGeometry(0.87, 0.048, 10, 32);
+    var buoyStrutGeo = new T.CylinderGeometry(0.024, 0.032, 1.24, 8);
+    var buoyMidRingGeo = new T.TorusGeometry(0.32, 0.018, 8, 24);
+    var buoyTopDeckGeo = new T.CylinderGeometry(0.28, 0.30, 0.07, 24);
+    var buoyGuardGeo = new T.TorusGeometry(0.26, 0.016, 8, 24);
+    var buoyLensGlassGeo = new T.CylinderGeometry(0.15, 0.16, 0.28, 20, 1, true);
+    var buoyCapGeo = new T.ConeGeometry(0.20, 0.12, 20);
+    var buoyBulbGeo = new T.SphereGeometry(0.11, 16, 12);
+
+    var BUOY_POS = [
+      [-11.8, 7.6], [-7.4, 10.6], [-2.5, 11.4],
+      [2.6, 11.3], [7.5, 10.4], [11.9, 7.5]
+    ];
+
+    var buoys = PARTS.map(function (part, i) {
+      var g = new T.Group();
+      var xz = BUOY_POS[i];
+      g.position.set(xz[0], 0, xz[1]);
+      buoyPosU[i].set(xz[0], xz[1]);
+
+      // 1. Weathered steel float hull + rubber fender ring
+      var hullMat = (i % 2 === 0) ? buoyHullMatTeal : buoyHullMatRust;
+      var hull = new T.Mesh(buoyHullGeo, hullMat);
+      g.add(hull);
+      var fender = new T.Mesh(buoyFenderGeo, castIronMat);
+      fender.rotation.x = Math.PI / 2;
+      fender.position.y = 0.16;
+      g.add(fender);
+
+      // 2. Real 3D 4-legged steel lattice tower (smooth cylindrical struts, zero wireframe!)
+      for (var s = 0; s < 4; s++) {
+        var sa = (s / 4) * Math.PI * 2 + Math.PI * 0.25;
+        var strut = new T.Mesh(buoyStrutGeo, castIronMat);
+        strut.position.set(Math.cos(sa) * 0.34, 1.06, Math.sin(sa) * 0.34);
+        strut.rotation.z = Math.cos(sa) * 0.17;
+        strut.rotation.x = -Math.sin(sa) * 0.17;
+        g.add(strut);
+      }
+      var midRing = new T.Mesh(buoyMidRingGeo, castIronMat);
+      midRing.rotation.x = Math.PI / 2;
+      midRing.position.y = 1.12;
+      g.add(midRing);
+
+      // 3. Service platform, guard ring & brass lantern assembly
+      var topDeck = new T.Mesh(buoyTopDeckGeo, castIronMat);
+      topDeck.position.y = 1.66;
+      g.add(topDeck);
+
+      var guard = new T.Mesh(buoyGuardGeo, brassMat);
+      guard.rotation.x = Math.PI / 2;
+      guard.position.y = 1.98;
+      g.add(guard);
+
+      var lensGlass = new T.Mesh(buoyLensGlassGeo, new T.MeshStandardMaterial({
+        color: 0xd8eaee,
+        transparent: true,
+        opacity: 0.38,
+        roughness: 0.10,
+        metalness: 0.15,
+        depthWrite: false
+      }));
+      lensGlass.position.y = 1.84;
+      g.add(lensGlass);
+
+      var cap = new T.Mesh(buoyCapGeo, brassMat);
+      cap.position.y = 2.04;
+      g.add(cap);
+
+      // 4. Internal HDR lamp bulb + soft point light + radial optical sprite
+      var bulbMat = new T.MeshBasicMaterial({ color: COL.ok });
+      var bulb = new T.Mesh(buoyBulbGeo, bulbMat);
+      bulb.position.y = 1.84;
+      g.add(bulb);
+
+      var glow = new T.PointLight(COL.ok, 0.55, 7.5, 2.0);
+      glow.position.y = 1.92;
+      g.add(glow);
+
+      var halo = new T.Sprite(new T.SpriteMaterial({
+        map: gTex,
+        color: COL.ok,
+        transparent: true,
+        blending: T.AdditiveBlending,
+        depthWrite: false
+      }));
+      halo.position.y = 1.84;
+      halo.scale.set(2.1, 2.1, 1);
+      g.add(halo);
+
+      // Clean floating HTML tag anchored above buoy
+      var tag = document.createElement('div');
+      tag.className = 'tag';
+      tag.setAttribute('aria-hidden', 'true');
+      var dot = document.createElement('i');
+      var nameSpan = document.createElement('span');
+      nameSpan.className = 't-name';
+      nameSpan.textContent = part.name;
+      var word = document.createElement('small');
+      tag.appendChild(dot);
+      tag.appendChild(nameSpan);
+      tag.appendChild(word);
+      host.appendChild(tag);
+
+      g.userData = {
+        part: part,
+        idx: i + 1,
+        baseX: xz[0],
+        baseZ: xz[1],
+        bulbMat: bulbMat,
+        glow: glow,
+        halo: halo,
+        tag: tag,
+        dot: dot,
+        word: word,
+        phase: i * 1.15 + 0.4,
+        color: new T.Color(COL.ok),
+        state: 'ok'
+      };
+      g.traverse(function (o) { o.userData.buoy = g; });
+      scene.add(g);
+      return g;
+    });
+
+    /* ---------------- True 3D Distant Passing Vessel (replaces flat 2D cardboard cutouts) ---------------- */
+    var ship = new T.Group();
+    ship.position.set(0, 0.05, -138);
+    var shipHullMat = new T.MeshStandardMaterial({
+      color: 0x0f2029,
+      roughness: 0.78,
+      metalness: 0.18,
+      envMapIntensity: 0.65
+    });
+    var shipCabinMat = new T.MeshStandardMaterial({
+      color: 0x203843,
+      roughness: 0.74,
+      metalness: 0.12
+    });
+    // Tapered 3D cargo hull
+    var shipHullShape = new T.Shape();
+    shipHullShape.moveTo(-10.5, 0);
+    shipHullShape.lineTo(10.0, 0);
+    shipHullShape.lineTo(12.2, 2.3);
+    shipHullShape.lineTo(7.4, 2.1);
+    shipHullShape.lineTo(-9.2, 2.0);
+    shipHullShape.lineTo(-10.8, 1.5);
+    shipHullShape.closePath();
+    var shipHullGeo = new T.ExtrudeGeometry(shipHullShape, {
+      depth: 2.6,
+      bevelEnabled: true,
+      bevelThickness: 0.25,
+      bevelSize: 0.22,
+      bevelSegments: 2
+    });
+    shipHullGeo.translate(0, -0.3, -1.3);
+    ship.add(new T.Mesh(shipHullGeo, shipHullMat));
+
+    // Stepped bridge superstructure, cargo stacks, funnel & masts
+    var shipBridge = new T.Mesh(new T.BoxGeometry(3.6, 2.8, 2.3), shipCabinMat);
+    shipBridge.position.set(-5.4, 3.1, 0);
+    ship.add(shipBridge);
+    var shipBridgeTop = new T.Mesh(new T.BoxGeometry(2.4, 1.3, 2.0), shipCabinMat);
+    shipBridgeTop.position.set(-5.2, 4.9, 0);
+    ship.add(shipBridgeTop);
+    var shipFunnel = new T.Mesh(new T.CylinderGeometry(0.45, 0.62, 2.2, 12), shipHullMat);
+    shipFunnel.position.set(-6.4, 5.2, 0);
+    shipFunnel.rotation.z = 0.14;
+    ship.add(shipFunnel);
+    var cargo1 = new T.Mesh(new T.BoxGeometry(4.4, 1.4, 2.1), shipHullMat);
+    cargo1.position.set(0.8, 2.4, 0);
+    ship.add(cargo1);
+    var cargo2 = new T.Mesh(new T.BoxGeometry(3.8, 1.2, 2.0), shipHullMat);
+    cargo2.position.set(5.4, 2.3, 0);
+    ship.add(cargo2);
+    var foreMast = new T.Mesh(new T.CylinderGeometry(0.08, 0.12, 4.4, 8), shipHullMat);
+    foreMast.position.set(8.6, 3.8, 0);
+    ship.add(foreMast);
+    var mainMast = new T.Mesh(new T.CylinderGeometry(0.08, 0.12, 3.4, 8), shipHullMat);
+    mainMast.position.set(-5.0, 6.8, 0);
+    ship.add(mainMast);
+
+    function navLight(hex, x, y, z, s) {
+      var sp = new T.Sprite(new T.SpriteMaterial({
+        map: gTex,
+        color: hex,
+        transparent: true,
+        blending: T.AdditiveBlending,
+        depthWrite: false
+      }));
+      sp.position.set(x, y, z);
+      sp.scale.set(s, s, 1);
+      return sp;
+    }
+    var mastTop = navLight(0xfff1cf, -5.0, 8.6, 0, 2.4);
+    ship.add(
+      mastTop,
+      navLight(0xffe8ba, 8.6, 6.1, 0, 1.8),
+      navLight(0x52e089, 11.4, 2.2, 1.2, 1.7), // starboard green
+      navLight(0xf2a54b, -5.2, 4.9, 1.2, 1.4)  // bridge cabin warm amber
+    );
+    for (var pl = 0; pl < 3; pl++) {
+      ship.add(navLight(0xffcb78, -6.2 + pl * 0.9, 3.4, 1.22, 0.95));
+    }
+    scene.add(ship);
+
+    /* ---------------- Status polling & tag placement ---------------- */
+    var lineEl = document.getElementById('status-line');
+    var sinceEl = document.getElementById('lh-since');
+    var vProj = new T.Vector3();
+
+    function placeTags() {
+      var w = host.clientWidth, h = host.clientHeight;
+      if (!w || !h) return;
+      buoys.forEach(function (b) {
+        vProj.set(0, 2.32, 0);
+        b.localToWorld(vProj);
+        vProj.project(camera);
+        var on = vProj.z < 1 && vProj.x > -1.04 && vProj.x < 1.04 && vProj.y > -1.04 && vProj.y < 1.04;
+        b.userData.tag.style.display = on ? '' : 'none';
+        if (on) {
+          var sx = Math.round((vProj.x + 1) * 0.5 * w);
+          var sy = Math.round((1 - vProj.y) * 0.5 * h);
+          b.userData.tag.style.transform = 'translate(' + sx + 'px,' + sy + 'px) translate(-50%,-125%)';
+        }
+      });
+    }
+
+    function applyMode() {
+      buoys.forEach(function (b) {
+        var s = stateOf(b.userData.part);
+        b.userData.state = s;
+        b.userData.color.setHex(COL[s]);
+        b.userData.glow.color.setHex(COL[s]);
+        b.userData.halo.material.color.setHex(COL[s]);
+        b.userData.dot.style.background = TAG_COL[s];
+        b.userData.dot.style.color = TAG_COL[s];
+        b.userData.word.textContent = WORD[s];
+      });
+      if (lineEl) {
+        lineEl.textContent = mode === 'down'
+          ? 'The server did not answer just now — try again in a moment.'
+          : (headline || 'All lights clear in the harbour.');
+      }
+      tickSince();
+      kick();
+    }
+
+    function tickSince() {
+      if (!sinceEl || !lastAnswer) return;
+      var s = Math.max(0, Math.round((Date.now() - lastAnswer) / 1000));
+      var ago = s < 5 ? 'just now' : s < 60 ? s + 's ago' : Math.round(s / 60) + 'm ago';
+      sinceEl.textContent = mode === 'down'
+        ? 'Last check failed · trying again shortly'
+        : 'Last checked ' + ago + ' · refreshes every 30 s';
+    }
+
+    // Optional ?demo=warn | ?demo=down | ?demo=allok preview overrides
+    var demo = '';
+    try { demo = new URLSearchParams(location.search).get('demo') || ''; } catch (x) { /* ignore */ }
+
+    function syncPlainReading(components) {
+      var list = document.querySelector('[data-status-rows]');
+      if (!list || !Array.isArray(components)) return;
+      list.textContent = '';
+      components.forEach(function (c) {
+        var li = document.createElement('li');
+        var name = document.createElement('span');
+        name.className = 'sr-name';
+        name.textContent = c.name || c.id;
+        var st = document.createElement('span');
+        var k = c.state === 'ok' ? 'ok' : (c.state === 'down' ? 'bad' : 'warn');
+        st.className = 'v ' + k;
+        st.textContent = WORD[c.state] || c.state;
+        var note = document.createElement('span');
+        note.className = 'note';
+        note.textContent = c.summary || c.text || '';
+        li.appendChild(name);
+        li.appendChild(st);
+        if (note.textContent) li.appendChild(note);
+        list.appendChild(li);
+      });
+    }
+
+    function poll() {
+      if (demo === 'down') {
+        mode = 'down';
+        lastAnswer = Date.now();
+        applyMode();
+        return;
+      }
+      if (demo === 'warn') {
+        mode = 'warn';
+        headline = 'Studio and help are up; one service needs attention.';
+        PARTS.forEach(function (p, idx) {
+          p.state = idx === 3 ? 'attention' : 'ok';
+          p.text = idx === 3 ? 'Queue check taking longer than usual.' : 'Answering normally.';
+        });
+        lastAnswer = Date.now();
+        applyMode();
+        return;
+      }
+      if (demo === 'allok') {
+        mode = 'up';
+        headline = 'Every harbour light is steady.';
+        PARTS.forEach(function (p) { p.state = 'ok'; p.text = 'Answering normally.'; });
+        lastAnswer = Date.now();
+        applyMode();
+        return;
+      }
+
+      fetch(STATUS_URL, { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
+        .then(function (data) {
+          var list = data.components || data.parts || [];
+          var byId = {};
+          list.forEach(function (c) { byId[c.id] = c; });
+          var anyWarn = false;
+          PARTS.forEach(function (p) {
+            var c = byId[p.id];
+            if (c) {
+              p.name = c.name || p.name;
+              p.state = c.state || 'ok';
+              p.text = c.summary || c.text || '';
+              if (p.state !== 'ok') anyWarn = true;
+            }
+          });
+          mode = data.overall === 'down' ? 'down' : (data.overall === 'attention' || anyWarn ? 'warn' : 'up');
+          headline = data.headline || (mode === 'up' ? 'All lights clear in the harbour.' : 'Core services are up; optional integrations are unconfigured in preview.');
+          lastAnswer = Date.now();
+          syncPlainReading(list);
+          applyMode();
+        })
+        .catch(function () {
+          mode = 'down';
+          lastAnswer = Date.now();
+          applyMode();
+        });
+    }
+
+    setInterval(function () {
+      if (!document.hidden) {
+        tickSince();
+        if (Date.now() > nextLook) {
+          nextLook = Date.now() + POLL_MS;
+          poll();
+        }
+      }
+    }, 1000);
+
+    /* ---------------- Shooting stars ---------------- */
+    var meteor = null, nextMeteor = 3.2;
+    var meteorHead = new T.Vector3(), meteorTail = new T.Vector3();
+    function launch(t) {
+      var az = -Math.PI / 2 + (Math.random() - 0.5) * 1.1;
+      var el = 0.14 + Math.random() * 0.13;
+      var start = new T.Vector3(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el));
+      var side = Math.random() < 0.5 ? -1 : 1;
+      var dir = new T.Vector3(side * 0.9, -0.26, (Math.random() - 0.5) * 0.3).normalize();
+      meteor = { t0: t, dur: 0.78 + Math.random() * 0.45, start: start, dir: dir, len: 0.22 + Math.random() * 0.12 };
+      nextMeteor = t + 7 + Math.random() * 10;
+    }
+    if (meteorBtn) {
+      meteorBtn.hidden = false;
+      meteorBtn.addEventListener('click', function () {
+        launch(clock.getElapsedTime());
+        kick();
+      });
+    }
+
+    /* ---------------- Hover, tap & drag camera controls ---------------- */
+    var ray = new T.Raycaster(), mouse = new T.Vector2();
+    var tip = document.getElementById('tip'), hovered = null;
+    var pickables = [];
+    buoys.forEach(function (b) { b.traverse(function (o) { if (o.isMesh) pickables.push(o); }); });
+
+    function pick(ev) {
+      var rc = renderer.domElement.getBoundingClientRect();
+      if (!rc.width || !rc.height) return;
+      mouse.set(((ev.clientX - rc.left) / rc.width) * 2 - 1, -((ev.clientY - rc.top) / rc.height) * 2 + 1);
+      ray.setFromCamera(mouse, camera);
+      var hit = ray.intersectObjects(pickables, false)[0];
+      hovered = hit ? hit.object.userData.buoy : null;
+      renderer.domElement.style.cursor = hovered ? 'pointer' : (drag ? 'grabbing' : 'grab');
+      if (!tip) return;
+      if (!hovered) { tip.classList.remove('show'); return; }
+      var p = hovered.userData.part, s = hovered.userData.state;
+      tip.textContent = '';
+      var hb = document.createElement('b');
+      hb.textContent = p.name + ' · ' + WORD[s];
+      tip.appendChild(hb);
+      tip.appendChild(document.createTextNode(tipText(p)));
+      tip.classList.add('show');
+    }
+
+    var drag = null, cvs = renderer.domElement;
+    var menuOwed = false, menuLapse = 0, MENU_LAPSE_MS = 500;
+    cvs.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+    window.addEventListener('contextmenu', function (ev) {
+      if (menuOwed) { menuOwed = false; clearTimeout(menuLapse); ev.preventDefault(); }
+    }, true);
+    function dragOver() {
+      drag = null;
+      renderer.domElement.style.cursor = hovered ? 'pointer' : 'grab';
+      if (menuOwed) {
+        clearTimeout(menuLapse);
+        menuLapse = setTimeout(function () { menuOwed = false; }, MENU_LAPSE_MS);
+      }
+    }
+    cvs.addEventListener('pointermove', function (ev) {
+      kick();
+      if (drag !== null) {
+        camTarget = Math.max(-YAW_MAX, Math.min(YAW_MAX, drag.a + (ev.clientX - drag.x) * -0.0042));
+        if (drag.tilt) {
+          tiltTarget = Math.max(TILT_MIN, Math.min(TILT_MAX, drag.t + (ev.clientY - drag.y) * 0.028));
+        }
+      }
+      pick(ev);
+    });
+    cvs.addEventListener('pointerdown', function (ev) {
+      if (ev.button !== 0 && ev.button !== 2) return;
+      try { cvs.setPointerCapture(ev.pointerId); } catch (x) { /* synthetic */ }
+      drag = { x: ev.clientX, y: ev.clientY, a: camTarget, t: tiltTarget, tilt: ev.button === 2 };
+      if (ev.button === 2) { clearTimeout(menuLapse); menuOwed = true; }
+      renderer.domElement.style.cursor = 'grabbing';
+      pick(ev);
+    });
+    cvs.addEventListener('dblclick', function () {
+      camTarget = 0.08;
+      tiltTarget = 0;
+      kick();
+    });
+    window.addEventListener('pointerup', dragOver);
+    window.addEventListener('pointercancel', dragOver);
+    cvs.addEventListener('pointerleave', function () {
+      if (tip) tip.classList.remove('show');
+      hovered = null;
+    });
+
+    /* ---------------- Context loss & resize handling ---------------- */
+    cvs.addEventListener('webglcontextlost', function (ev) {
+      ev.preventDefault();
+      contextLost = true;
+    });
+    cvs.addEventListener('webglcontextrestored', function () {
+      contextLost = false;
+      size();
+      kick();
+    });
+
+    function size() {
+      var w = host.clientWidth, h = host.clientHeight;
+      if (!w || !h) return;
+      renderer.setSize(w, h, false);
+      renderer.getDrawingBufferSize(drawSize);
+      var pw = Math.max(2, drawSize.x);
+      var ph = Math.max(2, drawSize.y);
+      rt.setSize(pw, ph);
+      postU.uRes.value.set(pw, ph);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      var tanH = Math.tan(camera.fov * Math.PI / 360) * camera.aspect;
+      camDist = Math.max(27.5, 20.5 / tanH);
+      placeCamera();
+      kick();
+    }
+    window.addEventListener('resize', size);
+    size();
+
+    /* ---------------- Render loop (zero per-frame allocations + software WebGL pacing) ---------------- */
+    var clock = new T.Clock(), sweep = 0.55, last = 0;
+    var lampWorld = new T.Vector3(), vScratch = new T.Vector3();
+    var lampCol = new T.Color(), lampWarm = new T.Color(0xffd890), lampAmber = new T.Color(0xf2a94e);
+
+    function afterDraw() {
+      if (!running()) return;
+      var needsAnim = !reduce || !!meteor || Math.abs(camTarget - camAngle) > 0.001 || Math.abs(tiltTarget - camTilt) > 0.01;
+      if (!needsAnim) return;
+      if (isSoftwareGl) {
+        setTimeout(kick, 80);
+      } else {
+        kick();
+      }
+    }
+
+    function frame() {
+      queued = false;
+      if (!running()) return;
+
+      var t = clock.getElapsedTime();
+      var dt = Math.min(Math.max(t - last, 0.001), 0.05);
+      last = t;
+      var tm = reduce ? 0 : t;
+
+      // Frame-rate independent exponential camera damping
+      var damp = 1.0 - Math.exp(-7.5 * dt);
+      camAngle += (camTarget - camAngle) * damp;
+      camTilt += (tiltTarget - camTilt) * damp;
+      placeCamera();
+
+      skyU.uTime.value = tm;
+      seaU.uTime.value = tm;
+      beamMat.uniforms.uTime.value = tm;
+
+      var up = mode !== 'down';
+      if (up && !reduce) {
+        sweep += (mode === 'warn' ? 0.82 : 0.48) * dt;
+      }
+      beamGroup.rotation.y = sweep;
+      opticGroup.rotation.y = sweep;
+      seaU.uBeamDir.value.set(Math.cos(sweep), -Math.sin(sweep));
+
+      var lamp = !up
+        ? 0
+        : (mode === 'warn'
+            ? (0.52 + 0.48 * Math.abs(Math.sin(t * 6.2)) * (Math.sin(t * 1.4) > -0.25 ? 1 : 0.35))
+            : (0.88 + 0.12 * Math.sin(t * 2.1)));
+      lampCol.copy(mode === 'warn' ? lampAmber : lampWarm);
+
+      glassMat.emissive.copy(lampCol);
+      glassMat.emissiveIntensity = up ? (0.22 + lamp * 1.35) : 0.03;
+      coreMat.color.copy(lampCol).multiplyScalar(up ? (1.1 + lamp * 1.9) : 0.08);
+      lampLight.color.copy(lampCol);
+      lampLight.intensity = up ? (lamp * 2.4) : 0.0;
+      lampGlow.material.color.copy(lampCol);
+      lampGlow.material.opacity = up ? (0.42 + lamp * 0.48) : 0.0;
+      winGlowMat.emissiveIntensity = up ? 0.85 : 0.10;
+      sconceMat.color.setHex(up ? 0xffd28a : 0x2a241b);
+
+      beamMat.uniforms.uStrength.value = up ? lamp : 0;
+      beamMat.uniforms.uColor.value.copy(lampCol);
+      seaU.uBeam.value = up ? lamp : 0;
+      seaU.uBeamCol.value.copy(lampCol);
+      skyU.uDark.value = up ? 0 : 1;
+      seaU.uDark.value = up ? 0 : 1;
+      coastU.uDark.value = up ? 0 : 1;
+
+      lampWorld.set(0, 8.56 + tower.position.y, 0);
+      seaU.uLP.value[0].copy(lampWorld);
+      seaU.uLC.value[0].set(lampCol.r, lampCol.g, lampCol.b).multiplyScalar(lamp * 1.45);
+
+      // Buoy wave heave & slope pitching synced with ocean shader swell
+      for (var bi = 0; bi < buoys.length; bi++) {
+        var b = buoys[bi];
+        var ud = b.userData;
+        var sw = swellAt(ud.baseX, ud.baseZ, tm);
+        b.position.y = sw.y - 0.06;
+        b.rotation.z = -sw.dx * 0.85 + Math.sin(tm * 0.9 + ud.phase) * 0.035;
+        b.rotation.x = sw.dz * 0.85 + Math.cos(tm * 0.78 + ud.phase) * 0.03;
+
+        var s = ud.state;
+        var pulse = s === 'off'
+          ? (0.28 + 0.12 * Math.sin(t * 1.4 + ud.phase))
+          : s === 'ok'
+            ? (0.86 + 0.14 * Math.sin(t * 1.9 + ud.phase))
+            : (0.35 + 0.65 * Math.abs(Math.sin(t * (s === 'down' ? 4.2 : 2.6) + ud.phase)));
+        if (b === hovered) pulse = Math.max(pulse, 1.38);
+
+        ud.bulbMat.color.copy(ud.color).multiplyScalar(0.55 + pulse * 1.65);
+        ud.glow.intensity = 0.55 * pulse;
+        ud.halo.material.opacity = Math.min(0.92, 0.25 + pulse * 0.55);
+
+        vScratch.set(0, 1.84, 0);
+        b.localToWorld(vScratch);
+        seaU.uLP.value[ud.idx].copy(vScratch);
+        seaU.uLC.value[ud.idx].set(ud.color.r, ud.color.g, ud.color.b).multiplyScalar(pulse * 0.95);
+      }
+
+      // Slow distant merchant vessel crossing every ~3 minutes
+      ship.position.x = -155 + ((tm * 1.45 + 112) % 310);
+      ship.position.y = Math.sin(tm * 0.8) * 0.08;
+      ship.rotation.z = Math.sin(tm * 0.65) * 0.015;
+      mastTop.material.opacity = 0.55 + 0.45 * (Math.sin(t * 2.9) > 0.55 ? 1 : 0.35);
+
+      // Shooting star
+      if (!reduce && t > nextMeteor && !meteor) launch(t);
+      if (meteor) {
+        var k = (t - meteor.t0) / meteor.dur;
+        if (k >= 1) {
+          meteor = null;
+          skyU.uMA.value = 0;
+        } else {
+          var travel = 0.42 * k;
+          meteorHead.copy(meteor.start).addScaledVector(meteor.dir, travel).normalize();
+          meteorTail.copy(meteor.start).addScaledVector(meteor.dir, Math.max(0, travel - meteor.len * Math.min(1, k * 2.4))).normalize();
+          skyU.uMH.value.copy(meteorHead);
+          skyU.uMT.value.copy(meteorTail);
+          skyU.uMA.value = Math.sin(Math.PI * Math.min(1, k * 1.15)) * 1.15;
+        }
+      }
+
+      placeTags();
+      if (hovered && tip) {
+        vScratch.set(0, 2.38, 0);
+        hovered.localToWorld(vScratch);
+        vScratch.project(camera);
+        tip.style.left = ((vScratch.x + 1) * 0.5 * host.clientWidth) + 'px';
+        tip.style.top = ((1 - vScratch.y) * 0.5 * host.clientHeight) + 'px';
+      }
+
+      // Pass 1: linear HDR scene -> multisampled target
+      renderer.setRenderTarget(rt);
+      renderer.render(scene, camera);
+      // Pass 2: Beuk printed-plate post-pass (optical bloom + ACES filmic + rag paper tooth) -> screen
+      renderer.setRenderTarget(null);
+      renderer.render(postScene, postCam);
+
+      afterDraw();
+    }
+
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (es) {
+        onScreen = es[es.length - 1].isIntersecting;
+        kick();
+      }).observe(host);
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) { poll(); kick(); }
+    });
+    if (reduce && meteorBtn) meteorBtn.hidden = true;
+
+    nextLook = Date.now() + POLL_MS;
+    applyMode();
+    poll();
+    kick();
   }
-  if (window.IntersectionObserver) new IntersectionObserver(function (es) { onScreen = es[es.length - 1].isIntersecting; kick(); }).observe(host);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { poll(); kick(); } });
-  if (reduce && meteorBtn) meteorBtn.hidden = true;
-  applyMode(); poll(); kick();
-}
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
