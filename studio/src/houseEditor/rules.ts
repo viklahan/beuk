@@ -1,6 +1,6 @@
 import { narration, readSections, tokens, type Paragraph, type Read, type Section, type Span } from './text';
 
-/* Aris's rules. A flag is an observation for the writer to judge, tied to a passage. Where a rule cannot tell, it says
+/* The editor's rules. A flag is an observation for the writer to judge, tied to a passage. Where a rule cannot tell, it says
    nothing: a missed flag costs the writer less than a wrong one.
 
    Repeats read any language that puts spaces between words. The other rules know English only (reads()). */
@@ -33,7 +33,7 @@ export type Report = { flags: Flag[]; filters: { verb: string; count: number }[]
 export type Input = { sections: Section[]; lang: string; people: Person[]; names: string[]; secrets: Secret[]; stop: Set<string> };
 
 export const base = (lang: string): string => String(lang || 'en').split('-')[0]!.toLowerCase();
-/** What Aris can read of a book in this language. */
+/** What the editor can read of a book in this language. */
 export const reads = (lang: string): 'all' | 'repeats' | 'none' => (base(lang) === 'en' ? 'all' : ['ja', 'zh', 'th'].includes(base(lang)) ? 'none' : 'repeats');
 
 const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

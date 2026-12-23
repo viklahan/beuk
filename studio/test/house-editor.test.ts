@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { exportBook, importBook } from '../../src/book/editor/index';
-import { MOST, pick, read, reads, speakerOf, type Dismissal, type Flag, type Input, type Knower, type Secret } from '../src/arisEditor/rules';
-import { mask, quoteStyle, readSections } from '../src/arisEditor/text';
-import { bringBack, dismiss, removeSecret, saveSecret, told } from '../src/arisEditor/store';
+import { MOST, pick, read, reads, speakerOf, type Dismissal, type Flag, type Input, type Knower, type Secret } from '../src/houseEditor/rules';
+import { mask, quoteStyle, readSections } from '../src/houseEditor/text';
+import { bringBack, dismiss, removeSecret, saveSecret, told } from '../src/houseEditor/store';
 import { fixtures } from './fixtures';
 
-/* Aris, Beuk's own editor: her rules, and what the writer told her. */
+/* Beuk's own editor: her rules, and what the writer told her. */
 
 const STOP = new Set('the a an and of to in on at for with from by as is was were he she it they his her that this not had out over into about'.split(' '));
 const people = [
@@ -190,7 +190,7 @@ describe('kept with the book', () => {
   it('nonsense stored there is not used and does not throw', () => {
     const y = open();
     const b = exportBook(y) as { meta: Record<string, unknown> };
-    b.meta.aris = { dismissed: [null, { id: 'a', kind: 'odd', key: 'x' }], secrets: [{ id: 's' }, 4] };
+    b.meta.houseEditor = { dismissed: [null, { id: 'a', kind: 'odd', key: 'x' }], secrets: [{ id: 's' }, 4] };
     const z = new Y.Doc();
     importBook(b, z);
     expect(told(z)).toEqual({ dismissed: [], secrets: [{ id: 's', name: '', words: [], knowers: [] }] });

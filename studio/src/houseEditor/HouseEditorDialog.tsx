@@ -12,24 +12,24 @@ import { Icon } from '../shell/Icon';
 import { pick, read, reads, type Dismissal, type Flag, type Kind, type Learned, type Person, type Report, type Secret } from './rules';
 import { bookFor, bringBack, dismiss, newId, removeSecret, saveSecret, selectedPlace, told } from './store';
 
-/* Aris's room: what she would raise with the writer, the counts behind it, the secrets they marked, and what they put
+/* The editor's room: what she would raise with the writer, the counts behind it, the secrets they marked, and what they put
    away. She reads when the room is opened and never otherwise. Everything is worked out in this tab (rules.ts). */
 
 type Props = { open: boolean; onClose: () => void };
 type T = (key: string, params?: Record<string, unknown>) => string;
 
-export function ArisDialog({ open, onClose }: Props) {
+export function HouseEditorDialog({ open, onClose }: Props) {
   const { t } = useLocale();
   const bk = useBook();
   return (
-    <Dialog open={open} onClose={onClose} id="modalAris" z={70} labelledBy="arisH" className="wide ared">
-      <h2 id="arisH">
+    <Dialog open={open} onClose={onClose} id="modalHouseEditor" z={70} labelledBy="houseEditorH" className="wide ared">
+      <h2 id="houseEditorH">
         <Icon name="Feather" />
         {t('ared.name')}
       </h2>
       <p className="m-sub">{t('ared.vow')}</p>
       <ArrivingNote ydoc={open ? bk.book?.ydoc ?? null : null} kind="partial" />
-      <ArisRoom onClose={onClose} />
+      <HouseEditorRoom onClose={onClose} />
     </Dialog>
   );
 }
@@ -48,7 +48,7 @@ function says(t: T, f: Flag): string {
 
 type Reading = { state: State; people: Person[]; chapters: { id: string; label: string }[]; lang: string; report: Report };
 
-function ArisRoom({ onClose }: { onClose: () => void }) {
+function HouseEditorRoom({ onClose }: { onClose: () => void }) {
   const { t: tr } = useLocale();
   const t = tr as T;
   const bk = useBook();
@@ -65,8 +65,8 @@ function ArisRoom({ onClose }: { onClose: () => void }) {
       alive = false;
     };
   }, []);
-  const aris = JSON.stringify((useMeta('meta') as { aris?: unknown } | undefined)?.aris ?? null);
-  const kept = useMemo(() => (ydoc ? told(ydoc) : { dismissed: [], secrets: [] }), [ydoc, aris]);
+  const mine = JSON.stringify((useMeta('meta') as { houseEditor?: unknown } | undefined)?.houseEditor ?? null);
+  const kept = useMemo(() => (ydoc ? told(ydoc) : { dismissed: [], secrets: [] }), [ydoc, mine]);
   const marked = JSON.stringify(kept.secrets);
   const got = useMemo((): Reading | null => {
     if (!c || !ydoc) return null;
@@ -123,7 +123,7 @@ function ArisRoom({ onClose }: { onClose: () => void }) {
       {can === 'all' && <Secrets t={t} kept={kept.secrets} got={got} place={place} readOnly={readOnly} save={(s) => saveSecret(ydoc, s)} remove={(id) => removeSecret(ydoc, id)} label={label} />}
       {can === 'all' && <Counts t={t} report={report} fmt={c.api.fmtNum} />}
       {kept.dismissed.length > 0 && (
-        <details className="ared-part" id="arisAway">
+        <details className="ared-part" id="houseAway">
           <summary>{t('ared.away', { n: c.api.fmtNum(kept.dismissed.length) })}</summary>
           <ul className="ared-list">
             {kept.dismissed.map((d) => (
@@ -154,7 +154,7 @@ function awayName(d: Dismissal, secrets: Secret[], report: Report): string {
 function Counts({ t, report, fmt }: { t: T; report: Report; fmt: (n: number) => string }) {
   if (!report.filters.length && !report.voices.length) return null;
   return (
-    <details className="ared-part" id="arisCounts">
+    <details className="ared-part" id="houseCounts">
       <summary>{t('ared.counts')}</summary>
       {report.filters.length > 0 && (
         <>
@@ -198,7 +198,7 @@ function Secrets({ t, kept, got, place, readOnly, save, remove, label }: Secrets
     setWords('');
   };
   return (
-    <details className="ared-part" id="arisSecrets">
+    <details className="ared-part" id="houseSecrets">
       <summary>{t('ared.secrets')}</summary>
       <p className="ins-sub">{t('ared.sSub')}</p>
       {kept.map((s) => (
@@ -226,8 +226,8 @@ function Secrets({ t, kept, got, place, readOnly, save, remove, label }: Secrets
       ))}
       {!readOnly && (
         <form className="ared-form" onSubmit={add}>
-          <label><span className="field-lab">{t('ared.sName')}</span><input className="txt-input" id="arisSecretName" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} /></label>
-          <label><span className="field-lab">{t('ared.sWords')}</span><input className="txt-input" id="arisSecretWords" value={words} maxLength={400} onChange={(e) => setWords(e.target.value)} /></label>
+          <label><span className="field-lab">{t('ared.sName')}</span><input className="txt-input" id="houseSecretName" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} /></label>
+          <label><span className="field-lab">{t('ared.sWords')}</span><input className="txt-input" id="houseSecretWords" value={words} maxLength={400} onChange={(e) => setWords(e.target.value)} /></label>
           <button type="submit" className="tb-btn" disabled={!name.trim() || !terms.length}>{t('ared.sAdd')}</button>
         </form>
       )}
@@ -249,8 +249,8 @@ function AddKnower({ t, got, place, add }: { t: T; got: Reading; place: SecretsP
   };
   return (
     <form className="ared-form" onSubmit={submit}>
-      <label><span className="field-lab">{t('ared.sWho')}</span><input className="txt-input" list="arisPeople" value={who} maxLength={120} onChange={(e) => setWho(e.target.value)} /></label>
-      <datalist id="arisPeople">{got.people.map((p) => <option key={p.id} value={p.name} />)}</datalist>
+      <label><span className="field-lab">{t('ared.sWho')}</span><input className="txt-input" list="housePeople" value={who} maxLength={120} onChange={(e) => setWho(e.target.value)} /></label>
+      <datalist id="housePeople">{got.people.map((p) => <option key={p.id} value={p.name} />)}</datalist>
       <label>
         <span className="field-lab">{t('ared.sWhere')}</span>
         <select className="txt-input" value={where} onChange={(e) => setWhere(e.target.value)}>

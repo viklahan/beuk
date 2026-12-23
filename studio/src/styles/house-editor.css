@@ -1,5 +1,5 @@
-/* BEUK:ariseditor — the room of Aris, Beuk's own editor (src/arisEditor/ArisDialog.tsx). */
-.side-aris { flex-direction: row; justify-content: center; gap: 7px; padding: 6px 8px; margin-bottom: 4px; border-color: var(--line); font-size: 12px; }
+/* BEUK:houseeditor — the room of Beuk's own editor (src/houseEditor/HouseEditorDialog.tsx). */
+.side-house { flex-direction: row; justify-content: center; gap: 7px; padding: 6px 8px; margin-bottom: 4px; border-color: var(--line); font-size: 12px; }
 .ared { max-width: 780px; }
 .ared-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 0 0 12px; }
 .ared-bar .seg button { padding: 8px 14px; white-space: nowrap; }

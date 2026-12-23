@@ -6,7 +6,7 @@ import { activeEditor } from '../editor/active';
 import { toBook } from '../editor/bridge';
 import type { Dismissal, Input, Kind, Knower, Learned, Person, Secret } from './rules';
 
-/* What the writer told Aris, kept with the book (meta.aris, src/book/schema.ts): it follows the book to every device and
+/* What the writer told Beuk's own editor, kept with the book (meta.houseEditor, src/book/schema.ts): it follows the book to every device and
    needs no account. Read defensively, so an entry from elsewhere that makes no sense is left alone and not used. */
 
 type Rec = Record<string, unknown>;
@@ -22,7 +22,7 @@ const learned = (v: unknown): Learned =>
 
 export function told(ydoc: Y.Doc): Told {
   const meta = getMeta(ydoc, 'meta') as Rec | undefined;
-  const raw = isRec(meta?.aris) ? meta.aris : {};
+  const raw = isRec(meta?.houseEditor) ? meta.houseEditor : {};
   return {
     dismissed: list(raw.dismissed).filter((d) => KINDS.includes(d.kind as string) && typeof d.key === 'string') as unknown as Dismissal[],
     secrets: list(raw.secrets).map((s) => ({
@@ -34,16 +34,16 @@ export function told(ydoc: Y.Doc): Told {
   };
 }
 
-/** One change to what the book holds, against the book as it stands now. An emptied list, and then an emptied `aris`,
+/** One change to what the book holds, against the book as it stands now. An emptied list, and then an emptied record,
  *  leaves the book as if it had never been. */
 function change<K extends 'dismissed' | 'secrets'>(ydoc: Y.Doc, key: K, next: (now: Rec[]) => Rec[]): void {
   const meta = { ...((getMeta(ydoc, 'meta') ?? {}) as Rec) };
-  const aris: Rec = isRec(meta.aris) ? { ...meta.aris } : {};
-  const out = next(Array.isArray(aris[key]) ? (aris[key] as Rec[]) : []);
-  if (out.length) aris[key] = out;
-  else delete aris[key];
-  if (Object.keys(aris).length) meta.aris = aris;
-  else delete meta.aris;
+  const mine: Rec = isRec(meta.houseEditor) ? { ...meta.houseEditor } : {};
+  const out = next(Array.isArray(mine[key]) ? (mine[key] as Rec[]) : []);
+  if (out.length) mine[key] = out;
+  else delete mine[key];
+  if (Object.keys(mine).length) meta.houseEditor = mine;
+  else delete meta.houseEditor;
   setMeta(ydoc, 'meta', meta as never);
 }
 
@@ -55,7 +55,7 @@ export const saveSecret = (ydoc: Y.Doc, s: Secret): void =>
   change(ydoc, 'secrets', (now) => (now.some((x) => x.id === s.id) ? now.map((x) => (x.id === s.id ? { ...x, ...s } : x)) : [...now, { ...s }]) as Rec[]);
 export const removeSecret = (ydoc: Y.Doc, id: string): void => change(ydoc, 'secrets', (now) => now.filter((s) => s.id !== id));
 
-/** The book as Aris reads it: its body chapters, less the poems, and the Covenant's names. */
+/** The book as the editor reads it: its body chapters, less the poems, and the Covenant's names. */
 export function bookFor(c: Closure, state: State, secrets: Secret[]): Input {
   const a = c.api, lang = a.bookLang(), entries = a.bibleAllEntries();
   const names = (e: { name: string; aliases: string[] }): string[] => [e.name, ...(e.aliases ?? [])].filter(Boolean);

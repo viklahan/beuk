@@ -1,6 +1,6 @@
-/* Aris, Beuk's own editor: how she reads a chapter's text. Plain rules, no model and no key; nothing here sends
-   anything anywhere. (The key-based writing tools are BYOK, in ../aris: a different feature that kept its old name in
-   the code. Neither imports the other.)
+/* Beuk's own editor: how she reads a chapter's text. Plain rules, no model and no key; nothing here sends anything
+   anywhere. (The key-based writing tools are BYOK, a different feature whose code kept this editor's public name, so
+   the name is not used here. Neither imports the other.)
 
    Every offset is an offset in the section's stored text (its book-format `content`), so a flag can be selected in the
    chapter with the Covenant's own jump (covJump). Markup is therefore blanked in place, never removed. */

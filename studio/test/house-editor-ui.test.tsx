@@ -38,11 +38,11 @@ async function open(lang = 'en') {
   delete book.bible;
   await importToDevice(book);
   render(<LocaleProvider initial="en"><App /></LocaleProvider>);
-  await waitFor(() => expect(document.getElementById('btnArisEditor')!.getAttribute('aria-disabled')).toBeNull(), { timeout: 20_000 });
+  await waitFor(() => expect(document.getElementById('btnHouseEditor')!.getAttribute('aria-disabled')).toBeNull(), { timeout: 20_000 });
 }
-const room = () => document.getElementById('modalAris');
+const room = () => document.getElementById('modalHouseEditor');
 async function ask() {
-  fireEvent.click(document.getElementById('btnArisEditor')!);
+  fireEvent.click(document.getElementById('btnHouseEditor')!);
   await waitFor(() => expect(room()!.querySelector('.ared-body, .ins-none')).not.toBeNull(), { timeout: 20_000 });
 }
 const flags = () => [...room()!.querySelectorAll<HTMLElement>('.ared-flags > li')];
@@ -64,7 +64,7 @@ describe('Aris’s room', () => {
     await waitFor(() => expect(room()).toBeNull());
     await ask();
     expect(flags().map((f) => f.querySelector('blockquote')!.textContent)).toEqual(['She heard the sea.']);
-    fireEvent.click(button(document.getElementById('arisAway')!, 'Bring back'));
+    fireEvent.click(button(document.getElementById('houseAway')!, 'Bring back'));
     await waitFor(() => expect(flags()).toHaveLength(2));
     fireEvent.click(button(room()!, 'This chapter'));
     await waitFor(() => expect(flags()).toHaveLength(1));
@@ -74,9 +74,9 @@ describe('Aris’s room', () => {
     await open();
     await ask();
     const set = (el: Element, value: string) => fireEvent.change(el, { target: { value } });
-    set(document.getElementById('arisSecretName')!, 'The will');
-    set(document.getElementById('arisSecretWords')!, 'forged will, false will');
-    fireEvent.click(button(document.getElementById('arisSecrets')!, 'Add secret'));
+    set(document.getElementById('houseSecretName')!, 'The will');
+    set(document.getElementById('houseSecretWords')!, 'forged will, false will');
+    fireEvent.click(button(document.getElementById('houseSecrets')!, 'Add secret'));
     const card = await waitFor(() => { const s = room()!.querySelector('.ared-secret'); expect(s).not.toBeNull(); return s!; });
     set(card.querySelector('input')!, 'Tomas');
     set(card.querySelector('select')!, 'sec:sec2');
@@ -92,6 +92,6 @@ describe('Aris’s room', () => {
     await open('fr');
     await ask();
     expect(room()!.textContent).toContain('In this book she looks only for repeats.');
-    expect(document.getElementById('arisSecrets')).toBeNull();
+    expect(document.getElementById('houseSecrets')).toBeNull();
   });
 });
