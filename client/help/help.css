@@ -165,14 +165,7 @@ code, .mono { font-family: var(--mono); font-size: 0.88em; }
 .g-item:hover .g-t { color: var(--accent); }
 
 /* ---------- error dictionary table ---------- */
-.err-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 0 0 12px; }
-.err-search { flex: 1 1 240px; max-width: 24rem; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--panel-2); color: var(--ink); font: 14px var(--ui); }
-.err-search:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.err-count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; margin-left: auto; }
-.err-toggle { border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel-2); color: var(--ink-2); padding: 5px 12px; font: 600 12.5px var(--ui); cursor: pointer; }
-.err-toggle:hover { border-color: var(--accent); color: var(--ink); }
-.err-empty { margin: 16px 0 0; padding: 18px 20px; border: 1px dashed var(--line-2); border-radius: 10px; color: var(--ink-2); font-family: var(--serif); font-size: 16px; }
-.cat-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.cat-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .err-table { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel-2); }
 .err-head, .err-row > summary { display: grid; grid-template-columns: 96px 150px minmax(0, 1fr) 80px; gap: 12px; align-items: baseline; padding: 10px 16px; }
 .err-head { background: var(--panel-3); border-bottom: 1px solid var(--line); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
@@ -211,54 +204,31 @@ p.says { margin: 0 0 10px; }
 .h-status { flex: 1 1 260px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); padding: 22px; display: flex; flex-direction: column; gap: 10px; }
 .h-status .kicker { margin: 0; }
 .status-line { margin: 0; font-family: var(--serif); font-size: 19px; line-height: 1.4; }
-.status-rows { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--line); display: grid; gap: 6px; font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
-.status-rows li { display: grid; grid-template-columns: 112px 96px minmax(0, 1fr); gap: 4px 12px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid var(--line); }
-.status-rows li:last-child { border-bottom: none; }
-.status-rows .sr-name { font-family: var(--ui); font-weight: 600; font-size: 13.5px; color: var(--ink); }
-.status-rows .v { font-weight: 500; }
+.status-rows { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--line); display: grid; gap: 4px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); }
+.status-rows li { display: grid; grid-template-columns: 84px auto; gap: 0 10px; }
 .status-rows .v.ok { color: var(--good); }
-.status-rows .v.warn { color: var(--gold); }
 .status-rows .v.bad { color: var(--bad); }
-.status-rows .note { font-family: var(--ui); color: var(--muted); font-size: 13px; line-height: 1.4; }
+.status-rows .note { grid-column: 2; color: var(--muted); font-size: 10.5px; }
 .h-status .small { margin: 0; }
-/* BEUK:lighthouse — the night harbour plate in Beuk's Voyage bookplate frame */
-.h-lighthouse { margin-top: 28px; padding: 24px 24px 20px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 14px rgba(13, 53, 66, 0.05); }
-.lh-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-.lh-head-meta { display: flex; flex-direction: column; gap: 4px; }
-.lh-meteor { border: 1px solid var(--line-2); background: var(--panel); color: var(--ink-2); border-radius: 999px; padding: 6px 14px; font: 500 13px/1.2 var(--ui); cursor: pointer; transition: border-color .15s ease, color .15s ease, background-color .15s ease; }
-.lh-meteor:hover { border-color: var(--accent); color: var(--ink); background: var(--panel-2); }
-.lh-plate { margin: 6px 0 0; padding: 10px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px rgba(13, 53, 66, 0.08); }
-:root[data-theme="candlelight"] .lh-plate { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 28px rgba(0, 0, 0, 0.42); }
-.lh-scene { position: relative; height: 450px; border-radius: 3px; overflow: hidden; background: #091a22; border: 1px solid rgba(13, 53, 66, 0.35); }
+/* BEUK:lighthouse — the night harbour over the Help home's status */
+.h-lighthouse { margin-top: 28px; padding: 18px 18px 16px; }
+.lh-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lh-meteor { border: 1px solid var(--line-2); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 6px 13px; font: inherit; font-size: 13px; cursor: pointer; }
+.lh-meteor:hover { border-color: var(--accent); }
+.lh-scene { position: relative; height: 420px; border-radius: 10px; overflow: hidden; background: #06121a; }
 .lh-scene[hidden] { display: none; }
 .lh-scene canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
-.lh-caption { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 4px 2px; font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--muted); }
-.lh-caption .lh-hint { font-family: var(--ui); font-style: normal; font-size: 12px; letter-spacing: .01em; color: var(--muted); }
-.lh-scene .tag { position: absolute; left: 0; top: 0; pointer-events: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 4px; background: rgba(9, 24, 31, 0.86); border: 1px solid rgba(232, 224, 206, 0.20); color: #f2efe6; font: 600 11px/1.2 var(--ui); letter-spacing: .01em; white-space: nowrap; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32); will-change: transform; }
-.lh-scene .tag i { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto; }
-.lh-scene .tag .t-name { color: #f5f2e8; }
-.lh-scene .tag small { font-weight: 500; color: #b2c3be; font-size: 10.5px; }
-.lh-scene .tip { position: absolute; pointer-events: none; max-width: 260px; background: var(--panel-2); color: var(--ink); border: 1px solid var(--line-2); border-radius: 6px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45; box-shadow: 0 10px 26px rgba(6, 18, 24, 0.42); opacity: 0; transform: translate(-50%, calc(-100% - 46px)); transition: opacity .15s ease; z-index: 2; }
-.lh-scene .tip b { display: block; margin-bottom: 3px; font-family: var(--serif); font-size: 14px; font-weight: 600; color: var(--ink); }
+.lh-scene .tag { position: absolute; left: 0; top: 0; pointer-events: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 7px; border-radius: 999px; background: rgba(6, 16, 20, .72); border: 1px solid rgba(255, 255, 255, .12); color: #e9f1ee; font: 600 11px/1.2 var(--ui); white-space: nowrap; will-change: transform; }
+.lh-scene .tag i { width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 6px currentColor; }
+.lh-scene .tag small { font-weight: 500; color: #a9bab5; }
+.lh-scene .tip { position: absolute; pointer-events: none; max-width: 250px; background: rgba(255, 253, 244, .97); color: #22333a; border-radius: 8px; padding: 9px 11px; font-size: 12.5px; line-height: 1.4; box-shadow: 0 8px 22px rgba(0, 0, 0, .45); opacity: 0; transform: translate(-50%, calc(-100% - 44px)); transition: opacity .15s; z-index: 2; }
+.lh-scene .tip b { display: block; margin-bottom: 2px; }
 .lh-scene .tip.show { opacity: 1; }
-.lh-since { margin: -2px 0 0; font-family: var(--mono); font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lh-since { margin: -4px 0 0; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
 .lh-since:empty { display: none; }
-.lh-reading { margin-top: 6px; }
-.lh-reading summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); width: fit-content; }
+.lh-reading summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 .lh-reading[open] summary { margin-bottom: 8px; }
-.lh-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
-.lh-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.lh-legend i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
-.lh-legend i.is-ok { background: var(--good); }
-.lh-legend i.is-warn { background: var(--gold); }
-.lh-legend i.is-bad { background: var(--bad); }
-@media (max-width: 640px) {
-  .h-lighthouse { padding: 16px 14px 14px; }
-  .lh-plate { padding: 6px; }
-  .lh-scene { height: 320px; }
-  .status-rows li { grid-template-columns: minmax(0, 1fr) auto; }
-  .status-rows .note { grid-column: 1 / -1; }
-}
+@media (max-width: 640px) { .lh-scene { height: 300px; } }
 .h-founders { margin-top: 64px; max-width: 52rem; }
 .h-founders > p { color: var(--ink-2); }
 .founders-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 16px; align-items: end; }
