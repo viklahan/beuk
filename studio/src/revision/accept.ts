@@ -2,6 +2,7 @@ import type { Editor } from '@tiptap/core';
 import type { EditorState } from '@tiptap/pm/state';
 import { ySyncPluginKey } from '@tiptap/y-tiptap';
 import type * as Y from 'yjs';
+import { isAgoraEditorReadOnly } from '../agora/state';
 import { undoManager } from '../editor/insert';
 import { readAnchor, writeAnchor, type AnchorEntry } from './anchors';
 import { REVISION_PASS_META, readRawRevisions, restoreRevisions, takeRevisions, writeRawRevisions } from './model';
@@ -100,6 +101,7 @@ export type AcceptResult = { accepted: number; detached: number; unplaced?: numb
 /** Accept the suggestions `ids` (null: every one the section holds), in one transaction and one undo step. */
 export function acceptSuggestions(editor: Editor, ydoc: Y.Doc, sectionMap: Y.Map<unknown>, ids: readonly string[] | null): AcceptResult {
   if (editor.isDestroyed) return { accepted: 0, detached: 0 };
+  if (isAgoraEditorReadOnly()) return { accepted: 0, detached: 0 }; // a circle's reader: the server refuses the write, this copy would part from the book
   const state = editor.state;
   const place = yPlaceOf(state);
   if (!place) return { accepted: 0, detached: 0 };

@@ -51,9 +51,9 @@ describe("the guided tour's words", () => {
     }
     expectHeaderNotApproved(doc, 65);
   });
-  it("says only what main does: no Suggest mode (off on main), no pacing, no margins in Style", () => {
-    // Suggest mode's buttons are not drawn while SUGGEST_MODE_AVAILABLE is false (src/revision/state.ts), so no stop
-    // may point at them and no English may offer them; the rest are features main does not have where the copy put them
+  it("says only what main does: no Suggest mode (not in the tour), no pacing, no margins in Style", () => {
+    // the tour was written before Suggest mode was switched on (src/revision/state.ts), and has no stop for it: a new
+    // stop is new copy, for V; the rest are features main does not have where the copy put them
     const selectors = [...LOGIN_TRACK_STOPS, ...IMPORT_TRACK_STOPS].flatMap((s) => s.selectors);
     expect(selectors).not.toContain('#btnSuggestMode');
     expect(selectors).not.toContain('#selBtnSuggest');

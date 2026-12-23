@@ -14,7 +14,7 @@ import { useToast } from '../shell/Toasts';
 import { useConfirm } from '../shell/Dialog';
 import { acceptSuggestions } from './accept';
 import { placedSuggestions } from './plugin';
-import { getAgoraActions, useAgoraState } from '../agora/state';
+import { getAgoraActions, isAgoraEditorReadOnly, useAgoraState } from '../agora/state';
 import {
   addCommentReply,
   addSectionComment,
@@ -231,6 +231,9 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
   };
 
   const suggestOn = suggestModeAvailable();
+  // a circle's reader (a viewer, a reviewer, a lapsed plan) sees the suggestions and settles none: no Accept, no Reject,
+  // no Write/Suggest switch (useAgoraState above redraws this when the role changes)
+  const canSettle = !isAgoraEditorReadOnly();
   const focusedSuggestion = !ui.splitOpen && ui.activeId ? revisions.find((r) => r.id === ui.activeId) ?? null : null;
   const focusedComment = !ui.splitOpen && ui.activeId ? comments.find((c) => c.id === ui.activeId) ?? null : null;
   // drawn nowhere (unplaced) or marked detached: one state to the writer, shown as detached (listedDetached)
@@ -240,7 +243,7 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
     <div className="rev-wrap" id="revisionBarWrap">
       <div className={'rev-bar' + (ui.mode === 'suggest' ? ' is-suggesting' : '')} id="revisionBar" role="region" aria-label={t(suggestOn ? 'next.rev.tabRevisions' : 'next.rev.filterComments')}>
         <div className="rev-bar-start">
-          {suggestOn && <div className="rev-mode-seg" role="group" aria-label={t('next.rev.suggestMode')}>
+          {suggestOn && canSettle && <div className="rev-mode-seg" role="group" aria-label={t('next.rev.suggestMode')}>
             <button
               type="button"
               className={ui.mode === 'write' ? 'is-active' : ''}
@@ -279,7 +282,7 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
               </button>
             </div>
           )}
-          {revisions.length > 0 && (
+          {revisions.length > 0 && canSettle && (
             <>
               <button
                 type="button"
@@ -385,7 +388,7 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
             {focusedSuggestion.original && <span className="rev-diff-del">{focusedSuggestion.original}</span>}
             {focusedSuggestion.proposed && <span className="rev-diff-ins">{focusedSuggestion.proposed}</span>}
           </div>
-          <div className="rev-quick-actions">
+          {canSettle && <div className="rev-quick-actions">
             <button
               type="button"
               className="rev-btn good"
@@ -414,7 +417,7 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
               <Icon name="X" />
               <span>{t('next.rev.reject')}</span>
             </button>
-          </div>
+          </div>}
         </div>
       )}
 

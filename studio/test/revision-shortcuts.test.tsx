@@ -23,8 +23,7 @@ beforeAll(() => {
   document.elementFromPoint = () => null;
 });
 beforeEach(() => {
-  // Suggest mode is held back (state.ts SUGGEST_MODE_AVAILABLE, V 2026-12-10): its tests run with it turned on, so the
-  // held code keeps being checked
+  // whatever the build's switch says (state.ts SUGGEST_MODE_AVAILABLE)
   setSuggestModeForTests(true);
   localStorage.clear();
   resetSidePrefsCache();

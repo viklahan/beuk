@@ -3666,18 +3666,36 @@ someone else (`docs/book-format.md`, `section.comments`).
   AltGr is held. The divider moves from the keyboard (arrows, Home, End,
   Enter).
 
-### Suggest mode: rebuilt, still held
+### Suggest mode: rebuilt, and on
 
 Held back by V on 2026-12-10 and rebuilt on 2026-12-11 (design
 `docs/superpowers/specs/2026-12-11-suggest-mode-rework-design.md`,
 approach B, on the wild-fixes worktree; where a suggestion's place lives was
 then rebuilt the same day, `2026-12-11-suggest-anchors-ride-with-text-design.md`,
-below). It is still hidden: the switch
-`SUGGEST_MODE_AVAILABLE` in `studio/src/revision/state.ts` stays false
-until V turns it on. Off, nothing in the interface turns Suggest on,
-makes, shows or accepts a suggestion, and a book's stored `revisions` are
-kept as they are (`studio/test/revision-held.test.tsx`). The tests turn it
-on with `setSuggestModeForTests(true)`.
+below). The switch, `SUGGEST_MODE_AVAILABLE` in
+`studio/src/revision/state.ts`, is on. Off is the way back: nothing in the
+interface turns Suggest on, makes, shows or accepts a suggestion, and a
+book's stored `revisions` are kept as they are
+(`studio/test/revision-held.test.tsx`). Tests set either side with
+`setSuggestModeForTests`.
+
+**Switching it on in production** (V's step, in this order):
+1. *Before* the deploy, count the suggestions already stored:
+   `docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < tools/ops/suggestion-count.sql`.
+   It only reads and prints numbers. On 2026-12-11 it was 0 of 46 books. All
+   zeros in "in the books" means nobody meets an old suggestion. If
+   `old_offset` is not zero, those are listed with their words and cannot be
+   accepted; `old_no_place` ones are looked for once, then placed or
+   detached; none changes a chapter by itself.
+2. Deploy, then reload every open studio tab ("A tab on an older build",
+   below).
+
+**In a circle.** The owner and co-authors make and settle suggestions. A
+viewer, a reviewer or a member whose plan lapsed sees them and settles
+none: no Accept, Reject or Write/Suggest switch is drawn, Accept refuses,
+and that member's tab places no record, because the server refuses such a
+member's writes and the copy on their device would part from the book
+(`studio/test/revision-circle-reader.test.tsx`).
 
 **The record** (`studio/src/revision/record.ts`, `suggest.ts`). A
 suggestion is an edit of the editor's document, not of 1.0 markup text:
@@ -4162,7 +4180,7 @@ Must fix before Suggest is switched on (final whole-branch review, 2026-12-11):
   record before and after the binding writes, and `initProseMirrorDoc` over the
   chapter once per undo or redo of an item that carries entries. Not measured.
 - **Records without `occ`** (made by a build of this rework before
-  2026-12-11's count; Suggest was never on, so only on test books) are
+  2026-12-11's count; Suggest was not on then, so only on test books) are
   detached on any search.
 - **The count costs a read of the whole chapter** on each new
   suggestion and each Backspace or Delete that widens one (`occOf`
@@ -4173,8 +4191,9 @@ Must fix before Suggest is switched on (final whole-branch review, 2026-12-11):
   Backspace shrinks any own one from its end; the design's "typing inside
   an unaccepted insertion" is not built.
 - **Old-form records in prod.** On 2026-12-11 prod held none (0 of 46
-  books hold any suggestion). The count must be taken again before the
-  switch is turned on; this build did not take it (it needs prod).
+  books hold any suggestion). The count is `tools/ops/suggestion-count.sql`
+  (`tests/suggestion-count.test.ts`), taken again before the deploy that
+  switches Suggest on.
 - **Marks are refused**, not suggested: bold, italic and the rest are a
   change of form, which Suggest mode does not record (the design's stated
   limit).
