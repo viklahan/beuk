@@ -30,6 +30,10 @@ const HOLDS: Record<string, string[]> = {
   'ir.card.fewHead': ['{n}'], 'ir.card.fewHeadPlural': ['{n}'], 'ir.card.fewIntoOne': [], 'ir.card.fewIntoNone': [], 'ir.card.fewStyle': ['{style}'], 'ir.card.fewNoStyle': [], 'ir.card.fewRepair': [],
   // a file whose contents page names sections that came in as plain lines (2026-12-18, BEUK:contentstitles)
   'ir.card.tocHead': ['{n}'], 'ir.card.tocHeadPlural': ['{n}'], 'ir.card.tocWhy': [], 'ir.card.tocRepair': [],
+  // sections the import opened by itself, and a book that stayed in one section (2026-12-23, BEUK:epubwild)
+  'ir.card.madeHead': ['{n}'], 'ir.card.madeHeadPlural': ['{n}'], 'ir.card.madeWhy': [], 'ir.card.madeGuess': [], 'ir.card.madeGo': [], 'ir.card.oneHead': ['{page}', '{n}'], 'ir.card.oneWhy': [],
+  // the pages an EPUB lists and does not hold: the card and the account say it in the same words
+  'ir.k.epubMissing': ['{n}'], 'ir.k.epubMissingPlural': ['{n}'],
   'ir.card.titleChars': ['{n}'], 'ir.card.titleCharsPlural': ['{n}'], 'ir.card.titleCounts': ['{n}'], 'ir.card.titleCountsPlural': ['{n}'], 'ir.card.titlePics': ['{n}'], 'ir.card.titlePicsPlural': ['{n}'],
   'ir.card.titleNotes': ['{n}'], 'ir.card.titleNotesPlural': ['{n}'], 'ir.card.titleThings': ['{n}'], 'ir.card.noTally': [], 'ir.card.figFile': [], 'ir.card.figBook': [], 'ir.card.figAside': [], 'ir.card.joined': [],
   'ir.card.more': ['{n}'], 'ir.card.morePlural': ['{n}'], 'ir.card.seeThem': [], 'ir.card.countDiffers': ['{what}', '{file}', '{book}', '{why}'], 'ir.card.pics': ['{n}'], 'ir.card.picsPlural': ['{n}'],

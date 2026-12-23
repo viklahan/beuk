@@ -127,7 +127,7 @@ test('blog desk editor: a draft loads, and saves only from the desk\'s own page,
     const draft = JSON.parse(got.body);
     assert.equal(draft.text, readFileSync(file, 'utf8'));
     assert.equal(draft.published, true, 'a copy of a published article');
-    assert.deepEqual(draft.checks.map((c: { rule: string }) => c.rule), [...'abcdefghijklmno']);
+    assert.deepEqual(draft.checks.map((c: { rule: string }) => c.rule), [...'abcdefghijklmnoqrst']);
     assert.ok(draft.checks.every((c: { status: string }) => c.status === 'pass'));
 
     const edited = draft.text.replace('\n<p>', '\n<p>EDITED ');
@@ -151,7 +151,7 @@ test('blog desk editor: a draft loads, and saves only from the desk\'s own page,
     const done = JSON.parse(ok.body);
     assert.equal(readFileSync(file, 'utf8'), edited, 'written exactly as sent');
     assert.equal(done.version, createHash('sha256').update(edited).digest('hex').slice(0, 16));
-    assert.equal(done.checks.length, 15);
+    assert.equal(done.checks.length, 19);
     assert.deepEqual(readdirSync(path.dirname(file)).filter((f) => f.startsWith('.')), [], 'no working file left behind');
     assert.deepEqual(snapshot(path.join(root, FONTS)), live, 'the published article is untouched');
 

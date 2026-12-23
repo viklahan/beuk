@@ -5,6 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { checkBlogContent, checkMovedPosts, INLINE_PICTURE, loadBlogContent, MOVED_POSTS, pictureVersion, picturesIn, withoutPictures, type BlogContent, type BlogPost } from '../src/blog/content.js';
 import { blogCssHref, longDate, quotesPrices, renderBlogIndex, renderBlogPost, withCloser } from '../src/blog/render.js';
+import { sourcingProblems } from '../src/blog/sourcing.js';
 import { createTestDb, startTestServer, testConfig } from './helpers.js';
 
 /* The Beuk Blog (V, 2026-12-03: "start a new /blog link and add some blog
@@ -1026,4 +1027,21 @@ test('blog: the pages link their stylesheet by the hash of its bytes, so a new p
     assert.ok(html.includes(`<link rel="stylesheet" href="${href}" />`), 'the page links the sheet by its hash');
     assert.ok(!html.includes('href="/site/blog.css"'), 'no page links the sheet without its hash');
   }
+});
+
+test('blog content: every post keeps the v7 sourcing rules: no link in the text, one Beuk line at most, no pull quote twice, no shared source link (V, 2026-12-07)', () => {
+  const posts = loadBlogContent('en').posts;
+  assert.ok(posts.length >= 26);
+  const broken = posts.flatMap((p) => Object.entries(sourcingProblems(p.body)).flatMap(([rule, said]) => said.map((x) => `${p.file}: ${rule}. ${x}`)));
+  assert.deepEqual(broken, []);
+  // and each rule is seen to break
+  const body = '<p class="lede">A <a href="https://example.org/a">link</a> and <a href="/blog/arc-team">a post</a><sup><a href="#s1">1</a></sup>.</p>\n'
+    + '<aside class="pull">\n<p>Ours.</p>\n</aside>\n<aside class="pull">\n<p>Ours.</p>\n</aside>\n'
+    + '<section class="sources">\n<ol>\n<li id="s1"><a href="https://example.org/a">A</a></li>\n<li id="s2"><a href="https://example.org/a/">A again</a></li>\n</ol>\n</section>';
+  const got = sourcingProblems(body);
+  assert.equal(got.q.length, 1, got.q.join(' | '));
+  assert.match(got.q[0], /“link” links to example\.org/);
+  assert.match(got.r[0], /^2 Beuk lines/);
+  assert.match(got.s[0], /“Ours\.” stands twice/);
+  assert.match(got.t[0], /^sources s1 and s2 share one link \(example\.org\)/);
 });
