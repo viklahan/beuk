@@ -4,6 +4,25 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-23 — Aris, Beuk's own editor, reads your book
+
+Aris has a button of her own in the sidebar. Press it and she reads the book and raises ten things at most. She works
+from rules, on your own device: no key, no outside AI, and your writing is sent nowhere. Until you press the button
+she says nothing.
+
+**What she raises.** A phrase that comes back within 5,000 words, sentences that keep starting the same way, a "saw"
+or "felt" that stands between the reader and the scene, and a character whose speech breaks their own habit. Each has
+a button that takes you to the passage. The counts are there to read as well: filter words, and how each named
+speaker talks.
+
+**Secrets.** Name a secret, the words that give it away, and who learns it where. Aris asks when a character speaks
+of it, or already knows of it, before that place.
+
+**Her memory.** Put a finding away, for one passage or for the whole book, and it stays away. That is kept with the
+book, on every device, and restoring an older version does not bring it back. You can bring one back yourself.
+
+For now she reads English. In other languages written with spaces between words she looks for repeats only.
+
 ## 2026-12-22 — Poem Mode, further: an index of first lines, poems in print, and one poem to share
 
 Poem Mode was asked for by a reader aged ten. A book of poems now has what a printed one has.

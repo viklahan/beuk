@@ -12,6 +12,7 @@ import { indexOfId } from '../structure/structure';
 import { SampleBar } from '../sample/SampleBar';
 import { HistoryDialog } from '../history/HistoryDialog';
 import { InsightsDialog } from '../insights/InsightsDialog';
+import { ArisDialog } from '../arisEditor/ArisDialog';
 import { NotebookDialog } from '../notebook/NotebookDialog';
 import { GoalsDialog } from '../goals/GoalsDialog';
 import { CovenantHost, openCovenant } from '../covenant/CovenantDialog';
@@ -140,7 +141,7 @@ export function Shell() {
       .then(() => cloudLoadStreak())
       .catch(() => undefined);
   }, []);
-  const [dialog, setDialog] = useState<'history' | 'settings' | 'insights' | 'notebook' | 'goals' | null>(null);
+  const [dialog, setDialog] = useState<'history' | 'settings' | 'insights' | 'notebook' | 'goals' | 'aris' | null>(null);
   const bookOpen = bk.phase === 'open';
   // (alive: an import that resolves after the studio has gone mounts nothing — a test file's page may be gone by then)
   useEffect(() => { if (!bookOpen) return; let alive = true; void (arisLoad ??= import('../aris/index.js').catch(() => undefined)).then((m) => { if (!m || !alive) return; void m.mountArisInTopbar(); onAuthChange(m.arisAuthChanged); }); return () => { alive = false; }; }, [bookOpen]); // aris mount; a later sign-in or sign-out re-asks (the one ask would otherwise go stale)
@@ -369,6 +370,19 @@ export function Shell() {
           </div>
           {/* BEUK:sidebar — 1.0's book tools row: History (wave 1a), Insights and Notes (wave 1c); Goals (wave 3a); the Covenant (wave 3b) */}
           <div className="side-dock">
+            {/* BEUK:ariseditor — Aris, Beuk's own editor, on a line of her own: the row below has no room for a seventh name */}
+            <button
+              className="side-tool side-aris"
+              id="btnArisEditor"
+              data-tip="ared.open"
+              type="button"
+              aria-label={t('ared.open')}
+              aria-disabled={bookOpen ? undefined : 'true'}
+              onClick={bookOpen ? () => setDialog('aris') : undefined}
+            >
+              <Icon name="Feather" />
+              <span className="side-tool-lab">{t('ared.name')}</span>
+            </button>
             <div className="side-tools" id="sideTools" role="group" aria-label={t('side.toolsAria')}>
               <button
                 className="side-tool"
@@ -537,6 +551,9 @@ export function Shell() {
       </PanelBoundary>
       <PanelBoundary id="insights">
         <InsightsDialog open={dialog === 'insights' && bookOpen} onClose={() => setDialog(null)} />
+      </PanelBoundary>
+      <PanelBoundary id="aris">
+        <ArisDialog open={dialog === 'aris' && bookOpen} onClose={() => setDialog(null)} />
       </PanelBoundary>
       <PanelBoundary id="notebook">
         <NotebookDialog open={dialog === 'notebook' && bookOpen} onClose={() => setDialog(null)} />

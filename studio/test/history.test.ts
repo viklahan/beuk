@@ -9,6 +9,7 @@ import { setMeta } from '../src/book/hooks';
 import { importToDevice, type OpenBook } from '../src/book/store';
 import { loadClosure, setClosureT, type Closure } from '../src/closure/index';
 import { histDeltaText } from '../src/history/HistoryDialog';
+import { dismiss, told } from '../src/arisEditor/store';
 import { autoSnapshot, backupArrival, deleteSnapshot, live, liveDoc, repackHistory, restoreDoc, restoreSection, saveNamed, takeSnapshot, writeHistory } from '../src/history/history';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 import { loadPack } from '../src/i18n/strings';
@@ -115,7 +116,10 @@ describe("1.0's history self-checks, on the Y.Doc", () => {
     const before = history(y).find((s) => s.auto === 'restore')!;
     expect(before.words).toBe(editedWords);
     expect(before.doc.sections.some((s) => s.id === one.id && s.content === 'completely different words now written here')).toBe(true);
+    // what the writer told Aris since then is theirs, not the snapshot's: it outlives the restore (BEUK:ariseditor)
+    dismiss(y, { kind: 'filter', key: 'saw' });
     y = reopen(restoreDoc(c, y, before.id)!);
+    expect(told(y).dismissed.map((d) => d.key)).toEqual(['saw']);
     expect(sec(y, one.id)!.content).toBe('completely different words now written here');
     expect(total(y)).toBe(editedWords);
   });

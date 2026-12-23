@@ -7922,6 +7922,38 @@ the first visible control whose text is exactly, then starts with, then
 contains the words, and on the screen as it opens only the Print group's
 header starts with "Print".
 
+## Studio: Aris, Beuk's own editor (2.0, BEUK:ariseditor)
+
+V, 2026-12-22: Aris is Beuk's own editor and must be independent of any AI service: no key is asked for and no
+outside model is called. The key-based writing tools are **BYOK**; their code kept its old name (`src/aris`,
+`studio/src/aris`, `/api/aris`, `ARIS_ENABLED`). The editor is `studio/src/arisEditor/`, and neither imports the
+other. This is the half of her that needs no training; the trained skills are not built.
+
+- `text.ts` reads a chapter: markup, headings and container marks are blanked **in place**, so every offset is an
+  offset in the stored text. Speech is found by double marks, or by single marks where the book uses more of those.
+- `rules.ts` is pure: sections, Covenant names and secrets in, flags and counts out. Where a rule cannot tell, it says
+  nothing.
+  - *Repeats*: the longest phrase of 3 to 8 words, in narration, twice within 5,000 words (three times for three
+    words), with at least two words that carry meaning. Names, speech tags ("cried the king") and what a thing is
+    called ("the tide table") are left out. *Openers*: the same three first words in ten sentences or more, and at
+    least one for every 2,000 words.
+  - *Filter words*: a pronoun or a name, then "saw", "heard", "felt" and the like, then what was perceived. Not in
+    speech.
+  - *Voice*: only paragraphs whose text names the speaker beside the speech. The habit measured is contracting
+    ("don't") against not contracting; it takes 12 chances to call it one, and nine in ten one way.
+  - *Secrets*: for each character the writer listed, a mention in their speech, or after "NAME knew / remembered /
+    thought of", that stands before the place they learn it. A whole chapter counts from its first word, since she
+    cannot tell where in it. Characters not listed are not checked. If the marked words are no longer in the book the
+    check stops for that character and the room says so.
+  - Everything but repeats is English only (`reads()`); Japanese, Chinese and Thai are not read at all.
+- `pick()` shows ten at most, secrets first, and no kind crowds out the rest.
+- `store.ts` keeps dismissals and secrets in the book, `meta.aris` (docs/book-format.md): no table, no account, and
+  they work in a book that lives on the device only. A dismissal is tied to its section's id and its words, never to a
+  scene or page number. `restoreDoc` carries the current `meta.aris` over a History restore. Members of an Agora circle
+  see them, as they see the Covenant.
+- Not measured: how often writers agree with her flags. The thresholds were set by reading her output on the eleven
+  books in `tests/fixtures/books/real`; the longest (68 chapters) is read in about 0.4 seconds.
+
 ## Studio: one chapter's settings on every chapter (2.0)
 
 V, 2026-11-24: "do we have the option to allow chapter plate or backdrop

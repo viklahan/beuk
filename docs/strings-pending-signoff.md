@@ -34041,3 +34041,872 @@ UNSIGNED drafts by Claude, English included for V to confirm. No native reader h
 - **mr** मराठी: `पहिल्या ओळींची सूची`
 - **ja** 日本語: `初行索引`
 - **zh-Hans** 简体中文: `首句索引`
+
+## 82. Aris, Beuk's own editor: her room (49 keys, new, 2026-12-23 — all 14 non-English packs UNSIGNED)
+
+Drafts by Claude, not read by a native speaker. Source: `src/i18n/strings/ariseditor.json`. (79 to 81 are taken by another open branch.)
+The product name is `Aris` in every language.
+
+### `ared.open`
+
+- **en** (source): Ask Aris, Beuk’s own editor, to read the book
+- **es** Español: `Pide a Aris, la editora de Beuk, que lea el libro`
+- **fr** Français: `Demander à Aris, l’éditrice de Beuk, de lire le livre`
+- **de** Deutsch: `Aris, Beuks eigene Lektorin, das Buch lesen lassen`
+- **it** Italiano: `Chiedi ad Aris, l’editor di Beuk, di leggere il libro`
+- **pt** Português: `Pedir à Aris, a editora do Beuk, que leia o livro`
+- **nl** Nederlands: `Laat Aris, Beuks eigen redacteur, het boek lezen`
+- **pl** Polski: `Poproś Aris, redaktorkę Beuka, o przeczytanie książki`
+- **ru** Русский: `Попросить Aris, редактора Beuk, прочитать книгу`
+- **tr** Türkçe: `Beuk’un kendi editörü Aris’ten kitabı okumasını iste`
+- **ar** العربية: `اطلب من Aris، محررة Beuk، أن تقرأ الكتاب`
+- **hi** हिन्दी: `Beuk की अपनी संपादक Aris से किताब पढ़वाएँ`
+- **mr** मराठी: `Beuk ची स्वतःची संपादक Aris हिला पुस्तक वाचायला सांगा`
+- **ja** 日本語: `Beuk専属の編集者Arisに本を読んでもらう`
+- **zh-Hans** 简体中文: `请 Beuk 自己的编辑 Aris 读这本书`
+
+### `ared.vow`
+
+- **en** (source): Aris is Beuk’s own editor. She reads here, on your device: no key, no outside AI, and your writing is sent nowhere. She raises ten things at most; the judgement is yours.
+- **es** Español: `Aris es la editora propia de Beuk. Lee aquí, en tu dispositivo: sin clave, sin IA externa, y tu texto no se envía a ninguna parte. Señala diez cosas como mucho; tú decides.`
+- **fr** Français: `Aris est l’éditrice de Beuk. Elle lit ici, sur votre appareil : sans clé, sans IA extérieure, et votre texte n’est envoyé nulle part. Elle signale dix points au plus ; c’est vous qui jugez.`
+- **de** Deutsch: `Aris ist Beuks eigene Lektorin. Sie liest hier, auf Ihrem Gerät: ohne Schlüssel, ohne fremde KI, und Ihr Text wird nirgendwohin gesendet. Sie nennt höchstens zehn Stellen; das Urteil liegt bei Ihnen.`
+- **it** Italiano: `Aris è l’editor di Beuk. Legge qui, sul tuo dispositivo: senza chiave, senza IA esterna, e il tuo testo non viene inviato da nessuna parte. Segnala al massimo dieci cose; il giudizio è tuo.`
+- **pt** Português: `A Aris é a editora do próprio Beuk. Lê aqui, no seu dispositivo: sem chave, sem IA externa, e o seu texto não é enviado para lado nenhum. Assinala dez coisas no máximo; a decisão é sua.`
+- **nl** Nederlands: `Aris is Beuks eigen redacteur. Ze leest hier, op je apparaat: zonder sleutel, zonder AI van buiten, en je tekst wordt nergens heen gestuurd. Ze noemt hooguit tien dingen; het oordeel is aan jou.`
+- **pl** Polski: `Aris to własna redaktorka Beuka. Czyta tutaj, na twoim urządzeniu: bez klucza, bez zewnętrznej AI, a twój tekst nigdzie nie jest wysyłany. Wskazuje najwyżej dziesięć miejsc; ocena należy do ciebie.`
+- **ru** Русский: `Aris — собственный редактор Beuk. Она читает здесь, на вашем устройстве: без ключа, без стороннего ИИ, и ваш текст никуда не отправляется. Она отмечает не больше десяти мест; решать вам.`
+- **tr** Türkçe: `Aris, Beuk’un kendi editörüdür. Burada, cihazınızda okur: anahtar yok, dış yapay zekâ yok ve yazınız hiçbir yere gönderilmez. En fazla on şeye dikkat çeker; karar sizindir.`
+- **ar** العربية: `Aris هي محررة Beuk الخاصة. تقرأ هنا على جهازك: بلا مفتاح، وبلا ذكاء اصطناعي خارجي، ولا يُرسل نصك إلى أي مكان. تنبّه إلى عشرة أمور على الأكثر، والحكم لك.`
+- **hi** हिन्दी: `Aris, Beuk की अपनी संपादक है। वह यहीं, आपके डिवाइस पर पढ़ती है: न कोई कुंजी, न बाहरी AI, और आपका लिखा कहीं नहीं भेजा जाता। वह ज़्यादा से ज़्यादा दस बातें उठाती है; फ़ैसला आपका है।`
+- **mr** मराठी: `Aris ही Beuk ची स्वतःची संपादक आहे. ती इथेच, तुमच्या डिव्हाइसवर वाचते: की नाही, बाहेरचे AI नाही, आणि तुमचे लेखन कुठेही पाठवले जात नाही. ती जास्तीत जास्त दहा गोष्टी दाखवते; निर्णय तुमचा.`
+- **ja** 日本語: `ArisはBeuk専属の編集者です。この端末の中で読みます。キーも外部のAIも使わず、原稿はどこにも送信されません。指摘は最大10件。判断するのはあなたです。`
+- **zh-Hans** 简体中文: `Aris 是 Beuk 自己的编辑。她就在你的设备上阅读：不需要密钥，不使用外部 AI，你的文字不会发送到任何地方。她最多提出十处，由你判断。`
+
+### `ared.scope`
+
+- **en** (source): What Aris reads
+- **es** Español: `Qué lee Aris`
+- **fr** Français: `Ce que lit Aris`
+- **de** Deutsch: `Was Aris liest`
+- **it** Italiano: `Che cosa legge Aris`
+- **pt** Português: `O que a Aris lê`
+- **nl** Nederlands: `Wat Aris leest`
+- **pl** Polski: `Co czyta Aris`
+- **ru** Русский: `Что читает Aris`
+- **tr** Türkçe: `Aris’in okuduğu`
+- **ar** العربية: `ما تقرؤه Aris`
+- **hi** हिन्दी: `Aris क्या पढ़े`
+- **mr** मराठी: `Aris काय वाचते`
+- **ja** 日本語: `Arisが読む範囲`
+- **zh-Hans** 简体中文: `Aris 阅读的范围`
+
+### `ared.whole`
+
+- **en** (source): The whole book
+- **es** Español: `Todo el libro`
+- **fr** Français: `Tout le livre`
+- **de** Deutsch: `Das ganze Buch`
+- **it** Italiano: `Tutto il libro`
+- **pt** Português: `O livro inteiro`
+- **nl** Nederlands: `Het hele boek`
+- **pl** Polski: `Cała książka`
+- **ru** Русский: `Вся книга`
+- **tr** Türkçe: `Bütün kitap`
+- **ar** العربية: `الكتاب كله`
+- **hi** हिन्दी: `पूरी किताब`
+- **mr** मराठी: `संपूर्ण पुस्तक`
+- **ja** 日本語: `本全体`
+- **zh-Hans** 简体中文: `整本书`
+
+### `ared.here`
+
+- **en** (source): This chapter
+- **es** Español: `Este capítulo`
+- **fr** Français: `Ce chapitre`
+- **de** Deutsch: `Dieses Kapitel`
+- **it** Italiano: `Questo capitolo`
+- **pt** Português: `Este capítulo`
+- **nl** Nederlands: `Dit hoofdstuk`
+- **pl** Polski: `Ten rozdział`
+- **ru** Русский: `Эта глава`
+- **tr** Türkçe: `Bu bölüm`
+- **ar** العربية: `هذا الفصل`
+- **hi** हिन्दी: `यह अध्याय`
+- **mr** मराठी: `हे प्रकरण`
+- **ja** 日本語: `この章`
+- **zh-Hans** 简体中文: `本章`
+
+### `ared.again`
+
+- **en** (source): Read again
+- **es** Español: `Leer de nuevo`
+- **fr** Français: `Relire`
+- **de** Deutsch: `Noch einmal lesen`
+- **it** Italiano: `Rileggi`
+- **pt** Português: `Ler de novo`
+- **nl** Nederlands: `Opnieuw lezen`
+- **pl** Polski: `Przeczytaj ponownie`
+- **ru** Русский: `Прочитать снова`
+- **tr** Türkçe: `Yeniden oku`
+- **ar** العربية: `اقرئي من جديد`
+- **hi** हिन्दी: `फिर से पढ़ें`
+- **mr** मराठी: `पुन्हा वाचा`
+- **ja** 日本語: `もう一度読む`
+- **zh-Hans** 简体中文: `重新阅读`
+
+### `ared.none`
+
+- **en** (source): Aris found nothing she would raise.
+- **es** Español: `Aris no ha encontrado nada que señalar.`
+- **fr** Français: `Aris n’a rien trouvé à signaler.`
+- **de** Deutsch: `Aris hat nichts gefunden, was sie ansprechen würde.`
+- **it** Italiano: `Aris non ha trovato nulla da segnalare.`
+- **pt** Português: `A Aris não encontrou nada a assinalar.`
+- **nl** Nederlands: `Aris heeft niets gevonden om te noemen.`
+- **pl** Polski: `Aris nie znalazła niczego, co chciałaby wskazać.`
+- **ru** Русский: `Aris не нашла ничего, на что стоило бы указать.`
+- **tr** Türkçe: `Aris dikkat çekecek bir şey bulmadı.`
+- **ar** العربية: `لم تجد Aris ما تنبّه إليه.`
+- **hi** हिन्दी: `Aris को उठाने लायक कुछ नहीं मिला।`
+- **mr** मराठी: `Aris ला दाखवण्यासारखे काही सापडले नाही.`
+- **ja** 日本語: `Arisが指摘することは見つかりませんでした。`
+- **zh-Hans** 简体中文: `Aris 没有发现需要提出的地方。`
+
+### `ared.onlyRepeats`
+
+- **en** (source): Aris reads English for now. In this book she looks only for repeats.
+- **es** Español: `Por ahora Aris lee inglés. En este libro solo busca repeticiones.`
+- **fr** Français: `Pour l’instant, Aris lit l’anglais. Dans ce livre, elle ne cherche que les répétitions.`
+- **de** Deutsch: `Aris liest vorerst Englisch. In diesem Buch sucht sie nur nach Wiederholungen.`
+- **it** Italiano: `Per ora Aris legge l’inglese. In questo libro cerca solo le ripetizioni.`
+- **pt** Português: `Por agora, a Aris lê inglês. Neste livro, procura apenas repetições.`
+- **nl** Nederlands: `Aris leest voorlopig Engels. In dit boek zoekt ze alleen naar herhalingen.`
+- **pl** Polski: `Aris czyta na razie po angielsku. W tej książce szuka tylko powtórzeń.`
+- **ru** Русский: `Пока Aris читает по-английски. В этой книге она ищет только повторы.`
+- **tr** Türkçe: `Aris şimdilik İngilizce okuyor. Bu kitapta yalnızca tekrarları arar.`
+- **ar** العربية: `تقرأ Aris الإنجليزية حاليًا. في هذا الكتاب تبحث عن التكرار فقط.`
+- **hi** हिन्दी: `Aris अभी अंग्रेज़ी पढ़ती है। इस किताब में वह केवल दोहराव खोजती है।`
+- **mr** मराठी: `Aris सध्या इंग्रजी वाचते. या पुस्तकात ती फक्त पुनरावृत्ती शोधते.`
+- **ja** 日本語: `Arisが読めるのは今のところ英語です。この本では繰り返しだけを探します。`
+- **zh-Hans** 简体中文: `Aris 目前只能读英文。在这本书里，她只查找重复。`
+
+### `ared.noLang`
+
+- **en** (source): Aris cannot read this book’s language yet.
+- **es** Español: `Aris todavía no puede leer el idioma de este libro.`
+- **fr** Français: `Aris ne sait pas encore lire la langue de ce livre.`
+- **de** Deutsch: `Aris kann die Sprache dieses Buches noch nicht lesen.`
+- **it** Italiano: `Aris non sa ancora leggere la lingua di questo libro.`
+- **pt** Português: `A Aris ainda não consegue ler a língua deste livro.`
+- **nl** Nederlands: `Aris kan de taal van dit boek nog niet lezen.`
+- **pl** Polski: `Aris nie potrafi jeszcze czytać w języku tej książki.`
+- **ru** Русский: `Aris пока не умеет читать на языке этой книги.`
+- **tr** Türkçe: `Aris bu kitabın dilini henüz okuyamıyor.`
+- **ar** العربية: `لا تستطيع Aris قراءة لغة هذا الكتاب بعد.`
+- **hi** हिन्दी: `Aris अभी इस किताब की भाषा नहीं पढ़ सकती।`
+- **mr** मराठी: `Aris ला या पुस्तकाची भाषा अजून वाचता येत नाही.`
+- **ja** 日本語: `Arisはまだこの本の言語を読めません。`
+- **zh-Hans** 简体中文: `Aris 还读不了这本书的语言。`
+
+### `ared.kSecret`
+
+- **en** (source): Knows too early?
+- **es** Español: `¿Lo sabe demasiado pronto?`
+- **fr** Français: `Le sait trop tôt ?`
+- **de** Deutsch: `Zu früh gewusst?`
+- **it** Italiano: `Lo sa troppo presto?`
+- **pt** Português: `Sabe cedo demais?`
+- **nl** Nederlands: `Te vroeg geweten?`
+- **pl** Polski: `Wie za wcześnie?`
+- **ru** Русский: `Знает слишком рано?`
+- **tr** Türkçe: `Fazla erken mi biliyor?`
+- **ar** العربية: `معرفة مبكرة؟`
+- **hi** हिन्दी: `समय से पहले पता है?`
+- **mr** मराठी: `वेळेआधीच माहीत?`
+- **ja** 日本語: `知るのが早すぎる？`
+- **zh-Hans** 简体中文: `知道得太早？`
+
+### `ared.kVoice`
+
+- **en** (source): Out of voice?
+- **es** Español: `¿Fuera de su voz?`
+- **fr** Français: `Hors de sa voix ?`
+- **de** Deutsch: `Nicht die eigene Stimme?`
+- **it** Italiano: `Fuori dalla sua voce?`
+- **pt** Português: `Fora da sua voz?`
+- **nl** Nederlands: `Niet de eigen stem?`
+- **pl** Polski: `Nie ten głos?`
+- **ru** Русский: `Не свой голос?`
+- **tr** Türkçe: `Kendi sesi değil mi?`
+- **ar** العربية: `خارج عن صوت الشخصية؟`
+- **hi** हिन्दी: `आवाज़ से हटकर?`
+- **mr** मराठी: `आवाजाशी विसंगत?`
+- **ja** 日本語: `口調が違う？`
+- **zh-Hans** 简体中文: `不像本人的口吻？`
+
+### `ared.kOpener`
+
+- **en** (source): Same beginning
+- **es** Español: `Mismo comienzo`
+- **fr** Français: `Même début`
+- **de** Deutsch: `Gleicher Anfang`
+- **it** Italiano: `Stesso inizio`
+- **pt** Português: `Mesmo início`
+- **nl** Nederlands: `Zelfde begin`
+- **pl** Polski: `Ten sam początek`
+- **ru** Русский: `Одинаковое начало`
+- **tr** Türkçe: `Aynı başlangıç`
+- **ar** العربية: `البداية نفسها`
+- **hi** हिन्दी: `एक जैसी शुरुआत`
+- **mr** मराठी: `सारखीच सुरुवात`
+- **ja** 日本語: `同じ書き出し`
+- **zh-Hans** 简体中文: `相同的开头`
+
+### `ared.kRepeat`
+
+- **en** (source): Repeat
+- **es** Español: `Repetición`
+- **fr** Français: `Répétition`
+- **de** Deutsch: `Wiederholung`
+- **it** Italiano: `Ripetizione`
+- **pt** Português: `Repetição`
+- **nl** Nederlands: `Herhaling`
+- **pl** Polski: `Powtórzenie`
+- **ru** Русский: `Повтор`
+- **tr** Türkçe: `Tekrar`
+- **ar** العربية: `تكرار`
+- **hi** हिन्दी: `दोहराव`
+- **mr** मराठी: `पुनरावृत्ती`
+- **ja** 日本語: `繰り返し`
+- **zh-Hans** 简体中文: `重复`
+
+### `ared.kFilter`
+
+- **en** (source): Filter word
+- **es** Español: `Palabra filtro`
+- **fr** Français: `Mot filtre`
+- **de** Deutsch: `Filterwort`
+- **it** Italiano: `Parola filtro`
+- **pt** Português: `Palavra filtro`
+- **nl** Nederlands: `Filterwoord`
+- **pl** Polski: `Słowo-filtr`
+- **ru** Русский: `Слово-фильтр`
+- **tr** Türkçe: `Filtre sözcük`
+- **ar** العربية: `كلمة حاجبة`
+- **hi** हिन्दी: `फ़िल्टर शब्द`
+- **mr** मराठी: `फिल्टर शब्द`
+- **ja** 日本語: `フィルター語`
+- **zh-Hans** 简体中文: `过滤词`
+
+### `ared.says`
+
+- **en** (source): {name} speaks of “{secret}” before the place you marked. Is that meant?
+- **es** Español: `{name} habla de «{secret}» antes del lugar que marcaste. ¿Es a propósito?`
+- **fr** Français: `{name} parle de « {secret} » avant l’endroit que vous avez marqué. Est-ce voulu ?`
+- **de** Deutsch: `{name} spricht vor der markierten Stelle von „{secret}“. Ist das gewollt?`
+- **it** Italiano: `{name} parla di “{secret}” prima del punto che hai segnato. È voluto?`
+- **pt** Português: `{name} fala de “{secret}” antes do ponto que marcou. É intencional?`
+- **nl** Nederlands: `{name} spreekt over “{secret}” vóór de plek die je hebt gemarkeerd. Is dat de bedoeling?`
+- **pl** Polski: `{name} mówi o „{secret}” przed zaznaczonym miejscem. Czy tak ma być?`
+- **ru** Русский: `{name} говорит о «{secret}» раньше отмеченного вами места. Так и задумано?`
+- **tr** Türkçe: `{name}, işaretlediğiniz yerden önce “{secret}” hakkında konuşuyor. Bilerek mi?`
+- **ar** العربية: `حديث {name} عن «{secret}» يسبق الموضع الذي حددته. هل هذا مقصود؟`
+- **hi** हिन्दी: `आपकी चिह्नित जगह से पहले ही {name} की बातों में “{secret}” आ जाता है। क्या यह जानबूझकर है?`
+- **mr** मराठी: `तुम्ही खूण केलेल्या जागेआधीच {name} च्या बोलण्यात “{secret}” येते. हे मुद्दाम आहे का?`
+- **ja** 日本語: `{name}が、印を付けた場所より前に「{secret}」のことを話しています。意図したものですか？`
+- **zh-Hans** 简体中文: `{name}在你标记的位置之前就说到了“{secret}”。这是有意的吗？`
+
+### `ared.thinks`
+
+- **en** (source): {name} already knows of “{secret}” before the place you marked. Is that meant?
+- **es** Español: `{name} ya sabe de «{secret}» antes del lugar que marcaste. ¿Es a propósito?`
+- **fr** Français: `{name} connaît déjà « {secret} » avant l’endroit que vous avez marqué. Est-ce voulu ?`
+- **de** Deutsch: `{name} weiß schon vor der markierten Stelle von „{secret}“. Ist das gewollt?`
+- **it** Italiano: `{name} sa già di “{secret}” prima del punto che hai segnato. È voluto?`
+- **pt** Português: `{name} já sabe de “{secret}” antes do ponto que marcou. É intencional?`
+- **nl** Nederlands: `{name} weet al van “{secret}” vóór de plek die je hebt gemarkeerd. Is dat de bedoeling?`
+- **pl** Polski: `{name} wie już o „{secret}” przed zaznaczonym miejscem. Czy tak ma być?`
+- **ru** Русский: `{name} уже знает о «{secret}» раньше отмеченного вами места. Так и задумано?`
+- **tr** Türkçe: `{name}, işaretlediğiniz yerden önce “{secret}” hakkında bilgi sahibi. Bilerek mi?`
+- **ar** العربية: `معرفة {name} بأمر «{secret}» تسبق الموضع الذي حددته. هل هذا مقصود؟`
+- **hi** हिन्दी: `आपकी चिह्नित जगह से पहले ही {name} को “{secret}” के बारे में पता है। क्या यह जानबूझकर है?`
+- **mr** मराठी: `तुम्ही खूण केलेल्या जागेआधीच {name} ला “{secret}” बद्दल माहीत आहे. हे मुद्दाम आहे का?`
+- **ja** 日本語: `{name}が、印を付けた場所より前に「{secret}」を知っています。意図したものですか？`
+- **zh-Hans** 简体中文: `{name}在你标记的位置之前就已知道“{secret}”。这是有意的吗？`
+
+### `ared.never`
+
+- **en** (source): You marked that {name} never learns of “{secret}”. Is this meant?
+- **es** Español: `Marcaste que {name} nunca se entera de «{secret}». ¿Es a propósito?`
+- **fr** Français: `Vous avez marqué que {name} n’apprend jamais « {secret} ». Est-ce voulu ?`
+- **de** Deutsch: `Sie haben markiert, dass {name} nie von „{secret}“ erfährt. Ist das gewollt?`
+- **it** Italiano: `Hai segnato che {name} non viene mai a sapere di “{secret}”. È voluto?`
+- **pt** Português: `Marcou que {name} nunca fica a saber de “{secret}”. É intencional?`
+- **nl** Nederlands: `Je hebt gemarkeerd dat {name} nooit achter “{secret}” komt. Is dit de bedoeling?`
+- **pl** Polski: `Według twojego oznaczenia {name} nigdy nie dowiaduje się o „{secret}”. Czy tak ma być?`
+- **ru** Русский: `Вы отметили, что {name} никогда не узнаёт о «{secret}». Так и задумано?`
+- **tr** Türkçe: `{name} için “{secret}” konusunu hiç öğrenmez diye işaretlediniz. Bilerek mi?`
+- **ar** العربية: `حددتَ أن «{secret}» يبقى مجهولًا دائمًا لدى {name}. هل هذا مقصود؟`
+- **hi** हिन्दी: `आपने चिह्नित किया है कि {name} को “{secret}” का कभी पता नहीं चलता। क्या यह जानबूझकर है?`
+- **mr** मराठी: `{name} ला “{secret}” कधीच कळत नाही अशी खूण तुम्ही केली आहे. हे मुद्दाम आहे का?`
+- **ja** 日本語: `{name}は「{secret}」を最後まで知らない、と印が付いています。意図したものですか？`
+- **zh-Hans** 简体中文: `你标记了{name}始终不知道“{secret}”。这是有意的吗？`
+
+### `ared.vFull`
+
+- **en** (source): {name} almost never shortens words when speaking. Here: {words}.
+- **es** Español: `{name} casi nunca abrevia palabras al hablar. Aquí: {words}.`
+- **fr** Français: `{name} n’abrège presque jamais les mots en parlant. Ici : {words}.`
+- **de** Deutsch: `{name} verkürzt beim Sprechen fast nie Wörter. Hier: {words}.`
+- **it** Italiano: `{name} non abbrevia quasi mai le parole quando parla. Qui: {words}.`
+- **pt** Português: `{name} quase nunca abrevia palavras ao falar. Aqui: {words}.`
+- **nl** Nederlands: `{name} kort woorden bijna nooit af bij het spreken. Hier: {words}.`
+- **pl** Polski: `{name} prawie nigdy nie skraca słów w mowie. Tutaj: {words}.`
+- **ru** Русский: `{name} почти никогда не сокращает слова в речи. Здесь: {words}.`
+- **tr** Türkçe: `{name} konuşurken sözcükleri neredeyse hiç kısaltmaz. Burada: {words}.`
+- **ar** العربية: `كلام {name} يكاد يخلو من الكلمات المختصرة. هنا: {words}.`
+- **hi** हिन्दी: `{name} की बोली में छोटे किए गए शब्द लगभग कभी नहीं आते। यहाँ: {words}.`
+- **mr** मराठी: `{name} च्या बोलण्यात संक्षिप्त शब्द जवळजवळ कधीच नसतात. इथे: {words}.`
+- **ja** 日本語: `{name}は話すとき、ほとんど短縮形を使いません。ここでは：{words}`
+- **zh-Hans** 简体中文: `{name}说话时几乎从不用缩略词。这里：{words}`
+
+### `ared.vShort`
+
+- **en** (source): {name} almost always shortens words when speaking. Here: {words}.
+- **es** Español: `{name} casi siempre abrevia palabras al hablar. Aquí: {words}.`
+- **fr** Français: `{name} abrège presque toujours les mots en parlant. Ici : {words}.`
+- **de** Deutsch: `{name} verkürzt beim Sprechen fast immer Wörter. Hier: {words}.`
+- **it** Italiano: `{name} abbrevia quasi sempre le parole quando parla. Qui: {words}.`
+- **pt** Português: `{name} abrevia quase sempre as palavras ao falar. Aqui: {words}.`
+- **nl** Nederlands: `{name} kort woorden bijna altijd af bij het spreken. Hier: {words}.`
+- **pl** Polski: `{name} prawie zawsze skraca słowa w mowie. Tutaj: {words}.`
+- **ru** Русский: `{name} почти всегда сокращает слова в речи. Здесь: {words}.`
+- **tr** Türkçe: `{name} konuşurken sözcükleri neredeyse her zaman kısaltır. Burada: {words}.`
+- **ar** العربية: `كلام {name} يكاد يختصر الكلمات دائمًا. هنا: {words}.`
+- **hi** हिन्दी: `{name} की बोली में शब्द लगभग हमेशा छोटे किए जाते हैं। यहाँ: {words}.`
+- **mr** मराठी: `{name} च्या बोलण्यात शब्द जवळजवळ नेहमीच संक्षिप्त असतात. इथे: {words}.`
+- **ja** 日本語: `{name}は話すとき、ほぼ必ず短縮形を使います。ここでは：{words}`
+- **zh-Hans** 简体中文: `{name}说话时几乎总是用缩略词。这里：{words}`
+
+### `ared.opener`
+
+- **en** (source): Sentences in the book that begin “{phrase}”: {n}.
+- **es** Español: `Frases del libro que empiezan por «{phrase}»: {n}.`
+- **fr** Français: `Phrases du livre qui commencent par « {phrase} » : {n}.`
+- **de** Deutsch: `Sätze im Buch, die mit „{phrase}“ beginnen: {n}.`
+- **it** Italiano: `Frasi del libro che iniziano con “{phrase}”: {n}.`
+- **pt** Português: `Frases do livro que começam por “{phrase}”: {n}.`
+- **nl** Nederlands: `Zinnen in het boek die beginnen met “{phrase}”: {n}.`
+- **pl** Polski: `Zdania w książce zaczynające się od „{phrase}”: {n}.`
+- **ru** Русский: `Предложения в книге, которые начинаются с «{phrase}»: {n}.`
+- **tr** Türkçe: `Kitapta “{phrase}” ile başlayan cümleler: {n}.`
+- **ar** العربية: `الجمل التي تبدأ في الكتاب بعبارة «{phrase}»: {n}.`
+- **hi** हिन्दी: `किताब में “{phrase}” से शुरू होने वाले वाक्य: {n}.`
+- **mr** मराठी: `पुस्तकात “{phrase}” ने सुरू होणारी वाक्ये: {n}.`
+- **ja** 日本語: `この本で「{phrase}」から始まる文：{n}`
+- **zh-Hans** 简体中文: `书中以“{phrase}”开头的句子：{n}`
+
+### `ared.repeat`
+
+- **en** (source): “{phrase}” comes back within 5,000 words, first in {chapter}. Times: {n}.
+- **es** Español: `«{phrase}» vuelve en menos de 5000 palabras; primero en {chapter}. Veces: {n}.`
+- **fr** Français: `« {phrase} » revient en moins de 5 000 mots, d’abord dans {chapter}. Nombre de fois : {n}.`
+- **de** Deutsch: `„{phrase}“ kehrt innerhalb von 5.000 Wörtern wieder, zuerst in {chapter}. Anzahl: {n}.`
+- **it** Italiano: `“{phrase}” ritorna entro 5.000 parole, prima in {chapter}. Volte: {n}.`
+- **pt** Português: `“{phrase}” volta em menos de 5000 palavras, primeiro em {chapter}. Vezes: {n}.`
+- **nl** Nederlands: `“{phrase}” komt binnen 5.000 woorden terug, eerst in {chapter}. Aantal keer: {n}.`
+- **pl** Polski: `„{phrase}” wraca w obrębie 5000 słów, najpierw w: {chapter}. Liczba wystąpień: {n}.`
+- **ru** Русский: `«{phrase}» возвращается в пределах 5000 слов, сначала здесь: {chapter}. Всего: {n}.`
+- **tr** Türkçe: `“{phrase}” 5.000 sözcük içinde yineleniyor, ilki: {chapter}. Kaç kez: {n}.`
+- **ar** العربية: `تعود «{phrase}» في حدود 5000 كلمة، وأول ورودها في {chapter}. عدد المرات: {n}.`
+- **hi** हिन्दी: `“{phrase}” 5,000 शब्दों के भीतर लौटता है, पहली बार {chapter} में। कुल बार: {n}.`
+- **mr** मराठी: `“{phrase}” 5,000 शब्दांच्या आत परत येते, प्रथम {chapter} मध्ये. एकूण वेळा: {n}.`
+- **ja** 日本語: `「{phrase}」が5,000語以内に繰り返されています。最初は{chapter}。回数：{n}`
+- **zh-Hans** 简体中文: `“{phrase}”在 5,000 词之内再次出现，首次在{chapter}。次数：{n}`
+
+### `ared.filter`
+
+- **en** (source): “{verb}” stands between the reader and the scene. The sentence may do without it.
+- **es** Español: `«{verb}» se interpone entre el lector y la escena. La frase puede prescindir de ella.`
+- **fr** Français: `« {verb} » se place entre le lecteur et la scène. La phrase peut s’en passer.`
+- **de** Deutsch: `„{verb}“ steht zwischen Leser und Szene. Der Satz kommt vielleicht ohne aus.`
+- **it** Italiano: `“{verb}” si mette tra il lettore e la scena. La frase può farne a meno.`
+- **pt** Português: `“{verb}” fica entre o leitor e a cena. A frase pode passar sem ela.`
+- **nl** Nederlands: `“{verb}” staat tussen de lezer en de scène. De zin kan misschien zonder.`
+- **pl** Polski: `„{verb}” staje między czytelnikiem a sceną. Zdanie może się bez tego obyć.`
+- **ru** Русский: `«{verb}» стоит между читателем и сценой. Предложение может обойтись без этого.`
+- **tr** Türkçe: `“{verb}” okurla sahne arasında duruyor. Cümle onsuz da olabilir.`
+- **ar** العربية: `تقف «{verb}» بين القارئ والمشهد. قد تستغني الجملة عنها.`
+- **hi** हिन्दी: `“{verb}” पाठक और दृश्य के बीच खड़ा है। वाक्य शायद इसके बिना भी चल जाए।`
+- **mr** मराठी: `“{verb}” वाचक आणि प्रसंग यांच्यामध्ये उभे राहते. वाक्य कदाचित त्याशिवायही चालेल.`
+- **ja** 日本語: `「{verb}」が読者と場面の間に入っています。なくても文は成り立つかもしれません。`
+- **zh-Hans** 简体中文: `“{verb}”隔在读者与场景之间。这句话也许可以不用它。`
+
+### `ared.show`
+
+- **en** (source): Show me
+- **es** Español: `Mostrar`
+- **fr** Français: `Montrer`
+- **de** Deutsch: `Zeigen`
+- **it** Italiano: `Mostra`
+- **pt** Português: `Mostrar`
+- **nl** Nederlands: `Toon`
+- **pl** Polski: `Pokaż`
+- **ru** Русский: `Показать`
+- **tr** Türkçe: `Göster`
+- **ar** العربية: `أرني`
+- **hi** हिन्दी: `दिखाएँ`
+- **mr** मराठी: `दाखवा`
+- **ja** 日本語: `見る`
+- **zh-Hans** 简体中文: `带我去看`
+
+### `ared.first`
+
+- **en** (source): Show the first
+- **es** Español: `Mostrar la primera`
+- **fr** Français: `Montrer la première`
+- **de** Deutsch: `Die erste Stelle zeigen`
+- **it** Italiano: `Mostra la prima`
+- **pt** Português: `Mostrar a primeira`
+- **nl** Nederlands: `Toon de eerste`
+- **pl** Polski: `Pokaż pierwsze`
+- **ru** Русский: `Показать первое`
+- **tr** Türkçe: `İlkini göster`
+- **ar** العربية: `أرني الموضع الأول`
+- **hi** हिन्दी: `पहला दिखाएँ`
+- **mr** मराठी: `पहिले दाखवा`
+- **ja** 日本語: `最初の箇所を見る`
+- **zh-Hans** 简体中文: `看第一处`
+
+### `ared.leave`
+
+- **en** (source): Leave this one
+- **es** Español: `Dejar esta`
+- **fr** Français: `Laisser celle-ci`
+- **de** Deutsch: `Diese lassen`
+- **it** Italiano: `Lascia questa`
+- **pt** Português: `Deixar esta`
+- **nl** Nederlands: `Laat deze staan`
+- **pl** Polski: `Zostaw to`
+- **ru** Русский: `Оставить как есть`
+- **tr** Türkçe: `Bunu bırak`
+- **ar** العربية: `اترك هذا`
+- **hi** हिन्दी: `इसे रहने दें`
+- **mr** मराठी: `हे राहू द्या`
+- **ja** 日本語: `これはこのまま`
+- **zh-Hans** 简体中文: `保留这一处`
+
+### `ared.notBook`
+
+- **en** (source): Never in this book
+- **es** Español: `Nunca en este libro`
+- **fr** Français: `Jamais dans ce livre`
+- **de** Deutsch: `Nie in diesem Buch`
+- **it** Italiano: `Mai in questo libro`
+- **pt** Português: `Nunca neste livro`
+- **nl** Nederlands: `Nooit in dit boek`
+- **pl** Polski: `Nigdy w tej książce`
+- **ru** Русский: `Никогда в этой книге`
+- **tr** Türkçe: `Bu kitapta asla`
+- **ar** العربية: `أبدًا في هذا الكتاب`
+- **hi** हिन्दी: `इस किताब में कभी नहीं`
+- **mr** मराठी: `या पुस्तकात कधीच नाही`
+- **ja** 日本語: `この本では指摘しない`
+- **zh-Hans** 简体中文: `本书中不再提出`
+
+### `ared.away`
+
+- **en** (source): Put away ({n})
+- **es** Español: `Descartados ({n})`
+- **fr** Français: `Écartés ({n})`
+- **de** Deutsch: `Weggelegt ({n})`
+- **it** Italiano: `Messi da parte ({n})`
+- **pt** Português: `Postos de lado ({n})`
+- **nl** Nederlands: `Weggelegd ({n})`
+- **pl** Polski: `Odłożone ({n})`
+- **ru** Русский: `Отложено ({n})`
+- **tr** Türkçe: `Kaldırılanlar ({n})`
+- **ar** العربية: `ما نُحّي جانبًا ({n})`
+- **hi** हिन्दी: `हटाकर रखे गए ({n})`
+- **mr** मराठी: `बाजूला ठेवलेले ({n})`
+- **ja** 日本語: `片付けた指摘（{n}）`
+- **zh-Hans** 简体中文: `已搁置（{n}）`
+
+### `ared.back`
+
+- **en** (source): Bring back
+- **es** Español: `Recuperar`
+- **fr** Français: `Rétablir`
+- **de** Deutsch: `Zurückholen`
+- **it** Italiano: `Ripristina`
+- **pt** Português: `Repor`
+- **nl** Nederlands: `Terughalen`
+- **pl** Polski: `Przywróć`
+- **ru** Русский: `Вернуть`
+- **tr** Türkçe: `Geri getir`
+- **ar** العربية: `استعادة`
+- **hi** हिन्दी: `वापस लाएँ`
+- **mr** मराठी: `परत आणा`
+- **ja** 日本語: `元に戻す`
+- **zh-Hans** 简体中文: `恢复`
+
+### `ared.counts`
+
+- **en** (source): Counts
+- **es** Español: `Recuentos`
+- **fr** Français: `Comptes`
+- **de** Deutsch: `Zählungen`
+- **it** Italiano: `Conteggi`
+- **pt** Português: `Contagens`
+- **nl** Nederlands: `Tellingen`
+- **pl** Polski: `Zliczenia`
+- **ru** Русский: `Подсчёты`
+- **tr** Türkçe: `Sayımlar`
+- **ar** العربية: `الأعداد`
+- **hi** हिन्दी: `गिनती`
+- **mr** मराठी: `मोजणी`
+- **ja** 日本語: `集計`
+- **zh-Hans** 简体中文: `统计`
+
+### `ared.cFilters`
+
+- **en** (source): Filter words in the narration
+- **es** Español: `Palabras filtro en la narración`
+- **fr** Français: `Mots filtres dans la narration`
+- **de** Deutsch: `Filterwörter in der Erzählung`
+- **it** Italiano: `Parole filtro nella narrazione`
+- **pt** Português: `Palavras filtro na narração`
+- **nl** Nederlands: `Filterwoorden in de vertelling`
+- **pl** Polski: `Słowa-filtry w narracji`
+- **ru** Русский: `Слова-фильтры в повествовании`
+- **tr** Türkçe: `Anlatımdaki filtre sözcükler`
+- **ar** العربية: `الكلمات الحاجبة في السرد`
+- **hi** हिन्दी: `वर्णन में फ़िल्टर शब्द`
+- **mr** मराठी: `निवेदनातील फिल्टर शब्द`
+- **ja** 日本語: `地の文のフィルター語`
+- **zh-Hans** 简体中文: `叙述中的过滤词`
+
+### `ared.cVoices`
+
+- **en** (source): Voices
+- **es** Español: `Voces`
+- **fr** Français: `Voix`
+- **de** Deutsch: `Stimmen`
+- **it** Italiano: `Voci`
+- **pt** Português: `Vozes`
+- **nl** Nederlands: `Stemmen`
+- **pl** Polski: `Głosy`
+- **ru** Русский: `Голоса`
+- **tr** Türkçe: `Sesler`
+- **ar** العربية: `الأصوات`
+- **hi** हिन्दी: `आवाज़ें`
+- **mr** मराठी: `आवाज`
+- **ja** 日本語: `口調`
+- **zh-Hans** 简体中文: `口吻`
+
+### `ared.cVoicesSub`
+
+- **en** (source): Only speech where the text names the speaker is counted.
+- **es** Español: `Solo se cuenta el diálogo en el que el texto nombra a quien habla.`
+- **fr** Français: `Seules les paroles dont le texte nomme l’auteur sont comptées.`
+- **de** Deutsch: `Gezählt wird nur Rede, bei der der Text die sprechende Figur nennt.`
+- **it** Italiano: `Si contano solo le battute in cui il testo nomina chi parla.`
+- **pt** Português: `Só se contam as falas em que o texto nomeia quem fala.`
+- **nl** Nederlands: `Alleen spraak waarbij de tekst de spreker noemt, telt mee.`
+- **pl** Polski: `Liczone są tylko wypowiedzi, przy których tekst nazywa mówiącego.`
+- **ru** Русский: `Считается только речь, где текст называет говорящего.`
+- **tr** Türkçe: `Yalnızca metnin konuşanı adıyla andığı konuşmalar sayılır.`
+- **ar** العربية: `يُحسب فقط الكلام الذي يسمّي النص قائله.`
+- **hi** हिन्दी: `केवल वही संवाद गिने जाते हैं जिनमें पाठ बोलने वाले का नाम देता है।`
+- **mr** मराठी: `मजकूर बोलणाऱ्याचे नाव देतो तेच संवाद मोजले जातात.`
+- **ja** 日本語: `本文に話し手の名前がある台詞だけを数えています。`
+- **zh-Hans** 简体中文: `只统计正文点明说话人的对白。`
+
+### `ared.colName`
+
+- **en** (source): Speaker
+- **es** Español: `Quién habla`
+- **fr** Français: `Qui parle`
+- **de** Deutsch: `Wer spricht`
+- **it** Italiano: `Chi parla`
+- **pt** Português: `Quem fala`
+- **nl** Nederlands: `Spreker`
+- **pl** Polski: `Kto mówi`
+- **ru** Русский: `Кто говорит`
+- **tr** Türkçe: `Konuşan`
+- **ar** العربية: `المتحدث`
+- **hi** हिन्दी: `बोलने वाला`
+- **mr** मराठी: `बोलणारी व्यक्ती`
+- **ja** 日本語: `話し手`
+- **zh-Hans** 简体中文: `说话人`
+
+### `ared.colLines`
+
+- **en** (source): Passages
+- **es** Español: `Pasajes`
+- **fr** Français: `Passages`
+- **de** Deutsch: `Stellen`
+- **it** Italiano: `Passaggi`
+- **pt** Português: `Passagens`
+- **nl** Nederlands: `Passages`
+- **pl** Polski: `Fragmenty`
+- **ru** Русский: `Фрагменты`
+- **tr** Türkçe: `Bölümler`
+- **ar** العربية: `المقاطع`
+- **hi** हिन्दी: `अंश`
+- **mr** मराठी: `उतारे`
+- **ja** 日本語: `箇所`
+- **zh-Hans** 简体中文: `段落`
+
+### `ared.colSent`
+
+- **en** (source): Words a sentence
+- **es** Español: `Palabras por frase`
+- **fr** Français: `Mots par phrase`
+- **de** Deutsch: `Wörter pro Satz`
+- **it** Italiano: `Parole per frase`
+- **pt** Português: `Palavras por frase`
+- **nl** Nederlands: `Woorden per zin`
+- **pl** Polski: `Słowa w zdaniu`
+- **ru** Русский: `Слов в предложении`
+- **tr** Türkçe: `Cümle başına sözcük`
+- **ar** العربية: `الكلمات في الجملة`
+- **hi** हिन्दी: `प्रति वाक्य शब्द`
+- **mr** मराठी: `दर वाक्यातील शब्द`
+- **ja** 日本語: `1文の語数`
+- **zh-Hans** 简体中文: `每句词数`
+
+### `ared.colShort`
+
+- **en** (source): Shortened words
+- **es** Español: `Palabras abreviadas`
+- **fr** Français: `Mots abrégés`
+- **de** Deutsch: `Verkürzte Wörter`
+- **it** Italiano: `Parole abbreviate`
+- **pt** Português: `Palavras abreviadas`
+- **nl** Nederlands: `Afgekorte woorden`
+- **pl** Polski: `Skrócone słowa`
+- **ru** Русский: `Сокращённые слова`
+- **tr** Türkçe: `Kısaltılmış sözcükler`
+- **ar** العربية: `الكلمات المختصرة`
+- **hi** हिन्दी: `छोटे किए गए शब्द`
+- **mr** मराठी: `संक्षिप्त शब्द`
+- **ja** 日本語: `短縮形`
+- **zh-Hans** 简体中文: `缩略词`
+
+### `ared.secrets`
+
+- **en** (source): Secrets
+- **es** Español: `Secretos`
+- **fr** Français: `Secrets`
+- **de** Deutsch: `Geheimnisse`
+- **it** Italiano: `Segreti`
+- **pt** Português: `Segredos`
+- **nl** Nederlands: `Geheimen`
+- **pl** Polski: `Sekrety`
+- **ru** Русский: `Тайны`
+- **tr** Türkçe: `Sırlar`
+- **ar** العربية: `الأسرار`
+- **hi** हिन्दी: `राज़`
+- **mr** मराठी: `गुपिते`
+- **ja** 日本語: `秘密`
+- **zh-Hans** 简体中文: `秘密`
+
+### `ared.sSub`
+
+- **en** (source): Name a secret, the words that give it away, and who learns it where. Aris asks when someone knows too early.
+- **es** Español: `Nombra un secreto, las palabras que lo delatan y quién lo descubre y dónde. Aris pregunta cuando alguien lo sabe demasiado pronto.`
+- **fr** Français: `Nommez un secret, les mots qui le trahissent, et qui l’apprend et où. Aris demande quand quelqu’un le sait trop tôt.`
+- **de** Deutsch: `Nennen Sie ein Geheimnis, die Wörter, die es verraten, und wer es wo erfährt. Aris fragt nach, wenn jemand zu früh davon weiß.`
+- **it** Italiano: `Dai un nome al segreto, indica le parole che lo rivelano e chi lo scopre e dove. Aris chiede quando qualcuno lo sa troppo presto.`
+- **pt** Português: `Dê nome a um segredo, às palavras que o revelam, e indique quem o descobre e onde. A Aris pergunta quando alguém o sabe cedo demais.`
+- **nl** Nederlands: `Geef een geheim een naam, noem de woorden die het verraden, en wie het waar ontdekt. Aris vraagt het als iemand het te vroeg weet.`
+- **pl** Polski: `Nazwij sekret, podaj słowa, które go zdradzają, oraz kto i gdzie się o nim dowiaduje. Aris zapyta, gdy ktoś wie za wcześnie.`
+- **ru** Русский: `Назовите тайну, слова, которые её выдают, и кто и где её узнаёт. Aris спросит, если кто-то знает слишком рано.`
+- **tr** Türkçe: `Bir sırra ad verin, onu ele veren sözcükleri ve kimin nerede öğrendiğini yazın. Biri fazla erken biliyorsa Aris sorar.`
+- **ar** العربية: `سمِّ السر، والكلمات التي تكشفه، ومن يعرفه وأين. تسأل Aris حين يعرفه أحد قبل الأوان.`
+- **hi** हिन्दी: `राज़ का नाम, उसे खोलने वाले शब्द, और किसे कहाँ पता चलता है, यह लिखें। किसी को समय से पहले पता हो तो Aris पूछती है।`
+- **mr** मराठी: `गुपिताचे नाव, ते उघड करणारे शब्द, आणि कोणाला कुठे कळते ते लिहा. कोणाला वेळेआधीच माहीत असेल तर Aris विचारते.`
+- **ja** 日本語: `秘密の名前、それを明かす言葉、誰がどこで知るかを入力します。早すぎる段階で知っている人物がいれば、Arisが尋ねます。`
+- **zh-Hans** 简体中文: `写下秘密的名称、会泄露它的词语，以及谁在哪里得知。有人知道得太早时，Aris 会提出疑问。`
+
+### `ared.sName`
+
+- **en** (source): The secret
+- **es** Español: `El secreto`
+- **fr** Français: `Le secret`
+- **de** Deutsch: `Das Geheimnis`
+- **it** Italiano: `Il segreto`
+- **pt** Português: `O segredo`
+- **nl** Nederlands: `Het geheim`
+- **pl** Polski: `Sekret`
+- **ru** Русский: `Тайна`
+- **tr** Türkçe: `Sır`
+- **ar** العربية: `السر`
+- **hi** हिन्दी: `राज़`
+- **mr** मराठी: `गुपित`
+- **ja** 日本語: `秘密`
+- **zh-Hans** 简体中文: `秘密`
+
+### `ared.sWords`
+
+- **en** (source): Words that give it away, separated by commas
+- **es** Español: `Palabras que lo delatan, separadas por comas`
+- **fr** Français: `Mots qui le trahissent, séparés par des virgules`
+- **de** Deutsch: `Wörter, die es verraten, durch Kommas getrennt`
+- **it** Italiano: `Parole che lo rivelano, separate da virgole`
+- **pt** Português: `Palavras que o revelam, separadas por vírgulas`
+- **nl** Nederlands: `Woorden die het verraden, gescheiden door komma’s`
+- **pl** Polski: `Słowa, które go zdradzają, oddzielone przecinkami`
+- **ru** Русский: `Слова, которые её выдают, через запятую`
+- **tr** Türkçe: `Onu ele veren sözcükler, virgülle ayrılmış`
+- **ar** العربية: `الكلمات التي تكشفه، مفصولة بفواصل`
+- **hi** हिन्दी: `उसे खोलने वाले शब्द, अल्पविराम से अलग`
+- **mr** मराठी: `ते उघड करणारे शब्द, स्वल्पविरामाने वेगळे`
+- **ja** 日本語: `それを明かす言葉（カンマ区切り）`
+- **zh-Hans** 简体中文: `会泄露它的词语，用逗号分隔`
+
+### `ared.sAdd`
+
+- **en** (source): Add secret
+- **es** Español: `Añadir secreto`
+- **fr** Français: `Ajouter le secret`
+- **de** Deutsch: `Geheimnis hinzufügen`
+- **it** Italiano: `Aggiungi segreto`
+- **pt** Português: `Adicionar segredo`
+- **nl** Nederlands: `Geheim toevoegen`
+- **pl** Polski: `Dodaj sekret`
+- **ru** Русский: `Добавить тайну`
+- **tr** Türkçe: `Sır ekle`
+- **ar** العربية: `إضافة سر`
+- **hi** हिन्दी: `राज़ जोड़ें`
+- **mr** मराठी: `गुपित जोडा`
+- **ja** 日本語: `秘密を追加`
+- **zh-Hans** 简体中文: `添加秘密`
+
+### `ared.sWho`
+
+- **en** (source): Who learns it
+- **es** Español: `Quién lo descubre`
+- **fr** Français: `Qui l’apprend`
+- **de** Deutsch: `Wer davon erfährt`
+- **it** Italiano: `Chi lo scopre`
+- **pt** Português: `Quem o descobre`
+- **nl** Nederlands: `Wie het ontdekt`
+- **pl** Polski: `Kto się dowiaduje`
+- **ru** Русский: `Кто узнаёт`
+- **tr** Türkçe: `Kim öğreniyor`
+- **ar** العربية: `من يعرفه`
+- **hi** हिन्दी: `किसे पता चलता है`
+- **mr** मराठी: `कोणाला कळते`
+- **ja** 日本語: `知る人物`
+- **zh-Hans** 简体中文: `谁得知`
+
+### `ared.sWhere`
+
+- **en** (source): Where
+- **es** Español: `Dónde`
+- **fr** Français: `Où`
+- **de** Deutsch: `Wo`
+- **it** Italiano: `Dove`
+- **pt** Português: `Onde`
+- **nl** Nederlands: `Waar`
+- **pl** Polski: `Gdzie`
+- **ru** Русский: `Где`
+- **tr** Türkçe: `Nerede`
+- **ar** العربية: `أين`
+- **hi** हिन्दी: `कहाँ`
+- **mr** मराठी: `कुठे`
+- **ja** 日本語: `場所`
+- **zh-Hans** 简体中文: `在哪里`
+
+### `ared.sNever`
+
+- **en** (source): Never
+- **es** Español: `Nunca`
+- **fr** Français: `Jamais`
+- **de** Deutsch: `Nie`
+- **it** Italiano: `Mai`
+- **pt** Português: `Nunca`
+- **nl** Nederlands: `Nooit`
+- **pl** Polski: `Nigdy`
+- **ru** Русский: `Никогда`
+- **tr** Türkçe: `Asla`
+- **ar** العربية: `أبدًا`
+- **hi** हिन्दी: `कभी नहीं`
+- **mr** मराठी: `कधीच नाही`
+- **ja** 日本語: `知らないまま`
+- **zh-Hans** 简体中文: `始终不知道`
+
+### `ared.sSel`
+
+- **en** (source): At the words selected now: “{quote}”
+- **es** Español: `En las palabras seleccionadas ahora: «{quote}»`
+- **fr** Français: `Aux mots sélectionnés maintenant : « {quote} »`
+- **de** Deutsch: `Bei den jetzt ausgewählten Wörtern: „{quote}“`
+- **it** Italiano: `Alle parole selezionate ora: “{quote}”`
+- **pt** Português: `Nas palavras selecionadas agora: “{quote}”`
+- **nl** Nederlands: `Bij de nu geselecteerde woorden: “{quote}”`
+- **pl** Polski: `Przy zaznaczonych teraz słowach: „{quote}”`
+- **ru** Русский: `На выделенных сейчас словах: «{quote}»`
+- **tr** Türkçe: `Şu anda seçili sözcüklerde: “{quote}”`
+- **ar** العربية: `عند الكلمات المحددة الآن: «{quote}»`
+- **hi** हिन्दी: `अभी चुने गए शब्दों पर: “{quote}”`
+- **mr** मराठी: `आता निवडलेल्या शब्दांवर: “{quote}”`
+- **ja** 日本語: `いま選択している言葉：「{quote}」`
+- **zh-Hans** 简体中文: `在当前选中的文字处：“{quote}”`
+
+### `ared.sAddWho`
+
+- **en** (source): Add
+- **es** Español: `Añadir`
+- **fr** Français: `Ajouter`
+- **de** Deutsch: `Hinzufügen`
+- **it** Italiano: `Aggiungi`
+- **pt** Português: `Adicionar`
+- **nl** Nederlands: `Toevoegen`
+- **pl** Polski: `Dodaj`
+- **ru** Русский: `Добавить`
+- **tr** Türkçe: `Ekle`
+- **ar** العربية: `إضافة`
+- **hi** हिन्दी: `जोड़ें`
+- **mr** मराठी: `जोडा`
+- **ja** 日本語: `追加`
+- **zh-Hans** 简体中文: `添加`
+
+### `ared.remove`
+
+- **en** (source): Remove
+- **es** Español: `Quitar`
+- **fr** Français: `Retirer`
+- **de** Deutsch: `Entfernen`
+- **it** Italiano: `Rimuovi`
+- **pt** Português: `Remover`
+- **nl** Nederlands: `Verwijderen`
+- **pl** Polski: `Usuń`
+- **ru** Русский: `Удалить`
+- **tr** Türkçe: `Kaldır`
+- **ar** العربية: `إزالة`
+- **hi** हिन्दी: `हटाएँ`
+- **mr** मराठी: `काढा`
+- **ja** 日本語: `削除`
+- **zh-Hans** 简体中文: `移除`
+
+### `ared.sLost`
+
+- **en** (source): The words you marked are no longer in the book. Remove this and choose the place again.
+- **es** Español: `Las palabras que marcaste ya no están en el libro. Quita esto y elige de nuevo el lugar.`
+- **fr** Français: `Les mots que vous aviez marqués ne sont plus dans le livre. Retirez cette ligne et choisissez de nouveau l’endroit.`
+- **de** Deutsch: `Die markierten Wörter stehen nicht mehr im Buch. Entfernen Sie den Eintrag und wählen Sie die Stelle neu.`
+- **it** Italiano: `Le parole che avevi segnato non sono più nel libro. Rimuovi questa voce e scegli di nuovo il punto.`
+- **pt** Português: `As palavras que marcou já não estão no livro. Remova esta entrada e escolha de novo o ponto.`
+- **nl** Nederlands: `De woorden die je had gemarkeerd staan niet meer in het boek. Verwijder dit en kies de plek opnieuw.`
+- **pl** Polski: `Zaznaczonych słów nie ma już w książce. Usuń ten wpis i wybierz miejsce ponownie.`
+- **ru** Русский: `Отмеченных слов больше нет в книге. Удалите эту запись и выберите место заново.`
+- **tr** Türkçe: `İşaretlediğiniz sözcükler artık kitapta yok. Bunu kaldırıp yeri yeniden seçin.`
+- **ar** العربية: `الكلمات التي حددتها لم تعد في الكتاب. أزل هذا واختر الموضع من جديد.`
+- **hi** हिन्दी: `आपके चिह्नित शब्द अब किताब में नहीं हैं। इसे हटाकर जगह फिर से चुनें।`
+- **mr** मराठी: `तुम्ही खूण केलेले शब्द आता पुस्तकात नाहीत. ही नोंद काढून जागा पुन्हा निवडा.`
+- **ja** 日本語: `印を付けた言葉は、もう本の中にありません。これを削除して、場所を選び直してください。`
+- **zh-Hans** 简体中文: `你标记的文字已不在书中。请移除此条，重新选择位置。`
