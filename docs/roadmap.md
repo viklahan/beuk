@@ -5,7 +5,7 @@ column and moves along as the work moves. Dates are the day a feature
 reached the build; the [changelog](/changelog) explains the changes in
 plain words.
 
-Last updated: 2026-11-15.
+Last updated: 2026-12-22.
 
 **The statuses.** *In progress*: being built right now. *Planned*: agreed,
 and in the order it will be built. *Exploring*: wanted, not yet designed
@@ -14,41 +14,36 @@ today.
 
 ## In progress
 
-Nothing is being built this minute; the first item under Planned is next.
+- **Track changes.** Edits shown as suggestions you accept or reject,
+  one by one or all at once. Built, and in its last checks before it is
+  switched on.
 
 ## Planned
 
 In the order they will be built.
 
-- **Side-by-side documents.** Two parts of the book, or a chapter and a
-  research file, open next to each other.
-- **Scrivenings.** Several sections read and edited as one continuous
-  page, each still its own section.
-- **Track changes.** Edits shown as suggestions you accept or reject,
-  one by one or all at once.
 - **Billing and legal.** Pricing decided and checkout switched on, with
   the legal pages finalised alongside it. Until then nothing can be
   bought.
 - **Launch on beuk.studio.** The production server set up by the launch
   checklist (server, firewall, DNS and mail records, a first backup and
   restore drill), then a smoke test after every deploy.
+- **Advance review copies (ARC).** Run a campaign for a book: readers
+  sign up through a link, confirm by a code sent to their email, and each
+  gets their own copy stamped with their name.
 - **Bring your own AI key.** Connect your own AI key, built on the
   Covenant's per-entry AI setting (stored in the book today, hidden until
   this lands).
-- **Typography themes per account.** Your own typesetting themes, kept
-  with your account and used across books.
-- **Series tombstone.** A server-side record that a series was left or
-  renamed, so a second device's unsent edit can never bring it back.
+- **Writing with AI.** Writing alongside an AI that knows your Covenant
+  and your Notebook, with every suggestion yours to take or leave. Needs
+  the AI key above first.
 
 ## Exploring
 
-- **Co-authoring with AI.** Writing alongside an AI that knows your
-  Covenant and your Notebook, with every suggestion yours to take or
-  leave. Needs the AI key above first.
-- **Beuk Weekly, every week.** The School's newspaper (issue No. 1 is
-  out) published weekly, with news, articles, author notices, contests
-  and things to do around the site. Drafted with help; a person reads
-  and approves every issue, and nothing goes out without that.
+- **Beuk Weekly, every week.** The School's newspaper published
+  weekly, with news, articles, author notices, contests and things to do
+  around the site. Drafted with help; a person reads and approves every
+  issue, and nothing goes out without that.
 - **Community, on its triggers rather than a calendar.** At around
   100–500 writers: a Made-with-Beuk gallery, shareable typesetting
   templates, one seasonal publishing challenge a quarter, a monthly
@@ -63,6 +58,85 @@ In the order they will be built.
 
 Newest first.
 
+- **2026-12-22 — Every chapter on one page (Scrivenings).** Read and edit
+  the whole story as one continuous page, each chapter still its own
+  chapter. Click any word and write there.
+- **2026-12-22 — Side by side, with your research.** The pane beside the
+  page opens a research file from the Notebook too: a picture, a PDF, a
+  recording, a clip, text, a Word document or a saved web page.
+- **2026-12-22 — A series you left stays left.** The shelf remembers that
+  a series was left or renamed, so a second device's unsent edit can
+  never bring it back.
+- **2026-12-18 — Sections rebuilt from a file's own contents page.** When
+  a manuscript's titles come in as plain lines, its typed contents page
+  can rebuild the sections, if you ask.
+- **2026-12-14 — Agora, writing circles.** Write a book with the people
+  you invite, live, each in the role you give them.
+- **2026-12-12 — My signatures.** Draw your signature or upload a picture
+  of it, and set it in a letter, a dedication or on the title page. It is
+  kept with your account for the next book.
+- **2026-12-12 — Dictation on your own device.** Dictate with an open
+  speech model that runs on your computer.
+- **2026-12-10 — Comments, and a second pane.** Pin a note to any words,
+  reply and resolve; read another chapter, the Covenant or the Outline
+  beside the page.
+- **2026-12-10 — Scene cards and snippets.** A synopsis, status, tags and
+  point of view for each scene, scraps to drop in at the caret, typewriter
+  scrolling, and the outline or the whole project as a file.
+- **2026-12-10 — Letter spacing on chosen words.** Open or tighten a few
+  words from the toolbar.
+- **2026-12-08 — Repair for a messy import.** A manuscript with no styles
+  can have its chapters found and its layout cleaned, if you ask.
+- **2026-12-08 — Delete any page you wrote.** Recently removed keeps it
+  until you empty it.
+- **2026-12-02 — The Workshop.** A fourth tab beside Outline that makes
+  names, book and chapter titles, epigraphs, fictional documents,
+  writing prompts and more. Only what you accept goes into the book, and
+  a Covenant character can be renamed through the text.
+- **2026-12-02 — Characters you can't type.** A palette of dashes,
+  spaces, marks, quotes and accented letters beside the Em dash tool,
+  and a Spacing control that changes how the desk shows your lines.
+- **2026-12-01 — Warnings before a store.** A book with a blank or
+  placeholder title is flagged before it goes to a store.
+- **2026-11-30 — An indent ruler above the page.** Set the book's
+  first-line indent by dragging a ruler, from none to 4 em.
+- **2026-11-30 — A print spine from KDP's own numbers.** The cover wrap's
+  spine width uses the per-page figures KDP publishes.
+- **2026-11-28 — Read the whole book with the keys.** The whole-book view
+  turns pages with the arrow and Page keys, and a screen reader says
+  where you are.
+- **2026-11-28 — Forty-five book languages.** Nepali, Assamese, Marathi,
+  Urdu in Nastaliq, and Telugu, Gujarati, Kannada, Odia, Malayalam and
+  Punjabi, each with its own face. The new words are drafts until a
+  native speaker signs them off.
+- **2026-11-27 — The studio in Hindi and Marathi.** The studio now comes
+  in 15 interface languages. Its Hindi and Marathi wording is drafted and
+  waiting to be signed off.
+- **2026-11-26 — One picture across both pages.** A chapter's opening
+  picture can spread across the open spread, and the cover picture can
+  be moved and zoomed.
+- **2026-11-24 — Poem Mode.** A chapter can be a poem: each line kept as
+  you type it, a blank line starting a new stanza, centred or left.
+- **2026-11-24 — Use on every chapter.** A chapter's backdrop, drop cap,
+  lead-in or plate fit can be copied to every other chapter in one step,
+  with an Undo.
+- **2026-11-14 — Imports keep their cover.** An EPUB brings its cover
+  with it, and bulk imports run in the background.
+- **2026-11-10 — Locked manuscripts open.** A Word file or PDF locked
+  with a password can be imported once you give the password.
+- **2026-11-09 — Two-step sign-in.** Sign in with an authenticator code
+  or a recovery code, and see every device you are signed in on.
+- **2026-11-09 — Locked backups.** A backup can be locked with a password
+  made in your browser, and Beuk can tell whether it has been changed.
+- **2026-11-08 — A reading link for each beta reader.** Each reader gets
+  a named link of their own, and sees only their own comments.
+- **2026-11-06 — Locked review copies.** The Word file, the submission
+  manuscript and the print PDF can be downloaded with a password.
+- **2026-11-02 — Your own themes, kept with your account.** Save a
+  book's typesetting as a theme of your own, with its fonts and
+  flourishes, and use it in any other book on any device.
+- **2026-11-01 — The front page as a tour.** On a wide window, beuk.studio
+  opens as a tour of twelve scenes instead of one long scroll.
 - **2026-10-31 — Web pages and Word documents as research.** Save a web
   page from your browser or add a Word document to a Notebook note, and
   read it right there: its words, headings, lists, tables, links and

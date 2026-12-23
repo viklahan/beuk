@@ -698,9 +698,10 @@ function DropZone({ onFiles }: { onFiles: (l: File[]) => void }) {
   return null;
 }
 
-/** 1.0's rsViewHtml in #rsView: the file open in the Notebook. One object URL, made for this file and revoked when it
+/** 1.0's rsViewHtml in #rsView: the file open in the Notebook (and, under its own id, in the desk's side pane:
+ *  revision/SplitReferencePane.tsx). One object URL, made for this file and revoked when it
  *  closes (players paused and let go first: no detached load keeps reaching for it). */
-function RsView({ c, f, t }: { c: Closure; f: ResearchFile; t: (k: string, p?: Record<string, unknown>) => string }) {
+export function RsView({ c, f, t, id = 'rsView' }: { c: Closure; f: ResearchFile; t: (k: string, p?: Record<string, unknown>) => string; id?: string }) {
   const a = c.api;
   const k = a.rsKind(f);
   const ref = !!a.rsIsRef(f.data);
@@ -748,7 +749,7 @@ function RsView({ c, f, t }: { c: Closure; f: ResearchFile; t: (k: string, p?: R
   else if (k === 'audio' && url) inner = <audio className="rs-audio" controls preload="metadata" src={url} />;
   else if (k === 'video' && url) inner = <video className="rs-video" controls preload="metadata" src={url} />;
   return (
-    <div className="rs-view" id="rsView" data-rsopen={f.id} ref={box}>
+    <div className="rs-view" id={id} data-rsopen={f.id} ref={box}>
       {inner}
       {a.rsTabOk(f) && url && (
         <button

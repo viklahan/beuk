@@ -654,6 +654,14 @@
   margin-block-start: 4px;
 }
 
+/* a research file fills the pane: the pane scrolls, not a box inside it */
+#splitFiles { min-block-size: 100%; }
+#splitFiles > .split-select { flex: 0 0 auto; }
+#splitFileView { margin: 0; flex: 1 0 auto; display: flex; flex-direction: column; }
+#splitFileView > :is(.rs-img, .rs-video, .rs-text, .rs-doc) { max-block-size: none; }
+#splitFileView > .rs-pdf { flex: 1 0 60vh; block-size: auto; }
+#splitFileView > .rs-tab { align-self: flex-start; }
+
 /* ---- Zen mode & narrow viewports ---- */
 body.zen .split-divider,
 body.zen .split-pane {

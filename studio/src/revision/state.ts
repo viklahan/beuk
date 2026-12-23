@@ -23,7 +23,7 @@ export function suggestModeAvailable(): boolean {
 }
 
 export type WriteMode = 'write' | 'suggest';
-export type SplitTab = 'revisions' | 'chapter' | 'bible' | 'notes';
+export type SplitTab = 'revisions' | 'chapter' | 'bible' | 'notes' | 'files';
 
 export type EditorialUiState = {
   mode: WriteMode;
@@ -32,6 +32,7 @@ export type EditorialUiState = {
   splitOpen: boolean;
   splitTab: SplitTab;
   splitSectionId: string | null;
+  splitFileId: string | null;
   splitRatio: number;
 };
 
@@ -52,7 +53,7 @@ function clampRatio(v: unknown): number {
 }
 
 function validTab(v: unknown): SplitTab {
-  return v === 'revisions' || v === 'chapter' || v === 'bible' || v === 'notes' ? v : 'revisions';
+  return v === 'revisions' || v === 'chapter' || v === 'bible' || v === 'notes' || v === 'files' ? v : 'revisions';
 }
 
 function readSplitPrefs(): SplitPrefs {
@@ -94,6 +95,7 @@ function initialState(): EditorialUiState {
     splitOpen: p.open === true,
     splitTab: p.tab ?? 'revisions',
     splitSectionId: null,
+    splitFileId: null,
     splitRatio: clampRatio(p.ratio),
   };
 }
@@ -174,6 +176,11 @@ export function setSplitTab(tab: SplitTab): void {
 export function setSplitSectionId(id: string | null): void {
   if (state.splitSectionId === id) return;
   emit({ splitSectionId: id });
+}
+
+export function setSplitFileId(id: string | null): void {
+  if (state.splitFileId === id) return;
+  emit({ splitFileId: id });
 }
 
 export function setSplitRatio(ratio: number): void {

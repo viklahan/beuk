@@ -466,7 +466,17 @@ const TWO_TAB_SEEDS = process.env.BEUK_PROP_TWO_TAB_SEEDS
 const TWO_TAB_STEPS = Number(process.env.BEUK_PROP_TWO_TAB_STEPS ?? 30);
 const HEADS = ['Alpha', 'Bravo', 'Charlie', 'Delta'] as const;
 
-describe('property.two-tab-drag: two tabs, random drags, typing, undo and redo, messages in random order and chunks', () => {
+/* `tagged` (2026-12-22): the same run with each sentence's "said" in a letter spacing of its
+   own (the tracking mark's steps), which a drag, an undo or a merge carries with the letters. The words are as identical as before to everything that
+   reads words (a suggestion's words check, `plainBetween`), but the test can now name the owner of any "said", also in
+   text no sentence owns, so nothing is `unknown`. Half the suggestions there are insertion points: they have no words
+   to check, so the spacing and the letter after them are the only witness that they stand where they were made. */
+const TAGS: Record<(typeof HEADS)[number], string> = { Alpha: 'tight', Bravo: 'snug', Charlie: 'open', Delta: 'wide' };
+
+describe.each([
+  ['', false],
+  [', every "said" tagged, half of them points', true],
+] as const)('property.two-tab-drag: two tabs, random drags, typing, undo and redo, messages in random order and chunks%s', (_name, tagged) => {
   let drawnAtEnd = 0;
   /** Checks of a suggestion (per tab, per way) that found it placed, of all made: the property did not check nothing. */
   let placedSeen = 0;
@@ -481,6 +491,18 @@ describe('property.two-tab-drag: two tabs, random drags, typing, undo and redo, 
       const text = ['Opening words of the chapter.', sentences.join(' '), 'Closing words of the chapter.'].join('\n\n');
       const t1 = mountChapter(text);
       await tick();
+      if (tagged) {
+        const doc0 = t1.ed.state.doc;
+        const tr = t1.ed.state.tr;
+        const start = doc0.child(0).nodeSize + 1;
+        for (const h of HEADS.slice(0, n)) {
+          const at = start + doc0.child(1).textContent.indexOf('said', doc0.child(1).textContent.indexOf(h));
+          tr.addMark(at, at + 4, t1.ed.schema.marks.tracking!.create({ step: TAGS[h] }));
+        }
+        t1.ed.view.dispatch(tr);
+        (undoManager(t1.ed) as unknown as Y.UndoManager).clear(); // the tags are the book's, no step of the run
+        await tick();
+      }
       const body2 = new Y.Doc();
       Y.applyUpdate(body2, Y.encodeStateAsUpdate(t1.body));
       const spine2 = new Y.Doc();
@@ -502,21 +524,25 @@ describe('property.two-tab-drag: two tabs, random drags, typing, undo and redo, 
 
       // the suggestions: "said" replaced by "XX" in one or two sentences, made in tab 1
       const heads = new Map<string, string>();
+      /** An insertion point's place in its "said" (tagged runs only). */
+      const points = new Map<string, number>();
       for (const h of [pick(r, HEADS.slice(0, n)), ...(r() < 0.5 ? [pick(r, HEADS.slice(0, n))] : [])]) {
         if ([...heads.values()].includes(h)) continue;
         const para = t1.ed.state.doc.child(1);
         const p0 = t1.ed.state.doc.child(0).nodeSize + 1;
         const at = para.textContent.indexOf('said', para.textContent.indexOf(h));
+        const k = tagged && r() < 0.5 ? int(r, 0, 3) : null;
         const before = new Set(t1.raw().map((x) => String(x.id)));
         t1.setMode('suggest');
-        t1.ed.view.dispatch(t1.ed.state.tr.setSelection(TextSelection.create(t1.ed.state.doc, p0 + at, p0 + at + 4)));
+        t1.ed.view.dispatch(t1.ed.state.tr.setSelection(TextSelection.create(t1.ed.state.doc, p0 + at + (k ?? 0), p0 + at + (k ?? 4))));
         await type(t1.ed, 'XX');
         await tick();
         t1.setMode('write');
         const made = t1.raw().filter((x) => !before.has(String(x.id)));
         expect(made, `${where()}: one suggestion on ${h}'s "said"`).toHaveLength(1);
         heads.set(String(made[0]!.id), h);
-        log.push(`suggested on ${h}'s "said"`);
+        if (k !== null) points.set(String(made[0]!.id), k);
+        log.push(k === null ? `suggested on ${h}'s "said"` : `suggested a point ${k} into ${h}'s "said"`);
       }
       await tick();
 
@@ -546,6 +572,15 @@ describe('property.two-tab-drag: two tabs, random drags, typing, undo and redo, 
             }
         return owner === h;
       };
+      /** The same, read off the spacing (tagged runs): every letter of the range, or the one after the point. */
+      const ownTag = (doc: PMNode, p: { from: number; to: number }, h: string, k: number | undefined): boolean => {
+        const to = k === undefined ? p.to : p.from + 1;
+        if (doc.textBetween(p.from, to) !== (k === undefined ? 'said' : 'said'[k])) return false;
+        for (let q = p.from; q < to; q++) {
+          if (doc.nodeAt(q)!.marks.find((m) => m.type.name === 'tracking')?.attrs.step !== TAGS[h as keyof typeof TAGS]) return false;
+        }
+        return k === undefined || p.to === p.from;
+      };
       const check = (when: string, drawnToo: boolean) => {
         for (const [ti, t] of tabs.entries())
           for (const rec of t.raw()) {
@@ -559,7 +594,7 @@ describe('property.two-tab-drag: two tabs, random drags, typing, undo and redo, 
               if (!p) continue;
               placedSeen++;
               const said = JSON.stringify(doc.resolve(p.from).parent.textContent);
-              const o = own(doc, p, h);
+              const o = tagged ? ownTag(doc, p, h, points.get(String(rec.id))) : own(doc, p, h);
               if (o === 'unknown') unknown++;
               expect(o, `${where()}; ${when}: tab ${ti + 1}, ${h}'s suggestion ${how} at ${p.from}-${p.to} of ${said}`).not.toBe(false);
             }
@@ -640,7 +675,7 @@ describe('property.two-tab-drag: two tabs, random drags, typing, undo and redo, 
       for (const t of tabs) drawnAtEnd += placedSuggestions(t.ed.state).size;
     }, 600_000);
   it('some suggestions are still drawn at the end (the check above was not empty)', () => {
-    console.log(`two-tab drag property: ${placedSeen} of ${checks} checks found a suggestion placed (${unknown} on text no sentence owns); ${drawnAtEnd} drawn at the end; seeds ${TWO_TAB_SEEDS.join(', ')}`);
+    console.log(`two-tab drag property${tagged ? ', tagged' : ''}: ${placedSeen} of ${checks} checks found a suggestion placed (${unknown} on text no sentence owns); ${drawnAtEnd} drawn at the end; seeds ${TWO_TAB_SEEDS.join(', ')}`);
     expect(placedSeen).toBeGreaterThan(0);
     expect(drawnAtEnd).toBeGreaterThan(0);
   });

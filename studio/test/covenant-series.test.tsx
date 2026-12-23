@@ -5,7 +5,7 @@ import * as Y from 'yjs';
 import { exportBook, importBook } from '../../src/book/editor/index';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
-import { cloudFacts, loadClosure, setClosureLang, setClosureT, type Closure } from '../src/closure/index';
+import { cloudFacts, loadClosure, pageToast, setClosureLang, setClosureT, type Closure } from '../src/closure/index';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 import { desk } from '../src/environment/page';
@@ -361,4 +361,55 @@ describe('a series save that failed (review of wave 3b, should-fix 1)', () => {
       un();
     }
   }, 15_000);
+});
+
+describe('the series tombstone (roadmap "Series tombstone")', () => {
+  it("a 410 on the series save (the series was left on another device, migration 036) drops this device's copy: nothing is re-sent, no recreate, the writer is told once; a 410 on the read is 1.0's 404 (the join offer may ask)", () => {
+    const y = deskTwo({ entries: [] });
+    const calls: string[] = [];
+    const toasts: string[] = [];
+    const toast0 = pageToast.fn;
+    pageToast.fn = (msg) => void toasts.push(msg);
+    try {
+      stub({
+        fetch: SX.net(calls, (m, path) => {
+          if (!path.startsWith('/api/series-covenants/')) return undefined;
+          // Every answer from the shelf is the tombstone: the series is gone, for good, however this device asks.
+          return { __status: 410, __error: 'series removed', __body: { error: 'series removed', code: 'BEUK-C804', series: { key: 'salt road', name: 'Salt Road', revision: 7, removed_at: '2026-12-06T00:00:00.000Z' } } };
+        }) as Net['fetch'],
+      });
+      // the stub replaced the fetch deskTwo wrapped: wrap the stub (as the retry test does)
+      (c.api.bibleSeriesNet as unknown as { __beuk?: boolean }).__beuk = false;
+      installSeriesNet(c);
+      const before = JSON.stringify(exportBook(y));
+      covRun((cc) => cc.api.bibleSeriesSet({ key: 'salt road', name: 'Salt Road', revision: 6, doc: { entries: [{ id: 'sx-mara', type: 'character', name: 'Mara' }] } }, SX.user.id, false));
+      covRun((cc) => {
+        cc.api.bibleById('sx-mara')!.description = 'unsent';
+        cc.api.bibleSeriesStep();
+        cc.api.bibleSeriesSaveNow();
+      });
+      expect(calls.filter((x) => x.startsWith('PUT'))).toEqual(['PUT /api/series-covenants/salt%20road "6"']);
+      // Before: 1.0 read the missing row as "make it again" and sent a second PUT with no revision. Now the series is let go.
+      expect(c.vars.bibleSeries).toBeNull();
+      expect(c.api.bibleSeriesSync.pending).toBe(0);
+      expect(c.api.bibleSeriesSync.conflict).toBeNull();
+      expect(toasts).toEqual([t('bible.seriesGone')]);
+      covRun((cc) => cc.api.bibleSeriesSaveNow()); // nothing to send: the desk has no series
+      expect(calls.filter((x) => x.startsWith('PUT')).length).toBe(1);
+      expect(document.getElementById('modalConflict')?.classList.contains('open') ?? false).toBe(false);
+      expect(JSON.stringify(exportBook(y))).toBe(before); // the book is untouched by the series going
+      // The read: a tombstone is the row's absence to 1.0 (its 404 branch), so the series line reads as no row.
+      covRun((cc) => cc.api.bibleSeriesRefresh(true));
+      expect(calls.filter((x) => x.startsWith('GET /api/series-covenants/')).length).toBe(1);
+      expect(c.vars.bibleSeries).toBeNull();
+      expect(toasts.length).toBe(1); // told once, on the save, not again on the read
+      // Another book of the series is opened again: the refused copy is not put back in hand and sent a second time.
+      covRun((cc) => cc.api.bibleSeriesRefresh(false));
+      covRun((cc) => cc.api.bibleSeriesSaveNow());
+      expect(calls.filter((x) => x.startsWith('PUT')).length).toBe(1);
+      expect(toasts.length).toBe(1);
+    } finally {
+      pageToast.fn = toast0;
+    }
+  });
 });
