@@ -140,6 +140,15 @@ const Meta = obj({
   firstPublished: str.optional(), editionHolder: str.optional(),
   /** BEUK:arccopy — an imported advance review copy's reader id (the package's beuk:arc-recipient); every EPUB export writes it back. */
   arcRecipient: str.optional(),
+  /** BEUK:houseeditor — what the writer told Aris, Beuk's own editor: the findings they dismissed and the secrets they
+   *  marked (studio/src/houseEditor/store.ts). Absent until there is one; never printed or exported. */
+  houseEditor: obj({
+    dismissed: z.array(obj({ id: str, kind: str, key: str, sec: str.optional(), quote: str.optional() })).optional(),
+    secrets: z.array(obj({
+      id: str, name: str, words: z.array(str),
+      knowers: z.array(obj({ id: str, who: str, name: str, learns: obj({ sec: str, quote: str.optional(), at: num.optional() }).nullable() })),
+    })).optional(),
+  }).optional(),
   /** Project Settings toggle: when true, show the Kerning control on the writer's toolbar. */
   kerningToolbar: bool.optional(),
 });

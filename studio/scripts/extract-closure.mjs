@@ -70,7 +70,7 @@ export const EXTRA_ROOTS = [
   'TOUR_STEPS', 'TOUR_KEY', 'TOUR_DESK_KEY', 'tourDecide',
   // wave 1c: Story Insights (C4) — the computations, the cache and 1.0's own HTML for the room
   'computeInsights', 'insComputeFor', 'insBuildHtml', 'insFactValues', 'insFactAria', 'insVarietyInner', 'insRenderReadability', 'insRtl',
-  'insFrequency', 'insRhythm', 'insCadence', 'insEchoes', 'insDialogueText', 'insDialogue', 'insCrutch', 'insHistogram', 'insVariety',
+  'insStopSet', 'insFrequency', 'insRhythm', 'insCadence', 'insEchoes', 'insDialogueText', 'insDialogue', 'insCrutch', 'insHistogram', 'insVariety',
   'insReadability', 'insPoems', 'insSyllables', 'insFlesch', 'insTokens', 'insSentences', 'insBodySections', 'fmtNum', 'esc',
   // wave 1c: Names on stage (C5)
   'castCompute', 'castVisible', 'castGridHtml', 'castNormalizeHidden', 'castHash', 'castRateStr', 'CAST_MAX_ROWS', 'bookLang',
