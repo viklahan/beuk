@@ -1,0 +1,43 @@
+/* ==== BEUK:scrivenings ==== The book as one page (src/scrivenings/). 2.0's own: 1.0 has no such view.
+
+   The desk becomes a column: what belongs to the open chapter's editor (its toolbar, find bar, strips, ruler) stands
+   at the top and the toolbar stays in reach, and the chapters run below it as one sheet, so opening another chapter
+   moves nothing on the page. Zen keeps its own column. A chapter's own settings and pictures are for one chapter at a
+   time, and wait there. */
+
+.desk-view { display: flex; justify-content: flex-end; margin-block-end: 8px; }
+
+body:not(.zen) .desk.is-one { display: flex; flex-direction: column; }
+body:not(.zen) .desk.is-one > * { flex: 0 0 auto; order: 0; min-inline-size: 0; }
+body:not(.zen) .desk.is-one > :is(#manuscript, .scriv-rule, .scriv-page, .scriv-wait) { order: 1; }
+body:not(.zen) .desk.is-one > #insertToolbar { position: sticky; inset-block-start: 0; z-index: 6; background: var(--panel); }
+body:not(.zen) .desk.is-one > :is(#editorMeta, #secSettings, #starterBar, #sectionImages) { display: none; }
+
+/* one sheet: the pages touch, without a frame each */
+body:not(.zen) .desk.is-one > .ms-page { min-block-size: 0; border-color: transparent; border-radius: 0; box-shadow: none; }
+body:not(.zen) .desk.is-one > .ms-page > .ms-editor { min-block-size: 0; padding-block: 18px 30px; }
+body:not(.zen) .desk.is-one > #manuscript[data-typewriter="on"] > .ProseMirror { padding-block-end: 30px; }
+.scriv-page { cursor: text; }
+
+.scriv-rule {
+  display: flex; align-items: center; gap: 12px; padding: 18px 56px 4px;
+  background: var(--panel-2); border: 0; font: inherit; color: var(--muted);
+}
+.scriv-rule::before, .scriv-rule::after { content: ""; flex: 1 1 0; block-size: 1px; background: var(--line); }
+.scriv-rule .scriv-name {
+  flex: 0 1 auto; max-inline-size: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 12px; font-weight: 600;
+}
+.scriv-rule[aria-current] { color: var(--accent); }
+.scriv-rule.is-part { padding-block-start: 34px; color: var(--ink); }
+button.scriv-rule { cursor: pointer; }
+button.scriv-rule:hover { color: var(--accent); }
+button.scriv-rule:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 6px; }
+
+/* Zen shows the open chapter alone, in Zen's own column (environment.css) */
+body.zen .desk.is-one > :is(.scriv-rule, .scriv-page, .scriv-wait) { display: none; }
+
+/* a small screen has no room for a toolbar that stays: there it scrolls away with the page */
+@media (max-width: 1023px), (max-height: 640px) { body:not(.zen) .desk.is-one > #insertToolbar { position: static; } }
+
+@media (max-width: 560px) { .scriv-rule { padding-inline: 22px; } }

@@ -3196,7 +3196,7 @@ The **Covenant** (sidebar tool row → **Covenant**) keeps the people, places an
 
 - **Entries** are of five types — Character, Place, Thing, Group, Lore — each with a name, aliases ("Also called": nicknames, short forms), a one-line description, free notes, an optional picture from the book's image library, and tags. A picture an entry wears counts as a use in the image library (role "picture of an entry"), so the unused-picture cleanup never takes it; deleting it there clears the entry's picture and Undo puts it back.
 - **Changes, links and quick facts.** An entry can also hold *changes* (a note pinned to a passage by a quoted anchor that follows its passage through text added around it and chapter moves; a change whose pinned words are edited, or whose passage is deleted, is flagged to be marked again or removed, never dropped on its own; any change can be removed from Story so far, with Undo), *links* to other entries with a short label (shown from both ends), *quick facts* (fields the writer defines per type, with fantasy, science fiction and nonfiction starter sets) and an *AI context* setting (stored, hidden until BYOK exists). The card shows "Right now" (the latest change at or before the cursor) and folds Story so far and Details (a read-only formatted view of the Notes); Where it appears stays below the form. A change is marked from the desk with **Alt+M**, or, while underlines are on, from the small "Mark a change for …" menu that appears on selecting near a name; margin dots show where changes sit and never print or export. None of this is written to the book until used, so a book without it serializes as before.
-- **Series Covenant.** Project Settings has *Series* and *Number in series*. For a signed-in writer, books whose Series names match (case and spacing ignored) are offered one shared Covenant (`/api/series-covenants`, versioned with If-Match, a stale save answered 409). Joining is never automatic; same-name entries are asked about pair by pair (Same in both / Different) and nothing merges unasked; leaving or renaming the series asks first; new entries go to the series unless set to *Only this book*; the list filters All / Book / Series. Right now and Story so far read across the books in series order; while the open book or the change's book has no Number in series, that change is listed by book, order unknown, and never counts toward Right now. While the series cannot be read (signed out, offline, or not loaded yet), a change to the Series name in Project Settings is held, with a note beside the field, unless the shelf has no series Covenant of that name or nothing in the book depends on one; then the change goes through. Signed out, the series part says it needs an account; the rest works on the single book.
+- **Series Covenant.** Project Settings has *Series* and *Number in series*. For a signed-in writer, books whose Series names match (case and spacing ignored) are offered one shared Covenant (`/api/series-covenants`, versioned with If-Match, a stale save answered 409; a series the writer left is kept as a tombstone, migration 037: `DELETE` empties the doc and sets `deleted_at`, the revision keeps counting, lists and reads leave it out (the owner's `GET` is 410), a based `PUT` against it is 410 `BEUK-C804` (never a recreate) and a `PUT` with no revision revives it fresh (201); the studio's series net layer (`studio/src/covenant/net.ts` seriesGone) turns the save's 410 into letting the device's copy go and the read's 410 into 1.0's 404). Joining is never automatic; same-name entries are asked about pair by pair (Same in both / Different) and nothing merges unasked; leaving or renaming the series asks first; new entries go to the series unless set to *Only this book*; the list filters All / Book / Series. Right now and Story so far read across the books in series order; while the open book or the change's book has no Number in series, that change is listed by book, order unknown, and never counts toward Right now. While the series cannot be read (signed out, offline, or not loaded yet), a change to the Series name in Project Settings is held, with a note beside the field, unless the shelf has no series Covenant of that name or nothing in the book depends on one; then the change goes through. Signed out, the series part says it needs an account; the rest works on the single book.
 - **The book file.** Entries ride the book as a top-level `bible: { entries: [...] }` (`serializeBook` / `applyBookDoc`, normalized strictly by `bibleNormalize`). The key is written only when the book has at least one entry, so a book without a Covenant serializes exactly as before; a book arriving without one has none (one book's Covenant never leaks into the next). Nothing from the Covenant reaches EPUB, print, Word or any word count — self-check `bible.notexported` compares all of them with and without entries.
 - **Add from Story Insights** lists the names that Story Insights' *Names on stage* actually found in this book (`castData`, minus names the writer hid there), with their counts. Nothing is created until the writer picks a type for a name and presses Add; names already in the Covenant are marked as such. A book in a script without letter case (Arabic, Japanese…) gets an honest note, because Names on stage cannot find names there — entries are added by hand. The seed list shows Insights' own count (its capital-letter rule); the Covenant's own count (below) can differ by a few, because it also counts a name that opens a sentence and, in English, its plural.
 - **Mentions — the matching rule** (`bibleBuildMatcher` / `bibleScan`, pure):
@@ -4052,6 +4052,14 @@ Must fix before Suggest is switched on (final whole-branch review, 2026-12-11):
   passes any point whose anchors resolve, so "fails closed" above (an older
   build's tab), an IME's remote message mid-composition, and two tabs writing
   at once do not hold for points: a point can end one identical letter off.
+  **Closed for this build's tabs by the step writer, checked 2026-12-22**: the
+  two-tab property test now makes half its suggestions points and names the
+  letter each must stand before (next items). 80 random seeds green with the
+  writer on; with it off (`BEUK_STEP_WRITER=0`) the same test goes red. **Still
+  open: a tab running a build from before 2026-12-14**, whose writer rewrites
+  whole paragraphs and rides nothing. No words check was added: a point has no
+  words, and a check of the words around it would detach points two writers
+  type near. Reload every open tab when Suggest is switched on.
 - **A delete-only body write does not advance the clock,** so `bodyAt` "caught
   up" can be true before the deletion arrives (a loss only). Fix: one insertion
   in that transaction. **Fixed 2026-12-16.** `writeFields` (`chapters/chop.ts`)
@@ -4099,15 +4107,18 @@ Must fix before Suggest is switched on (final whole-branch review, 2026-12-11):
   `studio/test/revision-suggest-property.test.ts` (red without the fix).
 - **The property test's two-tab check is words-only** in about 12% of its
   placed checks: those do not check that a suggestion is on its own words.
+  **Fixed 2026-12-22.** A second run of the same seeds ("tagged") gives every
+  "said" a letter spacing of its own, which travels with the letters, so each
+  placed check names the owner: none is words-only.
 
-- **Open, deferred: the caret after a redo in a chapter that holds a
-  suggestion.** After a drag, redo puts the caret at a different place than in a
-  chapter without a suggestion (observed: 32 vs 1). The suggestion plugin's own
-  placing transaction, which follows each undo there, clears the caret y-tiptap
-  saved for the render. Split and join are unaffected. Pre-existing on this
-  branch (observed identical at 81466a02), open, and to be fixed before Suggest
-  is switched on. Task 5's caret test compares the wrapped and the bare undo in
-  the same chapter, so it does not cover this.
+- **The caret after a redo in a chapter that holds a suggestion.** After a
+  drag or typing, redo put the caret at a different place than in a chapter
+  without a suggestion: the redraw that follows each undo there is a dispatch,
+  and any dispatch made y-tiptap forget the caret it had kept for the redo.
+  **Fixed 2026-12-22.** `dispatchBeside` (`revision/plugin.ts`) puts that caret
+  back after a dispatch that only redraws suggestions.
+  `studio/test/revision-suggest-undo-caret.test.ts` compares the same chapter
+  with and without a suggestion.
 
 **Also known**
 - **An input method's interim text still syncs.** It is written to the
@@ -8190,6 +8201,33 @@ matter untouched) and undoes it.
 
 **Not verified.** Firefox and Safari. What a screen reader speaks. The
 14 translations are drafts no native speaker has read.
+
+## Studio: Scrivenings, the book as one page (2.0, 2026-12-22)
+
+`studio/src/scrivenings/`. The switch (`#btnScrivenings`, in the toolbar's last group beside Zen; above the page for
+a circle's read-only member, who has no toolbar) is a device setting, `beuk.scrivenings.v1`; nothing is written to
+the book.
+
+- **One editor.** The open chapter is the Desk's ordinary editor, in its place in the run; every other body chapter
+  is drawn once by `pageDom.ts` with the same schema and the same markup, and no editor. Suggest mode, comments, an
+  Agora member's read-only state, scene cards, the streak and everything that asks `activeEditor()` depend on there
+  being one. A live editor per chapter was drafted on 2026-12-07 and not used for that reason.
+- **What is on the page** (`runRows`): body sections in book order. A Part is its name; generated pages are left out.
+- **Moving between chapters** (`useRunMoves`): a click opens the chapter with the caret at the clicked point and the
+  page held still, which works because a drawn chapter and an edited one have the same height; the browser check
+  compared both for every chapter it opened. Up and Down cross a chapter's edge only from its first or last line.
+- **Redrawing**: a drawn chapter follows its own text (another tab, a circle, Find & Replace) through `watchBook`.
+- **Measured** (headless Chromium, 4 cores): The Three Musketeers (79 sections, 1.29 M characters) turns on in 514
+  ms, and typing to paint is 17 ms p50, 23 ms p95 with the 67 other pages on screen.
+- **Zen** shows the open chapter alone. Its column rules (`environment.css`) had named `#panelContent > .desk`, which
+  the split view's two wrappers broke, so `#manuscript` no longer scrolled inside itself; they now name the wrappers.
+
+## Studio: research files in the side pane (2.0, 2026-12-22)
+
+`FilesRefTab` in `studio/src/revision/SplitReferencePane.tsx`: the Notebook's own `RsView` (exported, with an `id`
+so both can stand on the page) over the files `readResearch` gives, chosen from a list. The tab is there only while
+the book has research files; the device remembers the tab, so a book without any opens the pane on its first tab.
+Nothing is written. Headless Chromium has no PDF viewer: there a PDF was checked to its frame, not to its pages.
 
 ## Gemini drops: the first pass (tools/gemini-drop)
 

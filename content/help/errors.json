@@ -455,6 +455,23 @@
       "sources": ["src/routes/user-themes.ts PUT 409, DELETE 409"]
     },
     {
+      "code": "BEUK-C804",
+      "category": "saving",
+      "title": "This series Covenant was removed on another device",
+      "severity": "warning",
+      "says": [
+        { "from": "server", "code": "HTTP 410", "text": "series removed: this series was left or renamed on another device" }
+      ],
+      "cause": "You left or renamed this series on one device while another device still held an unsent edit to its Covenant. The shelf keeps a record that the series went, so the unsent edit was refused rather than making the series again behind your back.",
+      "steps": [
+        "Nothing was overwritten: the removal stands, and this device stops saving the old series.",
+        "To have the series again, join it from the book's settings; the Covenant starts fresh."
+      ],
+      "guide": "saving",
+      "maps": { "epubcheck": [], "validator": [], "http": [], "store": [] },
+      "sources": ["src/routes/series-covenants.ts PUT 410, GET 410 (not mapped as an HTTP status in search: a bare 410 is the closed share link, BEUK-H410; the studio answers this one itself and never shows the status)"]
+    },
+    {
       "code": "BEUK-L901",
       "category": "saving",
       "title": "This browser is blocking storage",

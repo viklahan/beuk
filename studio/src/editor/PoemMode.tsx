@@ -104,6 +104,10 @@ export function usePoem(section: Y.Map<unknown> | null): Poem {
   return p;
 }
 
+/** The page's classes for a poem (poem.css), with their leading space; none for prose. */
+export const poemClasses = (p: Poem): string =>
+  p.on ? ' ms-poem ms-poem-' + p.align + (p.gap !== 'normal' ? ' ms-poem-gap-' + p.gap : '') + (p.bg ? ' ms-poem-bg ms-poem-bg-' + p.bg : '') : '';
+
 const EMPTY_CADENCE: PoemCadence = { lines: 0, stanzas: 0, activeLine: 0, activeSyllables: 0, showSyllables: false };
 const sameCadence = (a: PoemCadence, b: PoemCadence) =>
   a.lines === b.lines && a.stanzas === b.stanzas && a.activeLine === b.activeLine && a.activeSyllables === b.activeSyllables && a.showSyllables === b.showSyllables;

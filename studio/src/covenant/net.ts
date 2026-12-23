@@ -1,4 +1,4 @@
-import { cloudFacts, covEnv, shelfEnv, type Closure } from '../closure/index';
+import { closureT, cloudFacts, covEnv, pageToast, shelfEnv, type Closure } from '../closure/index';
 import { covRun, covSettle, resumeOn } from './covenant';
 
 /* 1.0's apiFetch / apiFetchReal (client/index.html "transport"), for the series Covenant: the guards run first and
@@ -50,8 +50,42 @@ export function installSeriesNet(c: Closure): void {
   const ask0 = net.ask;
   if ((net as { __beuk?: boolean }).__beuk) return;
   (net as { __beuk?: boolean }).__beuk = true;
-  net.fetch = (path, opts) => resumeOn(fetch0(path, opts));
+  net.fetch = (path, opts) => resumeOn(seriesGone(c, path, opts, fetch0(path, opts)));
   net.ask = (spec) => resumeOn(ask0(spec));
+}
+
+/* Roadmap "Series tombstone". The shelf keeps a record of a series the writer left or renamed (migration 037), and
+   answers 410 to it instead of 404. 1.0's code reads a 404 on its save as "the row went, make it again from this
+   device's copy" (bibleSeriesAnswer), which is exactly how a series left on one device came back from another's
+   unsent edit; it has no 410 branch at all, so without this the save would be counted waiting and sent every 30 s
+   for ever. Here a 410 on the save drops the series from the desk (the removal stands; the unsent edit is not
+   saved, and the writer is told once), and a 410 on the read is handed to 1.0 as the 404 it knows: no row, so the
+   join offer may ask again, which is the one way back (a PUT with no revision revives the tombstone, on purpose). */
+const SERIES_PATH = '/api/series-covenants/';
+type Answer = { __status?: number; __body?: unknown } | null | undefined;
+function seriesGone(c: Closure, path: string, opts: Record<string, unknown>, answer: unknown): unknown {
+  if (!path.startsWith(SERIES_PATH)) return answer;
+  const key = decodeURIComponent(path.slice(SERIES_PATH.length));
+  const handle = (res: Answer): Answer => {
+    if (!res || res.__status !== 410) return res;
+    const method = String(opts.method || 'GET').toUpperCase();
+    if (method === 'GET') return { ...res, __status: 404 };
+    if (method === 'PUT') {
+      const s = c.vars.bibleSeries as { key?: string } | null | undefined;
+      if (s && s.key === key) {
+        // The removal on the other device stands; this device's copy is let go (bibleSeriesSet(null) clears its
+        // dirty, pending and conflict state too), and nothing is sent again.
+        c.api.bibleSeriesSet(null);
+        // the copy 1.0 keeps in hand for "the same series came back": put back, it would be sent, refused and told again
+        (c.api.bibleSeriesSync as { last?: unknown }).last = null;
+        pageToast.fn(closureT()('bible.seriesGone'), 'cloud-off');
+      }
+    }
+    return res;
+  };
+  return answer && typeof (answer as Promise<unknown>).then === 'function'
+    ? (answer as Promise<Answer>).then(handle)
+    : handle(answer as Answer);
 }
 
 /* A series save that failed while the shelf was reachable (a network blip mid-PUT) is counted waiting
