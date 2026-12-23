@@ -4,6 +4,25 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-23 — A messy EPUB no longer lands in one chapter
+
+Some tools write an EPUB with the whole book in one file and every title as an ordinary line. Such a book came in as one
+huge Preface, and the card only offered to repair it. Now Beuk repairs it as it comes in.
+
+**Where the chapters come from.** Beuk reads what the file does say: its navigation list, the contents page the writer
+typed, the style its titles share. If the file says nothing, Beuk reads its layout. The words stay as they stand. The
+card says how many sections Beuk opened this way, and one press imports the file as it is instead.
+
+**The same for the other formats.** A Word, RTF, OpenDocument or text file with no headings at all is repaired the same
+way when it would otherwise come in as a mess.
+
+**EPUBs other tools wrote badly.** Beuk now opens ones it used to refuse or misread: a missing container file, an empty
+reading order, file names in the wrong case, old text encodings, a stray "&" in the book's details, a chapter title that
+is only a picture.
+
+**What it cannot mend, it says.** The card says when the EPUB lists pages it does not hold, and when a long book
+stays in one section because nothing in it says where a chapter begins.
+
 ## 2026-12-23 — Aris, Beuk's own editor, reads your book
 
 Aris has a button of her own in the sidebar. Press it and she reads the book and raises ten things at most. She works
