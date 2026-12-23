@@ -48,9 +48,12 @@ let pdfLib: PdfLib;
 type Zip = new () => { file: (p: string, s: string, o?: Rec) => void; generateAsync: (o: Rec) => Promise<Uint8Array> };
 const zipOf = () => new ((globalThis as Rec).JSZip as Zip)();
 let make: (e: Rec) => { api: Api };
+let given: Rec = {}; /* what a test supplies beside the stand-ins (setupImport's `supply`) */
 
-/** Call in beforeAll: the page's import lifted into a module of its own (`what` names it; `roots` are added to the import's own). */
-export async function setupImport(what: string, roots: string[] = []): Promise<void> {
+/** Call in beforeAll: the page's import lifted into a module of its own (`what` names it; `roots` are added to the import's own;
+ *  `supply`: names the page gets from outside itself, with their values, as the studio supplies repairForImport). */
+export async function setupImport(what: string, roots: string[] = [], supply: Rec = {}): Promise<void> {
+  given = supply;
   loadMammoth();
   pdfLib = (await import(/* @vite-ignore */ pathToFileURL(path.join(import.meta.dirname, '..', '..', 'node_modules', 'pdf-lib', 'cjs', 'index.js')).href)) as unknown as PdfLib;
   const g = globalThis as Rec;
@@ -64,19 +67,20 @@ export async function setupImport(what: string, roots: string[] = []): Promise<v
   const epubClosure = readFileSync(path.join(import.meta.dirname, '..', '..', 'src', 'book', 'epub', 'closure.ts'), 'utf8');
   const stubs = ORACLE_STUBS.filter((n) => !['applySampleBookSync', 'irOpenReport', 'bibleBookArrived', 'markWritingActivity', 'noteBookEdited', 'pdfLoadLib'].includes(n));
   const all = [...new Set(['applyBookDoc', 'buildEmptyBook', 'snapshotBookDoc', 'readImportFile', 'pdfExtract', 'importPdfExtracted', 'irTallyPdf', 'irTallyWrite', 'irTallyLast', ...roots])];
-  const out = await buildTestModule(HTML, epubClosure, { roots: all, supplied: [...new Set([...stubs, 'pdfLoadLib', 'cloudHeartbeat', 'localMarkDirty', 'cloudAutosaveTick', 'renderShelfList', 'cloudLoadShelf'])], what, fileReaders: ['bulkFileToData', 'samplePicB64'], prefix: 'IMPORT_GIVEN', fn: 'createImportGiven', title: "1.0's import, as given (tests only)" });
+  const out = await buildTestModule(HTML, epubClosure, { roots: all, supplied: [...new Set([...stubs, ...Object.keys(supply), 'pdfLoadLib', 'cloudHeartbeat', 'localMarkDirty', 'cloudAutosaveTick', 'renderShelfList', 'cloudLoadShelf'])], what, fileReaders: ['bulkFileToData', 'samplePicB64'], prefix: 'IMPORT_GIVEN', fn: 'createImportGiven', title: "1.0's import, as given (tests only)" });
   const code = (out.code as string).replace(/^export (const|function) /gm, '$1 ') + '\nreturn createImportGiven(env);';
   make = (e: Rec) => new Function('env', code)(e) as { api: Api };
 }
 
 /** The file read into an empty book: the book's sections, the import report with its tally, and the module's own functions. */
 /** `more` rides on the file as handleImportFile's zip step puts it there (a zipped Markdown file's `beukAssets`: its pictures, each { file, zipPath }) */
-export async function importFile(name: string, bytes: Uint8Array | null, text: string, more: Record<string, unknown> = {}): Promise<Got> {
+/** `opts` are readImportFile's own (`asIs`: the file as it is, no repair) */
+export async function importFile(name: string, bytes: Uint8Array | null, text: string, more: Record<string, unknown> = {}, opts?: Rec): Promise<Got> {
   document.body.innerHTML = markup.summary + markup.reopen + markup.report + markup.fileInput;
-  const m = make(env());
+  const m = make({ ...env(), ...given });
   m.api.applyBookDoc(m.api.buildEmptyBook());
   const buf = () => { const b = bytes || new TextEncoder().encode(text); const ab = new ArrayBuffer(b.length); new Uint8Array(ab).set(b); return ab; };
-  const rep = ((await m.api.readImportFile({ name, arrayBuffer: async () => buf(), text: async () => text, ...more })) as () => Got['rep'])();
+  const rep = ((await m.api.readImportFile({ name, arrayBuffer: async () => buf(), text: async () => text, ...more }, opts)) as () => Got['rep'])();
   const doc = m.api.snapshotBookDoc() as { sections: Sec[]; images?: Rec[] };
   return { secs: doc.sections, rep, tally: rep.tally as Tally, api: m.api, images: doc.images || [] };
 }
@@ -89,7 +93,7 @@ export function standInCanvas(): void {
 /** The page's own functions over an empty book, no file read: for a test that sets a book's stored text itself. */
 export function freshApi(): Api {
   document.body.innerHTML = markup.summary + markup.reopen + markup.report + markup.fileInput;
-  const m = make(env());
+  const m = make({ ...env(), ...given });
   m.api.applyBookDoc(m.api.buildEmptyBook());
   return m.api;
 }

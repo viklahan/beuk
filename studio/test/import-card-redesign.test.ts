@@ -337,7 +337,7 @@ describe('the full account: the same report, part by part', () => {
     expect(ids.length, 'no item twice').toBe(new Set(ids).size);
     expect([...ids].sort(), 'every item in, a row out').toEqual(rep.items.map((it) => it.id).sort());
     const PART: Record<string, string[]> = {
-      look: ['repairFlag', 'mdImage', 'noteOrphan', 'refOrphan', 'txtMarks', 'pdfHyphenAsk', 'pdfHyphenAskAll', 'pdfDashKept', 'pdfTableUnsure', 'pdfNoteUnsure', 'txtLinesKept', 'txtLinesUnsure', 'noteMark', 'pdfNoText', 'pdfBadGlyphs', 'pdfBadGlyphsMany', 'pdfRtl', 'pdfSpacedUnsure'],
+      look: ['repairFlag', 'epubMissing', 'mdImage', 'noteOrphan', 'refOrphan', 'txtMarks', 'pdfHyphenAsk', 'pdfHyphenAskAll', 'pdfDashKept', 'pdfTableUnsure', 'pdfNoteUnsure', 'txtLinesKept', 'txtLinesUnsure', 'noteMark', 'pdfNoText', 'pdfBadGlyphs', 'pdfBadGlyphsMany', 'pdfRtl', 'pdfSpacedUnsure'],
       looks: ['mono', 'smallcaps', 'underline', 'subsup', /* no 'strike': every reader keeps it as <s> (BEUK:supsubs) */ 'headers', 'fmtHeading', 'textbox', 'lists', 'nestedList', 'emphasis'],
       aside: ['pdfTableHeads', 'pdfNoteRules', 'bareHeading', 'break', 'comments', 'emptyHeading', 'links', 'mammoth', 'markup', 'toc', 'tracked', 'txtRules', 'lifted', 'pdfHeads', 'pdfToc', 'pdfHalfTitle', 'pdfTiny', 'pdfRotated', 'pdfLinks'],
       repair: ['repairFix'], // what the repair changed (BEUK:importrepair); what it only noticed stands under look
@@ -345,7 +345,7 @@ describe('the full account: the same report, part by part', () => {
       filed: ['chapter', 'demoted', 'matter', 'dedicationLike', 'poemDetected'], // dedicationLike: a Preface that reads like a dedication, beside the page it names; poemDetected: a chapter filed as a poem (BEUK:poemmode), with its way back to prose
       read: ['pdfLimits', 'pdfStyles', 'pdfSmallCaps', 'pdfSpaced', 'pdfHyphens', 'pdfHyphenOpen', 'pdfHyphenDigit', 'pdfColumns'],
       notes: ['notes', 'image', 'imageDropped', 'imageLost', 'table', 'tableLimit', 'tablePics', 'picAltJoined', 'pdfImagesLost', 'pdfBackdrops', 'pdfMasks', 'pdfDupImages'],
-      book: ['language', 'meta', 'metaKept', 'glued', 'frontmatter', 'rtfUtf8', 'arcCopy', 'repairOffer', 'fewChapters', 'contentsTitles'], // arcCopy: what the file is (an advance review copy), beside the book's other details; repairOffer: the offer to rebuild a styleless file's structure (BEUK:importrepair); fewChapters: new pages of the file that did not come in as chapters (BEUK:fewchapters); contentsTitles: lines the file's contents page names that came in as plain lines (BEUK:contentstitles)
+      book: ['language', 'meta', 'metaKept', 'glued', 'frontmatter', 'rtfUtf8', 'arcCopy', 'repairOffer', 'fewChapters', 'contentsTitles', 'madeTitles', 'oneSection'], // madeTitles, oneSection: sections the import opened by itself, and a book that stayed in one (BEUK:epubwild); arcCopy: what the file is (an advance review copy), beside the book's other details; repairOffer: the offer to rebuild a styleless file's structure (BEUK:importrepair); fewChapters: new pages of the file that did not come in as chapters (BEUK:fewchapters); contentsTitles: lines the file's contents page names that came in as plain lines (BEUK:contentstitles)
     };
     const partOf = (r: Element) => (r.closest('.ir-part') as HTMLElement).id.replace('ir-g-', '');
     const where: Record<string, string> = {};

@@ -343,6 +343,22 @@ n. The front matter is as in 1.2, and the date is the folder's. A bodyFont or he
    fails. (parsePost)
 o. A new article's date is a day on the calendar; it is the date set in the editor. (desk; see D1)
 
+The v7 prompt's sourcing rules (V, 2026-12-07; the Beuk editor prompt v7, sections 2 and 6), in
+src/blog/sourcing.ts. (p is left for the 3D tour of an Anatomy article.)
+q. No link in the article text: a source goes in the Sources list at the end, and the text names it ("All
+   sources go in the end - no links on the article text"). A link to one of beuk.studio's own pages (/blog/…,
+   or any address starting with /) is no source, and m checks it; a note mark is the Sources list's own, and
+   the blog hides it from the reader (render.ts, withoutNoteMarks). (test)
+r. At most one Beuk line: a pull quote with no <cite> under it is our own ("Keep 1 beuk quote per article").
+   (test)
+s. No pull quote twice. (test)
+t. No two sources share a link (v7, section 6). (test)
+
+The Beuk editor's v7 shape findings (beuk_editor.py, check_shape): a pull quote after the introduction and at
+most one in each body section, none in the conclusion, never repeated; one Beuk line at most, after the
+introduction; no link in the article text. A section with no pull quote is not flagged, since an article may
+hold any number (a, V, 2026-12-12).
+
 The Beuk editor's findings are a separate list: shown for a person to read, never blocking.
 
 

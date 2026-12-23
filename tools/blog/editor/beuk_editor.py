@@ -5,7 +5,9 @@
         [--json <out.json>]
 
 What it checks:
-- shape: lede introduction, pull quote, 3-4 body sections, conclusion, rotating closer, length, figures
+- shape: lede introduction, pull quote, 3-4 body sections, conclusion, rotating closer, length, figures; v7's pull
+  quotes (none in the conclusion, one per section at most, never repeated, one Beuk line at most) and no links in the
+  article text
 - voice: orders to the reader, advice labels, first-person phrases
 - facts, against the original: new numbers and names, dropped qualifiers, figures and names that never stand
   together in the original, survey results read as cause, new certainty
@@ -191,8 +193,39 @@ def check_shape(fm, body, prompts_text, previous_closer):
     intro_pull = [b for b in intro if b.startswith('<aside class="pull">')]
     if not intro_pull:
         out.append(find("shape.pull", text(pulls[0]) if pulls else "", "no pull quote between the introduction and the body"))
-    if len(pulls) > 1:
-        out.append(find("shape.pull", text(pulls[1]), "more than one pull quote"))
+    # v7 (V, 2026-12-07): one pull quote after the introduction and one in each body section, never repeated; the
+    # conclusion takes none; at most one Beuk line (a pull quote with no one named under it), after the introduction.
+    # Any number is allowed in the desk (V, 2026-12-12), so a section without one is not flagged.
+    if len(intro_pull) > 1:
+        out.append(find("shape.pull", text(intro_pull[1]), "more than one pull quote after the introduction"))
+    kind_ = closer_kind(secs[-1][0]) if secs else None
+    flagged = set()
+    conclusion = secs[-2][0] if kind_ and len(secs) >= 2 else None
+    for h, bl in secs[:-1] if kind_ else secs:
+        sp = [b for b in bl if b.startswith('<aside class="pull">')]
+        if h == conclusion and sp:
+            flagged.add(sp[0])
+            out.append(find("shape.pull", text(sp[0]), f"a pull quote in the conclusion ({h}): the conclusion takes none"))
+        elif len(sp) > 1:
+            out.append(find("shape.pull", text(sp[1]), f"more than one pull quote in “{h}”: one per section"))
+    said = lambda q: re.sub(r"<(cite|p class=\"by\")\b.*?</(cite|p)>", "", q, flags=re.S)
+    seen = set()
+    for q in pulls:
+        key = text(re.sub(r"<sup\b.*?</sup>", "", said(q))).lower()
+        if key and key in seen:
+            out.append(find("shape.pull", text(said(q)), "the same pull quote twice: never repeated"))
+        seen.add(key)
+    ours = [q for q in pulls if "<cite" not in q and '<p class="by"' not in q]
+    if len(ours) > 1:
+        flagged.add(ours[1])
+        out.append(find("shape.beuk-line", text(ours[1]), f"{len(ours)} Beuk lines (pull quotes that name no one); at most one"))
+    for b in [b for h, bl in secs for b in bl if b in ours and b not in flagged]:
+        out.append(find("shape.beuk-line", text(b), "a Beuk line inside a section: the article's one Beuk line goes after the introduction"))
+    # v7 layout: no links in the article text; sources only at the end (a link to the blog's own pages is no source)
+    head = body.split('<section class="sources">')[0]
+    for m in re.finditer(r'<a href="([^"#/][^"]*)"[^>]*>(.*?)</a>', head, re.S):
+        out.append(find("layout.link", sentence_at(text(head), len(text(head[:m.start()]))),
+                        f"links to {m.group(1)} in the article text: sources go only in the list at the end"))
     for i, b in enumerate(intro):
         if b.startswith('<aside class="pull">') and i + 1 < len(intro) and intro[i + 1] == "<hr />":
             out.append(find("shape.hr-after-pull", text(b), "an <hr /> after the pull quote: its own rules are the break"))

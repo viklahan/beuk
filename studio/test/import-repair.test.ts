@@ -17,9 +17,10 @@ import markup from '../src/generated/import-markup.json';
 
 /* The import repair (work order 2026-12-08, BEUK:importrepair): a manuscript that arrives with no styles at all —
    Valhalla's "The Glass Harbor", every paragraph "Normal", 30 chapters typed six ways, 3 parts, running headers, a typed
-   contents page, hard-wrapped lines — imported into 20 chapters, no parts and a junk first chapter. The repair is opt-in
-   (V, 2026-12-09): asked for, the import reads the package's own paragraphs and takes the repair's pieces into the book;
-   not asked for, the import is exactly what it was. The specimen's text is made up (tests/fixtures/import-repair). */
+   contents page, hard-wrapped lines — imported into 20 chapters, no parts and a junk first chapter. The repair was opt-in
+   (V, 2026-12-09) until V, 2026-12-22: "such blatant FAIL we fix it right away. We do not leave the writer with such a
+   mess". Now the import does it by itself where the plain reading would be a mess, and "import it as the file has it"
+   (asIs) gives exactly the import there was before. The specimen's text is made up (tests/fixtures/import-repair). */
 
 type Rec = Record<string, unknown>;
 const t = (k: string, p?: Rec) => translate({ packs: { en: en as Pack }, pluralForms: meta.pluralForms as PluralForms }, 'en', k, p);
@@ -56,14 +57,14 @@ async function docx(paras: [string | null, string][]): Promise<Uint8Array> {
   return z.generateAsync({ type: 'uint8array' });
 }
 let lastApi: Api | null = null;
-async function importDocx(bytes: Uint8Array, o: { supplied: boolean; repair: boolean; pages?: boolean; contents?: boolean; name?: string }): Promise<{ rep: Rep; secs: Sec[]; doc: Rec }> {
+async function importDocx(bytes: Uint8Array, o: { supplied: boolean; repair: boolean; pages?: boolean; contents?: boolean; asIs?: boolean; name?: string }): Promise<{ rep: Rep; secs: Sec[]; doc: Rec }> {
   document.body.innerHTML = markup.summary + markup.reopen + markup.report + markup.fileInput;
   const m = make(env(o.supplied));
   lastApi = m.api;
   m.api.applyBookDoc(m.api.buildEmptyBook());
   const buf = () => { const ab = new ArrayBuffer(bytes.length); new Uint8Array(ab).set(bytes); return ab; };
   const file = { name: o.name || 'book-valhalla-en.docx', arrayBuffer: async () => buf(), text: async () => new TextDecoder('utf-8').decode(bytes) };
-  const rep = ((await m.api.readImportFile(file, o.repair ? (o.pages ? { repair: true, pages: true } : o.contents ? { repair: true, contents: true } : { repair: true }) : undefined)) as () => Rep)();
+  const rep = ((await m.api.readImportFile(file, o.repair ? (o.pages ? { repair: true, pages: true } : o.contents ? { repair: true, contents: true } : { repair: true }) : o.asIs ? { asIs: true } : undefined)) as () => Rep)();
   const doc = m.api.snapshotBookDoc() as Rec & { sections: Sec[] };
   return { rep, secs: doc.sections, doc };
 }
@@ -93,12 +94,12 @@ const setup = () => (ready ??= (async () => {
   const code = (out.code as string).replace(/^export (const|function) /gm, '$1 ') + '\nreturn createImportRepair(env);';
   make = (e: Rec) => new Function('env', code)(e) as { api: Api };
 })());
-describe('the import repair, opt-in: a manuscript with no styles at all', () => {
+describe('the import repair: a manuscript with no styles at all', () => {
   beforeAll(setup, 180_000);
 
-  it('not asked for, the import is exactly what it was: the module supplied changes nothing', async () => {
+  it('imported as the file has it, the import is exactly what it was: the module supplied changes nothing', async () => {
     const without = await importDocx(SPECIMEN, { supplied: false, repair: false });
-    const supplied = await importDocx(SPECIMEN, { supplied: true, repair: false });
+    const supplied = await importDocx(SPECIMEN, { supplied: true, repair: false, asIs: true });
     expect(shape(supplied.secs)).toEqual(shape(without.secs));
     /* the report is the same too, but for the one thing the module adds: the card's offer to repair */
     expect(supplied.rep.items.map((i) => i.kind).filter((k) => k !== 'repairOffer')).toEqual(without.rep.items.map((i) => i.kind));
@@ -109,15 +110,28 @@ describe('the import repair, opt-in: a manuscript with no styles at all', () => 
     expect(without.secs.filter((s) => s.type === 'part')).toHaveLength(0);
   }, 120_000);
 
-  it('the plain import offers the repair on its card: the file names no heading, and its layout reads as thirty chapters in three parts', async () => {
-    const { rep } = await importDocx(SPECIMEN, { supplied: true, repair: false });
-    const offer = rep.items.find((i) => i.kind === 'repairOffer');
-    expect(offer && offer.data).toMatchObject({ found: 30, foundParts: 3, headers: 50, contents: true, wrapped: 50 });
-    expect((offer!.data as Rec).chapters).toBeLessThan(30);
+  it('nobody asked: the plain import repairs it by itself, says so, and gives the way back (V, 2026-12-22: "we fix it right away")', async () => {
+    const { rep, secs } = await importDocx(SPECIMEN, { supplied: true, repair: false });
+    const asked = await importDocx(SPECIMEN, { supplied: true, repair: true });
+    /* the same book the button used to give: thirty chapters, three parts */
+    expect(shape(secs)).toEqual(shape(asked.secs));
+    expect(secs.filter((s) => s.type === 'chapter')).toHaveLength(30);
+    expect(secs.filter((s) => s.type === 'part')).toHaveLength(3);
+    expect(rep.items.some((i) => i.kind === 'repairOffer')).toBe(false);
+    expect(rep.items.find((i) => i.kind === 'madeTitles')!.data).toMatchObject({ by: 'layout' });
+  }, 120_000);
+
+  it('the card says the chapters were found, and its button imports the file as it is; that import offers the repair again', async () => {
+    await importDocx(SPECIMEN, { supplied: true, repair: false });
     lastApi!.irRenderReport();
-    const box = document.querySelector('#irBody .ir-repair');
-    expect(box && box.textContent).toContain('Read by its layout, this file has 30 chapters');
-    expect(box!.querySelector('[data-irrepair]')!.textContent).toBe('Repair the structure');
+    const made = document.querySelector('#irBody .ir-made');
+    expect(made && made.textContent).toContain('sections your file does not mark as such');
+    expect(made!.querySelector('[data-irrepair="asis"]')!.textContent).toBe('Import it as the file has it');
+    const { rep } = await importDocx(SPECIMEN, { supplied: true, repair: false, asIs: true });
+    expect(rep.items.some((i) => i.kind === 'madeTitles')).toBe(false);
+    expect(rep.items.find((i) => i.kind === 'repairOffer')!.data).toMatchObject({ found: 30, foundParts: 3 });
+    lastApi!.irRenderReport();
+    expect(document.querySelector('#irBody .ir-repair [data-irrepair]')!.textContent).toBe('Repair the structure');
   }, 120_000);
 
   it('a repaired import makes no offer of its own, and a file whose headings Word names is never offered the repair', async () => {
@@ -369,7 +383,7 @@ describe('a file that came in without its chapters says so on the card', () => {
     const fine = await importDocx(await docx(STORIES.flatMap((t, i) => [['Heading1', '\f' + t], [null, PROSE + ' ' + i + '.']] as [string | null, string][])), { supplied: true, repair: false });
     expect(fine.secs.filter((s) => s.type === 'chapter')).toHaveLength(6);
     expect(few(fine.rep)).toBeUndefined();
-    const offered = await importDocx(SPECIMEN, { supplied: true, repair: false });
+    const offered = await importDocx(SPECIMEN, { supplied: true, repair: false, asIs: true });
     expect(offered.rep.items.some((i) => i.kind === 'repairOffer')).toBe(true);
     expect(few(offered.rep)).toBeUndefined();
   }, 120_000);
@@ -467,8 +481,8 @@ describe('a file whose contents page names sections that came in as plain lines'
   const named = (secs: Sec[], title: string) => secs.find((s) => s.title === title);
 
   it('imported as it is, the stories run into the preface; the card says how many sections the contents page names, and offers its repair', async () => {
-    const { rep, secs } = await importDocx(await epub(), { supplied: true, repair: false, name: 'made-up.epub' });
-    /* the import as it was: the words, as one preface (the bug, still the plain import: nothing moves on its own) */
+    const { rep, secs } = await importDocx(await epub(), { supplied: true, repair: false, asIs: true, name: 'made-up.epub' });
+    /* the file as it is, which the writer asked for: the words, as one preface */
     expect(loose(named(secs, 'Preface')!.content)).toContain(loose(story(3)[1]));
     expect(secs.some((s) => s.title === 'The Red Kite')).toBe(false);
     expect((rep.tally as Rec).unaccounted).toBe(0);
@@ -481,6 +495,17 @@ describe('a file whose contents page names sections that came in as plain lines'
     expect(box && box.textContent).toContain('the file’s contents page names 5 sections that came in as plain lines');
     expect(box!.querySelector('[data-irrepair="contents"]')!.textContent).toBe('Repair the structure');
     expect(box!.textContent).toContain('opens a section at each line the contents page names');
+  }, 120_000);
+
+  it('nobody asked: the plain import opens the sections the contents page names, and the card says so', async () => {
+    const { rep, secs } = await importDocx(await epub(), { supplied: true, repair: false, name: 'made-up.epub' });
+    const asked = await importDocx(await epub(), { supplied: true, repair: true, contents: true, name: 'made-up.epub' });
+    expect(secs.map((s) => [s.type, s.title, s.content])).toEqual(asked.secs.map((s) => [s.type, s.title, s.content]));
+    expect(secs.map((s) => s.title).filter((x) => STORIES.includes(x))).toEqual(STORIES);
+    expect(loose(named(secs, 'Preface')!.content)).toBe(loose('Dear reader, ' + PROSE + '.'));
+    expect((rep.tally as Rec).unaccounted).toBe(0);
+    expect(offer(rep)).toBeUndefined();
+    expect(rep.items.find((i) => i.kind === 'madeTitles')!.data).toMatchObject({ by: 'contents' });
   }, 120_000);
 
   it('asked for from the card: a section at each line the contents page names, titled as typed, each holding its own words', async () => {

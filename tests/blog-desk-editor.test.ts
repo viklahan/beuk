@@ -134,11 +134,11 @@ test('a new article is the blog shape in empty blocks, every one of them readabl
 
 // ---------------------------------------------------------------- the article rules (spec 3), checked on every save
 
-test('the article rules: every published article keeps all fifteen', () => {
+test('the article rules: every published article keeps all nineteen', () => {
   const blog = loadBlogContent('en');
   for (const p of blog.posts) {
     const checks = checkArticle({ text: readFileSync(path.join(p.dir, 'post.html'), 'utf8'), slug: p.slug, dir: p.dir, published: blog });
-    assert.deepEqual(checks.map((c) => c.rule), [...'abcdefghijklmno']);
+    assert.deepEqual(checks.map((c) => c.rule), [...'abcdefghijklmnoqrst']);
     assert.deepEqual(checks.filter((c) => c.status !== 'pass').map((c) => `${c.rule}: ${c.says}`), [], p.slug);
     assert.ok(checks.every((c) => c.says.length > 5), `${p.slug}: each check says something`);
   }
@@ -200,6 +200,17 @@ test('the article rules: each one names what is wrong, in words', () => {
     one('m', text.replace('</p>\n', '<a href="/blog/no-such-post">x</a></p>\n'), /no-such-post/);
     one('n', text.replace(/^title: .*\n/m, ''), /title/);
     one('o', text.replace(/^date: .*$/m, `date: ${blog.posts.find((q) => q.slug !== p.slug)!.date}`), /already has/);
+    // q to t, the v7 prompt's sourcing rules (V, 2026-12-07: "All sources go in the end - no links on the article text";
+    // "Keep 1 beuk quote per article"; a pull quote never repeated; two sources never share a link)
+    one('q', text.replace('</p>\n', ' <a href="https://example.org/guide">the guide</a></p>\n'), /^q: “the guide” links to example\.org in the article text: a source goes in the Sources list at the end/);
+    assert.ok(!fails(text.replace('</p>\n', ' <a href="/blog/free-fonts-ebooks">fonts</a></p>\n')).some((f) => f.startsWith('q: ')), 'a link to another post is no source');
+    const ours = '<aside class="pull">\n<p>Ours, one.</p>\n</aside>\n';
+    assert.ok(!fails(text.replace('<h2>', `${ours}<h2>`)).some((f) => f.startsWith('r: ')), 'one Beuk line passes');
+    one('r', text.replace('<h2>', `${ours}<h2>`).replace(/(<h2>[^\n]*<\/h2>\n<p>[^\n]*<\/p>\n)/, '$1<aside class="pull">\n<p>Ours, two.</p>\n</aside>\n'), /^r: 2 Beuk lines .*“Ours, one\.”, “Ours, two\.”; an article holds one at most\.$/);
+    const pull = text.match(/<aside class="pull">[\s\S]*?<\/aside>\n/)![0];
+    one('s', text.replace('<h2>', `${pull}<h2>`), /^s: The pull quote “I think people who don’t like Comic Sans/);
+    const [l1, l2] = [...sources.matchAll(/<li id="(s\d+)">.*?href="([^"]+)"/g)].slice(0, 2).map((m) => m[2]);
+    one('t', text.replace(`href="${l2}"`, `href="${l1}"`), /^t: Sources s1 and s2 share one link/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

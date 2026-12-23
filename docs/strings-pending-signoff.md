@@ -35048,3 +35048,169 @@ The product name is `Aris` in every language.
 - **mr** मराठी: `तुम्ही खूण केलेले शब्द आता पुस्तकात नाहीत. ही नोंद काढून जागा पुन्हा निवडा.`
 - **ja** 日本語: `印を付けた言葉は、もう本の中にありません。これを削除して、場所を選び直してください。`
 - **zh-Hans** 简体中文: `你标记的文字已不在书中。请移除此条，重新选择位置。`
+
+## 83. Import card: sections Beuk opened by itself, a book left in one section, an EPUB's missing pages (9 keys, new, 2026-12-23 — all 14 non-English packs UNSIGNED)
+
+V, 2026-12-22, on an import that put a whole book in its Preface: "such blatant FAIL we fix it right away. We do not leave the writer with such a mess." The import now opens the sections by itself; these lines say so, give the way back to the file as it is, and warn where nothing in the file says where a chapter begins. The English is new; the 14 translations are my drafts, not checked by a native speaker.
+
+### `ir.card.madeHead`
+
+- **en** (source): Beuk found {n} section your file does not mark as one
+- **es** Español *(UNSIGNED)*: `Beuk encontró {n} sección que el archivo no marca como tal`
+- **fr** Français *(UNSIGNED)*: `Beuk a trouvé {n} section que le fichier ne marque pas comme telle`
+- **de** Deutsch *(UNSIGNED)*: `Beuk hat {n} Abschnitt gefunden, den die Datei nicht als solchen kennzeichnet`
+- **it** Italiano *(UNSIGNED)*: `Beuk ha trovato {n} sezione che il file non segna come tale`
+- **pt** Português *(UNSIGNED)*: `O Beuk encontrou {n} secção que o ficheiro não marca como tal`
+- **nl** Nederlands *(UNSIGNED)*: `Beuk vond {n} onderdeel dat het bestand niet als zodanig markeert`
+- **pl** Polski *(UNSIGNED)*: `Części, których plik nie oznacza, a które znalazł Beuk: {n}`
+- **ru** Русский *(UNSIGNED)*: `Разделов, которые файл не отмечает, а Beuk нашёл: {n}`
+- **tr** Türkçe *(UNSIGNED)*: `Beuk, dosyanın bölüm olarak işaretlemediği {n} bölüm buldu`
+- **ar** العربية *(UNSIGNED)*: `أقسام وجدها Beuk ولا يميّزها الملف: {n}`
+- **hi** हिन्दी *(UNSIGNED)*: `Beuk को {n} ऐसा खंड मिला जिसे फ़ाइल खंड के रूप में चिह्नित नहीं करती`
+- **mr** मराठी *(UNSIGNED)*: `फाइल विभाग म्हणून न दाखवणारा {n} विभाग Beuk ला सापडला`
+- **ja** 日本語 *(UNSIGNED)*: `ファイルが見出しとして示していないセクションを、Beukが{n}件見つけました`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `Beuk 找到 {n} 个文件未标为章节的部分`
+
+### `ir.card.madeHeadPlural`
+
+- **en** (source): Beuk found {n} sections your file does not mark as such
+- **es** Español *(UNSIGNED)*: `Beuk encontró {n} secciones que el archivo no marca como tales`
+- **fr** Français *(UNSIGNED)*: `Beuk a trouvé {n} sections que le fichier ne marque pas comme telles`
+- **de** Deutsch *(UNSIGNED)*: `Beuk hat {n} Abschnitte gefunden, die die Datei nicht als solche kennzeichnet`
+- **it** Italiano *(UNSIGNED)*: `Beuk ha trovato {n} sezioni che il file non segna come tali`
+- **pt** Português *(UNSIGNED)*: `O Beuk encontrou {n} secções que o ficheiro não marca como tais`
+- **nl** Nederlands *(UNSIGNED)*: `Beuk vond {n} onderdelen die het bestand niet als zodanig markeert`
+- **pl** Polski *(UNSIGNED)*: `Części, których plik nie oznacza, a które znalazł Beuk: {n}`
+- **ru** Русский *(UNSIGNED)*: `Разделов, которые файл не отмечает, а Beuk нашёл: {n}`
+- **tr** Türkçe *(UNSIGNED)*: `Beuk, dosyanın bölüm olarak işaretlemediği {n} bölüm buldu`
+- **ar** العربية *(UNSIGNED)*: `أقسام وجدها Beuk ولا يميّزها الملف: {n}`
+- **hi** हिन्दी *(UNSIGNED)*: `Beuk को {n} ऐसे खंड मिले जिन्हें फ़ाइल खंड के रूप में चिह्नित नहीं करती`
+- **mr** मराठी *(UNSIGNED)*: `फाइल विभाग म्हणून न दाखवणारे {n} विभाग Beuk ला सापडले`
+- **ja** 日本語 *(UNSIGNED)*: `ファイルが見出しとして示していないセクションを、Beukが{n}件見つけました`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `Beuk 找到 {n} 个文件未标为章节的部分`
+
+### `ir.card.madeWhy`
+
+- **en** (source): The file names these titles (in its contents page, its navigation list or its styles) but does not mark them as headings, so they would have run together as one long text. Each one now opens its own section, with its words as they stand.
+- **es** Español *(UNSIGNED)*: `El archivo nombra estos títulos (en su índice, su lista de navegación o sus estilos), pero no los marca como encabezados, así que se habrían juntado en un solo texto largo. Ahora cada uno abre su propia sección, con sus palabras tal como están.`
+- **fr** Français *(UNSIGNED)*: `Le fichier nomme ces titres (dans sa table des matières, sa liste de navigation ou ses styles) sans les marquer comme titres : ils se seraient fondus en un seul long texte. Chacun ouvre maintenant sa propre section, avec ses mots tels quels.`
+- **de** Deutsch *(UNSIGNED)*: `Die Datei nennt diese Titel (in ihrem Inhaltsverzeichnis, ihrer Navigationsliste oder ihren Formatvorlagen), kennzeichnet sie aber nicht als Überschriften. Sie wären zu einem einzigen langen Text verschmolzen. Jetzt beginnt jeder einen eigenen Abschnitt, mit seinen Worten, wie sie dastehen.`
+- **it** Italiano *(UNSIGNED)*: `Il file nomina questi titoli (nell’indice, nell’elenco di navigazione o negli stili) ma non li segna come titoli: si sarebbero fusi in un unico lungo testo. Ora ognuno apre una sezione propria, con le sue parole così come sono.`
+- **pt** Português *(UNSIGNED)*: `O ficheiro nomeia estes títulos (no índice, na lista de navegação ou nos estilos), mas não os marca como títulos, por isso ter-se-iam juntado num único texto longo. Agora cada um abre a sua própria secção, com as palavras tal como estão.`
+- **nl** Nederlands *(UNSIGNED)*: `Het bestand noemt deze titels (in de inhoudsopgave, de navigatielijst of de stijlen) maar markeert ze niet als koppen, dus ze zouden tot één lange tekst zijn samengelopen. Elke titel begint nu een eigen onderdeel, met de woorden zoals ze staan.`
+- **pl** Polski *(UNSIGNED)*: `Plik wymienia te tytuły (w spisie treści, na liście nawigacji lub w stylach), ale nie oznacza ich jako nagłówków, więc zlałyby się w jeden długi tekst. Teraz każdy otwiera własną część, ze słowami bez zmian.`
+- **ru** Русский *(UNSIGNED)*: `Файл называет эти заголовки (в оглавлении, в списке навигации или в стилях), но не отмечает их как заголовки, и они слились бы в один длинный текст. Теперь каждый открывает свой раздел, а слова оставлены как есть.`
+- **tr** Türkçe *(UNSIGNED)*: `Dosya bu başlıkları (içindekiler sayfasında, gezinme listesinde ya da stillerinde) adlandırıyor ama başlık olarak işaretlemiyor; hepsi tek bir uzun metne karışacaktı. Şimdi her biri, sözcükleri olduğu gibi, kendi bölümünü açıyor.`
+- **ar** العربية *(UNSIGNED)*: `يذكر الملف هذه العناوين (في الفهرس أو قائمة التنقل أو الأنماط) لكنه لا يميّزها كعناوين، فكانت ستندمج في نص واحد طويل. الآن يفتح كل منها قسمه الخاص، بكلماته كما هي.`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ाइल इन शीर्षकों के नाम देती है (विषय-सूची, नेविगेशन सूची या शैलियों में), पर उन्हें शीर्षक के रूप में चिह्नित नहीं करती, इसलिए वे एक ही लंबे पाठ में मिल जाते। अब हर एक अपना खंड शुरू करता है, उसके शब्द जस-के-तस हैं।`
+- **mr** मराठी *(UNSIGNED)*: `फाइल या शीर्षकांची नावे देते (अनुक्रमणिकेत, नेव्हिगेशन यादीत किंवा शैलींमध्ये), पण त्यांना शीर्षक म्हणून दाखवत नाही, त्यामुळे ती एकाच लांब मजकुरात मिसळली असती. आता प्रत्येक शीर्षक स्वतःचा विभाग सुरू करते, त्याचे शब्द जसेच्या तसे आहेत.`
+- **ja** 日本語 *(UNSIGNED)*: `ファイルはこれらの題名を（目次、ナビゲーション一覧、またはスタイルで）挙げていますが、見出しとしては示していないため、そのままでは一続きの長い本文になるところでした。いまはそれぞれが独立したセクションを始め、言葉は元のままです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `文件（在目录页、导航列表或样式中）列出了这些标题，却没有把它们标为标题，否则它们会连成一整篇长文。现在每个标题各自开启一个部分，文字保持原样。`
+
+### `ir.card.madeGuess`
+
+- **en** (source): The file marks no headings, so Beuk read its layout and opened a section where a new one seems to begin. Look down the list above: the full account can join any section back to the one before it, and no word was changed.
+- **es** Español *(UNSIGNED)*: `El archivo no marca ningún encabezado, así que Beuk leyó su disposición y abrió una sección donde parece empezar una nueva. Revisa la lista de arriba: en el informe completo puedes unir cualquier sección a la anterior, y no se cambió ninguna palabra.`
+- **fr** Français *(UNSIGNED)*: `Le fichier ne marque aucun titre : Beuk a donc lu sa mise en page et ouvert une section là où une nouvelle semble commencer. Parcourez la liste ci-dessus : le compte rendu complet permet de rattacher une section à la précédente, et aucun mot n’a été changé.`
+- **de** Deutsch *(UNSIGNED)*: `Die Datei kennzeichnet keine Überschriften. Beuk hat deshalb ihr Layout gelesen und dort einen Abschnitt begonnen, wo ein neuer anzufangen scheint. Sehen Sie die Liste oben durch: Im vollständigen Bericht lässt sich jeder Abschnitt wieder mit dem vorigen verbinden, und kein Wort wurde geändert.`
+- **it** Italiano *(UNSIGNED)*: `Il file non segna alcun titolo, perciò Beuk ne ha letto l’impaginazione e ha aperto una sezione dove sembra cominciarne una nuova. Scorri l’elenco qui sopra: nel resoconto completo puoi riunire ogni sezione alla precedente, e nessuna parola è stata cambiata.`
+- **pt** Português *(UNSIGNED)*: `O ficheiro não marca nenhum título, por isso o Beuk leu a sua disposição e abriu uma secção onde parece começar uma nova. Percorra a lista acima: no relato completo pode juntar qualquer secção à anterior, e nenhuma palavra foi alterada.`
+- **nl** Nederlands *(UNSIGNED)*: `Het bestand markeert geen koppen, dus Beuk las de opmaak en begon een onderdeel waar een nieuw lijkt te beginnen. Loop de lijst hierboven na: in het volledige verslag kun je elk onderdeel weer bij het vorige voegen, en er is geen woord veranderd.`
+- **pl** Polski *(UNSIGNED)*: `Plik nie oznacza żadnych nagłówków, więc Beuk odczytał jego układ i otworzył część tam, gdzie wydaje się zaczynać nowa. Przejrzyj listę powyżej: w pełnym zestawieniu każdą część można połączyć z poprzednią, a żadne słowo nie zostało zmienione.`
+- **ru** Русский *(UNSIGNED)*: `Файл не отмечает заголовков, поэтому Beuk прочитал его вёрстку и открыл раздел там, где, похоже, начинается новый. Просмотрите список выше: в полном отчёте любой раздел можно снова соединить с предыдущим, и ни одно слово не изменено.`
+- **tr** Türkçe *(UNSIGNED)*: `Dosya hiçbir başlık işaretlemiyor, bu yüzden Beuk düzenini okudu ve yeni bir bölümün başlıyor göründüğü yerlerde bölüm açtı. Yukarıdaki listeye göz atın: tam dökümde her bölüm bir öncekiyle yeniden birleştirilebilir ve hiçbir sözcük değiştirilmedi.`
+- **ar** العربية *(UNSIGNED)*: `لا يميّز الملف أي عناوين، لذلك قرأ Beuk تخطيطه وفتح قسمًا حيث يبدو أن قسمًا جديدًا يبدأ. راجع القائمة أعلاه: يمكن في البيان الكامل ضم أي قسم إلى الذي قبله، ولم تتغير أي كلمة.`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ाइल कोई शीर्षक चिह्नित नहीं करती, इसलिए Beuk ने उसका लेआउट पढ़ा और जहाँ नया खंड शुरू होता लगा वहाँ खंड खोला। ऊपर की सूची देखें: पूरे ब्योरे में किसी भी खंड को पिछले खंड से वापस जोड़ा जा सकता है, और कोई शब्द नहीं बदला गया।`
+- **mr** मराठी *(UNSIGNED)*: `फाइल कोणतेही शीर्षक दाखवत नाही, म्हणून Beuk ने तिची मांडणी वाचली आणि जिथे नवा विभाग सुरू होतो असे दिसते तिथे विभाग उघडला. वरची यादी पाहा: पूर्ण अहवालात कोणताही विभाग मागच्या विभागाला पुन्हा जोडता येतो, आणि एकही शब्द बदललेला नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `ファイルに見出しの印がないため、Beukはその体裁を読み、新しい区切りが始まると思われる所にセクションを開きました。上の一覧をご確認ください。全記録では、どのセクションも前のセクションに戻してつなげられます。言葉は一つも変えていません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `文件没有标出任何标题，因此 Beuk 读取了它的版式，在看起来开始新部分的地方分开。请查看上面的列表：在完整记录中，任何部分都可以并回前一部分，文字没有任何改动。`
+
+### `ir.card.madeGo`
+
+- **en** (source): Import it as the file has it
+- **es** Español *(UNSIGNED)*: `Importarlo tal como está en el archivo`
+- **fr** Français *(UNSIGNED)*: `L’importer tel qu’il est dans le fichier`
+- **de** Deutsch *(UNSIGNED)*: `So importieren, wie die Datei es hat`
+- **it** Italiano *(UNSIGNED)*: `Importalo così com’è nel file`
+- **pt** Português *(UNSIGNED)*: `Importar tal como está no ficheiro`
+- **nl** Nederlands *(UNSIGNED)*: `Importeren zoals het in het bestand staat`
+- **pl** Polski *(UNSIGNED)*: `Zaimportuj tak, jak jest w pliku`
+- **ru** Русский *(UNSIGNED)*: `Импортировать как в файле`
+- **tr** Türkçe *(UNSIGNED)*: `Dosyadaki gibi içe aktar`
+- **ar** العربية *(UNSIGNED)*: `استيراده كما هو في الملف`
+- **hi** हिन्दी *(UNSIGNED)*: `जैसा फ़ाइल में है वैसा ही आयात करें`
+- **mr** मराठी *(UNSIGNED)*: `फाइलमध्ये आहे तसेच आयात करा`
+- **ja** 日本語 *(UNSIGNED)*: `ファイルのまま読み込む`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `按文件原样导入`
+
+### `ir.card.oneHead`
+
+- **en** (source): Nearly the whole book is in one section: {page}, {n} words
+- **es** Español *(UNSIGNED)*: `Casi todo el libro está en una sola sección: {page}, {n} palabras`
+- **fr** Français *(UNSIGNED)*: `Presque tout le livre est dans une seule section : {page}, {n} mots`
+- **de** Deutsch *(UNSIGNED)*: `Fast das ganze Buch steht in einem Abschnitt: {page}, {n} Wörter`
+- **it** Italiano *(UNSIGNED)*: `Quasi tutto il libro è in una sola sezione: {page}, {n} parole`
+- **pt** Português *(UNSIGNED)*: `Quase todo o livro está numa só secção: {page}, {n} palavras`
+- **nl** Nederlands *(UNSIGNED)*: `Bijna het hele boek staat in één onderdeel: {page}, {n} woorden`
+- **pl** Polski *(UNSIGNED)*: `Prawie cała książka jest w jednej części: {page}, liczba słów: {n}`
+- **ru** Русский *(UNSIGNED)*: `Почти вся книга в одном разделе: {page}, слов: {n}`
+- **tr** Türkçe *(UNSIGNED)*: `Kitabın neredeyse tamamı tek bölümde: {page}, {n} sözcük`
+- **ar** العربية *(UNSIGNED)*: `الكتاب كله تقريبًا في قسم واحد: {page}، عدد الكلمات: {n}`
+- **hi** हिन्दी *(UNSIGNED)*: `लगभग पूरी किताब एक ही खंड में है: {page}, {n} शब्द`
+- **mr** मराठी *(UNSIGNED)*: `जवळजवळ संपूर्ण पुस्तक एकाच विभागात आहे: {page}, {n} शब्द`
+- **ja** 日本語 *(UNSIGNED)*: `本のほぼ全体が一つのセクションに入っています：{page}、{n}語`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `几乎整本书都在一个部分里：{page}，{n} 字`
+
+### `ir.card.oneWhy`
+
+- **en** (source): The file marks no titles, and Beuk found nothing in it that says where a chapter begins. In your writing app, give each title a heading style (Heading 1 in Word and Google Docs), then import that file. If another tool made this one, import the manuscript it was made from.
+- **es** Español *(UNSIGNED)*: `El archivo no marca títulos y Beuk no encontró nada que diga dónde empieza un capítulo. En tu programa de escritura, da a cada título un estilo de título (Título 1 en Word y Google Docs) e importa ese archivo. Si este lo hizo otra herramienta, importa el manuscrito del que salió.`
+- **fr** Français *(UNSIGNED)*: `Le fichier ne marque aucun titre, et Beuk n’y a rien trouvé qui dise où commence un chapitre. Dans votre logiciel d’écriture, donnez à chaque titre un style de titre (Titre 1 dans Word et Google Docs), puis importez ce fichier. Si un autre outil a produit celui-ci, importez le manuscrit d’origine.`
+- **de** Deutsch *(UNSIGNED)*: `Die Datei kennzeichnet keine Titel, und Beuk hat nichts gefunden, was zeigt, wo ein Kapitel beginnt. Geben Sie jedem Titel in Ihrem Schreibprogramm eine Überschriften-Formatvorlage (Überschrift 1 in Word und Google Docs) und importieren Sie diese Datei. Hat ein anderes Werkzeug die Datei erzeugt, importieren Sie das ursprüngliche Manuskript.`
+- **it** Italiano *(UNSIGNED)*: `Il file non segna titoli e Beuk non ha trovato nulla che dica dove comincia un capitolo. Nel tuo programma di scrittura, assegna a ogni titolo uno stile di titolo (Titolo 1 in Word e Google Docs), poi importa quel file. Se questo è stato creato da un altro strumento, importa il manoscritto di partenza.`
+- **pt** Português *(UNSIGNED)*: `O ficheiro não marca títulos e o Beuk não encontrou nada que diga onde começa um capítulo. No seu programa de escrita, dê a cada título um estilo de título (Título 1 no Word e no Google Docs) e importe esse ficheiro. Se este foi feito por outra ferramenta, importe o manuscrito de origem.`
+- **nl** Nederlands *(UNSIGNED)*: `Het bestand markeert geen titels en Beuk vond niets dat zegt waar een hoofdstuk begint. Geef elke titel in je schrijfprogramma een kopstijl (Kop 1 in Word en Google Docs) en importeer dat bestand. Heeft een ander programma dit bestand gemaakt, importeer dan het oorspronkelijke manuscript.`
+- **pl** Polski *(UNSIGNED)*: `Plik nie oznacza tytułów, a Beuk nie znalazł w nim nic, co mówi, gdzie zaczyna się rozdział. W swoim programie do pisania nadaj każdemu tytułowi styl nagłówka (Nagłówek 1 w Wordzie i Dokumentach Google), a potem zaimportuj tamten plik. Jeśli ten utworzyło inne narzędzie, zaimportuj rękopis, z którego powstał.`
+- **ru** Русский *(UNSIGNED)*: `Файл не отмечает заголовков, и Beuk не нашёл в нём ничего, что говорит, где начинается глава. В своей программе для письма задайте каждому заголовку стиль заголовка (Заголовок 1 в Word и Google Документах) и импортируйте тот файл. Если этот файл создан другой программой, импортируйте исходную рукопись.`
+- **tr** Türkçe *(UNSIGNED)*: `Dosya başlık işaretlemiyor ve Beuk, bir bölümün nerede başladığını söyleyen bir şey bulamadı. Yazı programınızda her başlığa bir başlık stili verin (Word ve Google Dokümanlar’da Başlık 1), sonra o dosyayı içe aktarın. Bu dosyayı başka bir araç yaptıysa, kaynağı olan el yazmasını içe aktarın.`
+- **ar** العربية *(UNSIGNED)*: `لا يميّز الملف أي عناوين، ولم يجد Beuk فيه ما يدل على بداية أي فصل. في برنامج الكتابة لديك، أعطِ كل عنوان نمط عنوان (عنوان 1 في Word وGoogle Docs)، ثم استورد ذلك الملف. وإذا كانت أداة أخرى قد أنشأت هذا الملف، فاستورد المخطوطة التي صُنع منها.`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ाइल कोई शीर्षक चिह्नित नहीं करती, और Beuk को उसमें ऐसा कुछ नहीं मिला जो बताए कि अध्याय कहाँ शुरू होता है। अपने लेखन ऐप में हर शीर्षक को शीर्षक शैली दें (Word और Google Docs में Heading 1), फिर वह फ़ाइल आयात करें। अगर यह फ़ाइल किसी और टूल ने बनाई है, तो मूल पांडुलिपि आयात करें।`
+- **mr** मराठी *(UNSIGNED)*: `फाइल कोणतेही शीर्षक दाखवत नाही, आणि प्रकरण कुठे सुरू होते हे सांगणारे काही Beuk ला सापडले नाही. तुमच्या लेखन ॲपमध्ये प्रत्येक शीर्षकाला शीर्षक शैली द्या (Word आणि Google Docs मध्ये Heading 1), मग ती फाइल आयात करा. ही फाइल दुसऱ्या साधनाने बनवली असेल, तर मूळ हस्तलिखित आयात करा.`
+- **ja** 日本語 *(UNSIGNED)*: `ファイルに題名の印がなく、Beukは章の始まりを示すものも見つけられませんでした。執筆アプリで各題名に見出しスタイル（WordやGoogle ドキュメントの「見出し 1」）を付け、そのファイルを読み込んでください。このファイルが別のツールで作られたものなら、元の原稿を読み込んでください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `文件没有标出标题，Beuk 也没有找到说明章节从何处开始的内容。请在写作软件中为每个标题设置标题样式（Word 和 Google 文档中的“标题 1”），再导入那个文件。如果这个文件由其他工具生成，请导入它所用的原稿。`
+
+### `ir.k.epubMissing`
+
+- **en** (source): {n} page this EPUB lists is not in the file, so its words are not in your book
+- **es** Español *(UNSIGNED)*: `{n} página que este EPUB enumera no está en el archivo, así que sus palabras no están en tu libro`
+- **fr** Français *(UNSIGNED)*: `{n} page que cet EPUB énumère n’est pas dans le fichier : ses mots ne sont pas dans votre livre`
+- **de** Deutsch *(UNSIGNED)*: `{n} Seite, die dieses EPUB aufführt, fehlt in der Datei; ihre Worte stehen nicht in Ihrem Buch`
+- **it** Italiano *(UNSIGNED)*: `{n} pagina elencata da questo EPUB non è nel file: le sue parole non sono nel tuo libro`
+- **pt** Português *(UNSIGNED)*: `{n} página que este EPUB enumera não está no ficheiro, por isso as suas palavras não estão no seu livro`
+- **nl** Nederlands *(UNSIGNED)*: `{n} pagina die deze EPUB opsomt zit niet in het bestand, dus de woorden ervan staan niet in je boek`
+- **pl** Polski *(UNSIGNED)*: `Strony wymienione w tym EPUB-ie, których nie ma w pliku (ich słów nie ma w książce): {n}`
+- **ru** Русский *(UNSIGNED)*: `Страниц, которые этот EPUB перечисляет, но которых нет в файле (их слов нет в книге): {n}`
+- **tr** Türkçe *(UNSIGNED)*: `Bu EPUB’un listelediği {n} sayfa dosyada yok, bu yüzden sözcükleri kitabınızda değil`
+- **ar** العربية *(UNSIGNED)*: `صفحات يذكرها ملف EPUB هذا وليست فيه، فكلماتها ليست في كتابك: {n}`
+- **hi** हिन्दी *(UNSIGNED)*: `इस EPUB की सूची का {n} पृष्ठ फ़ाइल में नहीं है, इसलिए उसके शब्द आपकी किताब में नहीं हैं`
+- **mr** मराठी *(UNSIGNED)*: `या EPUB च्या यादीतील {n} पान फाइलमध्ये नाही, त्यामुळे त्याचे शब्द तुमच्या पुस्तकात नाहीत`
+- **ja** 日本語 *(UNSIGNED)*: `このEPUBが挙げている{n}ページがファイルになく、その言葉は本に入っていません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此 EPUB 列出的 {n} 个页面不在文件中，因此其中的文字不在您的书里`
+
+### `ir.k.epubMissingPlural`
+
+- **en** (source): {n} pages this EPUB lists are not in the file, so their words are not in your book
+- **es** Español *(UNSIGNED)*: `{n} páginas que este EPUB enumera no están en el archivo, así que sus palabras no están en tu libro`
+- **fr** Français *(UNSIGNED)*: `{n} pages que cet EPUB énumère ne sont pas dans le fichier : leurs mots ne sont pas dans votre livre`
+- **de** Deutsch *(UNSIGNED)*: `{n} Seiten, die dieses EPUB aufführt, fehlen in der Datei; ihre Worte stehen nicht in Ihrem Buch`
+- **it** Italiano *(UNSIGNED)*: `{n} pagine elencate da questo EPUB non sono nel file: le loro parole non sono nel tuo libro`
+- **pt** Português *(UNSIGNED)*: `{n} páginas que este EPUB enumera não estão no ficheiro, por isso as suas palavras não estão no seu livro`
+- **nl** Nederlands *(UNSIGNED)*: `{n} pagina’s die deze EPUB opsomt zitten niet in het bestand, dus de woorden ervan staan niet in je boek`
+- **pl** Polski *(UNSIGNED)*: `Strony wymienione w tym EPUB-ie, których nie ma w pliku (ich słów nie ma w książce): {n}`
+- **ru** Русский *(UNSIGNED)*: `Страниц, которые этот EPUB перечисляет, но которых нет в файле (их слов нет в книге): {n}`
+- **tr** Türkçe *(UNSIGNED)*: `Bu EPUB’un listelediği {n} sayfa dosyada yok, bu yüzden sözcükleri kitabınızda değil`
+- **ar** العربية *(UNSIGNED)*: `صفحات يذكرها ملف EPUB هذا وليست فيه، فكلماتها ليست في كتابك: {n}`
+- **hi** हिन्दी *(UNSIGNED)*: `इस EPUB की सूची के {n} पृष्ठ फ़ाइल में नहीं हैं, इसलिए उनके शब्द आपकी किताब में नहीं हैं`
+- **mr** मराठी *(UNSIGNED)*: `या EPUB च्या यादीतील {n} पाने फाइलमध्ये नाहीत, त्यामुळे त्यांचे शब्द तुमच्या पुस्तकात नाहीत`
+- **ja** 日本語 *(UNSIGNED)*: `このEPUBが挙げている{n}ページがファイルになく、その言葉は本に入っていません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此 EPUB 列出的 {n} 个页面不在文件中，因此其中的文字不在您的书里`
