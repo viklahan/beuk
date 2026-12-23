@@ -210,6 +210,14 @@ export function restoreDoc(c: Closure, ydoc: Y.Doc, id: string): Rec | null {
     delete m.legacyBookIds;
     doc.meta = m;
   }
+  // BEUK:houseeditor — what the writer told Beuk's own editor outlives a restore: a finding they put away does not come back
+  const mine = (L.state.meta as Rec).houseEditor;
+  if (isRec(doc.meta)) {
+    const m: Rec = { ...doc.meta };
+    if (mine === undefined) delete m.houseEditor;
+    else m.houseEditor = clone(mine);
+    doc.meta = m;
+  }
   const state = stateFromBook(c, doc);
   const p = packed(c, state, L.state.history);
   return restoredOrder({ ...doc, importReport: null, history: p.history, historyPool: p.historyPool });

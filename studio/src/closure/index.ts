@@ -155,6 +155,7 @@ export type ClosureApi = {
   insFrequency: (sections: unknown[], lang: string) => { top: { word: string; count: number }[]; total: number };
   insRhythm: (sections: unknown[]) => { id: string; name: string; short: string; words: number }[];
   insCadence: (sections: unknown[]) => { points: { id: string; avg: number | null }[]; overall: number };
+  insStopSet: (lang: string) => Set<string>;
   insEchoes: (sections: unknown[], lang: string) => { phrase: string; count: number; firstId: string; names: string[] }[];
   insDialogueText: (text: string, lang: string) => { dialogue: number; total: number; share: number };
   insDialogue: (sections: unknown[], lang: string) => { rows: unknown[]; dialogue: number; total: number; share: number };

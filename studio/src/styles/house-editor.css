@@ -1,0 +1,28 @@
+/* BEUK:houseeditor — the room of Beuk's own editor (src/houseEditor/HouseEditorDialog.tsx). */
+.side-house { flex-direction: row; justify-content: center; gap: 7px; padding: 6px 8px; margin-bottom: 4px; border-color: var(--line); font-size: 12px; }
+.ared { max-width: 780px; }
+.ared-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 0 0 12px; }
+.ared-bar .seg button { padding: 8px 14px; white-space: nowrap; }
+.ared-flags { list-style: none; margin: 0; padding: 0; }
+.ared-flags > li { border-top: 1px solid var(--line); padding: 14px 0 12px; }
+.ared-flags > li:first-child { border-top: none; }
+.ared-kind { font-size: 11.5px; color: var(--muted); margin: 0 0 3px; }
+.ared-say { font-size: 14px; line-height: 1.5; color: var(--ink); margin: 0; }
+.ared-flags blockquote { font-family: "EB Garamond", Georgia, serif; font-size: 16.5px; line-height: 1.5; color: var(--ink-2); margin: 6px 0 0; padding-inline-start: 12px; border-inline-start: 2px solid var(--line-2); }
+.ared-acts { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 10px; }
+.ared-part { border-top: 1px solid var(--line); padding: 12px 0; }
+.ared-part > summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--ink); }
+.ared-part > :not(summary) { margin-top: 10px; }
+.ared-list { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+.ared-list li, .ared-row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 4px 0; }
+.ared-list span, .ared-row span { min-width: 0; overflow-wrap: anywhere; }
+.ared-lost { color: var(--bad); font-style: normal; }
+.ared-secret { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px 12px; font-size: 14px; }
+.ared-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; margin-top: 10px; }
+.ared-form label { min-width: 0; }
+.ared-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 14px; padding: 0; font-size: 13.5px; }
+.ared-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.ared-table th, .ared-table td { text-align: end; padding: 5px 4px; border-bottom: 1px solid var(--line); font-weight: 400; }
+.ared-table thead th { font-size: 11.5px; color: var(--muted); }
+.ared-table th:first-child { text-align: start; }
+@media (max-width: 560px) { .ared-form { grid-template-columns: 1fr; } }

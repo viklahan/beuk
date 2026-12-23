@@ -9,6 +9,7 @@ import './styles/scrivenings.css';
 import './styles/ruler.css';
 import './styles/tour.css';
 import './styles/insights.css';
+import './styles/house-editor.css';
 import './styles/notebook.css';
 import './styles/pictures.css';
 import './styles/structure.css';
