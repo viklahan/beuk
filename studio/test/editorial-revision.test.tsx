@@ -20,7 +20,7 @@ import {
   writeRawRevisions,
 } from '../src/revision/model';
 import { cleanupChapters, key as pressKey, mountChapter, posOf, type as typeIn } from './suggest-harness';
-import { resetEditorialUi, setSuggestModeForTests } from '../src/revision/state';
+import { resetEditorialUi, setSplitOpen, setSuggestModeForTests } from '../src/revision/state';
 import { fixtures } from './fixtures';
 
 type Rec = Record<string, unknown>;
@@ -301,6 +301,37 @@ describe('Editorial Revision Studio — Suggesting Mode, Comments & Split View',
       fireEvent.click(document.getElementById('btnCloseSplit')!);
     });
     await waitFor(() => expect(document.getElementById('splitRefPane')).toBeNull());
+  });
+
+  it('shows a research file of the Notebook beside the page', async () => {
+    const f = fixtures('real').find((x) => x.name === 'real/salt-road-standalone')!;
+    const book = structuredClone(f.book) as Rec;
+    const file = (id: string, name: string, text: string) => ({ id, name, mediaType: 'text/plain', data: btoa(text), bytes: text.length });
+    book.research = { files: [file('f1', 'tides.txt', 'High water 05:40'), file('f2', 'ferries.txt', 'The Cormorant sails at six')] };
+    book.notebook = { notes: [{ id: 'n1', title: 'Tide table', body: 'See the files.', files: ['f1', 'f2'] }] };
+    await openStudio(book);
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnSplitView')!);
+    });
+    await act(async () => {
+      fireEvent.click(document.querySelector<HTMLButtonElement>('[data-split-tab="files"]')!);
+    });
+    await waitFor(() => expect(document.getElementById('splitFileView')!.textContent).toContain('High water 05:40'));
+    const pick = document.getElementById('splitFileSelect') as HTMLSelectElement;
+    expect([...pick.options].map((o) => o.text)).toEqual(['tides.txt', 'ferries.txt']);
+    await act(async () => {
+      fireEvent.change(pick, { target: { value: 'f2' } });
+    });
+    await waitFor(() => expect(document.getElementById('splitFileView')!.textContent).toContain('The Cormorant sails at six'));
+  });
+
+  it('has no Research tab in a book without research files, though the device remembers it', async () => {
+    const f = fixtures('real').find((x) => x.name === 'real/salt-road-standalone')!;
+    await openStudio(structuredClone(f.book) as Rec);
+    act(() => setSplitOpen(true, 'files'));
+    await waitFor(() => expect(document.getElementById('splitRefPane')).not.toBeNull());
+    expect(document.querySelector('[data-split-tab="files"]')).toBeNull();
+    expect(document.querySelector('[data-split-tab="revisions"]')!.getAttribute('aria-selected')).toBe('true');
   });
 
   it('keeps chapter body and book export 100% clean when open suggestions and comments exist', () => {

@@ -34042,9 +34042,147 @@ UNSIGNED drafts by Claude, English included for V to confirm. No native reader h
 - **ja** 日本語: `初行索引`
 - **zh-Hans** 简体中文: `首句索引`
 
+## 79. Series tombstone: the series went on another device (1 key, new — all 14 non-English packs UNSIGNED)
+
+Told once when the shelf refuses a late edit to a series Covenant that was left or renamed on another device. Drafts by Claude.
+
+### `bible.seriesGone`
+
+- **en** (source): This series was left or renamed on another device, so the edit kept here was not saved. To read it again, join the series from the book's settings.
+- **es** Español *(UNSIGNED)*: `Esta serie se abandonó o se renombró en otro dispositivo, así que la edición guardada aquí no se envió. Para leerla de nuevo, únete a la serie desde los ajustes del libro.`
+- **fr** Français *(UNSIGNED)*: `Cette série a été quittée ou renommée sur un autre appareil ; la modification gardée ici n’a donc pas été enregistrée. Pour la relire, rejoignez la série depuis les réglages du livre.`
+- **de** Deutsch *(UNSIGNED)*: `Diese Reihe wurde auf einem anderen Gerät verlassen oder umbenannt, daher wurde die hier gehaltene Änderung nicht gespeichert. Um sie wieder zu lesen, tritt der Reihe in den Bucheinstellungen erneut bei.`
+- **it** Italiano *(UNSIGNED)*: `Questa serie è stata abbandonata o rinominata su un altro dispositivo, quindi la modifica conservata qui non è stata salvata. Per leggerla di nuovo, unisciti alla serie dalle impostazioni del libro.`
+- **pt** Português *(UNSIGNED)*: `Esta série foi abandonada ou renomeada noutro dispositivo, por isso a edição guardada aqui não foi gravada. Para a ler de novo, junte-se à série nas definições do livro.`
+- **nl** Nederlands *(UNSIGNED)*: `Deze reeks is op een ander apparaat verlaten of hernoemd, dus de hier bewaarde wijziging is niet opgeslagen. Om de reeks weer te lezen, sluit je je er opnieuw bij aan via de boekinstellingen.`
+- **pl** Polski *(UNSIGNED)*: `Ta seria została opuszczona lub przemianowana na innym urządzeniu, więc zmiana zachowana tutaj nie została zapisana. Aby ją znów czytać, dołącz do serii w ustawieniach książki.`
+- **ru** Русский *(UNSIGNED)*: `Эту серию покинули или переименовали на другом устройстве, поэтому сохранённая здесь правка не была отправлена. Чтобы снова её читать, присоединитесь к серии в настройках книги.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu seri başka bir cihazda bırakıldı veya yeniden adlandırıldı; bu yüzden burada tutulan düzenleme kaydedilmedi. Yeniden okumak için kitabın ayarlarından seriye katılın.`
+- **ar** العربية *(UNSIGNED)*: `تم ترك هذه السلسلة أو إعادة تسميتها على جهاز آخر، لذا لم يُحفظ التعديل المحتفظ به هنا. لقراءتها مجددًا، انضم إلى السلسلة من إعدادات الكتاب.`
+- **hi** हिन्दी *(UNSIGNED)*: `यह शृंखला किसी दूसरे डिवाइस पर छोड़ दी गई या उसका नाम बदल दिया गया, इसलिए यहाँ रखा गया संपादन सहेजा नहीं गया। इसे फिर से पढ़ने के लिए, पुस्तक की सेटिंग्स से शृंखला में शामिल हों।`
+- **mr** मराठी *(UNSIGNED)*: `ही मालिका दुसऱ्या डिव्हाइसवर सोडली गेली किंवा तिचे नाव बदलले गेले, त्यामुळे येथे ठेवलेला बदल जतन झाला नाही. ती पुन्हा वाचण्यासाठी, पुस्तकाच्या सेटिंग्जमधून मालिकेत सामील व्हा.`
+- **ja** 日本語 *(UNSIGNED)*: `このシリーズは別の端末で離脱または名前変更されたため、ここに保持していた編集は保存されませんでした。もう一度読むには、本の設定からシリーズに参加してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这个系列已在另一台设备上退出或重命名，因此此处保留的编辑未被保存。要再次阅读，请在书籍设置中重新加入该系列。`
+
+## 80. Scrivenings: the book as one page (4 keys, new — all 14 non-English packs UNSIGNED)
+
+The switch at the end of the desk's toolbar, its two tooltips, and the tooltip on another chapter's name. Drafts by Claude.
+
+### `scriv.mode`
+
+- **en** (source): One page
+- **es** Español *(UNSIGNED)*: `Una página`
+- **fr** Français *(UNSIGNED)*: `Une seule page`
+- **de** Deutsch *(UNSIGNED)*: `Eine Seite`
+- **it** Italiano *(UNSIGNED)*: `Una pagina`
+- **pt** Português *(UNSIGNED)*: `Uma página`
+- **nl** Nederlands *(UNSIGNED)*: `Eén pagina`
+- **pl** Polski *(UNSIGNED)*: `Jedna strona`
+- **ru** Русский *(UNSIGNED)*: `Одна страница`
+- **tr** Türkçe *(UNSIGNED)*: `Tek sayfa`
+- **ar** العربية *(UNSIGNED)*: `صفحة واحدة`
+- **hi** हिन्दी *(UNSIGNED)*: `एक पृष्ठ`
+- **mr** मराठी *(UNSIGNED)*: `एक पान`
+- **ja** 日本語 *(UNSIGNED)*: `一枚のページ`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `一页`
+
+### `scriv.onTitle`
+
+- **en** (source): Scrivenings: read and edit every chapter as one continuous page, each still its own chapter
+- **es** Español *(UNSIGNED)*: `Scrivenings: lee y edita todos los capítulos como una sola página continua; cada uno sigue siendo su propio capítulo`
+- **fr** Français *(UNSIGNED)*: `Scrivenings : lire et modifier tous les chapitres comme une seule page continue, chacun restant son propre chapitre`
+- **de** Deutsch *(UNSIGNED)*: `Scrivenings: Alle Kapitel als eine fortlaufende Seite lesen und bearbeiten; jedes bleibt sein eigenes Kapitel`
+- **it** Italiano *(UNSIGNED)*: `Scrivenings: leggi e modifica tutti i capitoli come un’unica pagina continua; ognuno resta il proprio capitolo`
+- **pt** Português *(UNSIGNED)*: `Scrivenings: ler e editar todos os capítulos como uma só página contínua, cada um continuando a ser o seu próprio capítulo`
+- **nl** Nederlands *(UNSIGNED)*: `Scrivenings: alle hoofdstukken lezen en bewerken als één doorlopende pagina; elk blijft zijn eigen hoofdstuk`
+- **pl** Polski *(UNSIGNED)*: `Scrivenings: czytaj i edytuj wszystkie rozdziały jako jedną ciągłą stronę; każdy pozostaje osobnym rozdziałem`
+- **ru** Русский *(UNSIGNED)*: `Scrivenings: читайте и редактируйте все главы как одну сплошную страницу; каждая остаётся отдельной главой`
+- **tr** Türkçe *(UNSIGNED)*: `Scrivenings: tüm bölümleri tek bir kesintisiz sayfa olarak oku ve düzenle; her biri kendi bölümü olarak kalır`
+- **ar** العربية *(UNSIGNED)*: `Scrivenings: اقرأ كل الفصول وحرّرها كصفحة واحدة متصلة، ويبقى كل فصل فصلًا بذاته`
+- **hi** हिन्दी *(UNSIGNED)*: `Scrivenings: सभी अध्यायों को एक सतत पृष्ठ की तरह पढ़ें और संपादित करें; हर अध्याय अपना अध्याय बना रहता है`
+- **mr** मराठी *(UNSIGNED)*: `Scrivenings: सर्व प्रकरणे एका सलग पानासारखी वाचा आणि संपादित करा; प्रत्येक प्रकरण स्वतःचे प्रकरण राहते`
+- **ja** 日本語 *(UNSIGNED)*: `Scrivenings：すべての章を一枚の連続したページとして読み、編集します。各章はそれぞれの章のままです`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `Scrivenings：把所有章节当作一个连续的页面来阅读和编辑；每一章仍是独立的章节`
+
+### `scriv.offTitle`
+
+- **en** (source): Back to one chapter at a time
+- **es** Español *(UNSIGNED)*: `Volver a un capítulo a la vez`
+- **fr** Français *(UNSIGNED)*: `Revenir à un chapitre à la fois`
+- **de** Deutsch *(UNSIGNED)*: `Zurück zu einem Kapitel nach dem anderen`
+- **it** Italiano *(UNSIGNED)*: `Torna a un capitolo alla volta`
+- **pt** Português *(UNSIGNED)*: `Voltar a um capítulo de cada vez`
+- **nl** Nederlands *(UNSIGNED)*: `Terug naar één hoofdstuk tegelijk`
+- **pl** Polski *(UNSIGNED)*: `Wróć do jednego rozdziału naraz`
+- **ru** Русский *(UNSIGNED)*: `Снова по одной главе`
+- **tr** Türkçe *(UNSIGNED)*: `Tek seferde bir bölüme geri dön`
+- **ar** العربية *(UNSIGNED)*: `العودة إلى فصل واحد في كل مرة`
+- **hi** हिन्दी *(UNSIGNED)*: `एक बार में एक अध्याय पर वापस`
+- **mr** मराठी *(UNSIGNED)*: `एका वेळी एक प्रकरण, पुन्हा`
+- **ja** 日本語 *(UNSIGNED)*: `一度に一章に戻る`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `回到一次一章`
+
+### `scriv.open`
+
+- **en** (source): Open this chapter
+- **es** Español *(UNSIGNED)*: `Abrir este capítulo`
+- **fr** Français *(UNSIGNED)*: `Ouvrir ce chapitre`
+- **de** Deutsch *(UNSIGNED)*: `Dieses Kapitel öffnen`
+- **it** Italiano *(UNSIGNED)*: `Apri questo capitolo`
+- **pt** Português *(UNSIGNED)*: `Abrir este capítulo`
+- **nl** Nederlands *(UNSIGNED)*: `Dit hoofdstuk openen`
+- **pl** Polski *(UNSIGNED)*: `Otwórz ten rozdział`
+- **ru** Русский *(UNSIGNED)*: `Открыть эту главу`
+- **tr** Türkçe *(UNSIGNED)*: `Bu bölümü aç`
+- **ar** العربية *(UNSIGNED)*: `فتح هذا الفصل`
+- **hi** हिन्दी *(UNSIGNED)*: `यह अध्याय खोलें`
+- **mr** मराठी *(UNSIGNED)*: `हे प्रकरण उघडा`
+- **ja** 日本語 *(UNSIGNED)*: `この章を開く`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `打开这一章`
+
+## 81. The side pane: research files (2 keys, new — all 14 non-English packs UNSIGNED)
+
+The Research tab of the pane beside the page, and its tooltip. The words for research files and the Notebook follow each pack's own (`rs.filesLab`, `nb.title`). Drafts by Claude.
+
+### `next.rev.tabFiles`
+
+- **en** (source): Research
+- **es** Español *(UNSIGNED)*: `Documentación`
+- **fr** Français *(UNSIGNED)*: `Recherche`
+- **de** Deutsch *(UNSIGNED)*: `Recherche`
+- **it** Italiano *(UNSIGNED)*: `Ricerche`
+- **pt** Português *(UNSIGNED)*: `Pesquisa`
+- **nl** Nederlands *(UNSIGNED)*: `Onderzoek`
+- **pl** Polski *(UNSIGNED)*: `Pliki`
+- **ru** Русский *(UNSIGNED)*: `Материалы`
+- **tr** Türkçe *(UNSIGNED)*: `Araştırma`
+- **ar** العربية *(UNSIGNED)*: `البحث`
+- **hi** हिन्दी *(UNSIGNED)*: `रिसर्च`
+- **mr** मराठी *(UNSIGNED)*: `संशोधन`
+- **ja** 日本語 *(UNSIGNED)*: `資料`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `资料`
+
+### `next.rev.tabFilesTip`
+
+- **en** (source): Read one of the Notebook's research files beside the page
+- **es** Español *(UNSIGNED)*: `Leer uno de los archivos de documentación del cuaderno junto a la página`
+- **fr** Français *(UNSIGNED)*: `Lire un des fichiers de recherche du carnet à côté de la page`
+- **de** Deutsch *(UNSIGNED)*: `Eine Recherchedatei aus dem Notizbuch neben der Seite lesen`
+- **it** Italiano *(UNSIGNED)*: `Leggi uno dei file di ricerca del taccuino accanto alla pagina`
+- **pt** Português *(UNSIGNED)*: `Ler um dos ficheiros de pesquisa do caderno ao lado da página`
+- **nl** Nederlands *(UNSIGNED)*: `Lees een onderzoeksbestand uit het notitieboek naast de pagina`
+- **pl** Polski *(UNSIGNED)*: `Czytaj plik z researchu z notatnika obok strony`
+- **ru** Русский *(UNSIGNED)*: `Читать файл материалов из записной книжки рядом со страницей`
+- **tr** Türkçe *(UNSIGNED)*: `Defterdeki araştırma dosyalarından birini sayfanın yanında oku`
+- **ar** العربية *(UNSIGNED)*: `اقرأ أحد ملفات البحث في الدفتر بجانب الصفحة`
+- **hi** हिन्दी *(UNSIGNED)*: `नोटबुक की कोई रिसर्च फ़ाइल पृष्ठ के बगल में पढ़ें`
+- **mr** मराठी *(UNSIGNED)*: `नोटबुकमधील संशोधनाची एखादी फाइल पानाशेजारी वाचा`
+- **ja** 日本語 *(UNSIGNED)*: `ノートの資料ファイルをページの横で読む`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `在页面旁边阅读笔记本里的资料文件`
+
 ## 82. Aris, Beuk's own editor: her room (49 keys, new, 2026-12-23 — all 14 non-English packs UNSIGNED)
 
-Drafts by Claude, not read by a native speaker. Source: `src/i18n/strings/ariseditor.json`. (79 to 81 are taken by another open branch.)
+Drafts by Claude, not read by a native speaker. Source: `src/i18n/strings/ariseditor.json`.
 The product name is `Aris` in every language.
 
 ### `ared.open`

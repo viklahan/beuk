@@ -26,7 +26,11 @@ import { studioHtml } from './one-source';
      test/style-css.test.ts builds it), not the browser's. */
 
 type Rec = Record<string, unknown>;
-const RULER_CSS = readFileSync(path.join(import.meta.dirname, '..', 'src', 'styles', 'ruler.css'), 'utf8');
+const RULER_SRC = readFileSync(path.join(import.meta.dirname, '..', 'src', 'styles', 'ruler.css'), 'utf8');
+/** Every page rule names the open chapter's page and Scrivenings' drawn ones together (2026-12-22); the checks below
+ *  read them as the open page's, and the last test holds the two together. */
+const PAGES = ':is(#manuscript, .scriv-page)';
+const RULER_CSS = RULER_SRC.replaceAll(PAGES, '#manuscript');
 
 /** The CSS's rules (inside @media too), as selector list + declarations. */
 function rules(css: string): { sels: string[]; decls: Record<string, string> }[] {
@@ -189,4 +193,12 @@ describe('the writing page’s indent is buildBookCss’s', () => {
     const css = (ctx.__css as (s: string) => string)('');
     expect(css).toContain('p { margin: 0; text-indent: 1.75em; }');
   }, 60_000);
+});
+
+describe('Scrivenings: a chapter drawn without an editor', () => {
+  it('has every paragraph rule of the page: none is said of #manuscript alone', () => {
+    const page = RULER_CSS.split('#manuscript[data-para').length - 1;
+    expect(page).toBeGreaterThan(10);
+    expect(RULER_SRC.split(PAGES + '[data-para').length - 1).toBe(page);
+  });
 });

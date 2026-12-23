@@ -43,7 +43,7 @@ function says(t: T, f: Flag): string {
   const p = Object.fromEntries(Object.entries(f.facts).map(([k, v]) => [k, typeof v === 'string' ? asSet(v) : v]));
   if (f.kind === 'secret') return t(p.never ? 'ared.never' : p.how === 'says' ? 'ared.says' : 'ared.thinks', p);
   if (f.kind === 'voice') return t(p.habit === 'full' ? 'ared.vFull' : 'ared.vShort', p);
-  return t('ared.' + f.kind, p);
+  return t(f.kind === 'opener' ? 'ared.opener' : f.kind === 'repeat' ? 'ared.repeat' : 'ared.filter', p);
 }
 
 type Reading = { state: State; people: Person[]; chapters: { id: string; label: string }[]; lang: string; report: Report };

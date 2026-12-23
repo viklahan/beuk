@@ -4,10 +4,14 @@
      body.zen #panelContent > * { flex: 0 0 auto; }
      body.zen #panelContent > #editorArea { flex: 1 1 auto; min-height: 260px; height: auto; }
      body.zen #panelContent.zen-led #editorArea { display: none !important; }
-   2.0's column is one level down (#panelContent > .desk) and its page is the editor's #manuscript: the same rules,
-   said of that column. The page scrolls inside itself, as 1.0's textarea does, so its last line is never under
+   2.0's column is further down (#panelContent > .desk-split-shell > .desk-main > .desk, the wrappers being the split
+   view's) and its page is the editor's #manuscript: the same rules, carried down to that column. The page scrolls inside itself, as 1.0's textarea does, so its last line is never under
    Zen's bottom controls (zen.calm.manuscript-only). */
-body.zen #panelContent > .desk { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
-body.zen #panelContent > .desk > * { flex: 0 0 auto; }
-body.zen #panelContent > .desk > #manuscript { flex: 1 1 auto; min-height: 260px; height: auto; overflow-y: auto; }
+body.zen #panelContent > .desk-split-shell,
+body.zen #panelContent > .desk-split-shell > .desk-main,
+body.zen #panelContent .desk-main > .desk { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+body.zen #panelContent > .desk-split-shell > .desk-main { overflow: visible; }
+body.zen #panelContent .desk-main > .desk { inline-size: 100%; }
+body.zen #panelContent .desk-main > .desk > * { flex: 0 0 auto; }
+body.zen #panelContent .desk-main > .desk > #manuscript { flex: 1 1 auto; min-height: 260px; height: auto; overflow-y: auto; }
 body.zen #panelContent.zen-led #manuscript { display: none !important; }

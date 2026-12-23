@@ -1,15 +1,19 @@
-import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react';
 import * as Y from 'yjs';
 import { bodyFragment, escKey, fragmentText, sectionByKey, sectionKeys, sectionMapHasBody } from '@book/editor/index.js';
 import { ChapterEditor } from '../editor/ChapterEditor';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Icon } from '../shell/Icon';
 import { useBook } from './BookProvider';
+import type { OutlineRow } from './outlineRows';
 import { textArrived, watchBook } from './store';
 import { SecTypeControl } from '../structure/StructureUi';
 import { useStartFirstBook } from '../sample/startFirst';
 import { SplitDivider, SplitReferencePane } from '../revision/SplitReferencePane';
 import { useEditorialUi } from '../revision/state';
+import { RunPage, RunRule, runRows, ScriveningsButton, useRunMoves } from '../scrivenings/Scrivenings';
+import { useScrivenings } from '../scrivenings/setting';
+import { useAgoraState, isAgoraEditorReadOnly } from '../agora/state';
 
 /* The writing desk (the centre pane's page).
    - Empty desk: 1.0's "Open a backup…" button, and the page takes a
@@ -69,6 +73,14 @@ export function Desk() {
   const startFirst = useStartFirstBook();
   const revUi = useEditorialUi();
   const arrived = useArrived(bk.book?.ydoc ?? null, bk.phase === 'open' ? bk.active : null);
+  // BEUK:scrivenings — every chapter on one page, while the open section is one of them
+  const deskRef = useRef<HTMLDivElement>(null);
+  const oneOn = useScrivenings();
+  const run = oneOn && bk.phase === 'open' ? runRows(bk.rows) : [];
+  const oneAt = run.findIndex((r) => r.index === bk.active && !r.isPart);
+  const one = oneAt >= 0;
+  const moves = useRunMoves(deskRef, one, run);
+  useAgoraState(); // a member who may only read has no toolbar: the switch stands above the page for them (below)
   /** The first book, then the cursor in its first chapter (the editor mounts a moment after the book opens). */
   const startWriting = async () => {
     if (!(await startFirst())) return;
@@ -151,6 +163,13 @@ export function Desk() {
     ? ({ '--split-ratio': `${Math.round(revUi.splitRatio * 100)}%` } as CSSProperties)
     : undefined;
 
+  const beside = (r: OutlineRow) => (
+    <Fragment key={'run:' + r.id}>
+      <RunRule row={r} open={moves.open} />
+      {!r.isPart && <RunPage ydoc={spine} row={r} open={moves.open} />}
+    </Fragment>
+  );
+
   return (
     <div
       ref={splitShellRef}
@@ -158,7 +177,7 @@ export function Desk() {
       style={splitStyle}
     >
       <div className="desk-main">
-        <div className={'desk' + (dropping ? ' drop-on' : '')} {...dragProps}>
+        <div ref={deskRef} className={'desk' + (dropping ? ' drop-on' : '') + (one ? ' is-one' : '')} onKeyDown={moves.onKeyDown} {...dragProps}>
           {bk.notes.map(({ warning, chapter }, i) => (
             <p className="ms-note" role="status" key={i} lang={lang}>
               <Icon name="Info" />
@@ -184,6 +203,13 @@ export function Desk() {
             </svg>
           </button>
           {sec instanceof Y.Map && <SecTypeControl key="sectype" section={sec} />}
+          {bk.active !== null && isAgoraEditorReadOnly() && (
+            <div className="desk-view">
+              <ScriveningsButton className="tb-btn" />
+            </div>
+          )}
+          {one && run.slice(0, oneAt).map(beside)}
+          {one && <RunRule key={'rule:' + run[oneAt]!.id} row={run[oneAt]!} open={null} />}
           {fragment && bk.active !== null ? (
             <ChapterEditor
               key={bk.book!.id + ':' + bk.book!.epoch + ':' + bk.active}
@@ -206,6 +232,7 @@ export function Desk() {
               )}
             </div>
           )}
+          {one && run.slice(oneAt + 1).map(beside)}
         </div>
       </div>
       {revUi.splitOpen && (

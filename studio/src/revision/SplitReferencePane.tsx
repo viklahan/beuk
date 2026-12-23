@@ -16,7 +16,11 @@ import { useBook } from '../book/BookProvider';
 import { textArrived, watchBook } from '../book/store';
 import { activeEditor } from '../editor/active';
 import { editorText } from '../editor/insert';
+import { useMeta } from '../book/hooks';
+import { closureIfLoaded, loadClosure, type Closure } from '../closure/index';
 import { fmtNum } from '../history/HistoryDialog';
+import { readResearch } from '../notebook/notebook';
+import { RsView } from '../notebook/NotebookDialog';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { UiKey } from '../i18n/strings';
 import { Icon } from '../shell/Icon';
@@ -40,6 +44,7 @@ import {
 import {
   focusEditorialItem,
   openCommentComposer,
+  setSplitFileId,
   setSplitOpen,
   setSplitRatio,
   setSplitSectionId,
@@ -55,7 +60,8 @@ import {
    - Revisions: unified reading-order feed of suggestions & inline author comments
    - Chapter: read-only reference view of any other section in the book
    - Bible: live searchable Story Bible (Covenant) cards without blocking modals
-   - Outline: active chapter synopsis, Scene Cards, and Notebook research notes */
+   - Outline: active chapter synopsis, Scene Cards, and Notebook research notes
+   - Research: one of the Notebook's research files, read only, when the book has any */
 
 type RevFilter = 'all' | 'suggestions' | 'comments' | 'resolved';
 
@@ -243,6 +249,10 @@ export function SplitReferencePane({
   const openCount = revisions.length + comments.filter((c) => !c.resolved).length;
 
   const suggestOn = suggestModeAvailable();
+  const research = useMeta('research');
+  const hasFiles = isRec(research) && Array.isArray(research.files) && research.files.length > 0;
+  // the tab is remembered on the device: a book without research files opens on the first one
+  const shown: SplitTab = ui.splitTab === 'files' && !hasFiles ? 'revisions' : ui.splitTab;
   const tabs: { id: SplitTab; label: string; tip: UiKey; count?: number }[] = [
     // with Suggest mode held back (state.ts) the first tab holds the comments alone, and says so
     {
@@ -254,6 +264,7 @@ export function SplitReferencePane({
     { id: 'chapter', label: t('next.rev.tabChapter'), tip: 'next.rev.tabChapterTip' },
     { id: 'bible', label: t('next.rev.tabBible'), tip: 'next.rev.tabBibleTip' },
     { id: 'notes', label: t('next.rev.tabNotes'), tip: 'next.rev.tabNotesTip' },
+    ...(hasFiles ? [{ id: 'files' as const, label: t('next.rev.tabFiles'), tip: 'next.rev.tabFilesTip' as const }] : []),
   ];
 
   return (
@@ -265,8 +276,8 @@ export function SplitReferencePane({
               key={tab.id}
               type="button"
               role="tab"
-              className={'split-tab' + (ui.splitTab === tab.id ? ' is-active' : '')}
-              aria-selected={ui.splitTab === tab.id}
+              className={'split-tab' + (shown === tab.id ? ' is-active' : '')}
+              aria-selected={shown === tab.id}
               data-split-tab={tab.id}
               data-tip={tab.tip}
               onClick={() => setSplitTab(tab.id)}
@@ -289,12 +300,13 @@ export function SplitReferencePane({
       </div>
 
       <div className="split-body">
-        {ui.splitTab === 'revisions' && (
+        {shown === 'revisions' && (
           <RevisionsTab ydoc={ydoc} sectionMap={activeSectionMap} comments={comments} revisions={revisions} />
         )}
-        {ui.splitTab === 'chapter' && <ChapterRefTab ydoc={ydoc} activeIndex={activeIndex} />}
-        {ui.splitTab === 'bible' && <BibleRefTab ydoc={ydoc} />}
-        {ui.splitTab === 'notes' && <NotesRefTab ydoc={ydoc} sectionMap={activeSectionMap} />}
+        {shown === 'chapter' && <ChapterRefTab ydoc={ydoc} activeIndex={activeIndex} />}
+        {shown === 'bible' && <BibleRefTab ydoc={ydoc} />}
+        {shown === 'notes' && <NotesRefTab ydoc={ydoc} sectionMap={activeSectionMap} />}
+        {shown === 'files' && <FilesRefTab ydoc={ydoc} />}
       </div>
     </aside>
   );
@@ -903,6 +915,40 @@ function NotesRefTab({ ydoc, sectionMap }: { ydoc: Y.Doc; sectionMap: Y.Map<unkn
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/* ---- Tab 5: The Notebook's research files ---- */
+
+/** One research file as the Notebook shows it (its RsView: a picture, a PDF, a recording, text, a Word document or a
+ *  saved page), chosen from the book's files. Adding and removing files stays in the Notebook. */
+function FilesRefTab({ ydoc }: { ydoc: Y.Doc }) {
+  const { t } = useLocale();
+  const ui = useEditorialUi();
+  const stored = useMeta('research');
+  const [c, setC] = useState<Closure | null>(() => closureIfLoaded());
+  useEffect(() => {
+    let alive = true;
+    if (!c) void loadClosure().then((got) => alive && setC(got)).catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [c]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `stored` is the value readResearch reads
+  const files = useMemo(() => (c ? readResearch(c, ydoc).files : []), [c, ydoc, stored]);
+  const f = files.find((x) => x.id === ui.splitFileId) ?? files[0];
+  if (!c || !f) return null;
+  return (
+    <div className="split-col" id="splitFiles">
+      <select className="txt-input split-select" id="splitFileSelect" aria-label={t('rs.filesLab')} value={f.id} onChange={(e) => setSplitFileId(e.target.value)}>
+        {files.map((x) => (
+          <option key={x.id} value={x.id}>
+            {x.name}
+          </option>
+        ))}
+      </select>
+      <RsView c={c} f={f} t={(k, p) => t(k as UiKey, p as never)} id="splitFileView" key={f.id + ':' + f.data.length} />
     </div>
   );
 }
