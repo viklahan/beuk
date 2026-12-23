@@ -176,17 +176,23 @@ const VARIANTS = (): Record<string, Variant> => ({
   'meta none': withMeta({ title: '', subtitle: '', author: '', publisher: '' }),
 });
 
+/** BEUK:firstlines (Poem Mode v1.1, 2026-12-22): the Contents page names a poem by its title alone. Main wrote the made
+ *  book's two poems there as "Chapter 9 · A poem, centred" and "Chapter 10 · A poem, left": those two prefixes are put
+ *  back, and nothing else, so every other byte is still held to main's. (A poem's own heading reads "Chapter 9: …".) */
+const POEM_PREFIX: [string, string][] = [['A poem, centred', 'Chapter 9 \u00b7 '], ['A poem, left', 'Chapter 10 \u00b7 ']];
+const poemsAsMain = (s: string): string => POEM_PREFIX.reduce((x, [title, pre]) => x.replace('>' + title + '</w:t>', '>' + pre + title + '</w:t>'), s);
+
 /** Keys are "book | variant | part" (a variant's package) or "book | stored | way in | part". */
 const parts = (files: EpubFile[], prefix: string, out: Record<string, string>) => {
-  for (const f of files) out[prefix + ' | ' + f.path] = sha(stripTocLinks(String(f.content))); // BEUK:toclinks: main's bytes, the links taken out
+  for (const f of files) out[prefix + ' | ' + f.path] = sha(poemsAsMain(stripTocLinks(String(f.content)))); // BEUK:toclinks: main's bytes, the links taken out
 };
 async function zipped(blob: Blob, prefix: string, out: Record<string, string>, sizes: Record<string, number>): Promise<void> {
   const z = await JSZip.loadAsync(await blob.arrayBuffer());
   let links = 0; // BEUK:toclinks: the parts are stored, not deflated, so the package is main's size plus the links' bytes exactly
   for (const n of Object.keys(z.files).sort()) if (!z.files[n]!.dir) {
     const text = await z.files[n]!.async('string');
-    links += tocLinkBytes(text);
-    out[prefix + ' | ' + n] = sha(stripTocLinks(text));
+    links += tocLinkBytes(text) - (Buffer.byteLength(poemsAsMain(text)) - Buffer.byteLength(text));
+    out[prefix + ' | ' + n] = sha(poemsAsMain(stripTocLinks(text)));
   }
   sizes[prefix] = blob.size - links;
 }
@@ -208,7 +214,7 @@ async function standard(): Promise<Standard> {
     a.buildDocxFiles();
     out[at + 'styles(plain look)'] = sha(String(a.buildDocxStylesXml({ indent: false, firstLine: 0, after: 160 })));
     out[at + 'styles(indent look)'] = sha(String(a.buildDocxStylesXml({ indent: true, firstLine: 480, after: 0 })));
-    out[at + 'document alone'] = sha(stripTocLinks(String(a.buildDocxDocumentXml())));
+    out[at + 'document alone'] = sha(poemsAsMain(stripTocLinks(String(a.buildDocxDocumentXml()))));
     out[at + 'numbering after'] = sha(String(a.buildDocxNumberingXml()));
     parts(a.msFiles(), at + 'manuscript', out);
     st.audio = Object.assign({}, st.audio as Rec, { format: 'docx' });

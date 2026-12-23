@@ -29,6 +29,7 @@ import {
 } from './tools';
 import { fmtNum } from '../history/HistoryDialog';
 import { expandAnchorForComment, useSectionEditorial } from '../revision/model';
+import { ScriveningsButton } from '../scrivenings/Scrivenings';
 import { openCommentComposer, suggestModeActive, suggestModeAvailable, toggleSplitView, toggleWriteMode, useEditorialUi } from '../revision/state';
 
 /* BEUK:toolbar — 1.0's #insertToolbar (client/index.html, the markup around
@@ -514,6 +515,7 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
             <Icon name="Columns2" />
             <span className="tl">{t('next.rev.split')}</span>
           </button>
+          {/* BEUK:scrivenings — every chapter on one page (src/scrivenings) */}
           {!poem.on && (
             <button type="button" className="tool-btn accent" id="btnBeautify" title={t('tool.autoFormatTitle')} onMouseDown={(e) => e.preventDefault()} onClick={() => run('autoformat')}>
               <Icon name="WandSparkles" />
@@ -575,6 +577,7 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
               <div id="raLangSug" hidden />
             </div>
           </div>
+          <ScriveningsButton className="tool-btn" collapse={3} />
           <button type="button" className="tool-btn" id="btnZen" data-tip="tips.zen" aria-label={t('tips.zen')} onClick={() => envRun((c) => c.api.setZenMode(true))}>
             <Icon name="Leaf" />
             <span>{t('top.zen')}</span>

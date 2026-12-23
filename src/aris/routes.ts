@@ -118,7 +118,7 @@ export function arisRoutes(db: Db, config: Config): Router {
   async function covenantsOf(userId: number | string, series: unknown): Promise<CovenantEntry[]> {
     const key = typeof series === 'string' && series ? seriesKey(series) : '';
     if (!key) return [];
-    const cov = await db.query<{ doc: unknown }>('select doc from series_covenants where user_id = $1 and series_key = $2', [
+    const cov = await db.query<{ doc: unknown }>('select doc from series_covenants where user_id = $1 and series_key = $2 and deleted_at is null', [
       userId,
       key,
     ]);

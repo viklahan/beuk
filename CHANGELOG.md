@@ -24,6 +24,34 @@ Nothing enters the book until you insert it. Your account page lists the latest 
 The [BYOK page](/byok) says which parts of the studio use the key and what each one sends, and the
 [privacy page](/privacy) says what Beuk keeps.
 
+## 2026-12-22 — Every chapter on one page (Scrivenings)
+
+The desk can now show the whole story as one continuous page. The scroll button beside Zen turns it on: every
+chapter stands in book order under its name, and you read straight through. Click any word and you are writing
+there; the page does not move. The arrow keys walk from the last line of one chapter into the first of the next and
+back. Each chapter is still its own chapter: nothing is joined, and the choice is kept on the device, not in the
+book. Suggestions, comments, the side pane and a circle's readers work as they do on one chapter, in the chapter you
+are in. Chapter settings and pictures are for one chapter at a time, so they wait until you turn it off. Zen still
+shows the chapter you are writing alone.
+
+Also fixed: in Zen the page scrolls inside itself again. Since the side pane arrived it ran down behind Zen's own
+controls, and typewriter scrolling did nothing there.
+
+## 2026-12-22 — Research files beside the page
+
+The pane beside the page has a Research tab when the book's Notebook holds files. Pick one and read it while you
+write: a map, a PDF, a recording, a clip, a text file, a Word document or a saved web page, shown as the Notebook
+shows it. It is for reading; files are added and removed in the Notebook, as before.
+
+## 2026-12-22 — A series you left stays left
+
+A series Covenant you leave or rename on one device no longer comes back from another. When you left a series on
+your laptop while your desktop still held an unsent edit to its Covenant, the desktop found the series gone and made
+it again from its own copy. The shelf now keeps a record that the series went (its name and when, the Covenant
+itself emptied) and refuses the late edit. The other device says so once and goes on without the series; the book's
+own words are never touched. To have the series again, join it from the book's settings: it starts fresh. Help
+explains the refused save under BEUK-C804.
+
 ## 2026-12-22 — Poem Mode, further: an index of first lines, poems in print, and one poem to share
 
 Poem Mode was asked for by a reader aged ten. A book of poems now has what a printed one has.

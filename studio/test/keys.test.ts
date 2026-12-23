@@ -66,7 +66,8 @@ const DROP_1209_KEYS = [
  *  src/i18n/strings/revision.json, less the one summary line and plus 7 of the fix pass (the counts in plural forms, the
  *  Suggest-mode refusal); listed for V's sign-off in docs/strings-pending-signoff.md section 53.
  *  2026-12-11 (Suggest anchors, Task 7): `next.rev.waiting`, added by re-check 8 and never counted here (CI red on
- *  #237 at 72b505f3: 105 keys against 104), is removed with the pending rule it named; the set is 104 again. */
+ *  #237 at 72b505f3: 105 keys against 104), is removed with the pending rule it named; the set is 104 again.
+ *  2026-12-22: 2 for the side pane's Research tab (`next.rev.tabFiles`, `next.rev.tabFilesTip`; sign-off section 81): 106. */
 const REVISION_KEYS = Object.keys(
   (JSON.parse(readFileSync(path.join(import.meta.dirname, '..', '..', 'src', 'i18n', 'strings', 'revision.json'), 'utf8')) as { strings: { en: Record<string, string> } }).strings.en,
 );
@@ -101,11 +102,11 @@ const pack = (code: string): Record<string, string> => JSON.parse(readFileSync(p
 const holes = (s: string): string[] => [...s.matchAll(/\{[A-Za-z]+\}/g)].map((m) => m[0]).sort();
 
 describe('the next.* keys are in the catalog (step 6)', () => {
-  it('there are 22, plus the 15 Agora 0B added, plus the 19 of 2026-12-09, plus the 80 of the revision studio and the 23 of its split pass (2026-12-10: tips, the Delete toast, two lines for the held mode) and 1 of the Suggest rework (2026-12-11: next.rev.rejectAllConfirm, Reject all asks first; unsigned, sign-off section 64), plus the 17 of letter spacing (2026-12-10), plus the 92 of the guided tour (2026-12-12), and en.json has exactly them under next.', () => {
+  it('there are 22, plus the 15 Agora 0B added, plus the 19 of 2026-12-09, plus the 80 of the revision studio and the 23 of its split pass (2026-12-10: tips, the Delete toast, two lines for the held mode) and 1 of the Suggest rework (2026-12-11: next.rev.rejectAllConfirm, Reject all asks first; unsigned, sign-off section 64) and the 2 of the Research tab (2026-12-22), plus the 17 of letter spacing (2026-12-10), plus the 92 of the guided tour (2026-12-12), and en.json has exactly them under next.', () => {
     expect(NEXT_KEYS.length).toBe(22);
     expect(AGORA_0B_KEYS.length).toBe(15);
     expect(DROP_1209_KEYS.length).toBe(19);
-    expect(REVISION_KEYS.length).toBe(104);
+    expect(REVISION_KEYS.length).toBe(106);
     expect(TRACKING_1210_KEYS.length).toBe(17);
     expect(SPACING_1212_KEYS.length).toBe(3);
     expect(GUIDEDTOUR_KEYS.length).toBe(92);

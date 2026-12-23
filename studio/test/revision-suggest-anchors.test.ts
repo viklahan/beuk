@@ -1627,6 +1627,10 @@ describe('undo: undo and redo put a suggestion back on the words they bring back
     await w.suggest('s', w.t1, nth(w.t1.ed, 'said', 1), nth(w.t1.ed, 'said', 1, 4), onB);
     w.placedInBoth('s');
     const before = { text: docText(w.t1.ed), at: w.at(w.t1, 's') };
+    // the caret is in the paragraph before the change, so a redo leaves it there (y-tiptap's own caret, kept past the
+    // suggestions' redraw since 2026-12-22: revision-suggest-undo-caret.test.ts). With the caret elsewhere the redone
+    // paragraph is normalised at once, as in any chapter: the case below
+    sel(w.t1.ed, pStart(w.t1.ed));
     undoManager(w.t1.ed)?.stopCapturing();
     op(w.t1.ed);
     await tick();
@@ -1683,6 +1687,27 @@ describe('undo: undo and redo put a suggestion back on the words they bring back
     }
   });
 
+  it('undo.drag with the caret in another paragraph before it: the redone paragraph is normalised (its leading space goes), and the suggestion stays on its own words in both tabs', async () => {
+    const w = await twoTabs(OPT);
+    await w.suggest('s', w.t1, nth(w.t1.ed, 'said', 1), nth(w.t1.ed, 'said', 1, 4), onB);
+    sel(w.t1.ed, 1);
+    undoManager(w.t1.ed)?.stopCapturing();
+    dragA(w.t1.ed);
+    await tick();
+    undoManager(w.t1.ed)?.stopCapturing();
+    const dragged = docText(w.t1.ed);
+    await w.drain('the change');
+    for (const s of ['undo', 'redo'] as const) {
+      step(w.t1.ed, s);
+      await tick();
+      w.check(`${s}, tab 1`);
+      await w.drain(s);
+      w.placedInBoth('s');
+    }
+    expect(docText(w.t1.ed)).toBe(dragged.replace('\n B:', '\nB:'));
+    expect(docText(w.t2.ed)).toBe(docText(w.t1.ed));
+  });
+
   /* Task 7, found by property.two-tab-drag (seed 1473296979): the B line itself dragged to the start. The binding keeps
      the paragraph's common end ('," she said.'), so the items of B's "said" stay where they were and now read the A
      line's "said"; the ride detaches the suggestion (its words moved, the mapping deleted them). The undo puts the B
@@ -1692,6 +1717,7 @@ describe('undo: undo and redo put a suggestion back on the words they bring back
   it('undo.drag-own, single tab and the other tab: the suggested line itself dragged, undone, redone: never on the A line', async () => {
     const w = await twoTabs(OPT);
     await w.suggest('s', w.t1, nth(w.t1.ed, 'said', 1), nth(w.t1.ed, 'said', 1, 4), onB);
+    sel(w.t1.ed, pStart(w.t1.ed)); // (as `changed` above)
     undoManager(w.t1.ed)?.stopCapturing();
     dragB(w.t1.ed);
     await tick();

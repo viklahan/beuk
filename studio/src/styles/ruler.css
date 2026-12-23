@@ -7,28 +7,28 @@
       test/indent-ruler-css.test.ts pins both lists to buildBookCss's output, and the two flush pages' margins). The
       page carries the values (IndentRuler sets them): data-para, data-first, data-type and --book-indent. A poem keeps
       its own look (poem.css), and so does every ":::" block the editor keeps as its source (.ms-raw). */
-#manuscript { --book-indent: 1.5em; }
-#manuscript[data-para="indent"]:not(.ms-poem) .ms-editor p { margin: 0; text-indent: var(--book-indent); }
-#manuscript[data-para="indent"]:not(.ms-poem) .ms-editor blockquote + p,
-#manuscript[data-para="indent"]:not(.ms-poem) .ms-editor .ms-scene + p,
-#manuscript[data-para="indent"]:not(.ms-poem) .ms-editor h2 + p,
-#manuscript[data-para="indent"]:not(.ms-poem) .ms-editor h3 + p,
-#manuscript[data-para="indent"]:not(.ms-poem) .ms-editor blockquote p,
-#manuscript[data-para="indent"]:not(.ms-poem) .ms-editor .ms-container p,
-#manuscript[data-para="indent"]:not(.ms-poem) .ms-editor .ms-container + p,
-#manuscript[data-para="indent"]:not(.ms-poem) .ms-editor .ms-raw + p { text-indent: 0; }
+:is(#manuscript, .scriv-page) { --book-indent: 1.5em; }
+:is(#manuscript, .scriv-page)[data-para="indent"]:not(.ms-poem) .ms-editor p { margin: 0; text-indent: var(--book-indent); }
+:is(#manuscript, .scriv-page)[data-para="indent"]:not(.ms-poem) .ms-editor blockquote + p,
+:is(#manuscript, .scriv-page)[data-para="indent"]:not(.ms-poem) .ms-editor .ms-scene + p,
+:is(#manuscript, .scriv-page)[data-para="indent"]:not(.ms-poem) .ms-editor h2 + p,
+:is(#manuscript, .scriv-page)[data-para="indent"]:not(.ms-poem) .ms-editor h3 + p,
+:is(#manuscript, .scriv-page)[data-para="indent"]:not(.ms-poem) .ms-editor blockquote p,
+:is(#manuscript, .scriv-page)[data-para="indent"]:not(.ms-poem) .ms-editor .ms-container p,
+:is(#manuscript, .scriv-page)[data-para="indent"]:not(.ms-poem) .ms-editor .ms-container + p,
+:is(#manuscript, .scriv-page)[data-para="indent"]:not(.ms-poem) .ms-editor .ms-raw + p { text-indent: 0; }
 /* a chapter's first paragraph (buildBookCss's p.first; data-first: a body section that is not a Part). A rule of its
    own: a browser that does not read :nth-child(… of …) drops only this rule, not the list above. */
-#manuscript[data-para="indent"][data-first]:not(.ms-poem) .ms-editor > p:nth-child(1 of p:not(.ms-fndef)) { text-indent: 0; }
-#manuscript[data-para="block"]:not(.ms-poem) .ms-editor p { margin: 0 0 0.85em 0; text-indent: 0; }
+:is(#manuscript, .scriv-page)[data-para="indent"][data-first]:not(.ms-poem) .ms-editor > p:nth-child(1 of p:not(.ms-fndef)) { text-indent: 0; }
+:is(#manuscript, .scriv-page)[data-para="block"]:not(.ms-poem) .ms-editor p { margin: 0 0 0.85em 0; text-indent: 0; }
 /* a dedication and a copyright page set every paragraph flush, with their own spacing, in either mode (buildBookCss's
    .dedication p and .copyright p) */
-#manuscript[data-para][data-type="dedication"]:not(.ms-poem) .ms-editor p { text-indent: 0; margin: 0 0 0.6em 0; }
-#manuscript[data-para][data-type="copyright"]:not(.ms-poem) .ms-editor p { text-indent: 0; margin: 0 0 0.9em 0; }
+:is(#manuscript, .scriv-page)[data-para][data-type="dedication"]:not(.ms-poem) .ms-editor p { text-indent: 0; margin: 0 0 0.6em 0; }
+:is(#manuscript, .scriv-page)[data-para][data-type="copyright"]:not(.ms-poem) .ms-editor p { text-indent: 0; margin: 0 0 0.9em 0; }
 /* not paragraphs of the text, in either mode: a footnote's own line (the book sets it in the notes) and a quote's
    lines (the editor's lines of one quote) keep the editor's own look */
-#manuscript[data-para]:not(.ms-poem) .ms-editor p.ms-fndef { text-indent: 0; margin: 0 0 .9em; }
-#manuscript[data-para]:not(.ms-poem) .ms-editor .ms-quote p.ms-qline { margin: 0; }
+:is(#manuscript, .scriv-page)[data-para]:not(.ms-poem) .ms-editor p.ms-fndef { text-indent: 0; margin: 0 0 .9em; }
+:is(#manuscript, .scriv-page)[data-para]:not(.ms-poem) .ms-editor .ms-quote p.ms-qline { margin: 0; }
 
 /* 2. The ruler: a thin scale over the text column (its start and end measured on the editor; the fallbacks are the
       page's border and padding), ticks in em of the page's type, the first-line marker hanging over the page. */

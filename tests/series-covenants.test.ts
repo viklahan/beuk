@@ -5,13 +5,14 @@ import { seriesKey } from '../src/routes/series-covenants.js';
 import type { Db } from '../src/db.js';
 
 let server: TestServer;
+let db: Db;
 let alice: Client;
 let bob: Client;
 
 const doc = (note: string) => ({ entries: [{ id: 'c1', kind: 'character', name: 'Mara', note }] });
 
 before(async () => {
-  const db: Db = await createTestDb();
+  db = await createTestDb();
   server = await startTestServer(db);
   alice = new Client(server.base);
   bob = new Client(server.base);
@@ -49,8 +50,78 @@ test('create then read', async () => {
   assert.equal(upd.headers.get('etag'), '"2"');
 
   assert.equal((await alice.delete('/api/series-covenants/lantern%20coast')).status, 204);
-  assert.equal((await alice.get('/api/series-covenants/lantern%20coast')).status, 404);
+  // The owner reads a tombstone (410, with when it went); a second remove finds nothing live.
+  assert.equal((await alice.get('/api/series-covenants/lantern%20coast')).status, 410);
   assert.equal((await alice.delete('/api/series-covenants/lantern%20coast')).status, 404);
+  assert.deepEqual((await alice.get('/api/series-covenants')).body.series, [], 'a tombstone is not listed');
+});
+
+/* Roadmap "Series tombstone": a series left on one device must not come back
+   from another device's unsent edit. Before migration 037 the row was deleted
+   outright; the other device's based PUT met a 404, dropped its revision and
+   PUT again with no base, which made the series anew. */
+test('tombstone: a based PUT after a removal gets 410 and never recreates', async () => {
+  const create = await alice.put('/api/series-covenants/salt%20road%20t', { name: 'Salt Road T', doc: doc('v1') });
+  assert.equal(create.status, 201);
+  const upd = await alice.put('/api/series-covenants/salt%20road%20t', { name: 'Salt Road T', doc: doc('v2'), revision: 1 });
+  assert.equal(upd.status, 200); // the other device's copy is at revision 2
+  // Device A leaves the series.
+  assert.equal((await alice.delete('/api/series-covenants/salt%20road%20t')).status, 204);
+  // Device B sends the edit it had been holding, based on revision 2.
+  const late = await alice.put('/api/series-covenants/salt%20road%20t', { name: 'Salt Road T', doc: doc('unsent'), revision: 2 });
+  assert.equal(late.status, 410);
+  assert.equal(late.body.code, 'BEUK-C804');
+  const ts = late.body.series as { key: string; name: string; revision: number; removed_at: string; doc?: unknown };
+  assert.equal(ts.key, 'salt road t');
+  assert.equal(ts.name, 'Salt Road T');
+  assert.equal(ts.revision, 3, 'the tombstone keeps counting past the last live revision');
+  assert.match(ts.removed_at, /^\d{4}-/);
+  assert.equal(ts.doc, undefined, 'the removed Covenant is not handed back');
+  // The If-Match form is answered the same way, and the series is still gone.
+  const viaHeader = await alice.put('/api/series-covenants/salt%20road%20t', { name: 'Salt Road T', doc: doc('unsent') }, { 'if-match': '"2"' });
+  assert.equal(viaHeader.status, 410);
+  assert.equal((await alice.get('/api/series-covenants/salt%20road%20t')).status, 410);
+  assert.equal((await alice.get('/api/series-covenants')).body.series.length, 0);
+  // '*' (any revision) is a blind overwrite; a tombstone refuses it too.
+  const star = await alice.put('/api/series-covenants/salt%20road%20t', { name: 'Salt Road T', doc: doc('unsent') }, { 'if-match': '*' });
+  assert.equal(star.status, 410);
+});
+
+test('tombstone: a PUT with no revision joins the series again, fresh', async () => {
+  await alice.put('/api/series-covenants/revive%20me', { name: 'Revive Me', doc: doc('old') });
+  assert.equal((await alice.delete('/api/series-covenants/revive%20me')).status, 204);
+  // The writer joins the series again from a book's settings: a new series on purpose.
+  const again = await alice.put('/api/series-covenants/revive%20me', { name: 'Revive me', doc: doc('fresh') });
+  assert.equal(again.status, 201);
+  const s = again.body.series as { name: string; revision: number; doc: unknown };
+  assert.equal(s.name, 'Revive me', 'the new spelling is the one kept');
+  assert.deepEqual(s.doc, doc('fresh'), 'nothing of the old Covenant survives');
+  assert.equal(s.revision, 3, 'the revision continues past the tombstone (1 live, 2 tombstone, 3 revived)');
+  const got = await alice.get('/api/series-covenants/revive%20me');
+  assert.equal(got.status, 200);
+  assert.deepEqual((got.body.series as { doc: unknown }).doc, doc('fresh'));
+  assert.equal((await alice.get('/api/series-covenants')).body.series.length, 1);
+  // An edit based on the pre-removal revision still cannot land on the revived row.
+  const ghost = await alice.put('/api/series-covenants/revive%20me', { name: 'Revive me', doc: doc('ghost'), revision: 1 });
+  assert.equal(ghost.status, 409);
+  assert.deepEqual((ghost.body.series as { doc: unknown }).doc, doc('fresh'));
+});
+
+test('tombstone: the removed Covenant is emptied, not kept', async () => {
+  await alice.put('/api/series-covenants/emptied', { name: 'Emptied', doc: doc('secret note') });
+  assert.equal((await alice.delete('/api/series-covenants/emptied')).status, 204);
+  const row = await db.query<{ doc: unknown; deleted_at: string | null; deleted_revision: number | null; revision: number }>(
+    'select doc, deleted_at, deleted_revision, revision from series_covenants where series_key = $1',
+    ['emptied'],
+  );
+  assert.equal(row.rows.length, 1, 'the row stays as a tombstone');
+  assert.deepEqual(row.rows[0].doc, {});
+  assert.ok(row.rows[0].deleted_at);
+  assert.equal(row.rows[0].deleted_revision, 1);
+  assert.equal(row.rows[0].revision, 2);
+  // Bob still sees nothing of it (ownership is not leaked by a tombstone either).
+  assert.equal((await bob.get('/api/series-covenants/emptied')).status, 404);
+  assert.equal((await bob.delete('/api/series-covenants/emptied')).status, 404);
 });
 
 test('seriesKey collapses case and spaces', async () => {
