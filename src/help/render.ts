@@ -166,7 +166,11 @@ function statusBlock(lang: string, s: ShelfStatus): string {
      opened by the script on a machine that cannot draw the scene. */
   return `<section class="h-status h-lighthouse" id="status" aria-labelledby="status-h">
       <div class="lh-head"><p class="kicker" id="status-h">${escText(t(lang, 'help.status.kicker'))}</p><button type="button" class="lh-meteor" id="lh-meteor" hidden>${escText(t(lang, 'help.status.meteor'))}</button></div>
-      <div class="lh-scene" id="lighthouse" data-status-url="/api/status/public" aria-hidden="true"><div class="tip" id="tip"></div></div>
+      <figure class="lh-plate">
+        <div class="lh-scene" id="lighthouse" data-status-url="/api/status/public" aria-hidden="true"><div class="tip" id="tip"></div></div>
+        <figcaption class="lh-caption"><span>${escText(t(lang, 'help.status.plate'))}</span><span class="lh-hint">${escText(t(lang, 'help.status.hint'))}</span></figcaption>
+      </figure>
+      <div class="lh-legend"><span><i class="is-ok" aria-hidden="true"></i>${escText(t(lang, 'help.status.keyUp'))}</span><span><i class="is-warn" aria-hidden="true"></i>${escText(t(lang, 'help.status.keyLook'))}</span><span><i class="is-bad" aria-hidden="true"></i>${escText(t(lang, 'help.status.keyDown'))}</span></div>
       <p class="status-line" id="status-line">${esc(line)}</p>
       <p class="lh-since" id="lh-since"></p>
       <details class="lh-reading">
@@ -372,10 +376,19 @@ function categoryChips(ctx: PageCtx): string {
 
 function errorTable(ctx: PageCtx): string {
   const lang = langOf(ctx);
-  return `<div class="err-table">
+  const total = ctx.content.errors.length;
+  const more = t(lang, 'help.table.openAll');
+  /* The tools work in the page (client/help/help.js shows them), so a reader without scripts never meets a dead box. */
+  return `<div class="err-tools" data-err-tools hidden>
+        <input class="err-search" type="search" data-err-search autocomplete="off" aria-label="${escAttr(t(lang, 'help.table.filter'))}" placeholder="${escAttr(t(lang, 'help.table.filterPh'))}" />
+        <span class="err-count" data-err-count role="status" data-words="${escAttr(t(lang, 'help.table.count'))}">${escText(t(lang, 'help.table.count', { shown: total, total }))}</span>
+        <button type="button" class="err-toggle" data-err-toggle aria-pressed="false" data-more="${escAttr(more)}" data-less="${escAttr(t(lang, 'help.table.closeAll'))}">${escText(more)}</button>
+      </div>
+      <div class="err-table">
         <div class="err-head" aria-hidden="true"><span class="c-code">${escText(t(lang, 'help.table.beuk'))}</span><span class="c-see">${escText(t(lang, 'help.table.see'))}</span><span class="c-title">${escText(t(lang, 'help.table.means'))}</span><span class="c-cat">${escText(t(lang, 'help.table.area'))}</span></div>
         ${errorRows(ctx)}
-      </div>`;
+      </div>
+      <p class="err-empty" data-err-empty hidden>${t(lang, 'help.table.noneHtml')}</p>`;
 }
 
 /* ------------------------------ home ------------------------------ */

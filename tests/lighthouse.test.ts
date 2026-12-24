@@ -46,7 +46,7 @@ test('lighthouse: the Help home shows the Lighthouse in place of "Shelf status",
 test('lighthouse: the scene reads the live status, maps it to three colours, and is kind to the machine', () => {
   const src = lighthouseJs();
   assert.match(src, /POLL_MS = 30000/, 'asks the server every 30 seconds');
-  assert.match(src, /ok: 'up', attention: 'needs a look', off: 'needs a look', down: 'dead'/, 'not set up is not dead: only down is red');
+  assert.match(src, /ok: 'up', attention: 'needs a look', off: 'not set up', down: 'down'/, 'not set up is not down: only down is red');
   assert.match(src, /prefers-reduced-motion/, 'a still scene for people who turn motion off');
   assert.match(src, /visibilitychange/, 'no drawing or polling while the tab is hidden');
   assert.match(src, /IntersectionObserver/, 'no drawing while the scene is scrolled away');
