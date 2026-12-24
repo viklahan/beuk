@@ -509,6 +509,94 @@
       "guide": "share",
       "maps": { "epubcheck": [], "validator": [], "http": [{ "status": 410, "route": "GET /read/:token · GET|POST /read/:token/comments" }], "store": [] },
       "sources": ["src/shares/reader.ts renderGonePage", "src/routes/shares.ts 410 responses", "README.md 'Beta-reader share links'"]
+    },
+    {
+      "code": "BEUK-C405",
+      "category": "content",
+      "title": "Comments are still open at export",
+      "severity": "warning",
+      "says": [
+        {"from": "studio", "code": "agora.exportCheckTitle", "text": "Comments are still open"},
+        {"from": "studio", "code": "agora.exportCheckBody", "text": "These comments in the circle are still open. Resolve them before you export the book?"},
+        {"from": "studio", "code": "agora.exportCheckOwnerOnly", "text": "Only the book’s owner can export it while comments are still open."}
+      ],
+      "cause": "The book is in an Agora writing circle and some of its comments are not resolved. Beuk lists them by chapter before the export, so a change someone asked for is not missed. Comments themselves are never in the exported book.",
+      "steps": [
+        "Choose Resolve first and work through the comments in the Feedback panel.",
+        "The owner can choose Export anyway. A co-author resolves the comments first, or asks the owner to export."
+      ],
+      "guide": "share",
+      "maps": {"epubcheck": [], "validator": [], "http": [], "store": []},
+      "sources": [
+        "studio/src/agora/ExportCheckDialog.tsx",
+        "CHANGELOG.md 2026-12-16 'Agora: give a comment to someone, and check before exporting with comments open'"
+      ]
+    },
+    {
+      "code": "BEUK-I305",
+      "category": "content",
+      "title": "Chapters or sections did not come in on import",
+      "severity": "warning",
+      "says": [
+        {"from": "studio", "code": "ir.card.fewHeadPlural", "text": "Chapters may be missing: the file starts … new pages"},
+        {"from": "studio", "code": "ir.card.tocHeadPlural", "text": "Sections may be missing: the file’s contents page names … sections that came in as plain lines"},
+        {"from": "studio", "code": "ir.card.fewIntoOne", "text": "The book came in as one chapter."}
+      ],
+      "cause": "The file's chapter titles are not styled as headings, so Beuk read them as ordinary paragraphs and each chapter ran on into the one before. Every word is in the book; only the places where chapters begin are missing.",
+      "steps": [
+        "Press Repair the structure on the import card. Beuk opens a chapter at each new page or each line the contents page names, and History keeps the import before it.",
+        "Or give each chapter title a heading style in your writing app (Heading 1 in Word and Google Docs), then import the file again."
+      ],
+      "guide": "import-a-manuscript",
+      "maps": {"epubcheck": [], "validator": [], "http": [], "store": []},
+      "sources": [
+        "src/i18n/strings/importcardstrings.json ir.card.*",
+        "CHANGELOG.md 2026-12-15 'The import card says when a Word file's chapters did not come in'",
+        "CHANGELOG.md 2026-12-18 'A file's own contents page can rebuild its sections'"
+      ]
+    },
+    {
+      "code": "BEUK-P208",
+      "category": "store",
+      "title": "The print cover wrap doesn't fit the interior",
+      "severity": "error",
+      "says": [
+        {"from": "studio", "code": "store.c.wpages.fail", "text": "The wrap is computed for … pages, but the interior has … (…)."},
+        {"from": "studio", "code": "store.c.wtrim.name", "text": "Wrap trim matches the interior"},
+        {"from": "studio", "code": "store.c.spine.name", "text": "Spine width"}
+      ],
+      "cause": "A paperback's spine is as wide as its page count times the thickness of one page, so a wrap made before you added or cut pages, or for another trim or paper, no longer fits. The Store-ready? check compares the wrap with the interior and with the store's published paper figures.",
+      "steps": [
+        "Run the Store-ready? check and press Follow the interior's page count, or Follow the book's trim, beside the line that failed.",
+        "Check that the wrap's paper is the paper you chose at the store.",
+        "Export the wrap again and upload the new file."
+      ],
+      "guide": "print-interiors",
+      "maps": {"epubcheck": [], "validator": [], "http": [], "store": ["KDP", "IngramSpark"]},
+      "sources": [
+        "https://kdp.amazon.com/en_US/help/topic/G201953020 (the spine figures the studio's STORE_RULES cites)",
+        "client/index.html STORE_RULES"
+      ]
+    },
+    {
+      "code": "BEUK-S504",
+      "category": "sharing",
+      "title": "Only the owner and co-authors can export a circle's book",
+      "severity": "info",
+      "says": [
+        {"from": "studio", "code": "agora.exportOwnersOnly", "text": "Only the book’s owner and co-authors can export it."}
+      ],
+      "cause": "In an Agora writing circle, reviewers and viewers read the book in the studio, and only the owner and the co-authors export it. Nothing is wrong with the book.",
+      "steps": [
+        "Ask the owner or a co-author for the exported file.",
+        "If you publish the book together, ask the owner to make you a co-author."
+      ],
+      "guide": "share",
+      "maps": {"epubcheck": [], "validator": [], "http": [], "store": []},
+      "sources": [
+        "studio/src/shell/Shell.tsx exportBarred",
+        "CHANGELOG.md 2026-12-16 'In a circle, the owner and co-authors export the book'"
+      ]
     }
   ]
 }

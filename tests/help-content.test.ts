@@ -44,12 +44,12 @@ async function getPage(base: string, p: string, redirect: RequestRedirect = 'fol
   return { status: res.status, html: await res.text(), headers: res.headers };
 }
 
-test('help content: every guide parses, the content check is clean, 15 guides in three groups', () => {
+test('help content: every guide parses, the content check is clean, 17 guides in three groups', () => {
   const c = loadHelpContent();
   assert.deepEqual(checkHelpContent(c), []);
-  assert.equal(c.guides.length, 15);
+  assert.equal(c.guides.length, 17);
   const files = readdirSync(path.join(root, 'content', 'help', 'guides')).filter((f) => f.endsWith('.md'));
-  assert.equal(files.length, 15, 'one Markdown file per guide');
+  assert.equal(files.length, 17, 'one Markdown file per guide');
   for (const g of c.guides) {
     assert.ok(g.title && g.blurb && g.lede.length, `${g.slug} has a title, blurb and lede`);
     assert.match(g.updated, /^\d{4}-\d{2}-\d{2}$/);
@@ -94,6 +94,7 @@ test('error dictionary: every EPUBCheck code exists in the bundled EPUBCheck 5.4
 test("error dictionary: validator, studio and server lines are the repo's own strings", () => {
   const c = loadHelpContent();
   const studio = read('client', 'index.html');
+  const studioShown = studio.replace(/\{\w+\}/g, '…');
   const validatorStart = studio.indexOf('function validateEpubPackage(files)');
   const validator = studio.slice(validatorStart, studio.indexOf('function runValidation()', validatorStart));
   const tools = read('src', 'jobs', 'tools.ts').replace(/[`']\s*\+\s*\n\s*[`']/g, '');
@@ -105,7 +106,8 @@ test("error dictionary: validator, studio and server lines are the repo's own st
         assert.ok(validator.includes(`add("${s.code}", `), `${e.code}: no validator check ${s.code}`);
         assert.ok(validator.includes(`"${s.text}"`), `${e.code}: "${s.text}" is not a line of validateEpubPackage`);
       } else if (s.from === 'studio') {
-        assert.ok(studio.includes(`"${s.code}": "${s.text}"`), `${e.code}: ${s.code} is not "${s.text}" in the studio's en strings`);
+        // a value the studio fills in ({n}) is written …, as EPUBCheck's own are
+        assert.ok(studioShown.includes(`"${s.code}": "${s.text}"`), `${e.code}: ${s.code} is not "${s.text}" in the studio's en strings`);
       } else if (s.from === 'server' && e.code === 'BEUK-J701') {
         const ms = s.code === 'pdfx' ? defaults.pdfxTimeoutMs : defaults.jobTimeoutMs;
         const field = s.code === 'pdfx' ? '${config.pdfxTimeoutMs}' : '${config.jobTimeoutMs}';
