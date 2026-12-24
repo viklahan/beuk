@@ -95,6 +95,8 @@ code, .mono { font-family: var(--mono); font-size: 0.88em; }
 .hh-nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; }
 .hh-nav a { color: var(--ink-2); text-decoration: none; }
 .hh-nav a:hover, .hh-nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+.hh-nav .nav-homeport { display: inline-flex; align-items: center; gap: .35em; color: var(--accent); font-weight: 600; }
+.nav-homeport svg { width: 1.05em; height: 1.05em; flex: none; }
 .caife-link { display: inline-flex; align-items: center; gap: 0.3em; }
 .caife-cup { width: 1.05em; height: 1.05em; flex: none; }
 .hh-right { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -212,15 +214,22 @@ p.says { margin: 0 0 10px; }
 .h-status { flex: 1 1 260px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); padding: 22px; display: flex; flex-direction: column; gap: 10px; }
 .h-status .kicker { margin: 0; }
 .status-line { margin: 0; font-family: var(--serif); font-size: 19px; line-height: 1.4; }
-.status-rows { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--line); display: grid; gap: 6px; font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
-.status-rows li { display: grid; grid-template-columns: 112px 96px minmax(0, 1fr); gap: 4px 12px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid var(--line); }
-.status-rows li:last-child { border-bottom: none; }
-.status-rows .k { font-family: var(--ui); font-weight: 600; font-size: 13.5px; color: var(--ink); }
-.status-rows .v { font-weight: 500; }
-.status-rows .v.ok { color: var(--good); }
-.status-rows .v.warn { color: var(--gold); }
-.status-rows .v.bad { color: var(--bad); }
-.status-rows .note { font-family: var(--ui); color: var(--muted); font-size: 13px; line-height: 1.4; }
+/* the reading as cards: the part, its state in large type, what that rests on.
+   They wrap and grow, so a short last row still fills the width. */
+.status-rows { --tone: var(--muted); list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.status-rows li { flex: 1 1 190px; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.status-rows .k { font-size: 13px; font-weight: 600; color: var(--muted); }
+.status-rows .v { display: flex; align-items: baseline; gap: 9px; font-family: var(--serif); font-size: 21px; font-weight: 600; line-height: 1.25; color: var(--ink); font-variant-numeric: tabular-nums; }
+.status-rows .v::before { content: ""; flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--tone); transform: translateY(-2px); }
+.status-rows .is-ok { --tone: var(--good); }
+.status-rows .is-warn { --tone: var(--gold); }
+.status-rows .is-bad { --tone: var(--bad); }
+.status-rows .is-ok .v::before, .status-rows .is-warn .v::before, .status-rows .is-bad .v::before { background: var(--tone); }
+.status-rows .is-bad .v { color: var(--bad); }
+/* the server stopped answering after the page was made: these cards are the past, and stop looking live */
+.lh-now.is-out ~ .lh-reading .status-rows li { --tone: var(--muted); border-style: dashed; }
+.lh-now.is-out ~ .lh-reading .status-rows .v { color: var(--muted); }
+.status-rows .note { font-size: 13px; line-height: 1.4; color: var(--muted); }
 .h-status .small { margin: 0; }
 /* BEUK:lighthouse — the night harbour plate in Beuk's Voyage bookplate frame */
 .h-lighthouse { margin-top: 28px; padding: 24px 24px 20px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 14px rgba(13, 53, 66, 0.05); }
@@ -243,11 +252,18 @@ p.says { margin: 0 0 10px; }
 .lh-scene .tip { position: absolute; pointer-events: none; max-width: 260px; background: var(--panel-2); color: var(--ink); border: 1px solid var(--line-2); border-radius: 6px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45; box-shadow: 0 10px 26px rgba(6, 18, 24, 0.42); opacity: 0; transform: translate(-50%, calc(-100% - 46px)); transition: opacity .15s ease; z-index: 2; }
 .lh-scene .tip b { display: block; margin-bottom: 3px; font-family: var(--serif); font-size: 14px; font-weight: 600; color: var(--ink); }
 .lh-scene .tip.show { opacity: 1; }
-.lh-since { margin: -2px 0 0; font-family: var(--mono); font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lh-now { --tone: var(--muted); display: flex; align-items: baseline; justify-content: space-between; gap: 4px 24px; margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--line); }
+.lh-now .status-line { flex: 1 1 auto; min-width: 0; position: relative; padding-left: 22px; font-size: 21px; font-weight: 600; }
+.lh-now .status-line::before { content: ""; position: absolute; left: 0; top: .45em; width: 11px; height: 11px; border-radius: 50%; background: var(--tone); }
+.lh-now.is-well { --tone: var(--good); }
+.lh-now.is-tidy { --tone: var(--gold); }
+.lh-now.is-down { --tone: var(--bad); }
+.lh-since { flex: none; margin: 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .lh-since:empty { display: none; }
 .lh-reading { margin-top: 6px; }
 .lh-reading summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); width: fit-content; }
-.lh-reading[open] summary { margin-bottom: 8px; }
+.lh-reading[open] summary { margin-bottom: 10px; }
+.lh-read-at { margin: -6px 0 12px; font-size: 13px; color: var(--muted); }
 .lh-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
 .lh-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .lh-legend i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
@@ -258,7 +274,13 @@ p.says { margin: 0 0 10px; }
   .h-lighthouse { padding: 16px 14px 14px; }
   .lh-plate { padding: 6px; }
   .lh-scene { height: 320px; }
-  .status-rows li { grid-template-columns: minmax(0, 1fr) auto; }
+  .lh-now { display: block; }
+  .lh-since { margin-top: 4px; padding-left: 22px; }
+  /* one part a line: its name left, its state right, the note under both */
+  .status-rows { display: grid; gap: 8px; }
+  .status-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; padding: 11px 14px; }
+  .status-rows .k { font-size: 14px; color: var(--ink); }
+  .status-rows .v { font-size: 17px; }
   .status-rows .note { grid-column: 1 / -1; }
 }
 .h-founders { margin-top: 64px; max-width: 52rem; }

@@ -41,7 +41,10 @@ on import, a print cover wrap that no longer fits the interior, and who can expo
 
 **The Lighthouse is redrawn.** The night harbour on the Help page has a new lighthouse, sea and buoys, in a framed
 plate with a key to its colours. A part that is not set up says so. It still reads the live status, draws only while
-you can see it, and stands still if you turn motion off.
+you can see it, and stands still if you turn motion off. The server's readings under it are now cards in plain words.
+
+**Homeport on every Help page.** The way back to Beuk's home page is now first in the header, with the anchor it has
+in the studio.
 
 **Two guides.** One for Aris, Beuk's own editor, and one for Scrivenings, research files and Poem Mode. The home and
 features pages now tell of all of these too.
