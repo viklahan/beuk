@@ -5,7 +5,7 @@ column and moves along as the work moves. Dates are the day a feature
 reached the build; the [changelog](/changelog) explains the changes in
 plain words.
 
-Last updated: 2026-12-23.
+Last updated: 2026-12-24.
 
 **The statuses.** *In progress*: being built right now. *Planned*: agreed,
 and in the order it will be built. *Exploring*: wanted, not yet designed
@@ -29,12 +29,8 @@ In the order they will be built.
 - **Advance review copies (ARC).** Run a campaign for a book: readers
   sign up through a link, confirm by a code sent to their email, and each
   gets their own copy stamped with their name.
-- **Bring your own AI key.** Connect your own AI key, built on the
-  Covenant's per-entry AI setting (stored in the book today, hidden until
-  this lands).
 - **Writing with AI.** Writing alongside an AI that knows your Covenant
-  and your Notebook, with every suggestion yours to take or leave. Needs
-  the AI key above first.
+  and your Notebook, with every suggestion yours to take or leave.
 
 ## Exploring
 
@@ -56,6 +52,11 @@ In the order they will be built.
 
 Newest first.
 
+- **2026-12-24 — Bring your own AI key (BYOK).** Connect a key from an AI
+  provider, once, on your account page, and the writing desk can draft,
+  rewrite, summarize and give an editorial read. It is off until you
+  switch it on, the studio says whenever your key is in use, and nothing
+  enters the book until you insert it.
 - **2026-12-23 — Track changes.** Turn on Suggest and your edits stand
   beside the text as suggestions, to accept or reject one by one or all
   at once. In a writing circle, the owner and co-authors can settle each

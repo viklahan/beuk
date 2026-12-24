@@ -157,7 +157,7 @@ test('legal: unset operator details are left out, never shown as in progress', a
       assert.doesNotMatch(html, /still being completed|has not been published|will be published|pre-launch|being completed|\byet\b/i, `${p}: no unfinished wording`);
       assert.doesNotMatch(html, /\{\{|\}\}|\[\[|undefined|null\b/, `${p}: no raw slot`);
       assert.match(html, /mailto:shelf@example\.com/, `${p}: contact still shown`);
-      assert.match(html, p === '/privacy' ? /Last changed 28 November 2026\./ : /Last changed 16 November 2026\./, `${p}: the content file's own date`);
+      assert.match(html, p === '/privacy' ? /Last changed 24 December 2026\./ : /Last changed 16 November 2026\./, `${p}: the content file's own date`);
     }
     const terms = (await get(base, '/terms')).html;
     assert.doesNotMatch(terms, /The law that applies|governed by the law/, 'no governing-law section while unset');
@@ -231,6 +231,16 @@ test('legal: feature blocks follow this server\'s configuration', async () => {
       assert.doesNotMatch(terms, /paid plan/, 'test-free: billing still off');
     },
   );
+  // BYOK: every sentence about AI keys follows ARIS_ENABLED.
+  await withServer({}, async (base) => assert.doesNotMatch((await get(base, '/privacy')).html, /BYOK|AI key|AI provider/));
+  await withServer({ arisEnabled: true, arisKeySecret: 'x'.repeat(32) }, async (base) => {
+    const privacy = (await get(base, '/privacy')).html;
+    assert.match(privacy, /<h2[^>]*>Your own AI key \(BYOK\)<\/h2>/);
+    assert.match(privacy, /<a href="\/byok">The BYOK page<\/a>/);
+    assert.match(privacy, /never your AI key/);
+    assert.match(privacy, /<strong>Your AI provider \(BYOK\)\.<\/strong>/);
+    assert.match(privacy, /<strong>Your AI key:<\/strong> until you remove it/);
+  });
   // Billing counts only when live: a test-mode key is not "paid plans".
   const testMode = legalFlags(testConfig({ stripeSecretKey: 'sk_test_x', stripePriceId: 'price_1', stripeWebhookSecret: 'whsec_x' }));
   assert.equal(testMode.billing, false);
@@ -241,12 +251,12 @@ test('legal: feature blocks follow this server\'s configuration', async () => {
 });
 
 test('legal: every flag combination leaves no directive or unknown slot behind', () => {
-  const names: (keyof LegalFlags)[] = ['billing', 'kofi', 'offsite', 'stock', 'mail', 'schedule', 'noschedule'];
+  const names: (keyof LegalFlags)[] = ['billing', 'kofi', 'offsite', 'stock', 'mail', 'schedule', 'noschedule', 'byok'];
   for (const page of ['privacy', 'terms'] as const) {
     const source = read('content', 'legal', `${page}.md`);
     assert.equal((source.match(/^\[\[if /gm) ?? []).length, (source.match(/^\[\[end\]\]/gm) ?? []).length, `${page}: balanced blocks`);
     const doc = parseLegalSource(source);
-    assert.equal(doc.updated, { privacy: '2026-11-28', terms: '2026-11-16' }[page], `${page}: the date of its last change`);
+    assert.equal(doc.updated, { privacy: '2026-12-24', terms: '2026-11-16' }[page], `${page}: the date of its last change`);
     for (let mask = 0; mask < 1 << names.length; mask++) {
       const flags = Object.fromEntries(names.map((n, i) => [n, Boolean(mask & (1 << i))])) as unknown as LegalFlags;
       const md = applyConditionals(doc.body, flags);

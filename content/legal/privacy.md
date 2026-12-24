@@ -1,5 +1,5 @@
 title: Privacy
-updated: 2026-11-28
+updated: 2026-12-24
 note: Drafted from the code on 2026-10-25 (docs/privacy-inventory.md has the file:line evidence for every statement). Not legal advice. Review with a lawyer before relying on it.
 ===
 # How Beuk handles your data
@@ -40,6 +40,20 @@ Backup files (`.beuk-backup.json`) and exports (EPUB, Word, Markdown, HTML, prin
 - **Payments:** if you subscribe to a paid plan, the payment itself happens on Stripe's checkout page and your card details go to Stripe, never to Beuk. Beuk gives Stripe your account email and an account id, and keeps Stripe's customer and subscription ids and the subscription's status.
 [[end]]
 
+[[if byok]]
+## Your own AI key (BYOK)
+
+Beuk's AI tools are off until you connect a key from an AI provider and switch them on. Nothing in this section happens before that.
+
+- **The key.** You enter it on your account page. Beuk stores it encrypted, with its last four characters readable so you can recognise it, the models you chose, and the provider's address if you typed one. The key is left out of backups. Removing it from your account page deletes it.
+- **What goes to your provider, and when.** Only when you ask for a draft, a rewrite, a summary or an editorial read, Beuk's server sends your provider the text that call needs, with your key. Depending on the tool, that is the passage or section you're working on and the text around it, the book's title, your series covenant's entries, what you typed in the request, and in an editorial read the running notes on earlier sections. [The BYOK page](/byok) lists it for each tool, and "what was sent" shows you the exact words of a draft. Beuk doesn't send your name or email address, unless they stand in that text. Testing a key sends the key and none of your writing.
+- **Who receives it.** The provider you chose: OpenRouter, Anthropic, or the service whose address you typed. OpenRouter passes a request on to the company that runs the model you picked. What they do with the text is set by their terms and your account with them, not by Beuk.
+- **A record of each call.** Beuk keeps when your key was used, the provider and model, which kind of tool and which book, and whether the call was answered, refused or stopped. Your account page lists the latest ones. The record holds none of the text.
+- **A record of each passage you insert.** It holds the book and section, the tool, the provider and model, how much text it was, and whether you edited it first. It doesn't hold the passage itself.
+
+Download all my data doesn't include the key, its settings or these two records.
+
+[[end]]
 ## Reading copies and beta readers
 
 When you share a reading copy, the server stores a frozen copy of the book for it. Your readers don't need an account. What a reader sends:
@@ -114,6 +128,9 @@ The server makes a backup of its data every {{backuphours}} hours, so a broken d
 The operator makes backups of the server's data by hand, so a broken disk doesn't lose your books.
 [[end]]
 A backup includes accounts (with password hashes, two-step keys, hashed recovery codes and the hashes of recent sign-in steps still on record), books, exports, authorship stamps, share copies and comments, advance-copy campaigns with their readers' names and addresses and the opt-out hashes, the names and return addresses of apps registered to connect (never their keys), and Founders' Shelf entries. Backups on the server itself are not deleted automatically today, so something you delete can remain in older backups.
+[[if byok]]
+A backup also includes the BYOK settings and the two BYOK records described above, never your AI key.
+[[end]]
 [[if offsite]]
 An encrypted copy of each backup also goes to a private storage bucket with Backblaze B2. It's encrypted before it leaves the server, and only the operator holds the key. Copies are kept on a rolling schedule: one a day for {{keepdaily}} days, one a week for {{keepweekly}} weeks, and one a month for {{keepmonthly}} months. So a deleted item can survive in these copies for up to about {{keepmonthly}} months.
 [[end]]
@@ -125,6 +142,9 @@ Backups are a safety net, not a promise. Keep your own exports too.
 - **Typefaces.** The studio and these pages serve their typefaces from Beuk's own server. Your browser does not contact Google Fonts or any other font service, so no font service learns your IP address.
 [[if stock]]
 - **Pexels (cover photos).** When you search for a cover photo while signed in, Beuk's server sends your search words to Pexels, without your name or email. Your browser then loads the photo previews, and the photo you pick, straight from Pexels (images.pexels.com), so Pexels sees your IP address.
+[[end]]
+[[if byok]]
+- **Your AI provider (BYOK).** If you connect your own AI key, Beuk's server sends the provider you chose the text each AI tool needs, only when you use one. See "Your own AI key (BYOK)" above.
 [[end]]
 - **Openverse (cover photos, when the studio can't reach its server).** If the studio can't reach Beuk's server, its photo search goes from your browser straight to Openverse (api.openverse.org), which then sees your search words and IP address.
 [[if kofi]]
@@ -139,6 +159,9 @@ The studio loads no scripts from anyone else: its libraries are served from Beuk
 ## Why Beuk uses your data (the legal bases, in plain words)
 
 - **To give you the service you asked for:** your account, shelf, archive, checks, reading copies and reset emails. Under the EU and UK GDPR this is "performance of a contract".
+[[if byok]]
+- **The AI tools, if you connect a key:** sending your provider the text a tool needs is also part of the service you asked for, each time you ask for it.
+[[end]]
 - **Legitimate interests:** keeping the service safe and working (rate limits, the hashed IP on comments, error logs, backups) and improving the help pages from anonymous search counts.
 - **Your choice:** the Founders' Shelf form, which you fill in only if you want to.
 - **Advance review copies:** sending a reader the copy they asked for, with its code and its emails, and keeping the opt-out hash after a reader says "Not you?" or "No more email from", so that the objection holds for good. Both are legitimate interests (Art. 6(1)(f)): the writer's and the reader's in getting the copy to the person who asked for it, and Beuk's in not mailing someone who asked not to be mailed. The reader list is the writer's: Beuk keeps it for the writer who runs the campaign. The opt-out list is Beuk's own: a "Not you?" holds across every writer, a "No more email from" for that writer only.
@@ -148,6 +171,10 @@ The studio loads no scripts from anyone else: its libraries are served from Beuk
 - **Account, books, exports, authorship stamps, streak, checks, reading copies and comments:** until you delete them, or until the account is deleted.
 - **Sign-in sessions, with their device labels:** up to {{sessiondays}} days. Expired ones are cleared automatically.
 - **Two-step key and recovery codes:** until you turn two-step sign-in off, or until the account is deleted. A two-step setup you started but didn't finish keeps its key until you start again (which replaces it), until you finish (it then becomes the key two-step uses), or until the account is deleted.
+[[if byok]]
+- **Your AI key:** until you remove it, or until the account is deleted.
+- **BYOK settings, and the records of calls and inserted passages:** until the account is deleted. Deleting a book or removing the key doesn't erase the records.
+[[end]]
 - **Password-reset links:** expire after 60 minutes, and are cleared the next time anyone asks for a reset.
 - **Server error logs:** rotated by size (at most 3 × 10 MB per container), with no time limit.
 - **Help search records, Founders' Shelf entries and backups on the server:** no automatic limit.
