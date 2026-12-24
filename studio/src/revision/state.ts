@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getAgoraActions, getAgoraState } from '../agora/state';
+import { getAgoraActions, getAgoraState, isAgoraEditorReadOnly } from '../agora/state';
 import type { AnchorRange } from './model';
 import { setSuggestModeProbe } from './gate';
 
@@ -8,14 +8,12 @@ export { suggestModeActive } from './gate';
 /* Ephemeral editorial UI state (Write vs Suggest mode, focused item, inline comment
    composer) + device-local Split Reference View preferences. */
 
-/** SUGGEST MODE IS HELD BACK (V, 2026-12-10, "Split it"): PR A ships comments, replies, the split reference view and
- *  the selection toolbar; Suggest mode waits for its rework in its own PR (docs/ENGINEERING.md, "Held: Suggest mode").
- *  This is the one switch. Off: nothing in the interface turns Suggest on, makes a suggestion or accepts one —
- *  the toolbar button, its shortcut, the selection bar's control and the revision bar's Write/Suggest switch are not
- *  drawn, setWriteMode/toggleWriteMode stay in Write, and useSectionEditorial hands the interface no suggestions (a
- *  book's stored `revisions` are kept as they are, and shown nowhere). The code, its strings and its tests stay: the
- *  tests turn it on with setSuggestModeForTests(true). */
-export const SUGGEST_MODE_AVAILABLE = false;
+/** Suggest mode's one switch: ON. (Held back by V on 2026-12-10, "Split it", until its rework; docs/ENGINEERING.md,
+ *  "Suggest mode".) Turned off again, nothing in the interface turns Suggest on, makes a suggestion or accepts one: the
+ *  toolbar button, its shortcut, the selection bar's control and the revision bar's Write/Suggest switch are not drawn,
+ *  setWriteMode/toggleWriteMode stay in Write, and useSectionEditorial hands the interface no suggestions (a book's
+ *  stored `revisions` are kept as they are, and shown nowhere). Tests set either side with setSuggestModeForTests. */
+export const SUGGEST_MODE_AVAILABLE: boolean = true;
 let suggestOverride: boolean | null = null;
 /** Whether Suggest mode can be used: the switch, unless a test turned it on or off. */
 export function suggestModeAvailable(): boolean {
@@ -130,12 +128,13 @@ export function useEditorialUi(): EditorialUiState {
 
 export function setWriteMode(mode: WriteMode): void {
   if (mode === 'suggest' && !suggestModeAvailable()) return; // held back: Write only
+  if (mode === 'suggest' && isAgoraEditorReadOnly()) return; // a circle's reader writes nothing here
   if (state.mode === mode) return;
   emit({ mode });
 }
 
 export function toggleWriteMode(): WriteMode {
-  const next: WriteMode = state.mode === 'suggest' || !suggestModeAvailable() ? 'write' : 'suggest';
+  const next: WriteMode = state.mode === 'suggest' || !suggestModeAvailable() || isAgoraEditorReadOnly() ? 'write' : 'suggest';
   if (next !== state.mode) emit({ mode: next });
   return next;
 }

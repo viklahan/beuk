@@ -5,7 +5,7 @@ column and moves along as the work moves. Dates are the day a feature
 reached the build; the [changelog](/changelog) explains the changes in
 plain words.
 
-Last updated: 2026-12-22.
+Last updated: 2026-12-24.
 
 **The statuses.** *In progress*: being built right now. *Planned*: agreed,
 and in the order it will be built. *Exploring*: wanted, not yet designed
@@ -14,9 +14,7 @@ today.
 
 ## In progress
 
-- **Track changes.** Edits shown as suggestions you accept or reject,
-  one by one or all at once. Built, and in its last checks before it is
-  switched on.
+Nothing at the moment: the next item comes from the list below.
 
 ## Planned
 
@@ -54,11 +52,15 @@ In the order they will be built.
 
 Newest first.
 
-- **2026-12-22 — Bring your own AI key (BYOK).** Connect a key from an AI
+- **2026-12-24 — Bring your own AI key (BYOK).** Connect a key from an AI
   provider, once, on your account page, and the writing desk can draft,
   rewrite, summarize and give an editorial read. It is off until you
   switch it on, the studio says whenever your key is in use, and nothing
   enters the book until you insert it.
+- **2026-12-23 — Track changes.** Turn on Suggest and your edits stand
+  beside the text as suggestions, to accept or reject one by one or all
+  at once. In a writing circle, the owner and co-authors can settle each
+  other's.
 - **2026-12-22 — Every chapter on one page (Scrivenings).** Read and edit
   the whole story as one continuous page, each chapter still its own
   chapter. Click any word and write there.

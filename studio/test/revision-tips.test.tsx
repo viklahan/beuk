@@ -114,7 +114,7 @@ describe('a tooltip on every revision control that ships', () => {
     await act(async () => setSplitOpen(true, 'revisions'));
     await waitFor(() => expect(document.getElementById('splitRefPane')).not.toBeNull());
     const tabTips = Object.fromEntries(all('[data-split-tab]').map((b) => [b.getAttribute('data-split-tab'), tipOf(b)]));
-    expect(tabTips).toEqual({ revisions: 'next.rev.tabCommentsTip', chapter: 'next.rev.tabChapterTip', bible: 'next.rev.tabBibleTip', notes: 'next.rev.tabNotesTip' });
+    expect(tabTips).toEqual({ revisions: 'next.rev.tabRevisionsTip', chapter: 'next.rev.tabChapterTip', bible: 'next.rev.tabBibleTip', notes: 'next.rev.tabNotesTip' });
     expect(tipOf(document.querySelector('[data-rev-filter="comments"]'))).toBe('next.rev.filterOpenTip');
     expect(tipOf(document.querySelector('[data-rev-filter="resolved"]'))).toBe('next.rev.filterResolvedTip');
     const cmt = document.querySelector(`[data-rev-card="${s.open.id}"]`)!;
