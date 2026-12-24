@@ -17,20 +17,34 @@ test('/byok says which parts of the studio use the key, and never in the name of
     const page = await get(server.base, '/byok');
     assert.equal(page.status, 200);
     assert.match(page.type, /html/);
-    assert.match(page.text, /<h1>BYOK: bring your own key<\/h1>/);
-    assert.match(page.text, /Three places in the studio use AI[\s\S]*the \/ menu[\s\S]*a selection[\s\S]*Editorial read[\s\S]*works without your key/);
+    assert.match(page.text, /<h1>Bring your own AI key\.<\/h1>/);
+    // where it works, and exactly what each tool sends
+    assert.match(page.text, /The \/ menu:[\s\S]*A selection:[\s\S]*Editorial read:[\s\S]*Nothing else in Beuk makes an AI call/);
     // Aris is Beuk's own editor and uses no key (V, 2026-12-22)
     assert.doesNotMatch(page.text, /\bAris\b/);
-    assert.equal((page.text.match(/<details class="byok-faq-item"/g) ?? []).length, 8);
-    // the key has one entry, on the account page: this page links there and has no field for it
+    assert.equal((page.text.match(/<details class="byok-faq-item"/g) ?? []).length, 6);
+    // the marks V asked for, each on a provider with its own steps, and every picture the page names is served
+    for (const mark of ['openrouter', 'anthropic', 'openai', 'gemini']) assert.match(page.text, new RegExp(`data-steps="${mark}"><h3><img src="/byok/logos/${mark}\\.svg"`), mark);
+    const pictures = new Set([...page.text.matchAll(/src="(\/byok\/logos\/[^"]+)"/g)].map((m) => m[1]!));
+    assert.ok(pictures.size >= 10, `${pictures.size} logos`);
+    for (const src of [...pictures, '/byok/night.svg']) {
+      const r = await get(server.base, src);
+      assert.equal(r.status, 200, src);
+      assert.match(r.type, /svg/, src);
+    }
+    assert.equal((await get(server.base, '/byok/logos/nobody.svg')).status, 404);
+    assert.equal((await get(server.base, '/byok/logos/README.md')).status, 404);
+    // a landing page: the key and the switch are on the account page, and nothing here reads or changes an account
     assert.match(page.text, /href="\/account#ai-key"/);
-    assert.match(page.text, /data-byok-signed-out/);
+    assert.doesNotMatch(page.text, /<input|<form/);
     const js = await get(server.base, '/byok/byok.js');
     assert.equal(js.status, 200);
     assert.match(js.type, /javascript/);
-    assert.match(js.text, /\/api\/aris\/status/);
-    assert.doesNotMatch(js.text, /apiKey|password|\bAris\b/);
+    assert.doesNotMatch(js.text, /fetch\(|\/api\/|apiKey|password|\bAris\b/);
     assert.equal((await get(server.base, '/byok/byok.css')).status, 200);
+    const account = await get(server.base, '/account/ai-key.js');
+    assert.match(account.text, /Use my AI key in the studio/);
+    assert.match(account.text, /call\("PUT", "\/settings", \{ optedIn: cb\.checked \}\)/);
   } finally {
     await server.close();
   }

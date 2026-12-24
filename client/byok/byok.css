@@ -1,10 +1,107 @@
-/* /byok, on Help's sheets: only what the page adds. */
-.byok-controls { margin: 2.5rem 0; padding: .4rem 1.25rem 1rem; border: 1px solid rgba(128,128,128,.35); border-radius: 10px; }
-.byok-row { display: flex; gap: .5rem; align-items: center; margin: .4rem 0; }
-.byok-row input, .byok-row label { cursor: pointer; }
-.byok-msg.bad { color: #b3261e; }
-:root[data-theme="candlelight"] .byok-msg.bad { color: #ffb4a9; }
-.byok-faq-item { border-top: 1px solid rgba(128,128,128,.3); padding: .3rem 0; }
-.byok-faq-item:last-of-type { border-bottom: 1px solid rgba(128,128,128,.3); }
-.byok-faq-item summary { padding: .55rem .2rem; font-weight: 600; cursor: pointer; }
-.byok-faq-item > :not(summary) { margin: .3rem .2rem .8rem; }
+/* /byok, "The night swarm", on the site's own shell (site.css). The page is always night: the site's tokens are
+   re-pointed to the studio's Candlelight values, as client/site/agora.css does for Dusk, so the top bar, buttons and
+   footer follow without a rule each. */
+:root{
+  color-scheme:dark;
+  --bg:#0a1317; --bg2:#152429; --card:#0f1b20; --ink:#eef1ea; --muted:#a9bab6; --line:#253840;
+  --accent:#5fb0c9; --accent2:#eef1ea; --cta:#5fb0c9; --cta-ink:#05161c; --gold:#e0b45c;
+  --paper:#fffdf4; --paper-ink:#22333a; --paper-muted:#55655f; --paper-line:#d5dcc9;
+}
+[hidden]{display:none!important}
+.byok-page .topbar{background:rgba(10,19,23,.92)}
+.byok-page button{font-family:inherit;cursor:pointer}
+.byok-page h2{font-size:clamp(30px,4vw,46px);letter-spacing:-.015em}
+.byok-page .btn{min-height:48px}
+.byok-page footer{margin-top:0}
+.byok-page .foot-in{padding-bottom:34px}
+.byok-page section.wrap{padding-top:72px;padding-bottom:72px}
+.byok-page section.small{padding-top:0}
+.aside{font-size:14.5px;color:var(--muted);margin:16px 0 0}
+@media(max-width:940px){.byok-page .topbar nav{gap:0}.byok-page .topbar nav a.nl{padding:8px 7px;font-size:13.5px}}
+
+/* ---------- the swarm ---------- */
+.night{position:relative;height:clamp(620px,calc(100svh - 52px),820px);padding:0;overflow:hidden;background:#0a1317 url(/byok/night.svg) center bottom/cover}
+.night canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:crosshair}
+.night-top{position:absolute;inset:clamp(26px,5vh,48px) 0 auto;text-align:center;padding:0 20px;pointer-events:none}
+.night-top h1{font-size:clamp(38px,6vw,72px);letter-spacing:-.025em;text-wrap:balance}
+.night-top p{margin:12px 0 0;font-size:19px;color:#d5dfda}
+.night-dock{position:absolute;inset:auto 0 clamp(18px,4vh,34px);padding:0 16px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.night-tell{margin:0;text-align:center;font-size:17.5px;font-weight:700;min-height:1.65em;text-shadow:0 1px 10px #0a1317,0 0 3px #0a1317}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{display:inline-flex;align-items:center;gap:9px;background:var(--paper);color:var(--paper-ink);border:2px solid var(--paper);border-radius:99px;font-size:15.5px;font-weight:700;padding:8px 18px;min-height:46px;transition:transform .2s}
+.chip:hover{transform:translateY(-2px)}
+.chip[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.night-go{display:flex;align-items:center;gap:8px;margin-top:4px}
+.quiet{background:rgba(10,19,23,.7);border:0;border-radius:99px;color:var(--ink);font-size:15px;font-weight:700;padding:10px 16px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- the worked example ---------- */
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:28px}
+.tool{text-align:left;background:transparent;border:1.5px solid var(--line);border-radius:14px;color:var(--ink);padding:15px 20px;font-size:16px;line-height:1.4}
+.tool b{display:block;font:600 20px/1.3 var(--book)}
+.tool span{color:var(--muted)}
+.tool:hover{border-color:var(--accent)}
+.tool[aria-pressed="true"]{background:#173a45;border-color:var(--accent)}
+.tool[aria-pressed="true"] span{color:#d5dfda}
+.desk{margin-top:14px;background:var(--paper);color:var(--paper-ink);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.desk :focus-visible{outline-color:#0d4a5f}
+.desk-bar{display:flex;align-items:center;gap:12px;padding:10px 20px;background:#f8f4e9;border-bottom:1px solid var(--paper-line);font-size:14.5px;min-height:54px}
+.desk-bar b{font:600 18px/1 var(--book);margin-right:auto}
+.using:not(:empty){background:#14607a;color:#f4fbfa;border-radius:99px;padding:5px 13px;font-weight:700}
+.sheet{padding:34px clamp(20px,9vw,120px) 38px;min-height:390px;font:400 19px/1.7 var(--book)}
+.sheet p{line-height:1.7;margin:0 0 14px}
+.sheet .sel{background:#cfe5e6;box-shadow:0 0 0 3px #cfe5e6}
+.menu{display:inline-flex;flex-wrap:wrap;background:var(--paper);border:1px solid #c2cbb5;border-radius:11px;box-shadow:0 10px 30px rgba(20,44,52,.18);padding:7px;font-family:var(--ui)}
+.menu button{border:0;background:none;text-align:left;padding:10px 14px;border-radius:8px;font-size:16px;color:inherit;min-height:44px}
+.menu button:hover{background:#dcebea}
+.menu small{flex-basis:100%;display:flex;align-items:center;gap:8px;padding:9px 14px 6px;color:var(--paper-muted);font-size:14px;line-height:1.4;border-top:1px solid var(--paper-line)}
+.draft{color:#14607a;font-style:italic}
+.acts{display:flex;flex-wrap:wrap;gap:6px;font-family:var(--ui)}
+.acts button{border:1px solid #7a8a81;background:var(--paper);color:#0d4a5f;border-radius:99px;font-size:15px;font-weight:700;padding:9px 17px;min-height:44px}
+.acts button.go{background:#14607a;color:#fff;border-color:#14607a}
+.found{border:1px solid var(--paper-line);border-radius:11px;padding:16px 20px;font:400 16px/1.55 var(--ui);margin-bottom:12px}
+.found q{font-family:var(--book);font-style:italic}
+
+/* ---------- connect ---------- */
+.connect{background:var(--paper);color:var(--paper-ink);--ink:#22333a;--muted:#55655f;--accent2:#0d4a5f;--accent:#14607a;--cta:#14607a;--cta-ink:#f4fbfa}
+.marks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:30px}
+.mark-pick{display:flex;flex-direction:column;align-items:center;gap:14px;background:none;color:inherit;border:2px solid var(--paper-line);border-radius:18px;padding:30px 8px 22px;font-size:18px;transition:transform .2s}
+.mark-pick:hover{transform:translateY(-3px);border-color:#7a8a81}
+.mark-pick[aria-pressed="true"]{border-color:#14607a;background:#eef0e2}
+.steps{margin-top:30px}
+.steps h3{display:flex;align-items:center;gap:12px;font-size:26px}
+.steps ol{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px 36px;counter-reset:s}
+.steps li{counter-increment:s;font-size:17.5px;line-height:1.5}
+.steps li::before{content:counter(s);display:block;font:600 40px/1 var(--book);color:#8a6520;margin-bottom:8px}
+.steps code{font:400 14.5px/1.5 var(--mono);overflow-wrap:anywhere}
+.connect-go{margin:32px 0 0}
+.also{margin-top:44px;padding-top:24px;border-top:1px solid var(--paper-line);display:flex;flex-wrap:wrap;align-items:center;gap:14px 34px}
+.also p{margin:0;color:var(--paper-muted);font-size:16.5px}
+.also ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:14px 28px}
+.also li{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16.5px}
+
+/* ---------- never, and the small print ---------- */
+.never{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px 44px}
+.never li{font:600 clamp(22px,2.3vw,28px)/1.3 var(--book);text-wrap:balance}
+.small{display:grid;grid-template-columns:1fr 2fr;gap:24px 60px;align-items:start}
+.byok-page .small h2{font-size:30px}
+.byok-faq-item{border-top:1px solid var(--line)}
+.byok-faq-item:last-of-type{border-bottom:1px solid var(--line)}
+.byok-faq-item summary{cursor:pointer;font-weight:700;font-size:17.5px;padding:14px 0;min-height:44px}
+.byok-faq-item > :not(summary){color:var(--muted);margin-top:0;max-width:66ch}
+.byok-faq-item strong{color:var(--ink)}
+
+@media(max-width:860px){
+  .steps ol,.never,.small{grid-template-columns:minmax(0,1fr)}
+  .steps li{position:relative;padding-left:36px}
+  .steps li::before{position:absolute;left:0;top:-1px;font-size:28px;margin:0}
+}
+@media(max-width:620px){
+  .marks{grid-template-columns:repeat(2,1fr)}
+  .mark-pick{padding:22px 6px 16px}
+  .tools{grid-template-columns:minmax(0,1fr)}
+  .tool{padding:11px 16px}
+  .night-top p{font-size:17px}
+  .night-tell{font-size:16px;min-height:3.3em;display:flex;align-items:flex-end}
+  .chip{padding:7px 13px;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){.byok-page *{transition:none!important}}

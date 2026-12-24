@@ -408,7 +408,7 @@ export function buildApp({
   app.use(school.pages);
   app.use(warmthRoutes(config, db));
   // Bring your own key, and Aris's address (both 404 unless ARIS_ENABLED); caddy proxies /byok* and /aris* here.
-  app.use(byokPageRoutes(db, config));
+  app.use(byokPageRoutes(config));
   app.use(arisPageRoutes(config));
   // The public site's robots.txt and sitemap.xml (they carry APP_BASE_URL).
   app.use(siteRoutes(config));

@@ -1,5 +1,6 @@
 /* "Your AI key" on the account page: the one place a writer enters, tests,
-   chooses and removes the key the studio's AI tools call with, and reads when it was used.
+   chooses and removes the key the studio's AI tools call with, turns those tools on and off, and reads when the key was
+   used. (/byok only explains; V moved the switch here on 2026-12-24.)
    Everything comes from /api/aris (src/aris/routes.ts), which never sends
    a key back: the last four characters are all this page can show. */
 (function () {
@@ -8,7 +9,7 @@
   if (!root) return;
   var msg = document.querySelector("[data-ai-key-msg]");
 
-  var PROVIDERS = [["openrouter", "OpenRouter"], ["anthropic", "Anthropic"], ["openai-compat", "OpenAI-compatible (Google Gemini and others)"]];
+  var PROVIDERS = [["openrouter", "OpenRouter"], ["anthropic", "Anthropic"], ["openai-compat", "OpenAI-compatible (OpenAI, Google Gemini and others)"]];
   var NAMES = { openrouter: "OpenRouter", anthropic: "Anthropic", "openai-compat": "OpenAI-compatible" };
   var JOBS = [["write", "Writing from the / menu"], ["rewrite", "Rewriting a selection"], ["summarize", "Summarizing a section"], ["editorial", "Editorial read"]];
   var ACTIONS = {
@@ -62,6 +63,14 @@
     return add(el("label", {}, text + " "), input);
   }
   function keyName(k) { return (NAMES[k.provider] || k.provider) + " key …" + k.last4; }
+
+  /* The provider's mark, where we know whose service it is (client/byok/logos). */
+  function markOf(k) {
+    if (k.provider !== "openai-compat") return k.provider;
+    var base = k.baseUrl || "";
+    return base.indexOf("https://generativelanguage.googleapis.com/") === 0 ? "gemini"
+      : base.indexOf("https://api.openai.com/") === 0 ? "openai" : "";
+  }
 
   function refresh() {
     return Promise.all([call("GET", "/status"), call("GET", "/uses")]).then(function (r) {
@@ -143,7 +152,10 @@
     var used = status.inUse && status.inUse.provider === k.provider;
     var li = el("li", { "data-key": k.provider });
     var words = el("div");
-    var title = el("span", { "class": "item-title" }, keyName(k) + " ");
+    var title = el("span", { "class": "item-title" });
+    var mark = markOf(k);
+    if (mark) add(title, el("img", { "class": "ai-key-mark", src: "/byok/logos/" + mark + ".svg", alt: "", width: "20", height: "20" }));
+    add(title, document.createTextNode(keyName(k) + " "));
     if (used) title.appendChild(el("span", { "class": "this-device" }, "in use"));
     add(words, title);
     var model = used ? status.inUse.models.write : k.model || (status.defaultModels || {})[k.provider];
@@ -180,7 +192,7 @@
     var model = el("input", { type: "text", name: "model", maxlength: "200", spellcheck: "false", autocomplete: "off" });
     var compat = el("div", { "class": "ai-key-compat" });
     add(compat, labelled("Base URL", base), labelled("Model", model),
-      el("p", { "class": "muted small" }, "For Google Gemini, the base URL is the one shown in the field, and the model is a current Gemini model’s name."));
+      el("p", { "class": "muted small" }, "For OpenAI, the base URL is https://api.openai.com/v1. For Google Gemini, it is the one shown in the field. The model is the name of one that service offers."));
     compat.hidden = true;
     provider.addEventListener("change", function () { compat.hidden = provider.value !== "openai-compat"; });
     var save = el("button", { type: "submit" }, "Save and test");
@@ -222,13 +234,36 @@
     return add(box, ul);
   }
 
+  /* The switch for every AI tool. With no key there is nothing to turn on, but what is on can always be turned off. */
+  function onOff(status) {
+    var box = el("div", { "class": "ai-key-switch" });
+    var cb = el("input", { type: "checkbox", id: "ai-key-on", role: "switch", "aria-describedby": "ai-key-on-note" });
+    cb.checked = !!status.optedIn;
+    cb.disabled = !status.optedIn && !status.keys.length;
+    cb.addEventListener("change", function () {
+      cb.disabled = true;
+      call("PUT", "/settings", { optedIn: cb.checked }).then(function (r) {
+        if (r.status !== 200) {
+          cb.checked = !cb.checked;
+          cb.disabled = false;
+          return fail(r);
+        }
+        return refresh().then(function () {
+          say(r.data.optedIn ? "BYOK is on in your studio." : "BYOK is off. No call will be made.");
+          var now = document.getElementById("ai-key-on");
+          if (now && !now.disabled) now.focus();
+        });
+      });
+    });
+    var note = el("p", { "class": "muted small", id: "ai-key-on-note" }, !status.keys.length ? "Add a key below first. "
+      : status.optedIn ? "On. Nothing is sent until you ask for it. " : "Off. No call is made. ");
+    add(note, el("a", { href: "/byok" }, "See what it does"));
+    return add(box, add(el("label", { "for": "ai-key-on" }), cb, document.createTextNode("Use my AI key in the studio")), note);
+  }
+
   function render(status, uses) {
     root.textContent = "";
-    var p = el("p", { "class": status.optedIn ? "ok-line" : "muted" }, status.optedIn
-      ? "BYOK is on in your studio. "
-      : "BYOK is off, so your key is not used for writing. ");
-    add(p, el("a", { href: "/byok#turn-on" }, status.optedIn ? "Turn it off, or see what it uses your key for" : "See what it does and turn it on"));
-    root.appendChild(p);
+    add(root, onOff(status));
     if (status.keys.length) {
       var ul = el("ul", { "class": "portal-list ai-keys" });
       status.keys.forEach(function (k) { ul.appendChild(keyRow(k, status)); });

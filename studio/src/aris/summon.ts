@@ -6,7 +6,7 @@ import { arisStatus } from './state';
 
 /* The summon: "/" typed at the start of an EMPTY line (nothing before it on its line, nothing after it) opens the menu
    there. Input rules are off editor-wide, so this is handleTextInput. Anywhere else — mid-word, after a space, before
-   text — "/" is just a character. While BYOK is off (the desk toggle or /byok), the gesture is checked against the
+   text — "/" is just a character. While BYOK is off (the desk toggle or /account#ai-key), the gesture is checked against the
    LIVE status, so turning it off silences it at once and turning it back on needs no editor rebuild.
 
    The "/" is held back while the menu is open (the document does not change). Choosing an action consumes it.

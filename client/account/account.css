@@ -150,6 +150,24 @@
   width: 100%;
 }
 .portal-form details label { margin-top: 0.8rem; }
+.ai-key-switch { margin: 1rem 0; }
+.ai-key-switch label { display: inline-flex; align-items: center; gap: 0.7rem; min-height: 44px; font-weight: 700; cursor: pointer; }
+.ai-key-switch p { margin: 0; }
+.ai-key-switch input {
+  appearance: none;
+  flex: none;
+  width: 46px;
+  height: 26px;
+  margin: 0;
+  border: 1px solid #7a8a81;
+  border-radius: 99px;
+  background: radial-gradient(circle at 12px 50%, #fff 9px, transparent 9.5px) #7a8a81;
+  cursor: pointer;
+}
+.ai-key-switch input:checked { border-color: #14607a; background: radial-gradient(circle at 32px 50%, #fff 9px, transparent 9.5px) #14607a; }
+.ai-key-switch input:disabled { opacity: 0.45; cursor: default; }
+@media (forced-colors: active) { .ai-key-switch input { appearance: auto; } }
+.ai-key-mark { display: inline-block; vertical-align: -4px; margin-right: 0.5rem; }
 .ai-key-compat { display: grid; gap: 0.8rem; }
 .ai-key-acts { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
 .ai-keys li > details { flex-basis: 100%; margin: 0; }
