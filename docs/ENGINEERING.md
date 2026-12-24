@@ -5557,16 +5557,17 @@ The same Compose file runs locally — only `.env` differs.
 
 - To writers these tools are BYOK (V, 2026-12-22): Aris is Beuk's own editor, who uses no key and no outside AI. The
   code, `/api/aris`, `ARIS_ENABLED` and the `aris_*` tables keep their old name; no writer-facing text of a key-based
-  tool does. The page is `/byok` (`content/byok.md`); `/aris` leads there until her own page is made.
+  tool does. The page is `/byok` (`src/routes/byok-page.ts`, `client/byok/`, words in `content/byok.md`), a landing page that
+  asks the server nothing; `/aris` leads there until her own page is made.
 - The key is entered, tested, chosen and removed only on `/account#ai-key` (`client/account/ai-key.js`; present while
-  `ARIS_ENABLED` is on). `/byok` has the opt-in and shows which key is in use. No feature asks for a
+  `ARIS_ENABLED` is on). So is the on/off switch (V, 2026-12-24), which the studio's top bar also carries. No feature asks for a
   key of its own, and no client names a key or a model: a `provider` or `model` sent to `/draft` or `/editorial` is ignored.
 - `src/aris/key.ts` is the only way to call a provider. `keyInUse(db, config, userId, job)` answers with the key the
   writer chose (`aris_settings.key_in_use`, else their first saved one) and the model for that kind of work
   (`aris_keys.models[job]`, else `aris_keys.model`, else `DEFAULT_MODELS`). `recordUse` writes the row in
   `aris_key_uses` BEFORE the call and its outcome after: no record, no call. A new feature that uses AI goes through
-  both, adds its job to `JOBS`, and is named on the BYOK page (`content/byok.md`, "Where it works in the
-  studio").
+  both, adds its job to `JOBS`, and is named on the BYOK page (`content/byok.md`, "What leaves my
+  book?").
 - `POST /api/aris/key/:provider/test` asks the provider about the key and its models and spends no tokens. OpenRouter's
   model list is public, so its key is checked at `GET /key`; an OpenAI-compatible service with no
   model list, or one that shows it to a made-up key too, answers `keyChecked: false`, and the page says so.

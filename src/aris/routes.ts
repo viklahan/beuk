@@ -183,14 +183,14 @@ export function arisRoutes(db: Db, config: Config): Router {
     }
   }
 
-  // Engine routes (draft, review) sit behind this until the user has opted in on /byok.
+  // Engine routes (draft, review) sit behind this until the user has switched BYOK on (/account#ai-key).
   async function requireOptIn(req: Request, res: Response, next: NextFunction) {
     try {
       const r = await db.query<{ opted_in: boolean }>('select opted_in from aris_settings where user_id = $1', [
         req.user!.id,
       ]);
       if (!r.rows[0]?.opted_in) {
-        res.status(403).json({ error: 'turn BYOK on from your /byok page first' });
+        res.status(403).json({ error: 'turn BYOK on first, under "Your AI key" on your account page' });
         return;
       }
       next();

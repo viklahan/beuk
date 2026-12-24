@@ -8,7 +8,7 @@ import { openEditorial } from './editorial';
 const SVG = 'http://www.w3.org/2000/svg';
 
 /** The BYOK switch: a key and the word, bright while the key-based tools are on, dim while they are off. It is the same
- *  account-wide opt-in the /byok page flips, so the two always agree. (Aris, Beuk's own editor, uses no key: the name
+ *  account-wide opt-in the account page flips, so the two always agree. (Aris, Beuk's own editor, uses no key: the name
  *  in this folder, and in the data-aris attributes, is the code's, never the writer's.) */
 function glyph(): HTMLElement {
   const el = document.createElement('button');
@@ -60,7 +60,7 @@ function syncEditorialControl(glyphEl: HTMLElement, on: boolean): void {
   glyphEl.insertAdjacentElement('afterend', btn);
 }
 
-/** The switch's press: flip the account's opt-in (the very one /byok flips; keys stay put). A refusal or an
+/** The switch's press: flip the account's opt-in (the very one /account#ai-key flips; keys stay put). A refusal or an
  *  unreachable server changes nothing — the mark keeps its state. */
 async function toggleAris(el: HTMLElement): Promise<void> {
   const s = arisStatus();
@@ -72,7 +72,7 @@ async function toggleAris(el: HTMLElement): Promise<void> {
   paint(el, ns.optedIn);
 }
 
-/** The module's one entry. Asks the server once per session. A known account (it has turned BYOK on at /byok before)
+/** The module's one entry. Asks the server once per session. A known account (it has a key, or has turned BYOK on before)
  *  gets the switch — bright or dim — and every chapter editor (open now or later) the summon, toolbar and ghost
  *  behaviour, which checks the live opt-in per gesture. An account that never turned it on gets nothing at all. */
 export async function mountAris(host: Element | null = document.body): Promise<void> {

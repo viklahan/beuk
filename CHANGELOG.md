@@ -4,6 +4,13 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-24 — A new BYOK page, and the switch beside your key
+
+The [BYOK page](/byok) is now a page to look at: letters gather into a key or a model's name, a worked example shows each
+tool on a page, and the steps for OpenRouter, Anthropic, OpenAI and Google Gemini are three lines each. The switch that
+turns BYOK on and off has moved to your account page, beside your key, where the key itself is entered. What each tool
+sends is under "What leaves my book?".
+
 ## 2026-12-24 — BYOK: bring your own AI key
 
 Beuk works in full without AI, and still does. A writer who wants it can now connect a key from an AI provider:
