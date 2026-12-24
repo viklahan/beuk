@@ -24,6 +24,21 @@ Nothing enters the book until you insert it. Your account page lists the latest 
 The [BYOK page](/byok) says which parts of the studio use the key and what each one sends, and the
 [privacy page](/privacy) says what Beuk keeps.
 
+## 2026-12-24 — Help: search the error codes, a new harbour, and two guides
+
+**The error dictionary has its own filter.** Type a code, a message or a word and only the matching entries stay, with
+a count beside them; Expand all opens what is left. It works together with the area buttons.
+
+**Four new entries.** Comments still open when you export a circle's book, chapters or sections that did not come in
+on import, a print cover wrap that no longer fits the interior, and who can export in a circle.
+
+**The Lighthouse is redrawn.** The night harbour on the Help page has a new lighthouse, sea and buoys, in a framed
+plate with a key to its colours. A part that is not set up says so. It still reads the live status, draws only while
+you can see it, and stands still if you turn motion off.
+
+**Two guides.** One for Aris, Beuk's own editor, and one for Scrivenings, research files and Poem Mode. The home and
+features pages now tell of all of these too.
+
 ## 2026-12-23 — A messy EPUB no longer lands in one chapter
 
 Some tools write an EPUB with the whole book in one file and every title as an ordinary line. Such a book came in as one

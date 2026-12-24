@@ -89,14 +89,14 @@ const card = (id: string): string => {
   return m[1];
 };
 
-test('manifest: twelve items, each a <details> card in one group, its summary the stamped one-liner', () => {
+test('manifest: fourteen items, each a <details> card in one group, its summary the stamped one-liner', () => {
   const block = /<div class="manifest">([\s\S]*?)\n {10}<\/div>\n {8}<\/div>\n {6}<\/section>/.exec(html)?.[1] ?? '';
   const details = [...block.matchAll(/<details class="mf reveal(?: d1)?" name="manifest" id="mf-([a-z]+)">\s*<summary><span class="stamp(?: amber)?">([^<]+)<\/span><h3>[^<]+<\/h3><span class="mf-line">[^<]+<\/span><\/summary>\s*<div class="mf-card" data-card="\1">/g)];
   assert.deepEqual(
     details.map((d) => d[2]),
-    ['21 DAYS', 'EPUB', 'WRAP', 'PRINT', String(Object.keys(LANG_PACKS).length), 'DOC', 'TYPE', 'ZEN', 'LOOK', 'SAFE', 'READ', 'AUDIO'],
+    ['21 DAYS', 'EPUB', 'WRAP', 'PRINT', String(Object.keys(LANG_PACKS).length), 'DOC', 'TYPE', 'ZEN', 'LOOK', 'SAFE', 'READ', 'AUDIO', 'ARIS', 'DESK'],
   );
-  assert.equal((block.match(/<details\b/g) ?? []).length, 12, 'nothing else in the manifest');
+  assert.equal((block.match(/<details\b/g) ?? []).length, 14, 'nothing else in the manifest');
   // The cards read without script, and a click inside one never moves the tour on; Space on a summary opens it, not the next scene.
   assert.match(html, /var CLICK_SKIP = "[^"]*\bsummary, details\b/);
   assert.match(html, /e\.target\.closest\("button, a, summary, \[tabindex\]"\)/);

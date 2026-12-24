@@ -135,14 +135,71 @@
   /* ---- error dictionary filter ---- */
   $$("[data-cat-filter]").forEach(function (bar) {
     bar.hidden = false;
-    var table = bar.parentNode.querySelector(".err-table") || $(".err-table");
+    var rootWrap = bar.closest("section") || bar.parentNode; // the chips stand in the heading on the Help home, over the table on its own page
+    var table = rootWrap.querySelector(".err-table") || $(".err-table");
+    if (!table) return;
+    var searchInput = $("[data-err-search]", rootWrap);
+    var tools = $("[data-err-tools]", rootWrap);
+    if (tools) tools.hidden = false;
+    var countEl = $("[data-err-count]", rootWrap);
+    var emptyEl = $("[data-err-empty]", rootWrap);
+    var toggleBtn = $("[data-err-toggle]", rootWrap);
+    var rows = $$(".err-row", table);
+    var activeCat = "all";
+
+    var syncToggle = function () {
+      if (!toggleBtn) return;
+      var visible = rows.filter(function (r) { return !r.hidden; });
+      var allOpen = visible.length > 0 && visible.every(function (r) { return r.open; });
+      toggleBtn.textContent = toggleBtn.getAttribute(allOpen ? "data-less" : "data-more"); // the page's own words
+      toggleBtn.setAttribute("aria-pressed", allOpen ? "true" : "false");
+    };
+
+    var applyErrFilter = function () {
+      var words = (searchInput && searchInput.value || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
+      var shown = 0;
+      rows.forEach(function (row) {
+        var catOk = activeCat === "all" || row.getAttribute("data-cat") === activeCat;
+        var textOk = !words.length || words.every(function (w) { return row.textContent.toLowerCase().indexOf(w) !== -1; });
+        var ok = catOk && textOk;
+        row.hidden = !ok;
+        if (ok) shown++;
+      });
+      if (countEl) countEl.textContent = (countEl.getAttribute("data-words") || "").replace("{shown}", shown).replace("{total}", rows.length);
+      if (emptyEl) emptyEl.hidden = shown !== 0;
+      syncToggle();
+    };
+
     $$("button[data-cat]", bar).forEach(function (b) {
       b.addEventListener("click", function () {
-        var cat = b.getAttribute("data-cat");
-        $$("button[data-cat]", bar).forEach(function (x) { var on = x === b; x.setAttribute("aria-pressed", on ? "true" : "false"); x.classList.toggle("on", on); });
-        $$(".err-row", table).forEach(function (row) { row.hidden = !(cat === "all" || row.getAttribute("data-cat") === cat); });
+        activeCat = b.getAttribute("data-cat") || "all";
+        $$("button[data-cat]", bar).forEach(function (x) {
+          var on = x === b;
+          x.setAttribute("aria-pressed", on ? "true" : "false");
+          x.classList.toggle("on", on);
+        });
+        applyErrFilter();
       });
     });
+
+    if (searchInput) {
+      searchInput.addEventListener("input", applyErrFilter);
+    }
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", function () {
+        var visible = rows.filter(function (r) { return !r.hidden; });
+        var shouldOpen = !visible.every(function (r) { return r.open; });
+        visible.forEach(function (r) { r.open = shouldOpen; });
+        syncToggle();
+      });
+    }
+
+    rows.forEach(function (r) {
+      r.addEventListener("toggle", syncToggle);
+    });
+
+    applyErrFilter();
   });
   // A #BEUK-… fragment opens that row.
   if (/^#BEUK-[A-Z]\d{3}$/.test(location.hash)) { var row = document.getElementById(location.hash.slice(1)); if (row && row.tagName === "DETAILS") row.open = true; }

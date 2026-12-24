@@ -24,6 +24,11 @@
       "help.status.pillTitle": "Lighthouse: the live status, read when this page was made",
       "help.status.kicker": "Lighthouse",
       "help.status.meteor": "Send a shooting star",
+      "help.status.plate": "Plate I. The night harbour. Each buoy marks a Beuk service.",
+      "help.status.hint": "Drag to turn · right-drag to tilt · point at a buoy for details",
+      "help.status.keyUp": "Up",
+      "help.status.keyLook": "Needs a look, or not set up",
+      "help.status.keyDown": "Down",
       "help.status.reading": "The server's own reading",
       "help.status.readAt": "Read live by the server at {at}. Reload for a fresh reading.",
       "help.status.k.app": "app",
@@ -103,6 +108,12 @@
       "help.table.see": "You might see",
       "help.table.means": "What it means",
       "help.table.area": "Area",
+      "help.table.filter": "Filter the error codes",
+      "help.table.filterPh": "Filter by code, message or word, e.g. PKG-006, cover, comment",
+      "help.table.count": "{shown} of {total} codes",
+      "help.table.openAll": "Expand all",
+      "help.table.closeAll": "Collapse all",
+      "help.table.noneHtml": "No error code matches that filter. Clear it, or <a href=\"/help/search\">search the guides too</a>.",
       "help.dict.introHtml": "Every failure Beuk knows about has a <span class=\"mono\">BEUK-</span> code, mapped to the EPUBCheck code, studio or server message, HTTP status or store rule you might actually see. Open one for the cause in plain terms and a checklist.",
       "help.dict.name": "The error dictionary",
       "help.group.write": "Write",
@@ -187,6 +198,8 @@
     "help.table.beuk": "The column of Beuk's own codes.",
     "help.guide.time": "{n} is minutes of reading.",
     "help.error.stuckNamedHtml": "{code} is a code such as BEUK-H410.",
-    "help.home.startSub": "Four: the four cards in the content's own words (content/help/)."
+    "help.home.startSub": "Four: the four cards in the content's own words (content/help/).",
+    "help.table.count": "{shown} and {total} are filled in by client/help/help.js as the filter is typed.",
+    "help.table.filterPh": "PKG-006 is an EPUBCheck code: keep it."
   }
 }
