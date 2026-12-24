@@ -38,3 +38,16 @@ test('Help support section carries the Homeport link, with and without SUPPORT_E
     }
   }
 });
+
+test('Homeport is first in the header of the Help home, a guide, the dictionary and the changelog', async () => {
+  const db = await createTestDb();
+  const s = await startTestServer(db);
+  try {
+    for (const at of ['/help/', '/help/check-your-book', '/help/errors', '/changelog']) {
+      const html = await (await fetch(s.base + at)).text();
+      assert.match(html, /<nav class="hh-nav"[^>]*><a class="nav-homeport" href="\/homeport" aria-label="Homeport — Beuk’s home page"><svg[^>]*aria-hidden="true">[\s\S]*?<\/svg>Homeport<\/a>/, at);
+    }
+  } finally {
+    await s.close();
+  }
+});

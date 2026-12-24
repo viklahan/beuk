@@ -121,8 +121,9 @@ function statusPill(lang: string, s: ShelfStatus): string {
   return `<a class="pill status-pill is-${s.headline}" href="/help/#status" title="${escAttr(t(lang, 'help.status.pillTitle'))}"><span class="dot" aria-hidden="true"></span>${esc(statusHeadline(lang, s))}</a>`;
 }
 
-/** One row of the server's reading: the part, its state and a note; the tone colours the state. */
-type Row = [k: string, v: string, note: string, tone: 'ok' | 'bad' | ''];
+/** One card of the server's reading: the part, its state and a note. The tone colours its mark as the harbour's key does:
+    warn is "needs a look, or not set up"; none is a plain fact, neither good nor bad. */
+type Row = [k: string, v: string, note: string, tone: 'ok' | 'warn' | 'bad' | ''];
 
 function statusRows(lang: string, s: ShelfStatus): string {
   const rows: Row[] = [];
@@ -131,13 +132,15 @@ function statusRows(lang: string, s: ShelfStatus): string {
   rows.push([k('db'), t(lang, s.db === 'up' ? 'help.status.v.up' : 'help.status.v.down'), t(lang, s.db === 'up' ? 'help.status.n.dbUp' : 'help.status.n.dbDown'), s.db === 'up' ? 'ok' : 'bad']);
   if (s.queue) {
     const n = s.queue.queued + s.queue.running;
-    rows.push([k('jobs'), t(lang, 'help.status.v.waiting', { count: n, n }), t(lang, 'help.status.n.queue', { running: s.queue.running, queued: s.queue.queued }), '']);
-  } else rows.push([k('jobs'), t(lang, 'help.status.v.unknown'), t(lang, 'help.status.n.queueUnread'), '']);
+    rows.push(n === 0
+      ? [k('jobs'), t(lang, 'help.status.v.idle'), t(lang, 'help.status.n.idle'), '']
+      : [k('jobs'), t(lang, 'help.status.v.waiting', { count: n, n }), t(lang, 'help.status.n.queue', { running: s.queue.running, queued: s.queue.queued }), '']);
+  } else rows.push([k('jobs'), t(lang, 'help.status.v.unknown'), t(lang, 'help.status.n.queueUnread'), 'warn']);
   rows.push([
     k('epubcheck'),
     t(lang, s.epubcheck === 'installed' ? 'help.status.v.installed' : 'help.status.v.notInstalled'),
     t(lang, s.epubcheck === 'installed' ? 'help.status.n.epubcheckOn' : 'help.status.n.epubcheckOff'),
-    s.epubcheck === 'installed' ? 'ok' : '',
+    s.epubcheck === 'installed' ? 'ok' : 'warn',
   ]);
   if (s.selfChecks) {
     const pass = s.selfChecks.overall === 'pass';
@@ -147,11 +150,11 @@ function statusRows(lang: string, s: ShelfStatus): string {
       t(lang, 'help.status.n.runs', { passed: s.selfChecks.passed, failed: s.selfChecks.failed, at: humanDateTimeUtc(s.selfChecks.at) }),
       pass ? 'ok' : 'bad',
     ]);
-  } else if (s.selfChecksUnreadable) rows.push([k('selfChecks'), t(lang, 'help.status.v.unknown'), t(lang, 'help.status.n.historyUnread'), '']);
+  } else if (s.selfChecksUnreadable) rows.push([k('selfChecks'), t(lang, 'help.status.v.unknown'), t(lang, 'help.status.n.historyUnread'), 'warn']);
   else if (s.db === 'up') rows.push([k('selfChecks'), t(lang, 'help.status.v.noneYet'), t(lang, 'help.status.n.noRun'), '']);
-  else rows.push([k('selfChecks'), t(lang, 'help.status.v.unknown'), t(lang, 'help.status.n.dbNoAnswer'), '']);
+  else rows.push([k('selfChecks'), t(lang, 'help.status.v.unknown'), t(lang, 'help.status.n.dbNoAnswer'), 'warn']);
   return rows
-    .map(([key, v, note, tone]) => `<li><span class="k">${esc(key)}</span><span class="v${tone ? ` ${tone}` : ''}">${esc(v)}</span><span class="note">${esc(note)}</span></li>`)
+    .map(([key, v, note, tone]) => `<li${tone ? ` class="is-${tone}"` : ''}><span class="k">${esc(key)}</span><span class="v">${esc(v)}</span><span class="note">${esc(note)}</span></li>`)
     .join('');
 }
 
@@ -171,12 +174,14 @@ function statusBlock(lang: string, s: ShelfStatus): string {
         <figcaption class="lh-caption"><span>${escText(t(lang, 'help.status.plate'))}</span><span class="lh-hint">${escText(t(lang, 'help.status.hint'))}</span></figcaption>
       </figure>
       <div class="lh-legend"><span><i class="is-ok" aria-hidden="true"></i>${escText(t(lang, 'help.status.keyUp'))}</span><span><i class="is-warn" aria-hidden="true"></i>${escText(t(lang, 'help.status.keyLook'))}</span><span><i class="is-bad" aria-hidden="true"></i>${escText(t(lang, 'help.status.keyDown'))}</span></div>
-      <p class="status-line" id="status-line">${esc(line)}</p>
-      <p class="lh-since" id="lh-since"></p>
-      <details class="lh-reading">
+      <div class="lh-now is-${s.headline}" id="lh-now">
+        <p class="status-line" id="status-line">${esc(line)}</p>
+        <p class="lh-since" id="lh-since"></p>
+      </div>
+      <details class="lh-reading" open>
         <summary>${escText(t(lang, 'help.status.reading'))}</summary>
+        <p class="lh-read-at">${tText(lang, 'help.status.readAt', { at: humanDateTimeUtc(s.checkedAt) }, esc)}</p>
         <ul class="status-rows">${statusRows(lang, s)}</ul>
-        <p class="muted small">${tText(lang, 'help.status.readAt', { at: humanDateTimeUtc(s.checkedAt) }, esc)}</p>
       </details>
       <script src="/assets/vendor/three.r128.min.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" crossorigin="anonymous" defer></script>
       <script src="${helpAssetUrl('lighthouse.js')}" defer></script>
@@ -203,6 +208,10 @@ export function linkPreviewTags(config: Config, title: string, description?: str
     .filter(Boolean)
     .join('\n    ');
 }
+
+/** The way back to Beuk's home page, first in the header of every page that wears it, with the studio button's own anchor. */
+const homeportNav = (lang: string) =>
+  `<a class="nav-homeport" href="/homeport" aria-label="${escAttr(t(lang, 'help.nav.homeportAria'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><circle cx="12" cy="5" r="3"/></svg>${escText(t(lang, 'help.nav.homeport'))}</a>`;
 
 export function chrome(
   ctx: PageCtx,
@@ -250,7 +259,7 @@ export function chrome(
           <span class="brand-txt"><span class="brand-name">beuk</span><span class="brand-sub"><span class="subbrand">${esc(BRAND_SUBLINE)}</span> · ${escText(t(lang, 'help.brandSub'))}</span></span>
         </a>
         <span class="brand-div" aria-hidden="true"></span>
-        <nav class="hh-nav" aria-label="${escAttr(t(lang, 'help.nav.aria'))}">${nav}<a href="/ramp">${escText(t(lang, 'help.nav.showcase'))}</a><a href="/changelog"${opts.active === 'changelog' ? ' aria-current="page"' : ''}>${escText(t(lang, 'site.link.changelog'))}</a><a href="/roadmap"${opts.active === 'roadmap' ? ' aria-current="page"' : ''}>${escText(t(lang, 'site.link.roadmap'))}</a>${supportNavHtml(config, lang)}</nav>
+        <nav class="hh-nav" aria-label="${escAttr(t(lang, 'help.nav.aria'))}">${homeportNav(lang)}${nav}<a href="/ramp">${escText(t(lang, 'help.nav.showcase'))}</a><a href="/changelog"${opts.active === 'changelog' ? ' aria-current="page"' : ''}>${escText(t(lang, 'site.link.changelog'))}</a><a href="/roadmap"${opts.active === 'roadmap' ? ' aria-current="page"' : ''}>${escText(t(lang, 'site.link.roadmap'))}</a>${supportNavHtml(config, lang)}</nav>
         <div class="hh-right">
           ${statusPill(lang, status)}
           <button class="theme-btn" type="button" data-theme-toggle hidden>${escText(t(lang, 'help.theme.candlelight'))}</button>

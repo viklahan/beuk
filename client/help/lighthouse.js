@@ -51,7 +51,7 @@
       { id: 'backups', name: 'Backups', state: 'ok', text: '' }
     ];
     var mode = 'up'; // up | warn | down
-    var headline = '', lastAnswer = 0, nextLook = 0;
+    var headline = '', overall = '', lastAnswer = 0, nextLook = 0;
 
     function stateOf(p) {
       if (mode === 'down') return p.id === 'studio' ? 'attention' : 'down';
@@ -1660,6 +1660,7 @@
     /* ---------------- Status polling & tag placement ---------------- */
     var lineEl = document.getElementById('status-line');
     var sinceEl = document.getElementById('lh-since');
+    var nowEl = document.getElementById('lh-now'); // the lamp beside the headline
     var vProj = new T.Vector3();
 
     /* Tags give way: each is placed over its buoy, then nudged up until it
@@ -1715,6 +1716,9 @@
           ? "The light is out. The server isn't answering. Anything already open in the studio keeps working on your device."
           : (lastAnswer ? 'The light is on. ' + headline : lineEl.textContent);
       }
+      if (nowEl && (lastAnswer || mode === 'down')) {
+        nowEl.className = 'lh-now is-' + (mode === 'down' ? 'down is-out' : overall === 'down' ? 'down' : overall === 'ok' ? 'well' : 'tidy');
+      }
       tickSince();
       kick();
     }
@@ -1726,7 +1730,7 @@
     function tickSince() {
       if (!sinceEl) return;
       var now = Date.now();
-      sinceEl.textContent = (lastAnswer ? (mode === 'down' ? 'last answer ' : 'checked ') + ago(now - lastAnswer) + ' ago' : 'no answer yet') +
+      sinceEl.textContent = (lastAnswer ? (mode === 'down' ? 'Last answer ' : 'Checked ') + ago(now - lastAnswer) + ' ago' : 'No answer yet') +
         ' · next look in ' + ago(Math.max(0, nextLook - now));
     }
 
@@ -1747,6 +1751,7 @@
             p.text = String(c.summary || '');
           });
           headline = String(d.headline || '');
+          overall = String(d.overall || '');
           mode = d.overall === 'ok' ? 'up' : 'warn'; // it answered, so the light is on
           lastAnswer = Date.now();
         })

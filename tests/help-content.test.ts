@@ -462,10 +462,10 @@ test('shelf status: live values from the server, nothing hard-coded; a failed se
   try {
     resetShelfStatusCache();
     const first = await getPage(server.base, '/help/');
-    assert.match(first.html, /<span class="k">db<\/span><span class="v ok">up<\/span>/);
-    assert.match(first.html, /<span class="k">jobs<\/span><span class="v">0 waiting or running<\/span>/);
-    assert.match(first.html, /<span class="k">epubcheck<\/span><span class="v">not installed<\/span>/, 'EPUBCHECK_JAR unset is "not installed", never "up"');
-    assert.match(first.html, /<span class="k">self-checks<\/span><span class="v">none yet<\/span>/);
+    assert.match(first.html, /<li class="is-ok"><span class="k">Database<\/span><span class="v">Up<\/span>/);
+    assert.match(first.html, /<li><span class="k">Job queue<\/span><span class="v">Idle<\/span>/);
+    assert.match(first.html, /<li class="is-warn"><span class="k">EPUBCheck<\/span><span class="v">Not installed<\/span>/, 'EPUBCHECK_JAR unset is "not installed", never "up"');
+    assert.match(first.html, /<li><span class="k">Self-checks<\/span><span class="v">None yet<\/span>/);
     // Not green: EPUBCheck is not installed and no self-check has run, so
     // the headline is the neutral "partial" line naming the gaps.
     assert.match(first.html, /class="pill status-pill is-partial"/);
@@ -483,7 +483,7 @@ test('shelf status: live values from the server, nothing hard-coded; a failed se
     assert.match(second.html, /The last shelf-check found something to tidy/);
     resetShelfStatusCache();
     const home = await getPage(server.base, '/help/');
-    assert.match(home.html, /last run: fail/);
+    assert.match(home.html, /<li class="is-bad"><span class="k">Self-checks<\/span><span class="v">Last run: fail</);
     assert.match(home.html, /40 passed · 2 failed · 4 Mar 2026, 05:07 UTC/);
   } finally {
     await server.close();
@@ -499,7 +499,7 @@ test('shelf status: "All\'s well" only when db, queue, EPUBCheck and the latest 
   try {
     resetShelfStatusCache();
     const noRun = await getPage(server.base, '/help/');
-    assert.match(noRun.html, /<span class="k">epubcheck<\/span><span class="v ok">installed<\/span>/);
+    assert.match(noRun.html, /<li class="is-ok"><span class="k">EPUBCheck<\/span><span class="v">Installed<\/span>/);
     assert.match(noRun.html, /class="pill status-pill is-partial"/);
     assert.match(noRun.html, /id="status-line">Up — no self-check run yet\.</);
 

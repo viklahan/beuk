@@ -26,7 +26,8 @@ test('lighthouse: the Help home shows the Lighthouse in place of "Shelf status",
     assert.match(html, /<div class="lh-scene" id="lighthouse" data-status-url="\/api\/status\/public"/);
     assert.match(html, /<button type="button" class="lh-meteor" id="lh-meteor"[^>]*>Send a shooting star<\/button>/);
     assert.match(html, /id="status-line">/, 'the headline the server read stays, for no-script readers');
-    assert.match(html, /<ul class="status-rows">/);
+    assert.match(html, /<details class="lh-reading" open>[\s\S]*<ul class="status-rows">/, 'the readings are in view without a click');
+    assert.match(html, /<div class="lh-now is-partial" id="lh-now">/, 'the lamp beside the headline takes the server\'s own state');
     // three.js is Beuk's own vendored copy, pinned by its hash; the scene is a hashed Help asset
     assert.match(html, /<script src="\/assets\/vendor\/three\.r128\.min\.js" integrity="sha512-[A-Za-z0-9+/=]+" crossorigin="anonymous" defer><\/script>/);
     const js = /<script src="(\/help\/static\/lighthouse\.[0-9a-f]{12}\.js)" defer><\/script>/.exec(html);
