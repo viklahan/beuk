@@ -338,8 +338,7 @@ describe('what a poem does not take', () => {
     expect(q('#insertToolbar [data-insert="verse"]')).not.toBeNull();
     expect(q('#insertToolbar [data-insert="blockquote"]')).not.toBeNull();
     expect(q('#insertToolbar [data-insert="ul"]')).not.toBeNull();
-    // (Suggest mode is held back on main, SUGGEST_MODE_AVAILABLE in src/revision/state.ts: its button is not drawn in prose
-    // either, so only its absence in a poem is checked)
+    expect(q('#insertToolbar #btnSuggestMode')).not.toBeNull();
     expect(q('#insertToolbar #btnBeautify')).not.toBeNull();
     await click(P()!);
     expect(q('#insertToolbar [data-insert="verse"]')).toBeNull();

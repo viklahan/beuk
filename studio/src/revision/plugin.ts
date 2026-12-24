@@ -5,6 +5,7 @@ import { Plugin, PluginKey, Selection, TextSelection, type EditorState, type Tra
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import { ySyncPluginKey } from '@tiptap/y-tiptap';
 import { textOffsetToPos, toText } from '@book/editor/index.js';
+import { isAgoraEditorReadOnly } from '../agora/state';
 import { toBook } from '../editor/bridge';
 import { anchorMap, readAnchor } from './anchors';
 import { REVISION_PASS_META, resolveAnchor, type AuthorComment, type TextSuggestion } from './model';
@@ -675,6 +676,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
         queueMicrotask(() => {
           queued = false;
           if (v.isDestroyed || v.composing) return;
+          if (isAgoraEditorReadOnly()) return; // placing writes; a circle's reader leaves it to a writer's tab
           const c = editorialPluginKey.getState(v.state);
           const place = yPlaceOf(v.state);
           if (!c?.store || !place) return;

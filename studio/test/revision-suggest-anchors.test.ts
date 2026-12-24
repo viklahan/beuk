@@ -26,7 +26,7 @@ import { placedSuggestions } from '../src/revision/plugin';
 import { readRawRevisions, rejectSectionRevisions, writeRawRevisions } from '../src/revision/model';
 import { blockRelOf, contextAround, placeSuggestion, plainBetween, relOf, type YPlace } from '../src/revision/suggest';
 import { stubLayout } from './caret-pair';
-import { SUGGEST_MODE_AVAILABLE, suggestModeAvailable } from '../src/revision/state';
+import { setSuggestModeForTests, suggestModeAvailable } from '../src/revision/state';
 import { cleanupChapters, mountChapter, posOf, press, tick, type, type Chapter } from './suggest-harness';
 import { holeOnly } from './step-writer-harness';
 import { setStepWriterForTests } from '../src/editor/stepWriter';
@@ -1087,9 +1087,10 @@ describe('ride.ime: an IME composing next to and over a suggestion (Review Focus
    which ChapterEditor uses), whatever Suggest mode's switch says, so a tab of this build keeps any record's anchors
    right while an older build's tab, which has no ride, is the documented residue. */
 describe('ride.dark: installed on every chapter editor, Suggest mode held back or not', () => {
-  it('with SUGGEST_MODE_AVAILABLE false, a drift is re-pointed in the same update as the text', async () => {
+  it('with Suggest mode turned off, a drift is re-pointed in the same update as the text', async () => {
     onDiffPath();
-    expect(SUGGEST_MODE_AVAILABLE).toBe(false);
+    setSuggestModeForTests(false);
+    onTestFinished(() => setSuggestModeForTests(null));
     expect(suggestModeAvailable()).toBe(false);
     const w = await twoTabs(OPT);
     // the binding instance's own write is wrapped (an own property over y-tiptap's method)

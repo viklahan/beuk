@@ -57,6 +57,23 @@ book, on every device, and restoring an older version does not bring it back. Yo
 
 For now she reads English. In other languages written with spaces between words she looks for repeats only.
 
+## 2026-12-23 — Track changes: suggest an edit without making it
+
+The Suggest button on the writer's toolbar (Ctrl/Cmd+Alt+Shift+X) turns your edits into suggestions. Type, delete,
+paste, cut or drag as you always do: the chapter keeps its words, and what you would have changed is drawn on it, new
+words marked in and old ones struck. The bar above the page counts the suggestions and walks through them. Accept puts
+one into the chapter exactly as if you had typed it there; Reject drops it; Accept all and Reject all take the whole
+chapter. An Accept is one Undo, and a Reject can be undone from its message.
+
+Until you accept them, suggestions are not part of the book: exports, the preview and a beta reader's link show the
+chapter as it stands. They travel with a backup and the shelf copy. In a writing circle the owner and co-authors can
+suggest and settle; a reviewer or viewer sees the suggestions and settles none.
+
+What it does not do: bold, italic and other changes of form are refused while Suggest is on, not suggested, and it
+rests in Poem Mode. A suggestion whose words are rewritten, or that stands on words repeated elsewhere when a chapter
+is split, merged or restored, may lose its place: it stays in the list with its words, to copy or reject, and is never
+moved onto other words. Reload any Beuk tab left open from before this update.
+
 ## 2026-12-22 — Every chapter on one page (Scrivenings)
 
 The desk can now show the whole story as one continuous page. The scroll button beside Zen turns it on: every

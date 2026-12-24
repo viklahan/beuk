@@ -25,7 +25,7 @@ import { useLocale } from '../i18n/LocaleProvider';
 import type { UiKey } from '../i18n/strings';
 import { Icon } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
-import { getAgoraActions, useAgoraState } from '../agora/state';
+import { getAgoraActions, isAgoraEditorReadOnly, useAgoraState } from '../agora/state';
 import { openCovenant } from '../covenant/CovenantDialog';
 import { acceptedToast, CATEGORY_KEY, deletedToast, jumpToEditorialAnchor, jumpToSuggestion, listedDetached, rejectedToast, usePlacedIds } from './RevisionBar';
 import { acceptSuggestions } from './accept';
@@ -463,7 +463,7 @@ function RevisionsTab({
                     {s.proposed && <span className="rev-diff-ins">{s.proposed}</span>}
                   </div>
                   {s.note && <p className="rev-card-body">{s.note}</p>}
-                  {sectionMap && (
+                  {sectionMap && !isAgoraEditorReadOnly() && (
                     <div className="rev-card-actions" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"

@@ -20,9 +20,8 @@ import {
 } from '../src/revision/state';
 import { fixtures } from './fixtures';
 
-/* V's ruling of 2026-12-10, "Split it": PR A ships comments, replies, the split reference view and the selection
-   toolbar; Suggest mode is HELD BACK behind one switch (SUGGEST_MODE_AVAILABLE in src/revision/state.ts), hidden,
-   not deleted, until its rework. With the switch off nothing in the interface can turn Suggest on or make or accept
+/* Suggest mode is behind one switch (SUGGEST_MODE_AVAILABLE in src/revision/state.ts), held off from V's ruling of
+   2026-12-10 until its rework was done, and on now. Off stays a way back that must work: with the switch off nothing in the interface can turn Suggest on or make or accept
    a suggestion, typing changes the words as on main, and a book that already holds suggestions (a backup could)
    opens, keeps them untouched, and shows none of them. */
 
@@ -99,10 +98,33 @@ const press = (init: KeyboardEventInit) =>
     window.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
   });
 
-describe('Suggest mode held back (V, 2026-12-10, "Split it")', () => {
-  it('the switch is off in the build', () => {
-    expect(SUGGEST_MODE_AVAILABLE).toBe(false);
-  });
+describe('Suggest mode, the switch as built', () => {
+  it('is on: the desk has its button, and the shortcut turns it on', async () => {
+    expect(SUGGEST_MODE_AVAILABLE).toBe(true);
+    await open(plainBook());
+    expect(document.getElementById('btnSuggestMode')).not.toBeNull();
+    expect(getEditorialUi().mode).toBe('write'); // a book opens in Write
+    await press({ key: 'X', code: 'KeyX', ctrlKey: true, altKey: true, shiftKey: true });
+    expect(getEditorialUi().mode).toBe('suggest');
+  }, 30_000);
+
+  it('a book that holds suggestions in the first, offset form lists them with their words, as detached: none can be accepted, and the chapter keeps its words', async () => {
+    const s = await open(bookWithSuggestions().book);
+    const before = s.text();
+    await act(async () => setSplitOpen(true, 'revisions'));
+    await waitFor(() => expect(document.querySelectorAll('.rev-card-sug').length).toBe(2));
+    expect(document.getElementById('splitRevisions')!.textContent).toContain('HELD');
+    expect([...document.querySelectorAll<HTMLButtonElement>('[data-sug-accept]')].map((b) => b.disabled)).toEqual([true, true]);
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnRevAcceptAll')!);
+    });
+    expect(s.text()).toBe(before);
+    expect(readSectionRevisions(s.sec).length).toBe(2);
+  }, 30_000);
+});
+
+describe('Suggest mode, the switch turned off', () => {
+  beforeEach(() => setSuggestModeForTests(false));
 
   it('a rendered desk has no Suggest control: no toolbar button, no selection-bar control, no mode switch, and the shortcut and the state refuse it', async () => {
     const s = await open(plainBook());
@@ -158,6 +180,7 @@ describe('Suggest mode held back (V, 2026-12-10, "Split it")', () => {
     await act(async () => setSplitOpen(true, 'revisions'));
     await waitFor(() => expect(document.getElementById('splitRefPane')).not.toBeNull());
     expect(document.querySelector('[data-split-tab="revisions"]')!.textContent).toBe('Comments');
+    expect(document.querySelector('[data-split-tab="revisions"]')!.getAttribute('data-tip')).toBe('next.rev.tabCommentsTip');
     expect(document.querySelector('[data-rev-filter="suggestions"]')).toBeNull();
     expect(document.querySelectorAll('[data-sug-accept], [data-sug-reject], #btnRevAcceptAll, #btnRevRejectAll, .rev-card-sug').length).toBe(0);
     expect(document.getElementById('splitRevisions')!.textContent).toContain('No comments in this chapter yet.');
@@ -176,7 +199,7 @@ describe('Suggest mode held back (V, 2026-12-10, "Split it")', () => {
     expect(n).toBeGreaterThan(3);
   }, 30_000);
 
-  it('turned on (as the held Suggest-mode tests do), the controls come back', async () => {
+  it('turned on again, the controls come back', async () => {
     setSuggestModeForTests(true);
     await open(plainBook());
     expect(document.getElementById('btnSuggestMode')).not.toBeNull();

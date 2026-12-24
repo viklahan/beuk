@@ -22877,7 +22877,7 @@ Whose words each key holds (said again under each key):
 - New in the fix pass, Claude's drafts: `next.rev.suggestKeepsWords` (the toast when Suggest mode refuses a change of form or an undo) and the summary's counts, `next.rev.summarySug` / `…Plural` and `next.rev.summaryCom` / `…Plural`. These replace Gemini's `next.rev.summary` ("{s} suggestions · {c} comments"), which read "1 suggestions".
 - New in the split pass of 2026-12-10, Claude's drafts (23 keys): the held mode's own empty line and pane tip (`next.rev.emptyComments`, `next.rev.openFeedTipComments`), the Delete toast (`next.rev.deletedToast`; its Undo is the chapter operations' `chop.undo`), and a tooltip for every control that ships (`next.rev.catTip` to `next.rev.openForEditTip`). Three of them are tips of held controls.
 
-Suggest mode is held back (V, 2026-12-10, "Split it"; the switch `SUGGEST_MODE_AVAILABLE` in `studio/src/revision/state.ts`). The 30 keys marked *held with Suggest mode (not shown)* are shown only by it: they stay in the packs and wait for its rework, and can be signed with it. Two keys, `next.rev.barSuggesting` and `next.rev.barEditing`, are used nowhere (Gemini's, as received); they are marked so.
+Suggest mode was held back from 2026-12-10 and is switched on since 2026-12-23 (`SUGGEST_MODE_AVAILABLE` in `studio/src/revision/state.ts`). The 30 keys marked *held with Suggest mode (not shown)* are therefore shown now, and none is signed. Two keys, `next.rev.barSuggesting` and `next.rev.barEditing`, are used nowhere (Gemini's, as received); they are marked so.
 
 How the counts read: `t(key, { count })` picks the CLDR plural category. The key itself is "one"; the `…Plural` twin is the rest. Polish, Russian and Arabic have extra forms, which are in `src/i18n/strings/plurals-side.json` (UI_PLURAL_FORMS) and listed under their keys below. `studio/test/keys.test.ts` checks one count of each form in en, fr, de, pl, ru and ar.
 
@@ -26041,7 +26041,7 @@ The syllable count of the line the caret is on (`{line}` its number, `{syl}` the
 
 ### `poem.suggestBlocked`
 
-Shown only when Suggest mode is available; on main it is held back (`SUGGEST_MODE_AVAILABLE` false), so nothing shows this key today.
+Shown only when Suggest mode is available (`SUGGEST_MODE_AVAILABLE`, on since 2026-12-23).
 
 - **en** (source, unapproved): Suggest Mode is paused in Poem Mode to keep verse lines clean
 - **es** Español: `El modo sugerencias queda en pausa en Modo poema para mantener limpios los versos`
