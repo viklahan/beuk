@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { createHost, spansOf, type BookAsk, type Host } from '../src/typesetting/host';
+// @ts-expect-error — the renderer's plain ES module, no type declarations
+import { patternsFor } from '../../deploy/renderer/typeset.mjs';
+import { createHost, patternFiles, spansOf, type BookAsk, type Host } from '../src/typesetting/host';
 import type { FromFrame, SectionPages, ToFrame } from '../src/typesetting/protocol';
 import { typesetSafe } from '../src/typesetting/studio';
 
@@ -7,6 +11,7 @@ import { typesetSafe } from '../src/typesetting/studio';
    asked of the frame, what is kept, what is given back. The engine itself and its pages are held in a browser against
    the renderer (tools/typeset/parity.mjs). jsdom has no FontFace and runs no frame: both are stood in for here. */
 
+const REPO = path.resolve(__dirname, '../..');
 const PIC = 'data:image/png;base64,' + 'A'.repeat(3000);
 const FACES = [
   { family: 'Alegreya', style: 'normal', weight: '400', data: btoa('hyphen') },
@@ -26,7 +31,7 @@ function setup(answer: (m: Extract<ToFrame, { kind: 'set' }>) => Partial<Section
       if (k === 'fetch') return async (url: string) => {
         fetched.push(url);
         const name = url.split('/').pop()!;
-        return { ok: true, text: async () => '/* frame */', json: async () => FACES, arrayBuffer: async () => new TextEncoder().encode(name).buffer };
+        return { ok: true, text: async () => '/* frame */', json: async () => (name === 'faces.json' ? FACES : JSON.parse(readFileSync(path.join(REPO, 'client/assets/typeset/hyphenation', name), 'utf8')) as unknown), arrayBuffer: async () => new TextEncoder().encode(name).buffer };
       };
       if (k === 'FontFace') return class { family: string; constructor(family: string) { this.family = family; } async load() { return this; } };
       const v = Reflect.get(t, k, t);
@@ -105,6 +110,19 @@ describe('the engine beside the studio: the keeper of its frame', () => {
     const { host } = setup();
     expect(host.bookOff(['<section><p>English words here, and more of them.</p></section>'])).toBeNull();
     expect(host.bookOff(['<section><p>यह किताब हिंदी में लिखी गई है और इसमें बहुत शब्द हैं</p></section>'])).toMatch(/^script:/);
+  });
+
+  it("the hyphenation patterns the frame is given are the ones the renderer takes for the same document", () => {
+    const index = JSON.parse(readFileSync(path.join(REPO, 'client/assets/typeset/hyphenation/index.json'), 'utf8')) as Record<string, string>;
+    for (const [lang, text] of [['en-CA', []], ['pt-BR', ['<p lang="de">Wort</p>', '<i lang="fr-FR">mot</i><i lang="cs">slovo</i>']], ['cs', []], ['', ['<b lang="SR">реч</b>']]] as [string, string[]][]) {
+      const theirs = patternsFor(`<html lang="${lang}"><body>${text.join('')}</body></html>`) as Record<string, { patterns: string }>;
+      const ours = patternFiles(index, lang, text);
+      expect(ours.map(([tag]) => tag)).toEqual(Object.keys(theirs).sort());
+      for (const [tag, file] of ours) {
+        const got = JSON.parse(readFileSync(path.join(REPO, 'client/assets/typeset/hyphenation', file + '.json'), 'utf8')) as { patterns: string };
+        expect(got.patterns === theirs[tag].patterns, tag).toBe(true);
+      }
+    }
   });
 
   it('unicode-range as code points', () => {

@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { beginText, endText, PDFDocument, setCharacterSpacing, setCharacterSqueeze, setFontAndSize, setTextMatrix, showText, StandardFonts } from 'pdf-lib';
 import { gradeBook, letterFor, measureBook, pageRows, type Box, type Glyph, type Graded, type Measured, type PageGlyphs } from '../src/grader/index.js';
 
 /* The typesetting grader's core (src/grader/), on pages built letter by letter so every answer is known beforehand. The
@@ -13,15 +13,16 @@ import { gradeBook, letterFor, measureBook, pageRows, type Box, type Glyph, type
 const SIZE = 10, LEAD = 14, WIDE = 300, SPACE = 0.25, TOP = 60, DEEP = 36;
 const ABC = 'etaoinshrdlucmfwypvbgk';
 
-/** A line to print. `r`: its word spaces as times the natural one (default 1). `end`: a last line of so many letters. */
-interface L { r?: number; end?: number; indent?: boolean; x?: number; dash?: boolean; size?: number; gapAbove?: number; stop?: string }
+/** A line to print. `r`: its word spaces as times the natural one (default 1). `end`: a last line of so many letters.
+ *  `track`: ems put between its letters. `sx`: its letters' width, times what the font has. `lens`: its words' lengths. */
+interface L { track?: number; sx?: number; lens?: number[]; r?: number; end?: number; indent?: boolean; x?: number; dash?: boolean; size?: number; gapAbove?: number; stop?: string }
 
 /** Prints a line: a justified one fills the measure exactly, with word spaces of exactly `r` times the natural one. */
 function print(l: L, y: number, x0: number, seed: number, wide = WIDE): Glyph[] {
   const size = l.size ?? SIZE, out: Glyph[] = [];
   const from = x0 + (l.indent ? 15 : 0) + (l.x ?? 0);
   const lens = [5, 4, 6, 3, 7, 5, 8, 2, 5, 5].map((_, i, a) => a[(i * 3 + seed * 7) % 10]! + ((seed + i) % 3 === 0 ? 1 : 0));
-  let words = lens;
+  let words = l.lens ?? lens;
   if (l.end) { words = []; for (let left = l.end; left > 0; left -= 5) words.push(Math.min(5, left)); }
   const letters = words.reduce((a, b) => a + b, 0), gap = SPACE * size * (l.r ?? 1);
   const adv = l.end ? 0.48 * size : (wide - (l.indent ? 15 : 0) - (l.x ?? 0) - gap * (words.length - 1)) / letters;
@@ -31,7 +32,7 @@ function print(l: L, y: number, x0: number, seed: number, wide = WIDE): Glyph[] 
     for (let j = 0; j < n; j++) {
       const last = i === words.length - 1 && j === n - 1;
       const c = last && l.dash ? '-' : last && (l.end || l.stop) ? (l.stop ?? '.') : ABC[(k = (k * 7 + 3 + i + j) % 97) % ABC.length]!;
-      out.push({ c, x, y, w: adv, size, font: 0 });
+      out.push({ c, x, y, w: adv - (l.track ?? 0) * size, size, font: 0, ...(l.sx ? { sx: l.sx } : {}) });
       x += adv;
     }
   });
@@ -94,6 +95,84 @@ test('grader: letterspacing is not mistaken for word space', () => {
   const pages = book(flow(60)).map((p) => ({ ...p, glyphs: p.glyphs.map((g) => ({ ...g, w: g.c === ' ' ? g.w : g.w - 0.2 })) }));
   const { measures: m } = good(grade(pages));
   assert.ok(Math.abs(m.words.median - 1) < 0.05, `median ${m.words.median}`);
+});
+
+/** 60 paragraphs; the lines numbered `at`, of the 300 justified ones, printed with `o`. */
+const fitted = (at: (i: number) => boolean, o: L): L[] => { let i = 0; return flow(60).map((l) => (l.end ? l : at(i++) ? { ...l, ...o } : l)); };
+
+test('grader: letters opened, squeezed or stretched to fill a line are measured, line by line', () => {
+  const lines = flow(60);
+  // one line in each of ten paragraphs, all with natural word spaces
+  const did: L[] = [{ track: 0.004 }, { track: -0.005 }, { track: 0.008 }, { track: 0.012 }, { track: -0.02 }, { track: 0.03 }, { sx: 1.02 }, { sx: 0.98 }, { sx: 1.05 }, { sx: 0.965 }];
+  did.forEach((d, i) => Object.assign(lines[6 * (3 + 4 * i) + 2]!, d));
+  const { measures: m, faults } = good(grade(book(lines)));
+  const f = m.letters;
+  assert.deepEqual([f.tracked.count, f.tracked10.count, f.scaled.count, f.scaled3.count], [4, 3, 2, 2]);
+  assert.equal(f.tracked.of, 300);
+  assert.deepEqual([f.opened, f.squeezed, f.widest, f.narrowest], [0.03, -0.02, 0.05, -0.035]);
+  assert.equal(m.words.over133.count, 0, 'none of it is taken for word space');
+  const marked = faults.filter((x) => x.kind === 'letters');
+  assert.equal(marked.length, 5);
+  assert.equal(f.marked.count, 5);
+  assert.deepEqual(marked.map((x) => x.fit!.track || x.fit!.scale), [0.012, -0.02, 0.03, 0.05, -0.035]);
+});
+
+test('grader: a step in letter fit between neighbouring lines counts, a change nobody sees does not', () => {
+  // each line alone is hardly marked, but one is opened and the next squeezed
+  const swing = flow(60), calm = flow(60);
+  for (let p = 0; p < 60; p += 6) {
+    swing[6 * p + 2]!.track = 0.009; swing[6 * p + 3]!.track = -0.009;
+    calm[6 * p + 2]!.track = 0.005; calm[6 * p + 3]!.track = -0.005;
+    calm[6 * p + 1]!.sx = 1.02; calm[6 * p + 4]!.sx = 0.98;
+  }
+  const a = good(grade(book(swing))), b = good(grade(book(calm)));
+  assert.equal(a.measures.letters.tracked10.count, 0);
+  assert.equal(a.measures.letters.jumps.count, 10);
+  assert.ok(a.faults.some((f) => f.kind === 'letters' && f.fit!.above?.track === 0.009));
+  assert.deepEqual([b.measures.letters.jumps.count, b.measures.letters.asLoose], [0, 0]);
+});
+
+test('grader: even word spaces cannot be bought with the letters', () => {
+  const score = (lines: L[]) => { const r = gradeBook(good(grade(book(lines)))); assert.ok(r.ok); return r.grade.parts.find((p) => p.key === 'spacing')!.score!; };
+  assert.equal(score(fitted(() => true, {})), 100);
+  // what microtype does by default: every line up to 2% wider or narrower
+  assert.equal(score(fitted((i) => i % 2 === 0, { sx: 1.02 }).map((l) => (l.end || l.sx ? l : { ...l, sx: 0.98 }))), 100);
+  assert.equal(score(fitted((i) => i % 3 === 0, { track: 0.005 })), 100);
+  assert.ok(score(fitted((i) => i % 4 === 0, { track: 0.012 })) < 75, 'a quarter of the lines opened by 0.012 em');
+  assert.equal(score(fitted((i) => i % 4 === 0, { track: 0.015 })), score(fitted((i) => i % 4 === 0, { r: 1.6 })), 'at 0.015 em a line costs what a loose one does');
+  assert.equal(score(fitted((i) => i % 4 === 0, { track: 0.015, r: 1.6 })), score(fitted((i) => i % 4 === 0, { r: 1.6 })), 'and one line is not counted twice');
+  assert.ok(score(fitted((i) => i % 4 === 0, { sx: 1.05 })) < 60);
+});
+
+test('grader: a book opened a hair throughout is measured from there, but not one squeezed hard throughout', () => {
+  const all = (track: number) => good(grade(book(flow(60).map((l) => ({ ...l, track }))))).measures.letters;
+  assert.deepEqual([all(0.008).usual.track, all(0.008).asLoose], [0.008, 0]);
+  assert.equal(all(-0.03).usual.track, -0.01);
+  assert.equal(all(-0.03).asLoose, 300);
+});
+
+test('grader: letterspaced small capitals in a line do not speak for it', () => {
+  const pages = book(flow(60)).map((p) => ({ ...p, glyphs: p.glyphs.map((g, i, all) => {
+    // every line's letters after the middle: capitals, 0.1 em apart
+    const caps = g.x > 210 && g.c !== ' ' && g.size === SIZE && all.length > 0;
+    return caps ? { ...g, c: g.c.toUpperCase(), w: g.w - 1 } : g;
+  }) }));
+  assert.equal(good(grade(pages)).measures.letters.tracked.count, 0);
+});
+
+test('grader: a table set with spaces is not read as loose lines', () => {
+  const lines = flow(60);
+  const rows: L[] = [[3, 4, 2, 6], [6, 2, 5, 3], [4, 6, 3, 4], [2, 5, 6, 2]].map((lens) => ({ lens, r: 30 }));
+  lines.splice(6 * 20, 0, ...rows);
+  const { measures: m } = good(grade(book(lines)));
+  assert.equal(m.words.lines, 300);
+  assert.equal(m.words.worst, 1);
+  assert.match(m.skipped.find((s) => /set apart/.test(s.what))!.what, /^4 lines/);
+  // a prose line that was stretched because a long word did not fit stays counted, however bad
+  const bad = flow(60);
+  bad[6 * 9 + 2] = { r: 6 };
+  bad[6 * 9 + 3]!.lens = [16, 9, 8, 10];
+  assert.ok(Math.abs(good(grade(book(bad))).measures.words.worst - 6) < 0.01);
 });
 
 test('grader: tight lines are counted apart from loose ones', () => {
@@ -294,6 +373,47 @@ test('grader: tools/typeset-grade.mjs reads a real PDF through the vendored pdf.
     const b = run();
     assert.equal(b.status, 2);
     assert.equal((JSON.parse(b.stdout) as { ok: boolean }).ok, false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('grader: letter fit is read from a real PDF, however the file writes it', async () => {
+  // the four ways to say it: character spacing, horizontal scaling, a stretched text matrix (pdfTeX), and a slant, which
+  // is an italic made from the roman and widens nothing
+  const ways = [{ tc: 0.02 }, { tz: 104 }, { a: 0.95 }, { slant: 0.25 }] as { tc?: number; tz?: number; a?: number; slant?: number }[];
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'grader-'));
+  try {
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.TimesRoman);
+    const text = 'our keeper walked down towards some water before dawn and counted every light along that far shore until the last went out'.split(' ');
+    let k = 0, n = 0;
+    for (let q = 0; q < 12; q++) {
+      const page = doc.addPage([432, 648]), key = page.node.newFontDictionary('F', font.ref);
+      const put = (word: string, x: number, y: number, o: (typeof ways)[number]) => page.pushOperators(beginText(), setFontAndSize(key, 11), setCharacterSpacing((o.tc ?? 0) * 11), setCharacterSqueeze(o.tz ?? 100),
+        setTextMatrix(o.a ?? 1, 0, o.slant ?? 0, 1, x, y), showText(font.encodeText(word)), endText());
+      for (let i = 0; i < 36; i++) {
+        const y = 590 - 14 * i, first = i % 6 === 0, last = i % 6 === 5, x0 = 60 + (first ? 16 : 0), wide = 312 - (first ? 16 : 0);
+        const o = !last && n++ % 5 === 0 ? ways[Math.floor(n / 5) % 4]! : {};
+        const size = (w: string) => font.widthOfTextAtSize(w, 11) * ((o.tz ?? 100) / 100) * (o.a ?? 1) + (w.length - 1) * (o.tc ?? 0) * 11;
+        const ws = last ? [text[(i + q) % text.length]!, 'so', 'the', 'evening', 'came.'] : [];
+        let w = ws.reduce((t, v) => t + size(v), 0);
+        while (!last && w + size(text[k % text.length]!) + ws.length * 2.75 <= wide) { const v = text[k++ % text.length]!; ws.push(v); w += size(v); }
+        const gap = last ? 2.75 : (wide - w) / (ws.length - 1);
+        let x = x0;
+        for (const v of ws) { put(v, x, y, o); x += size(v) + gap; }
+      }
+    }
+    const file = path.join(dir, 'fit.pdf');
+    writeFileSync(file, await doc.save());
+    const out = spawnSync(process.execPath, [path.resolve(import.meta.dirname, '../tools/typeset-grade.mjs'), file, '--json'], { encoding: 'utf8' });
+    assert.equal(out.status, 0, out.stderr);
+    const r = JSON.parse(out.stdout) as Graded;
+    assert.ok(r.ok);
+    const f = r.measures.letters;
+    assert.equal(r.measures.words.lines, 360);
+    assert.deepEqual([f.tracked10.count, f.scaled3.count], [18, 36]);
+    assert.deepEqual([f.opened, f.squeezed, f.widest, f.narrowest], [0.02, 0, 0.04, -0.05]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

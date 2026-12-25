@@ -1,5 +1,5 @@
 import { median, mode } from './rows.js';
-import type { BookRows, Box, Fault, FontFact, Measured, Measures, PageRef, PageRows, Refusal, Row, Share, Word } from './types.js';
+import type { BookRows, Box, Fault, Fit, FontFact, Measured, Measures, PageRef, PageRows, Refusal, Row, Share, Word } from './types.js';
 
 /**
  * Measures how a book is set from its rows of words. Pure and exact: the same file always gives the same answer.
@@ -60,6 +60,8 @@ export function percentile(v: readonly number[], p: number): number {
   return s[Math.floor(p * (s.length - 1))]!;
 }
 const cent = (x: number) => Math.round(x * 100) / 100;
+const fine = (x: number) => Math.round(x * 1e4) / 1e4 || 0;
+const milli = (x: number) => Math.round(x * 1e3) / 1e3 || 0; // finer than a PDF's own letter widths are not
 const lettersIn = (r: { words: Word[] }) => r.words.reduce((n, w) => n + w.text.length, 0);
 const lineBox = (l: Line): Box => ({ x0: l.x0, x1: l.x1, y0: l.y - 0.78 * l.size, y1: l.y + 0.26 * l.size });
 const union = (ls: Line[]): Box => ls.map(lineBox).reduce((a, b) => ({ x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), y0: Math.min(a.y0, b.y0), y1: Math.max(a.y1, b.y1) }));
@@ -169,8 +171,8 @@ function split(pages: PageRows[]): { halves: Half[]; twoUp: boolean; columns: bo
 
 /* ------------------------------------------------ the measuring */
 
-/** `onLine` hears every justified line that was measured, with its ratio (for audits against another measurer). */
-export function measureBook(input: BookRows, onLine?: (at: PageRef, y: number, ratio: number, text: string) => void): Measured {
+/** `onLine` hears every justified line that was measured, with its ratio and letter fit (for audits against another measurer). */
+export function measureBook(input: BookRows, onLine?: (at: PageRef, y: number, ratio: number, text: string, fit: Fit) => void): Measured {
   const pages = input.pages.length;
   const no = refuse(input);
   if (no) return { ok: false, ...no, pages };
@@ -319,10 +321,10 @@ export function measureBook(input: BookRows, onLine?: (at: PageRef, y: number, r
   };
 
   /* ---- word spaces ---- */
-  const lastLines: number[] = [];
+  const lastLines: number[] = [], lastFit: Fit[] = [];
   for (const f of leaves) f.lines.forEach((l, i) => {
     if (!l.body || !(l.flush || l.first) || l.full || nameOf(l.font) !== bodyFont) return;
-    if (!justified || ends(f, i)) { const g = spaces(l); if (g.length >= 3) lastLines.push(median(g) / l.size); }
+    if (!justified || ends(f, i)) { const g = spaces(l); if (g.length >= 3) { lastLines.push(median(g) / l.size); lastFit.push(fitOf(l)); } }
   });
   const drawn = mode(book.fonts.filter((x) => x.name === bodyFont && x.space !== null && x.space > 0.1 && x.space < 0.6).map((x) => [Math.round(x.space! * 1000) / 1000, 1] as const));
   if (drawn === undefined && lastLines.length < 5) return { ok: false, reason: 'too-little-text', detail: 'the font holds no word space, and too few last lines show it', pages };
@@ -331,6 +333,13 @@ export function measureBook(input: BookRows, onLine?: (at: PageRef, y: number, r
     const own: FontFact | undefined = book.fonts[l.font];
     // an italic line is held to the italic's own space, when the file has it
     return own && own.name !== bodyFont && own.space !== null && own.space > 0.1 && own.space < 0.6 ? own.space : natural;
+  };
+
+  // A book set a little open or close throughout is a designer's choice, not a line's: last lines show it. Beyond a hair it
+  // is counted all the same, or a setter could squeeze every line and call that usual.
+  const usual: Fit = lastFit.length < 5 ? { track: 0, scale: 0 } : {
+    track: fine(within(median(lastFit.map((x) => x.track)), 2 * FREE.track)),
+    scale: fine(within(median(lastFit.map((x) => x.scale)), FREE.scale)),
   };
 
   const faults: Fault[] = [];
@@ -348,22 +357,46 @@ export function measureBook(input: BookRows, onLine?: (at: PageRef, y: number, r
   };
 
   const ratios: number[] = [];
-  const tested: { f: Leaf; l: Line; r: number }[] = [];
+  const tested: { f: Leaf; l: Line; r: number; fit: Fit; above: Fit | null }[] = [];
+  let tables = 0;
   if (justified) for (const f of leaves) f.lines.forEach((l, i) => {
     if (!l.body || !((l.full && (l.flush || l.first)) || l.inset)) return;
     const g = spaces(l);
     if (!g.length || LEADERS.test(l.text) || l.words.filter((w) => w.text === '.').length > 1 || tabbed(l, g, em)) return;
     if (g.length < 2 && ends(f, i)) return;
     if ((l.text.match(/\p{L}/gu) ?? []).length < 0.5 * l.text.length || sameStops(l, f.lines[i - 1]) || sameStops(l, f.lines[i + 1])) return;
-    const r = Math.round((median(g) / (naturalOf(l) * l.size)) * 1e4) / 1e4; // so no threshold is decided by the last bit
+    if (setApart(l, g, naturalOf(l) * l.size, f.lines[i + 1])) { tables++; return; }
+    const r = fine(median(g) / (naturalOf(l) * l.size)); // so no threshold is decided by the last bit
     ratios.push(r);
-    tested.push({ f, l, r });
-    onLine?.(f.ref, l.y, r, l.text);
+    const own = fitOf(l), fit = { track: milli(own.track - usual.track), scale: milli(own.scale - usual.scale) };
+    const prev = tested[tested.length - 1];
+    tested.push({ f, l, r, fit, above: l.joined && prev?.l === f.lines[i - 1] ? prev!.fit : null });
+    onLine?.(f.ref, l.y, r, l.text, fit);
   });
   if (justified && ratios.length < 60) return { ok: false, reason: 'too-little-text', detail: `${ratios.length} justified lines; at least 60 are needed`, pages };
   for (const t of tested) {
     if (t.r > 1.5) put(t.f, { kind: 'loose', value: t.r, box: lineBox(t.l), text: spoken(t.l), gaps: gapsOf(t.f, t.l), margin: marginOf(t.f) });
     else if (t.r < 0.7) put(t.f, { kind: 'tight', value: t.r, box: lineBox(t.l), text: spoken(t.l), gaps: gapsOf(t.f, t.l), margin: marginOf(t.f) });
+  }
+
+  /* ---- letter fit ---- */
+  let asLoose = 0, asGaping = 0, marked = 0, beside = 0, jumps = 0;
+  for (const t of tested) {
+    const { fit, above } = t;
+    const step = above && { track: milli(Math.abs(fit.track - above.track)), scale: milli(Math.abs(fit.scale - above.scale)) };
+    if (step) { beside++; if (step.track > 2 * FREE.track || step.scale > 2 * FREE.scale) jumps++; }
+    const alone = (x: Fit) => Math.max(past(x.track, FREE.track, FULL.track), past(x.scale, FREE.scale, FULL.scale));
+    const own = alone(fit);
+    // Each of two neighbours may use what is free, so twice that is free between them. The step back from a line that is
+    // itself the worse fault is not a second one: what is left is one line opened and the next squeezed.
+    const between = step ? Math.max(past(step.track, 2 * FREE.track, FREE.track + FULL.track), past(step.scale, 2 * FREE.scale, FREE.scale + FULL.scale)) : 0;
+    const swing = above !== null && between > own && between > alone(above);
+    const cost = swing ? between : own;
+    if (t.r <= 1.5) asLoose += Math.min(1, cost);
+    if (t.r <= 2 && cost >= 3) asGaping++;
+    if (fine(cost) <= 0.5) continue;
+    marked++;
+    put(t.f, { kind: 'letters', value: cent(2 * cost), box: lineBox(t.l), text: spoken(t.l), margin: marginOf(t.f), fit: swing ? { ...fit, above } : fit });
   }
 
   /* ---- hyphens ---- */
@@ -471,7 +504,11 @@ export function measureBook(input: BookRows, onLine?: (at: PageRef, y: number, r
   if (columns) skipped.push({ what: 'page depth and stranded lines', why: 'The pages are set in columns.' });
   else if (!pairs) skipped.push({ what: 'facing pages', why: 'No two facing pages hold only running text.' });
 
+  if (tables) skipped.push({ what: `${tables} line${tables === 1 ? '' : 's'} set apart with spaces`, why: 'Their words stand further apart than filling the line would need, as in a table.' });
+
   const lines = ratios.length;
+  const fits = (test: (x: Fit) => boolean) => share(tested.filter((t) => test(t.fit)).length, lines);
+  const furthest = (k: keyof Fit, sign: 1 | -1) => sign * tested.reduce((m, t) => Math.max(m, sign * t.fit[k]), 0) || 0;
   const over = (t: number) => share(ratios.filter((r) => r > t).length, lines);
   return {
     ok: true,
@@ -485,6 +522,12 @@ export function measureBook(input: BookRows, onLine?: (at: PageRef, y: number, r
         lines, over133: over(1.33), over150: over(1.5), over200: over(2),
         median: percentile(ratios, 0.5), p95: percentile(ratios, 0.95), worst: ratios.reduce((a, b) => Math.max(a, b), 0),
         under80: share(ratios.filter((r) => r < 0.8).length, lines), tightest: ratios.length ? ratios.reduce((a, b) => Math.min(a, b)) : 0,
+      },
+      letters: {
+        usual,
+        tracked: fits((x) => Math.abs(x.track) > FREE.track), tracked10: fits((x) => Math.abs(x.track) > 2 * FREE.track), opened: furthest('track', 1), squeezed: furthest('track', -1),
+        scaled: fits((x) => Math.abs(x.scale) > FREE.scale), scaled3: fits((x) => Math.abs(x.scale) > 0.03), widest: furthest('scale', 1), narrowest: furthest('scale', -1),
+        marked: share(marked, lines), jumps: share(jumps, beside), asLoose: cent(asLoose), asGaping,
       },
       hyphens: { ends: share(hyphens, running), ladders, longest },
       turns, widows: { one: w1, two: w2 }, orphans: { one: o1, two: o2 },
@@ -509,6 +552,38 @@ function spaces(l: Line): number[] {
     if (w.font === l.font && l.words[i - 1]?.font === l.font) own.push(w.lead - track);
   });
   return own.length >= 2 ? own : all;
+}
+
+/** What nobody sees: 0.005 em more or less between letters, and letters 2% wider or narrower (what microtype allows
+ *  itself). From there a line's cost rises, until at FULL it is as bad as a line with loose word spaces. */
+const FREE = { track: 0.005, scale: 0.02 }, FULL = { track: 0.015, scale: 0.04 };
+const past = (x: number, free: number, full: number) => Math.max(0, (Math.abs(x) - free) / (full - free));
+const within = (x: number, by: number) => Math.max(-by, Math.min(by, x));
+
+/** How a line's letters are fitted, against the font as drawn. The middle one of all its pairs of letters, so that kerning,
+ *  which moves a few pairs, does not read as tracking. */
+function fitOf(l: Line): Fit {
+  // Capitals and small capitals are opened up by custom, so they do not speak for the line, and a line of nothing else is not
+  // read. (Old fonts keep small capitals at U+F761 and on.)
+  const ws = l.words.filter((w) => w.text.length > 1 && w.font === l.font && Math.abs(w.size - l.size) < 0.05 * l.size && !/^[^\p{Ll}\p{Lo}]*[\p{Lu}\uf700-\uf7ff][^\p{Ll}\p{Lo}]*$/u.test(w.text));
+  const middle = (of: (w: Word) => number) => {
+    const v = ws.map((w) => [of(w), w.text.length - 1] as const).sort((a, b) => a[0] - b[0]);
+    const half = v.reduce((n, [, k]) => n + k, 0) / 2;
+    let n = 0;
+    for (const [x, k] of v) if ((n += k) >= half) return x;
+    return 0;
+  };
+  return ws.length ? { track: fine(middle((w) => w.track / w.size)), scale: fine(middle((w) => w.sx - 1)) } : { track: 0, scale: 0 };
+}
+
+/** Words set apart on purpose, as in a table made with spaces. A line that was stretched to fill the measure has less
+ *  room to spare than the word that did not fit any more, the first of the next line. One with over twice that was not
+ *  stretched (twice, because a setter that weighs whole paragraphs may leave out a word that would just have fitted). */
+function setApart(l: Line, g: number[], natural: number, below: Line | undefined): boolean {
+  if (median(g) < 3 * natural) return false;
+  const spare = l.words.reduce((n, w) => n + (w.lead === null ? 0 : w.lead - natural), 0);
+  const next = below?.joined ? below.words[0]! : null;
+  return next ? spare > 2 * (Math.max(next.x1 - next.x0, 2 * l.size) + natural) : median(g) > 4 * l.size;
 }
 
 /** A line laid out with a tab (a contents entry, a table row): one space unlike the others, or a page number at the end. */

@@ -1,11 +1,13 @@
 /* What the page that shows a book and the frame that sets it say to each other (host.ts, frame.ts). */
+import type { Patterns } from '../../../src/typeset/hyphenate.js';
 
 /** A web face of the studio, as the frame loads it: the file's bytes and its @font-face descriptors. */
 export type Face = { family: string; style: string; weight: string; range: string; data: ArrayBuffer };
 
 export type ToFrame =
-  /** The document every section stands in: the print document's own stylesheet, language and direction. */
-  | { kind: 'book'; css: string; lang: string; dir: string; faces: Face[]; config: unknown; footnotes: string }
+  /** The document every section stands in: the print document's own stylesheet, language and direction, and the
+   *  hyphenation patterns of the languages it names. */
+  | { kind: 'book'; css: string; lang: string; dir: string; faces: Face[]; patterns: Patterns; config: unknown; footnotes: string }
   /** Set one section. */
   | { kind: 'set'; n: number; id: string; html: string; first: boolean; verso: boolean; pitch: number | null };
 

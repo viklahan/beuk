@@ -3,6 +3,7 @@
    not changed is never set twice. Both studios use this file: 2.0 imports it, 1.0's page loads the script `npm run
    typeset` makes of it (client/assets/typeset/host.js). What is set when, and what the previews show of it, is
    client/index.html's BEUK:typeset block. */
+import type { PatternFile, Patterns } from '../../../src/typeset/hyphenate.js';
 import { foreignScript } from '../../../src/typeset/text.js';
 import type { Face, FromFrame, SectionPages, ToFrame } from './protocol';
 
@@ -16,7 +17,7 @@ export type BookAsk = { css: string; lang: string; dir: string; config: unknown;
 export interface HostEnv {
   document: Document;
   window: Window & typeof globalThis;
-  /** Where client/assets/typeset stands, with a slash at its end: frame.js, faces.json and print/ (tools/typeset/faces.py). */
+  /** Where client/assets/typeset stands, with a slash at its end: frame.js, hyphenation/, faces.json and print/ (tools/typeset/). */
   assets: string;
 }
 export interface Host {
@@ -59,6 +60,20 @@ export function spansOf(range: string): [number, number][] {
     out.push([parseInt(m[1].replace(/\?/g, '0'), 16), parseInt(m[2] ?? m[1].replace(/\?/g, 'F'), 16)]);
   }
   return out.length ? out : [[0, 0x10ffff]];
+}
+
+/** The language tags a print document names, each with its file of hyphenation patterns (deploy/renderer/typeset.mjs
+ *  patternsFor, which reads the same document whole: 'en-CA' takes 'en''s; one there are none for is left out). */
+export function patternFiles(index: Record<string, string>, lang: string, text: string[]): [tag: string, file: string][] {
+  const out = new Map<string, string>();
+  for (const html of [`<html lang="${lang}">`, ...text]) {
+    for (const m of html.matchAll(/\slang="([a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{1,8})*)"/g)) {
+      const tag = m[1].toLowerCase(), short = tag.split('-')[0];
+      const file = Object.hasOwn(index, tag) ? index[tag] : Object.hasOwn(index, short) ? index[short] : null;
+      if (file) out.set(tag, file);
+    }
+  }
+  return [...out].sort(([a], [b]) => (a < b ? -1 : 1));
 }
 
 export function createHost(env: HostEnv): Host {
@@ -166,6 +181,16 @@ export function createHost(env: HostEnv): Host {
     }
     return added;
   };
+  const data = new Map<string, Promise<unknown>>();
+  const dataAt = <T,>(name: string): Promise<T> => {
+    let p = data.get(name);
+    if (!p) {
+      p = fileAt('hyphenation/' + name + '.json').then((r) => r.json());
+      p.catch(() => data.delete(name));
+      data.set(name, p);
+    }
+    return p as Promise<T>;
+  };
   const bytesOf = (a: Added): Promise<ArrayBuffer> =>
     a.file ? fileOf(new URL(env.assets + a.file, document.baseURI).href) : Promise.resolve(Uint8Array.from(window.atob(a.data!), (c) => c.charCodeAt(0)).buffer as ArrayBuffer);
   /** The same faces in the studio's document: the renderer's files under a name of their own (the studio's text stays as
@@ -179,7 +204,7 @@ export function createHost(env: HostEnv): Host {
     if (a.file) printed.add(a.family);
   };
 
-  /** The document's setting in the frame: sent when it changes, or when the text comes to need another face. */
+  /** The document's setting in the frame: sent when it changes, or when the text comes to need another face or language. */
   let settled: BookAsk | null = null;
   const settle = async (b: BookAsk): Promise<void> => {
     await open();
@@ -189,7 +214,8 @@ export function createHost(env: HostEnv): Host {
     const list = [...points];
     const more = (await addedFaces()).filter((a) => b.css.includes(a.family)), own = new Set(more.filter((a) => a.file).map((a) => a.family));
     const use = faceRules().filter((r) => !own.has(r.family) && b.css.includes(r.family) && r.spans.some(([lo, hi]) => list.some((c) => c >= lo && c <= hi)));
-    const key = JSON.stringify([b.css, b.lang, b.dir, b.config, b.footnotes, use.map((r) => r.url), [...own]]);
+    const tongues = patternFiles(await dataAt('index'), b.lang, b.text);
+    const key = JSON.stringify([b.css, b.lang, b.dir, b.config, b.footnotes, use.map((r) => r.url), [...own], tongues]);
     settled = b;
     if (key === held) return;
     held = '';
@@ -197,8 +223,13 @@ export function createHost(env: HostEnv): Host {
     const faces: Face[] = await Promise.all(use.map(async (r) => ({ family: r.family, style: r.style, weight: r.weight, range: r.range, data: await fileOf(r.url) })));
     for (const a of more) faces.push({ family: a.family, style: a.style, weight: a.weight, range: a.file ? '' : 'U+2010', data: await bytesOf(a) });
     await Promise.all(more.map(show));
+    const patterns: Patterns = {};
+    for (const [tag, file] of tongues) {
+      const { left, right, patterns: p, exceptions, capitals, serbian } = await dataAt<PatternFile>(file);
+      patterns[tag] = { left, right, patterns: p, exceptions, capitals, serbian };
+    }
     const heard = new Promise<void>((yes) => { booked = yes; });
-    post({ kind: 'book', css: b.css, lang: b.lang, dir: b.dir, faces, config: b.config, footnotes: b.footnotes });
+    post({ kind: 'book', css: b.css, lang: b.lang, dir: b.dir, faces, patterns, config: b.config, footnotes: b.footnotes });
     await late(heard, SET_MS, 'time');
     held = key;
   };

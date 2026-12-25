@@ -1,8 +1,7 @@
 /* Where a word may be divided: Liang's method (F. M. Liang, "Word Hy-phen-a-tion by Com-put-er", 1983), the one TeX
-   uses, over the pattern files of the hyph-utf8 project. A language is one pattern file in vendor/hyphenation, one
-   line in tools/typeset/typeset.mjs and one in LANGUAGES below. Pure: no DOM, no dependencies. */
-import { EN_US } from './patterns/en-us.js';
-import { EN_GB } from './patterns/en-gb.js';
+   uses, over the pattern files of the hyph-utf8 project. A language is one hyph-*.tex in vendor/hyphenation and one
+   line in tools/typeset/typeset.mjs, which makes a data file of it (deploy/renderer/hyphenation); whoever runs the
+   engine hands it the files of the languages the book is in. Pure: no DOM, no dependencies. */
 
 export interface PatternFile {
   /** The fewest letters left before and after a division. */
@@ -11,17 +10,38 @@ export interface PatternFile {
   patterns: string;
   /** Whole words with their only divisions marked, separated by spaces. */
   exceptions: string;
+  /** Words with a capital are divided like any other (German writes every noun with one). */
+  capitals?: boolean;
+  /** Serbian Cyrillic is read letter by letter into the Latin alphabet the patterns are in. */
+  serbian?: boolean;
 }
 
-/** Language tags, most exact first; a tag not listed falls back to its first part ('en-NZ' → 'en'). */
-const LANGUAGES: Record<string, PatternFile> = {
-  en: EN_US, 'en-us': EN_US, 'en-gb': EN_GB, 'en-au': EN_GB, 'en-nz': EN_GB, 'en-ie': EN_GB, 'en-in': EN_GB, 'en-za': EN_GB,
-};
+/** Language tag (lower case) → its patterns; null for a language there are none for: it is set without dividing words. */
+export type Patterns = Record<string, PatternFile | null>;
 
 /** The places a word (letters only) may be divided: each is the number of letters before the hyphen. */
-export type Hyphenator = (word: string) => number[];
+export interface Hyphenator { (word: string): number[]; capitals?: boolean }
+
+const SERBIAN: Record<string, string> = Object.fromEntries('а=a б=b в=v г=g д=d ђ=đ е=e ж=ž з=z и=i ј=j к=k л=l љ=lj м=m н=n њ=nj о=o п=p р=r с=s т=t ћ=ć у=u ф=f х=h ц=c ч=č џ=dž ш=š'.split(' ').map((x) => x.split('=')));
+
+/** Divides a Cyrillic word where its Latin spelling divides; never inside a letter that Latin writes with two. */
+function throughLatin(latin: Hyphenator): Hyphenator {
+  return (word) => {
+    const w = word.toLowerCase();
+    if (!Object.hasOwn(SERBIAN, w[0])) return latin(word);
+    const ends = new Map<number, number>();
+    let s = '';
+    for (let i = 0; i < w.length; i++) {
+      if (!Object.hasOwn(SERBIAN, w[i])) return [];
+      s += SERBIAN[w[i]];
+      ends.set(s.length, i + 1);
+    }
+    return latin(s).map((q) => ends.get(q) ?? 0).filter((q) => q >= 2 && w.length - q >= 2);
+  };
+}
 
 export function compilePatterns(f: PatternFile): Hyphenator {
+  const left = Math.max(2, f.left), right = Math.max(2, f.right); // one letter alone is never left behind (Greek's file allows it)
   const map = new Map<string, number[]>();
   let longest = 0;
   for (const p of f.patterns.split(' ')) {
@@ -44,14 +64,14 @@ export function compilePatterns(f: PatternFile): Hyphenator {
     known.set(x.replace(/-/g, ''), at);
   }
   const memo = new Map<string, number[]>();
-  return (word) => {
+  const h: Hyphenator = (word) => {
     const w = word.toLowerCase();
     // a letter whose lower case is longer than itself (İ) would shift every place after it
     if (w.length !== word.length) return [];
     let out = memo.get(w);
     if (out) return out;
     const fixed = known.get(w);
-    if (fixed) out = fixed.filter((q) => q >= f.left && w.length - q >= f.right);
+    if (fixed) out = fixed.filter((q) => q >= left && w.length - q >= right);
     else {
       const s = '.' + w + '.';
       const v = new Array<number>(s.length + 1).fill(0);
@@ -62,21 +82,29 @@ export function compilePatterns(f: PatternFile): Hyphenator {
         }
       }
       out = [];
-      for (let q = f.left; q <= w.length - f.right; q++) if (v[q + 1] % 2) out.push(q);
+      for (let q = left; q <= w.length - right; q++) if (v[q + 1] % 2) out.push(q);
     }
     memo.set(w, out);
     return out;
   };
+  const out = f.serbian ? throughLatin(h) : h;
+  if (f.capitals) out.capitals = true;
+  return out;
 }
 
-const compiled = new Map<PatternFile, Hyphenator>();
-
-/** The hyphenator for a language tag, or null when Beuk holds no patterns for it. */
-export function hyphenatorFor(tag: string): Hyphenator | null {
-  const t = tag.trim().toLowerCase();
-  const f = Object.hasOwn(LANGUAGES, t) ? LANGUAGES[t] : Object.hasOwn(LANGUAGES, t.split('-')[0]) ? LANGUAGES[t.split('-')[0]] : null;
-  if (!f) return null;
-  let h = compiled.get(f);
-  if (!h) { h = compilePatterns(f); compiled.set(f, h); }
-  return h;
+/** The hyphenators of the languages a book is in, each compiled once, when it is first asked for. */
+export class Hyphenators {
+  private made = new Map<string, Hyphenator | null>();
+  constructor(private patterns: Patterns) {}
+  /** The hyphenator for a language tag, or null when no patterns were handed over for it. */
+  for(tag: string): Hyphenator | null {
+    const t = tag.trim().toLowerCase();
+    let h = this.made.get(t);
+    if (h === undefined) {
+      const f = Object.hasOwn(this.patterns, t) ? this.patterns[t] : null;
+      h = f ? compilePatterns(f) : null;
+      this.made.set(t, h);
+    }
+    return h;
+  }
 }

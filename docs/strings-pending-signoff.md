@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-25 (section 84 added: fine typesetting, 23 keys, 14 UNSIGNED drafts by Claude).
+Last updated 2026-12-25 (section 84 added: fine typesetting, 24 keys, 14 UNSIGNED drafts by Claude).
 Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
 Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
@@ -35216,7 +35216,7 @@ V, 2026-12-22, on an import that put a whole book in its Preface: "such blatant 
 - **ja** 日本語 *(UNSIGNED)*: `このEPUBが挙げている{n}ページがファイルになく、その言葉は本に入っていません`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `此 EPUB 列出的 {n} 个页面不在文件中，因此其中的文字不在您的书里`
 
-## 84. Fine typesetting: the switch, the page count, what the previews and a finished PDF say (23 keys, new, 2026-12-25 — all 14 non-English packs UNSIGNED)
+## 84. Fine typesetting: the switch, the page count, what the previews and a finished PDF say (24 keys, new, 2026-12-25 — all 14 non-English packs UNSIGNED)
 
 The setting that sets a book the old way again, where the page count comes from, and where a page on screen may differ from the PDF. All 14 translations are drafts by Claude; no native speaker has read them.
 
@@ -35345,6 +35345,24 @@ The setting that sets a book the old way again, where the page count comes from,
 - **mr** मराठी *(UNSIGNED)*: `हे पुस्तक जुन्या पद्धतीने जुळवले: {why}.`
 - **ja** 日本語 *(UNSIGNED)*: `この本は以前の方法で組みました：{why}。`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `本书按旧方式排版：{why}。`
+
+### `ft.undivided`
+
+- **en** (source): No word is divided at the end of a line: Beuk does not have the rules for this language yet.
+- **es** Español *(UNSIGNED)*: `Ninguna palabra se divide al final de la línea: Beuk aún no tiene las reglas de este idioma.`
+- **fr** Français *(UNSIGNED)*: `Aucun mot n’est coupé en fin de ligne : Beuk n’a pas encore les règles de cette langue.`
+- **de** Deutsch *(UNSIGNED)*: `Am Zeilenende wird kein Wort getrennt: Für diese Sprache hat Beuk die Regeln noch nicht.`
+- **it** Italiano *(UNSIGNED)*: `Nessuna parola viene divisa a fine riga: Beuk non ha ancora le regole di questa lingua.`
+- **pt** Português *(UNSIGNED)*: `Nenhuma palavra é dividida no fim da linha: o Beuk ainda não tem as regras deste idioma.`
+- **nl** Nederlands *(UNSIGNED)*: `Er wordt geen woord afgebroken aan het eind van een regel: Beuk heeft de regels voor deze taal nog niet.`
+- **pl** Polski *(UNSIGNED)*: `Żaden wyraz nie jest dzielony na końcu wiersza: Beuk nie ma jeszcze reguł dla tego języka.`
+- **ru** Русский *(UNSIGNED)*: `Слова в конце строки не переносятся: для этого языка у Beuk пока нет правил.`
+- **tr** Türkçe *(UNSIGNED)*: `Satır sonunda hiçbir sözcük bölünmez: Beuk’ta bu dilin kuralları henüz yok.`
+- **ar** العربية *(UNSIGNED)*: `لا تُقسَّم أي كلمة في آخر السطر: ليست لدى Beuk قواعد هذه اللغة بعد.`
+- **hi** हिन्दी *(UNSIGNED)*: `पंक्ति के अंत में कोई शब्द नहीं तोड़ा जाता: इस भाषा के नियम Beuk के पास अभी नहीं हैं।`
+- **mr** मराठी *(UNSIGNED)*: `ओळीच्या शेवटी कोणताही शब्द तोडला जात नाही: या भाषेचे नियम Beuk कडे अजून नाहीत.`
+- **ja** 日本語 *(UNSIGNED)*: `行末で単語を分割しません。この言語の規則が Beuk にはまだありません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `行末不拆分单词：Beuk 尚无该语言的规则。`
 
 ### `ft.why.lang`
 

@@ -35,6 +35,7 @@ WORKDIR /renderer
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
 COPY server.mjs spreads.mjs footnotes.mjs bleed.mjs heads.mjs typeset.mjs typeset.page.js ./
+COPY hyphenation ./hyphenation/
 USER node
 EXPOSE 3100
 HEALTHCHECK --interval=10s --timeout=3s --retries=6 \

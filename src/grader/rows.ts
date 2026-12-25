@@ -120,8 +120,8 @@ function words(r: Raw, spaced: boolean): Row {
     if (!cur) return;
     const gs = cur.gs;
     const last = gs[gs.length - 1]!;
-    let extra = 0;
-    for (let i = 1; i < gs.length; i++) extra += gs[i]!.x - gs[i - 1]!.x - gs[i - 1]!.w;
+    const extra: number[] = [];
+    for (let i = 1; i < gs.length; i++) extra.push(gs[i]!.x - gs[i - 1]!.x - gs[i - 1]!.w);
     out.push({
       x0: gs[0]!.x,
       x1: Math.max(...gs.map((g) => g.x + g.w)),
@@ -129,7 +129,8 @@ function words(r: Raw, spaced: boolean): Row {
       size: mode(gs.map((g) => [Math.round(g.size * 20) / 20, 1] as const))!,
       font: mode(gs.map((g) => [g.font, 1] as const)) ?? last.font,
       lead: cur.lead,
-      track: gs.length > 1 ? extra / (gs.length - 1) : 0,
+      track: median(extra),
+      sx: median(gs.map((g) => g.sx ?? 1)),
     });
   };
   for (const g of r.glyphs) {

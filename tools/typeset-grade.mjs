@@ -51,7 +51,12 @@ function print(r) {
   if (m.setting === 'justified') {
     const w = m.words;
     console.log(`justified lines ${w.lines}: >1.33x ${pct(w.over133)}  >1.5x ${pct(w.over150)}  >2x ${pct(w.over200)}  worst ${w.worst.toFixed(2)}x`);
+    const f = m.letters, em = (x) => `${x > 0 ? '+' : ''}${x.toFixed(3)}`, by = (x) => `${x > 0 ? '+' : ''}${(100 * x).toFixed(1)}%`;
     console.log(`  median ${w.median.toFixed(2)}x  p95 ${w.p95.toFixed(2)}x  under 0.8x ${pct(w.under80)}  tightest ${w.tightest.toFixed(2)}x`);
+    console.log(`letter fit on those lines: it shows on ${pct(f.marked)}; counts as ${f.asLoose} loose lines`);
+    console.log(`  opened or squeezed >0.005em ${pct(f.tracked)}  >0.010em ${pct(f.tracked10)}  from ${em(f.squeezed)} to ${em(f.opened)} em`);
+    console.log(`  widened or narrowed >2% ${pct(f.scaled)}  >3% ${pct(f.scaled3)}  from ${by(f.narrowest)} to ${by(f.widest)}`);
+    console.log(`  steps between neighbouring lines >0.010em or >4% ${pct(f.jumps)}${f.usual.track || f.usual.scale ? `  (measured from the book's usual ${em(f.usual.track)} em, ${by(f.usual.scale)})` : ''}`);
   }
   console.log(`hyphenated line ends ${pct(m.hyphens.ends)}  ladders of 3+ ${m.hyphens.ladders}  longest ${m.hyphens.longest}`);
   console.log(`paragraphs over a page turn ${m.turns}: widows ${m.widows.one} (2 lines: ${m.widows.two})  orphans ${m.orphans.one} (2 lines: ${m.orphans.two})`);

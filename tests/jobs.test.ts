@@ -724,6 +724,7 @@ test('the typesetting engine\'s header: what was set, what was left and why, a w
   assert.deepEqual(parseTypesetHeader('off; reason=language:fr'), { set: 0, off: 'language:fr', left: [], stats: {} });
   assert.deepEqual(parseTypesetHeader('set=26; paragraphs=500; reset=2'), { set: 26, off: null, left: [], stats: { paragraphs: 500, reset: 2 } });
   assert.deepEqual(parseTypesetHeader('set=1; left=ps-0:form, bad entry,ps-2:long-note')!.left, [{ section: 'ps-0', reason: 'form' }, { section: 'ps-2', reason: 'long-note' }]);
+  assert.deepEqual(parseTypesetHeader('set=3; undivided=cs; lines=90'), { set: 3, off: null, left: [], undivided: 'cs', stats: { lines: 90 } });
   for (const v of [null, '', 'paragraphs=5', 'nonsense']) assert.equal(parseTypesetHeader(v), null);
 });
 

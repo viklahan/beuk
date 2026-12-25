@@ -19,7 +19,7 @@
    (`<img name="documentElement">`), in every world; so the root is read through the prototype's own getter, a <form>
    (whose fields shadow its own properties) is never entered, and the caller holds a time limit. */
 import { typesetOptions, type TypesetOptions } from '../config.js';
-import { hyphenatorFor, type Hyphenator } from '../hyphenate.js';
+import { Hyphenators, type Hyphenator, type Patterns } from '../hyphenate.js';
 import { compose, type Break, type Setting } from '../lines.js';
 import type { NoteRoom, PageNotes } from '../notes.js';
 import { paginate, type Item, type Paged, type Variant } from '../pages.js';
@@ -90,6 +90,7 @@ export function typesetCss(g: Geometry): string {
   const px = (v: number) => Math.round(v * 1000) / 1000 + 'px';
   return [
     '.bk-l { display: block; white-space: nowrap; text-indent: 0; text-align-last: justify; hyphens: manual; -webkit-hyphens: manual; }',
+    '.bk-l * { white-space: inherit; }',
     '.bk-l.bk-e, .bk-r .bk-l { text-align-last: auto; }',
     '.bk-h::after { content: "\\2010"; }',
     '.bk-m::after { content: "-"; }',
@@ -247,6 +248,8 @@ export interface SectionNotes {
 
 export interface Request {
   options: unknown;
+  /** The hyphenation patterns of the languages the document names. */
+  patterns?: Patterns;
   sections: Array<{ id: string; start: 'recto' | 'verso' | null; skip: string | null; notes: SectionNotes | null; pages?: number }>;
 }
 
@@ -264,6 +267,8 @@ export interface SectionResult {
 export interface Report {
   /** Why nothing was set; null when the engine ran. */
   off: string | null;
+  /** The book's language when there are no patterns for it: its words were not divided. */
+  undivided?: string;
   css: string;
   sections: SectionResult[];
   /** Sections left as they were, and why. */
@@ -327,7 +332,8 @@ class Reader {
       && css.writingMode === 'horizontal-tb' && !AVOID.test(css.breakInside) && !(el instanceof HTMLImageElement) && !(el instanceof SVGElement) && css.contain === 'none';
     const inside = flow ? this.inside(el) : 'nothing';
     if (turned) this.straighten(el as HTMLElement);
-    if (inside === 'blocks') {
+    if (inside === 'mixed') this.gather(el);
+    if (inside === 'blocks' || inside === 'mixed') {
       this.container(el, opens);
     } else {
       const r = el.getBoundingClientRect();
@@ -335,6 +341,33 @@ class Reader {
       this.leaf(el, css, opens, inside === 'text');
     }
     if (this.blocks.length > before) this.blocks[this.blocks.length - 1].closes.unshift(el);
+  }
+
+  /** Loose text, line breaks or anchors between blocks: each stretch of them gets a box of its own, which is what CSS
+   *  makes of it anyway. Without it one stray <br> between two paragraphs made a whole chapter one uncuttable block. */
+  private gather(el: Element): void {
+    let run: Node[] = [];
+    const shut = () => {
+      const seen = (n: Node) => (n.nodeType === 3 ? /[^ \t\n\r\f]/.test((n as Text).data) : n.nodeType === 1);
+      const nodes = run;
+      run = [];
+      if (!nodes.some(seen)) return;
+      const box = document.createElement('bk-a');
+      box.style.display = 'block';
+      (nodes[0] as ChildNode).before(box);
+      box.append(...nodes);
+    };
+    for (const n of Array.from(el.childNodes)) {
+      let block = false;
+      if (n.nodeType === 1) {
+        const c = this.css(n as Element);
+        block = c.display !== 'none' && c.display !== 'inline' && !INLINE_BOX.has(c.display) || c.float !== 'none' || c.position === 'absolute' || c.position === 'fixed';
+        // what is not shown belongs to neither side
+        if (c.display === 'none') { if (run.length) run.push(n); continue; }
+      }
+      if (block) shut(); else run.push(n);
+    }
+    shut();
   }
 
   /** A turned insert takes the room it has unturned, but is measured as it is drawn: it stands straight until its
@@ -600,6 +633,7 @@ class Reader {
       const before = b.opens.map((e) => this.css(e).breakBefore), after = prev ? prev.closes.map((e) => this.css(e).breakAfter) : [];
       const marks = before.concat(after);
       it.breakBefore = prev && (marks.some((v) => FORCE.test(v)) || this.pageName(prev.el) !== this.pageName(b.el)) ? 'page' : b.beside || marks.some((v) => AVOID.test(v)) ? 'avoid' : 'auto';
+      if (prev && it.breakBefore === 'page') b.margin = this.ownMargin(b.opens); // the space under the block before it stays on the page before
       if (!prev || it.breakBefore === 'page') { opening = true; it.sink = true; it.before = b.margin + it.head; it.head = 0; }
       if (!b.lead && b.margin > 0.12 * pitch) {
         it.stretch = Math.min(0.55 * b.margin, 0.95 * pitch);
@@ -609,6 +643,19 @@ class Reader {
       opening = !!it.sink && it.whole;
       prev = b; prevBox = box;
     }
+    if (prev) this.tail = Math.max(0, prev.closes[0].getBoundingClientRect().bottom - prevBox.bottom);
+  }
+  /** What stands under the last block: the padding of the boxes that end with it. */
+  tail = 0;
+  /** The margin above an element that starts a page: its own and those of what opens with it, as they collapse. */
+  private ownMargin(opens: Element[]): number {
+    let up = 0, down = 0;
+    for (const e of opens) {
+      const c = this.css(e), v = num(c.marginTop);
+      up = Math.max(up, v); down = Math.min(down, v);
+      if (num(c.paddingTop) || num(c.borderTopWidth)) break;
+    }
+    return up + down;
   }
   /** The named page an element is on (`page: plateleaf`): a change of name is a page break, as if asked for. */
   private pageName(el: Element): string {
@@ -765,23 +812,20 @@ export function typeset(req: Request): Report {
   const lang = root.lang || '';
   const foreign = bookScript(body);
   if (foreign) return off('script:' + foreign);
-  if (bodyCss.getPropertyValue('hyphens') === 'auto' && o.hyphens.on && !hyphenatorFor(lang)) return off('language:' + (lang.replace(/[^\w-]/g, '').slice(0, 12) || 'none'));
+  const words = new Hyphenators(req.patterns ?? {});
+  // no patterns for the book's language: no word is divided, and the rest is done all the same
+  if (bodyCss.getPropertyValue('hyphens') === 'auto' && o.hyphens.on && !words.for(lang)) report.undivided = lang.replace(/[^\w-]/g, '').slice(0, 12) || 'none';
 
   // one tall column, as wide as the page's text; every section holds its own margins, as a fresh page does
   const sheet = document.createElement('style');
   sheet.textContent = typesetCss({ ...g, hang: false }) + `\nhtml { width: ${g.width}px !important; } body { width: ${g.width}px !important; margin: 0 !important; padding: 0 !important; }\nbody > section { display: flow-root; }`;
   root.append(sheet);
-  const langs = new Map<string, Hyphenator | null>();
-  const langOf = (el: Element): Hyphenator | null => {
-    const tag = (el.closest('[lang]') as HTMLElement | null)?.lang || lang;
-    let h = langs.get(tag);
-    if (h === undefined) { h = o.hyphens.on ? hyphenatorFor(tag) : null; langs.set(tag, h); }
-    return h;
-  };
+  const langOf = (el: Element): Hyphenator | null => (o.hyphens.on ? words.for((el.closest('[lang]') as HTMLElement | null)?.lang || lang) : null);
   const m = new Measurer(body);
   const secs = new Map<string, Element>();
   for (const e of Array.from(body.children)) if (e.tagName === 'SECTION') secs.set(e.id, e);
   const read = new Map<string, Block[]>();
+  const tails = new Map<string, number>();
   const undo = new Map<string, Array<() => void>>();
   const tall = new Map<string, number>();
   for (const s of req.sections) {
@@ -801,6 +845,7 @@ export function typeset(req: Request): Report {
       }
       const reader = new Reader(el, g, o, m, langOf, new Set(s.notes ? s.notes.refs : []));
       read.set(s.id, reader.read());
+      tails.set(s.id, reader.tail);
       undo.set(s.id, reader.undo);
     } catch (e) {
       if (!(e instanceof Unsupported)) throw e;
@@ -821,7 +866,7 @@ export function typeset(req: Request): Report {
     const el = secs.get(s.id)!;
     const items = blocks.map((b) => b.item);
     const room: NoteRoom | undefined = s.notes ? { heights: s.notes.heights as number[], line: s.notes.line, sep: s.notes.sep, cap: s.notes.cap } : undefined;
-    const paged = o.pages.on ? paginate(items, { height: g.height, pitch, verso: start % 2 === 1, notes: room }, o) : null;
+    const paged = o.pages.on ? paginate(items, { height: g.height, pitch, verso: start % 2 === 1, tail: tails.get(s.id), notes: room }, o) : null;
     if (!paged) { report.left.push({ id: s.id, reason: 'pages' }); next = start + (s.pages ?? 1); continue; }
     const text = el.textContent;
     write(blocks, paged, g, o, report.stats);

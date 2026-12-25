@@ -118,9 +118,13 @@ export async function readPdfjsPage(page: PdfjsPage, OPS: PdfjsOps, fonts: FontT
   const show = (run: ArrayLike<PdfjsGlyph | number | null>) => {
     const hs = s.hs * s.dir;
     const m = mul(s.ctm, tm);
-    const sizeY = Math.hypot(m[2], m[3]) * s.size;
     const scaleX = Math.hypot(m[0], m[1]);
+    // upright height: a slanted matrix (an italic made from the roman) leans the letters, it does not make them taller
+    const scaleY = scaleX ? Math.abs(m[0] * m[3] - m[1] * m[2]) / scaleX : 0;
+    const sizeY = scaleY * s.size;
     const turned = s.turnedFont || Math.abs(m[1]) > 0.02 * scaleX || m[0] * hs < 0 || m[3] > 0;
+    // Tz, a stretched text matrix (pdfTeX's font expansion) and a stretched page all widen the letters alike
+    const sx = scaleY ? (scaleX * s.hs) / scaleY : 1;
     for (let i = 0; i < run.length; i++) {
       const g = run[i];
       if (g == null) continue;
@@ -137,7 +141,7 @@ export async function readPdfjsPage(page: PdfjsPage, OPS: PdfjsOps, fonts: FontT
       else if (px > -2 && px < view.width + 2 && py > -2 && py < view.height + 2) {
         glyphs.push(turned
           ? { c, x: px, y: py, w: adv * scaleX, size: sizeY, font: s.font, turned }
-          : { c, x: px, y: py, w: adv * scaleX * s.hs, size: sizeY, font: s.font });
+          : { c, x: px, y: py, w: adv * scaleX * s.hs, size: sizeY, font: s.font, sx });
       }
       x += (adv + (g.isSpace ? s.ws : 0) + s.cs) * hs;
     }

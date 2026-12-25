@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 // @ts-expect-error — a plain ES module of the renderer, no type declarations
 import { assignNotes } from '../deploy/renderer/footnotes.mjs';
+// @ts-expect-error — as above
+import { patternsFor } from '../deploy/renderer/typeset.mjs';
 import { DEFAULTS, typesetOptions, type TypesetOptions } from '../src/typeset/config.js';
-import { compilePatterns, hyphenatorFor } from '../src/typeset/hyphenate.js';
+import { compilePatterns, Hyphenators, type Patterns } from '../src/typeset/hyphenate.js';
 import { compose, fitLine, pairCost, type Break, type Paragraph } from '../src/typeset/lines.js';
 import { pageNotes } from '../src/typeset/notes.js';
 import { COST, paginate, type Item, type Paged } from '../src/typeset/pages.js';
@@ -18,6 +20,7 @@ function random(seed: number): (lo: number, hi: number) => number {
   let s = seed >>> 0;
   return (lo, hi) => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return lo + Math.floor((s / 2 ** 32) * (hi - lo + 1)); };
 }
+const hyphenatorFor = (tag: string) => new Hyphenators(patternsFor(`<p lang="${tag}">`) as Patterns).for(tag);
 const near = (a: number, b: number, why: string) => assert.ok(Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b)), `${why}: ${a} against ${b}`);
 const text = (t: string, more: Partial<Run> = {}): Run => ({ kind: 'text', text: t, style: 0, flexible: true, hyphenate: null, ...more });
 /** Ten px a letter, four a space. */
@@ -84,7 +87,7 @@ test('line breaking: a set line fills its room exactly, within what its spaces a
     const a = breaks[l.from], b = breaks[l.to];
     const set = b.end - a.next + (b.spacesEnd - a.spacesNext) * l.space + (b.lettersEnd - a.lettersNext) * l.letter;
     near(set, 300 + b.hangEnd + (l.from ? a.hangStart : 0), 'the line');
-    assert.ok(Math.abs(l.letter) <= o.letterFlex * 12 + 1e-9, 'letters flex no more than asked');
+    assert.ok(Math.abs(l.letter) <= (l.letter > 0 && l.ratio >= 1.36 - 1e-6 ? o.letterOpen : o.letterFlex) * 12 + 1e-9, 'letters flex no more than asked, and open further only on a line that is loose without it');
     assert.ok(l.ratio >= o.wordSpace.min - 1e-6, 'no space is closed up past the least');
   }
 });
@@ -171,9 +174,26 @@ test('hyphenation: TeX\'s own answers, in American and British English', () => {
   assert.equal(show('en', 'associate'), 'as-so-ciate', 'from the exceptions');
   assert.equal(show('en-AU', 'hyphenation'), show('en-GB', 'hyphenation'));
   assert.equal(show('en-ZZ', 'algorithm'), 'al-go-rithm', 'an unlisted region falls back to its language');
-  assert.equal(hyphenatorFor('fr'), null, 'no patterns, no guessing');
+  assert.equal(hyphenatorFor('cs'), null, 'no patterns, no guessing');
   assert.equal(hyphenatorFor('constructor'), null);
   assert.deepEqual(compilePatterns({ left: 1, right: 1, patterns: 'a1b', exceptions: '' })('İab'), [], 'a letter that grows in lower case shifts no break');
+});
+
+test('hyphenation: every language Beuk has patterns for divides its own words', () => {
+  const words: Record<string, string> = {
+    es: 'mur-cié-la-go de-sa-rro-llo ca-rre-te-ra', fr: 'bi-blio-thèque mon-tagne', de: 'Sil-ben-tren-nung Fens-ter Bi-blio-thek',
+    it: 'bi-blio-te-ca ac-qua', pt: 'tra-ba-lho', nl: 'school-mees-ter ko-nink-rijk', pl: 'bi-blio-te-ka nie-pod-le-głość',
+    sv: 'män-ni-ska ar-be-ta-re', da: 'men-ne-ske ar-bej-der', nb: 'bi-blio-tek at-ten-de', fi: 'suo-ma-lai-nen ta-los-sa',
+    hu: 'könyv-tár ma-gyar-or-szág', tr: 'kü-tüp-ha-ne is-tan-bul', el: 'άν-θρω-πος θά-λασ-σα', ru: 'биб-лио-те-ка че-ло-век',
+    uk: 'лю-ди-на дер-жа-ва', bg: 'чо-век дър-жа-ва', hr: 'čo-vjek lju-bav',
+    // Serbian through the Croatian patterns: a letter Latin writes with two (љ, њ, џ) is never cut in half
+    sr: 'чо-век књи-га љу-бав по-љу-бац',
+  };
+  for (const [tag, list] of Object.entries(words)) for (const w of list.split(' ')) {
+    const bare = w.replace(/-/g, ''), at = hyphenatorFor(tag)!(bare);
+    assert.equal([...bare].map((c, k) => (at.includes(k) ? '-' : '') + c).join(''), w, tag);
+  }
+  assert.equal(hyphenatorFor('de')!.capitals, true, 'German writes every noun with a capital: it is no name');
 });
 
 /* ------------------------------ settings ------------------------------ */

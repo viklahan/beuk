@@ -43,7 +43,8 @@ export interface SetLine {
   from: number; to: number;
   /** px added to every word space and to every letter; both 0 on a line set to its natural width. */
   space: number; letter: number;
-  /** The word space over its natural width, 1 on an unjustified line. */
+  /** The gap between two words over its natural width (as docs/typeset-grader.md measures it: a letter's own flex
+   *  counted once), 1 on an unjustified line. */
   ratio: number;
   hyphen: boolean;
   /** Wider than its room however it is set: one unbreakable piece too long for the line. */
@@ -64,16 +65,25 @@ const LINE = 10;
 const RUN2 = 6000;
 const RUN_OVER = 2e7;
 const HYPHEN_BEFORE_LAST = 5000;
-const CONTRAST = 4000;
+const CONTRAST = 12000;
 const RUNT = 40000;
+const WIDE = 30000; // over one and a half times its natural space a line is seen to be loose: worth a hyphen elsewhere
 const RAGGED = 8; // a rag is seen at once: a page is levelled with it only when little else will do
 const NO_SPACE = 1e9; // one word alone on a line it does not fill: worse than any word space
 const WORST = 4e9; // however loose a line is, it is better than one that runs out of the measure
 const OVERFULL = 1e11;
 
+/** px a last line set at its natural width must have to spare: the browser's own sum of its widths may differ by less. */
+const HAIR = 0.25;
+
 /** The least gap between two words of a closed-up line, em: under about 0.155 PDF readers no longer see a space there,
  *  and copied text runs together (measured with poppler: 0.15 fails, 0.16 holds). */
 const LEAST_GAP = 0.165;
+
+/** The word space, over its natural width, past which the letters open beyond their usual flex. */
+const OPEN_FROM = 1.36;
+/** How much a word space may close, as a share of itself, before it costs as much as one opened to `good`. */
+const CLOSE = 0.2;
 
 /** A line's four looks — tight, even, loose, very loose — two apart, side by side, show as a stripe. */
 const look = (ratio: number): number => (ratio < 0.9 ? 0 : ratio <= 1.25 ? 1 : ratio <= 1.6 ? 2 : 3);
@@ -93,7 +103,7 @@ export function fitLine(p: Paragraph, o: TypesetOptions, a: Break, b: Break, wid
   }
   const room = width + b.hangEnd + (first ? 0 : a.hangStart);
   const d = room - natural;
-  if (last && d >= 0) {
+  if (last && d >= HAIR) {
     return { cost: natural < 2.2 * p.em && !first ? RUNT : 0, space: 0, letter: 0, ratio: 1, look: 1, over: false };
   }
   const c = b.lettersEnd - a.lettersNext;
@@ -108,13 +118,20 @@ export function fitLine(p: Paragraph, o: TypesetOptions, a: Break, b: Break, wid
   // two springs side by side: the line's letters and its spaces each take of the difference by what they may give in
   // all, squared (the least-squares share); past what the letters may give, the spaces take the rest
   const s = (n * 0.3 * p.space) ** 2, f = (c * flex) ** 2;
-  const letter = f ? clip((d * f) / ((s + f) * c)) : 0;
-  const space = (d - letter * c) / n;
-  const ratio = 1 + space / p.space;
+  let letter = f ? clip((d * f) / ((s + f) * c)) : 0;
+  let space = (d - letter * c) / n;
+  let ratio = 1 + (space + letter) / p.space;
+  const open = o.letterOpen * p.em;
+  if (ratio > OPEN_FROM && c > n && open > letter) {
+    // too wide even so: the letters open further, by no more than brings the spaces back to OPEN_FROM
+    letter = Math.min(open, Math.max(letter, (d - (OPEN_FROM - 1) * p.space * n) / (c - n)));
+    space = (d - letter * c) / n;
+    ratio = 1 + (space + letter) / p.space;
+  }
   if (ratio < o.wordSpace.min - 1e-6) return null;
   if (d < -0.05 && p.space + space + 2 * letter < Math.min(p.space, LEAST_GAP * p.em) - 1e-6) return null;
-  const r = ratio > 1 ? (ratio - 1) / (o.wordSpace.good - 1) : o.wordSpace.min < 1 ? (1 - ratio) / (1 - o.wordSpace.min) : 0;
-  return { cost: Math.min((LINE + 100 * r * r * r) ** 2, WORST), space, letter, ratio, look: look(ratio), over: false };
+  const r = ratio > 1 ? (ratio - 1) / (o.wordSpace.good - 1) : (1 - ratio) / CLOSE;
+  return { cost: Math.min((LINE + 100 * r * r * r) ** 2 + (ratio > 1.47 ? WIDE : 0), WORST), space, letter, ratio, look: look(ratio), over: false };
 }
 
 /** What a line costs because of the line before it. */

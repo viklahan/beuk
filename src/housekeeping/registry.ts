@@ -1795,6 +1795,12 @@ export const SELF_CHECK_CASES: RegistryCase[] = [
     reason: 'The manuscript parser runs in the studio page; the server never sees an import.',
   },
   {
+    id: 'import.zones.heading-numbers',
+    title: 'Chapters headed "1. Title" are numbered once, by the writer\'s number',
+    kind: 'client-only',
+    reason: 'The manuscript parser runs in the studio page; the server never sees an import.',
+  },
+  {
     id: 'leftcol.stats-open.chapters-reachable',
     title: 'With the stats panel open the chapter list keeps room to scroll',
     kind: 'client-only',

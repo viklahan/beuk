@@ -390,6 +390,8 @@ export interface TypesetReport {
   set: number;
   off: string | null;
   left: Array<{ section: string; reason: string }>;
+  /** The book's language when there are no hyphenation patterns for it: no word was divided. */
+  undivided?: string;
   stats: Record<string, number>;
 }
 
@@ -408,6 +410,8 @@ export function parseTypesetHeader(value: string | null | undefined): TypesetRep
         const l = /^([\w-]+):([\w:-]+)$/.exec(item.trim());
         if (l) out.left.push({ section: l[1], reason: l[2] });
       }
+    } else if (m[1] === 'undivided') {
+      if (/^[\w-]{1,12}$/.test(m[2])) out.undivided = m[2];
     } else if (/^\d+$/.test(m[2])) {
       if (m[1] === 'set') out.set = Number(m[2]);
       else out.stats[m[1]] = Number(m[2]);

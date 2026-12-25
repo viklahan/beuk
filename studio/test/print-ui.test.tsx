@@ -335,7 +335,8 @@ describe("1.0's print section, print view and print-ready panel in the studio", 
         t('ft.moved', { was: 340, now: 312 }),
         t('ft.left', { list: `2 · The Storm (${t('ft.why.layout')}); Index (${t('ft.why.notes')})` }),
       ]);
-      expect(lines({ inspection, typeset: { set: 0, off: 'language:fr', left: [] } })).toEqual([t('ft.count', { n: 312 }), t('ft.off', { why: t('ft.why.lang') })]);
+      expect(lines({ inspection, typeset: { set: 8, off: null, left: [], undivided: 'cs' } })).toEqual([t('ft.count', { n: 312 }), t('ft.undivided')]);
+      expect(lines({ inspection, typeset: { set: 0, off: 'script:Hebrew', left: [] } })).toEqual([t('ft.count', { n: 312 }), t('ft.off', { why: t('ft.why.lang') })]);
       expect(lines({ inspection, typeset: { set: 0, off: 'error', left: [] } })[1]).toBe(t('ft.off', { why: t('ft.why.failed') }));
       expect(lines(null)).toEqual([]);
     });

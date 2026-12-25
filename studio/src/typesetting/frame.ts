@@ -20,12 +20,14 @@ import { noteRoom, sectionNotes, type NoteRoom } from './notes.js';
 import type { FromFrame, SectionPages, ToFrame } from './protocol.js';
 
 let config: unknown = {};
+let patterns: Request['patterns'] = {};
 let room: NoteRoom | null = null;
 
 const say = (m: FromFrame) => parent.postMessage(m, '*');
 
 async function book(m: Extract<ToFrame, { kind: 'book' }>): Promise<void> {
   config = m.config;
+  patterns = m.patterns;
   room = noteRoom(m.footnotes);
   const root = document.documentElement;
   root.lang = m.lang;
@@ -107,7 +109,7 @@ async function set(m: Extract<ToFrame, { kind: 'set' }>): Promise<SectionPages> 
   const list = room ? sectionNotes(m.html) : [];
   const heights = list.length ? noteHeights(list.map((n) => n.body), room!.width) : [];
   const request = (donor: boolean): Request => ({
-    options: config,
+    options: config, patterns,
     sections: [
       ...(m.first ? [] : [{ id: 'bk-pad', start: null, skip: 'pad', notes: null, pages: m.verso ? 1 : 2 }]),
       {
