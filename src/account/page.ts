@@ -122,7 +122,7 @@ export function signedOutPage(config: Config, lang = 'en'): string {
         <a class="portal-button quiet" href="/studio?signup">${escText(t(lang, 'account.signedOut.create'))}</a>
       </p>
       <p class="muted">${escText(t(lang, 'account.signedOut.why'))}</p>`;
-  return portalChrome(config, t(lang, 'account.heading'), body, { signedIn: false, lang });
+  return portalChrome(config, t(lang, 'account.heading'), body, { signedIn: false, aiKey: config.arisEnabled, lang });
 }
 
 /** What pauses after the trial, and what never does (src/access.ts): account.plan.pausedList and .alwaysOpen. */

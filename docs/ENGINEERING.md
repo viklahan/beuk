@@ -5553,6 +5553,13 @@ The same Compose file runs locally — only `.env` differs.
   and Twitter card tags over one 1200 × 630 preview image
   (`client/site/og.png`).
 
+## Back to the page a sign-in interrupted (2026-12-25)
+
+- `/studio?signin&then=<name>` (or `?signup`) goes on to that page after signing in. `then` is a name from the list in
+  `studio/src/cloud/doors.ts`, never an address, so the sign-in cannot send anyone out of Beuk. The one name today is
+  `ai-key`: signed out, `/account#ai-key` puts it on its sign-in links (`client/account/ai-key.js`, since the server
+  never sees the hash). Opening the sign-in dialog by hand forgets it.
+
 ## Page files carry their hash, because the edge keeps them 4 hours (2026-12-25)
 
 - The app answers its CSS and JS with `Cache-Control: no-cache`, but the edge replaces that with `max-age=14400`

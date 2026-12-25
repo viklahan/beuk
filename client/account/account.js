@@ -463,10 +463,10 @@
         return;
       }
       sessionList.textContent = "";
-      /* This device and the next two; the rest fold away. */
+      /* A long list shows this device and two more, and the rest fold away. A short one keeps the server's order. */
       var rows = r.data.sessions.filter(function (s) { return s && typeof s === "object"; });
-      rows.sort(function (a, b) { return (b.current ? 1 : 0) - (a.current ? 1 : 0); });
       var shown = rows.length > 4 ? 3 : rows.length;
+      if (rows.length > shown) rows.sort(function (a, b) { return (b.current ? 1 : 0) - (a.current ? 1 : 0); });
       rows.slice(0, shown).forEach(function (s) { sessionList.appendChild(sessionRow(s)); });
       if (rows.length === shown) return;
       var more = document.createElement("details"), sum = document.createElement("summary"), rest = document.createElement("ul");

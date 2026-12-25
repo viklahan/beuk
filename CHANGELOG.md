@@ -6,7 +6,7 @@ to make well.
 
 ## 2026-12-25 — Add your key, without the scroll
 
-"Add your key" now opens your account page right at the key. A long shelf, export archive, device list or record of calls
+"Add your key" now opens your account page right at the key, also when you have to sign in on the way. A long shelf, export archive, device list or record of calls
 shows its latest three, and the rest wait under "more". Your account page and the BYOK page also pick up a new version at
 once, with no hard refresh.
 

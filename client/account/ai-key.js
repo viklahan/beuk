@@ -6,7 +6,13 @@
 (function () {
   "use strict";
   var root = document.querySelector("[data-ai-key]");
-  if (!root) return;
+  if (!root) {
+    /* Signed out: the server never sees #ai-key, so the sign-in links are told to come back to it (studio/src/cloud/doors.ts). */
+    if (location.hash === "#ai-key") {
+      document.querySelectorAll('.portal-actions a[href^="/studio?sign"]').forEach(function (a) { a.setAttribute("href", a.getAttribute("href") + "&then=ai-key"); });
+    }
+    return;
+  }
   var msg = document.querySelector("[data-ai-key-msg]");
 
   var PROVIDERS = [["openrouter", "OpenRouter"], ["anthropic", "Anthropic"], ["openai-compat", "OpenAI-compatible (OpenAI, Google Gemini and others)"]];
