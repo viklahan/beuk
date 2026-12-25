@@ -180,7 +180,7 @@ for (const spec of args) {
     let xml = '';
     try { xml = execFileSync('mutool', ['draw', '-F', 'stext', pdf, String(k + 1)], { maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }).toString('utf8'); } catch { return false; }
     // (a ligature is its letters, all of them where it stands, the later ones without width at its end; a small capital made by the browser is a capital in the PDF)
-    const flat = (c) => c.normalize('NFKC').replace(/[\u2010\u2011]/g, '-').toLowerCase();
+    const flat = (c) => c.normalize('NFKC').replace(/[\u2010\u2011]/g, '-').replace(/\u02bc/g, '\u2019').toLowerCase();
     const un = (s) => s.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
     const B = [...xml.matchAll(/<char quad="([^"]*)"[^>]*? y="([\d.-]+)"[^>]*? c="([^"]*)"/g)].flatMap((m) => {
       const q = m[1].split(' ').map(Number), xs = q.filter((_, i) => i % 2 === 0), ys = q.filter((_, i) => i % 2);
