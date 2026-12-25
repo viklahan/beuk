@@ -7,6 +7,8 @@ import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, decodePDFRawStream, type PDFObject } from 'pdf-lib';
 // @ts-expect-error — a plain ES module of the renderer, no type declarations
+import { pageCountOf } from '../deploy/renderer/heads.mjs';
+// @ts-expect-error — a plain ES module of the renderer, no type declarations
 import * as ts from '../deploy/renderer/typeset.mjs';
 
 /* The typesetting engine as the renderer runs it (deploy/renderer/typeset.mjs): first its plain functions, then the
@@ -31,6 +33,8 @@ test('the header says what was set, what was left and why, in plain ASCII', () =
   assert.ok(!h.includes('ps-0'), 'a display page is never set: it is no news');
   assert.match(h, /^[\x20-\x7e]*$/);
   assert.equal(ts.typesetHeader({ off: 'language:fr' }, 0), 'off; reason=language:fr');
+  assert.match(ts.typesetHeader({ off: null, left: [], stats }, 4, { lines: 9, done: 7 }), /; unscaled=2;/);
+  assert.doesNotMatch(ts.typesetHeader({ off: null, left: [], stats }, 4, { lines: 9, done: 9 }), /unscaled/);
 });
 
 test('a section that printed otherwise than it was set is found', () => {
@@ -112,6 +116,7 @@ const doc = (body: string, { head = '', attrs = ' lang="en"' } = {}) => `<!DOCTY
 /** Each page's text as it is drawn: the glyphs through the fonts' own ToUnicode maps, forms (stamped notes) included. */
 async function read(pdf: Uint8Array): Promise<{ pages: string[]; tags: (s: string) => number; links: number }> {
   const d = await PDFDocument.load(pdf, { updateMetadata: false });
+  assert.equal(await pageCountOf(pdf), d.getPageCount(), 'the page count read off the file is the one a parser finds');
   const N = PDFName.of, look = (o: PDFObject | undefined) => (o ? d.context.lookup(o) : undefined);
   const bytes = (s: PDFObject | undefined) => (s instanceof PDFRawStream ? Buffer.from(decodePDFRawStream(s).decode()).toString('latin1') : '');
   const maps = new Map<PDFObject, Map<string, string>>();
@@ -179,10 +184,32 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     assert.ok(set.links >= 1 && plain.links >= 1);
   });
 
+  test('text in one endless paragraph, a box too tall to stay whole and a long table are set too, not left out', async () => {
+    const line = 'The boat came round the point and the men on the quay stood up to watch her, for nobody had looked for her before the spring. ';
+    const odd: Array<[string, string]> = [
+      ['one paragraph', '<p>' + Array.from({ length: 150 }, () => line + line).join('<br><br>') + '</p>'],
+      ['kept whole', '<div style="break-inside: avoid">' + ('<p>' + line + line + '</p>').repeat(40) + '</div>'],
+      ['a table', '<table><thead><tr><th>Ledgerhead</th><th>B</th></tr></thead><tbody>' + ('<tr style="break-inside: avoid"><td>Item</td><td>' + line + '</td></tr>').repeat(50) + '</tbody></table>'],
+    ];
+    for (const [name, html] of odd) {
+      const body = CHAPTERS.replace('</section>', html + '</section>');
+      const set = await print(doc(body, { head: META() })), plain = await print(doc(body));
+      assert.match(set.typeset!, /^set=3; paragraphs/, name);
+      const once = (p: string[]) => words(p).replaceAll('LedgerheadB', ''); // (a table's head is printed on each of its pages)
+      assert.equal(once(set.pages), once(plain.pages), name);
+      if (name === 'a table') assert.ok(set.pages.filter((p) => p.includes('Ledgerhead')).length > 1, 'its head again on every page');
+    }
+  });
+
   test('a note stands at the foot of its reference\'s page', async () => {
-    // (without the rule that makes a blank page, the renderer's first map of the book is not what it expects: it maps again)
+    const whole = await print(doc(CHAPTERS, { head: META() + NOTES }));
+    assert.match(whole.typeset!, /^set=[23]; paragraphs/, 'and every line has its letters\' true width (no "unscaled")');
+    assert.match(whole.notes!, /^placed=1; kept=0/);
+    // without the rule that makes a blank page, the renderer's first map of the book is not what it expects: it maps
+    // again. (Later chapters then stand a page from where their blanks would put them, so their lines keep the spacing
+    // that stands in for width, and the header says so. No book of Beuk's is without the rule.)
     const set = await print(doc(CHAPTERS, { head: META() + NOTES }).replace(/\.print-blank \{.*\}\n/, ''));
-    assert.match(set.typeset!, /^set=[23]; paragraphs/);
+    assert.match(set.typeset!, /^set=[23]; (unscaled=\d+; )?paragraphs/);
     assert.match(set.notes!, /^placed=1; kept=0/);
     const at = (t: string) => set.pages.findIndex((p) => p.replace(/[\s\u2010-]/g, '').includes(t));
     assert.ok(at('Surveyorssounded') > 0);
@@ -197,11 +224,30 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     assert.equal(words(set.pages), words((await print(doc(CHAPTERS))).pages), 'and the whole book');
   });
 
+  test('beside a backdrop wider than the text, what hangs outside the measure is still printed', async () => {
+    const backdrop = '<div style="position: relative"><div aria-hidden="true" style="position: absolute; left: -60px; top: 0; width: 640px; height: 40px"></div></div>';
+    const commas = ('<p style="font-family: Liberation Sans, Arial, sans-serif">' + // (a comma whose ink all hangs outside)
+       'It came, it saw, it went, and it, too, was lost, so they, all of them, sat, ate, slept, rose, and left, one, two, six, ten, of an age, as it is, '.repeat(6) + '.</p>').repeat(12);
+    const body = CHAPTERS.replace('<h1>Two</h1>', '<h1>Two</h1>' + backdrop + commas);
+    const set = await print(doc(body, { head: META({ hang: 1.5 }) })), plain = await print(doc(body));
+    assert.match(set.typeset!, /^set=[23]; paragraphs/);
+    assert.equal(words(set.pages), words(plain.pages));
+  });
+
+  test('a language without patterns of its own is divided as the browser divides it, or not at all, and said', async () => {
+    const czech = ['Loď obeplula mys krátce po úsvitu a muži na nábřeží vstali, aby se na ni podívali.', 'Téhož odpoledne dorazily první neobyčejně zmatené zprávy z protějšího břehu zálivu.', 'Moje sestra pečlivě uchovávala dopisy v plechové krabici.'];
+    let k = 0;
+    const body = CHAPTERS.replace(/<p>[^<]*<\/p>/g, () => '<p>' + [0, 1, 2, 3, 4].map(() => czech[k++ % 3]).join(' ') + '</p>');
+    const set = await print(doc(body, { head: META(), attrs: ' lang="cs"' })), plain = await print(doc(body, { attrs: ' lang="cs"' }));
+    assert.match(set.typeset!, /^set=[23]; (undivided=cs; )?paragraphs/);
+    const hyphens = Number(/hyphens=(\d+)/.exec(set.typeset!)![1]);
+    assert.equal(hyphens === 0, set.typeset!.includes('undivided=cs'), set.typeset!);
+    assert.equal(words(set.pages), words(plain.pages));
+  });
+
   test('what the engine cannot set is today\'s output, and the header says why', async () => {
     const cases: Array<[string, { head: string; attrs: string }, RegExp]> = [
-      [CHAPTERS, { head: META(), attrs: ' lang="fr"' }, /^off; reason=language:fr$/],
-      [CHAPTERS, { head: META(), attrs: ' lang="ar" dir="rtl"' }, /^off; reason=direction:rtl$/],
-      [CHAPTERS.replace(/<p>[^<]*<\/p>/g, '<p>यह एक कहानी है और यह लंबी है।</p>'), { head: META(), attrs: ' lang="en"' }, /^off; reason=script:Devanagari$/],
+      [CHAPTERS.replace(/<p>[^<]*<\/p>/g, '<p>これは長い物語です。</p>'), { head: META(), attrs: ' lang="en"' }, /^off; reason=script:(Han|Hiragana)$/],
       [CHAPTERS.replace('<table>', '<table style="width: 9in">'), { head: META(), attrs: ' lang="en"' }, /^off; reason=wide:ps-1$/],
     ];
     for (const [body, o, want] of cases) {

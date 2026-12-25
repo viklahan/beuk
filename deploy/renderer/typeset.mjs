@@ -28,7 +28,8 @@
 // reason in the x-beuk-typeset header.
 
 import { readFileSync } from 'node:fs';
-import { inflateSync } from 'node:zlib';
+import { deflateSync, inflateSync } from 'node:zlib';
+import { PDFArray, PDFName, PDFRawStream } from 'pdf-lib';
 import { sectionSlices } from './footnotes.mjs';
 
 const META_RE = /<meta name="beuk-typeset" content="([^"]*)"\s*\/?>/;
@@ -222,16 +223,125 @@ export function printScale(pdf) {
   return best;
 }
 
+const NUM = '(-?(?:\\d+\\.?\\d*|\\.\\d+))';
+const CM = new RegExp('^' + Array(6).fill(NUM).join(' ') + ' cm$');
+const TM = new RegExp('^1 0 0 -1 ' + NUM + ' ' + NUM + ' Tm$');
+const TD = new RegExp('^' + NUM + ' 0 Td (<[0-9A-F]+> Tj)$');
+const num = (v) => String(Math.round(v * 1e6) / 1e6);
+
+/** One page's drawing with the given lines' letters at their true width.
+ *  In the page each such line stands with a hair of letter spacing worth
+ *  the same width; here that is taken out of every step from letter to
+ *  letter, and the line's text is scaled across by what then fills it:
+ *  PDF's own way (the text matrix), so it stays the same text, tags and
+ *  all. `lines`: { x, top, bottom, room, by } in px from the page's top
+ *  left corner. Chromium writes one operator to a line (measured on
+ *  Chromium 156), each run of text as BT, its font, `1 0 0 -1 x y Tm`,
+ *  then `<glyph> Tj` and `step 0 Td <glyph> Tj`, a ligature between
+ *  `/Span<</ActualText (fi) >> BDC` and `EMC`; what does not read so is
+ *  left as it is. */
+export function scaleText(ops, lines) {
+  const out = ops.split('\n');
+  let m = [1, 0, 0, 1, 0, 0];
+  let height = null;
+  const stack = [];
+  const runs = new Map(); // line → its runs of text
+  for (let i = 0; i < out.length; i++) {
+    const op = out[i];
+    if (op === 'q') { stack.push(m); continue; }
+    if (op === 'Q') { m = stack.pop() ?? m; continue; }
+    if (op.endsWith(' cm')) {
+      const c = CM.exec(op);
+      if (!c) return { ops, done: 0 };
+      const [a, b, cc, d, e, f] = c.slice(1).map(Number);
+      if (height == null && d < 0) height = f; // the page's own turn, from the top down
+      m = [a * m[0] + b * m[2], a * m[1] + b * m[3], cc * m[0] + d * m[2], cc * m[1] + d * m[3], e * m[0] + f * m[2] + m[4], e * m[1] + f * m[3] + m[5]];
+      continue;
+    }
+    if (!op.endsWith(' Tm') || height == null) continue;
+    const t = TM.exec(op);
+    if (!t || Math.abs(m[0] - 0.75) > 1e-3 || Math.abs(m[3] + 0.75) > 1e-3 || m[1] || m[2]) continue;
+    const x = (Number(t[1]) * m[0] + m[4]) / 0.75, y = (height - (Number(t[2]) * m[3] + m[5])) / 0.75;
+    const line = lines.find((l) => y > l.top && y < l.bottom && x > l.x - 0.6 && x < l.x + l.room + 0.6);
+    if (!line) continue;
+    const steps = [];
+    let j = i + 1;
+    let glyphs = 0;
+    for (; j < out.length && out[j] !== 'ET'; j++) {
+      const d = TD.exec(out[j]);
+      if (d) { steps.push([j, Number(d[1]), d[2]]); glyphs += 1; } else if (/^<[0-9A-F]+> Tj$/.test(out[j])) glyphs += 1; else if (!/^(?:\/Span<<\/ActualText .*>> BDC|EMC)$/.test(out[j])) { glyphs = -1; break; }
+    }
+    if (!runs.has(line)) runs.set(line, []);
+    runs.get(line).push({ i, x, y: t[2], own: Number(t[1]), steps, glyphs });
+  }
+  let done = 0;
+  for (const [line, list] of runs) {
+    const all = list.reduce((n, r) => n + r.glyphs, 0);
+    const scale = line.room / (line.room - all * line.by);
+    if (list.some((r) => r.glyphs < 1) || Math.abs(list[0].x - line.x) > 0.6 || !(Math.abs(scale - 1) <= 0.0205)) continue;
+    let before = 0;
+    for (const r of list) {
+      const x = line.x + scale * (r.x - line.x - before * line.by);
+      out[r.i] = num(scale) + ' 0 0 -1 ' + num(r.own + x - r.x) + ' ' + r.y + ' Tm';
+      for (const [j, by, rest] of r.steps) out[j] = num(by - line.by) + ' 0 Td ' + rest;
+      before += r.glyphs;
+    }
+    done += 1;
+  }
+  return { ops: out.join('\n'), done };
+}
+
+/** scaleText for the book: every set section's lines, on the page where
+ *  its section starts in `doc` (`starts`: section id → 0-based page). */
+export function scaleLines(doc, set, starts) {
+  const [left, right, top] = set.report.margins;
+  const pages = new Map();
+  let count = 0;
+  for (const [id, s] of set.sections) {
+    if (!starts.has(id)) continue;
+    for (const [page, x, y0, y1, room, by] of s.scaled) {
+      const at = starts.get(id) + page, edge = at % 2 ? left : right;
+      if (!pages.has(at)) pages.set(at, []);
+      pages.get(at).push({ x: edge + x, top: top + y0, bottom: top + y1, room, by });
+      count += 1;
+    }
+  }
+  let done = 0;
+  const all = doc.getPages();
+  for (const [at, lines] of pages) {
+    const node = all[at] && all[at].node;
+    if (!node) continue;
+    const key = PDFName.of('Contents'), held = node.get(key);
+    const list = node.lookup(key) instanceof PDFArray ? node.lookup(key) : null;
+    for (let i = 0; i < (list ? list.size() : 1); i++) {
+      const ref = list ? list.get(i) : held;
+      const stream = doc.context.lookup(ref);
+      if (!(stream instanceof PDFRawStream)) continue;
+      let ops;
+      try { ops = inflateSync(stream.contents).toString('latin1'); } catch { continue; }
+      let r;
+      try { r = scaleText(ops, lines); } catch { continue; } // the page as printed
+      if (!r.done) continue;
+      doc.context.assign(ref, PDFRawStream.of(stream.dict, new Uint8Array(deflateSync(Buffer.from(r.ops, 'latin1'), { level: 3 }))));
+      done += r.done;
+      break;
+    }
+  }
+  return { lines: count, done };
+}
+
 /** The engine's account of the book, for the x-beuk-typeset header
  *  (ASCII): "set=N; left=ps-3:columns; paragraphs=N; reset=N; …" or
  *  "off; reason=script:Arabic"; undivided=cs says there are no hyphenation
  *  patterns for the book's language, so no word was divided. */
-export function typesetHeader(report, setCount) {
+export function typesetHeader(report, setCount, widths = null) {
   const safe = (s) => String(s).replace(/[^\w:-]/g, '').slice(0, 60);
   if (report.off) return 'off; reason=' + safe(report.off);
   const st = report.stats || {};
   const n = (k) => k + '=' + Math.round(Number(st[k]) || 0);
   // (a display page is never set: it is no news)
   const left = (report.left || []).filter((l) => l.reason !== 'display').slice(0, 60).map((l) => safe(l.id) + ':' + safe(l.reason));
-  return ['set=' + setCount, ...(left.length ? ['left=' + left.join(',')] : []), ...(report.undivided ? ['undivided=' + safe(report.undivided)] : []), n('paragraphs'), n('kept'), n('reset'), n('lines'), n('justified'), n('over15'), n('over2'), n('hyphens'), n('short'), n('uneven')].join('; ');
+  return ['set=' + setCount, ...(left.length ? ['left=' + left.join(',')] : []), ...(report.undivided ? ['undivided=' + safe(report.undivided)] : []),
+    // (lines whose letters kept their stand-in spacing: none, or this renderer's Chromium writes its pages another way)
+    ...(widths && widths.done < widths.lines ? ['unscaled=' + (widths.lines - widths.done)] : []), n('paragraphs'), n('kept'), n('reset'), n('lines'), n('justified'), n('over15'), n('over2'), n('hyphens'), n('short'), n('uneven')].join('; ');
 }
