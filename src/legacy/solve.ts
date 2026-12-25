@@ -45,6 +45,20 @@ const SHAPE_FLOOR = -11;
 const BAD = 9;
 const CLAIM = -3;
 const HANGING: [string, number][] = [["्य", -6], ["्व", -8], ["्न", -8], ["्म", -8]];
+/** Hindi has no nasal open e: the bow with a dot, typed as two pieces or read as such, is the chandrabindu. */
+export const bowed = (t: string) => t.replace(/ॅं|ँं/g, "ँ").replace(/ॉं/g, "ाँ");
+/** One outline, as wide as high, that fills its box as a circle does, and larger than a dot. */
+function isDisc(shape: GlyphShape): boolean {
+  const own = shape.contours.filter((c) => c.length > 6), b = boxOf(shape.contours);
+  if (own.length !== 1 || !b) return false;
+  const c = own[0], w = b.x1 - b.x0, h = b.y1 - b.y0;
+  let area = 0;
+  for (let i = 0; i < c.length; i += 2) { const j = (i + 2) % c.length; area += c[i] * c[j + 1] - c[j] * c[i + 1]; }
+  return w > 0.25 && Math.abs(w - h) < 0.12 * h && Math.abs(Math.abs(area) / 2 / (w * h) - Math.PI / 4) < 0.05;
+}
+/** The bullets of the Wingdings font, which the file calls by the letters of their keys. */
+const SIGNS: Record<string, string> = { l: "•", n: "■", u: "◆", v: "❖", q: "❑", "§": "▪", "Ø": "➢", "ü": "✓" };
+const sign = (said: string) => { const c = said.codePointAt(0) ?? 0; return SIGNS[c >= 0xf000 && c < 0xf100 ? String.fromCharCode(c - 0xf000) : said] ?? said; };
 const TWINS: [string, string][] = [["ु", "ू"], ["रु", "रू"], ["हु", "हू"], ["दु", "दू"]];
 /** Names of ordinary Latin fonts. */
 const LATIN_NAME = /^(times|arial|helvetica|calibri|cambria|georgia|verdana|trebuchet|tahoma|courier|bookman|palatino|garamond|century|minion)/i;
@@ -193,6 +207,7 @@ export class Solver {
     const totals = this.models.map((m) => { this.lm = m; return this.words.reduce((a, _, i) => a + this.wordScore(i), 0); });
     this.lm = this.models[totals.indexOf(Math.max(...totals))];
     for (let round = 0; round < 8; round++) {
+      if (round === 1) try { this.stemless(); } catch { /* the letters stay as they were read */ }
       if (round > 0) try { this.link(); } catch { /* no hints, then */ }
       let changed = 0;
       try { changed = this.sweep(round); } catch (e) { this.trouble.push(`the words could not be weighed to the end (${(e as Error).message})`); break; }
@@ -203,12 +218,99 @@ export class Solver {
       }
       if (!changed && round > 1) break;
     }
-    try { if (this.repair()) this.repair(); this.missingOne(); } catch (e) { this.trouble.push(`the last look at the words stopped (${(e as Error).message})`); }
+    try { if (this.repair()) this.repair(); this.missingOne(); this.latinHeights(); } catch (e) { this.trouble.push(`the last look at the words stopped (${(e as Error).message})`); }
     if (this.trouble.length) for (const f of fonts.slice(0, 1)) f.note = [f.note, ...this.trouble].filter(Boolean).join("; ");
     return { codes: this.codes, words: this.words, language: this.lm.lang, fonts };
   }
 
   private lm!: LanguageModel;
+
+  /**
+   * Some conjuncts are drawn without the stem at their right, which the font leaves to the code of the long a. The
+   * network has seen few of them so: a code read poorly and always followed by that stem is looked at together with it.
+   */
+  private stemless(): void {
+    const after = new Map<number, Map<number, number>>();
+    for (const w of this.words) for (let i = 0; i < w.codes.length; i++) {
+      const m = after.get(w.codes[i]) ?? new Map<number, number>();
+      const n = w.codes[i + 1] ?? -1;
+      m.set(n, (m.get(n) ?? 0) + w.count); after.set(w.codes[i], m);
+    }
+    for (const [c, m] of after) {
+      const code = this.codes[c];
+      // the old half sha before va, la and ca looks like shra without its stem; with a stem or a vowel sign after it, it is shra
+      const shra = code.fixed ? undefined : code.candidates.find((k) => k.label === "श्र्" && k.shape > -6);
+      if (shra) {
+        let signs = 0, of = 0;
+        for (const [n, times] of m) { of += times; if (n < 0 || !/^[\u0915-\u0939]/.test(this.codes[n].label)) signs += times; }
+        const own = code.candidates.find((k) => k.label === "श्"), shape = shra.shape - 0.5;
+        if (signs < 0.2 * of) { if (own) own.shape = Math.max(own.shape, shape); else code.candidates.push({ label: "श्", shape }); code.candidates.sort((x, y) => y.shape - x.shape); continue; }
+      }
+      if (code.fixed || !code.candidates.length || code.candidates[0].shape > -1.5) continue;
+      if (code.candidates.some((k) => k.shape > -4.5 && /[\u0904-\u0939]$/.test(k.label))) continue; // it reads as a whole letter as it is
+      const [n, times] = [...m].reduce((a, b) => (b[1] > a[1] ? b : a)), all = [...m.values()].reduce((a, b) => a + b, 0);
+      const stem = this.codes[n], font = this.doc.fonts.get(code.font)!, frame = this.frames.get(code.font);
+      if (!stem || stem.label !== "ा" || stem.font !== code.font || times < 0.8 * all || !frame) continue;
+      const a = font.shapes.get(code.code), b = font.shapes.get(stem.code);
+      if (!a || !b) continue;
+      const im = picture({ advance: a.advance + b.advance, contours: [...a.contours, ...b.contours.map((k) => k.map((v, i) => (i % 2 ? v : v + a.advance)))] }, frame);
+      if (!im) continue;
+      const look = this.reader.read(im);
+      for (const [i, label] of this.reader.labels.entries()) if (look[i] > -2 && /[\u0915-\u0939]$/.test(label)) {
+        const half = label + "\u094d", own = code.candidates.find((k) => k.label === half), shape = look[i] * SHAPE_WEIGHT - 0.5;
+        if (own) own.shape = Math.max(own.shape, shape); else code.candidates.push({ label: half, shape });
+      }
+      code.candidates.sort((x, y) => y.shape - x.shape);
+    }
+  }
+
+  /**
+   * Latin letters of one shape (c, o, s, v, w, x, z) are small or capital by their height alone, and so is an o told
+   * from a nought. The letters whose shape leaves no doubt say how high each kind stands in the font.
+   */
+  private latinHeights(): void {
+    for (const [id, font] of this.doc.fonts) {
+      const own = this.codes.filter((c) => c.font === id && !c.fixed && /^[A-Za-z0-9]$/.test(c.label));
+      const top = (c: Code) => boxOf(font.shapes.get(c.code)?.contours ?? [])?.y1 ?? NaN;
+      const middle = (l: Code[]) => { const v = l.map(top).filter((y) => y > 0).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : NaN; };
+      const sure = (is: RegExp) => own.filter((c) => is.test(c.label) && c.candidates[0]?.label === c.label);
+      const low = middle(sure(/^[aemnru]$/)), high = middle(sure(/^[ABDEFGHKLMNPRTbdhkl]$/));
+      if (!(low > 0) && !(high > 0)) continue;
+      const small = low > 0 ? low : 0.7 * high, tall = high > 0 ? high : low / 0.7;
+      if (tall < 1.15 * small) continue; // small capitals, or a mistake
+      /** Never seen in a number, only between Latin letters. */
+      const among = (c: Code) => {
+        const i = this.codes.indexOf(c), words = this.wordsOf[i] ?? [];
+        let letters = 0;
+        for (const w of words) {
+          const l = this.words[w].codes, at = l.indexOf(i), [a, b] = [l[at - 1], l[at + 1]].map((k) => (k === undefined ? "" : this.codes[k].label));
+          if (/^[0-9]$/.test(a) || /^[0-9]$/.test(b) || !l.some((k) => /^[A-Za-z]$/.test(this.codes[k].label))) return false;
+          if (/^[A-Za-z]$/.test(a) || /^[A-Za-z]$/.test(b)) letters++;
+        }
+        return letters > 0;
+      };
+      // figures of the old style stand as low as small letters
+      const figures = middle(own.filter((c) => /^[0-9]$/.test(c.label) && !among(c))), low9 = Math.abs(figures - small) < Math.abs(figures - tall);
+      for (const c of own) {
+        const y = top(c), is = Math.abs(y - small) < Math.abs(y - tall) ? "small" : "tall";
+        const beside = /^[0-9]$/.test(c.label) && (!low9 || (is === "tall" && c.label === "0")) && among(c);
+        const to = /^[cosuvwxz]$/i.test(c.label) ? (is === "small" ? c.label.toLowerCase() : c.label.toUpperCase())
+          : c.label === "0" && beside ? (is === "small" ? "o" : "O")
+          // no figure is as low as an a, where figures stand as high as capitals
+          : /^[1-9]$/.test(c.label) && is === "small" && beside ? this.smallLetter(c, font) ?? c.label : c.label;
+        if (to !== c.label) { c.second = c.label; c.label = to; }
+      }
+    }
+  }
+  private smallLetter(c: Code, font: LegacyFont): string | null {
+    const frame = this.frames.get(c.font), im = frame && picture(font.shapes.get(c.code)!, frame);
+    if (!im) return null;
+    const look = this.reader.read(im);
+    let best = -Infinity, label: string | null = null;
+    for (const [i, l] of this.reader.labels.entries()) if (/^[acemnorsuvwxz]$/.test(l) && look[i] > best) { best = look[i]; label = l; }
+    return label;
+  }
+  private readonly frames = new Map<string, Frame>();
 
   /** A one is a bare stroke in many fonts. A stroke that stands among figures, in a font that seems to have no one, is it. */
   private missingOne(): void {
@@ -254,6 +356,7 @@ export class Solver {
       let lost = 0;
       const hurt = (code: number, n: number) => { this.hurt.add(this.codes.length); lost++; this.codes.push({ font: id, code, count: n, fixed: true, label: LOST, candidates: [], margin: 0, second: "" }); };
       this.kinds.set(id, kind);
+      if (read.frame) this.frames.set(id, read.frame);
       for (const [code, n] of count) {
         this.at.set(id + "\n" + code, this.codes.length);
         const said = font.said.get(code) ?? "";
@@ -273,7 +376,7 @@ export class Solver {
         // nobody says what it is: neither the file nor, for want of a legacy font around it, its drawing
         if (read.kind !== "legacy" && !said && (!drawing || (drawing.contours.length > 0 && !isSpeck(drawing) && !isBox(drawing)))) { hurt(code, n); continue; }
         if (read.kind !== "legacy" || !look) {
-          this.codes.push({ font: id, code, count: n, fixed: true, label: said, candidates: [], margin: Infinity, second: "" });
+          this.codes.push({ font: id, code, count: n, fixed: true, label: /wingding/i.test(font.name) ? sign(said) : said, candidates: [], margin: Infinity, second: "" });
           continue;
         }
         if (isHeadline(font.shapes.get(code)!, read.frame!)) { this.codes.push({ font: id, code, count: n, fixed: true, label: "", candidates: [], margin: Infinity, second: "" }); continue; }
@@ -281,7 +384,9 @@ export class Solver {
         try { cut = this.candidatesOf(font.shapes.get(code)!, look, read.frame!, said, indian.has(id)); } catch { hurt(code, n); continue; }
         if (!cut.length) { hurt(code, n); continue; }
         if (font.damaged?.has(code)) { this.hurt.add(this.codes.length); lost++; }
-        this.codes.push({ font: id, code, count: n, fixed: false, label: cut[0].label, candidates: cut, margin: 0, second: "" });
+        // a visarga drawn as one and not as a colon is no colon, and like no other letter
+        const visarga = cut[0].label === "ः" && cut[0].shape > -2 && !cut.some((c) => c !== cut[0] && c.shape > cut[0].shape - 9);
+        this.codes.push({ font: id, code, count: n, fixed: visarga, label: cut[0].label, candidates: cut, margin: 0, second: "" });
       }
       const note = wrong || (lost ? `${lost} letters of this font are damaged or missing; the words with them are marked` : "");
       if (note) entry.note = entry.note ? `${entry.note}; ${note}` : note;
@@ -335,6 +440,8 @@ export class Solver {
           cut.splice(0, cut.length, ...fit.map((c) => ({ label: c.label, shape: c.shape - lift })));
         }
       }
+      // a round thing without a hole is no nought and no letter
+      if (/^[0०oO•●]$/.test(cut[0].label) && isDisc(shape)) cut.splice(0, cut.length, { label: "•", shape: 0 }, ...cut.filter((c) => c.label !== "•").map((c) => ({ label: c.label, shape: Math.min(c.shape, SHAPE_FLOOR * SHAPE_WEIGHT) })));
       // a hyphen and the two dashes differ only in length, which the drawing tells
       if (DASHES.includes(cut[0].label)) {
         const b = (boxOf(shape.contours) ?? NO_BOX), long = b.x1 - b.x0;
@@ -494,7 +601,10 @@ export class Solver {
     for (const l of this.wordsOf) l.sort((a, b) => this.words[b].count - this.words[a].count);
   }
 
-  text(word: number[]): { text: string; bad: number } { return compose(word.map((c) => this.codes[c].label)); }
+  text(word: number[]): { text: string; bad: number } {
+    const t = compose(word.map((c) => this.codes[c].label));
+    return this.lm?.lang === "hi" && t.text.includes("ं") ? { text: bowed(t.text), bad: t.bad } : t;
+  }
 
   private wordScore(i: number): number {
     const w = this.words[i];
@@ -620,12 +730,13 @@ export class Solver {
       if (round < 2) this.propose(c, words);
       const hint = this.hints.get(code);
       if (hint) for (const label of hint.keys()) if (!code.candidates.some((k) => k.label === label)) code.candidates.push({ label, shape: SHAPE_FLOOR * SHAPE_WEIGHT });
-      const taken = new Set<string>();
-      this.codes.forEach((o, i) => { if (i !== c && o.font === code.font) taken.add(o.label); });
+      const taken = new Set<string>(), held = new Set<string>();
+      this.codes.forEach((o, i) => { if (i !== c && o.font === code.font) { taken.add(o.label); if (o.count > code.count && o.candidates[0]?.label === o.label && o.candidates[0].shape > -1) held.add(o.label); } });
       const top1 = code.candidates[0].shape;
-      const clear = top1 > -1.5 && top1 - (code.candidates[1]?.shape ?? -99) > 9 && words.length <= FEW ? code.candidates[0].label : "";
+      const gap = top1 - (code.candidates[1]?.shape ?? -99);
+      const clear = top1 > -1.5 && gap > 9 && words.length <= FEW ? code.candidates[0].label : "";
       let live = code.candidates.map((k) => ({
-        label: k.label, prior: k.shape - (taken.has(k.label) && k.shape < top1 - 1.5 * SHAPE_WEIGHT ? TWICE : 0) + (hint?.get(k.label) ?? 0), words: 0, total: 0,
+        label: k.label, prior: k.shape - (taken.has(k.label) && (k.shape < top1 - 1.5 * SHAPE_WEIGHT || (k.shape < -2 && held.has(k.label))) ? TWICE : 0) + (hint?.get(k.label) ?? 0), words: 0, total: 0,
       }));
       if (!live.some((k) => k.label === was)) live.push({ label: was, prior: SHAPE_FLOOR * SHAPE_WEIGHT - TWICE, words: 0, total: 0 });
       let seen = 0;

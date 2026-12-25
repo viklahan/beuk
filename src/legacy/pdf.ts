@@ -4,7 +4,7 @@
  * The text layer of a legacy PDF says Latin letters or nothing at all, so it is not used. What is kept is which code
  * of which font is drawn where, and the outline of each.
  */
-import type { GlyphShape, LegacyDocument, LegacyFont } from "./types.js";
+import type { Glyph, GlyphShape, LegacyDocument, LegacyFont } from "./types.js";
 import { Pen } from "./outline.js";
 import { boxOf, isBox, isSpeck, tidy } from "./shape.js";
 import { layOut, toParagraphs, type Aside, type Line, type Placed, type Rule } from "./layout.js";
@@ -27,10 +27,8 @@ export async function readPdf(lib: any, data: Uint8Array, pages?: { from: number
   const doc = await task.promise;
   const fonts = new Map<string, LegacyFont>();
   const notes: string[] = [];
-  const lines: Line[] = [];
   /** Per page: its letters by the way they are turned, upright first, and its ruled lines. */
   const sheets: { placed: Placed[]; way: number[]; rules: Mark[] }[] = [];
-  const beside: Aside[] = [];
   const inkOf = new Map<GlyphShape, number>();
   let turned = 0, type3 = 0, boxes = 0;
   try {
@@ -214,6 +212,7 @@ export async function readPdf(lib: any, data: Uint8Array, pages?: { from: number
     if (!s.contours.length && s.advance > 0.2 && (f.said.get(code) ?? "").trim() && n < 0.02 * all.get(f.id)! && drawnOf.get(f.id)!.yes) (f.damaged ??= new Set()).add(code);
   }
   const sides: { mine: Placed[]; rules: Rule[]; done?: ReturnType<typeof layOut>; fault?: string }[] = [];
+  const lay = (s: (typeof sides)[number]) => { try { s.done = layOut(s.mine, s.rules); } catch (e) { s.done = undefined; s.fault = (e as Error).message; } };
   for (const { placed: p, way, rules } of sheets) {
     for (const g of p) {
       const f = fonts.get(g.font)!;
@@ -228,27 +227,36 @@ export async function readPdf(lib: any, data: Uint8Array, pages?: { from: number
     const count = [0, 1, 2, 3].map((t) => way.filter((w) => w === t).length);
     for (const t of [0, 1, 2, 3].filter((t) => count[t]).sort((a, b) => count[b] - count[a])) {
       const mine = p.filter((_, i) => way[i] === t);
-      const side: (typeof sides)[number] = { mine, rules: rules.map((r) => standing(r, t)) };
-      try { side.done = layOut(mine, side.rules); } catch (e) { side.fault = (e as Error).message; }
-      sides.push(side);
+      sides.push({ mine, rules: rules.map((r) => standing(r, t)) });
     }
   }
-  // a page with too few lines to tell its body from its margin goes by the pages next to it, those on the same hand first
-  const known = sides.filter((s) => s.done?.body);
-  for (const s of sides) {
-    if (!s.done || s.done.body || !known.length) continue;
-    const far = (o: typeof s) => { const d = Math.abs(o.mine[0].page - s.mine[0].page); return d + (d % 2 ? 2.5 : 0); };
-    const near = known.reduce((a, o) => (far(o) < far(a) ? o : a));
-    try { s.done = layOut(s.mine, s.rules, near.done!.body!); } catch { /* the first reading stands */ }
-  }
-  for (const s of sides) {
-    if (s.done) { lines.push(...s.done.lines); beside.push(...s.done.notes); }
-    else { lines.push({ glyphs: s.mine }); notes.push(`page ${s.mine[0]?.page}: the order of its lines could not be worked out (${s.fault}); it is read as typed`); }
-  }
+  const inOrder = (faults?: string[]): Glyph[][] => {
+    const lines: Line[] = [], beside: Aside[] = [];
+    sides.forEach(lay);
+    // a page with too few lines to tell its body from its margin goes by the pages next to it, those on the same hand first
+    const known = sides.filter((s) => s.done?.body);
+    for (const s of sides) {
+      if (!s.done || s.done.body || !known.length) continue;
+      const far = (o: typeof s) => { const d = Math.abs(o.mine[0].page - s.mine[0].page); return d + (d % 2 ? 2.5 : 0); };
+      const near = known.reduce((a, o) => (far(o) < far(a) ? o : a));
+      try { s.done = layOut(s.mine, s.rules, near.done!.body!); } catch { /* the first reading stands */ }
+    }
+    for (const s of sides) {
+      if (s.done) { lines.push(...s.done.lines); beside.push(...s.done.notes); }
+      else { lines.push({ glyphs: s.mine }); faults?.push(`page ${s.mine[0]?.page}: the order of its lines could not be worked out (${s.fault}); it is read as typed`); }
+    }
+    return toParagraphs(lines, beside);
+  };
+  const paragraphs = inOrder(notes);
   if (turned) notes.push(`${turned} letters set at a slant were left out`);
   if (boxes) notes.push(`${boxes} codes have no letter in their font (an empty box) and were read as blanks`);
   if (type3) notes.push(`${type3} letters are pictures of dots (Type 3 font) and their shapes were not read`);
-  return { kind: "pdf", fonts, paragraphs: toParagraphs(lines, beside), notes };
+  const read: LegacyDocument = { kind: "pdf", fonts, paragraphs, notes };
+  read.arrange = (say) => {
+    for (const s of sides) for (const g of s.mine) g.say = say(g.font, g.code);
+    read.paragraphs = inOrder();
+  };
+  return read;
 }
 
 /** A straight thin mark on the page, from corner to corner; a fifth number says it is the edge of a shaded bar. */

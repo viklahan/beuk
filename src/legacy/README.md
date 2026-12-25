@@ -37,6 +37,9 @@ or Marathi. This folder reads the drawn letters themselves, so it needs no table
   - a ruled box, or a narrow column at the right, is read by itself, after the paragraph it stands beside has ended;
   - a page with too few lines to show its margins goes by the pages next to it;
   - a page set on its side or on its head is read upright, and words turned from the rest of the page follow it.
+- Once the letters are known the pages are laid out a second time (`LegacyDocument.arrange`): double dandas show that verse
+  stands in two columns though its lines share their baselines, and the numbers of stanzas and of list items say in which
+  order they are read. A verse of one column stretched to full width stays whole.
 
   Two short lists side by side without rules cannot be told from a table, and are read as one. Stacked fractions come as
   separate lines.

@@ -9,7 +9,9 @@ import type { Glyph } from "./types.js";
 
 export interface Placed { font: string; code: number; x: number; y: number; end: number; size: number; page: number; space: boolean;
   /** Where its ink stops: some fonts give a letter less room than it takes and fill up with an empty code. */
-  ink: number }
+  ink: number;
+  /** What it reads as, once the letters are known. */
+  say?: string }
 
 /** A ruled line of the page, level or upright: where it stands, and from where to where it goes. */
 export interface Rule { level: boolean; at: number; from: number; to: number;
@@ -45,12 +47,36 @@ export interface Body { left: number; right: number }
 
 /** `near` is the body of a page close by, for a page with too few lines to show its own; `body` is null for such a page. */
 export function layOut(placed: Placed[], rules: Rule[], near: Body | null = null): { lines: Line[]; notes: Aside[]; body: Body | null } {
+  rules = offLetters(rules, placed);
   const ruled = joinRules(rules.filter((r) => !r.shade)), shaded = rules.filter((r) => r.shade);
   const pieces = piecesOf(runsOf(placed), ruled.filter((r) => !r.level));
   const notes: Aside[] = [], margin: Margin = { notes, near, body: null };
   // a shade behind every line is a ground, not a bar
   const bars = [...ruled.filter((r) => r.level), ...(shaded.length <= 24 ? shaded : [])].map((r): Piece => ({ glyphs: [], x: r.from, end: r.to, y: r.at, size: 0, top: r.at, foot: r.at, bar: true }));
   return { lines: order([...boxesOf(pieces, ruled), ...bars], margin), notes, body: margin.body };
+}
+
+/** Some printers draw the outline of each letter over it to make it bold. Such strokes lie within the letters, and rule nothing. */
+function offLetters(rules: Rule[], placed: Placed[]): Rule[] {
+  if (!rules.length) return rules;
+  const at = new Map<number, Placed[]>(), slot = (y: number) => Math.floor(y / 8);
+  for (const g of placed) if (!g.space) { const k = slot(g.y), l = at.get(k); if (l) l.push(g); else at.set(k, [g]); }
+  // a wall of a table may be drawn in short bits too: an outline has several strokes in one letter, level and upright ones
+  const drawn = new Map<Placed, { level: number; upright: number }>();
+  const homes = rules.map((r) => {
+    const own: Placed[] = [];
+    if (r.shade || r.to - r.from > 40) return own;
+    const [x0, x1, y0, y1] = r.level ? [r.from, r.to, r.at, r.at] : [r.at, r.at, r.from, r.to];
+    for (let k = slot(y0) - 6; k <= slot(y1) + 3; k++) for (const g of at.get(k) ?? []) {
+      if (r.to - r.from > 1.3 * g.size || x0 < g.x - 0.1 * g.size || x1 > Math.max(g.end, g.x + 0.3 * g.size) + 0.1 * g.size || y0 < g.y - 0.45 * g.size || y1 > g.y + 1.05 * g.size) continue;
+      own.push(g);
+      const d = drawn.get(g) ?? { level: 0, upright: 0 };
+      if (r.level) d.level++; else d.upright++;
+      drawn.set(g, d);
+    }
+    return own;
+  });
+  return rules.filter((_, i) => !homes[i].some((g) => drawn.get(g)!.level > 1 && drawn.get(g)!.upright > 1));
 }
 
 /** The notes found so far, and where the body stands on this page or on one close by. */
@@ -93,16 +119,18 @@ function piecesOf(runs: Placed[][], upright: Rule[]): Piece[] {
     row.runs.sort((a, b) => a[0].x - b[0].x);
     const between = upright.filter((r) => r.from < row.y + 0.3 * row.size && r.to > row.y + 0.3 * row.size);
     let p: Piece | undefined, size = 0;
+    let ran: Placed | undefined; // the letter typed right after the one before: a word that runs over a wall is not cut there
+    const next = new Map(row.runs.flatMap((r) => r.slice(1).map((g, i) => [r[i], g] as const)));
     for (const g of row.runs.flat()) {
       const key = g.font + "\n" + g.code, before = drawn.get(key) ?? [];
       if (before.some((o) => Math.abs(o.x - g.x) < 0.08 * g.size && Math.abs(o.y - g.y) < 0.08 * g.size)) continue;
       before.push(g); drawn.set(key, before);
-      if (g.space) { p?.glyphs.push(g); continue; }
-      const cut = !p || g.x - p.end >= 1.1 * g.size || between.some((r) => r.at > p!.end - 0.25 * g.size && r.at < g.x + 0.25 * g.size);
+      if (g.space) { p?.glyphs.push(g); ran = undefined; continue; }
+      const cut = !p || g.x - p.end >= 1.1 * g.size || between.some((r) => r.at > p!.end - 0.25 * g.size && r.at < g.x + 0.25 * g.size && !(ran === g && g.x - p!.end < 0.06 * g.size));
       if (cut) { out.push((p = { glyphs: [], x: g.x, end: g.end, y: g.y, size: g.size, top: 0, foot: 0 })); }
       else if (g.x - p!.end > 0.6 * g.size) (p!.gaps ??= []).push([p!.end, g.x]);
       if (!cut && g.x - p!.end > 0.22 * Math.min(g.size, size)) (p!.spaces ??= []).push([p!.end, g.x, size, g.size]);
-      size = g.size;
+      size = g.size; ran = next.get(g);
       p!.glyphs.push(g); p!.end = Math.max(p!.end, g.end); p!.x = Math.min(p!.x, g.x); p!.size = Math.max(p!.size, g.size);
     }
   }
@@ -450,7 +478,7 @@ function gutterOf(pieces: Piece[]): { above: Piece[]; parts: Piece[][]; below: P
       if (down[from].x < x - 1 && down[from].end > x + 1) { from++; continue; }
       let to = from;
       while (to < down.length && !(down[to].x < x - 1 && down[to].end > x + 1)) to++;
-      const [a, b] = trim(down, from, to, x), turns = zigzag(down.slice(a, b), x), worth = turns ? b - a : sides(down.slice(a, b), x);
+      const [a, b] = trim(down, from, to, x), turns = numbered(down.slice(a, b), x) ?? zigzag(down.slice(a, b), x), worth = turns ? b - a : sides(down.slice(a, b), x);
       if (worth > (best?.worth ?? 0)) best = { from: a, to: b, x, worth, down, turns };
       from = to + 1;
     }
@@ -499,6 +527,18 @@ function trim(down: Piece[], from: number, to: number, x: number): [number, numb
     if (Math.abs(row[0].y - next[0].y) < 1.15 * Math.abs(next[0].y - more[0].y)) continue;
     const ends = end ? down.slice(to - row.length, to) : down.slice(from, from + row.length);
     if (ends.every((p) => row.includes(p))) { if (end) to -= row.length; else from += row.length; }
+  }
+  // a line of its own over or under the columns, which only happens to have a space at the gutter: it runs on past the edge of the left column
+  for (const end of [0, 1]) for (;;) {
+    const part = rowsBy(down.slice(from, to).filter((p) => !p.block)), row = part[end ? part.length - 1 : 0], rest = (end ? part.slice(0, -1) : part.slice(1)).flat().filter((p) => !side(p));
+    if (part.length < 4) break;
+    const n = row.length, [a, b] = row.slice(-2);
+    if (n < 2 || side(a) === side(b) || !rest.length || b.x - a.end > 1.1 * a.size || a.end < Math.max(...rest.map((p) => p.end)) + 0.5 * a.size) break;
+    // the lines of a real column begin under each other; the words of a line set to full width do not
+    if (!edged((end ? part.slice(0, -1) : part.slice(1)).map((r) => r.filter(side)).filter((r) => r.length))) break;
+    const ends = end ? down.slice(to - n, to) : down.slice(from, from + n);
+    if (!ends.every((p) => row.includes(p))) break;
+    if (end) to -= n; else from += n;
   }
   for (const end of [0, 1]) for (let n = 1; n <= 4 && to - from > 6; n++) {
     // the last n lines on one side only, with a gap before them
@@ -566,6 +606,64 @@ function unlike(L: Piece[], R: Piece[]): boolean {
   return crossed >= 2 && crossed > 0.6 * all;
 }
 
+const DIGITS = "०१२३४५६७८९";
+/** What a line says, as drawn, without its spaces; empty while the letters are not known. */
+const spoken = (row: Piece[]) => glyphsOf(row).map((g) => g.say ?? "").join("").replace(/\s+/g, "").replace(/[०-९]/g, (d) => String(DIGITS.indexOf(d))).replace(/।।/g, "॥");
+/** The number a stanza ends with, between dandas or after them. */
+const stanzaNumber = (t: string) => { const m = /[।॥][([]?(\d{1,3})[)\]]?[।॥]?$/.exec(t); return m ? +m[1] : null; };
+/** The number an item of a list begins with. */
+const itemNumber = (t: string) => { const m = /^\(?(\d{1,3})[.)]/.exec(t); return m ? +m[1] : null; };
+
+/**
+ * Numbered stanzas, or the numbered items of a list, in two columns: the numbers say in which order they are read,
+ * down each column, across, or by turns. Each stanza and each item stays whole.
+ */
+function numbered(block: Piece[], x: number): Piece[][] | null {
+  if (block.some((p) => p.block)) return null;
+  const sides = halves(block, x).map((s) => rowsBy(s));
+  if (sides.some((s) => !s.length)) return null;
+  for (const [of, ends] of [[stanzaNumber, true], [itemNumber, false]] as const) {
+    const parts = sides.map((rows) => {
+      const out: { n: number; own: Piece[] }[] = [], loose: Piece[] = [];
+      for (const r of rows) {
+        const n = of(spoken(r));
+        if (ends) { loose.push(...r); if (n !== null) out.push({ n, own: loose.splice(0) }); }
+        else if (n !== null) out.push({ n, own: [...loose.splice(0), ...r] });
+        else (out[out.length - 1]?.own ?? loose).push(...r);
+      }
+      if (loose.length) { if (out.length) out[out.length - 1].own.push(...loose); else return []; }
+      return out;
+    });
+    const all = parts.flat().sort((a, b) => a.n - b.n);
+    if (parts.some((p) => !p.length) || all.length < (ends ? 3 : 4) || !all.every((p, i) => !i || p.n === all[i - 1].n + 1)) continue;
+    // the numbers of each side must run down it, or they are something else
+    if (parts.some((p) => p.some((q, i) => i > 0 && q.n < p[i - 1].n))) continue;
+    // one list has one way to write its numbers, and more than one item on each side
+    if (!ends && (parts.some((p) => p.length < 2) || new Set(all.map((p) => rowsBy(p.own).map(spoken).find((t) => itemNumber(t) === p.n)?.replace(/^(\(?)\d+(.).*$/, "$1$2"))).size > 1)) continue;
+    // a list of names or sums set out in rows goes by its numbers all the same; so may short verse
+    return all.map((p) => p.own);
+  }
+  return null;
+}
+
+/** Do most of these lines begin under each other, or at one of two indents? */
+function edged(rows: Piece[][]): boolean {
+  if (rows.length < 3) return false;
+  const near = (from: Piece[][]) => from.map((r) => from.filter((q) => Math.abs(q[0].x - r[0].x) < 0.15 * r[0].size)).reduce((a, b) => (b.length > a.length ? b : a), []);
+  const one = near(rows), two = near(rows.filter((r) => !one.includes(r)));
+  return one.length + (two.length > 1 ? two.length : 0) >= 0.7 * rows.length;
+}
+
+/** Verse on both sides: each has lines that end with the double danda, and others that do not. */
+function stopped(L: Piece[], R: Piece[]): boolean {
+  const own = [L, R].map((s) => rowsBy(s.filter((p) => !p.block)));
+  return edged(own[1]) && own.every((rows) => {
+    if (rows.length < 3 || sum(rows.map((r) => sum(r.map((p) => p.end - p.x)) / r[0].size)) < 5 * rows.length) return false;
+    const twice = rows.filter((r) => /॥/.test(spoken(r).slice(-12))).length;
+    return twice >= 1 && twice <= 0.75 * rows.length;
+  });
+}
+
 /** Stanzas set now left, now right, each beginning about where the one before it ends: they are read from the top. */
 function zigzag(block: Piece[], x: number): Piece[][] | null {
   if (block.some((p) => p.block)) return null;
@@ -605,7 +703,7 @@ function sides(block: Piece[], x: number): number {
   const level = mine.length ? mine.filter((r) => theirs.some((t) => Math.abs(t[0].y - r[0].y) < 0.12 * size)).length / mine.length : 0;
   const worth = L.length + R.length;
   if (boxed[0] && boxed[1]) return worth;
-  if (verses(L, R) || unlike(L, R)) return worth;
+  if (verses(L, R) || unlike(L, R) || stopped(L, R)) return worth;
   if (boxed[0] || boxed[1]) return runs(boxed[0] ? b : a) || (boxed[0] ? b : a).lines >= 3 && level < 0.6 ? worth : 0;
   if (runs(a) && runs(b)) return worth;
   if (Math.min(a.lines, b.lines) < 4) return 0;
@@ -642,6 +740,27 @@ function asideOf(rows: Piece[][], margin: Margin): Piece[][] {
     }
   }
   const taken = new Set<Piece>(), text = rowsBy(all.filter((p) => !sideOf(p)));
+  // the number of a clause may hang in the same margin, under a note: it stays with its line
+  for (const b of blocks) if (b.side < 0 && b.pieces.length > 1) {
+    const rest = b.pieces.filter((p) => !/^\(?\d{1,3}[.)]$/.test(spoken([p])) || !text.some((r) => Math.abs(r[0].y - p.y) < 0.5 * p.size));
+    if (rest.length) b.pieces = rest;
+  }
+  // one note close under another: the second stands level with the first line of the next clause
+  for (let i = 0; i < blocks.length; i++) {
+    const { side, pieces: own } = blocks[i], steps = own.slice(1).map((p, k) => own[k].y - p.y).filter((d) => d > 0.5 * own[0].size);
+    if (steps.length < 1) continue;
+    const step = Math.min(...steps);
+    const at = own.findIndex((p, k) => {
+      const down = k ? own[k - 1].y - p.y : 0;
+      if (down < 0.5 * p.size) return false;
+      const j = text.findIndex((r) => Math.abs(r[0].y - p.y) < 0.5 * p.size);
+      if (j < 1) return false;
+      const row = text[j], last = text[j - 1][text[j - 1].length - 1], clause = /^\(?\d{1,3}[-–—.)(]/.test(spoken(row));
+      const anew = clause || (row[0].x > left + 1.2 * row[0].size && right - last.end > firstWord(row) + 0.9 * row[0].size);
+      return anew && (clause || down > 1.1 * step);
+    });
+    if (at > 0) blocks.splice(i, 1, { side, pieces: own.slice(0, at) }, { side, pieces: own.slice(at) });
+  }
   /** Names of speakers, terms of a list: each in the type of the text and level with a line of it, mostly one that begins anew. */
   const labels = (block: Piece[]) => {
     if (block.length < 2) return false;
@@ -664,6 +783,9 @@ function asideOf(rows: Piece[][], margin: Margin): Piece[][] {
   }
   for (const b of blocks) {
     if (b.side < 0 && labels(b.pieces)) continue;
+    // a stop and a closing quote that hang out of the line are its own
+    const said = spoken(b.pieces);
+    if (said && /^[।॥|,.;:!?'"‘’“”)\]-]+$/.test(said)) continue;
     // a number well out in the right margin belongs to the page, not to the line
     if (!(b.side > 0 && b.pieces.every((p) => p.x > right + p.size)) && !b.pieces.some((p) => p.end - p.x > 2.6 * p.size && p.glyphs.filter((g) => !g.space).length > 3)) continue;
     // the line of the body level with its first line, or the next below

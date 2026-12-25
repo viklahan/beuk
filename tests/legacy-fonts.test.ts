@@ -7,10 +7,11 @@ import { compose, HOOK, DOT, REPH } from "../src/legacy/compose.js";
 import { readDocx } from "../src/legacy/docx.js";
 import { rescue } from "../src/legacy/index.js";
 import { LanguageModel } from "../src/legacy/language.js";
+import { layOut, toParagraphs, type Placed, type Rule } from "../src/legacy/layout.js";
 import { readPdf } from "../src/legacy/pdf.js";
 import { boxOf, frameOf, isBox, isHeadline, isSpeck, joined, picture, ShapeReader, tidy, undotted } from "../src/legacy/shape.js";
 import { FontFile } from "../src/legacy/sfnt.js";
-import { looksLatin } from "../src/legacy/solve.js";
+import { bowed, looksLatin } from "../src/legacy/solve.js";
 import { labelIn, tableNamed } from "../src/legacy/tables.js";
 import type { Glyph, GlyphShape, LegacyDocument, LegacyFont } from "../src/legacy/types.js";
 
@@ -553,4 +554,65 @@ test("a danda pushed to the end of the line of verse has no space before it", ()
     });
   });
   assert.deepEqual(wrongWords(rescue(doc, reader, models).text, book.text), []);
+});
+
+/** Lines of text set by hand, as the second look at a page sees them: every letter says what it reads as. */
+const setLines = (at: { x: number; y: number; s: string; gap?: number }[], size = 11): Placed[] =>
+  at.flatMap(({ x, y, s, gap = 0.3 }) => [...s].flatMap((c): Placed[] => {
+    const wide = (c === " " ? gap : 0.45) * size, g = { font: "f", code: c.codePointAt(0)!, x, y, end: x + wide, ink: x + wide * 0.95, size, page: 1, space: c === " ", say: c };
+    x += wide;
+    return [g];
+  }));
+const readLines = (placed: Placed[], rules: Rule[] = []) => {
+  const { lines, notes } = layOut(placed, rules);
+  return toParagraphs(lines, notes).map((p) => p.map((g) => (g.code === -1 ? " " : String.fromCodePoint(g.code))).join("")).join(" ").replace(/\s+/g, " ").trim();
+};
+
+test("second look: verse in two columns whose lines share their baselines goes by its dandas and numbers", () => {
+  const verse = (n: number) => [`कमल नयन सम सदन ${n} मन।`, `सुमन चरण रज सरस भजन।`, `पवन सदन गत नगर नमन।`, `भजन करत नर सकल॥`];
+  const at: { x: number; y: number; s: string }[] = [], plain: typeof at = [];
+  for (const c of [0, 1]) for (const v of [0, 1]) verse(2 * c + v).forEach((s, l) => {
+    plain.push({ x: 60 + 160 * c, y: 700 - 15 * (4 * v + l), s });
+    at.push({ x: 60 + 160 * c, y: 700 - 15 * (4 * v + l), s: l === 3 ? `भजन करत नर॥${2 * c + v + 1}॥` : s });
+  });
+  for (const set of [plain, at]) assert.equal(readLines(setLines([...set].sort((a, b) => b.y - a.y || a.x - b.x))), set.map((p) => p.s).join(" "));
+});
+
+test("second look: one verse stretched to full width is not two columns, whatever stands over it", () => {
+  // the wide spaces fall nearly under each other, and the line above ends in a double danda too
+  const rows: [number, string][][] = [[[40, "धरण कर लय भजन नमन॥५॥"]], [[52, "बदन पइठ पन सकल सम"], [211, "बहर नगर नमन गत आव।"]],
+    [[52, "मग बद तह सरस कमल"], [205, "सर सकल सदन रज नव॥"]], [[52, "मह सरनह जह रजत मन"], [206, "लग कमल चरण तब पठव।"]],
+    [[52, "बध बल मरम भजन जल"], [201, "तर मन कहत सब पव॥६॥"]]];
+  const at = rows.flatMap((r, i) => r.map(([x, s]) => ({ x, y: 700 - 20 * i, s, gap: 0.45 })));
+  at.unshift({ x: 40, y: 720, s: "नगर पवन कमल नयन सुमन चरण सदन भजन करत", gap: 0.3 });
+  assert.equal(readLines(setLines(at, 14)), at.map((p) => p.s).join(" "));
+});
+
+test("strokes that outline the letters rule no table", () => {
+  const at = [0, 1, 2, 3, 4, 5].map((i) => ({ x: 60, y: 700 - 15 * i, s: "नगर पवन कमल नयन सुमन चरण" }));
+  const placed = setLines(at), rules: Rule[] = placed.filter((g) => !g.space && g.y < 680).flatMap((g) => [0, 0.4].flatMap((d): Rule[] => [
+    { level: true, at: g.y - 1 + d * 25, from: g.x, to: g.end }, { level: false, at: g.x + d * 11, from: g.y - 1, to: g.y + 9 }]));
+  const { lines } = layOut(placed, rules);
+  assert.equal(lines.length, at.length);
+  assert.ok(lines.every((l) => !l.cells && !l.apart), "taken for a table");
+  assert.equal(readLines(placed, rules), at.map((p) => p.s).join(" "));
+});
+
+test("a solid disc is a bullet; the bow with a dot is the chandrabindu in Hindi", () => {
+  const doc = made(() => ""), disc = 9002, round = Array.from({ length: 32 }, (_, i) => (i * Math.PI) / 16).flatMap((a) => [0.35 + 0.25 * Math.cos(a), 0.3 + 0.25 * Math.sin(a)]);
+  doc.fonts.get("f1")!.shapes.set(disc, { advance: 0.7, contours: [Float64Array.from(round)] });
+  for (const p of doc.paragraphs) p.unshift({ font: "f1", code: disc }, { font: "f1", code: -1 });
+  const text = bare(rescue(doc, reader, models).text);
+  assert.equal(text.match(/•/g)?.length, doc.paragraphs.length);
+  assert.deepEqual(wrongWords(text.replaceAll("• ", ""), book.text), []);
+  assert.equal(bowed("यहॉं ऑंख मॅं"), "यहाँ ऑंख मँ");
+});
+
+test("the number of a stanza between dandas stands apart from the line's own stop", () => {
+  const doc = made(() => ""), danda = slotOf("।"), p = doc.paragraphs[0].slice(0, 8);
+  let x = 0;
+  const wide = (g: Glyph) => (g.code === -1 ? 0.3 : doc.fonts.get("f1")!.shapes.get(g.code)!.advance);
+  const stop = [danda, danda, -1, danda].map((code): Glyph => ({ font: "f1", code, ...(code === -1 ? { gap: true } : {}) }));
+  doc.paragraphs.push([...p, ...stop].map((g) => { const out = { ...g, x, y: 0, size: 1 }; x += g.gap ? 0.8 : wide(g); return out; }));
+  assert.match(bare(rescue(doc, reader, models).text), /।। ।$/);
 });

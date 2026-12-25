@@ -2,7 +2,7 @@
 import { compose, STRAY } from "./compose.js";
 import type { LanguageModel } from "./language.js";
 import type { ShapeReader } from "./shape.js";
-import { looksLatin, LOST, Solver, type Solution } from "./solve.js";
+import { bowed, looksLatin, LOST, Solver, type Solution } from "./solve.js";
 import { boxOf } from "./shape.js";
 import type { Glyph, LegacyDocument } from "./types.js";
 
@@ -26,6 +26,8 @@ function visarga(text: string, models: LanguageModel[], sanskrit = false): strin
     let yes = -Infinity, no = -Infinity;
     for (const l of models) { yes = Math.max(yes, l.word(stem + "ः") ?? -Infinity); no = Math.max(no, l.word(stem) ?? -Infinity); }
     if (sanskrit) return stem + "ः";
+    // endings only Sanskrit has
+    if (yes === -Infinity && no === -Infinity && /(भि|भ्य|[ैो])$/.test(stem)) return stem + "ः";
     if (yes === -Infinity && no === -Infinity) return m;
     return stem + (yes > no - 2.5 ? "ः" : ":");
   });
@@ -37,10 +39,14 @@ function visarga(text: string, models: LanguageModel[], sanskrit = false): strin
  */
 function sanskritOf(words: string[], known: (w: string) => number): "yes" | "maybe" | "no" {
   const own = words.map((w) => w.match(/[\u0900-\u0963]{2,}/g)?.[0] ?? "").filter(Boolean);
+  // a row of a declension: गुरुः गुरू गुरवः
+  const marked = own.length > 1 ? words.filter((w) => /[\u0904-\u0963][:ः][,।]?$/.test(w)).length : 0;
+  if (marked > 1 && marked > 0.5 * own.length) return "yes";
   if (own.length < 3) return own.some((w) => known(w) === -Infinity) ? "maybe" : "no";
   const strange = own.filter((w) => known(w) === -Infinity).length;
-  const signs = own.filter((w) => /\u094d$|ऽ/.test(w)).length + (words.some((w) => w.includes("॥")) ? 1 : 0) + words.filter((w) => /[\u0904-\u0963][:ः]।?$/.test(w)).length / 2;
-  return signs >= Math.max(1, 0.08 * own.length) && strange >= 0.4 * own.length ? "yes" : signs > 0 && strange >= 0.2 * own.length ? "maybe" : "no";
+  const signs = own.filter((w) => /\u094d$|ऽ/.test(w)).length + (words.some((w) => /॥|।।/.test(w)) ? 1 : 0) + words.filter((w) => /[\u0904-\u0963][:ः]।?$/.test(w)).length / 2;
+  if (signs >= 3 && signs >= 0.3 * own.length) return "yes";
+  return signs >= Math.max(1, 0.08 * own.length) && strange >= (signs >= 2 ? 0.3 : 0.4) * own.length ? "yes" : signs > 0 && strange >= 0.2 * own.length ? "maybe" : "no";
 }
 
 const NARROW = 0.3; // of an em
@@ -75,7 +81,9 @@ function settle(doc: LegacyDocument, solver: Solver): boolean {
     const out: Glyph[] = [];
     for (let i = 0; i < p.length; i++) {
       const g = p[i], next = p[i + 1];
-      if (g.gap && next && next.code !== -1 && /^[।॥]$/.test(labelOf(next)) && i > 0 && p[i - 1].code !== -1 && (written || (hair && (next.x! - g.x! < NARROW * next.size! || lastOf(p, i + 1))))) continue;
+      // but the number of a stanza, set far off between dandas, is no part of the line's own stop
+      const stop = i > 0 && /^[।॥]$/.test(labelOf(p[i - 1]));
+      if (g.gap && next && next.code !== -1 && /^[।॥]$/.test(labelOf(next)) && i > 0 && p[i - 1].code !== -1 && !(stop && next.x! - g.x! > NARROW * next.size!) && (written || (hair && (next.x! - g.x! < NARROW * next.size! || lastOf(p, i + 1))))) continue;
       let j = i;
       if (g.code !== -1 && g.x !== undefined && /^[-–]$/.test(labelOf(g))) while (p[j + 1]?.font === g.font && p[j + 1].code === g.code && p[j + 1].x! - p[j].x! < (wide(g) + 0.03) * g.size!) j++;
       const long = j > i ? (p[j].x! - g.x!) / g.size! + wide(g) : 0;
@@ -92,8 +100,22 @@ function settle(doc: LegacyDocument, solver: Solver): boolean {
 export function rescue(doc: LegacyDocument, reader: ShapeReader, models: LanguageModel[], progress?: (done: number) => void): Rescue {
   const solver = new Solver(doc, reader, models);
   const solution = solver.solve(progress);
+  if (doc.arrange) {
+    const before = doc.paragraphs;
+    try {
+      doc.arrange((font, code) => solution.codes[solver.indexOf(font, code)]?.label ?? "");
+      // what was found to be a space is none of the letters
+      for (const p of doc.paragraphs) for (const g of p) if (g.code !== -1 && solver.indexOf(g.font, g.code) < 0) g.code = -1;
+    } catch { doc.paragraphs = before; }
+  }
   const tight = settle(doc, solver);
   const known = (w: string) => { let best = -Infinity; for (const l of models) best = Math.max(best, l.word(w) ?? -Infinity); return best; };
+  /** The bow and the dot drawn as two pieces: the chandrabindu in Hindi, and in Marathi where that makes a known word. */
+  const bow = (t: string) => {
+    if (!/[ॅॉ]ं/.test(t)) return t;
+    const w = (x: string) => x.match(/[\u0900-\u0963]{2,}/g)?.every((p) => known(p) > -Infinity) ?? false, b = bowed(t);
+    return solution.language === "hi" ? (w(t) && !w(b) ? t : b) : w(b) && !w(t) ? b : t;
+  };
   // a word the book itself keeps using is a term of its subject, not a slip
   const often = new Map<string, number>();
   for (const w of solution.words) { const t = compose(w.codes.map((c) => solution.codes[c].label)).text.replace(/[^\u0900-\u0963]/g, ""); often.set(t, (often.get(t) ?? 0) + w.count); }
@@ -134,30 +156,41 @@ export function rescue(doc: LegacyDocument, reader: ShapeReader, models: Languag
     }
     return sanskritOf(raws, known);
   });
+  // a book of Sanskrit, or of its grammar
+  const all = verse.filter((v) => v === "yes").length > 0.3 * doc.paragraphs.filter((p) => p.filter((g) => g.code === -1).length > 1).length;
   let words = 0, unsure = 0;
   const lines: string[] = [], made: NonNullable<Rescue["made"]> = [];
   for (const [paragraph, p] of doc.paragraphs.entries()) {
     const out: string[] = [];
-    const sanskrit = verse[paragraph] === "yes" || (verse[paragraph] === "maybe" && (verse[paragraph - 1] === "yes" || verse[paragraph + 1] === "yes"));
+    const sanskrit = verse[paragraph] === "yes" || (all && verse[paragraph] === "maybe") || (verse[paragraph] === "maybe" && (verse[paragraph - 1] === "yes" || verse[paragraph + 1] === "yes"));
     let from = 0, at = 0;
+    /** What the next word of the paragraph says. */
+    const ahead = () => {
+      const l: number[] = [];
+      for (let i = at; i < p.length && (p[i].code !== -1 || !l.length); i++) if (p[i].code !== -1) l.push(solver.indexOf(p[i].font, p[i].code));
+      return compose(l.map((c) => solution.codes[c]?.label ?? "")).text;
+    };
+    let stray = false;
     let w: number[] = [], unread = false, odd = false, glued = false;
     const end = () => {
       if (!w.length) return;
-      const { text: raw, bad } = compose(w.map((c) => solution.codes[c].label));
+      const joint = compose(w.map((c) => solution.codes[c].label)), { bad } = joint, raw = bow(joint.text);
       words++;
       // a bare figure or stop in a font that could not be read is still what it says
       const hurt = w.some((c) => solver.hurt.has(c)), lost = (unread && !raw) || (hurt && !raw.replaceAll(LOST, "").replaceAll(STRAY, ""));
-      const doubt = lost || hurt || (unread && !/^[\d\s.,:;()\-–/]*$/.test(raw)) || (odd && looksLatin([raw]) < 1) || bad > 0 || doubtful(w, raw);
+      // half a letter that stands alone before a number is the drawing of a bullet: it is left out, and the number marked
+      if (/^([\u0915-\u0939]\u094d)+$|^ि$/.test(raw) && /^\(?[0-9०-९]{1,3}[.)]?/.test(ahead())) { stray = true; w = []; return; }
+      const doubt = stray || lost || hurt || (unread && !/^[\d\s.,:;()\-–/]*$/.test(raw)) || (odd && looksLatin([raw]) < 1) || bad > 0 || doubtful(w, raw);
       if (doubt) unsure++;
       // a word nothing is known of leaves a mark, not a hole
-      const text = lost ? STRAY : visarga(raw.replaceAll(STRAY, "").replaceAll(LOST, STRAY), models, sanskrit).replace(/(?<=[०-९])[॰0]|[॰0](?=[०-९])/g, "०");
+      const text = lost ? STRAY : visarga(raw.replaceAll(STRAY, "").replaceAll(LOST, STRAY), models, sanskrit || (/[:ः]$/.test(raw) && /^[।॥]/.test(ahead()))).replace(/(?<=[०-९])[॰0]|[॰0](?=[०-९])/g, "०");
       if (text && glued) {
         const before = out.pop()!, sure = !doubt && !before.startsWith("⟦");
         out.push(sure ? before + text : `⟦${(before + text).replace(/[⟦⟧]/g, "")}⟧`);
         const last = made[made.length - 1];
         last.to = at; last.text += text; last.unsure ||= doubt;
       } else if (text) { out.push(doubt ? `⟦${text}⟧` : text); made.push({ paragraph, from, to: at, text, unsure: doubt }); }
-      glued = false;
+      glued = false; stray = false;
       w = []; unread = false; odd = false;
     };
     for (; at < p.length; at++) {

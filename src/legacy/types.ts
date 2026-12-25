@@ -37,4 +37,6 @@ export interface LegacyDocument {
   fonts: Map<string, LegacyFont>;
   paragraphs: Glyph[][];
   notes: string[];
+  /** Lays the pages out once more now that the letters are known: stanza numbers and dandas tell columns from rows. */
+  arrange?(say: (font: string, code: number) => string): void;
 }
