@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { readBookWithEngine } from './engine';
-import { anyCheckOn, resolveChecks } from './events';
+import { anyCheckOn, effectiveChecksForSkills, resolveChecks } from './events';
 import type { T } from './MarksPanels';
 import { createWorkerSceneReader, type ManagedSceneReader } from './model/client';
 import {
@@ -27,7 +27,7 @@ type Props = {
   onReport: (report: Report | null) => void;
 };
 
-type RunState = 'idle' | 'reading' | 'paused' | 'done' | 'error';
+type RunState = 'idle' | 'reading' | 'paused' | 'partial' | 'done' | 'error';
 
 export function ModelPanel({ t, bookId, input, readOnly, onReport }: Props) {
   const manifest = activeModelManifest();
@@ -39,7 +39,7 @@ export function ModelPanel({ t, bookId, input, readOnly, onReport }: Props) {
   const [dlError, setDlError] = useState(false);
 
   const [runState, setRunState] = useState<RunState>('idle');
-  const [progress, setProgress] = useState<{ done: number; total: number }>({ done: 0, total: 0 });
+  const [progress, setProgress] = useState<{ done: number; total: number; failed: number }>({ done: 0, total: 0, failed: 0 });
 
   const dlAbortRef = useRef<AbortController | null>(null);
   const readAbortRef = useRef<AbortController | null>(null);
@@ -67,7 +67,7 @@ export function ModelPanel({ t, bookId, input, readOnly, onReport }: Props) {
   if (!filled) return null;
 
   const sizeMb = modelDownloadSizeMb(manifest);
-  const hasEnabledChecks = anyCheckOn(resolveChecks(manifest.checks));
+  const hasEnabledChecks = anyCheckOn(effectiveChecksForSkills(resolveChecks(manifest.checks), manifest.skills));
 
   const startDownload = async () => {
     if (downloading || readOnly) return;
@@ -125,15 +125,23 @@ export function ModelPanel({ t, bookId, input, readOnly, onReport }: Props) {
         checks: manifest.checks,
         signal: ac.signal,
         onProgress: (done, total) => {
-          if (mountedRef.current) setProgress({ done, total });
+          if (mountedRef.current) setProgress({ done, total, failed: 0 });
         },
       });
       if (!mountedRef.current) return;
       onReport(res.report);
-      if (res.stats.aborted) {
+      const readCount = Math.max(0, res.stats.scenes - res.stats.failed);
+      if (res.stats.startupError || (res.stats.scenes > 0 && res.stats.failed >= res.stats.scenes)) {
+        setProgress({ done: readCount, total: res.stats.scenes, failed: res.stats.failed });
+        setRunState('error');
+      } else if (res.stats.aborted) {
+        setProgress({ done: res.stats.cacheHits + res.stats.cacheMisses, total: res.stats.scenes, failed: res.stats.failed });
         setRunState('paused');
+      } else if (res.stats.failed > 0) {
+        setProgress({ done: readCount, total: res.stats.scenes, failed: res.stats.failed });
+        setRunState('partial');
       } else {
-        setProgress({ done: res.stats.scenes, total: res.stats.scenes });
+        setProgress({ done: res.stats.scenes, total: res.stats.scenes, failed: 0 });
         setRunState('done');
       }
     } catch {
@@ -165,7 +173,7 @@ export function ModelPanel({ t, bookId, input, readOnly, onReport }: Props) {
     if (!mountedRef.current) return;
     setCached(false);
     setRunState('idle');
-    setProgress({ done: 0, total: 0 });
+    setProgress({ done: 0, total: 0, failed: 0 });
     onReport(null);
   };
 
@@ -204,12 +212,17 @@ export function ModelPanel({ t, bookId, input, readOnly, onReport }: Props) {
             </>
           ) : (
             <button type="button" className="tb-btn" id="btnHouseModelRead" onClick={() => void startReading()}>
-              {runState === 'paused' ? t('ared.mResume') : t('ared.mRead')}
+              {runState === 'paused' ? t('ared.mResume') : runState === 'partial' ? t('ared.mRetryFailed') : t('ared.mRead')}
             </button>
           )}
           {runState === 'paused' && progress.total > 0 && (
             <span className="ared-sub" role="status">
               {t('ared.mPaused', { done: String(progress.done), total: String(progress.total) })}
+            </span>
+          )}
+          {runState === 'partial' && progress.total > 0 && (
+            <span className="ared-warn" role="status">
+              {t('ared.mPartial', { read: String(progress.done), failed: String(progress.failed) })}
             </span>
           )}
           {runState === 'done' && progress.total > 0 && (

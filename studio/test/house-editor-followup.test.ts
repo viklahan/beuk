@@ -76,6 +76,11 @@ describe('1. filter cut inverted safety rule', () => {
     'Sera saw that coat & walked away.',
     'He saw that it was late & sat down.',
     'She realised that lamp before dusk fell.',
+    // Point 7: bare common noun directly after "that" (pointing at a thing)
+    'He saw that coat he had lost.',
+    'Nora noticed that man who stood by the gate.',
+    'Bram saw that door was shut.',
+    'She realised that glass was cracked.',
   ])('offers nothing when unsafe: %s', (sentence) => {
     expect(cutOf(sentence)).toBeNull();
   });
@@ -99,6 +104,8 @@ describe('2. looking-back openers silence gone and injury', () => {
     ['gone', [CH1, 'On tape, Bram read the harbour tallies aloud.'], GONE],
     ['gone', [CH1, 'In 1987, Bram painted the hull dark green.'], GONE],
     ['gone', [CH1, 'When he was alive, Bram painted the harbour skiffs.'], GONE],
+    ['gone', [CH1, 'While he lived, Bram kept the ledger in the loft.'], GONE],
+    ['gone', [CH1, 'While Bram was alive, he built cedar skiffs.'], GONE],
     ['gone', [CH1, 'Once, Bram carried salt up from the cove.'], GONE],
     ['injury', [CH1, 'In her childhood, Nora ran along the seawall every summer.'], HURT_FOOT],
     ['injury', [CH1, 'Before her accident, Nora lifted iron kettles with both hands.'], HURT_HAND],
@@ -181,7 +188,9 @@ describe('5. injury verbs with two meanings and active use of both hands', () =>
     [[CH1, 'Nora ran out of lamp oil before dusk.'], HURT_FOOT],
     [[CH1, 'Nora ran into Bram at the fish market.'], HURT_FOOT],
     [[CH1, 'Nora ran into an old friend by the harbour.'], HURT_FOOT],
+    [[CH1, 'Nora ran into trouble at the customs gate.'], HURT_FOOT],
     [[CH1, 'Nora climbed into bed and blew out the lamp.'], HURT_FOOT],
+    [[CH1, 'Nora climbed between the sheets and closed her eyes.'], HURT_FOOT],
     [[CH1, 'Nora jumped into bed before the chill set in.'], HURT_FOOT],
     [[CH1, 'Nora kicked herself for leaving the tally sheet behind.'], HURT_FOOT],
     [[CH1, 'Nora jumped at the sharp knock on the pane.'], HURT_FOOT],
@@ -247,6 +256,9 @@ describe('7. smaller fixes: opening, clock, leftover', () => {
     ['Night fell over the ridge.\n\nAt first light the fog thinned. At noon Bram walked in.'],
     ['Night fell over the ridge.\n\nBirdsong filled the orchard. At noon Bram walked in.'],
     ['Night fell over the ridge.\n\nAt cock-crow the ferry bell rang. At noon Bram walked in.'],
+    ['Night fell over the ridge.\n\nAfter two cock-crows the lane stirred. At noon Bram walked in.'],
+    ['Night fell over the ridge.\n\nNora got dressed before the bell rang. At noon Bram walked in.'],
+    ['Night fell over the ridge.\n\nNora rose, washed, and dressed. At noon Bram walked in.'],
     ['Night fell over the ridge.\n\nNora rose to wash and dress. At noon Bram walked in.'],
   ])('clock stays silent after getting up, breakfast, first light, or birdsong: %s', (ch) => {
     expect(find([ch]).some((f) => f.kind === 'clock')).toBe(false);

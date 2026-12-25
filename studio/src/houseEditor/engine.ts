@@ -1,6 +1,9 @@
 import {
   anyCheckOn,
+  effectiveChecksForSkills,
+  ModelStartupError,
   resolveChecks,
+  tasksForChecks,
   validateSceneReading,
   type CheckSwitches,
   type SceneReader,
@@ -45,6 +48,7 @@ export type EngineStats = {
   failed: number;
   aborted: boolean;
   skipped: boolean;
+  startupError?: string;
 };
 
 export type EngineResult = {
@@ -78,9 +82,10 @@ function filterTargetsForScene(
  *  report, stop immediately if the book is forgotten, prune stale fingerprints, and replay the full ledger. */
 export async function readBookWithEngine(opts: EngineOptions): Promise<EngineResult> {
   const baseReport = read(opts.input);
-  const checks = resolveChecks(opts.reader?.checks, opts.checks);
+  const rawChecks = resolveChecks(opts.reader?.checks, opts.checks);
+  const checks = effectiveChecksForSkills(rawChecks, opts.reader?.skills);
 
-  // Fast path: with all switches off or no reader or non-English book, behave identically to Part 1
+  // Fast path: with all effective switches off or no reader or non-English book, behave identically to Part 1
   if (!opts.reader || !anyCheckOn(checks) || reads(opts.input.lang) !== 'all') {
     return {
       report: baseReport,
@@ -90,6 +95,7 @@ export async function readBookWithEngine(opts: EngineOptions): Promise<EngineRes
   }
 
   const reader = opts.reader;
+  const activeTasks = tasksForChecks(checks, reader.skills);
   const cache = opts.cache ?? defaultSceneCache;
   const yieldFrame = opts.yieldFrame ?? defaultYield;
   const rs = readSections(opts.input.sections);
@@ -135,6 +141,7 @@ export async function readBookWithEngine(opts: EngineOptions): Promise<EngineRes
   let cacheMisses = 0;
   let failed = 0;
   let aborted = false;
+  let startupError: string | undefined;
   let done = 0;
   const total = scenes.length;
 
@@ -145,7 +152,7 @@ export async function readBookWithEngine(opts: EngineOptions): Promise<EngineRes
         break;
       }
 
-      const { fp, foundPeople } = await sceneFingerprint(sc.text, opts.input.people, reader.revision);
+      const { fp, foundPeople } = await sceneFingerprint(sc.text, opts.input.people, reader.revision, activeTasks);
       if (isStopped()) {
         aborted = true;
         break;
@@ -175,6 +182,7 @@ export async function readBookWithEngine(opts: EngineOptions): Promise<EngineRes
               at: sc.at,
               people: foundPeople,
               filterTargets: filterTargetsForScene(baseReport.flags, sc.secId, sc.sceneStart, sc.sceneEnd),
+              tasks: activeTasks,
             },
             internalCtrl.signal,
           );
@@ -197,9 +205,15 @@ export async function readBookWithEngine(opts: EngineOptions): Promise<EngineRes
           if (!isStopped()) {
             await cache.put(opts.bookId, fp, reading).catch(() => false);
           }
-        } catch {
+        } catch (err) {
           if (isStopped()) {
             aborted = true;
+            break;
+          }
+          // If the model cannot start at all, stop immediately instead of retrying on every scene
+          if (err instanceof ModelStartupError || (err instanceof Error && err.name === 'ModelStartupError')) {
+            startupError = err.message || 'Model failed to start.';
+            failed = total - done;
             break;
           }
           // Reader threw on this scene: skip it, do not cache it, keep Part 1 & scenes already read
@@ -220,8 +234,8 @@ export async function readBookWithEngine(opts: EngineOptions): Promise<EngineRes
       await yieldFrame();
     }
 
-    // Only prune stale fingerprints when the whole book was scanned without abort/forget
-    if (!aborted && !isStopped()) {
+    // Only prune stale fingerprints when the whole book was scanned without abort/forget/startupError
+    if (!aborted && !startupError && !isStopped()) {
       await cache.prune(opts.bookId, activeFingerprints).catch(() => undefined);
     }
   } finally {
@@ -233,6 +247,14 @@ export async function readBookWithEngine(opts: EngineOptions): Promise<EngineRes
   return {
     report,
     readings,
-    stats: { scenes: total, cacheHits, cacheMisses, failed, aborted, skipped: false },
+    stats: {
+      scenes: total,
+      cacheHits,
+      cacheMisses,
+      failed,
+      aborted,
+      skipped: false,
+      ...(startupError ? { startupError } : {}),
+    },
   };
 }

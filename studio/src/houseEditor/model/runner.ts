@@ -1,9 +1,12 @@
 import {
+  effectiveChecksForSkills,
   resolveChecks,
+  tasksForChecks,
   type Change,
   type CheckSwitches,
   type FilterVerdict,
   type Mention,
+  type ModelSkill,
   type Passage,
   type PassageKind,
   type SceneEvent,
@@ -19,10 +22,13 @@ import { padToMultipleOf8, reconstructFocusOffsets, tokenRangeToCharSpan } from 
 
 /* Part 3.1 & 3.2 — Pure inference runner for the multi-head ONNX model.
    Runs identically in the browser Web Worker (worker.ts) and in unit tests with a hand-written fake session.
-   - Inputs (all int64, shape [1, length], <= 512, padded to a multiple of 8): input_ids, attention_mask, focus.
+   - Inputs (all int64, shape [1, length], <= card.maxTokens, padded to a multiple of 8):
+     input_ids, attention_mask, focus.
+   - Long inputs use `longest_first` truncation while preserving all special tokens; never runs a task with empty focus.
    - Outputs (raw scores): change (12), kind (7), weather (2), verdict (3), when (3), spans (tokens x 6).
    - Label order is read strictly from the validated ModelCard, never hardcoded.
-   - Runs details (when, spans) ONLY where a change >= threshold was found, and filter ONLY on Part 1 filter targets. */
+   - Runs ONLY tasks that are trained in `card.skills` AND needed by switched-on checks; runs details only where a
+     change fired, and runs filter only on Part 1 filter targets (and never answers "cut" when `card.cutLine === null`). */
 
 export type RawTensor = {
   data: Float32Array | number[];
@@ -112,7 +118,10 @@ function padIdOf(tokenizer: TokenizerLike): number {
   return 0;
 }
 
-/** Encode a single text or a `(firstText, judgedText)` pair and construct the exact `focus` mask
+type TokPair = { id: number; tok: string };
+
+/** Encode a single text or a `(firstText, judgedText)` pair using `longest_first` truncation to `maxTokens` while
+ *  preserving every special token (`[CLS]`, middle `[SEP]`, trailing `[SEP]`), and build the exact `focus` mask
  *  (1 strictly on non-special tokens of `judgedText`, 0 on firstText, special tokens, and padding). */
 export function encodeWithFocus(
   tokenizer: TokenizerLike,
@@ -123,44 +132,111 @@ export function encodeWithFocus(
   padded: ReturnType<typeof padToMultipleOf8>;
   tokens: string[];
   focus: number[];
+  hasFocus: boolean;
 } {
   const enc = firstText
     ? tokenizer.encode(firstText, { text_pair: judgedText, add_special_tokens: true })
     : tokenizer.encode(judgedText, { add_special_tokens: true });
 
-  const ids = enc.ids.slice(0, maxTokens);
-  const tokens = enc.tokens.slice(0, maxTokens);
-  const mask = enc.attention_mask.slice(0, maxTokens);
-  const focus = new Array<number>(ids.length).fill(0);
+  const all: TokPair[] = enc.ids.map((id, i) => ({ id, tok: enc.tokens[i] ?? '' }));
+
+  let finalPairs: TokPair[];
+  let focus: number[];
 
   if (!firstText) {
-    for (let i = 0; i < tokens.length; i++) {
-      if (!SPECIAL_TOKEN_RE.test(tokens[i]!)) focus[i] = 1;
-    }
+    // Split single sequence into [lead special, content, trail special]
+    let leadEnd = 0;
+    while (leadEnd < all.length && SPECIAL_TOKEN_RE.test(all[leadEnd]!.tok)) leadEnd++;
+    let trailStart = all.length;
+    while (trailStart > leadEnd && SPECIAL_TOKEN_RE.test(all[trailStart - 1]!.tok)) trailStart--;
+
+    const lead = all.slice(0, leadEnd);
+    const trail = all.slice(trailStart);
+    const budget = Math.max(0, maxTokens - lead.length - trail.length);
+    const content = all.slice(leadEnd, trailStart).slice(0, budget);
+
+    finalPairs = [...lead, ...content, ...trail];
+    focus = [
+      ...lead.map(() => 0),
+      ...content.map(() => 1),
+      ...trail.map(() => 0),
+    ];
   } else {
-    // Pair encoding: skip initial special token(s), segment 1 tokens, and the middle separator(s),
-    // then mark non-special tokens of segment 2 until the trailing special token.
+    // Split pair sequence into [lead special, seg1, mid special, seg2, trail special]
+    const lead: TokPair[] = [];
+    const seg1: TokPair[] = [];
+    const mid: TokPair[] = [];
+    const seg2: TokPair[] = [];
+    const trail: TokPair[] = [];
+
     let stage: 'lead' | 'first' | 'mid' | 'second' | 'end' = 'lead';
-    for (let i = 0; i < tokens.length; i++) {
-      const special = SPECIAL_TOKEN_RE.test(tokens[i]!);
+    for (const item of all) {
+      const special = SPECIAL_TOKEN_RE.test(item.tok);
       if (stage === 'lead') {
-        if (!special) stage = 'first';
+        if (special) lead.push(item);
+        else {
+          stage = 'first';
+          seg1.push(item);
+        }
       } else if (stage === 'first') {
-        if (special) stage = 'mid';
+        if (special) {
+          stage = 'mid';
+          mid.push(item);
+        } else {
+          seg1.push(item);
+        }
       } else if (stage === 'mid') {
-        if (!special) {
+        if (special) mid.push(item);
+        else {
           stage = 'second';
-          focus[i] = 1;
+          seg2.push(item);
         }
       } else if (stage === 'second') {
-        if (special) stage = 'end';
-        else focus[i] = 1;
+        if (special) {
+          stage = 'end';
+          trail.push(item);
+        } else {
+          seg2.push(item);
+        }
+      } else {
+        trail.push(item);
       }
     }
+
+    // Exact `longest_first` truncation: trim the longer segment one token at a time from its end, keeping all special tokens
+    const budget = Math.max(0, maxTokens - lead.length - mid.length - trail.length);
+    let len1 = seg1.length;
+    let len2 = seg2.length;
+    let overflow = len1 + len2 - budget;
+    while (overflow > 0) {
+      if (len1 >= len2 && len1 > 0) {
+        len1--;
+      } else if (len2 > 0) {
+        len2--;
+      } else {
+        break;
+      }
+      overflow--;
+    }
+
+    const kept1 = seg1.slice(0, len1);
+    const kept2 = seg2.slice(0, len2);
+    finalPairs = [...lead, ...kept1, ...mid, ...kept2, ...trail];
+    focus = [
+      ...lead.map(() => 0),
+      ...kept1.map(() => 0),
+      ...mid.map(() => 0),
+      ...kept2.map(() => 1),
+      ...trail.map(() => 0),
+    ];
   }
 
+  const ids = finalPairs.map((x) => x.id);
+  const tokens = finalPairs.map((x) => x.tok);
+  const mask = finalPairs.map(() => 1);
   const padded = padToMultipleOf8(ids, mask, focus, padIdOf(tokenizer), maxTokens);
-  return { padded, tokens, focus };
+  const hasFocus = focus.some((v) => v === 1);
+  return { padded, tokens, focus, hasFocus };
 }
 
 /** Extract the best span for one role (columns `startCol` and `endCol` in `spans` of shape `[tokens, 6]`),
@@ -205,12 +281,16 @@ function extractRoleSpan(
   return { ...charSpan, text: judgedText.slice(charSpan.s, charSpan.e) };
 }
 
-/** Mark the target filter verb inside a sentence with `<<...>>` (3.1: `Mara <<saw>> that …`). */
+/** Point at the filter verb being judged: the first whole-word match OUTSIDE double quotation marks,
+ *  falling back to the first match anywhere (matching `mark_word` in training). */
 export function markFilterVerb(sentence: string, verb: string): string {
   const esc = verb.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const variants = verb === 'realised' ? 'reali[sz]ed' : esc;
-  const re = new RegExp(`\\b(${variants})\\b`, 'i');
-  return re.test(sentence) ? sentence.replace(re, '<<$1>>') : sentence;
+  const variants = verb.toLowerCase() === 'realised' || verb.toLowerCase() === 'realized' ? 'reali[sz]ed' : esc;
+  const re = new RegExp(`(?<![\\p{L}\\p{N}_])(?:${variants})(?![\\p{L}\\p{N}_])`, 'iu');
+  const bare = sentence.replace(/\u201c[^\u201d]*\u201d|"[^"]*"/g, (m) => '\0'.repeat(m.length));
+  const m = re.exec(bare) ?? re.exec(sentence);
+  if (!m) return sentence;
+  return `${sentence.slice(0, m.index)}<<${sentence.slice(m.index, m.index + m[0].length)}>>${sentence.slice(m.index + m[0].length)}`;
 }
 
 function checkAborted(signal?: AbortSignal): void {
@@ -227,11 +307,14 @@ export function createModelSceneReader(opts: {
   checks?: Partial<CheckSwitches>;
 }): SceneReader {
   const { revision, card, session, tokenizer } = opts;
-  const checks = resolveChecks(opts.checks);
+  const effectiveChecks = effectiveChecksForSkills(resolveChecks(opts.checks), card.skills);
+  const defaultTasks = tasksForChecks(effectiveChecks, card.skills);
 
   async function runTask(judgedText: string, firstText: string | null, signal?: AbortSignal) {
     checkAborted(signal);
-    const { padded, tokens, focus } = encodeWithFocus(tokenizer, judgedText, firstText, card.maxTokens);
+    const { padded, tokens, focus, hasFocus } = encodeWithFocus(tokenizer, judgedText, firstText, card.maxTokens);
+    // Never run a task with an empty focus mask
+    if (!hasFocus) return null;
     const out = await session.run({
       input_ids: padded.inputIds,
       attention_mask: padded.attentionMask,
@@ -244,9 +327,14 @@ export function createModelSceneReader(opts: {
 
   return {
     revision,
-    checks,
+    checks: effectiveChecks,
+    skills: [...card.skills],
     async readScene(input: SceneReadInput, signal?: AbortSignal): Promise<SceneReading> {
       checkAborted(signal);
+      const requested = new Set<ModelSkill>(input.tasks ?? defaultTasks);
+      const trained = new Set<ModelSkill>(card.skills);
+      const shouldRun = (skill: ModelSkill): boolean => trained.has(skill) && requested.has(skill);
+
       const [secRead] = readSections([{ id: input.secId, label: '', content: input.text }]);
       const paragraphs = secRead?.paragraphs ?? [];
       const who = whoIs(input.people);
@@ -255,105 +343,129 @@ export function createModelSceneReader(opts: {
       const events: SceneEvent[] = [];
       const filters: FilterVerdict[] = [];
 
-      // 1. Passage task: single text per paragraph -> kind + weather
-      for (const p of paragraphs) {
-        checkAborted(signal);
-        const pText = input.text.slice(p.s, p.e);
-        if (!pText.trim()) continue;
-        const { out } = await runTask(pText, null, signal);
-        const kindProbs = softmax(out.kind.data);
-        const bestKind = argmax(kindProbs);
-        const kind: PassageKind = card.labels.kind[bestKind.idx] ?? 'other';
-
-        const weatherProbs = softmax(out.weather.data);
-        const yesIdx = card.labels.weather.indexOf('yes' as WeatherLabel);
-        const yesProb = yesIdx >= 0 ? (weatherProbs[yesIdx] ?? 0) : 0;
-        passages.push({
-          s: p.s,
-          e: p.e,
-          weather: yesProb >= 0.5,
-          p: bestKind.p,
-          kind,
-        });
-      }
-
-      // 2. What changed + Details (when, spans) per sentence in scene order
-      const allSentences: { s: number; e: number; text: string }[] = [];
-      for (const p of paragraphs) {
-        for (const sen of p.sentences) {
-          const text = input.text.slice(sen.s, sen.e);
-          if (text.trim()) allSentences.push({ s: sen.s, e: sen.e, text });
-        }
-      }
-
-      for (let i = 0; i < allSentences.length; i++) {
-        checkAborted(signal);
-        const sen = allSentences[i]!;
-        const prevText = i > 0 ? allSentences[i - 1]!.text : null;
-
-        const { out: changeOut } = await runTask(sen.text, prevText, signal);
-        const triggered: { change: Change; p: number }[] = [];
-        for (let c = 0; c < card.labels.change.length; c++) {
-          const score = changeOut.change.data[c];
-          if (score === undefined) continue;
-          const prob = sigmoid(score);
-          if (prob >= card.changeThreshold) {
-            triggered.push({ change: card.labels.change[c]!, p: prob });
-          }
-        }
-
-        // Details run ONLY where a change was found (3.2)
-        for (const hit of triggered) {
+      // 1. Passage task: runs ONLY if 'passage' is trained AND needed by active checks
+      if (shouldRun('passage')) {
+        for (const p of paragraphs) {
           checkAborted(signal);
-          const { out: detOut, tokens, focus, length } = await runTask(sen.text, hit.change, signal);
-          const whenProbs = softmax(detOut.when.data);
-          const bestWhen = argmax(whenProbs);
-          const when: WhenLabel = card.labels.when[bestWhen.idx] ?? 'now';
+          const pText = input.text.slice(p.s, p.e);
+          if (!pText.trim()) continue;
+          const res = await runTask(pText, null, signal);
+          if (!res) continue;
+          const kindProbs = softmax(res.out.kind.data);
+          const bestKind = argmax(kindProbs);
+          const kind: PassageKind = card.labels.kind[bestKind.idx] ?? 'other';
 
-          const offsets = reconstructFocusOffsets(sen.text, tokens, focus);
-          const whoSpan = extractRoleSpan(detOut.spans, length, focus, sen.text, offsets, 0, 1);
-          const whatSpan = extractRoleSpan(detOut.spans, length, focus, sen.text, offsets, 2, 3);
-          const toSpan = extractRoleSpan(detOut.spans, length, focus, sen.text, offsets, 4, 5);
-
-          const toMention = (sp: { s: number; e: number; text: string } | null, resolvePerson: boolean): Mention | null => {
-            if (!sp) return null;
-            const person = resolvePerson ? matchPersonName(sp.text, input.people, who)?.id ?? null : null;
-            return { text: sp.text, s: sen.s + sp.s, e: sen.s + sp.e, person };
-          };
-
-          events.push({
-            s: sen.s,
-            e: sen.e,
-            change: hit.change,
-            when,
-            who: toMention(whoSpan, true),
-            what: toMention(whatSpan, false),
-            to: toMention(toSpan, true),
-            p: hit.p,
+          const weatherProbs = softmax(res.out.weather.data);
+          const yesIdx = card.labels.weather.indexOf('yes' as WeatherLabel);
+          const yesProb = yesIdx >= 0 ? (weatherProbs[yesIdx] ?? 0) : 0;
+          passages.push({
+            s: p.s,
+            e: p.e,
+            weather: yesProb >= 0.5,
+            p: bestKind.p,
+            kind,
           });
         }
       }
 
-      // 3. Filter skill: ONLY runs on filter sentences Part 1 rules already found (3.2)
-      for (const target of input.filterTargets) {
-        checkAborted(signal);
-        const rawSen = input.text.slice(target.s, target.e);
-        if (!rawSen.trim()) continue;
-        const idx = allSentences.findIndex((x) => x.s <= target.s && x.e >= target.e);
-        const prevText = idx > 0 ? allSentences[idx - 1]!.text : null;
-        const marked = markFilterVerb(rawSen, target.verb);
-        const { out: fOut } = await runTask(marked, prevText, signal);
-        const vProbs = softmax(fOut.verdict.data);
-        const bestV = argmax(vProbs);
-        const verdict: VerdictLabel = card.labels.verdict[bestV.idx] ?? 'keep';
-        filters.push({
-          s: target.s,
-          e: target.e,
-          verb: target.verb,
-          verdict,
-          p: bestV.p,
-          cutLine: card.filterCutLine,
-        });
+      const allSentences: { s: number; e: number; text: string }[] = [];
+      if (shouldRun('change') || shouldRun('filter')) {
+        for (const p of paragraphs) {
+          for (const sen of p.sentences) {
+            const text = input.text.slice(sen.s, sen.e);
+            if (text.trim()) allSentences.push({ s: sen.s, e: sen.e, text });
+          }
+        }
+      }
+
+      // 2. What changed + Details: runs ONLY if 'change' is trained AND needed by active checks
+      if (shouldRun('change')) {
+        for (let i = 0; i < allSentences.length; i++) {
+          checkAborted(signal);
+          const sen = allSentences[i]!;
+          const prevText = i > 0 ? allSentences[i - 1]!.text : null;
+
+          const changeRes = await runTask(sen.text, prevText, signal);
+          if (!changeRes) continue;
+          const triggered: { change: Change; p: number }[] = [];
+          for (let c = 0; c < card.labels.change.length; c++) {
+            const score = changeRes.out.change.data[c];
+            if (score === undefined) continue;
+            const prob = sigmoid(score);
+            if (prob >= card.changeThreshold) {
+              triggered.push({ change: card.labels.change[c]!, p: prob });
+            }
+          }
+
+          // Details run ONLY where a change was found
+          for (const hit of triggered) {
+            checkAborted(signal);
+            const detRes = await runTask(sen.text, hit.change, signal);
+            if (!detRes) continue;
+            const whenProbs = softmax(detRes.out.when.data);
+            const bestWhen = argmax(whenProbs);
+            const when: WhenLabel = card.labels.when[bestWhen.idx] ?? 'now';
+
+            const offsets = reconstructFocusOffsets(sen.text, detRes.tokens, detRes.focus);
+            const whoSpan = extractRoleSpan(detRes.out.spans, detRes.length, detRes.focus, sen.text, offsets, 0, 1);
+            const whatSpan = extractRoleSpan(detRes.out.spans, detRes.length, detRes.focus, sen.text, offsets, 2, 3);
+            const toSpan = extractRoleSpan(detRes.out.spans, detRes.length, detRes.focus, sen.text, offsets, 4, 5);
+
+            const toMention = (sp: { s: number; e: number; text: string } | null, resolvePerson: boolean): Mention | null => {
+              if (!sp) return null;
+              const person = resolvePerson ? matchPersonName(sp.text, input.people, who)?.id ?? null : null;
+              return { text: sp.text, s: sen.s + sp.s, e: sen.s + sp.e, person };
+            };
+
+            events.push({
+              s: sen.s,
+              e: sen.e,
+              change: hit.change,
+              when,
+              who: toMention(whoSpan, true),
+              what: toMention(whatSpan, false),
+              to: toMention(toSpan, true),
+              p: hit.p,
+            });
+          }
+        }
+      }
+
+      // 3. Filter skill: runs ONLY if 'filter' is trained AND needed AND only on Part 1 filter targets.
+      // When card.cutLine === null, no confidence level met the bar -> filter skill must NEVER answer "cut".
+      if (shouldRun('filter')) {
+        for (const target of input.filterTargets) {
+          checkAborted(signal);
+          const rawSen = input.text.slice(target.s, target.e);
+          if (!rawSen.trim()) continue;
+          if (card.cutLine === null) {
+            filters.push({
+              s: target.s,
+              e: target.e,
+              verb: target.verb,
+              verdict: 'keep',
+              p: 0,
+              cutLine: null,
+            });
+            continue;
+          }
+          const idx = allSentences.findIndex((x) => x.s <= target.s && x.e >= target.e);
+          const prevText = idx > 0 ? allSentences[idx - 1]!.text : null;
+          const marked = markFilterVerb(rawSen, target.verb);
+          const fRes = await runTask(marked, prevText, signal);
+          if (!fRes) continue;
+          const vProbs = softmax(fRes.out.verdict.data);
+          const bestV = argmax(vProbs);
+          const verdict: VerdictLabel = card.labels.verdict[bestV.idx] ?? 'keep';
+          filters.push({
+            s: target.s,
+            e: target.e,
+            verb: target.verb,
+            verdict,
+            p: bestV.p,
+            cutLine: card.cutLine,
+          });
+        }
       }
 
       return {

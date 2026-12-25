@@ -294,9 +294,9 @@ const sameLimbGroup = (a: BodyPart, b: BodyPart): boolean => UPPER_SET.has(a) ==
 const WEEKS_SKIP_RE =
   /\b(?:(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|several|many|some|a\s+few|\d+)\s+(?:weeks?|months?|years?)|a\s+(?:fortnight|month|season|year|decade)|(?:weeks?|months?|years?)\s+(?:later|passed|went\s+by|slipped\s+by|drifted\s+by|rolled\s+by|after|on)|(?:the\s+)?(?:next|following)\s+(?:month|season|spring|summer|autumn|fall|winter|year)|by\s+(?:spring|summer|autumn|fall|winter)|a\s+month\s+later|months?\s+later|years?\s+later|weeks?\s+later)\b/i;
 
-/** An `earlier` hurt placed long ago, in childhood, in a past year, or described as an old wound is not hurt now. */
+/** An `earlier` hurt placed long ago, in childhood (including "when she was <age>"), in a past year, or described as an old wound is not hurt now. */
 const OLD_WOUND_RE =
-  /\b(?:(?:(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|several|many|some|few|long)\s+)?(?:years?|months?|weeks?|decades?)\s+(?:ago|earlier|before)|long\s+ago|long\s+before|back\s+then|as\s+a\s+(?:child|boy|girl|kid|youth|lad|lass|teenager|young\s+(?:man|woman))|(?:in|during|from|since)\s+(?:(?:his|her|their|my|our)\s+)?(?:childhood|youth|boyhood|girlhood|infancy|teens|school\s+days|early\s+years|younger\s+days)|when\s+(?:he|she|they|I|\p{Lu}[\p{L}'-]+)\s+(?:was|were)\s+(?:young|little|small|a\s+(?:child|boy|girl|kid|lad|lass)|\d+|ten|twelve|fifteen|sixteen|eighteen|twenty)|(?:the\s+)?(?:year|summer|winter|spring|autumn|fall)\s+before|last\s+(?:year|summer|winter|spring|autumn|fall)|(?:in|during|back\s+in)\s+(?:(?:early|late|mid-?)\s+)?(?:1\d{3}|20\d{2}|the\s+(?:1\d{2}0s|20\d0s|war))|old\s+(?:wound|injury|break|fracture|scar))\b/iu;
+  /\b(?:(?:(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|several|many|some|few|long)\s+)?(?:years?|months?|weeks?|decades?)\s+(?:ago|earlier|before)|long\s+ago|long\s+before|back\s+then|as\s+a\s+(?:baby|toddler|child|boy|girl|kid|youth|lad|lass|teenager|young\s+(?:man|woman))|(?:in|during|from|since)\s+(?:(?:his|her|their|my|our)\s+)?(?:childhood|youth|boyhood|girlhood|infancy|teens|school\s+days|early\s+years|younger\s+days)|(?:when|while)\s+(?:he|she|they|I|\p{Lu}[\p{L}'-]+)\s+(?:was|were)\s+(?:young|little|small|a\s+(?:baby|toddler|child|boy|girl|kid|lad|lass|teenager|schoolboy|schoolgirl)|\d{1,2}(?:\s+years?\s+old)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty(?:[- ](?:one|two|three|four|five))?)|(?:the\s+)?(?:year|summer|winter|spring|autumn|fall)\s+before|last\s+(?:year|summer|winter|spring|autumn|fall)|(?:in|during|back\s+in)\s+(?:(?:early|late|mid-?)\s+)?(?:1\d{3}|20\d{2}|the\s+(?:1\d{2}0s|20\d0s|war))|old\s+(?:wound|injury|break|fracture|scar))\b/iu;
 
 /** Stable key for the sentence inside `sc` containing scene-relative span `[relS, relE)`. */
 function sentenceKeyOf(sc: BookScene, relS: number, relE: number): string {
@@ -939,7 +939,7 @@ export function combineWithLedger(
       const relS = f.s - sc.sceneStart;
       const relE = f.e - sc.sceneStart;
       const v = (sc.reading.filters ?? []).find((x) => x.s < relE && x.e > relS);
-      if (!v) continue;
+      if (!v || v.cutLine === null) continue;
       const cutLine = v.cutLine ?? 0.5;
       if (v.verdict === 'cut' && v.p >= cutLine) {
         kept.push({

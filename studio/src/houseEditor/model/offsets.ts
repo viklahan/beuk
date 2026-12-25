@@ -114,8 +114,15 @@ export function reconstructFocusOffsets(
       }
     }
     if (!matched) {
-      // Search forward up to 16 bytes for exact byte sequence (handles e.g. leading space/marker adjustments)
-      const limit = Math.min(utf8.length - tokBytes.length, byteCursor + 16);
+      // Skip any leading whitespace stripped by the tokenizer at the start of the text
+      let searchFrom = byteCursor;
+      if (byteCursor === 0) {
+        while (searchFrom < utf8.length && (utf8[searchFrom] === 0x20 || utf8[searchFrom] === 0x09)) {
+          searchFrom++;
+        }
+      }
+      // Search forward up to 32 bytes for exact byte sequence (handles leading spaces / whitespace merges)
+      const limit = Math.min(utf8.length - tokBytes.length, searchFrom + 32);
       for (let probe = byteCursor; probe <= limit; probe++) {
         let ok = true;
         for (let j = 0; j < tokBytes.length; j++) {

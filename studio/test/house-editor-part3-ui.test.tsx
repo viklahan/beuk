@@ -273,4 +273,77 @@ describe('Part 3 room UI', () => {
     second.view.unmount();
     expect(abortedOnClose).toBe(true);
   }, 15_000);
+
+  it('failed reading shows error when all scenes fail, and shows partial count with retry button when some fail', async () => {
+    const fakeBytes = Buffer.alloc(64, 3);
+    const filledManifest: HouseEditorManifest = {
+      schemaVersion: 1,
+      revision: 'ui-fail-1',
+      license: 'Apache-2.0',
+      credit: 'LitBank CC BY 4.0',
+      basePath: '/studio/house-editor-model/ui-fail-1/',
+      cacheKey: 'beuk-house-editor-model-ui-fail-1',
+      modelFile: 'm.onnx',
+      cardFile: 'card.json',
+      onnxruntimeWebVersion: '1.31.1',
+      checks: { ...DEFAULT_CHECKS, position: true },
+      files: [{ path: 'm.onnx', size: fakeBytes.length, sha256: sha256(fakeBytes) }],
+      ortFiles: [],
+    };
+    setModelManifestOverride(filledManifest);
+    setModelMarker(filledManifest.revision);
+
+    const chapters = [
+      { id: 's1', title: 'Chapter 1', content: 'Nora swept the pier.' },
+      { id: 's2', title: 'Chapter 2', content: 'Bram checked the winch.' },
+      { id: 's3', title: 'Chapter 3', content: 'Nora locked the shed.' },
+    ];
+
+    // Case A: all scenes fail -> must show error, NEVER "Finished reading"
+    configureModelClientHooks({
+      createReader: (m) => ({
+        revision: m.revision,
+        checks: m.checks,
+        async readScene() {
+          throw new Error('scene crashed');
+        },
+      }),
+    });
+    const first = await mountRoom(chapters);
+    fireEvent.click(room().querySelector('#btnHouseModelRead')!);
+    await waitFor(() => expect(room().querySelector('#houseModel [role="alert"]')).not.toBeNull());
+    expect(room().querySelector('#houseModel')?.textContent).not.toMatch(/Finished reading/i);
+    first.view.unmount();
+
+    // Case B: 1 of 3 fails -> shows "Read 2 scenes; 1 could not be read." and "Try failed scenes again";
+    // retrying reads ONLY the 1 failed scene (2 cached!) and then finishes cleanly!
+    await clearDb(SCENE_CACHE_DB);
+    let failS2Once = true;
+    const calls: string[] = [];
+    configureModelClientHooks({
+      createReader: (m) => ({
+        revision: m.revision,
+        checks: m.checks,
+        async readScene(inp) {
+          calls.push(inp.secId);
+          if (inp.secId === 's2' && failS2Once) {
+            failS2Once = false;
+            throw new Error('transient failure on s2');
+          }
+          return { events: [], passages: [{ s: 0, e: inp.text.length, weather: false, p: 0.9, kind: 'action' }], speakers: [] };
+        },
+      }),
+    });
+    const second = await mountRoom(chapters);
+    fireEvent.click(room().querySelector('#btnHouseModelRead')!);
+    await waitFor(() => expect(room().querySelector('#houseModel')?.textContent).toMatch(/Read 2 scenes; 1 could not be read/i));
+    expect(room().querySelector('#btnHouseModelRead')?.textContent).toMatch(/Try failed scenes again/i);
+    expect(calls).toEqual(['s1', 's2', 's3']);
+
+    // Retry failed scenes -> only s2 is re-read, then finishes!
+    fireEvent.click(room().querySelector('#btnHouseModelRead')!);
+    await waitFor(() => expect(room().querySelector('#houseModel')?.textContent).toMatch(/Finished reading 3 scenes/i));
+    expect(calls).toEqual(['s1', 's2', 's3', 's2']);
+    second.view.unmount();
+  }, 15_000);
 });

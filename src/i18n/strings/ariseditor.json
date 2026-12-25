@@ -162,7 +162,9 @@
       "ared.mDone": "Finished reading {total} scenes on this device.",
       "ared.mRemove": "Remove model",
       "ared.mReadError": "Could not finish reading with the model. Rules still work.",
-      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet."
+      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet.",
+      "ared.mPartial": "Read {read} scenes; {failed} could not be read.",
+      "ared.mRetryFailed": "Try failed scenes again"
     },
     "es": {
       "ared.name": "Aris",
@@ -325,7 +327,9 @@
       "ared.mDone": "Finished reading {total} scenes on this device.",
       "ared.mRemove": "Remove model",
       "ared.mReadError": "Could not finish reading with the model. Rules still work.",
-      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet."
+      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet.",
+      "ared.mPartial": "Read {read} scenes; {failed} could not be read.",
+      "ared.mRetryFailed": "Try failed scenes again"
     },
     "fr": {
       "ared.name": "Aris",
@@ -488,7 +492,9 @@
       "ared.mDone": "Finished reading {total} scenes on this device.",
       "ared.mRemove": "Remove model",
       "ared.mReadError": "Could not finish reading with the model. Rules still work.",
-      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet."
+      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet.",
+      "ared.mPartial": "Read {read} scenes; {failed} could not be read.",
+      "ared.mRetryFailed": "Try failed scenes again"
     },
     "de": {
       "ared.name": "Aris",
@@ -651,7 +657,9 @@
       "ared.mDone": "Finished reading {total} scenes on this device.",
       "ared.mRemove": "Remove model",
       "ared.mReadError": "Could not finish reading with the model. Rules still work.",
-      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet."
+      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet.",
+      "ared.mPartial": "Read {read} scenes; {failed} could not be read.",
+      "ared.mRetryFailed": "Try failed scenes again"
     },
     "it": {
       "ared.name": "Aris",
@@ -814,7 +822,9 @@
       "ared.mDone": "Finished reading {total} scenes on this device.",
       "ared.mRemove": "Remove model",
       "ared.mReadError": "Could not finish reading with the model. Rules still work.",
-      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet."
+      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet.",
+      "ared.mPartial": "Read {read} scenes; {failed} could not be read.",
+      "ared.mRetryFailed": "Try failed scenes again"
     },
     "pt": {
       "ared.name": "Aris",
@@ -977,7 +987,9 @@
       "ared.mDone": "Finished reading {total} scenes on this device.",
       "ared.mRemove": "Remove model",
       "ared.mReadError": "Could not finish reading with the model. Rules still work.",
-      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet."
+      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet.",
+      "ared.mPartial": "Read {read} scenes; {failed} could not be read.",
+      "ared.mRetryFailed": "Try failed scenes again"
     },
     "nl": {
       "ared.name": "Aris",
@@ -1140,7 +1152,9 @@
       "ared.mDone": "Finished reading {total} scenes on this device.",
       "ared.mRemove": "Remove model",
       "ared.mReadError": "Could not finish reading with the model. Rules still work.",
-      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet."
+      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet.",
+      "ared.mPartial": "Read {read} scenes; {failed} could not be read.",
+      "ared.mRetryFailed": "Try failed scenes again"
     },
     "pl": {
       "ared.name": "Aris",
@@ -1303,7 +1317,9 @@
       "ared.mDone": "Finished reading {total} scenes on this device.",
       "ared.mRemove": "Remove model",
       "ared.mReadError": "Could not finish reading with the model. Rules still work.",
-      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet."
+      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet.",
+      "ared.mPartial": "Read {read} scenes; {failed} could not be read.",
+      "ared.mRetryFailed": "Try failed scenes again"
     },
     "ru": {
       "ared.name": "Aris",
@@ -1466,7 +1482,9 @@
       "ared.mDone": "Finished reading {total} scenes on this device.",
       "ared.mRemove": "Remove model",
       "ared.mReadError": "Could not finish reading with the model. Rules still work.",
-      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet."
+      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet.",
+      "ared.mPartial": "Read {read} scenes; {failed} could not be read.",
+      "ared.mRetryFailed": "Try failed scenes again"
     },
     "tr": {
       "ared.name": "Aris",
@@ -1629,7 +1647,9 @@
       "ared.mDone": "Finished reading {total} scenes on this device.",
       "ared.mRemove": "Remove model",
       "ared.mReadError": "Could not finish reading with the model. Rules still work.",
-      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet."
+      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet.",
+      "ared.mPartial": "Read {read} scenes; {failed} could not be read.",
+      "ared.mRetryFailed": "Try failed scenes again"
     },
     "ar": {
       "ared.name": "Aris",
@@ -1792,7 +1812,9 @@
       "ared.mDone": "Finished reading {total} scenes on this device.",
       "ared.mRemove": "Remove model",
       "ared.mReadError": "Could not finish reading with the model. Rules still work.",
-      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet."
+      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet.",
+      "ared.mPartial": "Read {read} scenes; {failed} could not be read.",
+      "ared.mRetryFailed": "Try failed scenes again"
     },
     "hi": {
       "ared.name": "Aris",
@@ -1955,7 +1977,9 @@
       "ared.mDone": "Finished reading {total} scenes on this device.",
       "ared.mRemove": "Remove model",
       "ared.mReadError": "Could not finish reading with the model. Rules still work.",
-      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet."
+      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet.",
+      "ared.mPartial": "Read {read} scenes; {failed} could not be read.",
+      "ared.mRetryFailed": "Try failed scenes again"
     },
     "mr": {
       "ared.name": "Aris",
@@ -2118,7 +2142,9 @@
       "ared.mDone": "Finished reading {total} scenes on this device.",
       "ared.mRemove": "Remove model",
       "ared.mReadError": "Could not finish reading with the model. Rules still work.",
-      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet."
+      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet.",
+      "ared.mPartial": "Read {read} scenes; {failed} could not be read.",
+      "ared.mRetryFailed": "Try failed scenes again"
     },
     "ja": {
       "ared.name": "Aris",
@@ -2281,7 +2307,9 @@
       "ared.mDone": "Finished reading {total} scenes on this device.",
       "ared.mRemove": "Remove model",
       "ared.mReadError": "Could not finish reading with the model. Rules still work.",
-      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet."
+      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet.",
+      "ared.mPartial": "Read {read} scenes; {failed} could not be read.",
+      "ared.mRetryFailed": "Try failed scenes again"
     },
     "zh-Hans": {
       "ared.name": "Aris",
@@ -2444,7 +2472,9 @@
       "ared.mDone": "Finished reading {total} scenes on this device.",
       "ared.mRemove": "Remove model",
       "ared.mReadError": "Could not finish reading with the model. Rules still work.",
-      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet."
+      "ared.mNoChecks": "Model ready on this device. No model checks are turned on yet.",
+      "ared.mPartial": "Read {read} scenes; {failed} could not be read.",
+      "ared.mRetryFailed": "Try failed scenes again"
     }
   }
 }

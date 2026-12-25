@@ -69,12 +69,28 @@ function walkFiles(rootDir, baseDir = rootDir) {
   return out.sort();
 }
 
+const KNOWN_SKILLS = new Set(['change', 'passage', 'filter', 'coref', 'speaker']);
+
 function validateCard(card) {
   if (!card || typeof card !== 'object') {
     throw new Error('Invalid model card: aris.json must be a JSON object.');
   }
   if (card.rehearsal === true) {
     throw new Error('Refused rehearsal model: aris.json has "rehearsal": true.');
+  }
+  if (!Array.isArray(card.skills) || card.skills.length === 0) {
+    throw new Error('Invalid model card: missing non-empty "skills" list in aris.json.');
+  }
+  for (const s of card.skills) {
+    if (typeof s !== 'string' || !KNOWN_SKILLS.has(s)) {
+      throw new Error(`Invalid model card: unknown skill "${String(s)}" in aris.json.`);
+    }
+  }
+  if (typeof card.max_tokens !== 'number' || !Number.isInteger(card.max_tokens) || card.max_tokens < 8 || card.max_tokens > 512) {
+    throw new Error(`Invalid model card: missing or impossible "max_tokens" (${String(card.max_tokens)}).`);
+  }
+  if (!('cut_line' in card) || (card.cut_line !== null && (typeof card.cut_line !== 'number' || !Number.isFinite(card.cut_line) || card.cut_line < 0 || card.cut_line > 1))) {
+    throw new Error(`Invalid model card: missing or impossible "cut_line" (${String(card.cut_line)}).`);
   }
   const labels = card.labels;
   if (!labels || typeof labels !== 'object') {
@@ -144,6 +160,7 @@ function main() {
     cardFile: 'aris.json',
     sourceUrl: args.sourceUrl,
     onnxruntimeWebVersion: '1.31.1',
+    skills: card.skills,
     checks: {
       object: false,
       injury: false,

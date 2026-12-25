@@ -5,7 +5,7 @@
    - Every URL is asserted to be same-origin; every downloaded file is SHA-256 verified before caching. */
 
 import manifestData from '../../../scripts/house-editor-model.manifest.json';
-import { DEFAULT_CHECKS, resolveChecks, type CheckSwitches } from '../events';
+import { DEFAULT_CHECKS, resolveChecks, type CheckSwitches, type ModelSkill } from '../events';
 import { sha256Hex } from '../sceneCache';
 
 export interface ModelManifestFile {
@@ -25,6 +25,7 @@ export interface HouseEditorManifest {
   cardFile: string;
   sourceUrl?: string;
   onnxruntimeWebVersion: string;
+  skills?: ModelSkill[];
   checks: CheckSwitches;
   files: ModelManifestFile[];
   ortFiles: ModelManifestFile[];

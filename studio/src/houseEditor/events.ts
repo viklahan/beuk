@@ -3,7 +3,18 @@
    and runtime validation for model/cache payloads. */
 
 /** Bumped whenever the cached SceneReading shape changes; folded into every scene fingerprint. */
-export const EVENT_FORMAT_VERSION = 2;
+export const EVENT_FORMAT_VERSION = 3;
+
+export type ModelSkill = 'change' | 'passage' | 'filter' | 'coref' | 'speaker';
+export const KNOWN_MODEL_SKILLS: readonly ModelSkill[] = ['change', 'passage', 'filter', 'coref', 'speaker'];
+
+/** Thrown when the model or worker cannot start at all; the engine stops immediately instead of retrying every scene. */
+export class ModelStartupError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ModelStartupError';
+  }
+}
 
 export type Change =
   | 'has'
@@ -93,8 +104,8 @@ export type FilterVerdict = {
   verb: string;
   verdict: 'cut' | 'keep' | 'not one';
   p: number;
-  /** Model's own cut line for this check (defaults to 0.5 when omitted). */
-  cutLine?: number;
+  /** Model's own cut line for this check (null means no confidence level was good enough -> never cut). */
+  cutLine?: number | null;
 };
 
 export type SceneReading = {
@@ -163,6 +174,49 @@ export function anyCheckOn(checks: CheckSwitches): boolean {
   );
 }
 
+/** Disable any check whose required skill was not trained in `skills`. When `skills` is omitted (e.g. test fakes
+ *  that supply readings directly), `checks` is returned unchanged. */
+export function effectiveChecksForSkills(
+  checks: CheckSwitches,
+  skills?: readonly ModelSkill[],
+): CheckSwitches {
+  if (!skills) return { ...checks };
+  const has = (s: ModelSkill) => skills.includes(s);
+  return {
+    object: checks.object && has('change'),
+    injury: checks.injury && has('change'),
+    position: checks.position && has('change'),
+    pacing: checks.pacing && has('passage'),
+    opening: checks.opening && has('passage'),
+    filter: checks.filter && has('filter'),
+    secret: checks.secret && has('speaker'),
+    voice: checks.voice && has('speaker'),
+  };
+}
+
+/** Determine the exact sorted list of model tasks required by `checks` (and available in `skills`, when provided).
+ *  Folded into every scene's fingerprint so switching a check on later reads the scene again. */
+export function tasksForChecks(
+  checks: CheckSwitches,
+  skills?: readonly ModelSkill[],
+): ModelSkill[] {
+  const eff = effectiveChecksForSkills(checks, skills);
+  const has = (s: ModelSkill) => !skills || skills.includes(s);
+  const out = new Set<ModelSkill>();
+  if (eff.object || eff.injury || eff.position) {
+    if (has('change')) out.add('change');
+    // Passage kind (backstory / summary) informs the ledger when trained alongside change
+    if (skills ? skills.includes('passage') : false) out.add('passage');
+  }
+  if (eff.pacing || eff.opening) {
+    if (has('passage')) out.add('passage');
+  }
+  if (eff.filter && has('filter')) out.add('filter');
+  if ((eff.secret || eff.voice) && has('speaker')) out.add('speaker');
+  if (has('coref') && (eff.object || eff.injury || eff.position) && skills?.includes('coref')) out.add('coref');
+  return [...out].sort();
+}
+
 export type SceneReadInput = {
   /** The scene's raw text; every offset returned in SceneReading is relative to this string. */
   text: string;
@@ -172,6 +226,8 @@ export type SceneReadInput = {
   people: { id: string; name: string; names: string[] }[];
   /** Filter sentences the Part 1 rule found in this scene (relative to scene start). */
   filterTargets: { s: number; e: number; verb: string }[];
+  /** Exact tasks to run on this scene (trained AND needed by active checks). */
+  tasks?: readonly ModelSkill[];
 };
 
 /** The one interface a trained model (Part 3) or a test fake implements. */
@@ -180,6 +236,8 @@ export type SceneReader = {
   revision: string;
   /** Per-check switches from the model's manifest; absent entries default to false. */
   checks?: Partial<CheckSwitches>;
+  /** Trained skills from the model's card; when present, untrained checks are treated as off. */
+  skills?: readonly ModelSkill[];
   readScene: (input: SceneReadInput, signal?: AbortSignal) => Promise<SceneReading>;
 };
 
@@ -280,14 +338,14 @@ export function validateSceneReading(
       if (typeof item.verb !== 'string') return null;
       if (typeof item.verdict !== 'string' || !VERDICT_SET.has(item.verdict)) return null;
       if (!isProb(item.p)) return null;
-      if (item.cutLine !== undefined && !isProb(item.cutLine)) return null;
+      if (item.cutLine !== undefined && item.cutLine !== null && !isProb(item.cutLine)) return null;
       filters.push({
         s: item.s as number,
         e: item.e as number,
         verb: item.verb,
         verdict: item.verdict as FilterVerdict['verdict'],
         p: item.p,
-        ...(item.cutLine !== undefined ? { cutLine: item.cutLine } : {}),
+        ...(item.cutLine !== undefined ? { cutLine: item.cutLine as number | null } : {}),
       });
     }
   }

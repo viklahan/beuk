@@ -1,4 +1,4 @@
-import type { SceneReadInput, SceneReader, SceneReading } from '../events';
+import { ModelStartupError, type SceneReadInput, type SceneReader, type SceneReading } from '../events';
 import { activeModelManifest, isManifestFilled, type HouseEditorManifest } from './manifest';
 import type { HouseEditorWorkerRequest, HouseEditorWorkerResponse } from './worker';
 
@@ -46,6 +46,7 @@ export function createWorkerSceneReader(
     return {
       revision: inner.revision,
       checks: inner.checks ?? manifest.checks,
+      ...(inner.skills ? { skills: inner.skills } : manifest.skills ? { skills: manifest.skills } : {}),
       readScene: (input, signal) => inner.readScene(input, signal),
       dispose: () => undefined,
     };
@@ -117,7 +118,12 @@ export function createWorkerSceneReader(
     if (initialized && worker) return;
 
     const id1 = nextId++;
-    const r1 = await call({ type: 'init', id: id1, manifest }, id1);
+    let r1: HouseEditorWorkerResponse;
+    try {
+      r1 = await call({ type: 'init', id: id1, manifest }, id1);
+    } catch (err) {
+      throw new ModelStartupError(err instanceof Error ? err.message : 'Model worker failed to start.');
+    }
     if (r1.type === 'ready') {
       initialized = true;
       return;
@@ -128,19 +134,25 @@ export function createWorkerSceneReader(
       wasmOnly = true;
       if (signal?.aborted || disposed) throw new DOMException('Reading aborted', 'AbortError');
       const id2 = nextId++;
-      const r2 = await call({ type: 'init', id: id2, manifest }, id2);
+      let r2: HouseEditorWorkerResponse;
+      try {
+        r2 = await call({ type: 'init', id: id2, manifest }, id2);
+      } catch (err) {
+        throw new ModelStartupError(err instanceof Error ? err.message : 'WASM fallback worker failed to start.');
+      }
       if (r2.type === 'ready') {
         initialized = true;
         return;
       }
-      throw new Error(r2.type === 'error' ? r2.message : 'WASM fallback initialization failed.');
+      throw new ModelStartupError(r2.type === 'error' ? r2.message : 'WASM fallback initialization failed.');
     }
-    throw new Error(r1.type === 'error' ? r1.message : 'Model initialization failed.');
+    throw new ModelStartupError(r1.type === 'error' ? r1.message : 'Model initialization failed.');
   };
 
   return {
     revision: manifest.revision,
     checks: manifest.checks,
+    ...(manifest.skills ? { skills: manifest.skills } : {}),
     async readScene(input: SceneReadInput, signal?: AbortSignal): Promise<SceneReading> {
       await ensureInit(signal);
       if (signal?.aborted || disposed) throw new DOMException('Reading aborted', 'AbortError');

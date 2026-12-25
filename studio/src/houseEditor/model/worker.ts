@@ -8,8 +8,8 @@
      so the main-thread client spawns a fresh worker told `wasmOnly: true` for WebAssembly. */
 
 import { Tokenizer } from '@huggingface/tokenizers';
-import * as ort from 'onnxruntime-web';
-import type { SceneReadInput, SceneReading } from '../events';
+import * as ort from 'onnxruntime-web/webgpu';
+import type { ModelSkill, SceneReadInput, SceneReading } from '../events';
 import { parseModelCard } from './card';
 import { assertSameOriginUrl, isSafariLegacyWithoutWebGpu, type HouseEditorManifest } from './manifest';
 import { createModelSceneReader, type ModelRunInputs, type ModelRunOutputs, type OnnxSessionLike } from './runner';
@@ -22,7 +22,7 @@ export type HouseEditorWorkerRequest =
   | { type: 'dispose'; id: number };
 
 export type HouseEditorWorkerResponse =
-  | { type: 'ready'; id: number; device: 'webgpu' | 'wasm' }
+  | { type: 'ready'; id: number; device: 'webgpu' | 'wasm'; skills?: ModelSkill[] }
   | { type: 'scene'; id: number; reading: SceneReading }
   | { type: 'error'; id: number; message: string; webgpuFailed?: boolean; aborted?: boolean };
 
@@ -102,7 +102,7 @@ function wrapOrtSession(session: ort.InferenceSession): OnnxSessionLike {
   };
 }
 
-async function initModel(manifest: HouseEditorManifest): Promise<'webgpu' | 'wasm'> {
+async function initModel(manifest: HouseEditorManifest): Promise<{ device: 'webgpu' | 'wasm'; skills: ModelSkill[] }> {
   configureOrt(manifest);
 
   const dec = new TextDecoder();
@@ -138,7 +138,7 @@ async function initModel(manifest: HouseEditorManifest): Promise<'webgpu' | 'was
     tokenizer,
     checks: manifest.checks,
   });
-  return activeDevice;
+  return { device: activeDevice, skills: card.skills };
 }
 
 const ctx = self as unknown as {
@@ -174,8 +174,8 @@ ctx.onmessage = async (ev: MessageEvent<HouseEditorWorkerRequest>) => {
 
   if (msg.type === 'init') {
     try {
-      const device = await initModel(msg.manifest);
-      ctx.postMessage({ type: 'ready', id: msg.id, device });
+      const { device, skills } = await initModel(msg.manifest);
+      ctx.postMessage({ type: 'ready', id: msg.id, device, skills });
     } catch (err) {
       ctx.postMessage({
         type: 'error',

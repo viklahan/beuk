@@ -21,6 +21,12 @@ const MARKUP_RE = /[#>*_[\]^~`\\<>]|!\[|\[\^|\]\(/;
 const AFTER_PRONOUN_THAT_RE =
   /^(?:in|on|at|to|for|from|with|by|of|about|into|onto|over|under|through|across|between|among|behind|beside|near|against|toward|towards|without|within|upon|above|below|beneath|beyond|around|along|off|out|up|down|during|since|until|till|before|after|past|despite|except|like|unlike|via|as|when|while|and|but|or|nor|yet|so|then|because|although|though|unless|if|whether|than|too|also|already|again|once|twice|never|always|still)\b|^(?:(?:right|just|even|only|long|shortly|soon|immediately|straight)\s+(?:before|after|when|as|while|then|now|away|there|here|in|on|at|by|from|with|for|if|because)\b)|^the\s+(?:(?:very|first|last|next)\s+)?(?:moment|instant|second|minute|day|night|hour|time)\s+(?:he|she|they|I|we|\p{Lu})/iu;
 
+/** 7. A declarative that-clause must start with a proper name (capitalized), a pronoun, a determiner/possessive,
+ *  or a quantifier/number — NOT a bare common noun or adjective ("that coat he had lost", "that man who...",
+ *  "that door was shut"), where "that" may be pointing at a thing. */
+const CLAUSE_START_OK_RE =
+  /^(?:\p{Lu}|\d+|(?:the|a|an|this|these|those|my|your|his|her|its|our|their|he|she|it|they|we|you|there|here|someone|somebody|something|everyone|everybody|everything|anyone|anybody|anything|nobody|nothing|none|neither|either|some|any|no|every|each|all|both|many|much|few|several|most|more|enough|half|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|even|only|nearly|almost|not|never)\b|one\s+of\b)/u;
+
 /** A declarative that-clause does not start with a bare past participle ("that burned smell", "that broken glass"). */
 const BARE_PARTICIPLE_START_RE =
   /^(?:\p{Ll}{3,}ed|broken|torn|worn|frozen|stolen|hidden|written|spoken|fallen|sunken|swollen|beaten|bitten|driven|shaken|shrunken|sunk|burnt|bent|built|lit|split|cut|shut|lost|left|kept|held|made|paid|sold|sent|spent|drawn|thrown|blown|grown|known|shown)\b/u;
@@ -141,8 +147,8 @@ export function filterCut(raw: string, masked: string, p: Paragraph, sen: Senten
   const rem = m[2]!.trimStart();
   if (!rem || /^["\u201c\u2018']/.test(rem)) return null;
 
-  // Standalone "that" followed by a preposition, "as", "when", "and", "but", etc., or bare participle ("that burned smell")
-  if (AFTER_PRONOUN_THAT_RE.test(rem) || BARE_PARTICIPLE_START_RE.test(rem)) return null;
+  // Standalone "that" followed by a preposition/joiner, bare participle, OR bare common noun ("that coat he had lost", "that door was shut")
+  if (AFTER_PRONOUN_THAT_RE.test(rem) || BARE_PARTICIPLE_START_RE.test(rem) || !CLAUSE_START_OK_RE.test(rem)) return null;
 
   // "-ing" phrase after a comma, or after "before", "after", "while", may belong to the cut subject
   if (DANGLING_ING_RE.test(rem)) return null;

@@ -1,8 +1,19 @@
-import { CHANGES, PASSAGE_KINDS, type Change, type PassageKind } from '../events';
+import {
+  CHANGES,
+  KNOWN_MODEL_SKILLS,
+  PASSAGE_KINDS,
+  type Change,
+  type ModelSkill,
+  type PassageKind,
+} from '../events';
 
-/* Part 3.1 — Model card parsing & strict label validation.
-   Reads the label order from the model's card JSON (never hardcodes index positions) and refuses any model
-   marked as a rehearsal or carrying unknown, missing, or duplicate labels. */
+/* Part 3.1 — Model card parsing & strict validation.
+   Reads the exact field names emitted by the training pipeline (`max_tokens`, `cut_line`, `skills`, `labels`,
+   `rehearsal`, `credit`).
+   - Refuses rehearsal models (`rehearsal === true`).
+   - Refuses missing, unknown, or duplicate labels and unknown skills.
+   - Refuses missing or impossible `max_tokens` or `cut_line` instead of silently substituting defaults.
+   - `cut_line: null` is valid and means no confidence threshold was good enough (the filter skill must never cut). */
 
 export type WeatherLabel = 'no' | 'yes';
 export type VerdictLabel = 'cut' | 'keep' | 'not one';
@@ -21,9 +32,11 @@ export type ModelCardLabels = {
 };
 
 export type ModelCard = {
+  skills: ModelSkill[];
   labels: ModelCardLabels;
   maxTokens: number;
-  filterCutLine: number;
+  /** `null` means no confidence level met the precision bar -> filter skill must never answer "cut". */
+  cutLine: number | null;
   changeThreshold: number;
   credit: string;
   license: string;
@@ -60,7 +73,28 @@ function validateLabelList<T extends string>(head: string, raw: unknown, known: 
   return out;
 }
 
-/** Validate and parse a model card JSON object. Refuses rehearsal models and any unknown or missing label. */
+function validateSkills(raw: unknown): ModelSkill[] {
+  if (!Array.isArray(raw) || raw.length === 0) {
+    throw new ModelValidationError('Model card missing non-empty "skills" list.');
+  }
+  const knownSet = new Set<string>(KNOWN_MODEL_SKILLS);
+  const seen = new Set<string>();
+  const out: ModelSkill[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'string' || !knownSet.has(item)) {
+      throw new ModelValidationError(`Model card contains unknown skill: ${String(item)}.`);
+    }
+    if (seen.has(item)) {
+      throw new ModelValidationError(`Model card contains duplicate skill: ${item}.`);
+    }
+    seen.add(item);
+    out.push(item as ModelSkill);
+  }
+  return out;
+}
+
+/** Validate and parse a model card JSON object. Refuses rehearsal models, unknown labels/skills,
+ *  and missing or impossible `max_tokens` / `cut_line`. */
 export function parseModelCard(raw: unknown): ModelCard {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     throw new ModelValidationError('Model card must be a JSON object.');
@@ -69,6 +103,9 @@ export function parseModelCard(raw: unknown): ModelCard {
   if (rec.rehearsal === true) {
     throw new ModelValidationError('Refused rehearsal model ("rehearsal": true).');
   }
+
+  const skills = validateSkills(rec.skills);
+
   const labelsRaw = rec.labels;
   if (!labelsRaw || typeof labelsRaw !== 'object' || Array.isArray(labelsRaw)) {
     throw new ModelValidationError('Model card missing "labels" object.');
@@ -82,34 +119,33 @@ export function parseModelCard(raw: unknown): ModelCard {
     when: validateLabelList('when', lr.when, KNOWN_WHEN),
   };
 
-  const maxTokens =
-    typeof rec.maxTokens === 'number' && Number.isInteger(rec.maxTokens) && rec.maxTokens > 0 && rec.maxTokens <= 512
-      ? rec.maxTokens
-      : 512;
+  if (!('max_tokens' in rec)) {
+    throw new ModelValidationError('Model card missing required "max_tokens".');
+  }
+  const maxTokens = rec.max_tokens;
+  if (typeof maxTokens !== 'number' || !Number.isInteger(maxTokens) || maxTokens < 8 || maxTokens > 512) {
+    throw new ModelValidationError(`Model card has impossible "max_tokens": ${String(maxTokens)}.`);
+  }
 
-  const rawCut =
-    typeof rec.filterCutLine === 'number'
-      ? rec.filterCutLine
-      : typeof rec.cutLine === 'number'
-        ? rec.cutLine
-        : typeof (rec.thresholds as Record<string, unknown> | undefined)?.filter === 'number'
-          ? ((rec.thresholds as Record<string, unknown>).filter as number)
-          : 0.5;
-  const filterCutLine = Number.isFinite(rawCut) && rawCut >= 0 && rawCut <= 1 ? rawCut : 0.5;
-
-  const rawChange =
-    typeof rec.changeThreshold === 'number'
-      ? rec.changeThreshold
-      : typeof (rec.thresholds as Record<string, unknown> | undefined)?.change === 'number'
-        ? ((rec.thresholds as Record<string, unknown>).change as number)
-        : 0.5;
-  const changeThreshold = Number.isFinite(rawChange) && rawChange >= 0 && rawChange <= 1 ? rawChange : 0.5;
+  if (!('cut_line' in rec)) {
+    throw new ModelValidationError('Model card missing required "cut_line".');
+  }
+  const rawCut = rec.cut_line;
+  let cutLine: number | null;
+  if (rawCut === null) {
+    cutLine = null;
+  } else if (typeof rawCut === 'number' && Number.isFinite(rawCut) && rawCut >= 0 && rawCut <= 1) {
+    cutLine = rawCut;
+  } else {
+    throw new ModelValidationError(`Model card has impossible "cut_line": ${String(rawCut)}.`);
+  }
 
   return {
+    skills,
     labels,
     maxTokens,
-    filterCutLine,
-    changeThreshold,
+    cutLine,
+    changeThreshold: 0.5,
     credit: typeof rec.credit === 'string' ? rec.credit : '',
     license: typeof rec.license === 'string' ? rec.license : 'Apache-2.0',
     rehearsal: false,

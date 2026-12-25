@@ -36,11 +36,16 @@ import {
 } from '../src/houseEditor/model/offsets';
 import {
   createModelSceneReader,
+  encodeWithFocus,
+  markFilterVerb,
   type ModelRunInputs,
   type ModelRunOutputs,
   type OnnxSessionLike,
   type TokenizerLike,
 } from '../src/houseEditor/model/runner';
+import { readBookWithEngine } from '../src/houseEditor/engine';
+import { ModelStartupError } from '../src/houseEditor/events';
+import { sceneFingerprint } from '../src/houseEditor/sceneCache';
 import type { HouseEditorWorkerRequest, HouseEditorWorkerResponse } from '../src/houseEditor/model/worker';
 
 /* Part 3 tests (sections 3.1 to 3.4):
@@ -60,17 +65,22 @@ const MAKE_SCRIPT = path.join(SCRIPTS_DIR, 'make-house-editor-manifest.mjs');
 const sha256 = (buf: Buffer | string): string => createHash('sha256').update(buf).digest('hex');
 
 const VALID_CARD = {
+  made: '2026-12-25 00:00',
   rehearsal: false,
+  base: 'answerdotai/ModernBERT-base',
+  skills: ['change', 'passage', 'filter'],
   license: 'Apache-2.0',
-  credit: 'Trained with LitBank (Bamman et al., CC BY 4.0).',
-  maxTokens: 512,
-  filterCutLine: 0.65,
+  credit: 'Training text includes LitBank (github.com/dbamman/litbank), CC BY 4.0.',
+  max_tokens: 512,
+  cut_line: 0.83,
+  outputs: ['change', 'kind', 'weather', 'verdict', 'when', 'spans'],
   labels: {
     change: [...CHANGES],
     kind: [...PASSAGE_KINDS],
     weather: [...KNOWN_WEATHER],
     verdict: [...KNOWN_VERDICTS],
     when: [...KNOWN_WHEN],
+    parts: ['who', 'what', 'to'],
   },
 };
 
@@ -202,11 +212,32 @@ describe('3.1 & 3.2 same-origin guard, download hash check, card validation, and
     expect(hasModelMarker(manifest)).toBe(false);
   });
 
-  it('parseModelCard refuses rehearsal models and unknown labels, and preserves permuted label orders', () => {
+  it('parseModelCard reads kit names (cut_line, max_tokens, skills), supports cut_line: null, and refuses missing/impossible values', () => {
+    const ok = parseModelCard(VALID_CARD);
+    expect(ok.cutLine).toBe(0.83);
+    expect(ok.maxTokens).toBe(512);
+    expect(ok.skills).toEqual(['change', 'passage', 'filter']);
+
+    const nullCut = parseModelCard({ ...VALID_CARD, cut_line: null });
+    expect(nullCut.cutLine).toBeNull();
+
+    // Rehearsal, unknown labels, unknown skills, missing or impossible cut_line / max_tokens -> refused!
     expect(() => parseModelCard({ ...VALID_CARD, rehearsal: true })).toThrow(ModelValidationError);
     expect(() =>
       parseModelCard({ ...VALID_CARD, labels: { ...VALID_CARD.labels, when: ['now', 'earlier', 'future'] } }),
     ).toThrow(ModelValidationError);
+    expect(() => parseModelCard({ ...VALID_CARD, skills: ['filter', 'bogus'] })).toThrow(ModelValidationError);
+    expect(() => parseModelCard({ ...VALID_CARD, skills: [] })).toThrow(ModelValidationError);
+    const noCut = { ...VALID_CARD } as Record<string, unknown>;
+    delete noCut.cut_line;
+    expect(() => parseModelCard(noCut)).toThrow(ModelValidationError);
+    expect(() => parseModelCard({ ...VALID_CARD, cut_line: 1.5 })).toThrow(ModelValidationError);
+    expect(() => parseModelCard({ ...VALID_CARD, cut_line: -0.1 })).toThrow(ModelValidationError);
+    const noMax = { ...VALID_CARD } as Record<string, unknown>;
+    delete noMax.max_tokens;
+    expect(() => parseModelCard(noMax)).toThrow(ModelValidationError);
+    expect(() => parseModelCard({ ...VALID_CARD, max_tokens: 0 })).toThrow(ModelValidationError);
+    expect(() => parseModelCard({ ...VALID_CARD, max_tokens: 1024 })).toThrow(ModelValidationError);
 
     const permuted = parseModelCard({
       ...VALID_CARD,
@@ -305,8 +336,9 @@ describe('3.1 & 3.2 runner with fake ONNX session and WebGPU->WASM fresh-worker 
     // Permute weather, kind, verdict, when, change order to prove runner reads order from card, never hardcoded!
     const permutedCard = parseModelCard({
       ...VALID_CARD,
-      filterCutLine: 0.6,
+      cut_line: 0.6,
       labels: {
+        ...VALID_CARD.labels,
         change: [...CHANGES].reverse(),
         kind: [...PASSAGE_KINDS].reverse(),
         weather: ['yes', 'no'],
@@ -467,5 +499,141 @@ describe('3.1 & 3.2 runner with fake ONNX session and WebGPU->WASM fresh-worker 
     ]);
     reader!.dispose();
     expect(workersCreated[1]!.terminated).toBe(true);
+  });
+
+  it('Commit 1 fixes: worker imports onnxruntime-web/webgpu, filter-only card runs only filter targets, cut_line: null never cuts, longest_first preserves focus & special tokens, markFilterVerb skips speech, and startup failure stops immediately', async () => {
+    // 1. Worker imports onnxruntime-web/webgpu so WebGPU uses the asyncify/webgpu build instead of failing on JSEP
+    const workerSrc = fs.readFileSync(path.resolve(__dirname, '../src/houseEditor/model/worker.ts'), 'utf8');
+    expect(workerSrc).toContain("from 'onnxruntime-web/webgpu'");
+
+    // 2 & 3. Filter-only card: untrained skills (change, passage) NEVER run; untrained checks treated as off;
+    // fingerprint changes when tasks change; cut_line: null never answers "cut"
+    const filterOnlyCard = parseModelCard({ ...VALID_CARD, skills: ['filter'], cut_line: 0.83 });
+    const filterNullCard = parseModelCard({ ...VALID_CARD, skills: ['filter'], cut_line: null });
+    const calls: ModelRunInputs[] = [];
+    const cutOnlySession: OnnxSessionLike = {
+      async run(inputs) {
+        calls.push(inputs);
+        return {
+          change: { data: new Float32Array(12).fill(5), dims: [1, 12] },
+          kind: { data: new Float32Array(7).fill(5), dims: [1, 7] },
+          weather: { data: new Float32Array([0, 5]), dims: [1, 2] },
+          verdict: { data: new Float32Array([5, -5, -5]), dims: [1, 3] }, // strongly "cut"
+          when: { data: new Float32Array([5, -5, -5]), dims: [1, 3] },
+          spans: { data: new Float32Array(inputs.length * 6), dims: [1, inputs.length, 6] },
+        };
+      },
+    };
+
+    const scene = 'Rain poured. Bram sat down. Bram sat down again. Nora saw that the lamp flickered.';
+    const fIdx = scene.indexOf('Nora saw');
+    const filterReader = createModelSceneReader({
+      revision: 'f-only',
+      card: filterOnlyCard,
+      session: cutOnlySession,
+      tokenizer: fakeTokenizer,
+      // Even though object/position/opening are requested true, only filter is trained!
+      checks: { object: true, position: true, opening: true, filter: true },
+    });
+    expect(filterReader.checks).toEqual({
+      object: false,
+      injury: false,
+      position: false,
+      secret: false,
+      voice: false,
+      pacing: false,
+      opening: false,
+      filter: true,
+    });
+    const rFilter = await filterReader.readScene({
+      text: scene,
+      secId: 's1',
+      at: 0,
+      people: [],
+      filterTargets: [{ s: fIdx, e: scene.length, verb: 'saw' }],
+    });
+    // ONLY 1 model call (the single filter sentence) — zero passage/change/details calls!
+    expect(calls).toHaveLength(1);
+    expect(rFilter.events).toEqual([]);
+    expect(rFilter.passages).toEqual([]);
+    expect(rFilter.filters).toHaveLength(1);
+    expect(rFilter.filters![0]!.cutLine).toBe(0.83);
+
+    // cut_line: null -> NEVER answers "cut"
+    const nullReader = createModelSceneReader({
+      revision: 'f-null',
+      card: filterNullCard,
+      session: cutOnlySession,
+      tokenizer: fakeTokenizer,
+      checks: { filter: true },
+    });
+    const rNull = await nullReader.readScene({
+      text: scene,
+      secId: 's1',
+      at: 0,
+      people: [],
+      filterTargets: [{ s: fIdx, e: scene.length, verb: 'saw' }],
+    });
+    expect(rNull.filters![0]!.verdict).not.toBe('cut');
+    expect(rNull.filters![0]!.cutLine).toBeNull();
+
+    // Fingerprint changes when a new task/check is switched on
+    const fpFilter = await sceneFingerprint(scene, [], 'f-only', ['filter']);
+    const fpBoth = await sceneFingerprint(scene, [], 'f-only', ['change', 'filter']);
+    expect(fpFilter.fp).not.toBe(fpBoth.fp);
+
+    // 5. longest_first trims the very long preceding sentence, keeps special tokens AND keeps judged sentence in focus!
+    const hugeBefore = Array.from({ length: 600 }, (_, i) => `word${i}`).join(' ') + '.';
+    const judged = 'Nora saw the lantern.';
+    const enc = encodeWithFocus(fakeTokenizer, judged, hugeBefore, 512);
+    expect(enc.tokens.length).toBeLessThanOrEqual(512);
+    expect(enc.tokens[0]).toBe('[CLS]');
+    expect(enc.tokens[enc.tokens.length - 1]).toBe('[SEP]');
+    expect(enc.hasFocus).toBe(true);
+    // All 4 tokens of the judged sentence must stay in focus!
+    expect(enc.focus.filter((v) => v === 1)).toHaveLength(4);
+
+    // Empty judged text -> hasFocus === false, never invokes session.run
+    const emptyEnc = encodeWithFocus(fakeTokenizer, '', 'Before sentence.', 512);
+    expect(emptyEnc.hasFocus).toBe(false);
+
+    // 6. markFilterVerb marks first occurrence OUTSIDE quotation marks, falling back to inside speech only if none outside
+    expect(markFilterVerb('“I saw the boat,” Nora saw that he hesitated.', 'saw')).toBe(
+      '“I saw the boat,” Nora <<saw>> that he hesitated.',
+    );
+    expect(markFilterVerb('"She noticed him," Bram noticed the door.', 'noticed')).toBe(
+      '"She noticed him," Bram <<noticed>> the door.',
+    );
+    expect(markFilterVerb('“I saw the boat.”', 'saw')).toBe('“I <<saw>> the boat.”');
+
+    // 4. Fatal ModelStartupError stops on scene 1 instead of retrying every scene
+    let attempts = 0;
+    const brokenReader = {
+      revision: 'broken-1',
+      checks: { position: true },
+      async readScene() {
+        attempts++;
+        throw new ModelStartupError('Model weights missing');
+      },
+    };
+    const engRes = await readBookWithEngine({
+      bookId: 'startup-fail-book',
+      input: {
+        sections: [
+          { id: 's1', label: 'Ch 1', content: 'Nora waited.' },
+          { id: 's2', label: 'Ch 2', content: 'Bram waited.' },
+          { id: 's3', label: 'Ch 3', content: 'Sera waited.' },
+        ],
+        lang: 'en',
+        people: [],
+        names: [],
+        secrets: [],
+        stop: new Set(),
+      },
+      reader: brokenReader,
+    });
+    expect(attempts).toBe(1);
+    expect(engRes.stats.startupError).toBe('Model weights missing');
+    expect(engRes.stats.failed).toBe(3);
   });
 });

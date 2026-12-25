@@ -857,8 +857,9 @@ describe('Part 2 follow-up fixes (points 1–9)', () => {
     expect(res.report.flags.filter((f) => f.kind === 'position')).toHaveLength(0);
   });
 
-  it('5. old wounds (earlier hurt in childhood or years ago) do not make the person hurt now', async () => {
+  it('5. old wounds (earlier hurt in childhood, "when she was <age>", or years ago) do not make the person hurt now', async () => {
     const oldWound = 'Years ago, in her childhood, Nora had broken her arm falling from an oak.';
+    const ageWound = 'Nora had broken her wrist when she was seven.';
     const recentWound = 'Nora had sprained her wrist on the stairs that morning.';
     const useHands = 'Nora hauled the heavy anchor chain with both hands.';
 
@@ -867,6 +868,11 @@ describe('Part 2 follow-up fixes (points 1–9)', () => {
         [oldWound]: {
           events: [{ ...spanOf(oldWound, oldWound), change: 'hurt', when: 'earlier', who: { text: 'Nora', ...spanOf(oldWound, 'Nora'), person: 'c1' }, what: { text: 'her arm', ...spanOf(oldWound, 'her arm'), person: null }, to: null, p: 0.95 }],
           passages: [{ s: 0, e: oldWound.length, weather: false, p: 0.9, kind: 'action' }],
+          speakers: [],
+        },
+        [ageWound]: {
+          events: [{ ...spanOf(ageWound, ageWound), change: 'hurt', when: 'earlier', who: { text: 'Nora', ...spanOf(ageWound, 'Nora'), person: 'c1' }, what: { text: 'her wrist', ...spanOf(ageWound, 'her wrist'), person: null }, to: null, p: 0.95 }],
+          passages: [{ s: 0, e: ageWound.length, weather: false, p: 0.9, kind: 'action' }],
           speakers: [],
         },
         [recentWound]: {
@@ -884,6 +890,7 @@ describe('Part 2 follow-up fixes (points 1–9)', () => {
     );
 
     expect((await readBookWithEngine({ bookId: 'p5-old', input: makeInput([oldWound, useHands]), reader })).report.flags.filter((f) => f.kind === 'injury')).toHaveLength(0);
+    expect((await readBookWithEngine({ bookId: 'p5-age', input: makeInput([ageWound, useHands]), reader })).report.flags.filter((f) => f.kind === 'injury')).toHaveLength(0);
     expect((await readBookWithEngine({ bookId: 'p5-recent', input: makeInput([recentWound, useHands]), reader })).report.flags.filter((f) => f.kind === 'injury')).toHaveLength(1);
   });
 

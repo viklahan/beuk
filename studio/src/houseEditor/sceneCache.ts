@@ -176,17 +176,21 @@ export async function sha256Hex(text: string): Promise<string> {
   return sha256Fallback(bytes);
 }
 
-/** SHA-256 fingerprint of a scene's text, the Covenant character names and aliases found in it, and the reader version. */
+/** SHA-256 fingerprint of a scene's text, the Covenant character names and aliases found in it, the reader version,
+ *  and (when provided) the sorted list of tasks run on the scene so switching a check on later re-reads it. */
 export async function sceneFingerprint(
   sceneText: string,
   people: readonly Person[],
   readerRevision: string,
+  tasks?: readonly string[],
 ): Promise<{ fp: string; foundPeople: { id: string; name: string; names: string[] }[] }> {
   const found = peopleInScene(sceneText, people);
+  const sortedTasks = tasks && tasks.length ? [...new Set(tasks)].sort() : undefined;
   const payload = JSON.stringify({
     v: readerVersionOf(readerRevision),
     text: sceneText,
     cast: found.map((p) => [p.id, p.matched]),
+    ...(sortedTasks ? { tasks: sortedTasks } : {}),
   });
   const fp = await sha256Hex(payload);
   return {
