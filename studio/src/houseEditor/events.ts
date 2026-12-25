@@ -7,6 +7,20 @@ export const EVENT_FORMAT_VERSION = 3;
 
 export type ModelSkill = 'change' | 'passage' | 'filter' | 'coref' | 'speaker';
 export const KNOWN_MODEL_SKILLS: readonly ModelSkill[] = ['change', 'passage', 'filter', 'coref', 'speaker'];
+/** Skills whose outputs the browser runner currently reads. `coref` and `speaker` (`link` output) stay off until implemented. */
+export const RUNNER_SUPPORTED_SKILLS: readonly ModelSkill[] = ['change', 'passage', 'filter'];
+
+/** Skill required by a model-backed check. */
+export const CHECK_REQUIRED_SKILL: Readonly<Record<keyof CheckSwitches, ModelSkill>> = {
+  object: 'change',
+  injury: 'change',
+  position: 'change',
+  pacing: 'passage',
+  opening: 'passage',
+  filter: 'filter',
+  secret: 'speaker',
+  voice: 'speaker',
+};
 
 /** Thrown when the model or worker cannot start at all; the engine stops immediately instead of retrying every scene. */
 export class ModelStartupError extends Error {
@@ -174,23 +188,24 @@ export function anyCheckOn(checks: CheckSwitches): boolean {
   );
 }
 
-/** Disable any check whose required skill was not trained in `skills`. When `skills` is omitted (e.g. test fakes
+/** Disable any check whose required skill was not trained in `skills` or is not yet read by the browser runner
+ *  (`coref`/`speaker` via `link` do not make `secret`/`voice` available yet). When `skills` is omitted (e.g. test fakes
  *  that supply readings directly), `checks` is returned unchanged. */
 export function effectiveChecksForSkills(
   checks: CheckSwitches,
   skills?: readonly ModelSkill[],
 ): CheckSwitches {
   if (!skills) return { ...checks };
-  const has = (s: ModelSkill) => skills.includes(s);
+  const hasUsable = (s: ModelSkill) => skills.includes(s) && RUNNER_SUPPORTED_SKILLS.includes(s);
   return {
-    object: checks.object && has('change'),
-    injury: checks.injury && has('change'),
-    position: checks.position && has('change'),
-    pacing: checks.pacing && has('passage'),
-    opening: checks.opening && has('passage'),
-    filter: checks.filter && has('filter'),
-    secret: checks.secret && has('speaker'),
-    voice: checks.voice && has('speaker'),
+    object: checks.object && hasUsable('change'),
+    injury: checks.injury && hasUsable('change'),
+    position: checks.position && hasUsable('change'),
+    pacing: checks.pacing && hasUsable('passage'),
+    opening: checks.opening && hasUsable('passage'),
+    filter: checks.filter && hasUsable('filter'),
+    secret: checks.secret && hasUsable('speaker'),
+    voice: checks.voice && hasUsable('speaker'),
   };
 }
 
@@ -201,19 +216,18 @@ export function tasksForChecks(
   skills?: readonly ModelSkill[],
 ): ModelSkill[] {
   const eff = effectiveChecksForSkills(checks, skills);
-  const has = (s: ModelSkill) => !skills || skills.includes(s);
+  const hasUsable = (s: ModelSkill) => (!skills || (skills.includes(s) && RUNNER_SUPPORTED_SKILLS.includes(s)));
   const out = new Set<ModelSkill>();
   if (eff.object || eff.injury || eff.position) {
-    if (has('change')) out.add('change');
+    if (hasUsable('change')) out.add('change');
     // Passage kind (backstory / summary) informs the ledger when trained alongside change
-    if (skills ? skills.includes('passage') : false) out.add('passage');
+    if (skills ? hasUsable('passage') : false) out.add('passage');
   }
   if (eff.pacing || eff.opening) {
-    if (has('passage')) out.add('passage');
+    if (hasUsable('passage')) out.add('passage');
   }
-  if (eff.filter && has('filter')) out.add('filter');
-  if ((eff.secret || eff.voice) && has('speaker')) out.add('speaker');
-  if (has('coref') && (eff.object || eff.injury || eff.position) && skills?.includes('coref')) out.add('coref');
+  if (eff.filter && hasUsable('filter')) out.add('filter');
+  if ((eff.secret || eff.voice) && hasUsable('speaker')) out.add('speaker');
   return [...out].sort();
 }
 

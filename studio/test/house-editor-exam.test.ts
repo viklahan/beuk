@@ -4,14 +4,36 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readBook, type BookV1 } from '../../src/book/index';
-import { countBookWords, runExamOnBooks, type ExamFlagLine } from '../../tools/house-editor/exam';
+import {
+  assertChecksSupportedBySkills,
+  countBookWords,
+  loadBackup,
+  parseChecksList,
+  runExamOnBooks,
+  type ExamFlagLine,
+} from '../../tools/house-editor/exam';
+import { loadClosure, stateFromBook } from '../src/closure/index';
+import type { SceneReader } from '../src/houseEditor/events';
+import { pick, read } from '../src/houseEditor/rules';
+import { bookFor } from '../src/houseEditor/store';
 import { fixtures } from './fixtures';
 
-/* Part 4.3 — Exam runner test on a small invented pair of clean and planted Beuk backup books.
-   Checks exact JSONL output lines, whole-sentence quotes as the book holds them, kind mapping
-   (`secret` -> `knows too early`), exclusion of non-exam kinds, and clean-copy word count. */
+/* Part 4.3 — Exam runner tests:
+   - Real Beuk backup unwrapping (`{ format: "beuk-backup", ..., book: { ... } }`) and non-zero exit on 0 body words.
+   - Exact JSONL lines, whole-sentence quotes, chapter printing, duplicate-chapter warning, and clean word count.
+   - Parity with studio's `bookFor()` (including `insStopSet`) on a real fixture book with marks added.
+   - Model checks validation (missing/unsupported skill names the skill) and failing-scene non-zero error. */
 
 type Rec = Record<string, unknown>;
+
+function wrapBackup(book: BookV1): Rec {
+  return {
+    format: 'beuk-backup',
+    version: 1,
+    exportedAt: '2026-12-25T00:00:00.000Z',
+    book,
+  };
+}
 
 function makeInventedPair(): { clean: BookV1; planted: BookV1 } {
   const baseRaw = structuredClone(fixtures('real').find((x) => x.name === 'real/bookbinders-letter')!.book) as Rec & {
@@ -96,15 +118,15 @@ function makeInventedPair(): { clean: BookV1; planted: BookV1 } {
 }
 
 describe('4.3 exam runner (tools/house-editor/exam.ts)', () => {
-  it('produces exact expected JSONL lines and clean word count on an invented clean/planted book pair', async () => {
+  it('unwraps real Beuk backup files, produces exact JSONL lines, prints chapter names, and rejects empty books', async () => {
     const { clean, planted } = makeInventedPair();
-    const { lines, cleanWords } = await runExamOnBooks({ cleanBook: clean, plantedBook: planted });
+    const res = await runExamOnBooks({ cleanBook: clean, plantedBook: planted });
 
-    expect(cleanWords).toBe(countBookWords(clean));
-    expect(cleanWords).toBe(40);
+    expect(res.cleanWords).toBe(await countBookWords(clean));
+    expect(res.cleanWords).toBe(40);
+    expect(res.chapters).toEqual(['Chapter 1', 'Chapter 2', 'Chapter 3']);
+    expect(res.duplicateChapters).toEqual([]);
 
-    // Exact expected lines: clean has 0 flags; planted has secret->knows too early, object, injury, voice;
-    // non-exam leftover ([TK check tide]) is left out; quotes keep original curly punctuation from the book.
     const expected: ExamFlagLine[] = [
       {
         copy: 'planted',
@@ -131,31 +153,135 @@ describe('4.3 exam runner (tools/house-editor/exam.ts)', () => {
         quote: '“I won’t leave before dusk,” said Bram.',
       },
     ];
-    expect(lines).toEqual(expected);
+    expect(res.lines).toEqual(expected);
 
-    // Also verify CLI end-to-end writing flags.jsonl and printing clean word count
+    // CLI end-to-end with real `{ format: "beuk-backup", version: 1, exportedAt, book }` files
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'beuk-exam-'));
     try {
-      const cleanFile = path.join(tmp, 'clean.json');
-      const plantedFile = path.join(tmp, 'planted.json');
+      const cleanFile = path.join(tmp, 'clean.beuk-backup.json');
+      const plantedFile = path.join(tmp, 'planted.beuk-backup.json');
       const outFile = path.join(tmp, 'flags.jsonl');
-      fs.writeFileSync(cleanFile, JSON.stringify(clean), 'utf8');
-      fs.writeFileSync(plantedFile, JSON.stringify(planted), 'utf8');
+      fs.writeFileSync(cleanFile, JSON.stringify(wrapBackup(clean)), 'utf8');
+      fs.writeFileSync(plantedFile, JSON.stringify(wrapBackup(planted)), 'utf8');
 
       const examScript = path.resolve(__dirname, '../../tools/house-editor/exam.ts');
       const tsxCli = path.resolve(__dirname, '../../node_modules/tsx/dist/cli.mjs');
       const stdout = execFileSync(process.execPath, [tsxCli, examScript, cleanFile, plantedFile, '--out', outFile], {
         encoding: 'utf8',
       });
+      expect(stdout).toContain('Model: none (rules only)');
+      expect(stdout).toContain('Checks: rules only');
+      expect(stdout).toContain('Chapters (3):');
+      expect(stdout).toContain('Chapter 1');
+      expect(stdout).toContain('Chapter 2');
+      expect(stdout).toContain('Chapter 3');
       expect(stdout).toContain('Clean copy word count: 40');
+
       const written = fs
         .readFileSync(outFile, 'utf8')
         .trim()
         .split(/\r?\n/)
         .map((l) => JSON.parse(l) as ExamFlagLine);
       expect(written).toEqual(expected);
+
+      // Empty book (0 body words) must exit non-zero
+      const emptyBook = structuredClone(clean);
+      emptyBook.sections = emptyBook.sections.map((s) => ({ ...s, content: '' }));
+      const emptyFile = path.join(tmp, 'empty.beuk-backup.json');
+      fs.writeFileSync(emptyFile, JSON.stringify(wrapBackup(emptyBook)), 'utf8');
+      expect(() =>
+        execFileSync(process.execPath, [tsxCli, examScript, emptyFile, plantedFile, '--out', outFile], {
+          encoding: 'utf8',
+          stdio: 'pipe',
+        }),
+      ).toThrow();
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
+  });
+
+  it('matches studio bookFor() flags identically on a real fixture backup with marks added', async () => {
+    const fixturePath = path.resolve(__dirname, '../../tests/fixtures/books/real/bookbinders-letter.json');
+    const realBook = loadBackup(fixturePath);
+    const words = await countBookWords(realBook);
+    expect(words).toBeGreaterThan(500);
+
+    // Add a couple of real marks on characters/sections from the fixture book
+    const bodySecs = realBook.sections.filter((s) => s.kind === 'body');
+    expect(bodySecs.length).toBeGreaterThanOrEqual(2);
+    const firstSec = bodySecs[0]!;
+    const lastSec = bodySecs[bodySecs.length - 1]!;
+    const chars = (realBook.bible?.entries ?? []).filter((e) => e.type === 'character' && e.name);
+    const firstChar = chars[0] ?? { id: 'c-fx', name: 'Elena' };
+
+    const bookWithMarks = structuredClone(realBook);
+    const marks = {
+      dismissed: [],
+      secrets: [
+        {
+          id: 's-fx',
+          name: 'letter',
+          words: ['letter'],
+          knowers: [{ id: 'k-fx', who: firstChar.id, name: firstChar.name, learns: { sec: lastSec.id } }],
+        },
+      ],
+      injuries: [{ id: 'i-fx', who: firstChar.id, name: firstChar.name, part: 'hand' as const, from: { sec: firstSec.id }, until: null }],
+      voiceNotes: [{ id: 'v-fx', who: firstChar.id, name: firstChar.name, shorten: 'never' as const, avoid: [] }],
+      objects: [],
+      gone: [],
+    };
+    (bookWithMarks.meta as unknown as Rec).houseEditor = marks;
+
+    // Studio path: bookFor(c, state, marks) -> read() -> pick() per body chapter
+    const c = await loadClosure();
+    const state = stateFromBook(c, bookWithMarks as unknown as Rec);
+    const studioInput = bookFor(c, state, marks);
+    const studioReport = read(studioInput);
+    const examKinds = new Map<string, string>([
+      ['secret', 'knows too early'],
+      ['object', 'object'],
+      ['injury', 'injury'],
+      ['position', 'position'],
+      ['voice', 'voice'],
+    ]);
+    const studioFlags: { sec: string; kind: string }[] = [];
+    for (const sec of studioInput.sections) {
+      for (const f of pick(studioReport.flags, [], sec.id)) {
+        const mapped = examKinds.get(f.kind);
+        if (mapped) studioFlags.push({ sec: sec.id, kind: mapped });
+      }
+    }
+
+    // Exam path on the same book
+    const examRes = await runExamOnBooks({ cleanBook: bookWithMarks, plantedBook: bookWithMarks });
+    const examClean = examRes.lines.filter((l) => l.copy === 'clean').map((l) => l.kind);
+    expect(examClean).toEqual(studioFlags.map((x) => x.kind));
+  });
+
+  it('detects duplicate chapter names, rejects missing/unsupported skills, and errors when any scene fails', async () => {
+    const { clean, planted } = makeInventedPair();
+    const dupClean = structuredClone(clean);
+    dupClean.sections[1]!.title = dupClean.sections[0]!.title;
+    const dupRes = await runExamOnBooks({ cleanBook: dupClean, plantedBook: planted });
+    expect(dupRes.duplicateChapters).toEqual([{ name: 'Chapter 1', count: 2 }]);
+
+    const parsed = parseChecksList('object,injury,position');
+    expect(parsed.names).toEqual(['object', 'injury', 'position']);
+    expect(() => assertChecksSupportedBySkills(['object'], ['filter'])).toThrow(/change/);
+    expect(() => assertChecksSupportedBySkills(['voice'], ['change', 'passage', 'filter', 'coref', 'speaker'])).toThrow(
+      /speaker/,
+    );
+
+    const failingReader: SceneReader = {
+      revision: 'fail-test',
+      skills: ['change'],
+      checks: { object: true },
+      async readScene() {
+        throw new Error('simulated worker crash');
+      },
+    };
+    await expect(
+      runExamOnBooks({ cleanBook: clean, plantedBook: planted, reader: failingReader, checks: { object: true } }),
+    ).rejects.toThrow(/could not be read/i);
   });
 });

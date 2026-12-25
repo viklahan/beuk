@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { CHANGES, DEFAULT_CHECKS, PASSAGE_KINDS } from '../src/houseEditor/events';
+import { CHANGES, DEFAULT_CHECKS, effectiveChecksForSkills, PASSAGE_KINDS, tasksForChecks } from '../src/houseEditor/events';
 import {
   KNOWN_VERDICTS,
   KNOWN_WEATHER,
@@ -635,5 +635,40 @@ describe('3.1 & 3.2 runner with fake ONNX session and WebGPU->WASM fresh-worker 
     expect(attempts).toBe(1);
     expect(engRes.stats.startupError).toBe('Model weights missing');
     expect(engRes.stats.failed).toBe(3);
+  });
+
+  it('does not treat coref or speaker in card.skills as making secret or voice available while link is unread', () => {
+    const allOn = {
+      object: true,
+      injury: true,
+      position: true,
+      secret: true,
+      voice: true,
+      pacing: true,
+      opening: true,
+      filter: true,
+    };
+    const eff = effectiveChecksForSkills(allOn, ['change', 'passage', 'filter', 'coref', 'speaker']);
+    expect(eff.secret).toBe(false);
+    expect(eff.voice).toBe(false);
+    expect(eff.object).toBe(true);
+    expect(eff.pacing).toBe(true);
+    expect(eff.filter).toBe(true);
+    expect(tasksForChecks(allOn, ['change', 'passage', 'filter', 'coref', 'speaker'])).toEqual([
+      'change',
+      'filter',
+      'passage',
+    ]);
+    expect(effectiveChecksForSkills(allOn, ['coref', 'speaker'])).toEqual({
+      object: false,
+      injury: false,
+      position: false,
+      secret: false,
+      voice: false,
+      pacing: false,
+      opening: false,
+      filter: false,
+    });
+    expect(tasksForChecks(allOn, ['coref', 'speaker'])).toEqual([]);
   });
 });
