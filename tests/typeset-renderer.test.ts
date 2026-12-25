@@ -396,6 +396,15 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     assert.equal(words(other.pages), words(today.pages));
   });
 
+  test('a letter\'s frame does not open at the foot of a page with only its greeting in it', async () => {
+    const letter = '<div class="letter"><p>Dear Ada,</p><p>' + SENTENCES[0] + ' ' + SENTENCES[2] + '</p><p>' + SENTENCES[5] + '</p><p>Ben</p></div>';
+    const chapters = Array.from({ length: 24 }, (_, c) => `<section class="print-sec chapter-sec" id="ps-${c}"><h1>One</h1>${paras(9 + (c % 8), c)}${letter}${paras(5, c)}${letter}${paras(6, c + 2)}</section>`).join('\n');
+    const css = '<style>.letter { margin: 1.2em .8em; padding: .85em 1.1em; border: .75px solid; } .letter p { margin: 0 0 .7em; text-indent: 0; }</style>';
+    const set = await print(doc(chapters, { head: META() + css }));
+    assert.match(set.typeset!, /^set=24; paragraphs/);
+    assert.equal(set.pages.filter((p) => /DearAda,\d*$/.test(p.replace(/\s/g, ''))).length, 0);
+  });
+
   test('a language without patterns of its own is divided as the browser divides it, or not at all, and said', async () => {
     const czech = ['Loď obeplula mys krátce po úsvitu a muži na nábřeží vstali, aby se na ni podívali.', 'Téhož odpoledne dorazily první neobyčejně zmatené zprávy z protějšího břehu zálivu.', 'Moje sestra pečlivě uchovávala dopisy v plechové krabici.'];
     let k = 0;

@@ -1200,13 +1200,17 @@ var beukTypeset = (() => {
       return this.blocks;
     }
     /** The lines that read as a title of what follows them, though they are ordinary paragraphs: "NOTE 3", a line all in
-     *  capitals or small capitals, a line centred on its own. Never speech, nor the name under a letter ("Your servant, /
-     *  COMTE DE WARDES"), which belongs to what stands above it. */
+     *  capitals or small capitals, a line centred on its own; and the one line a framed box opens with. Never speech, nor
+     *  the name under a letter ("Your servant, / COMTE DE WARDES"), which belongs to what stands above it. */
     titles() {
       const centred = (b) => !!b && !!b.single && this.css(b.el).textAlign === "center";
       this.blocks.forEach((b, i) => {
         const next = this.blocks[i + 1], before = this.blocks[i - 1];
         if (!b.single || !next || next.item.breakBefore !== "auto") return;
+        if (b.opens.some((e) => e !== b.el && e.contains(next.el) && num2(this.css(e).borderTopWidth) > 0)) {
+          next.item.breakBefore = "avoid";
+          return;
+        }
         const text = b.el.textContent.replaceAll(SHY2, "").replace(/\s+/g, " ").trim(), align = this.css(b.el).textAlign;
         if (align === "right" || align === "end" || !/\p{L}{2}|\p{L}.*\d/u.test(text)) return;
         if (/["\u201c\u201d\u201e\u00ab\u00bb\u2039\u203a]|^['\u2018\u2010-\u2015-]|[,;!\u2026\u2010-\u2015-]$/.test(text)) return;
