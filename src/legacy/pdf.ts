@@ -6,7 +6,7 @@
  */
 import type { Glyph, GlyphShape, LegacyDocument, LegacyFont } from "./types.js";
 import { Pen } from "./outline.js";
-import { isBox, isSpeck } from "./shape.js";
+import { boxOf, isBox, isSpeck } from "./shape.js";
 
 type Matrix = [number, number, number, number, number, number];
 const times = (a: Matrix, b: Matrix): Matrix => [
@@ -14,7 +14,7 @@ const times = (a: Matrix, b: Matrix): Matrix => [
   a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3],
   a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5],
 ];
-interface PdfGlyph { originalCharCode: number; fontChar: string; unicode: string; width: number; isSpace: boolean; accent?: unknown }
+interface PdfGlyph { originalCharCode: number; fontChar: string; unicode: string; width: number; isSpace: boolean; accent?: unknown; operatorListId?: string }
 interface Placed { font: string; code: number; x: number; y: number; end: number; size: number; page: number; space: boolean;
   /** Where its ink stops: some fonts give a letter less room than it takes and fill up with an empty code. */
   ink: number }
@@ -29,6 +29,7 @@ export async function readPdf(lib: any, data: Uint8Array, pages?: { from: number
   const notes: string[] = [];
   const lines: Placed[][] = [];
   const sheets: Placed[][] = [];
+  const beside: Aside[] = [];
   const inkOf = new Map<GlyphShape, number>();
   let turned = 0, type3 = 0, boxes = 0;
   try {
@@ -55,22 +56,44 @@ export async function readPdf(lib: any, data: Uint8Array, pages?: { from: number
         local.set(id, f);
         return f;
       };
+      const trace = (pen: Pen, p: ArrayLike<number>, m: number[]) => {
+        const X = (x: number, y: number) => x * m[0] + y * m[2] + m[4], Y = (x: number, y: number) => x * m[1] + y * m[3] + m[5];
+        const at = (i: number): [number, number] => [X(p[i], p[i + 1]), Y(p[i], p[i + 1])];
+        for (let i = 0; i < p.length; ) {
+          const op = p[i++];
+          if (op === 0) { pen.move(...at(i)); i += 2; }
+          else if (op === 1) { pen.line(...at(i)); i += 2; }
+          else if (op === 2) { pen.cubic(...at(i), ...at(i + 2), ...at(i + 4)); i += 6; }
+          else if (op === 3) { pen.quad(...at(i), ...at(i + 2)); i += 4; }
+          else if (op === 4) pen.close();
+          else break;
+        }
+        pen.close();
+      };
       const shapeOf = (id: string, g: PdfGlyph): GlyphShape => {
         const pen = new Pen();
         try {
           const p = page.commonObjs.get(`${id}_path_${g.fontChar}`)?.path as Float32Array | undefined;
-          for (let i = 0; p && i < p.length; ) {
-            const op = p[i++];
-            if (op === 0) { pen.move(p[i], p[i + 1]); i += 2; }
-            else if (op === 1) { pen.line(p[i], p[i + 1]); i += 2; }
-            else if (op === 2) { pen.cubic(p[i], p[i + 1], p[i + 2], p[i + 3], p[i + 4], p[i + 5]); i += 6; }
-            else if (op === 3) { pen.quad(p[i], p[i + 1], p[i + 2], p[i + 3]); i += 4; }
-            else if (op === 4) pen.close();
-            else break;
-          }
-          pen.close();
+          if (p) trace(pen, p, [1, 0, 0, 1, 0, 0]);
         } catch { /* a letter PDF.js could not draw stays without a shape */ }
         return { contours: pen.contours, advance: g.width / 1000 };
+      };
+      /** A Type 3 letter is a small drawing of its own; one that is a picture of dots stays without a shape. */
+      const programOf = (id: string, g: PdfGlyph, matrix: number[]): GlyphShape => {
+        const pen = new Pen();
+        try {
+          const list = page.commonObjs.get(id)?.charProcOperatorList?.get(g.operatorListId);
+          let m = [...matrix] as Matrix;
+          const kept: Matrix[] = [];
+          for (let i = 0; list && i < list.fnArray.length; i++) {
+            const a = list.argsArray[i];
+            if (list.fnArray[i] === OPS.save) kept.push(m);
+            else if (list.fnArray[i] === OPS.restore) m = kept.pop() ?? m;
+            else if (list.fnArray[i] === OPS.transform) m = times(m, Array.from({ length: 6 }, (_, k) => a[k]) as Matrix);
+            else if (list.fnArray[i] === OPS.constructPath && a[1]?.[0]) trace(pen, Array.from({ ...a[1][0], length: Object.keys(a[1][0]).length }), m);
+          }
+        } catch { /* as above */ }
+        return { contours: pen.contours, advance: g.width * matrix[0] };
       };
       let ctm: Matrix = [1, 0, 0, 1, 0, 0];
       const view = page.view as number[];
@@ -87,8 +110,9 @@ export async function readPdf(lib: any, data: Uint8Array, pages?: { from: number
           if (!g) continue;
           const code = g.originalCharCode;
           if (!f.font.shapes.has(code)) {
-            if (f.type3) type3++;
-            f.font.shapes.set(code, f.type3 ? { contours: [], advance: g.width * f.matrix[0] } : shapeOf(id, g));
+            const shape = f.type3 ? programOf(id, g, f.matrix) : shapeOf(id, g);
+            if (f.type3 && !shape.contours.length && !/^\s+$/.test(g.unicode)) type3++;
+            f.font.shapes.set(code, shape);
             f.font.said.set(code, g.unicode ?? "");
           }
           const w = g.width * f.matrix[0] * size;
@@ -104,7 +128,7 @@ export async function readPdf(lib: any, data: Uint8Array, pages?: { from: number
           if (far === undefined) inkOf.set(drawn, (far = isSpeck(drawn) || isBox(drawn) ? -Infinity : reach(drawn)));
           const blank = far === -Infinity;
           if (blank && drawn.contours.length && isBox(drawn)) boxes++;
-          placed.push({ font: f.font.id, code, x: m[4], y: m[5], end: e[4], size: em, page: n, space: blank && !f.type3, ink: m[4] + Math.max(0, far) * m[0] });
+          placed.push({ font: f.font.id, code, x: m[4], y: m[5], end: e[4], size: em, page: n, space: blank && (!f.type3 || g.isSpace || drawn.contours.length > 0), ink: far > 0 ? m[4] + far * m[0] : -Infinity }); // a mark over the line fills no room
         }
       };
       for (let i = 0; i < ops.fnArray.length; i++) {
@@ -146,17 +170,29 @@ export async function readPdf(lib: any, data: Uint8Array, pages?: { from: number
     if (fonts.get(g.font)!.shapes.get(g.code)!.contours.length) d.yes++; else d.no++;
     drawnOf.set(g.font, d);
   }
+  // a printer that drops the empty glyph of the space leaves the "no such letter" drawing in its place, wider than its room
+  const all = new Map<string, number>(), spaces = new Map<string, number>(), key = (g: Placed) => g.font + "\n" + g.code;
+  for (const p of sheets) for (const g of p) {
+    all.set(g.font, (all.get(g.font) ?? 0) + 1);
+    if (fonts.get(g.font)!.said.get(g.code) === " ") spaces.set(key(g), (spaces.get(key(g)) ?? 0) + 1);
+  }
   for (const p of sheets) {
     for (const g of p) {
       const f = fonts.get(g.font)!;
+      if (!g.space && spaces.get(key(g))! > 0.04 * all.get(g.font)!) {
+        const s = f.shapes.get(g.code)!;
+        if ((boxOf(s.contours)?.x1 ?? 0) > 1.4 * s.advance) g.space = true;
+      }
       if (g.space && !drawnOf.get(g.font)!.yes && g.code !== 32 && !/^\s*$/.test(f.said.get(g.code) || "?")) { g.space = false; g.ink = g.end; }
     }
-    lines.push(...toColumns(toLines(p)));
+    const page = asideOf(toLines(p));
+    lines.push(...toColumns(page.lines));
+    for (const n of page.notes) beside.push(n);
   }
   if (turned) notes.push(`${turned} letters set sideways were left out`);
   if (boxes) notes.push(`${boxes} codes have no letter in their font (an empty box) and were read as blanks`);
-  if (type3) notes.push(`${type3} letters are drawn by small programs (Type 3 font) and their shapes were not read`);
-  return { kind: "pdf", fonts, paragraphs: toParagraphs(lines), notes };
+  if (type3) notes.push(`${type3} letters are pictures of dots (Type 3 font) and their shapes were not read`);
+  return { kind: "pdf", fonts, paragraphs: toParagraphs(lines, beside), notes };
 }
 
 /** How far right the body of a letter goes. What hangs over the headline or under the foot does not fill a space. */
@@ -200,21 +236,66 @@ function toLines(placed: Placed[]): Placed[][] {
 
 interface Piece { glyphs: Placed[]; x: number; end: number; y: number; size: number }
 
+/** A line cut where a wide gap stands. */
+function piecesOf(l: Placed[]): Piece[] {
+  const cut: Piece[] = [];
+  for (const g of l) {
+    const p = cut[cut.length - 1];
+    if (g.space) { p?.glyphs.push(g); continue; }
+    if (p && g.x - p.end < 1.1 * g.size) { p.glyphs.push(g); p.end = Math.max(p.end, g.end); }
+    else cut.push({ glyphs: [g], x: g.x, end: g.end, y: g.y, size: g.size });
+  }
+  return cut;
+}
+
+/** Notes in the margin, and the line of the body each stands beside. */
+interface Aside { lines: Placed[][]; left: boolean; by: Placed }
+
+/**
+ * Notes set in the margin stand level with lines of the body, and would be read into the middle of its paragraphs.
+ * They are taken out here, and come back whole before the paragraph (a note on the left) or after it (on the right).
+ * A number or a star that hangs before its line is no note: it is short, and stays.
+ */
+function asideOf(lines: Placed[][]): { lines: Placed[][]; notes: Aside[] } {
+  const rows = lines.map(piecesOf), all = rows.flat();
+  const span = Math.max(...all.map((p) => p.end)) - Math.min(...all.map((p) => p.x));
+  const wide = all.filter((p) => p.end - p.x > 0.45 * span && p.end - p.x > 12 * p.size);
+  if (wide.length < 4) return { lines, notes: [] };
+  const at = (v: number[], q: number) => v.sort((a, b) => a - b)[Math.min(v.length - 1, Math.floor(q * v.length))];
+  const left = at(wide.map((p) => p.x), 0.1), right = at(wide.map((p) => p.end), 0.9), room = right - left;
+  const sideOf = (p: Piece) => (p.end - p.x > 0.4 * room ? 0 : p.end < left - 0.2 * p.size ? -1 : p.x > right + 0.2 * p.size ? 1 : 0);
+  const blocks: { side: number; pieces: Piece[] }[] = [];
+  for (const side of [-1, 1]) {
+    const mine = all.filter((p) => sideOf(p) === side).sort((a, b) => b.y - a.y || a.x - b.x);
+    let last: Piece | undefined;
+    for (const p of mine) {
+      if (last && last.y - p.y < 1.9 * Math.max(p.size, last.size)) blocks[blocks.length - 1].pieces.push(p); else blocks.push({ side, pieces: [p] });
+      last = p;
+    }
+  }
+  const taken = new Map<Piece, number>(), notes: Aside[] = [];
+  for (const b of blocks) {
+    if (!b.pieces.some((p) => p.end - p.x > 2.6 * p.size && p.glyphs.filter((g) => !g.space).length > 3)) continue;
+    // the line of the body level with its first line, or the next below
+    const top = b.pieces[0].y;
+    const body = rows.flat().filter((p) => !sideOf(p) && p.end - p.x > 3 * p.size).sort((p, q) => Math.abs(p.y - top) - Math.abs(q.y - top))[0];
+    if (!body || Math.abs(body.y - top) > 3 * body.size) continue;
+    for (const p of b.pieces) taken.set(p, notes.length);
+    const own: Placed[][] = [];
+    let y = NaN;
+    for (const p of b.pieces) { if (Math.abs(p.y - y) < 0.3 * p.size) own[own.length - 1].push(...p.glyphs); else own.push([...p.glyphs]); y = p.y; }
+    notes.push({ lines: own, left: b.side < 0, by: body.glyphs[0] });
+  }
+  if (!notes.length) return { lines, notes };
+  return { lines: rows.map((r) => r.filter((p) => !taken.has(p)).flatMap((p) => p.glyphs)).filter((l) => l.some((g) => !g.space)), notes };
+}
+
 /**
  * Two columns typed across the page come as one line each; they are read down, not across. A gutter is a place that
  * many lines in a row leave free with running text on both sides; short cells (a table) are left as they are.
  */
 function toColumns(lines: Placed[][]): Placed[][] {
-  const rows = lines.map((l) => {
-    const cut: Piece[] = [];
-    for (const g of l) {
-      const p = cut[cut.length - 1];
-      if (g.space) { p?.glyphs.push(g); continue; }
-      if (p && g.x - p.end < 1.1 * g.size) { p.glyphs.push(g); p.end = Math.max(p.end, g.end); }
-      else cut.push({ glyphs: [g], x: g.x, end: g.end, y: g.y, size: g.size });
-    }
-    return cut;
-  });
+  const rows = lines.map(piecesOf);
   if (rows.filter((r) => r.length > 1).length < 5) return lines;
   const spots = rows.flatMap((r) => r.slice(1).map((p, i) => (r[i].end + p.x) / 2));
   const out: Placed[][] = [];
@@ -245,13 +326,14 @@ function toColumns(lines: Placed[][]): Placed[][] {
 }
 
 /** Gaps to spaces, then lines that run on to paragraphs. */
-function toParagraphs(lines: Placed[][]): Glyph[][] {
-  const done = lines.map((l) => {
+function toParagraphs(lines: Placed[][], beside: Aside[]): Glyph[][] {
+  const own = (l: Placed[]) => {
     const out: Glyph[] = [];
     let end = NaN, ink = NaN;
-    for (const g of l) {
-      const gap = g.x - Math.max(end, ink);
-      // an empty code under the ink of the letter before it is no space
+    for (let i = 0; i < l.length; i++) {
+      const g = l[i], gap = g.x - Math.max(end, ink), next = l[i + 1];
+      // an empty code that takes no room (a joiner), or stands under the ink of the letter before it, is no space
+      if (g.space && next && !next.space && next.x < g.x + 0.04 * g.size) continue;
       if (g.space && g.end <= ink + 0.12 * g.size) { end = Math.max(end, g.end); continue; }
       const spaced = out.length > 0 && out[out.length - 1].code === -1;
       if (g.space) { if (!spaced && out.length && (g.end - g.x > 0.08 * g.size || gap > 0.08 * g.size)) out.push({ font: g.font, code: -1, x: g.x, y: g.y, size: g.size, page: g.page }); }
@@ -264,17 +346,26 @@ function toParagraphs(lines: Placed[][]): Glyph[][] {
     }
     while (out.length && out[out.length - 1].code === -1) out.pop();
     const seen = l.filter((g) => !g.space);
-    return { out, x: seen[0].x, end: Math.max(...seen.map((g) => g.end)), y: seen[0].y, size: Math.max(...seen.map((g) => g.size)), page: seen[0].page };
-  }).filter((l) => l.out.length);
+    return { out, x: seen[0].x, end: Math.max(...seen.map((g) => g.end)), y: seen[0].y, size: Math.max(...seen.map((g) => g.size)), page: seen[0].page, line: l };
+  };
+  const done = lines.map(own).filter((l) => l.out.length);
   const right = Math.max(...done.map((l) => l.end)), left = Math.min(...done.map((l) => l.x));
   const paras: Glyph[][] = [];
-  let prev: (typeof done)[number] | null = null;
+  const joinTo = (p: Glyph[], l: Glyph[]) => p.push({ font: l[0].font, code: -1, turn: true }, ...l);
+  const noteOf = (n: Aside) => { const p: Glyph[] = []; for (const l of n.lines) { const o = own(l).out; if (!o.length) continue; if (p.length) joinTo(p, o); else p.push(...o); } return p; };
+  const atLine = new Map<Placed, Aside[]>();
+  for (const n of beside) atLine.set(n.by, [...(atLine.get(n.by) ?? []), n]);
+  let prev: (typeof done)[number] | null = null, start = 0, after: Glyph[][] = [];
   for (const l of done) {
     const goes = prev && prev.end > right - 0.12 * (right - left) && Math.abs(prev.size - l.size) < 0.08 * l.size
       && l.x < left + 0.03 * (right - left) + 0.5 * l.size && (prev.page !== l.page || prev.y - l.y < 2.6 * l.size);
-    if (goes) paras[paras.length - 1].push({ font: l.out[0].font, code: -1 }, ...l.out);
-    else paras.push(l.out);
+    if (goes) joinTo(paras[paras.length - 1], l.out);
+    else { paras.push(...after); after = []; start = paras.length; paras.push(l.out); }
+    if (beside.length) for (const g of l.line) for (const n of atLine.get(g) ?? []) {
+      if (n.left) paras.splice(start++, 0, noteOf(n)); else after.push(noteOf(n));
+    }
     prev = l;
   }
+  paras.push(...after);
   return paras;
 }

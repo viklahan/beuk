@@ -23,6 +23,8 @@ export interface Glyph {
   y?: number;
   size?: number;
   page?: number;
+  /** A gap (code -1) that is only the end of a line on the page. */
+  turn?: boolean;
 }
 
 /** Text in reading order; one entry per paragraph (Word) or per line of the page (PDF). */

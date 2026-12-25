@@ -124,6 +124,55 @@ export function picture(shape: GlyphShape, frame: Frame): Float32Array | null {
   }));
 }
 
+/** The part of a letter left or right of an upright cut. */
+function side(shape: GlyphShape, at: number, right: boolean): GlyphShape {
+  const inside = (x: number) => (right ? x >= at : x <= at);
+  const contours: Float64Array[] = [];
+  for (const c of shape.contours) {
+    const out: number[] = [];
+    for (let i = 0; i < c.length; i += 2) {
+      const j = (i + 2) % c.length, x0 = c[i], y0 = c[i + 1], x1 = c[j], y1 = c[j + 1];
+      if (inside(x0)) out.push(x0, y0);
+      if (inside(x0) !== inside(x1)) out.push(at, y0 + ((at - x0) / (x1 - x0)) * (y1 - y0));
+    }
+    if (out.length > 4) contours.push(Float64Array.from(out));
+  }
+  return { contours, advance: shape.advance };
+}
+
+/**
+ * A joined letter drawn as one piece and never taught (nya, cya, lpa) is a half letter and a whole one side by side:
+ * the two halves of the drawing are read on their own, at several cuts.
+ */
+export function joined(shape: GlyphShape, frame: Frame, reader: ShapeReader): { label: string; shape: number }[] {
+  const box = boxOf(shape.contours), h = frame.top - frame.foot;
+  if (!box || box.x1 - box.x0 < 0.75 * h) return [];
+  const best = new Map<string, number>();
+  for (let k = 0; k < 8; k++) {
+    const at = box.x0 + (box.x1 - box.x0) * (0.26 + 0.07 * k);
+    const a = picture(side(shape, at, false), frame), b = picture(side(shape, at, true), frame);
+    if (!a || !b) continue;
+    const l = reader.read(a), r = reader.read(b);
+    const top = (v: Float32Array, is: RegExp) => reader.labels.map((label, i) => ({ label, v: v[i] })).filter((o) => is.test(o.label)).sort((p, q) => q.v - p.v).slice(0, 3);
+    for (const x of top(l, /^[\u0915-\u0939](\u094d[\u0915-\u0939])?\u094d$/)) for (const y of top(r, /^[\u0915-\u0939]$/)) {
+      best.set(x.label + y.label, Math.max(best.get(x.label + y.label) ?? -Infinity, x.v + y.v));
+    }
+  }
+  return [...best].map(([label, v]) => ({ label, shape: v })).sort((p, q) => q.shape - p.shape).slice(0, 6);
+}
+
+/** A letter with a dot of its own over the headline, as a whole piece: the letter without it, or null. */
+export function undotted(shape: GlyphShape, frame: Frame): GlyphShape | null {
+  if (shape.contours.length < 2) return null;
+  const h = frame.top - frame.foot;
+  const dot = shape.contours.filter((c) => {
+    const b = boxOf([c])!, w = b.x1 - b.x0, t = b.y1 - b.y0;
+    return b.y0 > frame.top - 0.05 * h && w < 0.35 * h && t < 0.35 * h && w > 0.6 * t && w < 1.7 * t;
+  });
+  if (dot.length !== 1) return null;
+  return { contours: shape.contours.filter((c) => c !== dot[0]), advance: shape.advance };
+}
+
 function halved(im: Float32Array): Float32Array {
   const n = SIDE / 2, out = new Float32Array(n * n);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {

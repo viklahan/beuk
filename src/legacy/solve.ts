@@ -7,7 +7,7 @@
  */
 import { compose } from "./compose.js";
 import type { LanguageModel } from "./language.js";
-import { boxOf, frameOf, isBox, isSpeck, picture, type Box, type Frame, type ShapeReader } from "./shape.js";
+import { boxOf, frameOf, isBox, isSpeck, joined, picture, undotted, type Box, type Frame, type ShapeReader } from "./shape.js";
 import { KNOWN_TABLES, labelIn, tableNamed, type KnownTable } from "./tables.js";
 import type { GlyphShape, LegacyDocument, LegacyFont } from "./types.js";
 
@@ -45,7 +45,9 @@ const SHAPE_FLOOR = -11;
 const BAD = 9;
 const CLAIM = -3;
 const HANGING: [string, number][] = [["्य", -6], ["्व", -8], ["्न", -8], ["्म", -8]];
+const TWINS: [string, string][] = [["ु", "ू"], ["रु", "रू"], ["हु", "हू"], ["दु", "दू"]];
 const DASHES = "-–—";
+const STANDING = ["।", "|", "1", "l", "I", "/", "\\", "!"], RAISED = ["'", "‘", "’", '"', "“", "”"];
 /** However often a code is used, the words speak with the weight of this many: an unusual spelling repeated all over a
  *  book is still one habit of its writer, not hundreds of proofs. */
 const VOICES = 2;
@@ -75,10 +77,10 @@ export function looksLatin(typed: string[]): number {
 
 const HABIT = 0.2;
 const bareCache = new Map<string, string>();
-/** A label without its nasal and nukta dots. */
+/** A label without its nasal and nukta dots. The short i keeps them: nobody has the habit of dotting it. */
 function bare(label: string): string {
   let b = bareCache.get(label);
-  if (b === undefined) { b = label.length > 1 ? label.replace(/[ँं\u093c]/g, "") : label === "ँ" ? "ं" : label; bareCache.set(label, b); }
+  if (b === undefined) { b = label.length > 1 && label[0] !== "ि" ? label.replace(/[ँं\u093c]/g, "") : label === "ँ" ? "ं" : label; bareCache.set(label, b); }
   return b;
 }
 
@@ -163,10 +165,31 @@ export class Solver {
       if (!changed && round > 1) break;
     }
     if (this.repair()) this.repair();
+    this.missingOne();
     return { codes: this.codes, words: this.words, language: this.lm.lang, fonts };
   }
 
   private lm!: LanguageModel;
+
+  /** A one is a bare stroke in many fonts. A stroke that stands among figures, in a font that seems to have no one, is it. */
+  private missingOne(): void {
+    for (const [zero, last] of [[48, 57], [0x966, 0x96f]]) {
+      const one = String.fromCharCode(zero + 1), figure = (l: string) => l.length === 1 && l.charCodeAt(0) >= zero && l.charCodeAt(0) <= last;
+      for (const font of new Set(this.codes.map((c) => c.font))) {
+        const own = this.codes.filter((c) => c.font === font && !c.fixed);
+        if (own.some((c) => c.label === one) || new Set(own.filter((c) => figure(c.label)).map((c) => c.label)).size < 4) continue;
+        let best: Code | null = null;
+        for (const c of own) {
+          if (!["/", "।", "|", "l", "I", ")"].includes(c.label)) continue;
+          const words = this.wordsOf[this.codes.indexOf(c)];
+          // beside a figure, and not between two long numbers as a slash is
+          const among = words.filter((w) => { const t = this.text(this.words[w].codes).text; return new RegExp(`[${String.fromCharCode(zero)}-${String.fromCharCode(last)}]`).test(t) && !/[\u0900-\u0963]/.test(t); });
+          if (among.length >= 2 && among.length > 0.7 * words.length && (!best || c.count > best.count)) best = c;
+        }
+        if (best) { best.second = best.label; best.label = one; best.margin = 5; }
+      }
+    }
+  }
 
   private readFonts(): Solution["fonts"] {
     const used = new Map<string, Map<number, number>>();
@@ -207,6 +230,32 @@ export class Solver {
         const cut = list.filter((c, i) => i < 8 || (i < 40 && c.shape > -9));
         // letters that hang whole under ta, da and their like have no label of their own in the network
         for (const [label, shape] of HANGING) if (!cut.some((c) => c.label === label)) cut.push({ label, shape: shape * SHAPE_WEIGHT });
+        if (cut[0].shape < -0.8) for (const j of joined(font.shapes.get(code)!, read.frame!, this.reader)) {
+          const shape = Math.max(j.shape - 1, SHAPE_FLOOR) * SHAPE_WEIGHT, own = cut.find((c) => c.label === j.label);
+          if (own) own.shape = Math.max(own.shape, shape); else cut.push({ label: j.label, shape });
+        }
+        // the vowels that stand alone take a dot too (bhashaon): the letter is read without it
+        const plain = undotted(font.shapes.get(code)!, read.frame!), im = plain && picture(plain, read.frame!);
+        if (im) {
+          const l = this.reader.read(im);
+          for (const [i, label] of this.reader.labels.entries()) if (/^[अ-औ]$/.test(label) && l[i] > -3) {
+            const own = cut.find((c) => c.label === label + "ं"), shape = (l[i] - 0.3) * SHAPE_WEIGHT;
+            if (own) own.shape = Math.max(own.shape, shape); else cut.push({ label: label + "ं", shape });
+            for (const c of cut) if (/^[अ-औॲ]$/.test(c.label)) c.shape = Math.min(c.shape, -4 * SHAPE_WEIGHT);
+          }
+        }
+        // what hangs in the upper half is no stroke that stands on the line, and the other way round
+        const body = boxOf(font.shapes.get(code)!.contours)!, mid = (read.frame!.top + read.frame!.foot) / 2;
+        const high = body.y0 > mid, tall = body.y0 < mid && body.y1 > mid;
+        if (cut.some((c) => (high && STANDING.includes(c.label)) || (tall && RAISED.includes(c.label)))) {
+          const fit = cut.filter((c) => !((high && STANDING.includes(c.label)) || (tall && RAISED.includes(c.label))));
+          if (fit.length > 1) {
+            for (const [i, v] of look.entries()) { const label = this.reader.labels[i]; if ((high && RAISED.includes(label)) || (tall && STANDING.includes(label))) { if (!fit.some((c) => c.label === label)) fit.push({ label, shape: Math.max(v, SHAPE_FLOOR) * SHAPE_WEIGHT }); } }
+            // the share of the readings that cannot be goes to the rest
+            const lift = fit.includes(cut[0]) ? 0 : Math.max(...fit.map((c) => c.shape)) + 1;
+            cut.splice(0, cut.length, ...fit.map((c) => ({ label: c.label, shape: c.shape - lift })));
+          }
+        }
         // a hyphen and the two dashes differ only in length, which the drawing tells
         if (DASHES.includes(cut[0].label)) {
           const b = boxOf(font.shapes.get(code)!.contours)!, long = b.x1 - b.x0;
@@ -393,7 +442,7 @@ export class Solver {
       const few = words.slice(0, 5);
       // a drawing the reader is sure of gives way only to a letter the reader was never taught
       const shapes = code.candidates.map((k) => k.shape).sort((a, b) => b - a), drawn = code.candidates.find((k) => k.label === was)?.shape ?? SHAPE_FLOOR;
-      const sure = drawn > -1 && drawn === shapes[0] && shapes[0] - (shapes[1] ?? -99) > 10;
+      const sure = drawn > -1 && drawn === shapes[0] && shapes[0] - (shapes[1] ?? -99) > 6;
       for (const label of this.wide()) {
         if (taken.has(label) || (sure && this.taught.has(label))) continue;
         code.label = label;
@@ -462,7 +511,16 @@ export class Solver {
         const part = words.slice(from, from + 12);
         for (const w of part) seen += Math.sqrt(this.words[w].count);
         const weight = Math.min(1, VOICES / seen);
-        for (const k of live) { code.label = k.label; for (const w of part) k.words += this.wordScore(w); }
+        const each = new Map(live.map((k) => { code.label = k.label; return [k.label, part.map((w) => this.wordScore(w))] as const; }));
+        // many words are written with a short u and with a long one: they say nothing about which is drawn
+        for (const [a, b] of TWINS) {
+          const x = each.get(a), y = each.get(b);
+          if (!x || !y) continue;
+          const fine = (label: string) => { code.label = label; return part.map((w) => this.isWord(this.text(this.words[w].codes).text)); };
+          const p = fine(a), q = fine(b);
+          for (let i = 0; i < part.length; i++) if (p[i] && q[i]) { const top = Math.max(x[i], y[i]); x[i] = top - 0.1 * (top - x[i]); y[i] = top - 0.1 * (top - y[i]); }
+        }
+        for (const k of live) for (const v of each.get(k.label)!) k.words += v;
         // whether a nasal dot is written is a habit of time and house (नाही, नाहीं): there the drawing decides
         const group = new Map<string, number>();
         for (const k of live) { const g = bare(k.label); group.set(g, Math.max(group.get(g) ?? -Infinity, k.words)); }
