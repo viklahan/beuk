@@ -631,11 +631,12 @@ export async function themesAudit({ browser, origin, out, check = () => {}, note
             const r = { n: Number(pg.getAttribute('data-page')), plateLeaf: pg.classList.contains('piv-plate-leaf'), blank: pg.classList.contains('piv-blank') };
             if (clip) {
               const cr = clip.getBoundingClientRect();
+              const leaf = clip.classList.contains('piv-set') ? clip.firstElementChild.shadowRoot : clip; // (a page the engine set stands in a shadow root of its own)
               const inClip = (el) => !!el && Array.from(el.getClientRects()).some((x) => x.width > 0.5 && x.height > 0.5 && x.right > cr.left + 1 && x.left < cr.right - 1 && x.bottom > cr.top + 1 && x.top < cr.bottom - 1);
-              r.opening = inClip(clip.querySelector('header.chapter-opening'));
-              r.plateInClip = inClip(clip.querySelector('.plate-page'));
-              r.title = (clip.querySelector('.chapter-title')?.textContent || '').trim();
-              const tw = document.createTreeWalker(clip, NodeFilter.SHOW_TEXT);
+              r.opening = inClip(leaf.querySelector('header.chapter-opening'));
+              r.plateInClip = inClip(leaf.querySelector('.plate-page'));
+              r.title = (leaf.querySelector('.chapter-title')?.textContent || '').trim();
+              const tw = document.createTreeWalker(leaf, NodeFilter.SHOW_TEXT);
               r.text = false;
               for (let t; !r.text && (t = tw.nextNode());) { if (!t.nodeValue.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(t); r.text = Array.from(rg.getClientRects()).some((x) => x.width > 0.5 && x.right > cr.left + 1 && x.left < cr.right - 1 && x.bottom > cr.top + 1 && x.top < cr.bottom - 1); }
             }
