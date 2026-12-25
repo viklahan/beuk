@@ -106,7 +106,8 @@ export type Refusal =
   | 'vertical'
   | 'no-word-spaces'
   | 'too-little-text'
-  | 'not-prose';
+  | 'not-prose'
+  | 'little-to-judge';
 
 export interface Share {
   count: number;
@@ -151,6 +152,22 @@ export interface Measures {
   skipped: { what: string; why: string }[];
 }
 
+/** One part of the grade. `score` is null when this book does not allow a fair judgement of it; `why` then says so. */
+export interface GradePart {
+  key: 'spacing' | 'stranded' | 'depth' | 'details';
+  weight: number;
+  score: number | null;
+  why: string;
+}
+export interface Grade {
+  letter: string;
+  /** 0 to 100. */
+  score: number;
+  parts: GradePart[];
+}
+
 export type Measured =
   | { ok: true; measures: Measures; faults: Fault[] }
   | { ok: false; reason: Refusal; detail: string; pages: number };
+
+export type Graded = (Measured & { ok: true } & { grade: Grade }) | (Measured & { ok: false });

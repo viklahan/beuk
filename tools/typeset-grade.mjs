@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Grades how a book PDF is typeset, with the same code as the public page (src/grader/, docs/typeset-grader.md).
  *
- *   node tools/typeset-grade.mjs book.pdf            the numbers, in words
+ *   node tools/typeset-grade.mjs book.pdf            the grade and the numbers, in words
  *   node tools/typeset-grade.mjs book.pdf --json     everything, every fault with its page and box
  *
  * Reads the vendored pdf.js (client/assets/vendor/). tsx, a dev dependency, runs the TypeScript: `npm ci` first.
@@ -24,12 +24,12 @@ const vendor = path.join(root, 'client/assets/vendor');
 const pdfjsDir = path.join(vendor, readdirSync(vendor).find((d) => d.startsWith('pdfjs-')));
 await import(pathToFileURL(path.join(pdfjsDir, 'pdf.worker.min.mjs')).href); // sets the global pdf.js looks for
 const pdfjs = await import(pathToFileURL(path.join(pdfjsDir, 'pdf.min.mjs')).href);
-const { measurePdfjs } = await tsImport('../src/grader/index.ts', import.meta.url);
+const { gradePdfjs } = await tsImport('../src/grader/index.ts', import.meta.url);
 
 let result;
 try {
   const doc = await pdfjs.getDocument({ data: new Uint8Array(readFileSync(file)), verbosity: 0, disableFontFace: true, fontExtraProperties: true, useSystemFonts: false }).promise;
-  result = await measurePdfjs(doc, pdfjs.OPS);
+  result = await gradePdfjs(doc, pdfjs.OPS);
 } catch (err) {
   console.error(`${file}: ${err?.message ?? err}`);
   process.exit(1);
@@ -44,6 +44,8 @@ function print(r) {
   console.log(`== ${file}`);
   if (!r.ok) return console.log(`cannot grade: ${r.reason}: ${r.detail}`);
   const m = r.measures;
+  const g = r.grade;
+  console.log(`grade ${g.letter} (${g.score} of 100): ${g.parts.map((p) => `${p.key} ${p.score ?? 'not judged'}`).join(', ')}`);
   console.log(`pages ${m.pages}${m.twoUp ? ', two to a sheet' : ''}${m.columns ? ', in columns' : ''}; ${m.setting}; body ${m.body.font} ${m.body.size} pt on ${m.body.leading}; ${m.body.lines} body lines`);
   console.log(`natural word space ${m.space.em} em (from the ${m.space.from})`);
   if (m.setting === 'justified') {

@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
-import { measureBook, pageRows, type Box, type Glyph, type Measured, type PageGlyphs } from '../src/grader/index.js';
+import { gradeBook, letterFor, measureBook, pageRows, type Box, type Glyph, type Graded, type Measured, type PageGlyphs } from '../src/grader/index.js';
 
 /* The typesetting grader's core (src/grader/), on pages built letter by letter so every answer is known beforehand. The
  * checks against real books by other makers are written down in docs/typeset-grader.md; those files are not in the repo. */
@@ -227,6 +227,30 @@ test('grader: the same pages always give the same answer', () => {
   assert.equal(JSON.stringify(grade(back)), a);
 });
 
+test('grader: the grade follows the faults, and leaves out what a book does not let it judge', () => {
+  const score = (pages: PageGlyphs[]) => { const r = gradeBook(good(grade(pages))); assert.ok(r.ok); return r.grade; };
+  const clean = score(book(flow(120)));
+  assert.equal(clean.score, 100);
+  assert.equal(clean.letter, 'A+');
+  const loose = flow(120);
+  loose.forEach((l, i) => { if (!l.end && i % 10 < 3) l.r = 1.7; });
+  const l = score(book(loose));
+  const spacing = l.parts.find((p) => p.key === 'spacing')!.score!;
+  assert.ok(spacing < 50, `three lines in ten far too loose: ${spacing}`);
+  assert.ok(l.score < clean.score - 20);
+  // all chapters, no facing pages to compare: the part is left out with its reason, not scored 0 or 100
+  const few = score(book(flow(24)));
+  const depth = few.parts.find((p) => p.key === 'depth')!;
+  assert.equal(depth.score, null);
+  assert.match(depth.why, /needed/);
+  // ragged text in columns or with no page turns leaves only small things to judge: that is no grade
+  const m = good(grade(book(flow(60))));
+  const none = gradeBook({ ...m, measures: { ...m.measures, setting: 'ragged', columns: true } });
+  assert.ok(!none.ok);
+  assert.equal(none.reason, 'little-to-judge');
+  assert.deepEqual([100, 97, 96, 92, 85, 80, 70, 60, 59, 0].map(letterFor), ['A+', 'A+', 'A', 'A-', 'B', 'B-', 'C-', 'D-', 'F', 'F']);
+});
+
 test('grader: tools/typeset-grade.mjs reads a real PDF through the vendored pdf.js', async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'grader-'));
   try {
@@ -256,9 +280,10 @@ test('grader: tools/typeset-grade.mjs reads a real PDF through the vendored pdf.
     const run = () => spawnSync(process.execPath, [path.resolve(import.meta.dirname, '../tools/typeset-grade.mjs'), file, '--json'], { encoding: 'utf8' });
     const a = run();
     assert.equal(a.status, 0, a.stderr);
-    const r = JSON.parse(a.stdout) as Measured;
+    const r = JSON.parse(a.stdout) as Graded;
     assert.ok(r.ok);
     assert.ok(loose > 0 && loose < justified, 'the test book has loose lines and others');
+    assert.match(r.grade.letter, /^[A-F]/);
     assert.equal(r.measures.words.lines, justified);
     assert.equal(r.measures.words.over150.count, loose);
     assert.equal(run().stdout, a.stdout, 'a second run prints the same bytes');
