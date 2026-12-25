@@ -1,0 +1,870 @@
+/* The typesetting engine inside a browser page: reads a print document as the browser lays it out, has the engine
+   choose every line and page, and writes the result back as plain markup, so the browser still draws every theme.
+
+   It runs where the document is — the renderer's Chromium (from an isolated world, the page's own scripts disabled)
+   and, later, the studio's preview — and is the same code in both.
+
+   What it reads. The document is laid out as one tall column as wide as the page's text (print styles, no pages).
+   Each print section becomes a row of items: paragraphs of plain text (composed anew), text the engine does not
+   compose (kept in the browser's own lines, but still divided between pages where a page ends) and blocks (figures,
+   headings, tables, verses: never divided). A section holding something the engine has no rule for is left alone, and
+   the report says which and why.
+
+   What it writes. A composed paragraph keeps its element; inside it each line becomes one block, `<span class="bk-l">`,
+   with that line's exact word spacing. The inline markup is split where a line ends (an <em> over two lines becomes
+   two), an added hyphen is generated content, never text: every element's text stays exactly what it was, and is
+   checked. A page ends where an element or a line asks for `break-before: page`.
+
+   Hostile input: the document is the user's. Its scripts never run, but the names in it can shadow DOM properties
+   (`<img name="documentElement">`), in every world; so the root is read through the prototype's own getter, a <form>
+   (whose fields shadow its own properties) is never entered, and the caller holds a time limit. */
+import { typesetOptions, type TypesetOptions } from '../config.js';
+import { hyphenatorFor, type Hyphenator } from '../hyphenate.js';
+import { compose, type Break, type Setting } from '../lines.js';
+import type { NoteRoom, PageNotes } from '../notes.js';
+import { paginate, type Item, type Paged, type Variant } from '../pages.js';
+import { foreignScript, prepare, type Run } from '../text.js';
+
+const PX: Record<string, number> = { px: 1, in: 96, pt: 96 / 72, pc: 16, cm: 96 / 2.54, mm: 96 / 25.4, q: 96 / 101.6 };
+/** The most a character may hang outside the measure, px: the page area is made this much wider on both sides, for
+ *  nothing outside the page area is painted (measured), and nothing may overflow it, or Chromium shrinks the whole
+ *  document to fit (measured: 11pt type printed at 10.89pt for 4px). */
+const BLEED = 4;
+
+const get = <T>(proto: object, name: string, of: unknown): T => Object.getOwnPropertyDescriptor(proto, name)!.get!.call(of) as T;
+const rootOf = (): HTMLElement => get<HTMLElement>(Document.prototype, 'documentElement', document);
+const all = (el: Element, sel: string): Element[] => Array.from(Element.prototype.querySelectorAll.call(el, sel)) as Element[];
+
+/* ------------------------------ the page ------------------------------ */
+
+export interface Geometry {
+  /** The text column and the page area's height, px. */
+  width: number; height: number;
+  left: { start: number; end: number }; right: { start: number; end: number };
+  /** The page's side margins can be narrowed for hanging punctuation. */
+  hang: boolean;
+}
+
+const lengthOf = (v: string): number | null => {
+  const m = /^(-?[\d.]+)(px|in|pt|pc|cm|mm|q)?$/i.exec(v.trim());
+  if (!m || (!m[2] && Number(m[1]) !== 0)) return null;
+  return Number(m[1]) * (m[2] ? PX[m[2].toLowerCase()] : 1);
+};
+
+/** The page as the document's own @page rules make it; a string says why it cannot be read. */
+export function pageGeometry(): Geometry | string {
+  const base: Record<string, string> = {}, left: Record<string, string> = {}, right: Record<string, string> = {};
+  let hang = true;
+  for (const sheet of Array.from(document.styleSheets)) {
+    for (const rule of Array.from(sheet.cssRules)) {
+      if (!(rule instanceof CSSPageRule)) continue;
+      const sel = rule.selectorText.trim().toLowerCase();
+      const into = sel === '' ? base : sel === ':left' ? left : sel === ':right' ? right : null;
+      const st = rule.style;
+      for (const p of ['size', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left']) {
+        const v = st.getPropertyValue(p);
+        if (!v) continue;
+        if (into) into[p] = v;
+        else if (p === 'size' || p === 'margin-top' || p === 'margin-bottom') return 'page-size'; // a page of another size
+        else hang = false;
+      }
+    }
+  }
+  const size = (base.size ?? '').split(/\s+/).map(lengthOf);
+  if (size.length !== 2 || !size[0] || !size[1]) return 'page-size';
+  const side = (over: Record<string, string>) => {
+    const m = (p: string) => lengthOf(over[p] ?? base[p] ?? '');
+    return { top: m('margin-top'), bottom: m('margin-bottom'), start: m('margin-left'), end: m('margin-right') };
+  };
+  const l = side(left), r = side(right);
+  if ([l.top, l.bottom, l.start, l.end, r.top, r.bottom, r.start, r.end].some((v) => v == null)) return 'page-margins';
+  const width = size[0] - l.start! - l.end!, height = size[1] - l.top! - l.bottom!;
+  if (Math.abs(width - (size[0] - r.start! - r.end!)) > 0.01 || l.top !== r.top || l.bottom !== r.bottom) return 'page-margins';
+  if (width < 60 || height < 60) return 'page-size';
+  if (Math.min(l.start!, l.end!, r.start!, r.end!) < BLEED * 2) hang = false;
+  return { width, height, left: { start: l.start!, end: l.end! }, right: { start: r.start!, end: r.end! }, hang };
+}
+
+/** The rules the set document carries: the lines, the hyphen, and room beside the text for what hangs. */
+export function typesetCss(g: Geometry): string {
+  const px = (v: number) => Math.round(v * 1000) / 1000 + 'px';
+  return [
+    '.bk-l { display: block; white-space: nowrap; text-indent: 0; text-align-last: justify; hyphens: manual; -webkit-hyphens: manual; }',
+    '.bk-l.bk-e, .bk-r .bk-l { text-align-last: auto; }',
+    '.bk-h::after { content: "\\2010"; }',
+    '.bk-m::after { content: "-"; }',
+    '.bk-p { break-before: page !important; page-break-before: always !important; }',
+    'div.bk-p { height: 0; margin: 0; padding: 0; }',
+    '.bk-j { text-align-last: justify; }',
+    ...(g.hang ? [
+      `@page :left { margin-left: ${px(g.left.start - BLEED)}; margin-right: ${px(g.left.end - BLEED)}; }`,
+      `@page :right { margin-left: ${px(g.right.start - BLEED)}; margin-right: ${px(g.right.end - BLEED)}; }`,
+      `@page { @top-left { padding-left: ${BLEED}px; } @bottom-left { padding-left: ${BLEED}px; } @top-right { padding-right: ${BLEED}px; } @bottom-right { padding-right: ${BLEED}px; } }`,
+      `body { padding-left: ${BLEED}px !important; padding-right: ${BLEED}px !important; }`,
+    ] : []),
+  ].join('\n');
+}
+
+/* ------------------------------ measuring text ------------------------------ */
+
+interface Style { css: CSSStyleDeclaration; key: string; upper: 0 | 1 | 2; plain: boolean; hyphenChar: string }
+
+class Measurer {
+  private styles: Style[] = [];
+  private byKey = new Map<string, number>();
+  private byElement = new Map<Element, number>();
+  private widths: Array<Map<string, number>> = [];
+  private ctx = (document.createElement('canvas') as HTMLCanvasElement).getContext('2d')!;
+  private current = -1;
+  private host: HTMLElement;
+  private probe: HTMLElement;
+
+  constructor(private root: HTMLElement) {
+    this.host = document.createElement('div');
+    this.host.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden';
+    this.probe = document.createElement('span');
+    this.host.append(this.probe);
+    root.append(this.host);
+  }
+  done(): void { this.host.remove(); }
+
+  /** The style an element gives its text. */
+  of(el: Element, css: CSSStyleDeclaration): number {
+    const had = this.byElement.get(el);
+    if (had !== undefined) return had;
+    const f = [css.fontStyle, css.fontWeight, css.fontStretch, css.fontSize, css.fontFamily].join(' ');
+    const more = [css.fontVariantCaps, css.fontKerning, css.letterSpacing, css.wordSpacing, css.textTransform].join('|');
+    const rare = [css.fontFeatureSettings, css.fontVariantNumeric, css.fontVariantLigatures, css.fontVariantEastAsian, css.fontVariantPosition, css.fontVariantAlternates, css.fontVariationSettings, css.fontSizeAdjust].join('|');
+    const key = f + '|' + more + '|' + rare;
+    let id = this.byKey.get(key);
+    if (id === undefined) {
+      id = this.styles.length;
+      const plain = [css.fontFeatureSettings, css.fontVariantNumeric, css.fontVariantLigatures, css.fontVariantEastAsian, css.fontVariantPosition ?? 'normal', css.fontVariantAlternates ?? 'normal', css.fontVariationSettings].every((v) => v === 'normal' || v === undefined)
+        && (css.fontSizeAdjust === undefined || css.fontSizeAdjust === 'none') && css.fontStretch === '100%';
+      const live = this.freeze(css);
+      this.styles.push({ css: live, key, upper: css.textTransform === 'uppercase' ? 1 : css.textTransform === 'lowercase' ? 2 : 0, plain, hyphenChar: '‐' });
+      this.widths.push(new Map());
+      this.byKey.set(key, id);
+      this.styles[id].hyphenChar = this.hyphenOf(id);
+    }
+    this.byElement.set(el, id);
+    return id;
+  }
+  private freeze(css: CSSStyleDeclaration): CSSStyleDeclaration {
+    const s = document.createElement('span').style;
+    for (const p of ['font-style', 'font-weight', 'font-stretch', 'font-size', 'font-family', 'font-variant-caps', 'font-kerning', 'letter-spacing', 'word-spacing', 'text-transform', 'font-feature-settings', 'font-variant-numeric', 'font-variant-ligatures', 'font-variant-east-asian', 'font-variant-position', 'font-variation-settings', 'font-size-adjust']) {
+      const v = css.getPropertyValue(p);
+      if (v) s.setProperty(p, v);
+    }
+    return s;
+  }
+  private byLayout(id: number, text: string, extra = ''): number {
+    this.probe.style.cssText = this.styles[id].css.cssText + ';position:absolute;white-space:pre;text-indent:0;' + extra;
+    this.probe.textContent = text;
+    return this.probe.getBoundingClientRect().width;
+  }
+  /** The hyphen the browser ends a divided word with in this type: U+2010 where the font has it, else a hyphen-minus. */
+  private hyphenOf(id: number): string {
+    const alone = this.byLayout(id, 'i', 'width:min-content;white-space:normal;hyphens:manual;');
+    const drawn = this.byLayout(id, 'i\u00adi', 'width:min-content;white-space:normal;hyphens:manual;') - alone;
+    const near = (c: string) => Math.abs(this.byLayout(id, 'i' + c, '') - this.byLayout(id, 'i', '') - drawn);
+    return near('‐') <= near('-') + 0.02 ? '‐' : '-';
+  }
+  hyphenChar(id: number): string { return this.styles[id].hyphenChar; }
+
+  measure = (id: number, text: string): number => {
+    const m = this.widths[id];
+    let w = m.get(text);
+    if (w !== undefined) return w;
+    const st = this.styles[id];
+    if (st.plain) {
+      if (this.current !== id) {
+        const c = this.ctx as unknown as { font: string; fontVariantCaps: string; letterSpacing: string; wordSpacing: string; fontKerning: string };
+        c.font = [st.css.fontStyle, st.css.fontWeight, st.css.fontSize, st.css.fontFamily].join(' ');
+        c.fontKerning = st.css.fontKerning || 'auto';
+        c.fontVariantCaps = st.css.fontVariantCaps || 'normal';
+        c.letterSpacing = st.css.letterSpacing === 'normal' || !st.css.letterSpacing ? '0px' : st.css.letterSpacing;
+        c.wordSpacing = st.css.wordSpacing || '0px';
+        this.current = id;
+      }
+      w = this.ctx.measureText(st.upper === 1 ? text.toUpperCase() : st.upper === 2 ? text.toLowerCase() : text).width;
+    } else w = this.byLayout(id, text);
+    m.set(text, w);
+    return w;
+  };
+}
+
+/* ------------------------------ reading a section ------------------------------ */
+
+type Kind = 'para' | 'kept' | 'box';
+
+interface Block {
+  kind: Kind;
+  el: Element;
+  item: Item;
+  /** The elements that open with it, outermost first (itself last), and the ones that close after it, outermost first. */
+  opens: Element[]; closes: Element[];
+  /** Floats standing before it, which a page break must go before. */
+  lead: Element | null;
+  para: Para | null;
+  /** kept: where each of the browser's own lines starts (null for one that starts inside a run that cannot be cut). */
+  starts: Array<Place | null>;
+  /** The space above it down to its own box, without the padding of what opens there. */
+  margin: number;
+  /** It stands in a box whose border is drawn again on every page it reaches. */
+  cloned: boolean;
+}
+interface Place { node: Node; offset: number }
+interface Para {
+  breaks: Break[];
+  places: Place[];
+  settings: Setting[];
+  justify: boolean;
+  flexible: boolean;
+  letterBase: number; wordBase: number;
+  indent: number; floatLines: number; capWidth: number;
+}
+
+class Unsupported extends Error {}
+const num = (v: string): number => parseFloat(v) || 0;
+const AVOID = /^avoid/;
+const FORCE = /^(page|left|right|recto|verso|always|all)$/;
+const INLINE_BOX = new Set(['inline-block', 'inline-flex', 'inline-grid', 'inline-table']);
+
+export interface SectionNotes {
+  /** The note references of the section, in order, and each one's note height in px (null: cannot be placed). */
+  refs: string[]; heights: Array<number | null>;
+  line: number; sep: number; cap: number;
+  /** The ids of the notes, to take out of the list at the section's end. */
+  notes: string[];
+}
+
+export interface Request {
+  options: unknown;
+  sections: Array<{ id: string; start: 'recto' | 'verso' | null; skip: string | null; notes: SectionNotes | null; pages?: number }>;
+}
+
+export interface SectionResult {
+  id: string;
+  /** Its markup, with every long data: URL (a picture) taken out and numbered (\ue000n\ue000): the caller holds them. */
+  html: string; packed: number;
+  pages: number;
+  /** The 0-based page it was set to start on. */
+  start: number;
+  /** For each note reference, the section page it stands on, and each page's notes. */
+  refPages: number[];
+  notes: Array<PageNotes | null>;
+}
+export interface Report {
+  /** Why nothing was set; null when the engine ran. */
+  off: string | null;
+  css: string;
+  sections: SectionResult[];
+  /** Sections left as they were, and why. */
+  left: Array<{ id: string; reason: string }>;
+  stats: Record<string, number>;
+}
+
+class Reader {
+  blocks: Block[] = [];
+  constructor(private section: Element, private page: Geometry, private o: TypesetOptions, private m: Measurer, private lang: (el: Element) => Hyphenator | null, private refs: Set<string>) {}
+
+  css(el: Element): CSSStyleDeclaration { return getComputedStyle(el); }
+
+  read(): Block[] {
+    this.top = this.section.getBoundingClientRect().top;
+    this.container(this.section, []);
+    if (!this.blocks.length) throw new Unsupported('empty');
+    this.gaps();
+    return this.blocks;
+  }
+  private top = 0;
+  private floats: Element[] = [];
+
+  /** What stands between an element and its children: 'text' (a paragraph), 'blocks' or 'mixed'. */
+  private inside(el: Element): 'text' | 'blocks' | 'mixed' | 'nothing' {
+    let text = false, blocks = false;
+    for (const n of Array.from(el.childNodes)) {
+      if (n.nodeType === 3) { if (/[^ \t\n\r\f]/.test((n as Text).data)) text = true; continue; }
+      if (n.nodeType !== 1) continue;
+      const css = this.css(n as Element);
+      if (css.display === 'none' || css.position === 'absolute' || css.position === 'fixed') continue;
+      if (css.float !== 'none') { if (css.display === 'block' && !blocks && !text && (n as Element).tagName !== 'SPAN') blocks = true; else if ((n as Element).tagName === 'SPAN') text = true; continue; }
+      if (css.display === 'inline' || INLINE_BOX.has(css.display)) text = true;
+      else blocks = true;
+    }
+    return text && blocks ? 'mixed' : text ? 'text' : blocks ? 'blocks' : 'nothing';
+  }
+
+  private container(el: Element, opens: Element[]): void {
+    let first = true;
+    for (const n of Array.from(el.children)) {
+      if (n instanceof HTMLFormElement) throw new Unsupported('form');
+      const css = this.css(n);
+      if (css.display === 'none' || css.position === 'absolute' || css.position === 'fixed') continue;
+      if (css.float !== 'none') { this.floats.push(n); continue; }
+      this.node(n, css, first ? opens.concat([n]) : [n]);
+      first = false;
+    }
+  }
+
+  private node(el: Element, css: CSSStyleDeclaration, opens: Element[]): void {
+    const before = this.blocks.length;
+    const flow = (css.display === 'block' || css.display === 'list-item' || css.display === 'flow-root')
+      && css.transform === 'none' && css.columnCount === 'auto' && css.columnWidth === 'auto' && (css.overflow === 'visible' || css.overflowY === 'visible')
+      && css.writingMode === 'horizontal-tb' && !AVOID.test(css.breakInside) && !(el instanceof HTMLImageElement) && !(el instanceof SVGElement) && css.contain === 'none';
+    const inside = flow ? this.inside(el) : 'nothing';
+    if (inside === 'blocks') {
+      this.container(el, opens);
+    } else {
+      const r = el.getBoundingClientRect();
+      if (!r.height && inside === 'nothing') return; // nothing to see: its margins are in the gap measured around it
+      this.leaf(el, css, opens, inside === 'text');
+    }
+    if (this.blocks.length > before) this.blocks[this.blocks.length - 1].closes.unshift(el);
+  }
+
+  private leaf(el: Element, css: CSSStyleDeclaration, opens: Element[], text: boolean): void {
+    const r = el.getBoundingClientRect();
+    const item: Item = {
+      before: 0, stretch: 0, shrink: 0, breakBefore: 'auto', head: 0, foot: 0, splitHead: 0, splitFoot: 0,
+      lineHeight: r.height, whole: true, orphans: 1, widows: 1, variants: [{ lines: 1, cost: 0 }],
+    };
+    const b: Block = { kind: 'box', el, item, opens, closes: [], lead: null, para: null, starts: [], margin: 0, cloned: false };
+    if (this.floats.length) {
+      b.lead = this.floats[0];
+      for (const f of this.floats) item.beside = Math.max(item.beside ?? 0, f.getBoundingClientRect().bottom - r.top);
+      this.floats = [];
+    }
+    if (text) this.text(b, css, r);
+    if (item.whole) {
+      item.lineHeight = r.height;
+      if (this.refs.size) {
+        const n = all(el, '[id]').filter((x) => this.refs.has(x.id)).length;
+        if (n) item.variants[0].notes = [n];
+      }
+      if (r.height > this.page.height + 0.5) throw new Unsupported('tall');
+      // a block the browser may divide (a table, columns) and that fills much of a page would tear a hole in the page before it
+      if (b.kind === 'box' && r.height > this.page.height * 0.45 && !AVOID.test(css.breakInside) && !(css.overflow !== 'visible' && css.overflow !== 'clip') && css.display !== 'block') throw new Unsupported(css.display);
+      if (b.kind === 'box' && css.columnCount !== 'auto' && r.height > this.page.height * 0.45) throw new Unsupported('columns');
+    }
+    this.blocks.push(b);
+  }
+
+  private text(b: Block, css: CSSStyleDeclaration, r: DOMRect): void {
+    const el = b.el, item = b.item;
+    const padTop = num(css.borderTopWidth) + num(css.paddingTop), padBottom = num(css.borderBottomWidth) + num(css.paddingBottom);
+    const height = r.height - padTop - padBottom;
+    const lh = num(css.lineHeight);
+    if (!lh || height <= 0) return;
+    const n = Math.round(height / lh);
+    const even = Math.abs(height - n * lh) < 0.6;
+    const setKept = () => {
+      if (n < 2) return;
+      b.kind = 'kept';
+      b.starts = this.nativeLines(el);
+      if (b.starts.length !== n && !even) { b.starts = []; return; }
+      item.whole = false;
+      item.lineHeight = height / b.starts.length;
+      item.orphans = num(css.orphans) || 2; item.widows = num(css.widows) || 2;
+      const v: Variant = { lines: b.starts.length, cost: 0 };
+      // a line that cannot be cut before is glued to the one above it: no break is offered inside such a paragraph
+      if (b.starts.some((s) => !s)) { item.whole = true; b.kind = 'box'; return; }
+      if (this.refs.size) v.notes = this.notesByTop(el, r.top + padTop, item.lineHeight, v.lines);
+      item.variants = [v];
+    };
+    if (!even || css.direction !== 'ltr' || css.whiteSpace !== 'normal') return setKept();
+    const align = css.textAlign;
+    const justify = align === 'justify';
+    if (!justify && align !== 'start' && align !== 'left') return setKept();
+    if (n === 1 && !justify) { // one line, set as the browser sets it
+      if (this.refs.size) { const k = all(el, '[id]').filter((x) => this.refs.has(x.id)).length; if (k) item.variants[0].notes = [k]; }
+      return;
+    }
+    const para = this.para(el, css, r, padTop, justify);
+    if (!para) return setKept();
+    b.para = para.para;
+    b.kind = 'para';
+    item.whole = false;
+    item.lineHeight = lh;
+    item.orphans = Math.max(num(css.orphans) || 2, para.para.floatLines); item.widows = num(css.widows) || 2;
+    item.variants = para.para.settings.map((s) => {
+      const v: Variant = { lines: s.lines.length, cost: s.cost, hyphens: s.lines.map((l) => l.hyphen) };
+      if (para.refs.length) {
+        v.notes = s.lines.map(() => 0);
+        let k = 0;
+        for (const at of para.refs) { while (k < s.lines.length - 1 && para.at[s.lines[k].to] <= at) k += 1; v.notes[k] += 1; }
+      }
+      return v;
+    });
+  }
+
+  /** The runs of a paragraph, or null when something stands in it the engine has no rule for. */
+  private para(el: Element, css: CSSStyleDeclaration, r: DOMRect, padTop: number, justify: boolean): { para: Para; at: number[]; refs: number[] } | null {
+    const runs: Run[] = [];
+    const nodes: Node[] = [];
+    const refs: number[] = [];
+    let total = 0;
+    let float: { el: Element; css: CSSStyleDeclaration } | null = null;
+    const base = css.letterSpacing;
+    const put = (run: Run, node: Node) => { runs.push(run); nodes.push(node); total += run.kind === 'text' ? run.text.length : 1; };
+    const walk = (parent: Element, pcss: CSSStyleDeclaration): boolean => {
+      const style = this.m.of(parent, pcss);
+      const flexible = pcss.letterSpacing === base && (base === 'normal' || base === '0px');
+      const auto = pcss.getPropertyValue('hyphens') === 'auto';
+      for (const n of Array.from(parent.childNodes)) {
+        if (n.nodeType === 3) {
+          const text = (n as Text).data;
+          if (!text) continue;
+          if (foreignScript(text)) return false;
+          put({ kind: 'text', text, style, flexible, hyphenate: auto ? this.lang(parent) : null, hyphenChar: this.m.hyphenChar(style) }, n);
+          continue;
+        }
+        if (n.nodeType !== 1) continue;
+        const e = n as Element, c = this.css(e);
+        if (e instanceof HTMLBRElement) { put({ kind: 'break', text: '', style, flexible, hyphenate: null }, e); continue; }
+        if (e.tagName === 'WBR') { put({ kind: 'chance', text: '', style, flexible, hyphenate: null }, e); continue; }
+        if (c.display === 'none' || c.position === 'absolute' || c.position === 'fixed') continue;
+        if (c.float !== 'none') {
+          // a drop cap: the first thing in the paragraph, at its start side
+          if (float || total || c.float !== 'left') return false;
+          float = { el: e, css: c };
+          continue;
+        }
+        if (this.refs.has(e.id)) refs.push(total);
+        if (c.display === 'inline' && !(e instanceof HTMLImageElement) && !(e instanceof SVGElement)) {
+          if (c.whiteSpace !== 'normal' || c.direction !== 'ltr') return false;
+          const edge = (w: number) => { if (Math.abs(w) > 0.01) put({ kind: 'box', text: '', width: w, style, flexible: false, hyphenate: null }, e); };
+          const open = num(c.marginLeft) + num(c.borderLeftWidth) + num(c.paddingLeft), shut = num(c.marginRight) + num(c.borderRightWidth) + num(c.paddingRight);
+          if (Math.abs(open) > 0.01 || Math.abs(shut) > 0.01) return false;
+          edge(open);
+          if (!walk(e, c)) return false;
+          continue;
+        }
+        if (INLINE_BOX.has(c.display) || e instanceof HTMLImageElement || e instanceof SVGElement) {
+          put({ kind: 'box', text: '', width: e.getBoundingClientRect().width + num(c.marginLeft) + num(c.marginRight), style, flexible: false, hyphenate: null }, e);
+          continue;
+        }
+        return false;
+      }
+      return true;
+    };
+    if (!walk(el, css) || !runs.length) return null;
+    const { breaks, at } = prepare(runs, this.o, this.m.measure);
+    if (breaks.length < 2) return null;
+    const lh = num(css.lineHeight);
+    const width = r.width - num(css.borderLeftWidth) - num(css.borderRightWidth) - num(css.paddingLeft) - num(css.paddingRight);
+    const indent = css.textIndent.endsWith('%') ? (num(css.textIndent) / 100) * width : num(css.textIndent);
+    let floatLines = 0, capWidth = 0;
+    if (float) {
+      const f = (float as { el: Element }).el.getBoundingClientRect(), fc = (float as { css: CSSStyleDeclaration }).css;
+      const low = f.bottom + num(fc.marginBottom) - r.top - padTop;
+      floatLines = Math.max(1, Math.ceil(low / lh - 0.01));
+      capWidth = f.width + num(fc.marginLeft) + num(fc.marginRight);
+      if (r.height - padTop < low - 0.5) return null; // the cap reaches past its paragraph into the next: left as it is
+    }
+    const widths: number[] = [];
+    for (let k = 0; k < floatLines; k++) widths.push(width - capWidth - (k ? 0 : indent));
+    if (!floatLines) widths.push(width - indent);
+    widths.push(width);
+    const style = this.m.of(el, css);
+    const done = compose({ breaks, widths, space: this.m.measure(style, ' '), em: num(css.fontSize), justify, minLines: floatLines || 1 }, this.o);
+    const settings = [...done.settings.entries()].filter(([k]) => Math.abs(k - done.best) <= 2).sort((x, y) => x[0] - y[0]).map(([, s]) => s);
+    // a word wider than the line: the browser's own rules for it stand
+    if (settings.some((s) => s.lines.some((l) => l.over))) return null;
+    // from a character's number to its place in the document
+    const starts: number[] = [];
+    let k = 0;
+    for (const run of runs) { starts.push(k); k += run.kind === 'text' ? run.text.length : 1; }
+    const places = at.map((c): Place => {
+      let lo = 0, hi = runs.length - 1;
+      while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= c) lo = mid; else hi = mid - 1; }
+      const run = runs[lo], node = nodes[lo];
+      if (run.kind === 'text') return { node, offset: Math.min(c - starts[lo], run.text.length) };
+      const p = node.parentNode!, i = Array.prototype.indexOf.call(p.childNodes, node) as number;
+      return { node: p, offset: c > starts[lo] ? i + 1 : i };
+    });
+    const flexible = (base === 'normal' || base === '0px') && css.fontFeatureSettings === 'normal' && css.fontVariantLigatures === 'normal';
+    return { para: { breaks, places, settings, justify, flexible, letterBase: num(base), wordBase: num(css.wordSpacing), indent, floatLines, capWidth }, at, refs };
+  }
+
+  private notesByTop(el: Element, top: number, lh: number, lines: number): number[] {
+    const out = new Array<number>(lines).fill(0);
+    for (const x of all(el, '[id]')) if (this.refs.has(x.id)) out[Math.max(0, Math.min(lines - 1, Math.floor((x.getBoundingClientRect().bottom - top - 1) / lh)))] += 1;
+    return out;
+  }
+
+  /** Where each line the browser set starts. */
+  private nativeLines(el: Element): Array<Place | null> {
+    const out: Array<Place | null> = [{ node: el, offset: 0 }];
+    let low = -Infinity;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+      const re = /[^ \t\n\r\f]+/g;
+      for (let w = re.exec(n.data); w; w = re.exec(n.data)) {
+        range.setStart(n, w.index); range.setEnd(n, w.index + w[0].length);
+        const rects = Array.from(range.getClientRects()).filter((q) => q.width > 0);
+        rects.forEach((q, k) => {
+          const mid = (q.top + q.bottom) / 2;
+          if (low === -Infinity) { low = q.bottom; return; }
+          if (mid > low) {
+            low = q.bottom;
+            if (k === 0) { out.push({ node: n!, offset: w!.index }); return; }
+            // divided inside: the first character past the end of the line before
+            let a = w!.index, b = w!.index + w![0].length;
+            while (a < b) { const m = (a + b) >> 1; range.setStart(n!, m); range.setEnd(n!, m + 1); const c = range.getBoundingClientRect(); if ((c.top + c.bottom) / 2 > q.top) b = m; else a = m + 1; }
+            out.push({ node: n!, offset: a });
+          } else low = Math.max(low, Math.min(q.bottom, low + 1));
+        });
+      }
+    }
+    return out;
+  }
+
+  /** The spaces between the items, and what a page break between or inside them adds. */
+  private gaps(): void {
+    const pitch = this.pitch();
+    const clone = (el: Element | null): { head: number; foot: number } => {
+      let head = 0, foot = 0;
+      for (let e = el; e && e !== this.section; e = e.parentElement) {
+        const c = this.css(e);
+        if (c.getPropertyValue('box-decoration-break') !== 'clone' && c.getPropertyValue('-webkit-box-decoration-break') !== 'clone') continue;
+        head += num(c.paddingTop) + num(c.borderTopWidth); foot += num(c.paddingBottom) + num(c.borderBottomWidth);
+      }
+      return { head, foot };
+    };
+    const contentOf = (b: Block): { top: number; bottom: number } => {
+      const r = b.el.getBoundingClientRect();
+      if (b.item.whole) return { top: r.top, bottom: r.bottom };
+      const c = this.css(b.el);
+      return { top: r.top + num(c.borderTopWidth) + num(c.paddingTop), bottom: r.bottom - num(c.borderBottomWidth) - num(c.paddingBottom) };
+    };
+    let prev: Block | null = null, prevBox = { top: 0, bottom: this.top };
+    for (const b of this.blocks) {
+      const box = contentOf(b), it = b.item, outer = b.opens[0].getBoundingClientRect().top;
+      it.before = box.top - prevBox.bottom;
+      it.head = box.top - outer;
+      if (!it.whole) { const c = clone(b.el); it.splitHead = c.head; it.splitFoot = c.foot; }
+      const parent = b.opens[0].parentElement, around = clone(parent);
+      b.cloned = clone(b.el).head + clone(b.el).foot > 0;
+      const closeBottom: number = prev ? prev.closes[0].getBoundingClientRect().bottom : this.top;
+      it.head += around.head;
+      it.foot = prev ? closeBottom - prevBox.bottom + around.foot : 0;
+      b.margin = outer - closeBottom;
+      const before = b.opens.map((e) => this.css(e).breakBefore), after = prev ? prev.closes.map((e) => this.css(e).breakAfter) : [];
+      const marks = before.concat(after);
+      it.breakBefore = prev && marks.some((v) => FORCE.test(v)) ? 'page' : marks.some((v) => AVOID.test(v)) ? 'avoid' : 'auto';
+      if (!prev || it.breakBefore === 'page') { it.sink = true; it.before = b.margin + it.head; it.head = 0; }
+      if (!b.lead && b.margin > 0.12 * pitch) {
+        it.stretch = Math.min(0.55 * b.margin, 0.95 * pitch);
+        it.shrink = 0.25 * b.margin;
+      }
+      prev = b; prevBox = box;
+    }
+  }
+  private pitchMemo = 0;
+  private pitch(): number {
+    if (!this.pitchMemo) this.pitchMemo = commonPitch([this.blocks]) || num(this.css(this.section).lineHeight) || 16;
+    return this.pitchMemo;
+  }
+}
+
+/** The line height most of the text is set on. */
+function commonPitch(sections: Block[][]): number {
+  const n = new Map<number, number>();
+  for (const s of sections) for (const b of s) if (b.kind === 'para') n.set(b.item.lineHeight, (n.get(b.item.lineHeight) ?? 0) + b.item.variants[0].lines);
+  let best = 0, most = 0;
+  for (const [k, v] of n) if (v > most) { most = v; best = k; }
+  return best;
+}
+
+/* ------------------------------ writing it back ------------------------------ */
+
+/** The place moved out of any element it stands at the very start or end of, so no empty copy of it is left behind. */
+function outward(p: Place, within: Element): Place {
+  let { node, offset } = p;
+  while (node !== within) {
+    const parent = node.parentNode!;
+    const len = node.nodeType === 3 ? (node as Text).length : node.childNodes.length;
+    const i = Array.prototype.indexOf.call(parent.childNodes, node) as number;
+    if (offset === 0) { offset = i; node = parent; } else if (offset === len) { offset = i + 1; node = parent; } else break;
+  }
+  return { node, offset };
+}
+
+/** Everything from a place to the element's end, taken out of it: an element cut in two keeps its id in the first part. */
+function takeTail(el: Element, from: Place): DocumentFragment {
+  const at = outward(from, el);
+  const range = document.createRange();
+  range.setStart(at.node, at.offset);
+  range.setEnd(el, el.childNodes.length);
+  const cut = at.node !== el;
+  const frag = range.extractContents();
+  if (cut) for (let n = frag.firstChild; n && n.nodeType === 1; n = n.firstChild) { (n as Element).removeAttribute('id'); if (n === at.node) break; }
+  return frag;
+}
+
+const px = (v: number): string => String(Math.round(v * 10000) / 10000) + 'px';
+
+function writePara(b: Block, setting: Setting, breaksAt: Set<number>, hang: boolean, stats: Record<string, number>): void {
+  const p = b.para!, el = b.el as HTMLElement;
+  const lines = setting.lines;
+  const spans: HTMLElement[] = new Array(lines.length);
+  for (let k = lines.length - 1; k >= 0; k--) {
+    const l = lines[k];
+    const frag = k ? takeTail(el, p.places[l.from]) : (() => { const f = document.createDocumentFragment(); while (el.firstChild) f.append(el.firstChild); return f; })();
+    const s = document.createElement('span');
+    s.className = 'bk-l';
+    s.append(frag);
+    spans[k] = s;
+    const last = k === lines.length - 1 || p.breaks[l.to].forced;
+    if (l.hyphen) {
+      // the hyphen belongs to the piece of text it divides: in an <em>, it slants with it
+      let t: Element = s;
+      for (;;) { let c = t.lastChild; while (c && c.nodeType === 3 && !(c as Text).data) c = c.previousSibling; if (c && c.nodeType === 1) t = c as Element; else break; }
+      t.classList.add(p.breaks[l.to].mark === '-' ? 'bk-m' : 'bk-h');
+    }
+    let css = '';
+    const indent = (k ? 0 : p.indent) - (hang && k && p.justify ? p.breaks[l.from].hangStart : 0);
+    if (Math.abs(indent) > 0.005) css += 'text-indent:' + px(indent) + ';';
+    const natural = last && !l.space && !l.letter;
+    if (natural) s.className += ' bk-e';
+    else if (p.justify) {
+      if (hang && p.breaks[l.to].hangEnd > 0.01) css += 'margin-right:' + px(-p.breaks[l.to].hangEnd) + ';';
+      // a hair under the exact space: the browser justifies the last of it, and rounding can never push a line over
+      css += 'word-spacing:' + px(p.wordBase + l.space - (l.space < 0 ? 0.02 : 0.05)) + ';';
+      if (p.flexible && Math.abs(l.letter) > 1e-4) css += 'letter-spacing:' + px(l.letter) + ';font-feature-settings:"liga" 1,"clig" 1;'; // letter spacing turns ligatures off, and only this keeps them (measured)
+      stats.justified += 1;
+      if (l.ratio > 1.5) stats.over15 += 1;
+      if (l.ratio > 2) stats.over2 += 1;
+    }
+    if (l.hyphen) stats.hyphens += 1;
+    if (breaksAt.has(k)) s.className += ' bk-p';
+    if (css) s.style.cssText = css;
+    stats.lines += 1;
+  }
+  if (!p.justify) el.classList.add('bk-r');
+  el.append(...spans);
+}
+
+/** A paragraph in the browser's own lines, cut where a page ends: each part is a block of its own. */
+function writeKept(b: Block, breaksAt: number[]): void {
+  const el = b.el as HTMLElement, css = getComputedStyle(el);
+  const justify = css.textAlign === 'justify';
+  const parts: HTMLElement[] = [];
+  for (const k of breaksAt.slice().sort((x, y) => y - x)) {
+    const frag = takeTail(el, b.starts[k]!);
+    const s = document.createElement('span');
+    s.style.cssText = 'display:block;text-indent:0';
+    s.className = 'bk-p';
+    s.append(frag);
+    parts.unshift(s);
+  }
+  const head = document.createElement('span');
+  head.style.cssText = 'display:block';
+  while (el.firstChild) head.append(el.firstChild);
+  parts.unshift(head);
+  if (justify) for (const s of parts.slice(0, -1)) s.classList.add('bk-j');
+  el.append(...parts);
+}
+
+/** Sets the space above an item to exactly `value`: the margins that meet there are taken off, one carries it. */
+function setSpace(b: Block, prev: Block | null, value: number): void {
+  const bare = (els: Element[], side: 'Top' | 'Bottom') => {
+    for (const e of els) {
+      const c = getComputedStyle(e) as unknown as Record<string, string>;
+      const st = (e as HTMLElement).style as unknown as Record<string, string>;
+      const inner = num(c['padding' + side]) + num(c['border' + side + 'Width']);
+      st['margin' + side] = '0px';
+      if (inner) break;
+    }
+  };
+  if (prev) bare(prev.closes, 'Bottom');
+  bare(b.opens, 'Top');
+  (b.opens[0] as HTMLElement).style.marginTop = px(value);
+}
+
+/* ------------------------------ the whole document ------------------------------ */
+
+export function typeset(req: Request): Report {
+  const t0 = performance.now();
+  const o = typesetOptions(req.options);
+  const report: Report = { off: null, css: '', sections: [], left: [], stats: { lines: 0, justified: 0, over15: 0, over2: 0, hyphens: 0, paragraphs: 0, kept: 0, reset: 0, uneven: 0, short: 0 } };
+  const off = (why: string): Report => { report.off = why; return report; };
+  const root = rootOf();
+  const body = Array.from(root.children).find((e) => e instanceof HTMLBodyElement) as HTMLElement | undefined;
+  if (!body) return off('no-body');
+  const g = pageGeometry();
+  if (typeof g === 'string') return off(g);
+  const bodyCss = getComputedStyle(body);
+  if (bodyCss.direction !== 'ltr' || bodyCss.writingMode !== 'horizontal-tb') return off('direction:' + bodyCss.direction);
+  const lang = root.lang || '';
+  const foreign = bookScript(body);
+  if (foreign) return off('script:' + foreign);
+  if (bodyCss.getPropertyValue('hyphens') === 'auto' && o.hyphens.on && !hyphenatorFor(lang)) return off('language:' + (lang.replace(/[^\w-]/g, '').slice(0, 12) || 'none'));
+
+  // one tall column, as wide as the page's text; every section holds its own margins, as a fresh page does
+  const sheet = document.createElement('style');
+  sheet.textContent = typesetCss({ ...g, hang: false }) + `\nhtml { width: ${g.width}px !important; } body { width: ${g.width}px !important; margin: 0 !important; padding: 0 !important; }\nbody > section { display: flow-root; }`;
+  root.append(sheet);
+  const langs = new Map<string, Hyphenator | null>();
+  const langOf = (el: Element): Hyphenator | null => {
+    const tag = (el.closest('[lang]') as HTMLElement | null)?.lang || lang;
+    let h = langs.get(tag);
+    if (h === undefined) { h = o.hyphens.on ? hyphenatorFor(tag) : null; langs.set(tag, h); }
+    return h;
+  };
+  const m = new Measurer(body);
+  const secs = new Map<string, Element>();
+  for (const e of Array.from(body.children)) if (e.tagName === 'SECTION') secs.set(e.id, e);
+  const read = new Map<string, Block[]>();
+  const tall = new Map<string, number>();
+  for (const s of req.sections) {
+    const el = secs.get(s.id);
+    if (!el) continue;
+    tall.set(s.id, el.getBoundingClientRect().height);
+  }
+  // read (and compose) every section first: nothing is written while anything is still being measured
+  for (const s of req.sections) {
+    const el = secs.get(s.id);
+    if (s.skip || !el) { report.left.push({ id: s.id, reason: s.skip || 'missing' }); continue; }
+    try {
+      if (!FORCE.test(getComputedStyle(el).breakBefore) && el !== body.querySelector('section')) throw new Unsupported('runs-on');
+      if (s.notes) {
+        if (s.notes.heights.some((h) => h == null)) throw new Unsupported('note');
+        for (const x of all(el, '.endnotes.fn-page')) (x as HTMLElement).style.display = 'none';
+      }
+      read.set(s.id, new Reader(el, g, o, m, langOf, new Set(s.notes ? s.notes.refs : [])).read());
+    } catch (e) {
+      if (!(e instanceof Unsupported)) throw e;
+      report.left.push({ id: s.id, reason: e.message });
+    }
+  }
+  m.done();
+  // a section after one that runs on below another shares its page: neither is set
+  const t1 = performance.now();
+  const pitch = commonPitch([...read.values()]) || num(bodyCss.lineHeight);
+  let next = 0; // the page the next section starts on
+  for (const s of req.sections) {
+    if (!secs.has(s.id)) continue;
+    let start = next;
+    if ((s.start === 'recto' && start % 2 === 1) || (s.start === 'verso' && start % 2 === 0)) start += 1;
+    const blocks = read.get(s.id);
+    if (!blocks) { next = start + (s.pages ?? Math.max(1, Math.ceil((tall.get(s.id)! - 1) / g.height))); continue; }
+    const el = secs.get(s.id)!;
+    const items = blocks.map((b) => b.item);
+    const room: NoteRoom | undefined = s.notes ? { heights: s.notes.heights as number[], line: s.notes.line, sep: s.notes.sep, cap: s.notes.cap } : undefined;
+    const paged = o.pages.on ? paginate(items, { height: g.height, pitch, verso: start % 2 === 1, notes: room }, o) : null;
+    if (!paged) { report.left.push({ id: s.id, reason: 'pages' }); next = start + (s.pages ?? 1); continue; }
+    const text = el.textContent;
+    write(blocks, paged, g, o, report.stats);
+    const bad = check(el, blocks, paged, g, text);
+    if (bad || paged.pages[paged.pages.length - 1].notes?.carry.length) { report.left.push({ id: s.id, reason: bad ?? 'long-note' }); next = start + (s.pages ?? paged.pages.length); continue; }
+    if (s.notes) for (const x of all(el, '.endnotes.fn-page')) { (x as HTMLElement).style.removeProperty('display'); if (!x.getAttribute('style')) x.removeAttribute('style'); }
+    paged.pages.forEach((p, k) => {
+      if (p.short && !p.open) report.stats.short += 1;
+      const right = paged.pages[k + 1];
+      if ((start + k) % 2 === 1 && right && !right.open && !p.open && !(p.notes && p.notes.area) && !(right.notes && right.notes.area) && Math.abs(right.short - p.short) > 0.05) report.stats.uneven += 1;
+    });
+    const refPages: number[] = [];
+    if (s.notes) paged.pages.forEach((p, k) => {
+      const to = paged.pages[k + 1], a = countRefs(items, paged, p.item, p.line), b = to ? countRefs(items, paged, to.item, to.line) : s.notes!.refs.length;
+      for (let r = a; r < b; r++) refPages[r] = k;
+    });
+    report.sections.push({ id: s.id, ...pack(el.outerHTML), pages: paged.pages.length, start, refPages, notes: paged.pages.map((p) => p.notes) });
+    next = start + paged.pages.length;
+  }
+  sheet.remove();
+  report.css = typesetCss({ ...g, hang: g.hang && o.hang > 0 });
+  report.stats.readMs = Math.round(t1 - t0);
+  report.stats.setMs = Math.round(performance.now() - t1);
+  return report;
+}
+
+/** The pictures stay out of what is handed back: a book can hold 50 MB of them. */
+export const LONG_DATA = /data:[^"'()\s<>]{2000,}/g;
+function pack(html: string): { html: string; packed: number } {
+  let packed = 0;
+  return { html: html.replace(LONG_DATA, () => '\ue000' + packed++ + '\ue000'), packed };
+}
+
+function countRefs(items: Item[], paged: Paged, item: number, line: number): number {
+  let n = 0;
+  for (let i = 0; i < item; i++) n += (items[i].variants[0].notes ?? []).reduce((a, b) => a + b, 0);
+  if (line) n += (items[item].variants[paged.chosen[item]].notes ?? []).slice(0, line).reduce((a, b) => a + b, 0);
+  return n;
+}
+
+function write(blocks: Block[], paged: Paged, g: Geometry, o: TypesetOptions, stats: Record<string, number>): void {
+  const inside = new Map<number, number[]>();
+  for (const p of paged.pages) if (p.line) inside.set(p.item, (inside.get(p.item) ?? []).concat([p.line]));
+  const give = new Map<number, number>();
+  for (const p of paged.pages) for (const x of p.give) give.set(x.item, x.by);
+  // the spaces first: they are read from the markup as it was
+  for (const [i, by] of give) setSpace(blocks[i], i ? blocks[i - 1] : null, blocks[i].margin + by);
+  paged.pages.forEach((p, k) => {
+    if (!k || p.line || blocks[p.item].item.breakBefore === 'page') return;
+    const b = blocks[p.item];
+    if (b.lead) {
+      const d = document.createElement('div');
+      d.className = 'bk-p';
+      d.setAttribute('aria-hidden', 'true');
+      b.lead.before(d);
+    } else b.opens[0].classList.add('bk-p');
+    setSpace(b, blocks[p.item - 1], 0);
+  });
+  blocks.forEach((b, i) => {
+    const cuts = inside.get(i) ?? [];
+    if (b.kind === 'para') {
+      const s = b.para!.settings[paged.chosen[i]];
+      let best = b.para!.settings[0];
+      for (const x of b.para!.settings) if (x.cost < best.cost) best = x;
+      stats.paragraphs += 1;
+      if (s !== best) stats.reset += 1;
+      writePara(b, s, new Set(cuts), g.hang && o.hang > 0, stats);
+    } else if (b.kind === 'kept') { stats.kept += 1; if (cuts.length) writeKept(b, cuts); }
+  });
+}
+
+/** What was written, held against what was meant: the text unchanged, every page as deep as planned and no deeper
+ *  than the page. Returns why the section must be left alone, or null. */
+function check(el: Element, blocks: Block[], paged: Paged, g: Geometry, text: string | null): string | null {
+  if (el.textContent !== text) return 'text';
+  const lineOf = (b: Block, line: number, end: boolean): DOMRect => {
+    if (!line && !end) return b.opens[0].getBoundingClientRect();
+    const kids = b.el.children;
+    if (b.kind === 'para') return kids[end ? line - 1 : line].getBoundingClientRect();
+    return b.el.getBoundingClientRect();
+  };
+  for (let k = 0; k < paged.pages.length; k++) {
+    const p = paged.pages[k], to = paged.pages[k + 1];
+    const b = blocks[p.item];
+    if (p.line && b.kind !== 'para') continue; // a kept paragraph's part: its lines are the browser's own
+    const sink = !p.line && b.item.sink ? b.margin + (p.give.find((x) => x.item === p.item)?.by ?? 0) : 0;
+    const top = lineOf(b, p.line, false).top - sink;
+    const last = to ? blocks[to.line ? to.item : to.item - 1] : blocks[blocks.length - 1];
+    if (to && to.line && last.kind !== 'para') continue;
+    const bottom = to && to.line ? lineOf(last, to.line, true).bottom : last.closes[0].getBoundingClientRect().bottom;
+    const room = g.height - (p.notes ? p.notes.area : 0);
+    if (bottom - top > room + 0.5) return 'overflow';
+    if (to && !b.cloned && !last.cloned && Math.abs(bottom - top - p.depth) > 1.5) return 'depth';
+  }
+  return null;
+}
+
+/** The script most of the book is written in, when the engine does not set it yet. */
+function bookScript(body: HTMLElement): string | null {
+  const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+  let latin = 0;
+  const other = new Map<string, number>();
+  for (let n = w.nextNode() as Text | null; n; n = w.nextNode() as Text | null) {
+    const len = n.data.trim().length;
+    if (!len) continue;
+    const s = foreignScript(n.data);
+    if (s) other.set(s, (other.get(s) ?? 0) + len); else latin += len;
+  }
+  let top = '', most = 0;
+  for (const [k, v] of other) if (v > most) { most = v; top = k; }
+  return most > 0.2 * (latin + most) ? top : null;
+}
