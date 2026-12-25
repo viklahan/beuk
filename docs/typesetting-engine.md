@@ -41,6 +41,14 @@ debugging protocol: the document cannot see it, call it or replace what it uses.
 
 Whatever fails costs one chapter where it can and never the book: the rest is today's output.
 
+No letter may be lost. Every line is measured again as it is drawn, and a chapter where one runs out of its paragraph is
+left alone (`width`). A word longer than its line, which makes Chromium shrink the whole book, is held: a heading's type
+is made as much smaller as it needs, down to 0.6, and in the text the word goes on in the next line. Only a bare backdrop
+is ever cut at the page's edge, and only when nothing else stands out beside it.
+
+Nor may the engine cost a book its print. The plain print always has the job's whole time (`typesetUntil`): when the
+engine has not finished in its own, its browser is stopped and the book printed without it, `off; reason=time`.
+
 The answer comes back in the `x-beuk-typeset` header: `off; reason=…` when nothing was set, else `set=` the number of
 sections, `left=id:reason,…` for those left alone, and the figures of the setting. `undivided=xx` says no word was
 divided in that language; `unscaled=n` that n lines kept their stand-in letter spacing, which should never be seen (the
