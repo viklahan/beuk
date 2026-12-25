@@ -33,6 +33,8 @@ export type PrintBook = {
   pages: PrintPage[];
   /** the live page for pages[i], built by 1.0 (pivPageEl) on the side it is drawn on */
   pageEl: (i: number, side: 'left' | 'right') => HTMLElement;
+  /** BEUK:typeset — where the pages may differ from the PDF's, in the writer's words; none: they are the PDF's */
+  note?: string;
 };
 export type EbookSection = { id: string; title: string; kind: string; type: string; body: DocumentFragment };
 /** `dir` is the book's own direction (1.0's standalone page sets it on its <html>); it goes on each section, never on
@@ -300,12 +302,17 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
   }
   /* the print half being made (it may wait for the book's faces and the across bake: re-review 2) */
   let printComing: Promise<void> | null = null;
+  const nameBook = (trimLabel: string, note?: string) => {
+    bookName.textContent = [byline(), trimLabel, note].filter(Boolean).join(' · ');
+    bookName.title = note ?? '';
+    if (note) later(() => hint(note, 9000), 6500); // (after the words on how to open the book)
+  };
   const adoptLater = (got: PrintLater) => {
     if (!got || destroyed) return;
     adoptPrint(got.book);
     layoutPrint();
     mount(cur);
-    if (got.trimLabel) bookName.textContent = byline() + ' · ' + got.trimLabel;
+    nameBook(got.trimLabel, got.book.note);
   };
   /** The print half, when it is here; else it is asked for (once) and null is returned meanwhile. */
   const needP = (): PrintBook | null => {
@@ -1322,7 +1329,7 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
   let destroyed = false;
   let remembering = false;
   let ebookPlace: EbookPlace | null = env.place?.ebook ?? null;
-  bookName.textContent = byline() + (B.trimLabel ? ' · ' + B.trimLabel : '');
+  nameBook(B.trimLabel, B.print?.note);
   if (coverImg) {
     const img = coverImg;
     const tone = () => { const c = coverTone(img); if (c) root.style.setProperty('--bv-case', c); };

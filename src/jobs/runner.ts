@@ -5,6 +5,7 @@ import path from 'node:path';
 import type { Config } from '../config.js';
 import type { Db } from '../db.js';
 import { keepExportFileIfRowSurvived } from '../exports-store.js';
+import { lastPdfPages } from './pages.js';
 import { inspectPdf, type PdfInspection } from './pdfinspect.js';
 import { neutralRgbToGray, textInkFacts, transparencyFacts, type TextInkFacts, type TransparencyFacts } from './pdfpress.js';
 import { runPressWriter, type PressRun } from '../press/run.js';
@@ -407,6 +408,7 @@ export class JobRunner {
         flattenedPages: renderedText.pageCount === outText.pageCount ? lost.slice(0, 200) : null,
       };
     }
+    const previousPageCount = await lastPdfPages(this.db, job.user_id, source.manuscript_id, { before: job.id });
     const ink = ownInk ?? (await measureTac(this.config, outputPath, workDir, outText?.pageCount ?? renderedText?.pageCount ?? null));
     press.ink = ink.ok ? (ink.value satisfies TacMeasurement) : { error: ink.error };
     const sha256 = createHash('sha256').update(bytes).digest('hex');
@@ -441,6 +443,12 @@ export class JobRunner {
         // page-bottom notes: placed / kept at a section's end, and why
         // (the renderer's x-beuk-footnotes header); null when it set none
         footnotes: rendered.value.footnotes,
+        // the typesetting engine: sections set, those left and why (the
+        // renderer's x-beuk-typeset header); null when the book did not ask
+        typeset: rendered.value.typeset,
+        // how many pages this book's last finished PDF had: another count
+        // is another spine, and the writer is told (null: no PDF before)
+        previousPageCount,
         artifactExportId: artifactId,
         outputBytes: bytes.length,
         outputSha256: sha256,

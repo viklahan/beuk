@@ -44,6 +44,9 @@ COPY src/generators ./src/generators
 # The import's structure repair (studio/src/closure/index.ts imports
 # src/import/repair-for-import.mjs, which reads manuscript-repair.mjs beside it).
 COPY src/import ./src/import
+# The print engine beside the studio (studio/src/typesetting) is the renderer's:
+# src/typeset, type-checked with the studio.
+COPY src/typeset ./src/typeset
 # The commit this image is built from (docker-compose.yml build args, set by
 # deploy/install.sh), printed small in the studio's side strip. Empty when
 # unknown: the studio then prints no build at all.

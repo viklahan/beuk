@@ -5664,6 +5664,26 @@ The same Compose file runs locally — only `.env` differs.
   `client/thanks` and `client/reset`, and the font sheets. The edge's Browser Cache TTL set to "Respect Existing
   Headers" would cover those.
 
+## Fine typesetting in the studio: the preview is the PDF's engine (2026-12-25)
+
+- `printTypeset` is on for every book and is written only when off. On, the print document carries
+  `<meta name="beuk-typeset" content="{}"/>` and the renderer sets it (`docs/typesetting-engine.md`). The switch stands
+  in the export panel and in the Print Interior View.
+- The Print Interior View, the hardcover and the viewer show pages set by the same code: `studio/src/typesetting/`
+  (`host.ts` in the page, `frame.ts` in a hidden sandboxed frame). `npm run typeset` bundles both into
+  `client/assets/typeset/`, for both studios. The frame sets one section at a time and what it has set is kept, so an edit
+  sets one chapter. Work starts when the writer pauses; an edit ends what is under way.
+- The studio's web fonts are not the renderer's files: ten families are cut from another master, and none holds U+2010.
+  `tools/typeset/faces.py` makes what is missing; pages are measured and drawn in those files ("Beuk print …").
+- The frame may not wait for anything that needs drawing (`img.decode()`, `document.fonts.ready`): on a phone Chrome
+  never draws a frame nobody sees.
+- The page count is `printPageCount()`: the finished PDF's, else the count of the set pages, else the estimate. It holds
+  for one state of the book (`hcSignature`). Spine, wrap, store check and the notes beside them read it; nothing keeps it.
+- `tools/typeset/parity.mjs` holds the preview against a running renderer's PDF, line by line (`--phone` too);
+  `tools/typeset/typing.mjs` measures keystroke to paint. Run both after a change to the engine or to the frame.
+- Known: past 2^18 px Chromium gives places to 1/32 px only. The renderer lays the book out in one column, so from about
+  page 400 a page can end a line elsewhere than in the preview, which says so (`ft.long`).
+
 ## The typesetting grader: one core, two places (2026-12-25)
 
 - `src/grader/` has no DOM and no imports outside itself, because three things run it: the command line

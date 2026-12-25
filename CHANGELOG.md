@@ -4,6 +4,17 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-25 — Finely set pages, and a preview that shows them
+
+Your print-ready PDF is now set a paragraph and a chapter at a time: even word spaces, fewer divided words, facing pages
+that end level. It is on for every book. To set a book the old way again, turn off Fine typesetting in the print settings.
+
+The Print Interior View and the hardcover now show the pages the PDF will have, set by the same engine, and follow your
+edits when you pause. Where a page can still differ, the view says which one and why.
+
+**The page count can change, and the spine with it.** The cover maker now uses the real count instead of an estimate.
+If your last PDF had another number of pages, the new one tells you both numbers: make the cover again before you upload.
+
 ## 2026-12-25 — How well is your book typeset?
 
 The new [typesetting grader](/grade) takes any book PDF and gives it a grade in seconds, with the numbers behind it and

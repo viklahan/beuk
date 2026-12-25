@@ -111,7 +111,7 @@ export function arriveForExport(c: Closure, book: Rec): State {
 
 /** Wave 5b (constraint 58): the print settings as 1.0's serializeBook writes them, in its order. */
 export const PRINT_KEYS = ['printTrim', 'printRecto', 'printLargePrint', 'printPictureBook', 'printBleed', 'printMarginMode', 'printCustomMargins', 'printHeadContent', 'printHeadPlace',
-  'printOmitChapterHead', 'printOmitBlankHead', 'printFolio', 'printNotes', 'printPoemStart', 'printTocLinks'] as const;
+  'printOmitChapterHead', 'printOmitBlankHead', 'printFolio', 'printNotes', 'printPoemStart', 'printTocLinks', 'printTypeset'] as const;
 /** serializeBook's own lines for the print keys (client/index.html serializeBook: printPictureBook and printBleed as
  *  booleans, the custom margins copied). */
 export function printSerialized(st: Rec): Rec {
@@ -133,6 +133,8 @@ export function printSerialized(st: Rec): Rec {
     printPoemStart: st.printPoemStart === 'page' || st.printPoemStart === 'follow' ? st.printPoemStart : undefined,
     // BEUK:toclinks: written only when on, as serializeBook writes it (absent otherwise: a book without it stays without it)
     printTocLinks: st.printTocLinks === true ? true : undefined,
+    // BEUK:typeset: written only when off (fine typesetting is on for every book that does not say otherwise)
+    printTypeset: st.printTypeset === false ? false : undefined,
   };
 }
 /** 1.0's applyBookDoc, its print lines (bookPrintDefaults, then each stored value it takes, with its clamps: a custom
@@ -160,6 +162,7 @@ export function arrivePrint(c: Closure, doc: Rec, s: Rec): Rec {
   s.printNotes = doc.printNotes === 'page' || doc.printNotes === 'end' ? doc.printNotes : 'end';
   s.printPoemStart = doc.printPoemStart === 'page' || doc.printPoemStart === 'follow' ? doc.printPoemStart : ''; // BEUK:poemprint
   s.printTocLinks = doc.printTocLinks === true; // BEUK:toclinks: off unless the book says on
+  s.printTypeset = doc.printTypeset !== false; // BEUK:typeset: on unless the book says off
   return s;
 }
 

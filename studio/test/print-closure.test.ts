@@ -66,6 +66,6 @@ describe("wave 5b: print's code is 1.0's (constraint 57)", () => {
     }
     expect(unequal).toEqual([]);
     expect(PRINT_NAMES.length).toBeGreaterThan(250);
-    expect(p.get('buildPrintHtml')).toMatch(/buildPrintCss\(state\.printTrim, !!state\.printRecto\)/);
+    expect(p.get('buildPrintDoc')).toMatch(/buildPrintCss\(state\.printTrim, !!state\.printRecto\)/);
   });
 });

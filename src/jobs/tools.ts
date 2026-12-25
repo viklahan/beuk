@@ -382,6 +382,44 @@ export function parseFootnoteHeader(value: string | null | undefined): FootnoteR
   return { placed, kept, passes, fallbacks };
 }
 
+/** What the renderer's typesetting engine did with a book, read from its
+ *  x-beuk-typeset header (deploy/renderer/typeset.mjs typesetHeader): how
+ *  many sections it set, which it left as the browser lays them out and
+ *  why, or why it set none of the book (`off`). */
+export interface TypesetReport {
+  set: number;
+  off: string | null;
+  left: Array<{ section: string; reason: string }>;
+  /** The book's language when there are no hyphenation patterns for it: no word was divided. */
+  undivided?: string;
+  stats: Record<string, number>;
+}
+
+/** Parse an x-beuk-typeset header; null when it is absent (the book did not
+ *  ask for the engine) or not the renderer's own shape. */
+export function parseTypesetHeader(value: string | null | undefined): TypesetReport | null {
+  if (!value) return null;
+  const off = /^off; reason=([\w:-]{1,60})$/.exec(value.trim());
+  if (off) return { set: 0, off: off[1], left: [], stats: {} };
+  const out: TypesetReport = { set: -1, off: null, left: [], stats: {} };
+  for (const part of value.split(';')) {
+    const m = /^\s*(\w+)=(.*?)\s*$/.exec(part);
+    if (!m) continue;
+    if (m[1] === 'left') {
+      for (const item of m[2].split(',')) {
+        const l = /^([\w-]+):([\w:-]+)$/.exec(item.trim());
+        if (l) out.left.push({ section: l[1], reason: l[2] });
+      }
+    } else if (m[1] === 'undivided') {
+      if (/^[\w-]{1,12}$/.test(m[2])) out.undivided = m[2];
+    } else if (/^\d+$/.test(m[2])) {
+      if (m[1] === 'set') out.set = Number(m[2]);
+      else out.stats[m[1]] = Number(m[2]);
+    }
+  }
+  return out.set < 0 ? null : out;
+}
+
 /**
  * Render a print-html interior to PDF in the isolated renderer service
  * (deploy/renderer/server.mjs): the HTML bytes are POSTed to
@@ -395,7 +433,7 @@ export async function renderPrintPdf(
   config: Config,
   inputPath: string,
   outputPath: string,
-): Promise<ToolOutcome<{ pdfBytes: number; footnotes: FootnoteReport | null }>> {
+): Promise<ToolOutcome<{ pdfBytes: number; footnotes: FootnoteReport | null; typeset: TypesetReport | null }>> {
   const html = await readFile(inputPath);
   // A book that asks for the typesetting engine may keep the renderer a quarter longer (RENDER_TYPESET_GRACE: its plain
   // print still has the whole time when the engine gives way), so it is waited for a quarter longer here too.
@@ -465,7 +503,14 @@ export async function renderPrintPdf(
     };
   }
   await writeFile(outputPath, body);
-  return { ok: true, value: { pdfBytes: body.length, footnotes: parseFootnoteHeader(response.headers.get('x-beuk-footnotes')) } };
+  return {
+    ok: true,
+    value: {
+      pdfBytes: body.length,
+      footnotes: parseFootnoteHeader(response.headers.get('x-beuk-footnotes')),
+      typeset: parseTypesetHeader(response.headers.get('x-beuk-typeset')),
+    },
+  };
 }
 
 /* ------------------------------ PDF/X (Ghostscript) ------------------------------ */

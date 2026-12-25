@@ -5,6 +5,7 @@ import type { BookV1 } from '@book/schema.js';
 import meta from '../generated/strings-meta.json';
 import { drawIcons } from '../insights/insights';
 import { DEFAULT_DEVICE } from '../preview/defaultDevice';
+import { printCounts } from '../typesetting/counts';
 import { repairForImport } from '../../../src/import/repair-for-import.mjs';
 
 /* 1.0's own render/word-count/History code in the browser (step 5 design,
@@ -1400,10 +1401,11 @@ export const coverEnv: { serializeBook: () => Record<string, unknown>; downloadB
 /** Wave 5b (F2, F9): print's own module (src/print/print.ts sets these): 1.0's renderPrintControls and runPrintPreflight,
  *  which the main closure's initExport calls (its #btnExport click and #btnPreflight), and renderPrintView, which the
  *  preview's full screen calls (fsChanged) when the Print Interior View is open. Inert until the module is loaded. */
-export const printEnv: { controls: () => void; preflight: () => void; renderView: () => void } = {
+export const printEnv: { controls: () => void; preflight: () => void; renderView: () => void; countSoon: (then?: () => void) => Promise<boolean> } = {
   controls: () => undefined,
   preflight: () => undefined,
   renderView: () => undefined,
+  countSoon: async () => false,
 };
 
 /** Review of 5c (Minor 2): a fetched Response whose body readers hand back values that resume in the export session. */
@@ -1681,6 +1683,9 @@ export function loadClosure(): Promise<Closure> {
         // wave 5b: print's own module (src/print/print.ts)
         runPrintPreflight: () => printEnv.preflight(),
         renderPrintControls: () => printEnv.controls(),
+        // BEUK:typeset: the page count is the studio's one; print's module, loaded when a count is first asked for, counts
+        printCounts,
+        typesetCountSoon: (then?: () => void) => printEnv.countSoon(then),
         // wave 7b: the archive list is the shelf's module's (1.0's initExport opens the modal with them, signed in)
         renderArchiveList: () => shelfEnv.renderArchiveList?.(),
         cloudLoadArchive: () => shelfEnv.loadArchive?.() ?? null,
