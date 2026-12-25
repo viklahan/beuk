@@ -1138,7 +1138,13 @@ var beukTypeset = (() => {
     node(el, css, opens) {
       const before = this.blocks.length;
       const turned = css.transform !== "none" || css.rotate !== "none" || css.scale !== "none" || css.translate !== "none";
-      const flow = (css.display === "block" || css.display === "list-item" || css.display === "flow-root") && !turned && css.columnCount === "auto" && css.columnWidth === "auto" && (css.overflow === "visible" || css.overflowY === "visible") && css.writingMode === "horizontal-tb" && !AVOID.test(css.breakInside) && !(el instanceof HTMLImageElement) && !(el instanceof SVGElement) && css.contain === "none";
+      const whole = AVOID.test(css.breakInside) && el.getBoundingClientRect().height <= this.page.height;
+      if (AVOID.test(css.breakInside) && !whole) el.style.setProperty("break-inside", "auto", "important");
+      if (css.display === "table" && !turned && css.writingMode === "horizontal-tb" && !whole && el.getBoundingClientRect().height > this.page.height * 0.3 && this.rows(el, opens)) {
+        this.blocks[this.blocks.length - 1].closes.unshift(el);
+        return;
+      }
+      const flow = (css.display === "block" || css.display === "list-item" || css.display === "flow-root") && !turned && css.columnCount === "auto" && css.columnWidth === "auto" && (css.overflow === "visible" || css.overflowY === "visible") && css.writingMode === "horizontal-tb" && !whole && !(el instanceof HTMLImageElement) && !(el instanceof SVGElement) && css.contain === "none";
       const inside = flow ? this.inside(el) : "nothing";
       if (turned) this.straighten(el);
       if (inside === "mixed") this.gather(el);
@@ -1150,6 +1156,41 @@ var beukTypeset = (() => {
         this.leaf(el, css, opens, inside === "text");
       }
       if (this.blocks.length > before) this.blocks[this.blocks.length - 1].closes.unshift(el);
+    }
+    /** A table long enough to be divided, row by row; its head rows are printed again on every page it goes on to. False
+     *  when it is not one the engine can divide (it stays one block). */
+    rows(table, opens) {
+      let head = null;
+      const rows = [], lead = [];
+      for (const g of Array.from(table.children)) {
+        const d = this.css(g).display;
+        if (d === "none" || d === "table-column-group" || d === "table-column") continue;
+        if (d === "table-caption" && this.css(g).captionSide === "top" && !rows.length) lead.push(g);
+        else if (d === "table-header-group" && !head && !rows.length) {
+          head = g;
+          lead.push(g);
+        } else if (d === "table-row-group") {
+          for (const t of Array.from(g.children)) {
+            if (this.css(t).display !== "table-row") return false;
+            rows.push(t);
+          }
+        } else return false;
+      }
+      if (rows.length < 4 || rows.some((t) => t.getBoundingClientRect().height > this.page.height * 0.45)) return false;
+      const again = head ? head.getBoundingClientRect().height : 0;
+      if (head && again > this.page.height / 4 - 1) return false;
+      if (head) head.style.setProperty("break-inside", "avoid", "important");
+      let held = 0;
+      rows.forEach((t, k) => {
+        const first = t === t.parentElement.firstElementChild;
+        this.leaf(t, this.css(t), k ? first ? [t.parentElement, t] : [t] : opens.concat(lead, first ? [t.parentElement, t] : [t]), false);
+        const b = this.blocks[this.blocks.length - 1];
+        b.closes.unshift(...t === t.parentElement.lastElementChild ? [t.parentElement, t] : [t]);
+        b.joined = held > 0 || k === 1 || k === rows.length - 1;
+        b.thead = k ? again : 0;
+        held = Math.max(held - 1, ...Array.from(t.children).map((c) => (c.rowSpan || 1) - 1));
+      });
+      return true;
     }
     /** Loose text, line breaks or anchors between blocks: each stretch of them gets a box of its own, which is what CSS
      *  makes of it anyway. Without it one stray <br> between two paragraphs made a whole chapter one uncuttable block. */
@@ -1211,7 +1252,7 @@ var beukTypeset = (() => {
         widows: 1,
         variants: [{ lines: 1, cost: 0 }]
       };
-      const b = { kind: "box", el, item, opens, closes: [], lead: null, para: null, starts: [], margin: 0, cloned: false, beside: false };
+      const b = { kind: "box", el, item, opens, closes: [], lead: null, para: null, starts: [], margin: 0, cloned: false, beside: false, joined: false, thead: 0, again: 0 };
       if (this.floats.length) {
         b.lead = this.floats[0];
         for (const f of this.floats) item.beside = Math.max(item.beside ?? 0, f.getBoundingClientRect().bottom - r.top);
@@ -1225,7 +1266,7 @@ var beukTypeset = (() => {
           if (n) item.variants[0].notes = [n];
         }
         if (r.height > this.page.height + 0.5) throw new Unsupported("tall");
-        if (b.kind === "box" && r.height > this.page.height * 0.45 && !AVOID.test(css.breakInside) && !(css.overflow !== "visible" && css.overflow !== "clip") && css.display !== "block") throw new Unsupported(css.display);
+        if (b.kind === "box" && r.height > this.page.height * 0.45 && css.display !== "table-row" && !AVOID.test(css.breakInside) && !(css.overflow !== "visible" && css.overflow !== "clip") && css.display !== "block") throw new Unsupported(css.display);
         if (b.kind === "box" && css.columnCount !== "auto" && r.height > this.page.height * 0.45) throw new Unsupported("columns");
       }
       b.beside = !!this.cap && this.cap.bottom > r.top + 0.5 && !el.contains(this.capOf);
@@ -1237,8 +1278,9 @@ var beukTypeset = (() => {
       const height = r.height - padTop - padBottom;
       const lh = num2(css.lineHeight);
       if (!lh || height <= 0) return;
-      const n = Math.round(height / lh);
-      const even = Math.abs(height - n * lh) < 0.6;
+      const row = Math.round(lh * 64) / 64;
+      const n = Math.round(height / row);
+      const even = Math.abs(height - n * row) < 0.6;
       const setKept = () => {
         if (n < 2) return;
         b.kind = "kept";
@@ -1276,7 +1318,7 @@ var beukTypeset = (() => {
       b.para = para.para;
       b.kind = "para";
       item.whole = false;
-      item.lineHeight = lh;
+      item.lineHeight = row;
       if (para.para.floatLines) item.least = para.para.floatLines + 1;
       item.orphans = num2(css.orphans) || 2;
       item.widows = num2(css.widows) || 2;
@@ -1493,18 +1535,20 @@ var beukTypeset = (() => {
         const parent = b.opens[0].parentElement, around = clone(parent);
         b.cloned = clone(b.el).head + clone(b.el).foot > 0;
         const closeBottom = prev ? prev.closes[0].getBoundingClientRect().bottom : this.top;
-        it.head += around.head;
+        it.head += around.head + b.thead;
+        b.again = around.head + b.thead;
         it.foot = prev ? closeBottom - prevBox.bottom + around.foot : 0;
         b.margin = outer - closeBottom;
         const before = b.opens.map((e) => this.css(e).breakBefore), after = prev ? prev.closes.map((e) => this.css(e).breakAfter) : [];
         const marks = before.concat(after);
-        it.breakBefore = prev && (marks.some((v) => FORCE.test(v)) || this.pageName(prev.el) !== this.pageName(b.el)) ? "page" : b.beside || marks.some((v) => AVOID.test(v)) ? "avoid" : "auto";
+        it.breakBefore = prev && (marks.some((v) => FORCE.test(v)) || this.pageName(prev.el) !== this.pageName(b.el)) ? "page" : b.beside || b.joined || marks.some((v) => AVOID.test(v)) ? "avoid" : "auto";
         if (prev && it.breakBefore === "page") b.margin = this.ownMargin(b.opens);
         if (!prev || it.breakBefore === "page") {
           opening = true;
           it.sink = true;
           it.before = b.margin + it.head;
           it.head = 0;
+          b.again = 0;
         }
         if (!b.lead && b.margin > 0.12 * pitch) {
           it.stretch = Math.min(0.55 * b.margin, 0.95 * pitch);
@@ -1737,8 +1781,8 @@ body > section { display: flow-root; }`;
         tails.set(s.id, reader.tail);
         undo.set(s.id, reader.undo);
       } catch (e) {
-        if (!(e instanceof Unsupported)) throw e;
-        report.left.push({ id: s.id, reason: e.message });
+        if (!(e instanceof Unsupported)) console.error("typeset: " + s.id, e);
+        report.left.push(e instanceof Unsupported ? { id: s.id, reason: e.message } : { id: s.id, reason: "error", detail: String(e?.stack ?? e).slice(0, 300) });
       }
     }
     m.done();
@@ -1760,19 +1804,26 @@ body > section { display: flow-root; }`;
       const el = secs.get(s.id);
       const items = blocks.map((b) => b.item);
       const room = s.notes ? { heights: s.notes.heights, line: s.notes.line, sep: s.notes.sep, cap: s.notes.cap } : void 0;
-      const paged = o.pages.on ? paginate(items, { height: g.height, pitch, verso: start % 2 === 1, tail: tails.get(s.id), notes: room }, o) : null;
-      if (!paged) {
+      const text = el.textContent;
+      const scaled = [];
+      let paged = null, bad = null;
+      try {
+        paged = o.pages.on ? paginate(items, { height: g.height, pitch, verso: start % 2 === 1, tail: tails.get(s.id), notes: room }, o) : null;
+        if (paged) {
+          write(blocks, paged, g, o, report.stats, scaled);
+          bad = check(el, blocks, paged, g, text);
+        }
+      } catch (e) {
+        bad = { reason: "error", detail: String(e?.stack ?? e).slice(0, 300) };
+      }
+      if (!paged && !bad) {
         report.left.push({ id: s.id, reason: "pages" });
         next = start + (s.pages ?? 1);
         continue;
       }
-      const text = el.textContent;
-      const scaled = [];
-      write(blocks, paged, g, o, report.stats, scaled);
-      const bad = check(el, blocks, paged, g, text);
-      if (bad || paged.pages[paged.pages.length - 1].notes?.carry.length) {
+      if (!paged || bad || paged.pages[paged.pages.length - 1].notes?.carry.length) {
         report.left.push({ id: s.id, reason: bad?.reason ?? "long-note", detail: bad?.detail });
-        next = start + (s.pages ?? paged.pages.length);
+        next = start + (s.pages ?? paged?.pages.length ?? 1);
         continue;
       }
       for (const f of undo.get(s.id)) f();
@@ -1872,7 +1923,7 @@ body > section { display: flow-root; }`;
       const b = blocks[p.item];
       if (p.line && b.kind !== "para") continue;
       const sink = !p.line && b.item.sink ? b.margin + (p.give.find((x) => x.item === p.item)?.by ?? 0) : 0;
-      const top = lineOf(b, p.line, false).top - sink;
+      const top = lineOf(b, p.line, false).top - sink - (p.line || b.item.sink ? 0 : b.thead);
       const last = to ? blocks[to.line ? to.item : to.item - 1] : blocks[blocks.length - 1];
       if (to && to.line && last.kind !== "para") continue;
       const bottom = to && to.line ? lineOf(last, to.line, true).bottom : last.closes[0].getBoundingClientRect().bottom;
@@ -1887,7 +1938,7 @@ body > section { display: flow-root; }`;
     const cut = /* @__PURE__ */ new Map();
     const tops = paged.pages.map((p) => {
       const b = blocks[p.item];
-      if (!p.line) return b.opens[0].getBoundingClientRect().top - (b.item.sink ? b.margin + (p.give.find((x) => x.item === p.item)?.by ?? 0) : 0);
+      if (!p.line) return b.opens[0].getBoundingClientRect().top - (b.item.sink ? b.margin + (p.give.find((x) => x.item === p.item)?.by ?? 0) : 0) - b.again;
       const n = (cut.get(p.item) ?? 0) + 1;
       cut.set(p.item, n);
       return b.el.children[b.kind === "para" ? p.line : n].getBoundingClientRect().top - b.item.splitHead;

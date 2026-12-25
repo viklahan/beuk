@@ -414,7 +414,8 @@ async function render(body, account = {}) {
         // not come out; if that does not hold either, today's output
         const small = out && out.misfits.bad.some((b) => b.reason === 'shrunk');
         if (small) lapse('shrunk');
-        else if (!out || again > 1) lapse(out ? 'print' : 'print-notes');
+        // (each round leaves out what did not hold, so it ends; but not at the cost of the job)
+        else if (!out || again > 3 || (again > 1 && Date.now() - started > TIMEOUT_MS * TYPESET_SHARE)) lapse(out ? 'print' : 'print-notes');
         else {
           for (const b of out.misfits.bad) if (b.reason !== 'side') { skip.set(b.id, b.reason); counts.delete(b.id); }
           for (const [id, n] of out.misfits.pages) if (!set.sections.has(id)) counts.set(id, n);

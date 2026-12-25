@@ -184,6 +184,23 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     assert.ok(set.links >= 1 && plain.links >= 1);
   });
 
+  test('text in one endless paragraph, a box too tall to stay whole and a long table are set too, not left out', async () => {
+    const line = 'The boat came round the point and the men on the quay stood up to watch her, for nobody had looked for her before the spring. ';
+    const odd: Array<[string, string]> = [
+      ['one paragraph', '<p>' + Array.from({ length: 150 }, () => line + line).join('<br><br>') + '</p>'],
+      ['kept whole', '<div style="break-inside: avoid">' + ('<p>' + line + line + '</p>').repeat(40) + '</div>'],
+      ['a table', '<table><thead><tr><th>Ledgerhead</th><th>B</th></tr></thead><tbody>' + ('<tr style="break-inside: avoid"><td>Item</td><td>' + line + '</td></tr>').repeat(50) + '</tbody></table>'],
+    ];
+    for (const [name, html] of odd) {
+      const body = CHAPTERS.replace('</section>', html + '</section>');
+      const set = await print(doc(body, { head: META() })), plain = await print(doc(body));
+      assert.match(set.typeset!, /^set=3; paragraphs/, name);
+      const once = (p: string[]) => words(p).replaceAll('LedgerheadB', ''); // (a table's head is printed on each of its pages)
+      assert.equal(once(set.pages), once(plain.pages), name);
+      if (name === 'a table') assert.ok(set.pages.filter((p) => p.includes('Ledgerhead')).length > 1, 'its head again on every page');
+    }
+  });
+
   test('a note stands at the foot of its reference\'s page', async () => {
     const whole = await print(doc(CHAPTERS, { head: META() + NOTES }));
     assert.match(whole.typeset!, /^set=[23]; paragraphs/, 'and every line has its letters\' true width (no "unscaled")');
