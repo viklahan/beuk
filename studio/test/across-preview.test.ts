@@ -414,7 +414,9 @@ describe('Across both pages in the print preview (Task 4)', () => {
             for (let s = 0; s < v.model!.spreads; s++) {
               v.spread = s;
               a.renderPrintView();
-              const html = spreadEl().innerHTML;
+              // (the running head has said its direction, the book's, since 2026-12-25: taken out here, exactly that, so
+              // every value recorded before it still holds)
+              const html = spreadEl().innerHTML.replaceAll('<div class="piv-runhead" dir="' + (lang === 'ar' ? 'rtl' : 'ltr') + '"', '<div class="piv-runhead"');
               plates += (html.match(fit === 'whole' ? /piv-plate-whole/g : /piv-plate-full/g) || []).length;
               hash.update(html);
             }
