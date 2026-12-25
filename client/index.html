@@ -62106,7 +62106,7 @@
         if (e.display || ts.off) return null;
         if (e.run) { ts.left.push({ name: typesetName(s), reason: "runs-on" }); return null; }
         const r = typesetSt.host.peek(typesetAskOf(ts.plan, e, verso));
-        if (r) ts.left.push({ name: typesetName(s), reason: r.left || "" }); else ts.missing += 1;
+        if (r) ts.left.push({ name: typesetName(s), reason: r.unset || "" }); else ts.missing += 1;
         return null;
       }
       function buildPrintViewModel() {

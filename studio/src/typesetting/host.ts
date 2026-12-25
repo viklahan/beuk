@@ -131,7 +131,7 @@ export function createHost(env: HostEnv): Host {
     f.setAttribute('aria-hidden', 'true');
     f.tabIndex = -1;
     f.title = '';
-    f.style.cssText = 'position:fixed;left:-20000px;top:0;width:800px;height:1000px;border:0;visibility:hidden;pointer-events:none';
+    f.style.cssText = 'position:fixed;inset-inline-start:-20000px;top:0;width:800px;height:1000px;border:0;visibility:hidden;pointer-events:none';
     f.srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8">' +
       `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; img-src data:; font-src data:">` +
       `<script nonce="${nonce}">${js.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--')}</script></head><body></body></html>`;

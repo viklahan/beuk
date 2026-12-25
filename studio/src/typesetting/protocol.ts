@@ -15,7 +15,7 @@ export type SectionPages = {
   /** The section's markup, set: every line a `.bk-l`, every page's first line or element a `.bk-p`; null when left as it was. */
   html: string | null;
   /** Why the engine left it (the engine's own word), null when it was set. */
-  left: string | null;
+  unset: string | null;
   /** Why the engine would set nothing of a book with this section in it, null when it would. */
   off: string | null;
   pages: number;

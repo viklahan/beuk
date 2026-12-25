@@ -50,7 +50,7 @@ function setup(answer: (m: Extract<ToFrame, { kind: 'set' }>) => Partial<Section
         const reply = (m: ToFrame) => {
           if (m.kind === 'book') return say({ kind: 'booked' });
           const a = answer(m);
-          say(a === 'fail' ? { kind: 'failed', n: m.n, error: 'broken' } : { kind: 'set', n: m.n, result: { html: m.html, left: null, off: null, pages: 1, notes: null, pitches: [], css: '', ms: 1, ...a } });
+          say(a === 'fail' ? { kind: 'failed', n: m.n, error: 'broken' } : { kind: 'set', n: m.n, result: { html: m.html, unset: null, off: null, pages: 1, notes: null, pitches: [], css: '', ms: 1, ...a } });
         };
         setTimeout(() => say({ kind: 'ready' }), 0);
         return el;

@@ -117,7 +117,11 @@ async function files(fine: Rec | null): Promise<Record<string, string>> {
         out[name + ' epub-' + preset + ' ' + f.path] = sha(typeof f.content === 'string' ? f.content.replace(/<meta property="dcterms:modified">[^<]*<\/meta>/, '') : Buffer.from(f.content as Uint8Array).toString('base64'));
     on(book);
     await (pc.api.preparePrintPress as () => Promise<unknown>)();
-    out[name + ' print'] = sha(String(pc.vars.buildPrintHtml()));
+    // BEUK:typeset (V, 2026-12-25) — the one thing the print document gained since: the line that asks for fine
+    // typesetting. It is there once, and with it taken out every byte is main's.
+    const [before, after, ...more] = String(pc.vars.buildPrintHtml()).split('<meta name="beuk-typeset" content="{}"/>\n');
+    expect(after !== undefined && more.length === 0, 'the fine typesetting line, once').toBe(true);
+    out[name + ' print'] = sha(before! + after!);
   }
   return out;
 }
