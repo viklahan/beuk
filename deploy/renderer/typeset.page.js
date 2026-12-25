@@ -507,7 +507,7 @@ var beukTypeset = (() => {
           }
           if (kind === "avoid") {
             const lines = Math.max(0, (full - d) / pitch);
-            keep(to(COST.loose * 20 + COST.hole * lines, 0, lines, -1));
+            keep(to(COST.loose * 20 + COST.hole * lines, Math.min(0, room - d), lines, -1));
             continue;
           }
           if (notes && notes.area) {
@@ -1153,7 +1153,10 @@ var beukTypeset = (() => {
         this.container(el, opens);
       } else {
         const r = el.getBoundingClientRect();
-        if (!r.height && inside === "nothing") return;
+        if (!r.height && inside === "nothing") {
+          this.empty.push(el);
+          return;
+        }
         this.leaf(el, css, opens, inside === "text");
       }
       if (this.blocks.length > before) this.blocks[this.blocks.length - 1].closes.unshift(el);
@@ -1236,6 +1239,8 @@ var beukTypeset = (() => {
       });
     }
     undo = [];
+    /** What holds nothing, since the last block. */
+    empty = [];
     /** A picture that stands taller than the page, with its caption, would be cut in two: it is made smaller to fit. */
     fit(el) {
       const over = el.getBoundingClientRect().height - this.page.height;
@@ -1264,10 +1269,13 @@ var beukTypeset = (() => {
         widows: 1,
         variants: [{ lines: 1, cost: 0 }]
       };
-      const b = { kind: "box", el, item, opens, closes: [], lead: null, para: null, starts: [], margin: 0, cloned: false, beside: false, joined: false, thead: 0, again: 0 };
+      const b = { kind: "box", el, item, opens, closes: [], lead: null, para: null, starts: [], margin: 0, met: opens, metAbove: [], empty: this.empty, under: 0, beside: false, joined: false, thead: 0, again: 0 };
+      this.empty = [];
       if (this.floats.length) {
         b.lead = this.floats[0];
-        for (const f of this.floats) item.beside = Math.max(item.beside ?? 0, f.getBoundingClientRect().bottom - r.top);
+        const ends = this.floats.map((f) => f.getBoundingClientRect().bottom - r.top), room = this.page.height - (this.blocks.length ? 0 : r.top - this.top);
+        const reach = Math.max(...ends) <= room ? Math.max(...ends) : ends[0];
+        if (reach <= room) item.beside = Math.max(0, reach);
         this.floats = [];
       }
       if (text) this.text(b, css, r);
@@ -1290,9 +1298,9 @@ var beukTypeset = (() => {
       const height = r.height - padTop - padBottom;
       const lh = num2(css.lineHeight);
       if (!lh || height <= 0) return;
-      const row = Math.round(lh * 64) / 64;
-      const n = Math.round(height / row);
-      const even = Math.abs(height - n * row) < 0.6;
+      const n = Math.round(height / lh);
+      const even = n > 0 && (Math.abs(height - n * lh) < 0.6 || Math.abs(height / n - lh) <= 1 / 64 + 1e-3);
+      const row = even ? height / n : lh;
       const setKept = () => {
         if (n < 2) return;
         b.kind = "kept";
@@ -1545,16 +1553,18 @@ var beukTypeset = (() => {
           it.splitFoot = c.foot;
         }
         const parent = b.opens[0].parentElement, around = clone(parent);
-        b.cloned = clone(b.el).head + clone(b.el).foot > 0;
+        b.met = b.opens.slice(0, meeting(b.opens.map((e) => e.getBoundingClientRect().top)));
+        if (prev) b.metAbove = prev.closes.slice(0, meeting(prev.closes.map((e) => e.getBoundingClientRect().bottom)));
         const closeBottom = prev ? prev.closes[0].getBoundingClientRect().bottom : this.top;
         it.head += around.head + b.thead;
         b.again = around.head + b.thead;
+        b.under = around.foot;
         it.foot = prev ? closeBottom - prevBox.bottom + around.foot : 0;
         b.margin = outer - closeBottom;
         const before = b.opens.map((e) => this.css(e).breakBefore), after = prev ? prev.closes.map((e) => this.css(e).breakAfter) : [];
         const marks = before.concat(after);
         it.breakBefore = prev && (marks.some((v) => FORCE.test(v)) || this.pageName(prev.el) !== this.pageName(b.el)) ? "page" : b.beside || b.joined || marks.some((v) => AVOID.test(v)) ? "avoid" : "auto";
-        if (prev && it.breakBefore === "page") b.margin = this.ownMargin(b.opens);
+        if (prev && it.breakBefore === "page") b.margin = this.ownMargin(b.met);
         if (!prev || it.breakBefore === "page") {
           opening = true;
           it.sink = true;
@@ -1566,6 +1576,8 @@ var beukTypeset = (() => {
           it.stretch = Math.min(0.55 * b.margin, 0.95 * pitch);
           it.shrink = opening ? 0 : 0.25 * b.margin;
         }
+        const over = it.sink && it.whole ? it.before + it.lineHeight - this.page.height + 0.5 : 0;
+        if (over > 0 && over <= b.margin) it.shrink = Math.max(it.shrink, over);
         opening = !!it.sink && it.whole;
         prev = b;
         prevBox = box;
@@ -1581,7 +1593,6 @@ var beukTypeset = (() => {
         const c = this.css(e), v = num2(c.marginTop);
         up = Math.max(up, v);
         down = Math.min(down, v);
-        if (num2(c.paddingTop) || num2(c.borderTopWidth)) break;
       }
       return up + down;
     }
@@ -1645,7 +1656,7 @@ var beukTypeset = (() => {
     }
     return frag;
   }
-  var px = (v) => String(Math.round(v * 1e4) / 1e4) + "px";
+  var px = (v) => String(Math.round(v * 1e6) / 1e6) + "px";
   function tagged(el) {
     if (el.tagName === "P" && !el.hasAttribute("role")) el.setAttribute("role", "paragraph");
   }
@@ -1722,18 +1733,18 @@ var beukTypeset = (() => {
     if (justify) for (const s of parts.slice(0, -1)) s.classList.add("bk-j");
     el.append(...parts);
   }
-  function setSpace(b, prev, value) {
-    const bare = (els, side) => {
-      for (const e of els) {
-        const c = getComputedStyle(e);
-        const st = e.style;
-        const inner = num2(c["padding" + side]) + num2(c["border" + side + "Width"]);
-        st["margin" + side] = "0px";
-        if (inner) break;
-      }
-    };
-    if (prev) bare(prev.closes, "Bottom");
-    bare(b.opens, "Top");
+  function meeting(at) {
+    let n = 1;
+    while (n < at.length && Math.abs(at[n] - at[0]) < 0.01) n += 1;
+    return n;
+  }
+  function setSpace(b, value) {
+    for (const e of b.metAbove) e.style.marginBottom = "0px";
+    for (const e of b.empty) {
+      e.style.marginTop = "0px";
+      e.style.marginBottom = "0px";
+    }
+    for (const e of b.met) e.style.marginTop = "0px";
     b.opens[0].style.marginTop = px(value);
   }
   function typeset(req) {
@@ -1899,8 +1910,15 @@ body > section { display: flow-root; }`;
     const inside = /* @__PURE__ */ new Map();
     for (const p of paged.pages) if (p.line) inside.set(p.item, (inside.get(p.item) ?? []).concat([p.line]));
     const give = /* @__PURE__ */ new Map();
-    for (const p of paged.pages) for (const x of p.give) give.set(x.item, x.by);
-    for (const [i, by] of give) setSpace(blocks[i], i ? blocks[i - 1] : null, blocks[i].margin + by);
+    for (const p of paged.pages) {
+      let lost = 0;
+      for (const x of p.give) {
+        const want = blocks[x.item].margin + x.by + lost, got = Math.floor(want * 64 + 1e-6) / 64;
+        lost = want - got;
+        give.set(x.item, got);
+      }
+    }
+    for (const [i, to] of give) setSpace(blocks[i], to);
     paged.pages.forEach((p, k) => {
       if (!k || p.line || blocks[p.item].item.breakBefore === "page") return;
       const b = blocks[p.item];
@@ -1910,7 +1928,7 @@ body > section { display: flow-root; }`;
         d.setAttribute("aria-hidden", "true");
         b.lead.before(d);
       } else b.opens[0].classList.add("bk-p");
-      setSpace(b, blocks[p.item - 1], 0);
+      setSpace(b, 0);
     });
     blocks.forEach((b, i) => {
       const cuts = inside.get(i) ?? [];
@@ -1945,9 +1963,11 @@ body > section { display: flow-root; }`;
       const last = to ? blocks[to.line ? to.item : to.item - 1] : blocks[blocks.length - 1];
       if (to && to.line && last.kind !== "para") continue;
       const bottom = to && to.line ? lineOf(last, to.line, true).bottom : last.closes[0].getBoundingClientRect().bottom;
-      const room = g.height - (p.notes ? p.notes.area : 0);
-      if (bottom - top > room + 0.5) return { reason: "overflow", detail: `page ${k + 1} of ${paged.pages.length}: ${(bottom - top).toFixed(1)} in ${room.toFixed(1)}, planned ${p.depth.toFixed(1)}; from ${name(b)} to ${name(last)}` };
-      if (to && !b.cloned && !last.cloned && Math.abs(bottom - top - p.depth) > 1.5) return { reason: "depth", detail: `page ${k + 1} of ${paged.pages.length}: ${(bottom - top).toFixed(1)}, planned ${p.depth.toFixed(1)}; from ${name(b)} to ${name(last)}` };
+      const worn = (p.line ? b.item.splitHead : b.item.sink ? 0 : b.again - b.thead) + (to ? to.line ? last.item.splitFoot : blocks[to.item].under : 0);
+      const deep = bottom - top + worn, room = g.height - (p.notes ? p.notes.area : 0);
+      const said = () => `page ${k + 1} of ${paged.pages.length}: ${deep.toFixed(1)} in ${room.toFixed(1)}, planned ${p.depth.toFixed(1)}; from ${name(b)} to ${name(last)}`;
+      if (deep > room + 0.5) return { reason: "overflow", detail: said() };
+      if (to && Math.abs(deep - p.depth) > 1.5) return { reason: "depth", detail: said() };
     }
     return null;
   }

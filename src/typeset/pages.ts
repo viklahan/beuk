@@ -163,7 +163,7 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
         }
         if (kind === 'avoid') {
           const lines = Math.max(0, (full - d) / pitch);
-          keep(to(COST.loose * 20 + COST.hole * lines, 0, lines, -1));
+          keep(to(COST.loose * 20 + COST.hole * lines, Math.min(0, room - d), lines, -1));
           continue;
         }
         if (notes && notes.area) {

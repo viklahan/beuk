@@ -214,8 +214,10 @@ interface Block {
   starts: Array<Place | null>;
   /** The space above it down to its own box, without the padding of what opens there. */
   margin: number;
-  /** It stands in a box whose border is drawn again on every page it reaches. */
-  cloned: boolean;
+  /** The boxes opening here whose margins meet, the same of what closes above, and what stands between with nothing in it. */
+  met: Element[]; metAbove: Element[]; empty: Element[];
+  /** The border and padding drawn above a page break before it, by the boxes it goes on in that wear them on every page. */
+  under: number;
   /** It starts beside the drop cap of the paragraph before it. */
   beside: boolean;
   /** A table's row that may not start a page. */
@@ -357,7 +359,7 @@ class Reader {
       this.container(el, opens);
     } else {
       const r = el.getBoundingClientRect();
-      if (!r.height && inside === 'nothing') return; // nothing to see: its margins are in the gap measured around it
+      if (!r.height && inside === 'nothing') { this.empty.push(el); return; } // nothing to see: its margins are in the gap measured around it
       this.leaf(el, css, opens, inside === 'text');
     }
     if (this.blocks.length > before) this.blocks[this.blocks.length - 1].closes.unshift(el);
@@ -434,6 +436,8 @@ class Reader {
     });
   }
   undo: Array<() => void> = [];
+  /** What holds nothing, since the last block. */
+  private empty: Element[] = [];
 
   /** A picture that stands taller than the page, with its caption, would be cut in two: it is made smaller to fit. */
   private fit(el: Element): void {
@@ -453,10 +457,14 @@ class Reader {
       before: 0, stretch: 0, shrink: 0, breakBefore: 'auto', head: 0, foot: 0, splitHead: 0, splitFoot: 0,
       lineHeight: r.height, whole: true, orphans: 1, widows: 1, variants: [{ lines: 1, cost: 0 }],
     };
-    const b: Block = { kind: 'box', el, item, opens, closes: [], lead: null, para: null, starts: [], margin: 0, cloned: false, beside: false, joined: false, thead: 0, again: 0 };
+    const b: Block = { kind: 'box', el, item, opens, closes: [], lead: null, para: null, starts: [], margin: 0, met: opens, metAbove: [], empty: this.empty, under: 0, beside: false, joined: false, thead: 0, again: 0 };
+    this.empty = [];
     if (this.floats.length) {
       b.lead = this.floats[0];
-      for (const f of this.floats) item.beside = Math.max(item.beside ?? 0, f.getBoundingClientRect().bottom - r.top);
+      // (notes stacked deeper than a page go on beside the next one: only the first must stand by its line)
+      const ends = this.floats.map((f) => f.getBoundingClientRect().bottom - r.top), room = this.page.height - (this.blocks.length ? 0 : r.top - this.top);
+      const reach = Math.max(...ends) <= room ? Math.max(...ends) : ends[0];
+      if (reach <= room) item.beside = Math.max(0, reach);
       this.floats = [];
     }
     if (text) this.text(b, css, r);
@@ -481,10 +489,11 @@ class Reader {
     const height = r.height - padTop - padBottom;
     const lh = num(css.lineHeight);
     if (!lh || height <= 0) return;
-    // (Chromium keeps lengths in 64ths of a pixel: over a few hundred lines that is more than a hair)
-    const row = Math.round(lh * 64) / 64;
-    const n = Math.round(height / row);
-    const even = Math.abs(height - n * row) < 0.6;
+    // (Chromium rounds a line's height to a 64th of a pixel, up or down as the font's own height falls: over a few
+    // hundred lines that is more than a hair, so the paragraph itself says what its lines are)
+    const n = Math.round(height / lh);
+    const even = n > 0 && (Math.abs(height - n * lh) < 0.6 || Math.abs(height / n - lh) <= 1 / 64 + 1e-3);
+    const row = even ? height / n : lh;
     const setKept = () => {
       if (n < 2) return;
       b.kind = 'kept';
@@ -694,22 +703,29 @@ class Reader {
       it.head = box.top - outer;
       if (!it.whole) { const c = clone(b.el); it.splitHead = c.head; it.splitFoot = c.foot; }
       const parent = b.opens[0].parentElement, around = clone(parent);
-      b.cloned = clone(b.el).head + clone(b.el).foot > 0;
+      // margins meet where the boxes they belong to stand at the same height: not through a border, padding, a box that
+      // keeps its margins to itself, or clearance
+      b.met = b.opens.slice(0, meeting(b.opens.map((e) => e.getBoundingClientRect().top)));
+      if (prev) b.metAbove = prev.closes.slice(0, meeting(prev.closes.map((e) => e.getBoundingClientRect().bottom)));
       const closeBottom: number = prev ? prev.closes[0].getBoundingClientRect().bottom : this.top;
       it.head += around.head + b.thead;
       b.again = around.head + b.thead;
+      b.under = around.foot;
       it.foot = prev ? closeBottom - prevBox.bottom + around.foot : 0;
       b.margin = outer - closeBottom;
       const before = b.opens.map((e) => this.css(e).breakBefore), after = prev ? prev.closes.map((e) => this.css(e).breakAfter) : [];
       const marks = before.concat(after);
       it.breakBefore = prev && (marks.some((v) => FORCE.test(v)) || this.pageName(prev.el) !== this.pageName(b.el)) ? 'page' : b.beside || b.joined || marks.some((v) => AVOID.test(v)) ? 'avoid' : 'auto';
-      if (prev && it.breakBefore === 'page') b.margin = this.ownMargin(b.opens); // the space under the block before it stays on the page before
+      if (prev && it.breakBefore === 'page') b.margin = this.ownMargin(b.met); // the space under the block before it stays on the page before
       if (!prev || it.breakBefore === 'page') { opening = true; it.sink = true; it.before = b.margin + it.head; it.head = 0; b.again = 0; }
       if (!b.lead && b.margin > 0.12 * pitch) {
         it.stretch = Math.min(0.55 * b.margin, 0.95 * pitch);
         // an opening never closes up: two that are alike then come out alike, on every page
         it.shrink = opening ? 0 : 0.25 * b.margin;
       }
+      // … but one that would not fit its page moves up until it does
+      const over = it.sink && it.whole ? it.before + it.lineHeight - this.page.height + 0.5 : 0;
+      if (over > 0 && over <= b.margin) it.shrink = Math.max(it.shrink, over);
       opening = !!it.sink && it.whole;
       prev = b; prevBox = box;
     }
@@ -723,7 +739,6 @@ class Reader {
     for (const e of opens) {
       const c = this.css(e), v = num(c.marginTop);
       up = Math.max(up, v); down = Math.min(down, v);
-      if (num(c.paddingTop) || num(c.borderTopWidth)) break;
     }
     return up + down;
   }
@@ -788,7 +803,8 @@ function takeTail(el: Element, from: Place): DocumentFragment {
   return frag;
 }
 
-const px = (v: number): string => String(Math.round(v * 10000) / 10000) + 'px';
+// (six places: with fewer a 64th of a pixel comes out a hair under itself, and Chromium cuts it down to the one below)
+const px = (v: number): string => String(Math.round(v * 1e6) / 1e6) + 'px';
 
 /** A <p> that holds only blocks is no paragraph to Chromium's PDF tags (measured: its P is dropped): it says so itself. */
 function tagged(el: Element): void {
@@ -873,19 +889,18 @@ function writeKept(b: Block, breaksAt: number[]): void {
   el.append(...parts);
 }
 
+/** How many of the boxes that start (or end) together have margins that meet: those at the same height as the first. */
+function meeting(at: number[]): number {
+  let n = 1;
+  while (n < at.length && Math.abs(at[n] - at[0]) < 0.01) n += 1;
+  return n;
+}
+
 /** Sets the space above an item to exactly `value`: the margins that meet there are taken off, one carries it. */
-function setSpace(b: Block, prev: Block | null, value: number): void {
-  const bare = (els: Element[], side: 'Top' | 'Bottom') => {
-    for (const e of els) {
-      const c = getComputedStyle(e) as unknown as Record<string, string>;
-      const st = (e as HTMLElement).style as unknown as Record<string, string>;
-      const inner = num(c['padding' + side]) + num(c['border' + side + 'Width']);
-      st['margin' + side] = '0px';
-      if (inner) break;
-    }
-  };
-  if (prev) bare(prev.closes, 'Bottom');
-  bare(b.opens, 'Top');
+function setSpace(b: Block, value: number): void {
+  for (const e of b.metAbove) (e as HTMLElement).style.marginBottom = '0px';
+  for (const e of b.empty) { (e as HTMLElement).style.marginTop = '0px'; (e as HTMLElement).style.marginBottom = '0px'; }
+  for (const e of b.met) (e as HTMLElement).style.marginTop = '0px';
   (b.opens[0] as HTMLElement).style.marginTop = px(value);
 }
 
@@ -1033,9 +1048,17 @@ function write(blocks: Block[], paged: Paged, g: Geometry, o: TypesetOptions, st
   const inside = new Map<number, number[]>();
   for (const p of paged.pages) if (p.line) inside.set(p.item, (inside.get(p.item) ?? []).concat([p.line]));
   const give = new Map<number, number>();
-  for (const p of paged.pages) for (const x of p.give) give.set(x.item, x.by);
+  // (Chromium cuts a space down to a 64th of a pixel: what one loses the next one on the page gets)
+  for (const p of paged.pages) {
+    let lost = 0;
+    for (const x of p.give) {
+      const want = blocks[x.item].margin + x.by + lost, got = Math.floor(want * 64 + 1e-6) / 64;
+      lost = want - got;
+      give.set(x.item, got);
+    }
+  }
   // the spaces first: they are read from the markup as it was
-  for (const [i, by] of give) setSpace(blocks[i], i ? blocks[i - 1] : null, blocks[i].margin + by);
+  for (const [i, to] of give) setSpace(blocks[i], to);
   paged.pages.forEach((p, k) => {
     if (!k || p.line || blocks[p.item].item.breakBefore === 'page') return;
     const b = blocks[p.item];
@@ -1045,7 +1068,7 @@ function write(blocks: Block[], paged: Paged, g: Geometry, o: TypesetOptions, st
       d.setAttribute('aria-hidden', 'true');
       b.lead.before(d);
     } else b.opens[0].classList.add('bk-p');
-    setSpace(b, blocks[p.item - 1], 0);
+    setSpace(b, 0);
   });
   blocks.forEach((b, i) => {
     const cuts = inside.get(i) ?? [];
@@ -1080,9 +1103,12 @@ function check(el: Element, blocks: Block[], paged: Paged, g: Geometry, text: st
     const last = to ? blocks[to.line ? to.item : to.item - 1] : blocks[blocks.length - 1];
     if (to && to.line && last.kind !== 'para') continue;
     const bottom = to && to.line ? lineOf(last, to.line, true).bottom : last.closes[0].getBoundingClientRect().bottom;
-    const room = g.height - (p.notes ? p.notes.area : 0);
-    if (bottom - top > room + 0.5) return { reason: 'overflow', detail: `page ${k + 1} of ${paged.pages.length}: ${(bottom - top).toFixed(1)} in ${room.toFixed(1)}, planned ${p.depth.toFixed(1)}; from ${name(b)} to ${name(last)}` };
-    if (to && !b.cloned && !last.cloned && Math.abs(bottom - top - p.depth) > 1.5) return { reason: 'depth', detail: `page ${k + 1} of ${paged.pages.length}: ${(bottom - top).toFixed(1)}, planned ${p.depth.toFixed(1)}; from ${name(b)} to ${name(last)}` };
+    // (what a divided box wears again on every page is not there yet)
+    const worn = (p.line ? b.item.splitHead : b.item.sink ? 0 : b.again - b.thead) + (to ? (to.line ? last.item.splitFoot : blocks[to.item].under) : 0);
+    const deep = bottom - top + worn, room = g.height - (p.notes ? p.notes.area : 0);
+    const said = () => `page ${k + 1} of ${paged.pages.length}: ${deep.toFixed(1)} in ${room.toFixed(1)}, planned ${p.depth.toFixed(1)}; from ${name(b)} to ${name(last)}`;
+    if (deep > room + 0.5) return { reason: 'overflow', detail: said() };
+    if (to && Math.abs(deep - p.depth) > 1.5) return { reason: 'depth', detail: said() };
   }
   return null;
 }

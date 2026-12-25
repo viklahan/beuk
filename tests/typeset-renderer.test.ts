@@ -234,6 +234,17 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     assert.equal(words(set.pages), words(plain.pages));
   });
 
+  test('a margin a box keeps to itself, and lines a hair off their height, leave no chapter out', async () => {
+    const kept = CHAPTERS.replace('<h1>Two</h1>', '<h1>Two</h1><div style="display: flow-root"><h2 style="margin: 36px 0 12px">Within</h2>').replace(/<\/section>\s*$/, '</div></section>');
+    const long = CHAPTERS.replace('<h1>Two</h1>', '<h1>Two</h1><p>' + 'He said that it would not do, and that no one had asked him to come so far for so little. '.repeat(120) + '</p>');
+    for (const body of [kept, long]) {
+      const html = doc(body, { head: META() + '<style>p { line-height: 20.4px !important; text-align: left !important; }</style>' });
+      const set = await print(html), plain = await print(html.replace(META(), ''));
+      assert.match(set.typeset!, /^set=[23]; paragraphs/);
+      assert.equal(words(set.pages), words(plain.pages));
+    }
+  });
+
   test('a language without patterns of its own is divided as the browser divides it, or not at all, and said', async () => {
     const czech = ['Loď obeplula mys krátce po úsvitu a muži na nábřeží vstali, aby se na ni podívali.', 'Téhož odpoledne dorazily první neobyčejně zmatené zprávy z protějšího břehu zálivu.', 'Moje sestra pečlivě uchovávala dopisy v plechové krabici.'];
     let k = 0;
