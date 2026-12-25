@@ -26,8 +26,8 @@ edition from Beuk, please check the size of its text.
 Bring a Word file or PDF typed in an old font such as Kruti Dev or Shree-Lipi, and Beuk now notices, reads the drawn
 letters and rewrites the book as real Hindi or Marathi text, in chapters, with the right language set. It then compares
 the letters with the drawings in your file and lists the words to check, each beside its picture. No reading is
-perfect, so please read those places. A file whose letters cannot be read is refused with the reason. The
-reading is done in your browser.
+perfect, so please read those places. Where a page has verse in two columns, or a table with a tall head, check the order
+of the lines too. A file whose letters cannot be read is refused with the reason. The reading is done in your browser.
 
 ## 2026-12-25 — How well is your book typeset?
 
