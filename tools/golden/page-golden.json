@@ -8,7 +8,7 @@
   "docx/word/_rels/document.xml.rels": "b8ef2ab43ae0e80a09a79b4b3443ab8af2c8a4993cdc6d07504ed3d4eac53388",
   "docx/docProps/core.xml": "d724bf2a97ff08e54740c9a51a597f9e0d471462c014f1876e570b8ad63ee6aa",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "c38d12b243d7894c0fa5295bcb2c3d0245a9bf96655c35ef0744871ab62ef8d1",
+  "print.html": "9d3a6239f1e57ab9aeedecbebc96cda501c4693c666871fa9b9fa21299d55f55",
   "standalone.html": "feca965bcb84ce54660700e9657a3e63f9f879794f36c93bba1d250a7283fa35",
   "book.md": "149e3f59bf50065be565d09f9710d829ed7f677bb68f48d6ecba3357ee2969ca"
  },
@@ -21,7 +21,7 @@
   "docx/word/_rels/document.xml.rels": "aeab40f228dd99aca78dee974ce5936f32c944fa82ef746c29ff4726de407b75",
   "docx/docProps/core.xml": "5cb60bfb5b39813f00f64d2911ee3f0ba9e6b4c4cb99deb325790e8e07c62f72",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "bf79d3fc865ba754c91370afc989cc0b4006fee52bcb53f2db993c4314dbd008",
+  "print.html": "77a0066e6abe6f54692536aefe680c5511c9ba74d2c455dce18df682155d7e00",
   "standalone.html": "ebb0b7d779def9bb806ef3d15ecf30286f82eb8377cd771aa0100e467bf7a565",
   "book.md": "07c9634b7bb09f1ea6e364d797ff17ee5012c689a1612c2dbcb722daf6306cfd"
  },
@@ -34,7 +34,7 @@
   "docx/word/_rels/document.xml.rels": "ff46d4403e3fc889ebeac840b2c7871c1a1a597d16f196e45d502b58b8a444a9",
   "docx/docProps/core.xml": "d7e142630a7f0dad9c5f74dc2eb97afbdb4ace1e9a206c2094f42b0b8a473d2f",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "9db51b5459dac7dfb7e3547f1ad790533c643c68169505c1984423c296276c3b",
+  "print.html": "315af14b16743a23a65a68ecdfdcc2d0bc4d6bccae001aab9d98cc1da7915645",
   "standalone.html": "6ca8b7349ab84356de8db183182fa35677a5f5295242d404326f7ccbf0c2bcdc",
   "book.md": "63bc4752b4fe2a33303701d7002cd30c0cf9f7e1198783420c835ff1f65fddc2"
  },
@@ -47,7 +47,7 @@
   "docx/word/_rels/document.xml.rels": "00b59fc30d3900d66f26c2305e79237c82bcadf4f37672eece14ffae51bbda3e",
   "docx/docProps/core.xml": "40e32cb2f05a5b28c3e0f886d52b566bac7f47f7a74bb5595f9651467bd20e0e",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "de1ede664f77e833bd78143eef3b913cb4270c49737c813db6fe6d36b161f00b",
+  "print.html": "0b087cafd002c709f69f63fb4167c01b791bc5ba73eff8536f6b06bd1e16df8f",
   "standalone.html": "ba0f0e1ed7fcd6ef0631cbdc78a1c73c4406bedcf80f9414ec592b8fc3525d8c",
   "book.md": "4aeccc81eea05f4f8cdc69bd888df430f9e1c9a6abf561ec611a0fc10ad922c5"
  },
@@ -60,7 +60,7 @@
   "docx/word/_rels/document.xml.rels": "b8ef2ab43ae0e80a09a79b4b3443ab8af2c8a4993cdc6d07504ed3d4eac53388",
   "docx/docProps/core.xml": "40e32cb2f05a5b28c3e0f886d52b566bac7f47f7a74bb5595f9651467bd20e0e",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "2bd5830821406c487fa8ef2adbaab4e19c332a4fbf9cd10581e846184b87aa62",
+  "print.html": "99186808485b57a1310bc0782f54849b4e8d3b14a1a0fbfa8ac15f03e7db12f1",
   "standalone.html": "41647f7c4f54f2e88e43b93f193174c43b62101796b506186a8b976fa1a396e1",
   "book.md": "d63f9dd5004b95bbcb2f3e809c973bbf92d08ecb9dbf7de5b68d9281aa916e85"
  },
@@ -73,7 +73,7 @@
   "docx/word/_rels/document.xml.rels": "b8ef2ab43ae0e80a09a79b4b3443ab8af2c8a4993cdc6d07504ed3d4eac53388",
   "docx/docProps/core.xml": "8cc94ff2e440b273546bdfcfdfbc960e1ef39772c8c9d54a15cf0189b1d304c4",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "e1730f1e7a2fc8cb28db98852e8620326e8ec32e0b930a2e5f4d25885adccd8b",
+  "print.html": "bb8003738c708b42f3db3ce72b951dab983d50b80891608abc9ac8d4a17aaaee",
   "standalone.html": "cb80e77039bbea777d1e8ddf5aedd70d9b4040d4b344e313853ee6516b06e1b6",
   "book.md": "6dc16851683705722b54274b24c080588c8c7f361ef57835d5d3ecc40103b38c"
  },
@@ -86,7 +86,7 @@
   "docx/word/_rels/document.xml.rels": "feeb4e2d934ee634a57e22ce7b85fada0ac358d3caf71126b3543810e8559cca",
   "docx/docProps/core.xml": "85e23216877749fc3a93cc071719ad55131c9dbd78e3c0be95f26faf24b5ee8a",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "46f1f938a18363a67729956fec3f8238ecb3c5ebbb99a7837b39889a50126d7b",
+  "print.html": "a2e20ca13805c413b0e6eb0b83b9986977d356a73e30f27ddc3404a4f3c235ed",
   "standalone.html": "48b9e5d515f7650131821ae9b4129fb0745647d81a88531325af53db793ab43c",
   "book.md": "a240aa3543d3a6bde1a0ec2652a92164e1fa2527f8afede5cb6b369d64b375fc"
  },
@@ -99,7 +99,7 @@
   "docx/word/_rels/document.xml.rels": "b8ef2ab43ae0e80a09a79b4b3443ab8af2c8a4993cdc6d07504ed3d4eac53388",
   "docx/docProps/core.xml": "4b29e8fe2c43749ed3785db77abced2a1d7223a94f127a65813fb35ba67dd8d4",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "b1a962b6489681b25949247b69718e23626f64eb58a2d8e5ccfa2836c5b9802f",
+  "print.html": "f538acb42e732361598254c8395229ea53acb11817b634814f9ba7a4905547a1",
   "standalone.html": "2a35f714a003c5336949decc286f43c6a2aeb2448b4dfecc8603459ad3e16b96",
   "book.md": "f26b0c95b963dad7ba4a707ba42fe21a6cfd00e679359206b046294943b71660"
  },
@@ -112,7 +112,7 @@
   "docx/word/_rels/document.xml.rels": "ba9810677cb9db1dd594990cb6b41747a001cb07f64e33ff8ab8c307d0041b59",
   "docx/docProps/core.xml": "770373e8913c07acde7570ae21de07a28ecbbabc27b4159a87060da70636307f",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "ee8c58ae538ff53a0b0e14bdb272a736fec4c135741819af6c9006f233696634",
+  "print.html": "83af7ffd67cb1d01c604c186831fc3958bb96a564d118cdf4b9c97b4cdf063bd",
   "standalone.html": "84c041ac7958dcc1998e7abb06420a0a8f318b60008465a85df9eaf6f4421878",
   "book.md": "40952fad8b4ebffb53aff10be82c07fe593b09e0698fd8929ecadd9a5a968f68"
  },
@@ -125,7 +125,7 @@
   "docx/word/_rels/document.xml.rels": "b8ef2ab43ae0e80a09a79b4b3443ab8af2c8a4993cdc6d07504ed3d4eac53388",
   "docx/docProps/core.xml": "770373e8913c07acde7570ae21de07a28ecbbabc27b4159a87060da70636307f",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "8bacd41534257ee14e3610933508077ef14de1697edee272a2c0e88917fcacbe",
+  "print.html": "e80a9fd77d96d072fe244d4e0196553883bef21931598861f7b84cca9a2f1593",
   "standalone.html": "9358442d21299b5ae815b28b876cd7488594e6d5483554d7ccbd313aa8127778",
   "book.md": "787d7356b2addeb50c47ca2d89d84a1e8af2894445486424381c3a170094d2c0"
  },
@@ -138,7 +138,7 @@
   "docx/word/_rels/document.xml.rels": "2c1127972872f682dea6a2842a8c02bd1f40b5a95b965b310e876427fae02f02",
   "docx/docProps/core.xml": "30dfde836023a4480551709d2855653a4adba7d94fe1e6f0d966b2dcba8e8b35",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "0ac794619b892a573f8335e410fa97c79af7d7a4c9599ef9545d8981555a43ec",
+  "print.html": "3db789c1a8ba055ece60be7221feb0303e3cbd544bef2ec7e46911f77f163417",
   "standalone.html": "dac0ef7938864bc8d5376bec9f6ad616a3a42470d314773e849d88c2e6cf7db1",
   "book.md": "6d13d9626ed4717ecfd6f19e4e953c927b38503c9022e7b493e52f7ffd532341"
  }
