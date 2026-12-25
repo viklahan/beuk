@@ -136,6 +136,7 @@ function piecesOf(runs: Placed[][], upright: Rule[]): Piece[] {
   }
   for (const p of out) { p.top = p.y + 0.75 * p.size; p.foot = p.y - 0.25 * p.size; }
   channels(out);
+  closeColumns(out);
   // a narrow gap parts a line too where other lines begin just there: one cell of a column fills its room, the rest do not
   const starts = out.map((p) => p.x).sort((a, b) => a - b);
   const shared = (x: number) => { let lo = 0, hi = starts.length; while (lo < hi) { const m = (lo + hi) >> 1; if (starts[m] < x - 1) lo = m + 1; else hi = m; } return (starts[lo + 2] ?? Infinity) <= x + 1; };
@@ -174,6 +175,41 @@ function channels(lines: Piece[]): void {
       if (same) alone++;
     }
     if (sure.length && alone < 3) p.gaps = [...(p.gaps ?? []).filter((g) => !sure.some((s) => s[1] === g[1])), ...sure].sort((a, b) => a[0] - b[0]);
+  }
+}
+
+/**
+ * Two columns in one type, set as close as two words. In eight lines and more, one after the other, nothing crosses one
+ * place, and in most of them a word begins just there: that is no chance. Such a space is added to the gaps as a sure one.
+ */
+function closeColumns(lines: Piece[]): void {
+  const rows = rowsBy(lines), xs = lines.flatMap((p) => [p.x, ...(p.spaces ?? []).map((s) => s[1])]).sort((a, b) => a - b);
+  for (let i = 0, j = 0; i < xs.length; i = j) {
+    while (j < xs.length && xs[j] - xs[i] < 0.7) j++;
+    if (j - i < 4) continue;
+    const x = xs[(i + j) >> 1];
+    let run: Piece[][] = [];
+    const close = () => {
+      // where the right side of a line begins: at the edge, or all at one place a little further in, where the lines of an entry hang
+      const from = (r: Piece[]) => { const c = x - 0.12 * r[0].size; for (const p of r) { if (p.x >= c) return p.x; const s = p.spaces?.find((s) => s[0] <= c && s[1] >= c); if (s) return s[1]; } return NaN; };
+      const both = run.filter((r) => r[0].x < x - 1 && r[r.length - 1].end > x + 1), near = (to: number) => (r: Piece[]) => Math.abs(from(r) - to) < 0.7;
+      const rest = both.filter((r) => !near(x)(r) && from(r) < x + 3 * r[0].size), hung = rest.length ? quantile(rest.map(from), 0.5) : NaN;
+      const ends = both.filter((r) => near(x)(r) || near(hung)(r)), first = both.filter(near(x)).length;
+      // lines that repeat the same words have all their words under each other
+      const starts = (r: Piece[]) => r.flatMap((p) => [p.x, ...(p.spaces ?? []).map((s) => s[1])]), all = both.map(starts);
+      const under = both.length >= 6 ? all[0].filter((a) => Math.abs(a - x) > 1 && all.filter((r) => r.some((b) => Math.abs(a - b) < 0.7)).length >= 0.7 * all.length).length : 0;
+      if (both.length >= 6 && run.length >= 8 && under <= 3 && ends.length >= 0.7 * both.length && first >= 0.25 * both.length) for (const r of ends) for (const p of r) {
+        const s = p.spaces?.find((s) => Math.abs(s[1] - from(r)) < 0.01);
+        if (s && !p.gaps?.some((g) => g[1] === s[1] && g[2])) p.gaps = [...(p.gaps ?? []).filter((g) => g[1] !== s[1]), [s[0], s[1], true] as [number, number, boolean]].sort((a, b) => a[0] - b[0]);
+      }
+      run = [];
+    };
+    for (const r of rows) {
+      const size = r[0].size, c = x - 0.12 * size, last = run[run.length - 1];
+      if (last && last[0].y - r[0].y > 3 * size) close();
+      if (r.some((p) => p.x < c && p.end > c && !p.spaces?.some((s) => s[0] <= c && s[1] >= c))) close(); else run.push(r);
+    }
+    close();
   }
 }
 
@@ -508,11 +544,20 @@ function halves(block: Piece[], x: number): [Piece[], Piece[]] {
 
 /** A line of two columns set so close that it was taken for one: cut in two at the gutter, if it has a gap there. */
 function partAt(p: Piece, x: number): Piece[] {
-  if (!p.gaps || p.x >= x - 1 || p.end <= x + 1) return [p];
+  if (p.x >= x - 1 || p.end <= x + 1) return [p];
+  // the number of an item hangs out of its column
+  if (!p.block && x - p.x < 3 * p.size && p.glyphs.some((g) => !g.space && Math.abs(g.x - x) < 0.3 * p.size)) {
+    const n = p.glyphs.filter((g) => !g.space && g.x < x - 0.3 * g.size);
+    if (/^\(?\d{1,3}[.)]$/.test(spoken([{ ...p, glyphs: n }]))) return [{ ...p, x, of: p }];
+  }
+  if (!p.gaps) return [p];
   const gap = p.gaps.find(([a, b]) => a < x - 1 && b > x - 1);
   const at = gap ? p.glyphs.findIndex((g) => !g.space && g.x >= gap[1] - 0.01) : -1;
   if (at < 1) return [p];
-  const half = (glyphs: Placed[], x: number, end: number): Piece => ({ ...p, glyphs, x, end, of: p, gaps: p.gaps!.filter((g) => g[0] >= x && g[1] <= end) });
+  const half = (glyphs: Placed[], x: number, end: number): Piece => {
+    const size = Math.max(...glyphs.map((g) => g.size)); // a note cut off a line is set smaller than the line
+    return { ...p, glyphs, x, end, size, top: p.y + 0.75 * size, foot: p.y - 0.25 * size, of: p, gaps: p.gaps!.filter((g) => g[0] >= x && g[1] <= end), spaces: p.spaces?.filter((s) => s[0] >= x && s[1] <= end) };
+  };
   return [half(p.glyphs.slice(0, at), p.x, gap![0]), half(p.glyphs.slice(at), gap![1], p.end)];
 }
 
@@ -540,10 +585,14 @@ function trim(down: Piece[], from: number, to: number, x: number): [number, numb
     if (!ends.every((p) => row.includes(p))) break;
     if (end) to -= n; else from += n;
   }
-  for (const end of [0, 1]) for (let n = 1; n <= 4 && to - from > 6; n++) {
+  // over the columns there may be more than one such thing: the short end of a paragraph, and then a signature
+  for (const end of [0, 0, 0, 1]) for (let n = 1; n <= (end ? 4 : 6) && to - from > 6; n++) {
     // the last n lines on one side only, with a gap before them
     const part = end ? down.slice(to - n, to) : down.slice(from, from + n), rest = end ? down.slice(from, to - n) : down.slice(from + n, to);
-    if (new Set(part.map(side)).size > 1 || rowsBy(part.filter((p) => !p.block)).length > 2) continue;
+    const rows = rowsBy(part.filter((p) => !p.block));
+    if (new Set(part.map(side)).size > 1 || rows.length > 4 || (end && rows.length > 2)) continue;
+    // three lines and more may be the first entries of the column, unless each begins further in
+    if (rows.length > 2) { const at = quantile(rest.filter((p) => side(p) === side(part[0])).map((p) => p.x), 0.5); if (!rows.every((r) => r[0].x > at + 0.8 * r[0].size)) continue; }
     const other = rest.filter((p) => side(p) !== side(part[0])), own = rest.filter((p) => side(p) === side(part[0]));
     if (!other.length || !own.length) continue;
     const size = part[0].size;
@@ -664,6 +713,49 @@ function stopped(L: Piece[], R: Piece[]): boolean {
   });
 }
 
+/**
+ * Text that wraps on both sides: all lines begin at one edge, or hang from it, and most lines of the left side fill
+ * their measure up to the gutter, which runs down the whole block. The names in a table end where they end.
+ */
+function wraps(L: Piece[], R: Piece[]): boolean {
+  if ([...L, ...R].some((p) => p.block)) return false;
+  return [L, R].every((s) => {
+    const rows = rowsBy(s);
+    if (rows.length < 5 || !edged(rows)) return false;
+    // lines set to a measure end at one place to a hair; cells do not
+    const size = rows[0][0].size, ends = rows.map((r) => r[r.length - 1].end), left = Math.min(...rows.map((r) => r[0].x));
+    const [full, edge] = ends.map((e) => [ends.filter((o) => Math.abs(o - e) < 0.08 * size).length, e]).reduce((a, b) => (b[0] > a[0] ? b : a));
+    if (edge - left < 7 * size || ends.some((e) => e > edge + 0.5 * size) || full < Math.max(3, 0.3 * rows.length)) return false;
+    return rows.filter((r) => sum(r.map((p) => p.end - p.x)) < 0.75 * (r[r.length - 1].end - r[0].x)).length <= 0.2 * rows.length;
+  });
+}
+
+/**
+ * Two lists of names and addresses side by side, neither set to a measure: eight lines and more on each side, every one
+ * in one piece from the same edge, and long. What stands in the cells of a table is shorter, on one side at least.
+ */
+function lists(L: Piece[], R: Piece[]): boolean {
+  return [L, R].every((s) => {
+    if (s.some((p) => p.block)) return false;
+    const rows = rowsBy(s), size = rows[0]?.[0].size ?? 1, x = quantile(rows.map((r) => r[0].x), 0.5);
+    return rows.length >= 8 && rows.filter((r) => r.length === 1).length >= 0.9 * rows.length && rows.filter((r) => Math.abs(r[0].x - x) < 0.15 * size).length >= 0.8 * rows.length
+      && sum(rows.map((r) => (r[r.length - 1].end - r[0].x) / size)) / rows.length > 7;
+  });
+}
+
+/**
+ * Numbers here and there in a list set in columns: read down the columns they run on without a break, read along the
+ * lines they do not.
+ */
+function runsDown(L: Piece[], R: Piece[]): boolean {
+  if ([L, R].some((s) => s.some((p) => p.block) || rowsBy(s).length < 5)) return false;
+  const of = (s: Piece[]) => s.flatMap((p) => { const n = itemNumber(spoken([p])); return n === null ? [] : [{ n, p }]; });
+  const [l, r] = [of(L), of(R)], all = [...l, ...r].map((o) => o.n).sort((a, b) => a - b);
+  if (!l.length || !r.length || all.length < 3 || all.some((n, i) => i > 0 && n !== all[i - 1] + 1) || Math.max(...l.map((o) => o.n)) > Math.min(...r.map((o) => o.n))) return false;
+  const along = rowsBy([...l, ...r].map((o) => o.p)).flat().map((p) => itemNumber(spoken([p]))!);
+  return along.some((n, i) => i > 0 && n < along[i - 1]);
+}
+
 /** Stanzas set now left, now right, each beginning about where the one before it ends: they are read from the top. */
 function zigzag(block: Piece[], x: number): Piece[][] | null {
   if (block.some((p) => p.block)) return null;
@@ -683,9 +775,12 @@ function zigzag(block: Piece[], x: number): Piece[][] | null {
 function sides(block: Piece[], x: number): number {
   const [L, R] = halves(block, x);
   if (!L.length || !R.length) return 0;
+  // stanzas set further in, each below the one before, never stand beside anything: one column
+  const beside = (p: Piece) => L.some((q) => q.top > p.foot + 0.1 * p.size && q.foot < p.top - 0.1 * p.size);
+  if (R.filter(beside).length < 0.15 * R.length) return 0;
   const hi = Math.min(Math.max(...L.map((p) => p.top)), Math.max(...R.map((p) => p.top))), lo = Math.max(Math.min(...L.map((p) => p.foot)), Math.min(...R.map((p) => p.foot)));
   // gaps between words may happen to stand under each other; the edge of a column is sharp
-  if (block.filter((p) => p.of).length > 0.6 * 2 * Math.min(L.length, R.length)) {
+  if (block.filter((p) => p.of && p.of.glyphs !== p.glyphs).length > 0.6 * 2 * Math.min(L.length, R.length)) {
     const at = quantile(R.map((p) => p.x), 0.5);
     if (R.length < 5 || R.filter((p) => Math.abs(p.x - at) < 0.15 * p.size).length < 0.6 * R.length) return 0;
   }
@@ -703,7 +798,7 @@ function sides(block: Piece[], x: number): number {
   const level = mine.length ? mine.filter((r) => theirs.some((t) => Math.abs(t[0].y - r[0].y) < 0.12 * size)).length / mine.length : 0;
   const worth = L.length + R.length;
   if (boxed[0] && boxed[1]) return worth;
-  if (verses(L, R) || unlike(L, R) || stopped(L, R)) return worth;
+  if (verses(L, R) || unlike(L, R) || stopped(L, R) || wraps(L, R) || lists(L, R) || runsDown(L, R)) return worth;
   if (boxed[0] || boxed[1]) return runs(boxed[0] ? b : a) || (boxed[0] ? b : a).lines >= 3 && level < 0.6 ? worth : 0;
   if (runs(a) && runs(b)) return worth;
   if (Math.min(a.lines, b.lines) < 4) return 0;
@@ -731,8 +826,20 @@ function asideOf(rows: Piece[][], margin: Margin): Piece[][] {
   const { left, right } = body, room = right - left;
   const sideOf = (p: Piece) => (p.block || p.end - p.x > 0.4 * room ? 0 : p.end < left - 0.2 * p.size ? -1 : p.x > right + 0.2 * p.size ? 1 : 0);
   const blocks: { side: number; pieces: Piece[] }[] = [];
+  // the page numbers of a list of contents: short, one under another at the right, each level with a line. They stay in their lines
+  const listed = new Set<Piece>(), short = all.filter((p) => sideOf(p) === 1 && p.end - p.x < 3 * p.size && p.glyphs.filter((g) => !g.space).length <= 5);
+  const levels = short.filter((p) => all.some((q) => q !== p && !sideOf(q) && Math.abs(q.y - p.y) < 0.25 * p.size));
+  for (const at of [(p: Piece) => p.end, (p: Piece) => p.x]) {
+    const own = levels.filter((p) => levels.filter((q) => Math.abs(at(q) - at(p)) < 0.3 * p.size).length >= Math.max(4, 0.5 * short.length));
+    if (own.length >= 0.7 * all.filter((p) => sideOf(p) === 1).length) for (const p of levels) listed.add(p);
+  }
+  // the last column of a table without rules: level with its rows, in their type, and the cells beside it end where they end, not at one measure
+  const texts = rowsBy(all.filter((p) => !sideOf(p))), stops = texts.map((r) => r[r.length - 1].end);
+  const set = Math.max(0, ...stops.map((e) => stops.filter((o) => Math.abs(o - e) < 0.08 * all[0].size).length)) >= Math.max(3, 0.2 * stops.length);
+  const cells = all.filter((p) => sideOf(p) === 1), inRow = cells.filter((p) => all.some((q) => !sideOf(q) && Math.abs(q.y - p.y) < 0.12 * p.size && Math.abs(q.size - p.size) < 0.08 * p.size));
+  if (!set && inRow.length >= 4 && inRow.length >= 0.45 * cells.length && inRow.length >= 0.45 * texts.length && cells.filter((p) => Math.abs(p.x - inRow[0].x) < 0.3 * p.size).length >= 0.7 * cells.length) for (const p of cells) listed.add(p);
   for (const side of [-1, 1]) {
-    const mine = all.filter((p) => sideOf(p) === side).sort((a, b) => b.y - a.y || a.x - b.x);
+    const mine = all.filter((p) => sideOf(p) === side && !listed.has(p)).sort((a, b) => b.y - a.y || a.x - b.x);
     let last: Piece | undefined;
     for (const p of mine) {
       if (last && last.y - p.y < 1.9 * Math.max(p.size, last.size)) blocks[blocks.length - 1].pieces.push(p); else blocks.push({ side, pieces: [p] });
@@ -749,7 +856,6 @@ function asideOf(rows: Piece[][], margin: Margin): Piece[][] {
   for (let i = 0; i < blocks.length; i++) {
     const { side, pieces: own } = blocks[i], steps = own.slice(1).map((p, k) => own[k].y - p.y).filter((d) => d > 0.5 * own[0].size);
     if (steps.length < 1) continue;
-    const step = Math.min(...steps);
     const at = own.findIndex((p, k) => {
       const down = k ? own[k - 1].y - p.y : 0;
       if (down < 0.5 * p.size) return false;
@@ -757,7 +863,9 @@ function asideOf(rows: Piece[][], margin: Margin): Piece[][] {
       if (j < 1) return false;
       const row = text[j], last = text[j - 1][text[j - 1].length - 1], clause = /^\(?\d{1,3}[-–—.)(]/.test(spoken(row));
       const anew = clause || (row[0].x > left + 1.2 * row[0].size && right - last.end > firstWord(row) + 0.9 * row[0].size);
-      return anew && (clause || down > 1.1 * step);
+      // the lines of a note are not set evenly to the point
+      const usual = quantile(steps.filter((d) => d !== down), 0.5) ?? steps[0];
+      return anew && (clause || down > 1.2 * usual);
     });
     if (at > 0) blocks.splice(i, 1, { side, pieces: own.slice(0, at) }, { side, pieces: own.slice(at) });
   }
@@ -801,8 +909,72 @@ function asideOf(rows: Piece[][], margin: Margin): Piece[][] {
   return taken.size ? rows.map((r) => r.filter((p) => !taken.has(p))).filter((r) => r.length) : rows;
 }
 
+interface Laid { x: number; end: number; y: number; size: number; page: number; first: number; line: Line }
+/**
+ * The lines of verse that begin a line of their own though the one before might have run on into them. Lines of verse
+ * stand under each other, end where they end (text set to a measure ends at one place, again and again), and stay well
+ * short of the measure of the page, or stand in stanzas of one length, or close with the double danda.
+ */
+function verseLines<T extends Laid>(done: T[], measure: (l: T) => [number, number]): Set<T> {
+  const runs: T[][] = [];
+  for (const l of done) {
+    const run = runs[runs.length - 1], last = run?.[run.length - 1];
+    const step = last ? last.y - l.y : 0, usual = run && run.length > 1 ? run[0].y - run[1].y : 1.9 * l.size;
+    if (last && !l.line.cells && !last.line.cells && !l.line.apart && !last.line.apart && last.page === l.page && Math.abs(last.size - l.size) < 0.08 * l.size
+      && Math.abs(last.x - l.x) < 0.2 * l.size && step > 0.5 * l.size && step < 1.25 * usual) run.push(l); else runs.push([l]);
+  }
+  const set = runs.filter((r) => r.length > 1), found = new Set<T[]>();
+  // where the lines of a page's text end, set to its measure; a refrain that comes again counts once
+  const ends = new Map<number, number[]>(), once = new Set<string>();
+  for (const l of done) if (!l.line.cells) {
+    const key = [l.page, l.x.toFixed(0), ...l.line.glyphs.map((g) => g.code)].join(" ");
+    if (once.has(key)) continue;
+    once.add(key); const e = ends.get(l.page); if (e) e.push(l.end); else ends.set(l.page, [l.end]);
+  }
+  const full = (l: T) => (ends.get(l.page) ?? []).filter((e) => Math.abs(e - l.end) < 0.08 * l.size).length >= Math.max(3, 0.1 * (ends.get(l.page)?.length ?? 0));
+  const ragged = (r: T[]) => {
+    if (r.some(full)) return false;
+    const equal = Math.max(...r.map((l) => r.filter((o) => Math.abs(o.end - l.end) < 0.08 * l.size).length));
+    return equal < Math.max(2, 0.35 * r.length);
+  };
+  const pages = new Map<number, T[][]>();
+  for (const r of set) { const p = pages.get(r[0].page); if (p) p.push(r); else pages.set(r[0].page, [r]); }
+  for (const own of pages.values()) {
+    const alike = new Map<number, number>();
+    for (const r of own) if (r.length <= 8) alike.set(r.length, (alike.get(r.length) ?? 0) + 1);
+    for (const r of own) {
+      if (!ragged(r)) continue;
+      const [left, right] = measure(r[0]), edge = Math.max(...r.map((l) => l.end)), size = r[0].size;
+      const room = r.slice(1).filter((l, i) => edge - r[i].end > l.first + 0.3 * size).length;
+      const wide = r.reduce((s, l) => s + l.end - l.x, 0) / r.length;
+      if (wide < 5 * size) continue;
+      const says = r[r.length - 1].line.glyphs.map((g) => g.say ?? "").join("").replace(/\s+/g, "").slice(-8);
+      const stanzas = r.length <= 8 && (alike.get(r.length) ?? 0) >= 3 && alike.get(r.length)! >= 0.5 * own.length;
+      if (edge < left + 0.75 * (right - left) || (stanzas && (room >= 0.25 * (r.length - 1) || r.length < 4)) || (r.length <= 8 && /॥|।।/.test(says))) found.add(r);
+    }
+    // where most of a page is verse, the rest of what stands so is verse too
+    const lines = (l: T[][]) => l.reduce((s, r) => s + r.length, 0), sure = own.filter((r) => found.has(r));
+    if (lines(sure) >= 0.5 * lines(own)) for (const r of own) if (r.length <= 8 && ragged(r)) found.add(r);
+  }
+  // four lines and more that each end in a danda are verses or examples, however full they are
+  const stops: T[] = [];
+  for (let i = 0, j = 0; i <= done.length; i++) {
+    const l = done[i], ends = l && !l.line.cells && /[।॥]$/.test(l.line.glyphs.map((g) => g.say ?? "").join("").trimEnd());
+    if (ends && (i === j || (l.page === done[i - 1].page && done[i - 1].y - l.y > 0 && done[i - 1].y - l.y < 2.2 * l.size))) continue;
+    if (i - j >= 4) stops.push(...done.slice(j, i), ...(l ? [l] : []));
+    j = ends ? i : i + 1;
+  }
+  // verse begins a line of its own, and so does what follows it
+  return new Set([...stops, ...runs.flatMap((r, i) => (found.has(r) ? r : i > 0 && found.has(runs[i - 1]) ? [r[0]] : []))]);
+}
+
 /** Gaps to spaces, then lines that run on to paragraphs. */
 export function toParagraphs(lines: Line[], beside: Aside[]): Glyph[][] {
+  // a space partly under the ink before it, and wide enough to be seen: a real one, unless that letter always has it, or the ink is of a letter further back (ka, whose signs stand under its arm)
+  const seen = (l: Placed[], i: number) => { const g = l[i], next = l[i + 1]; return g.space && !!next && !next.space && next.x > g.x + 0.2 * g.size && l[i - 1].end - l[i - 1].x > 0.1 * g.size && next.x > l[i - 1].ink + 0.07 * g.size; };
+  const times = new Map<string, [number, number]>();
+  for (const l of lines) for (const c of l.cells ? l.cells.flat() : [l.glyphs]) for (let i = 1; i < c.length; i++) if (!c[i - 1].space) { const k = c[i - 1].font + "\n" + c[i - 1].code, t = times.get(k) ?? [0, 0]; t[1]++; if (c[i].space) t[0]++; times.set(k, t); }
+  const filled = new Set([...times].filter(([, [s, all]]) => all < 5 || s > 0.6 * all).map(([k]) => k));
   const spaced = (l: Placed[]): Glyph[] => {
     const out: Glyph[] = [];
     let end = NaN, ink = NaN;
@@ -810,7 +982,7 @@ export function toParagraphs(lines: Line[], beside: Aside[]): Glyph[][] {
       const g = l[i], gap = g.x - Math.max(end, ink), next = l[i + 1];
       // an empty code that takes next to no room (a joiner, a filler: real spaces take 0.13 em and more), or stands under the ink of the letter before it, is no space
       if (g.space && next && !next.space && next.x < g.x + 0.11 * g.size) continue;
-      if (g.space && g.end <= ink + 0.12 * g.size) { end = Math.max(end, g.end); continue; }
+      if (g.space && g.end <= ink + 0.12 * g.size && !(i > 0 && ink <= l[i - 1].ink + 0.001 && seen(l, i) && !filled.has(l[i - 1].font + "\n" + l[i - 1].code))) { end = Math.max(end, g.end); continue; }
       const already = out.length > 0 && out[out.length - 1].code === -1;
       if (g.space) { if (!already && out.length && (g.end - g.x > 0.08 * g.size || gap > 0.08 * g.size)) out.push({ font: g.font, code: -1, x: g.x, y: g.y, size: g.size, page: g.page }); }
       else {
@@ -842,11 +1014,12 @@ export function toParagraphs(lines: Line[], beside: Aside[]): Glyph[][] {
   const noteOf = (n: Aside) => { if (n.text) return toParagraphs(n.text, []); const p: Glyph[] = []; for (const l of n.lines) joinTo(p, spaced(l)); return [p]; };
   const atLine = new Map<Placed, Aside[]>();
   for (const n of beside) atLine.set(n.by, [...(atLine.get(n.by) ?? []), n]);
+  const verse = verseLines(done, (l) => { const [a, b] = edges.get(l.page) ?? [l.x, l.end]; return [a, Math.max(b, a + width)]; });
   let prev: (typeof done)[number] | null = null, start = 0, after: Glyph[][] = [];
   for (const l of done) {
     const edge = (o: typeof l) => { const [a, b] = edges.get(o.page) ?? [o.x, o.end]; return [o.line.left ?? a, o.line.right ?? Math.max(b, a + width)]; };
     const [left, right] = edge(l), [pl, pr] = prev ? edge(prev) : [0, 0];
-    const goes = prev && !l.line.cells && !prev.line.cells && !l.line.apart && !prev.line.apart && (prev.page !== l.page || (l.line.left === undefined) === (prev.line.left === undefined) || prev.line.left !== undefined && l.line.left === undefined && Math.abs(pl - left) < 0.5 * l.size)
+    const goes = prev && !verse.has(l) && !l.line.cells && !prev.line.cells && !l.line.apart && !prev.line.apart && (prev.page !== l.page || (l.line.left === undefined) === (prev.line.left === undefined) || prev.line.left !== undefined && l.line.left === undefined && Math.abs(pl - left) < 0.5 * l.size)
       && pr - prev.end < Math.min(l.first + 0.6 * l.size, 0.3 * (pr - pl)) && Math.abs(prev.size - l.size) < 0.08 * l.size
       && l.x < left + 0.03 * (right - left) + 0.5 * l.size && (prev.page !== l.page || prev.y - l.y < 2.6 * l.size);
     if (goes) joinTo(paras[paras.length - 1], l.out);

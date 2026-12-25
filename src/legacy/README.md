@@ -40,6 +40,13 @@ or Marathi. This folder reads the drawn letters themselves, so it needs no table
 - Once the letters are known the pages are laid out a second time (`LegacyDocument.arrange`): double dandas show that verse
   stands in two columns though its lines share their baselines, and the numbers of stanzas and of list items say in which
   order they are read. A verse of one column stretched to full width stays whole.
+- Two lists side by side without numbers (the addresses at the foot of an order) are known by their edges: long entries,
+  every line in one piece from the same place, for eight lines and more. Numbers that run on down the columns and jump
+  along the lines say the same. Stanzas set further in, each below the one before, are one column.
+- Lines of verse stay lines: short of the measure, with ragged ends, or four and more that each end in a danda.
+- The page numbers of a list of contents, and the last column of a table without rules, stay in their lines. A cell of such
+  a table that stands lower or higher than its row (centred) is still read by its own height: that is not solved.
+- A thin space before a danda is spacing and is dropped. A rule drawn with dashes is no text.
 
   Two short lists side by side without rules cannot be told from a table, and are read as one. Stacked fractions come as
   separate lines.

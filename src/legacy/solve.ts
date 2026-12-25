@@ -207,7 +207,7 @@ export class Solver {
     const totals = this.models.map((m) => { this.lm = m; return this.words.reduce((a, _, i) => a + this.wordScore(i), 0); });
     this.lm = this.models[totals.indexOf(Math.max(...totals))];
     for (let round = 0; round < 8; round++) {
-      if (round === 1) try { this.stemless(); } catch { /* the letters stay as they were read */ }
+      if (round === 1) try { this.stemless(); this.hungYa(); } catch { /* the letters stay as they were read */ }
       if (round > 0) try { this.link(); } catch { /* no hints, then */ }
       let changed = 0;
       try { changed = this.sweep(round); } catch (e) { this.trouble.push(`the words could not be weighed to the end (${(e as Error).message})`); break; }
@@ -218,7 +218,7 @@ export class Solver {
       }
       if (!changed && round > 1) break;
     }
-    try { if (this.repair()) this.repair(); this.missingOne(); this.latinHeights(); } catch (e) { this.trouble.push(`the last look at the words stopped (${(e as Error).message})`); }
+    try { if (this.repair()) this.repair(); this.missingOne(); this.bars(); this.latinHeights(); } catch (e) { this.trouble.push(`the last look at the words stopped (${(e as Error).message})`); }
     if (this.trouble.length) for (const f of fonts.slice(0, 1)) f.note = [f.note, ...this.trouble].filter(Boolean).join("; ");
     return { codes: this.codes, words: this.words, language: this.lm.lang, fonts };
   }
@@ -312,6 +312,16 @@ export class Solver {
   }
   private readonly frames = new Map<string, Frame>();
 
+  /** A danda beside the figures of a font (the number of a stanza) makes a word that looks Latin. Its drawing says what it is. */
+  private bars(): void {
+    for (const [i, c] of this.codes.entries()) {
+      if (c.fixed || !/^[Il|]$/.test(c.label)) continue;
+      const danda = c.candidates.find((k) => k.label === "।"), own = c.candidates.find((k) => k.label === c.label);
+      if (!danda || danda.shape < (own?.shape ?? -99) + 5 || !this.codes.some((k) => k.font === c.font && /[\u0915-\u0939]/.test(k.label))) continue;
+      if (this.wordsOf[i].every((w) => !/[A-HJ-Za-km-z]/.test(this.text(this.words[w].codes).text))) { c.second = c.label; c.label = "।"; }
+    }
+  }
+
   /** A one is a bare stroke in many fonts. A stroke that stands among figures, in a font that seems to have no one, is it. */
   private missingOne(): void {
     for (const [zero, last] of [[48, 57], [0x966, 0x96f]]) {
@@ -399,6 +409,28 @@ export class Solver {
   hurt = new Set<number>();
 
   /** What one drawing may be, the likeliest first. */
+  /**
+   * The ya that hangs beside tta, ttha, dda and ddha (natya, pathya) looks like cha. A code that stands after such
+   * letters and nowhere else, in a font whose cha is another code, is that ya.
+   */
+  private hungYa(): void {
+    const before = new Map<number, { hangs: number; all: number }>();
+    for (const w of this.words) for (const [i, c] of w.codes.entries()) {
+      const m = before.get(c) ?? { hangs: 0, all: 0 }, label = i ? this.codes[w.codes[i - 1]].label : "";
+      m.all += w.count;
+      if (/(?:[टठडढ]\u093c?|[छङ]|द्ध|द्द)$/.test(label)) m.hangs += w.count;
+      before.set(c, m);
+    }
+    for (const [c, m] of before) {
+      const code = this.codes[c], top = code.candidates[0], own = /^(?:च|न्च|ऱ्च|ऱ्य|घ|थ|ध|व्य|न्य|त्र)(\u094d?)$/.exec(top?.label ?? "");
+      if (code.fixed || !own || m.hangs < m.all) continue;
+      if (!this.codes.some((k, i) => i !== c && k.font === code.font && k.label === "च" && !/्य/.test(k.label))) continue;
+      const label = "्य" + own[1], ya = code.candidates.find((k) => k.label === label), shape = Math.min(top.shape, -0.5);
+      for (const k of code.candidates) if (/^(?:च|न्च|ऱ्च|ऱ्य|घ|थ|ध)\u094d?$/.test(k.label)) k.shape -= 6;
+      if (ya) ya.shape = Math.max(ya.shape, shape); else code.candidates.push({ label, shape });
+      code.candidates.sort((x, y) => y.shape - x.shape);
+    }
+  }
   private candidatesOf(shape: GlyphShape, look: Float32Array, frame: Frame, said: string, indian: boolean): Code["candidates"] {
       const list = Array.from(look, (v, i) => ({ label: this.reader.labels[i], shape: Math.max(v - unlikely(this.reader.labels[i]), SHAPE_FLOOR) * SHAPE_WEIGHT }))
         .sort((a, b) => b.shape - a.shape);

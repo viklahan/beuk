@@ -158,9 +158,22 @@ export function rescue(doc: LegacyDocument, reader: ShapeReader, models: Languag
   });
   // a book of Sanskrit, or of its grammar
   const all = verse.filter((v) => v === "yes").length > 0.3 * doc.paragraphs.filter((p) => p.filter((g) => g.code === -1).length > 1).length;
+  // Sanskrit is often set with a thin space before the danda: that is spacing, and no space between words
+  const roomy = (p: Glyph[], i: number): number | null => {
+    const a = p[i - 1], g = p[i], b = p[i + 1];
+    if (!a || !b || g.code !== -1 || g.turn || a.code === -1 || b.code === -1 || a.x === undefined || b.x === undefined || !b.size || a.y !== b.y) return null;
+    return (b.x - a.x) / b.size - (doc.fonts.get(a.font)?.shapes.get(a.code)?.advance ?? 0);
+  };
+  const isDanda = (g?: Glyph) => !!g && g.code !== -1 && /^[।॥]$/.test(solution.codes[solver.indexOf(g.font, g.code)]?.label ?? "");
+  const room: number[] = [];
+  for (const p of doc.paragraphs) for (let i = 1; i < p.length; i++) { const r = isDanda(p[i + 1]) ? null : roomy(p, i); if (r !== null) room.push(r); }
+  const usual = room.sort((a, b) => a - b)[room.length >> 1] ?? 0;
   let words = 0, unsure = 0;
   const lines: string[] = [], made: NonNullable<Rescue["made"]> = [];
   for (const [paragraph, p] of doc.paragraphs.entries()) {
+    // a rule drawn with dashes, as over a footnote, is no text
+    const strokes = p.filter((g) => g.code !== -1);
+    if (strokes.length >= 12 && strokes.every((g) => g.code === strokes[0].code && g.font === strokes[0].font) && /^[-–—]$/.test(solution.codes[solver.indexOf(strokes[0].font, strokes[0].code)]?.label ?? "")) continue;
     const out: string[] = [];
     const sanskrit = verse[paragraph] === "yes" || (all && verse[paragraph] === "maybe") || (verse[paragraph] === "maybe" && (verse[paragraph - 1] === "yes" || verse[paragraph + 1] === "yes"));
     let from = 0, at = 0;
@@ -184,7 +197,11 @@ export function rescue(doc: LegacyDocument, reader: ShapeReader, models: Languag
       if (doubt) unsure++;
       // a word nothing is known of leaves a mark, not a hole
       const text = lost ? STRAY : visarga(raw.replaceAll(STRAY, "").replaceAll(LOST, STRAY), models, sanskrit || (/[:ः]$/.test(raw) && /^[।॥]/.test(ahead()))).replace(/(?<=[०-९])[॰0]|[॰0](?=[०-९])/g, "०");
-      if (text && glued) {
+      const thin = from > 0 && out.length > 0 && isDanda(p[from]) ? roomy(p, from - 1) : null;
+      if (text && thin !== null && thin < 0.6 * usual && thin < 0.17) {
+        out[out.length - 1] += doubt ? `⟦${text}⟧` : text;
+        made.push({ paragraph, from, to: at, text, unsure: doubt });
+      } else if (text && glued) {
         const before = out.pop()!, sure = !doubt && !before.startsWith("⟦");
         out.push(sure ? before + text : `⟦${(before + text).replace(/[⟦⟧]/g, "")}⟧`);
         const last = made[made.length - 1];

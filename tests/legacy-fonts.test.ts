@@ -588,6 +588,44 @@ test("second look: one verse stretched to full width is not two columns, whateve
   assert.equal(readLines(setLines(at, 14)), at.map((p) => p.s).join(" "));
 });
 
+const WORDS = "कमल नयन सम सदन मन सुमन चरण रज सरस भजन गगन पवन गत नगर करत नर सकल जल रजत घर अचल धरण करवट नमक खबर परवत शहर बचपन अदरक मखमल".split(" ");
+/** Names and addresses that wrap, their lines set out to `wide`; the last line of each is short. */
+const entries = (x: number, wide: number, seed: number, lines: number[]) => {
+  const out: { x: number; y: number; s: string; gap?: number }[] = [];
+  let w = seed;
+  for (const n of lines) for (let l = 0; l < n; l++) {
+    const own: string[] = [], room = (l < n - 1 ? wide : 0.6 * wide) / 11, long = () => own.join("").length * 0.45;
+    while (long() + own.length * 0.3 < room - 2) own.push(WORDS[(w += 7) % WORDS.length]);
+    out.push({ x, y: 700 - 14 * out.length, s: own.join(" "), ...(l < n - 1 ? { gap: (room - long()) / (own.length - 1) } : {}) });
+  }
+  return out;
+};
+
+test("two lists of names whose lines share one grid, with hardly a gutter between, are read one after the other", () => {
+  const left = entries(60, 200, 0, [2, 3, 1, 2, 2, 3, 1, 2]), right = entries(267, 200, 4, [3, 2, 2, 1, 3, 2, 2, 1]);
+  const at = [...left, ...right].sort((a, b) => b.y - a.y || a.x - b.x);
+  assert.equal(readLines(setLines(at)), [...left, ...right].map((p) => p.s).join(" "));
+});
+
+test("the page numbers of a list of contents stay with their entries", () => {
+  const at: { x: number; y: number; s: string; gap?: number }[] = [];
+  // justified, so that the spaces of one line are not those of the next
+  let y = 720;
+  for (const [i, n] of [1, 3, 2, 1, 3, 2, 1, 3, 2].entries()) for (let l = 0; l < n; l++, y -= 15) {
+    at.push({ x: 60, y, s: Array.from({ length: l < n - 1 ? 11 : 4 }, (_, k) => WORDS[(i * 11 + l * 5 + k * 3) % WORDS.length]).join(" "), gap: 0.26 + 0.05 * ((i * 3 + l * 2) % 4) });
+    if (l === n - 1) at.push({ x: 440, y, s: String(3 + 9 * i) });
+  }
+  assert.equal(readLines(setLines(at)), at.map((p) => p.s).join(" "));
+});
+
+test("a small note close beside the text is not cut into its lines", () => {
+  const text = entries(60, 330, 3, [6, 5, 5, 4]), note = ["नगर पवन", "सदन गत", "कमल"];
+  const small = (from: number) => setLines(note.map((s, i) => ({ x: 397, y: text[from].y - 1 - 10 * i, s })), 8);
+  const got = readLines([...setLines(text), ...small(0), ...small(11)]);
+  assert.equal(got.split(note.join(" ")).length, 3, got);
+  assert.equal(got.replaceAll(note.join(" "), "").replace(/\s+/g, " ").trim(), text.map((p) => p.s).join(" "));
+});
+
 test("strokes that outline the letters rule no table", () => {
   const at = [0, 1, 2, 3, 4, 5].map((i) => ({ x: 60, y: 700 - 15 * i, s: "नगर पवन कमल नयन सुमन चरण" }));
   const placed = setLines(at), rules: Rule[] = placed.filter((g) => !g.space && g.y < 680).flatMap((g) => [0, 0.4].flatMap((d): Rule[] => [
@@ -615,4 +653,15 @@ test("the number of a stanza between dandas stands apart from the line's own sto
   const stop = [danda, danda, -1, danda].map((code): Glyph => ({ font: "f1", code, ...(code === -1 ? { gap: true } : {}) }));
   doc.paragraphs.push([...p, ...stop].map((g) => { const out = { ...g, x, y: 0, size: 1 }; x += g.gap ? 0.8 : wide(g); return out; }));
   assert.match(bare(rescue(doc, reader, models).text), /।। ।$/);
+});
+
+test("stanzas set now left, now further in, each below the one before, are one column; each line of verse is a line", () => {
+  for (const [inset, end] of [[70, "॥"], [130, "॥"], [130, ""], [170, "॥"]] as const) for (const size of [2, 4]) {
+    const words = ["कमल नयन सम सदन मन", "सुमन चरण रज सरस भजन गगन", "पवन सदन गत नगर", "भजन करत नर सकल जलधर", "रजत सरस घर"];
+    const at: { x: number; y: number; s: string }[] = [];
+    for (let v = 0, y = 720; v < 6; v++, y -= 9) for (let l = 0; l < size; l++, y -= 15) at.push({ x: v % 2 ? 60 + inset : 60, y, s: words[(v + 2 * l) % 5] + (l % 2 ? end : end && "।") });
+    const { lines, notes } = layOut(setLines(at), []);
+    const got = toParagraphs(lines, notes).map((p) => p.map((g) => (g.code === -1 ? " " : String.fromCodePoint(g.code))).join(""));
+    assert.deepEqual(got, at.map((p) => p.s), `${inset} ${end} ${size}`);
+  }
 });
