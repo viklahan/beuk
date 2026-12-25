@@ -10,6 +10,7 @@ export class FontFile {
   private tables = new Map<string, { at: number; len: number }>();
   private upem = 1000;
   private count = 0;
+  private pieces = 0;
   private hmetrics = 0;
   private longLoca = false;
   private cff: Cff | null = null;
@@ -75,7 +76,7 @@ export class FontFile {
     subs.sort((a, b) => rank(a) - rank(b));
     for (const s of subs) {
       const put = (c: number, g: number) => {
-        if (!g) return;
+        if (!g || out.size > 200_000) return;
         // symbol fonts keep their letters at F000 and up; Mac tables speak MacRoman above 127
         if (s.p === 3 && s.e === 0 && c >= 0xf000 && c <= 0xf0ff) { out.set(c, g); if (!out.has(c - 0xf000)) out.set(c - 0xf000, g); }
         else if (s.p === 1) { const u = c < 128 ? c : MAC_ROMAN.charCodeAt(c - 128); if (!out.has(u)) out.set(u, g); }
@@ -106,7 +107,7 @@ export class FontFile {
         const k = this.v.getUint32(s.at + 12);
         for (let i = 0; i < k; i++) {
           const r = s.at + 16 + 12 * i, a = this.v.getUint32(r), b = this.v.getUint32(r + 4), g = this.v.getUint32(r + 8);
-          for (let c = a; c <= b && c - a < 0x10000; c++) put(c, g + c - a);
+          for (let c = a; c <= b && c - a < 0x10000 && out.size < 200_000; c++) put(c, g + c - a);
         }
       }
     }
@@ -117,6 +118,7 @@ export class FontFile {
     const h = this.need("hmtx");
     const advance = this.v.getUint16(h.at + 4 * Math.min(glyph, Math.max(0, this.hmetrics - 1))) / this.upem;
     const pen = new Pen(1 / this.upem);
+    this.pieces = 0;
     if (this.cff) this.cff.draw(glyph, pen);
     else this.trueType(glyph, pen, 1, 0, 0, 1, 0, 0, 0);
     pen.close();
@@ -125,6 +127,7 @@ export class FontFile {
 
   private trueType(g: number, pen: Pen, a: number, b: number, c: number, d: number, e: number, f: number, depth: number): void {
     if (g >= this.count || depth > 6) return;
+    if (++this.pieces > 500) throw new Error("a letter made of endless pieces");
     const loca = this.need("loca"), glyf = this.need("glyf");
     const at = (i: number) => (this.longLoca ? this.v.getUint32(loca.at + 4 * i) : 2 * this.v.getUint16(loca.at + 2 * i));
     const from = at(g), to = at(g + 1);
@@ -211,7 +214,9 @@ class Cff {
     const top = this.dict(r.items[0]);
     r = this.index(r.end);
     this.gsubrs = this.index(r.end).items;
-    this.glyphs = this.index(top.get(17)![0]).items;
+    const letters = top.get(17);
+    if (!letters) throw new Error("the font has no letters");
+    this.glyphs = this.index(letters[0]).items;
     const local = (dict: Map<number, number[]>): Uint8Array[] => {
       const pr = dict.get(18);
       if (!pr) return [];
@@ -222,7 +227,7 @@ class Cff {
     const fds = top.get(1236);
     if (fds) {
       this.subrs = this.index(fds[0]).items.map((x) => local(this.dict(x)));
-      const sel = top.get(1237)![0];
+      const sel = (top.get(1237) ?? [0])[0];
       if (d[sel] === 0) this.fdOf = (g) => d[sel + 1 + g];
       else {
         const n = this.v.getUint16(sel + 1);
@@ -255,7 +260,7 @@ class Cff {
       else if (c === 29) { st.push((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]); i += 4; }
       else if (c === 30) {
         let s = "";
-        for (let go = true; go; ) { const x = b[i++]; for (const n of [x >> 4, x & 15]) { if (n === 15) { go = false; break; } s += "0123456789.EE -"[n] ?? ""; if (n === 12) s += "-"; } }
+        for (let go = true; go && i < b.length; ) { const x = b[i++]; for (const n of [x >> 4, x & 15]) { if (n === 15) { go = false; break; } s += "0123456789.EE -"[n] ?? ""; if (n === 12) s += "-"; } }
         st.push(parseFloat(s) || 0);
       } else if (c <= 246) st.push(c - 139);
       else if (c <= 250) st.push((c - 247) * 256 + b[i++] + 108);
@@ -268,7 +273,7 @@ class Cff {
     if (g >= this.glyphs.length) return;
     const local = this.subrs[this.fdOf(g)] ?? [];
     const bias = (s: Uint8Array[]) => (s.length < 1240 ? 107 : s.length < 33900 ? 1131 : 32768);
-    let st: number[] = [], x = 0, y = 0, hints = 0, done = false;
+    let st: number[] = [], x = 0, y = 0, hints = 0, done = false, steps = 0;
     const line = (dx: number, dy: number) => { x += dx; y += dy; pen.line(x, y); };
     const curve = (a: number, b: number, c: number, d: number, e: number, f: number) => {
       const x1 = x + a, y1 = y + b, x2 = x1 + c, y2 = y1 + d;
@@ -277,6 +282,7 @@ class Cff {
     };
     const run = (b: Uint8Array, depth: number): void => {
       for (let i = 0; i < b.length && !done; ) {
+        if (++steps > 100_000) throw new Error("a letter drawn without end");
         const c = b[i++];
         if (c >= 32 || c === 28) {
           if (c === 28) { st.push(((b[i] << 8) | b[i + 1]) << 16 >> 16); i += 2; }

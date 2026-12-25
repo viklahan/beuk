@@ -12,6 +12,8 @@ export interface LegacyFont {
   shapes: Map<number, GlyphShape>;
   /** What the file itself says each code means (never trusted for a legacy font). */
   said: Map<number, string>;
+  /** Codes whose drawing is damaged or could not be reached: their words are marked, never passed over. */
+  damaged?: Set<number>;
 }
 
 /** A piece of the text: one code in one font. A code of -1 is a space between words. */

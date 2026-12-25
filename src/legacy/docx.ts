@@ -23,7 +23,8 @@ export async function unzip(data: Uint8Array): Promise<Map<string, Uint8Array>> 
     if (method === 0) out.set(name, raw);
     else if (method === 8) {
       const s = new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-      out.set(name, new Uint8Array(await new Response(s).arrayBuffer()));
+      // a damaged part (a font, a style list) is left out; whoever needs it says that it is missing
+      try { out.set(name, new Uint8Array(await new Response(s).arrayBuffer())); } catch { /* as if it were not there */ }
     }
   }
   return out;
@@ -35,8 +36,9 @@ function* tags(xml: string): Generator<Tag> {
   const re = /<(\/?)([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>([^<]*)/g;
   for (let m; (m = re.exec(xml)); ) yield { name: m[2], attrs: m[3], open: !m[1], close: !!m[1] || !!m[4], text: m[5] };
 }
+const letter = (n: number) => (n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "\ufffd");
 const plain = (s: string) => s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(\w+));/gi, (m, h, d, n) =>
-  h ? String.fromCodePoint(parseInt(h, 16)) : d ? String.fromCodePoint(+d) : ({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" } as Record<string, string>)[n] ?? m);
+  h ? letter(parseInt(h, 16)) : d ? letter(+d) : ({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" } as Record<string, string>)[n] ?? m);
 const attr = (t: Tag, name: string): string | undefined => {
   const m = new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(t.attrs);
   return m ? plain(m[1] ?? m[2]) : undefined;
@@ -163,7 +165,7 @@ export async function readDocx(data: Uint8Array, extra: { name: string; data: Ui
       for (const c of f.said.keys()) if (file.map.has(c)) n++;
       if (n > most) { most = n; best = file; }
     }
-    if (best) for (const c of f.said.keys()) { const g = best.map.get(c); if (g !== undefined) f.shapes.set(c, best.shape(g)); }
+    if (best) for (const c of f.said.keys()) { const g = best.map.get(c); if (g === undefined) continue; try { f.shapes.set(c, best.shape(g)); } catch { (f.damaged ??= new Set()).add(c); } }
   }
   return { kind: "docx", fonts, paragraphs, notes };
 }

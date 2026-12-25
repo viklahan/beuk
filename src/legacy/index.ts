@@ -2,7 +2,7 @@
 import { compose, STRAY } from "./compose.js";
 import type { LanguageModel } from "./language.js";
 import type { ShapeReader } from "./shape.js";
-import { looksLatin, Solver, type Solution } from "./solve.js";
+import { looksLatin, LOST, Solver, type Solution } from "./solve.js";
 import type { LegacyDocument } from "./types.js";
 
 export interface Rescue {
@@ -70,11 +70,11 @@ export function rescue(doc: LegacyDocument, reader: ShapeReader, models: Languag
       const { text: raw, bad } = compose(w.map((c) => solution.codes[c].label));
       words++;
       // a bare figure or stop in a font that could not be read is still what it says
-      const lost = unread && !raw;
-      const doubt = lost || (unread && /[A-Za-z\u0080-\u00ff]/.test(raw)) || (odd && looksLatin([raw]) < 1) || bad > 0 || doubtful(w, raw);
+      const hurt = w.some((c) => solver.hurt.has(c)), lost = (unread && !raw) || (hurt && !raw.replaceAll(LOST, "").replaceAll(STRAY, ""));
+      const doubt = lost || hurt || (unread && !/^[\d\s.,:;()\-–/]*$/.test(raw)) || (odd && looksLatin([raw]) < 1) || bad > 0 || doubtful(w, raw);
       if (doubt) unsure++;
       // a word nothing is known of leaves a mark, not a hole
-      const text = lost ? STRAY : visarga(raw.replaceAll(STRAY, ""), models).replace(/(?<=[०-९])[॰0]|[॰0](?=[०-९])/g, "०");
+      const text = lost ? STRAY : visarga(raw.replaceAll(STRAY, "").replaceAll(LOST, STRAY), models).replace(/(?<=[०-९])[॰0]|[॰0](?=[०-९])/g, "०");
       if (text && glued) {
         const before = out.pop()!, sure = !doubt && !before.startsWith("⟦");
         out.push(sure ? before + text : `⟦${(before + text).replace(/[⟦⟧]/g, "")}⟧`);

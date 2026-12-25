@@ -73,6 +73,20 @@ function edge(acc: Float64Array, side: number, x0: number, y0: number, x1: numbe
 }
 
 export interface Box { x0: number; y0: number; x1: number; y1: number }
+/**
+ * A drawing without what cannot be drawn: contours of one or two points or with no width or height leave no ink and go;
+ * points that are no numbers, or lie absurdly far off, mean that the font is damaged there, and that is said.
+ */
+export function tidy(s: GlyphShape): { shape: GlyphShape; hurt: boolean } {
+  let hurt = !Number.isFinite(s.advance);
+  const contours = s.contours.filter((c) => {
+    for (let i = 0; i < c.length; i++) if (!(Math.abs(c[i]) < 50)) { hurt = true; return false; }
+    return c.length >= 6 && c.length % 2 === 0 && boxOf([c]) !== null;
+  });
+  if (!hurt && contours.length === s.contours.length) return { shape: s, hurt };
+  return { shape: { contours, advance: Number.isFinite(s.advance) ? s.advance : 0 }, hurt };
+}
+
 export function boxOf(contours: ArrayLike<number>[]): Box | null {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const c of contours) for (let i = 0; i < c.length; i += 2) {
@@ -166,7 +180,9 @@ export function undotted(shape: GlyphShape, frame: Frame): GlyphShape | null {
   if (shape.contours.length < 2) return null;
   const h = frame.top - frame.foot;
   const dot = shape.contours.filter((c) => {
-    const b = boxOf([c])!, w = b.x1 - b.x0, t = b.y1 - b.y0;
+    const b = boxOf([c]);
+    if (!b) return false;
+    const w = b.x1 - b.x0, t = b.y1 - b.y0;
     return b.y0 > frame.top - 0.05 * h && w < 0.35 * h && t < 0.35 * h && w > 0.6 * t && w < 1.7 * t;
   });
   if (dot.length !== 1) return null;

@@ -8,7 +8,8 @@ import { readDocx } from "../src/legacy/docx.js";
 import { rescue } from "../src/legacy/index.js";
 import { LanguageModel } from "../src/legacy/language.js";
 import { readPdf } from "../src/legacy/pdf.js";
-import { ShapeReader } from "../src/legacy/shape.js";
+import { boxOf, frameOf, isBox, isSpeck, joined, picture, ShapeReader, tidy, undotted } from "../src/legacy/shape.js";
+import { FontFile } from "../src/legacy/sfnt.js";
 import { looksLatin } from "../src/legacy/solve.js";
 import { labelIn, tableNamed } from "../src/legacy/tables.js";
 import type { Glyph, GlyphShape, LegacyDocument, LegacyFont } from "../src/legacy/types.js";
@@ -129,10 +130,21 @@ test("tables: a family shares one, and Windows names of the upper slots are unde
   assert.equal(labelIn(t, 0x99), labelIn(t, 0x2122));
 });
 
-test("a PDF: text in a font it lacks is kept, false bold counts once, columns are read down", async () => {
+async function pdfLib(): Promise<unknown> {
   const dir = join(root, "client/assets/vendor/pdfjs-6.4.299");
   await import(pathToFileURL(join(dir, "pdf.worker.min.mjs")).href);
   await import(pathToFileURL(join(dir, "pdf.min.mjs")).href);
+  return (globalThis as { pdfjsLib?: unknown }).pdfjsLib;
+}
+function pdfOf(objects: string[]): Uint8Array {
+  let pdf = "%PDF-1.4\n";
+  const offsets = objects.map((o, i) => { const p = pdf.length; pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; return p; });
+  const xref = pdf.length, n = objects.length + 1;
+  pdf += `xref\n0 ${n}\n0000000000 65535 f \n${offsets.map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("")}trailer<</Size ${n}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`;
+  return Uint8Array.from(pdf, (c) => c.charCodeAt(0));
+}
+
+test("a PDF: text in a font it lacks is kept, false bold counts once, columns are read down", async () => {
   const at = (x: number, y: number, s: string) => `BT /F1 10 Tf ${x} ${y} Td (${s.replace(/[()\\]/g, "\\$&")}) Tj ET\n`;
   let page = at(40, 760, "Heading") + at(40.3, 760, "Heading") + at(40.6, 760, "Heading");
   for (let i = 0; i < 8; i++) page += at(40, 700 - 14 * i, `left column line number ${i} goes on`) + at(320, 700 - 14 * i, `right column line number ${i} goes on`);
@@ -144,15 +156,140 @@ test("a PDF: text in a font it lacks is kept, false bold counts once, columns ar
     `<</Type/Font/Subtype/TrueType/BaseFont/TimesNewRomanPSMT/Encoding/WinAnsiEncoding/FirstChar 32/LastChar 126/Widths[${widths}]/FontDescriptor 6 0 R>>`,
     "<</Type/FontDescriptor/FontName/TimesNewRomanPSMT/Flags 32/FontBBox[0 -200 1000 900]/ItalicAngle 0/Ascent 900/Descent -200/CapHeight 700/StemV 80>>",
   ];
-  let pdf = "%PDF-1.4\n";
-  const offsets = objects.map((o, i) => { const p = pdf.length; pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; return p; });
-  const xref = pdf.length;
-  pdf += `xref\n0 7\n0000000000 65535 f \n${offsets.map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("")}trailer<</Size 7/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`;
-  const doc = await readPdf((globalThis as { pdfjsLib?: unknown }).pdfjsLib, Uint8Array.from(pdf, (c) => c.charCodeAt(0)));
+  const doc = await readPdf(await pdfLib(), pdfOf(objects));
   const r = rescue(doc, reader, models);
   assert.equal(r.solution.fonts[0].kind, "plain");
   assert.equal(r.text.match(/Heading/g)?.length, 1);
   assert.equal(r.unsure, 0);
   const order = [...r.text.matchAll(/(left|right) column line number (\d)/g)].map((m) => m[1][0] + m[2]).join("");
   assert.equal(order, "l0l1l2l3l4l5l6l7r0r1r2r3r4r5r6r7");
+});
+
+/** A small TrueType font: `glyphs` are the raw records of its letters, codes 33 and up. */
+function trueType(glyphs: number[][]): Uint8Array {
+  const u16 = (n: number) => [(n >> 8) & 255, n & 255], u32 = (n: number) => [...u16(n >>> 16), ...u16(n & 0xffff)];
+  const n = glyphs.length + 1, loca = [0, 0], glyf: number[] = [];
+  for (const g of glyphs) { glyf.push(...g); while (glyf.length % 4) glyf.push(0); loca.push(glyf.length); }
+  const map = Array.from({ length: 256 }, (_, c) => (c >= 33 && c < 33 + glyphs.length ? c - 32 : 0));
+  const tables: Record<string, number[]> = {
+    cmap: [...u16(0), ...u16(1), ...u16(1), ...u16(0), ...u32(12), ...u16(0), ...u16(262), ...u16(0), ...map],
+    glyf,
+    head: [...u32(0x10000), ...u32(0x10000), ...u32(0), ...u32(0x5f0f3cf5), ...u16(0), ...u16(1000), ...new Array(16).fill(0), ...u16(0), ...u16(0), ...u16(1000), ...u16(1000), ...u16(0), ...u16(8), ...u16(2), ...u16(1), ...u16(0)],
+    hhea: [...u32(0x10000), ...u16(800), ...u16(65336), ...u16(0), ...u16(700), ...new Array(22).fill(0), ...u16(n)],
+    hmtx: Array.from({ length: n }, () => [...u16(600), ...u16(0)]).flat(),
+    loca: loca.flatMap(u32),
+    maxp: [...u32(0x10000), ...u16(n), ...u16(100), ...u16(10), ...new Array(4).fill(0), ...u16(1), ...new Array(16).fill(0)],
+  };
+  const names = Object.keys(tables), out = [...u32(0x10000), ...u16(names.length), ...new Array(6).fill(0)];
+  let at = 12 + 16 * names.length;
+  for (const t of names) { out.push(...[...t].map((c) => c.charCodeAt(0)), ...u32(0), ...u32(at), ...u32(tables[t].length)); at += (tables[t].length + 3) & ~3; }
+  for (const t of names) { out.push(...tables[t]); while (out.length % 4) out.push(0); }
+  return Uint8Array.from(out);
+}
+/** One letter of straight lines as a TrueType record. */
+function record(contours: number[][]): number[] {
+  const u16 = (n: number) => [(n >> 8) & 255, n & 255];
+  const pts = contours.flatMap((c) => c.filter((_, i) => i % 2 === 0).map((x, i) => [x, c[2 * i + 1]]));
+  let end = -1;
+  const ends = contours.flatMap((c) => u16((end += c.length / 2)));
+  const delta = (k: number) => pts.flatMap((p, i) => u16((p[k] - (i ? pts[i - 1][k] : 0)) & 0xffff));
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  return [...u16(contours.length), ...u16(Math.min(...xs) & 0xffff), ...u16(Math.min(...ys) & 0xffff), ...u16(Math.max(...xs)), ...u16(Math.max(...ys)), ...ends, ...u16(0), ...pts.map(() => 1), ...delta(0), ...delta(1)];
+}
+
+const DEGENERATE: [string, number[]][] = [
+  ["empty", []], ["one point", [0.2, 0.3]], ["two points", [0.2, 0.3, 0.4, 0.5]], ["one point three times", [0.2, 0.3, 0.2, 0.3, 0.2, 0.3]],
+  ["a level line", [0, 0.8, 0.3, 0.8, 0.6, 0.8]], ["an upright line", [0.3, 0, 0.3, 0.4, 0.3, 0.8]], ["half a point", [0.1, 0.1, 0.4, 0.1, 0.4, 0.5, 0.2]],
+  ["no numbers", [NaN, NaN, NaN, NaN, NaN, NaN]], ["endless", [0, 0, Infinity, 0, 0.3, 0.5]], ["absurdly far", [0, 0, 1e9, 0, 0.3, 1e9]],
+];
+
+test("contours that cannot be drawn harm nothing", () => {
+  const frame = { top: 0.6, foot: 0 }, good = Float64Array.from([0, 0, 0.5, 0, 0.5, 0.6, 0, 0.6]);
+  for (const [name, c] of DEGENERATE) {
+    const bad = Float64Array.from(c);
+    for (const contours of [[bad], [bad, bad], [good, bad], [bad, good]]) {
+      const raw = { contours, advance: 0.5 };
+      for (const s of [raw, tidy(raw).shape]) {
+        assert.doesNotThrow(() => { isSpeck(s); isBox(s); undotted(s, frame); picture(s, frame); boxOf(s.contours); }, name);
+      }
+      const clean = tidy(raw).shape;
+      assert.equal(clean.contours.length, contours.filter((k) => k === good).length, name);
+      assert.doesNotThrow(() => joined(clean, frame, reader), name);
+    }
+  }
+  assert.equal(frameOf([], []), null);
+  assert.equal(tidy({ contours: [], advance: NaN }).hurt, true);
+});
+
+test("a letter with a damaged drawing costs its own words, not the book", () => {
+  // harmless leftovers beside the drawing change nothing
+  const doc = made(() => "");
+  for (const s of doc.fonts.get("f1")!.shapes.values()) for (const [name, c] of DEGENERATE.slice(0, 7)) if (name !== "half a point") s.contours.push(Float64Array.from(c));
+  assert.deepEqual(wrongWords(rescue(doc, reader, models).text, book.text), []);
+
+  // a letter whose drawing is destroyed is marked wherever it stands, and the others are still read
+  const hurt = made(() => ""), code = book.typed[0][0][0];
+  hurt.fonts.get("f1")!.shapes.set(code, { contours: [Float64Array.from([NaN, 0, 1, 1, 0, 1])], advance: 0.5 });
+  const r = rescue(hurt, reader, models), got = r.text.trim().split(/\s+/), want = book.text.trim().split(/\s+/);
+  const typed = book.typed.flat();
+  assert.equal(got.length, want.length);
+  typed.forEach((w, i) => { if (w.includes(code)) assert.match(got[i], /^⟦.*⟧$/); });
+  const others = typed.filter((w, i) => !w.includes(code) && bare(got[i]) !== want[i]).length;
+  assert.ok(others < 0.03 * want.length, `${others} other words changed`);
+  assert.match(r.solution.fonts[0].note!, /1 letters of this font are damaged/);
+});
+
+test("a damaged font costs its own words, not the file", () => {
+  const doc = made(() => "");
+  doc.fonts.set("f2", { id: "f2", name: "Broken", shapes: new Map([[65, { contours: [Float64Array.from([NaN, NaN, NaN, NaN, NaN, NaN])], advance: NaN }]]), said: new Map() });
+  doc.paragraphs.push([{ font: "f2", code: 65 }, { font: "f2", code: 65 }], [{ font: "no such font", code: 7 }]);
+  const lines = rescue(doc, reader, models).text.trim().split("\n");
+  assert.deepEqual(wrongWords(lines.slice(0, -2).join("\n"), book.text), []);
+  assert.deepEqual(lines.slice(-2), ["⟦\ufffd⟧", "⟦\ufffd⟧"]);
+});
+
+test("a font file with damaged letters gives the rest", () => {
+  const square = record([[0, 0, 500, 0, 500, 600, 0, 600]]), cut = [0, 40, 0, 0, 0, 0, 1, 0, 1, 0, 255, 255], loop = [255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x22, 0, 3, 0, 0, 0, 0, 3];
+  const font = new FontFile(trueType([square, cut, loop, square]));
+  const read = (c: number) => { try { return tidy(font.shape(font.map.get(c)!)).shape.contours.length; } catch { return "damaged"; } };
+  assert.equal(read(33), 1);
+  assert.equal(read(36), 1);
+  for (const c of [34, 35]) assert.ok(read(c) === "damaged" || read(c) === 0);
+  for (let n = 0; n < 400; n += 7) { // cut short anywhere, it is refused or read, but never hangs
+    try { const f = new FontFile(trueType([square, cut, loop]).slice(0, n)); for (const g of f.map.values()) f.shape(g); } catch (e) { assert.ok(e instanceof Error); }
+  }
+});
+
+test("a PDF with a damaged font or page still gives the rest, with marks", async () => {
+  const square = record([[0, 0, 500, 0, 500, 600, 0, 600]]);
+  const bin = (b: Uint8Array) => { const s = String.fromCharCode(...b); return `<</Length ${s.length}/Length1 ${s.length}>>stream\n${s}\nendstream`; };
+  const text = "BT /F1 12 Tf 40 700 Td (The first line of the page is plain) Tj 0 -40 Td /F2 12 Tf (!\"#) Tj 0 -40 Td /F1 12 Tf (and so is the last line) Tj ET";
+  const page = (k: number) => `<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 5 0 R/F2 6 0 R>>>>/Contents ${k} 0 R>>`;
+  const pdf = (file: Uint8Array) => pdfOf([
+    "<</Type/Catalog/Pages 2 0 R>>", "<</Type/Pages/Kids[3 0 R 9 0 R]/Count 2>>", page(4), `<</Length ${text.length}>>stream\n${text}\nendstream`,
+    "<</Type/Font/Subtype/Type1/BaseFont/Times-Roman/Encoding/WinAnsiEncoding>>",
+    "<</Type/Font/Subtype/TrueType/BaseFont/ABCDEF+Shree/FirstChar 33/LastChar 36/Widths[600 600 600 600]/FontDescriptor 7 0 R>>",
+    "<</Type/FontDescriptor/FontName/ABCDEF+Shree/Flags 4/FontBBox[0 0 1000 1000]/ItalicAngle 0/Ascent 800/Descent -200/CapHeight 700/StemV 80/FontFile2 8 0 R>>",
+    bin(file), "<</Type/Nothing/Parent 2 0 R>>",
+  ]);
+  const whole = trueType([square, [0, 40, 0, 0, 0, 0, 1, 0, 1, 0, 255, 255], square]);
+  for (const [name, file] of [["one damaged letter", whole], ["cut short", whole.slice(0, 200)], ["noise", whole.map((v, i) => (i * 89 + v) & 255)]] as const) {
+    const doc = await readPdf(await pdfLib(), pdf(file));
+    const r = rescue(doc, reader, models);
+    assert.match(r.text, /The first line of the page is plain/, name);
+    assert.match(r.text, /and so is the last line/, name);
+    assert.match(r.text, /⟦/, name);
+  }
+});
+
+test("a page that cannot be read leaves a mark and a note", async () => {
+  const page = (n: number) => {
+    if (n === 2) throw new Error("bad page");
+    return { view: [0, 0, 595, 842], commonObjs: { get: () => { throw new Error("not there"); } }, cleanup() {}, getOperatorList: async () => ({ fnArray: [1, 2, 3], argsArray: [["f1", 12], [[]], [null]] }) };
+  };
+  const lib = { OPS: { setFont: 1, showText: 2, showSpacedText: 3 }, getDocument: () => ({ promise: Promise.resolve({ numPages: 3, getPage: async (n: number) => page(n) }), destroy: async () => {} }) };
+  const doc = await readPdf(lib, new Uint8Array());
+  const r = rescue(doc, reader, models);
+  assert.ok(doc.notes.some((n) => /page 2 could not be read \(bad page\)/.test(n)), doc.notes.join(" | "));
+  assert.ok((r.text.match(/⟦\ufffd⟧/g) ?? []).length >= 3, r.text);
 });
