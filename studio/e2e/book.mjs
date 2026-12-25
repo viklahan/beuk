@@ -11154,11 +11154,13 @@ async function everyChapterChecks(origin) {
           const b = pg.getBoundingClientRect();
           return [...l.getClientRects()].reduce((n, a) => n + Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)), 0);
         };
+        const one = document.querySelector('#pivSpread .piv-page').getBoundingClientRect(), leaf = one.width * one.height;
         return {
           paired: [...document.querySelectorAll('#pivSpread .piv-bleed')].filter((l) => area(l) > 2000).length,
           // (a page the engine set stands in a shadow root of its own: its host stands for it where the page around it is asked)
+          // (a twentieth of the page at least: a layer's last few pixels, already faded to nothing, run on to the next)
           alone: [...document.querySelectorAll('#pivSpread .bd-layer.bd-spread'), ...[...document.querySelectorAll('#pivSpread .piv-set > div')].flatMap((h) => [...(h.shadowRoot?.querySelectorAll('.bd-layer.bd-spread') ?? [])])]
-            .filter((l) => !(l.getRootNode().host ?? l).closest('.piv-paired') && getComputedStyle(l).display !== 'none' && area(l) > 2000).length,
+            .filter((l) => !(l.getRootNode().host ?? l).closest('.piv-paired') && getComputedStyle(l).display !== 'none' && area(l) > leaf / 20).length,
           label: document.getElementById('pivCounter').textContent.trim(),
         };
       });
