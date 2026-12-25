@@ -13,8 +13,6 @@
       "impbusy.read": "Reading the file…",
       "impbusy.convert": "Converting the document…",
       "impbusy.pages": "Reading the pages: {done} of {total}…",
-      "impbusy.rescue": "Reading the old font: {done}%…",
-      "impbusy.check": "Comparing the letters with the file: {done}%…",
       "impbusy.build": "Building the chapters…",
       "impbusy.save": "Saving the book…"
     },
@@ -30,8 +28,6 @@
       "impbusy.read": "Leyendo el archivo…",
       "impbusy.convert": "Convirtiendo el documento…",
       "impbusy.pages": "Leyendo las páginas: {done} de {total}…",
-      "impbusy.rescue": "Leyendo la fuente antigua: {done} %…",
-      "impbusy.check": "Comparando las letras con el archivo: {done} %…",
       "impbusy.build": "Creando los capítulos…",
       "impbusy.save": "Guardando el libro…"
     },
@@ -47,8 +43,6 @@
       "impbusy.read": "Lecture du fichier…",
       "impbusy.convert": "Conversion du document…",
       "impbusy.pages": "Lecture des pages : {done} sur {total}…",
-      "impbusy.rescue": "Lecture de l’ancienne police : {done} %…",
-      "impbusy.check": "Comparaison des lettres avec le fichier : {done} %…",
       "impbusy.build": "Création des chapitres…",
       "impbusy.save": "Enregistrement du livre…"
     },
@@ -64,8 +58,6 @@
       "impbusy.read": "Die Datei wird gelesen…",
       "impbusy.convert": "Das Dokument wird umgewandelt…",
       "impbusy.pages": "Die Seiten werden gelesen: {done} von {total}…",
-      "impbusy.rescue": "Die alte Schrift wird gelesen: {done} %…",
-      "impbusy.check": "Die Buchstaben werden mit der Datei verglichen: {done} %…",
       "impbusy.build": "Die Kapitel werden angelegt…",
       "impbusy.save": "Das Buch wird gespeichert…"
     },
@@ -81,8 +73,6 @@
       "impbusy.read": "Lettura del file…",
       "impbusy.convert": "Conversione del documento…",
       "impbusy.pages": "Lettura delle pagine: {done} di {total}…",
-      "impbusy.rescue": "Lettura del vecchio carattere: {done}%…",
-      "impbusy.check": "Confronto delle lettere con il file: {done}%…",
       "impbusy.build": "Creazione dei capitoli…",
       "impbusy.save": "Salvataggio del libro…"
     },
@@ -98,8 +88,6 @@
       "impbusy.read": "A ler o ficheiro…",
       "impbusy.convert": "A converter o documento…",
       "impbusy.pages": "A ler as páginas: {done} de {total}…",
-      "impbusy.rescue": "A ler a fonte antiga: {done}%…",
-      "impbusy.check": "A comparar as letras com o ficheiro: {done}%…",
       "impbusy.build": "A criar os capítulos…",
       "impbusy.save": "A guardar o livro…"
     },
@@ -115,8 +103,6 @@
       "impbusy.read": "Het bestand wordt gelezen…",
       "impbusy.convert": "Het document wordt omgezet…",
       "impbusy.pages": "De pagina’s worden gelezen: {done} van {total}…",
-      "impbusy.rescue": "Het oude lettertype lezen: {done}%…",
-      "impbusy.check": "De letters met het bestand vergelijken: {done}%…",
       "impbusy.build": "De hoofdstukken worden gemaakt…",
       "impbusy.save": "Het boek wordt opgeslagen…"
     },
@@ -132,8 +118,6 @@
       "impbusy.read": "Czytanie pliku…",
       "impbusy.convert": "Przekształcanie dokumentu…",
       "impbusy.pages": "Czytanie stron: {done} z {total}…",
-      "impbusy.rescue": "Odczytywanie starej czcionki: {done}%…",
-      "impbusy.check": "Porównywanie liter z plikiem: {done}%…",
       "impbusy.build": "Tworzenie rozdziałów…",
       "impbusy.save": "Zapisywanie książki…"
     },
@@ -149,8 +133,6 @@
       "impbusy.read": "Читаем файл…",
       "impbusy.convert": "Преобразуем документ…",
       "impbusy.pages": "Читаем страницы: {done} из {total}…",
-      "impbusy.rescue": "Чтение старого шрифта: {done} %…",
-      "impbusy.check": "Сравнение букв с файлом: {done} %…",
       "impbusy.build": "Создаём главы…",
       "impbusy.save": "Сохраняем книгу…"
     },
@@ -166,8 +148,6 @@
       "impbusy.read": "Dosya okunuyor…",
       "impbusy.convert": "Belge dönüştürülüyor…",
       "impbusy.pages": "Sayfalar okunuyor: {done} / {total}…",
-      "impbusy.rescue": "Eski yazı tipi okunuyor: %{done}…",
-      "impbusy.check": "Harfler dosyayla karşılaştırılıyor: %{done}…",
       "impbusy.build": "Bölümler oluşturuluyor…",
       "impbusy.save": "Kitap kaydediliyor…"
     },
@@ -183,8 +163,6 @@
       "impbusy.read": "جارٍ قراءة الملف…",
       "impbusy.convert": "جارٍ تحويل المستند…",
       "impbusy.pages": "جارٍ قراءة الصفحات: {done} من {total}…",
-      "impbusy.rescue": "قراءة الخط القديم: {done}٪…",
-      "impbusy.check": "مقارنة الحروف بالملف: {done}٪…",
       "impbusy.build": "جارٍ إنشاء الفصول…",
       "impbusy.save": "جارٍ حفظ الكتاب…"
     },
@@ -200,8 +178,6 @@
       "impbusy.read": "फ़ाइल पढ़ी जा रही है…",
       "impbusy.convert": "डॉक्यूमेंट बदला जा रहा है…",
       "impbusy.pages": "पेज पढ़े जा रहे हैं: {total} में से {done}…",
-      "impbusy.rescue": "पुराना फ़ॉन्ट पढ़ा जा रहा है: {done}%…",
-      "impbusy.check": "अक्षर फ़ाइल से मिलाए जा रहे हैं: {done}%…",
       "impbusy.build": "अध्याय बनाए जा रहे हैं…",
       "impbusy.save": "किताब सेव हो रही है…"
     },
@@ -217,8 +193,6 @@
       "impbusy.read": "फाइल वाचत आहे…",
       "impbusy.convert": "डॉक्युमेंट रूपांतरित होत आहे…",
       "impbusy.pages": "पाने वाचत आहे: {total} पैकी {done}…",
-      "impbusy.rescue": "जुना फॉन्ट वाचला जात आहे: {done}%…",
-      "impbusy.check": "अक्षरे फाइलशी ताडून पाहिली जात आहेत: {done}%…",
       "impbusy.build": "प्रकरणे तयार होत आहेत…",
       "impbusy.save": "पुस्तक सेव्ह होत आहे…"
     },
@@ -234,8 +208,6 @@
       "impbusy.read": "ファイルを読んでいます…",
       "impbusy.convert": "文書を変換しています…",
       "impbusy.pages": "ページを読んでいます：{done} / {total}…",
-      "impbusy.rescue": "古いフォントを読んでいます: {done}%…",
-      "impbusy.check": "文字をファイルと比べています: {done}%…",
       "impbusy.build": "章を作成しています…",
       "impbusy.save": "本を保存しています…"
     },
@@ -251,8 +223,6 @@
       "impbusy.read": "正在读取文件…",
       "impbusy.convert": "正在转换文档…",
       "impbusy.pages": "正在读取页面：{done} / {total}…",
-      "impbusy.rescue": "正在识读旧字体：{done}%…",
-      "impbusy.check": "正在与文件比对字母：{done}%…",
       "impbusy.build": "正在创建章节…",
       "impbusy.save": "正在保存书…"
     }

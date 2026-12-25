@@ -23,7 +23,9 @@
       "legacy.refuse.nofont": "The text of this file is typed in an old Hindi or Marathi font ({fonts}), and the font is not in the file, so Beuk cannot read it. Nothing was imported. On a computer that has the font, save the file as a PDF and import that.",
       "legacy.refuse.nowords": "The text of this file is typed in an old font ({fonts}), and Beuk could not turn it into words. Nothing was imported.",
       "legacy.refuse.load": "This file looks as if it was typed in an old Hindi or Marathi font, and the reader for such files could not be loaded. Nothing was imported. Check your connection and try again.",
-      "legacy.refuse.failed": "This file looks as if it was typed in an old Hindi or Marathi font, and Beuk could not read it. Nothing was imported."
+      "legacy.refuse.failed": "This file looks as if it was typed in an old Hindi or Marathi font, and Beuk could not read it. Nothing was imported.",
+      "legacy.busy.rescue": "Reading the old font: {done}%…",
+      "legacy.busy.check": "Comparing the letters with the file: {done}%…"
     },
     "es": {
       "legacy.head": "Este libro se escribió con una fuente antigua. Beuk lo ha reescrito como texto de verdad",
@@ -47,7 +49,9 @@
       "legacy.refuse.nofont": "El texto de este archivo está escrito con una fuente hindi o maratí antigua ({fonts}) que no va dentro del archivo, así que Beuk no puede leerlo. No se ha importado nada. En un ordenador que tenga la fuente, guarda el archivo como PDF e importa ese PDF.",
       "legacy.refuse.nowords": "El texto de este archivo está escrito con una fuente antigua ({fonts}) y Beuk no pudo convertirlo en palabras. No se ha importado nada.",
       "legacy.refuse.load": "Este archivo parece escrito con una fuente hindi o maratí antigua, y no se pudo cargar el lector para esos archivos. No se ha importado nada. Comprueba la conexión e inténtalo de nuevo.",
-      "legacy.refuse.failed": "Este archivo parece escrito con una fuente hindi o maratí antigua, y Beuk no pudo leerlo. No se ha importado nada."
+      "legacy.refuse.failed": "Este archivo parece escrito con una fuente hindi o maratí antigua, y Beuk no pudo leerlo. No se ha importado nada.",
+      "legacy.busy.rescue": "Leyendo la fuente antigua: {done} %…",
+      "legacy.busy.check": "Comparando las letras con el archivo: {done} %…"
     },
     "fr": {
       "legacy.head": "Ce livre a été saisi dans une ancienne police. Beuk l’a réécrit en vrai texte",
@@ -71,7 +75,9 @@
       "legacy.refuse.nofont": "Le texte de ce fichier est saisi dans une ancienne police hindi ou marathi ({fonts}) absente du fichier : Beuk ne peut pas le lire. Rien n’a été importé. Sur un ordinateur qui possède la police, enregistrez le fichier en PDF, puis importez ce PDF.",
       "legacy.refuse.nowords": "Le texte de ce fichier est saisi dans une ancienne police ({fonts}) et Beuk n’a pas pu en tirer des mots. Rien n’a été importé.",
       "legacy.refuse.load": "Ce fichier semble saisi dans une ancienne police hindi ou marathi, et le lecteur de ces fichiers n’a pas pu être chargé. Rien n’a été importé. Vérifiez votre connexion et réessayez.",
-      "legacy.refuse.failed": "Ce fichier semble saisi dans une ancienne police hindi ou marathi, et Beuk n’a pas pu le lire. Rien n’a été importé."
+      "legacy.refuse.failed": "Ce fichier semble saisi dans une ancienne police hindi ou marathi, et Beuk n’a pas pu le lire. Rien n’a été importé.",
+      "legacy.busy.rescue": "Lecture de l’ancienne police : {done} %…",
+      "legacy.busy.check": "Comparaison des lettres avec le fichier : {done} %…"
     },
     "de": {
       "legacy.head": "Dieses Buch wurde in einer alten Schrift getippt. Beuk hat es als echten Text neu geschrieben",
@@ -95,7 +101,9 @@
       "legacy.refuse.nofont": "Der Text dieser Datei ist in einer alten Hindi- oder Marathi-Schrift ({fonts}) getippt, die nicht in der Datei liegt; deshalb kann Beuk ihn nicht lesen. Es wurde nichts importiert. Speichern Sie die Datei auf einem Computer mit dieser Schrift als PDF und importieren Sie das PDF.",
       "legacy.refuse.nowords": "Der Text dieser Datei ist in einer alten Schrift ({fonts}) getippt, und Beuk konnte keine Wörter daraus machen. Es wurde nichts importiert.",
       "legacy.refuse.load": "Diese Datei scheint in einer alten Hindi- oder Marathi-Schrift getippt zu sein, und das Leseprogramm dafür konnte nicht geladen werden. Es wurde nichts importiert. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
-      "legacy.refuse.failed": "Diese Datei scheint in einer alten Hindi- oder Marathi-Schrift getippt zu sein, und Beuk konnte sie nicht lesen. Es wurde nichts importiert."
+      "legacy.refuse.failed": "Diese Datei scheint in einer alten Hindi- oder Marathi-Schrift getippt zu sein, und Beuk konnte sie nicht lesen. Es wurde nichts importiert.",
+      "legacy.busy.rescue": "Die alte Schrift wird gelesen: {done} %…",
+      "legacy.busy.check": "Die Buchstaben werden mit der Datei verglichen: {done} %…"
     },
     "it": {
       "legacy.head": "Questo libro è stato scritto con un vecchio carattere. Beuk lo ha riscritto come testo vero",
@@ -119,7 +127,9 @@
       "legacy.refuse.nofont": "Il testo di questo file è scritto con un vecchio carattere hindi o marathi ({fonts}) che non è nel file, quindi Beuk non può leggerlo. Non è stato importato nulla. Su un computer che ha il carattere, salva il file come PDF e importa quello.",
       "legacy.refuse.nowords": "Il testo di questo file è scritto con un vecchio carattere ({fonts}) e Beuk non è riuscito a ricavarne parole. Non è stato importato nulla.",
       "legacy.refuse.load": "Questo file sembra scritto con un vecchio carattere hindi o marathi, e il lettore per questi file non si è caricato. Non è stato importato nulla. Controlla la connessione e riprova.",
-      "legacy.refuse.failed": "Questo file sembra scritto con un vecchio carattere hindi o marathi, e Beuk non è riuscito a leggerlo. Non è stato importato nulla."
+      "legacy.refuse.failed": "Questo file sembra scritto con un vecchio carattere hindi o marathi, e Beuk non è riuscito a leggerlo. Non è stato importato nulla.",
+      "legacy.busy.rescue": "Lettura del vecchio carattere: {done}%…",
+      "legacy.busy.check": "Confronto delle lettere con il file: {done}%…"
     },
     "pt": {
       "legacy.head": "Este livro foi escrito com uma fonte antiga. O Beuk reescreveu-o como texto verdadeiro",
@@ -143,7 +153,9 @@
       "legacy.refuse.nofont": "O texto deste ficheiro está escrito com uma fonte hindi ou marathi antiga ({fonts}) que não vem no ficheiro, por isso o Beuk não o consegue ler. Nada foi importado. Num computador que tenha a fonte, guarde o ficheiro como PDF e importe esse PDF.",
       "legacy.refuse.nowords": "O texto deste ficheiro está escrito com uma fonte antiga ({fonts}) e o Beuk não conseguiu transformá-lo em palavras. Nada foi importado.",
       "legacy.refuse.load": "Este ficheiro parece escrito com uma fonte hindi ou marathi antiga, e não foi possível carregar o leitor para esses ficheiros. Nada foi importado. Verifique a ligação e tente de novo.",
-      "legacy.refuse.failed": "Este ficheiro parece escrito com uma fonte hindi ou marathi antiga, e o Beuk não conseguiu lê-lo. Nada foi importado."
+      "legacy.refuse.failed": "Este ficheiro parece escrito com uma fonte hindi ou marathi antiga, e o Beuk não conseguiu lê-lo. Nada foi importado.",
+      "legacy.busy.rescue": "A ler a fonte antiga: {done}%…",
+      "legacy.busy.check": "A comparar as letras com o ficheiro: {done}%…"
     },
     "nl": {
       "legacy.head": "Dit boek is in een oud lettertype getypt. Beuk heeft het als echte tekst herschreven",
@@ -167,7 +179,9 @@
       "legacy.refuse.nofont": "De tekst van dit bestand is getypt in een oud Hindi- of Marathi-lettertype ({fonts}) dat niet in het bestand zit, dus Beuk kan het niet lezen. Er is niets geïmporteerd. Bewaar het bestand als pdf op een computer die het lettertype heeft en importeer die pdf.",
       "legacy.refuse.nowords": "De tekst van dit bestand is getypt in een oud lettertype ({fonts}) en Beuk kon er geen woorden van maken. Er is niets geïmporteerd.",
       "legacy.refuse.load": "Dit bestand lijkt getypt in een oud Hindi- of Marathi-lettertype, en de lezer voor zulke bestanden kon niet worden geladen. Er is niets geïmporteerd. Controleer je verbinding en probeer het opnieuw.",
-      "legacy.refuse.failed": "Dit bestand lijkt getypt in een oud Hindi- of Marathi-lettertype, en Beuk kon het niet lezen. Er is niets geïmporteerd."
+      "legacy.refuse.failed": "Dit bestand lijkt getypt in een oud Hindi- of Marathi-lettertype, en Beuk kon het niet lezen. Er is niets geïmporteerd.",
+      "legacy.busy.rescue": "Het oude lettertype lezen: {done}%…",
+      "legacy.busy.check": "De letters met het bestand vergelijken: {done}%…"
     },
     "pl": {
       "legacy.head": "Tę książkę napisano starą czcionką. Beuk zapisał ją na nowo jako prawdziwy tekst",
@@ -191,7 +205,9 @@
       "legacy.refuse.nofont": "Tekst tego pliku napisano starą czcionką hindi lub marathi ({fonts}), której nie ma w pliku, więc Beuk nie może go odczytać. Nic nie zaimportowano. Na komputerze z tą czcionką zapisz plik jako PDF i zaimportuj ten PDF.",
       "legacy.refuse.nowords": "Tekst tego pliku napisano starą czcionką ({fonts}) i Beuk nie zdołał zamienić go na słowa. Nic nie zaimportowano.",
       "legacy.refuse.load": "Ten plik wygląda na napisany starą czcionką hindi lub marathi, a czytnika takich plików nie udało się wczytać. Nic nie zaimportowano. Sprawdź połączenie i spróbuj ponownie.",
-      "legacy.refuse.failed": "Ten plik wygląda na napisany starą czcionką hindi lub marathi i Beuk nie zdołał go odczytać. Nic nie zaimportowano."
+      "legacy.refuse.failed": "Ten plik wygląda na napisany starą czcionką hindi lub marathi i Beuk nie zdołał go odczytać. Nic nie zaimportowano.",
+      "legacy.busy.rescue": "Odczytywanie starej czcionki: {done}%…",
+      "legacy.busy.check": "Porównywanie liter z plikiem: {done}%…"
     },
     "ru": {
       "legacy.head": "Эта книга набрана старым шрифтом. Beuk переписал её настоящим текстом",
@@ -215,7 +231,9 @@
       "legacy.refuse.nofont": "Текст этого файла набран старым шрифтом для хинди или маратхи ({fonts}), а самого шрифта в файле нет, поэтому Beuk не может его прочитать. Ничего не импортировано. На компьютере, где есть этот шрифт, сохраните файл как PDF и импортируйте его.",
       "legacy.refuse.nowords": "Текст этого файла набран старым шрифтом ({fonts}), и Beuk не смог превратить его в слова. Ничего не импортировано.",
       "legacy.refuse.load": "Похоже, этот файл набран старым шрифтом для хинди или маратхи, а программу чтения таких файлов загрузить не удалось. Ничего не импортировано. Проверьте соединение и попробуйте ещё раз.",
-      "legacy.refuse.failed": "Похоже, этот файл набран старым шрифтом для хинди или маратхи, и Beuk не смог его прочитать. Ничего не импортировано."
+      "legacy.refuse.failed": "Похоже, этот файл набран старым шрифтом для хинди или маратхи, и Beuk не смог его прочитать. Ничего не импортировано.",
+      "legacy.busy.rescue": "Чтение старого шрифта: {done} %…",
+      "legacy.busy.check": "Сравнение букв с файлом: {done} %…"
     },
     "tr": {
       "legacy.head": "Bu kitap eski bir yazı tipiyle yazılmış. Beuk onu gerçek metin olarak yeniden yazdı",
@@ -239,7 +257,9 @@
       "legacy.refuse.nofont": "Bu dosyanın metni eski bir Hintçe ya da Marathi yazı tipiyle ({fonts}) yazılmış ve yazı tipi dosyada yok; bu yüzden Beuk onu okuyamıyor. Hiçbir şey içe aktarılmadı. Yazı tipinin bulunduğu bir bilgisayarda dosyayı PDF olarak kaydedip onu içe aktarın.",
       "legacy.refuse.nowords": "Bu dosyanın metni eski bir yazı tipiyle ({fonts}) yazılmış ve Beuk onu sözcüklere çeviremedi. Hiçbir şey içe aktarılmadı.",
       "legacy.refuse.load": "Bu dosya eski bir Hintçe ya da Marathi yazı tipiyle yazılmış görünüyor ve bu dosyaların okuyucusu yüklenemedi. Hiçbir şey içe aktarılmadı. Bağlantınızı denetleyip yeniden deneyin.",
-      "legacy.refuse.failed": "Bu dosya eski bir Hintçe ya da Marathi yazı tipiyle yazılmış görünüyor ve Beuk onu okuyamadı. Hiçbir şey içe aktarılmadı."
+      "legacy.refuse.failed": "Bu dosya eski bir Hintçe ya da Marathi yazı tipiyle yazılmış görünüyor ve Beuk onu okuyamadı. Hiçbir şey içe aktarılmadı.",
+      "legacy.busy.rescue": "Eski yazı tipi okunuyor: %{done}…",
+      "legacy.busy.check": "Harfler dosyayla karşılaştırılıyor: %{done}…"
     },
     "ar": {
       "legacy.head": "كُتب هذا الكتاب بخط قديم، وأعاد Beuk كتابته نصًّا حقيقيًّا",
@@ -263,7 +283,9 @@
       "legacy.refuse.nofont": "نص هذا الملف مكتوب بخط هندي أو ماراثي قديم ({fonts}) غير مضمَّن في الملف، فلا يستطيع Beuk قراءته. لم يُستورد شيء. على حاسوب فيه هذا الخط، احفظ الملف بصيغة PDF ثم استورده.",
       "legacy.refuse.nowords": "نص هذا الملف مكتوب بخط قديم ({fonts}) ولم يستطع Beuk تحويله إلى كلمات. لم يُستورد شيء.",
       "legacy.refuse.load": "يبدو أن هذا الملف مكتوب بخط هندي أو ماراثي قديم، وتعذّر تحميل قارئ هذه الملفات. لم يُستورد شيء. تحقق من اتصالك وحاول مرة أخرى.",
-      "legacy.refuse.failed": "يبدو أن هذا الملف مكتوب بخط هندي أو ماراثي قديم، ولم يستطع Beuk قراءته. لم يُستورد شيء."
+      "legacy.refuse.failed": "يبدو أن هذا الملف مكتوب بخط هندي أو ماراثي قديم، ولم يستطع Beuk قراءته. لم يُستورد شيء.",
+      "legacy.busy.rescue": "قراءة الخط القديم: {done}٪…",
+      "legacy.busy.check": "مقارنة الحروف بالملف: {done}٪…"
     },
     "ja": {
       "legacy.head": "この本は古いフォントで入力されています。Beuk が本来の文字に書き直しました",
@@ -287,7 +309,9 @@
       "legacy.refuse.nofont": "このファイルの本文は古いヒンディー語またはマラーティー語のフォント({fonts})で入力されていますが、フォントがファイルに入っていないため Beuk では読めません。何も取り込んでいません。そのフォントのあるパソコンで PDF として保存し、その PDF を取り込んでください。",
       "legacy.refuse.nowords": "このファイルの本文は古いフォント({fonts})で入力されていて、Beuk は語として読み取れませんでした。何も取り込んでいません。",
       "legacy.refuse.load": "このファイルは古いヒンディー語またはマラーティー語のフォントで入力されているようですが、その読み取り機能を読み込めませんでした。何も取り込んでいません。接続を確認して、もう一度お試しください。",
-      "legacy.refuse.failed": "このファイルは古いヒンディー語またはマラーティー語のフォントで入力されているようですが、Beuk では読めませんでした。何も取り込んでいません。"
+      "legacy.refuse.failed": "このファイルは古いヒンディー語またはマラーティー語のフォントで入力されているようですが、Beuk では読めませんでした。何も取り込んでいません。",
+      "legacy.busy.rescue": "古いフォントを読んでいます: {done}%…",
+      "legacy.busy.check": "文字をファイルと比べています: {done}%…"
     },
     "zh-Hans": {
       "legacy.head": "这本书是用旧字体录入的，Beuk 已把它改写成真正的文字",
@@ -311,7 +335,9 @@
       "legacy.refuse.nofont": "此文件的正文是用旧的印地语或马拉地语字体（{fonts}）录入的，而文件中没有该字体，Beuk 无法识读。未导入任何内容。请在装有该字体的电脑上把文件存为 PDF，再导入该 PDF。",
       "legacy.refuse.nowords": "此文件的正文是用旧字体（{fonts}）录入的，Beuk 无法把它转成词语。未导入任何内容。",
       "legacy.refuse.load": "此文件似乎是用旧的印地语或马拉地语字体录入的，但用于识读此类文件的程序未能加载。未导入任何内容。请检查网络连接后重试。",
-      "legacy.refuse.failed": "此文件似乎是用旧的印地语或马拉地语字体录入的，Beuk 无法识读。未导入任何内容。"
+      "legacy.refuse.failed": "此文件似乎是用旧的印地语或马拉地语字体录入的，Beuk 无法识读。未导入任何内容。",
+      "legacy.busy.rescue": "正在识读旧字体：{done}%…",
+      "legacy.busy.check": "正在与文件比对字母：{done}%…"
     },
     "hi": {
       "legacy.head": "यह किताब पुराने फ़ॉन्ट में टाइप की गई थी। Beuk ने इसे असली पाठ में लिख दिया है",
@@ -335,7 +361,9 @@
       "legacy.refuse.nofont": "इस फ़ाइल का पाठ पुराने हिंदी या मराठी फ़ॉन्ट ({fonts}) में टाइप है और वह फ़ॉन्ट फ़ाइल में नहीं है, इसलिए Beuk इसे पढ़ नहीं सकता। कुछ भी आयात नहीं हुआ। जिस कंप्यूटर में यह फ़ॉन्ट हो, उस पर फ़ाइल को PDF में सहेजें और वही PDF आयात करें।",
       "legacy.refuse.nowords": "इस फ़ाइल का पाठ पुराने फ़ॉन्ट ({fonts}) में टाइप है और Beuk उसे शब्दों में नहीं बदल सका। कुछ भी आयात नहीं हुआ।",
       "legacy.refuse.load": "लगता है यह फ़ाइल पुराने हिंदी या मराठी फ़ॉन्ट में टाइप है, और ऐसी फ़ाइलें पढ़ने वाला हिस्सा लोड नहीं हो सका। कुछ भी आयात नहीं हुआ। अपना कनेक्शन जाँचकर फिर कोशिश करें।",
-      "legacy.refuse.failed": "लगता है यह फ़ाइल पुराने हिंदी या मराठी फ़ॉन्ट में टाइप है, और Beuk इसे पढ़ नहीं सका। कुछ भी आयात नहीं हुआ।"
+      "legacy.refuse.failed": "लगता है यह फ़ाइल पुराने हिंदी या मराठी फ़ॉन्ट में टाइप है, और Beuk इसे पढ़ नहीं सका। कुछ भी आयात नहीं हुआ।",
+      "legacy.busy.rescue": "पुराना फ़ॉन्ट पढ़ा जा रहा है: {done}%…",
+      "legacy.busy.check": "अक्षर फ़ाइल से मिलाए जा रहे हैं: {done}%…"
     },
     "mr": {
       "legacy.head": "हे पुस्तक जुन्या फॉन्टमध्ये टाइप केलेले होते. Beuk ने ते खऱ्या मजकुरात लिहिले आहे",
@@ -359,7 +387,9 @@
       "legacy.refuse.nofont": "या फाइलचा मजकूर जुन्या हिंदी किंवा मराठी फॉन्टमध्ये ({fonts}) टाइप केलेला आहे आणि तो फॉन्ट फाइलमध्ये नाही, म्हणून Beuk तो वाचू शकत नाही. काहीही आयात झाले नाही. ज्या संगणकावर हा फॉन्ट आहे तिथे फाइल PDF म्हणून जतन करा आणि ती PDF आयात करा.",
       "legacy.refuse.nowords": "या फाइलचा मजकूर जुन्या फॉन्टमध्ये ({fonts}) टाइप केलेला आहे आणि Beuk त्याचे शब्द करू शकला नाही. काहीही आयात झाले नाही.",
       "legacy.refuse.load": "ही फाइल जुन्या हिंदी किंवा मराठी फॉन्टमध्ये टाइप केलेली दिसते, आणि अशा फाइली वाचणारा भाग लोड होऊ शकला नाही. काहीही आयात झाले नाही. तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.",
-      "legacy.refuse.failed": "ही फाइल जुन्या हिंदी किंवा मराठी फॉन्टमध्ये टाइप केलेली दिसते, आणि Beuk ती वाचू शकला नाही. काहीही आयात झाले नाही."
+      "legacy.refuse.failed": "ही फाइल जुन्या हिंदी किंवा मराठी फॉन्टमध्ये टाइप केलेली दिसते, आणि Beuk ती वाचू शकला नाही. काहीही आयात झाले नाही.",
+      "legacy.busy.rescue": "जुना फॉन्ट वाचला जात आहे: {done}%…",
+      "legacy.busy.check": "अक्षरे फाइलशी ताडून पाहिली जात आहेत: {done}%…"
     }
   }
 }

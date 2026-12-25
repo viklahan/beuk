@@ -19,7 +19,9 @@ export function judgeRescue(solution: Solution, words: Placed[], models: Languag
   const legacy = words.filter((w) => w.kind === "legacy"), unread = words.filter((w) => w.kind === "unread");
   let known = 0, of = 0;
   for (const w of legacy) for (const p of w.text.match(/[\u0900-\u0963\u0971-\u097f]{2,}/g) ?? []) { of++; if (models.some((m) => m.word(p) !== null)) known++; }
-  const fonts = [...new Set(solution.fonts.filter((f) => f.kind !== "plain").map((f) => f.name.replace(/^[A-Z]{6}\+/, "")))];
+  // an ordinary font the converter read by its shapes and found only digits in is not named as an old one
+  const draws = new Set(solution.codes.filter((c) => /[\u0900-\u097f]/.test(c.label)).map((c) => c.font));
+  const fonts = [...new Set(solution.fonts.filter((f) => f.kind === "unread" || (f.kind !== "plain" && draws.has(f.id))).map((f) => f.name.replace(/^[A-Z]{6}\+/, "")))];
   const base = { legacy: legacy.length, unread: unread.length, known: of ? known / of : 0, fonts };
   if (legacy.length + unread.length < FEW) return { state: "none", ...base };
   if (unread.length > legacy.length) return gibberish > 0.3 ? { state: "unreadable", why: "nofont", ...base } : { state: "none", ...base };

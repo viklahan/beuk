@@ -124,8 +124,8 @@ test("a leaning font is measured by its stems", () => {
 });
 
 test("a zip with a file replaced keeps the others byte for byte", async () => {
-  const z = zip({ "a.txt": "one", "b/c.txt": "two" }), out = await unzip(replaceInZip(z, new Map([["b/c.txt", new TextEncoder().encode("three, longer")]])));
-  assert.deepEqual([...out].map(([n, b]) => [n, new TextDecoder().decode(b)]), [["a.txt", "one"], ["b/c.txt", "three, longer"]]);
+  const z = zip({ "a.xml": "one", "b/c.xml": "two" }), out = await unzip(replaceInZip(z, new Map([["b/c.xml", new TextEncoder().encode("three, longer")]])));
+  assert.deepEqual([...out].map(([n, b]) => [n, new TextDecoder().decode(b)]), [["a.xml", "one"], ["b/c.xml", "three, longer"]]);
 });
 
 test("the worker and its data are what the sources make now (run `npm run legacy` if this fails)", async () => {
