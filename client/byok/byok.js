@@ -75,20 +75,25 @@
       W = w; H = h; ratio = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = w * ratio; canvas.height = h * ratio;
     }
-    function paint(t) {
+    /* One step of the motion is one frame at 60 a second. A slow machine draws fewer frames, so it takes more steps per
+       frame (`steps`): the letters gather in the same time instead of hanging over the heading. */
+    function step(t) {
+      bits.forEach(function (q) {
+        var wob = q.stray ? 26 : 1.6;
+        q.vx += (q.tx + Math.sin(t * .0009 + q.f) * wob - q.x) * .012;
+        q.vy += (q.ty + Math.cos(t * .0011 + q.f) * wob - q.y) * .012;
+        if (mouse) {
+          var dx = q.x - mouse.x, dy = q.y - mouse.y, d = Math.hypot(dx, dy);
+          if (d < 110 && d > .5) { var f = (1 - d / 110) * 2.6 / d; q.vx += dx * f - dy * f * .6; q.vy += dy * f + dx * f * .6; }
+        }
+        q.vx *= .9; q.vy *= .9; q.x += q.vx; q.y += q.vy;
+      });
+    }
+    function paint(t, steps) {
+      for (var i = 0; moving && i < steps; i++) step(t);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, W, H);
       bits.forEach(function (q) {
-        if (moving) {
-          var wob = q.stray ? 26 : 1.6;
-          q.vx += (q.tx + Math.sin(t * .0009 + q.f) * wob - q.x) * .012;
-          q.vy += (q.ty + Math.cos(t * .0011 + q.f) * wob - q.y) * .012;
-          if (mouse) {
-            var dx = q.x - mouse.x, dy = q.y - mouse.y, d = Math.hypot(dx, dy);
-            if (d < 110 && d > .5) { var f = (1 - d / 110) * 2.6 / d; q.vx += dx * f - dy * f * .6; q.vy += dy * f + dx * f * .6; }
-          }
-          q.vx *= .9; q.vy *= .9; q.x += q.vx; q.y += q.vy;
-        }
         var z = q.z * zoom * 1.5;
         ctx.globalAlpha = q.stray ? .45 : .95;
         ctx.drawImage(q.s, q.x - z / 2, q.y - z / 2, z, z);
@@ -97,9 +102,14 @@
     function run() {
       cancelAnimationFrame(raf);
       if (!W) return;
-      if (!moving) return paint(0);
+      if (!moving) return paint(0, 0);
       if (!seen) return;
-      var loop = function (t) { paint(t); raf = requestAnimationFrame(loop); };
+      var last = 0;
+      var loop = function (t) {
+        paint(t, last ? Math.max(1, Math.min(60, Math.round((t - last) / 16.7))) : 1);
+        last = t;
+        raf = requestAnimationFrame(loop);
+      };
       raf = requestAnimationFrame(loop);
     }
     function show(chip) {

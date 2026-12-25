@@ -5,6 +5,7 @@ import { DEFAULT_MODELS } from '../aris/key.js';
 import type { Config } from '../config.js';
 import { t } from '../i18n/server.js';
 import { MARK } from '../school/render.js';
+import { assetHref } from '../warmth/asset-href.js';
 import { escapeHtml as esc, renderMarkdown } from '../warmth/markdown.js';
 import { clientDir, repoRoot, SITE_FOOT, SITE_HOME_HREF, SITE_ICON_HTML, SITE_NAV } from '../warmth/pages.js';
 
@@ -97,8 +98,8 @@ function byokHtml(config: Config, md: string): string {
     <meta name="twitter:card" content="summary_large_image" />
     <!-- Self-hosted (assets/fonts): opening Beuk tells no font host the visitor's address. -->
     <link rel="stylesheet" href="/assets/fonts/fonts-site.css" />
-    <link rel="stylesheet" href="/site/site.css" />
-    <link rel="stylesheet" href="/byok/byok.css" />
+    <link rel="stylesheet" href="${assetHref('/site/site.css')}" />
+    <link rel="stylesheet" href="${assetHref('/byok/byok.css')}" />
   </head>
   <body class="byok-page">
     <a class="skip" href="#top">Skip to the page</a>
@@ -195,7 +196,7 @@ function byokHtml(config: Config, md: string): string {
         </div>
       </div>
     </footer>
-    <script src="/byok/byok.js" defer></script>
+    <script src="${assetHref('/byok/byok.js')}" defer></script>
   </body>
 </html>
 `;

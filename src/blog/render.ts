@@ -1,34 +1,17 @@
-import { createHash } from 'node:crypto';
-import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import type { Config } from '../config.js';
 import { escAttr, escText, htmlLangAttrs, t } from '../i18n/server.js';
 import { MARK } from '../school/render.js';
 import { escapeHtml as esc } from '../warmth/markdown.js';
-import { clientDir, SITE_FOOT, SITE_HOME_HREF, SITE_ICON_HTML, SITE_NAV } from '../warmth/pages.js';
+import { assetHref } from '../warmth/asset-href.js';
+import { SITE_FOOT, SITE_HOME_HREF, SITE_ICON_HTML, SITE_NAV } from '../warmth/pages.js';
 import { INLINE_PICTURE, PICTURE_PAIR, type BlogContent, type BlogPost } from './content.js';
 import { withLeadInEnds } from './leadin.js';
 import { fontSheets, fontStyle } from './fonts.js';
 
-/**
- * /site/blog.css with its bytes' hash as ?v=, as the pictures carry theirs: the page and its stylesheet
- * change together, so a browser holding the old sheet (the edge's browser cache keeps it 4 hours) never
- * sets a new page with it. Without this, the note buttons of 2026-12-06 showed beside their links, as
- * plain buttons, until the old sheet expired. The studio's service worker never answers /site/, so ?v=
- * is enough here (the Help pages need hashed paths: src/help/assets.ts). Read once in production;
- * elsewhere again whenever the file changes.
- */
-let blogCss: { mtime: number; href: string } | null = null;
-export function blogCssHref(): string {
-  const file = path.join(clientDir(), 'site', 'blog.css');
-  const prod = (process.env.NODE_ENV ?? '').toLowerCase() === 'production';
-  if (blogCss && prod) return blogCss.href;
-  const mtime = statSync(file).mtimeMs;
-  if (!blogCss || blogCss.mtime !== mtime) {
-    blogCss = { mtime, href: `/site/blog.css?v=${createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10)}` };
-  }
-  return blogCss.href;
-}
+/** /site/blog.css with its bytes' hash (src/warmth/asset-href.ts). Without it, the note buttons of 2026-12-06 showed
+ *  beside their links, as plain buttons, until the browsers' old sheet expired. */
+export const blogCssHref = (): string => assetHref('/site/blog.css');
 
 /**
  * The Beuk Blog's pages (src/blog/content.ts holds the files): /blog, every

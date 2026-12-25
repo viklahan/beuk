@@ -3,6 +3,7 @@ import type { Config } from '../config.js';
 import type { TwoStepStatus } from '../twostep/store.js';
 import { humanDate, humanDateTimeUtc } from '../help/render-util.js';
 import { escAttr, escText, htmlLangAttrs, t, tText } from '../i18n/server.js';
+import { assetHref } from '../warmth/asset-href.js';
 import { escapeHtml as esc } from '../warmth/markdown.js';
 import { BRAND_SUBLINE, SITE_HOME_HREF, SITE_ICON_HTML, footVersionHtml, siteNavHtml, siteFootLinksHtml } from '../warmth/pages.js';
 import type { AccountOverview } from './data.js';
@@ -45,6 +46,19 @@ const num = (n: number) => n.toLocaleString('en-US');
 /** A count line: the plural form chosen by the number, the number written as the page always wrote it. */
 const counted = (lang: string, key: string, n: number, more: Record<string, string> = {}) => tText(lang, key, { count: n, n: num(n), ...more }, esc);
 
+/** The rows a long list shows before the rest folds away (V, 2026-12-09: the shelf made this page "a whole scrolling of more scrolling"). */
+const LIST_SHOWN = 3;
+/** A list, newest first: past one row more than LIST_SHOWN, the rest wait under "N more". A <details>, so it opens with JavaScript off too. */
+function foldedList(rows: string[], more: (n: number) => string): string {
+  const list = (some: string[]) => `<ul class="portal-list">\n${some.join('\n')}\n        </ul>`;
+  if (rows.length <= LIST_SHOWN + 1) return list(rows);
+  const rest = rows.slice(LIST_SHOWN);
+  return `${list(rows.slice(0, LIST_SHOWN))}
+        <details class="portal-more" data-more><summary>${more(rest.length)}</summary>
+        ${list(rest)}
+        </details>`;
+}
+
 export function portalChrome(config: Config, title: string, body: string, opts: { signedIn: boolean; script?: boolean; aiKey?: boolean; lang?: string }): string {
   const lang = opts.lang ?? 'en';
   return `<!doctype html>
@@ -59,8 +73,8 @@ export function portalChrome(config: Config, title: string, body: string, opts: 
     <link rel="preload" href="/assets/fonts/literata/literata-latin-normal-400_500_600_700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/assets/fonts/fonts.css" />
     <link rel="stylesheet" href="/assets/fonts/fonts-help.css" />
-    <link rel="stylesheet" href="/help/warmth.css" />
-    <link rel="stylesheet" href="/account/account.css" />
+    <link rel="stylesheet" href="${assetHref('/help/warmth.css')}" />
+    <link rel="stylesheet" href="${assetHref('/account/account.css')}" />
   </head>
   <body>
     <header class="site-head">
@@ -77,7 +91,7 @@ ${body}
       <p class="foot-note">${esc(t(lang, 'site.brandFootnote'))}</p>
       <p class="foot-links">${supportFootLink(config)}${siteFootLinksHtml(lang)}${footVersionHtml()}</p>
     </footer>
-    ${opts.script ? '<script src="/account/account.js" defer></script>' : ''}${opts.aiKey ? '\n    <script src="/account/ai-key.js" defer></script>' : ''}
+    ${opts.script ? `<script src="${assetHref('/account/account.js')}" defer></script>` : ''}${opts.aiKey ? `\n    <script src="${assetHref('/account/ai-key.js')}" defer></script>` : ''}
   </body>
 </html>
 `;
@@ -108,7 +122,7 @@ export function signedOutPage(config: Config, lang = 'en'): string {
         <a class="portal-button quiet" href="/studio?signup">${escText(t(lang, 'account.signedOut.create'))}</a>
       </p>
       <p class="muted">${escText(t(lang, 'account.signedOut.why'))}</p>`;
-  return portalChrome(config, t(lang, 'account.heading'), body, { signedIn: false, lang });
+  return portalChrome(config, t(lang, 'account.heading'), body, { signedIn: false, aiKey: config.arisEnabled, lang });
 }
 
 /** What pauses after the trial, and what never does (src/access.ts): account.plan.pausedList and .alwaysOpen. */
@@ -325,27 +339,25 @@ export function accountPage(config: Config, o: AccountOverview, plan: AccountPla
     : `<p class="muted small" data-mail-off>${escText(t(lang, 'account.email.changeMailOff'))}</p>`;
 
   const books = o.books.length
-    ? `<ul class="portal-list">
-${o.books
-  .map(
-    (b) => `          <li><div><span class="item-title">${esc(b.title || t(lang, 'account.shelf.untitled'))}</span>
+    ? foldedList(
+        o.books.map(
+          (b) => `          <li><div><span class="item-title">${esc(b.title || t(lang, 'account.shelf.untitled'))}</span>
             <span class="item-meta">${counted(lang, 'account.shelf.meta', b.words, { when: humanDateTimeUtc(b.updatedAt) })}</span></div>
             <a class="item-link" href="/studio?book=${encodeURIComponent(b.id)}">${escText(t(lang, 'account.shelf.open'))}</a></li>`,
-  )
-  .join('\n')}
-        </ul>`
+        ),
+        (n) => counted(lang, 'account.shelf.more', n),
+      )
     : `<p class="muted">${escText(t(lang, 'account.shelf.empty'))}</p>`;
 
   const archive = o.archive.length
-    ? `<ul class="portal-list">
-${o.archive
-  .map(
-    (x) => `          <li><div><span class="item-title">${esc(x.filename)}</span>
+    ? foldedList(
+        o.archive.map(
+          (x) => `          <li><div><span class="item-title">${esc(x.filename)}</span>
             <span class="item-meta">${esc(FORMAT_KEYS[x.format] ? t(lang, FORMAT_KEYS[x.format]!) : x.format)}${x.preset ? ` · ${esc(x.preset)}` : ''} · ${escText(bytes(lang, x.byteSize))} · ${esc(humanDate(x.createdAt))}</span></div>
             <a class="item-link" href="/api/exports/${encodeURIComponent(x.id)}/download">${escText(t(lang, 'account.archive.download'))}</a></li>`,
-  )
-  .join('\n')}
-        </ul>`
+        ),
+        (n) => counted(lang, 'account.archive.more', n),
+      )
     : `<p class="muted">${escText(t(lang, 'account.archive.empty'))}</p>`;
 
   const sh = o.shares;

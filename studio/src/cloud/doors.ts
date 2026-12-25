@@ -14,11 +14,23 @@ export type DoorFacts = { available: boolean; user: unknown };
 /** 1.0's test for a book id in ?book= (BEUK:portal). */
 export const DOOR_BOOK = /^[0-9a-f-]{36}$/i;
 
+/** ?then=<name> beside ?signin or ?signup: where the writer was going when they were asked to sign in. A name from this
+ *  list, never an address, so a link can't use Beuk's sign-in to send anyone elsewhere. */
+const RETURNS: ReadonlyMap<string, string> = new Map([['ai-key', '/account#ai-key']]);
+let returnTo: string | null = null;
+/** The page to go on to after signing in, once: asking for it forgets it. */
+export function takeDoorReturn(): string | null {
+  const to = returnTo;
+  returnTo = null;
+  return to;
+}
+
 /** 1.0's studioDoorFromUrl. `settled` is 1.0's portalSignInWork (the sign-in work at boot, so the book opens after the
  *  reconcile and the bring offer settle); `clickAccount` is 1.0's $("btnAccount").click(). */
-export function studioDoor(api: DoorApi, facts: DoorFacts, settled: Promise<unknown> | null, clickAccount: () => void): void {
+export function studioDoor(api: DoorApi, facts: DoorFacts, settled: Promise<unknown> | null, clickAccount: () => void, go: (to: string) => void = (to) => location.assign(to)): void {
   let door: 'register' | 'login' | 'book' | null = null;
   let bookId: string | null = null;
+  let then: string | undefined;
   try {
     const q = new URLSearchParams(location.search);
     door = q.has('signup') ? 'register' : q.has('signin') ? 'login' : null;
@@ -35,6 +47,8 @@ export function studioDoor(api: DoorApi, facts: DoorFacts, settled: Promise<unkn
       }
     }
     if (door) {
+      then = RETURNS.get(q.get('then') ?? '');
+      q.delete('then');
       q.delete('signup');
       q.delete('signin');
       q.delete('book');
@@ -56,9 +70,11 @@ export function studioDoor(api: DoorApi, facts: DoorFacts, settled: Promise<unkn
     return;
   }
   if (facts.user) {
-    clickAccount();
+    if (then) go(then);
+    else clickAccount();
     return;
   }
+  returnTo = then ?? null;
   api.openAuth();
   if (door === 'register') api.setAuthMode('register');
 }

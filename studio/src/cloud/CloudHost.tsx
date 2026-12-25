@@ -13,6 +13,7 @@ import { guardRoots } from '../style/session';
 import { toastIcon } from '../style/StyleTab';
 import { authAnnounce, bootCloud, cloudLang, cloudUi, deskChanged, loadCloud, type CloudClosure } from './cloud';
 import { importWire } from '../import/import';
+import { takeDoorReturn } from './doors';
 import { platformInit } from './platform';
 import { swRegistration } from '../sw-register';
 import { getAgoraState, isActiveAgoraDeskBook } from '../agora/state';
@@ -64,7 +65,10 @@ function wire(cm: CloudClosure, off: (() => void)[]): void {
       $('modalShelf')!.classList.add('open');
       drawIcons(document);
       void a.cloudLoadShelf();
-    } else a.openAuth();
+    } else {
+      takeDoorReturn(); // the dialog opened by hand: this sign-in is for the studio
+      a.openAuth();
+    }
   }, off);
   on('btnCloseAuth', 'click', () => a.closeAuth(), off);
   on('modalAuth', 'click', (e) => {
@@ -96,11 +100,17 @@ function wire(cm: CloudClosure, off: (() => void)[]): void {
   }, off);
   // initCloud, again
   // review I5: the other tabs hear of a sign-in or sign-out made here
-  on('btnAuthSubmit', 'click', () => void Promise.resolve(a.cloudAuthSubmit()).finally(authAnnounce), off);
+  // and a writer who was on the way to another page when asked to sign in (?then=, doors.ts) goes on to it
+  const signedIn = () => {
+    authAnnounce();
+    const to = cloudFacts.user ? takeDoorReturn() : null;
+    if (to) location.assign(to);
+  };
+  on('btnAuthSubmit', 'click', () => void Promise.resolve(a.cloudAuthSubmit()).finally(signedIn), off);
   // account hardening (task 4, BEUK:twostep): Enter in the code step's field, as 1.0's initCloud line
   for (const id of ['authEmail', 'authPassword', 'authCode'])
     on(id, 'keydown', (e) => {
-      if ((e as KeyboardEvent).key === 'Enter') void Promise.resolve(a.cloudAuthSubmit()).finally(authAnnounce);
+      if ((e as KeyboardEvent).key === 'Enter') void Promise.resolve(a.cloudAuthSubmit()).finally(signedIn);
     }, off);
   on('btnCloseShelf', 'click', () => {
     $('modalShelf')!.classList.remove('open');

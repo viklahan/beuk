@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { studioDoor } from '../src/cloud/doors';
+import { studioDoor, takeDoorReturn } from '../src/cloud/doors';
 import { getAgoraState, resetAgoraState } from '../src/agora/state';
 
 /* Task 2 (studio-2 cutover): 1.0's studioDoorFromUrl and portalDoorBook, each behaviour of the brief. */
@@ -79,6 +79,30 @@ describe('the entry doors', () => {
       expect(location.search).toBe('?a=1&b=2');
       expect(location.hash).toBe('#h');
       expect(history.state).toEqual({ keep: 1 });
+    }
+  });
+  it('?signin&then=ai-key: signed out, the key page waits for the sign-in and is given once; signed in, it opens now', () => {
+    at('/studio/?signin&then=ai-key');
+    studioDoor(mk(), out, null, vi.fn());
+    expect(location.search).toBe('');
+    expect(takeDoorReturn()).toBe('/account#ai-key');
+    expect(takeDoorReturn()).toBeNull();
+    at('/studio/?signup&then=ai-key');
+    const click = vi.fn(), go = vi.fn();
+    studioDoor(mk(), inn, null, click, go);
+    expect(go).toHaveBeenCalledWith('/account#ai-key');
+    expect(click).not.toHaveBeenCalled();
+  });
+  it('?then= takes only a known name: an address, a path or an object key leads nowhere', () => {
+    for (const bad of ['https://evil.example', '//evil.example', '/account', 'javascript:alert(1)', 'constructor', '']) {
+      at('/studio/?signin&then=' + encodeURIComponent(bad));
+      studioDoor(mk(), out, null, vi.fn());
+      expect(takeDoorReturn()).toBeNull();
+      at('/studio/?signin&then=' + encodeURIComponent(bad));
+      const go = vi.fn();
+      studioDoor(mk(), inn, null, vi.fn(), go);
+      expect(go).not.toHaveBeenCalled();
+      expect(location.search).toBe('');
     }
   });
   it('offline (no shelf): nothing opens, the word still goes', () => {

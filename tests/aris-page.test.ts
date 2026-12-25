@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createTestDb, startTestServer } from './helpers.js';
@@ -45,6 +46,31 @@ test('/byok says which parts of the studio use the key, and never in the name of
     const account = await get(server.base, '/account/ai-key.js');
     assert.match(account.text, /Use my AI key in the studio/);
     assert.match(account.text, /call\("PUT", "\/settings", \{ optedIn: cb\.checked \}\)/);
+  } finally {
+    await server.close();
+  }
+});
+
+test('/byok and /account name their stylesheets and scripts by the hash of the bytes served, so a deploy never meets a browser\'s old copy', async () => {
+  // 2026-12-25: the edge has browsers keep these files for 4 hours, so the new /byok was drawn with the old sheet and script.
+  const db = await createTestDb();
+  const server = await startTestServer(db, undefined, ON);
+  try {
+    const reg = await fetch(`${server.base}/api/auth/register`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'v@example.com', password: 'correct horse battery' }),
+    });
+    const cookie = reg.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+    const byok = (await get(server.base, '/byok')).text;
+    const account = await (await fetch(`${server.base}/account`, { headers: { cookie } })).text();
+    for (const [page, files] of [[byok, ['/byok/byok.css', '/byok/byok.js']], [account, ['/account/account.css', '/account/account.js', '/account/ai-key.js', '/help/warmth.css']]] as const) {
+      for (const f of files) {
+        const { text } = await get(server.base, f);
+        const v = createHash('sha256').update(text).digest('hex').slice(0, 10);
+        assert.ok(page.includes(`"${f}?v=${v}"`), f);
+        assert.ok(!page.includes(`"${f}"`), `${f} without its hash`);
+      }
+    }
+    assert.match(byok, /"\/site\/site\.css\?v=[0-9a-f]{10}"/); // served by the front server, not by the app
   } finally {
     await server.close();
   }

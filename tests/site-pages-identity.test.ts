@@ -52,6 +52,8 @@ import { testConfig } from './helpers.js';
 const FIXTURE = path.join(import.meta.dirname, 'fixtures', 'site-pages-identity.json');
 const RECORD = process.env.BEUK_RECORD_SITE_PAGES === '1';
 const DUMP = process.env.BEUK_DUMP_SITE_PAGES || '';
+/** A stylesheet's or script's ?v= is its own bytes' hash (src/warmth/asset-href.ts): editing the file must not move a page's pin. */
+const unversioned = (s: string) => s.replace(/(\.(?:css|js))\?v=[0-9a-f]{10}"/g, '$1"');
 const sha = (s: string) => createHash('sha256').update(s, 'utf8').digest('hex');
 
 /* ------------------------------------------------ inputs */
@@ -391,8 +393,9 @@ type Pin = Record<string, { sha256: string; bytes: number }>;
 test('the server pages and emails render byte for byte as recorded before the extraction', async () => {
   const now: Pin = {};
   for (const [name, render] of Object.entries(samples())) {
-    const out = await render();
-    assert.equal(typeof out, 'string', name);
+    const rendered = await render();
+    assert.equal(typeof rendered, 'string', name);
+    const out = unversioned(rendered);
     now[name] = { sha256: sha(out), bytes: Buffer.byteLength(out, 'utf8') };
     if (DUMP) {
       const f = path.join(DUMP, `${name}.txt`);

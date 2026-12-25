@@ -3,7 +3,7 @@
   "looks": {
     "site": {
       "what": "The public site's shell: the landing page's tokens in client/site/site.css, the self-hosted site faces, the top bar and footer. Light only.",
-      "requires": ["href=\"/assets/fonts/fonts-site\\.css\"", "href=\"/site/site\\.css\"", "<header class=\"topbar\""],
+      "requires": ["href=\"/assets/fonts/fonts-site\\.css\"", "href=\"/site/site\\.css(\\?v=[0-9a-f]{10})?\"", "<header class=\"topbar\""],
       "forbids": ["/help/warmth\\.css", "/assets/fonts/fonts-help\\.css", "/help/static/help\\.", "/account/account\\.css"]
     },
     "site-landing": {
@@ -24,7 +24,7 @@
     },
     "site-reader": {
       "what": "ARC reader pages (src/arc/pages.ts): the site's tokens and faces (site.css, fonts-site.css) under a nonce'd page style, the Beuk mark not linked, no top bar and no marketing. Light only.",
-      "requires": ["href=\"/assets/fonts/fonts-site\\.css\"", "href=\"/site/site\\.css\"", "<main class=\"arc\">", "<style nonce=\""],
+      "requires": ["href=\"/assets/fonts/fonts-site\\.css\"", "href=\"/site/site\\.css(\\?v=[0-9a-f]{10})?\"", "<main class=\"arc\">", "<style nonce=\""],
       "forbids": ["<header class=\"topbar\"", "/help/warmth\\.css", "/assets/fonts/fonts-help\\.css", "/help/static/help\\."]
     },
     "help": {
@@ -34,17 +34,17 @@
     },
     "warmth": {
       "what": "The older warmth chrome (src/warmth/pages.ts pageChrome, and the static pages under client/thanks, client/support, client/reset): /help/warmth.css + fonts.css + fonts-help.css, the .site-head header. Light only.",
-      "requires": ["href=\"/assets/fonts/fonts-help\\.css\"", "href=\"/help/warmth\\.css\"", "<header class=\"site-head\">"],
+      "requires": ["href=\"/assets/fonts/fonts-help\\.css\"", "href=\"/help/warmth\\.css(\\?v=[0-9a-f]{10})?\"", "<header class=\"site-head\">"],
       "forbids": ["href=\"/site/site\\.css\"", "/account/account\\.css", "/help/static/help\\."]
     },
     "account": {
       "what": "The account portal (src/account/page.ts portalChrome): the warmth chrome plus /account/account.css. Light only.",
-      "requires": ["href=\"/assets/fonts/fonts-help\\.css\"", "href=\"/help/warmth\\.css\"", "href=\"/account/account\\.css\"", "<header class=\"site-head\">"],
+      "requires": ["href=\"/assets/fonts/fonts-help\\.css\"", "href=\"/help/warmth\\.css(\\?v=[0-9a-f]{10})?\"", "href=\"/account/account\\.css\\?v=[0-9a-f]{10}\"", "<header class=\"site-head\">"],
       "forbids": ["href=\"/site/site\\.css\""]
     },
     "share-reader": {
       "what": "The beta readers' page (src/shares/reader.ts shell): /help/warmth.css plus the reader's own nonce'd style, no site header, no web fonts of its own.",
-      "requires": ["href=\"/help/warmth\\.css\"", "<style nonce=\"", "<footer class=\"site-foot\">"],
+      "requires": ["href=\"/help/warmth\\.css(\\?v=[0-9a-f]{10})?\"", "<style nonce=\"", "<footer class=\"site-foot\">"],
       "forbids": ["href=\"/site/site\\.css\"", "<header class=\"site-head\">", "<header class=\"topbar\""]
     },
     "oauth": {

@@ -4,6 +4,12 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-25 — Add your key, without the scroll
+
+"Add your key" now opens your account page right at the key, also when you have to sign in on the way. A long shelf, export archive, device list or record of calls
+shows its latest three, and the rest wait under "more". Your account page and the BYOK page also pick up a new version at
+once, with no hard refresh.
+
 ## 2026-12-24 — A new BYOK page, and the switch beside your key
 
 The [BYOK page](/byok) is now a page to look at: letters gather into a key or a model's name, a worked example shows each
