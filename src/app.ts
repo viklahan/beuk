@@ -1,6 +1,7 @@
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import { accessGate, ACCESS_RULES } from './access.js';
 import { StripeBillingProvider, type BillingProvider } from './billing.js';
+import { grantSwitchOnTrials } from './switch-on-trial.js';
 import { TrialReminders } from './trial-mail.js';
 import type { Config } from './config.js';
 import type { Db } from './db.js';
@@ -170,6 +171,8 @@ export function buildApp({
   for (const rule of ACCESS_RULES) app.post(rule.path, gate(rule.feature));
   // The trial-ending email (once per account); index.ts runs its tick.
   app.locals.trialReminders = new TrialReminders({ db, config, billing: billingProvider, mailer: mail, now: now ?? (() => new Date()) });
+  // The fresh trial for existing accounts when billing is switched on (once); index.ts runs it.
+  app.locals.grantSwitchOnTrials = () => grantSwitchOnTrials({ db, config, billing: billingProvider, now: now ?? (() => new Date()) });
   // Agora Part 1 (src/agora/WIRING.md section 5): the live co-writing hub, built before the routers that must tell it
   // about a change (account deletion, book deletion and outside writes, the billing webhook). Built only while
   // AGORA_ENABLED is on: with it off agoraHub stays undefined, those routers behave as before Agora, and

@@ -133,6 +133,12 @@ const csp = { violations: [], errors: [] };
 /** The Print Interior View once the engine has set the book: until then its pages are the browser's, and the count can
  *  still move. (#pivTypeset says which: "busy" while it sets.) */
 const pivSettled = (page) => page.waitForFunction(() => { const s = document.getElementById('pivTypeset')?.getAttribute('data-state'); return !!s && s !== 'busy'; }, null, { timeout: 120_000 });
+/** The spread has stood in one place, at one size, for half a second. */
+const pivStill = (page) => page.waitForFunction(() => {
+  const r = document.getElementById('pivSpread').getBoundingClientRect(), at = [r.left, r.top, r.width, r.height].join(), now = performance.now();
+  if (!window.__pivAt || window.__pivAt.at !== at) window.__pivAt = { at, since: now };
+  return now - window.__pivAt.since > 500;
+}, null, { timeout: 30_000 });
 
 async function newContext(opts = {}) {
   const { on = browser, ...rest } = opts;
@@ -11503,6 +11509,10 @@ async function acrossRun(origin, f, lang, file, pic, png, SEC, ALT) {
       await page.selectOption('#pivJump', jumpTo);
       if ((await page.$eval('#tglPivGuides', (b) => b.getAttribute('aria-pressed'))) === 'true') await page.click('#tglPivGuides');
       await until(() => !!document.querySelector('#pivSpread .piv-plate-across') && !!document.querySelector('#pivSpread .piv-bleed.piv-across'), null, 120_000, `${btag}: the view shows the baked halves on "${sec0.title}"'s spread`);
+      // the engine's pages in, and the spread standing still: while they come it is drawn anew, and it moves as the view
+      // opens and its lines of text change; measured before that, the screenshot shows it somewhere else
+      await pivSettled(page);
+      await pivStill(page);
       // both halves decoded before the screenshot
       await page.evaluate(async () => {
         const sp = document.getElementById('pivSpread');

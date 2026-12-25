@@ -27,6 +27,176 @@ var beukTypeset = (() => {
     typesetCss: () => typesetCss
   });
 
+  // src/typeset/bidi.ts
+  var CLASSES = [
+    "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"
+  ].join("");
+  var PAIRS = "()[]{}༺༻༼༽᚛᚜⁅⁆⁽⁾₍₎⌈⌉⌊⌋〈〉❨❩❪❫❬❭❮❯❰❱❲❳❴❵⟅⟆⟦⟧⟨⟩⟪⟫⟬⟭⟮⟯⦃⦄⦅⦆⦇⦈⦉⦊⦋⦌⦍⦐⦏⦎⦑⦒⦓⦔⦕⦖⦗⦘⧘⧙⧚⧛⧼⧽⸢⸣⸤⸥⸦⸧⸨⸩⹕⹖⹗⹘⹙⹚⹛⹜〈〉《》「」『』【】〔〕〖〗〘〙〚〛﹙﹚﹛﹜﹝﹞（）［］｛｝｟｠｢｣";
+  var ends = null;
+  var kinds = "";
+  function classOf(cp) {
+    if (!ends) {
+      ends = [];
+      let at = 0;
+      for (const m of CLASSES.matchAll(/([A-Z])([0-9a-z]*)/g)) {
+        at += m[2] ? parseInt(m[2], 36) : 1;
+        ends.push(at);
+        kinds += m[1];
+      }
+    }
+    let lo = 0, hi = ends.length;
+    while (lo < hi) {
+      const mid = lo + hi >> 1;
+      if (ends[mid] > cp) hi = mid;
+      else lo = mid + 1;
+    }
+    return kinds[lo] ?? "L";
+  }
+  var RTL = /[\u0590-\u08ff\u200f\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u;
+  var rightToLeft = (text) => RTL.test(text);
+  var explicitMarks = (text) => /[\u2028-\u202e\u2066-\u2069]/.test(text);
+  function bidiLevels(text, base) {
+    const n = text.length, own = base ? "R" : "L", levels = new Uint8Array(n).fill(base);
+    const at = [], t = [];
+    for (let i = 0; i < n; i++) {
+      const cp = text.codePointAt(i), c = classOf(cp), wide = cp > 65535;
+      if (c !== "Z" && c !== "X") {
+        at.push(i);
+        t.push(c);
+        if (wide) {
+          at.push(i + 1);
+          t.push(c === "P" || c === "C" ? "O" : c);
+        }
+      }
+      if (wide) i += 1;
+    }
+    const m = t.length, first = t.slice();
+    let strong = own, before = own;
+    for (let k = 0; k < m; k++) {
+      if (t[k] === "M") t[k] = before;
+      before = t[k];
+      if (t[k] === "E" && strong === "A") t[k] = "N";
+      if (t[k] === "R" || t[k] === "L" || t[k] === "A") strong = t[k];
+    }
+    for (let k = 0; k < m; k++) if (t[k] === "A") t[k] = "R";
+    for (let k = 1; k + 1 < m; k++) if (t[k - 1] === t[k + 1] && (t[k] === "P" && t[k - 1] === "E" || t[k] === "C" && (t[k - 1] === "E" || t[k - 1] === "N"))) t[k] = t[k - 1];
+    for (let k = 0; k < m; k++) {
+      if (t[k] !== "T") continue;
+      let z = k;
+      while (z < m && t[z] === "T") z += 1;
+      const c = t[k - 1] === "E" || t[z] === "E" ? "E" : "O";
+      for (; k < z; k++) t[k] = c;
+      k -= 1;
+    }
+    for (let k = 0; k < m; k++) if (t[k] === "P" || t[k] === "C") t[k] = "O";
+    strong = own;
+    for (let k = 0; k < m; k++) {
+      if (t[k] === "R" || t[k] === "L") strong = t[k];
+      else if (t[k] === "E" && strong === "L") t[k] = "L";
+    }
+    const side = (c) => c === "E" || c === "N" ? "R" : c === "L" || c === "R" ? c : "";
+    const open = [], pairs = [];
+    for (let k = 0; k < m; k++) {
+      if (first[k] !== "O" || t[k] !== "O") continue;
+      const p = PAIRS.indexOf(text[at[k]]);
+      if (p < 0) continue;
+      const kind = p >> 1 === CJK ? ANGLE : p >> 1;
+      if (!(p & 1)) {
+        if (open.length === 63) break;
+        open.push([k, kind]);
+        continue;
+      }
+      for (let o = open.length - 1; o >= 0; o--) if (open[o][1] === kind) {
+        pairs.push([open[o][0], k]);
+        open.length = o;
+        break;
+      }
+    }
+    pairs.sort((a, b) => a[0] - b[0]);
+    for (const [a, z] of pairs) {
+      let found = "";
+      for (let k = a + 1; k < z; k++) {
+        const s = side(t[k]);
+        if (s === own) {
+          found = own;
+          break;
+        }
+        if (s) found = s;
+      }
+      if (!found) continue;
+      if (found !== own) {
+        let k = a - 1;
+        while (k >= 0 && !side(t[k])) k -= 1;
+        if ((k < 0 ? own : side(t[k])) !== found) found = own;
+      }
+      for (const b of [a, z]) {
+        t[b] = found;
+        for (let k = b + 1; k < m && first[k] === "M"; k++) t[k] = found;
+      }
+    }
+    for (let k = 0; k < m; k++) {
+      if (side(t[k])) continue;
+      let z = k;
+      while (z < m && !side(t[z])) z += 1;
+      const a = k ? side(t[k - 1]) : own, b = z < m ? side(t[z]) : own;
+      for (; k < z; k++) t[k] = a === b ? a : own;
+      k -= 1;
+    }
+    for (let k = 0; k < m; k++) levels[at[k]] = base ? t[k] === "R" ? 1 : 2 : t[k] === "L" ? 0 : t[k] === "R" ? 1 : 2;
+    for (let i = 1, k = 0; i < n; i++) {
+      while (k < m && at[k] < i) k += 1;
+      if (at[k] !== i) levels[i] = levels[i - 1];
+    }
+    return levels;
+  }
+  var ANGLE = PAIRS.indexOf("〈") >> 1;
+  var CJK = PAIRS.indexOf("〈") >> 1;
+  function lineLevels(text, levels, from, to, base) {
+    const out = levels.slice(from, to);
+    for (let k = to - 1; k >= from && /[\s\u00ad\u200b]/.test(text[k]); k--) out[k - from] = base;
+    return out;
+  }
+  function turns(line, want, mark, base) {
+    const n = line.length, alone = lineLevels(line + mark, bidiLevels(line + mark, base), 0, n + mark.length, base);
+    let end = n;
+    while (end && /[\s\u00ad\u200b]/.test(line[end - 1])) end -= 1;
+    let same = !mark || !end || alone[n] === want[end - 1];
+    for (let k = 0; k < end && same; k++) same = alone[k] === want[k];
+    if (same) return [];
+    const out = [];
+    for (let level = 2; level > base; level--) {
+      for (let k = 0; k < end; k++) {
+        if (want[k] < level) continue;
+        let z = k;
+        while (z < end && want[z] >= level) z += 1;
+        out.push({ from: k, to: z === end && mark ? n : z, rtl: level === 1 });
+        k = z;
+      }
+    }
+    return out;
+  }
+
   // src/typeset/config.ts
   var DEFAULTS = {
     wordSpace: { min: 0.7, good: 1.5 },
@@ -71,14 +241,14 @@ var beukTypeset = (() => {
     return (word) => {
       const w = word.toLowerCase();
       if (!Object.hasOwn(SERBIAN, w[0])) return latin(word);
-      const ends = /* @__PURE__ */ new Map();
+      const ends2 = /* @__PURE__ */ new Map();
       let s = "";
       for (let i = 0; i < w.length; i++) {
         if (!Object.hasOwn(SERBIAN, w[i])) return [];
         s += SERBIAN[w[i]];
-        ends.set(s.length, i + 1);
+        ends2.set(s.length, i + 1);
       }
-      return latin(s).map((q) => ends.get(q) ?? 0).filter((q) => q >= 2 && w.length - q >= 2);
+      return latin(s).map((q) => ends2.get(q) ?? 0).filter((q) => q >= 2 && w.length - q >= 2);
     };
   }
   function compilePatterns(f) {
@@ -316,11 +486,11 @@ var beukTypeset = (() => {
       });
     }
     const min = p.minLines ?? 1;
-    const ends = nodes[N - 1];
+    const ends2 = nodes[N - 1];
     const settings = /* @__PURE__ */ new Map();
     let best = -1, bestCost = Infinity;
     const byLines = /* @__PURE__ */ new Map();
-    for (const s of ends) {
+    for (const s of ends2) {
       const cost = s.cost + (s.lines < min ? OVERFULL : 0);
       const t = byLines.get(s.lines);
       if (!t || cost < t.cost) byLines.set(s.lines, { ...s, cost });
@@ -1443,8 +1613,8 @@ var beukTypeset = (() => {
       this.empty = [];
       if (this.floats.length) {
         b.lead = this.floats[0];
-        const ends = this.floats.map((f) => f.getBoundingClientRect().bottom - r.top), room = this.page.height - (this.blocks.length ? 0 : r.top - this.top);
-        const reach = Math.max(...ends) <= room ? Math.max(...ends) : ends[0];
+        const ends2 = this.floats.map((f) => f.getBoundingClientRect().bottom - r.top), room = this.page.height - (this.blocks.length ? 0 : r.top - this.top);
+        const reach = Math.max(...ends2) <= room ? Math.max(...ends2) : ends2[0];
         if (reach <= room) item.beside = Math.max(0, reach);
         this.floats = [];
       }
@@ -1505,6 +1675,11 @@ var beukTypeset = (() => {
           b.kind = "box";
           return;
         }
+        if (!keepsOrder(el, b.starts)) {
+          item.whole = true;
+          b.kind = "box";
+          return;
+        }
         if (this.refs.size) v.notes = this.notesByTop(el, r.top + padTop, item.lineHeight, v.lines);
         item.variants = [v];
       };
@@ -1549,7 +1724,8 @@ var beukTypeset = (() => {
       let total = 0;
       let float = null;
       const base = css.letterSpacing;
-      let joined = false;
+      let joined = false, isolated = !/^(?:normal|embed|isolate)$/.test(css.unicodeBidi);
+      const out = /* @__PURE__ */ new WeakSet();
       const put = (run, node) => {
         runs.push(run);
         nodes.push(node);
@@ -1580,15 +1756,20 @@ var beukTypeset = (() => {
             put({ kind: "chance", text: "", style: style2, flexible: flexible2, hyphenate: null }, e);
             continue;
           }
-          if (c.display === "none" || c.position === "absolute" || c.position === "fixed") continue;
+          if (c.display === "none" || c.position === "absolute" || c.position === "fixed") {
+            out.add(e);
+            continue;
+          }
           if (c.float !== "none") {
             if (float || total > 3 || c.float !== (css.direction === "rtl" ? "right" : "left")) return false;
             float = { el: e, css: c };
+            out.add(e);
             continue;
           }
           if (this.refs.has(e.id)) refs.push(total);
           if (c.display === "inline" && !(e instanceof HTMLImageElement) && !(e instanceof SVGElement)) {
             if (c.whiteSpace !== "normal" || c.direction !== css.direction) return false;
+            if (c.unicodeBidi !== "normal") isolated = true;
             const edge = (w) => {
               if (Math.abs(w) > 0.01) put({ kind: "box", text: "", width: w, style: style2, flexible: false, hyphenate: null }, e);
             };
@@ -1608,9 +1789,17 @@ var beukTypeset = (() => {
       };
       if (!walk(el, css) || !runs.length) return null;
       if (joined) for (const r2 of runs) r2.flexible = false;
+      let bidi = null;
+      if (css.direction === "rtl" || runs.some((r2) => rightToLeft(r2.text))) {
+        const text = runs.map((r2) => r2.kind === "text" ? r2.text.replace(/[\t\n\r\f]/g, " ") : r2.kind === "break" ? "\n" : r2.kind === "box" ? BOX : "​").join("");
+        const base2 = css.direction === "rtl" ? 1 : 0, levels = levelsOf(text, base2);
+        if (isolated || explicitMarks(text) || levels.some((v, k2) => v !== base2 && text[k2] === BOX)) return null;
+        bidi = { base: base2, text, levels, at: [], boxes: new WeakSet(nodes.filter((_, k2) => runs[k2].kind !== "text")), out };
+      }
       const flexible = !joined && (base === "normal" || base === "0px") && css.fontFeatureSettings === "normal" && css.fontVariantLigatures === "normal";
       const scalable = runs.every((r2) => r2.kind === "text" ? r2.flexible : (r2.width ?? 0) < num2(css.fontSize));
       const { breaks, at } = prepare(runs, this.o, this.m.measure);
+      if (bidi) bidi.at = at;
       if (breaks.length < 2) return null;
       for (const k2 of breaks) {
         k2.hangEnd = Math.min(k2.hangEnd, BLEED - 0.1);
@@ -1664,7 +1853,7 @@ var beukTypeset = (() => {
         const p = node.parentNode, i = Array.prototype.indexOf.call(p.childNodes, node);
         return { node: p, offset: c > starts[lo] ? i + 1 : i };
       });
-      return { para: { breaks, places, settings, justify, flexible, letterBase: num2(base), wordBase: num2(css.wordSpacing), widths, indent, floatLines, capWidth }, at, refs };
+      return { para: { breaks, places, settings, justify, flexible, letterBase: num2(base), wordBase: num2(css.wordSpacing), widths, indent, floatLines, capWidth, bidi }, at, refs };
     }
     notesByTop(el, top, lh, lines) {
       const out = new Array(lines).fill(0);
@@ -1825,6 +2014,84 @@ var beukTypeset = (() => {
     }
     return { node, offset };
   }
+  var BOX = "￼";
+  function levelsOf(text, base) {
+    const out = new Uint8Array(text.length).fill(base);
+    let from = 0;
+    for (const part2 of text.split("\n")) {
+      out.set(bidiLevels(part2, base), from);
+      from += part2.length + 1;
+    }
+    return out;
+  }
+  function setOrder(line, q, from, to, mark) {
+    const text = q.text.slice(from, to);
+    const list = text.endsWith("\n") ? turns(text.slice(0, -1), lineLevels(q.text, q.levels, from, to - 1, q.base), mark, q.base) : turns(text, lineLevels(q.text, q.levels, from, to, q.base), mark, q.base);
+    for (const t of list) {
+      const nodes = [];
+      let n = 0;
+      const walk = (e) => {
+        for (let c = e.firstChild; c; c = c.nextSibling) {
+          if (q.out.has(c)) continue;
+          if (q.boxes.has(c)) n += 1;
+          else if (c.nodeType === 3) {
+            nodes.push([c, n]);
+            n += c.length;
+          } else if (c.nodeType === 1) walk(c);
+        }
+      };
+      walk(line);
+      if (n !== to - from) throw new Error(`order: ${n} characters for ${to - from}`);
+      const place = (at, end) => {
+        const [node, k] = nodes.find(([x, k2]) => end ? at > k2 && at <= k2 + x.length : at >= k2 && at < k2 + x.length);
+        return outward({ node, offset: at - k }, line);
+      };
+      const a = place(t.from, false), z = place(t.to, true), range = tailRange;
+      range.setStart(a.node, a.offset);
+      range.setEnd(z.node, z.offset);
+      const top = range.commonAncestorContainer, whole = top.nodeType === 3 ? top.parentNode : top;
+      const headCut = a.node !== top && a.node !== whole, tail = [];
+      for (let e = z.node; e && e !== whole; e = e.parentNode) if (e.nodeType === 1) tail.push(e);
+      const s = document.createElement("span");
+      s.className = "bk-d";
+      s.style.cssText = `direction:${t.rtl ? "rtl" : "ltr"};unicode-bidi:isolate-override`;
+      s.append(range.extractContents());
+      if (headCut) for (let e = s.firstChild; e && e.nodeType === 1 && e.className !== "bk-d"; e = e.firstChild) e.removeAttribute("id");
+      for (const e of tail) e.removeAttribute("id");
+      range.insertNode(s);
+    }
+  }
+  function keepsOrder(el, cuts) {
+    const css = getComputedStyle(el), all2 = el.textContent;
+    if (css.direction !== "rtl" && !rightToLeft(all2)) return true;
+    if (explicitMarks(all2) || !/^(?:normal|embed|isolate)$/.test(css.unicodeBidi)) return false;
+    let text = "";
+    const at = [];
+    const walk = (e) => {
+      let i = 0;
+      for (let c = e.firstChild; ; c = c.nextSibling, i++) {
+        for (const p of cuts) if (p.node === e && p.offset === i) at.push(text.length);
+        if (!c) return true;
+        if (c.nodeType === 3) {
+          for (const p of cuts) if (p.node === c) at.push(text.length + p.offset);
+          text += c.data.replace(/[\t\r\f]/g, " ").replace(/\n/g, getComputedStyle(e).whiteSpace.startsWith("pre") ? "\n" : " ");
+        } else if (c instanceof HTMLBRElement) text += "\n";
+        else if (c.nodeType === 1) {
+          const q = getComputedStyle(c);
+          if (q.display === "none" || q.position === "absolute" || q.position === "fixed" || q.float !== "none") continue;
+          if (q.display !== "inline" || c instanceof HTMLImageElement || c instanceof SVGElement) text += BOX;
+          else if (q.unicodeBidi !== "normal" || q.direction !== css.direction || !walk(c)) return false;
+        }
+      }
+    };
+    if (!walk(el) || at.length < cuts.length) return false;
+    const base = css.direction === "rtl" ? 1 : 0, whole = levelsOf(text, base);
+    const same = (from, to) => {
+      const want = lineLevels(text, whole, from, to, base), got = lineLevels(text.slice(from, to), levelsOf(text.slice(from, to), base), 0, to - from, base);
+      return want.every((v, k) => v === got[k]);
+    };
+    return at.every((c) => same(0, c) && same(c, text.length));
+  }
   var tailRange;
   function takeTail(el, from) {
     const at = outward(from, el);
@@ -1864,6 +2131,7 @@ var beukTypeset = (() => {
       else s.append(...Array.from(hold.childNodes));
       spans[k] = s;
       const last = k === lines.length - 1 || p.breaks[l.to].forced;
+      if (p.bidi) setOrder(s, p.bidi, k ? p.bidi.at[l.from] : 0, k === lines.length - 1 ? p.bidi.text.length : p.bidi.at[l.to], l.hyphen ? p.breaks[l.to].mark === "-" ? "-" : "‐" : "");
       if (l.hyphen) {
         let t = s;
         for (; ; ) {
@@ -2286,6 +2554,8 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
       if (b.kind !== "para") continue;
       for (const s of Array.from(b.el.children)) if (s.scrollWidth > s.clientWidth + BLEED) return { reason: "width", detail: `${name(b)}: ${s.scrollWidth} in ${s.clientWidth}: ${(s.textContent ?? "").slice(0, 60)}` };
     }
+    const moved = order(el, blocks);
+    if (moved) return { reason: "order", detail: moved };
     for (let k = 0; k < paged.pages.length; k++) {
       const p = paged.pages[k], to = paged.pages[k + 1];
       const b = blocks[p.item];
@@ -2302,6 +2572,62 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
       if (to && Math.abs(deep - p.depth) > 1.5) return { reason: "depth", detail: said() };
     }
     return null;
+  }
+  var RUNS = /(?:(?=[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}])\p{L}[\p{M}\u200c\u200d]*[ \t\n]*)+|(?:(?![\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}])\p{L}[\p{M}\u200c\u200d]*[ \t\n]*)+|(?:\p{Nd}\p{M}*)+|[^\s\u00ad\u200b-\u200f]\p{M}*/gu;
+  function order(el, blocks) {
+    const paras = blocks.filter((b) => b.para?.bidi);
+    if (!paras.length) return null;
+    const host = document.createElement("div");
+    host.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;contain:strict;visibility:hidden";
+    const aside = /* @__PURE__ */ new WeakSet();
+    const whole = paras.map((b) => {
+      const c = b.el.cloneNode(true), own = all(b.el, "*");
+      all(c, "*").forEach((e, k) => {
+        if (b.para.bidi.out.has(own[k])) aside.add(e).add(own[k]);
+      });
+      c.style.cssText += `;display:block;position:static;width:0;margin:0;padding:0;text-indent:0;text-align:start;direction:${b.para.bidi.base ? "rtl" : "ltr"}`;
+      for (const s of all(c, ".bk-d")) s.replaceWith(...Array.from(s.childNodes));
+      for (const s of all(c, ".bk-h, .bk-m")) s.classList.remove("bk-h", "bk-m");
+      for (const s of Array.from(c.children)) {
+        s.className = "";
+        s.style.cssText = "display:inline;white-space:nowrap";
+        if (s.nextSibling) s.after(document.createElement("wbr"));
+      }
+      host.append(c);
+      return c;
+    });
+    el.append(host);
+    const range = document.createRange();
+    const places = (line) => {
+      const out = [], w = document.createTreeWalker(line, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (n) => n.nodeType === 3 ? NodeFilter.FILTER_ACCEPT : aside.has(n) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP);
+      const at = (n, x, y) => {
+        range.setStart(n, x);
+        range.setEnd(n, y);
+        const r = range.getBoundingClientRect();
+        out.push(r.width ? r.left + r.width / 2 : NaN);
+      };
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        for (const m of n.data.matchAll(RUNS)) {
+          const run = m[0].trimEnd(), [first] = /^.\p{M}*/su.exec(run);
+          at(n, m.index, m.index + first.length);
+          if (first.length < run.length) at(n, m.index + /\P{M}\p{M}*$/su.exec(run).index, m.index + run.length);
+        }
+      }
+      return out;
+    };
+    try {
+      for (let i = 0; i < paras.length; i++) {
+        const lines = Array.from(paras[i].el.children), as = Array.from(whole[i].children).filter((x) => x.tagName !== "WBR");
+        for (let k = 0; k < lines.length; k++) {
+          const got = places(lines[k]), want = places(as[k]);
+          const by = want.map((_, j) => j).filter((j) => !Number.isNaN(want[j]) && !Number.isNaN(got[j])).sort((x, y) => want[x] - want[y]);
+          if (got.length !== want.length || by.some((j, m) => m > 0 && got[j] < got[by[m - 1]] - 0.3 && want[j] > want[by[m - 1]] + 0.3)) return `line ${k + 1} of ${lines.length}: ${(lines[k].textContent ?? "").slice(0, 80)}`;
+        }
+      }
+      return null;
+    } finally {
+      host.remove();
+    }
   }
   function placed(scaled, blocks, paged, el) {
     if (!scaled.length) return [];
