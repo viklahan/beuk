@@ -43593,7 +43593,11 @@
             if (!next || between || (run.length && run[0].digits !== h.digits)) { broken = true; return; }
             run.push(h); due = next + 1;
           });
-          if (!broken && run.length >= (run.every((h) => h.marked) ? 2 : 3)) run.forEach((h) => { h.it.head = { number: h.number, title: h.title.trim(), bare: true }; });
+          /* "1 John", "2 John", "3 John"; "1 Day Before", "2 Days Before": with no mark after the number and the same
+             word after every one, the number counts that word, and the heading is a title: left as typed. */
+          const word = (h) => h.title.trim().split(/\s+/)[0].toLowerCase().replace(/s$/, "");
+          const counts = run.length > 0 && run.every((h) => !h.marked && word(h) === word(run[0])) && !/^(?:the|an?|le|la|el|lo|une?|der|die|da|eine?|il|o)$/.test(word(run[0]));
+          if (!broken && !counts && run.length >= (run.every((h) => h.marked) ? 2 : 3)) run.forEach((h) => { h.it.head = { number: h.number, title: h.title.trim(), bare: true }; });
         }
         /* BEUK:importzones — a book that numbers its chapters ("Chapter 1")
            says what a chapter is. An unnumbered heading before its first
@@ -73320,7 +73324,9 @@
               [["Bread", "1. Flour", "2. Water", "Soup", "1. Stock"], "|Bread / |1. Flour / |2. Water / |Soup / |1. Stock"],
               [["1. The Call", "The Storm", "2. Ozma"], "|1. The Call / |The Storm / |2. Ozma"],
               [["1984 and After", "3 Men in a Boat"], "|1984 and After / |3 Men in a Boat"],
-              [["I Was Born", "I Was Sold", "I Was Free"], "|I Was Born / |I Was Sold / |I Was Free"]
+              [["I Was Born", "I Was Sold", "I Was Free"], "|I Was Born / |I Was Sold / |I Was Free"],
+              [["1 John", "2 John", "3 John"], "|1 John / |2 John / |3 John"],
+              [["1 Day Before", "2 Days Before", "3 Days Before"], "|1 Day Before / |2 Days Before / |3 Days Before"]
             ];
             const bad = want.filter(([h, w]) => read(h) !== w).map(([h, w]) => read(h) + " (wants " + w + ")");
             return scVerdict(!bad.length, bad.join("; ") || want.length + " books read");
