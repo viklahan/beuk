@@ -45,6 +45,14 @@ async function book(m: Extract<ToFrame, { kind: 'book' }>): Promise<void> {
   await Promise.all([...document.fonts].filter((f) => f.status !== 'loaded').map((f) => f.load().catch(() => undefined)));
 }
 
+/** The pictures' sizes and the faces are there. Not img.decode() nor document.fonts.ready: both wait for this frame to be
+ *  drawn, and a browser need not draw a frame nobody sees (on a phone Chrome does not: they never came). */
+async function laidOut(): Promise<void> {
+  await Promise.all([...document.images].map((i) => i.complete || new Promise((yes) => { i.onload = i.onerror = yes; })));
+  void document.body.offsetHeight; // (a face is asked for by the layout that needs it)
+  await Promise.all([...document.fonts].filter((f) => f.status === 'loading').map((f) => f.loaded.catch(() => undefined)));
+}
+
 /** The lines set on each line height. */
 function tally(el: Element | null): [number, number][] {
   const lines = new Map<number, number>();
@@ -65,7 +73,8 @@ const hidden = (id: string): HTMLElement => {
   return s;
 };
 
-/** Each note's height, set alone at the page's width (the renderer's notesDoc, read off the layout instead of a PDF). */
+/** Each note's height, set alone at the page's width (the renderer's notesDoc, read off the layout instead of a PDF; the
+ *  renderer reads where the note ends from a link target, which a PDF of Chrome's gives in whole px, rounded down). */
 function noteHeights(bodies: string[], width: number): number[] {
   const box = document.createElement('div');
   box.className = 'beuk-fn-doc';
@@ -80,7 +89,7 @@ function noteHeights(bodies: string[], width: number): number[] {
     box.append(wrap);
   }
   document.body.append(box);
-  const out = [...box.children].map((w) => w.getBoundingClientRect().height);
+  const out = [...box.children].map((w) => Math.floor(w.getBoundingClientRect().height));
   box.remove();
   return out;
 }
@@ -102,8 +111,7 @@ async function set(m: Extract<ToFrame, { kind: 'set' }>): Promise<SectionPages> 
       for (const p of d.children) (p as HTMLElement).style.lineHeight = m.pitch + 'px';
       body.append(d);
     }
-    await Promise.all([...body.querySelectorAll('img')].map((i) => i.decode().catch(() => undefined)));
-    await document.fonts.ready;
+    await laidOut();
     return el;
   };
   const list = room ? sectionNotes(m.html) : [];

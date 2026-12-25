@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /* Does the studio's preview show what the print-ready PDF prints? Every page, line by line.
 
-     node tools/typeset/parity.mjs [--renderer http://127.0.0.1:3000/render] [--headed-binary /path/to/chrome] book[+setting…] …
+     node tools/typeset/parity.mjs [--renderer http://127.0.0.1:3000/render] [--binary /path/to/chrome] [--phone] book[+setting…] …
 
    `book`: SAMPLE, or a book file (a name in tests/fixtures/books/real, or a path). Settings: trim=5x8, preset=noir,
-   notes=page, off (fine typesetting turned back), and any state key as key=value.
+   notes=page, off (fine typesetting turned back), and any state key as key=value. --phone opens the studio as a phone
+   does, whose browser never draws the engine's frame; run it with a whole Chrome.
 
    The studio is 1.0's page (client/index.html), whose print code is 2.0's too: the book is put on its desk, the Print
    Interior View opened and left to settle, and each page drawn as the view draws it (pivPageEl). The same print document
@@ -25,6 +26,7 @@ const CLIENT = path.join(REPO, 'client');
 const args = process.argv.slice(2);
 const opt = (name, d) => { const i = args.indexOf('--' + name); return i < 0 ? d : args.splice(i, 2)[1]; };
 const RENDERER = opt('renderer', 'http://127.0.0.1:3000/render'), BIN = opt('binary', process.env.CHROMIUM || undefined);
+const PHONE = args.includes('--phone') && !!args.splice(args.indexOf('--phone'), 1);
 const showMax = Number(opt('show', 6));
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 
@@ -68,7 +70,7 @@ function around(a = '', b = '') { let i = 0; while (i < a.length && a[i] === b[i
 let bad = 0;
 for (const spec of args) {
   const [book, ...sets] = spec.split('+');
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const page = await browser.newPage(PHONE ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 1000 } });
   await page.goto(base);
   await page.waitForFunction(() => typeof buildPrintHtml === 'function' && typeof applyBookDoc === 'function', null, { timeout: 60000 });
   const file = [book, path.join(REPO, 'tests/fixtures/books/real', book + '.json')].find((f) => existsSync(f));
@@ -180,7 +182,7 @@ for (const spec of args) {
     let xml = '';
     try { xml = execFileSync('mutool', ['draw', '-F', 'stext', pdf, String(k + 1)], { maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }).toString('utf8'); } catch { return false; }
     // (a ligature is its letters, all of them where it stands, the later ones without width at its end; a small capital made by the browser is a capital in the PDF)
-    const flat = (c) => c.normalize('NFKC').replace(/[\u2010\u2011]/g, '-').replace(/\u02bc/g, '\u2019').toLowerCase();
+    const flat = (c) => c.normalize('NFKC').replace(/[\u2010\u2011]/g, '-').replace(/\u02bc/g, '\u2019').replace(/\u02bb/g, '\u2018').toLowerCase();
     const un = (s) => s.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
     const B = [...xml.matchAll(/<char quad="([^"]*)"[^>]*? y="([\d.-]+)"[^>]*? c="([^"]*)"/g)].flatMap((m) => {
       const q = m[1].split(' ').map(Number), xs = q.filter((_, i) => i % 2 === 0), ys = q.filter((_, i) => i % 2);

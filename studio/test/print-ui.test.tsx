@@ -316,7 +316,17 @@ describe("1.0's print section, print view and print-ready panel in the studio", 
       expect(a.printPageCount()).toBe(Number(a.printPageEstimate()));
       s.content = was;
       expect(a.printPageCount()).toBe(est + 7);
-      // the cover maker and the wrap read the same
+      // the cover maker reads the book as it is saved, without the settings that say nothing: the same book
+      for (const [k, unsaid] of [['printPoemStart', ''], ['printTocLinks', false], ['printTypeset', true]] as const) {
+        const v = st[k];
+        expect(v, k).toBe(unsaid);
+        delete st[k];
+        expect(a.hcSignature(), k).toBe(sig);
+        st[k] = v;
+      }
+      st.printTypeset = false;
+      expect(a.hcSignature()).not.toBe(sig);
+      st.printTypeset = true;
       expect((a.printCountKnown() as { from: string }).from).toBe('pdf');
     });
     const { printCounts } = await import('../src/typesetting/counts');
