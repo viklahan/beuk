@@ -136,6 +136,13 @@ export interface Config {
    *  means PDF/X conversion is not configured; pdfx jobs fail
    *  honestly the same way. */
   gsBin: string | null;
+  /** M5 jobs: what converts the rendered interior to PDF/X-1a
+   *  (PDFX_ENGINE). 'ghostscript' (the default): Ghostscript converts the
+   *  whole book. 'beuk': Beuk's own press writer (src/press/), which hands
+   *  a page it does not convert (live transparency, say) to Ghostscript
+   *  and names page and reason in the job's result. Any other value is
+   *  logged at start-up and means 'ghostscript'. */
+  pdfxEngine: 'ghostscript' | 'beuk';
   /** M5 jobs: the PDF/X-1a definition file handed to Ghostscript
    *  (PDFX_DEF; defaults to tools/PDFX_def.ps in the repo). */
   pdfxDefPath: string;
@@ -395,6 +402,14 @@ function positiveInt(raw: string | undefined, fallback: number): number {
   return Number.isInteger(n) && n > 0 ? n : fallback;
 }
 
+/** PDFX_ENGINE: a typo must not pass for a choice, so it is logged. */
+function pdfxEngine(raw: string | undefined): Config['pdfxEngine'] {
+  const v = (raw ?? '').trim().toLowerCase();
+  if (v === 'beuk') return 'beuk';
+  if (v && v !== 'ghostscript') console.error(`config: PDFX_ENGINE="${raw}" is neither "ghostscript" nor "beuk"; Ghostscript converts PDF/X`);
+  return 'ghostscript';
+}
+
 /** A real calendar date written YYYY-MM-DD (2026-02-30 is refused). */
 export function isIsoDate(raw: string | undefined): boolean {
   if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return false;
@@ -456,6 +471,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     epubcheckJar: env.EPUBCHECK_JAR || null,
     javaBin: env.JAVA_BIN || 'java',
     gsBin: env.GS_BIN || null,
+    pdfxEngine: pdfxEngine(env.PDFX_ENGINE),
     pdfxDefPath: env.PDFX_DEF ?? path.resolve(process.cwd(), 'tools', 'PDFX_def.ps'),
     pdfxIccDir: env.PDFX_ICC_DIR || null,
     pdfxInkDpi: positiveInt(env.PDFX_INK_DPI, 100),

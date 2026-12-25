@@ -467,8 +467,18 @@ export async function renderPrintPdf(
 
 /* ------------------------------ PDF/X (Ghostscript) ------------------------------ */
 
-/** Why PDF/X conversion cannot run on this server, or null when it can. */
+/** Why PDF/X conversion cannot run on this server, or null when it can.
+ *  With PDFX_ENGINE=beuk that is the press writer's question (src/press/):
+ *  it needs the definition file and the press profile, and Ghostscript
+ *  only for pages it does not convert itself, so a missing Ghostscript is
+ *  not a reason to refuse every book. */
 export function pdfxProblem(config: Config): string | null {
+  if (config.pdfxEngine === 'beuk') return pdfxDefinitionProblem(config);
+  return ghostscriptPdfxProblem(config);
+}
+
+/** Why Ghostscript cannot convert to PDF/X here, or null when it can. */
+export function ghostscriptPdfxProblem(config: Config): string | null {
   if (!config.gsBin) {
     return (
       'PDF/X conversion is not configured on this server (GS_BIN is not set), ' +
@@ -484,6 +494,24 @@ export function pdfxProblem(config: Config): string | null {
       'server setup gap, not a finding about your book.'
     );
   }
+  const definition = pdfxDefinitionProblem(config);
+  if (definition) return definition;
+  // The conversion profile directory (PDFX_ICC_DIR): without its
+  // default_cmyk.icc Ghostscript would fail to start its colour
+  // management, so a half-built directory is a setup gap, said plainly.
+  if (config.pdfxIccDir && !existsSync(path.join(config.pdfxIccDir, 'default_cmyk.icc'))) {
+    return (
+      'PDF/X conversion is not configured on this server (the colour-conversion profile directory ' +
+      `PDFX_ICC_DIR="${config.pdfxIccDir}" has no default_cmyk.icc), so this job was not run and no ` +
+      'converted file exists. This is a server setup gap, not a finding about your book.'
+    );
+  }
+  return null;
+}
+
+/** What both converters need: the definition file and the press colour
+ *  profile it names. */
+function pdfxDefinitionProblem(config: Config): string | null {
   if (!existsSync(config.pdfxDefPath)) {
     return (
       'PDF/X conversion is not configured on this server (the PDF/X definition file at ' +
@@ -499,16 +527,6 @@ export function pdfxProblem(config: Config): string | null {
       'PDF/X conversion is not configured on this server (no CMYK press colour profile at ' +
       `"${icc}", the path PDFX_DEF names), so this job was not run and no converted file ` +
       'exists. This is a server setup gap, not a finding about your book.'
-    );
-  }
-  // The conversion profile directory (PDFX_ICC_DIR): without its
-  // default_cmyk.icc Ghostscript would fail to start its colour
-  // management, so a half-built directory is a setup gap, said plainly.
-  if (config.pdfxIccDir && !existsSync(path.join(config.pdfxIccDir, 'default_cmyk.icc'))) {
-    return (
-      'PDF/X conversion is not configured on this server (the colour-conversion profile directory ' +
-      `PDFX_ICC_DIR="${config.pdfxIccDir}" has no default_cmyk.icc), so this job was not run and no ` +
-      'converted file exists. This is a server setup gap, not a finding about your book.'
     );
   }
   return null;
@@ -655,6 +673,15 @@ export function pdfxIccDirArgs(config: Pick<Config, 'pdfxIccDir'>): string[] {
   return [`--permit-file-read=${dir}`, `-sICCProfilesDir=${dir}`];
 }
 
+/** The same recipe over single pages of the book (1-based, ascending):
+ *  the ones the press writer (src/press/) hands over.
+ *  https://ghostscript.readthedocs.io/en/latest/Use.html (-sPageList) */
+export function ghostscriptPdfxPagesArgs(config: Config, inputPath: string, outputPath: string, pages: number[]): string[] {
+  const args = ghostscriptPdfxArgs(config, inputPath, outputPath);
+  args.splice(args.indexOf('-sDEVICE=pdfwrite') + 1, 0, `-sPageList=${pages.join(',')}`);
+  return args;
+}
+
 /** Ghostscript's "reverting to normal PDF output" notice (it means the
  *  output is NOT PDF/X), joined onto one line, or null when absent. */
 export function pdfxRevertMessage(output: string): string | null {
@@ -668,6 +695,18 @@ export function pdfxRevertMessage(output: string): string | null {
   const parts = [lines[i]];
   if (i > 0 && !/Ghostscript [0-9.]+:/.test(lines[i]) && /Ghostscript [0-9.]+:/.test(lines[i - 1])) parts.unshift(lines[i - 1]);
   return parts.map((p) => p.trim()).join(' ').slice(0, 300);
+}
+
+/** What Ghostscript says when it met something it could not draw, left it
+ *  out and carried on (exit 0), as one line; null when it said no such
+ *  thing. Measured on 10.02.1, 2026-12-25: a page with a conic, repeating
+ *  or see-through gradient came out with the gradient missing, and this
+ *  notice ("error in pattern … This file had errors that were repaired or
+ *  ignored") was the only sign. Clean pages print nothing like it. */
+export function ghostscriptSkippedMessage(output: string): string | null {
+  if (!/errors that were repaired or ignored/i.test(output)) return null;
+  const said = output.split(/\r?\n/).map((l) => l.replace(/^[\s*]+/, '').trim()).filter((l) => /\berrors?\b/i.test(l));
+  return [...new Set(said)].join(' ').slice(0, 300);
 }
 
 /** What the Ghostscript step did: one run, or `parts` runs of at most
@@ -813,6 +852,49 @@ export async function runPdfx(
   return { ok: true, value: { gsVersion, conversion } };
 }
 
+/** A file holding `pages` of the book, in that order, as PDF/X. */
+export interface PdfxPart {
+  path: string;
+  pages: number[];
+}
+
+/**
+ * Only these pages of the book through Ghostscript, at most
+ * PDFX_CHUNK_PAGES a run for the reason runPdfx gives; the parts are left
+ * in `partsDir` for the press writer to take into its own file.
+ */
+export async function runPdfxPages(
+  config: Config,
+  inputPath: string,
+  partsDir: string,
+  pages: number[],
+  deadline: number,
+): Promise<ToolOutcome<{ gsVersion: string | null; parts: PdfxPart[]; ms: number }>> {
+  const started = Date.now();
+  const version = spawnSync(config.gsBin!, ['--version'], { timeout: 5_000, encoding: 'utf8' });
+  const parts: PdfxPart[] = [];
+  await mkdir(partsDir, { recursive: true });
+  for (let i = 0; i < pages.length; i += config.pdfxChunkPages) {
+    const run = pages.slice(i, i + config.pdfxChunkPages);
+    const what = `page${run.length === 1 ? '' : 's'} ${run.join(', ')}`;
+    const left = deadline - Date.now();
+    if (left <= 0) return { ok: false, error: `Ghostscript did not finish within ${config.pdfxTimeoutMs} ms (PDFX_TIMEOUT_MS) and was stopped (before ${what}).` };
+    const file = path.join(partsDir, `pages-${String(run[0]).padStart(6, '0')}.pdf`);
+    const done = await runCommand(config.gsBin!, ghostscriptPdfxPagesArgs(config, inputPath, file, run), left);
+    const problem = pdfxRunProblem(config, done, what, left);
+    if (problem) return { ok: false, error: problem };
+    // These pages come here because they are unusual, so what Ghostscript
+    // says about them counts: a page with a piece missing is not a result.
+    const skipped = ghostscriptSkippedMessage(`${done.stdout}\n${done.stderr}`);
+    if (skipped) return { ok: false, error: `Ghostscript left something out while converting ${what}, so the converted PDF would not show the whole page and was not kept. Ghostscript said: ${skipped}` };
+    if (!(await stat(file).then((st) => st.size).catch(() => 0))) {
+      return { ok: false, error: `Ghostscript reported success on ${what} but left no output file, so no converted file exists.` };
+    }
+    parts.push({ path: file, pages: run });
+  }
+  return { ok: true, value: { gsVersion: version.stdout?.trim() || null, parts, ms: Date.now() - started } };
+}
+
 /* ------------------------------ total ink (Ghostscript pamcmyk32) ------------------------------ */
 
 export interface TacMeasurement {
@@ -820,7 +902,13 @@ export interface TacMeasurement {
   maxTacPct: number;
   /** The same per page (1-based order). */
   perPagePct: number[];
-  dpi: number;
+  /** Resolution of the raster it was read from; null when no page was
+   *  rastered and the press writer added up the colours instead. */
+  dpi: number | null;
+  /** 'raster': read off a raster (measureTac below). 'colours': the most
+   *  ink any colour or picture sample the page paints asks for, so the
+   *  page carries at most this much (src/press/content.ts). */
+  method: 'raster' | 'colours';
 }
 
 /**
@@ -887,7 +975,7 @@ export async function measureTac(
         await rm(path.join(dir, f), { force: true });
       }
     }
-    return { ok: true, value: { maxTacPct: Math.max(...perPagePct), perPagePct, dpi } };
+    return { ok: true, value: { maxTacPct: Math.max(...perPagePct), perPagePct, dpi, method: 'raster' } };
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

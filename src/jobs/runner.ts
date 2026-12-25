@@ -7,7 +7,8 @@ import type { Db } from '../db.js';
 import { keepExportFileIfRowSurvived } from '../exports-store.js';
 import { inspectPdf, type PdfInspection } from './pdfinspect.js';
 import { neutralRgbToGray, textInkFacts, transparencyFacts, type TextInkFacts, type TransparencyFacts } from './pdfpress.js';
-import { epubcheckProblem, measureTac, pdfRenderProblem, pdfxProblem, renderPrintPdf, runEpubCheck, runPdfx, type TacMeasurement } from './tools.js';
+import { runPressWriter, type PressRun } from '../press/run.js';
+import { epubcheckProblem, ghostscriptPdfxProblem, measureTac, pdfRenderProblem, pdfxProblem, renderPrintPdf, runEpubCheck, runPdfx, type PdfxConversion, type TacMeasurement, type ToolOutcome } from './tools.js';
 
 /**
  * M5 job runner: a deliberately simple in-process worker. One
@@ -30,7 +31,8 @@ import { epubcheckProblem, measureTac, pdfRenderProblem, pdfxProblem, renderPrin
  *  - interrupted: the server shut down or restarted mid-job
  *  - missing:     the archived export (or its file) is gone
  *  - renderer:    the HTML-to-PDF renderer answered without a PDF
- *  - tool:        Ghostscript or EPUBCheck ran but left no usable output
+ *  - tool:        Ghostscript, Beuk's press writer or EPUBCheck ran but
+ *                 left no usable output
  *  - unknown:     anything else
  */
 export type JobFailureCause = 'setup' | 'timeout' | 'interrupted' | 'missing' | 'renderer' | 'tool' | 'unknown';
@@ -42,7 +44,7 @@ export function failureCause(result: Record<string, unknown>): JobFailureCause {
   if (/shutting down|server restarted/i.test(error)) return 'interrupted';
   if (/no longer exists|missing from storage/i.test(error)) return 'missing';
   if (/HTML-to-PDF renderer/i.test(error)) return 'renderer';
-  if (/Ghostscript|EPUBCheck|converted PDF/i.test(error)) return 'tool';
+  if (/Ghostscript|EPUBCheck|press writer|converted PDF/i.test(error)) return 'tool';
   return 'unknown';
 }
 
@@ -226,7 +228,7 @@ export class JobRunner {
           ? 'epubcheck'
           : pdfRenderProblem(this.config)
             ? 'html-to-pdf'
-            : 'ghostscript';
+            : this.pdfxTool;
       return this.finish(jobId, 'failed', {
         tool: missingTool,
         configured: false,
@@ -241,6 +243,10 @@ export class JobRunner {
     } finally {
       await rm(workDir, { recursive: true, force: true });
     }
+  }
+
+  private get pdfxTool(): 'beuk' | 'ghostscript' {
+    return this.config.pdfxEngine === 'beuk' ? 'beuk' : 'ghostscript';
   }
 
   private async processEpubCheck(job: JobRow, sourcePath: string, workDir: string): Promise<void> {
@@ -288,33 +294,74 @@ export class JobRunner {
     } catch (err) {
       press.renderedReadError = err instanceof Error ? err.message : String(err);
     }
-    let gsInput = renderedPath;
-    try {
-      const gray = neutralRgbToGray(renderedBytes);
-      press.neutralGray = { streams: gray.streams, operators: gray.operators, skipped: gray.skipped };
-      if (gray.operators > 0) {
-        gsInput = path.join(workDir, 'rendered-gray.pdf');
-        await writeFile(gsInput, gray.pdf);
-      }
-    } catch (err) {
-      press.neutralGray = { streams: 0, operators: 0, skipped: `the rewrite failed, so the PDF was converted as rendered: ${err instanceof Error ? err.message : String(err)}` };
-    }
-    press.colourConversion = this.config.pdfxIccDir
-      ? { profileDir: this.config.pdfxIccDir, through: 'default_cmyk.icc in PDFX_ICC_DIR (the press profile in the tools image)' }
-      : { profileDir: null, through: "Ghostscript's built-in default_cmyk.icc — NOT the profile the OutputIntent declares (PDFX_ICC_DIR is not set)" };
-    // Step 2: convert the rendered PDF to PDF/X-1a.
+    // Step 2: convert the rendered PDF to PDF/X-1a, by whichever engine
+    // this server is set to (PDFX_ENGINE).
     const outputPath = path.join(workDir, 'converted.pdf');
-    // A long book is converted in runs of PDFX_CHUNK_PAGES pages
-    // (src/jobs/tools.ts runPdfx says why); the page count comes from the
-    // renderer's own PDF.
-    const pageCount = renderedText ? renderedText.pageCount : null;
-    const outcome = await runPdfx(this.config, gsInput, outputPath, { pageCount, workDir });
-    if (!outcome.ok) {
-      return this.finish(job.id, 'failed', {
-        tool: 'ghostscript',
-        configured: true,
-        error: outcome.error,
-      });
+    let tool = this.pdfxTool;
+    let gsVersion: string | null = null;
+    let conversion: PdfxConversion | PressRun | null = null;
+    let ownInk: ToolOutcome<TacMeasurement> | null = null;
+    if (tool === 'beuk') {
+      const pressed = await runPressWriter(this.config, renderedPath, outputPath, workDir);
+      if (pressed.kind === 'failed') {
+        return this.finish(job.id, 'failed', { tool: 'beuk', configured: true, error: pressed.error });
+      }
+      if (pressed.kind === 'done') {
+        conversion = pressed.run;
+        gsVersion = pressed.run.gsVersion;
+        ownInk = pressed.ink;
+        press.neutralGray = { streams: null, operators: null, skipped: null, by: 'the press writer, colour by colour' };
+        press.colourConversion = {
+          profileDir: null,
+          through: 'the press profile the OutputIntent declares, in Beuk\'s own code',
+          // Pages Ghostscript made are converted by its rules, not ours.
+          ...(pressed.run.ghostscriptPages.length && !this.config.pdfxIccDir
+            ? { ghostscriptPages: "through Ghostscript's built-in default_cmyk.icc — NOT the declared profile (PDFX_ICC_DIR is not set)" }
+            : {}),
+        };
+      } else {
+        // The whole book goes the old way, and the report says why.
+        press.pressWriterRefused = pressed.reason;
+        const problem = ghostscriptPdfxProblem(this.config);
+        if (problem) {
+          return this.finish(job.id, 'failed', {
+            tool: 'beuk',
+            configured: true,
+            error: `Beuk's press writer did not convert this book (${pressed.reason}) and hands such a book to Ghostscript, which cannot run here: ${problem}`,
+          });
+        }
+        tool = 'ghostscript';
+      }
+    }
+    if (tool === 'ghostscript') {
+      let gsInput = renderedPath;
+      try {
+        const gray = neutralRgbToGray(renderedBytes);
+        press.neutralGray = { streams: gray.streams, operators: gray.operators, skipped: gray.skipped };
+        if (gray.operators > 0) {
+          gsInput = path.join(workDir, 'rendered-gray.pdf');
+          await writeFile(gsInput, gray.pdf);
+        }
+      } catch (err) {
+        press.neutralGray = { streams: 0, operators: 0, skipped: `the rewrite failed, so the PDF was converted as rendered: ${err instanceof Error ? err.message : String(err)}` };
+      }
+      press.colourConversion = this.config.pdfxIccDir
+        ? { profileDir: this.config.pdfxIccDir, through: 'default_cmyk.icc in PDFX_ICC_DIR (the press profile in the tools image)' }
+        : { profileDir: null, through: "Ghostscript's built-in default_cmyk.icc — NOT the profile the OutputIntent declares (PDFX_ICC_DIR is not set)" };
+      // A long book is converted in runs of PDFX_CHUNK_PAGES pages
+      // (src/jobs/tools.ts runPdfx says why); the page count comes from the
+      // renderer's own PDF.
+      const pageCount = renderedText ? renderedText.pageCount : null;
+      const outcome = await runPdfx(this.config, gsInput, outputPath, { pageCount, workDir });
+      if (!outcome.ok) {
+        return this.finish(job.id, 'failed', {
+          tool: 'ghostscript',
+          configured: true,
+          error: outcome.error,
+        });
+      }
+      gsVersion = outcome.value.gsVersion;
+      conversion = outcome.value.conversion;
     }
     // The conversion produced a real file: store it back into the
     // user's archive as a new export (format 'pdfx'), linked to the
@@ -360,7 +407,7 @@ export class JobRunner {
         flattenedPages: renderedText.pageCount === outText.pageCount ? lost.slice(0, 200) : null,
       };
     }
-    const ink = await measureTac(this.config, outputPath, workDir, outText ? outText.pageCount : pageCount);
+    const ink = ownInk ?? (await measureTac(this.config, outputPath, workDir, outText?.pageCount ?? renderedText?.pageCount ?? null));
     press.ink = ink.ok ? (ink.value satisfies TacMeasurement) : { error: ink.error };
     const sha256 = createHash('sha256').update(bytes).digest('hex');
     const base = source.filename.replace(/\.[^.]*$/, '') || 'beuk-export';
@@ -381,15 +428,15 @@ export class JobRunner {
     // The account may have been deleted while this job ran: then its
     // file must not outlive it.
     if (!(await keepExportFileIfRowSurvived(this.db, this.config.exportDir, job.user_id, artifactId))) {
-      return this.finish(job.id, 'failed', { tool: 'ghostscript', error: 'the account was deleted while this job ran' });
+      return this.finish(job.id, 'failed', { tool, error: 'the account was deleted while this job ran' });
     }
     return this.finish(
       job.id,
       'done',
       {
-        tool: 'ghostscript',
-        gsVersion: outcome.value.gsVersion,
-        conversion: outcome.value.conversion,
+        tool,
+        gsVersion,
+        conversion,
         renderedPdfBytes: rendered.value.pdfBytes,
         // page-bottom notes: placed / kept at a section's end, and why
         // (the renderer's x-beuk-footnotes header); null when it set none
