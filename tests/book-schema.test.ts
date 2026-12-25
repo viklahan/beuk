@@ -71,11 +71,12 @@ test('schema: history accepts both a full doc entry and a chopDoc entry with {re
   assert.ok(r.success, r.success ? '' : JSON.stringify(r.error.issues.slice(0, 3)));
 });
 
-test('schema: TOP_LEVEL_KEYS has 42 entries (printPoemStart, 2026-12-22) and includes formatVersion', () => {
+test('schema: TOP_LEVEL_KEYS has 43 entries (printTypeset, 2026-12-25) and includes formatVersion', () => {
   // 38 + generated (the Workshop's accepted items, new in 2.0) + removed (Recently removed) + printTocLinks (the print
   // interior's clickable contents, written only when on) + printPoemStart (where a poem starts in print, written only when set)
-  assert.equal(TOP_LEVEL_KEYS.length, 42);
-  assert.equal(new Set(TOP_LEVEL_KEYS).size, 42);
+  // + printTypeset (fine typesetting, on for every book: written only when off)
+  assert.equal(TOP_LEVEL_KEYS.length, 43);
+  assert.equal(new Set(TOP_LEVEL_KEYS).size, 43);
   assert.ok(TOP_LEVEL_KEYS.includes('formatVersion'));
   assert.equal(LIMITS.seriesMax, 120);
   assert.equal(LIMITS.researchFileMax, 25 * 1024 * 1024);

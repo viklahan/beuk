@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 // @ts-expect-error — a plain ES module, no type declarations
-import { LANGS, PAGE_PATH, generate, patternData } from '../tools/typeset/typeset.mjs';
+import { LANGS, PAGE_PATH, STUDIO_SCRIPTS, generate, patternData } from '../tools/typeset/typeset.mjs';
 
 /* The renderer's image is built from deploy/renderer alone, so the typesetting engine (src/typeset) stands there as one
    generated script. These hold the two together, as tests/engine-generated.test.ts does for the studio's page. */
@@ -14,11 +14,13 @@ import { LANGS, PAGE_PATH, generate, patternData } from '../tools/typeset/typese
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p: string) => readFileSync(path.join(REPO, p), 'utf8');
 
-test('the generated files are what src/typeset and vendor/hyphenation make now (run `npm run typeset` if this fails)', async () => {
+test('the generated files are what src/typeset, studio/src/typesetting and vendor/hyphenation make now (run `npm run typeset` if this fails)', async () => {
   const files = (await generate(false)) as Array<{ file: string; stale: boolean }>;
-  assert.equal(files.length, LANGS.length + 2);
-  const there = readdirSync(path.join(REPO, 'deploy/renderer/hyphenation')).sort();
-  assert.deepEqual(there, files.map((f) => path.basename(f.file)).filter((f) => f.endsWith('.json')).sort(), 'nothing left over from a language taken out');
+  assert.equal(files.length, 2 * (LANGS.length + 1) + 1 + STUDIO_SCRIPTS.length);
+  for (const dir of ['deploy/renderer/hyphenation', 'client/assets/typeset/hyphenation']) {
+    const there = readdirSync(path.join(REPO, dir)).sort();
+    assert.deepEqual(there, files.filter((f) => path.dirname(f.file) === dir).map((f) => path.basename(f.file)).sort(), 'nothing left over from a language taken out');
+  }
   assert.deepEqual(files.filter((f) => f.stale).map((f) => f.file), []);
 });
 
