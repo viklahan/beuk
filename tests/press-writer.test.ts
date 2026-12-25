@@ -255,6 +255,7 @@ test('pages another converter made are taken into the file at their places', () 
   assert.deepEqual([0, 1, 2].map((i) => c.convertPage(i).reason === null), [true, false, true]);
   const elsewhere = buildPdf(['<</Type /Catalog /Pages 2 0 R>>', '<</Type /Pages /Kids [3 0 R] /Count 1>>', '<</Type /Page /Parent 2 0 R /MediaBox [0 0 441 666] /Contents 4 0 R /Resources <</Font <</F 5 0 R>>>>>>', { dict: '', data: '0 0 0 1 k (two) Tj' }, '<</Type /Font /Marker (kept)>>']);
   assert.throws(() => c.takePages(elsewhere, [1, 2]), /the pages converted elsewhere are 1, not the 2/);
+  assert.throws(() => c.takePages(elsewhere, [0]), /page 1 came back .* with another page box/);
   c.takePages(elsewhere, [1]);
   const m = made(c);
   assert.deepEqual([0, 1, 2].map((i) => /\((\w+)\)/.exec(m.content(i))![1]), ['one', 'two', 'three']);

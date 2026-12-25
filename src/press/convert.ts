@@ -124,6 +124,13 @@ export class PressConverter {
       const src = pages[k];
       const page: Dict = new Map([['Type', N('Page')]] as [string, Obj][]);
       this.boxes(this.pages[i], page);
+      // Its content is placed by its own page box: another box or rotation
+      // than this book's page has would put everything somewhere else.
+      const theirs = this.numbersOf(from, src.get('MediaBox'));
+      const ours = page.get('MediaBox') as number[];
+      if (theirs.length !== 4 || theirs.some((v, n) => Math.abs(v - ours[n]) > 0.5) || (from.get(src.get('Rotate')) ?? 0) !== (page.get('Rotate') ?? 0)) {
+        throw new PressUnsupported(`page ${i + 1} came back from the other converter with another page box`);
+      }
       page.set('Resources', copy(src.get('Resources') ?? new Map()));
       if (src.has('Contents')) page.set('Contents', copy(src.get('Contents')!));
       this.result[i] = page;
@@ -187,6 +194,11 @@ export class PressConverter {
   }
 
   /* ------------------------------ pages ------------------------------ */
+
+  private numbersOf(file: PdfFile, o: Obj | undefined): number[] {
+    const a = file.get(o);
+    return Array.isArray(a) ? a.map((x) => file.get(x)).filter((x): x is number => typeof x === 'number') : [];
+  }
 
   private numbers(o: Obj | undefined, count: number, what: string): number[] {
     const a = this.file.get(o);
