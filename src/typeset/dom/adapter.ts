@@ -1485,8 +1485,9 @@ function check(el: Element, blocks: Block[], paged: Paged, g: Geometry, text: st
   return null;
 }
 
-/** Runs of right-to-left words, of other words, of digits; or one sign. */
-const RUNS = /(?:(?=[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}])\p{L}[\p{M}\u200c\u200d]*[ \t\n]*)+|(?:(?![\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}])\p{L}[\p{M}\u200c\u200d]*[ \t\n]*)+|\p{Nd}+|[^\s\u00ad\u200b-\u200f]\p{M}*/gu;
+/** Runs of right-to-left words, of other words, of digits; or one sign, or marks that stand on none of these (after a
+ *  space, or in an element of their own). */
+const RUNS = /(?:(?=[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}])\p{L}[\p{M}\u200c\u200d]*[ \t\n]*)+|(?:(?![\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}])\p{L}[\p{M}\u200c\u200d]*[ \t\n]*)+|(?:\p{Nd}\p{M}*)+|[^\s\u00ad\u200b-\u200f]\p{M}*/gu;
 
 /** The first line whose characters do not stand in the order the browser gives them in the undivided paragraph, or null.
  *  Every paragraph with letters written from right to left is laid out once more beside its lines, whole and as it was
@@ -1496,8 +1497,12 @@ function order(el: Element, blocks: Block[]): string | null {
   if (!paras.length) return null;
   const host = document.createElement('div');
   host.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;contain:strict;visibility:hidden';
+  // a drop cap is no part of its line's order: it stands at the edge, and in no width at all it goes below the quotation
+  // mark that comes before it. It stays in the copy, where the browser reads the line around it, and is not asked for
+  const aside = new WeakSet<Node>();
   const whole = paras.map((b) => {
-    const c = b.el.cloneNode(true) as HTMLElement;
+    const c = b.el.cloneNode(true) as HTMLElement, own = all(b.el, '*');
+    all(c, '*').forEach((e, k) => { if (b.para!.bidi!.out.has(own[k])) aside.add(e).add(own[k]); });
     c.style.cssText += `;display:block;position:static;width:0;margin:0;padding:0;text-indent:0;text-align:start;direction:${b.para!.bidi!.base ? 'rtl' : 'ltr'}`;
     for (const s of all(c, '.bk-d')) s.replaceWith(...Array.from(s.childNodes));
     for (const s of all(c, '.bk-h, .bk-m')) s.classList.remove('bk-h', 'bk-m');
@@ -1514,7 +1519,7 @@ function order(el: Element, blocks: Block[]): string | null {
   /** Where the first and the last character stand of every run of words of one direction and every number, and every
    *  sign: within such a run nothing can change places without its two ends changing. */
   const places = (line: Element): number[] => {
-    const out: number[] = [], w = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+    const out: number[] = [], w = document.createTreeWalker(line, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (n) => (n.nodeType === 3 ? NodeFilter.FILTER_ACCEPT : aside.has(n) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP));
     const at = (n: Text, x: number, y: number): void => {
       range.setStart(n, x); range.setEnd(n, y);
       const r = range.getBoundingClientRect();
@@ -1522,9 +1527,9 @@ function order(el: Element, blocks: Block[]): string | null {
     };
     for (let n = w.nextNode() as Text | null; n; n = w.nextNode() as Text | null) {
       for (const m of n.data.matchAll(RUNS)) {
-        const [first] = /^.\p{M}*/su.exec(m[0])!, [last] = /\P{M}\p{M}*$/su.exec(m[0].trimEnd())!;
+        const run = m[0].trimEnd(), [first] = /^.\p{M}*/su.exec(run)!;
         at(n, m.index, m.index + first.length);
-        if (first.length < m[0].trimEnd().length) at(n, m.index + m[0].trimEnd().length - last.length, m.index + m[0].trimEnd().length);
+        if (first.length < run.length) at(n, m.index + /\P{M}\p{M}*$/su.exec(run)!.index, m.index + run.length);
       }
     }
     return out;

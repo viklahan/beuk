@@ -235,6 +235,41 @@ describe('lines of both directions, in the browser', { skip, timeout: 180_000 },
     assert.deepEqual(seen.wrong, []);
   });
 
+  // a mark with no letter under it: after a space, a digit, a tag, a sign
+  const MARKS: Array<[string, string, string]> = [
+    ['a hamza after a space (a Kashmiri book)', 'ar', 'کتاب \u0655 تہٕ'], ['a hamza at the start of a paragraph\'s element', 'ar', '<em>\u0655کتاب</em> تہٕ'], ['a mark on a digit', 'ar', '14\u0655 کتاب 7\u0301'],
+    ['a mark after a tag', 'ar', '<em>کتاب</em>\u064e تہٕ'], ['a keycap', 'ar', 'کتاب 1\ufe0f\u20e3 تہٕ'], ['a pause mark after a space', 'ar', 'کتاب \u06da تہٕ \u06d6'], ['nikud on a digit', 'he', 'שלום 5\u05b8 עולם \u05b7'],
+  ];
+  for (const [what, lang, odd] of MARKS) test(`a mark that stands on no letter does not cost the section its setting: ${what}`, async () => {
+    const own = WORDS[lang === 'he' ? 'he' : 'ar'];
+    const { seen, report } = await set(book(lang, 'rtl', Array.from({ length: 6 }, (_, k) => `<p>${own.split(' ').slice(k).join(' ')} ${odd} (Vernier 14-B) ${own} ${odd} ${own}</p>`).join('\n')));
+    assert.deepEqual(report.left, []);
+    assert.ok(seen.lines > 12, `${seen.lines} lines`);
+    assert.deepEqual(seen.wrong, []);
+  });
+
+  const CAP = '.dropcap { float: left; font-size: 2.6em; line-height: 0.82; padding: 0.06em 0.14em 0 0; } .first { text-indent: 0; }';
+  const opening = (open: string): string => `<p class="first has-dropcap">${open}he master said, and showed them ${WORDS.ar} (Vernier 14-B, ${WORDS.he}) before the ferry had left the harbour for the last time that winter, and nobody on the quay spoke of ${WORDS.ar} again.</p>`;
+  const OPENS = ['“<span class="dropcap">T</span>', '<em>“<span class="dropcap">T</span></em>', '‘“<span class="dropcap">T</span>', '<span class="dropcap">“T</span>', '<span class="dropcap">T</span>'];
+
+  test('a quotation mark before the drop cap is no line in the wrong order', async () => {
+    for (const open of OPENS) {
+      const { seen, report } = await set(book('en', 'ltr', opening(open) + '\n' + paragraphs('en', 4, MIXED, 4)).replace('</style>', CAP + '</style>'));
+      assert.deepEqual(report.left, [], open);
+      assert.ok(seen.turned > 0, open);
+    }
+  });
+
+  test('the engine\'s own check refuses a section whose lines come out in the wrong order', async () => {
+    // the book's own style undoes what the engine writes to turn a stretch: the lines stand as they did before it did
+    const undo = '.bk-d { unicode-bidi: normal !important; direction: inherit !important; }';
+    for (const [lang, dir, body] of [['ar', 'rtl', paragraphs('ur', 8, MIXED, 7)], ['en', 'ltr', paragraphs('en', 8, [WORDS.ar + ' 14-16, ' + WORDS.he], 5)], ...OPENS.map((o) => ['en', 'ltr', opening(o)])]) {
+      const html = book(lang, dir, body).replace('</style>', CAP + '</style>');
+      assert.deepEqual((await set(html)).report.left, [], body.slice(0, 80));
+      assert.deepEqual((await set(html.replace('</style>', undo + '</style>'))).report.left.map((x) => x.reason), ['order'], body.slice(0, 80));
+    }
+  });
+
   test('a book without right-to-left letters holds nothing of this', async () => {
     const { seen, html } = await set(book('en', 'ltr', paragraphs('en', 40, MIXED, 9)));
     assert.equal(seen.turned, 0);

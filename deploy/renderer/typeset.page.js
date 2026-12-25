@@ -2573,14 +2573,18 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
     }
     return null;
   }
-  var RUNS = /(?:(?=[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}])\p{L}[\p{M}\u200c\u200d]*[ \t\n]*)+|(?:(?![\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}])\p{L}[\p{M}\u200c\u200d]*[ \t\n]*)+|\p{Nd}+|[^\s\u00ad\u200b-\u200f]\p{M}*/gu;
+  var RUNS = /(?:(?=[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}])\p{L}[\p{M}\u200c\u200d]*[ \t\n]*)+|(?:(?![\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}])\p{L}[\p{M}\u200c\u200d]*[ \t\n]*)+|(?:\p{Nd}\p{M}*)+|[^\s\u00ad\u200b-\u200f]\p{M}*/gu;
   function order(el, blocks) {
     const paras = blocks.filter((b) => b.para?.bidi);
     if (!paras.length) return null;
     const host = document.createElement("div");
     host.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;contain:strict;visibility:hidden";
+    const aside = /* @__PURE__ */ new WeakSet();
     const whole = paras.map((b) => {
-      const c = b.el.cloneNode(true);
+      const c = b.el.cloneNode(true), own = all(b.el, "*");
+      all(c, "*").forEach((e, k) => {
+        if (b.para.bidi.out.has(own[k])) aside.add(e).add(own[k]);
+      });
       c.style.cssText += `;display:block;position:static;width:0;margin:0;padding:0;text-indent:0;text-align:start;direction:${b.para.bidi.base ? "rtl" : "ltr"}`;
       for (const s of all(c, ".bk-d")) s.replaceWith(...Array.from(s.childNodes));
       for (const s of all(c, ".bk-h, .bk-m")) s.classList.remove("bk-h", "bk-m");
@@ -2595,7 +2599,7 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
     el.append(host);
     const range = document.createRange();
     const places = (line) => {
-      const out = [], w = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+      const out = [], w = document.createTreeWalker(line, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (n) => n.nodeType === 3 ? NodeFilter.FILTER_ACCEPT : aside.has(n) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP);
       const at = (n, x, y) => {
         range.setStart(n, x);
         range.setEnd(n, y);
@@ -2604,9 +2608,9 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
       };
       for (let n = w.nextNode(); n; n = w.nextNode()) {
         for (const m of n.data.matchAll(RUNS)) {
-          const [first] = /^.\p{M}*/su.exec(m[0]), [last] = /\P{M}\p{M}*$/su.exec(m[0].trimEnd());
+          const run = m[0].trimEnd(), [first] = /^.\p{M}*/su.exec(run);
           at(n, m.index, m.index + first.length);
-          if (first.length < m[0].trimEnd().length) at(n, m.index + m[0].trimEnd().length - last.length, m.index + m[0].trimEnd().length);
+          if (first.length < run.length) at(n, m.index + /\P{M}\p{M}*$/su.exec(run).index, m.index + run.length);
         }
       }
       return out;
