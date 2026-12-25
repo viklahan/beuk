@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Build studio/scripts/house-editor-model.manifest.json from a training kit output folder (Part 3.3).
+ * Build studio/scripts/house-editor-model.manifest.json from a model export folder (Part 3.3).
  *
  * - Reads aris.json from the model folder, refuses a rehearsal model ("rehearsal": true), and checks all
  *   label lists against the known label sets before writing anything.

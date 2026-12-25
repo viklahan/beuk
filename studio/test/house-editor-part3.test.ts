@@ -212,7 +212,7 @@ describe('3.1 & 3.2 same-origin guard, download hash check, card validation, and
     expect(hasModelMarker(manifest)).toBe(false);
   });
 
-  it('parseModelCard reads kit names (cut_line, max_tokens, skills), supports cut_line: null, and refuses missing/impossible values', () => {
+  it('parseModelCard reads snake_case card fields (cut_line, max_tokens, skills), supports cut_line: null, and refuses missing/impossible values', () => {
     const ok = parseModelCard(VALID_CARD);
     expect(ok.cutLine).toBe(0.83);
     expect(ok.maxTokens).toBe(512);
