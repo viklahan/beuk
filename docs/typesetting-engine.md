@@ -52,6 +52,9 @@ left alone (`width`). What is wider than its page makes Chromium shrink the whol
   Chromium would have made the book (`wide`).
 
 Only a bare backdrop is ever cut at the page's edge, and only when nothing else stands out beside it.
+If a print is shrunk all the same, the section at fault is found by printing the book by halves and left out alone; the
+engine is off (`shrunk`) only when no single section is to blame. A named `@page` is set when its size and margins are the
+ordinary page's; the sections on any other are left out (`page-size`).
 
 Nor may the engine cost a book its print. The plain print always has the job's whole time (`typesetUntil`): when the
 engine has not finished in its own, its browser is stopped and the book printed without it, `off; reason=time`.
@@ -69,6 +72,8 @@ renderer's Chromium then writes its pages another way than the one this was meas
 - A name is divided only where a line would else stand over 1.5 times its natural spaces; a short name, a part of a
   compound or an ending of two letters only where one would stand over twice them (`composeSparing`).
 - At most two hyphens in a row. Three lines of a paragraph at the head and foot of a page, two at a high cost.
+- What stands beside a paragraph (a drop cap's box, a note in the margin) ends on the paragraph's page, and a framed box
+  (a letter) never opens at a page's foot with one line in it.
 - A line that reads as a title though the book does not mark it as one ("NOTE 3", a line in capitals or small capitals, a
   single centred line) goes with two lines of what follows it. A wish, not a rule: never for a hole, an uneven pair or a
   stray line. Speech, and a name under a letter that closes on a comma, stay where they fall.
