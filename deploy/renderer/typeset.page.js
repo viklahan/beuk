@@ -1953,13 +1953,13 @@ var beukTypeset = (() => {
       return rtl ? r.left < box.right - g.width - out : r.right > box.left + g.width + out;
     });
     const bare = over.filter((x) => getComputedStyle(x).position === "absolute" && !(x.textContent ?? "").trim() && !(x instanceof HTMLImageElement) && !x.firstElementChild);
-    const was = bare.map((x) => x.style.display);
+    const was = bare.map((x) => x.getAttribute("style"));
     for (const x of bare) x.style.display = "none";
     const width = el.scrollWidth;
     const clear = bare.length > 0 && bare.length === over.length && width <= most && !textOutside(el, g.width, out).length;
     bare.forEach((x, k) => {
-      x.style.display = was[k];
-      if (!x.getAttribute("style")) x.removeAttribute("style");
+      if (was[k] === null) x.removeAttribute("style");
+      else x.setAttribute("style", was[k]);
     });
     return clear ? "backdrop" : width;
   }

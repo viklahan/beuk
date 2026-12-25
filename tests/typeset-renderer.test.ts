@@ -71,6 +71,7 @@ async function start(env: Record<string, string> = {}): Promise<{ url: string; p
   throw new Error('the renderer did not start');
 }
 
+const JPEG = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAGAAQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDIooor5E/SD//Z';
 const SENTENCES = [
   'The harbour office occupied the ground floor of a building which had once been considerably more important, and everyone in the town remembered it.',
   '“You will go,” her mother had said, not unkindly, in the kitchen doorway, with the rain coming down the valley and the telegram still damp on the dresser.',
@@ -255,6 +256,19 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     const set = await print(doc(body, { head: META({ hang: 1.5 }) })), plain = await print(doc(body));
     assert.match(set.typeset!, /^set=[23]; paragraphs/);
     assert.equal(words(set.pages), words(plain.pages));
+  });
+
+  test('an opening painted across the spread keeps its art: both halves are drawn where they are today', async () => {
+    const art = `<figure class="plate-page" style="margin: 0; height: 3in; break-after: page"><img src="${JPEG}" alt="A plate" style="width: 100%; height: 100%"/></figure>` +
+      `<header class="chapter-opening has-bd" style="position: relative"><div class="bd-layer bd-spread bd-page bd-baked" style="background-image:url(${JPEG})" aria-hidden="true"></div><h1>Two</h1></header>`;
+    const body = CHAPTERS.replace(/<section class="print-sec[^"]*" id="ps-2"[^>]*>/, '<section class="print-sec chapter-sec spread-sec" id="ps-2" data-start="verso">').replace('<h1>Two</h1>', art);
+    const css = '<style>.bd-layer { position: absolute; left: -.6in; top: -.6in; width: 9in; height: 9in; background-size: cover; }</style>';
+    const pictures = async (pdf: Uint8Array) => (await PDFDocument.load(pdf, { updateMetadata: false })).getPages()
+      .flatMap((p) => (p.node.Resources()?.lookupMaybe(PDFName.of('XObject'), PDFDict)?.keys() ?? []).map(String)).filter((k) => /Beuk(Plate|Spread)/.test(k)).map((k) => k.replace(/-.*/, ''));
+    const set = await print(doc(body, { head: META() + css })), plain = await print(doc(body, { head: css }));
+    assert.match(set.typeset!, /^set=[23]; paragraphs/);
+    assert.equal((await pictures(plain.pdf)).length, 2, 'the plate and the opening');
+    assert.deepEqual(await pictures(set.pdf), await pictures(plain.pdf));
   });
 
   test('a margin a box keeps to itself, and lines a hair off their height, leave no chapter out', async () => {
