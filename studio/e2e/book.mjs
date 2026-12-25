@@ -559,9 +559,10 @@ async function previewBrowse(page) {
   await page.waitForTimeout(300);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
-  const rail = await page.$$('#deskRail .desk-item');
-  if (rail.length > 1) {
-    await rail[rail.length - 1].click();
+  // (the desk draws its rows anew when a long book's pages are counted: the row that stands there is clicked, not one kept)
+  const rail = page.locator('#deskRail .desk-item');
+  if ((await rail.count()) > 1) {
+    await rail.last().click();
     await page.waitForTimeout(300);
   }
   return `the preview (${devs.length} devices, the hardcover opened and turned, pages turned, full screen, a desk row)`;
