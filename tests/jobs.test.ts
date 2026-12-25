@@ -8,7 +8,9 @@ import path from 'node:path';
 import { Client, createTestDb, registerUser, startTestServer, testConfig, type TestServer } from './helpers.js';
 import type { Db } from '../src/db.js';
 import { loadConfig } from '../src/config.js';
-import { ghostscriptPdfxArgs, pdfRenderProblem } from '../src/jobs/tools.js';
+import { lastPdfPages } from '../src/jobs/pages.js';
+import { ghostscriptPdfxArgs, parseTypesetHeader, pdfRenderProblem } from '../src/jobs/tools.js';
+import { withWrapPages } from '../src/book/wrap/build.js';
 
 /**
  * M5 jobs, end-to-end through the REAL adapters and child_process —
@@ -236,7 +238,7 @@ exit 0
         res.end('<html>definitely not a pdf</html>');
       } else {
         // a book with page-bottom notes: one section kept its notes at its end
-        res.writeHead(200, { 'content-type': 'application/pdf', 'x-beuk-footnotes': 'placed=3; kept=2; passes=9; fallback=ps-4:long:2' });
+        res.writeHead(200, { 'content-type': 'application/pdf', 'x-beuk-footnotes': 'placed=3; kept=2; passes=9; fallback=ps-4:long:2', 'x-beuk-typeset': 'set=6; left=ps-3:columns,ps-9:print-pages; paragraphs=80; kept=1; lines=900' });
         res.end(FAKE_RENDERED_PDF);
       }
     });
@@ -385,6 +387,9 @@ test('pdfx job on a print interior renders HTML to PDF first, then archives the 
   assert.equal(result.renderedPdfBytes, FAKE_RENDERED_PDF.length);
   // the renderer's account of the page-bottom notes rides the result
   assert.deepEqual(result.footnotes, { placed: 3, kept: 2, passes: 9, fallbacks: [{ section: 'ps-4', reason: 'long', notes: 2 }] });
+  // and so does the typesetting engine's: what it set, what it left and why; no PDF of this book came before
+  assert.deepEqual(result.typeset, { set: 6, off: null, left: [{ section: 'ps-3', reason: 'columns' }, { section: 'ps-9', reason: 'print-pages' }], stats: { paragraphs: 80, kept: 1, lines: 900 } });
+  assert.equal(result.previousPageCount, null);
   // Store-ready tie-in: the converted file's own facts ride the result.
   // The stub "conversion" is a bare PDF with no pages, no fonts and no
   // PDF/X declaration — and the inspection says exactly that.
@@ -713,4 +718,47 @@ test('failureCause: every way this server fails a job maps to one cause the Stor
   assert.equal(failureCause({ error: 'EPUBCheck ran (exit code 2) but produced no readable report, so no validation result exists.' }), 'tool');
   assert.equal(failureCause({ error: 'something new' }), 'unknown');
   assert.equal(failureCause({}), 'unknown');
+});
+
+test('the typesetting engine\'s header: what was set, what was left and why, a whole book left, and nothing claimed of anything else', () => {
+  assert.deepEqual(parseTypesetHeader('off; reason=language:fr'), { set: 0, off: 'language:fr', left: [], stats: {} });
+  assert.deepEqual(parseTypesetHeader('set=26; paragraphs=500; reset=2'), { set: 26, off: null, left: [], stats: { paragraphs: 500, reset: 2 } });
+  assert.deepEqual(parseTypesetHeader('set=1; left=ps-0:form, bad entry,ps-2:long-note')!.left, [{ section: 'ps-0', reason: 'form' }, { section: 'ps-2', reason: 'long-note' }]);
+  for (const v of [null, '', 'paragraphs=5', 'nonsense']) assert.equal(parseTypesetHeader(v), null);
+});
+
+test('the last finished PDF\'s page count: this writer\'s, this book\'s, the newest, and only of the book as it was last saved when asked', async () => {
+  const m = await newManuscript(alice), other = await newManuscript(alice);
+  const uid = (await db.query<{ user_id: string }>('select user_id from manuscripts where id = $1', [m])).rows[0].user_id;
+  const made = async (book: string, pages: number, at: string): Promise<string> => {
+    const e = await db.query<{ id: string }>(
+      `insert into exports (user_id, manuscript_id, format, filename, byte_size, sha256, created_at) values ($1, $2, 'print-html', 'a.html', 1, repeat('0', 64), $3) returning id`,
+      [uid, book, at],
+    );
+    const j = await db.query<{ id: string }>(
+      `insert into jobs (user_id, kind, source_export_id, status, result, finished_at) values ($1, 'pdfx', $2, 'done', $3, $4) returning id`,
+      [uid, e.rows[0].id, JSON.stringify({ inspection: { pageCount: pages } }), at],
+    );
+    return j.rows[0].id;
+  };
+  assert.equal(await lastPdfPages(db, uid, m), null);
+  await made(m, 300, '2026-01-01T00:00:00Z');
+  const last = await made(m, 312, '2026-02-01T00:00:00Z');
+  await made(other, 90, '2026-03-01T00:00:00Z');
+  assert.equal(await lastPdfPages(db, uid, m), 312);
+  assert.equal(await lastPdfPages(db, uid, m, { before: last }), 300);
+  assert.equal(await lastPdfPages(db, uid, m, { since: '2026-01-20T00:00:00Z' }), 312);
+  assert.equal(await lastPdfPages(db, uid, m, { since: '2026-02-20T00:00:00Z' }), null, 'saved since: that PDF is of another book');
+  assert.equal(await lastPdfPages(db, '00000000-0000-0000-0000-000000000000', m), null);
+  assert.equal(await lastPdfPages(db, uid, null), null);
+});
+
+test('a cover wrap from the shelf takes the finished PDF\'s page count, never over one the writer typed', () => {
+  const book = (wrap: object | undefined) => ({ sections: [], coverRecipe: { title: 'x', wrap } });
+  assert.equal((withWrapPages(book({ pages: 0, paper: 'cream' }), 312) as ReturnType<typeof book>).coverRecipe.wrap!['pages' as never], 312);
+  assert.equal((withWrapPages(book(undefined), 312) as ReturnType<typeof book>).coverRecipe.wrap!['pages' as never], 312);
+  const typed = book({ pages: 200 });
+  assert.equal(withWrapPages(typed, 312), typed);
+  const bare = { sections: [] };
+  assert.equal(withWrapPages(bare, 312), bare);
 });
