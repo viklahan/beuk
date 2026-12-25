@@ -110,8 +110,9 @@ export async function typesetBook({ html, config, page, plan, notes, skip = new 
   const sections = new Map();
   for (const s of report.sections) {
     // the pictures go back where they were
-    const data = (slices.get(s.id)?.html.match(LONG_DATA)) || [];
-    if (data.length !== s.packed || !s.html.startsWith('<section class="print-sec')) { report.left.push({ id: s.id, reason: 'data' }); continue; }
+    const was = slices.get(s.id)?.html ?? '';
+    const data = was.match(LONG_DATA) || [];
+    if (was.includes('\ue000') || data.length !== s.packed || !s.html.startsWith('<section class="print-sec')) { report.left.push({ id: s.id, reason: 'data' }); continue; }
     s.html = s.html.replace(/\ue000(\d+)\ue000/g, (_, k) => data[Number(k)]);
     sections.set(s.id, s);
   }
