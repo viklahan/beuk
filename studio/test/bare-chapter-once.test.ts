@@ -6,7 +6,7 @@
    a title of its own keeps its number before it. */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { sectionName } from '../src/book/outlineRows';
-import { CLEAR, docx, english, figures, importFile, setupImport, wp, type Got, type Sec } from './import-given';
+import { CLEAR, docx, english, figures, importFile, setupImport, wp, type Got, type Rec, type Sec } from './import-given';
 
 const PROSE = 'This is an ordinary paragraph of prose, long enough that nobody would take it for a heading.';
 beforeAll(async () => {
@@ -47,5 +47,15 @@ describe('a chapter whose heading was only "Chapter One" is named once, everywhe
     expect(all).not.toMatch(/Chapter One:\s*Chapter One/);
     expect(all).not.toContain('<p class="chapter-number">Chapter One</p>');
     expect(all).toContain('<p class="chapter-number">Chapter Two</p>');
+  }, 120_000);
+
+  it('the EPUB brought in again is the same book: "Chapter One" is number One still, and is said once in the next export', async () => {
+    const g = await book();
+    const z = new ((globalThis as Rec).JSZip as new () => { file: (p: string, s: unknown, o?: Rec) => void; generateAsync: (o: Rec) => Promise<Uint8Array> })();
+    for (const f of g.api.epubFiles('generic') as { path: string; content: string; binary?: boolean }[]) z.file(f.path, f.content, f.binary ? { base64: true } : undefined);
+    const b = await importFile('bare.epub', await z.generateAsync({ type: 'uint8array' }), '');
+    expect(chapters(b).map((c) => [c.number, c.title])).toEqual([['One', 'Chapter One'], ['Two', 'The Muster'], ['3', 'Chapter 3']]);
+    const all = (b.api.epubFiles('generic') as { content: string }[]).map((f) => String(f.content)).join('\n');
+    expect(all).not.toMatch(/<p class="chapter-number">Chapter (?:1|One)<\/p>/);
   }, 120_000);
 });

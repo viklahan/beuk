@@ -483,7 +483,7 @@ test('Shahmukhi is not pa: Gurmukhi prose with Shahmukhi in it is pa; Shahmukhi 
    Bodo, Dogri, Konkani, Maithili, Sanskrit, Kashmiri, Sindhi, Manipuri and Santali given a pack.
    sa-1 is the Gita (sourced, above). The other lines are made here of each language's own small words and are no
    literature: they test which words the detector hears, not the language. */
-const NINE = ['brx', 'doi', 'kok', 'mai', 'sa', 'ks', 'sd', 'mni', 'sat'];
+const NINE = ['brx', 'doi', 'kok', 'mai', 'sa', 'ks', 'sd', 'mni-Mtei', 'sat'];
 const packs = sandbox.LANG_PACKS as Record<string, unknown>;
 const withPacks = (codes: string[], run: () => void) => {
   const had = codes.filter((c) => !packs[c]);
@@ -502,7 +502,7 @@ const OWN: Record<string, string> = {
   mai: 'ओ नदीक कात मे ठाढ़ छलाह आ हुनक संग कियो नहि छल। एहि गाम मे सभ लोक सुतल अछि, आ ओहि घर मे इजोत अछि, सँझुका गप्प सँ ओ प्रसन्न छथि।',
   ks: 'سُہ اوس دٔریاوس پؠٹھ تہٕ تَمِس سۭتؠ اوس نہٕ کانٛہہ۔ گامس منٛز چھُ سوٗرُے شؠنٛگِتھ، تہٕ اکھ گَرٕ چھُ منٛز پرٛزلان۔',
   sd: 'هو درياهه جي ڪناري تي بيٺو هو ۽ ان سان گڏ ڪير به نه هو. ڳوٺ ۾ سڀ ماڻهو ستل آهن ۽ هڪ گھر ۾ ڏيئو ٻري ٿو.',
-  mni: 'ꯃꯍꯥꯛ ꯇꯨꯔꯦꯜ ꯃꯄꯥꯟꯗ ꯂꯦꯞꯂꯝꯃꯤ ꯑꯗꯨꯒ ꯃꯍꯥꯛꯀ ꯂꯣꯏꯅꯕ ꯀꯅꯥꯁꯨ ꯂꯩꯔꯝꯗꯦ꯫',
+  'mni-Mtei': 'ꯃꯍꯥꯛ ꯇꯨꯔꯦꯜ ꯃꯄꯥꯟꯗ ꯂꯦꯞꯂꯝꯃꯤ ꯑꯗꯨꯒ ꯃꯍꯥꯛꯀ ꯂꯣꯏꯅꯕ ꯀꯅꯥꯁꯨ ꯂꯩꯔꯝꯗꯦ꯫',
   sat: 'ᱩᱱᱤ ᱫᱚ ᱜᱟᱰᱟ ᱟᱲᱮ ᱨᱮ ᱛᱤᱸᱜᱩ ᱠᱟᱱ ᱛᱟᱦᱮᱸ ᱟᱨ ᱩᱱᱤ ᱥᱟᱶ ᱚᱠᱚᱭ ᱦᱚᱸ ᱵᱟᱝ ᱛᱟᱦᱮᱸ ᱠᱟᱱ ᱛᱟᱭᱟ᱾',
 };
 const own9 = (code: string) => (code === 'sa' ? sample9('sa-1') : `${OWN[code]!} `.repeat(4));
@@ -527,7 +527,7 @@ test('with all nine there, the texts of the languages Beuk had are read exactly 
 test('a text whose letters are mostly not Latin is never given a Latin-script language, whatever Latin words stand in it', () => {
   const latin = ' Henrik Lindholm, Marta Kovac, Brno, Praha 1938 a je to na se v ze';
   withoutPacks(NINE, () => {
-    for (const code of ['mni', 'sat']) assert.equal(show(detect((`${OWN[code]!} `.repeat(3) + latin).repeat(4))), 'no signal', code);
+    for (const code of ['mni-Mtei', 'sat']) assert.equal(show(detect((`${OWN[code]!} `.repeat(3) + latin).repeat(4))), 'no signal', code);
     /* Sinhala and Georgian: scripts Beuk has no book language in */
     assert.equal(show(detect(('ඔහු ගඟ අසල සිටගෙන සිටියේය ගමේ සියල්ලෝම නිදාගෙන සිටියහ '.repeat(3) + latin).repeat(4))), 'no signal');
     assert.equal(show(detect(('ის მდინარის პირას იდგა და სოფელში ყველას ეძინა იმ დილით ნისლი იყო '.repeat(3) + latin).repeat(4))), 'no signal');

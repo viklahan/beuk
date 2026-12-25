@@ -19,6 +19,7 @@ const text = (g: Got) => g.secs.map((s) => s.content || '').join('\n\n');
 const md = (lines: string[]) => importFile('book.md', null, lines.join('\n\n'));
 const txt = (lines: string[]) => importFile('book.txt', null, lines.join('\n\n'));
 type P = [string, boolean?];
+const h2 = (t: string) => wp(t, true).replace('Heading1', 'Heading2');
 const word = async (ps: P[]) => importFile('book.docx', await docx(ps.map(([t, h]) => wp(t, h)).join('')), '');
 
 /* (Hindi's and Marathi's Valhalla books open on "प्रारंभिक पृष्ठ", "front pages", which names no page, as "Front Matter" names
@@ -259,6 +260,18 @@ describe('what is read exactly as before', () => {
       const g = await word([[w + ' 1'], ['Mist', true], [EN], [w + ' 2'], ['The Quay', true], [EN]]);
       expect(text(g)).toContain(w + ' 2');
     }
+  }, 120_000);
+  it('Sindhi whose headings hold none of its own letters: the text says whose باب it is, for chapters and for chapters under Parts', async () => {
+    const SD = 'هو درياهه جي ڪناري تي بيٺو هو ۽ ان سان گڏ ڪير به نه هو. ڳوٺ ۾ سڀ ماڻهو ستل آهن ۽ هڪ گھر ۾ ڏيئو ٻري ٿو.';
+    const g = await md(['# باب ۱: نصف النهار', SD, '# باب ۲: نصف الليل', SD]);
+    expect(shape(g)).toEqual([['body:chapter', '۱', 'نصف النهار'], ['body:chapter', '۲', 'نصف الليل']]);
+    const p = await importFile('b.docx', await docx([wp('حصو ۱: صبح', true), h2('باب ۱: نصف النهار'), wp(SD), h2('باب ۲: نصف الليل'), wp(SD), wp('حصو ۲: شام', true), h2('باب ۳: سحر'), wp(SD)].join('')), '');
+    expect(shape(p).map((x) => x.slice(1))).toEqual([['۱', 'صبح'], ['۱', 'نصف النهار'], ['۲', 'نصف الليل'], ['۲', 'شام'], ['۳', 'سحر']]);
+  }, 120_000);
+  it('an Arabic book that quotes a line of Urdu stays an Arabic book', async () => {
+    const AR9 = 'كان حارس المنارة العجوز يصعد كل صباح الدرجات الحجرية وينظر إلى البحر الذي يلمع تحت الشمس. '.repeat(8);
+    const g = await word([['باب ۱'], ['النهر', true], [AR9], ['یہ گاؤں ہے'], ['باب ۲'], ['الضفة', true], [AR9]]);
+    expect(text(g)).toContain('باب ۲');
   }, 120_000);
   it('Arabic and Persian: باب is a door there, and a chapter that Beuk leaves as it was', async () => {
     const AR = 'كان الصباح باردا على النهر ولم يكن أحد من أهل القرية قد استيقظ بعد فوقف وحده على الضفة ينتظر.';

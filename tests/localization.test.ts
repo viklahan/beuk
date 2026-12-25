@@ -300,9 +300,7 @@ test('l10n book: the detector, its function words and the script faces name only
 
 test('l10n book: every book language can be detected, or is listed as pick-by-hand', () => {
   // Detection can't tell en-GB from en by its words; the writer picks it.
-  // The nine of 2026-12-25 (BEUK:nineindic) are picked by hand until the import's language guess knows them: take each
-  // off here, and its card in client/site/index.html to data-detect="text", when it does.
-  const PICK_BY_HAND = ['en-GB', 'mai', 'kok', 'doi', 'brx', 'sa', 'ks', 'sd', 'sat', 'mni-Mtei'];
+  const PICK_BY_HAND = ['en-GB'];
   const det = ['detectLanguageInText', 'arabicScriptLang', 'cyrillicLang'].flatMap((f) => stringLiterals(fnNamed(f)));
   const reach = new Set(det.filter((s) => s in LANG_PACKS));
   const unreachable = BOOK_CODES.filter((c) => !reach.has(c) && !PICK_BY_HAND.includes(c));

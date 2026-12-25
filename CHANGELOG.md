@@ -7,8 +7,9 @@ to make well.
 ## 2026-12-25 — Nine more Indian languages for your book
 
 You can now write a book in Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri (in Meetei Mayek), Sanskrit, Santali (in
-Ol Chiki) or Sindhi. Choose the language in Settings; Beuk does not recognise these nine by their text yet. Each has a
-font for its letters on screen, in the EPUB and in the PDF, and Kashmiri and Sindhi books run from right to left.
+Ol Chiki) or Sindhi. Bring in a manuscript and Beuk recognises the language from its text, or choose it in Settings. Each
+has a font for its letters on screen, in the EPUB and in the PDF, and Kashmiri and Sindhi books run from right to left.
+A Manipuri book in Bengali letters is still taken for a Bengali one.
 
 Chapter headings use the language's own word, and the contents page too, except in Bodo and Dogri, where it still says
 "Contents". No native reader has checked these words yet, so please tell us if one is wrong. The other words a book
@@ -24,10 +25,14 @@ or in words. The preface, the appendices, the bibliography and the index come in
 numbered chapters. The same words inside a sentence stay in the sentence.
 
 Beuk also no longer names a language it is not sure of. A Sanskrit or Konkani book was called Hindi, a Sindhi one Urdu, and
-a Santali one could be called Czech. If the book's language is not one Beuk makes books in, Beuk now says it cannot tell,
-and you choose. A Marathi file that Word had marked as English is read as Marathi.
+a Santali one could be called Czech. Each is now called what it is. If the book's language is not one Beuk makes books in,
+Beuk says it cannot tell, and you choose. A Marathi file that Word had marked as English is read as Marathi.
 
-On the finished page, a chapter with a title still has the English word "Chapter" before its number.
+On the finished page, a chapter with a title has its number after the book's own word for "Chapter" in the nine new
+languages above. In the other Indian languages the word before the number is still the English "Chapter".
+
+An EPUB from Beuk with a chapter called only "Chapter One" can be brought in again and keeps that number. It used to come
+back with a second one, "Chapter 1" over "Chapter One".
 
 ## 2026-12-25 — Finely set pages, and a preview that shows them
 

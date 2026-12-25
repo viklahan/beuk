@@ -91,6 +91,19 @@ test('nine languages: each is a book language with its own names and CLDR\'s quo
   for (const [code, p] of Object.entries(studio.packs)) if (!(code in FACTS)) assert.deepEqual([p.words, p.joined], [undefined, undefined], `${code} is as it was`);
 });
 
+test('the number after a chapter word is read back: every word a pack prints for "Chapter", with whatever number the writer gave', () => {
+  const read = vm.runInNewContext(`${slice('const MATTER_HEADINGS = {', '      function parseChapterHeading(').replace(/function parseChapterHeading\($/, '')}\n indicChapterNumber`) as (line: string, sure?: boolean) => string;
+  for (const [code, p] of Object.entries(studio.packs)) {
+    const w = p.words?.chapter;
+    if (w) for (const n of ['1', '२', 'Two', '4a', 'Twenty-One']) assert.equal(read(`${w} ${n}`, true), n, `${code}: ${w} ${n}`);
+  }
+  assert.equal(read('Chapter २', true), '२', 'as the EPUB of a Marathi book prints it');
+  assert.equal(read('प्रकरण २: घाट', true), '२', 'the number, not the title after it');
+  assert.equal(read('The Harbour', true), '', 'no chapter word');
+  // a line the file does not call a chapter's number: only a label with a number read here, and never the Arabic script
+  assert.deepEqual([read('अध्याय Two'), read('باب 2'), read('अध्याय 2')], ['', '', '2']);
+});
+
 test('nine languages: a Word file\'s w:lang names one only in the script Beuk has it in', () => {
   const want: Record<string, string | null> = {
     'mai-IN': 'mai', 'kok-IN': 'kok', 'gom-Deva-IN': 'kok', 'kok-Latn-IN': null, 'doi-IN': 'doi', 'brx-IN': 'brx', 'sa-IN': 'sa',
