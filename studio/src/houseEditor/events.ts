@@ -1,8 +1,9 @@
 /* Part 2.2 — Event, passage, speaker, and filter-verdict types for the reading engine, plus the single SceneReader
-   interface that a trained model (Part 3) or a test fake sits behind, and per-check switches (all off by default). */
+   interface that a trained model (Part 3) or a test fake sits behind, per-check switches (all off by default),
+   and runtime validation for model/cache payloads. */
 
 /** Bumped whenever the cached SceneReading shape changes; folded into every scene fingerprint. */
-export const EVENT_FORMAT_VERSION = 1;
+export const EVENT_FORMAT_VERSION = 2;
 
 export type Change =
   | 'has'
@@ -33,8 +34,27 @@ export const CHANGES: readonly Change[] = [
   'tells',
 ];
 
+const CHANGE_SET = new Set<string>(CHANGES);
+const WHEN_SET = new Set<string>(['now', 'earlier', 'only said']);
+
+export type PassageKind = 'dialogue' | 'action' | 'thought' | 'backstory' | 'summary' | 'description' | 'other';
+export const PASSAGE_KINDS: readonly PassageKind[] = [
+  'dialogue',
+  'action',
+  'thought',
+  'backstory',
+  'summary',
+  'description',
+  'other',
+];
+const PASSAGE_KIND_SET = new Set<string>(PASSAGE_KINDS);
+const VERDICT_SET = new Set<string>(['cut', 'keep', 'not one']);
+
 /** A mention inside a scene (character offsets relative to the scene). `person` is a Covenant id, or null when unclear. */
 export type Mention = { text: string; s: number; e: number; person: string | null };
+
+/** Offsets-only form stored in IndexedDB (`beuk-house-editor`) so no prose copies are persisted on disk. */
+export type StoredMention = { s: number; e: number; person: string | null };
 
 export type SceneEvent = {
   /** The sentence span, relative to the scene. */
@@ -49,7 +69,11 @@ export type SceneEvent = {
   p: number;
 };
 
-export type PassageKind = 'dialogue' | 'action' | 'thought' | 'backstory' | 'summary' | 'description' | 'other';
+export type StoredSceneEvent = Omit<SceneEvent, 'who' | 'what' | 'to'> & {
+  who: StoredMention | null;
+  what: StoredMention | null;
+  to: StoredMention | null;
+};
 
 export type Passage = {
   s: number;
@@ -75,6 +99,13 @@ export type FilterVerdict = {
 
 export type SceneReading = {
   events: SceneEvent[];
+  passages: Passage[];
+  speakers: SpeakerMention[];
+  filters?: FilterVerdict[];
+};
+
+export type StoredSceneReading = {
+  events: StoredSceneEvent[];
   passages: Passage[];
   speakers: SpeakerMention[];
   filters?: FilterVerdict[];
@@ -151,3 +182,135 @@ export type SceneReader = {
   checks?: Partial<CheckSwitches>;
   readScene: (input: SceneReadInput, signal?: AbortSignal) => Promise<SceneReading>;
 };
+
+/* ---- Runtime validation & offsets-only dehydration/hydration ---- */
+
+const isRec = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isIntSpan = (s: unknown, e: unknown, maxLen?: number): boolean =>
+  typeof s === 'number' &&
+  typeof e === 'number' &&
+  Number.isInteger(s) &&
+  Number.isInteger(e) &&
+  s >= 0 &&
+  e >= s &&
+  (maxLen === undefined || e <= maxLen);
+const isProb = (p: unknown): p is number => typeof p === 'number' && Number.isFinite(p) && p >= 0 && p <= 1;
+const isPersonRef = (v: unknown): v is string | null => v === null || (typeof v === 'string' && v.length > 0);
+
+function validateMention(v: unknown, sceneText: string | undefined, requireText: boolean): Mention | null | undefined {
+  if (v === null) return null;
+  if (!isRec(v)) return undefined;
+  const maxLen = sceneText !== undefined ? sceneText.length : undefined;
+  if (!isIntSpan(v.s, v.e, maxLen) || !isPersonRef(v.person)) return undefined;
+  const s = v.s as number;
+  const e = v.e as number;
+  const person = v.person as string | null;
+  if (requireText) {
+    if (typeof v.text !== 'string') return undefined;
+    return { text: v.text, s, e, person };
+  }
+  const text = sceneText !== undefined ? sceneText.slice(s, e) : typeof v.text === 'string' ? v.text : '';
+  return { text, s, e, person };
+}
+
+/** Validate a SceneReading returned by a reader or loaded from cache.
+ *  When `sceneText` is provided and `allowOffsetsOnly` is true, Mention `text` is hydrated from `sceneText.slice(s, e)`.
+ *  Returns null if any field is missing, wrong type, unknown enum, or out-of-bounds. */
+export function validateSceneReading(
+  raw: unknown,
+  sceneText?: string,
+  allowOffsetsOnly = false,
+): SceneReading | null {
+  if (!isRec(raw)) return null;
+  if (!Array.isArray(raw.events) || !Array.isArray(raw.passages) || !Array.isArray(raw.speakers)) return null;
+  if (raw.filters !== undefined && !Array.isArray(raw.filters)) return null;
+  const maxLen = sceneText !== undefined ? sceneText.length : undefined;
+
+  const events: SceneEvent[] = [];
+  for (const item of raw.events) {
+    if (!isRec(item)) return null;
+    if (!isIntSpan(item.s, item.e, maxLen)) return null;
+    if (typeof item.change !== 'string' || !CHANGE_SET.has(item.change)) return null;
+    if (typeof item.when !== 'string' || !WHEN_SET.has(item.when)) return null;
+    if (!isProb(item.p)) return null;
+    const who = validateMention(item.who, sceneText, !allowOffsetsOnly);
+    const what = validateMention(item.what, sceneText, !allowOffsetsOnly);
+    const to = validateMention(item.to, sceneText, !allowOffsetsOnly);
+    if (who === undefined || what === undefined || to === undefined) return null;
+    events.push({
+      s: item.s as number,
+      e: item.e as number,
+      change: item.change as Change,
+      when: item.when as SceneEvent['when'],
+      who,
+      what,
+      to,
+      p: item.p,
+    });
+  }
+
+  const passages: Passage[] = [];
+  for (const item of raw.passages) {
+    if (!isRec(item)) return null;
+    if (!isIntSpan(item.s, item.e, maxLen)) return null;
+    if (typeof item.weather !== 'boolean' || !isProb(item.p)) return null;
+    if (typeof item.kind !== 'string' || !PASSAGE_KIND_SET.has(item.kind)) return null;
+    passages.push({
+      s: item.s as number,
+      e: item.e as number,
+      weather: item.weather,
+      p: item.p,
+      kind: item.kind as PassageKind,
+    });
+  }
+
+  const speakers: SpeakerMention[] = [];
+  for (const item of raw.speakers) {
+    if (!isRec(item)) return null;
+    if (!isIntSpan(item.s, item.e, maxLen) || !isPersonRef(item.person) || !isProb(item.p)) return null;
+    speakers.push({ s: item.s as number, e: item.e as number, person: item.person, p: item.p });
+  }
+
+  let filters: FilterVerdict[] | undefined;
+  if (raw.filters !== undefined) {
+    filters = [];
+    for (const item of raw.filters) {
+      if (!isRec(item)) return null;
+      if (!isIntSpan(item.s, item.e, maxLen)) return null;
+      if (typeof item.verb !== 'string') return null;
+      if (typeof item.verdict !== 'string' || !VERDICT_SET.has(item.verdict)) return null;
+      if (!isProb(item.p)) return null;
+      if (item.cutLine !== undefined && !isProb(item.cutLine)) return null;
+      filters.push({
+        s: item.s as number,
+        e: item.e as number,
+        verb: item.verb,
+        verdict: item.verdict as FilterVerdict['verdict'],
+        p: item.p,
+        ...(item.cutLine !== undefined ? { cutLine: item.cutLine } : {}),
+      });
+    }
+  }
+
+  return { events, passages, speakers, ...(filters ? { filters } : {}) };
+}
+
+/** Strip prose `Mention.text` before writing to IndexedDB so the cache stores offsets only. */
+export function stripReadingText(reading: SceneReading): StoredSceneReading {
+  const stripM = (m: Mention | null): StoredMention | null => (m ? { s: m.s, e: m.e, person: m.person } : null);
+  return {
+    events: reading.events.map((ev) => ({
+      s: ev.s,
+      e: ev.e,
+      change: ev.change,
+      when: ev.when,
+      who: stripM(ev.who),
+      what: stripM(ev.what),
+      to: stripM(ev.to),
+      p: ev.p,
+    })),
+    passages: reading.passages.map((p) => ({ s: p.s, e: p.e, weather: p.weather, p: p.p, kind: p.kind })),
+    speakers: reading.speakers.map((s) => ({ s: s.s, e: s.e, person: s.person, p: s.p })),
+    ...(reading.filters ? { filters: reading.filters.map((f) => ({ ...f })) } : {}),
+  };
+}

@@ -145,9 +145,15 @@ function normalizeObject(raw: string): NormObj | null {
   return { full, head, display };
 }
 
-/** Loss/destruction cues turning a `puts down` event into an object leaving possession permanently (vs merely setting down). */
-const LOSS_DESTROY_RE =
-  /\b(?:lost|misplaced|burned|burnt|torched|incinerated|broke|broken|shattered|smashed|crushed|melted|destroyed|ruined|threw\s+(?:[\p{L}'-]+\s+){0,4}away|tossed\s+(?:[\p{L}'-]+\s+){0,4}away|flung\s+(?:[\p{L}'-]+\s+){0,4}away|cast\s+(?:[\p{L}'-]+\s+){0,4}away|hurled\s+(?:[\p{L}'-]+\s+){0,4}away|discarded|abandoned|sold|pawne?d|sank|drowned|dropped\s+(?:[\p{L}'-]+\s+){0,4}into\s+(?:the\s+)?(?:sea|river|lake|ocean|fire|flames|well|water|abyss|chasm|furnace|hearth|grate))\b/iu;
+/** Permanent destruction cues (item is gone for good — another holder cannot set it down to return it). */
+const PERMANENT_DESTROY_RE =
+  /\b(?:burned|burnt|torched|incinerated|broke|broken|shattered|smashed|crushed|melted|destroyed|ruined|sank|drowned|dropped\s+(?:[\p{L}'-]+\s+){0,4}into\s+(?:the\s+)?(?:sea|river|lake|ocean|fire|flames|well|water|abyss|chasm|furnace|hearth|grate))\b/iu;
+
+/** Loss/destruction cues turning a `puts down` event into an object leaving possession (vs merely setting down). */
+const LOSS_DESTROY_RE = new RegExp(
+  `${PERMANENT_DESTROY_RE.source}|\\b(?:lost|misplaced|threw\\s+(?:[\\p{L}'-]+\\s+){0,4}away|tossed\\s+(?:[\\p{L}'-]+\\s+){0,4}away|flung\\s+(?:[\\p{L}'-]+\\s+){0,4}away|cast\\s+(?:[\\p{L}'-]+\\s+){0,4}away|hurled\\s+(?:[\\p{L}'-]+\\s+){0,4}away|discarded|abandoned|sold|pawne?d)\\b`,
+  'iu',
+);
 
 /** Recovery/acquisition cues showing how the character legitimately got the item back (silences `object`). */
 const RECOVERY_RE =
@@ -156,18 +162,34 @@ const RECOVERY_RE =
 /** Multiplicity cues inside a sentence showing two things share the same noun. */
 const MULTI_OBJ_CUE_RE = /\b(?:another|second|third|other|spare|extra|duplicate|two|both|each|pair\s+of|matching|twin)\b/i;
 
-/** Pre-scan all non-backstory scenes to detect object names shared by two distinct things in the book. */
+type ObjectAmbiguity = { ambiguousHeads: Set<string>; ambiguousFulls: Set<string> };
+
+/** Pre-scan all non-backstory scenes to detect object names shared by two distinct things in the book.
+ *  - Someone who `has` X and later `gives` X is ONE holder of ONE thing (subtract transfer chain after full scan).
+ *  - When two distinct modified phrases share a head noun ("brass key" and "iron key"), ONLY the bare head ("key")
+ *    is marked ambiguous; each modified phrase is still tracked as its own distinct object. */
 function findAmbiguousObjectNames(
   scenes: readonly BookScene[],
   people: readonly Person[],
   byId: ReadonlyMap<string, Person>,
   who: ReturnType<typeof whoIs>,
-): Set<string> {
-  const ambiguous = new Set<string>();
+): ObjectAmbiguity {
+  const ambiguousHeads = new Set<string>();
+  const ambiguousFulls = new Set<string>();
   const modifiersByHead = new Map<string, Set<string>>();
-  // Track people who hold an object without ever receiving it via a `gives` transfer
-  const independentHolders = new Map<string, Set<string>>();
-  const transferred = new Map<string, Set<string>>(); // head -> people who gave or received it
+  const holdersByHead = new Map<string, Set<string>>();
+  const transferredByHead = new Map<string, Set<string>>();
+  const holdersByFull = new Map<string, Set<string>>();
+  const transferredByFull = new Map<string, Set<string>>();
+
+  const addTo = (map: Map<string, Set<string>>, key: string, id: string) => {
+    let set = map.get(key);
+    if (!set) {
+      set = new Set();
+      map.set(key, set);
+    }
+    set.add(id);
+  };
 
   for (const sc of scenes) {
     if (!sc.reading || isMostlyBackstory(sc.reading)) continue;
@@ -180,9 +202,12 @@ function findAmbiguousObjectNames(
       if (!obj) continue;
 
       const senText = sc.text.slice(ev.s, ev.e);
-      if (MULTI_OBJ_CUE_RE.test(ev.what.text) || new RegExp(`${MULTI_OBJ_CUE_RE.source}\\s+(?:[a-z-]+\\s+)?${esc(obj.head)}s?\\b`, 'i').test(senText)) {
-        ambiguous.add(obj.head);
-        ambiguous.add(obj.full);
+      if (
+        MULTI_OBJ_CUE_RE.test(ev.what.text) ||
+        new RegExp(`${MULTI_OBJ_CUE_RE.source}\\s+(?:[a-z-]+\\s+)?${esc(obj.head)}s?\\b`, 'i').test(senText)
+      ) {
+        ambiguousHeads.add(obj.head);
+        ambiguousFulls.add(obj.full);
       }
 
       if (obj.full !== obj.head) {
@@ -192,39 +217,61 @@ function findAmbiguousObjectNames(
       }
 
       const actor = resolveMentionPerson(ev.who, people, byId, who);
-      if (!actor) continue;
+      const recipient = ev.change === 'gives' ? resolveMentionPerson(ev.to, people, byId, who) : null;
       if (ev.change === 'gives' && ev.when === 'now') {
-        const chain = transferred.get(obj.head) ?? new Set<string>();
-        chain.add(actor.id);
-        const recipient = resolveMentionPerson(ev.to, people, byId, who);
-        if (recipient) chain.add(recipient.id);
-        transferred.set(obj.head, chain);
-      } else if (ev.change === 'has') {
-        const chain = transferred.get(obj.head);
-        // Only count as an independent holder if this person was never part of a `gives` chain for this item
-        if (!chain || !chain.has(actor.id)) {
-          const holders = independentHolders.get(obj.head) ?? new Set<string>();
-          holders.add(actor.id);
-          independentHolders.set(obj.head, holders);
+        if (actor) {
+          addTo(transferredByHead, obj.head, actor.id);
+          addTo(transferredByFull, obj.full, actor.id);
         }
+        if (recipient) {
+          addTo(transferredByHead, obj.head, recipient.id);
+          addTo(transferredByFull, obj.full, recipient.id);
+        }
+      } else if (ev.change === 'has' && actor) {
+        addTo(holdersByHead, obj.head, actor.id);
+        addTo(holdersByFull, obj.full, actor.id);
       }
     }
   }
 
   for (const [head, mods] of modifiersByHead) {
     if (mods.size >= 2) {
-      // Two distinct modified things share this head noun ("brass key" & "iron key") -> bare "key" is ambiguous
-      ambiguous.add(head);
+      // Two distinct modified phrases share this head noun ("brass key" & "iron key"): bare "key" is unclear,
+      // while "brass key" and "iron key" stay tracked separately unless individually ambiguous.
+      ambiguousHeads.add(head);
     }
   }
-  for (const [head, holders] of independentHolders) {
-    const chain = transferred.get(head);
-    // Two distinct independent holders, OR an unrelated third person holds the same item outside a transfer chain -> two things share the name
-    if (holders.size >= 2 || (holders.size >= 1 && chain && chain.size > 0)) {
-      ambiguous.add(head);
+
+  for (const [head, holders] of holdersByHead) {
+    if (ambiguousHeads.has(head)) continue;
+    const chain = transferredByHead.get(head);
+    const outside = [...holders].filter((id) => !chain?.has(id));
+    if (outside.length >= 2 || (outside.length >= 1 && chain && chain.size > 0)) {
+      ambiguousHeads.add(head);
+      ambiguousFulls.add(head);
     }
   }
-  return ambiguous;
+
+  for (const [full, holders] of holdersByFull) {
+    const chain = transferredByFull.get(full);
+    const outside = [...holders].filter((id) => !chain?.has(id));
+    if (outside.length >= 2 || (outside.length >= 1 && chain && chain.size > 0)) {
+      ambiguousFulls.add(full);
+    }
+  }
+
+  return { ambiguousHeads, ambiguousFulls };
+}
+
+/** Resolve the ledger tracking key for an object, or null when ambiguous.
+ *  - If the head noun is shared by distinct modified items, bare head returns null while modified items track separately.
+ *  - If the head noun is unique, both "the brass compass" and "the compass" map to the same key. */
+function objectTrackKey(obj: NormObj, amb: ObjectAmbiguity): string | null {
+  if (amb.ambiguousHeads.has(obj.head)) {
+    if (obj.full === obj.head) return null;
+    return amb.ambiguousFulls.has(obj.full) ? null : obj.full;
+  }
+  return amb.ambiguousFulls.has(obj.full) ? null : obj.head;
 }
 
 /* ---- Injury helpers (2.4 `injury`) ---- */
@@ -247,13 +294,33 @@ const sameLimbGroup = (a: BodyPart, b: BodyPart): boolean => UPPER_SET.has(a) ==
 const WEEKS_SKIP_RE =
   /\b(?:(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|several|many|some|a\s+few|\d+)\s+(?:weeks?|months?|years?)|a\s+(?:fortnight|month|season|year|decade)|(?:weeks?|months?|years?)\s+(?:later|passed|went\s+by|slipped\s+by|drifted\s+by|rolled\s+by|after|on)|(?:the\s+)?(?:next|following)\s+(?:month|season|spring|summer|autumn|fall|winter|year)|by\s+(?:spring|summer|autumn|fall|winter)|a\s+month\s+later|months?\s+later|years?\s+later|weeks?\s+later)\b/i;
 
+/** An `earlier` hurt placed long ago, in childhood, in a past year, or described as an old wound is not hurt now. */
+const OLD_WOUND_RE =
+  /\b(?:(?:(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|several|many|some|few|long)\s+)?(?:years?|months?|weeks?|decades?)\s+(?:ago|earlier|before)|long\s+ago|long\s+before|back\s+then|as\s+a\s+(?:child|boy|girl|kid|youth|lad|lass|teenager|young\s+(?:man|woman))|(?:in|during|from|since)\s+(?:(?:his|her|their|my|our)\s+)?(?:childhood|youth|boyhood|girlhood|infancy|teens|school\s+days|early\s+years|younger\s+days)|when\s+(?:he|she|they|I|\p{Lu}[\p{L}'-]+)\s+(?:was|were)\s+(?:young|little|small|a\s+(?:child|boy|girl|kid|lad|lass)|\d+|ten|twelve|fifteen|sixteen|eighteen|twenty)|(?:the\s+)?(?:year|summer|winter|spring|autumn|fall)\s+before|last\s+(?:year|summer|winter|spring|autumn|fall)|(?:in|during|back\s+in)\s+(?:(?:early|late|mid-?)\s+)?(?:1\d{3}|20\d{2}|the\s+(?:1\d{2}0s|20\d0s|war))|old\s+(?:wound|injury|break|fracture|scar))\b/iu;
+
+/** Stable key for the sentence inside `sc` containing scene-relative span `[relS, relE)`. */
+function sentenceKeyOf(sc: BookScene, relS: number, relE: number): string {
+  const absS = sc.sceneStart + relS;
+  const absE = sc.sceneStart + relE;
+  for (const p of sc.paragraphs) {
+    if (p.e <= absS || p.s > absE) continue;
+    for (const sen of p.sentences) {
+      if (sen.s <= absS && absS < sen.e) return `${sen.s}:${sen.e}`;
+      if (sen.s < absE && sen.e > absS) return `${sen.s}:${sen.e}`;
+    }
+  }
+  return `${relS}:${relE}`;
+}
+
 /* ---- Core ledger replay (2.3 & 2.4) ---- */
 
 type GoneObjState = {
+  trackKey: string;
   full: string;
   head: string;
   display: string;
   destroyed: boolean;
+  holder: string | null;
   secId: string;
   secLabel: string;
   s: number;
@@ -297,7 +364,9 @@ export function replayLedger(
     }
   }
 
-  const ambiguous = checks.object ? findAmbiguousObjectNames(scenes, people, byId, who) : new Set<string>();
+  const amb: ObjectAmbiguity = checks.object
+    ? findAmbiguousObjectNames(scenes, people, byId, who)
+    : { ambiguousHeads: new Set(), ambiguousFulls: new Set() };
 
   // Per-person object state: personId -> Map<normKey, GoneObjState>
   const goneByPerson = new Map<string, Map<string, GoneObjState>>();
@@ -391,7 +460,7 @@ export function replayLedger(
     if (!sc.reading || isMostlyBackstory(sc.reading)) continue;
 
     // Reset per-scene posture & departure state on every scene boundary (2.4 `position`)
-    const postureByPerson = new Map<string, { kind: 'sits' | 'stands' | 'lies down'; s: number; e: number }>();
+    const postureByPerson = new Map<string, { kind: 'sits' | 'stands' | 'lies down'; s: number; e: number; senKey: string }>();
     const departedByPerson = new Map<string, { s: number; e: number }>();
 
     // Check if an opening passage in this scene skips weeks or longer (clears prior injuries before this scene's actions)
@@ -402,8 +471,17 @@ export function replayLedger(
       if (WEEKS_SKIP_RE.test(pText)) skipOffsets.push(psg.s);
     }
 
-    // Sort events in scene order
-    const sortedEvents = [...sc.reading.events].sort((a, b) => a.s - b.s);
+    // Sort events in scene order and deduplicate identical change/person/object read twice from one sentence
+    const rawSorted = [...sc.reading.events].sort((a, b) => a.s - b.s || b.p - a.p);
+    const seenInSen = new Set<string>();
+    const sortedEvents: SceneEvent[] = [];
+    for (const ev of rawSorted) {
+      const sk = sentenceKeyOf(sc, ev.s, ev.e);
+      const dedupKey = `${sk}|${ev.change}|${ev.when}|${ev.who?.person ?? ''}|${ev.what ? normalizeObject(ev.what.text)?.full ?? '' : ''}|${ev.to?.person ?? ''}`;
+      if (seenInSen.has(dedupKey)) continue;
+      seenInSen.add(dedupKey);
+      sortedEvents.push(ev);
+    }
 
     // Helper: check active injuries on sentences between `[fromOff, toOff)` in this scene
     const checkedInjurySentences = new Set<number>();
@@ -482,27 +560,47 @@ export function replayLedger(
 
       const ev = step.ev;
       if (ev.when === 'only said') continue;
-      const actor = resolveMentionPerson(ev.who, people, byId, who);
-      if (!actor) continue;
-
       const absS = sc.sceneStart + ev.s;
       const absE = sc.sceneStart + ev.e;
       const senText = sc.text.slice(ev.s, ev.e);
-      const ref = personRef(actor);
+      const curSenKey = sentenceKeyOf(sc, ev.s, ev.e);
+      const actor = resolveMentionPerson(ev.who, people, byId, who);
 
-      // --- `earlier` only updates state for `hurt` and `has`, and never raises a contradiction ---
-      if (ev.when === 'earlier') {
-        if (checks.injury && ev.change === 'hurt') {
-          const part = extractBodyPart(ev.what?.text ?? '') ?? extractBodyPart(senText);
-          if (part) {
-            const cur = injuriesByPerson.get(actor.id) ?? [];
-            if (!cur.some((x) => x.part === part)) {
-              cur.push({ part, secIndex: sc.secIndex, secId: sc.secId, secLabel: sc.secLabel, s: absS, e: absE, sceneAt: sc.at });
-              injuriesByPerson.set(actor.id, cur);
-            }
+      // Even when the giver is unclear (`who.person === null`), a clear receiver (`to.person !== null`) got the object back!
+      if (!actor) {
+        if (checks.object && ev.when === 'now' && ev.change === 'gives' && ev.what) {
+          const recipient = resolveMentionPerson(ev.to, people, byId, who);
+          if (recipient) {
+            const obj = normalizeObject(ev.what.text);
+            const trackKey = obj ? objectTrackKey(obj, amb) : null;
+            if (trackKey) goneByPerson.get(recipient.id)?.delete(trackKey);
           }
         }
-        // `earlier` `has` describes past possession before any current loss — does not raise or clear a current loss
+        continue;
+      }
+
+      const ref = personRef(actor);
+
+      // --- `earlier` updates state for `hurt` and `has` alone, and never raises a contradiction ---
+      if (ev.when === 'earlier') {
+        if (checks.injury && ev.change === 'hurt') {
+          // An old wound placed long ago or in childhood does not make the person hurt now
+          if (!OLD_WOUND_RE.test(senText)) {
+            const part = extractBodyPart(ev.what?.text ?? '') ?? extractBodyPart(senText);
+            if (part) {
+              const cur = injuriesByPerson.get(actor.id) ?? [];
+              if (!cur.some((x) => x.part === part)) {
+                cur.push({ part, secIndex: sc.secIndex, secId: sc.secId, secLabel: sc.secLabel, s: absS, e: absE, sceneAt: sc.at });
+                injuriesByPerson.set(actor.id, cur);
+              }
+            }
+          }
+        } else if (checks.object && ev.change === 'has' && ev.what) {
+          // Narrator states actor had it again ("had taken it back") -> clears gone state
+          const obj = normalizeObject(ev.what.text);
+          const trackKey = obj ? objectTrackKey(obj, amb) : null;
+          if (trackKey) goneByPerson.get(actor.id)?.delete(trackKey);
+        }
         continue;
       }
 
@@ -511,72 +609,92 @@ export function replayLedger(
       // 1. Object tracking (2.4 `object`)
       if (checks.object && (ev.change === 'gives' || ev.change === 'puts down' || ev.change === 'has') && ev.what) {
         const obj = normalizeObject(ev.what.text);
-        if (obj) {
-          const isAmb = ambiguous.has(obj.head) || ambiguous.has(obj.full);
-          if (!isAmb) {
-            const actorGone = goneByPerson.get(actor.id) ?? new Map<string, GoneObjState>();
-            if (ev.change === 'gives') {
-              const recipient = resolveMentionPerson(ev.to, people, byId, who);
-              if (!recipient || recipient.id !== actor.id) {
-                actorGone.set(obj.head, {
-                  full: obj.full,
-                  head: obj.head,
-                  display: obj.display,
-                  destroyed: false,
-                  secId: sc.secId,
-                  secLabel: sc.secLabel,
-                  s: absS,
-                  e: absE,
-                });
-                goneByPerson.set(actor.id, actorGone);
-                if (recipient) {
-                  // Recipient now has it (returns it if recipient had previously given/lost it)
-                  goneByPerson.get(recipient.id)?.delete(obj.head);
-                } else {
-                  // Unclear recipient: could have brought it back to any other person who had given/lost it
-                  for (const [otherId, map] of goneByPerson) {
-                    if (otherId !== actor.id) {
-                      const st = map.get(obj.head);
-                      if (st && !st.destroyed) map.delete(obj.head);
-                    }
+        const trackKey = obj ? objectTrackKey(obj, amb) : null;
+        if (obj && trackKey) {
+          const actorGone = goneByPerson.get(actor.id) ?? new Map<string, GoneObjState>();
+          if (ev.change === 'gives') {
+            const recipient = resolveMentionPerson(ev.to, people, byId, who);
+            if (!recipient || recipient.id !== actor.id) {
+              actorGone.set(trackKey, {
+                trackKey,
+                full: obj.full,
+                head: obj.head,
+                display: obj.display,
+                destroyed: false,
+                holder: recipient?.id ?? null,
+                secId: sc.secId,
+                secLabel: sc.secLabel,
+                s: absS,
+                e: absE,
+              });
+              goneByPerson.set(actor.id, actorGone);
+              if (recipient) {
+                // Recipient now has it (returns it if recipient had previously given/lost it)
+                goneByPerson.get(recipient.id)?.delete(trackKey);
+                // Update any earlier giver's tracked holder
+                for (const [otherId, map] of goneByPerson) {
+                  if (otherId !== actor.id && otherId !== recipient.id) {
+                    const st = map.get(trackKey);
+                    if (st && !st.destroyed) st.holder = recipient.id;
+                  }
+                }
+              } else {
+                // New holder gave it to someone unclear -> could have come back to anyone who gave/lost it
+                for (const [otherId, map] of goneByPerson) {
+                  if (otherId !== actor.id) {
+                    const st = map.get(trackKey);
+                    if (st && !st.destroyed) map.delete(trackKey);
                   }
                 }
               }
-            } else if (ev.change === 'puts down') {
-              // Only permanent loss/destruction counts; plain "puts down" / setting down stays silent
-              if (LOSS_DESTROY_RE.test(senText)) {
-                actorGone.set(obj.head, {
-                  full: obj.full,
-                  head: obj.head,
-                  display: obj.display,
-                  destroyed: true,
-                  secId: sc.secId,
-                  secLabel: sc.secLabel,
+            }
+          } else if (ev.change === 'puts down') {
+            const isDestroyed = PERMANENT_DESTROY_RE.test(senText);
+            const isLostOrDestroyed = LOSS_DESTROY_RE.test(senText);
+            // If someone else (e.g., the new holder) sets it down or loses it (without destroying it), it could come back!
+            if (!isDestroyed) {
+              for (const [otherId, map] of goneByPerson) {
+                if (otherId !== actor.id) {
+                  const st = map.get(trackKey);
+                  if (st && !st.destroyed) map.delete(trackKey);
+                }
+              }
+            }
+            // For the actor themselves: only loss/destruction counts; plain setting down stays silent
+            if (isLostOrDestroyed) {
+              actorGone.set(trackKey, {
+                trackKey,
+                full: obj.full,
+                head: obj.head,
+                display: obj.display,
+                destroyed: isDestroyed,
+                holder: null,
+                secId: sc.secId,
+                secLabel: sc.secLabel,
+                s: absS,
+                e: absE,
+              });
+              goneByPerson.set(actor.id, actorGone);
+            }
+          } else if (ev.change === 'has') {
+            const prev = actorGone.get(trackKey);
+            if (prev) {
+              if (RECOVERY_RE.test(senText)) {
+                // Character found/retrieved/recovered/replaced it — clears gone state, raises nothing
+                actorGone.delete(trackKey);
+              } else {
+                objectFlags.push({
+                  kind: 'object',
+                  sec: sc.secId,
                   s: absS,
                   e: absE,
+                  key: `ledger:${actor.id}:${trackKey}`,
+                  quote: squash(sc.read.text.slice(absS, absE)),
+                  facts: { name: actor.name, item: prev.display, verb: 'has', chapter: prev.secLabel, how: 'ledger', never: 1 },
+                  weight: 1 / (1 + sc.secIndex),
+                  first: { sec: prev.secId, s: prev.s, e: prev.e },
+                  basis: { rule: 'object/2', covenant: [ref], model: revision },
                 });
-                goneByPerson.set(actor.id, actorGone);
-              }
-            } else if (ev.change === 'has') {
-              const prev = actorGone.get(obj.head);
-              if (prev) {
-                if (RECOVERY_RE.test(senText)) {
-                  // Character found/retrieved/recovered/replaced it — clears gone state, raises nothing
-                  actorGone.delete(obj.head);
-                } else {
-                  objectFlags.push({
-                    kind: 'object',
-                    sec: sc.secId,
-                    s: absS,
-                    e: absE,
-                    key: `ledger:${actor.id}:${obj.head}`,
-                    quote: squash(sc.read.text.slice(absS, absE)),
-                    facts: { name: actor.name, item: prev.display, verb: 'has', chapter: prev.secLabel, how: 'ledger', never: 1 },
-                    weight: 1 / (1 + sc.secIndex),
-                    first: { sec: prev.secId, s: prev.s, e: prev.e },
-                    basis: { rule: 'object/2', covenant: [ref], model: revision },
-                  });
-                }
               }
             }
           }
@@ -611,7 +729,8 @@ export function replayLedger(
       if (checks.position) {
         if (ev.change === 'sits' || ev.change === 'stands') {
           const prev = postureByPerson.get(actor.id);
-          if (prev && prev.kind === ev.change) {
+          // Same change read twice from one sentence must not raise "sat down twice"
+          if (prev && prev.kind === ev.change && prev.senKey !== curSenKey) {
             positionFlags.push({
               kind: 'position',
               sec: sc.secId,
@@ -629,9 +748,9 @@ export function replayLedger(
               basis: { rule: 'position/2', covenant: [ref], model: revision },
             });
           }
-          postureByPerson.set(actor.id, { kind: ev.change, s: absS, e: absE });
+          postureByPerson.set(actor.id, { kind: ev.change, s: absS, e: absE, senKey: curSenKey });
         } else if (ev.change === 'lies down') {
-          postureByPerson.set(actor.id, { kind: 'lies down', s: absS, e: absE });
+          postureByPerson.set(actor.id, { kind: 'lies down', s: absS, e: absE, senKey: curSenKey });
         } else if (ev.change === 'leaves') {
           departedByPerson.set(actor.id, { s: absS, e: absE });
           postureByPerson.delete(actor.id);

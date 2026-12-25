@@ -70,6 +70,12 @@ describe('1. filter cut inverted safety rule', () => {
     'Nora saw that the moment he spoke.',
     // Second clause after "and" with new subject and verb
     'Nora saw that he opened the gate and a hound barked loudly.',
+    // Point 10: first verb only after joining word ("and", "when", "&") or demonstrative "that"
+    'Nora saw that man and smiled.',
+    'Bram noticed that box when he entered the hall.',
+    'Sera saw that coat & walked away.',
+    'He saw that it was late & sat down.',
+    'She realised that lamp before dusk fell.',
   ])('offers nothing when unsafe: %s', (sentence) => {
     expect(cutOf(sentence)).toBeNull();
   });
@@ -92,6 +98,8 @@ describe('2. looking-back openers silence gone and injury', () => {
     ['gone', [CH1, 'In the faded photograph, Bram leaned against the boathouse rail.'], GONE],
     ['gone', [CH1, 'On tape, Bram read the harbour tallies aloud.'], GONE],
     ['gone', [CH1, 'In 1987, Bram painted the hull dark green.'], GONE],
+    ['gone', [CH1, 'When he was alive, Bram painted the harbour skiffs.'], GONE],
+    ['gone', [CH1, 'Once, Bram carried salt up from the cove.'], GONE],
     ['injury', [CH1, 'In her childhood, Nora ran along the seawall every summer.'], HURT_FOOT],
     ['injury', [CH1, 'Before her accident, Nora lifted iron kettles with both hands.'], HURT_HAND],
     ['injury', [CH1, 'In the autumn of 2012, Nora climbed the lighthouse stair.'], HURT_FOOT],
@@ -104,6 +112,8 @@ describe('2. looking-back openers silence gone and injury', () => {
 describe('3. short no-comma time/place openers and bare and-clauses', () => {
   it.each([
     ['gone', [CH1, 'At dusk Bram unlatched the boathouse door.'], GONE],
+    ['gone', [CH1, 'An hour later, Bram unlatched the boathouse door.'], GONE],
+    ['gone', [CH1, 'Two hours later Bram stepped onto the pier.'], GONE],
     ['gone', [CH1, 'The gate swung shut and Bram stepped onto the pier.'], GONE],
     ['injury', [CH1, 'In the yard Nora ran toward the barn.'], HURT_FOOT],
     ['injury', [CH1, 'The bell rang and Nora lifted the crate with both hands.'], HURT_HAND],
@@ -156,6 +166,9 @@ describe('5. injury verbs with two meanings and active use of both hands', () =>
     [[CH1, 'Nora ran down the gravel lane.'], HURT_FOOT],
     [[CH1, 'Nora jumped over the low stone wall.'], HURT_FOOT],
     [[CH1, 'Nora jumped onto the wooden pier.'], HURT_FOOT],
+    [[CH1, 'Nora jumped out of the skiff into the shallows.'], HURT_FOOT],
+    [[CH1, 'Nora jumped cleanly off the stone ledge.'], HURT_FOOT],
+    [[CH1, 'Nora jumped lightly onto the dry dock.'], HURT_FOOT],
     [[CH1, 'Nora braced the heavy shutter with both hands.'], HURT_HAND],
     [[CH1, 'Nora swung the two-handed mallet at the wedge.'], HURT_HAND],
   ] as const)('raises when on feet or actively using both hands: %j', (chs, more) => {
@@ -166,6 +179,11 @@ describe('5. injury verbs with two meanings and active use of both hands', () =>
     [[CH1, 'Nora ran the harbour ferry office for six winters.'], HURT_FOOT],
     [[CH1, 'Nora ran her finger along the carved cornice.'], HURT_FOOT],
     [[CH1, 'Nora ran out of lamp oil before dusk.'], HURT_FOOT],
+    [[CH1, 'Nora ran into Bram at the fish market.'], HURT_FOOT],
+    [[CH1, 'Nora ran into an old friend by the harbour.'], HURT_FOOT],
+    [[CH1, 'Nora climbed into bed and blew out the lamp.'], HURT_FOOT],
+    [[CH1, 'Nora jumped into bed before the chill set in.'], HURT_FOOT],
+    [[CH1, 'Nora kicked herself for leaving the tally sheet behind.'], HURT_FOOT],
     [[CH1, 'Nora jumped at the sharp knock on the pane.'], HURT_FOOT],
     [[CH1, 'Nora jumped in surprise when the kettle whistled.'], HURT_FOOT],
     [[CH1, 'Nora stared at the station clock, both hands pointing straight up.'], HURT_HAND],
@@ -228,16 +246,21 @@ describe('7. smaller fixes: opening, clock, leftover', () => {
     ['Night fell over the ridge.\n\nAfter breakfast they packed the cart. At noon Bram walked in.'],
     ['Night fell over the ridge.\n\nAt first light the fog thinned. At noon Bram walked in.'],
     ['Night fell over the ridge.\n\nBirdsong filled the orchard. At noon Bram walked in.'],
+    ['Night fell over the ridge.\n\nAt cock-crow the ferry bell rang. At noon Bram walked in.'],
+    ['Night fell over the ridge.\n\nNora rose to wash and dress. At noon Bram walked in.'],
   ])('clock stays silent after getting up, breakfast, first light, or birdsong: %s', (ch) => {
     expect(find([ch]).some((f) => f.kind === 'clock')).toBe(false);
   });
 
   it.each([
-    ['Nora Vale, 34 — harbour pilot, wears a wool cap.'],
-    ['Bram Holt, 42 — dockhand, misses two fingers.'],
-    ['Sera, 19 — apothecary apprentice.'],
-  ])('leftover raises on genuine cast-sheet lines: %s', (ch) => {
-    expect(find([ch]).some((f) => f.kind === 'leftover')).toBe(true);
+    ['Nora Vale, 34 — harbour pilot, wears a wool cap.', {}],
+    ['Bram Holt, 42 — dockhand, misses two fingers.', {}],
+    ['Sera, 19 — apothecary apprentice.', {}],
+    // Point 11: Covenant character takes priority over city list and prose clause after dash
+    ['Florence, 29 — arrived late and closed the gate.', { people: [{ id: 'cf', name: 'Florence', names: ['Florence'] }], names: ['Florence'] }],
+    ['Nora, 34 — the docks were shut when she left.', {}],
+  ])('leftover raises on genuine cast-sheet lines: %s', (ch, more) => {
+    expect(find([ch], more).some((f) => f.kind === 'leftover')).toBe(true);
   });
 
   it.each([

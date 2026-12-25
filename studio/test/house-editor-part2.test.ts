@@ -4,6 +4,7 @@ import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { readBook } from '../../src/book/index';
 import { forgetBook } from '../src/book/store';
+import { wipeAgoraLocalDatabases } from '../src/agora/conversion';
 import { readBookWithEngine } from '../src/houseEditor/engine';
 import {
   DEFAULT_CHECKS,
@@ -20,6 +21,7 @@ import { matchPersonName } from '../src/houseEditor/ledger';
 import { pick, read, whoIs, type Input, type Person } from '../src/houseEditor/rules';
 import {
   SCENE_CACHE_DB,
+  cacheBookIdFor,
   createIdbSceneCache,
   defaultSceneCache,
   dropBookCache,
@@ -161,19 +163,19 @@ describe('2.1 scene fingerprinting, IndexedDB cache, pruning, book removal, and 
 
     // First pass: 3 misses, saved in IndexedDB
     const r1 = await readBookWithEngine({ bookId: 'book-cache-1', input: makeInput([s1, s2, s3]), reader });
-    expect(r1.stats).toEqual({ scenes: 3, cacheHits: 0, cacheMisses: 3, aborted: false, skipped: false });
+    expect(r1.stats).toEqual({ scenes: 3, cacheHits: 0, cacheMisses: 3, failed: 0, aborted: false, skipped: false });
     expect(calls).toHaveLength(3);
     expect(await countBookRowsInIdb('book-cache-1')).toBe(3);
 
     // Move s3 ahead of s1: 3 cache hits, 0 reader calls!
     const rMoved = await readBookWithEngine({ bookId: 'book-cache-1', input: makeInput([s3, s1, s2]), reader });
-    expect(rMoved.stats).toEqual({ scenes: 3, cacheHits: 3, cacheMisses: 0, aborted: false, skipped: false });
+    expect(rMoved.stats).toEqual({ scenes: 3, cacheHits: 3, cacheMisses: 0, failed: 0, aborted: false, skipped: false });
     expect(calls).toHaveLength(3);
 
     // Edit middle scene s2 -> only edited scene is re-read, stale fingerprint is pruned (still 3 rows in DB)
     const s2Edited = 'Bram oiled the heavy iron winch.';
     const rEdited = await readBookWithEngine({ bookId: 'book-cache-1', input: makeInput([s3, s1, s2Edited]), reader });
-    expect(rEdited.stats).toEqual({ scenes: 3, cacheHits: 2, cacheMisses: 1, aborted: false, skipped: false });
+    expect(rEdited.stats).toEqual({ scenes: 3, cacheHits: 2, cacheMisses: 1, failed: 0, aborted: false, skipped: false });
     expect(calls).toHaveLength(4);
     expect(calls[3]!.text).toBe(s2Edited);
     expect(await countBookRowsInIdb('book-cache-1')).toBe(3);
@@ -718,6 +720,360 @@ describe('2.4 injury, position, secret, voice, pacing, opening, filter, and seco
     expect(matchPersonName('will', PEOPLE, who)).toBeNull();
     expect(matchPersonName('Grace', PEOPLE, who)?.id).toBe('c5');
     expect(matchPersonName('grace', PEOPLE, who)).toBeNull();
+  });
+});
+
+describe('Part 2 follow-up fixes (points 1–9)', () => {
+  it('1. peopleInScene finds unique first names via calledNames/whoIs and fingerprint changes when a namesake makes it unclear', async () => {
+    const onlyFull: Person[] = [{ id: 't1', name: 'Tomas Rill', names: ['Tomas Rill'] }];
+    const scene = 'Tomas locked the boathouse door.';
+
+    const found1 = peopleInScene(scene, onlyFull);
+    expect(found1.map((p) => p.id)).toEqual(['t1']);
+    expect(found1[0]!.matched).toEqual(['Tomas']);
+
+    const fpEmpty = await sceneFingerprint(scene, [], 'rev-1');
+    const fpOne = await sceneFingerprint(scene, onlyFull, 'rev-1');
+    expect(fpOne.fp).not.toBe(fpEmpty.fp);
+
+    // Adding a second character named "Tomas Vance" makes bare "Tomas" ambiguous -> removed from scene & fingerprint changes
+    const twoTomases: Person[] = [...onlyFull, { id: 't2', name: 'Tomas Vance', names: ['Tomas Vance'] }];
+    const found2 = peopleInScene(scene, twoTomases);
+    expect(found2).toEqual([]);
+    const fpTwo = await sceneFingerprint(scene, twoTomases, 'rev-1');
+    expect(fpTwo.fp).not.toBe(fpOne.fp);
+  });
+
+  it('2. commonest story (has -> gives -> has) raises object flag', async () => {
+    const s1 = 'Bram carried the brass compass to the pier.';
+    const s2 = 'Bram gave the brass compass to Nora.';
+    const s3 = 'Bram pulled the brass compass from his coat.';
+    const { reader } = makeFakeReader(
+      {
+        [s1]: {
+          events: [{ ...spanOf(s1, s1), change: 'has', when: 'now', who: { text: 'Bram', ...spanOf(s1, 'Bram'), person: 'c2' }, what: { text: 'the brass compass', ...spanOf(s1, 'the brass compass'), person: null }, to: null, p: 0.95 }],
+          passages: [{ s: 0, e: s1.length, weather: false, p: 0.9, kind: 'action' }],
+          speakers: [],
+        },
+        [s2]: {
+          events: [{ ...spanOf(s2, s2), change: 'gives', when: 'now', who: { text: 'Bram', ...spanOf(s2, 'Bram'), person: 'c2' }, what: { text: 'the brass compass', ...spanOf(s2, 'the brass compass'), person: null }, to: { text: 'Nora', ...spanOf(s2, 'Nora'), person: 'c1' }, p: 0.95 }],
+          passages: [{ s: 0, e: s2.length, weather: false, p: 0.9, kind: 'action' }],
+          speakers: [],
+        },
+        [s3]: {
+          events: [{ ...spanOf(s3, s3), change: 'has', when: 'now', who: { text: 'Bram', ...spanOf(s3, 'Bram'), person: 'c2' }, what: { text: 'the brass compass', ...spanOf(s3, 'the brass compass'), person: null }, to: null, p: 0.95 }],
+          passages: [{ s: 0, e: s3.length, weather: false, p: 0.9, kind: 'action' }],
+          speakers: [],
+        },
+      },
+      { checks: { object: true } },
+    );
+
+    const res = await readBookWithEngine({ bookId: 'p2-common', input: makeInput([s1, s2, s3]), reader });
+    const objs = res.report.flags.filter((f) => f.kind === 'object');
+    expect(objs).toHaveLength(1);
+    expect(objs[0]!.sec).toBe('s3');
+    expect(objs[0]!.first?.sec).toBe('s2');
+  });
+
+  it('3. things that could have come back stay silent: new holder sets down/loses/gives unclear, unclear giver returns to clear receiver, and earlier has', async () => {
+    const give = 'Bram gave the compass to Nora.';
+    const noraSetsDown = 'Nora set the compass on the bench.';
+    const noraLoses = 'Nora lost the compass in the lane.';
+    const noraGivesUnclear = 'Nora gave the compass to a sailor.';
+    const unclearReturns = 'Someone handed the compass back to Bram.';
+    const earlierHas = 'Bram had taken the compass back before dusk.';
+    const bramHas = 'Bram held the compass up.';
+
+    const readings: Record<string, SceneReading> = {
+      [give]: {
+        events: [{ ...spanOf(give, give), change: 'gives', when: 'now', who: { text: 'Bram', ...spanOf(give, 'Bram'), person: 'c2' }, what: { text: 'the compass', ...spanOf(give, 'the compass'), person: null }, to: { text: 'Nora', ...spanOf(give, 'Nora'), person: 'c1' }, p: 0.95 }],
+        passages: [{ s: 0, e: give.length, weather: false, p: 0.9, kind: 'action' }],
+        speakers: [],
+      },
+      [noraSetsDown]: {
+        events: [{ ...spanOf(noraSetsDown, noraSetsDown), change: 'puts down', when: 'now', who: { text: 'Nora', ...spanOf(noraSetsDown, 'Nora'), person: 'c1' }, what: { text: 'the compass', ...spanOf(noraSetsDown, 'the compass'), person: null }, to: null, p: 0.95 }],
+        passages: [{ s: 0, e: noraSetsDown.length, weather: false, p: 0.9, kind: 'action' }],
+        speakers: [],
+      },
+      [noraLoses]: {
+        events: [{ ...spanOf(noraLoses, noraLoses), change: 'puts down', when: 'now', who: { text: 'Nora', ...spanOf(noraLoses, 'Nora'), person: 'c1' }, what: { text: 'the compass', ...spanOf(noraLoses, 'the compass'), person: null }, to: null, p: 0.95 }],
+        passages: [{ s: 0, e: noraLoses.length, weather: false, p: 0.9, kind: 'action' }],
+        speakers: [],
+      },
+      [noraGivesUnclear]: {
+        events: [{ ...spanOf(noraGivesUnclear, noraGivesUnclear), change: 'gives', when: 'now', who: { text: 'Nora', ...spanOf(noraGivesUnclear, 'Nora'), person: 'c1' }, what: { text: 'the compass', ...spanOf(noraGivesUnclear, 'the compass'), person: null }, to: { text: 'a sailor', ...spanOf(noraGivesUnclear, 'a sailor'), person: null }, p: 0.95 }],
+        passages: [{ s: 0, e: noraGivesUnclear.length, weather: false, p: 0.9, kind: 'action' }],
+        speakers: [],
+      },
+      [unclearReturns]: {
+        events: [{ ...spanOf(unclearReturns, unclearReturns), change: 'gives', when: 'now', who: { text: 'Someone', ...spanOf(unclearReturns, 'Someone'), person: null }, what: { text: 'the compass', ...spanOf(unclearReturns, 'the compass'), person: null }, to: { text: 'Bram', ...spanOf(unclearReturns, 'Bram'), person: 'c2' }, p: 0.95 }],
+        passages: [{ s: 0, e: unclearReturns.length, weather: false, p: 0.9, kind: 'action' }],
+        speakers: [],
+      },
+      [earlierHas]: {
+        events: [{ ...spanOf(earlierHas, earlierHas), change: 'has', when: 'earlier', who: { text: 'Bram', ...spanOf(earlierHas, 'Bram'), person: 'c2' }, what: { text: 'the compass', ...spanOf(earlierHas, 'the compass'), person: null }, to: null, p: 0.95 }],
+        passages: [{ s: 0, e: earlierHas.length, weather: false, p: 0.9, kind: 'action' }],
+        speakers: [],
+      },
+      [bramHas]: {
+        events: [{ ...spanOf(bramHas, bramHas), change: 'has', when: 'now', who: { text: 'Bram', ...spanOf(bramHas, 'Bram'), person: 'c2' }, what: { text: 'the compass', ...spanOf(bramHas, 'the compass'), person: null }, to: null, p: 0.95 }],
+        passages: [{ s: 0, e: bramHas.length, weather: false, p: 0.9, kind: 'action' }],
+        speakers: [],
+      },
+    };
+
+    const { reader } = makeFakeReader(readings, { checks: { object: true } });
+
+    for (const [label, mid] of [
+      ['sets-down', noraSetsDown],
+      ['loses', noraLoses],
+      ['gives-unclear', noraGivesUnclear],
+      ['unclear-giver-clear-receiver', unclearReturns],
+      ['earlier-has', earlierHas],
+    ] as const) {
+      const res = await readBookWithEngine({ bookId: `p3-${label}`, input: makeInput([give, mid, bramHas]), reader });
+      expect(res.report.flags.filter((f) => f.kind === 'object'), label).toHaveLength(0);
+    }
+  });
+
+  it('4. duplicate sits event read twice from one sentence does not raise position', async () => {
+    const s1 = 'Bram sank down onto the bench and sat there quietly.';
+    const { reader } = makeFakeReader(
+      {
+        [s1]: {
+          events: [
+            { s: 0, e: s1.length, change: 'sits', when: 'now', who: { text: 'Bram', s: 0, e: 4, person: 'c2' }, what: null, to: null, p: 0.92 },
+            { s: 0, e: s1.length, change: 'sits', when: 'now', who: { text: 'Bram', s: 0, e: 4, person: 'c2' }, what: null, to: null, p: 0.81 },
+          ],
+          passages: [{ s: 0, e: s1.length, weather: false, p: 0.9, kind: 'action' }],
+          speakers: [],
+        },
+      },
+      { checks: { position: true } },
+    );
+
+    const res = await readBookWithEngine({ bookId: 'p4-dup', input: makeInput([s1]), reader });
+    expect(res.report.flags.filter((f) => f.kind === 'position')).toHaveLength(0);
+  });
+
+  it('5. old wounds (earlier hurt in childhood or years ago) do not make the person hurt now', async () => {
+    const oldWound = 'Years ago, in her childhood, Nora had broken her arm falling from an oak.';
+    const recentWound = 'Nora had sprained her wrist on the stairs that morning.';
+    const useHands = 'Nora hauled the heavy anchor chain with both hands.';
+
+    const { reader } = makeFakeReader(
+      {
+        [oldWound]: {
+          events: [{ ...spanOf(oldWound, oldWound), change: 'hurt', when: 'earlier', who: { text: 'Nora', ...spanOf(oldWound, 'Nora'), person: 'c1' }, what: { text: 'her arm', ...spanOf(oldWound, 'her arm'), person: null }, to: null, p: 0.95 }],
+          passages: [{ s: 0, e: oldWound.length, weather: false, p: 0.9, kind: 'action' }],
+          speakers: [],
+        },
+        [recentWound]: {
+          events: [{ ...spanOf(recentWound, recentWound), change: 'hurt', when: 'earlier', who: { text: 'Nora', ...spanOf(recentWound, 'Nora'), person: 'c1' }, what: { text: 'her wrist', ...spanOf(recentWound, 'her wrist'), person: null }, to: null, p: 0.95 }],
+          passages: [{ s: 0, e: recentWound.length, weather: false, p: 0.9, kind: 'action' }],
+          speakers: [],
+        },
+        [useHands]: {
+          events: [],
+          passages: [{ s: 0, e: useHands.length, weather: false, p: 0.9, kind: 'action' }],
+          speakers: [],
+        },
+      },
+      { checks: { injury: true } },
+    );
+
+    expect((await readBookWithEngine({ bookId: 'p5-old', input: makeInput([oldWound, useHands]), reader })).report.flags.filter((f) => f.kind === 'injury')).toHaveLength(0);
+    expect((await readBookWithEngine({ bookId: 'p5-recent', input: makeInput([recentWound, useHands]), reader })).report.flags.filter((f) => f.kind === 'injury')).toHaveLength(1);
+  });
+
+  it('6. brass key and iron key are tracked as two separate objects while bare "key" stays silent', async () => {
+    const ch1 = 'Bram gave the brass key to Nora.';
+    const ch2 = 'Sera held the iron key.';
+    const ch3Brass = 'Bram held the brass key.';
+    const ch3Iron = 'Bram held the iron key.';
+    const ch3Bare = 'Bram held the key.';
+
+    const readings: Record<string, SceneReading> = {
+      [ch1]: {
+        events: [{ ...spanOf(ch1, ch1), change: 'gives', when: 'now', who: { text: 'Bram', ...spanOf(ch1, 'Bram'), person: 'c2' }, what: { text: 'the brass key', ...spanOf(ch1, 'the brass key'), person: null }, to: { text: 'Nora', ...spanOf(ch1, 'Nora'), person: 'c1' }, p: 0.95 }],
+        passages: [{ s: 0, e: ch1.length, weather: false, p: 0.9, kind: 'action' }],
+        speakers: [],
+      },
+      [ch2]: {
+        events: [{ ...spanOf(ch2, ch2), change: 'has', when: 'now', who: { text: 'Sera', ...spanOf(ch2, 'Sera'), person: 'c3' }, what: { text: 'the iron key', ...spanOf(ch2, 'the iron key'), person: null }, to: null, p: 0.95 }],
+        passages: [{ s: 0, e: ch2.length, weather: false, p: 0.9, kind: 'action' }],
+        speakers: [],
+      },
+      [ch3Brass]: {
+        events: [{ ...spanOf(ch3Brass, ch3Brass), change: 'has', when: 'now', who: { text: 'Bram', ...spanOf(ch3Brass, 'Bram'), person: 'c2' }, what: { text: 'the brass key', ...spanOf(ch3Brass, 'the brass key'), person: null }, to: null, p: 0.95 }],
+        passages: [{ s: 0, e: ch3Brass.length, weather: false, p: 0.9, kind: 'action' }],
+        speakers: [],
+      },
+      [ch3Iron]: {
+        events: [{ ...spanOf(ch3Iron, ch3Iron), change: 'has', when: 'now', who: { text: 'Bram', ...spanOf(ch3Iron, 'Bram'), person: 'c2' }, what: { text: 'the iron key', ...spanOf(ch3Iron, 'the iron key'), person: null }, to: null, p: 0.95 }],
+        passages: [{ s: 0, e: ch3Iron.length, weather: false, p: 0.9, kind: 'action' }],
+        speakers: [],
+      },
+      [ch3Bare]: {
+        events: [{ ...spanOf(ch3Bare, ch3Bare), change: 'has', when: 'now', who: { text: 'Bram', ...spanOf(ch3Bare, 'Bram'), person: 'c2' }, what: { text: 'the key', ...spanOf(ch3Bare, 'the key'), person: null }, to: null, p: 0.95 }],
+        passages: [{ s: 0, e: ch3Bare.length, weather: false, p: 0.9, kind: 'action' }],
+        speakers: [],
+      },
+    };
+
+    const { reader } = makeFakeReader(readings, { checks: { object: true } });
+
+    // Brass key contradiction -> raised!
+    expect((await readBookWithEngine({ bookId: 'p6-brass', input: makeInput([ch1, ch2, ch3Brass]), reader })).report.flags.filter((f) => f.kind === 'object')).toHaveLength(1);
+    // Iron key (never given away by Bram) -> silent!
+    expect((await readBookWithEngine({ bookId: 'p6-iron', input: makeInput([ch1, ch2, ch3Iron]), reader })).report.flags.filter((f) => f.kind === 'object')).toHaveLength(0);
+    // Bare "key" (unclear which key) -> silent!
+    expect((await readBookWithEngine({ bookId: 'p6-bare', input: makeInput([ch1, ch2, ch3Bare]), reader })).report.flags.filter((f) => f.kind === 'object')).toHaveLength(0);
+  });
+
+  it('7. throwing or malformed reader skips only that scene, keeps Part 1 and valid scenes, counts failed, and rejects corrupt cache rows', async () => {
+    const s1 = 'Nora saw the lighthouse. [TK check tide]';
+    const s2 = 'Bram threw an error here.';
+    const s3 = 'Sera returned malformed data here.';
+    const s4 = 'Bram sat on the bench. Bram sat on the crate.';
+
+    const flakyReader: SceneReader = {
+      revision: 'flaky-1',
+      checks: { position: true },
+      async readScene(inp) {
+        if (inp.secId === 's2') throw new Error('worker crashed');
+        if (inp.secId === 's3') {
+          return {
+            events: [{ s: 0, e: 9999, change: 'not-a-change' as never, when: 'now', who: null, what: null, to: null, p: 2 }],
+            passages: [],
+            speakers: [],
+          };
+        }
+        if (inp.secId === 's4') {
+          return {
+            events: [
+              { ...spanOf(s4, 'Bram sat on the bench.'), change: 'sits', when: 'now', who: { text: 'Bram', s: 0, e: 4, person: 'c2' }, what: null, to: null, p: 0.9 },
+              { ...spanOf(s4, 'Bram sat on the crate.'), change: 'sits', when: 'now', who: { text: 'Bram', s: s4.lastIndexOf('Bram'), e: s4.lastIndexOf('Bram') + 4, person: 'c2' }, what: null, to: null, p: 0.9 },
+            ],
+            passages: [{ s: 0, e: s4.length, weather: false, p: 0.9, kind: 'action' }],
+            speakers: [],
+          };
+        }
+        return emptyReading();
+      },
+    };
+
+    const res = await readBookWithEngine({ bookId: 'p7-flaky', input: makeInput([s1, s2, s3, s4]), reader: flakyReader });
+    expect(res.stats.failed).toBe(2);
+    expect(res.stats.cacheMisses).toBe(2);
+    // Part 1 leftover flag in s1 AND Part 2 position flag in s4 are BOTH preserved!
+    expect(res.report.flags.some((f) => f.kind === 'leftover' && f.sec === 's1')).toBe(true);
+    expect(res.report.flags.some((f) => f.kind === 'position' && f.sec === 's4')).toBe(true);
+    // Only the 2 valid scenes were cached (failed scenes NOT cached)
+    expect(await countBookRowsInIdb('p7-flaky')).toBe(2);
+
+    // Corrupt a cached row directly in IndexedDB and verify cache.get rejects it
+    const { fp } = await sceneFingerprint(s1, PEOPLE, 'flaky-1');
+    await new Promise<void>((resolve) => {
+      const req = indexedDB.open(SCENE_CACHE_DB, 1);
+      req.onsuccess = () => {
+        const db = req.result;
+        const tx = db.transaction(['scenes'], 'readwrite');
+        tx.objectStore('scenes').put({
+          bookId: 'p7-flaky',
+          fp,
+          reading: { events: [{ s: -1, e: 5, change: 'bogus', when: 'now', who: null, what: null, to: null, p: 0.5 }], passages: [], speakers: [] },
+          savedAt: Date.now(),
+        });
+        tx.oncomplete = () => {
+          db.close();
+          resolve();
+        };
+      };
+    });
+    expect(await defaultSceneCache.get('p7-flaky', fp, s1)).toBeNull();
+  });
+
+  it('8. forgetting a book mid-read stops it and saves nothing afterwards; Agora removal wipes shared book cache', async () => {
+    const chapters = ['Nora opened one.', 'Bram opened two.', 'Sera opened three.', 'Will opened four.'];
+    let seen = 0;
+    const midForgetReader: SceneReader = {
+      revision: 'mid-1',
+      checks: { position: true },
+      async readScene(inp, signal) {
+        seen++;
+        if (seen === 2) {
+          // Forget the book while scene 2 is in flight!
+          await forgetBook('book-mid-forget');
+        }
+        if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+        return { events: [], passages: [{ s: 0, e: inp.text.length, weather: false, p: 0.9, kind: 'action' }], speakers: [] };
+      },
+    };
+
+    const res = await readBookWithEngine({ bookId: 'book-mid-forget', input: makeInput(chapters), reader: midForgetReader });
+    expect(res.stats.aborted).toBe(true);
+    expect(seen).toBe(2);
+    expect(await countBookRowsInIdb('book-mid-forget')).toBe(0);
+
+    // Agora shared book cache uses agora:<agoraBookId> and is wiped by wipeAgoraLocalDatabases / wipeRemovedAgoraBookFromDevice
+    const sharedKey = cacheBookIdFor('solo-uuid', 'ag-book-42');
+    expect(sharedKey).toBe('agora:ag-book-42');
+    const { reader } = makeFakeReader(() => emptyReading(), { checks: { position: true } });
+    await readBookWithEngine({ bookId: sharedKey, input: makeInput(['Nora shared a line.']), reader });
+    await readBookWithEngine({ bookId: 'solo-uuid', input: makeInput(['Nora kept a solo line.']), reader });
+    expect(await countBookRowsInIdb(sharedKey)).toBe(1);
+    expect(await countBookRowsInIdb('solo-uuid')).toBe(1);
+
+    await wipeAgoraLocalDatabases('ag-book-42');
+    expect(await countBookRowsInIdb(sharedKey)).toBe(0);
+    // Solo book cache stays untouched!
+    expect(await countBookRowsInIdb('solo-uuid')).toBe(1);
+  });
+
+  it('9. IndexedDB cache stores offsets only (no Mention.text prose copies) and reconstructs Mention.text from scene on read', async () => {
+    const s1 = 'Bram gave the secret silver astrolabe to Nora.';
+    const reading: SceneReading = {
+      events: [{
+        ...spanOf(s1, s1),
+        change: 'gives',
+        when: 'now',
+        who: { text: 'Bram', ...spanOf(s1, 'Bram'), person: 'c2' },
+        what: { text: 'the secret silver astrolabe', ...spanOf(s1, 'the secret silver astrolabe'), person: null },
+        to: { text: 'Nora', ...spanOf(s1, 'Nora'), person: 'c1' },
+        p: 0.95,
+      }],
+      passages: [{ s: 0, e: s1.length, weather: false, p: 0.9, kind: 'action' }],
+      speakers: [],
+    };
+    const { fp } = await sceneFingerprint(s1, PEOPLE, 'rev-priv');
+    await defaultSceneCache.put('book-priv', fp, reading);
+
+    // Inspect raw stored row directly in IndexedDB: must contain ZERO prose substrings!
+    const rawRow = await new Promise<unknown>((resolve) => {
+      const req = indexedDB.open(SCENE_CACHE_DB, 1);
+      req.onsuccess = () => {
+        const db = req.result;
+        const tx = db.transaction(['scenes'], 'readonly');
+        const g = tx.objectStore('scenes').get(['book-priv', fp]);
+        g.onsuccess = () => {
+          db.close();
+          resolve(g.result);
+        };
+      };
+    });
+    const serialized = JSON.stringify(rawRow);
+    expect(serialized).not.toContain('astrolabe');
+    expect(serialized).not.toContain('Bram');
+    expect(serialized).not.toContain('Nora');
+
+    // Reading back reconstructs Mention.text cleanly from the scene text!
+    const loaded = await defaultSceneCache.get('book-priv', fp, s1);
+    expect(loaded).not.toBeNull();
+    expect(loaded!.events[0]!.who?.text).toBe('Bram');
+    expect(loaded!.events[0]!.what?.text).toBe('the secret silver astrolabe');
+    expect(loaded!.events[0]!.to?.text).toBe('Nora');
   });
 });
 

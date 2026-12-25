@@ -16,6 +16,7 @@
  */
 
 import { ackAgoraRemoval, getAgoraBook, startAgoraCircle } from './api';
+import { dropBookCache } from '../houseEditor/sceneCache';
 import { registerAgoraBookMapping, setActiveAgoraBook, setBlockingRemoval } from './state';
 import { clearPersistedAgoraBookState } from './transport';
 import { agoraDeviceStorageKey, type AgoraBookDetails } from './types';
@@ -126,6 +127,9 @@ export async function wipeAgoraLocalDatabases(
   clearPersistedAgoraBookState(agoraBookId);
 
   const prefix = agoraDeviceStorageKey(agoraBookId);
+  // Stop any in-flight house-editor reading and wipe cached readings for this shared book
+  await dropBookCache(prefix).catch(() => undefined);
+  await dropBookCache(agoraBookId).catch(() => undefined);
   const toDelete = new Set<string>([prefix]);
   for (const key of knownSectionKeys) {
     toDelete.add(`${prefix}~${key}`);

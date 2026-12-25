@@ -55,15 +55,24 @@ const FIRST_VERB_END_RE = new RegExp(
   'iu',
 );
 
-const JOIN_OR_PUNCT_RE = /[,;:\u2014]|\b(?:and|but|or|nor|yet|so|then)\b/i;
+const JOIN_OR_PUNCT_RE = /[,;:\u2014&]|\b(?:and|but|or|nor|yet|so|then)\b/i;
 
-/** Find the end index of the first finite verb strictly after word 0 (the subject) in `clause`, or -1. */
+/** Joining word or clause break before which the first finite verb of the that-clause MUST appear.
+ *  Prevents demonstrative/pronominal "that" ("She saw that man and smiled", "She noticed that box when he entered",
+ *  "She saw that coat & walked away") from borrowing a verb after a joiner. */
+const BEFORE_VERB_JOIN_RE =
+  /[,;:\u2014&]|\b(?:and|but|or|nor|yet|so|then|when|while|whenever|where|as|because|since|until|till|before|after|if|unless|though|although|whether)\b/i;
+
+/** Find the end index of the first finite verb strictly after word 0 (the subject) AND strictly before any joining
+ *  word or clause punctuation in `clause`, or -1. */
 function firstVerbEnd(clause: string): number {
   const words = clause.match(/\p{L}[\p{L}\p{M}'’-]*/gu) ?? [];
   if (words.length < 2) return -1;
   const startAfterFirst = clause.indexOf(words[0]!) + words[0]!.length;
   const rest = clause.slice(startAfterFirst);
-  const m = FIRST_VERB_END_RE.exec(rest);
+  const joinM = BEFORE_VERB_JOIN_RE.exec(rest);
+  const searchArea = joinM ? rest.slice(0, joinM.index) : rest;
+  const m = FIRST_VERB_END_RE.exec(searchArea);
   if (!m) return -1;
   // Reject a regular -ed word directly preceded by a determiner ("that red painted door")
   if (!FINITE_AUX_RE.test(m[0]) && !IRREG_VERB_RE.test(m[0])) {
@@ -90,8 +99,8 @@ function isSafeAfterFirstVerb(maskedClause: string, verbEnd: number): boolean {
   // Reject any comma, semicolon, colon, dash, or non-(and/or) joiner ("but", "nor", "yet", "so", "then")
   if (/[,;:\u2014]|\b(?:but|nor|yet|so|then)\b/i.test(tail)) return false;
 
-  // Only bare "and" / "or" remain: require at most one joiner, something before it, and verify what follows is plainly NOT a verb
-  const parts = tail.split(/\s+\b(?:and|or)\b\s+/i);
+  // Only bare "and" / "or" / "&" remain: require at most one joiner, something before it, and verify what follows is plainly NOT a verb
+  const parts = tail.split(/\s*(?:\b(?:and|or)\b|&)\s*/i);
   if (parts.length !== 2) return false;
   const beforeJoin = parts[0]!.trim();
   const after = parts[1]!.trim();

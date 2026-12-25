@@ -1,15 +1,23 @@
-import { EVENT_FORMAT_VERSION, type SceneReading } from './events';
-import type { Person } from './rules';
+import { calledNames } from './continuity';
+import {
+  EVENT_FORMAT_VERSION,
+  stripReadingText,
+  validateSceneReading,
+  type SceneReading,
+  type StoredSceneReading,
+} from './events';
+import { whoIs, type Person } from './rules';
 
 /* Part 2.1 — Scene fingerprinting (SHA-256) and IndexedDB cache (`beuk-house-editor`).
 
    - A scene's fingerprint hashes: (1) its text, (2) ONLY the Covenant character names and aliases found in that scene
-     (so adding an unrelated character elsewhere does not re-read the whole book), and (3) the reader version
-     (model revision + event format version). Moving a scene keeps its fingerprint; editing it makes a new one.
-   - The IndexedDB database `beuk-house-editor` is purely a rebuildable cache, keyed by `(bookId, fp)`. Storage refusal,
-     quota errors, or missing IndexedDB are handled silently without throwing.
-   - Stale fingerprints for a book are pruned after a pass, and `dropBookCache(bookId)` clears a book's entries when
-     the book is removed from the device (studio/src/book/store.ts `forgetBook`). */
+     using the same `calledNames` + `whoIs` rule as the rest of the editor (so single first names match when unique,
+     and become unclear if a second character shares that first name), and (3) the reader version.
+   - The IndexedDB database `beuk-house-editor` stores offsets-only readings (no Mention.text prose copies) keyed by
+     `(bookId, fp)`, and reconstructs Mention.text from the scene text on read after validating every field.
+   - Active readings are tracked per `bookId`: forgetting a book (`forgetBook` or Agora removal
+     `wipeRemovedAgoraBookFromDevice`) immediately aborts any in-flight reading for that book, blocks any later writes
+     for it, and deletes its cached rows. */
 
 export const SCENE_CACHE_DB = 'beuk-house-editor';
 const STORE_NAME = 'scenes';
@@ -19,17 +27,24 @@ const DB_VERSION = 1;
 const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const straight = (s: string): string => s.replace(/\u2019/g, "'");
 
-/** Return only the Covenant people (and the specific names/aliases) that appear as whole words with matching capitals
- *  inside `sceneText`. Deterministic sort so unrelated characters never change a scene's fingerprint. */
+/** Canonical cache book id: `agora:<agoraBookId>` for shared Agora books (matching `agoraDeviceStorageKey`),
+ *  or the solo `bookId` otherwise. Ensures `wipeRemovedAgoraBookFromDevice` clears the exact key the engine uses. */
+export function cacheBookIdFor(bookId: string, agoraBookId?: string | null): string {
+  return agoraBookId ? `agora:${agoraBookId}` : bookId;
+}
+
+/** Return only the Covenant people (and the exact names/aliases/unique first names from `calledNames` + `whoIs`)
+ *  that appear as whole words with matching capitals inside `sceneText`. Deterministic sort. */
 export function peopleInScene(
   sceneText: string,
   people: readonly Person[],
 ): { id: string; name: string; names: string[]; matched: string[] }[] {
   if (!sceneText || !people.length) return [];
   const plain = straight(sceneText);
+  const who = whoIs(people);
   const out: { id: string; name: string; names: string[]; matched: string[] }[] = [];
   for (const p of people) {
-    const candidates = [...new Set(p.names.map(straight).filter(Boolean))].sort();
+    const candidates = [...new Set(calledNames(p, p.name, p.id, who))].sort();
     const matched: string[] = [];
     for (const n of candidates) {
       const re = new RegExp(`(?<![\\p{L}'])${esc(n)}(?!\\p{L})`, 'u');
@@ -44,6 +59,56 @@ export function peopleInScene(
 
 /** Reader version string folded into every scene fingerprint. */
 export const readerVersionOf = (revision: string): string => `${revision}:fmt${EVENT_FORMAT_VERSION}`;
+
+/* ---- Active-reading tracking & forget-epoch guard (Point 8) ---- */
+
+const activeReaders = new Map<string, Set<AbortController>>();
+const forgetEpochs = new Map<string, number>();
+
+export function currentForgetEpoch(bookId: string): number {
+  return forgetEpochs.get(bookId) ?? 0;
+}
+
+/** Register an in-flight reading for `bookId` so `dropBookCache(bookId)` immediately aborts it. */
+export function registerBookReading(bookId: string, ctrl: AbortController): { epoch: number; unregister: () => void } {
+  const epoch = currentForgetEpoch(bookId);
+  let set = activeReaders.get(bookId);
+  if (!set) {
+    set = new Set();
+    activeReaders.set(bookId, set);
+  }
+  set.add(ctrl);
+  return {
+    epoch,
+    unregister: () => {
+      const cur = activeReaders.get(bookId);
+      if (!cur) return;
+      cur.delete(ctrl);
+      if (cur.size === 0) activeReaders.delete(bookId);
+    },
+  };
+}
+
+/** True once `dropBookCache(bookId)` has been called since `startEpoch`. */
+export function isBookForgottenSince(bookId: string, startEpoch: number): boolean {
+  return currentForgetEpoch(bookId) !== startEpoch;
+}
+
+/** Abort any in-flight reading for `bookId` and bump its forget epoch so nothing can be saved for it afterwards. */
+export function markBookForgotten(bookId: string): void {
+  forgetEpochs.set(bookId, currentForgetEpoch(bookId) + 1);
+  const set = activeReaders.get(bookId);
+  if (set) {
+    for (const ctrl of [...set]) {
+      try {
+        ctrl.abort();
+      } catch {
+        /* ignore */
+      }
+    }
+    activeReaders.delete(bookId);
+  }
+}
 
 /* ---- SHA-256 (Web Crypto primary, pure-JS FIPS 180-4 fallback when crypto.subtle is unavailable) ---- */
 
@@ -130,16 +195,16 @@ export async function sceneFingerprint(
   };
 }
 
-/* ---- Cache interface & IndexedDB implementation (`beuk-house-editor`) ---- */
+/* ---- Cache interface & IndexedDB implementation (`beuk-house-editor`, offsets-only) ---- */
 
 export type SceneCacheStore = {
-  get: (bookId: string, fp: string) => Promise<SceneReading | null>;
+  get: (bookId: string, fp: string, sceneText: string) => Promise<SceneReading | null>;
   put: (bookId: string, fp: string, reading: SceneReading) => Promise<boolean>;
   prune: (bookId: string, keepFingerprints: ReadonlySet<string>) => Promise<void>;
   dropBook: (bookId: string) => Promise<void>;
 };
 
-type CacheRow = { bookId: string; fp: string; reading: SceneReading; savedAt: number };
+type CacheRow = { bookId: string; fp: string; reading: StoredSceneReading; savedAt: number };
 
 function openDb(idbFactory?: IDBFactory | null): Promise<IDBDatabase | null> {
   const idb = idbFactory === undefined ? globalThis.indexedDB : idbFactory;
@@ -171,16 +236,10 @@ function txDone(tx: IDBTransaction): Promise<boolean> {
   });
 }
 
-function isValidReading(v: unknown): v is SceneReading {
-  if (!v || typeof v !== 'object') return false;
-  const r = v as Record<string, unknown>;
-  return Array.isArray(r.events) && Array.isArray(r.passages) && Array.isArray(r.speakers);
-}
-
-/** Create an IndexedDB-backed cache store (database `beuk-house-editor`). Never throws on storage refusal. */
+/** Create an IndexedDB-backed cache store (database `beuk-house-editor`, offsets-only). Never throws on storage refusal. */
 export function createIdbSceneCache(idbFactory?: IDBFactory | null): SceneCacheStore {
   return {
-    async get(bookId, fp) {
+    async get(bookId, fp, sceneText) {
       const db = await openDb(idbFactory);
       if (!db) return null;
       try {
@@ -189,7 +248,12 @@ export function createIdbSceneCache(idbFactory?: IDBFactory | null): SceneCacheS
           const req = tx.objectStore(STORE_NAME).get([bookId, fp]);
           req.onsuccess = () => {
             const row = req.result as Partial<CacheRow> | undefined;
-            resolve(row && isValidReading(row.reading) ? row.reading : null);
+            if (!row || !row.reading) {
+              resolve(null);
+              return;
+            }
+            // Strict schema + bounds validation and hydration of Mention.text from sceneText
+            resolve(validateSceneReading(row.reading, sceneText, true));
           };
           req.onerror = () => resolve(null);
         });
@@ -205,11 +269,14 @@ export function createIdbSceneCache(idbFactory?: IDBFactory | null): SceneCacheS
     },
 
     async put(bookId, fp, reading) {
+      const startEpoch = currentForgetEpoch(bookId);
       const db = await openDb(idbFactory);
       if (!db) return false;
       try {
+        // Re-check forget epoch after async openDb so a forgotten book never receives a late write
+        if (isBookForgottenSince(bookId, startEpoch)) return false;
         const tx = db.transaction([STORE_NAME], 'readwrite');
-        const row: CacheRow = { bookId, fp, reading, savedAt: Date.now() };
+        const row: CacheRow = { bookId, fp, reading: stripReadingText(reading), savedAt: Date.now() };
         tx.objectStore(STORE_NAME).put(row);
         return await txDone(tx);
       } catch {
@@ -224,9 +291,11 @@ export function createIdbSceneCache(idbFactory?: IDBFactory | null): SceneCacheS
     },
 
     async prune(bookId, keepFingerprints) {
+      const startEpoch = currentForgetEpoch(bookId);
       const db = await openDb(idbFactory);
       if (!db) return;
       try {
+        if (isBookForgottenSince(bookId, startEpoch)) return;
         const tx = db.transaction([STORE_NAME], 'readwrite');
         const store = tx.objectStore(STORE_NAME);
         const idx = store.index(BOOK_INDEX);
@@ -260,6 +329,7 @@ export function createIdbSceneCache(idbFactory?: IDBFactory | null): SceneCacheS
     },
 
     async dropBook(bookId) {
+      markBookForgotten(bookId);
       const db = await openDb(idbFactory);
       if (!db) return;
       try {
@@ -296,7 +366,7 @@ export function createIdbSceneCache(idbFactory?: IDBFactory | null): SceneCacheS
 
 export const defaultSceneCache: SceneCacheStore = createIdbSceneCache();
 
-/** Remove a book's cached scene readings from `beuk-house-editor` (called when the book is removed from the device). */
+/** Stop any active reading for `bookId` and remove its cached scene readings from `beuk-house-editor`. */
 export async function dropBookCache(bookId: string): Promise<void> {
   await defaultSceneCache.dropBook(bookId);
 }

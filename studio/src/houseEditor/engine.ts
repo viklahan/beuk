@@ -1,12 +1,25 @@
-import { anyCheckOn, resolveChecks, type CheckSwitches, type SceneReader, type SceneReading } from './events';
+import {
+  anyCheckOn,
+  resolveChecks,
+  validateSceneReading,
+  type CheckSwitches,
+  type SceneReader,
+  type SceneReading,
+} from './events';
 import { combineWithLedger, type BookScene } from './ledger';
 import { read, reads, type Flag, type Input, type Report } from './rules';
-import { defaultSceneCache, sceneFingerprint, type SceneCacheStore } from './sceneCache';
+import {
+  defaultSceneCache,
+  isBookForgottenSince,
+  registerBookReading,
+  sceneFingerprint,
+  type SceneCacheStore,
+} from './sceneCache';
 import { readSections, scenesOf } from './text';
 
 /* Part 2.1–2.4 Reading Engine: orchestrates scene cutting, SHA-256 fingerprinting, IndexedDB caching
    (`beuk-house-editor`), non-blocking scene-by-scene reading behind the single SceneReader interface,
-   stale fingerprint pruning, and full-book ledger replay.
+   failure isolation, forget-book cancellation, stale fingerprint pruning, and full-book ledger replay.
 
    With no reader or with every check switch off, this returns Part 1's exact `read(input)` report without
    touching the cache or calling the reader. */
@@ -29,6 +42,7 @@ export type EngineStats = {
   scenes: number;
   cacheHits: number;
   cacheMisses: number;
+  failed: number;
   aborted: boolean;
   skipped: boolean;
 };
@@ -60,7 +74,8 @@ function filterTargetsForScene(
 }
 
 /** Run Part 1 rules and, when a SceneReader is supplied with at least one check switch on, read uncached scenes
- *  asynchronously (yielding between scenes so the page never blocks), prune stale fingerprints, and replay the full ledger. */
+ *  asynchronously (yielding between scenes so the page never blocks), isolate scene failures without losing Part 1's
+ *  report, stop immediately if the book is forgotten, prune stale fingerprints, and replay the full ledger. */
 export async function readBookWithEngine(opts: EngineOptions): Promise<EngineResult> {
   const baseReport = read(opts.input);
   const checks = resolveChecks(opts.reader?.checks, opts.checks);
@@ -70,7 +85,7 @@ export async function readBookWithEngine(opts: EngineOptions): Promise<EngineRes
     return {
       report: baseReport,
       readings: new Map(),
-      stats: { scenes: 0, cacheHits: 0, cacheMisses: 0, aborted: false, skipped: true },
+      stats: { scenes: 0, cacheHits: 0, cacheMisses: 0, failed: 0, aborted: false, skipped: true },
     };
   }
 
@@ -79,13 +94,25 @@ export async function readBookWithEngine(opts: EngineOptions): Promise<EngineRes
   const yieldFrame = opts.yieldFrame ?? defaultYield;
   const rs = readSections(opts.input.sections);
 
+  // Link external AbortSignal and register with forgetBook cancellation
+  const internalCtrl = new AbortController();
+  const onExternalAbort = () => internalCtrl.abort();
+  if (opts.signal) {
+    if (opts.signal.aborted) internalCtrl.abort();
+    else opts.signal.addEventListener('abort', onExternalAbort, { once: true });
+  }
+  const { epoch: startEpoch, unregister } = registerBookReading(opts.bookId, internalCtrl);
+  const isStopped = (): boolean => internalCtrl.signal.aborted || isBookForgottenSince(opts.bookId, startEpoch);
+
   // Build scene descriptors across the entire book
   const scenes: BookScene[] = [];
   for (const secRead of rs) {
     const cards = secRead.sec.sceneCards ?? [];
     for (const sc of scenesOf(secRead)) {
       const card = cards.find((c) => c && c.at === sc.at);
-      const tags = Array.isArray(card?.tags) ? card!.tags.filter((x): x is string => typeof x === 'string' && x.trim() !== '').map((x) => x.trim()) : [];
+      const tags = Array.isArray(card?.tags)
+        ? card!.tags.filter((x): x is string => typeof x === 'string' && x.trim() !== '').map((x) => x.trim())
+        : [];
       scenes.push({
         secIndex: secRead.index,
         secId: secRead.sec.id,
@@ -106,61 +133,106 @@ export async function readBookWithEngine(opts: EngineOptions): Promise<EngineRes
   const activeFingerprints = new Set<string>();
   let cacheHits = 0;
   let cacheMisses = 0;
+  let failed = 0;
   let aborted = false;
   let done = 0;
   const total = scenes.length;
 
-  for (const sc of scenes) {
-    if (opts.signal?.aborted) {
-      aborted = true;
-      break;
-    }
-
-    const { fp, foundPeople } = await sceneFingerprint(sc.text, opts.input.people, reader.revision);
-    activeFingerprints.add(fp);
-
-    let reading = await cache.get(opts.bookId, fp);
-    if (reading) {
-      cacheHits++;
-    } else {
-      await yieldFrame();
-      if (opts.signal?.aborted) {
+  try {
+    for (const sc of scenes) {
+      if (isStopped()) {
         aborted = true;
         break;
       }
-      reading = await reader.readScene(
-        {
-          text: sc.text,
-          secId: sc.secId,
-          at: sc.at,
-          people: foundPeople,
-          filterTargets: filterTargetsForScene(baseReport.flags, sc.secId, sc.sceneStart, sc.sceneEnd),
-        },
-        opts.signal,
-      );
-      cacheMisses++;
-      // Save each finished scene at once; ignore storage refusal
-      await cache.put(opts.bookId, fp, reading);
+
+      const { fp, foundPeople } = await sceneFingerprint(sc.text, opts.input.people, reader.revision);
+      if (isStopped()) {
+        aborted = true;
+        break;
+      }
+      activeFingerprints.add(fp);
+
+      let reading: SceneReading | null = null;
+      try {
+        reading = await cache.get(opts.bookId, fp, sc.text);
+      } catch {
+        reading = null;
+      }
+
+      if (reading) {
+        cacheHits++;
+      } else {
+        await yieldFrame();
+        if (isStopped()) {
+          aborted = true;
+          break;
+        }
+        try {
+          const raw = await reader.readScene(
+            {
+              text: sc.text,
+              secId: sc.secId,
+              at: sc.at,
+              people: foundPeople,
+              filterTargets: filterTargetsForScene(baseReport.flags, sc.secId, sc.sceneStart, sc.sceneEnd),
+            },
+            internalCtrl.signal,
+          );
+          if (isStopped()) {
+            aborted = true;
+            break;
+          }
+          const validated = validateSceneReading(raw, sc.text, false);
+          if (!validated) {
+            // Malformed reading: skip this scene, do not cache it, keep Part 1 & other scenes
+            failed++;
+            done++;
+            opts.onProgress?.(done, total);
+            await yieldFrame();
+            continue;
+          }
+          reading = validated;
+          cacheMisses++;
+          // Save each finished scene at once only if book has not been forgotten; ignore storage refusal
+          if (!isStopped()) {
+            await cache.put(opts.bookId, fp, reading).catch(() => false);
+          }
+        } catch {
+          if (isStopped()) {
+            aborted = true;
+            break;
+          }
+          // Reader threw on this scene: skip it, do not cache it, keep Part 1 & scenes already read
+          failed++;
+          done++;
+          opts.onProgress?.(done, total);
+          await yieldFrame();
+          continue;
+        }
+      }
+
+      sc.reading = reading;
+      readings.set(`${sc.secId}:${sc.at}`, reading);
+      done++;
+      opts.onProgress?.(done, total);
+
+      // Yield between scenes so reading events never block the page
+      await yieldFrame();
     }
 
-    sc.reading = reading;
-    readings.set(`${sc.secId}:${sc.at}`, reading);
-    done++;
-    opts.onProgress?.(done, total);
-
-    // Yield between scenes so reading events never block the page
-    await yieldFrame();
-  }
-
-  // Only prune stale fingerprints when the whole book was scanned (never drop entries on an aborted pass)
-  if (!aborted) {
-    await cache.prune(opts.bookId, activeFingerprints);
+    // Only prune stale fingerprints when the whole book was scanned without abort/forget
+    if (!aborted && !isStopped()) {
+      await cache.prune(opts.bookId, activeFingerprints).catch(() => undefined);
+    }
+  } finally {
+    unregister();
+    if (opts.signal) opts.signal.removeEventListener('abort', onExternalAbort);
   }
 
   const report = combineWithLedger(baseReport, rs, scenes, opts.input, checks, reader.revision);
   return {
     report,
     readings,
-    stats: { scenes: total, cacheHits, cacheMisses, aborted, skipped: false },
+    stats: { scenes: total, cacheHits, cacheMisses, failed, aborted, skipped: false },
   };
 }

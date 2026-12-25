@@ -114,11 +114,12 @@ const COMPLEMENT_VERB_RE =
 const LOOKING_BACK_OPENER_RE = new RegExp(
   '^(?:' +
     '(?:(?:\\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|several|many|some|few|a\\s+few|long)\\s+)?(?:years?|months?|weeks?|days?|decades?)\\s+(?:ago|earlier|before)\\b' +
-    '|(?:long\\s+ago|back\\s+then|formerly|previously|earlier\\s+(?:that|in)\\b|once\\s*,|in\\s+those\\s+days|in\\s+the\\s+old\\s+days|in\\s+the\\s+past|the\\s+(?:year|summer|winter|spring|autumn|fall|month|week|night|day)\\s+before|last\\s+(?:year|summer|winter|spring|autumn|fall))\\b' +
+    '|(?:long\\s+ago|back\\s+then|formerly|previously|earlier\\s+(?:that|in)|once\\s+upon|in\\s+those\\s+days|in\\s+the\\s+old\\s+days|in\\s+the\\s+past|the\\s+(?:year|summer|winter|spring|autumn|fall|month|week|night|day)\\s+before|last\\s+(?:year|summer|winter|spring|autumn|fall))\\b' +
+    '|once\\s*,' +
     '|(?:long\\s+)?before\\s+(?:the\\s+\\p{Ll}+|that\\s+\\p{Ll}+|(?:his|her|their|my|our)\\s+\\p{Ll}+|all\\s+(?:of\\s+)?this|anything|he|she|they|it|\\p{Lu}[\\p{L}\'-]+)\\b' +
     '|as\\s+a\\s+(?:child|boy|girl|kid|youth|teenager|young\\s+(?:man|woman)|student|lad|lass)\\b' +
     '|(?:in|during|from|since)\\s+(?:(?:his|her|their|my|our)\\s+)?(?:childhood|youth|boyhood|girlhood|infancy|teens|twenties|thirties|school\\s+days|early\\s+years|younger\\s+days)\\b' +
-    '|when\\s+(?:he|she|they|I|\\p{Lu}[\\p{L}\'-]+)\\s+(?:was|were)\\s+(?:young|little|small|a\\s+(?:child|boy|girl|kid|lad|lass)|\\d+|ten|twelve|fifteen|sixteen|eighteen|twenty)\\b' +
+    '|when\\s+(?:he|she|they|I|\\p{Lu}[\\p{L}\'-]+)\\s+(?:was|were)\\s+(?:alive|living|still\\s+alive|still\\s+here|still\\s+with\\s+us|young|little|small|a\\s+(?:child|boy|girl|kid|lad|lass)|\\d+|ten|twelve|fifteen|sixteen|eighteen|twenty)\\b' +
     '|on\\s+(?:tape|film|video|camera|record)\\b' +
     '|(?:in|on|from)\\s+(?:the|a|an|one|every|each|another|some|that|this|his|her|their|my|our)\\s+(?:(?:old|faded|framed|torn|yellowed|black-and-white|grainy|blurred|crackling|scratchy|short|brief)\\s+)*(?:photo|photograph|picture|painting|portrait|snapshot|drawing|sketch|film|movie|video|clip|footage|recording|tape|reel|cassette|record|album|letter|diary|journal|memory|dream|vision|flashback)\\b' +
     '|(?:in|during|back\\s+in|by|around|circa|from|since)\\s+(?:(?:the\\s+)?(?:early|late|mid-?|spring|summer|autumn|fall|winter|January|February|March|April|May|June|July|August|September|October|November|December)\\s+(?:of\\s+)?)?(?:1\\d{3}|20\\d{2}|the\\s+(?:1\\d{2}0s|20\\d0s|[a-z]+ties))\\b' +
@@ -128,12 +129,13 @@ const LOOKING_BACK_OPENER_RE = new RegExp(
 );
 
 /** 3. Plain short time/place opener with no comma before the subject ("At dusk Tomas...", "In the hall Agnes...",
- *  "Downstairs Tomas...", "That evening Agnes..."). Excludes `since` and subordinators. */
+ *  "Downstairs Tomas...", "That evening Agnes...", "An hour later Tomas..."). Excludes `since` and subordinators. */
 const PLAIN_OPENER_RE = new RegExp(
   '^(?:' +
     '(?:in|on|at|by|near|beside|outside|inside|behind|beneath|under|over|above|below|across|along|around|through|throughout|into|onto|toward|towards|from|after|during|within|beyond|up|down|upon)\\s+' +
       '(?:(?:the|a|an|this|that|his|her|their|my|our|your|its|one|next|every)\\s+)?(?:[a-z\'-]+\\s+){0,2}[a-z\'-]+' +
     '|(?:that|this|the|every|next|one)\\s+(?:morning|afternoon|evening|night|midnight|noon|dawn|dusk|day|week|month|hour|moment|minute|second|instant|spring|summer|autumn|fall|winter|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)' +
+    '|(?:an?|half\\s+an?|one|two|three|four|five|six|seven|eight|nine|ten|several|a\\s+few|\\d+)\\s+(?:hours?|minutes?|moments?|seconds?)\\s+later' +
     '|(?:then|now|today|tonight|tomorrow|later|soon|already|still|again|once|here|there|outside|inside|upstairs|downstairs|outdoors|indoors|nearby|ahead|behind|above|below|suddenly|slowly|quietly|softly|finally|meanwhile|instead|however|nevertheless|briefly|quickly|calmly|gently|abruptly|silently|next|first|afterward|afterwards|soon\\s+after|just\\s+then|right\\s+then|right\\s+now|at\\s+last|at\\s+once|by\\s+then|by\\s+now)' +
   ')$',
   'i',
@@ -250,17 +252,22 @@ const LOWER_RE = /\b(ran|sprinted|jumped|leapt|climbed|kicked)\b/gi;
 const OBJ_VERB_RE = /\b(held|carried|drew|raised|gripped|wore|pocketed)\b/gi;
 const NEG_OR_COND_BEFORE_RE = /\b(?:not|never|couldn't|could not|wouldn't|would|if|had|hadn't|didn't|did not|cannot|can't)\b/i;
 
-/** 5. Two-meaning lower-limb verbs: `ran` and `jumped` count only when the person moves on their feet. */
+/** 5 & 11. Two-meaning lower-limb verbs: `ran`, `jumped`, `climbed`, `kicked` count only for real use of the legs. */
 const RAN_NOT_FEET_RE =
-  /^\s+(?:out\s+of\b|(?:low|short|dry|late|cold|hot|high|deep|wild|free|thick|thin|blank|silent|quiet|smooth|smoothly|well|poorly|badly|aground|amok|riot|rampant|afoul|roughshod|contrary|counter|parallel|errands?|tests?|checks?|numbers?|risks?|interference|water|bathwater|hot\s+water|cold\s+water|fingers?|hands?|eyes?|fever)\b|(?:the|a|an|his|her|their|my|our|your|its|this|that|both|some)\s+(?!miles?\b|yards?\b|metres?\b|meters?\b|kilometres?\b|kilometers?\b|paces?\b|steps?\b|blocks?\b|laps?\b|lengths?\b|circuits?\b|races?\b|marathons?\b|sprints?\b))/i;
+  /^\s+(?:out\s+of\b|into\s+(?:(?:him|her|them|me|us|you|someone|somebody|anyone|everyone|everybody|nobody)\b|\p{Lu}[\p{L}'-]+|(?:a|an|the|his|her|their|my|our|your|this|that|some|one)\s+(?:(?:old|young|tall|short|familiar|strange|other|local|kind|poor|dear|good|new|former)\s+)?(?:man|woman|boy|girl|child|person|friend|stranger|neighbour|neighbor|cousin|brother|sister|mother|father|aunt|uncle|husband|wife|clerk|guard|officer|doctor|captain|baker|smith|merchant|sailor|soldier|priest|teacher|lawyer|judge|servant|maid|lad|lass|fellow|gentleman|lady|couple|crowd|pair|group)\b)|(?:low|short|dry|late|cold|hot|high|deep|wild|free|thick|thin|blank|silent|quiet|smooth|smoothly|well|poorly|badly|aground|amok|riot|rampant|afoul|roughshod|contrary|counter|parallel|errands?|tests?|checks?|numbers?|risks?|interference|water|bathwater|hot\s+water|cold\s+water|fingers?|hands?|eyes?|fever)\b|(?:the|a|an|his|her|their|my|our|your|its|this|that|both|some)\s+(?!miles?\b|yards?\b|metres?\b|meters?\b|kilometres?\b|kilometers?\b|paces?\b|steps?\b|blocks?\b|laps?\b|lengths?\b|circuits?\b|races?\b|marathons?\b|sprints?\b))/u;
 
 const JUMPED_STARTLE_RE =
   /^\s+(?:at\s+the\s+(?:sound|noise|knock|bang|crack|crash|slam|voice|shout|cry|bell|chance|offer|thought|sight|touch)\b|in\s+(?:surprise|alarm|fright|shock|terror|fear|startle)\b|with\s+(?:surprise|fright|shock|alarm|startle)\b|from\s+(?:surprise|shock|fright|alarm)\b|out\s+of\s+(?:his|her|their|my)\s+skin\b|to\s+(?:conclusions|the\s+conclusion)\b|when\s+[^.!?;]*(?:slammed|banged|cracked|crashed|rang|shouted|barked|boomed|snapped|clicked|creaked|exploded|fell|spoke|touched|grabbed|called))/i;
 
 const JUMPED_STARTLE_CTX_RE = /\b(?:startled|surprise|surprised|fright|frightened|shock|shocked|alarm|alarmed|jumpy)\b/i;
 
+const INTO_BED_RE = /^\s+(?:back\s+)?(?:in(?:to)?|under)\s+(?:his|her|their|my|the\s+)?(?:bed|covers|sheets|blankets)\b/i;
+
+const KICKED_IDIOM_RE =
+  /^\s+(?:himself|herself|themselves|myself|ourselves|yourself|yourselves)\b|^\s+(?:the\s+(?:habit|bucket)|up\s+a\s+(?:fuss|storm|stink|row)|off\s+the\s+(?:meeting|season|evening|talk|debate))\b/i;
+
 const JUMPED_FEET_AFTER_RE =
-  /^\s+(?:over|onto|into|off|across|down|through|aside|back|forward|clear|up\s+(?:onto|to|over|at|and)|to\s+(?:his|her|their|my)\s+feet\b|the\s+(?:ditch|fence|wall|stream|creek|gap|rail|hedge|puddle|brook|trench|gate|bar|steps|stairs|curb|kerb|gutter)|from\s+(?:the\s+)?(?:wall|pier|dock|ledge|cart|boat|fence|roof|stairs|steps|horse|bridge|bank|rock|branch|tree|window|porch|wagon|deck|balcony|railing|bench|chair|table|bed|crag|cliff))\b/i;
+  /^\s+(?:(?:straight|right|cleanly|lightly|quickly|swiftly|easily|gracefully|high|far|wide|suddenly|hard|blindly|wildly|just)\s+)?(?:over|onto|into|off|out\s+of|across|down|through|aside|back|forward|clear|up\s+(?:onto|to|over|at|and)|to\s+(?:his|her|their|my)\s+feet\b|the\s+(?:ditch|fence|wall|stream|creek|gap|rail|hedge|puddle|brook|trench|gate|bar|steps|stairs|curb|kerb|gutter)|from\s+(?:the\s+)?(?:wall|pier|dock|ledge|cart|boat|fence|roof|stairs|steps|horse|bridge|bank|rock|branch|tree|window|porch|wagon|deck|balcony|railing|bench|chair|table|bed|crag|cliff))\b/i;
 
 function isOnFeet(senText: string, verb: string, afterIdx: number): boolean {
   const low = verb.toLowerCase();
@@ -269,9 +276,21 @@ function isOnFeet(senText: string, verb: string, afterIdx: number): boolean {
     if (RAN_NOT_FEET_RE.test(after)) return false;
     return true;
   }
-  if (low === 'jumped') {
-    if (JUMPED_STARTLE_RE.test(after) || JUMPED_STARTLE_CTX_RE.test(senText)) return false;
-    return JUMPED_FEET_AFTER_RE.test(after);
+  if (low === 'jumped' || low === 'leapt') {
+    if (INTO_BED_RE.test(after)) return false;
+    if (low === 'jumped') {
+      if (JUMPED_STARTLE_RE.test(after) || JUMPED_STARTLE_CTX_RE.test(senText)) return false;
+      return JUMPED_FEET_AFTER_RE.test(after);
+    }
+    return true;
+  }
+  if (low === 'climbed') {
+    if (INTO_BED_RE.test(after)) return false;
+    return true;
+  }
+  if (low === 'kicked') {
+    if (KICKED_IDIOM_RE.test(after)) return false;
+    return true;
   }
   return true;
 }
@@ -707,8 +726,19 @@ const DATELINE_TAIL_RE =
 
 const CAST_SHEET_RE = /^\s*(\p{Lu}[\p{L}'’.-]+(?:\s+\p{Lu}[\p{L}'’.-]+){0,2}),\s*(1[01]\d|[1-9]\d?)\s*(?:\u2014|--|\u2013)\s*(.+)$/u;
 
-export function leftovers(rs: Read[], places: string[] = []): Flag[] {
+export function leftovers(
+  rs: Read[],
+  places: string[] = [],
+  people: readonly Person[] = [],
+  who?: (name: string) => { key: string; name: string },
+): Flag[] {
   const placeSet = new Set(places.map((x) => straight(x).toLowerCase()));
+  const charNames = new Set<string>();
+  if (people.length && who) {
+    for (const p of people) {
+      for (const n of calledNames(p, p.name, p.id, who)) charNames.add(n);
+    }
+  }
   const flags: Flag[] = [];
   for (const read of rs) {
     const raw = read.sec.content;
@@ -752,15 +782,17 @@ export function leftovers(rs: Read[], places: string[] = []): Flag[] {
       if (cm) {
         const whoPart = cm[1]!;
         const tailPart = cm[3]!.trim();
+        const isCovenantChar = charNames.has(straight(whoPart));
         const words = whoPart.split(/\s+/);
         const firstWord = words[0]!;
         const isPlace =
-          CALENDAR_WORDS.has(firstWord) ||
-          words.some((w) => PLACE_WORDS.has(w)) ||
-          (words.length === 1 && SINGLE_PLACE_SUFFIX_RE.test(firstWord)) ||
-          (words.length >= 2 && PLACE_TAIL_WORDS.has(words[words.length - 1]!)) ||
-          placeSet.has(straight(whoPart).toLowerCase()) ||
-          DATELINE_TAIL_RE.test(tailPart);
+          !isCovenantChar &&
+          (CALENDAR_WORDS.has(firstWord) ||
+            words.some((w) => PLACE_WORDS.has(w)) ||
+            (words.length === 1 && SINGLE_PLACE_SUFFIX_RE.test(firstWord)) ||
+            (words.length >= 2 && PLACE_TAIL_WORDS.has(words[words.length - 1]!)) ||
+            placeSet.has(straight(whoPart).toLowerCase()) ||
+            DATELINE_TAIL_RE.test(tailPart));
         if (!isPlace) {
           flags.push({
             kind: 'leftover',
@@ -1181,10 +1213,10 @@ const NIGHT_CUE_RE =
 const NOON_CUE_RE =
   /\b(?:it was (?:nearly |almost |past )?noon|at (?:high )?noon|by (?:high )?noon|midday sun|high noon|the sun (?:was|stood|hung|beat|blazed) high)\b/i;
 
-/** Any plain sign of a new day (morning, dawn, getting up, breakfast, first light, birdsong, passage of time,
- *  weekday shift) or look-back silences the night-to-noon check. */
+/** Any plain sign of a new day (morning, dawn, getting up, rising to wash/dress, breakfast, first light, birdsong,
+ *  cock-crow, passage of time, weekday shift) or look-back silences the night-to-noon check. */
 const NEW_DAY_OR_LOOKBACK_RE =
-  /\b(?:next (?:morning|day|afternoon)|following (?:morning|day)|(?:the )?morning (?:came|broke|arrived|dawned|after|tea|coffee|meal|porridge|bread|birds)|(?:the )?day (?:came|broke|after)|at dawn|by dawn|dawn (?:broke|came|chorus)|daybreak|daylight (?:came|broke)|sunrise|(?:the )?sun (?:rose|came up|was up|climbed)|first (?:light|tea|coffee)|early light|grey light|gray light|pale light|sky (?:paled|lightened|brightened)|east (?:paled|brightened)|birdsong|birds (?:sang|chirped|called|chattered|woke)|a bird sang|sparrows|larks|rooster|cock crowed|cockerel|breakfast|breakfasted|broke (?:his|her|their|my) fast|got up|getting up|rose from bed|from bed|out of bed|left (?:his|her|their|my) bed|sat up in bed|dressed for the day|woke|awoke|awakened|awake|waking|slept|overnight|by morning|that morning|in the morning|until (?:morning|dawn|daylight|daybreak|sunrise)|(?:hours|days|weeks|months|years) later|(?:a |the )?(?:day|week|fortnight|month|year|days|weeks|months|years|time) passed|later that (?:week|month)|(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)|remembered|recalled|memory|earlier|yesterday|the day before|that afternoon|previously|back when|years ago|flashback|dreamed|dreamt)\b/i;
+  /\b(?:next (?:morning|day|afternoon)|following (?:morning|day)|(?:the )?morning (?:came|broke|arrived|dawned|after|tea|coffee|meal|porridge|bread|birds)|(?:the )?day (?:came|broke|after)|at dawn|by dawn|dawn (?:broke|came|chorus)|daybreak|daylight (?:came|broke)|sunrise|(?:the )?sun (?:rose|came up|was up|climbed)|first (?:light|tea|coffee)|early light|grey light|gray light|pale light|sky (?:paled|lightened|brightened)|east (?:paled|brightened)|birdsong|birds (?:sang|chirped|called|chattered|woke)|a bird sang|sparrows|larks|rooster(?:\s+crow(?:ed|ing|s)?)?|cock-?crow|cock\s+crow(?:ed|ing|s)?|cockerel|breakfast|breakfasted|broke (?:his|her|their|my) fast|got up|getting up|(?:rose|stood up|woke|climbed out)\s+(?:and|to)\s+(?:wash(?:ed)?|dress(?:ed)?|shav(?:e|ed)|comb(?:ed)?|splash(?:ed)?)|washed (?:his|her|their|my) face|rose from bed|from bed|out of bed|left (?:his|her|their|my) bed|sat up in bed|dressed (?:for the day|himself|herself|themselves|quickly|quietly|in the dark|by candlelight)|pulled on (?:his|her|their|my) (?:boots|clothes|coat|shirt|trousers|dress)|woke|awoke|awakened|awake|waking|slept|overnight|by morning|that morning|in the morning|until (?:morning|dawn|daylight|daybreak|sunrise)|(?:hours|days|weeks|months|years) later|(?:a |the )?(?:day|week|fortnight|month|year|days|weeks|months|years|time) passed|later that (?:week|month)|(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)|remembered|recalled|memory|earlier|yesterday|the day before|that afternoon|previously|back when|years ago|flashback|dreamed|dreamt)\b/i;
 
 const CLOCK_EXCL_RE = /\b(?:not|never|until|before|if|would|hadn't|couldn't)\b/i;
 

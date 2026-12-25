@@ -557,7 +557,7 @@ export function read(input: Input): Report {
   const gn = goneChecks(rs, input.gone ?? [], input.people, who, speakerOf);
   const bts = bodyBeats(rs);
   const opn = sceneOpenings(rs);
-  const lft = leftovers(rs, input.places);
+  const lft = leftovers(rs, input.places, input.people, who);
   const dbl = doubledPassages(rs);
   const met = metTwice(rs, input.people, who, speakerOf);
   const clk = clockChecks(rs);
