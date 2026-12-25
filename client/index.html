@@ -61581,7 +61581,7 @@
       /* Why, in the writer's words, from the engine's (src/typeset/dom/adapter.ts, deploy/renderer/typeset.mjs). */
       function typesetWhy(reason) {
         const r = String(reason || "").split(":")[0];
-        return t("ft.why." + (["language", "script", "direction"].includes(r) ? "lang" : ["wide", "shrunk"].includes(r) ? "wide" :
+        return t("ft.why." + (["language", "script", "direction"].includes(r) ? "lang" : ["wide", "width", "shrunk"].includes(r) ? "wide" :
           ["note", "long-note", "print-notes"].includes(r) ? "notes" : ["pages", "overflow", "depth", "print", "print-pages", "side"].includes(r) ? "fit" :
           ["text", "data", "missing", "error", "time", "no-body", "host"].includes(r) ? "failed" : "layout"));
       }
