@@ -16,6 +16,11 @@
     var tell = one("[data-swarm-tell]", hero), play = one("[data-swarm-play]", hero), chips = all("[data-word]", hero);
     if (!ctx) { play.hidden = true; return; }
     var word = "key", moving = !calm.matches, seen = true, raf = 0, mouse = null, W = 0, H = 0, ratio = 1, zoom = 1;
+    /* How many letters fly. A machine that keeps up gets all of them, always in motion. A slow one steps down (`pace`):
+       fewer fly, on a coarser canvas, and once the word has formed the others are laid in, a few each frame, and the
+       picture rests until the next word. So the word read is as full as on a fast machine. */
+    var LEVELS = [{ n: 2300, sharp: 2 }, { n: 700, sharp: 1, rests: true }, { n: 350, sharp: 1, rests: true }];
+    var level = 0, look = LEVELS[0], times = [], formed = 0, shown = 0, laid = 0, slow = 0;
 
     var sprites = [];
     ["#f2e9d8", "#e0b45c", "#8fcadb", "#f6d58c"].forEach(function (colour) {
@@ -72,14 +77,14 @@
       var w = canvas.clientWidth, h = canvas.clientHeight;
       if (!w) return;
       if (!W) bits.forEach(function (q) { q.x = Math.random() * w; q.y = Math.random() * h; });
-      W = w; H = h; ratio = Math.min(window.devicePixelRatio || 1, 2);
+      W = w; H = h; ratio = Math.min(window.devicePixelRatio || 1, look.sharp);
       canvas.width = w * ratio; canvas.height = h * ratio;
     }
     /* One step of the motion is one frame at 60 a second. A slow machine draws fewer frames, so it takes more steps per
        frame (`steps`): the letters gather in the same time instead of hanging over the heading. */
     function step(t) {
-      bits.forEach(function (q) {
-        var wob = q.stray ? 26 : 1.6;
+      for (var i = 0; i < look.n; i++) {
+        var q = bits[i], wob = q.stray ? 26 : 1.6;
         q.vx += (q.tx + Math.sin(t * .0009 + q.f) * wob - q.x) * .012;
         q.vy += (q.ty + Math.cos(t * .0011 + q.f) * wob - q.y) * .012;
         if (mouse) {
@@ -87,17 +92,51 @@
           if (d < 110 && d > .5) { var f = (1 - d / 110) * 2.6 / d; q.vx += dx * f - dy * f * .6; q.vy += dy * f + dx * f * .6; }
         }
         q.vx *= .9; q.vy *= .9; q.x += q.vx; q.y += q.vy;
-      });
+      }
+    }
+    function draw(from, to) {
+      for (var i = from; i < to; i++) {
+        var q = bits[i], z = q.z * zoom * 1.5;
+        ctx.globalAlpha = q.stray ? .45 : .95;
+        ctx.drawImage(q.s, q.x - z / 2, q.y - z / 2, z, z);
+      }
     }
     function paint(t, steps) {
       for (var i = 0; moving && i < steps; i++) step(t);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      bits.forEach(function (q) {
-        var z = q.z * zoom * 1.5;
-        ctx.globalAlpha = q.stray ? .45 : .95;
-        ctx.drawImage(q.s, q.x - z / 2, q.y - z / 2, z, z);
-      });
+      draw(0, moving ? look.n : bits.length);
+    }
+    /* A slow machine's word, formed: the letters that did not fly go in at their places. False once all are in. */
+    function lay() {
+      var to = Math.min(bits.length, laid + 160);
+      for (var i = laid; i < to; i++) { bits[i].x = bits[i].tx; bits[i].y = bits[i].ty; bits[i].vx = bits[i].vy = 0; }
+      draw(laid, to);
+      laid = to;
+      return laid < bits.length;
+    }
+    /* Formed: the letters are, on average, within a few pixels of the word, so it can be read. */
+    function isFormed() {
+      var far = 0, n = 0;
+      for (var i = 0; i < look.n; i++) if (!bits[i].stray) { far += Math.abs(bits[i].tx - bits[i].x) + Math.abs(bits[i].ty - bits[i].y); n++; }
+      return far / n < 7;
+    }
+    /* Slow means the middle one of the last frames' times is long, twice running: the page still loading, or a moment's
+       hitch, changes nothing. */
+    function pace(ms) {
+      if (level === LEVELS.length - 1 || document.readyState !== "complete") return;
+      times.push(ms);
+      if (times.length < 5) return;
+      var mid = times.sort(function (a, b) { return a - b; })[2];
+      times = [];
+      if (mid < 45) { slow = 0; return; }
+      if (++slow < 2) return;
+      slow = 0;
+      level = Math.min(LEVELS.length - 1, level + (mid > 200 ? 2 : 1));
+      look = LEVELS[level];
+      mouse = null;
+      laid = 0;
+      size();
     }
     function run() {
       cancelAnimationFrame(raf);
@@ -105,9 +144,13 @@
       if (!moving) return paint(0, 0);
       if (!seen) return;
       var last = 0;
+      times = [];
       var loop = function (t) {
+        if (look.rests && formed) { if (lay()) raf = requestAnimationFrame(loop); else formed = t; return; }
+        if (last) pace(t - last);
         paint(t, last ? Math.max(1, Math.min(60, Math.round((t - last) / 16.7))) : 1);
         last = t;
+        if (!formed && isFormed()) { formed = t; laid = look.n; }
         raf = requestAnimationFrame(loop);
       };
       raf = requestAnimationFrame(loop);
@@ -117,13 +160,16 @@
       press(chips, chip);
       tell.textContent = chip.getAttribute("data-tell");
       canvas.setAttribute("aria-label", word === "key" ? "A swarm of small glowing letters in the shape of a key" : "A swarm of small glowing letters spelling " + word);
+      formed = 0; shown = performance.now();
       aim(); run();
     }
-    /* The tour names each model in turn until the reader picks one; Pause stops the tour and the motion. */
+    /* The tour names each model in turn until the reader picks one; Pause stops the tour and the motion. A word stays
+       until it has formed and then been there to read, however long a slow machine takes to form it. */
     var tour = !calm.matches;
     setInterval(function () {
-      if (tour && moving && seen && !document.hidden) show(chips[(chips.findIndex(function (c) { return c.getAttribute("data-word") === word; }) + 1) % chips.length]);
-    }, 4600);
+      var now = performance.now();
+      if (tour && moving && seen && !document.hidden && formed && now - formed > 2800 && now - shown > 4500) show(chips[(chips.findIndex(function (c) { return c.getAttribute("data-word") === word; }) + 1) % chips.length]);
+    }, 200);
     chips.forEach(function (c) { c.addEventListener("click", function () { tour = false; tell.setAttribute("aria-live", "polite"); show(c); }); });
     if (tour) tell.setAttribute("aria-live", "off"); /* a tour nobody asked for is not read out */
     function motion(on) { moving = on; play.textContent = on ? "Pause" : "Play"; if (!on) aim(); run(); }
@@ -132,7 +178,7 @@
     play.textContent = moving ? "Pause" : "Play";
 
     function at(e) { var b = canvas.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; }
-    canvas.addEventListener("pointermove", function (e) { mouse = at(e); });
+    canvas.addEventListener("pointermove", function (e) { if (!look.rests) mouse = at(e); });
     canvas.addEventListener("pointerleave", function () { mouse = null; });
     canvas.addEventListener("pointerdown", function (e) {
       var m = at(e);
@@ -140,11 +186,12 @@
         var dx = q.x - m.x, dy = q.y - m.y, d = Math.hypot(dx, dy) || 1;
         if (d < 260) { var f = (1 - d / 260) * 30 / d; q.vx += dx * f; q.vy += dy * f; }
       });
+      if (look.rests && moving) { formed = 0; run(); }
     });
-    new ResizeObserver(function () { size(); aim(true); run(); }).observe(canvas);
+    new ResizeObserver(function () { size(); formed = 0; aim(true); run(); }).observe(canvas);
     new IntersectionObserver(function (e) { seen = e[0].isIntersecting; run(); }).observe(canvas);
     /* The words are drawn in Literata: aim again once it is here. */
-    if (document.fonts && document.fonts.load) document.fonts.load("700 100px Literata").then(function () { aim(true); run(); }, function () {});
+    if (document.fonts && document.fonts.load) document.fonts.load("700 100px Literata").then(function () { formed = 0; aim(true); run(); }, function () {});
   }
 
   /* ---------- the worked example ---------- */
