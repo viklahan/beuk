@@ -1008,20 +1008,24 @@ var beukTypeset = (() => {
     return Number(m[1]) * (m[2] ? PX[m[2].toLowerCase()] : 1);
   };
   function pageGeometry() {
-    const base = {}, left = {}, right = {};
-    let hang = true;
+    const base = {}, left = {}, right = {}, named = /* @__PURE__ */ new Map();
     for (const sheet of Array.from(document.styleSheets)) {
       for (const rule of Array.from(sheet.cssRules)) {
         if (!(rule instanceof CSSPageRule)) continue;
         const sel = rule.selectorText.trim().toLowerCase();
-        const into = sel === "" ? base : sel === ":left" ? left : sel === ":right" ? right : null;
+        let into = sel === "" ? base : sel === ":left" ? left : sel === ":right" ? right : null;
+        const name = /^([^:\s]+)(:left|:right)?$/.exec(rule.selectorText.trim());
+        if (name) {
+          const own = named.get(name[1]) ?? { base: {}, left: {}, right: {} };
+          named.set(name[1], own);
+          into = name[2] ? name[2] === ":left" ? own.left : own.right : own.base;
+        }
         const st = rule.style;
         for (const p of ["size", "margin-top", "margin-right", "margin-bottom", "margin-left"]) {
           const v = st.getPropertyValue(p);
           if (!v) continue;
-          if (into) into[p] = v;
-          else if (p === "size" || p === "margin-top" || p === "margin-bottom") return "page-size";
-          else hang = false;
+          if (!into) return "page-size";
+          into[p] = v;
         }
       }
     }
@@ -1036,8 +1040,17 @@ var beukTypeset = (() => {
     const width = size[0] - l.start - l.end, height = size[1] - l.top - l.bottom;
     if (Math.abs(width - (size[0] - r.start - r.end)) > 0.01 || l.top !== r.top || l.bottom !== r.bottom) return "page-margins";
     if (width < 60 || height < 60) return "page-size";
-    if (Math.min(l.start, l.end, r.start, r.end) < BLEED * 2) hang = false;
-    return { width, height, top: l.top, left: { start: l.start, end: l.end }, right: { start: r.start, end: r.end }, hang };
+    let hang = Math.min(l.start, l.end, r.start, r.end) >= BLEED * 2;
+    const same = [], odd = [];
+    for (const [name, own] of named) {
+      const differs = ["left", "right"].some((k) => {
+        const v = side({ ...k === "left" ? left : right, ...own.base, ...own[k] }), w = k === "left" ? l : r;
+        return ["top", "bottom", "start", "end"].some((p) => v[p] == null || Math.abs(v[p] - w[p]) > 0.01);
+      }) || [own.base, own.left, own.right].some((x) => x.size && x.size.split(/\s+/).map(lengthOf).some((v, k) => v == null || Math.abs(v - size[k]) > 0.01));
+      (differs ? odd : same).push(name);
+    }
+    if (odd.length) hang = false;
+    return { width, height, top: l.top, left: { start: l.start, end: l.end }, right: { start: r.start, end: r.end }, hang, same, odd };
   }
   function typesetCss(g) {
     const px2 = (v) => Math.round(v * 1e3) / 1e3 + "px";
@@ -1057,6 +1070,8 @@ var beukTypeset = (() => {
       ...g.hang ? [
         `@page :left { margin-left: ${px2(g.left.start - BLEED)}; margin-right: ${px2(g.left.end - BLEED)}; }`,
         `@page :right { margin-left: ${px2(g.right.start - BLEED)}; margin-right: ${px2(g.right.end - BLEED)}; }`,
+        // (a named page's own margins go before those of every left or right page)
+        ...g.same.flatMap((n) => [`@page ${n}:left { margin-left: ${px2(g.left.start - BLEED)}; margin-right: ${px2(g.left.end - BLEED)}; }`, `@page ${n}:right { margin-left: ${px2(g.right.start - BLEED)}; margin-right: ${px2(g.right.end - BLEED)}; }`]),
         `@page { @top-left { padding-left: ${BLEED}px; } @bottom-left { padding-left: ${BLEED}px; } @top-right { padding-right: ${BLEED}px; } @bottom-right { padding-right: ${BLEED}px; } }`,
         `body { padding-left: ${BLEED}px !important; padding-right: ${BLEED}px !important; }`
       ] : []
@@ -2071,6 +2086,7 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
       }
       try {
         if (!FORCE.test(getComputedStyle(el).breakBefore) && el !== body.querySelector("section")) throw new Unsupported("runs-on");
+        if (g.odd.length && [el, ...all(el, "*")].some((x) => g.odd.includes(getComputedStyle(x).getPropertyValue("page")))) throw new Unsupported("page-size");
         if (s.notes) {
           if (s.notes.heights.some((h) => h == null)) throw new Unsupported("note");
           for (const x of all(el, ".endnotes.fn-page")) x.style.display = "none";

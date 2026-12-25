@@ -43,6 +43,8 @@ export interface Geometry {
   left: { start: number; end: number }; right: { start: number; end: number };
   /** The page's side margins can be narrowed for hanging punctuation. */
   hang: boolean;
+  /** The named pages that come out like the ordinary one, and those that do not. */
+  same: string[]; odd: string[];
 }
 
 const lengthOf = (v: string): number | null => {
@@ -53,20 +55,25 @@ const lengthOf = (v: string): number | null => {
 
 /** The page as the document's own @page rules make it; a string says why it cannot be read. */
 export function pageGeometry(): Geometry | string {
-  const base: Record<string, string> = {}, left: Record<string, string> = {}, right: Record<string, string> = {};
-  let hang = true;
+  type Rule = Record<string, string>;
+  const base: Rule = {}, left: Rule = {}, right: Rule = {}, named = new Map<string, { base: Rule; left: Rule; right: Rule }>();
   for (const sheet of Array.from(document.styleSheets)) {
     for (const rule of Array.from(sheet.cssRules)) {
       if (!(rule instanceof CSSPageRule)) continue;
       const sel = rule.selectorText.trim().toLowerCase();
-      const into = sel === '' ? base : sel === ':left' ? left : sel === ':right' ? right : null;
+      let into = sel === '' ? base : sel === ':left' ? left : sel === ':right' ? right : null;
+      const name = /^([^:\s]+)(:left|:right)?$/.exec(rule.selectorText.trim());
+      if (name) {
+        const own = named.get(name[1]) ?? { base: {}, left: {}, right: {} };
+        named.set(name[1], own);
+        into = name[2] ? (name[2] === ':left' ? own.left : own.right) : own.base;
+      }
       const st = rule.style;
       for (const p of ['size', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left']) {
         const v = st.getPropertyValue(p);
         if (!v) continue;
-        if (into) into[p] = v;
-        else if (p === 'size' || p === 'margin-top' || p === 'margin-bottom') return 'page-size'; // a page of another size
-        else hang = false;
+        if (!into) return 'page-size'; // a first or a blank page of its own shape
+        into[p] = v;
       }
     }
   }
@@ -81,8 +88,19 @@ export function pageGeometry(): Geometry | string {
   const width = size[0] - l.start! - l.end!, height = size[1] - l.top! - l.bottom!;
   if (Math.abs(width - (size[0] - r.start! - r.end!)) > 0.01 || l.top !== r.top || l.bottom !== r.bottom) return 'page-margins';
   if (width < 60 || height < 60) return 'page-size';
-  if (Math.min(l.start!, l.end!, r.start!, r.end!) < BLEED * 2) hang = false;
-  return { width, height, top: l.top!, left: { start: l.start!, end: l.end! }, right: { start: r.start!, end: r.end! }, hang };
+  let hang = Math.min(l.start!, l.end!, r.start!, r.end!) >= BLEED * 2;
+  // a named page (the studio's chapter openings without a head) is the ordinary one where its margins come out the same;
+  // the chapters on one of another shape are left alone
+  const same: string[] = [], odd: string[] = [];
+  for (const [name, own] of named) {
+    const differs = (['left', 'right'] as const).some((k) => {
+      const v = side({ ...(k === 'left' ? left : right), ...own.base, ...own[k] }), w = k === 'left' ? l : r;
+      return (['top', 'bottom', 'start', 'end'] as const).some((p) => v[p] == null || Math.abs(v[p]! - w[p]!) > 0.01);
+    }) || [own.base, own.left, own.right].some((x) => x.size && x.size.split(/\s+/).map(lengthOf).some((v, k) => v == null || Math.abs(v - size[k]!) > 0.01));
+    (differs ? odd : same).push(name);
+  }
+  if (odd.length) hang = false; // (the room beside the text is taken from every page's margins alike)
+  return { width, height, top: l.top!, left: { start: l.start!, end: l.end! }, right: { start: r.start!, end: r.end! }, hang, same, odd };
 }
 
 /** The rules the set document carries: the lines, the hyphen, and room beside the text for what hangs. */
@@ -104,6 +122,8 @@ export function typesetCss(g: Geometry): string {
     ...(g.hang ? [
       `@page :left { margin-left: ${px(g.left.start - BLEED)}; margin-right: ${px(g.left.end - BLEED)}; }`,
       `@page :right { margin-left: ${px(g.right.start - BLEED)}; margin-right: ${px(g.right.end - BLEED)}; }`,
+      // (a named page's own margins go before those of every left or right page)
+      ...g.same.flatMap((n) => [`@page ${n}:left { margin-left: ${px(g.left.start - BLEED)}; margin-right: ${px(g.left.end - BLEED)}; }`, `@page ${n}:right { margin-left: ${px(g.right.start - BLEED)}; margin-right: ${px(g.right.end - BLEED)}; }`]),
       `@page { @top-left { padding-left: ${BLEED}px; } @bottom-left { padding-left: ${BLEED}px; } @top-right { padding-right: ${BLEED}px; } @bottom-right { padding-right: ${BLEED}px; } }`,
       `body { padding-left: ${BLEED}px !important; padding-right: ${BLEED}px !important; }`,
     ] : []),
@@ -1149,6 +1169,7 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
     if (s.skip || !el) { report.left.push({ id: s.id, reason: s.skip || 'missing' }); continue; }
     try {
       if (!FORCE.test(getComputedStyle(el).breakBefore) && el !== body.querySelector('section')) throw new Unsupported('runs-on');
+      if (g.odd.length && [el, ...all(el, '*')].some((x) => g.odd.includes(getComputedStyle(x).getPropertyValue('page')))) throw new Unsupported('page-size');
       if (s.notes) {
         if (s.notes.heights.some((h) => h == null)) throw new Unsupported('note');
         for (const x of all(el, '.endnotes.fn-page')) (x as HTMLElement).style.display = 'none';

@@ -382,6 +382,20 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     assert.equal(words(set.pages).match(/Theoffice/g)?.length, 42);
   });
 
+  test('a named page like the ordinary one is set; one of another shape costs only the chapters on it', async () => {
+    const named = (more: string) => '<style>@page opening { margin: 0.6in 0.5in 0.75in 0.625in; @top-center { content: none; } } @page opening:left { margin-left: 0.5in; margin-right: 0.625in; }' +
+      ` @page opening:right { margin-left: 0.625in; margin-right: 0.5in; } @page opening:first { @top-center { content: none; } } ${more}</style>`;
+    const same = named('.print-sec { page: opening; }');
+    const set = await print(doc(CHAPTERS, { head: META() + same })), plain = await print(doc(CHAPTERS, { head: same }));
+    assert.match(set.typeset!, /^set=[23]; paragraphs/);
+    assert.equal(words(set.pages), words(plain.pages));
+    assert.ok(Math.abs(await edge(set.pdf) - await edge((await print(doc(CHAPTERS, { head: META() }))).pdf)) < 0.6, 'the text stands where it stands without the name');
+    const odd = named('@page tall { margin-top: 1.5in; } #ps-2 { page: tall; }');
+    const other = await print(doc(CHAPTERS, { head: META() + odd })), today = await print(doc(CHAPTERS, { head: odd }));
+    assert.match(other.typeset!, /^set=[12]; left=ps-2:page-size; paragraphs/);
+    assert.equal(words(other.pages), words(today.pages));
+  });
+
   test('a language without patterns of its own is divided as the browser divides it, or not at all, and said', async () => {
     const czech = ['Loď obeplula mys krátce po úsvitu a muži na nábřeží vstali, aby se na ni podívali.', 'Téhož odpoledne dorazily první neobyčejně zmatené zprávy z protějšího břehu zálivu.', 'Moje sestra pečlivě uchovávala dopisy v plechové krabici.'];
     let k = 0;
