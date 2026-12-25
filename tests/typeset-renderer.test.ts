@@ -405,6 +405,23 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     assert.equal(set.pages.filter((p) => /DearAda,\d*$/.test(p.replace(/\s/g, ''))).length, 0);
   });
 
+  test('an opening taller than its page is divided after its subtitle, never between it and the title', async () => {
+    const chapter = (id: number, title: string) => `<section class="print-sec chapter-sec" id="ps-${id}"><header class="open"><p class="no">Chapter ${id}</p><h1>${title}</h1><p class="sub">A second line under the title</p>` +
+      `<svg width="80" height="48"><path d="M0 0h80v48z"/></svg></header>${paras(8, id)}</section>`;
+    const css = (no: number) => `<style>.open { border: 1px solid; margin: 43px 0 26px; padding: 43px 20px; text-align: center; break-inside: avoid; break-after: avoid; } .open p { text-indent: 0; } .open svg { display: block; margin: 30px auto 0; }
+      .open h1 { font-size: 40px; line-height: 53px; margin: 17px 0 14px; } .open .no { height: ${no}px; }</style>`;
+    // the number's height makes the opening just too tall; then so tall that it must move up its page to hold the subtitle;
+    // then too tall for that
+    for (const [no, says] of [[420, /^set=2; paragraphs/], [510, /^set=2; paragraphs/], [560, /^set=1; left=ps-1:opening; paragraphs/]] as const) {
+      const body = chapter(1, 'The Harbour') + '\n<section class="print-sec chapter-sec" id="ps-2"><h1>Two</h1>' + paras(9) + '</section>';
+      const set = await print(doc(body, { head: META() + css(no) })), plain = await print(doc(body, { head: css(no) }));
+      assert.match(set.typeset!, says, `${no}px`);
+      assert.equal(words(set.pages), words(plain.pages));
+      const page = (t: string) => set.pages.findIndex((p) => p.replace(/\s/g, '').includes(t));
+      if (no < 550) assert.deepEqual([page('TheHarbour'), page('Asecondline')], [0, 0], `${no}px`);
+    }
+  });
+
   test('a language without patterns of its own is divided as the browser divides it, or not at all, and said', async () => {
     const czech = ['Loď obeplula mys krátce po úsvitu a muži na nábřeží vstali, aby se na ni podívali.', 'Téhož odpoledne dorazily první neobyčejně zmatené zprávy z protějšího břehu zálivu.', 'Moje sestra pečlivě uchovávala dopisy v plechové krabici.'];
     let k = 0;

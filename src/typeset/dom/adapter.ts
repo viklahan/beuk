@@ -269,6 +269,7 @@ const WORST_SETTING = 1.2e6;
 class Unsupported extends Error {}
 const num = (v: string): number => parseFloat(v) || 0;
 const AVOID = /^avoid/;
+const HEADING = /^H[1-6]$/i;
 const FORCE = /^(page|left|right|recto|verso|always|all)$/;
 const INLINE_BOX = new Set(['inline-block', 'inline-flex', 'inline-grid', 'inline-table']);
 
@@ -331,7 +332,42 @@ class Reader {
     if (!this.blocks.length) throw new Unsupported('empty');
     this.gaps();
     this.titles();
+    this.openings();
     return this.blocks;
+  }
+
+  /** The chapter openings taller than a page, which must be divided. */
+  private tallOpenings: Element[] = [];
+  /** An opening is one piece: where it has to be divided, its number, title and subtitle stay together and only what
+   *  comes after them (an ornament, the foot of the frame) goes on. It moves up its page for that if it must. */
+  private openings(): void {
+    for (const el of this.tallOpenings) {
+      const from = this.blocks.findIndex((b) => el.contains(b.el));
+      if (from < 0) continue;
+      let title = -1, last = from;
+      for (let i = from; i < this.blocks.length && el.contains(this.blocks[i].el); i++) {
+        const b = this.blocks[i];
+        if (title < 0 && HEADING.test(b.el.tagName)) title = i;
+        if (title >= 0) b.item.leads = false; // (a subtitle leads nothing: it belongs to the title over it)
+        if (/\p{L}|\d/u.test(b.el.textContent!)) last = i;
+      }
+      if (title < 0 || last === from) continue;
+      const height = (i: number) => this.blocks[i].item.lineHeight * Math.max(...this.blocks[i].item.variants.map((v) => v.lines));
+      const stack = (a: number) => { let h = height(a); for (let i = a + 1; i <= last; i++) h += this.blocks[i].item.before + height(i); return h; };
+      const b = this.blocks[from], over = (b.item.sink ? b.item.before : b.item.head) + stack(from) - this.page.height + 0.5;
+      const within = this.blocks.slice(from + 1, last + 1).reduce((h, x) => h + x.item.shrink, 0); // what the gaps inside it can take
+      if (over > 0 && !(b.item.sink && over <= b.margin + within)) {
+        // (a title without a subtitle, or that no page holds with it, is divided where it falls)
+        if (last > title && stack(title) <= this.page.height) throw new Unsupported('opening');
+        continue;
+      }
+      if (over > 0) b.item.shrink = Math.max(b.item.shrink, Math.min(over, b.margin));
+      for (let i = from; i <= last; i++) {
+        const it = this.blocks[i].item;
+        if (i > from && it.breakBefore === 'auto') it.breakBefore = 'avoid';
+        it.least = Math.max(...it.variants.map((v) => v.lines));
+      }
+    }
   }
 
   /** The lines that read as a title of what follows them, though they are ordinary paragraphs: "NOTE 3", a line all in
@@ -400,6 +436,7 @@ class Reader {
     const turned = css.transform !== 'none' || css.rotate !== 'none' || css.scale !== 'none' || css.translate !== 'none';
     // what asks to stay whole but is taller than any page is divided anyway: then where the engine says
     const whole = AVOID.test(css.breakInside) && el.getBoundingClientRect().height <= this.page.height;
+    if (AVOID.test(css.breakInside) && !whole && el.querySelector('h1, h2, h3, h4, h5, h6')) this.tallOpenings.push(el);
     if (AVOID.test(css.breakInside) && !whole) (el as HTMLElement).style.setProperty('break-inside', 'auto', 'important');
     if (css.display === 'table' && !turned && css.writingMode === 'horizontal-tb' && !whole && el.getBoundingClientRect().height > this.page.height * 0.3 && this.rows(el, opens)) {
       this.blocks[this.blocks.length - 1].closes.unshift(el);

@@ -74,6 +74,8 @@ renderer's Chromium then writes its pages another way than the one this was meas
 - At most two hyphens in a row. Three lines of a paragraph at the head and foot of a page, two at a high cost.
 - What stands beside a paragraph (a drop cap's box, a note in the margin) ends on the paragraph's page, and a framed box
   (a letter) never opens at a page's foot with one line in it.
+- A chapter opening taller than its page is divided after its subtitle, moving up the page if it must; where title and
+  subtitle would fit a page but the opening cannot be set so, the chapter is left alone (`opening`).
 - A line that reads as a title though the book does not mark it as one ("NOTE 3", a line in capitals or small capitals, a
   single centred line) goes with two lines of what follows it. A wish, not a rule: never for a hole, an uneven pair or a
   stray line. Speech, and a name under a letter that closes on a comma, stay where they fall.

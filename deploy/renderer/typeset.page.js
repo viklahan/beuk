@@ -1168,6 +1168,7 @@ var beukTypeset = (() => {
   };
   var num2 = (v) => parseFloat(v) || 0;
   var AVOID = /^avoid/;
+  var HEADING = /^H[1-6]$/i;
   var FORCE = /^(page|left|right|recto|verso|always|all)$/;
   var INLINE_BOX = /* @__PURE__ */ new Set(["inline-block", "inline-flex", "inline-grid", "inline-table"]);
   var Reader = class {
@@ -1197,7 +1198,44 @@ var beukTypeset = (() => {
       if (!this.blocks.length) throw new Unsupported("empty");
       this.gaps();
       this.titles();
+      this.openings();
       return this.blocks;
+    }
+    /** The chapter openings taller than a page, which must be divided. */
+    tallOpenings = [];
+    /** An opening is one piece: where it has to be divided, its number, title and subtitle stay together and only what
+     *  comes after them (an ornament, the foot of the frame) goes on. It moves up its page for that if it must. */
+    openings() {
+      for (const el of this.tallOpenings) {
+        const from = this.blocks.findIndex((b2) => el.contains(b2.el));
+        if (from < 0) continue;
+        let title = -1, last = from;
+        for (let i = from; i < this.blocks.length && el.contains(this.blocks[i].el); i++) {
+          const b2 = this.blocks[i];
+          if (title < 0 && HEADING.test(b2.el.tagName)) title = i;
+          if (title >= 0) b2.item.leads = false;
+          if (/\p{L}|\d/u.test(b2.el.textContent)) last = i;
+        }
+        if (title < 0 || last === from) continue;
+        const height = (i) => this.blocks[i].item.lineHeight * Math.max(...this.blocks[i].item.variants.map((v) => v.lines));
+        const stack = (a) => {
+          let h = height(a);
+          for (let i = a + 1; i <= last; i++) h += this.blocks[i].item.before + height(i);
+          return h;
+        };
+        const b = this.blocks[from], over = (b.item.sink ? b.item.before : b.item.head) + stack(from) - this.page.height + 0.5;
+        const within = this.blocks.slice(from + 1, last + 1).reduce((h, x) => h + x.item.shrink, 0);
+        if (over > 0 && !(b.item.sink && over <= b.margin + within)) {
+          if (last > title && stack(title) <= this.page.height) throw new Unsupported("opening");
+          continue;
+        }
+        if (over > 0) b.item.shrink = Math.max(b.item.shrink, Math.min(over, b.margin));
+        for (let i = from; i <= last; i++) {
+          const it = this.blocks[i].item;
+          if (i > from && it.breakBefore === "auto") it.breakBefore = "avoid";
+          it.least = Math.max(...it.variants.map((v) => v.lines));
+        }
+      }
     }
     /** The lines that read as a title of what follows them, though they are ordinary paragraphs: "NOTE 3", a line all in
      *  capitals or small capitals, a line centred on its own; and the one line a framed box opens with. Never speech, nor
@@ -1271,6 +1309,7 @@ var beukTypeset = (() => {
       const before = this.blocks.length;
       const turned = css.transform !== "none" || css.rotate !== "none" || css.scale !== "none" || css.translate !== "none";
       const whole = AVOID.test(css.breakInside) && el.getBoundingClientRect().height <= this.page.height;
+      if (AVOID.test(css.breakInside) && !whole && el.querySelector("h1, h2, h3, h4, h5, h6")) this.tallOpenings.push(el);
       if (AVOID.test(css.breakInside) && !whole) el.style.setProperty("break-inside", "auto", "important");
       if (css.display === "table" && !turned && css.writingMode === "horizontal-tb" && !whole && el.getBoundingClientRect().height > this.page.height * 0.3 && this.rows(el, opens)) {
         this.blocks[this.blocks.length - 1].closes.unshift(el);
