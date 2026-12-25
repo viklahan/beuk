@@ -7,7 +7,7 @@
  */
 import { readDocx, unzip } from "../legacy/docx.js";
 import type { LegacyDocument } from "../legacy/types.js";
-import { GAP, type Placed } from "./words.js";
+import type { Placed } from "./words.js";
 import { replaceInZip } from "./zip.js";
 
 /** One letter of the file: its place in the XML, or the whole element that stands for it (a symbol, a hyphen, a break). */
@@ -54,7 +54,7 @@ function spotsOf(xml: string): Spot[][] {
 }
 
 /** The body and the notes as one document, so that all of the book helps to read each part of it. */
-export async function openDocx(bytes: Uint8Array): Promise<OpenDocx> {
+export async function openDocx(bytes: Uint8Array, fonts: { name: string; data: Uint8Array }[] = []): Promise<OpenDocx> {
   const zip = await unzip(bytes);
   const main = dec(zip.get("word/document.xml")), cut = main.lastIndexOf("</w:body>");
   if (cut < 0) throw new Error("not a Word document (no body)");
@@ -68,7 +68,7 @@ export async function openDocx(bytes: Uint8Array): Promise<OpenDocx> {
     xml += x.slice(from, b);
   }
   xml += main.slice(cut);
-  const doc = await readDocx(replaceInZip(bytes, new Map([["word/document.xml", enc(xml)]])));
+  const doc = await readDocx(replaceInZip(bytes, new Map([["word/document.xml", enc(xml)]])), fonts);
   const spots = spotsOf(xml);
   const agree = spots.length === doc.paragraphs.length && spots.every((p, i) => p.length === doc.paragraphs[i].length && p.every((s, k) => s.code === doc.paragraphs[i][k].code));
   if (!agree) throw new Error("the letters of this Word file could not be lined up with its text");
@@ -83,7 +83,7 @@ export function rewriteDocx(d: OpenDocx, words: Placed[]): Uint8Array {
   for (const w of words) {
     if (w.kind === "plain") continue;
     const p = d.spots[w.paragraph];
-    for (let i = w.from; i < w.to; i++) edit(p[i], i === w.from ? w.text || (w.kind === "unread" ? GAP : "") : "");
+    for (let i = w.from; i < w.to; i++) edit(p[i], i === w.from ? w.text : "");
   }
   // a letter the converter takes for a space is a space
   d.doc.paragraphs.forEach((p, i) => p.forEach((g, k) => { const s = d.spots[i][k]; if (g.code === -1 && s.code !== -1) edit(s, " "); }));

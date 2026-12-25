@@ -3,7 +3,7 @@
  * and in which font. The import's own layout then finds the paragraphs, headings, notes and running heads.
  */
 import type { LegacyDocument } from "../legacy/types.js";
-import { GAP, type Placed } from "./words.js";
+import type { Placed } from "./words.js";
 
 /** x and y in the page's own units, y up, as the file has them. */
 export interface Run { page: number; s: string; x: number; y: number; w: number; size: number; font: string }
@@ -14,7 +14,7 @@ export function runsOf(doc: LegacyDocument, words: Placed[]): Run[] {
   for (const w of words) {
     const p = doc.paragraphs[w.paragraph], g = p[w.from], z = p[w.to - 1];
     if (g.x === undefined || g.y === undefined || g.page === undefined) continue;
-    const text = w.text || (w.kind === "unread" ? GAP : "");
+    const text = w.text;
     if (!text) continue;
     const size = Math.max(...p.slice(w.from, w.to).map((k) => k.size ?? 0));
     const end = z.x! + (doc.fonts.get(z.font)?.shapes.get(z.code)?.advance ?? 0) * (z.size ?? size), font = doc.fonts.get(g.font)?.name ?? "";

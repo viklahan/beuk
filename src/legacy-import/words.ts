@@ -6,19 +6,22 @@
  */
 import { compose, STRAY } from "../legacy/compose.js";
 import type { Rescue } from "../legacy/index.js";
-import type { Code, Kind } from "../legacy/solve.js";
+import { LOST, type Code, type Kind } from "../legacy/solve.js";
 import type { Glyph, LegacyDocument } from "../legacy/types.js";
+
+/** Stands in the book where a letter or a word could not be read at all. Never the raw codes: they are no text. */
+export const GAP = "[…]";
 
 export interface Placed {
   /** The paragraph of the document, and the word's letters in it: [from, to). */
   paragraph: number;
   from: number;
   to: number;
-  /** As the converter gives it. Empty where its letters draw nothing. */
+  /** As the converter gives it, GAP for what it could not read. Empty where its letters draw nothing. */
   text: string;
   /** The converter itself is unsure of it. */
   unsure: boolean;
-  /** legacy: at least one letter of it is of a legacy font. unread: of a font nothing is known of. */
+  /** legacy: at least one letter of it is of a legacy font. unread: nothing of it could be read. */
   kind: "plain" | "legacy" | "unread";
 }
 
@@ -45,12 +48,19 @@ export function placeWords(doc: LegacyDocument, result: Rescue): Placed[] {
     let from = -1;
     const end = (to: number) => {
       if (from < 0) return;
-      const run = p.slice(from, to), kind = run.some((g) => kinds.get(g.font) === "unread") ? "unread" : run.some((g) => kinds.get(g.font) !== "plain") ? "legacy" : "plain";
+      const run = p.slice(from, to);
+      let kind: Placed["kind"] = run.some((g) => kinds.get(g.font) === "unread") ? "unread" : run.some((g) => kinds.get(g.font) !== "plain") ? "legacy" : "plain";
       const raw = compose(run.map((g: Glyph) => codes.get(g.font + "\n" + g.code)?.label ?? "")).text;
-      const want = !raw && kind === "unread" ? STRAY : raw.replaceAll(STRAY, "").replace(/\s+/g, "");
+      let want = raw.replaceAll(STRAY, "").replaceAll(LOST, STRAY).replace(/\s+/g, "");
+      const hurt = raw.includes(LOST) || (letters[at] === STRAY && run.some((g) => doc.fonts.get(g.font)?.damaged?.has(g.code)));
+      if ((kind === "unread" && !raw) || (hurt && !want.replaceAll(STRAY, ""))) want = STRAY;
       const n = [...want].length, got = letters.slice(at, at + n).join("");
       if (same(got) !== same(want)) throw new Error(`the converted text and the file part ways at word ${out.length + 1} (“${want}” against “${got}”)`);
-      out.push({ paragraph, from, to, text: got === STRAY ? "" : got, unsure: doubt.slice(at, at + n).some(Boolean), kind });
+      // a font nothing is known of is given as typed: that is for a report, not for a book; figures and stops are what they say
+      if (got === STRAY) kind = "unread";
+      else if (kind === "unread" && !run.some((g) => kinds.get(g.font) === "unread" && !/^[\d.,:;()\-–/'"‘’“”!?]*$/.test(codes.get(g.font + "\n" + g.code)?.label ?? ""))) kind = "legacy";
+      else if (kind === "plain" && got.includes(STRAY)) kind = "legacy";
+      out.push({ paragraph, from, to, text: kind === "unread" ? GAP : got.replaceAll(STRAY, GAP), unsure: doubt.slice(at, at + n).some(Boolean), kind });
       at += n; from = -1;
     };
     p.forEach((g, i) => { if (g.code === -1) end(i); else if (from < 0) from = i; });
@@ -59,6 +69,3 @@ export function placeWords(doc: LegacyDocument, result: Rescue): Placed[] {
   if (at !== letters.length) throw new Error("the converted text holds more than the file's words");
   return out;
 }
-
-/** Stands in the book where a word could not be read at all. Never the raw letters: they are no text. */
-export const GAP = "[…]";
