@@ -78,7 +78,7 @@ const hidden = (id: string): HTMLElement => {
 function noteHeights(bodies: string[], width: number): number[] {
   const box = document.createElement('div');
   box.className = 'beuk-fn-doc';
-  box.style.cssText = `position:absolute;left:0;top:0;width:${width}px;visibility:hidden`;
+  box.style.cssText = `position:absolute;inset-inline-start:0;top:0;width:${width}px;visibility:hidden`;
   for (const b of bodies) {
     const n = document.createElement('div');
     n.className = 'fn-note';
@@ -143,7 +143,7 @@ async function set(m: Extract<ToFrame, { kind: 'set' }>): Promise<SectionPages> 
   const got = report.sections.find((s) => s.id === m.id);
   const left = report.left.find((l) => l.id === m.id);
   const out: SectionPages = {
-    html: got ? got.html : null, left: got ? null : left ? left.reason : 'missing', off: report.off, pages: got ? got.pages : 0,
+    html: got ? got.html : null, unset: got ? null : left ? left.reason : 'missing', off: report.off, pages: got ? got.pages : 0,
     notes: got && list.length ? { pages: got.notes.map((p) => (p && p.frags.length ? { frags: p.frags.map(({ note, from, to, h }) => ({ note, from, to, h })), area: p.area, continued: p.continued } : null)), made: list.map((n, i) => ({ html: n.body, h: heights[i] })), line: room!.line } : null,
     pitches, css: got ? report.css : '', ms: performance.now() - t0,
   };
