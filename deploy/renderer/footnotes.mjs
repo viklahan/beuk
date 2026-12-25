@@ -46,6 +46,7 @@
 // printed by the studio — never a note lost, never one drawn over text.
 // Every step is plain data in, data out, so the tests run without a browser.
 
+import { createHash } from 'node:crypto';
 import { PDFDocument, PDFName, PDFDict, PDFArray, PDFRef, PDFNumber, PDFNull, rgb } from 'pdf-lib';
 
 const SECTION_OPEN_RE = /<section class="print-sec[^"]*" id="(ps-\d+)"[^>]*>/g;
@@ -981,7 +982,10 @@ export async function measureNotes({ html, render }) {
  * when the caller has it already; `skip`: sections someone else sets
  * (the typesetting engine, typeset.mjs).
  */
-export async function settleFootnotes({ html, render, pool = null, deadline, extraCss = '', log = () => {}, notes = null, skip = null }) {
+/* `memory` (a Map the caller keeps) remembers what each section came to, so
+   a book settled again after a change elsewhere in it does not print the
+   same section's passes twice. */
+export async function settleFootnotes({ html, render, pool = null, deadline, extraCss = '', log = () => {}, notes = null, skip = null, memory = null }) {
   const made = notes || await measureNotes({ html, render });
   if (!made) return null;
   const { cfg, notesPdf } = made;
@@ -994,7 +998,11 @@ export async function settleFootnotes({ html, render, pool = null, deadline, ext
   const worker = async (r) => {
     while (next < jobs.length) {
       const j = jobs[next++];
+      // (the whole document its passes print: any difference in it is another answer)
+      const key = memory && createHash('sha256').update(sectionDoc(html, j.s.sec.html, extraCss, [])).digest('hex');
+      if (key && memory.has(key)) { j.r = { ...memory.get(key) }; continue; }
       if (Date.now() < deadline) j.r = await layoutSection({ html, sec: j.s.sec, cfg, notes: j.s.notes, heights: j.h, render: r, deadline, extraCss, log });
+      if (key && j.r && j.r.fallback !== FALLBACK.time) memory.set(key, { ...j.r });
     }
   };
   await Promise.all((pool && pool.length ? pool : [render]).map(worker));

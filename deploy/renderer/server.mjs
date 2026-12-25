@@ -255,7 +255,13 @@ async function printBook(given, asked, account, last) {
       // the book prints as it does without it.
       let set = null;
       const givenPlan = planSections(given);
-      const lapse = (why) => { account.typeset = { off: why }; set = null; html = given; from = Date.now(); allow(from + TIMEOUT_MS); console.log('typeset: off, ' + why); };
+      // What the rounds of setting the book remember: each left-out
+      // section's settled notes, and the sections whose notes the book
+      // sent back to their end (settled again there, their pages would
+      // change under the sections after them every round).
+      const settled = new Map();
+      const returned = new Set();
+      const lapse = (why) => { returned.clear(); account.typeset = { off: why }; set = null; html = given; from = Date.now(); allow(from + TIMEOUT_MS); console.log('typeset: off, ' + why); };
       const typesetting = async (skip, counts) => {
         try {
           const left = () => Math.min(started + TIMEOUT_MS * TYPESET_SHARE, until) - Date.now();
@@ -299,7 +305,8 @@ async function printBook(given, asked, account, last) {
           deadline: from + TIMEOUT_MS * FOOTNOTE_SHARE,
           log: (m) => console.log(m),
           notes,
-          skip: set ? set.sections : null,
+          skip: set ? new Set([...set.sections.keys(), ...returned]) : null,
+          memory: settled,
         });
         footnotes.passes = passes;
         if (fn && set) {
@@ -308,6 +315,11 @@ async function printBook(given, asked, account, last) {
           fn.results = fn.results.concat(more);
           fn.refIds = fn.refIds.concat(more.flatMap((r) => r.refIds));
           fn.placed += more.reduce((n, r) => n + r.hide.length, 0);
+          for (const s of notes ? notes.secs : []) {
+            if (!returned.has(s.sec.id) || set.sections.has(s.sec.id)) continue;
+            fn.kept += s.notes.length;
+            fn.fallbacks.push({ id: s.sec.id, reason: FALLBACK.book, notes: s.notes.length });
+          }
         }
         if (fn) Object.assign(footnotes, { placed: fn.placed, kept: fn.kept, fallbacks: fn.fallbacks.slice() });
         if (fn && !fn.results.length) fn = null;
@@ -405,6 +417,7 @@ async function printBook(given, asked, account, last) {
           if (set && ours.length) return { misfits: { bad: ours.map((r) => ({ id: r.sec.id, reason: 'print-notes' })), pages: new Map() } };
           console.log('footnotes: ' + bad.map((r) => r.sec.id).join(', ') + ' broke differently in the book; notes kept at the section end');
           dropNotes(bad, FALLBACK.book);
+          if (set) for (const r of bad) returned.add(r.sec.id);
           fnNow.results = attempt < 1 ? fnNow.results.filter((r) => !bad.includes(r)) : [];
           if (!fnNow.results.length) return finish(null);
           fnNow.refIds = fnNow.results.flatMap((r) => r.refIds);
@@ -434,6 +447,7 @@ async function printBook(given, asked, account, last) {
       let out = await finish(fn);
       const skip = new Map();
       const counts = new Map();
+      const sided = new Set();
       for (let again = 0; out ? out.misfits : set; again++) {
         // set once more, knowing how the pages fell and without what did
         // not come out; if that does not hold either, today's output
@@ -447,7 +461,17 @@ async function printBook(given, asked, account, last) {
         // (each round leaves out what did not hold, so it ends; but not at the cost of the job)
         else if (!out || again > 3 || (again > 1 && Date.now() - started > TIMEOUT_MS * TYPESET_SHARE)) lapse(out ? 'print' : 'print-notes');
         else {
-          for (const b of out.misfits.bad) if (b.reason !== 'side') { skip.set(b.id, b.reason); counts.delete(b.id); }
+          // (on the wrong side once: the pages of the sections before it are known now. Twice: it is left out, but
+          // only the first such, since those after it are out by the same page)
+          let left = false;
+          for (const b of out.misfits.bad) {
+            if (b.reason === 'side') {
+              if (left || !sided.has(b.id)) { sided.add(b.id); continue; }
+              left = true;
+            }
+            skip.set(b.id, b.reason);
+            counts.delete(b.id);
+          }
           for (const [id, n] of out.misfits.pages) if (!set.sections.has(id)) counts.set(id, n);
           await typesetting(skip, counts);
         }
