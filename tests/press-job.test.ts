@@ -160,6 +160,16 @@ test('without Ghostscript a refused page fails the job, naming the page and the 
   assert.equal(existsSync(output), false);
 });
 
+test('a folder that cannot be made for the handed-over pages fails the job, never the server', { skip: stubSkip }, async () => {
+  const s = setup();
+  mkdirSync(path.join(s.dir, 'work'), { recursive: true });
+  writeFileSync(path.join(s.dir, 'work', 'pdfx-pages'), 'a file where the folder belongs');
+  const { outcome, output } = await run(s, book([PLAIN, SHADOW]));
+  assert.equal(outcome.kind, 'failed', JSON.stringify(outcome));
+  if (outcome.kind === 'failed') assert.match(outcome.error, /could not be converted by Ghostscript \(E/);
+  assert.equal(existsSync(output), false);
+});
+
 test('a page Ghostscript left something out of is no result', { skip: stubSkip }, async () => {
   const s = setup();
   s.say('The following warnings were encountered at least once while processing this file:\n\terror in pattern\n\n   **** This file had errors that were repaired or ignored.\n');

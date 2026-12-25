@@ -100,6 +100,9 @@ export async function runPressWriter(config: Config, inputPath: string, outputPa
           void convertPages(m.refused.map((r) => r.page)).then((answer) => {
             if ('kind' in answer) resolve(answer);
             else if (child.connected) child.send(answer);
+          }).catch((err: unknown) => {
+            // a full disk, a folder that cannot be made: this job's trouble, never the server's
+            resolve({ kind: 'failed', error: `The pages Beuk's press writer hands over could not be converted by Ghostscript (${err instanceof Error ? err.message : String(err)}), so no converted PDF exists.` });
           });
         }
       });
