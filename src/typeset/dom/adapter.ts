@@ -657,6 +657,11 @@ function takeTail(el: Element, from: Place): DocumentFragment {
 
 const px = (v: number): string => String(Math.round(v * 10000) / 10000) + 'px';
 
+/** A <p> that holds only blocks is no paragraph to Chromium's PDF tags (measured: its P is dropped): it says so itself. */
+function tagged(el: Element): void {
+  if (el.tagName === 'P' && !el.hasAttribute('role')) el.setAttribute('role', 'paragraph');
+}
+
 function writePara(b: Block, setting: Setting, breaksAt: Set<number>, hang: boolean, stats: Record<string, number>): void {
   const p = b.para!, el = b.el as HTMLElement;
   const lines = setting.lines;
@@ -695,6 +700,7 @@ function writePara(b: Block, setting: Setting, breaksAt: Set<number>, hang: bool
     stats.lines += 1;
   }
   if (!p.justify) el.classList.add('bk-r');
+  tagged(el);
   el.append(...spans);
 }
 
@@ -715,6 +721,7 @@ function writeKept(b: Block, breaksAt: number[]): void {
   head.style.cssText = 'display:block';
   while (el.firstChild) head.append(el.firstChild);
   parts.unshift(head);
+  tagged(el);
   if (justify) for (const s of parts.slice(0, -1)) s.classList.add('bk-j');
   el.append(...parts);
 }

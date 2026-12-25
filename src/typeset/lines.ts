@@ -67,6 +67,10 @@ const RUNT = 40000;
 const NO_SPACE = 1e9; // one word alone on a line it does not fill: worse than any word space
 const OVERFULL = 1e10;
 
+/** The least gap between two words of a closed-up line, em: under about 0.155 PDF readers no longer see a space there,
+ *  and copied text runs together (measured with poppler: 0.15 fails, 0.16 holds). */
+const LEAST_GAP = 0.165;
+
 /** A line's four looks — tight, even, loose, very loose — two apart, side by side, show as a stripe. */
 const look = (ratio: number): number => (ratio < 0.9 ? 0 : ratio <= 1.25 ? 1 : ratio <= 1.6 ? 2 : 3);
 
@@ -104,6 +108,7 @@ export function fitLine(p: Paragraph, o: TypesetOptions, a: Break, b: Break, wid
   const space = (d - letter * c) / n;
   const ratio = 1 + space / p.space;
   if (ratio < o.wordSpace.min - 1e-6) return null;
+  if (d < -0.05 && p.space + space + 2 * letter < Math.min(p.space, LEAST_GAP * p.em) - 1e-6) return null;
   const r = ratio > 1 ? (ratio - 1) / (o.wordSpace.good - 1) : o.wordSpace.min < 1 ? (1 - ratio) / (1 - o.wordSpace.min) : 0;
   return { cost: (LINE + 100 * r * r * r) ** 2, space, letter, ratio, look: look(ratio), over: false };
 }

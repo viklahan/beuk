@@ -184,6 +184,7 @@ var beukTypeset = (() => {
   var RUNT = 4e4;
   var NO_SPACE = 1e9;
   var OVERFULL = 1e10;
+  var LEAST_GAP = 0.165;
   var look = (ratio) => ratio < 0.9 ? 0 : ratio <= 1.25 ? 1 : ratio <= 1.6 ? 2 : 3;
   function fitLine(p, o, a, b, width, first) {
     const natural = b.end - a.next;
@@ -214,6 +215,7 @@ var beukTypeset = (() => {
     const space = (d - letter * c) / n;
     const ratio = 1 + space / p.space;
     if (ratio < o.wordSpace.min - 1e-6) return null;
+    if (d < -0.05 && p.space + space + 2 * letter < Math.min(p.space, LEAST_GAP * p.em) - 1e-6) return null;
     const r = ratio > 1 ? (ratio - 1) / (o.wordSpace.good - 1) : o.wordSpace.min < 1 ? (1 - ratio) / (1 - o.wordSpace.min) : 0;
     return { cost: (LINE + 100 * r * r * r) ** 2, space, letter, ratio, look: look(ratio), over: false };
   }
@@ -1489,6 +1491,9 @@ var beukTypeset = (() => {
     return frag;
   }
   var px = (v) => String(Math.round(v * 1e4) / 1e4) + "px";
+  function tagged(el) {
+    if (el.tagName === "P" && !el.hasAttribute("role")) el.setAttribute("role", "paragraph");
+  }
   function writePara(b, setting, breaksAt, hang, stats) {
     const p = b.para, el = b.el;
     const lines = setting.lines;
@@ -1534,6 +1539,7 @@ var beukTypeset = (() => {
       stats.lines += 1;
     }
     if (!p.justify) el.classList.add("bk-r");
+    tagged(el);
     el.append(...spans);
   }
   function writeKept(b, breaksAt) {
@@ -1552,6 +1558,7 @@ var beukTypeset = (() => {
     head.style.cssText = "display:block";
     while (el.firstChild) head.append(el.firstChild);
     parts.unshift(head);
+    tagged(el);
     if (justify) for (const s of parts.slice(0, -1)) s.classList.add("bk-j");
     el.append(...parts);
   }
