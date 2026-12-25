@@ -182,6 +182,7 @@ var beukTypeset = (() => {
   var HYPHEN_BEFORE_LAST = 5e3;
   var CONTRAST = 4e3;
   var RUNT = 4e4;
+  var RAGGED = 8;
   var NO_SPACE = 1e9;
   var WORST = 4e9;
   var OVERFULL = 1e11;
@@ -194,7 +195,7 @@ var beukTypeset = (() => {
     if (!p.justify) {
       const slack = width - natural;
       if (slack < -0.05) return null;
-      const cost = last ? natural < 2.5 * p.em && !first ? RUNT / 4 : 0 : (LINE + 100 * (slack / (4 * p.em)) ** 2) ** 2;
+      const cost = RAGGED * (last ? natural < 2.5 * p.em && !first ? RUNT / 4 : 0 : (LINE + 100 * (slack / (4 * p.em)) ** 2) ** 2);
       return { cost, space: 0, letter: 0, ratio: 1, look: 1, over: false };
     }
     const room = width + b.hangEnd + (first ? 0 : a.hangStart);
@@ -550,7 +551,7 @@ var beukTypeset = (() => {
               const depth = h + (l - from) * it.lineHeight + it.splitFoot;
               if (depth - shrink + combos[0].extra > height + EPS) break;
               const above = l, below = va.lines - l;
-              if (above < Math.min(it.orphans, o.pages.last) || below < Math.min(it.widows, o.pages.last)) continue;
+              if (above < (it.least ?? 0) || above < Math.min(it.orphans, o.pages.last) || below < Math.min(it.widows, o.pages.last)) continue;
               let cost = from ? 0 : va.cost - baseCost;
               if (above < it.orphans) cost += COST.few;
               if (below < it.widows) cost += COST.few;
@@ -1207,7 +1208,8 @@ var beukTypeset = (() => {
       b.kind = "para";
       item.whole = false;
       item.lineHeight = lh;
-      item.orphans = Math.max(num2(css.orphans) || 2, para.para.floatLines);
+      if (para.para.floatLines) item.least = para.para.floatLines + 1;
+      item.orphans = num2(css.orphans) || 2;
       item.widows = num2(css.widows) || 2;
       item.variants = para.para.settings.map((s) => {
         const v = { lines: s.lines.length, cost: s.cost, hyphens: s.lines.map((l) => l.hyphen) };
@@ -1581,7 +1583,7 @@ var beukTypeset = (() => {
   function typeset(req) {
     const t0 = performance.now();
     const o = typesetOptions(req.options);
-    const report = { off: null, css: "", sections: [], left: [], stats: { lines: 0, justified: 0, over15: 0, over2: 0, hyphens: 0, paragraphs: 0, kept: 0, reset: 0, uneven: 0, short: 0 } };
+    const report = { off: null, css: "", sections: [], left: [], blanks: [], stats: { lines: 0, justified: 0, over15: 0, over2: 0, hyphens: 0, paragraphs: 0, kept: 0, reset: 0, uneven: 0, short: 0 } };
     const off = (why) => {
       report.off = why;
       return report;
@@ -1651,7 +1653,10 @@ body > section { display: flow-root; }`;
     for (const s of req.sections) {
       if (!secs.has(s.id)) continue;
       let start = next;
-      if (s.start === "recto" && start % 2 === 1 || s.start === "verso" && start % 2 === 0) start += 1;
+      if (s.start === "recto" && start % 2 === 1 || s.start === "verso" && start % 2 === 0) {
+        start += 1;
+        report.blanks.push(s.id);
+      }
       const blocks = read.get(s.id);
       if (!blocks) {
         next = start + (s.pages ?? Math.max(1, Math.ceil((tall.get(s.id) - 1) / g.height)));

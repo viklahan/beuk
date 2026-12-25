@@ -52,7 +52,7 @@ import { bleedConfig, applyBleed } from './bleed.mjs';
 import { headsConfig, withHeadsCss, pageHeads, headTexts, headsDocument, stampHeads, pageCountOf } from './heads.mjs';
 import { footnoteConfig, measureNotes, settleFootnotes, placedHtml, misplaced, withRefMap, readDests, placementsIn, stampFootnotes, footnoteHeader, FALLBACK } from './footnotes.mjs';
 
-import { typesetConfig, typesetBook, typesetHtml, typesetNotes, typesetMisfits, typesetHeader } from './typeset.mjs';
+import { typesetConfig, typesetBook, typesetHtml, typesetNotes, typesetMisfits, typesetHeader, printScale } from './typeset.mjs';
 
 // The share of the job's time the typesetting engine may take; past it the
 // book prints as it does without the engine.
@@ -316,8 +316,10 @@ async function render(body, account = {}) {
       };
       // Every section the engine set must come out in print on the pages
       // it was given; `starts` are the pages measured.
-      const misfits = async (plan, starts, pdf) => {
-        const r = typesetMisfits(set, plan, starts, blanksFor(plan, starts).finalStart, await pageCountOf(pdf));
+      const shrunk = (pdf) => (printScale(pdf) ?? 1) < 0.999;
+      const misfits = async (plan, starts, pdf, blanks = 0) => {
+        if (shrunk(pdf)) return { bad: [{ id: 'book', reason: 'shrunk' }], pages: new Map() };
+        const r = typesetMisfits(set, plan, starts, blanksFor(plan, starts).finalStart, (await pageCountOf(pdf)) - blanks);
         if (r.bad.length) console.log('typeset: ' + r.bad.map((b) => b.id + ' (' + b.reason + ')').join(', ') + ' did not print as set');
         return r;
       };
@@ -342,11 +344,27 @@ async function render(body, account = {}) {
         // the pages it counts are the pages that print.
         let stamped = await stampable(plan);
         let starts = null;
+        // The engine knows how long its sections are, so the page map is
+        // printed with the blank pages it expects already in: when those
+        // are the right ones, the map is the finished document too, and
+        // the book is printed once instead of twice. (Not where a link
+        // leads to a section: the map's names are taken out again.)
+        let expected = set && set.report.blanks && !source.includes('href="#ps-') ? new Set(set.report.blanks) : null;
+        const dressed = (blanks) => (heads ? withHeadsCss(finalHtml(source, blanks, stamped), heads) : finalHtml(source, blanks, stamped));
+        let printed = null;
         for (let attempt = 0; attempt < 3; attempt++) {
-          const mapPdf = await printDoc(withRefMap(withPageMap(finalHtml(source, new Set(), stamped), plan), fnNow ? fnNow.refIds : []));
+          const inMap = expected ?? new Set();
+          const mapPdf = await printDoc(withRefMap(withPageMap(expected ? dressed(inMap) : finalHtml(source, inMap, stamped), plan), fnNow ? fnNow.refIds : []));
           starts = await startPages(mapPdf);
+          printed = expected ? mapPdf : null;
+          if (inMap.size) {
+            // every name's page as if there were none: that is how the blanks are worked out
+            const at = plan.filter((x) => inMap.has(x.id) && starts.has(x.id)).map((x) => starts.get(x.id));
+            starts = new Map([...starts].map(([id, p]) => [id, p - at.filter((q) => q <= p).length]));
+          }
           if (set) {
-            const r = await misfits(plan, starts, mapPdf);
+            const r = await misfits(plan, starts, mapPdf, inMap.size);
+            if (r.bad.length && inMap.size && r.bad[0].reason !== 'shrunk') { expected = null; attempt -= 1; continue; } // the blanks were not what was thought: map without them
             if (r.bad.length) return { misfits: r };
           }
           if (!fnNow) break;
@@ -364,11 +382,13 @@ async function render(body, account = {}) {
           stamped = await stampable(plan);
         }
         const { before, finalStart } = blanksFor(plan, starts);
-        const finalDoc = heads ? withHeadsCss(finalHtml(source, before, stamped), heads) : finalHtml(source, before, stamped);
+        const names = plan.map((s) => s.id);
+        if (printed && !(before.size === expected.size && [...before].every((id) => expected.has(id)))) printed = null;
         // The final pass names its references too: the notes are drawn
         // by where the shipped pages put them, not by where they were
         // expected.
-        let out = await printDoc(fnNow ? withRefMap(finalDoc, fnNow.refIds) : finalDoc);
+        let out = printed ?? await printDoc(withRefMap(dressed(before), fnNow ? fnNow.refIds : []));
+        if (set && !printed && shrunk(out)) return { misfits: { bad: [{ id: 'book', reason: 'shrunk' }], pages: new Map() } };
         let sections = null;
         if (fnNow) {
           sections = placementsIn(fnNow.results, (await readDests(out)).dests);
@@ -376,7 +396,8 @@ async function render(body, account = {}) {
         }
         if (stamped.size) out = await stampSpreads(out, plan, finalStart, stamped, bleed);
         if (fnNow) out = (await stampFootnotes(out, fnNow.notesPdf, sections, fnNow.cfg, fnNow.refIds)).pdf;
-        if (heads) out = await drawHeads(out, plan, finalStart, before);
+        if (heads) out = await drawHeads(out, plan, finalStart, before, printed ? names : []);
+        else if (printed) out = (await stampHeads(out, null, [], names)).pdf;
         return out;
       };
       let out = await finish(fn);
@@ -385,7 +406,9 @@ async function render(body, account = {}) {
       for (let again = 0; out ? out.misfits : set; again++) {
         // set once more, knowing how the pages fell and without what did
         // not come out; if that does not hold either, today's output
-        if (!out || again > 1) lapse(out ? 'print' : 'print-notes');
+        const small = out && out.misfits.bad.some((b) => b.reason === 'shrunk');
+        if (small) lapse('shrunk');
+        else if (!out || again > 1) lapse(out ? 'print' : 'print-notes');
         else {
           for (const b of out.misfits.bad) if (b.reason !== 'side') { skip.set(b.id, b.reason); counts.delete(b.id); }
           for (const [id, n] of out.misfits.pages) if (!set.sections.has(id)) counts.set(id, n);

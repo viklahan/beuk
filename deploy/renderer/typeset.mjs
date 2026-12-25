@@ -28,6 +28,7 @@
 // reason in the x-beuk-typeset header.
 
 import { readFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
 import { sectionSlices } from './footnotes.mjs';
 
 const META_RE = /<meta name="beuk-typeset" content="([^"]*)"\s*\/?>/;
@@ -167,6 +168,36 @@ export function typesetMisfits(set, plan, starts, finalStart, pageCount) {
     else if (finalStart.get(id) % 2 !== r.start % 2) bad.push({ id, reason: 'side' });
   }
   return { bad, pages };
+}
+
+/** How large Chromium printed the document, 1 being true to size: it
+ *  shrinks the whole of one that is wider than its page (every page
+ *  opens with the device scale, then this one). A drawing's own stream
+ *  can look the same, but never larger: the largest of the first dozen
+ *  is the pages'. Null when the file does not say. */
+export function printScale(pdf) {
+  const buf = Buffer.isBuffer(pdf) ? pdf : Buffer.from(pdf);
+  let at = 0;
+  let best = null;
+  for (let k = 0, seen = 0; k < 400 && seen < 12; k++) {
+    at = buf.indexOf('stream', at);
+    if (at < 0) break;
+    const from = at + (buf[at + 6] === 13 ? 8 : 7);
+    const isEnd = buf.subarray(at - 3, at).toString('latin1') === 'end';
+    at += 6;
+    if (isEnd) continue;
+    let ops;
+    try {
+      ops = inflateSync(buf.subarray(from, Math.max(from, buf.indexOf('endstream', from)))).subarray(0, 4000).toString('latin1');
+    } catch {
+      continue;
+    }
+    const m = /^\s*(\.\d+|\d+(?:\.\d+)?) 0 0 -[\d.]+ 0 [\d.]+ cm\s[\s\S]*?(?:^|\s)(\.\d+|\d+(?:\.\d+)?) 0 0 (?:\.\d+|\d+(?:\.\d+)?) -?[\d.]+ -?[\d.]+ cm/.exec(ops);
+    if (!m) continue;
+    seen += 1;
+    best = Math.max(best ?? 0, (Number(m[1]) * Number(m[2])) / 0.75);
+  }
+  return best;
 }
 
 /** The engine's account of the book, for the x-beuk-typeset header

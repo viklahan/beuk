@@ -66,6 +66,7 @@ const RUN_OVER = 2e7;
 const HYPHEN_BEFORE_LAST = 5000;
 const CONTRAST = 4000;
 const RUNT = 40000;
+const RAGGED = 8; // a rag is seen at once: a page is levelled with it only when little else will do
 const NO_SPACE = 1e9; // one word alone on a line it does not fill: worse than any word space
 const WORST = 4e9; // however loose a line is, it is better than one that runs out of the measure
 const OVERFULL = 1e11;
@@ -87,7 +88,7 @@ export function fitLine(p: Paragraph, o: TypesetOptions, a: Break, b: Break, wid
   if (!p.justify) {
     const slack = width - natural;
     if (slack < -0.05) return null;
-    const cost = last ? (natural < 2.5 * p.em && !first ? RUNT / 4 : 0) : (LINE + 100 * (slack / (4 * p.em)) ** 2) ** 2;
+    const cost = RAGGED * (last ? (natural < 2.5 * p.em && !first ? RUNT / 4 : 0) : (LINE + 100 * (slack / (4 * p.em)) ** 2) ** 2);
     return { cost, space: 0, letter: 0, ratio: 1, look: 1, over: false };
   }
   const room = width + b.hangEnd + (first ? 0 : a.hangStart);

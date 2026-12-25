@@ -37,6 +37,8 @@ export interface Item {
   /** Never divided (a block): its one variant has one line, as high as the block. */
   whole: boolean;
   orphans: number; widows: number;
+  /** The fewest lines that may ever stand above a page break inside it, whatever the cost (those beside a drop cap). */
+  least?: number;
   /** A note in the margin beside it, reaching this far below its top; it must end on the same page. */
   beside?: number;
   variants: Variant[];
@@ -215,7 +217,7 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
             if (depth - shrink + combos[0].extra > height + EPS) break;
             // a paragraph shorter than the two rules together is kept by the stricter reading of both
             const above = l, below = va.lines - l;
-            if (above < Math.min(it.orphans, o.pages.last) || below < Math.min(it.widows, o.pages.last)) continue;
+            if (above < (it.least ?? 0) || above < Math.min(it.orphans, o.pages.last) || below < Math.min(it.widows, o.pages.last)) continue;
             let cost = from ? 0 : va.cost - baseCost;
             if (above < it.orphans) cost += COST.few;
             if (below < it.widows) cost += COST.few;

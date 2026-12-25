@@ -268,6 +268,8 @@ export interface Report {
   sections: SectionResult[];
   /** Sections left as they were, and why. */
   left: Array<{ id: string; reason: string; detail?: string }>;
+  /** The sections that need a blank page before them to start on their own side, as far as the engine can tell. */
+  blanks: string[];
   stats: Record<string, number>;
 }
 
@@ -413,7 +415,10 @@ class Reader {
     b.kind = 'para';
     item.whole = false;
     item.lineHeight = lh;
-    item.orphans = Math.max(num(css.orphans) || 2, para.para.floatLines); item.widows = num(css.widows) || 2;
+    // the cap's float reaches a hair below its lines: a page ending right there would carry that hair over, beside the
+    // next page's first line, and push the line out of the page
+    if (para.para.floatLines) item.least = para.para.floatLines + 1;
+    item.orphans = num(css.orphans) || 2; item.widows = num(css.widows) || 2;
     item.variants = para.para.settings.map((s) => {
       const v: Variant = { lines: s.lines.length, cost: s.cost, hyphens: s.lines.map((l) => l.hyphen) };
       if (para.refs.length) {
@@ -747,7 +752,7 @@ function setSpace(b: Block, prev: Block | null, value: number): void {
 export function typeset(req: Request): Report {
   const t0 = performance.now();
   const o = typesetOptions(req.options);
-  const report: Report = { off: null, css: '', sections: [], left: [], stats: { lines: 0, justified: 0, over15: 0, over2: 0, hyphens: 0, paragraphs: 0, kept: 0, reset: 0, uneven: 0, short: 0 } };
+  const report: Report = { off: null, css: '', sections: [], left: [], blanks: [], stats: { lines: 0, justified: 0, over15: 0, over2: 0, hyphens: 0, paragraphs: 0, kept: 0, reset: 0, uneven: 0, short: 0 } };
   const off = (why: string): Report => { report.off = why; return report; };
   const root = rootOf();
   const body = Array.from(root.children).find((e) => e instanceof HTMLBodyElement) as HTMLElement | undefined;
@@ -810,7 +815,7 @@ export function typeset(req: Request): Report {
   for (const s of req.sections) {
     if (!secs.has(s.id)) continue;
     let start = next;
-    if ((s.start === 'recto' && start % 2 === 1) || (s.start === 'verso' && start % 2 === 0)) start += 1;
+    if ((s.start === 'recto' && start % 2 === 1) || (s.start === 'verso' && start % 2 === 0)) { start += 1; report.blanks.push(s.id); }
     const blocks = read.get(s.id);
     if (!blocks) { next = start + (s.pages ?? Math.max(1, Math.ceil((tall.get(s.id)! - 1) / g.height))); continue; }
     const el = secs.get(s.id)!;
