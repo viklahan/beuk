@@ -1,4 +1,5 @@
 import * as Y from 'yjs';
+import { chapterNumShown } from '@book/docx/docx.js';
 import { sectionList, sectionMapHasBody } from '@book/editor/index.js';
 
 /* The outline's rows: each section's name by 1.0's sidebar rule
@@ -23,8 +24,8 @@ export function sectionName(s: SectionLike, t: T): string {
   const num = s.number;
   if (s.type === 'part') return (num ? t('import.type.part') + ' ' + num + ' — ' : '') + (title || t('side.untitled'));
   /* BEUK:barechapter (V, 2026-12-20) — a title that is the label and the number again ("Chapter One") stands once,
-     not "Ch. One — Chapter One" (1.0's chapterNumShown) */
-  const same = !!num && title.trim().replace(/\s+/g, ' ').toLowerCase() === ('chapter ' + String(num).trim()).toLowerCase();
+     not "Ch. One — Chapter One" (1.0's chapterNumShown, which knows the label in the languages of India too) */
+  const same = !!num && !chapterNumShown({ number: num, title });
   if (s.kind === 'body') return (num && !same ? t('side.chapterAbbr') + ' ' + num + ' — ' : '') + (title || t('side.untitled'));
   return title;
 }

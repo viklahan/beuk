@@ -7189,6 +7189,26 @@ into an exported stylesheet only for a book that holds such a heading.
 A PDF marks no levels: its reader finds headings by type size and hands
 each on at one depth. Tests: `studio/test/heading-levels-as-given.test.ts`.
 
+### Chapter labels in the languages of India (BEUK:indicheads) and the language guess (BEUK:langevidence)
+
+`parseManuscript` reads "प्रकरण २", "অধ্যায় ২: …", "परिशिष्ट ब" and named pages ("प्रस्तावना", "संदर्भसूची") as it reads
+"Chapter 2", "Appendix B" and "Preface". The words are data in `client/index.html` (`INDIC_CHAPTER`, `INDIC_PART`,
+`INDIC_APPENDIX`, `INDIC_PAGES`, `INDIC_COUNT`, `INDIC_ORDER`), not interface strings. They are ordinary words too
+(प्रकरण is a case, भूमिका a role), so two steps decide:
+
+- `indicRead(line)`: the whole line is the label, or the label, a mark and a short title. Anything else is prose.
+- `indicLines(lines)`: where it stands. The numbers must count up; a plain line stands apart; a named page stands before
+  the first chapter or after the last; one lone label among unlabelled headings is a title. باب counts only in a text
+  with Urdu, Kashmiri or Sindhi letters: Arabic and Persian books are read as before.
+
+A text with no letter of these scripts never reaches this code. There is no rule for "any word and a number": it
+cannot tell a chapter from a diary's "Day 1", and the word would be lost. French, German and other labels are still
+known to the PDF reader only (`labelRe`).
+
+`detectLanguageInText` names a language only on words or letters of its own, and only when it is in `LANG_PACKS`; for
+a language it recognises and Beuk has no pack for, the answer is null ("no clear language signal"). `langFitsText` sets
+aside a Word file's declared Latin-script language over a text most of whose letters are not Latin.
+
 ### The book's title, subtitle and author on import (BEUK:importmeta)
 
 An import looks for the book's credit in this order, best evidence first:

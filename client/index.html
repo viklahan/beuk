@@ -31404,10 +31404,36 @@
         }).sort((a, b) => b.score - a.score);
         return { scores, tokenCount: tokens.length };
       }
-      function arabicScriptLang(sample) {
-        if (countCharsFromSet(sample, "\u0679\u0688\u0691\u06D2\u06BE") >= 2) return "ur";
-        const { scores } = stopwordScores(sample, ["ar", "fa", "ur"]);
-        return scores[0].score > 0 ? scores[0].code : "ar";
+      /* BEUK:langevidence (2026-12-25) — Arabic letters are no more one language than Latin ones. Two of Urdu's letters
+         made any text in them Urdu, confidently: a Kashmiri and a Sindhi book both came in as Urdu books. Now:
+           - Sindhi's own letters (ڪ ٿ ٽ ڻ ڦ …) with its own signs and words (۾ ۽ جي آهي): Sindhi; Kashmiri's own vowels
+             (ٲ ؠ ۄ, the hamza below, the wavy marks) with its own words (تہٕ منز چھُ): Kashmiri;
+           - letters neither Arabic, Persian nor Urdu writes, one in a hundred or more, and no such words (Pashto's ښ ې,
+             Kurdish and Uyghur ones): a language Beuk has no book for, and nothing is said;
+           - Urdu's letters with Urdu's own words (one word in twenty or more; an Urdu book measures one in four, a Sindhi
+             one in twenty-seven): Urdu, confidently. With few or none of its words (Punjabi in Shahmukhi, a list of
+             names): perhaps Urdu;
+           - no word of Arabic, Persian or Urdu at all: perhaps Arabic, never surely.
+         Arabic and Persian with their own words are read as they always were. */
+      function arabicScriptLang(sample, letters) {
+        const ARABIC_ELSEWHERE = "\u067B\u0680\u067F\u067D\u067A\u0684\u0683\u0687\u068F\u068C\u068A\u068D\u06B3\u06B1\u06BB\u06AA\u06A6\u0699\u0672\u06C6\u06C4\u0620\u065A\u065B\u065F\u067C\u0689\u0693\u0696\u069A\u06AB\u06BC\u06D0\u06CD\u06C7\u06C8\u06CB\u0695\u06B5\u06CE\u0759\u0768";
+        const SD_LETTERS = "\u06AA\u067F\u067D\u06BB\u06A6\u068F\u068C\u068A\u0680\u067A\u0683\u06B1", KS_LETTERS = "\u0672\u0620\u06C4\u0655\u065A\u065B\u06ED";
+        const SD_OWN = { "\u06FE": 1, "\u06FD": 1, "جي": 1, "جو": 1, "سان": 1, "کي": 1, "آهي": 1, "آهن": 1, "آھي": 1, "آھن": 1, "هو": 1, "ھو": 1, "هئي": 1, "ھئي": 1, "ٿيو": 1, "ڪري": 1, "ڪيو": 1, "تي": 1, "مان": 1, "نه": 1 };
+        const KS_OWN = { "تہٕ": 1, "تہ": 1, "منز": 1, "منٛز": 1, "چھُ": 1, "چھِ": 1, "چھے": 1, "چھیٚ": 1, "چُھ": 1, "چِھ": 1, "اوس": 1, "اوٚس": 1, "آسۍ": 1, "سۭتؠ": 1, "سۭتۍ": 1, "گوٚو": 1, "آیہِ": 1, "کوٚر": 1, "اکھ": 1, "اَکھ": 1, "زٕ": 1, "پؠٹھ": 1, "پیٹھ": 1, "چھ": 1, "کیٚن": 1, "ہُنٛد": 1, "ہٕنٛز": 1 };
+        const spoken = sample.split(/[\s\u060C\u061B\u061F\u06D4.,;:!?\u201C\u201D"'()\u2014-]+/).filter((w) => /[\u0600-\u06FF]/.test(w));
+        const own = (of) => { const hit = spoken.filter((w) => Object.prototype.hasOwnProperty.call(of, w)); return { n: hit.length, kinds: new Set(hit).size }; };
+        for (const [code, set, of] of [["sd", SD_LETTERS, SD_OWN], ["ks", KS_LETTERS, KS_OWN]]) {
+          const o = own(of);
+          if (countCharsFromSet(sample, set) * 50 >= letters && o.kinds >= 2) return { code, strong: o.n * 50 >= spoken.length };
+        }
+        const elsewhere = countCharsFromSet(sample, ARABIC_ELSEWHERE);
+        if (elsewhere >= 2 && elsewhere * 100 >= letters) return null;
+        const { scores, tokenCount } = stopwordScores(sample, ["ar", "fa", "ur"]);
+        if (countCharsFromSet(sample, "\u0679\u0688\u0691\u06D2\u06BE") >= 2) {
+          const ur = scores.find((x) => x.code === "ur").score;
+          return { code: "ur", strong: ur >= 2 && ur * 20 >= tokenCount };
+        }
+        return scores[0].score > 0 ? { code: scores[0].code, strong: true } : { code: "ar", strong: false };
       }
       function cyrillicLang(sample) {
         const uk = countCharsFromSet(sample, "іїєґІЇЄҐ");
@@ -31429,8 +31455,8 @@
         const sample = String(text || "").slice(0, 60000);
         if (sample.trim().length < 40) return null;
         const buckets = { latin: 0, greek: 0, cyrillic: 0, hebrew: 0, arabic: 0, devanagari: 0, bengali: 0, tamil: 0, thai: 0, kana: 0, han: 0, hangul: 0,
-          gurmukhi: 0, gujarati: 0, oriya: 0, telugu: 0, kannada: 0, malayalam: 0 };
-        let total = 0;
+          gurmukhi: 0, gujarati: 0, oriya: 0, telugu: 0, kannada: 0, malayalam: 0, meetei: 0, olchiki: 0 };
+        let total = 0, elsewhere = 0; /* BEUK:langevidence — elsewhere: letters of a script that is none of these (Sinhala, Georgian, Armenian …) */
         /* words: runs of one script's letters (a ZWJ / ZWNJ inside a word does not end it; the shared danda is no word) */
         const words = {};
         for (const k in buckets) words[k] = 0;
@@ -31456,15 +31482,25 @@
           else if ((c >= 0x3040 && c <= 0x309F) || (c >= 0x30A0 && c <= 0x30FF)) b = "kana";
           else if ((c >= 0x4E00 && c <= 0x9FFF) || (c >= 0x3400 && c <= 0x4DBF)) b = "han";
           else if ((c >= 0xAC00 && c <= 0xD7AF) || (c >= 0x1100 && c <= 0x11FF)) b = "hangul";
-          if (b) { buckets[b]++; total++; }
+          else if ((c >= 0xABC0 && c <= 0xABFF) || (c >= 0xAAE0 && c <= 0xAAFF)) b = "meetei";
+          else if (c >= 0x1C50 && c <= 0x1C7F) b = "olchiki";
+          if (b) { buckets[b]++; total++; } else if (c > 0x24F && /\p{L}/u.test(ch) && !/\p{Script=Latin}/u.test(ch)) elsewhere++;
           if (c === 0x200C || c === 0x200D) continue;
           const w = c === 0x964 || c === 0x965 ? null : b;
           if (w && w !== run) words[w]++;
           run = w;
         }
-        if (total < 30) return null;
+        /* BEUK:langevidence — a book in a script Beuk does not know was read by the few words in it that are not: a Manipuri
+           and a Santali book, whose letters were counted nowhere, "suggested Czech" from their Latin names and numbers. */
+        if (total < 30 || elsewhere > total) return null;
+        const mostlyLatin = buckets.latin * 2 >= total + elsewhere;
         const share = (b) => buckets[b] / total;
-        const det = (code, strong, via) => ({ code, strong: !!strong, via: via || "text" });
+        /* BEUK:langevidence — a language is named only when Beuk has books in it (LANG_PACKS): evidence of one it does not
+           have is no evidence of its neighbour, and the answer is then "unsure" (null). A language given its pack later is
+           named from that day, with nothing to change here. */
+        const det = (code, strong, via) => (typeof LANG_PACKS !== "undefined" && !LANG_PACKS[code] ? null : { code, strong: !!strong, via: via || "text" });
+        if (share("meetei") >= 0.3) return det("mni", share("meetei") >= 0.55); /* Meetei Mayek writes Manipuri, Ol Chiki writes Santali, and neither writes anything else */
+        if (share("olchiki") >= 0.3) return det("sat", share("olchiki") >= 0.55);
         /* BEUK:book-langs — Punjabi (Gurmukhi only: Punjabi in Shahmukhi is Arabic script and reads as Urdu
            below), Gujarati, Odia, Telugu, Kannada and Malayalam (2026-11-28) are each the one Beuk language
            written in its own script, so the script names the language — no word list, nothing a short token
@@ -31510,13 +31546,44 @@
              strong only when no Nepali word is there or the Hindi words outnumber them two to one, so a
              short Nepali section is never confident Hindi. */
           const NE_WORDS = { "छ": 1, "छन्": 1, "छैन": 1, "थियो": 1, "थिए": 1, "थिइन्": 1, "थिएन": 1, "भयो": 1, "हुन्छ": 1, "हुन्": 1, "हुने": 1, "भएको": 1, "गरेको": 1, "गरिएको": 1, "रहेको": 1, "गर्न": 1, "गरी": 1, "र": 1, "पनि": 1, "यो": 1, "त्यो": 1, "तपाईं": 1, "तपाईँ": 1 };
-          let mrN = 0, hiN = 0, neN = 0;
+          /* BEUK:langevidence (2026-12-25) — Devanagari is also the script of Maithili, Sanskrit, Konkani, Bodo, Dogri,
+             Bhojpuri and more. Each was called Hindi, confidently, with none of Hindi's words in it: "not Marathi, not
+             Nepali" was the evidence. So a confident Hindi needs words that are Hindi's own (HI_OWN: Bhojpuri, Magahi and
+             Maithili also write में, से, और and के, but not है, था or किया), two at least and one word in fifty; a confident
+             Marathi the same of MR_OWN, one in a hundred (Konkani writes काय and म्हणून, but not आहे or आणि). Measured on
+             Valhalla's 22 languages, on the Universal Declaration of Human Rights and on the samples the tests read: Hindi
+             8 to 22 of its own words in a hundred, Marathi 3 to 12; the other languages none, or three in a thousand. With
+             fewer it is a perhaps; with no word of the three languages, no language is named.
+             DEVA_OWN is the same evidence for the five others: words (verbs "to be", pronouns, postpositions) that the
+             language writes and its neighbours do not, and, where a language shows itself more by its endings than by small
+             words (Sanskrit's म् and visarga, Bodo's खौ, जों, फोर and बाय, Konkani's कडेन and ल्लें), the endings. */
+          const HI_OWN = { "है": 1, "हैं": 1, "हूँ": 1, "हूं": 1, "था": 1, "थी": 1, "थे": 1, "थीं": 1, "नहीं": 1, "किया": 1, "गया": 1, "गई": 1, "गयी": 1, "गए": 1, "हुआ": 1, "हुई": 1, "हुए": 1, "क्या": 1, "कुछ": 1, "लेकिन": 1, "मैं": 1, "मैंने": 1, "उसने": 1, "उसके": 1, "उसकी": 1, "उसका": 1, "उन्हें": 1, "अपने": 1, "अपनी": 1, "अपना": 1, "तुम्हारे": 1, "तुम्हारी": 1, "तुम्हारा": 1, "ऐसा": 1, "ऐसे": 1, "वैसा": 1, "जैसा": 1, "किसी": 1, "लिए": 1, "इस": 1, "इसके": 1, "इसे": 1, "यह": 1, "वह": 1, "सभी": 1, "करने": 1, "दिया": 1, "पहले": 1, "उन्होंने": 1, "उस": 1, "उसे": 1, "उनके": 1, "उनकी": 1, "गये": 1, "दोनों": 1, "वाले": 1, "होगा": 1, "जाएगा": 1, "रहा": 1, "रही": 1, "रहे": 1 };
+          const MR_OWN = { "आहे": 1, "आहेत": 1, "आणि": 1, "नाही": 1, "आम्ही": 1, "त्याने": 1, "त्याला": 1, "तिला": 1, "मला": 1, "झाले": 1, "झाला": 1, "झाली": 1, "नव्हते": 1, "नव्हता": 1, "नव्हती": 1, "म्हणाला": 1, "म्हणाली": 1, "म्हणाले": 1 };
+          const DEVA_OWN = {
+            "sa": { every: 12, end: /(?:म्|ः|ात्)$/, words: "अस्ति सन्ति आसीत् आसन् भवति भवन्ति भवतु इति अपि सः तस्य तस्याः तस्मिन् तेषां तत् यत् एतत् अयम् अहम् त्वम् सर्वे सह कृत्वा गत्वा न हि तथा यथा तदा यदा" },
+            "brx": { every: 12, end: /[\u0900-\u097F]{2}(?:खौ|जों|फोर|फोरनि|बाय|नाय|नानै|आव|ङाव)$/, words: "आरो नङा नङै गासै मोनसे सासे थाखाय जायो बेयो बियो बेनि बिनि बिथाङा दंमोन जादों दं दङ गैया गैयै आं नों आंनि नोंनि आंखौ बिथांनि बिसोर बेफोर एबा जेब्ला अब्ला लोगोसे होनना होननानै खालामनाय जानाय मोनबाय" },
+            "mai": { every: 50, end: null, words: "अछि अछ छथि छलाह छलि छलथि छलैक छलीह छी सँ केँ कएल कएलक कएलनि भेलाह भेलनि एहि ओहि जाहि हुनक हुनका हुनकर अहाँ अहाँक हमरा होएत होइत जएबाक करबाक केर नहि" },
+            "kok": { every: 50, end: /[\u0900-\u097F]{2}(?:कडेन|पाक|वपी|ल्लें|ल्लो|ल्यो)$/, words: "आनी आसा आसात आसलो आसली आसलें आसले आसता आसतात जालो जाली जालें जाले जाल्लो जाल्ली जाल्लें जावन जाता जातात ताका ताचो ताची ताचें तांका तांचो तांचे तिका ताणें तिणें हांव हांवें म्हजो म्हजी म्हजें म्हाका आमकां खातीर करपाक करूंक हांगा थंय पूण कितें म्हणलें म्हण खंय सगल्यांक" },
+            "doi": { every: 50, end: null, words: "कन्नै गेआ गेई गेदा गेदी गेदे कीता कीती कीते नेईं नेई होआ होइयां होंदा होंदी होंदे उसदे उसदी उसदा इसदे इसदी इसदा उं'दे थमां थमाँ आस्तै बिच्च इक्क इक्को मिगी तुगी उसी उसगी उप्पर कोला एह् ओह् जेह्ड़ा जेह्ड़ी जेह्ड़े किश दिक्खो आखेआ करदा करदी करदे सारें" }
+          };
+          let mrN = 0, hiN = 0, neN = 0, hiOwn = 0, mrOwn = 0;
           const neSeen = {};
-          for (const w of sample.split(/[\s\u0964\u0965.,;:!?\u201C\u201D"'()\u2014-]+/)) { if (MR_WORDS[w]) mrN++; else if (HI_WORDS[w]) hiN++; else if (NE_WORDS[w]) { neN++; neSeen[w] = 1; } }
-          const dense = share("devanagari") >= 0.55;
+          for (const w of sample.split(/[\s\u0964\u0965.,;:!?\u201C\u201D"'()\u2014-]+/)) { if (MR_WORDS[w]) mrN++; else if (HI_WORDS[w]) hiN++; else if (NE_WORDS[w]) { neN++; neSeen[w] = 1; } if (HI_OWN[w]) hiOwn++; else if (MR_OWN[w]) mrOwn++; }
+          const dense = share("devanagari") >= 0.55, spoken = words.devanagari;
+          const said = sample.split(/[\s\u0964\u0965.,;:!?\u201C\u201D"()\u2014-]+/).filter(Boolean);
+          const found = Object.keys(DEVA_OWN).map((code) => {
+            const own = new Set(DEVA_OWN[code].words.split(" ")), kinds = new Set();
+            let n = 0;
+            said.forEach((w) => { const word = own.has(w); if (word || (DEVA_OWN[code].end && DEVA_OWN[code].end.test(w))) { n++; kinds.add(w); } });
+            return { code, n, kinds: kinds.size, per: n * DEVA_OWN[code].every / Math.max(1, spoken) };
+          }).sort((a, b) => b.per - a.per);
+          const top = found[0];
+          if (top.kinds >= 3 && top.per >= 1 && top.per >= 2 * found[1].per && top.n >= 2 * Math.max(hiOwn, mrOwn, neN) && !(hiOwn >= 2 && hiOwn * 50 >= spoken)) return det(top.code, dense); /* a Hindi book that quotes Sanskrit verse has Hindi's own words all through it, and is Hindi */
           if (neN >= 3 && Object.keys(neSeen).length >= 2 && neN >= 2 * Math.max(hiN, mrN)) return det("ne", dense);
-          if (mrN >= 3 && mrN >= 2 * hiN) return det("mr", dense);
-          return det("hi", dense && (mrN < 2 || hiN >= 2 * mrN) && (neN === 0 || hiN >= 2 * neN));
+          if (mrN >= 3 && mrN >= 2 * hiN) return det("mr", dense && mrOwn >= 2 && mrOwn * 100 >= spoken);
+          const hiAll = Math.max(hiN, hiOwn);
+          if (!hiAll) return mrN > neN ? det("mr", false) : Object.keys(neSeen).length >= 2 ? det("ne", false) : null;
+          return det("hi", dense && (mrN < 2 || hiN >= 2 * mrN) && (neN === 0 || hiN >= 2 * neN) && hiOwn >= 2 && hiOwn * 50 >= spoken);
         }
         if (share("bengali") >= 0.3) {
           /* BEUK:book-langs — Assamese (2026-11-28) shares the Bengali script but writes r as ৰ (U+09F0)
@@ -31532,8 +31599,9 @@
         if (share("tamil") >= 0.3) return det("ta", share("tamil") >= 0.55);
         if (share("hebrew") >= 0.3) return det("he", share("hebrew") >= 0.55);
         if (share("greek") >= 0.3) return det("el", share("greek") >= 0.55);
-        if (share("arabic") >= 0.3) return det(arabicScriptLang(sample), share("arabic") >= 0.55);
+        if (share("arabic") >= 0.3) { const a = arabicScriptLang(sample, buckets.arabic); return a && det(a.code, a.strong && share("arabic") >= 0.55); }
         if (share("cyrillic") >= 0.3) return det(cyrillicLang(sample), share("cyrillic") >= 0.55);
+        if (!mostlyLatin) return null; /* BEUK:langevidence — a language of Latin letters is never read out of a text most of whose letters are not */
         const { scores, tokenCount } = stopwordScores(sample, ["en", "es", "fr", "de", "it", "pt", "nl", "pl", "sv", "nb", "da", "fi", "cs", "ro", "hu", "tr", "id", "vi"]);
         if (tokenCount < 25) return null;
         const best = scores[0], second = scores[1] || { score: 0 };
@@ -31551,6 +31619,12 @@
         if (primary === "no" || primary === "nn" || primary === "nb") return "nb";
         if (primary === "iw") return "he";
         return LANG_PACKS[primary] ? primary : null;
+      }
+      /* BEUK:langevidence — false where a language written in Latin letters is named for a text most of whose letters are not */
+      function langFitsText(code, text) {
+        if (!/^(?:en|es|fr|de|it|pt|nl|pl|sv|nb|da|fi|cs|ro|hu|tr|id|vi)(?:-|$)/.test(String(code))) return true;
+        const letters = String(text || "").slice(0, 60000).match(/\p{L}/gu) || [];
+        return letters.length < 30 || letters.filter((c) => /\p{Script=Latin}/u.test(c)).length * 2 >= letters.length;
       }
       async function detectDocxLanguage(buf) {
         if (!window.JSZip || !buf) return null;
@@ -43103,6 +43177,189 @@
       /* What parts the number from the title is no part of the title: a stop, a colon, or a dash ("Chapter I — The Muster",
          "Chapter 1 - The Muster": a hyphen only when it stands alone between spaces). */
       const CHAPTER_NUM_RE = new RegExp("^chapter\\s+(" + CHAPTER_NUM_TOKEN + ")(?![a-z])(?:[.:]|\\s*[—–]|\\s+-(?=\\s))?\\s*(.*)$", "i");
+      /* ==== BEUK:indicheads ==== (2026-12-25) — chapters, appendices and named pages in the languages of India.
+         A Marathi book writes "प्रकरण २" on a line of its own and the chapter's title under it as its heading; a text file
+         "अध्याय १: सूर्योदय". The import read only "Chapter", so the line stayed as the last words of the chapter before it,
+         a text file was one long chapter, and the preface, the appendices, the bibliography and the index were chapters
+         with numbers (measured on Valhalla's 22 languages: 16 stray lines in every book). They are now read by the same
+         rules as "Chapter 2", "Appendix B" and "Preface", and land in the same places.
+         The words below are data the reader matches, not interface text.
+         They are also ordinary words: प्रकरण is a "matter" or a "case", अध्याय a chapter of a life, باب a door in Arabic,
+         भूमिका a role, सूची any list. So a line is read as a heading only by what it is as a whole and by where it stands
+         (indicRead: the whole line is the label, or the label, a mark and a short title; indicLines: the numbers of the
+         book count up, a plain line stands apart, a named page stands before the first chapter or after the last), and
+         "प्रकरण १२ वर्षे चालले." or "अध्याय संपला." stays the prose it is. English is read exactly as before: a text with no
+         letter or digit of these scripts never comes here. */
+      const INDIC_LETTER = "\\u0900-\\u0DFF\\u0600-\\u06FF\\u1C50-\\u1C7F\\uABC0-\\uABFF\\uAAE0-\\uAAFF";
+      const INDIC_RE = new RegExp("[" + INDIC_LETTER + "]");
+      const INDIC_DIGIT_ZEROS = [0x30, 0x6F0, 0x966, 0x9E6, 0xA66, 0xAE6, 0xB66, 0xBE6, 0xC66, 0xCE6, 0xD66, 0x1C50, 0xABF0]; /* the digit nought of each script: Latin, Urdu, Devanagari, Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam, Ol Chiki, Meetei Mayek */
+      const INDIC_DIGITS = "[" + INDIC_DIGIT_ZEROS.map((z) => String.fromCharCode(z) + "-" + String.fromCharCode(z + 9)).join("") + "]";
+      /* one spelling for the match alone (Bengali's য় typed as one letter or two, Urdu's two forms of ye and kaf, joiners): what is stored is always the writer's own */
+      const indicFold = (s) => String(s || "").normalize("NFC").replace(/[\u200B-\u200D\u2060]/g, "").replace(/\u064A/g, "\u06CC").replace(/\u0643/g, "\u06A9").replace(/\s+/g, " ").trim().toLowerCase();
+      const indicSet = (s) => new Set(s.split(/[ \n]+/).filter(Boolean).map((w) => indicFold(w.replace(/_/g, " "))));
+      const INDIC_CHAPTER = indicSet("अध्याय अध्यायः अध्यायम् प्रकरण प्रकरणम् परिच्छेद परिच्छेदः অধ্যায় পরিচ্ছেদ প্রকরণ পৰিচ্ছেদ પ્રકરણ અધ્યાય ਅਧਿਆਇ ਅਧਿਆਏ ਕਾਂਡ ଅଧ୍ୟାୟ ପରିଚ୍ଛେଦ அத்தியாயம் అధ్యాయం అధ్యాయము ప్రకరణం ಅಧ್ಯಾಯ ಪ್ರಕರಣ അധ്യായം അദ്ധ്യായം باب ꯄꯟꯗꯨꯞ ᱦᱟᱹᱴᱤᱧ");
+      const INDIC_PART = indicSet("भाग खंड खण्ड भागः खण्डः ভাগ খণ্ড পর্ব ભાગ ખંડ ਭਾਗ ਖੰਡ ଭାଗ ଖଣ୍ଡ பாகம் பகுதி భాగం భాగము ಭಾಗ ഭാഗം حصہ حصو");
+      const INDIC_APPENDIX = indicSet("परिशिष्ट परिशिष्टम् परिशिश्ट दाजाबदेर পৰিশিষ্ট পরিশিষ্ট પરિશિષ્ટ ਅੰਤਿਕਾ ਪਰਿਸ਼ਿਸ਼ਟ ପରିଶିଷ୍ଟ பிற்சேர்க்கை பின்னிணைப்பு అనుబంధం ಅನುಬಂಧ അനുബന്ധം ضمیمہ ضميمو ꯇꯤꯟꯁꯤꯟ ᱡᱚᱲᱟᱣ");
+      /* the named pages: what each word names, and whether it can only be that page's name ("sure": read on a plain line of its own too) or is an everyday word as well (read as a heading, or as the line right above one). "प्रारंभिक पृष्ठे" (front pages) names no page but where it stands, as "Front Matter" does, and is left to the title page as that is. */
+      const INDIC_PAGES = [
+        ["front", "preface", true, "प्रस्तावना प्राक्कथन प्राक्कथनम् প্রস্তাবনা মুখবন্ধ প্রারম্ভিকা প্ৰস্তাৱনা প্ৰাৰম্ভিকা પ્રસ્તાવના ਮੁੱਖਬੰਦ ਮੁਖਬੰਧ ମୁଖବନ୍ଧ முன்னுரை ముందుమాట ಮುನ್ನುಡಿ ആമുഖം അവതാരിക ابتدائیہ دیباچہ پیش_لفظ مھاڳ"],
+        ["front", "preface", false, "भूमिका मनोगत आमुख प्रास्ताविक सिगां_बाथ्रा ভূমিকা পাতনি আৰম্ভণি ભૂમિકા ਭੂਮਿਕਾ ଭୂମିକା பதிப்புரை పీఠిక ಪೀಠಿಕೆ مقدمہ ꯍꯧꯔꯛꯄ ᱩᱯᱨᱩᱢ"],
+        ["front", "dedication", true, "अर्पणपत्रिका"],
+        ["front", "dedication", false, "अर्पण समर्पण समर्पणम् উৎসর্গ উৎসৰ্গা અર્પણ ਸਮਰਪਣ ସମର୍ପଣ சமர்ப்பணம் అంకితం ಅರ್ಪಣೆ സമർപ്പണം انتساب"],
+        ["back", "acknowledgments", true, "ऋणनिर्देश কৃতজ্ঞতাস্বীকার কৃতজ্ঞতা_স্বীকার"],
+        ["back", "acknowledgments", false, "आभार आभारप्रदर्शन कृतज्ञता কৃতজ্ঞতা আভার આભાર ਧੰਨਵਾਦ କୃତଜ୍ଞତା நன்றியுரை కృతజ్ఞతలు ಕೃತಜ್ಞತೆಗಳು കൃതജ്ഞത اظہار_تشکر"],
+        ["back", "aboutauthor", true, "लेखक_परिचय लेखकाविषयी लेखक_के_बारे_में লেখক_পরিচিতি લેખક_પરિચય"],
+        ["back", "appendix", true, "संदर्भसूची संदर्भ_सूची संदर्भ_ग्रंथसूची सन्दर्भग्रन्थसूची सन्दर्भ_ग्रन्थसूची ग्रंथसूची ग्रन्थसूची बिजाब_फारिलाइ গ্ৰন্থপঞ্জী গ্রন্থপঞ্জি গ্রন্থপঞ্জী સંદર્ભસૂચિ ਪੁਸਤਕ_ਸੂਚੀ ଗ୍ରନ୍ଥସୂଚୀ துணைநூற்_பட்டியல் పొருளடக்கச்_சுட்டி பொருளடக்கச்_சுட்டி గ్రంథసూచి ಗ್ರಂಥಸೂಚಿ ഗ്രന്ഥസൂചി کتابیات ڪتابيات اشاریہ اشاريو ଗ୍ରନ୍ଥପଞ୍ଜୀ ꯂꯥꯏꯔꯤꯛ_ꯄꯔꯤꯡ ᱯᱩᱛᱷᱤ_ᱛᱟᱹᱞᱠᱟᱹ"],
+        ["back", "appendix", false, "सूची शब्दसूची शब्दावली शब्दकोश दिन्थिफारि সূচী নির্দেশিকা নিৰ্দেশিকা শব্দকোষ সূচি સૂચિ ନିର୍ଘଣ୍ଟ சுட்டி సూచిక ಅನುಕ್ರಮಣಿಕೆ സൂചിക فرہنگ ꯏꯟꯗꯦꯛꯁ ᱥᱩᱪᱤ"],
+        /* a list of contents at the front of the book, an index at its back: the same word */
+        ["both", "contents", true, "अनुक्रमणिका अनुक्रमणी विषयसूची विषय_सूची विषय-सूची অনুক্রমণিকা সূচিপত্র সূচীপত্র সূচীপত্ৰ અનુક્રમણિકા ਤਤਕਰਾ ସୂଚୀପତ୍ର பொருளடக்கம் విషయసూచిక విషయ_సూచిక ಪರಿವಿಡಿ ಅನುಕ್ರಮಣಿಕೆ ഉള്ളടക്കം فہرست_مضامین فہرست"]
+      ];
+      const INDIC_PAGE = new Map([].concat(...INDIC_PAGES.map(([kind, type, sure, words]) => Array.from(indicSet(words)).map((w) => [w, { kind, type, sure }]))));
+      /* the numbers these languages write as words: after the label ("प्रकरण एक", "অধ্যায় এক"), and, as "first, second", before it too ("पहिले प्रकरण", "প্রথম অধ্যায়"). "एक प्रकरण" (one case) is no label. */
+      const INDIC_COUNT = ["एक এক એક ਇੱਕ ਇਕ ଏକ ஒன்று ఒకటి ಒಂದು ഒന്ന് ایک", "दो दोन दुई দুই બે ਦੋ ଦୁଇ இரண்டு రెండు ಎರಡು രണ്ട് دو", "तीन তিন তিনি ત્રણ ਤਿੰਨ ତିନି மூன்று మూడు ಮೂರು മൂന്ന് تین", "चार চার চাৰি ચાર ਚਾਰ ଚାରି நான்கு నాలుగు ನಾಲ್ಕು നാല് چار", "पाँच पांच पाच পাঁচ પાંચ ਪੰਜ ପାଞ୍ଚ ஐந்து ఐదు ಐದು അഞ്ച് پانچ",
+        "छह छः सहा ছয় છ ਛੇ ଛଅ ஆறு ఆరు ಆರು ആറ് چھ چھے", "सात সাত સાત ਸੱਤ ସାତ ஏழு ఏడు ಏಳು ഏഴ് سات", "आठ আট আঠ આઠ ਅੱਠ ଆଠ எட்டு ఎనిమిది ಎಂಟು എട്ട് آٹھ", "नौ नऊ নয় નવ ਨੌਂ ਨੌ ନଅ ஒன்பது తొమ్మిది ಒಂಬತ್ತು ഒമ്പത് ഒൻപത് نو", "दस दहा दश দশ দহ દસ ਦਸ ଦଶ பத்து పది ಹತ್ತು പത്ത് دس",
+        "ग्यारह अकरा एघार এগারো অগিয়ার અગિયાર گیارہ பதினொன்று", "बारह बारा बाह्र বারো બાર بارہ பன்னிரண்டு", "तेरह तेरा তেরো تیرہ", "चौदह चौदा চৌদ্দ چودہ", "पंद्रह पन्द्रह पंधरा পনেরো پندرہ", "सोलह सोळा ষোলো سولہ", "सत्रह सतरा সতেরো سترہ", "अठारह अठरा আঠারো اٹھارہ", "उन्नीस एकोणीस উনিশ انیس", "बीस वीस বিশ কুড়ি بیس"];
+      const INDIC_ORDER = ["पहला पहिला पहिले पहिलो प्रथम प्रथमः প্রথম প্ৰথম પહેલું પહેલો પ્રથમ ਪਹਿਲਾ ପ୍ରଥମ முதல் முதலாம் మొదటి ಮೊದಲ ಮೊದಲನೆಯ ಮೊದಲನೇ ഒന്നാം پہلا اول پهريون", "दूसरा दुसरा दुसरे दोस्रो द्वितीय द्वितीयः দ্বিতীয় দ্বিতীয় બીજું બીજો ਦੂਜਾ ଦ୍ୱିତୀୟ ଦ୍ବିତୀୟ இரண்டாம் రెండవ రెండో ಎರಡನೆಯ ಎರಡನೇ രണ്ടാം دوسرا دوم ٻيو", "तीसरा तिसरा तिसरे तेस्रो तृतीय तृतीयः তৃতীয় ત્રીજું ત્રીજો ਤੀਜਾ ତୃତୀୟ மூன்றாம் మూడవ మూడో ಮೂರನೆಯ ಮೂರನೇ മൂന്നാം تیسرا سوم ٽيون", "चौथा चौथे चौथो चतुर्थ चतुर्थः চতুর্থ চতুৰ্থ ચોથું ચોથો ਚੌਥਾ ଚତୁର୍ଥ நான்காம் నాలుగవ నాలుగో ನಾಲ್ಕನೆಯ ನಾಲ್ಕನೇ നാലാം چوتھا چہارم چوٿون", "पाँचवाँ पाँचवां पांचवां पाचवा पाचवे पाँचौं पंचम पञ्चम पञ्चमः পঞ্চম પાંચમું પાંચમો ਪੰਜਵਾਂ ପଞ୍ଚମ ஐந்தாம் ఐదవ ఐదో ಐದನೆಯ ಐದನೇ അഞ്ചാം پانچواں پنجم",
+        "छठा सहावा सहावे छैटौं षष्ठ षष्ठः ষষ্ঠ છઠ્ઠું છઠ્ઠો ਛੇਵਾਂ ଷଷ୍ଠ ஆறாம் ఆరవ ఆరో ಆರನೆಯ ಆರನೇ ആറാം چھٹا ششم", "सातवाँ सातवां सातवा सातवे सातौं सप्तम सप्तमः সপ্তম સાતમું સાતમો ਸੱਤਵਾਂ ସପ୍ତମ ஏழாம் ఏడవ ఏడో ಏಳನೆಯ ಏಳನೇ ഏഴാം ساتواں ہفتم", "आठवाँ आठवां आठवा आठवे आठौं अष्टम अष्टमः অষ্টম આઠમું આઠમો ਅੱਠਵਾਂ ଅଷ୍ଟମ எட்டாம் ఎనిమిదవ ఎనిమిదో ಎಂಟನೆಯ ಎಂಟನೇ എട്ടാം آٹھواں ہشتم", "नौवाँ नौवां नववा नववे नवौं नवम नवमः নবম નવમું નવમો ਨੌਵਾਂ ନବମ ஒன்பதாம் తొమ్మిదవ తొమ్మిదో ಒಂಬತ್ತನೆಯ ಒಂಬತ್ತನೇ ഒമ്പതാം ഒൻപതാം نواں نہم", "दसवाँ दसवां दहावा दहावे दसौं दशम दशमः দশম દસમું દસમો ਦਸਵਾਂ ଦଶମ பத்தாம் పదవ పదో ಹತ್ತನೆಯ ಹತ್ತನೇ പത്താം دسواں دہم",
+        "ग्यारहवाँ ग्यारहवां अकरावा अकरावे एकादश একাদশ", "बारहवाँ बारहवां बारावा बारावे द्वादश দ্বাদশ", "तेरहवाँ तेरहवां तेरावा तेरावे त्रयोदश ত্রয়োদশ", "चौदहवाँ चौदहवां चौदावा चौदावे चतुर्दश চতুর্দশ", "पंद्रहवाँ पंद्रहवां पंधरावा पंधरावे পঞ্চদশ", "सोलहवाँ सोलहवां सोळावा सोळावे ষোড়শ", "सतरावा सतरावे সপ্তদশ", "अठरावा अठरावे অষ্টাদশ", "एकोणिसावे ঊনবিংশ", "विसावे বিংশ"];
+      const indicNumbers = (rows) => { const m = new Map(); rows.forEach((row, i) => indicSet(row).forEach((w) => m.set(w, i + 1))); return m; };
+      const INDIC_COUNTS = indicNumbers(INDIC_COUNT), INDIC_ORDERS = indicNumbers(INDIC_ORDER);
+      /* what a chapter's number counts to: "१२" 12, "पहिले" 1, "XII" 12; 0 where it is no number read here */
+      function indicValue(n) {
+        const s = String(n == null ? "" : n).trim();
+        if (new RegExp("^" + INDIC_DIGITS + "{1,3}$").test(s)) return Array.from(s).reduce((v, ch) => { const c = ch.charCodeAt(0); return v * 10 + (c - INDIC_DIGIT_ZEROS.find((z) => c >= z && c <= z + 9)); }, 0);
+        if (/^[IVXLC]{1,7}$/.test(s)) return Array.from(s).map((c) => ({ I: 1, V: 5, X: 10, L: 50, C: 100 })[c]).reduce((v, x, i, all) => v + (x < (all[i + 1] || 0) ? -x : x), 0);
+        const f = indicFold(s);
+        return INDIC_COUNTS.get(f) || INDIC_ORDERS.get(f) || 0;
+      }
+      /* One line, read by itself: { kind: "chapter" | "part" | "appendix", label, number, value, title, loose } or
+         { kind: "page", label, page }, or null. `label`: the label as the writer typed it, its number in it, without the
+         mark that closes it. `loose`: a title follows the number with no mark between ("अध्याय १ सूर्योदय"), which is also
+         how a sentence goes on: only the book's other headings can say it is one. */
+      const INDIC_LINE_RE = new RegExp("^([\\p{L}\\p{M}\\u200C\\u200D]+)(?:\\s*[-–—:]\\s*|\\s+)(\\S[\\s\\S]*)$", "u");
+      const INDIC_NUM_RE = new RegExp("^(" + INDIC_DIGITS + "{1,3}|[IVXLC]{1,7}(?![\\p{L}\\p{M}])|[\\p{L}\\p{M}\\u200C\\u200D]+)([\\s\\S]*)$", "u");
+      const INDIC_NTH_RE = new RegExp("^(" + INDIC_DIGITS + "{1,3}[\\p{L}\\p{M}]{1,3})$", "u");
+      const INDIC_TITLE_RE = /^(?:\s*[:：]\s*|[.।]\s+|\s*[—–]\s*|\s+-\s+)(\S[\s\S]*)$/;
+      function indicRead(raw) {
+        const t = String(raw == null ? "" : raw).trim().replace(/^#{1,2}\s+/, "").trim();
+        if (!t || t.length > 140 || !INDIC_RE.test(t) || /\n/.test(t)) return null;
+        const page = INDIC_PAGE.get(indicFold(t.replace(/\s*[:.।—–-]+$/, "")));
+        if (page) return { kind: "page", label: t, page };
+        if (/^(?:#|[-*+•>|])/.test(t)) return null;
+        const bare = INDIC_APPENDIX.has(indicFold(t.replace(/\s*[:.।]$/, "")));
+        if (bare) return { kind: "appendix", label: t.replace(/\s*[:.।]$/, ""), number: "", value: 0, title: "", loose: false };
+        const m = INDIC_LINE_RE.exec(t) || /^(\S+)\s+(\S[\s\S]*)$/.exec(t); /* the second: "১ম অধ্যায়", the number first and in digits */
+        if (!m) return null;
+        const kindOf = (w) => { const f = indicFold(w); return INDIC_CHAPTER.has(f) || (f === "chapter" && INDIC_RE.test(m[2].split(/[\s:.—–-]/)[0])) ? "chapter" : INDIC_PART.has(f) ? "part" : INDIC_APPENDIX.has(f) ? "appendix" : ""; };
+        let kind = kindOf(m[1]), number = "", rest = "", word = m[1];
+        if (kind) {
+          const n = INDIC_NUM_RE.exec(m[2]);
+          if (!n) return null;
+          number = n[1]; rest = n[2];
+          if (kind === "appendix" && !indicValue(number)) { if (!/^\p{L}\p{M}?$|^(?:الف|KH|GH|CH)$/u.test(number)) return null; }
+          else if (!indicValue(number) || (rest && /^[\p{L}\p{M}\p{Nd}]/u.test(rest))) return null;
+        } else {
+          /* "first chapter": the number before the word */
+          const w = /^([\p{L}\p{M}\u200C\u200D]+)([\s\S]*)$/u.exec(m[2]);
+          kind = w && kindOf(w[1]);
+          if ((kind !== "chapter" && kind !== "part") || indicFold(w[1]) === "chapter" || !(INDIC_ORDERS.has(indicFold(m[1])) || INDIC_NTH_RE.test(m[1]))) return null;
+          number = m[1]; rest = w[2]; word = w[1];
+        }
+        const value = indicValue(number) || indicValue((String(number).match(new RegExp("^" + INDIC_DIGITS + "+")) || [""])[0]);
+        const label = t.slice(0, t.length - rest.length).trim();
+        if (!rest.trim() || /^\s*[.:।॥]$/.test(rest)) return { kind, word, label, number, value, title: "", loose: false };
+        const titled = INDIC_TITLE_RE.exec(rest), title = (titled ? titled[1] : rest).trim();
+        if (!titled && !/^\s/.test(rest)) return null;
+        if (!/[\p{L}\p{N}]/u.test(title) || title.split(/\s+/).length > 16 || /[.।॥۔;؛,،:]["”’»)\]]*$/.test(title)) return null; /* a sentence, or a line that goes on */
+        return { kind, word, label, number, value, title, loose: !titled };
+      }
+      /* the number a line gives as a chapter's ("Chapter २", as Beuk's own books print it, or "प्रकरण २"); "" where it gives none */
+      const indicChapterNumber = (v) => { const h = indicRead(v); return h && h.kind === "chapter" && !h.loose && !indicArabic(h) ? h.number : ""; };
+      /* a line that is a chapter's, a Part's or an appendix's label and nothing else, for a reader that sees one line at a time (never the Arabic script: see indicArabic) */
+      const indicLabel = (v) => { const h = indicRead(v); return !!h && h.kind !== "page" && !h.title && !!h.number && !indicArabic(h); };
+      /* Arabic script is Arabic's and Persian's too, and باب is a word of theirs: it is a chapter's label only in a text that writes the letters of Urdu, Kashmiri or Sindhi */
+      const indicArabic = (h) => /^[\u0600-\u06FF]/.test(h.word || h.label || "");
+      const indicUrdu = (text) => (String(text).match(/[\u0679\u0688\u0691\u06BA\u06BE\u06C1\u06D2\u06D4\u06AA\u067F\u067D\u06BB\u06FD\u06FE\u06C4\u0672]/g) || []).length >= 3;
+      /* the chapters of a book count up: most of its numbers follow the one before them, or start again at one (a list of contents before the chapters, a new Part) */
+      const indicCountsUp = (vals) => { let good = 0; for (let i = 1; i < vals.length; i++) if (vals[i] === vals[i - 1] + 1 || vals[i] === vals[i - 1] || vals[i] === 1) good++; return good * 2 >= vals.length - 1; };
+      const indicAlone = (heads, others) => heads.length === 1 && heads[0].value !== 1 && others >= 2;
+      /* The headings of a book, given as their words in order: which are chapters by their label, and which its Parts (asked of a file's Heading 1s and 2s). */
+      function indicHeadings(texts) {
+        const none = texts.map(() => null);
+        if (!texts.some((t) => INDIC_RE.test(t))) return none;
+        const urdu = indicUrdu(texts.join(" "));
+        const hs = texts.map((t) => { const h = indicRead(t); return h && h.kind !== "page" && (urdu || !indicArabic(h)) ? h : null; });
+        const ch = hs.filter((h) => h && h.kind === "chapter"), strict = ch.filter((h) => !h.loose);
+        const run = ch.length >= 2 && ch.every((h, i) => i === 0 || h.value === ch[i - 1].value + 1 || h.value === 1);
+        let ok = run ? ch : indicCountsUp(strict.map((h) => h.value)) ? strict : [];
+        /* one such heading alone among headings that have no label, and not the first by its number, is a title ("# प्रकरण ४५: साक्षीदार": a case) */
+        if (indicAlone(ok, texts.filter((t, i) => t && !hs[i] && !indicRead(t)).length)) ok = [];
+        return hs.map((h) => (h && (h.kind === "chapter" ? ok.indexOf(h) !== -1 : h.kind === "appendix" || ok.length >= 2) ? h : null));
+      }
+      /* The lines of a text that open a chapter, an appendix or a named page by such a label: line number → what indicRead
+         says, with `joins` where the label stands right above a "#" heading (the heading is its title) and `at` ("front",
+         "back") for a named page. Everything not in the answer is text, as it was. */
+      function indicLines(lines) {
+        const out = new Map();
+        if (!INDIC_RE.test(lines.join("\n"))) return out;
+        const urdu = indicUrdu(lines.join("\n"));
+        const rows = [];
+        let fence = false;
+        lines.forEach((line, i) => {
+          const t = line.trim();
+          if (/^(?:```|~~~|:::)/.test(t)) { fence = t === ":::" ? false : !fence; return; }
+          if (!t) return;
+          const hash = /^#{1,2}\s+\S/.test(t), h = fence ? null : indicRead(t);
+          rows.push({ i, t, hash, h: h && (urdu || !indicArabic(h)) ? h : null, words: t.split(/\s+/).length });
+        });
+        const next = (k) => rows[k + 1], blank = (i) => i < 0 || i >= lines.length || !lines[i].trim();
+        rows.forEach((r, k) => {
+          r.joins = !r.hash && !!r.h && !r.h.title && !!next(k) && next(k).hash && !next(k).h;
+          /* a plain line stands apart: an empty line before it, or the line before it ends a sentence or is such a line too */
+          r.apart = r.hash || k === 0 || blank(r.i - 1) || /[.।॥۔!?…]["”’»)\]]*$/.test(rows[k - 1].t) || !!rows[k - 1].h;
+          r.prose = false; /* a heading with prose under it, and not the few short lines of a title page */
+          if (r.hash) for (let j = k + 1; j < rows.length && !rows[j].hash && !r.prose; j++) r.prose = rows[j].words > 8 || /[.।॥۔!?…]["”’»)\]]*$/.test(rows[j].t);
+        });
+        /* the chapters */
+        const heads = rows.filter((r) => r.hash);
+        const headed = indicHeadings(heads.map((r) => r.t)), parts = heads.map((r) => (r.h && r.h.kind === "part" ? [r, r.h] : null)).filter(Boolean);
+        heads.forEach((r, k) => { if (headed[k]) out.set(r.i, headed[k]); else if (r.h && r.h.kind !== "page") r.h = null; });
+        const plain = rows.filter((r) => !r.hash && r.h && r.h.kind === "chapter" && r.apart);
+        const above = plain.filter((r) => r.joins);
+        let own = [];
+        if (indicCountsUp(above.map((r) => r.h.value)) && !indicAlone(above.map((r) => r.h), heads.length - 1)) own = above;
+        const english = rows.filter((r) => CHAPTER_NUM_RE.test(r.t.replace(/^#{1,2}\s+/, "")));
+        if (!own.length && english.length < 2 && !heads.some((r) => r.h && r.h.kind === "chapter")) {
+          const strict = plain.filter((r) => !r.h.loose), run = plain.length >= 2 && plain.every((r, k) => (blank(r.i + 1) || !r.h.loose) && (k === 0 || r.h.value === plain[k - 1].h.value + 1 || r.h.value === 1));
+          own = run ? plain : strict.length >= 2 && indicCountsUp(strict.map((r) => r.h.value)) ? strict : strict.length === 1 && (strict[0].h.value === 1 || rows.indexOf(strict[0]) < 3) ? strict : [];
+          /* a book whose headings are marked as headings has said what its chapters are: plain lines are its chapters only where they count up from one, each over text of its own */
+          if (heads.length >= 2 && !(own.length >= 2 && own[0].h.value === 1 && own.every((r, k) => { const n = next(rows.indexOf(r)); return n && !n.hash && !n.h && (k === 0 || r.h.value === own[k - 1].h.value + 1); }))) own = [];
+        }
+        own.forEach((r) => out.set(r.i, Object.assign({}, r.h, { joins: r.joins })));
+        if (own.length >= 2) parts.forEach(([r, part]) => out.set(r.i, part)); /* "# भाग २: उगम" in a book whose chapters are plain label lines */
+        /* where the story stands: its chapters by number, or, where they have none, the headings that have a text and no such name */
+        const named = (r, k) => !!r.h && (r.h.kind === "page" || r.h.kind === "appendix") || (k > 0 && rows[k - 1].joins && rows[k - 1].h.kind !== "chapter" && rows[k - 1].h.kind !== "part");
+        const byNumber = rows.filter((r) => { const h = out.get(r.i); return h && h.kind === "chapter"; });
+        const story = byNumber.length + english.length >= 2 ? rows.filter((r) => byNumber.indexOf(r) !== -1 || english.indexOf(r) !== -1)
+          : rows.filter((r, k) => (r.hash && !named(r, k) && !(heads[0] === r && !r.prose)) || byNumber.indexOf(r) !== -1);
+        if (!story.length) return out;
+        const first = story[0].i, last = story[story.length - 1].i;
+        rows.forEach((r, k) => {
+          if (!r.h || out.has(r.i) || !r.apart) return;
+          if (r.h.kind === "appendix") { if (r.i > last && !r.h.loose && !r.hash) out.set(r.i, Object.assign({}, r.h, { joins: r.joins })); return; }
+          if (r.h.kind !== "page") return;
+          const at = r.i < first ? "front" : r.i > last ? "back" : "", page = r.h.page;
+          if (!at || !(r.hash || r.joins || (page.sure && blank(r.i + 1)))) return;
+          if (page.type === "contents") {
+            if (at === "back") { out.set(r.i, Object.assign({}, r.h, { at, joins: r.joins, page: { kind: "back", type: "appendix" } })); return; }
+            if (!r.joins) out.set(r.i, Object.assign({}, r.h, { at }));
+            return;
+          }
+          if (page.kind === at || (page.type === "acknowledgments" && !r.joins)) out.set(r.i, Object.assign({}, r.h, { at, joins: r.joins }));
+        });
+        return out;
+      }
+      /* ==== /BEUK:indicheads ==== */
       function parseChapterHeading(raw) {
         let number = "", title = String(raw || "").trim().replace(/^#{1,2}\s+/, "");
         const m = title.match(CHAPTER_NUM_RE);
@@ -43341,11 +43598,11 @@
       }
       function splitSegments(text) {
         const lines = String(text).split("\n");
-        const segments = [];
+        const segments = [], indic = indicLines(lines); /* BEUK:indicheads */
         let current = { heading: null, lines: [] };
-        lines.forEach((line) => {
+        lines.forEach((line, li) => {
           const t = line.trim();
-          if (isSegmentBoundary(t)) { segments.push(current); current = { heading: t, lines: [] }; }
+          if (isSegmentBoundary(t) || indic.has(li)) { segments.push(current); current = { heading: t, lines: [], indic: indic.get(li) }; }
           else current.lines.push(line);
         });
         segments.push(current);
@@ -43396,16 +43653,18 @@
       function irSubHeadings(heads) {
         const hs = (heads || []).map((h) => ({ level: Number(h.level), text: String(h.text == null ? "" : h.text).replace(/\s+/g, " ").trim() }));
         const matter = (t) => { const n = normHeading(t); return !!MATTER_HEADINGS[n] || n.indexOf("also by") === 0; };
+        const indic = indicHeadings(hs.map((h) => h.text)); /* BEUK:indicheads — "प्रकरण २" and "भाग १" are read as "Chapter 2" and "Part 1" are */
+        hs.forEach((h, i) => { h.indic = indic[i] ? indic[i].kind : ""; });
         const named = (t) => t.length > 2 && (CHAPTER_HEAD_RE.test(t) || matter(t));
-        const plain = (h) => h.level === 2 && !!h.text && !named(h.text) && !PART_HEAD_RE.test(h.text);
-        if (hs.filter((h) => h.level === 2 && CHAPTER_NUM_RE.test(h.text)).length >= 2) return hs.map(() => false);
+        const plain = (h) => h.level === 2 && !!h.text && !h.indic && !named(h.text) && !PART_HEAD_RE.test(h.text);
+        if (hs.filter((h) => h.level === 2 && (h.indic === "chapter" || CHAPTER_NUM_RE.test(h.text))).length >= 2) return hs.map(() => false);
         const h1n = hs.filter((h) => h.level === 1).length, h2n = hs.filter((h) => h.level === 2).length;
         const under = [], holders = new Set();
         let cur = -1;
         hs.forEach((h, i) => {
           if (h.level === 1) { cur = i; under.push(-1); return; }
           under.push(cur);
-          if (cur >= 0 && plain(h) && !PART_HEAD_RE.test(hs[cur].text) && !matter(hs[cur].text)) holders.add(cur);
+          if (cur >= 0 && plain(h) && hs[cur].indic !== "part" && !PART_HEAD_RE.test(hs[cur].text) && !matter(hs[cur].text)) holders.add(cur);
         });
         const byHeadingOne = holders.size >= 2 || h1n > h2n;
         return hs.map((h, i) => byHeadingOne && under[i] >= 0 && plain(h));
@@ -43571,6 +43830,23 @@
              "Prologue", "Also by the Author") used to be stored in its place: letters the writer never typed, and a
              name of theirs lost. */
           if (matter) return { bodyText, cls: "matter", matter: Object.assign({}, matter, { title: String(seg.heading).trim().replace(/^#{1,2}\s+/, "").trim() || matter.title }), raw: seg.heading };
+          /* BEUK:indicheads — the same page, named in a language of India: a list of contents at the front is set aside as an
+             English one is; a named page is that page, under the name the writer gave it; an appendix, a chapter and a Part
+             go on as theirs do. A label standing right above a "#" heading (`joins`) takes that heading below. */
+          const ih = seg.indic, isHash = /^#{1,2}\s+/.test(seg.heading.trim());
+          if (ih && ih.kind === "page" && !ih.joins) {
+            if (ih.page.type === "contents") {
+              const ls = bodyText.split("\n").filter((l) => l.trim());
+              if (ls.every((l) => wordCountOf(l) <= 20 && !/[.।॥۔]$/.test(l.trim()))) { const toc = { kind: "toc-dropped", text: bodyText, heading: seg.heading }; irNote(toc); return { bodyText, cls: "skip", toc }; }
+              return isHash ? { bodyText, cls: "chapter", head: { number: "", title: ih.label }, raw: seg.heading } : { bodyText: [seg.heading, bodyText].filter(Boolean).join("\n\n"), cls: "lead" };
+            }
+            return { bodyText, cls: "matter", matter: { kind: ih.page.kind, type: ih.page.type, title: ih.label }, raw: seg.heading };
+          }
+          if (ih && ih.kind === "page") return { bodyText, cls: "chapter", head: { number: "", title: ih.label }, raw: seg.heading, pageLabel: ih.page };
+          if (ih && ih.kind === "appendix" && !isHash) return { bodyText, cls: "chapter", head: { number: "", title: seg.heading.trim() }, raw: seg.heading.trim(), appendixLine: true };
+          if (ih && ih.kind === "part") return { bodyText, cls: "part", raw: seg.heading, title: ih.title || ih.label, number: ih.title ? ih.number : "" };
+          const indicHead = ih && ih.kind === "chapter" ? { number: ih.number, title: ih.title || ih.label, label: !ih.title } : null;
+          if (indicHead && !isHash) return { bodyText, cls: "chapter", head: indicHead, raw: seg.heading };
           /* BEUK:importzones — an appendix named on a line of its own is read as the heading it is: the zone rule below
              files it (and joins "Appendix A" to the name set under it); see the two passes after that rule */
           if (isAppendixLine(seg.heading)) return { bodyText, cls: "chapter", head: { number: "", title: seg.heading.trim() }, raw: seg.heading.trim(), appendixLine: true };
@@ -43582,7 +43858,7 @@
               irNote({ kind: "lifted", reason: "title-heading", text: seg.heading });
               return { bodyText, cls: "lead", titleHead: true };
             }
-            return { bodyText, cls: "chapter", head: parseChapterHeading(seg.heading), raw: seg.heading };
+            return Object.assign({ bodyText, cls: "chapter", head: indicHead || parseChapterHeading(seg.heading), raw: seg.heading }, ih && ih.kind === "appendix" ? { indicAppendix: true } : {});
           }
           return { bodyText, cls: "lead" };
         });
@@ -43645,10 +43921,21 @@
            it used to be set in the case of the book's other numbers ("Twenty-One"), letters the writer never typed. */
         items.forEach((it, ii) => {
           const next = items[ii + 1];
-          if (it.cls !== "chapter" || !it.head.number || it.bodyText || it.head.title !== "Chapter " + it.head.number) return;
+          if (it.cls !== "chapter" || !it.head.number || it.bodyText || (!it.head.label && it.head.title !== "Chapter " + it.head.number)) return;
           if (!next || next.cls !== "chapter" || next.head.number || !/^#{1,2}\s/.test(String(next.raw || "").trim())) return;
           next.head.number = it.head.number;
+          next.head.label = false;
           next.labelLine = it.raw; /* BEUK:importtally — the label's own line, as the file gave it: the heading's first line, for the tally's measure of what the book does not store (headingMarks) */
+          it.cls = "skip";
+        });
+        /* BEUK:indicheads — a page's name on a line of its own, right above the page's own heading ("संदर्भसूची" over "The
+           Archive's Books"): one page, named by both, as "Appendix A" over its name is */
+        items.forEach((it, ii) => {
+          const next = items[ii + 1];
+          if (!it.pageLabel || it.bodyText) return;
+          if (!next || next.cls !== "chapter" || next.head.number) { it.cls = "matter"; it.matter = Object.assign({}, it.pageLabel, { title: it.head.title }); return; }
+          next.cls = "matter"; next.matter = { kind: it.pageLabel.kind, type: it.pageLabel.type, title: it.head.title + " " + String(next.raw || "").trim().replace(/^#{1,2}\s+/, "") };
+          next.labelLine = it.raw;
           it.cls = "skip";
         });
         /* BEUK:pdffront — when the file names no author, the book's own
@@ -43764,7 +44051,7 @@
             const teaser = /^(sneak peek|coming soon|excerpt|preview|a preview|first look|read on|bonus)\b/i.test(head);
             let backTitle = head;
             /* BEUK:pdffront — "APPENDIX A" with its name on the next line: one title. BEUK:joinsgiven — the two lines with a space between them, no colon of the import's (a back page sets its title alone: frontBackHtml). */
-            if (/^appendix(?:\s+[\p{L}\d]{1,4})?$/iu.test(head) && it.bodyText) {
+            if ((/^appendix(?:\s+[\p{L}\d]{1,4})?$/iu.test(head) || (indicRead(head) || {}).kind === "appendix" && !indicRead(head).title) && it.bodyText) {
               const lines = it.bodyText.split("\n"), first = (lines[0] || "").replace(/^[*_]+|[*_]+$/g, "").trim();
               if (first && wordCountOf(first) <= 8 && !/[.!?:;,]$/.test(first)) { backTitle = head + " " + first; it.bodyText = lines.slice(1).join("\n").trim(); }
             }
@@ -43782,6 +44069,12 @@
           it.cls = "matter"; it.matter = { kind: "back", type: "appendix", title: String(it.raw).trim().replace(/^#{1,2}\s+/, "") };
         }
         /* BEUK:importzones — in a book that does not number its chapters the zone rule does not run: an appendix named on its own line is still an appendix, with the name under it when it has no text of its own */
+        for (let k = items.length - 1; k > 0; k--) { /* BEUK:indicheads — such an appendix set as a heading, after the last chapter */
+          const it = items[k];
+          if (it.cls === "skip" || it.appendixLine || (it.cls === "matter" && it.matter.kind === "back")) continue;
+          if (it.cls !== "chapter" || !it.indicAppendix) break;
+          it.cls = "matter"; it.matter = { kind: "back", type: "appendix", title: it.head.title };
+        }
         items.forEach((it, ii) => {
           if (!it.appendixLine || it.cls !== "chapter") return;
           const next = items[ii + 1];
@@ -43876,7 +44169,7 @@
           if (it.cls === "part") {
             /* BEUK:wordback — "Part One: Ebb" (as Beuk writes a Part) is Part One, titled Ebb; a bare "Part One" keeps its words as its title */
             const pm = String(it.title).match(/^part\s+([\p{L}\d-]+)\s*(?:[:.·—–]|\s-)\s*(.+)$/iu);
-            pieces.push({ kind: "body", type: "part", title: pm ? pm[2].trim() : it.title, number: pm ? pm[1] : "", body: it.bodyText ? it.bodyText.split("\n") : [], _ir: { via: "heading", heading: it.raw } });
+            pieces.push({ kind: "body", type: "part", title: pm ? pm[2].trim() : it.title, number: pm ? pm[1] : it.number || "", body: it.bodyText ? it.bodyText.split("\n") : [], _ir: { via: "heading", heading: it.raw } });
             return;
           }
           if (it.cls === "skip") return;
@@ -44344,7 +44637,7 @@
          by-line, with the body still to come. */
       function imTitlePageFromHeading(heading, bodyText) {
         const h = String(heading || "").trim().replace(/^#{1,2}\s+/, "").trim();
-        if (/^(?:chapter|part|book|act|volume)\b/i.test(h) || !imTitleShape(h) || IM_FURNITURE_RE.test(h)) return null;
+        if (/^(?:chapter|part|book|act|volume)\b/i.test(h) || indicChapterNumber(h) || indicLabel(h) || !imTitleShape(h) || IM_FURNITURE_RE.test(h)) return null;
         const ls = String(bodyText || "").split("\n").map((l) => l.trim()).filter(Boolean);
         if (!ls.length || ls.length > 3) return null;
         const author = imByline(ls[ls.length - 1]);
@@ -44449,7 +44742,7 @@
         /* BEUK:headnumbers — a heading without a number that stands before the file's own first chapter ("To Our Readers"
            over "Chapter 1") is given none of Beuk's: two pages read "Chapter 1" (V, 2026-12-25). */
         const ownChapters = pieces.filter((p) => (!p.kind || p.kind === "body") && (p.type || "chapter") === "chapter");
-        const opensAt = ownChapters.findIndex((p) => p.number), early = new Set(opensAt > 0 && /^(?:1|i|one)$/i.test(ownChapters[opensAt].number) ? ownChapters.slice(0, opensAt) : []);
+        const opensAt = ownChapters.findIndex((p) => p.number), early = new Set(opensAt > 0 && (/^(?:1|i|one)$/i.test(ownChapters[opensAt].number) || indicValue(ownChapters[opensAt].number) === 1) ? ownChapters.slice(0, opensAt) : []);
         const body = pieces.filter((p) => !p.kind || p.kind === "body").map((p) => {
           const type = p.type || "chapter";
           const isChapter = type === "chapter";
@@ -48500,7 +48793,8 @@
               /* a heading that is its label and nothing else ("Chapter One", "CHAPTER ONE"): the title the import gives
                  that chapter is Beuk's own label and the number again ("Chapter " + number, parseChapterHeading). It is
                  the import's, not the writer's, and is not counted; the number, stored as the file wrote it, is. */
-              const stored = [num, title === "Chapter " + String(s.number || "") ? "" : title].filter(Boolean).join(" ");
+              const stored = num && title !== "Chapter " + num && !chapterNumShown(s) ? title /* BEUK:indicheads — "प्रकरण २", the writer's own label, is the title, its number in it */
+                : [num, title === "Chapter " + String(s.number || "") ? "" : title].filter(Boolean).join(" ");
               /* BEUK:headnumbers — "1. The Call": the reader of a Word, web or EPUB file counts that "1. " as a list's
                  marker, no character, and so the book's side of the heading is counted as it stood in the file; Markdown
                  and text count it whole, on both sides (irTallyHeadWhole) */
@@ -48758,11 +49052,13 @@
       function irTallyHeadStep(given, stored, num, chars) {
         const g = String(given == null ? "" : given).split("\n").map((l) => l.replace(/^#{1,2}\s+/, "").trim()).filter(Boolean).join(" ").replace(/\s+/g, " ");
         let label = "";
-        const m = num ? /^(\p{L}+\.?)\s+/u.exec(g) : null;
+        const m = num ? /^([\p{L}\p{M}]+\.?)\s+/u.exec(g) : null; /* \p{M}: a word of an Indian script is letters and their signs */
         if (m) { const rest = g.slice(m[0].length).toLowerCase(), n = String(num).toLowerCase(); if (rest.indexOf(n) === 0 && !/^[\p{L}\p{N}]/u.test(rest.slice(n.length))) label = m[1]; }
+        if (num && !label) { const ih = indicRead(g.split(" ").slice(0, 3).join(" ")) || indicRead(g.split(" ").slice(0, 2).join(" ")); if (ih && ih.word && ih.number === String(num)) label = ih.word; } /* BEUK:indicheads — "पहिले प्रकरण", "प्रकरण-२": the label after its number, or held to it */
         const lab = new Map();
         chars(label).forEach((c) => lab.set(c, (lab.get(c) || 0) + 1));
         const whole = irTallyStep(["headingMarks", g, stored], chars);
+        if (whole.pure && !whole.n) return null; /* BEUK:indicheads — every letter of the heading is stored, its label too ("प्रकरण २" as the title): nothing went */
         if (whole.pure && Array.from(whole.off.keys()).every((c) => !/[\p{L}\p{N}]/u.test(c) || Math.max(whole.off.get(c), 0) === (lab.get(c) || 0))) return whole.n > 0 ? whole : null;
         return label ? irTallyStep(["headingMarks", label, ""], chars) : null;
       }
@@ -48989,7 +49285,11 @@
           identity = Object.assign({ via: format ? "meta" : "docx" }, identity || {}); /* BEUK:importmeta; BEUK:docsimport — an .odt's or a web page's details are "the document's own", not "the Word file's" */
           const pieces = parseManuscript(text, name.replace(/\.(docx|odt|html?)$/i, ""), identity);
           replaceBodyChapters(pieces, name, identity);
-          const det = docxDet && docxDet.strong ? docxDet : (detectLanguageInText(text) || docxDet);
+          /* BEUK:langevidence — Word writes "English" into every file whose writer never set another language (its own defaults
+             say en-US): a Marathi or a Russian book came in as English, confidently. A language of Latin letters that the file
+             declares over a text most of whose letters are not Latin is that default, and the text itself is read. */
+          const said = docxDet && langFitsText(docxDet.code, text) ? docxDet : null;
+          const det = said && said.strong ? said : (detectLanguageInText(text) || said);
           offerDetectedLanguage(det);
           const rep = irFinish(ir, pieces, det);
           /* The lines written for a Word file name the file it was instead. */
@@ -49421,7 +49721,7 @@
         const heading = (doc, el, level) => { const h = doc.createElementNS(el.namespaceURI, "h" + level); const id = epubInAttr(el, "id"); if (id) h.setAttribute("id", id); while (el.firstChild) h.appendChild(el.firstChild); el.parentNode.replaceChild(h, el); return h; };
         /* a label set over its heading, as a <header> holds them: epubBlocks reads the two as one ("Chapter 1", The Muster) */
         const labelled = (doc, lab, h) => { const g = doc.createElementNS(h.namespaceURI, "header"), p = doc.createElementNS(h.namespaceURI, "p"); while (lab.firstChild) p.appendChild(lab.firstChild); h.parentNode.insertBefore(g, h); g.appendChild(p); g.appendChild(h); lab.parentNode.removeChild(lab); };
-        const labelish = (v) => /^(?:(?:chapter|part|book|ch\.?)\s+)?(?:\d{1,3}|[ivxlc]{1,7})[.:]?$/i.test(v) || /^(?:chapter|part|book)\s+[a-z]+(?:[- ][a-z]+)?$/i.test(v);
+        const labelish = (v) => /^(?:(?:chapter|part|book|ch\.?)\s+)?(?:\d{1,3}|[ivxlc]{1,7})[.:]?$/i.test(v) || /^(?:chapter|part|book)\s+[a-z]+(?:[- ][a-z]+)?$/i.test(v) || indicLabel(v); /* BEUK:indicheads */
         const made = (label) => { const k = String.fromCharCode(0) + "named"; if (IR_ASIDE) (IR_ASIDE[k] = IR_ASIDE[k] || []).push(label); };
         const navFor = (pg) => (rd.nav || []).filter((n) => n.path === pg.path);
         const junk = (v) => !/\p{L}|\d/u.test(v) || EPUB_LABEL_JUNK.test(v);
@@ -50157,7 +50457,7 @@
           const pdiv = pg.pdiv = body.querySelector(".part-divider");
           pg.title = ""; pg.number = ""; pg.subtitle = ""; pg.label = ""; /* label: the line the number was read from, as the page has it (BEUK:importtally) */
           if (pdiv) { pg.title = q(pdiv, ".part-title"); pg.subtitle = q(pdiv, ".part-subtitle"); pg.label = q(pdiv, ".part-kicker"); pg.number = (/^part\s+(.+)$/i.exec(pg.label) || [])[1] || ""; }
-          else if (head) { pg.title = q(head, ".chapter-title") || q(head, "h1, h2"); pg.subtitle = q(head, ".chapter-subtitle"); const num = pg.label = q(head, ".chapter-number"); if (num) pg.number = parseChapterHeading(num).number || ""; }
+          else if (head) { pg.title = q(head, ".chapter-title") || q(head, "h1, h2"); pg.subtitle = q(head, ".chapter-subtitle"); const num = pg.label = q(head, ".chapter-number"); if (num) pg.number = parseChapterHeading(num).number || indicChapterNumber(num); /* BEUK:indicheads — "Chapter २", as Beuk's own EPUB of a Marathi book prints it */ }
           let kindType = null;
           pg.types.forEach((t) => { if (!kindType && EPUBIN_TYPES[t]) kindType = EPUBIN_TYPES[t]; });
           /* BEUK:arccopy — the page the stamp added to a book with no copyright page is that book's copyright page */
@@ -50232,7 +50532,7 @@
               if (!title) {
                 title = blocks[0].slice(2).trim().replace(/\\(<\/?(?:sup|sub|s)>)/g, "$1"); /* BEUK:supsubs — a title is a plain field: the escape comes off */
                 /* BEUK:gluefix — "Chapter One The Muster": number One, titled The Muster */
-                if (kindType.type === "chapter" && /^(chapter|ch\.)\s/i.test(title)) { const ph = parseChapterHeading(title); if (ph.number) { given = blocks[0]; number = ph.number; title = ph.title || ""; } }
+                if (kindType.type === "chapter" && /^(chapter|ch\.)\s/i.test(title)) { const ph = parseChapterHeading(title), ih = ph.number ? null : indicRead(title); if (ih && ih.kind === "chapter" && !ih.loose) { ph.number = ih.number; ph.title = ih.title || ih.label; } if (ph.number) { given = blocks[0]; number = ph.number; title = ph.title || ""; } }
               }
               blocks.shift();
             }
@@ -50785,7 +51085,7 @@
         const rule = (l) => /^[ \t]*(?:═{8,}|─{8,}|━{8,}|={8,})[ \t]*$/.test(l);
         /* a heading's line, as the reader will read it: a chapter, a part, an appendix, a page the book names (Front Matter,
            Acknowledgments …) — a title page's box holds none, and is left to the title-page reader that reads it */
-        const heading = (l) => { const v = String(l || "").trim(); if (!v || rule(v)) return false; const lead = v.split(/\s+[—–-]\s+|:\s/)[0]; return CHAPTER_HEAD_RE.test(v) || PART_HEAD_RE.test(v) || isAppendixLine(v) || !!MATTER_HEADINGS[normHeading(lead)]; };
+        const heading = (l) => { const v = String(l || "").trim(); if (!v || rule(v)) return false; const lead = v.split(/\s+[—–-]\s+|:\s/)[0]; return CHAPTER_HEAD_RE.test(v) || PART_HEAD_RE.test(v) || isAppendixLine(v) || !!MATTER_HEADINGS[normHeading(lead)] || !!indicChapterNumber(v) || indicLabel(v); };
         let n = 0;
         const drop = new Set();
         for (let i = 0; i < lines.length;) {
@@ -51507,7 +51807,7 @@
           }
           return null;
         };
-        const isHeadLine = (t) => t.length > 2 && (CHAPTER_HEAD_RE.test(t) || !!MATTER_HEADINGS[normHeading(t)] || normHeading(t).indexOf("also by") === 0);
+        const isHeadLine = (t) => t.length > 2 && (CHAPTER_HEAD_RE.test(t) || indicLabel(t) || !!MATTER_HEADINGS[normHeading(t)] || normHeading(t).indexOf("also by") === 0);
         const flushAlign = () => {
           if (!alignRun) return;
           /* A hanging run's entries are its lines (a transcript's and a
@@ -54811,7 +55111,7 @@
           const pick = ls.slice(0, 2).concat(ls.slice(Math.max(2, ls.length - 2)));
           /* A chapter label ("Chapter 3") is never a running head. */
           return pick.filter((l) => (l.y < p.h * 0.2 || l.y > p.h * 0.8) && l.size <= body * 1.15 && l.text.length <= 120 &&
-            !/^(?:chapter|part|book|chapitre|capítulo|capitolo|kapitel|hoofdstuk|rozdział|глава|bölüm|partie|teil)\s+\S+$/iu.test(l.text.trim()));
+            !/^(?:chapter|part|book|chapitre|capítulo|capitolo|kapitel|hoofdstuk|rozdział|глава|bölüm|partie|teil)\s+\S+$/iu.test(l.text.trim()) && !indicLabel(l.text));
         };
         /* A running line stands where the type area is not: in a fixed
            place (the same words at the same height, ±2pt, on other pages —
@@ -54919,7 +55219,7 @@
           return sentence(l);
         };
         /* BEUK:legacyfont — in a rescued book a letter may carry its vowel sign ("पुराने": no two letters side by side). */
-        const twoLetters = ext.legacyDet ? /\p{L}\p{M}*\p{L}/u : /\p{L}{2}/u;
+        const twoLetters = { test: (s) => (ext.legacyDet || /[\u0900-\u0DFF\uABC0-\uABFF]/.test(s) ? /\p{L}\p{M}*\p{L}/u : /\p{L}{2}/u).test(s) }; /* BEUK:indicheads — "धुके" is two letters with a sign between them */
         pages.forEach((p) => p.cols.forEach((c) => c.forEach((l, q) => {
           if (l.drop) return;
           const solidRuns = l.runs.filter((r) => r.t.trim());
@@ -54928,7 +55228,7 @@
           const gapAbove = prev ? l.y - prev.y : 1e9, gapBelow = next ? next.y - l.y : 1e9;
           if (!l.dropCap && !runningText(l, q, c) && l.size >= body * 1.22 && l.text.length <= 140 && twoLetters.test(l.text)) l.head = "big";
           else if (allBold && !l.dropCap && l.size >= body * 0.98 && l.text.length <= 80 && !/[.,;:]$/.test(l.text) && gapAbove >= lead * 1.6 && gapBelow >= lead * 1.35) l.head = "bold";
-          else if (l.text.length <= 40 && labelRe.test(l.text.trim()) && gapAbove >= lead * 1.4) l.head = "label";
+          else if (l.text.length <= 40 && (labelRe.test(l.text.trim()) || indicLabel(l.text)) && gapAbove >= lead * 1.4) l.head = "label";
           else if (numRe.test(l.text.trim()) && l.size >= body * 0.98 && next && next.size >= body * 1.22 && gapBelow <= lead * 4) l.head = "label";
         })));
         /* BEUK:importtally — two rules for headings, measured on the Meridian PDFs and the repo's PDF fixtures before they
@@ -55010,7 +55310,7 @@
         });
         /* 5. A contents page: everything on it is left out. */
         const headKeys = new Set(allLines.filter((l) => l.head).map((l) => headKey(l.text)));
-        const tocLike = (l) => /(?:\.{3,}|…)\s*\S*\d+$/.test(l.text) || /\s\d{1,4}$/.test(l.text) || labelRe.test(l.text.split(/\s[—–·:-]\s/)[0].trim()) ||
+        const tocLike = (l) => /(?:\.{3,}|…)\s*\S*\d+$/.test(l.text) || /\s\d{1,4}$/.test(l.text) || labelRe.test(l.text.split(/\s[—–·:-]\s/)[0].trim()) || indicLabel(l.text) ||
           /^(?:chapter|part)\s+\S+/i.test(l.text) || headKeys.has(headKey(l.text)) || !!MATTER_HEADINGS[normHeading(l.text)];
         let inToc = false;
         pages.forEach((p) => {
@@ -55684,7 +55984,7 @@
                 group.forEach((g) => {
                   const tx = g.text.trim();
                   /* BEUK:casegiven — the label line as the page has it ("CHAPTER IV", "PART ONE"): its number is the writer's, and was re-set letter by letter ("Chapter Iv", "Part One") before it was read */
-                  if (!label && !parts.length && (labelRe.test(tx) || numRe.test(tx)) && group.length > 1) label = tx;
+                  if (!label && !parts.length && (labelRe.test(tx) || numRe.test(tx) || indicLabel(tx)) && group.length > 1) label = tx;
                   else if (parts.length && Math.abs(g.size - group[group.indexOf(g) - 1].size) < 0.6 && !/[:.]$/.test(parts[parts.length - 1])) parts[parts.length - 1] += " " + tx;
                   else parts.push(tx);
                 });
@@ -55987,7 +56287,7 @@
              the chapter's heading is the largest on the page a numbered chapter opens on */
           const chapHeads = [], chapPages = new Set();
           hs.forEach((b) => {
-            if (chapPages.has(b.page) || !CHAPTER_NUM_RE.test(String(b.text).trim())) return;
+            if (chapPages.has(b.page) || !(CHAPTER_NUM_RE.test(String(b.text).trim()) || indicChapterNumber(b.text))) return;
             chapPages.add(b.page);
             let top = b;
             hs.forEach((o) => { if (o.page === b.page && o.size > top.size) top = o; });
@@ -55999,7 +56299,7 @@
           tally.forEach((v, k) => { if (v > most) { most = v; chapSize = k; } });
           if (most >= 3) {
             const big = (b) => b.size >= chapSize * 0.9;
-            const names = (s) => { const v = String(s).trim(), n = normHeading(v); return !!MATTER_HEADINGS[n] || n.indexOf("also by") === 0 || n === "contents" || n === "table of contents" || n === "table of content" || isAppendixLine(v) || PART_HEAD_RE.test(v) || CHAPTER_NUM_RE.test(v); };
+            const names = (s) => { const v = String(s).trim(), n = normHeading(v); return !!MATTER_HEADINGS[n] || n.indexOf("also by") === 0 || n === "contents" || n === "table of contents" || n === "table of content" || isAppendixLine(v) || PART_HEAD_RE.test(v) || CHAPTER_NUM_RE.test(v) || !!indicChapterNumber(v) || indicLabel(v); };
             const lastChapter = blocks.lastIndexOf(chapHeads[chapHeads.length - 1]);
             const under = [];
             let owner = null, ownerAt = -1;
@@ -63825,7 +64125,12 @@
         const n = String((s && s.number) || '').trim();
         if (!n) return '';
         const ti = String((s && s.title) || '').trim().replace(/\s+/g, ' ').toLowerCase();
-        return ti === ('chapter ' + n).toLowerCase() ? '' : String(s.number);
+        if (ti === ('chapter ' + n).toLowerCase()) return '';
+        /* BEUK:indicheads — the same for a label in a language of India ("प्रकरण २", "पहिले प्रकरण"): the words the import reads
+           as "Chapter" (its INDIC_CHAPTER; tests/chapter-num-shown.test.ts keeps the two lists one) */
+        const words = 'अध्याय अध्यायः अध्यायम् प्रकरण प्रकरणम् परिच्छेद परिच्छेदः অধ্যায় পরিচ্ছেদ প্রকরণ পৰিচ্ছেদ પ્રકરણ અધ્યાય ਅਧਿਆਇ ਅਧਿਆਏ ਕਾਂਡ ଅଧ୍ୟାୟ ପରିଚ୍ଛେଦ அத்தியாயம் అధ్యాయం అధ్యాయము ప్రకరణం ಅಧ್ಯಾಯ ಪ್ರಕರಣ അധ്യായം അദ്ധ്യായം باب ꯄꯟꯗꯨꯞ ᱦᱟᱹᱴᱤᱧ'.normalize('NFC').split(' ');
+        const at = ti.normalize('NFC').replace(/[\u200B-\u200D\u2060]/g, '').split(/\s*[-–—:]\s*|\s+/), num = n.normalize('NFC').toLowerCase();
+        return at.length === 2 && ((at[1] === num && words.includes(at[0])) || (at[0] === num && words.includes(at[1]))) ? '' : String(s.number);
       }
       /* ==== /BEUK:generated:docx ==== */
       function buildDocxNumberingXml() {
@@ -73094,7 +73399,7 @@
            book's credit (same shape rules as single-file import) and
            is lifted out of the text rather than left in chapter one. */
         let language = "en", langSource = "auto", langGuess = "", detectedCode = "";
-        const det = item.docxLang ? { code: item.docxLang, strong: true, via: "docx" } : detectLanguageInText(bodyText);
+        const det = item.docxLang && langFitsText(item.docxLang, bodyText) ? { code: item.docxLang, strong: true, via: "docx" } : detectLanguageInText(bodyText);
         if (fm.language) { language = fm.language; langSource = "manual"; }
         else if (det && det.strong && LANG_PACKS[det.code]) { language = det.code; detectedCode = det.code; }
         else if (det && LANG_PACKS[det.code]) langGuess = det.code;
@@ -73105,7 +73410,7 @@
         const firstChapter = doc.sections.find((x) => x.type === "chapter");
         const fileTitle = imCleanFileName(item.name).value, docTitle = String(doc.meta.title || "").trim();
         const chs = doc.sections.filter((x) => x.type === "chapter");
-        const ownHeading = chs.length === 1 && chs[0].title && !/^chapter\b/i.test(chs[0].title) ? chs[0].title : "";
+        const ownHeading = chs.length === 1 && chs[0].title && !/^chapter\b/i.test(chs[0].title) && !(chs[0].number && !chapterNumShown(chs[0])) ? chs[0].title : "";
         const storedTitle = (docTitle && docTitle !== fileTitle ? docTitle : "") || ownHeading || docTitle || fileTitle || (firstChapter && firstChapter.title) || "";
         const title = storedTitle || "Untitled Book";
         const series = fm.series || (ctx.vault ? bulkFolderOf(item) : "");

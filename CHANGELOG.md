@@ -4,6 +4,20 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-25 — Books in Indian languages come in with their own chapters
+
+Bring in a book in any of India's 22 official languages, and Beuk now reads its headings as it reads English ones. A line
+such as "प्रकरण २" or "অধ্যায় ২" above a title gives that chapter its number, instead of staying behind as the last line of
+the chapter before. In a plain text file, "अध्याय १: …" starts a chapter. The number can be in your own digits, in 1, 2, 3,
+or in words. The preface, the appendices, the bibliography and the index come in as front and back pages, not as
+numbered chapters. The same words inside a sentence stay in the sentence.
+
+Beuk also no longer names a language it is not sure of. A Sanskrit or Konkani book was called Hindi, a Sindhi one Urdu, and
+a Santali one could be called Czech. If the book's language is not one Beuk makes books in, Beuk now says it cannot tell,
+and you choose. A Marathi file that Word had marked as English is read as Marathi.
+
+On the finished page, a chapter with a title still has the English word "Chapter" before its number.
+
 ## 2026-12-25 — Finely set pages, and a preview that shows them
 
 Your print-ready PDF is now set a paragraph and a chapter at a time: even word spaces, fewer divided words, facing pages
