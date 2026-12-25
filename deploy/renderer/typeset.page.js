@@ -442,6 +442,8 @@ var beukTypeset = (() => {
     // a page one line short (its pair with it)
     few: 1e6,
     // two lines of a paragraph alone at a page's foot or head
+    title: 2e5,
+    // a line that reads as a title left at a page's foot: under what a stray or a gaping line costs, or a hole
     turn: 6e4,
     // a hyphen at the foot of a right-hand page
     hyphenFoot: 5e3,
@@ -573,11 +575,12 @@ var beukTypeset = (() => {
         }
       };
       let j = st.item;
+      let since = 2;
       for (; j < items.length; j++) {
         const it = items[j];
         const first = j === st.item;
         if (!first) {
-          close(j, -1, 0, h + it.foot, 0, refsBefore[j], it.breakBefore);
+          close(j, -1, 0, h + it.foot, since < 2 && it.breakBefore === "auto" ? COST.title : 0, refsBefore[j], it.breakBefore);
           if (it.breakBefore === "page") break;
         }
         const from = first ? st.line : 0;
@@ -614,6 +617,8 @@ var beukTypeset = (() => {
             }
           }
         }
+        if (it.leads && !from) since = 0;
+        else since += it.whole && it.lineHeight > 1.5 * pitch ? 2 : it.variants[base[j]].lines;
         const baseLines = it.variants[from ? st.v : base[j]].lines - from;
         h += baseLines * it.lineHeight;
         if (vs.length > 1) {
@@ -1164,7 +1169,30 @@ var beukTypeset = (() => {
       this.container(this.section, []);
       if (!this.blocks.length) throw new Unsupported("empty");
       this.gaps();
+      this.titles();
       return this.blocks;
+    }
+    /** The lines that read as a title of what follows them, though they are ordinary paragraphs: "NOTE 3", a line all in
+     *  capitals or small capitals, a line centred on its own. Never speech, nor the name under a letter ("Your servant, /
+     *  COMTE DE WARDES"), which belongs to what stands above it. */
+    titles() {
+      const centred = (b) => !!b && !!b.single && this.css(b.el).textAlign === "center";
+      this.blocks.forEach((b, i) => {
+        const next = this.blocks[i + 1], before = this.blocks[i - 1];
+        if (!b.single || !next || next.item.breakBefore !== "auto") return;
+        const text = b.el.textContent.replaceAll(SHY2, "").replace(/\s+/g, " ").trim(), align = this.css(b.el).textAlign;
+        if (align === "right" || align === "end" || !/\p{L}{2}|\p{L}.*\d/u.test(text)) return;
+        if (/["\u201c\u201d\u201e\u00ab\u00bb\u2039\u203a]|^['\u2018\u2010-\u2015-]|[,;!\u2026\u2010-\u2015-]$/.test(text)) return;
+        if (before && /,\W*$/.test(before.el.textContent)) return;
+        b.item.leads = /^\p{L}+\.? (?:\d+|[IVXLC]+)\.?$/u.test(text) || text === text.toUpperCase() && text !== text.toLowerCase() || this.smallCaps(b.el) || centred(b) && !centred(before) && !centred(next);
+      });
+    }
+    smallCaps(el) {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (/\p{L}/u.test(n.data) && !/small-caps|uppercase/.test(this.css(n.parentElement).fontVariantCaps + this.css(n.parentElement).textTransform)) return false;
+      }
+      return true;
     }
     top = 0;
     floats = [];
@@ -1381,6 +1409,7 @@ var beukTypeset = (() => {
       const n = Math.round(height / lh);
       const even = n > 0 && (Math.abs(height - n * lh) < 0.6 || Math.abs(height / n - lh) <= 1 / 64 + 1e-3);
       const row = even ? height / n : lh;
+      b.single = n === 1 && /^(?:P|DIV|BK-A)$/.test(el.tagName);
       const setKept = () => {
         if (n < 2) return;
         b.kind = "kept";
