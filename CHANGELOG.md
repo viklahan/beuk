@@ -11,6 +11,13 @@ pictures of the worst lines and pages, marked. It is free and needs no account. 
 never uploaded. It also sees when lines were filled by moving the letters apart or together, or by making them
 wider or narrower, and counts that as soon as it is enough to notice.
 
+## 2026-12-25 — One number to a chapter
+
+A manuscript that heads its chapters "1. The Call to Duty", "I. The Call to Duty" or just "1" is now read as numbered: the
+chapter takes the writer's number, and Beuk no longer puts its own in front ("Chapter 2 · 1. The Call to Duty"). What
+stands before the first chapter, such as a note to the reader, becomes a front page instead of a second Chapter 1. Books
+already on your shelf stay as they are.
+
 ## 2026-12-25 — Add your key, without the scroll
 
 "Add your key" now opens your account page right at the key, also when you have to sign in on the way. A long shelf, export archive, device list or record of calls
