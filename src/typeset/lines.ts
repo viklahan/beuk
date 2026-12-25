@@ -67,15 +67,15 @@ export interface Composed {
 /* The costs, on TeX's scale: a line costs (10 + badness)², badness 100 at the widest space called good. */
 const LINE = 10;
 const RUN2 = 6000;
-const RUN_OVER = 2e7;
+const RUN_OVER = 2e10; // a third hyphen in a row: never, but to keep a line inside the measure
 const HYPHEN_BEFORE_LAST = 5000;
 const CONTRAST = 12000;
 const RUNT = 40000;
 const WIDE = 30000; // over one and a half times its natural space a line is seen to be loose: worth a hyphen elsewhere
 const RAGGED = 8; // a rag is seen at once: a page is levelled with it only when little else will do
-const NO_SPACE = 1e9; // one word alone on a line it does not fill: worse than any word space
-const WORST = 4e9; // however loose a line is, it is better than one that runs out of the measure
-const OVERFULL = 1e11;
+const WORST = 4e9; // past this a looser line costs little more: however loose, it is better than the two below
+const NO_SPACE = 6e9; // one word alone on a line it does not fill: worse than any word space
+const OVERFULL = 1e13; // a line that runs out of the measure
 
 /** px a last line set at its natural width must have to spare: the browser's own sum of its widths may differ by less. */
 const HAIR = 0.25;
@@ -129,7 +129,7 @@ export function fitLine(p: Paragraph, o: TypesetOptions, a: Break, b: Break, wid
     const u = c && flex ? Math.max(-1, Math.min(1, d / (c * flex))) : 0, letter = u * flex;
     const left = d - letter * c;
     if (left < -0.05) return null;
-    return { cost: left > 0.5 ? NO_SPACE + left * 1e3 : LINE * LINE, space: 0, letter, scale: 1, u, ratio: 1, look: left > 0.5 ? 3 : 1, over: false };
+    return { cost: left > 0.5 ? NO_SPACE + left * 1e6 : LINE * LINE, space: 0, letter, scale: 1, u, ratio: 1, look: left > 0.5 ? 3 : 1, over: false };
   }
   // two springs side by side: the word spaces, and the letters (their tracking and their width together, `u` from -1 to
   // 1 of what they may give); each takes of the difference by what it may give in all, squared (the least-squares share)
@@ -147,7 +147,8 @@ export function fitLine(p: Paragraph, o: TypesetOptions, a: Break, b: Break, wid
   if (ratio < o.wordSpace.min - 1e-6) return null;
   if (d < -0.05 && scale * (p.space + space + 2 * letter) < Math.min(p.space, LEAST_GAP * p.em) - 1e-6) return null;
   const r = ratio > 1 ? (ratio - 1) / (o.wordSpace.good - 1) : (1 - ratio) / CLOSE;
-  return { cost: Math.min((LINE + 100 * r * r * r) ** 2 + (ratio > 1.47 ? WIDE : 0), WORST), space, letter, scale, u, ratio, look: look(ratio, u, most > 0), over: false };
+  const cost = (LINE + 100 * r * r * r) ** 2 + (ratio > 1.47 ? WIDE : 0);
+  return { cost: cost < WORST ? cost : WORST + Math.min(ratio, 1e2) * 1e7, space, letter, scale, u, ratio, look: look(ratio, u, most > 0), over: false };
 }
 
 /** What a line costs because of the line before it. */

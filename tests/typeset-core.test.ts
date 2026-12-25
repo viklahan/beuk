@@ -101,6 +101,20 @@ test('line breaking: words never close up so far that a PDF reader no longer see
   assert.equal(fitLine(p, o, at(0, 0), at(105, 10), 100, true), null, '0.158em, and copied words would run together');
 });
 
+test('line breaking: a language of long words, none divided, is set loose, never with words left alone on their lines', () => {
+  const o = typesetOptions({ hyphens: { on: false } });
+  const words = Array.from({ length: 60 }, (_, k) => 'abcdefghijklmnopqrstuvwxyz'.slice(0, 4 + ((k * 11) % 14)));
+  const { breaks } = prepare([text(words.join(' '))], o, mono);
+  const p: Paragraph = { breaks, widths: [200], space: 4, em: 12, justify: true, scalable: false };
+  const c = compose(p, o);
+  // a word stands alone only where the next one had no room beside it
+  let at = 0;
+  for (const l of c.settings.get(c.best)!.lines.slice(0, -1)) {
+    if (l.to - l.from === 1) assert.ok(mono(0, words[at]) + 4 + mono(0, words[at + 1]) > 200 - 4 || mono(0, words[at - 1] ?? '') + 4 + mono(0, words[at]) > 200 - 4, words[at]);
+    at += l.to - l.from;
+  }
+});
+
 test('line breaking: a word too long for any line stands alone, marked, and the rest is set around it', () => {
   const { breaks } = prepare([text('one two abcdefghijklmnopqrstuvwxyz three four')], DEFAULTS, mono);
   const c = compose({ breaks, widths: [120], space: 4, em: 12, justify: true }, DEFAULTS);
@@ -156,6 +170,12 @@ test('letters with spacing of their own never flex, and an inline picture is one
   assert.equal(breaks.length, 2);
   assert.equal(breaks[1].end, 73);
   assert.equal(breaks[1].lettersEnd, 2);
+});
+
+test('a word written with vowel signs is handed over whole to be divided', () => {
+  const asked: string[] = [];
+  wordBreaks('“கலங்கரை,”', DEFAULTS, () => Object.assign((w: string) => { asked.push(w); return []; }));
+  assert.deepEqual(asked, ['கலங்கரை']);
 });
 
 test('scripts the engine has no rules for are named; those with spaces between words are set', () => {

@@ -160,15 +160,15 @@ var beukTypeset = (() => {
   // src/typeset/lines.ts
   var LINE = 10;
   var RUN2 = 6e3;
-  var RUN_OVER = 2e7;
+  var RUN_OVER = 2e10;
   var HYPHEN_BEFORE_LAST = 5e3;
   var CONTRAST = 12e3;
   var RUNT = 4e4;
   var WIDE = 3e4;
   var RAGGED = 8;
-  var NO_SPACE = 1e9;
   var WORST = 4e9;
-  var OVERFULL = 1e11;
+  var NO_SPACE = 6e9;
+  var OVERFULL = 1e13;
   var HAIR = 0.25;
   var LEAST_GAP = 0.165;
   var OPEN_FROM = 1.3;
@@ -188,8 +188,8 @@ var beukTypeset = (() => {
     if (!p.justify) {
       const slack = width - natural;
       if (slack < -0.05) return null;
-      const cost = RAGGED * (last ? natural < 2.5 * p.em && !first ? RUNT / 4 : 0 : (LINE + 100 * (slack / (4 * p.em)) ** 2) ** 2);
-      return { cost, space: 0, letter: 0, scale: 1, u: 0, ratio: 1, look: 1, over: false };
+      const cost2 = RAGGED * (last ? natural < 2.5 * p.em && !first ? RUNT / 4 : 0 : (LINE + 100 * (slack / (4 * p.em)) ** 2) ** 2);
+      return { cost: cost2, space: 0, letter: 0, scale: 1, u: 0, ratio: 1, look: 1, over: false };
     }
     const room = width + b.hangEnd + (first ? 0 : a.hangStart);
     const d = room - natural;
@@ -202,7 +202,7 @@ var beukTypeset = (() => {
       const u2 = c && flex ? Math.max(-1, Math.min(1, d / (c * flex))) : 0, letter2 = u2 * flex;
       const left = d - letter2 * c;
       if (left < -0.05) return null;
-      return { cost: left > 0.5 ? NO_SPACE + left * 1e3 : LINE * LINE, space: 0, letter: letter2, scale: 1, u: u2, ratio: 1, look: left > 0.5 ? 3 : 1, over: false };
+      return { cost: left > 0.5 ? NO_SPACE + left * 1e6 : LINE * LINE, space: 0, letter: letter2, scale: 1, u: u2, ratio: 1, look: left > 0.5 ? 3 : 1, over: false };
     }
     const most = c * flex + (p.scalable === false ? 0 : o.glyphScale) * room;
     const spaces = (n * STIFF * p.space) ** 2;
@@ -217,7 +217,8 @@ var beukTypeset = (() => {
     if (ratio < o.wordSpace.min - 1e-6) return null;
     if (d < -0.05 && scale * (p.space + space + 2 * letter) < Math.min(p.space, LEAST_GAP * p.em) - 1e-6) return null;
     const r = ratio > 1 ? (ratio - 1) / (o.wordSpace.good - 1) : (1 - ratio) / CLOSE;
-    return { cost: Math.min((LINE + 100 * r * r * r) ** 2 + (ratio > 1.47 ? WIDE : 0), WORST), space, letter, scale, u, ratio, look: look(ratio, u, most > 0), over: false };
+    const cost = (LINE + 100 * r * r * r) ** 2 + (ratio > 1.47 ? WIDE : 0);
+    return { cost: cost < WORST ? cost : WORST + Math.min(ratio, 100) * 1e7, space, letter, scale, u, ratio, look: look(ratio, u, most > 0), over: false };
   }
   function pairCost(prevRun, prevLook, prevHyphen, b, fitLook, maxRun) {
     let c = 0;
@@ -759,7 +760,7 @@ var beukTypeset = (() => {
       }
     }
     if (o.hyphens.on && !softened && !/[-‐‑_@/\\]|\d/.test(word)) {
-      for (const m of word.matchAll(/\p{L}+/gu)) {
+      for (const m of word.matchAll(/\p{L}[\p{L}\p{M}\u200c\u200d]*/gu)) {
         const w = m[0];
         const h = hyphenatorAt(m.index);
         if (!h || w.length < o.hyphens.minWord) continue;
@@ -902,7 +903,7 @@ var beukTypeset = (() => {
     }
     return { breaks, at };
   }
-  var JOINED = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}]/u;
+  var JOINED = /[\u0591-\u05c7\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}]/u;
   var joinedScript = (text) => JOINED.test(text);
   function foreignScript(text) {
     const m = /[\p{L}\p{M}]/u.test(text) ? /(?![\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Common}\p{Script=Inherited}])\p{L}/u.exec(text) : null;
@@ -1433,7 +1434,7 @@ var beukTypeset = (() => {
       if (!floatLines) widths.push(width - indent);
       widths.push(width);
       const style = this.m.of(el, css);
-      const done = compose({ breaks, widths, space: this.m.measure(style, " "), em: num2(css.fontSize), justify, scalable: scalable && flexible, minLines: floatLines || 1 }, this.o);
+      const done = compose({ breaks, widths, space: this.m.measure(style, " "), em: num2(css.fontSize), justify, scalable: scalable && flexible && css.direction !== "rtl", minLines: floatLines || 1 }, this.o);
       const cap = done.settings.get(done.best).cost + WORST_SETTING;
       const settings = [...done.settings.entries()].filter(([k2, s]) => Math.abs(k2 - done.best) <= 2 && s.cost <= cap).sort((x, y) => x[0] - y[0]).map(([, s]) => s);
       if (settings.some((s) => s.lines.some((l) => l.over))) return null;
@@ -1745,13 +1746,17 @@ var beukTypeset = (() => {
     const foreign = bookScript(body);
     if (foreign) return off("script:" + foreign);
     const words = new Hyphenators(req.patterns ?? {});
-    if (bodyCss.getPropertyValue("hyphens") === "auto" && o.hyphens.on && !words.for(lang)) report.undivided = lang.replace(/[^\w-]/g, "").slice(0, 12) || "none";
     const sheet = document.createElement("style");
     sheet.textContent = typesetCss({ ...g, hang: false }) + `
 html { width: ${g.width}px !important; } body { width: ${g.width}px !important; margin: 0 !important; padding: 0 !important; }
 body > section { display: flow-root; }`;
     root.append(sheet);
-    const langOf = (el) => o.hyphens.on ? words.for(el.closest("[lang]")?.lang || lang) : null;
+    const native = new NativeHyphens(body);
+    const langOf = (el) => {
+      if (!o.hyphens.on) return null;
+      const tag = el.closest("[lang]")?.lang || lang;
+      return words.for(tag) ?? (tag ? native.for(tag) : null);
+    };
     const m = new Measurer(body);
     const secs = /* @__PURE__ */ new Map();
     for (const e of Array.from(body.children)) if (e.tagName === "SECTION") secs.set(e.id, e);
@@ -1786,6 +1791,8 @@ body > section { display: flow-root; }`;
       }
     }
     m.done();
+    native.done();
+    if (bodyCss.getPropertyValue("hyphens") === "auto" && o.hyphens.on && !words.for(lang) && !native.divided.has(lang)) report.undivided = lang.replace(/[^\w-]/g, "").slice(0, 12) || "none";
     const t1 = performance.now();
     const pitch = commonPitch([...read.values()]) || num2(bodyCss.lineHeight);
     let next = 0;
@@ -1953,6 +1960,50 @@ body > section { display: flow-root; }`;
       return [k, cent(r.left - left + s.x), cent(r.top - tops[k]), cent(r.bottom - tops[k]), cent(s.room), Math.round(s.by * 1e5) / 1e5];
     });
   }
+  var NativeHyphens = class {
+    host = document.createElement("div");
+    made = /* @__PURE__ */ new Map();
+    /** The languages a word was divided in. */
+    divided = /* @__PURE__ */ new Set();
+    constructor(root) {
+      this.host.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden";
+      root.append(this.host);
+    }
+    done() {
+      this.host.remove();
+    }
+    for(tag) {
+      let h = this.made.get(tag);
+      if (h) return h;
+      const box = document.createElement("div");
+      box.lang = tag;
+      box.style.cssText = "position:absolute;width:0;margin:0;padding:0;text-indent:0;white-space:normal;hyphens:auto;font:16px/32px serif;letter-spacing:0;text-align:start";
+      const text = document.createTextNode("");
+      box.append(text);
+      this.host.append(box);
+      const range = document.createRange(), known = /* @__PURE__ */ new Map();
+      h = (word) => {
+        let at = known.get(word);
+        if (at) return at;
+        known.set(word, at = []);
+        text.data = word;
+        if (box.getBoundingClientRect().height < 48) return at;
+        let top = NaN;
+        for (let i = 0; i < word.length; i++) {
+          range.setStart(text, i);
+          range.setEnd(text, i + 1);
+          const q = Array.from(range.getClientRects()).filter((x) => x.width > 0).pop();
+          if (!q) continue;
+          if (q.top > top + 16) at.push(i);
+          top = q.top;
+        }
+        if (at.length) this.divided.add(tag);
+        return at;
+      };
+      this.made.set(tag, h);
+      return h;
+    }
+  };
   function bookScript(body) {
     const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
     let latin = 0;

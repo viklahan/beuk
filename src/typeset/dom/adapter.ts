@@ -601,7 +601,7 @@ class Reader {
     if (!floatLines) widths.push(width - indent);
     widths.push(width);
     const style = this.m.of(el, css);
-    const done = compose({ breaks, widths, space: this.m.measure(style, ' '), em: num(css.fontSize), justify, scalable: scalable && flexible, minLines: floatLines || 1 }, this.o);
+    const done = compose({ breaks, widths, space: this.m.measure(style, ' '), em: num(css.fontSize), justify, scalable: scalable && flexible && css.direction !== 'rtl', minLines: floatLines || 1 }, this.o);
     // a line longer or shorter is worth a little looseness, never a line the reader stumbles on
     const cap = done.settings.get(done.best)!.cost + WORST_SETTING;
     const settings = [...done.settings.entries()].filter(([k, s]) => Math.abs(k - done.best) <= 2 && s.cost <= cap).sort((x, y) => x[0] - y[0]).map(([, s]) => s);
@@ -897,14 +897,17 @@ export function typeset(req: Request): Report {
   const foreign = bookScript(body);
   if (foreign) return off('script:' + foreign);
   const words = new Hyphenators(req.patterns ?? {});
-  // no patterns for the book's language: no word is divided, and the rest is done all the same
-  if (bodyCss.getPropertyValue('hyphens') === 'auto' && o.hyphens.on && !words.for(lang)) report.undivided = lang.replace(/[^\w-]/g, '').slice(0, 12) || 'none';
 
   // one tall column, as wide as the page's text; every section holds its own margins, as a fresh page does
   const sheet = document.createElement('style');
   sheet.textContent = typesetCss({ ...g, hang: false }) + `\nhtml { width: ${g.width}px !important; } body { width: ${g.width}px !important; margin: 0 !important; padding: 0 !important; }\nbody > section { display: flow-root; }`;
   root.append(sheet);
-  const langOf = (el: Element): Hyphenator | null => (o.hyphens.on ? words.for((el.closest('[lang]') as HTMLElement | null)?.lang || lang) : null);
+  const native = new NativeHyphens(body);
+  const langOf = (el: Element): Hyphenator | null => {
+    if (!o.hyphens.on) return null;
+    const tag = (el.closest('[lang]') as HTMLElement | null)?.lang || lang;
+    return words.for(tag) ?? (tag ? native.for(tag) : null);
+  };
   const m = new Measurer(body);
   const secs = new Map<string, Element>();
   for (const e of Array.from(body.children)) if (e.tagName === 'SECTION') secs.set(e.id, e);
@@ -938,6 +941,9 @@ export function typeset(req: Request): Report {
     }
   }
   m.done();
+  native.done();
+  // neither patterns here nor a dictionary in the browser: no word is divided, and the rest is done all the same
+  if (bodyCss.getPropertyValue('hyphens') === 'auto' && o.hyphens.on && !words.for(lang) && !native.divided.has(lang)) report.undivided = lang.replace(/[^\w-]/g, '').slice(0, 12) || 'none';
   // a section after one that runs on below another shares its page: neither is set
   const t1 = performance.now();
   const pitch = commonPitch([...read.values()]) || num(bodyCss.lineHeight);
@@ -1088,6 +1094,50 @@ function placed(scaled: Scaled[], blocks: Block[], paged: Paged, el: Element): n
     while (k + 1 < tops.length && r.top >= tops[k + 1] - 1) k += 1;
     return [k, cent(r.left - left + s.x), cent(r.top - tops[k]), cent(r.bottom - tops[k]), cent(s.room), Math.round(s.by * 1e5) / 1e5];
   });
+}
+
+/** The browser's own word division, for a language there are no patterns for here: a word laid out in no width at all
+ *  breaks everywhere the browser would divide it. A browser without a dictionary for the language divides nothing. */
+class NativeHyphens {
+  private host = document.createElement('div');
+  private made = new Map<string, Hyphenator>();
+  /** The languages a word was divided in. */
+  divided = new Set<string>();
+  constructor(root: Element) {
+    this.host.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden';
+    root.append(this.host);
+  }
+  done(): void { this.host.remove(); }
+  for(tag: string): Hyphenator {
+    let h = this.made.get(tag);
+    if (h) return h;
+    const box = document.createElement('div');
+    box.lang = tag;
+    box.style.cssText = 'position:absolute;width:0;margin:0;padding:0;text-indent:0;white-space:normal;hyphens:auto;font:16px/32px serif;letter-spacing:0;text-align:start';
+    const text = document.createTextNode('');
+    box.append(text);
+    this.host.append(box);
+    const range = document.createRange(), known = new Map<string, number[]>();
+    h = (word) => {
+      let at = known.get(word);
+      if (at) return at;
+      known.set(word, at = []);
+      text.data = word;
+      if (box.getBoundingClientRect().height < 48) return at; // one line: not divided
+      let top = NaN;
+      for (let i = 0; i < word.length; i++) {
+        range.setStart(text, i); range.setEnd(text, i + 1);
+        const q = Array.from(range.getClientRects()).filter((x) => x.width > 0).pop();
+        if (!q) continue;
+        if (q.top > top + 16) at.push(i);
+        top = q.top;
+      }
+      if (at.length) this.divided.add(tag);
+      return at;
+    };
+    this.made.set(tag, h);
+    return h;
+  }
 }
 
 /** The script most of the book is written in, when the engine does not set it yet. */

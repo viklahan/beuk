@@ -71,7 +71,7 @@ export function wordBreaks(word: string, o: TypesetOptions, hyphenatorAt: (i: nu
   }
   // a word with soft hyphens is divided only there: the writer chose; one with a hyphen, only at it
   if (o.hyphens.on && !softened && !/[-‐‑_@/\\]|\d/.test(word)) {
-    for (const m of word.matchAll(/\p{L}+/gu)) {
+    for (const m of word.matchAll(/\p{L}[\p{L}\p{M}\u200c\u200d]*/gu)) {
       const w = m[0];
       const h = hyphenatorAt(m.index);
       if (!h || w.length < o.hyphens.minWord) continue;
@@ -185,9 +185,9 @@ export function prepare(runs: Run[], o: TypesetOptions, measure: Measure): Prepa
   return { breaks, at };
 }
 
-/** Scripts whose letters join or stack, or whose words Beuk does not divide: lines break at their spaces, and only the
- *  spaces give (letter spacing would tear a word apart). */
-const JOINED = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}]/u;
+/** Scripts whose letters join or stack: lines break at their spaces, and only the spaces give (letter spacing would tear
+ *  a word apart). Hebrew's letters stand free, but not with their points written in. */
+const JOINED = /[\u0591-\u05c7\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}]/u;
 export const joinedScript = (text: string): boolean => JOINED.test(text);
 
 /** The script of a text's letters, when it is one this engine does not set yet (null: it can set it): those that are

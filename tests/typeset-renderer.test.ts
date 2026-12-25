@@ -224,6 +224,17 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     assert.equal(words(set.pages), words((await print(doc(CHAPTERS))).pages), 'and the whole book');
   });
 
+  test('a language without patterns of its own is divided as the browser divides it, or not at all, and said', async () => {
+    const czech = ['Loď obeplula mys krátce po úsvitu a muži na nábřeží vstali, aby se na ni podívali.', 'Téhož odpoledne dorazily první neobyčejně zmatené zprávy z protějšího břehu zálivu.', 'Moje sestra pečlivě uchovávala dopisy v plechové krabici.'];
+    let k = 0;
+    const body = CHAPTERS.replace(/<p>[^<]*<\/p>/g, () => '<p>' + [0, 1, 2, 3, 4].map(() => czech[k++ % 3]).join(' ') + '</p>');
+    const set = await print(doc(body, { head: META(), attrs: ' lang="cs"' })), plain = await print(doc(body, { attrs: ' lang="cs"' }));
+    assert.match(set.typeset!, /^set=[23]; (undivided=cs; )?paragraphs/);
+    const hyphens = Number(/hyphens=(\d+)/.exec(set.typeset!)![1]);
+    assert.equal(hyphens === 0, set.typeset!.includes('undivided=cs'), set.typeset!);
+    assert.equal(words(set.pages), words(plain.pages));
+  });
+
   test('what the engine cannot set is today\'s output, and the header says why', async () => {
     const cases: Array<[string, { head: string; attrs: string }, RegExp]> = [
       [CHAPTERS.replace(/<p>[^<]*<\/p>/g, '<p>これは長い物語です。</p>'), { head: META(), attrs: ' lang="en"' }, /^off; reason=script:(Han|Hiragana)$/],
