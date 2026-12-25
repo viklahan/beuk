@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-25 — Books typed in old Hindi and Marathi fonts
+
+Bring a Word file or PDF typed in an old font such as Kruti Dev or Shree-Lipi, and Beuk now notices, reads the drawn
+letters and rewrites the book as real Hindi or Marathi text, in chapters, with the right language set. It then compares
+the letters with the drawings in your file and lists the words to check, each beside its picture. No reading is
+perfect, so please read those places. A file whose letters cannot be read is refused with the reason. The
+reading is done in your browser.
+
 ## 2026-12-25 — How well is your book typeset?
 
 The new [typesetting grader](/grade) takes any book PDF and gives it a grade in seconds, with the numbers behind it and

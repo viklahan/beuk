@@ -35214,3 +35214,440 @@ V, 2026-12-22, on an import that put a whole book in its Preface: "such blatant 
 - **mr** मराठी *(UNSIGNED)*: `या EPUB च्या यादीतील {n} पाने फाइलमध्ये नाहीत, त्यामुळे त्यांचे शब्द तुमच्या पुस्तकात नाहीत`
 - **ja** 日本語 *(UNSIGNED)*: `このEPUBが挙げている{n}ページがファイルになく、その言葉は本に入っていません`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `此 EPUB 列出的 {n} 个页面不在文件中，因此其中的文字不在您的书里`
+
+## 84. Import: books typed in old Indian fonts (24 keys, new, 2026-12-25 — all 14 non-English packs UNSIGNED)
+
+Drafts by Claude, not read by a native speaker. Source: `src/i18n/strings/legacyfont.json`.
+The names of fonts stay as the file gives them.
+
+### `legacy.head`
+
+- **en** (source): This book was typed in an old font. Beuk has rewritten it as real text
+- **es** Español: `Este libro se escribió con una fuente antigua. Beuk lo ha reescrito como texto de verdad`
+- **fr** Français: `Ce livre a été saisi dans une ancienne police. Beuk l’a réécrit en vrai texte`
+- **de** Deutsch: `Dieses Buch wurde in einer alten Schrift getippt. Beuk hat es als echten Text neu geschrieben`
+- **it** Italiano: `Questo libro è stato scritto con un vecchio carattere. Beuk lo ha riscritto come testo vero`
+- **pt** Português: `Este livro foi escrito com uma fonte antiga. O Beuk reescreveu-o como texto verdadeiro`
+- **nl** Nederlands: `Dit boek is in een oud lettertype getypt. Beuk heeft het als echte tekst herschreven`
+- **pl** Polski: `Tę książkę napisano starą czcionką. Beuk zapisał ją na nowo jako prawdziwy tekst`
+- **ru** Русский: `Эта книга набрана старым шрифтом. Beuk переписал её настоящим текстом`
+- **tr** Türkçe: `Bu kitap eski bir yazı tipiyle yazılmış. Beuk onu gerçek metin olarak yeniden yazdı`
+- **ar** العربية: `كُتب هذا الكتاب بخط قديم، وأعاد Beuk كتابته نصًّا حقيقيًّا`
+- **hi** हिन्दी: `यह किताब पुराने फ़ॉन्ट में टाइप की गई थी। Beuk ने इसे असली पाठ में लिख दिया है`
+- **mr** मराठी: `हे पुस्तक जुन्या फॉन्टमध्ये टाइप केलेले होते. Beuk ने ते खऱ्या मजकुरात लिहिले आहे`
+- **ja** 日本語: `この本は古いフォントで入力されています。Beuk が本来の文字に書き直しました`
+- **zh-Hans** 简体中文: `这本书是用旧字体录入的，Beuk 已把它改写成真正的文字`
+
+### `legacy.lede`
+
+- **en** (source): The file is set in {fonts}. Such a font draws Hindi or Marathi letters over the codes of Latin ones, so its text reads as nonsense everywhere else. Every word below was read from the drawn letters.
+- **es** Español: `El archivo usa {fonts}. Una fuente así dibuja letras hindi o maratíes sobre los códigos de las latinas, y por eso su texto no se entiende en ningún otro sitio. Cada palabra se ha leído de las letras dibujadas.`
+- **fr** Français: `Le fichier utilise {fonts}. Une telle police dessine des lettres hindi ou marathi sur les codes des lettres latines : partout ailleurs, son texte est illisible. Chaque mot a été lu d’après les lettres dessinées.`
+- **de** Deutsch: `Die Datei verwendet {fonts}. Eine solche Schrift zeichnet Hindi- oder Marathi-Buchstaben auf die Codes lateinischer; überall sonst ist ihr Text unlesbar. Jedes Wort wurde aus den gezeichneten Buchstaben gelesen.`
+- **it** Italiano: `Il file usa {fonts}. Un carattere così disegna lettere hindi o marathi sui codici di quelle latine, perciò altrove il testo è illeggibile. Ogni parola è stata letta dalle lettere disegnate.`
+- **pt** Português: `O ficheiro usa {fonts}. Uma fonte destas desenha letras hindi ou marathi sobre os códigos das latinas, e por isso o texto não se lê em mais lado nenhum. Cada palavra foi lida a partir das letras desenhadas.`
+- **nl** Nederlands: `Het bestand gebruikt {fonts}. Zo’n lettertype tekent Hindi- of Marathi-letters op de codes van Latijnse, waardoor de tekst overal elders onleesbaar is. Elk woord is van de getekende letters gelezen.`
+- **pl** Polski: `Plik używa czcionki {fonts}. Taka czcionka rysuje litery hindi lub marathi pod kodami liter łacińskich, dlatego wszędzie indziej tekst jest nieczytelny. Każde słowo odczytano z narysowanych liter.`
+- **ru** Русский: `В файле использован шрифт {fonts}. Такой шрифт рисует буквы хинди или маратхи на кодах латинских, поэтому в любом другом месте текст нечитаем. Каждое слово прочитано по нарисованным буквам.`
+- **tr** Türkçe: `Dosyada {fonts} kullanılmış. Böyle bir yazı tipi Hintçe ya da Marathi harflerini Latin harflerinin kodlarına çizer; bu yüzden metin başka her yerde anlamsız görünür. Her sözcük çizilmiş harflerden okundu.`
+- **ar** العربية: `يستخدم الملف الخط {fonts}. يرسم خط كهذا حروفًا هندية أو ماراثية فوق رموز الحروف اللاتينية، فيظهر النص بلا معنى في أي مكان آخر. قُرئت كل كلمة من الحروف المرسومة.`
+- **hi** हिन्दी: `फ़ाइल का फ़ॉन्ट {fonts} है। ऐसा फ़ॉन्ट लैटिन अक्षरों के कोड पर हिंदी या मराठी अक्षर बनाता है, इसलिए बाकी हर जगह यह पाठ बेमतलब दिखता है। हर शब्द बने हुए अक्षरों से पढ़ा गया है।`
+- **mr** मराठी: `फाइलचा फॉन्ट {fonts} आहे. असा फॉन्ट लॅटिन अक्षरांच्या कोडवर हिंदी किंवा मराठी अक्षरे काढतो, म्हणून इतर सगळीकडे हा मजकूर निरर्थक दिसतो. प्रत्येक शब्द काढलेल्या अक्षरांवरून वाचला आहे.`
+- **ja** 日本語: `ファイルのフォントは {fonts} です。この種のフォントは、ラテン文字のコードにヒンディー語やマラーティー語の字形を描くため、ほかの環境では意味のない文字列になります。どの語も、描かれた字形から読み取りました。`
+- **zh-Hans** 简体中文: `文件使用的字体是 {fonts}。这类字体把印地语或马拉地语字母画在拉丁字母的编码上，因此在别处显示为乱码。每个词都是从画出的字形读出来的。`
+
+### `legacy.read`
+
+- **en** (source): Words read: {n}. Language of the book: {language}.
+- **es** Español: `Palabras leídas: {n}. Idioma del libro: {language}.`
+- **fr** Français: `Mots lus : {n}. Langue du livre : {language}.`
+- **de** Deutsch: `Gelesene Wörter: {n}. Sprache des Buchs: {language}.`
+- **it** Italiano: `Parole lette: {n}. Lingua del libro: {language}.`
+- **pt** Português: `Palavras lidas: {n}. Língua do livro: {language}.`
+- **nl** Nederlands: `Gelezen woorden: {n}. Taal van het boek: {language}.`
+- **pl** Polski: `Odczytane słowa: {n}. Język książki: {language}.`
+- **ru** Русский: `Прочитано слов: {n}. Язык книги: {language}.`
+- **tr** Türkçe: `Okunan sözcük: {n}. Kitabın dili: {language}.`
+- **ar** العربية: `الكلمات المقروءة: {n}. لغة الكتاب: {language}.`
+- **hi** हिन्दी: `पढ़े गए शब्द: {n}। किताब की भाषा: {language}।`
+- **mr** मराठी: `वाचलेले शब्द: {n}. पुस्तकाची भाषा: {language}.`
+- **ja** 日本語: `読み取った語数: {n}。本の言語: {language}。`
+- **zh-Hans** 简体中文: `读出的词数：{n}。本书语言：{language}。`
+
+### `legacy.clear`
+
+- **en** (source): No word was left in doubt. Read the book through all the same: a slip can escape every check.
+- **es** Español: `No quedó ninguna palabra en duda. Lee el libro entero de todos modos: un error puede escapar a cualquier comprobación.`
+- **fr** Français: `Aucun mot n’est resté douteux. Relisez tout de même le livre : une erreur peut échapper à tout contrôle.`
+- **de** Deutsch: `Kein Wort blieb zweifelhaft. Lesen Sie das Buch trotzdem ganz durch: Ein Fehler kann jeder Prüfung entgehen.`
+- **it** Italiano: `Nessuna parola è rimasta in dubbio. Rileggi comunque tutto il libro: un errore può sfuggire a ogni controllo.`
+- **pt** Português: `Nenhuma palavra ficou em dúvida. Leia o livro todo mesmo assim: um erro pode escapar a qualquer verificação.`
+- **nl** Nederlands: `Geen enkel woord bleef twijfelachtig. Lees het boek toch helemaal door: een fout kan aan elke controle ontsnappen.`
+- **pl** Polski: `Żadne słowo nie pozostało wątpliwe. Mimo to przeczytaj całą książkę: błąd może umknąć każdej kontroli.`
+- **ru** Русский: `Сомнительных слов не осталось. Всё же прочтите книгу целиком: ошибка может ускользнуть от любой проверки.`
+- **tr** Türkçe: `Kuşkulu sözcük kalmadı. Yine de kitabı baştan sona okuyun: Bir hata her denetimden kaçabilir.`
+- **ar** العربية: `لم تبقَ كلمة موضع شك. اقرأ الكتاب كله مع ذلك: قد يفلت خطأ من كل فحص.`
+- **hi** हिन्दी: `कोई शब्द संदेह में नहीं रहा। फिर भी पूरी किताब पढ़ लें: कोई चूक हर जाँच से बच सकती है।`
+- **mr** मराठी: `एकही शब्द शंकास्पद राहिला नाही. तरीही पुस्तक पूर्ण वाचा: एखादी चूक प्रत्येक तपासणीतून सुटू शकते.`
+- **ja** 日本語: `疑わしい語は残りませんでした。それでも全体を通して読んでください。どの検査もすり抜ける誤りがありえます。`
+- **zh-Hans** 简体中文: `没有存疑的词。仍请通读全书：任何检查都可能漏掉错误。`
+
+### `legacy.doubt`
+
+- **en** (source): Places to check: {n}. Different words: {words}. There the reading was not certain, or the letters as drawn look more like others.
+- **es** Español: `Lugares por revisar: {n}. Palabras distintas: {words}. En ellos la lectura no era segura, o las letras dibujadas se parecen más a otras.`
+- **fr** Français: `Endroits à vérifier : {n}. Mots différents : {words}. La lecture n’y était pas certaine, ou les lettres dessinées ressemblent davantage à d’autres.`
+- **de** Deutsch: `Zu prüfende Stellen: {n}. Verschiedene Wörter: {words}. Dort war die Lesung nicht sicher, oder die gezeichneten Buchstaben ähneln eher anderen.`
+- **it** Italiano: `Punti da controllare: {n}. Parole diverse: {words}. Lì la lettura non era certa, oppure le lettere disegnate somigliano di più ad altre.`
+- **pt** Português: `Sítios a verificar: {n}. Palavras diferentes: {words}. Aí a leitura não era certa, ou as letras desenhadas parecem-se mais com outras.`
+- **nl** Nederlands: `Plaatsen om na te kijken: {n}. Verschillende woorden: {words}. Daar was de lezing niet zeker, of lijken de getekende letters meer op andere.`
+- **pl** Polski: `Miejsca do sprawdzenia: {n}. Różne słowa: {words}. Odczyt nie był tam pewny albo narysowane litery bardziej przypominają inne.`
+- **ru** Русский: `Места для проверки: {n}. Разных слов: {words}. Там чтение не было надёжным, или нарисованные буквы больше похожи на другие.`
+- **tr** Türkçe: `Bakılacak yer: {n}. Farklı sözcük: {words}. Buralarda okuma kesin değildi ya da çizilen harfler başkalarına daha çok benziyor.`
+- **ar** العربية: `مواضع للمراجعة: {n}. كلمات مختلفة: {words}. لم تكن القراءة فيها مؤكدة، أو أن الحروف المرسومة أقرب إلى غيرها.`
+- **hi** हिन्दी: `जाँचने की जगहें: {n}। अलग-अलग शब्द: {words}। वहाँ पढ़ना पक्का नहीं था, या बने हुए अक्षर किसी और अक्षर जैसे दिखते हैं।`
+- **mr** मराठी: `तपासायच्या जागा: {n}. वेगवेगळे शब्द: {words}. तिथे वाचन निश्चित नव्हते, किंवा काढलेली अक्षरे दुसऱ्या अक्षरांसारखी जास्त दिसतात.`
+- **ja** 日本語: `確認する箇所: {n}。異なる語: {words}。読み取りが確かでないか、描かれた字形が別の文字に近い箇所です。`
+- **zh-Hans** 简体中文: `需要核对的位置：{n}。不同的词：{words}。这些位置的识读不确定，或画出的字形更像别的字母。`
+
+### `legacy.match`
+
+- **en** (source): Final check: each letter was set again in an open font and compared with the drawing in the file. Places that do not match: {n}.
+- **es** Español: `Comprobación final: cada letra se compuso de nuevo con una fuente abierta y se comparó con el dibujo del archivo. Lugares que no coinciden: {n}.`
+- **fr** Français: `Contrôle final : chaque lettre a été recomposée dans une police libre et comparée au dessin du fichier. Endroits qui ne correspondent pas : {n}.`
+- **de** Deutsch: `Schlussprüfung: Jeder Buchstabe wurde in einer freien Schrift neu gesetzt und mit der Zeichnung in der Datei verglichen. Stellen, die nicht übereinstimmen: {n}.`
+- **it** Italiano: `Controllo finale: ogni lettera è stata ricomposta con un carattere libero e confrontata con il disegno nel file. Punti che non corrispondono: {n}.`
+- **pt** Português: `Verificação final: cada letra foi composta de novo com uma fonte livre e comparada com o desenho do ficheiro. Sítios que não coincidem: {n}.`
+- **nl** Nederlands: `Eindcontrole: elke letter is opnieuw gezet in een vrij lettertype en vergeleken met de tekening in het bestand. Plaatsen die niet overeenkomen: {n}.`
+- **pl** Polski: `Kontrola końcowa: każdą literę złożono ponownie wolną czcionką i porównano z rysunkiem w pliku. Miejsca, które się nie zgadzają: {n}.`
+- **ru** Русский: `Итоговая проверка: каждая буква набрана заново свободным шрифтом и сравнена с рисунком в файле. Мест, которые не совпадают: {n}.`
+- **tr** Türkçe: `Son denetim: Her harf açık bir yazı tipiyle yeniden dizildi ve dosyadaki çizimle karşılaştırıldı. Uyuşmayan yer: {n}.`
+- **ar** العربية: `الفحص الأخير: أُعيد صفّ كل حرف بخط مفتوح وقورن بالرسم في الملف. المواضع التي لا تتطابق: {n}.`
+- **hi** हिन्दी: `आखिरी जाँच: हर अक्षर को खुले फ़ॉन्ट में दोबारा बिठाकर फ़ाइल के चित्र से मिलाया गया। जो जगहें मेल नहीं खातीं: {n}।`
+- **mr** मराठी: `शेवटची तपासणी: प्रत्येक अक्षर खुल्या फॉन्टमध्ये पुन्हा जुळवून फाइलमधील चित्राशी ताडून पाहिले. न जुळणाऱ्या जागा: {n}.`
+- **ja** 日本語: `最終検査: すべての文字をオープンフォントで組み直し、ファイルの字形と比べました。一致しない箇所: {n}。`
+- **zh-Hans** 简体中文: `最终检查：每个字母都用开放字体重新排出，并与文件中的字形比对。不相符的位置：{n}。`
+
+### `legacy.pages`
+
+- **en** (source): Pages of the PDF with such places: {list}.
+- **es** Español: `Páginas del PDF con esos lugares: {list}.`
+- **fr** Français: `Pages du PDF où ils se trouvent : {list}.`
+- **de** Deutsch: `PDF-Seiten mit solchen Stellen: {list}.`
+- **it** Italiano: `Pagine del PDF con questi punti: {list}.`
+- **pt** Português: `Páginas do PDF com esses sítios: {list}.`
+- **nl** Nederlands: `Pagina’s van de pdf met zulke plaatsen: {list}.`
+- **pl** Polski: `Strony PDF z takimi miejscami: {list}.`
+- **ru** Русский: `Страницы PDF с такими местами: {list}.`
+- **tr** Türkçe: `PDF’de böyle yerlerin olduğu sayfalar: {list}.`
+- **ar** العربية: `صفحات ملف PDF التي فيها هذه المواضع: {list}.`
+- **hi** हिन्दी: `PDF के वे पृष्ठ जिनमें ऐसी जगहें हैं: {list}।`
+- **mr** मराठी: `PDF मधील अशा जागा असलेली पाने: {list}.`
+- **ja** 日本語: `該当箇所のある PDF のページ: {list}。`
+- **zh-Hans** 简体中文: `PDF 中有这类位置的页：{list}。`
+
+### `legacy.noFace`
+
+- **en** (source): The final check could not be made: the file does not hold the drawings of its font.
+- **es** Español: `No se pudo hacer la comprobación final: el archivo no contiene los dibujos de su fuente.`
+- **fr** Français: `Le contrôle final n’a pas pu être fait : le fichier ne contient pas les dessins de sa police.`
+- **de** Deutsch: `Die Schlussprüfung war nicht möglich: Die Datei enthält die Zeichnungen ihrer Schrift nicht.`
+- **it** Italiano: `Il controllo finale non è stato possibile: il file non contiene i disegni del suo carattere.`
+- **pt** Português: `Não foi possível fazer a verificação final: o ficheiro não contém os desenhos da sua fonte.`
+- **nl** Nederlands: `De eindcontrole kon niet worden gedaan: het bestand bevat de tekeningen van zijn lettertype niet.`
+- **pl** Polski: `Nie można było przeprowadzić kontroli końcowej: plik nie zawiera rysunków swojej czcionki.`
+- **ru** Русский: `Итоговую проверку провести нельзя: в файле нет рисунков его шрифта.`
+- **tr** Türkçe: `Son denetim yapılamadı: Dosyada yazı tipinin çizimleri yok.`
+- **ar** العربية: `تعذّر إجراء الفحص الأخير: لا يحوي الملف رسوم خطه.`
+- **hi** हिन्दी: `आखिरी जाँच नहीं हो सकी: फ़ाइल में उसके फ़ॉन्ट के अक्षर-चित्र नहीं हैं।`
+- **mr** मराठी: `शेवटची तपासणी करता आली नाही: फाइलमध्ये तिच्या फॉन्टची अक्षरचित्रे नाहीत.`
+- **ja** 日本語: `最終検査はできませんでした。ファイルにフォントの字形が入っていません。`
+- **zh-Hans** 简体中文: `无法进行最终检查：文件中没有其字体的字形。`
+
+### `legacy.noCheck`
+
+- **en** (source): The final check could not run in this browser. Read the book against the original.
+- **es** Español: `La comprobación final no pudo ejecutarse en este navegador. Coteja el libro con el original.`
+- **fr** Français: `Le contrôle final n’a pas pu s’exécuter dans ce navigateur. Relisez le livre en regard de l’original.`
+- **de** Deutsch: `Die Schlussprüfung konnte in diesem Browser nicht laufen. Vergleichen Sie das Buch mit dem Original.`
+- **it** Italiano: `Il controllo finale non ha potuto girare in questo browser. Confronta il libro con l’originale.`
+- **pt** Português: `A verificação final não pôde correr neste navegador. Compare o livro com o original.`
+- **nl** Nederlands: `De eindcontrole kon in deze browser niet draaien. Vergelijk het boek met het origineel.`
+- **pl** Polski: `Kontrola końcowa nie mogła działać w tej przeglądarce. Porównaj książkę z oryginałem.`
+- **ru** Русский: `Итоговая проверка не смогла работать в этом браузере. Сверьте книгу с оригиналом.`
+- **tr** Türkçe: `Son denetim bu tarayıcıda çalışamadı. Kitabı aslıyla karşılaştırın.`
+- **ar** العربية: `تعذّر تشغيل الفحص الأخير في هذا المتصفح. قارن الكتاب بالأصل.`
+- **hi** हिन्दी: `आखिरी जाँच इस ब्राउज़र में नहीं चल सकी। किताब को मूल प्रति से मिला लें।`
+- **mr** मराठी: `शेवटची तपासणी या ब्राउझरमध्ये चालू शकली नाही. पुस्तक मूळ प्रतीशी ताडून पाहा.`
+- **ja** 日本語: `このブラウザーでは最終検査を実行できませんでした。原本と照らし合わせてください。`
+- **zh-Hans** 简体中文: `最终检查无法在此浏览器中运行。请对照原件核对全书。`
+
+### `legacy.gap`
+
+- **en** (source): Words in a font Beuk could not read: {n}. Each stands in the book as […].
+- **es** Español: `Palabras en una fuente que Beuk no pudo leer: {n}. Cada una figura en el libro como […].`
+- **fr** Français: `Mots dans une police que Beuk n’a pas pu lire : {n}. Chacun figure dans le livre sous la forme […].`
+- **de** Deutsch: `Wörter in einer Schrift, die Beuk nicht lesen konnte: {n}. Jedes steht im Buch als […].`
+- **it** Italiano: `Parole in un carattere che Beuk non ha potuto leggere: {n}. Ognuna compare nel libro come […].`
+- **pt** Português: `Palavras numa fonte que o Beuk não conseguiu ler: {n}. Cada uma aparece no livro como […].`
+- **nl** Nederlands: `Woorden in een lettertype dat Beuk niet kon lezen: {n}. Elk staat in het boek als […].`
+- **pl** Polski: `Słowa w czcionce, której Beuk nie mógł odczytać: {n}. Każde stoi w książce jako […].`
+- **ru** Русский: `Слов в шрифте, который Beuk не смог прочитать: {n}. Каждое стоит в книге как […].`
+- **tr** Türkçe: `Beuk’un okuyamadığı yazı tipindeki sözcük: {n}. Her biri kitapta […] olarak duruyor.`
+- **ar** العربية: `كلمات بخط لم يستطع Beuk قراءته: {n}. تظهر كل منها في الكتاب هكذا […].`
+- **hi** हिन्दी: `जिस फ़ॉन्ट को Beuk पढ़ नहीं सका, उसके शब्द: {n}। किताब में हर एक की जगह […] है।`
+- **mr** मराठी: `Beuk ला वाचता न आलेल्या फॉन्टमधील शब्द: {n}. पुस्तकात प्रत्येकाच्या जागी […] आहे.`
+- **ja** 日本語: `Beuk が読めなかったフォントの語: {n}。本では […] と表示されます。`
+- **zh-Hans** 简体中文: `Beuk 无法识读的字体中的词：{n}。它们在书中显示为 […]。`
+
+### `legacy.turned`
+
+- **en** (source): Pieces of text set sideways and left out: {n}.
+- **es** Español: `Fragmentos de texto puestos de lado y dejados fuera: {n}.`
+- **fr** Français: `Morceaux de texte placés de côté et laissés de côté : {n}.`
+- **de** Deutsch: `Quer gesetzte und ausgelassene Textstücke: {n}.`
+- **it** Italiano: `Pezzi di testo messi di lato e lasciati fuori: {n}.`
+- **pt** Português: `Pedaços de texto postos de lado na página e deixados de fora: {n}.`
+- **nl** Nederlands: `Stukken tekst die dwars staan en zijn weggelaten: {n}.`
+- **pl** Polski: `Fragmenty tekstu ustawione bokiem i pominięte: {n}.`
+- **ru** Русский: `Фрагментов текста, повёрнутых боком и пропущенных: {n}.`
+- **tr** Türkçe: `Yan yazılmış ve dışarıda bırakılmış metin parçası: {n}.`
+- **ar** العربية: `قطع نص مكتوبة بالعرض وتُركت خارجًا: {n}.`
+- **hi** हिन्दी: `तिरछे रखे और छोड़ दिए गए पाठ के टुकड़े: {n}।`
+- **mr** मराठी: `आडवे ठेवलेले आणि वगळलेले मजकुराचे तुकडे: {n}.`
+- **ja** 日本語: `横向きに置かれ、取り込まなかった文字列: {n}。`
+- **zh-Hans** 简体中文: `横置而未收入的文字片段：{n}。`
+
+### `legacy.more`
+
+- **en** (source): Words to check that are not listed here: {n}.
+- **es** Español: `Palabras por revisar que no aparecen en esta lista: {n}.`
+- **fr** Français: `Mots à vérifier qui ne figurent pas dans cette liste : {n}.`
+- **de** Deutsch: `Zu prüfende Wörter, die hier nicht aufgeführt sind: {n}.`
+- **it** Italiano: `Parole da controllare che non sono in questo elenco: {n}.`
+- **pt** Português: `Palavras a verificar que não estão nesta lista: {n}.`
+- **nl** Nederlands: `Na te kijken woorden die hier niet staan: {n}.`
+- **pl** Polski: `Słowa do sprawdzenia, których nie ma na tej liście: {n}.`
+- **ru** Русский: `Слов для проверки, которых нет в этом списке: {n}.`
+- **tr** Türkçe: `Bu listede olmayan, bakılacak sözcük: {n}.`
+- **ar** العربية: `كلمات للمراجعة غير مذكورة هنا: {n}.`
+- **hi** हिन्दी: `जाँचने के वे शब्द जो यहाँ नहीं दिखाए गए: {n}।`
+- **mr** मराठी: `तपासायचे पण इथे न दाखवलेले शब्द: {n}.`
+- **ja** 日本語: `ここに載っていない確認対象の語: {n}。`
+- **zh-Hans** 简体中文: `未列在此处的待核对词：{n}。`
+
+### `legacy.see`
+
+- **en** (source): See all the words
+- **es** Español: `Ver todas las palabras`
+- **fr** Français: `Voir tous les mots`
+- **de** Deutsch: `Alle Wörter ansehen`
+- **it** Italiano: `Vedi tutte le parole`
+- **pt** Português: `Ver todas as palavras`
+- **nl** Nederlands: `Alle woorden bekijken`
+- **pl** Polski: `Zobacz wszystkie słowa`
+- **ru** Русский: `Показать все слова`
+- **tr** Türkçe: `Bütün sözcükleri gör`
+- **ar** العربية: `عرض كل الكلمات`
+- **hi** हिन्दी: `सारे शब्द देखें`
+- **mr** मराठी: `सर्व शब्द पाहा`
+- **ja** 日本語: `すべての語を見る`
+- **zh-Hans** 简体中文: `查看所有词`
+
+### `legacy.like`
+
+- **en** (source): The drawing looks more like “{like}”
+- **es** Español: `El dibujo se parece más a «{like}»`
+- **fr** Français: `Le dessin ressemble davantage à « {like} »`
+- **de** Deutsch: `Die Zeichnung ähnelt eher „{like}“`
+- **it** Italiano: `Il disegno somiglia di più a «{like}»`
+- **pt** Português: `O desenho parece-se mais com “{like}”`
+- **nl** Nederlands: `De tekening lijkt meer op ‘{like}’`
+- **pl** Polski: `Rysunek bardziej przypomina „{like}”`
+- **ru** Русский: `Рисунок больше похож на «{like}»`
+- **tr** Türkçe: `Çizim daha çok “{like}” gibi görünüyor`
+- **ar** العربية: `الرسم أقرب إلى «{like}»`
+- **hi** हिन्दी: `चित्र “{like}” जैसा ज़्यादा दिखता है`
+- **mr** मराठी: `चित्र “{like}” सारखे जास्त दिसते`
+- **ja** 日本語: `字形は「{like}」に近く見えます`
+- **zh-Hans** 简体中文: `字形看上去更像“{like}”`
+
+### `legacy.unsure`
+
+- **en** (source): The reading is not certain
+- **es** Español: `La lectura no es segura`
+- **fr** Français: `La lecture n’est pas certaine`
+- **de** Deutsch: `Die Lesung ist nicht sicher`
+- **it** Italiano: `La lettura non è certa`
+- **pt** Português: `A leitura não é certa`
+- **nl** Nederlands: `De lezing is niet zeker`
+- **pl** Polski: `Odczyt nie jest pewny`
+- **ru** Русский: `Чтение ненадёжно`
+- **tr** Türkçe: `Okuma kesin değil`
+- **ar** العربية: `القراءة غير مؤكدة`
+- **hi** हिन्दी: `पढ़ना पक्का नहीं है`
+- **mr** मराठी: `वाचन निश्चित नाही`
+- **ja** 日本語: `読み取りが確かではありません`
+- **zh-Hans** 简体中文: `识读不确定`
+
+### `legacy.page`
+
+- **en** (source): Page {n} of the PDF
+- **es** Español: `Página {n} del PDF`
+- **fr** Français: `Page {n} du PDF`
+- **de** Deutsch: `Seite {n} der PDF-Datei`
+- **it** Italiano: `Pagina {n} del PDF`
+- **pt** Português: `Página {n} do PDF`
+- **nl** Nederlands: `Pagina {n} van de pdf`
+- **pl** Polski: `Strona {n} pliku PDF`
+- **ru** Русский: `Страница {n} файла PDF`
+- **tr** Türkçe: `PDF’nin {n}. sayfası`
+- **ar** العربية: `الصفحة {n} من ملف PDF`
+- **hi** हिन्दी: `PDF का पृष्ठ {n}`
+- **mr** मराठी: `PDF चे पान {n}`
+- **ja** 日本語: `PDF の {n} ページ`
+- **zh-Hans** 简体中文: `PDF 第 {n} 页`
+
+### `legacy.ink`
+
+- **en** (source): As the file draws it
+- **es** Español: `Tal como la dibuja el archivo`
+- **fr** Français: `Tel que le fichier le dessine`
+- **de** Deutsch: `Wie die Datei es zeichnet`
+- **it** Italiano: `Come la disegna il file`
+- **pt** Português: `Tal como o ficheiro a desenha`
+- **nl** Nederlands: `Zoals het bestand het tekent`
+- **pl** Polski: `Tak, jak rysuje je plik`
+- **ru** Русский: `Так слово нарисовано в файле`
+- **tr** Türkçe: `Dosyada çizildiği gibi`
+- **ar** العربية: `كما يرسمها الملف`
+- **hi** हिन्दी: `फ़ाइल में जैसा बना है`
+- **mr** मराठी: `फाइलमध्ये काढले आहे तसे`
+- **ja** 日本語: `ファイルに描かれた形`
+- **zh-Hans** 简体中文: `文件中画出的样子`
+
+### `legacy.open`
+
+- **en** (source): Go to its page
+- **es** Español: `Ir a su página`
+- **fr** Français: `Aller à sa page`
+- **de** Deutsch: `Zur Seite`
+- **it** Italiano: `Vai alla sua pagina`
+- **pt** Português: `Ir para a página`
+- **nl** Nederlands: `Naar de pagina`
+- **pl** Polski: `Przejdź do strony`
+- **ru** Русский: `Перейти на страницу`
+- **tr** Türkçe: `Sayfasına git`
+- **ar** العربية: `الانتقال إلى صفحتها`
+- **hi** हिन्दी: `उसके पृष्ठ पर जाएँ`
+- **mr** मराठी: `त्याच्या पानावर जा`
+- **ja** 日本語: `そのページへ`
+- **zh-Hans** 简体中文: `转到所在页`
+
+### `legacy.refuse.nofont`
+
+- **en** (source): The text of this file is typed in an old Hindi or Marathi font ({fonts}), and the font is not in the file, so Beuk cannot read it. Nothing was imported. On a computer that has the font, save the file as a PDF and import that.
+- **es** Español: `El texto de este archivo está escrito con una fuente hindi o maratí antigua ({fonts}) que no va dentro del archivo, así que Beuk no puede leerlo. No se ha importado nada. En un ordenador que tenga la fuente, guarda el archivo como PDF e importa ese PDF.`
+- **fr** Français: `Le texte de ce fichier est saisi dans une ancienne police hindi ou marathi ({fonts}) absente du fichier : Beuk ne peut pas le lire. Rien n’a été importé. Sur un ordinateur qui possède la police, enregistrez le fichier en PDF, puis importez ce PDF.`
+- **de** Deutsch: `Der Text dieser Datei ist in einer alten Hindi- oder Marathi-Schrift ({fonts}) getippt, die nicht in der Datei liegt; deshalb kann Beuk ihn nicht lesen. Es wurde nichts importiert. Speichern Sie die Datei auf einem Computer mit dieser Schrift als PDF und importieren Sie das PDF.`
+- **it** Italiano: `Il testo di questo file è scritto con un vecchio carattere hindi o marathi ({fonts}) che non è nel file, quindi Beuk non può leggerlo. Non è stato importato nulla. Su un computer che ha il carattere, salva il file come PDF e importa quello.`
+- **pt** Português: `O texto deste ficheiro está escrito com uma fonte hindi ou marathi antiga ({fonts}) que não vem no ficheiro, por isso o Beuk não o consegue ler. Nada foi importado. Num computador que tenha a fonte, guarde o ficheiro como PDF e importe esse PDF.`
+- **nl** Nederlands: `De tekst van dit bestand is getypt in een oud Hindi- of Marathi-lettertype ({fonts}) dat niet in het bestand zit, dus Beuk kan het niet lezen. Er is niets geïmporteerd. Bewaar het bestand als pdf op een computer die het lettertype heeft en importeer die pdf.`
+- **pl** Polski: `Tekst tego pliku napisano starą czcionką hindi lub marathi ({fonts}), której nie ma w pliku, więc Beuk nie może go odczytać. Nic nie zaimportowano. Na komputerze z tą czcionką zapisz plik jako PDF i zaimportuj ten PDF.`
+- **ru** Русский: `Текст этого файла набран старым шрифтом для хинди или маратхи ({fonts}), а самого шрифта в файле нет, поэтому Beuk не может его прочитать. Ничего не импортировано. На компьютере, где есть этот шрифт, сохраните файл как PDF и импортируйте его.`
+- **tr** Türkçe: `Bu dosyanın metni eski bir Hintçe ya da Marathi yazı tipiyle ({fonts}) yazılmış ve yazı tipi dosyada yok; bu yüzden Beuk onu okuyamıyor. Hiçbir şey içe aktarılmadı. Yazı tipinin bulunduğu bir bilgisayarda dosyayı PDF olarak kaydedip onu içe aktarın.`
+- **ar** العربية: `نص هذا الملف مكتوب بخط هندي أو ماراثي قديم ({fonts}) غير مضمَّن في الملف، فلا يستطيع Beuk قراءته. لم يُستورد شيء. على حاسوب فيه هذا الخط، احفظ الملف بصيغة PDF ثم استورده.`
+- **hi** हिन्दी: `इस फ़ाइल का पाठ पुराने हिंदी या मराठी फ़ॉन्ट ({fonts}) में टाइप है और वह फ़ॉन्ट फ़ाइल में नहीं है, इसलिए Beuk इसे पढ़ नहीं सकता। कुछ भी आयात नहीं हुआ। जिस कंप्यूटर में यह फ़ॉन्ट हो, उस पर फ़ाइल को PDF में सहेजें और वही PDF आयात करें।`
+- **mr** मराठी: `या फाइलचा मजकूर जुन्या हिंदी किंवा मराठी फॉन्टमध्ये ({fonts}) टाइप केलेला आहे आणि तो फॉन्ट फाइलमध्ये नाही, म्हणून Beuk तो वाचू शकत नाही. काहीही आयात झाले नाही. ज्या संगणकावर हा फॉन्ट आहे तिथे फाइल PDF म्हणून जतन करा आणि ती PDF आयात करा.`
+- **ja** 日本語: `このファイルの本文は古いヒンディー語またはマラーティー語のフォント({fonts})で入力されていますが、フォントがファイルに入っていないため Beuk では読めません。何も取り込んでいません。そのフォントのあるパソコンで PDF として保存し、その PDF を取り込んでください。`
+- **zh-Hans** 简体中文: `此文件的正文是用旧的印地语或马拉地语字体（{fonts}）录入的，而文件中没有该字体，Beuk 无法识读。未导入任何内容。请在装有该字体的电脑上把文件存为 PDF，再导入该 PDF。`
+
+### `legacy.refuse.nowords`
+
+- **en** (source): The text of this file is typed in an old font ({fonts}), and Beuk could not turn it into words. Nothing was imported.
+- **es** Español: `El texto de este archivo está escrito con una fuente antigua ({fonts}) y Beuk no pudo convertirlo en palabras. No se ha importado nada.`
+- **fr** Français: `Le texte de ce fichier est saisi dans une ancienne police ({fonts}) et Beuk n’a pas pu en tirer des mots. Rien n’a été importé.`
+- **de** Deutsch: `Der Text dieser Datei ist in einer alten Schrift ({fonts}) getippt, und Beuk konnte keine Wörter daraus machen. Es wurde nichts importiert.`
+- **it** Italiano: `Il testo di questo file è scritto con un vecchio carattere ({fonts}) e Beuk non è riuscito a ricavarne parole. Non è stato importato nulla.`
+- **pt** Português: `O texto deste ficheiro está escrito com uma fonte antiga ({fonts}) e o Beuk não conseguiu transformá-lo em palavras. Nada foi importado.`
+- **nl** Nederlands: `De tekst van dit bestand is getypt in een oud lettertype ({fonts}) en Beuk kon er geen woorden van maken. Er is niets geïmporteerd.`
+- **pl** Polski: `Tekst tego pliku napisano starą czcionką ({fonts}) i Beuk nie zdołał zamienić go na słowa. Nic nie zaimportowano.`
+- **ru** Русский: `Текст этого файла набран старым шрифтом ({fonts}), и Beuk не смог превратить его в слова. Ничего не импортировано.`
+- **tr** Türkçe: `Bu dosyanın metni eski bir yazı tipiyle ({fonts}) yazılmış ve Beuk onu sözcüklere çeviremedi. Hiçbir şey içe aktarılmadı.`
+- **ar** العربية: `نص هذا الملف مكتوب بخط قديم ({fonts}) ولم يستطع Beuk تحويله إلى كلمات. لم يُستورد شيء.`
+- **hi** हिन्दी: `इस फ़ाइल का पाठ पुराने फ़ॉन्ट ({fonts}) में टाइप है और Beuk उसे शब्दों में नहीं बदल सका। कुछ भी आयात नहीं हुआ।`
+- **mr** मराठी: `या फाइलचा मजकूर जुन्या फॉन्टमध्ये ({fonts}) टाइप केलेला आहे आणि Beuk त्याचे शब्द करू शकला नाही. काहीही आयात झाले नाही.`
+- **ja** 日本語: `このファイルの本文は古いフォント({fonts})で入力されていて、Beuk は語として読み取れませんでした。何も取り込んでいません。`
+- **zh-Hans** 简体中文: `此文件的正文是用旧字体（{fonts}）录入的，Beuk 无法把它转成词语。未导入任何内容。`
+
+### `legacy.refuse.load`
+
+- **en** (source): This file looks as if it was typed in an old Hindi or Marathi font, and the reader for such files could not be loaded. Nothing was imported. Check your connection and try again.
+- **es** Español: `Este archivo parece escrito con una fuente hindi o maratí antigua, y no se pudo cargar el lector para esos archivos. No se ha importado nada. Comprueba la conexión e inténtalo de nuevo.`
+- **fr** Français: `Ce fichier semble saisi dans une ancienne police hindi ou marathi, et le lecteur de ces fichiers n’a pas pu être chargé. Rien n’a été importé. Vérifiez votre connexion et réessayez.`
+- **de** Deutsch: `Diese Datei scheint in einer alten Hindi- oder Marathi-Schrift getippt zu sein, und das Leseprogramm dafür konnte nicht geladen werden. Es wurde nichts importiert. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.`
+- **it** Italiano: `Questo file sembra scritto con un vecchio carattere hindi o marathi, e il lettore per questi file non si è caricato. Non è stato importato nulla. Controlla la connessione e riprova.`
+- **pt** Português: `Este ficheiro parece escrito com uma fonte hindi ou marathi antiga, e não foi possível carregar o leitor para esses ficheiros. Nada foi importado. Verifique a ligação e tente de novo.`
+- **nl** Nederlands: `Dit bestand lijkt getypt in een oud Hindi- of Marathi-lettertype, en de lezer voor zulke bestanden kon niet worden geladen. Er is niets geïmporteerd. Controleer je verbinding en probeer het opnieuw.`
+- **pl** Polski: `Ten plik wygląda na napisany starą czcionką hindi lub marathi, a czytnika takich plików nie udało się wczytać. Nic nie zaimportowano. Sprawdź połączenie i spróbuj ponownie.`
+- **ru** Русский: `Похоже, этот файл набран старым шрифтом для хинди или маратхи, а программу чтения таких файлов загрузить не удалось. Ничего не импортировано. Проверьте соединение и попробуйте ещё раз.`
+- **tr** Türkçe: `Bu dosya eski bir Hintçe ya da Marathi yazı tipiyle yazılmış görünüyor ve bu dosyaların okuyucusu yüklenemedi. Hiçbir şey içe aktarılmadı. Bağlantınızı denetleyip yeniden deneyin.`
+- **ar** العربية: `يبدو أن هذا الملف مكتوب بخط هندي أو ماراثي قديم، وتعذّر تحميل قارئ هذه الملفات. لم يُستورد شيء. تحقق من اتصالك وحاول مرة أخرى.`
+- **hi** हिन्दी: `लगता है यह फ़ाइल पुराने हिंदी या मराठी फ़ॉन्ट में टाइप है, और ऐसी फ़ाइलें पढ़ने वाला हिस्सा लोड नहीं हो सका। कुछ भी आयात नहीं हुआ। अपना कनेक्शन जाँचकर फिर कोशिश करें।`
+- **mr** मराठी: `ही फाइल जुन्या हिंदी किंवा मराठी फॉन्टमध्ये टाइप केलेली दिसते, आणि अशा फाइली वाचणारा भाग लोड होऊ शकला नाही. काहीही आयात झाले नाही. तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.`
+- **ja** 日本語: `このファイルは古いヒンディー語またはマラーティー語のフォントで入力されているようですが、その読み取り機能を読み込めませんでした。何も取り込んでいません。接続を確認して、もう一度お試しください。`
+- **zh-Hans** 简体中文: `此文件似乎是用旧的印地语或马拉地语字体录入的，但用于识读此类文件的程序未能加载。未导入任何内容。请检查网络连接后重试。`
+
+### `legacy.refuse.failed`
+
+- **en** (source): This file looks as if it was typed in an old Hindi or Marathi font, and Beuk could not read it. Nothing was imported.
+- **es** Español: `Este archivo parece escrito con una fuente hindi o maratí antigua, y Beuk no pudo leerlo. No se ha importado nada.`
+- **fr** Français: `Ce fichier semble saisi dans une ancienne police hindi ou marathi, et Beuk n’a pas pu le lire. Rien n’a été importé.`
+- **de** Deutsch: `Diese Datei scheint in einer alten Hindi- oder Marathi-Schrift getippt zu sein, und Beuk konnte sie nicht lesen. Es wurde nichts importiert.`
+- **it** Italiano: `Questo file sembra scritto con un vecchio carattere hindi o marathi, e Beuk non è riuscito a leggerlo. Non è stato importato nulla.`
+- **pt** Português: `Este ficheiro parece escrito com uma fonte hindi ou marathi antiga, e o Beuk não conseguiu lê-lo. Nada foi importado.`
+- **nl** Nederlands: `Dit bestand lijkt getypt in een oud Hindi- of Marathi-lettertype, en Beuk kon het niet lezen. Er is niets geïmporteerd.`
+- **pl** Polski: `Ten plik wygląda na napisany starą czcionką hindi lub marathi i Beuk nie zdołał go odczytać. Nic nie zaimportowano.`
+- **ru** Русский: `Похоже, этот файл набран старым шрифтом для хинди или маратхи, и Beuk не смог его прочитать. Ничего не импортировано.`
+- **tr** Türkçe: `Bu dosya eski bir Hintçe ya da Marathi yazı tipiyle yazılmış görünüyor ve Beuk onu okuyamadı. Hiçbir şey içe aktarılmadı.`
+- **ar** العربية: `يبدو أن هذا الملف مكتوب بخط هندي أو ماراثي قديم، ولم يستطع Beuk قراءته. لم يُستورد شيء.`
+- **hi** हिन्दी: `लगता है यह फ़ाइल पुराने हिंदी या मराठी फ़ॉन्ट में टाइप है, और Beuk इसे पढ़ नहीं सका। कुछ भी आयात नहीं हुआ।`
+- **mr** मराठी: `ही फाइल जुन्या हिंदी किंवा मराठी फॉन्टमध्ये टाइप केलेली दिसते, आणि Beuk ती वाचू शकला नाही. काहीही आयात झाले नाही.`
+- **ja** 日本語: `このファイルは古いヒンディー語またはマラーティー語のフォントで入力されているようですが、Beuk では読めませんでした。何も取り込んでいません。`
+- **zh-Hans** 简体中文: `此文件似乎是用旧的印地语或马拉地语字体录入的，Beuk 无法识读。未导入任何内容。`
+
+### `legacy.busy.rescue`
+
+- **en** (source): Reading the old font: {done}%…
+- **es** Español: `Leyendo la fuente antigua: {done} %…`
+- **fr** Français: `Lecture de l’ancienne police : {done} %…`
+- **de** Deutsch: `Die alte Schrift wird gelesen: {done} %…`
+- **it** Italiano: `Lettura del vecchio carattere: {done}%…`
+- **pt** Português: `A ler a fonte antiga: {done}%…`
+- **nl** Nederlands: `Het oude lettertype lezen: {done}%…`
+- **pl** Polski: `Odczytywanie starej czcionki: {done}%…`
+- **ru** Русский: `Чтение старого шрифта: {done} %…`
+- **tr** Türkçe: `Eski yazı tipi okunuyor: %{done}…`
+- **ar** العربية: `قراءة الخط القديم: {done}٪…`
+- **hi** हिन्दी: `पुराना फ़ॉन्ट पढ़ा जा रहा है: {done}%…`
+- **mr** मराठी: `जुना फॉन्ट वाचला जात आहे: {done}%…`
+- **ja** 日本語: `古いフォントを読んでいます: {done}%…`
+- **zh-Hans** 简体中文: `正在识读旧字体：{done}%…`
+
+### `legacy.busy.check`
+
+- **en** (source): Comparing the letters with the file: {done}%…
+- **es** Español: `Comparando las letras con el archivo: {done} %…`
+- **fr** Français: `Comparaison des lettres avec le fichier : {done} %…`
+- **de** Deutsch: `Die Buchstaben werden mit der Datei verglichen: {done} %…`
+- **it** Italiano: `Confronto delle lettere con il file: {done}%…`
+- **pt** Português: `A comparar as letras com o ficheiro: {done}%…`
+- **nl** Nederlands: `De letters met het bestand vergelijken: {done}%…`
+- **pl** Polski: `Porównywanie liter z plikiem: {done}%…`
+- **ru** Русский: `Сравнение букв с файлом: {done} %…`
+- **tr** Türkçe: `Harfler dosyayla karşılaştırılıyor: %{done}…`
+- **ar** العربية: `مقارنة الحروف بالملف: {done}٪…`
+- **hi** हिन्दी: `अक्षर फ़ाइल से मिलाए जा रहे हैं: {done}%…`
+- **mr** मराठी: `अक्षरे फाइलशी ताडून पाहिली जात आहेत: {done}%…`
+- **ja** 日本語: `文字をファイルと比べています: {done}%…`
+- **zh-Hans** 简体中文: `正在与文件比对字母：{done}%…`
