@@ -14,6 +14,7 @@ import { createPgScratchFactory } from './housekeeping/scratch.js';
 import type { JobRunner } from './jobs/runner.js';
 import type { BackupScheduler } from './housekeeping/offsite.js';
 import type { OpsService } from './ops/service.js';
+import type { SwitchOnGrant } from './switch-on-trial.js';
 import type { TrialReminders } from './trial-mail.js';
 import { attachAgoraWebSocket, type AgoraHub } from './agora/index.js';
 
@@ -112,11 +113,21 @@ const backupTimer = setInterval(backupTick, 15 * 60_000);
 backupTimer.unref();
 setTimeout(backupTick, 30_000).unref();
 
+// Billing switched on for the first time: every existing account gets a
+// fresh trial, before the server takes a request (src/switch-on-trial.ts).
+const grantSwitchOn = () =>
+  (app.locals.grantSwitchOnTrials as () => Promise<SwitchOnGrant | null>)()
+    .then((g) => {
+      if (g) console.log(`billing switched on (${g.mode} keys): ${g.accounts} existing accounts given a fresh trial`);
+    })
+    .catch((err) => console.error('fresh trials at billing switch-on failed; trying again with the next trial tick', err));
+await grantSwitchOn();
+
 // The trial-ending email (once per account; only with email + billing on).
 const trialReminders = app.locals.trialReminders as TrialReminders;
 const trialTick = () =>
-  void trialReminders
-    .tick()
+  void grantSwitchOn()
+    .then(() => trialReminders.tick())
     .then((r) => {
       if (r.sent || r.failed) console.log(`trial reminders: ${r.sent} sent, ${r.failed} not sent`);
     })
