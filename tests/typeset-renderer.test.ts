@@ -1,0 +1,474 @@
+import assert from 'node:assert/strict';
+import { spawn, type ChildProcess } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { createServer } from 'node:net';
+import path from 'node:path';
+import { after, before, describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, decodePDFRawStream, type PDFObject } from 'pdf-lib';
+// @ts-expect-error — a plain ES module of the renderer, no type declarations
+import { pageCountOf } from '../deploy/renderer/heads.mjs';
+// @ts-expect-error — a plain ES module of the renderer, no type declarations
+import * as ts from '../deploy/renderer/typeset.mjs';
+
+/* The typesetting engine as the renderer runs it (deploy/renderer/typeset.mjs): first its plain functions, then the
+   real server with a real Chromium, for what no fake can show — that our code runs where the document's own may not,
+   that the text comes back whole, and that whatever goes wrong gives today's output. */
+
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const META = (c: object = {}) => '<meta name="beuk-typeset" content="' + JSON.stringify(c).replace(/"/g, '&quot;') + '"/>\n';
+
+test('the engine runs only for a document that asks, in its head', () => {
+  const doc = (head: string, body = '') => `<!DOCTYPE html><html><head>${head}</head><body>${body}</body></html>`;
+  assert.equal(ts.typesetConfig(doc('<title>x</title>')), null);
+  assert.equal(ts.typesetConfig(doc('', META())), null, 'a manuscript that quotes the tag asks for nothing');
+  assert.deepEqual(ts.typesetConfig(doc(META({ hang: 0 }))), { hang: 0 });
+  assert.deepEqual(ts.typesetConfig(doc('<meta name="beuk-typeset" content="nonsense"/>')), {}, 'settings that do not read are the defaults');
+});
+
+test('the header says what was set, what was left and why, in plain ASCII', () => {
+  const stats = { paragraphs: 9, lines: 40 };
+  const h = ts.typesetHeader({ off: null, left: [{ id: 'ps-3', reason: 'columns' }, { id: 'ps-0', reason: 'display' }, { id: 'ps-9\r\nx: y', reason: 'é' }], stats }, 4);
+  assert.match(h, /^set=4; left=ps-3:columns,/);
+  assert.ok(!h.includes('ps-0'), 'a display page is never set: it is no news');
+  assert.match(h, /^[\x20-\x7e]*$/);
+  assert.equal(ts.typesetHeader({ off: 'language:fr' }, 0), 'off; reason=language:fr');
+  assert.match(ts.typesetHeader({ off: null, left: [], stats }, 4, { lines: 9, done: 7 }), /; unscaled=2;/);
+  assert.doesNotMatch(ts.typesetHeader({ off: null, left: [], stats }, 4, { lines: 9, done: 9 }), /unscaled/);
+});
+
+test('a section that printed otherwise than it was set is found', () => {
+  const set = { sections: new Map([['ps-1', { pages: 3, start: 2 }], ['ps-2', { pages: 2, start: 6 }]]) };
+  const plan = [{ id: 'ps-0' }, { id: 'ps-1' }, { id: 'ps-2' }];
+  const at = (a: number, b: number, c: number) => new Map([['ps-0', a], ['ps-1', b], ['ps-2', c]]);
+  assert.deepEqual(ts.typesetMisfits(set, plan, at(0, 1, 4), at(0, 2, 6), 6).bad, []);
+  assert.deepEqual(ts.typesetMisfits(set, plan, at(0, 1, 5), at(0, 2, 6), 7).bad, [{ id: 'ps-1', reason: 'print-pages' }]);
+  assert.deepEqual(ts.typesetMisfits(set, plan, at(0, 1, 4), at(0, 2, 7), 6).bad, [{ id: 'ps-2', reason: 'side' }]);
+});
+
+test('the one section that makes the book shrink is found by halves, in the time there is', async () => {
+  const ids = Array.from({ length: 23 }, (_, k) => 'ps-' + k);
+  const html = '<html><body>' + ids.map((id) => `<section class="print-sec" id="${id}"><p>${id}.</p></section>`).join('\n') + '</body></html>';
+  for (const bad of ['ps-0', 'ps-7', 'ps-22', null]) {
+    let prints = 0;
+    const found = await ts.shrinkingSection(html, ids, async (h: string) => { prints += 1; assert.match(h, /^<html><body>[^]*<\/body><\/html>$/); return !!bad && h.includes(`>${bad}.<`); }, () => 60000);
+    assert.equal(found, bad);
+    assert.ok(prints <= 6, `${prints} prints`);
+  }
+  assert.equal(await ts.shrinkingSection(html, ids, async () => true, () => 0), null, 'out of time: no answer, and the engine is off');
+});
+
+/* ------------------------------ the real server ------------------------------ */
+
+const CHROMIUM = [process.env.RENDER_CHROMIUM_BIN, process.env.CHROMIUM, '/opt/pw-browsers/chromium', '/usr/bin/chromium'].find((p) => p && existsSync(p));
+const skip = !CHROMIUM ? 'no Chromium here (set RENDER_CHROMIUM_BIN)'
+  : !existsSync(path.join(REPO, 'deploy/renderer/node_modules/puppeteer-core')) ? 'the renderer\'s own packages are not installed (npm ci in deploy/renderer)' : false;
+
+async function freePort(): Promise<number> {
+  const s = createServer();
+  await new Promise<void>((ok) => s.listen(0, '127.0.0.1', ok));
+  const port = (s.address() as { port: number }).port;
+  await new Promise((ok) => s.close(ok));
+  return port;
+}
+async function start(env: Record<string, string> = {}): Promise<{ url: string; proc: ChildProcess }> {
+  const port = await freePort();
+  const proc = spawn(process.execPath, ['server.mjs'], { cwd: path.join(REPO, 'deploy/renderer'), env: { ...process.env, RENDER_PORT: String(port), RENDER_CHROMIUM_BIN: CHROMIUM!, ...env }, stdio: 'ignore' });
+  const url = `http://127.0.0.1:${port}`;
+  for (let k = 0; k < 100; k++) {
+    if (await fetch(url + '/health').then((r) => r.ok, () => false)) return { url, proc };
+    await new Promise((ok) => setTimeout(ok, 100));
+  }
+  proc.kill();
+  throw new Error('the renderer did not start');
+}
+
+const JPEG = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAGAAQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDIooor5E/SD//Z';
+const SENTENCES = [
+  'The harbour office occupied the ground floor of a building which had once been considerably more important, and everyone in the town remembered it.',
+  '“You will go,” her mother had said, not unkindly, in the kitchen doorway, with the rain coming down the valley and the telegram still damp on the dresser.',
+  'It had come to her by the terms of a will she had not read until the solicitor’s letter reached her in March, together with a brass key she did not recognise.',
+  'Nobody answered.', 'She counted the soundings twice, wrote them down in the narrow column, and corrected the third.',
+  'Navigation is a conversation between what is known and what is merely believed; the chart records the first and the pilot carries the second.',
+];
+/** Paragraphs that differ, the same on every run. */
+const paras = (n: number, from = 0) => Array.from({ length: n }, (_, k) => '<p>' + Array.from({ length: 1 + ((k * 7 + from) % 4) }, (_, j) => SENTENCES[(k * 5 + j * 3 + from) % SENTENCES.length]).join(' ') + '</p>').join('\n');
+const CSS = `@page { size: 5.5in 8.5in; margin: 0.6in 0.5in 0.75in 0.625in; @bottom-center { content: counter(page); } }
+@page :left { margin-left: 0.5in; margin-right: 0.625in; } @page :right { margin-left: 0.625in; margin-right: 0.5in; }
+body { margin: 0; font-family: Georgia, 'Liberation Serif', 'DejaVu Serif', serif; font-size: 11pt; line-height: 17pt; text-align: justify; hyphens: auto; orphans: 3; widows: 3; }
+p { margin: 0; text-indent: 1.5em; } .print-sec { break-before: page; } .print-sec:first-of-type { break-before: auto; }
+.print-blank { break-before: page; break-after: page; height: 1px; }
+h1 { text-align: center; font-size: 1.6em; line-height: 1.2; margin: 1.5em 0 1em; break-after: avoid; } .first { text-indent: 0; }
+.dropcap { float: left; font-size: 34pt; line-height: 34pt; padding-right: 3pt; } .sc { font-variant-caps: small-caps; }
+blockquote { margin: 1em 2em; } .scene { text-align: center; text-indent: 0; margin: 1em 0; break-after: avoid; }
+table { width: 100%; margin: 1em 0; break-inside: avoid; }
+.endnotes { margin-top: 2em; font-size: 0.85em; } .endnote { text-indent: 0; } .noteref sup { font-size: 0.72em; line-height: 0; }`;
+const NOTES = '<meta name="beuk-footnotes" content="' + JSON.stringify({ trimW: 396, trimH: 612, top: 43.2, bottom: 54, inside: 45, outside: 36, pitch: 17, noteLine: 14.45, rtl: false, justify: true, cap: 0.5, orphans: 3, widows: 3 }).replace(/"/g, '&quot;') + '"/>\n';
+const ref = '<a class="noteref" epub:type="noteref" id="s2-fnref1" href="#s2-fn1"><sup class="endnote-ref">1</sup></a>';
+const CHAPTERS = `<section class="print-sec" id="ps-0"><h1>The Meridian</h1></section>
+<section class="print-sec chapter-sec" id="ps-1" data-start="recto">
+<h1>One</h1>
+<p class="first"><span class="dropcap">T</span><span class="sc">he ferry left</span> the harbour at first light, when the water was pewter and the gulls had not yet begun their arguing. Mara stood at the rail with the chart case against her ribs, <em>watching the town fold itself slowly away <strong>behind the headland</strong></em>, and thought of nothing.</p>
+${paras(24)}
+<p class="scene">* * *</p>
+<p>An extra\u00adordi\u00adnarily long sentence, with <a href="https://example.com/a">a link that is long enough to run over the end of a line and on to the next one</a>, a hard line<br/>break, and a word: Llanfair\u00adpwll\u00adgwyn\u00adgyll.</p>
+<blockquote><p>${SENTENCES[5]} ${SENTENCES[2]}</p></blockquote>
+<table><tr><td>High water</td><td>21.40</td></tr><tr><td>Low water</td><td>03.55</td></tr></table>
+<ul><li>${SENTENCES[0]}</li><li>${SENTENCES[3]}</li></ul>
+${paras(30, 3)}
+</section>
+<section class="print-sec chapter-sec" id="ps-2" data-start="recto">
+<h1>Two</h1>
+${paras(12, 1)}
+<p>The chart appeared in no ledger.${ref} ${SENTENCES[4]}</p>
+${paras(16, 2)}
+<div class="endnotes fn-page" epub:type="endnotes"><p class="endnotes-h">Notes</p><p class="endnote" id="s2-fn1" epub:type="endnote"><a class="note-back" href="#s2-fnref1" title="Back to the reference"><sup>1</sup></a> Surveyors sounded it twice, a century apart, and both times left it off the fair sheet.</p></div>
+</section>`;
+const doc = (body: string, { head = '', attrs = ' lang="en"' } = {}) => `<!DOCTYPE html>\n<html${attrs}>\n<head>\n<meta charset="utf-8"/>\n${head}<title>T</title>\n<style>\n${CSS}\n</style>\n</head>\n<body>\n${body}\n</body>\n</html>`;
+
+/** Each page's text as it is drawn: the glyphs through the fonts' own ToUnicode maps, forms (stamped notes) included. */
+async function read(pdf: Uint8Array): Promise<{ pages: string[]; tags: (s: string) => number; links: number }> {
+  const d = await PDFDocument.load(pdf, { updateMetadata: false });
+  assert.equal(await pageCountOf(pdf), d.getPageCount(), 'the page count read off the file is the one a parser finds');
+  const N = PDFName.of, look = (o: PDFObject | undefined) => (o ? d.context.lookup(o) : undefined);
+  const bytes = (s: PDFObject | undefined) => (s instanceof PDFRawStream ? Buffer.from(decodePDFRawStream(s).decode()).toString('latin1') : '');
+  const maps = new Map<PDFObject, Map<string, string>>();
+  const mapOf = (font: PDFDict): Map<string, string> => {
+    const had = maps.get(font);
+    if (had) return had;
+    const m = new Map<string, string>(), text = bytes(look(font.get(N('ToUnicode'))));
+    const uni = (h: string) => Buffer.from(h, 'hex').swap16().toString('utf16le');
+    for (const b of text.matchAll(/beginbfchar([\s\S]*?)endbfchar/g)) for (const x of b[1].matchAll(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g)) m.set(x[1].toUpperCase(), uni(x[2]));
+    for (const b of text.matchAll(/beginbfrange([\s\S]*?)endbfrange/g)) for (const x of b[1].matchAll(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g)) {
+      const lo = parseInt(x[1], 16), hi = parseInt(x[2], 16), to = parseInt(x[3], 16);
+      for (let g = lo; g <= hi; g++) m.set(g.toString(16).toUpperCase().padStart(4, '0'), String.fromCharCode(to + g - lo));
+    }
+    maps.set(font, m);
+    return m;
+  };
+  const drawn = (ops: string, res: PDFDict | undefined): string => {
+    let out = '', font: Map<string, string> | undefined;
+    const sub = (kind: string, name: string) => { const g = look(res?.get(N(kind))); return g instanceof PDFDict ? look(g.get(N(name))) : undefined; };
+    for (const m of ops.matchAll(/\/([^\s/<>[\]()]+)\s+[-\d.]+\s+Tf|<([0-9A-Fa-f]+)>|\/([^\s/<>[\]()]+)\s+Do\b/g)) {
+      if (m[1]) { const f = sub('Font', m[1]); font = f instanceof PDFDict ? mapOf(f) : undefined; } else if (m[2]) {
+        if (font) for (let i = 0; i + 4 <= m[2].length; i += 4) out += font.get(m[2].slice(i, i + 4).toUpperCase()) ?? '';
+      } else {
+        const x = sub('XObject', m[3]);
+        if (x instanceof PDFRawStream && x.dict.get(N('Subtype')) === N('Form')) out += drawn(bytes(x), look(x.dict.get(N('Resources'))) as PDFDict | undefined);
+      }
+    }
+    return out;
+  };
+  let links = 0;
+  const pages = d.getPages().map((p) => {
+    const c = p.node.Contents(), a = p.node.Annots();
+    for (const x of a ? a.asArray() : []) { const v = look(x); if (v instanceof PDFDict && v.get(N('Subtype')) === N('Link')) links += 1; }
+    return drawn((c instanceof PDFArray ? c.asArray() : [c]).map((s) => bytes(look(s as PDFObject))).join('\n'), p.node.Resources());
+  });
+  const count = new Map<string, number>();
+  for (const [, o] of d.context.enumerateIndirectObjects()) if (o instanceof PDFDict && o.get(N('S')) instanceof PDFName && o.has(N('K')) && o.has(N('P'))) { const s = String(o.get(N('S'))); count.set(s, (count.get(s) ?? 0) + 1); }
+  return { pages, tags: (s) => count.get('/' + s) ?? 0, links };
+}
+/** How near a page's outer edge its last letter starts, in points: clipped or not, a letter past the text's room is lost. */
+async function edge(pdf: Uint8Array): Promise<number> {
+  const d = await PDFDocument.load(pdf, { updateMetadata: false });
+  let near = Infinity;
+  for (const p of d.getPages()) {
+    const c = p.node.Contents(), all = (c instanceof PDFArray ? c.asArray() : [c]).map((x) => d.context.lookup(x as PDFObject)).filter((x) => x instanceof PDFRawStream);
+    let m = [1, 0, 0, 1, 0, 0], tx = 0, wide = 1;
+    const kept: number[][] = [];
+    for (const op of all.map((x) => Buffer.from(decodePDFRawStream(x as PDFRawStream).decode()).toString('latin1')).join('\n').split('\n')) {
+      if (op === 'q') kept.push(m);
+      else if (op === 'Q') m = kept.pop() ?? m;
+      else if (op.endsWith(' cm')) {
+        const [a, b, cc, dd, e, g] = op.split(' ').map(Number);
+        m = [a * m[0] + b * m[2], a * m[1] + b * m[3], cc * m[0] + dd * m[2], cc * m[1] + dd * m[3], e * m[0] + g * m[2] + m[4], e * m[1] + g * m[3] + m[5]];
+      } else if (op.endsWith(' Tm')) { const t = op.split(' ').map(Number); wide = t[0]; tx = t[4]; } else {
+        const step = /^(-?[\d.]+) \S+ Td/.exec(op);
+        if (step) tx += wide * Number(step[1]);
+      }
+      if (/<[0-9A-F]+> Tj$/.test(op)) near = Math.min(near, p.getWidth() - (tx * m[0] + m[4]));
+    }
+  }
+  return near;
+}
+/** The words alone: folios off, and what the setting adds at a line's end (a space, a hyphen) with them. */
+const words = (pages: string[]) => pages.map((p, k) => p.replace(/[\s\u200b\u00ad\u2010-]/g, '').replace(new RegExp('^' + (k + 1)), '')).join('');
+
+describe('the typesetting engine in the real renderer', { skip }, () => {
+  let r: Awaited<ReturnType<typeof start>>;
+  before(async () => { r = await start(); });
+  after(() => { r?.proc.kill(); });
+  const print = async (html: string, url = r.url) => {
+    const res = await fetch(url + '/render', { method: 'POST', headers: { 'content-type': 'text/html' }, body: html });
+    const body = new Uint8Array(await res.arrayBuffer());
+    assert.equal(res.status, 200, Buffer.from(body).toString('utf8').slice(0, 300));
+    return { ...(await read(body)), pdf: body, typeset: res.headers.get('x-beuk-typeset'), notes: res.headers.get('x-beuk-footnotes') };
+  };
+
+  test('a book comes back set: the same words, tags and links, and level pages', async () => {
+    const plain = await print(doc(CHAPTERS));
+    assert.equal(plain.typeset, null, 'nothing runs, and nothing is said, unasked');
+    assert.ok(words(plain.pages).includes('theharbouratfirstlight,whenthewater'), 'the reader reads');
+    const set = await print(doc(CHAPTERS, { head: META() }));
+    assert.match(set.typeset!, /^set=[23]; paragraphs=\d+/, set.typeset!);
+    assert.match(set.typeset!, /uneven=0/);
+    assert.equal(words(set.pages), words(plain.pages));
+    assert.ok(Math.abs(set.pages.length - plain.pages.length) <= 2);
+    assert.ok(plain.tags('P') > 50);
+    assert.ok(set.tags('P') >= plain.tags('P') - 4, `paragraph tags: ${set.tags('P')} against ${plain.tags('P')}`); // Chromium tags the parts of one divided between pages apart
+    assert.ok(set.links >= 1 && plain.links >= 1);
+  });
+
+  test('text in one endless paragraph, a box too tall to stay whole and a long table are set too, not left out', async () => {
+    const line = 'The boat came round the point and the men on the quay stood up to watch her, for nobody had looked for her before the spring. ';
+    const odd: Array<[string, string]> = [
+      ['one paragraph', '<p>' + Array.from({ length: 150 }, () => line + line).join('<br><br>') + '</p>'],
+      ['kept whole', '<div style="break-inside: avoid">' + ('<p>' + line + line + '</p>').repeat(40) + '</div>'],
+      ['a table', '<table><thead><tr><th>Ledgerhead</th><th>B</th></tr></thead><tbody>' + ('<tr style="break-inside: avoid"><td>Item</td><td>' + line + '</td></tr>').repeat(50) + '</tbody></table>'],
+    ];
+    for (const [name, html] of odd) {
+      const body = CHAPTERS.replace('</section>', html + '</section>');
+      const set = await print(doc(body, { head: META() })), plain = await print(doc(body));
+      assert.match(set.typeset!, /^set=3; paragraphs/, name);
+      const once = (p: string[]) => words(p).replaceAll('LedgerheadB', ''); // (a table's head is printed on each of its pages)
+      assert.equal(once(set.pages), once(plain.pages), name);
+      if (name === 'a table') assert.ok(set.pages.filter((p) => p.includes('Ledgerhead')).length > 1, 'its head again on every page');
+    }
+  });
+
+  test('a note stands at the foot of its reference\'s page', async () => {
+    const whole = await print(doc(CHAPTERS, { head: META() + NOTES }));
+    assert.match(whole.typeset!, /^set=[23]; paragraphs/, 'and every line has its letters\' true width (no "unscaled")');
+    assert.match(whole.notes!, /^placed=1; kept=0/);
+    // without the rule that makes a blank page, the renderer's first map of the book is not what it expects: it maps
+    // again. (Later chapters then stand a page from where their blanks would put them, so their lines keep the spacing
+    // that stands in for width, and the header says so. No book of Beuk's is without the rule.)
+    const set = await print(doc(CHAPTERS, { head: META() + NOTES }).replace(/\.print-blank \{.*\}\n/, ''));
+    assert.match(set.typeset!, /^set=[23]; (unscaled=\d+; )?paragraphs/);
+    assert.match(set.notes!, /^placed=1; kept=0/);
+    const at = (t: string) => set.pages.findIndex((p) => p.replace(/[\s\u2010-]/g, '').includes(t));
+    assert.ok(at('Surveyorssounded') > 0);
+    assert.equal(at('Surveyorssounded'), at('appearedinnoledger'));
+  });
+
+  test('the document\'s own scripts stay dead, and names that shadow the page\'s own cannot break ours', async () => {
+    const evil = '<script>document.title="OWNED";document.body.append("OWNED")</script><img src="x" onerror="document.body.append(\'OWNED\')"/><img name="documentElement"/><img name="styleSheets"/><img name="createElement"/><img id="beukTypeset"/><form name="body"><input name="children"/></form>';
+    const set = await print(doc(CHAPTERS.replace('<h1>Two</h1>', '<h1>Two</h1>' + evil), { head: META() }));
+    assert.ok(!words(set.pages).includes('OWNED'));
+    assert.ok(set.typeset, 'an answer, whatever it is');
+    assert.equal(words(set.pages), words((await print(doc(CHAPTERS))).pages), 'and the whole book');
+  });
+
+  test('beside a backdrop wider than the text, what hangs outside the measure is still printed', async () => {
+    const backdrop = '<div style="position: relative"><div aria-hidden="true" style="position: absolute; left: -60px; top: 0; width: 640px; height: 40px"></div></div>';
+    const commas = ('<p style="font-family: Liberation Sans, Arial, sans-serif">' + // (a comma whose ink all hangs outside)
+       'It came, it saw, it went, and it, too, was lost, so they, all of them, sat, ate, slept, rose, and left, one, two, six, ten, of an age, as it is, '.repeat(6) + '.</p>').repeat(12);
+    const body = CHAPTERS.replace('<h1>Two</h1>', '<h1>Two</h1>' + backdrop + commas);
+    const set = await print(doc(body, { head: META({ hang: 1.5 }) })), plain = await print(doc(body));
+    assert.match(set.typeset!, /^set=[23]; paragraphs/);
+    assert.equal(words(set.pages), words(plain.pages));
+  });
+
+  test('an opening painted across the spread keeps its art: both halves are drawn where they are today', async () => {
+    const art = `<figure class="plate-page" style="margin: 0; height: 3in; break-after: page"><img src="${JPEG}" alt="A plate" style="width: 100%; height: 100%"/></figure>` +
+      `<header class="chapter-opening has-bd" style="position: relative"><div class="bd-layer bd-spread bd-page bd-baked" style="background-image:url(${JPEG})" aria-hidden="true"></div><h1>Two</h1></header>`;
+    const body = CHAPTERS.replace(/<section class="print-sec[^"]*" id="ps-2"[^>]*>/, '<section class="print-sec chapter-sec spread-sec" id="ps-2" data-start="verso">').replace('<h1>Two</h1>', art);
+    const css = '<style>.bd-layer { position: absolute; left: -.6in; top: -.6in; width: 9in; height: 9in; background-size: cover; }</style>';
+    const pictures = async (pdf: Uint8Array) => (await PDFDocument.load(pdf, { updateMetadata: false })).getPages()
+      .flatMap((p) => (p.node.Resources()?.lookupMaybe(PDFName.of('XObject'), PDFDict)?.keys() ?? []).map(String)).filter((k) => /Beuk(Plate|Spread)/.test(k)).map((k) => k.replace(/-.*/, ''));
+    const set = await print(doc(body, { head: META() + css })), plain = await print(doc(body, { head: css }));
+    assert.match(set.typeset!, /^set=[23]; paragraphs/);
+    assert.equal((await pictures(plain.pdf)).length, 2, 'the plate and the opening');
+    assert.deepEqual(await pictures(set.pdf), await pictures(plain.pdf));
+  });
+
+  test('a short line that reads as a title goes with its text, not alone at the foot of a page; speech and signatures stay', async () => {
+    // the same chapters with another kind of line between their paragraphs: how many pages end on one
+    const strays = async (line: string, before = '') => {
+      const chapters = Array.from({ length: 24 }, (_, c) => `<section class="print-sec chapter-sec" id="ps-${c}"><h1>One</h1>` +
+        Array.from({ length: 9 }, (_, k) => paras(2, c * 5 + k * 3) + `<p>${SENTENCES[(c + k) % 3]}${before}</p>\n<p>${line}</p>`).join('\n') + paras(3, c) + '</section>').join('\n');
+      const set = await print(doc(chapters, { head: META() }));
+      assert.match(set.typeset!, /^set=24; paragraphs/);
+      const own = line.replace(/\W/g, '');
+      return set.pages.filter((p) => p.replace(/\W/g, '').replace(/\d+$/, (n) => (own.endsWith(n) ? n : '')).endsWith(own)).length;
+    };
+    // (one is left where the page would have to pay with a stray or a gaping line: a wish, not a rule)
+    const speech = await strays('“NOTE XII”');
+    assert.ok(speech > 10, `speech, however loud, stays where it falls: ${speech}`);
+    assert.equal(await strays('NOTE XII', ' Your obedient servant,'), speech, 'so does the name under a letter');
+    for (const title of ['NOTE XII', '<span class="sc">Note the Twelfth</span>']) {
+      const n = await strays(title);
+      assert.ok(n <= speech / 3, `${title}: ${n} of ${speech}`);
+    }
+  });
+
+  test('a margin a box keeps to itself, and lines a hair off their height, leave no chapter out', async () => {
+    const kept = CHAPTERS.replace('<h1>Two</h1>', '<h1>Two</h1><div style="display: flow-root"><h2 style="margin: 36px 0 12px">Within</h2>').replace(/<\/section>\s*$/, '</div></section>');
+    const long = CHAPTERS.replace('<h1>Two</h1>', '<h1>Two</h1><p>' + 'He said that it would not do, and that no one had asked him to come so far for so little. '.repeat(120) + '</p>');
+    for (const body of [kept, long]) {
+      const html = doc(body, { head: META() + '<style>p { line-height: 20.4px !important; text-align: left !important; }</style>' });
+      const set = await print(html), plain = await print(html.replace(META(), ''));
+      assert.match(set.typeset!, /^set=[23]; paragraphs/);
+      assert.equal(words(set.pages), words(plain.pages));
+    }
+  });
+
+  test('no letter is lost: words longer than the line, text drawn wider than its type says, a cap deeper than its paragraph', async () => {
+    const big = CHAPTERS;
+    const cases: Array<[string, string, string]> = [
+      ['a long title', big.replace('<h1>Two</h1>', '<h1 style="hyphens: manual">The Donaudampfschifffahrtsgesellschaftskapitäninnen ENDZ</h1>'), ''],
+      ['a scream', big.replace('<h1>Two</h1>', '<h1>Two</h1><p>She put back her head and screamed “N' + 'o'.repeat(90) + 'ENDZ!” and the gulls went up from the roofs all at once.</p>'), ''],
+      ['a long word in large type', big.replace('<h1>Two</h1>', '<h1>Two</h1><p style="font-size: 20pt; line-height: 26pt; hyphens: manual">He signed as Donaudampfschifffahrtsgesellschaftskapitänswitwe-ENDZ and left.</p>'), ''],
+      ['capitals by the word', big, '#ps-2 p { text-transform: capitalize; }'],
+      ['a first line of its own', big, '#ps-2 p::first-line { font-variant-caps: small-caps; letter-spacing: .08em; }'],
+      ['a first letter of its own', big, '#ps-2 p::first-letter { font-size: 3em; }'],
+      ['one line beside a deep cap', big.replace('<h1>Two</h1>', '<h1>Two</h1><p style="text-align: left" class="first"><span class="dropcap" style="font-size: 60pt; line-height: 50pt">T</span>hree hours passed.</p><p style="text-align: left">' + SENTENCES[5] + ' ' + SENTENCES[0] + '</p>'), ''],
+    ];
+    for (const [name, body, css] of cases) {
+      const html = doc(body, { head: META() + '<style>' + css + '</style>' });
+      const set = await print(html);
+      assert.match(set.typeset!, /^set=[23]; /, name);
+      // (the narrower margin is 36 pt, and 3 of them are kept for what hangs)
+      assert.ok((await edge(set.pdf)) >= 33, `${name}: a letter starts ${(await edge(set.pdf)).toFixed(1)} pt from the page's edge`);
+      const source = body.replace(/<[^>]+>/g, '');
+      const letters = (t: string) => [...t.toLowerCase().normalize('NFKC').replace(/[^\p{L}]/gu, '')].sort().join('');
+      const all = letters(set.pages.join('')), want = letters(source);
+      // (a divided first letter is read twice out of today's print too)
+      assert.ok(all === want || all === letters((await print(html.replace(META(), ''))).pages.join('')), `${name}: ${all.length} letters printed of ${want.length}`);
+    }
+  });
+
+  test('a word too long for any line is divided as its language divides it, with a hyphen, or its type made smaller', async () => {
+    const title = async (words: string, attrs = '') => {
+      const set = await print(doc(CHAPTERS.replace('<h1>Two</h1>', `<h1 style="font-size: 26pt; line-height: 30pt; hyphens: manual"${attrs}>${words}</h1><p>ENDZ.</p>`), { head: META() }));
+      assert.match(set.typeset!, /^set=3; /, words);
+      return set.pages.find((p) => p.includes('ENDZ'))!;
+    };
+    const long = await title('Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz', ' lang="de"');
+    assert.match(long.replace(/\u2010/g, '-'), /Rindfleischetikettierungs\s*-\s*überwachungsaufgaben\s*-\s*übertragungsgesetz/);
+    assert.ok((await title('Donaudampfschifffahrtsgesellschaftskapitänswitwe')).normalize('NFKC').includes('Donaudampfschifffahrtsgesellschaftskapitänswitwe'), 'made smaller while it can be');
+  });
+
+  test('a picture or a run too wide for the page costs its own chapter at the most', async () => {
+    // (a page's number is read before its text or after it)
+    const letters = (pages: string[]) => pages.join('').normalize('NFKC').replace(/[^\p{L}]/gu, '');
+    const wide = (x: string) => CHAPTERS.replace('<h1>Two</h1>', '<h1>Two</h1><p>STARTZ ' + x + ' ENDZ</p>');
+    const svg = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="200"><rect width="900" height="200"/></svg>');
+    const picture = await print(doc(wide(`<img src="${svg}" alt="a view"/>`), { head: META() }));
+    assert.match(picture.typeset!, /^set=3; /, 'the picture is made as wide as the text');
+    for (const [name, body, left] of [
+      ['a run that may not break', wide('<span style="white-space: nowrap">' + 'this run may never be broken '.repeat(3) + '</span>'), 'ps-2'],
+      ['a wide table', CHAPTERS.replace('<table>', '<table style="width: 9in">'), 'ps-1'],
+    ]) {
+      const set = await print(doc(body, { head: META() })), plain = await print(doc(body));
+      assert.match(set.typeset!, new RegExp(`^set=2; left=${left}:wide; `), name);
+      assert.equal(letters(set.pages), letters(plain.pages), name);
+      assert.ok((await edge(set.pdf)) >= 33, name);
+      // the others are true to size, where today the whole book is shrunk
+      assert.ok(Math.abs(ts.printScale(set.pdf) - 1) < 0.001 && ts.printScale(plain.pdf) < 0.95, `${name}: ${ts.printScale(set.pdf)} against ${ts.printScale(plain.pdf)}`);
+    }
+  });
+
+  test('a drop cap whose box does not fit on the page goes to the next with its paragraph, and the book is not shrunk', async () => {
+    const chapters = Array.from({ length: 42 }, (_, k) => `<section class="print-sec chapter-sec" id="ps-${k}"><div style="height: ${560 + k * 3}px; break-inside: avoid"></div>` +
+      `<p class="first"><span class="dropcap deep">T</span>he office. ${SENTENCES[k % 3]} ${SENTENCES[5]} ${SENTENCES[2]}</p>\n${paras(4, k)}</section>`).join('\n');
+    const css = '<style>body { text-align: left !important; hyphens: manual !important; } .first .deep { font-size: 62pt; line-height: 80pt; margin-bottom: -30pt; padding-right: 60pt; }</style>';
+    const set = await print(doc(chapters, { head: META() + css })), plain = await print(doc(chapters, { head: css }));
+    assert.match(set.typeset!, /^set=42; paragraphs/);
+    assert.ok(Math.abs(ts.printScale(set.pdf) - 1) < 0.001, `scale ${ts.printScale(set.pdf)}, today ${ts.printScale(plain.pdf)}`);
+    // (today some of these caps are printed on the page after their paragraph, so the order of the letters differs)
+    assert.equal([...words(set.pages)].sort().join(''), [...words(plain.pages)].sort().join(''));
+    assert.equal(words(set.pages).match(/Theoffice/g)?.length, 42);
+  });
+
+  test('a named page like the ordinary one is set; one of another shape costs only the chapters on it', async () => {
+    const named = (more: string) => '<style>@page opening { margin: 0.6in 0.5in 0.75in 0.625in; @top-center { content: none; } } @page opening:left { margin-left: 0.5in; margin-right: 0.625in; }' +
+      ` @page opening:right { margin-left: 0.625in; margin-right: 0.5in; } @page opening:first { @top-center { content: none; } } ${more}</style>`;
+    const same = named('.print-sec { page: opening; }');
+    const set = await print(doc(CHAPTERS, { head: META() + same })), plain = await print(doc(CHAPTERS, { head: same }));
+    assert.match(set.typeset!, /^set=[23]; paragraphs/);
+    assert.equal(words(set.pages), words(plain.pages));
+    assert.ok(Math.abs(await edge(set.pdf) - await edge((await print(doc(CHAPTERS, { head: META() }))).pdf)) < 0.6, 'the text stands where it stands without the name');
+    const odd = named('@page tall { margin-top: 1.5in; } #ps-2 { page: tall; }');
+    const other = await print(doc(CHAPTERS, { head: META() + odd })), today = await print(doc(CHAPTERS, { head: odd }));
+    assert.match(other.typeset!, /^set=[12]; left=ps-2:page-size; paragraphs/);
+    assert.equal(words(other.pages), words(today.pages));
+  });
+
+  test('a letter\'s frame does not open at the foot of a page with only its greeting in it', async () => {
+    const letter = '<div class="letter"><p>Dear Ada,</p><p>' + SENTENCES[0] + ' ' + SENTENCES[2] + '</p><p>' + SENTENCES[5] + '</p><p>Ben</p></div>';
+    const chapters = Array.from({ length: 24 }, (_, c) => `<section class="print-sec chapter-sec" id="ps-${c}"><h1>One</h1>${paras(9 + (c % 8), c)}${letter}${paras(5, c)}${letter}${paras(6, c + 2)}</section>`).join('\n');
+    const css = '<style>.letter { margin: 1.2em .8em; padding: .85em 1.1em; border: .75px solid; } .letter p { margin: 0 0 .7em; text-indent: 0; }</style>';
+    const set = await print(doc(chapters, { head: META() + css }));
+    assert.match(set.typeset!, /^set=24; paragraphs/);
+    assert.equal(set.pages.filter((p) => /DearAda,\d*$/.test(p.replace(/\s/g, ''))).length, 0);
+  });
+
+  test('an opening taller than its page is divided after its subtitle, never between it and the title', async () => {
+    const chapter = (id: number, title: string) => `<section class="print-sec chapter-sec" id="ps-${id}"><header class="open"><p class="no">Chapter ${id}</p><h1>${title}</h1><p class="sub">A second line under the title</p>` +
+      `<svg width="80" height="48"><path d="M0 0h80v48z"/></svg></header>${paras(8, id)}</section>`;
+    const css = (no: number) => `<style>.open { border: 1px solid; margin: 43px 0 26px; padding: 43px 20px; text-align: center; break-inside: avoid; break-after: avoid; } .open p { text-indent: 0; } .open svg { display: block; margin: 30px auto 0; }
+      .open h1 { font-size: 40px; line-height: 53px; margin: 17px 0 14px; } .open .no { height: ${no}px; }</style>`;
+    // the number's height makes the opening just too tall; then so tall that it must move up its page to hold the subtitle;
+    // then too tall for that
+    for (const [no, says] of [[420, /^set=2; paragraphs/], [510, /^set=2; paragraphs/], [560, /^set=1; left=ps-1:opening; paragraphs/]] as const) {
+      const body = chapter(1, 'The Harbour') + '\n<section class="print-sec chapter-sec" id="ps-2"><h1>Two</h1>' + paras(9) + '</section>';
+      const set = await print(doc(body, { head: META() + css(no) })), plain = await print(doc(body, { head: css(no) }));
+      assert.match(set.typeset!, says, `${no}px`);
+      assert.equal(words(set.pages), words(plain.pages));
+      const page = (t: string) => set.pages.findIndex((p) => p.replace(/\s/g, '').includes(t));
+      if (no < 550) assert.deepEqual([page('TheHarbour'), page('Asecondline')], [0, 0], `${no}px`);
+    }
+  });
+
+  test('a language without patterns of its own is divided as the browser divides it, or not at all, and said', async () => {
+    const czech = ['Loď obeplula mys krátce po úsvitu a muži na nábřeží vstali, aby se na ni podívali.', 'Téhož odpoledne dorazily první neobyčejně zmatené zprávy z protějšího břehu zálivu.', 'Moje sestra pečlivě uchovávala dopisy v plechové krabici.'];
+    let k = 0;
+    const body = CHAPTERS.replace(/<p>[^<]*<\/p>/g, () => '<p>' + [0, 1, 2, 3, 4].map(() => czech[k++ % 3]).join(' ') + '</p>');
+    const set = await print(doc(body, { head: META(), attrs: ' lang="cs"' })), plain = await print(doc(body, { attrs: ' lang="cs"' }));
+    assert.match(set.typeset!, /^set=[23]; (undivided=cs; )?paragraphs/);
+    const hyphens = Number(/hyphens=(\d+)/.exec(set.typeset!)![1]);
+    assert.equal(hyphens === 0, set.typeset!.includes('undivided=cs'), set.typeset!);
+    assert.equal(words(set.pages), words(plain.pages));
+  });
+
+  test('what the engine cannot set is today\'s output, and the header says why', async () => {
+    const cases: Array<[string, { head: string; attrs: string }, RegExp]> = [
+      [CHAPTERS.replace(/<p>[^<]*<\/p>/g, '<p>これは長い物語です。</p>'), { head: META(), attrs: ' lang="en"' }, /^off; reason=script:(Han|Hiragana)$/],
+    ];
+    for (const [body, o, want] of cases) {
+      const set = await print(doc(body, o)), plain = await print(doc(body, { ...o, head: '' }));
+      assert.match(set.typeset!, want);
+      assert.deepEqual(set.pages, plain.pages);
+    }
+  });
+
+  test('a book that just prints in the time there is still prints when the engine is asked', async () => {
+    const body = CHAPTERS.replace(paras(30, 3), paras(2500, 3)), html = doc(body);
+    let ms = 0;
+    for (let k = 0; k < 2; k++) { const t = Date.now(); await print(html); ms = Math.max(ms, Date.now() - t); }
+    // too little for the engine's work beside the print's, enough for the print alone
+    const tight = await start({ RENDER_TIMEOUT_MS: String(Math.round(ms * 1.4)) });
+    try {
+      const plain = await print(html), set = await print(doc(body, { head: META() }), tight.url);
+      assert.equal(words(set.pages), words(plain.pages));
+    } finally { tight.proc.kill(); }
+  });
+
+  test('how long the engine may try leaves the plain print a job\'s whole time', () => {
+    assert.equal(ts.typesetUntil(null, false, 90_000, 0.25), 22_500);
+    assert.equal(ts.typesetUntil(4000, false, 90_000, 0.25), 22_500, 'a long book: the grace alone');
+    assert.equal(ts.typesetUntil(100, true, 90_000, 0.25), 22_500, 'notes: no telling');
+    assert.equal(ts.typesetUntil(100, false, 90_000, 0.25), 112_500 - 9500, 'a short one: all but what its print may take');
+  });
+
+  test('an engine out of time costs the book nothing but its setting', async () => {
+    const slow = await start({ RENDER_TYPESET_SHARE: '0.00001' });
+    try {
+      const set = await print(doc(CHAPTERS, { head: META() }), slow.url), plain = await print(doc(CHAPTERS));
+      assert.match(set.typeset!, /^off; reason=time$/);
+      assert.deepEqual(set.pages, plain.pages);
+    } finally { slow.proc.kill(); }
+  });
+});

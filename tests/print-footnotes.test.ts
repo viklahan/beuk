@@ -246,6 +246,13 @@ test('print footnotes: the settling loop cuts the page where a note needs room, 
   const r = res.results[0];
   assert.ok(r.cuts.length >= 1, 'the text was cut short somewhere');
   assert.ok(passes < 20, 'it settles in a handful of passes: ' + passes);
+  // settled again with what it came to remembered, nothing is printed twice; another text or another rule is another answer
+  const memory = new Map(), again = (h: string, extraCss = '') => { passes = 0; return fn.settleFootnotes({ html: h, extraCss, memory, render: (d: string) => { passes += 1; return toyRender(d); }, deadline: Date.now() + 30000, notes: res.notes }); };
+  const one = await again(html), first = passes, two = await again(html);
+  assert.ok(first > passes, `${first} then ${passes}`);
+  assert.deepEqual([one.html, two.html], [res.html, res.html]);
+  await again(html, 'p { color: red }');
+  assert.equal(passes, first);
   // Lay the settled section out once more and check every page: the
   // text stops above its notes, and each note begins on its reference's page.
   const final = await fn.readDests(await toyRender(fn.sectionDoc(html, fn.buildSection(r.model, r.cuts), r.css, fn.passIds(r.model, r.cuts, new Set(), r.refIds))));

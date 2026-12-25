@@ -8,12 +8,12 @@ import { SELF_CHECK_CASES } from '../src/housekeeping/registry.js';
 /* BEUK:importzones — a book that numbers its chapters says what a chapter
    is: its title-page headings, dedication, author's note and introduction
    are front matter, its appendix and sneak peek back matter. The parser
-   runs in the studio (three self-checks); server side: their registration
+   runs in the studio (four self-checks); server side: their registration
    and static guards over client/index.html. */
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const clientHtml = () => readFile(path.join(here, '..', 'client', 'index.html'), 'utf8');
-const IDS = ['import.zones.numbered-book', 'import.zones.back-order', 'import.zones.unnumbered-book-unchanged'];
+const IDS = ['import.zones.numbered-book', 'import.zones.back-order', 'import.zones.unnumbered-book-unchanged', 'import.zones.heading-numbers'];
 
 test('import zones: the self-checks exist in the client and are registered client-only with a reason', async () => {
   const html = await clientHtml();

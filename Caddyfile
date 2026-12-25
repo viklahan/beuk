@@ -282,6 +282,12 @@
 	handle @byok {
 		reverse_proxy app:3000
 	}
+	# The typesetting grader: the page and its own files. It measures a PDF
+	# in the visitor's browser and sends a stricter CSP of its own.
+	@grade path /grade /grade/*
+	handle @grade {
+		reverse_proxy app:3000
+	}
 	# Aris, Beuk's editor: her address and her page's parts (as above).
 	@aris path /aris /aris/*
 	handle @aris {

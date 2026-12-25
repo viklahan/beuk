@@ -4,6 +4,46 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-25 — Finely set pages, and a preview that shows them
+
+Your print-ready PDF is now set a paragraph and a chapter at a time: even word spaces, fewer divided words, facing pages
+that end level. It is on for every book. To set a book the old way again, turn off Fine typesetting in the print settings.
+
+The Print Interior View and the hardcover now show the pages the PDF will have, set by the same engine, and follow your
+edits when you pause. Where a page can still differ, the view says which one and why.
+In an Arabic book, the running head now reads from the right there too, as it always has in the PDF.
+
+**The page count can change, and the spine with it.** The cover maker now uses the real count instead of an estimate.
+If your last PDF had another number of pages, the new one tells you both numbers: make the cover again before you upload.
+
+**Large Print now prints at its true size.** A long word in a chapter title, wider than the page's column, could shrink a
+whole Large Print book: one 6 × 9 in novel came out at 15.5 pt instead of 18. That is mended. Such a book gets longer,
+on a small page much longer, so look at its price and cover again. If you have already published a Large Print
+edition from Beuk, please check the size of its text.
+
+## 2026-12-25 — Books typed in old Hindi and Marathi fonts
+
+Bring a Word file or PDF typed in an old font such as Kruti Dev or Shree-Lipi, and Beuk now notices, reads the drawn
+letters and rewrites the book as real Hindi or Marathi text, in chapters, with the right language set. It then compares
+the letters with the drawings in your file and lists the words to check, each beside its picture. No reading is
+perfect, so please read those places. Where a page has two columns, staggered verses, margin notes or a table, check the
+order of the lines too. A file whose letters cannot be read is refused with the reason. The reading is done in your browser.
+
+## 2026-12-25 — How well is your book typeset?
+
+The new [typesetting grader](/grade) takes any book PDF and gives it a grade in seconds, with the numbers behind it and
+pictures of the worst lines and pages, marked. It is free and needs no account. The file is read in your browser and is
+never uploaded. It also sees when lines were filled by moving the letters apart or together, or by making them
+wider or narrower, and counts that as soon as it is enough to notice.
+
+## 2026-12-25 — One number to a chapter
+
+A manuscript that heads its chapters "1. The Call to Duty", "I. The Call to Duty" or just "1" is now read as numbered: the
+chapter takes the writer's number, and Beuk no longer puts its own in front ("Chapter 2 · 1. The Call to Duty"). What
+stands before the first chapter, such as a note to the reader, becomes a front page instead of a second Chapter 1.
+Titles whose number belongs to the words, such as "1 John" and "2 John", stay whole. Books already on your shelf stay as
+they are.
+
 ## 2026-12-25 — Add your key, without the scroll
 
 "Add your key" now opens your account page right at the key, also when you have to sign in on the way. A long shelf, export archive, device list or record of calls

@@ -193,11 +193,13 @@ test('print heads: the renderer draws them after spreads and notes, before bleed
   const server = await read('deploy/renderer/server.mjs');
   assert.match(server, /import \{[^}]*headsConfig[^}]*\} from '\.\/heads\.mjs'/);
   const finish = server.slice(server.indexOf('const finish = async'), server.indexOf('let out = await finish(fn);'));
-  assert.ok(finish.indexOf('stampFootnotes(') < finish.indexOf('drawHeads(out, plan, finalStart, before)'), 'after the notes');
-  assert.match(finish, /if \(!heads\) return printDoc\(source\);/, 'a document without heads prints as before');
-  assert.match(finish, /withHeadsCss\(finalHtml\(source, before, stamped\), heads\)/, 'the final pass clears the stylesheet head');
-  assert.ok(server.indexOf('drawHeads(out, plan, finalStart, before)') < server.indexOf('applyBleed(out, bleed)'), 'before bleed');
-  assert.match(await read('deploy/renderer/Dockerfile'), /COPY server\.mjs spreads\.mjs footnotes\.mjs bleed\.mjs heads\.mjs \.\//);
+  const drawn = 'drawHeads(out, plan, finalStart, before,'; // (then the names to take out, and the typeset lines' letter widths)
+  assert.ok(finish.includes('stampFootnotes(') && finish.indexOf('stampFootnotes(') < finish.indexOf(drawn), 'after the notes');
+  assert.match(finish, /if \(!heads && !set\) return printDoc\(source\);/, 'a document without heads, and not typeset, prints as before');
+  assert.match(finish, /const dressed = \(blanks\) => \(heads \? withHeadsCss\(finalHtml\(source, blanks, stamped\), heads\)/, 'the final pass clears the stylesheet head');
+  assert.match(finish, /printDoc\(withRefMap\(dressed\(before\)/);
+  assert.ok(server.indexOf(drawn) > 0 && server.indexOf(drawn) < server.indexOf('applyBleed(out, bleed)'), 'before bleed');
+  assert.match(await read('deploy/renderer/Dockerfile'), /COPY server\.mjs spreads\.mjs footnotes\.mjs bleed\.mjs heads\.mjs (?:\S+ )*\.\//);
   const html = await read('client/index.html');
   assert.match(html, /\(printHeadsConfig\(\) \? '<meta name="beuk-heads" content="' \+ esc\(JSON\.stringify\(printHeadsConfig\(\)\)\)/);
   assert.match(html, /const headText = printPageHeadText\(page\.chapter\);/, 'the view reads the same words');

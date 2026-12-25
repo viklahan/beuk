@@ -45,6 +45,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ONE } from './serve.mjs';
 import { startPages } from '../../deploy/renderer/spreads.mjs';
+import { planted } from './planted.mjs';
 
 const STUDIO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(STUDIO, '..');
@@ -321,7 +322,7 @@ export async function themesAudit({ browser, origin, out, check = () => {}, note
   const ctx1 = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
   await ctx1.addInitScript(() => { try { localStorage.setItem('beuk.tour.v1', 'done'); } catch { /* none */ } });
   const one = await ctx1.newPage();
-  one.on('pageerror', (e) => errors.push('1.0: ' + e));
+  one.on('pageerror', (e) => { if (!planted(e)) errors.push('1.0: ' + e); });
   await one.goto(origin + ONE);
   await one.waitForFunction(() => typeof applyBookDoc === 'function' && typeof epubFiles === 'function' && typeof PRESETS !== 'undefined', null, { timeout: 60_000 });
   const presets = await one.evaluate(() => PRESETS.map((p) => ({ id: p.id, name: p.name, theme: p.theme })));
@@ -510,7 +511,7 @@ export async function themesAudit({ browser, origin, out, check = () => {}, note
   // ---- 2.0: the Style tab's preview, the book viewer and 390 px, the theme applied by its card ----
   const openStudio = async (ctx, file) => {
     const page = await ctx.newPage();
-    page.on('pageerror', (e) => errors.push('2.0: ' + e));
+    page.on('pageerror', (e) => { if (!planted(e)) errors.push('2.0: ' + e); });
     await page.goto(origin + '/studio/');
     await page.waitForSelector('#topbar');
     await page.waitForSelector('#btnOpenBackup', { state: 'attached', timeout: 30_000 });
@@ -630,11 +631,12 @@ export async function themesAudit({ browser, origin, out, check = () => {}, note
             const r = { n: Number(pg.getAttribute('data-page')), plateLeaf: pg.classList.contains('piv-plate-leaf'), blank: pg.classList.contains('piv-blank') };
             if (clip) {
               const cr = clip.getBoundingClientRect();
+              const leaf = clip.classList.contains('piv-set') ? clip.firstElementChild.shadowRoot : clip; // (a page the engine set stands in a shadow root of its own)
               const inClip = (el) => !!el && Array.from(el.getClientRects()).some((x) => x.width > 0.5 && x.height > 0.5 && x.right > cr.left + 1 && x.left < cr.right - 1 && x.bottom > cr.top + 1 && x.top < cr.bottom - 1);
-              r.opening = inClip(clip.querySelector('header.chapter-opening'));
-              r.plateInClip = inClip(clip.querySelector('.plate-page'));
-              r.title = (clip.querySelector('.chapter-title')?.textContent || '').trim();
-              const tw = document.createTreeWalker(clip, NodeFilter.SHOW_TEXT);
+              r.opening = inClip(leaf.querySelector('header.chapter-opening'));
+              r.plateInClip = inClip(leaf.querySelector('.plate-page'));
+              r.title = (leaf.querySelector('.chapter-title')?.textContent || '').trim();
+              const tw = document.createTreeWalker(leaf, NodeFilter.SHOW_TEXT);
               r.text = false;
               for (let t; !r.text && (t = tw.nextNode());) { if (!t.nodeValue.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(t); r.text = Array.from(rg.getClientRects()).some((x) => x.width > 0.5 && x.right > cr.left + 1 && x.left < cr.right - 1 && x.bottom > cr.top + 1 && x.top < cr.bottom - 1); }
             }

@@ -8,6 +8,8 @@ import { activeEditor, activeEditorSectionId } from '../editor/active';
 import { editorText } from '../editor/insert';
 import { desk, envRun } from '../environment/page';
 import { styleEnter, styleState } from '../style/session';
+import { printCounts } from '../typesetting/counts';
+import { typesetHost, typesetSafe } from '../typesetting/studio';
 import { cleanBookCss, cleanFlowFragment, cleanFlowHtml } from './safe';
 import { DEFAULT_DEVICE } from './defaultDevice';
 
@@ -295,6 +297,10 @@ export function loadPreview(): Promise<PreviewClosure> {
         cloud: cloudFacts,
         refreshImagePickers: () => undefined,
         FileReader: undefined,
+        // BEUK:typeset: the hardcover's pages, set by the print engine (one frame and one page count for the studio)
+        typesetHost,
+        printCounts,
+        typesetSafe,
       }) as unknown as PreviewClosure;
       // the open hardcover's pages: 1.0's pivSectionFlow writes printUnlink(sectionHtml(…)) into elements it creates
       // (no `$` there): its HTML goes through the same flow sink (every page, note and sideways copy derives from it)

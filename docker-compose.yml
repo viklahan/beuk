@@ -127,6 +127,9 @@ services:
       JAVA_BIN: ${JAVA_BIN:-java}
       GS_BIN: ${GS_BIN:-}
       PDFX_DEF: /app/tools/PDFX_def.ps
+      # What makes the PDF/X file: ghostscript, or beuk (src/press/, with
+      # Ghostscript for the pages it does not convert itself).
+      PDFX_ENGINE: ${PDFX_ENGINE:-ghostscript}
       # HTML_PDF_BIN: headless-Chromium-compatible binary that renders a
       # print-html interior to PDF before Ghostscript converts it to
       # PDF/X. Unset → pdfx jobs fail honestly as "not configured".

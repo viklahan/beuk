@@ -18,6 +18,9 @@
 //      fonts and styles only inline or from data:.
 //   3. JavaScript is disabled for the page (buildPrintHtml in the studio
 //      emits CSS + markup only — no <script> — so nothing needs it).
+//      Our own typesetting engine (typeset.mjs), when the document asks
+//      for it, is evaluated over CDP in an isolated world of a page
+//      fenced exactly so: the document's scripts stay dead.
 //   4. Chromium's own resolver maps every host to NOTFOUND and all
 //      traffic (loopback included) is sent to a dead proxy, so even a
 //      request that slipped past (1) has nowhere to go.
@@ -47,8 +50,15 @@ import puppeteer from 'puppeteer-core';
 import { planSections, needsFinishing, withPageMap, startPages, blanksFor, stampable, finalHtml, stampCss, stampSpreads } from './spreads.mjs';
 import { bleedConfig, applyBleed } from './bleed.mjs';
 import { headsConfig, withHeadsCss, pageHeads, headTexts, headsDocument, stampHeads, pageCountOf } from './heads.mjs';
-import { footnoteConfig, settleFootnotes, placedHtml, misplaced, withRefMap, readDests, placementsIn, stampFootnotes, footnoteHeader, FALLBACK } from './footnotes.mjs';
+import { footnoteConfig, measureNotes, settleFootnotes, placedHtml, misplaced, withRefMap, readDests, placementsIn, stampFootnotes, footnoteHeader, FALLBACK } from './footnotes.mjs';
 
+import { typesetConfig, typesetBook, typesetHtml, typesetNotes, typesetMisfits, typesetHeader, printScale, shrinkingSection, scaleLines, typesetUntil } from './typeset.mjs';
+
+// The share of the job's time the typesetting engine may take; past it the
+// book prints as it does without the engine.
+const TYPESET_SHARE = Number(process.env.RENDER_TYPESET_SHARE ?? 0.4);
+// What the engine may take on top of the job's time when it gives way, as a share of it (see typesetUntil).
+const TYPESET_GRACE = Number(process.env.RENDER_TYPESET_GRACE ?? 0.25);
 // The share of the job's time the page-bottom notes may take to settle;
 // a section not settled by then keeps its notes at its end.
 const FOOTNOTE_SHARE = Number(process.env.RENDER_FOOTNOTE_SHARE ?? 0.55);
@@ -131,13 +141,40 @@ function readBody(req) {
   });
 }
 
-async function render(body) {
+async function render(body, account = {}) {
+  const given = Buffer.isBuffer(body) ? body.toString('utf8') : String(body);
+  const asked = typesetConfig(given);
+  let last = Date.now() + TIMEOUT_MS * (1 + (asked ? TYPESET_GRACE : 0));
+  if (asked) {
+    try {
+      return await printBook(given, asked, account, last);
+    } catch (err) {
+      // out of time, or a fault: a fresh browser, and the book as it prints without the engine
+      const why = err && err.message === 'timeout' ? 'time' : 'error';
+      console.error('typeset: off, ' + why + (why === 'error' ? ': ' + (err && err.message) : ''));
+      for (const k of Object.keys(account)) delete account[k];
+      account.typeset = { off: why };
+      if (err && err.at) last += Date.now() - err.at; // what stopping it took is not the book's to pay
+    }
+  }
+  return printBook(given, null, account, last);
+}
+
+async function printBook(given, asked, account, last) {
   // The document the page is answered with: page-bottom notes' own
   // measuring passes (see footnotes.mjs), the page map, then the final
   // one (see spreads.mjs). A book with no side to keep, no spread and
   // no page-bottom notes is rendered in one plain pass, as before.
-  const html = Buffer.isBuffer(body) ? body.toString('utf8') : String(body);
+  // What is printed: the document as given, or with the sections our own
+  // typesetting engine has set in place of the originals (typeset.mjs).
+  let html = given;
   const started = Date.now();
+  // When the work must be done: the plain print has the job's whole time,
+  // from when the engine gave way (see typesetUntil).
+  let from = started;
+  let until = 0;
+  let expire = () => {};
+  const allow = (at) => { until = Math.min(at, last); clearTimeout(timer); timer = setTimeout(() => expire(), Math.max(0, until - Date.now())); };
   const footnotes = { placed: 0, kept: 0, passes: 0, fallbacks: [] };
   // Bleed (bleed.mjs): asked for by the document, added to the finished
   // PDF last, once every page's side is final.
@@ -191,9 +228,12 @@ async function render(body) {
         // preferCSSPageSize to true and tags the PDF unless told not to
         // (https://chromium.googlesource.com/chromium/src/+/HEAD/components/headless/command_handler/headless_command.js),
         // and --no-pdf-header-footer turned displayHeaderFooter off.
-        return async (h) => {
+        const load = async (h) => {
           doc = h;
           await page.goto(DOC_URL, { waitUntil: 'load', timeout: TIMEOUT_MS });
+        };
+        const print = async (h) => {
+          await load(h);
           return Buffer.from(await page.pdf({
             preferCSSPageSize: true,
             printBackground: true,
@@ -202,13 +242,55 @@ async function render(body) {
             timeout: TIMEOUT_MS,
           }));
         };
+        return Object.assign(print, { page, load });
       };
       const printDoc = await openPage();
       // Page-bottom notes first: each section with notes is settled on
       // its own, and comes back with its pages cut where its notes need.
       let fn = null;
-      if (footnoteConfig(html)) {
-        let passes = 0;
+      let notes = null;
+      let passes = 0;
+      // The typesetting engine, when the document asks for it. `set` is
+      // what it set, null when it set nothing; whatever goes wrong here,
+      // the book prints as it does without it.
+      let set = null;
+      const givenPlan = planSections(given);
+      // What the rounds of setting the book remember: each left-out
+      // section's settled notes, and the sections whose notes the book
+      // sent back to their end (settled again there, their pages would
+      // change under the sections after them every round).
+      const settled = new Map();
+      const returned = new Set();
+      const lapse = (why) => { returned.clear(); account.typeset = { off: why }; set = null; html = given; from = Date.now(); allow(from + TIMEOUT_MS); console.log('typeset: off, ' + why); };
+      const typesetting = async (skip, counts) => {
+        try {
+          const left = () => Math.min(started + TIMEOUT_MS * TYPESET_SHARE, until) - Date.now();
+          if (left() < 500) return lapse('time');
+          if (!notes && footnoteConfig(given)) {
+            notes = await measureNotes({ html: given, render: (h) => { passes += 1; return printDoc(h); } });
+          }
+          const page = await openPage();
+          try {
+            const t = Date.now();
+            set = await typesetBook({ html: given, config: asked, page, plan: givenPlan, notes, skip, counts, ms: left, loaded: (load) => allow(started + typesetUntil(load, !!notes, TIMEOUT_MS, TYPESET_GRACE)) });
+            account.typeset = set.report;
+            account.set = set.sections.size;
+            if (set.report.off) return lapse(set.report.off);
+            html = typesetHtml(given, set);
+            console.log('typeset: ' + set.sections.size + ' section(s) in ' + (Date.now() - t) + ' ms; ' + typesetHeader(set.report, set.sections.size));
+            if (!set.sections.size) { set = null; html = given; }
+          } finally {
+            await Promise.race([page.page.close().catch(() => {}), new Promise((r) => setTimeout(r, 1000))]);
+          }
+        } catch (err) {
+          console.error('typeset: ' + (err && err.message ? err.message : err));
+          lapse(err && err.message === 'time' ? 'time' : 'error');
+        }
+      };
+      if (asked) await typesetting(new Map(), new Map());
+      const settle = async () => {
+        fn = null;
+        if (!footnoteConfig(html)) return;
         // Sections settle independently: a second page lets two settle
         // at once (the container has a CPU and a half).
         const pool = [printDoc];
@@ -220,13 +302,29 @@ async function render(body) {
           extraCss: stampCss(await stampable(planSections(html))),
           render: (h) => { passes += 1; return printDoc(h); },
           pool: pool.map((r) => (h) => { passes += 1; return r(h); }),
-          deadline: started + TIMEOUT_MS * FOOTNOTE_SHARE,
+          deadline: from + TIMEOUT_MS * FOOTNOTE_SHARE,
           log: (m) => console.log(m),
+          notes,
+          skip: set ? new Set([...set.sections.keys(), ...returned]) : null,
+          memory: settled,
         });
         footnotes.passes = passes;
+        if (fn && set) {
+          // the notes of the sections the engine set: it chose their pages with the notes in mind
+          const more = typesetNotes(html, set, notes);
+          fn.results = fn.results.concat(more);
+          fn.refIds = fn.refIds.concat(more.flatMap((r) => r.refIds));
+          fn.placed += more.reduce((n, r) => n + r.hide.length, 0);
+          for (const s of notes ? notes.secs : []) {
+            if (!returned.has(s.sec.id) || set.sections.has(s.sec.id)) continue;
+            fn.kept += s.notes.length;
+            fn.fallbacks.push({ id: s.sec.id, reason: FALLBACK.book, notes: s.notes.length });
+          }
+        }
         if (fn) Object.assign(footnotes, { placed: fn.placed, kept: fn.kept, fallbacks: fn.fallbacks.slice() });
         if (fn && !fn.results.length) fn = null;
-      }
+      };
+      await settle();
       // sections whose settled notes go back to their end, and why
       // (FALLBACK.book / FALLBACK.final) — reported with the PDF
       const dropNotes = (lost, reason) => {
@@ -244,23 +342,43 @@ async function render(body) {
       // head from where the sections start, typeset by Chromium in the
       // book's own type (see heads.mjs). `strip`: measuring names to take
       // out of the file on the way.
-      const drawHeads = async (out, plan, starts, before, strip = []) => {
+      const drawHeads = async (out, plan, starts, before, strip = [], touch = null) => {
         const pageCount = await pageCountOf(out);
         const { texts, index } = headTexts(pageHeads({ plan, starts, before, pageCount, cfg: heads }));
-        if (!texts.length && !strip.length) return out;
+        if (!texts.length && !strip.length && !touch) return out;
         const headsPdf = texts.length ? await printDoc(headsDocument(html, texts, heads)) : null;
-        const r = await stampHeads(out, headsPdf, index, strip);
+        const r = await stampHeads(out, headsPdf, index, strip, touch);
         console.log('heads: ' + r.drawn + ' drawn (' + texts.length + ' distinct)');
         return r.pdf;
+      };
+      // The lines the engine set with their letters a hair wider or
+      // narrower get that width in the finished file.
+      const widen = (starts) => (set && [...set.sections.values()].some((s) => s.scaled.length)
+        ? (doc) => { account.widths = scaleLines(doc, set, starts); console.log('typeset: letters\' width set on ' + account.widths.done + ' of ' + account.widths.lines + ' line(s)'); }
+        : null);
+      // Every section the engine set must come out in print on the pages
+      // it was given; `starts` are the pages measured.
+      const shrunk = (pdf) => (printScale(pdf) ?? 1) < 0.999;
+      const misfits = async (plan, starts, pdf, blanks = 0) => {
+        if (shrunk(pdf)) return { bad: [{ id: 'book', reason: 'shrunk' }], pages: new Map() };
+        const r = typesetMisfits(set, plan, starts, blanksFor(plan, starts).finalStart, (await pageCountOf(pdf)) - blanks);
+        if (r.bad.length) console.log('typeset: ' + r.bad.map((b) => b.id + ' (' + b.reason + ')').join(', ') + ' did not print as set');
+        return r;
       };
       const finish = async (fnNow) => {
         let source = fnNow ? placedHtml(html, fnNow.results) : html;
         let plan = planSections(source);
         if (!needsFinishing(plan) && !fnNow) {
-          if (!heads) return printDoc(source);
+          if (!heads && !set) return printDoc(source);
           // one plain pass that also maps where every section starts
-          const out = await printDoc(withPageMap(withHeadsCss(source, heads), plan));
-          return drawHeads(out, plan, await startPages(out), new Set(), plan.map((s) => s.id));
+          const out = await printDoc(withPageMap(heads ? withHeadsCss(source, heads) : source, plan));
+          const at = await startPages(out);
+          if (set) {
+            const r = await misfits(plan, at, out);
+            if (r.bad.length) return { misfits: r };
+            if (!heads) return (await stampHeads(out, null, [], plan.map((s) => s.id), widen(at))).pdf;
+          }
+          return drawHeads(out, plan, at, new Set(), plan.map((s) => s.id), widen(at));
         }
         // With notes placed, a check that every section set in the book
         // breaks where it broke on its own; one that does not keeps its
@@ -269,13 +387,37 @@ async function render(body) {
         // the pages it counts are the pages that print.
         let stamped = await stampable(plan);
         let starts = null;
+        // The engine knows how long its sections are, so the page map is
+        // printed with the blank pages it expects already in: when those
+        // are the right ones, the map is the finished document too, and
+        // the book is printed once instead of twice. (Not where a link
+        // leads to a section: the map's names are taken out again.)
+        let expected = set && set.report.blanks && !source.includes('href="#ps-') ? new Set(set.report.blanks) : null;
+        const dressed = (blanks) => (heads ? withHeadsCss(finalHtml(source, blanks, stamped), heads) : finalHtml(source, blanks, stamped));
+        let printed = null;
         for (let attempt = 0; attempt < 3; attempt++) {
-          starts = await startPages(await printDoc(withRefMap(withPageMap(finalHtml(source, new Set(), stamped), plan), fnNow ? fnNow.refIds : [])));
+          const inMap = expected ?? new Set();
+          const mapPdf = await printDoc(withRefMap(withPageMap(expected ? dressed(inMap) : finalHtml(source, inMap, stamped), plan), fnNow ? fnNow.refIds : []));
+          starts = await startPages(mapPdf);
+          printed = expected ? mapPdf : null;
+          if (inMap.size) {
+            // every name's page as if there were none: that is how the blanks are worked out
+            const at = plan.filter((x) => inMap.has(x.id) && starts.has(x.id)).map((x) => starts.get(x.id));
+            starts = new Map([...starts].map(([id, p]) => [id, p - at.filter((q) => q <= p).length]));
+          }
+          if (set) {
+            const r = await misfits(plan, starts, mapPdf, inMap.size);
+            if (r.bad.length && inMap.size && r.bad[0].reason !== 'shrunk') { expected = null; attempt -= 1; continue; } // the blanks were not what was thought: map without them
+            if (r.bad.length) return { misfits: r };
+          }
           if (!fnNow) break;
           const bad = misplaced(fnNow.results, starts);
           if (!bad.length) break;
+          const ours = bad.filter((r) => !r.model);
+          if (set && ours.length) return { misfits: { bad: ours.map((r) => ({ id: r.sec.id, reason: 'print-notes' })), pages: new Map() } };
           console.log('footnotes: ' + bad.map((r) => r.sec.id).join(', ') + ' broke differently in the book; notes kept at the section end');
           dropNotes(bad, FALLBACK.book);
+          if (set) for (const r of bad) returned.add(r.sec.id);
           fnNow.results = attempt < 1 ? fnNow.results.filter((r) => !bad.includes(r)) : [];
           if (!fnNow.results.length) return finish(null);
           fnNow.refIds = fnNow.results.flatMap((r) => r.refIds);
@@ -284,11 +426,13 @@ async function render(body) {
           stamped = await stampable(plan);
         }
         const { before, finalStart } = blanksFor(plan, starts);
-        const finalDoc = heads ? withHeadsCss(finalHtml(source, before, stamped), heads) : finalHtml(source, before, stamped);
+        const names = plan.map((s) => s.id);
+        if (printed && !(before.size === expected.size && [...before].every((id) => expected.has(id)))) printed = null;
         // The final pass names its references too: the notes are drawn
         // by where the shipped pages put them, not by where they were
         // expected.
-        let out = await printDoc(fnNow ? withRefMap(finalDoc, fnNow.refIds) : finalDoc);
+        let out = printed ?? await printDoc(withRefMap(dressed(before), fnNow ? fnNow.refIds : []));
+        if (set && !printed && shrunk(out)) return { misfits: { bad: [{ id: 'book', reason: 'shrunk' }], pages: new Map() } };
         let sections = null;
         if (fnNow) {
           sections = placementsIn(fnNow.results, (await readDests(out)).dests);
@@ -296,10 +440,44 @@ async function render(body) {
         }
         if (stamped.size) out = await stampSpreads(out, plan, finalStart, stamped, bleed);
         if (fnNow) out = (await stampFootnotes(out, fnNow.notesPdf, sections, fnNow.cfg, fnNow.refIds)).pdf;
-        if (heads) out = await drawHeads(out, plan, finalStart, before);
+        if (heads) out = await drawHeads(out, plan, finalStart, before, printed ? names : [], widen(finalStart));
+        else if (printed || widen(finalStart)) out = (await stampHeads(out, null, [], printed ? names : [], widen(finalStart))).pdf;
         return out;
       };
       let out = await finish(fn);
+      const skip = new Map();
+      const counts = new Map();
+      const sided = new Set();
+      for (let again = 0; out ? out.misfits : set; again++) {
+        // set once more, knowing how the pages fell and without what did
+        // not come out; if that does not hold either, today's output
+        let small = out && out.misfits.bad.some((b) => b.reason === 'shrunk');
+        if (small && again < 3) {
+          // one section may cost the book itself, not the engine
+          const id = await shrinkingSection(html, [...set.sections.keys()], async (h) => shrunk(await printDoc(h)), () => Math.min(started + TIMEOUT_MS * TYPESET_SHARE, until) - Date.now());
+          if (id) { out.misfits.bad = [{ id, reason: 'shrunk' }]; small = false; console.log('typeset: ' + id + ' made Chromium shrink the book; left out'); }
+        }
+        if (small) lapse('shrunk');
+        // (each round leaves out what did not hold, so it ends; but not at the cost of the job)
+        else if (!out || again > 3 || (again > 1 && Date.now() - started > TIMEOUT_MS * TYPESET_SHARE)) lapse(out ? 'print' : 'print-notes');
+        else {
+          // (on the wrong side once: the pages of the sections before it are known now. Twice: it is left out, but
+          // only the first such, since those after it are out by the same page)
+          let left = false;
+          for (const b of out.misfits.bad) {
+            if (b.reason === 'side') {
+              if (left || !sided.has(b.id)) { sided.add(b.id); continue; }
+              left = true;
+            }
+            skip.set(b.id, b.reason);
+            counts.delete(b.id);
+          }
+          for (const [id, n] of out.misfits.pages) if (!set.sections.has(id)) counts.set(id, n);
+          await typesetting(skip, counts);
+        }
+        await settle();
+        out = await finish(fn);
+      }
       if (!out) {
         console.log('footnotes: the final pass moved a reference; every note kept at its section end');
         dropNotes(fn.results, FALLBACK.final);
@@ -310,9 +488,8 @@ async function render(body) {
     // If the timeout wins, the browser is killed below and `work`
     // rejects later; that late rejection must not crash the process.
     work.catch(() => {});
-    const timeout = new Promise((_, reject) => {
-      timer = setTimeout(() => reject(Object.assign(new Error('timeout'), { status: 504 })), TIMEOUT_MS);
-    });
+    const timeout = new Promise((_, reject) => { expire = () => reject(Object.assign(new Error('timeout'), { status: 504, at: Date.now() })); });
+    allow(started + (asked ? typesetUntil(null, false, TIMEOUT_MS, TYPESET_GRACE) : TIMEOUT_MS));
     const pdf = await Promise.race([work, timeout]);
     return { pdf, blocked, footnotes };
   } finally {
@@ -348,13 +525,15 @@ const server = http.createServer(async (req, res) => {
     }
     if (!html.length) return send(res, 400, { error: 'empty document' });
     const started = Date.now();
-    const { pdf, blocked, footnotes } = await render(html);
+    const account = {};
+    const { pdf, blocked, footnotes } = await render(html, account);
     console.log(
       `render ok: ${html.length} B html -> ${pdf.length} B pdf in ${Date.now() - started} ms; ${blocked.length} request(s) blocked` +
         (footnotes.passes ? `; footnotes: ${footnotes.placed} at the page foot, ${footnotes.kept} at the section end, ${footnotes.passes} measuring pass(es)` : ''),
     );
     res.setHeader('x-beuk-blocked-requests', String(blocked.length));
     if (footnotes.passes) res.setHeader('x-beuk-footnotes', footnoteHeader(footnotes));
+    if (account.typeset) res.setHeader('x-beuk-typeset', typesetHeader(account.typeset, account.set ?? 0, account.widths));
     return send(res, 200, pdf, 'application/pdf');
   } catch (err) {
     const status = err && err.status === 504 ? 504 : 500;

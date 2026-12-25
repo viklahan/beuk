@@ -87,6 +87,7 @@ export function siteRoutes(config: Config): Router {
       ...getBlogContent().posts.map((p) => `/blog/${p.slug}`),
       '/compare',
       ...COMPARE_SLUGS.map((s) => `/compare/${s}`),
+      '/grade',
       '/status',
       ...(config.kofiUrl ? ['/support'] : []),
       ...(config.arisEnabled ? ['/byok'] : []),

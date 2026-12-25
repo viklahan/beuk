@@ -93,7 +93,7 @@ export const EPUB_CLOSURE: readonly string[] = [
   'slug', 'splitRedactions',
   'starPath', 'stripContainerMarks', 'structureText', 'swPageHtml', 'swPrintCache', 't', 'tCountForm', 'tableCellBare', 'tableCellHtml',
   'tableCellShort', 'tableHasHeader', 'tableNumericCols', 'tableParts', 'tableRowCells', 'textsItems',
-  'themeFlourishImages', 'titleFineTuneRules', 'titlePageSignatureOf', 'titleScaleOf', 'titleScaledEm', 'titleTrackingOf', 'tocHeadingDefault', 'tocHeadingOf', 'tocTree', 'transcriptItems', 'trimCustomOf', 'trimNum', 'trimSize', 'uiLangState',
+  'themeFlourishImages', 'titleFineTuneRules', 'titlePageSignatureOf', 'titleScaleOf', 'titleScaledEm', 'titleTrackingOf', 'tocHeadingDefault', 'tocHeadingOf', 'tocTree', 'transcriptItems', 'trimCustomOf', 'trimNum', 'trimSize', 'typesetDrawn', 'typesetSt', 'uiLangState',
   'uiPluralCategory', 'uiPluralRulesCache', 'uid', 'unredactForReading', 'uploadedFontByFamily',
   'uploadedFonts', 'usedDisplayFonts', 'usedUploadedFonts', 'verseParts', 'wordsOfClean', 'wrapDefaults', 'xhtmlDoc',
 ];

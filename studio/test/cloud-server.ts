@@ -91,7 +91,11 @@ export function browser(base: string) {
     // (jsdom's AbortSignal is not Node's: 1.0's 4 s probe timeout is not carried to the server)
     let res: Response;
     try {
-      res = await nodeFetch(url, { method: init.method, body: init.body as BodyInit | null | undefined, headers });
+      // (nor is its Blob: Node's fetch reads a body by stream(), which jsdom's has not; a browser sends its bytes)
+      const sent = init.body && typeof init.body === 'object' && typeof (init.body as Blob).size === 'number' && typeof (init.body as Blob).stream !== 'function'
+        ? await new Promise<Uint8Array>((yes, no) => { const r = new FileReader(); r.onload = () => yes(new Uint8Array(r.result as ArrayBuffer)); r.onerror = () => no(r.error); r.readAsArrayBuffer(init.body as Blob); })
+        : init.body;
+      res = await nodeFetch(url, { method: init.method, body: sent as BodyInit | null | undefined, headers });
     } catch (e) {
       if (process.env.CLOUD_DEBUG) console.log('FETCH-THREW', url.pathname, String(e), String((e as { cause?: unknown }).cause));
       throw e;

@@ -1500,10 +1500,11 @@ export const SELF_CHECK_CASES: RegistryCase[] = [
     title: 'PDF/X press profile: the definition file names the pinned CMYK profile and its condition; the installed file is those exact bytes (checked whenever PDF/X is configured or the file is present)',
     kind: 'server',
     run: async ({ config }) => {
-      // With GS_BIN set the server claims PDF/X works, so the profile
-      // file MUST be there and be the pinned bytes. Without it, the def
-      // file is still checked and the detail says the file was not.
-      const check = checkPdfxProfile(config, config.gsBin !== null);
+      // With GS_BIN set, or Beuk's own press writer chosen, the server
+      // claims PDF/X works, so the profile file MUST be there and be the
+      // pinned bytes. Without either, the def file is still checked and the
+      // detail says the file was not.
+      const check = checkPdfxProfile(config, config.gsBin !== null || config.pdfxEngine === 'beuk');
       assert(check.ok, check.detail);
       return check.detail;
     },
@@ -1518,6 +1519,7 @@ export const SELF_CHECK_CASES: RegistryCase[] = [
         // With GS configured, converting through Ghostscript's built-in
         // profile while declaring another is the dishonest state: fail.
         assert(config.gsBin === null, 'GS_BIN is set but PDFX_ICC_DIR is not, so conversions use Ghostscript’s built-in CMYK profile, not the declared press profile');
+        if (config.pdfxEngine === 'beuk') return 'Ghostscript is not configured (GS_BIN unset); Beuk’s press writer converts, straight through the profile the definition names';
         return 'PDF/X is not configured on this server (GS_BIN unset); nothing converts, so nothing to check';
       }
       const file = path.join(config.pdfxIccDir, 'default_cmyk.icc');
@@ -1789,6 +1791,12 @@ export const SELF_CHECK_CASES: RegistryCase[] = [
   {
     id: 'import.zones.unnumbered-book-unchanged',
     title: 'A book without chapter numbers parses as before',
+    kind: 'client-only',
+    reason: 'The manuscript parser runs in the studio page; the server never sees an import.',
+  },
+  {
+    id: 'import.zones.heading-numbers',
+    title: 'Chapters headed "1. Title" are numbered once, by the writer\'s number',
     kind: 'client-only',
     reason: 'The manuscript parser runs in the studio page; the server never sees an import.',
   },

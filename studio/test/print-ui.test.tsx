@@ -277,4 +277,78 @@ describe("1.0's print section, print view and print-ready panel in the studio", 
     expect(pr).toHaveBeenCalledTimes(1);
     expect(printIfLoaded()).toBeTruthy();
   });
+
+  // BEUK:typeset (V, 2026-12-24: on for every book, new and old, with one switch back)
+  it('fine typesetting is on for a book that never heard of it; switched off it is kept in the book and leaves the print document; on again the book is as it was', async () => {
+    const doc = LANTERN();
+    expect('printTypeset' in doc).toBe(false);
+    await studioWith(doc);
+    await openExport();
+    const asked = () => (printRun((pc) => pc.vars.buildPrintHtml())!.match(/<meta name="beuk-typeset"[^>]*>/g) ?? []);
+    expect(pressed('tglTypeset')).toBe('true');
+    expect(asked()).toHaveLength(1);
+    await click($('tglTypeset'));
+    expect(pressed('tglTypeset')).toBe('false');
+    expect(asked()).toEqual([]);
+    expect((await backup()).printTypeset).toBe(false);
+    await click($('tglTypeset'));
+    expect(await backup()).toEqual(want(doc));
+  });
+
+  it('the page count: the estimate until the book is counted, the PDF\'s before the engine\'s, and of the book as it was counted only', async () => {
+    await studioWith(LANTERN());
+    await openExport();
+    printRun((pc) => {
+      const a = pc.api;
+      const sig = String(a.hcSignature()), est = Number(a.printPageEstimate());
+      expect(a.printPageCount()).toBe(est);
+      expect(a.printCountHint(0)).toBe(t('covermk.wrap.pagesHint', { n: est }));
+      a.printCountNote(sig, est + 9, 'set');
+      expect(a.printPageCount()).toBe(est + 9);
+      expect(a.printCountHint(0)).toBe(t('ft.hintSet', { n: est + 9 }));
+      a.printCountNote(sig, est + 7, 'pdf');
+      a.printCountNote(sig, est + 9, 'set'); // (what the PDF has is what prints)
+      expect(a.printPageCount()).toBe(est + 7);
+      expect(a.printCountHint(est + 7)).toBe(t('ft.hintPdf', { n: est + 7 }));
+      expect(a.printCountHint(40)).toBe(t('ft.hintMine', { mine: 40, n: est + 7 }));
+      const st = pc.getState() as Rec & { sections: Rec[] }, s = st.sections.find((x) => x.kind === 'body')!, was = s.content;
+      s.content = String(was) + ' One more word.';
+      expect(a.printPageCount()).toBe(Number(a.printPageEstimate()));
+      s.content = was;
+      expect(a.printPageCount()).toBe(est + 7);
+      // the cover maker reads the book as it is saved, without the settings that say nothing: the same book
+      for (const [k, unsaid] of [['printPoemStart', ''], ['printTocLinks', false], ['printTypeset', true]] as const) {
+        const v = st[k];
+        expect(v, k).toBe(unsaid);
+        delete st[k];
+        expect(a.hcSignature(), k).toBe(sig);
+        st[k] = v;
+      }
+      st.printTypeset = false;
+      expect(a.hcSignature()).not.toBe(sig);
+      st.printTypeset = true;
+      expect((a.printCountKnown() as { from: string }).from).toBe('pdf');
+    });
+    const { printCounts } = await import('../src/typesetting/counts');
+    Object.assign(printCounts, { sig: '', n: 0, from: '' });
+  });
+
+  it("a finished print-ready PDF says its pages, a count that moved, and what was set the old way and why", async () => {
+    await studioWith(LANTERN());
+    await openExport();
+    printRun((pc) => {
+      const lines = (r: unknown) => pc.api.typesetJobLines(r, { 'ps-4': '2 · The Storm', 'ps-9': 'Index' }) as string[];
+      const inspection = { pageCount: 312 };
+      expect(lines({ inspection })).toEqual([t('ft.count', { n: 312 })]);
+      expect(lines({ inspection, previousPageCount: 312, typeset: { set: 9, off: null, left: [{ section: 'ps-0', reason: 'display' }, { section: 'ps-1', reason: 'empty' }] } })).toEqual([t('ft.count', { n: 312 })]);
+      expect(lines({ inspection, previousPageCount: 340, typeset: { set: 8, off: null, left: [{ section: 'ps-4', reason: 'table' }, { section: 'ps-9', reason: 'long-note' }] } })).toEqual([
+        t('ft.moved', { was: 340, now: 312 }),
+        t('ft.left', { list: `2 · The Storm (${t('ft.why.layout')}); Index (${t('ft.why.notes')})` }),
+      ]);
+      expect(lines({ inspection, typeset: { set: 8, off: null, left: [], undivided: 'cs' } })).toEqual([t('ft.count', { n: 312 }), t('ft.undivided')]);
+      expect(lines({ inspection, typeset: { set: 0, off: 'script:Hebrew', left: [] } })).toEqual([t('ft.count', { n: 312 }), t('ft.off', { why: t('ft.why.lang') })]);
+      expect(lines({ inspection, typeset: { set: 0, off: 'error', left: [] } })[1]).toBe(t('ft.off', { why: t('ft.why.failed') }));
+      expect(lines(null)).toEqual([]);
+    });
+  });
 });

@@ -28,6 +28,7 @@ const STUDIO_BUILD_READS = [
   'src/book',
   'src/generators',
   'src/import',
+  'src/typeset',
 ];
 
 /** The studio stage's COPY sources (build-context paths), from its FROM line to the next FROM. */

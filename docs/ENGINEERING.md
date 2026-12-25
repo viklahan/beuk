@@ -1172,6 +1172,85 @@ pages 41–80 of 873 … on Linux that is how the kernel stops a process
 when the server runs out of memory … a smaller value [of
 PDFX_CHUNK_PAGES] needs less memory."
 
+### Beuk's own press writer (`PDFX_ENGINE=beuk`)
+
+`src/press/` turns the renderer's PDF into PDF/X-1a:2001 without
+Ghostscript. `PDFX_ENGINE` chooses: `ghostscript` (the default, the path
+described above, unchanged) or `beuk`. It has no native part and adds no
+dependency.
+
+It rebuilds each page from what the page uses and nothing else. Exact
+greys and black become DeviceGray (black ink only); every other colour,
+in page content, drawings, patterns, gradients, palettes, pictures and
+inline pictures, goes sRGB → press profile, relative colorimetric with
+black point compensation, which is what the Ghostscript recipe does
+(measured on 72 probe colours). Fonts are copied as embedded, `ToUnicode`
+and `/ActualText` included. Links, structure, metadata and transparency
+groups whose parts are all opaque are left out. The output intent and its
+keys are the ones `tools/PDFX_def.ps` states.
+
+**What it does not know, it refuses.** Operators, dictionary keys, colour
+spaces, filters and font kinds are allowlisted: anything else stops the
+page with a plain reason. Refused so far: live transparency (constant
+alpha, blend modes, soft masks, pictures with soft edges), repeating and
+conic gradients, Lab and spot colours, JPEG 2000, fonts that are not
+embedded. Only the refused pages go through Ghostscript
+(`runPdfxPages`, the same PDF/X arguments plus `-sPageList`) and are taken
+into the same file. The job result says which:
+`conversion.ghostscriptPages: [{page, reason}]`. A file it cannot read at
+all takes the old path whole, with `press.pressWriterRefused` as the
+reason. With no `GS_BIN`, a book with a refused page fails and names it.
+
+For those pages Ghostscript's own warnings count: on 10.02.1 a page with a
+conic, a repeating or a fading gradient came out with the gradient
+*missing*, exit code 0, and only "this file had errors that were repaired
+or ignored" on its output. Such a run fails the job instead of delivering
+the page. The old path (`PDFX_ENGINE=ghostscript`) does not check this.
+
+**Ink.** The writer adds up C+M+Y+K for each colour and picture sample as
+it converts: an upper bound for the page, `press.ink.method: "colours"`,
+`dpi: null`. It is not a raster. Pages Ghostscript made are rastered as
+before (`dpi` set). Ink is measured, never capped, on either path.
+
+**Process.** `run.ts` forks `child.ts`: no server secrets in its
+environment, a 1 GB JavaScript heap cap, killed at `PDFX_TIMEOUT_MS`.
+
+Measured 2026-12-25 on one 4-core cloud host shared with other work,
+Ghostscript 10.02.1, both paths from the same rendered PDF, conversion
+only (the ink raster is an extra 9.9 s for the novel on the old path and
+already inside the figure on the new one):
+
+| book | Ghostscript | press writer | file size |
+|---|---|---|---|
+| novel, 785 pages, text only | 34.3 s | 2.1 s, 135 MB peak | 6.5 → 5.7 MB |
+| novel, 572 pages, text only | 25.6 s | 2.3 s, 113 MB | 4.9 → 4.4 MB |
+| 122 pages, two photographs used throughout, bleed | 29.0 s | 9.2 s, 4.6 s of it Ghostscript on 4 pages | 10.9 → 12.1 MB |
+| sample book without its paintings, 114 pages | 52.3 s | 43.4 s, 41.3 s of it Ghostscript on 22 pages | 7.3 → 6.5 MB |
+
+(The 648 s above is another host and Ghostscript 10.00.0; it was not
+repeated. 20 of the sample's 22 pages went to Ghostscript for the
+browser's broken-picture icon, which stood where this copy lacked its
+paintings.) So the gain is the text-only and picture book without
+transparency; each page with live transparency still costs what it did.
+
+Rastered to CMYK, the sampled pages of the text-only novels are identical
+to the rendered PDF (its neutral greys as grey), pixel for pixel, on the
+new path; the old path moves single edge pixels (0.2–0.4 % of a page's pixels). Photographs differ from
+Ghostscript's by 0.1–0.4 % of full scale on average, and are stored about
+1.5 times as large (plain CMYK, where Ghostscript stores YCCK). A page with a turned line in an opaque group, which Ghostscript
+flattens to a picture without text, keeps its text. Colours agree with
+LittleCMS (`transicc`) within 0.05 % on four profiles.
+
+Checked with `qpdf --check`, `mutool`, `pdffonts`, `src/jobs/pdfinspect.ts`
+and the PDF/X-1a rules of the open Ruby gem `preflight` 0.3.0 (no message
+on any output; it lists RGB, transparency and missing keys on the inputs).
+Those rules are a narrow subset. **No full PDF/X preflight, such as
+Acrobat's or callas pdfToolbox, has been run on this writer's files, and
+no printer has taken one.** The host could not reach the pinned
+`SWOP2006_Coated3v2.icc`, so these figures used Debian's `icc-profiles`
+build of the same profile, whose bytes differ. Run a preflight on a real
+book, with the pinned profile, before making `beuk` the default.
+
 Admission is capped so one account can't flood that single worker:
 a user may hold at most `JOB_MAX_ACTIVE_PER_USER` jobs (default 2)
 queued or running at once — the next create answers **429** with the
@@ -1259,6 +1338,9 @@ and gets the PDF back. Container fences (`deploy/docker-compose.tools.yml`):
 - `mem_limit` 1536m, `cpus` 1.5, `pids_limit` 256;
 - no secrets in its environment.
 
+A print document that carries `<meta name="beuk-typeset">` is set by Beuk's own
+typesetting engine before it is printed: see `docs/typesetting-engine.md`.
+
 In-browser fences (`deploy/renderer/server.mjs`): every request the
 page makes is intercepted and aborted except the one navigation that
 delivers the document itself (`data:` URIs — the interior's images
@@ -1268,7 +1350,10 @@ JavaScript is disabled (the studio's `buildPrintHtml` emits CSS and
 markup only); Chromium's resolver maps every host to NOTFOUND and all
 traffic goes to a dead proxy; each job gets a fresh browser and
 profile in tmpfs, a hard timeout (`RENDER_TIMEOUT_MS`, default 90 s,
-then SIGKILL), an input cap (`RENDER_MAX_BYTES`, defaults to
+then SIGKILL; a document that asks for the typesetting engine may take a
+quarter more, `RENDER_TYPESET_GRACE`, so that its plain print still has
+the whole 90 s when the engine gives way: keep the app's `JOB_TIMEOUT_MS`,
+default 120 s and a quarter more for such a document, above the two together), an input cap (`RENDER_MAX_BYTES`, defaults to
 `EXPORT_MAX_BYTES`), and one render at a time. Chromium runs with
 `--no-sandbox` because its own sandbox needs user namespaces or a
 setuid helper, which Docker's default seccomp profile plus
@@ -5243,6 +5328,10 @@ repo) on every pull request, on every push to `main`, and by hand
   out of both package.json files. Until 2026-12-20 these 15 never ran in
   CI. A skip here would be fake-green, so the job fails unless the TAP
   summary says `# skipped 0`.
+- **typesetting engine (browser)**: `tests/typeset-renderer.test.ts` and
+  `tests/typeset-bidi.test.ts`, which need Chromium and the renderer's own
+  packages (`npm ci` in `deploy/renderer`) and condition-skip in the server
+  job. The job fails if any of them is skipped.
 - **page self-checks**: `node tools/page-selfchecks/run.mjs` with
   playwright-core 1.61.1 installed outside the checkout
   (`.github/actions/browser`, which exports `PLAYWRIGHT_CORE`) and
@@ -5578,6 +5667,41 @@ The same Compose file runs locally — only `.env` differs.
 - Still at plain addresses: the School, legal and ARC pages, the static pages under `client/site`, `client/support`,
   `client/thanks` and `client/reset`, and the font sheets. The edge's Browser Cache TTL set to "Respect Existing
   Headers" would cover those.
+
+## Fine typesetting in the studio: the preview is the PDF's engine (2026-12-25)
+
+- `printTypeset` is on for every book and is written only when off. On, the print document carries
+  `<meta name="beuk-typeset" content="{}"/>` and the renderer sets it (`docs/typesetting-engine.md`). The switch stands
+  in the export panel and in the Print Interior View.
+- The Print Interior View, the hardcover and the viewer show pages set by the same code: `studio/src/typesetting/`
+  (`host.ts` in the page, `frame.ts` in a hidden sandboxed frame). `npm run typeset` bundles both into
+  `client/assets/typeset/`, for both studios. The frame sets one section at a time and what it has set is kept, so an edit
+  sets one chapter. Work starts when the writer pauses; an edit ends what is under way.
+- The studio's web fonts are not the renderer's files: ten families are cut from another master, and none holds U+2010.
+  `tools/typeset/faces.py` makes what is missing; pages are measured and drawn in those files ("Beuk print …").
+- The frame may not wait for anything that needs drawing (`img.decode()`, `document.fonts.ready`): on a phone Chrome
+  never draws a frame nobody sees.
+- The page count is `printPageCount()`: the finished PDF's, else the count of the set pages, else the estimate. It holds
+  for one state of the book (`hcSignature`). Spine, wrap, store check and the notes beside them read it; nothing keeps it.
+- `tools/typeset/parity.mjs` holds the preview against a running renderer's PDF, line by line (`--phone` too);
+  `tools/typeset/typing.mjs` measures keystroke to paint. Run both after a change to the engine or to the frame.
+- Past 2^18 px Chromium gives places to 1/32 px only, so a long book laid out in one column ended pages a line elsewhere
+  than the preview. The engine therefore stands every section at the top of the column (one grid cell for all): keep it
+  so. Checked on 968 pages (`parity.mjs valois-02-chicot+preset=practical+trim=5x8`).
+
+## The typesetting grader: one core, two places (2026-12-25)
+
+- `src/grader/` has no DOM and no imports outside itself, because three things run it: the command line
+  (`tools/typeset-grade.mjs`, through tsx), the tests, and the browser (`/grade`). Keep it so.
+- The browser gets it from `/grade/core/<hash>/`: in the image the compiled `dist/grader/*.js`, from source TypeScript's
+  transpiler. The hash is a folder because the modules import each other by relative names, which carry no `?v=`.
+- `readPdfjsPage` walks pdf.js's operator list as its canvas does. After an upgrade of the vendored pdf.js, compare it
+  with `CanvasGraphics.showText` there and run `tests/grader.test.ts`.
+- `/grade` runs pdf.js's parser in a real worker, not on the main thread as the studio's import does: a whole book is
+  read, and the page has to stay usable meanwhile. The worker file is the site's own (`worker-src 'self'`) and loads
+  without SRI, which workers do not have.
+- A change to a measure or a curve changes grades people may have posted. `docs/typeset-grader.md` holds the numbers the
+  scale was set from; measure again and change them together.
 
 ## The writer's AI key: one place, used everywhere (2026-12-22)
 
@@ -8326,6 +8450,48 @@ or browser safeguards) need a person. The report is where an integration
 starts, not a verdict: the suites, the page self-checks and a review decide.
 Details and the known answers from both 2026-12 drops: `tools/gemini-drop/README.md`.
 
+## Import: books typed in old Indian fonts (BEUK:legacyfont)
+
+A Word file or PDF set in Kruti Dev, Shree-Lipi or their like holds Latin codes that only look like Hindi or Marathi.
+`src/legacy` reads the letters from their drawings (its README says how). This is how that reaches an author.
+
+- **Noticing.** `legacyShare` in `client/index.html` is a cheap look at the text by font: the share of words no language
+  writes. Under 0.2 nothing more happens, nothing is fetched and the file imports as it always did. At 0.2 or more the
+  page starts `client/assets/legacyrescue.js` in a worker, which fetches its data (about 6 MB with the fonts, before
+  compression) and decides. A file it calls `none` goes on as before.
+- **Reading.** `src/legacy-import`: a .docx is rewritten in Unicode in place (body, footnotes, endnotes) and a PDF's lines are
+  swapped into the pages `pdfExtract` made; then today's import runs unchanged. A word nothing is known of stands as `[…]`.
+- **Refusing.** No drawing and no published table for the font (`nofont`), or fewer than 45% known words (`nowords`): a
+  plain message, and the desk is left as it was. The codes are never imported.
+- **Telling.** `legacyReport` adds `legacyFound`, `legacyLetter` and `legacyWord` items to the import report. The drawings shown
+  beside them live in memory only, never in the book.
+- **Heading test.** `pdfLayout` wants two letters side by side in a large line, which many Devanagari headings lack. A rescued
+  book is read with the vowel signs allowed for. An ordinary Devanagari PDF still has the old test (not changed here).
+
+**The final check** (`src/legacy-check`, `node tools/legacy-check.mjs <file> [--fonts dir] [--json out]`). Each letter as read,
+and each rival, is set in three open fonts and compared with the drawing. It is a doubt when one rival fits better in
+all three, unless the letter as read makes known words and the rival makes none. It needs no answer. It gives a
+result per page (a Word file: per 300 words) and the words that do not match.
+
+Measured 2026-12-25 on ten practice files with answers (eight made, two real; not in the repo), words of the legacy fonts:
+
+| Converter's output | Wrong words | Caught | Right words | Wrongly flagged |
+|---|---|---|---|---|
+| Current, 10 files | 15 | 12 | 11,459 | 45 (0.4%) |
+| Earlier versions, 13 outputs of the same files | 514 | 468 (91%) | 14,092 | 51 (0.4%) |
+| of these, the two real files (3 outputs) | 87 | 74 | 1,383 | 5 |
+
+The answers cover one page of each real file (532 and 491 words). Over the whole real files, imported in the browser, 66 of
+1,509 and 21 of 3,350 words are flagged; whether those are right is not known, except on the answered pages. 62 of the 66
+are the digit १, said to look like ९, shown as one row. So on a real file the share flagged can be ten times the table's.
+The rules were set while looking at these files, so this is not a held-out result, and nothing is measured on whole real
+books. The 12 caught in the current output were already marked unsure by the converter. It cannot see: ः against a
+colon, a missing nukta dot in some faces, quotation marks, letters whose drawing is not in the file, and द्ध read as द्व (0 of 7).
+
+After a change in `src/legacy*` run `npm run legacy` (`tests/legacy-import.test.ts` fails on a stale worker). The service
+worker serves assets cache-first: once this has shipped, a change to these files also needs `BEUK_CACHE` moved on in
+`client/assets/sw.js`. Not read: .doc, .rtf, .odt and HTML in such fonts, scripts other than Devanagari, sideways text.
+
 ## What is deliberately NOT here yet
 
 - **Live billing** — everything is built (verified, deduplicated,
@@ -8376,6 +8542,11 @@ src/
                   boot recovery, PDF/X output back into the archive)
                   · pdfinspect.ts (reads the converted PDF: pages, page
                   box, PDF/X declaration, font embedding, RGB left)
+  press/          Beuk's own PDF/X-1a writer (PDFX_ENGINE=beuk):
+                  run.ts (starts it, Ghostscript for refused pages) ·
+                  child.ts (its process) · convert.ts (the file) ·
+                  content.ts, image.ts, shading.ts · icc.ts · jpeg.ts,
+                  jpegread.ts · pdf.ts (reader and writer)
   housekeeping/   the M3 admin surface: admin.ts (gate) · scrub.ts
                   (secret scrubber) · lock.ts (one global lock) ·
                   registry.ts (Self-checks) · packages.ts + fixtures.ts
@@ -8404,7 +8575,8 @@ docs/             architecture.md + roadmap.md (Housekeeping Reference
                   renders these files; the public roadmap page renders
                   roadmap.md too)
 tools/            PDFX_def.ps — the PDF/X-1a definition file the
-                  pdfx job hands to Ghostscript (edit its ICC path)
+                  pdfx job hands to Ghostscript (edit its ICC path);
+                  the press writer reads the profile's path from it
 migrations/       001 users+sessions · 002 manuscripts · 003 streaks ·
                   004 exports · 005 user plan/billing · 006 housekeeping
                   · 007 founders (M4) · 008 jobs (M5) · 009 manuscript
