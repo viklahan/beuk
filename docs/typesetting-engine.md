@@ -69,6 +69,9 @@ renderer's Chromium then writes its pages another way than the one this was meas
 - A name is divided only where a line would else stand over 1.5 times its natural spaces; a short name, a part of a
   compound or an ending of two letters only where one would stand over twice them (`composeSparing`).
 - At most two hyphens in a row. Three lines of a paragraph at the head and foot of a page, two at a high cost.
+- A line that reads as a title though the book does not mark it as one ("NOTE 3", a line in capitals or small capitals, a
+  single centred line) goes with two lines of what follows it. A wish, not a rule: never for a hole, an uneven pair or a
+  stray line. Speech, and a name under a letter that closes on a comma, stay where they fall.
 - Facing pages end on the same line. Space is given at scene breaks, headings, figures; else both pages run a line short.
 
 Ragged text (Large Print, picture books, ragged themes) keeps its rag and is not hyphenated; it gets better breaks and

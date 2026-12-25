@@ -271,6 +271,26 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     assert.deepEqual(await pictures(set.pdf), await pictures(plain.pdf));
   });
 
+  test('a short line that reads as a title goes with its text, not alone at the foot of a page; speech and signatures stay', async () => {
+    // the same chapters with another kind of line between their paragraphs: how many pages end on one
+    const strays = async (line: string, before = '') => {
+      const chapters = Array.from({ length: 24 }, (_, c) => `<section class="print-sec chapter-sec" id="ps-${c}"><h1>One</h1>` +
+        Array.from({ length: 9 }, (_, k) => paras(2, c * 5 + k * 3) + `<p>${SENTENCES[(c + k) % 3]}${before}</p>\n<p>${line}</p>`).join('\n') + paras(3, c) + '</section>').join('\n');
+      const set = await print(doc(chapters, { head: META() }));
+      assert.match(set.typeset!, /^set=24; paragraphs/);
+      const own = line.replace(/\W/g, '');
+      return set.pages.filter((p) => p.replace(/\W/g, '').replace(/\d+$/, (n) => (own.endsWith(n) ? n : '')).endsWith(own)).length;
+    };
+    // (one is left where the page would have to pay with a stray or a gaping line: a wish, not a rule)
+    const speech = await strays('“NOTE XII”');
+    assert.ok(speech > 10, `speech, however loud, stays where it falls: ${speech}`);
+    assert.equal(await strays('NOTE XII', ' Your obedient servant,'), speech, 'so does the name under a letter');
+    for (const title of ['NOTE XII', '<span class="sc">Note the Twelfth</span>']) {
+      const n = await strays(title);
+      assert.ok(n <= speech / 3, `${title}: ${n} of ${speech}`);
+    }
+  });
+
   test('a margin a box keeps to itself, and lines a hair off their height, leave no chapter out', async () => {
     const kept = CHAPTERS.replace('<h1>Two</h1>', '<h1>Two</h1><div style="display: flow-root"><h2 style="margin: 36px 0 12px">Within</h2>').replace(/<\/section>\s*$/, '</div></section>');
     const long = CHAPTERS.replace('<h1>Two</h1>', '<h1>Two</h1><p>' + 'He said that it would not do, and that no one had asked him to come so far for so little. '.repeat(120) + '</p>');

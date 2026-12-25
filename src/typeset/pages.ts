@@ -39,6 +39,9 @@ export interface Item {
   orphans: number; widows: number;
   /** The fewest lines that may ever stand above a page break inside it, whatever the cost (those beside a drop cap). */
   least?: number;
+  /** One line that reads as the title of what follows, though the book does not mark it as a heading: best not left at
+   *  a page's foot without two lines of that. */
+  leads?: boolean;
   /** A note in the margin beside it, reaching this far below its top; it must end on the same page. */
   beside?: number;
   variants: Variant[];
@@ -78,6 +81,7 @@ export const COST = {
   uneven: 6e6, // facing pages that end a line apart
   short: 4e4, // a page one line short (its pair with it)
   few: 1e6, // two lines of a paragraph alone at a page's foot or head
+  title: 2e5, // a line that reads as a title left at a page's foot: under what a stray or a gaping line costs, or a hole
   turn: 6e4, // a hyphen at the foot of a right-hand page
   hyphenFoot: 5e3, // … of a left-hand one
   lastPage: 3e4, // each line a last page is under the fewest wanted, squared
@@ -195,11 +199,12 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
       }
     };
     let j = st.item;
+    let since = 2; // lines since the last title-like one
     for (; j < items.length; j++) {
       const it = items[j];
       const first = j === st.item;
       if (!first) {
-        close(j, -1, 0, h + it.foot, 0, refsBefore[j], it.breakBefore);
+        close(j, -1, 0, h + it.foot, since < 2 && it.breakBefore === 'auto' ? COST.title : 0, refsBefore[j], it.breakBefore);
         if (it.breakBefore === 'page') break;
       }
       const from = first ? st.line : 0;
@@ -228,6 +233,8 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
           }
         }
       }
+      if (it.leads && !from) since = 0;
+      else since += it.whole && it.lineHeight > 1.5 * pitch ? 2 : it.variants[base[j]].lines;
       const baseLines = it.variants[from ? st.v : base[j]].lines - from;
       h += baseLines * it.lineHeight;
       if (vs.length > 1) {

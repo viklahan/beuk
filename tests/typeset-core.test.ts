@@ -324,10 +324,11 @@ function everyPaging(items: Item[], height: number, verso: boolean, o: TypesetOp
         best = Math.min(best, c + from(...next, !left, left ? s : -1, false));
       }
     };
-    const walk = (j: number, h: number, stretch: number, shrink: number, cost: number): void => {
+    // `since`: the lines since the last one that reads as a title (a block counts for two)
+    const walk = (j: number, h: number, stretch: number, shrink: number, cost: number, since: number): void => {
       if (j === items.length) { end('end', [j, 0, -1], h, stretch, shrink, cost); return; }
       const it = items[j], start = j === item, at = start ? line : 0;
-      if (!start) { end(it.breakBefore, [j, 0, -1], h + it.foot, stretch, shrink, cost); if (it.breakBefore === 'page') return; }
+      if (!start) { end(it.breakBefore, [j, 0, -1], h + it.foot, stretch, shrink, cost + (since < 2 && it.breakBefore === 'auto' ? COST.title : 0)); if (it.breakBefore === 'page') return; }
       if (at) h += it.splitHead;
       else if (!start || it.sink) { h += it.before + (start ? it.head : 0); stretch += it.stretch; shrink += it.shrink; } else h += it.head;
       it.variants.forEach((va, k) => {
@@ -339,10 +340,11 @@ function everyPaging(items: Item[], height: number, verso: boolean, o: TypesetOp
           const hyphen = va.hyphens?.[l - 1] ? (left ? COST.hyphenFoot : COST.turn) : 0;
           end('auto', [j, l, k], h + (l - at) * it.lineHeight + it.splitFoot, stretch, shrink, cost + own + few + hyphen);
         }
-        walk(j + 1, h + (va.lines - at) * it.lineHeight, stretch, shrink, cost + own);
+        const usual = it.variants.find((x) => x.cost === cheapest[j])!.lines;
+        walk(j + 1, h + (va.lines - at) * it.lineHeight, stretch, shrink, cost + own, it.leads && !at ? 0 : since + (it.whole && it.lineHeight > 1.5 * LH ? 2 : usual));
       });
     };
-    walk(item, 0, 0, 0, 0);
+    walk(item, 0, 0, 0, 0, 2);
     memo.set(key, best);
     return best;
   };
@@ -381,6 +383,7 @@ test('page breaking: the cheapest paging of a section is the one an exhaustive s
       }
     }
     items[0].breakBefore = 'auto';
+    if (n % 2) for (const it of items) if (!it.whole && it.variants[0].lines === 1) it.leads = true;
     const height = rnd(6, 11) * LH + 3, verso = rnd(0, 1) === 1;
     const got = paginate(items, { height, pitch: LH, verso }, DEFAULTS);
     const want = everyPaging(items, height, verso, DEFAULTS);
@@ -411,6 +414,18 @@ test('page breaking: a long chapter comes out with facing pages level, no stray 
     });
     assert.ok(paged.pages[paged.pages.length - 1].depth >= 5 * LH, 'the last page holds five lines or more');
   }
+});
+
+test('page breaking: a line that reads as a title keeps two lines of what follows, but never for a hole or a badly set line', () => {
+  const at = (leads: boolean, more: number[], cost: number[]) => {
+    const items = [para(more, cost), para([1], [0]), para([12], [0]), para([20], [0])];
+    items[1].leads = leads;
+    return paginate(items, { height: 10 * LH + 3, pitch: LH, verso: false }, DEFAULTS)!.pages[1];
+  };
+  // nine lines and a title fill the page of ten: the title goes over, whether by the longer setting or a page a line short
+  assert.deepEqual([at(false, [9], [0]).item, at(false, [9], [0]).line], [2, 0], 'an ordinary line stays');
+  for (const [lines, cost] of [[[9, 10], [100, 5e3]], [[9], [0]]]) assert.deepEqual([at(true, lines, cost).item, at(true, lines, cost).line], [1, 0], 'a title goes with its text');
+  assert.ok(COST.title < Math.min(COST.few, COST.uneven, 0.2 * COST.loose), 'what it may never cost');
 });
 
 test('page breaking: a tall block that does not fit moves on, and the hole it leaves costs no paragraph its setting', () => {

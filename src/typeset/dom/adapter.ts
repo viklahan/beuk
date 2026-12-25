@@ -222,6 +222,8 @@ interface Block {
   under: number;
   /** It starts beside the drop cap of the paragraph before it. */
   beside: boolean;
+  /** Its text stands on one line. */
+  single?: boolean;
   /** A table's row that may not start a page. */
   joined: boolean;
   /** The height of the head rows printed again above it when it starts a page, and of all that is (a box's border and
@@ -308,7 +310,32 @@ class Reader {
     this.container(this.section, []);
     if (!this.blocks.length) throw new Unsupported('empty');
     this.gaps();
+    this.titles();
     return this.blocks;
+  }
+
+  /** The lines that read as a title of what follows them, though they are ordinary paragraphs: "NOTE 3", a line all in
+   *  capitals or small capitals, a line centred on its own. Never speech, nor the name under a letter ("Your servant, /
+   *  COMTE DE WARDES"), which belongs to what stands above it. */
+  private titles(): void {
+    const centred = (b?: Block) => !!b && !!b.single && this.css(b.el).textAlign === 'center';
+    this.blocks.forEach((b, i) => {
+      const next = this.blocks[i + 1], before = this.blocks[i - 1];
+      if (!b.single || !next || next.item.breakBefore !== 'auto') return;
+      const text = b.el.textContent!.replaceAll(SHY, '').replace(/\s+/g, ' ').trim(), align = this.css(b.el).textAlign;
+      if (align === 'right' || align === 'end' || !/\p{L}{2}|\p{L}.*\d/u.test(text)) return;
+      if (/["\u201c\u201d\u201e\u00ab\u00bb\u2039\u203a]|^['\u2018\u2010-\u2015-]|[,;!\u2026\u2010-\u2015-]$/.test(text)) return;
+      if (before && /,\W*$/.test(before.el.textContent!)) return;
+      b.item.leads = /^\p{L}+\.? (?:\d+|[IVXLC]+)\.?$/u.test(text) || (text === text.toUpperCase() && text !== text.toLowerCase())
+        || this.smallCaps(b.el) || (centred(b) && !centred(before) && !centred(next));
+    });
+  }
+  private smallCaps(el: Element): boolean {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+      if (/\p{L}/u.test(n.data) && !/small-caps|uppercase/.test(this.css(n.parentElement!).fontVariantCaps + this.css(n.parentElement!).textTransform)) return false;
+    }
+    return true;
   }
   private top = 0;
   private floats: Element[] = [];
@@ -506,6 +533,7 @@ class Reader {
     const n = Math.round(height / lh);
     const even = n > 0 && (Math.abs(height - n * lh) < 0.6 || Math.abs(height / n - lh) <= 1 / 64 + 1e-3);
     const row = even ? height / n : lh;
+    b.single = n === 1 && /^(?:P|DIV|BK-A)$/.test(el.tagName);
     const setKept = () => {
       if (n < 2) return;
       b.kind = 'kept';
