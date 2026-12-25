@@ -172,7 +172,9 @@ function toLines(placed: Placed[]): Placed[][] {
   let cur: { y: number; size: number; runs: Placed[][] } | null = null;
   let last: Placed | null = null;
   for (const g of placed) {
-    if (!cur || !last || Math.abs(g.y - cur.y) > 0.35 * Math.max(g.size, cur.size)) {
+    // small lines set beside one large letter: going back and down is a new line all the same
+    const back = last && g.x < last.x - 1.2 * g.size && Math.abs(g.y - last.y) > 0.35 * Math.max(g.size, last.size);
+    if (!cur || !last || back || Math.abs(g.y - cur.y) > 0.35 * Math.max(g.size, cur.size)) {
       const same = lines.length > 1 ? lines.slice(-3).find((l) => Math.abs(l.y - g.y) < 0.2 * g.size) : undefined;
       if (same) { cur = same; cur.runs.push([]); }
       else { cur = { y: g.y, size: g.size, runs: [[]] }; lines.push(cur); }
@@ -250,7 +252,7 @@ function toParagraphs(lines: Placed[][]): Glyph[][] {
     for (const g of l) {
       const gap = g.x - Math.max(end, ink);
       // an empty code under the ink of the letter before it is no space
-      if (g.space && g.end <= ink + 0.05 * g.size) { end = Math.max(end, g.end); continue; }
+      if (g.space && g.end <= ink + 0.12 * g.size) { end = Math.max(end, g.end); continue; }
       const spaced = out.length > 0 && out[out.length - 1].code === -1;
       if (g.space) { if (!spaced && out.length && (g.end - g.x > 0.08 * g.size || gap > 0.08 * g.size)) out.push({ font: g.font, code: -1, x: g.x, y: g.y, size: g.size, page: g.page }); }
       else {

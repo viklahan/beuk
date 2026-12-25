@@ -161,10 +161,12 @@ export function compose(labels: string[]): { text: string; bad: number } {
       }
       if (a === HOOK) {
         if (vowel && base === "उ") { base = "ऊ"; continue; }
-        const cut = open ? base.slice(0, -1) : base;
+        // over a rakar the hook still belongs to the letter: va, rakar, hook is kra
+        const low = !open && base.endsWith(RAKAR) ? RAKAR : "";
+        const cut = open ? base.slice(0, -1) : base.slice(0, base.length - low.length);
         const last = cut.slice(-1);
         if (!base || vowel || !HOOKED[last]) { bad++; if (!base) out += STRAY; continue; }
-        base = cut.slice(0, -1) + HOOKED[last] + (open ? VIRAMA : "");
+        base = cut.slice(0, -1) + HOOKED[last] + (open ? VIRAMA : low);
         // the hooked double ta is kta, the hooked tra is kra
         if (last === "त") base = base.replace(/त्क(?=्?$)/, "क्त");
         continue;

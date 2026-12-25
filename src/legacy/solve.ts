@@ -60,8 +60,17 @@ function unlikely(label: string): number {
 
 /** How much of a font's raw text could be words, names or figures in Latin letters: one minus this is gibberish. */
 export function looksLatin(typed: string[]): number {
-  const fine = typed.filter((t) => /^[^A-Za-z]*([A-Z]?[a-z]+|[A-Z]+)?([-'’/.][A-Za-z]+)*[^A-Za-z]*$/.test(t) && !/[\u0080-\u009f\u00a1-\u00ff{}\[\]~^|;].*[\u0080-\u009f\u00a1-\u00ff{}\[\]~^|;]/.test(t) && !/[bcdfghjklmnpqrstvwxz]{5}/i.test(t)).length;
-  return typed.length ? fine / typed.length : 1;
+  let fine = 0, all = 0;
+  for (const t of typed) {
+    all += t.length;
+    const body = /^[\d\s"'“”‘’(),.;:!?\-–—/&%$*#+=•\[\]]*(.*?)[\d\s"'“”‘’(),.;:!?\-–—/&%$*#+=•\[\]]*$/.exec(t)![1];
+    const parts = body.split(/[-'’/.&,;:@()+=\d]+/).filter(Boolean);
+    const ok = parts.every((p) => /^([A-ZÀ-Þ]?[a-zß-ÿ]+|[A-ZÀ-Þ]+s?|[A-Z][a-z]+[A-Z][a-z]+)$/.test(p) // one word, one case
+      && !/[À-ÿ].*[À-ÿ].*[À-ÿ]/.test(p) && !/[bcdfghjklmnpqrstvwxz]{5}/i.test(p.replace(/^[A-Z]+$/, ""))
+      && (p.length < 4 || p === p.toUpperCase() || /[aeiouyÀ-ÿ]/i.test(p)));
+    if (ok) fine += t.length;
+  }
+  return all ? fine / all : 1;
 }
 
 const HABIT = 0.2;
@@ -79,7 +88,7 @@ export class Solver {
   private at = new Map<string, number>();
   private wordsOf: number[][] = [];
 
-  constructor(private doc: LegacyDocument, private reader: ShapeReader, private models: LanguageModel[]) {}
+  constructor(private doc: LegacyDocument, private reader: ShapeReader, private models: LanguageModel[]) { this.taught = new Set(reader.labels); }
 
   /** Spaces that do not look like spaces: a code with no ink, or the empty box a font draws for a letter it lacks. */
   private blanks(): void {
@@ -218,6 +227,8 @@ export class Solver {
   }
 
   kinds = new Map<string, Kind>();
+  /** Ordinary fonts by their looks whose text makes poor Latin all the same: formulas, codes, or a mistake of ours. */
+  odd = new Set<string>();
 
   /** The different pieces of text set in one font, as codes. */
   private runsOf(font: LegacyFont): number[][] {
@@ -317,7 +328,9 @@ export class Solver {
     const plain = (!claims && asked >= 1 && (agree > 0.5 * asked || latin) && indian < (latin ? 0.6 : 0.35) * letters) || symbols;
     // whatever the letters seem to be, text that cannot be read as Latin is not left as it is
     const typed = plain ? this.runsOf(font).map((w) => w.map((c) => font.said.get(c) ?? "\x80").join("")) : [];
-    const gibberish = typed.length >= 6 && looksLatin(typed) < 0.5 && !symbols;
+    const sense = looksLatin(typed);
+    const gibberish = !symbols && ((typed.length >= 6 && sense < 0.5) || (typed.length >= 3 && sense < 0.75 && indian > 0.12 * letters));
+    if (plain && !gibberish && !symbols && typed.length >= 3 && sense < 0.75) this.odd.add(font.id);
     return { kind: plain && !gibberish ? "plain" : "legacy", frame, looks };
   }
 
@@ -378,8 +391,11 @@ export class Solver {
       let best = "", least = now;
       const taken = new Set(this.codes.filter((o) => o !== code && o.font === code.font && o.count > 2).map((o) => o.label));
       const few = words.slice(0, 5);
+      // a drawing the reader is sure of gives way only to a letter the reader was never taught
+      const shapes = code.candidates.map((k) => k.shape).sort((a, b) => b - a), drawn = code.candidates.find((k) => k.label === was)?.shape ?? SHAPE_FLOOR;
+      const sure = drawn > -1 && drawn === shapes[0] && shapes[0] - (shapes[1] ?? -99) > 10;
       for (const label of this.wide()) {
-        if (taken.has(label)) continue;
+        if (taken.has(label) || (sure && this.taught.has(label))) continue;
         code.label = label;
         if (unknown(few) >= now - 0.3) continue;
         const u = unknown(words) + (code.candidates.some((k) => k.label === label) ? 0 : 0.02);
@@ -390,6 +406,7 @@ export class Solver {
     }
     return changed;
   }
+  private readonly taught: Set<string>;
   private wideList: string[] = [];
   /** Every label, and every pair of joined consonants besides. */
   private wide(): string[] {

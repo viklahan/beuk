@@ -2,7 +2,7 @@
 import { compose, STRAY } from "./compose.js";
 import type { LanguageModel } from "./language.js";
 import type { ShapeReader } from "./shape.js";
-import { Solver, type Solution } from "./solve.js";
+import { looksLatin, Solver, type Solution } from "./solve.js";
 import type { LegacyDocument } from "./types.js";
 
 export interface Rescue {
@@ -69,22 +69,23 @@ export function rescue(doc: LegacyDocument, reader: ShapeReader, models: Languag
   const lines: string[] = [];
   for (const p of doc.paragraphs) {
     const out: string[] = [];
-    let w: number[] = [], unread = false;
+    let w: number[] = [], unread = false, odd = false;
     const end = () => {
       if (!w.length) return;
       const { text: raw, bad } = compose(w.map((c) => solution.codes[c].label));
       words++;
-      const doubt = unread || bad > 0 || w.some((c) => solution.codes[c].margin < 4) || suspect(w, raw);
+      // a bare figure or stop in a font that could not be read is still what it says
+      const doubt = (unread && /[A-Za-z\u0080-\u00ff]/.test(raw)) || (odd && looksLatin([raw]) < 1) || bad > 0 || w.some((c) => solution.codes[c].margin < 4) || suspect(w, raw);
       if (doubt) unsure++;
-      if (unread && /[A-Za-z\u0080-\u00ff]/.test(raw) === false && !/[\u0900-\u097f]/.test(raw)) unread = false; // a bare figure or stop
       const text = visarga(raw.replaceAll(STRAY, ""), models).replace(/(?<=[०-९])[॰0]|[॰0](?=[०-९])/g, "०");
       if (text) out.push(doubt ? `⟦${text}⟧` : text);
-      w = []; unread = false;
+      w = []; unread = false; odd = false;
     };
     for (const g of p) {
       if (g.code === -1) { end(); continue; }
       w.push(solver.indexOf(g.font, g.code));
       if (solver.kinds.get(g.font) === "unread") unread = true;
+      if (solver.odd.has(g.font)) odd = true;
     }
     end();
     if (out.length) lines.push(out.join(" "));
