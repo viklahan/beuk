@@ -4,6 +4,12 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-25 — How well is your book typeset?
+
+The new [typesetting grader](/grade) takes any book PDF and gives it a grade in seconds, with the numbers behind it and
+pictures of the worst lines and pages, marked. It is free and needs no account. The file is read in your browser and is
+never uploaded.
+
 ## 2026-12-25 — Add your key, without the scroll
 
 "Add your key" now opens your account page right at the key, also when you have to sign in on the way. A long shelf, export archive, device list or record of calls

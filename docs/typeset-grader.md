@@ -5,7 +5,7 @@ Grades how a book PDF is typeset. Three pieces share one core:
 - `src/grader/`: the core. `pdfjs.ts` reads letters out of pdf.js, `rows.ts` makes them into lines of words,
   `measure.ts` measures the book, `grade.ts` turns the measures into a grade. No DOM, no dependencies.
 - `node tools/typeset-grade.mjs book.pdf [--json]`: the command line. Exit code 0 graded, 2 cannot be graded, 1 failed.
-- `/grade`: the public page (`src/routes/grade-page.ts`, `client/site/grade/`). It runs the same core in the visitor's
+- `/grade`: the public page (`src/routes/grade-page.ts`, `client/grade/`). It runs the same core in the visitor's
   browser. The file is never sent anywhere.
 
 The same file always gives the same bytes back: nothing depends on time, chance or the order letters are drawn in.
@@ -64,8 +64,8 @@ The weights and curves are a judgement made with these numbers in view, not a la
 
 | File, maker | Lines over 1.5x / 2x | Stranded: widows, orphans, of turns | Uneven pairs | Grade |
 | --- | --- | --- | --- | --- |
-| Doyle, for hand binders (LaTeX) | 0.1% / 0% | 0, 0 of 56 | 1 of 35 | A+ 99 |
-| Sayers, for hand binders (LaTeX) | 0.3% / 0% | 0, 0 of 49 | 0 of 66 | A+ 99 |
+| Doyle, A Study in Scarlet, for hand binders (LaTeX) | 0.1% / 0% | 0, 0 of 56 | 1 of 35 | A+ 99 |
+| Sayers, The Unpleasantness at the Bellona Club, for hand binders (LaTeX) | 0.3% / 0% | 0, 0 of 49 | 0 of 66 | A+ 99 |
 | Short novel sample (LaTeX, 14 pages) | 0% / 0% | too few | too few | A 95 |
 | Two-column book (LaTeX) | 3.7% / 0.2% | columns | columns | B+ 88 |
 | Santa Furia, stories (LaTeX) | 4.7% / 0% | 0, 0 of 9 | too few | B 86 |

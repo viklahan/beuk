@@ -338,6 +338,15 @@ export function measureBook(input: BookRows, onLine?: (at: PageRef, y: number, r
   const tidy = (b: Box): Box => ({ x0: cent(b.x0), y0: cent(b.y0), x1: cent(b.x1), y1: cent(b.y1) });
   const put = (f: Leaf, x: Omit<Fault, 'pdfPage' | 'side'>) => faults.push({ ...f.ref, ...x, box: tidy(seenBox(x.box, f)) });
 
+  const marginOf = (f: Leaf): [number, number] => {
+    const e = edges.get(f.key)!;
+    return flip ? [cent(f.width - e.r), cent(f.width - e.l)] : [cent(e.l), cent(e.r)];
+  };
+  const gapsOf = (f: Leaf, l: Line): [number, number][] => {
+    const g = l.words.slice(1).map((w, i): [number, number] => [l.words[i]!.x1, w.x0]);
+    return (flip ? g.map(([a, b]): [number, number] => [f.width - b, f.width - a]).reverse() : g).map(([a, b]) => [cent(a), cent(b)]);
+  };
+
   const ratios: number[] = [];
   const tested: { f: Leaf; l: Line; r: number }[] = [];
   if (justified) for (const f of leaves) f.lines.forEach((l, i) => {
@@ -353,8 +362,8 @@ export function measureBook(input: BookRows, onLine?: (at: PageRef, y: number, r
   });
   if (justified && ratios.length < 60) return { ok: false, reason: 'too-little-text', detail: `${ratios.length} justified lines; at least 60 are needed`, pages };
   for (const t of tested) {
-    if (t.r > 1.5) put(t.f, { kind: 'loose', value: t.r, box: lineBox(t.l), text: spoken(t.l) });
-    else if (t.r < 0.7) put(t.f, { kind: 'tight', value: t.r, box: lineBox(t.l), text: spoken(t.l) });
+    if (t.r > 1.5) put(t.f, { kind: 'loose', value: t.r, box: lineBox(t.l), text: spoken(t.l), gaps: gapsOf(t.f, t.l), margin: marginOf(t.f) });
+    else if (t.r < 0.7) put(t.f, { kind: 'tight', value: t.r, box: lineBox(t.l), text: spoken(t.l), gaps: gapsOf(t.f, t.l), margin: marginOf(t.f) });
   }
 
   /* ---- hyphens ---- */

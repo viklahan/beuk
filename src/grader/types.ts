@@ -92,6 +92,10 @@ export interface Fault extends PageRef {
   value: number;
   box: Box;
   text: string;
+  /** loose and tight: where the word spaces stand, left to right. */
+  gaps?: [number, number][];
+  /** loose and tight: the page's left and right margin, so a picture of the line can show the whole measure. */
+  margin?: [number, number];
   /** uneven: the other page of the pair, with where its text ends. */
   mate?: PageRef & { box: Box };
 }
