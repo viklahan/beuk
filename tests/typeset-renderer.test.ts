@@ -156,6 +156,29 @@ async function read(pdf: Uint8Array): Promise<{ pages: string[]; tags: (s: strin
   for (const [, o] of d.context.enumerateIndirectObjects()) if (o instanceof PDFDict && o.get(N('S')) instanceof PDFName && o.has(N('K')) && o.has(N('P'))) { const s = String(o.get(N('S'))); count.set(s, (count.get(s) ?? 0) + 1); }
   return { pages, tags: (s) => count.get('/' + s) ?? 0, links };
 }
+/** How near a page's outer edge its last letter starts, in points: clipped or not, a letter past the text's room is lost. */
+async function edge(pdf: Uint8Array): Promise<number> {
+  const d = await PDFDocument.load(pdf, { updateMetadata: false });
+  let near = Infinity;
+  for (const p of d.getPages()) {
+    const c = p.node.Contents(), all = (c instanceof PDFArray ? c.asArray() : [c]).map((x) => d.context.lookup(x as PDFObject)).filter((x) => x instanceof PDFRawStream);
+    let m = [1, 0, 0, 1, 0, 0], tx = 0, wide = 1;
+    const kept: number[][] = [];
+    for (const op of all.map((x) => Buffer.from(decodePDFRawStream(x as PDFRawStream).decode()).toString('latin1')).join('\n').split('\n')) {
+      if (op === 'q') kept.push(m);
+      else if (op === 'Q') m = kept.pop() ?? m;
+      else if (op.endsWith(' cm')) {
+        const [a, b, cc, dd, e, g] = op.split(' ').map(Number);
+        m = [a * m[0] + b * m[2], a * m[1] + b * m[3], cc * m[0] + dd * m[2], cc * m[1] + dd * m[3], e * m[0] + g * m[2] + m[4], e * m[1] + g * m[3] + m[5]];
+      } else if (op.endsWith(' Tm')) { const t = op.split(' ').map(Number); wide = t[0]; tx = t[4]; } else {
+        const step = /^(-?[\d.]+) \S+ Td/.exec(op);
+        if (step) tx += wide * Number(step[1]);
+      }
+      if (/<[0-9A-F]+> Tj$/.test(op)) near = Math.min(near, p.getWidth() - (tx * m[0] + m[4]));
+    }
+  }
+  return near;
+}
 /** The words alone: folios off, and what the setting adds at a line's end (a space, a hyphen) with them. */
 const words = (pages: string[]) => pages.map((p, k) => p.replace(/[\s\u200b\u00ad\u2010-]/g, '').replace(new RegExp('^' + (k + 1)), '')).join('');
 
@@ -167,7 +190,7 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     const res = await fetch(url + '/render', { method: 'POST', headers: { 'content-type': 'text/html' }, body: html });
     const body = new Uint8Array(await res.arrayBuffer());
     assert.equal(res.status, 200, Buffer.from(body).toString('utf8').slice(0, 300));
-    return { ...(await read(body)), typeset: res.headers.get('x-beuk-typeset'), notes: res.headers.get('x-beuk-footnotes') };
+    return { ...(await read(body)), pdf: body, typeset: res.headers.get('x-beuk-typeset'), notes: res.headers.get('x-beuk-footnotes') };
   };
 
   test('a book comes back set: the same words, tags and links, and level pages', async () => {
@@ -234,6 +257,42 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     assert.equal(words(set.pages), words(plain.pages));
   });
 
+  test('a margin a box keeps to itself, and lines a hair off their height, leave no chapter out', async () => {
+    const kept = CHAPTERS.replace('<h1>Two</h1>', '<h1>Two</h1><div style="display: flow-root"><h2 style="margin: 36px 0 12px">Within</h2>').replace(/<\/section>\s*$/, '</div></section>');
+    const long = CHAPTERS.replace('<h1>Two</h1>', '<h1>Two</h1><p>' + 'He said that it would not do, and that no one had asked him to come so far for so little. '.repeat(120) + '</p>');
+    for (const body of [kept, long]) {
+      const html = doc(body, { head: META() + '<style>p { line-height: 20.4px !important; text-align: left !important; }</style>' });
+      const set = await print(html), plain = await print(html.replace(META(), ''));
+      assert.match(set.typeset!, /^set=[23]; paragraphs/);
+      assert.equal(words(set.pages), words(plain.pages));
+    }
+  });
+
+  test('no letter is lost: words longer than the line, text drawn wider than its type says, a cap deeper than its paragraph', async () => {
+    const big = CHAPTERS;
+    const cases: Array<[string, string, string]> = [
+      ['a long title', big.replace('<h1>Two</h1>', '<h1 style="hyphens: manual">The Donaudampfschifffahrtsgesellschaftskapitäninnen ENDZ</h1>'), ''],
+      ['a scream', big.replace('<h1>Two</h1>', '<h1>Two</h1><p>She put back her head and screamed “N' + 'o'.repeat(90) + 'ENDZ!” and the gulls went up from the roofs all at once.</p>'), ''],
+      ['a long word in large type', big.replace('<h1>Two</h1>', '<h1>Two</h1><p style="font-size: 20pt; line-height: 26pt; hyphens: manual">He signed as Donaudampfschifffahrtsgesellschaftskapitänswitwe-ENDZ and left.</p>'), ''],
+      ['capitals by the word', big, '#ps-2 p { text-transform: capitalize; }'],
+      ['a first line of its own', big, '#ps-2 p::first-line { font-variant-caps: small-caps; letter-spacing: .08em; }'],
+      ['a first letter of its own', big, '#ps-2 p::first-letter { font-size: 3em; }'],
+      ['one line beside a deep cap', big.replace('<h1>Two</h1>', '<h1>Two</h1><p style="text-align: left" class="first"><span class="dropcap" style="font-size: 60pt; line-height: 50pt">T</span>hree hours passed.</p><p style="text-align: left">' + SENTENCES[5] + ' ' + SENTENCES[0] + '</p>'), ''],
+    ];
+    for (const [name, body, css] of cases) {
+      const html = doc(body, { head: META() + '<style>' + css + '</style>' });
+      const set = await print(html);
+      assert.match(set.typeset!, /^set=[23]; /, name);
+      // (the narrower margin is 36 pt, and 3 of them are kept for what hangs)
+      assert.ok((await edge(set.pdf)) >= 33, `${name}: a letter starts ${(await edge(set.pdf)).toFixed(1)} pt from the page's edge`);
+      const source = body.replace(/<[^>]+>/g, '');
+      const letters = (t: string) => [...t.toLowerCase().normalize('NFKC').replace(/[^\p{L}]/gu, '')].sort().join('');
+      const all = letters(set.pages.join('')), want = letters(source);
+      // (a divided first letter is read twice out of today's print too)
+      assert.ok(all === want || all === letters((await print(html.replace(META(), ''))).pages.join('')), `${name}: ${all.length} letters printed of ${want.length}`);
+    }
+  });
+
   test('a language without patterns of its own is divided as the browser divides it, or not at all, and said', async () => {
     const czech = ['Loď obeplula mys krátce po úsvitu a muži na nábřeží vstali, aby se na ni podívali.', 'Téhož odpoledne dorazily první neobyčejně zmatené zprávy z protějšího břehu zálivu.', 'Moje sestra pečlivě uchovávala dopisy v plechové krabici.'];
     let k = 0;
@@ -255,6 +314,25 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
       assert.match(set.typeset!, want);
       assert.deepEqual(set.pages, plain.pages);
     }
+  });
+
+  test('a book that just prints in the time there is still prints when the engine is asked', async () => {
+    const body = CHAPTERS.replace(paras(30, 3), paras(2500, 3)), html = doc(body);
+    let ms = 0;
+    for (let k = 0; k < 2; k++) { const t = Date.now(); await print(html); ms = Math.max(ms, Date.now() - t); }
+    // too little for the engine's work beside the print's, enough for the print alone
+    const tight = await start({ RENDER_TIMEOUT_MS: String(Math.round(ms * 1.4)) });
+    try {
+      const plain = await print(html), set = await print(doc(body, { head: META() }), tight.url);
+      assert.equal(words(set.pages), words(plain.pages));
+    } finally { tight.proc.kill(); }
+  });
+
+  test('how long the engine may try leaves the plain print a job\'s whole time', () => {
+    assert.equal(ts.typesetUntil(null, false, 90_000, 0.25), 22_500);
+    assert.equal(ts.typesetUntil(4000, false, 90_000, 0.25), 22_500, 'a long book: the grace alone');
+    assert.equal(ts.typesetUntil(100, true, 90_000, 0.25), 22_500, 'notes: no telling');
+    assert.equal(ts.typesetUntil(100, false, 90_000, 0.25), 112_500 - 9500, 'a short one: all but what its print may take');
   });
 
   test('an engine out of time costs the book nothing but its setting', async () => {
