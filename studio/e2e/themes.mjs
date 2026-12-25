@@ -45,6 +45,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ONE } from './serve.mjs';
 import { startPages } from '../../deploy/renderer/spreads.mjs';
+import { planted } from './planted.mjs';
 
 const STUDIO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(STUDIO, '..');
@@ -321,7 +322,7 @@ export async function themesAudit({ browser, origin, out, check = () => {}, note
   const ctx1 = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
   await ctx1.addInitScript(() => { try { localStorage.setItem('beuk.tour.v1', 'done'); } catch { /* none */ } });
   const one = await ctx1.newPage();
-  one.on('pageerror', (e) => errors.push('1.0: ' + e));
+  one.on('pageerror', (e) => { if (!planted(e)) errors.push('1.0: ' + e); });
   await one.goto(origin + ONE);
   await one.waitForFunction(() => typeof applyBookDoc === 'function' && typeof epubFiles === 'function' && typeof PRESETS !== 'undefined', null, { timeout: 60_000 });
   const presets = await one.evaluate(() => PRESETS.map((p) => ({ id: p.id, name: p.name, theme: p.theme })));
@@ -510,7 +511,7 @@ export async function themesAudit({ browser, origin, out, check = () => {}, note
   // ---- 2.0: the Style tab's preview, the book viewer and 390 px, the theme applied by its card ----
   const openStudio = async (ctx, file) => {
     const page = await ctx.newPage();
-    page.on('pageerror', (e) => errors.push('2.0: ' + e));
+    page.on('pageerror', (e) => { if (!planted(e)) errors.push('2.0: ' + e); });
     await page.goto(origin + '/studio/');
     await page.waitForSelector('#topbar');
     await page.waitForSelector('#btnOpenBackup', { state: 'attached', timeout: 30_000 });

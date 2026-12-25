@@ -62,6 +62,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import { ONE, startServer } from './serve.mjs';
 import { covenantDumas } from './covenant-fixture.mjs';
 import { dumasOf, openTime, openTimeLine } from './open-time.mjs';
+import { planted } from './planted.mjs';
 import { themesAudit } from './themes.mjs';
 
 const STUDIO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -129,6 +130,10 @@ const CSP_LISTENER = () => {
 };
 const csp = { violations: [], errors: [] };
 
+/** The Print Interior View once the engine has set the book: until then its pages are the browser's, and the count can
+ *  still move. (#pivTypeset says which: "busy" while it sets.) */
+const pivSettled = (page) => page.waitForFunction(() => { const s = document.getElementById('pivTypeset')?.getAttribute('data-state'); return !!s && s !== 'busy'; }, null, { timeout: 120_000 });
+
 async function newContext(opts = {}) {
   const { on = browser, ...rest } = opts;
   opts = rest;
@@ -149,6 +154,7 @@ async function watch(page) {
   page.on('crash', () => csp.errors.push(`${page.url()}: the page CRASHED`));
   // (wave 7b: the error-report part throws its own probe in the page)
   page.on('pageerror', (e) => {
+    if (planted(e)) return;
     if (w7bProbe.on && /wave7b-probe/.test(String(e))) return;
     if (w7bProbe.one && new URL(page.url()).pathname === ONE) w7bProbe.oneErrors.push(String(e));
     else csp.errors.push(`${page.url()}: ${e}`);
@@ -5075,11 +5081,11 @@ const W5B_TWO_HTML = async ([sets]) => {
   for (const set of sets) out.push(hash(await window.beukPrint.html(set)));
   return out;
 };
-/** The interior view's model in 1.0's page (after a first pass: faces and pictures in). */
+/** The interior view's model in 1.0's page (after a first pass: faces and pictures in), the engine's pages set. */
 const W5B_ONE_MODEL = async ([b, sets]) => {
   applyBookDoc(JSON.parse(JSON.stringify(b)));
-  const one = () => { const m = buildPrintViewModel(); return { spreads: m.spreads, pages: m.pages.map((p) => [p.n, p.blank ? 1 : 0, p.section ? p.section.id : '', p.col]) }; };
-  one();
+  const one = async () => { await typesetFill(); const m = buildPrintViewModel(); return { spreads: m.spreads, pages: m.pages.map((p) => [p.n, p.blank ? 1 : 0, p.section ? p.section.id : '', p.col]) }; };
+  await one();
   await document.fonts.ready;
   const out = [];
   for (const set of sets) {
@@ -5087,7 +5093,7 @@ const W5B_ONE_MODEL = async ([b, sets]) => {
     for (const k of Object.keys(set)) keep[k] = JSON.parse(JSON.stringify(state[k] ?? null));
     Object.assign(state, JSON.parse(JSON.stringify(set)));
     try {
-      out.push(one());
+      out.push(await one());
     } finally {
       Object.assign(state, keep);
     }
@@ -5095,9 +5101,11 @@ const W5B_ONE_MODEL = async ([b, sets]) => {
   return out;
 };
 const W5B_TWO_MODEL = async ([sets]) => {
-  window.beukPrint.model({});
+  await window.beukPrint.model({});
   await document.fonts.ready;
-  return sets.map((s) => window.beukPrint.model(s));
+  const out = [];
+  for (const s of sets) out.push(await window.beukPrint.model(s));
+  return out;
 };
 async function w5bOpen(ctx, origin, file) {
   const page = await w5aOpen(ctx, origin, file);
@@ -5253,6 +5261,7 @@ async function wave5bHostile(origin) {
     await w5aOpenModal(page);
     await page.click('#btnOpenSpreads');
     await page.waitForFunction(() => document.getElementById('modalPrintView').classList.contains('open') && document.querySelectorAll('#pivSpread .piv-page').length > 0, null, { timeout: 60_000 });
+    await pivSettled(page);
     const spreads = await page.evaluate(() => Number((/of (\d+)/.exec(document.getElementById('pivCounter').textContent) || [0, 0])[1]));
     let pivOn = 0;
     for (let i = 0; i < Math.min(spreads, 40); i++) {
@@ -5450,6 +5459,7 @@ async function wave5bScreens(origin) {
           await w5aOpenModal(p, '#btnExport');
           await p.click('#btnOpenSpreads');
           await p.waitForFunction(() => document.getElementById('modalPrintView').classList.contains('open') && /\d/.test(document.getElementById('pivCounter').textContent));
+          await pivSettled(p);
           await p.click('#btnPivNext');
           await p.click('#btnPivNext');
           await p.evaluate(() => document.fonts.ready);
@@ -8386,7 +8396,7 @@ const nlExpect410 = new WeakMap();
 function nlWatchReader(page) {
   nlExpect410.set(page, new Set());
   page.on('crash', () => csp.errors.push(`${page.url()}: the page CRASHED`));
-  page.on('pageerror', (e) => csp.errors.push(`${page.url()}: ${e}`));
+  page.on('pageerror', (e) => { if (!planted(e)) csp.errors.push(`${page.url()}: ${e}`); });
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     const at = (m.location() && m.location().url) || '';
@@ -9071,7 +9081,7 @@ async function wave7bOneXss(srv) {
   const errs = [];
   try {
     const one = await ctx.newPage();
-    one.on('pageerror', (e) => errs.push(String(e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)));
+    one.on('pageerror', (e) => { if (!planted(e)) errs.push(String(e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); });
     one.on('console', (m) => { if (m.type() === 'error' && !/status of 40[0-9]/.test(m.text())) errs.push('console: ' + m.text() + ' ' + JSON.stringify(m.location())); });
     await one.goto(origin + ONE);
     await one.waitForFunction(() => document.documentElement.getAttribute('data-local-restore') !== 'pending', null, { timeout: 30_000 });
@@ -11131,19 +11141,23 @@ async function everyChapterChecks(origin) {
     await w5aOpenModal(page);
     await page.click('#btnOpenSpreads');
     await page.waitForFunction(() => document.getElementById('modalPrintView').classList.contains('open') && document.querySelectorAll('#pivSpread .piv-page').length > 0 && /\d/.test(document.getElementById('pivCounter').textContent), null, { timeout: 120_000 });
+    await pivSettled(page);
     const spreads = await page.evaluate(() => Number((/of (\d+)/.exec(document.getElementById('pivCounter').textContent) || [0, 0])[1]));
     // a layer counts where it is really drawn: where it covers part of the page it stands on
     let paired = 0, alone = 0, shotPaired = false, shotAlone = false;
     for (let i = 0; i < Math.min(spreads, 200); i++) {
       const on = await page.evaluate(() => {
         const area = (l) => {
-          const pg = l.closest('.piv-page') || document.getElementById('pivSpread');
-          const a = l.getBoundingClientRect(), b = pg.getBoundingClientRect();
-          return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+          const pg = (l.getRootNode().host ?? l).closest('.piv-page') || document.getElementById('pivSpread');
+          // (piece by piece: a layer in columns has a box in each, and the box around them all covers pages it is not on)
+          const b = pg.getBoundingClientRect();
+          return [...l.getClientRects()].reduce((n, a) => n + Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)), 0);
         };
         return {
           paired: [...document.querySelectorAll('#pivSpread .piv-bleed')].filter((l) => area(l) > 2000).length,
-          alone: [...document.querySelectorAll('#pivSpread .bd-layer.bd-spread')].filter((l) => !l.closest('.piv-paired') && getComputedStyle(l).display !== 'none' && area(l) > 2000).length,
+          // (a page the engine set stands in a shadow root of its own: its host stands for it where the page around it is asked)
+          alone: [...document.querySelectorAll('#pivSpread .bd-layer.bd-spread'), ...[...document.querySelectorAll('#pivSpread .piv-set > div')].flatMap((h) => [...(h.shadowRoot?.querySelectorAll('.bd-layer.bd-spread') ?? [])])]
+            .filter((l) => !(l.getRootNode().host ?? l).closest('.piv-paired') && getComputedStyle(l).display !== 'none' && area(l) > 2000).length,
           label: document.getElementById('pivCounter').textContent.trim(),
         };
       });
