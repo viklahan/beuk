@@ -11,6 +11,7 @@ that end level. It is on for every book. To set a book the old way again, turn o
 
 The Print Interior View and the hardcover now show the pages the PDF will have, set by the same engine, and follow your
 edits when you pause. Where a page can still differ, the view says which one and why.
+In an Arabic book, the running head now reads from the right there too, as it always has in the PDF.
 
 **The page count can change, and the spine with it.** The cover maker now uses the real count instead of an estimate.
 If your last PDF had another number of pages, the new one tells you both numbers: make the cover again before you upload.

@@ -62261,6 +62261,7 @@
         if (showHead) {
           const head = document.createElement("div");
           head.className = "piv-runhead";
+          head.dir = isRtlLang(state.meta.language || "en") ? "rtl" : "ltr"; /* the book's direction, as the print document's root has it: not the interface's */
           head.style.left = mLeft + "px"; head.style.right = mRight + "px"; /* over the text, as the print file's margin boxes stand: not over the page */
           head.style.fontFamily = typesetDrawn(fontStack(state.theme.headFont));
           if (state.printHeadPlace === "bottom") head.style.bottom = Math.max(2, (mg.bottom * PIV_PX - 14) / 2 + 17) + "px";
