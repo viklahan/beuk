@@ -8,7 +8,8 @@ to make well.
 
 The new [typesetting grader](/grade) takes any book PDF and gives it a grade in seconds, with the numbers behind it and
 pictures of the worst lines and pages, marked. It is free and needs no account. The file is read in your browser and is
-never uploaded.
+never uploaded. It also sees when lines were filled by moving the letters apart or together, or by making them
+wider or narrower, and counts that as soon as it is enough to notice.
 
 ## 2026-12-25 — Add your key, without the scroll
 
