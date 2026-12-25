@@ -204,6 +204,27 @@ test('signed out, /account is a calm page with Sign in and Create an account doo
   }
 });
 
+test('/account folds a long shelf: the three newest books, the rest under "N more books", and none lost', async () => {
+  const db = await createTestDb();
+  const s = await start(db, { mailer: new RecordingMailer() });
+  try {
+    const c = new Client(s.base);
+    await registerUser(c, 'shelf@example.com');
+    const shelf = async () => (await page(c, s.base, '/account')).text.split('id="shelf"')[1]!.split('</section>')[0]!;
+    const books = (html: string) => (html.match(/href="\/studio\?book=/g) ?? []).length;
+    for (let i = 0; i < 4; i++) await makeBook(c);
+    const four = await shelf();
+    assert.equal(books(four), 4);
+    assert.doesNotMatch(four, /<details/, 'four are shown: a fold would save one row');
+    for (let i = 0; i < 3; i++) await makeBook(c);
+    const [shown, folded] = (await shelf()).split('<details class="portal-more" data-more><summary>4 more books</summary>');
+    assert.equal(books(shown!), 3);
+    assert.equal(books(folded!), 4);
+  } finally {
+    await s.close();
+  }
+});
+
 test('signed in, /account is the typesetting portal: email, shelf with words + studio links, archive, readers, streak, plan, security, data, delete', async () => {
   const db = await createTestDb();
   const mailer = new RecordingMailer();

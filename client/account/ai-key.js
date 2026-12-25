@@ -224,14 +224,17 @@
     if (!uses) return add(box, el("p", { "class": "muted" }, "The record could not be read just now. Reload the page to try again."));
     if (!uses.recent.length) return add(box, el("p", { "class": "muted" }, "Never yet. Every call made with your key will be listed here."));
     add(box, el("p", {}, uses.last30Days + (uses.last30Days === 1 ? " call" : " calls") + " in the last 30 days. Your provider’s own page shows what they cost."));
-    var ul = el("ul", { "class": "portal-list" });
-    uses.recent.forEach(function (u) {
+    var ul = el("ul", { "class": "portal-list" }), rest = el("ul", { "class": "portal-list" });
+    var shown = uses.recent.length > 4 ? 3 : uses.recent.length;
+    uses.recent.forEach(function (u, i) {
       var words = el("div");
       add(words, el("span", { "class": "item-title" }, (ACTIONS[u.action] || u.action) + (u.book ? " · " + u.book : "")),
         el("span", { "class": "item-meta" }, new Date(u.at).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" }) + " · " + (NAMES[u.provider] || u.provider) + " · " + u.model + " · " + (OUTCOMES[u.outcome] || u.outcome)));
-      add(ul, add(el("li"), words));
+      add(i < shown ? ul : rest, add(el("li"), words));
     });
-    return add(box, ul);
+    add(box, ul);
+    if (rest.firstChild) add(box, add(el("details", { "class": "portal-more" }), el("summary", {}, uses.recent.length - shown + " more calls"), rest));
+    return box;
   }
 
   /* The switch for every AI tool. With no key there is nothing to turn on, but what is on can always be turned off. */
@@ -272,5 +275,15 @@
     add(root, keyForm(status.keys.length > 0), usesList(uses));
   }
 
-  refresh();
+  /* "Add your key" links to #ai-key. The browser jumps there before the card is filled and the faces are in, so the card
+     is brought back to the top once both are, unless the reader has moved by then. */
+  var card = document.getElementById("ai-key"), moved = false;
+  function land() {
+    if (card && !moved && location.hash === "#ai-key") card.scrollIntoView();
+  }
+  ["wheel", "touchstart", "pointerdown", "keydown"].forEach(function (e) {
+    addEventListener(e, function () { moved = true; }, { passive: true, once: true });
+  });
+  refresh().then(land);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(land);
 })();

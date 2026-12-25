@@ -463,7 +463,20 @@
         return;
       }
       sessionList.textContent = "";
-      r.data.sessions.forEach(function (s) { if (s && typeof s === "object") sessionList.appendChild(sessionRow(s)); });
+      /* This device and the next two; the rest fold away. */
+      var rows = r.data.sessions.filter(function (s) { return s && typeof s === "object"; });
+      rows.sort(function (a, b) { return (b.current ? 1 : 0) - (a.current ? 1 : 0); });
+      var shown = rows.length > 4 ? 3 : rows.length;
+      rows.slice(0, shown).forEach(function (s) { sessionList.appendChild(sessionRow(s)); });
+      if (rows.length === shown) return;
+      var more = document.createElement("details"), sum = document.createElement("summary"), rest = document.createElement("ul");
+      more.className = "portal-more";
+      rest.className = "portal-list sessions";
+      sum.textContent = (rows.length - shown) + " more devices";
+      rows.slice(shown).forEach(function (s) { rest.appendChild(sessionRow(s)); });
+      more.appendChild(sum);
+      more.appendChild(rest);
+      sessionList.parentNode.insertBefore(more, sessionList.nextSibling);
     });
   }
 

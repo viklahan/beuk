@@ -5553,6 +5553,18 @@ The same Compose file runs locally — only `.env` differs.
   and Twitter card tags over one 1200 × 630 preview image
   (`client/site/og.png`).
 
+## Page files carry their hash, because the edge keeps them 4 hours (2026-12-25)
+
+- The app answers its CSS and JS with `Cache-Control: no-cache`, but the edge replaces that with `max-age=14400`
+  (measured on beuk.studio on 2026-12-25: `/byok`, `/account`, `/site` and `/help/warmth.css`). HTML is not cached. So
+  after a deploy a returning browser draws the new page with the old files: the new `/byok` came up garbled and still.
+- `assetHref('/account/account.css')` (`src/warmth/asset-href.ts`) gives the address with the hash of the file's bytes
+  as `?v=`. `/byok`, `/account` and the blog's sheet use it; Help has hashed paths of its own (`src/help/assets.ts`).
+  A new server-rendered page should link its files through it.
+- Still at plain addresses: the School, legal and ARC pages, the static pages under `client/site`, `client/support`,
+  `client/thanks` and `client/reset`, and the font sheets. The edge's Browser Cache TTL set to "Respect Existing
+  Headers" would cover those.
+
 ## The writer's AI key: one place, used everywhere (2026-12-22)
 
 - To writers these tools are BYOK (V, 2026-12-22): Aris is Beuk's own editor, who uses no key and no outside AI. The
