@@ -8,7 +8,7 @@
 import { compose } from "./compose.js";
 import type { LanguageModel } from "./language.js";
 import { boxOf, frameOf, picture, type Box, type Frame, type ShapeReader } from "./shape.js";
-import type { LegacyDocument, LegacyFont } from "./types.js";
+import type { GlyphShape, LegacyDocument, LegacyFont } from "./types.js";
 
 /** One code of one font, and what is thought of it. */
 export interface Code {
@@ -35,9 +35,50 @@ export interface Solution {
   fonts: { id: string; name: string; kind: "legacy" | "plain" | "no shapes"; codes: number; frame: Frame | null; note?: string }[];
 }
 
-const SHAPE_WEIGHT = 1;
+const SHAPE_WEIGHT = +(globalThis.process?.env?.SW ?? 3);
 const SHAPE_FLOOR = -11;
 const BAD = 9;
+/** However often a code is used, the words speak with the weight of this many: an unusual spelling repeated all over a
+ *  book is still one habit of its writer, not hundreds of proofs. */
+const VOICES = +(globalThis.process?.env?.VO ?? 2);
+/** Two codes that look different seldom mean the same. */
+const TWICE = +(globalThis.process?.env?.TW ?? 10);
+
+/** Letters a font for an Indian script hardly ever holds: the drawing must be very clear. */
+function unlikely(label: string): number {
+  if (/^[A-Za-z]$/.test(label)) return 2.5;
+  return "|_\\~<>@#©§°{}".includes(label) ? 3 : 0;
+}
+
+/** Ink smaller than any dot of a letter: some fonts pad their letters with such specks. */
+function isSpeck(s: GlyphShape): boolean {
+  const b = boxOf(s.contours);
+  return !b || (b.x1 - b.x0 < 0.03 && b.y1 - b.y0 < 0.03);
+}
+
+/** The hollow upright box that stands for "no such letter". */
+function isBox(s: GlyphShape): boolean {
+  if (s.contours.length !== 2) return false;
+  return s.contours.every((c) => {
+    if (c.length < 8 || c.length > 14) return false;
+    const b = boxOf([c]);
+    if (!b) return false;
+    for (let i = 0; i < c.length; i += 2) {
+      const onX = Math.min(Math.abs(c[i] - b.x0), Math.abs(c[i] - b.x1)), onY = Math.min(Math.abs(c[i + 1] - b.y0), Math.abs(c[i + 1] - b.y1));
+      if (onX > 0.01 || onY > 0.01) return false;
+    }
+    return b.y1 - b.y0 > 0.25;
+  });
+}
+
+const HABIT = 0.2;
+const bareCache = new Map<string, string>();
+/** A label without its nasal and nukta dots. */
+function bare(label: string): string {
+  let b = bareCache.get(label);
+  if (b === undefined) { b = label.length > 1 ? label.replace(/[ँं\u093c]/g, "") : label === "ँ" ? "ं" : label; bareCache.set(label, b); }
+  return b;
+}
 
 export class Solver {
   codes: Code[] = [];
@@ -47,9 +88,33 @@ export class Solver {
 
   constructor(private doc: LegacyDocument, private reader: ShapeReader, private models: LanguageModel[]) {}
 
+  /** Spaces that do not look like spaces: a code with no ink, or the empty box a font draws for a letter it lacks. */
+  private blanks(): void {
+    const used = new Map<string, number>();
+    let all = 0;
+    for (const p of this.doc.paragraphs) for (const g of p) if (g.code !== -1) { all++; const k = g.font + "\n" + g.code; used.set(k, (used.get(k) ?? 0) + 1); }
+    const inFont = new Map<string, number>();
+    for (const [k, n] of used) { const f = k.slice(0, k.lastIndexOf("\n")); inFont.set(f, (inFont.get(f) ?? 0) + n); }
+    const space = (font: string, code: number) => {
+      const f = this.doc.fonts.get(font)!, s = f.shapes.get(code), said = f.said.get(code) ?? "";
+      if (/^\s$/.test(said) && (!s || !s.contours.length || isBox(s))) return true;
+      return !!s && isBox(s) && used.get(font + "\n" + code)! > 0.04 * inFont.get(font)!;
+    };
+    if (!all) return;
+    const known = new Map<string, boolean>();
+    for (const p of this.doc.paragraphs) for (const g of p) {
+      if (g.code === -1) continue;
+      const k = g.font + "\n" + g.code;
+      let is = known.get(k);
+      if (is === undefined) known.set(k, (is = space(g.font, g.code)));
+      if (is) g.code = -1;
+    }
+  }
+
   indexOf(font: string, code: number): number { return this.at.get(font + "\n" + code) ?? -1; }
 
   solve(progress?: (done: number) => void): Solution {
+    this.blanks();
     const fonts = this.readFonts();
     this.gatherWords();
     const totals = this.models.map((m) => { this.lm = m; return this.words.reduce((a, _, i) => a + this.wordScore(i), 0); });
@@ -84,11 +149,16 @@ export class Solver {
         this.at.set(id + "\n" + code, this.codes.length);
         const said = font.said.get(code) ?? "";
         const look = read.looks.get(code);
+        if (read.kind === "legacy" && !look) {
+          // nothing drawn, or a speck that only pushes its neighbours apart
+          this.codes.push({ font: id, code, count: n, fixed: true, label: "", candidates: [], margin: Infinity, second: "" });
+          continue;
+        }
         if (read.kind !== "legacy" || !look) {
           this.codes.push({ font: id, code, count: n, fixed: true, label: said, candidates: [], margin: Infinity, second: "" });
           continue;
         }
-        const list = Array.from(look, (v, i) => ({ label: this.reader.labels[i], shape: Math.max(v, SHAPE_FLOOR) * SHAPE_WEIGHT }))
+        const list = Array.from(look, (v, i) => ({ label: this.reader.labels[i], shape: Math.max(v - unlikely(this.reader.labels[i]), SHAPE_FLOOR) * SHAPE_WEIGHT }))
           .sort((a, b) => b.shape - a.shape);
         const cut = list.filter((c, i) => i < 8 || (i < 40 && c.shape > -9));
         this.codes.push({ font: id, code, count: n, fixed: false, label: cut[0].label, candidates: cut, margin: 0, second: "" });
@@ -100,7 +170,7 @@ export class Solver {
   /** Reads a font's shapes, and tells an ordinary font (its letters are what it says) from a legacy one. */
   private readFont(font: LegacyFont, count: Map<number, number>): { kind: "legacy" | "plain" | "no shapes"; frame: Frame | null; looks: Map<number, Float32Array> } {
     const looks = new Map<number, Float32Array>();
-    const codes = [...count.keys()].filter((c) => font.shapes.get(c)?.contours.length);
+    const codes = [...count.keys()].filter((c) => font.shapes.get(c)?.contours.length && !isSpeck(font.shapes.get(c)!));
     if (!codes.length) return { kind: "no shapes", frame: null, looks };
     const boxes: Box[] = [], weight: number[] = [];
     for (const c of codes) { const b = boxOf(font.shapes.get(c)!.contours); if (b) { boxes.push(b); weight.push(count.get(c)!); } }
@@ -165,6 +235,24 @@ export class Solver {
     return (this.lm.score(text) - BAD * bad) * Math.sqrt(w.count);
   }
 
+  /** Labels the shape reader did not think of, but that the words ask for. */
+  private propose(c: number, words: number[]): void {
+    const code = this.codes[c], was = code.label;
+    const few = words.slice(0, 5);
+    const known = new Set(code.candidates.map((k) => k.label));
+    const found: { label: string; s: number }[] = [];
+    for (const label of this.reader.labels) {
+      if (known.has(label) || label < "\u0100") continue;
+      code.label = label;
+      let s = 0;
+      for (const w of few) s += this.wordScore(w);
+      found.push({ label, s });
+    }
+    code.label = was;
+    found.sort((a, b) => b.s - a.s);
+    for (const f of found.slice(0, 5)) code.candidates.push({ label: f.label, shape: SHAPE_FLOOR * SHAPE_WEIGHT });
+  }
+
   private sweep(round: number): number {
     let changed = 0;
     const order = this.codes.map((_, i) => i).filter((i) => !this.codes[i].fixed)
@@ -174,11 +262,24 @@ export class Solver {
       const code = this.codes[c];
       const words = this.wordsOf[c].slice(0, cap);
       const was = code.label;
-      let live = code.candidates.map((k) => ({ ...k, total: k.shape }));
-      if (!live.some((k) => k.label === was)) live.push({ label: was, shape: SHAPE_FLOOR, total: SHAPE_FLOOR });
+      if (round < 2) this.propose(c, words);
+      const taken = new Set<string>();
+      this.codes.forEach((o, i) => { if (i !== c && o.font === code.font) taken.add(o.label); });
+      const top1 = code.candidates[0].shape;
+      let live = code.candidates.map((k) => ({
+        label: k.label, prior: k.shape - (taken.has(k.label) && k.shape < top1 - 1.5 * SHAPE_WEIGHT ? TWICE : 0), words: 0, total: 0,
+      }));
+      if (!live.some((k) => k.label === was)) live.push({ label: was, prior: SHAPE_FLOOR * SHAPE_WEIGHT - TWICE, words: 0, total: 0 });
+      let seen = 0;
       for (let from = 0; from < words.length; from += 12) {
         const part = words.slice(from, from + 12);
-        for (const k of live) { code.label = k.label; for (const w of part) k.total += this.wordScore(w); }
+        for (const w of part) seen += Math.sqrt(this.words[w].count);
+        const weight = Math.min(1, VOICES / seen);
+        for (const k of live) { code.label = k.label; for (const w of part) k.words += this.wordScore(w); }
+        // whether a nasal dot is written is a habit of time and house (नाही, नाहीं): there the drawing decides
+        const group = new Map<string, number>();
+        for (const k of live) { const g = bare(k.label); group.set(g, Math.max(group.get(g) ?? -Infinity, k.words)); }
+        for (const k of live) { const best = group.get(bare(k.label))!; k.total = k.prior + (best - HABIT * (best - k.words)) * weight; }
         const top = Math.max(...live.map((k) => k.total));
         const kept = live.filter((k) => k.total > top - 40);
         live = kept.length > 1 ? kept : live.sort((a, b) => b.total - a.total).slice(0, 2);

@@ -141,7 +141,9 @@ export class LanguageModel {
         } else total += j - i > 1 ? spell - 1.2 : spell;
         i = j;
       } else {
-        total += this.at(s, i + 1);
+        // marks and figures follow habits, not spelling: weak evidence, except in the middle of a word
+        const inside = i > 0 && i < n - 1 && isLetter(text.charCodeAt(i - 1)) && isLetter(text.charCodeAt(i + 1));
+        total += this.at(s, i + 1) * (inside ? 1 : 0.4) - (inside ? 2 : 0);
         i++;
       }
     }
