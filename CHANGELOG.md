@@ -4,6 +4,12 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-25: Formulas in a Word file are kept
+
+A formula in a Word manuscript used to disappear when the book was brought in, and Beuk said nothing was missing. It now comes
+in as text on one line, where you put it: a fraction as a/b, powers and indexes raised and lowered, a root with √. The
+import report says how many formulas were set this way, and counts their letters with the rest of the book.
+
 ## 2026-12-25 — Nine more Indian languages for your book
 
 You can now write a book in Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri (in Meetei Mayek), Sanskrit, Santali (in
