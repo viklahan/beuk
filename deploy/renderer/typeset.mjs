@@ -212,6 +212,35 @@ export function typesetMisfits(set, plan, starts, finalStart, pageCount) {
   return { bad, pages };
 }
 
+/** The document with only the given sections in it. */
+export function onlySections(html, ids) {
+  let out = '';
+  let pos = 0;
+  for (const s of sectionSlices(html)) {
+    if (ids.includes(s.id)) continue;
+    out += html.slice(pos, s.at);
+    pos = s.at + s.html.lastIndexOf('</section>') + '</section>'.length;
+  }
+  return out + html.slice(pos);
+}
+
+/** The set section that makes Chromium shrink the whole book, or null when
+ *  no single one does. The PDF only says that the book was shrunk, so the
+ *  sections are printed by halves: each trial holds half of what is left,
+ *  all of them together less than the book once more. `shrinks(html)`
+ *  prints a document and says whether it was; `ms()`: the time left. */
+export async function shrinkingSection(html, ids, shrinks, ms) {
+  let left = ids.slice();
+  let sure = false;
+  while (left.length > 1) {
+    if (ms() < 500) return null;
+    const half = left.slice(0, left.length >> 1);
+    sure = await shrinks(onlySections(html, half));
+    left = sure ? half : left.slice(half.length);
+  }
+  return left.length && (sure || await shrinks(onlySections(html, left))) ? left[0] : null;
+}
+
 /** How large Chromium printed the document, 1 being true to size: it
  *  shrinks the whole of one that is wider than its page (every page
  *  opens with the device scale, then this one). A drawing's own stream

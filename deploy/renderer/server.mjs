@@ -52,7 +52,7 @@ import { bleedConfig, applyBleed } from './bleed.mjs';
 import { headsConfig, withHeadsCss, pageHeads, headTexts, headsDocument, stampHeads, pageCountOf } from './heads.mjs';
 import { footnoteConfig, measureNotes, settleFootnotes, placedHtml, misplaced, withRefMap, readDests, placementsIn, stampFootnotes, footnoteHeader, FALLBACK } from './footnotes.mjs';
 
-import { typesetConfig, typesetBook, typesetHtml, typesetNotes, typesetMisfits, typesetHeader, printScale, scaleLines, typesetUntil } from './typeset.mjs';
+import { typesetConfig, typesetBook, typesetHtml, typesetNotes, typesetMisfits, typesetHeader, printScale, shrinkingSection, scaleLines, typesetUntil } from './typeset.mjs';
 
 // The share of the job's time the typesetting engine may take; past it the
 // book prints as it does without the engine.
@@ -437,7 +437,12 @@ async function printBook(given, asked, account, last) {
       for (let again = 0; out ? out.misfits : set; again++) {
         // set once more, knowing how the pages fell and without what did
         // not come out; if that does not hold either, today's output
-        const small = out && out.misfits.bad.some((b) => b.reason === 'shrunk');
+        let small = out && out.misfits.bad.some((b) => b.reason === 'shrunk');
+        if (small && again < 3) {
+          // one section may cost the book itself, not the engine
+          const id = await shrinkingSection(html, [...set.sections.keys()], async (h) => shrunk(await printDoc(h)), () => Math.min(started + TIMEOUT_MS * TYPESET_SHARE, until) - Date.now());
+          if (id) { out.misfits.bad = [{ id, reason: 'shrunk' }]; small = false; console.log('typeset: ' + id + ' made Chromium shrink the book; left out'); }
+        }
         if (small) lapse('shrunk');
         // (each round leaves out what did not hold, so it ends; but not at the cost of the job)
         else if (!out || again > 3 || (again > 1 && Date.now() - started > TIMEOUT_MS * TYPESET_SHARE)) lapse(out ? 'print' : 'print-notes');

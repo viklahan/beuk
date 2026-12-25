@@ -342,6 +342,8 @@ class Reader {
   /** How far down the last drop cap reaches, and the room it takes from the lines beside it. */
   private capOf: Element | null = null;
   private cap: { bottom: number; width: number } | null = null;
+  /** How far below its paragraph's top the box of a cap just read reaches. */
+  private capBox = 0;
 
   /** What stands between an element and its children: 'text' (a paragraph), 'blocks' or 'mixed'. */
   private inside(el: Element): 'text' | 'blocks' | 'mixed' | 'nothing' {
@@ -504,9 +506,14 @@ class Reader {
       const c = this.css(f);
       if (c.float !== (css.direction === 'rtl' ? 'right' : 'left')) continue;
       const q = f.getBoundingClientRect(), bottom = q.bottom + num(c.marginBottom);
+      this.capBox = Math.max(this.capBox, q.bottom - r.top);
       if (bottom > r.bottom + 0.01) { this.capOf = f; this.cap = { bottom, width: q.width + num(c.marginLeft) + num(c.marginRight) }; }
       break;
     }
+    // (a cap's own box is deeper than the lines beside it, by a margin taken off again below. Where that box does not fit
+    // on the page Chromium prints the cap on the next one, and the lines it pushes aside there run out of the page: the
+    // whole book was shrunk for it. On a screen nothing shows)
+    if (this.capBox) { item.beside = Math.max(item.beside ?? 0, Math.min(this.capBox, this.page.height)); this.capBox = 0; }
     if (item.whole) {
       item.lineHeight = r.height;
       if (this.refs.size) {
@@ -648,6 +655,7 @@ class Reader {
       floatLines = Math.max(1, Math.ceil(low / lh - 0.01));
       capWidth = f.width + num(fc.marginLeft) + num(fc.marginRight);
       this.capOf = (float as { el: Element }).el;
+      this.capBox = f.bottom - r.top - padTop;
       this.cap = { bottom: r.top + padTop + low, width: capWidth };
       if (r.height - padTop < low - 0.5) return null; // the cap reaches past its paragraph into the next: left as it is
     } else {

@@ -46,6 +46,18 @@ test('a section that printed otherwise than it was set is found', () => {
   assert.deepEqual(ts.typesetMisfits(set, plan, at(0, 1, 4), at(0, 2, 7), 6).bad, [{ id: 'ps-2', reason: 'side' }]);
 });
 
+test('the one section that makes the book shrink is found by halves, in the time there is', async () => {
+  const ids = Array.from({ length: 23 }, (_, k) => 'ps-' + k);
+  const html = '<html><body>' + ids.map((id) => `<section class="print-sec" id="${id}"><p>${id}.</p></section>`).join('\n') + '</body></html>';
+  for (const bad of ['ps-0', 'ps-7', 'ps-22', null]) {
+    let prints = 0;
+    const found = await ts.shrinkingSection(html, ids, async (h: string) => { prints += 1; assert.match(h, /^<html><body>[^]*<\/body><\/html>$/); return !!bad && h.includes(`>${bad}.<`); }, () => 60000);
+    assert.equal(found, bad);
+    assert.ok(prints <= 6, `${prints} prints`);
+  }
+  assert.equal(await ts.shrinkingSection(html, ids, async () => true, () => 0), null, 'out of time: no answer, and the engine is off');
+});
+
 /* ------------------------------ the real server ------------------------------ */
 
 const CHROMIUM = [process.env.RENDER_CHROMIUM_BIN, process.env.CHROMIUM, '/opt/pw-browsers/chromium', '/usr/bin/chromium'].find((p) => p && existsSync(p));
@@ -356,6 +368,18 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
       // the others are true to size, where today the whole book is shrunk
       assert.ok(Math.abs(ts.printScale(set.pdf) - 1) < 0.001 && ts.printScale(plain.pdf) < 0.95, `${name}: ${ts.printScale(set.pdf)} against ${ts.printScale(plain.pdf)}`);
     }
+  });
+
+  test('a drop cap whose box does not fit on the page goes to the next with its paragraph, and the book is not shrunk', async () => {
+    const chapters = Array.from({ length: 42 }, (_, k) => `<section class="print-sec chapter-sec" id="ps-${k}"><div style="height: ${560 + k * 3}px; break-inside: avoid"></div>` +
+      `<p class="first"><span class="dropcap deep">T</span>he office. ${SENTENCES[k % 3]} ${SENTENCES[5]} ${SENTENCES[2]}</p>\n${paras(4, k)}</section>`).join('\n');
+    const css = '<style>body { text-align: left !important; hyphens: manual !important; } .first .deep { font-size: 62pt; line-height: 80pt; margin-bottom: -30pt; padding-right: 60pt; }</style>';
+    const set = await print(doc(chapters, { head: META() + css })), plain = await print(doc(chapters, { head: css }));
+    assert.match(set.typeset!, /^set=42; paragraphs/);
+    assert.ok(Math.abs(ts.printScale(set.pdf) - 1) < 0.001, `scale ${ts.printScale(set.pdf)}, today ${ts.printScale(plain.pdf)}`);
+    // (today some of these caps are printed on the page after their paragraph, so the order of the letters differs)
+    assert.equal([...words(set.pages)].sort().join(''), [...words(plain.pages)].sort().join(''));
+    assert.equal(words(set.pages).match(/Theoffice/g)?.length, 42);
   });
 
   test('a language without patterns of its own is divided as the browser divides it, or not at all, and said', async () => {

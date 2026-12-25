@@ -470,6 +470,32 @@ test('page breaking: a note stands on its reference\'s page, and the text above 
   assert.ok(p.depth + p.notes.area <= 103 + EPS && paged.pages[1].line >= 7);
 });
 
+test('page breaking: what stands beside an item (a drop cap\'s box, a note in the margin) ends on the item\'s page', () => {
+  let seed = 7, held = 0;
+  const rnd = (a: number, b: number) => { seed = (seed * 1103515245 + 12345) % 2147483648; return a + ((seed >> 9) % (b - a + 1)); };
+  for (let n = 0; n < 1500; n++) {
+    const height = rnd(9, 16) * LH + rnd(0, 9);
+    const items = Array.from({ length: rnd(3, 9) }, () => {
+      const l = rnd(2, 9), space = rnd(0, 2) * 4;
+      return rnd(0, 3) ? para([l, l + 1], [0, rnd(1, 9) * 1e4], { before: space, stretch: space, shrink: space / 2, ...(rnd(0, 2) ? {} : { beside: rnd(1, 8) * LH + rnd(0, 9) }) })
+        : box(rnd(8, 60), { before: space, stretch: space, shrink: space / 2 });
+    });
+    const paged = paginate(items, { height, pitch: LH, verso: false }, DEFAULTS);
+    if (!paged) continue;
+    paged.pages.forEach((p, k) => {
+      const next = paged.pages[k + 1] ?? { item: items.length, line: 0 };
+      let y = 0;
+      for (let i = p.item; i < items.length && (i < next.item || (i === next.item && next.line)); i++) {
+        const it = items[i], first = i === p.item, from = first ? p.line : 0;
+        y += (first ? 0 : it.before) + p.give.reduce((a, g) => a + (g.item === i ? g.by : 0), 0);
+        if (it.beside && !from) { held += 1; assert.ok(y + it.beside <= height + EPS, `case ${n}, page ${k + 1}: ${y} + ${it.beside} of ${height}`); }
+        y += ((i === next.item ? next.line : it.variants[paged.chosen[i]].lines) - from) * it.lineHeight;
+      }
+    });
+  }
+  assert.ok(held > 1000, `${held} seen`);
+});
+
 test('letter width: a line\'s stand-in spacing becomes the true width of its letters, and it still fills its room', () => {
   // a page 100px high with its column at 10px: one line of two runs (the second a ligature, as Chromium marks it), five
   // letters 20px apart with 0.4px of stand-in each, then a line that is not to be touched

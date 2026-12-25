@@ -42,7 +42,8 @@ export interface Item {
   /** One line that reads as the title of what follows, though the book does not mark it as a heading: best not left at
    *  a page's foot without two lines of that. */
   leads?: boolean;
-  /** A note in the margin beside it, reaching this far below its top; it must end on the same page. */
+  /** What stands beside it (a note in the margin, the box of a drop cap) reaches this far below its top; it must end on
+   *  the same page. */
   beside?: number;
   variants: Variant[];
 }
@@ -95,7 +96,7 @@ const EPS = 0.35;
 const unfilled = (lines: number): number => COST.loose * Math.min(1, Math.max(0.2, lines) ** 2) + COST.hole * lines;
 
 interface Pick { item: number; v: number; prev: Pick | null }
-interface Combo { extra: number; cost: number; picks: Pick | null }
+interface Combo { extra: number; cost: number; picks: Pick | null; reach: number } // reach: how far down what stands beside the items goes
 interface State {
   cost: number; item: number; v: number; line: number;
   verso: boolean; short: number; // of the facing left-hand page; -1: nothing to match
@@ -126,8 +127,8 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
   push({ cost: 0, item: 0, v: -1, line: 0, verso: setup.verso, short: -1, carry: [], prev: null, picks: null, end: null });
 
   const expand = (st: State) => {
-    let combos: Combo[] = [{ extra: 0, cost: 0, picks: null }];
-    let h = 0, stretch = 0, shrink = 0, reach = 0;
+    let combos: Combo[] = [{ extra: 0, cost: 0, picks: null, reach: 0 }];
+    let h = 0, stretch = 0, shrink = 0;
     let closed = false;
     let spare: State | null = null; // the cheapest end when no proper one exists
     const keep = (s: State) => { if (!spare || s.cost < spare.cost) spare = s; };
@@ -139,15 +140,19 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
       if (n === undefined) { n = pageNotes(st.carry, allNotes.slice(startRefs, refs), setup.notes); memo.set(refs, n); }
       return n;
     };
-    /** Ends the page at (item, v, line); `depth` without the combos' own lines. */
-    const close = (item: number, v: number, line: number, depth: number, extraCost: number, refs: number, kind: 'auto' | 'avoid' | 'page' | 'end') => {
+    /** Ends the page at (item, v, line); `depth` without the combos' own lines, `beside` how far down what stands beside
+     *  the item it ends in goes, without them either. */
+    const close = (item: number, v: number, line: number, depth: number, extraCost: number, refs: number, kind: 'auto' | 'avoid' | 'page' | 'end', beside = 0) => {
       const notes = notesTo(refs);
       const room = notes && notes.area ? height - notes.area : height;
       const open = kind === 'page' || kind === 'end';
       const displaced = notes && notes.displaced ? COST.displaced : 0;
       for (const c of combos) {
         const d = depth + c.extra;
-        if (d - shrink > room + EPS || reach + c.extra - shrink > room + EPS) continue;
+        const reach = beside ? Math.max(c.reach, beside + c.extra) : c.reach;
+        if (d - shrink > room + EPS || reach > room + EPS) continue;
+        // (what the page's spaces give moves the item, and what stands beside it; what they take may all be below it)
+        const out = (need: number) => reach > 0 && reach + Math.max(0, need) > room + EPS;
         const to = (cost: number, need: number, short: number, matched: number): State => ({
           cost: st.cost + c.cost + extraCost + displaced + cost, item, v, line, verso: !st.verso, short: st.verso ? matched : -1,
           carry: notes ? notes.carry : [], prev: st, picks: c.picks, end: { depth: d + need, need, short, open, notes },
@@ -167,12 +172,13 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
         }
         if (kind === 'avoid') {
           const lines = Math.max(0, (full - d) / pitch);
-          keep(to(COST.loose * 20 + COST.hole * lines, Math.min(0, room - d), lines, -1));
+          if (!out(Math.min(0, room - d))) keep(to(COST.loose * 20 + COST.hole * lines, Math.min(0, room - d), lines, -1));
           continue;
         }
         if (notes && notes.area) {
           // the notes stand on the foot of the page: it is level whatever the text above them does
           const need = Math.min(0, room - d), gap = Math.max(0, room - d) / pitch;
+          if (out(need)) continue;
           if (gap <= 3) {
             push(to(give(need) + COST.noteGap * gap * gap + (st.verso ? 0 : st.short > 0 ? COST.uneven * st.short : 0), need, 0, 0));
             closed = true;
@@ -184,6 +190,7 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
           let need = full - s * pitch - d;
           if (Math.abs(need) <= EPS) need = 0;
           else if (need > stretch + EPS || need < -shrink - EPS) continue;
+          if (out(need)) continue;
           let cost = give(need) + (s ? COST.short * s ** 2.7 : 0);
           if (!st.verso && st.short >= 0 && Math.abs(st.short - s) > 0.05) cost += COST.uneven * Math.abs(st.short - s);
           push(to(cost, need, s, s));
@@ -192,7 +199,7 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
         if (any) { closed = true; continue; }
         // as near a full page as its spaces allow, and never deeper than the page
         const need = Math.max(-shrink, Math.min(stretch, full - d));
-        if (d + need > room + EPS) continue;
+        if (d + need > room + EPS || out(need)) continue;
         const short = Math.max(0, Math.round(((full - d - need) / pitch) * 10) / 10);
         const facing = !st.verso && st.short >= 0 ? COST.uneven * Math.abs(st.short - short) : 0;
         keep(to(unfilled(short) + facing, need, short, short));
@@ -211,7 +218,7 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
       if (from) h += it.splitHead;
       else if (first) { h += it.head + (it.sink ? it.before : 0); if (it.sink) { stretch += it.stretch; shrink += it.shrink; } }
       else { h += it.before; stretch += it.stretch; shrink += it.shrink; }
-      if (it.beside && !from) reach = Math.max(reach, h + it.beside);
+      const beside = it.beside && !from ? h + it.beside : 0;
       const vs = from ? [st.v] : it.variants.map((_, k) => k);
       const baseCost = it.variants[base[j]].cost;
       if (!it.whole) {
@@ -229,12 +236,13 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
             if (above < it.orphans) cost += COST.few;
             if (below < it.widows) cost += COST.few;
             if (va.hyphens && va.hyphens[l - 1]) cost += st.verso ? COST.hyphenFoot : COST.turn;
-            close(j, v, l, depth, cost, refs, 'auto');
+            close(j, v, l, depth, cost, refs, 'auto', beside);
           }
         }
       }
       if (it.leads && !from) since = 0;
       else since += it.whole && it.lineHeight > 1.5 * pitch ? 2 : it.variants[base[j]].lines;
+      if (beside) for (const c of combos) c.reach = Math.max(c.reach, beside + c.extra);
       const baseLines = it.variants[from ? st.v : base[j]].lines - from;
       h += baseLines * it.lineHeight;
       if (vs.length > 1) {
@@ -243,12 +251,12 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
           const extra = Math.round((c.extra + (it.variants[v].lines - baseLines) * it.lineHeight) * 100) / 100;
           const cost = c.cost + it.variants[v].cost - baseCost;
           const had = next.get(extra);
-          if (!had || cost < had.cost) next.set(extra, { extra, cost, picks: { item: j, v, prev: c.picks } });
+          if (!had || cost < had.cost) next.set(extra, { extra, cost, picks: { item: j, v, prev: c.picks }, reach: c.reach });
         }
         combos = [...next.values()].sort((p, q) => p.extra - q.extra);
         // more than a few lines either way is never worth its cost, and the list must stay short
         if (combos.length > 15) combos = combos.filter((c) => Math.abs(c.extra) <= 5.01 * pitch);
-      } else combos = combos.map((c) => ({ extra: c.extra, cost: c.cost, picks: { item: j, v: vs[0], prev: c.picks } }));
+      } else combos = combos.map((c) => ({ extra: c.extra, cost: c.cost, picks: { item: j, v: vs[0], prev: c.picks }, reach: c.reach }));
       if (h + combos[0].extra - shrink > height + EPS) break;
     }
     if (j >= items.length) close(items.length, -1, 0, h + (setup.tail ?? 0), 0, refsBefore[items.length], 'end');
@@ -283,7 +291,15 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
   for (let k = 0; k < pages.length; k++) {
     const to = chain[k + 1];
     const end = to.end!, room = end.notes && end.notes.area ? height - end.notes.area : height;
-    pages[k].give = spreadGive(items, chosen, pages[k], to.item, to.line, end.need, pitch, end.open || (end.notes && end.notes.area) ? room - end.depth : null);
+    // what stands beside an item stays on the page too when the spaces are shared out
+    let y = 0, reach = end.depth;
+    for (let i = pages[k].item; i < items.length && (i < to.item || (i === to.item && to.line)); i++) {
+      const it = items[i], first = i === pages[k].item, from = first ? pages[k].line : 0;
+      y += from ? it.splitHead : first ? it.head + (it.sink ? it.before : 0) : it.before;
+      if (it.beside && !from) reach = Math.max(reach, y + it.beside);
+      y += ((i === to.item && to.line ? to.line : it.variants[chosen[i]].lines) - from) * it.lineHeight;
+    }
+    pages[k].give = spreadGive(items, chosen, pages[k], to.item, to.line, end.need, pitch, end.open || (end.notes && end.notes.area) ? Math.max(0, room - reach) : null);
     pages[k].depth += pages[k].give.reduce((a, g) => a + g.by, 0) - end.need;
   }
   return { cost: last.cost, chosen, pages };
