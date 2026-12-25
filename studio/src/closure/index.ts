@@ -1424,7 +1424,8 @@ function resumeBody(r: Response): Response {
 function pageWorker(this: unknown, url: string | URL, opts?: WorkerOptions): Worker {
   const W = (globalThis as { Worker?: typeof Worker }).Worker;
   if (typeof W !== 'function') throw new TypeError('no Worker');
-  return new W(url === 'assets/rsdoc.js' ? '/assets/rsdoc.js' : url, opts);
+  // (the import's reader of old Indian fonts, BEUK:legacyfont, is asked for the same way, and fetches its data beside itself)
+  return new W(url === 'assets/rsdoc.js' || url === 'assets/legacyrescue.js' ? '/' + url : url, opts);
 }
 /** Review of 5c (Minor 2): the crypto 1.0's lifted code reads — the page's, with subtle.digest resuming in the session. */
 const closureCrypto = {
