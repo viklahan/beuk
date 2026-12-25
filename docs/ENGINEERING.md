@@ -8445,6 +8445,48 @@ or browser safeguards) need a person. The report is where an integration
 starts, not a verdict: the suites, the page self-checks and a review decide.
 Details and the known answers from both 2026-12 drops: `tools/gemini-drop/README.md`.
 
+## Import: books typed in old Indian fonts (BEUK:legacyfont)
+
+A Word file or PDF set in Kruti Dev, Shree-Lipi or their like holds Latin codes that only look like Hindi or Marathi.
+`src/legacy` reads the letters from their drawings (its README says how). This is how that reaches an author.
+
+- **Noticing.** `legacyShare` in `client/index.html` is a cheap look at the text by font: the share of words no language
+  writes. Under 0.2 nothing more happens, nothing is fetched and the file imports as it always did. At 0.2 or more the
+  page starts `client/assets/legacyrescue.js` in a worker, which fetches its data (about 6 MB with the fonts, before
+  compression) and decides. A file it calls `none` goes on as before.
+- **Reading.** `src/legacy-import`: a .docx is rewritten in Unicode in place (body, footnotes, endnotes) and a PDF's lines are
+  swapped into the pages `pdfExtract` made; then today's import runs unchanged. A word nothing is known of stands as `[…]`.
+- **Refusing.** No drawing and no published table for the font (`nofont`), or fewer than 45% known words (`nowords`): a
+  plain message, and the desk is left as it was. The codes are never imported.
+- **Telling.** `legacyReport` adds `legacyFound`, `legacyLetter` and `legacyWord` items to the import report. The drawings shown
+  beside them live in memory only, never in the book.
+- **Heading test.** `pdfLayout` wants two letters side by side in a large line, which many Devanagari headings lack. A rescued
+  book is read with the vowel signs allowed for. An ordinary Devanagari PDF still has the old test (not changed here).
+
+**The final check** (`src/legacy-check`, `node tools/legacy-check.mjs <file> [--fonts dir] [--json out]`). Each letter as read,
+and each rival, is set in three open fonts and compared with the drawing. It is a doubt when one rival fits better in
+all three, unless the letter as read makes known words and the rival makes none. It needs no answer. It gives a
+result per page (a Word file: per 300 words) and the words that do not match.
+
+Measured 2026-12-25 on ten practice files with answers (eight made, two real; not in the repo), words of the legacy fonts:
+
+| Converter's output | Wrong words | Caught | Right words | Wrongly flagged |
+|---|---|---|---|---|
+| Current, 10 files | 15 | 12 | 11,459 | 45 (0.4%) |
+| Earlier versions, 13 outputs of the same files | 514 | 468 (91%) | 14,092 | 51 (0.4%) |
+| of these, the two real files (3 outputs) | 87 | 74 | 1,383 | 5 |
+
+The answers cover one page of each real file (532 and 491 words). Over the whole real files, imported in the browser, 66 of
+1,509 and 21 of 3,350 words are flagged; whether those are right is not known, except on the answered pages. 62 of the 66
+are the digit १, said to look like ९, shown as one row. So on a real file the share flagged can be ten times the table's.
+The rules were set while looking at these files, so this is not a held-out result, and nothing is measured on whole real
+books. The 12 caught in the current output were already marked unsure by the converter. It cannot see: ः against a
+colon, a missing nukta dot in some faces, quotation marks, letters whose drawing is not in the file, and द्ध read as द्व (0 of 7).
+
+After a change in `src/legacy*` run `npm run legacy` (`tests/legacy-import.test.ts` fails on a stale worker). The service
+worker serves assets cache-first: once this has shipped, a change to these files also needs `BEUK_CACHE` moved on in
+`client/assets/sw.js`. Not read: .doc, .rtf, .odt and HTML in such fonts, scripts other than Devanagari, sideways text.
+
 ## What is deliberately NOT here yet
 
 - **Live billing** — everything is built (verified, deduplicated,
