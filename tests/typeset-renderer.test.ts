@@ -224,6 +224,16 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     assert.equal(words(set.pages), words((await print(doc(CHAPTERS))).pages), 'and the whole book');
   });
 
+  test('beside a backdrop wider than the text, what hangs outside the measure is still printed', async () => {
+    const backdrop = '<div style="position: relative"><div aria-hidden="true" style="position: absolute; left: -60px; top: 0; width: 640px; height: 40px"></div></div>';
+    const commas = ('<p style="font-family: Liberation Sans, Arial, sans-serif">' + // (a comma whose ink all hangs outside)
+       'It came, it saw, it went, and it, too, was lost, so they, all of them, sat, ate, slept, rose, and left, one, two, six, ten, of an age, as it is, '.repeat(6) + '.</p>').repeat(12);
+    const body = CHAPTERS.replace('<h1>Two</h1>', '<h1>Two</h1>' + backdrop + commas);
+    const set = await print(doc(body, { head: META({ hang: 1.5 }) })), plain = await print(doc(body));
+    assert.match(set.typeset!, /^set=[23]; paragraphs/);
+    assert.equal(words(set.pages), words(plain.pages));
+  });
+
   test('a language without patterns of its own is divided as the browser divides it, or not at all, and said', async () => {
     const czech = ['Loď obeplula mys krátce po úsvitu a muži na nábřeží vstali, aby se na ni podívali.', 'Téhož odpoledne dorazily první neobyčejně zmatené zprávy z protějšího břehu zálivu.', 'Moje sestra pečlivě uchovávala dopisy v plechové krabici.'];
     let k = 0;

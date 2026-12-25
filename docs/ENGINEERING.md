@@ -1259,6 +1259,9 @@ and gets the PDF back. Container fences (`deploy/docker-compose.tools.yml`):
 - `mem_limit` 1536m, `cpus` 1.5, `pids_limit` 256;
 - no secrets in its environment.
 
+A print document that carries `<meta name="beuk-typeset">` is set by Beuk's own
+typesetting engine before it is printed: see `docs/typesetting-engine.md`.
+
 In-browser fences (`deploy/renderer/server.mjs`): every request the
 page makes is intercepted and aborted except the one navigation that
 delivers the document itself (`data:` URIs — the interior's images

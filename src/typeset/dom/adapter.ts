@@ -435,7 +435,19 @@ class Reader {
   }
   undo: Array<() => void> = [];
 
+  /** A picture that stands taller than the page, with its caption, would be cut in two: it is made smaller to fit. */
+  private fit(el: Element): void {
+    const over = el.getBoundingClientRect().height - this.page.height;
+    if (over <= 0.5) return;
+    const pictures = el instanceof HTMLImageElement ? [el] : Array.from(el.querySelectorAll('img'));
+    if (pictures.length !== 1) return;
+    const img = pictures[0], high = img.getBoundingClientRect().height, to = high - over - 1;
+    if (to < high * 0.4) return;
+    for (const [k, v] of [['max-height', Math.floor(to) + 'px'], ['width', 'auto'], ['height', 'auto']]) img.style.setProperty(k, v, 'important');
+  }
+
   private leaf(el: Element, css: CSSStyleDeclaration, opens: Element[], text: boolean): void {
+    if (!text) this.fit(el);
     const r = el.getBoundingClientRect();
     const item: Item = {
       before: 0, stretch: 0, shrink: 0, breakBefore: 'auto', head: 0, foot: 0, splitHead: 0, splitFoot: 0,
@@ -995,7 +1007,8 @@ export function typeset(req: Request): Report {
   }
   sheet.remove();
   report.css = typesetCss({ ...g, hang: o.hang > 0 });
-  if (wide.length) report.css += '\n' + wide.map((id) => 'body > section#' + CSS.escape(id)).join(',') + ` { overflow-x: clip; overflow-clip-margin: ${BLEED}px; }`;
+  // (cut past what hangs: Chromium prints as if there were no overflow-clip-margin, and a hanging comma was lost)
+  if (wide.length) report.css += '\n' + wide.map((id) => 'body > section#' + CSS.escape(id)).join(',') + ` { overflow-x: clip; margin-inline: -${BLEED}px; padding-inline: ${BLEED}px; }`;
   report.margins = [g.left.start, g.right.start, g.top];
   report.stats.readMs = Math.round(t1 - t0);
   report.stats.setMs = Math.round(performance.now() - t1);

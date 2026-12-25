@@ -1,0 +1,72 @@
+# The typesetting engine
+
+Chromium breaks a paragraph one line at a time and a book one page at a time. The engine looks at the whole paragraph
+and the whole chapter first, as a typesetter does: even word spaces, few hyphens, facing pages that end level, no line
+of a paragraph alone on a page. It sets a print document only when that document asks:
+
+    <meta name="beuk-typeset" content="{}">
+
+Without the tag nothing of it runs and the output is what it was. The JSON may carry any setting of
+`src/typeset/config.ts` (`TypesetOptions`); one that is left out, or out of its range, keeps the default.
+
+## Where it is
+
+| Part | What it does |
+| --- | --- |
+| `src/typeset/text.ts` | A paragraph's text to its possible line breaks, with widths, penalties and hanging punctuation |
+| `src/typeset/hyphenate.ts` | Pattern hyphenation |
+| `src/typeset/lines.ts` | The best breaks for a whole paragraph, for each number of lines within reach |
+| `src/typeset/pages.ts`, `notes.ts` | The best page breaks for a whole chapter, by facing pair, with page-bottom notes |
+| `src/typeset/dom/adapter.ts` | Reads all that from a page in a browser, writes the result back into it, checks it |
+| `deploy/renderer/typeset.mjs` | Runs the engine in the renderer, checks the print, gives letters their width |
+| `deploy/renderer/typeset.page.js`, `hyphenation/` | **Generated** from the above and `vendor/hyphenation/` |
+
+All but the adapter is pure TypeScript: no DOM, no dependencies, the same answer every time. The renderer's image is
+built from `deploy/renderer` alone, so what it needs is generated there. After any change to `src/typeset` or
+`vendor/hyphenation` run `npm run typeset` and commit the result; `tests/typeset-generated.test.ts` fails on a stale one.
+
+## In the renderer
+
+The book's own scripts stay off and its content policy stays on. The engine runs in an isolated world over the
+debugging protocol: the document cannot see it, call it or replace what it uses. Then:
+
+1. Each section is laid out as one tall column of the page's text width, read, composed and written back: every line
+   becomes a block of its own, every new page a forced break. The text is unchanged, character for character.
+2. Each page is measured against what was planned. A section that does not hold is left as it was.
+3. The book is printed. A section that came out on other pages than planned is left out and the book set again.
+4. Lines whose letters are to be a hair wider or narrower get that width in the finished file. A page cannot do this
+   itself (CSS has no such property for most fonts, and a transform on each line is ten times slower), so the line is
+   laid out with letter spacing worth the same width, and `scaleText` replaces it with a horizontal scale in the PDF's
+   text matrix. It stays the same text, tagged, selectable and copied as before.
+
+Whatever fails costs one chapter where it can and never the book: the rest is today's output.
+
+The answer comes back in the `x-beuk-typeset` header: `off; reason=…` when nothing was set, else `set=` the number of
+sections, `left=id:reason,…` for those left alone, and the figures of the setting. `undivided=xx` says no word was
+divided in that language; `unscaled=n` that n lines kept their stand-in letter spacing, which should never be seen (the
+renderer's Chromium then writes its pages another way than the one this was measured on).
+
+## The limits
+
+- Letters are tracked by at most 0.005em and made wider or narrower by at most 2%, together, and two neighbouring lines
+  never differ by more than 1.2 of the 2 those limits allow from end to end. Past that a reader sees it.
+- Word spaces close to no less than 0.75 of the font's own, and never so far that a PDF reader loses the space.
+- At most two hyphens in a row. Three lines of a paragraph at the head and foot of a page, two at a high cost.
+- Facing pages end on the same line. Space is given at scene breaks, headings, figures; else both pages run a line short.
+
+Ragged text (Large Print, picture books, ragged themes) keeps its rag and is not hyphenated; it gets better breaks and
+level pages. Headings, verse, tables, figures and display pages are left as they are, and the pages around them are
+level. A long table is divided between rows with its head printed again.
+
+## Languages
+
+`vendor/hyphenation` holds the TeX patterns whose licences allow it, each with its notice. For the others (Czech and
+Serbian patterns are GPL, Romanian ones state no licence) the engine asks the browser where it would divide each word
+and uses that, so nothing is lost against the browser's own setting. Indic, Arabic and Hebrew books are set; where
+letters join, only the word spaces give. Scripts written without spaces between words (Chinese, Japanese, Thai and
+others) are not set: `off; reason=script:…`.
+
+## Tests
+
+`tests/typeset-core.test.ts` holds line and page breaking against an exhaustive search. `tests/typeset-renderer.test.ts`
+prints through the real renderer and is skipped, with its reason, where there is no Chromium.

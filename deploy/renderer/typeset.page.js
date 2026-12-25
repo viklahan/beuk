@@ -1236,7 +1236,18 @@ var beukTypeset = (() => {
       });
     }
     undo = [];
+    /** A picture that stands taller than the page, with its caption, would be cut in two: it is made smaller to fit. */
+    fit(el) {
+      const over = el.getBoundingClientRect().height - this.page.height;
+      if (over <= 0.5) return;
+      const pictures = el instanceof HTMLImageElement ? [el] : Array.from(el.querySelectorAll("img"));
+      if (pictures.length !== 1) return;
+      const img = pictures[0], high = img.getBoundingClientRect().height, to = high - over - 1;
+      if (to < high * 0.4) return;
+      for (const [k, v] of [["max-height", Math.floor(to) + "px"], ["width", "auto"], ["height", "auto"]]) img.style.setProperty(k, v, "important");
+    }
     leaf(el, css, opens, text) {
+      if (!text) this.fit(el);
       const r = el.getBoundingClientRect();
       const item = {
         before: 0,
@@ -1867,7 +1878,7 @@ body > section { display: flow-root; }`;
     }
     sheet.remove();
     report.css = typesetCss({ ...g, hang: o.hang > 0 });
-    if (wide.length) report.css += "\n" + wide.map((id) => "body > section#" + CSS.escape(id)).join(",") + ` { overflow-x: clip; overflow-clip-margin: ${BLEED}px; }`;
+    if (wide.length) report.css += "\n" + wide.map((id) => "body > section#" + CSS.escape(id)).join(",") + ` { overflow-x: clip; margin-inline: -${BLEED}px; padding-inline: ${BLEED}px; }`;
     report.margins = [g.left.start, g.right.start, g.top];
     report.stats.readMs = Math.round(t1 - t0);
     report.stats.setMs = Math.round(performance.now() - t1);
