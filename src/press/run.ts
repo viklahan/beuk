@@ -39,6 +39,13 @@ const HEAP_MB = 1024;
 
 const sibling = (): string => fileURLToPath(new URL(import.meta.url.endsWith('.ts') ? './child.ts' : './child.js', import.meta.url));
 
+/** Of this process's own flags, those a child run from source needs to
+ *  read TypeScript (`--import tsx`); built JavaScript needs none. */
+function loaderArgs(argv: string[]): string[] {
+  if (!import.meta.url.endsWith('.ts')) return [];
+  return argv.flatMap((a, i) => (/^--(import|require|loader)=/.test(a) ? [a] : /^(--import|--require|--loader|-r)$/.test(a) ? [a, argv[i + 1]] : []));
+}
+
 const pageWord = (pages: number[]): string => (pages.length === 1 ? `page ${pages[0]}` : `pages ${pages.slice(0, 12).join(', ')}${pages.length > 12 ? ` and ${pages.length - 12} more` : ''}`);
 
 export async function runPressWriter(config: Config, inputPath: string, outputPath: string, workDir: string): Promise<PressOutcome> {
@@ -52,7 +59,7 @@ export async function runPressWriter(config: Config, inputPath: string, outputPa
     // PATH and the like are not needed, and the server's secrets even less
     // (Windows' own libraries do want SystemRoot).
     env: { NODE_ENV: 'production', ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}) },
-    execArgv: [...process.execArgv.filter((a) => !a.startsWith('--test') && !a.startsWith('--inspect') && !a.startsWith('--max-old-space-size')), `--max-old-space-size=${HEAP_MB}`],
+    execArgv: [...loaderArgs(process.execArgv), `--max-old-space-size=${HEAP_MB}`],
     stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
   });
   let stderr = '';
