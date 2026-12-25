@@ -65,7 +65,7 @@ function quotesIn(text: string, s: number, e: number, style: QuoteStyle): Span[]
   return out;
 }
 
-const ABBREVIATION = /\b(?:Mr|Mrs|Ms|Dr|St|Prof|Capt|Sgt|Lt|Col|Gen|Rev|Jr|Sr|No|vs|etc)\.$/;
+const ABBREVIATION = /\b(?:Mr|Mrs|Ms|Dr|St|Prof|Capt|Sgt|Lt|Col|Gen|Rev|Jr|Sr|No|vs|etc|M|Mme|Mlle|Messrs)\.$/;
 
 function sentencesIn(text: string, s: number, e: number, quotes: Span[]): Sentence[] {
   const out: Sentence[] = [];

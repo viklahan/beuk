@@ -8043,8 +8043,13 @@ folder and its mount, so here it is the house editor. Her name reaches the page 
   defensively). `restoreDoc` carries the current `meta.houseEditor` over a History restore. Read-only Agora members
   (viewers and reviewers) see flags and marks with no writing controls.
 - Measured on the eleven books in `tests/fixtures/books/real` (~440,600 words, with main characters supplied as Covenant
-  entries where absent): the new rules (`beat`, `opening`, `leftover`, `doubled`, `met`, `clock`, `described`) raised 0
-  false flags across all eleven books. No skill has been trained and no writer-agreement accuracy has been measured.
+  entries where absent): the unmarked rules (`beat`, `opening`, `leftover`, `doubled`, `met`, `clock`, `described`)
+  raised 0 flags across all eleven books. Because those books are finished prose with no writer marks (`secrets`,
+  `injuries`, `objects`, `gone`), that only checks false-positive noise on unmarked prose — it does **not** show that
+  the rules catch real errors. Known-answer hit and silent behaviour is pinned in
+  `studio/test/house-editor-trial.test.ts` (51 cases) and `studio/test/house-editor-part1.test.ts`. Reading the longest
+  fixture (*The Three Musketeers*, 68 chapters, ~228,500 words) with 40 Covenant characters takes ~0.50 s median
+  (against ~0.45 s on `42a3f6d4`, ~1.11×). No skill has been trained and no writer-agreement accuracy has been measured.
 
 ## Studio: one chapter's settings on every chapter (2.0)
 
