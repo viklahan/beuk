@@ -39,6 +39,7 @@
 
 import { PDFDocument } from 'pdf-lib';
 import { stripNames } from './footnotes.mjs';
+import { openPdf } from './spreads.mjs';
 
 const BOXES = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'];
 const MAX_TEXT = 300;
@@ -177,7 +178,7 @@ export async function pageCountOf(pdfBytes) {
  *  measuring names `strip` on the way. `touch`: more to do to the file
  *  while it is open. */
 export async function stampHeads(pdfBytes, headsPdfBytes, index, strip = [], touch = null) {
-  const doc = await PDFDocument.load(pdfBytes, { updateMetadata: false });
+  const doc = await openPdf(pdfBytes, false);
   if (touch) touch(doc);
   stripNames(doc, strip);
   const src = headsPdfBytes ? await PDFDocument.load(headsPdfBytes, { updateMetadata: false }) : null;

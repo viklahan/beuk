@@ -83,9 +83,21 @@ export function withPageMap(html, plan) {
   return afterBodyTag(html, '<div style="position:absolute;width:1px;height:1px;overflow:hidden">' + links + '</div>');
 }
 
+const opened = new WeakMap();
+/** A finished file, parsed. A long book's takes a second, and it is read
+ *  (where its sections start) before it is written on: the same bytes are
+ *  parsed once. `keep` false: the caller changes the document, so it is
+ *  nobody else's from then on. */
+export async function openPdf(pdfBytes, keep = true) {
+  const had = opened.get(pdfBytes);
+  const doc = had ?? await PDFDocument.load(pdfBytes, { updateMetadata: false });
+  if (keep) opened.set(pdfBytes, doc); else opened.delete(pdfBytes);
+  return doc;
+}
+
 /** 0-based start page of every section, from the PDF's named destinations. */
 export async function startPages(pdfBytes) {
-  const doc = await PDFDocument.load(pdfBytes, { updateMetadata: false });
+  const doc = await openPdf(pdfBytes);
   const pageIndex = new Map(doc.getPages().map((p, i) => [p.ref.toString(), i]));
   const out = new Map();
   const dests = doc.catalog.lookupMaybe(PDFName.of('Dests'), PDFDict);
