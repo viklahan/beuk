@@ -28,6 +28,7 @@ export async function readPdf(lib: any, data: Uint8Array, pages?: { from: number
   const fonts = new Map<string, LegacyFont>();
   const notes: string[] = [];
   const lines: Placed[][] = [];
+  const sheets: Placed[][] = [];
   const inkOf = new Map<GlyphShape, number>();
   let turned = 0, type3 = 0, boxes = 0;
   try {
@@ -134,10 +135,24 @@ export async function readPdf(lib: any, data: Uint8Array, pages?: { from: number
           case OPS.nextLineSetSpacingShowText: wordSpace = a[0]; charSpace = a[1]; moveText(0, leading); show(a[2]); break;
         }
       }
-      lines.push(...toLines(placed));
+      sheets.push(placed);
       page.cleanup();
     }
   } finally { await task.destroy(); }
+  // a font the file only names has no drawings at all: its letters are not blanks
+  const drawnOf = new Map<string, { yes: number; no: number }>();
+  for (const p of sheets) for (const g of p) {
+    const d = drawnOf.get(g.font) ?? { yes: 0, no: 0 };
+    if (fonts.get(g.font)!.shapes.get(g.code)!.contours.length) d.yes++; else d.no++;
+    drawnOf.set(g.font, d);
+  }
+  for (const p of sheets) {
+    for (const g of p) {
+      const f = fonts.get(g.font)!;
+      if (g.space && !drawnOf.get(g.font)!.yes && g.code !== 32 && !/^\s*$/.test(f.said.get(g.code) || "?")) { g.space = false; g.ink = g.end; }
+    }
+    lines.push(...toColumns(toLines(p)));
+  }
   if (turned) notes.push(`${turned} letters set sideways were left out`);
   if (boxes) notes.push(`${boxes} codes have no letter in their font (an empty box) and were read as blanks`);
   if (type3) notes.push(`${type3} letters are drawn by small programs (Type 3 font) and their shapes were not read`);
@@ -179,6 +194,52 @@ function toLines(placed: Placed[]): Placed[][] {
     }
     return out;
   }).filter((l) => l.some((g) => !g.space));
+}
+
+interface Piece { glyphs: Placed[]; x: number; end: number; y: number; size: number }
+
+/**
+ * Two columns typed across the page come as one line each; they are read down, not across. A gutter is a place that
+ * many lines in a row leave free with running text on both sides; short cells (a table) are left as they are.
+ */
+function toColumns(lines: Placed[][]): Placed[][] {
+  const rows = lines.map((l) => {
+    const cut: Piece[] = [];
+    for (const g of l) {
+      const p = cut[cut.length - 1];
+      if (g.space) { p?.glyphs.push(g); continue; }
+      if (p && g.x - p.end < 1.1 * g.size) { p.glyphs.push(g); p.end = Math.max(p.end, g.end); }
+      else cut.push({ glyphs: [g], x: g.x, end: g.end, y: g.y, size: g.size });
+    }
+    return cut;
+  });
+  if (rows.filter((r) => r.length > 1).length < 5) return lines;
+  const spots = rows.flatMap((r) => r.slice(1).map((p, i) => (r[i].end + p.x) / 2));
+  const out: Placed[][] = [];
+  for (let i = 0; i < rows.length; ) {
+    let best = { to: i, x: 0, both: 0 };
+    for (const x of new Set(rows.slice(i, i + 3).flatMap((r) => r.length > 1 ? spots.filter((s) => r.some((p, k) => k > 0 && s > r[k - 1].end && s < p.x)) : []))) {
+      let to = i, both = 0, wideL = 0, wideR = 0;
+      for (; to < rows.length; to++) {
+        const r = rows[to];
+        if (r.some((p) => p.x < x && p.end > x)) break;
+        const left = r.filter((p) => p.end <= x), right = r.filter((p) => p.x >= x);
+        if (left.length && right.length) {
+          both++;
+          wideL += left.reduce((a, p) => a + p.end - p.x, 0) / left.length / left[0].size;
+          wideR += right.reduce((a, p) => a + p.end - p.x, 0) / right.length / right[0].size;
+        }
+      }
+      if (both >= 5 && wideL / both > 9 && wideR / both > 9 && both > best.both) best = { to, x, both };
+    }
+    if (!best.both) { out.push(lines[i++]); continue; }
+    const block = rows.slice(i, best.to), down = (a: Placed[], b: Placed[]) => b[0].y - a[0].y;
+    for (const side of [(p: Piece) => p.end <= best.x, (p: Piece) => p.x >= best.x]) {
+      out.push(...block.map((r) => r.filter(side).flatMap((p) => p.glyphs)).filter((l) => l.length).sort(down));
+    }
+    i = best.to;
+  }
+  return out;
 }
 
 /** Gaps to spaces, then lines that run on to paragraphs. */

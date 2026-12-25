@@ -89,7 +89,10 @@ export interface Frame { top: number; foot: number }
 export function frameOf(boxes: Box[], weight: number[]): Frame | null {
   if (!boxes.length) return null;
   const tall = boxes.map((b, i) => ({ b, w: Math.min(weight[i], 40) + 4 }));
-  const size = Math.max(...boxes.map((b) => b.y1)) - Math.min(...boxes.map((b) => b.y0));
+  // how tall letters are here: the usual, so that one freak (a rule, a stray point far off) does not set the scale
+  const heights = tall.map((t) => ({ h: t.b.y1 - t.b.y0, w: t.w })).sort((a, b) => a.h - b.h);
+  let half = heights.reduce((a, t) => a + t.w, 0) * 0.7, size = heights[heights.length - 1].h;
+  for (const t of heights) if ((half -= t.w) <= 0) { size = Math.min(size, 1.7 * t.h); break; }
   const mode = (get: (b: Box) => number, ok: (b: Box) => boolean) => {
     const v = tall.filter((t) => ok(t.b));
     let best = 0, at = 0;

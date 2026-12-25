@@ -59,3 +59,10 @@ export function tableNamed(name: string): KnownTable | undefined {
   if (/walkman|chanakya905/.test(n)) return KNOWN_TABLES.find((t) => t.key === "walkmanchanakya");
   return KNOWN_TABLES.find((t) => n.includes(t.key));
 }
+
+// Windows keeps these characters in slots 0x80 to 0x9f; tables name the character, files name either
+const WINDOWS = "\u20ac\x81\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\x8d\u017d\x8f\x90\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\x9d\u017e\u0178";
+/** What a table says a slot or character stands for. */
+export function labelIn(t: KnownTable, code: number): string | undefined {
+  return t.map.get(code) ?? (code >= 0x80 && code < 0xa0 ? t.map.get(WINDOWS.charCodeAt(code - 0x80)) : undefined);
+}

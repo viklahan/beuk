@@ -110,7 +110,7 @@ export function compose(labels: string[]): { text: string; bad: number } {
         continue;
       }
       if (a === "ि") {
-        if (pre) dropPre();
+        if (pre) { bad++; continue; } // typed twice
         if (!open) flush();
         pre = true;
         continue;
@@ -124,6 +124,7 @@ export function compose(labels: string[]): { text: string; bad: number } {
         if (base && open && !vowel) { base = base.slice(0, -1); open = false; takePre(); continue; }
         if (vowel && !signs && VOWEL_JOIN[base + "ा"]) { base = VOWEL_JOIN[base + "ा"]; continue; }
         if (!base) { flush(); out += STRAY; bad++; continue; }
+        if (signs === a) { bad++; continue; } // typed twice
         signs += a;
         continue;
       }

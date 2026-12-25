@@ -117,6 +117,16 @@ export class LanguageModel {
     }
   }
 
+  /** How naturally a word is spelt, whether or not it is in the list: ln P per letter. */
+  spelling(w: string): number {
+    const n = w.length, s = new Uint8Array(n + 2);
+    s[0] = 1; s[n + 1] = 1;
+    for (let i = 0; i < n; i++) { const c = w.charCodeAt(i); s[i + 1] = c < SYMBOL.length ? SYMBOL[c] : 0; }
+    let sum = 0;
+    for (let i = 1; i <= n + 1; i++) sum += this.at(s, i);
+    return sum / (n + 1);
+  }
+
   /**
    * ln P of one piece of text between two spaces. Words in the list count as words; the rest is judged letter by
    * letter, so a name or a rare word is unlikely, never impossible.
