@@ -142,8 +142,11 @@ export function fitLine(p: Paragraph, o: TypesetOptions, a: Break, b: Break, wid
   if (most && ((at.ratio > OPEN_FROM && at.u < 1) || (at.ratio < CLOSE_FROM && at.u > -1))) {
     // the spaces are still too wide, or too narrow: the letters give more, by no more than it takes
     const goal = at.ratio > OPEN_FROM ? OPEN_FROM : CLOSE_FROM, all = set(goal === OPEN_FROM ? 1 : -1);
-    const part = (at.ratio - goal) / (at.ratio - all.ratio);
-    at = part >= 1 ? all : set(at.u + part * (all.u - at.u));
+    // (with hardly a letter on the line that may give, the gaps gain more from its spacing than the others lose)
+    if (goal === OPEN_FROM ? all.ratio < at.ratio - 1e-9 : all.ratio > at.ratio + 1e-9) {
+      const part = (at.ratio - goal) / (at.ratio - all.ratio);
+      at = part >= 1 ? all : set(at.u + part * (all.u - at.u));
+    }
   }
   const { u, scale, letter, space, ratio } = at;
   if (ratio < o.wordSpace.min - 1e-6) return null;

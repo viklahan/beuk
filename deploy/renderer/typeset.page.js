@@ -219,8 +219,10 @@ var beukTypeset = (() => {
     let at = set(most ? Math.max(-1, Math.min(1, d * most / (spaces + most * most))) : 0);
     if (most && (at.ratio > OPEN_FROM && at.u < 1 || at.ratio < CLOSE_FROM && at.u > -1)) {
       const goal = at.ratio > OPEN_FROM ? OPEN_FROM : CLOSE_FROM, all2 = set(goal === OPEN_FROM ? 1 : -1);
-      const part2 = (at.ratio - goal) / (at.ratio - all2.ratio);
-      at = part2 >= 1 ? all2 : set(at.u + part2 * (all2.u - at.u));
+      if (goal === OPEN_FROM ? all2.ratio < at.ratio - 1e-9 : all2.ratio > at.ratio + 1e-9) {
+        const part2 = (at.ratio - goal) / (at.ratio - all2.ratio);
+        at = part2 >= 1 ? all2 : set(at.u + part2 * (all2.u - at.u));
+      }
     }
     const { u, scale, letter, space, ratio } = at;
     if (ratio < o.wordSpace.min - 1e-6) return null;

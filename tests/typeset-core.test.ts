@@ -177,6 +177,25 @@ test('patterns are compiled once, however often the engine is asked with them', 
   assert.equal(new Hyphenators(p).for('en'), new Hyphenators(p).for('en'));
 });
 
+test('no line asks more of its letters than they may give, however few of them may give at all', () => {
+  const rnd = random(11);
+  let few = 0;
+  for (let n = 0; n < 4000; n++) {
+    const words = Array.from({ length: rnd(2, 8) }, () => 'abcdefghij'.slice(0, rnd(1, 9)));
+    // the first words in a look of their own (a lead-in in small capitals): letters that never give
+    const cut = rnd(0, words.length), o = typesetOptions({});
+    const runs = [text(words.slice(0, cut).join(' ') + ' ', { flexible: false }), text(words.slice(cut).join(' ') + ' and the rest')];
+    const { breaks } = prepare(runs, o, mono);
+    const to = Math.min(words.length, breaks.length - 1), b = breaks[to];
+    const p: Paragraph = { breaks, widths: [b.end * (rnd(85, 160) / 100)], space: 4, em: 14, justify: true, scalable: rnd(0, 1) > 0 };
+    const f = fitLine(p, o, breaks[0], b, p.widths[0], true);
+    if (!f) continue;
+    if (b.lettersEnd < b.spacesEnd) few += 1;
+    assert.ok(Math.abs(f.letter) <= o.letterFlex * p.em + 1e-9 && Math.abs(f.scale - 1) <= o.glyphScale + 1e-9, `case ${n}: letters ${f.letter}, scale ${f.scale}`);
+  }
+  assert.ok(few > 100, `${few} lines with hardly a letter that gives`);
+});
+
 test('names are divided only for a line over 1.5 times its spaces, short names and stubs only for one over twice them', () => {
   const o = typesetOptions({}), brk = (end: number, more: Partial<Break> = {}): Break => ({ end, next: end, spacesEnd: 0, spacesNext: 0, lettersEnd: 0, lettersNext: 0, penalty: 0, hyphen: false, forced: false, hangEnd: 0, hangStart: 0, ...more });
   // four words of 40 with spaces of 4, then a word of 60 that may be divided after `piece`, then the end
