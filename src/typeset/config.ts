@@ -9,7 +9,7 @@ export interface TypesetOptions {
   /** How far a word space of a justified line may go, as a share of the font's own space. */
   wordSpace: { min: number; good: number };
   /** The most a line's letters may be opened or closed to help its word spaces, in em per letter (0: never).
-   *  0.006em is about a sixteenth of a point in 11pt type: evens a line, not seen. */
+   *  0.01em is a tenth of a point in 11pt type: evens a line, not seen. */
   letterFlex: number;
   /** How much of the usual share of a hyphen, stop, comma or quote hangs outside the measure (0: none, 1: usual). */
   hang: number;
@@ -35,7 +35,7 @@ export interface TypesetOptions {
 
 export const DEFAULTS: TypesetOptions = {
   wordSpace: { min: 0.8, good: 1.5 },
-  letterFlex: 0.006,
+  letterFlex: 0.01,
   hang: 1,
   hyphens: { on: true, minWord: 5, minCapital: 8, maxRun: 2 },
   pages: { on: true, orphans: 3, widows: 3, last: 2, maxShort: 2, minLastPage: 5 },

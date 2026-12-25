@@ -94,7 +94,7 @@ export function typesetCss(g: Geometry): string {
     '.bk-h::after { content: "\\2010"; }',
     '.bk-m::after { content: "-"; }',
     '.bk-p { break-before: page !important; page-break-before: always !important; }',
-    'div.bk-p { height: 0; margin: 0; padding: 0; }',
+    '.bk-b { display: block; height: 0; margin: 0; padding: 0; }',
     '.bk-j { text-align-last: justify; }',
     ...(g.hang ? [
       `@page :left { margin-left: ${px(g.left.start - BLEED)}; margin-right: ${px(g.left.end - BLEED)}; }`,
@@ -213,6 +213,8 @@ interface Block {
   margin: number;
   /** It stands in a box whose border is drawn again on every page it reaches. */
   cloned: boolean;
+  /** It starts beside the drop cap of the paragraph before it. */
+  beside: boolean;
 }
 interface Place { node: Node; offset: number }
 interface Para {
@@ -224,6 +226,10 @@ interface Para {
   letterBase: number; wordBase: number;
   indent: number; floatLines: number; capWidth: number;
 }
+
+/** How much worse than its best a paragraph may be set to help a page come out level (a line at twice its natural
+ *  space costs about 6.6e5, see lines.ts). */
+const WORST_SETTING = 1.2e6;
 
 class Unsupported extends Error {}
 const num = (v: string): number => parseFloat(v) || 0;
@@ -261,7 +267,7 @@ export interface Report {
   css: string;
   sections: SectionResult[];
   /** Sections left as they were, and why. */
-  left: Array<{ id: string; reason: string }>;
+  left: Array<{ id: string; reason: string; detail?: string }>;
   stats: Record<string, number>;
 }
 
@@ -280,6 +286,9 @@ class Reader {
   }
   private top = 0;
   private floats: Element[] = [];
+  /** How far down the last drop cap reaches, and the room it takes from the lines beside it. */
+  private capOf: Element | null = null;
+  private cap: { bottom: number; width: number } | null = null;
 
   /** What stands between an element and its children: 'text' (a paragraph), 'blocks' or 'mixed'. */
   private inside(el: Element): 'text' | 'blocks' | 'mixed' | 'nothing' {
@@ -310,10 +319,12 @@ class Reader {
 
   private node(el: Element, css: CSSStyleDeclaration, opens: Element[]): void {
     const before = this.blocks.length;
+    const turned = css.transform !== 'none' || css.rotate !== 'none' || css.scale !== 'none' || css.translate !== 'none';
     const flow = (css.display === 'block' || css.display === 'list-item' || css.display === 'flow-root')
-      && css.transform === 'none' && css.columnCount === 'auto' && css.columnWidth === 'auto' && (css.overflow === 'visible' || css.overflowY === 'visible')
+      && !turned && css.columnCount === 'auto' && css.columnWidth === 'auto' && (css.overflow === 'visible' || css.overflowY === 'visible')
       && css.writingMode === 'horizontal-tb' && !AVOID.test(css.breakInside) && !(el instanceof HTMLImageElement) && !(el instanceof SVGElement) && css.contain === 'none';
     const inside = flow ? this.inside(el) : 'nothing';
+    if (turned) this.straighten(el as HTMLElement);
     if (inside === 'blocks') {
       this.container(el, opens);
     } else {
@@ -324,13 +335,27 @@ class Reader {
     if (this.blocks.length > before) this.blocks[this.blocks.length - 1].closes.unshift(el);
   }
 
+  /** A turned insert takes the room it has unturned, but is measured as it is drawn: it stands straight until its
+   *  section has been set and checked. */
+  private straighten(el: HTMLElement): void {
+    if (!el.style) return;
+    const names = ['transform', 'rotate', 'scale', 'translate'];
+    const had = names.map((n) => [n, el.style.getPropertyValue(n), el.style.getPropertyPriority(n)] as const);
+    for (const n of names) el.style.setProperty(n, 'none', 'important');
+    this.undo.push(() => {
+      for (const [n, v, p] of had) if (v) el.style.setProperty(n, v, p); else el.style.removeProperty(n);
+      if (!el.getAttribute('style')) el.removeAttribute('style');
+    });
+  }
+  undo: Array<() => void> = [];
+
   private leaf(el: Element, css: CSSStyleDeclaration, opens: Element[], text: boolean): void {
     const r = el.getBoundingClientRect();
     const item: Item = {
       before: 0, stretch: 0, shrink: 0, breakBefore: 'auto', head: 0, foot: 0, splitHead: 0, splitFoot: 0,
       lineHeight: r.height, whole: true, orphans: 1, widows: 1, variants: [{ lines: 1, cost: 0 }],
     };
-    const b: Block = { kind: 'box', el, item, opens, closes: [], lead: null, para: null, starts: [], margin: 0, cloned: false };
+    const b: Block = { kind: 'box', el, item, opens, closes: [], lead: null, para: null, starts: [], margin: 0, cloned: false, beside: false };
     if (this.floats.length) {
       b.lead = this.floats[0];
       for (const f of this.floats) item.beside = Math.max(item.beside ?? 0, f.getBoundingClientRect().bottom - r.top);
@@ -348,6 +373,7 @@ class Reader {
       if (b.kind === 'box' && r.height > this.page.height * 0.45 && !AVOID.test(css.breakInside) && !(css.overflow !== 'visible' && css.overflow !== 'clip') && css.display !== 'block') throw new Unsupported(css.display);
       if (b.kind === 'box' && css.columnCount !== 'auto' && r.height > this.page.height * 0.45) throw new Unsupported('columns');
     }
+    b.beside = !!this.cap && this.cap.bottom > r.top + 0.5 && !el.contains(this.capOf);
     this.blocks.push(b);
   }
 
@@ -426,8 +452,8 @@ class Reader {
         if (e.tagName === 'WBR') { put({ kind: 'chance', text: '', style, flexible, hyphenate: null }, e); continue; }
         if (c.display === 'none' || c.position === 'absolute' || c.position === 'fixed') continue;
         if (c.float !== 'none') {
-          // a drop cap: the first thing in the paragraph, at its start side
-          if (float || total || c.float !== 'left') return false;
+          // a drop cap: at the paragraph's start (an opening quote may stand before it), at its start side
+          if (float || total > 3 || c.float !== 'left') return false;
           float = { el: e, css: c };
           continue;
         }
@@ -452,6 +478,7 @@ class Reader {
     if (!walk(el, css) || !runs.length) return null;
     const { breaks, at } = prepare(runs, this.o, this.m.measure);
     if (breaks.length < 2) return null;
+    for (const k of breaks) { k.hangEnd = Math.min(k.hangEnd, BLEED - 0.1); k.hangStart = Math.min(k.hangStart, BLEED - 0.1); }
     const lh = num(css.lineHeight);
     const width = r.width - num(css.borderLeftWidth) - num(css.borderRightWidth) - num(css.paddingLeft) - num(css.paddingRight);
     const indent = css.textIndent.endsWith('%') ? (num(css.textIndent) / 100) * width : num(css.textIndent);
@@ -461,7 +488,17 @@ class Reader {
       const low = f.bottom + num(fc.marginBottom) - r.top - padTop;
       floatLines = Math.max(1, Math.ceil(low / lh - 0.01));
       capWidth = f.width + num(fc.marginLeft) + num(fc.marginRight);
+      this.capOf = (float as { el: Element }).el;
+      this.cap = { bottom: r.top + padTop + low, width: capWidth };
       if (r.height - padTop < low - 0.5) return null; // the cap reaches past its paragraph into the next: left as it is
+    } else {
+      // the paragraph after a very short opening one still stands beside the cap
+      const low = this.cap ? this.cap.bottom - r.top - padTop : 0;
+      if (low > 0.5) {
+        floatLines = Math.max(1, Math.ceil(low / lh - 0.01));
+        capWidth = this.cap!.width;
+        if (r.height - padTop < low - 0.5) return null;
+      }
     }
     const widths: number[] = [];
     for (let k = 0; k < floatLines; k++) widths.push(width - capWidth - (k ? 0 : indent));
@@ -469,7 +506,9 @@ class Reader {
     widths.push(width);
     const style = this.m.of(el, css);
     const done = compose({ breaks, widths, space: this.m.measure(style, ' '), em: num(css.fontSize), justify, minLines: floatLines || 1 }, this.o);
-    const settings = [...done.settings.entries()].filter(([k]) => Math.abs(k - done.best) <= 2).sort((x, y) => x[0] - y[0]).map(([, s]) => s);
+    // a line longer or shorter is worth a little looseness, never a line the reader stumbles on
+    const cap = done.settings.get(done.best)!.cost + WORST_SETTING;
+    const settings = [...done.settings.entries()].filter(([k, s]) => Math.abs(k - done.best) <= 2 && s.cost <= cap).sort((x, y) => x[0] - y[0]).map(([, s]) => s);
     // a word wider than the line: the browser's own rules for it stand
     if (settings.some((s) => s.lines.some((l) => l.over))) return null;
     // from a character's number to its place in the document
@@ -540,6 +579,7 @@ class Reader {
       const c = this.css(b.el);
       return { top: r.top + num(c.borderTopWidth) + num(c.paddingTop), bottom: r.bottom - num(c.borderBottomWidth) - num(c.paddingBottom) };
     };
+    let opening = false;
     let prev: Block | null = null, prevBox = { top: 0, bottom: this.top };
     for (const b of this.blocks) {
       const box = contentOf(b), it = b.item, outer = b.opens[0].getBoundingClientRect().top;
@@ -554,14 +594,24 @@ class Reader {
       b.margin = outer - closeBottom;
       const before = b.opens.map((e) => this.css(e).breakBefore), after = prev ? prev.closes.map((e) => this.css(e).breakAfter) : [];
       const marks = before.concat(after);
-      it.breakBefore = prev && marks.some((v) => FORCE.test(v)) ? 'page' : marks.some((v) => AVOID.test(v)) ? 'avoid' : 'auto';
-      if (!prev || it.breakBefore === 'page') { it.sink = true; it.before = b.margin + it.head; it.head = 0; }
+      it.breakBefore = prev && (marks.some((v) => FORCE.test(v)) || this.pageName(prev.el) !== this.pageName(b.el)) ? 'page' : b.beside || marks.some((v) => AVOID.test(v)) ? 'avoid' : 'auto';
+      if (!prev || it.breakBefore === 'page') { opening = true; it.sink = true; it.before = b.margin + it.head; it.head = 0; }
       if (!b.lead && b.margin > 0.12 * pitch) {
         it.stretch = Math.min(0.55 * b.margin, 0.95 * pitch);
-        it.shrink = 0.25 * b.margin;
+        // an opening never closes up: two that are alike then come out alike, on every page
+        it.shrink = opening ? 0 : 0.25 * b.margin;
       }
+      opening = !!it.sink && it.whole;
       prev = b; prevBox = box;
     }
+  }
+  /** The named page an element is on (`page: plateleaf`): a change of name is a page break, as if asked for. */
+  private pageName(el: Element): string {
+    for (let e: Element | null = el; e; e = e === this.section ? null : e.parentElement) {
+      const v = this.css(e).getPropertyValue('page');
+      if (v && v !== 'auto') return v;
+    }
+    return '';
   }
   private pitchMemo = 0;
   private pitch(): number {
@@ -697,6 +747,7 @@ export function typeset(req: Request): Report {
   if (!body) return off('no-body');
   const g = pageGeometry();
   if (typeof g === 'string') return off(g);
+  if (!g.hang) o.hang = 0; // no room beside the text for what hangs
   const bodyCss = getComputedStyle(body);
   if (bodyCss.direction !== 'ltr' || bodyCss.writingMode !== 'horizontal-tb') return off('direction:' + bodyCss.direction);
   const lang = root.lang || '';
@@ -719,6 +770,7 @@ export function typeset(req: Request): Report {
   const secs = new Map<string, Element>();
   for (const e of Array.from(body.children)) if (e.tagName === 'SECTION') secs.set(e.id, e);
   const read = new Map<string, Block[]>();
+  const undo = new Map<string, Array<() => void>>();
   const tall = new Map<string, number>();
   for (const s of req.sections) {
     const el = secs.get(s.id);
@@ -735,7 +787,9 @@ export function typeset(req: Request): Report {
         if (s.notes.heights.some((h) => h == null)) throw new Unsupported('note');
         for (const x of all(el, '.endnotes.fn-page')) (x as HTMLElement).style.display = 'none';
       }
-      read.set(s.id, new Reader(el, g, o, m, langOf, new Set(s.notes ? s.notes.refs : [])).read());
+      const reader = new Reader(el, g, o, m, langOf, new Set(s.notes ? s.notes.refs : []));
+      read.set(s.id, reader.read());
+      undo.set(s.id, reader.undo);
     } catch (e) {
       if (!(e instanceof Unsupported)) throw e;
       report.left.push({ id: s.id, reason: e.message });
@@ -760,7 +814,8 @@ export function typeset(req: Request): Report {
     const text = el.textContent;
     write(blocks, paged, g, o, report.stats);
     const bad = check(el, blocks, paged, g, text);
-    if (bad || paged.pages[paged.pages.length - 1].notes?.carry.length) { report.left.push({ id: s.id, reason: bad ?? 'long-note' }); next = start + (s.pages ?? paged.pages.length); continue; }
+    if (bad || paged.pages[paged.pages.length - 1].notes?.carry.length) { report.left.push({ id: s.id, reason: bad?.reason ?? 'long-note', detail: bad?.detail }); next = start + (s.pages ?? paged.pages.length); continue; }
+    for (const f of undo.get(s.id)!) f();
     if (s.notes) for (const x of all(el, '.endnotes.fn-page')) { (x as HTMLElement).style.removeProperty('display'); if (!x.getAttribute('style')) x.removeAttribute('style'); }
     paged.pages.forEach((p, k) => {
       if (p.short && !p.open) report.stats.short += 1;
@@ -775,8 +830,19 @@ export function typeset(req: Request): Report {
     report.sections.push({ id: s.id, ...pack(el.outerHTML), pages: paged.pages.length, start, refPages, notes: paged.pages.map((p) => p.notes) });
     next = start + paged.pages.length;
   }
+  // anything wider than the page makes Chromium shrink the whole document to fit, and every set line with it. A bare
+  // backdrop is cut at the page's edge, where it stops being painted anyway; for a table or a picture, today's output
+  const wide: string[] = [];
+  for (const [id, el] of secs) {
+    if (el.scrollWidth <= Math.ceil(g.width) + BLEED) continue;
+    const edge = el.getBoundingClientRect().left + g.width + BLEED + 0.5;
+    const over = all(el, '*').filter((x) => x.getBoundingClientRect().right > edge);
+    if (over.every((x) => getComputedStyle(x).position === 'absolute' && !(x.textContent ?? '').trim() && !(x instanceof HTMLImageElement) && !x.firstElementChild)) wide.push(id);
+    else { sheet.remove(); return off('wide:' + id); }
+  }
   sheet.remove();
-  report.css = typesetCss({ ...g, hang: g.hang && o.hang > 0 });
+  report.css = typesetCss({ ...g, hang: o.hang > 0 });
+  if (wide.length) report.css += '\n' + wide.map((id) => 'body > section#' + CSS.escape(id)).join(',') + ` { overflow-x: clip; overflow-clip-margin: ${BLEED}px; }`;
   report.stats.readMs = Math.round(t1 - t0);
   report.stats.setMs = Math.round(performance.now() - t1);
   return report;
@@ -808,7 +874,7 @@ function write(blocks: Block[], paged: Paged, g: Geometry, o: TypesetOptions, st
     const b = blocks[p.item];
     if (b.lead) {
       const d = document.createElement('div');
-      d.className = 'bk-p';
+      d.className = 'bk-b bk-p';
       d.setAttribute('aria-hidden', 'true');
       b.lead.before(d);
     } else b.opens[0].classList.add('bk-p');
@@ -822,21 +888,22 @@ function write(blocks: Block[], paged: Paged, g: Geometry, o: TypesetOptions, st
       for (const x of b.para!.settings) if (x.cost < best.cost) best = x;
       stats.paragraphs += 1;
       if (s !== best) stats.reset += 1;
-      writePara(b, s, new Set(cuts), g.hang && o.hang > 0, stats);
+      writePara(b, s, new Set(cuts), o.hang > 0, stats);
     } else if (b.kind === 'kept') { stats.kept += 1; if (cuts.length) writeKept(b, cuts); }
   });
 }
 
 /** What was written, held against what was meant: the text unchanged, every page as deep as planned and no deeper
  *  than the page. Returns why the section must be left alone, or null. */
-function check(el: Element, blocks: Block[], paged: Paged, g: Geometry, text: string | null): string | null {
-  if (el.textContent !== text) return 'text';
+function check(el: Element, blocks: Block[], paged: Paged, g: Geometry, text: string | null): { reason: string; detail: string } | null {
+  if (el.textContent !== text) return { reason: 'text', detail: '' };
   const lineOf = (b: Block, line: number, end: boolean): DOMRect => {
     if (!line && !end) return b.opens[0].getBoundingClientRect();
     const kids = b.el.children;
     if (b.kind === 'para') return kids[end ? line - 1 : line].getBoundingClientRect();
     return b.el.getBoundingClientRect();
   };
+  const name = (b: Block): string => `${b.kind} ${b.el.tagName.toLowerCase()}.${(b.el.getAttribute('class') ?? '').split(/\s+/)[0]}`;
   for (let k = 0; k < paged.pages.length; k++) {
     const p = paged.pages[k], to = paged.pages[k + 1];
     const b = blocks[p.item];
@@ -847,8 +914,8 @@ function check(el: Element, blocks: Block[], paged: Paged, g: Geometry, text: st
     if (to && to.line && last.kind !== 'para') continue;
     const bottom = to && to.line ? lineOf(last, to.line, true).bottom : last.closes[0].getBoundingClientRect().bottom;
     const room = g.height - (p.notes ? p.notes.area : 0);
-    if (bottom - top > room + 0.5) return 'overflow';
-    if (to && !b.cloned && !last.cloned && Math.abs(bottom - top - p.depth) > 1.5) return 'depth';
+    if (bottom - top > room + 0.5) return { reason: 'overflow', detail: `page ${k + 1} of ${paged.pages.length}: ${(bottom - top).toFixed(1)} in ${room.toFixed(1)}, planned ${p.depth.toFixed(1)}; from ${name(b)} to ${name(last)}` };
+    if (to && !b.cloned && !last.cloned && Math.abs(bottom - top - p.depth) > 1.5) return { reason: 'depth', detail: `page ${k + 1} of ${paged.pages.length}: ${(bottom - top).toFixed(1)}, planned ${p.depth.toFixed(1)}; from ${name(b)} to ${name(last)}` };
   }
   return null;
 }

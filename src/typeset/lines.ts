@@ -64,7 +64,7 @@ const RUN_OVER = 2e7;
 const HYPHEN_BEFORE_LAST = 5000;
 const CONTRAST = 4000;
 const RUNT = 40000;
-const NO_SPACE = 2e7;
+const NO_SPACE = 1e9; // one word alone on a line it does not fill: worse than any word space
 const OVERFULL = 1e10;
 
 /** A line's four looks — tight, even, loose, very loose — two apart, side by side, show as a stripe. */

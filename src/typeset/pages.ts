@@ -80,9 +80,11 @@ export const COST = {
   give: 3e4, // a space moved by all it may
   noteGap: 2e4, // a line's worth of white above the notes, squared
   displaced: 3e7, // a note that cannot begin on its reference's page
-  loose: 4e7, // a page that cannot be filled at all, per line it is short, squared
+  loose: 4e7, // a page that cannot be filled at all (what follows does not divide and does not fit)
+  hole: 2e5, // … and each line it is short: little, so no paragraph is set badly to fill a hole by a line
 };
 const EPS = 0.35;
+const unfilled = (lines: number): number => COST.loose * Math.min(1, Math.max(0.2, lines) ** 2) + COST.hole * lines;
 
 interface Pick { item: number; v: number; prev: Pick | null }
 interface Combo { extra: number; cost: number; picks: Pick | null }
@@ -165,7 +167,7 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
           if (gap <= 3) {
             push(to(give(need) + COST.noteGap * gap * gap + (st.verso ? 0 : st.short > 0 ? COST.uneven * st.short : 0), need, 0, 0));
             closed = true;
-          } else if (!spare || d > spare.score) spare = { score: d, s: to(COST.loose * gap * gap, 0, 0, 0) };
+          } else if (!spare || d > spare.score) spare = { score: d, s: to(unfilled(gap), 0, 0, 0) };
           continue;
         }
         let any = false;
@@ -179,10 +181,13 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
           any = true;
         }
         if (any) { closed = true; continue; }
-        const short = Math.max(0, Math.round(((full - d - stretch) / pitch) * 10) / 10);
+        // as near a full page as its spaces allow, and never deeper than the page
+        const need = Math.max(-shrink, Math.min(stretch, full - d));
+        if (d + need > room + EPS) continue;
+        const short = Math.max(0, Math.round(((full - d - need) / pitch) * 10) / 10);
         if (!spare || d > spare.score) {
           const facing = !st.verso && st.short >= 0 ? COST.uneven * Math.abs(st.short - short) : 0;
-          spare = { score: d, s: to(COST.loose * Math.max(0.2, short) ** 2 + facing, Math.max(0, Math.min(stretch, full - d)), short, short) };
+          spare = { score: d, s: to(unfilled(short) + facing, need, short, short) };
         }
       }
     };
