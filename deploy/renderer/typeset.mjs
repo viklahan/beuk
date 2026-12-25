@@ -103,17 +103,36 @@ export function patternsFor(html) {
   return out;
 }
 
+/** How long the engine may try before the book is printed without it, in
+ *  ms from the job's start: a book that prints as it is must print with
+ *  the engine too, so whatever the engine does, the plain print still gets
+ *  a job's whole time (`timeout`). The job may take that and a `grace`
+ *  more, a share of it; whoever waits for it must wait as long (the app's
+ *  JOB_TIMEOUT_MS). The engine has more than the grace alone only where the
+ *  plain print is sure to be short: `load` is what the document took to
+ *  load, and whole plain prints took 9 to 28 times that (measured on nine
+ *  books); 45 times and five seconds is allowed for. With notes at the
+ *  foot of the page, settled in as many passes as they need, there is no
+ *  telling (152 times on a novel with 131 of them). */
+export function typesetUntil(load, notes, timeout, grace) {
+  const plain = load == null || notes ? timeout : Math.min(timeout, 45 * load + 5000);
+  return timeout * (1 + grace) - plain;
+}
+
 /**
  * Set the book. `page`: { page, load(html) }, a fenced page of the
  * renderer; `plan`: spreads.planSections; `notes`: footnotes.measureNotes
  * or null; `skip`: section id → reason, for sections not to set; `counts`:
- * section id → pages, for sections whose length has been measured in print.
+ * section id → pages, for sections whose length has been measured in print;
+ * `ms()`: the time left; `loaded(ms)`: told how long the document took to load.
  * Returns { report, sections (id → result) }.
  */
-export async function typesetBook({ html, config, page, plan, notes, skip = new Map(), counts = new Map(), ms }) {
+export async function typesetBook({ html, config, page, plan, notes, skip = new Map(), counts = new Map(), ms, loaded = () => {} }) {
   await page.page.emulateMediaType('print');
   await page.page.setViewport({ width: 800, height: 1000 });
+  const t = Date.now();
   await page.load(html);
+  loaded(Date.now() - t);
   const noteOf = new Map((notes ? notes.secs : []).map((s) => [s.sec.id, s]));
   const request = {
     options: config, patterns: patternsFor(html),
@@ -129,7 +148,7 @@ export async function typesetBook({ html, config, page, plan, notes, skip = new 
       };
     }),
   };
-  const report = await inWorld(page.page, request, ms);
+  const report = await inWorld(page.page, request, ms());
   const slices = new Map(sectionSlices(html).map((s) => [s.id, s]));
   const sections = new Map();
   for (const s of report.sections) {

@@ -1350,7 +1350,10 @@ JavaScript is disabled (the studio's `buildPrintHtml` emits CSS and
 markup only); Chromium's resolver maps every host to NOTFOUND and all
 traffic goes to a dead proxy; each job gets a fresh browser and
 profile in tmpfs, a hard timeout (`RENDER_TIMEOUT_MS`, default 90 s,
-then SIGKILL), an input cap (`RENDER_MAX_BYTES`, defaults to
+then SIGKILL; a document that asks for the typesetting engine may take a
+quarter more, `RENDER_TYPESET_GRACE`, so that its plain print still has
+the whole 90 s when the engine gives way: keep the app's `JOB_TIMEOUT_MS`,
+default 120 s, above the two together), an input cap (`RENDER_MAX_BYTES`, defaults to
 `EXPORT_MAX_BYTES`), and one render at a time. Chromium runs with
 `--no-sandbox` because its own sandbox needs user namespaces or a
 setuid helper, which Docker's default seccomp profile plus

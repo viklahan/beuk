@@ -52,11 +52,13 @@ import { bleedConfig, applyBleed } from './bleed.mjs';
 import { headsConfig, withHeadsCss, pageHeads, headTexts, headsDocument, stampHeads, pageCountOf } from './heads.mjs';
 import { footnoteConfig, measureNotes, settleFootnotes, placedHtml, misplaced, withRefMap, readDests, placementsIn, stampFootnotes, footnoteHeader, FALLBACK } from './footnotes.mjs';
 
-import { typesetConfig, typesetBook, typesetHtml, typesetNotes, typesetMisfits, typesetHeader, printScale, scaleLines } from './typeset.mjs';
+import { typesetConfig, typesetBook, typesetHtml, typesetNotes, typesetMisfits, typesetHeader, printScale, scaleLines, typesetUntil } from './typeset.mjs';
 
 // The share of the job's time the typesetting engine may take; past it the
 // book prints as it does without the engine.
 const TYPESET_SHARE = Number(process.env.RENDER_TYPESET_SHARE ?? 0.4);
+// What the engine may take on top of the job's time when it gives way, as a share of it (see typesetUntil).
+const TYPESET_GRACE = Number(process.env.RENDER_TYPESET_GRACE ?? 0.25);
 // The share of the job's time the page-bottom notes may take to settle;
 // a section not settled by then keeps its notes at its end.
 const FOOTNOTE_SHARE = Number(process.env.RENDER_FOOTNOTE_SHARE ?? 0.55);
@@ -140,16 +142,39 @@ function readBody(req) {
 }
 
 async function render(body, account = {}) {
+  const given = Buffer.isBuffer(body) ? body.toString('utf8') : String(body);
+  const asked = typesetConfig(given);
+  let last = Date.now() + TIMEOUT_MS * (1 + (asked ? TYPESET_GRACE : 0));
+  if (asked) {
+    try {
+      return await printBook(given, asked, account, last);
+    } catch (err) {
+      // out of time, or a fault: a fresh browser, and the book as it prints without the engine
+      const why = err && err.message === 'timeout' ? 'time' : 'error';
+      console.error('typeset: off, ' + why + (why === 'error' ? ': ' + (err && err.message) : ''));
+      for (const k of Object.keys(account)) delete account[k];
+      account.typeset = { off: why };
+      if (err && err.at) last += Date.now() - err.at; // what stopping it took is not the book's to pay
+    }
+  }
+  return printBook(given, null, account, last);
+}
+
+async function printBook(given, asked, account, last) {
   // The document the page is answered with: page-bottom notes' own
   // measuring passes (see footnotes.mjs), the page map, then the final
   // one (see spreads.mjs). A book with no side to keep, no spread and
   // no page-bottom notes is rendered in one plain pass, as before.
-  const given = Buffer.isBuffer(body) ? body.toString('utf8') : String(body);
   // What is printed: the document as given, or with the sections our own
   // typesetting engine has set in place of the originals (typeset.mjs).
   let html = given;
-  const asked = typesetConfig(given);
   const started = Date.now();
+  // When the work must be done: the plain print has the job's whole time,
+  // from when the engine gave way (see typesetUntil).
+  let from = started;
+  let until = 0;
+  let expire = () => {};
+  const allow = (at) => { until = Math.min(at, last); clearTimeout(timer); timer = setTimeout(() => expire(), Math.max(0, until - Date.now())); };
   const footnotes = { placed: 0, kept: 0, passes: 0, fallbacks: [] };
   // Bleed (bleed.mjs): asked for by the document, added to the finished
   // PDF last, once every page's side is final.
@@ -230,18 +255,18 @@ async function render(body, account = {}) {
       // the book prints as it does without it.
       let set = null;
       const givenPlan = planSections(given);
-      const lapse = (why) => { account.typeset = { off: why }; set = null; html = given; console.log('typeset: off, ' + why); };
+      const lapse = (why) => { account.typeset = { off: why }; set = null; html = given; from = Date.now(); allow(from + TIMEOUT_MS); console.log('typeset: off, ' + why); };
       const typesetting = async (skip, counts) => {
         try {
-          const left = started + TIMEOUT_MS * TYPESET_SHARE - Date.now();
-          if (left < 500) return lapse('time');
+          const left = () => Math.min(started + TIMEOUT_MS * TYPESET_SHARE, until) - Date.now();
+          if (left() < 500) return lapse('time');
           if (!notes && footnoteConfig(given)) {
             notes = await measureNotes({ html: given, render: (h) => { passes += 1; return printDoc(h); } });
           }
           const page = await openPage();
           try {
             const t = Date.now();
-            set = await typesetBook({ html: given, config: asked, page, plan: givenPlan, notes, skip, counts, ms: left });
+            set = await typesetBook({ html: given, config: asked, page, plan: givenPlan, notes, skip, counts, ms: left, loaded: (load) => allow(started + typesetUntil(load, !!notes, TIMEOUT_MS, TYPESET_GRACE)) });
             account.typeset = set.report;
             account.set = set.sections.size;
             if (set.report.off) return lapse(set.report.off);
@@ -271,7 +296,7 @@ async function render(body, account = {}) {
           extraCss: stampCss(await stampable(planSections(html))),
           render: (h) => { passes += 1; return printDoc(h); },
           pool: pool.map((r) => (h) => { passes += 1; return r(h); }),
-          deadline: started + TIMEOUT_MS * FOOTNOTE_SHARE,
+          deadline: from + TIMEOUT_MS * FOOTNOTE_SHARE,
           log: (m) => console.log(m),
           notes,
           skip: set ? set.sections : null,
@@ -434,9 +459,8 @@ async function render(body, account = {}) {
     // If the timeout wins, the browser is killed below and `work`
     // rejects later; that late rejection must not crash the process.
     work.catch(() => {});
-    const timeout = new Promise((_, reject) => {
-      timer = setTimeout(() => reject(Object.assign(new Error('timeout'), { status: 504 })), TIMEOUT_MS);
-    });
+    const timeout = new Promise((_, reject) => { expire = () => reject(Object.assign(new Error('timeout'), { status: 504, at: Date.now() })); });
+    allow(started + (asked ? typesetUntil(null, false, TIMEOUT_MS, TYPESET_GRACE) : TIMEOUT_MS));
     const pdf = await Promise.race([work, timeout]);
     return { pdf, blocked, footnotes };
   } finally {

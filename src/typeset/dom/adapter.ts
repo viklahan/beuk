@@ -295,7 +295,7 @@ export interface Report {
 
 class Reader {
   blocks: Block[] = [];
-  constructor(private section: Element, private page: Geometry, private o: TypesetOptions, private m: Measurer, private lang: (el: Element) => Hyphenator | null, private refs: Set<string>) {}
+  constructor(private section: Element, private page: Geometry, private o: TypesetOptions, private m: Measurer, private lang: (el: Element) => Hyphenator | null, private refs: Set<string>, private firsts = '') {}
 
   css(el: Element): CSSStyleDeclaration { return getComputedStyle(el); }
 
@@ -468,6 +468,14 @@ class Reader {
       this.floats = [];
     }
     if (text) this.text(b, css, r);
+    // a cap deeper than its paragraph, however that is set, stands beside the next one's lines as well
+    if (text && !b.para && this.capOf !== el) for (const f of all(el, '*')) {
+      const c = this.css(f);
+      if (c.float !== (css.direction === 'rtl' ? 'right' : 'left')) continue;
+      const q = f.getBoundingClientRect(), bottom = q.bottom + num(c.marginBottom);
+      if (bottom > r.bottom + 0.01) { this.capOf = f; this.cap = { bottom, width: q.width + num(c.marginLeft) + num(c.marginRight) }; }
+      break;
+    }
     if (item.whole) {
       item.lineHeight = r.height;
       if (this.refs.size) {
@@ -547,7 +555,9 @@ class Reader {
     const base = css.letterSpacing;
     let joined = false;
     const put = (run: Run, node: Node) => { runs.push(run); nodes.push(node); total += run.kind === 'text' ? run.text.length : 1; };
+    if (this.firsts && el.closest(this.firsts)) return null;
     const walk = (parent: Element, pcss: CSSStyleDeclaration): boolean => {
+      if (!/^(?:none|uppercase|lowercase)$/.test(pcss.textTransform)) return false; // capitals by the word: not measured so
       const style = this.m.of(parent, pcss);
       const flexible = pcss.letterSpacing === base && (base === 'normal' || base === '0px');
       const auto = pcss.getPropertyValue('hyphens') === 'auto';
@@ -904,6 +914,59 @@ function setSpace(b: Block, value: number): void {
   (b.opens[0] as HTMLElement).style.marginTop = px(value);
 }
 
+/** What the stylesheets give a first line or first letter of its own look, as one selector ('' for nothing): such text is
+ *  not as wide as its element's type says. */
+function firstsOf(): string {
+  const out: string[] = [];
+  const walk = (rules: CSSRuleList) => {
+    for (const q of Array.from(rules)) {
+      if (q instanceof CSSStyleRule) {
+        for (const x of q.selectorText.split(',')) if (/::?first-l(?:ine|etter)/i.test(x)) out.push(x.replace(/::?first-l(?:ine|etter)/gi, '').trim() || '*');
+      } else if ('cssRules' in q) walk((q as CSSGroupingRule).cssRules);
+    }
+  };
+  for (const sheet of Array.from(document.styleSheets)) walk(sheet.cssRules);
+  const all = out.join(',');
+  try { document.querySelector(all || '*'); return all; } catch { return '*'; }
+}
+
+/** The pieces of text that stand further out than `by` px beside a box: what a page would lose, or shrink to keep. */
+function textOutside(el: Element, width: number, by: number): Text[] {
+  const box = el.getBoundingClientRect(), rtl = getComputedStyle(el).direction === 'rtl';
+  const low = (rtl ? box.right - width : box.left) - by, high = (rtl ? box.right : box.left + width) + by;
+  const out: Text[] = [], range = document.createRange();
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+    if (!/\S/.test(n.data)) continue;
+    range.selectNodeContents(n);
+    const r = range.getBoundingClientRect();
+    if (r.width && (r.right > high || r.left < low)) out.push(n);
+  }
+  return out;
+}
+
+/** A word longer than the line it stands on made Chromium shrink the whole book until it fitted. Here a heading's type is
+ *  made as much smaller as its longest word asks for, and in the text such a word goes on in the next line. */
+function holdLongWords(el: Element, g: Geometry): void {
+  const size = num(getComputedStyle(document.body).fontSize);
+  for (let pass = 0; pass < 2 && el.scrollWidth > g.width + 0.5; pass++) {
+    const blocks = new Set<HTMLElement>();
+    for (const t of textOutside(el, g.width, 0.5)) {
+      let e = t.parentElement!;
+      while (e !== el && getComputedStyle(e).display.startsWith('inline')) e = e.parentElement!;
+      if (e !== el && e instanceof HTMLElement) blocks.add(e);
+    }
+    for (const e of blocks) {
+      const css = getComputedStyle(e), room = e.clientWidth - num(css.paddingLeft) - num(css.paddingRight), type = num(css.fontSize);
+      const r = document.createRange();
+      r.selectNodeContents(e);
+      const fits = room / r.getBoundingClientRect().width;
+      if (!pass && type > size * 1.15 && fits > 0.6) e.style.fontSize = px(Math.floor(type * fits * 0.99 * 100) / 100);
+      else if (css.whiteSpace === 'normal' || css.whiteSpace === 'pre-wrap' || css.whiteSpace === 'pre-line') e.style.overflowWrap = 'anywhere';
+    }
+  }
+}
+
 /* ------------------------------ the whole document ------------------------------ */
 
 export function typeset(req: Request): Report {
@@ -930,6 +993,7 @@ export function typeset(req: Request): Report {
   sheet.textContent = typesetCss({ ...g, hang: false }) + `\nhtml { width: ${g.width}px !important; } body { width: ${g.width}px !important; margin: 0 !important; padding: 0 !important; }\nbody > section { display: flow-root; }`;
   root.append(sheet);
   const native = new NativeHyphens(body);
+  const firsts = firstsOf();
   const langOf = (el: Element): Hyphenator | null => {
     if (!o.hyphens.on) return null;
     const tag = (el.closest('[lang]') as HTMLElement | null)?.lang || lang;
@@ -957,7 +1021,8 @@ export function typeset(req: Request): Report {
         if (s.notes.heights.some((h) => h == null)) throw new Unsupported('note');
         for (const x of all(el, '.endnotes.fn-page')) (x as HTMLElement).style.display = 'none';
       }
-      const reader = new Reader(el, g, o, m, langOf, new Set(s.notes ? s.notes.refs : []));
+      holdLongWords(el, g);
+      const reader = new Reader(el, g, o, m, langOf, new Set(s.notes ? s.notes.refs : []), firsts);
       read.set(s.id, reader.read());
       tails.set(s.id, reader.tail);
       undo.set(s.id, reader.undo);
@@ -1017,7 +1082,14 @@ export function typeset(req: Request): Report {
     if (el.scrollWidth <= Math.ceil(g.width) + BLEED) continue;
     const box = el.getBoundingClientRect(), out = BLEED + 0.5;
     const over = all(el, '*').filter((x) => { const r = x.getBoundingClientRect(); return bodyCss.direction === 'rtl' ? r.left < box.right - g.width - out : r.right > box.left + g.width + out; });
-    if (over.every((x) => getComputedStyle(x).position === 'absolute' && !(x.textContent ?? '').trim() && !(x instanceof HTMLImageElement) && !x.firstElementChild)) wide.push(id);
+    const bare = over.filter((x) => getComputedStyle(x).position === 'absolute' && !(x.textContent ?? '').trim() && !(x instanceof HTMLImageElement) && !x.firstElementChild) as HTMLElement[];
+    // cut only what is certain to be nothing but backdrop: with those away nothing may stand out on either side,
+    // whatever it is (text, a picture, what a style writes there)
+    const was = bare.map((x) => x.style.display);
+    for (const x of bare) x.style.display = 'none';
+    const clear = bare.length > 0 && bare.length === over.length && el.scrollWidth <= Math.ceil(g.width) + BLEED && !textOutside(el, g.width, BLEED + 0.5).length;
+    bare.forEach((x, k) => { x.style.display = was[k]; if (!x.getAttribute('style')) x.removeAttribute('style'); });
+    if (clear) wide.push(id);
     else { sheet.remove(); return off('wide:' + id); }
   }
   sheet.remove();
@@ -1094,6 +1166,12 @@ function check(el: Element, blocks: Block[], paged: Paged, g: Geometry, text: st
     return b.el.getBoundingClientRect();
   };
   const name = (b: Block): string => `${b.kind} ${b.el.tagName.toLowerCase()}.${(b.el.getAttribute('class') ?? '').split(/\s+/)[0]}`;
+  // a line that is drawn wider than it was measured runs out of its paragraph: past the page, letters would be lost.
+  // (The room kept for what hangs is printed: a last line's full stop may stand there)
+  for (const b of blocks) {
+    if (b.kind !== 'para') continue;
+    for (const s of Array.from(b.el.children)) if (s.scrollWidth > s.clientWidth + BLEED) return { reason: 'width', detail: `${name(b)}: ${s.scrollWidth} in ${s.clientWidth}: ${(s.textContent ?? '').slice(0, 60)}` };
+  }
   for (let k = 0; k < paged.pages.length; k++) {
     const p = paged.pages[k], to = paged.pages[k + 1];
     const b = blocks[p.item];

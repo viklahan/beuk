@@ -1071,13 +1071,14 @@ var beukTypeset = (() => {
   var FORCE = /^(page|left|right|recto|verso|always|all)$/;
   var INLINE_BOX = /* @__PURE__ */ new Set(["inline-block", "inline-flex", "inline-grid", "inline-table"]);
   var Reader = class {
-    constructor(section, page, o, m, lang, refs) {
+    constructor(section, page, o, m, lang, refs, firsts = "") {
       this.section = section;
       this.page = page;
       this.o = o;
       this.m = m;
       this.lang = lang;
       this.refs = refs;
+      this.firsts = firsts;
     }
     section;
     page;
@@ -1085,6 +1086,7 @@ var beukTypeset = (() => {
     m;
     lang;
     refs;
+    firsts;
     blocks = [];
     css(el) {
       return getComputedStyle(el);
@@ -1279,6 +1281,16 @@ var beukTypeset = (() => {
         this.floats = [];
       }
       if (text) this.text(b, css, r);
+      if (text && !b.para && this.capOf !== el) for (const f of all(el, "*")) {
+        const c = this.css(f);
+        if (c.float !== (css.direction === "rtl" ? "right" : "left")) continue;
+        const q = f.getBoundingClientRect(), bottom = q.bottom + num2(c.marginBottom);
+        if (bottom > r.bottom + 0.01) {
+          this.capOf = f;
+          this.cap = { bottom, width: q.width + num2(c.marginLeft) + num2(c.marginRight) };
+        }
+        break;
+      }
       if (item.whole) {
         item.lineHeight = r.height;
         if (this.refs.size) {
@@ -1369,7 +1381,9 @@ var beukTypeset = (() => {
         nodes.push(node);
         total += run.kind === "text" ? run.text.length : 1;
       };
+      if (this.firsts && el.closest(this.firsts)) return null;
       const walk = (parent, pcss) => {
+        if (!/^(?:none|uppercase|lowercase)$/.test(pcss.textTransform)) return false;
         const style2 = this.m.of(parent, pcss);
         const flexible2 = pcss.letterSpacing === base && (base === "normal" || base === "0px");
         const auto = pcss.getPropertyValue("hyphens") === "auto";
@@ -1747,6 +1761,56 @@ var beukTypeset = (() => {
     for (const e of b.met) e.style.marginTop = "0px";
     b.opens[0].style.marginTop = px(value);
   }
+  function firstsOf() {
+    const out = [];
+    const walk = (rules) => {
+      for (const q of Array.from(rules)) {
+        if (q instanceof CSSStyleRule) {
+          for (const x of q.selectorText.split(",")) if (/::?first-l(?:ine|etter)/i.test(x)) out.push(x.replace(/::?first-l(?:ine|etter)/gi, "").trim() || "*");
+        } else if ("cssRules" in q) walk(q.cssRules);
+      }
+    };
+    for (const sheet of Array.from(document.styleSheets)) walk(sheet.cssRules);
+    const all2 = out.join(",");
+    try {
+      document.querySelector(all2 || "*");
+      return all2;
+    } catch {
+      return "*";
+    }
+  }
+  function textOutside(el, width, by) {
+    const box = el.getBoundingClientRect(), rtl = getComputedStyle(el).direction === "rtl";
+    const low = (rtl ? box.right - width : box.left) - by, high = (rtl ? box.right : box.left + width) + by;
+    const out = [], range = document.createRange();
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (!/\S/.test(n.data)) continue;
+      range.selectNodeContents(n);
+      const r = range.getBoundingClientRect();
+      if (r.width && (r.right > high || r.left < low)) out.push(n);
+    }
+    return out;
+  }
+  function holdLongWords(el, g) {
+    const size = num2(getComputedStyle(document.body).fontSize);
+    for (let pass = 0; pass < 2 && el.scrollWidth > g.width + 0.5; pass++) {
+      const blocks = /* @__PURE__ */ new Set();
+      for (const t of textOutside(el, g.width, 0.5)) {
+        let e = t.parentElement;
+        while (e !== el && getComputedStyle(e).display.startsWith("inline")) e = e.parentElement;
+        if (e !== el && e instanceof HTMLElement) blocks.add(e);
+      }
+      for (const e of blocks) {
+        const css = getComputedStyle(e), room = e.clientWidth - num2(css.paddingLeft) - num2(css.paddingRight), type = num2(css.fontSize);
+        const r = document.createRange();
+        r.selectNodeContents(e);
+        const fits = room / r.getBoundingClientRect().width;
+        if (!pass && type > size * 1.15 && fits > 0.6) e.style.fontSize = px(Math.floor(type * fits * 0.99 * 100) / 100);
+        else if (css.whiteSpace === "normal" || css.whiteSpace === "pre-wrap" || css.whiteSpace === "pre-line") e.style.overflowWrap = "anywhere";
+      }
+    }
+  }
   function typeset(req) {
     const t0 = performance.now();
     const o = typesetOptions(req.options);
@@ -1774,6 +1838,7 @@ html { width: ${g.width}px !important; } body { width: ${g.width}px !important; 
 body > section { display: flow-root; }`;
     root.append(sheet);
     const native = new NativeHyphens(body);
+    const firsts = firstsOf();
     const langOf = (el) => {
       if (!o.hyphens.on) return null;
       const tag = el.closest("[lang]")?.lang || lang;
@@ -1803,7 +1868,8 @@ body > section { display: flow-root; }`;
           if (s.notes.heights.some((h) => h == null)) throw new Unsupported("note");
           for (const x of all(el, ".endnotes.fn-page")) x.style.display = "none";
         }
-        const reader = new Reader(el, g, o, m, langOf, new Set(s.notes ? s.notes.refs : []));
+        holdLongWords(el, g);
+        const reader = new Reader(el, g, o, m, langOf, new Set(s.notes ? s.notes.refs : []), firsts);
         read.set(s.id, reader.read());
         tails.set(s.id, reader.tail);
         undo.set(s.id, reader.undo);
@@ -1881,7 +1947,15 @@ body > section { display: flow-root; }`;
         const r = x.getBoundingClientRect();
         return bodyCss.direction === "rtl" ? r.left < box.right - g.width - out : r.right > box.left + g.width + out;
       });
-      if (over.every((x) => getComputedStyle(x).position === "absolute" && !(x.textContent ?? "").trim() && !(x instanceof HTMLImageElement) && !x.firstElementChild)) wide.push(id);
+      const bare = over.filter((x) => getComputedStyle(x).position === "absolute" && !(x.textContent ?? "").trim() && !(x instanceof HTMLImageElement) && !x.firstElementChild);
+      const was = bare.map((x) => x.style.display);
+      for (const x of bare) x.style.display = "none";
+      const clear = bare.length > 0 && bare.length === over.length && el.scrollWidth <= Math.ceil(g.width) + BLEED && !textOutside(el, g.width, BLEED + 0.5).length;
+      bare.forEach((x, k) => {
+        x.style.display = was[k];
+        if (!x.getAttribute("style")) x.removeAttribute("style");
+      });
+      if (clear) wide.push(id);
       else {
         sheet.remove();
         return off("wide:" + id);
@@ -1954,6 +2028,10 @@ body > section { display: flow-root; }`;
       return b.el.getBoundingClientRect();
     };
     const name = (b) => `${b.kind} ${b.el.tagName.toLowerCase()}.${(b.el.getAttribute("class") ?? "").split(/\s+/)[0]}`;
+    for (const b of blocks) {
+      if (b.kind !== "para") continue;
+      for (const s of Array.from(b.el.children)) if (s.scrollWidth > s.clientWidth + BLEED) return { reason: "width", detail: `${name(b)}: ${s.scrollWidth} in ${s.clientWidth}: ${(s.textContent ?? "").slice(0, 60)}` };
+    }
     for (let k = 0; k < paged.pages.length; k++) {
       const p = paged.pages[k], to = paged.pages[k + 1];
       const b = blocks[p.item];
