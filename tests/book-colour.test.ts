@@ -172,9 +172,10 @@ test('print can set the accent in black ink; the panel says plainly what a colou
   const iBook = pr.indexOf('buildBookCss("")'), iBlack = pr.indexOf('printColourCss("")'), iPress = pr.indexOf('printPressCss()');
   assert.ok(iBook !== -1 && iBlack > iBook && iPress > iBlack);
   // (the print view may add rules after them, as the title page's height; none of them may set a colour)
-  const piv = /"\\n" \+ printColourCss\("\.piv-book "\) \+ printSolidTintCss\(buildBookCss\("\.piv-book"\)\)( \+\n[^;]*)?;/.exec(html);
-  assert.ok(piv);
-  assert.ok(!/color|Colour|ACCENT/.test(piv[1] ?? ""));
+  const pivCss = '"\\n" + printColourCss(".piv-book ") + printSolidTintCss(buildBookCss(".piv-book"))', iPiv = html.indexOf(pivCss);
+  assert.ok(iPiv !== -1);
+  const pivRest = html.slice(iPiv + pivCss.length, html.indexOf("\n      }", iPiv)).replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.ok(pivRest.trim().endsWith(");") && !/colou?r|accent|background|fill/i.test(pivRest), pivRest);
   assert.ok(html.includes('<input type="checkbox" id="colourPrintBlack" />'));
   assert.ok(html.includes('$("colourPrintBlack").addEventListener("change", (e) => setBookPrintBlack(e.target.checked));'));
   // no unbacked claim that black-ink print turns the accent grey; the Store-ready row is named
