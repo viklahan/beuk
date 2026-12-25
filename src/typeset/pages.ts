@@ -74,7 +74,7 @@ export interface Paged {
 /* The costs, beside lines.ts's: a line set at one and a half times its natural space costs about 1.2e4, at twice 6.6e5. */
 export const COST = {
   uneven: 6e6, // facing pages that end a line apart
-  short: 1.5e5, // a page one line short (its pair with it)
+  short: 4e4, // a page one line short (its pair with it)
   few: 1e6, // two lines of a paragraph alone at a page's foot or head
   turn: 6e4, // a hyphen at the foot of a right-hand page
   hyphenFoot: 5e3, // … of a left-hand one

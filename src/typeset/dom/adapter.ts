@@ -19,7 +19,7 @@
    (`<img name="documentElement">`), in every world; so the root is read through the prototype's own getter, a <form>
    (whose fields shadow its own properties) is never entered, and the caller holds a time limit. */
 import { typesetOptions, type TypesetOptions } from '../config.js';
-import { hyphenatorFor, type Hyphenator } from '../hyphenate.js';
+import { Hyphenators, type Hyphenator, type Patterns } from '../hyphenate.js';
 import { compose, type Break, type Setting } from '../lines.js';
 import type { NoteRoom, PageNotes } from '../notes.js';
 import { paginate, type Item, type Paged, type Variant } from '../pages.js';
@@ -247,6 +247,8 @@ export interface SectionNotes {
 
 export interface Request {
   options: unknown;
+  /** The hyphenation patterns of the languages the document names. */
+  patterns?: Patterns;
   sections: Array<{ id: string; start: 'recto' | 'verso' | null; skip: string | null; notes: SectionNotes | null; pages?: number }>;
 }
 
@@ -264,6 +266,8 @@ export interface SectionResult {
 export interface Report {
   /** Why nothing was set; null when the engine ran. */
   off: string | null;
+  /** The book's language when there are no patterns for it: its words were not divided. */
+  undivided?: string;
   css: string;
   sections: SectionResult[];
   /** Sections left as they were, and why. */
@@ -327,7 +331,8 @@ class Reader {
       && css.writingMode === 'horizontal-tb' && !AVOID.test(css.breakInside) && !(el instanceof HTMLImageElement) && !(el instanceof SVGElement) && css.contain === 'none';
     const inside = flow ? this.inside(el) : 'nothing';
     if (turned) this.straighten(el as HTMLElement);
-    if (inside === 'blocks') {
+    if (inside === 'mixed') this.gather(el);
+    if (inside === 'blocks' || inside === 'mixed') {
       this.container(el, opens);
     } else {
       const r = el.getBoundingClientRect();
@@ -335,6 +340,33 @@ class Reader {
       this.leaf(el, css, opens, inside === 'text');
     }
     if (this.blocks.length > before) this.blocks[this.blocks.length - 1].closes.unshift(el);
+  }
+
+  /** Loose text, line breaks or anchors between blocks: each stretch of them gets a box of its own, which is what CSS
+   *  makes of it anyway. Without it one stray <br> between two paragraphs made a whole chapter one uncuttable block. */
+  private gather(el: Element): void {
+    let run: Node[] = [];
+    const shut = () => {
+      const seen = (n: Node) => (n.nodeType === 3 ? /[^ \t\n\r\f]/.test((n as Text).data) : n.nodeType === 1);
+      const nodes = run;
+      run = [];
+      if (!nodes.some(seen)) return;
+      const box = document.createElement('bk-a');
+      box.style.display = 'block';
+      (nodes[0] as ChildNode).before(box);
+      box.append(...nodes);
+    };
+    for (const n of Array.from(el.childNodes)) {
+      let block = false;
+      if (n.nodeType === 1) {
+        const c = this.css(n as Element);
+        block = c.display !== 'none' && c.display !== 'inline' && !INLINE_BOX.has(c.display) || c.float !== 'none' || c.position === 'absolute' || c.position === 'fixed';
+        // what is not shown belongs to neither side
+        if (c.display === 'none') { if (run.length) run.push(n); continue; }
+      }
+      if (block) shut(); else run.push(n);
+    }
+    shut();
   }
 
   /** A turned insert takes the room it has unturned, but is measured as it is drawn: it stands straight until its
@@ -765,19 +797,15 @@ export function typeset(req: Request): Report {
   const lang = root.lang || '';
   const foreign = bookScript(body);
   if (foreign) return off('script:' + foreign);
-  if (bodyCss.getPropertyValue('hyphens') === 'auto' && o.hyphens.on && !hyphenatorFor(lang)) return off('language:' + (lang.replace(/[^\w-]/g, '').slice(0, 12) || 'none'));
+  const words = new Hyphenators(req.patterns ?? {});
+  // no patterns for the book's language: no word is divided, and the rest is done all the same
+  if (bodyCss.getPropertyValue('hyphens') === 'auto' && o.hyphens.on && !words.for(lang)) report.undivided = lang.replace(/[^\w-]/g, '').slice(0, 12) || 'none';
 
   // one tall column, as wide as the page's text; every section holds its own margins, as a fresh page does
   const sheet = document.createElement('style');
   sheet.textContent = typesetCss({ ...g, hang: false }) + `\nhtml { width: ${g.width}px !important; } body { width: ${g.width}px !important; margin: 0 !important; padding: 0 !important; }\nbody > section { display: flow-root; }`;
   root.append(sheet);
-  const langs = new Map<string, Hyphenator | null>();
-  const langOf = (el: Element): Hyphenator | null => {
-    const tag = (el.closest('[lang]') as HTMLElement | null)?.lang || lang;
-    let h = langs.get(tag);
-    if (h === undefined) { h = o.hyphens.on ? hyphenatorFor(tag) : null; langs.set(tag, h); }
-    return h;
-  };
+  const langOf = (el: Element): Hyphenator | null => (o.hyphens.on ? words.for((el.closest('[lang]') as HTMLElement | null)?.lang || lang) : null);
   const m = new Measurer(body);
   const secs = new Map<string, Element>();
   for (const e of Array.from(body.children)) if (e.tagName === 'SECTION') secs.set(e.id, e);

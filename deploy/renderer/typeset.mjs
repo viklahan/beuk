@@ -80,6 +80,28 @@ async function inWorld(page, request, ms) {
   return JSON.parse(text);
 }
 
+let index = null;
+const loaded = new Map();
+/** The hyphenation patterns (hyphenation/*.json) of every language the
+ *  document names, by tag: 'en-CA' takes 'en''s; one there are none for is
+ *  left out, and its words are not divided. */
+export function patternsFor(html) {
+  const read = (name) => JSON.parse(readFileSync(new URL('./hyphenation/' + name + '.json', import.meta.url), 'utf8'));
+  index ??= read('index');
+  const out = {};
+  for (const m of html.matchAll(/\slang="([a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{1,8})*)"/g)) {
+    const tag = m[1].toLowerCase();
+    const file = Object.hasOwn(index, tag) ? index[tag] : Object.hasOwn(index, tag.split('-')[0]) ? index[tag.split('-')[0]] : null;
+    if (!file || out[tag]) continue;
+    if (!loaded.has(file)) {
+      const { left, right, patterns, exceptions, capitals, serbian } = read(file);
+      loaded.set(file, { left, right, patterns, exceptions, capitals, serbian });
+    }
+    out[tag] = loaded.get(file);
+  }
+  return out;
+}
+
 /**
  * Set the book. `page`: { page, load(html) }, a fenced page of the
  * renderer; `plan`: spreads.planSections; `notes`: footnotes.measureNotes
@@ -93,7 +115,7 @@ export async function typesetBook({ html, config, page, plan, notes, skip = new 
   await page.load(html);
   const noteOf = new Map((notes ? notes.secs : []).map((s) => [s.sec.id, s]));
   const request = {
-    options: config,
+    options: config, patterns: patternsFor(html),
     sections: plan.map((s) => {
       const n = noteOf.get(s.id);
       return {
@@ -202,7 +224,8 @@ export function printScale(pdf) {
 
 /** The engine's account of the book, for the x-beuk-typeset header
  *  (ASCII): "set=N; left=ps-3:columns; paragraphs=N; reset=N; …" or
- *  "off; reason=language:fr". */
+ *  "off; reason=script:Arabic"; undivided=cs says there are no hyphenation
+ *  patterns for the book's language, so no word was divided. */
 export function typesetHeader(report, setCount) {
   const safe = (s) => String(s).replace(/[^\w:-]/g, '').slice(0, 60);
   if (report.off) return 'off; reason=' + safe(report.off);
@@ -210,5 +233,5 @@ export function typesetHeader(report, setCount) {
   const n = (k) => k + '=' + Math.round(Number(st[k]) || 0);
   // (a display page is never set: it is no news)
   const left = (report.left || []).filter((l) => l.reason !== 'display').slice(0, 60).map((l) => safe(l.id) + ':' + safe(l.reason));
-  return ['set=' + setCount, ...(left.length ? ['left=' + left.join(',')] : []), n('paragraphs'), n('kept'), n('reset'), n('lines'), n('justified'), n('over15'), n('over2'), n('hyphens'), n('short'), n('uneven')].join('; ');
+  return ['set=' + setCount, ...(left.length ? ['left=' + left.join(',')] : []), ...(report.undivided ? ['undivided=' + safe(report.undivided)] : []), n('paragraphs'), n('kept'), n('reset'), n('lines'), n('justified'), n('over15'), n('over2'), n('hyphens'), n('short'), n('uneven')].join('; ');
 }
