@@ -209,6 +209,16 @@ are left out (src/account/data.ts `writeAccountExport`, `securityExport`).
 
 ## 9. Client side (the browser)
 
+- **IndexedDB "beuk-house-editor"** (store "scenes"): rebuildable
+  per-scene reading cache for Aris's reading engine, keyed by `(bookId,
+  fp)` where `fp` is the SHA-256 of the scene text, the Covenant
+  character names/aliases found in that scene, and the reader version.
+  Holds only structured events, passage kinds, speaker ids and filter
+  verdicts with scene-relative offsets — never prose copies, never sent
+  to the server. Stale fingerprints are pruned automatically, storage
+  refusal is tolerated, and a book's cached scenes are removed when the
+  book is removed from the device (`studio/src/houseEditor/sceneCache.ts`,
+  `studio/src/book/store.ts` `forgetBook`).
 - **IndexedDB "beuk-signatures"** (store "signatures"): My signatures on
   this device, each with its .ttf (base64), kept per owner (the account
   id when signed in, "device" when not). Signed in, a signature made here

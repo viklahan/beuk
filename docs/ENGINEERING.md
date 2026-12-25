@@ -8032,8 +8032,22 @@ folder and its mount, so here it is the house editor. Her name reaches the page 
   - *Counts tables (never flags)*: filter counts, named speaker voices, scene pacing (words, dialogue share via
     `insDialogueText`, and `section.sceneCards[].tags` matched by `at`), and Who is where (Covenant characters × chapters).
   - Everything but repeats is English only (`reads()`); Korean keeps repeats; Japanese, Chinese and Thai are not read at all.
-- `pick()` shows ten at most in fixed priority order (`leftover`, `secret`, `object`, `injury`, `gone`, `met`, `clock`,
-  `doubled`, `voice`, `opening`, `beat`, `described`, `opener`, `repeat`, `filter`), and no kind crowds out the rest.
+- `pick()` shows ten at most in fixed priority order (`leftover`, `secret`, `object`, `injury`, `gone`, `position`,
+  `met`, `clock`, `doubled`, `voice`, `opening`, `beat`, `described`, `opener`, `repeat`, `pacing`, `filter`), and no
+  kind crowds out the rest. Flags confirmed by both a rule and a trained check (`confirmed: true`, second opinion) rank
+  first within their kind; single-source flags rank below.
+- Part 2 reading engine (`events.ts`, `sceneCache.ts`, `ledger.ts`, `engine.ts`): cuts each section into scenes with
+  `scenesOf()`, fingerprints each scene as SHA-256 of its text, the Covenant character names/aliases found in that
+  scene, and the reader version (`<revision>:fmt<version>`), and caches scene-relative `SceneReading` records in
+  IndexedDB `beuk-house-editor` keyed by `(bookId, fp)`. The cache is rebuildable, prunes stale fingerprints after a
+  full pass, ignores storage refusal, and is cleared for a book when `forgetBook()` removes that book from the device
+  (`studio/src/book/store.ts`). Reading sits behind one `SceneReader` interface (no model yet; tested with fakes) and
+  yields between scenes so it never blocks the page. On any change, `replayLedger()` replays all scenes' events in book
+  order from the start (only `now` changes state, plus `earlier` for `hurt` and `has` alone; `only said` never does;
+  `person: null` events and mostly-`backstory` scenes are skipped; names match as whole words with matching capitals
+  via `whoIs()`). All model-backed checks (`object`, `injury`, `position`, `secret`, `voice`, `pacing`, `opening`,
+  `filter`) sit behind per-check switches (`DEFAULT_CHECKS`), all `false` by default; with every switch off,
+  `readBookWithEngine()` returns Part 1's exact `read()` report.
 - `store.ts` keeps dismissals (with optional `reason`: `meant`/`voice`/`fixed`, `basis`, and date `at`), secrets, voice
   notes, injuries, objects and gone marks in `meta.houseEditor` (docs/book-format.md): no table, no account, and they
   work in a book that lives on the device only. Dismissing still takes one tap, with optional one-tap reasons offered

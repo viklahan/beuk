@@ -289,6 +289,23 @@ const AND_NEW_CLAUSE_VERB_RE =
 const DEPICTION_OF_RE =
   /\b(?:picture|photo|photograph|painting|portrait|drawing|sketch|image|illustration|model|replica|copy|shadow|reflection|memory|thought|dream|story|tale|mention|sign|trace|mark|outline|shape|likeness)\s+of\b/i;
 
+/** Shared 1.7 / 2.4 limb-use matcher: returns the matched action phrase in narration sentence `t` when a subject
+ *  matching `subjectRe` actively uses a hurt upper or lower limb (applying all 1.7 safeguards). */
+export function limbActionInSentence(t: string, part: BodyPart, subjectRe: RegExp): string | null {
+  if (LOOKING_BACK_OPENER_RE.test(t.trimStart())) return null;
+  if (!subjectRe.test(t)) return null;
+  const upper = UPPER_PARTS.has(part);
+  const verbRe = upper ? UPPER_RE : LOWER_RE;
+  for (const vm of t.matchAll(verbRe)) {
+    const vIdx = vm.index!;
+    if (NEG_OR_COND_BEFORE_RE.test(t.slice(0, vIdx))) continue;
+    if (!upper && !isOnFeet(t, vm[0], vIdx + vm[0].length)) continue;
+    const ok = upper ? isSubjectOfUpperPhrase(t, vIdx, subjectRe) : isSubjectOfVerb(t, vIdx, subjectRe);
+    if (ok) return vm[0].toLowerCase();
+  }
+  return null;
+}
+
 export type LostMark = { kind: 'injury' | 'object' | 'gone'; id: string };
 
 export function injuryChecks(

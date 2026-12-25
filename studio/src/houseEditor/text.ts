@@ -5,7 +5,8 @@
    Every offset is an offset in the section's stored text (its book-format `content`), so a flag can be selected in the
    chapter with the Covenant's own jump (covJump). Markup is therefore blanked in place, never removed. */
 
-export type Section = { id: string; label: string; content: string };
+export type SceneCardMeta = { at: number; title?: string; tags?: string[] };
+export type Section = { id: string; label: string; content: string; sceneCards?: SceneCardMeta[] };
 export type Span = { s: number; e: number };
 export type Sentence = Span & { spoken: boolean };
 export type Token = Span & { low: string; cap: boolean; proper: boolean };

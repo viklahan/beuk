@@ -81,6 +81,7 @@ const KIND: Record<Kind, string> = {
   object: 'ared.kObject',
   injury: 'ared.kInjury',
   gone: 'ared.kGone',
+  position: 'ared.kPosition',
   met: 'ared.kMet',
   clock: 'ared.kClock',
   doubled: 'ared.kDoubled',
@@ -90,6 +91,7 @@ const KIND: Record<Kind, string> = {
   described: 'ared.kDescribed',
   opener: 'ared.kOpener',
   repeat: 'ared.kRepeat',
+  pacing: 'ared.kPacing',
   filter: 'ared.kFilter',
 };
 
@@ -112,8 +114,10 @@ function says(t: T, f: Flag): string {
     if (p.noted) return t(p.habit === 'full' ? 'ared.vNoteFull' : 'ared.vNoteShort', p);
     return t(p.habit === 'full' ? 'ared.vFull' : 'ared.vShort', p);
   }
-  if (f.kind === 'injury') return t('ared.injUse', p);
-  if (f.kind === 'object') return t(p.how === 'forbidden' ? 'ared.objForbid' : 'ared.objUse', p);
+  if (f.kind === 'injury') return t(p.how === 'ledger' ? 'ared.injLedger' : 'ared.injUse', p);
+  if (f.kind === 'object') return t(p.how === 'forbidden' ? 'ared.objForbid' : p.how === 'ledger' ? 'ared.objLedger' : 'ared.objUse', p);
+  if (f.kind === 'position') return t(p.how === 'left' ? 'ared.posLeft' : 'ared.posRepeat', p);
+  if (f.kind === 'pacing') return t('ared.pacing', p);
   if (f.kind === 'beat') return t('ared.beat', p);
   if (f.kind === 'opening') return t('ared.opening', p);
   if (f.kind === 'leftover') return t(p.how === 'label' ? 'ared.leftLabel' : p.how === 'cast' ? 'ared.leftCast' : 'ared.leftBracket', p);
@@ -143,7 +147,7 @@ type Reading = {
 };
 
 const HAS_QUOTE = new Set<Kind>([
-  'filter', 'voice', 'secret', 'injury', 'object', 'gone', 'met', 'clock', 'doubled', 'opening', 'beat', 'described', 'leftover',
+  'filter', 'voice', 'secret', 'injury', 'object', 'gone', 'position', 'met', 'clock', 'doubled', 'opening', 'beat', 'described', 'leftover', 'pacing',
 ]);
 
 function HouseEditorRoom({ onClose }: { onClose: () => void }) {

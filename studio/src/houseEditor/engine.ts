@@ -1,0 +1,166 @@
+import { anyCheckOn, resolveChecks, type CheckSwitches, type SceneReader, type SceneReading } from './events';
+import { combineWithLedger, type BookScene } from './ledger';
+import { read, reads, type Flag, type Input, type Report } from './rules';
+import { defaultSceneCache, sceneFingerprint, type SceneCacheStore } from './sceneCache';
+import { readSections, scenesOf } from './text';
+
+/* Part 2.1–2.4 Reading Engine: orchestrates scene cutting, SHA-256 fingerprinting, IndexedDB caching
+   (`beuk-house-editor`), non-blocking scene-by-scene reading behind the single SceneReader interface,
+   stale fingerprint pruning, and full-book ledger replay.
+
+   With no reader or with every check switch off, this returns Part 1's exact `read(input)` report without
+   touching the cache or calling the reader. */
+
+export type EngineOptions = {
+  bookId: string;
+  input: Input;
+  reader?: SceneReader | null;
+  /** Optional switch overrides (merged on top of DEFAULT_CHECKS and reader.checks). */
+  checks?: Partial<CheckSwitches>;
+  /** Cache store; defaults to IndexedDB database `beuk-house-editor`. */
+  cache?: SceneCacheStore;
+  signal?: AbortSignal;
+  onProgress?: (done: number, total: number) => void;
+  /** Yields control to the browser between scenes so reading never blocks typing or clicks. */
+  yieldFrame?: () => Promise<void>;
+};
+
+export type EngineStats = {
+  scenes: number;
+  cacheHits: number;
+  cacheMisses: number;
+  aborted: boolean;
+  skipped: boolean;
+};
+
+export type EngineResult = {
+  report: Report;
+  readings: Map<string, SceneReading>;
+  stats: EngineStats;
+};
+
+const defaultYield = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
+/** Extract filter targets in a scene (relative to sceneStart) from Part 1's filter flags so the model only scores
+ *  filter sentences the rules already found (3.2). */
+function filterTargetsForScene(
+  flags: readonly Flag[],
+  secId: string,
+  sceneStart: number,
+  sceneEnd: number,
+): { s: number; e: number; verb: string }[] {
+  const out: { s: number; e: number; verb: string }[] = [];
+  for (const f of flags) {
+    if (f.kind !== 'filter' || f.sec !== secId) continue;
+    if (f.s >= sceneStart && f.s < sceneEnd) {
+      out.push({ s: f.s - sceneStart, e: Math.min(f.e, sceneEnd) - sceneStart, verb: f.key });
+    }
+  }
+  return out;
+}
+
+/** Run Part 1 rules and, when a SceneReader is supplied with at least one check switch on, read uncached scenes
+ *  asynchronously (yielding between scenes so the page never blocks), prune stale fingerprints, and replay the full ledger. */
+export async function readBookWithEngine(opts: EngineOptions): Promise<EngineResult> {
+  const baseReport = read(opts.input);
+  const checks = resolveChecks(opts.reader?.checks, opts.checks);
+
+  // Fast path: with all switches off or no reader or non-English book, behave identically to Part 1
+  if (!opts.reader || !anyCheckOn(checks) || reads(opts.input.lang) !== 'all') {
+    return {
+      report: baseReport,
+      readings: new Map(),
+      stats: { scenes: 0, cacheHits: 0, cacheMisses: 0, aborted: false, skipped: true },
+    };
+  }
+
+  const reader = opts.reader;
+  const cache = opts.cache ?? defaultSceneCache;
+  const yieldFrame = opts.yieldFrame ?? defaultYield;
+  const rs = readSections(opts.input.sections);
+
+  // Build scene descriptors across the entire book
+  const scenes: BookScene[] = [];
+  for (const secRead of rs) {
+    const cards = secRead.sec.sceneCards ?? [];
+    for (const sc of scenesOf(secRead)) {
+      const card = cards.find((c) => c && c.at === sc.at);
+      const tags = Array.isArray(card?.tags) ? card!.tags.filter((x): x is string => typeof x === 'string' && x.trim() !== '').map((x) => x.trim()) : [];
+      scenes.push({
+        secIndex: secRead.index,
+        secId: secRead.sec.id,
+        secLabel: secRead.sec.label,
+        at: sc.at,
+        sceneStart: sc.s,
+        sceneEnd: sc.e,
+        text: secRead.sec.content.slice(sc.s, sc.e),
+        tags,
+        read: secRead,
+        paragraphs: sc.paragraphs,
+        reading: null,
+      });
+    }
+  }
+
+  const readings = new Map<string, SceneReading>();
+  const activeFingerprints = new Set<string>();
+  let cacheHits = 0;
+  let cacheMisses = 0;
+  let aborted = false;
+  let done = 0;
+  const total = scenes.length;
+
+  for (const sc of scenes) {
+    if (opts.signal?.aborted) {
+      aborted = true;
+      break;
+    }
+
+    const { fp, foundPeople } = await sceneFingerprint(sc.text, opts.input.people, reader.revision);
+    activeFingerprints.add(fp);
+
+    let reading = await cache.get(opts.bookId, fp);
+    if (reading) {
+      cacheHits++;
+    } else {
+      await yieldFrame();
+      if (opts.signal?.aborted) {
+        aborted = true;
+        break;
+      }
+      reading = await reader.readScene(
+        {
+          text: sc.text,
+          secId: sc.secId,
+          at: sc.at,
+          people: foundPeople,
+          filterTargets: filterTargetsForScene(baseReport.flags, sc.secId, sc.sceneStart, sc.sceneEnd),
+        },
+        opts.signal,
+      );
+      cacheMisses++;
+      // Save each finished scene at once; ignore storage refusal
+      await cache.put(opts.bookId, fp, reading);
+    }
+
+    sc.reading = reading;
+    readings.set(`${sc.secId}:${sc.at}`, reading);
+    done++;
+    opts.onProgress?.(done, total);
+
+    // Yield between scenes so reading events never block the page
+    await yieldFrame();
+  }
+
+  // Only prune stale fingerprints when the whole book was scanned (never drop entries on an aborted pass)
+  if (!aborted) {
+    await cache.prune(opts.bookId, activeFingerprints);
+  }
+
+  const report = combineWithLedger(baseReport, rs, scenes, opts.input, checks, reader.revision);
+  return {
+    report,
+    readings,
+    stats: { scenes: total, cacheHits, cacheMisses, aborted, skipped: false },
+  };
+}

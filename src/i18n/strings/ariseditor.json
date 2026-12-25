@@ -141,7 +141,14 @@
       "ared.colTags": "Tags",
       "ared.cWhere": "Who is where",
       "ared.cWhereSub": "Mentions of Covenant characters in each chapter.",
-      "ared.colChar": "Character"
+      "ared.colChar": "Character",
+      "ared.kPosition": "Position slip?",
+      "ared.kPacing": "Slow stretch in a chase",
+      "ared.posRepeat": "{name} {action} again in the same scene without moving in between. Is that meant?",
+      "ared.posLeft": "{name} hands something over after leaving the scene. Is that meant?",
+      "ared.pacing": "This chase scene has {words} words in a row of backstory, thought or description.",
+      "ared.objLedger": "{name} has “{item}” again after {chapter}. Is that meant?",
+      "ared.injLedger": "{name} had a hurt {part} in {chapter}, yet here: “{action}”. Is that meant?"
     },
     "es": {
       "ared.name": "Aris",
@@ -283,7 +290,14 @@
       "ared.colTags": "Tags",
       "ared.cWhere": "Who is where",
       "ared.cWhereSub": "Mentions of Covenant characters in each chapter.",
-      "ared.colChar": "Character"
+      "ared.colChar": "Character",
+      "ared.kPosition": "Position slip?",
+      "ared.kPacing": "Slow stretch in a chase",
+      "ared.posRepeat": "{name} {action} again in the same scene without moving in between. Is that meant?",
+      "ared.posLeft": "{name} hands something over after leaving the scene. Is that meant?",
+      "ared.pacing": "This chase scene has {words} words in a row of backstory, thought or description.",
+      "ared.objLedger": "{name} has “{item}” again after {chapter}. Is that meant?",
+      "ared.injLedger": "{name} had a hurt {part} in {chapter}, yet here: “{action}”. Is that meant?"
     },
     "fr": {
       "ared.name": "Aris",
@@ -425,7 +439,14 @@
       "ared.colTags": "Tags",
       "ared.cWhere": "Who is where",
       "ared.cWhereSub": "Mentions of Covenant characters in each chapter.",
-      "ared.colChar": "Character"
+      "ared.colChar": "Character",
+      "ared.kPosition": "Position slip?",
+      "ared.kPacing": "Slow stretch in a chase",
+      "ared.posRepeat": "{name} {action} again in the same scene without moving in between. Is that meant?",
+      "ared.posLeft": "{name} hands something over after leaving the scene. Is that meant?",
+      "ared.pacing": "This chase scene has {words} words in a row of backstory, thought or description.",
+      "ared.objLedger": "{name} has “{item}” again after {chapter}. Is that meant?",
+      "ared.injLedger": "{name} had a hurt {part} in {chapter}, yet here: “{action}”. Is that meant?"
     },
     "de": {
       "ared.name": "Aris",
@@ -567,7 +588,14 @@
       "ared.colTags": "Tags",
       "ared.cWhere": "Who is where",
       "ared.cWhereSub": "Mentions of Covenant characters in each chapter.",
-      "ared.colChar": "Character"
+      "ared.colChar": "Character",
+      "ared.kPosition": "Position slip?",
+      "ared.kPacing": "Slow stretch in a chase",
+      "ared.posRepeat": "{name} {action} again in the same scene without moving in between. Is that meant?",
+      "ared.posLeft": "{name} hands something over after leaving the scene. Is that meant?",
+      "ared.pacing": "This chase scene has {words} words in a row of backstory, thought or description.",
+      "ared.objLedger": "{name} has “{item}” again after {chapter}. Is that meant?",
+      "ared.injLedger": "{name} had a hurt {part} in {chapter}, yet here: “{action}”. Is that meant?"
     },
     "it": {
       "ared.name": "Aris",
@@ -709,7 +737,14 @@
       "ared.colTags": "Tags",
       "ared.cWhere": "Who is where",
       "ared.cWhereSub": "Mentions of Covenant characters in each chapter.",
-      "ared.colChar": "Character"
+      "ared.colChar": "Character",
+      "ared.kPosition": "Position slip?",
+      "ared.kPacing": "Slow stretch in a chase",
+      "ared.posRepeat": "{name} {action} again in the same scene without moving in between. Is that meant?",
+      "ared.posLeft": "{name} hands something over after leaving the scene. Is that meant?",
+      "ared.pacing": "This chase scene has {words} words in a row of backstory, thought or description.",
+      "ared.objLedger": "{name} has “{item}” again after {chapter}. Is that meant?",
+      "ared.injLedger": "{name} had a hurt {part} in {chapter}, yet here: “{action}”. Is that meant?"
     },
     "pt": {
       "ared.name": "Aris",
@@ -851,7 +886,14 @@
       "ared.colTags": "Tags",
       "ared.cWhere": "Who is where",
       "ared.cWhereSub": "Mentions of Covenant characters in each chapter.",
-      "ared.colChar": "Character"
+      "ared.colChar": "Character",
+      "ared.kPosition": "Position slip?",
+      "ared.kPacing": "Slow stretch in a chase",
+      "ared.posRepeat": "{name} {action} again in the same scene without moving in between. Is that meant?",
+      "ared.posLeft": "{name} hands something over after leaving the scene. Is that meant?",
+      "ared.pacing": "This chase scene has {words} words in a row of backstory, thought or description.",
+      "ared.objLedger": "{name} has “{item}” again after {chapter}. Is that meant?",
+      "ared.injLedger": "{name} had a hurt {part} in {chapter}, yet here: “{action}”. Is that meant?"
     },
     "nl": {
       "ared.name": "Aris",
@@ -993,7 +1035,14 @@
       "ared.colTags": "Tags",
       "ared.cWhere": "Who is where",
       "ared.cWhereSub": "Mentions of Covenant characters in each chapter.",
-      "ared.colChar": "Character"
+      "ared.colChar": "Character",
+      "ared.kPosition": "Position slip?",
+      "ared.kPacing": "Slow stretch in a chase",
+      "ared.posRepeat": "{name} {action} again in the same scene without moving in between. Is that meant?",
+      "ared.posLeft": "{name} hands something over after leaving the scene. Is that meant?",
+      "ared.pacing": "This chase scene has {words} words in a row of backstory, thought or description.",
+      "ared.objLedger": "{name} has “{item}” again after {chapter}. Is that meant?",
+      "ared.injLedger": "{name} had a hurt {part} in {chapter}, yet here: “{action}”. Is that meant?"
     },
     "pl": {
       "ared.name": "Aris",
@@ -1135,7 +1184,14 @@
       "ared.colTags": "Tags",
       "ared.cWhere": "Who is where",
       "ared.cWhereSub": "Mentions of Covenant characters in each chapter.",
-      "ared.colChar": "Character"
+      "ared.colChar": "Character",
+      "ared.kPosition": "Position slip?",
+      "ared.kPacing": "Slow stretch in a chase",
+      "ared.posRepeat": "{name} {action} again in the same scene without moving in between. Is that meant?",
+      "ared.posLeft": "{name} hands something over after leaving the scene. Is that meant?",
+      "ared.pacing": "This chase scene has {words} words in a row of backstory, thought or description.",
+      "ared.objLedger": "{name} has “{item}” again after {chapter}. Is that meant?",
+      "ared.injLedger": "{name} had a hurt {part} in {chapter}, yet here: “{action}”. Is that meant?"
     },
     "ru": {
       "ared.name": "Aris",
@@ -1277,7 +1333,14 @@
       "ared.colTags": "Tags",
       "ared.cWhere": "Who is where",
       "ared.cWhereSub": "Mentions of Covenant characters in each chapter.",
-      "ared.colChar": "Character"
+      "ared.colChar": "Character",
+      "ared.kPosition": "Position slip?",
+      "ared.kPacing": "Slow stretch in a chase",
+      "ared.posRepeat": "{name} {action} again in the same scene without moving in between. Is that meant?",
+      "ared.posLeft": "{name} hands something over after leaving the scene. Is that meant?",
+      "ared.pacing": "This chase scene has {words} words in a row of backstory, thought or description.",
+      "ared.objLedger": "{name} has “{item}” again after {chapter}. Is that meant?",
+      "ared.injLedger": "{name} had a hurt {part} in {chapter}, yet here: “{action}”. Is that meant?"
     },
     "tr": {
       "ared.name": "Aris",
@@ -1419,7 +1482,14 @@
       "ared.colTags": "Tags",
       "ared.cWhere": "Who is where",
       "ared.cWhereSub": "Mentions of Covenant characters in each chapter.",
-      "ared.colChar": "Character"
+      "ared.colChar": "Character",
+      "ared.kPosition": "Position slip?",
+      "ared.kPacing": "Slow stretch in a chase",
+      "ared.posRepeat": "{name} {action} again in the same scene without moving in between. Is that meant?",
+      "ared.posLeft": "{name} hands something over after leaving the scene. Is that meant?",
+      "ared.pacing": "This chase scene has {words} words in a row of backstory, thought or description.",
+      "ared.objLedger": "{name} has “{item}” again after {chapter}. Is that meant?",
+      "ared.injLedger": "{name} had a hurt {part} in {chapter}, yet here: “{action}”. Is that meant?"
     },
     "ar": {
       "ared.name": "Aris",
@@ -1561,7 +1631,14 @@
       "ared.colTags": "Tags",
       "ared.cWhere": "Who is where",
       "ared.cWhereSub": "Mentions of Covenant characters in each chapter.",
-      "ared.colChar": "Character"
+      "ared.colChar": "Character",
+      "ared.kPosition": "Position slip?",
+      "ared.kPacing": "Slow stretch in a chase",
+      "ared.posRepeat": "{name} {action} again in the same scene without moving in between. Is that meant?",
+      "ared.posLeft": "{name} hands something over after leaving the scene. Is that meant?",
+      "ared.pacing": "This chase scene has {words} words in a row of backstory, thought or description.",
+      "ared.objLedger": "{name} has “{item}” again after {chapter}. Is that meant?",
+      "ared.injLedger": "{name} had a hurt {part} in {chapter}, yet here: “{action}”. Is that meant?"
     },
     "hi": {
       "ared.name": "Aris",
@@ -1703,7 +1780,14 @@
       "ared.colTags": "Tags",
       "ared.cWhere": "Who is where",
       "ared.cWhereSub": "Mentions of Covenant characters in each chapter.",
-      "ared.colChar": "Character"
+      "ared.colChar": "Character",
+      "ared.kPosition": "Position slip?",
+      "ared.kPacing": "Slow stretch in a chase",
+      "ared.posRepeat": "{name} {action} again in the same scene without moving in between. Is that meant?",
+      "ared.posLeft": "{name} hands something over after leaving the scene. Is that meant?",
+      "ared.pacing": "This chase scene has {words} words in a row of backstory, thought or description.",
+      "ared.objLedger": "{name} has “{item}” again after {chapter}. Is that meant?",
+      "ared.injLedger": "{name} had a hurt {part} in {chapter}, yet here: “{action}”. Is that meant?"
     },
     "mr": {
       "ared.name": "Aris",
@@ -1845,7 +1929,14 @@
       "ared.colTags": "Tags",
       "ared.cWhere": "Who is where",
       "ared.cWhereSub": "Mentions of Covenant characters in each chapter.",
-      "ared.colChar": "Character"
+      "ared.colChar": "Character",
+      "ared.kPosition": "Position slip?",
+      "ared.kPacing": "Slow stretch in a chase",
+      "ared.posRepeat": "{name} {action} again in the same scene without moving in between. Is that meant?",
+      "ared.posLeft": "{name} hands something over after leaving the scene. Is that meant?",
+      "ared.pacing": "This chase scene has {words} words in a row of backstory, thought or description.",
+      "ared.objLedger": "{name} has “{item}” again after {chapter}. Is that meant?",
+      "ared.injLedger": "{name} had a hurt {part} in {chapter}, yet here: “{action}”. Is that meant?"
     },
     "ja": {
       "ared.name": "Aris",
@@ -1987,7 +2078,14 @@
       "ared.colTags": "Tags",
       "ared.cWhere": "Who is where",
       "ared.cWhereSub": "Mentions of Covenant characters in each chapter.",
-      "ared.colChar": "Character"
+      "ared.colChar": "Character",
+      "ared.kPosition": "Position slip?",
+      "ared.kPacing": "Slow stretch in a chase",
+      "ared.posRepeat": "{name} {action} again in the same scene without moving in between. Is that meant?",
+      "ared.posLeft": "{name} hands something over after leaving the scene. Is that meant?",
+      "ared.pacing": "This chase scene has {words} words in a row of backstory, thought or description.",
+      "ared.objLedger": "{name} has “{item}” again after {chapter}. Is that meant?",
+      "ared.injLedger": "{name} had a hurt {part} in {chapter}, yet here: “{action}”. Is that meant?"
     },
     "zh-Hans": {
       "ared.name": "Aris",
@@ -2129,7 +2227,14 @@
       "ared.colTags": "Tags",
       "ared.cWhere": "Who is where",
       "ared.cWhereSub": "Mentions of Covenant characters in each chapter.",
-      "ared.colChar": "Character"
+      "ared.colChar": "Character",
+      "ared.kPosition": "Position slip?",
+      "ared.kPacing": "Slow stretch in a chase",
+      "ared.posRepeat": "{name} {action} again in the same scene without moving in between. Is that meant?",
+      "ared.posLeft": "{name} hands something over after leaving the scene. Is that meant?",
+      "ared.pacing": "This chase scene has {words} words in a row of backstory, thought or description.",
+      "ared.objLedger": "{name} has “{item}” again after {chapter}. Is that meant?",
+      "ared.injLedger": "{name} had a hurt {part} in {chapter}, yet here: “{action}”. Is that meant?"
     }
   }
 }

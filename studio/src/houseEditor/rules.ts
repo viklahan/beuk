@@ -28,6 +28,7 @@ export type Kind =
   | 'object'
   | 'injury'
   | 'gone'
+  | 'position'
   | 'met'
   | 'clock'
   | 'doubled'
@@ -37,10 +38,11 @@ export type Kind =
   | 'described'
   | 'opener'
   | 'repeat'
+  | 'pacing'
   | 'filter';
 
 export const KINDS: readonly Kind[] = [
-  'leftover', 'secret', 'object', 'injury', 'gone', 'met', 'clock', 'doubled', 'voice', 'opening', 'beat', 'described', 'opener', 'repeat', 'filter',
+  'leftover', 'secret', 'object', 'injury', 'gone', 'position', 'met', 'clock', 'doubled', 'voice', 'opening', 'beat', 'described', 'opener', 'repeat', 'pacing', 'filter',
 ];
 
 export type Reason = 'meant' | 'voice' | 'fixed';
@@ -63,6 +65,8 @@ export type Flag = Span & {
   first?: Span & { sec: string };
   /** Audit trail: rule name/version, Covenant entries relied on, and model revision if any. */
   basis?: Basis;
+  /** Second opinion (2.4): true when both a Part 1 rule and a trained check found the same flag; ranks first within its kind. */
+  confirmed?: boolean;
   /** For eligible filter flags (1.5): the exact cut offered as a Suggest-mode suggestion. */
   cut?: Cut;
 };
@@ -309,7 +313,7 @@ const BEFORE = new RegExp(`(?:^|[.!?;,\\s])(${NAME}) (?:${SAYS})\\b[^.!?]{0,40}[
 const NOT_NAMES = new Set(['He', 'She', 'They', 'It', 'We', 'You', 'I', 'The', 'A', 'An', 'His', 'Her', 'Their', 'Someone', 'Somebody', 'Nobody', 'Everyone', 'One', 'Another', 'No']);
 
 /** A name in the text to the character it means: the name as entered, or one word of it that only one character has. */
-export function whoIs(people: Person[]): (name: string) => { key: string; name: string } {
+export function whoIs(people: readonly Person[]): (name: string) => { key: string; name: string } {
   const by = new Map<string, Person | null>();
   const add = (n: string, p: Person) => {
     const k = straight(n).toLowerCase();
@@ -338,10 +342,19 @@ export function speakerOf(read: Read, p: Paragraph): string | null {
   return found.size === 1 ? [...found][0]! : null;
 }
 
-type Line = { read: Read; p: Paragraph; key: string; name: string; said: string };
+export type DialogueLine = {
+  read: Read;
+  p: Paragraph;
+  key: string;
+  name: string;
+  said: string;
+  /** Set by Part 2 when speaker attribution came from or was confirmed by the reading engine. */
+  fromModel?: boolean;
+  confirmed?: boolean;
+};
 
-function lines(rs: Read[], who: ReturnType<typeof whoIs>): Line[] {
-  const out: Line[] = [];
+export function dialogueLines(rs: Read[], who: ReturnType<typeof whoIs>): DialogueLine[] {
+  const out: DialogueLine[] = [];
   for (const read of rs)
     for (const p of read.paragraphs) {
       if (!p.quotes.length) continue;
@@ -358,13 +371,14 @@ const FULL = /\b(?:(?:do|does|did|is|are|was|were|will|would|could|should|have|h
 const count = (s: string, re: RegExp): number => (s.match(re) ?? []).length;
 const CHOICES = 12; // chances to contract before a habit is called one
 
-function voices(
-  ls: Line[],
+export function voicesForLines(
+  ls: DialogueLine[],
   notes: VoiceNote[],
   people: Person[],
   who: ReturnType<typeof whoIs>,
+  modelRevision?: string,
 ): { voices: Voice[]; flags: Flag[] } {
-  const by = new Map<string, Line[]>();
+  const by = new Map<string, DialogueLine[]>();
   for (const l of ls) by.set(l.key, [...(by.get(l.key) ?? []), l]);
   const noteByKey = new Map<string, VoiceNote>();
   for (const n of notes) {
@@ -382,7 +396,11 @@ function voices(
     out.push({ key, name: own[0]!.name, lines: own.length, words, sentence: words / stops, contracted: share });
 
     const person = people.find((p) => p.id === key);
-    const basis: Basis = { rule: 'voice/1', ...(person ? { covenant: [personRef(person)] } : {}) };
+    const basisFor = (l: DialogueLine): Basis => ({
+      rule: l.fromModel ? 'voice/2' : 'voice/1',
+      ...(person ? { covenant: [personRef(person)] } : {}),
+      ...(modelRevision && (l.fromModel || l.confirmed) ? { model: modelRevision } : {}),
+    });
     const note = noteByKey.get(key);
 
     // 1.6 Avoided words from writer's voice note (no 12 chances needed)
@@ -397,7 +415,8 @@ function voices(
             kind: 'voice', sec: l.read.sec.id, s: l.p.s, e: l.p.e, key, quote: squash(l.read.text.slice(l.p.s, l.p.e)),
             facts: { name: l.name, words: [...new Set(hit)].slice(0, 2).join(', '), habit: 'avoid' },
             weight: hit.length + 2,
-            basis,
+            basis: basisFor(l),
+            ...(l.confirmed ? { confirmed: true } : {}),
           });
         }
       }
@@ -413,7 +432,8 @@ function voices(
           kind: 'voice', sec: l.read.sec.id, s: l.p.s, e: l.p.e, key, quote: squash(l.read.text.slice(l.p.s, l.p.e)),
           facts: { name: l.name, words: odd.slice(0, 2).join(', '), habit: wantFull ? 'full' : 'short', noted: 1 },
           weight: odd.length + 1,
-          basis,
+          basis: basisFor(l),
+          ...(l.confirmed ? { confirmed: true } : {}),
         });
       }
       continue;
@@ -427,7 +447,8 @@ function voices(
       flags.push({
         kind: 'voice', sec: l.read.sec.id, s: l.p.s, e: l.p.e, key, quote: squash(l.read.text.slice(l.p.s, l.p.e)),
         facts: { name: l.name, words: odd.slice(0, 2).join(', '), habit: share <= 0.1 ? 'full' : 'short' }, weight: odd.length + all / 1000,
-        basis,
+        basis: basisFor(l),
+        ...(l.confirmed ? { confirmed: true } : {}),
       });
     }
   }
@@ -453,7 +474,14 @@ function learnedAt(rs: Read[], l: NonNullable<Learned>): [number, number] | null
   return null;
 }
 
-function secrets(rs: Read[], ls: Line[], list: Secret[], people: Person[], who: ReturnType<typeof whoIs>): { flags: Flag[]; lost: Report['lost'] } {
+export function secretsForLines(
+  rs: Read[],
+  ls: DialogueLine[],
+  list: Secret[],
+  people: Person[],
+  who: ReturnType<typeof whoIs>,
+  modelRevision?: string,
+): { flags: Flag[]; lost: Report['lost'] } {
   const flags: Flag[] = [], lost: Report['lost'] = [];
   for (const secret of list) {
     const terms = secret.words.map((w) => squash(straight(w))).filter(Boolean);
@@ -468,19 +496,24 @@ function secrets(rs: Read[], ls: Line[], list: Secret[], people: Person[], who: 
       const early = (r: number, at: number): boolean => r < from[0] || (r === from[0] && at < from[1]);
       const person = people.find((p) => p.id === k.who);
       const key = person?.id ?? who(k.name).key, name = person?.name ?? k.name;
-      const basis: Basis = { rule: 'secret/1', ...(person ? { covenant: [personRef(person)] } : {}) };
-      const add = (read: Read, sp: Span, how: 'says' | 'thinks') =>
+      const add = (read: Read, sp: Span, how: 'says' | 'thinks', fromModel = false, confirmed = false) =>
         flags.push({
           kind: 'secret', sec: read.sec.id, s: sp.s, e: sp.e, key: secret.id + ':' + k.id,
           quote: squash(read.text.slice(sp.s, sp.e)), facts: { name, secret: secret.name, how, never: k.learns ? 0 : 1 },
-          weight: 1 / (1 + read.index), basis,
+          weight: 1 / (1 + read.index),
+          basis: {
+            rule: fromModel ? 'secret/2' : 'secret/1',
+            ...(person ? { covenant: [personRef(person)] } : {}),
+            ...(modelRevision && (fromModel || confirmed) ? { model: modelRevision } : {}),
+          },
+          ...(confirmed ? { confirmed: true } : {}),
         });
       for (const l of ls) {
         if (l.key !== key) continue;
         for (const q of l.p.quotes) {
           const m = said.exec(l.read.text.slice(q.s, q.e));
           if (m && early(l.read.index, q.s + m.index)) {
-            add(l.read, sentenceAt(l.p, q.s + m.index), 'says');
+            add(l.read, sentenceAt(l.p, q.s + m.index), 'says', !!l.fromModel, !!l.confirmed);
             break;
           }
         }
@@ -515,10 +548,10 @@ export function read(input: Input): Report {
   const flags = [...openers(rs, words), ...repeats(rs, words, input.stop)];
   if (can !== 'all') return { flags, filters: [], voices: [], lost: [], lostMarks: [], presence: [] };
   const who = whoIs(input.people);
-  const ls = lines(rs, who);
+  const ls = dialogueLines(rs, who);
   const f = filters(rs);
-  const v = voices(ls, input.voiceNotes ?? [], input.people, who);
-  const s = secrets(rs, ls, input.secrets, input.people, who);
+  const v = voicesForLines(ls, input.voiceNotes ?? [], input.people, who);
+  const s = secretsForLines(rs, ls, input.secrets, input.people, who);
   const inj = injuryChecks(rs, input.injuries ?? [], input.people, who);
   const obj = objectChecks(rs, input.objects ?? [], input.people, who);
   const gn = goneChecks(rs, input.gone ?? [], input.people, who, speakerOf);
@@ -569,24 +602,27 @@ export function prefersBookDismiss(f: Flag, dismissed: Dismissal[]): boolean {
 
 export const MOST = 10;
 export const ORDER: Kind[] = [
-  'leftover', 'secret', 'object', 'injury', 'gone', 'met', 'clock', 'doubled', 'voice', 'opening', 'beat', 'described', 'opener', 'repeat', 'filter',
+  'leftover', 'secret', 'object', 'injury', 'gone', 'position', 'met', 'clock', 'doubled', 'voice', 'opening', 'beat', 'described', 'opener', 'repeat', 'pacing', 'filter',
 ];
 export const SHARE: Record<Kind, number> = {
-  leftover: 3, secret: MOST, object: 4, injury: 4, gone: 4, met: 3, clock: 3, doubled: 2, voice: 3, opening: 2, beat: 2, described: 2, opener: 2, repeat: 3, filter: 3,
+  leftover: 3, secret: MOST, object: 4, injury: 4, gone: 4, position: 3, met: 3, clock: 3, doubled: 2, voice: 3, opening: 2, beat: 2, described: 2, opener: 2, repeat: 3, pacing: 2, filter: 3,
 };
 
-/** The flags to show: none the writer has dismissed, one for each phrase, at most ten, the worst first. */
+const rankCompare = (a: Flag, b: Flag): number => Number(!!b.confirmed) - Number(!!a.confirmed) || b.weight - a.weight;
+
+/** The flags to show: none the writer has dismissed, one for each phrase, at most ten, the worst first
+ *  (with second-opinion flags confirmed by both rule and model ranked first within their kind). */
 export function pick(flags: Flag[], dismissed: Dismissal[], sec?: string | null): Flag[] {
-  const left = new Map<Kind, Flag[]>(ORDER.map((k) => [k, []]));
+  const bucket = new Map<Kind, Flag[]>(ORDER.map((k) => [k, []]));
   const seen = new Set<string>();
-  for (const f of [...flags].sort((a, b) => b.weight - a.weight)) {
+  for (const f of [...flags].sort(rankCompare)) {
     if ((sec && f.sec !== sec) || dismissed.some((d) => silences(d, f))) continue;
     const once = f.kind === 'repeat' || f.kind === 'opener' || f.kind === 'beat' ? f.kind + f.key : f.kind + f.key + f.sec + f.quote;
     if (seen.has(once)) continue;
     seen.add(once);
-    left.get(f.kind)!.push(f);
+    bucket.get(f.kind)!.push(f);
   }
-  const chosen = ORDER.flatMap((k) => left.get(k)!.splice(0, SHARE[k])).slice(0, MOST);
-  for (const k of ORDER) chosen.push(...left.get(k)!.splice(0, MOST - chosen.length));
-  return chosen.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || b.weight - a.weight);
+  const chosen = ORDER.flatMap((k) => bucket.get(k)!.splice(0, SHARE[k])).slice(0, MOST);
+  for (const k of ORDER) chosen.push(...bucket.get(k)!.splice(0, MOST - chosen.length));
+  return chosen.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || rankCompare(a, b));
 }

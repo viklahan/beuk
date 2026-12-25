@@ -252,7 +252,23 @@ export function bookFor(c: Closure, state: State, marks: Secret[] | Told): Input
   const isArr = Array.isArray(marks);
   const places = entries.filter((e) => e.type === 'place' && e.name).flatMap(names);
   return {
-    sections: a.insBodySections(state.sections).filter((s) => !a.poemAlignOf(s)).map((s) => ({ id: String(s.id), label: a.sectionLabel(s), content: String(s.content ?? '') })),
+    sections: a.insBodySections(state.sections).filter((s) => !a.poemAlignOf(s)).map((s) => {
+      const cards = Array.isArray(s.sceneCards)
+        ? (s.sceneCards as { at?: number; title?: string; tags?: string[] }[])
+            .filter((x) => x && typeof x.at === 'number')
+            .map((x) => ({
+              at: x.at as number,
+              ...(typeof x.title === 'string' && x.title ? { title: x.title } : {}),
+              ...(Array.isArray(x.tags) ? { tags: x.tags.filter(str) } : {}),
+            }))
+        : [];
+      return {
+        id: String(s.id),
+        label: a.sectionLabel(s),
+        content: String(s.content ?? ''),
+        ...(cards.length ? { sceneCards: cards } : {}),
+      };
+    }),
     lang,
     people,
     names: entries.flatMap(names),

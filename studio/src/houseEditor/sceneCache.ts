@@ -1,0 +1,302 @@
+import { EVENT_FORMAT_VERSION, type SceneReading } from './events';
+import type { Person } from './rules';
+
+/* Part 2.1 — Scene fingerprinting (SHA-256) and IndexedDB cache (`beuk-house-editor`).
+
+   - A scene's fingerprint hashes: (1) its text, (2) ONLY the Covenant character names and aliases found in that scene
+     (so adding an unrelated character elsewhere does not re-read the whole book), and (3) the reader version
+     (model revision + event format version). Moving a scene keeps its fingerprint; editing it makes a new one.
+   - The IndexedDB database `beuk-house-editor` is purely a rebuildable cache, keyed by `(bookId, fp)`. Storage refusal,
+     quota errors, or missing IndexedDB are handled silently without throwing.
+   - Stale fingerprints for a book are pruned after a pass, and `dropBookCache(bookId)` clears a book's entries when
+     the book is removed from the device (studio/src/book/store.ts `forgetBook`). */
+
+export const SCENE_CACHE_DB = 'beuk-house-editor';
+const STORE_NAME = 'scenes';
+const BOOK_INDEX = 'byBook';
+const DB_VERSION = 1;
+
+const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const straight = (s: string): string => s.replace(/\u2019/g, "'");
+
+/** Return only the Covenant people (and the specific names/aliases) that appear as whole words with matching capitals
+ *  inside `sceneText`. Deterministic sort so unrelated characters never change a scene's fingerprint. */
+export function peopleInScene(
+  sceneText: string,
+  people: readonly Person[],
+): { id: string; name: string; names: string[]; matched: string[] }[] {
+  if (!sceneText || !people.length) return [];
+  const plain = straight(sceneText);
+  const out: { id: string; name: string; names: string[]; matched: string[] }[] = [];
+  for (const p of people) {
+    const candidates = [...new Set(p.names.map(straight).filter(Boolean))].sort();
+    const matched: string[] = [];
+    for (const n of candidates) {
+      const re = new RegExp(`(?<![\\p{L}'])${esc(n)}(?!\\p{L})`, 'u');
+      if (re.test(plain)) matched.push(n);
+    }
+    if (matched.length) {
+      out.push({ id: p.id, name: p.name, names: [...p.names], matched });
+    }
+  }
+  return out.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+/** Reader version string folded into every scene fingerprint. */
+export const readerVersionOf = (revision: string): string => `${revision}:fmt${EVENT_FORMAT_VERSION}`;
+
+/* ---- SHA-256 (Web Crypto primary, pure-JS FIPS 180-4 fallback when crypto.subtle is unavailable) ---- */
+
+const K256 = new Uint32Array([
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+]);
+
+function sha256Fallback(data: Uint8Array): string {
+  const bitLen = data.length * 8;
+  const paddedLen = Math.ceil((data.length + 9) / 64) * 64;
+  const buf = new Uint8Array(paddedLen);
+  buf.set(data);
+  buf[data.length] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+  dv.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+  let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+  const w = new Uint32Array(64);
+  const rotr = (x: number, n: number) => (x >>> n) | (x << (32 - n));
+
+  for (let off = 0; off < paddedLen; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(w[i - 15]!, 7) ^ rotr(w[i - 15]!, 18) ^ (w[i - 15]! >>> 3);
+      const s1 = rotr(w[i - 2]!, 17) ^ rotr(w[i - 2]!, 19) ^ (w[i - 2]! >>> 10);
+      w[i] = (w[i - 16]! + s0 + w[i - 7]! + s1) >>> 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K256[i]! + w[i]!) >>> 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+    h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+  }
+  return [h0, h1, h2, h3, h4, h5, h6, h7].map((v) => v.toString(16).padStart(8, '0')).join('');
+}
+
+export async function sha256Hex(text: string): Promise<string> {
+  const bytes = new TextEncoder().encode(text);
+  const subtle = globalThis.crypto?.subtle;
+  if (subtle && typeof subtle.digest === 'function') {
+    try {
+      const digest = await subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+    } catch {
+      /* fall through to pure-JS SHA-256 */
+    }
+  }
+  return sha256Fallback(bytes);
+}
+
+/** SHA-256 fingerprint of a scene's text, the Covenant character names and aliases found in it, and the reader version. */
+export async function sceneFingerprint(
+  sceneText: string,
+  people: readonly Person[],
+  readerRevision: string,
+): Promise<{ fp: string; foundPeople: { id: string; name: string; names: string[] }[] }> {
+  const found = peopleInScene(sceneText, people);
+  const payload = JSON.stringify({
+    v: readerVersionOf(readerRevision),
+    text: sceneText,
+    cast: found.map((p) => [p.id, p.matched]),
+  });
+  const fp = await sha256Hex(payload);
+  return {
+    fp,
+    foundPeople: found.map(({ id, name, names }) => ({ id, name, names })),
+  };
+}
+
+/* ---- Cache interface & IndexedDB implementation (`beuk-house-editor`) ---- */
+
+export type SceneCacheStore = {
+  get: (bookId: string, fp: string) => Promise<SceneReading | null>;
+  put: (bookId: string, fp: string, reading: SceneReading) => Promise<boolean>;
+  prune: (bookId: string, keepFingerprints: ReadonlySet<string>) => Promise<void>;
+  dropBook: (bookId: string) => Promise<void>;
+};
+
+type CacheRow = { bookId: string; fp: string; reading: SceneReading; savedAt: number };
+
+function openDb(idbFactory?: IDBFactory | null): Promise<IDBDatabase | null> {
+  const idb = idbFactory === undefined ? globalThis.indexedDB : idbFactory;
+  if (!idb || typeof idb.open !== 'function') return Promise.resolve(null);
+  return new Promise((resolve) => {
+    try {
+      const req = idb.open(SCENE_CACHE_DB, DB_VERSION);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          const store = db.createObjectStore(STORE_NAME, { keyPath: ['bookId', 'fp'] });
+          store.createIndex(BOOK_INDEX, 'bookId', { unique: false });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+      req.onblocked = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+function txDone(tx: IDBTransaction): Promise<boolean> {
+  return new Promise((resolve) => {
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => resolve(false);
+    tx.onabort = () => resolve(false);
+  });
+}
+
+function isValidReading(v: unknown): v is SceneReading {
+  if (!v || typeof v !== 'object') return false;
+  const r = v as Record<string, unknown>;
+  return Array.isArray(r.events) && Array.isArray(r.passages) && Array.isArray(r.speakers);
+}
+
+/** Create an IndexedDB-backed cache store (database `beuk-house-editor`). Never throws on storage refusal. */
+export function createIdbSceneCache(idbFactory?: IDBFactory | null): SceneCacheStore {
+  return {
+    async get(bookId, fp) {
+      const db = await openDb(idbFactory);
+      if (!db) return null;
+      try {
+        return await new Promise<SceneReading | null>((resolve) => {
+          const tx = db.transaction([STORE_NAME], 'readonly');
+          const req = tx.objectStore(STORE_NAME).get([bookId, fp]);
+          req.onsuccess = () => {
+            const row = req.result as Partial<CacheRow> | undefined;
+            resolve(row && isValidReading(row.reading) ? row.reading : null);
+          };
+          req.onerror = () => resolve(null);
+        });
+      } catch {
+        return null;
+      } finally {
+        try {
+          db.close();
+        } catch {
+          /* ignore */
+        }
+      }
+    },
+
+    async put(bookId, fp, reading) {
+      const db = await openDb(idbFactory);
+      if (!db) return false;
+      try {
+        const tx = db.transaction([STORE_NAME], 'readwrite');
+        const row: CacheRow = { bookId, fp, reading, savedAt: Date.now() };
+        tx.objectStore(STORE_NAME).put(row);
+        return await txDone(tx);
+      } catch {
+        return false;
+      } finally {
+        try {
+          db.close();
+        } catch {
+          /* ignore */
+        }
+      }
+    },
+
+    async prune(bookId, keepFingerprints) {
+      const db = await openDb(idbFactory);
+      if (!db) return;
+      try {
+        const tx = db.transaction([STORE_NAME], 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const idx = store.index(BOOK_INDEX);
+        const range = typeof IDBKeyRange !== 'undefined' ? IDBKeyRange.only(bookId) : bookId;
+        await new Promise<void>((resolve) => {
+          const req = idx.openCursor(range as IDBValidKey);
+          req.onsuccess = () => {
+            const cur = req.result;
+            if (!cur) {
+              resolve();
+              return;
+            }
+            const row = cur.value as Partial<CacheRow>;
+            if (typeof row.fp !== 'string' || !keepFingerprints.has(row.fp)) {
+              cur.delete();
+            }
+            cur.continue();
+          };
+          req.onerror = () => resolve();
+        });
+        await txDone(tx);
+      } catch {
+        /* ignore storage refusal */
+      } finally {
+        try {
+          db.close();
+        } catch {
+          /* ignore */
+        }
+      }
+    },
+
+    async dropBook(bookId) {
+      const db = await openDb(idbFactory);
+      if (!db) return;
+      try {
+        const tx = db.transaction([STORE_NAME], 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const idx = store.index(BOOK_INDEX);
+        const range = typeof IDBKeyRange !== 'undefined' ? IDBKeyRange.only(bookId) : bookId;
+        await new Promise<void>((resolve) => {
+          const req = idx.openCursor(range as IDBValidKey);
+          req.onsuccess = () => {
+            const cur = req.result;
+            if (!cur) {
+              resolve();
+              return;
+            }
+            cur.delete();
+            cur.continue();
+          };
+          req.onerror = () => resolve();
+        });
+        await txDone(tx);
+      } catch {
+        /* ignore storage refusal */
+      } finally {
+        try {
+          db.close();
+        } catch {
+          /* ignore */
+        }
+      }
+    },
+  };
+}
+
+export const defaultSceneCache: SceneCacheStore = createIdbSceneCache();
+
+/** Remove a book's cached scene readings from `beuk-house-editor` (called when the book is removed from the device). */
+export async function dropBookCache(bookId: string): Promise<void> {
+  await defaultSceneCache.dropBook(bookId);
+}
