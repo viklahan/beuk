@@ -110,6 +110,8 @@ export type DocxDocumentInput = {
   tocHeadingOf: (s: DocxSection) => string;
   inBook: (s: DocxSection) => boolean;
   noteMarkShown: (n: unknown) => string;
+  /** BEUK:nineindic — the word a chapter's heading opens with: "Chapter", or the book's language's own (printedWord). */
+  chapterWord?: string;
   /** BEUK:signatures — the title page's signature: the run holding its picture and where it goes (below the author's
    *  name, above it, or in its place), or null. Absent or null: the title page is as it was. */
   titleSignature?: (() => { runs: string; placement: string } | null) | null;
@@ -118,7 +120,9 @@ export type DocxDocumentInput = {
 /** What the styles read: the theme's two faces, the paragraph look to write (the book's own, or the one a caller
  *  hands buildDocxStylesXml), Heading 1's run properties (docxTitleRunProps: the book's Fine-tune for its own look,
  *  Standard's for a look handed in), and esc. */
-export type DocxStylesInput = { bodyFont?: string; headFont?: string; look: DocxLook; titleRunProps: string; esc: DocxEsc };
+export type DocxStylesInput = { bodyFont?: string; headFont?: string; look: DocxLook; titleRunProps: string; esc: DocxEsc;
+  /** BEUK:nineindic — the book's language, said to Word, and whether it reads from the right; no lang, no word of either. */
+  lang?: string; rtl?: boolean };
 
 /** The document's hyperlinks, in the order the text carried them (docxLinks), and esc. */
 /** media (BEUK:signatures): the pictures' file names under word/media/, each related as rIdSig1, rIdSig2, … in order. */
@@ -272,7 +276,8 @@ export function composeDocxSectionBody(d: DocxDocument, s: DocxSection, input: D
     return;
   }
   /* BEUK:wordback — a numbered Part is written "Part One: Ebb", as its chapters are, so the Word import reads it back as a Part */
-  const heading = s.type === "chapter" ? ((chapterNumShown(s) ? "Chapter " + s.number + ": " : "") + (s.title || "Untitled Chapter")) /* BEUK:barechapter */
+  const chapterWord = input.chapterWord || "Chapter";
+  const heading = s.type === "chapter" ? ((chapterNumShown(s, chapterWord) ? chapterWord + " " + s.number + ": " : "") + (s.title || "Untitled Chapter")) /* BEUK:barechapter */
     : s.type === "part" && s.number ? "Part " + s.number + (s.title ? ": " + s.title : "") : (s.title || "");
   parts.push(docxPara(heading, "Heading1"));
   if (s.subtitle) parts.push(docxPara(s.subtitle, "Normal", Object.assign({ align: "center", rawRuns: docxRun(s.subtitle, { i: true }) }, ap)));
@@ -347,8 +352,8 @@ export function composeDocxStylesXml(input: DocxStylesInput): string {
     '<w:style w:type="paragraph" w:styleId="' + id + '"><w:name w:val="' + name + '"/><w:basedOn w:val="' + based + '"/><w:next w:val="Normal"/>' + ownIndent(pPr || "") + "<w:rPr>" + rPr + "</w:rPr></w:style>";
   const fonts = (f: string) => '<w:rFonts w:ascii="' + esc(f) + '" w:hAnsi="' + esc(f) + '" w:cs="' + esc(f) + '"/>';
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
-    '<w:docDefaults><w:rPrDefault><w:rPr>' + fonts(bodyF) + '<w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault></w:docDefaults>' +
-    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="' + look.after + '" w:line="360" w:lineRule="auto"/>' + (look.indent ? '<w:ind w:firstLine="' + look.firstLine + '"/>' : "") + '</w:pPr><w:rPr>' + fonts(bodyF) + '<w:sz w:val="24"/></w:rPr></w:style>' +
+    '<w:docDefaults><w:rPrDefault><w:rPr>' + fonts(bodyF) + '<w:sz w:val="24"/><w:szCs w:val="24"/>' + (input.lang ? '<w:lang w:val="' + esc(input.lang) + '" w:bidi="' + esc(input.lang) + '"/>' : "") + '</w:rPr></w:rPrDefault></w:docDefaults>' +
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr>' + (input.lang && input.rtl ? "<w:bidi/>" : "") + '<w:spacing w:after="' + look.after + '" w:line="360" w:lineRule="auto"/>' + (look.indent ? '<w:ind w:firstLine="' + look.firstLine + '"/>' : "") + '</w:pPr><w:rPr>' + fonts(bodyF) + '<w:sz w:val="24"/></w:rPr></w:style>' +
     /* BEUK:wordparas — a paragraph the book sets flush in an indented book (docxContentParas): Normal with no first-line indent */
     (look.indent ? style("FirstParagraph", "First Paragraph", "Normal", fonts(bodyF) + '<w:sz w:val="24"/>', '<w:pPr><w:ind w:firstLine="0"/></w:pPr>') : "") +
     style("Title", "Title", "Normal", fonts(headF) + '<w:b/><w:sz w:val="52"/>', '<w:pPr><w:spacing w:before="480" w:after="240"/></w:pPr>') +
@@ -433,10 +438,11 @@ export function composeDocxFiles(input: DocxFilesInput): DocxFile[] {
    opening page, "Chapter One: Chapter One" in the exports. Where the title is the label and the number again, the number
    is not set before it: the heading stands once, as the writer typed it, and the book still holds both (a later title,
    or another numbering, sets them apart again). One rule for the whole page: `npm run engine` writes it there as a
-   top-level function, and the chapter opening, the outline's labels and every export call it. */
-export function chapterNumShown(s: { number?: unknown; title?: unknown }): string {
+   top-level function, and the chapter opening, the outline's labels and every export call it. `word`: the book's own
+   word for a chapter, where the caller prints it (BEUK:nineindic). */
+export function chapterNumShown(s: { number?: unknown; title?: unknown }, word?: string): string {
   const n = String((s && s.number) || '').trim();
   if (!n) return '';
   const ti = String((s && s.title) || '').trim().replace(/\s+/g, ' ').toLowerCase();
-  return ti === ('chapter ' + n).toLowerCase() ? '' : String(s.number);
+  return ti === ('chapter ' + n).toLowerCase() || (!!word && ti === (word + ' ' + n).toLowerCase()) ? '' : String(s.number);
 }

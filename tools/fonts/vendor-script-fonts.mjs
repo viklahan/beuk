@@ -1,7 +1,8 @@
 // Maintainer-only (never runs in a visitor's browser, never at app start):
 // vendors the book's SCRIPT faces — the typefaces Beuk sets Devanagari
 // (Hindi), Arabic-script and (since 2026-11-28) Bengali, Tamil, Telugu,
-// Gujarati, Kannada, Odia, Malayalam and Gurmukhi text in — the same legal way as the Latin
+// Gujarati, Kannada, Odia, Malayalam and Gurmukhi text in, and (since
+// 2026-12-25) Meetei Mayek and Ol Chiki — the same legal way as the Latin
 // families (tools/fonts/vendor-web-fonts.mjs), and records them in the
 // same places:
 //
@@ -69,7 +70,12 @@ const FAMILIES = [
   // hand Urdu readers expect, where Amiri is Naskh. Arabic script, so its
   // arabic subset is kept as Google returns it; the studio picks it by the
   // book's language (ur), never by its letters.
-  { family: 'Noto Nastaliq Urdu', query: 'Noto+Nastaliq+Urdu:wght@400;500;600;700', subset: 'arabic' }
+  { family: 'Noto Nastaliq Urdu', query: 'Noto+Nastaliq+Urdu:wght@400;500;600;700', subset: 'arabic' },
+  // Manipuri in Meetei Mayek and Santali in Ol Chiki (2026-12-25, with the
+  // two languages): Google Fonts has no serif for either script, so these
+  // are the Noto Sans faces, requested as the Indic Noto Serif faces are.
+  { family: 'Noto Sans Meetei Mayek', query: 'Noto+Sans+Meetei+Mayek:wght@400;500;600;700', subset: 'meetei-mayek', indic: true },
+  { family: 'Noto Sans Ol Chiki', query: 'Noto+Sans+Ol+Chiki:wght@400;500;600;700', subset: 'ol-chiki', indic: true }
 ];
 /* An Indic face's unicode-range keeps only its script's own and Indic
    code points: any part below U+0900 (Latin, Greek, Cyrillic, general
@@ -191,7 +197,8 @@ await writeFile(cssPath,
   '/* Beuk web fonts, self-hosted: the book\'s script faces — Amiri (Arabic\n' +
   '   script), Noto Serif Devanagari (Hindi) and the Noto Serif faces for\n' +
   '   Bengali, Tamil, Telugu, Gujarati, Kannada, Odia, Malayalam and\n' +
-  '   Gurmukhi — linked by the studio.\n' +
+  '   Gurmukhi, Noto Nastaliq Urdu, and the Noto Sans faces for Meetei\n' +
+  '   Mayek and Ol Chiki — linked by the studio.\n' +
   '   Only each family\'s own script subset: a book\'s Latin text stays with\n' +
   '   its chosen Latin face, these draw only their script\n' +
   '   (tools/fonts/vendor-script-fonts.mjs; provenance, licences and sha256\n' +

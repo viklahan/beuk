@@ -84,7 +84,7 @@ export const EPUB_CLOSURE: readonly string[] = [
   'platformPreset', 'poemAlignOf', 'poemBgOf', 'poemCssUse', 'poemFirstLine', 'poemGapOf', 'poemKeepOf', 'poemLineText', 'poemSeg', 'printAccent', 'printBaseFontPt', 'printBigLead', 'printBigType', 'printBleedOn',
   'printBlendHex', 'printColourCss', 'printFootnoteCss', 'printHexRgb', 'printInkFor', 'printLayoutCss',
   'printLayoutNow', 'printMargins', 'printMarginsAuto', 'printNoteFontPt', 'printNoteLinePt',
-  'printNotesAtFootNow', 'printPageEstimate', 'printPictureBookOn', 'printPoemStartCss', 'printPoemStartOf', 'printPoemUse', 'printSolidTintCss', 'printTextArea',
+  'printNotesAtFootNow', 'printPageEstimate', 'printPictureBookOn', 'printPoemStartCss', 'printPoemStartOf', 'printPoemUse', 'printSolidTintCss', 'printTextArea', 'printedWord',
   'printTypeCss', 'quoteAttribution', 'quoteAttributionDash', 'redactBarHtml', 'redactBlocks', 'redactCharEm', 'resolvePkgPath',
   'rightsLine', 'rightsModeOf', 'rightsYear', 'sceneEntryAt', 'sceneFigureHtml', 'sceneImageAt',
   'scriptFontData', 'scriptFontOfl', 'scriptFontsFor', 'scriptStack', 'sectionHtml', 'sectionLabel', 'sectionProseWords',

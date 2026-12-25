@@ -4,6 +4,17 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-25 — Nine more Indian languages for your book
+
+You can now write a book in Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri (in Meetei Mayek), Sanskrit, Santali (in
+Ol Chiki) or Sindhi. Choose the language in Settings; Beuk does not recognise these nine by their text yet. Each has a
+font for its letters on screen, in the EPUB and in the PDF, and Kashmiri and Sindhi books run from right to left.
+
+Chapter headings use the language's own word, and the contents page too, except in Bodo and Dogri, where it still says
+"Contents". No native reader has checked these words yet, so please tell us if one is wrong. The other words a book
+prints itself, such as "Part" and "Notes", are still in English. The Workshop makes no names in these languages yet.
+Dictation on your own device knows Sanskrit and Sindhi, but not the other seven.
+
 ## 2026-12-25 — Finely set pages, and a preview that shows them
 
 Your print-ready PDF is now set a paragraph and a chapter at a time: even word spaces, fewer divided words, facing pages

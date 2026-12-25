@@ -21,6 +21,9 @@ const KEYS = [...Object.keys(en).filter((k) => k.startsWith('ws.')), ...HISTORY]
 const N = 184;
 const UNSIGNED_SINCE = ['ws.note.label'];
 const SIGNED_32 = KEYS.filter((k) => !UNSIGNED_SINCE.includes(k));
+// Reworded after V's sign-off (BEUK:nineindic, 2026-12-25: 45 is no longer all the book languages). Section 32 keeps the words V
+// signed; section 86 must list the new ones, each marked UNSIGNED, until V signs them.
+const REWORDED_SINCE = ['ws.tip.language'];
 
 describe("the Workshop's words", () => {
   it(`there are ${N}, and the panel or the tab uses every one`, () => {
@@ -63,16 +66,29 @@ describe("the Workshop's words", () => {
     }
     const packs = Object.fromEntries(meta.order.map((code) => [code, pack(code)]));
     expect(SIGNED_32.length).toBe(183);
+    const again = docSection(doc, '## 86. Nine Indian book languages');
+    const reworded = (k: string) => (again.split('\n### ').find((x) => x.startsWith('`' + k + '`')) ?? '').split('\n');
     for (const k of UNSIGNED_SINCE) expect(parts.has(k), `${k} is not among the keys V signed in section 32`).toBe(false);
     for (const k of SIGNED_32) {
       const lines = parts.get(k);
       expect(lines, k).toBeDefined();
       const en0 = [`- **en** (source, Gemini's): ${en[k]}`, `- **en** (source, Claude's): ${en[k]}`];
-      expect(en0.some((l) => lines!.has(l)), `${k} en`).toBe(true);
+      if (!REWORDED_SINCE.includes(k)) expect(en0.some((l) => lines!.has(l)), `${k} en`).toBe(true);
       for (const code of meta.order) {
         if (code === 'en') continue;
+        if (REWORDED_SINCE.includes(k) && reworded(k).some((l) => l.startsWith(`- **${code}** `))) continue; // (checked below)
         const want = '`' + packs[code]![k] + '`';
         expect([...lines!].some((l) => l.startsWith(`- **${code}** `) && l.endsWith(': ' + want)), `${code} ${k}`).toBe(true);
+      }
+    }
+    for (const k of REWORDED_SINCE) {
+      const now = reworded(k);
+      expect(now, `${k} en in section 86`).toContain(`- **en** (source): ${en[k]}`);
+      const drafts = now.filter((l) => /^- \*\*(?!en\*\*)/.test(l));
+      expect(drafts.length, k).toBeGreaterThan(0);
+      for (const l of drafts) {
+        const code = /^- \*\*([\w-]+)\*\*/.exec(l)![1]!;
+        expect(l.includes(' *(UNSIGNED)*: ') && l.endsWith(': `' + packs[code]![k] + '`'), `${code} ${k} in section 86`).toBe(true);
       }
     }
     // the sign-off covers the keys as they stand: Gemini's Portuguese drafts are still Brazilian, each still marked for a

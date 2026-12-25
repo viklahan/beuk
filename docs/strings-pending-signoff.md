@@ -36106,3 +36106,45 @@ The names of fonts stay as the file gives them.
 - **mr** मराठी: `Beuk ला माहीत असलेले हिंदी आणि मराठी शब्द विकिपीडियातून मोजले आहेत, जे त्याच्या योगदानकर्त्यांनी लिहिले आहे (CC BY-SA 4.0).`
 - **ja** 日本語: `Beukが知っているヒンディー語とマラーティー語の単語は、執筆者たちによるウィキペディアから数えたものです（CC BY-SA 4.0）。`
 - **zh-Hans** 简体中文: `Beuk 所认识的印地语和马拉地语词汇统计自维基百科，由其贡献者编写（CC BY-SA 4.0）。`
+
+## 86. Nine Indian book languages: the words the book prints itself (new, 2026-12-25 — every word UNSIGNED)
+
+V, 2026-12-25: "Add all nine". These are words in `LANG_PACKS` (`client/index.html`, BEUK:nineindic), printed in the
+writer's book. No native speaker has read any of them. Where they come from:
+
+- **chapter**: the owner's test bundle of 22 Indian languages. Its manifest calls itself a machine-generated test corpus, so
+  it is weak evidence; the word was not found in an authoritative list.
+- **contents**: the translated name of the contents box in MediaWiki (translatewiki.net), whose translators are volunteers.
+- the language's **name in itself**: Unicode CLDR 49.1.0, but Manipuri in Meetei Mayek from MediaWiki's list of names
+  (CLDR gives that name in Bengali letters).
+
+| Code | Name in itself | Chapter | Contents | To ask a native reader |
+| --- | --- | --- | --- | --- |
+| mai | मैथिली | अध्याय | विषय सूचीसभ | the contents word looks like a plural ("lists of subjects") |
+| kok | कोंकणी | अध्याय | विशय सुची | |
+| doi | डोगरी | अध्याय | (none: English) | a word for Contents |
+| brx | बर’ | अध्याय | (none: English) | a word for Contents; the test bundle writes the name बड़ो |
+| sa | संस्कृत भाषा | अध्यायः | अन्तर्विषयाः | |
+| ks | کٲشُر | باب | فِہرِست | whether a Kashmiri book should be set in Nastaliq: Beuk sets it in Amiri, a Naskh, whose letters cover the language; its Nastaliq lacks ۅ |
+| sd | سنڌي | باب | فھرست | |
+| sat | ᱥᱟᱱᱛᱟᱲᱤ | ᱦᱟᱹᱴᱤᱧ | ᱩᱱᱩᱫᱩᱜ | the chapter word: the test bundle uses the same word for a volume |
+| mni-Mtei | ꯃꯤꯇꯩ ꯂꯣꯟ | ꯄꯟꯗꯨꯞ | ꯑꯌꯥꯎꯕꯁꯤꯡ | both words |
+
+Every other word a book prints itself (Part, Notes, Cover, Title Page, Index of First Lines …) stays in English in these
+nine, as it does in Beuk's other book languages.
+
+### `ws.tip.language` (it no longer says "all": the Workshop's names cover 45 of the 54)
+
+- **en** (source): Choose from 45 of Beuk's book languages. Non-Latin scripts automatically include transliteration for names.
+- **es** Español *(UNSIGNED)*: `Elige entre 45 idiomas de Beuk. Las escrituras no latinas incluyen transliteración automática en los nombres.`
+- **fr** Français *(UNSIGNED)*: `Choisissez parmi 45 langues de Beuk. Les écritures non latines incluent la translittération.`
+- **de** Deutsch *(UNSIGNED)*: `Wähle aus 45 Buchsprachen. Nicht-lateinische Schriften enthalten automatische Transliteration.`
+- **it** Italiano *(UNSIGNED)*: `Scegli tra 45 lingue di Beuk. Le scritture non latine includono automaticamente la traslitterazione.`
+- **pt** Português *(UNSIGNED)*: `Escolha entre 45 idiomas do Beuk. Escritas não latinas incluem transliteração automática.`
+- **nl** Nederlands *(UNSIGNED)*: `Kies uit 45 boektalen van Beuk. Niet-Latijnse schriften krijgen automatisch transliteratie.`
+- **hi** हिन्दी *(UNSIGNED)*: `45 पुस्तक भाषाओं में से चुनें। गैर-लैटिन लिपियों के नामों में लिप्यंतरण स्वतः शामिल होता है।`
+- **mr** मराठी *(UNSIGNED)*: `४५ पुस्तक भाषांमधून निवडा. लॅटिनबाह्य लिपींतील नावांना आपोआप लिप्यंतरण मिळते.`
+- **ja** 日本語 *(UNSIGNED)*: `45言語から選択。非ラテン文字では人名・地名に音訳が自動で付きます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `从 45 种图书语言中选择。非拉丁文字名称自动包含音译。`
+
+Unchanged, because they never said "all": pl, ru, tr, ar.

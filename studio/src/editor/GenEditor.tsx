@@ -31,7 +31,7 @@ import { COVER_BUILT_EVENT, coverMakerBuilt, coverOpen } from '../cover/CoverMak
      flows through), else the value; genHt2 "input": htLine2 = the value; genHtReset: htLine1 = null, htLine2 = "".
    - bindGenMeta (the title page's and the copyright page's fields): state.meta[key] = the value as typed (no trim),
      and for title / subtitle / author imSetSource(key, imMetaValue(key) ? "writer" : "") (BEUK:importmeta).
-   - genTocHeading "input": tocHeading = null when the value is "Contents", else the value.
+   - genTocHeading "input": tocHeading = null when the value is the default ("Contents", or the book's language's own word), else the value.
    - the cover: genCoverUpload / genCoverMake / genCoverRemove press Project Settings' cover controls in 1.0
      (btnCoverUpload → #coverInput, btnCoverMake, btnCoverRemove). 2.0's Settings row is not on the page while the
      dialog is closed, so the section calls the very handlers that row calls (src/cover/CoverRow.tsx): coverUpload
@@ -291,7 +291,7 @@ export function GenEditor({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<unkno
             value={shownOr('genTocHeading', read(() => c.api.tocHeadingOf(s)))}
             wide
             onInput={(v) => {
-              const next = v === 'Contents' ? null : v;
+              const next = v === c.api.tocHeadingDefault(s) ? null : v;
               writeSec({ tocHeading: next });
               keepTyped('genTocHeading', v, read(() => c.api.tocHeadingOf({ ...s, tocHeading: next })));
             }}

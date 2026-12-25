@@ -9,7 +9,9 @@ import { sha256Hex } from '../book/editor/sha256.js';
  * Browser-safe: uses only `zod` and Beuk's pure-TS `sha256Hex`.
  */
 
-/** Every book language code Beuk ships in `LANG_PACKS` (client/index.html) and `LANG_CODES` (src/book/upgrade.ts). */
+/** The book languages the Workshop has words for: codes of `LANG_PACKS` (client/index.html) and `LANG_CODES` (src/book/upgrade.ts),
+ *  all but the nine added 2026-12-25 (Maithili, Konkani, Dogri, Bodo, Sanskrit, Kashmiri, Sindhi, Santali, Manipuri), whose names and
+ *  phrases need a native writer. A book in one of those starts the Workshop in English (WorkshopPanel). */
 export const BOOK_LANGUAGES = [
   'en', 'en-GB', 'es', 'fr', 'de', 'it', 'pt', 'nl', 'pl', 'sv', 'nb', 'da', 'fi', 'cs', 'ro', 'hu',
   'el', 'ru', 'uk', 'bg', 'sr', 'tr', 'ar', 'fa', 'he', 'ur',

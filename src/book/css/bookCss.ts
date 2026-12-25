@@ -54,6 +54,8 @@ export type BookCssInput = {
   leading: unknown;
   /** The book's language reads right to left: isRtlLang(bookLang()). */
   rtl: boolean;
+  /** BEUK:nineindic — the language's letters join in a word (LANG_PACKS joined): the labels Beuk spaces out stand unspaced. */
+  joined?: boolean;
   /** A plate is shown whole (or across): bookHasWholePlate(). */
   wholePlate: boolean;
   /** A KDP package is being built (epubNoBackdrops): a file leaves the backdrop rules out. */
@@ -561,6 +563,12 @@ export function composeBookCss(input: BookCssInput): string {
     S + ".vol-author { font-family: " + headFf + "; font-size: 1.02em; letter-spacing: 0.14em; text-transform: uppercase; text-indent: 0; margin-top: 1.2em; opacity: 0.85; }",
     S + ".vol-rule { margin: 1.4em auto 0 auto; width: 7.5em; max-width: 60%; }"
   ];
+  /* BEUK:nineindic — letter-spacing pulls joined letters apart (Devanagari's headline breaks between them), so a book in a
+     language whose pack says its letters join has none on the labels Beuk spaces out itself. Every other book: no rule. */
+  if (input.joined) {
+    css.push([".chapter-number", ".part-kicker", ".vol-kicker", ".endnotes-h", ".leadin", ".tp-author", ".tp-publisher", ".vol-author", ".texts .tx-who", ".texts .tx-meta",
+      ".transcript .tr-who", ".insert p.ins-title", ".mnote .mn-who"].map((x) => S + x).join(", ") + " { letter-spacing: normal; }");
+  }
   /* BEUK:scriptfonts — a right-to-left book (dir="rtl" on its
      documents and preview): what the rules above set flush left
      is set flush right, the editorial bar and the contents

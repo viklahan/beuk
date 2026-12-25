@@ -21,7 +21,8 @@ RUN apt-get update \
 # families plus the script faces — Amiri (Arabic script), Noto Nastaliq
 # Urdu (Urdu books), Noto Serif
 # Devanagari and the Noto Serif faces for Bengali, Tamil, Telugu,
-# Gujarati, Kannada, Odia, Malayalam and Gurmukhi — and the display
+# Gujarati, Kannada, Odia, Malayalam and Gurmukhi, and Noto Sans
+# Meetei Mayek (Manipuri) and Ol Chiki (Santali) — and the display
 # faces; SIL OFL 1.1, each with its OFL.txt), every file checked
 # against its pinned sha256 in fonts.lock; then fontconfig's cache is
 # rebuilt so Chromium finds them by family name. Without them the print
