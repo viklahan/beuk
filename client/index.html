@@ -45998,6 +45998,7 @@
       }
       async function htmlRead(text, assets) {
         const doc = new DOMParser().parseFromString(String(text || ""), "text/html");
+        const formulas = doc.body ? irFormulaDom(doc.body) : 0; /* BEUK:formulas */
         /* a row the page's own stylesheet lays out as boxes is read box by box (an EPUB's already is): its boxes are never run together as one word */
         const rowCls = cssRowClasses(Array.prototype.map.call(doc.querySelectorAll("style"), (st) => st.textContent || "").join("\n"));
         const isRow = (c) => rowCls.size > 0 && String(c.getAttribute("class") || "").split(/\s+/).some((k) => rowCls.has(k));
@@ -46463,7 +46464,7 @@
         noteRecs.forEach((r) => { if (!r.n && r.html != null && !r.placed) out += stoodP(r.k); });
         const messages = [];
         if (counts.picturesLost) messages.push({ type: "warning", message: counts.picturesLost + " picture" + (counts.picturesLost === 1 ? " was" : "s were") + " left out: only JPG and PNG pictures that came with the page can be imported." });
-        return { html: out + (lis.length ? "<ol>" + lis.join("") + "</ol>" : ""), messages, scan: { scanned: true, comments: 0, ins: 0, del: 0, textboxes: 0, headers: 0 },
+        return { html: out + (lis.length ? "<ol>" + lis.join("") + "</ol>" : ""), messages, scan: { scanned: true, comments: 0, ins: 0, del: 0, textboxes: 0, headers: 0, formulas },
           identity: { title: pageTitle, subtitle: pageSubtitle, author: pageAuthor } };
       }
       /* ==== /BEUK:docsimport ==== */
@@ -48157,7 +48158,7 @@
         const leaves = irFormulaLeaves(el);
         if (!leaves.shown.length) { const a = fxOmml(el) ? null : fxAlt(el); return a && a.plain ? [{ t: a.text, v: "" }] : []; }
         let runs = null;
-        try { runs = fxTidy(fxReadOmml(el).r); } catch (e) { runs = null; }
+        try { runs = fxTidy((fxOmml(el) ? fxReadOmml(el) : fxReadMathml(el)).r); } catch (e) { runs = null; }
         return runs && !fxMissing(leaves.shown, fxLine(runs)).length ? runs : [{ t: leaves.shown.join(" ").replace(/\s+/g, " ").trim(), v: "" }];
       }
       /* The tally's reading of a formula: the line as irFormulaRuns writes it (its fraction strokes, roots and brackets are
@@ -48259,7 +48260,79 @@
         const all = (n, eq) => fxJoin(fxKids(n).map((c) => read(c, eq)));
         return fxName(root) === "omathpara" ? read(root, null) : all(root, null);
       }
+      /* ---- MathML ---- */
+      function fxReadMathml(root) {
+        const BIG = /^[∑∏∐∫∬∭∮∯∰⋀⋁⋂⋃⨀⨁⨂]$/, flat = (n) => String(n.textContent || "").replace(/\s+/g, " ").trim();
+        const read = (n) => {
+          const nm = fxName(n), ks = fxKids(n), k = (i) => (ks[i] ? read(ks[i]) : fxTok(""));
+          switch (nm) {
+            case "mi": { const s = flat(n); return fxTok(s, { one: true, word: Array.from(s.replace(/\p{M}/gu, "")).length > 1 }); }
+            case "mn": return fxTok(flat(n), { one: true, num: true });
+            case "mtext": case "ms": { const s = String(n.textContent || "").replace(/\s+/g, " "); return fxTok(s, { word: true }); }
+            case "mo": { const s = flat(n); return BIG.test(s) ? fxTok(s, { big: true }) : /^\p{L}+$/u.test(s) ? fxTok(s, { word: s.length > 1 }) : fxTok(s, { mo: s }); }
+            case "mspace": { const w = String(n.getAttribute("width") || "").trim(); return fxTok((w && !/^(?:-|0*(?:\.0*)?(?:[a-z%]|$))/i.test(w)) || n.getAttribute("linebreak") === "newline" ? " " : ""); }
+            case "mfrac": { const a = k(0), b = k(1); return /^0+(?:\.0*)?(?:[a-z%]*)$/i.test(String(n.getAttribute("linethickness") || "")) ? { r: fxTidy(a.r).concat([{ t: "; ", v: "" }], fxTidy(b.r)) } : fxFrac({ ...a, r: fxTidy(a.r) }, { ...b, r: fxTidy(b.r) }); }
+            case "msup": return fxScripts(k(0), null, k(1));
+            case "msub": case "munder": return fxScripts(k(0), k(1), null);
+            case "msubsup": case "munderover": return fxScripts(k(0), k(1), k(2));
+            case "mover": { const b = k(0), o = k(1); return fxAccent(b, fxPlain(o)) || fxScripts(b, null, o); }
+            case "msqrt": return fxRoot(row(ks));
+            case "mroot": return fxRoot(k(0), k(1));
+            case "menclose": return /\bradical\b/.test(n.getAttribute("notation") || "") ? fxRoot(row(ks)) : row(ks);
+            case "mfenced": { const o = n.getAttribute("open"), c = n.getAttribute("close"), sp = n.getAttribute("separators"), seps = Array.from((sp == null ? "," : sp).replace(/\s+/g, "")); const r = [{ t: o == null ? "(" : o, v: "" }]; ks.forEach((q, i) => { if (i && seps.length) r.push({ t: seps[Math.min(i - 1, seps.length - 1)] + " ", v: "" }); r.push(...fxTidy(read(q).r)); }); r.push({ t: c == null ? ")" : c, v: "" }); return { r: r.filter((x) => x.t), one: true }; }
+            case "mtable": return fxRows(ks.map((tr) => { const cs = fxKids(tr).map((td) => row(fxKids(td).length ? fxKids(td) : [])); return fxName(tr) === "mlabeledtr" ? cs.slice(1).concat(cs.slice(0, 1)) : cs; }));
+            case "mmultiscripts": {
+              const cut = ks.findIndex((c) => fxName(c) === "mprescripts"), post = ks.slice(1, cut < 0 ? ks.length : cut), pre = cut < 0 ? [] : ks.slice(cut + 1);
+              const set = (xs) => { const r = []; for (let i = 0; i < xs.length; i += 2) r.push(...fxRaise(read(xs[i]), "sub"), ...(xs[i + 1] ? fxRaise(read(xs[i + 1]), "sup") : [])); return r; };
+              const b = k(0);
+              return { r: set(pre).concat(b.r, set(post)), one: fxOne(b), sup: post.length > 1 };
+            }
+            case "semantics": return ks.filter((c) => fxName(c).indexOf("annotation") !== 0).length ? read(ks.filter((c) => fxName(c).indexOf("annotation") !== 0)[0]) : fxTok(ks.length ? flat(ks[0]) : "");
+            case "maction": return k(0);
+            case "mphantom": case "none": case "mprescripts": case "annotation": case "annotation-xml": return fxTok("");
+            default: return ks.length ? row(ks) : fxTok(flat(n));
+          }
+        };
+        /* a row: its signs spaced as the page spaces them ("a = b", "−1", "P(k|C), n") */
+        const row = (ks) => {
+          const its = ks.map(read), out = [];
+          if (its.length === 1) return its[0];
+          let operand = false, bars = 0;
+          its.forEach((n, i) => {
+            if (n.emb && !n.mo) { const m = String(n.emb); if (!/^[(\[{)\]}|‖∂∇¬/.!]$/.test(m)) { out.push({ r: [{ t: " ", v: "" }].concat(n.r, [{ t: " ", v: "" }]) }); operand = false; return; } }
+            if (!n.mo) { if (n.r.length) { out.push(n); if (/\S/.test(fxLine(n.r))) operand = !n.big; } return; }
+            const c = n.mo, put = (t) => out.push(fxTok(t));
+            if (/^[\u2061-\u2064]+$/.test(c)) { const nx = its[i + 1], open = nx && /^[(\[{]/.test(fxLine(nx.r)); if ((c === "\u2061" && !open) || c === "\u2064") put(" "); return; }
+            if (/^[)\]}⟩⌉⌋!′″‴°%]+$/.test(c)) { put(c); operand = true; return; }
+            if (/^[(\[{⟨⌈⌊]+$/.test(c)) { put(c); operand = false; return; }
+            if (/^[|‖∥]$/.test(c)) { put(c); operand = ++bars % 2 === 0; return; }
+            if (/^(?:[/.∂∇¬√'"…⋯]|\.\.\.)$/.test(c)) { put(c); operand = /[…⋯.]$/.test(c); return; }
+            if (/^[,;:]$/.test(c)) { put(c + " "); operand = false; return; }
+            if (/^[+\-−±∓]$/.test(c) && !operand) { put(c); return; }
+            put((out.length ? " " : "") + c + " "); operand = false;
+          });
+          return fxJoin(out);
+        };
+        return row(fxKids(root).length ? fxKids(root) : [root]);
+      }
       /* ---- where they stand ---- */
+      /* A page's formulas, each set where it stood as its text (`tally`: as the tally reads it, and nothing set aside); how many there were. */
+      function irFormulaDom(root, tally) {
+        const found = Array.prototype.slice.call(root.getElementsByTagName("*")).filter((e) => fxName(e) === "math");
+        found.forEach((el) => {
+          const doc = el.ownerDocument, ns = root.namespaceURI, make = (k) => (ns ? doc.createElementNS(ns, k) : doc.createElement(k));
+          const box = make("span"), pad = /^(?:block|display)$/i.test(el.getAttribute("display") || el.getAttribute("mode") || "") ? " " : "";
+          if (tally) box.textContent = pad + irFormulaText(el) + pad;
+          else {
+            irFormulaAside(el);
+            if (pad) box.appendChild(doc.createTextNode(pad));
+            irFormulaRuns(el).forEach((r) => { if (!r.v) { box.appendChild(doc.createTextNode(r.t)); return; } const s = make(r.v); s.textContent = r.t; box.appendChild(s); });
+            if (pad) box.appendChild(doc.createTextNode(pad));
+          }
+          el.parentNode.replaceChild(box, el);
+        });
+        return found.length;
+      }
       /* A Word file's: each <m:oMath>, or <m:oMathPara> (a formula on a line of its own), becomes runs of text in the package
          before any reader sees it. Only the formulas are touched, the rest of the package is the writer's to the byte;
          a file with none is handed back as it came. { buf, n } */
@@ -48756,6 +48829,7 @@
       function irTallyHtmlDoc(doc, R, P, rows, pageRules) {
         const body = doc.body || doc.getElementsByTagName("body")[0];
         if (!body) return;
+        irFormulaDom(body, true); /* BEUK:formulas */
         const tagOf = (e) => String(e.localName || "").toLowerCase();
         const all = Array.prototype.slice.call(body.getElementsByTagName("*"));
         const inside = (e, re) => { for (let a = e.parentNode; a && a !== body.parentNode; a = a.parentNode) if (a.nodeType === 1 && re.test(tagOf(a))) return true; return false; };
@@ -50682,6 +50756,7 @@
           if (doc.getElementsByTagName("parsererror").length) doc = new DOMParser().parseFromString(d.html, "text/html");
           const body = doc.body || doc.getElementsByTagName("body")[0];
           if (!body) return null;
+          { const n = irFormulaDom(body); if (n) ir.drops.formulas = (ir.drops.formulas || 0) + n; } /* BEUK:formulas */
           const types = epubTypes(body).concat(Array.prototype.slice.call(body.children).filter((c) => /^(section|article|div)$/.test(epubTag(c))).slice(0, 1).reduce((a, c) => a.concat(epubTypes(c)), []));
           return { doc, body, types };
         });

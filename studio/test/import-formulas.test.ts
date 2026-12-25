@@ -3,9 +3,9 @@
    file's formulas (OMML) came in as nothing at all and the tally said 0 characters unaccounted; an EPUB's (MathML) came
    in run together into something false ("Δλ³ over 12, sin φ" read "Δλ312sinφ"). Seen in 21 books, 24 formulas each. */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { CLEAR, docx, figures, importFile, setupImport, W_NS, wp, xml, type Got } from './import-given';
+import { CLEAR, docx, epub, figures, importFile, setupImport, W_NS, wp, xml, type Got } from './import-given';
 
-beforeAll(async () => { await setupImport('import-formulas', ['irFormulaText']); }, 180_000);
+beforeAll(async () => { await setupImport('import-formulas', ['irFormulaDom', 'irFormulaText', 'inlineMd']); }, 180_000);
 
 const M = 'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"';
 const PROSE = 'This is an ordinary paragraph of prose, long enough that nobody would take it for a heading.';
@@ -18,6 +18,8 @@ const p = (s: string) => '<w:p>' + s + '</w:p>';
 const text = (g: Got) => g.secs.filter((s) => s.kind === 'body').map((s) => s.content).join('\n\n');
 const lines = (g: Got) => text(g).split(/\n\n+/).filter((l) => l !== PROSE);
 const word = async (...ps: string[]) => importFile('b.docx', await docx([wp('Chapter One', true), wp(PROSE), ...ps, wp(PROSE)].join('')), '');
+const book = async (html: string) => importFile('b.epub', await epub([{ title: 'Chapter One', body: '<h1>Chapter One</h1><p>' + PROSE + '</p>' + html + '<p>' + PROSE + '</p>' }]), '');
+const math = (s: string, more = '') => '<math xmlns="http://www.w3.org/1998/Math/MathML"' + more + '>' + s + '</math>';
 const formulas = (g: Got) => g.rep.items.filter((i) => i.kind === 'formulas').map((i) => i.data!.n);
 
 const frac = (a: string, b: string, pr = '') => '<m:f>' + pr + e(a, 'num') + e(b, 'den') + '</m:f>';
@@ -103,5 +105,56 @@ describe('a Word file’s formulas', () => {
     const el = new DOMParser().parseFromString(om(frac(r('a'), r('b'))), 'application/xml').documentElement;
     expect(g.api.irFormulaText(el)).toBe('a/b');
     expect(g.api.irFormulaText(el, () => [{ t: 'a' }])).toBe('a b');
+  }, 120_000);
+});
+
+describe('an EPUB’s formulas', () => {
+  const mi = (s: string) => '<mi>' + s + '</mi>', mo = (s: string) => '<mo>' + s + '</mo>', mn = (s: string) => '<mn>' + s + '</mn>', row = (s: string) => '<mrow>' + s + '</mrow>';
+  it('the first formula of the books this was seen in', async () => {
+    const f = math(row(mi('Δ') + mi('α') + mo('=') + mi('Δ') + mi('λ') + mi('sin') + '<msub>' + mi('φ') + mi('m') + '</msub>' + mo('+')
+      + '<mfrac><msup>' + row(mi('Δ') + mi('λ')) + mn('3') + '</msup>' + mn('12') + '</mfrac>' + mi('sin') + '<msub>' + mi('φ') + mi('m') + '</msub><msup>' + mi('cos') + mn('2') + '</msup><msub>' + mi('φ') + mi('m') + '</msub>'), ' display="block"');
+    const g = await book('<div class="eq"><div>' + f + '</div><span>(1.1)</span></div>');
+    expect(lines(g)[0]).toBe('Δα = Δλ sin φ<sub>m</sub> + (Δλ<sup>3</sup>/12) sin φ<sub>m</sub> cos<sup>2</sup> φ<sub>m</sub>');
+    expect(text(g)).toContain('(1.1)');
+    expect(figures(g)).toEqual(CLEAR);
+    expect(formulas(g)).toEqual([1]);
+  }, 120_000);
+
+  const cases: [string, string, string][] = [
+    ['sign of a number', row(mo('−') + mn('1') + mo('+') + mi('x') + mo('×') + mo('−') + mn('2')), '−1 + x × −2'],
+    ['roots', '<msqrt>' + mn('1') + mo('−') + mi('x') + '</msqrt>' + mo('+') + '<mroot>' + mi('y') + mn('3') + '</mroot>', '√(1 − x) + <sup>3</sup>√y'],
+    ['sum', '<munderover>' + mo('∑') + row(mi('i') + mo('=') + mn('1')) + mi('n') + '</munderover><msub>' + mi('w') + mi('i') + '</msub>', '∑<sub>i = 1</sub><sup>n</sup> w<sub>i</sub>'],
+    ['accent', '<msup><mover>' + mi('σ') + mo('^') + '</mover>' + mn('2') + '</msup>', 'σ\u0302<sup>2</sup>'],
+    ['brackets', mi('P') + mo('(') + mi('k') + mo('|') + mi('C') + mo(')') + mo(',') + mi('n'), 'P(k|C), n'],
+    ['invisible signs', mi('sin') + mo('\u2061') + mi('x') + mo('=') + mn('2') + mo('\u2062') + mi('a'), 'sin x = 2a'],
+    ['words, and the TeX kept beside it', '<semantics>' + row(mi('x') + mtext(' if ') + mi('y')) + '<annotation encoding="application/x-tex">x \\text{ if } y</annotation></semantics>', 'x if y'],
+    ['matrix', '<mfenced open="[" close="]"><mtable><mtr><mtd>' + mn('1') + '</mtd><mtd>' + mn('0') + '</mtd></mtr><mtr><mtd>' + mn('0') + '</mtd><mtd>' + mn('1') + '</mtd></mtr></mtable></mfenced>', '[1, 0; 0, 1]'],
+    ['equations one over the other', '<mtable><mtr><mtd>' + mi('x') + '</mtd><mtd>' + mo('=') + mn('1') + '</mtd></mtr><mtr><mtd>' + mi('y') + '</mtd><mtd>' + mo('=') + mn('2') + '</mtd></mtr></mtable>', 'x = 1; y = 2'],
+    ['signs before a letter', '<mmultiscripts>' + mi('C') + '<none/><none/><mprescripts/>' + mn('6') + mn('14') + '</mmultiscripts>', '<sub>6</sub><sup>14</sup>C'],
+  ];
+  function mtext(s: string) { return '<mtext>' + s + '</mtext>'; }
+  it('each construction keeps its meaning, and every character is accounted for', async () => {
+    const got: [string, string][] = [];
+    for (const [what, src] of cases) {
+      const g = await book('<p>' + math(src) + '</p>');
+      got.push([what, lines(g).join(' ¶ ')]);
+      expect(figures(g), what).toEqual(CLEAR);
+    }
+    expect(got).toEqual(cases.map(([what, , want]) => [what, want]));
+  }, 240_000);
+
+  it('inside a line; and a formula with nothing in it but words for a reader who cannot see it', async () => {
+    const g = await book('<p>so ' + math(mi('x') + mo('&lt;') + mn('2')) + ' holds</p><p>and ' + math('', ' alttext="x squared"') + ' too</p>');
+    expect(lines(g)).toEqual(['so x < 2 holds', 'and x squared too']);
+    expect(figures(g)).toEqual(CLEAR);
+    const tex = await book('<p>not ' + math('', ' alttext="\\frac{a}{b}"') + ' this</p>');
+    expect(lines(tex)).toEqual(['not this']);
+    expect(figures(tex).unaccounted, 'TeX is not put in the book, and the report says it is not there').toBeGreaterThan(0);
+  }, 120_000);
+
+  it('a web page’s formulas are read by the same rule', async () => {
+    const g = await importFile('b.html', null, '<html><body><h1>Chapter One</h1><p>' + PROSE + '</p><p>so ' + math('<mfrac>' + mi('a') + mi('b') + '</mfrac>') + ' holds</p></body></html>');
+    expect(lines(g)).toEqual(['so a/b holds']);
+    expect(figures(g)).toEqual(CLEAR);
   }, 120_000);
 });

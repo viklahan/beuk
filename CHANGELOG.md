@@ -4,7 +4,12 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
-## 2026-12-25: Formulas in a Word file are kept
+## 2026-12-25 — Formulas in an EPUB keep their meaning
+
+A formula in an EPUB or a web page used to come in with its letters run together, so that a fraction became one long number.
+It now comes in as text on one line, as a Word file's formulas do.
+
+## 2026-12-25 — Formulas in a Word file are kept
 
 A formula in a Word manuscript used to disappear when the book was brought in, and Beuk said nothing was missing. It now comes
 in as text on one line, where you put it: a fraction as a/b, powers and indexes raised and lowered, a root with √. The
