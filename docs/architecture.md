@@ -98,6 +98,13 @@ scrubbed public health summary the Help page shows as its status line;
 `GET /api/config/public` exposes only the support contact, the jar
 URL, and `aris: true` while Aris is on.
 
+## The typesetting grader
+
+`/grade` (`src/routes/grade-page.ts`, `client/grade/`) grades a book PDF in the visitor's browser. The server sends the
+page, its files and the measuring core (`src/grader/`, served as JavaScript from `/grade/core/<hash>/`), and receives
+nothing: the page's own CSP says `connect-src 'none'`. `node tools/typeset-grade.mjs` runs the same core.
+`docs/typeset-grader.md` says what is measured, how the scale was set and what was not checked.
+
 ## Deliberate limits
 
 - The client validator is structural only; server EPUBCheck and PDF/X

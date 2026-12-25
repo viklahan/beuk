@@ -5658,6 +5658,20 @@ The same Compose file runs locally — only `.env` differs.
   `client/thanks` and `client/reset`, and the font sheets. The edge's Browser Cache TTL set to "Respect Existing
   Headers" would cover those.
 
+## The typesetting grader: one core, two places (2026-12-25)
+
+- `src/grader/` has no DOM and no imports outside itself, because three things run it: the command line
+  (`tools/typeset-grade.mjs`, through tsx), the tests, and the browser (`/grade`). Keep it so.
+- The browser gets it from `/grade/core/<hash>/`: in the image the compiled `dist/grader/*.js`, from source TypeScript's
+  transpiler. The hash is a folder because the modules import each other by relative names, which carry no `?v=`.
+- `readPdfjsPage` walks pdf.js's operator list as its canvas does. After an upgrade of the vendored pdf.js, compare it
+  with `CanvasGraphics.showText` there and run `tests/grader.test.ts`.
+- `/grade` runs pdf.js's parser in a real worker, not on the main thread as the studio's import does: a whole book is
+  read, and the page has to stay usable meanwhile. The worker file is the site's own (`worker-src 'self'`) and loads
+  without SRI, which workers do not have.
+- A change to a measure or a curve changes grades people may have posted. `docs/typeset-grader.md` holds the numbers the
+  scale was set from; measure again and change them together.
+
 ## The writer's AI key: one place, used everywhere (2026-12-22)
 
 - To writers these tools are BYOK (V, 2026-12-22): Aris is Beuk's own editor, who uses no key and no outside AI. The
