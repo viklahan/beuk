@@ -35,6 +35,8 @@ export interface Paragraph {
   space: number; em: number;
   /** Justified, or set flush at the start with a loose right edge. */
   justify: boolean;
+  /** False when the width of its letters must not change (scripts that join, letter-spaced type, pictures in the line). */
+  scalable?: boolean;
   /** Fewest lines it may be set in (a drop cap needs its lines). */
   minLines?: number;
 }
@@ -43,6 +45,8 @@ export interface SetLine {
   from: number; to: number;
   /** px added to every word space and to every letter; both 0 on a line set to its natural width. */
   space: number; letter: number;
+  /** The width of its letters over their natural width; 1 on a line set as it falls. */
+  scale: number;
   /** The gap between two words over its natural width (as docs/typeset-grader.md measures it: a letter's own flex
    *  counted once), 1 on an unjustified line. */
   ratio: number;
@@ -80,15 +84,28 @@ const HAIR = 0.25;
  *  and copied text runs together (measured with poppler: 0.15 fails, 0.16 holds). */
 const LEAST_GAP = 0.165;
 
-/** The word space, over its natural width, past which the letters open beyond their usual flex. */
-const OPEN_FROM = 1.36;
+/** The word space, over its natural width, past which the letters give all they may. */
+const OPEN_FROM = 1.3;
+const CLOSE_FROM = 0.85;
+/** How much a word space gives of its width in an ordinary line, beside what the letters give. */
+const STIFF = 0.4;
 /** How much a word space may close, as a share of itself, before it costs as much as one opened to `good`. */
 const CLOSE = 0.2;
 
-/** A line's four looks — tight, even, loose, very loose — two apart, side by side, show as a stripe. */
-const look = (ratio: number): number => (ratio < 0.9 ? 0 : ratio <= 1.25 ? 1 : ratio <= 1.6 ? 2 : 3);
+/** A line's four looks — tight, even, loose, very loose — two apart, side by side, show as a stripe. Told by how far
+ *  its letters are narrowed or widened, or by its word spaces where the letters stay as they are. */
+const look = (ratio: number, u: number, flexes: boolean): number => (flexes
+  ? (u < -0.3 ? 0 : u <= 0.3 ? 1 : u <= 0.8 ? 2 : 3)
+  : ratio < 0.9 ? 0 : ratio <= 1.25 ? 1 : ratio <= 1.6 ? 2 : 3);
 
-interface Fit { cost: number; space: number; letter: number; ratio: number; look: number; over: boolean }
+interface Fit { cost: number; space: number; letter: number; scale: number; u: number; ratio: number; look: number; over: boolean }
+
+/** A line that fills `room` with its letters giving `u` (-1 to 1) of what they may, and its spaces the rest. */
+function atFlex(p: Paragraph, o: TypesetOptions, a: Break, b: Break, room: number, u: number) {
+  const scale = p.scalable === false ? 1 : 1 + o.glyphScale * u, letter = o.letterFlex * p.em * u;
+  const space = (room / scale - (b.end - a.next) - letter * (b.lettersEnd - a.lettersNext)) / (b.spacesEnd - a.spacesNext);
+  return { u, scale, letter, space, ratio: (scale * (p.space + space + letter)) / p.space };
+}
 
 /** How one line is set, and what it costs alone; null when it cannot be set so tight. */
 export function fitLine(p: Paragraph, o: TypesetOptions, a: Break, b: Break, width: number, first: boolean): Fit | null {
@@ -99,39 +116,38 @@ export function fitLine(p: Paragraph, o: TypesetOptions, a: Break, b: Break, wid
     const slack = width - natural;
     if (slack < -0.05) return null;
     const cost = RAGGED * (last ? (natural < 2.5 * p.em && !first ? RUNT / 4 : 0) : (LINE + 100 * (slack / (4 * p.em)) ** 2) ** 2);
-    return { cost, space: 0, letter: 0, ratio: 1, look: 1, over: false };
+    return { cost, space: 0, letter: 0, scale: 1, u: 0, ratio: 1, look: 1, over: false };
   }
   const room = width + b.hangEnd + (first ? 0 : a.hangStart);
   const d = room - natural;
   if (last && d >= HAIR) {
-    return { cost: natural < 2.2 * p.em && !first ? RUNT : 0, space: 0, letter: 0, ratio: 1, look: 1, over: false };
+    return { cost: natural < 2.2 * p.em && !first ? RUNT : 0, space: 0, letter: 0, scale: 1, u: 0, ratio: 1, look: 1, over: false };
   }
   const c = b.lettersEnd - a.lettersNext;
   const flex = o.letterFlex * p.em;
-  const clip = (x: number) => Math.max(-flex, Math.min(flex, x));
   if (n <= 0) {
-    const letter = c ? clip(d / c) : 0;
+    const u = c && flex ? Math.max(-1, Math.min(1, d / (c * flex))) : 0, letter = u * flex;
     const left = d - letter * c;
     if (left < -0.05) return null;
-    return { cost: left > 0.5 ? NO_SPACE + left * 1e3 : LINE * LINE, space: 0, letter, ratio: 1, look: left > 0.5 ? 3 : 1, over: false };
+    return { cost: left > 0.5 ? NO_SPACE + left * 1e3 : LINE * LINE, space: 0, letter, scale: 1, u, ratio: 1, look: left > 0.5 ? 3 : 1, over: false };
   }
-  // two springs side by side: the line's letters and its spaces each take of the difference by what they may give in
-  // all, squared (the least-squares share); past what the letters may give, the spaces take the rest
-  const s = (n * 0.3 * p.space) ** 2, f = (c * flex) ** 2;
-  let letter = f ? clip((d * f) / ((s + f) * c)) : 0;
-  let space = (d - letter * c) / n;
-  let ratio = 1 + (space + letter) / p.space;
-  const open = o.letterOpen * p.em;
-  if (ratio > OPEN_FROM && c > n && open > letter) {
-    // too wide even so: the letters open further, by no more than brings the spaces back to OPEN_FROM
-    letter = Math.min(open, Math.max(letter, (d - (OPEN_FROM - 1) * p.space * n) / (c - n)));
-    space = (d - letter * c) / n;
-    ratio = 1 + (space + letter) / p.space;
+  // two springs side by side: the word spaces, and the letters (their tracking and their width together, `u` from -1 to
+  // 1 of what they may give); each takes of the difference by what it may give in all, squared (the least-squares share)
+  const most = c * flex + (p.scalable === false ? 0 : o.glyphScale) * room;
+  const spaces = (n * STIFF * p.space) ** 2;
+  const set = (u: number) => atFlex(p, o, a, b, room, u);
+  let at = set(most ? Math.max(-1, Math.min(1, (d * most) / (spaces + most * most))) : 0);
+  if (most && ((at.ratio > OPEN_FROM && at.u < 1) || (at.ratio < CLOSE_FROM && at.u > -1))) {
+    // the spaces are still too wide, or too narrow: the letters give more, by no more than it takes
+    const goal = at.ratio > OPEN_FROM ? OPEN_FROM : CLOSE_FROM, all = set(goal === OPEN_FROM ? 1 : -1);
+    const part = (at.ratio - goal) / (at.ratio - all.ratio);
+    at = part >= 1 ? all : set(at.u + part * (all.u - at.u));
   }
+  const { u, scale, letter, space, ratio } = at;
   if (ratio < o.wordSpace.min - 1e-6) return null;
-  if (d < -0.05 && p.space + space + 2 * letter < Math.min(p.space, LEAST_GAP * p.em) - 1e-6) return null;
+  if (d < -0.05 && scale * (p.space + space + 2 * letter) < Math.min(p.space, LEAST_GAP * p.em) - 1e-6) return null;
   const r = ratio > 1 ? (ratio - 1) / (o.wordSpace.good - 1) : (1 - ratio) / CLOSE;
-  return { cost: Math.min((LINE + 100 * r * r * r) ** 2 + (ratio > 1.47 ? WIDE : 0), WORST), space, letter, ratio, look: look(ratio), over: false };
+  return { cost: Math.min((LINE + 100 * r * r * r) ** 2 + (ratio > 1.47 ? WIDE : 0), WORST), space, letter, scale, u, ratio, look: look(ratio, u, most > 0), over: false };
 }
 
 /** What a line costs because of the line before it. */
@@ -178,7 +194,7 @@ export function compose(p: Paragraph, o: TypesetOptions, reach = 4e7): Composed 
           if (width !== w) { w = width; fit = fitLine(p, o, a, b, width, s.lines === 0); }
           let f = fit;
           // a piece too long for any line still has to stand somewhere: only straight after the break before it
-          if (!f && !tried) f = { cost: OVERFULL + (b.end - a.next) * 1e4, space: 0, letter: 0, ratio: 1, look: 1, over: true };
+          if (!f && !tried) f = { cost: OVERFULL + (b.end - a.next) * 1e4, space: 0, letter: 0, scale: 1, u: 0, ratio: 1, look: 1, over: true };
           if (!f) continue;
           any = true;
           const run = b.hyphen || b.dash ? Math.min(s.run + 1, maxRun + 1) : 0;
@@ -221,11 +237,33 @@ export function compose(p: Paragraph, o: TypesetOptions, reach = 4e7): Composed 
   for (const lines of [...byLines.keys()].sort((x, y) => x - y)) {
     const s = byLines.get(lines)!;
     if (s.cost > bestCost + reach) continue;
-    const list: SetLine[] = [];
+    const list: SetLine[] = [], us: number[] = [];
     for (let t: State | null = s; t && t.prev; t = t.prev) {
-      list.push({ from: t.prev.at, to: t.at, space: t.fit!.space, letter: t.fit!.letter, ratio: t.fit!.ratio, hyphen: bs[t.at].hyphen, over: t.fit!.over });
+      list.push({ from: t.prev.at, to: t.at, space: t.fit!.space, letter: t.fit!.letter, scale: t.fit!.scale, ratio: t.fit!.ratio, hyphen: bs[t.at].hyphen, over: t.fit!.over });
+      us.push(t.fit!.u);
     }
-    settings.set(lines, { cost: s.cost, lines: list.reverse() });
+    list.reverse();
+    evenOut(p, o, list, us.reverse());
+    settings.set(lines, { cost: s.cost, lines: list });
   }
   return { best, settings };
+}
+
+/** Two neighbouring lines whose letters differ by more than NEAR of what they may give would show it side by side: the
+ *  wider set of the two gives way, and its spaces take what it gives up. (That such pairs are rare is the search's
+ *  work: it pays CONTRAST for each.) */
+const NEAR = 1.2;
+function evenOut(p: Paragraph, o: TypesetOptions, lines: SetLine[], us: number[]): void {
+  if (!p.justify) return;
+  const ease = (k: number, beside: number) => {
+    const l = lines[k], u = us[beside] + NEAR;
+    if (us[k] <= u + 1e-9 || !l.space) return;
+    const a = p.breaks[l.from], b = p.breaks[l.to];
+    if (b.spacesEnd === a.spacesNext) return;
+    const room = p.widths[Math.min(k, p.widths.length - 1)] + b.hangEnd + (k ? a.hangStart : 0);
+    const at = atFlex(p, o, a, b, room, u);
+    us[k] = u; l.space = at.space; l.letter = at.letter; l.scale = at.scale; l.ratio = at.ratio;
+  };
+  for (let k = 1; k < lines.length; k++) ease(k, k - 1);
+  for (let k = lines.length - 2; k >= 0; k--) ease(k, k + 1);
 }

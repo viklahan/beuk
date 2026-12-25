@@ -32,17 +32,18 @@ export type Measure = (style: number, text: string) => number;
 /* How much of each character stands outside the measure at the end and at the start of a line (hang: 1) — the small,
    light marks, whose edge the eye reads as a dent. */
 const HANG_END: Record<string, number> = {
-  '-': 0.5, '‐': 0.55, '‑': 0.5, ',': 0.55, '.': 0.55, ';': 0.3, ':': 0.3, '!': 0.1, '?': 0.08, '’': 0.4, '”': 0.35, "'": 0.4, '"': 0.35, '»': 0.2, '“': 0.35, '‘': 0.4, '›': 0.2, '–': 0.15, '—': 0.08, '…': 0.1,
+  '-': 0.5, '‐': 0.55, '‑': 0.5, ',': 0.55, '.': 0.55, ';': 0.3, ':': 0.3, '!': 0.1, '?': 0.08, '’': 0.4, '”': 0.35, "'": 0.4, '"': 0.35, '»': 0.2, '“': 0.35, '‘': 0.4, '›': 0.2, '–': 0.15, '،': 0.5, '؛': 0.3, '۔': 0.5, '।': 0.2, '—': 0.08, '…': 0.1,
 };
 const HANG_START: Record<string, number> = { '‘': 0.35, '“': 0.35, "'": 0.35, '"': 0.35, '«': 0.2, '„': 0.35, '‚': 0.35, '»': 0.2, '‹': 0.2, '—': 0.05 };
 
+const CLOSING = /[।॥۔؟،؛!?:;»”’)\]…]/;
 const SPACE = /[ \t\n\r\f]/;
 const LETTER = /\p{L}/u;
 const SHY = '\u00ad';
 const NBSP = '\u00a0';
 
 /* What dividing costs, squared by the line breaker. */
-export const PENALTY = { hyphen: 50, shortStub: 85, capital: 120, soft: 40, dash: 10, compound: 40, enDash: 30, slash: 60, ellipsis: 60 };
+export const PENALTY = { hyphen: 50, shortStub: 85, capital: 120, soft: 40, dash: 10, compound: 40, enDash: 30, slash: 60, ellipsis: 60, strandedMark: 2000 };
 
 /** Break places inside one word: [characters before it, adds a hyphen, penalty]. */
 export function wordBreaks(word: string, o: TypesetOptions, hyphenatorAt: (i: number) => Hyphenator | null): Array<[number, boolean, number]> {
@@ -169,6 +170,12 @@ export function prepare(runs: Run[], o: TypesetOptions, measure: Measure): Prepa
       b.next = x; b.spacesNext = spaces; b.lettersNext = letters;
     }
     if (n < total) b.hangStart = hangOf(n, HANG_START);
+    // a danda, or a French point or mark set off by a plain space, never starts a line
+    if (!b.forced && n < total && CLOSING.test(chars[n])) {
+      let k = n;
+      while (k < total && !isSpace(k) && CLOSING.test(chars[k])) k += 1;
+      if (k >= total || isSpace(k)) b.penalty = PENALTY.strandedMark;
+    }
     // a <br> as the very last thing adds no empty line
     if (n >= total) b.forced = true;
     breaks.push(b);
@@ -178,12 +185,17 @@ export function prepare(runs: Run[], o: TypesetOptions, measure: Measure): Prepa
   return { breaks, at };
 }
 
-/** The script of a text's letters, when it is one this engine does not set yet (null: it can set it). Latin, Greek
- *  and Cyrillic break at spaces and stand letter by letter; others need rules of their own. */
+/** Scripts whose letters join or stack, or whose words Beuk does not divide: lines break at their spaces, and only the
+ *  spaces give (letter spacing would tear a word apart). */
+const JOINED = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}]/u;
+export const joinedScript = (text: string): boolean => JOINED.test(text);
+
+/** The script of a text's letters, when it is one this engine does not set yet (null: it can set it): those that are
+ *  written without spaces between words need rules of their own. */
 export function foreignScript(text: string): string | null {
-  const m = /[\p{L}\p{M}]/u.test(text) ? /(?![\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Common}\p{Script=Inherited}])\p{L}/u.exec(text) : null;
+  const m = /[\p{L}\p{M}]/u.test(text) ? /(?![\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Common}\p{Script=Inherited}])\p{L}/u.exec(text) : null;
   if (!m) return null;
-  const names = ['Arabic', 'Hebrew', 'Devanagari', 'Bengali', 'Gurmukhi', 'Gujarati', 'Oriya', 'Tamil', 'Telugu', 'Kannada', 'Malayalam', 'Thai', 'Han', 'Hiragana', 'Katakana', 'Hangul', 'Armenian', 'Georgian', 'Ethiopic', 'Khmer', 'Lao', 'Myanmar', 'Sinhala', 'Tibetan'];
+  const names = ['Thai', 'Han', 'Hiragana', 'Katakana', 'Hangul', 'Armenian', 'Georgian', 'Ethiopic', 'Khmer', 'Lao', 'Myanmar', 'Tibetan'];
   for (const n of names) if (new RegExp('\\p{Script=' + n + '}', 'u').test(m[0])) return n;
   return 'other';
 }

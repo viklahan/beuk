@@ -3,7 +3,7 @@ import { test } from 'node:test';
 // @ts-expect-error — a plain ES module of the renderer, no type declarations
 import { assignNotes } from '../deploy/renderer/footnotes.mjs';
 // @ts-expect-error — as above
-import { patternsFor } from '../deploy/renderer/typeset.mjs';
+import { patternsFor, scaleText } from '../deploy/renderer/typeset.mjs';
 import { DEFAULTS, typesetOptions, type TypesetOptions } from '../src/typeset/config.js';
 import { compilePatterns, Hyphenators, type Patterns } from '../src/typeset/hyphenate.js';
 import { compose, fitLine, pairCost, type Break, type Paragraph } from '../src/typeset/lines.js';
@@ -85,9 +85,10 @@ test('line breaking: a set line fills its room exactly, within what its spaces a
   const c = compose(p, o);
   for (const [, s] of c.settings) for (const l of s.lines.slice(0, -1)) {
     const a = breaks[l.from], b = breaks[l.to];
-    const set = b.end - a.next + (b.spacesEnd - a.spacesNext) * l.space + (b.lettersEnd - a.lettersNext) * l.letter;
+    const set = l.scale * (b.end - a.next + (b.spacesEnd - a.spacesNext) * l.space + (b.lettersEnd - a.lettersNext) * l.letter);
     near(set, 300 + b.hangEnd + (l.from ? a.hangStart : 0), 'the line');
-    assert.ok(Math.abs(l.letter) <= (l.letter > 0 && l.ratio >= 1.36 - 1e-6 ? o.letterOpen : o.letterFlex) * 12 + 1e-9, 'letters flex no more than asked, and open further only on a line that is loose without it');
+    assert.ok(Math.abs(l.letter) <= 0.005 * 12 + 1e-9, 'letters are never tracked by more than 0.005em');
+    assert.ok(Math.abs(l.scale - 1) <= 0.02 + 1e-9, 'nor made wider or narrower by more than 2%');
     assert.ok(l.ratio >= o.wordSpace.min - 1e-6, 'no space is closed up past the least');
   }
 });
@@ -157,10 +158,11 @@ test('letters with spacing of their own never flex, and an inline picture is one
   assert.equal(breaks[1].lettersEnd, 2);
 });
 
-test('scripts the engine has no rules for are named; Latin, Greek and Cyrillic are set', () => {
+test('scripts the engine has no rules for are named; those with spaces between words are set', () => {
   assert.equal(foreignScript('Où est-il ? Ἀχιλλεύς, Наташа — 1914.'), null);
-  assert.equal(foreignScript('he said שלום'), 'Hebrew');
-  assert.equal(foreignScript('नमस्ते'), 'Devanagari');
+  assert.equal(foreignScript('he said שלום'), null);
+  assert.equal(foreignScript('नमस्ते, வணக்கம், سلام'), null);
+  assert.equal(foreignScript('สวัสดี'), 'Thai');
   assert.equal(foreignScript('今日'), 'Han');
 });
 
@@ -373,4 +375,25 @@ test('page breaking: a note stands on its reference\'s page, and the text above 
   const p = paged.pages[0];
   assert.ok(p.notes && !p.notes.displaced && p.notes.frags.length === 1);
   assert.ok(p.depth + p.notes.area <= 103 + EPS && paged.pages[1].line >= 7);
+});
+
+test('letter width: a line\'s stand-in spacing becomes the true width of its letters, and it still fills its room', () => {
+  // a page 100px high with its column at 10px: one line of two runs (the second a ligature, as Chromium marks it), five
+  // letters 20px apart with 0.4px of stand-in each, then a line that is not to be touched
+  const page = (y: number) => ['BT', '/F1 10 Tf', `1 0 0 -1 10 ${y} Tm`, '<0001> Tj', '20.4 0 Td <0002> Tj', '20.4 0 Td <0003> Tj', 'ET',
+    'BT', '/F2 10 Tf', `1 0 0 -1 71.2 ${y} Tm`, '/Span<</ActualText (fi) >> BDC', '<0004> Tj', 'EMC', '20.4 0 Td <0005> Tj', 'ET'];
+  const ops = ['.75 0 0 -.75 0 75 cm', 'q', ...page(20), ...page(40), 'Q'].join('\n');
+  const r = scaleText(ops, [{ x: 10, top: 10, bottom: 25, room: 102, by: 0.4 }]);
+  assert.equal(r.done, 1);
+  const out = r.ops.split('\n');
+  assert.equal(out.slice(2 + 15).join('\n'), [...page(40), 'Q'].join('\n'), 'the other line is as it was');
+  assert.equal(out.length, ops.split('\n').length, 'nothing is added or lost');
+  assert.deepEqual(out.filter((l) => / Td /.test(l)).slice(0, 3), ['20 0 Td <0002> Tj', '20 0 Td <0003> Tj', '20 0 Td <0005> Tj']);
+  const tm = out.filter((l) => / Tm$/.test(l)).slice(0, 2).map((l) => l.split(' ').map(Number));
+  near(tm[0][0], 1.02, 'the letters are 2% wider');
+  near(tm[0][4], 10, 'the line starts where it did');
+  near(tm[1][4], 10 + 60 * 1.02, 'the second run follows on');
+  // what it cannot read, and widths past the limit, it leaves alone
+  assert.equal(scaleText(ops, [{ x: 10, top: 10, bottom: 25, room: 102, by: 1 }]).ops, ops);
+  assert.equal(scaleText(ops.replace('<0005> Tj', '<0005> TJ'), [{ x: 10, top: 10, bottom: 25, room: 102, by: 0.4 }]).done, 0);
 });

@@ -7,6 +7,8 @@ import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, decodePDFRawStream, type PDFObject } from 'pdf-lib';
 // @ts-expect-error — a plain ES module of the renderer, no type declarations
+import { pageCountOf } from '../deploy/renderer/heads.mjs';
+// @ts-expect-error — a plain ES module of the renderer, no type declarations
 import * as ts from '../deploy/renderer/typeset.mjs';
 
 /* The typesetting engine as the renderer runs it (deploy/renderer/typeset.mjs): first its plain functions, then the
@@ -31,6 +33,8 @@ test('the header says what was set, what was left and why, in plain ASCII', () =
   assert.ok(!h.includes('ps-0'), 'a display page is never set: it is no news');
   assert.match(h, /^[\x20-\x7e]*$/);
   assert.equal(ts.typesetHeader({ off: 'language:fr' }, 0), 'off; reason=language:fr');
+  assert.match(ts.typesetHeader({ off: null, left: [], stats }, 4, { lines: 9, done: 7 }), /; unscaled=2;/);
+  assert.doesNotMatch(ts.typesetHeader({ off: null, left: [], stats }, 4, { lines: 9, done: 9 }), /unscaled/);
 });
 
 test('a section that printed otherwise than it was set is found', () => {
@@ -112,6 +116,7 @@ const doc = (body: string, { head = '', attrs = ' lang="en"' } = {}) => `<!DOCTY
 /** Each page's text as it is drawn: the glyphs through the fonts' own ToUnicode maps, forms (stamped notes) included. */
 async function read(pdf: Uint8Array): Promise<{ pages: string[]; tags: (s: string) => number; links: number }> {
   const d = await PDFDocument.load(pdf, { updateMetadata: false });
+  assert.equal(await pageCountOf(pdf), d.getPageCount(), 'the page count read off the file is the one a parser finds');
   const N = PDFName.of, look = (o: PDFObject | undefined) => (o ? d.context.lookup(o) : undefined);
   const bytes = (s: PDFObject | undefined) => (s instanceof PDFRawStream ? Buffer.from(decodePDFRawStream(s).decode()).toString('latin1') : '');
   const maps = new Map<PDFObject, Map<string, string>>();
@@ -180,9 +185,14 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
   });
 
   test('a note stands at the foot of its reference\'s page', async () => {
-    // (without the rule that makes a blank page, the renderer's first map of the book is not what it expects: it maps again)
+    const whole = await print(doc(CHAPTERS, { head: META() + NOTES }));
+    assert.match(whole.typeset!, /^set=[23]; paragraphs/, 'and every line has its letters\' true width (no "unscaled")');
+    assert.match(whole.notes!, /^placed=1; kept=0/);
+    // without the rule that makes a blank page, the renderer's first map of the book is not what it expects: it maps
+    // again. (Later chapters then stand a page from where their blanks would put them, so their lines keep the spacing
+    // that stands in for width, and the header says so. No book of Beuk's is without the rule.)
     const set = await print(doc(CHAPTERS, { head: META() + NOTES }).replace(/\.print-blank \{.*\}\n/, ''));
-    assert.match(set.typeset!, /^set=[23]; paragraphs/);
+    assert.match(set.typeset!, /^set=[23]; (unscaled=\d+; )?paragraphs/);
     assert.match(set.notes!, /^placed=1; kept=0/);
     const at = (t: string) => set.pages.findIndex((p) => p.replace(/[\s\u2010-]/g, '').includes(t));
     assert.ok(at('Surveyorssounded') > 0);
@@ -199,9 +209,7 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
 
   test('what the engine cannot set is today\'s output, and the header says why', async () => {
     const cases: Array<[string, { head: string; attrs: string }, RegExp]> = [
-      [CHAPTERS, { head: META(), attrs: ' lang="fr"' }, /^off; reason=language:fr$/],
-      [CHAPTERS, { head: META(), attrs: ' lang="ar" dir="rtl"' }, /^off; reason=direction:rtl$/],
-      [CHAPTERS.replace(/<p>[^<]*<\/p>/g, '<p>यह एक कहानी है और यह लंबी है।</p>'), { head: META(), attrs: ' lang="en"' }, /^off; reason=script:Devanagari$/],
+      [CHAPTERS.replace(/<p>[^<]*<\/p>/g, '<p>これは長い物語です。</p>'), { head: META(), attrs: ' lang="en"' }, /^off; reason=script:(Han|Hiragana)$/],
       [CHAPTERS.replace('<table>', '<table style="width: 9in">'), { head: META(), attrs: ' lang="en"' }, /^off; reason=wide:ps-1$/],
     ];
     for (const [body, o, want] of cases) {
