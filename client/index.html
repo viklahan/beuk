@@ -49874,14 +49874,20 @@
          builds for itself (the cover, the title pages, the contents) are
          left out, and so are the full-page plates (counted for the
          report). A book under DRM is refused: its pages cannot be read. */
-      const EPUBIN_SKIP = new Set(["cover", "halftitle", "halftitlepage", "titlepage", "toc", "landmarks", "loi", "lot", "index", "page-list"]);
+      const EPUBIN_SKIP = new Set(["cover", "halftitle", "halftitlepage", "titlepage", "toc", "landmarks", "loi", "lot", "page-list"]);
+      /* The index is a page the writer made (or paid for): its entries, its notes and its places are words of the book, and
+         a Word file's come in as a back page, so an EPUB's do too. It was in the list above, and 3,100 characters of it were
+         set aside in each of 21 books (2026-12-25). Beuk builds one index itself, of a poetry book's first lines, and makes
+         it again in every edition: that one is still left out (epubOwnIndex). */
+      const epubOwnIndex = (types, body) => types.indexOf("index") !== -1 && !!body.querySelector(".first-lines");
       const EPUBIN_TYPES = {
         chapter: { kind: "body", type: "chapter" }, part: { kind: "body", type: "part" }, prologue: { kind: "body", type: "prologue" }, epilogue: { kind: "body", type: "epilogue" },
         foreword: { kind: "front", type: "foreword", title: "Foreword" }, preface: { kind: "front", type: "preface", title: "Preface" }, introduction: { kind: "front", type: "preface", title: "Introduction" },
         dedication: { kind: "front", type: "dedication", title: "Dedication" }, epigraph: { kind: "front", type: "epigraph", title: "Epigraph" },
         acknowledgments: { kind: "back", type: "acknowledgments", title: "Acknowledgments" }, colophon: { kind: "back", type: "colophon", title: "Colophon" },
         appendix: { kind: "back", type: "appendix", title: "Appendix" }, afterword: { kind: "back", type: "appendix", title: "Afterword" },
-        glossary: { kind: "back", type: "appendix", title: "Glossary" }, bibliography: { kind: "back", type: "appendix", title: "Bibliography" }
+        glossary: { kind: "back", type: "appendix", title: "Glossary" }, bibliography: { kind: "back", type: "appendix", title: "Bibliography" },
+        index: { kind: "back", type: "appendix", title: "Index" }
       };
       const epubInAttr = (el, name) => (el && el.getAttribute ? el.getAttribute(name) || "" : "");
       const epubTypes = (el) => epubInAttr(el, "epub:type").toLowerCase().split(/\s+/).filter(Boolean);
@@ -50772,7 +50778,7 @@
              2026-12-18: titlepage.xhtml, its h1 the title and a line the creator), is the title page: it came in as a
              two-word chapter. Its lines are read as a title page's are, and its words are the title page's in the tally. */
           const titleFile = !types.length && !arc && !pages.some((p) => !p.skip) && epubTitleOnlyPage(body, rd.meta);
-          const skip = titleFile || types.some((t) => EPUBIN_SKIP.has(t)) || (types.indexOf("copyright-page") !== -1 && !arc && (rd.meta.beuk || !!body.querySelector(".copyright")));
+          const skip = titleFile || types.some((t) => EPUBIN_SKIP.has(t)) || epubOwnIndex(types, body) || (types.indexOf("copyright-page") !== -1 && !arc && (rd.meta.beuk || !!body.querySelector(".copyright")));
           if (skip) { ir.epubSkipped++; irAside("pages", irTallyDomText(body, null)); }
           /* BEUK:titlepage — the title page is left out as a page (Beuk sets its own from the book's details), and its
              lines are read by the rule every format shares for what those details have a place for: the subtitle, the

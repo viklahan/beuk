@@ -4,6 +4,12 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-25 — An EPUB's index comes in with the book
+
+An index at the end of an EPUB used to be left out when the book was brought in. It is part of what you wrote, so it now comes
+in as a page at the back, as it does from a Word file. The index of first lines that Beuk makes for a poetry book is still
+made afresh, not copied.
+
 ## 2026-12-25 — Formulas in an EPUB keep their meaning
 
 A formula in an EPUB or a web page used to come in with its letters run together, so that a fraction became one long number.
