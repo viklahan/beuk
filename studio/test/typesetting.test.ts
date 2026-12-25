@@ -109,7 +109,8 @@ describe('the engine beside the studio: the keeper of its frame', () => {
   it('a book mostly in another script is not the engine\'s, as in the renderer (a fifth of its letters)', () => {
     const { host } = setup();
     expect(host.bookOff(['<section><p>English words here, and more of them.</p></section>'])).toBeNull();
-    expect(host.bookOff(['<section><p>यह किताब हिंदी में लिखी गई है और इसमें बहुत शब्द हैं</p></section>'])).toMatch(/^script:/);
+    expect(host.bookOff(['<section><p>यह किताब हिंदी में लिखी गई है और इसमें बहुत शब्द हैं</p></section>'])).toBeNull();
+    expect(host.bookOff(['<section><p>この本は日本語で書かれていて、たくさんの言葉があります。</p></section>'])).toMatch(/^script:/);
   });
 
   it("the hyphenation patterns the frame is given are the ones the renderer takes for the same document", () => {
@@ -123,6 +124,13 @@ describe('the engine beside the studio: the keeper of its frame', () => {
         expect(got.patterns === theirs[tag].patterns, tag).toBe(true);
       }
     }
+  });
+
+  it('a book whose language the engine has no patterns for is known by it (its words are divided as this browser divides them)', async () => {
+    const { host } = setup();
+    expect(host.borrows(book({ lang: 'cs' }))).toBe(false); // not known yet
+    expect(await host.ready(book())).toBeNull();
+    expect(['en', 'de-AT', 'cs', 'hi', 'ar', 'he-IL'].map((lang) => host.borrows(book({ lang })))).toEqual([false, false, true, true, false, false]);
   });
 
   it('unicode-range as code points', () => {

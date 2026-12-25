@@ -26,6 +26,9 @@ export interface Host {
   /** A section already set, or undefined. */
   peek(s: SectionAsk): SectionPages | undefined;
   set(s: SectionAsk): Promise<SectionPages | Failed>;
+  /** Whether the book's words are divided where this browser divides them: the engine has no patterns for its language
+   *  and asks the browser it runs in, which need not know what the renderer's knows. Known once `ready` has answered. */
+  borrows(b: BookAsk): boolean;
   /** The book's faces and settings in place, so that `drawn` answers for it. */
   ready(b: BookAsk): Promise<Failed | null>;
   /** A stylesheet, or a style attribute, for drawing set pages in the studio: in the faces they were measured in. */
@@ -205,7 +208,7 @@ export function createHost(env: HostEnv): Host {
   };
 
   /** The document's setting in the frame: sent when it changes, or when the text comes to need another face or language. */
-  let settled: BookAsk | null = null;
+  let settled: BookAsk | null = null, tags: Record<string, string> | null = null;
   const settle = async (b: BookAsk): Promise<void> => {
     await open();
     if (settled === b && held) return;
@@ -214,7 +217,7 @@ export function createHost(env: HostEnv): Host {
     const list = [...points];
     const more = (await addedFaces()).filter((a) => b.css.includes(a.family)), own = new Set(more.filter((a) => a.file).map((a) => a.family));
     const use = faceRules().filter((r) => !own.has(r.family) && b.css.includes(r.family) && r.spans.some(([lo, hi]) => list.some((c) => c >= lo && c <= hi)));
-    const tongues = patternFiles(await dataAt('index'), b.lang, b.text);
+    const tongues = patternFiles((tags = await dataAt<Record<string, string>>('index')), b.lang, b.text);
     const key = JSON.stringify([b.css, b.lang, b.dir, b.config, b.footnotes, use.map((r) => r.url), [...own], tongues]);
     settled = b;
     if (key === held) return;
@@ -296,6 +299,7 @@ export function createHost(env: HostEnv): Host {
       const [top, most] = [...other].reduce((a, b) => (b[1] > a[1] ? b : a), ['', 0]);
       return most > 0.2 * (latin + most) ? 'script:' + top : null;
     },
+    borrows: (b) => !!tags && !/^(ar|he|iw|fa|ur|yi)\b/i.test(b.lang) && !patternFiles(tags, b.lang, []).length, // (those are never divided)
     ready(b) {
       const job = queue.then(async (): Promise<Failed | null> => {
         try { await settle(b); return null; } catch (e) { return { failed: String((e as Error)?.message ?? e) }; }

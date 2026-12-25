@@ -12,7 +12,8 @@
    goes to a running renderer (deploy/renderer/server.mjs). Both pages are read the same way: every word where it stands
    (the preview's from the browser's own layout, the PDF's from pdftotext -bbox), put into lines by height. A page
    agrees when its lines hold the same words; the largest distance between a word and its twin is reported beside it.
-   Needs PLAYWRIGHT_CORE (a path to playwright-core or playwright), poppler's pdftotext and mupdf's mutool. Exit 1 when a page differs. */
+   Needs PLAYWRIGHT_CORE (a path to playwright-core or playwright), poppler's pdftotext and pdftoppm, and mupdf's
+   mutool. Exit 1 when a page differs. */
 import { execFileSync } from 'node:child_process';
 import { createReadStream, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
@@ -161,6 +162,16 @@ for (const spec of args) {
       return out;
     };
     globalThis.parityLetters = (k) => { document.body.append(host); const out = readPage(model.pages[k], true); host.remove(); return out; };
+    globalThis.parityShow = (k) => {
+      const p = model.pages[k];
+      document.body.append(host);
+      host.style.cssText = 'position:fixed;left:0;top:0;transform:none;z-index:2147483647;background:#fff';
+      host.replaceChildren(pivPageEl(p, (p.n % 2 === 0) !== pivMirrored() ? 'left' : 'right', model));
+      host.firstElementChild.style.boxShadow = 'none';
+      const b = host.firstElementChild.getBoundingClientRect();
+      return { x: b.left, y: b.top, width: b.width, height: b.height };
+    };
+    globalThis.parityHide = () => host.remove();
     for (const p of model.pages) {
       const out = readPage(p, false);
       words.push({ n: p.n, blank: p.blank, section: p.section ? typesetName(p.section) : '', col: p.col, out, left: !!(p.section && model.typeset && !model.typeset.set.has(p.section.id) && !printIsDisplaySec(p.section)) });
@@ -199,6 +210,45 @@ for (const spec of args) {
     letterly += over.length ? 0 : 1;
     return !over.length;
   };
+  /* Letters that join or stack (Arabic, the Indic scripts) come out of a PDF as other characters, in another order: such a
+     page is held by its ink. Every dark dot of one lies within 2 px of a dark dot of the other, but for one in 100: the page number stands
+     2 px off, a hair of a mark is drawn on one side only; one line set another way is 3 in 100. */
+  let inked = 0;
+  const byInk = async (k) => {
+    if (!pdfP[k] || !got.words[k]) return false;
+    const box = await page.evaluate((k) => parityShow(k), k);
+    await page.evaluate(() => document.fonts.ready);
+    const a = (await page.screenshot({ clip: box })).toString('base64');
+    await page.evaluate(() => parityHide());
+    execFileSync('pdftoppm', ['-r', '96', '-f', String(k + 1), '-l', String(k + 1), '-singlefile', '-png', pdf, path.join(tmp, 'ink')], { stdio: 'ignore' });
+    const b = readFileSync(path.join(tmp, 'ink.png')).toString('base64');
+    const apart = await page.evaluate(async (pics) => {
+      const W = 1200, H = 1200;
+      const [A, B] = await Promise.all(pics.map(async (d) => {
+        const i = await createImageBitmap(new Blob([Uint8Array.from(atob(d), (c) => c.charCodeAt(0))], { type: 'image/png' })), c = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true });
+        c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.drawImage(i, 0, 0);
+        const px = c.getImageData(0, 0, W, H).data, out = new Uint8Array(W * H);
+        for (let n = 0; n < out.length; n++) out[n] = px[4 * n] + px[4 * n + 1] + px[4 * n + 2] < 330 ? 1 : 0;
+        return out;
+      }));
+      const stray = (one, two) => {
+        let all = 0, off = 0;
+        for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) {
+          if (!one[y * W + x]) continue;
+          all += 1;
+          let near = false;
+          for (let v = -2; v <= 2 && !near; v++) for (let u = -2; u <= 2; u++) if (two[(y + v) * W + x + u]) { near = true; break; }
+          if (!near) off += 1;
+        }
+        return off > 60 ? off / all : 0; // (60 dots: a page number; the shortest line has hundreds)
+      };
+      return Math.max(stray(A, B), stray(B, A));
+    }, [a, b]);
+    if (apart > 0.01) { missed = `ink: ${(100 * apart).toFixed(1)}% of it elsewhere`; if (process.env.BEUK_PARITY_INK) for (const [n, d] of [['preview', a], ['pdf', b]]) writeFileSync(path.join(process.env.BEUK_PARITY_INK, `p${k + 1}-${n}.png`), Buffer.from(d, 'base64')); return false; }
+    inked += 1;
+    return true;
+  };
+  const JOINED = /[\u0590-\u08ff\u0900-\u0dff]/;
   let same = 0, all = 0, linesAll = 0, linesSame = 0, worst = 0, where = '', shown = 0, leftPages = 0;
   for (let i = 0; i < Math.max(pdfP.length, got.words.length); i++) {
     const A = lines((got.words[i]?.out ?? []).map((w) => ({ ...w, x: w.x * 0.75, r: w.r * 0.75, y: w.y * 0.75 })));
@@ -210,7 +260,7 @@ for (const spec of args) {
     // (a divided word's hyphen and a list item's number are drawn, not written: in the PDF's text, not in the page's)
     const eq = (x, y) => x === y || x + '-' === y || (/^(\d+\.|[•◦▪])/.test(y) && [x, x + '-'].includes(y.replace(/^(\d+\.|[•◦▪])/, '')));
     const inLines = a.length === b.length && a.every((l, k) => eq(l, b[k]));
-    const ok = inLines || await byLetter(i);
+    const ok = inLines || (JOINED.test(a.join('')) ? await byInk(i) : await byLetter(i));
     linesSame += ok ? b.length : b.filter((l) => a.some((x) => eq(x, l))).length;
     if (ok) {
       same += 1;
@@ -227,7 +277,7 @@ for (const spec of args) {
   }
   await page.close();
   bad += all - same;
-  console.log(`${spec}: ${same}/${all} pages, ${linesSame}/${linesAll} lines agree (sides within ${worst.toFixed(2)} pt, ${where}); preview ${got.words.length} pages, PDF ${pdfP.length}, counted ${got.count.n} (${got.count.from}), estimate ${got.estimate}; says "${got.say.state}"; ${leftPages} pages left to the browser ${JSON.stringify(got.left)}; ${letterly} read letter by letter; engine ${got.stats ? got.stats.set + ' sections, ' + Math.round(got.stats.ms) + ' ms' : 'not run'}; PDF: ${res.headers.get('x-beuk-typeset')}`);
+  console.log(`${spec}: ${same}/${all} pages, ${linesSame}/${linesAll} lines agree (sides within ${worst.toFixed(2)} pt, ${where}); preview ${got.words.length} pages, PDF ${pdfP.length}, counted ${got.count.n} (${got.count.from}), estimate ${got.estimate}; says "${got.say.state}"; ${leftPages} pages left to the browser ${JSON.stringify(got.left)}; ${letterly} read letter by letter${inked ? `, ${inked} by their ink` : ''}; engine ${got.stats ? got.stats.set + ' sections, ' + Math.round(got.stats.ms) + ' ms' : 'not run'}; PDF: ${res.headers.get('x-beuk-typeset')}`);
 }
 await browser.close();
 server.close();

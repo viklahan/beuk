@@ -61599,7 +61599,7 @@
            from there on (about page 400) it can end a page a line elsewhere than here, where each section stands at the
            top. tools/typeset/parity.mjs valois-02-chicot+preset=practical+trim=5x8 shows it; goes when that is clean. */
         if (model.pages.length * model.g.contentH > 262144) return { state: "long", text: t("ft.long") };
-        return { state: "same", text: t(/Chrom(e|ium)\//.test(navigator.userAgent) ? "ft.same" : "ft.unchecked") };
+        return { state: "same", text: t(/Chrom(e|ium)\//.test(navigator.userAgent) && !(typesetSt.host && typesetSt.doc && typesetSt.host.borrows(typesetSt.doc.book)) ? "ft.same" : "ft.unchecked") };
       }
       /* What a finished print-ready PDF's job says of itself: its pages, another count than last time, what was left. */
       function typesetJobLines(result, names) {
@@ -61637,7 +61637,7 @@
         const shown = r.shown || (r.shown = typesetSafe({ html: typesetDrawn(r.html), css: typesetDrawn(plan.book.css) + "\n" + r.css }));
         const css = shown.css
             .replace(/break-before: page !important; page-break-before: always !important;/, "break-before: column !important;") +
-          "\nhtml { display: block; } body { display: block; box-sizing: content-box; margin: 0 !important; padding: 0 !important; background: none; width: " + g.contentW + "px; height: " + (g.contentH + 2) +
+          "\nhtml { display: block; width: " + g.contentW + "px; } body { display: block; box-sizing: content-box; margin: 0 !important; padding: 0 !important; background: none; width: " + g.contentW + "px; height: " + (g.contentH + 2) +
           "px; column-width: " + g.contentW + "px; column-gap: " + PIV_GAP + "px; column-fill: auto; position: relative; }" +
           (r.notes ? "\n.endnotes.fn-page { display: none !important; }" : "") + (bare ? "\n.bd-layer { display: none !important; }" : "");
         let sheet = typesetSt.sheets.get(css);
@@ -61648,8 +61648,10 @@
         else { const st = document.createElement("style"); st.textContent = css; root.appendChild(st); }
         const html = document.createElement("html"), body = document.createElement("body");
         html.setAttribute("lang", plan.book.lang);
+        if (plan.book.dir) html.setAttribute("dir", plan.book.dir);
         body.innerHTML = shown.html;
-        body.style.transform = "translateX(" + (HANG - col * (g.contentW + PIV_GAP)) + "px)";
+        /* (a book read from right to left has its next column on the left) */
+        body.style.transform = "translateX(" + (HANG - (plan.book.dir === "rtl" ? -1 : 1) * col * (g.contentW + PIV_GAP)) + "px)";
         html.appendChild(body); root.appendChild(html);
         return clip;
       }
