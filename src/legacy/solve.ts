@@ -7,7 +7,7 @@
  */
 import { compose } from "./compose.js";
 import type { LanguageModel } from "./language.js";
-import { boxOf, frameOf, isBox, isSpeck, joined, picture, undotted, type Box, type Frame, type ShapeReader } from "./shape.js";
+import { boxOf, frameOf, isBox, isSpeck, joined, picture, tidy, undotted, type Box, type Frame, type ShapeReader } from "./shape.js";
 import { KNOWN_TABLES, labelIn, tableNamed, type KnownTable } from "./tables.js";
 import type { GlyphShape, LegacyDocument, LegacyFont } from "./types.js";
 
@@ -46,6 +46,11 @@ const BAD = 9;
 const CLAIM = -3;
 const HANGING: [string, number][] = [["्य", -6], ["्व", -8], ["्न", -8], ["्म", -8]];
 const TWINS: [string, string][] = [["ु", "ू"], ["रु", "रू"], ["हु", "हू"], ["दु", "दू"]];
+/** Names of ordinary Latin fonts. */
+const LATIN_NAME = /^(times|arial|helvetica|calibri|cambria|georgia|verdana|trebuchet|tahoma|courier|bookman|palatino|garamond|century|minion)/i;
+const NO_BOX: Box = { x0: 0, y0: 0, x1: 0, y1: 0 };
+/** Stands for a letter whose drawing is damaged or missing. */
+export const LOST = "\ue00f";
 const DASHES = "-–—";
 const STANDING = ["।", "|", "1", "l", "I", "/", "\\", "!"], RAISED = ["'", "‘", "’", '"', "“", "”"];
 /** However often a code is used, the words speak with the weight of this many: an unusual spelling repeated all over a
@@ -90,7 +95,15 @@ export class Solver {
   private at = new Map<string, number>();
   private wordsOf: number[][] = [];
 
-  constructor(private doc: LegacyDocument, private reader: ShapeReader, private models: LanguageModel[]) { this.taught = new Set(reader.labels); }
+  constructor(private doc: LegacyDocument, private reader: ShapeReader, private models: LanguageModel[]) {
+    this.taught = new Set(reader.labels);
+    for (const p of doc.paragraphs) for (const g of p) if (!doc.fonts.has(g.font)) doc.fonts.set(g.font, { id: g.font, name: g.font, shapes: new Map(), said: new Map() });
+    for (const f of doc.fonts.values()) for (const [code, s] of f.shapes) {
+      const t = tidy(s);
+      if (t.shape !== s) f.shapes.set(code, t.shape);
+      if (t.hurt) (f.damaged ??= new Set()).add(code);
+    }
+  }
 
   /** Spaces that do not look like spaces: a code with no ink, or the empty box a font draws for a letter it lacks. */
   private blanks(): void {
@@ -155,8 +168,9 @@ export class Solver {
     const totals = this.models.map((m) => { this.lm = m; return this.words.reduce((a, _, i) => a + this.wordScore(i), 0); });
     this.lm = this.models[totals.indexOf(Math.max(...totals))];
     for (let round = 0; round < 8; round++) {
-      if (round > 0) this.link();
-      const changed = this.sweep(round);
+      if (round > 0) try { this.link(); } catch { /* no hints, then */ }
+      let changed = 0;
+      try { changed = this.sweep(round); } catch (e) { this.trouble.push(`the words could not be weighed to the end (${(e as Error).message})`); break; }
       progress?.((round + 1) / 8);
       if (round === 1 && this.models.length > 1) {
         const again = this.models.map((m) => { this.lm = m; return this.words.reduce((a, _, i) => a + this.wordScore(i), 0); });
@@ -164,8 +178,8 @@ export class Solver {
       }
       if (!changed && round > 1) break;
     }
-    if (this.repair()) this.repair();
-    this.missingOne();
+    try { if (this.repair()) this.repair(); this.missingOne(); } catch (e) { this.trouble.push(`the last look at the words stopped (${(e as Error).message})`); }
+    if (this.trouble.length) for (const f of fonts.slice(0, 1)) f.note = [f.note, ...this.trouble].filter(Boolean).join("; ");
     return { codes: this.codes, words: this.words, language: this.lm.lang, fonts };
   }
 
@@ -203,15 +217,24 @@ export class Solver {
     const indian = new Set([...used.keys()].filter((id) => [...this.doc.fonts.get(id)!.said.values()].some((v) => /[\u0900-\u097f]/.test(v))));
     for (const [id, count] of used) {
       const font = this.doc.fonts.get(id)!;
-      const read = this.readFont(font, count);
-      const bare = read.kind === "no shapes" ? this.withoutShapes(font, count) : null;
-      const kind: Kind = bare?.kind ?? (read.kind as Kind);
-      out.push({ id, name: font.name, kind, codes: count.size, frame: read.frame, ...(bare?.note ? { note: bare.note } : {}) });
+      // one font that cannot be read costs its own words and no more
+      let read: ReturnType<Solver["readFont"]> = { kind: "legacy", frame: null, looks: new Map() }, bare: ReturnType<Solver["withoutShapes"]> | null = null, wrong = "";
+      try {
+        read = this.readFont(font, count);
+        if (read.kind === "no shapes") bare = this.withoutShapes(font, count);
+      } catch (e) { wrong = `this font could not be read (${(e as Error).message}); its words are marked`; }
+      const kind: Kind = wrong ? "unread" : bare?.kind ?? (read.kind as Kind);
+      const entry: Solution["fonts"][number] = { id, name: font.name, kind, codes: count.size, frame: read.frame, ...(bare?.note ? { note: bare.note } : {}) };
+      out.push(entry);
+      let lost = 0;
+      const hurt = (code: number, n: number) => { this.hurt.add(this.codes.length); lost++; this.codes.push({ font: id, code, count: n, fixed: true, label: LOST, candidates: [], margin: 0, second: "" }); };
       this.kinds.set(id, kind);
       for (const [code, n] of count) {
         this.at.set(id + "\n" + code, this.codes.length);
         const said = font.said.get(code) ?? "";
         const look = read.looks.get(code);
+        if (wrong || (font.damaged?.has(code) && !look && !bare?.table && !(read.kind !== "legacy" && said.trim()))) { hurt(code, n); continue; }
+        if (read.kind === "legacy" && !look && (font.damaged?.has(code) || !font.shapes.has(code))) { hurt(code, n); continue; }
         if (read.kind === "legacy" && !look) {
           // nothing drawn, or a speck that only pushes its neighbours apart
           this.codes.push({ font: id, code, count: n, fixed: true, label: "", candidates: [], margin: Infinity, second: "" });
@@ -221,58 +244,76 @@ export class Solver {
           this.codes.push({ font: id, code, count: n, fixed: true, label: labelIn(bare.table, code) ?? labelIn(bare.table, said.codePointAt(0) ?? 0) ?? said, candidates: [], margin: Infinity, second: "" });
           continue;
         }
+        const drawing = font.shapes.get(code);
+        // nobody says what it is: neither the file nor, for want of a legacy font around it, its drawing
+        if (read.kind !== "legacy" && !said && (!drawing || (drawing.contours.length > 0 && !isSpeck(drawing) && !isBox(drawing)))) { hurt(code, n); continue; }
         if (read.kind !== "legacy" || !look) {
           this.codes.push({ font: id, code, count: n, fixed: true, label: said, candidates: [], margin: Infinity, second: "" });
           continue;
         }
-        const list = Array.from(look, (v, i) => ({ label: this.reader.labels[i], shape: Math.max(v - unlikely(this.reader.labels[i]), SHAPE_FLOOR) * SHAPE_WEIGHT }))
-          .sort((a, b) => b.shape - a.shape);
-        const cut = list.filter((c, i) => i < 8 || (i < 40 && c.shape > -9));
-        // letters that hang whole under ta, da and their like have no label of their own in the network
-        for (const [label, shape] of HANGING) if (!cut.some((c) => c.label === label)) cut.push({ label, shape: shape * SHAPE_WEIGHT });
-        if (cut[0].shape < -0.8) for (const j of joined(font.shapes.get(code)!, read.frame!, this.reader)) {
-          const shape = Math.max(j.shape - 1, SHAPE_FLOOR) * SHAPE_WEIGHT, own = cut.find((c) => c.label === j.label);
-          if (own) own.shape = Math.max(own.shape, shape); else cut.push({ label: j.label, shape });
-        }
-        // the vowels that stand alone take a dot too (bhashaon): the letter is read without it
-        const plain = undotted(font.shapes.get(code)!, read.frame!), im = plain && picture(plain, read.frame!);
-        if (im) {
-          const l = this.reader.read(im);
-          for (const [i, label] of this.reader.labels.entries()) if (/^[अ-औ]$/.test(label) && l[i] > -3) {
-            const own = cut.find((c) => c.label === label + "ं"), shape = (l[i] - 0.3) * SHAPE_WEIGHT;
-            if (own) own.shape = Math.max(own.shape, shape); else cut.push({ label: label + "ं", shape });
-            for (const c of cut) if (/^[अ-औॲ]$/.test(c.label)) c.shape = Math.min(c.shape, -4 * SHAPE_WEIGHT);
-          }
-        }
-        // what hangs in the upper half is no stroke that stands on the line, and the other way round
-        const body = boxOf(font.shapes.get(code)!.contours)!, mid = (read.frame!.top + read.frame!.foot) / 2;
-        const high = body.y0 > mid, tall = body.y0 < mid && body.y1 > mid;
-        if (cut.some((c) => (high && STANDING.includes(c.label)) || (tall && RAISED.includes(c.label)))) {
-          const fit = cut.filter((c) => !((high && STANDING.includes(c.label)) || (tall && RAISED.includes(c.label))));
-          if (fit.length > 1) {
-            for (const [i, v] of look.entries()) { const label = this.reader.labels[i]; if ((high && RAISED.includes(label)) || (tall && STANDING.includes(label))) { if (!fit.some((c) => c.label === label)) fit.push({ label, shape: Math.max(v, SHAPE_FLOOR) * SHAPE_WEIGHT }); } }
-            // the share of the readings that cannot be goes to the rest
-            const lift = fit.includes(cut[0]) ? 0 : Math.max(...fit.map((c) => c.shape)) + 1;
-            cut.splice(0, cut.length, ...fit.map((c) => ({ label: c.label, shape: c.shape - lift })));
-          }
-        }
-        // a hyphen and the two dashes differ only in length, which the drawing tells
-        if (DASHES.includes(cut[0].label)) {
-          const b = boxOf(font.shapes.get(code)!.contours)!, long = b.x1 - b.x0;
-          const label = long < 0.42 ? "-" : long < 0.78 ? "–" : "—";
-          const others = cut.filter((c) => !DASHES.includes(c.label));
-          cut.splice(0, cut.length, { label, shape: cut[0].shape }, ...others);
-        }
-        // a font that claims Devanagari for a code is heard, not believed: such claims are often broken
-        if (/^[\u0900-\u097f]+$/.test(said) || (indian.has(id) && /^[A-Za-z]$/.test(said) && cut.slice(0, 6).some((c) => c.label === said))) {
-          const own = cut.find((c) => c.label === said);
-          if (own) own.shape = Math.max(own.shape, CLAIM * SHAPE_WEIGHT); else cut.push({ label: said, shape: CLAIM * SHAPE_WEIGHT });
-          }
-        cut.sort((a, b) => b.shape - a.shape);
+        let cut: Code["candidates"];
+        try { cut = this.candidatesOf(font.shapes.get(code)!, look, read.frame!, said, indian.has(id)); } catch { hurt(code, n); continue; }
+        if (!cut.length) { hurt(code, n); continue; }
+        if (font.damaged?.has(code)) { this.hurt.add(this.codes.length); lost++; }
         this.codes.push({ font: id, code, count: n, fixed: false, label: cut[0].label, candidates: cut, margin: 0, second: "" });
       }
+      const note = wrong || (lost ? `${lost} letters of this font are damaged or missing; the words with them are marked` : "");
+      if (note) entry.note = entry.note ? `${entry.note}; ${note}` : note;
     }
     return out;
+  }
+
+  private trouble: string[] = [];
+  /** Codes (by number in `codes`) whose drawing is damaged or missing. */
+  hurt = new Set<number>();
+
+  /** What one drawing may be, the likeliest first. */
+  private candidatesOf(shape: GlyphShape, look: Float32Array, frame: Frame, said: string, indian: boolean): Code["candidates"] {
+      const list = Array.from(look, (v, i) => ({ label: this.reader.labels[i], shape: Math.max(v - unlikely(this.reader.labels[i]), SHAPE_FLOOR) * SHAPE_WEIGHT }))
+        .sort((a, b) => b.shape - a.shape);
+      const cut = list.filter((c, i) => i < 8 || (i < 40 && c.shape > -9));
+      // letters that hang whole under ta, da and their like have no label of their own in the network
+      for (const [label, shape] of HANGING) if (!cut.some((c) => c.label === label)) cut.push({ label, shape: shape * SHAPE_WEIGHT });
+      if (cut[0].shape < -0.8) for (const j of joined(shape, frame, this.reader)) {
+        const shape = Math.max(j.shape - 1, SHAPE_FLOOR) * SHAPE_WEIGHT, own = cut.find((c) => c.label === j.label);
+        if (own) own.shape = Math.max(own.shape, shape); else cut.push({ label: j.label, shape });
+      }
+      // the vowels that stand alone take a dot too (bhashaon): the letter is read without it
+      const plain = undotted(shape, frame), im = plain && picture(plain, frame);
+      if (im) {
+        const l = this.reader.read(im);
+        for (const [i, label] of this.reader.labels.entries()) if (/^[अ-औ]$/.test(label) && l[i] > -3) {
+          const own = cut.find((c) => c.label === label + "ं"), shape = (l[i] - 0.3) * SHAPE_WEIGHT;
+          if (own) own.shape = Math.max(own.shape, shape); else cut.push({ label: label + "ं", shape });
+          for (const c of cut) if (/^[अ-औॲ]$/.test(c.label)) c.shape = Math.min(c.shape, -4 * SHAPE_WEIGHT);
+        }
+      }
+      // what hangs in the upper half is no stroke that stands on the line, and the other way round
+      const body = (boxOf(shape.contours) ?? NO_BOX), mid = (frame.top + frame.foot) / 2;
+      const high = body.y0 > mid, tall = body.y0 < mid && body.y1 > mid;
+      if (cut.some((c) => (high && STANDING.includes(c.label)) || (tall && RAISED.includes(c.label)))) {
+        const fit = cut.filter((c) => !((high && STANDING.includes(c.label)) || (tall && RAISED.includes(c.label))));
+        if (fit.length > 1) {
+          for (const [i, v] of look.entries()) { const label = this.reader.labels[i]; if ((high && RAISED.includes(label)) || (tall && STANDING.includes(label))) { if (!fit.some((c) => c.label === label)) fit.push({ label, shape: Math.max(v, SHAPE_FLOOR) * SHAPE_WEIGHT }); } }
+          // the share of the readings that cannot be goes to the rest
+          const lift = fit.includes(cut[0]) ? 0 : Math.max(...fit.map((c) => c.shape)) + 1;
+          cut.splice(0, cut.length, ...fit.map((c) => ({ label: c.label, shape: c.shape - lift })));
+        }
+      }
+      // a hyphen and the two dashes differ only in length, which the drawing tells
+      if (DASHES.includes(cut[0].label)) {
+        const b = (boxOf(shape.contours) ?? NO_BOX), long = b.x1 - b.x0;
+        const label = long < 0.42 ? "-" : long < 0.78 ? "–" : "—";
+        const others = cut.filter((c) => !DASHES.includes(c.label));
+        cut.splice(0, cut.length, { label, shape: cut[0].shape }, ...others);
+      }
+      // a font that claims Devanagari for a code is heard, not believed: such claims are often broken
+      if (/^[\u0900-\u097f]+$/.test(said) || (indian && /^[A-Za-z]$/.test(said) && cut.slice(0, 6).some((c) => c.label === said))) {
+        const own = cut.find((c) => c.label === said);
+        if (own) own.shape = Math.max(own.shape, CLAIM * SHAPE_WEIGHT); else cut.push({ label: said, shape: CLAIM * SHAPE_WEIGHT });
+        }
+      cut.sort((a, b) => b.shape - a.shape);
+    return cut;
   }
 
   kinds = new Map<string, Kind>();
@@ -315,7 +356,9 @@ export class Solver {
     const share = best ? best.hits / best.of : 0;
     if (best && (best.of >= 8 ? share > 0.45 : best.table === named && (share > 0.3 || !best.of)))
       return { kind: "table", table: best.table, note: `the file does not carry this font; read with the ${best.table.name} table, which makes ${Math.round(100 * share)}% of its words known words` };
-    if (!typed.length || latin >= 0.8) return { kind: "plain" };
+    // signs alone (!"#) are no Latin: in an old font they are letters
+    const signs = typed.length > 0 && !/[A-Za-z]/.test(typed.join("")) && !/^[\d\s.,:;()\-–/]*$/.test(typed.join(""));
+    if (!typed.length || (latin >= 0.8 && !signs) || (latin >= 0.4 && LATIN_NAME.test(font.name))) return { kind: "plain" };
     return { kind: "unread", note: "the file does not carry this font and no known table fits it, so its text is left as typed: give the font file with --fonts" };
   }
 
@@ -372,7 +415,7 @@ export class Solver {
       else if (/^[\u0900-\u0965\u0970-\u097f\ue000-\ue0ff]/.test(label) && look[best] > -1.5) { letters += n; indian += n; }
     }
     const claims = codes.some((c) => /[\u0900-\u097f]/.test(font.said.get(c) ?? ""));
-    const latin = /^(times|arial|helvetica|calibri|cambria|georgia|verdana|trebuchet|tahoma|courier|bookman|palatino|garamond|century|minion)/i.test(font.name);
+    const latin = LATIN_NAME.test(font.name);
     const symbols = /wingding|webding|dingbat|symbol/i.test(font.name);
     const plain = (!claims && asked >= 1 && (agree > 0.5 * asked || latin) && indian < (latin ? 0.6 : 0.35) * letters) || symbols;
     // whatever the letters seem to be, text that cannot be read as Latin is not left as it is

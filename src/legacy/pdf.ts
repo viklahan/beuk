@@ -6,7 +6,10 @@
  */
 import type { Glyph, GlyphShape, LegacyDocument, LegacyFont } from "./types.js";
 import { Pen } from "./outline.js";
-import { boxOf, isBox, isSpeck } from "./shape.js";
+import { boxOf, isBox, isSpeck, tidy } from "./shape.js";
+
+/** The font of the marks that stand where something could not be read. */
+const DAMAGED = "(damaged)";
 
 type Matrix = [number, number, number, number, number, number];
 const times = (a: Matrix, b: Matrix): Matrix => [
@@ -36,9 +39,24 @@ export async function readPdf(lib: any, data: Uint8Array, pages?: { from: number
     const OPS = lib.OPS;
     const byIdentity = new Map<string, LegacyFont>();
     for (let n = Math.max(1, pages?.from ?? 1); n <= Math.min(doc.numPages, pages?.to ?? Infinity); n++) {
-      const page = await doc.getPage(n);
-      const ops = await page.getOperatorList();
-      const local = new Map<string, { font: LegacyFont; matrix: number[]; type3: boolean }>();
+      const placed: Placed[] = [];
+      // a page, a font or a letter that cannot be read costs itself: a mark stands in its place, and the notes say why
+      const mark = (x: number, y: number, size: number) => {
+        if (!fonts.has(DAMAGED)) fonts.set(DAMAGED, { id: DAMAGED, name: DAMAGED, shapes: new Map([[0, { contours: [], advance: 1 }]]), said: new Map(), damaged: new Set([0]) });
+        placed.push({ font: DAMAGED, code: 0, x, y, end: x + size, size, page: n, space: false, ink: x + size });
+      };
+      sheets.push(placed);
+      let page: any, ops: any;
+      try {
+        page = await doc.getPage(n);
+        ops = await page.getOperatorList();
+      } catch (e) {
+        notes.push(`page ${n} could not be read (${(e as Error).message}); a mark stands in its place`);
+        mark(0, 0, 10);
+        continue;
+      }
+      let slips = 0, silent = 0;
+      const local = new Map<string, { font: LegacyFont; matrix: number[]; type3: boolean; known: boolean }>();
       const fontOf = (id: string) => {
         let f = local.get(id);
         if (f) return f;
@@ -52,7 +70,8 @@ export async function readPdf(lib: any, data: Uint8Array, pages?: { from: number
           font = { id: key, name: name.replace(/^[A-Z]{6}\+/, ""), shapes: new Map(), said: new Map() };
           byIdentity.set(key, font); fonts.set(key, font);
         }
-        f = { font, matrix: raw?.fontMatrix ?? [0.001, 0, 0, 0.001, 0, 0], type3: !!raw?.isType3Font };
+        const m = raw?.fontMatrix;
+        f = { font, matrix: m?.length === 6 && Array.from(m as number[]).every(Number.isFinite) ? m : [0.001, 0, 0, 0.001, 0, 0], type3: !!raw?.isType3Font, known: !!raw?.name && !raw.error };
         local.set(id, f);
         return f;
       };
@@ -100,27 +119,33 @@ export async function readPdf(lib: any, data: Uint8Array, pages?: { from: number
       const stack: any[] = [];
       let tm: Matrix = [1, 0, 0, 1, 0, 0], lm: Matrix = [1, 0, 0, 1, 0, 0];
       let id = "", size = 1, charSpace = 0, wordSpace = 0, scale = 1, leading = 0, rise = 0;
-      const placed: Placed[] = [];
       const moveText = (x: number, y: number) => { lm = times(lm, [1, 0, 0, 1, x, y]); tm = lm; };
       const show = (glyphs: (PdfGlyph | number)[]) => {
         if (!id) return;
         const f = fontOf(id);
+        // a font PDF.js could not open gives no letters at all, not even their codes
+        if (!glyphs.some((g) => g && typeof g !== "number")) {
+          if (!f.known) { silent++; const m = times(ctm, tm); mark(m[4], m[5], size * Math.hypot(m[2], m[3]) || 10); }
+          return;
+        }
         for (const g of glyphs) {
           if (typeof g === "number") { tm = times(tm, [1, 0, 0, 1, (-g / 1000) * size * scale, 0]); continue; }
           if (!g) continue;
           const code = g.originalCharCode;
           if (!f.font.shapes.has(code)) {
-            const shape = f.type3 ? programOf(id, g, f.matrix) : shapeOf(id, g);
+            const { shape, hurt } = tidy(f.type3 ? programOf(id, g, f.matrix) : shapeOf(id, g));
+            if (hurt) (f.font.damaged ??= new Set()).add(code);
             if (f.type3 && !shape.contours.length && !/^\s+$/.test(g.unicode)) type3++;
             f.font.shapes.set(code, shape);
             f.font.said.set(code, g.unicode ?? "");
           }
-          const w = g.width * f.matrix[0] * size;
+          const w = (Number.isFinite(g.width) ? g.width : 0) * f.matrix[0] * size;
           const m = times(ctm, times(tm, [size * scale, 0, 0, size, 0, rise]));
           const adv = (w + charSpace + (g.isSpace ? wordSpace : 0)) * scale;
           const e = times(ctm, times(tm, [1, 0, 0, 1, w * scale, 0]));
           const em = Math.hypot(m[2], m[3]);
           tm = times(tm, [1, 0, 0, 1, adv, 0]);
+          if (!Number.isFinite(em + m[4] + m[5] + e[4]) || !em) { slips++; continue; }
           if (Math.abs(m[1]) > 0.1 * em || m[0] <= 0) { turned++; continue; }
           if (m[4] < view[0] - 2 || m[4] > view[2] + 2 || m[5] < view[1] - 2 || m[5] > view[3] + 2) continue;
           const drawn = f.font.shapes.get(code)!;
@@ -133,7 +158,7 @@ export async function readPdf(lib: any, data: Uint8Array, pages?: { from: number
       };
       for (let i = 0; i < ops.fnArray.length; i++) {
         const a = ops.argsArray[i];
-        switch (ops.fnArray[i]) {
+        try { switch (ops.fnArray[i]) {
           case OPS.save: stack.push([ctm, id, size, charSpace, wordSpace, scale, leading, rise]); break;
           case OPS.restore: if (stack.length) [ctm, id, size, charSpace, wordSpace, scale, leading, rise] = stack.pop(); break;
           case OPS.transform: ctm = times(ctm, Array.from({ length: 6 }, (_, k) => a[k]) as Matrix); break;
@@ -157,10 +182,11 @@ export async function readPdf(lib: any, data: Uint8Array, pages?: { from: number
           case OPS.showSpacedText: show(a[0]); break;
           case OPS.nextLineShowText: moveText(0, leading); show(a[0]); break;
           case OPS.nextLineSetSpacingShowText: wordSpace = a[0]; charSpace = a[1]; moveText(0, leading); show(a[2]); break;
-        }
+        } } catch { slips++; mark(tm[4], tm[5], 10); }
       }
-      sheets.push(placed);
-      page.cleanup();
+      if (slips) notes.push(`${slips} drawing steps of page ${n} could not be read`);
+      if (silent) notes.push(`page ${n}: ${silent} pieces of text are set in a font that could not be opened; marks stand in their place`);
+      try { page.cleanup(); } catch { /* nothing hangs on it */ }
     }
   } finally { await task.destroy(); }
   // a font the file only names has no drawings at all: its letters are not blanks
@@ -176,18 +202,29 @@ export async function readPdf(lib: any, data: Uint8Array, pages?: { from: number
     all.set(g.font, (all.get(g.font) ?? 0) + 1);
     if (fonts.get(g.font)!.said.get(g.code) === " ") spaces.set(key(g), (spaces.get(key(g)) ?? 0) + 1);
   }
+  // a letter that takes room, draws nothing and is seldom used is no space of the typist's: its drawing is missing
+  const bare = new Map<string, number>();
+  for (const p of sheets) for (const g of p) if (g.space) bare.set(key(g), (bare.get(key(g)) ?? 0) + 1);
+  for (const [k, n] of bare) {
+    const at = k.lastIndexOf("\n"), f = fonts.get(k.slice(0, at))!, code = +k.slice(at + 1), s = f.shapes.get(code)!;
+    if (!s.contours.length && s.advance > 0.2 && (f.said.get(code) ?? "").trim() && n < 0.02 * all.get(f.id)! && drawnOf.get(f.id)!.yes) (f.damaged ??= new Set()).add(code);
+  }
   for (const p of sheets) {
     for (const g of p) {
       const f = fonts.get(g.font)!;
+      if (g.space && f.damaged?.has(g.code)) { g.space = false; g.ink = g.end; }
       if (!g.space && spaces.get(key(g))! > 0.04 * all.get(g.font)!) {
         const s = f.shapes.get(g.code)!;
         if ((boxOf(s.contours)?.x1 ?? 0) > 1.4 * s.advance) g.space = true;
       }
       if (g.space && !drawnOf.get(g.font)!.yes && g.code !== 32 && !/^\s*$/.test(f.said.get(g.code) || "?")) { g.space = false; g.ink = g.end; }
     }
-    const page = asideOf(toLines(p));
-    lines.push(...toColumns(page.lines));
-    for (const n of page.notes) beside.push(n);
+    const flat = toLines(p);
+    try {
+      const page = asideOf(flat);
+      lines.push(...toColumns(page.lines));
+      for (const n of page.notes) beside.push(n);
+    } catch { lines.push(...flat); notes.push(`page ${p[0]?.page}: the order of its columns could not be worked out; it is read as typed`); }
   }
   if (turned) notes.push(`${turned} letters set sideways were left out`);
   if (boxes) notes.push(`${boxes} codes have no letter in their font (an empty box) and were read as blanks`);
@@ -332,8 +369,8 @@ function toParagraphs(lines: Placed[][], beside: Aside[]): Glyph[][] {
     let end = NaN, ink = NaN;
     for (let i = 0; i < l.length; i++) {
       const g = l[i], gap = g.x - Math.max(end, ink), next = l[i + 1];
-      // an empty code that takes no room (a joiner), or stands under the ink of the letter before it, is no space
-      if (g.space && next && !next.space && next.x < g.x + 0.04 * g.size) continue;
+      // an empty code that takes next to no room (a joiner, a filler: real spaces take 0.13 em and more), or stands under the ink of the letter before it, is no space
+      if (g.space && next && !next.space && next.x < g.x + 0.11 * g.size) continue;
       if (g.space && g.end <= ink + 0.12 * g.size) { end = Math.max(end, g.end); continue; }
       const spaced = out.length > 0 && out[out.length - 1].code === -1;
       if (g.space) { if (!spaced && out.length && (g.end - g.x > 0.08 * g.size || gap > 0.08 * g.size)) out.push({ font: g.font, code: -1, x: g.x, y: g.y, size: g.size, page: g.page }); }
