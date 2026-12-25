@@ -72,6 +72,13 @@ renderer's Chromium then writes its pages another way than the one this was meas
 - Word spaces close to no less than 0.7 of the font's own, and never so far that a PDF reader loses the space.
 - A name is divided only where a line would else stand over 1.5 times its natural spaces; a short name, a part of a
   compound or an ending of two letters only where one would stand over twice them (`composeSparing`).
+- An Indic word keeps two written syllables (aksharas: a consonant or vowel with its signs, conjuncts as one) on each side
+  of a hyphen, unless its line would else stand over 1.5 times its natural spaces. Not never: in Marathi and Hindi that
+  doubled the lines that loose.
+- A code breaks after its hyphen ("VIE-04"), with two characters on each side and only where a line would else stand over
+  twice its spaces; a number ("1914-18") never does.
+- Where long words leave every line loose (Tamil, Malayalam in a narrow column), the loosest line still counts most, up
+  to ten times the natural space and past it; only a third hyphen in a row is worse.
 - At most two hyphens in a row. Three lines of a paragraph at the head and foot of a page, two at a high cost.
 - What stands beside a paragraph (a drop cap's box, a note in the margin) ends on the paragraph's page, and a framed box
   (a letter) never opens at a page's foot with one line in it.
@@ -90,9 +97,9 @@ level. A long table is divided between rows with its head printed again.
 
 `vendor/hyphenation` holds the TeX patterns whose licences allow it, each with its notice. For the others (Czech and
 Serbian patterns are GPL, Romanian ones state no licence) the engine asks the browser where it would divide each word
-and uses that, so nothing is lost against the browser's own setting. Indic, Arabic and Hebrew books are set; where
-letters join, only the word spaces give. Scripts written without spaces between words (Chinese, Japanese, Thai and
-others) are not set: `off; reason=script:…`.
+and uses that, so nothing is lost against the browser's own setting. Indic (Ol Chiki and Meetei Mayek among them), Arabic
+and Hebrew books are set; where letters join, only the word spaces give. Scripts written without spaces between words
+(Chinese, Japanese, Thai and others) are not set: `off; reason=script:…`.
 
 A set line is a block of its own, so the browser would order its words without the rest of the paragraph: "(Vernier 14-B)"
 divided after "14-" came out wrong, and "48.20 kg" at the start of an Urdu line as "kg 48.20". The rule is that each line

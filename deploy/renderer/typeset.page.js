@@ -339,14 +339,14 @@ var beukTypeset = (() => {
   // src/typeset/lines.ts
   var LINE = 10;
   var RUN2 = 6e3;
-  var RUN_OVER = 2e10;
+  var RUN_OVER = 2e12;
   var HYPHEN_BEFORE_LAST = 5e3;
   var CONTRAST = 12e3;
   var RUNT = 4e4;
   var WIDE = 3e4;
   var RAGGED = 8;
-  var WORST = 4e9;
-  var NO_SPACE = 6e9;
+  var WORST = 4e11;
+  var NO_SPACE = 6e11;
   var OVERFULL = 1e13;
   var HAIR = 0.25;
   var LEAST_GAP = 0.165;
@@ -399,7 +399,7 @@ var beukTypeset = (() => {
     if (d < -0.05 && scale * (p.space + space + 2 * letter) < Math.min(p.space, LEAST_GAP * p.em) - 1e-6) return null;
     const r = ratio > 1 ? (ratio - 1) / (o.wordSpace.good - 1) : (1 - ratio) / CLOSE;
     const cost = (LINE + 100 * r * r * r) ** 2 + (ratio > 1.47 ? WIDE : 0);
-    return { cost: cost < WORST ? cost : WORST + Math.min(ratio, 100) * 1e7, space, letter, scale, u, ratio, look: look(ratio, u, most > 0), over: false };
+    return { cost: cost < WORST ? cost : WORST + Math.min(ratio, 100) * 1e9, space, letter, scale, u, ratio, look: look(ratio, u, most > 0), over: false };
   }
   function pairCost(prevRun, prevLook, prevHyphen, b, fitLook, maxRun) {
     let c = 0;
@@ -533,10 +533,11 @@ var beukTypeset = (() => {
     for (let k = lines.length - 2; k >= 0; k--) ease(k, k + 1);
   }
   function composeSparing(p, o, reach = 4e7) {
+    const asks = (l, limit) => l.over ? 100 : l.ratio > limit ? 1 + (l.ratio > 3 ? 1 : 0) + (l.ratio > 5 ? 2 : 0) + (l.ratio > 8 ? 4 : 0) : 0;
     let done = compose(p, o, reach, 0);
     for (const [tier, limit] of [[1, 1.5], [2, 2]]) {
       if (!p.breaks.some((b) => b.tier === tier)) continue;
-      const bad = (s) => s.lines.reduce((n, l) => n + (l.over ? 100 : l.ratio > limit ? 1 : 0), 0);
+      const bad = (s) => s.lines.reduce((n, l) => n + asks(l, limit), 0);
       if (!bad(done.settings.get(done.best))) continue;
       const more = compose(p, o, reach, tier);
       const settings = new Map(done.settings);
@@ -934,13 +935,26 @@ var beukTypeset = (() => {
     "…": 0.1
   };
   var HANG_START = { "‘": 0.35, "“": 0.35, "'": 0.35, '"': 0.35, "«": 0.2, "„": 0.35, "‚": 0.35, "»": 0.2, "‹": 0.2, "—": 0.05 };
-  var CLOSING = /[।॥۔؟،؛!?:;»”’)\]…]/;
+  var CLOSING = /[।॥᱾᱿꯫۔؟،؛!?:;»”’)\]…]/;
   var SPACE = /[ \t\n\r\f]/;
   var LETTER = /\p{L}/u;
   var SHY = "­";
   var NBSP = " ";
-  var PENALTY = { hyphen: 50, shortStub: 85, capital: 120, soft: 40, dash: 10, compound: 40, enDash: 30, slash: 60, ellipsis: 60, strandedMark: 2e3, last: 650, stub: 500 };
-  var TIER = (penalty) => penalty === PENALTY.last || penalty === PENALTY.stub ? 2 : penalty === PENALTY.capital ? 1 : 0;
+  var PENALTY = { hyphen: 50, shortStub: 85, capital: 120, soft: 40, dash: 10, compound: 40, enDash: 30, slash: 60, ellipsis: 60, strandedMark: 2e3, last: 650, stub: 500, akshara: 125 };
+  var TIER = (penalty) => penalty === PENALTY.last || penalty === PENALTY.stub ? 2 : penalty === PENALTY.capital || penalty === PENALTY.akshara ? 1 : 0;
+  var INDIC = /[\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}]/u;
+  function aksharas(w) {
+    let n = 0, joins = false;
+    for (const c of w) {
+      if (/[\p{M}\u200c\u200d]/u.test(c)) {
+        joins = /[\u094d\u09cd\u0a4d\u0acd\u0b4d\u0c4d\u0ccd\u0d4d\u0dca]/.test(c) || joins && c === "‍";
+        continue;
+      }
+      if (!joins) n += 1;
+      joins = false;
+    }
+    return n;
+  }
   function wordBreaks(word, o, hyphenatorAt) {
     const found = /* @__PURE__ */ new Map();
     const put = (at, hyphen, penalty) => {
@@ -967,7 +981,9 @@ var beukTypeset = (() => {
         continue;
       }
       if (c === "-" || c === "‐") {
-        if (i > 0 && LETTER.test(word[i - 1]) && LETTER.test(next(i + 1)) && LETTER.test(next(i + 2))) put(i + 1, false, PENALTY.compound);
+        const before = word.slice(0, i), after = word.slice(i + 1);
+        if (/\p{L}[\p{M}\u200c\u200d]*$/u.test(before) && /^\p{L}[\p{M}\u200c\u200d]*\p{L}/u.test(after)) put(i + 1, false, PENALTY.compound);
+        else if ((/\p{L}[\p{M}\u200c\u200d]*$/u.test(before) || /^\p{L}/u.test(after)) && /(?:[\p{L}\p{N}][\p{M}\u200c\u200d]*){2}$/u.test(before) && /^[\p{L}\p{N}][\p{M}\u200c\u200d]*[\p{L}\p{N}]/u.test(after)) put(i + 1, false, PENALTY.last);
         else if (word[i - 1] === "-" && next(i + 1) !== "-" && opens(next(i + 1))) put(i + 1, false, PENALTY.dash);
         continue;
       }
@@ -990,7 +1006,8 @@ var beukTypeset = (() => {
         if (w.slice(1) !== w.slice(1).toLowerCase()) continue;
         const name = capital && !h.capitals, brief = name && w.length < o.hyphens.minCapital;
         if (brief && (!o.hyphens.strained || w.length < Math.min(6, o.hyphens.minCapital))) continue;
-        for (const q of h(w)) put(m.index + q, true, joined || brief ? PENALTY.last : name ? PENALTY.capital : q < 3 || w.length - q < 3 ? PENALTY.shortStub : PENALTY.hyphen);
+        const stub = INDIC.test(w) ? (q) => aksharas(w.slice(0, q)) < 2 || aksharas(w.slice(q)) < 2 : () => false;
+        for (const q of h(w)) put(m.index + q, true, joined || brief ? PENALTY.last : stub(q) ? PENALTY.akshara : name ? PENALTY.capital : q < 3 || w.length - q < 3 ? PENALTY.shortStub : PENALTY.hyphen);
         if (o.hyphens.strained && !joined && !name && w.length > 5) for (const q of h.stubs?.(w) ?? []) put(m.index + q, true, PENALTY.stub);
       }
     }
@@ -1127,10 +1144,10 @@ var beukTypeset = (() => {
     }
     return { breaks, at };
   }
-  var JOINED = /[\u0591-\u05c7\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}]/u;
+  var JOINED = /[\u0591-\u05c7\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Meetei_Mayek}]/u;
   var joinedScript = (text) => JOINED.test(text);
   function foreignScript(text) {
-    const m = /[\p{L}\p{M}]/u.test(text) ? /(?![\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Common}\p{Script=Inherited}])\p{L}/u.exec(text) : null;
+    const m = /[\p{L}\p{M}]/u.test(text) ? /(?![\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Ol_Chiki}\p{Script=Meetei_Mayek}\p{Script=Common}\p{Script=Inherited}])\p{L}/u.exec(text) : null;
     if (!m) return null;
     const names = ["Thai", "Han", "Hiragana", "Katakana", "Hangul", "Armenian", "Georgian", "Ethiopic", "Khmer", "Lao", "Myanmar", "Tibetan"];
     for (const n of names) if (new RegExp("\\p{Script=" + n + "}", "u").test(m[0])) return n;
