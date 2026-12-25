@@ -369,8 +369,8 @@ function toParagraphs(lines: Placed[][], beside: Aside[]): Glyph[][] {
     let end = NaN, ink = NaN;
     for (let i = 0; i < l.length; i++) {
       const g = l[i], gap = g.x - Math.max(end, ink), next = l[i + 1];
-      // an empty code that takes no room (a joiner), or stands under the ink of the letter before it, is no space
-      if (g.space && next && !next.space && next.x < g.x + 0.04 * g.size) continue;
+      // an empty code that takes next to no room (a joiner, a filler: real spaces take 0.13 em and more), or stands under the ink of the letter before it, is no space
+      if (g.space && next && !next.space && next.x < g.x + 0.11 * g.size) continue;
       if (g.space && g.end <= ink + 0.12 * g.size) { end = Math.max(end, g.end); continue; }
       const spaced = out.length > 0 && out[out.length - 1].code === -1;
       if (g.space) { if (!spaced && out.length && (g.end - g.x > 0.08 * g.size || gap > 0.08 * g.size)) out.push({ font: g.font, code: -1, x: g.x, y: g.y, size: g.size, page: g.page }); }

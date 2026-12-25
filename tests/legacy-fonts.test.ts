@@ -293,3 +293,20 @@ test("a page that cannot be read leaves a mark and a note", async () => {
   assert.ok(doc.notes.some((n) => /page 2 could not be read \(bad page\)/.test(n)), doc.notes.join(" | "));
   assert.ok((r.text.match(/⟦\ufffd⟧/g) ?? []).length >= 3, r.text);
 });
+
+test("a note in the margin does not break the paragraph beside it", async () => {
+  const at = (x: number, y: number, size: number, s: string) => `BT /F1 ${size} Tf ${x} ${y} Td (${s}) Tj ET\n`;
+  let page = "";
+  const line = (i: number) => `line ${i} of a long paragraph that runs from one side to the other side of page`;
+  for (let i = 0; i < 6; i++) {
+    page += at(180, 700 - 16 * i, 11, line(i));
+    if (i < 2) page += at(50, 700 - 11 * i, 8, ["a short title", "of the section"][i]); // typed between the lines
+  }
+  const doc = await readPdf(await pdfLib(), pdfOf([
+    "<</Type/Catalog/Pages 2 0 R>>", "<</Type/Pages/Kids[3 0 R]/Count 1>>",
+    "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 5 0 R>>>>/Contents 4 0 R>>",
+    `<</Length ${page.length}>>stream\n${page}endstream`, "<</Type/Font/Subtype/Type1/BaseFont/Times-Roman/Encoding/WinAnsiEncoding>>",
+  ]));
+  const text = rescue(doc, reader, models).text.trim().replace(/\s+/g, " ");
+  assert.equal(text, "a short title of the section " + [0, 1, 2, 3, 4, 5].map(line).join(" "));
+});

@@ -358,7 +358,7 @@ export class Solver {
       return { kind: "table", table: best.table, note: `the file does not carry this font; read with the ${best.table.name} table, which makes ${Math.round(100 * share)}% of its words known words` };
     // signs alone (!"#) are no Latin: in an old font they are letters
     const signs = typed.length > 0 && !/[A-Za-z]/.test(typed.join("")) && !/^[\d\s.,:;()\-–/]*$/.test(typed.join(""));
-    if (!typed.length || (latin >= 0.8 && (!signs || LATIN_NAME.test(font.name)))) return { kind: "plain" };
+    if (!typed.length || (latin >= 0.8 && !signs) || (latin >= 0.4 && LATIN_NAME.test(font.name))) return { kind: "plain" };
     return { kind: "unread", note: "the file does not carry this font and no known table fits it, so its text is left as typed: give the font file with --fonts" };
   }
 
