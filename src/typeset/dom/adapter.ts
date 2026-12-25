@@ -13,11 +13,14 @@
    What it writes. A composed paragraph keeps its element; inside it each line becomes one block, `<span class="bk-l">`,
    with that line's exact word spacing. The inline markup is split where a line ends (an <em> over two lines becomes
    two), an added hyphen is generated content, never text: every element's text stays exactly what it was, and is
-   checked. A page ends where an element or a line asks for `break-before: page`.
+   checked. In a paragraph that holds letters written from right to left a line may show its words in another order
+   standing alone than inside its paragraph: there the stretches in question are wrapped in a <span> each that sets their
+   direction, and what comes out is held against the undivided paragraph (setOrder, order). A page ends where an element or a line asks for `break-before: page`.
 
    Hostile input: the document is the user's. Its scripts never run, but the names in it can shadow DOM properties
    (`<img name="documentElement">`), in every world; so the root is read through the prototype's own getter, a <form>
    (whose fields shadow its own properties) is never entered, and the caller holds a time limit. */
+import { bidiLevels, explicitMarks, lineLevels, oneWay, rightToLeft, turns } from '../bidi.js';
 import { typesetOptions, type TypesetOptions } from '../config.js';
 import { Hyphenators, type Hyphenator, type Patterns } from '../hyphenate.js';
 import { composeSparing, type Break, type Setting } from '../lines.js';
@@ -132,7 +135,7 @@ export function typesetCss(g: Geometry): string {
 
 /* ------------------------------ measuring text ------------------------------ */
 
-interface Style { css: CSSStyleDeclaration; key: string; upper: 0 | 1 | 2; plain: boolean; hyphenChar: string }
+interface Style { css: CSSStyleDeclaration; lang: string; key: string; upper: 0 | 1 | 2; plain: boolean; hyphenChar: string }
 
 class Measurer {
   private styles: Style[] = [];
@@ -148,7 +151,7 @@ class Measurer {
     this.host = document.createElement('div');
     this.host.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden';
     this.probe = document.createElement('span');
-    this.host.append(this.probe);
+    this.host.append(this.probe, this.ctx.canvas);
     root.append(this.host);
   }
   done(): void { this.host.remove(); }
@@ -160,14 +163,16 @@ class Measurer {
     const f = [css.fontStyle, css.fontWeight, css.fontStretch, css.fontSize, css.fontFamily].join(' ');
     const more = [css.fontVariantCaps, css.fontKerning, css.letterSpacing, css.wordSpacing, css.textTransform].join('|');
     const rare = [css.fontFeatureSettings, css.fontVariantNumeric, css.fontVariantLigatures, css.fontVariantEastAsian, css.fontVariantPosition, css.fontVariantAlternates, css.fontVariationSettings, css.fontSizeAdjust].join('|');
-    const key = f + '|' + more + '|' + rare;
+    // (where the font lacks a letter the browser takes another font by the language, and a font may have other letters for it)
+    const lang = el.closest('[lang]')?.getAttribute('lang') ?? '';
+    const key = f + '|' + more + '|' + rare + '|' + lang;
     let id = this.byKey.get(key);
     if (id === undefined) {
       id = this.styles.length;
       const plain = [css.fontFeatureSettings, css.fontVariantNumeric, css.fontVariantLigatures, css.fontVariantEastAsian, css.fontVariantPosition ?? 'normal', css.fontVariantAlternates ?? 'normal', css.fontVariationSettings].every((v) => v === 'normal' || v === undefined)
         && (css.fontSizeAdjust === undefined || css.fontSizeAdjust === 'none') && css.fontStretch === '100%';
       const live = this.freeze(css);
-      this.styles.push({ css: live, key, upper: css.textTransform === 'uppercase' ? 1 : css.textTransform === 'lowercase' ? 2 : 0, plain, hyphenChar: '‐' });
+      this.styles.push({ css: live, lang, key, upper: css.textTransform === 'uppercase' ? 1 : css.textTransform === 'lowercase' ? 2 : 0, plain, hyphenChar: '‐' });
       this.widths.push(new Map());
       this.byKey.set(key, id);
       this.styles[id].hyphenChar = this.hyphenOf(id);
@@ -185,6 +190,7 @@ class Measurer {
   }
   private byLayout(id: number, text: string, extra = ''): number {
     this.probe.style.cssText = this.styles[id].css.cssText + ';position:absolute;white-space:pre;text-indent:0;' + extra;
+    this.probe.lang = this.styles[id].lang;
     this.probe.textContent = text;
     return this.probe.getBoundingClientRect().width;
   }
@@ -204,7 +210,10 @@ class Measurer {
     const st = this.styles[id];
     if (st.plain) {
       if (this.current !== id) {
-        const c = this.ctx as unknown as { font: string; fontVariantCaps: string; letterSpacing: string; wordSpacing: string; fontKerning: string };
+        const c = this.ctx as unknown as { font: string; lang?: string; fontVariantCaps: string; letterSpacing: string; wordSpacing: string; fontKerning: string };
+        // (a canvas in the page has its own element's language, where the drawing itself cannot be told one yet)
+        this.ctx.canvas.lang = st.lang;
+        if ('lang' in c) c.lang = st.lang || 'inherit';
         c.font = [st.css.fontStyle, st.css.fontWeight, st.css.fontSize, st.css.fontFamily].join(' ');
         c.fontKerning = st.css.fontKerning || 'auto';
         c.fontVariantCaps = st.css.fontVariantCaps || 'normal';
@@ -260,7 +269,11 @@ interface Para {
   letterBase: number; wordBase: number;
   widths: number[];
   indent: number; floatLines: number; capWidth: number;
+  /** What the order of its characters follows from, when it holds letters written from right to left or runs that way
+   *  itself: the text (a box counts as one character), the levels, and where in it each break stands. */
+  bidi: Bidi | null;
 }
+interface Bidi { base: 0 | 1; text: string; levels: Uint8Array; at: number[]; boxes: WeakSet<Node>; out: WeakSet<Node> }
 
 /** How much worse than its best a paragraph may be set to help a page come out level (a line at twice its natural
  *  space costs about 6.6e5, see lines.ts). */
@@ -612,6 +625,8 @@ class Reader {
       const v: Variant = { lines: b.starts.length, cost: 0 };
       // a line that cannot be cut before is glued to the one above it: no break is offered inside such a paragraph
       if (b.starts.some((s) => !s)) { item.whole = true; b.kind = 'box'; return; }
+      // nor inside one whose words would change places with a part of it standing on another page
+      if (!keepsOrder(el, b.starts as Place[])) { item.whole = true; b.kind = 'box'; return; }
       if (this.refs.size) v.notes = this.notesByTop(el, r.top + padTop, item.lineHeight, v.lines);
       item.variants = [v];
     };
@@ -652,7 +667,8 @@ class Reader {
     let total = 0;
     let float: { el: Element; css: CSSStyleDeclaration } | null = null;
     const base = css.letterSpacing;
-    let joined = false;
+    let joined = false, isolated = !/^(?:normal|embed|isolate)$/.test(css.unicodeBidi);
+    const out = new WeakSet<Node>();
     const put = (run: Run, node: Node) => { runs.push(run); nodes.push(node); total += run.kind === 'text' ? run.text.length : 1; };
     if (this.firsts && el.closest(this.firsts)) return null;
     const walk = (parent: Element, pcss: CSSStyleDeclaration): boolean => {
@@ -673,16 +689,18 @@ class Reader {
         const e = n as Element, c = this.css(e);
         if (e instanceof HTMLBRElement) { put({ kind: 'break', text: '', style, flexible, hyphenate: null }, e); continue; }
         if (e.tagName === 'WBR') { put({ kind: 'chance', text: '', style, flexible, hyphenate: null }, e); continue; }
-        if (c.display === 'none' || c.position === 'absolute' || c.position === 'fixed') continue;
+        if (c.display === 'none' || c.position === 'absolute' || c.position === 'fixed') { out.add(e); continue; }
         if (c.float !== 'none') {
           // a drop cap: at the paragraph's start (an opening quote may stand before it), at its start side
           if (float || total > 3 || c.float !== (css.direction === 'rtl' ? 'right' : 'left')) return false;
           float = { el: e, css: c };
+          out.add(e);
           continue;
         }
         if (this.refs.has(e.id)) refs.push(total);
         if (c.display === 'inline' && !(e instanceof HTMLImageElement) && !(e instanceof SVGElement)) {
           if (c.whiteSpace !== 'normal' || c.direction !== css.direction) return false;
+          if (c.unicodeBidi !== 'normal') isolated = true;
           const edge = (w: number) => { if (Math.abs(w) > 0.01) put({ kind: 'box', text: '', width: w, style, flexible: false, hyphenate: null }, e); };
           const open = num(c.marginLeft) + num(c.borderLeftWidth) + num(c.paddingLeft), shut = num(c.marginRight) + num(c.borderRightWidth) + num(c.paddingRight);
           if (Math.abs(open) > 0.01 || Math.abs(shut) > 0.01) return false;
@@ -700,9 +718,18 @@ class Reader {
     };
     if (!walk(el, css) || !runs.length) return null;
     if (joined) for (const r of runs) r.flexible = false;
+    let bidi: Bidi | null = null;
+    if (css.direction === 'rtl' || runs.some((r) => rightToLeft(r.text))) {
+      const text = runs.map((r) => (r.kind === 'text' ? r.text.replace(/[\t\n\r\f]/g, ' ') : r.kind === 'break' ? '\n' : r.kind === 'box' ? BOX : '\u200b')).join('');
+      const base = css.direction === 'rtl' ? 1 : 0, levels = levelsOf(text, base);
+      // a box takes the direction of what it stands in: inside a stretch turned by hand it would be set another way
+      if (isolated || explicitMarks(text) || levels.some((v, k) => v !== base && text[k] === BOX)) return null;
+      bidi = { base, text, levels, at: [], boxes: new WeakSet(nodes.filter((_, k) => runs[k].kind !== 'text')), out };
+    }
     const flexible = !joined && (base === 'normal' || base === '0px') && css.fontFeatureSettings === 'normal' && css.fontVariantLigatures === 'normal';
     const scalable = runs.every((r) => (r.kind === 'text' ? r.flexible : (r.width ?? 0) < num(css.fontSize)));
     const { breaks, at } = prepare(runs, this.o, this.m.measure);
+    if (bidi) bidi.at = at;
     if (breaks.length < 2) return null;
     for (const k of breaks) { k.hangEnd = Math.min(k.hangEnd, BLEED - 0.1); k.hangStart = Math.min(k.hangStart, BLEED - 0.1); }
     const lh = num(css.lineHeight);
@@ -750,7 +777,7 @@ class Reader {
       const p = node.parentNode!, i = Array.prototype.indexOf.call(p.childNodes, node) as number;
       return { node: p, offset: c > starts[lo] ? i + 1 : i };
     });
-    return { para: { breaks, places, settings, justify, flexible, letterBase: num(base), wordBase: num(css.wordSpacing), widths, indent, floatLines, capWidth }, at, refs };
+    return { para: { breaks, places, settings, justify, flexible, letterBase: num(base), wordBase: num(css.wordSpacing), widths, indent, floatLines, capWidth, bidi }, at, refs };
   }
 
   private notesByTop(el: Element, top: number, lh: number, lines: number): number[] {
@@ -890,6 +917,89 @@ function outward(p: Place, within: Element): Place {
   return { node, offset };
 }
 
+const BOX = '\ufffc';
+
+/** The levels of a paragraph whose forced line breaks are newlines: each ends a paragraph as far as the order goes. */
+function levelsOf(text: string, base: 0 | 1): Uint8Array {
+  const out = new Uint8Array(text.length).fill(base);
+  let from = 0;
+  for (const part of text.split('\n')) { out.set(bidiLevels(part, base), from); from += part.length + 1; }
+  return out;
+}
+
+/** Turns what a line of its own would show in another order than the paragraph does (bidi.ts). The spans carry their
+ *  direction themselves: no control character enters the text. */
+function setOrder(line: HTMLElement, q: Bidi, from: number, to: number, mark: string): void {
+  const text = q.text.slice(from, to);
+  const list = text.endsWith('\n') ? turns(text.slice(0, -1), lineLevels(q.text, q.levels, from, to - 1, q.base), mark, q.base) : turns(text, lineLevels(q.text, q.levels, from, to, q.base), mark, q.base);
+  for (const t of list) {
+    // (read anew each time: what was wrapped before has moved)
+    const nodes: Array<[Text, number]> = [];
+    let n = 0;
+    const walk = (e: Node): void => {
+      for (let c = e.firstChild; c; c = c.nextSibling) {
+        if (q.out.has(c)) continue;
+        if (q.boxes.has(c)) n += 1;
+        else if (c.nodeType === 3) { nodes.push([c as Text, n]); n += (c as Text).length; } else if (c.nodeType === 1) walk(c);
+      }
+    };
+    walk(line);
+    if (n !== to - from) throw new Error(`order: ${n} characters for ${to - from}`);
+    const place = (at: number, end: boolean): Place => {
+      const [node, k] = nodes.find(([x, k]) => (end ? at > k && at <= k + x.length : at >= k && at < k + x.length))!;
+      return outward({ node, offset: at - k }, line);
+    };
+    const a = place(t.from, false), z = place(t.to, true), range = tailRange;
+    range.setStart(a.node, a.offset);
+    range.setEnd(z.node, z.offset);
+    const top = range.commonAncestorContainer, whole = top.nodeType === 3 ? top.parentNode! : top;
+    // an element cut at the stretch's start or end is two then: the first part keeps its id
+    const headCut = a.node !== top && a.node !== whole, tail: Element[] = [];
+    for (let e: Node | null = z.node; e && e !== whole; e = e.parentNode) if (e.nodeType === 1) tail.push(e as Element);
+    const s = document.createElement('span');
+    s.className = 'bk-d';
+    s.style.cssText = `direction:${t.rtl ? 'rtl' : 'ltr'};unicode-bidi:isolate-override`;
+    s.append(range.extractContents());
+    if (headCut) for (let e = s.firstChild; e && e.nodeType === 1 && (e as Element).className !== 'bk-d'; e = e.firstChild) (e as Element).removeAttribute('id');
+    for (const e of tail) e.removeAttribute('id');
+    range.insertNode(s);
+  }
+}
+
+/** Whether a paragraph in the browser's own lines can be cut at each of these places and still show its words in the
+ *  same order: the parts are paragraphs of their own then. */
+function keepsOrder(el: Element, cuts: Place[]): boolean {
+  const css = getComputedStyle(el), all = el.textContent!;
+  if (css.direction !== 'rtl' && !rightToLeft(all)) return true;
+  if (explicitMarks(all) || !/^(?:normal|embed|isolate)$/.test(css.unicodeBidi)) return false;
+  let text = '';
+  const at: number[] = [];
+  const walk = (e: Node): boolean => {
+    let i = 0;
+    for (let c = e.firstChild; ; c = c.nextSibling, i++) {
+      for (const p of cuts) if (p.node === e && p.offset === i) at.push(text.length);
+      if (!c) return true;
+      if (c.nodeType === 3) {
+        for (const p of cuts) if (p.node === c) at.push(text.length + p.offset);
+        text += (c as Text).data.replace(/[\t\r\f]/g, ' ').replace(/\n/g, getComputedStyle(e as Element).whiteSpace.startsWith('pre') ? '\n' : ' ');
+      } else if (c instanceof HTMLBRElement) text += '\n';
+      else if (c.nodeType === 1) {
+        const q = getComputedStyle(c as Element);
+        if (q.display === 'none' || q.position === 'absolute' || q.position === 'fixed' || q.float !== 'none') continue;
+        if (q.display !== 'inline' || c instanceof HTMLImageElement || c instanceof SVGElement) text += BOX;
+        else if (q.unicodeBidi !== 'normal' || q.direction !== css.direction || !walk(c)) return false;
+      }
+    }
+  };
+  if (!walk(el) || at.length < cuts.length) return false;
+  const base = css.direction === 'rtl' ? 1 : 0, whole = levelsOf(text, base);
+  const same = (from: number, to: number): boolean => {
+    const want = lineLevels(text, whole, from, to, base), got = lineLevels(text.slice(from, to), levelsOf(text.slice(from, to), base), 0, to - from, base);
+    return want.every((v, k) => v === got[k]);
+  };
+  return at.every((c) => same(0, c) && same(c, text.length));
+}
+
 /** One range for every cut: Chromium keeps each live range up to date on every change to the document, so one per line
  *  made a long book's cost grow with its square (measured: 15 s of 20 on a novel of 880 pages). */
 let tailRange: Range;
@@ -941,6 +1051,7 @@ function writePara(b: Block, setting: Setting, breaksAt: Set<number>, hang: bool
     else s.append(...Array.from(hold.childNodes));
     spans[k] = s;
     const last = k === lines.length - 1 || p.breaks[l.to].forced;
+    if (p.bidi) setOrder(s, p.bidi, k ? p.bidi.at[l.from] : 0, k === lines.length - 1 ? p.bidi.text.length : p.bidi.at[l.to], l.hyphen ? (p.breaks[l.to].mark === '-' ? '-' : '\u2010') : '');
     if (l.hyphen) {
       // the hyphen belongs to the piece of text it divides: in an <em>, it slants with it
       let t: Element = s;
@@ -1359,6 +1470,8 @@ function check(el: Element, blocks: Block[], paged: Paged, g: Geometry, text: st
     if (b.kind !== 'para') continue;
     for (const s of Array.from(b.el.children)) if (s.scrollWidth > s.clientWidth + BLEED) return { reason: 'width', detail: `${name(b)}: ${s.scrollWidth} in ${s.clientWidth}: ${(s.textContent ?? '').slice(0, 60)}` };
   }
+  const moved = order(el, blocks);
+  if (moved) return { reason: 'order', detail: moved };
   for (let k = 0; k < paged.pages.length; k++) {
     const p = paged.pages[k], to = paged.pages[k + 1];
     const b = blocks[p.item];
@@ -1376,6 +1489,76 @@ function check(el: Element, blocks: Block[], paged: Paged, g: Geometry, text: st
     if (to && Math.abs(deep - p.depth) > 1.5) return { reason: 'depth', detail: said() };
   }
   return null;
+}
+
+/** Runs of right-to-left words, of other words, of digits; or one sign, or marks that stand on none of these (after a
+ *  space, or in an element of their own). */
+const RUNS = /(?:(?=[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}])\p{L}[\p{M}\u200c\u200d]*[ \t\n]*)+|(?:(?![\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}])\p{L}[\p{M}\u200c\u200d]*[ \t\n]*)+|(?:\p{Nd}\p{M}*)+|[^\s\u00ad\u200b-\u200f]\p{M}*/gu;
+
+/** The first line whose characters do not stand in the order the browser gives them in the undivided paragraph, or null.
+ *  Every paragraph with letters written from right to left is laid out once more beside its lines, whole and as it was
+ *  given, broken at the same places: the browser's own reading of it, not the one the lines were made from. */
+function order(el: Element, blocks: Block[]): string | null {
+  // (a line that can only come out one way needs no second opinion: in a novel in Arabic or Hebrew that is most of them)
+  const asked = new Set<Element>();
+  const paras = blocks.filter((b) => {
+    if (!b.para?.bidi) return false;
+    let any = false;
+    for (const l of Array.from(b.el.children)) if (!oneWay(l.textContent!, b.para.bidi.base) || l.querySelector('.bk-d')) { asked.add(l); any = true; }
+    return any;
+  });
+  if (!paras.length) return null;
+  const host = document.createElement('div');
+  host.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;contain:strict;visibility:hidden';
+  // a drop cap is no part of its line's order: it stands at the edge, and in no width at all it goes below the quotation
+  // mark that comes before it. It stays in the copy, where the browser reads the line around it, and is not asked for
+  const aside = new WeakSet<Node>();
+  const whole = paras.map((b) => {
+    const c = b.el.cloneNode(true) as HTMLElement, own = all(b.el, '*');
+    all(c, '*').forEach((e, k) => { if (b.para!.bidi!.out.has(own[k])) aside.add(e).add(own[k]); });
+    c.style.cssText += `;display:block;position:static;width:0;margin:0;padding:0;text-indent:0;text-align:start;direction:${b.para!.bidi!.base ? 'rtl' : 'ltr'}`;
+    for (const s of all(c, '.bk-d')) s.replaceWith(...Array.from(s.childNodes));
+    for (const s of all(c, '.bk-h, .bk-m')) s.classList.remove('bk-h', 'bk-m');
+    for (const s of Array.from(c.children)) {
+      (s as HTMLElement).className = '';
+      (s as HTMLElement).style.cssText = 'display:inline;white-space:nowrap';
+      if (s.nextSibling) s.after(document.createElement('wbr'));
+    }
+    host.append(c);
+    return c;
+  });
+  el.append(host);
+  const range = document.createRange();
+  /** Where the first and the last character stand of every run of words of one direction and every number, and every
+   *  sign: within such a run nothing can change places without its two ends changing. */
+  const places = (line: Element): number[] => {
+    const out: number[] = [], w = document.createTreeWalker(line, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (n) => (n.nodeType === 3 ? NodeFilter.FILTER_ACCEPT : aside.has(n) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP));
+    const at = (n: Text, x: number, y: number): void => {
+      range.setStart(n, x); range.setEnd(n, y);
+      const r = range.getBoundingClientRect();
+      out.push(r.width ? r.left + r.width / 2 : NaN);
+    };
+    for (let n = w.nextNode() as Text | null; n; n = w.nextNode() as Text | null) {
+      for (const m of n.data.matchAll(RUNS)) {
+        const run = m[0].trimEnd(), [first] = /^.\p{M}*/su.exec(run)!;
+        at(n, m.index, m.index + first.length);
+        if (first.length < run.length) at(n, m.index + /\P{M}\p{M}*$/su.exec(run)!.index, m.index + run.length);
+      }
+    }
+    return out;
+  };
+  try {
+    for (let i = 0; i < paras.length; i++) {
+      const lines = Array.from(paras[i].el.children), as = Array.from(whole[i].children).filter((x) => x.tagName !== 'WBR');
+      for (let k = 0; k < lines.length; k++) {
+        if (!asked.has(lines[k])) continue;
+        const got = places(lines[k]), want = places(as[k]);
+        const by = want.map((_, j) => j).filter((j) => !Number.isNaN(want[j]) && !Number.isNaN(got[j])).sort((x, y) => want[x] - want[y]);
+        if (got.length !== want.length || by.some((j, m) => m > 0 && got[j] < got[by[m - 1]] - 0.3 && want[j] > want[by[m - 1]] + 0.3)) return `line ${k + 1} of ${lines.length}: ${(lines[k].textContent ?? '').slice(0, 80)}`;
+      }
+    }
+    return null;
+  } finally { host.remove(); }
 }
 
 /** Where the scaled lines stand on their pages. */

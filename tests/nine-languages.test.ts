@@ -178,12 +178,14 @@ test('typesetting: the engine sets all nine, and divides a word too long for a l
     for (const t of texts) {
       assert.equal(foreignScript(t), null, `${lang}: a script the engine sets`);
       for (const w of t.split(/\s+/).filter((x) => [...x].length >= 6 && !/[A-Za-z\p{N}]/u.test(x))) {
-        assert.equal(joinedScript(w), true, `${lang}: only the spaces give in ${w}`);
+        // Ol Chiki is an alphabet: its letters stand free, as Latin's do, and may be fitted a little; the others' join or carry signs
+        assert.equal(joinedScript(w), lang !== 'sat', `${lang}: ${lang === 'sat' ? 'free letters' : 'only the spaces give'} in ${w}`);
         const edges = new Set([...cut.segment(w)].map((x) => x.index));
         for (const [q, hyphen] of longWordBreaks(w, null, o, (a, b) => b - a > 3)) {
           assert.ok(edges.has(q), `${lang}: ${w} is cut inside a cluster at ${q}`);
-          if (!/-/.test(w)) assert.equal(hyphen, false, `${lang}: no hyphen is made in ${w}`);
-          assert.doesNotMatch(w.slice(q), /^\p{M}/u, `${lang}: a line would open on a sign with no letter (a dotted circle)`);
+          if (!/-/.test(w) && lang !== 'sat') assert.equal(hyphen, false, `${lang}: no hyphen is made in ${w}`);
+          // (Ol Chiki's signs are letters to Unicode, not marks: U+1C78 to U+1C7D)
+          assert.doesNotMatch(w.slice(q), /^[\p{M}\u1c78-\u1c7d]/u, `${lang}: ${w} cut at ${q}: a line would open on a sign without its letter`);
           words += 1;
         }
       }

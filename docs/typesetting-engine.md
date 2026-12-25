@@ -15,6 +15,7 @@ Without the tag nothing of it runs and the output is what it was. The JSON may c
 | --- | --- |
 | `src/typeset/text.ts` | A paragraph's text to its possible line breaks, with widths, penalties and hanging punctuation |
 | `src/typeset/hyphenate.ts` | Pattern hyphenation |
+| `src/typeset/bidi.ts` | The order of a line that holds both directions (UAX #9); its table comes from `tools/typeset/bidi.py` |
 | `src/typeset/lines.ts` | The best breaks for a whole paragraph, for each number of lines within reach |
 | `src/typeset/pages.ts`, `notes.ts` | The best page breaks for a whole chapter, by facing pair, with page-bottom notes |
 | `src/typeset/dom/adapter.ts` | Reads all that from a page in a browser, writes the result back into it, checks it |
@@ -42,7 +43,9 @@ debugging protocol: the document cannot see it, call it or replace what it uses.
 Whatever fails costs one chapter where it can and never the book: the rest is today's output.
 
 No letter may be lost. Every line is measured again as it is drawn, and a chapter where one runs out of its paragraph is
-left alone (`width`). What is wider than its page makes Chromium shrink the whole book, and past two thirds cut it, so:
+left alone (`width`). Words are measured in the language they stand in (`lang`): where the book's font lacks a letter,
+the browser takes another font for Urdu than for Arabic. What is wider than its page makes Chromium shrink the whole
+book, and past two thirds cut it, so:
 
 - a heading's type is made as much smaller as its longest word needs, down to half and never below the text's;
 - a longer word goes on in the next line where its language divides it, with a hyphen and never fewer than three letters
@@ -71,6 +74,13 @@ renderer's Chromium then writes its pages another way than the one this was meas
 - Word spaces close to no less than 0.7 of the font's own, and never so far that a PDF reader loses the space.
 - A name is divided only where a line would else stand over 1.5 times its natural spaces; a short name, a part of a
   compound or an ending of two letters only where one would stand over twice them (`composeSparing`).
+- An Indic word keeps two written syllables (aksharas: a consonant or vowel with its signs, conjuncts as one) on each side
+  of a hyphen, unless its line would else stand over 1.5 times its natural spaces. Not never: in Marathi and Hindi that
+  doubled the lines that loose.
+- A code breaks after its hyphen ("VIE-04"), with two characters on each side and only where a line would else stand over
+  twice its spaces; a number ("1914-18") never does.
+- Where long words leave every line loose (Tamil, Malayalam in a narrow column), the loosest line still counts most, up
+  to ten times the natural space and past it; only a third hyphen in a row is worse.
 - At most two hyphens in a row. Three lines of a paragraph at the head and foot of a page, two at a high cost.
 - What stands beside a paragraph (a drop cap's box, a note in the margin) ends on the paragraph's page, and a framed box
   (a letter) never opens at a page's foot with one line in it.
@@ -89,11 +99,24 @@ level. A long table is divided between rows with its head printed again.
 
 `vendor/hyphenation` holds the TeX patterns whose licences allow it, each with its notice. For the others (Czech and
 Serbian patterns are GPL, Romanian ones state no licence) the engine asks the browser where it would divide each word
-and uses that, so nothing is lost against the browser's own setting. Indic, Arabic and Hebrew books are set; where
-letters join, only the word spaces give. Scripts written without spaces between words (Chinese, Japanese, Thai and
-others) are not set: `off; reason=script:…`.
+and uses that, so nothing is lost against the browser's own setting. Indic (Ol Chiki and Meetei Mayek among them), Arabic
+and Hebrew books are set; where letters join, only the word spaces give. Scripts written without spaces between words
+(Chinese, Japanese, Thai and others) are not set: `off; reason=script:…`.
+
+A set line is a block of its own, so the browser would order its words without the rest of the paragraph: "(Vernier
+14-B)" divided after "14-" came out wrong, and "48.20 kg" at the start of an Urdu line as "kg 48.20". The rule is that
+each line shows its characters in the order the undivided paragraph gives them when it is broken there. The levels are
+worked out over the whole paragraph; where a line alone would show another order, the stretches in question are wrapped
+in a `<span>` with their direction. No control character is added, and copied text is the same. The hyphen of a divided
+word goes with the word. Then every paragraph with right-to-left letters is laid out once more undivided and compared,
+line by line; if a single character stands elsewhere, the section is left as the browser sets it (`left=…:order`). A
+line that can only come out one way (letters of the paragraph's own direction, plain signs, no digit, no bracket:
+`oneWay`) is not asked about. Paragraphs that set directions by hand (`<bdi>`, `dir` inside them, control marks) are
+left to the browser from the start, and a paragraph the browser sets is not divided between two pages where that would
+change its order.
 
 ## Tests
 
 `tests/typeset-core.test.ts` holds line and page breaking against an exhaustive search. `tests/typeset-renderer.test.ts`
-prints through the real renderer and is skipped, with its reason, where there is no Chromium.
+prints through the real renderer. `tests/typeset-bidi.test.ts` compares where every character of a line of both directions
+stands with the browser's own order. The last two are skipped, with the reason, where there is no Chromium.

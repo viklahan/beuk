@@ -8,6 +8,8 @@
 #                (tools/blog/test_import_post.py), on Python 3.14
 #   desk-browser the blog desk's tests that need Chromium or Pillow (tests/blog-desk-{browser,pdf,edit,import}.test.ts),
 #                which the server job condition-skips; here a skip is a red
+#   typeset      the typesetting engine's tests that need Chromium and the renderer's own packages
+#                (tests/typeset-{renderer,bidi}.test.ts), which the server job condition-skips; here a skip is a red
 #   selfchecks   tools/page-selfchecks/run.mjs: client/index.html's own checks in headless Chromium, held against
 #                tools/page-selfchecks/known-not-passing.json (run.mjs exits 1 unless the result is exactly the ledger)
 #   e2e          studio/e2e/book.mjs, one job per group (E2E_ONLY=<group>), against ONE production build of the
@@ -141,6 +143,48 @@ jobs:
           if ! grep -qx '# skipped 0' "$RUNNER_TEMP/desk.tap"; then
             grep -E '# SKIP' "$RUNNER_TEMP/desk.tap" || true
             echo "::error::a desk test was skipped here, where its browser and Pillow are installed"
+            exit 1
+          fi
+
+  # The typesetting engine in a real browser: the renderer's own server with the engine in it, and the order of the
+  # characters on lines of both directions. In the server job they condition-skip, saying why (deploy/renderer has a
+  # package.json of its own, not installed there). A skip here would be fake-green, so the job fails unless the TAP
+  # summary says "# skipped 0", as the blog desk's does.
+  typeset:
+    name: typesetting engine (browser)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.61.1-resolute
+      options: --ipc=host --init
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            deploy/renderer/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: deploy/renderer
+      - uses: ./.github/actions/browser
+      - name: The browser the tests launch
+        run: echo "RENDER_CHROMIUM_BIN=$(node -e 'console.log(require(process.env.PLAYWRIGHT_CORE).chromium.executablePath())')" >> "$GITHUB_ENV"
+      - name: engine tests (renderer, line order)
+        run: >-
+          node --no-wasm-code-gc --import tsx --test
+          --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=tap --test-reporter-destination="$RUNNER_TEMP/typeset.tap"
+          tests/typeset-renderer.test.ts tests/typeset-bidi.test.ts
+      - name: nothing skipped
+        if: always()
+        run: |
+          tail -n 9 "$RUNNER_TEMP/typeset.tap"
+          if ! grep -qx '# skipped 0' "$RUNNER_TEMP/typeset.tap"; then
+            grep -E '# SKIP' "$RUNNER_TEMP/typeset.tap" || true
+            echo "::error::an engine test was skipped here, where its browser and the renderer's packages are installed"
             exit 1
           fi
 

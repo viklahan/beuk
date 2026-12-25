@@ -108,6 +108,8 @@ export const BACKUP_TABLES = [
   'mail_suppressions',
   'billing_subscriptions',
   'billing_events',
+  // The once-only fresh trial at billing switch-on (migration 038): kept with the users it re-dated. No FK.
+  'billing_switch_on',
 ] as const;
 
 /** Tables a backup deliberately leaves out, and why. Restore never

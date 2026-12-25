@@ -9,7 +9,7 @@ import { compilePatterns, Hyphenators, type Patterns } from '../src/typeset/hyph
 import { compose, composeSparing, fitLine, pairCost, type Break, type Paragraph } from '../src/typeset/lines.js';
 import { pageNotes } from '../src/typeset/notes.js';
 import { COST, paginate, type Item, type Paged } from '../src/typeset/pages.js';
-import { PENALTY, foreignScript, longWordBreaks, prepare, wordBreaks, type Run } from '../src/typeset/text.js';
+import { PENALTY, TIER, foreignScript, joinedScript, longWordBreaks, prepare, wordBreaks, type Run } from '../src/typeset/text.js';
 
 /* The typesetting engine's core (src/typeset): plain numbers in, plain numbers out, so no browser is needed. The two
    choosers — every line of a paragraph, every page of a section — are held to an exhaustive search on small cases:
@@ -113,6 +113,30 @@ test('line breaking: a language of long words, none divided, is set loose, never
     if (l.to - l.from === 1) assert.ok(mono(0, words[at]) + 4 + mono(0, words[at + 1]) > 200 - 4 || mono(0, words[at - 1] ?? '') + 4 + mono(0, words[at]) > 200 - 4, words[at]);
     at += l.to - l.from;
   }
+});
+
+test('line breaking: where every line is loose, the loosest still counts', () => {
+  // words nothing divides, in a narrow column (Tamil and Malayalam): with every line past the same mark the engine saw
+  // no difference between six times the natural space and twenty
+  const o = typesetOptions({ hyphens: { on: false } });
+  let easy = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    const rnd = random(seed), words = Array.from({ length: 24 }, () => 'x'.repeat(rnd(3, 8)));
+    const { breaks } = prepare([text(words.join(' '))], o, mono);
+    const c = compose({ breaks, widths: [200], space: 4, em: 12, justify: true, scalable: false }, o);
+    // how many times its natural space a line has; one word alone has none to give
+    const loose = (from: number, to: number) => { const free = 200 - (breaks[to].end - breaks[from].next); return to - from > 1 ? 1 + free / (4 * (to - from - 1)) : 1e3 + free; };
+    // the least the loosest line can be, by trying every way to divide the paragraph
+    const least = new Array<number>(breaks.length).fill(Infinity);
+    least[0] = 0;
+    for (let k = 1; k < breaks.length; k++) for (let j = 0; j < k; j++) {
+      if (breaks[k].end - breaks[j].next > 200) continue;
+      least[k] = Math.min(least[k], Math.max(least[j], k === breaks.length - 1 ? 0 : loose(j, k)));
+    }
+    const got = Math.max(...c.settings.get(c.best)!.lines.slice(0, -1).map((l) => loose(l.from, l.to))), want = least[breaks.length - 1];
+    if (want < 10) { easy += 1; assert.ok(got < 10, `seed ${seed}: a line of ${got.toFixed(1)} times its space where ${want.toFixed(1)} would do`); }
+  }
+  assert.ok(easy > 20, `${easy} paragraphs`);
 });
 
 test('line breaking: a word too long for any line stands alone, marked, and the rest is set around it', () => {
@@ -230,6 +254,27 @@ test('letters with spacing of their own never flex, and an inline picture is one
   assert.equal(breaks[1].lettersEnd, 2);
 });
 
+test('a code may break after its hyphen, only for a line over twice its spaces, never a number', () => {
+  const at = (w: string) => wordBreaks(w, DEFAULTS, () => null).map(([k, hyphen, penalty]) => [w.slice(0, k) + (hyphen ? '-|' : '|') + w.slice(k), penalty]);
+  for (const [w, want] of [['VIE-04', 'VIE-|04'], ['ਪੰਜਾਬ-2024', 'ਪੰਜਾਬ-|2024'], ['14-ਅਪ੍ਰੈਲ', '14-|ਅਪ੍ਰੈਲ']]) assert.deepEqual(at(w), [[want, PENALTY.last]], w);
+  assert.deepEqual(at('माता-पिता'), [['माता-|पिता', PENALTY.compound]], 'a letter with its vowel sign is a letter');
+  for (const w of ['1914-18', '14-B', 'B-14', '12-30', '555-0142']) assert.deepEqual(at(w), [], w);
+});
+
+test('an Indic word keeps two written syllables on each side of a hyphen unless its line stands over 1.5 times its spaces', () => {
+  // every place a pattern could give, so that what is held back is the engine's doing
+  const cost = (w: string, k: number) => wordBreaks(w, DEFAULTS, () => () => [k]).map((x) => x[2])[0];
+  // one syllable of three and four characters: क्षि, स्त्री; two of two: कम
+  assert.equal(cost('क्षितिजावर', 4), PENALTY.akshara, 'one syllable, though four characters');
+  assert.equal(cost('स्त्रीजीवन', 6), PENALTY.akshara, 'one syllable, though six');
+  assert.equal(cost('महाराष्ट्र', 4), PENALTY.akshara, 'one syllable after it');
+  assert.equal(cost('महाराष्ट्रात', 3), PENALTY.hyphen);
+  assert.equal(cost('தமிழ்நாடு', 5), PENALTY.hyphen, 'a pulli joins no letters');
+  assert.equal(cost('മലയാളത്തിൽ', 1), PENALTY.akshara);
+  assert.equal(cost('extraordinary', 5), PENALTY.hyphen, 'and nothing changes elsewhere');
+  assert.equal(TIER(PENALTY.akshara), 1);
+});
+
 test('a word written with vowel signs is handed over whole to be divided', () => {
   const asked: string[] = [];
   wordBreaks('“கலங்கரை,”', DEFAULTS, () => Object.assign((w: string) => { asked.push(w); return []; }));
@@ -240,6 +285,10 @@ test('scripts the engine has no rules for are named; those with spaces between w
   assert.equal(foreignScript('Où est-il ? Ἀχιλλεύς, Наташа — 1914.'), null);
   assert.equal(foreignScript('he said שלום'), null);
   assert.equal(foreignScript('नमस्ते, வணக்கம், سلام'), null);
+  assert.equal(foreignScript('ᱥᱟᱱᱛᱟᱲᱤ ᱯᱟᱹᱨᱥᱤ᱾'), null, 'Ol Chiki');
+  assert.equal(foreignScript('ꯃꯩꯇꯩꯂꯣꯟ ꯂꯣꯟ꯫'), null, 'Meetei Mayek');
+  assert.equal(joinedScript('ꯃꯩꯇꯩꯂꯣꯟ'), true, 'its vowel signs stand on their letters');
+  assert.equal(joinedScript('ᱥᱟᱱᱛᱟᱲᱤ'), false, 'its letters stand free');
   assert.equal(foreignScript('สวัสดี'), 'Thai');
   assert.equal(foreignScript('今日'), 'Han');
 });
