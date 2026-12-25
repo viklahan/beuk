@@ -962,6 +962,14 @@ var beukTypeset = (() => {
     }
     return n;
   }
+  var DATED = new Set("JAN FEB MAR APR MAY JUN JUL AUG SEP SEPT OCT NOV DEC JANUARY FEBRUARY MARCH APRIL JUNE JULY AUGUST SEPTEMBER OCTOBER NOVEMBER DECEMBER JANUAR FEBRUAR MRZ MAI JUNI JULI OKT OKTOBER DEZ DEZEMBER JANV JANVIER FEV FEVR FEVRIER MARS AVR AVRIL JUIN JUIL JUILLET AOUT SEPTEMBRE OCTOBRE NOVEMBRE DECEMBRE ENE ENERO FEBRERO MARZO ABR ABRIL MAYO JUNIO JULIO AGO AGOSTO SEPTIEMBRE OCTUBRE NOVIEMBRE DIC DICIEMBRE JANEIRO FEVEREIRO MARCO MAIO JUNHO JULHO SET SETEMBRO OUT OUTUBRO NOVEMBRO DEZEMBRO GEN GENNAIO FEBBRAIO APRILE MAG MAGGIO GIU GIUGNO LUG LUGLIO SETTEMBRE OTT OTTOBRE DICEMBRE JANUARI FEBRUARI MRT MAART MEI AUGUSTUS DES DESEMBER MAJ MON TUE TUES WED THU THUR THURS FRI SAT SUN AD BC CE BCE AM PM UTC GMT UT TZ EST EDT ET CST CDT CT MST MDT MT PST PDT PT AKST AKDT HST AST ADT NST NDT BRT ART CLT WET WEST BST IST CET CEST EET EEST MSK TRT PKT NPT BDT ICT WIB SGT HKT JST KST AWST ACST ACDT AEST AEDT NZST NZDT SAST EAT WAT CAT".split(" "));
+  function isCode(word) {
+    const m = /^[(["'“‘«„‚¿¡]*([A-Z]{2,}(?:[-‐](?:[A-Z]{2,}|\d{2,}))+)[)\]"'”’».,;:!?।]*$/.exec(word);
+    if (!m) return false;
+    const parts = m[1].split(/[-‐]/), number = (p) => /^\d/.test(p);
+    if (!parts.some(number) || parts.some((p, k) => number(p) ? k > 0 && number(parts[k - 1]) || /^(?:1\d|20)\d\d$/.test(p) : DATED.has(p))) return false;
+    return parts.length > 2 || parts[1].startsWith("0");
+  }
   function wordBreaks(word, o, hyphenatorAt) {
     const found = /* @__PURE__ */ new Map();
     const put = (at, hyphen, penalty) => {
@@ -972,6 +980,7 @@ var beukTypeset = (() => {
     const next = (i) => word[i] ?? "";
     const opens = (c) => LETTER.test(c) || /[\p{N}“‘«"'(\[¿¡]/u.test(c);
     let softened = false;
+    const code = isCode(word);
     for (let i = 0; i < word.length; i++) {
       const c = word[i];
       if (c === SHY) {
@@ -990,7 +999,7 @@ var beukTypeset = (() => {
       if (c === "-" || c === "‐") {
         const before = word.slice(0, i), after = word.slice(i + 1);
         if (/\p{L}[\p{M}\u200c\u200d]*$/u.test(before) && /^\p{L}[\p{M}\u200c\u200d]*\p{L}/u.test(after)) put(i + 1, false, PENALTY.compound);
-        else if ((/\p{L}[\p{M}\u200c\u200d]*$/u.test(before) || /^\p{L}/u.test(after)) && /(?:[\p{L}\p{N}][\p{M}\u200c\u200d]*){2}$/u.test(before) && /^[\p{L}\p{N}][\p{M}\u200c\u200d]*[\p{L}\p{N}]/u.test(after)) put(i + 1, false, PENALTY.last);
+        else if (code) put(i + 1, false, PENALTY.last);
         else if (word[i - 1] === "-" && next(i + 1) !== "-" && opens(next(i + 1))) put(i + 1, false, PENALTY.dash);
         continue;
       }

@@ -63,6 +63,26 @@ function aksharas(w: string): number {
   return n;
 }
 
+/* Months, days, eras, time zones: a number after one is a date or an offset, and "UTC-" at a line's end loses its minus. */
+const DATED = new Set(('JAN FEB MAR APR MAY JUN JUL AUG SEP SEPT OCT NOV DEC JANUARY FEBRUARY MARCH APRIL JUNE JULY AUGUST SEPTEMBER OCTOBER NOVEMBER DECEMBER'
+  + ' JANUAR FEBRUAR MRZ MAI JUNI JULI OKT OKTOBER DEZ DEZEMBER JANV JANVIER FEV FEVR FEVRIER MARS AVR AVRIL JUIN JUIL JUILLET AOUT SEPTEMBRE OCTOBRE NOVEMBRE DECEMBRE'
+  + ' ENE ENERO FEBRERO MARZO ABR ABRIL MAYO JUNIO JULIO AGO AGOSTO SEPTIEMBRE OCTUBRE NOVIEMBRE DIC DICIEMBRE JANEIRO FEVEREIRO MARCO MAIO JUNHO JULHO SET SETEMBRO OUT OUTUBRO NOVEMBRO DEZEMBRO'
+  + ' GEN GENNAIO FEBBRAIO APRILE MAG MAGGIO GIU GIUGNO LUG LUGLIO SETTEMBRE OTT OTTOBRE DICEMBRE JANUARI FEBRUARI MRT MAART MEI AUGUSTUS DES DESEMBER MAJ'
+  + ' MON TUE TUES WED THU THUR THURS FRI SAT SUN AD BC CE BCE AM PM'
+  + ' UTC GMT UT TZ EST EDT ET CST CDT CT MST MDT MT PST PDT PT AKST AKDT HST AST ADT NST NDT BRT ART CLT WET WEST BST IST CET CEST EET EEST MSK TRT PKT NPT BDT ICT WIB SGT HKT JST KST AWST ACST ACDT AEST AEDT NZST NZDT SAST EAT WAT CAT').split(' '));
+/** Whether a word, the signs around it apart, is a code such as "VIE-04" or "VIE-04-TLX-191", which may go on in the next
+ *  line after its hyphen. Said by what a code is, so that whatever else holds a hyphen and digits stays whole (dates,
+ *  ranges, sizes, offsets, addresses, numbers in any script): Latin capitals and digits alone; every part all letters or
+ *  all digits, two at least; letters first, never two numbers in a row; no part a month, a time zone or a year. In two
+ *  parts the number starts with a nought, or "USD-50" and "TEMP-196" would lose a minus. */
+export function isCode(word: string): boolean {
+  const m = /^[(["'“‘«„‚¿¡]*([A-Z]{2,}(?:[-‐](?:[A-Z]{2,}|\d{2,}))+)[)\]"'”’».,;:!?।]*$/.exec(word);
+  if (!m) return false;
+  const parts = m[1].split(/[-‐]/), number = (p: string) => /^\d/.test(p);
+  if (!parts.some(number) || parts.some((p, k) => (number(p) ? (k > 0 && number(parts[k - 1])) || /^(?:1\d|20)\d\d$/.test(p) : DATED.has(p)))) return false;
+  return parts.length > 2 || parts[1].startsWith('0');
+}
+
 /** Break places inside one word: [characters before it, adds a hyphen, penalty]. */
 export function wordBreaks(word: string, o: TypesetOptions, hyphenatorAt: (i: number) => Hyphenator | null): Array<[number, boolean, number]> {
   const found = new Map<number, [number, boolean, number]>();
@@ -74,6 +94,7 @@ export function wordBreaks(word: string, o: TypesetOptions, hyphenatorAt: (i: nu
   const next = (i: number) => word[i] ?? '';
   const opens = (c: string) => LETTER.test(c) || /[\p{N}“‘«"'(\[¿¡]/u.test(c);
   let softened = false;
+  const code = isCode(word);
   for (let i = 0; i < word.length; i++) {
     const c = word[i];
     if (c === SHY) { put(i + 1, true, PENALTY.soft); softened = true; continue; }
@@ -83,8 +104,7 @@ export function wordBreaks(word: string, o: TypesetOptions, hyphenatorAt: (i: nu
       // (a letter with the signs written on it is one: माता-पिता)
       const before = word.slice(0, i), after = word.slice(i + 1);
       if (/\p{L}[\p{M}\u200c\u200d]*$/u.test(before) && /^\p{L}[\p{M}\u200c\u200d]*\p{L}/u.test(after)) put(i + 1, false, PENALTY.compound);
-      // a code ("VIE-04"), never a number ("1914-18"): two characters at least on either side, and only to save a line
-      else if ((/\p{L}[\p{M}\u200c\u200d]*$/u.test(before) || /^\p{L}/u.test(after)) && /(?:[\p{L}\p{N}][\p{M}\u200c\u200d]*){2}$/u.test(before) && /^[\p{L}\p{N}][\p{M}\u200c\u200d]*[\p{L}\p{N}]/u.test(after)) put(i + 1, false, PENALTY.last);
+      else if (code) put(i + 1, false, PENALTY.last);
       else if (word[i - 1] === '-' && next(i + 1) !== '-' && opens(next(i + 1))) put(i + 1, false, PENALTY.dash); // "word--word"
       continue;
     }

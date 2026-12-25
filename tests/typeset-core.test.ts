@@ -254,11 +254,52 @@ test('letters with spacing of their own never flex, and an inline picture is one
   assert.equal(breaks[1].lettersEnd, 2);
 });
 
-test('a code may break after its hyphen, only for a line over twice its spaces, never a number', () => {
+test('a code may break after its hyphen, only for a line over twice its spaces; what only looks like one never does', () => {
   const at = (w: string) => wordBreaks(w, DEFAULTS, () => null).map(([k, hyphen, penalty]) => [w.slice(0, k) + (hyphen ? '-|' : '|') + w.slice(k), penalty]);
-  for (const [w, want] of [['VIE-04', 'VIE-|04'], ['ਪੰਜਾਬ-2024', 'ਪੰਜਾਬ-|2024'], ['14-ਅਪ੍ਰੈਲ', '14-|ਅਪ੍ਰੈਲ']]) assert.deepEqual(at(w), [[want, PENALTY.last]], w);
+  assert.deepEqual(at('VIE-04'), [['VIE-|04', PENALTY.last]]);
+  assert.deepEqual(at('(VIE-04),'), [['(VIE-|04),', PENALTY.last]]);
+  assert.deepEqual(at('VIE-04-TLX-191'), [['VIE-|04-TLX-191', PENALTY.last], ['VIE-04-|TLX-191', PENALTY.last], ['VIE-04-TLX-|191', PENALTY.last]]);
+  assert.deepEqual(at('¿BRN-05-REF-17?'), [['¿BRN-|05-REF-17?', PENALTY.last], ['¿BRN-05-|REF-17?', PENALTY.last], ['¿BRN-05-REF-|17?', PENALTY.last]]);
+  assert.equal(TIER(PENALTY.last), 2);
   assert.deepEqual(at('माता-पिता'), [['माता-|पिता', PENALTY.compound]], 'a letter with its vowel sign is a letter');
-  for (const w of ['1914-18', '14-B', 'B-14', '12-30', '555-0142']) assert.deepEqual(at(w), [], w);
+});
+
+/** Dates, ranges, offsets, addresses, and the same in other digits: none may end a line at its hyphen. */
+const NO_CODES = ['12-Nov-1962', '14-Oct-1962', '12-NOV-1962', 'NOV-1962', 'NOV-04', '04-NOV', 'NOV-04-1962', '12-DEZ-62', 'DEZ-04', 'MAI-04', '1962-NOV-04', '1914-18', '1914-18a', '1962-11-04',
+  '10am-12pm', '10AM-12PM', '5kg-10kg', '5KG-10KG', '20-28px', '1990s-2000s', '1990S-2000S', '15th-16th', '15TH-16TH', 'A4-A6', 'AA4-AA6', 'B12-14', 'PP12-19', 'pp.12-19', 'Nr.12-15', 'XII-14', '10h-12h', '$10-$12', 'VOL-12-14',
+  'UTC-05:00', 'UTC-05', 'GMT-05', 'GMT-05.', '(UTC-05)', 'EST-05', 'CET-01', 'UTC-05-VIE-04', 'USD-50', 'TEMP-196', 'COVID-19', '14-B', 'B-14', 'VIE-4',
+  'john-99@example.org', 'JOHN-04@EXAMPLE.ORG', 'https://a.org/report-12.pdf', 'HTTPS://A.ORG/VIE-04', 'www.a.org/AB-04', 'WWW.VIE-04.ORG', 'id=12-ab', 'ID=VIE-04', 'VIE-04/BRN-05', 'vie-04', 'Vie-04',
+  '१२-नवंबर-१९६२', '१४-अप्रैल', 'नवंबर-१९६२', '१०-१२', 'VIE-०४', 'UTC-०५', '௧௨-நவம்பர்-௧௯௬௨', '12-நவம்பர்-1962', 'நவம்பர்-1962', '۱۲-نومبر-۱۹۶۲', '12-نومبر-1962', 'نومبر-1962', 'VIE-۰۴', '٣٤-كتاب', 'ਪੰਜਾਬ-2024', '14-ਅਪ੍ਰੈਲ'];
+
+test('a date, a range, an offset or an address never ends a line at its hyphen, in a paragraph of any language', () => {
+  const around: Record<string, string> = {
+    en: 'the ferry had left the harbour before anyone on the quay thought to ask', hi: 'घाट पर किसी के पूछने से पहले ही नाव बंदरगाह छोड़ चुकी थी और हवा',
+    ta: 'கப்பல் துறைமுகத்தை விட்டுப் புறப்படுவதற்கு முன் யாரும் கேட்கவில்லை', ur: 'کشتی بندرگاہ سے نکل چکی تھی اس سے پہلے کہ گھاٹ پر کوئی پوچھتا',
+  };
+  const wrong: string[] = [];
+  let codes = 0;
+  for (const [lang, words] of Object.entries(around)) {
+    const hyphenate = hyphenatorFor(lang), w = words.split(' ');
+    const lines = (odd: string): Set<string> => {
+      // the word at several places of the paragraph, in every narrow column: each line's end, where one falls inside it
+      const ends = new Set<string>();
+      for (const from of [1, 3, 6]) {
+        const before = w.slice(0, from).join(' ') + ' ', t = before + odd + ' ' + words;
+        const { breaks, at } = prepare([text(t, { hyphenate })], DEFAULTS, mono);
+        const cut = (k: number) => { const i = at[k] - before.length; return i > 0 && i < odd.length && /[-‐]/.test(odd[i - 1]) ? odd.slice(0, i) + '|' + odd.slice(i) : ''; };
+        breaks.forEach((_, k) => { if (k && k < breaks.length - 1 && cut(k)) ends.add('offered ' + cut(k)); });
+        for (let width = 90; width <= 330; width += 12) {
+          const c = composeSparing({ breaks, widths: [width], space: 4, em: 12, justify: true, scalable: false }, DEFAULTS);
+          for (const l of c.settings.get(c.best)!.lines.slice(0, -1)) if (cut(l.to)) ends.add('set ' + cut(l.to));
+        }
+      }
+      return ends;
+    };
+    for (const odd of NO_CODES) for (const e of lines(odd)) wrong.push(`${lang}: ${e}`);
+    if ([...lines('VIE-04')].includes('set VIE-|04')) codes += 1;
+  }
+  assert.deepEqual(wrong, []);
+  assert.equal(codes, 4, 'a code still does, where nothing else helps');
 });
 
 test('an Indic word keeps two written syllables on each side of a hyphen unless its line stands over 1.5 times its spaces', () => {
