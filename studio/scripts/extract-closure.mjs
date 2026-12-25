@@ -532,7 +532,7 @@ export const PRINT_ROOTS = ['initPrint', 'initPrintView', 'renderPrintControls',
   // fallback, so its pages can differ)
   'pivBakeAcross',
   // BEUK:typeset — the engine's pages for the viewer and the page count for the cover maker, and what is said of them
-  'typesetFill', 'typesetSay', 'typesetCountSoon', 'printPageCount', 'printCountHint', 'typesetJobLines'];
+  'typesetFill', 'typesetSay', 'typesetCountSoon', 'printPageCount', 'printCountHint', 'printCountKnown', 'printCountNote', 'typesetJobLines', 'hcSignature'];
 /** What the print module takes from its page and from the main studio (src/print/print.ts). */
 export const PRINT_SUPPLIED = ['t', 'document', 'window', 'setTimeout', 'requestAnimationFrame', 'ResizeObserver', 'UI_STRINGS', 'getUiLang', 'uiLangState',
   'fmtDateIntl', 'icons', '$', 'downloadBlob', 'samplePicsHold', 'samplePicsReady', 'Image',

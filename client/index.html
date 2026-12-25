@@ -42733,7 +42733,8 @@
         const ts = hc.model && hc.model.typeset;
         if (!ts || ts.off || !ts.missing || hc.setting === hc.sig) return;
         hc.setting = hc.sig;
-        typesetFollow("hardcover", () => {
+        typesetFollow("hardcover", (line) => {
+          if (line && state.device === "hardcover") { hcSetLine(); return; }
           if (state.device !== "hardcover") { typesetSt.views.delete("hardcover"); hc.setting = ""; return; }
           if (hc.anim) { setTimeout(() => { if (state.device === "hardcover" && !hc.anim) hcRedrawn(); }, 700); return; }
           hcRedrawn();
@@ -61439,7 +61440,8 @@
         if (redraw) typesetSt.views.set(who, redraw);
         return typesetFill();
       }
-      function typesetDraw() { typesetSt.views.forEach((f) => { try { f(); } catch (e) { /* a view that is gone */ } }); }
+      /* `line`: only what is said of the pages has changed, not a page. */
+      function typesetDraw(line) { typesetSt.views.forEach((f) => { try { f(!!line); } catch (e) { /* a view that is gone */ } }); }
       async function typesetFill() {
         const my = ++typesetSt.run;
         const live = () => my === typesetSt.run;
@@ -61454,9 +61456,16 @@
         if (!live()) return false;
         if (no) { typesetSt.failed = no.failed; typesetSt.busy = null; typesetDraw(); return false; }
         const sig = hcSignature();
-        let drawnAt = performance.now(), asked = 0, pages = 0;
+        let drawnAt = performance.now(), asked = 0, pages = 0, due = true;
         const recto = !!state.printRecto;
-        const end = (ok) => { if (live()) { typesetSt.busy = null; if (ok) printCountNote(sig, pages, "set"); typesetDraw(); } return ok; };
+        const end = async (ok) => {
+          if (!live()) return ok;
+          typesetSt.busy = null;
+          if (ok) printCountNote(sig, pages, "set");
+          if (due) { await typesetQuiet(live); if (!live()) return ok; }
+          typesetDraw(!due && ok); /* (drawing takes the whole book's model: never while the writer types, and not twice) */
+          return ok;
+        };
         /* (the book was edited meanwhile: whoever shows it asks again) */
         const gone = () => { if (live()) typesetSt.busy = null; return false; };
         try {
@@ -61478,14 +61487,20 @@
                   await typesetQuiet(live);
                   if (!live() || hcSignature() !== sig) return gone();
                   typesetSt.busy = { done: done, total: ours.length };
-                  if (!asked) typesetDraw();
+                  if (!asked) typesetDraw(true);
                   asked += 1;
                   r = await host.set(ask);
                   if (!live()) return false;
                   if (r.failed) { typesetSt.failed = r.failed; return end(false); }
                   typesetSt.failed = "";
                   sliceAt = performance.now();
-                  if (sliceAt - drawnAt > 1500) { drawnAt = sliceAt; typesetSt.busy.done = done + 1; typesetDraw(); }
+                  due = true;
+                  if (sliceAt - drawnAt > 1500) {
+                    await typesetQuiet(live);
+                    if (!live() || hcSignature() !== sig) return gone();
+                    typesetSt.busy.done = done + 1; typesetDraw(); due = false;
+                    drawnAt = sliceAt = performance.now();
+                  }
                 }
                 if (r.off) { typesetSt.off.set(plan.key, r.off); return end(false); }
                 r.pitches.forEach((p) => lines.set(p[0], (lines.get(p[0]) || 0) + p[1]));
@@ -62268,7 +62283,8 @@
         pivSetLine();
         if (state.printTypeset === false || (piv.model.typeset && !piv.model.typeset.missing && !piv.model.typeset.off && printCountKnown())) return;
         if (piv.model.typeset && piv.model.typeset.off) return;
-        piv.setting = typesetFollow("piv", () => {
+        piv.setting = typesetFollow("piv", (line) => {
+          if (line) { pivSetLine(); return; }
           if (!$("modalPrintView").classList.contains("open") || !piv.model) { typesetSt.views.delete("piv"); return; }
           const pr = pivSpreadPages(piv.model, piv.spread), was = pr.left || pr.right;
           piv.model = buildPrintViewModel();

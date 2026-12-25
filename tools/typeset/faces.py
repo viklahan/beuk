@@ -13,7 +13,8 @@
     python3 tools/typeset/faces.py [the renderer's fonts, default /usr/share/fonts/truetype/beuk]
 
 Run it when deploy/renderer/fonts.lock changes (the fonts: node deploy/renderer/fetch-fonts.mjs), and measure PRINT again:
-tools/typeset/parity.mjs --faces. Needs fontTools and brotli. The fonts are under the SIL Open Font License 1.1
+tools/typeset/parity.mjs on a book set in each family; one whose lines differ from the PDF's belongs in PRINT. Needs
+fontTools and brotli. The fonts are under the SIL Open Font License 1.1
 (client/assets/fonts/README.md lists them); so are these files."""
 import base64
 import io

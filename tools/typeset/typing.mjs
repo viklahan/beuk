@@ -41,7 +41,7 @@ for (const arg of args) {
   const at = list[Math.floor(list.length / 2)].i;
   await page.locator(`#structureList .sec-item[data-index="${at}"]`).click();
   await page.waitForSelector(`#manuscript[data-section="${at}"] .ms-editor`, { state: 'attached', timeout: 30000 });
-  await page.selectOption('#deviceSelect', 'hardcover').catch(() => page.locator('[data-device="hardcover"]').first().click());
+  await page.selectOption('#deviceBar', 'hardcover');
   await page.waitForSelector('#hcToggle', { state: 'visible' });
   await page.click('#hcToChapter');
   await page.waitForTimeout(1500);

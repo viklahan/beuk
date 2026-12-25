@@ -10,11 +10,11 @@
    - the script most of the book is written in: padding text keeps one Hebrew letter from reading as a Hebrew book
      here; the whole book is judged by host.ts (bookOff);
    - a section's notes: their heights, measured here as the renderer measures them, one line box each.
-   tests in studio/e2e/typeset-parity.mjs hold the result against the renderer's PDF, line by line.
+   tests in tools/typeset/parity.mjs hold the result against the renderer's PDF, line by line.
 
    The frame is sandboxed without allow-same-origin: it can reach neither the studio nor its storage, its own policy
    runs no script but this one, and Chrome gives it a process of its own, so setting a page never waits for a keystroke
-   nor a keystroke for a page (measured: studio/e2e/typeset-typing.mjs). */
+   nor a keystroke for a page (measured: tools/typeset/typing.mjs). */
 import { typeset, type Request } from '../../../src/typeset/dom/adapter.js';
 import { noteRoom, sectionNotes, type NoteRoom } from './notes.js';
 import type { FromFrame, SectionPages, ToFrame } from './protocol.js';
