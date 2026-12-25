@@ -7548,6 +7548,9 @@ async function w7aOne(ctx, origin) {
   await w7aWait(one, () => typeof cloud !== 'undefined' && cloud.available && !!cloud.user, null, 30_000);
   return one;
 }
+/** The sign-in dialog puts the cursor in its email box a moment after it opens: typed before that, the password can
+    land in the email box. */
+const authReady = (page) => page.waitForFunction(() => document.activeElement?.id === 'authEmail', null, { timeout: 15_000 });
 /** waitForFunction, which on a timeout says where the shelf stood (the cloud fields, the sync line, the open dialogs). */
 const w7aNet = new WeakMap();
 async function w7aWait(page, fn, arg, timeout = 60_000) {
@@ -9622,6 +9625,7 @@ async function lockcopySignIn(srv) {
       if (app === 'two') await p.click('#btnAccount');
       else await p.evaluate(() => openAuth()); // eslint-disable-line no-undef
       await p.waitForSelector('#modalAuth.open');
+      await authReady(p);
       await p.fill('#authEmail', email);
       await p.fill('#authPassword', W7A_PW);
       const mark = reqs.length;
@@ -10227,7 +10231,7 @@ const tsDialog = (page) => page.evaluate(() => {
 async function tsOpenSignIn(page) {
   await page.click('#btnAccount');
   await page.waitForSelector('#modalAuth.open', { timeout: 15_000 });
-  await page.waitForTimeout(100);
+  await authReady(page);
 }
 async function tsPassword(page, email) {
   await page.fill('#authEmail', email);

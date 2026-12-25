@@ -61659,7 +61659,9 @@
         let d = typesetSt.doc;
         /* (the baked halves of an across painting arrive after the book is drawn: another print document) */
         const baked = printPressCache ? printPressCache.size : 0;
-        if (!d || d.sig !== sig || d.baked !== baked) {
+        /* (the same book opened again, or an undo back to it, is the same print document with sections of its own) */
+        const here = d ? new Set(state.sections) : null;
+        if (!d || d.sig !== sig || d.baked !== baked || d.list.some((e) => !here.has(e.s))) {
           const doc = buildPrintDocForPress();
           const runOns = printPoemRunOns(doc.secs.map((x) => x.s));
           const book = { css: doc.css, lang: doc.lang, dir: doc.dir, config: {}, footnotes: doc.notes, text: doc.secs.map((x) => x.html) };
@@ -92022,6 +92024,32 @@
             } finally {
               $("modalPrintView").classList.remove("open");
               piv.guides = keepGuides; piv.zoom = keepZoom;
+              applyBookDoc(keepDoc); renderPrintControls();
+            }
+          } },
+        { id: "print.typeset.same-book", feature: "print", name: "Page view: the same book opened again, or an undo back to it, is drawn with the pages already set (its sections are new objects; its text is the same)",
+          async run() {
+            const host = await typesetHost();
+            if (!host) return scVerdict(true, "skipped: this browser has no typesetting frame");
+            const keepDoc = JSON.parse(JSON.stringify(serializeBook())), keepHost = typesetSt.host;
+            const bad = [];
+            try {
+              ctFixture("en", true);
+              typesetSt.host = host;
+              if (!(await typesetFill())) return scVerdict(false, "the engine set nothing: " + (typesetSt.failed || "no reason given"));
+              const seen = () => { const m = buildPrintViewModel(); return m.pages.length + " pages, " + m.typeset.set.size + " set, " + m.typeset.missing + " missing"; };
+              const sig = hcSignature(), first = seen();
+              const again = (what, change) => {
+                change();
+                if (hcSignature() !== sig) { bad.push(what + ": no longer the same book"); return; }
+                let now; try { now = seen(); } catch (e) { now = String(e); }
+                if (now !== first) bad.push(what + ": " + now + " (was " + first + ")");
+              };
+              again("every section new", () => { state.sections = state.sections.map((x) => JSON.parse(JSON.stringify(x))); });
+              again("one section new", () => { const k = state.sections.length - 1; state.sections[k] = JSON.parse(JSON.stringify(state.sections[k])); });
+              return scVerdict(bad.length === 0, bad.length ? bad.join("; ") : first + ", and the same with every section, then one, a new object");
+            } finally {
+              typesetSt.host = keepHost;
               applyBookDoc(keepDoc); renderPrintControls();
             }
           } }
