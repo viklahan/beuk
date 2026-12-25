@@ -32,9 +32,9 @@ export type Measure = (style: number, text: string) => number;
 /* How much of each character stands outside the measure at the end and at the start of a line (hang: 1) — the small,
    light marks, whose edge the eye reads as a dent. */
 const HANG_END: Record<string, number> = {
-  '-': 0.5, '‐': 0.55, '‑': 0.5, ',': 0.55, '.': 0.55, ';': 0.3, ':': 0.3, '!': 0.1, '?': 0.08, '’': 0.4, '”': 0.35, "'": 0.4, '"': 0.35, '»': 0.2, '–': 0.15, '—': 0.08, '…': 0.1,
+  '-': 0.5, '‐': 0.55, '‑': 0.5, ',': 0.55, '.': 0.55, ';': 0.3, ':': 0.3, '!': 0.1, '?': 0.08, '’': 0.4, '”': 0.35, "'": 0.4, '"': 0.35, '»': 0.2, '“': 0.35, '‘': 0.4, '›': 0.2, '–': 0.15, '—': 0.08, '…': 0.1,
 };
-const HANG_START: Record<string, number> = { '‘': 0.35, '“': 0.35, "'": 0.35, '"': 0.35, '«': 0.2, '—': 0.05 };
+const HANG_START: Record<string, number> = { '‘': 0.35, '“': 0.35, "'": 0.35, '"': 0.35, '«': 0.2, '„': 0.35, '‚': 0.35, '»': 0.2, '‹': 0.2, '—': 0.05 };
 
 const SPACE = /[ \t\n\r\f]/;
 const LETTER = /\p{L}/u;
@@ -76,8 +76,9 @@ export function wordBreaks(word: string, o: TypesetOptions, hyphenatorAt: (i: nu
       if (!h || w.length < o.hyphens.minWord) continue;
       const capital = w[0] !== w[0].toLowerCase();
       if (w.slice(1) !== w.slice(1).toLowerCase()) continue; // all capitals, McDonald
-      if (capital && w.length < o.hyphens.minCapital) continue;
-      for (const q of h(w)) put(m.index + q, true, capital ? PENALTY.capital : q < 3 || w.length - q < 3 ? PENALTY.shortStub : PENALTY.hyphen);
+      const name = capital && !h.capitals;
+      if (name && w.length < o.hyphens.minCapital) continue;
+      for (const q of h(w)) put(m.index + q, true, name ? PENALTY.capital : q < 3 || w.length - q < 3 ? PENALTY.shortStub : PENALTY.hyphen);
     }
   }
   return [...found.values()].sort((x, y) => x[0] - y[0]);
