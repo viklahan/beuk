@@ -7,7 +7,7 @@
  */
 import { compose } from "./compose.js";
 import type { LanguageModel } from "./language.js";
-import { boxOf, frameOf, picture, type Box, type Frame, type ShapeReader } from "./shape.js";
+import { boxOf, frameOf, isBox, isSpeck, picture, type Box, type Frame, type ShapeReader } from "./shape.js";
 import type { GlyphShape, LegacyDocument, LegacyFont } from "./types.js";
 
 /** One code of one font, and what is thought of it. */
@@ -35,40 +35,20 @@ export interface Solution {
   fonts: { id: string; name: string; kind: "legacy" | "plain" | "no shapes"; codes: number; frame: Frame | null; note?: string }[];
 }
 
-const SHAPE_WEIGHT = +(globalThis.process?.env?.SW ?? 3);
+const SHAPE_WEIGHT = 3;
 const SHAPE_FLOOR = -11;
 const BAD = 9;
+const CLAIM = -3;
 /** However often a code is used, the words speak with the weight of this many: an unusual spelling repeated all over a
  *  book is still one habit of its writer, not hundreds of proofs. */
-const VOICES = +(globalThis.process?.env?.VO ?? 2);
+const VOICES = 2;
 /** Two codes that look different seldom mean the same. */
-const TWICE = +(globalThis.process?.env?.TW ?? 10);
+const TWICE = 10;
 
 /** Letters a font for an Indian script hardly ever holds: the drawing must be very clear. */
 function unlikely(label: string): number {
   if (/^[A-Za-z]$/.test(label)) return 2.5;
   return "|_\\~<>@#©§°{}".includes(label) ? 3 : 0;
-}
-
-/** Ink smaller than any dot of a letter: some fonts pad their letters with such specks. */
-function isSpeck(s: GlyphShape): boolean {
-  const b = boxOf(s.contours);
-  return !b || (b.x1 - b.x0 < 0.03 && b.y1 - b.y0 < 0.03);
-}
-
-/** The hollow upright box that stands for "no such letter". */
-function isBox(s: GlyphShape): boolean {
-  if (s.contours.length !== 2) return false;
-  return s.contours.every((c) => {
-    if (c.length < 8 || c.length > 14) return false;
-    const b = boxOf([c]);
-    if (!b) return false;
-    for (let i = 0; i < c.length; i += 2) {
-      const onX = Math.min(Math.abs(c[i] - b.x0), Math.abs(c[i] - b.x1)), onY = Math.min(Math.abs(c[i + 1] - b.y0), Math.abs(c[i + 1] - b.y1));
-      if (onX > 0.01 || onY > 0.01) return false;
-    }
-    return b.y1 - b.y0 > 0.25;
-  });
 }
 
 const HABIT = 0.2;
@@ -161,6 +141,12 @@ export class Solver {
         const list = Array.from(look, (v, i) => ({ label: this.reader.labels[i], shape: Math.max(v - unlikely(this.reader.labels[i]), SHAPE_FLOOR) * SHAPE_WEIGHT }))
           .sort((a, b) => b.shape - a.shape);
         const cut = list.filter((c, i) => i < 8 || (i < 40 && c.shape > -9));
+        // a font that claims Devanagari for a code is heard, not believed: such claims are often broken
+        if (/^[\u0900-\u097f]+$/.test(said)) {
+          const own = cut.find((c) => c.label === said);
+          if (own) own.shape = Math.max(own.shape, CLAIM * SHAPE_WEIGHT); else cut.push({ label: said, shape: CLAIM * SHAPE_WEIGHT });
+          cut.sort((a, b) => b.shape - a.shape);
+        }
         this.codes.push({ font: id, code, count: n, fixed: false, label: cut[0].label, candidates: cut, margin: 0, second: "" });
       }
     }
@@ -177,14 +163,14 @@ export class Solver {
     const base = frameOf(boxes, weight);
     if (!base) return { kind: "no shapes", frame: null, looks };
     const h = base.top - base.foot;
-    const often = [...codes].sort((a, b) => count.get(b)! - count.get(a)!).slice(0, 24);
+    const often = [...codes].sort((a, b) => count.get(b)! - count.get(a)!).slice(0, 12);
     const mean = (f: Frame) => {
       let s = 0;
       for (const c of often) { const im = picture(font.shapes.get(c)!, f); if (im) s += Math.max(...this.reader.read(im)); }
       return s / often.length;
     };
     let frame = base, best = mean(base);
-    for (const [t, b] of [[0, 0.06], [0, -0.06], [0.07, 0], [-0.07, 0], [0.35, 0], [0.5, 0]]) {
+    if (best < -0.6) for (const [t, b] of [[0, 0.06], [0, -0.06], [0.07, 0], [-0.07, 0], [0.35, 0], [0.5, 0]]) {
       const f = { top: base.top + t * h, foot: base.foot + b * h };
       const s = mean(f);
       if (s > best + 0.12) { best = s; frame = f; }
@@ -203,8 +189,7 @@ export class Solver {
         if (rank < 6) agree++;
       }
     }
-    const devanagariSaid = codes.filter((c) => /[\u0900-\u097f]/.test(font.said.get(c) ?? "")).length;
-    const plain = (asked >= 1 && agree > 0.5 * asked) || devanagariSaid > 0.5 * codes.length;
+    const plain = (asked >= 1 && agree > 0.5 * asked) || /wingding|webding|dingbat|symbol/i.test(font.name);
     return { kind: plain ? "plain" : "legacy", frame, looks };
   }
 

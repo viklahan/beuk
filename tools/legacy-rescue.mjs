@@ -2,6 +2,7 @@
 /* Legacy Indian fonts to Unicode, from the command line.
 
      node tools/legacy-rescue.mjs <file.pdf|file.docx> [--out text.txt] [--report report.json] [--fonts <file|folder>]
+          [--pages 1-20]
 
    The text goes to --out, or to standard output. Words it is unsure of stand in ⟦ ⟧. --fonts names the book's own font
    files for a Word file that does not carry them; a folder called <file>.fonts beside the file is found by itself. */
@@ -14,7 +15,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 const args = process.argv.slice(2);
 const opt = (n) => { const i = args.indexOf(n); return i < 0 ? undefined : args.splice(i, 2)[1]; };
-const out = opt("--out"), report = opt("--report"), fontsAt = opt("--fonts"), dump = opt("--dump");
+const out = opt("--out"), report = opt("--report"), fontsAt = opt("--fonts"), dump = opt("--dump"), pages = opt("--pages");
 const file = args[0];
 if (!file || !existsSync(file)) {
   console.error("usage: node tools/legacy-rescue.mjs <file.pdf|file.docx> [--out text.txt] [--report report.json] [--fonts <file|folder>]");
@@ -34,7 +35,7 @@ if (input[0] === 0x25 && input[1] === 0x50) {
   await import(join(dir, "pdf.worker.min.mjs"));
   await import(join(dir, "pdf.min.mjs"));
   const { readPdf } = await load("pdf.ts");
-  doc = await readPdf(globalThis.pdfjsLib, input);
+  doc = await readPdf(globalThis.pdfjsLib, input, pages ? { from: +pages.split("-")[0], to: +(pages.split("-")[1] ?? pages) } : undefined);
 } else if (input[0] === 0x50 && input[1] === 0x4b) {
   const { readDocx } = await load("docx.ts");
   const beside = fontsAt ?? join(dirname(file), basename(file, extname(file)) + ".fonts");

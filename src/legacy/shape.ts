@@ -262,3 +262,24 @@ export class ShapeReader {
     return x;
   }
 }
+
+/** Ink smaller than any dot of a letter: some fonts pad their letters with such specks. */
+export function isSpeck(s: GlyphShape): boolean {
+  const b = boxOf(s.contours);
+  return !b || (b.x1 - b.x0 < 0.03 && b.y1 - b.y0 < 0.03);
+}
+
+/** The hollow upright box that stands for "no such letter". */
+export function isBox(s: GlyphShape): boolean {
+  if (s.contours.length !== 2) return false;
+  return s.contours.every((c) => {
+    if (c.length < 8 || c.length > 14) return false;
+    const b = boxOf([c]);
+    if (!b) return false;
+    for (let i = 0; i < c.length; i += 2) {
+      const onX = Math.min(Math.abs(c[i] - b.x0), Math.abs(c[i] - b.x1)), onY = Math.min(Math.abs(c[i + 1] - b.y0), Math.abs(c[i + 1] - b.y1));
+      if (onX > 0.01 || onY > 0.01) return false;
+    }
+    return b.y1 - b.y0 > 0.25;
+  });
+}

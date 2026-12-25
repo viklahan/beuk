@@ -6,6 +6,7 @@
  */
 import type { Glyph, GlyphShape, LegacyDocument, LegacyFont } from "./types.js";
 import { Pen } from "./outline.js";
+import { isBox, isSpeck } from "./shape.js";
 
 type Matrix = [number, number, number, number, number, number];
 const times = (a: Matrix, b: Matrix): Matrix => [
@@ -14,10 +15,12 @@ const times = (a: Matrix, b: Matrix): Matrix => [
   a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5],
 ];
 interface PdfGlyph { originalCharCode: number; fontChar: string; unicode: string; width: number; isSpace: boolean; accent?: unknown }
-interface Placed { font: string; code: number; x: number; y: number; end: number; size: number; page: number; space: boolean }
+interface Placed { font: string; code: number; x: number; y: number; end: number; size: number; page: number; space: boolean;
+  /** Where its ink stops: some fonts give a letter less room than it takes and fill up with an empty code. */
+  ink: number }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export async function readPdf(lib: any, data: Uint8Array): Promise<LegacyDocument> {
+export async function readPdf(lib: any, data: Uint8Array, pages?: { from: number; to: number }): Promise<LegacyDocument> {
   const task = lib.getDocument({
     data, verbosity: 0, useWasm: false, fontExtraProperties: true, disableFontFace: true, useSystemFonts: false,
   });
@@ -25,11 +28,12 @@ export async function readPdf(lib: any, data: Uint8Array): Promise<LegacyDocumen
   const fonts = new Map<string, LegacyFont>();
   const notes: string[] = [];
   const lines: Placed[][] = [];
-  let turned = 0, type3 = 0;
+  const inkOf = new Map<GlyphShape, number>();
+  let turned = 0, type3 = 0, boxes = 0;
   try {
     const OPS = lib.OPS;
     const byIdentity = new Map<string, LegacyFont>();
-    for (let n = 1; n <= doc.numPages; n++) {
+    for (let n = Math.max(1, pages?.from ?? 1); n <= Math.min(doc.numPages, pages?.to ?? Infinity); n++) {
       const page = await doc.getPage(n);
       const ops = await page.getOperatorList();
       const local = new Map<string, { font: LegacyFont; matrix: number[]; type3: boolean }>();
@@ -94,8 +98,12 @@ export async function readPdf(lib: any, data: Uint8Array): Promise<LegacyDocumen
           tm = times(tm, [1, 0, 0, 1, adv, 0]);
           if (Math.abs(m[1]) > 0.1 * em || m[0] <= 0) { turned++; continue; }
           if (m[4] < view[0] - 2 || m[4] > view[2] + 2 || m[5] < view[1] - 2 || m[5] > view[3] + 2) continue;
-          const blank = !f.font.shapes.get(code)!.contours.length;
-          placed.push({ font: f.font.id, code, x: m[4], y: m[5], end: e[4], size: em, page: n, space: blank && !f.type3 });
+          const drawn = f.font.shapes.get(code)!;
+          let far = inkOf.get(drawn);
+          if (far === undefined) inkOf.set(drawn, (far = isSpeck(drawn) || isBox(drawn) ? -Infinity : reach(drawn)));
+          const blank = far === -Infinity;
+          if (blank && drawn.contours.length && isBox(drawn)) boxes++;
+          placed.push({ font: f.font.id, code, x: m[4], y: m[5], end: e[4], size: em, page: n, space: blank && !f.type3, ink: m[4] + Math.max(0, far) * m[0] });
         }
       };
       for (let i = 0; i < ops.fnArray.length; i++) {
@@ -131,8 +139,16 @@ export async function readPdf(lib: any, data: Uint8Array): Promise<LegacyDocumen
     }
   } finally { await task.destroy(); }
   if (turned) notes.push(`${turned} letters set sideways were left out`);
+  if (boxes) notes.push(`${boxes} codes have no letter in their font (an empty box) and were read as blanks`);
   if (type3) notes.push(`${type3} letters are drawn by small programs (Type 3 font) and their shapes were not read`);
   return { kind: "pdf", fonts, paragraphs: toParagraphs(lines), notes };
+}
+
+/** How far right the body of a letter goes. What hangs over the headline or under the foot does not fill a space. */
+function reach(s: GlyphShape): number {
+  let far = 0;
+  for (const c of s.contours) for (let k = 0; k < c.length; k += 2) if (c[k + 1] > 0.05 && c[k + 1] < 0.42) far = Math.max(far, c[k]);
+  return far;
 }
 
 /** Letters to lines. The order of drawing is the order of typing, and it is kept inside each run of a line. */
@@ -153,11 +169,13 @@ function toLines(placed: Placed[]): Placed[][] {
   return lines.map((l) => {
     const runs = l.runs.filter((r) => r.length);
     // letters printed twice at the same place (a false bold) count once
-    const out: Placed[] = [];
+    const out: Placed[] = [], drawn = new Map<string, Placed[]>();
     runs.sort((a, b) => a[0].x - b[0].x);
     for (const g of runs.flat()) {
-      const twin = out.slice(-12).some((o) => o.code === g.code && o.font === g.font && Math.abs(o.x - g.x) < 0.06 * g.size && Math.abs(o.y - g.y) < 0.06 * g.size && !g.space);
-      if (!twin) out.push(g);
+      const key = g.font + "\n" + g.code, before = drawn.get(key) ?? [];
+      if (before.some((o) => Math.abs(o.x - g.x) < 0.08 * g.size && Math.abs(o.y - g.y) < 0.08 * g.size)) continue;
+      before.push(g); drawn.set(key, before);
+      out.push(g);
     }
     return out;
   }).filter((l) => l.some((g) => !g.space));
@@ -167,9 +185,11 @@ function toLines(placed: Placed[]): Placed[][] {
 function toParagraphs(lines: Placed[][]): Glyph[][] {
   const done = lines.map((l) => {
     const out: Glyph[] = [];
-    let end = NaN;
+    let end = NaN, ink = NaN;
     for (const g of l) {
-      const gap = g.x - end;
+      const gap = g.x - Math.max(end, ink);
+      // an empty code under the ink of the letter before it is no space
+      if (g.space && g.end <= ink + 0.05 * g.size) { end = Math.max(end, g.end); continue; }
       const spaced = out.length > 0 && out[out.length - 1].code === -1;
       if (g.space) { if (!spaced && out.length && (g.end - g.x > 0.08 * g.size || gap > 0.08 * g.size)) out.push({ font: g.font, code: -1, x: g.x, y: g.y, size: g.size, page: g.page }); }
       else {
@@ -177,10 +197,11 @@ function toParagraphs(lines: Placed[][]): Glyph[][] {
         out.push({ font: g.font, code: g.code, x: g.x, y: g.y, size: g.size, page: g.page });
       }
       end = Number.isNaN(end) || g.space ? g.end : Math.max(end, g.end);
+      if (!g.space) ink = Number.isNaN(ink) ? g.ink : Math.max(ink, g.ink);
     }
     while (out.length && out[out.length - 1].code === -1) out.pop();
-    const ink = l.filter((g) => !g.space);
-    return { out, x: ink[0].x, end: Math.max(...ink.map((g) => g.end)), y: ink[0].y, size: Math.max(...ink.map((g) => g.size)), page: ink[0].page };
+    const seen = l.filter((g) => !g.space);
+    return { out, x: seen[0].x, end: Math.max(...seen.map((g) => g.end)), y: seen[0].y, size: Math.max(...seen.map((g) => g.size)), page: seen[0].page };
   }).filter((l) => l.out.length);
   const right = Math.max(...done.map((l) => l.end)), left = Math.min(...done.map((l) => l.x));
   const paras: Glyph[][] = [];
