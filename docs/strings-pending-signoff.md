@@ -25,6 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
+Last updated 2026-12-25 (section 84 added: fine typesetting, 23 keys, 14 UNSIGNED drafts by Claude).
 Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
 Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
@@ -35214,3 +35215,421 @@ V, 2026-12-22, on an import that put a whole book in its Preface: "such blatant 
 - **mr** मराठी *(UNSIGNED)*: `या EPUB च्या यादीतील {n} पाने फाइलमध्ये नाहीत, त्यामुळे त्यांचे शब्द तुमच्या पुस्तकात नाहीत`
 - **ja** 日本語 *(UNSIGNED)*: `このEPUBが挙げている{n}ページがファイルになく、その言葉は本に入っていません`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `此 EPUB 列出的 {n} 个页面不在文件中，因此其中的文字不在您的书里`
+
+## 84. Fine typesetting: the switch, the page count, what the previews and a finished PDF say (23 keys, new, 2026-12-25 — all 14 non-English packs UNSIGNED)
+
+The setting that sets a book the old way again, where the page count comes from, and where a page on screen may differ from the PDF. All 14 translations are drafts by Claude; no native speaker has read them.
+
+### `ft.title`
+
+- **en** (source): Fine typesetting
+- **es** Español *(UNSIGNED)*: `Composición fina`
+- **fr** Français *(UNSIGNED)*: `Composition fine`
+- **de** Deutsch *(UNSIGNED)*: `Feinsatz`
+- **it** Italiano *(UNSIGNED)*: `Composizione fine`
+- **pt** Português *(UNSIGNED)*: `Composição fina`
+- **nl** Nederlands *(UNSIGNED)*: `Fijn zetwerk`
+- **pl** Polski *(UNSIGNED)*: `Staranny skład`
+- **ru** Русский *(UNSIGNED)*: `Тонкая вёрстка`
+- **tr** Türkçe *(UNSIGNED)*: `İnce dizgi`
+- **ar** العربية *(UNSIGNED)*: `تنضيد دقيق`
+- **hi** हिन्दी *(UNSIGNED)*: `बारीक टाइपसेटिंग`
+- **mr** मराठी *(UNSIGNED)*: `सूक्ष्म अक्षरजुळणी`
+- **ja** 日本語 *(UNSIGNED)*: `高品位組版`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `精细排版`
+
+### `ft.desc`
+
+- **en** (source): Sets each paragraph as a whole: even word spaces, fewer divided words, facing pages that end level. It can change the page count. Turned off, this book is set the way Beuk set it before.
+- **es** Español *(UNSIGNED)*: `Compone cada párrafo como un todo: espacios uniformes entre palabras, menos palabras partidas y páginas enfrentadas que terminan a la misma altura. Puede cambiar el número de páginas. Desactivada, este libro se compone como Beuk lo hacía antes.`
+- **fr** Français *(UNSIGNED)*: `Compose chaque paragraphe comme un tout : espaces réguliers entre les mots, moins de mots coupés, pages en regard qui finissent à la même hauteur. Le nombre de pages peut changer. Désactivée, ce livre est composé comme Beuk le faisait avant.`
+- **de** Deutsch *(UNSIGNED)*: `Setzt jeden Absatz als Ganzes: gleichmäßige Wortabstände, weniger getrennte Wörter, gegenüberliegende Seiten, die auf gleicher Höhe enden. Die Seitenzahl kann sich ändern. Ausgeschaltet wird dieses Buch so gesetzt, wie Beuk es früher getan hat.`
+- **it** Italiano *(UNSIGNED)*: `Compone ogni paragrafo nel suo insieme: spazi regolari tra le parole, meno parole divise, pagine affiancate che finiscono alla stessa altezza. Il numero di pagine può cambiare. Se disattivata, questo libro viene composto come Beuk faceva prima.`
+- **pt** Português *(UNSIGNED)*: `Compõe cada parágrafo como um todo: espaços regulares entre palavras, menos palavras divididas e páginas opostas que terminam à mesma altura. O número de páginas pode mudar. Desativada, este livro é composto como o Beuk fazia antes.`
+- **nl** Nederlands *(UNSIGNED)*: `Zet elke alinea als één geheel: gelijkmatige woordspaties, minder afgebroken woorden en tegenover elkaar liggende pagina’s die op gelijke hoogte eindigen. Het aantal pagina’s kan veranderen. Uitgeschakeld wordt dit boek gezet zoals Beuk dat eerder deed.`
+- **pl** Polski *(UNSIGNED)*: `Składa każdy akapit jako całość: równe odstępy między wyrazami, mniej podzielonych słów, sąsiednie strony kończące się na tej samej wysokości. Liczba stron może się zmienić. Po wyłączeniu książka jest składana tak, jak Beuk robił to wcześniej.`
+- **ru** Русский *(UNSIGNED)*: `Верстает каждый абзац целиком: ровные пробелы между словами, меньше переносов, соседние страницы заканчиваются на одной высоте. Число страниц может измениться. Если выключить, книга верстается так, как Beuk делал это раньше.`
+- **tr** Türkçe *(UNSIGNED)*: `Her paragrafı bir bütün olarak dizer: eşit sözcük aralıkları, daha az bölünen sözcük, aynı hizada biten karşılıklı sayfalar. Sayfa sayısı değişebilir. Kapatıldığında bu kitap Beuk’un önceden dizdiği gibi dizilir.`
+- **ar** العربية *(UNSIGNED)*: `ينضّد كل فقرة ككل: مسافات متساوية بين الكلمات، وكلمات مقسومة أقل، وصفحات متقابلة تنتهي على الارتفاع نفسه. قد يتغيّر عدد الصفحات. عند إيقافه يُنضَّد هذا الكتاب كما كان Beuk يفعل سابقًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `हर पैराग्राफ़ को एक साथ सेट करती है: शब्दों के बीच बराबर जगह, कम टूटे शब्द, और आमने-सामने के पन्ने एक ही ऊँचाई पर खत्म। पन्नों की संख्या बदल सकती है। बंद करने पर यह किताब वैसे ही सेट होती है जैसे Beuk पहले करता था।`
+- **mr** मराठी *(UNSIGNED)*: `प्रत्येक परिच्छेद एकसंध जुळवते: शब्दांमध्ये समान जागा, कमी तुटलेले शब्द आणि समोरासमोरची पाने एकाच उंचीवर संपतात. पानांची संख्या बदलू शकते. बंद केल्यास हे पुस्तक Beuk पूर्वी जसे जुळवत असे तसेच जुळवले जाते.`
+- **ja** 日本語 *(UNSIGNED)*: `段落全体を一度に組みます。単語の間隔がそろい、行末で分かれる単語が減り、見開きの両ページが同じ高さで終わります。ページ数が変わることがあります。オフにすると、この本は以前の Beuk の組み方になります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `把每个段落作为整体来排：词距均匀，断开的单词更少，左右两页底部对齐。页数可能会变。关闭后，本书按 Beuk 以前的方式排版。`
+
+### `ft.aria`
+
+- **en** (source): Toggle fine typesetting
+- **es** Español *(UNSIGNED)*: `Activar o desactivar la composición fina`
+- **fr** Français *(UNSIGNED)*: `Activer ou désactiver la composition fine`
+- **de** Deutsch *(UNSIGNED)*: `Feinsatz ein- oder ausschalten`
+- **it** Italiano *(UNSIGNED)*: `Attiva o disattiva la composizione fine`
+- **pt** Português *(UNSIGNED)*: `Ativar ou desativar a composição fina`
+- **nl** Nederlands *(UNSIGNED)*: `Fijn zetwerk aan- of uitzetten`
+- **pl** Polski *(UNSIGNED)*: `Włącz lub wyłącz staranny skład`
+- **ru** Русский *(UNSIGNED)*: `Включить или выключить тонкую вёрстку`
+- **tr** Türkçe *(UNSIGNED)*: `İnce dizgiyi aç veya kapat`
+- **ar** العربية *(UNSIGNED)*: `تشغيل التنضيد الدقيق أو إيقافه`
+- **hi** हिन्दी *(UNSIGNED)*: `बारीक टाइपसेटिंग चालू या बंद करें`
+- **mr** मराठी *(UNSIGNED)*: `सूक्ष्म अक्षरजुळणी चालू किंवा बंद करा`
+- **ja** 日本語 *(UNSIGNED)*: `高品位組版のオン／オフ`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `开启或关闭精细排版`
+
+### `ft.count`
+
+- **en** (source): The PDF has {n} pages.
+- **es** Español *(UNSIGNED)*: `El PDF tiene {n} páginas.`
+- **fr** Français *(UNSIGNED)*: `Le PDF compte {n} pages.`
+- **de** Deutsch *(UNSIGNED)*: `Das PDF hat {n} Seiten.`
+- **it** Italiano *(UNSIGNED)*: `Il PDF ha {n} pagine.`
+- **pt** Português *(UNSIGNED)*: `O PDF tem {n} páginas.`
+- **nl** Nederlands *(UNSIGNED)*: `De pdf heeft {n} pagina’s.`
+- **pl** Polski *(UNSIGNED)*: `Liczba stron w pliku PDF: {n}.`
+- **ru** Русский *(UNSIGNED)*: `Страниц в PDF: {n}.`
+- **tr** Türkçe *(UNSIGNED)*: `PDF {n} sayfa.`
+- **ar** العربية *(UNSIGNED)*: `عدد صفحات ملف PDF: {n}.`
+- **hi** हिन्दी *(UNSIGNED)*: `PDF में {n} पन्ने हैं।`
+- **mr** मराठी *(UNSIGNED)*: `PDF मध्ये {n} पाने आहेत.`
+- **ja** 日本語 *(UNSIGNED)*: `PDF は {n} ページです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `PDF 共 {n} 页。`
+
+### `ft.moved`
+
+- **en** (source): The last PDF of this book had {was} pages. This one has {now}. The spine follows the page count, so make the cover again before you upload.
+- **es** Español *(UNSIGNED)*: `El último PDF de este libro tenía {was} páginas. Este tiene {now}. El lomo depende del número de páginas, así que vuelve a hacer la cubierta antes de subirla.`
+- **fr** Français *(UNSIGNED)*: `Le dernier PDF de ce livre comptait {was} pages. Celui-ci en compte {now}. Le dos dépend du nombre de pages : refaites la couverture avant de l’envoyer.`
+- **de** Deutsch *(UNSIGNED)*: `Das letzte PDF dieses Buches hatte {was} Seiten. Dieses hat {now}. Der Buchrücken richtet sich nach der Seitenzahl, erstellen Sie den Umschlag also neu, bevor Sie ihn hochladen.`
+- **it** Italiano *(UNSIGNED)*: `L’ultimo PDF di questo libro aveva {was} pagine. Questo ne ha {now}. Il dorso dipende dal numero di pagine, quindi rifai la copertina prima di caricarla.`
+- **pt** Português *(UNSIGNED)*: `O último PDF deste livro tinha {was} páginas. Este tem {now}. A lombada depende do número de páginas, por isso volte a fazer a capa antes de a enviar.`
+- **nl** Nederlands *(UNSIGNED)*: `De vorige pdf van dit boek had {was} pagina’s. Deze heeft er {now}. De rug volgt het aantal pagina’s, dus maak het omslag opnieuw voordat u het uploadt.`
+- **pl** Polski *(UNSIGNED)*: `Ostatni PDF tej książki miał stron: {was}. Ten ma: {now}. Grzbiet zależy od liczby stron, więc przed przesłaniem przygotuj okładkę ponownie.`
+- **ru** Русский *(UNSIGNED)*: `В прошлом PDF этой книги было страниц: {was}. В этом: {now}. Корешок зависит от числа страниц, поэтому сделайте обложку заново, прежде чем загружать её.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu kitabın son PDF’i {was} sayfaydı. Bu {now} sayfa. Sırt genişliği sayfa sayısına bağlıdır, bu yüzden yüklemeden önce kapağı yeniden yapın.`
+- **ar** العربية *(UNSIGNED)*: `كان عدد صفحات آخر ملف PDF لهذا الكتاب {was}. وهو الآن {now}. يتبع عرضُ الكعب عددَ الصفحات، فأعد إنشاء الغلاف قبل الرفع.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस किताब की पिछली PDF में {was} पन्ने थे। इसमें {now} हैं। स्पाइन पन्नों की संख्या पर चलती है, इसलिए अपलोड करने से पहले कवर दोबारा बनाएँ।`
+- **mr** मराठी *(UNSIGNED)*: `या पुस्तकाच्या मागील PDF मध्ये {was} पाने होती. यात {now} आहेत. कणा पानांच्या संख्येवर ठरतो, म्हणून अपलोड करण्यापूर्वी मुखपृष्ठ पुन्हा बनवा.`
+- **ja** 日本語 *(UNSIGNED)*: `この本の前回の PDF は {was} ページでした。今回は {now} ページです。背幅はページ数で決まるため、アップロードする前に表紙を作り直してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `本书上一个 PDF 有 {was} 页，这一个有 {now} 页。书脊宽度取决于页数，请重新制作封面后再上传。`
+
+### `ft.left`
+
+- **en** (source): Set the old way: {list}.
+- **es** Español *(UNSIGNED)*: `Compuesto a la manera anterior: {list}.`
+- **fr** Français *(UNSIGNED)*: `Composé à l’ancienne manière : {list}.`
+- **de** Deutsch *(UNSIGNED)*: `Auf die alte Weise gesetzt: {list}.`
+- **it** Italiano *(UNSIGNED)*: `Composto alla vecchia maniera: {list}.`
+- **pt** Português *(UNSIGNED)*: `Composto à maneira antiga: {list}.`
+- **nl** Nederlands *(UNSIGNED)*: `Op de oude manier gezet: {list}.`
+- **pl** Polski *(UNSIGNED)*: `Złożone po staremu: {list}.`
+- **ru** Русский *(UNSIGNED)*: `Свёрстано по-старому: {list}.`
+- **tr** Türkçe *(UNSIGNED)*: `Eski yöntemle dizildi: {list}.`
+- **ar** العربية *(UNSIGNED)*: `نُضِّد بالطريقة القديمة: {list}.`
+- **hi** हिन्दी *(UNSIGNED)*: `पुराने तरीके से सेट: {list}।`
+- **mr** मराठी *(UNSIGNED)*: `जुन्या पद्धतीने जुळवले: {list}.`
+- **ja** 日本語 *(UNSIGNED)*: `以前の方法で組みました：{list}。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `按旧方式排版：{list}。`
+
+### `ft.off`
+
+- **en** (source): This book was set the old way: {why}.
+- **es** Español *(UNSIGNED)*: `Este libro se compuso a la manera anterior: {why}.`
+- **fr** Français *(UNSIGNED)*: `Ce livre a été composé à l’ancienne manière : {why}.`
+- **de** Deutsch *(UNSIGNED)*: `Dieses Buch wurde auf die alte Weise gesetzt: {why}.`
+- **it** Italiano *(UNSIGNED)*: `Questo libro è stato composto alla vecchia maniera: {why}.`
+- **pt** Português *(UNSIGNED)*: `Este livro foi composto à maneira antiga: {why}.`
+- **nl** Nederlands *(UNSIGNED)*: `Dit boek is op de oude manier gezet: {why}.`
+- **pl** Polski *(UNSIGNED)*: `Ta książka została złożona po staremu: {why}.`
+- **ru** Русский *(UNSIGNED)*: `Эта книга свёрстана по-старому: {why}.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu kitap eski yöntemle dizildi: {why}.`
+- **ar** العربية *(UNSIGNED)*: `نُضِّد هذا الكتاب بالطريقة القديمة: {why}.`
+- **hi** हिन्दी *(UNSIGNED)*: `यह किताब पुराने तरीके से सेट हुई: {why}।`
+- **mr** मराठी *(UNSIGNED)*: `हे पुस्तक जुन्या पद्धतीने जुळवले: {why}.`
+- **ja** 日本語 *(UNSIGNED)*: `この本は以前の方法で組みました：{why}。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `本书按旧方式排版：{why}。`
+
+### `ft.why.lang`
+
+- **en** (source): fine typesetting does not cover this language yet
+- **es** Español *(UNSIGNED)*: `la composición fina aún no cubre este idioma`
+- **fr** Français *(UNSIGNED)*: `la composition fine ne prend pas encore en charge cette langue`
+- **de** Deutsch *(UNSIGNED)*: `der Feinsatz deckt diese Sprache noch nicht ab`
+- **it** Italiano *(UNSIGNED)*: `la composizione fine non copre ancora questa lingua`
+- **pt** Português *(UNSIGNED)*: `a composição fina ainda não abrange este idioma`
+- **nl** Nederlands *(UNSIGNED)*: `fijn zetwerk ondersteunt deze taal nog niet`
+- **pl** Polski *(UNSIGNED)*: `staranny skład nie obsługuje jeszcze tego języka`
+- **ru** Русский *(UNSIGNED)*: `тонкая вёрстка пока не поддерживает этот язык`
+- **tr** Türkçe *(UNSIGNED)*: `ince dizgi bu dili henüz kapsamıyor`
+- **ar** العربية *(UNSIGNED)*: `لا يشمل التنضيد الدقيق هذه اللغة بعد`
+- **hi** हिन्दी *(UNSIGNED)*: `बारीक टाइपसेटिंग में यह भाषा अभी शामिल नहीं है`
+- **mr** मराठी *(UNSIGNED)*: `सूक्ष्म अक्षरजुळणीत ही भाषा अजून नाही`
+- **ja** 日本語 *(UNSIGNED)*: `高品位組版はこの言語にまだ対応していません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `精细排版尚不支持这种语言`
+
+### `ft.why.wide`
+
+- **en** (source): something in it is wider than the page
+- **es** Español *(UNSIGNED)*: `algo en él es más ancho que la página`
+- **fr** Français *(UNSIGNED)*: `un élément est plus large que la page`
+- **de** Deutsch *(UNSIGNED)*: `etwas darin ist breiter als die Seite`
+- **it** Italiano *(UNSIGNED)*: `qualcosa al suo interno è più largo della pagina`
+- **pt** Português *(UNSIGNED)*: `algo nele é mais largo do que a página`
+- **nl** Nederlands *(UNSIGNED)*: `iets erin is breder dan de pagina`
+- **pl** Polski *(UNSIGNED)*: `coś w niej jest szersze niż strona`
+- **ru** Русский *(UNSIGNED)*: `что-то в ней шире страницы`
+- **tr** Türkçe *(UNSIGNED)*: `içindeki bir şey sayfadan geniş`
+- **ar** العربية *(UNSIGNED)*: `فيه عنصر أعرض من الصفحة`
+- **hi** हिन्दी *(UNSIGNED)*: `इसमें कुछ पन्ने से चौड़ा है`
+- **mr** मराठी *(UNSIGNED)*: `यातील काहीतरी पानापेक्षा रुंद आहे`
+- **ja** 日本語 *(UNSIGNED)*: `ページより幅の広いものがあります`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `其中有内容比页面更宽`
+
+### `ft.why.layout`
+
+- **en** (source): it holds a layout fine typesetting does not handle yet
+- **es** Español *(UNSIGNED)*: `tiene un diseño que la composición fina aún no maneja`
+- **fr** Français *(UNSIGNED)*: `il contient une mise en page que la composition fine ne gère pas encore`
+- **de** Deutsch *(UNSIGNED)*: `es enthält ein Layout, das der Feinsatz noch nicht beherrscht`
+- **it** Italiano *(UNSIGNED)*: `contiene un layout che la composizione fine non gestisce ancora`
+- **pt** Português *(UNSIGNED)*: `contém uma disposição que a composição fina ainda não suporta`
+- **nl** Nederlands *(UNSIGNED)*: `het bevat een opmaak die fijn zetwerk nog niet aankan`
+- **pl** Polski *(UNSIGNED)*: `zawiera układ, którego staranny skład jeszcze nie obsługuje`
+- **ru** Русский *(UNSIGNED)*: `здесь есть макет, с которым тонкая вёрстка пока не справляется`
+- **tr** Türkçe *(UNSIGNED)*: `ince dizginin henüz desteklemediği bir düzen içeriyor`
+- **ar** العربية *(UNSIGNED)*: `فيه تخطيط لا يدعمه التنضيد الدقيق بعد`
+- **hi** हिन्दी *(UNSIGNED)*: `इसमें ऐसा लेआउट है जिसे बारीक टाइपसेटिंग अभी नहीं सँभालती`
+- **mr** मराठी *(UNSIGNED)*: `यात असा लेआउट आहे जो सूक्ष्म अक्षरजुळणी अजून हाताळत नाही`
+- **ja** 日本語 *(UNSIGNED)*: `高品位組版がまだ扱えないレイアウトがあります`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `其中有精细排版尚不能处理的版式`
+
+### `ft.why.notes`
+
+- **en** (source): its notes do not fit the page this way
+- **es** Español *(UNSIGNED)*: `sus notas no caben así en la página`
+- **fr** Français *(UNSIGNED)*: `ses notes ne tiennent pas ainsi dans la page`
+- **de** Deutsch *(UNSIGNED)*: `die Anmerkungen passen so nicht auf die Seite`
+- **it** Italiano *(UNSIGNED)*: `le sue note non entrano così nella pagina`
+- **pt** Português *(UNSIGNED)*: `as suas notas não cabem assim na página`
+- **nl** Nederlands *(UNSIGNED)*: `de noten passen zo niet op de pagina`
+- **pl** Polski *(UNSIGNED)*: `przypisy nie mieszczą się w ten sposób na stronie`
+- **ru** Русский *(UNSIGNED)*: `сноски так не помещаются на странице`
+- **tr** Türkçe *(UNSIGNED)*: `notları bu şekilde sayfaya sığmıyor`
+- **ar** العربية *(UNSIGNED)*: `لا تتسع الصفحة لحواشيه بهذه الطريقة`
+- **hi** हिन्दी *(UNSIGNED)*: `इसके नोट इस तरह पन्ने पर नहीं समाते`
+- **mr** मराठी *(UNSIGNED)*: `याच्या टिपा अशा प्रकारे पानावर मावत नाहीत`
+- **ja** 日本語 *(UNSIGNED)*: `この方法では注がページに収まりません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这样排时注释放不进页面`
+
+### `ft.why.fit`
+
+- **en** (source): a picture or block does not fit the page this way
+- **es** Español *(UNSIGNED)*: `una imagen o un bloque no cabe así en la página`
+- **fr** Français *(UNSIGNED)*: `une image ou un bloc ne tient pas ainsi dans la page`
+- **de** Deutsch *(UNSIGNED)*: `ein Bild oder Block passt so nicht auf die Seite`
+- **it** Italiano *(UNSIGNED)*: `un’immagine o un blocco non entra così nella pagina`
+- **pt** Português *(UNSIGNED)*: `uma imagem ou um bloco não cabe assim na página`
+- **nl** Nederlands *(UNSIGNED)*: `een afbeelding of blok past zo niet op de pagina`
+- **pl** Polski *(UNSIGNED)*: `obraz lub blok nie mieści się w ten sposób na stronie`
+- **ru** Русский *(UNSIGNED)*: `картинка или блок так не помещается на странице`
+- **tr** Türkçe *(UNSIGNED)*: `bir resim veya blok bu şekilde sayfaya sığmıyor`
+- **ar** العربية *(UNSIGNED)*: `لا تتسع الصفحة لصورة أو كتلة فيه بهذه الطريقة`
+- **hi** हिन्दी *(UNSIGNED)*: `कोई चित्र या हिस्सा इस तरह पन्ने पर नहीं समाता`
+- **mr** मराठी *(UNSIGNED)*: `एखादे चित्र किंवा भाग अशा प्रकारे पानावर मावत नाही`
+- **ja** 日本語 *(UNSIGNED)*: `この方法では画像またはブロックがページに収まりません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这样排时某张图片或某个区块放不进页面`
+
+### `ft.why.failed`
+
+- **en** (source): setting it did not work this time
+- **es** Español *(UNSIGNED)*: `esta vez no se pudo componer`
+- **fr** Français *(UNSIGNED)*: `la composition n’a pas abouti cette fois`
+- **de** Deutsch *(UNSIGNED)*: `das Setzen hat diesmal nicht geklappt`
+- **it** Italiano *(UNSIGNED)*: `questa volta la composizione non è riuscita`
+- **pt** Português *(UNSIGNED)*: `desta vez não foi possível compor`
+- **nl** Nederlands *(UNSIGNED)*: `het zetten is deze keer niet gelukt`
+- **pl** Polski *(UNSIGNED)*: `tym razem skład się nie udał`
+- **ru** Русский *(UNSIGNED)*: `в этот раз сверстать не удалось`
+- **tr** Türkçe *(UNSIGNED)*: `bu kez dizilemedi`
+- **ar** العربية *(UNSIGNED)*: `لم ينجح التنضيد هذه المرة`
+- **hi** हिन्दी *(UNSIGNED)*: `इस बार सेट नहीं हो पाया`
+- **mr** मराठी *(UNSIGNED)*: `या वेळी जुळवता आले नाही`
+- **ja** 日本語 *(UNSIGNED)*: `今回は組むことができませんでした`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这次未能排好`
+
+### `ft.setting`
+
+- **en** (source): Setting the pages: {done} of {total} sections done. Lines and page numbers can still move.
+- **es** Español *(UNSIGNED)*: `Componiendo las páginas: {done} de {total} secciones listas. Las líneas y los números de página aún pueden moverse.`
+- **fr** Français *(UNSIGNED)*: `Composition des pages : {done} sections sur {total} terminées. Les lignes et les numéros de page peuvent encore bouger.`
+- **de** Deutsch *(UNSIGNED)*: `Seiten werden gesetzt: {done} von {total} Abschnitten fertig. Zeilen und Seitenzahlen können sich noch verschieben.`
+- **it** Italiano *(UNSIGNED)*: `Composizione delle pagine: {done} sezioni su {total} pronte. Righe e numeri di pagina possono ancora spostarsi.`
+- **pt** Português *(UNSIGNED)*: `A compor as páginas: {done} de {total} secções prontas. As linhas e os números de página ainda podem mudar.`
+- **nl** Nederlands *(UNSIGNED)*: `Pagina’s worden gezet: {done} van {total} onderdelen klaar. Regels en paginanummers kunnen nog verschuiven.`
+- **pl** Polski *(UNSIGNED)*: `Składanie stron: gotowe sekcje {done} z {total}. Wiersze i numery stron mogą się jeszcze przesunąć.`
+- **ru** Русский *(UNSIGNED)*: `Вёрстка страниц: готово разделов {done} из {total}. Строки и номера страниц ещё могут сдвинуться.`
+- **tr** Türkçe *(UNSIGNED)*: `Sayfalar diziliyor: {total} bölümden {done} tanesi hazır. Satırlar ve sayfa numaraları hâlâ kayabilir.`
+- **ar** العربية *(UNSIGNED)*: `يجري تنضيد الصفحات: اكتمل {done} من {total} من الأقسام. قد تتحرك الأسطر وأرقام الصفحات بعد.`
+- **hi** हिन्दी *(UNSIGNED)*: `पन्ने सेट हो रहे हैं: {total} में से {done} हिस्से तैयार। पंक्तियाँ और पेज नंबर अभी खिसक सकते हैं।`
+- **mr** मराठी *(UNSIGNED)*: `पाने जुळवत आहे: {total} पैकी {done} विभाग तयार. ओळी आणि पान क्रमांक अजून हलू शकतात.`
+- **ja** 日本語 *(UNSIGNED)*: `ページを組んでいます：{total} セクション中 {done} 完了。行とページ番号はまだ動くことがあります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `正在排版：共 {total} 个部分，已完成 {done} 个。行和页码仍可能变动。`
+
+### `ft.same`
+
+- **en** (source): Every page here is set by the same engine as the print-ready PDF.
+- **es** Español *(UNSIGNED)*: `Todas estas páginas se componen con el mismo motor que el PDF listo para imprenta.`
+- **fr** Français *(UNSIGNED)*: `Toutes ces pages sont composées par le même moteur que le PDF prêt pour l’imprimeur.`
+- **de** Deutsch *(UNSIGNED)*: `Jede Seite hier ist mit derselben Satztechnik gesetzt wie das druckfertige PDF.`
+- **it** Italiano *(UNSIGNED)*: `Ogni pagina qui è composta dallo stesso motore del PDF pronto per la stampa.`
+- **pt** Português *(UNSIGNED)*: `Todas estas páginas são compostas pelo mesmo motor do PDF pronto para impressão.`
+- **nl** Nederlands *(UNSIGNED)*: `Elke pagina hier is gezet door dezelfde zetmotor als de drukklare pdf.`
+- **pl** Polski *(UNSIGNED)*: `Wszystkie strony są tu składane tym samym mechanizmem co PDF gotowy do druku.`
+- **ru** Русский *(UNSIGNED)*: `Все страницы здесь свёрстаны тем же механизмом, что и PDF для типографии.`
+- **tr** Türkçe *(UNSIGNED)*: `Buradaki her sayfa, baskıya hazır PDF ile aynı dizgi motoruyla dizildi.`
+- **ar** العربية *(UNSIGNED)*: `كل صفحة هنا منضّدة بالمحرّك نفسه الذي يصنع ملف PDF الجاهز للطباعة.`
+- **hi** हिन्दी *(UNSIGNED)*: `यहाँ हर पन्ना उसी इंजन से सेट है जिससे छपाई-तैयार PDF बनती है।`
+- **mr** मराठी *(UNSIGNED)*: `इथले प्रत्येक पान छपाईसाठी तयार PDF च्याच इंजिनने जुळवले आहे.`
+- **ja** 日本語 *(UNSIGNED)*: `ここにあるすべてのページは、印刷用 PDF と同じエンジンで組まれています。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这里的每一页都由制作可印刷 PDF 的同一引擎排版。`
+
+### `ft.drafts`
+
+- **en** (source): Laid out by this browser, so lines and page breaks can differ from the PDF: {list}.
+- **es** Español *(UNSIGNED)*: `Compuesto por este navegador, así que las líneas y los saltos de página pueden diferir del PDF: {list}.`
+- **fr** Français *(UNSIGNED)*: `Mis en page par ce navigateur, les lignes et les sauts de page peuvent donc différer du PDF : {list}.`
+- **de** Deutsch *(UNSIGNED)*: `Von diesem Browser umbrochen, Zeilen und Seitenumbrüche können daher vom PDF abweichen: {list}.`
+- **it** Italiano *(UNSIGNED)*: `Impaginato da questo browser, quindi righe e interruzioni di pagina possono differire dal PDF: {list}.`
+- **pt** Português *(UNSIGNED)*: `Paginado por este navegador, por isso as linhas e as quebras de página podem diferir do PDF: {list}.`
+- **nl** Nederlands *(UNSIGNED)*: `Opgemaakt door deze browser, dus regels en pagina-einden kunnen afwijken van de pdf: {list}.`
+- **pl** Polski *(UNSIGNED)*: `Złożone przez tę przeglądarkę, więc wiersze i podziały stron mogą się różnić od PDF: {list}.`
+- **ru** Русский *(UNSIGNED)*: `Разложено этим браузером, поэтому строки и разрывы страниц могут отличаться от PDF: {list}.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu tarayıcı tarafından yerleştirildi, bu yüzden satırlar ve sayfa sonları PDF’ten farklı olabilir: {list}.`
+- **ar** العربية *(UNSIGNED)*: `رتّبها هذا المتصفح، فقد تختلف الأسطر وفواصل الصفحات عن ملف PDF: {list}.`
+- **hi** हिन्दी *(UNSIGNED)*: `इन्हें इस ब्राउज़र ने सजाया है, इसलिए पंक्तियाँ और पेज ब्रेक PDF से अलग हो सकते हैं: {list}।`
+- **mr** मराठी *(UNSIGNED)*: `हे या ब्राउझरने मांडले आहे, म्हणून ओळी आणि पानांचे खंड PDF पेक्षा वेगळे असू शकतात: {list}.`
+- **ja** 日本語 *(UNSIGNED)*: `このブラウザが割り付けたため、行や改ページが PDF と異なることがあります：{list}。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `由此浏览器排版，因此行和分页可能与 PDF 不同：{list}。`
+
+### `ft.noengine`
+
+- **en** (source): The pages could not be set in this browser, so lines and page numbers can differ from the PDF.
+- **es** Español *(UNSIGNED)*: `No se pudieron componer las páginas en este navegador, así que las líneas y los números de página pueden diferir del PDF.`
+- **fr** Français *(UNSIGNED)*: `Les pages n’ont pas pu être composées dans ce navigateur : les lignes et les numéros de page peuvent différer du PDF.`
+- **de** Deutsch *(UNSIGNED)*: `Die Seiten konnten in diesem Browser nicht gesetzt werden, Zeilen und Seitenzahlen können daher vom PDF abweichen.`
+- **it** Italiano *(UNSIGNED)*: `Non è stato possibile comporre le pagine in questo browser, quindi righe e numeri di pagina possono differire dal PDF.`
+- **pt** Português *(UNSIGNED)*: `Não foi possível compor as páginas neste navegador, por isso as linhas e os números de página podem diferir do PDF.`
+- **nl** Nederlands *(UNSIGNED)*: `De pagina’s konden in deze browser niet worden gezet, dus regels en paginanummers kunnen afwijken van de pdf.`
+- **pl** Polski *(UNSIGNED)*: `Nie udało się złożyć stron w tej przeglądarce, więc wiersze i numery stron mogą się różnić od PDF.`
+- **ru** Русский *(UNSIGNED)*: `Не удалось сверстать страницы в этом браузере, поэтому строки и номера страниц могут отличаться от PDF.`
+- **tr** Türkçe *(UNSIGNED)*: `Sayfalar bu tarayıcıda dizilemedi, bu yüzden satırlar ve sayfa numaraları PDF’ten farklı olabilir.`
+- **ar** العربية *(UNSIGNED)*: `تعذّر تنضيد الصفحات في هذا المتصفح، فقد تختلف الأسطر وأرقام الصفحات عن ملف PDF.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस ब्राउज़र में पन्ने सेट नहीं हो पाए, इसलिए पंक्तियाँ और पेज नंबर PDF से अलग हो सकते हैं।`
+- **mr** मराठी *(UNSIGNED)*: `या ब्राउझरमध्ये पाने जुळवता आली नाहीत, म्हणून ओळी आणि पान क्रमांक PDF पेक्षा वेगळे असू शकतात.`
+- **ja** 日本語 *(UNSIGNED)*: `このブラウザではページを組めなかったため、行とページ番号が PDF と異なることがあります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `无法在此浏览器中排版，因此行和页码可能与 PDF 不同。`
+
+### `ft.offHere`
+
+- **en** (source): Fine typesetting is off for this book. This browser lays out the pages, so lines and page numbers can differ from the PDF.
+- **es** Español *(UNSIGNED)*: `La composición fina está desactivada en este libro. Este navegador compone las páginas, así que las líneas y los números de página pueden diferir del PDF.`
+- **fr** Français *(UNSIGNED)*: `La composition fine est désactivée pour ce livre. Ce navigateur met les pages en forme : les lignes et les numéros de page peuvent différer du PDF.`
+- **de** Deutsch *(UNSIGNED)*: `Der Feinsatz ist für dieses Buch ausgeschaltet. Dieser Browser umbricht die Seiten, Zeilen und Seitenzahlen können daher vom PDF abweichen.`
+- **it** Italiano *(UNSIGNED)*: `La composizione fine è disattivata per questo libro. Le pagine sono impaginate da questo browser, quindi righe e numeri di pagina possono differire dal PDF.`
+- **pt** Português *(UNSIGNED)*: `A composição fina está desativada neste livro. É este navegador que pagina, por isso as linhas e os números de página podem diferir do PDF.`
+- **nl** Nederlands *(UNSIGNED)*: `Fijn zetwerk staat uit voor dit boek. Deze browser maakt de pagina’s op, dus regels en paginanummers kunnen afwijken van de pdf.`
+- **pl** Polski *(UNSIGNED)*: `Staranny skład jest wyłączony dla tej książki. Strony układa ta przeglądarka, więc wiersze i numery stron mogą się różnić od PDF.`
+- **ru** Русский *(UNSIGNED)*: `Тонкая вёрстка для этой книги выключена. Страницы раскладывает этот браузер, поэтому строки и номера страниц могут отличаться от PDF.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu kitap için ince dizgi kapalı. Sayfaları bu tarayıcı yerleştiriyor, bu yüzden satırlar ve sayfa numaraları PDF’ten farklı olabilir.`
+- **ar** العربية *(UNSIGNED)*: `التنضيد الدقيق متوقف لهذا الكتاب. يرتّب هذا المتصفح الصفحات، فقد تختلف الأسطر وأرقام الصفحات عن ملف PDF.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस किताब के लिए बारीक टाइपसेटिंग बंद है। पन्ने यह ब्राउज़र सजाता है, इसलिए पंक्तियाँ और पेज नंबर PDF से अलग हो सकते हैं।`
+- **mr** मराठी *(UNSIGNED)*: `या पुस्तकासाठी सूक्ष्म अक्षरजुळणी बंद आहे. पाने हा ब्राउझर मांडतो, म्हणून ओळी आणि पान क्रमांक PDF पेक्षा वेगळे असू शकतात.`
+- **ja** 日本語 *(UNSIGNED)*: `この本では高品位組版がオフです。このブラウザがページを割り付けるため、行とページ番号が PDF と異なることがあります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `本书已关闭精细排版。页面由此浏览器排列，因此行和页码可能与 PDF 不同。`
+
+### `ft.hintPdf`
+
+- **en** (source): {n} pages, counted in your last print-ready PDF.
+- **es** Español *(UNSIGNED)*: `{n} páginas, contadas en tu último PDF listo para imprenta.`
+- **fr** Français *(UNSIGNED)*: `{n} pages, comptées dans votre dernier PDF prêt pour l’imprimeur.`
+- **de** Deutsch *(UNSIGNED)*: `{n} Seiten, gezählt in Ihrem letzten druckfertigen PDF.`
+- **it** Italiano *(UNSIGNED)*: `{n} pagine, contate nel tuo ultimo PDF pronto per la stampa.`
+- **pt** Português *(UNSIGNED)*: `{n} páginas, contadas no seu último PDF pronto para impressão.`
+- **nl** Nederlands *(UNSIGNED)*: `{n} pagina’s, geteld in uw laatste drukklare pdf.`
+- **pl** Polski *(UNSIGNED)*: `Liczba stron: {n}, policzona w ostatnim pliku PDF gotowym do druku.`
+- **ru** Русский *(UNSIGNED)*: `Страниц: {n}, подсчитано в последнем PDF для типографии.`
+- **tr** Türkçe *(UNSIGNED)*: `{n} sayfa, son baskıya hazır PDF’inizde sayıldı.`
+- **ar** العربية *(UNSIGNED)*: `عدد الصفحات {n}، محسوب من آخر ملف PDF جاهز للطباعة.`
+- **hi** हिन्दी *(UNSIGNED)*: `{n} पन्ने, आपकी पिछली छपाई-तैयार PDF में गिने गए।`
+- **mr** मराठी *(UNSIGNED)*: `{n} पाने, तुमच्या मागील छपाईसाठी तयार PDF मध्ये मोजलेली.`
+- **ja** 日本語 *(UNSIGNED)*: `{n} ページ（前回の印刷用 PDF で数えた値）。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 页，取自你上一个可印刷 PDF。`
+
+### `ft.hintSet`
+
+- **en** (source): {n} pages, counted from the pages as they are set now. The print-ready PDF confirms it.
+- **es** Español *(UNSIGNED)*: `{n} páginas, contadas en las páginas tal como están compuestas ahora. El PDF listo para imprenta lo confirma.`
+- **fr** Français *(UNSIGNED)*: `{n} pages, comptées sur les pages telles qu’elles sont composées maintenant. Le PDF prêt pour l’imprimeur le confirme.`
+- **de** Deutsch *(UNSIGNED)*: `{n} Seiten, gezählt an den Seiten, wie sie jetzt gesetzt sind. Das druckfertige PDF bestätigt es.`
+- **it** Italiano *(UNSIGNED)*: `{n} pagine, contate sulle pagine come sono composte ora. Il PDF pronto per la stampa lo conferma.`
+- **pt** Português *(UNSIGNED)*: `{n} páginas, contadas nas páginas tal como estão compostas agora. O PDF pronto para impressão confirma-o.`
+- **nl** Nederlands *(UNSIGNED)*: `{n} pagina’s, geteld op de pagina’s zoals ze nu zijn gezet. De drukklare pdf bevestigt het.`
+- **pl** Polski *(UNSIGNED)*: `Liczba stron: {n}, policzona na stronach w ich obecnym składzie. Potwierdzi ją PDF gotowy do druku.`
+- **ru** Русский *(UNSIGNED)*: `Страниц: {n}, подсчитано по страницам в их нынешней вёрстке. PDF для типографии подтвердит это число.`
+- **tr** Türkçe *(UNSIGNED)*: `{n} sayfa, sayfaların şu anki dizgisinden sayıldı. Baskıya hazır PDF bunu doğrular.`
+- **ar** العربية *(UNSIGNED)*: `عدد الصفحات {n}، محسوب من الصفحات كما هي منضّدة الآن. ويؤكده ملف PDF الجاهز للطباعة.`
+- **hi** हिन्दी *(UNSIGNED)*: `{n} पन्ने, अभी सेट हुए पन्नों से गिने गए। छपाई-तैयार PDF इसकी पुष्टि करती है।`
+- **mr** मराठी *(UNSIGNED)*: `{n} पाने, आता जुळवलेल्या पानांवरून मोजलेली. छपाईसाठी तयार PDF याची खात्री करते.`
+- **ja** 日本語 *(UNSIGNED)*: `{n} ページ（現在組まれているページから数えた値）。印刷用 PDF で確定します。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 页，按当前排好的页面计数。可印刷 PDF 会予以确认。`
+
+### `ft.hintMine`
+
+- **en** (source): You typed {mine} pages, but the book has {n}. Clear this field to use the real count, or the spine will be the wrong width.
+- **es** Español *(UNSIGNED)*: `Escribiste {mine} páginas, pero el libro tiene {n}. Vacía este campo para usar el número real, o el lomo tendrá un ancho equivocado.`
+- **fr** Français *(UNSIGNED)*: `Vous avez saisi {mine} pages, mais le livre en compte {n}. Videz ce champ pour utiliser le nombre réel, sinon la largeur du dos sera fausse.`
+- **de** Deutsch *(UNSIGNED)*: `Sie haben {mine} Seiten eingegeben, das Buch hat aber {n}. Leeren Sie dieses Feld, um die echte Zahl zu verwenden, sonst wird der Buchrücken falsch breit.`
+- **it** Italiano *(UNSIGNED)*: `Hai scritto {mine} pagine, ma il libro ne ha {n}. Svuota questo campo per usare il numero reale, altrimenti il dorso avrà la larghezza sbagliata.`
+- **pt** Português *(UNSIGNED)*: `Escreveu {mine} páginas, mas o livro tem {n}. Limpe este campo para usar o número real, ou a lombada ficará com a largura errada.`
+- **nl** Nederlands *(UNSIGNED)*: `U hebt {mine} pagina’s ingevuld, maar het boek heeft er {n}. Maak dit veld leeg om het echte aantal te gebruiken, anders krijgt de rug de verkeerde breedte.`
+- **pl** Polski *(UNSIGNED)*: `Wpisana liczba stron to {mine}, ale książka ma ich {n}. Wyczyść to pole, aby użyć prawdziwej liczby, inaczej grzbiet będzie miał złą szerokość.`
+- **ru** Русский *(UNSIGNED)*: `Вы указали страниц: {mine}, но в книге их {n}. Очистите это поле, чтобы взять настоящее число, иначе ширина корешка будет неверной.`
+- **tr** Türkçe *(UNSIGNED)*: `{mine} sayfa yazdınız ama kitap {n} sayfa. Gerçek sayıyı kullanmak için bu alanı boşaltın, yoksa sırt genişliği yanlış olur.`
+- **ar** العربية *(UNSIGNED)*: `كتبتَ {mine} صفحة، لكن عدد صفحات الكتاب {n}. أفرغ هذا الحقل لاستخدام العدد الحقيقي، وإلا كان عرض الكعب خاطئًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `आपने {mine} पन्ने लिखे हैं, पर किताब में {n} हैं। असली संख्या के लिए यह खाना खाली करें, नहीं तो स्पाइन की चौड़ाई गलत होगी।`
+- **mr** मराठी *(UNSIGNED)*: `तुम्ही {mine} पाने लिहिली आहेत, पण पुस्तकात {n} आहेत. खरी संख्या वापरण्यासाठी हे खाते रिकामे करा, नाहीतर कण्याची रुंदी चुकेल.`
+- **ja** 日本語 *(UNSIGNED)*: `入力は {mine} ページですが、本は {n} ページです。実際のページ数を使うにはこの欄を空にしてください。そのままでは背幅が正しくなりません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `你填写了 {mine} 页，但本书有 {n} 页。清空此栏即可使用实际页数，否则书脊宽度会出错。`
+
+### `ft.unchecked`
+
+- **en** (source): Set by the same engine as the print-ready PDF. We have not checked this browser against the PDF line by line, so a line can still differ.
+- **es** Español *(UNSIGNED)*: `Compuesto con el mismo motor que el PDF listo para imprenta. No hemos comparado este navegador con el PDF línea por línea, así que alguna línea puede diferir.`
+- **fr** Français *(UNSIGNED)*: `Composé par le même moteur que le PDF prêt pour l’imprimeur. Nous n’avons pas comparé ce navigateur au PDF ligne par ligne : une ligne peut encore différer.`
+- **de** Deutsch *(UNSIGNED)*: `Mit derselben Satztechnik gesetzt wie das druckfertige PDF. Diesen Browser haben wir nicht Zeile für Zeile mit dem PDF verglichen, eine Zeile kann also noch abweichen.`
+- **it** Italiano *(UNSIGNED)*: `Composto dallo stesso motore del PDF pronto per la stampa. Non abbiamo confrontato questo browser con il PDF riga per riga, quindi qualche riga può ancora differire.`
+- **pt** Português *(UNSIGNED)*: `Composto pelo mesmo motor do PDF pronto para impressão. Não comparámos este navegador com o PDF linha a linha, por isso uma linha ainda pode diferir.`
+- **nl** Nederlands *(UNSIGNED)*: `Gezet door dezelfde zetmotor als de drukklare pdf. We hebben deze browser niet regel voor regel met de pdf vergeleken, dus een regel kan nog afwijken.`
+- **pl** Polski *(UNSIGNED)*: `Złożone tym samym mechanizmem co PDF gotowy do druku. Nie porównaliśmy tej przeglądarki z PDF wiersz po wierszu, więc jakiś wiersz może się jeszcze różnić.`
+- **ru** Русский *(UNSIGNED)*: `Свёрстано тем же механизмом, что и PDF для типографии. Мы не сверяли этот браузер с PDF построчно, поэтому отдельная строка может отличаться.`
+- **tr** Türkçe *(UNSIGNED)*: `Baskıya hazır PDF ile aynı dizgi motoruyla dizildi. Bu tarayıcıyı PDF ile satır satır karşılaştırmadık, bu yüzden bir satır yine de farklı olabilir.`
+- **ar** العربية *(UNSIGNED)*: `منضّد بالمحرّك نفسه الذي يصنع ملف PDF الجاهز للطباعة. لم نقارن هذا المتصفح بملف PDF سطرًا بسطر، فقد يختلف سطر ما.`
+- **hi** हिन्दी *(UNSIGNED)*: `उसी इंजन से सेट जिससे छपाई-तैयार PDF बनती है। हमने इस ब्राउज़र को PDF से पंक्ति-दर-पंक्ति नहीं मिलाया है, इसलिए कोई पंक्ति अलग हो सकती है।`
+- **mr** मराठी *(UNSIGNED)*: `छपाईसाठी तयार PDF च्याच इंजिनने जुळवले आहे. हा ब्राउझर PDF शी ओळीनुसार ताडून पाहिलेला नाही, म्हणून एखादी ओळ वेगळी असू शकते.`
+- **ja** 日本語 *(UNSIGNED)*: `印刷用 PDF と同じエンジンで組まれています。このブラウザを PDF と一行ずつ照合していないため、行が異なることがあります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `由制作可印刷 PDF 的同一引擎排版。我们尚未逐行将此浏览器与 PDF 核对，因此个别行仍可能不同。`
+
+### `ft.srcSet`
+
+- **en** (source): counted from the pages as set now
+- **es** Español *(UNSIGNED)*: `contadas en las páginas tal como están compuestas ahora`
+- **fr** Français *(UNSIGNED)*: `comptées sur les pages telles que composées maintenant`
+- **de** Deutsch *(UNSIGNED)*: `gezählt an den Seiten, wie sie jetzt gesetzt sind`
+- **it** Italiano *(UNSIGNED)*: `contate sulle pagine come sono composte ora`
+- **pt** Português *(UNSIGNED)*: `contadas nas páginas tal como estão compostas agora`
+- **nl** Nederlands *(UNSIGNED)*: `geteld op de pagina’s zoals ze nu zijn gezet`
+- **pl** Polski *(UNSIGNED)*: `policzone na stronach w ich obecnym składzie`
+- **ru** Русский *(UNSIGNED)*: `подсчитано по страницам в их нынешней вёрстке`
+- **tr** Türkçe *(UNSIGNED)*: `sayfaların şu anki dizgisinden sayıldı`
+- **ar** العربية *(UNSIGNED)*: `محسوبة من الصفحات كما هي منضّدة الآن`
+- **hi** हिन्दी *(UNSIGNED)*: `अभी सेट हुए पन्नों से गिने गए`
+- **mr** मराठी *(UNSIGNED)*: `आता जुळवलेल्या पानांवरून मोजलेली`
+- **ja** 日本語 *(UNSIGNED)*: `現在組まれているページから数えた値`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `按当前排好的页面计数`

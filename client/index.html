@@ -61378,11 +61378,13 @@
       /* The frame's keeper, loaded when pages are first shown; null when this browser cannot (no such file, no frame). */
       let typesetHostLoading = null;
       function typesetHost() {
+        if (typeof window.FontFace !== "function" || !document.fonts) return Promise.resolve(null); /* no way to give the frame its faces */
         if (!typesetHostLoading) {
           typesetHostLoading = new Promise((yes, no) => {
             const el = document.createElement("script");
             el.src = "assets/typeset/host.js";
             el.onload = yes; el.onerror = () => no(new Error("host"));
+            setTimeout(() => no(new Error("time")), 20000); /* (who shows pages waits for this answer) */
             document.head.appendChild(el);
           }).then(() => window.beukTypesetHost.createHost({ document: document, window: window, assets: "assets/typeset/" })).catch(() => { typesetHostLoading = null; return null; });
         }
