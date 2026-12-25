@@ -101,15 +101,17 @@ and uses that, so nothing is lost against the browser's own setting. Indic (Ol C
 and Hebrew books are set; where letters join, only the word spaces give. Scripts written without spaces between words
 (Chinese, Japanese, Thai and others) are not set: `off; reason=script:…`.
 
-A set line is a block of its own, so the browser would order its words without the rest of the paragraph: "(Vernier 14-B)"
-divided after "14-" came out wrong, and "48.20 kg" at the start of an Urdu line as "kg 48.20". The rule is that each line
-shows its characters in the order the undivided paragraph gives them when it is broken there. The levels are worked out
-over the whole paragraph; where a line alone would show another order, the stretches in question are wrapped in a `<span>`
-with their direction. No control character is added, and copied text is the same. The hyphen of a divided word goes with
-the word. Then every paragraph with right-to-left letters is laid out once more undivided and compared, line by line; if a
-single character stands elsewhere, the section is left as the browser sets it (`left=…:order`). Paragraphs that set
-directions by hand (`<bdi>`, `dir` inside them, control marks) are left to the browser from the start, and a paragraph the
-browser sets is not divided between two pages where that would change its order.
+A set line is a block of its own, so the browser would order its words without the rest of the paragraph: "(Vernier
+14-B)" divided after "14-" came out wrong, and "48.20 kg" at the start of an Urdu line as "kg 48.20". The rule is that
+each line shows its characters in the order the undivided paragraph gives them when it is broken there. The levels are
+worked out over the whole paragraph; where a line alone would show another order, the stretches in question are wrapped
+in a `<span>` with their direction. No control character is added, and copied text is the same. The hyphen of a divided
+word goes with the word. Then every paragraph with right-to-left letters is laid out once more undivided and compared,
+line by line; if a single character stands elsewhere, the section is left as the browser sets it (`left=…:order`). A
+line that can only come out one way (letters of the paragraph's own direction, plain signs, no digit, no bracket:
+`oneWay`) is not asked about. Paragraphs that set directions by hand (`<bdi>`, `dir` inside them, control marks) are
+left to the browser from the start, and a paragraph the browser sets is not divided between two pages where that would
+change its order.
 
 ## Tests
 

@@ -20,7 +20,7 @@
    Hostile input: the document is the user's. Its scripts never run, but the names in it can shadow DOM properties
    (`<img name="documentElement">`), in every world; so the root is read through the prototype's own getter, a <form>
    (whose fields shadow its own properties) is never entered, and the caller holds a time limit. */
-import { bidiLevels, explicitMarks, lineLevels, rightToLeft, turns } from '../bidi.js';
+import { bidiLevels, explicitMarks, lineLevels, oneWay, rightToLeft, turns } from '../bidi.js';
 import { typesetOptions, type TypesetOptions } from '../config.js';
 import { Hyphenators, type Hyphenator, type Patterns } from '../hyphenate.js';
 import { composeSparing, type Break, type Setting } from '../lines.js';
@@ -1493,7 +1493,14 @@ const RUNS = /(?:(?=[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\
  *  Every paragraph with letters written from right to left is laid out once more beside its lines, whole and as it was
  *  given, broken at the same places: the browser's own reading of it, not the one the lines were made from. */
 function order(el: Element, blocks: Block[]): string | null {
-  const paras = blocks.filter((b) => b.para?.bidi);
+  // (a line that can only come out one way needs no second opinion: in a novel in Arabic or Hebrew that is most of them)
+  const asked = new Set<Element>();
+  const paras = blocks.filter((b) => {
+    if (!b.para?.bidi) return false;
+    let any = false;
+    for (const l of Array.from(b.el.children)) if (!oneWay(l.textContent!, b.para.bidi.base) || l.querySelector('.bk-d')) { asked.add(l); any = true; }
+    return any;
+  });
   if (!paras.length) return null;
   const host = document.createElement('div');
   host.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;contain:strict;visibility:hidden';
@@ -1538,6 +1545,7 @@ function order(el: Element, blocks: Block[]): string | null {
     for (let i = 0; i < paras.length; i++) {
       const lines = Array.from(paras[i].el.children), as = Array.from(whole[i].children).filter((x) => x.tagName !== 'WBR');
       for (let k = 0; k < lines.length; k++) {
+        if (!asked.has(lines[k])) continue;
         const got = places(lines[k]), want = places(as[k]);
         const by = want.map((_, j) => j).filter((j) => !Number.isNaN(want[j]) && !Number.isNaN(got[j])).sort((x, y) => want[x] - want[y]);
         if (got.length !== want.length || by.some((j, m) => m > 0 && got[j] < got[by[m - 1]] - 0.3 && want[j] > want[by[m - 1]] + 0.3)) return `line ${k + 1} of ${lines.length}: ${(lines[k].textContent ?? '').slice(0, 80)}`;

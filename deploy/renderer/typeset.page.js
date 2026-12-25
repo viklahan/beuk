@@ -76,6 +76,13 @@ var beukTypeset = (() => {
   var RTL = /[\u0590-\u08ff\u200f\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u;
   var rightToLeft = (text) => RTL.test(text);
   var explicitMarks = (text) => /[\u2028-\u202e\u2066-\u2069]/.test(text);
+  var SIGNS = ` \\t\\n\\r\\f\\u00a0\\u00ad\\u200c\\u200d.,;:!?/'"\\u2013\\u2014\\u2018-\\u201e\\u2026\\u2010-`;
+  var RIGHT = "\\u0590-\\u08ff\\ufb1d-\\ufdff\\ufe70-\\ufeff";
+  var ONE_WAY = [
+    new RegExp(`^(?=[^]*(?![${RIGHT}])[\\p{Lu}\\p{Ll}\\p{Lo}])(?:(?![${RIGHT}])\\p{L}|[\\u0300-\\u036f${SIGNS}])+$`, "u"),
+    new RegExp(`^(?=[^]*(?=[${RIGHT}])\\p{Lo})(?:(?=[${RIGHT}])[\\p{L}\\p{Mn}]|[\\u0300-\\u036f\\u060c\\u061b\\u061f\\u06d4${SIGNS}])+$`, "u")
+  ];
+  var oneWay = (line, base) => !/[\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u.test(line) && ONE_WAY[base].test(line);
   function bidiLevels(text, base) {
     const n = text.length, own = base ? "R" : "L", levels = new Uint8Array(n).fill(base);
     const at = [], t = [];
@@ -2592,7 +2599,16 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
   }
   var RUNS = /(?:(?=[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}])\p{L}[\p{M}\u200c\u200d]*[ \t\n]*)+|(?:(?![\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}])\p{L}[\p{M}\u200c\u200d]*[ \t\n]*)+|(?:\p{Nd}\p{M}*)+|[^\s\u00ad\u200b-\u200f]\p{M}*/gu;
   function order(el, blocks) {
-    const paras = blocks.filter((b) => b.para?.bidi);
+    const asked = /* @__PURE__ */ new Set();
+    const paras = blocks.filter((b) => {
+      if (!b.para?.bidi) return false;
+      let any = false;
+      for (const l of Array.from(b.el.children)) if (!oneWay(l.textContent, b.para.bidi.base) || l.querySelector(".bk-d")) {
+        asked.add(l);
+        any = true;
+      }
+      return any;
+    });
     if (!paras.length) return null;
     const host = document.createElement("div");
     host.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;contain:strict;visibility:hidden";
@@ -2636,6 +2652,7 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
       for (let i = 0; i < paras.length; i++) {
         const lines = Array.from(paras[i].el.children), as = Array.from(whole[i].children).filter((x) => x.tagName !== "WBR");
         for (let k = 0; k < lines.length; k++) {
+          if (!asked.has(lines[k])) continue;
           const got = places(lines[k]), want = places(as[k]);
           const by = want.map((_, j) => j).filter((j) => !Number.isNaN(want[j]) && !Number.isNaN(got[j])).sort((x, y) => want[x] - want[y]);
           if (got.length !== want.length || by.some((j, m) => m > 0 && got[j] < got[by[m - 1]] - 0.3 && want[j] > want[by[m - 1]] + 0.3)) return `line ${k + 1} of ${lines.length}: ${(lines[k].textContent ?? "").slice(0, 80)}`;
