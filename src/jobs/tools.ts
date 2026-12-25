@@ -397,20 +397,23 @@ export async function renderPrintPdf(
   outputPath: string,
 ): Promise<ToolOutcome<{ pdfBytes: number; footnotes: FootnoteReport | null }>> {
   const html = await readFile(inputPath);
+  // A book that asks for the typesetting engine may keep the renderer a quarter longer (RENDER_TYPESET_GRACE: its plain
+  // print still has the whole time when the engine gives way), so it is waited for a quarter longer here too.
+  const waitMs = Math.round(config.jobTimeoutMs * (html.includes('<meta name="beuk-typeset"') ? 1.25 : 1));
   let response: Response;
   try {
     response = await fetch(config.rendererUrl!, {
       method: 'POST',
       headers: { 'content-type': 'text/html; charset=utf-8' },
       body: html,
-      signal: AbortSignal.timeout(config.jobTimeoutMs),
+      signal: AbortSignal.timeout(waitMs),
     });
   } catch (err) {
     const name = err instanceof Error ? err.name : '';
     if (name === 'TimeoutError' || name === 'AbortError') {
       return {
         ok: false,
-        error: `The HTML-to-PDF renderer did not finish within ${config.jobTimeoutMs} ms and was stopped.`,
+        error: `The HTML-to-PDF renderer did not finish within ${waitMs} ms and was stopped.`,
       };
     }
     const cause = err instanceof Error && err.cause instanceof Error ? err.cause.message : String(err);
@@ -430,7 +433,7 @@ export async function renderPrintPdf(
       ok: false,
       error:
         name === 'TimeoutError' || name === 'AbortError'
-          ? `The HTML-to-PDF renderer did not finish within ${config.jobTimeoutMs} ms and was stopped.`
+          ? `The HTML-to-PDF renderer did not finish within ${waitMs} ms and was stopped.`
           : 'The HTML-to-PDF renderer dropped the connection before sending a PDF, so no converted file exists.',
     };
   }
