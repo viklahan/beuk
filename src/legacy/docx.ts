@@ -122,7 +122,10 @@ export async function readDocx(data: Uint8Array, extra: { name: string; data: Ui
   let para: Glyph[] = [], run: Fonts = {}, pStyle: string | undefined, rStyle: string | undefined;
   let inRunProps = false, inParaProps = false, inText = false, skip = 0;
   const outer: { para: Glyph[]; pStyle: string | undefined }[] = [];
-  for (const t of tags(main)) {
+  // footnotes and endnotes stand in files of their own, and are read after the body
+  const parts = [main];
+  if (!/<w:(foot|end)note\s/.test(main)) for (const n of ["word/footnotes.xml", "word/endnotes.xml"]) parts.push(text(n));
+  for (const part of parts) for (const t of tags(part)) {
     // text a tracked change took out, and the second copy of a text box, are not the book
     if (t.name === "w:del" || t.name === "mc:Fallback" || t.name === "w:instrText") { if (t.open && !t.close) skip++; else if (!t.open) skip--; }
     if (skip > 0) continue;

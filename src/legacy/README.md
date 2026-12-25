@@ -8,6 +8,7 @@ or Marathi. This folder reads the drawn letters themselves, so it needs no table
 | File | What it does |
 |---|---|
 | `pdf.ts`, `docx.ts`, `sfnt.ts` | which code of which font stands where, and its outline |
+| `layout.ts` | lines, tables, columns and boxes in reading order, by where they stand on the page |
 | `shape.ts` | an outline to a small picture, and a small network that names the piece |
 | `compose.ts` | pieces in drawn order to Unicode in spoken order |
 | `language.ts` | how likely a piece of text is in Hindi or Marathi |
@@ -17,7 +18,8 @@ or Marathi. This folder reads the drawn letters themselves, so it needs no table
 
 ## What it promises
 
-- `rescue(doc, reader, models)` gives `{ text, solution, words, unsure }`. Each font in `solution.fonts` has a `kind`:
+- `rescue(doc, reader, models)` gives `{ text, solution, words, unsure, made }`; `made` says for each word which letters of
+  `doc.paragraphs` it came from. Each font in `solution.fonts` has a `kind`:
   `legacy` (read by its shapes), `table` (its drawings are not in the file; a published table fits the words), `plain`
   (an ordinary font: what the file says is kept) or `unread` (nothing fits: left as typed, every word marked).
 - A letter, font or page that is damaged costs itself only. Its place in the text is `⟦\ufffd⟧` or a marked word, and
@@ -27,16 +29,31 @@ or Marathi. This folder reads the drawn letters themselves, so it needs no table
 - A note in the margin comes as a paragraph of its own, before the paragraph it stands beside when it is on the left,
   after it when it is on the right.
 
+- A page is read by where things stand on it, never by the order the file draws them in:
+  - text beside text, verse in columns, and text beside a table are read one after the other, the left one first; stanzas
+    set left and right in turn are read from the top; a rule or a shaded bar over the page ends the columns above it;
+  - a ruled table goes row by row, each cell whole. The rows are those of the column cut most often, and a cell joined over
+    several rows comes with the first of them;
+  - a ruled box, or a narrow column at the right, is read by itself, after the paragraph it stands beside has ended;
+  - a page with too few lines to show its margins goes by the pages next to it;
+  - a page set on its side or on its head is read upright, and words turned from the rest of the page follow it.
+
+  Two short lists side by side without rules cannot be told from a table, and are read as one. Stacked fractions come as
+  separate lines.
+
 Not done: Bengali, Gujarati and the other scripts; `.doc` and `.rtf`; letters that are pictures of dots; letters set
-sideways; setting the page again from the result and comparing it with the original.
+at a slant (watermarks); setting the page again from the result and comparing it with the original.
 
 ## Data (made by us, no text and no font inside)
 
-- `data/shapes.net`: network weights, trained on letter pieces cut from open fonts (SIL OFL, Google Fonts):
+- `data/shapes.net`: network weights, trained on letter pieces cut from open fonts. From Google Fonts, SIL OFL:
   akshar, amiko, amita, anekdevanagari, arya, asar, baloo2, biryani, dekko, gajrajone, glegoo, gotu, halant,
   ibmplexsansdevanagari, inknutantiqua, jaini, jainipurva, jaldi, khand, khula, kurale, laila, matangi, modak,
   notosansdevanagari, notoserifdevanagari, palanquin, palanquindark, playpensansdeva, poppins, pragatinarrow, rajdhani,
   ranga, rhodiumlibre, sarala, sarpanch, sumana, sura, teko, tillana, vesperlibre, yantramanav, yatraone.
+  For the older shapes of अ झ ण and the figures: the alternate letters inside those same fonts, shobhika (SIL OFL 1.1) and
+  lohit (SIL OFL 1.1). No font under the GPL was used. No font or outline of theirs is in this folder, only weights learnt
+  from pictures of their letters.
   A test made from one of these fonts is **not** a test on an unseen shape.
   Kept out of training, for measuring: annapurnasil, cambay, eczar, hind, kadwa, kalam, karma, martel, martelsans, mukta,
   rozhaone, sahitya, tirodevanagari (all three).
@@ -51,3 +68,6 @@ The published tables in `tables.ts` have their own licences: see `LICENSE-tables
 `tests/legacy-fonts.test.ts`. The font in `tests/fixtures/legacy-font-book.json` is made: outlines cut from Tiro Devanagari
 Hindi (SIL OFL 1.1) in scrambled slots, with a text written for the test. It checks the machinery; it is no measurement on
 real books.
+
+`tests/fixtures/legacy-font-verse.json` is made the same way from Kadwa (SIL OFL 1.1, © 2014-2015 Sol Matas): old Sanskrit
+verse, long out of copyright, with a Hindi gloss written for the test. No fixture font was used in training.

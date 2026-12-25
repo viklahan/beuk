@@ -3,12 +3,12 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { compose, HOOK, REPH } from "../src/legacy/compose.js";
+import { compose, HOOK, DOT, REPH } from "../src/legacy/compose.js";
 import { readDocx } from "../src/legacy/docx.js";
 import { rescue } from "../src/legacy/index.js";
 import { LanguageModel } from "../src/legacy/language.js";
 import { readPdf } from "../src/legacy/pdf.js";
-import { boxOf, frameOf, isBox, isSpeck, joined, picture, ShapeReader, tidy, undotted } from "../src/legacy/shape.js";
+import { boxOf, frameOf, isBox, isHeadline, isSpeck, joined, picture, ShapeReader, tidy, undotted } from "../src/legacy/shape.js";
 import { FontFile } from "../src/legacy/sfnt.js";
 import { looksLatin } from "../src/legacy/solve.js";
 import { labelIn, tableNamed } from "../src/legacy/tables.js";
@@ -28,14 +28,14 @@ const book = JSON.parse(readFileSync(join(root, "tests/fixtures/legacy-font-book
 };
 
 /** The fixture as a document. `claim` is what the file says each slot means. */
-function made(claim: (code: number, i: number) => string): LegacyDocument {
+function made(claim: (code: number, i: number) => string, from = book): LegacyDocument {
   const shapes = new Map<number, GlyphShape>(), said = new Map<number, string>();
-  Object.entries(book.shapes).forEach(([code, s], i) => {
+  Object.entries(from.shapes).forEach(([code, s], i) => {
     shapes.set(+code, { advance: s.a / 1000, contours: s.c.map((c) => Float64Array.from(c, (v) => v / 1000)) });
     said.set(+code, claim(+code, i));
   });
   const font: LegacyFont = { id: "f1", name: "Nobody knows it", shapes, said };
-  const paragraphs = book.typed.map((p) => p.flatMap((w, i): Glyph[] => [...(i ? [{ font: "f1", code: -1 }] : []), ...w.map((code) => ({ font: "f1", code }))]));
+  const paragraphs = from.typed.map((p) => p.flatMap((w, i): Glyph[] => [...(i ? [{ font: "f1", code: -1 }] : []), ...w.map((code) => ({ font: "f1", code }))]));
   return { kind: "pdf", fonts: new Map([["f1", font]]), paragraphs, notes: [] };
 }
 const bare = (s: string) => s.replace(/[⟦⟧]/g, "").trim();
@@ -56,6 +56,8 @@ test("drawn pieces are joined into spoken order", () => {
   is(["व", HOOK, "ल", "म"], "कलम");
   is(["प", "्र", "े", "म"], "प्रेम");
   is(["अ", "ा", "े"], "ओ");
+  is(["ह", "ू", "ॅ", "ं"], "हूँ");
+  is(["ब", "ॅ", "ं", "क"], "बॅंक");
   assert.ok(compose(["ा", "ा"]).bad > 0, "a sign with no letter is reported");
 });
 
@@ -166,13 +168,16 @@ test("a PDF: text in a font it lacks is kept, false bold counts once, columns ar
 });
 
 /** A small TrueType font: `glyphs` are the raw records of its letters, codes 33 and up. */
-function trueType(glyphs: number[][]): Uint8Array {
+function trueType(glyphs: number[][], symbol?: number[]): Uint8Array {
   const u16 = (n: number) => [(n >> 8) & 255, n & 255], u32 = (n: number) => [...u16(n >>> 16), ...u16(n & 0xffff)];
   const n = glyphs.length + 1, loca = [0, 0], glyf: number[] = [];
   for (const g of glyphs) { glyf.push(...g); while (glyf.length % 4) glyf.push(0); loca.push(glyf.length); }
   const map = Array.from({ length: 256 }, (_, c) => (c >= 33 && c < 33 + glyphs.length ? c - 32 : 0));
   const tables: Record<string, number[]> = {
-    cmap: [...u16(0), ...u16(1), ...u16(1), ...u16(0), ...u32(12), ...u16(0), ...u16(262), ...u16(0), ...map],
+    cmap: symbol // a symbol map says otherwise for codes 33 and up
+      ? [...u16(0), ...u16(2), ...u16(1), ...u16(0), ...u32(20), ...u16(3), ...u16(0), ...u32(282), ...u16(0), ...u16(262), ...u16(0), ...map,
+        ...u16(6), ...u16(10 + 2 * symbol.length), ...u16(0), ...u16(0xf021), ...u16(symbol.length), ...symbol.flatMap(u16)]
+      : [...u16(0), ...u16(1), ...u16(1), ...u16(0), ...u32(12), ...u16(0), ...u16(262), ...u16(0), ...map],
     glyf,
     head: [...u32(0x10000), ...u32(0x10000), ...u32(0), ...u32(0x5f0f3cf5), ...u16(0), ...u16(1000), ...new Array(16).fill(0), ...u16(0), ...u16(0), ...u16(1000), ...u16(1000), ...u16(0), ...u16(8), ...u16(2), ...u16(1), ...u16(0)],
     hhea: [...u32(0x10000), ...u16(800), ...u16(65336), ...u16(0), ...u16(700), ...new Array(22).fill(0), ...u16(n)],
@@ -309,4 +314,243 @@ test("a note in the margin does not break the paragraph beside it", async () => 
   ]));
   const text = rescue(doc, reader, models).text.trim().replace(/\s+/g, " ");
   assert.equal(text, "a short title of the section " + [0, 1, 2, 3, 4, 5].map(line).join(" "));
+});
+
+/** One page in Times, read back as text: each paragraph on its own line. */
+async function pageText(drawn: string | string[], extra = ""): Promise<string[]> {
+  const pages = [drawn].flat(), kid = (i: number) => 4 + 2 * i;
+  const doc = await readPdf(await pdfLib(), pdfOf([
+    "<</Type/Catalog/Pages 2 0 R>>", `<</Type/Pages/Kids[${pages.map((_, i) => `${kid(i)} 0 R`).join(" ")}]/Count ${pages.length}>>`,
+    "<</Type/Font/Subtype/Type1/BaseFont/Times-Roman/Encoding/WinAnsiEncoding>>",
+    ...pages.flatMap((p, i) => [`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]${extra}/Resources<</Font<</F1 3 0 R>>>>/Contents ${kid(i) + 1} 0 R>>`, `<</Length ${p.length}>>stream\n${p}endstream`]),
+  ]));
+  return rescue(doc, reader, models).text.trim().split(/\n+/).map((l) => l.replace(/\s+/g, " ").trim());
+}
+const put = (x: number, y: number, s: string, size = 11) => `BT /F1 ${size} Tf ${x} ${y} Td (${s}) Tj ET\n`;
+
+test("a table is read by where its rows stand, whatever the order they are drawn in", async () => {
+  const names = ["North", "South", "East", "West", "Centre", "Coast"], rows = names.map((n, i) => [`${i + 1}`, `${n} district`, `${4100 + 37 * i}`, `${(i + 3) * 11}`]);
+  const want = rows.map((r) => r.join(" "));
+  const at = [60, 100, 260, 360], y = (i: number) => 700 - 20 * i;
+  const cells = rows.map((r, i) => r.map((c, k) => put(at[k], y(i), c)));
+  let rules = "0.5 w\n";
+  for (let i = 0; i <= rows.length; i++) rules += `50 ${y(i) + 14} m 460 ${y(i) + 14} l S\n`;
+  for (const x of [50, 90, 250, 350, 460]) rules += `${x} ${y(0) + 14} m ${x} ${y(rows.length) + 14} l S\n`;
+  const lastFirst = [...cells].reverse().map((r) => r.join("")).join("");
+  const byColumn = at.map((_, k) => cells.map((r) => r[k]).join("")).join("");
+  for (const drawn of [lastFirst, byColumn, rules + lastFirst, byColumn + rules]) assert.deepEqual(await pageText(drawn), want);
+});
+
+test("the lines of a cell stay together in a ruled table", async () => {
+  const drawn = "0.5 w 50 720 m 460 720 l S 50 680 m 460 680 l S 50 640 m 460 640 l S 50 600 m 460 600 l S 50 600 m 50 720 l S 200 600 m 200 720 l S 460 600 m 460 720 l S\n"
+    + put(60, 705, "Repair of the old") + put(210, 705, "The work was finished before the rains") + put(60, 690, "bridge") + put(210, 690, "and paid for")
+    + put(60, 665, "New well") + put(210, 665, "Not yet begun") + put(60, 625, "School roof") + put(210, 625, "Half done");
+  assert.deepEqual(await pageText(drawn), ["Repair of the old bridge The work was finished before the rains and paid for", "New well Not yet begun", "School roof Half done"]);
+});
+
+test("text beside a table, or beside other text, is read one after the other", async () => {
+  const prose = Array.from({ length: 9 }, (_, i) => `the ${["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth"][i]} line of a text that fills its side`);
+  const table = Array.from({ length: 6 }, (_, i) => [`Item ${i + 1}`, `${510 + 9 * i}`]);
+  // drawn from the top down across both sides, as a printer that sorts by height does
+  const all = [...prose.map((s, i) => ({ y: 700 - 14 * i, s: put(50, 700 - 14 * i, s) })), ...table.flatMap((r, i) => r.map((c, k) => ({ y: 697 - 19 * i, s: put(340 + 90 * k, 697 - 19 * i, c) })))];
+  const text = (await pageText(all.sort((a, b) => b.y - a.y).map((l) => l.s).join(""))).join(" ");
+  assert.equal(text, [...prose, ...table.map((r) => r.join(" "))].join(" "));
+});
+
+/** Lines of made-up words, each word used once. */
+function filler(): (n: number) => string {
+  let k = 0;
+  const part = ["ba", "ce", "di", "fo", "gu", "ha", "ke", "li", "mo", "nu", "pa", "re", "si", "to", "vu"];
+  return (n) => Array.from({ length: n }, () => { const i = k++; return part[i % 15] + part[Math.floor(i / 15) % 15] + part[(i * 7 + Math.floor(i / 225)) % 15] + part[(i * 4) % 15]; }).join(" ");
+}
+/** Widths of the small letters of Times, in thousandths. */
+const TIMES: Record<string, number> = { a: 444, b: 500, c: 444, d: 500, e: 444, f: 333, g: 500, h: 500, i: 278, k: 500, l: 278, m: 778, n: 500, o: 500, p: 500, r: 333, s: 389, t: 278, u: 500, v: 500, " ": 250 };
+/** A line stretched to its measure by the spaces between its words. */
+const justified = (x: number, y: number, s: string, width: number, size = 11) =>
+  `BT /F1 ${size} Tf ${((width - [...s].reduce((w, c) => w + TIMES[c], 0) * size / 1000) / (s.split(" ").length - 1)).toFixed(3)} Tw ${x} ${y} Td (${s}) Tj 0 Tw ET\n`;
+const box = (x0: number, y0: number, x1: number, y1: number) => `0.5 w ${x0} ${y0} m ${x1} ${y0} l S ${x0} ${y1} m ${x1} ${y1} l S ${x0} ${y0} m ${x0} ${y1} l S ${x1} ${y0} m ${x1} ${y1} l S\n`;
+/** The same pieces drawn in order, backwards, and line by line across the page: the text must come out alike. */
+async function everyWay(pieces: { x: number; y: number; s: string; size?: number }[], rules: string, want: string) {
+  const across = [...pieces].sort((a, b) => b.y - a.y || a.x - b.x);
+  for (const order of [pieces, [...pieces].reverse(), across]) assert.equal((await pageText(rules + order.map((p) => put(p.x, p.y, p.s, p.size)).join(""))).join(" "), want);
+}
+
+test("verse in two or three columns is read down each column, stanza by stanza", async () => {
+  for (const columns of [2, 3]) {
+    const words = filler(), at: { x: number; y: number; s: string }[] = [], want: string[] = [];
+    for (const i of [0, 1, 2, 3]) { const s = words(columns * 3 + (i % 2)); at.push({ x: 60, y: 780 - 15 * i, s }); want.push(s); }
+    for (let c = 0, no = 1; c < columns; c++) for (let v = 0; v < 3; v++, no++) for (let l = 0; l < 4; l++) {
+      const s = words([3, 2, 3, 2][(l + v + c) % 4]) + (l === 3 ? ` ||${no}||` : "");
+      at.push({ x: 60 + c * (columns === 2 ? 250 : 170), y: 690 - 80 * v - 15 * l, s }); want.push(s);
+    }
+    await everyWay(at, "", want.join(" "));
+  }
+});
+
+test("stanzas set left and right in turn are read from the top, each whole", async () => {
+  const words = filler(), at: { x: number; y: number; s: string }[] = [];
+  for (let v = 0; v < 4; v++) for (let l = 0; l < 4; l++) at.push({ x: v % 2 ? 320 : 60, y: 760 - 52 * v - 15 * l - (v % 2 ? 4 : 0), s: words(3 + (l % 2)) + (l === 3 ? ` ||${v + 1}||` : "") });
+  await everyWay(at, "", at.map((p) => p.s).join(" "));
+});
+
+test("a ruled box beside a poem or a text comes whole, and not inside it", async () => {
+  for (const kind of ["poem", "text"]) {
+    const words = filler(), at: { x: number; y: number; s: string }[] = [], tail: typeof at = [];
+    for (let l = 0; l < 12; l++) at.push({ x: 60, y: 760 - 15 * l - (kind === "poem" ? 15 * Math.floor(l / 4) : 0), s: words(kind === "poem" ? 3 + (l % 2) : 5) });
+    const inside = [0, 1, 2, 3, 4].map((l) => ({ x: 340, y: 742 - 15 * l, s: l ? `(${l}) ${words(3)}` : words(2) }));
+    // the paragraph beside the box runs on below it, over the whole width: the box waits for its end
+    if (kind === "text") for (let l = 0; l < 3; l++) tail.push({ x: 60, y: 580 - 15 * l, s: words(l === 2 ? 4 : 9) });
+    const want = [...at, ...tail, ...inside].map((p) => p.s).join(" ");
+    await everyWay([...at, ...inside, ...tail], box(330, 670, 530, 762), want);
+  }
+});
+
+test("a tall cell comes with the first of the rows it stands beside", async () => {
+  const words = filler(), y = [760, 735, 710, 685, 660, 635, 610];
+  let rules = box(50, 610, 530, 760) + `200 610 m 200 760 l S 350 610 m 350 760 l S 350 685 m 530 685 l S\n`;
+  for (const v of y.slice(1, -1)) rules += `50 ${v} m 350 ${v} l S\n`;
+  const at: { x: number; y: number; s: string }[] = [], want: string[] = [];
+  for (let r = 0; r < 6; r++) {
+    const row = [{ x: 56, y: y[r] - 16, s: words(2) }, { x: 206, y: y[r] - 16, s: words(2) }];
+    if (r % 3 === 0) row.push(...[0, 1, 2].map((l) => ({ x: 356, y: y[r] - 16 - 14 * l, s: words(2) })));
+    at.push(...row); want.push(...row.map((p) => p.s));
+  }
+  await everyWay(at, rules, want.join(" "));
+});
+
+test("notes in the margin stay whole, outside the paragraphs, on a page of few lines too", async () => {
+  const words = filler(), pages: string[] = [], want: string[] = [];
+  for (const sections of [4, 1]) {
+    let drawn = "", y = 780;
+    for (let i = 0; i < sections; i++) {
+      // the notes stand close to the text: the space before them is no wider than one between words
+      const lines = [0, 1, 2, 3].map((l) => words(l === 3 ? 3 : 7)), note = [words(2), words(1)];
+      lines.forEach((t, l) => { drawn += l === 3 ? put(60, y - 15 * l, t) : justified(60, y - 15 * l, t, 335); });
+      note.forEach((t, l) => { drawn += put(398.5, y + 2 - 9 * l, t, 7.5); });
+      want.push(lines.join(" "), note.join(" ")); y -= 75;
+    }
+    pages.push(drawn);
+  }
+  assert.deepEqual(await pageText(pages), want);
+});
+
+test("a page set on its side or on its head is read upright", async () => {
+  const lines = ["one line of the page goes here", "and the second line follows it", "until the third line ends the page."];
+  const turned = { "90": "0 1 -1 0", "180": "-1 0 0 -1", "270": "0 -1 1 0" };
+  for (const [deg, m] of Object.entries(turned)) {
+    const drawn = lines.map((s, i) => {
+      const [x, y] = deg === "90" ? [200 + 16 * i, 100] : deg === "180" ? [500, 300 + 16 * i] : [400 - 16 * i, 700];
+      return `BT /F1 11 Tf ${m} ${x} ${y} Tm (${s}) Tj ET\n`;
+    }).reverse().join("");
+    assert.equal((await pageText(drawn, `/Rotate ${deg}`)).join(" "), lines.join(" "), deg);
+  }
+});
+
+/** The slot of the fixture's font that draws this piece. */
+const slotOf = (() => { let codes: { label: string; code: number }[] | null = null; return (label: string) => (codes ??= rescue(made(() => ""), reader, models).solution.codes).find((c) => c.label === label)!.code; })();
+
+test("a dot drawn before its letter, or after a sign, comes to the right letter", () => {
+  assert.equal(compose(["ख", DOT, "ड", "े"]).text, "खड़े".normalize("NFC"));
+  assert.equal(compose(["म", "़", "ज", "ा"]).text, "मज़ा".normalize("NFC"), "a letter that takes no dot passes it on");
+  assert.equal(compose(["ि", DOT, "ज", "द"]).text, "ज़िद".normalize("NFC"));
+  const dot = slotOf("़"), doc = made(() => "");
+  for (const p of doc.paragraphs) for (let i = 1; i < p.length; i++) if (p[i].code === dot) [p[i - 1], p[i]] = [p[i], p[i - 1]];
+  assert.deepEqual(wrongWords(rescue(doc, reader, models).text, book.text), []);
+});
+
+test("the words of a whole book overrule a letter drawn like another", () => {
+  const doc = made(() => ""), shapes = doc.fonts.get("f1")!.shapes, slot = slotOf("ट");
+  shapes.set(slot, { advance: shapes.get(slot)!.advance, contours: shapes.get(slotOf("ठ"))!.contours });
+  assert.deepEqual(wrongWords(rescue(doc, reader, models).text, book.text), []);
+});
+
+test("a font's symbol map is believed before its Mac map", () => {
+  const letter = record([[0, 0, 300, 0, 300, 600, 0, 600]]);
+  assert.deepEqual([33, 34, 35].map((c) => new FontFile(trueType([letter, letter, letter])).map.get(c)), [1, 2, 3]);
+  const two = new FontFile(trueType([letter, letter, letter], [3, 1]));
+  assert.deepEqual([33, 34, 35].map((c) => two.map.get(c)), [3, 1, 3], "what the symbol map leaves out, the Mac map still says");
+});
+
+test("the notes of a Word file are read after its body, once", async () => {
+  const p = (t: string) => `<w:p><w:r><w:rPr><w:rFonts w:ascii="Times New Roman"/></w:rPr><w:t>${t}</w:t></w:r></w:p>`;
+  const foot = `<w:footnote w:id="1">${p("the first note")}</w:footnote>`, end = `<w:endnote w:id="1">${p("the last note")}</w:endnote>`;
+  const text = async (files: Record<string, string>) => rescue(await readDocx(zip(files)), reader, models).text.trim().split("\n");
+  const notes = { "word/footnotes.xml": `<w:footnotes>${foot}</w:footnotes>`, "word/endnotes.xml": `<w:endnotes>${end}</w:endnotes>` };
+  const want = ["the body of it", "the first note", "the last note"];
+  assert.deepEqual(await text({ "word/document.xml": `<w:document><w:body>${p("the body of it")}</w:body></w:document>`, ...notes }), want);
+  // an importer may have put the notes into the body already
+  assert.deepEqual(await text({ "word/document.xml": `<w:document><w:body>${p("the body of it")}${foot}${end}</w:body></w:document>`, ...notes }), want);
+});
+
+test("each word says which letters of the file made it", () => {
+  const doc = made(() => ""), r = rescue(doc, reader, models);
+  assert.equal(r.made!.map((w) => w.text).join(" "), bare(r.text).replace(/\s+/g, " "));
+  assert.deepEqual(r.made!.map((w) => doc.paragraphs[w.paragraph].slice(w.from, w.to).map((g) => g.code)), book.typed.flat());
+  assert.equal(r.made!.filter((w) => w.unsure).length, r.unsure);
+});
+
+test("a hair of space before a danda is none, and strokes that touch are one dash", () => {
+  const doc = made(() => ""), danda = slotOf("।"), dash = 9001;
+  doc.fonts.get("f1")!.shapes.set(dash, { advance: 0.3, contours: [Float64Array.from([0, 0.25, 0.3, 0.25, 0.3, 0.32, 0, 0.32])] });
+  // set the text on a page: the third danda stands a hair off, and a long dash of four strokes ends the first paragraph
+  let seen = 0;
+  doc.paragraphs = doc.paragraphs.map((p, k) => {
+    let x = 0;
+    const out: Glyph[] = [];
+    for (const g of p) {
+      if (g.code === danda && ++seen === 3) { out.push({ font: "f1", code: -1, x, y: 0, size: 1, gap: true }); x += 0.2; }
+      out.push({ ...g, x, y: 0, size: 1 });
+      x += g.code === -1 ? 0.3 : doc.fonts.get("f1")!.shapes.get(g.code)!.advance;
+    }
+    if (!k) { out.push({ font: "f1", code: -1, x, y: 0, size: 1 }); for (let i = 0; i < 4; i++) out.push({ font: "f1", code: dash, x: x + 0.3 + 0.3 * i, y: 0, size: 1 }); }
+    return out;
+  });
+  assert.ok(seen >= 3);
+  const [first, ...rest] = book.text.split("\n");
+  assert.deepEqual(wrongWords(rescue(doc, reader, models).text, [first + " —", ...rest].join("\n")), []);
+});
+
+test("a small part of a font stands on the line of its large part", () => {
+  // the file has cut the font in two: the dot above and the signs that hang below are in a part of their own
+  const doc = made(() => ""), whole = doc.fonts.get("f1")!, few = ["ं", "ु", "ू", "्"].map(slotOf);
+  doc.fonts.set("f2", { ...whole, id: "f2", shapes: new Map(few.map((c) => [c, whole.shapes.get(c)!])), said: new Map() });
+  for (const p of doc.paragraphs) for (const g of p) if (few.includes(g.code)) g.font = "f2";
+  const r = rescue(doc, reader, models), [a, b] = ["f1", "f2"].map((id) => r.solution.fonts.find((f) => f.id === id)!.frame!);
+  assert.ok(Math.abs(a.top - b.top) < 0.02 && Math.abs(a.foot - b.foot) < 0.02, JSON.stringify([a, b]));
+  assert.deepEqual(wrongWords(r.text, book.text), []);
+});
+
+test("Sanskrit verse quoted in a Hindi book: strange words do not unsay clear letters", () => {
+  // the verse holds long vocalic r, nga-gha, nya-ca and nya-ja, a double danda of two bars, and a visarga typed as a
+  // colon; in the last paragraph a ra with its e is one piece, drawn like the sign of the rupee
+  const verse = JSON.parse(readFileSync(join(root, "tests/fixtures/legacy-font-verse.json"), "utf8")) as typeof book;
+  const doc = made(() => "", verse), r = rescue(doc, reader, models);
+  assert.deepEqual(wrongWords(r.text, verse.text), []);
+  assert.doesNotMatch(r.text, /[₹:]/);
+});
+
+test("two bars are a double danda, not the box of a missing letter; a bit of headline is no letter", () => {
+  const bar = (x0: number, y0: number, x1: number, y1: number) => Float64Array.from([x0, y0, x1, y0, x1, y1, x0, y1]);
+  assert.ok(isBox({ advance: 0.6, contours: [bar(0.05, 0, 0.55, 0.7), bar(0.1, 0.05, 0.5, 0.65)] }));
+  assert.ok(!isBox({ advance: 0.5, contours: [bar(0.1, -0.1, 0.18, 0.7), bar(0.3, -0.1, 0.38, 0.7)] }));
+  const frame = { top: 0.61, foot: 0 };
+  assert.ok(isHeadline({ advance: 0, contours: [bar(-0.03, 0.54, 0.1, 0.61)] }, frame));
+  assert.ok(!isHeadline({ advance: 0, contours: [bar(-0.2, 0.7, -0.1, 0.8)] }, frame), "a dot over the line");
+  assert.ok(!isHeadline({ advance: 0.3, contours: [bar(0.02, 0.25, 0.28, 0.32)] }, frame), "a hyphen");
+});
+
+test("a danda pushed to the end of the line of verse has no space before it", () => {
+  // the file holds the writer's spaces; what stands before the dandas is only room, half an em of it
+  const doc = made(() => ""), danda = slotOf("।");
+  doc.paragraphs = doc.paragraphs.map((p) => {
+    let x = 0;
+    return p.flatMap((g): Glyph[] => {
+      const out: Glyph[] = g.code === danda ? [{ font: "f1", code: -1, x, y: 0, size: 1, gap: true }] : [];
+      if (g.code === danda) x += 0.5;
+      out.push({ ...g, x, y: 0, size: 1 });
+      x += g.code === -1 ? 0.3 : doc.fonts.get("f1")!.shapes.get(g.code)!.advance;
+      return out;
+    });
+  });
+  assert.deepEqual(wrongWords(rescue(doc, reader, models).text, book.text), []);
 });

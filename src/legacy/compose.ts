@@ -6,11 +6,15 @@
  */
 export const REPH = "\ue000"; // the hook of a leading ra, drawn after (over) the letter it is spoken before
 export const HOOK = "\ue001"; // the curl that turns va into ka and pa into pha
+export const DOT = "\ue002"; // a nukta drawn before the letter it belongs to
 export const VIRAMA = "\u094d";
 export const NUKTA = "\u093c";
 export const RAKAR = VIRAMA + "र";
 /** Stands in the output where a piece could not be placed; the language model gives it no chance. */
 export const STRAY = "\ufffd";
+
+/** Letters that take the dot. Under any other it was meant for a neighbour. */
+const DOTTED = "कखगजडढफर";
 
 const isCons = (c: string) => (c >= "\u0915" && c <= "\u0939") || (c >= "\u0958" && c <= "\u095f");
 const VOWEL_SIGNS = "ािीुूृॄॅेैॉोौॢॣ";
@@ -60,6 +64,7 @@ export function compose(labels: string[]): { text: string; bad: number } {
   let base = "", open = false, vowel = false, reph = false, iSign = false, signs = "", marks = "";
   // a short i (and what is drawn on it) waits for the letter it is spoken after
   let pre = false, preReph = false, preMarks = "";
+  let dot = false; // a dot waits for the letter drawn after it
 
   const flush = () => {
     if (!base) {
@@ -75,6 +80,8 @@ export function compose(labels: string[]): { text: string; bad: number } {
       else if (s.length === 2 && has("ा") && has("ै")) s = "ौ";
       else if (s.length === 2 && has("ा") && has("ॅ")) s = "ॉ";
       else if (s === "ेे") s = "ै";
+      // no vowel is spoken with a u and an open e: the bow under a dot is a chandrabindu
+      else if (/^[ुूृ]ॅ$/.test(s) && marks === "ं") { s = s[0]; marks = "ँ"; }
       else if (s.length === 3 && has("ा") && s.replace("ा", "") === "ेे") s = "ौ";
       else bad++;
     } else if (vowel && s) bad++;
@@ -99,9 +106,15 @@ export function compose(labels: string[]): { text: string; bad: number } {
   const dropPre = () => { if (pre) { out += STRAY + "ि"; bad++; pre = false; preReph = false; preMarks = ""; } };
 
   for (const label of labels) {
-    for (const a of atoms(label)) {
+    for (let a of atoms(label)) {
       const c = a[0];
+      if (a === DOT) { if (dot) bad++; dot = true; continue; }
+      // a sign comes before any letter: the dot was drawn late, for the letter before
+      if (dot && a !== "ि" && !isCons(c) && base && !vowel && !base.includes(NUKTA) && DOTTED.includes(base.replace(VIRAMA, "").slice(-1))) {
+        dot = false; base = open ? base.slice(0, -1) + NUKTA + VIRAMA : base + NUKTA;
+      }
       if (isCons(c)) {
+        if (dot) { dot = false; if (a[1] === NUKTA || !DOTTED.includes(c)) bad++; else a = c + NUKTA + a.slice(1); }
         const half = a.endsWith(VIRAMA);
         if (base && open) base += a;
         else { flush(); base = a; }
@@ -156,7 +169,7 @@ export function compose(labels: string[]): { text: string; bad: number } {
       if (a === NUKTA) {
         if (!base || vowel) { bad++; continue; }
         const cut = open ? base.slice(0, -1) : base;
-        if (cut.endsWith(NUKTA)) bad++; else base = cut + NUKTA + (open ? VIRAMA : "");
+        if (cut.endsWith(NUKTA)) bad++; else if (!DOTTED.includes(cut.slice(-1))) { if (dot) bad++; dot = true; } else base = cut + NUKTA + (open ? VIRAMA : "");
         continue;
       }
       if (a === HOOK) {
@@ -188,5 +201,6 @@ export function compose(labels: string[]): { text: string; bad: number } {
     }
   }
   flush(); dropPre();
+  if (dot) bad++;
   return { text: out.normalize("NFC"), bad };
 }

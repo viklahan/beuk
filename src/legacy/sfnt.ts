@@ -74,12 +74,13 @@ export class FontFile {
     // the least trusted first: later ones win
     const rank = (s: { p: number; e: number }) => (s.p === 1 ? 0 : s.p === 0 ? 1 : s.e === 0 ? 2 : 3);
     subs.sort((a, b) => rank(a) - rank(b));
+    const mac = new Set<number>();
     for (const s of subs) {
       const put = (c: number, g: number) => {
         if (!g || out.size > 200_000) return;
         // symbol fonts keep their letters at F000 and up; Mac tables speak MacRoman above 127
-        if (s.p === 3 && s.e === 0 && c >= 0xf000 && c <= 0xf0ff) { out.set(c, g); if (!out.has(c - 0xf000)) out.set(c - 0xf000, g); }
-        else if (s.p === 1) { const u = c < 128 ? c : MAC_ROMAN.charCodeAt(c - 128); if (!out.has(u)) out.set(u, g); }
+        if (s.p === 3 && s.e === 0 && c >= 0xf000 && c <= 0xf0ff) { out.set(c, g); if (!out.has(c - 0xf000) || mac.delete(c - 0xf000)) out.set(c - 0xf000, g); }
+        else if (s.p === 1) { const u = c < 128 ? c : MAC_ROMAN.charCodeAt(c - 128); if (!out.has(u)) { out.set(u, g); mac.add(u); } }
         else out.set(c, g);
       };
       const f = this.v.getUint16(s.at);

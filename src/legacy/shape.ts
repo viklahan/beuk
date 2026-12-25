@@ -337,9 +337,18 @@ export function isSpeck(s: GlyphShape): boolean {
   return !b || (b.x1 - b.x0 < 0.03 && b.y1 - b.y0 < 0.03);
 }
 
+/** A piece of the headline alone, which some fonts set beside a letter whose own headline is open. */
+export function isHeadline(s: GlyphShape, frame: Frame): boolean {
+  const b = boxOf(s.contours), h = frame.top - frame.foot;
+  return !!b && s.contours.length === 1 && s.advance < 0.02 && Math.abs(b.y1 - frame.top) < 0.04 * h && b.y1 - b.y0 < 0.2 * h && b.y0 > frame.top - 0.2 * h;
+}
+
 /** The hollow upright box that stands for "no such letter". */
 export function isBox(s: GlyphShape): boolean {
   if (s.contours.length !== 2) return false;
+  // one line within the other: two strokes side by side are a double danda
+  const [p, q] = s.contours.map((c) => boxOf([c]));
+  if (!p || !q || Math.min(p.x1, q.x1) - Math.max(p.x0, q.x0) < 0.5 * Math.max(p.x1 - p.x0, q.x1 - q.x0)) return false;
   return s.contours.every((c) => {
     if (c.length < 8 || c.length > 14) return false;
     const b = boxOf([c]);
