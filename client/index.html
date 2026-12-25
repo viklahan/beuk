@@ -61658,7 +61658,9 @@
         const sig = hcSignature();
         let d = typesetSt.doc;
         /* (the baked halves of an across painting arrive after the book is drawn: another print document) */
-        const baked = printPressCache ? printPressCache.size : 0;
+        /* (counted when finished: a bake under way is in the cache already, with nothing to print yet) */
+        let baked = 0;
+        if (printPressCache) printPressCache.forEach((v) => { if (v.out) baked += 1; });
         /* (the same book opened again, or an undo back to it, is the same print document with sections of its own) */
         const here = d ? new Set(state.sections) : null;
         if (!d || d.sig !== sig || d.baked !== baked || d.list.some((e) => !here.has(e.s))) {
@@ -92050,6 +92052,41 @@
               return scVerdict(bad.length === 0, bad.length ? bad.join("; ") : first + ", and the same with every section, then one, a new object");
             } finally {
               typesetSt.host = keepHost;
+              applyBookDoc(keepDoc); renderPrintControls();
+            }
+          } },
+        { id: "print.typeset.across-baked", feature: "print", name: "Page view: a picture across both pages that is still being cut when the book is first laid out is in the book's pages as soon as it is ready, not the uncut picture",
+          async run() {
+            const host = await typesetHost();
+            if (!host) return scVerdict(true, "skipped: this browser has no typesetting frame");
+            const keepDoc = JSON.parse(JSON.stringify(serializeBook())), keepHost = typesetSt.host;
+            const keepTrim = state.printTrim, keepRecto = state.printRecto, keepBleed = state.printBleed;
+            const bad = [];
+            try {
+              applyBookDoc(buildEmptyBook());
+              typesetSt.host = host;
+              state.meta.title = "Still Baking"; state.meta.author = "Fixture Author";
+              state.printTrim = "6x9"; state.printRecto = true; state.printBleed = false;
+              /* (a picture no other check uses: its halves are not in the cache yet) */
+              const c = printCanvas(1602, 1202), g = c.getContext("2d");
+              g.fillStyle = "#7a1f5c"; g.fillRect(0, 0, 801, 1202); g.fillStyle = "#1f5c7a"; g.fillRect(801, 0, 801, 1202);
+              const data = c.toDataURL("image/png").split(",")[1];
+              state.images = [{ id: "acbpic", name: "Plum.png", mediaType: "image/png", ext: "png", data: data }];
+              const ch = state.sections.find((s) => s.type === "chapter");
+              ch.title = "One"; ch.content = "The harbour bell rang over the water at first light.";
+              Object.assign(ch, { plateId: "acbpic", plateAlt: "Plum meets teal", plateFit: "across" });
+              printPressCache.delete(printAcrossKey(picDataSrc("image/png", data)));
+              const cutting = printAcrossHalves(ch);
+              const of = () => typesetPlan(host).at.get(ch).html;
+              const before = of();
+              if (before.indexOf(data) === -1 || before.indexOf("plate-across") !== -1) bad.push("while it is being cut the book does not hold the uncut picture");
+              const h = await cutting, after = of();
+              if (after.indexOf(h.verso) === -1 || after.indexOf(h.recto) === -1) bad.push("once it is cut the book's pages do not hold its two halves");
+              if (after.indexOf(data) !== -1) bad.push("once it is cut the book's pages still hold the uncut picture");
+              return scVerdict(bad.length === 0, bad.length ? bad.join("; ") : "laid out while the picture is being cut, the book holds the uncut one; when it is ready, its two halves and nothing of the uncut one");
+            } finally {
+              typesetSt.host = keepHost;
+              state.printTrim = keepTrim; state.printRecto = keepRecto; state.printBleed = keepBleed;
               applyBookDoc(keepDoc); renderPrintControls();
             }
           } }
