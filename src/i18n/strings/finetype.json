@@ -22,7 +22,9 @@
       "ft.offHere": "Fine typesetting is off for this book. This browser lays out the pages, so lines and page numbers can differ from the PDF.",
       "ft.hintPdf": "{n} pages, counted in your last print-ready PDF.",
       "ft.hintSet": "{n} pages, counted from the pages as they are set now. The print-ready PDF confirms it.",
-      "ft.hintMine": "You typed {mine} pages, but the book has {n}. Clear this field to use the real count, or the spine will be the wrong width."
+      "ft.hintMine": "You typed {mine} pages, but the book has {n}. Clear this field to use the real count, or the spine will be the wrong width.",
+      "ft.unchecked": "Set by the same engine as the print-ready PDF. We have not checked this browser against the PDF line by line, so a line can still differ.",
+      "ft.srcSet": "counted from the pages as set now"
     },
     "es": {
       "ft.title": "Composición fina",
@@ -45,7 +47,9 @@
       "ft.offHere": "La composición fina está desactivada en este libro. Este navegador compone las páginas, así que las líneas y los números de página pueden diferir del PDF.",
       "ft.hintPdf": "{n} páginas, contadas en tu último PDF listo para imprenta.",
       "ft.hintSet": "{n} páginas, contadas en las páginas tal como están compuestas ahora. El PDF listo para imprenta lo confirma.",
-      "ft.hintMine": "Escribiste {mine} páginas, pero el libro tiene {n}. Vacía este campo para usar el número real, o el lomo tendrá un ancho equivocado."
+      "ft.hintMine": "Escribiste {mine} páginas, pero el libro tiene {n}. Vacía este campo para usar el número real, o el lomo tendrá un ancho equivocado.",
+      "ft.unchecked": "Compuesto con el mismo motor que el PDF listo para imprenta. No hemos comparado este navegador con el PDF línea por línea, así que alguna línea puede diferir.",
+      "ft.srcSet": "contadas en las páginas tal como están compuestas ahora"
     },
     "fr": {
       "ft.title": "Composition fine",
@@ -68,7 +72,9 @@
       "ft.offHere": "La composition fine est désactivée pour ce livre. Ce navigateur met les pages en forme : les lignes et les numéros de page peuvent différer du PDF.",
       "ft.hintPdf": "{n} pages, comptées dans votre dernier PDF prêt pour l’imprimeur.",
       "ft.hintSet": "{n} pages, comptées sur les pages telles qu’elles sont composées maintenant. Le PDF prêt pour l’imprimeur le confirme.",
-      "ft.hintMine": "Vous avez saisi {mine} pages, mais le livre en compte {n}. Videz ce champ pour utiliser le nombre réel, sinon la largeur du dos sera fausse."
+      "ft.hintMine": "Vous avez saisi {mine} pages, mais le livre en compte {n}. Videz ce champ pour utiliser le nombre réel, sinon la largeur du dos sera fausse.",
+      "ft.unchecked": "Composé par le même moteur que le PDF prêt pour l’imprimeur. Nous n’avons pas comparé ce navigateur au PDF ligne par ligne : une ligne peut encore différer.",
+      "ft.srcSet": "comptées sur les pages telles que composées maintenant"
     },
     "de": {
       "ft.title": "Feinsatz",
@@ -91,7 +97,9 @@
       "ft.offHere": "Der Feinsatz ist für dieses Buch ausgeschaltet. Dieser Browser umbricht die Seiten, Zeilen und Seitenzahlen können daher vom PDF abweichen.",
       "ft.hintPdf": "{n} Seiten, gezählt in Ihrem letzten druckfertigen PDF.",
       "ft.hintSet": "{n} Seiten, gezählt an den Seiten, wie sie jetzt gesetzt sind. Das druckfertige PDF bestätigt es.",
-      "ft.hintMine": "Sie haben {mine} Seiten eingegeben, das Buch hat aber {n}. Leeren Sie dieses Feld, um die echte Zahl zu verwenden, sonst wird der Buchrücken falsch breit."
+      "ft.hintMine": "Sie haben {mine} Seiten eingegeben, das Buch hat aber {n}. Leeren Sie dieses Feld, um die echte Zahl zu verwenden, sonst wird der Buchrücken falsch breit.",
+      "ft.unchecked": "Mit derselben Satztechnik gesetzt wie das druckfertige PDF. Diesen Browser haben wir nicht Zeile für Zeile mit dem PDF verglichen, eine Zeile kann also noch abweichen.",
+      "ft.srcSet": "gezählt an den Seiten, wie sie jetzt gesetzt sind"
     },
     "it": {
       "ft.title": "Composizione fine",
@@ -114,7 +122,9 @@
       "ft.offHere": "La composizione fine è disattivata per questo libro. Le pagine sono impaginate da questo browser, quindi righe e numeri di pagina possono differire dal PDF.",
       "ft.hintPdf": "{n} pagine, contate nel tuo ultimo PDF pronto per la stampa.",
       "ft.hintSet": "{n} pagine, contate sulle pagine come sono composte ora. Il PDF pronto per la stampa lo conferma.",
-      "ft.hintMine": "Hai scritto {mine} pagine, ma il libro ne ha {n}. Svuota questo campo per usare il numero reale, altrimenti il dorso avrà la larghezza sbagliata."
+      "ft.hintMine": "Hai scritto {mine} pagine, ma il libro ne ha {n}. Svuota questo campo per usare il numero reale, altrimenti il dorso avrà la larghezza sbagliata.",
+      "ft.unchecked": "Composto dallo stesso motore del PDF pronto per la stampa. Non abbiamo confrontato questo browser con il PDF riga per riga, quindi qualche riga può ancora differire.",
+      "ft.srcSet": "contate sulle pagine come sono composte ora"
     },
     "pt": {
       "ft.title": "Composição fina",
@@ -137,7 +147,9 @@
       "ft.offHere": "A composição fina está desativada neste livro. É este navegador que pagina, por isso as linhas e os números de página podem diferir do PDF.",
       "ft.hintPdf": "{n} páginas, contadas no seu último PDF pronto para impressão.",
       "ft.hintSet": "{n} páginas, contadas nas páginas tal como estão compostas agora. O PDF pronto para impressão confirma-o.",
-      "ft.hintMine": "Escreveu {mine} páginas, mas o livro tem {n}. Limpe este campo para usar o número real, ou a lombada ficará com a largura errada."
+      "ft.hintMine": "Escreveu {mine} páginas, mas o livro tem {n}. Limpe este campo para usar o número real, ou a lombada ficará com a largura errada.",
+      "ft.unchecked": "Composto pelo mesmo motor do PDF pronto para impressão. Não comparámos este navegador com o PDF linha a linha, por isso uma linha ainda pode diferir.",
+      "ft.srcSet": "contadas nas páginas tal como estão compostas agora"
     },
     "nl": {
       "ft.title": "Fijn zetwerk",
@@ -160,7 +172,9 @@
       "ft.offHere": "Fijn zetwerk staat uit voor dit boek. Deze browser maakt de pagina’s op, dus regels en paginanummers kunnen afwijken van de pdf.",
       "ft.hintPdf": "{n} pagina’s, geteld in uw laatste drukklare pdf.",
       "ft.hintSet": "{n} pagina’s, geteld op de pagina’s zoals ze nu zijn gezet. De drukklare pdf bevestigt het.",
-      "ft.hintMine": "U hebt {mine} pagina’s ingevuld, maar het boek heeft er {n}. Maak dit veld leeg om het echte aantal te gebruiken, anders krijgt de rug de verkeerde breedte."
+      "ft.hintMine": "U hebt {mine} pagina’s ingevuld, maar het boek heeft er {n}. Maak dit veld leeg om het echte aantal te gebruiken, anders krijgt de rug de verkeerde breedte.",
+      "ft.unchecked": "Gezet door dezelfde zetmotor als de drukklare pdf. We hebben deze browser niet regel voor regel met de pdf vergeleken, dus een regel kan nog afwijken.",
+      "ft.srcSet": "geteld op de pagina’s zoals ze nu zijn gezet"
     },
     "pl": {
       "ft.title": "Staranny skład",
@@ -183,7 +197,9 @@
       "ft.offHere": "Staranny skład jest wyłączony dla tej książki. Strony układa ta przeglądarka, więc wiersze i numery stron mogą się różnić od PDF.",
       "ft.hintPdf": "Liczba stron: {n}, policzona w ostatnim pliku PDF gotowym do druku.",
       "ft.hintSet": "Liczba stron: {n}, policzona na stronach w ich obecnym składzie. Potwierdzi ją PDF gotowy do druku.",
-      "ft.hintMine": "Wpisana liczba stron to {mine}, ale książka ma ich {n}. Wyczyść to pole, aby użyć prawdziwej liczby, inaczej grzbiet będzie miał złą szerokość."
+      "ft.hintMine": "Wpisana liczba stron to {mine}, ale książka ma ich {n}. Wyczyść to pole, aby użyć prawdziwej liczby, inaczej grzbiet będzie miał złą szerokość.",
+      "ft.unchecked": "Złożone tym samym mechanizmem co PDF gotowy do druku. Nie porównaliśmy tej przeglądarki z PDF wiersz po wierszu, więc jakiś wiersz może się jeszcze różnić.",
+      "ft.srcSet": "policzone na stronach w ich obecnym składzie"
     },
     "ru": {
       "ft.title": "Тонкая вёрстка",
@@ -206,7 +222,9 @@
       "ft.offHere": "Тонкая вёрстка для этой книги выключена. Страницы раскладывает этот браузер, поэтому строки и номера страниц могут отличаться от PDF.",
       "ft.hintPdf": "Страниц: {n}, подсчитано в последнем PDF для типографии.",
       "ft.hintSet": "Страниц: {n}, подсчитано по страницам в их нынешней вёрстке. PDF для типографии подтвердит это число.",
-      "ft.hintMine": "Вы указали страниц: {mine}, но в книге их {n}. Очистите это поле, чтобы взять настоящее число, иначе ширина корешка будет неверной."
+      "ft.hintMine": "Вы указали страниц: {mine}, но в книге их {n}. Очистите это поле, чтобы взять настоящее число, иначе ширина корешка будет неверной.",
+      "ft.unchecked": "Свёрстано тем же механизмом, что и PDF для типографии. Мы не сверяли этот браузер с PDF построчно, поэтому отдельная строка может отличаться.",
+      "ft.srcSet": "подсчитано по страницам в их нынешней вёрстке"
     },
     "tr": {
       "ft.title": "İnce dizgi",
@@ -229,7 +247,9 @@
       "ft.offHere": "Bu kitap için ince dizgi kapalı. Sayfaları bu tarayıcı yerleştiriyor, bu yüzden satırlar ve sayfa numaraları PDF’ten farklı olabilir.",
       "ft.hintPdf": "{n} sayfa, son baskıya hazır PDF’inizde sayıldı.",
       "ft.hintSet": "{n} sayfa, sayfaların şu anki dizgisinden sayıldı. Baskıya hazır PDF bunu doğrular.",
-      "ft.hintMine": "{mine} sayfa yazdınız ama kitap {n} sayfa. Gerçek sayıyı kullanmak için bu alanı boşaltın, yoksa sırt genişliği yanlış olur."
+      "ft.hintMine": "{mine} sayfa yazdınız ama kitap {n} sayfa. Gerçek sayıyı kullanmak için bu alanı boşaltın, yoksa sırt genişliği yanlış olur.",
+      "ft.unchecked": "Baskıya hazır PDF ile aynı dizgi motoruyla dizildi. Bu tarayıcıyı PDF ile satır satır karşılaştırmadık, bu yüzden bir satır yine de farklı olabilir.",
+      "ft.srcSet": "sayfaların şu anki dizgisinden sayıldı"
     },
     "ar": {
       "ft.title": "تنضيد دقيق",
@@ -252,7 +272,9 @@
       "ft.offHere": "التنضيد الدقيق متوقف لهذا الكتاب. يرتّب هذا المتصفح الصفحات، فقد تختلف الأسطر وأرقام الصفحات عن ملف PDF.",
       "ft.hintPdf": "عدد الصفحات {n}، محسوب من آخر ملف PDF جاهز للطباعة.",
       "ft.hintSet": "عدد الصفحات {n}، محسوب من الصفحات كما هي منضّدة الآن. ويؤكده ملف PDF الجاهز للطباعة.",
-      "ft.hintMine": "كتبتَ {mine} صفحة، لكن عدد صفحات الكتاب {n}. أفرغ هذا الحقل لاستخدام العدد الحقيقي، وإلا كان عرض الكعب خاطئًا."
+      "ft.hintMine": "كتبتَ {mine} صفحة، لكن عدد صفحات الكتاب {n}. أفرغ هذا الحقل لاستخدام العدد الحقيقي، وإلا كان عرض الكعب خاطئًا.",
+      "ft.unchecked": "منضّد بالمحرّك نفسه الذي يصنع ملف PDF الجاهز للطباعة. لم نقارن هذا المتصفح بملف PDF سطرًا بسطر، فقد يختلف سطر ما.",
+      "ft.srcSet": "محسوبة من الصفحات كما هي منضّدة الآن"
     },
     "hi": {
       "ft.title": "बारीक टाइपसेटिंग",
@@ -275,7 +297,9 @@
       "ft.offHere": "इस किताब के लिए बारीक टाइपसेटिंग बंद है। पन्ने यह ब्राउज़र सजाता है, इसलिए पंक्तियाँ और पेज नंबर PDF से अलग हो सकते हैं।",
       "ft.hintPdf": "{n} पन्ने, आपकी पिछली छपाई-तैयार PDF में गिने गए।",
       "ft.hintSet": "{n} पन्ने, अभी सेट हुए पन्नों से गिने गए। छपाई-तैयार PDF इसकी पुष्टि करती है।",
-      "ft.hintMine": "आपने {mine} पन्ने लिखे हैं, पर किताब में {n} हैं। असली संख्या के लिए यह खाना खाली करें, नहीं तो स्पाइन की चौड़ाई गलत होगी।"
+      "ft.hintMine": "आपने {mine} पन्ने लिखे हैं, पर किताब में {n} हैं। असली संख्या के लिए यह खाना खाली करें, नहीं तो स्पाइन की चौड़ाई गलत होगी।",
+      "ft.unchecked": "उसी इंजन से सेट जिससे छपाई-तैयार PDF बनती है। हमने इस ब्राउज़र को PDF से पंक्ति-दर-पंक्ति नहीं मिलाया है, इसलिए कोई पंक्ति अलग हो सकती है।",
+      "ft.srcSet": "अभी सेट हुए पन्नों से गिने गए"
     },
     "mr": {
       "ft.title": "सूक्ष्म अक्षरजुळणी",
@@ -298,7 +322,9 @@
       "ft.offHere": "या पुस्तकासाठी सूक्ष्म अक्षरजुळणी बंद आहे. पाने हा ब्राउझर मांडतो, म्हणून ओळी आणि पान क्रमांक PDF पेक्षा वेगळे असू शकतात.",
       "ft.hintPdf": "{n} पाने, तुमच्या मागील छपाईसाठी तयार PDF मध्ये मोजलेली.",
       "ft.hintSet": "{n} पाने, आता जुळवलेल्या पानांवरून मोजलेली. छपाईसाठी तयार PDF याची खात्री करते.",
-      "ft.hintMine": "तुम्ही {mine} पाने लिहिली आहेत, पण पुस्तकात {n} आहेत. खरी संख्या वापरण्यासाठी हे खाते रिकामे करा, नाहीतर कण्याची रुंदी चुकेल."
+      "ft.hintMine": "तुम्ही {mine} पाने लिहिली आहेत, पण पुस्तकात {n} आहेत. खरी संख्या वापरण्यासाठी हे खाते रिकामे करा, नाहीतर कण्याची रुंदी चुकेल.",
+      "ft.unchecked": "छपाईसाठी तयार PDF च्याच इंजिनने जुळवले आहे. हा ब्राउझर PDF शी ओळीनुसार ताडून पाहिलेला नाही, म्हणून एखादी ओळ वेगळी असू शकते.",
+      "ft.srcSet": "आता जुळवलेल्या पानांवरून मोजलेली"
     },
     "ja": {
       "ft.title": "高品位組版",
@@ -321,7 +347,9 @@
       "ft.offHere": "この本では高品位組版がオフです。このブラウザがページを割り付けるため、行とページ番号が PDF と異なることがあります。",
       "ft.hintPdf": "{n} ページ（前回の印刷用 PDF で数えた値）。",
       "ft.hintSet": "{n} ページ（現在組まれているページから数えた値）。印刷用 PDF で確定します。",
-      "ft.hintMine": "入力は {mine} ページですが、本は {n} ページです。実際のページ数を使うにはこの欄を空にしてください。そのままでは背幅が正しくなりません。"
+      "ft.hintMine": "入力は {mine} ページですが、本は {n} ページです。実際のページ数を使うにはこの欄を空にしてください。そのままでは背幅が正しくなりません。",
+      "ft.unchecked": "印刷用 PDF と同じエンジンで組まれています。このブラウザを PDF と一行ずつ照合していないため、行が異なることがあります。",
+      "ft.srcSet": "現在組まれているページから数えた値"
     },
     "zh-Hans": {
       "ft.title": "精细排版",
@@ -344,7 +372,9 @@
       "ft.offHere": "本书已关闭精细排版。页面由此浏览器排列，因此行和页码可能与 PDF 不同。",
       "ft.hintPdf": "{n} 页，取自你上一个可印刷 PDF。",
       "ft.hintSet": "{n} 页，按当前排好的页面计数。可印刷 PDF 会予以确认。",
-      "ft.hintMine": "你填写了 {mine} 页，但本书有 {n} 页。清空此栏即可使用实际页数，否则书脊宽度会出错。"
+      "ft.hintMine": "你填写了 {mine} 页，但本书有 {n} 页。清空此栏即可使用实际页数，否则书脊宽度会出错。",
+      "ft.unchecked": "由制作可印刷 PDF 的同一引擎排版。我们尚未逐行将此浏览器与 PDF 核对，因此个别行仍可能不同。",
+      "ft.srcSet": "按当前排好的页面计数"
     }
   }
 }

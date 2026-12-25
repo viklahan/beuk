@@ -3,6 +3,9 @@
 
      src/typeset/patterns/<lang>.ts    the hyphenation patterns, from the hyph-utf8 files in vendor/hyphenation
      deploy/renderer/typeset.page.js   the engine and its DOM adapter as one script, for the renderer's isolated world
+     client/assets/typeset/frame.js    the same engine for the studio's previews: what runs in their hidden frame
+                                       (studio/src/typesetting/frame.ts); both studios load it
+     client/assets/typeset/host.js     and what speaks to that frame (host.ts), for 1.0's page; 2.0 imports it
 
      node tools/typeset/typeset.mjs            rewrite every stale file
      node tools/typeset/typeset.mjs --check    exit 1 if one is stale (writes nothing)
@@ -56,6 +59,17 @@ export async function pageScript() {
   return '// Generated from src/typeset/ by `npm run typeset`; never edit here.\n' + r.outputFiles[0].text;
 }
 
+/** A script of the studio's previews (studio/src/typesetting), minified: a browser downloads it. */
+async function studioScript(entry, globalName) {
+  const r = await build({
+    entryPoints: [path.join(REPO, 'studio/src/typesetting', entry)],
+    bundle: true, write: false, format: 'iife', ...(globalName ? { globalName } : {}), platform: 'browser', target: 'es2022', minify: true,
+    charset: 'utf8', legalComments: 'inline', logLevel: 'silent', absWorkingDir: REPO, tsconfigRaw: '{}',
+  });
+  return '// Generated from studio/src/typesetting/' + entry + ' and src/typeset/ by `npm run typeset`; never edit here.\n' + r.outputFiles[0].text;
+}
+export const STUDIO_SCRIPTS = [['frame.ts', 'frame.js', ''], ['host.ts', 'host.js', 'beukTypesetHost']];
+
 export const patternPath = (tag) => path.join(REPO, 'src/typeset/patterns', tag + '.ts');
 export const PAGE_PATH = path.join(REPO, 'deploy/renderer/typeset.page.js');
 
@@ -69,6 +83,7 @@ export async function generate(write = false) {
   };
   for (const l of LANGS) put(patternPath(l.tag), patternModule(l.tag, l.name, readFileSync(path.join(REPO, 'vendor/hyphenation', `hyph-${l.tag}.tex`), 'utf8')));
   put(PAGE_PATH, await pageScript());
+  for (const [entry, file, name] of STUDIO_SCRIPTS) put(path.join(REPO, 'client/assets/typeset', file), await studioScript(entry, name));
   return out;
 }
 

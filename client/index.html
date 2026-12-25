@@ -1557,6 +1557,11 @@
       .piv-switchrow { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2); padding-bottom: 7px; }
       .piv-zoomseg { min-width: 196px; }
       .piv-hint { font-size: 12px; color: var(--muted); margin: 0 0 8px; line-height: 1.5; }
+      /* BEUK:typeset — what the engine says of the pages shown, and of a finished PDF */
+      .hc-setline { font-size: 12px; color: var(--muted); margin: 4px 0 0; line-height: 1.5; }
+      .piv-setline[data-state="part"], .piv-setline[data-state="failed"], .piv-setline[data-state="bookoff"], .hc-setline[data-state="part"], .hc-setline[data-state="failed"], .hc-setline[data-state="bookoff"] { color: var(--ink-2); }
+      .piv-setline:empty, .hc-setline:empty { display: none; }
+      .pr-line { display: block; margin-top: 6px; }
       .piv-stage { flex: 1; min-height: 0; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px 14px; }
       .piv-stage.piv-autofocus:focus-visible { outline: none; } /* BEUK:proofkeys — the view's own focus on its spreads draws no ring (pivFocusStage) */
       .piv-box { position: relative; margin: 0 auto; }
@@ -5031,6 +5036,7 @@
         </div>
         <p class="piv-hint" data-i18n="piv.guidesHint">Trim edge, margin boxes and gutter shading drawn over the page — on screen only, never in the printed file.</p>
         <p class="piv-hint" id="pivRulerHint" data-i18n="ruler.hint">Drag a handle on the rulers, or focus it and use the arrow keys, to set that margin. The margins switch to Custom.</p><!-- BEUK:customtrim -->
+        <p class="piv-hint piv-setline" id="pivTypeset" role="status"></p><!-- BEUK:typeset — the pages are the PDF's, or where they may not be -->
         <div class="piv-stage" id="pivStage" tabindex="-1"><!-- BEUK:proofkeys — the focus as the view opens: the keys turn its spreads -->
           <div class="piv-box" id="pivBox"><div class="piv-spread" id="pivSpread" dir="ltr"></div></div>
           <p class="piv-empty" id="pivEmpty" hidden data-i18n="piv.empty">Nothing to lay out yet — once the book has an included section, its spreads will appear here.</p>
@@ -9378,19 +9384,19 @@
       /* ==== /BEUK:finetune strings ==== */
       /* ==== BEUK:finetype strings ==== — the source is src/i18n/strings/finetype.json (docs/strings.md) */
       const FINETYPE_STRINGS = {
-        "en": { "ft.title": "Fine typesetting", "ft.desc": "Sets each paragraph as a whole: even word spaces, fewer divided words, facing pages that end level. It can change the page count. Turned off, this book is set the way Beuk set it before.", "ft.aria": "Toggle fine typesetting", "ft.count": "The PDF has {n} pages.", "ft.moved": "The last PDF of this book had {was} pages. This one has {now}. The spine follows the page count, so make the cover again before you upload.", "ft.left": "Set the old way: {list}.", "ft.off": "This book was set the old way: {why}.", "ft.why.lang": "fine typesetting does not cover this language yet", "ft.why.wide": "something in it is wider than the page", "ft.why.layout": "it holds a layout fine typesetting does not handle yet", "ft.why.notes": "its notes do not fit the page this way", "ft.why.fit": "a picture or block does not fit the page this way", "ft.why.failed": "setting it did not work this time", "ft.setting": "Setting the pages: {done} of {total} sections done. Lines and page numbers can still move.", "ft.same": "Every page here is set by the same engine as the print-ready PDF.", "ft.drafts": "Laid out by this browser, so lines and page breaks can differ from the PDF: {list}.", "ft.noengine": "The pages could not be set in this browser, so lines and page numbers can differ from the PDF.", "ft.offHere": "Fine typesetting is off for this book. This browser lays out the pages, so lines and page numbers can differ from the PDF.", "ft.hintPdf": "{n} pages, counted in your last print-ready PDF.", "ft.hintSet": "{n} pages, counted from the pages as they are set now. The print-ready PDF confirms it.", "ft.hintMine": "You typed {mine} pages, but the book has {n}. Clear this field to use the real count, or the spine will be the wrong width." },
-        "es": { "ft.title": "Composición fina", "ft.desc": "Compone cada párrafo como un todo: espacios uniformes entre palabras, menos palabras partidas y páginas enfrentadas que terminan a la misma altura. Puede cambiar el número de páginas. Desactivada, este libro se compone como Beuk lo hacía antes.", "ft.aria": "Activar o desactivar la composición fina", "ft.count": "El PDF tiene {n} páginas.", "ft.moved": "El último PDF de este libro tenía {was} páginas. Este tiene {now}. El lomo depende del número de páginas, así que vuelve a hacer la cubierta antes de subirla.", "ft.left": "Compuesto a la manera anterior: {list}.", "ft.off": "Este libro se compuso a la manera anterior: {why}.", "ft.why.lang": "la composición fina aún no cubre este idioma", "ft.why.wide": "algo en él es más ancho que la página", "ft.why.layout": "tiene un diseño que la composición fina aún no maneja", "ft.why.notes": "sus notas no caben así en la página", "ft.why.fit": "una imagen o un bloque no cabe así en la página", "ft.why.failed": "esta vez no se pudo componer", "ft.setting": "Componiendo las páginas: {done} de {total} secciones listas. Las líneas y los números de página aún pueden moverse.", "ft.same": "Todas estas páginas se componen con el mismo motor que el PDF listo para imprenta.", "ft.drafts": "Compuesto por este navegador, así que las líneas y los saltos de página pueden diferir del PDF: {list}.", "ft.noengine": "No se pudieron componer las páginas en este navegador, así que las líneas y los números de página pueden diferir del PDF.", "ft.offHere": "La composición fina está desactivada en este libro. Este navegador compone las páginas, así que las líneas y los números de página pueden diferir del PDF.", "ft.hintPdf": "{n} páginas, contadas en tu último PDF listo para imprenta.", "ft.hintSet": "{n} páginas, contadas en las páginas tal como están compuestas ahora. El PDF listo para imprenta lo confirma.", "ft.hintMine": "Escribiste {mine} páginas, pero el libro tiene {n}. Vacía este campo para usar el número real, o el lomo tendrá un ancho equivocado." },
-        "fr": { "ft.title": "Composition fine", "ft.desc": "Compose chaque paragraphe comme un tout : espaces réguliers entre les mots, moins de mots coupés, pages en regard qui finissent à la même hauteur. Le nombre de pages peut changer. Désactivée, ce livre est composé comme Beuk le faisait avant.", "ft.aria": "Activer ou désactiver la composition fine", "ft.count": "Le PDF compte {n} pages.", "ft.moved": "Le dernier PDF de ce livre comptait {was} pages. Celui-ci en compte {now}. Le dos dépend du nombre de pages : refaites la couverture avant de l’envoyer.", "ft.left": "Composé à l’ancienne manière : {list}.", "ft.off": "Ce livre a été composé à l’ancienne manière : {why}.", "ft.why.lang": "la composition fine ne prend pas encore en charge cette langue", "ft.why.wide": "un élément est plus large que la page", "ft.why.layout": "il contient une mise en page que la composition fine ne gère pas encore", "ft.why.notes": "ses notes ne tiennent pas ainsi dans la page", "ft.why.fit": "une image ou un bloc ne tient pas ainsi dans la page", "ft.why.failed": "la composition n’a pas abouti cette fois", "ft.setting": "Composition des pages : {done} sections sur {total} terminées. Les lignes et les numéros de page peuvent encore bouger.", "ft.same": "Toutes ces pages sont composées par le même moteur que le PDF prêt pour l’imprimeur.", "ft.drafts": "Mis en page par ce navigateur, les lignes et les sauts de page peuvent donc différer du PDF : {list}.", "ft.noengine": "Les pages n’ont pas pu être composées dans ce navigateur : les lignes et les numéros de page peuvent différer du PDF.", "ft.offHere": "La composition fine est désactivée pour ce livre. Ce navigateur met les pages en forme : les lignes et les numéros de page peuvent différer du PDF.", "ft.hintPdf": "{n} pages, comptées dans votre dernier PDF prêt pour l’imprimeur.", "ft.hintSet": "{n} pages, comptées sur les pages telles qu’elles sont composées maintenant. Le PDF prêt pour l’imprimeur le confirme.", "ft.hintMine": "Vous avez saisi {mine} pages, mais le livre en compte {n}. Videz ce champ pour utiliser le nombre réel, sinon la largeur du dos sera fausse." },
-        "de": { "ft.title": "Feinsatz", "ft.desc": "Setzt jeden Absatz als Ganzes: gleichmäßige Wortabstände, weniger getrennte Wörter, gegenüberliegende Seiten, die auf gleicher Höhe enden. Die Seitenzahl kann sich ändern. Ausgeschaltet wird dieses Buch so gesetzt, wie Beuk es früher getan hat.", "ft.aria": "Feinsatz ein- oder ausschalten", "ft.count": "Das PDF hat {n} Seiten.", "ft.moved": "Das letzte PDF dieses Buches hatte {was} Seiten. Dieses hat {now}. Der Buchrücken richtet sich nach der Seitenzahl, erstellen Sie den Umschlag also neu, bevor Sie ihn hochladen.", "ft.left": "Auf die alte Weise gesetzt: {list}.", "ft.off": "Dieses Buch wurde auf die alte Weise gesetzt: {why}.", "ft.why.lang": "der Feinsatz deckt diese Sprache noch nicht ab", "ft.why.wide": "etwas darin ist breiter als die Seite", "ft.why.layout": "es enthält ein Layout, das der Feinsatz noch nicht beherrscht", "ft.why.notes": "die Anmerkungen passen so nicht auf die Seite", "ft.why.fit": "ein Bild oder Block passt so nicht auf die Seite", "ft.why.failed": "das Setzen hat diesmal nicht geklappt", "ft.setting": "Seiten werden gesetzt: {done} von {total} Abschnitten fertig. Zeilen und Seitenzahlen können sich noch verschieben.", "ft.same": "Jede Seite hier ist mit derselben Satztechnik gesetzt wie das druckfertige PDF.", "ft.drafts": "Von diesem Browser umbrochen, Zeilen und Seitenumbrüche können daher vom PDF abweichen: {list}.", "ft.noengine": "Die Seiten konnten in diesem Browser nicht gesetzt werden, Zeilen und Seitenzahlen können daher vom PDF abweichen.", "ft.offHere": "Der Feinsatz ist für dieses Buch ausgeschaltet. Dieser Browser umbricht die Seiten, Zeilen und Seitenzahlen können daher vom PDF abweichen.", "ft.hintPdf": "{n} Seiten, gezählt in Ihrem letzten druckfertigen PDF.", "ft.hintSet": "{n} Seiten, gezählt an den Seiten, wie sie jetzt gesetzt sind. Das druckfertige PDF bestätigt es.", "ft.hintMine": "Sie haben {mine} Seiten eingegeben, das Buch hat aber {n}. Leeren Sie dieses Feld, um die echte Zahl zu verwenden, sonst wird der Buchrücken falsch breit." },
-        "it": { "ft.title": "Composizione fine", "ft.desc": "Compone ogni paragrafo nel suo insieme: spazi regolari tra le parole, meno parole divise, pagine affiancate che finiscono alla stessa altezza. Il numero di pagine può cambiare. Se disattivata, questo libro viene composto come Beuk faceva prima.", "ft.aria": "Attiva o disattiva la composizione fine", "ft.count": "Il PDF ha {n} pagine.", "ft.moved": "L’ultimo PDF di questo libro aveva {was} pagine. Questo ne ha {now}. Il dorso dipende dal numero di pagine, quindi rifai la copertina prima di caricarla.", "ft.left": "Composto alla vecchia maniera: {list}.", "ft.off": "Questo libro è stato composto alla vecchia maniera: {why}.", "ft.why.lang": "la composizione fine non copre ancora questa lingua", "ft.why.wide": "qualcosa al suo interno è più largo della pagina", "ft.why.layout": "contiene un layout che la composizione fine non gestisce ancora", "ft.why.notes": "le sue note non entrano così nella pagina", "ft.why.fit": "un’immagine o un blocco non entra così nella pagina", "ft.why.failed": "questa volta la composizione non è riuscita", "ft.setting": "Composizione delle pagine: {done} sezioni su {total} pronte. Righe e numeri di pagina possono ancora spostarsi.", "ft.same": "Ogni pagina qui è composta dallo stesso motore del PDF pronto per la stampa.", "ft.drafts": "Impaginato da questo browser, quindi righe e interruzioni di pagina possono differire dal PDF: {list}.", "ft.noengine": "Non è stato possibile comporre le pagine in questo browser, quindi righe e numeri di pagina possono differire dal PDF.", "ft.offHere": "La composizione fine è disattivata per questo libro. Le pagine sono impaginate da questo browser, quindi righe e numeri di pagina possono differire dal PDF.", "ft.hintPdf": "{n} pagine, contate nel tuo ultimo PDF pronto per la stampa.", "ft.hintSet": "{n} pagine, contate sulle pagine come sono composte ora. Il PDF pronto per la stampa lo conferma.", "ft.hintMine": "Hai scritto {mine} pagine, ma il libro ne ha {n}. Svuota questo campo per usare il numero reale, altrimenti il dorso avrà la larghezza sbagliata." },
-        "pt": { "ft.title": "Composição fina", "ft.desc": "Compõe cada parágrafo como um todo: espaços regulares entre palavras, menos palavras divididas e páginas opostas que terminam à mesma altura. O número de páginas pode mudar. Desativada, este livro é composto como o Beuk fazia antes.", "ft.aria": "Ativar ou desativar a composição fina", "ft.count": "O PDF tem {n} páginas.", "ft.moved": "O último PDF deste livro tinha {was} páginas. Este tem {now}. A lombada depende do número de páginas, por isso volte a fazer a capa antes de a enviar.", "ft.left": "Composto à maneira antiga: {list}.", "ft.off": "Este livro foi composto à maneira antiga: {why}.", "ft.why.lang": "a composição fina ainda não abrange este idioma", "ft.why.wide": "algo nele é mais largo do que a página", "ft.why.layout": "contém uma disposição que a composição fina ainda não suporta", "ft.why.notes": "as suas notas não cabem assim na página", "ft.why.fit": "uma imagem ou um bloco não cabe assim na página", "ft.why.failed": "desta vez não foi possível compor", "ft.setting": "A compor as páginas: {done} de {total} secções prontas. As linhas e os números de página ainda podem mudar.", "ft.same": "Todas estas páginas são compostas pelo mesmo motor do PDF pronto para impressão.", "ft.drafts": "Paginado por este navegador, por isso as linhas e as quebras de página podem diferir do PDF: {list}.", "ft.noengine": "Não foi possível compor as páginas neste navegador, por isso as linhas e os números de página podem diferir do PDF.", "ft.offHere": "A composição fina está desativada neste livro. É este navegador que pagina, por isso as linhas e os números de página podem diferir do PDF.", "ft.hintPdf": "{n} páginas, contadas no seu último PDF pronto para impressão.", "ft.hintSet": "{n} páginas, contadas nas páginas tal como estão compostas agora. O PDF pronto para impressão confirma-o.", "ft.hintMine": "Escreveu {mine} páginas, mas o livro tem {n}. Limpe este campo para usar o número real, ou a lombada ficará com a largura errada." },
-        "nl": { "ft.title": "Fijn zetwerk", "ft.desc": "Zet elke alinea als één geheel: gelijkmatige woordspaties, minder afgebroken woorden en tegenover elkaar liggende pagina’s die op gelijke hoogte eindigen. Het aantal pagina’s kan veranderen. Uitgeschakeld wordt dit boek gezet zoals Beuk dat eerder deed.", "ft.aria": "Fijn zetwerk aan- of uitzetten", "ft.count": "De pdf heeft {n} pagina’s.", "ft.moved": "De vorige pdf van dit boek had {was} pagina’s. Deze heeft er {now}. De rug volgt het aantal pagina’s, dus maak het omslag opnieuw voordat u het uploadt.", "ft.left": "Op de oude manier gezet: {list}.", "ft.off": "Dit boek is op de oude manier gezet: {why}.", "ft.why.lang": "fijn zetwerk ondersteunt deze taal nog niet", "ft.why.wide": "iets erin is breder dan de pagina", "ft.why.layout": "het bevat een opmaak die fijn zetwerk nog niet aankan", "ft.why.notes": "de noten passen zo niet op de pagina", "ft.why.fit": "een afbeelding of blok past zo niet op de pagina", "ft.why.failed": "het zetten is deze keer niet gelukt", "ft.setting": "Pagina’s worden gezet: {done} van {total} onderdelen klaar. Regels en paginanummers kunnen nog verschuiven.", "ft.same": "Elke pagina hier is gezet door dezelfde zetmotor als de drukklare pdf.", "ft.drafts": "Opgemaakt door deze browser, dus regels en pagina-einden kunnen afwijken van de pdf: {list}.", "ft.noengine": "De pagina’s konden in deze browser niet worden gezet, dus regels en paginanummers kunnen afwijken van de pdf.", "ft.offHere": "Fijn zetwerk staat uit voor dit boek. Deze browser maakt de pagina’s op, dus regels en paginanummers kunnen afwijken van de pdf.", "ft.hintPdf": "{n} pagina’s, geteld in uw laatste drukklare pdf.", "ft.hintSet": "{n} pagina’s, geteld op de pagina’s zoals ze nu zijn gezet. De drukklare pdf bevestigt het.", "ft.hintMine": "U hebt {mine} pagina’s ingevuld, maar het boek heeft er {n}. Maak dit veld leeg om het echte aantal te gebruiken, anders krijgt de rug de verkeerde breedte." },
-        "pl": { "ft.title": "Staranny skład", "ft.desc": "Składa każdy akapit jako całość: równe odstępy między wyrazami, mniej podzielonych słów, sąsiednie strony kończące się na tej samej wysokości. Liczba stron może się zmienić. Po wyłączeniu książka jest składana tak, jak Beuk robił to wcześniej.", "ft.aria": "Włącz lub wyłącz staranny skład", "ft.count": "Liczba stron w pliku PDF: {n}.", "ft.moved": "Ostatni PDF tej książki miał stron: {was}. Ten ma: {now}. Grzbiet zależy od liczby stron, więc przed przesłaniem przygotuj okładkę ponownie.", "ft.left": "Złożone po staremu: {list}.", "ft.off": "Ta książka została złożona po staremu: {why}.", "ft.why.lang": "staranny skład nie obsługuje jeszcze tego języka", "ft.why.wide": "coś w niej jest szersze niż strona", "ft.why.layout": "zawiera układ, którego staranny skład jeszcze nie obsługuje", "ft.why.notes": "przypisy nie mieszczą się w ten sposób na stronie", "ft.why.fit": "obraz lub blok nie mieści się w ten sposób na stronie", "ft.why.failed": "tym razem skład się nie udał", "ft.setting": "Składanie stron: gotowe sekcje {done} z {total}. Wiersze i numery stron mogą się jeszcze przesunąć.", "ft.same": "Wszystkie strony są tu składane tym samym mechanizmem co PDF gotowy do druku.", "ft.drafts": "Złożone przez tę przeglądarkę, więc wiersze i podziały stron mogą się różnić od PDF: {list}.", "ft.noengine": "Nie udało się złożyć stron w tej przeglądarce, więc wiersze i numery stron mogą się różnić od PDF.", "ft.offHere": "Staranny skład jest wyłączony dla tej książki. Strony układa ta przeglądarka, więc wiersze i numery stron mogą się różnić od PDF.", "ft.hintPdf": "Liczba stron: {n}, policzona w ostatnim pliku PDF gotowym do druku.", "ft.hintSet": "Liczba stron: {n}, policzona na stronach w ich obecnym składzie. Potwierdzi ją PDF gotowy do druku.", "ft.hintMine": "Wpisana liczba stron to {mine}, ale książka ma ich {n}. Wyczyść to pole, aby użyć prawdziwej liczby, inaczej grzbiet będzie miał złą szerokość." },
-        "ru": { "ft.title": "Тонкая вёрстка", "ft.desc": "Верстает каждый абзац целиком: ровные пробелы между словами, меньше переносов, соседние страницы заканчиваются на одной высоте. Число страниц может измениться. Если выключить, книга верстается так, как Beuk делал это раньше.", "ft.aria": "Включить или выключить тонкую вёрстку", "ft.count": "Страниц в PDF: {n}.", "ft.moved": "В прошлом PDF этой книги было страниц: {was}. В этом: {now}. Корешок зависит от числа страниц, поэтому сделайте обложку заново, прежде чем загружать её.", "ft.left": "Свёрстано по-старому: {list}.", "ft.off": "Эта книга свёрстана по-старому: {why}.", "ft.why.lang": "тонкая вёрстка пока не поддерживает этот язык", "ft.why.wide": "что-то в ней шире страницы", "ft.why.layout": "здесь есть макет, с которым тонкая вёрстка пока не справляется", "ft.why.notes": "сноски так не помещаются на странице", "ft.why.fit": "картинка или блок так не помещается на странице", "ft.why.failed": "в этот раз сверстать не удалось", "ft.setting": "Вёрстка страниц: готово разделов {done} из {total}. Строки и номера страниц ещё могут сдвинуться.", "ft.same": "Все страницы здесь свёрстаны тем же механизмом, что и PDF для типографии.", "ft.drafts": "Разложено этим браузером, поэтому строки и разрывы страниц могут отличаться от PDF: {list}.", "ft.noengine": "Не удалось сверстать страницы в этом браузере, поэтому строки и номера страниц могут отличаться от PDF.", "ft.offHere": "Тонкая вёрстка для этой книги выключена. Страницы раскладывает этот браузер, поэтому строки и номера страниц могут отличаться от PDF.", "ft.hintPdf": "Страниц: {n}, подсчитано в последнем PDF для типографии.", "ft.hintSet": "Страниц: {n}, подсчитано по страницам в их нынешней вёрстке. PDF для типографии подтвердит это число.", "ft.hintMine": "Вы указали страниц: {mine}, но в книге их {n}. Очистите это поле, чтобы взять настоящее число, иначе ширина корешка будет неверной." },
-        "tr": { "ft.title": "İnce dizgi", "ft.desc": "Her paragrafı bir bütün olarak dizer: eşit sözcük aralıkları, daha az bölünen sözcük, aynı hizada biten karşılıklı sayfalar. Sayfa sayısı değişebilir. Kapatıldığında bu kitap Beuk’un önceden dizdiği gibi dizilir.", "ft.aria": "İnce dizgiyi aç veya kapat", "ft.count": "PDF {n} sayfa.", "ft.moved": "Bu kitabın son PDF’i {was} sayfaydı. Bu {now} sayfa. Sırt genişliği sayfa sayısına bağlıdır, bu yüzden yüklemeden önce kapağı yeniden yapın.", "ft.left": "Eski yöntemle dizildi: {list}.", "ft.off": "Bu kitap eski yöntemle dizildi: {why}.", "ft.why.lang": "ince dizgi bu dili henüz kapsamıyor", "ft.why.wide": "içindeki bir şey sayfadan geniş", "ft.why.layout": "ince dizginin henüz desteklemediği bir düzen içeriyor", "ft.why.notes": "notları bu şekilde sayfaya sığmıyor", "ft.why.fit": "bir resim veya blok bu şekilde sayfaya sığmıyor", "ft.why.failed": "bu kez dizilemedi", "ft.setting": "Sayfalar diziliyor: {total} bölümden {done} tanesi hazır. Satırlar ve sayfa numaraları hâlâ kayabilir.", "ft.same": "Buradaki her sayfa, baskıya hazır PDF ile aynı dizgi motoruyla dizildi.", "ft.drafts": "Bu tarayıcı tarafından yerleştirildi, bu yüzden satırlar ve sayfa sonları PDF’ten farklı olabilir: {list}.", "ft.noengine": "Sayfalar bu tarayıcıda dizilemedi, bu yüzden satırlar ve sayfa numaraları PDF’ten farklı olabilir.", "ft.offHere": "Bu kitap için ince dizgi kapalı. Sayfaları bu tarayıcı yerleştiriyor, bu yüzden satırlar ve sayfa numaraları PDF’ten farklı olabilir.", "ft.hintPdf": "{n} sayfa, son baskıya hazır PDF’inizde sayıldı.", "ft.hintSet": "{n} sayfa, sayfaların şu anki dizgisinden sayıldı. Baskıya hazır PDF bunu doğrular.", "ft.hintMine": "{mine} sayfa yazdınız ama kitap {n} sayfa. Gerçek sayıyı kullanmak için bu alanı boşaltın, yoksa sırt genişliği yanlış olur." },
-        "ar": { "ft.title": "تنضيد دقيق", "ft.desc": "ينضّد كل فقرة ككل: مسافات متساوية بين الكلمات، وكلمات مقسومة أقل، وصفحات متقابلة تنتهي على الارتفاع نفسه. قد يتغيّر عدد الصفحات. عند إيقافه يُنضَّد هذا الكتاب كما كان Beuk يفعل سابقًا.", "ft.aria": "تشغيل التنضيد الدقيق أو إيقافه", "ft.count": "عدد صفحات ملف PDF: {n}.", "ft.moved": "كان عدد صفحات آخر ملف PDF لهذا الكتاب {was}. وهو الآن {now}. يتبع عرضُ الكعب عددَ الصفحات، فأعد إنشاء الغلاف قبل الرفع.", "ft.left": "نُضِّد بالطريقة القديمة: {list}.", "ft.off": "نُضِّد هذا الكتاب بالطريقة القديمة: {why}.", "ft.why.lang": "لا يشمل التنضيد الدقيق هذه اللغة بعد", "ft.why.wide": "فيه عنصر أعرض من الصفحة", "ft.why.layout": "فيه تخطيط لا يدعمه التنضيد الدقيق بعد", "ft.why.notes": "لا تتسع الصفحة لحواشيه بهذه الطريقة", "ft.why.fit": "لا تتسع الصفحة لصورة أو كتلة فيه بهذه الطريقة", "ft.why.failed": "لم ينجح التنضيد هذه المرة", "ft.setting": "يجري تنضيد الصفحات: اكتمل {done} من {total} من الأقسام. قد تتحرك الأسطر وأرقام الصفحات بعد.", "ft.same": "كل صفحة هنا منضّدة بالمحرّك نفسه الذي يصنع ملف PDF الجاهز للطباعة.", "ft.drafts": "رتّبها هذا المتصفح، فقد تختلف الأسطر وفواصل الصفحات عن ملف PDF: {list}.", "ft.noengine": "تعذّر تنضيد الصفحات في هذا المتصفح، فقد تختلف الأسطر وأرقام الصفحات عن ملف PDF.", "ft.offHere": "التنضيد الدقيق متوقف لهذا الكتاب. يرتّب هذا المتصفح الصفحات، فقد تختلف الأسطر وأرقام الصفحات عن ملف PDF.", "ft.hintPdf": "عدد الصفحات {n}، محسوب من آخر ملف PDF جاهز للطباعة.", "ft.hintSet": "عدد الصفحات {n}، محسوب من الصفحات كما هي منضّدة الآن. ويؤكده ملف PDF الجاهز للطباعة.", "ft.hintMine": "كتبتَ {mine} صفحة، لكن عدد صفحات الكتاب {n}. أفرغ هذا الحقل لاستخدام العدد الحقيقي، وإلا كان عرض الكعب خاطئًا." },
-        "ja": { "ft.title": "高品位組版", "ft.desc": "段落全体を一度に組みます。単語の間隔がそろい、行末で分かれる単語が減り、見開きの両ページが同じ高さで終わります。ページ数が変わることがあります。オフにすると、この本は以前の Beuk の組み方になります。", "ft.aria": "高品位組版のオン／オフ", "ft.count": "PDF は {n} ページです。", "ft.moved": "この本の前回の PDF は {was} ページでした。今回は {now} ページです。背幅はページ数で決まるため、アップロードする前に表紙を作り直してください。", "ft.left": "以前の方法で組みました：{list}。", "ft.off": "この本は以前の方法で組みました：{why}。", "ft.why.lang": "高品位組版はこの言語にまだ対応していません", "ft.why.wide": "ページより幅の広いものがあります", "ft.why.layout": "高品位組版がまだ扱えないレイアウトがあります", "ft.why.notes": "この方法では注がページに収まりません", "ft.why.fit": "この方法では画像またはブロックがページに収まりません", "ft.why.failed": "今回は組むことができませんでした", "ft.setting": "ページを組んでいます：{total} セクション中 {done} 完了。行とページ番号はまだ動くことがあります。", "ft.same": "ここにあるすべてのページは、印刷用 PDF と同じエンジンで組まれています。", "ft.drafts": "このブラウザが割り付けたため、行や改ページが PDF と異なることがあります：{list}。", "ft.noengine": "このブラウザではページを組めなかったため、行とページ番号が PDF と異なることがあります。", "ft.offHere": "この本では高品位組版がオフです。このブラウザがページを割り付けるため、行とページ番号が PDF と異なることがあります。", "ft.hintPdf": "{n} ページ（前回の印刷用 PDF で数えた値）。", "ft.hintSet": "{n} ページ（現在組まれているページから数えた値）。印刷用 PDF で確定します。", "ft.hintMine": "入力は {mine} ページですが、本は {n} ページです。実際のページ数を使うにはこの欄を空にしてください。そのままでは背幅が正しくなりません。" },
-        "zh-Hans": { "ft.title": "精细排版", "ft.desc": "把每个段落作为整体来排：词距均匀，断开的单词更少，左右两页底部对齐。页数可能会变。关闭后，本书按 Beuk 以前的方式排版。", "ft.aria": "开启或关闭精细排版", "ft.count": "PDF 共 {n} 页。", "ft.moved": "本书上一个 PDF 有 {was} 页，这一个有 {now} 页。书脊宽度取决于页数，请重新制作封面后再上传。", "ft.left": "按旧方式排版：{list}。", "ft.off": "本书按旧方式排版：{why}。", "ft.why.lang": "精细排版尚不支持这种语言", "ft.why.wide": "其中有内容比页面更宽", "ft.why.layout": "其中有精细排版尚不能处理的版式", "ft.why.notes": "这样排时注释放不进页面", "ft.why.fit": "这样排时某张图片或某个区块放不进页面", "ft.why.failed": "这次未能排好", "ft.setting": "正在排版：共 {total} 个部分，已完成 {done} 个。行和页码仍可能变动。", "ft.same": "这里的每一页都由制作可印刷 PDF 的同一引擎排版。", "ft.drafts": "由此浏览器排版，因此行和分页可能与 PDF 不同：{list}。", "ft.noengine": "无法在此浏览器中排版，因此行和页码可能与 PDF 不同。", "ft.offHere": "本书已关闭精细排版。页面由此浏览器排列，因此行和页码可能与 PDF 不同。", "ft.hintPdf": "{n} 页，取自你上一个可印刷 PDF。", "ft.hintSet": "{n} 页，按当前排好的页面计数。可印刷 PDF 会予以确认。", "ft.hintMine": "你填写了 {mine} 页，但本书有 {n} 页。清空此栏即可使用实际页数，否则书脊宽度会出错。" }
+        "en": { "ft.title": "Fine typesetting", "ft.desc": "Sets each paragraph as a whole: even word spaces, fewer divided words, facing pages that end level. It can change the page count. Turned off, this book is set the way Beuk set it before.", "ft.aria": "Toggle fine typesetting", "ft.count": "The PDF has {n} pages.", "ft.moved": "The last PDF of this book had {was} pages. This one has {now}. The spine follows the page count, so make the cover again before you upload.", "ft.left": "Set the old way: {list}.", "ft.off": "This book was set the old way: {why}.", "ft.why.lang": "fine typesetting does not cover this language yet", "ft.why.wide": "something in it is wider than the page", "ft.why.layout": "it holds a layout fine typesetting does not handle yet", "ft.why.notes": "its notes do not fit the page this way", "ft.why.fit": "a picture or block does not fit the page this way", "ft.why.failed": "setting it did not work this time", "ft.setting": "Setting the pages: {done} of {total} sections done. Lines and page numbers can still move.", "ft.same": "Every page here is set by the same engine as the print-ready PDF.", "ft.drafts": "Laid out by this browser, so lines and page breaks can differ from the PDF: {list}.", "ft.noengine": "The pages could not be set in this browser, so lines and page numbers can differ from the PDF.", "ft.offHere": "Fine typesetting is off for this book. This browser lays out the pages, so lines and page numbers can differ from the PDF.", "ft.hintPdf": "{n} pages, counted in your last print-ready PDF.", "ft.hintSet": "{n} pages, counted from the pages as they are set now. The print-ready PDF confirms it.", "ft.hintMine": "You typed {mine} pages, but the book has {n}. Clear this field to use the real count, or the spine will be the wrong width.", "ft.unchecked": "Set by the same engine as the print-ready PDF. We have not checked this browser against the PDF line by line, so a line can still differ.", "ft.srcSet": "counted from the pages as set now" },
+        "es": { "ft.title": "Composición fina", "ft.desc": "Compone cada párrafo como un todo: espacios uniformes entre palabras, menos palabras partidas y páginas enfrentadas que terminan a la misma altura. Puede cambiar el número de páginas. Desactivada, este libro se compone como Beuk lo hacía antes.", "ft.aria": "Activar o desactivar la composición fina", "ft.count": "El PDF tiene {n} páginas.", "ft.moved": "El último PDF de este libro tenía {was} páginas. Este tiene {now}. El lomo depende del número de páginas, así que vuelve a hacer la cubierta antes de subirla.", "ft.left": "Compuesto a la manera anterior: {list}.", "ft.off": "Este libro se compuso a la manera anterior: {why}.", "ft.why.lang": "la composición fina aún no cubre este idioma", "ft.why.wide": "algo en él es más ancho que la página", "ft.why.layout": "tiene un diseño que la composición fina aún no maneja", "ft.why.notes": "sus notas no caben así en la página", "ft.why.fit": "una imagen o un bloque no cabe así en la página", "ft.why.failed": "esta vez no se pudo componer", "ft.setting": "Componiendo las páginas: {done} de {total} secciones listas. Las líneas y los números de página aún pueden moverse.", "ft.same": "Todas estas páginas se componen con el mismo motor que el PDF listo para imprenta.", "ft.drafts": "Compuesto por este navegador, así que las líneas y los saltos de página pueden diferir del PDF: {list}.", "ft.noengine": "No se pudieron componer las páginas en este navegador, así que las líneas y los números de página pueden diferir del PDF.", "ft.offHere": "La composición fina está desactivada en este libro. Este navegador compone las páginas, así que las líneas y los números de página pueden diferir del PDF.", "ft.hintPdf": "{n} páginas, contadas en tu último PDF listo para imprenta.", "ft.hintSet": "{n} páginas, contadas en las páginas tal como están compuestas ahora. El PDF listo para imprenta lo confirma.", "ft.hintMine": "Escribiste {mine} páginas, pero el libro tiene {n}. Vacía este campo para usar el número real, o el lomo tendrá un ancho equivocado.", "ft.unchecked": "Compuesto con el mismo motor que el PDF listo para imprenta. No hemos comparado este navegador con el PDF línea por línea, así que alguna línea puede diferir.", "ft.srcSet": "contadas en las páginas tal como están compuestas ahora" },
+        "fr": { "ft.title": "Composition fine", "ft.desc": "Compose chaque paragraphe comme un tout : espaces réguliers entre les mots, moins de mots coupés, pages en regard qui finissent à la même hauteur. Le nombre de pages peut changer. Désactivée, ce livre est composé comme Beuk le faisait avant.", "ft.aria": "Activer ou désactiver la composition fine", "ft.count": "Le PDF compte {n} pages.", "ft.moved": "Le dernier PDF de ce livre comptait {was} pages. Celui-ci en compte {now}. Le dos dépend du nombre de pages : refaites la couverture avant de l’envoyer.", "ft.left": "Composé à l’ancienne manière : {list}.", "ft.off": "Ce livre a été composé à l’ancienne manière : {why}.", "ft.why.lang": "la composition fine ne prend pas encore en charge cette langue", "ft.why.wide": "un élément est plus large que la page", "ft.why.layout": "il contient une mise en page que la composition fine ne gère pas encore", "ft.why.notes": "ses notes ne tiennent pas ainsi dans la page", "ft.why.fit": "une image ou un bloc ne tient pas ainsi dans la page", "ft.why.failed": "la composition n’a pas abouti cette fois", "ft.setting": "Composition des pages : {done} sections sur {total} terminées. Les lignes et les numéros de page peuvent encore bouger.", "ft.same": "Toutes ces pages sont composées par le même moteur que le PDF prêt pour l’imprimeur.", "ft.drafts": "Mis en page par ce navigateur, les lignes et les sauts de page peuvent donc différer du PDF : {list}.", "ft.noengine": "Les pages n’ont pas pu être composées dans ce navigateur : les lignes et les numéros de page peuvent différer du PDF.", "ft.offHere": "La composition fine est désactivée pour ce livre. Ce navigateur met les pages en forme : les lignes et les numéros de page peuvent différer du PDF.", "ft.hintPdf": "{n} pages, comptées dans votre dernier PDF prêt pour l’imprimeur.", "ft.hintSet": "{n} pages, comptées sur les pages telles qu’elles sont composées maintenant. Le PDF prêt pour l’imprimeur le confirme.", "ft.hintMine": "Vous avez saisi {mine} pages, mais le livre en compte {n}. Videz ce champ pour utiliser le nombre réel, sinon la largeur du dos sera fausse.", "ft.unchecked": "Composé par le même moteur que le PDF prêt pour l’imprimeur. Nous n’avons pas comparé ce navigateur au PDF ligne par ligne : une ligne peut encore différer.", "ft.srcSet": "comptées sur les pages telles que composées maintenant" },
+        "de": { "ft.title": "Feinsatz", "ft.desc": "Setzt jeden Absatz als Ganzes: gleichmäßige Wortabstände, weniger getrennte Wörter, gegenüberliegende Seiten, die auf gleicher Höhe enden. Die Seitenzahl kann sich ändern. Ausgeschaltet wird dieses Buch so gesetzt, wie Beuk es früher getan hat.", "ft.aria": "Feinsatz ein- oder ausschalten", "ft.count": "Das PDF hat {n} Seiten.", "ft.moved": "Das letzte PDF dieses Buches hatte {was} Seiten. Dieses hat {now}. Der Buchrücken richtet sich nach der Seitenzahl, erstellen Sie den Umschlag also neu, bevor Sie ihn hochladen.", "ft.left": "Auf die alte Weise gesetzt: {list}.", "ft.off": "Dieses Buch wurde auf die alte Weise gesetzt: {why}.", "ft.why.lang": "der Feinsatz deckt diese Sprache noch nicht ab", "ft.why.wide": "etwas darin ist breiter als die Seite", "ft.why.layout": "es enthält ein Layout, das der Feinsatz noch nicht beherrscht", "ft.why.notes": "die Anmerkungen passen so nicht auf die Seite", "ft.why.fit": "ein Bild oder Block passt so nicht auf die Seite", "ft.why.failed": "das Setzen hat diesmal nicht geklappt", "ft.setting": "Seiten werden gesetzt: {done} von {total} Abschnitten fertig. Zeilen und Seitenzahlen können sich noch verschieben.", "ft.same": "Jede Seite hier ist mit derselben Satztechnik gesetzt wie das druckfertige PDF.", "ft.drafts": "Von diesem Browser umbrochen, Zeilen und Seitenumbrüche können daher vom PDF abweichen: {list}.", "ft.noengine": "Die Seiten konnten in diesem Browser nicht gesetzt werden, Zeilen und Seitenzahlen können daher vom PDF abweichen.", "ft.offHere": "Der Feinsatz ist für dieses Buch ausgeschaltet. Dieser Browser umbricht die Seiten, Zeilen und Seitenzahlen können daher vom PDF abweichen.", "ft.hintPdf": "{n} Seiten, gezählt in Ihrem letzten druckfertigen PDF.", "ft.hintSet": "{n} Seiten, gezählt an den Seiten, wie sie jetzt gesetzt sind. Das druckfertige PDF bestätigt es.", "ft.hintMine": "Sie haben {mine} Seiten eingegeben, das Buch hat aber {n}. Leeren Sie dieses Feld, um die echte Zahl zu verwenden, sonst wird der Buchrücken falsch breit.", "ft.unchecked": "Mit derselben Satztechnik gesetzt wie das druckfertige PDF. Diesen Browser haben wir nicht Zeile für Zeile mit dem PDF verglichen, eine Zeile kann also noch abweichen.", "ft.srcSet": "gezählt an den Seiten, wie sie jetzt gesetzt sind" },
+        "it": { "ft.title": "Composizione fine", "ft.desc": "Compone ogni paragrafo nel suo insieme: spazi regolari tra le parole, meno parole divise, pagine affiancate che finiscono alla stessa altezza. Il numero di pagine può cambiare. Se disattivata, questo libro viene composto come Beuk faceva prima.", "ft.aria": "Attiva o disattiva la composizione fine", "ft.count": "Il PDF ha {n} pagine.", "ft.moved": "L’ultimo PDF di questo libro aveva {was} pagine. Questo ne ha {now}. Il dorso dipende dal numero di pagine, quindi rifai la copertina prima di caricarla.", "ft.left": "Composto alla vecchia maniera: {list}.", "ft.off": "Questo libro è stato composto alla vecchia maniera: {why}.", "ft.why.lang": "la composizione fine non copre ancora questa lingua", "ft.why.wide": "qualcosa al suo interno è più largo della pagina", "ft.why.layout": "contiene un layout che la composizione fine non gestisce ancora", "ft.why.notes": "le sue note non entrano così nella pagina", "ft.why.fit": "un’immagine o un blocco non entra così nella pagina", "ft.why.failed": "questa volta la composizione non è riuscita", "ft.setting": "Composizione delle pagine: {done} sezioni su {total} pronte. Righe e numeri di pagina possono ancora spostarsi.", "ft.same": "Ogni pagina qui è composta dallo stesso motore del PDF pronto per la stampa.", "ft.drafts": "Impaginato da questo browser, quindi righe e interruzioni di pagina possono differire dal PDF: {list}.", "ft.noengine": "Non è stato possibile comporre le pagine in questo browser, quindi righe e numeri di pagina possono differire dal PDF.", "ft.offHere": "La composizione fine è disattivata per questo libro. Le pagine sono impaginate da questo browser, quindi righe e numeri di pagina possono differire dal PDF.", "ft.hintPdf": "{n} pagine, contate nel tuo ultimo PDF pronto per la stampa.", "ft.hintSet": "{n} pagine, contate sulle pagine come sono composte ora. Il PDF pronto per la stampa lo conferma.", "ft.hintMine": "Hai scritto {mine} pagine, ma il libro ne ha {n}. Svuota questo campo per usare il numero reale, altrimenti il dorso avrà la larghezza sbagliata.", "ft.unchecked": "Composto dallo stesso motore del PDF pronto per la stampa. Non abbiamo confrontato questo browser con il PDF riga per riga, quindi qualche riga può ancora differire.", "ft.srcSet": "contate sulle pagine come sono composte ora" },
+        "pt": { "ft.title": "Composição fina", "ft.desc": "Compõe cada parágrafo como um todo: espaços regulares entre palavras, menos palavras divididas e páginas opostas que terminam à mesma altura. O número de páginas pode mudar. Desativada, este livro é composto como o Beuk fazia antes.", "ft.aria": "Ativar ou desativar a composição fina", "ft.count": "O PDF tem {n} páginas.", "ft.moved": "O último PDF deste livro tinha {was} páginas. Este tem {now}. A lombada depende do número de páginas, por isso volte a fazer a capa antes de a enviar.", "ft.left": "Composto à maneira antiga: {list}.", "ft.off": "Este livro foi composto à maneira antiga: {why}.", "ft.why.lang": "a composição fina ainda não abrange este idioma", "ft.why.wide": "algo nele é mais largo do que a página", "ft.why.layout": "contém uma disposição que a composição fina ainda não suporta", "ft.why.notes": "as suas notas não cabem assim na página", "ft.why.fit": "uma imagem ou um bloco não cabe assim na página", "ft.why.failed": "desta vez não foi possível compor", "ft.setting": "A compor as páginas: {done} de {total} secções prontas. As linhas e os números de página ainda podem mudar.", "ft.same": "Todas estas páginas são compostas pelo mesmo motor do PDF pronto para impressão.", "ft.drafts": "Paginado por este navegador, por isso as linhas e as quebras de página podem diferir do PDF: {list}.", "ft.noengine": "Não foi possível compor as páginas neste navegador, por isso as linhas e os números de página podem diferir do PDF.", "ft.offHere": "A composição fina está desativada neste livro. É este navegador que pagina, por isso as linhas e os números de página podem diferir do PDF.", "ft.hintPdf": "{n} páginas, contadas no seu último PDF pronto para impressão.", "ft.hintSet": "{n} páginas, contadas nas páginas tal como estão compostas agora. O PDF pronto para impressão confirma-o.", "ft.hintMine": "Escreveu {mine} páginas, mas o livro tem {n}. Limpe este campo para usar o número real, ou a lombada ficará com a largura errada.", "ft.unchecked": "Composto pelo mesmo motor do PDF pronto para impressão. Não comparámos este navegador com o PDF linha a linha, por isso uma linha ainda pode diferir.", "ft.srcSet": "contadas nas páginas tal como estão compostas agora" },
+        "nl": { "ft.title": "Fijn zetwerk", "ft.desc": "Zet elke alinea als één geheel: gelijkmatige woordspaties, minder afgebroken woorden en tegenover elkaar liggende pagina’s die op gelijke hoogte eindigen. Het aantal pagina’s kan veranderen. Uitgeschakeld wordt dit boek gezet zoals Beuk dat eerder deed.", "ft.aria": "Fijn zetwerk aan- of uitzetten", "ft.count": "De pdf heeft {n} pagina’s.", "ft.moved": "De vorige pdf van dit boek had {was} pagina’s. Deze heeft er {now}. De rug volgt het aantal pagina’s, dus maak het omslag opnieuw voordat u het uploadt.", "ft.left": "Op de oude manier gezet: {list}.", "ft.off": "Dit boek is op de oude manier gezet: {why}.", "ft.why.lang": "fijn zetwerk ondersteunt deze taal nog niet", "ft.why.wide": "iets erin is breder dan de pagina", "ft.why.layout": "het bevat een opmaak die fijn zetwerk nog niet aankan", "ft.why.notes": "de noten passen zo niet op de pagina", "ft.why.fit": "een afbeelding of blok past zo niet op de pagina", "ft.why.failed": "het zetten is deze keer niet gelukt", "ft.setting": "Pagina’s worden gezet: {done} van {total} onderdelen klaar. Regels en paginanummers kunnen nog verschuiven.", "ft.same": "Elke pagina hier is gezet door dezelfde zetmotor als de drukklare pdf.", "ft.drafts": "Opgemaakt door deze browser, dus regels en pagina-einden kunnen afwijken van de pdf: {list}.", "ft.noengine": "De pagina’s konden in deze browser niet worden gezet, dus regels en paginanummers kunnen afwijken van de pdf.", "ft.offHere": "Fijn zetwerk staat uit voor dit boek. Deze browser maakt de pagina’s op, dus regels en paginanummers kunnen afwijken van de pdf.", "ft.hintPdf": "{n} pagina’s, geteld in uw laatste drukklare pdf.", "ft.hintSet": "{n} pagina’s, geteld op de pagina’s zoals ze nu zijn gezet. De drukklare pdf bevestigt het.", "ft.hintMine": "U hebt {mine} pagina’s ingevuld, maar het boek heeft er {n}. Maak dit veld leeg om het echte aantal te gebruiken, anders krijgt de rug de verkeerde breedte.", "ft.unchecked": "Gezet door dezelfde zetmotor als de drukklare pdf. We hebben deze browser niet regel voor regel met de pdf vergeleken, dus een regel kan nog afwijken.", "ft.srcSet": "geteld op de pagina’s zoals ze nu zijn gezet" },
+        "pl": { "ft.title": "Staranny skład", "ft.desc": "Składa każdy akapit jako całość: równe odstępy między wyrazami, mniej podzielonych słów, sąsiednie strony kończące się na tej samej wysokości. Liczba stron może się zmienić. Po wyłączeniu książka jest składana tak, jak Beuk robił to wcześniej.", "ft.aria": "Włącz lub wyłącz staranny skład", "ft.count": "Liczba stron w pliku PDF: {n}.", "ft.moved": "Ostatni PDF tej książki miał stron: {was}. Ten ma: {now}. Grzbiet zależy od liczby stron, więc przed przesłaniem przygotuj okładkę ponownie.", "ft.left": "Złożone po staremu: {list}.", "ft.off": "Ta książka została złożona po staremu: {why}.", "ft.why.lang": "staranny skład nie obsługuje jeszcze tego języka", "ft.why.wide": "coś w niej jest szersze niż strona", "ft.why.layout": "zawiera układ, którego staranny skład jeszcze nie obsługuje", "ft.why.notes": "przypisy nie mieszczą się w ten sposób na stronie", "ft.why.fit": "obraz lub blok nie mieści się w ten sposób na stronie", "ft.why.failed": "tym razem skład się nie udał", "ft.setting": "Składanie stron: gotowe sekcje {done} z {total}. Wiersze i numery stron mogą się jeszcze przesunąć.", "ft.same": "Wszystkie strony są tu składane tym samym mechanizmem co PDF gotowy do druku.", "ft.drafts": "Złożone przez tę przeglądarkę, więc wiersze i podziały stron mogą się różnić od PDF: {list}.", "ft.noengine": "Nie udało się złożyć stron w tej przeglądarce, więc wiersze i numery stron mogą się różnić od PDF.", "ft.offHere": "Staranny skład jest wyłączony dla tej książki. Strony układa ta przeglądarka, więc wiersze i numery stron mogą się różnić od PDF.", "ft.hintPdf": "Liczba stron: {n}, policzona w ostatnim pliku PDF gotowym do druku.", "ft.hintSet": "Liczba stron: {n}, policzona na stronach w ich obecnym składzie. Potwierdzi ją PDF gotowy do druku.", "ft.hintMine": "Wpisana liczba stron to {mine}, ale książka ma ich {n}. Wyczyść to pole, aby użyć prawdziwej liczby, inaczej grzbiet będzie miał złą szerokość.", "ft.unchecked": "Złożone tym samym mechanizmem co PDF gotowy do druku. Nie porównaliśmy tej przeglądarki z PDF wiersz po wierszu, więc jakiś wiersz może się jeszcze różnić.", "ft.srcSet": "policzone na stronach w ich obecnym składzie" },
+        "ru": { "ft.title": "Тонкая вёрстка", "ft.desc": "Верстает каждый абзац целиком: ровные пробелы между словами, меньше переносов, соседние страницы заканчиваются на одной высоте. Число страниц может измениться. Если выключить, книга верстается так, как Beuk делал это раньше.", "ft.aria": "Включить или выключить тонкую вёрстку", "ft.count": "Страниц в PDF: {n}.", "ft.moved": "В прошлом PDF этой книги было страниц: {was}. В этом: {now}. Корешок зависит от числа страниц, поэтому сделайте обложку заново, прежде чем загружать её.", "ft.left": "Свёрстано по-старому: {list}.", "ft.off": "Эта книга свёрстана по-старому: {why}.", "ft.why.lang": "тонкая вёрстка пока не поддерживает этот язык", "ft.why.wide": "что-то в ней шире страницы", "ft.why.layout": "здесь есть макет, с которым тонкая вёрстка пока не справляется", "ft.why.notes": "сноски так не помещаются на странице", "ft.why.fit": "картинка или блок так не помещается на странице", "ft.why.failed": "в этот раз сверстать не удалось", "ft.setting": "Вёрстка страниц: готово разделов {done} из {total}. Строки и номера страниц ещё могут сдвинуться.", "ft.same": "Все страницы здесь свёрстаны тем же механизмом, что и PDF для типографии.", "ft.drafts": "Разложено этим браузером, поэтому строки и разрывы страниц могут отличаться от PDF: {list}.", "ft.noengine": "Не удалось сверстать страницы в этом браузере, поэтому строки и номера страниц могут отличаться от PDF.", "ft.offHere": "Тонкая вёрстка для этой книги выключена. Страницы раскладывает этот браузер, поэтому строки и номера страниц могут отличаться от PDF.", "ft.hintPdf": "Страниц: {n}, подсчитано в последнем PDF для типографии.", "ft.hintSet": "Страниц: {n}, подсчитано по страницам в их нынешней вёрстке. PDF для типографии подтвердит это число.", "ft.hintMine": "Вы указали страниц: {mine}, но в книге их {n}. Очистите это поле, чтобы взять настоящее число, иначе ширина корешка будет неверной.", "ft.unchecked": "Свёрстано тем же механизмом, что и PDF для типографии. Мы не сверяли этот браузер с PDF построчно, поэтому отдельная строка может отличаться.", "ft.srcSet": "подсчитано по страницам в их нынешней вёрстке" },
+        "tr": { "ft.title": "İnce dizgi", "ft.desc": "Her paragrafı bir bütün olarak dizer: eşit sözcük aralıkları, daha az bölünen sözcük, aynı hizada biten karşılıklı sayfalar. Sayfa sayısı değişebilir. Kapatıldığında bu kitap Beuk’un önceden dizdiği gibi dizilir.", "ft.aria": "İnce dizgiyi aç veya kapat", "ft.count": "PDF {n} sayfa.", "ft.moved": "Bu kitabın son PDF’i {was} sayfaydı. Bu {now} sayfa. Sırt genişliği sayfa sayısına bağlıdır, bu yüzden yüklemeden önce kapağı yeniden yapın.", "ft.left": "Eski yöntemle dizildi: {list}.", "ft.off": "Bu kitap eski yöntemle dizildi: {why}.", "ft.why.lang": "ince dizgi bu dili henüz kapsamıyor", "ft.why.wide": "içindeki bir şey sayfadan geniş", "ft.why.layout": "ince dizginin henüz desteklemediği bir düzen içeriyor", "ft.why.notes": "notları bu şekilde sayfaya sığmıyor", "ft.why.fit": "bir resim veya blok bu şekilde sayfaya sığmıyor", "ft.why.failed": "bu kez dizilemedi", "ft.setting": "Sayfalar diziliyor: {total} bölümden {done} tanesi hazır. Satırlar ve sayfa numaraları hâlâ kayabilir.", "ft.same": "Buradaki her sayfa, baskıya hazır PDF ile aynı dizgi motoruyla dizildi.", "ft.drafts": "Bu tarayıcı tarafından yerleştirildi, bu yüzden satırlar ve sayfa sonları PDF’ten farklı olabilir: {list}.", "ft.noengine": "Sayfalar bu tarayıcıda dizilemedi, bu yüzden satırlar ve sayfa numaraları PDF’ten farklı olabilir.", "ft.offHere": "Bu kitap için ince dizgi kapalı. Sayfaları bu tarayıcı yerleştiriyor, bu yüzden satırlar ve sayfa numaraları PDF’ten farklı olabilir.", "ft.hintPdf": "{n} sayfa, son baskıya hazır PDF’inizde sayıldı.", "ft.hintSet": "{n} sayfa, sayfaların şu anki dizgisinden sayıldı. Baskıya hazır PDF bunu doğrular.", "ft.hintMine": "{mine} sayfa yazdınız ama kitap {n} sayfa. Gerçek sayıyı kullanmak için bu alanı boşaltın, yoksa sırt genişliği yanlış olur.", "ft.unchecked": "Baskıya hazır PDF ile aynı dizgi motoruyla dizildi. Bu tarayıcıyı PDF ile satır satır karşılaştırmadık, bu yüzden bir satır yine de farklı olabilir.", "ft.srcSet": "sayfaların şu anki dizgisinden sayıldı" },
+        "ar": { "ft.title": "تنضيد دقيق", "ft.desc": "ينضّد كل فقرة ككل: مسافات متساوية بين الكلمات، وكلمات مقسومة أقل، وصفحات متقابلة تنتهي على الارتفاع نفسه. قد يتغيّر عدد الصفحات. عند إيقافه يُنضَّد هذا الكتاب كما كان Beuk يفعل سابقًا.", "ft.aria": "تشغيل التنضيد الدقيق أو إيقافه", "ft.count": "عدد صفحات ملف PDF: {n}.", "ft.moved": "كان عدد صفحات آخر ملف PDF لهذا الكتاب {was}. وهو الآن {now}. يتبع عرضُ الكعب عددَ الصفحات، فأعد إنشاء الغلاف قبل الرفع.", "ft.left": "نُضِّد بالطريقة القديمة: {list}.", "ft.off": "نُضِّد هذا الكتاب بالطريقة القديمة: {why}.", "ft.why.lang": "لا يشمل التنضيد الدقيق هذه اللغة بعد", "ft.why.wide": "فيه عنصر أعرض من الصفحة", "ft.why.layout": "فيه تخطيط لا يدعمه التنضيد الدقيق بعد", "ft.why.notes": "لا تتسع الصفحة لحواشيه بهذه الطريقة", "ft.why.fit": "لا تتسع الصفحة لصورة أو كتلة فيه بهذه الطريقة", "ft.why.failed": "لم ينجح التنضيد هذه المرة", "ft.setting": "يجري تنضيد الصفحات: اكتمل {done} من {total} من الأقسام. قد تتحرك الأسطر وأرقام الصفحات بعد.", "ft.same": "كل صفحة هنا منضّدة بالمحرّك نفسه الذي يصنع ملف PDF الجاهز للطباعة.", "ft.drafts": "رتّبها هذا المتصفح، فقد تختلف الأسطر وفواصل الصفحات عن ملف PDF: {list}.", "ft.noengine": "تعذّر تنضيد الصفحات في هذا المتصفح، فقد تختلف الأسطر وأرقام الصفحات عن ملف PDF.", "ft.offHere": "التنضيد الدقيق متوقف لهذا الكتاب. يرتّب هذا المتصفح الصفحات، فقد تختلف الأسطر وأرقام الصفحات عن ملف PDF.", "ft.hintPdf": "عدد الصفحات {n}، محسوب من آخر ملف PDF جاهز للطباعة.", "ft.hintSet": "عدد الصفحات {n}، محسوب من الصفحات كما هي منضّدة الآن. ويؤكده ملف PDF الجاهز للطباعة.", "ft.hintMine": "كتبتَ {mine} صفحة، لكن عدد صفحات الكتاب {n}. أفرغ هذا الحقل لاستخدام العدد الحقيقي، وإلا كان عرض الكعب خاطئًا.", "ft.unchecked": "منضّد بالمحرّك نفسه الذي يصنع ملف PDF الجاهز للطباعة. لم نقارن هذا المتصفح بملف PDF سطرًا بسطر، فقد يختلف سطر ما.", "ft.srcSet": "محسوبة من الصفحات كما هي منضّدة الآن" },
+        "ja": { "ft.title": "高品位組版", "ft.desc": "段落全体を一度に組みます。単語の間隔がそろい、行末で分かれる単語が減り、見開きの両ページが同じ高さで終わります。ページ数が変わることがあります。オフにすると、この本は以前の Beuk の組み方になります。", "ft.aria": "高品位組版のオン／オフ", "ft.count": "PDF は {n} ページです。", "ft.moved": "この本の前回の PDF は {was} ページでした。今回は {now} ページです。背幅はページ数で決まるため、アップロードする前に表紙を作り直してください。", "ft.left": "以前の方法で組みました：{list}。", "ft.off": "この本は以前の方法で組みました：{why}。", "ft.why.lang": "高品位組版はこの言語にまだ対応していません", "ft.why.wide": "ページより幅の広いものがあります", "ft.why.layout": "高品位組版がまだ扱えないレイアウトがあります", "ft.why.notes": "この方法では注がページに収まりません", "ft.why.fit": "この方法では画像またはブロックがページに収まりません", "ft.why.failed": "今回は組むことができませんでした", "ft.setting": "ページを組んでいます：{total} セクション中 {done} 完了。行とページ番号はまだ動くことがあります。", "ft.same": "ここにあるすべてのページは、印刷用 PDF と同じエンジンで組まれています。", "ft.drafts": "このブラウザが割り付けたため、行や改ページが PDF と異なることがあります：{list}。", "ft.noengine": "このブラウザではページを組めなかったため、行とページ番号が PDF と異なることがあります。", "ft.offHere": "この本では高品位組版がオフです。このブラウザがページを割り付けるため、行とページ番号が PDF と異なることがあります。", "ft.hintPdf": "{n} ページ（前回の印刷用 PDF で数えた値）。", "ft.hintSet": "{n} ページ（現在組まれているページから数えた値）。印刷用 PDF で確定します。", "ft.hintMine": "入力は {mine} ページですが、本は {n} ページです。実際のページ数を使うにはこの欄を空にしてください。そのままでは背幅が正しくなりません。", "ft.unchecked": "印刷用 PDF と同じエンジンで組まれています。このブラウザを PDF と一行ずつ照合していないため、行が異なることがあります。", "ft.srcSet": "現在組まれているページから数えた値" },
+        "zh-Hans": { "ft.title": "精细排版", "ft.desc": "把每个段落作为整体来排：词距均匀，断开的单词更少，左右两页底部对齐。页数可能会变。关闭后，本书按 Beuk 以前的方式排版。", "ft.aria": "开启或关闭精细排版", "ft.count": "PDF 共 {n} 页。", "ft.moved": "本书上一个 PDF 有 {was} 页，这一个有 {now} 页。书脊宽度取决于页数，请重新制作封面后再上传。", "ft.left": "按旧方式排版：{list}。", "ft.off": "本书按旧方式排版：{why}。", "ft.why.lang": "精细排版尚不支持这种语言", "ft.why.wide": "其中有内容比页面更宽", "ft.why.layout": "其中有精细排版尚不能处理的版式", "ft.why.notes": "这样排时注释放不进页面", "ft.why.fit": "这样排时某张图片或某个区块放不进页面", "ft.why.failed": "这次未能排好", "ft.setting": "正在排版：共 {total} 个部分，已完成 {done} 个。行和页码仍可能变动。", "ft.same": "这里的每一页都由制作可印刷 PDF 的同一引擎排版。", "ft.drafts": "由此浏览器排版，因此行和分页可能与 PDF 不同：{list}。", "ft.noengine": "无法在此浏览器中排版，因此行和页码可能与 PDF 不同。", "ft.offHere": "本书已关闭精细排版。页面由此浏览器排列，因此行和页码可能与 PDF 不同。", "ft.hintPdf": "{n} 页，取自你上一个可印刷 PDF。", "ft.hintSet": "{n} 页，按当前排好的页面计数。可印刷 PDF 会予以确认。", "ft.hintMine": "你填写了 {mine} 页，但本书有 {n} 页。清空此栏即可使用实际页数，否则书脊宽度会出错。", "ft.unchecked": "由制作可印刷 PDF 的同一引擎排版。我们尚未逐行将此浏览器与 PDF 核对，因此个别行仍可能不同。", "ft.srcSet": "按当前排好的页面计数" }
       };
       Object.keys(FINETYPE_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], FINETYPE_STRINGS[code]); });
       /* ==== /BEUK:finetype ==== */
@@ -42387,7 +42393,7 @@
            cover maker's hardcover spine (template or estimate) wins
            when the writer has set a hardcover binding. */
         const w = hcWrap();
-        const pages = model && model.pages.length ? model.pages.length : printPageEstimate();
+        const pages = model && model.pages.length ? model.pages.length : printPageCount();
         let spine = pages * (w ? wrapFactor(w) : WRAP_PAPERS.white) + 2 * HC_BOARD_IN;
         if (w && (w.binding === "case" || w.binding === "jacket")) { try { spine = Math.max(spine, wrapDims(state.coverRecipe).spine); } catch (e) { /* keep the drawing estimate */ } }
         return Math.max(0.3, Math.min(2.4, spine));
@@ -42718,6 +42724,37 @@
       function hcRender() {
         if (state.device !== "hardcover") return;
         if (hc.open) hcRenderOpen(0); else hcRenderClosed();
+        hcFollow(); /* BEUK:typeset */
+      }
+      /* BEUK:typeset — the hardcover's pages are the print engine's: what they lack is set in the writer's pause, and drawn
+         when it is there, on the spread the writer has open (never in the middle of a turn). */
+      function hcFollow() {
+        hcSetLine();
+        const ts = hc.model && hc.model.typeset;
+        if (!ts || ts.off || !ts.missing || hc.setting === hc.sig) return;
+        hc.setting = hc.sig;
+        typesetFollow("hardcover", () => {
+          if (state.device !== "hardcover") { typesetSt.views.delete("hardcover"); hc.setting = ""; return; }
+          if (hc.anim) { setTimeout(() => { if (state.device === "hardcover" && !hc.anim) hcRedrawn(); }, 700); return; }
+          hcRedrawn();
+        }).then(() => { hc.setting = ""; });
+      }
+      function hcRedrawn() {
+        if (hcSignature() !== hc.sig) return; /* edited meanwhile: the pause after it draws (hcRefreshNow) */
+        const pr = hc.model ? pivSpreadPages(hc.model, hc.spread) : null, was = pr && (pr.left || pr.right);
+        hcEnsureModel(true);
+        const at = was && was.section ? hc.model.pages.filter((p) => p.section === was.section && p.col <= was.col).pop() : null;
+        if (at) hc.spread = Math.max(0, Math.min(hc.model.spreads - 1, Math.floor(at.n / 2)));
+        if (hc.open) hcRenderOpen(0); else hcRenderClosed();
+        hcSetLine();
+      }
+      function hcSetLine() {
+        const meta = $("hcMeta"); if (!meta) return;
+        let el = $("hcTypeset");
+        if (!el) { el = document.createElement("p"); el.id = "hcTypeset"; el.className = "hc-setline"; el.setAttribute("role", "status"); meta.appendChild(el); }
+        const said = typesetSay(hc.model);
+        el.setAttribute("data-state", said.state);
+        if (el.textContent !== said.text) el.textContent = said.text;
       }
       /* Entering / leaving the device. The e-reader frame, its page
          controls and the reading desk stand down while the hardcover
@@ -42731,6 +42768,7 @@
         hc.open = false;
         hcEnsureModel(false);
         hcRenderClosed();
+        hcFollow(); /* BEUK:typeset */
         if (typeof icons === "function") icons();
       }
       /* renderPreview() runs whenever the book, the theme or the open
@@ -57820,7 +57858,7 @@
       function wrapDims(recipe) {
         const w = normalizeWrap(recipe && recipe.wrap);
         const tr = trimSize(w.trim || undefined);
-        const pages = w.pages > 0 ? w.pages : printPageEstimate();
+        const pages = w.pages > 0 ? w.pages : printPageCount(); /* BEUK:typeset — counted when it has been, else the estimate */
         const factor = wrapFactor(w);
         const hard = w.binding === "case" || w.binding === "jacket";
         /* Hardcover: the template's spine when given, else the
@@ -58141,9 +58179,11 @@
           trimSel.value = w.trim;
         }
         const pagesEl = $("cmWrapPages");
-        if (pagesEl) { pagesEl.value = w.pages > 0 ? w.pages : ""; pagesEl.placeholder = String(printPageEstimate()); }
+        if (pagesEl) { pagesEl.value = w.pages > 0 ? w.pages : ""; pagesEl.placeholder = String(printPageCount()); }
         const hint = $("cmWrapPagesHint");
-        if (hint) hint.textContent = t("covermk.wrap.pagesHint", { n: fmtNum(printPageEstimate()) });
+        if (hint) { hint.textContent = printCountHint(w.pages); hint.setAttribute("data-count", (printCountKnown() || { from: "est" }).from); }
+        /* BEUK:typeset — the spine follows the page count: the book is counted by the engine, and the wrap drawn again on it */
+        typesetCountSoon(() => { if ($("cmWrapPages") && cmRecipe) syncWrapControls(); });
         if ($("cmWrapPaper")) $("cmWrapPaper").value = w.paper;
         const crow = $("cmWrapCustomRow");
         if (crow) crow.style.display = w.paper === "custom" ? "" : "none";
@@ -58202,10 +58242,13 @@
         if (btn) { btn.innerHTML = '<i data-lucide="loader-2"></i><span>' + esc(t("wrap.building")) + "</span>"; icons(); }
         try {
           await taskBusyStage(job, "build"); /* BEUK:taskbusy — the boat is on screen before the book is serialized */
+          await typesetCountSoon(); /* BEUK:typeset — the spine's page count, counted before it is painted */
           /* The desk's book with the maker's recipe as it stands (the same recipe the preview draws); History, notes and research files stay home. */
           const book = serializeBook();
           ["history", "historyPool", "notebook", "research", "audio", "importReport"].forEach((k) => { delete book[k]; });
           book.coverRecipe = normalizeCoverRecipe(JSON.parse(JSON.stringify(cmRecipe)));
+          /* BEUK:typeset — the count this desk knows goes along: the server has only the words to estimate from */
+          if (!(book.coverRecipe.wrap.pages > 0) && printCountKnown()) book.coverRecipe.wrap.pages = printPageCount();
           /* Only the pictures the wrap paints go along, inline: wrapPictureIds names them, as it does for the server. Nothing
              else the wrap reads looks at state.images (the spine width comes from the page count: printPageEstimate reads
              the sections' words), so the wrap is the same and the request is a fraction of the book. */
@@ -58321,7 +58364,7 @@
         const stage = $("cmWrap3dStage");
         if (!stage || !cmRecipe) return;
         const src = wrap3dSource();
-        const sig = (src.sample ? "sample|" : "own|") + JSON.stringify(src.recipe) + "|" + printPageEstimate() + "|" + (state.meta.description || "") +
+        const sig = (src.sample ? "sample|" : "own|") + JSON.stringify(src.recipe) + "|" + printPageCount() + "|" + (state.meta.description || "") +
           "|" + (src.recipe.bgImageId ? (coverBgSource(src.recipe) ? "img" : "noimg") : "-") +
           "|" + (document.fonts && document.fonts.status === "loaded" ? "F" : "f") +
           "|" + (() => { const sp = normalizeWrap(src.recipe.wrap).spine; return [sp.iconTop, sp.iconBottom].map((i) => (i.kind === "upload" ? (coverImgCache[i.picId] ? "U" : "u") : "-")).join(""); })(); /* uploaded spine icons: loaded or not */
@@ -59009,7 +59052,7 @@
         /* Print wrap controls: every keystroke re-runs the spine
            arithmetic and repaints the wrap preview live. */
         $("cmWrapTrim").addEventListener("change", () => { if (!cmRecipe) return; cmRecipe.wrap.trim = $("cmWrapTrim").value; updateWrapDims(); });
-        $("cmWrapPages").addEventListener("input", () => { if (!cmRecipe) return; const n = parseInt($("cmWrapPages").value, 10); cmRecipe.wrap.pages = isFinite(n) && n > 0 ? n : 0; updateWrapDims(); });
+        $("cmWrapPages").addEventListener("input", () => { if (!cmRecipe) return; const n = parseInt($("cmWrapPages").value, 10); cmRecipe.wrap.pages = isFinite(n) && n > 0 ? n : 0; updateWrapDims(); const hint = $("cmWrapPagesHint"); if (hint) hint.textContent = printCountHint(cmRecipe.wrap.pages); });
         $("cmWrapPaper").addEventListener("change", () => { if (!cmRecipe) return; cmRecipe.wrap.paper = $("cmWrapPaper").value; $("cmWrapCustomRow").style.display = cmRecipe.wrap.paper === "custom" ? "" : "none"; updateWrapDims(); });
         $("cmWrapCustom").addEventListener("input", () => { if (!cmRecipe) return; const n = Number($("cmWrapCustom").value); if (isFinite(n) && n > 0) cmRecipe.wrap.customFactor = n; updateWrapDims(); });
         $("cmWrapBlurb").addEventListener("input", () => { if (!cmRecipe) return; cmRecipe.wrap.blurb = $("cmWrapBlurb").value; drawWrapPreview(); });
@@ -60772,7 +60815,14 @@
         printForPressNow = true;
         try { return buildPrintHtml(); } finally { printForPressNow = false; }
       }
-      function buildPrintHtml() {
+      function buildPrintDocForPress() {
+        printForPressNow = true;
+        try { return buildPrintDoc(); } finally { printForPressNow = false; }
+      }
+      function buildPrintHtml() { return buildPrintDoc().html(); }
+      /* The print document in its parts: its stylesheet, its sections' markup and the notes' geometry (BEUK:typeset sets it a
+         section at a time), and html(), the whole of it as one file. */
+      function buildPrintDoc() {
         const m = state.meta;
         const tr = trimSize();
         const css = buildBookCss("") + "\n" + buildPrintCss(state.printTrim, !!state.printRecto) + "\n" +
@@ -60807,7 +60857,6 @@
           const target = pairs.find((p) => p.s.type === "colophon") || pairs.find((p) => p.s.type === "copyright") || pairs[pairs.length - 1];
           target.html = target.html.replace(/<\/section>\s*$/, '<p class="lp-edition">' + esc(t("print.lpEdition")) + "</p>\n</section>");
         }
-        const secs = pairs.map((p) => p.html).join("\n");
         const poemStartCss = printPoemStartCss("", pairs.some((p) => printPoemNext(p.s)), printPoemRunOns(pairs.map((p) => p.s)).size > 0).join("\n"); /* BEUK:poemprint */
         /* BEUK:platefit — a plate shown whole stays in its page: the
            renderer draws beneath the page only a figure that opens
@@ -60829,12 +60878,16 @@
              here even in a book whose stylesheet has no whole plate of its own */
           ...pairs.map((p, k) => (p.ao && !p.ao.across.verso) ? "#ps-" + k + " .plate-page.plate-whole img { object-fit: contain; object-position: center center; }" : "")
         ].filter(Boolean).join("\n");
-        return '<!DOCTYPE html>\n<html lang="' + esc(m.language || "en") + '"' + bookDirAttr(m.language) + '>\n<head>\n<meta charset="utf-8"/>\n' +
-          (atFoot ? '<meta name="beuk-footnotes" content="' + esc(JSON.stringify(printFootnoteConfig())) + '"/>\n' : "") +
+        const sheet = "\n" + css + (wholeCss ? "\n" + wholeCss : "") + (acrossCss ? "\n" + acrossCss : "") + (poemStartCss ? "\n" + poemStartCss : "") + "\n";
+        const notes = atFoot ? JSON.stringify(printFootnoteConfig()) : "";
+        const head = '<!DOCTYPE html>\n<html lang="' + esc(m.language || "en") + '"' + bookDirAttr(m.language) + '>\n<head>\n<meta charset="utf-8"/>\n' +
+          (atFoot ? '<meta name="beuk-footnotes" content="' + esc(notes) + '"/>\n' : "") +
           (printBleedOn() ? '<meta name="beuk-bleed" content="' + esc(JSON.stringify(printBleedConfig())) + '"/>\n' : "") + /* BEUK:bleed */
           (state.printTypeset !== false ? '<meta name="beuk-typeset" content="{}"/>\n' : "") + /* BEUK:typeset — the renderer sets the book with src/typeset (deploy/renderer/typeset.mjs); no meta: as before it */
           (printHeadsConfig() ? '<meta name="beuk-heads" content="' + esc(JSON.stringify(printHeadsConfig())) + '"/>\n' : "") + /* BEUK:runheads */ "<title>" +
-          esc(m.title) + " — Print Interior (" + tr.label + (state.printLargePrint ? ", " + t("print.lpTag") : "") + ')</title>\n<style>\n' + css + (wholeCss ? "\n" + wholeCss : "") + (acrossCss ? "\n" + acrossCss : "") + (poemStartCss ? "\n" + poemStartCss : "") + "\n</style>\n</head>\n<body>\n" + secs + "\n</body>\n</html>";
+          esc(m.title) + " — Print Interior (" + tr.label + (state.printLargePrint ? ", " + t("print.lpTag") : "") + ')</title>\n<style>' + sheet + "</style>\n</head>\n<body>\n";
+        return { css: sheet, lang: m.language || "en", dir: /rtl/.test(bookDirAttr(m.language)) ? "rtl" : "", notes: notes, secs: pairs,
+          html: () => head + pairs.map((p) => p.html).join("\n") + "\n</body>\n</html>" };
       }
       /* ==== BEUK:print ==== */
       /* Print for press. IngramSpark requires a PDF/X-1a:2001 or
@@ -61278,6 +61331,267 @@
         return r;
       }
       /* ==== /BEUK:customtrim ==== */
+      /* ==== BEUK:typeset ==== */
+      /* Fine typesetting beside the studio (V, 2026-12-24: on for every book, new and old). The print-ready PDF is set by
+         src/typeset in the renderer; the Print Interior View, the hardcover and the book viewer show pages set by the same
+         engine from the same print document, so what they show is what prints. The engine runs in a hidden frame of its own
+         (studio/src/typesetting: host.ts makes the frame, frame.ts is what runs in it; `npm run typeset` writes both to
+         assets/typeset/), one section at a time, and keeps what it has set: an edit sets one chapter again, in the
+         writer's pause, never the book and never between keystrokes, and a newer edit drops the work of an older one.
+
+         typesetPlan() is the book as it stands: each section's print markup and the settings they share.
+         typesetGet() answers at once from what is set: the section's pages, or its pages as they were before the
+         edit (`stale`), or null (the browser lays it out, as every section was before the engine).
+         typesetFill() sets what is missing and says when to draw again.
+
+         Not set here, and said so in the view (typesetSay): what the engine leaves in the PDF too (a table across a page,
+         columns …), which the PDF's browser lays out, and poems that follow one another on a page. */
+      const typesetSt = {
+        host: null,          /* the frame's keeper, once it is there */
+        run: 0,              /* the newest filling: an older one stops at its next step */
+        views: new Map(),    /* who shows pages → how it draws them again */
+        last: new Map(),     /* a section's id → its pages as last set */
+        laid: new Map(),     /* a section's id → its pages as the browser lays them out, while its markup is the same */
+        pitch: new Map(),    /* settings → the line height most of the book is set on (px) */
+        off: new Map(),      /* settings → why the engine sets nothing of this book */
+        failed: "",          /* why nothing can be set in this browser */
+        busy: null,          /* { done, total } while sections are being set */
+        doc: null, sheets: new Map()
+      };
+      /* Session only: how many pages the book has, and who counted them: the finished PDF ("pdf") or the engine here ("set").
+         It counts for the book as it was (hcSignature); for any other printPageCount answers with the estimate. */
+      const printCounts = { sig: "", n: 0, from: "" };
+      function printCountKnown() { return printCounts.n > 0 && printCounts.sig === hcSignature() ? printCounts : null; }
+      function printPageCount() { const c = printCounts.n > 0 ? printCountKnown() : null; return c ? c.n : printPageEstimate(); }
+      function printCountNote(sig, n, from) {
+        if (!(n > 0) || (from === "set" && printCounts.from === "pdf" && printCounts.sig === sig)) return;
+        printCounts.sig = sig; printCounts.n = n; printCounts.from = from;
+      }
+      /* The page count in the wrap's words: who counted it, or the count the writer typed and the book no longer has. */
+      function printCountHint(typed) {
+        const c = printCountKnown();
+        if (!c) return t("covermk.wrap.pagesHint", { n: fmtNum(printPageEstimate()) });
+        if (typed > 0 && typed !== c.n) return t("ft.hintMine", { mine: fmtNum(typed), n: fmtNum(c.n) });
+        return t(c.from === "pdf" ? "ft.hintPdf" : "ft.hintSet", { n: fmtNum(c.n) });
+      }
+
+      /* The frame's keeper, loaded when pages are first shown; null when this browser cannot (no such file, no frame). */
+      let typesetHostLoading = null;
+      function typesetHost() {
+        if (!typesetHostLoading) {
+          typesetHostLoading = new Promise((yes, no) => {
+            const el = document.createElement("script");
+            el.src = "assets/typeset/host.js";
+            el.onload = yes; el.onerror = () => no(new Error("host"));
+            document.head.appendChild(el);
+          }).then(() => window.beukTypesetHost.createHost({ document: document, window: window, assets: "assets/typeset/" })).catch(() => { typesetHostLoading = null; return null; });
+        }
+        return typesetHostLoading;
+      }
+      /* What is drawn from the frame's answer (2.0 checks it, as it checks the print document). */
+      function typesetSafe(set) { return set; }
+      /* A stylesheet or a font stack in the renderer's own files, where the studio's web fonts are cut otherwise. */
+      function typesetDrawn(css) { return state.printTypeset !== false && typesetSt.host ? typesetSt.host.drawn(css) : css; }
+
+      function typesetPlan(host) {
+        const sig = hcSignature();
+        let d = typesetSt.doc;
+        /* (the baked halves of an across painting arrive after the book is drawn: another print document) */
+        const baked = printPressCache ? printPressCache.size : 0;
+        if (!d || d.sig !== sig || d.baked !== baked) {
+          const doc = buildPrintDocForPress();
+          const runOns = printPoemRunOns(doc.secs.map((x) => x.s));
+          const book = { css: doc.css, lang: doc.lang, dir: doc.dir, config: {}, footnotes: doc.notes, text: doc.secs.map((x) => x.html) };
+          d = typesetSt.doc = { sig: sig, baked: baked, book: book, key: [doc.css, doc.lang, doc.dir, doc.notes].join("\u0001"),
+            list: doc.secs.map((x, k) => ({ s: x.s, id: "ps-" + k, html: x.html, first: k === 0, display: printIsDisplaySec(x.s),
+              on: runOns.has(x.s), run: runOns.has(x.s) || (k + 1 < doc.secs.length && runOns.has(doc.secs[k + 1].s)) })),
+            pitch: printFootnoteConfig().pitch * 96 / 72 };
+          d.at = new Map(d.list.map((e) => [e.s, e]));
+          d.off = null;
+        }
+        if (d.off === null) d.off = host.bookOff(d.list.map((e) => e.html)) || "";
+        return d;
+      }
+      const typesetOffOf = (plan) => plan.off || typesetSt.off.get(plan.key) || "";
+      const typesetAskOf = (plan, e, verso) => ({ book: plan.book, id: e.id, html: e.html, first: e.first, verso: verso, pitch: typesetSt.pitch.get(plan.key) || plan.pitch });
+      /* The section's pages when it is the engine that sets it. */
+      function typesetGet(plan, host, s, verso) {
+        const e = plan.at.get(s);
+        if (!e || e.display || e.run || typesetOffOf(plan)) return null;
+        const r = host.peek(typesetAskOf(plan, e, verso));
+        if (r) { if (r.html) { const got = { key: plan.key, r: r }; typesetSt.last.set(s.id, got); return { r: r, stale: false }; } return null; }
+        const was = typesetSt.last.get(s.id);
+        return was && was.key === plan.key ? { r: was.r, stale: true } : null;
+      }
+
+      const typesetQuiet = async (live) => {
+        for (;;) {
+          const left = DESK_TYPING_QUIET_MS - (performance.now() - editorTypedAt);
+          if (!live() || !editorTypedAt || left <= 0) return;
+          await new Promise((r) => setTimeout(r, left + 20));
+        }
+      };
+      /* Set what the book still lacks, a section at a time. `who` draws again (`redraw(plan)`) as pages come in and once
+         at the end. A newer filling, or an edit, ends this one. Resolves true when the book stands set. */
+      function typesetFollow(who, redraw) {
+        if (redraw) typesetSt.views.set(who, redraw);
+        return typesetFill();
+      }
+      function typesetDraw() { typesetSt.views.forEach((f) => { try { f(); } catch (e) { /* a view that is gone */ } }); }
+      async function typesetFill() {
+        const my = ++typesetSt.run;
+        const live = () => my === typesetSt.run;
+        if (state.printTypeset === false) { typesetSt.busy = null; return false; }
+        const host = await typesetHost();
+        typesetSt.host = host;
+        if (!live()) return false;
+        if (!host) { typesetSt.failed = "host"; typesetSt.busy = null; typesetDraw(); return false; }
+        await typesetQuiet(live);
+        if (!live()) return false;
+        const no = await host.ready(typesetPlan(host).book);
+        if (!live()) return false;
+        if (no) { typesetSt.failed = no.failed; typesetSt.busy = null; typesetDraw(); return false; }
+        const sig = hcSignature();
+        let drawnAt = performance.now(), asked = 0, pages = 0;
+        const recto = !!state.printRecto;
+        const end = (ok) => { if (live()) { typesetSt.busy = null; if (ok) printCountNote(sig, pages, "set"); typesetDraw(); } return ok; };
+        /* (the book was edited meanwhile: whoever shows it asks again) */
+        const gone = () => { if (live()) typesetSt.busy = null; return false; };
+        try {
+          pivEnsureStyle();
+          for (let pass = 0; pass < 3; pass++) {
+            const plan = typesetPlan(host);
+            if (typesetOffOf(plan)) return end(false);
+            const ours = plan.list.filter((e) => !e.display && !e.run);
+            const lines = new Map();
+            let next = 1, done = 0, sliceAt = performance.now();
+            for (let k = 0; k < plan.list.length; k++) {
+              const e = plan.list[k], s = e.s;
+              if (isPairedSpread(s) ? next % 2 === 1 : (s.kind === "body" && recto && !printPoemNext(s) && next % 2 === 0)) next += 1;
+              let r = null;
+              if (!e.display && !e.run) {
+                const ask = typesetAskOf(plan, e, next % 2 === 0);
+                r = host.peek(ask);
+                if (!r) {
+                  await typesetQuiet(live);
+                  if (!live() || hcSignature() !== sig) return gone();
+                  typesetSt.busy = { done: done, total: ours.length };
+                  if (!asked) typesetDraw();
+                  asked += 1;
+                  r = await host.set(ask);
+                  if (!live()) return false;
+                  if (r.failed) { typesetSt.failed = r.failed; return end(false); }
+                  typesetSt.failed = "";
+                  sliceAt = performance.now();
+                  if (sliceAt - drawnAt > 1500) { drawnAt = sliceAt; typesetSt.busy.done = done + 1; typesetDraw(); }
+                }
+                if (r.off) { typesetSt.off.set(plan.key, r.off); return end(false); }
+                r.pitches.forEach((p) => lines.set(p[0], (lines.get(p[0]) || 0) + p[1]));
+                done += 1;
+              }
+              if (r && r.html) { next += r.pages; continue; }
+              /* the browser's own pages: a run of poems is counted with its first */
+              let last = k + 1;
+              while (last < plan.list.length && plan.list[last].on) last += 1;
+              next += pivLaid(s, pivGeometry(), last > k + 1 ? plan.list.slice(k, last).map((x) => x.s) : null, plan).cols;
+              k = last - 1;
+              if (performance.now() - sliceAt > 25) { await new Promise((r) => setTimeout(r, 0)); await typesetQuiet(live); if (!live() || hcSignature() !== sig) return gone(); sliceAt = performance.now(); }
+            }
+            pages = next - 1;
+            /* the book's own line, by the lines it has: when the theme's is another, its pages fall on that one's grid */
+            let most = 0, pitch = 0;
+            lines.forEach((n, p) => { if (n > most) { most = n; pitch = p; } });
+            const was = typesetSt.pitch.get(plan.key) || plan.pitch;
+            if (!pitch || Math.abs(pitch - was) < 0.01 || pass === 2) break;
+            typesetSt.pitch.set(plan.key, pitch);
+          }
+        } catch (e) { typesetSt.failed = String((e && e.message) || e); return end(false); }
+        return end(true);
+      }
+      /* The page count, counted: the engine sets what is missing, then says so (the cover maker, the store check). */
+      function typesetCountSoon(then) {
+        if (printCountKnown() || state.printTypeset === false || typesetSt.failed) return Promise.resolve(false);
+        return typesetFill().then((ok) => { if (ok && then) then(); return ok; });
+      }
+
+      const typesetName = (s) => (s.kind === "body" && s.number ? s.number + " · " : "") + (s.title || (s.kind === "body" ? t("side.untitled") : s.type));
+      /* Why, in the writer's words, from the engine's (src/typeset/dom/adapter.ts, deploy/renderer/typeset.mjs). */
+      function typesetWhy(reason) {
+        const r = String(reason || "").split(":")[0];
+        return t("ft.why." + (["language", "script", "direction"].includes(r) ? "lang" : ["wide", "shrunk"].includes(r) ? "wide" :
+          ["note", "long-note", "print-notes"].includes(r) ? "notes" : ["pages", "overflow", "depth", "print", "print-pages", "side"].includes(r) ? "fit" :
+          ["text", "data", "missing", "error", "time", "no-body", "host"].includes(r) ? "failed" : "layout"));
+      }
+      /* (an empty section and a display page have no lines to set: no news) */
+      const typesetNoNews = (reason) => reason === "empty" || reason === "display";
+      function typesetList(items) {
+        return items.slice(0, 12).map((x) => x.name + " (" + typesetWhy(x.reason) + ")").join("; ") + (items.length > 12 ? "; …" : "");
+      }
+      /* What a view says under its pages: that they are the PDF's, or exactly where they may not be. */
+      function typesetSay(model) {
+        const m = model && model.typeset;
+        if (state.printTypeset === false || !m) return { state: "off", text: t("ft.offHere") };
+        if (typesetSt.failed) return { state: "failed", text: t("ft.noengine") };
+        if (m.off) return { state: "bookoff", text: t("ft.off", { why: typesetWhy(m.off) }) + " " + t("ft.offHere") };
+        if (m.missing) return { state: "busy", text: t("ft.setting", { done: fmtNum(m.total - m.missing), total: fmtNum(m.total) }) };
+        const rest = m.left.filter((x) => !typesetNoNews(x.reason));
+        if (rest.length) return { state: "part", text: t("ft.drafts", { list: typesetList(rest) }) };
+        return { state: "same", text: t(/Chrom(e|ium)\//.test(navigator.userAgent) ? "ft.same" : "ft.unchecked") };
+      }
+      /* What a finished print-ready PDF's job says of itself: its pages, another count than last time, what was left. */
+      function typesetJobLines(result, names) {
+        const out = [], r = result || {}, n = r.inspection && r.inspection.pageCount > 0 ? r.inspection.pageCount : 0, was = r.previousPageCount;
+        if (n) out.push(was > 0 && was !== n ? t("ft.moved", { was: fmtNum(was), now: fmtNum(n) }) : t("ft.count", { n: fmtNum(n) }));
+        const ts = r.typeset;
+        if (ts && ts.off) out.push(t("ft.off", { why: typesetWhy(ts.off) }));
+        else if (ts && Array.isArray(ts.left)) {
+          const left = ts.left.filter((l) => l && !typesetNoNews(l.reason)).map((l) => ({ name: (names && names[l.section]) || l.section, reason: l.reason }));
+          if (left.length) out.push(t("ft.left", { list: typesetList(left) }));
+        }
+        return out;
+      }
+      /* The names the job's section ids stand for, taken when the print file is sent. */
+      function typesetNames() {
+        const out = {};
+        state.sections.filter((s) => inBook(s) && s.type !== "cover").forEach((s, k) => { out["ps-" + k] = typesetName(s); });
+        return out;
+      }
+
+      /* A set section's page: the print document's own stylesheet over the section's set markup, in a root of its own so
+         neither touches the studio. Each page the engine made is a column; the column asked for is moved into the box. */
+      function typesetPageEl(plan, r, col, g, mLeft, bare) {
+        const HANG = 4; /* px a line may hang outside the text (adapter.ts BLEED) */
+        const clip = document.createElement("div");
+        clip.className = "piv-clip piv-set";
+        clip.style.left = (mLeft - HANG) + "px";
+        clip.style.top = (g.mg.top * PIV_PX) + "px";
+        clip.style.width = (g.contentW + 2 * HANG) + "px";
+        clip.style.height = (g.contentH + 2) + "px";
+        const box = document.createElement("div");
+        clip.appendChild(box);
+        const root = box.attachShadow({ mode: "open" });
+        const shown = r.shown || (r.shown = typesetSafe({ html: typesetDrawn(r.html), css: typesetDrawn(plan.book.css) + "\n" + r.css }));
+        const css = shown.css
+            .replace(/break-before: page !important; page-break-before: always !important;/, "break-before: column !important;") +
+          "\nhtml { display: block; } body { display: block; box-sizing: content-box; margin: 0 !important; padding: 0 !important; background: none; width: " + g.contentW + "px; height: " + (g.contentH + 2) +
+          "px; column-width: " + g.contentW + "px; column-gap: " + PIV_GAP + "px; column-fill: auto; position: relative; }" +
+          (r.notes ? "\n.endnotes.fn-page { display: none !important; }" : "") + (bare ? "\n.bd-layer { display: none !important; }" : "");
+        let sheet = typesetSt.sheets.get(css);
+        if (!sheet && typeof CSSStyleSheet === "function" && "adoptedStyleSheets" in root) {
+          try { sheet = new CSSStyleSheet(); sheet.replaceSync(css); typesetSt.sheets.clear(); typesetSt.sheets.set(css, sheet); } catch (e) { sheet = null; }
+        }
+        if (sheet) root.adoptedStyleSheets = [sheet];
+        else { const st = document.createElement("style"); st.textContent = css; root.appendChild(st); }
+        const html = document.createElement("html"), body = document.createElement("body");
+        html.setAttribute("lang", plan.book.lang);
+        body.innerHTML = shown.html;
+        body.style.transform = "translateX(" + (HANG - col * (g.contentW + PIV_GAP)) + "px)";
+        html.appendChild(body); root.appendChild(html);
+        return clip;
+      }
+      /* A set section's notes, as pivFootnotesEl draws them. */
+      const typesetNotesOf = (r) => (r.notes ? { cols: r.notes.pages.map((p) => p || { frags: [], area: 0 }), notes: r.notes.made.map((n) => ({ html: typesetSafe({ html: typesetDrawn(n.html), css: "" }).html })), lineH: r.notes.line } : null);
+      /* ==== /BEUK:typeset ==== */
       function renderPrintControls() {
         const grid = $("trimGrid"); if (!grid) return;
         grid.innerHTML = TRIM_GROUPS.map((g) =>
@@ -61294,7 +61608,7 @@
         const tr = trimSize();
         const mg = printMargins();
         const note = $("printNote");
-        if (note) note.innerHTML = "<b>" + tr.label + " trim</b> · about " + printPageEstimate() + " pages at this trim" + (printBigType() ? " and type size" : "") + ". Margins — top " + mg.top + " in, foot " + mg.bottom + " in, outside " + mg.outside + " in, gutter (inside) " + mg.inside + " in" + (state.printMarginMode === "custom" ? ", set by hand above." : ", widened for the binding at this page count.") +
+        if (note) note.innerHTML = "<b>" + tr.label + " trim</b> · " + (printCountKnown() ? "" : "about ") + printPageCount() + " pages at this trim" + (printBigType() ? " and type size" : "") + ". Margins — top " + mg.top + " in, foot " + mg.bottom + " in, outside " + mg.outside + " in, gutter (inside) " + mg.inside + " in" + (state.printMarginMode === "custom" ? ", set by hand above." : ", widened for the binding at this page count.") +
           (state.printLargePrint ? " <b>" + esc(t("print.lpTag")) + ":</b> " + esc(t("print.lpNote")) : "") +
           (printPictureBookOn() ? " <b>" + esc(t("print.pbTag")) + ":</b> " + esc(t("print.pbNote")) : "") +
           printBleedNoteHtml(tr) + /* BEUK:bleed */
@@ -61426,7 +61740,7 @@
            itself — printTypeCss is the very text buildPrintCss
            ships, scoped to the view's pages, so a Large Print
            edition re-typesets here exactly as it prints. */
-        el.textContent = buildBookCss(".piv-book") + "\n" + printTypeCss(".piv-book") + "\n.piv-book { font-size: " + printBaseFontPt() + "pt; }" +
+        el.textContent = typesetDrawn(buildBookCss(".piv-book") + "\n" + printTypeCss(".piv-book") + "\n.piv-book { font-size: " + printBaseFontPt() + "pt; }" +
           /* BEUK:footnotes — notes at the page foot: their type, and the
              column breaks the view's own layout inserts (pivFootnoteLayout) */
           "\n" + printFootnoteCss(".piv-book") + "\n" + pivFootnoteCutCss() +
@@ -61434,7 +61748,10 @@
           "\n" + printLayoutCss(".piv-book", state.printTrim, true) +
           (printPoemStartOf() === "follow" ? "\n" + printPoemStartCss(".piv-book ", false, true)[1] : "") + /* BEUK:poemprint */
           /* The spread shows the press tints the print file carries (BEUK:print). */
-          "\n" + printColourCss(".piv-book ") + printSolidTintCss(buildBookCss(".piv-book"));
+          "\n" + printColourCss(".piv-book ") + printSolidTintCss(buildBookCss(".piv-book")) +
+          /* (a percentage of the page: the print file's body has no height, so there it is none; a column here has one, and the
+             title page ran on into an empty page the book does not have) */
+          "\n.piv-book .titlepage { height: auto; }");
       }
       function pivGeometry() {
         const trim = trimSize();
@@ -61470,6 +61787,50 @@
         try { flow.innerHTML = run ? run.map((x, k) => '<div class="piv-run' + (k ? " poem-run" : "") + '">' + html(x) + "</div>").join("") : html(s); /* print sets a link's words only */ } finally { printNotesAtFootNow = false; printLayoutNow = false; }
         return flow;
       }
+      /* How the browser lays a section out in pages (a run of poems in one flow): its columns, its notes, and the page each
+         poem of a run opens on. With `plan` (BEUK:typeset) an unchanged section is not laid out again. */
+      function pivLaid(s, g, run, plan) {
+        const style = plan ? $("pivBookStyle").textContent + "|" + (document.fonts ? Array.from(document.fonts).filter((f) => f.status === "loaded").length : 0) : "";
+        const key = plan ? (run || [s]).map((x) => plan.at.get(x).html) : null;
+        const had = plan ? typesetSt.laid.get(s.id) : null;
+        if (had && had.style === style && had.key.length === key.length && had.key.every((h, i) => h === key[i])) return had;
+        const measure = $("pivMeasure");
+        const flow = pivSectionFlow(s, g, run);
+        measure.appendChild(flow);
+        /* BEUK:footnotes — notes at the page foot, laid out the way the
+           print renderer lays them: the flow comes back cut where its
+           notes need room, with each column's notes to draw. */
+        const fnl = printNotesAtFoot() && !run ? pivFootnoteLayout(flow, g) : null;
+        /* (a note running on past the section's text has pages added
+           at its end, holding only the note — fnl.pages counts them) */
+        const cols = Math.max(1, Math.round(flow.scrollWidth / (g.contentW + PIV_GAP)), fnl && fnl.pages ? fnl.pages : 0);
+        /* BEUK:poemprint — which page each poem of a run opens on; a page's head is the last poem's to open by it */
+        const opensAt = run ? Array.from(flow.children, (el) => { const a = flow.getBoundingClientRect(), b = el.getClientRects()[0] || a; return Math.max(0, Math.min(cols - 1, Math.round((flow.dir === "rtl" ? a.right - b.right : b.left - a.left) / (g.contentW + PIV_GAP)))); }) : null;
+        const out = { cols: cols, fnl: fnl, opensAt: opensAt, key: key, style: style };
+        if (plan) { typesetSt.laid.set(s.id, out); flow.remove(); }
+        return out;
+      }
+      /* BEUK:typeset — the engine's part in a model: the plan, and what became of each section; null when the book is set the
+         old way. Without the engine loaded yet (typesetFollow loads it) every section is missing. */
+      function typesetModelPlan() {
+        if (state.printTypeset === false) return null;
+        const ours = state.sections.filter((s) => inBook(s) && s.type !== "cover" && !printIsDisplaySec(s));
+        const out = { plan: null, off: "", total: ours.length, missing: 0, set: new Map(), left: [] };
+        if (!typesetSt.host) { out.missing = ours.length; return out; }
+        out.plan = typesetPlan(typesetSt.host);
+        out.off = typesetOffOf(out.plan);
+        return out;
+      }
+      function typesetTake(ts, s, verso) {
+        if (!ts.plan) return null;
+        const got = typesetGet(ts.plan, typesetSt.host, s, verso), e = ts.plan.at.get(s);
+        if (got) { ts.set.set(s.id, got); if (got.stale) ts.missing += 1; return got; }
+        if (e.display || ts.off) return null;
+        if (e.run) { ts.left.push({ name: typesetName(s), reason: "runs-on" }); return null; }
+        const r = typesetSt.host.peek(typesetAskOf(ts.plan, e, verso));
+        if (r) ts.left.push({ name: typesetName(s), reason: r.left || "" }); else ts.missing += 1;
+        return null;
+      }
       function buildPrintViewModel() {
         pivEnsureStyle();
         const g = pivGeometry();
@@ -61478,6 +61839,7 @@
         const pages = [];
         let next = 1;
         let curChapter = null;
+        const ts = typesetModelPlan(); /* BEUK:typeset — null: the browser lays every section out, as it did before the engine */
         const fnByPage = new Map(); /* BEUK:footnotes */
         const secs = state.sections.filter((s) => inBook(s) && s.type !== "cover");
         const runOns = printPoemRunOns(secs), poemHeads = printPoemHeads(secs); /* BEUK:poemprint */
@@ -61498,18 +61860,13 @@
              blank verso still belongs to the chapter before it.
              A back matter piece carries its own (BEUK:headfit). */
           curChapter = printHeadOwner(s, curChapter);
-          const flow = pivSectionFlow(s, g, run);
-          measure.appendChild(flow);
-          /* BEUK:footnotes — notes at the page foot, laid out the way the
-             print renderer lays them: the flow comes back cut where its
-             notes need room, with each column's notes to draw. */
-          const fnl = printNotesAtFoot() && !run ? pivFootnoteLayout(flow, g) : null;
+          /* BEUK:typeset — the engine's pages of the section; else the browser's */
+          const set = ts ? typesetTake(ts, s, next % 2 === 0) : null;
+          const laid = set ? null : pivLaid(s, g, run, ts && ts.plan);
+          const fnl = laid ? laid.fnl : typesetNotesOf(set.r);
           if (fnl) fnByPage.set(s.id, fnl);
-          /* (a note running on past the section's text has pages added
-             at its end, holding only the note — fnl.pages counts them) */
-          const cols = Math.max(1, Math.round(flow.scrollWidth / (g.contentW + PIV_GAP)), fnl && fnl.pages ? fnl.pages : 0);
-          /* BEUK:poemprint — which page each poem of a run opens on; a page's head is the last poem's to open by it */
-          const opensAt = run ? Array.from(flow.children, (el) => { const a = flow.getBoundingClientRect(), b = el.getClientRects()[0] || a; return Math.max(0, Math.min(cols - 1, Math.round((flow.dir === "rtl" ? a.right - b.right : b.left - a.left) / (g.contentW + PIV_GAP)))); }) : null;
+          const cols = laid ? laid.cols : set.r.pages;
+          const opensAt = laid ? laid.opensAt : null;
           for (let c = 0; c < cols; c++) {
             const pg = { n: next + c, blank: false, section: s, col: c, chapter: curChapter };
             if (run) {
@@ -61527,7 +61884,9 @@
           next += cols;
         });
         measure.innerHTML = "";
-        return { g, pages, sections: secs, spreads: pages.length ? Math.ceil((pages.length + 1) / 2) : 0, fn: fnByPage };
+        const model = { g, pages, sections: secs, spreads: pages.length ? Math.ceil((pages.length + 1) / 2) : 0, fn: fnByPage };
+        if (ts) Object.defineProperty(model, "typeset", { value: ts }); /* BEUK:typeset (beside the model, not a part of it: the page's golden holds the model as data) */
+        return model;
       }
       function pivSpreadPages(model, s) {
         const P = model.pages.length;
@@ -61624,7 +61983,8 @@
         if (showHead) {
           const head = document.createElement("div");
           head.className = "piv-runhead";
-          head.style.fontFamily = fontStack(state.theme.headFont);
+          head.style.left = mLeft + "px"; head.style.right = mRight + "px"; /* over the text, as the print file's margin boxes stand: not over the page */
+          head.style.fontFamily = typesetDrawn(fontStack(state.theme.headFont));
           if (state.printHeadPlace === "bottom") head.style.bottom = Math.max(2, (mg.bottom * PIV_PX - 14) / 2 + 17) + "px";
           else head.style.top = Math.max(2, (mg.top * PIV_PX - 13) / 2) + "px";
           head.textContent = shownHead;
@@ -61633,9 +61993,10 @@
         if (showFolio) {
           const fol = document.createElement("div");
           fol.className = "piv-folio";
+          fol.style.left = mLeft + "px"; fol.style.right = mRight + "px";
           fol.style.bottom = Math.max(2, (mg.bottom * PIV_PX - 14) / 2) + "px";
-          fol.style.fontFamily = fontStack(state.theme.bodyFont);
-          if (folioPos === "outer") { fol.style.textAlign = side === "left" ? "left" : "right"; fol.style.padding = "0 12px"; }
+          fol.style.fontFamily = typesetDrawn(fontStack(state.theme.bodyFont));
+          if (folioPos === "outer") { fol.style.textAlign = side === "left" ? "left" : "right"; }
           fol.textContent = String(page.n);
           host.appendChild(fol);
         }
@@ -61735,8 +62096,11 @@
           clip.style.top = (mg.top * PIV_PX) + "px";
           clip.style.width = g.contentW + "px";
           clip.style.height = g.contentH + "px";
-          const flow = pivSectionFlow(page.section, g, page.run);
+          const set = model.typeset && model.typeset.set.get(page.section.id); /* BEUK:typeset */
+          const flow = set ? null : pivSectionFlow(page.section, g, page.run);
           const fnl = model.fn && model.fn.get(page.section.id); /* BEUK:footnotes */
+          if (set) host.appendChild(typesetPageEl(model.typeset.plan, set.r, page.col, g, mLeft, pairedOpening || across));
+          else {
           if (fnl) flow.innerHTML = fnl.html;
           if (pairedOpening || across) { /* (an across leaf: its layer is the one above, or none) */
             const inFlow = flow.querySelector(".bd-layer");
@@ -61745,7 +62109,8 @@
           flow.style.transform = "translateX(" + ((flow.dir === "rtl" ? 1 : -1) * page.col * (g.contentW + PIV_GAP)) + "px)";
           clip.appendChild(flow);
           host.appendChild(clip);
-          const notesEl = fnl ? pivFootnotesEl(fnl, page.col, g, mLeft, flow.dir) : null;
+          }
+          const notesEl = fnl ? pivFootnotesEl(fnl, page.col, g, mLeft, isRtlLang(bookLang()) ? "rtl" : "ltr") : null;
           if (notesEl) host.appendChild(notesEl);
         }
         if (piv.guides) {
@@ -61893,6 +62258,30 @@
         piv.spread = Math.max(0, Math.min(piv.model.spreads - 1, Math.floor(anchor / 2)));
         renderPrintView();
         piv.baking = pivBakeAcross(); /* BEUK:across */
+        pivFollow(); /* BEUK:typeset */
+      }
+      /* BEUK:typeset — the engine sets what the view still lacks; each time more is set the view is drawn again, the
+         writer kept on the same leaf of the same section (its page number may have moved). */
+      function pivFollow() {
+        pivSetLine();
+        if (state.printTypeset === false || (piv.model.typeset && !piv.model.typeset.missing && !piv.model.typeset.off && printCountKnown())) return;
+        if (piv.model.typeset && piv.model.typeset.off) return;
+        piv.setting = typesetFollow("piv", () => {
+          if (!$("modalPrintView").classList.contains("open") || !piv.model) { typesetSt.views.delete("piv"); return; }
+          const pr = pivSpreadPages(piv.model, piv.spread), was = pr.left || pr.right;
+          piv.model = buildPrintViewModel();
+          const at = was && was.section ? piv.model.pages.filter((p) => p.section === was.section && p.col <= was.col).pop() : null;
+          pivSyncChrome();
+          piv.spread = Math.max(0, Math.min(piv.model.spreads - 1, Math.floor((at ? at.n : was ? was.n : 1) / 2)));
+          renderPrintView();
+          pivSetLine();
+        });
+      }
+      function pivSetLine() {
+        const el = $("pivTypeset"); if (!el) return;
+        const said = typesetSay(piv.model);
+        el.setAttribute("data-state", said.state);
+        if (el.textContent !== said.text) el.textContent = said.text;
       }
       function openPrintInteriorView() {
         if (samplePicsHold(() => openPrintInteriorView())) return; /* BEUK:slim — never without the sample's pictures */
@@ -61911,6 +62300,7 @@
         pivSyncChrome();
         renderPrintView();
         piv.baking = pivBakeAcross(); /* BEUK:across — print's halves, baked if they are not yet */
+        pivFollow(); /* BEUK:typeset */
         icons();
         /* Webfonts arriving late change the measure; re-lay once they
            land, keeping the writer on the same page. */
@@ -65771,8 +66161,8 @@
       }
       function auditPrintInterior() {
         const tr = trimSize();
-        const pages = printPageEstimate();
-        const mg = printMargins(tr.id, pages);
+        const pages = printPageCount(); /* BEUK:typeset — the count as it is known … */
+        const mg = printMargins(tr.id); /* … against the margins the interior prints with */
         const findings = [];
         const add = (id, name, detail, jump) => findings.push({ id: id, name: name, detail: detail, jump: jump || null });
         const J_PRINT = { kind: "print" };
@@ -66078,19 +66468,19 @@
       }
       function storeFacts() {
         const tr = trimSize();
-        const est = printPageEstimate();
+        const est = printPageCount(); /* BEUK:typeset */
         const srv = storeServerFresh();
         const insp = srv && srv.pdfx && srv.pdfx.status === "done" && srv.pdfx.result && srv.pdfx.result.inspection && !srv.pdfx.result.inspection.error ? srv.pdfx.result.inspection : null;
         const measured = insp && insp.pageCount > 0 ? insp.pageCount : 0;
         const pages = measured || est;
-        return { tr: tr, pages: pages, measured: !!measured, est: est, mg: printMargins(tr.id, pages), insp: insp, srv: srv };
+        return { tr: tr, pages: pages, measured: !!measured, est: est, mg: printMargins(tr.id), insp: insp, srv: srv };
       }
       /* A server result belongs to the book as it was when it ran: the
          trim, the edition and the words. Anything else is stale. */
       function storeBookSig() {
         const words = state.sections.filter((s) => s.included).reduce((n, s) => n + sectionWords(s), 0);
         const bc = bookColour();
-        return [state.printTrim, state.printLargePrint ? 1 : printPictureBookOn() ? 2 : 0, state.printMarginMode, words, state.sections.length].join("|") + (printBleedOn() ? "|bleed" : "") /* BEUK:bleed */ +
+        return [state.printTrim, state.printLargePrint ? 1 : printPictureBookOn() ? 2 : 0, state.printMarginMode, words, state.sections.length].join("|") + (printBleedOn() ? "|bleed" : "") /* BEUK:bleed */ + (state.printTypeset === false ? "|plainset" : "") /* BEUK:typeset */ +
           (bc.accent ? "|" + bc.accent + (bc.printBlack ? "k" : "") : "") +
           (bc.dropCap ? "|dc" + bc.dropCap + (bc.printBlack ? "k" : "") : ""); /* BEUK:dropcapcolour — absent, the signature is as it was */
       }
@@ -66226,7 +66616,7 @@
           }
         }
         /* Page count against the range for this trim, ink and binding. */
-        const pagesSrc = F.measured ? t("store.pagesSrc.measured") : t("store.pagesSrc.est");
+        const pagesSrc = F.measured ? t("store.pagesSrc.measured") : t(printCountKnown() ? "ft.srcSet" : "store.pagesSrc.est");
         const PP = Object.assign({ src: pagesSrc }, P);
         if (sc.store === "kdp") {
           const range = hit ? hit.pages[inkId] : undefined;
@@ -68013,7 +68403,7 @@
         const note = $("storeServerNote");
         if (note) { note.style.display = ""; note.textContent = t("store.running"); }
         renderStoreReport();
-        const out = { sig: storeBookSig(), at: new Date(), pdfx: null, epubcheck: null, error: "" };
+        const out = { sig: storeBookSig(), count: hcSignature(), names: typesetNames(), at: new Date(), pdfx: null, epubcheck: null, error: "" };
         try {
           await taskBusyStage(busy, "upload");
           const made = await storeMakePrintJob();
@@ -68033,7 +68423,9 @@
         taskBusyEnd(busy);
         storeUi.server = out;
         storeUi.running = false;
-        if (note) note.textContent = t("store.serverDone");
+        const did = out.pdfx && out.pdfx.status === "done" ? out.pdfx.result : null; /* BEUK:typeset */
+        if (did && did.inspection && did.inspection.pageCount > 0) printCountNote(out.count, did.inspection.pageCount, "pdf");
+        if (note) note.textContent = [t("store.serverDone")].concat(did ? typesetJobLines(did, out.names) : []).join(" ");
         renderStoreReport();
         if (typeof cloudLoadArchive === "function") cloudLoadArchive();
       }
@@ -68051,6 +68443,8 @@
         if (!el) return;
         const ui = printReadyUi;
         el.textContent = ui.msg;
+        /* BEUK:typeset — its page count, and the spine when that moved; what was set the old way, and why */
+        const more = () => (ui.lines || []).forEach((line) => { const p = document.createElement("span"); p.className = "pr-line"; p.setAttribute("data-pr-line", "1"); p.textContent = line; el.appendChild(p); });
         if (ui.exportId) {
           const a = document.createElement("a");
           a.href = "/api/exports/" + encodeURIComponent(ui.exportId) + "/download";
@@ -68062,6 +68456,7 @@
           lk.href = "#"; lk.textContent = t("lock.pdf"); lk.setAttribute("data-pr-locked", "1"); lk.hidden = !lockCopyAllowed();
           lk.addEventListener("click", (e) => { e.preventDefault(); lockPdfOpen(exportId, base); });
           el.appendChild(document.createTextNode(" ")); el.appendChild(lk);
+          more();
         } else if (ui.paused) {
           const a = document.createElement("a");
           a.href = "/account"; a.target = "_blank"; a.rel = "noopener"; a.textContent = t("portal.page"); a.setAttribute("data-pr-plan", "1");
@@ -68070,7 +68465,7 @@
         el.hidden = !ui.msg;
       }
       function printReadySet(state, msg, extra) {
-        Object.assign(printReadyUi, { state: state, msg: msg, exportId: "", paused: false }, extra || {});
+        Object.assign(printReadyUi, { state: state, msg: msg, exportId: "", paused: false, lines: [] }, extra || {});
         printReadyRender();
       }
       async function printReadyPdf() {
@@ -68091,6 +68486,7 @@
           let job = ui.pending && ui.pending.id && ui.sig === storeBookSig() ? ui.pending : null;
           if (!job) {
             await taskBusyStage(busy, "upload");
+            ui.count = hcSignature(); ui.names = typesetNames(); /* BEUK:typeset — the book this file is of */
             const made = await storeMakePrintJob({ quiet: true });
             if (made.needShelf) { printReadySet("failed", t("store.serverNeedShelf")); return; }
             if (made.fail) {
@@ -68106,7 +68502,10 @@
           const out = { pdfx: job };
           for (let i = 0; i < 450 && !(await storeRefreshJobs(out)); i++) await new Promise((res) => setTimeout(res, ui.pollMs));
           job = out.pdfx;
-          if (job.status === "done" && job.artifactExportId) { ui.pending = null; printReadySet("done", t("pr.ready"), { exportId: job.artifactExportId }); if (typeof cloudLoadArchive === "function") cloudLoadArchive(); }
+          if (job.status === "done" && job.artifactExportId) {
+            const insp = job.result && job.result.inspection;
+            if (insp && insp.pageCount > 0) printCountNote(ui.count, insp.pageCount, "pdf"); /* BEUK:typeset */
+            ui.pending = null; printReadySet("done", t("pr.ready"), { exportId: job.artifactExportId, lines: typesetJobLines(job.result, ui.names) }); if (typeof cloudLoadArchive === "function") cloudLoadArchive(); }
           else if (job.status === "done") { ui.pending = null; printReadySet("failed", t("pr.noFile")); }
           else if (job.status === "failed") { ui.pending = null; printReadySet("failed", t("pr.failed", { error: (job.result && job.result.error) || t("store.serverUnreachable") })); }
           else { ui.pending = job; printReadySet("running", t("pr.stillRunning")); }
@@ -99402,6 +99801,8 @@
         "ft.hintPdf": "{n} पन्ने, आपकी पिछली छपाई-तैयार PDF में गिने गए।",
         "ft.hintSet": "{n} पन्ने, अभी सेट हुए पन्नों से गिने गए। छपाई-तैयार PDF इसकी पुष्टि करती है।",
         "ft.hintMine": "आपने {mine} पन्ने लिखे हैं, पर किताब में {n} हैं। असली संख्या के लिए यह खाना खाली करें, नहीं तो स्पाइन की चौड़ाई गलत होगी।",
+        "ft.unchecked": "उसी इंजन से सेट जिससे छपाई-तैयार PDF बनती है। हमने इस ब्राउज़र को PDF से पंक्ति-दर-पंक्ति नहीं मिलाया है, इसलिए कोई पंक्ति अलग हो सकती है।",
+        "ft.srcSet": "अभी सेट हुए पन्नों से गिने गए",
         "frontis.retypeTitle": "इस सेक्शन को मुख-चित्र बनाएँ?",
         "frontis.hidden": "मुख-चित्र में सिर्फ़ उसकी तस्वीर दिखती है। इस सेक्शन का {n} शब्द आपकी किताब में रहेगा, लेकिन जब तक आप इसका प्रकार वापस नहीं बदलते, वह EPUB या प्रिंट में नहीं दिखेगा।",
         "frontis.hiddenPlural": "मुख-चित्र में सिर्फ़ उसकी तस्वीर दिखती है। इस सेक्शन के {n} शब्द आपकी किताब में रहेंगे, लेकिन जब तक आप इसका प्रकार वापस नहीं बदलते, वे EPUB या प्रिंट में नहीं दिखेंगे।",
@@ -104218,6 +104619,8 @@
         "ft.hintPdf": "{n} पाने, तुमच्या मागील छपाईसाठी तयार PDF मध्ये मोजलेली.",
         "ft.hintSet": "{n} पाने, आता जुळवलेल्या पानांवरून मोजलेली. छपाईसाठी तयार PDF याची खात्री करते.",
         "ft.hintMine": "तुम्ही {mine} पाने लिहिली आहेत, पण पुस्तकात {n} आहेत. खरी संख्या वापरण्यासाठी हे खाते रिकामे करा, नाहीतर कण्याची रुंदी चुकेल.",
+        "ft.unchecked": "छपाईसाठी तयार PDF च्याच इंजिनने जुळवले आहे. हा ब्राउझर PDF शी ओळीनुसार ताडून पाहिलेला नाही, म्हणून एखादी ओळ वेगळी असू शकते.",
+        "ft.srcSet": "आता जुळवलेल्या पानांवरून मोजलेली",
         "frontis.retypeTitle": "हा विभाग मुखचित्र करायचा?",
         "frontis.hidden": "मुखचित्रात फक्त त्याचे चित्र दिसते. या विभागातील {n} शब्द तुमच्या पुस्तकात राहील, पण तुम्ही त्याचा प्रकार परत बदलेपर्यंत तो EPUB किंवा प्रिंटमध्ये दिसणार नाही.",
         "frontis.hiddenPlural": "मुखचित्रात फक्त त्याचे चित्र दिसते. या विभागातील {n} शब्द तुमच्या पुस्तकात राहतील, पण तुम्ही त्याचा प्रकार परत बदलेपर्यंत ते EPUB किंवा प्रिंटमध्ये दिसणार नाहीत.",

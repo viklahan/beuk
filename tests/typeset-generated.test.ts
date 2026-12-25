@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 // @ts-expect-error — a plain ES module, no type declarations
-import { LANGS, PAGE_PATH, generate, patternModule } from '../tools/typeset/typeset.mjs';
+import { LANGS, PAGE_PATH, STUDIO_SCRIPTS, generate, patternModule } from '../tools/typeset/typeset.mjs';
 
 /* The renderer's image is built from deploy/renderer alone, so the typesetting engine (src/typeset) stands there as one
    generated script. These hold the two together, as tests/engine-generated.test.ts does for the studio's page. */
@@ -14,9 +14,9 @@ import { LANGS, PAGE_PATH, generate, patternModule } from '../tools/typeset/type
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p: string) => readFileSync(path.join(REPO, p), 'utf8');
 
-test('the generated files are what src/typeset and vendor/hyphenation make now (run `npm run typeset` if this fails)', async () => {
+test('the generated files are what src/typeset, studio/src/typesetting and vendor/hyphenation make now (run `npm run typeset` if this fails)', async () => {
   const files = (await generate(false)) as Array<{ file: string; stale: boolean }>;
-  assert.equal(files.length, LANGS.length + 1);
+  assert.equal(files.length, LANGS.length + 1 + STUDIO_SCRIPTS.length);
   assert.deepEqual(files.filter((f) => f.stale).map((f) => f.file), []);
 });
 
