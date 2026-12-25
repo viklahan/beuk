@@ -10,6 +10,9 @@ to make well.
 shows its latest three, and the rest wait under "more". Your account page and the BYOK page also pick up a new version at
 once, with no hard refresh.
 
+On a slow computer the letters on the BYOK page now move lightly, and each name stays until it has formed and there has been
+time to read it.
+
 ## 2026-12-24 — A new BYOK page, and the switch beside your key
 
 The [BYOK page](/byok) is now a page to look at: letters gather into a key or a model's name, a worked example shows each
