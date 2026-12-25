@@ -52,7 +52,7 @@ import { bleedConfig, applyBleed } from './bleed.mjs';
 import { headsConfig, withHeadsCss, pageHeads, headTexts, headsDocument, stampHeads, pageCountOf } from './heads.mjs';
 import { footnoteConfig, measureNotes, settleFootnotes, placedHtml, misplaced, withRefMap, readDests, placementsIn, stampFootnotes, footnoteHeader, FALLBACK } from './footnotes.mjs';
 
-import { typesetConfig, typesetBook, typesetHtml, typesetNotes, typesetMisfits, typesetHeader, printScale } from './typeset.mjs';
+import { typesetConfig, typesetBook, typesetHtml, typesetNotes, typesetMisfits, typesetHeader, printScale, scaleLines } from './typeset.mjs';
 
 // The share of the job's time the typesetting engine may take; past it the
 // book prints as it does without the engine.
@@ -305,15 +305,20 @@ async function render(body, account = {}) {
       // head from where the sections start, typeset by Chromium in the
       // book's own type (see heads.mjs). `strip`: measuring names to take
       // out of the file on the way.
-      const drawHeads = async (out, plan, starts, before, strip = []) => {
+      const drawHeads = async (out, plan, starts, before, strip = [], touch = null) => {
         const pageCount = await pageCountOf(out);
         const { texts, index } = headTexts(pageHeads({ plan, starts, before, pageCount, cfg: heads }));
-        if (!texts.length && !strip.length) return out;
+        if (!texts.length && !strip.length && !touch) return out;
         const headsPdf = texts.length ? await printDoc(headsDocument(html, texts, heads)) : null;
-        const r = await stampHeads(out, headsPdf, index, strip);
+        const r = await stampHeads(out, headsPdf, index, strip, touch);
         console.log('heads: ' + r.drawn + ' drawn (' + texts.length + ' distinct)');
         return r.pdf;
       };
+      // The lines the engine set with their letters a hair wider or
+      // narrower get that width in the finished file.
+      const widen = (starts) => (set && [...set.sections.values()].some((s) => s.scaled.length)
+        ? (doc) => { account.widths = scaleLines(doc, set, starts); console.log('typeset: letters\' width set on ' + account.widths.done + ' of ' + account.widths.lines + ' line(s)'); }
+        : null);
       // Every section the engine set must come out in print on the pages
       // it was given; `starts` are the pages measured.
       const shrunk = (pdf) => (printScale(pdf) ?? 1) < 0.999;
@@ -330,12 +335,13 @@ async function render(body, account = {}) {
           if (!heads && !set) return printDoc(source);
           // one plain pass that also maps where every section starts
           const out = await printDoc(withPageMap(heads ? withHeadsCss(source, heads) : source, plan));
+          const at = await startPages(out);
           if (set) {
-            const r = await misfits(plan, await startPages(out), out);
+            const r = await misfits(plan, at, out);
             if (r.bad.length) return { misfits: r };
-            if (!heads) return (await stampHeads(out, null, [], plan.map((s) => s.id))).pdf;
+            if (!heads) return (await stampHeads(out, null, [], plan.map((s) => s.id), widen(at))).pdf;
           }
-          return drawHeads(out, plan, await startPages(out), new Set(), plan.map((s) => s.id));
+          return drawHeads(out, plan, at, new Set(), plan.map((s) => s.id), widen(at));
         }
         // With notes placed, a check that every section set in the book
         // breaks where it broke on its own; one that does not keeps its
@@ -396,8 +402,8 @@ async function render(body, account = {}) {
         }
         if (stamped.size) out = await stampSpreads(out, plan, finalStart, stamped, bleed);
         if (fnNow) out = (await stampFootnotes(out, fnNow.notesPdf, sections, fnNow.cfg, fnNow.refIds)).pdf;
-        if (heads) out = await drawHeads(out, plan, finalStart, before, printed ? names : []);
-        else if (printed) out = (await stampHeads(out, null, [], names)).pdf;
+        if (heads) out = await drawHeads(out, plan, finalStart, before, printed ? names : [], widen(finalStart));
+        else if (printed || widen(finalStart)) out = (await stampHeads(out, null, [], printed ? names : [], widen(finalStart))).pdf;
         return out;
       };
       let out = await finish(fn);
@@ -408,7 +414,8 @@ async function render(body, account = {}) {
         // not come out; if that does not hold either, today's output
         const small = out && out.misfits.bad.some((b) => b.reason === 'shrunk');
         if (small) lapse('shrunk');
-        else if (!out || again > 1) lapse(out ? 'print' : 'print-notes');
+        // (each round leaves out what did not hold, so it ends; but not at the cost of the job)
+        else if (!out || again > 3 || (again > 1 && Date.now() - started > TIMEOUT_MS * TYPESET_SHARE)) lapse(out ? 'print' : 'print-notes');
         else {
           for (const b of out.misfits.bad) if (b.reason !== 'side') { skip.set(b.id, b.reason); counts.delete(b.id); }
           for (const [id, n] of out.misfits.pages) if (!set.sections.has(id)) counts.set(id, n);
@@ -473,7 +480,7 @@ const server = http.createServer(async (req, res) => {
     );
     res.setHeader('x-beuk-blocked-requests', String(blocked.length));
     if (footnotes.passes) res.setHeader('x-beuk-footnotes', footnoteHeader(footnotes));
-    if (account.typeset) res.setHeader('x-beuk-typeset', typesetHeader(account.typeset, account.set ?? 0));
+    if (account.typeset) res.setHeader('x-beuk-typeset', typesetHeader(account.typeset, account.set ?? 0, account.widths));
     return send(res, 200, pdf, 'application/pdf');
   } catch (err) {
     const status = err && err.status === 504 ? 504 : 500;

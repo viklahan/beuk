@@ -8,12 +8,12 @@
 export interface TypesetOptions {
   /** How far a word space of a justified line may go, as a share of the font's own space. */
   wordSpace: { min: number; good: number };
-  /** The most a line's letters may be opened or closed to help its word spaces, in em per letter (0: never).
-   *  0.012em is an eighth of a point in 11pt type: evens a line, not seen. */
+  /** The most a line's letters may be tracked, opened or closed, to help its word spaces, in em per letter (0: never).
+   *  0.005em is the limit: a twentieth of a point in 11pt type. More is seen (looked at on finished pages). */
   letterFlex: number;
-  /** The most they may be opened on a line whose word spaces would still come out over a third wider than their width: a fifth
-   *  of a point in 11pt type, much less seen than the hole it closes (0: never more than letterFlex). */
-  letterOpen: number;
+  /** The most the letters' own width may change, a share of it: 0.02 is the limit, the most pdfTeX's font expansion
+   *  uses, and not seen by readers (0: never). */
+  glyphScale: number;
   /** How much of the usual share of a hyphen, stop, comma or quote hangs outside the measure (0: none, 1: usual). */
   hang: number;
   hyphens: {
@@ -38,8 +38,8 @@ export interface TypesetOptions {
 
 export const DEFAULTS: TypesetOptions = {
   wordSpace: { min: 0.75, good: 1.5 },
-  letterFlex: 0.012,
-  letterOpen: 0.02,
+  letterFlex: 0.005,
+  glyphScale: 0.02,
   hang: 1,
   hyphens: { on: true, minWord: 5, minCapital: 8, maxRun: 2 },
   pages: { on: true, orphans: 3, widows: 3, last: 2, maxShort: 2, minLastPage: 5 },
@@ -56,8 +56,8 @@ export function typesetOptions(asked: unknown): TypesetOptions {
   const a = part(asked), ws = part(a.wordSpace), hy = part(a.hyphens), pg = part(a.pages), d = DEFAULTS;
   return {
     wordSpace: { min: num(ws.min, 0.6, 1, d.wordSpace.min), good: num(ws.good, 1.1, 3, d.wordSpace.good) },
-    letterFlex: num(a.letterFlex, 0, 0.02, d.letterFlex),
-    letterOpen: num(a.letterOpen, 0, 0.03, d.letterOpen),
+    letterFlex: num(a.letterFlex, 0, 0.005, d.letterFlex),
+    glyphScale: num(a.glyphScale, 0, 0.02, d.glyphScale),
     hang: num(a.hang, 0, 1.5, d.hang),
     hyphens: {
       on: flag(hy.on, d.hyphens.on),

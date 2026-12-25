@@ -23,7 +23,7 @@ import { Hyphenators, type Hyphenator, type Patterns } from '../hyphenate.js';
 import { compose, type Break, type Setting } from '../lines.js';
 import type { NoteRoom, PageNotes } from '../notes.js';
 import { paginate, type Item, type Paged, type Variant } from '../pages.js';
-import { foreignScript, prepare, type Run } from '../text.js';
+import { foreignScript, joinedScript, prepare, type Run } from '../text.js';
 
 const PX: Record<string, number> = { px: 1, in: 96, pt: 96 / 72, pc: 16, cm: 96 / 2.54, mm: 96 / 25.4, q: 96 / 101.6 };
 /** The most a character may hang outside the measure, px: the page area is made this much wider on both sides, for
@@ -39,7 +39,7 @@ const all = (el: Element, sel: string): Element[] => Array.from(Element.prototyp
 
 export interface Geometry {
   /** The text column and the page area's height, px. */
-  width: number; height: number;
+  width: number; height: number; top: number;
   left: { start: number; end: number }; right: { start: number; end: number };
   /** The page's side margins can be narrowed for hanging punctuation. */
   hang: boolean;
@@ -82,7 +82,7 @@ export function pageGeometry(): Geometry | string {
   if (Math.abs(width - (size[0] - r.start! - r.end!)) > 0.01 || l.top !== r.top || l.bottom !== r.bottom) return 'page-margins';
   if (width < 60 || height < 60) return 'page-size';
   if (Math.min(l.start!, l.end!, r.start!, r.end!) < BLEED * 2) hang = false;
-  return { width, height, left: { start: l.start!, end: l.end! }, right: { start: r.start!, end: r.end! }, hang };
+  return { width, height, top: l.top!, left: { start: l.start!, end: l.end! }, right: { start: r.start!, end: r.end! }, hang };
 }
 
 /** The rules the set document carries: the lines, the hyphen, and room beside the text for what hangs. */
@@ -91,6 +91,8 @@ export function typesetCss(g: Geometry): string {
   return [
     '.bk-l { display: block; white-space: nowrap; text-indent: 0; text-align-last: justify; hyphens: manual; -webkit-hyphens: manual; }',
     '.bk-l * { white-space: inherit; }',
+    // letter spacing turns ligatures off, and only this keeps them (measured)
+    '.bk-f { font-feature-settings: "liga" 1, "clig" 1; }',
     '.bk-l.bk-e, .bk-r .bk-l { text-align-last: auto; }',
     '.bk-h::after { content: "\\2010"; }',
     '.bk-m::after { content: "-"; }',
@@ -216,6 +218,11 @@ interface Block {
   cloned: boolean;
   /** It starts beside the drop cap of the paragraph before it. */
   beside: boolean;
+  /** A table's row that may not start a page. */
+  joined: boolean;
+  /** The height of the head rows printed again above it when it starts a page, and of all that is (a box's border and
+   *  padding, where each part of a divided box wears its own). */
+  thead: number; again: number;
 }
 interface Place { node: Node; offset: number }
 interface Para {
@@ -225,6 +232,7 @@ interface Para {
   justify: boolean;
   flexible: boolean;
   letterBase: number; wordBase: number;
+  widths: number[];
   indent: number; floatLines: number; capWidth: number;
 }
 
@@ -260,6 +268,9 @@ export interface SectionResult {
   pages: number;
   /** The 0-based page it was set to start on. */
   start: number;
+  /** The lines whose letters change width: [section page, the text's start from the column's edge, top, bottom from the
+   *  page area's top, room, the letter spacing that stands in for it], px. */
+  scaled: number[][];
   /** For each note reference, the section page it stands on, and each page's notes. */
   refPages: number[];
   notes: Array<PageNotes | null>;
@@ -269,6 +280,8 @@ export interface Report {
   off: string | null;
   /** The book's language when there are no patterns for it: its words were not divided. */
   undivided?: string;
+  /** The page's margins, px: a left page's left one, a right page's, the top one. */
+  margins?: number[];
   css: string;
   sections: SectionResult[];
   /** Sections left as they were, and why. */
@@ -327,9 +340,16 @@ class Reader {
   private node(el: Element, css: CSSStyleDeclaration, opens: Element[]): void {
     const before = this.blocks.length;
     const turned = css.transform !== 'none' || css.rotate !== 'none' || css.scale !== 'none' || css.translate !== 'none';
+    // what asks to stay whole but is taller than any page is divided anyway: then where the engine says
+    const whole = AVOID.test(css.breakInside) && el.getBoundingClientRect().height <= this.page.height;
+    if (AVOID.test(css.breakInside) && !whole) (el as HTMLElement).style.setProperty('break-inside', 'auto', 'important');
+    if (css.display === 'table' && !turned && css.writingMode === 'horizontal-tb' && !whole && el.getBoundingClientRect().height > this.page.height * 0.3 && this.rows(el, opens)) {
+      this.blocks[this.blocks.length - 1].closes.unshift(el);
+      return;
+    }
     const flow = (css.display === 'block' || css.display === 'list-item' || css.display === 'flow-root')
       && !turned && css.columnCount === 'auto' && css.columnWidth === 'auto' && (css.overflow === 'visible' || css.overflowY === 'visible')
-      && css.writingMode === 'horizontal-tb' && !AVOID.test(css.breakInside) && !(el instanceof HTMLImageElement) && !(el instanceof SVGElement) && css.contain === 'none';
+      && css.writingMode === 'horizontal-tb' && !whole && !(el instanceof HTMLImageElement) && !(el instanceof SVGElement) && css.contain === 'none';
     const inside = flow ? this.inside(el) : 'nothing';
     if (turned) this.straighten(el as HTMLElement);
     if (inside === 'mixed') this.gather(el);
@@ -341,6 +361,37 @@ class Reader {
       this.leaf(el, css, opens, inside === 'text');
     }
     if (this.blocks.length > before) this.blocks[this.blocks.length - 1].closes.unshift(el);
+  }
+
+  /** A table long enough to be divided, row by row; its head rows are printed again on every page it goes on to. False
+   *  when it is not one the engine can divide (it stays one block). */
+  private rows(table: Element, opens: Element[]): boolean {
+    let head: Element | null = null;
+    const rows: Element[] = [], lead: Element[] = [];
+    for (const g of Array.from(table.children)) {
+      const d = this.css(g).display;
+      if (d === 'none' || d === 'table-column-group' || d === 'table-column') continue;
+      if (d === 'table-caption' && this.css(g).captionSide === 'top' && !rows.length) lead.push(g);
+      else if (d === 'table-header-group' && !head && !rows.length) { head = g; lead.push(g); }
+      else if (d === 'table-row-group') { for (const t of Array.from(g.children)) { if (this.css(t).display !== 'table-row') return false; rows.push(t); } }
+      else return false;
+    }
+    if (rows.length < 4 || rows.some((t) => t.getBoundingClientRect().height > this.page.height * 0.45)) return false;
+    // (Chromium prints the head again only where it is less than a quarter of the page and may not be divided itself)
+    const again = head ? head.getBoundingClientRect().height : 0;
+    if (head && again > this.page.height / 4 - 1) return false;
+    if (head) (head as HTMLElement).style.setProperty('break-inside', 'avoid', 'important');
+    let held = 0; // rows a cell above still reaches into
+    rows.forEach((t, k) => {
+      const first = t === t.parentElement!.firstElementChild;
+      this.leaf(t, this.css(t), k ? (first ? [t.parentElement!, t] : [t]) : opens.concat(lead, first ? [t.parentElement!, t] : [t]), false);
+      const b = this.blocks[this.blocks.length - 1];
+      b.closes.unshift(...(t === t.parentElement!.lastElementChild ? [t.parentElement!, t] : [t]));
+      b.joined = held > 0 || k === 1 || k === rows.length - 1; // no row alone at either end
+      b.thead = k ? again : 0;
+      held = Math.max(held - 1, ...Array.from(t.children).map((c) => ((c as HTMLTableCellElement).rowSpan || 1) - 1));
+    });
+    return true;
   }
 
   /** Loose text, line breaks or anchors between blocks: each stretch of them gets a box of its own, which is what CSS
@@ -384,13 +435,25 @@ class Reader {
   }
   undo: Array<() => void> = [];
 
+  /** A picture that stands taller than the page, with its caption, would be cut in two: it is made smaller to fit. */
+  private fit(el: Element): void {
+    const over = el.getBoundingClientRect().height - this.page.height;
+    if (over <= 0.5) return;
+    const pictures = el instanceof HTMLImageElement ? [el] : Array.from(el.querySelectorAll('img'));
+    if (pictures.length !== 1) return;
+    const img = pictures[0], high = img.getBoundingClientRect().height, to = high - over - 1;
+    if (to < high * 0.4) return;
+    for (const [k, v] of [['max-height', Math.floor(to) + 'px'], ['width', 'auto'], ['height', 'auto']]) img.style.setProperty(k, v, 'important');
+  }
+
   private leaf(el: Element, css: CSSStyleDeclaration, opens: Element[], text: boolean): void {
+    if (!text) this.fit(el);
     const r = el.getBoundingClientRect();
     const item: Item = {
       before: 0, stretch: 0, shrink: 0, breakBefore: 'auto', head: 0, foot: 0, splitHead: 0, splitFoot: 0,
       lineHeight: r.height, whole: true, orphans: 1, widows: 1, variants: [{ lines: 1, cost: 0 }],
     };
-    const b: Block = { kind: 'box', el, item, opens, closes: [], lead: null, para: null, starts: [], margin: 0, cloned: false, beside: false };
+    const b: Block = { kind: 'box', el, item, opens, closes: [], lead: null, para: null, starts: [], margin: 0, cloned: false, beside: false, joined: false, thead: 0, again: 0 };
     if (this.floats.length) {
       b.lead = this.floats[0];
       for (const f of this.floats) item.beside = Math.max(item.beside ?? 0, f.getBoundingClientRect().bottom - r.top);
@@ -405,7 +468,7 @@ class Reader {
       }
       if (r.height > this.page.height + 0.5) throw new Unsupported('tall');
       // a block the browser may divide (a table, columns) and that fills much of a page would tear a hole in the page before it
-      if (b.kind === 'box' && r.height > this.page.height * 0.45 && !AVOID.test(css.breakInside) && !(css.overflow !== 'visible' && css.overflow !== 'clip') && css.display !== 'block') throw new Unsupported(css.display);
+      if (b.kind === 'box' && r.height > this.page.height * 0.45 && css.display !== 'table-row' && !AVOID.test(css.breakInside) && !(css.overflow !== 'visible' && css.overflow !== 'clip') && css.display !== 'block') throw new Unsupported(css.display);
       if (b.kind === 'box' && css.columnCount !== 'auto' && r.height > this.page.height * 0.45) throw new Unsupported('columns');
     }
     b.beside = !!this.cap && this.cap.bottom > r.top + 0.5 && !el.contains(this.capOf);
@@ -418,8 +481,10 @@ class Reader {
     const height = r.height - padTop - padBottom;
     const lh = num(css.lineHeight);
     if (!lh || height <= 0) return;
-    const n = Math.round(height / lh);
-    const even = Math.abs(height - n * lh) < 0.6;
+    // (Chromium keeps lengths in 64ths of a pixel: over a few hundred lines that is more than a hair)
+    const row = Math.round(lh * 64) / 64;
+    const n = Math.round(height / row);
+    const even = Math.abs(height - n * row) < 0.6;
     const setKept = () => {
       if (n < 2) return;
       b.kind = 'kept';
@@ -434,10 +499,10 @@ class Reader {
       if (this.refs.size) v.notes = this.notesByTop(el, r.top + padTop, item.lineHeight, v.lines);
       item.variants = [v];
     };
-    if (!even || css.direction !== 'ltr' || css.whiteSpace !== 'normal') return setKept();
-    const align = css.textAlign;
+    if (!even || css.whiteSpace !== 'normal') return setKept();
+    const align = css.textAlign === (css.direction === 'rtl' ? 'right' : 'left') ? 'start' : css.textAlign;
     const justify = align === 'justify';
-    if (!justify && align !== 'start' && align !== 'left') return setKept();
+    if (!justify && align !== 'start') return setKept();
     if (n === 1 && !justify) { // one line, set as the browser sets it
       if (this.refs.size) { const k = all(el, '[id]').filter((x) => this.refs.has(x.id)).length; if (k) item.variants[0].notes = [k]; }
       return;
@@ -447,7 +512,7 @@ class Reader {
     b.para = para.para;
     b.kind = 'para';
     item.whole = false;
-    item.lineHeight = lh;
+    item.lineHeight = row;
     // the cap's float reaches a hair below its lines: a page ending right there would carry that hair over, beside the
     // next page's first line, and push the line out of the page
     if (para.para.floatLines) item.least = para.para.floatLines + 1;
@@ -471,6 +536,7 @@ class Reader {
     let total = 0;
     let float: { el: Element; css: CSSStyleDeclaration } | null = null;
     const base = css.letterSpacing;
+    let joined = false;
     const put = (run: Run, node: Node) => { runs.push(run); nodes.push(node); total += run.kind === 'text' ? run.text.length : 1; };
     const walk = (parent: Element, pcss: CSSStyleDeclaration): boolean => {
       const style = this.m.of(parent, pcss);
@@ -481,6 +547,7 @@ class Reader {
           const text = (n as Text).data;
           if (!text) continue;
           if (foreignScript(text)) return false;
+          if (joinedScript(text)) joined = true;
           put({ kind: 'text', text, style, flexible, hyphenate: auto ? this.lang(parent) : null, hyphenChar: this.m.hyphenChar(style) }, n);
           continue;
         }
@@ -491,13 +558,13 @@ class Reader {
         if (c.display === 'none' || c.position === 'absolute' || c.position === 'fixed') continue;
         if (c.float !== 'none') {
           // a drop cap: at the paragraph's start (an opening quote may stand before it), at its start side
-          if (float || total > 3 || c.float !== 'left') return false;
+          if (float || total > 3 || c.float !== (css.direction === 'rtl' ? 'right' : 'left')) return false;
           float = { el: e, css: c };
           continue;
         }
         if (this.refs.has(e.id)) refs.push(total);
         if (c.display === 'inline' && !(e instanceof HTMLImageElement) && !(e instanceof SVGElement)) {
-          if (c.whiteSpace !== 'normal' || c.direction !== 'ltr') return false;
+          if (c.whiteSpace !== 'normal' || c.direction !== css.direction) return false;
           const edge = (w: number) => { if (Math.abs(w) > 0.01) put({ kind: 'box', text: '', width: w, style, flexible: false, hyphenate: null }, e); };
           const open = num(c.marginLeft) + num(c.borderLeftWidth) + num(c.paddingLeft), shut = num(c.marginRight) + num(c.borderRightWidth) + num(c.paddingRight);
           if (Math.abs(open) > 0.01 || Math.abs(shut) > 0.01) return false;
@@ -514,6 +581,9 @@ class Reader {
       return true;
     };
     if (!walk(el, css) || !runs.length) return null;
+    if (joined) for (const r of runs) r.flexible = false;
+    const flexible = !joined && (base === 'normal' || base === '0px') && css.fontFeatureSettings === 'normal' && css.fontVariantLigatures === 'normal';
+    const scalable = runs.every((r) => (r.kind === 'text' ? r.flexible : (r.width ?? 0) < num(css.fontSize)));
     const { breaks, at } = prepare(runs, this.o, this.m.measure);
     if (breaks.length < 2) return null;
     for (const k of breaks) { k.hangEnd = Math.min(k.hangEnd, BLEED - 0.1); k.hangStart = Math.min(k.hangStart, BLEED - 0.1); }
@@ -543,7 +613,7 @@ class Reader {
     if (!floatLines) widths.push(width - indent);
     widths.push(width);
     const style = this.m.of(el, css);
-    const done = compose({ breaks, widths, space: this.m.measure(style, ' '), em: num(css.fontSize), justify, minLines: floatLines || 1 }, this.o);
+    const done = compose({ breaks, widths, space: this.m.measure(style, ' '), em: num(css.fontSize), justify, scalable: scalable && flexible && css.direction !== 'rtl', minLines: floatLines || 1 }, this.o);
     // a line longer or shorter is worth a little looseness, never a line the reader stumbles on
     const cap = done.settings.get(done.best)!.cost + WORST_SETTING;
     const settings = [...done.settings.entries()].filter(([k, s]) => Math.abs(k - done.best) <= 2 && s.cost <= cap).sort((x, y) => x[0] - y[0]).map(([, s]) => s);
@@ -561,8 +631,7 @@ class Reader {
       const p = node.parentNode!, i = Array.prototype.indexOf.call(p.childNodes, node) as number;
       return { node: p, offset: c > starts[lo] ? i + 1 : i };
     });
-    const flexible = (base === 'normal' || base === '0px') && css.fontFeatureSettings === 'normal' && css.fontVariantLigatures === 'normal';
-    return { para: { breaks, places, settings, justify, flexible, letterBase: num(base), wordBase: num(css.wordSpacing), indent, floatLines, capWidth }, at, refs };
+    return { para: { breaks, places, settings, justify, flexible, letterBase: num(base), wordBase: num(css.wordSpacing), widths, indent, floatLines, capWidth }, at, refs };
   }
 
   private notesByTop(el: Element, top: number, lh: number, lines: number): number[] {
@@ -627,14 +696,15 @@ class Reader {
       const parent = b.opens[0].parentElement, around = clone(parent);
       b.cloned = clone(b.el).head + clone(b.el).foot > 0;
       const closeBottom: number = prev ? prev.closes[0].getBoundingClientRect().bottom : this.top;
-      it.head += around.head;
+      it.head += around.head + b.thead;
+      b.again = around.head + b.thead;
       it.foot = prev ? closeBottom - prevBox.bottom + around.foot : 0;
       b.margin = outer - closeBottom;
       const before = b.opens.map((e) => this.css(e).breakBefore), after = prev ? prev.closes.map((e) => this.css(e).breakAfter) : [];
       const marks = before.concat(after);
-      it.breakBefore = prev && (marks.some((v) => FORCE.test(v)) || this.pageName(prev.el) !== this.pageName(b.el)) ? 'page' : b.beside || marks.some((v) => AVOID.test(v)) ? 'avoid' : 'auto';
+      it.breakBefore = prev && (marks.some((v) => FORCE.test(v)) || this.pageName(prev.el) !== this.pageName(b.el)) ? 'page' : b.beside || b.joined || marks.some((v) => AVOID.test(v)) ? 'avoid' : 'auto';
       if (prev && it.breakBefore === 'page') b.margin = this.ownMargin(b.opens); // the space under the block before it stays on the page before
-      if (!prev || it.breakBefore === 'page') { opening = true; it.sink = true; it.before = b.margin + it.head; it.head = 0; }
+      if (!prev || it.breakBefore === 'page') { opening = true; it.sink = true; it.before = b.margin + it.head; it.head = 0; b.again = 0; }
       if (!b.lead && b.margin > 0.12 * pitch) {
         it.stretch = Math.min(0.55 * b.margin, 0.95 * pitch);
         // an opening never closes up: two that are alike then come out alike, on every page
@@ -695,10 +765,21 @@ function outward(p: Place, within: Element): Place {
   return { node, offset };
 }
 
+/** One range for every cut: Chromium keeps each live range up to date on every change to the document, so one per line
+ *  made a long book's cost grow with its square (measured: 15 s of 20 on a novel of 880 pages). */
+let tailRange: Range;
+
 /** Everything from a place to the element's end, taken out of it: an element cut in two keeps its id in the first part. */
 function takeTail(el: Element, from: Place): DocumentFragment {
   const at = outward(from, el);
-  const range = document.createRange();
+  // plain text standing straight in the element, the usual case: cut without a range
+  if (at.node.nodeType === 3 && at.node.parentNode === el) {
+    const f = document.createDocumentFragment();
+    f.append((at.node as Text).splitText(at.offset));
+    for (let n = at.node.nextSibling; n; n = at.node.nextSibling) f.append(n);
+    return f;
+  }
+  const range = tailRange;
   range.setStart(at.node, at.offset);
   range.setEnd(el, el.childNodes.length);
   const cut = at.node !== el;
@@ -714,16 +795,24 @@ function tagged(el: Element): void {
   if (el.tagName === 'P' && !el.hasAttribute('role')) el.setAttribute('role', 'paragraph');
 }
 
-function writePara(b: Block, setting: Setting, breaksAt: Set<number>, hang: boolean, stats: Record<string, number>): void {
+/** A line whose letters are to be made wider or narrower: where its text starts from the column's edge, the room it
+ *  fills, and the letter spacing that stands in for it, px. */
+interface Scaled { span: HTMLElement; x: number; room: number; by: number }
+
+function writePara(b: Block, setting: Setting, breaksAt: Set<number>, hang: boolean, stats: Record<string, number>, scaled: Scaled[]): void {
   const p = b.para!, el = b.el as HTMLElement;
   const lines = setting.lines;
   const spans: HTMLElement[] = new Array(lines.length);
+  // cut outside the document, where nothing is styled or laid out for it
+  const hold = document.createElement('div');
+  hold.append(...Array.from(el.childNodes));
   for (let k = lines.length - 1; k >= 0; k--) {
     const l = lines[k];
-    const frag = k ? takeTail(el, p.places[l.from]) : (() => { const f = document.createDocumentFragment(); while (el.firstChild) f.append(el.firstChild); return f; })();
     const s = document.createElement('span');
     s.className = 'bk-l';
-    s.append(frag);
+    const at = p.places[l.from];
+    if (k) s.append(takeTail(hold, at.node === el ? { node: hold, offset: at.offset } : at))
+    else s.append(...Array.from(hold.childNodes));
     spans[k] = s;
     const last = k === lines.length - 1 || p.breaks[l.to].forced;
     if (l.hyphen) {
@@ -738,10 +827,16 @@ function writePara(b: Block, setting: Setting, breaksAt: Set<number>, hang: bool
     const natural = last && !l.space && !l.letter;
     if (natural) s.className += ' bk-e';
     else if (p.justify) {
-      if (hang && p.breaks[l.to].hangEnd > 0.01) css += 'margin-right:' + px(-p.breaks[l.to].hangEnd) + ';';
+      if (hang && p.breaks[l.to].hangEnd > 0.01) css += 'margin-inline-end:' + px(-p.breaks[l.to].hangEnd) + ';';
       // a hair under the exact space: the browser justifies the last of it, and rounding can never push a line over
       css += 'word-spacing:' + px(p.wordBase + l.space - (l.space < 0 ? 0.02 : 0.05)) + ';';
-      if (p.flexible && Math.abs(l.letter) > 1e-4) css += 'letter-spacing:' + px(l.letter) + ';font-feature-settings:"liga" 1,"clig" 1;'; // letter spacing turns ligatures off, and only this keeps them (measured)
+      // The letters' width cannot be changed in a page (a transform makes a picture of the line: measured), so it stands
+      // in as letter spacing worth the same: the line is laid out whole, and the renderer puts the true width into the
+      // finished file (renderer: scaleLines)
+      const a = p.breaks[l.from], z = p.breaks[l.to], full = p.widths[Math.min(k, p.widths.length - 1)] + (hang ? z.hangEnd + (k ? a.hangStart : 0) : 0);
+      const stand = Math.abs(l.scale - 1) > 2e-4 ? (full * (1 - 1 / l.scale)) / (z.lettersEnd - a.lettersNext) : 0;
+      if (stand) scaled.push({ span: s, x: k < p.floatLines ? p.capWidth + indent : indent, room: full, by: stand });
+      if (p.flexible && Math.abs(l.letter + stand) > 1e-4) { css += 'letter-spacing:' + px(l.letter + stand) + ';'; s.className += ' bk-f'; }
       stats.justified += 1;
       if (l.ratio > 1.5) stats.over15 += 1;
       if (l.ratio > 2) stats.over2 += 1;
@@ -805,22 +900,26 @@ export function typeset(req: Request): Report {
   const body = Array.from(root.children).find((e) => e instanceof HTMLBodyElement) as HTMLElement | undefined;
   if (!body) return off('no-body');
   const g = pageGeometry();
+  tailRange = document.createRange();
   if (typeof g === 'string') return off(g);
   if (!g.hang) o.hang = 0; // no room beside the text for what hangs
   const bodyCss = getComputedStyle(body);
-  if (bodyCss.direction !== 'ltr' || bodyCss.writingMode !== 'horizontal-tb') return off('direction:' + bodyCss.direction);
+  if (bodyCss.writingMode !== 'horizontal-tb') return off('writing-mode:' + bodyCss.writingMode);
   const lang = root.lang || '';
   const foreign = bookScript(body);
   if (foreign) return off('script:' + foreign);
   const words = new Hyphenators(req.patterns ?? {});
-  // no patterns for the book's language: no word is divided, and the rest is done all the same
-  if (bodyCss.getPropertyValue('hyphens') === 'auto' && o.hyphens.on && !words.for(lang)) report.undivided = lang.replace(/[^\w-]/g, '').slice(0, 12) || 'none';
 
   // one tall column, as wide as the page's text; every section holds its own margins, as a fresh page does
   const sheet = document.createElement('style');
   sheet.textContent = typesetCss({ ...g, hang: false }) + `\nhtml { width: ${g.width}px !important; } body { width: ${g.width}px !important; margin: 0 !important; padding: 0 !important; }\nbody > section { display: flow-root; }`;
   root.append(sheet);
-  const langOf = (el: Element): Hyphenator | null => (o.hyphens.on ? words.for((el.closest('[lang]') as HTMLElement | null)?.lang || lang) : null);
+  const native = new NativeHyphens(body);
+  const langOf = (el: Element): Hyphenator | null => {
+    if (!o.hyphens.on) return null;
+    const tag = (el.closest('[lang]') as HTMLElement | null)?.lang || lang;
+    return words.for(tag) ?? (tag ? native.for(tag) : null);
+  };
   const m = new Measurer(body);
   const secs = new Map<string, Element>();
   for (const e of Array.from(body.children)) if (e.tagName === 'SECTION') secs.set(e.id, e);
@@ -848,11 +947,15 @@ export function typeset(req: Request): Report {
       tails.set(s.id, reader.tail);
       undo.set(s.id, reader.undo);
     } catch (e) {
-      if (!(e instanceof Unsupported)) throw e;
-      report.left.push({ id: s.id, reason: e.message });
+      // (a fault of the engine's own costs the book that one section)
+      if (!(e instanceof Unsupported)) console.error('typeset: ' + s.id, e);
+      report.left.push(e instanceof Unsupported ? { id: s.id, reason: e.message } : { id: s.id, reason: 'error', detail: String((e as Error)?.stack ?? e).slice(0, 300) });
     }
   }
   m.done();
+  native.done();
+  // neither patterns here nor a dictionary in the browser: no word is divided, and the rest is done all the same
+  if (bodyCss.getPropertyValue('hyphens') === 'auto' && o.hyphens.on && !words.for(lang) && !native.divided.has(lang)) report.undivided = lang.replace(/[^\w-]/g, '').slice(0, 12) || 'none';
   // a section after one that runs on below another shares its page: neither is set
   const t1 = performance.now();
   const pitch = commonPitch([...read.values()]) || num(bodyCss.lineHeight);
@@ -866,12 +969,17 @@ export function typeset(req: Request): Report {
     const el = secs.get(s.id)!;
     const items = blocks.map((b) => b.item);
     const room: NoteRoom | undefined = s.notes ? { heights: s.notes.heights as number[], line: s.notes.line, sep: s.notes.sep, cap: s.notes.cap } : undefined;
-    const paged = o.pages.on ? paginate(items, { height: g.height, pitch, verso: start % 2 === 1, tail: tails.get(s.id), notes: room }, o) : null;
-    if (!paged) { report.left.push({ id: s.id, reason: 'pages' }); next = start + (s.pages ?? 1); continue; }
     const text = el.textContent;
-    write(blocks, paged, g, o, report.stats);
-    const bad = check(el, blocks, paged, g, text);
-    if (bad || paged.pages[paged.pages.length - 1].notes?.carry.length) { report.left.push({ id: s.id, reason: bad?.reason ?? 'long-note', detail: bad?.detail }); next = start + (s.pages ?? paged.pages.length); continue; }
+    const scaled: Scaled[] = [];
+    let paged: Paged | null = null, bad: { reason: string; detail: string } | null = null;
+    try {
+      paged = o.pages.on ? paginate(items, { height: g.height, pitch, verso: start % 2 === 1, tail: tails.get(s.id), notes: room }, o) : null;
+      if (paged) { write(blocks, paged, g, o, report.stats, scaled); bad = check(el, blocks, paged, g, text); }
+    } catch (e) {
+      bad = { reason: 'error', detail: String((e as Error)?.stack ?? e).slice(0, 300) };
+    }
+    if (!paged && !bad) { report.left.push({ id: s.id, reason: 'pages' }); next = start + (s.pages ?? 1); continue; }
+    if (!paged || bad || paged.pages[paged.pages.length - 1].notes?.carry.length) { report.left.push({ id: s.id, reason: bad?.reason ?? 'long-note', detail: bad?.detail }); next = start + (s.pages ?? paged?.pages.length ?? 1); continue; }
     for (const f of undo.get(s.id)!) f();
     if (s.notes) for (const x of all(el, '.endnotes.fn-page')) { (x as HTMLElement).style.removeProperty('display'); if (!x.getAttribute('style')) x.removeAttribute('style'); }
     paged.pages.forEach((p, k) => {
@@ -884,7 +992,7 @@ export function typeset(req: Request): Report {
       const to = paged.pages[k + 1], a = countRefs(items, paged, p.item, p.line), b = to ? countRefs(items, paged, to.item, to.line) : s.notes!.refs.length;
       for (let r = a; r < b; r++) refPages[r] = k;
     });
-    report.sections.push({ id: s.id, ...pack(el.outerHTML), pages: paged.pages.length, start, refPages, notes: paged.pages.map((p) => p.notes) });
+    report.sections.push({ id: s.id, ...pack(el.outerHTML), pages: paged.pages.length, start, refPages, scaled: placed(scaled, blocks, paged, el), notes: paged.pages.map((p) => p.notes) });
     next = start + paged.pages.length;
   }
   // anything wider than the page makes Chromium shrink the whole document to fit, and every set line with it. A bare
@@ -892,14 +1000,16 @@ export function typeset(req: Request): Report {
   const wide: string[] = [];
   for (const [id, el] of secs) {
     if (el.scrollWidth <= Math.ceil(g.width) + BLEED) continue;
-    const edge = el.getBoundingClientRect().left + g.width + BLEED + 0.5;
-    const over = all(el, '*').filter((x) => x.getBoundingClientRect().right > edge);
+    const box = el.getBoundingClientRect(), out = BLEED + 0.5;
+    const over = all(el, '*').filter((x) => { const r = x.getBoundingClientRect(); return bodyCss.direction === 'rtl' ? r.left < box.right - g.width - out : r.right > box.left + g.width + out; });
     if (over.every((x) => getComputedStyle(x).position === 'absolute' && !(x.textContent ?? '').trim() && !(x instanceof HTMLImageElement) && !x.firstElementChild)) wide.push(id);
     else { sheet.remove(); return off('wide:' + id); }
   }
   sheet.remove();
   report.css = typesetCss({ ...g, hang: o.hang > 0 });
-  if (wide.length) report.css += '\n' + wide.map((id) => 'body > section#' + CSS.escape(id)).join(',') + ` { overflow-x: clip; overflow-clip-margin: ${BLEED}px; }`;
+  // (cut past what hangs: Chromium prints as if there were no overflow-clip-margin, and a hanging comma was lost)
+  if (wide.length) report.css += '\n' + wide.map((id) => 'body > section#' + CSS.escape(id)).join(',') + ` { overflow-x: clip; margin-inline: -${BLEED}px; padding-inline: ${BLEED}px; }`;
+  report.margins = [g.left.start, g.right.start, g.top];
   report.stats.readMs = Math.round(t1 - t0);
   report.stats.setMs = Math.round(performance.now() - t1);
   return report;
@@ -919,7 +1029,7 @@ function countRefs(items: Item[], paged: Paged, item: number, line: number): num
   return n;
 }
 
-function write(blocks: Block[], paged: Paged, g: Geometry, o: TypesetOptions, stats: Record<string, number>): void {
+function write(blocks: Block[], paged: Paged, g: Geometry, o: TypesetOptions, stats: Record<string, number>, scaled: Scaled[]): void {
   const inside = new Map<number, number[]>();
   for (const p of paged.pages) if (p.line) inside.set(p.item, (inside.get(p.item) ?? []).concat([p.line]));
   const give = new Map<number, number>();
@@ -945,7 +1055,7 @@ function write(blocks: Block[], paged: Paged, g: Geometry, o: TypesetOptions, st
       for (const x of b.para!.settings) if (x.cost < best.cost) best = x;
       stats.paragraphs += 1;
       if (s !== best) stats.reset += 1;
-      writePara(b, s, new Set(cuts), o.hang > 0, stats);
+      writePara(b, s, new Set(cuts), o.hang > 0, stats, scaled);
     } else if (b.kind === 'kept') { stats.kept += 1; if (cuts.length) writeKept(b, cuts); }
   });
 }
@@ -966,7 +1076,7 @@ function check(el: Element, blocks: Block[], paged: Paged, g: Geometry, text: st
     const b = blocks[p.item];
     if (p.line && b.kind !== 'para') continue; // a kept paragraph's part: its lines are the browser's own
     const sink = !p.line && b.item.sink ? b.margin + (p.give.find((x) => x.item === p.item)?.by ?? 0) : 0;
-    const top = lineOf(b, p.line, false).top - sink;
+    const top = lineOf(b, p.line, false).top - sink - (p.line || b.item.sink ? 0 : b.thead);
     const last = to ? blocks[to.line ? to.item : to.item - 1] : blocks[blocks.length - 1];
     if (to && to.line && last.kind !== 'para') continue;
     const bottom = to && to.line ? lineOf(last, to.line, true).bottom : last.closes[0].getBoundingClientRect().bottom;
@@ -975,6 +1085,72 @@ function check(el: Element, blocks: Block[], paged: Paged, g: Geometry, text: st
     if (to && !b.cloned && !last.cloned && Math.abs(bottom - top - p.depth) > 1.5) return { reason: 'depth', detail: `page ${k + 1} of ${paged.pages.length}: ${(bottom - top).toFixed(1)}, planned ${p.depth.toFixed(1)}; from ${name(b)} to ${name(last)}` };
   }
   return null;
+}
+
+/** Where the scaled lines stand on their pages. */
+function placed(scaled: Scaled[], blocks: Block[], paged: Paged, el: Element): number[][] {
+  if (!scaled.length) return [];
+  const cut = new Map<number, number>(); // a kept paragraph's parts: the pages that start inside it, in order
+  const tops = paged.pages.map((p) => {
+    const b = blocks[p.item];
+    if (!p.line) return b.opens[0].getBoundingClientRect().top - (b.item.sink ? b.margin + (p.give.find((x) => x.item === p.item)?.by ?? 0) : 0) - b.again;
+    const n = (cut.get(p.item) ?? 0) + 1;
+    cut.set(p.item, n);
+    return b.el.children[b.kind === 'para' ? p.line : n].getBoundingClientRect().top - b.item.splitHead;
+  });
+  const left = el.getBoundingClientRect().left;
+  const cent = (v: number) => Math.round(v * 100) / 100;
+  let k = 0;
+  return scaled.map((s) => {
+    const r = s.span.getBoundingClientRect();
+    while (k && r.top < tops[k] - 1) k -= 1;
+    while (k + 1 < tops.length && r.top >= tops[k + 1] - 1) k += 1;
+    return [k, cent(r.left - left + s.x), cent(r.top - tops[k]), cent(r.bottom - tops[k]), cent(s.room), Math.round(s.by * 1e5) / 1e5];
+  });
+}
+
+/** The browser's own word division, for a language there are no patterns for here: a word laid out in no width at all
+ *  breaks everywhere the browser would divide it. A browser without a dictionary for the language divides nothing. */
+class NativeHyphens {
+  private host = document.createElement('div');
+  private made = new Map<string, Hyphenator>();
+  /** The languages a word was divided in. */
+  divided = new Set<string>();
+  constructor(root: Element) {
+    this.host.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden';
+    root.append(this.host);
+  }
+  done(): void { this.host.remove(); }
+  for(tag: string): Hyphenator {
+    let h = this.made.get(tag);
+    if (h) return h;
+    const box = document.createElement('div');
+    box.lang = tag;
+    box.style.cssText = 'position:absolute;width:0;margin:0;padding:0;text-indent:0;white-space:normal;hyphens:auto;font:16px/32px serif;letter-spacing:0;text-align:start';
+    const text = document.createTextNode('');
+    box.append(text);
+    this.host.append(box);
+    const range = document.createRange(), known = new Map<string, number[]>();
+    h = (word) => {
+      let at = known.get(word);
+      if (at) return at;
+      known.set(word, at = []);
+      text.data = word;
+      if (box.getBoundingClientRect().height < 48) return at; // one line: not divided
+      let top = NaN;
+      for (let i = 0; i < word.length; i++) {
+        range.setStart(text, i); range.setEnd(text, i + 1);
+        const q = Array.from(range.getClientRects()).filter((x) => x.width > 0).pop();
+        if (!q) continue;
+        if (q.top > top + 16) at.push(i);
+        top = q.top;
+      }
+      if (at.length) this.divided.add(tag);
+      return at;
+    };
+    this.made.set(tag, h);
+    return h;
+  }
 }
 
 /** The script most of the book is written in, when the engine does not set it yet. */

@@ -30,8 +30,8 @@ var beukTypeset = (() => {
   // src/typeset/config.ts
   var DEFAULTS = {
     wordSpace: { min: 0.75, good: 1.5 },
-    letterFlex: 0.012,
-    letterOpen: 0.02,
+    letterFlex: 5e-3,
+    glyphScale: 0.02,
     hang: 1,
     hyphens: { on: true, minWord: 5, minCapital: 8, maxRun: 2 },
     pages: { on: true, orphans: 3, widows: 3, last: 2, maxShort: 2, minLastPage: 5 }
@@ -44,8 +44,8 @@ var beukTypeset = (() => {
     const a = part(asked), ws = part(a.wordSpace), hy = part(a.hyphens), pg = part(a.pages), d = DEFAULTS;
     return {
       wordSpace: { min: num(ws.min, 0.6, 1, d.wordSpace.min), good: num(ws.good, 1.1, 3, d.wordSpace.good) },
-      letterFlex: num(a.letterFlex, 0, 0.02, d.letterFlex),
-      letterOpen: num(a.letterOpen, 0, 0.03, d.letterOpen),
+      letterFlex: num(a.letterFlex, 0, 5e-3, d.letterFlex),
+      glyphScale: num(a.glyphScale, 0, 0.02, d.glyphScale),
       hang: num(a.hang, 0, 1.5, d.hang),
       hyphens: {
         on: flag(hy.on, d.hyphens.on),
@@ -160,20 +160,27 @@ var beukTypeset = (() => {
   // src/typeset/lines.ts
   var LINE = 10;
   var RUN2 = 6e3;
-  var RUN_OVER = 2e7;
+  var RUN_OVER = 2e10;
   var HYPHEN_BEFORE_LAST = 5e3;
   var CONTRAST = 12e3;
   var RUNT = 4e4;
   var WIDE = 3e4;
   var RAGGED = 8;
-  var NO_SPACE = 1e9;
   var WORST = 4e9;
-  var OVERFULL = 1e11;
+  var NO_SPACE = 6e9;
+  var OVERFULL = 1e13;
   var HAIR = 0.25;
   var LEAST_GAP = 0.165;
-  var OPEN_FROM = 1.36;
+  var OPEN_FROM = 1.3;
+  var CLOSE_FROM = 0.85;
+  var STIFF = 0.4;
   var CLOSE = 0.2;
-  var look = (ratio) => ratio < 0.9 ? 0 : ratio <= 1.25 ? 1 : ratio <= 1.6 ? 2 : 3;
+  var look = (ratio, u, flexes) => flexes ? u < -0.3 ? 0 : u <= 0.3 ? 1 : u <= 0.8 ? 2 : 3 : ratio < 0.9 ? 0 : ratio <= 1.25 ? 1 : ratio <= 1.6 ? 2 : 3;
+  function atFlex(p, o, a, b, room, u) {
+    const scale = p.scalable === false ? 1 : 1 + o.glyphScale * u, letter = o.letterFlex * p.em * u;
+    const space = (room / scale - (b.end - a.next) - letter * (b.lettersEnd - a.lettersNext)) / (b.spacesEnd - a.spacesNext);
+    return { u, scale, letter, space, ratio: scale * (p.space + space + letter) / p.space };
+  }
   function fitLine(p, o, a, b, width, first) {
     const natural = b.end - a.next;
     const n = b.spacesEnd - a.spacesNext;
@@ -181,37 +188,37 @@ var beukTypeset = (() => {
     if (!p.justify) {
       const slack = width - natural;
       if (slack < -0.05) return null;
-      const cost = RAGGED * (last ? natural < 2.5 * p.em && !first ? RUNT / 4 : 0 : (LINE + 100 * (slack / (4 * p.em)) ** 2) ** 2);
-      return { cost, space: 0, letter: 0, ratio: 1, look: 1, over: false };
+      const cost2 = RAGGED * (last ? natural < 2.5 * p.em && !first ? RUNT / 4 : 0 : (LINE + 100 * (slack / (4 * p.em)) ** 2) ** 2);
+      return { cost: cost2, space: 0, letter: 0, scale: 1, u: 0, ratio: 1, look: 1, over: false };
     }
     const room = width + b.hangEnd + (first ? 0 : a.hangStart);
     const d = room - natural;
     if (last && d >= HAIR) {
-      return { cost: natural < 2.2 * p.em && !first ? RUNT : 0, space: 0, letter: 0, ratio: 1, look: 1, over: false };
+      return { cost: natural < 2.2 * p.em && !first ? RUNT : 0, space: 0, letter: 0, scale: 1, u: 0, ratio: 1, look: 1, over: false };
     }
     const c = b.lettersEnd - a.lettersNext;
     const flex = o.letterFlex * p.em;
-    const clip = (x) => Math.max(-flex, Math.min(flex, x));
     if (n <= 0) {
-      const letter2 = c ? clip(d / c) : 0;
+      const u2 = c && flex ? Math.max(-1, Math.min(1, d / (c * flex))) : 0, letter2 = u2 * flex;
       const left = d - letter2 * c;
       if (left < -0.05) return null;
-      return { cost: left > 0.5 ? NO_SPACE + left * 1e3 : LINE * LINE, space: 0, letter: letter2, ratio: 1, look: left > 0.5 ? 3 : 1, over: false };
+      return { cost: left > 0.5 ? NO_SPACE + left * 1e6 : LINE * LINE, space: 0, letter: letter2, scale: 1, u: u2, ratio: 1, look: left > 0.5 ? 3 : 1, over: false };
     }
-    const s = (n * 0.3 * p.space) ** 2, f = (c * flex) ** 2;
-    let letter = f ? clip(d * f / ((s + f) * c)) : 0;
-    let space = (d - letter * c) / n;
-    let ratio = 1 + (space + letter) / p.space;
-    const open = o.letterOpen * p.em;
-    if (ratio > OPEN_FROM && c > n && open > letter) {
-      letter = Math.min(open, Math.max(letter, (d - (OPEN_FROM - 1) * p.space * n) / (c - n)));
-      space = (d - letter * c) / n;
-      ratio = 1 + (space + letter) / p.space;
+    const most = c * flex + (p.scalable === false ? 0 : o.glyphScale) * room;
+    const spaces = (n * STIFF * p.space) ** 2;
+    const set = (u2) => atFlex(p, o, a, b, room, u2);
+    let at = set(most ? Math.max(-1, Math.min(1, d * most / (spaces + most * most))) : 0);
+    if (most && (at.ratio > OPEN_FROM && at.u < 1 || at.ratio < CLOSE_FROM && at.u > -1)) {
+      const goal = at.ratio > OPEN_FROM ? OPEN_FROM : CLOSE_FROM, all2 = set(goal === OPEN_FROM ? 1 : -1);
+      const part2 = (at.ratio - goal) / (at.ratio - all2.ratio);
+      at = part2 >= 1 ? all2 : set(at.u + part2 * (all2.u - at.u));
     }
+    const { u, scale, letter, space, ratio } = at;
     if (ratio < o.wordSpace.min - 1e-6) return null;
-    if (d < -0.05 && p.space + space + 2 * letter < Math.min(p.space, LEAST_GAP * p.em) - 1e-6) return null;
+    if (d < -0.05 && scale * (p.space + space + 2 * letter) < Math.min(p.space, LEAST_GAP * p.em) - 1e-6) return null;
     const r = ratio > 1 ? (ratio - 1) / (o.wordSpace.good - 1) : (1 - ratio) / CLOSE;
-    return { cost: Math.min((LINE + 100 * r * r * r) ** 2 + (ratio > 1.47 ? WIDE : 0), WORST), space, letter, ratio, look: look(ratio), over: false };
+    const cost = (LINE + 100 * r * r * r) ** 2 + (ratio > 1.47 ? WIDE : 0);
+    return { cost: cost < WORST ? cost : WORST + Math.min(ratio, 100) * 1e7, space, letter, scale, u, ratio, look: look(ratio, u, most > 0), over: false };
   }
   function pairCost(prevRun, prevLook, prevHyphen, b, fitLook, maxRun) {
     let c = 0;
@@ -256,7 +263,7 @@ var beukTypeset = (() => {
               fit = fitLine(p, o, a, b, width, s.lines === 0);
             }
             let f = fit;
-            if (!f && !tried) f = { cost: OVERFULL + (b.end - a.next) * 1e4, space: 0, letter: 0, ratio: 1, look: 1, over: true };
+            if (!f && !tried) f = { cost: OVERFULL + (b.end - a.next) * 1e4, space: 0, letter: 0, scale: 1, u: 0, ratio: 1, look: 1, over: true };
             if (!f) continue;
             any = true;
             const run = b.hyphen || b.dash ? Math.min(s.run + 1, maxRun + 1) : 0;
@@ -310,13 +317,35 @@ var beukTypeset = (() => {
     for (const lines of [...byLines.keys()].sort((x, y) => x - y)) {
       const s = byLines.get(lines);
       if (s.cost > bestCost + reach) continue;
-      const list = [];
+      const list = [], us = [];
       for (let t = s; t && t.prev; t = t.prev) {
-        list.push({ from: t.prev.at, to: t.at, space: t.fit.space, letter: t.fit.letter, ratio: t.fit.ratio, hyphen: bs[t.at].hyphen, over: t.fit.over });
+        list.push({ from: t.prev.at, to: t.at, space: t.fit.space, letter: t.fit.letter, scale: t.fit.scale, ratio: t.fit.ratio, hyphen: bs[t.at].hyphen, over: t.fit.over });
+        us.push(t.fit.u);
       }
-      settings.set(lines, { cost: s.cost, lines: list.reverse() });
+      list.reverse();
+      evenOut(p, o, list, us.reverse());
+      settings.set(lines, { cost: s.cost, lines: list });
     }
     return { best, settings };
+  }
+  var NEAR = 1.2;
+  function evenOut(p, o, lines, us) {
+    if (!p.justify) return;
+    const ease = (k, beside) => {
+      const l = lines[k], u = us[beside] + NEAR;
+      if (us[k] <= u + 1e-9 || !l.space) return;
+      const a = p.breaks[l.from], b = p.breaks[l.to];
+      if (b.spacesEnd === a.spacesNext) return;
+      const room = p.widths[Math.min(k, p.widths.length - 1)] + b.hangEnd + (k ? a.hangStart : 0);
+      const at = atFlex(p, o, a, b, room, u);
+      us[k] = u;
+      l.space = at.space;
+      l.letter = at.letter;
+      l.scale = at.scale;
+      l.ratio = at.ratio;
+    };
+    for (let k = 1; k < lines.length; k++) ease(k, k - 1);
+    for (let k = lines.length - 2; k >= 0; k--) ease(k, k + 1);
   }
 
   // src/typeset/notes.ts
@@ -677,15 +706,20 @@ var beukTypeset = (() => {
     "‘": 0.4,
     "›": 0.2,
     "–": 0.15,
+    "،": 0.5,
+    "؛": 0.3,
+    "۔": 0.5,
+    "।": 0.2,
     "—": 0.08,
     "…": 0.1
   };
   var HANG_START = { "‘": 0.35, "“": 0.35, "'": 0.35, '"': 0.35, "«": 0.2, "„": 0.35, "‚": 0.35, "»": 0.2, "‹": 0.2, "—": 0.05 };
+  var CLOSING = /[।॥۔؟،؛!?:;»”’)\]…]/;
   var SPACE = /[ \t\n\r\f]/;
   var LETTER = /\p{L}/u;
   var SHY = "­";
   var NBSP = " ";
-  var PENALTY = { hyphen: 50, shortStub: 85, capital: 120, soft: 40, dash: 10, compound: 40, enDash: 30, slash: 60, ellipsis: 60 };
+  var PENALTY = { hyphen: 50, shortStub: 85, capital: 120, soft: 40, dash: 10, compound: 40, enDash: 30, slash: 60, ellipsis: 60, strandedMark: 2e3 };
   function wordBreaks(word, o, hyphenatorAt) {
     const found = /* @__PURE__ */ new Map();
     const put = (at, hyphen, penalty) => {
@@ -726,7 +760,7 @@ var beukTypeset = (() => {
       }
     }
     if (o.hyphens.on && !softened && !/[-‐‑_@/\\]|\d/.test(word)) {
-      for (const m of word.matchAll(/\p{L}+/gu)) {
+      for (const m of word.matchAll(/\p{L}[\p{L}\p{M}\u200c\u200d]*/gu)) {
         const w = m[0];
         const h = hyphenatorAt(m.index);
         if (!h || w.length < o.hyphens.minWord) continue;
@@ -857,6 +891,11 @@ var beukTypeset = (() => {
         b.lettersNext = letters;
       }
       if (n < total) b.hangStart = hangOf(n, HANG_START);
+      if (!b.forced && n < total && CLOSING.test(chars[n])) {
+        let k = n;
+        while (k < total && !isSpace(k) && CLOSING.test(chars[k])) k += 1;
+        if (k >= total || isSpace(k)) b.penalty = PENALTY.strandedMark;
+      }
       if (n >= total) b.forced = true;
       breaks.push(b);
       at.push(n);
@@ -864,10 +903,12 @@ var beukTypeset = (() => {
     }
     return { breaks, at };
   }
+  var JOINED = /[\u0591-\u05c7\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}]/u;
+  var joinedScript = (text) => JOINED.test(text);
   function foreignScript(text) {
-    const m = /[\p{L}\p{M}]/u.test(text) ? /(?![\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Common}\p{Script=Inherited}])\p{L}/u.exec(text) : null;
+    const m = /[\p{L}\p{M}]/u.test(text) ? /(?![\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Common}\p{Script=Inherited}])\p{L}/u.exec(text) : null;
     if (!m) return null;
-    const names = ["Arabic", "Hebrew", "Devanagari", "Bengali", "Gurmukhi", "Gujarati", "Oriya", "Tamil", "Telugu", "Kannada", "Malayalam", "Thai", "Han", "Hiragana", "Katakana", "Hangul", "Armenian", "Georgian", "Ethiopic", "Khmer", "Lao", "Myanmar", "Sinhala", "Tibetan"];
+    const names = ["Thai", "Han", "Hiragana", "Katakana", "Hangul", "Armenian", "Georgian", "Ethiopic", "Khmer", "Lao", "Myanmar", "Tibetan"];
     for (const n of names) if (new RegExp("\\p{Script=" + n + "}", "u").test(m[0])) return n;
     return "other";
   }
@@ -913,13 +954,15 @@ var beukTypeset = (() => {
     if (Math.abs(width - (size[0] - r.start - r.end)) > 0.01 || l.top !== r.top || l.bottom !== r.bottom) return "page-margins";
     if (width < 60 || height < 60) return "page-size";
     if (Math.min(l.start, l.end, r.start, r.end) < BLEED * 2) hang = false;
-    return { width, height, left: { start: l.start, end: l.end }, right: { start: r.start, end: r.end }, hang };
+    return { width, height, top: l.top, left: { start: l.start, end: l.end }, right: { start: r.start, end: r.end }, hang };
   }
   function typesetCss(g) {
     const px2 = (v) => Math.round(v * 1e3) / 1e3 + "px";
     return [
       ".bk-l { display: block; white-space: nowrap; text-indent: 0; text-align-last: justify; hyphens: manual; -webkit-hyphens: manual; }",
       ".bk-l * { white-space: inherit; }",
+      // letter spacing turns ligatures off, and only this keeps them (measured)
+      '.bk-f { font-feature-settings: "liga" 1, "clig" 1; }',
       ".bk-l.bk-e, .bk-r .bk-l { text-align-last: auto; }",
       '.bk-h::after { content: "\\2010"; }',
       '.bk-m::after { content: "-"; }',
@@ -1096,7 +1139,13 @@ var beukTypeset = (() => {
     node(el, css, opens) {
       const before = this.blocks.length;
       const turned = css.transform !== "none" || css.rotate !== "none" || css.scale !== "none" || css.translate !== "none";
-      const flow = (css.display === "block" || css.display === "list-item" || css.display === "flow-root") && !turned && css.columnCount === "auto" && css.columnWidth === "auto" && (css.overflow === "visible" || css.overflowY === "visible") && css.writingMode === "horizontal-tb" && !AVOID.test(css.breakInside) && !(el instanceof HTMLImageElement) && !(el instanceof SVGElement) && css.contain === "none";
+      const whole = AVOID.test(css.breakInside) && el.getBoundingClientRect().height <= this.page.height;
+      if (AVOID.test(css.breakInside) && !whole) el.style.setProperty("break-inside", "auto", "important");
+      if (css.display === "table" && !turned && css.writingMode === "horizontal-tb" && !whole && el.getBoundingClientRect().height > this.page.height * 0.3 && this.rows(el, opens)) {
+        this.blocks[this.blocks.length - 1].closes.unshift(el);
+        return;
+      }
+      const flow = (css.display === "block" || css.display === "list-item" || css.display === "flow-root") && !turned && css.columnCount === "auto" && css.columnWidth === "auto" && (css.overflow === "visible" || css.overflowY === "visible") && css.writingMode === "horizontal-tb" && !whole && !(el instanceof HTMLImageElement) && !(el instanceof SVGElement) && css.contain === "none";
       const inside = flow ? this.inside(el) : "nothing";
       if (turned) this.straighten(el);
       if (inside === "mixed") this.gather(el);
@@ -1108,6 +1157,41 @@ var beukTypeset = (() => {
         this.leaf(el, css, opens, inside === "text");
       }
       if (this.blocks.length > before) this.blocks[this.blocks.length - 1].closes.unshift(el);
+    }
+    /** A table long enough to be divided, row by row; its head rows are printed again on every page it goes on to. False
+     *  when it is not one the engine can divide (it stays one block). */
+    rows(table, opens) {
+      let head = null;
+      const rows = [], lead = [];
+      for (const g of Array.from(table.children)) {
+        const d = this.css(g).display;
+        if (d === "none" || d === "table-column-group" || d === "table-column") continue;
+        if (d === "table-caption" && this.css(g).captionSide === "top" && !rows.length) lead.push(g);
+        else if (d === "table-header-group" && !head && !rows.length) {
+          head = g;
+          lead.push(g);
+        } else if (d === "table-row-group") {
+          for (const t of Array.from(g.children)) {
+            if (this.css(t).display !== "table-row") return false;
+            rows.push(t);
+          }
+        } else return false;
+      }
+      if (rows.length < 4 || rows.some((t) => t.getBoundingClientRect().height > this.page.height * 0.45)) return false;
+      const again = head ? head.getBoundingClientRect().height : 0;
+      if (head && again > this.page.height / 4 - 1) return false;
+      if (head) head.style.setProperty("break-inside", "avoid", "important");
+      let held = 0;
+      rows.forEach((t, k) => {
+        const first = t === t.parentElement.firstElementChild;
+        this.leaf(t, this.css(t), k ? first ? [t.parentElement, t] : [t] : opens.concat(lead, first ? [t.parentElement, t] : [t]), false);
+        const b = this.blocks[this.blocks.length - 1];
+        b.closes.unshift(...t === t.parentElement.lastElementChild ? [t.parentElement, t] : [t]);
+        b.joined = held > 0 || k === 1 || k === rows.length - 1;
+        b.thead = k ? again : 0;
+        held = Math.max(held - 1, ...Array.from(t.children).map((c) => (c.rowSpan || 1) - 1));
+      });
+      return true;
     }
     /** Loose text, line breaks or anchors between blocks: each stretch of them gets a box of its own, which is what CSS
      *  makes of it anyway. Without it one stray <br> between two paragraphs made a whole chapter one uncuttable block. */
@@ -1152,7 +1236,18 @@ var beukTypeset = (() => {
       });
     }
     undo = [];
+    /** A picture that stands taller than the page, with its caption, would be cut in two: it is made smaller to fit. */
+    fit(el) {
+      const over = el.getBoundingClientRect().height - this.page.height;
+      if (over <= 0.5) return;
+      const pictures = el instanceof HTMLImageElement ? [el] : Array.from(el.querySelectorAll("img"));
+      if (pictures.length !== 1) return;
+      const img = pictures[0], high = img.getBoundingClientRect().height, to = high - over - 1;
+      if (to < high * 0.4) return;
+      for (const [k, v] of [["max-height", Math.floor(to) + "px"], ["width", "auto"], ["height", "auto"]]) img.style.setProperty(k, v, "important");
+    }
     leaf(el, css, opens, text) {
+      if (!text) this.fit(el);
       const r = el.getBoundingClientRect();
       const item = {
         before: 0,
@@ -1169,7 +1264,7 @@ var beukTypeset = (() => {
         widows: 1,
         variants: [{ lines: 1, cost: 0 }]
       };
-      const b = { kind: "box", el, item, opens, closes: [], lead: null, para: null, starts: [], margin: 0, cloned: false, beside: false };
+      const b = { kind: "box", el, item, opens, closes: [], lead: null, para: null, starts: [], margin: 0, cloned: false, beside: false, joined: false, thead: 0, again: 0 };
       if (this.floats.length) {
         b.lead = this.floats[0];
         for (const f of this.floats) item.beside = Math.max(item.beside ?? 0, f.getBoundingClientRect().bottom - r.top);
@@ -1183,7 +1278,7 @@ var beukTypeset = (() => {
           if (n) item.variants[0].notes = [n];
         }
         if (r.height > this.page.height + 0.5) throw new Unsupported("tall");
-        if (b.kind === "box" && r.height > this.page.height * 0.45 && !AVOID.test(css.breakInside) && !(css.overflow !== "visible" && css.overflow !== "clip") && css.display !== "block") throw new Unsupported(css.display);
+        if (b.kind === "box" && r.height > this.page.height * 0.45 && css.display !== "table-row" && !AVOID.test(css.breakInside) && !(css.overflow !== "visible" && css.overflow !== "clip") && css.display !== "block") throw new Unsupported(css.display);
         if (b.kind === "box" && css.columnCount !== "auto" && r.height > this.page.height * 0.45) throw new Unsupported("columns");
       }
       b.beside = !!this.cap && this.cap.bottom > r.top + 0.5 && !el.contains(this.capOf);
@@ -1195,8 +1290,9 @@ var beukTypeset = (() => {
       const height = r.height - padTop - padBottom;
       const lh = num2(css.lineHeight);
       if (!lh || height <= 0) return;
-      const n = Math.round(height / lh);
-      const even = Math.abs(height - n * lh) < 0.6;
+      const row = Math.round(lh * 64) / 64;
+      const n = Math.round(height / row);
+      const even = Math.abs(height - n * row) < 0.6;
       const setKept = () => {
         if (n < 2) return;
         b.kind = "kept";
@@ -1218,10 +1314,10 @@ var beukTypeset = (() => {
         if (this.refs.size) v.notes = this.notesByTop(el, r.top + padTop, item.lineHeight, v.lines);
         item.variants = [v];
       };
-      if (!even || css.direction !== "ltr" || css.whiteSpace !== "normal") return setKept();
-      const align = css.textAlign;
+      if (!even || css.whiteSpace !== "normal") return setKept();
+      const align = css.textAlign === (css.direction === "rtl" ? "right" : "left") ? "start" : css.textAlign;
       const justify = align === "justify";
-      if (!justify && align !== "start" && align !== "left") return setKept();
+      if (!justify && align !== "start") return setKept();
       if (n === 1 && !justify) {
         if (this.refs.size) {
           const k = all(el, "[id]").filter((x) => this.refs.has(x.id)).length;
@@ -1234,7 +1330,7 @@ var beukTypeset = (() => {
       b.para = para.para;
       b.kind = "para";
       item.whole = false;
-      item.lineHeight = lh;
+      item.lineHeight = row;
       if (para.para.floatLines) item.least = para.para.floatLines + 1;
       item.orphans = num2(css.orphans) || 2;
       item.widows = num2(css.widows) || 2;
@@ -1259,6 +1355,7 @@ var beukTypeset = (() => {
       let total = 0;
       let float = null;
       const base = css.letterSpacing;
+      let joined = false;
       const put = (run, node) => {
         runs.push(run);
         nodes.push(node);
@@ -1273,6 +1370,7 @@ var beukTypeset = (() => {
             const text = n.data;
             if (!text) continue;
             if (foreignScript(text)) return false;
+            if (joinedScript(text)) joined = true;
             put({ kind: "text", text, style: style2, flexible: flexible2, hyphenate: auto ? this.lang(parent) : null, hyphenChar: this.m.hyphenChar(style2) }, n);
             continue;
           }
@@ -1288,13 +1386,13 @@ var beukTypeset = (() => {
           }
           if (c.display === "none" || c.position === "absolute" || c.position === "fixed") continue;
           if (c.float !== "none") {
-            if (float || total > 3 || c.float !== "left") return false;
+            if (float || total > 3 || c.float !== (css.direction === "rtl" ? "right" : "left")) return false;
             float = { el: e, css: c };
             continue;
           }
           if (this.refs.has(e.id)) refs.push(total);
           if (c.display === "inline" && !(e instanceof HTMLImageElement) && !(e instanceof SVGElement)) {
-            if (c.whiteSpace !== "normal" || c.direction !== "ltr") return false;
+            if (c.whiteSpace !== "normal" || c.direction !== css.direction) return false;
             const edge = (w) => {
               if (Math.abs(w) > 0.01) put({ kind: "box", text: "", width: w, style: style2, flexible: false, hyphenate: null }, e);
             };
@@ -1313,6 +1411,9 @@ var beukTypeset = (() => {
         return true;
       };
       if (!walk(el, css) || !runs.length) return null;
+      if (joined) for (const r2 of runs) r2.flexible = false;
+      const flexible = !joined && (base === "normal" || base === "0px") && css.fontFeatureSettings === "normal" && css.fontVariantLigatures === "normal";
+      const scalable = runs.every((r2) => r2.kind === "text" ? r2.flexible : (r2.width ?? 0) < num2(css.fontSize));
       const { breaks, at } = prepare(runs, this.o, this.m.measure);
       if (breaks.length < 2) return null;
       for (const k2 of breaks) {
@@ -1344,7 +1445,7 @@ var beukTypeset = (() => {
       if (!floatLines) widths.push(width - indent);
       widths.push(width);
       const style = this.m.of(el, css);
-      const done = compose({ breaks, widths, space: this.m.measure(style, " "), em: num2(css.fontSize), justify, minLines: floatLines || 1 }, this.o);
+      const done = compose({ breaks, widths, space: this.m.measure(style, " "), em: num2(css.fontSize), justify, scalable: scalable && flexible && css.direction !== "rtl", minLines: floatLines || 1 }, this.o);
       const cap = done.settings.get(done.best).cost + WORST_SETTING;
       const settings = [...done.settings.entries()].filter(([k2, s]) => Math.abs(k2 - done.best) <= 2 && s.cost <= cap).sort((x, y) => x[0] - y[0]).map(([, s]) => s);
       if (settings.some((s) => s.lines.some((l) => l.over))) return null;
@@ -1366,8 +1467,7 @@ var beukTypeset = (() => {
         const p = node.parentNode, i = Array.prototype.indexOf.call(p.childNodes, node);
         return { node: p, offset: c > starts[lo] ? i + 1 : i };
       });
-      const flexible = (base === "normal" || base === "0px") && css.fontFeatureSettings === "normal" && css.fontVariantLigatures === "normal";
-      return { para: { breaks, places, settings, justify, flexible, letterBase: num2(base), wordBase: num2(css.wordSpacing), indent, floatLines, capWidth }, at, refs };
+      return { para: { breaks, places, settings, justify, flexible, letterBase: num2(base), wordBase: num2(css.wordSpacing), widths, indent, floatLines, capWidth }, at, refs };
     }
     notesByTop(el, top, lh, lines) {
       const out = new Array(lines).fill(0);
@@ -1447,18 +1547,20 @@ var beukTypeset = (() => {
         const parent = b.opens[0].parentElement, around = clone(parent);
         b.cloned = clone(b.el).head + clone(b.el).foot > 0;
         const closeBottom = prev ? prev.closes[0].getBoundingClientRect().bottom : this.top;
-        it.head += around.head;
+        it.head += around.head + b.thead;
+        b.again = around.head + b.thead;
         it.foot = prev ? closeBottom - prevBox.bottom + around.foot : 0;
         b.margin = outer - closeBottom;
         const before = b.opens.map((e) => this.css(e).breakBefore), after = prev ? prev.closes.map((e) => this.css(e).breakAfter) : [];
         const marks = before.concat(after);
-        it.breakBefore = prev && (marks.some((v) => FORCE.test(v)) || this.pageName(prev.el) !== this.pageName(b.el)) ? "page" : b.beside || marks.some((v) => AVOID.test(v)) ? "avoid" : "auto";
+        it.breakBefore = prev && (marks.some((v) => FORCE.test(v)) || this.pageName(prev.el) !== this.pageName(b.el)) ? "page" : b.beside || b.joined || marks.some((v) => AVOID.test(v)) ? "avoid" : "auto";
         if (prev && it.breakBefore === "page") b.margin = this.ownMargin(b.opens);
         if (!prev || it.breakBefore === "page") {
           opening = true;
           it.sink = true;
           it.before = b.margin + it.head;
           it.head = 0;
+          b.again = 0;
         }
         if (!b.lead && b.margin > 0.12 * pitch) {
           it.stretch = Math.min(0.55 * b.margin, 0.95 * pitch);
@@ -1523,9 +1625,16 @@ var beukTypeset = (() => {
     }
     return { node, offset };
   }
+  var tailRange;
   function takeTail(el, from) {
     const at = outward(from, el);
-    const range = document.createRange();
+    if (at.node.nodeType === 3 && at.node.parentNode === el) {
+      const f = document.createDocumentFragment();
+      f.append(at.node.splitText(at.offset));
+      for (let n = at.node.nextSibling; n; n = at.node.nextSibling) f.append(n);
+      return f;
+    }
+    const range = tailRange;
     range.setStart(at.node, at.offset);
     range.setEnd(el, el.childNodes.length);
     const cut = at.node !== el;
@@ -1540,20 +1649,19 @@ var beukTypeset = (() => {
   function tagged(el) {
     if (el.tagName === "P" && !el.hasAttribute("role")) el.setAttribute("role", "paragraph");
   }
-  function writePara(b, setting, breaksAt, hang, stats) {
+  function writePara(b, setting, breaksAt, hang, stats, scaled) {
     const p = b.para, el = b.el;
     const lines = setting.lines;
     const spans = new Array(lines.length);
+    const hold = document.createElement("div");
+    hold.append(...Array.from(el.childNodes));
     for (let k = lines.length - 1; k >= 0; k--) {
       const l = lines[k];
-      const frag = k ? takeTail(el, p.places[l.from]) : (() => {
-        const f = document.createDocumentFragment();
-        while (el.firstChild) f.append(el.firstChild);
-        return f;
-      })();
       const s = document.createElement("span");
       s.className = "bk-l";
-      s.append(frag);
+      const at = p.places[l.from];
+      if (k) s.append(takeTail(hold, at.node === el ? { node: hold, offset: at.offset } : at));
+      else s.append(...Array.from(hold.childNodes));
       spans[k] = s;
       const last = k === lines.length - 1 || p.breaks[l.to].forced;
       if (l.hyphen) {
@@ -1572,9 +1680,15 @@ var beukTypeset = (() => {
       const natural = last && !l.space && !l.letter;
       if (natural) s.className += " bk-e";
       else if (p.justify) {
-        if (hang && p.breaks[l.to].hangEnd > 0.01) css += "margin-right:" + px(-p.breaks[l.to].hangEnd) + ";";
+        if (hang && p.breaks[l.to].hangEnd > 0.01) css += "margin-inline-end:" + px(-p.breaks[l.to].hangEnd) + ";";
         css += "word-spacing:" + px(p.wordBase + l.space - (l.space < 0 ? 0.02 : 0.05)) + ";";
-        if (p.flexible && Math.abs(l.letter) > 1e-4) css += "letter-spacing:" + px(l.letter) + ';font-feature-settings:"liga" 1,"clig" 1;';
+        const a = p.breaks[l.from], z = p.breaks[l.to], full = p.widths[Math.min(k, p.widths.length - 1)] + (hang ? z.hangEnd + (k ? a.hangStart : 0) : 0);
+        const stand = Math.abs(l.scale - 1) > 2e-4 ? full * (1 - 1 / l.scale) / (z.lettersEnd - a.lettersNext) : 0;
+        if (stand) scaled.push({ span: s, x: k < p.floatLines ? p.capWidth + indent : indent, room: full, by: stand });
+        if (p.flexible && Math.abs(l.letter + stand) > 1e-4) {
+          css += "letter-spacing:" + px(l.letter + stand) + ";";
+          s.className += " bk-f";
+        }
         stats.justified += 1;
         if (l.ratio > 1.5) stats.over15 += 1;
         if (l.ratio > 2) stats.over2 += 1;
@@ -1634,21 +1748,26 @@ var beukTypeset = (() => {
     const body = Array.from(root.children).find((e) => e instanceof HTMLBodyElement);
     if (!body) return off("no-body");
     const g = pageGeometry();
+    tailRange = document.createRange();
     if (typeof g === "string") return off(g);
     if (!g.hang) o.hang = 0;
     const bodyCss = getComputedStyle(body);
-    if (bodyCss.direction !== "ltr" || bodyCss.writingMode !== "horizontal-tb") return off("direction:" + bodyCss.direction);
+    if (bodyCss.writingMode !== "horizontal-tb") return off("writing-mode:" + bodyCss.writingMode);
     const lang = root.lang || "";
     const foreign = bookScript(body);
     if (foreign) return off("script:" + foreign);
     const words = new Hyphenators(req.patterns ?? {});
-    if (bodyCss.getPropertyValue("hyphens") === "auto" && o.hyphens.on && !words.for(lang)) report.undivided = lang.replace(/[^\w-]/g, "").slice(0, 12) || "none";
     const sheet = document.createElement("style");
     sheet.textContent = typesetCss({ ...g, hang: false }) + `
 html { width: ${g.width}px !important; } body { width: ${g.width}px !important; margin: 0 !important; padding: 0 !important; }
 body > section { display: flow-root; }`;
     root.append(sheet);
-    const langOf = (el) => o.hyphens.on ? words.for(el.closest("[lang]")?.lang || lang) : null;
+    const native = new NativeHyphens(body);
+    const langOf = (el) => {
+      if (!o.hyphens.on) return null;
+      const tag = el.closest("[lang]")?.lang || lang;
+      return words.for(tag) ?? (tag ? native.for(tag) : null);
+    };
     const m = new Measurer(body);
     const secs = /* @__PURE__ */ new Map();
     for (const e of Array.from(body.children)) if (e.tagName === "SECTION") secs.set(e.id, e);
@@ -1678,11 +1797,13 @@ body > section { display: flow-root; }`;
         tails.set(s.id, reader.tail);
         undo.set(s.id, reader.undo);
       } catch (e) {
-        if (!(e instanceof Unsupported)) throw e;
-        report.left.push({ id: s.id, reason: e.message });
+        if (!(e instanceof Unsupported)) console.error("typeset: " + s.id, e);
+        report.left.push(e instanceof Unsupported ? { id: s.id, reason: e.message } : { id: s.id, reason: "error", detail: String(e?.stack ?? e).slice(0, 300) });
       }
     }
     m.done();
+    native.done();
+    if (bodyCss.getPropertyValue("hyphens") === "auto" && o.hyphens.on && !words.for(lang) && !native.divided.has(lang)) report.undivided = lang.replace(/[^\w-]/g, "").slice(0, 12) || "none";
     const t1 = performance.now();
     const pitch = commonPitch([...read.values()]) || num2(bodyCss.lineHeight);
     let next = 0;
@@ -1701,18 +1822,26 @@ body > section { display: flow-root; }`;
       const el = secs.get(s.id);
       const items = blocks.map((b) => b.item);
       const room = s.notes ? { heights: s.notes.heights, line: s.notes.line, sep: s.notes.sep, cap: s.notes.cap } : void 0;
-      const paged = o.pages.on ? paginate(items, { height: g.height, pitch, verso: start % 2 === 1, tail: tails.get(s.id), notes: room }, o) : null;
-      if (!paged) {
+      const text = el.textContent;
+      const scaled = [];
+      let paged = null, bad = null;
+      try {
+        paged = o.pages.on ? paginate(items, { height: g.height, pitch, verso: start % 2 === 1, tail: tails.get(s.id), notes: room }, o) : null;
+        if (paged) {
+          write(blocks, paged, g, o, report.stats, scaled);
+          bad = check(el, blocks, paged, g, text);
+        }
+      } catch (e) {
+        bad = { reason: "error", detail: String(e?.stack ?? e).slice(0, 300) };
+      }
+      if (!paged && !bad) {
         report.left.push({ id: s.id, reason: "pages" });
         next = start + (s.pages ?? 1);
         continue;
       }
-      const text = el.textContent;
-      write(blocks, paged, g, o, report.stats);
-      const bad = check(el, blocks, paged, g, text);
-      if (bad || paged.pages[paged.pages.length - 1].notes?.carry.length) {
+      if (!paged || bad || paged.pages[paged.pages.length - 1].notes?.carry.length) {
         report.left.push({ id: s.id, reason: bad?.reason ?? "long-note", detail: bad?.detail });
-        next = start + (s.pages ?? paged.pages.length);
+        next = start + (s.pages ?? paged?.pages.length ?? 1);
         continue;
       }
       for (const f of undo.get(s.id)) f();
@@ -1730,14 +1859,17 @@ body > section { display: flow-root; }`;
         const to = paged.pages[k + 1], a = countRefs(items, paged, p.item, p.line), b = to ? countRefs(items, paged, to.item, to.line) : s.notes.refs.length;
         for (let r = a; r < b; r++) refPages[r] = k;
       });
-      report.sections.push({ id: s.id, ...pack(el.outerHTML), pages: paged.pages.length, start, refPages, notes: paged.pages.map((p) => p.notes) });
+      report.sections.push({ id: s.id, ...pack(el.outerHTML), pages: paged.pages.length, start, refPages, scaled: placed(scaled, blocks, paged, el), notes: paged.pages.map((p) => p.notes) });
       next = start + paged.pages.length;
     }
     const wide = [];
     for (const [id, el] of secs) {
       if (el.scrollWidth <= Math.ceil(g.width) + BLEED) continue;
-      const edge = el.getBoundingClientRect().left + g.width + BLEED + 0.5;
-      const over = all(el, "*").filter((x) => x.getBoundingClientRect().right > edge);
+      const box = el.getBoundingClientRect(), out = BLEED + 0.5;
+      const over = all(el, "*").filter((x) => {
+        const r = x.getBoundingClientRect();
+        return bodyCss.direction === "rtl" ? r.left < box.right - g.width - out : r.right > box.left + g.width + out;
+      });
       if (over.every((x) => getComputedStyle(x).position === "absolute" && !(x.textContent ?? "").trim() && !(x instanceof HTMLImageElement) && !x.firstElementChild)) wide.push(id);
       else {
         sheet.remove();
@@ -1746,7 +1878,8 @@ body > section { display: flow-root; }`;
     }
     sheet.remove();
     report.css = typesetCss({ ...g, hang: o.hang > 0 });
-    if (wide.length) report.css += "\n" + wide.map((id) => "body > section#" + CSS.escape(id)).join(",") + ` { overflow-x: clip; overflow-clip-margin: ${BLEED}px; }`;
+    if (wide.length) report.css += "\n" + wide.map((id) => "body > section#" + CSS.escape(id)).join(",") + ` { overflow-x: clip; margin-inline: -${BLEED}px; padding-inline: ${BLEED}px; }`;
+    report.margins = [g.left.start, g.right.start, g.top];
     report.stats.readMs = Math.round(t1 - t0);
     report.stats.setMs = Math.round(performance.now() - t1);
     return report;
@@ -1762,7 +1895,7 @@ body > section { display: flow-root; }`;
     if (line) n += (items[item].variants[paged.chosen[item]].notes ?? []).slice(0, line).reduce((a, b) => a + b, 0);
     return n;
   }
-  function write(blocks, paged, g, o, stats) {
+  function write(blocks, paged, g, o, stats, scaled) {
     const inside = /* @__PURE__ */ new Map();
     for (const p of paged.pages) if (p.line) inside.set(p.item, (inside.get(p.item) ?? []).concat([p.line]));
     const give = /* @__PURE__ */ new Map();
@@ -1787,7 +1920,7 @@ body > section { display: flow-root; }`;
         for (const x of b.para.settings) if (x.cost < best.cost) best = x;
         stats.paragraphs += 1;
         if (s !== best) stats.reset += 1;
-        writePara(b, s, new Set(cuts), o.hang > 0, stats);
+        writePara(b, s, new Set(cuts), o.hang > 0, stats, scaled);
       } else if (b.kind === "kept") {
         stats.kept += 1;
         if (cuts.length) writeKept(b, cuts);
@@ -1808,7 +1941,7 @@ body > section { display: flow-root; }`;
       const b = blocks[p.item];
       if (p.line && b.kind !== "para") continue;
       const sink = !p.line && b.item.sink ? b.margin + (p.give.find((x) => x.item === p.item)?.by ?? 0) : 0;
-      const top = lineOf(b, p.line, false).top - sink;
+      const top = lineOf(b, p.line, false).top - sink - (p.line || b.item.sink ? 0 : b.thead);
       const last = to ? blocks[to.line ? to.item : to.item - 1] : blocks[blocks.length - 1];
       if (to && to.line && last.kind !== "para") continue;
       const bottom = to && to.line ? lineOf(last, to.line, true).bottom : last.closes[0].getBoundingClientRect().bottom;
@@ -1818,6 +1951,70 @@ body > section { display: flow-root; }`;
     }
     return null;
   }
+  function placed(scaled, blocks, paged, el) {
+    if (!scaled.length) return [];
+    const cut = /* @__PURE__ */ new Map();
+    const tops = paged.pages.map((p) => {
+      const b = blocks[p.item];
+      if (!p.line) return b.opens[0].getBoundingClientRect().top - (b.item.sink ? b.margin + (p.give.find((x) => x.item === p.item)?.by ?? 0) : 0) - b.again;
+      const n = (cut.get(p.item) ?? 0) + 1;
+      cut.set(p.item, n);
+      return b.el.children[b.kind === "para" ? p.line : n].getBoundingClientRect().top - b.item.splitHead;
+    });
+    const left = el.getBoundingClientRect().left;
+    const cent = (v) => Math.round(v * 100) / 100;
+    let k = 0;
+    return scaled.map((s) => {
+      const r = s.span.getBoundingClientRect();
+      while (k && r.top < tops[k] - 1) k -= 1;
+      while (k + 1 < tops.length && r.top >= tops[k + 1] - 1) k += 1;
+      return [k, cent(r.left - left + s.x), cent(r.top - tops[k]), cent(r.bottom - tops[k]), cent(s.room), Math.round(s.by * 1e5) / 1e5];
+    });
+  }
+  var NativeHyphens = class {
+    host = document.createElement("div");
+    made = /* @__PURE__ */ new Map();
+    /** The languages a word was divided in. */
+    divided = /* @__PURE__ */ new Set();
+    constructor(root) {
+      this.host.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden";
+      root.append(this.host);
+    }
+    done() {
+      this.host.remove();
+    }
+    for(tag) {
+      let h = this.made.get(tag);
+      if (h) return h;
+      const box = document.createElement("div");
+      box.lang = tag;
+      box.style.cssText = "position:absolute;width:0;margin:0;padding:0;text-indent:0;white-space:normal;hyphens:auto;font:16px/32px serif;letter-spacing:0;text-align:start";
+      const text = document.createTextNode("");
+      box.append(text);
+      this.host.append(box);
+      const range = document.createRange(), known = /* @__PURE__ */ new Map();
+      h = (word) => {
+        let at = known.get(word);
+        if (at) return at;
+        known.set(word, at = []);
+        text.data = word;
+        if (box.getBoundingClientRect().height < 48) return at;
+        let top = NaN;
+        for (let i = 0; i < word.length; i++) {
+          range.setStart(text, i);
+          range.setEnd(text, i + 1);
+          const q = Array.from(range.getClientRects()).filter((x) => x.width > 0).pop();
+          if (!q) continue;
+          if (q.top > top + 16) at.push(i);
+          top = q.top;
+        }
+        if (at.length) this.divided.add(tag);
+        return at;
+      };
+      this.made.set(tag, h);
+      return h;
+    }
+  };
   function bookScript(body) {
     const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
     let latin = 0;

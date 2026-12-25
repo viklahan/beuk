@@ -160,14 +160,25 @@ export function headTexts(slots) {
 }
 
 export async function pageCountOf(pdfBytes) {
+  // Chromium writes its page tree in the clear, the root's /Count the
+  // largest: read off, where parsing a long book's file takes a second
+  const buf = Buffer.isBuffer(pdfBytes) ? pdfBytes : Buffer.from(pdfBytes);
+  const mark = '<</Type /Pages\n/Count ';
+  let most = 0;
+  for (let at = buf.indexOf(mark); at >= 0; at = buf.indexOf(mark, at + 1)) {
+    most = Math.max(most, parseInt(buf.toString('latin1', at + mark.length, at + mark.length + 10), 10) || 0);
+  }
+  if (most) return most;
   return (await PDFDocument.load(pdfBytes, { updateMetadata: false })).getPageCount();
 }
 
 /** Draw each page's head from the typeset heads (`headsPdfBytes`, two
  *  pages per head; null when no page carries one), removing the
- *  measuring names `strip` on the way. */
-export async function stampHeads(pdfBytes, headsPdfBytes, index, strip = []) {
+ *  measuring names `strip` on the way. `touch`: more to do to the file
+ *  while it is open. */
+export async function stampHeads(pdfBytes, headsPdfBytes, index, strip = [], touch = null) {
   const doc = await PDFDocument.load(pdfBytes, { updateMetadata: false });
+  if (touch) touch(doc);
   stripNames(doc, strip);
   const src = headsPdfBytes ? await PDFDocument.load(headsPdfBytes, { updateMetadata: false }) : null;
   const embedded = src ? await doc.embedPages(src.getPages()) : [];
