@@ -68462,6 +68462,12 @@
         if (o && o.fail) return { fail: o.fail };
         return { job: job };
       }
+      /* BEUK:typeset — the finished PDF's page count is the book's; the note says it, a count that moved, what was set the old way */
+      function storeDoneSay(out) {
+        const did = out.pdfx && out.pdfx.status === "done" ? out.pdfx.result : null, note = $("storeServerNote");
+        if (did && did.inspection && did.inspection.pageCount > 0) printCountNote(out.count, did.inspection.pageCount, "pdf");
+        if (note) note.textContent = [t("store.serverDone")].concat(did ? typesetJobLines(did, out.names) : []).join(" ");
+      }
       async function storeRunServer() {
         if (storeUi.running || typeof cloud === "undefined" || !cloud.available || !cloud.user) return;
         const busy = taskBusyBegin("storecheck", state.meta.title || t("misc.untitledBook")); /* BEUK:taskbusy */
@@ -68490,14 +68496,12 @@
         taskBusyEnd(busy);
         storeUi.server = out;
         storeUi.running = false;
-        const did = out.pdfx && out.pdfx.status === "done" ? out.pdfx.result : null; /* BEUK:typeset */
-        if (did && did.inspection && did.inspection.pageCount > 0) printCountNote(out.count, did.inspection.pageCount, "pdf");
-        if (note) note.textContent = [t("store.serverDone")].concat(did ? typesetJobLines(did, out.names) : []).join(" ");
+        storeDoneSay(out);
         renderStoreReport();
         if (typeof cloudLoadArchive === "function") cloudLoadArchive();
       }
       async function storeRecheck() {
-        if (storeUi.server && !storeUi.running && typeof cloud !== "undefined" && cloud.available && cloud.user) await storeRefreshJobs(storeUi.server);
+        if (storeUi.server && !storeUi.running && typeof cloud !== "undefined" && cloud.available && cloud.user) { if (await storeRefreshJobs(storeUi.server)) storeDoneSay(storeUi.server); }
         renderStoreReport();
       }
       /* ==== BEUK:printready ==== "Download print-ready PDF": the server renders the print interior and
