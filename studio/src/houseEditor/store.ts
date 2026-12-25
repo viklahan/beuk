@@ -250,11 +250,13 @@ export function bookFor(c: Closure, state: State, marks: Secret[] | Told): Input
     .filter((e) => e.type === 'character' && e.name)
     .map((e) => ({ id: e.id, name: e.name, names: names(e), hash: covenantHash(e as unknown as Rec) }));
   const isArr = Array.isArray(marks);
+  const places = entries.filter((e) => e.type === 'place' && e.name).flatMap(names);
   return {
     sections: a.insBodySections(state.sections).filter((s) => !a.poemAlignOf(s)).map((s) => ({ id: String(s.id), label: a.sectionLabel(s), content: String(s.content ?? '') })),
     lang,
     people,
     names: entries.flatMap(names),
+    ...(places.length ? { places } : {}),
     secrets: isArr ? marks : marks.secrets,
     stop: a.insStopSet(lang),
     ...(!isArr && marks.voiceNotes ? { voiceNotes: marks.voiceNotes } : {}),

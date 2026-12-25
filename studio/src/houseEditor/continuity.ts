@@ -89,19 +89,81 @@ function clauseOf(senText: string, at: number): { text: string; start: number } 
   return { text: senText.slice(start, end), start };
 }
 
-/* ---- Shared clause-subject helpers ---- */
+/* ---- Shared clause-subject & looking-back helpers ---- */
 
-/** Strong clause / subordinate boundary splitting before a verb. */
-const CLAUSE_SPLIT_RE =
-  /[;:\u2014]|\b(?:while|when|whenever|where|because|since|until|before|after|though|although|unless|whether|if|that|which|who|whom|whose)\b/gi;
+/** Punctuation clause breaks (`;`, `:`, `—`) that cleanly start a fresh independent clause. */
+const HARD_CLAUSE_SPLIT_RE = /[;:\u2014]/g;
+
+/** Subordinators after which a name is inside a subordinate/relative clause, not a main-clause subject. */
+const SUBORDINATOR_RE =
+  /\b(?:that|which|who|whom|whose|when|whenever|where|while|since|because|until|though|although|unless|whether|if)\b/i;
+
+/** True if `s` has an unclosed subordinator (one appearing after the last comma/semicolon). */
+function hasUnclosedSubordinator(s: string): boolean {
+  const lastComma = Math.max(s.lastIndexOf(','), s.lastIndexOf(';'), s.lastIndexOf(':'), s.lastIndexOf('\u2014'));
+  const tail = lastComma >= 0 ? s.slice(lastComma + 1) : s;
+  return SUBORDINATOR_RE.test(tail);
+}
 
 /** Speech, perception, or cognition verbs whose complement clause can have a different subject. */
 const COMPLEMENT_VERB_RE =
   /\b(?:said|told|asked|replied|answered|whispered|muttered|claimed|swore|watched|saw|heard|felt|noticed|knew|thought|believed|hoped|feared|realised|realized|remembered|recalled|imagined|guessed|supposed|let|made|helped)\b/i;
 
-/** Valid text immediately before a main-clause subject (empty, clause/sentence starter, or comma-terminated opener). */
-const BEFORE_SUBJ_OK_RE =
-  /^(?:|.*[,;:\u2014]|(?:and|but|yet|so|or|then|now|suddenly|slowly|quietly|finally|soon|later|meanwhile|instead|however|still|again|once|here|there|nevertheless))$/i;
+/** 2. Looking-back sentence openers (past, childhood, before the event, inside a picture/recording, or giving a year)
+ *  which set the sentence outside the story's present (`gone`, `injury`). */
+const LOOKING_BACK_OPENER_RE = new RegExp(
+  '^(?:' +
+    '(?:(?:\\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|several|many|some|few|a\\s+few|long)\\s+)?(?:years?|months?|weeks?|days?|decades?)\\s+(?:ago|earlier|before)\\b' +
+    '|(?:long\\s+ago|back\\s+then|formerly|previously|earlier\\s+(?:that|in)\\b|once\\s*,|in\\s+those\\s+days|in\\s+the\\s+old\\s+days|in\\s+the\\s+past|the\\s+(?:year|summer|winter|spring|autumn|fall|month|week|night|day)\\s+before|last\\s+(?:year|summer|winter|spring|autumn|fall))\\b' +
+    '|(?:long\\s+)?before\\s+(?:the\\s+\\p{Ll}+|that\\s+\\p{Ll}+|(?:his|her|their|my|our)\\s+\\p{Ll}+|all\\s+(?:of\\s+)?this|anything|he|she|they|it|\\p{Lu}[\\p{L}\'-]+)\\b' +
+    '|as\\s+a\\s+(?:child|boy|girl|kid|youth|teenager|young\\s+(?:man|woman)|student|lad|lass)\\b' +
+    '|(?:in|during|from|since)\\s+(?:(?:his|her|their|my|our)\\s+)?(?:childhood|youth|boyhood|girlhood|infancy|teens|twenties|thirties|school\\s+days|early\\s+years|younger\\s+days)\\b' +
+    '|when\\s+(?:he|she|they|I|\\p{Lu}[\\p{L}\'-]+)\\s+(?:was|were)\\s+(?:young|little|small|a\\s+(?:child|boy|girl|kid|lad|lass)|\\d+|ten|twelve|fifteen|sixteen|eighteen|twenty)\\b' +
+    '|on\\s+(?:tape|film|video|camera|record)\\b' +
+    '|(?:in|on|from)\\s+(?:the|a|an|one|every|each|another|some|that|this|his|her|their|my|our)\\s+(?:(?:old|faded|framed|torn|yellowed|black-and-white|grainy|blurred|crackling|scratchy|short|brief)\\s+)*(?:photo|photograph|picture|painting|portrait|snapshot|drawing|sketch|film|movie|video|clip|footage|recording|tape|reel|cassette|record|album|letter|diary|journal|memory|dream|vision|flashback)\\b' +
+    '|(?:in|during|back\\s+in|by|around|circa|from|since)\\s+(?:(?:the\\s+)?(?:early|late|mid-?|spring|summer|autumn|fall|winter|January|February|March|April|May|June|July|August|September|October|November|December)\\s+(?:of\\s+)?)?(?:1\\d{3}|20\\d{2}|the\\s+(?:1\\d{2}0s|20\\d0s|[a-z]+ties))\\b' +
+    '|(?:1\\d{3}|20\\d{2})\\s*[,:\\u2014-]' +
+  ')',
+  'iu',
+);
+
+/** 3. Plain short time/place opener with no comma before the subject ("At dusk Tomas...", "In the hall Agnes...",
+ *  "Downstairs Tomas...", "That evening Agnes..."). Excludes `since` and subordinators. */
+const PLAIN_OPENER_RE = new RegExp(
+  '^(?:' +
+    '(?:in|on|at|by|near|beside|outside|inside|behind|beneath|under|over|above|below|across|along|around|through|throughout|into|onto|toward|towards|from|after|during|within|beyond|up|down|upon)\\s+' +
+      '(?:(?:the|a|an|this|that|his|her|their|my|our|your|its|one|next|every)\\s+)?(?:[a-z\'-]+\\s+){0,2}[a-z\'-]+' +
+    '|(?:that|this|the|every|next|one)\\s+(?:morning|afternoon|evening|night|midnight|noon|dawn|dusk|day|week|month|hour|moment|minute|second|instant|spring|summer|autumn|fall|winter|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)' +
+    '|(?:then|now|today|tonight|tomorrow|later|soon|already|still|again|once|here|there|outside|inside|upstairs|downstairs|outdoors|indoors|nearby|ahead|behind|above|below|suddenly|slowly|quietly|softly|finally|meanwhile|instead|however|nevertheless|briefly|quickly|calmly|gently|abruptly|silently|next|first|afterward|afterwards|soon\\s+after|just\\s+then|right\\s+then|right\\s+now|at\\s+last|at\\s+once|by\\s+then|by\\s+now)' +
+  ')$',
+  'i',
+);
+
+/** True when `beforeName` (trimmed text before the candidate subject inside its local clause) permits the name to be
+ *  a main-clause subject: empty, ending in `,`/`;`/`:`/`—`, a plain time/place opener without comma, or a second clause
+ *  joined by `and`/`but`/`yet`/`so`/`or` (with or without comma). Stays false after nouns ("the coat Tomas gave her"),
+ *  "Everything Tomas said", prepositions alone ("of Tomas"), or unclosed subordinators (`that`, `which`, `when`, `since`, ...). */
+function isBeforeSubjectOk(beforeName: string): boolean {
+  const b = beforeName.trim();
+  if (!b) return true;
+  if (/[,;:\u2014]$/.test(b)) return true;
+  if (PLAIN_OPENER_RE.test(b)) return true;
+  // Bare or comma-preceded coordinating conjunction ("and", "but", "yet", "so", "or")
+  const cm = /^(.*?)\b(?:and|but|yet|so|or)$/i.exec(b);
+  if (cm) {
+    const pre = cm[1]!.trim();
+    if (!pre || /[,;:\u2014]$/.test(pre)) return true;
+    if (hasUnclosedSubordinator(pre)) return false;
+    // Compound subject at start ("Mara and Tomas...")
+    if (/^(?:(?:then|now|suddenly)\s+)?\p{Lu}[\p{L}'-]+$/u.test(pre)) return true;
+    // Reject reduced-relative head like "Everything Mara and" or "the coat Mara and"
+    if (/^(?:everything|something|nothing|anything|all|everyone|someone)\b/i.test(pre)) return false;
+    if (/\b(?:the|a|an|this|that|his|her|their|my|our|your)\s+[a-z'-]+\s+\p{Lu}[\p{L}'-]+$/u.test(pre)) return false;
+    // Second coordinated clause joined by "and" ("The door swung wide and Tomas grinned")
+    return true;
+  }
+  return false;
+}
 
 /** Optional adverbs allowed directly between a subject and its verb. */
 const ADVERBS_ONLY_RE =
@@ -110,72 +172,73 @@ const ADVERBS_ONLY_RE =
 /** Strip balanced short parentheticals between commas, e.g. `, laughing,` or `, still breathless,`. */
 const stripParens = (s: string): string => s.replace(/,\s*[^,]{1,45},\s*/g, ' ');
 
-/** Take the innermost clause immediately preceding `verbPos` in `senText`. */
+/** Take the innermost independent clause immediately preceding `verbPos` in `senText`.
+ *  Preserves subordinators (`that`, `which`, `when`, `since`, ...) so `isBeforeSubjectOk` stays silent inside them. */
 function localClauseBefore(senText: string, verbPos: number): string {
   let sub = senText.slice(0, verbPos);
-  // Cut at the last subordinator or strong punctuation
   let cut = 0;
-  for (const m of sub.matchAll(CLAUSE_SPLIT_RE)) {
+  for (const m of sub.matchAll(HARD_CLAUSE_SPLIT_RE)) {
     cut = m.index! + m[0].length;
   }
   sub = sub.slice(cut);
-  // Also cut at `, and / , but / , so / , yet` ONLY when followed by a subject (not a bare coordinated verb like ", and ran")
-  const coordSubj = /,\s*(?:and|but|so|yet)\s+(?=(?:(?:then|now|still|suddenly)\s+)?(?:\p{Lu}[\p{L}'-]+|I|he|she|they|we|it|the|a|an|this|that|his|her|their|my|our|your)\b)/giu;
+  // Split at `(?:, )?(?:and|but|so|yet)` when followed by a subject, UNLESS the clause before it holds an unclosed subordinator
+  const coordSubj = /(?:,\s*|\s+)(?:and|but|so|yet)\s+(?=(?:(?:then|now|still|suddenly)\s+)?(?:\p{Lu}[\p{L}'-]+|I|he|she|they|we|it|the|a|an|this|that|his|her|their|my|our|your)\b)/giu;
   let cCut = 0;
   for (const m of sub.matchAll(coordSubj)) {
+    const beforeCoord = sub.slice(0, m.index!).trim();
+    if (/^(?:(?:then|now|suddenly)\s+)?\p{Lu}[\p{L}'-]+$/u.test(beforeCoord)) continue;
+    if (hasUnclosedSubordinator(beforeCoord)) continue;
     cCut = m.index! + m[0].length;
   }
   return sub.slice(cCut);
 }
 
-/** True when a person matching `nameRe` is the grammatical subject of the verb at `verbPos` in `senText`.
- *  Handles direct subject ("Agnes ran"), parenthetical ("Then Agnes, laughing, climbed"), and coordinated second verb
- *  ("Tomas crossed the room and raised"). Rejects embedded/subordinate subjects ("Agnes watched Tomas lift",
- *  "Agnes said the road ran", "Agnes felt the water that ran", "Tomas watched Agnes, who held"). */
+/** True when a person matching `nameRe` is the grammatical subject of the verb at `verbPos` in `senText`. */
 function isSubjectOfVerb(senText: string, verbPos: number, nameRe: RegExp): boolean {
   const local = stripParens(localClauseBefore(senText, verbPos));
-  // Find the LAST mention of the target character in `local`
   const gRe = new RegExp(nameRe.source, nameRe.flags.includes('g') ? nameRe.flags : nameRe.flags + 'g');
   let last: RegExpExecArray | null = null;
   for (const m of local.matchAll(gRe)) last = m;
   if (!last) return false;
 
   const beforeName = local.slice(0, last.index!).trim();
-  // Strip optional leading coordinator/adverb after a comma (e.g. "The door swung wide, and Tomas")
-  const beforeClean = beforeName.replace(/,\s*(?:and|but|yet|so|or|then)\s*$/i, ',').trim();
-  if (!BEFORE_SUBJ_OK_RE.test(beforeClean)) return false;
+  if (!isBeforeSubjectOk(beforeName)) return false;
 
   const gap = local.slice(last.index! + last[0].length);
-  // Case 1: direct subject + optional short adverbs
   if (ADVERBS_ONLY_RE.test(gap)) return true;
 
-  // Case 2: coordinated second verb of the same subject ("Tomas crossed the room and raised...")
   if (COMPLEMENT_VERB_RE.test(gap)) return false;
   const coord = /\s+(?:and|,?\s*then)\s+/i.exec(gap);
   if (!coord) return false;
   const afterCoord = gap.slice(coord.index + coord[0].length);
-  // Nothing but optional short adverbs may sit between `and` and the target verb (no new subject!)
   if (!ADVERBS_ONLY_RE.test(afterCoord)) return false;
-  // And the first predicate before `and` must not contain another capitalized actor
   const firstPred = gap.slice(0, coord.index);
   if (/\b\p{Lu}[\p{L}'-]+\b/u.test(firstPred)) return false;
   return true;
 }
 
-/** True when a person matching `nameRe` is the clause subject performing the action modified by an upper-limb phrase
- *  (e.g. "with both hands", "two-handed") at `phrasePos`. Rejects watching another person ("Agnes watched Tomas lift
- *  the trunk with both hands") and mentions after the phrase ("Tomas took both hands off the wheel and smiled at Agnes"). */
+/** Perception/stative/passive verbs that do NOT represent the subject actively using both hands/arms. */
+const NON_USE_HAND_VERB_RE =
+  /^\s*(?:(?:slowly|quickly|quietly|softly|suddenly|then|still|just|also|only|again)\s+)?(?:watched|saw|heard|felt|noticed|found|spotted|stared|looked|gazed|glanced|admired|stood|sat|lay|waited|spoke|talked|thought|wondered|remembered|recalled|owned|had|was|were|remained|stayed|kept|left|let|made|helped|beheld|described|mentioned|pointed|rested|hung|dangled|dropped)\b/i;
+
+/** True when a person matching `nameRe` is actively using both hands/arms at `phrasePos` in `senText`. */
 function isSubjectOfUpperPhrase(senText: string, phrasePos: number, nameRe: RegExp): boolean {
   const local = stripParens(localClauseBefore(senText, phrasePos));
   const m = nameRe.exec(local);
   if (!m) return false;
-  const beforeName = local.slice(0, m.index).trim().replace(/,\s*(?:and|but|yet|so|or|then)\s*$/i, ',').trim();
-  if (!BEFORE_SUBJ_OK_RE.test(beforeName)) return false;
+  const beforeName = local.slice(0, m.index).trim();
+  if (!isBeforeSubjectOk(beforeName)) return false;
   const between = local.slice(m.index + m[0].length);
-  // Reject perception/causative verb + another actor doing the action ("Agnes watched Tomas lift...")
-  if (/\b(?:watched|saw|heard|felt|noticed|let|made|helped|had|beheld)\s+(?:\p{Lu}[\p{L}'-]+|him|her|them|someone|the\s+\p{Ll}+)\b/u.test(between)) {
+  // Reject non-action / perception / stative main verbs ("Agnes stared at the clock, both hands...", "Agnes stood with both hands bound",
+  // "Agnes looked at the two-handed sword", "Agnes watched Tomas lift...")
+  if (NON_USE_HAND_VERB_RE.test(between)) return false;
+  if (/\b(?:watched|saw|heard|felt|noticed|found|spotted|let|made|helped|had|beheld)\s+(?:a|an|the|some|one|\p{Lu}[\p{L}'-]+|him|her|them|someone)\b/u.test(between)) {
     return false;
   }
+  // Reject an absolute phrase after a comma (", both hands pointing/tied/bound/limp/folded/behind...")
+  if (/,\s*$/.test(between)) return false;
+  // Require at least one action word between the subject and the phrase (not "Agnes's bandage covered..." or bare noun)
+  if (!/\p{Ll}{2,}/u.test(between)) return false;
   return true;
 }
 
@@ -187,9 +250,44 @@ const LOWER_RE = /\b(ran|sprinted|jumped|leapt|climbed|kicked)\b/gi;
 const OBJ_VERB_RE = /\b(held|carried|drew|raised|gripped|wore|pocketed)\b/gi;
 const NEG_OR_COND_BEFORE_RE = /\b(?:not|never|couldn't|could not|wouldn't|would|if|had|hadn't|didn't|did not|cannot|can't)\b/i;
 
-/** Boundary ending the direct-object noun phrase of a transitive verb (keeps `of` for "hilt of the knife"). */
+/** 5. Two-meaning lower-limb verbs: `ran` and `jumped` count only when the person moves on their feet. */
+const RAN_NOT_FEET_RE =
+  /^\s+(?:out\s+of\b|(?:low|short|dry|late|cold|hot|high|deep|wild|free|thick|thin|blank|silent|quiet|smooth|smoothly|well|poorly|badly|aground|amok|riot|rampant|afoul|roughshod|contrary|counter|parallel|errands?|tests?|checks?|numbers?|risks?|interference|water|bathwater|hot\s+water|cold\s+water|fingers?|hands?|eyes?|fever)\b|(?:the|a|an|his|her|their|my|our|your|its|this|that|both|some)\s+(?!miles?\b|yards?\b|metres?\b|meters?\b|kilometres?\b|kilometers?\b|paces?\b|steps?\b|blocks?\b|laps?\b|lengths?\b|circuits?\b|races?\b|marathons?\b|sprints?\b))/i;
+
+const JUMPED_STARTLE_RE =
+  /^\s+(?:at\s+the\s+(?:sound|noise|knock|bang|crack|crash|slam|voice|shout|cry|bell|chance|offer|thought|sight|touch)\b|in\s+(?:surprise|alarm|fright|shock|terror|fear|startle)\b|with\s+(?:surprise|fright|shock|alarm|startle)\b|from\s+(?:surprise|shock|fright|alarm)\b|out\s+of\s+(?:his|her|their|my)\s+skin\b|to\s+(?:conclusions|the\s+conclusion)\b|when\s+[^.!?;]*(?:slammed|banged|cracked|crashed|rang|shouted|barked|boomed|snapped|clicked|creaked|exploded|fell|spoke|touched|grabbed|called))/i;
+
+const JUMPED_STARTLE_CTX_RE = /\b(?:startled|surprise|surprised|fright|frightened|shock|shocked|alarm|alarmed|jumpy)\b/i;
+
+const JUMPED_FEET_AFTER_RE =
+  /^\s+(?:over|onto|into|off|across|down|through|aside|back|forward|clear|up\s+(?:onto|to|over|at|and)|to\s+(?:his|her|their|my)\s+feet\b|the\s+(?:ditch|fence|wall|stream|creek|gap|rail|hedge|puddle|brook|trench|gate|bar|steps|stairs|curb|kerb|gutter)|from\s+(?:the\s+)?(?:wall|pier|dock|ledge|cart|boat|fence|roof|stairs|steps|horse|bridge|bank|rock|branch|tree|window|porch|wagon|deck|balcony|railing|bench|chair|table|bed|crag|cliff))\b/i;
+
+function isOnFeet(senText: string, verb: string, afterIdx: number): boolean {
+  const low = verb.toLowerCase();
+  const after = senText.slice(afterIdx);
+  if (low === 'ran') {
+    if (RAN_NOT_FEET_RE.test(after)) return false;
+    return true;
+  }
+  if (low === 'jumped') {
+    if (JUMPED_STARTLE_RE.test(after) || JUMPED_STARTLE_CTX_RE.test(senText)) return false;
+    return JUMPED_FEET_AFTER_RE.test(after);
+  }
+  return true;
+}
+
+/** 4. Boundary ending the direct-object noun phrase of a transitive verb (keeps `of` for "hilt of the knife").
+ *  Stops at `as`, `so`, `past`, `near`, clause punctuation, prepositions, and `and` followed by a verb or new subject. */
 const DIRECT_OBJ_END_RE =
-  /[.;!?\u2014:,]|\b(?:while|when|whenever|where|because|since|until|before|after|if|though|although|that|which|who|whom|from|into|onto|toward|towards|across|through|beside|against|above|below|under|over|between|without|about|at|in|on|to|with|by|for)\b|\b(?:and|but|or|yet|so)\s+(?:(?:slowly|quickly|then|still|just|never|not|also)\s+)?(?:\p{Ll}{3,}ed\b|had\b|was\b|were\b|did\b|would\b|could\b|said\b|thought\b|felt\b|saw\b|heard\b|knew\b|ran\b|went\b|came\b|stood\b|sat\b|held\b|drew\b|raised\b|took\b|gave\b|left\b|put\b|set\b|spoke\b|laughed\b|smiled\b|looked\b|turned\b|walked\b|stepped\b|waited\b|watched\b|wondered\b|remembered\b)/iu;
+  /[.;!?\u2014:,]|\b(?:while|when|whenever|where|because|since|until|before|after|if|though|although|that|which|who|whom|as|so|past|near|from|into|onto|toward|towards|across|through|beside|against|above|below|under|over|between|without|about|at|in|on|to|with|by|for)\b|\b(?:but|or|yet|nor)\b|\band\s+(?:(?:I|he|she|they|we|it|there|someone|somebody|nobody|everyone|nothing)\b|\p{Lu}[\p{L}'-]+|(?:(?:slowly|quickly|then|still|just|never|not|also)\s+)?(?:\p{Ll}{3,}ed\b|had\b|was\b|were\b|did\b|would\b|could\b|said\b|thought\b|felt\b|saw\b|heard\b|knew\b|ran\b|went\b|came\b|stood\b|sat\b|held\b|drew\b|raised\b|took\b|gave\b|left\b|put\b|set\b|spoke\b|laughed\b|smiled\b|looked\b|turned\b|walked\b|stepped\b|waited\b|watched\b|wondered\b|remembered\b))/iu;
+
+/** `and <NP> <verb>` inside the direct-object span indicates `and` started a new clause with a new subject. */
+const AND_NEW_CLAUSE_VERB_RE =
+  /\band\s+(?:the|a|an|this|that|his|her|their|my|our|your|its|some|no|both|two|three)\s+(?:[a-z'-]+\s+){1,3}(?:\p{Ll}{3,}ed\b|was\b|were\b|is\b|are\b|had\b|has\b|have\b|did\b|does\b|would\b|could\b|should\b|might\b|must\b|will\b|can\b|fell\b|lay\b|laid\b|sat\b|stood\b|slid\b|shone\b|hung\b|came\b|went\b|ran\b|broke\b|rose\b|sank\b|caught\b|cut\b|hit\b|bit\b|stuck\b|struck\b|swung\b|clung\b|flung\b|bent\b|split\b|kept\b|held\b|left\b|took\b|gave\b|made\b|put\b|set\b|hid\b|shook\b|blew\b|flew\b|threw\b|grew\b|drew\b|wore\b|tore\b|spoke\b|woke\b|froze\b|stole\b|glowed\b|gleamed\b|glinted\b)/iu;
+
+/** Representation nouns: "a picture of the knife" is not the knife itself. */
+const DEPICTION_OF_RE =
+  /\b(?:picture|photo|photograph|painting|portrait|drawing|sketch|image|illustration|model|replica|copy|shadow|reflection|memory|thought|dream|story|tale|mention|sign|trace|mark|outline|shape|likeness)\s+of\b/i;
 
 export type LostMark = { kind: 'injury' | 'object' | 'gone'; id: string };
 
@@ -225,10 +323,12 @@ export function injuryChecks(
         for (const sen of p.sentences) {
           if (sen.spoken || !isBetween(read.index, sen.s, from, until)) continue;
           const t = nar.slice(sen.s - p.s, sen.e - p.s);
+          if (LOOKING_BACK_OPENER_RE.test(t.trimStart())) continue;
           if (!nameRe.test(t)) continue;
           for (const vm of t.matchAll(verbRe)) {
             const vIdx = vm.index!;
             if (NEG_OR_COND_BEFORE_RE.test(t.slice(0, vIdx))) continue;
+            if (!upper && !isOnFeet(t, vm[0], vIdx + vm[0].length)) continue;
             const ok = upper ? isSubjectOfUpperPhrase(t, vIdx, nameRe) : isSubjectOfVerb(t, vIdx, nameRe);
             if (!ok) continue;
             flags.push({
@@ -316,12 +416,21 @@ export function objectChecks(
             const vIdx = vm.index!;
             if (NEG_OR_COND_BEFORE_RE.test(t.slice(0, vIdx))) continue;
             if (!isSubjectOfVerb(t, vIdx, nameRe)) continue;
-            // The object must be the direct object of THAT verb (not in a prior clause or after a second verb)
+            // The object must be the direct object of THAT verb
             const cl = clauseOf(t, vIdx);
             const afterVerb = cl.text.slice(vIdx - cl.start + vm[0].length);
             const endM = DIRECT_OBJ_END_RE.exec(afterVerb);
-            const directObj = endM ? afterVerb.slice(0, endM.index) : afterVerb;
-            if (!itemRe.test(directObj)) continue;
+            let directObj = endM ? afterVerb.slice(0, endM.index) : afterVerb;
+            const andClause = AND_NEW_CLAUSE_VERB_RE.exec(directObj);
+            if (andClause) directObj = directObj.slice(0, andClause.index);
+            const im = itemRe.exec(directObj);
+            if (!im) continue;
+            // A picture/depiction of the thing is not the thing
+            const beforeItem = directObj.slice(0, im.index);
+            if (DEPICTION_OF_RE.test(beforeItem)) continue;
+            // Somebody else's thing ("Agnes's knife", "the guard's knife", "someone else's knife") is not the thing
+            const possM = /([\p{L}'-]+)['’]s\s+(?:[\p{L}-]+\s+){0,2}$/u.exec(beforeItem);
+            if (possM && who(possM[1]!).key !== key) continue;
             flags.push({
               kind: 'object',
               sec: read.sec.id,
@@ -454,15 +563,25 @@ export function bodyBeats(rs: Read[]): Flag[] {
 /* ---- 1.9 Scene openings ---- */
 
 /** "It was cold and dark", "It was raining" — rejects non-weather NPs ("It was a cold supper"),
- *  evaluative "of <person>" ("It was bright of her"), and epistemic "that <clause>" ("It was clear that Tomas lied"). */
-const WEATHER_IT_WAS_ADJ_RE =
-  /^it (?:was|is|had been|grew|turned|became) (?:(?:very|bitterly|terribly|damply|piercingly|still|already|quite|rather|so|too|getting|growing) )?(?:rain(?:ing|y)|snow(?:ing|y)|drizzling|hailing|sleeting|pouring|storming|windy|foggy|misty|frosty|stormy|cloudy|overcast|cold|chilly|hot|humid|damp|dark|bright|grey|gray|clear|sunny|muggy|freezing|sultry|bleak)(?=(?:\s+(?:and|out|outside|again|still|now|already|in|on|over|across|along|above|by|at|when|before|after|that (?:night|morning|evening|afternoon|day))\b|[.,;!\u2014]|$))/i;
+ *  evaluative "of <person>" ("It was bright of her"), epistemic "that <clause>" ("It was clear that Tomas lied"),
+ *  and bare times of day ("It was morning", "It was midnight"). */
+const WEATHER_ADJS =
+  'rain(?:ing|y)|snow(?:ing|y)|drizzling|hailing|sleeting|pouring|storming|windy|foggy|misty|frosty|stormy|cloudy|overcast|cold|chilly|hot|humid|damp|dark|bright|grey|gray|clear|sunny|muggy|freezing|sultry|bleak';
 
-const WEATHER_IT_WAS_NOUN_RE =
-  /^it (?:was|is|had been) (?:(?:a|an|the) )?(?:[a-z-]+ ){0,2}(?:rain|snow|wind|fog|mist|frost|storm|gale|drizzle|hail|sleet|tempest|squall|dawn|dusk|twilight|sunset|sunrise|morning|evening|night|midnight|noon|afternoon|daybreak|sunlight|moonlight|darkness|sky|weather)\b/i;
+const WEATHER_IT_WAS_ADJ_RE = new RegExp(
+  `^it (?:was|is|had been|grew|turned|became) (?:(?:very|bitterly|terribly|damply|piercingly|still|already|quite|rather|so|too|getting|growing) )?(?:${WEATHER_ADJS})(?=(?:\\s+(?:and|out|outside|again|still|now|already|in|on|over|across|along|above|by|at|when|before|after|that (?:night|morning|evening|afternoon|day))\\b|[.,;!\\u2014]|$))`,
+  'i',
+);
+
+/** Weather/sky/light noun after "it was", OR a weather/light adjective modifying a time of day ("It was a grey morning").
+ *  A bare time of day ("It was morning", "It was a quiet evening", "It was midnight") does NOT match. */
+const WEATHER_IT_WAS_NOUN_RE = new RegExp(
+  `^it (?:was|is|had been) (?:(?:a|an|the) )?(?:(?:[a-z-]+ ){0,2}(?:rain|snow|wind|fog|mist|frost|storm|gale|drizzle|hail|sleet|tempest|squall|dawn|dusk|twilight|sunset|sunrise|daybreak|sunlight|moonlight|darkness|sky|weather)|(?:${WEATHER_ADJS}) (?:morning|evening|night|afternoon|day))\\b`,
+  'i',
+);
 
 const WEATHER_NOUN =
-  '(?:rain|snow|wind|fog|mist|frost|storm|thunder|lightning|clouds?|gale|drizzle|hail|sleet|breeze|sky|heavens|dawn|dusk|twilight|sunset|sunrise|sun|sunlight|sunshine|moon|moonlight|starlight|stars|light|daylight|darkness|shadows?|gloom|morning|evening|night)';
+  '(?:rain|snow|wind|fog|mist|frost|storm|thunder|lightning|clouds?|gale|drizzle|hail|sleet|breeze|sky|heavens|dawn|dusk|twilight|sunset|sunrise|sun|sunlight|sunshine|moon|moonlight|starlight|stars|light|daylight|darkness|shadows?|gloom)';
 
 const WEATHER_VERB =
   '(?:was|were|is|are|had|has|would|could|still|already|slowly|softly|now|then|fell|blew|hung|settled|crept|slanted|poured|drifted|rolled|lay|rose|sank|faded|broke|gathered|swept|lashed|beat|pelted|streamed|spilled|pooled|glowed|shone|gleamed|glinted|burned|burnt|dimmed|thickened|lifted|cleared|darkened|brightened|filled|covered|wrapped|blanketed|cloaked|bathed|lit|touched|struck|hit|cut|stung|bit|howled|whispered|murmured|rumbled|cracked|flashed|streaked|came|went|turned|grew|seemed|looked|remained|stayed|kept|held|made|brought|gave|took|cast|threw|sent|dropped|clung|swirled|whirled|shimmered|glittered|sparkled)';
@@ -531,9 +650,48 @@ const CALENDAR_WORDS = new Set([
   'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
   'Mon', 'Tue', 'Tues', 'Wed', 'Thu', 'Thur', 'Thurs', 'Fri', 'Sat', 'Sun',
 ]);
-const CAST_SHEET_RE = /^\s*(\p{Lu}[\p{L}'’.-]+(?:\s+\p{Lu}[\p{L}'’.-]+){0,2}),\s*(1[01]\d|[1-9]\d?)\s*(?:\u2014|--|\u2013)\s*\S+/u;
 
-export function leftovers(rs: Read[]): Flag[] {
+/** Common geographic / city / dateline prefixes and names (never a character name in a cast-sheet line). */
+const PLACE_WORDS = new Set([
+  'Port', 'Fort', 'Mount', 'Mt', 'Cape', 'Bay', 'Point', 'Harbour', 'Harbor', 'Island', 'Isle', 'Lake', 'River',
+  'Saint', 'San', 'Santa', 'New', 'Old', 'North', 'South', 'East', 'West', 'Upper', 'Lower', 'Little', 'Great',
+  'London', 'Rome', 'Venice', 'Florence', 'Vienna', 'Berlin', 'Madrid', 'Lisbon', 'Dublin', 'Edinburgh', 'Boston',
+  'Chicago', 'York', 'Athens', 'Cairo', 'Tokyo', 'Kyoto', 'Beijing', 'Moscow', 'Prague', 'Amsterdam', 'Brussels',
+  'Geneva', 'Zurich', 'Milan', 'Naples', 'Lyon', 'Marseille', 'Bordeaux', 'Oxford', 'Cambridge', 'Bristol', 'Bath',
+  'Dover', 'Calais', 'Antwerp', 'Bruges', 'Ghent', 'Genoa', 'Palermo', 'Seville', 'Toledo', 'Oslo', 'Stockholm',
+  'Copenhagen', 'Warsaw', 'Krakow', 'Budapest', 'Istanbul', 'Alexandria', 'Jerusalem', 'Damascus', 'Baghdad',
+  'Delhi', 'Mumbai', 'Bombay', 'Calcutta', 'Kolkata', 'Sydney', 'Melbourne', 'Toronto', 'Montreal', 'Quebec',
+  'Seattle', 'Portland', 'Denver', 'Austin', 'Dallas', 'Miami', 'Atlanta', 'Detroit', 'Philadelphia', 'Washington',
+  'Baltimore', 'Savannah', 'Charleston', 'Richmond', 'Norfolk', 'Plymouth', 'Portsmouth', 'Liverpool', 'Manchester',
+  'Glasgow', 'Belfast', 'Cardiff', 'Brighton', 'Canterbury', 'Greenwich', 'Westminster', 'Manhattan', 'Brooklyn',
+  'Verona', 'Bologna', 'Pisa', 'Siena', 'Turin', 'Trieste', 'Salzburg', 'Munich', 'Hamburg', 'Cologne', 'Frankfurt',
+  'Dresden', 'Leipzig', 'Rotterdam', 'Utrecht', 'Leiden', 'Delft', 'Kyiv', 'Odessa', 'Porto', 'Granada', 'Valencia',
+  'Barcelona', 'Bilbao', 'Malaga', 'Cadiz', 'Gibraltar', 'Tangier', 'Algiers', 'Tunis', 'Beirut', 'Tehran', 'Kabul',
+  'Lahore', 'Karachi', 'Colombo', 'Bangkok', 'Hanoi', 'Manila', 'Jakarta', 'Singapore', 'Shanghai', 'Seoul', 'Osaka',
+  'Havana', 'Kingston', 'Lima', 'Quito', 'Caracas', 'Santiago', 'Montevideo', 'Mexico', 'Chapter', 'Part', 'Section',
+  'Act', 'Scene', 'Entry', 'Log', 'Day', 'Week', 'Month', 'Year', 'Page', 'Note', 'Exhibit', 'Book', 'Volume',
+]);
+
+/** Single-word fictional/real place suffixes ("Oakhaven, 14 — ...", "Brineport, 4 — ..."). */
+const SINGLE_PLACE_SUFFIX_RE =
+  /(?:port|haven|burgh|burg|berg|ville|shire|stead|mouth|bay|cove|harbour|harbor|fjord|ford|bridge|wick|dale|vale|cliff|marsh|moor|fen|creek|brook|falls|springs|crossing|hollow|reach|keep|watch|abbey|castle|manor|station|outpost|dock|docks|pier|wharf|quay|city|town)$/i;
+
+/** Place-type second words in a two-word location ("Kestrel Bay, 9 — ...", "North Pier, 3 — ..."). */
+const PLACE_TAIL_WORDS = new Set([
+  'Bay', 'Cove', 'Port', 'Harbour', 'Harbor', 'Island', 'Isle', 'Lake', 'River', 'Creek', 'Brook', 'Falls', 'Springs',
+  'City', 'Town', 'Village', 'Square', 'Station', 'Point', 'Cape', 'Hill', 'Valley', 'Ridge', 'Peak', 'Pass', 'Bridge',
+  'Castle', 'Abbey', 'Manor', 'Hall', 'House', 'Tower', 'Keep', 'Gate', 'Wall', 'Pier', 'Wharf', 'Quay', 'Dock', 'Docks',
+  'Camp', 'Post', 'Outpost', 'Base', 'Quarter', 'District', 'Ward', 'Sector', 'Zone', 'Market', 'Crossing', 'Road', 'Street', 'Lane',
+]);
+
+/** A full prose clause or dateline/log-entry tail after a dash signals a dateline, not a cast role. */
+const DATELINE_TAIL_RE =
+  /\b(?:was|were|had|did|fell|rose|came|went|ran|stood|sat|lay|left|began|ended|arrived|departed|closed|opened|burned|rained|snowed|blew|struck|reached|marched|sailed|docked|landed|froze|thawed|cleared|lifted|broke|shut|locked)\b|^(?:no\s+(?:word|news|ships?|boats?|vessels?|mail|sign|rain|wind)|rain\b|snow\b|fog\b|frost\b|gale\b|storm\b|wind\b|mist\b|quiet\b|nothing\b|all\s+clear\b|at\s+anchor\b|under\s+sail\b|low\s+tide\b|high\s+tide\b|the\s+(?:docks?|harbour|harbor|fleet|road|bridge|river|border|gates?|market|rain|snow|wind|fog|frost|storm|fire|bells?|mail|courier|convoy|tide|ice|water)\b)/i;
+
+const CAST_SHEET_RE = /^\s*(\p{Lu}[\p{L}'’.-]+(?:\s+\p{Lu}[\p{L}'’.-]+){0,2}),\s*(1[01]\d|[1-9]\d?)\s*(?:\u2014|--|\u2013)\s*(.+)$/u;
+
+export function leftovers(rs: Read[], places: string[] = []): Flag[] {
+  const placeSet = new Set(places.map((x) => straight(x).toLowerCase()));
   const flags: Flag[] = [];
   for (const read of rs) {
     const raw = read.sec.content;
@@ -574,18 +732,31 @@ export function leftovers(rs: Read[]): Flag[] {
         continue;
       }
       const cm = CAST_SHEET_RE.exec(rawP);
-      if (cm && !CALENDAR_WORDS.has(cm[1]!.split(/\s+/)[0]!)) {
-        flags.push({
-          kind: 'leftover',
-          sec: read.sec.id,
-          s: p.s,
-          e: p.e,
-          key: 'cast:' + cm[1]!.toLowerCase(),
-          quote: squash(rawP),
-          facts: { text: squash(rawP).slice(0, 80), how: 'cast' },
-          weight: 1.5,
-          basis: { rule: 'leftover/1' },
-        });
+      if (cm) {
+        const whoPart = cm[1]!;
+        const tailPart = cm[3]!.trim();
+        const words = whoPart.split(/\s+/);
+        const firstWord = words[0]!;
+        const isPlace =
+          CALENDAR_WORDS.has(firstWord) ||
+          words.some((w) => PLACE_WORDS.has(w)) ||
+          (words.length === 1 && SINGLE_PLACE_SUFFIX_RE.test(firstWord)) ||
+          (words.length >= 2 && PLACE_TAIL_WORDS.has(words[words.length - 1]!)) ||
+          placeSet.has(straight(whoPart).toLowerCase()) ||
+          DATELINE_TAIL_RE.test(tailPart);
+        if (!isPlace) {
+          flags.push({
+            kind: 'leftover',
+            sec: read.sec.id,
+            s: p.s,
+            e: p.e,
+            key: 'cast:' + whoPart.toLowerCase(),
+            quote: squash(rawP),
+            facts: { text: squash(rawP).slice(0, 80), how: 'cast' },
+            weight: 1.5,
+            basis: { rule: 'leftover/1' },
+          });
+        }
       }
     }
   }
@@ -666,14 +837,13 @@ const AFTER_SUBJECT_VERB_RE =
   /^\s+(?:(?:slowly|quickly|quietly|softly|suddenly|then|still|just|also|only|again|calmly|briefly|firmly|gently|carefully|sharply|abruptly|silently|barely|almost)\s+)?(\p{Ll}+)\b/u;
 
 /** True when a person matching precompiled `nameRe` acts as a main-clause subject of an active verb in narration sentence `t`.
- *  Excludes relative/subordinate clauses describing a thing or past time ("the coat Tomas gave her", "the house Tomas built",
- *  "Everything Tomas said", "since the day Tomas came", "since Tomas died"), pluperfect ("Tomas had said"), and modals. */
+ *  Allows short time/place openers without comma and second clauses joined by `and`. Excludes relative/subordinate clauses
+ *  describing a thing or past time, pluperfect ("Tomas had said"), and modals. */
 export function actsInSentenceRe(t: string, nameRe: RegExp): boolean {
   for (const m of t.matchAll(nameRe)) {
     const idx = m.index!;
     const before = t.slice(0, idx).trim();
-    const beforeClean = before.replace(/,\s*(?:and|but|yet|so|or|then)\s*$/i, ',').trim();
-    if (!BEFORE_SUBJ_OK_RE.test(beforeClean)) continue;
+    if (!isBeforeSubjectOk(before)) continue;
     const after = t.slice(idx + m[0].length);
     const am = AFTER_SUBJECT_VERB_RE.exec(after);
     if (!am) continue;
@@ -742,7 +912,7 @@ export function goneChecks(
           for (const sen of p.sentences) {
             if (sen.spoken || !isBetween(read.index, sen.s, from, until)) continue;
             const t = nar.slice(sen.s - p.s, sen.e - p.s);
-            if (MEMORY_CUE_RE.test(t)) continue;
+            if (MEMORY_CUE_RE.test(t) || LOOKING_BACK_OPENER_RE.test(t.trimStart())) continue;
             if (!actsInSentenceRe(t, nameRe)) continue;
             flags.push({
               kind: 'gone',
@@ -794,6 +964,10 @@ function metObjectsAfter(t: string, afterIdx: number, compiled: CompiledPerson[]
   return compiled.filter((c) => c.testRe.test(obj)).map((c) => c.person);
 }
 
+/** 6. Mood/state modifier right after "had never met <Name>" ("in such a mood", "so angry", "looking pale", "like this"). */
+const MET_STATE_AFTER_RE =
+  /^\s+(?:in\s+(?:such|a|this|that|so|his|her|their|good|bad|high|low|dark|bright|foul|fine|black|grim)\b|with\s+(?:such|a|that|this)\b|without\s+|so\s+\p{Ll}+|quite\s+so\b|as\s+\p{Ll}+\s+as\b|like\s+(?:this|that)\b|(?:this\s+)?(?:angry|quiet|cold|pale|drunk|sober|sad|happy|calm|fierce|grave|stern|grim|tired|ill|sick|wild|gentle|kind|cruel|cheerful|gloomy|bitter|furious|nervous|afraid|scared|worried|upset|silent|alone|unarmed|unguarded)\b|looking\s+|wearing\s+|acting\s+|speaking\s+|seeming\s+|smiling\b|frowning\b|weeping\b|crying\b|laughing\b|shouting\b|when\s+(?:he|she|they)\b|while\s+(?:he|she|they)\b)/iu;
+
 /** Return the exact pairs of Covenant characters who are described as meeting each other in narration sentence `t`. */
 function metPairsIn(t: string, compiled: CompiledPerson[]): [Person, Person][] {
   const pairs: [Person, Person][] = [];
@@ -808,7 +982,15 @@ function metPairsIn(t: string, compiled: CompiledPerson[]): [Person, Person][] {
   const nm = MET_NEVER_RE.exec(t);
   if (nm) {
     const subs = metSubjectsBefore(t, nm.index, compiled);
-    const objs = metObjectsAfter(t, nm.index + nm[0].length, compiled);
+    const afterStart = nm.index + nm[0].length;
+    const objs = metObjectsAfter(t, afterStart, compiled).filter((p) => {
+      const c = compiled.find((x) => x.person.id === p.id);
+      if (!c) return false;
+      const tail = t.slice(afterStart);
+      const om = c.testRe.exec(tail);
+      if (!om) return false;
+      return !MET_STATE_AFTER_RE.test(tail.slice(om.index + om[0].length));
+    });
     addCross(subs, objs);
   }
   const im = MET_INTRO_RE.exec(t);
@@ -858,7 +1040,7 @@ export function metTwice(
     const pat = `(?<![\\p{L}'])(?:${names.map(esc).join('|')})(?!['’]s\\b)(?!\\p{L})`;
     compiled.push({
       person: p,
-      testRe: new RegExp(`(?<![\\p{L}'])(?:${names.map(esc).join('|')})(?!\\p{L})`, 'u'),
+      testRe: new RegExp(pat, 'u'),
       actRe: new RegExp(pat, 'gu'),
     });
   }
@@ -982,9 +1164,10 @@ const NIGHT_CUE_RE =
 const NOON_CUE_RE =
   /\b(?:it was (?:nearly |almost |past )?noon|at (?:high )?noon|by (?:high )?noon|midday sun|high noon|the sun (?:was|stood|hung|beat|blazed) high)\b/i;
 
-/** Any plain sign of a new day, passage of time, weekday shift, or look-back silences the night-to-noon check. */
+/** Any plain sign of a new day (morning, dawn, getting up, breakfast, first light, birdsong, passage of time,
+ *  weekday shift) or look-back silences the night-to-noon check. */
 const NEW_DAY_OR_LOOKBACK_RE =
-  /\b(?:next (?:morning|day|afternoon)|following (?:morning|day)|(?:the )?morning (?:came|broke|arrived|dawned|after)|(?:the )?day (?:came|broke|after)|at dawn|by dawn|dawn (?:broke|came)|daybreak|daylight (?:came|broke)|sunrise|(?:the )?sun (?:rose|came up|was up|climbed)|woke|awoke|awakened|slept|overnight|by morning|that morning|in the morning|until (?:morning|dawn|daylight|daybreak|sunrise)|(?:hours|days|weeks|months|years) later|(?:a |the )?(?:day|week|fortnight|month|year|days|weeks|months|years|time) passed|later that (?:week|month)|(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)|remembered|recalled|memory|earlier|yesterday|the day before|that afternoon|previously|back when|years ago|flashback|dreamed|dreamt)\b/i;
+  /\b(?:next (?:morning|day|afternoon)|following (?:morning|day)|(?:the )?morning (?:came|broke|arrived|dawned|after|tea|coffee|meal|porridge|bread|birds)|(?:the )?day (?:came|broke|after)|at dawn|by dawn|dawn (?:broke|came|chorus)|daybreak|daylight (?:came|broke)|sunrise|(?:the )?sun (?:rose|came up|was up|climbed)|first (?:light|tea|coffee)|early light|grey light|gray light|pale light|sky (?:paled|lightened|brightened)|east (?:paled|brightened)|birdsong|birds (?:sang|chirped|called|chattered|woke)|a bird sang|sparrows|larks|rooster|cock crowed|cockerel|breakfast|breakfasted|broke (?:his|her|their|my) fast|got up|getting up|rose from bed|from bed|out of bed|left (?:his|her|their|my) bed|sat up in bed|dressed for the day|woke|awoke|awakened|awake|waking|slept|overnight|by morning|that morning|in the morning|until (?:morning|dawn|daylight|daybreak|sunrise)|(?:hours|days|weeks|months|years) later|(?:a |the )?(?:day|week|fortnight|month|year|days|weeks|months|years|time) passed|later that (?:week|month)|(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)|remembered|recalled|memory|earlier|yesterday|the day before|that afternoon|previously|back when|years ago|flashback|dreamed|dreamt)\b/i;
 
 const CLOCK_EXCL_RE = /\b(?:not|never|until|before|if|would|hadn't|couldn't)\b/i;
 

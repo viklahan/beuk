@@ -105,6 +105,7 @@ export type Input = {
   lang: string;
   people: Person[];
   names: string[];
+  places?: string[];
   secrets: Secret[];
   stop: Set<string>;
   voiceNotes?: VoiceNote[];
@@ -523,7 +524,7 @@ export function read(input: Input): Report {
   const gn = goneChecks(rs, input.gone ?? [], input.people, who, speakerOf);
   const bts = bodyBeats(rs);
   const opn = sceneOpenings(rs);
-  const lft = leftovers(rs);
+  const lft = leftovers(rs, input.places);
   const dbl = doubledPassages(rs);
   const met = metTwice(rs, input.people, who, speakerOf);
   const clk = clockChecks(rs);
