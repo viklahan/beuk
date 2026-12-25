@@ -121,7 +121,8 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
     let combos: Combo[] = [{ extra: 0, cost: 0, picks: null }];
     let h = 0, stretch = 0, shrink = 0, reach = 0;
     let closed = false;
-    let spare: { s: State; score: number } | null = null; // the fullest end when no proper one exists
+    let spare: State | null = null; // the cheapest end when no proper one exists
+    const keep = (s: State) => { if (!spare || s.cost < spare.cost) spare = s; };
     const startRefs = refsBefore[st.item] + (st.line ? (items[st.item].variants[st.v].notes ?? []).slice(0, st.line).reduce((a, b) => a + b, 0) : 0);
     const memo = new Map<number, PageNotes | null>();
     const notesTo = (refs: number): PageNotes | null => {
@@ -157,8 +158,8 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
           continue;
         }
         if (kind === 'avoid') {
-          const score = d - 1e6;
-          if (!spare || score > spare.score) spare = { score, s: to(COST.loose * 20, 0, Math.max(0, (full - d) / pitch), -1) };
+          const lines = Math.max(0, (full - d) / pitch);
+          keep(to(COST.loose * 20 + COST.hole * lines, 0, lines, -1));
           continue;
         }
         if (notes && notes.area) {
@@ -167,7 +168,7 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
           if (gap <= 3) {
             push(to(give(need) + COST.noteGap * gap * gap + (st.verso ? 0 : st.short > 0 ? COST.uneven * st.short : 0), need, 0, 0));
             closed = true;
-          } else if (!spare || d > spare.score) spare = { score: d, s: to(unfilled(gap), 0, 0, 0) };
+          } else keep(to(unfilled(gap), 0, 0, 0));
           continue;
         }
         let any = false;
@@ -185,10 +186,8 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
         const need = Math.max(-shrink, Math.min(stretch, full - d));
         if (d + need > room + EPS) continue;
         const short = Math.max(0, Math.round(((full - d - need) / pitch) * 10) / 10);
-        if (!spare || d > spare.score) {
-          const facing = !st.verso && st.short >= 0 ? COST.uneven * Math.abs(st.short - short) : 0;
-          spare = { score: d, s: to(unfilled(short) + facing, need, short, short) };
-        }
+        const facing = !st.verso && st.short >= 0 ? COST.uneven * Math.abs(st.short - short) : 0;
+        keep(to(unfilled(short) + facing, need, short, short));
       }
     };
     let j = st.item;
@@ -242,7 +241,7 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
       if (h + combos[0].extra - shrink > height + EPS) break;
     }
     if (j >= items.length) close(items.length, -1, 0, h, 0, refsBefore[items.length], 'end');
-    if (!closed && spare) push((spare as { s: State }).s);
+    if (!closed && spare) push(spare);
   };
 
   for (let i = 0; i < items.length; i++) {

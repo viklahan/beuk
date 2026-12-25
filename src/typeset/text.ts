@@ -148,7 +148,7 @@ export function prepare(runs: Run[], o: TypesetOptions, measure: Measure): Prepa
           lettersEnd: letters + al + (hyphen && r.flexible ? 1 : 0), lettersNext: letters + wl - bl,
           penalty, hyphen, forced: false,
           hangEnd: hyphen ? (HANG_END[hy] ?? 0) * o.hang * hw : hangOf(i + q - 1, HANG_END), hangStart: hangOf(i + q, HANG_START),
-          ...(hyphen ? { mark: hy } : {}),
+          ...(hyphen ? { mark: hy } : /[-‐]/.test(chars[i + q - 1]) ? { dash: true } : {}),
         });
         at.push(i + q);
       }

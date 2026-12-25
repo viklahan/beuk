@@ -16,6 +16,8 @@ export interface Break {
   lettersEnd: number; lettersNext: number;
   penalty: number;
   hyphen: boolean;
+  /** The word's own hyphen ends the line (well-|known): nothing is added, but the eye counts it in a run all the same. */
+  dash?: boolean;
   /** The line must end here (an explicit line break, and the paragraph's end). */
   forced: boolean;
   /** How far the character before the break may stand out to the right of the measure, and the one after it to the left. */
@@ -65,7 +67,8 @@ const HYPHEN_BEFORE_LAST = 5000;
 const CONTRAST = 4000;
 const RUNT = 40000;
 const NO_SPACE = 1e9; // one word alone on a line it does not fill: worse than any word space
-const OVERFULL = 1e10;
+const WORST = 4e9; // however loose a line is, it is better than one that runs out of the measure
+const OVERFULL = 1e11;
 
 /** The least gap between two words of a closed-up line, em: under about 0.155 PDF readers no longer see a space there,
  *  and copied text runs together (measured with poppler: 0.15 fails, 0.16 holds). */
@@ -110,13 +113,13 @@ export function fitLine(p: Paragraph, o: TypesetOptions, a: Break, b: Break, wid
   if (ratio < o.wordSpace.min - 1e-6) return null;
   if (d < -0.05 && p.space + space + 2 * letter < Math.min(p.space, LEAST_GAP * p.em) - 1e-6) return null;
   const r = ratio > 1 ? (ratio - 1) / (o.wordSpace.good - 1) : o.wordSpace.min < 1 ? (1 - ratio) / (1 - o.wordSpace.min) : 0;
-  return { cost: (LINE + 100 * r * r * r) ** 2, space, letter, ratio, look: look(ratio), over: false };
+  return { cost: Math.min((LINE + 100 * r * r * r) ** 2, WORST), space, letter, ratio, look: look(ratio), over: false };
 }
 
 /** What a line costs because of the line before it. */
 export function pairCost(prevRun: number, prevLook: number, prevHyphen: boolean, b: Break, fitLook: number, maxRun: number): number {
   let c = 0;
-  if (b.hyphen && prevHyphen) c += prevRun + 1 > maxRun ? RUN_OVER : RUN2;
+  if ((b.hyphen || b.dash) && prevHyphen) c += prevRun + 1 > maxRun ? RUN_OVER : RUN2;
   if (b.forced && prevHyphen) c += HYPHEN_BEFORE_LAST;
   if (Math.abs(fitLook - prevLook) > 1) c += CONTRAST;
   return c;
@@ -160,7 +163,7 @@ export function compose(p: Paragraph, o: TypesetOptions, reach = 4e7): Composed 
           if (!f && !tried) f = { cost: OVERFULL + (b.end - a.next) * 1e4, space: 0, letter: 0, ratio: 1, look: 1, over: true };
           if (!f) continue;
           any = true;
-          const run = b.hyphen ? Math.min(s.run + 1, maxRun + 1) : 0;
+          const run = b.hyphen || b.dash ? Math.min(s.run + 1, maxRun + 1) : 0;
           add({
             cost: s.cost + f.cost + b.penalty * b.penalty + pairCost(s.run, s.look, s.run > 0, b, f.look, maxRun),
             lines: s.lines + 1, run, look: f.look, at: j, prev: s, fit: f,

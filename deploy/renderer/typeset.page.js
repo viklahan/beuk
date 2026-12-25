@@ -183,7 +183,8 @@ var beukTypeset = (() => {
   var CONTRAST = 4e3;
   var RUNT = 4e4;
   var NO_SPACE = 1e9;
-  var OVERFULL = 1e10;
+  var WORST = 4e9;
+  var OVERFULL = 1e11;
   var LEAST_GAP = 0.165;
   var look = (ratio) => ratio < 0.9 ? 0 : ratio <= 1.25 ? 1 : ratio <= 1.6 ? 2 : 3;
   function fitLine(p, o, a, b, width, first) {
@@ -217,11 +218,11 @@ var beukTypeset = (() => {
     if (ratio < o.wordSpace.min - 1e-6) return null;
     if (d < -0.05 && p.space + space + 2 * letter < Math.min(p.space, LEAST_GAP * p.em) - 1e-6) return null;
     const r = ratio > 1 ? (ratio - 1) / (o.wordSpace.good - 1) : o.wordSpace.min < 1 ? (1 - ratio) / (1 - o.wordSpace.min) : 0;
-    return { cost: (LINE + 100 * r * r * r) ** 2, space, letter, ratio, look: look(ratio), over: false };
+    return { cost: Math.min((LINE + 100 * r * r * r) ** 2, WORST), space, letter, ratio, look: look(ratio), over: false };
   }
   function pairCost(prevRun, prevLook, prevHyphen, b, fitLook, maxRun) {
     let c = 0;
-    if (b.hyphen && prevHyphen) c += prevRun + 1 > maxRun ? RUN_OVER : RUN2;
+    if ((b.hyphen || b.dash) && prevHyphen) c += prevRun + 1 > maxRun ? RUN_OVER : RUN2;
     if (b.forced && prevHyphen) c += HYPHEN_BEFORE_LAST;
     if (Math.abs(fitLook - prevLook) > 1) c += CONTRAST;
     return c;
@@ -265,7 +266,7 @@ var beukTypeset = (() => {
             if (!f && !tried) f = { cost: OVERFULL + (b.end - a.next) * 1e4, space: 0, letter: 0, ratio: 1, look: 1, over: true };
             if (!f) continue;
             any = true;
-            const run = b.hyphen ? Math.min(s.run + 1, maxRun + 1) : 0;
+            const run = b.hyphen || b.dash ? Math.min(s.run + 1, maxRun + 1) : 0;
             add({
               cost: s.cost + f.cost + b.penalty * b.penalty + pairCost(s.run, s.look, s.run > 0, b, f.look, maxRun),
               lines: s.lines + 1,
@@ -435,6 +436,9 @@ var beukTypeset = (() => {
       let h = 0, stretch = 0, shrink = 0, reach = 0;
       let closed = false;
       let spare = null;
+      const keep = (s) => {
+        if (!spare || s.cost < spare.cost) spare = s;
+      };
       const startRefs = refsBefore[st.item] + (st.line ? (items[st.item].variants[st.v].notes ?? []).slice(0, st.line).reduce((a, b) => a + b, 0) : 0);
       const memo = /* @__PURE__ */ new Map();
       const notesTo = (refs) => {
@@ -480,8 +484,8 @@ var beukTypeset = (() => {
             continue;
           }
           if (kind === "avoid") {
-            const score = d - 1e6;
-            if (!spare || score > spare.score) spare = { score, s: to(COST.loose * 20, 0, Math.max(0, (full - d) / pitch), -1) };
+            const lines = Math.max(0, (full - d) / pitch);
+            keep(to(COST.loose * 20 + COST.hole * lines, 0, lines, -1));
             continue;
           }
           if (notes && notes.area) {
@@ -489,7 +493,7 @@ var beukTypeset = (() => {
             if (gap <= 3) {
               push(to(give(need2) + COST.noteGap * gap * gap + (st.verso ? 0 : st.short > 0 ? COST.uneven * st.short : 0), need2, 0, 0));
               closed = true;
-            } else if (!spare || d > spare.score) spare = { score: d, s: to(unfilled(gap), 0, 0, 0) };
+            } else keep(to(unfilled(gap), 0, 0, 0));
             continue;
           }
           let any = false;
@@ -509,10 +513,8 @@ var beukTypeset = (() => {
           const need = Math.max(-shrink, Math.min(stretch, full - d));
           if (d + need > room + EPS) continue;
           const short = Math.max(0, Math.round((full - d - need) / pitch * 10) / 10);
-          if (!spare || d > spare.score) {
-            const facing = !st.verso && st.short >= 0 ? COST.uneven * Math.abs(st.short - short) : 0;
-            spare = { score: d, s: to(unfilled(short) + facing, need, short, short) };
-          }
+          const facing = !st.verso && st.short >= 0 ? COST.uneven * Math.abs(st.short - short) : 0;
+          keep(to(unfilled(short) + facing, need, short, short));
         }
       };
       let j = st.item;
@@ -573,7 +575,7 @@ var beukTypeset = (() => {
         if (h + combos[0].extra - shrink > height + EPS) break;
       }
       if (j >= items.length) close(items.length, -1, 0, h, 0, refsBefore[items.length], "end");
-      if (!closed && spare) push(spare.s);
+      if (!closed && spare) push(spare);
     };
     for (let i = 0; i < items.length; i++) {
       const b = buckets[i];
@@ -823,7 +825,7 @@ var beukTypeset = (() => {
             forced: false,
             hangEnd: hyphen ? (HANG_END[hy] ?? 0) * o.hang * hw : hangOf(i + q - 1, HANG_END),
             hangStart: hangOf(i + q, HANG_START),
-            ...hyphen ? { mark: hy } : {}
+            ...hyphen ? { mark: hy } : /[-‐]/.test(chars[i + q - 1]) ? { dash: true } : {}
           });
           at.push(i + q);
         }
