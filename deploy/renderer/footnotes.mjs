@@ -959,13 +959,9 @@ export async function layoutSection({ html, sec, cfg, notes, heights, render, de
   }
 }
 
-/**
- * The whole book: the notes typeset once, then each section with notes
- * settled in turn. Returns null when the document asks for no
- * page-bottom notes (or none could be placed); otherwise the document
- * to print and what to draw on its pages.
- */
-export async function settleFootnotes({ html, render, pool = null, deadline, extraCss = '', log = () => {} }) {
+/** Every section's notes, typeset once by Chromium: the notes' own PDF and
+ *  each note's height. Null when the book asks for none at the foot. */
+export async function measureNotes({ html, render }) {
   const cfg = footnoteConfig(html);
   if (!cfg) return null;
   const secs = sectionSlices(html).map((sec) => ({ sec, notes: sectionNotes(sec.html) })).filter((s) => s.notes.length);
@@ -974,7 +970,24 @@ export async function settleFootnotes({ html, render, pool = null, deadline, ext
   const notesPdf = await render(notesDoc(html, cfg, all));
   const heights = noteHeights((await readDests(notesPdf)).dests, all.length);
   let off = 0;
-  const jobs = secs.map((s) => { const h = heights.slice(off, off + s.notes.length); off += s.notes.length; return { s, h, r: null }; });
+  return { cfg, notesPdf, secs: secs.map((s) => { const h = heights.slice(off, off + s.notes.length); off += s.notes.length; return { ...s, heights: h }; }) };
+}
+
+/**
+ * The whole book: the notes typeset once, then each section with notes
+ * settled in turn. Returns null when the document asks for no
+ * page-bottom notes (or none could be placed); otherwise the document
+ * to print and what to draw on its pages. `notes`: measureNotes' answer,
+ * when the caller has it already; `skip`: sections someone else sets
+ * (the typesetting engine, typeset.mjs).
+ */
+export async function settleFootnotes({ html, render, pool = null, deadline, extraCss = '', log = () => {}, notes = null, skip = null }) {
+  const made = notes || await measureNotes({ html, render });
+  if (!made) return null;
+  const { cfg, notesPdf } = made;
+  const slices = new Map(sectionSlices(html).map((sec) => [sec.id, sec]));
+  const jobs = made.secs.filter((s) => slices.has(s.sec.id) && !(skip && skip.has(s.sec.id)))
+    .map((s) => ({ s: { sec: slices.get(s.sec.id), notes: s.notes }, h: s.heights, r: null }));
   // Each page of the pool settles one section at a time; sections are
   // independent (each starts on a fresh page).
   let next = 0;
@@ -1044,7 +1057,7 @@ export function placementsIn(results, dests) {
       if (!at) return null;
       const o = at.page - d.page;
       if (offset != null && o !== offset) return null;
-      if (Math.abs(at.depth - d.depth) > 1) return null;
+      if (d.depth != null && Math.abs(at.depth - d.depth) > 1) return null;
       offset = o;
     }
     if (offset == null) continue;
@@ -1062,7 +1075,8 @@ export function placedHtml(html, results) {
   let out = '';
   let pos = 0;
   for (const r of results) {
-    out += html.slice(pos, r.sec.at) + buildSection(r.model, r.cuts, new Set(), r.tail || 0);
+    // (a section set by the typesetting engine is in the document already)
+    out += html.slice(pos, r.sec.at) + (r.model ? buildSection(r.model, r.cuts, new Set(), r.tail || 0) : r.sec.html);
     pos = r.sec.end;
     css.push(r.css);
   }

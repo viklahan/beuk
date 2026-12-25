@@ -1,0 +1,222 @@
+import assert from 'node:assert/strict';
+import { spawn, type ChildProcess } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { createServer } from 'node:net';
+import path from 'node:path';
+import { after, before, describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, decodePDFRawStream, type PDFObject } from 'pdf-lib';
+// @ts-expect-error — a plain ES module of the renderer, no type declarations
+import * as ts from '../deploy/renderer/typeset.mjs';
+
+/* The typesetting engine as the renderer runs it (deploy/renderer/typeset.mjs): first its plain functions, then the
+   real server with a real Chromium, for what no fake can show — that our code runs where the document's own may not,
+   that the text comes back whole, and that whatever goes wrong gives today's output. */
+
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const META = (c: object = {}) => '<meta name="beuk-typeset" content="' + JSON.stringify(c).replace(/"/g, '&quot;') + '"/>\n';
+
+test('the engine runs only for a document that asks, in its head', () => {
+  const doc = (head: string, body = '') => `<!DOCTYPE html><html><head>${head}</head><body>${body}</body></html>`;
+  assert.equal(ts.typesetConfig(doc('<title>x</title>')), null);
+  assert.equal(ts.typesetConfig(doc('', META())), null, 'a manuscript that quotes the tag asks for nothing');
+  assert.deepEqual(ts.typesetConfig(doc(META({ hang: 0 }))), { hang: 0 });
+  assert.deepEqual(ts.typesetConfig(doc('<meta name="beuk-typeset" content="nonsense"/>')), {}, 'settings that do not read are the defaults');
+});
+
+test('the header says what was set, what was left and why, in plain ASCII', () => {
+  const stats = { paragraphs: 9, lines: 40 };
+  const h = ts.typesetHeader({ off: null, left: [{ id: 'ps-3', reason: 'columns' }, { id: 'ps-0', reason: 'display' }, { id: 'ps-9\r\nx: y', reason: 'é' }], stats }, 4);
+  assert.match(h, /^set=4; left=ps-3:columns,/);
+  assert.ok(!h.includes('ps-0'), 'a display page is never set: it is no news');
+  assert.match(h, /^[\x20-\x7e]*$/);
+  assert.equal(ts.typesetHeader({ off: 'language:fr' }, 0), 'off; reason=language:fr');
+});
+
+test('a section that printed otherwise than it was set is found', () => {
+  const set = { sections: new Map([['ps-1', { pages: 3, start: 2 }], ['ps-2', { pages: 2, start: 6 }]]) };
+  const plan = [{ id: 'ps-0' }, { id: 'ps-1' }, { id: 'ps-2' }];
+  const at = (a: number, b: number, c: number) => new Map([['ps-0', a], ['ps-1', b], ['ps-2', c]]);
+  assert.deepEqual(ts.typesetMisfits(set, plan, at(0, 1, 4), at(0, 2, 6), 6).bad, []);
+  assert.deepEqual(ts.typesetMisfits(set, plan, at(0, 1, 5), at(0, 2, 6), 7).bad, [{ id: 'ps-1', reason: 'print-pages' }]);
+  assert.deepEqual(ts.typesetMisfits(set, plan, at(0, 1, 4), at(0, 2, 7), 6).bad, [{ id: 'ps-2', reason: 'side' }]);
+});
+
+/* ------------------------------ the real server ------------------------------ */
+
+const CHROMIUM = [process.env.RENDER_CHROMIUM_BIN, process.env.CHROMIUM, '/opt/pw-browsers/chromium', '/usr/bin/chromium'].find((p) => p && existsSync(p));
+const skip = !CHROMIUM ? 'no Chromium here (set RENDER_CHROMIUM_BIN)'
+  : !existsSync(path.join(REPO, 'deploy/renderer/node_modules/puppeteer-core')) ? 'the renderer\'s own packages are not installed (npm ci in deploy/renderer)' : false;
+
+async function freePort(): Promise<number> {
+  const s = createServer();
+  await new Promise<void>((ok) => s.listen(0, '127.0.0.1', ok));
+  const port = (s.address() as { port: number }).port;
+  await new Promise((ok) => s.close(ok));
+  return port;
+}
+async function start(env: Record<string, string> = {}): Promise<{ url: string; proc: ChildProcess }> {
+  const port = await freePort();
+  const proc = spawn(process.execPath, ['server.mjs'], { cwd: path.join(REPO, 'deploy/renderer'), env: { ...process.env, RENDER_PORT: String(port), RENDER_CHROMIUM_BIN: CHROMIUM!, ...env }, stdio: 'ignore' });
+  const url = `http://127.0.0.1:${port}`;
+  for (let k = 0; k < 100; k++) {
+    if (await fetch(url + '/health').then((r) => r.ok, () => false)) return { url, proc };
+    await new Promise((ok) => setTimeout(ok, 100));
+  }
+  proc.kill();
+  throw new Error('the renderer did not start');
+}
+
+const SENTENCES = [
+  'The harbour office occupied the ground floor of a building which had once been considerably more important, and everyone in the town remembered it.',
+  '“You will go,” her mother had said, not unkindly, in the kitchen doorway, with the rain coming down the valley and the telegram still damp on the dresser.',
+  'It had come to her by the terms of a will she had not read until the solicitor’s letter reached her in March, together with a brass key she did not recognise.',
+  'Nobody answered.', 'She counted the soundings twice, wrote them down in the narrow column, and corrected the third.',
+  'Navigation is a conversation between what is known and what is merely believed; the chart records the first and the pilot carries the second.',
+];
+/** Paragraphs that differ, the same on every run. */
+const paras = (n: number, from = 0) => Array.from({ length: n }, (_, k) => '<p>' + Array.from({ length: 1 + ((k * 7 + from) % 4) }, (_, j) => SENTENCES[(k * 5 + j * 3 + from) % SENTENCES.length]).join(' ') + '</p>').join('\n');
+const CSS = `@page { size: 5.5in 8.5in; margin: 0.6in 0.5in 0.75in 0.625in; @bottom-center { content: counter(page); } }
+@page :left { margin-left: 0.5in; margin-right: 0.625in; } @page :right { margin-left: 0.625in; margin-right: 0.5in; }
+body { margin: 0; font-family: Georgia, 'Liberation Serif', 'DejaVu Serif', serif; font-size: 11pt; line-height: 17pt; text-align: justify; hyphens: auto; orphans: 3; widows: 3; }
+p { margin: 0; text-indent: 1.5em; } .print-sec { break-before: page; } .print-sec:first-of-type { break-before: auto; }
+.print-blank { break-before: page; break-after: page; height: 1px; }
+h1 { text-align: center; font-size: 1.6em; line-height: 1.2; margin: 1.5em 0 1em; break-after: avoid; } .first { text-indent: 0; }
+.dropcap { float: left; font-size: 34pt; line-height: 34pt; padding-right: 3pt; } .sc { font-variant-caps: small-caps; }
+blockquote { margin: 1em 2em; } .scene { text-align: center; text-indent: 0; margin: 1em 0; break-after: avoid; }
+table { width: 100%; margin: 1em 0; break-inside: avoid; }
+.endnotes { margin-top: 2em; font-size: 0.85em; } .endnote { text-indent: 0; } .noteref sup { font-size: 0.72em; line-height: 0; }`;
+const NOTES = '<meta name="beuk-footnotes" content="' + JSON.stringify({ trimW: 396, trimH: 612, top: 43.2, bottom: 54, inside: 45, outside: 36, pitch: 17, noteLine: 14.45, rtl: false, justify: true, cap: 0.5, orphans: 3, widows: 3 }).replace(/"/g, '&quot;') + '"/>\n';
+const ref = '<a class="noteref" epub:type="noteref" id="s2-fnref1" href="#s2-fn1"><sup class="endnote-ref">1</sup></a>';
+const CHAPTERS = `<section class="print-sec" id="ps-0"><h1>The Meridian</h1></section>
+<section class="print-sec chapter-sec" id="ps-1" data-start="recto">
+<h1>One</h1>
+<p class="first"><span class="dropcap">T</span><span class="sc">he ferry left</span> the harbour at first light, when the water was pewter and the gulls had not yet begun their arguing. Mara stood at the rail with the chart case against her ribs, <em>watching the town fold itself slowly away <strong>behind the headland</strong></em>, and thought of nothing.</p>
+${paras(24)}
+<p class="scene">* * *</p>
+<p>An extra\u00adordi\u00adnarily long sentence, with <a href="https://example.com/a">a link that is long enough to run over the end of a line and on to the next one</a>, a hard line<br/>break, and a word: Llanfair\u00adpwll\u00adgwyn\u00adgyll.</p>
+<blockquote><p>${SENTENCES[5]} ${SENTENCES[2]}</p></blockquote>
+<table><tr><td>High water</td><td>21.40</td></tr><tr><td>Low water</td><td>03.55</td></tr></table>
+<ul><li>${SENTENCES[0]}</li><li>${SENTENCES[3]}</li></ul>
+${paras(30, 3)}
+</section>
+<section class="print-sec chapter-sec" id="ps-2" data-start="recto">
+<h1>Two</h1>
+${paras(12, 1)}
+<p>The chart appeared in no ledger.${ref} ${SENTENCES[4]}</p>
+${paras(16, 2)}
+<div class="endnotes fn-page" epub:type="endnotes"><p class="endnotes-h">Notes</p><p class="endnote" id="s2-fn1" epub:type="endnote"><a class="note-back" href="#s2-fnref1" title="Back to the reference"><sup>1</sup></a> Surveyors sounded it twice, a century apart, and both times left it off the fair sheet.</p></div>
+</section>`;
+const doc = (body: string, { head = '', attrs = ' lang="en"' } = {}) => `<!DOCTYPE html>\n<html${attrs}>\n<head>\n<meta charset="utf-8"/>\n${head}<title>T</title>\n<style>\n${CSS}\n</style>\n</head>\n<body>\n${body}\n</body>\n</html>`;
+
+/** Each page's text as it is drawn: the glyphs through the fonts' own ToUnicode maps, forms (stamped notes) included. */
+async function read(pdf: Uint8Array): Promise<{ pages: string[]; tags: (s: string) => number; links: number }> {
+  const d = await PDFDocument.load(pdf, { updateMetadata: false });
+  const N = PDFName.of, look = (o: PDFObject | undefined) => (o ? d.context.lookup(o) : undefined);
+  const bytes = (s: PDFObject | undefined) => (s instanceof PDFRawStream ? Buffer.from(decodePDFRawStream(s).decode()).toString('latin1') : '');
+  const maps = new Map<PDFObject, Map<string, string>>();
+  const mapOf = (font: PDFDict): Map<string, string> => {
+    const had = maps.get(font);
+    if (had) return had;
+    const m = new Map<string, string>(), text = bytes(look(font.get(N('ToUnicode'))));
+    const uni = (h: string) => Buffer.from(h, 'hex').swap16().toString('utf16le');
+    for (const b of text.matchAll(/beginbfchar([\s\S]*?)endbfchar/g)) for (const x of b[1].matchAll(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g)) m.set(x[1].toUpperCase(), uni(x[2]));
+    for (const b of text.matchAll(/beginbfrange([\s\S]*?)endbfrange/g)) for (const x of b[1].matchAll(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g)) {
+      const lo = parseInt(x[1], 16), hi = parseInt(x[2], 16), to = parseInt(x[3], 16);
+      for (let g = lo; g <= hi; g++) m.set(g.toString(16).toUpperCase().padStart(4, '0'), String.fromCharCode(to + g - lo));
+    }
+    maps.set(font, m);
+    return m;
+  };
+  const drawn = (ops: string, res: PDFDict | undefined): string => {
+    let out = '', font: Map<string, string> | undefined;
+    const sub = (kind: string, name: string) => { const g = look(res?.get(N(kind))); return g instanceof PDFDict ? look(g.get(N(name))) : undefined; };
+    for (const m of ops.matchAll(/\/([^\s/<>[\]()]+)\s+[-\d.]+\s+Tf|<([0-9A-Fa-f]+)>|\/([^\s/<>[\]()]+)\s+Do\b/g)) {
+      if (m[1]) { const f = sub('Font', m[1]); font = f instanceof PDFDict ? mapOf(f) : undefined; } else if (m[2]) {
+        if (font) for (let i = 0; i + 4 <= m[2].length; i += 4) out += font.get(m[2].slice(i, i + 4).toUpperCase()) ?? '';
+      } else {
+        const x = sub('XObject', m[3]);
+        if (x instanceof PDFRawStream && x.dict.get(N('Subtype')) === N('Form')) out += drawn(bytes(x), look(x.dict.get(N('Resources'))) as PDFDict | undefined);
+      }
+    }
+    return out;
+  };
+  let links = 0;
+  const pages = d.getPages().map((p) => {
+    const c = p.node.Contents(), a = p.node.Annots();
+    for (const x of a ? a.asArray() : []) { const v = look(x); if (v instanceof PDFDict && v.get(N('Subtype')) === N('Link')) links += 1; }
+    return drawn((c instanceof PDFArray ? c.asArray() : [c]).map((s) => bytes(look(s as PDFObject))).join('\n'), p.node.Resources());
+  });
+  const count = new Map<string, number>();
+  for (const [, o] of d.context.enumerateIndirectObjects()) if (o instanceof PDFDict && o.get(N('S')) instanceof PDFName && o.has(N('K')) && o.has(N('P'))) { const s = String(o.get(N('S'))); count.set(s, (count.get(s) ?? 0) + 1); }
+  return { pages, tags: (s) => count.get('/' + s) ?? 0, links };
+}
+/** The words alone: folios off, and what the setting adds at a line's end (a space, a hyphen) with them. */
+const words = (pages: string[]) => pages.map((p, k) => p.replace(/[\s\u200b\u00ad\u2010-]/g, '').replace(new RegExp('^' + (k + 1)), '')).join('');
+
+describe('the typesetting engine in the real renderer', { skip }, () => {
+  let r: Awaited<ReturnType<typeof start>>;
+  before(async () => { r = await start(); });
+  after(() => { r?.proc.kill(); });
+  const print = async (html: string, url = r.url) => {
+    const res = await fetch(url + '/render', { method: 'POST', headers: { 'content-type': 'text/html' }, body: html });
+    const body = new Uint8Array(await res.arrayBuffer());
+    assert.equal(res.status, 200, Buffer.from(body).toString('utf8').slice(0, 300));
+    return { ...(await read(body)), typeset: res.headers.get('x-beuk-typeset'), notes: res.headers.get('x-beuk-footnotes') };
+  };
+
+  test('a book comes back set: the same words, tags and links, and level pages', async () => {
+    const plain = await print(doc(CHAPTERS));
+    assert.equal(plain.typeset, null, 'nothing runs, and nothing is said, unasked');
+    assert.ok(words(plain.pages).includes('theharbouratfirstlight,whenthewater'), 'the reader reads');
+    const set = await print(doc(CHAPTERS, { head: META() }));
+    assert.match(set.typeset!, /^set=[23]; paragraphs=\d+/, set.typeset!);
+    assert.match(set.typeset!, /uneven=0/);
+    assert.equal(words(set.pages), words(plain.pages));
+    assert.ok(Math.abs(set.pages.length - plain.pages.length) <= 2);
+    assert.ok(plain.tags('P') > 50);
+    assert.ok(set.tags('P') >= plain.tags('P') - 4, `paragraph tags: ${set.tags('P')} against ${plain.tags('P')}`); // Chromium tags the parts of one divided between pages apart
+    assert.ok(set.links >= 1 && plain.links >= 1);
+  });
+
+  test('a note stands at the foot of its reference\'s page', async () => {
+    // (without the rule that makes a blank page, the renderer's first map of the book is not what it expects: it maps again)
+    const set = await print(doc(CHAPTERS, { head: META() + NOTES }).replace(/\.print-blank \{.*\}\n/, ''));
+    assert.match(set.typeset!, /^set=[23]; paragraphs/);
+    assert.match(set.notes!, /^placed=1; kept=0/);
+    const at = (t: string) => set.pages.findIndex((p) => p.replace(/[\s\u2010-]/g, '').includes(t));
+    assert.ok(at('Surveyorssounded') > 0);
+    assert.equal(at('Surveyorssounded'), at('appearedinnoledger'));
+  });
+
+  test('the document\'s own scripts stay dead, and names that shadow the page\'s own cannot break ours', async () => {
+    const evil = '<script>document.title="OWNED";document.body.append("OWNED")</script><img src="x" onerror="document.body.append(\'OWNED\')"/><img name="documentElement"/><img name="styleSheets"/><img name="createElement"/><img id="beukTypeset"/><form name="body"><input name="children"/></form>';
+    const set = await print(doc(CHAPTERS.replace('<h1>Two</h1>', '<h1>Two</h1>' + evil), { head: META() }));
+    assert.ok(!words(set.pages).includes('OWNED'));
+    assert.ok(set.typeset, 'an answer, whatever it is');
+    assert.equal(words(set.pages), words((await print(doc(CHAPTERS))).pages), 'and the whole book');
+  });
+
+  test('what the engine cannot set is today\'s output, and the header says why', async () => {
+    const cases: Array<[string, { head: string; attrs: string }, RegExp]> = [
+      [CHAPTERS, { head: META(), attrs: ' lang="fr"' }, /^off; reason=language:fr$/],
+      [CHAPTERS, { head: META(), attrs: ' lang="ar" dir="rtl"' }, /^off; reason=direction:rtl$/],
+      [CHAPTERS.replace(/<p>[^<]*<\/p>/g, '<p>यह एक कहानी है और यह लंबी है।</p>'), { head: META(), attrs: ' lang="en"' }, /^off; reason=script:Devanagari$/],
+      [CHAPTERS.replace('<table>', '<table style="width: 9in">'), { head: META(), attrs: ' lang="en"' }, /^off; reason=wide:ps-1$/],
+    ];
+    for (const [body, o, want] of cases) {
+      const set = await print(doc(body, o)), plain = await print(doc(body, { ...o, head: '' }));
+      assert.match(set.typeset!, want);
+      assert.deepEqual(set.pages, plain.pages);
+    }
+  });
+
+  test('an engine out of time costs the book nothing but its setting', async () => {
+    const slow = await start({ RENDER_TYPESET_SHARE: '0.00001' });
+    try {
+      const set = await print(doc(CHAPTERS, { head: META() }), slow.url), plain = await print(doc(CHAPTERS));
+      assert.match(set.typeset!, /^off; reason=time$/);
+      assert.deepEqual(set.pages, plain.pages);
+    } finally { slow.proc.kill(); }
+  });
+});
