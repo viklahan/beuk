@@ -249,7 +249,9 @@ describe('lines of both directions, in the browser', { skip, timeout: 180_000 },
   });
 
   const CAP = '.dropcap { float: left; font-size: 2.6em; line-height: 0.82; padding: 0.06em 0.14em 0 0; } .first { text-indent: 0; }';
-  const opening = (open: string): string => `<p class="first has-dropcap">${open}he master said, and showed them ${WORDS.ar} (Vernier 14-B, ${WORDS.he}) before the ferry had left the harbour for the last time that winter, and nobody on the quay spoke of ${WORDS.ar} again.</p>`;
+  // (often enough that in any font a line ends inside one of them, and has a stretch to turn)
+  const AGAIN = ['', ' at noon', ' by the old gate', ' when the lamps were lit', ' that week', ' or the next'].map((x) => `${x}, but ${WORDS.ar} 14-16, ${WORDS.he}`).join('');
+  const opening = (open: string): string => `<p class="first has-dropcap">${open}he master said, and showed them ${WORDS.ar} (Vernier 14-B, ${WORDS.he}) before the ferry had left the harbour for the last time that winter, and nobody on the quay spoke of ${WORDS.ar} again${AGAIN}.</p>`;
   const OPENS = ['“<span class="dropcap">T</span>', '<em>“<span class="dropcap">T</span></em>', '‘“<span class="dropcap">T</span>', '<span class="dropcap">“T</span>', '<span class="dropcap">T</span>'];
 
   test('a quotation mark before the drop cap is no line in the wrong order', async () => {
