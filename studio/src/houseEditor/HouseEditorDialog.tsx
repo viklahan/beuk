@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAgoraState } from '../agora/state';
 import { ArrivingNote } from '../book/ArrivingNote';
 import { useBook } from '../book/BookProvider';
@@ -7,16 +7,57 @@ import { loadClosure, type Closure, type State } from '../closure/index';
 import { covJump } from '../covenant/CovenantDialog';
 import { useLocale } from '../i18n/LocaleProvider';
 import { insightsState } from '../insights/insights';
+import { focusEditorialItem, suggestModeAvailable } from '../revision/state';
 import { Dialog } from '../shell/Dialog';
 import { Icon } from '../shell/Icon';
-import { pick, read, reads, type Dismissal, type Flag, type Kind, type Learned, type Person, type Report, type Secret } from './rules';
-import { bookFor, bringBack, dismiss, newId, removeSecret, saveSecret, selectedPlace, told } from './store';
+import { suggestCut } from './suggestCut';
+import { GonePanel, InjuriesPanel, ObjectsPanel, SecretsPanel, VoiceNotesPanel, type MarksCtx, type T } from './MarksPanels';
+import {
+  pick,
+  prefersBookDismiss,
+  read,
+  reads,
+  type Basis,
+  type Dismissal,
+  type Flag,
+  type Kind,
+  type Person,
+  type Reason,
+  type Report,
+  type Secret,
+} from './rules';
+import {
+  ALWAYS_KINDS,
+  alwaysDismissed,
+  bookFor,
+  bringBack,
+  bringBackAlways,
+  dismiss,
+  dismissAlways,
+  removeGone,
+  removeInjury,
+  removeObject,
+  removeSecret,
+  removeVoiceNote,
+  saveGone,
+  saveInjury,
+  saveObject,
+  saveSecret,
+  saveVoiceNote,
+  sceneCounts,
+  selectedPlace,
+  setAlwaysReason,
+  setDismissReason,
+  told,
+  type SceneCountRow,
+  type Told,
+} from './store';
 
-/* The editor's room: what she would raise with the writer, the counts behind it, the secrets they marked, and what they put
-   away. She reads when the room is opened and never otherwise. Everything is worked out in this tab (rules.ts). */
+/* The editor's room: what she would raise with the writer, the counts behind it, the writer's marks (secrets, voice
+   notes, injuries, objects, gone), and what they put away. She reads when the room is opened and never otherwise.
+   Everything is worked out in this tab (rules.ts / continuity.ts). */
 
 type Props = { open: boolean; onClose: () => void };
-type T = (key: string, params?: Record<string, unknown>) => string;
 
 export function HouseEditorDialog({ open, onClose }: Props) {
   const { t } = useLocale();
@@ -34,19 +75,76 @@ export function HouseEditorDialog({ open, onClose }: Props) {
   );
 }
 
-const KIND: Record<Kind, string> = { secret: 'ared.kSecret', voice: 'ared.kVoice', opener: 'ared.kOpener', repeat: 'ared.kRepeat', filter: 'ared.kFilter' };
+const KIND: Record<Kind, string> = {
+  leftover: 'ared.kLeftover',
+  secret: 'ared.kSecret',
+  object: 'ared.kObject',
+  injury: 'ared.kInjury',
+  gone: 'ared.kGone',
+  met: 'ared.kMet',
+  clock: 'ared.kClock',
+  doubled: 'ared.kDoubled',
+  voice: 'ared.kVoice',
+  opening: 'ared.kOpening',
+  beat: 'ared.kBeat',
+  described: 'ared.kDescribed',
+  opener: 'ared.kOpener',
+  repeat: 'ared.kRepeat',
+  filter: 'ared.kFilter',
+};
+
+const REASON_KEY: Record<Reason, string> = {
+  meant: 'ared.rMeant',
+  voice: 'ared.rVoice',
+  fixed: 'ared.rFixed',
+};
 
 /** The book's words on a card: cut to `most`, with the apostrophes the rules made plain set as print sets them. */
 const asSet = (s: string, most = Infinity): string => (s.length > most ? s.slice(0, most) + '…' : s).replace(/(\p{L})'(?=\p{L})/gu, '$1’');
 
+const todayDate = (): string => new Date().toISOString().slice(0, 10);
+
 function says(t: T, f: Flag): string {
   const p = Object.fromEntries(Object.entries(f.facts).map(([k, v]) => [k, typeof v === 'string' ? asSet(v) : v]));
   if (f.kind === 'secret') return t(p.never ? 'ared.never' : p.how === 'says' ? 'ared.says' : 'ared.thinks', p);
-  if (f.kind === 'voice') return t(p.habit === 'full' ? 'ared.vFull' : 'ared.vShort', p);
+  if (f.kind === 'voice') {
+    if (p.habit === 'avoid') return t('ared.vAvoid', p);
+    if (p.noted) return t(p.habit === 'full' ? 'ared.vNoteFull' : 'ared.vNoteShort', p);
+    return t(p.habit === 'full' ? 'ared.vFull' : 'ared.vShort', p);
+  }
+  if (f.kind === 'injury') return t('ared.injUse', p);
+  if (f.kind === 'object') return t(p.how === 'forbidden' ? 'ared.objForbid' : 'ared.objUse', p);
+  if (f.kind === 'beat') return t('ared.beat', p);
+  if (f.kind === 'opening') return t('ared.opening', p);
+  if (f.kind === 'leftover') return t(p.how === 'label' ? 'ared.leftLabel' : p.how === 'cast' ? 'ared.leftCast' : 'ared.leftBracket', p);
+  if (f.kind === 'doubled') return t('ared.doubled', p);
+  if (f.kind === 'gone') return t(p.how === 'speaks' ? 'ared.goneSpeaks' : 'ared.goneActs', p);
+  if (f.kind === 'met') return t('ared.met', p);
+  if (f.kind === 'clock') return t(p.how === 'date' ? 'ared.clockDate' : 'ared.clockDay', p);
+  if (f.kind === 'described') return t('ared.described', p);
   return t(f.kind === 'opener' ? 'ared.opener' : f.kind === 'repeat' ? 'ared.repeat' : 'ared.filter', p);
 }
 
-type Reading = { state: State; people: Person[]; chapters: { id: string; label: string }[]; lang: string; report: Report };
+function formatCutNote(t: T, basis: Basis | undefined): string {
+  const rule = basis?.rule ?? 'filter/1';
+  const base = t('ared.cutNote', { rule, date: todayDate() });
+  if (!basis?.covenant?.length) return base;
+  const cov = basis.covenant.map((e) => (e.name ? `${e.name} (${e.id} · ${e.hash})` : `${e.id} · ${e.hash}`)).join(', ');
+  return `${base} · ${t('ared.whyCov', { entries: cov })}`;
+}
+
+type Reading = {
+  state: State;
+  people: Person[];
+  chapters: { id: string; label: string }[];
+  lang: string;
+  report: Report;
+  scenes: SceneCountRow[];
+};
+
+const HAS_QUOTE = new Set<Kind>([
+  'filter', 'voice', 'secret', 'injury', 'object', 'gone', 'met', 'clock', 'doubled', 'opening', 'beat', 'described', 'leftover',
+]);
 
 function HouseEditorRoom({ onClose }: { onClose: () => void }) {
   const { t: tr } = useLocale();
@@ -58,6 +156,9 @@ function HouseEditorRoom({ onClose }: { onClose: () => void }) {
   const [c, setC] = useState<Closure | null>(null);
   const [turn, setTurn] = useState(0);
   const [here, setHere] = useState(false);
+  const [always, setAlways] = useState<Dismissal[]>(() => alwaysDismissed());
+  const [recent, setRecent] = useState<{ id: string; scope: 'book' | 'always' } | null>(null);
+  const [suggested, setSuggested] = useState<Record<string, boolean>>({});
   useEffect(() => {
     let alive = true;
     void loadClosure().then((cl) => alive && setC(cl)).catch(() => undefined);
@@ -66,14 +167,28 @@ function HouseEditorRoom({ onClose }: { onClose: () => void }) {
     };
   }, []);
   const mine = JSON.stringify((useMeta('meta') as { houseEditor?: unknown } | undefined)?.houseEditor ?? null);
-  const kept = useMemo(() => (ydoc ? told(ydoc) : { dismissed: [], secrets: [] }), [ydoc, mine]);
-  const marked = JSON.stringify(kept.secrets);
+  const kept = useMemo((): Told => (ydoc ? told(ydoc) : { dismissed: [], secrets: [] }), [ydoc, mine]);
+  const marksSig = JSON.stringify({
+    secrets: kept.secrets,
+    voiceNotes: kept.voiceNotes ?? [],
+    injuries: kept.injuries ?? [],
+    objects: kept.objects ?? [],
+    gone: kept.gone ?? [],
+  });
   const got = useMemo((): Reading | null => {
     if (!c || !ydoc) return null;
     const state = insightsState(c, ydoc);
-    const input = bookFor(c, state, JSON.parse(marked) as Secret[]);
-    return { state, people: input.people, chapters: input.sections.map(({ id, label }) => ({ id, label })), lang: input.lang, report: read(input) };
-  }, [c, ydoc, marked, turn]);
+    const marks = JSON.parse(marksSig) as Omit<Told, 'dismissed'>;
+    const input = bookFor(c, state, { dismissed: [], ...marks });
+    return {
+      state,
+      people: input.people,
+      chapters: input.sections.map(({ id, label }) => ({ id, label })),
+      lang: input.lang,
+      report: read(input),
+      scenes: sceneCounts(c, state),
+    };
+  }, [c, ydoc, marksSig, turn]);
   // the words selected in the chapter when the room was opened
   const place = useMemo(() => (got ? selectedPlace(got.state) : null), [got]);
   if (!c || !ydoc || !got) return null;
@@ -84,9 +199,50 @@ function HouseEditorRoom({ onClose }: { onClose: () => void }) {
   const label = (id: string): string => chapters.find((x) => x.id === id)?.label ?? '';
   const current = String(got.state.sections[bk.active ?? -1]?.id ?? '');
   const only = here && chapters.some((x) => x.id === current) ? current : null;
-  const shown = pick(report.flags, kept.dismissed, only);
+  const allDismissed = [...kept.dismissed, ...always];
+  const shown = pick(report.flags, allDismissed, only);
   const jump = (sec: string, s: number, e: number) => covJump(c, sec, s, e, onClose);
-  const away = (f: Flag, book: boolean) => dismiss(ydoc, { kind: f.kind, key: f.key, ...(book ? {} : { sec: f.sec, quote: f.quote }) });
+  const canCut = !readOnly && suggestModeAvailable();
+
+  const away = (f: Flag, book: boolean) => {
+    const id = dismiss(ydoc, {
+      kind: f.kind,
+      key: f.key,
+      ...(book ? {} : { sec: f.sec, quote: f.quote }),
+      ...(f.basis ? { basis: f.basis } : {}),
+      at: todayDate(),
+    });
+    setRecent({ id, scope: 'book' });
+  };
+  const awayAlways = (f: Flag) => {
+    const id = dismissAlways({
+      kind: f.kind,
+      key: f.key,
+      ...(f.basis ? { basis: f.basis } : {}),
+      at: todayDate(),
+    });
+    setAlways(alwaysDismissed());
+    if (id) setRecent({ id, scope: 'always' });
+  };
+  const pickReason = (r: Reason) => {
+    if (!recent) return;
+    if (recent.scope === 'book') setDismissReason(ydoc, recent.id, r);
+    else {
+      setAlwaysReason(recent.id, r);
+      setAlways(alwaysDismissed());
+    }
+    setRecent(null);
+  };
+  const doCut = (f: Flag) => {
+    if (!f.cut || readOnly) return;
+    const res = suggestCut(ydoc, f.sec, f.cut, t('ared.name'), formatCutNote(t, f.basis));
+    if (!res) return;
+    setSuggested((prev) => ({ ...prev, [f.sec + ':' + f.s]: true }));
+    focusEditorialItem(res.id);
+  };
+
+  const ctx: MarksCtx = { people: got.people, chapters, report, place, readOnly, label };
+  const totalAway = kept.dismissed.length + always.length;
 
   return (
     <div className="ared-body">
@@ -101,37 +257,108 @@ function HouseEditorRoom({ onClose }: { onClose: () => void }) {
         </button>
       </div>
       {can === 'repeats' && <p className="cover-note">{t('ared.onlyRepeats')}</p>}
+      {!readOnly && recent && (
+        <div className="ared-reason" role="region" aria-label={t('ared.reasonPrompt')}>
+          <span>{t('ared.reasonPrompt')}</span>
+          <button type="button" className="linkish" onClick={() => pickReason('meant')}>{t('ared.rMeant')}</button>
+          <button type="button" className="linkish" onClick={() => pickReason('voice')}>{t('ared.rVoice')}</button>
+          <button type="button" className="linkish" onClick={() => pickReason('fixed')}>{t('ared.rFixed')}</button>
+        </div>
+      )}
       {shown.length === 0 ? (
         <p className="ins-empty" role="status">{t('ared.none')}</p>
       ) : (
         <ol className="ared-flags">
-          {shown.map((f) => (
-            <li key={f.kind + f.key + f.sec + f.s} data-kind={f.kind}>
-              <p className="ared-kind">{t(KIND[f.kind])} · {label(f.sec)}</p>
-              <p className="ared-say">{says(t, f)}</p>
-              {(f.kind === 'filter' || f.kind === 'voice' || f.kind === 'secret') && <blockquote dir="auto">{asSet(f.quote, 240)}</blockquote>}
-              <div className="ared-acts">
-                <button type="button" className="tb-btn" onClick={() => jump(f.sec, f.s, f.e)}>{t('ared.show')}</button>
-                {f.first && <button type="button" className="tb-btn" onClick={() => jump(f.first!.sec, f.first!.s, f.first!.e)}>{t('ared.first')}</button>}
-                {!readOnly && f.kind !== 'opener' && <button type="button" className="linkish" onClick={() => away(f, false)}>{t('ared.leave')}</button>}
-                {!readOnly && <button type="button" className="linkish" onClick={() => away(f, true)}>{t('ared.notBook')}</button>}
-              </div>
-            </li>
-          ))}
+          {shown.map((f) => {
+            const preferBook = !readOnly && prefersBookDismiss(f, kept.dismissed);
+            const cutKey = f.sec + ':' + f.s;
+            const cutDone = !!suggested[cutKey];
+            return (
+              <li key={f.kind + f.key + f.sec + f.s} data-kind={f.kind} data-prefer={preferBook ? 'book' : undefined}>
+                <p className="ared-kind">{t(KIND[f.kind])} · {label(f.sec)}</p>
+                <p className="ared-say">{says(t, f)}</p>
+                {HAS_QUOTE.has(f.kind) && <blockquote dir="auto">{asSet(f.quote, 240)}</blockquote>}
+                {preferBook && <p className="ared-hint">{t('ared.preferBook')}</p>}
+                <div className="ared-acts">
+                  <button type="button" className="tb-btn" onClick={() => jump(f.sec, f.s, f.e)}>{t('ared.show')}</button>
+                  {f.first && <button type="button" className="tb-btn" onClick={() => jump(f.first!.sec, f.first!.s, f.first!.e)}>{t('ared.first')}</button>}
+                  {canCut && f.cut && (
+                    <button type="button" className="tb-btn" disabled={cutDone} onClick={() => doCut(f)}>
+                      {cutDone ? t('ared.cutDone') : t('ared.cut')}
+                    </button>
+                  )}
+                  {!readOnly && preferBook && (
+                    <button type="button" className="tb-btn" onClick={() => away(f, true)}>{t('ared.notBook')}</button>
+                  )}
+                  {!readOnly && f.kind !== 'opener' && (
+                    <button type="button" className="linkish" onClick={() => away(f, false)}>{t('ared.leave')}</button>
+                  )}
+                  {!readOnly && !preferBook && (
+                    <button type="button" className="linkish" onClick={() => away(f, true)}>{t('ared.notBook')}</button>
+                  )}
+                  {!readOnly && ALWAYS_KINDS.includes(f.kind) && (
+                    <button type="button" className="linkish" onClick={() => awayAlways(f)}>{t('ared.always')}</button>
+                  )}
+                </div>
+                {f.basis && (
+                  <details className="ared-why">
+                    <summary>{t('ared.why')}</summary>
+                    <p>
+                      {t('ared.whyRule', { rule: f.basis.rule })}
+                      {f.basis.covenant && f.basis.covenant.length > 0 && (
+                        <> · {t('ared.whyCov', { entries: f.basis.covenant.map((e) => (e.name ? `${e.name} (${e.id} · ${e.hash})` : `${e.id} · ${e.hash}`)).join(', ') })}</>
+                      )}
+                      {f.basis.model && <> · {t('ared.whyModel', { model: f.basis.model })}</>}
+                    </p>
+                  </details>
+                )}
+              </li>
+            );
+          })}
         </ol>
       )}
-      {can === 'all' && <Secrets t={t} kept={kept.secrets} got={got} place={place} readOnly={readOnly} save={(s) => saveSecret(ydoc, s)} remove={(id) => removeSecret(ydoc, id)} label={label} />}
-      {can === 'all' && <Counts t={t} report={report} fmt={c.api.fmtNum} />}
-      {kept.dismissed.length > 0 && (
+      {can === 'all' && (
+        <>
+          <datalist id="housePeople">{got.people.map((p) => <option key={p.id} value={p.name} />)}</datalist>
+          <SecretsPanel t={t} kept={kept.secrets} ctx={ctx} save={(s) => saveSecret(ydoc, s)} remove={(id) => removeSecret(ydoc, id)} />
+          <VoiceNotesPanel t={t} kept={kept.voiceNotes ?? []} ctx={ctx} save={(v) => saveVoiceNote(ydoc, v)} remove={(id) => removeVoiceNote(ydoc, id)} />
+          <InjuriesPanel t={t} kept={kept.injuries ?? []} ctx={ctx} save={(x) => saveInjury(ydoc, x)} remove={(id) => removeInjury(ydoc, id)} />
+          <ObjectsPanel t={t} kept={kept.objects ?? []} ctx={ctx} save={(x) => saveObject(ydoc, x)} remove={(id) => removeObject(ydoc, id)} />
+          <GonePanel t={t} kept={kept.gone ?? []} ctx={ctx} save={(x) => saveGone(ydoc, x)} remove={(id) => removeGone(ydoc, id)} />
+          <Counts t={t} report={report} scenes={got.scenes} chapters={chapters} fmt={c.api.fmtNum} />
+        </>
+      )}
+      {totalAway > 0 && (
         <details className="ared-part" id="houseAway">
-          <summary>{t('ared.away', { n: c.api.fmtNum(kept.dismissed.length) })}</summary>
+          <summary>{t('ared.away', { n: c.api.fmtNum(totalAway) })}</summary>
           <ul className="ared-list">
             {kept.dismissed.map((d) => (
               <li key={d.id}>
                 <span>
                   <b>{t(KIND[d.kind])}</b> {awayName(d, kept.secrets, report)} · {d.sec === undefined ? t('ared.whole') : label(d.sec)}
+                  {d.reason && <> · <i>{t(REASON_KEY[d.reason])}</i></>}
                 </span>
                 {!readOnly && <button type="button" className="linkish" onClick={() => bringBack(ydoc, d.id)}>{t('ared.back')}</button>}
+              </li>
+            ))}
+            {always.map((d) => (
+              <li key={'always:' + d.id}>
+                <span>
+                  <b>{t(KIND[d.kind])}</b> {awayName(d, kept.secrets, report)} · {t('ared.always')}
+                  {d.reason && <> · <i>{t(REASON_KEY[d.reason])}</i></>}
+                </span>
+                {!readOnly && (
+                  <button
+                    type="button"
+                    className="linkish"
+                    onClick={() => {
+                      bringBackAlways(d.id);
+                      setAlways(alwaysDismissed());
+                    }}
+                  >
+                    {t('ared.back')}
+                  </button>
+                )}
               </li>
             ))}
           </ul>
@@ -151,8 +378,20 @@ function awayName(d: Dismissal, secrets: Secret[], report: Report): string {
   return '“' + asSet(d.key) + '”';
 }
 
-function Counts({ t, report, fmt }: { t: T; report: Report; fmt: (n: number) => string }) {
-  if (!report.filters.length && !report.voices.length) return null;
+function Counts({
+  t,
+  report,
+  scenes,
+  chapters,
+  fmt,
+}: {
+  t: T;
+  report: Report;
+  scenes: SceneCountRow[];
+  chapters: { id: string; label: string }[];
+  fmt: (n: number) => string;
+}) {
+  if (!report.filters.length && !report.voices.length && !scenes.length && !report.presence.length) return null;
   return (
     <details className="ared-part" id="houseCounts">
       <summary>{t('ared.counts')}</summary>
@@ -180,87 +419,59 @@ function Counts({ t, report, fmt }: { t: T; report: Report; fmt: (n: number) => 
           </table>
         </>
       )}
-    </details>
-  );
-}
-
-type SecretsProps = { t: T; kept: Secret[]; got: Reading; place: ReturnType<typeof selectedPlace>; readOnly: boolean; save: (s: Secret) => void; remove: (id: string) => void; label: (id: string) => string };
-
-function Secrets({ t, kept, got, place, readOnly, save, remove, label }: SecretsProps) {
-  const [name, setName] = useState('');
-  const [words, setWords] = useState('');
-  const terms = words.split(',').map((w) => w.trim()).filter(Boolean);
-  const add = (e: FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !terms.length) return;
-    save({ id: newId(), name: name.trim(), words: terms, knowers: [] });
-    setName('');
-    setWords('');
-  };
-  return (
-    <details className="ared-part" id="houseSecrets">
-      <summary>{t('ared.secrets')}</summary>
-      <p className="ins-sub">{t('ared.sSub')}</p>
-      {kept.map((s) => (
-        <section key={s.id} className="ared-secret" aria-label={s.name}>
-          <div className="ared-row">
-            <span><b>{s.name}</b> <i>{s.words.join(', ')}</i></span>
-            {!readOnly && <button type="button" className="linkish" onClick={() => remove(s.id)} aria-label={t('ared.remove') + ': ' + s.name}>{t('ared.remove')}</button>}
+      {scenes.length > 0 && (
+        <>
+          <h3 className="ins-h">{t('ared.cScenes')}</h3>
+          <table className="ared-table" id="houseScenesTable">
+            <thead>
+              <tr>
+                <th scope="col">{t('ared.colScene')}</th>
+                <th scope="col">{t('ared.colWords')}</th>
+                <th scope="col">{t('ared.colDlg')}</th>
+                <th scope="col">{t('ared.colTags')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {scenes.map((sc) => (
+                <tr key={sc.secId + ':' + sc.at}>
+                  <th scope="row">{sc.label}{sc.title ? ' — ' + sc.title : ''}</th>
+                  <td>{fmt(sc.words)}</td>
+                  <td>{sc.words ? fmt(Math.round(sc.share * 100)) + '%' : '–'}</td>
+                  <td>{sc.tags.length ? sc.tags.join(', ') : '–'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+      {report.presence.length > 0 && chapters.length > 0 && (
+        <>
+          <h3 className="ins-h">{t('ared.cWhere')}</h3>
+          <p className="ins-sub">{t('ared.cWhereSub')}</p>
+          <div className="ared-scroll">
+            <table className="ared-table ared-where" id="houseWhereTable">
+              <thead>
+                <tr>
+                  <th scope="col">{t('ared.colChar')}</th>
+                  {chapters.map((ch, idx) => (
+                    <th key={ch.id} scope="col" title={ch.label}>{fmt(idx + 1)}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {report.presence.map((row) => (
+                  <tr key={row.key}>
+                    <th scope="row">{row.name}</th>
+                    {row.counts.map((n, idx) => (
+                      <td key={chapters[idx]?.id ?? idx}>{n > 0 ? fmt(n) : '–'}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-          <ul className="ared-list">
-            {s.knowers.map((k) => {
-              const who = got.people.find((p) => p.id === k.who)?.name ?? k.name;
-              return (
-                <li key={k.id}>
-                  <span>
-                    {who}: {k.learns === null ? t('ared.sNever') : k.learns.quote ? '“' + k.learns.quote.slice(0, 60) + '”' : label(k.learns.sec)}
-                    {got.report.lost.some((x) => x.secret === s.id && x.knower === k.id) && <em className="ared-lost" role="status"> {t('ared.sLost')}</em>}
-                  </span>
-                  {!readOnly && <button type="button" className="linkish" aria-label={t('ared.remove') + ': ' + who} onClick={() => save({ ...s, knowers: s.knowers.filter((x) => x.id !== k.id) })}>{t('ared.remove')}</button>}
-                </li>
-              );
-            })}
-          </ul>
-          {!readOnly && <AddKnower t={t} got={got} place={place} add={(who, person, learns) => save({ ...s, knowers: [...s.knowers, { id: newId(), who: person?.id ?? '', name: person?.name ?? who, learns }] })} />}
-        </section>
-      ))}
-      {!readOnly && (
-        <form className="ared-form" onSubmit={add}>
-          <label><span className="field-lab">{t('ared.sName')}</span><input className="txt-input" id="houseSecretName" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} /></label>
-          <label><span className="field-lab">{t('ared.sWords')}</span><input className="txt-input" id="houseSecretWords" value={words} maxLength={400} onChange={(e) => setWords(e.target.value)} /></label>
-          <button type="submit" className="tb-btn" disabled={!name.trim() || !terms.length}>{t('ared.sAdd')}</button>
-        </form>
+        </>
       )}
     </details>
-  );
-}
-
-function AddKnower({ t, got, place, add }: { t: T; got: Reading; place: SecretsProps['place']; add: (who: string, person: Person | undefined, learns: Learned) => void }) {
-  const [who, setWho] = useState('');
-  const [where, setWhere] = useState('');
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const n = who.trim();
-    if (!n || !where) return;
-    const person = got.people.find((p) => p.names.some((x) => x.toLowerCase() === n.toLowerCase()));
-    add(n, person, where === 'never' ? null : where === 'place' && place ? place : { sec: where.slice(4) });
-    setWho('');
-    setWhere('');
-  };
-  return (
-    <form className="ared-form" onSubmit={submit}>
-      <label><span className="field-lab">{t('ared.sWho')}</span><input className="txt-input" list="housePeople" value={who} maxLength={120} onChange={(e) => setWho(e.target.value)} /></label>
-      <datalist id="housePeople">{got.people.map((p) => <option key={p.id} value={p.name} />)}</datalist>
-      <label>
-        <span className="field-lab">{t('ared.sWhere')}</span>
-        <select className="txt-input" value={where} onChange={(e) => setWhere(e.target.value)}>
-          <option value="" />
-          {place && <option value="place">{t('ared.sSel', { quote: place.quote.length > 40 ? place.quote.slice(0, 40) + '…' : place.quote })}</option>}
-          {got.chapters.map((x) => <option key={x.id} value={'sec:' + x.id}>{x.label}</option>)}
-          <option value="never">{t('ared.sNever')}</option>
-        </select>
-      </label>
-      <button type="submit" className="tb-btn" disabled={!who.trim() || !where}>{t('ared.sAddWho')}</button>
-    </form>
   );
 }

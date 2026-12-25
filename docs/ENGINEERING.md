@@ -7989,28 +7989,62 @@ folder and its mount, so here it is the house editor. Her name reaches the page 
 
 - `text.ts` reads a chapter: markup, headings and container marks are blanked **in place**, so every offset is an
   offset in the stored text. Speech is found by double marks, or by single marks where the book uses more of those.
-- `rules.ts` is pure: sections, Covenant names and secrets in, flags and counts out. Where a rule cannot tell, it says
-  nothing.
+  `scenesOf()` splits a section on `SCENE_BREAK_BLOCK_RE` matching `olSceneSplits` (`at` indices align with
+  `section.sceneCards[].at`), and `fencedRanges()` locates `::: verse`, `::: letter`, `::: poem`, `::: refrain` and
+  `::: song` blocks.
+- `rules.ts`, `continuity.ts` and `cut.ts` are pure: sections, Covenant names and writer marks in, flags and counts out.
+  Where a rule cannot tell, it says nothing. Every flag carries `basis` (rule name/version, Covenant entry ids and
+  content hashes when relied on, and optional model revision for future trained skills).
   - *Repeats*: the longest phrase of 3 to 8 words, in narration, twice within 5,000 words (three times for three
     words), with at least two words that carry meaning. Names, speech tags ("cried the king") and what a thing is
     called ("the tide table") are left out. *Openers*: the same three first words in ten sentences or more, and at
     least one for every 2,000 words.
   - *Filter words*: a pronoun or a name, then "saw", "heard", "felt" and the like, then what was perceived. Not in
-    speech.
+    speech. For the exact shape *Name or pronoun + saw/noticed/realised + "that" + a full clause*, outside speech and
+    without markup, `cut.ts` offers a cut recorded as an ordinary Suggest-mode suggestion via `recordEdits` (`suggestCut.ts`,
+    passing `last = null`, with basis and date in `note`); it never edits chapter text directly.
   - *Voice*: only paragraphs whose text names the speaker beside the speech. The habit measured is contracting
-    ("don't") against not contracting; it takes 12 chances to call it one, and nine in ten one way.
-  - *Secrets*: for each character the writer listed, a mention in their speech, or after "NAME knew / remembered /
-    thought of", that stands before the place they learn it. A whole chapter counts from its first word, since she
-    cannot tell where in it. Characters not listed are not checked. If the marked words are no longer in the book the
-    check stops for that character and the room says so.
-  - Everything but repeats is English only (`reads()`); Japanese, Chinese and Thai are not read at all.
-- `pick()` shows ten at most, secrets first, and no kind crowds out the rest.
-- `store.ts` keeps dismissals and secrets in the book, `meta.houseEditor` (docs/book-format.md): no table, no account, and
-  they work in a book that lives on the device only. A dismissal is tied to its section's id and its words, never to a
-  scene or page number. `restoreDoc` carries the current `meta.houseEditor` over a History restore. Members of an Agora circle
-  see them, as they see the Covenant.
-- Not measured: how often writers agree with her flags. The thresholds were set by reading her output on the eleven
-  books in `tests/fixtures/books/real`; the longest (68 chapters) is read in about 0.4 seconds.
+    ("don't") against not contracting; it takes 12 chances to call it one, and nine in ten one way. Writer voice notes
+    (`meta.houseEditor.voiceNotes`) let the writer set always/never shortens words (winning over the measured habit,
+    with no 12-chance minimum) and words a character would never say.
+  - *Secrets, injuries, objects and gone characters*: writer-marked places (whole chapter, exact words, or never) in
+    `meta.houseEditor`. Secrets ask about early speech or thought; injuries ask about upper-limb ("both hands",
+    "two-handed", "both arms") or lower-limb (ran, sprinted, jumped, leapt, climbed, kicked) actions while hurt; objects
+    ask about holding/drawing/wearing/pocketing while gone (same clause) and forbidden names anywhere; gone marks ask
+    about acting or speaking after leaving (silent on memories, dreams, ghosts, pluperfect "had + past", and mere
+    mentions). Injuries and objects exclude *not, never, could not, if, would, had* before the verb. Lost marked quotes
+    are reported rather than guessed.
+  - *Body beats*: small physical beats (nodded, shrugged, sighed, smiled, frowned, swallowed, blinked, let out a breath,
+    and the like) with a person as subject in narration, more than 5 times in 5,000 words, flagged on the latest place.
+  - *Scene openings*: three or more consecutive scenes whose first sentence opens on weather, sky or light as subject
+    or after "it was", one flag on the third.
+  - *Leftovers*: bracketed notes (`[TK]`, `[TODO …]`, `[TBD]`, `[INSERT …]`, `[author note: …]`, `[note: …]`),
+    narration paragraphs starting with `Timeline:`, `Continuity:`, `Backstory:`, `Canon:`, and cast-sheet lines shaped
+    *Name, 35 — role*. Never auto-deleted.
+  - *Doubled passages*: two paragraphs within 8 of each other, each > 85 chars and > 12 distinct 5+ letter words with
+    > 48% overlap, leaving out verse, letters, refrains and blockquotes.
+  - *Meeting twice*: two Covenant characters in the same sentence as "had never met", "introduced himself/herself/themselves
+    to", or "shook hands for the first time" after both already acted or spoke in an earlier scene.
+  - *The clock*: a chapter opening on a date line earlier than the preceding chapter's date line, or night falling then
+    noon / high sun inside one scene with no new-day or look-back words between them.
+  - *Described again*: the same physical trait (eye colour, hair, height, scar, age in years) directly beside the same
+    Covenant character's name in 3+ chapters, flagged once on the latest.
+  - *Counts tables (never flags)*: filter counts, named speaker voices, scene pacing (words, dialogue share via
+    `insDialogueText`, and `section.sceneCards[].tags` matched by `at`), and Who is where (Covenant characters × chapters).
+  - Everything but repeats is English only (`reads()`); Korean keeps repeats; Japanese, Chinese and Thai are not read at all.
+- `pick()` shows ten at most in fixed priority order (`leftover`, `secret`, `object`, `injury`, `gone`, `met`, `clock`,
+  `doubled`, `voice`, `opening`, `beat`, `described`, `opener`, `repeat`, `filter`), and no kind crowds out the rest.
+- `store.ts` keeps dismissals (with optional `reason`: `meant`/`voice`/`fixed`, `basis`, and date `at`), secrets, voice
+  notes, injuries, objects and gone marks in `meta.houseEditor` (docs/book-format.md): no table, no account, and they
+  work in a book that lives on the device only. Dismissing still takes one tap, with optional one-tap reasons offered
+  immediately after; after three separate non-`fixed` passage dismissals for the same `kind` and `key`, the next flag
+  offers "Never in this book" first (never auto-silencing). Device-local "In all my books, on this device" dismissals
+  for `repeat`, `opener`, `filter` and `beat` live in `localStorage` under `beuk.houseEditor.always.v1` (read
+  defensively). `restoreDoc` carries the current `meta.houseEditor` over a History restore. Read-only Agora members
+  (viewers and reviewers) see flags and marks with no writing controls.
+- Measured on the eleven books in `tests/fixtures/books/real` (~440,600 words, with main characters supplied as Covenant
+  entries where absent): the new rules (`beat`, `opening`, `leftover`, `doubled`, `met`, `clock`, `described`) raised 0
+  false flags across all eleven books. No skill has been trained and no writer-agreement accuracy has been measured.
 
 ## Studio: one chapter's settings on every chapter (2.0)
 

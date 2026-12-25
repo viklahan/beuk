@@ -11,6 +11,10 @@ export type Sentence = Span & { spoken: boolean };
 export type Token = Span & { low: string; cap: boolean; proper: boolean };
 export type Paragraph = Span & { quotes: Span[]; sentences: Sentence[] };
 export type Read = { sec: Section; index: number; text: string; paragraphs: Paragraph[] };
+export type SceneSpan = Span & { at: number; paragraphs: Paragraph[] };
+
+/** Matches 1.0's SCENE_BREAK_BLOCK_RE so scene indices (`at`) line up with `section.sceneCards[].at`. */
+export const SCENE_BREAK_BLOCK_RE = /^([*#]{3,}|-{3,}|_{3,}|❦|⁂)$/;
 
 const blank = (m: string): string => m.replace(/[^\n]/g, ' ');
 
@@ -117,4 +121,64 @@ export function narration(read: Read, p: Paragraph): string {
   let t = read.text.slice(p.s, p.e);
   for (const q of p.quotes) t = t.slice(0, q.s - p.s) + ' '.repeat(q.e - q.s) + t.slice(q.e - p.s);
   return t;
+}
+
+/** Cut a read section into scenes at blocks matching SCENE_BREAK_BLOCK_RE, keeping exact offsets and `at` indices. */
+export function scenesOf(read: Read): SceneSpan[] {
+  const raw = read.sec.content;
+  if (!raw.trim()) return [];
+  const blocks: { s: number; e: number; text: string }[] = [];
+  const sep = /\n\s*\n/g;
+  let from = 0;
+  for (let m = sep.exec(raw); m; m = sep.exec(raw)) {
+    blocks.push({ s: from, e: m.index, text: raw.slice(from, m.index) });
+    from = m.index + m[0].length;
+  }
+  blocks.push({ s: from, e: raw.length, text: raw.slice(from) });
+
+  const scenes: { at: number; s: number; e: number; empty: boolean; paragraphs: Paragraph[] }[] = [
+    { at: 0, s: 0, e: 0, empty: true, paragraphs: [] },
+  ];
+  for (const b of blocks) {
+    if (SCENE_BREAK_BLOCK_RE.test(b.text.trim())) {
+      scenes.push({ at: scenes.length, s: b.e, e: b.e, empty: true, paragraphs: [] });
+    } else {
+      const cur = scenes[scenes.length - 1]!;
+      if (cur.empty) {
+        cur.s = b.s;
+        cur.empty = false;
+      }
+      cur.e = b.e;
+    }
+  }
+  for (const p of read.paragraphs) {
+    const sc = scenes.find((x) => !x.empty && p.s >= x.s && p.s < x.e);
+    if (sc) sc.paragraphs.push(p);
+  }
+  return scenes.map(({ at, s, e, paragraphs }) => ({ at, s, e, paragraphs }));
+}
+
+const SKIP_FENCE_OPEN = /^[ \t]*:::[ \t]*(?:verse|letter|poem|refrain|song)\b/i;
+const FENCE_CLOSE = /^[ \t]*:::[ \t]*$/;
+
+/** Character spans inside verse, letter, poem, refrain or song containers (`::: kind ... :::`). */
+export function fencedRanges(raw: string): Span[] {
+  const out: Span[] = [];
+  let openAt = -1;
+  let pos = 0;
+  while (pos <= raw.length) {
+    const nl = raw.indexOf('\n', pos);
+    const end = nl < 0 ? raw.length : nl;
+    const line = raw.slice(pos, end);
+    if (openAt < 0) {
+      if (SKIP_FENCE_OPEN.test(line)) openAt = pos;
+    } else if (FENCE_CLOSE.test(line)) {
+      out.push({ s: openAt, e: end });
+      openAt = -1;
+    }
+    if (nl < 0) break;
+    pos = nl + 1;
+  }
+  if (openAt >= 0) out.push({ s: openAt, e: raw.length });
+  return out;
 }
