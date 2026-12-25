@@ -43,7 +43,7 @@ const SHY = '\u00ad';
 const NBSP = '\u00a0';
 
 /* What dividing costs, squared by the line breaker. */
-export const PENALTY = { hyphen: 50, shortStub: 85, capital: 120, soft: 40, dash: 10, compound: 40, enDash: 30, slash: 60, ellipsis: 60, strandedMark: 2000 };
+export const PENALTY = { hyphen: 50, shortStub: 85, capital: 120, soft: 40, dash: 10, compound: 40, enDash: 30, slash: 60, ellipsis: 60, strandedMark: 2000, last: 200, stub: 260 };
 
 /** Break places inside one word: [characters before it, adds a hyphen, penalty]. */
 export function wordBreaks(word: string, o: TypesetOptions, hyphenatorAt: (i: number) => Hyphenator | null): Array<[number, boolean, number]> {
@@ -69,17 +69,20 @@ export function wordBreaks(word: string, o: TypesetOptions, hyphenatorAt: (i: nu
     if (c === '/') { if (i > 0 && LETTER.test(next(i + 1))) put(i + 1, false, PENALTY.slash); continue; }
     if (c === '…') { if (i > 0 && LETTER.test(next(i + 1))) put(i + 1, false, PENALTY.ellipsis); continue; }
   }
-  // a word with soft hyphens is divided only there: the writer chose; one with a hyphen, only at it
-  if (o.hyphens.on && !softened && !/[-‐‑_@/\\]|\d/.test(word)) {
+  // a word with soft hyphens is divided only there: the writer chose. One with a hyphen is divided at it; and, like a
+  // short name or an ending of two letters, elsewhere only to save a line nothing else can
+  if (o.hyphens.on && !softened && !/[_@/\\]|\d/.test(word)) {
+    const joined = /[-‐‑]/.test(word);
     for (const m of word.matchAll(/\p{L}[\p{L}\p{M}\u200c\u200d]*/gu)) {
       const w = m[0];
       const h = hyphenatorAt(m.index);
-      if (!h || w.length < o.hyphens.minWord) continue;
+      if (!h || w.length < o.hyphens.minWord || (joined && (!o.hyphens.strained || w.length < 7))) continue;
       const capital = w[0] !== w[0].toLowerCase();
       if (w.slice(1) !== w.slice(1).toLowerCase()) continue; // all capitals, McDonald
-      const name = capital && !h.capitals;
-      if (name && w.length < o.hyphens.minCapital) continue;
-      for (const q of h(w)) put(m.index + q, true, name ? PENALTY.capital : q < 3 || w.length - q < 3 ? PENALTY.shortStub : PENALTY.hyphen);
+      const name = capital && !h.capitals, brief = name && w.length < o.hyphens.minCapital;
+      if (brief && (!o.hyphens.strained || w.length < Math.min(6, o.hyphens.minCapital))) continue;
+      for (const q of h(w)) put(m.index + q, true, joined || brief ? PENALTY.last : name ? PENALTY.capital : q < 3 || w.length - q < 3 ? PENALTY.shortStub : PENALTY.hyphen);
+      if (o.hyphens.strained && !joined && !name && w.length > 5) for (const q of h.stubs?.(w) ?? []) put(m.index + q, true, PENALTY.stub);
     }
   }
   return [...found.values()].sort((x, y) => x[0] - y[0]);

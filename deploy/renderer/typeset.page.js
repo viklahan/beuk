@@ -29,11 +29,11 @@ var beukTypeset = (() => {
 
   // src/typeset/config.ts
   var DEFAULTS = {
-    wordSpace: { min: 0.75, good: 1.5 },
+    wordSpace: { min: 0.7, good: 1.5 },
     letterFlex: 5e-3,
     glyphScale: 0.02,
     hang: 1,
-    hyphens: { on: true, minWord: 5, minCapital: 8, maxRun: 2 },
+    hyphens: { on: true, minWord: 5, minCapital: 8, maxRun: 2, strained: true },
     pages: { on: true, orphans: 3, widows: 3, last: 2, maxShort: 2, minLastPage: 5 }
   };
   var num = (v, lo, hi, def) => typeof v === "number" && v >= lo && v <= hi ? v : def;
@@ -51,7 +51,8 @@ var beukTypeset = (() => {
         on: flag(hy.on, d.hyphens.on),
         minWord: int(hy.minWord, 4, 20, d.hyphens.minWord),
         minCapital: int(hy.minCapital, 4, 99, d.hyphens.minCapital),
-        maxRun: int(hy.maxRun, 1, 9, d.hyphens.maxRun)
+        maxRun: int(hy.maxRun, 1, 9, d.hyphens.maxRun),
+        strained: flag(hy.strained, d.hyphens.strained)
       },
       pages: {
         on: flag(pg.on, d.pages.on),
@@ -110,14 +111,15 @@ var beukTypeset = (() => {
       known.set(x.replace(/-/g, ""), at);
     }
     const memo = /* @__PURE__ */ new Map();
+    const stubs = /* @__PURE__ */ new Map();
     const h = (word) => {
       const w = word.toLowerCase();
       if (w.length !== word.length) return [];
       let out2 = memo.get(w);
       if (out2) return out2;
       const fixed = known.get(w);
-      if (fixed) out2 = fixed.filter((q) => q >= left && w.length - q >= right);
-      else {
+      const all2 = fixed ? fixed.filter((q) => q >= left && w.length - q >= 2) : [];
+      if (!fixed) {
         const s = "." + w + ".";
         const v = new Array(s.length + 1).fill(0);
         for (let i = 0; i < s.length; i++) {
@@ -128,14 +130,19 @@ var beukTypeset = (() => {
             }
           }
         }
-        out2 = [];
-        for (let q = left; q <= w.length - right; q++) if (v[q + 1] % 2) out2.push(q);
+        for (let q = left; q <= w.length - 2; q++) if (v[q + 1] % 2) all2.push(q);
       }
+      out2 = all2.filter((q) => w.length - q >= right);
+      if (out2.length < all2.length) stubs.set(w, all2.filter((q) => w.length - q < right));
       memo.set(w, out2);
       return out2;
     };
     const out = f.serbian ? throughLatin(h) : h;
     if (f.capitals) out.capitals = true;
+    if (!f.serbian && right > 2) out.stubs = (word) => {
+      h(word);
+      return stubs.get(word.toLowerCase()) ?? [];
+    };
     return out;
   }
   var Hyphenators = class {
@@ -719,7 +726,7 @@ var beukTypeset = (() => {
   var LETTER = /\p{L}/u;
   var SHY = "­";
   var NBSP = " ";
-  var PENALTY = { hyphen: 50, shortStub: 85, capital: 120, soft: 40, dash: 10, compound: 40, enDash: 30, slash: 60, ellipsis: 60, strandedMark: 2e3 };
+  var PENALTY = { hyphen: 50, shortStub: 85, capital: 120, soft: 40, dash: 10, compound: 40, enDash: 30, slash: 60, ellipsis: 60, strandedMark: 2e3, last: 200, stub: 260 };
   function wordBreaks(word, o, hyphenatorAt) {
     const found = /* @__PURE__ */ new Map();
     const put = (at, hyphen, penalty) => {
@@ -759,16 +766,18 @@ var beukTypeset = (() => {
         continue;
       }
     }
-    if (o.hyphens.on && !softened && !/[-‐‑_@/\\]|\d/.test(word)) {
+    if (o.hyphens.on && !softened && !/[_@/\\]|\d/.test(word)) {
+      const joined = /[-‐‑]/.test(word);
       for (const m of word.matchAll(/\p{L}[\p{L}\p{M}\u200c\u200d]*/gu)) {
         const w = m[0];
         const h = hyphenatorAt(m.index);
-        if (!h || w.length < o.hyphens.minWord) continue;
+        if (!h || w.length < o.hyphens.minWord || joined && (!o.hyphens.strained || w.length < 7)) continue;
         const capital = w[0] !== w[0].toLowerCase();
         if (w.slice(1) !== w.slice(1).toLowerCase()) continue;
-        const name = capital && !h.capitals;
-        if (name && w.length < o.hyphens.minCapital) continue;
-        for (const q of h(w)) put(m.index + q, true, name ? PENALTY.capital : q < 3 || w.length - q < 3 ? PENALTY.shortStub : PENALTY.hyphen);
+        const name = capital && !h.capitals, brief = name && w.length < o.hyphens.minCapital;
+        if (brief && (!o.hyphens.strained || w.length < Math.min(6, o.hyphens.minCapital))) continue;
+        for (const q of h(w)) put(m.index + q, true, joined || brief ? PENALTY.last : name ? PENALTY.capital : q < 3 || w.length - q < 3 ? PENALTY.shortStub : PENALTY.hyphen);
+        if (o.hyphens.strained && !joined && !name && w.length > 5) for (const q of h.stubs?.(w) ?? []) put(m.index + q, true, PENALTY.stub);
       }
     }
     return [...found.values()].sort((x, y) => x[0] - y[0]);

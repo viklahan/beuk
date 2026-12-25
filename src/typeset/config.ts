@@ -21,6 +21,8 @@ export interface TypesetOptions {
     on: boolean;
     /** The shortest word divided, and the shortest one starting with a capital (a name is divided only at a high cost). */
     minWord: number; minCapital: number;
+    /** To save a line nothing else can: divide shorter names, the parts of a word that has a hyphen, two-letter endings. */
+    strained: boolean;
     /** The most line ends in a row that may carry a hyphen. */
     maxRun: number;
   };
@@ -37,11 +39,11 @@ export interface TypesetOptions {
 }
 
 export const DEFAULTS: TypesetOptions = {
-  wordSpace: { min: 0.75, good: 1.5 },
+  wordSpace: { min: 0.7, good: 1.5 },
   letterFlex: 0.005,
   glyphScale: 0.02,
   hang: 1,
-  hyphens: { on: true, minWord: 5, minCapital: 8, maxRun: 2 },
+  hyphens: { on: true, minWord: 5, minCapital: 8, maxRun: 2, strained: true },
   pages: { on: true, orphans: 3, widows: 3, last: 2, maxShort: 2, minLastPage: 5 },
 };
 
@@ -64,6 +66,7 @@ export function typesetOptions(asked: unknown): TypesetOptions {
       minWord: int(hy.minWord, 4, 20, d.hyphens.minWord),
       minCapital: int(hy.minCapital, 4, 99, d.hyphens.minCapital),
       maxRun: int(hy.maxRun, 1, 9, d.hyphens.maxRun),
+      strained: flag(hy.strained, d.hyphens.strained),
     },
     pages: {
       on: flag(pg.on, d.pages.on),

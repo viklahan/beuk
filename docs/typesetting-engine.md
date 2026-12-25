@@ -58,7 +58,7 @@ renderer's Chromium then writes its pages another way than the one this was meas
 
 - Letters are tracked by at most 0.005em and made wider or narrower by at most 2%, together, and two neighbouring lines
   never differ by more than 1.2 of the 2 those limits allow from end to end. Past that a reader sees it.
-- Word spaces close to no less than 0.75 of the font's own, and never so far that a PDF reader loses the space.
+- Word spaces close to no less than 0.7 of the font's own, and never so far that a PDF reader loses the space.
 - At most two hyphens in a row. Three lines of a paragraph at the head and foot of a page, two at a high cost.
 - Facing pages end on the same line. Space is given at scene breaks, headings, figures; else both pages run a line short.
 

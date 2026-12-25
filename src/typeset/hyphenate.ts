@@ -20,7 +20,13 @@ export interface PatternFile {
 export type Patterns = Record<string, PatternFile | null>;
 
 /** The places a word (letters only) may be divided: each is the number of letters before the hyphen. */
-export interface Hyphenator { (word: string): number[]; capitals?: boolean }
+export interface Hyphenator {
+  (word: string): number[];
+  capitals?: boolean;
+  /** The places that leave but two letters for the next line, where the language's own rule asks for more: for a line
+   *  nothing else can save. */
+  stubs?: (word: string) => number[];
+}
 
 const SERBIAN: Record<string, string> = Object.fromEntries('а=a б=b в=v г=g д=d ђ=đ е=e ж=ž з=z и=i ј=j к=k л=l љ=lj м=m н=n њ=nj о=o п=p р=r с=s т=t ћ=ć у=u ф=f х=h ц=c ч=č џ=dž ш=š'.split(' ').map((x) => x.split('=')));
 
@@ -64,6 +70,7 @@ export function compilePatterns(f: PatternFile): Hyphenator {
     known.set(x.replace(/-/g, ''), at);
   }
   const memo = new Map<string, number[]>();
+  const stubs = new Map<string, number[]>();
   const h: Hyphenator = (word) => {
     const w = word.toLowerCase();
     // a letter whose lower case is longer than itself (İ) would shift every place after it
@@ -71,8 +78,8 @@ export function compilePatterns(f: PatternFile): Hyphenator {
     let out = memo.get(w);
     if (out) return out;
     const fixed = known.get(w);
-    if (fixed) out = fixed.filter((q) => q >= left && w.length - q >= right);
-    else {
+    const all: number[] = fixed ? fixed.filter((q) => q >= left && w.length - q >= 2) : [];
+    if (!fixed) {
       const s = '.' + w + '.';
       const v = new Array<number>(s.length + 1).fill(0);
       for (let i = 0; i < s.length; i++) {
@@ -81,14 +88,16 @@ export function compilePatterns(f: PatternFile): Hyphenator {
           if (p) for (let j = 0; j <= k; j++) if (p[j] > v[i + j]) v[i + j] = p[j];
         }
       }
-      out = [];
-      for (let q = left; q <= w.length - right; q++) if (v[q + 1] % 2) out.push(q);
+      for (let q = left; q <= w.length - 2; q++) if (v[q + 1] % 2) all.push(q);
     }
+    out = all.filter((q) => w.length - q >= right);
+    if (out.length < all.length) stubs.set(w, all.filter((q) => w.length - q < right));
     memo.set(w, out);
     return out;
   };
   const out = f.serbian ? throughLatin(h) : h;
   if (f.capitals) out.capitals = true;
+  if (!f.serbian && right > 2) out.stubs = (word) => { h(word); return stubs.get(word.toLowerCase()) ?? []; };
   return out;
 }
 
