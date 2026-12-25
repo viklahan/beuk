@@ -37,7 +37,7 @@ try {
 
 if (json) console.log(JSON.stringify({ file: path.basename(file), ...result }, null, 1));
 else print(result);
-process.exit(result.ok ? 0 : 2);
+process.exitCode = result.ok ? 0 : 2; // not exit(): into a pipe, that would cut long output short
 
 function print(r) {
   const pct = (s) => `${s.count} of ${s.of} (${(100 * s.share).toFixed(1)}%)`;
