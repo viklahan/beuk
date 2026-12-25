@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-25 (sections 84 and 85 added: fine typesetting, 25 keys, and books typed in old Indian fonts, 24 keys, 14 UNSIGNED drafts each by Claude).
+Last updated 2026-12-25 (sections 84 and 85 added: fine typesetting, 25 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
 Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
 Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
@@ -35670,7 +35670,7 @@ The setting that sets a book the old way again, where the page count comes from,
 - **ja** 日本語 *(UNSIGNED)*: `現在組まれているページから数えた値`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `按当前排好的页面计数`
 
-## 85. Import: books typed in old Indian fonts (24 keys, new, 2026-12-25 — all 14 non-English packs UNSIGNED)
+## 85. Import: books typed in old Indian fonts (25 keys, new, 2026-12-25 — all 14 non-English packs UNSIGNED)
 
 Drafts by Claude, not read by a native speaker. Source: `src/i18n/strings/legacyfont.json`.
 The names of fonts stay as the file gives them.
@@ -36106,3 +36106,21 @@ The names of fonts stay as the file gives them.
 - **mr** मराठी: `अक्षरे फाइलशी ताडून पाहिली जात आहेत: {done}%…`
 - **ja** 日本語: `文字をファイルと比べています: {done}%…`
 - **zh-Hans** 简体中文: `正在与文件比对字母：{done}%…`
+
+### `legacy.credit`
+
+- **en** (source): The words Beuk knows in Hindi and Marathi were counted in Wikipedia, by its contributors (CC BY-SA 4.0).
+- **es** Español: `Las palabras que Beuk conoce en hindi y maratí se contaron en Wikipedia, de sus colaboradores (CC BY-SA 4.0).`
+- **fr** Français: `Les mots que Beuk connaît en hindi et en marathi ont été comptés dans Wikipédia, œuvre de ses contributeurs (CC BY-SA 4.0).`
+- **de** Deutsch: `Die Wörter, die Beuk in Hindi und Marathi kennt, wurden in der Wikipedia gezählt, von ihren Autoren (CC BY-SA 4.0).`
+- **it** Italiano: `Le parole che Beuk conosce in hindi e marathi sono state contate in Wikipedia, dei suoi contributori (CC BY-SA 4.0).`
+- **pt** Português: `As palavras que o Beuk conhece em hindi e marata foram contadas na Wikipédia, dos seus colaboradores (CC BY-SA 4.0).`
+- **nl** Nederlands: `De woorden die Beuk in het Hindi en Marathi kent, zijn geteld in Wikipedia, van haar bijdragers (CC BY-SA 4.0).`
+- **pl** Polski: `Słowa, które Beuk zna w hindi i marathi, policzono w Wikipedii, dziele jej współtwórców (CC BY-SA 4.0).`
+- **ru** Русский: `Слова, которые Beuk знает на хинди и маратхи, подсчитаны по Википедии, труду её участников (CC BY-SA 4.0).`
+- **tr** Türkçe: `Beuk’un Hintçe ve Marathi dillerinde bildiği sözcükler, katkıda bulunanların yazdığı Vikipedi’de sayıldı (CC BY-SA 4.0).`
+- **ar** العربية: `الكلمات التي يعرفها Beuk بالهندية والماراثية أُحصيت في ويكيبيديا، من عمل المساهمين فيها (CC BY-SA 4.0).`
+- **hi** हिन्दी: `हिंदी और मराठी के जो शब्द Beuk जानता है, वे विकिपीडिया से गिने गए हैं, जो उसके योगदानकर्ताओं ने लिखा है (CC BY-SA 4.0)।`
+- **mr** मराठी: `Beuk ला माहीत असलेले हिंदी आणि मराठी शब्द विकिपीडियातून मोजले आहेत, जे त्याच्या योगदानकर्त्यांनी लिहिले आहे (CC BY-SA 4.0).`
+- **ja** 日本語: `Beukが知っているヒンディー語とマラーティー語の単語は、執筆者たちによるウィキペディアから数えたものです（CC BY-SA 4.0）。`
+- **zh-Hans** 简体中文: `Beuk 所认识的印地语和马拉地语词汇统计自维基百科，由其贡献者编写（CC BY-SA 4.0）。`

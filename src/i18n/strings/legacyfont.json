@@ -25,7 +25,8 @@
       "legacy.refuse.load": "This file looks as if it was typed in an old Hindi or Marathi font, and the reader for such files could not be loaded. Nothing was imported. Check your connection and try again.",
       "legacy.refuse.failed": "This file looks as if it was typed in an old Hindi or Marathi font, and Beuk could not read it. Nothing was imported.",
       "legacy.busy.rescue": "Reading the old font: {done}%…",
-      "legacy.busy.check": "Comparing the letters with the file: {done}%…"
+      "legacy.busy.check": "Comparing the letters with the file: {done}%…",
+      "legacy.credit": "The words Beuk knows in Hindi and Marathi were counted in Wikipedia, by its contributors (CC BY-SA 4.0)."
     },
     "es": {
       "legacy.head": "Este libro se escribió con una fuente antigua. Beuk lo ha reescrito como texto de verdad",
@@ -51,7 +52,8 @@
       "legacy.refuse.load": "Este archivo parece escrito con una fuente hindi o maratí antigua, y no se pudo cargar el lector para esos archivos. No se ha importado nada. Comprueba la conexión e inténtalo de nuevo.",
       "legacy.refuse.failed": "Este archivo parece escrito con una fuente hindi o maratí antigua, y Beuk no pudo leerlo. No se ha importado nada.",
       "legacy.busy.rescue": "Leyendo la fuente antigua: {done} %…",
-      "legacy.busy.check": "Comparando las letras con el archivo: {done} %…"
+      "legacy.busy.check": "Comparando las letras con el archivo: {done} %…",
+      "legacy.credit": "Las palabras que Beuk conoce en hindi y maratí se contaron en Wikipedia, de sus colaboradores (CC BY-SA 4.0)."
     },
     "fr": {
       "legacy.head": "Ce livre a été saisi dans une ancienne police. Beuk l’a réécrit en vrai texte",
@@ -77,7 +79,8 @@
       "legacy.refuse.load": "Ce fichier semble saisi dans une ancienne police hindi ou marathi, et le lecteur de ces fichiers n’a pas pu être chargé. Rien n’a été importé. Vérifiez votre connexion et réessayez.",
       "legacy.refuse.failed": "Ce fichier semble saisi dans une ancienne police hindi ou marathi, et Beuk n’a pas pu le lire. Rien n’a été importé.",
       "legacy.busy.rescue": "Lecture de l’ancienne police : {done} %…",
-      "legacy.busy.check": "Comparaison des lettres avec le fichier : {done} %…"
+      "legacy.busy.check": "Comparaison des lettres avec le fichier : {done} %…",
+      "legacy.credit": "Les mots que Beuk connaît en hindi et en marathi ont été comptés dans Wikipédia, œuvre de ses contributeurs (CC BY-SA 4.0)."
     },
     "de": {
       "legacy.head": "Dieses Buch wurde in einer alten Schrift getippt. Beuk hat es als echten Text neu geschrieben",
@@ -103,7 +106,8 @@
       "legacy.refuse.load": "Diese Datei scheint in einer alten Hindi- oder Marathi-Schrift getippt zu sein, und das Leseprogramm dafür konnte nicht geladen werden. Es wurde nichts importiert. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "legacy.refuse.failed": "Diese Datei scheint in einer alten Hindi- oder Marathi-Schrift getippt zu sein, und Beuk konnte sie nicht lesen. Es wurde nichts importiert.",
       "legacy.busy.rescue": "Die alte Schrift wird gelesen: {done} %…",
-      "legacy.busy.check": "Die Buchstaben werden mit der Datei verglichen: {done} %…"
+      "legacy.busy.check": "Die Buchstaben werden mit der Datei verglichen: {done} %…",
+      "legacy.credit": "Die Wörter, die Beuk in Hindi und Marathi kennt, wurden in der Wikipedia gezählt, von ihren Autoren (CC BY-SA 4.0)."
     },
     "it": {
       "legacy.head": "Questo libro è stato scritto con un vecchio carattere. Beuk lo ha riscritto come testo vero",
@@ -129,7 +133,8 @@
       "legacy.refuse.load": "Questo file sembra scritto con un vecchio carattere hindi o marathi, e il lettore per questi file non si è caricato. Non è stato importato nulla. Controlla la connessione e riprova.",
       "legacy.refuse.failed": "Questo file sembra scritto con un vecchio carattere hindi o marathi, e Beuk non è riuscito a leggerlo. Non è stato importato nulla.",
       "legacy.busy.rescue": "Lettura del vecchio carattere: {done}%…",
-      "legacy.busy.check": "Confronto delle lettere con il file: {done}%…"
+      "legacy.busy.check": "Confronto delle lettere con il file: {done}%…",
+      "legacy.credit": "Le parole che Beuk conosce in hindi e marathi sono state contate in Wikipedia, dei suoi contributori (CC BY-SA 4.0)."
     },
     "pt": {
       "legacy.head": "Este livro foi escrito com uma fonte antiga. O Beuk reescreveu-o como texto verdadeiro",
@@ -155,7 +160,8 @@
       "legacy.refuse.load": "Este ficheiro parece escrito com uma fonte hindi ou marathi antiga, e não foi possível carregar o leitor para esses ficheiros. Nada foi importado. Verifique a ligação e tente de novo.",
       "legacy.refuse.failed": "Este ficheiro parece escrito com uma fonte hindi ou marathi antiga, e o Beuk não conseguiu lê-lo. Nada foi importado.",
       "legacy.busy.rescue": "A ler a fonte antiga: {done}%…",
-      "legacy.busy.check": "A comparar as letras com o ficheiro: {done}%…"
+      "legacy.busy.check": "A comparar as letras com o ficheiro: {done}%…",
+      "legacy.credit": "As palavras que o Beuk conhece em hindi e marata foram contadas na Wikipédia, dos seus colaboradores (CC BY-SA 4.0)."
     },
     "nl": {
       "legacy.head": "Dit boek is in een oud lettertype getypt. Beuk heeft het als echte tekst herschreven",
@@ -181,7 +187,8 @@
       "legacy.refuse.load": "Dit bestand lijkt getypt in een oud Hindi- of Marathi-lettertype, en de lezer voor zulke bestanden kon niet worden geladen. Er is niets geïmporteerd. Controleer je verbinding en probeer het opnieuw.",
       "legacy.refuse.failed": "Dit bestand lijkt getypt in een oud Hindi- of Marathi-lettertype, en Beuk kon het niet lezen. Er is niets geïmporteerd.",
       "legacy.busy.rescue": "Het oude lettertype lezen: {done}%…",
-      "legacy.busy.check": "De letters met het bestand vergelijken: {done}%…"
+      "legacy.busy.check": "De letters met het bestand vergelijken: {done}%…",
+      "legacy.credit": "De woorden die Beuk in het Hindi en Marathi kent, zijn geteld in Wikipedia, van haar bijdragers (CC BY-SA 4.0)."
     },
     "pl": {
       "legacy.head": "Tę książkę napisano starą czcionką. Beuk zapisał ją na nowo jako prawdziwy tekst",
@@ -207,7 +214,8 @@
       "legacy.refuse.load": "Ten plik wygląda na napisany starą czcionką hindi lub marathi, a czytnika takich plików nie udało się wczytać. Nic nie zaimportowano. Sprawdź połączenie i spróbuj ponownie.",
       "legacy.refuse.failed": "Ten plik wygląda na napisany starą czcionką hindi lub marathi i Beuk nie zdołał go odczytać. Nic nie zaimportowano.",
       "legacy.busy.rescue": "Odczytywanie starej czcionki: {done}%…",
-      "legacy.busy.check": "Porównywanie liter z plikiem: {done}%…"
+      "legacy.busy.check": "Porównywanie liter z plikiem: {done}%…",
+      "legacy.credit": "Słowa, które Beuk zna w hindi i marathi, policzono w Wikipedii, dziele jej współtwórców (CC BY-SA 4.0)."
     },
     "ru": {
       "legacy.head": "Эта книга набрана старым шрифтом. Beuk переписал её настоящим текстом",
@@ -233,7 +241,8 @@
       "legacy.refuse.load": "Похоже, этот файл набран старым шрифтом для хинди или маратхи, а программу чтения таких файлов загрузить не удалось. Ничего не импортировано. Проверьте соединение и попробуйте ещё раз.",
       "legacy.refuse.failed": "Похоже, этот файл набран старым шрифтом для хинди или маратхи, и Beuk не смог его прочитать. Ничего не импортировано.",
       "legacy.busy.rescue": "Чтение старого шрифта: {done} %…",
-      "legacy.busy.check": "Сравнение букв с файлом: {done} %…"
+      "legacy.busy.check": "Сравнение букв с файлом: {done} %…",
+      "legacy.credit": "Слова, которые Beuk знает на хинди и маратхи, подсчитаны по Википедии, труду её участников (CC BY-SA 4.0)."
     },
     "tr": {
       "legacy.head": "Bu kitap eski bir yazı tipiyle yazılmış. Beuk onu gerçek metin olarak yeniden yazdı",
@@ -259,7 +268,8 @@
       "legacy.refuse.load": "Bu dosya eski bir Hintçe ya da Marathi yazı tipiyle yazılmış görünüyor ve bu dosyaların okuyucusu yüklenemedi. Hiçbir şey içe aktarılmadı. Bağlantınızı denetleyip yeniden deneyin.",
       "legacy.refuse.failed": "Bu dosya eski bir Hintçe ya da Marathi yazı tipiyle yazılmış görünüyor ve Beuk onu okuyamadı. Hiçbir şey içe aktarılmadı.",
       "legacy.busy.rescue": "Eski yazı tipi okunuyor: %{done}…",
-      "legacy.busy.check": "Harfler dosyayla karşılaştırılıyor: %{done}…"
+      "legacy.busy.check": "Harfler dosyayla karşılaştırılıyor: %{done}…",
+      "legacy.credit": "Beuk’un Hintçe ve Marathi dillerinde bildiği sözcükler, katkıda bulunanların yazdığı Vikipedi’de sayıldı (CC BY-SA 4.0)."
     },
     "ar": {
       "legacy.head": "كُتب هذا الكتاب بخط قديم، وأعاد Beuk كتابته نصًّا حقيقيًّا",
@@ -285,7 +295,8 @@
       "legacy.refuse.load": "يبدو أن هذا الملف مكتوب بخط هندي أو ماراثي قديم، وتعذّر تحميل قارئ هذه الملفات. لم يُستورد شيء. تحقق من اتصالك وحاول مرة أخرى.",
       "legacy.refuse.failed": "يبدو أن هذا الملف مكتوب بخط هندي أو ماراثي قديم، ولم يستطع Beuk قراءته. لم يُستورد شيء.",
       "legacy.busy.rescue": "قراءة الخط القديم: {done}٪…",
-      "legacy.busy.check": "مقارنة الحروف بالملف: {done}٪…"
+      "legacy.busy.check": "مقارنة الحروف بالملف: {done}٪…",
+      "legacy.credit": "الكلمات التي يعرفها Beuk بالهندية والماراثية أُحصيت في ويكيبيديا، من عمل المساهمين فيها (CC BY-SA 4.0)."
     },
     "ja": {
       "legacy.head": "この本は古いフォントで入力されています。Beuk が本来の文字に書き直しました",
@@ -311,7 +322,8 @@
       "legacy.refuse.load": "このファイルは古いヒンディー語またはマラーティー語のフォントで入力されているようですが、その読み取り機能を読み込めませんでした。何も取り込んでいません。接続を確認して、もう一度お試しください。",
       "legacy.refuse.failed": "このファイルは古いヒンディー語またはマラーティー語のフォントで入力されているようですが、Beuk では読めませんでした。何も取り込んでいません。",
       "legacy.busy.rescue": "古いフォントを読んでいます: {done}%…",
-      "legacy.busy.check": "文字をファイルと比べています: {done}%…"
+      "legacy.busy.check": "文字をファイルと比べています: {done}%…",
+      "legacy.credit": "Beukが知っているヒンディー語とマラーティー語の単語は、執筆者たちによるウィキペディアから数えたものです（CC BY-SA 4.0）。"
     },
     "zh-Hans": {
       "legacy.head": "这本书是用旧字体录入的，Beuk 已把它改写成真正的文字",
@@ -337,7 +349,8 @@
       "legacy.refuse.load": "此文件似乎是用旧的印地语或马拉地语字体录入的，但用于识读此类文件的程序未能加载。未导入任何内容。请检查网络连接后重试。",
       "legacy.refuse.failed": "此文件似乎是用旧的印地语或马拉地语字体录入的，Beuk 无法识读。未导入任何内容。",
       "legacy.busy.rescue": "正在识读旧字体：{done}%…",
-      "legacy.busy.check": "正在与文件比对字母：{done}%…"
+      "legacy.busy.check": "正在与文件比对字母：{done}%…",
+      "legacy.credit": "Beuk 所认识的印地语和马拉地语词汇统计自维基百科，由其贡献者编写（CC BY-SA 4.0）。"
     },
     "hi": {
       "legacy.head": "यह किताब पुराने फ़ॉन्ट में टाइप की गई थी। Beuk ने इसे असली पाठ में लिख दिया है",
@@ -363,7 +376,8 @@
       "legacy.refuse.load": "लगता है यह फ़ाइल पुराने हिंदी या मराठी फ़ॉन्ट में टाइप है, और ऐसी फ़ाइलें पढ़ने वाला हिस्सा लोड नहीं हो सका। कुछ भी आयात नहीं हुआ। अपना कनेक्शन जाँचकर फिर कोशिश करें।",
       "legacy.refuse.failed": "लगता है यह फ़ाइल पुराने हिंदी या मराठी फ़ॉन्ट में टाइप है, और Beuk इसे पढ़ नहीं सका। कुछ भी आयात नहीं हुआ।",
       "legacy.busy.rescue": "पुराना फ़ॉन्ट पढ़ा जा रहा है: {done}%…",
-      "legacy.busy.check": "अक्षर फ़ाइल से मिलाए जा रहे हैं: {done}%…"
+      "legacy.busy.check": "अक्षर फ़ाइल से मिलाए जा रहे हैं: {done}%…",
+      "legacy.credit": "हिंदी और मराठी के जो शब्द Beuk जानता है, वे विकिपीडिया से गिने गए हैं, जो उसके योगदानकर्ताओं ने लिखा है (CC BY-SA 4.0)।"
     },
     "mr": {
       "legacy.head": "हे पुस्तक जुन्या फॉन्टमध्ये टाइप केलेले होते. Beuk ने ते खऱ्या मजकुरात लिहिले आहे",
@@ -389,7 +403,8 @@
       "legacy.refuse.load": "ही फाइल जुन्या हिंदी किंवा मराठी फॉन्टमध्ये टाइप केलेली दिसते, आणि अशा फाइली वाचणारा भाग लोड होऊ शकला नाही. काहीही आयात झाले नाही. तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.",
       "legacy.refuse.failed": "ही फाइल जुन्या हिंदी किंवा मराठी फॉन्टमध्ये टाइप केलेली दिसते, आणि Beuk ती वाचू शकला नाही. काहीही आयात झाले नाही.",
       "legacy.busy.rescue": "जुना फॉन्ट वाचला जात आहे: {done}%…",
-      "legacy.busy.check": "अक्षरे फाइलशी ताडून पाहिली जात आहेत: {done}%…"
+      "legacy.busy.check": "अक्षरे फाइलशी ताडून पाहिली जात आहेत: {done}%…",
+      "legacy.credit": "Beuk ला माहीत असलेले हिंदी आणि मराठी शब्द विकिपीडियातून मोजले आहेत, जे त्याच्या योगदानकर्त्यांनी लिहिले आहे (CC BY-SA 4.0)."
     }
   }
 }
