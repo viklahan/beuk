@@ -1172,6 +1172,85 @@ pages 41–80 of 873 … on Linux that is how the kernel stops a process
 when the server runs out of memory … a smaller value [of
 PDFX_CHUNK_PAGES] needs less memory."
 
+### Beuk's own press writer (`PDFX_ENGINE=beuk`)
+
+`src/press/` turns the renderer's PDF into PDF/X-1a:2001 without
+Ghostscript. `PDFX_ENGINE` chooses: `ghostscript` (the default, the path
+described above, unchanged) or `beuk`. It has no native part and adds no
+dependency.
+
+It rebuilds each page from what the page uses and nothing else. Exact
+greys and black become DeviceGray (black ink only); every other colour,
+in page content, drawings, patterns, gradients, palettes, pictures and
+inline pictures, goes sRGB → press profile, relative colorimetric with
+black point compensation, which is what the Ghostscript recipe does
+(measured on 72 probe colours). Fonts are copied as embedded, `ToUnicode`
+and `/ActualText` included. Links, structure, metadata and transparency
+groups whose parts are all opaque are left out. The output intent and its
+keys are the ones `tools/PDFX_def.ps` states.
+
+**What it does not know, it refuses.** Operators, dictionary keys, colour
+spaces, filters and font kinds are allowlisted: anything else stops the
+page with a plain reason. Refused so far: live transparency (constant
+alpha, blend modes, soft masks, pictures with soft edges), repeating and
+conic gradients, Lab and spot colours, JPEG 2000, fonts that are not
+embedded. Only the refused pages go through Ghostscript
+(`runPdfxPages`, the same PDF/X arguments plus `-sPageList`) and are taken
+into the same file. The job result says which:
+`conversion.ghostscriptPages: [{page, reason}]`. A file it cannot read at
+all takes the old path whole, with `press.pressWriterRefused` as the
+reason. With no `GS_BIN`, a book with a refused page fails and names it.
+
+For those pages Ghostscript's own warnings count: on 10.02.1 a page with a
+conic, a repeating or a fading gradient came out with the gradient
+*missing*, exit code 0, and only "this file had errors that were repaired
+or ignored" on its output. Such a run fails the job instead of delivering
+the page. The old path (`PDFX_ENGINE=ghostscript`) does not check this.
+
+**Ink.** The writer adds up C+M+Y+K for each colour and picture sample as
+it converts: an upper bound for the page, `press.ink.method: "colours"`,
+`dpi: null`. It is not a raster. Pages Ghostscript made are rastered as
+before (`dpi` set). Ink is measured, never capped, on either path.
+
+**Process.** `run.ts` forks `child.ts`: no server secrets in its
+environment, a 1 GB JavaScript heap cap, killed at `PDFX_TIMEOUT_MS`.
+
+Measured 2026-12-25 on one 4-core cloud host shared with other work,
+Ghostscript 10.02.1, both paths from the same rendered PDF, conversion
+only (the ink raster is an extra 9.9 s for the novel on the old path and
+already inside the figure on the new one):
+
+| book | Ghostscript | press writer | file size |
+|---|---|---|---|
+| novel, 785 pages, text only | 34.3 s | 2.1 s, 135 MB peak | 6.5 → 5.7 MB |
+| novel, 572 pages, text only | 25.6 s | 2.3 s, 113 MB | 4.9 → 4.4 MB |
+| 122 pages, two photographs used throughout, bleed | 29.0 s | 9.2 s, 4.6 s of it Ghostscript on 4 pages | 10.9 → 12.1 MB |
+| sample book without its paintings, 114 pages | 52.3 s | 43.4 s, 41.3 s of it Ghostscript on 22 pages | 7.3 → 6.5 MB |
+
+(The 648 s above is another host and Ghostscript 10.00.0; it was not
+repeated. 20 of the sample's 22 pages went to Ghostscript for the
+browser's broken-picture icon, which stood where this copy lacked its
+paintings.) So the gain is the text-only and picture book without
+transparency; each page with live transparency still costs what it did.
+
+Rastered to CMYK, the sampled pages of the text-only novels are identical
+to the rendered PDF (its neutral greys as grey), pixel for pixel, on the
+new path; the old path moves single edge pixels (0.2–0.4 % of a page's pixels). Photographs differ from
+Ghostscript's by 0.1–0.4 % of full scale on average, and are stored about
+1.5 times as large (plain CMYK, where Ghostscript stores YCCK). A page with a turned line in an opaque group, which Ghostscript
+flattens to a picture without text, keeps its text. Colours agree with
+LittleCMS (`transicc`) within 0.05 % on four profiles.
+
+Checked with `qpdf --check`, `mutool`, `pdffonts`, `src/jobs/pdfinspect.ts`
+and the PDF/X-1a rules of the open Ruby gem `preflight` 0.3.0 (no message
+on any output; it lists RGB, transparency and missing keys on the inputs).
+Those rules are a narrow subset. **No full PDF/X preflight, such as
+Acrobat's or callas pdfToolbox, has been run on this writer's files, and
+no printer has taken one.** The host could not reach the pinned
+`SWOP2006_Coated3v2.icc`, so these figures used Debian's `icc-profiles`
+build of the same profile, whose bytes differ. Run a preflight on a real
+book, with the pinned profile, before making `beuk` the default.
+
 Admission is capped so one account can't flood that single worker:
 a user may hold at most `JOB_MAX_ACTIVE_PER_USER` jobs (default 2)
 queued or running at once — the next create answers **429** with the
@@ -8376,6 +8455,11 @@ src/
                   boot recovery, PDF/X output back into the archive)
                   · pdfinspect.ts (reads the converted PDF: pages, page
                   box, PDF/X declaration, font embedding, RGB left)
+  press/          Beuk's own PDF/X-1a writer (PDFX_ENGINE=beuk):
+                  run.ts (starts it, Ghostscript for refused pages) ·
+                  child.ts (its process) · convert.ts (the file) ·
+                  content.ts, image.ts, shading.ts · icc.ts · jpeg.ts,
+                  jpegread.ts · pdf.ts (reader and writer)
   housekeeping/   the M3 admin surface: admin.ts (gate) · scrub.ts
                   (secret scrubber) · lock.ts (one global lock) ·
                   registry.ts (Self-checks) · packages.ts + fixtures.ts
@@ -8404,7 +8488,8 @@ docs/             architecture.md + roadmap.md (Housekeeping Reference
                   renders these files; the public roadmap page renders
                   roadmap.md too)
 tools/            PDFX_def.ps — the PDF/X-1a definition file the
-                  pdfx job hands to Ghostscript (edit its ICC path)
+                  pdfx job hands to Ghostscript (edit its ICC path);
+                  the press writer reads the profile's path from it
 migrations/       001 users+sessions · 002 manuscripts · 003 streaks ·
                   004 exports · 005 user plan/billing · 006 housekeeping
                   · 007 founders (M4) · 008 jobs (M5) · 009 manuscript
