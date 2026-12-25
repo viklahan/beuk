@@ -77,11 +77,11 @@ renderer's Chromium then writes its pages another way than the one this was meas
 - An Indic word keeps two written syllables (aksharas: a consonant or vowel with its signs, conjuncts as one) on each side
   of a hyphen, unless its line would else stand over 1.5 times its natural spaces. Not never: in Marathi and Hindi that
   doubled the lines that loose.
-- A code ("VIE-04", "VIE-04-TLX-191") breaks after its hyphen, only where a line would else stand over twice its spaces.
-  `isCode` says what one is and everything else stays whole: Latin capitals and digits alone, each part all letters or
-  all digits and two at least, letters first, never two numbers in a row, no part a month, a time zone or a year, and in
-  two parts a number that starts with a nought. A wrong break in a date, a range, an offset or an address is worse than
-  a loose line.
+- A code ("VIE-04-TLX-191") breaks after its hyphen, only where a line would else stand over twice its spaces. `isCode`
+  says what one is and everything else stays whole: three Latin capitals and two or three Latin digits by turns, letters
+  first, three parts or more, no letters twice, none of them a month, a weekday, UTC, GMT or a Roman number. "VIE-04"
+  stays whole too, as nothing tells it from "USD-05". A wrong break in a date, a range, an offset or an address is worse
+  than a loose line.
 - Where long words leave every line loose (Tamil, Malayalam in a narrow column), the loosest line still counts most, up
   to ten times the natural space and past it; only a third hyphen in a row is worse.
 - At most two hyphens in a row. Three lines of a paragraph at the head and foot of a page, two at a high cost.

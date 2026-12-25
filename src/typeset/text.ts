@@ -63,24 +63,16 @@ function aksharas(w: string): number {
   return n;
 }
 
-/* Months, days, eras, time zones: a number after one is a date or an offset, and "UTC-" at a line's end loses its minus. */
-const DATED = new Set(('JAN FEB MAR APR MAY JUN JUL AUG SEP SEPT OCT NOV DEC JANUARY FEBRUARY MARCH APRIL JUNE JULY AUGUST SEPTEMBER OCTOBER NOVEMBER DECEMBER'
-  + ' JANUAR FEBRUAR MRZ MAI JUNI JULI OKT OKTOBER DEZ DEZEMBER JANV JANVIER FEV FEVR FEVRIER MARS AVR AVRIL JUIN JUIL JUILLET AOUT SEPTEMBRE OCTOBRE NOVEMBRE DECEMBRE'
-  + ' ENE ENERO FEBRERO MARZO ABR ABRIL MAYO JUNIO JULIO AGO AGOSTO SEPTIEMBRE OCTUBRE NOVIEMBRE DIC DICIEMBRE JANEIRO FEVEREIRO MARCO MAIO JUNHO JULHO SET SETEMBRO OUT OUTUBRO NOVEMBRO DEZEMBRO'
-  + ' GEN GENNAIO FEBBRAIO APRILE MAG MAGGIO GIU GIUGNO LUG LUGLIO SETTEMBRE OTT OTTOBRE DICEMBRE JANUARI FEBRUARI MRT MAART MEI AUGUSTUS DES DESEMBER MAJ'
-  + ' MON TUE TUES WED THU THUR THURS FRI SAT SUN AD BC CE BCE AM PM'
-  + ' UTC GMT UT TZ EST EDT ET CST CDT CT MST MDT MT PST PDT PT AKST AKDT HST AST ADT NST NDT BRT ART CLT WET WEST BST IST CET CEST EET EEST MSK TRT PKT NPT BDT ICT WIB SGT HKT JST KST AWST ACST ACDT AEST AEDT NZST NZDT SAST EAT WAT CAT').split(' '));
-/** Whether a word, the signs around it apart, is a code such as "VIE-04" or "VIE-04-TLX-191", which may go on in the next
- *  line after its hyphen. Said by what a code is, so that whatever else holds a hyphen and digits stays whole (dates,
- *  ranges, sizes, offsets, addresses, numbers in any script): Latin capitals and digits alone; every part all letters or
- *  all digits, two at least; letters first, never two numbers in a row; no part a month, a time zone or a year. In two
- *  parts the number starts with a nought, or "USD-50" and "TEMP-196" would lose a minus. */
+/* Months, weekdays, offsets, Roman numbers: three letters too, but what follows them is a date or loses its minus. */
+const DATED = /^(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC|MRZ|MAI|OKT|DEZ|FEV|AVR|ENE|ABR|AGO|DIC|SET|OUT|GEN|MAG|GIU|LUG|OTT|MRT|MEI|DES|MAJ|MON|TUE|WED|THU|FRI|SAT|SUN|UTC|GMT|[IVX]{3})$/;
+/** Whether a word, the signs around it apart, is a code such as "VIE-04-TLX-191", which may go on in the next line after
+ *  its hyphen. Said by what a code is, so that whatever else holds a hyphen and digits stays whole: three Latin capitals
+ *  and two or three Latin digits by turns, letters first, three parts or more, no letters twice, none of them DATED.
+ *  "VIE-04" stays whole as well: nothing tells it from "USD-05", which would lose a minus. */
 export function isCode(word: string): boolean {
-  const m = /^[(["'“‘«„‚¿¡]*([A-Z]{2,}(?:[-‐](?:[A-Z]{2,}|\d{2,}))+)[)\]"'”’».,;:!?।]*$/.exec(word);
-  if (!m) return false;
-  const parts = m[1].split(/[-‐]/), number = (p: string) => /^\d/.test(p);
-  if (!parts.some(number) || parts.some((p, k) => (number(p) ? (k > 0 && number(parts[k - 1])) || /^(?:1\d|20)\d\d$/.test(p) : DATED.has(p)))) return false;
-  return parts.length > 2 || parts[1].startsWith('0');
+  const m = /^[(["'“‘«„‚¿¡]*([A-Z]{3}(?:[-‐]\d{2,3}[-‐][A-Z]{3})+(?:[-‐]\d{2,3})?)[)\]"'”’».,;:!?।]*$/.exec(word);
+  const names = m?.[1].match(/[A-Z]{3}/g) ?? [];
+  return names.length > 1 && new Set(names).size === names.length && !names.some((p) => DATED.test(p));
 }
 
 /** Break places inside one word: [characters before it, adds a hyphen, penalty]. */
