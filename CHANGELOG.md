@@ -16,6 +16,11 @@ In an Arabic book, the running head now reads from the right there too, as it al
 **The page count can change, and the spine with it.** The cover maker now uses the real count instead of an estimate.
 If your last PDF had another number of pages, the new one tells you both numbers: make the cover again before you upload.
 
+**Large Print now prints at its true size.** A long word in a chapter title, wider than the page's column, could shrink a
+whole Large Print book: one 6 × 9 in novel came out at 15.5 pt instead of 18. That is mended. Such a book gets longer,
+on a small page much longer, so look at its price and cover again. If you have already published a Large Print
+edition from Beuk, please check the size of its text.
+
 ## 2026-12-25 — Books typed in old Hindi and Marathi fonts
 
 Bring a Word file or PDF typed in an old font such as Kruti Dev or Shree-Lipi, and Beuk now notices, reads the drawn

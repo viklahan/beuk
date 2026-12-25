@@ -61794,7 +61794,7 @@
       function typesetWhy(reason) {
         const r = String(reason || "").split(":")[0];
         return t("ft.why." + (["language", "script", "direction"].includes(r) ? "lang" : ["wide", "width", "shrunk"].includes(r) ? "wide" :
-          ["note", "long-note", "print-notes"].includes(r) ? "notes" : ["pages", "overflow", "depth", "print", "print-pages", "side"].includes(r) ? "fit" :
+          ["note", "long-note", "print-notes"].includes(r) ? "notes" : ["pages", "overflow", "depth", "print", "print-pages", "side", "opening"].includes(r) ? "fit" :
           ["text", "data", "missing", "error", "time", "no-body", "host"].includes(r) ? "failed" : "layout"));
       }
       /* (an empty section and a display page have no lines to set: no news) */
