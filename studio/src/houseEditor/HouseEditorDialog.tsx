@@ -12,6 +12,8 @@ import { Dialog } from '../shell/Dialog';
 import { Icon } from '../shell/Icon';
 import { suggestCut } from './suggestCut';
 import { GonePanel, InjuriesPanel, ObjectsPanel, SecretsPanel, VoiceNotesPanel, type MarksCtx, type T } from './MarksPanels';
+import { ModelPanel } from './ModelPanel';
+import { cacheBookIdFor } from './sceneCache';
 import {
   pick,
   prefersBookDismiss,
@@ -20,6 +22,7 @@ import {
   type Basis,
   type Dismissal,
   type Flag,
+  type Input,
   type Kind,
   type Person,
   type Reason,
@@ -139,6 +142,7 @@ function formatCutNote(t: T, basis: Basis | undefined): string {
 
 type Reading = {
   state: State;
+  input: Input;
   people: Person[];
   chapters: { id: string; label: string }[];
   lang: string;
@@ -163,6 +167,7 @@ function HouseEditorRoom({ onClose }: { onClose: () => void }) {
   const [always, setAlways] = useState<Dismissal[]>(() => alwaysDismissed());
   const [recent, setRecent] = useState<{ id: string; scope: 'book' | 'always' } | null>(null);
   const [suggested, setSuggested] = useState<Record<string, boolean>>({});
+  const [modelReport, setModelReport] = useState<Report | null>(null);
   useEffect(() => {
     let alive = true;
     void loadClosure().then((cl) => alive && setC(cl)).catch(() => undefined);
@@ -186,6 +191,7 @@ function HouseEditorRoom({ onClose }: { onClose: () => void }) {
     const input = bookFor(c, state, { dismissed: [], ...marks });
     return {
       state,
+      input,
       people: input.people,
       chapters: input.sections.map(({ id, label }) => ({ id, label })),
       lang: input.lang,
@@ -193,11 +199,17 @@ function HouseEditorRoom({ onClose }: { onClose: () => void }) {
       scenes: sceneCounts(c, state),
     };
   }, [c, ydoc, marksSig, turn]);
+  // Reset model-augmented report whenever the writer re-reads or edits marks
+  useEffect(() => {
+    setModelReport(null);
+  }, [marksSig, turn]);
   // the words selected in the chapter when the room was opened
   const place = useMemo(() => (got ? selectedPlace(got.state) : null), [got]);
   if (!c || !ydoc || !got) return null;
 
-  const { report, chapters } = got;
+  const { chapters } = got;
+  const report = modelReport ?? got.report;
+  const cacheBookId = cacheBookIdFor(bk.book?.id ?? 'local', ag.activeBook?.agoraBookId ?? null);
   const can = reads(got.lang);
   if (can === 'none') return <p className="ins-none">{t('ared.noLang')}</p>;
   const label = (id: string): string => chapters.find((x) => x.id === id)?.label ?? '';
@@ -323,6 +335,7 @@ function HouseEditorRoom({ onClose }: { onClose: () => void }) {
       )}
       {can === 'all' && (
         <>
+          <ModelPanel t={t} bookId={cacheBookId} input={got.input} readOnly={readOnly} onReport={setModelReport} />
           <datalist id="housePeople">{got.people.map((p) => <option key={p.id} value={p.name} />)}</datalist>
           <SecretsPanel t={t} kept={kept.secrets} ctx={ctx} save={(s) => saveSecret(ydoc, s)} remove={(id) => removeSecret(ydoc, id)} />
           <VoiceNotesPanel t={t} kept={kept.voiceNotes ?? []} ctx={ctx} save={(v) => saveVoiceNote(ydoc, v)} remove={(id) => removeVoiceNote(ydoc, id)} />

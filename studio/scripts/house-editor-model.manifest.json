@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "revision": "",
+  "license": "",
+  "credit": "",
+  "basePath": "",
+  "cacheKey": "",
+  "modelFile": "",
+  "cardFile": "",
+  "sourceUrl": "",
+  "onnxruntimeWebVersion": "1.31.1",
+  "checks": {
+    "object": false,
+    "injury": false,
+    "position": false,
+    "secret": false,
+    "voice": false,
+    "pacing": false,
+    "opening": false,
+    "filter": false
+  },
+  "files": [],
+  "ortFiles": []
+}

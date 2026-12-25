@@ -8048,6 +8048,19 @@ folder and its mount, so here it is the house editor. Her name reaches the page 
   via `whoIs()`). All model-backed checks (`object`, `injury`, `position`, `secret`, `voice`, `pacing`, `opening`,
   `filter`) sit behind per-check switches (`DEFAULT_CHECKS`), all `false` by default; with every switch off,
   `readBookWithEngine()` returns Part 1's exact `read()` report.
+- Part 3 on-device model runner (`studio/src/houseEditor/model/`, `ModelPanel.tsx`, `studio/scripts/house-editor-model.manifest.json`,
+  `fetch-house-editor-model.mjs`, `make-house-editor-manifest.mjs`): copies dictation's same-origin download and worker
+  pattern without modifying dictation. The committed manifest is empty (no revision, no files, every check `false`);
+  while empty, no download button, no worker, no network request, and no mention of a model appear in the interface.
+  With a filled manifest, `model/manifest.ts` downloads and SHA-256-verifies weights strictly from same-origin
+  `/studio/house-editor-model/<revision>/` into Cache API bucket `beuk-house-editor-model-<revision>` (marker
+  `beuk.houseEditorModel.v1` in `localStorage`) and can remove them cleanly; `model/card.ts` reads label orders from
+  the card JSON and refuses rehearsal models or unknown labels; `model/offsets.ts` rebuilds UTF-16 character offsets
+  from ModernBERT GPT-2 byte-level tokens (snapping split multi-byte characters/emoji to whole code points) and pads
+  inputs to a multiple of 8 up to 512 tokens; `model/worker.ts` (excluded from offline precache by `worker-*.js`) runs
+  WebGPU first and falls back to single-threaded WASM in a fresh worker on failure (`model/client.ts`). Weights are
+  git-ignored (`/studio/public/house-editor-model/`) and never committed; protected-file diffs are documented in
+  `studio/src/houseEditor/WIRING.md`.
 - `store.ts` keeps dismissals (with optional `reason`: `meant`/`voice`/`fixed`, `basis`, and date `at`), secrets, voice
   notes, injuries, objects and gone marks in `meta.houseEditor` (docs/book-format.md): no table, no account, and they
   work in a book that lives on the device only. Dismissing still takes one tap, with optional one-tap reasons offered
