@@ -15,6 +15,8 @@ type Curve = readonly (readonly [number, number])[];
 const LOOSE: Curve = [[0, 100], [1, 97], [3, 91], [5, 86], [10, 74], [20, 56], [30, 42], [45, 24], [70, 0]];
 /** Lines over twice the natural space are the ones a reader sees from arm's length: each percent takes these points more. */
 const GAPING = 4, GAPING_MOST = 24;
+/* Letters opened, squeezed or stretched to fill a line count in the same coin (measure.ts, letter fit): a setter cannot buy
+ * even word spaces with them. Only what nobody sees is free. */
 /** Of the page turns inside a paragraph, the percentage that strand a line. A last line alone at the top of a page counts
  *  in full, a first line alone at the foot half: style books forgive the second more easily. Two lines are never counted. */
 const STRANDED: Curve = [[0, 100], [2, 94], [5, 85], [10, 73], [20, 55], [35, 35], [60, 10], [100, 0]];
@@ -40,8 +42,8 @@ export function gradeBook(r: Measured & { ok: true }): Graded {
   const m = r.measures, parts: GradePart[] = [];
   const add = (key: GradePart['key'], weight: number, score: number | null, why = '') => parts.push({ key, weight, score: score === null ? null : Math.round(Math.max(0, Math.min(100, score))), why });
 
-  const w = m.words;
-  add('spacing', 45, m.setting === 'justified' ? onCurve(LOOSE, 100 * w.over150.share) - Math.min(GAPING_MOST, GAPING * 100 * w.over200.share) : null,
+  const w = m.words, per = (n: number) => (w.lines ? (100 * n) / w.lines : 0);
+  add('spacing', 45, m.setting === 'justified' ? onCurve(LOOSE, per(w.over150.count + m.letters.asLoose)) - Math.min(GAPING_MOST, GAPING * per(w.over200.count + m.letters.asGaping)) : null,
     'The text is ragged right, so its word spaces do not stretch.');
 
   const stranded = m.widows.one + m.orphans.one / 2;

@@ -191,6 +191,8 @@ function numbers(m) {
     ['loose', set ? pct(m.words.over150) : no, best(0.1)],
     ['gaping', set ? pct(m.words.over200) : no, best(0)],
     ['worst', set ? [say('times', { x: num(m.words.worst, 1) })] : no, say('times', { x: num(1.6, 1) })],
+    ['letters', set ? pct(m.letters.marked) : no, best(0)],
+    ['jumps', set && m.letters.jumps.of ? pct(m.letters.jumps) : no, best(0)],
     ['widows', turns ? lone(m.widows.one) : no, say('of', { n: 0, of: 56 })],
     ['orphans', turns ? lone(m.orphans.one) : no, say('of', { n: 0, of: 56 })],
     ['uneven', !m.columns && m.uneven.of ? pct(m.uneven) : no, best(2.9)],
@@ -231,8 +233,19 @@ function pictures(doc, m, faults) {
     out.push(shows('lines', 'linesNote', [list, more]));
   }
 
+  /* lines filled by moving or reshaping the letters */
+  const letters = of('letters').sort((a, b) => b.value - a.value || a.pdfPage - b.pdfPage).slice(0, 4);
+  if (letters.length) {
+    out.push(shows('letters', 'lettersNote', [el('div.line-list', letters.map((f) => {
+      const cap = lettersCap(f);
+      const c = el('canvas', null, { role: 'img', 'aria-label': `${cap} ${f.text}` });
+      jobs.push(() => drawLine(doc, c, f, m.body.leading));
+      return el('figure', [c, el('figcaption', cap)]);
+    }))]));
+  }
+
   /* the worst pages: the most, and the worst, faults on one page */
-  const weigh = { loose: (f) => 0.5 + Math.min(2, f.value - 1.5), tight: () => 0.5, ladder: () => 2, widow: () => 3, orphan: () => 1.5, runt: () => 0.7, uneven: () => 1.5, short: () => 0 };
+  const weigh = { loose: (f) => 0.5 + Math.min(2, f.value - 1.5), tight: () => 0.5, letters: () => 0.5, ladder: () => 2, widow: () => 3, orphan: () => 1.5, runt: () => 0.7, uneven: () => 1.5, short: () => 0 };
   const byPage = new Map();
   for (const f of faults) { const p = byPage.get(f.pdfPage) ?? { page: f.pdfPage, faults: [], weight: 0 }; if (f.kind !== 'short') { p.faults.push(f); p.weight += weigh[f.kind](f); } byPage.set(f.pdfPage, p); }
   const pages = [...byPage.values()].filter((p) => p.faults.length > 1).sort((a, b) => b.weight - a.weight || a.page - b.page).slice(0, 3);
@@ -286,11 +299,20 @@ function pictures(doc, m, faults) {
 
 const shows = (head, note, inside) => el('section.wrap.shows', [el('h2', say(head)), note ? el('p', say(note)) : null, ...inside]);
 
+/** What was done to a line's letters: of moving and reshaping, the one that shows more (0.010 em shows as 3% does). */
+function lettersCap(f) {
+  const { track, scale, above } = f.fit;
+  if (above) return say('stepCap', { page: f.pdfPage });
+  const moved = Math.abs(track) / 0.01 >= Math.abs(scale) / 0.03;
+  const key = moved ? (track > 0 ? 'openedCap' : 'squeezedCap') : scale > 0 ? 'widenedCap' : 'narrowedCap';
+  return say(key, { page: f.pdfPage, x: num(100 * Math.abs(moved ? track : scale), 1) });
+}
+
 /** "4 loose lines, 1 run of hyphens" */
 function list(faults) {
   const n = new Map();
   for (const f of faults) n.set(f.kind, (n.get(f.kind) ?? 0) + 1);
-  const said = ['loose', 'tight', 'ladder', 'widow', 'orphan', 'runt', 'uneven'].filter((k) => n.has(k)).map((k) => say(`n.${k}`, { n: n.get(k) }));
+  const said = ['loose', 'tight', 'letters', 'ladder', 'widow', 'orphan', 'runt', 'uneven'].filter((k) => n.has(k)).map((k) => say(`n.${k}`, { n: n.get(k) }));
   return new Intl.ListFormat(DATA.lang, { type: 'unit', style: 'long' }).format(said);
 }
 
@@ -327,6 +349,7 @@ function drawPage(doc, canvas, pageNo, faults) {
 function marks(ctx, f) {
   if (f.gaps) { for (const [x0, x1] of f.gaps) if (x1 > x0) fill(ctx, { ...f.box, x0, x1 }, 0.42); return; }
   if (f.kind === 'ladder') return fill(ctx, { ...f.box, x0: f.box.x1 - 0.12 * (f.box.x1 - f.box.x0) }, 0.3);
+  if (f.kind === 'letters') return fill(ctx, f.box, 0.16); // whole paragraphs can be marked, so lightly
   if (f.kind !== 'uneven') return fill(ctx, { ...f.box, x0: f.box.x0 - 2, x1: f.box.x1 + 2 }, 0.3);
   fill(ctx, f.box, 0.2);
   ctx.strokeStyle = `rgb(${MARK})`;
