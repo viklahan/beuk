@@ -5370,6 +5370,13 @@ everything it does. What else it takes care of:
   mount; a `git pull` replaces the file and the running Caddy would keep
   the old one. The script restarts Caddy when the file it sees differs
   from the tree's, and otherwise runs `caddy reload`.
+- **No step waits for ever.** The images are built first, without a limit.
+  After that every docker command has one: `UP_TIMEOUT` (300 s) for
+  `docker compose up -d`, `EXEC_TIMEOUT` (30 s) for the short ones. If
+  `up` overruns, the script checks that every service runs on the image
+  just built and that the app carries the new build stamp, and stops the
+  deploy if not. If a Caddy check or reload overruns, it restarts Caddy.
+  Each step is named before it starts, so a stall shows where it is.
 - **Refuses a dev override.** `docker-compose.override.yml`
   (start-local.ps1's dev file: Caddy on port 8090) is loaded
   automatically by any bare `docker compose` command; the script stops

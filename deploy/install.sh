@@ -40,6 +40,12 @@
 #   INSTALL_TOOLS       default 1; set 0 to skip EPUBCheck/Ghostscript
 #   EPUBCHECK_VERSION   default 5.4.0; a box holding another version is
 #                       switched to it (deploy/epubcheck-sync.sh)
+#   UP_TIMEOUT          default 300: seconds `docker compose up -d` may take
+#                       after the images are built (it waits for the health
+#                       checks). Past it the script stops waiting and checks
+#                       the containers itself
+#   EXEC_TIMEOUT        default 30: the same limit for each short docker
+#                       command after that
 #
 # Idempotent: safe to re-run (e.g. after editing knobs) — it rebuilds and
 # restarts the stack with the current tree and .env.
@@ -71,6 +77,8 @@ DEPLOY_DOMAIN="${DEPLOY_DOMAIN:-beuk.studio}"
 APP_TIMEZONE="${APP_TIMEZONE:-UTC}"
 INSTALL_TOOLS="${INSTALL_TOOLS:-1}"
 EPUBCHECK_VERSION="${EPUBCHECK_VERSION:-5.4.0}"
+UP_TIMEOUT="${UP_TIMEOUT:-300}"
+EXEC_TIMEOUT="${EXEC_TIMEOUT:-30}"
 
 log()  { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 note() { printf '   %s\n' "$*"; }
@@ -110,6 +118,21 @@ else
   die "Docker Compose plugin not found. Install docker-compose-plugin and re-run."
 fi
 note "compose: $(${COMPOSE} version 2>/dev/null | head -n 1)"
+
+# compose_within SECONDS ARGS… — `docker compose ARGS` that cannot wait for
+# ever: 124 or 137 when it was stopped for taking too long (see timed_out).
+#   • `timeout` runs INSIDE sudo: sudo does not pass on a signal that comes
+#     from its own process group, so a timeout around it would not stop docker.
+#   • --foreground keeps Ctrl+C working and lets compose draw on the terminal.
+#   • Never call it in $(…) or a pipe: a killed docker can leave its compose
+#     plugin behind holding the pipe open, and the shell would wait on that.
+compose_within() {
+  local secs="$1"; shift
+  ${SUDO} timeout --foreground -k 10 "${secs}" ${COMPOSE#"${SUDO} "} "${COMPOSE_FILES[@]}" "$@" </dev/null
+}
+timed_out() { [ "$1" -eq 124 ] || [ "$1" -eq 137 ]; }
+CMD_OUT="$(mktemp)"
+trap 'rm -f "${CMD_OUT}"' EXIT
 
 # ── 2. .env ──────────────────────────────────────────────────────────────────
 log "Configuration (.env)"
@@ -273,7 +296,40 @@ set_env COMPOSE_FILE "${COMPOSE_FILE_LIST}"
 
 # ── 5. Up ────────────────────────────────────────────────────────────────────
 log "Starting the stack"
-${COMPOSE} "${COMPOSE_FILES[@]}" up -d --build
+# Built on its own first, so the time limit below covers starting, not building.
+${COMPOSE} "${COMPOSE_FILES[@]}" build
+
+# After `up` was stopped for taking too long: is every service running, on
+# the image just built? A container still on the old image is a failed deploy.
+stack_is_current() {
+  local svc id want have
+  compose_within "${EXEC_TIMEOUT}" config --services > "${CMD_OUT}" || return 1
+  local services; services="$(cat "${CMD_OUT}")"
+  [ -n "${services}" ] || return 1
+  for svc in ${services}; do
+    compose_within "${EXEC_TIMEOUT}" ps -q --status running "${svc}" > "${CMD_OUT}" || return 1
+    id="$(head -n 1 "${CMD_OUT}")"
+    [ -n "${id}" ] || { warn "${svc} is not running"; return 1; }
+    ${SUDO} timeout --foreground -k 10 "${EXEC_TIMEOUT}" docker inspect -f '{{.Image}} {{.Config.Image}}' "${id}" > "${CMD_OUT}" </dev/null || return 1
+    read -r have want < "${CMD_OUT}"
+    ${SUDO} timeout --foreground -k 10 "${EXEC_TIMEOUT}" docker image inspect -f '{{.Id}}' "${want}" > "${CMD_OUT}" </dev/null || return 1
+    [ "${have}" = "$(cat "${CMD_OUT}")" ] || { warn "${svc} still runs its previous image"; return 1; }
+  done
+  # The stamp is new with every commit, also when no image changed.
+  compose_within "${EXEC_TIMEOUT}" exec -T app printenv BUILD_STAMP > "${CMD_OUT}" || return 1
+  [ "$(cat "${CMD_OUT}")" = "$(get_env BUILD_STAMP)" ] || { warn "app still runs the previous build"; return 1; }
+}
+
+note "starting the containers (up to ${UP_TIMEOUT}s)…"
+RC=0
+compose_within "${UP_TIMEOUT}" up -d || RC=$?
+if timed_out "${RC}"; then
+  warn "'docker compose up -d' had not returned after ${UP_TIMEOUT}s — stopped waiting; checking the containers"
+  stack_is_current || die "the stack did not start completely. Inspect with: ${COMPOSE} ps   then re-run this script (UP_TIMEOUT=900 allows more time)"
+  note "every service is running on the image just built — carrying on"
+elif [ "${RC}" -ne 0 ]; then
+  die "'docker compose up -d' failed (exit ${RC}) — see its output above"
+fi
 
 # Caddyfile is a single-file bind mount: `git pull`/`git checkout`
 # replace the file (new inode), and a running Caddy keeps reading the
@@ -281,25 +337,45 @@ ${COMPOSE} "${COMPOSE_FILES[@]}" up -d --build
 # not change (measured in the round-6 rehearsal). Restart Caddy when the
 # file it sees differs from the tree's.
 HOST_CADDY_SHA="$(sha256sum Caddyfile | cut -d' ' -f1)"
-LIVE_CADDY_SHA="$(${COMPOSE} "${COMPOSE_FILES[@]}" exec -T caddy sha256sum /etc/caddy/Caddyfile 2>/dev/null | cut -d' ' -f1 || true)"
+note "asking Caddy which Caddyfile it sees…"
+RC=0
+compose_within "${EXEC_TIMEOUT}" exec -T caddy sha256sum /etc/caddy/Caddyfile > "${CMD_OUT}" 2>/dev/null || RC=$?
+if timed_out "${RC}"; then warn "no answer from the caddy container after ${EXEC_TIMEOUT}s"; fi
+LIVE_CADDY_SHA="$(cut -d' ' -f1 "${CMD_OUT}")"
+restart_caddy() {
+  compose_within "$((EXEC_TIMEOUT * 2))" restart caddy \
+    || die "Caddy did not restart. Run it by hand: ${COMPOSE} restart caddy"
+}
 # Same file but edited in place (same inode): the container sees the new
 # text, yet Caddy only reads it on (re)load — so reload it gracefully
 # (identical config = no reload; only --force reloads that).
 # https://caddyserver.com/docs/command-line#caddy-reload
 if [ "${HOST_CADDY_SHA}" != "${LIVE_CADDY_SHA}" ]; then
-  note "Caddyfile changed — restarting Caddy so it loads the new one"
-  ${COMPOSE} "${COMPOSE_FILES[@]}" restart caddy
+  note "Caddy does not have the current Caddyfile — restarting it"
+  restart_caddy
 else
-  ${COMPOSE} "${COMPOSE_FILES[@]}" exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1     && note "Caddy config reloaded"     || warn "caddy reload failed — check: ${COMPOSE} logs --tail=50 caddy"
+  note "reloading Caddy's config…"
+  RC=0
+  compose_within "${EXEC_TIMEOUT}" exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || RC=$?
+  if [ "${RC}" -eq 0 ]; then
+    note "Caddy config reloaded"
+  elif timed_out "${RC}"; then
+    warn "caddy reload had not returned after ${EXEC_TIMEOUT}s — restarting Caddy instead"
+    restart_caddy
+  else
+    warn "caddy reload failed — check: ${COMPOSE} logs --tail=50 caddy"
+  fi
 fi
 
 # ── 6. Health ────────────────────────────────────────────────────────────────
 log "Health check"
 HEALTH=""
-for i in $(seq 1 30); do
-  if HEALTH="$(${COMPOSE} "${COMPOSE_FILES[@]}" exec -T app node -e \
+HEALTH_UNTIL=$((SECONDS + 60))
+while [ "${SECONDS}" -lt "${HEALTH_UNTIL}" ]; do
+  if compose_within "${EXEC_TIMEOUT}" exec -T app node -e \
       "fetch('http://127.0.0.1:3000/api/health').then(r=>r.text()).then(t=>{console.log(t)}).catch(()=>process.exit(1))" \
-      2>/dev/null)"; then
+      > "${CMD_OUT}" 2>/dev/null; then
+    HEALTH="$(cat "${CMD_OUT}")"
     break
   fi
   HEALTH=""
@@ -308,7 +384,7 @@ done
 if [ -n "${HEALTH}" ]; then
   note "app /api/health answered: ${HEALTH}"
 else
-  ${COMPOSE} "${COMPOSE_FILES[@]}" ps || true
+  compose_within "${EXEC_TIMEOUT}" ps || true
   die "the app did not answer /api/health within ~60s. Inspect with: ${COMPOSE} logs --tail=100 app"
 fi
 
