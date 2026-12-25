@@ -49,6 +49,8 @@ export interface PageSetup {
   height: number; pitch: number;
   /** True when the section starts on a left-hand page (an even page number). */
   verso: boolean;
+  /** Depth under the last item: the padding of the boxes that close there. */
+  tail?: number;
   notes?: NoteRoom;
 }
 
@@ -242,7 +244,7 @@ export function paginate(items: Item[], setup: PageSetup, o: TypesetOptions): Pa
       } else combos = combos.map((c) => ({ extra: c.extra, cost: c.cost, picks: { item: j, v: vs[0], prev: c.picks } }));
       if (h + combos[0].extra - shrink > height + EPS) break;
     }
-    if (j >= items.length) close(items.length, -1, 0, h, 0, refsBefore[items.length], 'end');
+    if (j >= items.length) close(items.length, -1, 0, h + (setup.tail ?? 0), 0, refsBefore[items.length], 'end');
     if (!closed && spare) push(spare);
   };
 

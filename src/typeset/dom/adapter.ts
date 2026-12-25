@@ -90,6 +90,7 @@ export function typesetCss(g: Geometry): string {
   const px = (v: number) => Math.round(v * 1000) / 1000 + 'px';
   return [
     '.bk-l { display: block; white-space: nowrap; text-indent: 0; text-align-last: justify; hyphens: manual; -webkit-hyphens: manual; }',
+    '.bk-l * { white-space: inherit; }',
     '.bk-l.bk-e, .bk-r .bk-l { text-align-last: auto; }',
     '.bk-h::after { content: "\\2010"; }',
     '.bk-m::after { content: "-"; }',
@@ -632,6 +633,7 @@ class Reader {
       const before = b.opens.map((e) => this.css(e).breakBefore), after = prev ? prev.closes.map((e) => this.css(e).breakAfter) : [];
       const marks = before.concat(after);
       it.breakBefore = prev && (marks.some((v) => FORCE.test(v)) || this.pageName(prev.el) !== this.pageName(b.el)) ? 'page' : b.beside || marks.some((v) => AVOID.test(v)) ? 'avoid' : 'auto';
+      if (prev && it.breakBefore === 'page') b.margin = this.ownMargin(b.opens); // the space under the block before it stays on the page before
       if (!prev || it.breakBefore === 'page') { opening = true; it.sink = true; it.before = b.margin + it.head; it.head = 0; }
       if (!b.lead && b.margin > 0.12 * pitch) {
         it.stretch = Math.min(0.55 * b.margin, 0.95 * pitch);
@@ -641,6 +643,19 @@ class Reader {
       opening = !!it.sink && it.whole;
       prev = b; prevBox = box;
     }
+    if (prev) this.tail = Math.max(0, prev.closes[0].getBoundingClientRect().bottom - prevBox.bottom);
+  }
+  /** What stands under the last block: the padding of the boxes that end with it. */
+  tail = 0;
+  /** The margin above an element that starts a page: its own and those of what opens with it, as they collapse. */
+  private ownMargin(opens: Element[]): number {
+    let up = 0, down = 0;
+    for (const e of opens) {
+      const c = this.css(e), v = num(c.marginTop);
+      up = Math.max(up, v); down = Math.min(down, v);
+      if (num(c.paddingTop) || num(c.borderTopWidth)) break;
+    }
+    return up + down;
   }
   /** The named page an element is on (`page: plateleaf`): a change of name is a page break, as if asked for. */
   private pageName(el: Element): string {
@@ -810,6 +825,7 @@ export function typeset(req: Request): Report {
   const secs = new Map<string, Element>();
   for (const e of Array.from(body.children)) if (e.tagName === 'SECTION') secs.set(e.id, e);
   const read = new Map<string, Block[]>();
+  const tails = new Map<string, number>();
   const undo = new Map<string, Array<() => void>>();
   const tall = new Map<string, number>();
   for (const s of req.sections) {
@@ -829,6 +845,7 @@ export function typeset(req: Request): Report {
       }
       const reader = new Reader(el, g, o, m, langOf, new Set(s.notes ? s.notes.refs : []));
       read.set(s.id, reader.read());
+      tails.set(s.id, reader.tail);
       undo.set(s.id, reader.undo);
     } catch (e) {
       if (!(e instanceof Unsupported)) throw e;
@@ -849,7 +866,7 @@ export function typeset(req: Request): Report {
     const el = secs.get(s.id)!;
     const items = blocks.map((b) => b.item);
     const room: NoteRoom | undefined = s.notes ? { heights: s.notes.heights as number[], line: s.notes.line, sep: s.notes.sep, cap: s.notes.cap } : undefined;
-    const paged = o.pages.on ? paginate(items, { height: g.height, pitch, verso: start % 2 === 1, notes: room }, o) : null;
+    const paged = o.pages.on ? paginate(items, { height: g.height, pitch, verso: start % 2 === 1, tail: tails.get(s.id), notes: room }, o) : null;
     if (!paged) { report.left.push({ id: s.id, reason: 'pages' }); next = start + (s.pages ?? 1); continue; }
     const text = el.textContent;
     write(blocks, paged, g, o, report.stats);

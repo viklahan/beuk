@@ -73,6 +73,9 @@ const NO_SPACE = 1e9; // one word alone on a line it does not fill: worse than a
 const WORST = 4e9; // however loose a line is, it is better than one that runs out of the measure
 const OVERFULL = 1e11;
 
+/** px a last line set at its natural width must have to spare: the browser's own sum of its widths may differ by less. */
+const HAIR = 0.25;
+
 /** The least gap between two words of a closed-up line, em: under about 0.155 PDF readers no longer see a space there,
  *  and copied text runs together (measured with poppler: 0.15 fails, 0.16 holds). */
 const LEAST_GAP = 0.165;
@@ -100,7 +103,7 @@ export function fitLine(p: Paragraph, o: TypesetOptions, a: Break, b: Break, wid
   }
   const room = width + b.hangEnd + (first ? 0 : a.hangStart);
   const d = room - natural;
-  if (last && d >= 0) {
+  if (last && d >= HAIR) {
     return { cost: natural < 2.2 * p.em && !first ? RUNT : 0, space: 0, letter: 0, ratio: 1, look: 1, over: false };
   }
   const c = b.lettersEnd - a.lettersNext;

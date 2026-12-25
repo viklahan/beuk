@@ -169,6 +169,7 @@ var beukTypeset = (() => {
   var NO_SPACE = 1e9;
   var WORST = 4e9;
   var OVERFULL = 1e11;
+  var HAIR = 0.25;
   var LEAST_GAP = 0.165;
   var OPEN_FROM = 1.36;
   var CLOSE = 0.2;
@@ -185,7 +186,7 @@ var beukTypeset = (() => {
     }
     const room = width + b.hangEnd + (first ? 0 : a.hangStart);
     const d = room - natural;
-    if (last && d >= 0) {
+    if (last && d >= HAIR) {
       return { cost: natural < 2.2 * p.em && !first ? RUNT : 0, space: 0, letter: 0, ratio: 1, look: 1, over: false };
     }
     const c = b.lettersEnd - a.lettersNext;
@@ -566,7 +567,7 @@ var beukTypeset = (() => {
         } else combos = combos.map((c) => ({ extra: c.extra, cost: c.cost, picks: { item: j, v: vs[0], prev: c.picks } }));
         if (h + combos[0].extra - shrink > height + EPS) break;
       }
-      if (j >= items.length) close(items.length, -1, 0, h, 0, refsBefore[items.length], "end");
+      if (j >= items.length) close(items.length, -1, 0, h + (setup.tail ?? 0), 0, refsBefore[items.length], "end");
       if (!closed && spare) push(spare);
     };
     for (let i = 0; i < items.length; i++) {
@@ -918,6 +919,7 @@ var beukTypeset = (() => {
     const px2 = (v) => Math.round(v * 1e3) / 1e3 + "px";
     return [
       ".bk-l { display: block; white-space: nowrap; text-indent: 0; text-align-last: justify; hyphens: manual; -webkit-hyphens: manual; }",
+      ".bk-l * { white-space: inherit; }",
       ".bk-l.bk-e, .bk-r .bk-l { text-align-last: auto; }",
       '.bk-h::after { content: "\\2010"; }',
       '.bk-m::after { content: "-"; }',
@@ -1451,6 +1453,7 @@ var beukTypeset = (() => {
         const before = b.opens.map((e) => this.css(e).breakBefore), after = prev ? prev.closes.map((e) => this.css(e).breakAfter) : [];
         const marks = before.concat(after);
         it.breakBefore = prev && (marks.some((v) => FORCE.test(v)) || this.pageName(prev.el) !== this.pageName(b.el)) ? "page" : b.beside || marks.some((v) => AVOID.test(v)) ? "avoid" : "auto";
+        if (prev && it.breakBefore === "page") b.margin = this.ownMargin(b.opens);
         if (!prev || it.breakBefore === "page") {
           opening = true;
           it.sink = true;
@@ -1465,6 +1468,20 @@ var beukTypeset = (() => {
         prev = b;
         prevBox = box;
       }
+      if (prev) this.tail = Math.max(0, prev.closes[0].getBoundingClientRect().bottom - prevBox.bottom);
+    }
+    /** What stands under the last block: the padding of the boxes that end with it. */
+    tail = 0;
+    /** The margin above an element that starts a page: its own and those of what opens with it, as they collapse. */
+    ownMargin(opens) {
+      let up = 0, down = 0;
+      for (const e of opens) {
+        const c = this.css(e), v = num2(c.marginTop);
+        up = Math.max(up, v);
+        down = Math.min(down, v);
+        if (num2(c.paddingTop) || num2(c.borderTopWidth)) break;
+      }
+      return up + down;
     }
     /** The named page an element is on (`page: plateleaf`): a change of name is a page break, as if asked for. */
     pageName(el) {
@@ -1636,6 +1653,7 @@ body > section { display: flow-root; }`;
     const secs = /* @__PURE__ */ new Map();
     for (const e of Array.from(body.children)) if (e.tagName === "SECTION") secs.set(e.id, e);
     const read = /* @__PURE__ */ new Map();
+    const tails = /* @__PURE__ */ new Map();
     const undo = /* @__PURE__ */ new Map();
     const tall = /* @__PURE__ */ new Map();
     for (const s of req.sections) {
@@ -1657,6 +1675,7 @@ body > section { display: flow-root; }`;
         }
         const reader = new Reader(el, g, o, m, langOf, new Set(s.notes ? s.notes.refs : []));
         read.set(s.id, reader.read());
+        tails.set(s.id, reader.tail);
         undo.set(s.id, reader.undo);
       } catch (e) {
         if (!(e instanceof Unsupported)) throw e;
@@ -1682,7 +1701,7 @@ body > section { display: flow-root; }`;
       const el = secs.get(s.id);
       const items = blocks.map((b) => b.item);
       const room = s.notes ? { heights: s.notes.heights, line: s.notes.line, sep: s.notes.sep, cap: s.notes.cap } : void 0;
-      const paged = o.pages.on ? paginate(items, { height: g.height, pitch, verso: start % 2 === 1, notes: room }, o) : null;
+      const paged = o.pages.on ? paginate(items, { height: g.height, pitch, verso: start % 2 === 1, tail: tails.get(s.id), notes: room }, o) : null;
       if (!paged) {
         report.left.push({ id: s.id, reason: "pages" });
         next = start + (s.pages ?? 1);
