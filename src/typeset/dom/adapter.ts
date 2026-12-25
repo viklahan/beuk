@@ -135,7 +135,7 @@ export function typesetCss(g: Geometry): string {
 
 /* ------------------------------ measuring text ------------------------------ */
 
-interface Style { css: CSSStyleDeclaration; key: string; upper: 0 | 1 | 2; plain: boolean; hyphenChar: string }
+interface Style { css: CSSStyleDeclaration; lang: string; key: string; upper: 0 | 1 | 2; plain: boolean; hyphenChar: string }
 
 class Measurer {
   private styles: Style[] = [];
@@ -151,7 +151,7 @@ class Measurer {
     this.host = document.createElement('div');
     this.host.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden';
     this.probe = document.createElement('span');
-    this.host.append(this.probe);
+    this.host.append(this.probe, this.ctx.canvas);
     root.append(this.host);
   }
   done(): void { this.host.remove(); }
@@ -163,14 +163,16 @@ class Measurer {
     const f = [css.fontStyle, css.fontWeight, css.fontStretch, css.fontSize, css.fontFamily].join(' ');
     const more = [css.fontVariantCaps, css.fontKerning, css.letterSpacing, css.wordSpacing, css.textTransform].join('|');
     const rare = [css.fontFeatureSettings, css.fontVariantNumeric, css.fontVariantLigatures, css.fontVariantEastAsian, css.fontVariantPosition, css.fontVariantAlternates, css.fontVariationSettings, css.fontSizeAdjust].join('|');
-    const key = f + '|' + more + '|' + rare;
+    // (where the font lacks a letter the browser takes another font by the language, and a font may have other letters for it)
+    const lang = el.closest('[lang]')?.getAttribute('lang') ?? '';
+    const key = f + '|' + more + '|' + rare + '|' + lang;
     let id = this.byKey.get(key);
     if (id === undefined) {
       id = this.styles.length;
       const plain = [css.fontFeatureSettings, css.fontVariantNumeric, css.fontVariantLigatures, css.fontVariantEastAsian, css.fontVariantPosition ?? 'normal', css.fontVariantAlternates ?? 'normal', css.fontVariationSettings].every((v) => v === 'normal' || v === undefined)
         && (css.fontSizeAdjust === undefined || css.fontSizeAdjust === 'none') && css.fontStretch === '100%';
       const live = this.freeze(css);
-      this.styles.push({ css: live, key, upper: css.textTransform === 'uppercase' ? 1 : css.textTransform === 'lowercase' ? 2 : 0, plain, hyphenChar: '‐' });
+      this.styles.push({ css: live, lang, key, upper: css.textTransform === 'uppercase' ? 1 : css.textTransform === 'lowercase' ? 2 : 0, plain, hyphenChar: '‐' });
       this.widths.push(new Map());
       this.byKey.set(key, id);
       this.styles[id].hyphenChar = this.hyphenOf(id);
@@ -188,6 +190,7 @@ class Measurer {
   }
   private byLayout(id: number, text: string, extra = ''): number {
     this.probe.style.cssText = this.styles[id].css.cssText + ';position:absolute;white-space:pre;text-indent:0;' + extra;
+    this.probe.lang = this.styles[id].lang;
     this.probe.textContent = text;
     return this.probe.getBoundingClientRect().width;
   }
@@ -207,7 +210,10 @@ class Measurer {
     const st = this.styles[id];
     if (st.plain) {
       if (this.current !== id) {
-        const c = this.ctx as unknown as { font: string; fontVariantCaps: string; letterSpacing: string; wordSpacing: string; fontKerning: string };
+        const c = this.ctx as unknown as { font: string; lang?: string; fontVariantCaps: string; letterSpacing: string; wordSpacing: string; fontKerning: string };
+        // (a canvas in the page has its own element's language, where the drawing itself cannot be told one yet)
+        this.ctx.canvas.lang = st.lang;
+        if ('lang' in c) c.lang = st.lang || 'inherit';
         c.font = [st.css.fontStyle, st.css.fontWeight, st.css.fontSize, st.css.fontFamily].join(' ');
         c.fontKerning = st.css.fontKerning || 'auto';
         c.fontVariantCaps = st.css.fontVariantCaps || 'normal';

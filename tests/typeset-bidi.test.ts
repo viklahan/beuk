@@ -209,11 +209,9 @@ describe('lines of both directions, in the browser', { skip, timeout: 180_000 },
 
   for (const lang of ['ur', 'ks', 'sd', 'ar', 'fa', 'he']) {
     test(`a right-to-left book (${lang})`, async () => {
-      // (one language tag for all: a font may have other letters for Urdu or Kashmiri, and those are measured without them)
-      const html = book(lang === 'he' ? 'he' : 'ar', 'rtl', [...[7, 8, 9, 10, 11, 12].map((seed) => paragraphs(lang, 10, [...MIXED, ...EAST], seed)), paragraphs('en', 6, [...MIXED, WORDS[lang].slice(0, 30)], 3)]);
+      const html = book(lang, 'rtl', [...[7, 8, 9, 10, 11, 12].map((seed) => paragraphs(lang, 10, [...MIXED, ...EAST], seed)), paragraphs('en', 6, [...MIXED, WORDS[lang].slice(0, 30)], 3)]);
       const { seen, report } = await set(html);
-      // (a font whose letters come out wider than they were measured costs a section its setting: safe, and another matter)
-      assert.deepEqual(report.left.filter((x) => !/^wid/.test(x.reason)), []);
+      assert.deepEqual(report.left, []);
       assert.ok(seen.mixed > 150, `${seen.mixed} lines of both directions`);
       assert.equal(seen.wrong.length, 0, `${seen.wrong.length} of ${seen.lines} lines, such as\n${seen.wrong.slice(0, 5).join('\n')}`);
       assert.deepEqual(seen.astray, [], 'a hyphen at the wrong end of its word');
@@ -229,8 +227,7 @@ describe('lines of both directions, in the browser', { skip, timeout: 180_000 },
     test(`a left-to-right book that quotes ${lang}`, async () => {
       const w = WORDS[lang].split(' '), quotes = Array.from({ length: 12 }, (_, k) => w.slice(k, k + 3 + (k % 5)).join(' ') + (k % 3 ? '' : ' 14-16, ' + w[k + 1]));
       const { seen, report } = await set(book('en', 'ltr', [11, 12, 13, 14, 15, 16, 17].map((seed) => paragraphs('en', 10, [...quotes, ...quotes, ...EAST, '48.20 kg'], seed))));
-      // (a font whose letters come out wider than they were measured costs a section its setting: safe, and another matter)
-      assert.deepEqual(report.left.filter((x) => !/^wid/.test(x.reason)), []);
+      assert.deepEqual(report.left, []);
       assert.ok(seen.mixed > 100, `${seen.mixed} lines of both directions`);
       assert.equal(seen.wrong.length, 0, `${seen.wrong.length} of ${seen.lines} lines, such as\n${seen.wrong.slice(0, 5).join('\n')}`);
       assert.deepEqual(seen.astray, []);
@@ -245,6 +242,19 @@ describe('lines of both directions, in the browser', { skip, timeout: 180_000 },
     const { seen } = await set(book('ar', 'rtl', long));
     assert.ok(seen.hyphens > 8, `${seen.hyphens} hyphens`);
     assert.deepEqual(seen.astray, []);
+    assert.deepEqual(seen.wrong, []);
+  });
+
+  for (const lang of ['ur', 'ks', 'sd', 'fa']) test(`words are measured in the book's own language (${lang}): the browser takes another font, or other letters, for it`, async () => {
+    // measured without it, Urdu came out a fifth too wide or too narrow and its sections went back to the browser
+    const { seen, report } = await set(book(lang, 'rtl', [1, 2, 3].map((seed) => paragraphs(lang, 8, MIXED, seed))).replace("'Noto Naskh Arabic', 'DejaVu Sans', 'DejaVu Serif', serif", "'EB Garamond', 'Noto Naskh Arabic', serif"));
+    assert.deepEqual(report.left, []);
+    assert.deepEqual(seen.wrong, []);
+  });
+
+  test('a passage in another language is measured in that one', async () => {
+    const { seen, report } = await set(book('ar', 'rtl', Array.from({ length: 12 }, (_, k) => `<p>${WORDS.ar} <span lang="ur">${WORDS.ur}</span> ${WORDS.ar} <em lang="ur">${WORDS.ks}</em> ${WORDS.ar.split(' ').slice(k % 7).join(' ')}</p>`).join('\n')));
+    assert.deepEqual(report.left, []);
     assert.deepEqual(seen.wrong, []);
   });
 

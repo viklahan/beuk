@@ -43,7 +43,9 @@ debugging protocol: the document cannot see it, call it or replace what it uses.
 Whatever fails costs one chapter where it can and never the book: the rest is today's output.
 
 No letter may be lost. Every line is measured again as it is drawn, and a chapter where one runs out of its paragraph is
-left alone (`width`). What is wider than its page makes Chromium shrink the whole book, and past two thirds cut it, so:
+left alone (`width`). Words are measured in the language they stand in (`lang`): where the book's font lacks a letter,
+the browser takes another font for Urdu than for Arabic. What is wider than its page makes Chromium shrink the whole
+book, and past two thirds cut it, so:
 
 - a heading's type is made as much smaller as its longest word needs, down to half and never below the text's;
 - a longer word goes on in the next line where its language divides it, with a hyphen and never fewer than three letters

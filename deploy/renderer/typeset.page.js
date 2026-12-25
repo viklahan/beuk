@@ -1277,7 +1277,7 @@ var beukTypeset = (() => {
       this.host = document.createElement("div");
       this.host.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden";
       this.probe = document.createElement("span");
-      this.host.append(this.probe);
+      this.host.append(this.probe, this.ctx.canvas);
       root.append(this.host);
     }
     root;
@@ -1299,13 +1299,14 @@ var beukTypeset = (() => {
       const f = [css.fontStyle, css.fontWeight, css.fontStretch, css.fontSize, css.fontFamily].join(" ");
       const more = [css.fontVariantCaps, css.fontKerning, css.letterSpacing, css.wordSpacing, css.textTransform].join("|");
       const rare = [css.fontFeatureSettings, css.fontVariantNumeric, css.fontVariantLigatures, css.fontVariantEastAsian, css.fontVariantPosition, css.fontVariantAlternates, css.fontVariationSettings, css.fontSizeAdjust].join("|");
-      const key = f + "|" + more + "|" + rare;
+      const lang = el.closest("[lang]")?.getAttribute("lang") ?? "";
+      const key = f + "|" + more + "|" + rare + "|" + lang;
       let id = this.byKey.get(key);
       if (id === void 0) {
         id = this.styles.length;
         const plain = [css.fontFeatureSettings, css.fontVariantNumeric, css.fontVariantLigatures, css.fontVariantEastAsian, css.fontVariantPosition ?? "normal", css.fontVariantAlternates ?? "normal", css.fontVariationSettings].every((v) => v === "normal" || v === void 0) && (css.fontSizeAdjust === void 0 || css.fontSizeAdjust === "none") && css.fontStretch === "100%";
         const live = this.freeze(css);
-        this.styles.push({ css: live, key, upper: css.textTransform === "uppercase" ? 1 : css.textTransform === "lowercase" ? 2 : 0, plain, hyphenChar: "‐" });
+        this.styles.push({ css: live, lang, key, upper: css.textTransform === "uppercase" ? 1 : css.textTransform === "lowercase" ? 2 : 0, plain, hyphenChar: "‐" });
         this.widths.push(/* @__PURE__ */ new Map());
         this.byKey.set(key, id);
         this.styles[id].hyphenChar = this.hyphenOf(id);
@@ -1323,6 +1324,7 @@ var beukTypeset = (() => {
     }
     byLayout(id, text, extra = "") {
       this.probe.style.cssText = this.styles[id].css.cssText + ";position:absolute;white-space:pre;text-indent:0;" + extra;
+      this.probe.lang = this.styles[id].lang;
       this.probe.textContent = text;
       return this.probe.getBoundingClientRect().width;
     }
@@ -1344,6 +1346,8 @@ var beukTypeset = (() => {
       if (st.plain) {
         if (this.current !== id) {
           const c = this.ctx;
+          this.ctx.canvas.lang = st.lang;
+          if ("lang" in c) c.lang = st.lang || "inherit";
           c.font = [st.css.fontStyle, st.css.fontWeight, st.css.fontSize, st.css.fontFamily].join(" ");
           c.fontKerning = st.css.fontKerning || "auto";
           c.fontVariantCaps = st.css.fontVariantCaps || "normal";
