@@ -293,6 +293,37 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     }
   });
 
+  test('a word too long for any line is divided as its language divides it, with a hyphen, or its type made smaller', async () => {
+    const title = async (words: string, attrs = '') => {
+      const set = await print(doc(CHAPTERS.replace('<h1>Two</h1>', `<h1 style="font-size: 26pt; line-height: 30pt; hyphens: manual"${attrs}>${words}</h1><p>ENDZ.</p>`), { head: META() }));
+      assert.match(set.typeset!, /^set=3; /, words);
+      return set.pages.find((p) => p.includes('ENDZ'))!;
+    };
+    const long = await title('Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz', ' lang="de"');
+    assert.match(long.replace(/\u2010/g, '-'), /Rindfleischetikettierungs\s*-\s*überwachungsaufgaben\s*-\s*übertragungsgesetz/);
+    assert.ok((await title('Donaudampfschifffahrtsgesellschaftskapitänswitwe')).normalize('NFKC').includes('Donaudampfschifffahrtsgesellschaftskapitänswitwe'), 'made smaller while it can be');
+  });
+
+  test('a picture or a run too wide for the page costs its own chapter at the most', async () => {
+    // (a page's number is read before its text or after it)
+    const letters = (pages: string[]) => pages.join('').normalize('NFKC').replace(/[^\p{L}]/gu, '');
+    const wide = (x: string) => CHAPTERS.replace('<h1>Two</h1>', '<h1>Two</h1><p>STARTZ ' + x + ' ENDZ</p>');
+    const svg = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="200"><rect width="900" height="200"/></svg>');
+    const picture = await print(doc(wide(`<img src="${svg}" alt="a view"/>`), { head: META() }));
+    assert.match(picture.typeset!, /^set=3; /, 'the picture is made as wide as the text');
+    for (const [name, body, left] of [
+      ['a run that may not break', wide('<span style="white-space: nowrap">' + 'this run may never be broken '.repeat(3) + '</span>'), 'ps-2'],
+      ['a wide table', CHAPTERS.replace('<table>', '<table style="width: 9in">'), 'ps-1'],
+    ]) {
+      const set = await print(doc(body, { head: META() })), plain = await print(doc(body));
+      assert.match(set.typeset!, new RegExp(`^set=2; left=${left}:wide; `), name);
+      assert.equal(letters(set.pages), letters(plain.pages), name);
+      assert.ok((await edge(set.pdf)) >= 33, name);
+      // the others are true to size, where today the whole book is shrunk
+      assert.ok(Math.abs(ts.printScale(set.pdf) - 1) < 0.001 && ts.printScale(plain.pdf) < 0.95, `${name}: ${ts.printScale(set.pdf)} against ${ts.printScale(plain.pdf)}`);
+    }
+  });
+
   test('a language without patterns of its own is divided as the browser divides it, or not at all, and said', async () => {
     const czech = ['Loď obeplula mys krátce po úsvitu a muži na nábřeží vstali, aby se na ni podívali.', 'Téhož odpoledne dorazily první neobyčejně zmatené zprávy z protějšího břehu zálivu.', 'Moje sestra pečlivě uchovávala dopisy v plechové krabici.'];
     let k = 0;
@@ -307,7 +338,6 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
   test('what the engine cannot set is today\'s output, and the header says why', async () => {
     const cases: Array<[string, { head: string; attrs: string }, RegExp]> = [
       [CHAPTERS.replace(/<p>[^<]*<\/p>/g, '<p>これは長い物語です。</p>'), { head: META(), attrs: ' lang="en"' }, /^off; reason=script:(Han|Hiragana)$/],
-      [CHAPTERS.replace('<table>', '<table style="width: 9in">'), { head: META(), attrs: ' lang="en"' }, /^off; reason=wide:ps-1$/],
     ];
     for (const [body, o, want] of cases) {
       const set = await print(doc(body, o)), plain = await print(doc(body, { ...o, head: '' }));

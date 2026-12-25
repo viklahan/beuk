@@ -42,8 +42,13 @@ const LETTER = /\p{L}/u;
 const SHY = '\u00ad';
 const NBSP = '\u00a0';
 
-/* What dividing costs, squared by the line breaker. */
-export const PENALTY = { hyphen: 50, shortStub: 85, capital: 120, soft: 40, dash: 10, compound: 40, enDash: 30, slash: 60, ellipsis: 60, strandedMark: 2000, last: 200, stub: 260 };
+/* What dividing costs, squared by the line breaker. `last` (a short name, a long part of a compound) and `stub` (two
+ * letters over) cost what a line of nearly twice its natural spaces does, and are not even tried before one is over that
+ * (TIER, composeSparing). */
+export const PENALTY = { hyphen: 50, shortStub: 85, capital: 120, soft: 40, dash: 10, compound: 40, enDash: 30, slash: 60, ellipsis: 60, strandedMark: 2000, last: 650, stub: 500 };
+/** How badly a line must need it before a break is tried: any line, one over 1.5 times its natural spaces (names), one
+ *  over twice them (what no publisher likes to see). */
+export const TIER = (penalty: number): number => (penalty === PENALTY.last || penalty === PENALTY.stub ? 2 : penalty === PENALTY.capital ? 1 : 0);
 
 /** Break places inside one word: [characters before it, adds a hyphen, penalty]. */
 export function wordBreaks(word: string, o: TypesetOptions, hyphenatorAt: (i: number) => Hyphenator | null): Array<[number, boolean, number]> {
@@ -151,7 +156,7 @@ export function prepare(runs: Run[], o: TypesetOptions, measure: Measure): Prepa
           end: x + aw + hw, next: x + ww - bw,
           spacesEnd: spaces + as, spacesNext: spaces + ws - bs,
           lettersEnd: letters + al + (hyphen && r.flexible ? 1 : 0), lettersNext: letters + wl - bl,
-          penalty, hyphen, forced: false,
+          penalty, tier: TIER(penalty), hyphen, forced: false,
           hangEnd: hyphen ? (HANG_END[hy] ?? 0) * o.hang * hw : hangOf(i + q - 1, HANG_END), hangStart: hangOf(i + q, HANG_START),
           ...(hyphen ? { mark: hy } : /[-‐]/.test(chars[i + q - 1]) ? { dash: true } : {}),
         });
@@ -201,4 +206,36 @@ export function foreignScript(text: string): string | null {
   const names = ['Thai', 'Han', 'Hiragana', 'Katakana', 'Hangul', 'Armenian', 'Georgian', 'Ethiopic', 'Khmer', 'Lao', 'Myanmar', 'Tibetan'];
   for (const n of names) if (new RegExp('\\p{Script=' + n + '}', 'u').test(m[0])) return n;
   return 'other';
+}
+
+/** Where a word too long for any line may go on in the next: [characters before it, a hyphen is shown]. Never fewer than
+ *  three letters on either side. An address is divided at its own signs, without a hyphen, which would read as part of
+ *  it; a word where its language divides it. `wide(a, b)`: whether that piece still has no line to stand on, and then it
+ *  is divided between any two letters. */
+export function longWordBreaks(word: string, h: Hyphenator | null, o: TypesetOptions, wide: (a: number, b: number) => boolean): Array<[number, boolean]> {
+  const inside = (q: number) => q >= 3 && word.length - q >= 3;
+  const address = /:\/\/|[/@_\\]|\p{N}/u.test(word);
+  const out = new Map<number, boolean>();
+  if (address) {
+    for (const m of word.matchAll(/[/\\:&=@]+(?=[^/\\:&=@])/g)) if (inside(m.index + m[0].length)) out.set(m.index + m[0].length, false);
+    for (const m of word.matchAll(/[^/\\:&=@.?#_~%+,-](?=[.?#_~%+,-])/g)) if (inside(m.index + 1)) out.set(m.index + 1, false);
+  } else {
+    const how = { ...o, hyphens: { ...o.hyphens, on: true, minCapital: 5, strained: false } };
+    for (const [q, hyphen] of wordBreaks(word, how, () => h)) if (inside(q)) out.set(q, hyphen);
+  }
+  const joined = joinedScript(word), stops = [0, ...[...out.keys()].sort((a, b) => a - b), word.length];
+  let letters: number[] | null = null;
+  for (let k = 0; k + 1 < stops.length; k++) {
+    const a = stops[k], b = stops[k + 1];
+    if (!wide(a, b)) continue;
+    letters ??= [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(word)].map((x) => x.index);
+    let from = a;
+    letters.forEach((q, n) => {
+      if (q <= a || q >= b || !inside(q)) return;
+      // joined letters are cut only where a line is full: each cut could change how they join
+      if (joined) { if (!wide(from, letters![n + 1] ?? b)) return; from = q; }
+      out.set(q, !address && !joined && /[\p{L}\p{M}]/u.test(word[q - 1]) && LETTER.test(word[q]));
+    });
+  }
+  return [...out].sort((a, b) => a[0] - b[0]);
 }

@@ -15,6 +15,8 @@ export interface Break {
   spacesEnd: number; spacesNext: number;
   lettersEnd: number; lettersNext: number;
   penalty: number;
+  /** Tried only when a line needs it: 1, one over 1.5 times its natural spaces; 2, one over twice them. */
+  tier?: number;
   hyphen: boolean;
   /** The word's own hyphen ends the line (well-|known): nothing is added, but the eye counts it in a run all the same. */
   dash?: boolean;
@@ -163,7 +165,7 @@ export function pairCost(prevRun: number, prevLook: number, prevHyphen: boolean,
 interface State { cost: number; lines: number; run: number; look: number; at: number; prev: State | null; fit: Fit | null }
 
 /** `reach`: how much dearer than the cheapest a setting with another number of lines may be and still be kept. */
-export function compose(p: Paragraph, o: TypesetOptions, reach = 4e7): Composed {
+export function compose(p: Paragraph, o: TypesetOptions, reach = 4e7, tier = 2): Composed {
   const bs = p.breaks;
   const N = bs.length;
   const maxRun = o.hyphens.maxRun;
@@ -174,6 +176,7 @@ export function compose(p: Paragraph, o: TypesetOptions, reach = 4e7): Composed 
   let start = 0;
   for (let j = 1; j < N; j++) {
     const b = bs[j];
+    if ((b.tier ?? 0) > tier) { nodes[j] = []; continue; }
     const out: State[] = [];
     const add = (s: State) => {
       for (let k = 0; k < out.length; k++) {
@@ -267,4 +270,26 @@ function evenOut(p: Paragraph, o: TypesetOptions, lines: SetLine[], us: number[]
   };
   for (let k = 1; k < lines.length; k++) ease(k, k - 1);
   for (let k = lines.length - 2; k >= 0; k--) ease(k, k + 1);
+}
+
+/** The paragraph composed with as little harm to its words as its lines allow: names are divided only where a line would
+ *  else stand over one and a half times its natural spaces, short names, compounds' parts and endings of two letters only
+ *  where one would stand over twice them. */
+export function composeSparing(p: Paragraph, o: TypesetOptions, reach = 4e7): Composed {
+  let done = compose(p, o, reach, 0);
+  for (const [tier, limit] of [[1, 1.5], [2, 2]]) {
+    if (!p.breaks.some((b) => b.tier === tier)) continue;
+    const bad = (s: Setting) => s.lines.reduce((n, l) => n + (l.over ? 100 : l.ratio > limit ? 1 : 0), 0);
+    if (!bad(done.settings.get(done.best)!)) continue;
+    const more = compose(p, o, reach, tier);
+    const settings = new Map(done.settings);
+    for (const [k, s] of more.settings) {
+      const had = settings.get(k);
+      if (had ? bad(s) < bad(had) : k === more.best) settings.set(k, s);
+    }
+    let best = done.best;
+    for (const [k, s] of settings) if (s.cost < settings.get(best)!.cost) best = k;
+    done = { best, settings };
+  }
+  return done;
 }

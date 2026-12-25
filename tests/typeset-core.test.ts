@@ -6,10 +6,10 @@ import { assignNotes } from '../deploy/renderer/footnotes.mjs';
 import { patternsFor, scaleText } from '../deploy/renderer/typeset.mjs';
 import { DEFAULTS, typesetOptions, type TypesetOptions } from '../src/typeset/config.js';
 import { compilePatterns, Hyphenators, type Patterns } from '../src/typeset/hyphenate.js';
-import { compose, fitLine, pairCost, type Break, type Paragraph } from '../src/typeset/lines.js';
+import { compose, composeSparing, fitLine, pairCost, type Break, type Paragraph } from '../src/typeset/lines.js';
 import { pageNotes } from '../src/typeset/notes.js';
 import { COST, paginate, type Item, type Paged } from '../src/typeset/pages.js';
-import { PENALTY, foreignScript, prepare, wordBreaks, type Run } from '../src/typeset/text.js';
+import { PENALTY, foreignScript, longWordBreaks, prepare, wordBreaks, type Run } from '../src/typeset/text.js';
 
 /* The typesetting engine's core (src/typeset): plain numbers in, plain numbers out, so no browser is needed. The two
    choosers — every line of a paragraph, every page of a section — are held to an exhaustive search on small cases:
@@ -155,11 +155,39 @@ test('where a word may break: dashes, compounds, soft hyphens, numbers and names
   assert.deepEqual(at('hyphenation', false), [], 'where the stylesheet says no hyphens, none');
   assert.deepEqual(at('hyphenation'), ['hy-|phenation', 'hyphen-|ation']);
   // to save a line nothing else can: at a price, and never what no publisher would let stand
-  const dear = (w: string) => wordBreaks(w, DEFAULTS, () => h).filter((x) => x[2] >= PENALTY.last).map(([k, hyphen]) => w.slice(0, k) + (hyphen ? '-|' : '|') + w.slice(k));
+  const dear = (w: string) => wordBreaks(w, DEFAULTS, () => h).filter((x) => x[2] >= PENALTY.stub).map(([k, hyphen]) => w.slice(0, k) + (hyphen ? '-|' : '|') + w.slice(k));
   assert.deepEqual(dear('Rebecca'), ['Re-|becca'], 'a name of six letters or more');
   assert.deepEqual(dear('well-considered'), ['well-con-|sidered', 'well-consid-|ered'], 'a long part of a compound');
   assert.deepEqual(dear('however'), ['howev-|er'], 'an ending of two letters');
   for (const w of ['Athos', 'McDonald', 'HYPHENATION', 'well-known', 'only', '1914-18', 'hy\u00adphenation']) assert.deepEqual(dear(w), [], w);
+});
+
+test('a word too long for any line goes on in the next at its own places, with a hyphen, never fewer than three letters alone', () => {
+  const at = (w: string, tag: string | null, most: number) => longWordBreaks(w, tag ? hyphenatorFor(tag) : null, DEFAULTS, (a, b) => b - a > most).map(([k, hyphen]) => w.slice(0, k) + (hyphen ? '-|' : '|') + w.slice(k));
+  assert.deepEqual(at('Übertragungsgesetz', 'de', 14), ['Über-|tragungsgesetz', 'Übertra-|gungsgesetz', 'Übertragungs-|gesetz', 'Übertragungsge-|setz'], 'where the language divides it');
+  assert.deepEqual(at('https://a.example.org/details', null, 14), ['https://|a.example.org/details', 'https://a|.example.org/details', 'https://a.example|.org/details', 'https://a.example.org/|details'], 'an address at its own signs, without a hyphen');
+  const cry = at('Nooooooooo', 'en', 6);
+  assert.deepEqual([cry[0], cry[cry.length - 1]], ['Noo-|ooooooo', 'Nooooooo-|oo'.replace('o-|oo', '-|ooo')], 'between any two letters when nothing else is left');
+  assert.deepEqual(at('ab', 'en', 1), [], 'too short to divide');
+  assert.deepEqual(at('ae\u0301e\u0301e\u0301e\u0301e\u0301', null, 4).map((x) => x.indexOf('|')).filter((k) => k % 2 === 1), [], 'never between a letter and its accent');
+});
+
+test('names are divided only for a line over 1.5 times its spaces, short names and stubs only for one over twice them', () => {
+  const o = typesetOptions({}), brk = (end: number, more: Partial<Break> = {}): Break => ({ end, next: end, spacesEnd: 0, spacesNext: 0, lettersEnd: 0, lettersNext: 0, penalty: 0, hyphen: false, forced: false, hangEnd: 0, hangStart: 0, ...more });
+  // four words of 40 with spaces of 4, then a word of 60 that may be divided after `piece`, then the end
+  const line = (width: number, piece: number, penalty: number, tier: number) => {
+    const breaks: Break[] = [brk(0)];
+    for (let k = 1; k <= 4; k++) breaks.push(brk(k * 40 + (k - 1) * 4, { next: k * 44, spacesEnd: k - 1, spacesNext: k }));
+    breaks.push(brk(176 + piece, { spacesEnd: 4, spacesNext: 4, penalty, tier, hyphen: true }));
+    breaks.push(brk(236, { spacesEnd: 4, spacesNext: 4, forced: true }));
+    const done = composeSparing({ breaks, widths: [width], space: 4, em: 12, justify: true }, o);
+    return done.settings.get(done.best)!.lines[0].hyphen;
+  };
+  // unbroken, the first line is three spaces in width - 160
+  assert.equal(line(176, 0.5, PENALTY.capital, 1), false, '1.33 times: the name stays whole');
+  assert.equal(line(182, 6, PENALTY.capital, 1), true, '1.83 times: divided');
+  assert.equal(line(182, 6, PENALTY.stub, 2), false, 'but not for two letters');
+  assert.equal(line(196, 20, PENALTY.last, 2), true, 'three times: whatever helps');
 });
 
 test('a paragraph\'s breaks point at the character each line starts with, spaces collapsed as CSS collapses them', () => {

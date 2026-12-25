@@ -42,9 +42,16 @@ debugging protocol: the document cannot see it, call it or replace what it uses.
 Whatever fails costs one chapter where it can and never the book: the rest is today's output.
 
 No letter may be lost. Every line is measured again as it is drawn, and a chapter where one runs out of its paragraph is
-left alone (`width`). A word longer than its line, which makes Chromium shrink the whole book, is held: a heading's type
-is made as much smaller as it needs, down to 0.6, and in the text the word goes on in the next line. Only a bare backdrop
-is ever cut at the page's edge, and only when nothing else stands out beside it.
+left alone (`width`). What is wider than its page makes Chromium shrink the whole book, and past two thirds cut it, so:
+
+- a heading's type is made as much smaller as its longest word needs, down to half and never below the text's;
+- a longer word goes on in the next line where its language divides it, with a hyphen and never fewer than three letters
+  on either side; an address at its own signs, without one (`longWordBreaks`);
+- a picture is made as wide as its column;
+- anything else (a run that may not break, a wide table) costs its own chapter: that one is made smaller as a whole, as
+  Chromium would have made the book (`wide`).
+
+Only a bare backdrop is ever cut at the page's edge, and only when nothing else stands out beside it.
 
 Nor may the engine cost a book its print. The plain print always has the job's whole time (`typesetUntil`): when the
 engine has not finished in its own, its browser is stopped and the book printed without it, `off; reason=time`.
@@ -59,6 +66,8 @@ renderer's Chromium then writes its pages another way than the one this was meas
 - Letters are tracked by at most 0.005em and made wider or narrower by at most 2%, together, and two neighbouring lines
   never differ by more than 1.2 of the 2 those limits allow from end to end. Past that a reader sees it.
 - Word spaces close to no less than 0.7 of the font's own, and never so far that a PDF reader loses the space.
+- A name is divided only where a line would else stand over 1.5 times its natural spaces; a short name, a part of a
+  compound or an ending of two letters only where one would stand over twice them (`composeSparing`).
 - At most two hyphens in a row. Three lines of a paragraph at the head and foot of a page, two at a high cost.
 - Facing pages end on the same line. Space is given at scene breaks, headings, figures; else both pages run a line short.
 

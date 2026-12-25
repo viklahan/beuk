@@ -221,7 +221,7 @@ export function printScale(pdf) {
   const buf = Buffer.isBuffer(pdf) ? pdf : Buffer.from(pdf);
   let at = 0;
   let best = null;
-  for (let k = 0, seen = 0; k < 400 && seen < 12; k++) {
+  for (let k = 0, seen = 0; k < 2000 && seen < 12; k++) {
     at = buf.indexOf('stream', at);
     if (at < 0) break;
     const from = at + (buf[at + 6] === 13 ? 8 : 7);
@@ -230,14 +230,20 @@ export function printScale(pdf) {
     if (isEnd) continue;
     let ops;
     try {
-      ops = inflateSync(buf.subarray(from, Math.max(from, buf.indexOf('endstream', from)))).subarray(0, 4000).toString('latin1');
+      ops = inflateSync(buf.subarray(from, Math.max(from, buf.indexOf('endstream', from)))).subarray(0, 40000).toString('latin1');
     } catch {
       continue;
     }
-    const m = /^\s*(\.\d+|\d+(?:\.\d+)?) 0 0 -[\d.]+ 0 [\d.]+ cm\s[\s\S]*?(?:^|\s)(\.\d+|\d+(?:\.\d+)?) 0 0 (?:\.\d+|\d+(?:\.\d+)?) -?[\d.]+ -?[\d.]+ cm/.exec(ops);
-    if (!m) continue;
+    const page = /^\s*(?:q\s+)?(\.\d+|\d+(?:\.\d+)?) 0 0 -[\d.]+ 0 [\d.]+ cm\s/.exec(ops);
+    if (!page) continue;
+    // the scale the text stands in: the last one before the first tagged content. What stands before that (a page
+    // number's own box, a backdrop's) is never shrunk, and reading it hid a book that was; a page without any says nothing
+    const text = /\/MCID \d/.exec(ops);
+    if (!text) continue;
+    const scales = [...ops.slice(page[0].length, text.index).matchAll(/(?:^|\s)(\.\d+|\d+(?:\.\d+)?) 0 0 (?:\.\d+|\d+(?:\.\d+)?) -?[\d.]+ -?[\d.]+ cm(?=\s)/g)];
+    if (!scales.length) continue;
     seen += 1;
-    best = Math.max(best ?? 0, (Number(m[1]) * Number(m[2])) / 0.75);
+    best = Math.max(best ?? 0, (Number(page[1]) * Number(scales[scales.length - 1][1])) / 0.75);
   }
   return best;
 }

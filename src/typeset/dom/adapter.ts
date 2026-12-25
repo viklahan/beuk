@@ -20,10 +20,10 @@
    (whose fields shadow its own properties) is never entered, and the caller holds a time limit. */
 import { typesetOptions, type TypesetOptions } from '../config.js';
 import { Hyphenators, type Hyphenator, type Patterns } from '../hyphenate.js';
-import { compose, type Break, type Setting } from '../lines.js';
+import { composeSparing, type Break, type Setting } from '../lines.js';
 import type { NoteRoom, PageNotes } from '../notes.js';
 import { paginate, type Item, type Paged, type Variant } from '../pages.js';
-import { foreignScript, joinedScript, prepare, type Run } from '../text.js';
+import { foreignScript, joinedScript, longWordBreaks, prepare, type Run } from '../text.js';
 
 const PX: Record<string, number> = { px: 1, in: 96, pt: 96 / 72, pc: 16, cm: 96 / 2.54, mm: 96 / 25.4, q: 96 / 101.6 };
 /** The most a character may hang outside the measure, px: the page area is made this much wider on both sides, for
@@ -91,6 +91,8 @@ export function typesetCss(g: Geometry): string {
   return [
     '.bk-l { display: block; white-space: nowrap; text-indent: 0; text-align-last: justify; hyphens: manual; -webkit-hyphens: manual; }',
     '.bk-l * { white-space: inherit; }',
+    // (a <wbr> breaks even a line that may not: a hair of rounding made two of one)
+    '.bk-l wbr { display: none; }',
     // letter spacing turns ligatures off, and only this keeps them (measured)
     '.bk-f { font-feature-settings: "liga" 1, "clig" 1; }',
     '.bk-l.bk-e, .bk-r .bk-l { text-align-last: auto; }',
@@ -509,7 +511,7 @@ class Reader {
       if (b.starts.length !== n && !even) { b.starts = []; return; }
       item.whole = false;
       item.lineHeight = height / b.starts.length;
-      item.orphans = num(css.orphans) || 2; item.widows = num(css.widows) || 2;
+      item.orphans = Math.max(2, num(css.orphans)); item.widows = Math.max(2, num(css.widows)); // (never one line alone, whatever the page allows)
       const v: Variant = { lines: b.starts.length, cost: 0 };
       // a line that cannot be cut before is glued to the one above it: no break is offered inside such a paragraph
       if (b.starts.some((s) => !s)) { item.whole = true; b.kind = 'box'; return; }
@@ -533,7 +535,7 @@ class Reader {
     // the cap's float reaches a hair below its lines: a page ending right there would carry that hair over, beside the
     // next page's first line, and push the line out of the page
     if (para.para.floatLines) item.least = para.para.floatLines + 1;
-    item.orphans = num(css.orphans) || 2; item.widows = num(css.widows) || 2;
+    item.orphans = Math.max(2, num(css.orphans)); item.widows = Math.max(2, num(css.widows)); // (never one line alone, whatever the page allows)
     item.variants = para.para.settings.map((s) => {
       const v: Variant = { lines: s.lines.length, cost: s.cost, hyphens: s.lines.map((l) => l.hyphen) };
       if (para.refs.length) {
@@ -632,7 +634,7 @@ class Reader {
     if (!floatLines) widths.push(width - indent);
     widths.push(width);
     const style = this.m.of(el, css);
-    const done = compose({ breaks, widths, space: this.m.measure(style, ' '), em: num(css.fontSize), justify, scalable: scalable && flexible && css.direction !== 'rtl', minLines: floatLines || 1 }, this.o);
+    const done = composeSparing({ breaks, widths, space: this.m.measure(style, ' '), em: num(css.fontSize), justify, scalable: scalable && flexible && css.direction !== 'rtl', minLines: floatLines || 1 }, this.o);
     // a line longer or shorter is worth a little looseness, never a line the reader stumbles on
     const cap = done.settings.get(done.best)!.cost + WORST_SETTING;
     const settings = [...done.settings.entries()].filter(([k, s]) => Math.abs(k - done.best) <= 2 && s.cost <= cap).sort((x, y) => x[0] - y[0]).map(([, s]) => s);
@@ -946,25 +948,105 @@ function textOutside(el: Element, width: number, by: number): Text[] {
 }
 
 /** A word longer than the line it stands on made Chromium shrink the whole book until it fitted. Here a heading's type is
- *  made as much smaller as its longest word asks for, and in the text such a word goes on in the next line. */
-function holdLongWords(el: Element, g: Geometry): void {
-  const size = num(getComputedStyle(document.body).fontSize);
-  for (let pass = 0; pass < 2 && el.scrollWidth > g.width + 0.5; pass++) {
-    const blocks = new Set<HTMLElement>();
+ *  made as much smaller as its longest word asks for, down to half and never below the text's; otherwise the word goes on
+ *  in the next line, divided as its language divides it. A picture wider than its column is made as wide as that. */
+function holdLongWords(el: Element, g: Geometry, o: TypesetOptions, langOf: (el: Element) => Hyphenator | null): Element[] {
+  const size = num(getComputedStyle(document.body).fontSize), divided = new Set<Element>();
+  if (el.scrollWidth <= g.width + 0.5) return [];
+  const across = el.getBoundingClientRect().width;
+  for (const x of all(el, 'img, svg') as Array<HTMLElement | SVGElement>) {
+    const css = getComputedStyle(x), r = x.getBoundingClientRect();
+    if (r.width <= across * 0.5 || css.position === 'absolute' || css.position === 'fixed' || x.parentElement!.closest('svg')) continue;
+    let e = x.parentElement!;
+    while (e !== el && getComputedStyle(e).display === 'inline') e = e.parentElement!;
+    const box = getComputedStyle(e), first = r.left - e.getBoundingClientRect().left - num(box.paddingLeft) - num(css.marginLeft);
+    const room = e.clientWidth - num(box.paddingLeft) - num(box.paddingRight) - num(css.marginLeft) - num(css.marginRight) - (first > 0 && first < 100 ? first : 0);
+    if (r.width <= room + 0.5 || room < 20) continue;
+    x.style.boxSizing = 'border-box';
+    x.style.maxWidth = 'none';
+    x.style.width = px(Math.floor(room));
+    x.style.height = px((r.height * Math.floor(room)) / r.width);
+  }
+  for (let pass = 0; pass < 3 && el.scrollWidth > g.width + 0.5; pass++) {
+    const blocks = new Map<HTMLElement, Text[]>();
     for (const t of textOutside(el, g.width, 0.5)) {
       let e = t.parentElement!;
       while (e !== el && getComputedStyle(e).display.startsWith('inline')) e = e.parentElement!;
-      if (e !== el && e instanceof HTMLElement) blocks.add(e);
+      if (e !== el && e instanceof HTMLElement) blocks.set(e, [...(blocks.get(e) ?? []), t]);
     }
-    for (const e of blocks) {
+    for (const [e, texts] of blocks) {
       const css = getComputedStyle(e), room = e.clientWidth - num(css.paddingLeft) - num(css.paddingRight), type = num(css.fontSize);
       const r = document.createRange();
       r.selectNodeContents(e);
       const fits = room / r.getBoundingClientRect().width;
-      if (!pass && type > size * 1.15 && fits > 0.6) e.style.fontSize = px(Math.floor(type * fits * 0.99 * 100) / 100);
-      else if (css.whiteSpace === 'normal' || css.whiteSpace === 'pre-wrap' || css.whiteSpace === 'pre-line') e.style.overflowWrap = 'anywhere';
+      if (pass === 0) {
+        if (type > size * 1.15 && fits > 0.5 && type * fits >= size) e.style.fontSize = px(Math.floor(type * fits * 0.99 * 100) / 100);
+        continue;
+      }
+      if (!/^(?:normal|pre-wrap|pre-line)$/.test(css.whiteSpace)) continue;
+      if (pass === 2) { e.style.overflowWrap = 'anywhere'; continue; }
+      if (!(e.textContent ?? '').includes(SHY)) divided.add(e);
+      for (const t of texts) divideLong(t, room - 0.4 * type, o, langOf(t.parentElement!));
+      if (css.getPropertyValue('hyphens') === 'none') e.style.setProperty('hyphens', 'manual');
     }
   }
+  return [...divided];
+}
+
+/** The soft hyphens put in for a long word that no line ends at go out again: a PDF reader would copy each as a space.
+ *  (A set line draws its hyphen itself.) */
+function sweepHyphens(blocks: Element[]): void {
+  const r = document.createRange();
+  // (the letters of two close lines overlap, and the first one after a break has a place at the end of the line above too)
+  const below = (a: DOMRect, b: DOMRect) => b.bottom > a.bottom + a.height / 4;
+  for (const e of blocks) {
+    const texts: Text[] = [], walker = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) texts.push(n);
+    const at = (t: Text, i: number) => { r.setStart(t, i); r.setEnd(t, i + 1); return r.getBoundingClientRect(); };
+    const idle: Array<[Text, number]> = [];
+    for (const t of texts) {
+      const set = t.parentElement!.closest('.bk-l');
+      for (let i = t.data.indexOf(SHY); i >= 0; i = t.data.indexOf(SHY, i + 1)) {
+        if (set || !i || i + 1 >= t.data.length || !below(at(t, i - 1), at(t, i + 1))) idle.push([t, i]);
+      }
+    }
+    for (const [t, i] of idle.reverse()) t.deleteData(i, 1);
+  }
+}
+const SHY = '\u00ad';
+
+function divideLong(t: Text, room: number, o: TypesetOptions, h: Hyphenator | null): void {
+  const r = document.createRange();
+  const wide = (a: number, b: number): boolean => {
+    r.setStart(t, a); r.setEnd(t, b);
+    return Array.from(r.getClientRects()).some((q) => q.width > room);
+  };
+  const cuts: Array<[number, boolean]> = [];
+  for (const m of t.data.matchAll(/[^ \t\n\r\f]+/g)) {
+    if (m[0].includes(SHY) || !wide(m.index, m.index + m[0].length)) continue;
+    for (const [q, hyphen] of longWordBreaks(m[0], h, o, (a, b) => wide(m.index + a, m.index + b))) cuts.push([m.index + q, hyphen]);
+  }
+  for (const [q, hyphen] of cuts.reverse()) {
+    if (hyphen) t.insertData(q, SHY);
+    else t.splitText(q).before(document.createElement('wbr'));
+  }
+}
+
+/** What makes a section wider than its page, if anything does. Bare backdrops alone may be cut at the page's edge, where
+ *  they stop being painted anyway: with those away nothing may stand out on either side, whatever it is (text, a
+ *  picture, what a style writes there). Else its width without them. */
+function tooWide(el: Element, g: Geometry, rtl: boolean): 'backdrop' | number | null {
+  const most = Math.ceil(g.width) + BLEED;
+  if (el.scrollWidth <= most) return null;
+  const box = el.getBoundingClientRect(), out = BLEED + 0.5;
+  const over = all(el, '*').filter((x) => { const r = x.getBoundingClientRect(); return rtl ? r.left < box.right - g.width - out : r.right > box.left + g.width + out; });
+  const bare = over.filter((x) => getComputedStyle(x).position === 'absolute' && !(x.textContent ?? '').trim() && !(x instanceof HTMLImageElement) && !x.firstElementChild) as HTMLElement[];
+  const was = bare.map((x) => x.style.display);
+  for (const x of bare) x.style.display = 'none';
+  const width = el.scrollWidth;
+  const clear = bare.length > 0 && bare.length === over.length && width <= most && !textOutside(el, g.width, out).length;
+  bare.forEach((x, k) => { x.style.display = was[k]; if (!x.getAttribute('style')) x.removeAttribute('style'); });
+  return clear ? 'backdrop' : width;
 }
 
 /* ------------------------------ the whole document ------------------------------ */
@@ -994,11 +1076,11 @@ export function typeset(req: Request): Report {
   root.append(sheet);
   const native = new NativeHyphens(body);
   const firsts = firstsOf();
-  const langOf = (el: Element): Hyphenator | null => {
-    if (!o.hyphens.on) return null;
+  const longOf = (el: Element): Hyphenator | null => {
     const tag = (el.closest('[lang]') as HTMLElement | null)?.lang || lang;
     return words.for(tag) ?? (tag ? native.for(tag) : null);
   };
+  const langOf = (el: Element): Hyphenator | null => (o.hyphens.on ? longOf(el) : null);
   const m = new Measurer(body);
   const secs = new Map<string, Element>();
   for (const e of Array.from(body.children)) if (e.tagName === 'SECTION') secs.set(e.id, e);
@@ -1006,10 +1088,17 @@ export function typeset(req: Request): Report {
   const tails = new Map<string, number>();
   const undo = new Map<string, Array<() => void>>();
   const tall = new Map<string, number>();
+  // anything wider than the page makes Chromium shrink the whole document to fit, and every set line with it: what each
+  // section is as it was given, for those that stay that way
+  const given = new Map<string, 'backdrop' | number>();
+  const divided = new Map<string, Element[]>();
+  const rtl = bodyCss.direction === 'rtl';
   for (const s of req.sections) {
     const el = secs.get(s.id);
     if (!el) continue;
     tall.set(s.id, el.getBoundingClientRect().height);
+    const w = tooWide(el, g, rtl);
+    if (w) given.set(s.id, w);
   }
   // read (and compose) every section first: nothing is written while anything is still being measured
   for (const s of req.sections) {
@@ -1021,7 +1110,8 @@ export function typeset(req: Request): Report {
         if (s.notes.heights.some((h) => h == null)) throw new Unsupported('note');
         for (const x of all(el, '.endnotes.fn-page')) (x as HTMLElement).style.display = 'none';
       }
-      holdLongWords(el, g);
+      divided.set(s.id, holdLongWords(el, g, o, longOf));
+      if (typeof tooWide(el, g, rtl) === 'number') throw new Unsupported('wide');
       const reader = new Reader(el, g, o, m, langOf, new Set(s.notes ? s.notes.refs : []), firsts);
       read.set(s.id, reader.read());
       tails.set(s.id, reader.tail);
@@ -1049,12 +1139,12 @@ export function typeset(req: Request): Report {
     const el = secs.get(s.id)!;
     const items = blocks.map((b) => b.item);
     const room: NoteRoom | undefined = s.notes ? { heights: s.notes.heights as number[], line: s.notes.line, sep: s.notes.sep, cap: s.notes.cap } : undefined;
-    const text = el.textContent;
+    const held = divided.get(s.id)!, text = held.length ? el.textContent!.replaceAll(SHY, '') : el.textContent;
     const scaled: Scaled[] = [];
     let paged: Paged | null = null, bad: { reason: string; detail: string } | null = null;
     try {
       paged = o.pages.on ? paginate(items, { height: g.height, pitch, verso: start % 2 === 1, tail: tails.get(s.id), notes: room }, o) : null;
-      if (paged) { write(blocks, paged, g, o, report.stats, scaled); bad = check(el, blocks, paged, g, text); }
+      if (paged) { write(blocks, paged, g, o, report.stats, scaled); sweepHyphens(held); bad = check(el, blocks, paged, g, text) ?? (typeof tooWide(el, g, rtl) === 'number' ? { reason: 'wide', detail: '' } : null); }
     } catch (e) {
       bad = { reason: 'error', detail: String((e as Error)?.stack ?? e).slice(0, 300) };
     }
@@ -1075,27 +1165,20 @@ export function typeset(req: Request): Report {
     report.sections.push({ id: s.id, ...pack(el.outerHTML), pages: paged.pages.length, start, refPages, scaled: placed(scaled, blocks, paged, el), notes: paged.pages.map((p) => p.notes) });
     next = start + paged.pages.length;
   }
-  // anything wider than the page makes Chromium shrink the whole document to fit, and every set line with it. A bare
-  // backdrop is cut at the page's edge, where it stops being painted anyway; for a table or a picture, today's output
-  const wide: string[] = [];
+  // a bare backdrop is cut at the page's edge. A section left as it was that is too wide is made as much smaller as
+  // Chromium would have made the whole book: it alone prints as it does today
+  const set = new Set(report.sections.map((s) => s.id));
+  const wide: string[] = [], small: string[] = [];
   for (const [id, el] of secs) {
-    if (el.scrollWidth <= Math.ceil(g.width) + BLEED) continue;
-    const box = el.getBoundingClientRect(), out = BLEED + 0.5;
-    const over = all(el, '*').filter((x) => { const r = x.getBoundingClientRect(); return bodyCss.direction === 'rtl' ? r.left < box.right - g.width - out : r.right > box.left + g.width + out; });
-    const bare = over.filter((x) => getComputedStyle(x).position === 'absolute' && !(x.textContent ?? '').trim() && !(x instanceof HTMLImageElement) && !x.firstElementChild) as HTMLElement[];
-    // cut only what is certain to be nothing but backdrop: with those away nothing may stand out on either side,
-    // whatever it is (text, a picture, what a style writes there)
-    const was = bare.map((x) => x.style.display);
-    for (const x of bare) x.style.display = 'none';
-    const clear = bare.length > 0 && bare.length === over.length && el.scrollWidth <= Math.ceil(g.width) + BLEED && !textOutside(el, g.width, BLEED + 0.5).length;
-    bare.forEach((x, k) => { x.style.display = was[k]; if (!x.getAttribute('style')) x.removeAttribute('style'); });
-    if (clear) wide.push(id);
-    else { sheet.remove(); return off('wide:' + id); }
+    const w = set.has(id) ? tooWide(el, g, rtl) : given.get(id);
+    if (w === 'backdrop') wide.push(id);
+    else if (w && !set.has(id)) small.push(`body > section#${CSS.escape(id)} { zoom: ${(Math.floor((g.width / w) * 1e4) / 1e4).toFixed(4)}; }`);
   }
   sheet.remove();
   report.css = typesetCss({ ...g, hang: o.hang > 0 });
   // (cut past what hangs: Chromium prints as if there were no overflow-clip-margin, and a hanging comma was lost)
   if (wide.length) report.css += '\n' + wide.map((id) => 'body > section#' + CSS.escape(id)).join(',') + ` { overflow-x: clip; margin-inline: -${BLEED}px; padding-inline: ${BLEED}px; }`;
+  if (small.length) report.css += '\n' + small.join('\n');
   report.margins = [g.left.start, g.right.start, g.top];
   report.stats.readMs = Math.round(t1 - t0);
   report.stats.setMs = Math.round(performance.now() - t1);
@@ -1158,7 +1241,7 @@ function write(blocks: Block[], paged: Paged, g: Geometry, o: TypesetOptions, st
 /** What was written, held against what was meant: the text unchanged, every page as deep as planned and no deeper
  *  than the page. Returns why the section must be left alone, or null. */
 function check(el: Element, blocks: Block[], paged: Paged, g: Geometry, text: string | null): { reason: string; detail: string } | null {
-  if (el.textContent !== text) return { reason: 'text', detail: '' };
+  if (el.textContent !== text && el.textContent!.replaceAll(SHY, '') !== text) return { reason: 'text', detail: '' };
   const lineOf = (b: Block, line: number, end: boolean): DOMRect => {
     if (!line && !end) return b.opens[0].getBoundingClientRect();
     const kids = b.el.children;
