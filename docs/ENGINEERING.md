@@ -5681,8 +5681,9 @@ The same Compose file runs locally — only `.env` differs.
   for one state of the book (`hcSignature`). Spine, wrap, store check and the notes beside them read it; nothing keeps it.
 - `tools/typeset/parity.mjs` holds the preview against a running renderer's PDF, line by line (`--phone` too);
   `tools/typeset/typing.mjs` measures keystroke to paint. Run both after a change to the engine or to the frame.
-- Known: past 2^18 px Chromium gives places to 1/32 px only. The renderer lays the book out in one column, so from about
-  page 400 a page can end a line elsewhere than in the preview, which says so (`ft.long`).
+- Past 2^18 px Chromium gives places to 1/32 px only, so a long book laid out in one column ended pages a line elsewhere
+  than the preview. The engine therefore stands every section at the top of the column (one grid cell for all): keep it
+  so. Checked on 968 pages (`parity.mjs valois-02-chicot+preset=practical+trim=5x8`).
 
 ## The typesetting grader: one core, two places (2026-12-25)
 

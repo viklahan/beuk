@@ -101,6 +101,8 @@ export function compilePatterns(f: PatternFile): Hyphenator {
   return out;
 }
 
+const COMPILED = new WeakMap<object, Hyphenator>();
+
 /** The hyphenators of the languages a book is in, each compiled once, when it is first asked for. */
 export class Hyphenators {
   private made = new Map<string, Hyphenator | null>();
@@ -111,7 +113,9 @@ export class Hyphenators {
     let h = this.made.get(t);
     if (h === undefined) {
       const f = Object.hasOwn(this.patterns, t) ? this.patterns[t] : null;
-      h = f ? compilePatterns(f) : null;
+      // (the previews set one chapter after another with the same patterns: compiling them takes longer than the chapter)
+      h = f ? COMPILED.get(f) ?? compilePatterns(f) : null;
+      if (f && h) COMPILED.set(f, h);
       this.made.set(t, h);
     }
     return h;

@@ -145,6 +145,7 @@ var beukTypeset = (() => {
     };
     return out;
   }
+  var COMPILED = /* @__PURE__ */ new WeakMap();
   var Hyphenators = class {
     constructor(patterns) {
       this.patterns = patterns;
@@ -157,7 +158,8 @@ var beukTypeset = (() => {
       let h = this.made.get(t);
       if (h === void 0) {
         const f = Object.hasOwn(this.patterns, t) ? this.patterns[t] : null;
-        h = f ? compilePatterns(f) : null;
+        h = f ? COMPILED.get(f) ?? compilePatterns(f) : null;
+        if (f && h) COMPILED.set(f, h);
         this.made.set(t, h);
       }
       return h;
@@ -1983,7 +1985,8 @@ var beukTypeset = (() => {
     const sheet = document.createElement("style");
     sheet.textContent = typesetCss({ ...g, hang: false }) + `
 html { width: ${g.width}px !important; } body { width: ${g.width}px !important; margin: 0 !important; padding: 0 !important; }
-body > section { display: flow-root; }`;
+body { display: grid !important; grid-template-columns: ${g.width}px !important; align-items: start !important; }
+body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
     root.append(sheet);
     const native = new NativeHyphens(body);
     const firsts = firstsOf();
@@ -2037,7 +2040,7 @@ body > section { display: flow-root; }`;
     if (bodyCss.getPropertyValue("hyphens") === "auto" && o.hyphens.on && !words.for(lang) && !native.divided.has(lang)) report.undivided = lang.replace(/[^\w-]/g, "").slice(0, 12) || "none";
     const t1 = performance.now();
     const pitch = commonPitch([...read.values()]) || num2(bodyCss.lineHeight);
-    let next = 0;
+    let next = req.side === "verso" ? 1 : 0;
     for (const s of req.sections) {
       if (!secs.has(s.id)) continue;
       let start = next;

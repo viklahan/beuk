@@ -262,6 +262,8 @@ export interface Request {
   options: unknown;
   /** The hyphenation patterns of the languages the document names. */
   patterns?: Patterns;
+  /** The side of the spread the first section starts on; a right-hand page when it is not said. */
+  side?: 'recto' | 'verso';
   sections: Array<{ id: string; start: 'recto' | 'verso' | null; skip: string | null; notes: SectionNotes | null; pages?: number }>;
 }
 
@@ -1070,9 +1072,13 @@ export function typeset(req: Request): Report {
   if (foreign) return off('script:' + foreign);
   const words = new Hyphenators(req.patterns ?? {});
 
-  // one tall column, as wide as the page's text; every section holds its own margins, as a fresh page does
+  // one tall column to a section, as wide as the page's text; every section holds its own margins, as a fresh page does.
+  // All of them stand at the top, one over the other: a place is told to a 64th of a pixel only above 2^18 of them, and
+  // below that a long book's page could end a line elsewhere than the same section set alone
   const sheet = document.createElement('style');
-  sheet.textContent = typesetCss({ ...g, hang: false }) + `\nhtml { width: ${g.width}px !important; } body { width: ${g.width}px !important; margin: 0 !important; padding: 0 !important; }\nbody > section { display: flow-root; }`;
+  sheet.textContent = typesetCss({ ...g, hang: false }) + `\nhtml { width: ${g.width}px !important; } body { width: ${g.width}px !important; margin: 0 !important; padding: 0 !important; }
+body { display: grid !important; grid-template-columns: ${g.width}px !important; align-items: start !important; }
+body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
   root.append(sheet);
   const native = new NativeHyphens(body);
   const firsts = firstsOf();
@@ -1129,7 +1135,7 @@ export function typeset(req: Request): Report {
   // a section after one that runs on below another shares its page: neither is set
   const t1 = performance.now();
   const pitch = commonPitch([...read.values()]) || num(bodyCss.lineHeight);
-  let next = 0; // the page the next section starts on
+  let next = req.side === 'verso' ? 1 : 0; // the page the next section starts on
   for (const s of req.sections) {
     if (!secs.has(s.id)) continue;
     let start = next;

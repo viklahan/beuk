@@ -4,7 +4,7 @@
    again and no other.
 
    One section at a time must come out as it does in the whole book. What the engine reads of the rest of the book:
-   - the side of the spread the section starts on: an empty section before it that counts one page or two;
+   - the side of the spread the section starts on (Request.side);
    - the book's line pitch, the line height most of its text is set on: when the section's own is another, a hidden
      section after it carries enough lines on the book's (donor);
    - the script most of the book is written in: padding text keeps one Hebrew letter from reading as a Hebrew book
@@ -117,9 +117,8 @@ async function set(m: Extract<ToFrame, { kind: 'set' }>): Promise<SectionPages> 
   const list = room ? sectionNotes(m.html) : [];
   const heights = list.length ? noteHeights(list.map((n) => n.body), room!.width) : [];
   const request = (donor: boolean): Request => ({
-    options: config, patterns,
+    options: config, patterns, side: m.verso ? 'verso' : 'recto',
     sections: [
-      ...(m.first ? [] : [{ id: 'bk-pad', start: null, skip: 'pad', notes: null, pages: m.verso ? 1 : 2 }]),
       {
         id: m.id, start: null, skip: null,
         notes: list.length && room ? {

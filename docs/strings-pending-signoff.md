@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-25 (sections 84 and 85 added: fine typesetting, 25 keys, and books typed in old Indian fonts, 24 keys, 14 UNSIGNED drafts each by Claude).
+Last updated 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 24 keys, 14 UNSIGNED drafts each by Claude).
 Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
 Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
@@ -35216,7 +35216,7 @@ V, 2026-12-22, on an import that put a whole book in its Preface: "such blatant 
 - **ja** 日本語 *(UNSIGNED)*: `このEPUBが挙げている{n}ページがファイルになく、その言葉は本に入っていません`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `此 EPUB 列出的 {n} 个页面不在文件中，因此其中的文字不在您的书里`
 
-## 84. Fine typesetting: the switch, the page count, what the previews and a finished PDF say (25 keys, new, 2026-12-25 — all 14 non-English packs UNSIGNED)
+## 84. Fine typesetting: the switch, the page count, what the previews and a finished PDF say (24 keys, new, 2026-12-25 — all 14 non-English packs UNSIGNED)
 
 The setting that sets a book the old way again, where the page count comes from, and where a page on screen may differ from the PDF. All 14 translations are drafts by Claude; no native speaker has read them.
 
@@ -35507,24 +35507,6 @@ The setting that sets a book the old way again, where the page count comes from,
 - **mr** मराठी *(UNSIGNED)*: `इथले प्रत्येक पान छपाईसाठी तयार PDF च्याच इंजिनने जुळवले आहे.`
 - **ja** 日本語 *(UNSIGNED)*: `ここにあるすべてのページは、印刷用 PDF と同じエンジンで組まれています。`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `这里的每一页都由制作可印刷 PDF 的同一引擎排版。`
-
-### `ft.long`
-
-- **en** (source): Set by the same engine as the print-ready PDF. In a book this long, a page can still end a line earlier or later than in the PDF.
-- **es** Español *(UNSIGNED)*: `Compuesto por el mismo motor que el PDF listo para imprenta. En un libro tan largo, una página aún puede terminar una línea antes o después que en el PDF.`
-- **fr** Français *(UNSIGNED)*: `Composé par le même moteur que le PDF prêt à imprimer. Dans un livre aussi long, une page peut encore finir une ligne plus tôt ou plus tard que dans le PDF.`
-- **de** Deutsch *(UNSIGNED)*: `Vom selben Satzprogramm gesetzt wie das druckfertige PDF. In einem so langen Buch kann eine Seite trotzdem eine Zeile früher oder später enden als im PDF.`
-- **it** Italiano *(UNSIGNED)*: `Composto dallo stesso motore del PDF pronto per la stampa. In un libro così lungo una pagina può ancora finire una riga prima o dopo rispetto al PDF.`
-- **pt** Português *(UNSIGNED)*: `Composto pelo mesmo motor do PDF pronto para impressão. Em um livro tão longo, uma página ainda pode terminar uma linha antes ou depois do que no PDF.`
-- **nl** Nederlands *(UNSIGNED)*: `Gezet door hetzelfde programma als de drukklare pdf. In een boek van deze lengte kan een pagina nog een regel eerder of later eindigen dan in de pdf.`
-- **pl** Polski *(UNSIGNED)*: `Złożone tym samym silnikiem co PDF gotowy do druku. W tak długiej książce strona może się jeszcze kończyć o wiersz wcześniej lub później niż w PDF.`
-- **ru** Русский *(UNSIGNED)*: `Свёрстано той же программой, что и готовый к печати PDF. В такой длинной книге страница всё же может закончиться на строку раньше или позже, чем в PDF.`
-- **tr** Türkçe *(UNSIGNED)*: `Baskıya hazır PDF ile aynı motorla dizildi. Bu uzunlukta bir kitapta bir sayfa yine de PDF’dekinden bir satır önce ya da sonra bitebilir.`
-- **ar** العربية *(UNSIGNED)*: `صُفَّت بالمحرك نفسه الذي يصفّ ملف PDF الجاهز للطباعة. في كتاب بهذا الطول قد تنتهي صفحة قبل موضعها في ملف PDF بسطر أو بعده بسطر.`
-- **hi** हिन्दी *(UNSIGNED)*: `छपाई के लिए तैयार PDF वाले इंजन से ही सेट किया गया। इतनी लंबी किताब में कोई पृष्ठ PDF से एक पंक्ति पहले या बाद में खत्म हो सकता है।`
-- **mr** मराठी *(UNSIGNED)*: `छपाईसाठी तयार PDF च्याच इंजिनने मांडलेले. इतक्या मोठ्या पुस्तकात एखादे पान PDF पेक्षा एक ओळ आधी किंवा नंतर संपू शकते.`
-- **ja** 日本語 *(UNSIGNED)*: `印刷用 PDF と同じエンジンで組んでいます。これほど長い本では、ページの終わりが PDF と 1 行ずれることがあります。`
-- **zh-Hans** 简体中文 *(UNSIGNED)*: `由与印刷用 PDF 相同的引擎排版。书这么长时，某一页的结尾仍可能比 PDF 早一行或晚一行。`
 
 ### `ft.drafts`
 

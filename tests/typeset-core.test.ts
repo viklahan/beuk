@@ -172,6 +172,11 @@ test('a word too long for any line goes on in the next at its own places, with a
   assert.deepEqual(at('ae\u0301e\u0301e\u0301e\u0301e\u0301', null, 4).map((x) => x.indexOf('|')).filter((k) => k % 2 === 1), [], 'never between a letter and its accent');
 });
 
+test('patterns are compiled once, however often the engine is asked with them', () => {
+  const p = patternsFor('<p lang="en">') as Patterns;
+  assert.equal(new Hyphenators(p).for('en'), new Hyphenators(p).for('en'));
+});
+
 test('names are divided only for a line over 1.5 times its spaces, short names and stubs only for one over twice them', () => {
   const o = typesetOptions({}), brk = (end: number, more: Partial<Break> = {}): Break => ({ end, next: end, spacesEnd: 0, spacesNext: 0, lettersEnd: 0, lettersNext: 0, penalty: 0, hyphen: false, forced: false, hangEnd: 0, hangStart: 0, ...more });
   // four words of 40 with spaces of 4, then a word of 60 that may be divided after `piece`, then the end
