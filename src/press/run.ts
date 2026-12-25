@@ -103,7 +103,7 @@ export async function runPressWriter(config: Config, inputPath: string, outputPa
           });
         }
       });
-      child.send({
+      const start: StartMessage = {
         type: 'start',
         input: inputPath,
         output: outputPath,
@@ -115,7 +115,8 @@ export async function runPressWriter(config: Config, inputPath: string, outputPa
         },
         grayInput,
         now: started,
-      } satisfies StartMessage);
+      };
+      child.send(start);
     });
     if (!('type' in outcome)) return outcome;
 
