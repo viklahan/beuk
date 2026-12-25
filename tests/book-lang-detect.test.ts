@@ -477,3 +477,59 @@ test('Shahmukhi is not pa: Gurmukhi prose with Shahmukhi in it is pa; Shahmukhi 
     assert.ok(det && det.code === 'ur', `${s.id} + Gurmukhi 150 -> ${show(det)}`);
   }
 });
+
+/* BEUK:langevidence (2026-12-25) — a language is named on evidence of that language, and never because the text is none of
+   its neighbours; and it is named only when Beuk has books in it. Both halves: with the languages Beuk has, and with
+   Bodo, Dogri, Konkani, Maithili, Sanskrit, Kashmiri, Sindhi, Manipuri and Santali given a pack.
+   sa-1 is the Gita (sourced, above). The other lines are made here of each language's own small words and are no
+   literature: they test which words the detector hears, not the language. */
+const NINE = ['brx', 'doi', 'kok', 'mai', 'sa', 'ks', 'sd', 'mni', 'sat'];
+const packs = sandbox.LANG_PACKS as Record<string, unknown>;
+const withPacks = (codes: string[], run: () => void) => {
+  const had = codes.filter((c) => !packs[c]);
+  had.forEach((c) => { packs[c] = { name: c }; });
+  try { run(); } finally { had.forEach((c) => { delete packs[c]; }); }
+};
+const withoutPacks = (codes: string[], run: () => void) => {
+  const kept = codes.filter((c) => packs[c]).map((c) => [c, packs[c]] as const);
+  kept.forEach(([c]) => { delete packs[c]; });
+  try { run(); } finally { kept.forEach(([c, p]) => { packs[c] = p; }); }
+};
+const OWN: Record<string, string> = {
+  brx: 'बियो दैमायाव थांदों आरो बिथाङा गासै मानसिखौ नुदों। आं नोंजों रायज्लायबाय, नोंनि न’खौ नुबाय आरो गथफोरखौ लिंबाय।',
+  doi: 'ओह् उसदे कन्नै गेआ ते उत्थें नदी दे कंढै बैठा होआ। उसदी गल्ल कुसै नेईं सुनी, ते जेह्ड़े लोक आए, ओह् बी चली गे।',
+  kok: 'तो आनी ताची आवय न्हंयेचेर गेल्लीं आनी थंय कोण ना आसलो। ताका खूब बरें दिसलें, पूण हांव थंय वचूंक ना आसलो, म्हण ताणें म्हाका सांगलें.',
+  mai: 'ओ नदीक कात मे ठाढ़ छलाह आ हुनक संग कियो नहि छल। एहि गाम मे सभ लोक सुतल अछि, आ ओहि घर मे इजोत अछि, सँझुका गप्प सँ ओ प्रसन्न छथि।',
+  ks: 'سُہ اوس دٔریاوس پؠٹھ تہٕ تَمِس سۭتؠ اوس نہٕ کانٛہہ۔ گامس منٛز چھُ سوٗرُے شؠنٛگِتھ، تہٕ اکھ گَرٕ چھُ منٛز پرٛزلان۔',
+  sd: 'هو درياهه جي ڪناري تي بيٺو هو ۽ ان سان گڏ ڪير به نه هو. ڳوٺ ۾ سڀ ماڻهو ستل آهن ۽ هڪ گھر ۾ ڏيئو ٻري ٿو.',
+  mni: 'ꯃꯍꯥꯛ ꯇꯨꯔꯦꯜ ꯃꯄꯥꯟꯗ ꯂꯦꯞꯂꯝꯃꯤ ꯑꯗꯨꯒ ꯃꯍꯥꯛꯀ ꯂꯣꯏꯅꯕ ꯀꯅꯥꯁꯨ ꯂꯩꯔꯝꯗꯦ꯫',
+  sat: 'ᱩᱱᱤ ᱫᱚ ᱜᱟᱰᱟ ᱟᱲᱮ ᱨᱮ ᱛᱤᱸᱜᱩ ᱠᱟᱱ ᱛᱟᱦᱮᱸ ᱟᱨ ᱩᱱᱤ ᱥᱟᱶ ᱚᱠᱚᱭ ᱦᱚᱸ ᱵᱟᱝ ᱛᱟᱦᱮᱸ ᱠᱟᱱ ᱛᱟᱭᱟ᱾',
+};
+const own9 = (code: string) => (code === 'sa' ? sample9('sa-1') : `${OWN[code]!} `.repeat(4));
+const sample9 = (id: string) => (JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'book-lang-samples.json'), 'utf8')) as { notBookLanguages: Sample[] }).notBookLanguages.find((s) => s.id === id)!.text;
+
+for (const code of NINE) {
+  test(`${code}: named, confidently, where Beuk has books in it; where it has none, nothing is said, never a neighbour's name`, () => {
+    withPacks(NINE, () => assert.equal(show(detect(own9(code))), `${code} (strong)`));
+    withoutPacks(NINE, () => assert.equal(show(detect(own9(code))), 'no signal'));
+  });
+}
+
+test('with all nine there, the texts of the languages Beuk had are read exactly as without them', () => {
+  for (const s of SAMPLES) {
+    let without = '';
+    withoutPacks(NINE, () => { without = show(detect(s.text)); });
+    withPacks(NINE, () => assert.equal(show(detect(s.text)), without, s.id));
+    assert.match(without, new RegExp(`^${s.lang} `), s.id);
+  }
+});
+
+test('a text whose letters are mostly not Latin is never given a Latin-script language, whatever Latin words stand in it', () => {
+  const latin = ' Henrik Lindholm, Marta Kovac, Brno, Praha 1938 a je to na se v ze';
+  withoutPacks(NINE, () => {
+    for (const code of ['mni', 'sat']) assert.equal(show(detect((`${OWN[code]!} `.repeat(3) + latin).repeat(4))), 'no signal', code);
+    /* Sinhala and Georgian: scripts Beuk has no book language in */
+    assert.equal(show(detect(('ඔහු ගඟ අසල සිටගෙන සිටියේය ගමේ සියල්ලෝම නිදාගෙන සිටියහ '.repeat(3) + latin).repeat(4))), 'no signal');
+    assert.equal(show(detect(('ის მდინარის პირას იდგა და სოფელში ყველას ეძინა იმ დილით ნისლი იყო '.repeat(3) + latin).repeat(4))), 'no signal');
+  });
+});

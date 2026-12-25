@@ -444,5 +444,10 @@ export function chapterNumShown(s: { number?: unknown; title?: unknown }, word?:
   const n = String((s && s.number) || '').trim();
   if (!n) return '';
   const ti = String((s && s.title) || '').trim().replace(/\s+/g, ' ').toLowerCase();
-  return ti === ('chapter ' + n).toLowerCase() || (!!word && ti === (word + ' ' + n).toLowerCase()) ? '' : String(s.number);
+  if (ti === ('chapter ' + n).toLowerCase() || (!!word && ti === (word + ' ' + n).toLowerCase())) return '';
+  /* BEUK:indicheads — the same for a label in a language of India ("प्रकरण २", "पहिले प्रकरण"): the words the import reads
+     as "Chapter" (its INDIC_CHAPTER; tests/chapter-num-shown.test.ts keeps the two lists one) */
+  const words = 'अध्याय अध्यायः अध्यायम् प्रकरण प्रकरणम् परिच्छेद परिच्छेदः অধ্যায় পরিচ্ছেদ প্রকরণ পৰিচ্ছেদ પ્રકરણ અધ્યાય ਅਧਿਆਇ ਅਧਿਆਏ ਕਾਂਡ ଅଧ୍ୟାୟ ପରିଚ୍ଛେଦ அத்தியாயம் అధ్యాయం అధ్యాయము ప్రకరణం ಅಧ್ಯಾಯ ಪ್ರಕರಣ അധ്യായം അദ്ധ്യായം باب ꯄꯟꯗꯨꯞ ᱦᱟᱹᱴᱤᱧ'.normalize('NFC').split(' ');
+  const at = ti.normalize('NFC').replace(/[\u200B-\u200D\u2060]/g, '').split(/\s*[-–—:]\s*|\s+/), num = n.normalize('NFC').toLowerCase();
+  return at.length === 2 && ((at[1] === num && words.includes(at[0])) || (at[0] === num && words.includes(at[1]))) ? '' : String(s.number);
 }
