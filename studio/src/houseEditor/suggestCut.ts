@@ -1,89 +1,81 @@
-/**
- * Part 1.5 Suggest-mode bridge for filter-word cuts.
- * Records a single-sentence suggestion via Suggest mode (`recordEdits`, passing `last` as null)
- * and never mutates the chapter prose directly.
- */
+import { Fragment, Slice, type Node as PMNode, type Schema } from '@tiptap/pm/model';
+import { initProseMirrorDoc } from '@tiptap/y-tiptap';
+import * as Y from 'yjs';
+import { bookSchema, textOffsetToPos, toText } from '@book/editor/index.js';
+import { bodyDoc, bodyFragment, isBodyKnown } from '../../../src/book/editor/bodies.js';
+import { sectionByKey, sectionKeys, sectionMapHasBody } from '../../../src/book/editor/sections.js';
+import { activeEditor } from '../editor/active';
+import { toBook } from '../editor/bridge';
+import { yPlaceOf } from '../revision/accept';
+import { readRawRevisions, writeRawRevisions } from '../revision/model';
+import { recordEdits, type SuggestStore } from '../revision/record';
+import { plainBetween, type YPlace } from '../revision/suggest';
+import type { Cut } from './cut';
 
-import { type FilterCutPlan, buildFilterCut } from './rules.ts';
-import type { Flag } from './store.ts';
+/* 1.5 Offer the cut (Suggest-mode recorder): records a Cut as an ordinary suggestion through recordEdits (passing
+   last = null), leaving the chapter text untouched until the writer accepts it in the revision bar. */
 
-export interface RevisionEdit {
-  from: number;
-  to: number;
-  insert: string;
-  note?: string;
-}
+export function suggestCut(
+  ydoc: Y.Doc,
+  secId: string,
+  cut: Cut,
+  author: string,
+  note: string,
+): { id: string } | null {
+  const key = sectionKeys(ydoc).find((k) => {
+    const m = sectionByKey(ydoc, k);
+    return m instanceof Y.Map && m.get('id') === secId;
+  });
+  if (!key) return null;
+  const sectionMap = sectionByKey(ydoc, key);
+  if (!(sectionMap instanceof Y.Map) || !sectionMapHasBody(sectionMap)) return null;
 
-/**
- * Matches the exact call signature of `recordEdits` in `studio/src/revision/record.ts`
- * (studied from `studio/src/revision/plugin.ts`):
- *   recordEdits(doc, schema, place, store, edits, last, backward)
- */
-export type RecordEditsFn<TDoc = unknown, TSchema = unknown, TPlace = unknown, TStore = unknown> = (
-  doc: TDoc,
-  schema: TSchema,
-  place: TPlace,
-  store: TStore,
-  edits: RevisionEdit[],
-  last: null,
-  backward: boolean,
-) => unknown;
+  let doc: PMNode;
+  let schema: Schema;
+  let place: YPlace;
 
-export interface SuggestCutParams<TDoc = unknown, TSchema = unknown, TPlace = unknown, TStore = unknown> {
-  flag: Flag;
-  sectionContent: string;
-  readOnly?: boolean;
-  /** Optional mapper from character offset in stored chapter text to ProseMirror position. */
-  mapOffsetToPos?: (charOffset: number) => number;
-  recordEdits: RecordEditsFn<TDoc, TSchema, TPlace, TStore>;
-  doc: TDoc;
-  schema: TSchema;
-  place: TPlace;
-  store: TStore;
-  nowDate?: string;
-}
-
-export interface SuggestCutResult {
-  ok: boolean;
-  reason?: 'readOnly' | 'ineligible';
-  plan?: FilterCutPlan;
-  edit?: RevisionEdit;
-}
-
-/**
- * Proposes a filter-word cut as a single Suggest-mode suggestion.
- * Never alters `sectionContent`; refuses when `readOnly` is true or shape does not match 1.5.
- */
-export function suggestFilterCut<TDoc, TSchema, TPlace, TStore>(
-  params: SuggestCutParams<TDoc, TSchema, TPlace, TStore>,
-): SuggestCutResult {
-  if (params.readOnly) {
-    return { ok: false, reason: 'readOnly' };
+  const active = activeEditor();
+  if (active && active.sectionMap === sectionMap) {
+    const p = yPlaceOf(active.editor.state);
+    if (!p) return null;
+    doc = active.editor.state.doc;
+    schema = active.editor.state.schema;
+    place = p;
+  } else {
+    const body = bodyDoc(ydoc, key);
+    const fragment = bodyFragment(ydoc, key);
+    if (!body || !fragment || !isBodyKnown(body)) return null;
+    try {
+      const init = initProseMirrorDoc(fragment as never, bookSchema as never);
+      doc = init.doc as unknown as PMNode;
+      schema = bookSchema as unknown as Schema;
+      place = { ydoc: body, fragment, mapping: init.mapping as never };
+    } catch {
+      return null;
+    }
   }
 
-  const plan = buildFilterCut(params.flag, params.sectionContent, params.nowDate);
-  if (!plan) {
-    return { ok: false, reason: 'ineligible' };
-  }
+  const bookDoc = toBook(doc);
+  if (toText(bookDoc).slice(cut.from, cut.to) !== cut.original) return null;
+  const from = textOffsetToPos(bookDoc, cut.from);
+  const to = textOffsetToPos(bookDoc, cut.to);
+  if (to <= from || plainBetween(doc, from, to) !== cut.original) return null;
 
-  const mapPos = params.mapOffsetToPos ?? ((n: number) => n);
-  const edit: RevisionEdit = {
-    from: mapPos(plan.s),
-    to: mapPos(plan.e),
-    insert: plan.after,
-    note: plan.note,
+  // the same cut already waits for the writer's answer: show that one
+  const waiting = readRawRevisions(sectionMap).find((r) => r.author === author && r.deleted === cut.original && r.detached !== true);
+  if (waiting) return { id: String(waiting.id) };
+
+  const slice = new Slice(Fragment.from(schema.text(cut.replacement)), 0, 0);
+  const store: SuggestStore = {
+    author,
+    read: () => readRawRevisions(sectionMap),
+    write: (fn) =>
+      writeRawRevisions(ydoc, sectionMap, (cur) => {
+        const had = new Set(cur.map((r) => r.id));
+        return fn(cur).map((r) => (!had.has(r.id) ? { ...r, note } : r));
+      }),
   };
 
-  // Always pass `last` as null and `backward` as false, per Part 1.5.
-  params.recordEdits(
-    params.doc,
-    params.schema,
-    params.place,
-    params.store,
-    [edit],
-    null,
-    false,
-  );
-
-  return { ok: true, plan, edit };
+  const res = recordEdits(doc, schema, place, store, [{ from, to, slice }], null, false);
+  return res ? { id: res.id } : null;
 }

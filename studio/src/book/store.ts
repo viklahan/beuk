@@ -8,6 +8,7 @@ import {
 import { applyRemoteUpdate } from '../editor/rescueCore';
 import { MigrationBlockedError, aloneOnGeneration, migrateStoredBook, readStoredDoc, settleAndOpen, withMigrateLock, type BlockedOutcome } from './migrate';
 import { isAgoraBookId } from '../agora/state';
+import { dropBookCache } from '../houseEditor/sceneCache';
 import { sealBook } from '../revision/seal';
 
 /* The books on this device, as Y.Docs (step 4 part C; model v3, Agora Part 0B).
@@ -1467,6 +1468,7 @@ export async function forgetBook(id: string): Promise<void> {
   forgetMovedUnopened(id);
   const markers = ((await databaseNames()) ?? []).filter((n) => parseStagingName(n)?.id === id);
   await clearAll([...(await generationNames(id, null, [LEGACY_EPOCH, ...known], true)), ...markers]);
+  await dropBookCache(id).catch(() => undefined);
 }
 
 /* Writes a feature holds back for a pause (1.0 saved the book a moment after an edit; the Covenant room writes after

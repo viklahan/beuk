@@ -21,7 +21,7 @@ That is a fact about the code, not a policy decision.
 | Admin flag | users.is_admin | migrations/006_housekeeping.sql:4 | With the account |
 | Sessions | user_id, **SHA-256 hash** of the session token, created_at, expires_at; since migration 025 a coarse device label ("Firefox on Windows", no versions, from src/account/device.ts `deviceLabel`; the User-Agent itself is not kept) and last_seen_at (refreshed by `requireAuth` at most once every 10 minutes). No IP, no raw user agent. Listed to the writer at GET /api/account/sessions (src/routes/sessions.ts) and in security.json. | migrations/001_users_sessions.sql:9-15, 025_account_hardening.sql; src/auth.ts `createSession`, `requireAuth` | SESSION_TTL_DAYS (default 30, src/config.ts `sessionTtlDays`); expired rows are purged at boot and every SESSION_PURGE_INTERVAL_MS (default 1 h): src/index.ts:78-88, src/auth.ts:73. Sign-out deletes the row (src/auth.ts:65); "sign out everywhere" deletes all of them (src/routes/account.ts:254). |
 | Two-step sign-in (optional) | user_two_step: user_id, the TOTP secret (base32, stored as it is: the server needs it to check codes), enabled_at, last_step, created_at; two_step_recovery_codes: user_id, **SHA-256 hash** of each normalized code, used_at; sign_in_challenges: user_id, **SHA-256 hash** of the 5-minute challenge token, expires_at, attempts, created_at | migrations/025_account_hardening.sql; src/twostep/store.ts; src/routes/two-step.ts; src/routes/auth.ts `/login/code` | Until two-step is turned off (`clearTwoStep` deletes the row, the codes and pending challenges) or the account is deleted; a challenge is deleted when used, after 5 wrong codes or found dead, on a password reset, a password change or "Sign out everywhere", and once expired by `purgeExpiredSessions` (src/auth.ts: at boot, then every SESSION_PURGE_INTERVAL_MS, 1 hour by default) or at the next password sign-in that needs a code. In backups (BACKUP_TABLES). security.json in the export carries only on/since/recoveryLeft. |
-| Manuscripts (the shelf) | the whole book as one JSON document (text, settings, snapshot history, and what the writer told Aris, Beuk's own editor: findings put away and secrets marked, `meta.houseEditor`; her reading itself runs in the browser and sends nothing), title, revision, timestamps. Since migration 017 a book saved by the studio names each of its pictures ("beuk-pic:<sha256>") instead of carrying the bytes; an older doc, or one saved by an older studio, still carries them inline | migrations/002_manuscripts.sql:4-11, 009_manuscript_revision.sql:9 | Until the writer deletes it (src/routes/manuscripts.ts, DELETE) or the account goes (on delete cascade) |
+| Manuscripts (the shelf) | the whole book as one JSON document (text, settings, snapshot history, and what the writer told Aris, Beuk's own editor: findings put away with optional reasons/audit basis, secrets, voice notes, injuries, objects and gone marks, `meta.houseEditor`; her reading itself runs in the browser and sends nothing), title, revision, timestamps. Since migration 017 a book saved by the studio names each of its pictures ("beuk-pic:<sha256>") instead of carrying the bytes; an older doc, or one saved by an older studio, still carries them inline | migrations/002_manuscripts.sql:4-11, 009_manuscript_revision.sql:9 | Until the writer deletes it (src/routes/manuscripts.ts, DELETE) or the account goes (on delete cascade) |
 | Agora circles (`agora_books`, `agora_docs`) | links an owned manuscript to a live co-writing circle (book id, manuscript id, owner id) and stores the binary Yjs state (`bytea`) of its spine and chapter body documents; mirrored back into the owner's `manuscripts.doc` after each debounced store | migrations/035_agora.sql; src/agora/storage.ts | Deleted when the owner deletes the book or deletes their account (on delete cascade; members are notified by email and their devices remove local copies). In backups (BACKUP_TABLES) |
 | Agora circle memberships (`agora_members`) | circle id, member user id, role (`owner`, `co_author`, `viewer`), inviter id, added/removed timestamps, removal reason (`removed`, `left`, `circle_closed`, `book_deleted`, `owner_deleted`), and whether the member's device has acknowledged local cleanup | migrations/035_agora.sql; src/agora/access.ts, src/agora/routes.ts | Deleted with the circle or when the member deletes their account (`on delete cascade`). In backups (BACKUP_TABLES) |
 | Agora invitations (`agora_invites`) | circle id, invited email address, invited role, **SHA-256 hash** of the 32-char single-use token (plaintext token is returned once at creation and never stored), inviter id, expiry (default 14 days), accepted/revoked timestamps | migrations/035_agora.sql; src/agora/invites.ts | Expires after `AGORA_INVITE_EXPIRY_DAYS` (14 days) or on revoke/acceptance; deleted with the circle (`on delete cascade`); `invited_by` set null if the inviter deletes their account. In backups (BACKUP_TABLES) |
@@ -209,6 +209,19 @@ are left out (src/account/data.ts `writeAccountExport`, `securityExport`).
 
 ## 9. Client side (the browser)
 
+- **IndexedDB "beuk-house-editor"** (store "scenes"): rebuildable
+  per-scene reading cache for Aris's reading engine, keyed by `(bookId,
+  fp)` where `fp` is the SHA-256 of the scene text, the Covenant
+  character names/aliases found in that scene, and the reader version.
+  Holds only structured events, passage kinds, speaker ids and filter
+  verdicts with character offsets only — mention strings are stripped
+  before writing and read back from the scene in memory, so never prose
+  copies and never sent to the server. Stale fingerprints are pruned
+  automatically, storage refusal is tolerated, and a book's cached
+  scenes are stopped and removed when the book is removed from the
+  device (`studio/src/houseEditor/sceneCache.ts`,
+  `studio/src/book/store.ts` `forgetBook`, and
+  `studio/src/agora/conversion.ts` `wipeRemovedAgoraBookFromDevice`).
 - **IndexedDB "beuk-signatures"** (store "signatures"): My signatures on
   this device, each with its .ttf (base64), kept per owner (the account
   id when signed in, "device" when not). Signed in, a signature made here
@@ -253,8 +266,20 @@ are left out (src/account/data.ts `writeAccountExport`, `securityExport`).
   this device inserted from it last, newest first, at most 8, only
   characters the palette offers; no text around them, no book id), and
   deskSpacing.v1 ("1.5" or "2" while the desk's line spacing is not
-  Standard; absent = Standard). Both are this device's view settings,
-  never in the book and never sent to the server
+  Standard; absent = Standard), and houseEditor.always.v1 (Aris's "In all
+  my books, on this device" dismissals for repeats, openers, filter words
+  and body beats, with optional reason, rule basis and date. For a repeat
+  or an opener that holds the phrase itself, up to eight words of the
+  book; it stays until the writer brings it back or clears the browser's
+  site data. Never in the book, never sent to the server,
+  studio/src/houseEditor/store.ts), and houseEditorModel.v1 (the pinned
+  on-device house-editor model revision id, set only when a writer
+  downloads a published model; absent while the manifest is empty; no
+  content, studio/src/houseEditor/model/manifest.ts; model weights stay
+  in a dedicated Cache API bucket `beuk-house-editor-model-<revision>`
+  fetched same-origin only; Remove model deletes it, every older
+  revision and all the cached scene readings). These are this device's view and editor
+  settings, never in the book and never sent to the server
   (studio/src/editor/specialChars.ts, studio/src/editor/deskSpacing.ts,
   studio/src/dictation/prefs.ts, studio/src/dictation/modelCache.ts).
   For a signed-in writer whose book names a series, also
@@ -287,22 +312,6 @@ are left out (src/account/data.ts `writeAccountExport`, `securityExport`).
   (studio/src/dictation/worker.ts): no audio and no transcript is sent
   anywhere by this engine. Project Settings' **Remove speech model**
   deletes the cache and the dictLocalModel.v1 marker.
-- **IndexedDB "beuk-house-editor"** (store "scenes"): disposable per-book
-  scene reading cache keyed by book id and SHA-256 scene fingerprint
-  (studio/src/houseEditor/cache.ts). Stays strictly on this device, is never
-  sent to the server, prunes unused fingerprints automatically, and is deleted
-  when the book is removed from the device or browser site data is cleared.
-- **localStorage `beuk.houseEditor.always.v1`**: device-local "In all my
-  books, on this device" dismissals for `repeat`, `opener`, `filter`, and
-  `beat` only (studio/src/houseEditor/store.ts). Never stored in the book and
-  never sent to the server; each entry can be brought back from Put away.
-- **House-editor local model cache** (`beuk-house-editor-model`, Cache API;
-  dormant while `studio/scripts/house-editor-model.manifest.json` is empty):
-  when a verified manifest is published and the writer chooses Download, holds
-  only same-origin model files fetched from `/studio/house-editor-model/`
-  (studio/src/houseEditor/model/modelCache.ts) and verified by SHA-256. Never
-  contacts Hugging Face or any external host; removable from this device at
-  any time.
 - **Backup files** (.beuk-backup.json) and exports are files the writer
   downloads; Beuk does not see where they go.
 

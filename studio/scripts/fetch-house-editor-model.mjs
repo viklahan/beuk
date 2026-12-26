@@ -1,141 +1,166 @@
 #!/usr/bin/env node
 /**
- * Part 3.3: Fetches or copies the house-editor local model files described in
- * `studio/scripts/house-editor-model.manifest.json` into
- * `studio/public/house-editor-model/<revision>/`.
+ * Fetch and SHA-256-verify the pinned on-device house-editor model assets (Part 3.3) into
+ * studio/public/house-editor-model/<revision>/ (matching manifest.basePath).
  *
- * - When the manifest is empty, prints one line and exits 0.
- * - Otherwise copies from `HOUSE_EDITOR_MODEL_DIR` (if set) or downloads from
- *   `manifest.sourceUrl`, verifies exact byte length and SHA-256 of every file,
- *   and exits non-zero on any mismatch.
+ * - When the manifest is empty (no revision or no files), prints one line and exits 0.
+ * - Otherwise takes model files from HOUSE_EDITOR_MODEL_DIR (or --source <dir>) or from manifest.sourceUrl,
+ *   copies ONNX Runtime Web files from studio/node_modules/onnxruntime-web/dist when listed in manifest.ortFiles,
+ *   verifies exact byte size and SHA-256 of EVERY file, and exits non-zero on any mismatch (deleting temp files).
+ *
+ * Usage:
+ *   node studio/scripts/fetch-house-editor-model.mjs [--manifest <path>] [--source <dir>] [--out <dir>] [--verify-only]
  */
-
-import crypto from 'node:crypto';
-import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import {
+  copyFileSync,
+  createReadStream,
+  createWriteStream,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+} from 'node:fs';
 import path from 'node:path';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const STUDIO_ROOT = path.resolve(__dirname, '..');
-const DEFAULT_MANIFEST = path.join(__dirname, 'house-editor-model.manifest.json');
+const studioDir = path.resolve(__dirname, '..');
 
-function sha256File(filePath) {
-  const hash = crypto.createHash('sha256');
-  hash.update(fs.readFileSync(filePath));
+function parseArgs(argv) {
+  let manifestPath = path.join(__dirname, 'house-editor-model.manifest.json');
+  let sourceDir = process.env.HOUSE_EDITOR_MODEL_DIR || '';
+  let outDir = '';
+  let verifyOnly = false;
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--manifest' && argv[i + 1]) manifestPath = path.resolve(argv[++i]);
+    else if (argv[i] === '--source' && argv[i + 1]) sourceDir = path.resolve(argv[++i]);
+    else if (argv[i] === '--out' && argv[i + 1]) outDir = path.resolve(argv[++i]);
+    else if (argv[i] === '--verify-only') verifyOnly = true;
+  }
+  return { manifestPath, sourceDir, outDir, verifyOnly };
+}
+
+async function sha256File(filePath) {
+  const hash = createHash('sha256');
+  await new Promise((resolve, reject) => {
+    const s = createReadStream(filePath);
+    s.on('data', (chunk) => hash.update(chunk));
+    s.on('error', reject);
+    s.on('end', resolve);
+  });
   return hash.digest('hex');
 }
 
-function sha256Buffer(buf) {
-  return crypto.createHash('sha256').update(buf).digest('hex');
+async function isValid(filePath, expectedSize, expectedSha256) {
+  if (!existsSync(filePath)) return false;
+  if (statSync(filePath).size !== expectedSize) return false;
+  return (await sha256File(filePath)) === expectedSha256;
 }
 
-function verifyFile(destPath, entry) {
-  if (!fs.existsSync(destPath)) return { ok: false, reason: 'missing' };
-  const stat = fs.statSync(destPath);
-  if (stat.size !== entry.size) {
-    return { ok: false, reason: `size mismatch (expected ${entry.size}, got ${stat.size})` };
+async function verifyAndCommit(tmpPath, destPath, expectedSize, expectedSha256) {
+  const size = statSync(tmpPath).size;
+  if (size !== expectedSize) {
+    throw new Error(`Size mismatch for ${destPath}: got ${size}, expected ${expectedSize}`);
   }
-  const actual = sha256File(destPath);
-  if (actual.toLowerCase() !== String(entry.sha256 || '').toLowerCase()) {
-    return { ok: false, reason: `SHA-256 mismatch (expected ${entry.sha256}, got ${actual})` };
+  const digest = await sha256File(tmpPath);
+  if (digest !== expectedSha256) {
+    throw new Error(`SHA-256 mismatch for ${destPath}: got ${digest}, expected ${expectedSha256}`);
   }
-  return { ok: true };
+  renameSync(tmpPath, destPath);
+}
+
+async function copyVerified(srcPath, destPath, expectedSize, expectedSha256) {
+  if (!existsSync(srcPath)) {
+    throw new Error(`Missing source file: ${srcPath}`);
+  }
+  mkdirSync(path.dirname(destPath), { recursive: true });
+  const tmpPath = `${destPath}.tmp-${process.pid}`;
+  try {
+    copyFileSync(srcPath, tmpPath);
+    await verifyAndCommit(tmpPath, destPath, expectedSize, expectedSha256);
+  } catch (err) {
+    if (existsSync(tmpPath)) rmSync(tmpPath, { force: true });
+    throw err;
+  }
+}
+
+async function downloadVerified(url, destPath, expectedSize, expectedSha256) {
+  mkdirSync(path.dirname(destPath), { recursive: true });
+  const tmpPath = `${destPath}.tmp-${process.pid}`;
+  try {
+    const res = await fetch(url, { redirect: 'follow' });
+    if (!res.ok || !res.body) {
+      throw new Error(`HTTP ${res.status} fetching ${url}`);
+    }
+    const out = createWriteStream(tmpPath);
+    await pipeline(Readable.fromWeb(res.body), out);
+    await verifyAndCommit(tmpPath, destPath, expectedSize, expectedSha256);
+  } catch (err) {
+    if (existsSync(tmpPath)) rmSync(tmpPath, { force: true });
+    throw err;
+  }
 }
 
 async function main() {
-  const args = process.argv.slice(2);
-  let manifestPath = DEFAULT_MANIFEST;
-  let outRoot = path.join(STUDIO_ROOT, 'public', 'house-editor-model');
+  const args = parseArgs(process.argv.slice(2));
+  const manifest = JSON.parse(readFileSync(args.manifestPath, 'utf8'));
 
-  for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--manifest' && args[i + 1]) {
-      manifestPath = path.resolve(args[++i]);
-    } else if (args[i] === '--out' && args[i + 1]) {
-      outRoot = path.resolve(args[++i]);
-    }
-  }
-
-  if (!fs.existsSync(manifestPath)) {
-    console.error(`Manifest not found: ${manifestPath}`);
-    process.exit(1);
-  }
-
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   if (!manifest.revision || !Array.isArray(manifest.files) || manifest.files.length === 0) {
-    console.log('House-editor model manifest is empty; nothing to fetch.');
-    process.exit(0);
+    console.log('House editor model manifest is empty; nothing to fetch.');
+    return;
   }
 
-  const destDir = path.join(outRoot, manifest.revision);
-  fs.mkdirSync(destDir, { recursive: true });
+  const servedFolder = String(manifest.basePath || `/studio/house-editor-model/${manifest.revision}/`)
+    .replace(/^\/studio\//, '')
+    .replace(/\/$/, '');
+  const outDir = args.outDir || path.join(studioDir, 'public', servedFolder);
+  const ortSrcDir = path.join(studioDir, 'node_modules', 'onnxruntime-web', 'dist');
 
-  const localSourceDir = process.env.HOUSE_EDITOR_MODEL_DIR
-    ? path.resolve(process.env.HOUSE_EDITOR_MODEL_DIR)
-    : null;
+  console.log(`Target directory: ${outDir} (revision ${manifest.revision})`);
 
-  for (const entry of manifest.files) {
-    const rel = String(entry.path || '').replace(/^\/+/, '');
-    if (!rel || rel.includes('..')) {
-      console.error(`Unsafe file path in manifest: ${entry.path}`);
-      process.exit(1);
-    }
-
-    const destPath = path.join(destDir, rel);
-    fs.mkdirSync(path.dirname(destPath), { recursive: true });
-
-    // Skip if already present and verified
-    if (verifyFile(destPath, entry).ok) {
+  for (const file of manifest.files) {
+    const dest = path.join(outDir, file.path);
+    if (await isValid(dest, file.size, file.sha256)) {
+      console.log(`  [ok] ${file.path}`);
       continue;
     }
-
-    if (localSourceDir) {
-      const srcPath = path.join(localSourceDir, rel);
-      if (!fs.existsSync(srcPath)) {
-        console.error(`Missing file in HOUSE_EDITOR_MODEL_DIR: ${srcPath}`);
-        process.exit(1);
-      }
-      fs.copyFileSync(srcPath, destPath);
-    } else if (manifest.sourceUrl) {
-      const base = manifest.sourceUrl.replace(/\/+$/, '');
-      const url = `${base}/${encodeURIComponent(manifest.revision)}/${rel}`;
-      const resp = await fetch(url);
-      if (!resp.ok) {
-        console.error(`Failed to fetch ${url} (HTTP ${resp.status})`);
-        process.exit(1);
-      }
-      const buf = Buffer.from(await resp.arrayBuffer());
-      if (buf.length !== entry.size) {
-        console.error(`Size mismatch for ${rel}: expected ${entry.size}, got ${buf.length}`);
-        process.exit(1);
-      }
-      const actualHash = sha256Buffer(buf);
-      if (actualHash.toLowerCase() !== String(entry.sha256 || '').toLowerCase()) {
-        console.error(`SHA-256 mismatch for ${rel}: expected ${entry.sha256}, got ${actualHash}`);
-        process.exit(1);
-      }
-      fs.writeFileSync(destPath, buf);
-    } else {
-      console.error(
-        `No HOUSE_EDITOR_MODEL_DIR set and manifest has no sourceUrl; cannot obtain ${rel}.`,
-      );
-      process.exit(1);
+    if (args.verifyOnly) {
+      throw new Error(`Missing or invalid file: ${dest}`);
     }
-
-    const check = verifyFile(destPath, entry);
-    if (!check.ok) {
-      try {
-        fs.unlinkSync(destPath);
-      } catch {
-        // ignore cleanup errors
-      }
-      console.error(`Verification failed for ${rel}: ${check.reason}`);
-      process.exit(1);
+    if (args.sourceDir) {
+      const src = path.join(args.sourceDir, file.path);
+      console.log(`  [copy] ${file.path}`);
+      await copyVerified(src, dest, file.size, file.sha256);
+    } else if (manifest.sourceUrl) {
+      const base = String(manifest.sourceUrl).replace(/\/$/, '');
+      const url = `${base}/${file.path}`;
+      console.log(`  [fetch] ${file.path}`);
+      await downloadVerified(url, dest, file.size, file.sha256);
+    } else {
+      throw new Error(`No HOUSE_EDITOR_MODEL_DIR and no manifest.sourceUrl set for ${file.path}`);
     }
   }
 
-  console.log(
-    `Verified ${manifest.files.length} house-editor model files for revision ${manifest.revision} in ${destDir}.`,
-  );
+  for (const file of manifest.ortFiles || []) {
+    const dest = path.join(outDir, file.path);
+    if (await isValid(dest, file.size, file.sha256)) {
+      console.log(`  [ok] ${file.path}`);
+      continue;
+    }
+    if (args.verifyOnly) {
+      throw new Error(`Missing or invalid ORT file: ${dest}`);
+    }
+    const src = path.join(ortSrcDir, path.basename(file.path));
+    console.log(`  [copy] ${file.path}`);
+    await copyVerified(src, dest, file.size, file.sha256);
+  }
+
+  console.log('All on-device house-editor model assets verified (SHA-256).');
 }
 
 main().catch((err) => {

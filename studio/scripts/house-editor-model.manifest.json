@@ -1,10 +1,14 @@
 {
+  "schemaVersion": 1,
   "revision": "",
-  "licence": "",
+  "license": "",
   "credit": "",
-  "basePath": "/studio/house-editor-model",
-  "cacheKey": "beuk-house-editor-model",
-  "files": [],
+  "basePath": "",
+  "cacheKey": "",
+  "modelFile": "",
+  "cardFile": "",
+  "sourceUrl": "",
+  "onnxruntimeWebVersion": "1.31.1",
   "checks": {
     "object": false,
     "injury": false,
@@ -14,5 +18,7 @@
     "pacing": false,
     "opening": false,
     "filter": false
-  }
+  },
+  "files": [],
+  "ortFiles": []
 }

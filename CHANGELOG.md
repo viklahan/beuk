@@ -4,6 +4,24 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-26 — Aris reads for more, and nags less
+
+Aris, Beuk's own editor, now asks about more than repeats and secrets. Tell her who is hurt, who has died or left, and what
+has been lost or given away, and she asks when a broken wrist lifts a trunk, when someone who is gone speaks, or when the
+lost key is back in a pocket. She also asks when two people meet for the second time as strangers, when a chapter's date
+runs backwards, when a paragraph stands twice, and when a note to yourself is still in the text. Voice notes tell her how a
+character talks. As before, she reads on your device, needs no key, and sends your writing nowhere.
+
+She is also quieter. One "she saw" in a page is how people write, so she speaks up only when they gather, or when she can
+offer the cut. Then "Suggest the cut" puts it in your chapter as a suggestion, and nothing changes until you accept it.
+"The shore of the lake" is where your story happens, not a habit, so she no longer counts it as one.
+
+What you put away stays put away, even after you edit the chapter. You can say why, or put a habit away in all your books on
+this device. Every question she asks has a "Why this?" that names the check behind it.
+
+In a book that is not in English she still looks only for phrases that come back and sentences that begin the same way. The
+new words on her page are drafts in the other fourteen languages, not yet read by a native speaker.
+
 ## 2026-12-26 — Carelessly typed headings still make chapters
 
 In a book in an Indian language, a chapter's heading may now have extra spaces in it or a full stop at its end:
@@ -198,6 +216,33 @@ once, with no hard refresh.
 
 On a slow computer the letters on the BYOK page now move lightly, and each name stays until it has formed and there has been
 time to read it.
+
+## 2026-12-24 — Aris reads further, explains why, and can suggest a cut
+
+Aris, Beuk's own editor, now checks more of a draft, still on your device alone: no key, no outside AI, and nothing
+sent anywhere. She still raises ten things at most, and you decide.
+
+**More she can catch.** Bracketed notes and planning labels left in the text (`[TK]`, `[TODO …]`, `Timeline:`,
+cast-sheet lines); near-duplicate paragraphs left behind within eight paragraphs (outside verse, letters and refrains);
+body beats like "nodded" or "sighed" returning more than five times in 5,000 words; three scenes in a row opening on
+weather, sky or light; two Covenant characters meeting as strangers after already sharing an earlier scene; chapter
+date lines stepping backward, or night turning to noon inside one scene; and the same physical trait set beside a
+character's name in three or more chapters.
+
+**Your own marks.** Alongside Secrets, you can now leave voice notes for a character (always or never shortens words,
+and words they would never say), mark injuries (until healed or never), lost objects (and words an object must never
+be called), and characters who die or leave the story.
+
+**Suggest a cut, and see why.** For a filter sentence shaped *Mara saw that her hand was not steady.*, Aris offers
+"Suggest the cut", recorded as an ordinary Suggest-mode suggestion so your chapter stays untouched until you accept it.
+Every flag now has a closed "Why this?" line naming the rule and any Covenant entry behind it, copied onto dismissals
+and suggestions with the date.
+
+**Dismissals and counts.** Dismissing still takes one tap, with three optional reasons ("I meant it", "It is the
+character's voice", "Fixed elsewhere"). Leave three separate passages of the same kind and she offers "Never in this
+book" first, without silencing them herself. Repeats, openers, filter words and beats can also be put away "In all my
+books, on this device". Counts now adds a Scenes table (words, dialogue share, and your scene-card tags) and a
+character-by-chapter Who is where table.
 
 ## 2026-12-24 — A new BYOK page, and the switch beside your key
 

@@ -1,493 +1,218 @@
-import { describe, it } from 'node:test';
-import assert from 'node:assert/strict';
-import {
-  type CovenantCharacter,
-  type Dismissal,
-  type MetaHouseEditor,
-  type StorageLike,
-  addAlwaysDismissed,
-  carryHouseEditorOnRestore,
-  normalizeHouseEditor,
-  readAlwaysDismissed,
-  removeAlwaysDismissed,
-  shouldOfferNeverFirst,
-} from '../src/houseEditor/store.ts';
-import { ORDER, buildFilterCut, pick, read } from '../src/houseEditor/rules.ts';
-import { suggestFilterCut } from '../src/houseEditor/suggestCut.ts';
-import { reads } from '../src/houseEditor/text.ts';
+import { describe, expect, it } from 'vitest';
+import * as Y from 'yjs';
+import { exportBook, importBook } from '../../src/book/editor/index';
+import { MOST, pick, read, reads, speakerOf, type Dismissal, type Flag, type Input, type Knower, type Secret } from '../src/houseEditor/rules';
+import { mask, quoteStyle, readSections } from '../src/houseEditor/text';
+import { bringBack, dismiss, removeSecret, saveSecret, told } from '../src/houseEditor/store';
+import { fixtures } from './fixtures';
 
-const CHARS: CovenantCharacter[] = [
-  { id: 'c_mara', name: 'Mara', aliases: ['Mara Voss'] },
-  { id: 'c_tomas', name: 'Tomas', aliases: [] },
-  { id: 'c_clara', name: 'Clara', aliases: [] },
-  { id: 'c_athos', name: 'Athos', aliases: [] },
-  { id: 'c_aramis', name: 'Aramis', aliases: [] },
+/* Beuk's own editor: her rules, and what the writer told her. */
+
+const STOP = new Set('the a an and of to in on at for with from by as is was were he she it they his her that this not had out over into about'.split(' '));
+const people = [
+  { id: 'c1', name: 'Agnes Vane', names: ['Agnes Vane'] },
+  { id: 'c2', name: 'Tomas Rill', names: ['Tomas Rill', 'Tom'] },
 ];
+const input = (contents: string[], more: Partial<Input> = {}): Input => ({
+  sections: contents.map((content, i) => ({ id: 's' + (i + 1), label: 'Chapter ' + (i + 1), content })),
+  lang: 'en', people, names: people.flatMap((p) => p.names), secrets: [], stop: STOP, ...more,
+});
+const of = (flags: Flag[], kind: string) => flags.filter((f) => f.kind === kind);
+const filler = (n: number) => Array.from({ length: n }, (_, i) => 'w' + String.fromCharCode(97 + (i % 26)) + String.fromCharCode(97 + (Math.floor(i / 26) % 26)) + String.fromCharCode(97 + (Math.floor(i / 676) % 26))).join(' ') + '.';
 
-function makeMemoryStorage(): StorageLike {
-  const map = new Map<string, string>();
-  return {
-    getItem: (k) => map.get(k) ?? null,
-    setItem: (k, v) => {
-      map.set(k, v);
-    },
+describe('reading the text', () => {
+  it('markup is blanked in place, so every offset is an offset in the stored text', () => {
+    const raw = '::: verse\n# A heading\nShe *ran* to [the door](https://x.example/a).[^1] <u>Now</u> she can’t.';
+    const m = mask(raw);
+    expect(m).toHaveLength(raw.length);
+    expect(m).not.toMatch(/verse|heading|example|<u>|\*/);
+    expect(m.indexOf('door')).toBe(raw.indexOf('door'));
+    expect(m).toContain("can't");
+  });
+  it('a British book is read by its single marks; an apostrophe closes nothing', () => {
+    expect(quoteStyle(['‘Don’t,’ she said. ‘No.’'])).toBe('single');
+    const [r] = readSections([{ id: 'a', label: '', content: '‘Don’t wait for Tomas’ boat,’ said Agnes. He left.' }]);
+    const q = r!.paragraphs[0]!.quotes;
+    expect(q).toHaveLength(1);
+    expect(r!.text.slice(q[0]!.s, q[0]!.e)).toMatch(/^‘.*boat,’$/);
+  });
+  it('the speaker is the one name beside the speech, or nobody', () => {
+    const who = (content: string) => {
+      const [r] = readSections([{ id: 'a', label: '', content }]);
+      return speakerOf(r!, r!.paragraphs[0]!);
+    };
+    expect(who('“Go home,” said Agnes Vane.')).toBe('Agnes Vane');
+    expect(who('Tomas whispered, “Not yet.”')).toBe('Tomas');
+    expect(who('“Go home,” she told Agnes.')).toBeNull();
+    expect(who('“Go home,” he said.')).toBeNull();
+    expect(who('“Go,” said Agnes. “No,” said Tomas.')).toBeNull();
+  });
+});
+
+describe('repeats', () => {
+  const PH = 'the bell rang across the empty square';
+  it('a phrase that comes back nearby is one flag, on its later place, with the earlier one', () => {
+    const text = `At noon ${PH}. ${filler(40)}\n\nThat night ${PH} again.`;
+    const f = pick(read(input([text])).flags, []).filter((x) => x.kind === 'repeat');
+    expect(f).toHaveLength(1);
+    expect(f[0]!.facts).toMatchObject({ n: 2, chapter: 'Chapter 1' });
+    expect(text.slice(f[0]!.s, f[0]!.e)).toContain('bell rang across the empty square');
+    expect(f[0]!.s).toBe(text.lastIndexOf(text.slice(f[0]!.s, f[0]!.e)));
+    expect(f[0]!.first!.s).toBeLessThan(f[0]!.s);
+  });
+  it('not flagged: the same words more than 5,000 words apart, in speech, or naming a character or a thing', () => {
+    expect(of(read(input([`At noon ${PH}. ${filler(5200)} That night ${PH}.`])).flags, 'repeat')).toEqual([]);
+    expect(of(read(input([`“${PH},” he said.\n\n“${PH},” she said.`])).flags, 'repeat')).toEqual([]);
+    expect(of(read(input(['Agnes Vane opened wide. Then Agnes Vane opened wide. So Agnes Vane opened wide.'])).flags, 'repeat')).toEqual([]);
+    expect(of(read(input(['He read the tide table. She read a tide table. They lost the tide table. We found the tide table.'])).flags, 'repeat')).toEqual([]);
+  });
+  it('not flagged: where the story is, who it is about, the hour; a plain pair of words is a habit only the third time', () => {
+    const far = (i: number) => filler(26 * 26 * 3).split(' ').slice(i * 500, i * 500 + 30).join(' ') + '.'; // other words each time
+    const thrice = (x: string) => `At noon ${x}, ${far(0)} That night ${x}, ${far(1)} Later ${x}, ${far(2)}`;
+    for (const x of ['on the shore of the lake', 'the lady with the black hood', 'the king and the queen', 'her brother in law', "two o'clock in the morning", 'in the chart room', 'four young men'])
+      expect(of(read(input([thrice(x)])).flags, 'repeat'), x).toEqual([]);
+    expect(of(read(input([`He uttered a cry, ${far(0)} She uttered a cry, ${far(1)}`])).flags, 'repeat')).toEqual([]);
+    expect(of(read(input([`He uttered a cry, ${far(0)} She uttered a cry, ${far(1)} They uttered a cry, ${far(2)}`])).flags, 'repeat')).toHaveLength(1);
+  });
+  it('a phrase is quoted whole: it opens and closes on words that can stand there', () => {
+    const f = of(read(input(['Now of the water running the wrong way. Then of the water running the wrong way.'])).flags, 'repeat');
+    expect(f.map((x) => x.quote)).toEqual(['the water running the wrong way']);
+  });
+  it('sentences that keep starting the same way are counted over the book', () => {
+    const f = of(read(input([Array.from({ length: 12 }, (_, i) => `She thought about ${filler(4 + i)}`).join(' ')])).flags, 'opener');
+    expect(f).toHaveLength(1);
+    expect(f[0]!.facts).toMatchObject({ phrase: 'she thought about', n: 12 });
+    expect(of(read(input([Array.from({ length: 9 }, (_, i) => `She thought about ${filler(4 + i)}`).join(' ')])).flags, 'opener')).toEqual([]);
+  });
+});
+
+describe('filter words', () => {
+  it('only a character doing the perceiving, in the narration; "heard from" and "felt tired" are left alone', () => {
+    const r = read(input(['She saw the lamp go out. “I saw the lamp,” he said. He heard from Tomas. She felt tired. The saw was blunt. They could hear the sea.']));
+    expect(of(r.flags, 'filter').map((f) => f.quote)).toEqual(['She saw the lamp go out.', 'They could hear the sea.']);
+    expect(of(r.flags, 'filter').map((f) => f.facts.verb)).toEqual(['saw', 'could hear']);
+    expect(r.filters).toEqual([{ verb: 'saw', count: 1 }, { verb: 'heard', count: 1 }]);
+  });
+  it('left alone: seeing the sentence hangs on, seeing as the event itself, a crowd, and speech about to be told', () => {
+    const quiet = 'When she saw the door open she ran. Jeanne saw it. Diana watched him till he was gone. One or two Flatheads heard the noise. He heard a voice say his name.';
+    expect(of(read(input([quiet])).flags, 'filter')).toEqual([]);
+  });
+  it('one alone is counted, not raised; three close together are', () => {
+    expect(pick(read(input([`She saw the lamp go out. ${filler(400)}`])).flags, []).filter((f) => f.kind === 'filter')).toEqual([]);
+    expect(pick(read(input(['She saw the lamp go out. He heard the sea. She felt the cold on her neck.'])).flags, []).filter((f) => f.kind === 'filter')).toHaveLength(3);
+  });
+});
+
+describe('voices', () => {
+  const formal = Array.from({ length: 13 }, () => '“I do not know, and it is not a matter for us,” said Agnes.').join('\n\n');
+  it('a character who never shortens words is asked about where they do; counts are of named speech only', () => {
+    const r = read(input([formal + '\n\n“I can’t say,” said Agnes Vane.\n\n“I can’t say,” he said.']));
+    expect(r.voices).toHaveLength(1);
+    expect(r.voices[0]).toMatchObject({ key: 'c1', name: 'Agnes Vane', lines: 14 });
+    expect(of(r.flags, 'voice').map((f) => [f.quote, f.facts.habit])).toEqual([['“I can\'t say,” said Agnes Vane.', 'full']]);
+  });
+  it('too little speech to call a habit: nothing is said', () => {
+    expect(of(read(input(['“I do not know,” said Agnes.\n\n“I can’t say,” said Agnes.'])).flags, 'voice')).toEqual([]);
+  });
+});
+
+describe('secrets', () => {
+  const book = [
+    '“The forged will is in the desk,” said Agnes.\n\nTomas knew nothing. Tomas thought of the forged will again.',
+    'Tomas opened the drawer. There it was.\n\n“So the will was forged,” said Tomas. “A forged will!”',
+    '“I found the forged will,” said Tomas.',
+  ];
+  const secret = (...knowers: Partial<Knower>[]): Secret[] => [{ id: 'x', name: 'The will', words: ['forged will'], knowers: knowers.map((k, i) => ({ id: 'k' + i, who: 'c2', name: 'Tomas Rill', learns: null, ...k })) }];
+  const found = (s: Secret[], b = book) => {
+    const r = read(input(b, { secrets: s }));
+    return { at: of(r.flags, 'secret').map((f) => [f.sec, f.facts.how]), lost: r.lost };
   };
-}
-
-describe('Part 1: Language gating & baseline rules', () => {
-  it('reads English in full, space-separated languages for repeats only, and ja/zh/th not at all', () => {
-    assert.equal(reads('en'), 'full');
-    assert.equal(reads('en-GB'), 'full');
-    assert.equal(reads('fr'), 'repeats');
-    assert.equal(reads('ja'), 'none');
-    assert.equal(reads('zh-Hans'), 'none');
-    assert.equal(reads('th'), 'none');
-
-    const jaOut = read({
-      lang: 'ja',
-      characters: CHARS,
-      sections: [{ id: 's1', title: 'Ch 1', content: 'Mara saw that her hand was not steady. [TK]' }],
-    });
-    assert.equal(jaOut.flags.length, 0);
-
-    const frOut = read({
-      lang: 'fr',
-      characters: [],
-      sections: [
-        {
-          id: 's1',
-          title: 'Ch 1',
-          content:
-            'La lanterne rouge brillait sur le quai humide. [TK] Plus tard, la lanterne rouge brillait encore devant la porte.',
-        },
-      ],
-    });
-    assert.ok(frOut.flags.some((f) => f.kind === 'repeat'));
-    assert.equal(frOut.flags.some((f) => f.kind === 'leftover'), false);
+  it('a planted early mention is caught from the writer’s own marks', () => {
+    expect(found(secret({ learns: { sec: 's2' } })).at).toEqual([['s1', 'thinks']]);
+    expect(found(secret({ learns: { sec: 's3' } })).at).toEqual([['s2', 'says'], ['s1', 'thinks']]);
   });
-
-  it('catches narration repeats and openers, and attaches basis to every flag', () => {
-    const out = read({
-      lang: 'en',
-      characters: CHARS,
-      sections: [
-        {
-          id: 's1',
-          title: 'Chapter 1',
-          content: [
-            'The narrow wooden jetty creaked beneath the winter gale.',
-            'At the end of the dock, the salt barrels stood stacked.',
-            'At the end of the lane, a lamp flickered.',
-            'At the end of the pier, the rope hung loose.',
-            'At the end of the hall, the clock stopped.',
-            'At the end of the quay, the ferry bell rang.',
-            'At the end of the alley, the shutter banged.',
-            'At the end of the wall, the moss grew thick.',
-            'At the end of the road, the gate stood shut.',
-            'At the end of the yard, the dog barked once.',
-            'At the end of the bench, the lantern cooled.',
-            'Hours later, the narrow wooden jetty creaked again under her boots.',
-          ].join(' '),
-        },
-      ],
-    });
-    const rep = out.flags.find((f) => f.kind === 'repeat');
-    const opn = out.flags.find((f) => f.kind === 'opener');
-    assert.ok(rep, 'expected repeat flag');
-    assert.ok(opn, 'expected opener flag');
-    assert.equal(rep.basis.rule, 'repeat/1');
-    assert.equal(opn.basis.rule, 'opener/1');
+  it('marked at exact words: before them is early, after them is not, and an edit above moves nothing', () => {
+    const at = (b: string[]) => found(secret({ learns: { sec: 's2', quote: 'There it was.', at: 25 } }), b).at;
+    expect(at(book)).toEqual([['s1', 'thinks']]);
+    expect(at([book[0]!, '“That forged will!” said Tomas.\n\n' + book[1], book[2]!])).toEqual([['s2', 'says'], ['s1', 'thinks']]);
+  });
+  it('never: every mention is asked about; someone the writer did not list is never asked about', () => {
+    expect(found(secret({})).at).toHaveLength(3);
+    expect(found(secret({ who: 'c1', name: 'Agnes Vane', learns: { sec: 's1' } })).at).toEqual([]);
+    expect(found(secret()).at).toEqual([]);
+  });
+  it('the marked words were cut from the book: Aris says so and does not guess', () => {
+    expect(found(secret({ learns: { sec: 's2', quote: 'gone from here', at: 3 } }))).toEqual({ at: [], lost: [{ secret: 'x', knower: 'k0' }] });
+  });
+  it('a character with no Covenant entry is known by the name the writer typed', () => {
+    const s = secret({ who: '', name: 'Mabel', learns: { sec: 's2' } });
+    expect(found(s, ['“A forged will,” said Mabel.', 'Mabel read it.']).at).toEqual([['s1', 'says']]);
   });
 });
 
-describe('Part 1.1–1.5: Dismissals, taste learning, always-on-device, audit basis, and Suggest-mode cut', () => {
-  it('1.2: offers Never in this book after 3 non-fixed dismissals, never silences automatically, and ignores fixed', () => {
-    const threeMeant: Dismissal[] = [
-      { id: 'd1', kind: 'filter', key: 'saw', sec: 's1', quote: 'Mara saw the dock.', reason: 'meant' },
-      { id: 'd2', kind: 'filter', key: 'saw', sec: 's2', quote: 'Mara saw the wall.', reason: 'voice' },
-      { id: 'd3', kind: 'filter', key: 'saw', sec: 's3', quote: 'Mara saw the boat.' },
-    ];
-    assert.equal(shouldOfferNeverFirst(threeMeant, 'filter', 'saw'), true);
-
-    // Must NOT automatically silence a 4th passage
-    const out = read({
-      lang: 'en',
-      characters: CHARS,
-      sections: [{ id: 's4', title: 'Ch 4', content: 'Mara saw the lantern.' }],
-    });
-    const shown = pick(out.flags, threeMeant);
-    assert.ok(shown.some((f) => f.kind === 'filter' && f.key === 'saw'));
-
-    // If any of the 3 has reason 'fixed', do NOT promote Never in this book
-    const withFixed: Dismissal[] = [
-      ...threeMeant.slice(0, 2),
-      { id: 'd3', kind: 'filter', key: 'saw', sec: 's3', quote: 'Mara saw the boat.', reason: 'fixed' },
-    ];
-    assert.equal(shouldOfferNeverFirst(withFixed, 'filter', 'saw'), false);
+describe('what is shown', () => {
+  const flag = (i: number, kind: Flag['kind'] = 'filter'): Flag => ({ kind, sec: 's' + (i % 3), s: i, e: i + 1, key: 'saw', quote: 'q' + i, facts: {}, weight: i });
+  const many = Array.from({ length: 40 }, (_, i) => flag(i));
+  it('ten at most, secrets before filter words, whatever their number', () => {
+    const got = pick([...many, flag(90, 'secret')], []);
+    expect(got).toHaveLength(MOST);
+    expect(got[0]!.kind).toBe('secret');
   });
-
-  it('1.3: persists "in all my books, on this device" across reloads and allows Bring back', () => {
-    const storage = makeMemoryStorage();
-    addAlwaysDismissed({ id: 'a1', kind: 'filter', key: 'saw', reason: 'meant' }, storage);
-
-    // Simulate reload by reading fresh from storage
-    const reloaded = readAlwaysDismissed(storage);
-    assert.equal(reloaded.length, 1);
-    assert.equal(reloaded[0].key, 'saw');
-
-    const out = read({
-      lang: 'en',
-      characters: CHARS,
-      sections: [{ id: 's1', title: 'Ch 1', content: 'Mara saw the lantern.' }],
-    });
-    assert.equal(pick(out.flags, [], undefined, reloaded).length, 0);
-
-    // Bring back restores the flag
-    const afterRestore = removeAlwaysDismissed('a1', storage);
-    assert.equal(afterRestore.length, 0);
-    assert.equal(pick(out.flags, [], undefined, afterRestore).length, 1);
+  it('a dismissed passage stays gone while its words stand; "this book" silences every one alike', () => {
+    const one: Dismissal = { id: 'd', kind: 'filter', key: 'saw', sec: 's0', quote: 'q39' };
+    expect(pick(many, [one]).map((f) => f.quote)).not.toContain('q39');
+    expect(pick([{ ...flag(39), s: 500, e: 501 }], [one])).toEqual([]); // text added above it
+    expect(pick(many, [{ id: 'd', kind: 'filter', key: 'saw' }])).toEqual([]);
+    expect(pick(many, [{ id: 'd', kind: 'filter', key: 'heard' }])).toHaveLength(MOST);
   });
+  it('one chapter only', () => expect(new Set(pick(many, [], 's1').map((f) => f.sec))).toEqual(new Set(['s1'])));
+});
 
-  it('1.5: proposes Suggest-mode cut for exact shape, leaves chapter unchanged, and refuses readOnly / speech / markup', () => {
-    const chapterText = 'Mara saw that her hand was not steady. "Mara saw that her hand shook." Mara saw *that* her hand shook. Mara saw the quay.';
-    const out = read({
-      lang: 'en',
-      characters: CHARS,
-      sections: [{ id: 's1', title: 'Chapter 1', content: chapterText }],
-    });
-    const filterFlags = out.flags.filter((f) => f.kind === 'filter');
-    assert.ok(filterFlags.length >= 2);
-
-    const eligibleFlag = filterFlags.find((f) => f.quote.startsWith('Mara saw that her hand was not steady.'))!;
-    assert.ok(eligibleFlag);
-
-    const plan = buildFilterCut(eligibleFlag, chapterText, '2026-12-25');
-    assert.ok(plan);
-    assert.equal(plan.before, 'Mara saw that her hand was not steady.');
-    assert.equal(plan.after, 'Her hand was not steady.');
-    assert.ok(plan.note.includes('filter/1'));
-    assert.ok(plan.note.includes('2026-12-25'));
-
-    // Calls recordEdits with last=null, backward=false, without mutating chapterText
-    let recordedCalls = 0;
-    let passedLast: unknown = 'not-null';
-    let passedEdits: unknown[] = [];
-    const res = suggestFilterCut({
-      flag: eligibleFlag,
-      sectionContent: chapterText,
-      readOnly: false,
-      doc: { id: 'doc' },
-      schema: { id: 'schema' },
-      place: { sec: 's1' },
-      store: { id: 'store' },
-      nowDate: '2026-12-25',
-      recordEdits: (_doc, _schema, _place, _store, edits, last, backward) => {
-        recordedCalls++;
-        passedLast = last;
-        passedEdits = edits;
-        assert.equal(backward, false);
-      },
-    });
-    assert.equal(res.ok, true);
-    assert.equal(recordedCalls, 1);
-    assert.equal(passedLast, null);
-    assert.equal(passedEdits.length, 1);
-    assert.equal(chapterText.includes('Mara saw that her hand was not steady.'), true);
-
-    // Refuses readOnly (Agora viewer/reviewer)
-    const roRes = suggestFilterCut({
-      flag: eligibleFlag,
-      sectionContent: chapterText,
-      readOnly: true,
-      doc: {},
-      schema: {},
-      place: {},
-      store: {},
-      recordEdits: () => {
-        throw new Error('must not call recordEdits in readOnly mode');
-      },
-    });
-    assert.equal(roRes.ok, false);
-    assert.equal(roRes.reason, 'readOnly');
-
-    // Refuses markup sentence and non-"that" shape
-    const markupFlag = filterFlags.find((f) => f.quote.includes('*that*'));
-    const plainSawFlag = filterFlags.find((f) => f.quote.includes('Mara saw the quay'));
-    if (markupFlag) assert.equal(buildFilterCut(markupFlag, chapterText), null);
-    if (plainSawFlag) assert.equal(buildFilterCut(plainSawFlag, chapterText), null);
+describe('languages', () => {
+  it('English in full, spaced languages for repeats only, and the rest not at all', () => {
+    expect([reads('en-GB'), reads('fr'), reads('ja'), reads('zh-Hans')]).toEqual(['all', 'repeats', 'none', 'none']);
+    const r = read(input(['She saw the lamp. ' + 'le vent froid du nord soufflait. '.repeat(3)], { lang: 'fr' }));
+    expect(new Set(r.flags.map((f) => f.kind))).toEqual(new Set(['repeat']));
+    expect(read(input(['She saw the lamp.'], { lang: 'ja' })).flags).toEqual([]);
   });
 });
 
-describe('Part 1.6–1.17: Extended continuity, prose craft, and count rules', () => {
-  it('1.6: writer voice notes override measured habit and flag neverSays without needing 12 chances', () => {
-    const out = read({
-      lang: 'en',
-      characters: CHARS,
-      sections: [
-        {
-          id: 's1',
-          title: 'Chapter 1',
-          content: '"I won\'t open that cellar door," Tomas said. "I am staying here," Tomas added.',
-        },
-      ],
-      meta: {
-        dismissed: [],
-        secrets: [],
-        voiceNotes: [
-          { id: 'v1', who: 'c_tomas', name: 'Tomas', contractions: 'never', neverSays: ['cellar'] },
-        ],
-      },
-    });
-    const voiceFlags = out.flags.filter((f) => f.kind === 'voice');
-    assert.ok(voiceFlags.some((f) => f.title.includes("won't")));
-    assert.ok(voiceFlags.some((f) => f.title.includes('cellar')));
-    assert.ok(voiceFlags.every((f) => f.basis.covenant?.[0]?.id === 'c_tomas'));
+describe('kept with the book', () => {
+  const open = () => {
+    const y = new Y.Doc();
+    importBook(structuredClone(fixtures('real').find((x) => x.name === 'real/bookbinders-letter')!.book), y);
+    return y;
+  };
+  const meta = (y: Y.Doc) => (exportBook(y) as { meta: Record<string, unknown> }).meta;
+  it('a dismissal and a secret survive export and import; taken back, the book is as it was', () => {
+    const y = open(), before = JSON.stringify(meta(y));
+    dismiss(y, { kind: 'filter', key: 'saw', sec: 's1', quote: 'q' });
+    saveSecret(y, { id: 'x', name: 'The will', words: ['will'], knowers: [{ id: 'k', who: 'c2', name: 'Tomas', learns: null }] });
+    const z = new Y.Doc();
+    importBook(exportBook(y), z);
+    expect(told(z)).toEqual(told(y));
+    expect(told(z).dismissed[0]).toMatchObject({ kind: 'filter', key: 'saw', sec: 's1', quote: 'q' });
+    expect(told(z).secrets[0]!.knowers[0]).toEqual({ id: 'k', who: 'c2', name: 'Tomas', learns: null });
+    bringBack(z, told(z).dismissed[0]!.id);
+    removeSecret(z, 'x');
+    expect(JSON.stringify(meta(z))).toBe(before);
   });
-
-  it('1.7: flags marked injuries and lost objects, and stays silent under negation/hypotheticals and after healing/return', () => {
-    const out = read({
-      lang: 'en',
-      characters: CHARS,
-      sections: [
-        {
-          id: 's1',
-          title: 'Chapter 1',
-          content: [
-            'Mara broke her left wrist on the pier. Tomas gave the silver compass to Clara.',
-            'Mara lifted the heavy trunk with both hands.',
-            'Mara could not lift the crate with both hands.',
-            'Tomas drew the silver compass from his pocket.',
-            'Tomas never held the silver compass again.',
-            'Everyone called it the cursed dial.',
-          ].join(' '),
-        },
-        {
-          id: 's2',
-          title: 'Chapter 2',
-          content: 'By spring, Mara healed completely. Mara carried the timber with both hands.',
-        },
-      ],
-      meta: {
-        dismissed: [],
-        secrets: [],
-        injuries: [
-          {
-            id: 'i1',
-            who: 'c_mara',
-            name: 'Mara',
-            part: 'wrist',
-            from: { sec: 's1', quote: 'Mara broke her left wrist' },
-            until: { sec: 's2', quote: 'Mara healed completely' },
-          },
-        ],
-        objects: [
-          {
-            id: 'o1',
-            name: 'silver compass',
-            words: ['compass', 'silver compass'],
-            forbiddenWords: ['cursed dial'],
-            who: 'c_tomas',
-            whoName: 'Tomas',
-            from: { sec: 's1', quote: 'Tomas gave the silver compass' },
-            until: null,
-          },
-        ],
-      },
-    });
-
-    const injFlags = out.flags.filter((f) => f.kind === 'injury');
-    assert.equal(injFlags.length, 1, 'should flag only active non-negated use before healing');
-    assert.ok(injFlags[0].quote.includes('lifted the heavy trunk'));
-
-    const objFlags = out.flags.filter((f) => f.kind === 'object');
-    assert.equal(objFlags.length, 2, 'expected 1 active draw + 1 forbidden word, skipping negation');
-    assert.ok(objFlags.some((f) => f.quote.includes('drew the silver compass')));
-    assert.ok(objFlags.some((f) => f.quote.includes('cursed dial')));
+  it('two writers’ dismissals both stay', () => {
+    const y = open();
+    dismiss(y, { kind: 'repeat', key: 'a b c' });
+    const z = new Y.Doc();
+    Y.applyUpdate(z, Y.encodeStateAsUpdate(y));
+    dismiss(y, { kind: 'filter', key: 'saw' });
+    dismiss(z, { kind: 'filter', key: 'heard' });
+    Y.applyUpdate(z, Y.encodeStateAsUpdate(y));
+    expect(told(z).dismissed.map((d) => d.key).sort()).toEqual(['a b c', 'heard', 'saw']);
   });
-
-  it('1.8 & 1.9: catches >5 body beats in 5,000 words and 3 consecutive weather scene openings', () => {
-    const out = read({
-      lang: 'en',
-      characters: CHARS,
-      sections: [
-        {
-          id: 's1',
-          title: 'Chapter 1',
-          content: [
-            'The rain fell against the quay. Mara nodded. Tomas nodded. Clara nodded. He nodded. She nodded. Mara nodded again.',
-            '***',
-            'Snow drifted across the harbor wall. Mara waited by the gate.',
-            '***',
-            'It was foggy along the timber pier. Tomas lit the lamp.',
-          ].join('\n\n'),
-        },
-      ],
-    });
-    const beat = out.flags.find((f) => f.kind === 'beat');
-    assert.ok(beat, 'expected beat flag on 6th nodded');
-    assert.equal(beat.meta?.count, 6);
-
-    const opening = out.flags.find((f) => f.kind === 'opening');
-    assert.ok(opening, 'expected opening flag on 3rd consecutive weather scene');
-    assert.ok(opening.quote.includes('It was foggy'));
-  });
-
-  it('1.11 & 1.12: catches leftovers and doubled paragraphs, skipping verse/letter/refrain containers', () => {
-    const paraA = 'Mara walked steadily along the narrow stone quay carrying the damp leather satchel while the harbour bells tolled across the quiet water.';
-    const paraB = 'Mara walked steadily along the narrow stone quay carrying the damp leather satchel while the harbour bells tolled across the still water.';
-
-    const out = read({
-      lang: 'en',
-      characters: CHARS,
-      sections: [
-        {
-          id: 's1',
-          title: 'Chapter 1',
-          content: [
-            'Timeline: move this meeting before the ferry leaves.',
-            '',
-            'Clara, 35 — harbour clerk',
-            '',
-            'Mara checked the lock [TK verify date] before stepping outside.',
-            '',
-            paraA,
-            '',
-            paraB,
-            '',
-            '::: verse',
-            paraA,
-            '',
-            paraB,
-            ':::',
-          ].join('\n'),
-        },
-      ],
-    });
-
-    const leftovers = out.flags.filter((f) => f.kind === 'leftover');
-    assert.equal(leftovers.length, 3, 'expected Timeline:, cast-sheet line, and [TK]');
-
-    const doubled = out.flags.filter((f) => f.kind === 'doubled');
-    assert.equal(doubled.length, 1, 'should flag prose duplicate once and skip ::: verse block');
-  });
-
-  it('1.13: flags marked gone character acting later, stays silent on memories, pluperfect, and trial false flags ("Athos would have died", "Aramis remained behind")', () => {
-    const out = read({
-      lang: 'en',
-      characters: CHARS,
-      sections: [
-        {
-          id: 's1',
-          title: 'Chapter 1',
-          content: [
-            'Athos would have died if the bridge had collapsed. Aramis remained behind by the tavern.',
-            'Tomas sailed away from the harbour at dusk.',
-            '***',
-            'Mara remembered Tomas laughing on the quay. Tomas had said the water stayed warm.',
-            'She missed Tomas every winter.',
-            '***',
-            'Tomas walked into the bakery and ordered bread.',
-          ].join('\n\n'),
-        },
-      ],
-      meta: {
-        dismissed: [],
-        secrets: [],
-        gone: [
-          {
-            id: 'g1',
-            who: 'c_tomas',
-            name: 'Tomas',
-            from: { sec: 's1', quote: 'Tomas sailed away from the harbour' },
-            until: null,
-          },
-        ],
-      },
-    });
-
-    const goneFlags = out.flags.filter((f) => f.kind === 'gone');
-    assert.equal(goneFlags.length, 1, 'only the active post-departure sentence should flag');
-    assert.ok(goneFlags[0].quote.includes('Tomas walked into the bakery'));
-    // Confirm zero auto-detected flags on Athos or Aramis
-    assert.equal(goneFlags.some((f) => f.quote.includes('Athos') || f.quote.includes('Aramis')), false);
-  });
-
-  it('1.14, 1.15, 1.16: catches meeting twice, clock step-back & night-to-noon, and 3-chapter repeated description', () => {
-    const out = read({
-      lang: 'en',
-      characters: CHARS,
-      sections: [
-        {
-          id: 's1',
-          title: 'Chapter 1',
-          sceneCards: [{ at: 0, tags: ['opening'] }],
-          content: [
-            '14 October 1923',
-            '',
-            'Mara with her green eyes walked along the pier. Tomas nodded and spoke to her. "Stay sharp," Tomas said.',
-            '',
-            'Night had fallen over the docks. Minutes later, the sun was high overhead.',
-          ].join('\n'),
-        },
-        {
-          id: 's2',
-          title: 'Chapter 2',
-          content: [
-            '12 October 1923',
-            '',
-            'Mara with her green eyes waited by the gate. Tomas shook hands for the first time with Mara.',
-          ].join('\n'),
-        },
-        {
-          id: 's3',
-          title: 'Chapter 3',
-          content: 'Mara with her green eyes closed the ledger.',
-        },
-      ],
-    });
-
-    assert.ok(out.flags.some((f) => f.kind === 'met'), 'expected meeting-twice flag');
-    const clockFlags = out.flags.filter((f) => f.kind === 'clock');
-    assert.equal(clockFlags.length, 2, 'expected both date step-back and night-to-noon flags');
-    assert.ok(out.flags.some((f) => f.kind === 'described'), 'expected 3-chapter repeated trait flag');
-
-    // 1.10 & 1.17 counts tables
-    assert.ok(out.pacing.length >= 3);
-    assert.deepEqual(out.pacing[0].tags, ['opening']);
-    const maraPresence = out.presence.find((p) => p.who === 'c_mara');
-    assert.ok(maraPresence && maraPresence.total >= 3);
-  });
-
-  it('round-trips legacy books unchanged, carries houseEditor on History restore, and orders pick() with cap 10', () => {
-    const legacy: MetaHouseEditor = {
-      dismissed: [],
-      secrets: [
-        { id: 'sec1', name: 'Key', words: ['key'], knowers: [] },
-      ],
-    };
-    const normalized = normalizeHouseEditor(legacy);
-    assert.deepEqual(Object.keys(normalized!).sort(), ['dismissed', 'secrets']);
-
-    const currentDoc = {
-      meta: {
-        houseEditor: {
-          ...legacy,
-          injuries: [
-            { id: 'i1', who: 'c_mara', name: 'Mara', part: 'hand' as const, from: { sec: 's1' }, until: null },
-          ],
-        },
-      },
-    };
-    const restoredDoc = { meta: {} };
-    const merged = carryHouseEditorOnRestore(restoredDoc, currentDoc);
-    assert.equal(merged.meta?.houseEditor?.injuries?.length, 1);
-
-    // Check ORDER invariant
-    assert.ok(ORDER.leftover < ORDER.secret);
-    assert.ok(ORDER.secret < ORDER.object);
-    assert.ok(ORDER.object < ORDER.injury);
-    assert.ok(ORDER.injury < ORDER.gone);
-    assert.ok(ORDER.gone < ORDER.position);
-    assert.ok(ORDER.pacing < ORDER.filter);
+  it('nonsense stored there is not used and does not throw', () => {
+    const y = open();
+    const b = exportBook(y) as { meta: Record<string, unknown> };
+    b.meta.houseEditor = { dismissed: [null, { id: 'a', kind: 'odd', key: 'x' }], secrets: [{ id: 's' }, 4] };
+    const z = new Y.Doc();
+    importBook(b, z);
+    expect(told(z)).toEqual({ dismissed: [], secrets: [{ id: 's', name: '', words: [], knowers: [] }] });
   });
 });

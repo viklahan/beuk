@@ -26,8 +26,8 @@ afterEach(async () => {
 });
 
 const TEXT = [
-  'She saw the lamp go out. Rain fell on the roof.\n\n“The forged will is mine,” said Tomas.',
-  'He found the drawer. She heard the sea.',
+  'She saw that the lamp was out. Rain fell on the roof.\n\n“The forged will is mine,” said Tomas.',
+  'He found the drawer. She noticed that the sea was loud.',
 ];
 async function open(lang = 'en') {
   const book = structuredClone(fixtures('real').find((x) => x.name === 'real/bookbinders-letter')!.book) as Rec & { sections: Rec[]; meta: Rec };
@@ -55,15 +55,15 @@ describe('Aris’s room', () => {
     await open();
     expect(room()).toBeNull();
     await ask();
-    expect(flags().map((f) => f.querySelector('blockquote')!.textContent)).toEqual(expect.arrayContaining(['She saw the lamp go out.', 'She heard the sea.']));
+    expect(flags().map((f) => f.querySelector('blockquote')!.textContent)).toEqual(expect.arrayContaining(['She saw that the lamp was out.', 'She noticed that the sea was loud.']));
     // the studio asks its own server for its settings as it starts; no request ever carries the book's words
-    for (const [url, init] of sent.mock.calls) expect(String(url) + String(init?.body ?? '')).not.toMatch(/lamp|forged|heard the sea/);
+    for (const [url, init] of sent.mock.calls) expect(String(url) + String(init?.body ?? '')).not.toMatch(/lamp|forged|the sea was loud/);
     fireEvent.click(button(flags().find((f) => f.textContent!.includes('lamp'))!, 'Leave this one'));
     await waitFor(() => expect(flags()).toHaveLength(1));
     leave();
     await waitFor(() => expect(room()).toBeNull());
     await ask();
-    expect(flags().map((f) => f.querySelector('blockquote')!.textContent)).toEqual(['She heard the sea.']);
+    expect(flags().map((f) => f.querySelector('blockquote')!.textContent)).toEqual(['She noticed that the sea was loud.']);
     fireEvent.click(button(document.getElementById('houseAway')!, 'Bring back'));
     await waitFor(() => expect(flags()).toHaveLength(2));
     fireEvent.click(button(room()!, 'This chapter'));
@@ -91,7 +91,7 @@ describe('Aris’s room', () => {
   it('a book in French: she says she looks only for repeats', async () => {
     await open('fr');
     await ask();
-    expect(room()!.textContent).toContain('In this book she looks only for repeats.');
+    expect(room()!.textContent).toContain('In this book she looks only for phrases that come back and sentences that keep beginning the same way.');
     expect(document.getElementById('houseSecrets')).toBeNull();
   });
 });

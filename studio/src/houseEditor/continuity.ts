@@ -1,1307 +1,385 @@
-/**
- * Extended pure continuity, prose-craft, and count rules (Part 1.6 - 1.17)
- * for the house editor. English-only rules; called only when reads(lang) === 'full'.
- */
+import { fencedRanges, narration, scenesOf, tokens, type Paragraph, type Read, type SceneSpan, type Span } from './text';
+import type { Basis, BodyPart, CovenantRef, Flag, Gone, Injury, Person, Place, TrackedObject } from './rules';
 
-import {
-  type BlockInfo,
-  type CovenantMatchEntry,
-  type SceneSlice,
-  type SentenceInfo,
-  type SpeechSpan,
-  blankSpeechInPlace,
-  countWords,
-  findCharacterMentions,
-  insDialogueText,
-  tokenizeWords,
-  whoIs,
-} from './text.ts';
-import {
-  type CovenantCharacter,
-  type Flag,
-  type GoneMark,
-  type InjuryMark,
-  type InjuryPart,
-  type LostAnchor,
-  type MetaHouseEditor,
-  type ObjectMark,
-  type PacingRow,
-  type PlaceAnchor,
-  type PresenceRow,
-  type SectionInput,
-  type VoiceNote,
-  makeCovenantRef,
-} from './store.ts';
+/* Part 1 continuity & craft rules (English only):
+   1.7 injuries & objects, 1.8 body beats, 1.9 scene openings, 1.11 leftovers,
+   1.12 doubled passages, 1.13 gone characters, 1.14 meeting twice,
+   1.15 clock checks, 1.16 repeated description, 1.17 character presence counts.
 
-export interface ParsedSection {
-  section: SectionInput;
-  index: number;
-  raw: string;
-  clean: string;
-  narration: string;
-  blocks: BlockInfo[];
-  scenes: SceneSlice[];
-  sentences: SentenceInfo[];
-  speech: SpeechSpan[];
-  wordCount: number;
-  wordOffsetStart: number;
+   Each rule applies ONLY the exclusions defined for it. Where a rule cannot tell, it stays silent. */
+
+const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const straight = (s: string): string => s.replace(/\u2019/g, "'");
+const squash = (s: string): string => s.replace(/\s+/g, ' ').trim();
+
+/** Deterministic short hex fingerprint for a Covenant entry when no precomputed hash was passed. */
+export function shortHash(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0');
 }
 
-export interface ResolvedAnchor {
-  secIndex: number;
-  offset: number;
+export function personRef(p: Person): CovenantRef {
+  return { id: p.id, name: p.name, hash: p.hash ?? shortHash(`${p.id}|${p.name}|${p.names.join(',')}`) };
 }
 
-const ARM_PARTS = new Set<InjuryPart>(['hand', 'wrist', 'arm', 'shoulder']);
-const LEG_PARTS = new Set<InjuryPart>(['foot', 'ankle', 'leg', 'knee']);
+/** Resolve a place mark (`from` or `until`) to a `[sectionIndex, charOffset]` bound, or null when lost.
+ *  - `side === 'after'` (`from`): whole chapter starts after that chapter (`[home, Infinity]`); exact quote starts at `at + quote.length`.
+ *  - `side === 'before'` (`until`): whole chapter ends before that chapter (`[home, 0]`); exact quote ends at `at`. */
+export function placeBound(rs: Read[], p: NonNullable<Place>, side: 'after' | 'before'): [number, number] | null {
+  const home = rs.findIndex((r) => r.sec.id === p.sec);
+  if (!p.quote) return home < 0 ? null : [home, side === 'after' ? Infinity : 0];
+  for (const i of [home, ...rs.keys()]) {
+    if (i < 0) continue;
+    const text = rs[i]!.sec.content;
+    const near = p.at ?? 0;
+    let best = -1;
+    for (let at = text.indexOf(p.quote); at >= 0; at = text.indexOf(p.quote, at + 1)) {
+      if (best < 0 || Math.abs(at - near) < Math.abs(best - near)) best = at;
+    }
+    if (best >= 0) return [i, side === 'after' ? best + p.quote.length : best];
+  }
+  return null;
+}
 
-const ARM_USE_RE = /\b(both hands|two-handed|two handed|both arms)\b/i;
-const LEG_USE_RE = /\b(ran|sprinted|jumped|leapt|leaped|climbed|kicked)\b/i;
-const OBJECT_VERB_RE = /\b(held|carried|drew|raised|gripped|wore|pocketed)\b/gi;
-const NEGATION_BEFORE_RE = /\b(?:not|never|could\s+not|couldn['’]t|cannot|can['’]t|if|would|wouldn['’]t|had|hadn['’]t|without|unable\s+to|hardly|scarcely)\b[^.!?;,:]*$/i;
-
-const FLASHBACK_RE = /\b(remembered|remembering|dreamed|dreamt|ghost|memory|memories|years\s+earlier|months\s+earlier|weeks\s+earlier|days\s+earlier|flashback|long\s+ago|used\s+to|in\s+a\s+dream|in\s+memory|when\s+\w+\s+was\s+alive)\b/i;
-const HAD_PAST_RE = /\bhad\s+(?:not\s+|never\s+|already\s+|always\s+|once\s+)?[a-z]+(?:ed|en|t|d|said|told|gone|come|made|taken|given|seen|known|done|left|kept|held|spoken|written|stood|sat|run|ran|brought|thought|felt|heard|found|built|sent|spent|put|set)\b/i;
-const WOULD_HAVE_RE = /\b(?:would|could|might|should)\s+(?:not\s+|never\s+)?have\b/i;
-
-const SPEECH_VERBS_RE = /\b(?:said|asked|replied|answered|whispered|murmured|muttered|shouted|called|cried|yelled|snapped|added|continued|told|spoke|breathed|sighed|laughed|laughed|interrupted|offered|warned|admitted|agreed|insisted|demanded|protested|explained|stated|noted|remarked|observed)\b/i;
-
-const ACTIVE_ACTION_VERBS =
-  'walked|stepped|turned|looked|glanced|stared|watched|took|picked|grabbed|held|carried|drew|raised|dropped|set|put|pushed|pulled|opened|closed|shut|entered|left|crossed|ran|rushed|hurried|sat|stood|rose|knelt|leaned|reached|touched|pointed|nodded|shook|shrugged|smiled|frowned|sighed|laughed|wept|cried|spoke|said|asked|replied|answered|whispered|murmured|shouted|called|told|handed|gave|threw|struck|hit|cut|locked|unlocked|lit|poured|drank|ate|wrote|signed|read|sang|played|climbed|jumped|moved|stopped|waited|paused|lifted|lowered|slipped|slid|bowed|saluted|knocked|tapped|pressed|gripped|caught|caught|kissed|hugged|followed|led|drove|rode|swam|fired|aimed|waved|gestured';
-
-const WEATHER_SUBJECT_WORDS = [
-  'rain',
-  'wind',
-  'snow',
-  'fog',
-  'mist',
-  'storm',
-  'thunder',
-  'lightning',
-  'clouds',
-  'cloud',
-  'sky',
-  'sun',
-  'sunlight',
-  'sunshine',
-  'dawn',
-  'dusk',
-  'twilight',
-  'moonlight',
-  'frost',
-  'hail',
-  'sleet',
-  'drizzle',
-  'gale',
-  'breeze',
-  'darkness',
-  'morning light',
-  'grey light',
-  'gray light',
-  'pale light',
-  'cold light',
-  'winter light',
-  'heat',
-  'cold',
-];
-
-const WEATHER_IT_WAS_WORDS = [
-  'raining',
-  'snowing',
-  'windy',
-  'foggy',
-  'misty',
-  'stormy',
-  'cloudy',
-  'overcast',
-  'sunny',
-  'bright',
-  'dark',
-  'cold',
-  'freezing',
-  'warm',
-  'hot',
-  'humid',
-  'damp',
-  'drizzling',
-  'pouring',
-  'dawn',
-  'dusk',
-  'twilight',
-  'a rainy',
-  'a snowy',
-  'a windy',
-  'a foggy',
-  'a stormy',
-  'a grey',
-  'a gray',
-  'a cold',
-  'a bright',
-  'a dark',
-  'a clear',
-  'a damp',
-  'a wet',
-];
-
-const BEAT_PATTERNS: Array<{ key: string; label: string; re: RegExp }> = [
-  { key: 'nodded', label: 'nodded', re: /\b(?:nodded)\b/gi },
-  { key: 'shrugged', label: 'shrugged', re: /\b(?:shrugged)\b/gi },
-  { key: 'sighed', label: 'sighed', re: /\b(?:sighed)\b/gi },
-  { key: 'smiled', label: 'smiled', re: /\b(?:smiled)\b/gi },
-  { key: 'frowned', label: 'frowned', re: /\b(?:frowned)\b/gi },
-  { key: 'swallowed', label: 'swallowed', re: /\b(?:swallowed(?:\s+hard)?)\b/gi },
-  { key: 'blinked', label: 'blinked', re: /\b(?:blinked)\b/gi },
-  { key: 'let out a breath', label: 'let out a breath', re: /\b(?:let\s+out\s+a\s+(?:long\s+|slow\s+|sharp\s+|quiet\s+)?breath)\b/gi },
-  { key: 'exhaled', label: 'exhaled', re: /\b(?:exhaled)\b/gi },
-  { key: 'grimaced', label: 'grimaced', re: /\b(?:grimaced)\b/gi },
-  { key: 'winced', label: 'winced', re: /\b(?:winced)\b/gi },
-  { key: 'shook head', label: 'shook head', re: /\b(?:shook\s+(?:his|her|their)\s+head)\b/gi },
-  { key: 'cleared throat', label: 'cleared throat', re: /\b(?:cleared\s+(?:his|her|their)\s+throat)\b/gi },
-  { key: 'bit lip', label: 'bit lip', re: /\b(?:bit\s+(?:his|her|their)\s+(?:lower\s+)?lip)\b/gi },
-];
-
-const MONTHS: Record<string, number> = {
-  january: 1,
-  jan: 1,
-  february: 2,
-  feb: 2,
-  march: 3,
-  mar: 3,
-  april: 4,
-  apr: 4,
-  may: 5,
-  june: 6,
-  jun: 6,
-  july: 7,
-  jul: 7,
-  august: 8,
-  aug: 8,
-  september: 9,
-  sept: 9,
-  sep: 9,
-  october: 10,
-  oct: 10,
-  november: 11,
-  nov: 11,
-  december: 12,
-  dec: 12,
+const isBetween = (r: number, at: number, from: [number, number], until: [number, number]): boolean => {
+  const afterFrom = r > from[0] || (r === from[0] && at >= from[1]);
+  const beforeUntil = r < until[0] || (r === until[0] && at < until[1]);
+  return afterFrom && beforeUntil;
 };
 
-function escapeRegExp(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Whole-word case-matching names that uniquely refer to `key`. */
+export function calledNames(
+  person: Person | undefined,
+  fallbackName: string,
+  key: string,
+  who: (name: string) => { key: string; name: string },
+): string[] {
+  const raw = (person?.names ?? [fallbackName])
+    .flatMap((n) => {
+      const parts = n.split(/\s+/);
+      return parts.length > 1 ? [n, ...parts.filter((w) => /^\p{Lu}/u.test(w) && w.length > 2)] : [n];
+    })
+    .map(straight)
+    .filter((n) => n.length > 1 && who(n).key === key);
+  return [...new Set(raw)].sort((a, b) => b.length - a.length);
 }
 
-export function resolveAnchor(
-  anchor: PlaceAnchor,
-  parsed: ParsedSection[],
-): ResolvedAnchor | null {
-  const secIndex = parsed.findIndex((p) => p.section.id === anchor.sec);
-  if (secIndex < 0) return null;
-  const sec = parsed[secIndex];
-  if (anchor.quote && anchor.quote.trim()) {
-    const q = anchor.quote.trim();
-    const idx = sec.raw.indexOf(q);
-    if (idx >= 0) return { secIndex, offset: idx };
-    const cleanIdx = sec.clean.indexOf(q);
-    if (cleanIdx >= 0) return { secIndex, offset: cleanIdx };
-    return null;
-  }
-  if (typeof anchor.at === 'number' && anchor.at >= 0 && anchor.at <= sec.raw.length) {
-    return { secIndex, offset: anchor.at };
-  }
-  return { secIndex, offset: 0 };
-}
-
-export function isAfter(
-  secIndex: number,
-  offset: number,
-  anchor: ResolvedAnchor,
-): boolean {
-  if (secIndex > anchor.secIndex) return true;
-  if (secIndex < anchor.secIndex) return false;
-  return offset > anchor.offset;
-}
-
-export function isBefore(
-  secIndex: number,
-  offset: number,
-  anchor: ResolvedAnchor,
-): boolean {
-  if (secIndex < anchor.secIndex) return true;
-  if (secIndex > anchor.secIndex) return false;
-  return offset < anchor.offset;
-}
-
-export function isBetween(
-  secIndex: number,
-  offset: number,
-  from: ResolvedAnchor,
-  until: ResolvedAnchor | null,
-): boolean {
-  if (!isAfter(secIndex, offset, from)) return false;
-  if (until && !isBefore(secIndex, offset, until)) return false;
-  return true;
-}
-
-function buildTargetNames(
-  who: string,
-  name: string,
-  characters: CovenantCharacter[],
-): { names: string[]; covenant?: CovenantCharacter } {
-  const cov = characters.find(
-    (c) => (who && c.id === who) || c.name === name,
-  );
-  const set = new Set<string>();
-  if (name.trim()) set.add(name.trim());
-  if (cov) {
-    if (cov.name.trim()) set.add(cov.name.trim());
-    for (const al of cov.aliases ?? []) {
-      if (al.trim()) set.add(al.trim());
+/** Clause around index `at` inside sentence text `senText`, split at `;` or `—`. */
+function clauseOf(senText: string, at: number): { text: string; start: number } {
+  let start = 0;
+  for (let i = at - 1; i >= 0; i--) {
+    const ch = senText[i]!;
+    if (ch === ';' || ch === '\u2014') {
+      start = i + 1;
+      break;
     }
   }
-  return {
-    names: Array.from(set).sort((a, b) => b.length - a.length),
-    covenant: cov,
-  };
-}
-
-function containsAnyWholeWordCaseSensitive(text: string, names: string[]): boolean {
-  for (const n of names) {
-    const re = new RegExp(`(?<![\\p{L}\\p{N}_])${escapeRegExp(n)}(?:'s|’s)?(?![\\p{L}\\p{N}_])`, 'u');
-    if (re.test(text)) return true;
-  }
-  return false;
-}
-
-function findNamePositions(text: string, names: string[]): Array<{ name: string; s: number; e: number }> {
-  const out: Array<{ name: string; s: number; e: number }> = [];
-  for (const n of names) {
-    const re = new RegExp(`(?<![\\p{L}\\p{N}_])${escapeRegExp(n)}(?![\\p{L}\\p{N}_])`, 'gu');
-    let m: RegExpExecArray | null;
-    while ((m = re.exec(text)) !== null) {
-      out.push({ name: m[0], s: m.index, e: m.index + m[0].length });
+  let end = senText.length;
+  for (let i = at; i < senText.length; i++) {
+    const ch = senText[i]!;
+    if (ch === ';' || ch === '\u2014') {
+      end = i;
+      break;
     }
   }
-  out.sort((a, b) => a.s - b.s);
-  return out;
+  return { text: senText.slice(start, end), start };
 }
 
-function narrationForSentence(sent: SentenceInfo, parsedSec: ParsedSection): string {
-  return parsedSec.narration.slice(sent.s, sent.e);
+/* ---- Shared clause-subject & looking-back helpers ---- */
+
+/** Punctuation clause breaks (`;`, `:`, `—`) that cleanly start a fresh independent clause. */
+const HARD_CLAUSE_SPLIT_RE = /[;:\u2014]/g;
+
+/** Subordinators after which a name is inside a subordinate/relative clause, not a main-clause subject. */
+const SUBORDINATOR_RE =
+  /\b(?:that|which|who|whom|whose|when|whenever|where|while|since|because|until|though|although|unless|whether|if)\b/i;
+
+/** True if `s` has an unclosed subordinator (one appearing after the last comma/semicolon). */
+function hasUnclosedSubordinator(s: string): boolean {
+  const lastComma = Math.max(s.lastIndexOf(','), s.lastIndexOf(';'), s.lastIndexOf(':'), s.lastIndexOf('\u2014'));
+  const tail = lastComma >= 0 ? s.slice(lastComma + 1) : s;
+  return SUBORDINATOR_RE.test(tail);
 }
 
-/**
- * 1.7 Injuries: checks marked injuries between `from` and `until` (or end of book).
- */
-export function checkInjuries(
-  parsed: ParsedSection[],
-  characters: CovenantCharacter[],
-  injuries: InjuryMark[],
-): { flags: Flag[]; lost: LostAnchor[] } {
-  const flags: Flag[] = [];
-  const lost: LostAnchor[] = [];
+/** Speech, perception, or cognition verbs whose complement clause can have a different subject. */
+const COMPLEMENT_VERB_RE =
+  /\b(?:said|told|asked|replied|answered|whispered|muttered|claimed|swore|watched|saw|heard|felt|noticed|knew|thought|believed|hoped|feared|realised|realized|remembered|recalled|imagined|guessed|supposed|let|made|helped)\b/i;
 
-  for (const mark of injuries) {
-    const fromPos = resolveAnchor(mark.from, parsed);
-    if (!fromPos) {
-      lost.push({
-        markKind: 'injury',
-        markId: mark.id,
-        label: `${mark.name} (${mark.part})`,
-        sec: mark.from.sec,
-        quote: mark.from.quote,
-      });
-      continue;
-    }
-    let untilPos: ResolvedAnchor | null = null;
-    if (mark.until) {
-      untilPos = resolveAnchor(mark.until, parsed);
-      if (!untilPos) {
-        lost.push({
-          markKind: 'injury',
-          markId: mark.id,
-          label: `${mark.name} (${mark.part} healed)`,
-          sec: mark.until.sec,
-          quote: mark.until.quote,
-        });
-      }
-    }
+/** 2 & 8. Looking-back sentence openers (past, childhood, before the event, while/when alive or lived, inside a
+ *  picture/recording, or giving a year) which set the sentence outside the story's present (`gone`, `injury`). */
+const AGE_CHILD_PAT =
+  '(?:\\d{1,2}(?:\\s+years?\\s+old)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)';
 
-    const { names, covenant } = buildTargetNames(mark.who, mark.name, characters);
-    if (names.length === 0) continue;
+const LOOKING_BACK_OPENER_RE = new RegExp(
+  '^(?:' +
+    '(?:(?:\\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|several|many|some|few|a\\s+few|long)\\s+)?(?:years?|months?|weeks?|days?|decades?)\\s+(?:ago|earlier|before)\\b' +
+    '|(?:long\\s+ago|back\\s+then|formerly|previously|earlier\\s+(?:that|in)|once\\s+upon|in\\s+those\\s+days|in\\s+the\\s+old\\s+days|in\\s+the\\s+past|the\\s+(?:year|summer|winter|spring|autumn|fall|month|week|night|day)\\s+before|last\\s+(?:year|summer|winter|spring|autumn|fall))\\b' +
+    '|once\\s*,' +
+    '|(?:long\\s+)?before\\s+(?:the\\s+\\p{Ll}+|that\\s+\\p{Ll}+|(?:his|her|their|my|our)\\s+\\p{Ll}+|all\\s+(?:of\\s+)?this|anything|he|she|they|it|\\p{Lu}[\\p{L}\'-]+)\\b' +
+    '|as\\s+a\\s+(?:baby|toddler|child|boy|girl|kid|youth|teenager|young\\s+(?:man|woman)|student|lad|lass)\\b' +
+    '|(?:in|during|from|since)\\s+(?:(?:his|her|their|my|our)\\s+)?(?:childhood|youth|boyhood|girlhood|infancy|teens|twenties|thirties|school\\s+days|early\\s+years|younger\\s+days)\\b' +
+    `|(?:when|while)\\s+(?:he|she|they|I|\\p{Lu}[\\p{L}'-]+)\\s+(?:(?:was|were)\\s+(?:still\\s+)?(?:alive|living|here|with\\s+us|young|little|small|a\\s+(?:baby|toddler|child|boy|girl|kid|lad|lass)|${AGE_CHILD_PAT})|(?:still\\s+)?lived)\\b` +
+    '|on\\s+(?:tape|film|video|camera|record)\\b' +
+    '|(?:in|on|from)\\s+(?:the|a|an|one|every|each|another|some|that|this|his|her|their|my|our)\\s+(?:(?:old|faded|framed|torn|yellowed|black-and-white|grainy|blurred|crackling|scratchy|short|brief)\\s+)*(?:photo|photograph|picture|painting|portrait|snapshot|drawing|sketch|film|movie|video|clip|footage|recording|tape|reel|cassette|record|album|letter|diary|journal|memory|dream|vision|flashback)\\b' +
+    '|(?:in|during|back\\s+in|by|around|circa|from|since)\\s+(?:(?:the\\s+)?(?:early|late|mid-?|spring|summer|autumn|fall|winter|January|February|March|April|May|June|July|August|September|October|November|December)\\s+(?:of\\s+)?)?(?:1\\d{3}|20\\d{2}|the\\s+(?:1\\d{2}0s|20\\d0s|[a-z]+ties))\\b' +
+    '|(?:1\\d{3}|20\\d{2})\\s*[,:\\u2014-]' +
+  ')',
+  'iu',
+);
 
-    const isArm = ARM_PARTS.has(mark.part);
-    const isLeg = LEG_PARTS.has(mark.part);
-    const re = isArm ? ARM_USE_RE : isLeg ? LEG_USE_RE : null;
-    if (!re) continue;
+/** 3. Plain short time/place opener with no comma before the subject ("At dusk Tomas...", "In the hall Agnes...",
+ *  "Downstairs Tomas...", "That evening Agnes...", "An hour later Tomas..."). Excludes `since` and subordinators. */
+const PLAIN_OPENER_RE = new RegExp(
+  '^(?:' +
+    '(?:in|on|at|by|near|beside|outside|inside|behind|beneath|under|over|above|below|across|along|around|through|throughout|into|onto|toward|towards|from|after|during|within|beyond|up|down|upon)\\s+' +
+      '(?:(?:the|a|an|this|that|his|her|their|my|our|your|its|one|next|every)\\s+)?(?:[a-z\'-]+\\s+){0,2}[a-z\'-]+' +
+    '|(?:that|this|the|every|next|one)\\s+(?:morning|afternoon|evening|night|midnight|noon|dawn|dusk|day|week|month|hour|moment|minute|second|instant|spring|summer|autumn|fall|winter|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)' +
+    '|(?:an?|half\\s+an?|one|two|three|four|five|six|seven|eight|nine|ten|several|a\\s+few|\\d+)\\s+(?:hours?|minutes?|moments?|seconds?)\\s+later' +
+    '|(?:then|now|today|tonight|tomorrow|later|soon|already|still|again|once|here|there|outside|inside|upstairs|downstairs|outdoors|indoors|nearby|ahead|behind|above|below|suddenly|slowly|quietly|softly|finally|meanwhile|instead|however|nevertheless|briefly|quickly|calmly|gently|abruptly|silently|next|first|afterward|afterwards|soon\\s+after|just\\s+then|right\\s+then|right\\s+now|at\\s+last|at\\s+once|by\\s+then|by\\s+now)' +
+  ')$',
+  'i',
+);
 
-    const fromSecTitle = parsed[fromPos.secIndex]?.section.title ?? '';
-
-    for (const sec of parsed) {
-      for (const sent of sec.sentences) {
-        if (!isBetween(sec.index, sent.s, fromPos, untilPos)) continue;
-        const narr = narrationForSentence(sent, sec);
-        if (!narr.trim()) continue;
-        if (!containsAnyWholeWordCaseSensitive(narr, names)) continue;
-
-        const m = re.exec(narr);
-        if (!m) continue;
-        const before = narr.slice(0, m.index);
-        if (NEGATION_BEFORE_RE.test(before)) continue;
-
-        flags.push({
-          id: `injury_${mark.id}_${sec.section.id}_${sent.s}`,
-          kind: 'injury',
-          key: `${mark.who || mark.name}:${mark.part}`,
-          sec: sec.section.id,
-          secTitle: sec.section.title,
-          s: sent.s,
-          e: sent.e,
-          quote: sent.raw,
-          title: `${mark.name}'s ${mark.part} was marked hurt`,
-          detail: `${mark.name}'s ${mark.part} was hurt in ${fromSecTitle}. Is "${m[0]}" meant here?`,
-          basis: {
-            rule: 'injury/1',
-            covenant: covenant ? [makeCovenantRef(covenant)] : undefined,
-          },
-        });
-      }
-    }
-  }
-
-  return { flags, lost };
-}
-
-/**
- * 1.7 Objects: checks lost/given objects between `from` and `until`, plus forbiddenWords anywhere.
- */
-export function checkObjects(
-  parsed: ParsedSection[],
-  characters: CovenantCharacter[],
-  objects: ObjectMark[],
-): { flags: Flag[]; lost: LostAnchor[] } {
-  const flags: Flag[] = [];
-  const lost: LostAnchor[] = [];
-
-  for (const mark of objects) {
-    const { names, covenant } = buildTargetNames(mark.who, mark.whoName, characters);
-    const words = (mark.words ?? []).map((w) => w.trim()).filter(Boolean);
-    const forbidden = (mark.forbiddenWords ?? []).map((w) => w.trim()).filter(Boolean);
-
-    // Forbidden words checked anywhere in the book
-    if (forbidden.length > 0) {
-      const forbRes = forbidden.map((w) => ({
-        word: w,
-        re: new RegExp(`(?<![\\p{L}\\p{N}_])${escapeRegExp(w)}(?![\\p{L}\\p{N}_])`, 'iu'),
-      }));
-      for (const sec of parsed) {
-        for (const sent of sec.sentences) {
-          for (const f of forbRes) {
-            const m = f.re.exec(sent.clean);
-            if (!m) continue;
-            flags.push({
-              id: `object_forb_${mark.id}_${sec.section.id}_${sent.s}_${f.word.toLowerCase()}`,
-              kind: 'object',
-              key: `${mark.id}:forbidden:${f.word.toLowerCase()}`,
-              sec: sec.section.id,
-              secTitle: sec.section.title,
-              s: sent.s,
-              e: sent.e,
-              quote: sent.raw,
-              title: `"${f.word}" used for ${mark.name}`,
-              detail: `You noted that ${mark.name} should never be called "${f.word}". Is that meant?`,
-              basis: {
-                rule: 'object/1',
-                covenant: covenant ? [makeCovenantRef(covenant)] : undefined,
-              },
-            });
-            break;
-          }
-        }
-      }
-    }
-
-    const fromPos = resolveAnchor(mark.from, parsed);
-    if (!fromPos) {
-      lost.push({
-        markKind: 'object',
-        markId: mark.id,
-        label: mark.name,
-        sec: mark.from.sec,
-        quote: mark.from.quote,
-      });
-      continue;
-    }
-    let untilPos: ResolvedAnchor | null = null;
-    if (mark.until) {
-      untilPos = resolveAnchor(mark.until, parsed);
-      if (!untilPos) {
-        lost.push({
-          markKind: 'object',
-          markId: mark.id,
-          label: `${mark.name} (returned)`,
-          sec: mark.until.sec,
-          quote: mark.until.quote,
-        });
-      }
-    }
-
-    if (names.length === 0 || words.length === 0) continue;
-
-    const wordRes = words.map(
-      (w) => new RegExp(`(?<![\\p{L}\\p{N}_])${escapeRegExp(w)}(?![\\p{L}\\p{N}_])`, 'iu'),
-    );
-    const fromSecTitle = parsed[fromPos.secIndex]?.section.title ?? '';
-
-    for (const sec of parsed) {
-      for (const sent of sec.sentences) {
-        if (!isBetween(sec.index, sent.s, fromPos, untilPos)) continue;
-        const narr = narrationForSentence(sent, sec);
-        if (!narr.trim()) continue;
-        if (!containsAnyWholeWordCaseSensitive(narr, names)) continue;
-
-        // Check clause-by-clause so the verb and the object's word sit in the same clause
-        const clauses = narr.split(/[;—–]|,\s+(?=(?:and|but|while|though|yet|so)\b)/i);
-        let hitVerb: string | null = null;
-        for (const clause of clauses) {
-          if (!wordRes.some((r) => r.test(clause))) continue;
-          OBJECT_VERB_RE.lastIndex = 0;
-          let vm: RegExpExecArray | null;
-          while ((vm = OBJECT_VERB_RE.exec(clause)) !== null) {
-            const before = clause.slice(0, vm.index);
-            if (NEGATION_BEFORE_RE.test(before)) continue;
-            hitVerb = vm[0];
-            break;
-          }
-          if (hitVerb) break;
-        }
-        if (!hitVerb) continue;
-
-        flags.push({
-          id: `object_${mark.id}_${sec.section.id}_${sent.s}`,
-          kind: 'object',
-          key: `${mark.id}:${mark.who || mark.whoName}`,
-          sec: sec.section.id,
-          secTitle: sec.section.title,
-          s: sent.s,
-          e: sent.e,
-          quote: sent.raw,
-          title: `${mark.whoName} has ${mark.name} again`,
-          detail: `${mark.whoName} gave away or lost ${mark.name} in ${fromSecTitle}. Is that meant?`,
-          basis: {
-            rule: 'object/1',
-            covenant: covenant ? [makeCovenantRef(covenant)] : undefined,
-          },
-        });
-      }
-    }
-  }
-
-  return { flags, lost };
-}
-
-/**
- * 1.13 Someone who is gone: writer-marked departure or death, never auto-detected.
- */
-export function checkGone(
-  parsed: ParsedSection[],
-  characters: CovenantCharacter[],
-  goneMarks: GoneMark[],
-): { flags: Flag[]; lost: LostAnchor[] } {
-  const flags: Flag[] = [];
-  const lost: LostAnchor[] = [];
-
-  for (const mark of goneMarks) {
-    const fromPos = resolveAnchor(mark.from, parsed);
-    if (!fromPos) {
-      lost.push({
-        markKind: 'gone',
-        markId: mark.id,
-        label: mark.name,
-        sec: mark.from.sec,
-        quote: mark.from.quote,
-      });
-      continue;
-    }
-    let untilPos: ResolvedAnchor | null = null;
-    if (mark.until) {
-      untilPos = resolveAnchor(mark.until, parsed);
-      if (!untilPos) {
-        lost.push({
-          markKind: 'gone',
-          markId: mark.id,
-          label: `${mark.name} (returns)`,
-          sec: mark.until.sec,
-          quote: mark.until.quote,
-        });
-      }
-    }
-
-    const { names, covenant } = buildTargetNames(mark.who, mark.name, characters);
-    if (names.length === 0) continue;
-
-    const actionAfterNameRe = new RegExp(
-      `^\\s*(?:,[^,]{1,40},\\s*)?(?:still\\s+|slowly\\s+|quietly\\s+|quickly\\s+|suddenly\\s+|gently\\s+|barely\\s+|almost\\s+|just\\s+|nevertheless\\s+)?(?:${ACTIVE_ACTION_VERBS})\\b`,
-      'i',
-    );
-    const speechBeforeNameRe = new RegExp(
-      `(?:${SPEECH_VERBS_RE.source})\\s+$`,
-      'i',
-    );
-    const fromSecTitle = parsed[fromPos.secIndex]?.section.title ?? '';
-
-    for (const sec of parsed) {
-      // Cache whether each scene's first prose block holds flashback/memory markers
-      const sceneFlashback = new Map<number, boolean>();
-      for (const sc of sec.scenes) {
-        const firstProse = sc.blocks.find(
-          (b) => !b.isHeading && !b.isContainerMeta && b.clean.trim().length > 0,
-        );
-        sceneFlashback.set(sc.index, Boolean(firstProse && FLASHBACK_RE.test(firstProse.clean)));
-      }
-
-      for (const sent of sec.sentences) {
-        if (!isBetween(sec.index, sent.s, fromPos, untilPos)) continue;
-        if (sceneFlashback.get(sent.sceneIndex)) continue;
-
-        const narr = narrationForSentence(sent, sec);
-        if (!narr.trim()) continue;
-        if (FLASHBACK_RE.test(sent.clean)) continue;
-        if (WOULD_HAVE_RE.test(narr)) continue;
-
-        const positions = findNamePositions(narr, names);
-        if (positions.length === 0) continue;
-
-        let actedOrSpoke = false;
-        for (const pos of positions) {
-          const after = narr.slice(pos.e);
-          const before = narr.slice(0, pos.s);
-
-          // Skip possessive ("Tomas's coat")
-          if (/^['’]s\b/.test(after)) continue;
-          // Skip pluperfect ("Tomas had said")
-          if (/^\s+had\b/i.test(after) && HAD_PAST_RE.test(`had ${after.replace(/^\s+had\s+/i, '')}`)) {
-            continue;
-          }
-          // Skip negated/hypothetical subject ("if Tomas walked", "Tomas would have")
-          if (/^\s+(?:would|could|might|should)\b/i.test(after)) continue;
-          if (/\b(?:if|though|as\s+if|like|than|of|about|for|to|with|from|without|missed|remembered|buried|mourned)\s+$/i.test(before)) {
-            continue;
-          }
-
-          if (actionAfterNameRe.test(after)) {
-            actedOrSpoke = true;
-            break;
-          }
-          // Inverted speech tag: `"Wait," said Tomas.`
-          if (speechBeforeNameRe.test(before) && sent.raw.length > narr.trim().length) {
-            actedOrSpoke = true;
-            break;
-          }
-        }
-
-        if (!actedOrSpoke) continue;
-
-        flags.push({
-          id: `gone_${mark.id}_${sec.section.id}_${sent.s}`,
-          kind: 'gone',
-          key: mark.who || mark.name,
-          sec: sec.section.id,
-          secTitle: sec.section.title,
-          s: sent.s,
-          e: sent.e,
-          quote: sent.raw,
-          title: `${mark.name} acts after leaving the story`,
-          detail: `You marked ${mark.name} gone in ${fromSecTitle}. Is this a memory, or meant to happen now?`,
-          basis: {
-            rule: 'gone/1',
-            covenant: covenant ? [makeCovenantRef(covenant)] : undefined,
-          },
-        });
-      }
-    }
-  }
-
-  return { flags, lost };
-}
-
-/**
- * 1.8 Body beats: small physical beats with a person as subject in narration.
- * Flag one that occurs > 5 times within a 5,000-word window, on its latest occurrence.
- */
-export function checkBeats(
-  parsed: ParsedSection[],
-  characters: CovenantCharacter[],
-): Flag[] {
-  const flags: Flag[] = [];
-  const pronouns = '(?:he|she|they|i|we|you)';
-  const covNames = characters
-    .flatMap((c) => [c.name, ...(c.aliases ?? [])])
-    .map((n) => n.trim())
-    .filter(Boolean)
-    .map(escapeRegExp);
-
-  const subjectPattern = covNames.length
-    ? `(?:\\b${pronouns}\\b|\\b(?:${covNames.join('|')})\\b|\\b[A-Z][a-z]{2,}\\b)`
-    : `(?:\\b${pronouns}\\b|\\b[A-Z][a-z]{2,}\\b)`;
-
-  const subjectBeforeRe = new RegExp(
-    `${subjectPattern}(?:\\s+(?:only|just|slowly|quietly|quickly|briefly|almost|barely|softly|sharply|suddenly|deeply|heavily|lightly|slightly|merely|still|then|also|again))?\\s+$`,
-    'i',
-  );
-
-  interface BeatHit {
-    wordPos: number;
-    sec: ParsedSection;
-    sent: SentenceInfo;
-    label: string;
-  }
-
-  const hitsByBeat = new Map<string, BeatHit[]>();
-
-  for (const sec of parsed) {
-    let wordsBeforeSentence = sec.wordOffsetStart;
-    for (const sent of sec.sentences) {
-      const narr = narrationForSentence(sent, sec);
-      const sentWords = countWords(sent.clean);
-      if (narr.trim()) {
-        for (const bp of BEAT_PATTERNS) {
-          bp.re.lastIndex = 0;
-          let m: RegExpExecArray | null;
-          while ((m = bp.re.exec(narr)) !== null) {
-            const before = narr.slice(Math.max(0, m.index - 45), m.index);
-            if (!subjectBeforeRe.test(before)) continue;
-            // Avoid non-person false subjects like "The", "This", "That", "It", "There"
-            const subjWordMatch = /([A-Za-z]+)(?:\s+[a-z]+)?\s+$/.exec(before);
-            if (subjWordMatch) {
-              const sw = subjWordMatch[1].toLowerCase();
-              if (
-                sw === 'the' ||
-                sw === 'this' ||
-                sw === 'that' ||
-                sw === 'it' ||
-                sw === 'there' ||
-                sw === 'and' ||
-                sw === 'but' ||
-                sw === 'when' ||
-                sw === 'while' ||
-                sw === 'after' ||
-                sw === 'before'
-              ) {
-                continue;
-              }
-            }
-            const arr = hitsByBeat.get(bp.key) ?? [];
-            arr.push({
-              wordPos: wordsBeforeSentence,
-              sec,
-              sent,
-              label: bp.label,
-            });
-            hitsByBeat.set(bp.key, arr);
-            break;
-          }
-        }
-      }
-      wordsBeforeSentence += sentWords;
-    }
-  }
-
-  for (const [beatKey, hits] of hitsByBeat.entries()) {
-    if (hits.length <= 5) continue;
-    // Find latest window of 5,000 words with count > 5
-    let bestCount = 0;
-    let latestHit: BeatHit | null = null;
-    for (let i = 0; i < hits.length; i++) {
-      let j = i;
-      while (j >= 0 && hits[i].wordPos - hits[j].wordPos <= 5000) {
-        j--;
-      }
-      const windowCount = i - j;
-      if (windowCount > 5) {
-        bestCount = windowCount;
-        latestHit = hits[i];
-      }
-    }
-    if (!latestHit) continue;
-
-    flags.push({
-      id: `beat_${beatKey}_${latestHit.sec.section.id}_${latestHit.sent.s}`,
-      kind: 'beat',
-      key: beatKey,
-      sec: latestHit.sec.section.id,
-      secTitle: latestHit.sec.section.title,
-      s: latestHit.sent.s,
-      e: latestHit.sent.e,
-      quote: latestHit.sent.raw,
-      title: `"${latestHit.label}" returns ${bestCount} times`,
-      detail: `Characters ${latestHit.label} ${bestCount} times in 5,000 words. Worth varying?`,
-      basis: { rule: 'beat/1' },
-      meta: { count: bestCount },
-    });
-  }
-
-  return flags;
-}
-
-/**
- * Checks whether a single sentence opens on weather, sky, or light
- * where the weather word is the subject or follows "it was".
- */
-export function isWeatherOpeningSentence(sentence: string): boolean {
-  const s = sentence.trim();
-  if (!s) return false;
-  // Do not count quoted speech openings
-  if (/^[“"‘']/.test(s)) return false;
-
-  const lower = s.toLowerCase();
-
-  // Pattern 1: "It was raining / cold / a grey morning..."
-  const itWasRe = new RegExp(
-    `^it\\s+was\\s+(?:still\\s+|already\\s+|getting\\s+|growing\\s+)?(?:${WEATHER_IT_WAS_WORDS.map(escapeRegExp).join('|')})\\b`,
-    'i',
-  );
-  if (itWasRe.test(lower)) return true;
-
-  // Pattern 2: Weather word as the opening subject ("The rain fell...", "Cold wind blew...", "Sunlight slanted...", "Grey clouds gathered...")
-  const subjRe = new RegExp(
-    `^(?:(?:the|a|an|this|that|heavy|light|cold|warm|pale|grey|gray|winter|autumn|summer|spring|morning|evening|late|early|thin|thick|wet|dry|bitter|soft|harsh|bright|dark|low|high|steady|fierce|weak|faint|silver|golden)\\s+){0,3}(?:${WEATHER_SUBJECT_WORDS.map(escapeRegExp).join('|')})\\b`,
-    'i',
-  );
-  const m = subjRe.exec(lower);
-  if (!m) return false;
-
-  // Verify it is actually the subject (followed by a verb or modal, not "The rain coat" or "The sun room" or preposition only)
-  const after = lower.slice(m[0].length).trimStart();
-  if (
-    /^(?:was|were|had|fell|beat|poured|drifted|blew|howled|swept|crept|hung|settled|slanted|streamed|spilled|broke|faded|lifted|cleared|darkened|gathered|rolled|covered|filled|turned|dropped|rose|shone|glared|blazed|lay|sat|clung|pressed|lashed|tapped|drummed|rattled|whipped|cut|stung|melted|froze|came|went|began|kept|continued|stopped|seemed|looked|felt|grew|remained|stayed|stretched|glowed|gleamed|flickered|dimmed|thickened|thinned)\b/i.test(
-      after,
-    )
-  ) {
+/** True when `beforeName` (trimmed text before the candidate subject inside its local clause) permits the name to be
+ *  a main-clause subject: empty, ending in `,`/`;`/`:`/`—`, a plain time/place opener without comma, or a second clause
+ *  joined by `and`/`but`/`yet`/`so`/`or` (with or without comma). Stays false after nouns ("the coat Tomas gave her"),
+ *  "Everything Tomas said", prepositions alone ("of Tomas"), or unclosed subordinators (`that`, `which`, `when`, `since`, ...). */
+function isBeforeSubjectOk(beforeName: string): boolean {
+  const b = beforeName.trim();
+  if (!b) return true;
+  if (/[,;:\u2014]$/.test(b)) return true;
+  if (PLAIN_OPENER_RE.test(b)) return true;
+  // Bare or comma-preceded coordinating conjunction ("and", "but", "yet", "so", "or")
+  const cm = /^(.*?)\b(?:and|but|yet|so|or)$/i.exec(b);
+  if (cm) {
+    const pre = cm[1]!.trim();
+    if (!pre || /[,;:\u2014]$/.test(pre)) return true;
+    if (hasUnclosedSubordinator(pre)) return false;
+    // Compound subject at start ("Mara and Tomas...")
+    if (/^(?:(?:then|now|suddenly)\s+)?\p{Lu}[\p{L}'-]+$/u.test(pre)) return true;
+    // Reject reduced-relative head like "Everything Mara and" or "the coat Mara and"
+    if (/^(?:everything|something|nothing|anything|all|everyone|someone)\b/i.test(pre)) return false;
+    if (/\b(?:the|a|an|this|that|his|her|their|my|our|your)\s+[a-z'-]+\s+\p{Lu}[\p{L}'-]+$/u.test(pre)) return false;
+    // Second coordinated clause joined by "and" ("The door swung wide and Tomas grinned")
     return true;
   }
   return false;
 }
 
-/**
- * 1.9 Scene openings: 3 or more consecutive scenes opening on weather/sky/light -> flag on the 3rd.
- */
-export function checkWeatherOpenings(parsed: ParsedSection[]): Flag[] {
-  const flags: Flag[] = [];
-  let streak = 0;
+/** Optional adverbs allowed directly between a subject and its verb. */
+const ADVERBS_ONLY_RE =
+  /^(?:\s*(?:slowly|quickly|quietly|softly|suddenly|then|still|just|also|only|again|calmly|briefly|firmly|gently|carefully|sharply|abruptly|silently|barely|almost|even|already|soon|easily|hardly))*\s*$/i;
 
-  for (const sec of parsed) {
-    for (const sc of sec.scenes) {
-      const firstSent = sec.sentences.find((st) => st.sceneIndex === sc.index);
-      if (!firstSent) continue;
+/** Strip balanced short parentheticals between commas, e.g. `, laughing,` or `, still breathless,`. */
+const stripParens = (s: string): string => s.replace(/,\s*[^,]{1,45},\s*/g, ' ');
 
-      if (isWeatherOpeningSentence(firstSent.clean)) {
-        streak += 1;
-        if (streak === 3) {
-          flags.push({
-            id: `opening_${sec.section.id}_${firstSent.s}`,
-            kind: 'opening',
-            key: `weather:${sec.section.id}:${firstSent.s}`,
-            sec: sec.section.id,
-            secTitle: sec.section.title,
-            s: firstSent.s,
-            e: firstSent.e,
-            quote: firstSent.raw,
-            title: 'Three scenes in a row open on weather or light',
-            detail: 'This is the third straight scene whose opening sentence sets the weather, sky, or light. Is that meant?',
-            basis: { rule: 'opening/1' },
-          });
-        }
-      } else {
-        streak = 0;
-      }
-    }
+/** Take the innermost independent clause immediately preceding `verbPos` in `senText`.
+ *  Preserves subordinators (`that`, `which`, `when`, `since`, ...) so `isBeforeSubjectOk` stays silent inside them. */
+function localClauseBefore(senText: string, verbPos: number): string {
+  let sub = senText.slice(0, verbPos);
+  let cut = 0;
+  for (const m of sub.matchAll(HARD_CLAUSE_SPLIT_RE)) {
+    cut = m.index! + m[0].length;
   }
-
-  return flags;
+  sub = sub.slice(cut);
+  // Split at `(?:, )?(?:and|but|so|yet)` when followed by a subject, UNLESS the clause before it holds an unclosed subordinator
+  const coordSubj = /(?:,\s*|\s+)(?:and|but|so|yet)\s+(?=(?:(?:then|now|still|suddenly)\s+)?(?:\p{Lu}[\p{L}'-]+|I|he|she|they|we|it|the|a|an|this|that|his|her|their|my|our|your)\b)/giu;
+  let cCut = 0;
+  for (const m of sub.matchAll(coordSubj)) {
+    const beforeCoord = sub.slice(0, m.index!).trim();
+    if (/^(?:(?:then|now|suddenly)\s+)?\p{Lu}[\p{L}'-]+$/u.test(beforeCoord)) continue;
+    if (hasUnclosedSubordinator(beforeCoord)) continue;
+    cCut = m.index! + m[0].length;
+  }
+  return sub.slice(cCut);
 }
 
-/**
- * 1.10 Pacing counts: per-scene words, dialogue share (insDialogueText), and scene-card tags.
- * Never raises a flag.
- */
-export function computePacingCounts(parsed: ParsedSection[]): PacingRow[] {
-  const rows: PacingRow[] = [];
+/** True when a person matching `nameRe` is the grammatical subject of the verb at `verbPos` in `senText`. */
+function isSubjectOfVerb(senText: string, verbPos: number, nameRe: RegExp): boolean {
+  const local = stripParens(localClauseBefore(senText, verbPos));
+  const gRe = new RegExp(nameRe.source, nameRe.flags.includes('g') ? nameRe.flags : nameRe.flags + 'g');
+  let last: RegExpExecArray | null = null;
+  for (const m of local.matchAll(gRe)) last = m;
+  if (!last) return false;
 
-  for (const sec of parsed) {
-    const cards = sec.section.sceneCards ?? [];
-    for (const sc of sec.scenes) {
-      const words = countWords(sc.clean);
-      const dialogueWords = countWords(insDialogueText(sc.raw));
-      const dialogueShare = words > 0 ? Math.min(1, dialogueWords / words) : 0;
+  const beforeName = local.slice(0, last.index!).trim();
+  if (!isBeforeSubjectOk(beforeName)) return false;
 
-      // Match scene-card tags by `at` position falling inside (or nearest at) this scene
-      const tags: string[] = [];
-      for (const card of cards) {
-        if (!Array.isArray(card.tags) || card.tags.length === 0) continue;
-        const at = typeof card.at === 'number' ? card.at : 0;
-        const matches =
-          (at >= sc.s && at <= sc.e) ||
-          (sc.index === 0 && at < sc.s);
-        if (matches) {
-          for (const t of card.tags) {
-            if (t && !tags.includes(t)) tags.push(t);
-          }
-        }
-      }
+  const gap = local.slice(last.index! + last[0].length);
+  if (ADVERBS_ONLY_RE.test(gap)) return true;
 
-      const sceneSents = sec.sentences.filter((st) => st.sceneIndex === sc.index);
-      const sentLens = sceneSents.map((st) => countWords(st.clean)).filter((n) => n > 0);
-      const sentenceCount = sentLens.length;
-      let avgSentenceWords = 0;
-      let minSentenceWords = 0;
-      let maxSentenceWords = 0;
-      let sentenceLengthStdDev = 0;
-      if (sentenceCount > 0) {
-        const sum = sentLens.reduce((a, b) => a + b, 0);
-        avgSentenceWords = Math.round((sum / sentenceCount) * 10) / 10;
-        minSentenceWords = Math.min(...sentLens);
-        maxSentenceWords = Math.max(...sentLens);
-        const variance =
-          sentLens.reduce((acc, n) => acc + (n - avgSentenceWords) ** 2, 0) / sentenceCount;
-        sentenceLengthStdDev = Math.round(Math.sqrt(variance) * 10) / 10;
-      }
-
-      rows.push({
-        sec: sec.section.id,
-        secTitle: sec.section.title,
-        sceneNumber: sc.index + 1,
-        at: sc.s,
-        words,
-        dialogueWords,
-        dialogueShare,
-        tags,
-        sentenceCount,
-        avgSentenceWords,
-        minSentenceWords,
-        maxSentenceWords,
-        sentenceLengthStdDev,
-        isLongRun: words > 4500,
-      });
-    }
-  }
-
-  return rows;
+  if (COMPLEMENT_VERB_RE.test(gap)) return false;
+  const coord = /\s+(?:and|,?\s*then)\s+/i.exec(gap);
+  if (!coord) return false;
+  const afterCoord = gap.slice(coord.index + coord[0].length);
+  if (!ADVERBS_ONLY_RE.test(afterCoord)) return false;
+  const firstPred = gap.slice(0, coord.index);
+  if (/\b\p{Lu}[\p{L}'-]+\b/u.test(firstPred)) return false;
+  return true;
 }
 
-/**
- * 1.11 Leftovers: bracketed author notes and planning/cast-sheet lines still in text.
- */
-export function checkLeftovers(parsed: ParsedSection[]): Flag[] {
-  const flags: Flag[] = [];
-  const bracketRe = /\[\s*(?:TK\b[^\]]*|TODO\b[^\]]*|TBD\b[^\]]*|INSERT\b[^\]]*|author\s+note\s*:[^\]]*|note\s*:[^\]]*)\]/gi;
-  const labelRe = /^(Timeline|Continuity|Backstory|Canon)\s*:/;
-  const castSheetRe = /^[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?,\s+\d{1,3}\s*[—–-]\s+\S+/;
+/** Perception/stative/passive verbs that do NOT represent the subject actively using both hands/arms. */
+const NON_USE_HAND_VERB_RE =
+  /^\s*(?:(?:slowly|quickly|quietly|softly|suddenly|then|still|just|also|only|again)\s+)?(?:watched|saw|heard|felt|noticed|found|spotted|stared|looked|gazed|glanced|admired|stood|sat|lay|waited|spoke|talked|thought|wondered|remembered|recalled|owned|had|was|were|remained|stayed|kept|left|let|made|helped|beheld|described|mentioned|pointed|rested|hung|dangled|dropped)\b/i;
 
-  for (const sec of parsed) {
-    for (const block of sec.blocks) {
-      if (block.isHeading || block.isSceneBreak || block.isContainerMeta) continue;
-      if (block.containerKind === 'note' || block.containerKind === 'signature') continue;
-
-      const trimmed = block.raw.trim();
-      const lead = block.raw.length - block.raw.trimStart().length;
-
-      // 1. Planning label at paragraph start
-      const lm = labelRe.exec(trimmed);
-      if (lm) {
-        flags.push({
-          id: `leftover_label_${sec.section.id}_${block.s}`,
-          kind: 'leftover',
-          key: `label:${lm[1].toLowerCase()}`,
-          sec: sec.section.id,
-          secTitle: sec.section.title,
-          s: block.s + lead,
-          e: block.e,
-          quote: trimmed,
-          title: `Draft note "${lm[1]}:" left in text`,
-          detail: 'This paragraph opens like a planning note. Should it stay in the chapter?',
-          basis: { rule: 'leftover/1' },
-        });
-        continue;
-      }
-
-      // 2. Cast-sheet line shaped "Name, 35 — role"
-      if (castSheetRe.test(trimmed) && !/[“"]/.test(trimmed)) {
-        flags.push({
-          id: `leftover_cast_${sec.section.id}_${block.s}`,
-          kind: 'leftover',
-          key: `cast:${trimmed.slice(0, 24).toLowerCase()}`,
-          sec: sec.section.id,
-          secTitle: sec.section.title,
-          s: block.s + lead,
-          e: block.e,
-          quote: trimmed,
-          title: 'Cast-sheet line left in text',
-          detail: 'This line looks like a character note ("Name, age — role") still inside the prose.',
-          basis: { rule: 'leftover/1' },
-        });
-        continue;
-      }
-
-      // 3. Bracketed placeholders [TK], [TODO ...], [TBD], [INSERT ...], [author note: ...], [note: ...]
-      bracketRe.lastIndex = 0;
-      let bm: RegExpExecArray | null;
-      while ((bm = bracketRe.exec(block.raw)) !== null) {
-        const s = block.s + bm.index;
-        const e = s + bm[0].length;
-        const sent = sec.sentences.find((st) => s >= st.s && s < st.e);
-        flags.push({
-          id: `leftover_br_${sec.section.id}_${s}`,
-          kind: 'leftover',
-          key: `bracket:${bm[0].toLowerCase().slice(0, 24)}`,
-          sec: sec.section.id,
-          secTitle: sec.section.title,
-          s: sent ? sent.s : s,
-          e: sent ? sent.e : e,
-          quote: sent ? sent.raw : bm[0],
-          title: `Placeholder ${bm[0].slice(0, 32)} left in text`,
-          detail: 'A bracketed drafting note is still in the chapter.',
-          basis: { rule: 'leftover/1' },
-        });
-      }
-    }
+/** True when a person matching `nameRe` is actively using both hands/arms at `phrasePos` in `senText`. */
+function isSubjectOfUpperPhrase(senText: string, phrasePos: number, nameRe: RegExp): boolean {
+  const local = stripParens(localClauseBefore(senText, phrasePos));
+  const m = nameRe.exec(local);
+  if (!m) return false;
+  const beforeName = local.slice(0, m.index).trim();
+  if (!isBeforeSubjectOk(beforeName)) return false;
+  const between = local.slice(m.index + m[0].length);
+  // Reject non-action / perception / stative main verbs ("Agnes stared at the clock, both hands...", "Agnes stood with both hands bound",
+  // "Agnes looked at the two-handed sword", "Agnes watched Tomas lift...")
+  if (NON_USE_HAND_VERB_RE.test(between)) return false;
+  if (/\b(?:watched|saw|heard|felt|noticed|found|spotted|let|made|helped|had|beheld)\s+(?:a|an|the|some|one|\p{Lu}[\p{L}'-]+|him|her|them|someone)\b/u.test(between)) {
+    return false;
   }
-
-  return flags;
+  // Reject an absolute phrase after a comma (", both hands pointing/tied/bound/limp/folded/behind...")
+  if (/,\s*$/.test(between)) return false;
+  // Require at least one action word between the subject and the phrase (not "Agnes's bandage covered..." or bare noun)
+  if (!/\p{Ll}{2,}/u.test(between)) return false;
+  return true;
 }
 
-/**
- * 1.12 Doubled passages: two paragraphs within 8 of each other, each >85 chars and >12 distinct
- * words >= 5 letters, sharing >48% of those words. Skips verse, letter, and refrain blocks.
- */
-export function checkDoubledPassages(parsed: ParsedSection[]): Flag[] {
-  const flags: Flag[] = [];
-  const skipContainers = new Set(['verse', 'letter', 'refrain', 'note', 'signature']);
+/* ---- 1.7 Injuries & Objects ---- */
 
-  for (const sec of parsed) {
-    const proseBlocks: Array<{ block: BlockInfo; longWords: Set<string>; cleanTrim: string }> = [];
+const UPPER_PARTS = new Set<BodyPart>(['hand', 'wrist', 'arm', 'shoulder']);
+const UPPER_RE = /\b(?:both hands|two-handed|both arms)\b/gi;
+const LOWER_RE = /\b(ran|sprinted|jumped|leapt|climbed|kicked)\b/gi;
+const OBJ_VERB_RE = /\b(held|carried|drew|raised|gripped|wore|pocketed)\b/gi;
+const NEG_OR_COND_BEFORE_RE = /\b(?:not|never|couldn't|could not|wouldn't|would|if|had|hadn't|didn't|did not|cannot|can't)\b/i;
 
-    for (const block of sec.blocks) {
-      if (block.isHeading || block.isSceneBreak || block.isContainerMeta) continue;
-      if (block.containerKind && skipContainers.has(block.containerKind)) continue;
-      const cleanTrim = block.clean.trim();
-      const tokens = tokenizeWords(cleanTrim);
-      const longWords = new Set<string>();
-      for (const tok of tokens) {
-        if (tok.lower.length >= 5) longWords.add(tok.lower);
-      }
-      proseBlocks.push({ block, longWords, cleanTrim });
-    }
+/** 5 & 11. Two-meaning lower-limb verbs: `ran`, `jumped`, `climbed`, `kicked` count only for real use of the legs. */
+const RAN_NOT_FEET_RE =
+  /^\s+(?:out\s+of\b|into\s+(?:(?:him|her|them|me|us|you|someone|somebody|anyone|everyone|everybody|nobody|trouble|problems?|difficult(?:y|ies)|debt|danger|opposition|resistance|luck|delays?|weather|fog|rain|storm|snow|ice)\b|\p{Lu}[\p{L}'-]+|(?:a|an|the|his|her|their|my|our|your|this|that|some|one)\s+(?:(?:old|young|tall|short|familiar|strange|other|local|kind|poor|dear|good|new|former|bad|heavy|serious|real)\s+)?(?:man|woman|boy|girl|child|person|friend|stranger|neighbour|neighbor|cousin|brother|sister|mother|father|aunt|uncle|husband|wife|clerk|guard|officer|doctor|captain|baker|smith|merchant|sailor|soldier|priest|teacher|lawyer|judge|servant|maid|lad|lass|fellow|gentleman|lady|couple|crowd|pair|group|trouble|problem|snag|difficulty|delay|issue|wall\s+of\s+resistance|storm|squall)\b)|(?:low|short|dry|late|cold|hot|high|deep|wild|free|thick|thin|blank|silent|quiet|smooth|smoothly|well|poorly|badly|aground|amok|riot|rampant|afoul|roughshod|contrary|counter|parallel|errands?|tests?|checks?|numbers?|risks?|interference|water|bathwater|hot\s+water|cold\s+water|fingers?|hands?|eyes?|fever)\b|(?:the|a|an|his|her|their|my|our|your|its|this|that|both|some)\s+(?!miles?\b|yards?\b|metres?\b|meters?\b|kilometres?\b|kilometers?\b|paces?\b|steps?\b|blocks?\b|laps?\b|lengths?\b|circuits?\b|races?\b|marathons?\b|sprints?\b))/u;
 
-    const flaggedIndices = new Set<number>();
+const JUMPED_STARTLE_RE =
+  /^\s+(?:at\s+the\s+(?:sound|noise|knock|bang|crack|crash|slam|voice|shout|cry|bell|chance|offer|thought|sight|touch)\b|in\s+(?:surprise|alarm|fright|shock|terror|fear|startle)\b|with\s+(?:surprise|fright|shock|alarm|startle)\b|from\s+(?:surprise|shock|fright|alarm)\b|out\s+of\s+(?:his|her|their|my)\s+skin\b|to\s+(?:conclusions|the\s+conclusion)\b|when\s+[^.!?;]*(?:slammed|banged|cracked|crashed|rang|shouted|barked|boomed|snapped|clicked|creaked|exploded|fell|spoke|touched|grabbed|called))/i;
 
-    for (let i = 0; i < proseBlocks.length; i++) {
-      const a = proseBlocks[i];
-      if (a.cleanTrim.length <= 85 || a.longWords.size <= 12) continue;
+const JUMPED_STARTLE_CTX_RE = /\b(?:startled|surprise|surprised|fright|frightened|shock|shocked|alarm|alarmed|jumpy)\b/i;
 
-      const limit = Math.min(proseBlocks.length - 1, i + 8);
-      for (let j = i + 1; j <= limit; j++) {
-        if (flaggedIndices.has(j)) continue;
-        const b = proseBlocks[j];
-        if (b.cleanTrim.length <= 85 || b.longWords.size <= 12) continue;
+const INTO_BED_RE = /^\s+(?:back\s+)?(?:in(?:to)?|under|between)\s+(?:his|her|their|my|the\s+)?(?:bed|covers|sheets|blankets|quilt|duvet)\b/i;
 
-        let shared = 0;
-        for (const w of a.longWords) {
-          if (b.longWords.has(w)) shared++;
-        }
-        const union = a.longWords.size + b.longWords.size - shared;
-        const overlap = union > 0 ? shared / union : 0;
+const KICKED_IDIOM_RE =
+  /^\s+(?:himself|herself|themselves|myself|ourselves|yourself|yourselves)\b|^\s+(?:the\s+(?:habit|bucket)|up\s+a\s+(?:fuss|storm|stink|row)|off\s+the\s+(?:meeting|season|evening|talk|debate))\b/i;
 
-        if (overlap > 0.48) {
-          flaggedIndices.add(j);
-          const pct = Math.round(overlap * 100);
-          flags.push({
-            id: `doubled_${sec.section.id}_${b.block.s}`,
-            kind: 'doubled',
-            key: `doubled:${sec.section.id}:${b.block.s}`,
-            sec: sec.section.id,
-            secTitle: sec.section.title,
-            s: b.block.s,
-            e: b.block.e,
-            quote: b.block.raw.trim(),
-            title: 'This passage looks repeated nearby',
-            detail: `Two paragraphs ${j - i} apart share ${pct}% of their longer words. An accidental paste or older draft?`,
-            basis: { rule: 'doubled/1' },
-          });
-        }
-      }
-    }
+const JUMPED_FEET_AFTER_RE =
+  /^\s+(?:(?:straight|right|cleanly|lightly|quickly|swiftly|easily|gracefully|high|far|wide|suddenly|hard|blindly|wildly|just)\s+)?(?:over|onto|into|off|out\s+of|across|down|through|aside|back|forward|clear|up\s+(?:onto|to|over|at|and)|to\s+(?:his|her|their|my)\s+feet\b|the\s+(?:ditch|fence|wall|stream|creek|gap|rail|hedge|puddle|brook|trench|gate|bar|steps|stairs|curb|kerb|gutter)|from\s+(?:the\s+)?(?:wall|pier|dock|ledge|cart|boat|fence|roof|stairs|steps|horse|bridge|bank|rock|branch|tree|window|porch|wagon|deck|balcony|railing|bench|chair|table|bed|crag|cliff))\b/i;
+
+function isOnFeet(senText: string, verb: string, afterIdx: number): boolean {
+  const low = verb.toLowerCase();
+  const after = senText.slice(afterIdx);
+  if (low === 'ran') {
+    if (RAN_NOT_FEET_RE.test(after)) return false;
+    return true;
   }
-
-  return flags;
+  if (low === 'jumped' || low === 'leapt') {
+    if (INTO_BED_RE.test(after)) return false;
+    if (low === 'jumped') {
+      if (JUMPED_STARTLE_RE.test(after) || JUMPED_STARTLE_CTX_RE.test(senText)) return false;
+      return JUMPED_FEET_AFTER_RE.test(after);
+    }
+    return true;
+  }
+  if (low === 'climbed') {
+    if (INTO_BED_RE.test(after)) return false;
+    return true;
+  }
+  if (low === 'kicked') {
+    if (KICKED_IDIOM_RE.test(after)) return false;
+    return true;
+  }
+  return true;
 }
 
-/**
- * 1.14 Meeting twice: two Covenant characters stand in the same sentence as "had never met",
- * "introduced himself/herself/themselves to", or "shook hands for the first time",
- * and BOTH already acted or spoke in one earlier scene.
- */
-export function checkMeetingTwice(
-  parsed: ParsedSection[],
-  characters: CovenantCharacter[],
-): Flag[] {
-  if (characters.length < 2) return [];
-  const flags: Flag[] = [];
+/** 4. Boundary ending the direct-object noun phrase of a transitive verb (keeps `of` for "hilt of the knife").
+ *  Stops at `as`, `so`, `past`, `near`, clause punctuation, prepositions, and `and` followed by a verb or new subject. */
+const DIRECT_OBJ_END_RE =
+  /[.;!?\u2014:,]|\b(?:while|when|whenever|where|because|since|until|before|after|if|though|although|that|which|who|whom|as|so|past|near|from|into|onto|toward|towards|across|through|beside|against|above|below|under|over|between|without|about|at|in|on|to|with|by|for)\b|\b(?:but|or|yet|nor)\b|\band\s+(?:(?:I|he|she|they|we|it|there|someone|somebody|nobody|everyone|nothing)\b|\p{Lu}[\p{L}'-]+|(?:(?:slowly|quickly|then|still|just|never|not|also)\s+)?(?:\p{Ll}{3,}ed\b|had\b|was\b|were\b|did\b|would\b|could\b|said\b|thought\b|felt\b|saw\b|heard\b|knew\b|ran\b|went\b|came\b|stood\b|sat\b|held\b|drew\b|raised\b|took\b|gave\b|left\b|put\b|set\b|spoke\b|laughed\b|smiled\b|looked\b|turned\b|walked\b|stepped\b|waited\b|watched\b|wondered\b|remembered\b))/iu;
 
-  const firstMeetingRe = /\b(?:had\s+never\s+met|introduced\s+(?:himself|herself|themselves)\s+to|shook\s+hands\s+for\s+the\s+first\s+time)\b/i;
-  const activeRe = new RegExp(`\\b(?:${ACTIVE_ACTION_VERBS}|${SPEECH_VERBS_RE.source.slice(2, -2)})\\b`, 'i');
+/** `and <NP> <verb>` inside the direct-object span indicates `and` started a new clause with a new subject. */
+const AND_NEW_CLAUSE_VERB_RE =
+  /\band\s+(?:the|a|an|this|that|his|her|their|my|our|your|its|some|no|both|two|three)\s+(?:[a-z'-]+\s+){1,3}(?:\p{Ll}{3,}ed\b|was\b|were\b|is\b|are\b|had\b|has\b|have\b|did\b|does\b|would\b|could\b|should\b|might\b|must\b|will\b|can\b|fell\b|lay\b|laid\b|sat\b|stood\b|slid\b|shone\b|hung\b|came\b|went\b|ran\b|broke\b|rose\b|sank\b|caught\b|cut\b|hit\b|bit\b|stuck\b|struck\b|swung\b|clung\b|flung\b|bent\b|split\b|kept\b|held\b|left\b|took\b|gave\b|made\b|put\b|set\b|hid\b|shook\b|blew\b|flew\b|threw\b|grew\b|drew\b|wore\b|tore\b|spoke\b|woke\b|froze\b|stole\b|glowed\b|gleamed\b|glinted\b)/iu;
 
-  // Track scenes where pairs of characters both acted or spoke
-  const actedTogetherBefore = new Map<string, string>(); // "idA::idB" -> first chapter title
+/** Representation nouns: "a picture of the knife" is not the knife itself. */
+const DEPICTION_OF_RE =
+  /\b(?:picture|photo|photograph|painting|portrait|drawing|sketch|image|illustration|model|replica|copy|shadow|reflection|memory|thought|dream|story|tale|mention|sign|trace|mark|outline|shape|likeness)\s+of\b/i;
 
-  const pairKey = (a: string, b: string) => (a < b ? `${a}::${b}` : `${b}::${a}`);
-  const matchEntries: CovenantMatchEntry[] = characters.map((c) => ({
-    id: c.id,
-    name: c.name,
-    aliases: c.aliases,
-  }));
-
-  for (const sec of parsed) {
-    for (const sc of sec.scenes) {
-      const sceneSents = sec.sentences.filter((st) => st.sceneIndex === sc.index);
-
-      // First check sentences in this scene against earlier scenes
-      for (const sent of sceneSents) {
-        if (!firstMeetingRe.test(sent.clean)) continue;
-        const mentions = findCharacterMentions(sent.clean, matchEntries);
-        const uniqueIds = Array.from(new Set(mentions.map((m) => m.entry.id)));
-        if (uniqueIds.length < 2) continue;
-
-        for (let i = 0; i < uniqueIds.length; i++) {
-          for (let j = i + 1; j < uniqueIds.length; j++) {
-            const pk = pairKey(uniqueIds[i], uniqueIds[j]);
-            const earlierWhere = actedTogetherBefore.get(pk);
-            if (!earlierWhere) continue;
-
-            const charA = characters.find((c) => c.id === uniqueIds[i])!;
-            const charB = characters.find((c) => c.id === uniqueIds[j])!;
-
-            flags.push({
-              id: `met_${pk}_${sec.section.id}_${sent.s}`,
-              kind: 'met',
-              key: pk,
-              sec: sec.section.id,
-              secTitle: sec.section.title,
-              s: sent.s,
-              e: sent.e,
-              quote: sent.raw,
-              title: `${charA.name} and ${charB.name} met earlier`,
-              detail: `Both ${charA.name} and ${charB.name} already acted or spoke in the same scene in ${earlierWhere}. Is this first meeting meant?`,
-              basis: {
-                rule: 'met/1',
-                covenant: [makeCovenantRef(charA), makeCovenantRef(charB)],
-              },
-            });
-          }
-        }
-      }
-
-      // Now record which characters acted or spoke in this scene for later scenes
-      const activeInScene = new Set<string>();
-      for (const sent of sceneSents) {
-        const narr = narrationForSentence(sent, sec);
-        if (!narr.trim()) continue;
-        if (!activeRe.test(narr)) continue;
-        const mentions = findCharacterMentions(narr, matchEntries);
-        for (const m of mentions) {
-          const after = narr.slice(m.e);
-          const before = narr.slice(0, m.s);
-          if (/^['’]s\b/.test(after)) continue;
-          if (
-            new RegExp(
-              `^(?:\\s*,[^,]{1,40},)?\\s+(?:(?:with|in|of|from)\\s+(?:\\w+\\s+){1,4}|\\w+\\s+)?(?:${ACTIVE_ACTION_VERBS})\\b`,
-              'i',
-            ).test(after) ||
-            (SPEECH_VERBS_RE.test(before.slice(-30)) && sent.raw.length > narr.trim().length)
-          ) {
-            activeInScene.add(m.entry.id);
-          }
-        }
-      }
-
-      const ids = Array.from(activeInScene);
-      for (let i = 0; i < ids.length; i++) {
-        for (let j = i + 1; j < ids.length; j++) {
-          const pk = pairKey(ids[i], ids[j]);
-          if (!actedTogetherBefore.has(pk)) {
-            actedTogetherBefore.set(pk, sec.section.title);
-          }
-        }
-      }
-    }
+/** Shared 1.7 / 2.4 limb-use matcher: returns the matched action phrase in narration sentence `t` when a subject
+ *  matching `subjectRe` actively uses a hurt upper or lower limb (applying all 1.7 safeguards). */
+export function limbActionInSentence(t: string, part: BodyPart, subjectRe: RegExp): string | null {
+  if (LOOKING_BACK_OPENER_RE.test(t.trimStart())) return null;
+  if (!subjectRe.test(t)) return null;
+  const upper = UPPER_PARTS.has(part);
+  const verbRe = upper ? UPPER_RE : LOWER_RE;
+  for (const vm of t.matchAll(verbRe)) {
+    const vIdx = vm.index!;
+    if (NEG_OR_COND_BEFORE_RE.test(t.slice(0, vIdx))) continue;
+    if (!upper && !isOnFeet(t, vm[0], vIdx + vm[0].length)) continue;
+    const ok = upper ? isSubjectOfUpperPhrase(t, vIdx, subjectRe) : isSubjectOfVerb(t, vIdx, subjectRe);
+    if (ok) return vm[0].toLowerCase();
   }
-
-  return flags;
-}
-
-function parseStandaloneDateLine(line: string): { year: number; month: number; day: number; label: string } | null {
-  const s = line.trim().replace(/[.,;]+$/, '');
-  if (!s || s.length > 48) return null;
-
-  // Format A: "14 October 1923" or "14th October 1923"
-  let m = /^(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+),?\s+(\d{4})$/.exec(s);
-  if (m) {
-    const day = Number(m[1]);
-    const month = MONTHS[m[2].toLowerCase()];
-    const year = Number(m[3]);
-    if (month && day >= 1 && day <= 31) {
-      return { year, month, day, label: s };
-    }
-  }
-
-  // Format B: "October 14, 1923" or "October 14th, 1923"
-  m = /^([A-Za-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/.exec(s);
-  if (m) {
-    const month = MONTHS[m[1].toLowerCase()];
-    const day = Number(m[2]);
-    const year = Number(m[3]);
-    if (month && day >= 1 && day <= 31) {
-      return { year, month, day, label: s };
-    }
-  }
-
   return null;
 }
 
-function dateValue(d: { year: number; month: number; day: number }): number {
-  return d.year * 10000 + d.month * 100 + d.day;
-}
+export type LostMark = { kind: 'injury' | 'object' | 'gone'; id: string };
 
-/**
- * 1.15 The clock:
- * (1) A chapter opening on a standalone date line earlier than the chapter before it.
- * (2) Within one scene, night has fallen and later it is noon or the sun is high, with no new-day/flashback words between.
- */
-export function checkClock(parsed: ParsedSection[]): Flag[] {
+export function injuryChecks(
+  rs: Read[],
+  list: Injury[],
+  people: Person[],
+  who: (name: string) => { key: string; name: string },
+): { flags: Flag[]; lost: LostMark[] } {
   const flags: Flag[] = [];
-
-  // Check 1: Chapter-opening date lines
-  let prevDate: {
-    val: number;
-    label: string;
-    sec: string;
-    secTitle: string;
-    s: number;
-    e: number;
-    quote: string;
-  } | null = null;
-  for (const sec of parsed) {
-    const firstBlock = sec.blocks.find(
-      (b) => !b.isHeading && !b.isSceneBreak && !b.isContainerMeta && b.clean.trim().length > 0,
-    );
-    if (!firstBlock) {
-      prevDate = null;
+  const lost: LostMark[] = [];
+  for (const inj of list) {
+    const from = placeBound(rs, inj.from, 'after');
+    const until = inj.until ? placeBound(rs, inj.until, 'before') : ([Infinity, 0] as [number, number]);
+    if (!from || !until) {
+      lost.push({ kind: 'injury', id: inj.id });
       continue;
     }
-    const parsedDate = parseStandaloneDateLine(firstBlock.clean);
-    if (!parsedDate) {
-      prevDate = null;
-      continue;
-    }
-    const val = dateValue(parsedDate);
-    if (prevDate && val < prevDate.val) {
-      flags.push({
-        id: `clock_date_${sec.section.id}_${firstBlock.s}`,
-        kind: 'clock',
-        key: `date:${sec.section.id}`,
-        sec: sec.section.id,
-        secTitle: sec.section.title,
-        s: firstBlock.s,
-        e: firstBlock.e,
-        quote: firstBlock.raw.trim(),
-        title: `Date "${parsedDate.label}" is earlier than the previous chapter`,
-        detail: `${prevDate.secTitle} opened on ${prevDate.label}. Is the clock meant to step back here?`,
-        basis: { rule: 'clock/1' },
-        secondPassage: {
-          sec: prevDate.sec,
-          secTitle: prevDate.secTitle,
-          s: prevDate.s,
-          e: prevDate.e,
-          quote: prevDate.quote,
-        },
-        confidence: 'rule-match',
-      });
-    }
-    prevDate = {
-      val,
-      label: parsedDate.label,
-      sec: sec.section.id,
-      secTitle: sec.section.title,
-      s: firstBlock.s,
-      e: firstBlock.e,
-      quote: firstBlock.raw.trim(),
-    };
-  }
+    const person = people.find((p) => p.id === inj.who);
+    const key = person?.id ?? who(inj.name).key;
+    const name = person?.name ?? inj.name;
+    const names = calledNames(person, inj.name, key, who);
+    if (!names.length) continue;
+    const nameRe = new RegExp(`(?<![\\p{L}'])(?:${names.map(esc).join('|')})(?!['’]s\\b)(?!\\p{L})`, 'u');
+    const upper = UPPER_PARTS.has(inj.part);
+    const verbRe = upper ? UPPER_RE : LOWER_RE;
+    const fromLabel = rs.find((r) => r.sec.id === inj.from.sec)?.sec.label ?? '';
+    const basis: Basis = { rule: 'injury/1', ...(person ? { covenant: [personRef(person)] } : {}) };
 
-  // Check 2: Night has fallen -> later noon / sun is high inside one scene
-  const nightFallenRe = /\b(?:night\s+(?:had\s+)?fallen|night\s+fell|darkness\s+(?:had\s+)?fallen|after\s+midnight|past\s+midnight|at\s+midnight|it\s+was\s+midnight|deep\s+in\s+the\s+night|late\s+at\s+night)\b/i;
-  const noonHighRe = /\b(?:at\s+noon|high\s+noon|it\s+was\s+noon|by\s+noon|midday\s+sun|at\s+midday|the\s+sun\s+was\s+high|sun\s+high\s+overhead|the\s+high\s+sun|bright\s+sunlight|sunlight\s+streamed)\b/i;
-  const dayResetRe = /\b(?:next\s+morning|the\s+next\s+day|following\s+morning|following\s+day|by\s+morning|at\s+dawn|dawn\s+broke|sunrise|woke|awoke|slept|hours\s+later|the\s+morning\s+after|yesterday|remembered|memory|flashback|earlier\s+that\s+day|the\s+day\s+before)\b/i;
-  const simileGuardRe = /\b(?:like\s+midnight|dark\s+as\s+midnight|black\s+as\s+midnight|like\s+noon|bright\s+as\s+noon)\b/i;
-
-  for (const sec of parsed) {
-    for (const sc of sec.scenes) {
-      const sceneSents = sec.sentences.filter((st) => st.sceneIndex === sc.index);
-      let nightSent: SentenceInfo | null = null;
-      for (let i = 0; i < sceneSents.length; i++) {
-        const sent = sceneSents[i];
-        const narr = narrationForSentence(sent, sec);
-        if (!narr.trim() || simileGuardRe.test(narr)) continue;
-
-        // Same-sentence contradiction ("at midnight ... bright sunlight")
-        if (nightFallenRe.test(narr) && noonHighRe.test(narr) && !dayResetRe.test(narr)) {
-          flags.push({
-            id: `clock_light_${sec.section.id}_${sent.s}`,
-            kind: 'clock',
-            key: `night-noon:${sec.section.id}:${sc.index}`,
-            sec: sec.section.id,
-            secTitle: sec.section.title,
-            s: sent.s,
-            e: sent.e,
-            quote: sent.raw,
-            title: 'Stated time of night and daylight disagree',
-            detail: 'This passage states both nightfall/midnight and bright daylight or noon. Is that meant?',
-            basis: { rule: 'clock/2' },
-            confidence: 'rule-match',
-          });
-          break;
-        }
-
-        if (!nightSent) {
-          if (nightFallenRe.test(narr)) {
-            nightSent = sent;
-          }
-        } else {
-          if (dayResetRe.test(narr)) {
-            nightSent = null;
-            continue;
-          }
-          if (noonHighRe.test(narr)) {
+    for (const read of rs) {
+      for (const p of read.paragraphs) {
+        const nar = narration(read, p);
+        for (const sen of p.sentences) {
+          if (sen.spoken || !isBetween(read.index, sen.s, from, until)) continue;
+          const t = nar.slice(sen.s - p.s, sen.e - p.s);
+          if (LOOKING_BACK_OPENER_RE.test(t.trimStart())) continue;
+          if (!nameRe.test(t)) continue;
+          for (const vm of t.matchAll(verbRe)) {
+            const vIdx = vm.index!;
+            if (NEG_OR_COND_BEFORE_RE.test(t.slice(0, vIdx))) continue;
+            if (!upper && !isOnFeet(t, vm[0], vIdx + vm[0].length)) continue;
+            const ok = upper ? isSubjectOfUpperPhrase(t, vIdx, nameRe) : isSubjectOfVerb(t, vIdx, nameRe);
+            if (!ok) continue;
             flags.push({
-              id: `clock_noon_${sec.section.id}_${sent.s}`,
-              kind: 'clock',
-              key: `night-noon:${sec.section.id}:${sc.index}`,
-              sec: sec.section.id,
-              secTitle: sec.section.title,
-              s: sent.s,
-              e: sent.e,
-              quote: sent.raw,
-              title: 'Noon after nightfall in the same scene',
-              detail: 'Night had already fallen earlier in this scene, with no new day noted between. Is a scene break missing?',
-              basis: { rule: 'clock/1' },
-              secondPassage: {
-                sec: sec.section.id,
-                secTitle: sec.section.title,
-                s: nightSent.s,
-                e: nightSent.e,
-                quote: nightSent.raw,
-              },
-              confidence: 'rule-match',
+              kind: 'injury',
+              sec: read.sec.id,
+              s: sen.s,
+              e: sen.e,
+              key: inj.id,
+              quote: squash(read.text.slice(sen.s, sen.e)),
+              facts: { name, part: inj.part, action: vm[0].toLowerCase(), chapter: fromLabel, never: inj.until ? 0 : 1 },
+              weight: 1 / (1 + read.index),
+              basis,
             });
             break;
           }
@@ -1309,289 +387,1128 @@ export function checkClock(parsed: ParsedSection[]): Flag[] {
       }
     }
   }
+  return { flags, lost };
+}
 
+export function objectChecks(
+  rs: Read[],
+  list: TrackedObject[],
+  people: Person[],
+  who: (name: string) => { key: string; name: string },
+): { flags: Flag[]; lost: LostMark[] } {
+  const flags: Flag[] = [];
+  const lost: LostMark[] = [];
+  for (const obj of list) {
+    const terms = obj.words.map((w) => squash(straight(w))).filter(Boolean);
+    const forbid = (obj.neverCall ?? []).map((w) => squash(straight(w))).filter(Boolean);
+    const person = obj.who ? people.find((p) => p.id === obj.who) : undefined;
+    const basis: Basis = { rule: 'object/1', ...(person ? { covenant: [personRef(person)] } : {}) };
+
+    // Words this object must never be called — asked about anywhere
+    if (forbid.length) {
+      const forbidRe = new RegExp(`(?<![\\p{L}'])(?:${forbid.map((w) => esc(w).replace(/ /g, '\\s+')).join('|')})(?:'?s)?(?!\\p{L})`, 'iu');
+      for (const read of rs) {
+        for (const p of read.paragraphs) {
+          for (const sen of p.sentences) {
+            const t = read.text.slice(sen.s, sen.e);
+            const fm = forbidRe.exec(t);
+            if (!fm) continue;
+            flags.push({
+              kind: 'object',
+              sec: read.sec.id,
+              s: sen.s,
+              e: sen.e,
+              key: obj.id + ':never',
+              quote: squash(t),
+              facts: { item: obj.name, word: fm[0], how: 'forbidden' },
+              weight: 1.5 / (1 + read.index),
+              basis,
+            });
+          }
+        }
+      }
+    }
+
+    if (!terms.length || !obj.whoName.trim()) continue;
+    const from = placeBound(rs, obj.from, 'after');
+    const until = obj.until ? placeBound(rs, obj.until, 'before') : ([Infinity, 0] as [number, number]);
+    if (!from || !until) {
+      lost.push({ kind: 'object', id: obj.id });
+      continue;
+    }
+    const key = person?.id ?? who(obj.whoName).key;
+    const whoName = person?.name ?? obj.whoName;
+    const names = calledNames(person, obj.whoName, key, who);
+    if (!names.length) continue;
+    const nameRe = new RegExp(`(?<![\\p{L}'])(?:${names.map(esc).join('|')})(?!['’]s\\b)(?!\\p{L})`, 'u');
+    const itemRe = new RegExp(`(?<![\\p{L}'])(?:${terms.map((w) => esc(w).replace(/ /g, '\\s+')).join('|')})(?:'?s)?(?!\\p{L})`, 'iu');
+    const fromLabel = rs.find((r) => r.sec.id === obj.from.sec)?.sec.label ?? '';
+
+    for (const read of rs) {
+      for (const p of read.paragraphs) {
+        const nar = narration(read, p);
+        for (const sen of p.sentences) {
+          if (sen.spoken || !isBetween(read.index, sen.s, from, until)) continue;
+          const t = nar.slice(sen.s - p.s, sen.e - p.s);
+          if (!nameRe.test(t) || !itemRe.test(t)) continue;
+          for (const vm of t.matchAll(OBJ_VERB_RE)) {
+            const vIdx = vm.index!;
+            if (NEG_OR_COND_BEFORE_RE.test(t.slice(0, vIdx))) continue;
+            if (!isSubjectOfVerb(t, vIdx, nameRe)) continue;
+            // The object must be the direct object of THAT verb
+            const cl = clauseOf(t, vIdx);
+            const afterVerb = cl.text.slice(vIdx - cl.start + vm[0].length);
+            const endM = DIRECT_OBJ_END_RE.exec(afterVerb);
+            let directObj = endM ? afterVerb.slice(0, endM.index) : afterVerb;
+            const andClause = AND_NEW_CLAUSE_VERB_RE.exec(directObj);
+            if (andClause) directObj = directObj.slice(0, andClause.index);
+            const im = itemRe.exec(directObj);
+            if (!im) continue;
+            // A picture/depiction of the thing is not the thing
+            const beforeItem = directObj.slice(0, im.index);
+            if (DEPICTION_OF_RE.test(beforeItem)) continue;
+            // Somebody else's thing ("Agnes's knife", "the guard's knife", "someone else's knife") is not the thing
+            const possM = /([\p{L}'-]+)['’]s\s+(?:[\p{L}-]+\s+){0,2}$/u.exec(beforeItem);
+            if (possM && who(possM[1]!).key !== key) continue;
+            flags.push({
+              kind: 'object',
+              sec: read.sec.id,
+              s: sen.s,
+              e: sen.e,
+              key: obj.id,
+              quote: squash(read.text.slice(sen.s, sen.e)),
+              facts: { name: whoName, item: obj.name, verb: vm[1]!.toLowerCase(), chapter: fromLabel, how: 'used', never: obj.until ? 0 : 1 },
+              weight: 1 / (1 + read.index),
+              basis,
+            });
+            break;
+          }
+        }
+      }
+    }
+  }
+  return { flags, lost };
+}
+
+/* ---- 1.8 Body beats ---- */
+
+const BEAT_WINDOW = 5000; // words
+const BEAT_MIN = 6; // "more than five times"
+const BEAT_NOT_WHO = new Set([
+  'What', 'Who', 'Which', 'That', 'Nobody', 'Nothing', 'It', 'This', 'There', 'And', 'But', 'Then', 'Never', 'If', 'When', 'As', 'The', 'A', 'An', 'In', 'On', 'At', 'For', 'With', 'From', 'By', 'To', 'Of', 'Or', 'Nor', 'So', 'Yet', 'After', 'Before', 'While', 'Since', 'Until', 'Though', 'Although', 'Because', 'Here', 'Now', 'Still', 'Only', 'Just', 'Even', 'Already', 'Once', 'Again', 'Soon', 'Later',
+]);
+
+const BEAT_DEFS: { key: string; re: string }[] = [
+  { key: 'nodded', re: '(?:nodded|gave a (?:short |slight |quick |slow |brief )?nod)' },
+  { key: 'shrugged', re: '(?:shrugged|gave a (?:short |slight |quick |small )?shrug)' },
+  { key: 'sighed', re: 'sighed' },
+  { key: 'smiled', re: 'smiled' },
+  { key: 'frowned', re: 'frowned' },
+  { key: 'swallowed', re: 'swallowed(?: hard)?' },
+  { key: 'blinked', re: 'blinked' },
+  { key: 'let out a breath', re: '(?:let out a (?:long |slow |deep |sharp |quiet |soft )?breath|exhaled)' },
+  { key: 'shook head', re: 'shook (?:his|her|their|my) head' },
+  { key: 'raised eyebrows', re: '(?:raised (?:his|her|their|my|an) eyebrows?|arched an eyebrow)' },
+  { key: 'bit lip', re: 'bit (?:his|her|their|my) lip' },
+  { key: 'cleared throat', re: 'cleared (?:his|her|their|my) throat' },
+  { key: 'clenched jaw', re: 'clenched (?:his|her|their|my) jaw' },
+  { key: 'rubbed eyes', re: 'rubbed (?:his|her|their|my) eyes' },
+  { key: 'crossed arms', re: 'crossed (?:his|her|their|my) arms' },
+  { key: 'rolled eyes', re: 'rolled (?:his|her|their|my) eyes' },
+  { key: 'winced', re: 'winced' },
+  { key: 'grinned', re: 'grinned' },
+  { key: 'grimaced', re: 'grimaced' },
+  { key: 'chuckled', re: 'chuckled' },
+];
+
+const BEAT_ADV = '(?:(?:just|only|merely|slowly|softly|quietly|faintly|briefly|simply|almost|hardly|barely|then|still|again|suddenly) )?';
+/** Fast pre-check so paragraphs with no beat word skip both BEAT_RE and tokenizing. */
+const BEAT_FAST_RE =
+  /\b(?:nodded|nod|shrugged|shrug|sighed|smiled|frowned|swallowed|blinked|breath|exhaled|shook|raised|arched|bit|cleared|clenched|rubbed|crossed|rolled|winced|grinned|grimaced|chuckled)\b/;
+/** Matches a person subject directly before the beat OR followed by a short first verb + "and / then" + beat ("Mara turned and nodded"). */
+const BEAT_RE = new RegExp(
+  `(?<![\\p{L}'])(I|[Hh]e|[Ss]he|[Tt]hey|[Ww]e|\\p{Lu}[\\p{L}'-]+) (?:\\p{Ll}+(?: \\p{Ll}+){0,3} (?:and|,? then) )?${BEAT_ADV}(?:${BEAT_DEFS.map((b) => `(${b.re})`).join('|')})(?!\\p{L})`,
+  'gu',
+);
+
+const WORD_COUNT_RE = /\S+/g;
+const countWordsFast = (s: string): number => (s.match(WORD_COUNT_RE) ?? []).length;
+
+export function bodyBeats(rs: Read[]): Flag[] {
+  type Hit = { r: number; s: number; e: number; wordPos: number; quote: string };
+  const byBeat = new Map<string, Hit[]>();
+  let wordCount = 0;
+
+  for (const read of rs) {
+    for (const p of read.paragraphs) {
+      const pText = read.text.slice(p.s, p.e);
+      if (BEAT_FAST_RE.test(pText)) {
+        const nar = p.quotes.length ? narration(read, p) : pText;
+        if (BEAT_FAST_RE.test(nar)) {
+          let pWords: ReturnType<typeof tokens> | null = null;
+          for (const m of nar.matchAll(BEAT_RE)) {
+            if (BEAT_NOT_WHO.has(m[1]!)) continue;
+            const idx = m.slice(2).findIndex((x) => x !== undefined);
+            if (idx < 0) continue;
+            const def = BEAT_DEFS[idx]!;
+            const s = p.s + m.index;
+            const e = s + m[0].length;
+            pWords ??= tokens(read.text, p.s, p.e);
+            let inP = 0;
+            while (inP < pWords.length && pWords[inP]!.s < s) inP++;
+            const sen = p.sentences.find((x) => s >= x.s && s < x.e) ?? p;
+            const list = byBeat.get(def.key) ?? [];
+            list.push({ r: read.index, s, e, wordPos: wordCount + inP, quote: squash(read.text.slice(sen.s, sen.e)) });
+            byBeat.set(def.key, list);
+          }
+          wordCount += pWords ? pWords.length : countWordsFast(pText);
+          continue;
+        }
+      }
+      wordCount += countWordsFast(pText);
+    }
+  }
+
+  const flags: Flag[] = [];
+  for (const [beat, hits] of byBeat) {
+    if (hits.length < BEAT_MIN) continue;
+    let best: { hit: Hit; first: Hit; count: number } | null = null;
+    for (let i = BEAT_MIN - 1; i < hits.length; i++) {
+      const cur = hits[i]!;
+      let j = i;
+      while (j > 0 && cur.wordPos - hits[j - 1]!.wordPos <= BEAT_WINDOW) j--;
+      const n = i - j + 1;
+      if (n >= BEAT_MIN) {
+        best = { hit: cur, first: hits[j]!, count: n };
+      }
+    }
+    if (!best) continue;
+    flags.push({
+      kind: 'beat',
+      sec: rs[best.hit.r]!.sec.id,
+      s: best.hit.s,
+      e: best.hit.e,
+      key: beat,
+      quote: best.hit.quote,
+      facts: { beat, n: best.count },
+      weight: best.count + best.hit.wordPos / 1_000_000,
+      first: { sec: rs[best.first.r]!.sec.id, s: best.first.s, e: best.first.e },
+      basis: { rule: 'beat/1' },
+    });
+  }
   return flags;
 }
 
-/**
- * 1.16 Same description again: the same trait (eye colour, hair, height, scar, age in years)
- * set directly beside the same Covenant character's name in 3 or more chapters. Flag on latest.
- */
-export function checkRepeatedDescriptions(
-  parsed: ParsedSection[],
-  characters: CovenantCharacter[],
-): Flag[] {
-  if (characters.length === 0) return [];
+/* ---- 1.9 Scene openings ---- */
+
+/** "It was cold and dark", "It was raining" — rejects non-weather NPs ("It was a cold supper"),
+ *  evaluative "of <person>" ("It was bright of her"), epistemic "that <clause>" ("It was clear that Tomas lied"),
+ *  and bare times of day ("It was morning", "It was midnight"). */
+const WEATHER_ADJS =
+  'rain(?:ing|y)|snow(?:ing|y)|drizzling|hailing|sleeting|pouring|storming|windy|foggy|misty|frosty|stormy|cloudy|overcast|cold|chilly|hot|humid|damp|dark|bright|grey|gray|clear|sunny|muggy|freezing|sultry|bleak';
+
+const WEATHER_IT_WAS_ADJ_RE = new RegExp(
+  `^it (?:was|is|had been|grew|turned|became) (?:(?:very|bitterly|terribly|damply|piercingly|still|already|quite|rather|so|too|getting|growing) )?(?:${WEATHER_ADJS})(?=(?:\\s+(?:and|out|outside|again|still|now|already|in|on|over|across|along|above|by|at|when|before|after|that (?:night|morning|evening|afternoon|day))\\b|[.,;!\\u2014]|$))`,
+  'i',
+);
+
+/** Weather/sky/light noun after "it was", OR a weather/light adjective modifying a time of day ("It was a grey morning").
+ *  A bare time of day ("It was morning", "It was a quiet evening", "It was midnight") does NOT match. */
+const WEATHER_IT_WAS_NOUN_RE = new RegExp(
+  `^it (?:was|is|had been) (?:(?:a|an|the) )?(?:(?:[a-z-]+ ){0,2}(?:rain|snow|wind|fog|mist|frost|storm|gale|drizzle|hail|sleet|tempest|squall|dawn|dusk|twilight|sunset|sunrise|daybreak|sunlight|moonlight|darkness|sky|weather)|(?:${WEATHER_ADJS}) (?:morning|evening|night|afternoon|day))\\b`,
+  'i',
+);
+
+const WEATHER_NOUN =
+  '(?:rain|snow|wind|fog|mist|frost|storm|thunder|lightning|clouds?|gale|drizzle|hail|sleet|breeze|sky|heavens|dawn|dusk|twilight|sunset|sunrise|sun|sunlight|sunshine|moon|moonlight|starlight|stars|light|daylight|darkness|shadows?|gloom)';
+
+const WEATHER_VERB =
+  '(?:was|were|is|are|had|has|would|could|still|already|slowly|softly|now|then|fell|blew|hung|settled|crept|slanted|poured|drifted|rolled|lay|rose|sank|faded|broke|gathered|swept|lashed|beat|pelted|streamed|spilled|pooled|glowed|shone|gleamed|glinted|burned|burnt|dimmed|thickened|lifted|cleared|darkened|brightened|filled|covered|wrapped|blanketed|cloaked|bathed|lit|touched|struck|hit|cut|stung|bit|howled|whispered|murmured|rumbled|cracked|flashed|streaked|came|went|turned|grew|seemed|looked|remained|stayed|kept|held|made|brought|gave|took|cast|threw|sent|dropped|clung|swirled|whirled|shimmered|glittered|sparkled)';
+
+const WEATHER_SUBJ_RE = new RegExp(
+  `^(?:(?:the|a|an|that|this) )?(?:[a-z-]+ ){0,2}${WEATHER_NOUN} ${WEATHER_VERB}\\b`,
+  'i',
+);
+
+function opensOnWeather(read: Read, sc: SceneSpan): Span | null {
+  const firstP = sc.paragraphs[0];
+  if (!firstP) return null;
+  const firstSen = firstP.sentences[0];
+  if (!firstSen || firstSen.spoken) return null;
+  const text = squash(read.text.slice(firstSen.s, firstSen.e));
+  if (!text || /^["\u201c\u2018']/.test(text)) return null;
+  if (WEATHER_IT_WAS_ADJ_RE.test(text) || WEATHER_IT_WAS_NOUN_RE.test(text) || WEATHER_SUBJ_RE.test(text)) return firstSen;
+  return null;
+}
+
+export function sceneOpenings(rs: Read[]): Flag[] {
   const flags: Flag[] = [];
+  let run: { read: Read; sen: Span }[] = [];
 
-  const traitMatchers: Array<{ traitKind: string; re: RegExp }> = [
-    {
-      traitKind: 'eyes',
-      re: /\b(blue|green|brown|grey|gray|hazel|amber|black|dark|pale|violet|golden)\s+eyes\b/i,
-    },
-    {
-      traitKind: 'hair',
-      re: /\b(black|brown|blonde|blond|red|auburn|silver|grey|gray|white|dark|copper|golden|curly|braided|cropped)\s+hair\b/i,
-    },
-    {
-      traitKind: 'height',
-      re: /\b(six\s+feet\s+tall|five\s+feet\s+tall|tall\s+and\s+\w+|short\s+and\s+\w+|unusually\s+tall|head\s+taller)\b/i,
-    },
-    {
-      traitKind: 'scar',
-      re: /\b((?:jagged|pale|white|old|thin|silver|curved|long|deep)\s+scar|scar\s+(?:across|over|on|along)\s+(?:his|her|their)\s+\w+)\b/i,
-    },
-    {
-      traitKind: 'age',
-      re: /\b(\d{1,2}\s+years\s+old|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty)(?:-\w+)?\s+years\s+old)\b/i,
-    },
-  ];
+  const flush = () => {
+    if (run.length >= 3) {
+      const third = run[2]!;
+      const first = run[0]!;
+      flags.push({
+        kind: 'opening',
+        sec: third.read.sec.id,
+        s: third.sen.s,
+        e: third.sen.e,
+        key: 'opening',
+        quote: squash(third.read.text.slice(third.sen.s, third.sen.e)),
+        facts: { n: run.length },
+        weight: run.length,
+        first: { sec: first.read.sec.id, s: first.sen.s, e: first.sen.e },
+        basis: { rule: 'opening/1' },
+      });
+    }
+    run = [];
+  };
 
-  interface TraitHit {
-    secIndex: number;
-    sec: ParsedSection;
-    sent: SentenceInfo;
-    phrase: string;
-    character: CovenantCharacter;
+  for (const read of rs) {
+    for (const sc of scenesOf(read)) {
+      if (!sc.paragraphs.length) continue;
+      const hit = opensOnWeather(read, sc);
+      if (hit) run.push({ read, sen: hit });
+      else flush();
+    }
+  }
+  flush();
+  return flags;
+}
+
+/* ---- 1.11 Leftovers ---- */
+
+const BRACKET_LEFTOVER_RE =
+  /\[\s*(?:TK(?:\b[^\]]*)?|TODO(?:\b[^\]]*)?|TBD(?:\b[^\]]*)?|INSERT(?:\b[^\]]*)?|author\s+note\s*:[^\]]*|note\s*:[^\]]*)\]/gi;
+/** Matches planning labels at paragraph start, including bold/italic markdown (`**Timeline:**`, `*Backstory:*`). */
+const PLANNING_LABEL_RE = /^\s*(?:\*\*|__|\*|_)?\s*(Timeline|Continuity|Backstory|Canon)\s*:(?:\*\*|__|\*|_)?/i;
+const CALENDAR_WORDS = new Set([
+  'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December',
+  'Jan', 'Feb', 'Mar', 'Apr', 'Jun', 'Jul', 'Aug', 'Sep', 'Sept', 'Oct', 'Nov', 'Dec',
+  'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
+  'Mon', 'Tue', 'Tues', 'Wed', 'Thu', 'Thur', 'Thurs', 'Fri', 'Sat', 'Sun',
+]);
+
+/** Common geographic / city / dateline prefixes and names (never a character name in a cast-sheet line). */
+const PLACE_WORDS = new Set([
+  'Port', 'Fort', 'Mount', 'Mt', 'Cape', 'Bay', 'Point', 'Harbour', 'Harbor', 'Island', 'Isle', 'Lake', 'River',
+  'Saint', 'San', 'Santa', 'New', 'Old', 'North', 'South', 'East', 'West', 'Upper', 'Lower', 'Little', 'Great',
+  'London', 'Rome', 'Venice', 'Florence', 'Vienna', 'Berlin', 'Madrid', 'Lisbon', 'Dublin', 'Edinburgh', 'Boston',
+  'Chicago', 'York', 'Athens', 'Cairo', 'Tokyo', 'Kyoto', 'Beijing', 'Moscow', 'Prague', 'Amsterdam', 'Brussels',
+  'Geneva', 'Zurich', 'Milan', 'Naples', 'Lyon', 'Marseille', 'Bordeaux', 'Oxford', 'Cambridge', 'Bristol', 'Bath',
+  'Dover', 'Calais', 'Antwerp', 'Bruges', 'Ghent', 'Genoa', 'Palermo', 'Seville', 'Toledo', 'Oslo', 'Stockholm',
+  'Copenhagen', 'Warsaw', 'Krakow', 'Budapest', 'Istanbul', 'Alexandria', 'Jerusalem', 'Damascus', 'Baghdad',
+  'Delhi', 'Mumbai', 'Bombay', 'Calcutta', 'Kolkata', 'Sydney', 'Melbourne', 'Toronto', 'Montreal', 'Quebec',
+  'Seattle', 'Portland', 'Denver', 'Austin', 'Dallas', 'Miami', 'Atlanta', 'Detroit', 'Philadelphia', 'Washington',
+  'Baltimore', 'Savannah', 'Charleston', 'Richmond', 'Norfolk', 'Plymouth', 'Portsmouth', 'Liverpool', 'Manchester',
+  'Glasgow', 'Belfast', 'Cardiff', 'Brighton', 'Canterbury', 'Greenwich', 'Westminster', 'Manhattan', 'Brooklyn',
+  'Verona', 'Bologna', 'Pisa', 'Siena', 'Turin', 'Trieste', 'Salzburg', 'Munich', 'Hamburg', 'Cologne', 'Frankfurt',
+  'Dresden', 'Leipzig', 'Rotterdam', 'Utrecht', 'Leiden', 'Delft', 'Kyiv', 'Odessa', 'Porto', 'Granada', 'Valencia',
+  'Barcelona', 'Bilbao', 'Malaga', 'Cadiz', 'Gibraltar', 'Tangier', 'Algiers', 'Tunis', 'Beirut', 'Tehran', 'Kabul',
+  'Lahore', 'Karachi', 'Colombo', 'Bangkok', 'Hanoi', 'Manila', 'Jakarta', 'Singapore', 'Shanghai', 'Seoul', 'Osaka',
+  'Havana', 'Kingston', 'Lima', 'Quito', 'Caracas', 'Santiago', 'Montevideo', 'Mexico', 'Chapter', 'Part', 'Section',
+  'Act', 'Scene', 'Entry', 'Log', 'Day', 'Week', 'Month', 'Year', 'Page', 'Note', 'Exhibit', 'Book', 'Volume',
+]);
+
+/** Single-word fictional/real place suffixes ("Oakhaven, 14 — ...", "Brineport, 4 — ..."). */
+const SINGLE_PLACE_SUFFIX_RE =
+  /(?:port|haven|burgh|burg|berg|ville|shire|stead|mouth|bay|cove|harbour|harbor|fjord|ford|bridge|wick|dale|vale|cliff|marsh|moor|fen|creek|brook|falls|springs|crossing|hollow|reach|keep|watch|abbey|castle|manor|station|outpost|dock|docks|pier|wharf|quay|city|town)$/i;
+
+/** Place-type second words in a two-word location ("Kestrel Bay, 9 — ...", "North Pier, 3 — ..."). */
+const PLACE_TAIL_WORDS = new Set([
+  'Bay', 'Cove', 'Port', 'Harbour', 'Harbor', 'Island', 'Isle', 'Lake', 'River', 'Creek', 'Brook', 'Falls', 'Springs',
+  'City', 'Town', 'Village', 'Square', 'Station', 'Point', 'Cape', 'Hill', 'Valley', 'Ridge', 'Peak', 'Pass', 'Bridge',
+  'Castle', 'Abbey', 'Manor', 'Hall', 'House', 'Tower', 'Keep', 'Gate', 'Wall', 'Pier', 'Wharf', 'Quay', 'Dock', 'Docks',
+  'Camp', 'Post', 'Outpost', 'Base', 'Quarter', 'District', 'Ward', 'Sector', 'Zone', 'Market', 'Crossing', 'Road', 'Street', 'Lane',
+]);
+
+/** A full prose clause or dateline/log-entry tail after a dash signals a dateline, not a cast role. */
+const DATELINE_TAIL_RE =
+  /\b(?:was|were|had|did|fell|rose|came|went|ran|stood|sat|lay|left|began|ended|arrived|departed|closed|opened|burned|rained|snowed|blew|struck|reached|marched|sailed|docked|landed|froze|thawed|cleared|lifted|broke|shut|locked)\b|^(?:no\s+(?:word|news|ships?|boats?|vessels?|mail|sign|rain|wind)|rain\b|snow\b|fog\b|frost\b|gale\b|storm\b|wind\b|mist\b|quiet\b|nothing\b|all\s+clear\b|at\s+anchor\b|under\s+sail\b|low\s+tide\b|high\s+tide\b|the\s+(?:docks?|harbour|harbor|fleet|road|bridge|river|border|gates?|market|rain|snow|wind|fog|frost|storm|fire|bells?|mail|courier|convoy|tide|ice|water)\b)/i;
+
+const CAST_SHEET_RE = /^\s*(\p{Lu}[\p{L}'’.-]+(?:\s+\p{Lu}[\p{L}'’.-]+){0,2}),\s*(1[01]\d|[1-9]\d?)\s*(?:\u2014|--|\u2013)\s*(.+)$/u;
+
+export function leftovers(
+  rs: Read[],
+  places: string[] = [],
+  people: readonly Person[] = [],
+  who?: (name: string) => { key: string; name: string },
+): Flag[] {
+  const placeSet = new Set(places.map((x) => straight(x).toLowerCase()));
+  const charNames = new Set<string>();
+  if (people.length && who) {
+    for (const p of people) {
+      for (const n of calledNames(p, p.name, p.id, who)) charNames.add(n);
+    }
+  }
+  const flags: Flag[] = [];
+  for (const read of rs) {
+    const raw = read.sec.content;
+    // 1. Bracketed notes in raw text (not markdown links `[...](...)`)
+    for (const m of raw.matchAll(BRACKET_LEFTOVER_RE)) {
+      const s = m.index!;
+      const e = s + m[0].length;
+      if (raw[e] === '(') continue;
+      flags.push({
+        kind: 'leftover',
+        sec: read.sec.id,
+        s,
+        e,
+        key: 'bracket:' + squash(m[0]).toLowerCase(),
+        quote: squash(m[0]),
+        facts: { text: squash(m[0]), how: 'bracket' },
+        weight: 2,
+        basis: { rule: 'leftover/1' },
+      });
+    }
+    // 2. Narration paragraphs opening with planning labels or cast-sheet lines
+    for (const p of read.paragraphs) {
+      const rawP = raw.slice(p.s, p.e);
+      if (p.quotes.some((q) => q.s <= p.s + rawP.length - rawP.trimStart().length)) continue;
+      const lm = PLANNING_LABEL_RE.exec(rawP);
+      if (lm) {
+        flags.push({
+          kind: 'leftover',
+          sec: read.sec.id,
+          s: p.s,
+          e: p.e,
+          key: 'label:' + lm[1]!.toLowerCase(),
+          quote: squash(rawP),
+          facts: { text: lm[1]! + ':', how: 'label' },
+          weight: 1.5,
+          basis: { rule: 'leftover/1' },
+        });
+        continue;
+      }
+      const cm = CAST_SHEET_RE.exec(rawP);
+      if (cm) {
+        const whoPart = cm[1]!;
+        const tailPart = cm[3]!.trim();
+        const isCovenantChar = charNames.has(straight(whoPart));
+        const words = whoPart.split(/\s+/);
+        const firstWord = words[0]!;
+        const isPlace =
+          !isCovenantChar &&
+          (CALENDAR_WORDS.has(firstWord) ||
+            words.some((w) => PLACE_WORDS.has(w)) ||
+            (words.length === 1 && SINGLE_PLACE_SUFFIX_RE.test(firstWord)) ||
+            (words.length >= 2 && PLACE_TAIL_WORDS.has(words[words.length - 1]!)) ||
+            placeSet.has(straight(whoPart).toLowerCase()) ||
+            DATELINE_TAIL_RE.test(tailPart));
+        if (!isPlace) {
+          flags.push({
+            kind: 'leftover',
+            sec: read.sec.id,
+            s: p.s,
+            e: p.e,
+            key: 'cast:' + whoPart.toLowerCase(),
+            quote: squash(rawP),
+            facts: { text: squash(rawP).slice(0, 80), how: 'cast' },
+            weight: 1.5,
+            basis: { rule: 'leftover/1' },
+          });
+        }
+      }
+    }
+  }
+  return flags;
+}
+
+/* ---- 1.12 The same passage twice ---- */
+
+const DOUBLED_GAP = 8;
+const DOUBLED_CHARS = 85;
+const DOUBLED_WORDS = 12;
+const DOUBLED_SHARE = 0.48;
+
+const LONG_WORD_RE = /[a-zA-Z]{5,}/g;
+
+export function doubledPassages(rs: Read[]): Flag[] {
+  const flags: Flag[] = [];
+  for (const read of rs) {
+    const raw = read.sec.content;
+    const fenced = fencedRanges(raw);
+    const eligible: { idx: number; p: Paragraph; words: Set<string>; text: string }[] = [];
+
+    read.paragraphs.forEach((p, idx) => {
+      if (p.e - p.s <= DOUBLED_CHARS) return;
+      if (fenced.some((f) => p.s >= f.s && p.s < f.e)) return;
+      if (/^[ \t]*>/.test(raw.slice(p.s, p.e))) return;
+      const clean = squash(read.text.slice(p.s, p.e));
+      if (clean.length <= DOUBLED_CHARS) return;
+      const set = new Set<string>();
+      for (const m of clean.matchAll(LONG_WORD_RE)) set.add(m[0].toLowerCase());
+      if (set.size <= DOUBLED_WORDS) return;
+      eligible.push({ idx, p, words: set, text: clean });
+    });
+
+    const flagged = new Set<number>();
+    for (let b = 1; b < eligible.length; b++) {
+      const cur = eligible[b]!;
+      for (let a = b - 1; a >= 0; a--) {
+        const prev = eligible[a]!;
+        if (cur.idx - prev.idx > DOUBLED_GAP) break;
+        let inter = 0;
+        for (const w of cur.words) if (prev.words.has(w)) inter++;
+        const union = cur.words.size + prev.words.size - inter;
+        const share = union > 0 ? inter / union : 0;
+        if (share > DOUBLED_SHARE && !flagged.has(cur.idx)) {
+          flagged.add(cur.idx);
+          flags.push({
+            kind: 'doubled',
+            sec: read.sec.id,
+            s: cur.p.s,
+            e: cur.p.e,
+            key: 'doubled',
+            quote: cur.text,
+            facts: { share: Math.round(share * 100) },
+            weight: share,
+            first: { sec: read.sec.id, s: prev.p.s, e: prev.p.e },
+            basis: { rule: 'doubled/1' },
+          });
+          break;
+        }
+      }
+    }
+  }
+  return flags;
+}
+
+/* ---- 1.13 Someone who is gone & shared action-subject check ---- */
+
+const MEMORY_CUE_RE =
+  /\b(?:remembered|remembering|memory|memories|dreamed|dreamt|dream|dreaming|nightmare|ghost|spirit|phantom|apparition|vision|years earlier|months earlier|weeks earlier|days earlier|years ago|long ago|back then|once upon|flashback|recalled|recollection|in his mind|in her mind|in their mind)\b/i;
+
+const ACTIVE_IRREG_RE =
+  /^(?:said|asked|replied|answered|spoke|whispered|muttered|murmured|shouted|cried|called|ran|came|went|sat|stood|took|gave|held|got|made|left|kept|set|put|laid|rose|fell|ate|drank|slept|woke|read|wrote|sang|fought|drove|rode|sailed|flew|swam|drew|threw|struck|hit|cut|shut|caught|brought|bought|found|heard|saw|felt|shook|broke|wore|tore|stole|chose|began|rang|hung|clung|flung|swung|dug|spun|stuck|won|hid|slid|lit|fled|met|led|fed|paid|sold|told|sent|spent|lent|bent|built|swept|crept|knelt|leapt|let)\b/i;
+
+const NOT_ACTIVE_AFTER = /^(?:had|hadn't|would|wouldn't|could|couldn't|might|should|shouldn't|was|were|is|are|been|be|never|not|didn't|did)\b/i;
+
+const AFTER_SUBJECT_VERB_RE =
+  /^\s+(?:(?:slowly|quickly|quietly|softly|suddenly|then|still|just|also|only|again|calmly|briefly|firmly|gently|carefully|sharply|abruptly|silently|barely|almost)\s+)?(\p{Ll}+)\b/u;
+
+/** True when a person matching precompiled `nameRe` acts as a main-clause subject of an active verb in narration sentence `t`.
+ *  Allows short time/place openers without comma and second clauses joined by `and`. Excludes relative/subordinate clauses
+ *  describing a thing or past time, pluperfect ("Tomas had said"), and modals. */
+export function actsInSentenceRe(t: string, nameRe: RegExp): boolean {
+  for (const m of t.matchAll(nameRe)) {
+    const idx = m.index!;
+    const before = t.slice(0, idx).trim();
+    if (!isBeforeSubjectOk(before)) continue;
+    const after = t.slice(idx + m[0].length);
+    const am = AFTER_SUBJECT_VERB_RE.exec(after);
+    if (!am) continue;
+    const verb = am[1]!;
+    if (NOT_ACTIVE_AFTER.test(verb)) continue;
+    if (ACTIVE_IRREG_RE.test(verb) || (verb.length >= 4 && verb.endsWith('ed'))) return true;
+  }
+  return false;
+}
+
+export function goneChecks(
+  rs: Read[],
+  list: Gone[],
+  people: Person[],
+  who: (name: string) => { key: string; name: string },
+  speakerOfFn: (read: Read, p: Paragraph) => string | null,
+): { flags: Flag[]; lost: LostMark[] } {
+  const flags: Flag[] = [];
+  const lost: LostMark[] = [];
+
+  for (const g of list) {
+    const from = placeBound(rs, g.from, 'after');
+    const until = g.until ? placeBound(rs, g.until, 'before') : ([Infinity, 0] as [number, number]);
+    if (!from || !until) {
+      lost.push({ kind: 'gone', id: g.id });
+      continue;
+    }
+    const person = people.find((p) => p.id === g.who);
+    const key = person?.id ?? who(g.name).key;
+    const name = person?.name ?? g.name;
+    const names = calledNames(person, g.name, key, who);
+    const nameRe = names.length ? new RegExp(`(?<![\\p{L}'])(?:${names.map(esc).join('|')})(?!['’]s\\b)(?!\\p{L})`, 'gu') : null;
+    const fromLabel = rs.find((r) => r.sec.id === g.from.sec)?.sec.label ?? '';
+    const basis: Basis = { rule: 'gone/1', ...(person ? { covenant: [personRef(person)] } : {}) };
+
+    for (const read of rs) {
+      for (const sc of scenesOf(read)) {
+        const firstP = sc.paragraphs[0];
+        if (firstP && MEMORY_CUE_RE.test(read.text.slice(firstP.s, firstP.e))) continue;
+
+        for (const p of sc.paragraphs) {
+          if (!isBetween(read.index, p.s, from, until)) continue;
+          const nar = narration(read, p);
+          // 1. Speaks (named speaker beside speech)
+          if (p.quotes.length) {
+            const sp = speakerOfFn(read, p);
+            if (sp && who(sp).key === key) {
+              if (!MEMORY_CUE_RE.test(nar) && !/\bhad\s+(?:\p{Ll}+\s+)?(?:said|asked|replied|answered|whispered|told|spoken|cried|muttered|called|promised|warned)\b/iu.test(nar)) {
+                flags.push({
+                  kind: 'gone',
+                  sec: read.sec.id,
+                  s: p.s,
+                  e: p.e,
+                  key: g.id,
+                  quote: squash(read.text.slice(p.s, p.e)),
+                  facts: { name, how: 'speaks', chapter: fromLabel, never: g.until ? 0 : 1 },
+                  weight: 1.2 / (1 + read.index),
+                  basis,
+                });
+                continue;
+              }
+            }
+          }
+          // 2. Does something in narration
+          if (!nameRe) continue;
+          for (const sen of p.sentences) {
+            if (sen.spoken || !isBetween(read.index, sen.s, from, until)) continue;
+            const t = nar.slice(sen.s - p.s, sen.e - p.s);
+            if (MEMORY_CUE_RE.test(t) || LOOKING_BACK_OPENER_RE.test(t.trimStart())) continue;
+            if (!actsInSentenceRe(t, nameRe)) continue;
+            flags.push({
+              kind: 'gone',
+              sec: read.sec.id,
+              s: sen.s,
+              e: sen.e,
+              key: g.id,
+              quote: squash(read.text.slice(sen.s, sen.e)),
+              facts: { name, how: 'acts', chapter: fromLabel, never: g.until ? 0 : 1 },
+              weight: 1 / (1 + read.index),
+              basis,
+            });
+          }
+        }
+      }
+    }
+  }
+  return { flags, lost };
+}
+
+/* ---- 1.14 Meeting twice ---- */
+
+const MET_NEVER_RE = /\bhad never met\b/i;
+const MET_INTRO_RE = /\bintroduced (?:himself|herself|themselves) to\b/i;
+const MET_SHOOK_RE = /\bshook hands for the first time\b/i;
+const MET_ANY_RE = /\b(?:had never met|introduced (?:himself|herself|themselves) to|shook hands for the first time)\b/i;
+const MET_SUBJ_BOUND_RE = /[.;!?\u2014:,]|\b(?:that|why|how|whether|if|when|while|because|though|although|told|asked|said|whispered|replied|answered|admitted|confessed|explained|warned|assured|reminded)\b/gi;
+const MET_OBJ_BOUND_RE = /[.;!?\u2014:,]|\b(?:before|until|since|when|while|because|though|although|with|at|in|on|for|from|after|as|but|yet|so)\b/i;
+
+type CompiledPerson = { person: Person; testRe: RegExp; actRe: RegExp };
+
+/** Extract the Covenant people acting as the immediate subject right before `phraseIdx`, or empty when a pronoun is the subject. */
+function metSubjectsBefore(t: string, phraseIdx: number, compiled: CompiledPerson[]): Person[] {
+  let sub = t.slice(0, phraseIdx);
+  let cut = 0;
+  for (const m of sub.matchAll(MET_SUBJ_BOUND_RE)) cut = m.index! + m[0].length;
+  sub = sub.slice(cut).trim();
+  // If a pronoun directly precedes the meeting phrase ("she had never met"), that pronoun is the subject, not an earlier name
+  if (/\b(?:he|she|they|I|we)\s*$/i.test(sub)) return [];
+  return compiled.filter((c) => c.testRe.test(sub)).map((c) => c.person);
+}
+
+/** Extract the Covenant people in the direct-object slot immediately after a meeting phrase. */
+function metObjectsAfter(t: string, afterIdx: number, compiled: CompiledPerson[]): Person[] {
+  const tail = t.slice(afterIdx);
+  const bm = MET_OBJ_BOUND_RE.exec(tail);
+  const obj = (bm ? tail.slice(0, bm.index) : tail).trim();
+  if (!obj) return [];
+  return compiled.filter((c) => c.testRe.test(obj)).map((c) => c.person);
+}
+
+/** 6. Mood/state modifier right after "had never met <Name>" ("in such a mood", "so angry", "looking pale", "like this"). */
+const MET_STATE_AFTER_RE =
+  /^\s+(?:in\s+(?:such|a|this|that|so|his|her|their|good|bad|high|low|dark|bright|foul|fine|black|grim)\b|with\s+(?:such|a|that|this)\b|without\s+|so\s+\p{Ll}+|quite\s+so\b|as\s+\p{Ll}+\s+as\b|like\s+(?:this|that)\b|(?:this\s+)?(?:angry|quiet|cold|pale|drunk|sober|sad|happy|calm|fierce|grave|stern|grim|tired|ill|sick|wild|gentle|kind|cruel|cheerful|gloomy|bitter|furious|nervous|afraid|scared|worried|upset|silent|alone|unarmed|unguarded)\b|looking\s+|wearing\s+|acting\s+|speaking\s+|seeming\s+|smiling\b|frowning\b|weeping\b|crying\b|laughing\b|shouting\b|when\s+(?:he|she|they)\b|while\s+(?:he|she|they)\b)/iu;
+
+/** Return the exact pairs of Covenant characters who are described as meeting each other in narration sentence `t`. */
+function metPairsIn(t: string, compiled: CompiledPerson[]): [Person, Person][] {
+  const pairs: [Person, Person][] = [];
+  const addCross = (subs: Person[], objs: Person[]) => {
+    for (const a of subs) {
+      for (const b of objs) {
+        if (a.id !== b.id) pairs.push([a, b]);
+      }
+    }
+  };
+
+  const nm = MET_NEVER_RE.exec(t);
+  if (nm) {
+    const subs = metSubjectsBefore(t, nm.index, compiled);
+    const afterStart = nm.index + nm[0].length;
+    const objs = metObjectsAfter(t, afterStart, compiled).filter((p) => {
+      const c = compiled.find((x) => x.person.id === p.id);
+      if (!c) return false;
+      const tail = t.slice(afterStart);
+      const om = c.testRe.exec(tail);
+      if (!om) return false;
+      return !MET_STATE_AFTER_RE.test(tail.slice(om.index + om[0].length));
+    });
+    addCross(subs, objs);
+  }
+  const im = MET_INTRO_RE.exec(t);
+  if (im) {
+    const subs = metSubjectsBefore(t, im.index, compiled);
+    const objs = metObjectsAfter(t, im.index + im[0].length, compiled);
+    addCross(subs, objs);
+  }
+  const sm = MET_SHOOK_RE.exec(t);
+  if (sm) {
+    const subs = metSubjectsBefore(t, sm.index, compiled);
+    const afterStr = t.slice(sm.index + sm[0].length);
+    const withM = /^\s+with\b/i.exec(afterStr);
+    if (withM) {
+      const objs = metObjectsAfter(t, sm.index + sm[0].length + withM[0].length, compiled);
+      addCross(subs, objs);
+    } else if (subs.length >= 2) {
+      for (let i = 0; i < subs.length; i++) {
+        for (let j = i + 1; j < subs.length; j++) pairs.push([subs[i]!, subs[j]!]);
+      }
+    }
+  }
+  return pairs;
+}
+
+export function metTwice(
+  rs: Read[],
+  people: Person[],
+  who: (name: string) => { key: string; name: string },
+  speakerOfFn: (read: Read, p: Paragraph) => string | null,
+): Flag[] {
+  if (people.length < 2) return [];
+  // Fast exit: if no chapter holds any of the three meeting phrases, nothing can fire
+  let lastMetSec = -1;
+  for (let i = 0; i < rs.length; i++) {
+    if (MET_ANY_RE.test(rs[i]!.text)) lastMetSec = i;
+  }
+  if (lastMetSec < 0) return [];
+  const compiled: CompiledPerson[] = [];
+  const allNames: string[] = [];
+  const personIds = new Set(people.map((p) => p.id));
+
+  for (const p of people) {
+    const names = calledNames(p, p.name, p.id, who);
+    if (!names.length) continue;
+    allNames.push(...names);
+    const pat = `(?<![\\p{L}'])(?:${names.map(esc).join('|')})(?!['’]s\\b)(?!\\p{L})`;
+    compiled.push({
+      person: p,
+      testRe: new RegExp(pat, 'u'),
+      actRe: new RegExp(pat, 'gu'),
+    });
+  }
+  if (compiled.length < 2) return [];
+  const anyNameRe = new RegExp(`(?<![\\p{L}'])(?:${[...new Set(allNames)].sort((a, b) => b.length - a.length).map(esc).join('|')})(?!\\p{L})`, 'u');
+
+  const pairFirst = new Map<string, { secIdx: number; sceneAt: number; span: Span }>();
+  const flags: Flag[] = [];
+  const pairKey = (a: string, b: string) => (a < b ? `${a}:${b}` : `${b}:${a}`);
+
+  for (let ri = 0; ri <= lastMetSec; ri++) {
+    const read = rs[ri]!;
+    for (const sc of scenesOf(read)) {
+      const presentHere = new Set<string>();
+      const sceneSpan = sc.paragraphs[0] ?? { s: sc.s, e: sc.e };
+
+      for (const p of sc.paragraphs) {
+        const nar = narration(read, p);
+        // Check meeting sentences BEFORE recording this scene's presence
+        if (MET_ANY_RE.test(nar)) {
+          for (const sen of p.sentences) {
+            if (sen.spoken) continue;
+            const t = nar.slice(sen.s - p.s, sen.e - p.s);
+            if (!MET_ANY_RE.test(t) || !anyNameRe.test(t)) continue;
+            for (const [a, b] of metPairsIn(t, compiled)) {
+              const pk = pairKey(a.id, b.id);
+              const prev = pairFirst.get(pk);
+              if (!prev) continue;
+              flags.push({
+                kind: 'met',
+                sec: read.sec.id,
+                s: sen.s,
+                e: sen.e,
+                key: pk,
+                quote: squash(read.text.slice(sen.s, sen.e)),
+                facts: { a: a.name, b: b.name, chapter: rs[prev.secIdx]!.sec.label },
+                weight: 1 / (1 + read.index),
+                first: { sec: rs[prev.secIdx]!.sec.id, s: prev.span.s, e: prev.span.e },
+                basis: { rule: 'met/1', covenant: [personRef(a), personRef(b)] },
+              });
+            }
+          }
+        }
+
+        // Record who spoke or acted in this scene (fast pre-check skips sentences with no Covenant name)
+        if (p.quotes.length) {
+          const sp = speakerOfFn(read, p);
+          if (sp) {
+            const resolved = who(sp).key;
+            if (personIds.has(resolved)) presentHere.add(resolved);
+          }
+        }
+        if (anyNameRe.test(nar)) {
+          for (const sen of p.sentences) {
+            if (sen.spoken) continue;
+            const t = nar.slice(sen.s - p.s, sen.e - p.s);
+            if (!anyNameRe.test(t)) continue;
+            for (const c of compiled) {
+              if (!presentHere.has(c.person.id) && c.testRe.test(t) && actsInSentenceRe(t, c.actRe)) {
+                presentHere.add(c.person.id);
+              }
+            }
+          }
+        }
+      }
+
+      const ids = [...presentHere];
+      for (let i = 0; i < ids.length; i++) {
+        for (let j = i + 1; j < ids.length; j++) {
+          const pk = pairKey(ids[i]!, ids[j]!);
+          if (!pairFirst.has(pk)) pairFirst.set(pk, { secIdx: read.index, sceneAt: sc.at, span: sceneSpan });
+        }
+      }
+    }
+  }
+  return flags;
+}
+
+/* ---- 1.15 The clock ---- */
+
+const MONTH_MAP: Record<string, number> = {
+  january: 1, jan: 1, february: 2, feb: 2, march: 3, mar: 3, april: 4, apr: 4,
+  may: 5, june: 6, jun: 6, july: 7, jul: 7, august: 8, aug: 8,
+  september: 9, sep: 9, sept: 9, october: 10, oct: 10, november: 11, nov: 11, december: 12, dec: 12,
+};
+
+const WEEKDAY_OPT = '(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\\s+)?';
+const MONTH_PAT = '(January|February|March|April|May|June|July|August|September|October|November|December|Jan\\.?|Feb\\.?|Mar\\.?|Apr\\.?|Jun\\.?|Jul\\.?|Aug\\.?|Sep\\.?|Sept\\.?|Oct\\.?|Nov\\.?|Dec\\.?)';
+const DMY_RE = new RegExp(`^${WEEKDAY_OPT}(\\d{1,2})(?:st|nd|rd|th)?\\s+${MONTH_PAT},?\\s+(\\d{3,4})\\.?$`, 'i');
+const MDY_RE = new RegExp(`^${WEEKDAY_OPT}${MONTH_PAT}\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{3,4})\\.?$`, 'i');
+
+function parseDateBlock(raw: string): { text: string; key: number; s: number; e: number } | null {
+  const lead = raw.length - raw.trimStart().length;
+  if (lead >= raw.length) return null;
+  const endNl = raw.indexOf('\n', lead);
+  const blockEnd = endNl < 0 ? raw.length : endNl;
+  const line = raw.slice(lead, blockEnd).trim();
+  const clean = line.replace(/^[*_]+|[*_]+$/g, '').trim();
+  let day = 0, month = 0, year = 0;
+  let m = DMY_RE.exec(clean);
+  if (m) {
+    day = Number(m[1]);
+    month = MONTH_MAP[m[2]!.replace(/\.$/, '').toLowerCase()] ?? 0;
+    year = Number(m[3]);
+  } else {
+    m = MDY_RE.exec(clean);
+    if (!m) return null;
+    month = MONTH_MAP[m[1]!.replace(/\.$/, '').toLowerCase()] ?? 0;
+    day = Number(m[2]);
+    year = Number(m[3]);
+  }
+  if (!month || day < 1 || day > 31) return null;
+  const maxDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  if (day > maxDay) return null;
+  return { text: clean, key: year * 10000 + month * 100 + day, s: lead, e: blockEnd };
+}
+
+const NIGHT_CUE_RE =
+  /\b(?:night (?:had )?fallen|night fell|dusk (?:had )?fallen|darkness (?:had )?fallen|it was (?:past )?midnight|after midnight|dead of night|the sun had set|stars were out|the moon (?:rose|was high|hung high))\b/i;
+
+const NOON_CUE_RE =
+  /\b(?:it was (?:nearly |almost |past )?noon|at (?:high )?noon|by (?:high )?noon|midday sun|high noon|the sun (?:was|stood|hung|beat|blazed) high)\b/i;
+
+/** Any plain sign of a new day (morning, dawn, getting up, getting dressed, rising to wash/dress, breakfast,
+ *  first light, birdsong, cock-crow(s), passage of time, weekday shift) or look-back silences the night-to-noon check. */
+const NEW_DAY_OR_LOOKBACK_RE =
+  /\b(?:next (?:morning|day|afternoon)|following (?:morning|day)|(?:the )?morning (?:came|broke|arrived|dawned|after|tea|coffee|meal|porridge|bread|birds)|(?:the )?day (?:came|broke|after)|at dawn|by dawn|dawn (?:broke|came|chorus)|daybreak|daylight (?:came|broke)|sunrise|(?:the )?sun (?:rose|came up|was up|climbed)|first (?:light|tea|coffee)|early light|grey light|gray light|pale light|sky (?:paled|lightened|brightened)|east (?:paled|brightened)|birdsong|birds (?:sang|chirped|called|chattered|woke)|a bird sang|sparrows|larks|roosters?(?:\s+crow(?:ed|ing|s)?)?|cock-?crows?|cocks?\s+crow(?:ed|ing|s)?|cockerels?|breakfast|breakfasted|broke (?:his|her|their|my) fast|got up|getting up|got dressed|getting dressed|(?:rose|stood up|woke|climbed out)(?:,\s*|\s+(?:and|to)\s+)(?:wash(?:ed)?|dress(?:ed)?|shav(?:e|ed)|comb(?:ed)?|splash(?:ed)?|bathed?|brushed?)|washed (?:his|her|their|my) face|rose from bed|from bed|out of bed|left (?:his|her|their|my) bed|sat up in bed|dressed (?:for the day|himself|herself|themselves|quickly|quietly|in the dark|by candlelight|and\b)|pulled on (?:his|her|their|my) (?:boots|clothes|coat|shirt|trousers|dress)|woke|awoke|awakened|awake|waking|slept|overnight|by morning|that morning|in the morning|until (?:morning|dawn|daylight|daybreak|sunrise)|(?:hours|days|weeks|months|years) later|(?:a |the )?(?:day|week|fortnight|month|year|days|weeks|months|years|time) passed|later that (?:week|month)|(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)|remembered|recalled|memory|earlier|yesterday|the day before|that afternoon|previously|back when|years ago|flashback|dreamed|dreamt)\b/i;
+
+const CLOCK_EXCL_RE = /\b(?:not|never|until|before|if|would|hadn't|couldn't)\b/i;
+
+export function clockChecks(rs: Read[]): Flag[] {
+  const flags: Flag[] = [];
+  let prevDate: { read: Read; date: NonNullable<ReturnType<typeof parseDateBlock>> } | null = null;
+  for (const read of rs) {
+    const cur = parseDateBlock(read.sec.content);
+    if (cur && prevDate && cur.key < prevDate.date.key) {
+      flags.push({
+        kind: 'clock',
+        sec: read.sec.id,
+        s: cur.s,
+        e: cur.e,
+        key: 'date',
+        quote: cur.text,
+        facts: { how: 'date', date: cur.text, prev: prevDate.date.text, chapter: prevDate.read.sec.label },
+        weight: 2,
+        first: { sec: prevDate.read.sec.id, s: prevDate.date.s, e: prevDate.date.e },
+        basis: { rule: 'clock/1' },
+      });
+    }
+    prevDate = cur ? { read, date: cur } : null;
   }
 
-  const hitsByKey = new Map<string, TraitHit[]>();
+  for (const read of rs) {
+    if (!NIGHT_CUE_RE.test(read.text) || !NOON_CUE_RE.test(read.text)) continue;
+    for (const sc of scenesOf(read)) {
+      let night: Span | null = null;
+      for (const p of sc.paragraphs) {
+        const nar = narration(read, p);
+        for (const sen of p.sentences) {
+          if (sen.spoken) continue;
+          const t = nar.slice(sen.s - p.s, sen.e - p.s);
+          if (!night) {
+            const nm = NIGHT_CUE_RE.exec(t);
+            if (nm && !CLOCK_EXCL_RE.test(t.slice(0, nm.index))) {
+              night = sen;
+            }
+            continue;
+          }
+          const dm = NOON_CUE_RE.exec(t);
+          if (dm && !CLOCK_EXCL_RE.test(t.slice(0, dm.index))) {
+            const between = read.text.slice(night.e, sen.s);
+            if (!NEW_DAY_OR_LOOKBACK_RE.test(between) && !NEW_DAY_OR_LOOKBACK_RE.test(t)) {
+              flags.push({
+                kind: 'clock',
+                sec: read.sec.id,
+                s: sen.s,
+                e: sen.e,
+                key: 'day',
+                quote: squash(read.text.slice(sen.s, sen.e)),
+                facts: { how: 'day' },
+                weight: 1.5,
+                first: { sec: read.sec.id, s: night.s, e: night.e },
+                basis: { rule: 'clock/1' },
+              });
+            }
+            night = null;
+          }
+        }
+      }
+    }
+  }
+  return flags;
+}
 
-  for (const char of characters) {
-    const names = [char.name, ...(char.aliases ?? [])]
-      .map((n) => n.trim())
-      .filter(Boolean);
-    if (names.length === 0) continue;
+/* ---- 1.16 The same description again (precompiled per person for speed) ---- */
 
-    for (const sec of parsed) {
-      // Only count at most one hit per trait per chapter
-      const seenInChapter = new Set<string>();
-      for (const sent of sec.sentences) {
-        const narr = narrationForSentence(sent, sec);
-        if (!narr.trim()) continue;
-        const positions = findNamePositions(narr, names);
-        if (positions.length === 0) continue;
+const EYE_COLOURS = 'blue|green|brown|grey|gray|hazel|dark|black|amber|pale|violet|golden|ice-blue|steel-grey|steel-gray';
+const HAIR_ADJ = 'red|blonde|blond|brown|black|dark|white|grey|gray|silver|auburn|chestnut|golden|fair|copper|ginger|raven|curly|braided|cropped|tangled|wild';
+const HEIGHT_WORD = 'tall|short|petite|lanky|towering|diminutive';
+const ciHead = (alts: string): string => alts.split('|').map((w) => `[${w[0]!.toUpperCase()}${w[0]}]${w.slice(1)}`).join('|');
+const EYE_CI = ciHead(EYE_COLOURS);
+const HAIR_CI = ciHead(HAIR_ADJ);
+const HEIGHT_CI = ciHead(HEIGHT_WORD);
 
-        for (const tm of traitMatchers) {
-          const m = tm.re.exec(narr);
-          if (!m) continue;
-          const tStart = m.index;
-          const tEnd = tStart + m[0].length;
-          // Must sit directly beside the character's name (within 35 characters)
-          const beside = positions.some(
-            (p) =>
-              (tStart >= p.e && tStart - p.e <= 35) ||
-              (p.s >= tEnd && p.s - tEnd <= 35),
-          );
-          if (!beside) continue;
+const ONES: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+  ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
+};
+const TENS: Record<string, number> = {
+  twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+};
+const ONES_PAT = 'one|two|three|four|five|six|seven|eight|nine';
+const TEENS_PAT = 'ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen';
+const TENS_PAT = 'twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety';
+const AGE_WORD_PAT = `(?:(?:${TENS_PAT})(?:[\\s-](?:${ONES_PAT}))?|${TEENS_PAT}|${ONES_PAT})`;
+const AGE_EXPR_PAT = `(?:\\d{1,2}|${AGE_WORD_PAT})`;
+const AGE_EXPR_CI_PAT = `(?:\\d{1,2}|${ciHead(TENS_PAT)}(?:[\\s-](?:${ONES_PAT}))?|${ciHead(TEENS_PAT)}|${ciHead(ONES_PAT)})`;
 
-          const normPhrase = m[0].toLowerCase().replace(/\s+/g, ' ');
-          const key = `${char.id}:${tm.traitKind}:${normPhrase}`;
-          if (seenInChapter.has(key)) continue;
-          seenInChapter.add(key);
+function parseAge(raw: string): number | null {
+  const s = raw.trim().toLowerCase();
+  if (/^\d{1,2}$/.test(s)) {
+    const n = Number(s);
+    return n >= 1 && n <= 99 ? n : null;
+  }
+  if (s in ONES) return ONES[s]!;
+  if (s in TENS) return TENS[s]!;
+  const parts = s.split(/[\s-]+/);
+  if (parts.length === 2 && parts[0]! in TENS && parts[1]! in ONES) return TENS[parts[0]!]! + ONES[parts[1]!]!;
+  return null;
+}
 
-          const arr = hitsByKey.get(key) ?? [];
-          arr.push({
-            secIndex: sec.index,
-            sec,
-            sent,
-            phrase: m[0],
-            character: char,
-          });
-          hitsByKey.set(key, arr);
+function normColour(c: string): string {
+  const low = c.toLowerCase();
+  if (low === 'gray') return 'grey';
+  if (low === 'blond') return 'blonde';
+  return low;
+}
+
+/** Fast pre-filter: a sentence without any trait cue cannot trigger describedAgain. */
+const TRAIT_CUE_RE = new RegExp(
+  `\\b(?:eyes?|eyed|hair|haired|scar|scarred|years?\\s+old|year-old|aged|${HEIGHT_WORD}|\\d{1,2}|${TENS_PAT}|${TEENS_PAT})\\b`,
+  'i',
+);
+
+type TraitHit = { traitKey: string; label: string };
+type CompiledDesc = {
+  person: Person;
+  nameRe: RegExp;
+  extractors: ((t: string) => TraitHit | null)[];
+  seen: Map<string, { label: string; chapters: Map<number, { sen: Span; quote: string }> }>;
+};
+
+export function describedAgain(
+  rs: Read[],
+  people: Person[],
+  who: (name: string) => { key: string; name: string },
+): Flag[] {
+  if (!people.length) return [];
+  const compiled: CompiledDesc[] = [];
+  const allNames: string[] = [];
+
+  for (const person of people) {
+    const names = calledNames(person, person.name, person.id, who);
+    if (!names.length) continue;
+    allNames.push(...names);
+    const N = `(?:${names.map(esc).join('|')})`;
+    const nameRe = new RegExp(`(?<![\\p{L}'])${N}(?!\\p{L})`, 'u');
+
+    // Compile every trait regex ONCE per person (never per sentence)
+    const eyeAttrRe = new RegExp(`(?<![\\p{L}'])${N}(?:'s\\s+(?:\\p{Ll}+\\s+)?|,?\\s+(?:had|with)\\s+(?:\\p{Ll}+\\s+)?)(${EYE_COLOURS})\\s+eyes\\b`, 'u');
+    const eyePredRe = new RegExp(`(?<![\\p{L}'])${N}'s\\s+eyes\\s+(?:were|are|looked|seemed|remained)\\s+(?:a\\s+)?(?:\\p{Ll}+\\s+)?(${EYE_COLOURS})\\b`, 'u');
+    const eyePreRe = new RegExp(`\\b(${EYE_CI})-eyed\\s+${N}(?!\\p{L})`, 'u');
+
+    const hairAttrRe = new RegExp(`(?<![\\p{L}'])${N}(?:'s\\s+(?:\\p{Ll}+\\s+)?|,?\\s+(?:had|with)\\s+(?:\\p{Ll}+\\s+)?)(${HAIR_ADJ})\\s+hair\\b`, 'u');
+    const hairPredRe = new RegExp(`(?<![\\p{L}'])${N}'s\\s+hair\\s+(?:was|is|looked|seemed|remained)\\s+(?:a\\s+)?(?:\\p{Ll}+\\s+)?(${HAIR_ADJ})\\b`, 'u');
+    const hairPreRe = new RegExp(`\\b(${HAIR_CI})-haired\\s+${N}(?!\\p{L})`, 'u');
+
+    const heightPostRe = new RegExp(`(?<![\\p{L}'])${N}(?:\\s+(?:was|stood)|,\\s+(?:a\\s+)?)\\s*(${HEIGHT_WORD})(?:\\s+(?:man|woman|boy|girl|figure|and|enough|for)|[.,;]|$)`, 'u');
+    const heightPreRe = new RegExp(`\\b(${HEIGHT_CI})\\s+${N}(?!\\p{L})`, 'u');
+
+    const scarPostRe = new RegExp(`(?<![\\p{L}'])${N}(?:'s\\s+(?:\\p{Ll}+\\s+)?|\\s+had\\s+a\\s+(?:\\p{Ll}+\\s+)?|,?\\s+with\\s+a\\s+(?:\\p{Ll}+\\s+)?)scar\\b`, 'u');
+    const scarPreRe = new RegExp(`\\b(?:[Ss]carred\\s+${N}|[Ss]car\\s+(?:on|across|over|down)\\s+${N}'s)\\b`, 'u');
+
+    const ageWasRe = new RegExp(`(?<![\\p{L}'])${N}\\s+was\\s+(?:only\\s+|just\\s+|nearly\\s+|almost\\s+|now\\s+)?(${AGE_EXPR_PAT})(?:\\s+years\\s+old\\b|[.,;]|$)`, 'u');
+    const ageCommaRe = new RegExp(`(?<![\\p{L}'])${N},\\s*(?:aged\\s+)?(${AGE_EXPR_PAT})(?:\\s+years\\s+old)?,`, 'u');
+    const agePreRe = new RegExp(`\\b(${AGE_EXPR_CI_PAT})-year-old\\s+${N}(?!\\p{L})`, 'u');
+
+    compiled.push({
+      person,
+      nameRe,
+      seen: new Map(),
+      extractors: [
+        (t) => {
+          const m = eyeAttrRe.exec(t) ?? eyePredRe.exec(t) ?? eyePreRe.exec(t);
+          if (!m) return null;
+          const c = normColour(m[1]!);
+          return { traitKey: `eyes:${c}`, label: `${c} eyes` };
+        },
+        (t) => {
+          const m = hairAttrRe.exec(t) ?? hairPredRe.exec(t) ?? hairPreRe.exec(t);
+          if (!m) return null;
+          const c = normColour(m[1]!);
+          return { traitKey: `hair:${c}`, label: `${c} hair` };
+        },
+        (t) => {
+          const m = heightPostRe.exec(t) ?? heightPreRe.exec(t);
+          if (!m) return null;
+          const h = m[1]!.toLowerCase();
+          return { traitKey: `height:${h}`, label: h };
+        },
+        (t) => {
+          const m = scarPostRe.exec(t) ?? scarPreRe.exec(t);
+          return m ? { traitKey: 'scar', label: 'a scar' } : null;
+        },
+        (t) => {
+          const m = ageWasRe.exec(t) ?? ageCommaRe.exec(t) ?? agePreRe.exec(t);
+          if (!m) return null;
+          const age = parseAge(m[1]!);
+          return age !== null ? { traitKey: `age:${age}`, label: `age ${age}` } : null;
+        },
+      ],
+    });
+  }
+  if (!compiled.length) return [];
+
+  const anyNameRe = new RegExp(`(?<![\\p{L}'])(?:${[...new Set(allNames)].sort((a, b) => b.length - a.length).map(esc).join('|')})(?!\\p{L})`, 'u');
+
+  // Single pass over the book: skip paragraphs/sentences without both a trait cue and a Covenant name
+  for (const read of rs) {
+    if (!TRAIT_CUE_RE.test(read.text) || !anyNameRe.test(read.text)) continue;
+    for (const p of read.paragraphs) {
+      const pText = read.text.slice(p.s, p.e);
+      if (!TRAIT_CUE_RE.test(pText) || !anyNameRe.test(pText)) continue;
+      const nar = p.quotes.length ? narration(read, p) : pText;
+      if (!TRAIT_CUE_RE.test(nar) || !anyNameRe.test(nar)) continue;
+      for (const sen of p.sentences) {
+        if (sen.spoken) continue;
+        const t = nar.slice(sen.s - p.s, sen.e - p.s);
+        if (!TRAIT_CUE_RE.test(t) || !anyNameRe.test(t)) continue;
+        for (const c of compiled) {
+          if (!c.nameRe.test(t)) continue;
+          for (const ex of c.extractors) {
+            const hit = ex(t);
+            if (!hit) continue;
+            let entry = c.seen.get(hit.traitKey);
+            if (!entry) {
+              entry = { label: hit.label, chapters: new Map() };
+              c.seen.set(hit.traitKey, entry);
+            }
+            if (!entry.chapters.has(read.index)) {
+              entry.chapters.set(read.index, { sen, quote: squash(read.text.slice(sen.s, sen.e)) });
+            }
+          }
         }
       }
     }
   }
 
-  for (const [key, hits] of hitsByKey.entries()) {
-    if (hits.length < 3) continue;
-    const latest = hits[hits.length - 1];
-    flags.push({
-      id: `described_${key}_${latest.sec.section.id}_${latest.sent.s}`,
-      kind: 'described',
-      key,
-      sec: latest.sec.section.id,
-      secTitle: latest.sec.section.title,
-      s: latest.sent.s,
-      e: latest.sent.e,
-      quote: latest.sent.raw,
-      title: `"${latest.phrase}" appears for ${latest.character.name} in ${hits.length} chapters`,
-      detail: `You already described ${latest.character.name}'s ${latest.phrase} in ${hits.length - 1} earlier chapters. Needed again here?`,
-      basis: {
-        rule: 'described/1',
-        covenant: [makeCovenantRef(latest.character)],
-      },
-      meta: { chapters: hits.length },
-    });
+  const flags: Flag[] = [];
+  for (const c of compiled) {
+    const ref = personRef(c.person);
+    for (const [traitKey, entry] of c.seen) {
+      if (entry.chapters.size < 3) continue;
+      const ordered = [...entry.chapters.entries()].sort((a, b) => a[0] - b[0]);
+      const first = ordered[0]!;
+      const latest = ordered[ordered.length - 1]!;
+      flags.push({
+        kind: 'described',
+        sec: rs[latest[0]]!.sec.id,
+        s: latest[1].sen.s,
+        e: latest[1].sen.e,
+        key: `${c.person.id}:${traitKey}`,
+        quote: latest[1].quote,
+        facts: { name: c.person.name, trait: entry.label, n: ordered.length },
+        weight: ordered.length,
+        first: { sec: rs[first[0]]!.sec.id, s: first[1].sen.s, e: first[1].sen.e },
+        basis: { rule: 'described/1', covenant: [ref] },
+      });
+    }
   }
-
   return flags;
 }
 
-/**
- * 1.17 Who is where: table of Covenant characters against chapters with mention counts.
- * Never raises a flag.
- */
-export function computePresenceCounts(
-  parsed: ParsedSection[],
-  characters: CovenantCharacter[],
+/* ---- 1.17 Who is where ---- */
+
+export type PresenceRow = { key: string; name: string; counts: number[]; total: number };
+
+export function presenceTable(
+  rs: Read[],
+  people: Person[],
+  who: (name: string) => { key: string; name: string },
 ): PresenceRow[] {
-  const matchEntries: CovenantMatchEntry[] = characters.map((c) => ({
-    id: c.id,
-    name: c.name,
-    aliases: c.aliases,
-  }));
-
-  const counts = new Map<string, { bySection: Record<string, number>; total: number }>();
-  for (const c of characters) {
-    counts.set(c.id, { bySection: {}, total: 0 });
-  }
-
-  for (const sec of parsed) {
-    const mentions = findCharacterMentions(sec.clean, matchEntries);
-    for (const m of mentions) {
-      const rec = counts.get(m.entry.id);
-      if (!rec) continue;
-      rec.bySection[sec.section.id] = (rec.bySection[sec.section.id] ?? 0) + 1;
-      rec.total += 1;
+  if (!people.length) return [];
+  // Single pass per section using one combined regex instead of N separate full-book scans
+  const byId = new Map<string, PresenceRow>();
+  const nameToId = new Map<string, string>();
+  const allNames: string[] = [];
+  for (const p of people) {
+    byId.set(p.id, { key: p.id, name: p.name, counts: rs.map(() => 0), total: 0 });
+    for (const n of calledNames(p, p.name, p.id, who)) {
+      nameToId.set(n, p.id);
+      allNames.push(n);
     }
   }
-
-  return characters.map((c) => {
-    const rec = counts.get(c.id) ?? { bySection: {}, total: 0 };
-    return {
-      who: c.id,
-      name: c.name,
-      bySection: rec.bySection,
-      total: rec.total,
-    };
-  });
-}
-
-/**
- * Helper used by both rules.ts (Part 1.6 voice notes) and engine.ts (Part 2):
- * extracts the attributed speaker around a speech span from narration.
- */
-export function findNamedSpeakerNearSpeech(
-  speech: SpeechSpan,
-  block: BlockInfo,
-  characters: CovenantCharacter[],
-  extraNames: string[] = [],
-): { who: string; name: string; covenant?: CovenantCharacter } | null {
-  // Check narration right after or right before the quote in the same paragraph
-  const relStart = speech.s - block.s;
-  const relEnd = speech.e - block.s;
-  const after = block.clean.slice(relEnd, Math.min(block.clean.length, relEnd + 70));
-  const before = block.clean.slice(Math.max(0, relStart - 70), relStart);
-
-  const candidates: CovenantMatchEntry[] = characters.map((c) => ({
-    id: c.id,
-    name: c.name,
-    aliases: c.aliases,
-  }));
-  for (const extra of extraNames) {
-    if (!candidates.some((c) => c.name === extra)) {
-      candidates.push({ id: '', name: extra });
-    }
-  }
-
-  const checkWindow = (windowText: string): { who: string; name: string; covenant?: CovenantCharacter } | null => {
-    if (!SPEECH_VERBS_RE.test(windowText)) return null;
-    const mentions = findCharacterMentions(windowText, candidates);
-    if (mentions.length === 0) return null;
-    const hit = mentions[0];
-    const cov = characters.find((c) => c.id === hit.entry.id && hit.entry.id !== '');
-    return {
-      who: cov?.id ?? hit.entry.id,
-      name: cov?.name ?? hit.entry.name,
-      covenant: cov,
-    };
-  };
-
-  const afterHit = checkWindow(after);
-  if (afterHit) return afterHit;
-  const beforeHit = checkWindow(before);
-  if (beforeHit) return beforeHit;
-
-  // Also check if an explicit speech verb + name appears via whoIs on immediate words
-  const fallbackMatch = new RegExp(`^\\s*([A-Z][a-z]+)\\s+${SPEECH_VERBS_RE.source}`, 'i').exec(after);
-  if (fallbackMatch) {
-    const matched = whoIs(fallbackMatch[1], candidates);
-    if (matched) {
-      const cov = characters.find((c) => c.id === matched.id && matched.id !== '');
-      return { who: cov?.id ?? matched.id, name: cov?.name ?? matched.name, covenant: cov };
-    }
-    return { who: '', name: fallbackMatch[1] };
-  }
-
-  return null;
-}
-
-/**
- * Helper to check writer's explicit voice notes (Part 1.6) on a speech line.
- */
-export function matchVoiceNote(
-  speakerWho: string,
-  speakerName: string,
-  notes: VoiceNote[],
-): VoiceNote | null {
-  for (const n of notes) {
-    if (speakerWho && n.who && n.who === speakerWho) return n;
-    if (speakerName && n.name && n.name === speakerName) return n;
-  }
-  return null;
-}
-
-const SKIP_SECTION_TYPES = new Set([
-  'poem',
-  'poetry',
-  'verse',
-  'frontmatter',
-  'backmatter',
-  'notes',
-  'appendix',
-]);
-
-export function buildParsedSections(sections: SectionInput[]): ParsedSection[] {
-  const out: ParsedSection[] = [];
-  let wordOffset = 0;
-
-  for (let i = 0; i < sections.length; i++) {
-    const section = sections[i];
-    const kind = (section.type ?? '').trim().toLowerCase();
-    if (kind && SKIP_SECTION_TYPES.has(kind)) continue;
-
-    const raw = section.content ?? '';
-    const { blocks, scenes } = _parseBlocks(raw, section.id);
-    const clean = _blankMarkup(raw);
-    const speech = _findSpeech(blocks);
-    const narration = blankSpeechInPlace(clean, speech);
-    const sentences = _splitSentences(blocks, raw);
-    const wordCount = countWords(clean);
-    out.push({
-      section,
-      index: out.length,
-      raw,
-      clean,
-      narration,
-      blocks,
-      scenes,
-      sentences,
-      speech,
-      wordCount,
-      wordOffsetStart: wordOffset,
+  if (allNames.length) {
+    const unique = [...new Set(allNames)].sort((a, b) => b.length - a.length);
+    const re = new RegExp(`(?<![\\p{L}'])(?:${unique.map(esc).join('|')})(?!\\p{L})`, 'gu');
+    rs.forEach((read, idx) => {
+      for (const m of read.text.matchAll(re)) {
+        const id = nameToId.get(m[0]);
+        if (!id) continue;
+        const row = byId.get(id)!;
+        row.counts[idx]! += 1;
+        row.total += 1;
+      }
     });
-    wordOffset += wordCount;
   }
-  return out;
+  return [...byId.values()].sort((a, b) => b.total - a.total);
 }
-
-import {
-  blankMarkupInPlace as _blankMarkup,
-  findSpeechSpans as _findSpeech,
-  parseBlocksAndScenes as _parseBlocks,
-  splitSentences as _splitSentences,
-} from './text.ts';
-
-export type { MetaHouseEditor };

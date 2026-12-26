@@ -1,1029 +1,671 @@
-/**
- * Pure house editor rules engine: Part 0 baseline rules (repeat, opener, filter, voice, secret)
- * plus Part 1 extensions (1.4 basis, 1.5 filter cut builder, 1.6-1.17), and pick().
- */
+import { narration, readSections, tokens, type Paragraph, type Read, type Section, type Span } from './text';
+import {
+  bodyBeats,
+  clockChecks,
+  describedAgain,
+  doubledPassages,
+  goneChecks,
+  injuryChecks,
+  leftovers,
+  metTwice,
+  objectChecks,
+  personRef,
+  presenceTable,
+  sceneOpenings,
+  type LostMark,
+  type PresenceRow,
+} from './continuity';
+import { filterCut, type Cut } from './cut';
 
-import {
-  blankSpeechInPlace,
-  countWords,
-  hashText,
-  hasInlineMarkup,
-  reads,
-  tokenizeWords,
-} from './text.ts';
-import {
-  type AlwaysDismissal,
-  type CovenantCharacter,
-  type Dismissal,
-  type FilterCountRow,
-  type Flag,
-  type Kind,
-  type LostAnchor,
-  type ReadInput,
-  type ReadOutput,
-  type RunProvenance,
-  type SecretMark,
-  type VoiceNote,
-  type VoiceProfileRow,
-  isDismissed,
-  makeCovenantRef,
-} from './store.ts';
-import {
-  type ParsedSection,
-  buildParsedSections,
-  checkBeats,
-  checkClock,
-  checkDoubledPassages,
-  checkGone,
-  checkInjuries,
-  checkLeftovers,
-  checkMeetingTwice,
-  checkObjects,
-  checkRepeatedDescriptions,
-  checkWeatherOpenings,
-  computePacingCounts,
-  computePresenceCounts,
-  findNamedSpeakerNearSpeech,
-  isBefore,
-  matchVoiceNote,
-  resolveAnchor,
-} from './continuity.ts';
-import {
-  checkCalendarAndElapsed,
-  checkHardRules,
-  checkStatedAges,
-  checkTravel,
-} from './continuity2.ts';
-import {
-  RULE_PACK_REGISTRY,
-  checkAnachronisms,
-  checkPovSlips,
-  checkSensitivityTerms,
-  checkSetups,
-  computeSensesCounts,
-} from './packs.ts';
-import { computeExperimentalMetrics } from './metrics.ts';
+/* The editor's rules. A flag is an observation for the writer to judge, tied to a passage. Where a rule cannot tell, it says
+   nothing: a missed flag costs the writer less than a wrong one.
 
-export const ENGINE_VERSION = '0.2.0-offline';
+   Repeats read any language that puts spaces between words. The other rules know English only (reads()). */
+
+export type Kind =
+  | 'leftover'
+  | 'secret'
+  | 'object'
+  | 'injury'
+  | 'gone'
+  | 'position'
+  | 'met'
+  | 'clock'
+  | 'doubled'
+  | 'voice'
+  | 'opening'
+  | 'beat'
+  | 'described'
+  | 'opener'
+  | 'repeat'
+  | 'pacing'
+  | 'filter';
 
 export const KINDS: readonly Kind[] = [
-  'leftover',
-  'secret',
-  'hardRule',
-  'object',
-  'injury',
-  'gone',
-  'position',
-  'met',
-  'clock',
-  'travel',
-  'age',
-  'pov',
-  'setup',
-  'anachronism',
-  'sensitivity',
-  'doubled',
-  'voice',
-  'opening',
-  'beat',
-  'described',
-  'opener',
-  'repeat',
-  'pacing',
-  'filter',
-] as const;
-
-/** Exact display/priority order: secrets & hard rules first, then declared continuity & arithmetic, then opt-in packs, then style cues. */
-export const ORDER: Record<Kind, number> = {
-  leftover: 0,
-  secret: 1,
-  hardRule: 2,
-  object: 3,
-  injury: 4,
-  gone: 5,
-  position: 6,
-  met: 7,
-  clock: 8,
-  travel: 9,
-  age: 10,
-  pov: 11,
-  setup: 12,
-  anachronism: 13,
-  sensitivity: 14,
-  doubled: 15,
-  voice: 16,
-  opening: 17,
-  beat: 18,
-  described: 19,
-  opener: 20,
-  repeat: 21,
-  pacing: 22,
-  filter: 23,
-};
-
-/** Max share per kind in the 10-flag budget so no single kind crowds out the rest. */
-export const SHARE: Record<Kind, number> = {
-  leftover: 3,
-  secret: 3,
-  hardRule: 3,
-  object: 3,
-  injury: 3,
-  gone: 3,
-  position: 2,
-  met: 2,
-  clock: 2,
-  travel: 2,
-  age: 2,
-  pov: 2,
-  setup: 2,
-  anachronism: 2,
-  sensitivity: 2,
-  doubled: 2,
-  voice: 2,
-  opening: 2,
-  beat: 2,
-  described: 2,
-  opener: 2,
-  repeat: 2,
-  pacing: 2,
-  filter: 2,
-};
-
-const STOPWORDS = new Set([
-  'the', 'and', 'for', 'that', 'with', 'from', 'into', 'onto', 'over', 'under',
-  'this', 'these', 'those', 'they', 'them', 'their', 'there', 'here', 'where',
-  'when', 'what', 'which', 'while', 'were', 'been', 'have', 'has', 'had', 'was',
-  'are', 'but', 'not', 'out', 'off', 'too', 'very', 'just', 'only', 'also',
-  'back', 'down', 'away', 'around', 'through', 'about', 'after', 'before',
-  'then', 'than', 'some', 'such', 'each', 'more', 'most', 'much', 'many',
-  'him', 'his', 'her', 'hers', 'she', 'you', 'your', 'our', 'ours', 'its',
-  'who', 'whom', 'whose', 'all', 'any', 'both', 'few', 'own', 'same', 'one',
-  'two', 'said', 'asked', 'replied', 'answered', 'told', 'could', 'would',
-  'should', 'might', 'must', 'will', 'shall', 'did', 'does', 'doing', 'done',
-]);
-
-const SPEECH_TAG_WORDS = new Set([
-  'said', 'asked', 'replied', 'answered', 'whispered', 'murmured', 'shouted',
-  'muttered', 'cried', 'called', 'told', 'spoke',
-]);
-
-export const FILTER_WORDS: readonly string[] = [
-  'saw',
-  'heard',
-  'felt',
-  'noticed',
-  'watched',
-  'realised',
-  'wondered',
-  'knew that',
-  'thought that',
-] as const;
-
-const FILTER_PATTERNS: Array<{ key: string; label: string; re: RegExp }> = [
-  { key: 'saw', label: 'saw', re: /\bsaw\b/gi },
-  { key: 'heard', label: 'heard', re: /\bheard\b/gi },
-  { key: 'felt', label: 'felt', re: /\bfelt\b/gi },
-  { key: 'noticed', label: 'noticed', re: /\bnoticed\b/gi },
-  { key: 'watched', label: 'watched', re: /\bwatched\b/gi },
-  { key: 'realised', label: 'realised', re: /\breali[sz]ed\b/gi },
-  { key: 'wondered', label: 'wondered', re: /\bwondered\b/gi },
-  { key: 'knew that', label: 'knew that', re: /\bknew\s+that\b/gi },
-  { key: 'thought that', label: 'thought that', re: /\bthought\s+that\b/gi },
+  'leftover', 'secret', 'object', 'injury', 'gone', 'position', 'met', 'clock', 'doubled', 'voice', 'opening', 'beat', 'described', 'opener', 'repeat', 'pacing', 'filter',
 ];
 
-const CONTRACTED_RE = /\b(?:i['’]m|i['’]ve|i['’]ll|i['’]d|you['’]re|you['’]ve|you['’]ll|you['’]d|he['’]s|he['’]ll|he['’]d|she['’]s|she['’]ll|she['’]d|it['’]s|it['’]ll|we['’]re|we['’]ve|we['’]ll|we['’]d|they['’]re|they['’]ve|they['’]ll|they['’]d|don['’]t|doesn['’]t|didn['’]t|can['’]t|couldn['’]t|won['’]t|wouldn['’]t|shouldn['’]t|isn['’]t|aren['’]t|wasn['’]t|weren['’]t|haven['’]t|hasn['’]t|hadn['’]t|that['’]s|there['’]s|what['’]s|who['’]s|let['’]s)\b/gi;
+export type Reason = 'meant' | 'voice' | 'fixed';
+export type CovenantRef = { id: string; name?: string; hash: string };
+export type Basis = { rule: string; covenant?: CovenantRef[]; model?: string };
 
-const EXPANDED_RE = /\b(?:i\s+am|i\s+have|i\s+will|i\s+would|you\s+are|you\s+have|you\s+will|you\s+would|he\s+is|he\s+will|he\s+would|she\s+is|she\s+will|she\s+would|it\s+is|it\s+will|we\s+are|we\s+have|we\s+will|we\s+would|they\s+are|they\s+have|they\s+will|they\s+would|do\s+not|does\s+not|did\s+not|cannot|can\s+not|could\s+not|will\s+not|would\s+not|should\s+not|is\s+not|are\s+not|was\s+not|were\s+not|have\s+not|has\s+not|had\s+not|that\s+is|there\s+is)\b/gi;
+export type Flag = Span & {
+  kind: Kind;
+  /** The section the passage stands in. */
+  sec: string;
+  /** What "not in this book" silences: the phrase, the verb, the speaker, the mark, the secret and the character, or the
+   *  whole check. Never an offset: a dismissal must hold after the chapter is edited. */
+  key: string;
+  /** The words the flag is tied to: a dismissal holds while they stand. */
+  quote: string;
+  /** What the sentence on the card needs. */
+  facts: Record<string, string | number>;
+  /** Heavier first, within its kind. */
+  weight: number;
+  /** The earlier place a repeat or continuity check answers to. */
+  first?: Span & { sec: string };
+  /** Audit trail: rule name/version, Covenant entries relied on, and model revision if any. */
+  basis?: Basis;
+  /** Second opinion (2.4): true when both a Part 1 rule and a trained check found the same flag; ranks first within its kind. */
+  confirmed?: boolean;
+  /** For eligible filter flags (1.5): the exact cut offered as a Suggest-mode suggestion. */
+  cut?: Cut;
+};
 
-function escapeRegExp(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export type Person = { id: string; name: string; names: string[]; hash?: string };
+/** A place in the book: a chapter, exact words in it, or never (null). */
+export type Place = { sec: string; quote?: string; at?: number } | null;
+/** Where a character learns a secret: a chapter, exact words in it, or never (null). */
+export type Learned = Place;
+export type Knower = { id: string; who: string; name: string; learns: Learned };
+export type Secret = { id: string; name: string; words: string[]; knowers: Knower[] };
+
+export type VoiceNote = { id: string; who: string; name: string; shorten: 'always' | 'never' | 'none'; avoid: string[] };
+export type BodyPart = 'hand' | 'wrist' | 'arm' | 'shoulder' | 'foot' | 'ankle' | 'leg' | 'knee';
+export const BODY_PARTS: readonly BodyPart[] = ['hand', 'wrist', 'arm', 'shoulder', 'foot', 'ankle', 'leg', 'knee'];
+export type Injury = { id: string; who: string; name: string; part: BodyPart; from: NonNullable<Place>; until: Place };
+export type TrackedObject = {
+  id: string;
+  name: string;
+  words: string[];
+  neverCall?: string[];
+  who: string;
+  whoName: string;
+  from: NonNullable<Place>;
+  until: Place;
+};
+export type Gone = { id: string; who: string; name: string; from: NonNullable<Place>; until: Place };
+
+export type Voice = { key: string; name: string; lines: number; words: number; sentence: number; contracted: number | null };
+export type Report = {
+  flags: Flag[];
+  filters: { verb: string; count: number }[];
+  voices: Voice[];
+  lost: { secret: string; knower: string }[];
+  lostMarks: LostMark[];
+  presence: PresenceRow[];
+};
+export type Input = {
+  sections: Section[];
+  lang: string;
+  people: Person[];
+  names: string[];
+  places?: string[];
+  secrets: Secret[];
+  stop: Set<string>;
+  voiceNotes?: VoiceNote[];
+  injuries?: Injury[];
+  objects?: TrackedObject[];
+  gone?: Gone[];
+};
+
+export type { Cut, LostMark, PresenceRow };
+
+export const base = (lang: string): string => String(lang || 'en').split('-')[0]!.toLowerCase();
+/** What the editor can read of a book in this language. */
+export const reads = (lang: string): 'all' | 'repeats' | 'none' => (base(lang) === 'en' ? 'all' : ['ja', 'zh', 'th'].includes(base(lang)) ? 'none' : 'repeats');
+
+const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const straight = (s: string): string => s.replace(/\u2019/g, "'");
+const squash = (s: string): string => s.replace(/\s+/g, ' ').trim();
+const sentenceAt = (p: Paragraph, at: number): Span => p.sentences.find((x) => at >= x.s && at < x.e) ?? p;
+
+/* ---- repeats ---- */
+
+export const NEAR = 5000; // words
+const LONGEST = 8;
+const LEAD = /^(?:the|a|an|his|her|their|my|our|your|its|this|that|these|those)$/;
+/** Words a quoted phrase may not open or close on: "the wrong way" keeps its "way", "of the beacon" loses its "of". */
+const OPENS_BADLY = /^(?:of|and|or|but|nor|than|that|which|who)$/;
+const CLOSES_BADLY = /^(?:the|an?|his|her|their|my|our|your|its|this|that|these|those|of|to|in|on|at|by|for|with|from|into|onto|and|or|but|nor|as|than|if|when|which|who|was|were|is|are|be|been|had|has|have|would|could|he|she|they|it|i|we|you|not|so|then)$/;
+const AT = /^(?:in|on|at|to|from|by|with|for|into|onto|near|under|over|behind|beside|across|towards?)$/;
+/** What the story is about, said again because it is there again: where ("the shore of the lake"), who ("the lady with the
+ *  black hood", "her brother in law"), a pair ("the king and queen"), an hour. */
+const NAMED = [
+  /^(?:the )?\p{L}+ of (?:the )?\p{L}+$/u,
+  /^(?:the )?\p{L}+ (?:with|in) the \p{L}+ \p{L}+$/u,
+  /^(?:\p{L}+ )?\p{L}+ in law$/u,
+  /^(?:the |his |her )?\p{L}+ and (?:the |his |her )?\p{L}+$/u,
+  /\bo'clock\b/,
+];
+const SAID = /^(?:said|says|asked|replied|answered|cried|whispered|muttered|murmured|shouted|called|continued|added|returned|repeated)$/;
+
+type Word = Span & { low: string; r: number; run: number; out: boolean };
+
+/** Narration as one stream of words. A phrase never crosses a sentence (`run`), and never holds a name (`out`). */
+function stream(reads: Read[], names: Set<string>): Word[] {
+  const out: Word[] = [];
+  const caps: (string | null)[] = []; // a sentence's first word, when it may be a name
+  const proper = new Set<string>(), common = new Set<string>();
+  let run = 0;
+  reads.forEach((read, r) => {
+    for (const p of read.paragraphs)
+      for (const sen of p.sentences) {
+        run++;
+        for (const t of tokens(read.text, sen.s, sen.e)) {
+          if (t.proper) proper.add(t.low);
+          else if (!t.cap) common.add(t.low);
+          caps.push(t.cap ? t.low : null);
+          out.push({ s: t.s, e: t.e, low: t.low, r, run, out: t.proper || names.has(t.low.replace(/'s$/, '')) || p.quotes.some((q) => t.s >= q.s && t.s < q.e) });
+        }
+      }
+  });
+  out.forEach((w, i) => {
+    const c = caps[i];
+    if (c && proper.has(c) && !common.has(c)) w.out = true;
+  });
+  return out;
 }
 
-const ARTICLES = new Set(['the', 'a', 'an']);
-
-/**
- * Repeats: a phrase of 3 to 8 words that returns in narration within 5,000 words.
- * A 3-word phrase must appear at least 3 times within 5,000 words; 4–8 words at least twice.
- * Excludes character names, speech, speech tags, verse blocks, and 3-word thing labels ("the tide table").
- */
-function checkRepeats(parsed: ParsedSection[], characters: CovenantCharacter[]): Flag[] {
-  const charWords = new Set<string>();
-  for (const c of characters) {
-    for (const part of [c.name, ...(c.aliases ?? [])]) {
-      for (const tok of tokenizeWords(part)) {
-        charWords.add(tok.lower);
+function repeats(rs: Read[], words: Word[], stop: Set<string>, english: boolean): Flag[] {
+  const keyAt = (i: number, n: number): string | null => {
+    const a = words[i]!, b = words[i + n - 1];
+    if (!b || a.run !== b.run) return null;
+    let k = '';
+    for (let j = i; j < i + n; j++) {
+      if (words[j]!.out) return null;
+      k += (j > i ? ' ' : '') + words[j]!.low;
+    }
+    return k;
+  };
+  const levels: Map<string, number[]>[] = [];
+  let starts: Iterable<number> = words.keys();
+  for (let n = 3; n <= LONGEST; n++) {
+    const at = new Map<string, number[]>();
+    for (const i of starts) {
+      const k = keyAt(i, n);
+      if (k === null) continue;
+      const have = at.get(k);
+      if (have) have.push(i);
+      else at.set(k, [i]);
+    }
+    for (const [k, v] of at) if (v.length < 2) at.delete(k);
+    if (!at.size) break;
+    levels.push(at);
+    starts = [...at.values()].flat().sort((a, b) => a - b); // a longer phrase returns only where its beginning does
+  }
+  const flags: Flag[] = [];
+  const taken = new Uint8Array(words.length); // a phrase inside a longer one already found is not a second finding
+  for (let l = levels.length - 1; l >= 0; l--) {
+    const n = l + 3;
+    for (const [phrase, at] of levels[l]!) {
+      const ws = phrase.split(' ');
+      const carries = (w: string): boolean => w.length > 2 && !stop.has(w);
+      const content = ws.filter(carries).length;
+      if (content < 2 || SAID.test(ws[0]!) || SAID.test(ws[n - 1]!)) continue;
+      if (LEAD.test(ws[0]!) && ws.slice(1).every(carries)) continue; // "the tide table": what a thing is called
+      let keep = n, skip = 0;
+      while (keep > 3 && (english ? CLOSES_BADLY.test(ws[keep - 1]!) : !carries(ws[keep - 1]!))) keep--;
+      while (english && keep - skip > 3 && OPENS_BADLY.test(ws[skip]!)) skip++;
+      const kept = ws.slice(skip, keep), shown = kept.join(' ');
+      if (english) {
+        if (OPENS_BADLY.test(kept[0]!) || CLOSES_BADLY.test(kept.at(-1)!)) continue; // "eleven years and"
+        const core = kept.slice(AT.test(kept[0]!) ? 1 : 0);
+        const name = core.slice(LEAD.test(core[0]!) ? 1 : 0);
+        if ((name.length <= 3 && name.every(carries)) || NAMED.some((re) => re.test(core.join(' ')))) {
+          for (const i of at) for (let j = i; j < i + n; j++) taken[j] = 1; // nor any part of it
+          continue;
+        }
       }
+      const free = at.filter((i, j) => !taken[i] && !taken[i + n - 1] && (j === 0 || i - at[j - 1]! >= n));
+      const need = n === 3 || content < 3 ? 3 : 2; // two plain words together ("top of the hill") are a habit only the third time
+      const found: Flag[] = [];
+      for (let j = need - 1; j < free.length; j++) {
+        const i = free[j]!, back = free[j - need + 1]!;
+        if (i - back > NEAR) continue;
+        const near = free.filter((x) => x <= i && i - x <= NEAR);
+        const a = words[i + skip]!, z = words[i + keep - 1]!, a0 = words[near[0]! + skip]!, z0 = words[near[0]! + keep - 1]!;
+        found.push({
+          kind: 'repeat', sec: rs[a.r]!.sec.id, s: a.s, e: z.e, key: shown, quote: shown,
+          facts: { phrase: shown, n: near.length, chapter: rs[a0.r]!.sec.label }, weight: near.length * content + n / 10 + 1 - (i - back) / NEAR,
+          first: { sec: rs[a0.r]!.sec.id, s: a0.s, e: z0.e },
+          basis: { rule: 'repeat/1' },
+        });
+      }
+      if (!found.length) continue;
+      for (const i of free) for (let j = i; j < i + n; j++) taken[j] = 1;
+      flags.push(...found);
     }
   }
+  return flags;
+}
 
-  interface TokenRef {
-    lower: string;
-    sec: ParsedSection;
-    s: number;
-    e: number;
-    globalIdx: number;
+const OPENER = 3; // words
+const OPENER_LEAST = 10;
+
+/** Sentences that keep starting the same way: a tic only when it is both frequent and dense. */
+function openers(rs: Read[], words: Word[]): Flag[] {
+  const at = new Map<string, number[]>();
+  for (let i = 0; i + OPENER <= words.length; i++) {
+    const w = words[i]!;
+    if (i > 0 && words[i - 1]!.run === w.run) continue;
+    const some = words.slice(i, i + OPENER);
+    if (some.some((x) => x.out || x.run !== w.run)) continue;
+    const k = some.map((x) => x.low).join(' ');
+    at.set(k, [...(at.get(k) ?? []), i]);
   }
+  const flags: Flag[] = [];
+  for (const [phrase, list] of at) {
+    if (list.length < Math.max(OPENER_LEAST, words.length / 2000)) continue;
+    const by = new Map<number, number[]>();
+    for (const i of list) by.set(words[i]!.r, [...(by.get(words[i]!.r) ?? []), i]);
+    for (const [r, here] of by) {
+      if (here.length < 2) continue;
+      const i = here[1]!;
+      flags.push({
+        kind: 'opener', sec: rs[r]!.sec.id, s: words[i]!.s, e: words[i + OPENER - 1]!.e, key: phrase, quote: phrase,
+        facts: { phrase, n: list.length, here: here.length }, weight: list.length + here.length / 1000,
+        basis: { rule: 'opener/1' },
+      });
+    }
+  }
+  return flags;
+}
 
-  const stream: TokenRef[] = [];
-  for (const sec of parsed) {
-    // Tokenize non-verse prose blocks so poems/verse containers are skipped
-    for (const block of sec.blocks) {
-      if (block.isHeading || block.isSceneBreak || block.isContainerMeta) continue;
-      if (block.containerKind === 'verse' || block.containerKind === 'note' || block.containerKind === 'signature') {
-        continue;
-      }
-      const narrSlice = sec.narration.slice(block.s, block.e);
-      const toks = tokenizeWords(narrSlice, block.s);
-      for (const t of toks) {
-        stream.push({
-          lower: t.lower,
-          sec,
-          s: t.s,
-          e: t.e,
-          globalIdx: stream.length,
+/* ---- filter words ---- */
+
+const THING = "(?:the|a|an|his|her|their|my|our|your|its|that|this|these|those|something|someone|it|him|them|me|us|how)\\b";
+const FILTERS: { verb: string; re: string }[] = [
+  { verb: 'saw', re: `(?:saw|could see) ${THING}` },
+  { verb: 'heard', re: `(?:heard|could hear) ${THING}` },
+  { verb: 'felt', re: `(?:felt|could feel) ${THING}` },
+  { verb: 'noticed', re: `noticed ${THING}` },
+  { verb: 'watched', re: `watched ${THING}` },
+  { verb: 'realised', re: 'reali[sz]ed (?:that|how|it|he|she|they|the)\\b' },
+  { verb: 'wondered', re: 'wondered (?:if|whether|why|how|what|who|where)\\b' },
+  { verb: 'knew', re: 'knew that\\b' },
+  { verb: 'thought', re: 'thought that\\b' },
+];
+const FILTER_RE = new RegExp(`(?<![\\p{L}'])(I|[Hh]e|[Ss]he|[Tt]hey|[Ww]e|\\p{Lu}\\p{Ll}+) (?:(?:then|suddenly|also|only|just|now) )?(?:${FILTERS.map((f) => `(${f.re})`).join('|')})`, 'gu');
+/** "One or two Flatheads heard": a crowd, not the eyes the reader sees through. */
+const CROWD = /(?:^|\s)(?:the|an?|one|two|three|four|five|six|seven|eight|nine|ten|some|many|few|several|all|both|other|those|these|every|each|most|no) $/i;
+/** "When he saw the door open", "as soon as they heard": the clause hangs on the seeing. */
+const HANGS = /(?:^|[^\p{L}])(?:when|whenever|once|as|if|unless|until|till|after|before|for|because|since|that|though|although|while|where|than|how|what|which|lest|had|did|has|have) $/iu;
+/** What was heard is told next ("he heard a voice say:"): the sentence cannot do without it. */
+const HEARD_SAID = /^\P{L}*(?:\p{L}+['\p{L}]* ){0,6}?(?:voices?|say|said|saying|cry|crying|call|calling|shout|shouting|whisper|whispering|answer|reply|ask|asking|murmur|tell|speak|speaking)\b/iu;
+/** "Jeanne saw it.", "she watched him till he was gone": seeing is what happens here, not a veil over it. */
+const SEEN_ONLY = / (?:it|him|them|me|us|her)$/;
+const THEN_NOTHING = /^(?:\s*$|\s*[.,;:!?\u2014]| (?:till|until|from|with|and|but|as|when|while|for|again|in|on|at|to|there|now|before|after|through|across|over|under|by|off|out|up|down|away|all|too|then|there|no|not)\b)/;
+const NOT_WHO = new Set(['What', 'Who', 'Which', 'That', 'Nobody', 'Nothing', 'It', 'This', 'There', 'And', 'But', 'Then', 'Never', 'If', 'When', 'As']);
+
+function filters(rs: Read[], isName: (s: string) => boolean): { flags: Flag[]; counts: { verb: string; count: number }[] } {
+  const flags: Flag[] = [];
+  const by = new Map<string, number>();
+  for (const read of rs) {
+    const here: Flag[] = [];
+    for (const p of read.paragraphs) {
+      const text = narration(read, p);
+      for (const m of text.matchAll(FILTER_RE)) {
+        if (NOT_WHO.has(m[1]!)) continue;
+        const f = FILTERS[m.slice(2).findIndex((x) => x !== undefined)]!;
+        const lead = text.slice(0, m.index);
+        if (CROWD.test(lead) || HANGS.test(lead)) continue;
+        const after = text.slice(m.index + m[0].length);
+        if (SEEN_ONLY.test(m[0]) && (THEN_NOTHING.test(after) || (f.verb === 'watched' && !/ her$/.test(m[0])))) continue;
+        if (f.verb === 'heard' && HEARD_SAID.test(text.slice(m.index + m[1]!.length).replace(/^.*?hear?d? /, ''))) continue;
+        by.set(f.verb, (by.get(f.verb) ?? 0) + 1);
+        const s = p.s + m.index, sen = sentenceAt(p, s);
+        if (here.at(-1)?.s === sen.s) continue; // counted, but one sentence is one flag
+        const fullSen = p.sentences.find((x) => s >= x.s && s < x.e);
+        const cut = fullSen ? filterCut(read.sec.content, read.text, p, fullSen, isName) : null;
+        here.push({
+          kind: 'filter', sec: read.sec.id, s: sen.s, e: sen.e, key: f.verb, quote: squash(read.text.slice(sen.s, sen.e)),
+          facts: { verb: /(?:could )?\p{L}+(?= \p{L}+$)/u.exec(m[0])?.[0] ?? f.verb }, weight: 0,
+          basis: { rule: 'filter/1' },
+          ...(cut ? { cut } : {}),
         });
       }
     }
+    for (const f of here) f.weight = here.filter((x) => Math.abs(x.s - f.s) < 1500).length; // where they gather
+    flags.push(...here);
   }
+  return { flags, counts: [...by].map(([verb, count]) => ({ verb, count })).sort((a, b) => b.count - a.count) };
+}
 
-  const seen = new Map<string, TokenRef[]>();
-  const flags: Flag[] = [];
-  const emittedPhrases = new Set<string>();
+/* ---- who is speaking ---- */
 
-  // Check phrase lengths from 8 down to 3 (prefer longer matches over sub-phrases)
-  for (let n = 8; n >= 3; n--) {
-    seen.clear();
-    const requiredCount = n === 3 ? 3 : 2;
+const SAYS = 'said|says|asked|asks|replied|answered|whispered|muttered|murmured|shouted|yelled|called|cried|snapped|added|continued|agreed|admitted|insisted|demanded|warned|repeated|offered|suggested|protested|announced|declared|explained|observed|remarked|growled|hissed|breathed|told';
+const NAME = "(?:(?:Mr|Mrs|Ms|Miss|Dr|Sir|Lady|Lord|Captain|Father|Sister|Brother|Aunt|Uncle|St)\\.? )?\\p{Lu}[\\p{L}'-]+(?: \\p{Lu}[\\p{L}'-]+){0,2}";
+const AFTER = new RegExp(`^[\\s,]*(?:(?:${SAYS.replace('|told', '')}) (${NAME})|(${NAME}) (?:${SAYS})\\b)`, 'u');
+const BEFORE = new RegExp(`(?:^|[.!?;,\\s])(${NAME}) (?:${SAYS})\\b[^.!?]{0,40}[,:]\\s*$`, 'u');
+const NOT_NAMES = new Set(['He', 'She', 'They', 'It', 'We', 'You', 'I', 'The', 'A', 'An', 'His', 'Her', 'Their', 'Someone', 'Somebody', 'Nobody', 'Everyone', 'One', 'Another', 'No']);
 
-    for (let i = 0; i <= stream.length - n; i++) {
-      const slice = stream.slice(i, i + n);
-      if (slice[0].sec.index !== slice[n - 1].sec.index) continue;
-      const betweenText = slice[0].sec.narration.slice(slice[0].s, slice[n - 1].e);
-      if (/[.!?\n]/.test(betweenText)) continue;
+/** A name in the text to the character it means: the name as entered, or one word of it that only one character has. */
+export function whoIs(people: readonly Person[]): (name: string) => { key: string; name: string } {
+  const by = new Map<string, Person | null>();
+  const add = (n: string, p: Person) => {
+    const k = straight(n).toLowerCase();
+    if (k) by.set(k, by.has(k) && by.get(k) !== p ? null : p);
+  };
+  for (const p of people)
+    for (const n of new Set(p.names)) {
+      add(n, p);
+      const parts = n.split(/\s+/);
+      if (parts.length > 1) for (const w of new Set(parts)) if (/^\p{Lu}/u.test(w) && w.length > 2) add(w, p);
+    }
+  return (name) => {
+    const p = by.get(straight(name).toLowerCase());
+    return p ? { key: p.id, name: p.name } : { key: name, name };
+  };
+}
 
-      let contentCount = 0;
-      let hasSpeechTag = false;
-      let hasName = false;
-      for (const tok of slice) {
-        if (SPEECH_TAG_WORDS.has(tok.lower)) hasSpeechTag = true;
-        if (charWords.has(tok.lower)) hasName = true;
-        if (tok.lower.length >= 4 && !STOPWORDS.has(tok.lower)) {
-          contentCount++;
+/** The one speaker a paragraph names beside its speech, or null: no name, or two of them. */
+export function speakerOf(read: Read, p: Paragraph): string | null {
+  const found = new Set<string>();
+  const text = narration(read, p);
+  for (const q of p.quotes) {
+    const a = AFTER.exec(text.slice(q.e - p.s)), b = BEFORE.exec(text.slice(0, q.s - p.s));
+    for (const n of [a?.[1] ?? a?.[2], b?.[1]]) if (n && !NOT_NAMES.has(n.split(' ')[0]!)) found.add(n);
+  }
+  return found.size === 1 ? [...found][0]! : null;
+}
+
+export type DialogueLine = {
+  read: Read;
+  p: Paragraph;
+  key: string;
+  name: string;
+  said: string;
+  /** Set by Part 2 when speaker attribution came from or was confirmed by the reading engine. */
+  fromModel?: boolean;
+  confirmed?: boolean;
+};
+
+export function dialogueLines(rs: Read[], who: ReturnType<typeof whoIs>): DialogueLine[] {
+  const out: DialogueLine[] = [];
+  for (const read of rs)
+    for (const p of read.paragraphs) {
+      if (!p.quotes.length) continue;
+      const n = speakerOf(read, p);
+      if (n) out.push({ read, p, ...who(n), said: p.quotes.map((q) => read.text.slice(q.s + 1, q.e)).join(' ') });
+    }
+  return out;
+}
+
+/* ---- voice ---- */
+
+const SHORT = /\b(?:\p{L}+n't|(?:I|you|we|they|he|she|it|that|there|who|what)'(?:m|re|ll|ve|d|s))(?!\p{L})/giu;
+const FULL = /\b(?:(?:do|does|did|is|are|was|were|will|would|could|should|have|has|had) not|cannot|I am|(?:you|we|they) are|(?:I|you|he|she|it|we|they) will|(?:it|that|there|he|she) is)(?= \p{L})/giu;
+const count = (s: string, re: RegExp): number => (s.match(re) ?? []).length;
+const CHOICES = 12; // chances to contract before a habit is called one
+
+export function voicesForLines(
+  ls: DialogueLine[],
+  notes: VoiceNote[],
+  people: Person[],
+  who: ReturnType<typeof whoIs>,
+  modelRevision?: string,
+): { voices: Voice[]; flags: Flag[] } {
+  const by = new Map<string, DialogueLine[]>();
+  for (const l of ls) by.set(l.key, [...(by.get(l.key) ?? []), l]);
+  const noteByKey = new Map<string, VoiceNote>();
+  for (const n of notes) {
+    const person = people.find((p) => p.id === n.who);
+    const k = person?.id ?? who(n.name).key;
+    if (k) noteByKey.set(k, n);
+  }
+  const out: Voice[] = [], flags: Flag[] = [];
+  for (const [key, own] of by) {
+    const said = own.map((l) => l.said).join('\n');
+    const words = tokens(said, 0, said.length).length;
+    const stops = own.reduce((n, l) => n + Math.max(1, (l.said.match(/[.!?\u2026]+(?=\s|["\u201d\u2019]|$)/g) ?? []).length), 0);
+    const short = count(said, SHORT), full = count(said, FULL), all = short + full;
+    const share = all >= CHOICES ? short / all : null;
+    out.push({ key, name: own[0]!.name, lines: own.length, words, sentence: words / stops, contracted: share });
+
+    const person = people.find((p) => p.id === key);
+    const basisFor = (l: DialogueLine): Basis => ({
+      rule: l.fromModel ? 'voice/2' : 'voice/1',
+      ...(person ? { covenant: [personRef(person)] } : {}),
+      ...(modelRevision && (l.fromModel || l.confirmed) ? { model: modelRevision } : {}),
+    });
+    const note = noteByKey.get(key);
+
+    // 1.6 Avoided words from writer's voice note (no 12 chances needed)
+    if (note && note.avoid.length) {
+      const terms = note.avoid.map((w) => squash(straight(w))).filter(Boolean);
+      if (terms.length) {
+        const avoidRe = new RegExp(`(?<![\\p{L}'])(?:${terms.map((w) => esc(w).replace(/ /g, '\\s+')).join('|')})(?!\\p{L})`, 'giu');
+        for (const l of own) {
+          const hit = l.said.match(avoidRe);
+          if (!hit) continue;
+          flags.push({
+            kind: 'voice', sec: l.read.sec.id, s: l.p.s, e: l.p.e, key, quote: squash(l.read.text.slice(l.p.s, l.p.e)),
+            facts: { name: l.name, words: [...new Set(hit)].slice(0, 2).join(', '), habit: 'avoid' },
+            weight: hit.length + 2,
+            basis: basisFor(l),
+            ...(l.confirmed ? { confirmed: true } : {}),
+          });
         }
       }
-      if (contentCount < 2 || hasSpeechTag || hasName) continue;
+    }
 
-      // Skip 3-word plain object/thing names like "the tide table" or "a brass key"
-      if (n === 3 && ARTICLES.has(slice[0].lower) && !slice[2].lower.endsWith('ed') && !slice[2].lower.endsWith('ing')) {
+    // 1.6 Writer's contraction note wins over measured habit (no 12 chances needed)
+    if (note && note.shorten !== 'none') {
+      const wantFull = note.shorten === 'never';
+      for (const l of own) {
+        const odd = wantFull ? l.said.match(SHORT) : l.said.match(FULL);
+        if (!odd) continue;
+        flags.push({
+          kind: 'voice', sec: l.read.sec.id, s: l.p.s, e: l.p.e, key, quote: squash(l.read.text.slice(l.p.s, l.p.e)),
+          facts: { name: l.name, words: odd.slice(0, 2).join(', '), habit: wantFull ? 'full' : 'short', noted: 1 },
+          weight: odd.length + 1,
+          basis: basisFor(l),
+          ...(l.confirmed ? { confirmed: true } : {}),
+        });
+      }
+      continue;
+    }
+
+    if (share === null || (share > 0.1 && share < 0.9)) continue;
+    for (const l of own) {
+      const odd = share <= 0.1 ? l.said.match(SHORT) : l.said.match(FULL);
+      // someone who always contracts may stress one phrase in full; two in a breath is a different voice
+      if (!odd || (share >= 0.9 && odd.length < 2)) continue;
+      flags.push({
+        kind: 'voice', sec: l.read.sec.id, s: l.p.s, e: l.p.e, key, quote: squash(l.read.text.slice(l.p.s, l.p.e)),
+        facts: { name: l.name, words: odd.slice(0, 2).join(', '), habit: share <= 0.1 ? 'full' : 'short' }, weight: odd.length + all / 1000,
+        basis: basisFor(l),
+        ...(l.confirmed ? { confirmed: true } : {}),
+      });
+    }
+  }
+  return { voices: out.sort((a, b) => b.words - a.words), flags };
+}
+
+/* ---- secrets ---- */
+
+const MINDS = 'knew|remembered|recalled|understood|reali[sz]ed|thought of|thought about';
+
+/** The passage where a character learns the secret, or null when the words are no longer in the book. */
+function learnedAt(rs: Read[], l: NonNullable<Learned>): [number, number] | null {
+  const home = rs.findIndex((r) => r.sec.id === l.sec);
+  if (!l.quote) return home < 0 ? null : [home, 0]; // a whole chapter: from its first word, she cannot tell where in it
+  for (const i of [home, ...rs.keys()]) {
+    if (i < 0) continue;
+    const text = rs[i]!.sec.content, near = l.at ?? 0;
+    let best = -1;
+    for (let at = text.indexOf(l.quote); at >= 0; at = text.indexOf(l.quote, at + 1))
+      if (best < 0 || Math.abs(at - near) < Math.abs(best - near)) best = at;
+    if (best >= 0) return [i, best];
+  }
+  return null;
+}
+
+export function secretsForLines(
+  rs: Read[],
+  ls: DialogueLine[],
+  list: Secret[],
+  people: Person[],
+  who: ReturnType<typeof whoIs>,
+  modelRevision?: string,
+): { flags: Flag[]; lost: Report['lost'] } {
+  const flags: Flag[] = [], lost: Report['lost'] = [];
+  for (const secret of list) {
+    const terms = secret.words.map((w) => squash(straight(w))).filter(Boolean);
+    if (!terms.length) continue;
+    const said = new RegExp(`(?<![\\p{L}'])(?:${terms.map((w) => esc(w).replace(/ /g, '\\s+')).join('|')})(?:'?s)?(?!\\p{L})`, 'iu');
+    for (const k of secret.knowers) {
+      const from = k.learns ? learnedAt(rs, k.learns) : ([Infinity, 0] as [number, number]);
+      if (!from) {
+        lost.push({ secret: secret.id, knower: k.id });
         continue;
       }
-
-      const phrase = slice.map((t) => t.lower).join(' ');
-      const prevList = seen.get(phrase);
-      if (prevList) {
-        const recent = prevList.filter((ref) => i - ref.globalIdx <= 5000);
-        const last = recent[recent.length - 1];
-        if (last && i - last.globalIdx >= n) {
-          recent.push(slice[0]);
-          seen.set(phrase, recent);
-
-          if (recent.length >= requiredCount) {
-            let covered = false;
-            for (const existing of emittedPhrases) {
-              if (existing.includes(phrase)) {
-                covered = true;
-                break;
-              }
-            }
-            if (!covered) {
-              emittedPhrases.add(phrase);
-              const first = recent[0];
-              const sec = slice[0].sec;
-              const sent = sec.sentences.find((st) => slice[0].s >= st.s && slice[0].s < st.e);
-              flags.push({
-                id: `repeat_${phrase.replace(/\s+/g, '_')}_${sec.section.id}_${slice[0].s}`,
-                kind: 'repeat',
-                key: phrase,
-                sec: sec.section.id,
-                secTitle: sec.section.title,
-                s: sent ? sent.s : slice[0].s,
-                e: sent ? sent.e : slice[n - 1].e,
-                quote: sent ? sent.raw : sec.raw.slice(slice[0].s, slice[n - 1].e),
-                title: `'${phrase}' comes back within 5,000 words`,
-                detail: `'${phrase}' comes back within 5,000 words, first in ${first.sec.section.title}. Times: ${recent.length}.`,
-                basis: { rule: 'repeat/1' },
-                confidence: 'rule-match',
-                meta: { times: recent.length, firstSec: first.sec.section.id },
-              });
-            }
+      const early = (r: number, at: number): boolean => r < from[0] || (r === from[0] && at < from[1]);
+      const person = people.find((p) => p.id === k.who);
+      const key = person?.id ?? who(k.name).key, name = person?.name ?? k.name;
+      const add = (read: Read, sp: Span, how: 'says' | 'thinks', fromModel = false, confirmed = false) =>
+        flags.push({
+          kind: 'secret', sec: read.sec.id, s: sp.s, e: sp.e, key: secret.id + ':' + k.id,
+          quote: squash(read.text.slice(sp.s, sp.e)), facts: { name, secret: secret.name, how, never: k.learns ? 0 : 1 },
+          weight: 1 / (1 + read.index),
+          basis: {
+            rule: fromModel ? 'secret/2' : 'secret/1',
+            ...(person ? { covenant: [personRef(person)] } : {}),
+            ...(modelRevision && (fromModel || confirmed) ? { model: modelRevision } : {}),
+          },
+          ...(confirmed ? { confirmed: true } : {}),
+        });
+      for (const l of ls) {
+        if (l.key !== key) continue;
+        for (const q of l.p.quotes) {
+          const m = said.exec(l.read.text.slice(q.s, q.e));
+          if (m && early(l.read.index, q.s + m.index)) {
+            add(l.read, sentenceAt(l.p, q.s + m.index), 'says', !!l.fromModel, !!l.confirmed);
+            break;
           }
         }
-      } else {
-        seen.set(phrase, [slice[0]]);
       }
-    }
-  }
-
-  return flags;
-}
-
-/**
- * Openers: sentences that open with the same three words,
- * at least 10 times in the book and at least once for every 2,000 words.
- */
-function checkOpeners(parsed: ParsedSection[]): Flag[] {
-  const totalWords = parsed.reduce((acc, s) => acc + s.wordCount, 0);
-  const minCount = Math.max(10, Math.ceil(totalWords / 2000));
-  const counts = new Map<string, Array<{ sec: ParsedSection; s: number; e: number; raw: string }>>();
-
-  for (const sec of parsed) {
-    for (const sent of sec.sentences) {
-      if (sent.containerKind === 'verse') continue;
-      const narr = sec.narration.slice(sent.s, sent.e).trim();
-      if (!narr) continue;
-      if (/^[“"‘']/.test(sent.clean.trim())) continue;
-      const toks = tokenizeWords(narr);
-      if (toks.length < 4) continue;
-      const opener = `${toks[0].lower} ${toks[1].lower} ${toks[2].lower}`;
-      const arr = counts.get(opener) ?? [];
-      arr.push({ sec, s: sent.s, e: sent.e, raw: sent.raw });
-      counts.set(opener, arr);
-    }
-  }
-
-  const flags: Flag[] = [];
-  for (const [opener, hits] of counts.entries()) {
-    if (hits.length < minCount) continue;
-    const latest = hits[hits.length - 1];
-    flags.push({
-      id: `opener_${opener.replace(/\s+/g, '_')}_${latest.sec.section.id}_${latest.s}`,
-      kind: 'opener',
-      key: opener,
-      sec: latest.sec.section.id,
-      secTitle: latest.sec.section.title,
-      s: latest.s,
-      e: latest.e,
-      quote: latest.raw,
-      title: `Sentences in the book that begin '${opener}': ${hits.length}`,
-      detail: `Sentences in the book that begin '${opener}': ${hits.length}.`,
-      basis: { rule: 'opener/1' },
-      confidence: 'rule-match',
-      meta: { count: hits.length },
-    });
-  }
-
-  return flags;
-}
-
-/**
- * Filter words in narration + filter counts table.
- */
-function checkFilters(parsed: ParsedSection[]): { flags: Flag[]; counts: FilterCountRow[] } {
-  const countMap = new Map<string, number>();
-  const flags: Flag[] = [];
-
-  for (const sec of parsed) {
-    for (const sent of sec.sentences) {
-      if (sent.containerKind === 'verse') continue;
-      const narr = sec.narration.slice(sent.s, sent.e);
-      if (!narr.trim()) continue;
-      for (const fp of FILTER_PATTERNS) {
-        fp.re.lastIndex = 0;
-        let m: RegExpExecArray | null;
-        while ((m = fp.re.exec(narr)) !== null) {
-          countMap.set(fp.key, (countMap.get(fp.key) ?? 0) + 1);
-          flags.push({
-            id: `filter_${fp.key.replace(/\s+/g, '_')}_${sec.section.id}_${sent.s + m.index}`,
-            kind: 'filter',
-            key: fp.key,
-            sec: sec.section.id,
-            secTitle: sec.section.title,
-            s: sent.s,
-            e: sent.e,
-            quote: sent.raw,
-            title: `Filter word "${m[0]}"`,
-            detail: `The sentence steps through "${m[0]}" instead of showing the thing directly. Is the filter doing work here?`,
-            basis: { rule: 'filter/1' },
-            meta: {
-              word: m[0],
-              wordOffset: sent.s + m.index,
-            },
-          });
+      const called = (person?.names ?? [k.name]).flatMap((n) => [n, n.split(/\s+/)[0]!]).map(straight).filter((n) => n.length > 1 && who(n).key === key);
+      if (!called.length) continue;
+      const mind = new RegExp(`(?<![\\p{L}'])(?:${[...new Set(called)].map(esc).join('|')}) (?:\\p{Ll}+ )?(?:${MINDS})\\b`, 'u');
+      for (const read of rs)
+        for (const p of read.paragraphs) {
+          const text = narration(read, p);
+          for (const sen of p.sentences) {
+            const t = text.slice(sen.s - p.s, sen.e - p.s), m = mind.exec(t);
+            if (!m || /\b(?:never|hardly|barely|not) /.test(m[0])) continue;
+            const w = said.exec(t.slice(m.index + m[0].length));
+            if (w && early(read.index, sen.s + m.index)) add(read, sen, 'thinks');
+          }
         }
-      }
     }
   }
-
-  const counts: FilterCountRow[] = Array.from(countMap.entries())
-    .map(([word, count]) => ({ word, count }))
-    .sort((a, b) => b.count - a.count || a.word.localeCompare(b.word));
-
-  return { flags, counts };
-}
-
-/**
- * Voice rule: measured contraction habit (12+ chances, >=90% one way)
- * PLUS Part 1.6 writer voice notes (always/never shortens + neverSays words; writer note wins).
- */
-function checkVoices(
-  parsed: ParsedSection[],
-  characters: CovenantCharacter[],
-  voiceNotes: VoiceNote[],
-): { flags: Flag[]; voices: VoiceProfileRow[] } {
-  const noteNames = voiceNotes.map((n) => n.name).filter(Boolean);
-
-  interface SpeechSample {
-    sec: ParsedSection;
-    s: number;
-    e: number;
-    inner: string;
-    rawQuote: string;
-    who: string;
-    name: string;
-    covenant?: CovenantCharacter;
-    contractedMatches: string[];
-    expandedMatches: string[];
-  }
-
-  const samplesBySpeaker = new Map<string, SpeechSample[]>();
-
-  for (const sec of parsed) {
-    for (const sp of sec.speech) {
-      const block = sec.blocks[sp.blockIndex];
-      if (!block) continue;
-      const speaker = findNamedSpeakerNearSpeech(sp, block, characters, noteNames);
-      if (!speaker) continue;
-
-      const speakerId = speaker.who || speaker.name;
-      const contractedMatches = sp.inner.match(CONTRACTED_RE) ?? [];
-      const expandedMatches = sp.inner.match(EXPANDED_RE) ?? [];
-
-      const sent = sec.sentences.find((st) => sp.s >= st.s && sp.s < st.e);
-      const arr = samplesBySpeaker.get(speakerId) ?? [];
-      arr.push({
-        sec,
-        s: sent ? sent.s : sp.s,
-        e: sent ? sent.e : sp.e,
-        inner: sp.inner,
-        rawQuote: sent ? sent.raw : sp.text,
-        who: speaker.who,
-        name: speaker.name,
-        covenant: speaker.covenant,
-        contractedMatches,
-        expandedMatches,
-      });
-      samplesBySpeaker.set(speakerId, arr);
-    }
-  }
-
-  const flags: Flag[] = [];
-  const voices: VoiceProfileRow[] = [];
-
-  for (const [speakerId, samples] of samplesBySpeaker.entries()) {
-    const first = samples[0];
-    const note = matchVoiceNote(first.who, first.name, voiceNotes);
-
-    let contracted = 0;
-    let expanded = 0;
-    let totalSpokenWords = 0;
-    let spokenSentenceCount = 0;
-    for (const s of samples) {
-      contracted += s.contractedMatches.length;
-      expanded += s.expandedMatches.length;
-      totalSpokenWords += countWords(s.inner);
-      const innerSents = s.inner
-        .split(/[.!?]+/)
-        .map((part) => part.trim())
-        .filter(Boolean);
-      spokenSentenceCount += Math.max(1, innerSents.length);
-    }
-    const chances = contracted + expanded;
-
-    let measuredHabit: 'always' | 'never' | 'mixed' = 'mixed';
-    if (chances >= 12) {
-      if (contracted / chances >= 0.9) measuredHabit = 'always';
-      else if (expanded / chances >= 0.9) measuredHabit = 'never';
-    }
-
-    voices.push({
-      who: first.who,
-      name: first.name,
-      contracted,
-      expanded,
-      chances,
-      habit: measuredHabit,
-      note: note && note.contractions !== 'either' ? note.contractions : undefined,
-      passages: samples.length,
-      avgSentenceWords:
-        spokenSentenceCount > 0
-          ? Math.round((totalSpokenWords / spokenSentenceCount) * 10) / 10
-          : 0,
-      shortenedShare:
-        chances > 0 ? Math.round((contracted / chances) * 1000) / 1000 : 0,
-    });
-
-    // Writer's note wins over measured habit (Part 1.6)
-    const effectiveHabit: 'always' | 'never' | 'mixed' =
-      note && note.contractions !== 'either' ? note.contractions : measuredHabit;
-    const fromNote = Boolean(note && note.contractions !== 'either');
-
-    if (effectiveHabit === 'always') {
-      for (const s of samples) {
-        if (s.expandedMatches.length === 0) continue;
-        flags.push({
-          id: `voice_exp_${speakerId}_${s.sec.section.id}_${s.s}`,
-          kind: 'voice',
-          key: `${speakerId}:uncontracted:${s.expandedMatches[0].toLowerCase()}`,
-          sec: s.sec.section.id,
-          secTitle: s.sec.section.title,
-          s: s.s,
-          e: s.e,
-          quote: s.rawQuote,
-          title: `${s.name} says "${s.expandedMatches[0]}" in full`,
-          detail: fromNote
-            ? `Your voice note says ${s.name} always shortens words. Is this full form meant?`
-            : `${s.name} contracts ${contracted} of ${chances} times. Is this formal phrasing meant?`,
-          basis: {
-            rule: fromNote ? 'voice-note/1' : 'voice/1',
-            covenant: s.covenant ? [makeCovenantRef(s.covenant)] : undefined,
-          },
-        });
-      }
-    } else if (effectiveHabit === 'never') {
-      for (const s of samples) {
-        if (s.contractedMatches.length === 0) continue;
-        flags.push({
-          id: `voice_con_${speakerId}_${s.sec.section.id}_${s.s}`,
-          kind: 'voice',
-          key: `${speakerId}:contracted:${s.contractedMatches[0].toLowerCase()}`,
-          sec: s.sec.section.id,
-          secTitle: s.sec.section.title,
-          s: s.s,
-          e: s.e,
-          quote: s.rawQuote,
-          title: `${s.name} uses "${s.contractedMatches[0]}"`,
-          detail: fromNote
-            ? `Your voice note says ${s.name} never shortens words. Is this contraction meant?`
-            : `${s.name} avoids contractions in ${expanded} of ${chances} chances. Is this slip meant?`,
-          basis: {
-            rule: fromNote ? 'voice-note/1' : 'voice/1',
-            covenant: s.covenant ? [makeCovenantRef(s.covenant)] : undefined,
-          },
-        });
-      }
-    }
-
-    // Check forbidden words in writer's voice note (needs no 12 chances)
-    if (note && note.neverSays && note.neverSays.length > 0) {
-      const forbiddenRes = note.neverSays
-        .map((w) => w.trim())
-        .filter(Boolean)
-        .map((w) => ({
-          word: w,
-          re: new RegExp(`(?<![\\p{L}\\p{N}_])${escapeRegExp(w)}(?![\\p{L}\\p{N}_])`, 'iu'),
-        }));
-
-      for (const s of samples) {
-        for (const f of forbiddenRes) {
-          if (!f.re.test(s.inner)) continue;
-          flags.push({
-            id: `voice_word_${speakerId}_${s.sec.section.id}_${s.s}_${f.word.toLowerCase()}`,
-            kind: 'voice',
-            key: `${speakerId}:never-says:${f.word.toLowerCase()}`,
-            sec: s.sec.section.id,
-            secTitle: s.sec.section.title,
-            s: s.s,
-            e: s.e,
-            quote: s.rawQuote,
-            title: `${s.name} says "${f.word}"`,
-            detail: `Your voice note lists "${f.word}" as a word ${s.name} would never say. Is that meant here?`,
-            basis: {
-              rule: 'voice-note/1',
-              covenant: s.covenant ? [makeCovenantRef(s.covenant)] : undefined,
-            },
-          });
-        }
-      }
-    }
-  }
-
-  voices.sort((a, b) => b.chances - a.chances || a.name.localeCompare(b.name));
-  return { flags, voices };
-}
-
-/**
- * Secrets: checks writer-marked secrets where a named knower speaks or acts on the secret
- * before the anchor where they learn it (or ever, if learns === null).
- */
-function checkSecrets(
-  parsed: ParsedSection[],
-  characters: CovenantCharacter[],
-  secrets: SecretMark[],
-): { flags: Flag[]; lost: LostAnchor[] } {
-  const flags: Flag[] = [];
-  const lost: LostAnchor[] = [];
-
-  for (const secret of secrets) {
-    const words = (secret.words ?? []).map((w) => w.trim()).filter(Boolean);
-    if (words.length === 0) continue;
-    const wordRes = words.map(
-      (w) => new RegExp(`(?<![\\p{L}\\p{N}_])${escapeRegExp(w)}(?![\\p{L}\\p{N}_])`, 'iu'),
-    );
-
-    for (const knower of secret.knowers ?? []) {
-      let learnsPos = null;
-      if (knower.learns) {
-        learnsPos = resolveAnchor(knower.learns, parsed);
-        if (!learnsPos) {
-          lost.push({
-            markKind: 'secret',
-            markId: secret.id,
-            label: `${secret.name} (${knower.name})`,
-            sec: knower.learns.sec,
-            quote: knower.learns.quote,
-          });
-        }
-      }
-
-      const cov = characters.find(
-        (c) => (knower.who && c.id === knower.who) || c.name === knower.name,
-      );
-      const targetNames = Array.from(
-        new Set([knower.name, ...(cov ? [cov.name, ...(cov.aliases ?? [])] : [])].map((n) => n.trim()).filter(Boolean)),
-      );
-      if (targetNames.length === 0) continue;
-
-      const learnsSecTitle = learnsPos ? parsed[learnsPos.secIndex]?.section.title ?? '' : '';
-
-      for (const sec of parsed) {
-        // 1. Speech by this knower mentioning the secret words
-        for (const sp of sec.speech) {
-          if (learnsPos && !isBefore(sec.index, sp.s, learnsPos)) continue;
-          if (!wordRes.some((r) => r.test(sp.inner))) continue;
-          const block = sec.blocks[sp.blockIndex];
-          if (!block) continue;
-          const speaker = findNamedSpeakerNearSpeech(sp, block, characters, targetNames);
-          if (!speaker) continue;
-          const samePerson =
-            (knower.who && speaker.who === knower.who) ||
-            targetNames.includes(speaker.name);
-          if (!samePerson) continue;
-
-          const sent = sec.sentences.find((st) => sp.s >= st.s && sp.s < st.e);
-          flags.push({
-            id: `secret_sp_${secret.id}_${knower.id}_${sec.section.id}_${sp.s}`,
-            kind: 'secret',
-            key: `${secret.id}:${knower.who || knower.name}`,
-            sec: sec.section.id,
-            secTitle: sec.section.title,
-            s: sent ? sent.s : sp.s,
-            e: sent ? sent.e : sp.e,
-            quote: sent ? sent.raw : sp.text,
-            title: `${knower.name} mentions "${secret.name}" early`,
-            detail: learnsPos
-              ? `${knower.name} does not learn about ${secret.name} until ${learnsSecTitle}. Should they know this here?`
-              : `${knower.name} is marked as never learning about ${secret.name}. Should they mention it here?`,
-            basis: {
-              rule: 'secret/1',
-              covenant: cov ? [makeCovenantRef(cov)] : undefined,
-            },
-          });
-        }
-
-        // 2. Narration naming this knower with knowledge/thought verbs and secret words
-        const knowRe = /\b(?:knew|remembered|recalled|thought|realised|realized|wondered|suspected|kept|hid|hiding|secret)\b/i;
-        for (const sent of sec.sentences) {
-          if (learnsPos && !isBefore(sec.index, sent.s, learnsPos)) continue;
-          const narr = sec.narration.slice(sent.s, sent.e);
-          if (!narr.trim()) continue;
-          if (!knowRe.test(narr)) continue;
-          if (!wordRes.some((r) => r.test(narr))) continue;
-          const mentionsKnower = targetNames.some((n) =>
-            new RegExp(`(?<![\\p{L}\\p{N}_])${escapeRegExp(n)}(?![\\p{L}\\p{N}_])`, 'u').test(narr),
-          );
-          if (!mentionsKnower) continue;
-
-          flags.push({
-            id: `secret_nr_${secret.id}_${knower.id}_${sec.section.id}_${sent.s}`,
-            kind: 'secret',
-            key: `${secret.id}:${knower.who || knower.name}`,
-            sec: sec.section.id,
-            secTitle: sec.section.title,
-            s: sent.s,
-            e: sent.e,
-            quote: sent.raw,
-            title: `${knower.name} seems to know "${secret.name}" early`,
-            detail: learnsPos
-              ? `${knower.name} does not learn about ${secret.name} until ${learnsSecTitle}. Is this meant?`
-              : `${knower.name} is marked as never learning about ${secret.name}. Is this meant?`,
-            basis: {
-              rule: 'secret/1',
-              covenant: cov ? [makeCovenantRef(cov)] : undefined,
-            },
-          });
-        }
-      }
-    }
-  }
-
   return { flags, lost };
 }
 
-/**
- * Part 1.5: Builds a single-sentence filter-word cut suggestion ONLY for the exact shape:
- *   Name or pronoun + saw / noticed / realised (or realized) + "that" + a full clause.
- * Example: "Mara saw that her hand was not steady." -> "Her hand was not steady."
- *
- * Returns null for any other shape, inside speech, or where the sentence contains inline markup.
- */
-export interface FilterCutPlan {
-  s: number;
-  e: number;
-  before: string;
-  after: string;
-  note: string;
-}
+/* ---- the report ---- */
 
-const CUT_SHAPE_RE = /^(?:[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?|He|She|They|I|We|You)\s+(?:saw|noticed|reali[sz]ed)\s+that\s+([A-Za-z][^"“”]*[.!?])$/;
-
-export function buildFilterCut(
-  flag: Flag,
-  sectionContent: string,
-  nowDate?: string,
-): FilterCutPlan | null {
-  if (flag.kind !== 'filter') return null;
-  if (flag.s < 0 || flag.e <= flag.s || flag.e > sectionContent.length) return null;
-
-  const rawSentence = sectionContent.slice(flag.s, flag.e);
-  // Reject if inside or containing quotation marks / speech
-  if (/["“”]/.test(rawSentence)) return null;
-  // Reject if sentence holds any inline markup
-  if (hasInlineMarkup(rawSentence)) return null;
-
-  const trimmed = rawSentence.trim();
-  const lead = rawSentence.length - rawSentence.trimStart().length;
-  const trail = rawSentence.length - rawSentence.trimEnd().length;
-
-  const m = CUT_SHAPE_RE.exec(trimmed);
-  if (!m) return null;
-
-  const clause = m[1].trim();
-  // Must be a full clause (at least 3 words with a verb-like structure)
-  const clauseWords = countWords(clause);
-  if (clauseWords < 3) return null;
-
-  const capitalized = clause.charAt(0).toUpperCase() + clause.slice(1);
-  const dateStamp = (nowDate ?? new Date().toISOString()).slice(0, 10);
-  const covPart =
-    flag.basis.covenant && flag.basis.covenant.length > 0
-      ? ` · covenant ${flag.basis.covenant.map((c) => `${c.id}#${c.fingerprint}`).join(',')}`
-      : '';
-  const modelPart = flag.basis.modelRevision ? ` · model ${flag.basis.modelRevision}` : '';
-  const note = `houseEditor ${flag.basis.rule}${covPart}${modelPart} · ${dateStamp}`;
-
+/** Everything the rules find, before the writer's dismissals and the limit (pick). */
+export function read(input: Input): Report {
+  const can = reads(input.lang);
+  if (can === 'none') return { flags: [], filters: [], voices: [], lost: [], lostMarks: [], presence: [] };
+  const rs = readSections(input.sections);
+  const names = new Set(input.names.flatMap((n) => tokens(straight(n), 0, n.length).map((t) => t.low)).filter((w) => !input.stop.has(w)));
+  const words = stream(rs, names);
+  const flags = [...openers(rs, words), ...repeats(rs, words, input.stop, can === 'all')];
+  if (can !== 'all') return { flags, filters: [], voices: [], lost: [], lostMarks: [], presence: [] };
+  const who = whoIs(input.people);
+  const ls = dialogueLines(rs, who);
+  const f = filters(rs, (n) => input.people.some((p) => p.id === who(n).key));
+  const v = voicesForLines(ls, input.voiceNotes ?? [], input.people, who);
+  const s = secretsForLines(rs, ls, input.secrets, input.people, who);
+  const inj = injuryChecks(rs, input.injuries ?? [], input.people, who);
+  const obj = objectChecks(rs, input.objects ?? [], input.people, who);
+  const gn = goneChecks(rs, input.gone ?? [], input.people, who, speakerOf);
+  const bts = bodyBeats(rs);
+  const opn = sceneOpenings(rs);
+  const lft = leftovers(rs, input.places, input.people, who);
+  const dbl = doubledPassages(rs);
+  const met = metTwice(rs, input.people, who, speakerOf);
+  const clk = clockChecks(rs);
+  const dsc = describedAgain(rs, input.people, who);
+  const pres = presenceTable(rs, input.people, who);
   return {
-    s: flag.s + lead,
-    e: flag.e - trail,
-    before: trimmed,
-    after: capitalized,
-    note,
+    flags: [
+      ...lft, ...s.flags, ...obj.flags, ...inj.flags, ...gn.flags, ...met, ...clk, ...dbl,
+      ...v.flags, ...opn, ...bts, ...dsc, ...flags, ...f.flags,
+    ],
+    filters: f.counts,
+    voices: v.voices,
+    lost: s.lost,
+    lostMarks: [...inj.lost, ...obj.lost, ...gn.lost],
+    presence: pres,
   };
 }
 
-function buildProvenance(input: ReadInput, parsed: ParsedSection[]): RunProvenance {
-  const settings = input.meta?.settings;
-  const activePacks: string[] = ['senses'];
-  if (settings?.packs?.anachronisms) activePacks.push('anachronisms');
-  if (settings?.packs?.pov) activePacks.push('pov');
-  if (settings?.packs?.setups) activePacks.push('setups');
-  if (settings?.packs?.sensitivity) activePacks.push('sensitivity');
+/** A dismissal: this passage (its section and words), or, with no `sec`, the whole book (or all books on this device). */
+export type Dismissal = {
+  id: string;
+  kind: Kind;
+  key: string;
+  sec?: string;
+  quote?: string;
+  reason?: Reason;
+  basis?: Basis;
+  at?: string;
+};
+export const silences = (d: Dismissal, f: Flag): boolean => d.kind === f.kind && d.key === f.key && (d.sec === undefined || (d.sec === f.sec && d.quote === f.quote));
 
-  const manuscriptSig = parsed
-    .map((p) => `${p.section.id}:${p.raw.length}:${hashText(p.raw)}`)
-    .join('|');
-  const rulesetSig = JSON.stringify({
-    engineVersion: ENGINE_VERSION,
-    packs: RULE_PACK_REGISTRY.map((p) => `${p.id}@${p.version}`),
-    activePacks,
-    eraYear: settings?.eraYear ?? null,
-    filterWords: FILTER_WORDS,
-  });
-
-  return {
-    engineVersion: ENGINE_VERSION,
-    rulesetHash: `fnv1a64:${hashText(rulesetSig)}`,
-    manuscriptHash: `fnv1a64:${hashText(manuscriptSig)}`,
-    timestamp: new Date().toISOString(),
-    language: input.lang ?? 'en',
-    activePacks,
-  };
+/** 1.2 She learns the writer's taste: after 3 separate passages left with the same kind and key, none marked `fixed`,
+ *  the next such flag offers "Never in this book" first (never silences on its own). */
+export function prefersBookDismiss(f: Flag, dismissed: Dismissal[]): boolean {
+  const seen = new Set<string>();
+  for (const d of dismissed) {
+    if (d.kind !== f.kind || d.key !== f.key || d.sec === undefined || d.reason === 'fixed') continue;
+    seen.add(`${d.sec}\0${d.quote ?? ''}`);
+  }
+  return seen.size >= 3;
 }
 
-/**
- * Runs all applicable pure rules on a book.
- */
-export function read(input: ReadInput): ReadOutput {
-  const scope = reads(input.lang);
-  const parsed = buildParsedSections(input.sections ?? []);
-  const characters = input.characters ?? [];
-  const meta = input.meta;
-  const settings = meta?.settings;
+export const MOST = 10;
+export const ORDER: Kind[] = [
+  'leftover', 'secret', 'object', 'injury', 'gone', 'position', 'met', 'clock', 'doubled', 'voice', 'opening', 'beat', 'described', 'opener', 'repeat', 'pacing', 'filter',
+];
+export const SHARE: Record<Kind, number> = {
+  leftover: 3, secret: MOST, object: 4, injury: 4, gone: 4, position: 3, met: 3, clock: 3, doubled: 2, voice: 3, opening: 2, beat: 2, described: 2, opener: 2, repeat: 3, pacing: 2, filter: 3,
+};
 
-  const pacing = computePacingCounts(parsed);
-  const presence = computePresenceCounts(parsed, characters);
-  const provenance = buildProvenance(input, parsed);
+const rankCompare = (a: Flag, b: Flag): number => Number(!!b.confirmed) - Number(!!a.confirmed) || b.weight - a.weight;
 
-  if (scope === 'none') {
-    return { flags: [], filters: [], voices: [], lost: [], pacing, presence, senses: [], provenance };
+/** One filter word alone is how people write: shown when they gather, when she can offer the cut, or when the trained check
+ *  agrees. The counts hold them all. */
+const GATHER = 3;
+const worthSaying = (f: Flag): boolean => f.kind !== 'filter' || !!f.cut || !!f.confirmed || f.weight >= GATHER;
+
+/** The flags to show: none the writer has dismissed, one for each phrase, at most ten, the worst first
+ *  (with second-opinion flags confirmed by both rule and model ranked first within their kind). */
+export function pick(flags: Flag[], dismissed: Dismissal[], sec?: string | null): Flag[] {
+  const bucket = new Map<Kind, Flag[]>(ORDER.map((k) => [k, []]));
+  const seen = new Set<string>();
+  for (const f of [...flags].sort(rankCompare)) {
+    if ((sec && f.sec !== sec) || !worthSaying(f) || dismissed.some((d) => silences(d, f))) continue;
+    const once = f.kind === 'repeat' || f.kind === 'opener' || f.kind === 'beat' ? f.kind + f.key : f.kind + f.key + f.sec + f.quote;
+    if (seen.has(once)) continue;
+    seen.add(once);
+    bucket.get(f.kind)!.push(f);
   }
-
-  const repeatFlags = checkRepeats(parsed, characters);
-  const openerFlags = checkOpeners(parsed);
-  if (scope === 'repeats') {
-    return {
-      flags: [...openerFlags, ...repeatFlags],
-      filters: [],
-      voices: [],
-      lost: [],
-      pacing,
-      presence,
-      senses: [],
-      provenance,
-    };
-  }
-
-  // Full English rules (Part 1 + Phase 2 declared continuity + opt-in Phase 3 packs)
-  const senses = computeSensesCounts(parsed);
-  const { flags: filterFlags, counts: filters } = checkFilters(parsed);
-  const { flags: voiceFlags, voices } = checkVoices(
-    parsed,
-    characters,
-    meta?.voiceNotes ?? [],
-  );
-  const { flags: secretFlags, lost: lostSecrets } = checkSecrets(
-    parsed,
-    characters,
-    meta?.secrets ?? [],
-  );
-  const hardRuleFlags = checkHardRules(parsed, meta?.hardRules ?? []);
-  const { flags: injuryFlags, lost: lostInjuries } = checkInjuries(
-    parsed,
-    characters,
-    meta?.injuries ?? [],
-  );
-  const { flags: objectFlags, lost: lostObjects } = checkObjects(
-    parsed,
-    characters,
-    meta?.objects ?? [],
-  );
-  const { flags: goneFlags, lost: lostGone } = checkGone(
-    parsed,
-    characters,
-    meta?.gone ?? [],
-  );
-  const beatFlags = checkBeats(parsed, characters);
-  const openingFlags = checkWeatherOpenings(parsed);
-  const leftoverFlags = checkLeftovers(parsed);
-  const doubledFlags = checkDoubledPassages(parsed);
-  const metFlags = checkMeetingTwice(parsed, characters);
-  const clockFlags = [
-    ...checkClock(parsed),
-    ...checkCalendarAndElapsed(parsed),
-  ];
-  const travelFlags = checkTravel(parsed, settings?.eraYear);
-  const ageFlags = checkStatedAges(parsed, characters);
-  const describedFlags = checkRepeatedDescriptions(parsed, characters);
-
-  // Phase 3 opt-in packs (all OFF unless opted in via meta.settings.packs)
-  const anachronismFlags = checkAnachronisms(parsed, settings);
-  const povFlags = checkPovSlips(parsed, characters, settings);
-  const { flags: setupFlags, lost: lostSetups } = checkSetups(
-    parsed,
-    meta?.setups ?? [],
-    settings,
-  );
-  const sensitivityFlags = checkSensitivityTerms(parsed, settings);
-
-  // Phase 5 experimental metrics (strictly OFF by default; counts/shares only, no 1-10 score)
-  const experimentalMetrics = settings?.experimentalMetrics
-    ? computeExperimentalMetrics(parsed, characters, voices)
-    : undefined;
-
-  const flags: Flag[] = [
-    ...leftoverFlags,
-    ...secretFlags,
-    ...hardRuleFlags,
-    ...objectFlags,
-    ...injuryFlags,
-    ...goneFlags,
-    ...metFlags,
-    ...clockFlags,
-    ...travelFlags,
-    ...ageFlags,
-    ...povFlags,
-    ...setupFlags,
-    ...anachronismFlags,
-    ...sensitivityFlags,
-    ...doubledFlags,
-    ...voiceFlags,
-    ...openingFlags,
-    ...beatFlags,
-    ...describedFlags,
-    ...openerFlags,
-    ...repeatFlags,
-    ...filterFlags,
-  ];
-
-  const lost: LostAnchor[] = [
-    ...lostSecrets,
-    ...lostInjuries,
-    ...lostObjects,
-    ...lostGone,
-    ...lostSetups,
-  ];
-
-  return {
-    flags,
-    filters,
-    voices,
-    lost,
-    pacing,
-    presence,
-    senses,
-    provenance,
-    ...(experimentalMetrics ? { experimentalMetrics } : {}),
-  };
+  const chosen = ORDER.flatMap((k) => bucket.get(k)!.splice(0, SHARE[k])).slice(0, MOST);
+  for (const k of ORDER) chosen.push(...bucket.get(k)!.splice(0, MOST - chosen.length));
+  return chosen.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || rankCompare(a, b));
 }
-
-/**
- * Chooses at most 10 flags, worst first, respecting dismissals (passage, book, and device-local),
- * passage-hash change invalidation, second-opinion ranking boost, and per-kind share caps.
- */
-export function pick(
-  flags: Flag[],
-  dismissed: Dismissal[] = [],
-  sec?: string | null,
-  alwaysDismissed: AlwaysDismissal[] = [],
-  limit = 10,
-): Flag[] {
-  const active = flags.filter((f) => {
-    if (sec && f.sec !== sec) return false;
-    return !isDismissed(f, dismissed, alwaysDismissed, hashText);
-  });
-
-  // Sort by kind priority, then second-opinion boost within kind, then position
-  const sorted = [...active].sort((a, b) => {
-    const oa = ORDER[a.kind] ?? 99;
-    const ob = ORDER[b.kind] ?? 99;
-    if (oa !== ob) return oa - ob;
-    const sa = a.secondOpinion ? 0 : 1;
-    const sb = b.secondOpinion ? 0 : 1;
-    if (sa !== sb) return sa - sb;
-    if (a.sec !== b.sec) return a.sec.localeCompare(b.sec);
-    return a.s - b.s;
-  });
-
-  const chosen: Flag[] = [];
-  const overflow: Flag[] = [];
-  const usedPerKind = new Map<Kind, number>();
-  const seenKeys = new Set<string>();
-
-  for (const f of sorted) {
-    const dedup = `${f.kind}::${f.sec}::${f.s}::${f.key}`;
-    if (seenKeys.has(dedup)) continue;
-    seenKeys.add(dedup);
-
-    const cap = SHARE[f.kind] ?? 2;
-    const count = usedPerKind.get(f.kind) ?? 0;
-    if (count < cap) {
-      if (chosen.length < limit) {
-        chosen.push(f);
-        usedPerKind.set(f.kind, count + 1);
-      }
-    } else {
-      overflow.push(f);
-    }
-  }
-
-  // If fewer than `limit` flags were chosen after respecting per-kind shares,
-  // fill remaining slots from overflow in priority order (still capping at `limit`).
-  for (const f of overflow) {
-    if (chosen.length >= limit) break;
-    chosen.push(f);
-  }
-
-  // Final display sort by exact priority order
-  chosen.sort((a, b) => {
-    const oa = ORDER[a.kind] ?? 99;
-    const ob = ORDER[b.kind] ?? 99;
-    if (oa !== ob) return oa - ob;
-    const sa = a.secondOpinion ? 0 : 1;
-    const sb = b.secondOpinion ? 0 : 1;
-    if (sa !== sb) return sa - sb;
-    return a.s - b.s;
-  });
-
-  return chosen;
-}
-
-export { blankSpeechInPlace };

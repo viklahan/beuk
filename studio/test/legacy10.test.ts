@@ -158,6 +158,8 @@ describe("1.0's shelf link comes with its book", () => {
   it("the key is the one 2.0's cloud reads its links from", () => {
     const cloud = readFileSync(new URL('../src/cloud/cloud.ts', import.meta.url), 'utf8');
     expect(cloud).toContain("export const LINKS_KEY = '" + LEGACY_LINKS_KEY + "';");
+    const conversion = readFileSync(new URL('../src/agora/conversion.ts', import.meta.url), 'utf8');
+    expect(conversion).toContain("const SHELF_LINKS_KEY = '" + LEGACY_LINKS_KEY + "';");
     // and the import carries it before the book is handed to the studio
     const store = readFileSync(new URL('../src/book/store.ts', import.meta.url), 'utf8');
     expect(store).toMatch(/remember\(id, LEGACY_EPOCH[^\n]*\n[^\n]*\n\s*if \(carryLink\) carryLink\(id\);\n\s*const legacy = new OpenBook\(/);
