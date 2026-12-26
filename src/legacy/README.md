@@ -35,6 +35,9 @@ or Marathi. This folder reads the drawn letters themselves, so it needs no table
   - a ruled table goes row by row, each cell whole. The rows are those of the column cut most often, and a cell joined over
     several rows comes with the first of them;
   - a ruled box, or a narrow column at the right, is read by itself, after the paragraph it stands beside has ended;
+  - a frame with round corners, a frame of dashes or leaves, or a coloured panel is a box too, unless the rules of a table
+    run on past it. It comes whole, before or after the text beside it and never between its lines; a label on its top edge
+    comes first. A box without any frame or colour, whose lines share the baselines of the text beside it, is not known;
   - a page with too few lines to show its margins goes by the pages next to it;
   - a page set on its side or on its head is read upright, and words turned from the rest of the page follow it.
 - Once the letters are known the pages are laid out a second time (`LegacyDocument.arrange`): double dandas show that verse
@@ -46,6 +49,16 @@ or Marathi. This folder reads the drawn letters themselves, so it needs no table
 - Lines of verse stay lines: short of the measure, with ragged ends, or four and more that each end in a danda.
 - The page numbers of a list of contents, and the last column of a table without rules, stay in their lines. A cell of such
   a table that stands lower or higher than its row (centred) is still read by its own height: that is not solved.
+- In an act, the number of a sub-section in the text does not end the note beside it.
+- Lines of a note begin under each other: such a line is never the last word of the sentence beside it, however close it
+  stands and even in the type and on the line of the text.
+- In a list of contents a number with a letter (`19क.`) stays with its title.
+- A number word in brackets that hangs before a clause, `(चौदह)`, belongs to the line on its own baseline, with the mark of a
+  footnote before it or not. This goes by the letters, so a bracket that is not read leaves it to the rules above.
+- A space too narrow to be sure of parts a word only where the whole is no known word, the first part is one, and
+  what follows is a small word (का, से) or a known word of three syllables and more.
+- A sign from a font of signs that stands before the items of a list is a bullet. No control character and no private code
+  leaves the converter: what cannot be named is `\ufffd`, and its word is marked.
 - A thin space before a danda is spacing and is dropped. A rule drawn with dashes is no text.
 
   Two short lists side by side without rules cannot be told from a table, and are read as one. Stacked fractions come as

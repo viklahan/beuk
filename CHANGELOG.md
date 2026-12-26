@@ -4,24 +4,7 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
-## 2026-12-25 — An EPUB's index comes in with the book
-
-An index at the end of an EPUB used to be left out when the book was brought in. It is part of what you wrote, so it now comes
-in as a page at the back, as it does from a Word file. The index of first lines that Beuk makes for a poetry book is still
-made afresh, not copied.
-
-## 2026-12-25 — Formulas in an EPUB keep their meaning
-
-A formula in an EPUB or a web page used to come in with its letters run together, so that a fraction became one long number.
-It now comes in as text on one line, as a Word file's formulas do.
-
-## 2026-12-25 — Formulas in a Word file are kept
-
-A formula in a Word manuscript used to disappear when the book was brought in, and Beuk said nothing was missing. It now comes
-in as text on one line, where you put it: a fraction as a/b, powers and indexes raised and lowered, a root with √. The
-import report says how many formulas were set this way, and counts their letters with the rest of the book.
-
-## 2026-12-25 — Nine more Indian languages for your book
+## 2026-12-26 — Nine more Indian languages for your book
 
 You can now write a book in Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri (in Meetei Mayek), Sanskrit, Santali (in
 Ol Chiki) or Sindhi. Bring in a manuscript and Beuk recognises the language from its text, or choose it in Settings. Each
@@ -33,7 +16,7 @@ Chapter headings use the language's own word, and the contents page too, except 
 prints itself, such as "Part" and "Notes", are still in English. The Workshop makes no names in these languages yet.
 Dictation on your own device knows Sanskrit and Sindhi, but not the other seven.
 
-## 2026-12-25 — Books in Indian languages come in with their own chapters
+## 2026-12-26 — Books in Indian languages come in with their own chapters
 
 Bring in a book in any of India's 22 official languages, and Beuk now reads its headings as it reads English ones. A line
 such as "प्रकरण २" or "অধ্যায় ২" above a title gives that chapter its number, instead of staying behind as the last line of
@@ -50,6 +33,24 @@ languages above. In the other Indian languages the word before the number is sti
 
 An EPUB from Beuk with a chapter called only "Chapter One" can be brought in again and keeps that number. It used to come
 back with a second one, "Chapter 1" over "Chapter One".
+
+## 2026-12-26 — Formulas come in with your book
+
+A formula in a Word manuscript used to disappear when the book was brought in, and Beuk said nothing was missing. In an EPUB
+or a web page its letters were run together, so that a fraction became one long number. A formula now comes in as text on one
+line, where you put it: a fraction as a/b, powers and indexes raised and lowered, a root with √. The import report says how
+many formulas were set this way, and counts their letters with the rest of the book.
+
+## 2026-12-26 — An EPUB's index comes in with the book
+
+An index at the end of an EPUB used to be left out when the book was brought in. It is part of what you wrote, so it now comes
+in as a page at the back, as it does from a Word file. The index of first lines that Beuk makes for a poetry book is still
+made afresh, not copied.
+
+## 2026-12-26 — Old-font books come out in better order
+
+Books typed in old Hindi, Marathi and Sanskrit fonts now keep verse, contents pages, narrow columns, notes in the margin and
+lists of clauses in better order, and more of the rarer letters are read. As before, please read the words Beuk marks.
 
 ## 2026-12-25 — Finely set pages, and a preview that shows them
 

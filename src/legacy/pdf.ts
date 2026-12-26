@@ -259,7 +259,7 @@ export async function readPdf(lib: any, data: Uint8Array, pages?: { from: number
   return read;
 }
 
-/** A straight thin mark on the page, from corner to corner; a fifth number says it is the edge of a shaded bar. */
+/** A straight thin mark on the page, from corner to corner; a fifth number says it is the edge of a shaded bar (1), or that the mark is a coloured panel, given by two corners (2). */
 type Mark = [number, number, number, number, number?];
 
 /** A point of the page as it stands once letters turned by quarters are set upright. */
@@ -268,6 +268,7 @@ function upright(x: number, y: number, turn: number): [number, number] {
 }
 function standing([x0, y0, x1, y1, shade]: Mark, turn: number): Rule {
   const [ax, ay] = upright(x0, y0, turn), [bx, by] = upright(x1, y1, turn);
+  if (shade === 2) return { level: true, at: Math.max(ay, by), from: Math.min(ax, bx), to: Math.max(ax, bx), panel: Math.min(ay, by) };
   return Math.abs(bx - ax) >= Math.abs(by - ay)
     ? { level: true, at: (ay + by) / 2, from: Math.min(ax, bx), to: Math.max(ax, bx), ...(shade ? { shade: true } : {}) }
     : { level: false, at: (ax + bx) / 2, from: Math.min(ay, by), to: Math.max(ay, by) };
@@ -277,7 +278,7 @@ function standing([x0, y0, x1, y1, shade]: Mark, turn: number): Rule {
 function ruled(out: Mark[], path: ArrayLike<number> & object, m: Matrix, stroke: boolean, unseen: boolean): void {
   if (unseen) return;
   const n = path.length ?? Object.keys(path).length;
-  if (n > 5000) return; // a drawing
+  if (n > 5000) { panel(out, path, n, m); return; } // a drawing
   let sub: [number, number][] = [], round: [number, number][] = [], straight = 0;
   const end = (shut: boolean) => {
     if (sub.length > 1) {
@@ -307,10 +308,40 @@ function ruled(out: Mark[], path: ArrayLike<number> & object, m: Matrix, stroke:
     else return;
   }
   end(false);
+  if (!stroke || n > 200) panel(out, path, n, m);
   // a box with round corners: its sides go on to where they would meet
   if (!stroke || round.length < 8) return;
   const xs = round.map((p) => p[0]), ys = round.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   if (straight > 1.2 * (x1 - x0 + y1 - y0)) out.push([x0, y0, x1, y0], [x0, y1, x1, y1], [x0, y0, x0, y1], [x1, y0, x1, y1]);
+}
+
+/** A coloured ground behind a stretch of text, or an ornamental frame around it: as high as three lines and more. */
+function panel(out: Mark[], path: ArrayLike<number>, n: number, m: Matrix): void {
+  const xs: number[] = [], ys: number[] = [];
+  for (let i = 0; i < n; ) {
+    const op = path[i++], size = op === 0 || op === 1 ? 2 : op === 2 ? 6 : op === 3 ? 4 : 0;
+    if (size) { const j = i + size - 2; xs.push(path[j] * m[0] + path[j + 1] * m[2] + m[4]); ys.push(path[j] * m[1] + path[j + 1] * m[3] + m[5]); }
+    i += size;
+  }
+  if (xs.length < 4 || n > 60000) return;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const x of xs) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+  for (const y of ys) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const room = 0.2 * Math.min(x1 - x0, y1 - y0);
+  if (y1 - y0 < 40 || x1 - x0 < 60) return;
+  if (xs.length > 60) {
+    // a frame of dashes, dots or leaves: all of it lies along the four sides
+    const band = Math.max(4, 0.4 * room), on = [0, 0, 0, 0];
+    for (const [i, x] of xs.entries()) {
+      const far = [x - x0, x1 - x, ys[i] - y0, y1 - ys[i]], k = far.indexOf(Math.min(...far));
+      if (far[k] > band && !(Math.min(far[0], far[1]) < room && Math.min(far[2], far[3]) < room)) return;
+      on[k]++;
+    }
+    if (on.every((c) => c >= 6)) out.push([x0, y0, x1, y1, 2]);
+    return;
+  }
+  // every corner of it lies at two of its sides, or near them
+  if (xs.every((x, i) => Math.min(x - x0, x1 - x) < room + 0.1 && Math.min(ys[i] - y0, y1 - ys[i]) < room + 0.1)) out.push([x0, y0, x1, y1, 2]);
 }
 
 /** How far right the body of a letter goes. What hangs over the headline or under the foot does not fill a space. */

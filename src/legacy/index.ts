@@ -2,9 +2,17 @@
 import { compose, STRAY } from "./compose.js";
 import type { LanguageModel } from "./language.js";
 import type { ShapeReader } from "./shape.js";
-import { bowed, looksLatin, LOST, Solver, type Solution } from "./solve.js";
+import { bowed, UNNAMED, looksLatin, LOST, Solver, type Solution } from "./solve.js";
 import { boxOf } from "./shape.js";
 import type { Glyph, LegacyDocument } from "./types.js";
+
+/** A character that is no text must never leave the converter. */
+const CONTROL = new RegExp(UNNAMED.source, "g");
+
+/** Words so short that only their being words of every page tells them from the end of a longer one. */
+const SMALL = /^(?:का|की|के|को|में|से|ने|पर|ही|भी|है|हैं|था|थी|थे|तो|कि|या|और|एक|यह|वह|जो|इस|उस|तक|बाद|लिए|पास|बहुत|नहीं)$/;
+/** Letters that are spoken with a vowel: a joined letter counts once. */
+const syllables = (s: string) => s.match(/[\u0904-\u0939](?!\u094d)/g)?.length ?? 0;
 
 export interface Rescue {
   /** One paragraph per line; words it is unsure of stand in ⟦ ⟧. */
@@ -168,6 +176,18 @@ export function rescue(doc: LegacyDocument, reader: ShapeReader, models: Languag
   const room: number[] = [];
   for (const p of doc.paragraphs) for (let i = 1; i < p.length; i++) { const r = isDanda(p[i + 1]) ? null : roomy(p, i); if (r !== null) room.push(r); }
   const usual = room.sort((a, b) => a - b)[room.length >> 1] ?? 0;
+  /** The letters read so far and those from `at` on: two known words that make no word together, with a hair of space between them. */
+  const twoWords = (w: number[], p: Glyph[], at: number): boolean => {
+    const right: number[] = [];
+    for (let i = at; i < p.length && p[i].code !== -1 && (i === at || !p[i].thin); i++) right.push(solver.indexOf(p[i].font, p[i].code));
+    const say = (c: number[]) => compose(c.map((k) => solution.codes[k]?.label ?? "")), a = say(w), b = say(right), ab = say([...w, ...right]);
+    if (a.bad || b.bad) return false;
+    const last = a.text.match(/[\u0900-\u0963]+$/)?.[0] ?? "", first = b.text.match(/^[\u0900-\u0963]+/)?.[0] ?? "", whole = last + first;
+    if (syllables(last) < 2 || known(last) === -Infinity) return false;
+    if (/^\(/.test(b.text)) return true;
+    if (/^[क-ह]्[क-ह][ा-ौं]*$/.test(first)) return false; // one joined letter: more likely the end of the word before
+    return (/^[वन]$/.test(first) || SMALL.test(first) || (syllables(first) >= 3 && known(first) > -Infinity)) && known(ab.text.includes(whole) ? whole : ab.text) === -Infinity;
+  };
   let words = 0, unsure = 0;
   const lines: string[] = [], made: NonNullable<Rescue["made"]> = [];
   for (const [paragraph, p] of doc.paragraphs.entries()) {
@@ -187,13 +207,13 @@ export function rescue(doc: LegacyDocument, reader: ShapeReader, models: Languag
     let w: number[] = [], unread = false, odd = false, glued = false;
     const end = () => {
       if (!w.length) return;
-      const joint = compose(w.map((c) => solution.codes[c].label)), { bad } = joint, raw = bow(joint.text);
+      const joint = compose(w.map((c) => solution.codes[c].label)), { bad } = joint, raw = bow(joint.text).replace(CONTROL, LOST);
       words++;
       // a bare figure or stop in a font that could not be read is still what it says
       const hurt = w.some((c) => solver.hurt.has(c)), lost = (unread && !raw) || (hurt && !raw.replaceAll(LOST, "").replaceAll(STRAY, ""));
       // half a letter that stands alone before a number is the drawing of a bullet: it is left out, and the number marked
       if (/^([\u0915-\u0939]\u094d)+$|^ि$/.test(raw) && /^\(?[0-9०-९]{1,3}[.)]?/.test(ahead())) { stray = true; w = []; return; }
-      const doubt = stray || lost || hurt || (unread && !/^[\d\s.,:;()\-–/]*$/.test(raw)) || (odd && looksLatin([raw]) < 1) || bad > 0 || doubtful(w, raw);
+      const doubt = stray || lost || hurt || raw.includes(LOST) || (unread && !/^[\d\s.,:;()\-–/]*$/.test(raw)) || (odd && looksLatin([raw]) < 1) || bad > 0 || doubtful(w, raw);
       if (doubt) unsure++;
       // a word nothing is known of leaves a mark, not a hole
       const text = lost ? STRAY : visarga(raw.replaceAll(STRAY, "").replaceAll(LOST, STRAY), models, sanskrit || (/[:ः]$/.test(raw) && /^[।॥]/.test(ahead()))).replace(/(?<=[०-९])[॰0]|[॰0](?=[०-९])/g, "०");
@@ -218,6 +238,7 @@ export function rescue(doc: LegacyDocument, reader: ShapeReader, models: Languag
         glued = tight && !!g.turn && /[\u0900-\u0963]-⟧?$/.test(out[out.length - 1] ?? "");
         continue;
       }
+      if (g.thin && w.length && twoWords(w, p, at)) end();
       if (!w.length) from = at;
       w.push(solver.indexOf(g.font, g.code));
       if (solver.kinds.get(g.font) === "unread") unread = true;
