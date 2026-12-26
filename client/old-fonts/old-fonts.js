@@ -442,12 +442,49 @@ function show(r, about) {
 
 /* ------------------------------------------------ on to the studio */
 
-function bring() {
-  return el('div', [
-    el('p', `${say('bringHow')}${DATA.trialDays > 0 ? ` ${say('bringTrial', { n: DATA.trialDays })}` : ''}`),
-    el('a.btn', say('bring'), { href: '/studio?signup' }),
-  ]);
+/* The studio is the same site, so it can read what this page keeps in the browser: the file, in a database of its own,
+ * and a line that says it is there. studio/src/import/bring.ts offers it, and deletes it. */
+const KEPT = { db: 'beuk-bring', store: 'book', line: 'beuk.bring.v1', day: 86_400_000 };
+
+function kept(work) {
+  return new Promise((done, fail) => {
+    const open = indexedDB.open(KEPT.db, 1);
+    open.onupgradeneeded = () => open.result.createObjectStore(KEPT.store);
+    open.onerror = open.onblocked = () => fail(open.error);
+    open.onsuccess = () => {
+      const db = open.result, tx = db.transaction(KEPT.store, 'readwrite');
+      tx.oncomplete = () => { db.close(); done(); };
+      tx.onabort = tx.onerror = () => { db.close(); fail(tx.error); };
+      work(tx.objectStore(KEPT.store));
+    };
+  });
 }
+
+function bring() {
+  const go = el('a.btn', say('bring'), { href: '/studio?signup&then=bring' }), told = el('p.small', say('bringKeep'), { role: 'status' });
+  go.addEventListener('click', async (e) => {
+    if (go.dataset.kept || !held) return;
+    e.preventDefault();
+    try {
+      const fonts = await Promise.all(held.fonts.map(async (f) => ({ name: f.name.replace(/\.\w+$/, ''), data: new Uint8Array(await f.arrayBuffer()) })));
+      await kept((s) => s.put({ file: held.file, fonts }, 'book'));
+      localStorage.setItem(KEPT.line, JSON.stringify({ name: held.file.name, at: Date.now() }));
+      location.assign(go.href);
+    } catch {
+      // no room, or a private window that keeps nothing
+      go.dataset.kept = 'no';
+      go.href = '/studio?signup';
+      go.textContent = say('openBeuk');
+      told.textContent = say('bringFailed');
+    }
+  });
+  return el('div', [el('p', `${say('bringHow')}${DATA.trialDays > 0 ? ` ${say('bringTrial', { n: DATA.trialDays })}` : ''}`), go, told]);
+}
+/** A book nobody came to fetch for a day is deleted. */
+try {
+  const line = localStorage.getItem(KEPT.line);
+  if (line && !(Date.now() - JSON.parse(line).at < KEPT.day)) { localStorage.removeItem(KEPT.line); kept((s) => s.delete('book')).catch(() => {}); }
+} catch { /* nothing is kept in this window */ }
 
 /* ------------------------------------------------ the sample */
 
