@@ -76,3 +76,26 @@ describe("a printed table's columns", () => {
     expect(text).not.toContain('min-width: ' + held(printed(PEOPLE))[0]);
   });
 });
+
+/* BEUK:keepnext — a caption stays on the page of the table or the formula under it: the paragraph right above one carries
+   class "keep-next" and break-after: avoid. Read from the text, so nothing new is stored in a book. */
+describe('a caption stays with what it names', () => {
+  const T = ['::: table header', '| Name | Port |', '| Henrik | Trieste |', ':::'].join('\n');
+  const F = ['::: center', 'Δα = Δλ · sin(φ) **(1.1)**', ':::'].join('\n');
+  const kept = (html: string) => [...html.matchAll(/<p([^>]*)>((?:(?!<\/p>)[\s\S])*)<\/p>/g)].filter((m) => /\bkeep-next\b/.test(m[1]!)).map((m) => m[2]!.replace(/<[^>]*>/g, ''));
+  it('a line all in bold, or a numbered caption, above a table', () => {
+    for (const line of ['**List of plates**', '**तालिका 1.१ — अभिलेखीय समन्वय**', 'Table 3. Ports of call', '*Table IV: Ports of call*', '**جدول ۱.۱ — سفری رجسٹر**']) {
+      const html = printed(`Some prose first, a sentence.\n\n${line}\n\n${T}\n\nMore prose.`);
+      expect(kept(html), line).toEqual([line.replace(/\*/g, '')]);
+      expect(html).toMatch(/<p[^>]*style="break-after: avoid; page-break-after: avoid"/);
+    }
+  });
+  it('a numbered caption above a formula', () => {
+    expect(kept(printed(`Prose.\n\n**समीकरण 1.1 — Geodetic Azimuth**\n\n${F}\n\nProse.`))).toEqual(['समीकरण 1.1 — Geodetic Azimuth']);
+  });
+  it('prose above a table, a bold line above prose, a centred line that is no formula: as before', () => {
+    expect(kept(printed(`He laid the list on the table.\n\n${T}`))).toEqual([]);
+    expect(kept(printed(`**Table 1. Ports**\n\nHe laid the list down.\n\n**Vienna**\n\nIt rained.`))).toEqual([]);
+    expect(kept(printed(`**Vienna**\n\n::: center\nThe end of the line\n:::`))).toEqual([]);
+  });
+});

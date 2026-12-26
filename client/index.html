@@ -61474,7 +61474,7 @@
         const capLines = Math.max(2, Math.floor((H * 0.5 - lineH) / lineH));
         const colOf = (r, f) => Math.max(0, Math.floor(((rtl ? f.right - r.right : r.left - f.left) + PIV_GAP / 2) / step));
         const BLOCKS = "p, li, h1, h2, h3, h4, h5, h6, blockquote, figure, header, dd, dt, pre, table, div";
-        const keepNext = (el) => !!el && (/^H[1-6]$/.test(el.tagName) || /\b(inhead|chapter-opening|pre-break|endnotes-h|chapter-number|part-kicker)\b/.test(el.className || ""));
+        const keepNext = (el) => !!el && (/^H[1-6]$/.test(el.tagName) || /\b(inhead|chapter-opening|pre-break|endnotes-h|chapter-number|part-kicker|keep-next)\b/.test(el.className || ""));
         const keepPrev = (el) => !!el && /\bscene-break\b/.test(el.className || "");
         const splittable = (el) => !!el && /^(P|BLOCKQUOTE)$/.test(el.tagName) && !el.closest("header, figure");
         /* Every line on every column: text fragments and pictures, grouped
@@ -61768,7 +61768,7 @@
           const runOns = printPoemRunOns(printSecs); /* BEUK:poemprint */
           const mg = printMargins(state.printTrim), measure = (tr.w - mg.inside - mg.outside) * 72 / printBaseFontPt(); /* BEUK:printtables */
           pairs = printSecs
-            .map((s, k) => { const ao = printAcrossOpts(s); const pbg = poemBgOf(s); /* BEUK:poemmode */ return { s: s, ao: ao, html: '<section class="print-sec' + (s.kind === "body" ? " chapter-sec" : "") + (printIsDisplaySec(s) ? " display-sec" : "") + (isPairedSpread(s) ? " spread-sec" : "") + (pbg ? " poem-sec poem-bg-" + pbg : "") + (runOns.has(s) ? " poem-run" : printPoemNext(s) ? " poem-next" : "") + '" id="ps-' + k + '"' + printStartAttr(s) + '>\n' + printTablesHtml(printPressHtml(printPagedLayer(s, printUnlink(sectionHtml(s, true, true, tocTo && isTocLike(s) ? Object.assign({}, ao, { tocHref: tocTo }) : ao)))), measure) + "\n</section>" }; });
+            .map((s, k) => { const ao = printAcrossOpts(s); const pbg = poemBgOf(s); /* BEUK:poemmode */ return { s: s, ao: ao, html: '<section class="print-sec' + (s.kind === "body" ? " chapter-sec" : "") + (printIsDisplaySec(s) ? " display-sec" : "") + (isPairedSpread(s) ? " spread-sec" : "") + (pbg ? " poem-sec poem-bg-" + pbg : "") + (runOns.has(s) ? " poem-run" : printPoemNext(s) ? " poem-next" : "") + '" id="ps-' + k + '"' + printStartAttr(s) + '>\n' + printKeepHtml(printTablesHtml(printPressHtml(printPagedLayer(s, printUnlink(sectionHtml(s, true, true, tocTo && isTocLike(s) ? Object.assign({}, ao, { tocHref: tocTo }) : ao)))), measure)) + "\n</section>" }; });
         } finally { printNotesAtFootNow = false; printLayoutNow = false; }
         /* A Large Print edition says so in the book itself, in the
            position the typesetter controls: the colophon carries the
@@ -62054,6 +62054,28 @@
             return "<" + tag + at + (css.length ? ' style="' + css.join("; ") + '"' : "") + ">";
           }));
         });
+      }
+      /* BEUK:keepnext — a caption stays on the page of what it names. The paragraph right above a table, or right above a
+         formula (centred lines with a sign of mathematics in them), is its caption when all of it is bold or italic, or when
+         it opens as a numbered caption does ("Table 1.2 — …", "तालिका १.१ — …"); above a formula it must be numbered. It
+         gets class "keep-next" and break-after: avoid, in the print interior only. Read from the text as it stands: Word's
+         own "keep with next" is not stored in a book. */
+      const PRINT_CAPTION_RE = /^[\p{L}\p{M}\u200C\u200D.]+\s+(?:(?:\p{Nd}+|\p{L}\p{M}*(?=[.\-–]\p{Nd}))(?:[.\-–]\p{Nd}+)*\s*[.:—–-]|[IVXLC]+\s*[.:])\s*\S/u;
+      function printKeepHtml(html) {
+        let out = "", done = 0;
+        for (const m of html.matchAll(/<\/p>\s*<div class="(tbl|align-center)(?=[" ])/g)) {
+          const from = html.lastIndexOf("<p", m.index), open = /^<p(?: class="([^"]*)")?>/.exec(html.slice(from, from + 200));
+          if (!open || from < done) continue;
+          const inner = html.slice(from + open[0].length, m.index).replace(/<a class="noteref"[\s\S]*?<\/a>/g, "").trim();
+          const text = inner.replace(/<[^>]*>/g, "").trim(), numbered = PRINT_CAPTION_RE.test(text);
+          if (!text || text.length > 200) continue;
+          const formula = () => /[=≈≠≤≥∑∏∫√±]/.test(html.slice(m.index + m[0].length, html.indexOf("</div>", m.index)).replace(/<[^>]*>/g, "").replace(/^[^>]*>/, ""));
+          const whole = /^<(strong|em)>(?:(?!<\/\1>)[\s\S])*<\/\1>$/.test(inner);
+          if (m[1] === "tbl" ? !numbered && !whole : !numbered || !formula()) continue;
+          out += html.slice(done, from) + '<p class="' + (open[1] ? open[1] + " " : "") + 'keep-next" style="break-after: avoid; page-break-after: avoid">';
+          done = from + open[0].length;
+        }
+        return out + html.slice(done);
       }
       /* ==== /BEUK:printtables ==== */
       function printPressHtml(html) {

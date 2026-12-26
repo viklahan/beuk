@@ -47,11 +47,13 @@ An index at the end of an EPUB used to be left out when the book was brought in.
 in as a page at the back, as it does from a Word file. The index of first lines that Beuk makes for a poetry book is still
 made afresh, not copied.
 
-## 2026-12-26 — Printed tables keep names whole
+## 2026-12-26 — Printed tables keep names whole, and captions beside them
 
 In a printed book, a narrow column beside long sentences could break a name in the middle, "Henri" on one line and "k" on the
 next. A column now keeps room for its longest word, and a word is broken only where the page has no room for it. A table with
 long words in its header no longer runs past the edge of the text at the usual type size.
+
+The caption above a table, and a numbered one above a formula, now stays on the same page as what it names.
 
 ## 2026-12-26 — Old-font books come out in better order
 

@@ -6349,6 +6349,15 @@ Table 3. Tonnage by port, 1921
   line after the first row that is not a row is set as an ordinary block
   after the table, in order. Every row line belongs to the one table. A
   fence with no row at all sets its lines as paragraphs.
+- **Column widths in print** (`printTablesHtml`): the stylesheet lets a cell break any word, so a column's least width is one
+  letter. The print interior reckons how Chromium will share the page among the columns and, only where a word would break,
+  holds columns to their longest word (`min-width` in ems on the first row, header words then breakable), choosing the set
+  that breaks the fewest words and never adding up to more than the text area. Widths are reckoned from the letters
+  (`printTextEm`), not measured, so the print HTML does not depend on the machine's fonts. The EPUB is not touched: its page
+  has no known width. Word's own column widths (`w:tblGrid`) are not kept.
+- **Captions in print** (`printKeepHtml`): the paragraph right above a table (all bold or italic, or a numbered caption), or a
+  numbered caption right above a formula, gets `class="keep-next"` and `break-after: avoid`. It is read from the text; Word's
+  "keep with next" is not stored. `deploy/renderer/footnotes.mjs` has its own list of such classes.
 - **Header**: only `::: table header` makes the first row the header row.
 - **Markup**, on every surface (preview, print, EPUB):
   `div.tbl > table > caption / thead th[scope=col] / tbody td`. Three
