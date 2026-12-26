@@ -50,7 +50,7 @@ import puppeteer from 'puppeteer-core';
 import { planSections, needsFinishing, withPageMap, startPages, blanksFor, stampable, finalHtml, stampCss, stampSpreads } from './spreads.mjs';
 import { bleedConfig, applyBleed } from './bleed.mjs';
 import { headsConfig, withHeadsCss, pageHeads, headTexts, headsDocument, stampHeads, pageCountOf } from './heads.mjs';
-import { footnoteConfig, measureNotes, settleFootnotes, placedHtml, misplaced, withRefMap, readDests, placementsIn, stampFootnotes, footnoteHeader, FALLBACK } from './footnotes.mjs';
+import { footnoteConfig, measureNotes, readNoteInk, settleFootnotes, placedHtml, misplaced, withRefMap, readDests, placementsIn, stampFootnotes, footnoteHeader, FALLBACK } from './footnotes.mjs';
 
 import { typesetConfig, typesetBook, typesetHtml, typesetNotes, typesetMisfits, typesetHeader, printScale, shrinkingSection, scaleLines, typesetUntil } from './typeset.mjs';
 
@@ -267,7 +267,7 @@ async function printBook(given, asked, account, last) {
           const left = () => Math.min(started + TIMEOUT_MS * TYPESET_SHARE, until) - Date.now();
           if (left() < 500) return lapse('time');
           if (!notes && footnoteConfig(given)) {
-            notes = await measureNotes({ html: given, render: (h) => { passes += 1; return printDoc(h); } });
+            notes = await measureNotes({ html: given, render: (h) => { passes += 1; return printDoc(h); }, ink: () => readNoteInk(printDoc.page) });
           }
           const page = await openPage();
           try {
@@ -305,6 +305,7 @@ async function printBook(given, asked, account, last) {
           deadline: from + TIMEOUT_MS * FOOTNOTE_SHARE,
           log: (m) => console.log(m),
           notes,
+          ink: () => readNoteInk(printDoc.page),
           skip: set ? new Set([...set.sections.keys(), ...returned]) : null,
           memory: settled,
         });

@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, decodePDFRawStream, type PDFObject } from 'pdf-lib';
+// @ts-expect-error — a plain ES module of the renderer, no type declarations
+import * as fn from '../deploy/renderer/footnotes.mjs';
 // @ts-expect-error — a plain ES module of the renderer, no type declarations
 import { pageCountOf } from '../deploy/renderer/heads.mjs';
 // @ts-expect-error — a plain ES module of the renderer, no type declarations
@@ -470,5 +474,121 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
       assert.match(set.typeset!, /^off; reason=time$/);
       assert.deepEqual(set.pages, plain.pages);
     } finally { slow.proc.kill(); }
+  });
+});
+
+/* ------------------------------ the ink of the notes at the foot of a page ------------------------------ */
+
+/** Notes in scripts whose letters reach out of their line, each with the face its books are set in. */
+const FACES = { ur: ['Noto Nastaliq Urdu', 'notonastaliqurdu/Noto_Nastaliq_Urdu-normal-400.ttf'], ks: ['Amiri', 'amiri/Amiri-normal-400.ttf'] } as const;
+const NOTE_TEXTS = {
+  ur: ['مرکز کی گواہی: گمشدہ تختی کا عکس کھاتے کے ساتھ رکھا گیا۔', 'چار سطحی دائیں سے بائیں فہرست کی جانچ مکمل ہوئی، اور کتاب کے آخر میں کثیر قالب آزمائشی نوٹ شامل کیے گئے؛ لکیر کے نیچے کسی حرف کی کشش کٹنی نہیں چاہیے۔ یہ حاشیہ جان بوجھ کر لمبا رکھا گیا ہے تاکہ دو صفحوں پر تقسیم ہو۔ گنگا کے کنارے ایک گاؤں میں کاتب نے لکھا۔',
+    'ٹیلی ٹائپ مرکز، گھنٹے کی گونج۔'],
+  ks: ['کٲشُر طباعت نوٹ: گۄڈنیُک حاشیہٕ، روٲنی تہٕ علامتہٕ جانچنہٕ آمٕژ۔', 'مرکزٕچ دستاویز تہٕ حوالہٕ نمبر: یہِ حاشیہٕ چھُ زیوٗٹھ تھاونہٕ آمُت تاکہِ دۄن صفحن پؠٹھ تقسیم گژھِ۔ کتابہِ ہٕنٛدِس آخرس منٛز چھِ آزمایشی نوٹ شامل کرنہٕ آمٕتؠ، تہٕ کُنہِ حرفُک کانٛہہ حصہٕ گژھِ نہٕ ژٹنہٕ یُن۔ ' + 'مرکزٕچ دستاویز تہٕ حوالہٕ نمبر، ہٕنٛدِس آخرس منٛز کٲشُر علامتہٕ گۄڈنیُک صفحہٕ۔ '.repeat(6),
+    'منظر تصدیٖق: ورق ۱۰۔'],
+};
+const INK = { trimW: 396, trimH: 300, top: 40, bottom: 54, inside: 45, outside: 45, pitch: 20, noteLine: 11.7, rtl: true, justify: true, cap: 0.5, orphans: 3, widows: 3 };
+/** A book of one section with these notes, as the studio writes it. */
+const inkBook = (lang: string, face: readonly [string, string] | null, texts: string[]) => `<!DOCTYPE html><html lang="${lang}"${face ? ' dir="rtl"' : ''}><head><meta charset="utf-8"/>
+<meta name="beuk-footnotes" content="${JSON.stringify({ ...INK, rtl: !!face }).replace(/"/g, '&quot;')}"/><style>
+${face ? `@font-face { font-family: '${face[0]}'; src: url(data:font/ttf;base64,${readFileSync(path.join(REPO, 'client/assets/fonts', face[1])).toString('base64')}); }` : ''}
+body { font-family: ${face ? `'${face[0]}', ` : ''}'Liberation Serif', 'DejaVu Serif', serif; }
+.beuk-fn-doc .fn-note { font-size: 9pt; line-height: 11.7pt; text-indent: 0; margin: 0; padding: 0; text-align: justify; } .beuk-fn-doc .fn-note sup { line-height: 0; } .fn-num { margin-inline-end: 0.3em; }
+</style></head><body><section class="print-sec" id="ps-0"><p>x</p><div class="endnotes fn-page">${texts.map((t, i) => `<p class="endnote" id="n${i}"><a class="note-back" href="#r${i}"><sup>${i + 1}</sup></a> ${t}</p>`).join('')}</div></section></body></html>`;
+
+describe('the ink of the notes', { skip }, () => {
+  interface Tab { setContent(h: string, o: object): Promise<void>; pdf(o: object): Promise<Uint8Array>; goto(u: string): Promise<unknown>; setViewport(v: object): Promise<void>; screenshot(): Promise<Uint8Array>; evaluate<T>(f: string): Promise<T>; close(): Promise<void> }
+  let browser: { newPage(): Promise<Tab>; close(): Promise<void> }, dir = '';
+  before(async () => {
+    dir = mkdtempSync(path.join(tmpdir(), 'beuk-ink-'));
+    const puppeteer = createRequire(path.join(REPO, 'deploy/renderer/server.mjs'))('puppeteer-core');
+    browser = await (puppeteer.default ?? puppeteer).launch({ executablePath: CHROMIUM, headless: true, pipe: true, args: ['--no-sandbox', '--font-render-hinting=none'] });
+  });
+  after(async () => { await browser?.close(); if (dir) rmSync(dir, { recursive: true, force: true }); });
+  const paper = async (html: string): Promise<Uint8Array> => { const p = await browser.newPage(); try { await p.setContent(html, { waitUntil: 'load' }); return await p.pdf({ preferCSSPageSize: true, printBackground: true }); } finally { await p.close(); } };
+  /** The first page of a file, as the browser's own reader draws it. */
+  let files = 0;
+  const picture = async (pdf: Uint8Array): Promise<string> => {
+    const f = path.join(dir, `${files++}.pdf`), p = await browser.newPage();
+    writeFileSync(f, pdf);
+    try {
+      await p.setViewport({ width: 1200, height: 780 });
+      await p.goto(pathToFileURL(f).href + '#toolbar=0&navpanes=0&zoom=200');
+      let last = '', now = '';
+      for (let k = 0; k < 80; k++) {
+        await new Promise((ok) => setTimeout(ok, 250));
+        now = Buffer.from(await p.screenshot()).toString('base64');
+        if (now === last && now.length > 12000) break; // (drawn: still, and more than a blank window)
+        last = now;
+      }
+      return now;
+    } finally { await p.close(); }
+  };
+  /** How many dots of ink `a` has where `b` has none within `reach` dots, and the other way round, and `a` has in all. */
+  const apart = async (a: string, b: string, reach = 2): Promise<[number, number, number]> => {
+    const p = await browser.newPage();
+    try {
+      return await p.evaluate(`(async () => {
+        const ink = async (b64) => { const i = new Image(); i.src = 'data:image/png;base64,' + b64; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0);
+          const d = x.getImageData(0, 0, c.width, c.height).data, at = (n) => (d[n * 4] + d[n * 4 + 1] + d[n * 4 + 2]) / 3; return { w: c.width, h: c.height, at }; };
+        const [a, b] = [await ink('${a}'), await ink('${b}')];
+        const lone = (p, q) => { let n = 0, all = 0; for (let y = 12; y < p.h - 2; y++) for (let x = 210; x < p.w - 210; x++) { if (p.at(y * p.w + x) > 90) continue; all++; let near = false; for (let dy = -${reach}; dy <= ${reach} && !near; dy++) for (let dx = -${reach}; dx <= ${reach}; dx++) if (q.at((y + dy) * p.w + x + dx) < 170) { near = true; break; } if (!near) n++; } return [n, all]; };
+        const [x, all] = lone(a, b), [y] = lone(b, a); return [x, y, all]; })()`);
+    } finally { await p.close(); }
+  };
+  /** The notes measured as the renderer measures them, shared out over the pages, stamped on blank ones. */
+  const stamped = async (html: string, own: Map<number, number[]>, pages: number) => {
+    const tab = await browser.newPage();
+    try {
+      const made = await fn.measureNotes({ html, render: async (h: string) => { await tab.setContent(h, { waitUntil: 'load' }); return Buffer.from(await tab.pdf({ preferCSSPageSize: true, printBackground: true })); }, ink: () => fn.readNoteInk(tab) });
+      const heights = made.secs[0].heights, placement = fn.assignNotes(own, heights, made.cfg, pages);
+      const book = await PDFDocument.create();
+      for (let k = 0; k < placement.length; k++) book.addPage([INK.trimW, INK.trimH]);
+      const { pdf } = await fn.stampFootnotes(await book.save(), made.notesPdf, [{ start: 0, placement, notes: heights, ids: [] }], made.cfg);
+      return { pdf: pdf as Uint8Array, placement, cfg: made.cfg, heights };
+    } finally { await tab.close(); }
+  };
+  const onePage = async (pdf: Uint8Array, k: number) => { const d = await PDFDocument.load(pdf), o = await PDFDocument.create(); o.addPage((await o.copyPages(d, [k]))[0]); return o.save(); };
+
+  for (const lang of ['ur', 'ks'] as const) test(`no ink of a note in ${lang === 'ur' ? 'Nastaliq' : 'Kashmiri'} is cut, whole or divided over pages, and none touches other ink`, async () => {
+    const html = inkBook(lang, FACES[lang], NOTE_TEXTS[lang]);
+    const { pdf, placement, cfg, heights } = await stamped(html, new Map([[0, [0, 1, 2]]]), 1);
+    assert.ok(cfg.noteLine > INK.noteLine, `lines ${cfg.noteLine} pt apart`);
+    const divided = placement.flatMap((p: { frags: Array<{ whole: boolean; to: number; from: number }> }) => p.frags).filter((f: { whole: boolean; to: number; note: number }) => !f.whole || f.to * cfg.noteLine < heights[f.note].h - 1);
+    assert.equal(divided.length, 2, 'the long note stands on two pages');
+    for (let k = 0; k < placement.length; k++) {
+      const { frags, area, continued } = placement[k], bottom = INK.bottom + area - cfg.sep;
+      // the same notes on the same spot, printed on one page with nothing to cut them; of a divided one, the other page's lines unseen
+      const x = 45, rule = continued ? 306 : Math.max(36, 306 * 0.3);
+      let y = INK.trimH - bottom;
+      const notes = fn.sectionNotes(html), parts = frags.map((f: { note: number; from: number; to: number; h: number }) => { const top = y - f.from * cfg.noteLine; y += f.h; return `<div class="fn-note" data-from="${f.from}" data-to="${f.to}" style="position: absolute; left: ${x}pt; width: 306pt; top: ${top}pt; line-height: ${cfg.noteLine}pt">${notes[f.note].body}</div>`; });
+      const ideal = html.replace('</head>', `<style>@page { size: ${INK.trimW}pt ${INK.trimH}pt; margin: 0; } html, body { margin: 0; } .off { color: transparent; }</style></head>`)
+        .replace(/<body>[\s\S]*<\/body>/, `<body class="beuk-fn-doc"><div style="position: relative; height: ${INK.trimH - 2}pt">${parts.join('')}<div class="rule" style="position: absolute; height: .5pt; background: #000; width: ${rule}pt; left: ${x + 306 - rule}pt; top: ${INK.trimH - bottom - cfg.sep * 0.45 - 0.25}pt"></div></div></body>`);
+      /** Printed with only the lines that `see` lets be seen (g: the line's place on the page). */
+      const only = async (see: string, rule = true) => {
+        const tab = await browser.newPage();
+        try {
+          await tab.setContent(rule ? ideal : ideal.replace('</style></head>', ' .rule { display: none; }</style></head>'), { waitUntil: 'load' });
+          await tab.evaluate(`let before = 0; document.querySelectorAll('.fn-note').forEach((n) => { const top = n.getBoundingClientRect().top, line = parseFloat(getComputedStyle(n).lineHeight), from = +n.dataset.from, to = +n.dataset.to;
+            for (const t of [...n.childNodes].filter((c) => c.nodeType === 3)) t.replaceWith(...t.data.split(/( )/).map((w) => { if (w === ' ' || !w) return document.createTextNode(w); const s = document.createElement('span'); s.textContent = w; return s; }));
+            for (const s of n.querySelectorAll('span')) { const r = s.getBoundingClientRect(), l = Math.floor(((r.top + r.bottom) / 2 - top) / line), g = before + l - from; if (!(l >= from && l < to && (${see}))) s.classList.add('off'); } before += to - from; })`);
+          return picture(await onePage(await tab.pdf({ preferCSSPageSize: true, printBackground: true }), 0));
+        } finally { await tab.close(); }
+      };
+      const got = await picture(await onePage(pdf, k));
+      const [lost, extra, ink] = await apart(await only('true'), got);
+      assert.ok(ink > 2000, `page ${k}: ${ink} dots of ink to compare`);
+      assert.ok(lost <= ink * 0.001 && extra <= ink * 0.001, `page ${k}: of ${ink} dots of ink ${lost} cut, ${extra} that belong to nothing here`);
+      // every other line on its own: neither has ink where the other has some
+      const [free, , all] = await apart(await only('g % 2 === 0', false), await only('g % 2 === 1', false), 0);
+      assert.ok(all > 500 && all === free, `page ${k}: lines ${cfg.noteLine} pt apart share ${all - free} dots`);
+    }
+  });
+
+  test('notes whose letters keep to their lines are set and drawn as they always were', async () => {
+    const html = inkBook('en', null, ['The harbour book, kept in “Quay Street”, Âge Édition, folio (12).', 'A second note, long enough to run over the end of its line and on to the next: pages, quires, gatherings and signatures, all of them (jugged).']);
+    const { cfg, heights } = await stamped(html, new Map([[0, [0, 1]]]), 1);
+    assert.equal(cfg.noteLine, INK.noteLine);
+    assert.ok(heights.every((h: { around?: number }) => h.around === undefined));
   });
 });
