@@ -45230,9 +45230,10 @@
         const ti = val("wzTitle"), de = val("wzDescription");
         return ti || de ? Object.assign(irAltJoin(ti, de), { title: ti, desc: de }) : null; /* title, desc: each as the file has it, for the tally */
       }
+      const RTF_OBJECT_RE = /\\(?:moMath|object)(?![a-zA-Z])/; /* BEUK:objects — a file with a formula or an object in it */
       function rtfRead(src) {
         const u8 = rtfRawUtf8(String(src || ""));
-        const objects = irRtfObjects(u8.text); /* BEUK:objects */
+        const objects = RTF_OBJECT_RE.test(u8.text) ? irRtfObjects(u8.text) : { text: u8.text, n: 0, lost: [] }; /* BEUK:objects */
         const s = objects.text;
         if (!/^\s*\{\\rtf/.test(s)) throw new Error("this is not an RTF file");
         const res = { pageParas: [], blocks: [], notes: [], aside: { headers: "", comments: "", deleted: "", hidden: "", listMarks: "", noteMarks: "" }, info: { title: "", author: "", subject: "" },
@@ -48674,7 +48675,7 @@
          can keep is taken out. A file with neither is handed back as it came. -> { text, n, lost } */
       function irRtfObjects(src, tally) {
         const out = { text: src, n: 0, lost: [] };
-        if (!/\\(?:moMath|object)(?![a-zA-Z])/.test(src)) return out;
+        if (!RTF_OBJECT_RE.test(src)) return out;
         const cp = Number((/\\ansicpg(\d+)/.exec(src.slice(0, 4000)) || [])[1]) || 1252, decoders = {};
         /* a group as a tree: { word: the control word it opens with, star, kids: groups and strings, words }; `end`: where it closes */
         const read = (from) => {
@@ -49483,6 +49484,8 @@
           const lit = fence || rawBox;
           let l = line;
           if (!l.trim()) { blockOpen = false; lastPipe = false; listOpen = false; kept.push(""); return; }
+          /* BEUK:notelabels — a manuscript in Markdown saved as .txt: its "[^1]" and "[^1]:" are a note's marks here too, as the book's side takes them (they were counted as characters "in the file, not in the book") */
+          if (!isMd && !lit) l = l.replace(/\[\^[^\]\s]+\]:?/g, " ");
           /* BEUK:breaksshown — Markdown's hard break written with a backslash before the newline: the backslash is the
              file's markup, and the book keeps it as its own mark of that break, which its side does not count either
              (lineBreakMarksOff). Taken off here where the book reads it as the mark: on a line of a paragraph or of a
