@@ -67,6 +67,6 @@ test('ci scope: the e2e list is every group book.mjs runs, and only the account 
   // Every page of the app a group opens on the server's own origin.
   const opened = new Set([...book.matchAll(/\.goto\([^)]*origin \+ '(\/[a-z-]+)/g)].map((m) => m[1]!));
   assert.ok(opened.has('/account'));
-  const pages = [...opened].filter((p) => /^\/(help|school|blog|byok|aris|grade|reset|privacy|terms|changelog|roadmap|status|bodega|homeport)$/.test(p));
+  const pages = [...opened].filter((p) => /^\/(help|school|blog|byok|aris|grade|old-fonts|reset|privacy|terms|changelog|roadmap|status|bodega|homeport)$/.test(p));
   assert.deepEqual(pages, [], 'e2e now opens a public page: give it a group in tools/ci/scope.mjs');
 });
