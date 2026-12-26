@@ -4,6 +4,26 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-26 — A free page that rescues books typed in old Indian fonts
+
+At beuk.studio/old-fonts, anyone can choose a Hindi, Marathi or Sanskrit file typed in Shree-Lipi, Kruti Dev or a font like
+them, and see its text come back in Unicode. It takes a PDF or a .docx. The first ten pages, or the first 3,000 words of a
+Word file, stand beside the page as printed, with the words to check marked. Tap a word to see it as printed, as the file
+holds it, and as rescued. You can copy that text or save it as .txt, without an account. The page also counts the pages, the
+words and the words to check in the whole book.
+
+The file is read in your browser, and the page cannot send it anywhere. If you choose to bring the whole book into Beuk, the
+page keeps the file in that browser while you sign up, and the studio then offers to import it. The copy is deleted when the
+import ends, or when you say no. A copy nobody asks for is deleted when you next open the studio or the page after a day. The
+privacy page now says so too.
+
+It cannot read a scan, or any script but Devanagari, and Sanskrit verse is its weak spot. When it cannot read a file it says
+why and what to do. The page is in English, Hindi and Marathi. Native readers are
+still checking the Hindi and Marathi, so please tell us if a line is wrong.
+
+Bringing such a book into the studio used to stop on some files with "the converted text and the file part ways". It no longer
+does.
+
 ## 2026-12-26 — Carelessly typed headings still make chapters
 
 In a book in an Indian language, a chapter's heading may now have extra spaces in it or a full stop at its end:

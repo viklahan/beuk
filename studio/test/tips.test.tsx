@@ -234,6 +234,14 @@ describe('the studio installs the one tooltip', () => {
     expect(window.beukTips!.textFor(titleBtn)).toBe((en as Record<string, string>)['img.removeFromSectionTitle']);
     expect(titleBtn.getAttribute('aria-label')).toBe((en as Record<string, string>)['img.removeFromSectionTitle']);
 
+    /* The host reads the new words in an effect, which runs just after the new language is on the page: when the pack
+       arrives after act() has ended, a look between the two finds React's fresh title still there. The host takes that
+       title and re-reads the open tip in one step, so the title being gone is the end of the switch. */
+    const switched = (code: string) => waitFor(() => {
+      expect(document.getElementById('curLang')!.textContent).toBe(code);
+      expect(titleBtn.hasAttribute('title')).toBe(false);
+    });
+
     // Show the absorbed-title tooltip while in English, then switch to German (de)
     window.beukTips!.show(titleBtn, 'focus');
     expect(document.getElementById('beukTip')!.textContent).toBe((en as Record<string, string>)['img.removeFromSectionTitle']);
@@ -241,7 +249,7 @@ describe('the studio installs the one tooltip', () => {
     await act(async () => {
       fireEvent.click(document.getElementById('btnSwitchDe')!);
     });
-    await waitFor(() => expect(document.getElementById('curLang')!.textContent).toBe('de'));
+    await switched('de');
     expect(document.getElementById('curLang')!.textContent).toBe('de');
     expect(document.documentElement.getAttribute('lang')).toBe('de');
     expect(titleBtn.hasAttribute('title')).toBe(false);
@@ -255,7 +263,7 @@ describe('the studio installs the one tooltip', () => {
     await act(async () => {
       fireEvent.click(document.getElementById('btnSwitchFr')!);
     });
-    await waitFor(() => expect(document.getElementById('curLang')!.textContent).toBe('fr'));
+    await switched('fr');
     expect(document.getElementById('beukTip')!.textContent).toBe(frPack['tips.theme']);
     expect(window.beukTips!.textFor(titleBtn)).toBe(frPack['img.removeFromSectionTitle']);
     expect(titleBtn.getAttribute('aria-label')).toBe(frPack['img.removeFromSectionTitle']);
@@ -264,7 +272,7 @@ describe('the studio installs the one tooltip', () => {
     await act(async () => {
       fireEvent.click(document.getElementById('btnSwitchAr')!);
     });
-    await waitFor(() => expect(document.getElementById('curLang')!.textContent).toBe('ar'));
+    await switched('ar');
     expect(document.documentElement.getAttribute('dir')).toBe('rtl');
     expect(document.getElementById('beukTip')!.textContent).toBe(arPack['tips.theme']);
     expect(window.beukTips!.textFor(titleBtn)).toBe(arPack['img.removeFromSectionTitle']);

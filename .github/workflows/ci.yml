@@ -118,7 +118,8 @@ jobs:
   # which needs Pillow (DESK_PYTHON). Here they run in Playwright's image (no apt; see the self-checks job), with
   # playwright-core from .github/actions/browser and a Pillow venv from uv's standalone Python (setup-python's CPython
   # has no working ssl module in this image; see the e2e job's lockcopy note). A skip here would be fake-green, so the
-  # job fails unless the TAP summary says "# skipped 0".
+  # job fails unless the TAP summary says "# skipped 0". The page /old-fonts, which condition-skips the same way, has
+  # its browser test here too.
   desk-browser:
     name: blog desk (browser)
     runs-on: ubuntu-latest
@@ -162,6 +163,20 @@ jobs:
           if ! grep -qx '# skipped 0' "$RUNNER_TEMP/desk.tap"; then
             grep -E '# SKIP' "$RUNNER_TEMP/desk.tap" || true
             echo "::error::a desk test was skipped here, where its browser and Pillow are installed"
+            exit 1
+          fi
+      - name: the old-font page in a browser
+        if: always()
+        run: >-
+          node --no-wasm-code-gc --import tsx --test
+          --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=tap --test-reporter-destination="$RUNNER_TEMP/old-fonts.tap"
+          tests/old-fonts-browser.test.ts
+      - name: the old-font page, nothing skipped
+        if: always()
+        run: |
+          if ! grep -qx '# skipped 0' "$RUNNER_TEMP/old-fonts.tap"; then
+            echo "::error::the old-font page's browser test was skipped here, where its browser is installed"
             exit 1
           fi
 

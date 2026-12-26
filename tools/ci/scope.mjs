@@ -41,12 +41,12 @@ const ACCOUNT = [
 ];
 const PAGE = [
   /^client\/account\/invite\.js$/,
-  /^client\/(aris|byok|grade|help|reset|site|support|thanks)\//,
+  /^client\/(aris|byok|grade|help|old-fonts|reset|site|support|thanks)\//,
   /^content\/(?!bowmarket\/)/, // the studio suite reads those books
   /^src\/(blog|bowmarket|drops|help|legal|school|weekly)\//,
   /^src\/email\/invite\.ts$/,
   /^src\/i18n\/site\//,
-  /^src\/routes\/(aris-page|blog|bowmarket|byok-page|drops|grade-page|help|invite|reset-page|school|site|status-page|warmth|weekly)\.ts$/,
+  /^src\/routes\/(aris-page|blog|bowmarket|byok-page|drops|grade-page|help|invite|old-fonts-page|reset-page|school|site|status-page|warmth|weekly)\.ts$/,
   /^docs\/(?!strings-pending-signoff\.md$)/, // the studio suite reads that one
   /^[^/]+\.md$/,
   /^tests\/(agora\/)?[^/]+\.test\.ts$/,

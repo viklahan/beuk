@@ -1,4 +1,5 @@
 import type { TourStep } from '../closure/index';
+import { bringWaiting } from '../import/bring';
 
 /* 1.0's first-run quick tour (client/index.html BEUK:tour, inventory I7),
    ported as the imperative module 1.0 runs: the card and its rings are
@@ -92,6 +93,7 @@ export const tourShouldOffer = (): boolean => !!host && host.decide(tourReadDevi
 /** A dialog open, Zen on or on its way, or the desk still being restored: the card steps aside. */
 export function tourBlocked(): boolean {
   const b = document.body;
+  if (bringWaiting() !== null) return true; // a book from /old-fonts is offered first
   if (document.querySelector('.modal-back.open')) return true;
   if (b.classList.contains('zen') || b.classList.contains('zen-fading') || b.classList.contains('zen-returning')) return true;
   if (document.documentElement.hasAttribute('data-local-restore') || (host && host.restoring())) return true;
