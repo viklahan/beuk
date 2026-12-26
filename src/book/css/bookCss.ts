@@ -567,7 +567,12 @@ export function composeBookCss(input: BookCssInput): string {
     S + ".vol-kicker { font-family: " + headFf + "; font-size: 0.8em; letter-spacing: 0.32em; text-transform: uppercase; text-indent: 0; margin: 0 0 1em 0; opacity: 0.75; }",
     S + ".vol-title { font-family: " + headFf + "; font-weight: 600; font-size: 2.1em; line-height: " + lead(1.18) + "; margin: 0; text-align: center; }",
     S + ".vol-author { font-family: " + headFf + "; font-size: 1.02em; letter-spacing: 0.14em; text-transform: uppercase; text-indent: 0; margin-top: 1.2em; opacity: 0.85; }",
-    S + ".vol-rule { margin: 1.4em auto 0 auto; width: 7.5em; max-width: 60%; }"
+    S + ".vol-rule { margin: 1.4em auto 0 auto; width: 7.5em; max-width: 60%; }",
+    /* BEUK:wholetitles — a title or a head is never divided: the text's hyphens (inherited from the body) stop at it, and only
+       a soft hyphen the writer typed still counts. A single word wider than its line has no other place to break: it is
+       broken at the line's edge, with no hyphen, rather than run off the page (in print Chromium would shrink the whole
+       book to fit it). */
+    [".chapter-title", ".chapter-subtitle", ".part-title", ".part-subtitle", ".vol-title", ".tp-title", ".tp-subtitle", ".ht-title", ".toc-title", ".inhead"].map((x) => S + x).join(", ") + " { hyphens: manual; -webkit-hyphens: manual; overflow-wrap: break-word; }"
   ];
   /* BEUK:nineindic — letter-spacing pulls joined letters apart (Devanagari's headline breaks between them), so a book in a
      language whose pack says its letters join has none on the labels Beuk spaces out itself. Every other book: no rule. */

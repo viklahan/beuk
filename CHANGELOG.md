@@ -58,6 +58,12 @@ long words in its header no longer runs past the edge of the text at the usual t
 
 The caption above a table, and a numbered one above a formula, now stays on the same page as what it names.
 
+## 2026-12-26 — Titles are not divided
+
+Titles and headings are no longer hyphenated, in print, in the EPUB or on screen, also when the text of the book is. A soft
+hyphen you typed yourself still counts. A single word wider than its line is broken at the line's edge, so that it stays on
+the page: type a soft hyphen in it to choose the place.
+
 ## 2026-12-26 — Urdu titles and tables have room between their lines
 
 In an Urdu book, a title of two lines, or a table cell of two, could print over itself. Titles and tables now have the room

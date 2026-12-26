@@ -8,6 +8,7 @@ import { exportSafe } from '../src/export/safe';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 import { installStandIns } from './across-fixture';
 import { fixtures } from './fixtures';
+import { WHOLE_HEADS } from './whole-titles-strip';
 
 /* BEUK:scriptfonts — Nastaliq needs two lines' room (SCRIPT_FONTS minLeading). The book's text had it; its titles, its
    tables and the blocks that set their own leading did not, so a title of two lines printed over itself. */
@@ -47,6 +48,24 @@ describe("a script that needs room between its lines has it in every title and t
     for (const lang of ['ar', 'hi', 'en']) {
       const all = Object.fromEntries(leads(css(lang)));
       expect([all['.chapter-title'], all['.part-title'], all['.vol-title'], all['.tp-title'], all['.tbl table']], lang).toEqual([1.2, 1.18, 1.18, 1.15, 1.35]);
+    }
+  });
+});
+
+/* A title or a head is never divided: the text's hyphens stop at it (a soft hyphen the writer typed still counts), and a
+   single word wider than the line is broken at the line's edge, without a hyphen, rather than run off the page. */
+describe('titles and heads are not hyphenated', () => {
+  it('on every surface, with the book hyphenating its text', () => {
+    for (const scope of SCOPES) {
+      const sheet = css('en', scope, { hyphens: true });
+      const S = scope ? scope + ' ' : '';
+      const rule = [...sheet.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter((m) => /hyphens: manual/.test(m[2]!) && m[1]!.includes('.chapter-title'));
+      expect(rule.length, scope).toBe(1);
+      const sels = rule[0]![1]!.trim().split(',').map((x) => x.trim());
+      expect(sels).toEqual(WHOLE_HEADS.map((h) => S + h));
+      expect(rule[0]![2]).toContain('-webkit-hyphens: manual');
+      expect(rule[0]![2]).toContain('overflow-wrap: break-word');
+      expect(sheet).toMatch(/hyphens: auto/); /* the text still hyphenates */
     }
   });
 });
