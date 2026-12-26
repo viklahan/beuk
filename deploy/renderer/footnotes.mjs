@@ -1343,6 +1343,9 @@ export async function stampFootnotes(pdfBytes, notesPdfBytes, sections, cfg, str
     if (!dests) { dests = doc.context.obj({}); doc.catalog.set(PDFName.of('Dests'), dests); }
     dests.set(PDFName.of(id), doc.context.obj([page.ref, PDFName.of('XYZ'), PDFNumber.of(x), PDFNumber.of(y), PDFNull]));
   };
+  // What to draw, embedded in one go below: embedded one by one, every
+  // note would bring its fonts into the file again.
+  const draws = [];
   for (const [at, { pl, notes, ids }] of [...cache.entries()].sort((a, b) => a[0] - b[0])) {
     const page = pages[at];
     if (!page) continue;
@@ -1362,25 +1365,26 @@ export async function stampFootnotes(pdfBytes, notesPdfBytes, sections, cfg, str
       const h = f.h;
       if (n.around && (f.whole || n.lines != null)) {
         // nothing else stands on the note's own page, or on its line's: all of its ink
-        const draw = async (from, topAt, deep) => {
+        const draw = (from, topAt, deep) => {
           const box = srcPages[from], T = box.getHeight();
           const bottom = Math.max(0, T - 2 * n.around - deep);
-          page.drawPage(await doc.embedPage(box, { left: 0, bottom, right: box.getWidth(), top: T }), { x: x0 - n.around, y: topAt + n.around - (T - bottom) });
+          draws.push({ page, from: box, box: { left: 0, bottom, right: box.getWidth(), top: T }, at: { x: x0 - n.around, y: topAt + n.around - (T - bottom) } });
         };
-        if (f.whole) await draw(n.page, y, h);
-        else for (let k = f.from; k < f.to; k++) await draw(n.lines + k, y - (k - f.from) * cfg.noteLine, cfg.noteLine);
+        if (f.whole) draw(n.page, y, h);
+        else for (let k = f.from; k < f.to; k++) draw(n.lines + k, y - (k - f.from) * cfg.noteLine, cfg.noteLine);
       } else {
         const top = H - n.top - f.from * cfg.noteLine;
         // (one divided between lines that keep apart is cut there, and nowhere else)
         const side = n.around || 0, over = f.from === 0 ? side : 0, under = f.to * cfg.noteLine > n.h - 1 ? side : 0;
-        const emb = await doc.embedPage(sp, { left: 0, bottom: top - h - under, right: 2 * side + cfg.colW, top: top + over });
-        page.drawPage(emb, { x: x0 - side, y: y - h - under });
+        draws.push({ page, from: sp, box: { left: 0, bottom: top - h - under, right: 2 * side + cfg.colW, top: top + over }, at: { x: x0 - side, y: y - h - under } });
       }
       if (f.from === 0) name(ids[f.note], page, x0, Math.round(y * 100) / 100);
       y -= h;
       drawn += 1;
     }
   }
+  const made = draws.length ? await doc.embedPages(draws.map((d) => d.from), draws.map((d) => d.box)) : [];
+  draws.forEach((d, i) => d.page.drawPage(made[i], d.at));
   const dead = dropDeadLinks(doc);
   return { pdf: Buffer.from(await doc.save({ useObjectStreams: false })), drawn, dead };
 }
