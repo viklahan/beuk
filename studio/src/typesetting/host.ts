@@ -299,7 +299,7 @@ export function createHost(env: HostEnv): Host {
       const [top, most] = [...other].reduce((a, b) => (b[1] > a[1] ? b : a), ['', 0]);
       return most > 0.2 * (latin + most) ? 'script:' + top : null;
     },
-    borrows: (b) => !!tags && !/^(ar|he|iw|fa|ur|yi)\b/i.test(b.lang) && !patternFiles(tags, b.lang, []).length, // (those are never divided)
+    borrows: (b) => !!tags && !/^(ar|he|iw|fa|ur|ks|sd|yi)\b/i.test(b.lang) && !patternFiles(tags, b.lang, []).length, // (those are never divided)
     ready(b) {
       const job = queue.then(async (): Promise<Failed | null> => {
         try { await settle(b); return null; } catch (e) { return { failed: String((e as Error)?.message ?? e) }; }

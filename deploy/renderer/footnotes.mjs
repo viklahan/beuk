@@ -39,6 +39,9 @@
 //      each page's notes are drawn into the room left at its foot from
 //      the notes' own PDF (pdf-lib, a clipped form XObject), under a
 //      short rule — a full-width rule when the page continues a note.
+//      Where a script's letters reach out of their line (Nastaliq, vowel
+//      signs), the lines stand further apart and nothing is clipped: see
+//      noteInk and inkRoom.
 // A note too long for the page's note area (half the page area) runs
 // on at the foot of the next page, split between lines — onto a page
 // added at the section's end when it runs past the last. A section that
@@ -483,25 +486,155 @@ export function sectionDoc(html, secHtml, css, ids) {
 const TALL_IN = 100;
 
 /** The notes document: each note alone at the top of a tall page as
- *  wide as the text column, in the book's own stylesheet. */
-export function notesDoc(html, cfg, notes) {
+ *  wide as the text column, in the book's own stylesheet. `room`
+ *  (inkRoom): the lines set further apart, white around each note for ink
+ *  that reaches out of it, and each note of `room.lines` (its number)
+ *  printed once more with every line on a page of its own, so that a note
+ *  divided over two pages is drawn line by line and never clipped. */
+export function notesDoc(html, cfg, notes, room = null) {
   const { head, body } = docParts(html);
   const boxes = ['top-left-corner', 'top-left', 'top-center', 'top-right', 'top-right-corner', 'bottom-left-corner', 'bottom-left', 'bottom-center', 'bottom-right', 'bottom-right-corner', 'left-top', 'left-middle', 'left-bottom', 'right-top', 'right-middle', 'right-bottom']
     .map((b) => '@' + b + ' { content: none; }').join(' ');
-  const page = '{ size: ' + cfg.colW + 'pt ' + TALL_IN + 'in; margin: 0; ' + boxes + ' }';
+  const around = room ? room.around : 0;
+  const width = cfg.colW + 2 * around;
+  const page = '{ size: ' + width + 'pt ' + TALL_IN + 'in; margin: 0; ' + boxes + ' }';
   const css = ['@page ' + page, '@page :left ' + page, '@page :right ' + page, '@page :first ' + page, '@page :blank ' + page,
     'html, body { margin: 0 !important; padding: 0 !important; background: transparent !important; }',
     '.fn-wrap { break-after: page; width: ' + cfg.colW + 'pt; margin: 0; padding: 0; }',
     '.fn-wrap:last-child { break-after: auto; }',
+    ...(room ? [
+      // (Chromium cuts a page's ink off at its page area: the white is the note's own, on every page of it)
+      '.fn-wrap { box-sizing: content-box; padding: ' + around + 'pt; -webkit-box-decoration-break: clone; box-decoration-break: clone; }',
+    ] : []),
+    ...(room && room.noteLine ? [
+      '.beuk-fn-doc .fn-note { line-height: ' + cfg.noteLine + 'pt !important; orphans: 1 !important; widows: 1 !important; }',
+      // room for one line and not for two
+      ...['', ':left', ':right'].map((side) => '@page fn-line' + side + ' { size: ' + width + 'pt ' + (cfg.noteLine * 1.5 + 2 * around) + 'pt; margin: 0; ' + boxes + ' }'),
+      '.fn-lines { page: fn-line; }',
+    ] : []),
   ].join('\n');
   const bodyTag = body.replace(/^<body/i, '<body class="beuk-fn-doc"').replace(/class="beuk-fn-doc"([^>]*)\sclass="([^"]*)"/, 'class="beuk-fn-doc $2"$1');
   const ids = [];
   const items = notes.map((n, i) => {
     ids.push('fnn-' + i, 'fnne-' + i);
     return '<div class="fn-wrap"><div class="fn-note" id="fnn-' + i + '">' + n.body + '</div><div id="fnne-' + i + '" style="height:0"></div></div>';
+  }).join('') + (room && room.lines ? room.lines : []).map((i) => {
+    ids.push('fnl-' + i, 'fnle-' + i);
+    return '<div class="fn-wrap fn-lines"><div class="fn-note"><span id="fnl-' + i + '">' + ZWSP + '</span>' + notes[i].body.replace(/\sid="[^"]*"/g, '') + '<span id="fnle-' + i + '">' + ZWSP + '</span></div></div>';
   }).join('');
   return head + '<style>' + css + '</style></head>' + bodyTag + items + hiddenLinks(ids) + '</body></html>';
 }
+
+/** Runs in the page that holds the notes document: where the ink of every
+ *  note stands. For each note its line height and height, how far its
+ *  letters reach above and below it (raised numbers apart), and how far
+ *  apart its lines, and the last one before it, must stand so that no ink
+ *  of the one touches the other: the letters drawn, column by column. In px. */
+/* c8 ignore start (it runs in the browser: tests/typeset-renderer.test.ts) */
+export function noteInk() {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  document.body.append(canvas);
+  const FINE = 3; // dots to a px
+  const out = [];
+  const dress = (w) => {
+    canvas.lang = w.lang;
+    if ('lang' in ctx) ctx.lang = w.lang || 'inherit';
+    ctx.font = w.font;
+    ctx.direction = w.direction;
+  };
+  // a line's outline: for each column of dots, its highest and its lowest ink, from the line's top
+  const outline = (l, words = l.words) => {
+    if (words === l.words && l.outline) return l.outline;
+    const up = Math.ceil(l.line * 2), W = Math.ceil(l.width * FINE), H = Math.ceil((l.line * 5) * FINE);
+    canvas.width = W; canvas.height = H;
+    ctx.setTransform(FINE, 0, 0, FINE, 0, 0);
+    for (const w of words) { dress(w); ctx.textAlign = 'left'; ctx.fillText(w.text, w.left, up + w.base); }
+    const data = ctx.getImageData(0, 0, W, H).data, high = new Array(W).fill(Infinity), low = new Array(W).fill(-Infinity);
+    for (let y = 0, at = 3; y < H; y++) for (let x = 0; x < W; x++, at += 4) if (data[at] > 100) { if (high[x] === Infinity) high[x] = y / FINE - up; low[x] = (y + 1) / FINE - up; }
+    const o = { high, low };
+    if (words === l.words) l.outline = o;
+    return o;
+  };
+  let before = null;
+  for (const note of document.querySelectorAll('.fn-wrap:not(.fn-lines) > .fn-note')) {
+    const box = note.getBoundingClientRect(), line = parseFloat(getComputedStyle(note).lineHeight);
+    const lines = [], range = document.createRange(), walk = document.createTreeWalker(note, NodeFilter.SHOW_TEXT);
+    for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+      const el = t.parentElement, st = getComputedStyle(el), raised = !!el.closest('.fn-num, sup');
+      const look = { lang: el.closest('[lang]')?.lang || '', direction: st.direction, font: [st.fontStyle, st.fontVariantCaps === 'small-caps' ? 'small-caps' : '', st.fontWeight, st.fontSize, st.fontFamily].join(' ') };
+      dress(look);
+      for (const m of t.data.matchAll(/\S+/g)) {
+        range.setStart(t, m.index); range.setEnd(t, m.index + m[0].length);
+        const k = ctx.measureText(m[0]);
+        // (a word on two lines counts whole on both: the answer can only be too careful)
+        for (const r of range.getClientRects()) {
+          const at = r.top - box.top + k.fontBoundingBoxAscent;
+          const n = Math.max(0, Math.round((at - line * 0.75) / line));
+          const w = { ...look, raised, text: m[0], left: r.left - box.left, right: r.right - box.left, base: at - n * line, up: k.actualBoundingBoxAscent, down: k.actualBoundingBoxDescent };
+          (lines[n] ??= { line, width: box.width, words: [] }).words.push(w);
+        }
+      }
+    }
+    let above = 0, below = 0, apart = 0;
+    for (const [n, l] of lines.entries()) {
+      if (!l) continue;
+      const set = l.words.filter((w) => !w.raised), foot = box.height - n * line;
+      if (set.some((w) => w.up > w.base + n * line || w.base + w.down > foot)) {
+        const o = outline(l, set);
+        above = Math.max(above, -n * line - Math.min(...o.high)); below = Math.max(below, Math.max(...o.low) - foot);
+      }
+      // (the boxes first, as above: only words whose boxes overlap can touch)
+      if (before && before.words.some((a) => l.words.some((b) => a.left < b.right + 2 && b.left < a.right + 2 && a.base + a.down > line + b.base - b.up))) {
+        const a = outline(before), b = outline(l);
+        for (let x = 0; x < b.high.length; x++) for (let d = -2; d <= 2; d++) { const v = a.low[x + d]; if (v !== undefined && v - b.high[x] > apart) apart = v - b.high[x]; }
+      }
+      before = l;
+    }
+    out.push({ line, height: box.height, above, below, apart });
+  }
+  canvas.remove();
+  return out;
+}
+/* c8 ignore stop */
+
+/** noteInk's answer from a fenced page of the renderer (page scripts off:
+ *  our own code runs in a world of its own, as in typeset.mjs); null when
+ *  there is none, and the notes are set as they always were. */
+export async function readNoteInk(page) {
+  const cdp = await page.createCDPSession();
+  try {
+    const { frameTree } = await cdp.send('Page.getFrameTree');
+    const { executionContextId } = await cdp.send('Page.createIsolatedWorld', { frameId: frameTree.frame.id, worldName: 'beuk-notes' });
+    const r = await cdp.send('Runtime.evaluate', { expression: 'JSON.stringify((' + noteInk + ')())', contextId: executionContextId, returnByValue: true });
+    return r.exceptionDetails ? null : JSON.parse(r.result.value);
+  } finally {
+    await cdp.detach().catch(() => {});
+  }
+}
+
+const PT = 0.75; // a px in pt
+/** What the notes need so that none of their ink is lost or touches other
+ *  ink, or null when they have it: letters no more than a hair (0.4 pt)
+ *  outside their note, as in Latin, and lines that keep apart. Otherwise
+ *  the line height, the zone of the rule above the notes, and the white
+ *  around a note's own page. */
+export function inkRoom(ink, cfg, heights) {
+  if (!ink || ink.length !== heights.length || !ink.length) return null;
+  const most = (k) => Math.max(...ink.map((x) => x[k])) * PT;
+  const above = most('above'), below = most('below'), apart = most('apart');
+  if (above <= 0.4 && below <= 0.4 && apart <= cfg.noteLine) return null;
+  const noteLine = Math.max(cfg.noteLine, Math.ceil((apart + 0.5) * 10) / 10);
+  // half of what a line gains stands above its letters; the rule is 0.45 of its zone above the first line (stampFootnotes)
+  const over = Math.max(0, above - (noteLine - cfg.noteLine) / 2);
+  const lines = [];
+  heights.forEach((h, i) => { if (Math.round(h.h / cfg.noteLine) > 1 && isFinite(h.h)) lines.push(i); });
+  return { noteLine, sep: Math.max(noteLine, Math.ceil(((over + 1) / RULE_AT) * 10) / 10), around: whiteOf(noteLine), lines };
+}
+/** The white around a note's own page: two lines, in whole px, so that
+ *  nothing in it falls on other dots than it would without. */
+const whiteOf = (noteLine) => Math.ceil(noteLine * 2 / 3) * 3;
+const RULE_AT = 0.45;
 
 /** Every named destination in a PDF: its page and its depth below the
  *  top of the page area (Chromium writes y = page height − depth). */
@@ -559,7 +692,12 @@ export function assignNotes(ownByPage, heights, cfg, pageCount) {
     const own = ownByPage.get(p) || [];
     const carryLeft = carry.reduce((k, c) => k + linesOf(c.note) - c.from, 0);
     const ownLines = own.reduce((k, n) => k + linesOf(n), 0);
-    const carryCap = own.length ? Math.max(Math.min(2, carryLeft), capLines - ownLines) : capLines;
+    // a note never begins before an earlier one has: what waits to begin comes before the page's own, and the text that
+    // runs on above it leaves it the lines it needs for that
+    const needs = (c) => (c.from ? 0 : onGrid(c.note) ? Math.min(2, linesOf(c.note)) : linesOf(c.note));
+    let waiting = carry.reduce((k, c) => k + needs(c), 0);
+    const least = waiting + Math.min(2, carry.reduce((k, c) => k + (c.from ? linesOf(c.note) - c.from : 0), 0));
+    const carryCap = own.length ? Math.max(Math.min(2, carryLeft), waiting ? least : 0, capLines - ownLines) : capLines;
     const frags = [];
     const next = [];
     let used = 0;
@@ -584,16 +722,19 @@ export function assignNotes(ownByPage, heights, cfg, pageCount) {
       }
     };
     let carryUsed = 0;
+    let blocked = false;
     for (const c of carry) {
       const before = used;
-      const room = Math.min(capLines - used, carryCap - carryUsed);
-      if (room <= 0) { next.push(c); continue; }
-      place(c.note, c.from, room, false);
+      const all = Math.min(capLines - used, carryCap - carryUsed);
+      waiting -= needs(c);
+      const room = Math.max(all - waiting, Math.min(all, c.from ? 2 : needs(c)));
+      if (blocked || room <= 0) next.push(c); else place(c.note, c.from, room, false);
       carryUsed += used - before;
+      const last = next[next.length - 1];
+      if (last && last.note === c.note && !last.from && needs(c) <= capLines) blocked = true;
     }
     // the page's own notes keep their order: once one cannot begin,
     // the rest wait behind it
-    let blocked = false;
     for (const n of own) {
       if (blocked) { next.push({ note: n, from: 0 }); displaced = true; continue; }
       const had = next.length;
@@ -961,15 +1102,29 @@ export async function layoutSection({ html, sec, cfg, notes, heights, render, de
 }
 
 /** Every section's notes, typeset once by Chromium: the notes' own PDF and
- *  each note's height. Null when the book asks for none at the foot. */
-export async function measureNotes({ html, render }) {
-  const cfg = footnoteConfig(html);
+ *  each note's height. Null when the book asks for none at the foot.
+ *  `ink()`: readNoteInk of the page `render` has just printed. */
+export async function measureNotes({ html, render, ink = null }) {
+  let cfg = footnoteConfig(html);
   if (!cfg) return null;
   const secs = sectionSlices(html).map((sec) => ({ sec, notes: sectionNotes(sec.html) })).filter((s) => s.notes.length);
   if (!secs.length) return null;
   const all = secs.flatMap((s) => s.notes);
-  const notesPdf = await render(notesDoc(html, cfg, all));
-  const heights = noteHeights((await readDests(notesPdf)).dests, all.length);
+  // (white around each from the start: a raised number reaches out of the first line in any script)
+  const around = whiteOf(cfg.noteLine);
+  let notesPdf = await render(notesDoc(html, cfg, all, { around }));
+  let heights = noteHeights((await readDests(notesPdf)).dests, all.length).map((h) => ({ ...h, around, lines: null }));
+  const room = inkRoom(ink ? await ink().catch(() => null) : null, cfg, heights);
+  if (room) {
+    cfg = { ...cfg, noteLine: room.noteLine, sep: room.sep };
+    notesPdf = await render(notesDoc(html, cfg, all, room));
+    const { dests } = await readDests(notesPdf);
+    heights = noteHeights(dests, all.length).map((h, i) => {
+      const n = Math.round(h.h / cfg.noteLine), a = dests.get('fnl-' + i), b = dests.get('fnle-' + i);
+      const grid = isFinite(h.h) && n > 0 && Math.abs(h.h - n * cfg.noteLine) < cfg.noteLine * 0.3;
+      return { ...h, h: grid ? n * cfg.noteLine : h.h, around: room.around, lines: grid && a && b && b.page - a.page === n - 1 ? a.page : null };
+    });
+  }
   let off = 0;
   return { cfg, notesPdf, secs: secs.map((s) => { const h = heights.slice(off, off + s.notes.length); off += s.notes.length; return { ...s, heights: h }; }) };
 }
@@ -985,8 +1140,8 @@ export async function measureNotes({ html, render }) {
 /* `memory` (a Map the caller keeps) remembers what each section came to, so
    a book settled again after a change elsewhere in it does not print the
    same section's passes twice. */
-export async function settleFootnotes({ html, render, pool = null, deadline, extraCss = '', log = () => {}, notes = null, skip = null, memory = null }) {
-  const made = notes || await measureNotes({ html, render });
+export async function settleFootnotes({ html, render, pool = null, deadline, extraCss = '', log = () => {}, notes = null, skip = null, memory = null, ink = null }) {
+  const made = notes || await measureNotes({ html, render, ink });
   if (!made) return null;
   const { cfg, notesPdf } = made;
   const slices = new Map(sectionSlices(html).map((sec) => [sec.id, sec]));
@@ -1172,7 +1327,7 @@ export async function deadLinks(pdfBytes) {
 }
 
 /** Draw each page's notes into the room left at its foot: clipped from
- *  the notes PDF, under a short rule (full width when a note runs on).
+ *  the notes PDF (whole, or line by line, where inkRoom gave them room), under a short rule (full width when a note runs on).
  *  Each note drawn from its first line is named there (its own id), so
  *  its reference's link jumps to it at the foot of the page; a link
  *  still naming nothing is removed. */
@@ -1196,13 +1351,16 @@ export async function stampFootnotes(pdfBytes, notesPdfBytes, sections, cfg, str
     if (!dests) { dests = doc.context.obj({}); doc.catalog.set(PDFName.of('Dests'), dests); }
     dests.set(PDFName.of(id), doc.context.obj([page.ref, PDFName.of('XYZ'), PDFNumber.of(x), PDFNumber.of(y), PDFNull]));
   };
+  // What to draw, embedded in one go below: embedded one by one, every
+  // note would bring its fonts into the file again.
+  const draws = [];
   for (const [at, { pl, notes, ids }] of [...cache.entries()].sort((a, b) => a[0] - b[0])) {
     const page = pages[at];
     if (!page) continue;
     const x0 = isRightPage(at, cfg.rtl) ? cfg.inside : cfg.outside;
     const yFoot = cfg.bottom;
     const notesTop = yFoot + pl.area - cfg.sep;
-    const ruleY = notesTop + cfg.sep * 0.45;
+    const ruleY = notesTop + cfg.sep * RULE_AT;
     const ruleW = pl.continued ? cfg.colW : Math.min(cfg.colW, Math.max(36, cfg.colW * 0.3));
     const ruleX = cfg.rtl ? x0 + cfg.colW - ruleW : x0;
     page.drawLine({ start: { x: ruleX, y: ruleY }, end: { x: ruleX + ruleW, y: ruleY }, thickness: 0.5, color: rgb(0, 0, 0) });
@@ -1212,15 +1370,29 @@ export async function stampFootnotes(pdfBytes, notesPdfBytes, sections, cfg, str
       const sp = srcPages[n.page];
       if (!sp) continue;
       const H = sp.getHeight();
-      const top = H - n.top - f.from * cfg.noteLine;
       const h = f.h;
-      const emb = await doc.embedPage(sp, { left: 0, bottom: top - h, right: cfg.colW, top });
-      page.drawPage(emb, { x: x0, y: y - h });
+      if (n.around && (f.whole || n.lines != null)) {
+        // nothing else stands on the note's own page, or on its line's: all of its ink
+        const draw = (from, topAt, deep) => {
+          const box = srcPages[from], T = box.getHeight();
+          const bottom = Math.max(0, T - 2 * n.around - deep);
+          draws.push({ page, from: box, box: { left: 0, bottom, right: box.getWidth(), top: T }, at: { x: x0 - n.around, y: topAt + n.around - (T - bottom) } });
+        };
+        if (f.whole) draw(n.page, y, h);
+        else for (let k = f.from; k < f.to; k++) draw(n.lines + k, y - (k - f.from) * cfg.noteLine, cfg.noteLine);
+      } else {
+        const top = H - n.top - f.from * cfg.noteLine;
+        // (one divided between lines that keep apart is cut there, and nowhere else)
+        const side = n.around || 0, over = f.from === 0 ? side : 0, under = f.to * cfg.noteLine > n.h - 1 ? side : 0;
+        draws.push({ page, from: sp, box: { left: 0, bottom: top - h - under, right: 2 * side + cfg.colW, top: top + over }, at: { x: x0 - side, y: y - h - under } });
+      }
       if (f.from === 0) name(ids[f.note], page, x0, Math.round(y * 100) / 100);
       y -= h;
       drawn += 1;
     }
   }
+  const made = draws.length ? await doc.embedPages(draws.map((d) => d.from), draws.map((d) => d.box)) : [];
+  draws.forEach((d, i) => d.page.drawPage(made[i], d.at));
   const dead = dropDeadLinks(doc);
   return { pdf: Buffer.from(await doc.save({ useObjectStreams: false })), drawn, dead };
 }

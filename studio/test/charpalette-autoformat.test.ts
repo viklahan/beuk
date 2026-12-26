@@ -43,8 +43,8 @@ const af = (text: string, language: string) => {
 const langs = () => Object.keys(C.api.LANG_PACKS as Record<string, unknown>);
 
 describe('Auto-Format and the palette’s characters', () => {
-  it('there are the 45 book languages and the 80 characters this file speaks of', () => {
-    expect(langs()).toHaveLength(45);
+  it('there are the 54 book languages and the 80 characters this file speaks of', () => {
+    expect(langs()).toHaveLength(54);
     expect(ALL).toHaveLength(80);
     expect(SPACES.size).toBe(4);
   });

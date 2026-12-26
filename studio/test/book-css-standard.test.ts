@@ -11,6 +11,7 @@ import { exportSafe } from '../src/export/safe';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 import { installStandIns } from './across-fixture';
 import { fixtures } from './fixtures';
+import { stripWholeTitles } from './whole-titles-strip';
 
 /* Engine extraction, step 2 (docs/engine-extraction-plan.md): buildBookCss moves out of client/index.html into
    src/book/css/, and the book's stylesheet must not move by a byte.
@@ -89,7 +90,7 @@ function cssMatrix(): Record<string, string> {
             if (v.colour) book.colour = v.colour;
             if (v.book) v.book(book);
             on(book);
-            const css = SCOPES.map((sc) => String(c.api.buildBookCss(sc)));
+            const css = SCOPES.map((sc) => stripWholeTitles(String(c.api.buildBookCss(sc)), sc));
             out[[vname, p.id, style, hd ? 'hd' : '-', lang].join(' ')] = sha(JSON.stringify(css));
           }
         }
@@ -105,7 +106,7 @@ function packageCss(): Record<string, string> {
     on(structuredClone(f.book));
     for (const preset of ['generic', 'kdp']) {
       const css = c.api.epubFiles(preset).find((x) => x.path === 'OEBPS/Styles/blitz.css');
-      out[f.name + ' ' + preset] = css ? sha(String(css.content)) : '(none)';
+      out[f.name + ' ' + preset] = css ? sha(stripWholeTitles(String(css.content))) : '(none)';
     }
   }
   return out;

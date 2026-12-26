@@ -27,7 +27,12 @@ export function pageNotes(carry: Array<{ note: number; from: number }>, own: num
   const onGrid = (n: number) => Math.abs(r.heights[n] - linesOf(n) * r.line) < r.line * 0.3;
   const carryLeft = carry.reduce((k, c) => k + linesOf(c.note) - c.from, 0);
   const ownLines = own.reduce((k, n) => k + linesOf(n), 0);
-  const carryCap = own.length ? Math.max(Math.min(2, carryLeft), capLines - ownLines) : capLines;
+  // a note never begins before an earlier one has: what waits to begin comes before the page's own, and the text that
+  // runs on above it leaves it the lines it needs for that
+  const needs = (c: { note: number; from: number }) => (c.from ? 0 : onGrid(c.note) ? Math.min(2, linesOf(c.note)) : linesOf(c.note));
+  let waiting = carry.reduce((k, c) => k + needs(c), 0);
+  const least = waiting + Math.min(2, carry.reduce((k, c) => k + (c.from ? linesOf(c.note) - c.from : 0), 0));
+  const carryCap = own.length ? Math.max(Math.min(2, carryLeft), waiting ? least : 0, capLines - ownLines) : capLines;
   const frags: Fragment[] = [];
   const next: Array<{ note: number; from: number }> = [];
   let used = 0, depth = 0, displaced = false;
@@ -47,14 +52,17 @@ export function pageNotes(carry: Array<{ note: number; from: number }>, own: num
     }
   };
   let carryUsed = 0;
+  let blocked = false;
   for (const c of carry) {
     const before = used;
-    const room = Math.min(capLines - used, carryCap - carryUsed);
-    if (room <= 0) { next.push(c); continue; }
-    place(c.note, c.from, room, false);
+    const all = Math.min(capLines - used, carryCap - carryUsed);
+    waiting -= needs(c);
+    const room = Math.max(all - waiting, Math.min(all, c.from ? 2 : needs(c)));
+    if (blocked || room <= 0) next.push(c); else place(c.note, c.from, room, false);
     carryUsed += used - before;
+    const last = next[next.length - 1];
+    if (last && last.note === c.note && !last.from && needs(c) <= capLines) blocked = true;
   }
-  let blocked = false;
   for (const n of own) {
     if (blocked) { next.push({ note: n, from: 0 }); displaced = true; continue; }
     const had = next.length;

@@ -69,14 +69,14 @@ export interface Composed {
 /* The costs, on TeX's scale: a line costs (10 + badness)², badness 100 at the widest space called good. */
 const LINE = 10;
 const RUN2 = 6000;
-const RUN_OVER = 2e10; // a third hyphen in a row: never, but to keep a line inside the measure
+const RUN_OVER = 2e12; // a third hyphen in a row: never, but to keep a line inside the measure
 const HYPHEN_BEFORE_LAST = 5000;
 const CONTRAST = 12000;
 const RUNT = 40000;
 const WIDE = 30000; // over one and a half times its natural space a line is seen to be loose: worth a hyphen elsewhere
 const RAGGED = 8; // a rag is seen at once: a page is levelled with it only when little else will do
-const WORST = 4e9; // past this a looser line costs little more: however loose, it is better than the two below
-const NO_SPACE = 6e9; // one word alone on a line it does not fill: worse than any word space
+const WORST = 4e11; // past this (some ten times its natural space) a looser line costs little more: it is better than the two below
+const NO_SPACE = 6e11; // one word alone on a line it does not fill: worse than any word space
 const OVERFULL = 1e13; // a line that runs out of the measure
 
 /** px a last line set at its natural width must have to spare: the browser's own sum of its widths may differ by less. */
@@ -153,7 +153,7 @@ export function fitLine(p: Paragraph, o: TypesetOptions, a: Break, b: Break, wid
   if (d < -0.05 && scale * (p.space + space + 2 * letter) < Math.min(p.space, LEAST_GAP * p.em) - 1e-6) return null;
   const r = ratio > 1 ? (ratio - 1) / (o.wordSpace.good - 1) : (1 - ratio) / CLOSE;
   const cost = (LINE + 100 * r * r * r) ** 2 + (ratio > 1.47 ? WIDE : 0);
-  return { cost: cost < WORST ? cost : WORST + Math.min(ratio, 1e2) * 1e7, space, letter, scale, u, ratio, look: look(ratio, u, most > 0), over: false };
+  return { cost: cost < WORST ? cost : WORST + Math.min(ratio, 1e2) * 1e9, space, letter, scale, u, ratio, look: look(ratio, u, most > 0), over: false };
 }
 
 /** What a line costs because of the line before it. */
@@ -279,10 +279,12 @@ function evenOut(p: Paragraph, o: TypesetOptions, lines: SetLine[], us: number[]
  *  else stand over one and a half times its natural spaces, short names, compounds' parts and endings of two letters only
  *  where one would stand over twice them. */
 export function composeSparing(p: Paragraph, o: TypesetOptions, reach = 4e7): Composed {
+  // how many lines ask for it, the very loose ones for more: from six times its spaces to three is a gain, though both ask
+  const asks = (l: SetLine, limit: number) => (l.over ? 100 : l.ratio > limit ? 1 + (l.ratio > 3 ? 1 : 0) + (l.ratio > 5 ? 2 : 0) + (l.ratio > 8 ? 4 : 0) : 0);
   let done = compose(p, o, reach, 0);
   for (const [tier, limit] of [[1, 1.5], [2, 2]]) {
     if (!p.breaks.some((b) => b.tier === tier)) continue;
-    const bad = (s: Setting) => s.lines.reduce((n, l) => n + (l.over ? 100 : l.ratio > limit ? 1 : 0), 0);
+    const bad = (s: Setting) => s.lines.reduce((n, l) => n + asks(l, limit), 0);
     if (!bad(done.settings.get(done.best)!)) continue;
     const more = compose(p, o, reach, tier);
     const settings = new Map(done.settings);

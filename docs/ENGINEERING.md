@@ -1350,10 +1350,14 @@ JavaScript is disabled (the studio's `buildPrintHtml` emits CSS and
 markup only); Chromium's resolver maps every host to NOTFOUND and all
 traffic goes to a dead proxy; each job gets a fresh browser and
 profile in tmpfs, a hard timeout (`RENDER_TIMEOUT_MS`, default 90 s,
-then SIGKILL; a document that asks for the typesetting engine may take a
-quarter more, `RENDER_TYPESET_GRACE`, so that its plain print still has
-the whole 90 s when the engine gives way: keep the app's `JOB_TIMEOUT_MS`,
-default 120 s and a quarter more for such a document, above the two together), an input cap (`RENDER_MAX_BYTES`, defaults to
+then SIGKILL; a document that asks for the typesetting engine may take
+twice that more, `RENDER_TYPESET_GRACE`: 180 s for the engine to set the
+book, print it and see that it came out as set, 108 of them at most for
+the setting (`RENDER_TYPESET_SHARE`). If it gives way, the plain print
+still has the whole 90 s and what the engine did not use; if the print
+holds, the set book has all that is left to be finished in. 270 s in all. The app waits `JOB_TIMEOUT_MS`,
+default 120 s, and 2.4 times that, 288 s, for such a document: keep that
+above the renderer's and below 300 s, where Node's fetch stops waiting), an input cap (`RENDER_MAX_BYTES`, defaults to
 `EXPORT_MAX_BYTES`), and one render at a time. Chromium runs with
 `--no-sandbox` because its own sandbox needs user namespaces or a
 setuid helper, which Docker's default seccomp profile plus
@@ -1519,6 +1523,12 @@ EB Garamond, which sets tighter than DejaVu Serif.) What changed:
   OFL.txt, every file pinned by sha256 in `deploy/renderer/fonts.lock`).
   Static, not the google/fonts repository's variable files: Chromium
   embedded those as Type 3 fonts (measured).
+  Noto Serif SC (one weight, 14.8 MB in the image) is there for the Chinese
+  and Japanese characters a book quotes; `deploy/renderer/chinese-japanese.conf`
+  tells fontconfig that it lacks every sign another installed face has, so
+  no other text changes its face. A PDF carries only the letters used.
+  Japanese gets the letter forms of mainland China, and bold is made by
+  Chromium from the one weight (which the PDF holds as a Type 3 font).
 - **Measured, not assumed** (`press` on every pdfx result): the colour
   in force at every text-showing operator of the converted file
   (`press.text`), the pages that still carry text against the renderer's
@@ -5316,6 +5326,13 @@ repo) on every pull request, on every push to `main`, and by hand
   concurrency is fine on a Linux runner; `test:bench` is the 16 GB Windows
   cap). Both scripts carry `--no-wasm-code-gc`: see "Node 24's wasm crash
   and `--no-wasm-code-gc`" above.
+- **renderer image**: `docker compose build renderer`, then the container as
+  the tools overlay runs it (internal network, read-only disk, memory limit),
+  then `tools/ci/renderer-image-check.mjs` inside it: a book with a chapter in
+  each script the image has a face for must come back as a PDF, every section
+  set by the engine and every face from `fonts.lock`. The other jobs run the
+  renderer's code on Playwright's browser, never the image itself. It runs on
+  every pull request; the same command checks a freshly built image on the box.
 - **studio suite**: `npm ci` at the root (studio tests import server code),
   `npm ci` in `studio/`, then `npx vitest run`. The DOCX oracle venv
   (msoffcrypto-tool 6.1.0) is installed and `BEUK_DOCX_ORACLE=required` is
@@ -5641,7 +5658,7 @@ The same Compose file runs locally — only `.env` differs.
   sample book's imprint), and says nothing about being free or open
   source. It says a 21-day free trial comes with the account, and that
   your own words stay downloadable after it. Its counts (11 store presets, 24 trim
-  sizes, 45 book languages) are checked against the studio's own tables
+  sizes, 54 book languages) are checked against the studio's own tables
   by `tests/site.test.ts`. Its fonts are self-hosted
   (`client/assets/fonts/fonts-site.css`: Karla, Literata and IBM Plex
   Mono, the same OFL files as the studio), and its picture is a WebP in
@@ -6358,6 +6375,15 @@ Table 3. Tonnage by port, 1921
   line after the first row that is not a row is set as an ordinary block
   after the table, in order. Every row line belongs to the one table. A
   fence with no row at all sets its lines as paragraphs.
+- **Column widths in print** (`printTablesHtml`): the stylesheet lets a cell break any word, so a column's least width is one
+  letter. The print interior reckons how Chromium will share the page among the columns and, only where a word would break,
+  holds columns to their longest word (`min-width` in ems on the first row, header words then breakable), choosing the set
+  that breaks the fewest words and never adding up to more than the text area. Widths are reckoned from the letters
+  (`printTextEm`), not measured, so the print HTML does not depend on the machine's fonts. The EPUB is not touched: its page
+  has no known width. Word's own column widths (`w:tblGrid`) are not kept.
+- **Captions in print** (`printKeepHtml`): the paragraph right above a table (all bold or italic, or a numbered caption), or a
+  numbered caption right above a formula, gets `class="keep-next"` and `break-after: avoid`. It is read from the text; Word's
+  "keep with next" is not stored. `deploy/renderer/footnotes.mjs` has its own list of such classes.
 - **Header**: only `::: table header` makes the first row the header row.
 - **Markup**, on every surface (preview, print, EPUB):
   `div.tbl > table > caption / thead th[scope=col] / tbody td`. Three
@@ -7201,6 +7227,37 @@ page writes `h3` to `h6`. The rules that size `h4` to `h6` are written
 into an exported stylesheet only for a book that holds such a heading.
 A PDF marks no levels: its reader finds headings by type size and hands
 each on at one depth. Tests: `studio/test/heading-levels-as-given.test.ts`.
+
+### Chapter labels in the languages of India (BEUK:indicheads) and the language guess (BEUK:langevidence)
+
+`parseManuscript` reads "प्रकरण २", "অধ্যায় ২: …", "परिशिष्ट ब" and named pages ("प्रस्तावना", "संदर्भसूची") as it reads
+"Chapter 2", "Appendix B" and "Preface". The words are data in `client/index.html` (`INDIC_CHAPTER`, `INDIC_PART`,
+`INDIC_APPENDIX`, `INDIC_PAGES`, `INDIC_COUNT`, `INDIC_ORDER`), not interface strings. They are ordinary words too
+(प्रकरण is a case, भूमिका a role), so two steps decide:
+
+- `indicRead(line)`: the whole line is the label, or the label, a mark and a short title. Anything else is prose.
+- `indicLines(lines)`: where it stands. The numbers must count up; a plain line stands apart; a named page stands before
+  the first chapter or after the last; one lone label among unlabelled headings is a title. باب counts only in a text
+  with Urdu, Kashmiri or Sindhi letters: Arabic and Persian books are read as before.
+
+A text with no letter of these scripts never reaches this code. There is no rule for "any word and a number": it
+cannot tell a chapter from a diary's "Day 1", and the word would be lost. French, German and other labels are still
+known to the PDF reader only (`labelRe`).
+
+`detectLanguageInText` names a language only on words or letters of its own, and only when it is in `LANG_PACKS`; for
+a language it recognises and Beuk has no pack for, the answer is null ("no clear language signal"). `langFitsText` sets
+aside a Word file's declared Latin-script language over a text most of whose letters are not Latin.
+
+### Formulas on import (BEUK:formulas)
+
+A formula in a Word file (OMML), an EPUB or a web page (MathML) comes in as text on one line: `(a + b)/(2c)`, `<sup>` and
+`<sub>`, `√(1 − x)`, `[1, 0; 0, 1]`. `irFormulaRuns(el)` writes it for both. `irDocxFormulas(buf)` puts the runs into the Word
+package before Mammoth and every other reader sees it, and touches nothing else in the package; `irFormulaDom(root)` does
+the same to a page. OpenDocument and RTF formulas are not read.
+
+The tally asks `irFormulaText`: the same line, and after it every letter of the formula's own (`irFormulaLeaves`, read apart
+from `irFormulaRuns`) that the line does not hold. A formula that is lost therefore counts as missing. TeX kept beside
+a formula (`<annotation>`), a phantom and MathML's signs without a shape are counted as set aside.
 
 ### The book's title, subtitle and author on import (BEUK:importmeta)
 

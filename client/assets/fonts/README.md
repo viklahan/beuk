@@ -5,13 +5,13 @@ served from this directory, from Beuk's own origin. No page asks
 fonts.googleapis.com or fonts.gstatic.com for anything, and the
 Content-Security-Policy (Caddyfile) no longer allows either host.
 
-- **What:** 37 families, 260 WOFF2 files, 7934976 bytes (7749.0 KiB) in total;
+- **What:** 39 families, 262 WOFF2 files, 7971852 bytes (7785.0 KiB) in total;
   `fonts.css` (147312 bytes) is linked by every page; `fonts-help.css`
   (4882 bytes) adds Literata 700 and italic 500, which only the help and
   warmth pages ever asked for — the studio keeps exactly its old Literata faces
   (400–600, italic 400), the same ones the print renderer installs, so the
-  preview still matches the PDF. `fonts-scripts.css` (20147 bytes), linked by
-  the studio only, adds the book's script faces (Amiri, Noto Nastaliq Urdu, Noto Serif Bengali, Noto Serif Devanagari, Noto Serif Gujarati, Noto Serif Gurmukhi, Noto Serif Kannada, Noto Serif Malayalam, Noto Serif Oriya, Noto Serif Tamil, Noto Serif Telugu; see
+  preview still matches the PDF. `fonts-scripts.css` (22553 bytes), linked by
+  the studio only, adds the book's script faces (Amiri, Noto Nastaliq Urdu, Noto Sans Meetei Mayek, Noto Sans Ol Chiki, Noto Serif Bengali, Noto Serif Devanagari, Noto Serif Gujarati, Noto Serif Gurmukhi, Noto Serif Kannada, Noto Serif Malayalam, Noto Serif Oriya, Noto Serif Tamil, Noto Serif Telugu; see
   *Script faces* below), and `fonts-display.css` (3562 bytes), also
   studio only, adds the heading-only display faces (Abril Fatface, Patrick Hand, Pinyon Script;
   see *Display faces* below). A page downloads only the files whose family,
@@ -28,7 +28,8 @@ Content-Security-Policy (Caddyfile) no longer allows either host.
   Greek letters live in `math`). The studio page declares exactly the same
   @font-face set (family, style, weight, unicode-range) it got from Google
   before. Arabic-script, Devanagari, Bengali, Tamil, Telugu, Gujarati,
-  Kannada, Odia, Malayalam and Gurmukhi text is set in the script faces below;
+  Kannada, Odia, Malayalam and Gurmukhi text, and a Manipuri or Santali book's
+  Meetei Mayek or Ol Chiki, is set in the script faces below;
   Hebrew, Japanese, Chinese and the other scripts no family here covers use
   system fonts, as before.
 - **Licence:** every family is SIL Open Font License 1.1. Each family's
@@ -39,7 +40,7 @@ Content-Security-Policy (Caddyfile) no longer allows either host.
 - **Machine-readable:** `MANIFEST.tsv` (family, file, bytes, sha256, source URL).
   Regenerate this README with `node tools/fonts/write-fonts-readme.mjs .`.
 
-## Script faces (Arabic, Urdu Nastaliq, Devanagari, Bengali, Tamil, Telugu, Gujarati, Kannada, Odia, Malayalam, Gurmukhi)
+## Script faces (Arabic, Urdu Nastaliq, Devanagari, Bengali, Tamil, Telugu, Gujarati, Kannada, Odia, Malayalam, Gurmukhi, Meetei Mayek, Ol Chiki)
 
 Vendored by `node tools/fonts/vendor-script-fonts.mjs .` the same way, from the
 same sources: Amiri and Noto Serif Devanagari on 2026-10-26; the eight Indic
@@ -48,8 +49,11 @@ Gurmukhi; V approved exactly these, 2026-11-28) on 2026-11-28 with
 `node tools/fonts/vendor-script-fonts.mjs . --only "Noto Serif Bengali,Noto Serif Tamil,Noto Serif Telugu,Noto Serif Gujarati,Noto Serif Kannada,Noto Serif Oriya,Noto Serif Malayalam,Noto Serif Gurmukhi"`
 (`--only` leaves the faces already shipped exactly as they were); Noto Nastaliq
 Urdu (V approved this one family, 2026-11-28) the same day with
-`node tools/fonts/vendor-script-fonts.mjs . --only "Noto Nastaliq Urdu"`. 11 families:
-Amiri, Noto Nastaliq Urdu, Noto Serif Bengali, Noto Serif Devanagari, Noto Serif Gujarati, Noto Serif Gurmukhi, Noto Serif Kannada, Noto Serif Malayalam, Noto Serif Oriya, Noto Serif Tamil, Noto Serif Telugu. A book's Latin text stays in the Latin face the
+`node tools/fonts/vendor-script-fonts.mjs . --only "Noto Nastaliq Urdu"`; Noto Sans Meetei
+Mayek and Noto Sans Ol Chiki on 2026-12-25, with the book languages Manipuri and
+Santali, by `node tools/fonts/vendor-script-fonts.mjs . --only "Noto Sans Meetei Mayek,Noto Sans Ol Chiki"`
+(Google Fonts has no serif for either script). 13 families:
+Amiri, Noto Nastaliq Urdu, Noto Sans Meetei Mayek, Noto Sans Ol Chiki, Noto Serif Bengali, Noto Serif Devanagari, Noto Serif Gujarati, Noto Serif Gurmukhi, Noto Serif Kannada, Noto Serif Malayalam, Noto Serif Oriya, Noto Serif Tamil, Noto Serif Telugu. A book's Latin text stays in the Latin face the
 writer chose; the font stacks name these faces right after it (the book's own
 script's face first; see *Shared marks* below), so the
 characters of their scripts — a whole Hindi, Arabic, Bengali or Tamil book, or
@@ -61,7 +65,7 @@ one passage in a Latin book — are set in them, with no choice to make.
   `unicode-range` Google returned (an Indic face's trimmed to its script;
   see *Ranges*), so a book with no such text never
   downloads them.
-- **EPUB:** 22 static TrueType files (4685704 bytes, 4575.9 KiB) —
+- **EPUB:** 26 static TrueType files (4847828 bytes, 4734.2 KiB) —
   each family's regular and bold — kept here so the studio can embed them in
   an EPUB whose book needs them (TrueType, `font/ttf`: an EPUB 3 core media
   type, and the format Beuk's uploaded fonts already ship in). They are the
@@ -84,10 +88,17 @@ one passage in a Latin book — are set in them, with no choice to make.
   sign). Where several faces cover one, the first in the stack that has it
   draws it, so the stack follows the book: the face of the book's own script
   comes first (Noto Serif Bengali for Bengali and Assamese, Noto Serif Tamil
-  for Tamil, and so on; Amiri for Arabic and Persian; Noto Nastaliq Urdu for
-  Urdu), the others after it in the default order — Noto Serif Devanagari,
+  for Tamil, and so on; Amiri for Arabic, Persian, Kashmiri and Sindhi; Noto
+  Nastaliq Urdu for Urdu; Noto Sans Meetei Mayek for Manipuri; Noto Sans Ol
+  Chiki for Santali), the others after it in the default order — Noto Serif Devanagari,
   Amiri, then the Indic faces in the order above. A Hindi or Latin book uses
-  the default order, which does not name Noto Nastaliq Urdu.
+  the default order, which does not name Noto Nastaliq Urdu, Noto Sans Meetei
+  Mayek or Noto Sans Ol Chiki: those three are named only in their own
+  language's books.
+- **Kashmiri and Sindhi** are set in Amiri, not Noto Nastaliq Urdu: Nastaliq has
+  no glyph for ۅ (U+06C5) and U+06ED, which the Kashmiri test manuscript uses, nor for
+  Sindhi's ڪ ۽ ۾ (U+06AA, U+06FD, U+06FE); Amiri has every one (cmap read
+  2026-12-25; tests/nine-languages.test.ts holds the letters).
 - **Urdu:** Arabic, Persian and Urdu share one script, so Urdu's face is the
   language's choice, not the letters': an Urdu book is set in Noto Nastaliq
   Urdu (the hand Urdu readers expect; Amiri is Naskh) and its EPUB embeds it
@@ -152,6 +163,8 @@ its body face is read back with the default body face.
 | Montserrat | `montserrat/` | v31 | 5 | 171768 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/montserrat/OFL.txt) (sha256 `8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e`) |
 | Newsreader | `newsreader/` | v26 | 6 | 516172 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/newsreader/OFL.txt) (sha256 `fdfad38143ec470553cae82a1e45320bdd1b9ec70415d37bd0171051d8a4ded8`) |
 | Noto Nastaliq Urdu | `notonastaliqurdu/` | v23 | 1 | 239060 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notonastaliqurdu/OFL.txt) (sha256 `e90279e3fb2003c4d54f8685e25274bd7838b1b21c891520d71dbdb1d4a98907`) |
+| Noto Sans Meetei Mayek | `notosansmeeteimayek/` | v20 | 1 | 21636 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notosansmeeteimayek/OFL.txt) (sha256 `5dbbaac416c9c5021f3409d1157419c0bfe5089ef39a373c49a632eefdc639d8`) |
+| Noto Sans Ol Chiki | `notosansolchiki/` | v31 | 1 | 15240 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notosansolchiki/OFL.txt) (sha256 `b30754bbe6bea30b666a60d513ae80435a197979c9500e8380f83acd99dc763b`) |
 | Noto Serif Bengali | `notoserifbengali/` | v31 | 1 | 191284 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoserifbengali/OFL.txt) (sha256 `754f0e221aa7d5a915489f3bf1f20fe53ddc35ab2834a4d91656d78f9622de70`) |
 | Noto Serif Devanagari | `notoserifdevanagari/` | v34 | 1 | 126864 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoserifdevanagari/OFL.txt) (sha256 `a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331`) |
 | Noto Serif Gujarati | `notoserifgujarati/` | v29 | 1 | 117916 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoserifgujarati/OFL.txt) (sha256 `c0b88977aa18b5e4fd05d646d560da89fde61b6581fa4507cb00dd90bd1bf7d4`) |
@@ -435,6 +448,8 @@ its body face is read back with the default body face.
 | `notoserifmalayalam/notoserifmalayalam-malayalam-normal-400_500_600_700.woff2` | 57548 | `4bade43046fb1db739a55b1e08ef9b67f202b9f3033b4d6b2b7aef6a60cfd151` | https://fonts.gstatic.com/s/notoserifmalayalam/v32/JIAsUU5sdmdP_HMcVcZFcH7DeVBeGVgSMGMiWpSrNw.woff2 |
 | `notoserifgurmukhi/notoserifgurmukhi-gurmukhi-normal-400_500_600_700.woff2` | 28320 | `548610ec54f8a494bcbb74b4375e8326362cc4e25ec67d15f0ddf7b3998ffedf` | https://fonts.gstatic.com/s/notoserifgurmukhi/v22/92zJtA9LNqsg7tCYlXdCV1VPnAEeDU0vBKkknsHL.woff2 |
 | `notonastaliqurdu/notonastaliqurdu-arabic-normal-400_500_600_700.woff2` | 239060 | `609856a4affa17480bec6ae2e77d0d3743acb94c7cbdc020aeb317b7eb7365f6` | https://fonts.gstatic.com/s/notonastaliqurdu/v23/LhW4MUPbN-oZdNFcBy1-DJYsEoTq5pu3SvoMC9Y.woff2 |
+| `notosansmeeteimayek/notosansmeeteimayek-meetei-mayek-normal-400_500_600_700.woff2` | 21636 | `57accb6589bb3d3dfff8dba763ea4834f089d1f25cb40b9f319836a76e1f632f` | https://fonts.gstatic.com/s/notosansmeeteimayek/v20/HTx9L3QyKieByqY9eZPFweO0be7M21uSphSdrOojb4JN.woff2 |
+| `notosansolchiki/notosansolchiki-ol-chiki-normal-400_500_600_700.woff2` | 15240 | `d6b90f651f917373d58e698ca69904fb0c180f5db06f237813e1a12469542916` | https://fonts.gstatic.com/s/notosansolchiki/v31/N0bI2TJNOPt-eHmFZCdQbrL32r-4CvhZQByBf48.woff2 |
 | `amiri/Amiri-normal-400.ttf` | 385840 | `7f19c4a5dc77b0ef435b430d750759170def15d6e3801006e0704dadc7f220e3` | https://fonts.gstatic.com/s/amiri/v30/J7aRnpd8CGxBHqUp.ttf |
 | `amiri/Amiri-normal-700.ttf` | 368616 | `65e3e6fe6af66bb6d24959bd537a89ea35de14083f5a2e2290c246136c2b047b` | https://fonts.gstatic.com/s/amiri/v30/J7acnpd8CGxBHp2VkZY4.ttf |
 | `notoserifdevanagari/Noto_Serif_Devanagari-normal-400.ttf` | 232404 | `39ff220273661f9b01893e61d16756a612f6f3e358c1d2546b5fc24b6b7fecbb` | https://fonts.gstatic.com/s/notoserifdevanagari/v34/x3dYcl3IZKmUqiMk48ZHXJ5jwU-DZGRSaQ4Hh2dGyFzPLcQPVbnRNeFsw0xRWb6uxTA-ow-H.ttf |
@@ -460,3 +475,7 @@ its body face is read back with the default body face.
 | `notoserifgurmukhi/Noto_Serif_Gurmukhi-normal-700.ttf` | 66000 | `8896469ba21fae666266e81fa46f237f367d12a7918a2db75cb400aa66dc8bc3` | https://fonts.gstatic.com/s/notoserifgurmukhi/v22/92z-tA9LNqsg7tCYlXdCV1VPnAEeDU0vLoYMbylXk0xTCr5ZfhTN.ttf |
 | `notonastaliqurdu/Noto_Nastaliq_Urdu-normal-400.ttf` | 527620 | `b6f46e3874b4b72b46aaf6a7cbf57b38664755caafd0824f1172743df3b232cb` | https://fonts.gstatic.com/s/notonastaliqurdu/v23/LhWNMUPbN-oZdNFcBy1-DJYsEoTq5pudQ9L940pGPkB3Qt_-DK0.ttf |
 | `notonastaliqurdu/Noto_Nastaliq_Urdu-normal-700.ttf` | 528488 | `436c780c80bebadeda9076051dfe5827a73c564a91326454916bd25d53fd95a1` | https://fonts.gstatic.com/s/notonastaliqurdu/v23/LhWNMUPbN-oZdNFcBy1-DJYsEoTq5pudQ9L940pGPkB3Qjj5DK0.ttf |
+| `notosansmeeteimayek/Noto_Sans_Meetei_Mayek-normal-400.ttf` | 45276 | `53c963b84b4eeec05837dcb697d22a9c806bf5b740e4e72bb91fb74cb7269e63` | https://fonts.gstatic.com/s/notosansmeeteimayek/v20/HTxAL3QyKieByqY9eZPFweO0be7M21uSphSdhqILnmrRfJ8t_1TJ_vTW.ttf |
+| `notosansmeeteimayek/Noto_Sans_Meetei_Mayek-normal-700.ttf` | 45248 | `3d001177f43a023ee8440dd3417b746ee5535d5f9383cfd5141d5a246231edba` | https://fonts.gstatic.com/s/notosansmeeteimayek/v20/HTxAL3QyKieByqY9eZPFweO0be7M21uSphSdhqILnmrRfJ8t_1Qu-fTW.ttf |
+| `notosansolchiki/Noto_Sans_Ol_Chiki-normal-400.ttf` | 35812 | `0ccbdac61de5d2a2f17a2f841ddff3cef41af21028d3379bc016ae644da0e0a8` | https://fonts.gstatic.com/s/notosansolchiki/v31/N0b92TJNOPt-eHmFZCdQbrL32r-4CvhzDzRwlxOQYuVALWk267I.ttf |
+| `notosansolchiki/Noto_Sans_Ol_Chiki-normal-700.ttf` | 35788 | `0906de1281bdb209777e614e3069d2ad43143bedcb0562abe21c7e6fa1ed4b6f` | https://fonts.gstatic.com/s/notosansolchiki/v31/N0b92TJNOPt-eHmFZCdQbrL32r-4CvhzDzRwlxOQYuVALY4x67I.ttf |

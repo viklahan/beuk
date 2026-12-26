@@ -82,7 +82,19 @@ const NASTALIQ = {
   webFaces: ['normal 400', 'normal 500', 'normal 600', 'normal 700'],
   sample: 0x06a9, // ARABIC LETTER KEHEH (Urdu kaf)
 };
-const FACES = [...STACK_FACES, NASTALIQ];
+/* Meetei Mayek and Ol Chiki (BEUK:nineindic, V, 2026-12-25): each script is one book language's, so its face is chosen by
+   the LANGUAGE too, and only that language's book names it. Google Fonts has no serif for either: Noto Sans. */
+const OWN_LANG_FACES = ([
+  ['Noto Sans Meetei Mayek', 'meetei-mayek', 0xabc0], // MEETEI MAYEK LETTER KOK
+  ['Noto Sans Ol Chiki', 'ol-chiki', 0x1c5a], // OL CHIKI LETTER LA
+] as const).map(([family, script, sample]) => ({
+  family, dir: family.toLowerCase().replace(/[^a-z0-9]/g, ''), script, sample,
+  epub: [400, 700].map((w) => `${family.replace(/ /g, '_')}-normal-${w}.ttf`),
+  lock: [400, 500, 600, 700].map((w) => `${family.replace(/ /g, '_')}-normal-${w}.ttf`),
+  webFaces: ['normal 400', 'normal 500', 'normal 600', 'normal 700'],
+}));
+const BY_LANGUAGE = ['aran', 'mtei', 'olck'];
+const FACES = [...STACK_FACES, NASTALIQ, ...OWN_LANG_FACES];
 
 type Row = { family: string; file: string; bytes: number; sha256: string; source: string; note: string };
 const manifest = (): Row[] =>
@@ -305,12 +317,12 @@ test('an Indic face\'s range declares no general-purpose code point, so a Latin 
 test('SCRIPT_FONTS: every script face, its languages, the preview\'s range, a letters pattern for its block alone, and the pinned TrueType', () => {
   const { fonts, min } = studioScriptFonts;
   assert.equal(min, 20);
-  assert.deepEqual(Object.keys(fonts), ['deva', 'arab', 'beng', 'taml', 'telu', 'gujr', 'knda', 'orya', 'mlym', 'guru', 'aran']);
+  assert.deepEqual(Object.keys(fonts), ['deva', 'arab', 'beng', 'taml', 'telu', 'gujr', 'knda', 'orya', 'mlym', 'guru', 'aran', 'mtei', 'olck']);
   const langs = Object.fromEntries(Object.entries(fonts).map(([k, f]) => [k, f.langs]));
   assert.deepEqual(langs, {
-    deva: ['hi', 'mr', 'ne', 'sa'], arab: ['ar', 'fa'],
+    deva: ['hi', 'mr', 'ne', 'sa', 'mai', 'kok', 'doi', 'brx'], arab: ['ar', 'fa', 'ks', 'sd'],
     beng: ['bn', 'as'], taml: ['ta'], telu: ['te'], gujr: ['gu'], knda: ['kn'], orya: ['or'], mlym: ['ml'], guru: ['pa'],
-    aran: ['ur'],
+    aran: ['ur'], mtei: ['mni'], olck: ['sat'],
   });
   const rows = manifest();
   const keys = Object.keys(fonts);
@@ -323,11 +335,12 @@ test('SCRIPT_FONTS: every script face, its languages, the preview\'s range, a le
     for (const fc of sf.faces) assert.equal(fc.sha256, rows.find((r) => r.file === `${F.dir}/${fc.file}`)?.sha256, `${fc.file}: the MANIFEST.tsv sha256`);
     // Urdu's face is chosen by language alone: no letters pattern (its letters are Arabic script's), and it stands in for Amiri
     if (k === 'aran') { assert.equal(sf.re, undefined); assert.equal((sf as unknown as { replaces: string }).replaces, 'arab'); continue; }
+    if (BY_LANGUAGE.includes(k)) { assert.equal(sf.re, undefined, `${k}: chosen by language alone`); assert.equal((sf as unknown as { replaces?: string }).replaces, undefined); continue; }
     // the pattern finds its own script's letter and no other script's, no Latin
     const hit = (re: RegExp, cp: number) => { re.lastIndex = 0; return re.test(String.fromCodePoint(cp)); };
     assert.ok(hit(sf.re, F.sample), `${k} finds U+${F.sample.toString(16)}`);
     assert.equal(sf.re.flags, 'g');
-    for (const other of keys.filter((x) => x !== k && x !== 'aran')) {
+    for (const other of keys.filter((x) => x !== k && !BY_LANGUAGE.includes(x))) {
       const O = FACES.find((x) => x.family === fonts[other]!.family)!;
       assert.ok(!hit(sf.re, O.sample), `${k} does not count ${other}'s U+${O.sample.toString(16)}`);
     }
@@ -505,4 +518,22 @@ test('README: the script-face section names every script face and its EPUB TrueT
   assert.ok(section[1].includes(`${ttfs.length} static TrueType files (${ttfs.reduce((a, r) => a + r.bytes, 0)} bytes`), 'the TrueType count and bytes');
   for (const F of FACES) assert.ok(section[1].includes(F.family), `the section names ${F.family}`);
   assert.ok(readme.includes(`fonts-scripts.css\` (${readFileSync(path.join(FONTS, 'fonts-scripts.css')).length} bytes)`), 'the stylesheet size');
+});
+
+test('the print renderer has a face for quoted Chinese and Japanese, with its licence, and it is kept from what other faces draw', () => {
+  const mine = lockLines().filter((l) => l.dest.startsWith('notoserifsc/'));
+  assert.deepEqual(mine.map((l) => l.dest), ['notoserifsc/Noto_Serif_SC-normal-400.ttf', 'notoserifsc/OFL.txt']);
+  assert.ok(mine[0].url.startsWith('https://fonts.gstatic.com/s/notoserifsc/'), mine[0].url);
+  assert.equal(mine[1].url, `https://raw.githubusercontent.com/google/fonts/${GF_COMMIT}/ofl/notoserifsc/OFL.txt`);
+  const conf = readFileSync(path.join(ROOT, 'deploy', 'renderer', 'chinese-japanese.conf'), 'utf8');
+  assert.match(conf, /<match target="scan">\s*<test name="family"><string>Noto Serif SC<\/string><\/test>\s*<edit name="charset" mode="assign">\s*<minus>\s*<name>charset<\/name>/);
+  const set = conf.slice(conf.indexOf('<charset>'), conf.indexOf('</charset>'));
+  const out = [...set.matchAll(/<range><int>(0x[0-9a-f]+)<\/int><int>(0x[0-9a-f]+)<\/int><\/range>|<int>(0x[0-9a-f]+)<\/int>/g)].map((m) => [Number(m[1] ?? m[3]), Number(m[2] ?? m[3])]);
+  const kept = (c: string) => !out.some(([a, b]) => c.codePointAt(0)! >= a && c.codePointAt(0)! <= b);
+  for (const c of 'Aé\u0416\u03a9\u2014\u201c\u2192\u2211\u2713\u2460\u2474\u25c6\u2605\ufb01') assert.ok(!kept(c), `${c} keeps the face it had`);
+  for (const c of '\u5b50\u7ebf\u5f55\u56f3\u9a13\u3068\u30ab\u3002\u3001\u300c\uff08\uff11\u{20000}') assert.ok(kept(c), `${c} is drawn`);
+  // the rule is in place when fontconfig reads the fonts
+  const docker = readFileSync(path.join(ROOT, 'deploy', 'renderer', 'Dockerfile'), 'utf8');
+  const at = docker.indexOf('COPY chinese-japanese.conf /etc/fonts/conf.d/');
+  assert.ok(at > 0 && at < docker.indexOf('fc-cache -f'));
 });

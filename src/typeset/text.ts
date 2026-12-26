@@ -36,7 +36,7 @@ const HANG_END: Record<string, number> = {
 };
 const HANG_START: Record<string, number> = { '‘': 0.35, '“': 0.35, "'": 0.35, '"': 0.35, '«': 0.2, '„': 0.35, '‚': 0.35, '»': 0.2, '‹': 0.2, '—': 0.05 };
 
-const CLOSING = /[।॥۔؟،؛!?:;»”’)\]…]/;
+const CLOSING = /[।॥᱾᱿꯫۔؟،؛!?:;»”’)\]…]/;
 const SPACE = /[ \t\n\r\f]/;
 const LETTER = /\p{L}/u;
 const SHY = '\u00ad';
@@ -45,10 +45,35 @@ const NBSP = '\u00a0';
 /* What dividing costs, squared by the line breaker. `last` (a short name, a long part of a compound) and `stub` (two
  * letters over) cost what a line of nearly twice its natural spaces does, and are not even tried before one is over that
  * (TIER, composeSparing). */
-export const PENALTY = { hyphen: 50, shortStub: 85, capital: 120, soft: 40, dash: 10, compound: 40, enDash: 30, slash: 60, ellipsis: 60, strandedMark: 2000, last: 650, stub: 500 };
-/** How badly a line must need it before a break is tried: any line, one over 1.5 times its natural spaces (names), one
- *  over twice them (what no publisher likes to see). */
-export const TIER = (penalty: number): number => (penalty === PENALTY.last || penalty === PENALTY.stub ? 2 : penalty === PENALTY.capital ? 1 : 0);
+export const PENALTY = { hyphen: 50, shortStub: 85, capital: 120, soft: 40, dash: 10, compound: 40, enDash: 30, slash: 60, ellipsis: 60, strandedMark: 2000, last: 650, stub: 500, akshara: 125 };
+/** How badly a line must need it before a break is tried: any line, one over 1.5 times its natural spaces (names, and
+ *  a single akshara of an Indic word on either side), one over twice them (what no publisher likes to see). */
+export const TIER = (penalty: number): number => (penalty === PENALTY.last || penalty === PENALTY.stub ? 2 : penalty === PENALTY.capital || penalty === PENALTY.akshara ? 1 : 0);
+
+const INDIC = /[\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}]/u;
+/** The written syllables of an Indic word: a consonant or vowel with all its signs, consonants joined by a virama as one
+ *  (Tamil's pulli joins none). Counted in characters, a single one passes for three or four. */
+function aksharas(w: string): number {
+  let n = 0, joins = false;
+  for (const c of w) {
+    if (/[\p{M}\u200c\u200d]/u.test(c)) { joins = /[\u094d\u09cd\u0a4d\u0acd\u0b4d\u0c4d\u0ccd\u0d4d\u0dca]/.test(c) || (joins && c === '\u200d'); continue; }
+    if (!joins) n += 1;
+    joins = false;
+  }
+  return n;
+}
+
+/* Months, weekdays, offsets, Roman numbers: three letters too, but what follows them is a date or loses its minus. */
+const DATED = /^(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC|MRZ|MAI|OKT|DEZ|FEV|AVR|ENE|ABR|AGO|DIC|SET|OUT|GEN|MAG|GIU|LUG|OTT|MRT|MEI|DES|MAJ|MON|TUE|WED|THU|FRI|SAT|SUN|UTC|GMT|[IVX]{3})$/;
+/** Whether a word, the signs around it apart, is a code such as "VIE-04-TLX-191", which may go on in the next line after
+ *  its hyphen. Said by what a code is, so that whatever else holds a hyphen and digits stays whole: three Latin capitals
+ *  and two or three Latin digits by turns, letters first, three parts or more, no letters twice, none of them DATED.
+ *  "VIE-04" stays whole as well: nothing tells it from "USD-05", which would lose a minus. */
+export function isCode(word: string): boolean {
+  const m = /^[(["'“‘«„‚¿¡]*([A-Z]{3}(?:[-‐]\d{2,3}[-‐][A-Z]{3})+(?:[-‐]\d{2,3})?)[)\]"'”’».,;:!?।]*$/.exec(word);
+  const names = m?.[1].match(/[A-Z]{3}/g) ?? [];
+  return names.length > 1 && new Set(names).size === names.length && !names.some((p) => DATED.test(p));
+}
 
 /** Break places inside one word: [characters before it, adds a hyphen, penalty]. */
 export function wordBreaks(word: string, o: TypesetOptions, hyphenatorAt: (i: number) => Hyphenator | null): Array<[number, boolean, number]> {
@@ -61,13 +86,17 @@ export function wordBreaks(word: string, o: TypesetOptions, hyphenatorAt: (i: nu
   const next = (i: number) => word[i] ?? '';
   const opens = (c: string) => LETTER.test(c) || /[\p{N}“‘«"'(\[¿¡]/u.test(c);
   let softened = false;
+  const code = isCode(word);
   for (let i = 0; i < word.length; i++) {
     const c = word[i];
     if (c === SHY) { put(i + 1, true, PENALTY.soft); softened = true; continue; }
     if (c === '—' || c === '―') { if (next(i + 1) !== c && opens(next(i + 1)) && i > 0) put(i + 1, false, PENALTY.dash); continue; }
     if (c === '–') { if (LETTER.test(next(i + 1)) && i > 0) put(i + 1, false, PENALTY.enDash); continue; }
     if (c === '-' || c === '‐') {
-      if (i > 0 && LETTER.test(word[i - 1]) && LETTER.test(next(i + 1)) && LETTER.test(next(i + 2))) put(i + 1, false, PENALTY.compound);
+      // (a letter with the signs written on it is one: माता-पिता)
+      const before = word.slice(0, i), after = word.slice(i + 1);
+      if (/\p{L}[\p{M}\u200c\u200d]*$/u.test(before) && /^\p{L}[\p{M}\u200c\u200d]*\p{L}/u.test(after)) put(i + 1, false, PENALTY.compound);
+      else if (code) put(i + 1, false, PENALTY.last);
       else if (word[i - 1] === '-' && next(i + 1) !== '-' && opens(next(i + 1))) put(i + 1, false, PENALTY.dash); // "word--word"
       continue;
     }
@@ -86,7 +115,8 @@ export function wordBreaks(word: string, o: TypesetOptions, hyphenatorAt: (i: nu
       if (w.slice(1) !== w.slice(1).toLowerCase()) continue; // all capitals, McDonald
       const name = capital && !h.capitals, brief = name && w.length < o.hyphens.minCapital;
       if (brief && (!o.hyphens.strained || w.length < Math.min(6, o.hyphens.minCapital))) continue;
-      for (const q of h(w)) put(m.index + q, true, joined || brief ? PENALTY.last : name ? PENALTY.capital : q < 3 || w.length - q < 3 ? PENALTY.shortStub : PENALTY.hyphen);
+      const stub = INDIC.test(w) ? (q: number) => aksharas(w.slice(0, q)) < 2 || aksharas(w.slice(q)) < 2 : () => false;
+      for (const q of h(w)) put(m.index + q, true, joined || brief ? PENALTY.last : stub(q) ? PENALTY.akshara : name ? PENALTY.capital : q < 3 || w.length - q < 3 ? PENALTY.shortStub : PENALTY.hyphen);
       if (o.hyphens.strained && !joined && !name && w.length > 5) for (const q of h.stubs?.(w) ?? []) put(m.index + q, true, PENALTY.stub);
     }
   }
@@ -195,13 +225,13 @@ export function prepare(runs: Run[], o: TypesetOptions, measure: Measure): Prepa
 
 /** Scripts whose letters join or stack: lines break at their spaces, and only the spaces give (letter spacing would tear
  *  a word apart). Hebrew's letters stand free, but not with their points written in. */
-const JOINED = /[\u0591-\u05c7\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}]/u;
+const JOINED = /[\u0591-\u05c7\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Meetei_Mayek}]/u;
 export const joinedScript = (text: string): boolean => JOINED.test(text);
 
 /** The script of a text's letters, when it is one this engine does not set yet (null: it can set it): those that are
  *  written without spaces between words need rules of their own. */
 export function foreignScript(text: string): string | null {
-  const m = /[\p{L}\p{M}]/u.test(text) ? /(?![\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Common}\p{Script=Inherited}])\p{L}/u.exec(text) : null;
+  const m = /[\p{L}\p{M}]/u.test(text) ? /(?![\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Ol_Chiki}\p{Script=Meetei_Mayek}\p{Script=Common}\p{Script=Inherited}])\p{L}/u.exec(text) : null;
   if (!m) return null;
   const names = ['Thai', 'Han', 'Hiragana', 'Katakana', 'Hangul', 'Armenian', 'Georgian', 'Ethiopic', 'Khmer', 'Lao', 'Myanmar', 'Tibetan'];
   for (const n of names) if (new RegExp('\\p{Script=' + n + '}', 'u').test(m[0])) return n;
@@ -228,7 +258,8 @@ export function longWordBreaks(word: string, h: Hyphenator | null, o: TypesetOpt
   for (let k = 0; k + 1 < stops.length; k++) {
     const a = stops[k], b = stops[k + 1];
     if (!wide(a, b)) continue;
-    letters ??= [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(word)].map((x) => x.index);
+    // (Ol Chiki's signs are letters to Unicode, not marks: each stays with the letter before it. BEUK:nineindic)
+    letters ??= [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(word)].map((x) => x.index).filter((q) => !/[\u1c78-\u1c7d]/.test(word[q]));
     let from = a;
     letters.forEach((q, n) => {
       if (q <= a || q >= b || !inside(q)) return;

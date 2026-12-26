@@ -29,6 +29,8 @@ export interface Glyph {
   gap?: boolean;
   /** A gap (code -1) that is only the end of a line on the page. */
   turn?: boolean;
+  /** Before this letter is a space too narrow to be sure of: the words decide. */
+  thin?: boolean;
 }
 
 /** Text in reading order; one entry per paragraph (Word) or per line of the page (PDF). */

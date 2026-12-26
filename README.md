@@ -36,15 +36,15 @@ Beuk is a browser-based book studio. You write on a plain page; Beuk typesets th
 
 Your words are **local-first**: every book saves on your device as you type, signed in or not, online or not. An account adds a synced shelf, an export archive, and beta-reader links. The studio installs as an app and keeps working without a network.
 
-| 11 | 24 | 45 / 15 |
+| 11 | 24 | 54 / 15 |
 |---|---|---|
-| Store export presets — KDP, Apple Books, Kobo, Nook, Draft2Digital, Smashwords, OverDrive, Tolino, Scribd, Google Play Books, plus a generic EPUB. | Print trim sizes for print-on-demand, paperback or hardback — plus any custom size from 2–24 in per side. | 45 book languages (auto-recognised) in a studio that itself speaks 15 languages, right-to-left books included. |
+| Store export presets — KDP, Apple Books, Kobo, Nook, Draft2Digital, Smashwords, OverDrive, Tolino, Scribd, Google Play Books, plus a generic EPUB. | Print trim sizes for print-on-demand, paperback or hardback — plus any custom size from 2–24 in per side. | 54 book languages (53 auto-recognised) in a studio that itself speaks 15 languages, right-to-left books included. |
 
 ## Quick start — the six ports
 
 The live site charts Beuk as one voyage in six ports. It is also the fastest way to learn the studio:
 
-1. **Embarkation — Bring your manuscript.** Import a Word, Markdown, plain-text, RTF, PDF or EPUB file, or start from an empty desk. Language (one of 45) is recognised automatically.
+1. **Embarkation — Bring your manuscript.** Import a Word, Markdown, plain-text, RTF, PDF or EPUB file, or start from an empty desk. Language is recognised automatically (53 of the 54 book languages).
 2. **The writing sea — Write & typeset.** Studio fonts and themes, chapter tools, footnotes and images, previews on Kindle, phone and print, zen mode, and a gentle streak.
 3. **The shipyard — Design the cover.** Cover maker for the front, a full print wrap with the spine calculated from page count and paper stock, and a 3D book you can turn before launch.
 4. **Customs — Check it.** Structural validation and the package inspector read the exact package; with an account, the official EPUBCheck runs on Beuk's server.
@@ -187,9 +187,9 @@ A notebook kept with the book, research files, and web pages or Word documents g
 
 ## Languages
 
-Your manuscript's language is **recognised automatically** at import — 44 of the 45 from the text itself (a .docx can also declare its language; English (UK) is chosen by hand, and a hand-picked language is never overridden). One table per language drives the EPUB's language tags, right-to-left pages, hyphenation in the preview, the smart quotes Auto-Format sets, and how the book is counted (Thai, Japanese and Chinese are counted in characters).
+Your manuscript's language is **recognised automatically** at import — 53 of the 54 from the text itself (a .docx can also declare its language; English (UK) is chosen by hand, and a hand-picked language is never overridden). One table per language drives the EPUB's language tags, right-to-left pages, hyphenation in the preview, the smart quotes Auto-Format sets, and how the book is counted (Thai, Japanese and Chinese are counted in characters).
 
-**Families:** Latin (19) · Greek (1) · Cyrillic (4) · Hebrew (1, RTL) · Arabic script — Arabic, Persian, Urdu (RTL; Amiri, Noto Nastaliq Urdu) · Devanagari — Hindi, Marathi, Nepali (Noto Serif Devanagari) · Bengali–Assamese (Noto Serif Bengali) · Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam (each with its Noto Serif face embedded in the EPUB) · Thai · Japanese · Chinese Simplified & Traditional · Korean.
+**Families:** Latin (19) · Greek (1) · Cyrillic (4) · Hebrew (1, RTL) · Arabic script — Arabic, Persian, Kashmiri, Sindhi, Urdu (RTL; Amiri, and Noto Nastaliq Urdu for Urdu) · Devanagari — Hindi, Marathi, Nepali, Maithili, Konkani, Dogri, Bodo, Sanskrit (Noto Serif Devanagari) · Bengali–Assamese (Noto Serif Bengali) · Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam (each with its Noto Serif face embedded in the EPUB) · Ol Chiki — Santali (Noto Sans Ol Chiki) · Meetei Mayek — Manipuri (Noto Sans Meetei Mayek) · Thai · Japanese · Chinese Simplified & Traditional · Korean.
 
 **The studio itself speaks 15 languages:** English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Russian, Turkish, Arabic (RTL), Hindi, Marathi, Japanese and Chinese (Simplified). Hindi and Marathi are complete drafts still being read by native speakers; in other languages some recently added words are also still in review — the site says so openly.
 

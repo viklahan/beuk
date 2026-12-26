@@ -30,7 +30,7 @@ function walk(v: unknown, p: string, visit: (s: string, p: string) => void): voi
   else if (isRec(v)) for (const [k, x] of Object.entries(v)) walk(x, p ? `${p}.${k}` : k, visit);
 }
 
-const RTL = new Set(['ar', 'fa', 'he', 'ur']);
+const RTL = new Set(['ar', 'fa', 'he', 'ur', 'ks', 'sd']);
 
 test('corpus: at least 8 real fixtures, each with _fixture.source and a book with a sections array', () => {
   const all = envelopes();

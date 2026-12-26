@@ -665,3 +665,157 @@ test("stanzas set now left, now further in, each below the one before, are one c
     assert.deepEqual(got, at.map((p) => p.s), `${inset} ${end} ${size}`);
   }
 });
+
+test("a frame beside verse comes whole, before or after it, its label first, however it is drawn", async () => {
+  // a rounded frame: four sides and four curves; stroked, or filled as one coloured panel
+  const rounded = (x0: number, y0: number, x1: number, y1: number, r: number, end: string) => `1 w 0.9 0.95 1 rg ${x0 + r} ${y0} m ${x1 - r} ${y0} l ${x1} ${y0} ${x1} ${y0} ${x1} ${y0 + r} c ${x1} ${y1 - r} l ${x1} ${y1} ${x1} ${y1} ${x1 - r} ${y1} c ${x0 + r} ${y1} l ${x0} ${y1} ${x0} ${y1} ${x0} ${y1 - r} c ${x0} ${y0 + r} l ${x0} ${y0} ${x0} ${y0} ${x0 + r} ${y0} c h ${end} 0 g\n`;
+  for (const end of ["S", "f", "B"]) for (const r of [4, 14]) for (const off of [0, 1.5, 6]) {
+    const words = filler(), verse: { x: number; y: number; s: string }[] = [];
+    for (let l = 0; l < 16; l++) verse.push({ x: 60, y: 760 - 15 * l - 8 * Math.floor(l / 4), s: words(3 + (l % 2)) });
+    const top = 750, inside = [0, 1, 2, 3, 4, 5].map((l) => ({ x: 335, y: 730 - off - 15 * l, s: l % 2 ? words(3) : `${l / 2 + 1}. ${words(3)}` }));
+    const label = { x: 350, y: top - 4, s: words(2) }, all = [...verse, ...inside, label].sort((a, b) => b.y - a.y || a.x - b.x);
+    const got = (await pageText(rounded(322, 640, 530, top, r, end) + all.map((p) => put(p.x, p.y, p.s)).join(""))).join(" ");
+    const poem = verse.map((p) => p.s).join(" "), frame = [label, ...inside].map((p) => p.s).join(" ");
+    assert.ok(got === `${poem} ${frame}` || got === `${frame} ${poem}`, `${end} ${r} ${off}: ${got}`);
+  }
+});
+
+test("a sign before the items of a list is a bullet, and no control character ever comes out", () => {
+  for (const said of ["\u0083", "\uf0d1", "\u0007"]) {
+    const doc = made(() => "");
+    const square = { advance: 0.6, contours: [Float64Array.from([0.1, 0.1, 0.1, 0.6, 0.5, 0.6, 0.5, 0.1])] };
+    doc.fonts.set("f2", { id: "f2", name: "Signs", shapes: new Map([[5, square], [6, square]]), said: new Map([[5, said], [6, "\u0091"]]) });
+    for (const p of doc.paragraphs) p.unshift({ font: "f2", code: 5 }, { font: "f2", code: -1 });
+    doc.paragraphs[0].push({ font: "f2", code: 6 });
+    const { text } = rescue(doc, reader, models);
+    assert.equal(text.match(/^•/gm)?.length, doc.paragraphs.length);
+    assert.doesNotMatch(text, /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\ue000-\uf8ff]/);
+  }
+});
+
+test("a piece of a letter that looks like a mark is no mark inside a word", () => {
+  const doc = made(() => ""), piece = 9003, tta = slotOf("ट");
+  const bar = [[0.1, 0.25, 0.1, 0.75, 0.18, 0.75, 0.18, 0.25], [0.1, 0, 0.1, 0.1, 0.18, 0.1, 0.18, 0]];
+  doc.fonts.get("f1")!.shapes.set(piece, { advance: 0.28, contours: bar.map((c) => Float64Array.from(c)) });
+  let put = 0;
+  doc.paragraphs = doc.paragraphs.map((p) => p.flatMap((g, i) => (g.code === tta && p[i + 1] && p[i + 1].code !== -1 ? (put++, [g, { ...g, code: piece }]) : [g])));
+  assert.ok(put >= 2, `only ${put}`);
+  assert.doesNotMatch(rescue(doc, reader, models).text, /[\u0900-\u0963][!|][\u0900-\u0963]/);
+});
+
+test("words with a hair of space between them come apart where the words say so", () => {
+  const doc = made(() => "");
+  const want = book.text.trim().split("\n");
+  for (const [n, p] of doc.paragraphs.slice(0, 6).entries()) {
+    // before the first small word (का, से) that follows a longer one; words of two letters are left as they stand
+    const words = want[n].split(" "), k = words.findIndex((w, i) => i > 0 && /^(का|के|को|से|था)$/.test(w) && (words[i - 1].match(/[क-ह]/g)?.length ?? 0) >= 2);
+    const at = p.flatMap((g, i) => (g.code === -1 ? [i] : []))[k - 1];
+    doc.paragraphs.push(p.flatMap((g, i) => (i === at ? [] : i === at + 1 ? [{ ...g, thin: true }] : [g])));
+  }
+  const got = bare(rescue(doc, reader, models).text).split("\n");
+  assert.deepEqual(got.slice(0, want.length), want);
+  // फिरसे stands in the word lists as one word too, so it is left as it was set
+  assert.deepEqual(got.slice(want.length), want.slice(0, 6).map((l) => l.replace("फिर से", "फिरसे")));
+});
+
+test("the number of a sub-section beside a note does not cut the note; the coloured cells of a ruled table are no boxes", () => {
+  const note = ["परवत शहर", "अचल धरण", "खबर नमक", "सदन बचपन"], full = "कमल नयन सम सदन मन सुमन चरण रज सरस भजन गगन पवन गत";
+  const text: { x: number; y: number; s: string }[] = [];
+  for (let s = 0; s < 4; s++) for (const [l, t] of [`${s + 1}. (1) ${full}`, `(2) ${full} नगर`, `${full} करत नर`, `(3) ${full}`, "सकल जल"].entries()) text.push({ x: 60, y: 760 - 90 * s - 15 * l, s: t });
+  const small = [0, 1, 2, 3].flatMap((s) => setLines(note.map((n, l) => ({ x: 430, y: 760 - 90 * s - 10 * l, s: n })), 9));
+  const got = readLines([...setLines(text), ...small]);
+  assert.equal(got.split(note.join(" ")).length, 5, got);
+  assert.equal(got.replaceAll(note.join(" "), "").replace(/\s+/g, " ").trim(), text.map((p) => p.s).join(" "));
+
+  const rows = [0, 1, 2, 3].map((r) => [WORDS[r], [WORDS[r + 5], WORDS[r + 9]], WORDS[r + 14]] as const), at: typeof text = [], rules: Rule[] = [];
+  rows.forEach(([a, b, c], r) => {
+    const top = 700 - 40 * r;
+    at.push({ x: 65, y: top - 12, s: a }, { x: 165, y: top - 12, s: b[0] }, { x: 165, y: top - 27, s: b[1] }, { x: 265, y: top - 12, s: c });
+    rules.push({ level: true, at: top, from: 60, to: 360 });
+    if (r % 2) rules.push({ level: true, at: top, from: 60, to: 160, panel: top - 40 });
+  });
+  rules.push({ level: true, at: 540, from: 60, to: 360 }, ...[60, 160, 260, 360].map((x): Rule => ({ level: false, at: x, from: 540, to: 700 })));
+  assert.equal(readLines(setLines(at), rules), rows.flat(2).join(" "));
+});
+
+test("an act: a note in the type of the text, close beside its clause, never goes into a sentence of it", () => {
+  const parts = [["5अ. ", 4, ["परवत शहर", "अचल [धरण", "खबर नमक]"]], ["2[5ब. ", 3, ["सदन बचपन", "मखमल घर"]], ["5क. ", 5, ["धरण करवट", "रजत सुमन", "1936 चा", "सकल नर"]], ["5ड. ", 3, ["मखमल", "अचल मन"]]] as const;
+  for (const side of [1, -1]) for (const near of [6, 9]) for (const pitch of [11.6, 14, 15]) {
+    const at: { x: number; y: number; s: string; gap?: number }[] = [], notes: typeof at = [], text: string[] = [], x = side > 0 ? 60 : 150 + near;
+    let y = 760, seed = 0;
+    for (const [no, n, note] of parts) {
+      const own = entries(x, 330, (seed += 5), [n]);
+      own.forEach((l, i) => {
+        const s = i ? l.s : no + l.s.slice(no.length).trimStart(), long = [...s].filter((c) => c !== " ").length * 0.45;
+        at.push({ x, y: y - 15 * i, s, gap: i < n - 1 ? (30 - long) / (s.split(" ").length - 1) : 0.3 });
+        text.push(s);
+      });
+      note.forEach((s, i) => notes.push({ x: side > 0 ? 390 + near : 60, y: y - pitch * i, s }));
+      y -= 15 * Math.max(n, note.length) + 3;
+    }
+    let got = readLines(setLines([...at, ...notes].sort((a, b) => b.y - a.y || a.x - b.x)));
+    for (const [, , note] of parts) { assert.ok(got.includes(note.join(" ")), `${side} ${near} ${pitch}: ${note.join(" ")} | ${got}`); got = got.replace(note.join(" "), " "); }
+    assert.equal(got.replace(/\s+/g, " ").trim(), text.join(" "), `${side} ${near} ${pitch}`);
+  }
+});
+
+test("the contents of an act: a number with a letter stays with its title, under the heading of the column", () => {
+  for (const head of ["धाराएं", "धाराएं :", "कलमे"]) for (const own of ["19क.", "5अ.", "[7ख.]"]) for (const at0 of [0, 1, 3]) {
+    const at = [{ x: 60, y: 760, s: head }], titles = [9, 5, 13, 3, 15, 7, 11, 4, 14, 8].map((n, i) => ({ s: Array.from({ length: n }, (_, k) => WORDS[(i * 5 + k * 7) % WORDS.length]).join(" ") }));
+    titles.forEach((t, i) => at.push({ x: 60, y: 743 - 15 * i, s: i === at0 ? own : `${19 + i}.` }, { x: 90, y: 743 - 15 * i, s: `${t.s}.` }));
+    assert.equal(readLines(setLines(at)), at.map((p) => p.s).join(" "));
+  }
+});
+
+test("the number word in brackets that hangs before a clause stays on its own line, footnote mark or not", () => {
+  const small = (x: number, y: number) => setLines([{ x, y, s: "3" }], 7);
+  for (const room of [2, 6, 14]) for (const lines of [[1, 1, 1, 1, 1, 1], [3, 1, 6, 1, 2, 4], [1, 4, 1, 1, 5, 1]]) for (const mark of [-1, 0, 2, 5]) {
+    const labels = ["(चौदह)", "(पन्द्रह)", "(सोलह)", "(सत्रह)", "(अठारह)", "(उन्नीस)"], x = 60 + 12 + 8 * 0.45 * 11 + room, placed: Placed[] = [], want: string[] = [];
+    let y = 760;
+    lines.forEach((n, i) => {
+      const own = entries(x, 340, 5 * i, [n]), at = i === mark ? 60 : 72;
+      if (i === mark) placed.push(...small(at - 4, y + 3.5));
+      placed.push(...setLines([{ x: at, y, s: (i === mark ? "‘" : "") + labels[i] }]), ...setLines(own.map((l, k) => ({ ...l, y: y - 15 * k }))));
+      want.push((i === mark ? "3‘" : "") + labels[i], ...own.map((l) => l.s)); y -= 15 * n;
+    });
+    assert.equal(readLines(placed).replace(/ /g, ""), want.join("").replace(/ /g, ""), `${room} ${lines} ${mark}`);
+  }
+});
+
+test("the first word of a line that stands where the numbers of a list hang is no note", () => {
+  const at = [{ x: 60, y: 760, s: "मखमलघर" }, { x: 94, y: 760, s: "कमल नयन सदन गगन पवन रजत अचल मन" }];
+  for (let i = 0; i < 7; i++) at.push({ x: 60, y: 744 - 16 * i, s: `${i + 1}.` }, { x: 94, y: 744 - 16 * i, s: Array.from({ length: 6 + ((i * 3) % 7) }, (_, k) => WORDS[(i * 5 + k * 7) % WORDS.length]).join(" ") });
+  for (const more of [[], [{ x: 24, y: 746 - 32, s: "नमक" }]]) assert.match(readLines(setLines([...at, ...more])), /^मखमलघर कमल नयन सदन/);
+});
+
+test("the names of the speakers in a play stay with what they say, line by line", () => {
+  const speech = entries(130, 360, 2, [1, 1, 3, 1, 1, 1, 2, 1, 1, 4]), at: typeof speech = [], names = ["शलय–", "करण–"];
+  let turn = 0;
+  speech.forEach((l, i) => { if (i === 0 || !speech[i - 1].gap) at.push({ x: 60, y: l.y, s: names[turn++ % 2] }); at.push(l); });
+  // one speech fills its line to the end
+  for (const l of at) if (l.x === 130 && l.y < 640 && l.y > 600) l.gap = (360 / 11 - [...l.s].filter((c) => c !== " ").length * 0.45) / (l.s.split(" ").length - 1);
+  assert.equal(readLines(setLines(at)), at.map((p) => p.s).join(" "));
+});
+
+test("the bullets of a list stay with their items where a word stands in the margin between them", () => {
+  const items = entries(150, 360, 2, [3, 2, 1, 2, 2, 1]), at: typeof items = [];
+  items.forEach((l, i) => { if (!i || !items[i - 1].gap) at.push({ x: 132, y: l.y, s: "•" }); at.push(l); });
+  const second = items.findIndex((l, i) => i > 0 && !items[i - 1].gap), got = readLines(setLines([...at, { x: 60, y: items[second].y - 20, s: "मखमल बचपन" }]));
+  assert.equal(got.replace(/मखमल बचपन /, ""), at.map((p) => p.s).join(" "));
+});
+
+test("a few words in the margin beside a few lines do not cut the paragraphs into lines", () => {
+  const body = entries(144, 390, 3, [5, 4, 4]).map((l) => ({ ...l, y: l.y - 40 }));
+  const words = [{ x: 60, y: 764, s: "नगर" }, { x: 50, y: 746, s: "मखमल" }, { x: 98, y: 730, s: "घर" }];
+  const { lines, notes } = layOut(setLines([...words, ...body].sort((a, b) => b.y - a.y || a.x - b.x)), []);
+  assert.equal(toParagraphs(lines, notes).filter((p) => p.length > 40).length, 3);
+});
+
+test("an item of a list begins a paragraph though the item before it fills its line", () => {
+  const lines = entries(60, 400, 5, [6]).slice(0, 5), more = entries(60, 400, 9, [3]).map((l) => ({ ...l, y: l.y - 14 * 12 }));
+  for (const marks of [["•", "•", "•", "•", "•"], ["१.", "२.", "३.", "४.", "५."], ["1.", "2.", "3.", "4.", "5."]]) {
+    const at = lines.map((l, i) => ({ ...l, s: marks[i] + l.s.slice(marks[i].length) }));
+    const { lines: laid, notes } = layOut(setLines([...at, ...more]), []);
+    assert.equal(toParagraphs(laid, notes).length, 6);
+  }
+});

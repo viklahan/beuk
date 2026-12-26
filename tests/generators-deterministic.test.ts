@@ -157,7 +157,7 @@ test('deterministic generator: same seed and params produce byte-identical outpu
   assert.equal(JSON.stringify(generateDeterministic(reqNextStory)), JSON.stringify(generateDeterministic(reqNextStory)));
 });
 
-test('all 45 Beuk book languages have deterministic pools and pass validation across every kind', () => {
+test('the 45 book languages the Workshop writes in have deterministic pools and pass validation across every kind', () => {
   assert.equal(BOOK_LANGUAGES.length, 45);
   const missing = BOOK_LANGUAGES.filter((lang) => !LANGUAGE_POOLS[lang]);
   assert.deepEqual(missing, [], `missing deterministic language pools: ${missing.join(', ')}`);

@@ -76,6 +76,13 @@ var beukTypeset = (() => {
   var RTL = /[\u0590-\u08ff\u200f\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u;
   var rightToLeft = (text) => RTL.test(text);
   var explicitMarks = (text) => /[\u2028-\u202e\u2066-\u2069]/.test(text);
+  var SIGNS = ` \\t\\n\\r\\f\\u00a0\\u00ad\\u200c\\u200d.,;:!?/'"\\u2013\\u2014\\u2018-\\u201e\\u2026\\u2010-`;
+  var RIGHT = "\\u0590-\\u08ff\\ufb1d-\\ufdff\\ufe70-\\ufeff";
+  var ONE_WAY = [
+    new RegExp(`^(?=[^]*(?![${RIGHT}])[\\p{Lu}\\p{Ll}\\p{Lo}])(?:(?![${RIGHT}])\\p{L}|[\\u0300-\\u036f${SIGNS}])+$`, "u"),
+    new RegExp(`^(?=[^]*(?=[${RIGHT}])\\p{Lo})(?:(?=[${RIGHT}])[\\p{L}\\p{Mn}]|[\\u0300-\\u036f\\u060c\\u061b\\u061f\\u06d4${SIGNS}])+$`, "u")
+  ];
+  var oneWay = (line, base) => !/[\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u.test(line) && ONE_WAY[base].test(line);
   function bidiLevels(text, base) {
     const n = text.length, own = base ? "R" : "L", levels = new Uint8Array(n).fill(base);
     const at = [], t = [];
@@ -339,14 +346,14 @@ var beukTypeset = (() => {
   // src/typeset/lines.ts
   var LINE = 10;
   var RUN2 = 6e3;
-  var RUN_OVER = 2e10;
+  var RUN_OVER = 2e12;
   var HYPHEN_BEFORE_LAST = 5e3;
   var CONTRAST = 12e3;
   var RUNT = 4e4;
   var WIDE = 3e4;
   var RAGGED = 8;
-  var WORST = 4e9;
-  var NO_SPACE = 6e9;
+  var WORST = 4e11;
+  var NO_SPACE = 6e11;
   var OVERFULL = 1e13;
   var HAIR = 0.25;
   var LEAST_GAP = 0.165;
@@ -399,7 +406,7 @@ var beukTypeset = (() => {
     if (d < -0.05 && scale * (p.space + space + 2 * letter) < Math.min(p.space, LEAST_GAP * p.em) - 1e-6) return null;
     const r = ratio > 1 ? (ratio - 1) / (o.wordSpace.good - 1) : (1 - ratio) / CLOSE;
     const cost = (LINE + 100 * r * r * r) ** 2 + (ratio > 1.47 ? WIDE : 0);
-    return { cost: cost < WORST ? cost : WORST + Math.min(ratio, 100) * 1e7, space, letter, scale, u, ratio, look: look(ratio, u, most > 0), over: false };
+    return { cost: cost < WORST ? cost : WORST + Math.min(ratio, 100) * 1e9, space, letter, scale, u, ratio, look: look(ratio, u, most > 0), over: false };
   }
   function pairCost(prevRun, prevLook, prevHyphen, b, fitLook, maxRun) {
     let c = 0;
@@ -533,10 +540,11 @@ var beukTypeset = (() => {
     for (let k = lines.length - 2; k >= 0; k--) ease(k, k + 1);
   }
   function composeSparing(p, o, reach = 4e7) {
+    const asks = (l, limit) => l.over ? 100 : l.ratio > limit ? 1 + (l.ratio > 3 ? 1 : 0) + (l.ratio > 5 ? 2 : 0) + (l.ratio > 8 ? 4 : 0) : 0;
     let done = compose(p, o, reach, 0);
     for (const [tier, limit] of [[1, 1.5], [2, 2]]) {
       if (!p.breaks.some((b) => b.tier === tier)) continue;
-      const bad = (s) => s.lines.reduce((n, l) => n + (l.over ? 100 : l.ratio > limit ? 1 : 0), 0);
+      const bad = (s) => s.lines.reduce((n, l) => n + asks(l, limit), 0);
       if (!bad(done.settings.get(done.best))) continue;
       const more = compose(p, o, reach, tier);
       const settings = new Map(done.settings);
@@ -558,7 +566,10 @@ var beukTypeset = (() => {
     const onGrid = (n) => Math.abs(r.heights[n] - linesOf(n) * r.line) < r.line * 0.3;
     const carryLeft = carry.reduce((k, c) => k + linesOf(c.note) - c.from, 0);
     const ownLines = own.reduce((k, n) => k + linesOf(n), 0);
-    const carryCap = own.length ? Math.max(Math.min(2, carryLeft), capLines - ownLines) : capLines;
+    const needs = (c) => c.from ? 0 : onGrid(c.note) ? Math.min(2, linesOf(c.note)) : linesOf(c.note);
+    let waiting = carry.reduce((k, c) => k + needs(c), 0);
+    const least = waiting + Math.min(2, carry.reduce((k, c) => k + (c.from ? linesOf(c.note) - c.from : 0), 0));
+    const carryCap = own.length ? Math.max(Math.min(2, carryLeft), waiting ? least : 0, capLines - ownLines) : capLines;
     const frags = [];
     const next = [];
     let used = 0, depth = 0, displaced = false;
@@ -580,17 +591,18 @@ var beukTypeset = (() => {
       }
     };
     let carryUsed = 0;
+    let blocked = false;
     for (const c of carry) {
       const before = used;
-      const room = Math.min(capLines - used, carryCap - carryUsed);
-      if (room <= 0) {
-        next.push(c);
-        continue;
-      }
-      place(c.note, c.from, room, false);
+      const all2 = Math.min(capLines - used, carryCap - carryUsed);
+      waiting -= needs(c);
+      const room = Math.max(all2 - waiting, Math.min(all2, c.from ? 2 : needs(c)));
+      if (blocked || room <= 0) next.push(c);
+      else place(c.note, c.from, room, false);
       carryUsed += used - before;
+      const last = next[next.length - 1];
+      if (last && last.note === c.note && !last.from && needs(c) <= capLines) blocked = true;
     }
-    let blocked = false;
     for (const n of own) {
       if (blocked) {
         next.push({ note: n, from: 0 });
@@ -934,13 +946,32 @@ var beukTypeset = (() => {
     "…": 0.1
   };
   var HANG_START = { "‘": 0.35, "“": 0.35, "'": 0.35, '"': 0.35, "«": 0.2, "„": 0.35, "‚": 0.35, "»": 0.2, "‹": 0.2, "—": 0.05 };
-  var CLOSING = /[।॥۔؟،؛!?:;»”’)\]…]/;
+  var CLOSING = /[।॥᱾᱿꯫۔؟،؛!?:;»”’)\]…]/;
   var SPACE = /[ \t\n\r\f]/;
   var LETTER = /\p{L}/u;
   var SHY = "­";
   var NBSP = " ";
-  var PENALTY = { hyphen: 50, shortStub: 85, capital: 120, soft: 40, dash: 10, compound: 40, enDash: 30, slash: 60, ellipsis: 60, strandedMark: 2e3, last: 650, stub: 500 };
-  var TIER = (penalty) => penalty === PENALTY.last || penalty === PENALTY.stub ? 2 : penalty === PENALTY.capital ? 1 : 0;
+  var PENALTY = { hyphen: 50, shortStub: 85, capital: 120, soft: 40, dash: 10, compound: 40, enDash: 30, slash: 60, ellipsis: 60, strandedMark: 2e3, last: 650, stub: 500, akshara: 125 };
+  var TIER = (penalty) => penalty === PENALTY.last || penalty === PENALTY.stub ? 2 : penalty === PENALTY.capital || penalty === PENALTY.akshara ? 1 : 0;
+  var INDIC = /[\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}]/u;
+  function aksharas(w) {
+    let n = 0, joins = false;
+    for (const c of w) {
+      if (/[\p{M}\u200c\u200d]/u.test(c)) {
+        joins = /[\u094d\u09cd\u0a4d\u0acd\u0b4d\u0c4d\u0ccd\u0d4d\u0dca]/.test(c) || joins && c === "‍";
+        continue;
+      }
+      if (!joins) n += 1;
+      joins = false;
+    }
+    return n;
+  }
+  var DATED = /^(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC|MRZ|MAI|OKT|DEZ|FEV|AVR|ENE|ABR|AGO|DIC|SET|OUT|GEN|MAG|GIU|LUG|OTT|MRT|MEI|DES|MAJ|MON|TUE|WED|THU|FRI|SAT|SUN|UTC|GMT|[IVX]{3})$/;
+  function isCode(word) {
+    const m = /^[(["'“‘«„‚¿¡]*([A-Z]{3}(?:[-‐]\d{2,3}[-‐][A-Z]{3})+(?:[-‐]\d{2,3})?)[)\]"'”’».,;:!?।]*$/.exec(word);
+    const names = m?.[1].match(/[A-Z]{3}/g) ?? [];
+    return names.length > 1 && new Set(names).size === names.length && !names.some((p) => DATED.test(p));
+  }
   function wordBreaks(word, o, hyphenatorAt) {
     const found = /* @__PURE__ */ new Map();
     const put = (at, hyphen, penalty) => {
@@ -951,6 +982,7 @@ var beukTypeset = (() => {
     const next = (i) => word[i] ?? "";
     const opens = (c) => LETTER.test(c) || /[\p{N}“‘«"'(\[¿¡]/u.test(c);
     let softened = false;
+    const code = isCode(word);
     for (let i = 0; i < word.length; i++) {
       const c = word[i];
       if (c === SHY) {
@@ -967,7 +999,9 @@ var beukTypeset = (() => {
         continue;
       }
       if (c === "-" || c === "‐") {
-        if (i > 0 && LETTER.test(word[i - 1]) && LETTER.test(next(i + 1)) && LETTER.test(next(i + 2))) put(i + 1, false, PENALTY.compound);
+        const before = word.slice(0, i), after = word.slice(i + 1);
+        if (/\p{L}[\p{M}\u200c\u200d]*$/u.test(before) && /^\p{L}[\p{M}\u200c\u200d]*\p{L}/u.test(after)) put(i + 1, false, PENALTY.compound);
+        else if (code) put(i + 1, false, PENALTY.last);
         else if (word[i - 1] === "-" && next(i + 1) !== "-" && opens(next(i + 1))) put(i + 1, false, PENALTY.dash);
         continue;
       }
@@ -990,7 +1024,8 @@ var beukTypeset = (() => {
         if (w.slice(1) !== w.slice(1).toLowerCase()) continue;
         const name = capital && !h.capitals, brief = name && w.length < o.hyphens.minCapital;
         if (brief && (!o.hyphens.strained || w.length < Math.min(6, o.hyphens.minCapital))) continue;
-        for (const q of h(w)) put(m.index + q, true, joined || brief ? PENALTY.last : name ? PENALTY.capital : q < 3 || w.length - q < 3 ? PENALTY.shortStub : PENALTY.hyphen);
+        const stub = INDIC.test(w) ? (q) => aksharas(w.slice(0, q)) < 2 || aksharas(w.slice(q)) < 2 : () => false;
+        for (const q of h(w)) put(m.index + q, true, joined || brief ? PENALTY.last : stub(q) ? PENALTY.akshara : name ? PENALTY.capital : q < 3 || w.length - q < 3 ? PENALTY.shortStub : PENALTY.hyphen);
         if (o.hyphens.strained && !joined && !name && w.length > 5) for (const q of h.stubs?.(w) ?? []) put(m.index + q, true, PENALTY.stub);
       }
     }
@@ -1127,10 +1162,10 @@ var beukTypeset = (() => {
     }
     return { breaks, at };
   }
-  var JOINED = /[\u0591-\u05c7\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}]/u;
+  var JOINED = /[\u0591-\u05c7\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Meetei_Mayek}]/u;
   var joinedScript = (text) => JOINED.test(text);
   function foreignScript(text) {
-    const m = /[\p{L}\p{M}]/u.test(text) ? /(?![\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Common}\p{Script=Inherited}])\p{L}/u.exec(text) : null;
+    const m = /[\p{L}\p{M}]/u.test(text) ? /(?![\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Ol_Chiki}\p{Script=Meetei_Mayek}\p{Script=Common}\p{Script=Inherited}])\p{L}/u.exec(text) : null;
     if (!m) return null;
     const names = ["Thai", "Han", "Hiragana", "Katakana", "Hangul", "Armenian", "Georgian", "Ethiopic", "Khmer", "Lao", "Myanmar", "Tibetan"];
     for (const n of names) if (new RegExp("\\p{Script=" + n + "}", "u").test(m[0])) return n;
@@ -1152,7 +1187,7 @@ var beukTypeset = (() => {
     for (let k = 0; k + 1 < stops.length; k++) {
       const a = stops[k], b = stops[k + 1];
       if (!wide(a, b)) continue;
-      letters ??= [...new Intl.Segmenter(void 0, { granularity: "grapheme" }).segment(word)].map((x) => x.index);
+      letters ??= [...new Intl.Segmenter(void 0, { granularity: "grapheme" }).segment(word)].map((x) => x.index).filter((q) => !/[\u1c78-\u1c7d]/.test(word[q]));
       let from = a;
       letters.forEach((q, n) => {
         if (q <= a || q >= b || !inside(q)) return;
@@ -1253,7 +1288,7 @@ var beukTypeset = (() => {
       this.host = document.createElement("div");
       this.host.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden";
       this.probe = document.createElement("span");
-      this.host.append(this.probe);
+      this.host.append(this.probe, this.ctx.canvas);
       root.append(this.host);
     }
     root;
@@ -1275,13 +1310,14 @@ var beukTypeset = (() => {
       const f = [css.fontStyle, css.fontWeight, css.fontStretch, css.fontSize, css.fontFamily].join(" ");
       const more = [css.fontVariantCaps, css.fontKerning, css.letterSpacing, css.wordSpacing, css.textTransform].join("|");
       const rare = [css.fontFeatureSettings, css.fontVariantNumeric, css.fontVariantLigatures, css.fontVariantEastAsian, css.fontVariantPosition, css.fontVariantAlternates, css.fontVariationSettings, css.fontSizeAdjust].join("|");
-      const key = f + "|" + more + "|" + rare;
+      const lang = el.closest("[lang]")?.getAttribute("lang") ?? "";
+      const key = f + "|" + more + "|" + rare + "|" + lang;
       let id = this.byKey.get(key);
       if (id === void 0) {
         id = this.styles.length;
         const plain = [css.fontFeatureSettings, css.fontVariantNumeric, css.fontVariantLigatures, css.fontVariantEastAsian, css.fontVariantPosition ?? "normal", css.fontVariantAlternates ?? "normal", css.fontVariationSettings].every((v) => v === "normal" || v === void 0) && (css.fontSizeAdjust === void 0 || css.fontSizeAdjust === "none") && css.fontStretch === "100%";
         const live = this.freeze(css);
-        this.styles.push({ css: live, key, upper: css.textTransform === "uppercase" ? 1 : css.textTransform === "lowercase" ? 2 : 0, plain, hyphenChar: "‐" });
+        this.styles.push({ css: live, lang, key, upper: css.textTransform === "uppercase" ? 1 : css.textTransform === "lowercase" ? 2 : 0, plain, hyphenChar: "‐" });
         this.widths.push(/* @__PURE__ */ new Map());
         this.byKey.set(key, id);
         this.styles[id].hyphenChar = this.hyphenOf(id);
@@ -1299,6 +1335,7 @@ var beukTypeset = (() => {
     }
     byLayout(id, text, extra = "") {
       this.probe.style.cssText = this.styles[id].css.cssText + ";position:absolute;white-space:pre;text-indent:0;" + extra;
+      this.probe.lang = this.styles[id].lang;
       this.probe.textContent = text;
       return this.probe.getBoundingClientRect().width;
     }
@@ -1320,6 +1357,8 @@ var beukTypeset = (() => {
       if (st.plain) {
         if (this.current !== id) {
           const c = this.ctx;
+          this.ctx.canvas.lang = st.lang;
+          if ("lang" in c) c.lang = st.lang || "inherit";
           c.font = [st.css.fontStyle, st.css.fontWeight, st.css.fontSize, st.css.fontFamily].join(" ");
           c.fontKerning = st.css.fontKerning || "auto";
           c.fontVariantCaps = st.css.fontVariantCaps || "normal";
@@ -1408,13 +1447,21 @@ var beukTypeset = (() => {
       }
     }
     /** The lines that read as a title of what follows them, though they are ordinary paragraphs: "NOTE 3", a line all in
-     *  capitals or small capitals, a line centred on its own; and the one line a framed box opens with. Never speech, nor
+     *  capitals or small capitals, a line centred on its own, one all in bold; and the one line a framed box opens with. A
+     *  short paragraph all in bold over a table, a list, a picture or a centred formula is its heading and stays with it
+     *  (the book marks the captions of tables and formulas itself, "keep-next"; this is for what bears no mark). Never speech, nor
      *  the name under a letter ("Your servant, / COMTE DE WARDES"), which belongs to what stands above it. */
     titles() {
       const centred = (b) => !!b && !!b.single && this.css(b.el).textAlign === "center";
       this.blocks.forEach((b, i) => {
         const next = this.blocks[i + 1], before = this.blocks[i - 1];
-        if (!b.single || !next || next.item.breakBefore !== "auto") return;
+        if (!next || next.item.breakBefore !== "auto") return;
+        const bold = b.el.tagName === "P" && Math.min(...b.item.variants.map((v) => v.lines)) <= 3 && this.allBold(b.el);
+        if (bold && this.headed(b, next)) {
+          next.item.breakBefore = "avoid";
+          return;
+        }
+        if (!b.single && !bold) return;
         if (b.opens.some((e) => e !== b.el && e.contains(next.el) && num2(this.css(e).borderTopWidth) > 0)) {
           next.item.breakBefore = "avoid";
           return;
@@ -1423,8 +1470,23 @@ var beukTypeset = (() => {
         if (align === "right" || align === "end" || !/\p{L}{2}|\p{L}.*\d/u.test(text)) return;
         if (/["\u201c\u201d\u201e\u00ab\u00bb\u2039\u203a]|^['\u2018\u2010-\u2015-]|[,;!\u2026\u2010-\u2015-]$/.test(text)) return;
         if (before && /,\W*$/.test(before.el.textContent)) return;
-        b.item.leads = /^\p{L}+\.? (?:\d+|[IVXLC]+)\.?$/u.test(text) || text === text.toUpperCase() && text !== text.toLowerCase() || this.smallCaps(b.el) || centred(b) && !centred(before) && !centred(next);
+        b.item.leads = /^\p{L}+\.? (?:\d+|[IVXLC]+)\.?$/u.test(text) || text === text.toUpperCase() && text !== text.toLowerCase() || bold || this.smallCaps(b.el) || centred(b) && !centred(before) && !centred(next);
       });
+    }
+    /** Whether the block after a bold paragraph is a thing with a heading, and not more text. */
+    headed(b, next) {
+      const box = [next.el, ...next.opens].find((e) => !e.contains(b.el) && (/^(?:TABLE|UL|OL|DL|FIGURE|IMG|SVG)$/i.test(e.tagName) || !!e.querySelector("table, img, svg")));
+      return !!box || this.css(next.el).textAlign === "center" && this.css(b.el).textAlign !== "center";
+    }
+    allBold(el) {
+      let any = false;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!/\p{L}/u.test(n.data)) continue;
+        if (num2(this.css(n.parentElement).fontWeight) < 600) return false;
+        any = true;
+      }
+      return any && num2(this.css(this.section).fontWeight) < 600;
     }
     smallCaps(el) {
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -1520,9 +1582,11 @@ var beukTypeset = (() => {
           }
         } else return false;
       }
-      if (rows.length < 4 || rows.some((t) => t.getBoundingClientRect().height > this.page.height * 0.45)) return false;
-      const again = head ? head.getBoundingClientRect().height : 0;
-      if (head && again > this.page.height / 4 - 1) return false;
+      const tall = rows.some((t) => t.getBoundingClientRect().height > this.page.height * 0.45);
+      const few = rows.length < 4 || tall;
+      if (rows.length < 2 || few && table.getBoundingClientRect().height <= this.page.height * 0.45) return false;
+      const high = head ? head.getBoundingClientRect().height : 0, again = high > this.page.height / 4 - 1 ? 0 : high;
+      if (rows.some((t, k) => t.getBoundingClientRect().height + (k ? again : high) > this.page.height)) return false;
       if (head) head.style.setProperty("break-inside", "avoid", "important");
       let held = 0;
       rows.forEach((t, k) => {
@@ -1530,7 +1594,7 @@ var beukTypeset = (() => {
         this.leaf(t, this.css(t), k ? first ? [t.parentElement, t] : [t] : opens.concat(lead, first ? [t.parentElement, t] : [t]), false);
         const b = this.blocks[this.blocks.length - 1];
         b.closes.unshift(...t === t.parentElement.lastElementChild ? [t.parentElement, t] : [t]);
-        b.joined = held > 0 || k === 1 || k === rows.length - 1;
+        b.joined = held > 0 || !few && (k === 1 || k === rows.length - 1);
         b.thead = k ? again : 0;
         held = Math.max(held - 1, ...Array.from(t.children).map((c) => (c.rowSpan || 1) - 1));
       });
@@ -1641,7 +1705,8 @@ var beukTypeset = (() => {
           if (n) item.variants[0].notes = [n];
         }
         if (r.height > this.page.height + 0.5) throw new Unsupported("tall");
-        if (b.kind === "box" && r.height > this.page.height * 0.45 && css.display !== "table-row" && !AVOID.test(css.breakInside) && !(css.overflow !== "visible" && css.overflow !== "clip") && css.display !== "block") throw new Unsupported(css.display);
+        if (css.display === "table" && r.height > this.page.height * 0.45 && !AVOID.test(css.breakInside)) el.style.setProperty("break-inside", "avoid", "important");
+        if (b.kind === "box" && r.height > this.page.height * 0.45 && css.display !== "table-row" && css.display !== "table" && !AVOID.test(css.breakInside) && !(css.overflow !== "visible" && css.overflow !== "clip") && css.display !== "block") throw new Unsupported(css.display);
         if (b.kind === "box" && css.columnCount !== "auto" && r.height > this.page.height * 0.45) throw new Unsupported("columns");
       }
       b.beside = !!this.cap && this.cap.bottom > r.top + 0.5 && !el.contains(this.capOf);
@@ -1939,7 +2004,7 @@ var beukTypeset = (() => {
         b.under = around.foot;
         it.foot = prev ? closeBottom - prevBox.bottom + around.foot : 0;
         b.margin = outer - closeBottom;
-        const before = b.opens.map((e) => this.css(e).breakBefore), after = prev ? prev.closes.map((e) => this.css(e).breakAfter) : [];
+        const before = b.opens.map((e) => this.css(e).breakBefore), after = prev ? prev.closes.map((e) => e.classList.contains("keep-next") ? "avoid" : this.css(e).breakAfter) : [];
         const marks = before.concat(after);
         it.breakBefore = prev && (marks.some((v) => FORCE.test(v)) || this.pageName(prev.el) !== this.pageName(b.el)) ? "page" : b.beside || b.joined || marks.some((v) => AVOID.test(v)) ? "avoid" : "auto";
         if (prev && it.breakBefore === "page") b.margin = this.ownMargin(b.met);
@@ -2402,6 +2467,7 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
           if (s.notes.heights.some((h) => h == null)) throw new Unsupported("note");
           for (const x of all(el, ".endnotes.fn-page")) x.style.display = "none";
         }
+        for (const x of all(el, "h1, h2, h3, h4, h5, h6, .chapter-subtitle")) if (getComputedStyle(x).getPropertyValue("hyphens") === "auto") x.style.setProperty("hyphens", "manual");
         divided.set(s.id, holdLongWords(el, g, o, longOf));
         if (typeof tooWide(el, g, rtl) === "number") throw new Unsupported("wide");
         const reader = new Reader(el, g, o, m, langOf, new Set(s.notes ? s.notes.refs : []), firsts);
@@ -2575,7 +2641,16 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
   }
   var RUNS = /(?:(?=[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}])\p{L}[\p{M}\u200c\u200d]*[ \t\n]*)+|(?:(?![\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}])\p{L}[\p{M}\u200c\u200d]*[ \t\n]*)+|(?:\p{Nd}\p{M}*)+|[^\s\u00ad\u200b-\u200f]\p{M}*/gu;
   function order(el, blocks) {
-    const paras = blocks.filter((b) => b.para?.bidi);
+    const asked = /* @__PURE__ */ new Set();
+    const paras = blocks.filter((b) => {
+      if (!b.para?.bidi) return false;
+      let any = false;
+      for (const l of Array.from(b.el.children)) if (!oneWay(l.textContent, b.para.bidi.base) || l.querySelector(".bk-d")) {
+        asked.add(l);
+        any = true;
+      }
+      return any;
+    });
     if (!paras.length) return null;
     const host = document.createElement("div");
     host.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;contain:strict;visibility:hidden";
@@ -2619,6 +2694,7 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
       for (let i = 0; i < paras.length; i++) {
         const lines = Array.from(paras[i].el.children), as = Array.from(whole[i].children).filter((x) => x.tagName !== "WBR");
         for (let k = 0; k < lines.length; k++) {
+          if (!asked.has(lines[k])) continue;
           const got = places(lines[k]), want = places(as[k]);
           const by = want.map((_, j) => j).filter((j) => !Number.isNaN(want[j]) && !Number.isNaN(got[j])).sort((x, y) => want[x] - want[y]);
           if (got.length !== want.length || by.some((j, m) => m > 0 && got[j] < got[by[m - 1]] - 0.3 && want[j] > want[by[m - 1]] + 0.3)) return `line ${k + 1} of ${lines.length}: ${(lines[k].textContent ?? "").slice(0, 80)}`;

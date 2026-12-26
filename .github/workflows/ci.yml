@@ -207,6 +207,26 @@ jobs:
             exit 1
           fi
 
+  # The renderer's image, built and run as the tools overlay runs it (no way out, read-only disk, its memory limit): the
+  # other jobs run the renderer's code on Playwright's browser, so a broken image, a font that no longer downloads or
+  # a new Chromium that prints otherwise would show only on V's box (tools/ci/renderer-image-check.mjs says what is held).
+  renderer-image:
+    name: renderer image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      POSTGRES_PASSWORD: not-started # the base file wants one; its database is not started here
+      COMPOSE_FILE: docker-compose.yml:deploy/docker-compose.tools.yml
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose build renderer
+      - run: docker compose up --detach --no-build --no-deps --wait renderer
+      - name: a book in every script the image has a face for
+        run: docker compose exec -T renderer node --input-type=module - < tools/ci/renderer-image-check.mjs
+      - name: what the renderer said
+        if: always()
+        run: docker compose logs renderer
+
   studio:
     name: studio suite
     needs: changes

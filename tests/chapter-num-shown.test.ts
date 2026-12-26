@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { chapterNumShown } from '../src/book/docx/docx.js';
+
+/* BEUK:barechapter, BEUK:indicheads — a chapter whose title is its label and its number again says them once. The label's
+   words are the import's own (INDIC_CHAPTER in client/index.html); chapterNumShown carries a copy, being one function that
+   is written into the page by `npm run engine`. This keeps the two lists one. */
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const html = readFileSync(path.join(ROOT, 'client', 'index.html'), 'utf8');
+const m = /const INDIC_CHAPTER = indicSet\("([^"]+)"\)/.exec(html);
+assert.ok(m, 'client/index.html declares INDIC_CHAPTER');
+const WORDS = m[1]!.split(' ');
+
+test('the number is not set before a title that is the label and the number again, in English and in every label the import reads', () => {
+  assert.ok(WORDS.length >= 20);
+  assert.equal(chapterNumShown({ number: 'One', title: 'Chapter One' }), '');
+  for (const w of WORDS) {
+    assert.equal(chapterNumShown({ number: '२', title: `${w} २` }), '', w);
+    assert.equal(chapterNumShown({ number: '२', title: `${w}-२` }), '', w);
+    assert.equal(chapterNumShown({ number: '२', title: `${w} ३` }), '२', `${w}: another number is shown`);
+    assert.equal(chapterNumShown({ number: '२', title: `${w} २: नदी` }), '२', `${w}: a title of its own keeps the number`);
+  }
+  assert.equal(chapterNumShown({ number: 'पहिले', title: 'पहिले प्रकरण' }), '');
+});
+
+test('any other title keeps its number, and no number is none', () => {
+  assert.equal(chapterNumShown({ number: '2', title: 'The Muster' }), '2');
+  assert.equal(chapterNumShown({ number: '2', title: 'Kapitel 2' }), '2');
+  assert.equal(chapterNumShown({ number: '२', title: 'दिवस २' }), '२');
+  assert.equal(chapterNumShown({ number: '', title: 'प्रकरण २' }), '');
+  assert.equal(chapterNumShown({ number: '2', title: '' }), '2');
+});

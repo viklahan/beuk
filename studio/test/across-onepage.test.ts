@@ -91,9 +91,13 @@ function backdropViews(fit: string, bd: boolean) {
    setting's lines: the one ".dropcap { float: … }" line changes; epubPlate, zen and page did not move. Proved to be that
    rule only: with it neutralised (written as main writes it) this branch gave the previous fingerprints, as did every
    other stylesheet recording (book-css, fine-tune, across-print, the EPUB and page goldens, the EPUB parity captures). */
+/* epubCss and standalone re-recorded on 2026-12-26 with titles and heads no longer hyphenated (BEUK:wholetitles), which
+   adds one book-CSS line, the last; epubPlate, zen and page did not move. Proved to be that line only: a copy of this
+   test that hashed each output after removing it (found exactly once in each stylesheet) matched the previous
+   fingerprints, fill and whole. */
 const FINGERPRINT: Record<string, Record<string, string>> = {
-  fill: { epubPlate: '6722ec85487d1e26', epubCss: 'e6819d0b58934cca', zen: '3a61d99e8371bcf5', page: 'c662d11c5312fa58', standalone: 'c329c45a8933fd0d' },
-  whole: { epubPlate: '4f62f83b001296c3', epubCss: '77b5670bf04ea3e2', zen: '3a61d99e8371bcf5', page: '1c2f363d3ea87c77', standalone: 'b747e4a7dbfdc773' },
+  fill: { epubPlate: '6722ec85487d1e26', epubCss: 'baec80aa487b5530', zen: '3a61d99e8371bcf5', page: 'c662d11c5312fa58', standalone: 'a2b6793887cb71f4' },
+  whole: { epubPlate: '4f62f83b001296c3', epubCss: 'b36866042e041384', zen: '3a61d99e8371bcf5', page: '1c2f363d3ea87c77', standalone: 'f259c1d6d84e8872' },
 };
 
 describe('Across both pages on e-readers and one-page views (Task 5)', () => {

@@ -36,9 +36,20 @@ const input = (o: Partial<BookCssInput> = {}): BookCssInput => ({
 });
 const lines = (o: Partial<BookCssInput> = {}) => composeBookCss(input(o)).split('\n');
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
+/* BEUK:wholetitles (2026-12-26) — titles and heads are not hyphenated: one rule, the last. The lines without it, which
+   the older pins below still hold to the byte; it must be there once, word for word. */
+const WHOLE_HEADS = ['.chapter-title', '.chapter-subtitle', '.part-title', '.part-subtitle', '.vol-title', '.tp-title', '.tp-subtitle', '.ht-title', '.toc-title', '.inhead'];
+const withoutWholeTitles = (l: string[], scope = ''): string[] => {
+  const rule = WHOLE_HEADS.map((h) => (scope ? scope + ' ' : '') + h).join(', ') + ' { hyphens: manual; -webkit-hyphens: manual; overflow-wrap: break-word; }';
+  assert.equal(l.filter((x) => x === rule).length, 1);
+  return l.filter((x) => x !== rule);
+};
 
 test('a file of the book (no scope): the representative input, rule by rule where it matters', () => {
-  const l = lines();
+  const all = lines();
+  assert.equal(all.length, 206); // 205 + titles are not hyphenated (BEUK:wholetitles)
+  assert.match(all[all.length - 1]!, /^\.chapter-title, .* \{ hyphens: manual;/);
+  const l = withoutWholeTitles(all);
   assert.equal(l.length, 205); // 203 + the writer's sup/sub and s (BEUK:supsubs, 2026-12-09)
   assert.ok(l.includes('sup.wmark, sub.wmark { font-size: 0.72em; line-height: 0; }') && l.includes('s { text-decoration: line-through; }'));
   assert.equal(l[0], "body { font-family: 'EB Garamond', Georgia, serif; font-size: 100%; line-height: 1.55; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }");
@@ -75,8 +86,8 @@ test('a scope prefixes every selector, and brings the studio surface\'s own rule
   assert.ok(lines({ scope: sc, noBackdrops: true }).includes('.fc-page .bd-whisper { opacity: 0.13; }'));
   // BEUK:tracking (2026-12-10) added the five letter-spacing rules a studio surface always carries; with those five
   // lines taken out this is bf37c280… (checked 2026-12-11), the pin below that note
-  assert.equal(sha(l.join('\n')), '6a819c5f396b7511be6b7ca5054e4d58c21628b03b884b15afa63dc935569a0f');
-  assert.equal(sha(l.filter((x) => !/\.trk-(tight|snug|open|wide|display) \{ letter-spacing/.test(x)).join('\n')), 'bf37c2801ddd5e05e798438d85cd4db4eb8e6cf997134a1012038aa7bd74b815', "BEUK:supsubs (2026-12-09) added the writer's sup/sub and s rules; with those two lines taken out this was 9f203179…, which main dca9b7a4's buildBookCss gave this for these inputs, with the drop cap rounded to 2.76em (V 2026-12-02; was a870c298…, the only difference)");
+  assert.equal(sha(withoutWholeTitles(l, sc).join('\n')), '6a819c5f396b7511be6b7ca5054e4d58c21628b03b884b15afa63dc935569a0f');
+  assert.equal(sha(withoutWholeTitles(l, sc).filter((x) => !/\.trk-(tight|snug|open|wide|display) \{ letter-spacing/.test(x)).join('\n')), 'bf37c2801ddd5e05e798438d85cd4db4eb8e6cf997134a1012038aa7bd74b815', "BEUK:supsubs (2026-12-09) added the writer's sup/sub and s rules; with those two lines taken out this was 9f203179…, which main dca9b7a4's buildBookCss gave this for these inputs, with the drop cap rounded to 2.76em (V 2026-12-02; was a870c298…, the only difference)");
 });
 
 test('the book\'s contents switch their rules on, in a file', () => {

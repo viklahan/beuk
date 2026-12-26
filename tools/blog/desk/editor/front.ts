@@ -36,6 +36,8 @@ export const POST_FONTS: [name: string, sheet: 'site' | 'fonts' | 'display' | 's
   ['Pinyon Script', 'display', 'cursive'],
   ['Amiri', 'scripts', 'serif'],
   ['Noto Nastaliq Urdu', 'scripts', 'serif'],
+  ['Noto Sans Meetei Mayek', 'scripts', 'sans-serif'],
+  ['Noto Sans Ol Chiki', 'scripts', 'sans-serif'],
   ['Noto Serif Bengali', 'scripts', 'serif'],
   ['Noto Serif Devanagari', 'scripts', 'serif'],
   ['Noto Serif Gujarati', 'scripts', 'serif'],
