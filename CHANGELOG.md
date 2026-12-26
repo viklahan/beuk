@@ -58,6 +58,11 @@ long words in its header no longer runs past the edge of the text at the usual t
 
 The caption above a table, and a numbered one above a formula, now stays on the same page as what it names.
 
+## 2026-12-26 — Urdu titles and tables have room between their lines
+
+In an Urdu book, a title of two lines, or a table cell of two, could print over itself. Titles and tables now have the room
+between their lines that the text already had, in print, in the EPUB and on screen. Such a book can be a few pages longer.
+
 ## 2026-12-26 — Old-font books come out in better order
 
 Books typed in old Hindi, Marathi and Sanskrit fonts now keep verse, contents pages, narrow columns, notes in the margin and
