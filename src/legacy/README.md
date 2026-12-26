@@ -55,6 +55,11 @@ or Marathi. This folder reads the drawn letters themselves, so it needs no table
 - In a list of contents a number with a letter (`19क.`) stays with its title.
 - A number word in brackets that hangs before a clause, `(चौदह)`, belongs to the line on its own baseline, with the mark of a
   footnote before it or not. This goes by the letters, so a bracket that is not read leaves it to the rules above.
+- The name of a speaker before a speech, with its dash or colon, and the bullet or number of an item stay with their line; the
+  first word of a line that stands where the numbers of a list hang does too.
+- Lines at the side that are centred under each other are the caption of a picture, not notes on the text.
+- A few words in the margin of a page of few lines do not move the edges of its text: those are taken from its long lines.
+- A bullet, or the number that follows that of the item before, begins a paragraph however full the line before it is.
 - A space too narrow to be sure of parts a word only where the whole is no known word, the first part is one, and
   what follows is a small word (का, से) or a known word of three syllables and more.
 - A sign from a font of signs that stands before the items of a list is a bullet. No control character and no private code

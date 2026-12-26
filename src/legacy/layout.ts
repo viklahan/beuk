@@ -474,6 +474,9 @@ function besideAll({ above, parts, below }: { above: Piece[]; parts: Piece[][]; 
   const [notes, text] = parts, [x0, x1] = measure(text), rest = [...above, ...below].filter((p) => !p.bar && !p.block), wide = 0.8 * (x1 - x0);
   if (width(notes) > 0.4 * (x1 - x0) || x1 - x0 < 18 * text[0].size) return false;
   const full = (s: Piece[]) => rowsBy(s.filter((p) => p.x > x0 - 0.3 * p.size)).filter((r) => Math.abs(r[0].x - x0) < 0.3 * r[0].size && r[r.length - 1].end - r[0].x > wide).length;
+  // the lines of notes begin or end under each other, those of a caption under a picture are centred
+  const all = [...notes, ...rest.filter((p) => p.end < x0)];
+  if (!all.some((p) => [(q: Piece) => q.x, (q: Piece) => q.end].some((edge) => all.filter((q) => Math.abs(edge(q) - edge(p)) < 0.15 * p.size).length > 0.5 * all.length))) return false;
   return full(text) >= 3 && full(rest) >= 3 && rest.filter((p) => p.end < x0).length >= 2;
 }
 
@@ -915,6 +918,8 @@ function asideOf(rows: Piece[][], margin: Margin): Piece[][] {
   const under = (p: Piece) => {
     const out = p.end < left;
     if (room < 18 * p.size || out && wide.some((q) => Math.abs(q.x - p.x) < 0.3 * p.size)) return false;
+    // where the numbers and bullets of a list hang, the lines of the text begin
+    if (out && all.filter((q) => Math.abs(q.x - p.x) < 0.1 * p.size && q.end - q.x < 1.2 * q.size).length >= 2) return false;
     const same = all.filter((q) => q.end - q.x < 0.4 * room && (out ? q.end < left && (Math.abs(q.x - p.x) < 0.1 * p.size || Math.abs(q.end - p.end) < 0.1 * p.size) : q.x > right && Math.abs(q.x - p.x) < 0.1 * p.size));
     return same.length > 1 && same.some(free);
   };
@@ -951,9 +956,9 @@ function asideOf(rows: Piece[][], margin: Margin): Piece[][] {
     const rest = rowsBy(blocks[i].pieces).filter((r) => !isLabel(r) || !text.some((t) => Math.abs(t[0].y - r[r.length - 1].y) < 0.12 * t[0].size)).flat();
     if (!rest.length) blocks.splice(i, 1); else blocks[i].pieces = rest;
   }
-  // the number of a clause may hang in the same margin, under a note: it stays with its line
+  // the number of a clause or the bullet of an item may hang in the same margin, under a note: it stays with its line
   for (const b of blocks) if (b.side < 0 && b.pieces.length > 1) {
-    const rest = b.pieces.filter((p) => !/^[[(]*\d{1,3}[\u0904-\u0939A-Z]{0,2}[.)\]]+$/.test(spoken([p])) || !text.some((r) => Math.abs(r[0].y - p.y) < 0.5 * p.size));
+    const rest = b.pieces.filter((p) => !/^(?:[[(]*\d{1,3}[\u0904-\u0939A-Z]{0,2}[.)\]]+|[•●▪■◆❖❑➢✓])$/.test(spoken([p])) || !text.some((r) => Math.abs(r[0].y - p.y) < 0.5 * p.size));
     if (rest.length) b.pieces = rest;
   }
   // one note close under another: the second stands level with the first line of the next clause
@@ -982,7 +987,8 @@ function asideOf(rows: Piece[][], margin: Margin): Piece[][] {
       const i = text.findIndex((r) => Math.abs(r[0].y - p.y) < 0.12 * p.size && Math.abs(r[0].size - p.size) < 0.08 * p.size);
       if (i < 0) return false;
       const last = text[i - 1]?.[text[i - 1].length - 1];
-      const starts = !last || right - last.end > firstWord(text[i]) + 0.9 * p.size;
+      // the name of a speaker, with its dash or colon, stands before what is said, in one line or many
+      const starts = !last || /[\u0900-\u097F\ue000-\ue0ff][:ः]?[-–—:]$/.test(spoken([p])) || right - last.end > firstWord(text[i]) + 0.9 * p.size;
       // a second line right under the first, beside a line that goes on, is the note going on
       if (p !== block[0] && !starts && i === was + 1 && room > 18 * p.size) return false;
       if (p !== block[0] && last && starts) anew++;
@@ -1127,22 +1133,33 @@ export function toParagraphs(lines: Line[], beside: Aside[]): Glyph[][] {
   // each page has its own edges; one with short lines only is as wide as the others are
   const pages = new Map<number, typeof done>();
   for (const l of of) { const p = pages.get(l.page); if (p) p.push(l); else pages.set(l.page, [l]); }
-  const edges = new Map([...pages].map(([page, l]) => [page, [quantile(l.map((o) => o.x), 0.1), quantile(l.map((o) => o.end), 0.9)]] as const));
+  // (a few words in the margin beside a few lines are no edge: then the edges are those of the long lines)
+  const edgesOf = (l: typeof done): [number, number] => {
+    const a = quantile(l.map((o) => o.x), 0.1), b = quantile(l.map((o) => o.end), 0.9), long = l.filter((o) => o.end - o.x > 0.6 * (b - a));
+    const at = (v: (o: (typeof done)[number]) => number, edge: number, own: typeof done) => own.filter((o) => Math.abs(v(o) - edge) < 0.3 * o.size).length;
+    const x = quantile(long.map((o) => o.x), 0.1), end = quantile(long.map((o) => o.end), 0.9);
+    const stray = (v: (o: (typeof done)[number]) => number, edge: number, mine: number) => long.length >= 4 && at(v, edge, l) < 2 && at(v, mine, long) >= 4;
+    return [stray((o) => o.x, a, x) ? Math.max(a, x) : a, stray((o) => o.end, b, end) ? Math.min(b, end) : b];
+  };
+  const edges = new Map([...pages].map(([page, l]) => [page, edgesOf(l)] as const));
   const width = quantile([...pages].flatMap(([page, l]) => { const [a, b] = edges.get(page)!; return l.map(() => b - a); }), 0.5);
   const paras: Glyph[][] = [];
   const noteOf = (n: Aside) => { if (n.text) return toParagraphs(n.text, []); const p: Glyph[] = []; for (const l of n.lines) joinTo(p, spaced(l)); return [p]; };
   const atLine = new Map<Placed, Aside[]>();
   for (const n of beside) atLine.set(n.by, [...(atLine.get(n.by) ?? []), n]);
   const verse = verseLines(done, (l) => { const [a, b] = edges.get(l.page) ?? [l.x, l.end]; return [a, Math.max(b, a + width)]; });
-  let prev: (typeof done)[number] | null = null, start = 0, after: Glyph[][] = [];
+  const said = (l: Line) => l.cells ? "" : l.glyphs.slice(0, 12).map((g) => g.say ?? "").join("").replace(/\s+/g, "").replace(/[०-९]/g, (d) => String(DIGITS.indexOf(d)));
+  let prev: (typeof done)[number] | null = null, start = 0, after: Glyph[][] = [], number = NaN;
   for (const l of done) {
     const edge = (o: typeof l) => { const [a, b] = edges.get(o.page) ?? [o.x, o.end]; return [o.line.left ?? a, o.line.right ?? Math.max(b, a + width)]; };
     const [left, right] = edge(l), [pl, pr] = prev ? edge(prev) : [0, 0];
-    const goes = prev && !verse.has(l) && !l.line.cells && !prev.line.cells && !l.line.apart && !prev.line.apart && (prev.page !== l.page || (l.line.left === undefined) === (prev.line.left === undefined) || prev.line.left !== undefined && l.line.left === undefined && Math.abs(pl - left) < 0.5 * l.size)
+    // a bullet begins an item however full the line before is, and so does the number that follows that of the paragraph
+    const starts = said(l.line), n = itemNumber(starts), item = /^[•●▪■◆❖❑➢✓]/.test(starts) || (n !== null && n === number + 1);
+    const goes = prev && !item && !verse.has(l) && !l.line.cells && !prev.line.cells && !l.line.apart && !prev.line.apart && (prev.page !== l.page || (l.line.left === undefined) === (prev.line.left === undefined) || prev.line.left !== undefined && l.line.left === undefined && Math.abs(pl - left) < 0.5 * l.size)
       && pr - prev.end < Math.min(l.first + 0.6 * l.size, 0.3 * (pr - pl)) && Math.abs(prev.size - l.size) < 0.08 * l.size
       && l.x < left + 0.03 * (right - left) + 0.5 * l.size && (prev.page !== l.page || prev.y - l.y < 2.6 * l.size);
     if (goes) joinTo(paras[paras.length - 1], l.out);
-    else { paras.push(...after); after = []; start = paras.length; paras.push(l.out); }
+    else { paras.push(...after); after = []; start = paras.length; paras.push(l.out); number = n ?? NaN; }
     if (beside.length) for (const g of l.line.glyphs) for (const n of atLine.get(g) ?? []) {
       const own = noteOf(n);
       if (n.left) { paras.splice(start, 0, ...own); start += own.length; } else after.push(...own);
