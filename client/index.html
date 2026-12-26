@@ -51438,23 +51438,39 @@
          line of rule characters (or a scene break the writer never made). A rule line in a block that holds a heading's
          line is taken out and counted for the report; one standing alone between blank lines (a scene break, typed
          so), a box with no heading in it (a title page's, read by the title-page reader) and a table's border (its
-         corners and joins) are left as they are. */
+         corners and joins) are left as they are.
+         باب is Urdu's, Kashmiri's and Sindhi's word for a chapter, and a word of Arabic and Persian too, so a line by itself
+         never says which (indicArabic): here the whole text does. An Arabic, a Persian or a Hebrew text's own chapter lines
+         ("الفصل ١ — …", "فصل ۱ — …", "פרק א — …") are read by nothing after this, so in their case the frames themselves are the
+         evidence: two boxes or more, each a rule above and a rule below, whose first lines number chapters that count up from
+         one. Such a line is then marked as the heading its writer framed it as. */
+      const TXT_FRAMED_RTL_RE = /^(?:(?:ال)?(?:باب|فصل)|פרק)\s+(\p{Nd}{1,3}|[\u05D0-\u05EA]{1,3}[\u05F3']?)(?=\s*(?:[—–:.-]|$))/u;
+      /* the number such a line gives: digits of any script, or Hebrew letters (א 1, יב 12); 0 where it is none */
+      function txtFramedNumber(line) {
+        const m = TXT_FRAMED_RTL_RE.exec(String(line).trim());
+        if (!m) return 0;
+        if (/^\p{Nd}/u.test(m[1])) return Array.from(m[1]).reduce((v, ch) => { const c = ch.charCodeAt(0), zero = [0x30, 0x660, 0x6F0].find((z) => c >= z && c <= z + 9); return v * 10 + (zero === undefined ? 0 : c - zero); }, 0);
+        return Array.from(m[1].replace(/[\u05F3']/, "")).reduce((v, ch) => { const k = "אבגדהוזחטיכלמנסעפצקרשת".indexOf(ch); return v + (k < 0 ? 0 : k < 10 ? k + 1 : k < 18 ? (k - 8) * 10 : (k - 17) * 100); }, 0);
+      }
       function irTxtFrames(text, ir) {
         const lines = String(text || "").split("\n");
         const rule = (l) => /^[ \t]*(?:═{8,}|─{8,}|━{8,}|={8,})[ \t]*$/.test(l);
+        const urdu = indicUrdu(text);
         /* a heading's line, as the reader will read it: a chapter, a part, an appendix, a page the book names (Front Matter,
            Acknowledgments …) — a title page's box holds none, and is left to the title-page reader that reads it */
-        const heading = (l) => { const v = String(l || "").trim(); if (!v || rule(v)) return false; const lead = v.split(/\s+[—–-]\s+|:\s/)[0]; return CHAPTER_HEAD_RE.test(v) || PART_HEAD_RE.test(v) || isAppendixLine(v) || !!MATTER_HEADINGS[normHeading(lead)] || !!indicChapterNumber(v) || indicLabel(v); };
+        const heading = (l) => { const v = String(l || "").trim(); if (!v || rule(v)) return false; const lead = v.split(/\s+[—–-]\s+|:\s/)[0]; return CHAPTER_HEAD_RE.test(v) || PART_HEAD_RE.test(v) || isAppendixLine(v) || !!MATTER_HEADINGS[normHeading(lead)] || !!indicChapterNumber(v) || indicLabel(v) || (urdu && (() => { const h = indicRead(v); return !!h && (h.kind === "chapter" || h.kind === "appendix") && !h.loose; })()); };
         let n = 0;
-        const drop = new Set();
+        const drop = new Set(), boxed = [];
         for (let i = 0; i < lines.length;) {
           if (!lines[i].trim()) { i++; continue; }
           let j = i;
           while (j < lines.length && lines[j].trim()) j++;
           const block = lines.slice(i, j);
           if (block.some((l) => !rule(l)) && block.some(heading)) for (let k = i; k < j; k++) if (rule(lines[k])) { drop.add(k); n++; }
+          if (!urdu && block.length > 2 && rule(block[0]) && rule(block[block.length - 1]) && txtFramedNumber(block[1])) boxed.push({ at: i, end: j, value: txtFramedNumber(block[1]) });
           i = j;
         }
+        if (boxed.length >= 2 && boxed.every((b, k) => b.value === k + 1)) boxed.forEach((b) => { for (let k = b.at; k < b.end; k++) if (rule(lines[k]) && !drop.has(k)) { drop.add(k); n++; } lines[b.at + 1] = "# " + lines[b.at + 1].trim(); });
         if (n && ir && ir.drops) ir.drops.txtRules = (ir.drops.txtRules || 0) + n;
         lines.forEach((l, i) => { if (drop.has(i)) irAside("leftOut", l); }); /* BEUK:importtally — each rule taken out is the file's characters: counted as left out (the report lists them: ir.k.txtRules) */
         return lines.filter((l, i) => !drop.has(i)).join("\n");

@@ -24,6 +24,9 @@ the chapter before. In a plain text file, "अध्याय १: …" starts a
 or in words. The preface, the appendices, the bibliography and the index come in as front and back pages, not as
 numbered chapters. The same words inside a sentence stay in the sentence.
 
+A text file that sets each chapter's heading between two rules of "════" now comes in chapter by chapter in Urdu, Kashmiri and
+Sindhi too, and so does one in Arabic, Persian or Hebrew. It used to come in as one long chapter.
+
 Beuk also no longer names a language it is not sure of. A Sanskrit or Konkani book was called Hindi, a Sindhi one Urdu, and
 a Santali one could be called Czech. Each is now called what it is. If the book's language is not one Beuk makes books in,
 Beuk says it cannot tell, and you choose. A Marathi file that Word had marked as English is read as Marathi.

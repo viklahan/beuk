@@ -280,3 +280,52 @@ describe('what is read exactly as before', () => {
     expect(shape(g).filter((s) => s[0] === 'body:chapter' && s[2] === 'الضفة')).toHaveLength(1);
   }, 120_000);
 });
+
+/* A text file that frames each chapter's heading with typed rules, its dateline under it (the 22 languages' own text files).
+   The frames were read one line at a time, where باب is never a label (it is an Arabic and a Persian word too): the rules
+   stayed, the heading had no empty line above it, and an Urdu, a Kashmiri or a Sindhi book came in as one chapter. */
+describe("a text file's framed headings, from right to left", () => {
+  const R = '═'.repeat(48);
+  const PROSE: Record<string, string> = {
+    ur: 'صبح کی ٹرام گزرنے سے پہلے وہ دریا کے کنارے پہنچ گئے تھے اور گاؤں کے لوگ ابھی جاگے نہیں تھے۔',
+    ks: 'صبحٕچ ٹرام گژھنہٕ برٛونٛہہ ٲسۍ تِم دٔریاوس نِش واتؠمٕت تہٕ گامٕکؠ لوٗکھ ٲسؠ نہٕ وُنہِ ہُشار گمٕتؠ۔',
+    sd: 'صبح جي ٽرام گذرڻ کان اڳ هو درياهه جي ڪناري تي پهچي ويا هئا ۽ ڳوٺ جا ماڻهو اڃا جاڳيا نه هئا.',
+    ar: 'وصلوا إلى ضفة النهر قبل أن يمر ترام الصباح، ولم يكن أهل القرية قد استيقظوا بعد.',
+    fa: 'پیش از گذشتن تراموای صبح به کنار رودخانه رسیدند و مردم روستا هنوز بیدار نشده بودند.',
+    he: 'הם הגיעו אל גדת הנהר לפני שעברה החשמלית של הבוקר, ואנשי הכפר עוד לא התעוררו.',
+  };
+  /* [language, the chapters' labels, does Beuk take the label out of the title (it reads that language's word for a chapter); where not, it counts the chapters itself] */
+  const BOOKS: [string, string[], boolean][] = [
+    ['ur', ['باب ۱', 'باب ۲', 'باب ۳'], true], ['ks', ['باب ۱', 'باب ۲', 'باب ۳'], true], ['sd', ['باب ۱', 'باب ۲', 'باب ۳'], true],
+    ['ar', ['الفصل ١', 'الفصل ٢', 'الفصل ٣'], false], ['ar', ['الباب ١', 'الباب ٢', 'الباب ٣'], false], ['fa', ['فصل ۱', 'فصل ۲', 'فصل ۳'], false], ['fa', ['باب ۱', 'باب ۲', 'باب ۳'], false],
+    ['he', ['פרק 1', 'פרק 2', 'פרק 3'], false], ['he', ['פרק א', 'פרק ב', 'פרק ג'], false],
+  ];
+  const TITLE: Record<string, string> = { ur: 'دریا کا کنارا', ks: 'دٔریاوُک بٔٹھ', sd: 'درياهه جو ڪنارو', ar: 'ضفة النهر', fa: 'کنار رودخانه', he: 'גדת הנהר' };
+  const frame = (label: string, l: string) => `${R}\n${label} — ${TITLE[l]}\n${label.split(' ')[1]} · 1962\n${R}`;
+  for (const [l, labels, known] of BOOKS) {
+    it(`${l}, "${labels[0]} — …": a chapter each, its rules taken out, no letter lost`, async () => {
+      const g = await importFile('book.txt', null, labels.map((x) => `${frame(x, l)}\n\n${PROSE[l]}\n\n${PROSE[l]}`).join('\n\n'));
+      expect(written(g).map((s) => [s.kind, s.number || '', s.title])).toEqual(labels.map((x, i) => ['body', known ? x.split(' ')[1]! : String(i + 1), known ? TITLE[l]! : `${x} — ${TITLE[l]}`]));
+      expect(text(g)).not.toContain('═');
+      expect(text(g).split(PROSE[l]!).length - 1).toBe(6);
+      expect(figures(g)).toEqual(CLEAR);
+      if (!known) { /* as the same book reads from a Markdown file: the title as its writer typed it */
+        const m = await importFile('book.md', null, labels.map((x) => `# ${x} — ${TITLE[l]}\n\n${PROSE[l]}`).join('\n\n'));
+        expect(written(m).map((s) => [s.number || '', s.title])).toEqual(written(g).map((s) => [s.number || '', s.title]));
+      }
+    });
+  }
+  it('a sentence that begins with باب or فصل stays a sentence, and a box that numbers nothing stays as it is', async () => {
+    const lines = ['باب ۲ میں ہم نے دیکھا کہ دریا کا پانی اترنے لگا تھا اور لوگ لوٹ آئے تھے۔', 'باب کھلا تو سامنے دریا تھا۔'];
+    const g = await importFile('book.txt', null, [frame('باب ۱', 'ur'), PROSE.ur, ...lines, frame('باب ۲', 'ur'), PROSE.ur].join('\n\n'));
+    expect(written(g).map((s) => s.title)).toEqual([TITLE.ur, TITLE.ur]);
+    for (const x of lines) expect(text(g)).toContain(x);
+    const fa = ['باب ۲ را که خواندیم دیدیم آب رودخانه پایین رفته است.', 'فصل ۱ — بهار بود و باران می‌آمد.'];
+    const p = await importFile('book.txt', null, [frame('فصل ۱', 'fa'), PROSE.fa, ...fa, frame('فصل ۲', 'fa'), PROSE.fa].join('\n\n'));
+    expect(written(p).length).toBe(2);
+    for (const x of fa) expect(text(p)).toContain(x);
+    const one = await importFile('book.txt', null, [PROSE.fa, `${R}\nفصل ۴ — بسته است\n${R}`, PROSE.fa].join('\n\n'));
+    expect(written(one).length).toBe(1);
+    expect(text(one)).toContain('فصل ۴ — بسته است');
+  });
+});
