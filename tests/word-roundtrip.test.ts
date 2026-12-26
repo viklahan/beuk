@@ -1,3 +1,4 @@
+import { headNumLine } from '../src/book/docx/docx.js';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -36,5 +37,7 @@ test('word round trip: the walk, the parser and the export carry the fixes', asy
   assert.match(html, /normHeading\(htxt\) === "endnotes"/, "Beuk's Endnotes are read back");
   assert.match(html, /"frontispiece": \{ kind: "front", type: "frontispiece"/, 'a Frontispiece heading is front matter');
   assert.match(html, /type === "part" \? \(p\.number \|\| ""\)/, 'a Part keeps its number');
-  assert.match(html, /s\.type === "part" && s\.number \? "Part " \+ s\.number/, 'the Word export writes a numbered Part as "Part One: Title"');
+  assert.match(html, /s\.type === "part" && s\.number \? headNumLine\("Part", s\.number\) \+ \(s\.title \? ": " \+ s\.title : ""\)/, 'the Word export writes a numbered Part as "Part One: Title"');
+  assert.equal(headNumLine('Part', 'One'), 'Part One', 'and headNumLine is the word and the number');
+  assert.equal(headNumLine('Part', 'पहिला भाग'), 'पहिला भाग', "but a label the writer wrote number first is the writer's own");
 });

@@ -128,6 +128,7 @@ describe('an EPUB’s formulas', () => {
     ['brackets', mi('P') + mo('(') + mi('k') + mo('|') + mi('C') + mo(')') + mo(',') + mi('n'), 'P(k|C), n'],
     ['invisible signs', mi('sin') + mo('\u2061') + mi('x') + mo('=') + mn('2') + mo('\u2062') + mi('a'), 'sin x = 2a'],
     ['words, and the TeX kept beside it', '<semantics>' + row(mi('x') + mtext(' if ') + mi('y')) + '<annotation encoding="application/x-tex">x \\text{ if } y</annotation></semantics>', 'x if y'],
+    ['a power, and the TeX kept beside it', '<semantics><msup>' + mn('10') + row(mi('L') + mi('/') + mn('2')) + '</msup><annotation encoding="application/x-tex">10^{L/2}</annotation></semantics>', '10<sup>L/2</sup>'],
     ['matrix', '<mfenced open="[" close="]"><mtable><mtr><mtd>' + mn('1') + '</mtd><mtd>' + mn('0') + '</mtd></mtr><mtr><mtd>' + mn('0') + '</mtd><mtd>' + mn('1') + '</mtd></mtr></mtable></mfenced>', '[1, 0; 0, 1]'],
     ['equations one over the other', '<mtable><mtr><mtd>' + mi('x') + '</mtd><mtd>' + mo('=') + mn('1') + '</mtd></mtr><mtr><mtd>' + mi('y') + '</mtd><mtd>' + mo('=') + mn('2') + '</mtd></mtr></mtable>', 'x = 1; y = 2'],
     ['signs before a letter', '<mmultiscripts>' + mi('C') + '<none/><none/><mprescripts/>' + mn('6') + mn('14') + '</mmultiscripts>', '<sub>6</sub><sup>14</sup>C'],
