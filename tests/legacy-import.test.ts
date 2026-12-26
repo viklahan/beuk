@@ -88,6 +88,22 @@ test("a word nothing is known of stands as a gap, never as its codes", async () 
   assert.equal(r.check!.unseen, r.check!.words, "no drawings in the file: nothing is said to have been compared");
 });
 
+test("what the converter leaves out or joins does not stop the book: a rule of dashes, a word over a line end", async () => {
+  const P = (t: string) => `<w:p><w:r><w:rPr><w:rFonts w:ascii="Kruti Dev 010" w:hAnsi="Kruti Dev 010"/></w:rPr><w:t xml:space="preserve">${t}</w:t></w:r></w:p>`;
+  const kruti = "Hkkjr ljdkj us jkT; ds fdlkuksa dks ikuh fn;k gS vkSj xk¡o esa Ldwy cuk;k";
+  const r = await rescueFile("docx", zip({ "word/document.xml": `<w:document><w:body>${P(kruti)}${P(kruti)}${P("&amp;".repeat(24))}${P(kruti)}</w:body></w:document>` }), 0.7, env);
+  assert.equal(r.state, "read");
+  const one = "भारत सरकार ने राज्य के किसानों को पानी दिया है और गाँव में स्कूल बनाया";
+  assert.deepEqual(said(await text(r.docx!)), [one, one, one], "the rule is no text, and what follows it stands where it stood");
+
+  // two halves on two lines, as the converter gives them in a book that sets its hyphens close: नाटक-कादंबरी
+  const g = (code: number) => ({ font: "F", code }), label = ["ना", "ट", "क", "-", "का", "दं", "ब", "री"];
+  const doc = { kind: "pdf", fonts: new Map(), paragraphs: [[g(0), g(1), g(2), g(3), { font: "F", code: -1, turn: true }, g(4), g(5), g(6), g(7)]] };
+  const solution = { codes: label.map((l, code) => ({ font: "F", code, label: l })), fonts: [{ id: "F", kind: "solved" }] };
+  const placed = placeWords(doc as never, { text: "", words: 1, unsure: 1, solution, made: [{ paragraph: 0, from: 0, to: 9, text: "नाटक-कादंबरी", unsure: true }] } as never);
+  assert.deepEqual(placed.map((w) => [w.from, w.to, w.text, w.unsure, w.kind]), [[0, 4, "नाटक-", true, "legacy"], [5, 9, "कादंबरी", true, "legacy"]]);
+});
+
 test("the check: a right book passes, a letter read as another is found, with the letter it is", async () => {
   const d = await openDocx(legacyDocx()), known = (w: string) => env.models.some((m) => m.word(w) !== null);
   const good = rescue(d.doc, env.reader, env.models), placed = placeWords(d.doc, good);

@@ -62,7 +62,7 @@ interface Seen { pages: number; views: Map<number, number[]>; read(done: number)
 const PAGES = 1500, UNPACKED = 200e6;
 
 async function pdf(bytes: Uint8Array, password?: string, seen?: Seen, only?: { from: number; to: number }) {
-  for (const f of PDFJS) await import(/* @vite-ignore */ here(f));
+  for (const f of PDFJS) await import(/* @vite-ignore */ here(f)).catch((err) => { throw Object.assign(new Error(String(err)), { name: "NotLoaded" }); });
   const lib = me.pdfjsLib;
   return readPdf({ OPS: lib.OPS, getDocument: (o: object) => {
     const task = lib.getDocument({ ...o, password });
@@ -104,7 +104,8 @@ me.onmessage = async (e: { data: Ask }) => {
   try {
     tell("load", 0);
     let step = 0;
-    const tools = await load((n) => { got += n; const now = Math.floor((got / WEIGHT) * 50); if (show && now > step) { step = now; tell("load", Math.min(1, now / 50)); } });
+    const tools = await load((n) => { got += n; const now = Math.floor((got / WEIGHT) * 50); if (show && now > step) { step = now; tell("load", Math.min(1, now / 50)); } })
+      .catch((err) => { throw Object.assign(new Error(String(err?.message ?? err)), { name: "NotLoaded" }); });
     const seen: Seen = { pages: 0, views: new Map(), read: (done) => tell("read", done) };
     let whole = true;
     const env: Env = { ...tools, fonts, pens: loadPens, readPdf: (b) => pdf(b, password), progress: (stage, done) => {
