@@ -61766,8 +61766,9 @@
           const printSecs = state.sections.filter((s) => inBook(s) && s.type !== "cover");
           const tocTo = state.printTocLinks === true && !printForPressNow ? printTocHrefOf(printSecs) : null; /* BEUK:toclinks */
           const runOns = printPoemRunOns(printSecs); /* BEUK:poemprint */
+          const mg = printMargins(state.printTrim), measure = (tr.w - mg.inside - mg.outside) * 72 / printBaseFontPt(); /* BEUK:printtables */
           pairs = printSecs
-            .map((s, k) => { const ao = printAcrossOpts(s); const pbg = poemBgOf(s); /* BEUK:poemmode */ return { s: s, ao: ao, html: '<section class="print-sec' + (s.kind === "body" ? " chapter-sec" : "") + (printIsDisplaySec(s) ? " display-sec" : "") + (isPairedSpread(s) ? " spread-sec" : "") + (pbg ? " poem-sec poem-bg-" + pbg : "") + (runOns.has(s) ? " poem-run" : printPoemNext(s) ? " poem-next" : "") + '" id="ps-' + k + '"' + printStartAttr(s) + '>\n' + printPressHtml(printPagedLayer(s, printUnlink(sectionHtml(s, true, true, tocTo && isTocLike(s) ? Object.assign({}, ao, { tocHref: tocTo }) : ao)))) + "\n</section>" }; });
+            .map((s, k) => { const ao = printAcrossOpts(s); const pbg = poemBgOf(s); /* BEUK:poemmode */ return { s: s, ao: ao, html: '<section class="print-sec' + (s.kind === "body" ? " chapter-sec" : "") + (printIsDisplaySec(s) ? " display-sec" : "") + (isPairedSpread(s) ? " spread-sec" : "") + (pbg ? " poem-sec poem-bg-" + pbg : "") + (runOns.has(s) ? " poem-run" : printPoemNext(s) ? " poem-next" : "") + '" id="ps-' + k + '"' + printStartAttr(s) + '>\n' + printTablesHtml(printPressHtml(printPagedLayer(s, printUnlink(sectionHtml(s, true, true, tocTo && isTocLike(s) ? Object.assign({}, ao, { tocHref: tocTo }) : ao)))), measure) + "\n</section>" }; });
         } finally { printNotesAtFootNow = false; printLayoutNow = false; }
         /* A Large Print edition says so in the book itself, in the
            position the typesetter controls: the colophon carries the
@@ -61953,6 +61954,108 @@
       }
       /* The print interior's body with every prepared picture swapped
          for its baked, opaque self and every SVG opacity made solid. */
+      /* ==== BEUK:printtables ==== */
+      /* A word's width in ems of its own size, near enough to hold a column by: fitted to the book faces' bold (Chromium's
+         widths, the 21 languages' own words, 2026-12-26) and a tenth over, so a column that wide holds the word whole.
+         Marks above and below take no room; a letter joined to the next by a virama takes less than a whole one. */
+      function printTextEm(text) {
+        const chars = Array.from(String(text));
+        let em = chars.length ? 0.15 : 0;
+        chars.forEach((ch, i) => {
+          const c = ch.codePointAt(0);
+          if (/[\p{Mn}\p{Me}\p{Cf}]/u.test(ch)) return;
+          const joined = /[\u094D\u09CD\u0A4D\u0ACD\u0B4D\u0BCD\u0C4D\u0CCD\u0D4D]/.test(chars[i + 1] || "");
+          if (/[iIjlt.,:;'’|!()\[\]\-]/.test(ch)) em += 0.33;
+          else if (/\s/.test(ch)) em += 0.27;
+          else if (/[mwMW@%&—]/.test(ch)) em += 0.85;
+          else if (/\p{Mc}/u.test(ch)) em += 0.42;
+          else if (/\p{Nd}/u.test(ch)) em += 0.6;
+          else if (/[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFF60]/.test(ch)) em += 1.05;
+          else if (c >= 0x0B80 && c <= 0x0BFF) em += joined ? 1 : 1.25; /* Tamil */
+          else if (c >= 0x0C00 && c <= 0x0CFF) em += joined ? 0.36 : 0.82; /* Telugu, Kannada */
+          else if (c >= 0x0D00 && c <= 0x0D7F) em += joined ? 0.68 : 1.1; /* Malayalam */
+          else if (c >= 0x0900 && c <= 0x0B7F) em += joined ? 0.2 : 0.68;
+          else if ((c >= 0x1C50 && c <= 0x1C7F) || (c >= 0xABC0 && c <= 0xABFF)) em += 0.85; /* Ol Chiki, Meetei Mayek */
+          else if ((c >= 0x0590 && c <= 0x08FF) || (c >= 0xFB50 && c <= 0xFEFF)) em += 0.47;
+          else em += /\p{Lu}/u.test(ch) ? 0.75 : 0.52;
+        });
+        return em;
+      }
+      /* The print interior's tables: which columns must stay as wide as their longest word. The stylesheet lets a cell break
+         any word (an address or a code longer than the page has to), and Chromium then takes one letter for a column's
+         smallest width: beside a column of long sentences, a column of names was set "Henri / k". Here a table's columns are
+         worked out as Chromium shares the page among them, and where a word would be broken, the columns whose words need it
+         are given their longest word's width (min-width on the first row), chosen so that the fewest words are broken and
+         never adding up to more than the page: a table still never runs past it, and a word is broken only where the page has
+         no room for it. A table that breaks no word is left exactly as it is. `measure`: the text area's width in ems of the
+         text. */
+      function printTablesHtml(html, measure) {
+        if (html.indexOf('<div class="tbl') < 0) return html;
+        const plain = (s) => s.replace(/<br\s*\/?>/g, " ").replace(/<[^>]*>/g, "").replace(/&nbsp;|&#160;/g, "\u00A0").replace(/&(?:lt|gt|quot|amp|#\d+|#x[\da-f]+);/gi, "n");
+        const sum = (a) => a.reduce((x, y) => x + y, 0);
+        return html.replace(/<div class="tbl( tbl-w[123])?"><table>[\s\S]*?<\/table><\/div>/g, (all, step) => {
+          const w = step ? Number(step.slice(-1)) : 0;
+          const size = 0.92 * [1, 0.913, 0.837, 0.761][w], pad = [1.5, 1, 0.55, 0.45][w];
+          const cols = []; /* each: need (its longest word), full (its longest cell), kept (a cell never broken), head (a header's longest word), words */
+          for (const row of all.match(/<tr>[\s\S]*?<\/tr>/g) || []) {
+            let i = 0;
+            for (const m of row.matchAll(/<(th|td)([^>]*)>([\s\S]*?)<\/\1>/g)) {
+              const col = cols[i] || (cols[i] = { need: 0, full: 0, kept: 0, head: 0, words: [] }), text = plain(m[3]).trim();
+              i += 1;
+              if (!text) continue;
+              const parts = text.split(/\s+/).map(printTextEm), whole = sum(parts) + (parts.length - 1) * 0.12;
+              const kept = /\bclass="[^"]*\bnb\b/.test(m[2]) || (m[1] === "td" && /\bclass="[^"]*\bnum\b/.test(m[2]));
+              const words = kept ? [whole] : text.split(/[\s\u200B]+|(?<=[-\u2010\u2013\u2014/])/).filter(Boolean).map(printTextEm);
+              col.need = Math.max(col.need, ...words);
+              col.full = Math.max(col.full, whole);
+              if (kept) col.kept = Math.max(col.kept, whole);
+              else { col.words.push(...words); if (m[1] === "th" && w < 3) col.head = Math.max(col.head, ...words); }
+            }
+          }
+          const letter = /[\u0B80-\u0BFF\u0D00-\u0D7F]/.test(all) ? 2.6 : 1.6; /* the widest single letter, its joined ones with it: no column goes under it */
+          const n = cols.length, room = (measure / size - pad * (n - 1)) * 0.98;
+          if (n < 2 || sum(cols.map((c) => c.full)) <= room) return all;
+          /* The widths Chromium gives the columns of a page `room` wide when those in `set` are held to their longest word:
+             every column its least, and what is left by how much more each would take. `heads`: a header's words are whole,
+             as the stylesheet keeps them; without, they break as a cell's do. `near`: how near to the letters' own width the
+             words are reckoned (below). Null when the page has not the room. */
+          const lay = (set, near, heads) => {
+            const min = cols.map((c, i) => Math.max(c.kept / near, letter, heads ? c.head : 0, set.has(i) ? c.need : 0)), left = room / near - sum(min);
+            if (left < 0) return null;
+            const more = cols.map((c, i) => Math.max(0, c.full - min[i])), wants = sum(more) || 1;
+            const wide = min.map((x, i) => x + more[i] * left / wants);
+            return { set, near, heads, held: set.size, broken: sum(cols.map((c, i) => c.words.filter((x) => x > wide[i] * (set.has(i) ? 1.001 : 0.92)).length)) };
+          };
+          const none = lay(new Set(), 1, true);
+          if (none && !none.broken) return all;
+          const sets = [new Set()];
+          if (n <= 6) for (let k = 1; k < 1 << n; k++) sets.push(new Set(cols.map((c, i) => i).filter((i) => k & (1 << i))));
+          else { const order = cols.map((c, i) => i).sort((a, b) => cols[a].need - cols[b].need); order.forEach((x, k) => sets.push(new Set(order.slice(0, k + 1)))); }
+          /* the widths are reckoned a tenth over; where that leaves no room for every word, once more nearer to the letters' own */
+          let best = null;
+          for (const heads of [true, false]) {
+            for (const near of [1, 0.9, 0.82, 0.76]) {
+              for (const x of sets) {
+                const at = lay(x, near, heads);
+                if (at && (!best || at.broken < best.broken || (at.broken === best.broken && at.near === best.near && at.held < best.held))) best = at;
+              }
+              if (best && !best.broken) break;
+            }
+            if (best) break;
+          }
+          /* a page too narrow even for the short cells kept on one line (class "nb"): they break at their spaces */
+          if (!best) return /\bnb\b/.test(all) ? printTablesHtml(all.replace(/ class="(num )?nb"/g, (m0, num) => (num ? ' class="num"' : "")), measure) : all;
+          /* what is held never adds up to more than the page, so the header's words may break too, should they be wider than reckoned */
+          const hold = cols.map((c, i) => Math.floor(Math.max(best.heads ? c.head : 0, best.set.has(i) ? c.need : 0) * best.near * 100) / 100);
+          let i = 0;
+          return all.replace(/<tr>[\s\S]*?<\/tr>/, (row) => row.replace(/<(th|td)\b([^>]*)>/g, (m0, tag, at) => {
+            const css = (hold[i] ? ["min-width: " + hold[i] + "em"] : []).concat(tag === "th" ? ["overflow-wrap: anywhere"] : []);
+            i += 1;
+            return "<" + tag + at + (css.length ? ' style="' + css.join("; ") + '"' : "") + ">";
+          }));
+        });
+      }
+      /* ==== /BEUK:printtables ==== */
       function printPressHtml(html) {
         let out = printSolidSvgHtml(html);
         out = out.replace(PRINT_BD_RE, (all, strength, page, src) => {
