@@ -330,6 +330,9 @@ export interface Report {
   left: Array<{ id: string; reason: string; detail?: string }>;
   /** The sections that need a blank page before them to start on their own side, as far as the engine can tell. */
   blanks: string[];
+  /** The page (0-based, those blank pages counted) each section starts on, as far as the engine can tell: where it did not
+   *  set a section the browser may take another number of pages. */
+  starts: Record<string, number>;
   stats: Record<string, number>;
 }
 
@@ -1291,7 +1294,7 @@ function tooWide(el: Element, g: Geometry, rtl: boolean): 'backdrop' | number | 
 export function typeset(req: Request): Report {
   const t0 = performance.now();
   const o = typesetOptions(req.options);
-  const report: Report = { off: null, css: '', sections: [], left: [], blanks: [], stats: { lines: 0, justified: 0, over15: 0, over2: 0, hyphens: 0, paragraphs: 0, kept: 0, reset: 0, uneven: 0, short: 0 } };
+  const report: Report = { off: null, css: '', sections: [], left: [], blanks: [], starts: {}, stats: { lines: 0, justified: 0, over15: 0, over2: 0, hyphens: 0, paragraphs: 0, kept: 0, reset: 0, uneven: 0, short: 0 } };
   const off = (why: string): Report => { report.off = why; return report; };
   const root = rootOf();
   const body = Array.from(root.children).find((e) => e instanceof HTMLBodyElement) as HTMLElement | undefined;
@@ -1379,6 +1382,7 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
     if (!secs.has(s.id)) continue;
     let start = next;
     if ((s.start === 'recto' && start % 2 === 1) || (s.start === 'verso' && start % 2 === 0)) { start += 1; report.blanks.push(s.id); }
+    report.starts[s.id] = start;
     const blocks = read.get(s.id);
     if (!blocks) { next = start + (s.pages ?? Math.max(1, Math.ceil((tall.get(s.id)! - 1) / g.height))); continue; }
     const el = secs.get(s.id)!;

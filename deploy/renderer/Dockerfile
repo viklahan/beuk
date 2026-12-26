@@ -41,7 +41,7 @@ RUN node /tmp/fonts/fetch-fonts.mjs /tmp/fonts/fonts.lock /usr/share/fonts/truet
 WORKDIR /renderer
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
-COPY server.mjs spreads.mjs footnotes.mjs bleed.mjs heads.mjs edges.mjs typeset.mjs typeset.page.js ./
+COPY server.mjs spreads.mjs footnotes.mjs bleed.mjs heads.mjs edges.mjs contents.mjs typeset.mjs typeset.page.js ./
 COPY hyphenation ./hyphenation/
 USER node
 EXPOSE 3100

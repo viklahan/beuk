@@ -2409,7 +2409,7 @@ var beukTypeset = (() => {
   function typeset(req) {
     const t0 = performance.now();
     const o = typesetOptions(req.options);
-    const report = { off: null, css: "", sections: [], left: [], blanks: [], stats: { lines: 0, justified: 0, over15: 0, over2: 0, hyphens: 0, paragraphs: 0, kept: 0, reset: 0, uneven: 0, short: 0 } };
+    const report = { off: null, css: "", sections: [], left: [], blanks: [], starts: {}, stats: { lines: 0, justified: 0, over15: 0, over2: 0, hyphens: 0, paragraphs: 0, kept: 0, reset: 0, uneven: 0, short: 0 } };
     const off = (why) => {
       report.off = why;
       return report;
@@ -2496,6 +2496,7 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
         start += 1;
         report.blanks.push(s.id);
       }
+      report.starts[s.id] = start;
       const blocks = read.get(s.id);
       if (!blocks) {
         next = start + (s.pages ?? Math.max(1, Math.ceil((tall.get(s.id) - 1) / g.height)));
