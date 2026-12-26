@@ -49,6 +49,7 @@ import path from 'node:path';
 import puppeteer from 'puppeteer-core';
 import { planSections, needsFinishing, withPageMap, startPages, blanksFor, stampable, finalHtml, stampCss, stampSpreads } from './spreads.mjs';
 import { bleedConfig, applyBleed } from './bleed.mjs';
+import { mayReachOut, mendBook, mendEdges } from './edges.mjs';
 import { headsConfig, withHeadsCss, pageHeads, headTexts, headsDocument, stampHeads, pageCountOf } from './heads.mjs';
 import { footnoteConfig, measureNotes, readNoteInk, settleFootnotes, placedHtml, misplaced, withRefMap, readDests, placementsIn, stampFootnotes, footnoteHeader, FALLBACK } from './footnotes.mjs';
 
@@ -352,6 +353,9 @@ async function printBook(given, asked, account, last) {
         console.log('heads: ' + r.drawn + ' drawn (' + texts.length + ' distinct)');
         return r.pdf;
       };
+      // Ink that crosses a page's edge goes to its own page (edges.mjs).
+      const mend = mayReachOut(given) ? (doc) => { const n = mendEdges(doc); if (n) console.log('edges: ink given back over ' + n + ' page edge(s)'); return n; } : null;
+      const touched = (starts) => { const w = widen(starts); return w && mend ? (doc) => { w(doc); mend(doc); } : w ?? mend; };
       // The lines the engine set with their letters a hair wider or
       // narrower get that width in the finished file.
       const widen = (starts) => (set && [...set.sections.values()].some((s) => s.scaled.length)
@@ -370,6 +374,7 @@ async function printBook(given, asked, account, last) {
         let source = fnNow ? placedHtml(html, fnNow.results) : html;
         let plan = planSections(source);
         if (!needsFinishing(plan) && !fnNow) {
+          if (mend && !heads && !set) return mendBook(await printDoc(source), mend);
           if (!heads && !set) return printDoc(source);
           // one plain pass that also maps where every section starts
           const out = await printDoc(withPageMap(heads ? withHeadsCss(source, heads) : source, plan));
@@ -377,9 +382,9 @@ async function printBook(given, asked, account, last) {
           if (set) {
             const r = await misfits(plan, at, out);
             if (r.bad.length) return { misfits: r };
-            if (!heads) return (await stampHeads(out, null, [], plan.map((s) => s.id), widen(at))).pdf;
+            if (!heads) return (await stampHeads(out, null, [], plan.map((s) => s.id), touched(at))).pdf;
           }
-          return drawHeads(out, plan, at, new Set(), plan.map((s) => s.id), widen(at));
+          return drawHeads(out, plan, at, new Set(), plan.map((s) => s.id), touched(at));
         }
         // With notes placed, a check that every section set in the book
         // breaks where it broke on its own; one that does not keeps its
@@ -441,8 +446,9 @@ async function printBook(given, asked, account, last) {
         }
         if (stamped.size) out = await stampSpreads(out, plan, finalStart, stamped, bleed);
         if (fnNow) out = (await stampFootnotes(out, fnNow.notesPdf, sections, fnNow.cfg, fnNow.refIds)).pdf;
-        if (heads) out = await drawHeads(out, plan, finalStart, before, printed ? names : [], widen(finalStart));
-        else if (printed || widen(finalStart)) out = (await stampHeads(out, null, [], printed ? names : [], widen(finalStart))).pdf;
+        if (heads) out = await drawHeads(out, plan, finalStart, before, printed ? names : [], touched(finalStart));
+        else if (printed || widen(finalStart)) out = (await stampHeads(out, null, [], printed ? names : [], touched(finalStart))).pdf;
+        else if (mend) out = await mendBook(out, mend);
         return out;
       };
       let out = await finish(fn);

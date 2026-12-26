@@ -11,6 +11,8 @@ import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, decodePDFRawStre
 // @ts-expect-error — a plain ES module of the renderer, no type declarations
 import * as fn from '../deploy/renderer/footnotes.mjs';
 // @ts-expect-error — a plain ES module of the renderer, no type declarations
+import { mayReachOut, mendEdges } from '../deploy/renderer/edges.mjs';
+// @ts-expect-error — a plain ES module of the renderer, no type declarations
 import { pageCountOf } from '../deploy/renderer/heads.mjs';
 // @ts-expect-error — a plain ES module of the renderer, no type declarations
 import * as ts from '../deploy/renderer/typeset.mjs';
@@ -590,5 +592,39 @@ describe('the ink of the notes', { skip }, () => {
     const { cfg, heights } = await stamped(html, new Map([[0, [0, 1]]]), 1);
     assert.equal(cfg.noteLine, INK.noteLine);
     assert.ok(heights.every((h: { around?: number }) => h.around === undefined));
+  });
+
+  /** Two pages of 270 pt, the first full to its foot with one `line` as its last, the second opening with another; a box
+   *  with a cut of its own between. `open`: printed with nothing in the margins to cut them. */
+  const twoPages = (lang: string, line: string, open = false) => `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><style>${lang === 'ur' ? `@font-face { font-family: Ink; src: url(data:font/ttf;base64,${readFileSync(path.join(REPO, 'client/assets/fonts', FACES.ur[1])).toString('base64')}); }` : ''}
+    @page { size: 306pt 270pt; margin: ${open ? '0 30pt' : '40pt 30pt'}; } html, body { margin: 0; } body { font: 15pt/22pt ${lang === 'ur' ? 'Ink' : 'Georgia, serif'}; } p { margin: 0; white-space: nowrap; }
+    ${open ? '.page { padding: 40pt 0; height: 190pt; break-after: page; }' : '.page { height: 190pt; }'} .cut { overflow: hidden; height: 60pt; border: 1pt solid #000; box-sizing: border-box; }</style></head>
+    <body dir="${lang === 'ur' ? 'rtl' : 'ltr'}"><div class="page"><p>${line}</p><div class="cut"><p>${line}</p></div><div style="height: 86pt"></div><p>${line}</p></div>
+    <div class="page"><p style="font-style: italic">${line}</p><div class="cut"></div><p>${line}</p></div></body></html>`;
+
+  /** A printed book opened as the renderer opens it: with its own copy of pdf-lib. */
+  const opened = (pdf: Uint8Array): Promise<PDFDocument> => createRequire(path.join(REPO, 'deploy/renderer/server.mjs'))('pdf-lib').PDFDocument.load(pdf, { updateMetadata: false });
+  test('a line at the head or foot of its page keeps all its ink there, and leaves none on the page beside it', async () => {
+    const line = 'مرکز کی گواہی میں خطا بحال';
+    const doc = await opened(await paper(twoPages('ur', line)));
+    const raw = await doc.save();
+    assert.ok(mendEdges(doc) > 0);
+    const got = await doc.save(), ideal = await paper(twoPages('ur', line, true));
+    let cut = 0;
+    for (const k of [0, 1]) {
+      const whole = await picture(await onePage(ideal, k));
+      const [lost, extra, ink] = await apart(whole, await picture(await onePage(got, k)));
+      assert.ok(ink > 2000 && lost <= ink * 0.001 && extra <= ink * 0.001, `page ${k + 1}: of ${ink} dots of ink ${lost} cut, ${extra} of the other page`);
+      const [before, foreign] = await apart(whole, await picture(await onePage(raw, k)));
+      cut += before + foreign;
+    }
+    assert.ok(cut > 40, `as Chromium prints it ${cut} dots are out of place: else this shows nothing`);
+  });
+
+  test('a book whose letters keep to their lines has nothing to mend', async () => {
+    const doc = await opened(await paper(twoPages('en', 'Quay Street, Âge Édition (jugged)')));
+    assert.equal(mendEdges(doc), 0);
+    assert.equal(mayReachOut('<p>Quay Street, Âge Édition — Чехов, Σωκράτης</p>'), false);
+    assert.ok(mayReachOut('<p>مرکز</p>') && mayReachOut('<p>ꯃꯤ</p>'));
   });
 });
