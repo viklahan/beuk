@@ -59,6 +59,14 @@ function isDisc(shape: GlyphShape): boolean {
 /** The bullets of the Wingdings font, which the file calls by the letters of their keys. */
 const SIGNS: Record<string, string> = { l: "•", n: "■", u: "◆", v: "❖", q: "❑", "§": "▪", "Ø": "➢", "ü": "✓" };
 const sign = (said: string) => { const c = said.codePointAt(0) ?? 0; return SIGNS[c >= 0xf000 && c < 0xf100 ? String.fromCharCode(c - 0xf000) : said] ?? said; };
+/** A code of a sign font that the file names by a number, not by a letter. */
+export const UNNAMED = /[\u0000-\u001f\u007f-\u009f\uf000-\uf8ff]/;
+/** The Symbol font, from 0x20 and from 0xa1: the signs of sums, which files often name by their code only. */
+const SYMBOL = [" !∀#∃%&∋()∗+,−./0123456789:;<=>?≅ΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ[∴]⊥_‾αβχδεφγηιϕκλμνοπθρστυϖωξψζ{|}∼",
+  "ϒ′≤⁄∞ƒ♣♦♥♠↔←↑→↓°±″≥×∝∂•÷≠≡≈…⏐—↵ℵℑℜ℘⊗⊕∅∩∪⊃⊇⊄⊂⊆∈∉∠∇®©™∏√⋅¬∧∨⇔⇐⇑⇒⇓◊〈®©™∑⎛⎜⎝⎡⎢⎣⎧⎨⎩⎪€〉∫⌠⎮⌡⎞⎟⎠⎤⎥⎦⎫⎬⎭"];
+const symbol = (code: number) => (code < 0x7f ? SYMBOL[0][code - 0x20] : SYMBOL[1][code - 0xa1]) ?? "";
+/** Marks that never stand between two letters. */
+export const INSIDE = /^[!|\\_~^#${}]$/;
 const TWINS: [string, string][] = [["ु", "ू"], ["रु", "रू"], ["हु", "हू"], ["दु", "दू"]];
 /** Names of ordinary Latin fonts. */
 const LATIN_NAME = /^(times|arial|helvetica|calibri|cambria|georgia|verdana|trebuchet|tahoma|courier|bookman|palatino|garamond|century|minion)/i;
@@ -207,7 +215,7 @@ export class Solver {
     const totals = this.models.map((m) => { this.lm = m; return this.words.reduce((a, _, i) => a + this.wordScore(i), 0); });
     this.lm = this.models[totals.indexOf(Math.max(...totals))];
     for (let round = 0; round < 8; round++) {
-      if (round === 1) try { this.stemless(); this.hungYa(); } catch { /* the letters stay as they were read */ }
+      if (round === 1) try { this.stemless(); this.hungYa(); this.marksInside(); } catch { /* the letters stay as they were read */ }
       if (round > 0) try { this.link(); } catch { /* no hints, then */ }
       let changed = 0;
       try { changed = this.sweep(round); } catch (e) { this.trouble.push(`the words could not be weighed to the end (${(e as Error).message})`); break; }
@@ -218,7 +226,7 @@ export class Solver {
       }
       if (!changed && round > 1) break;
     }
-    try { if (this.repair()) this.repair(); this.missingOne(); this.bars(); this.latinHeights(); } catch (e) { this.trouble.push(`the last look at the words stopped (${(e as Error).message})`); }
+    try { if (this.repair()) this.repair(); this.bullets(); this.missingOne(); this.bars(); this.latinHeights(); } catch (e) { this.trouble.push(`the last look at the words stopped (${(e as Error).message})`); }
     if (this.trouble.length) for (const f of fonts.slice(0, 1)) f.note = [f.note, ...this.trouble].filter(Boolean).join("; ");
     return { codes: this.codes, words: this.words, language: this.lm.lang, fonts };
   }
@@ -311,6 +319,37 @@ export class Solver {
     return label;
   }
   private readonly frames = new Map<string, Frame>();
+
+  /** The signs before the items of a list come from a font of signs, whose codes mean nothing outside it: a sign that always stands alone, and comes again, is a bullet. */
+  private bullets(): void {
+    const seen = new Map<number, { alone: number; first: number }>(), kinds = new Map<string, number>();
+    for (const c of this.codes) kinds.set(c.font, (kinds.get(c.font) ?? 0) + 1);
+    for (const p of this.doc.paragraphs) for (const [i, g] of p.entries()) {
+      if (g.code === -1 || (i && p[i - 1].code !== -1) || (p[i + 1] && p[i + 1].code !== -1)) continue;
+      const c = this.indexOf(g.font, g.code), s = seen.get(c) ?? { alone: 0, first: 0 };
+      s.alone++; if (!i || p[i - 1].turn) s.first++;
+      seen.set(c, s);
+    }
+    for (const c of this.codes) if (c.fixed && UNNAMED.test(c.label) && /symbol/i.test(this.doc.fonts.get(c.font)?.name ?? "")) c.label = symbol(c.label.codePointAt(0)! & 0xff) || c.label;
+    // a font of three signs at most, named by numbers: its drawings were measured against each other, not against letters
+    for (const [i, c] of this.codes.entries()) {
+      const s = seen.get(i);
+      if (!c.fixed && kinds.get(c.font)! <= 3 && UNNAMED.test(this.doc.fonts.get(c.font)?.said.get(c.code) ?? "") && s && s.first >= 3 && s.first >= 0.8 * c.count) c.label = "•";
+    }
+    for (const [i, c] of this.codes.entries()) {
+      const unnamed = UNNAMED.test(c.label), font = this.doc.fonts.get(c.font), s = seen.get(i);
+      if (!c.fixed || c.label === LOST || (!unnamed && !(kinds.get(c.font)! <= 3 && /^[A-Za-z\u00a1-\u00ff]$/.test(c.label)))) continue;
+      const low = c.label.codePointAt(0)! & 0xff, circled = low > 0x80 && low <= 0x8a && /wingding/i.test(font?.name ?? "");
+      if (unnamed && circled && this.codes.some((o) => o.font === c.font && o !== c && UNNAMED.test(o.label) && Math.abs((o.label.codePointAt(0)! & 0xff) - low) === 1)) continue;
+      if (s && s.alone >= 0.8 * c.count && (unnamed ? s.first >= 0.5 * s.alone || s.alone >= 2 : s.first >= 3 && s.first >= 0.8 * s.alone)) c.label = "•";
+      else if (unnamed && low === 0xb7) c.label = "•";
+    }
+    for (const c of this.codes) if (c.fixed && c.label !== LOST && UNNAMED.test(c.label)) {
+      const low = c.label.codePointAt(0)! & 0xff, name = this.doc.fonts.get(c.font)?.name ?? "";
+      c.label = /wingding/i.test(name) && low > 0x80 && low <= 0x8a ? String.fromCodePoint(0x2460 + low - 0x81) : LOST;
+      if (c.label === LOST) this.hurt.add(this.codes.indexOf(c));
+    }
+  }
 
   /** A danda beside the figures of a font (the number of a stanza) makes a word that looks Latin. Its drawing says what it is. */
   private bars(): void {
@@ -408,7 +447,25 @@ export class Solver {
   /** Codes (by number in `codes`) whose drawing is damaged or missing. */
   hurt = new Set<number>();
 
-  /** What one drawing may be, the likeliest first. */
+  /** A piece of a letter drawn apart (a hook, a lower half) may look like a mark. What stands inside words, and mostly there, is no mark. */
+  private marksInside(): void {
+    const at = new Map<number, { inside: number; all: number }>(), letter = (c?: number) => c !== undefined && /^[\u0900-\u0963\ue000-\ue002]/.test(this.codes[c].label);
+    for (const w of this.words) for (const [i, c] of w.codes.entries()) {
+      const m = at.get(c) ?? { inside: 0, all: 0 };
+      m.all += w.count; if (letter(w.codes[i - 1]) && letter(w.codes[i + 1])) m.inside += w.count;
+      at.set(c, m);
+    }
+    for (const [c, m] of at) {
+      const code = this.codes[c];
+      if (code.fixed || !INSIDE.test(code.label) || m.inside < 0.5 * m.all) continue;
+      const best = Math.max(...code.candidates.map((k) => k.shape));
+      for (const k of code.candidates) if (INSIDE.test(k.label)) k.shape -= 25;
+      // or it adds nothing: the letter beside it is whole without it
+      if (!code.candidates.some((k) => k.label === "")) code.candidates.push({ label: "", shape: best - 8 });
+      code.candidates.sort((x, y) => y.shape - x.shape);
+    }
+  }
+
   /**
    * The ya that hangs beside tta, ttha, dda and ddha (natya, pathya) looks like cha. A code that stands after such
    * letters and nowhere else, in a font whose cha is another code, is that ya.
@@ -431,6 +488,7 @@ export class Solver {
       code.candidates.sort((x, y) => y.shape - x.shape);
     }
   }
+  /** What one drawing may be, the likeliest first. */
   private candidatesOf(shape: GlyphShape, look: Float32Array, frame: Frame, said: string, indian: boolean): Code["candidates"] {
       const list = Array.from(look, (v, i) => ({ label: this.reader.labels[i], shape: Math.max(v - unlikely(this.reader.labels[i]), SHAPE_FLOOR) * SHAPE_WEIGHT }))
         .sort((a, b) => b.shape - a.shape);

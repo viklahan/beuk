@@ -4,6 +4,11 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-26 — Old-font books come out in better order
+
+Books typed in old Hindi, Marathi and Sanskrit fonts now keep verse, contents pages, narrow columns, notes in the margin and
+lists of clauses in better order, and more of the rarer letters are read. As before, please read the words Beuk marks.
+
 ## 2026-12-25 — Finely set pages, and a preview that shows them
 
 Your print-ready PDF is now set a paragraph and a chapter at a time: even word spaces, fewer divided words, facing pages
