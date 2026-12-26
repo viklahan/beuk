@@ -263,8 +263,8 @@ describe('a footnote keeps the label the writer typed; the number a reader sees 
     expect(JSON.stringify(g.secs).match(/\[\^?\d+\]/g) || [], 'a number of Beuk\'s anywhere in the book').toEqual([]);
     expect(items(g, 'noteOrphan').map((it) => [it.data!.n, it.where!.secId, it.before])).toEqual([['hh', chapter(g, '2').id, 'Head note.']]);
     expect(items(g, 'notes')[0]!.data).toMatchObject({ found: 2, mapped: 1, orphans: 1 });
-    // OPEN (found, not changed, the same on main): a heading that carries a mark is not matched to its chapter by the tally: its "Chapter" and ":" are 8 characters unaccounted
-    expect(figures(g)).toMatchObject({ counted: true, unaccounted: 8 });
+    // (2026-12-26: a heading that carries a mark was not matched to its chapter by the tally, and its "Chapter" and ":" were 8 characters unaccounted)
+    expect(figures(g)).toEqual(CLEAR);
   }, 120_000);
 
   /* The owner's rule, ruled on 2026-11-22 after the first pass: text inside a fenced code block is the writer's literal

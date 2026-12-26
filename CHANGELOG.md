@@ -4,6 +4,71 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-26 — Carelessly typed headings still make chapters
+
+In a book in an Indian language, a chapter's heading may now have extra spaces in it or a full stop at its end:
+"అధ్యాయం   ౪:   చెక్క పెట్టె." is Chapter ౪. It used to stay in the text of the chapter before, and the last chapter could come
+in as an appendix. The full stop is yours, so the title keeps it.
+
+One chapter whose heading is missing or typed another way no longer changes the others. In such a book the preface came in
+as Chapter 4 and the first chapter as Chapter 7. If a chapter's heading lost its heading style, Beuk finds it by its number:
+the line "ಅಧ್ಯಾಯ ೯: …" between chapters 8 and 10 is Chapter ೯. A sentence that only begins with those words stays text. In a
+file with no heading styles at all, the lines "ಭಾಗ ೧: …", "ಭಾಗ ೨: …" are now the book's Parts, and so are "Part One: …" and
+"Part Two: …" in English. A preface there is a preface, also where its name is an everyday word, such as "भूमिका". It used to come
+in as the dedication.
+
+If a heading says only "Chapter 3" and its title stands on the next line, the chapter takes that title. Beuk does this
+only when most of the book's other chapters have their titles in their headings. A date, a place or a sentence in that
+spot stays in the text.
+
+A chapter you numbered with a word in front, such as "మొదటి అధ్యాయం" ("first chapter"), is printed just as you wrote it. The
+page used to say "Chapter మొదటి".
+
+The copyright page, the dedication, the opening quotation, the thanks, the afterword, the glossary and the page about the author
+("लेखक परिचय" and "लेखिका परिचय" alike) are now known by their names in the Indian languages. Many of these names are everyday words, such as
+"हक्क" ("rights"). A chapter with such a word as its title stays a chapter. No native reader has checked the names yet, so please
+tell us if one is wrong or missing.
+
+A chapter's number may be written as a word, from one to twenty, in all 22 languages. A Sanskrit book with "अध्यायः एकः" and
+"अध्यायः सप्त" used to lose both chapters.
+
+A Markdown table with an empty line between its rows is a table now. It used to come in as loose lines and a row of hyphens.
+
+## 2026-12-26 — Formulas come in from OpenDocument and RTF files too
+
+A formula in an OpenDocument file (.odt, LibreOffice's own kind) now comes in as text on one line, where it stood, as formulas
+from Word files and EPUBs already do: (a + b)/(2c), x², √y. Before, it was left out. In some files the import report did not even
+say so. If you imported such a book, please import it again, or look for the gaps.
+
+Formulas in an RTF file used to come in as small pictures after the paragraph, or not at all. They are text in their place now.
+
+A chart, a spreadsheet or a drawing set into your file still can't come into the book. The import report now counts each one it
+leaves out, and names it with the words it stood beside, so you can find the place.
+
+## 2026-12-26 — Scene breaks drawn as a line come in
+
+A line drawn across the page between two scenes is now a scene break when you bring in a Word or OpenDocument file, as
+it already was from a web page or an EPUB. That includes the line Word draws when you type "---" and press Enter. A line
+under a heading, or around a box, is left out as before.
+
+From an EPUB, the line above a chapter's notes no longer adds a scene break at the chapter's end. A quotation in Word's
+"Block Text" or "Intense Quote" style comes in as a quotation, and a verse in one keeps its lines.
+
+## 2026-12-26 — Plain text files bring their title and notes
+
+When a text file opens with the title, then "By" and your name, the book takes both. It used to take the file's name if
+more stood on that line, such as the publisher or the ISBN, or if your name was in letters without capitals. An author's
+name under the title is no longer printed a second time as the subtitle.
+
+The title and the author are also taken without the word "By", in every kind of file, if your name stands under the title
+and the page about the author begins with that same name.
+
+Notes at the end of a text file, "[1] …", "[2] …", now become the book's notes. Beuk does this only if each number stands once
+in the text, in order, and nothing follows the last note. A list of sources stays as it is.
+
+A long Nepali book could come in as an English one with Hindi suggested. It is now Nepali. A line at the top such as
+"Language: ne-IN" is used when the text alone does not settle it.
+
 ## 2026-12-26 — Nine more Indian languages for your book
 
 You can now write a book in Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri (in Meetei Mayek), Sanskrit, Santali (in
