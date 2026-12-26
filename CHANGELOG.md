@@ -56,6 +56,12 @@ languages above. In the other Indian languages the word before the number is sti
 An EPUB from Beuk with a chapter called only "Chapter One" can be brought in again and keeps that number. It used to come
 back with a second one, "Chapter 1" over "Chapter One".
 
+## 2026-12-26 — An appendix keeps its first heading
+
+An "Appendix A" with a smaller heading straight under it lost that heading when the book was brought in: a mark of Beuk's
+own was printed after "Appendix A" in its place. The appendix now keeps its name, and the heading stands under it as you
+wrote it. Bring the manuscript in again if a book of yours was caught by this.
+
 ## 2026-12-26 — Formulas come in with your book
 
 A formula in a Word manuscript used to disappear when the book was brought in, and Beuk said nothing was missing. In an EPUB

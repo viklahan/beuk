@@ -44126,7 +44126,7 @@
             /* BEUK:pdffront — "APPENDIX A" with its name on the next line: one title. BEUK:joinsgiven — the two lines with a space between them, no colon of the import's (a back page sets its title alone: frontBackHtml). */
             if ((/^appendix(?:\s+[\p{L}\d]{1,4})?$/iu.test(head) || (indicRead(head) || {}).kind === "appendix" && !indicRead(head).title) && it.bodyText) {
               const lines = it.bodyText.split("\n"), first = (lines[0] || "").replace(/^[*_]+|[*_]+$/g, "").trim();
-              if (first && wordCountOf(first) <= 8 && !/[.!?:;,]$/.test(first)) { backTitle = head + " " + first; it.bodyText = lines.slice(1).join("\n").trim(); }
+              if (first && !IR_SENT_RE.test(lines[0].trim()) && !/^#{1,6}\s/.test(first) && wordCountOf(first) <= 8 && !/[.!?:;,]$/.test(first)) { /* never a heading, a picture or a break of the page's own */ backTitle = head + " " + first; it.bodyText = lines.slice(1).join("\n").trim(); }
             }
             it.cls = "matter"; it.matter = { kind: "back", type: teaser ? "cta" : "appendix", title: backTitle };
           });
