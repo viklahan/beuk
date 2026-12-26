@@ -68,6 +68,12 @@ describe("a printed table's columns", () => {
     const html = printed(['::: table header', '| Name | Port |', '| Henrik Lindholm | Trieste |', '| Marta | Vienna |', ':::'].join('\n'));
     expect(table(html)).not.toContain('style=');
   });
+  it('a table with no room at all is still printed when a cell says "nb"; the search for that class used to take the word for it and never end', () => {
+    const figures = Array.from({ length: 12 }, (_, i) => `1,${234 + i},567`).join(' | ');
+    const html = printed(['::: table header', `| Edition | ${Array.from({ length: 12 }, (_, i) => `M${i}`).join(' | ')} |`, `| nb | ${figures} |`, `| sv | ${figures} |`, ':::'].join('\n'));
+    expect(table(html)).toContain('>nb</td>');
+    expect(table(html).match(/567/g)).toHaveLength(24);
+  });
   it('the EPUB is left as it was: its page has no width to reckon with', () => {
     printed(PEOPLE);
     const files = (c.api as unknown as Record<string, (p: string) => Rec[]>).epubFiles!('generic');

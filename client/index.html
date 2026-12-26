@@ -62072,7 +62072,7 @@
             if (best) break;
           }
           /* a page too narrow even for the short cells kept on one line (class "nb"): they break at their spaces */
-          if (!best) return /\bnb\b/.test(all) ? printTablesHtml(all.replace(/ class="(num )?nb"/g, (m0, num) => (num ? ' class="num"' : "")), measure) : all;
+          if (!best) return / class="(?:num )?nb"/.test(all) ? printTablesHtml(all.replace(/ class="(num )?nb"/g, (m0, num) => (num ? ' class="num"' : "")), measure) : all;
           /* what is held never adds up to more than the page, so the header's words may break too, should they be wider than reckoned */
           const hold = cols.map((c, i) => Math.floor(Math.max(best.heads ? c.head : 0, best.set.has(i) ? c.need : 0) * best.near * 100) / 100);
           let i = 0;
