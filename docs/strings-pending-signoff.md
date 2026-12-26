@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
+Last updated 2026-12-26 (section 89 added: embedded objects that could not be read on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
 Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
 Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
@@ -36234,3 +36234,46 @@ say whether a book of theirs means a last chapter by it. New too: ಸೂಚಿ (
 - **"by"** before a colon and a name (`INDIC_BY`: लेखक, লেখক, લેખક, ਲੇਖਕ, ଲେଖକ, ஆசிரியர், రచన, ಲೇಖಕ, രചന, مصنف, ليکڪ …) and **"a novel"**
   alone on a line of the title page (`INDIC_GENRE`: उपन्यास, कादंबरी, উপন্যাস, નવલકથા, ਨਾਵਲ, ଉପନ୍ୟାସ, நாவல், నవల, ಕಾದಂಬರಿ, നോവൽ, ناول …):
   UNSIGNED too, the whole lists are beside those names in the code.
+
+## 89. Import: embedded objects that could not be read (2 keys, new, 2026-12-26 — all 14 non-English packs UNSIGNED)
+
+The import report's line for what an OpenDocument, RTF or Word file has set into it (a chart, a sheet, a drawing, a formula Beuk cannot
+read) and Beuk leaves out (BEUK:objects). English is Claude's, for V to confirm in the PR. All 14 other languages below are drafts
+written by Claude by hand: not approved, not read by a native speaker. No translation service or API was called. Polish, Russian, Turkish,
+Arabic, Japanese and Chinese use one wording for both keys.
+
+### `ir.k.objects`
+
+- **en** (source, Claude's): {n} embedded object (a chart, a sheet, a drawing or a formula) could not be read and is not in the book
+- **es** Español *(UNSIGNED)*: `{n} objeto incrustado (un gráfico, una hoja de cálculo, un dibujo o una fórmula) no se pudo leer y no está en el libro`
+- **fr** Français *(UNSIGNED)*: `{n} objet incorporé (un graphique, une feuille de calcul, un dessin ou une formule) n’a pas pu être lu et n’est pas dans le livre`
+- **de** Deutsch *(UNSIGNED)*: `{n} eingebettetes Objekt (ein Diagramm, eine Tabelle, eine Zeichnung oder eine Formel) ließ sich nicht lesen und steht nicht im Buch`
+- **it** Italiano *(UNSIGNED)*: `{n} oggetto incorporato (un grafico, un foglio di calcolo, un disegno o una formula) non è stato letto e non è nel libro`
+- **pt** Português *(UNSIGNED)*: `{n} objeto incorporado (um gráfico, uma folha de cálculo, um desenho ou uma fórmula) não pôde ser lido e não está no livro`
+- **nl** Nederlands *(UNSIGNED)*: `{n} ingesloten object (een grafiek, een rekenblad, een tekening of een formule) kon niet worden gelezen en staat niet in het boek`
+- **pl** Polski *(UNSIGNED)*: `Obiekty osadzone, których nie udało się odczytać i których nie ma w książce: {n} (wykres, arkusz, rysunek lub wzór)`
+- **ru** Русский *(UNSIGNED)*: `Встроенные объекты, которые не удалось прочитать и которых нет в книге: {n} (диаграмма, таблица, рисунок или формула)`
+- **tr** Türkçe *(UNSIGNED)*: `{n} gömülü nesne (grafik, hesap tablosu, çizim ya da formül) okunamadı ve kitapta yok`
+- **ar** العربية *(UNSIGNED)*: `كائنات مضمّنة تعذّرت قراءتها وليست في الكتاب: {n} (مخطط أو جدول بيانات أو رسم أو صيغة)`
+- **hi** हिन्दी *(UNSIGNED)*: `{n} एम्बेड किया गया ऑब्जेक्ट (चार्ट, शीट, ड्रॉइंग या सूत्र) पढ़ा नहीं जा सका और किताब में नहीं है`
+- **mr** मराठी *(UNSIGNED)*: `{n} एम्बेड केलेला ऑब्जेक्ट (चार्ट, शीट, रेखाचित्र किंवा सूत्र) वाचता आला नाही आणि तो पुस्तकात नाही`
+- **ja** 日本語 *(UNSIGNED)*: `埋め込みオブジェクト {n} 件(グラフ、表計算シート、図、数式)を読み取れず、本には入っていません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 个嵌入对象(图表、工作表、绘图或公式)无法读取,未收入书中`
+
+### `ir.k.objectsPlural`
+
+- **en** (source, Claude's): {n} embedded objects (charts, sheets, drawings or formulas) could not be read and are not in the book
+- **es** Español *(UNSIGNED)*: `{n} objetos incrustados (gráficos, hojas de cálculo, dibujos o fórmulas) no se pudieron leer y no están en el libro`
+- **fr** Français *(UNSIGNED)*: `{n} objets incorporés (graphiques, feuilles de calcul, dessins ou formules) n’ont pas pu être lus et ne sont pas dans le livre`
+- **de** Deutsch *(UNSIGNED)*: `{n} eingebettete Objekte (Diagramme, Tabellen, Zeichnungen oder Formeln) ließen sich nicht lesen und stehen nicht im Buch`
+- **it** Italiano *(UNSIGNED)*: `{n} oggetti incorporati (grafici, fogli di calcolo, disegni o formule) non sono stati letti e non sono nel libro`
+- **pt** Português *(UNSIGNED)*: `{n} objetos incorporados (gráficos, folhas de cálculo, desenhos ou fórmulas) não puderam ser lidos e não estão no livro`
+- **nl** Nederlands *(UNSIGNED)*: `{n} ingesloten objecten (grafieken, rekenbladen, tekeningen of formules) konden niet worden gelezen en staan niet in het boek`
+- **pl** Polski *(UNSIGNED)*: `Obiekty osadzone, których nie udało się odczytać i których nie ma w książce: {n} (wykres, arkusz, rysunek lub wzór)`
+- **ru** Русский *(UNSIGNED)*: `Встроенные объекты, которые не удалось прочитать и которых нет в книге: {n} (диаграмма, таблица, рисунок или формула)`
+- **tr** Türkçe *(UNSIGNED)*: `{n} gömülü nesne (grafik, hesap tablosu, çizim ya da formül) okunamadı ve kitapta yok`
+- **ar** العربية *(UNSIGNED)*: `كائنات مضمّنة تعذّرت قراءتها وليست في الكتاب: {n} (مخطط أو جدول بيانات أو رسم أو صيغة)`
+- **hi** हिन्दी *(UNSIGNED)*: `{n} एम्बेड किए गए ऑब्जेक्ट (चार्ट, शीट, ड्रॉइंग या सूत्र) पढ़े नहीं जा सके और किताब में नहीं हैं`
+- **mr** मराठी *(UNSIGNED)*: `{n} एम्बेड केलेले ऑब्जेक्ट (चार्ट, शीट, रेखाचित्र किंवा सूत्र) वाचता आले नाहीत आणि ते पुस्तकात नाहीत`
+- **ja** 日本語 *(UNSIGNED)*: `埋め込みオブジェクト {n} 件(グラフ、表計算シート、図、数式)を読み取れず、本には入っていません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 个嵌入对象(图表、工作表、绘图或公式)无法读取,未收入书中`

@@ -27,6 +27,17 @@ page used to say "Chapter మొదటి".
 The copyright page, the afterword, the glossary and the page about the author are now known by their names in all 22
 Indian languages. No native reader has checked these names yet, so please tell us if one is wrong or missing.
 
+## 2026-12-26 — Formulas come in from OpenDocument and RTF files too
+
+A formula in an OpenDocument file (.odt, LibreOffice's own kind) now comes in as text on one line, where it stood, as formulas
+from Word files and EPUBs already do: (a + b)/(2c), x², √y. Before, it was left out. In some files the import report did not even
+say so. If you imported such a book, please import it again, or look for the gaps.
+
+Formulas in an RTF file used to come in as small pictures after the paragraph, or not at all. They are text in their place now.
+
+A chart, a spreadsheet or a drawing set into your file still can't come into the book. The import report now counts each one it
+leaves out, and names it with the words it stood beside, so you can find the place.
+
 ## 2026-12-26 — Scene breaks drawn as a line come in
 
 A line drawn across the page between two scenes is now a scene break when you bring in a Word or OpenDocument file, as
