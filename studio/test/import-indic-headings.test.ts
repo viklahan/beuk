@@ -69,6 +69,64 @@ describe('a label on a line of its own over the title set as a heading, in each 
   }
 });
 
+/* 2026-12-26, found by a Kannada novel: "ಅನುಬಂಧ" with a sub-heading right under it took the sub-heading for its name, and
+   what it took was the import's own placeholder for it. The title read "ಅನುಬಂಧ SUB9" and the sub-heading was gone. An
+   English "Appendix A" had done the same since before the languages of India were read. */
+const WITH_ENGLISH = Object.assign({ en: ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Appendix A', 'Preface', 'Bibliography', 'Index', 'River'] }, LABELS) as typeof LABELS;
+describe('a page whose first line is a sub-heading or a scene break keeps its own name, in English and each of the 22 languages', () => {
+  const PLACEHOLDER = /[\ue000-\uf8ff]|\b(?:SUB|SCENE|IMG|TABLE)\d+\b/;
+  for (const [lang, [c1, c2, , app, front, bib, idx, w]] of Object.entries(WITH_ENGLISH)) {
+    const bare = app.split(' ')[0]!;
+    const pages: [string, string][] = [[front, w + ' 21'], [c1 + ': ' + w + ' 1', w + ' 22'], [c2 + ': ' + w + ' 2', w + ' 23'], [app, w + ' 24'], [bare, w + ' 25'], [bib, w + ' 26'], [idx, w + ' 27']];
+    const check = (g: Got) => {
+      for (const s of g.secs) expect(s.title + ' ' + (s.subtitle || '')).not.toMatch(PLACEHOLDER);
+      expect(text(g)).not.toMatch(PLACEHOLDER);
+      const secs = written(g);
+      for (const [name, sub] of pages) {
+        const at = secs.filter((s) => (s.content || '').split('\n').some((l) => l.replace(/^#+\s/, '') === sub && l.startsWith('#')));
+        expect(at.length, name + ' keeps the sub-heading ' + sub).toBe(1);
+        expect(at[0]!.title).not.toContain(sub);
+      }
+      expect(secs.map((s) => s.title)).toContain(bare);
+      expect(figures(g)).toEqual(CLEAR);
+    };
+    it(lang + ': Word', async () => { check(await importFile('book.docx', await docx(pages.map(([t, sub]) => wp(t, true) + h2(sub) + wp(w + ' ' + EN)).join('')), '')); }, 120_000);
+    it(lang + ': Markdown', async () => { check(await md(pages.flatMap(([t, sub]) => ['# ' + t, '## ' + sub, w + ' ' + EN]))); }, 120_000);
+    it(lang + ': a scene break first', async () => {
+      const g = await md(pages.flatMap(([t]) => ['# ' + t, '* * *', w + ' ' + EN]));
+      for (const s of g.secs) expect(s.title + ' ' + (s.content || '')).not.toMatch(PLACEHOLDER);
+      expect(written(g).map((s) => s.title)).toContain(bare);
+    }, 120_000);
+  }
+});
+
+/* The other old fault, asked for by the owner: the preface came in as Chapter 1, and then Chapter 1 began again. */
+describe('a preface before the first chapter is the preface, and there is one Chapter 1, in English and each of the 22 languages', () => {
+  for (const [lang, [c1, c2, c3, , front, , , w]] of Object.entries(WITH_ENGLISH)) {
+    const body = w + ' ' + EN, titled = [c1, c2, c3].map((c, i) => c + ': ' + w + ' 1' + i), plainTitles = [1, 2, 3].map((i) => w + ' 1' + i);
+    const books: [string, string[], string[]][] = [
+      ['number and title', titled, [c1, c2, c3].map(numberOf)],
+      ['number alone', [c1, c2, c3], [c1, c2, c3].map(numberOf)],
+      ['title alone', plainTitles, ['1', '2', '3']],
+    ];
+    for (const [what, heads, numbers] of books) it(lang + ': ' + what, async () => {
+      const rows: P[] = [front, ...heads].flatMap((t): P[] => [[t, true], [body], [body]]);
+      const got: [string, Got][] = [
+        ['Word', await word(rows)],
+        ['OpenDocument', await importFile('b.odt', await odt(rows.map(([t, h]) => (h ? oh(t) : op(t))).join('')), '')],
+        ['Markdown', await md(rows.map(([t, h]) => (h ? '# ' : '') + t))],
+        ['EPUB', await importFile('b.epub', await epub([front, ...heads].map((t) => ({ title: t, body: '<h1>' + t + '</h1><p>' + body + '</p><p>' + body + '</p>' }))), '')],
+      ];
+      for (const [format, g] of got) {
+        const secs = written(g);
+        expect([format, secs[0]!.kind, secs[0]!.type, secs[0]!.title, secs[0]!.number || '']).toEqual([format, 'front', 'preface', front, '']);
+        expect([format, ...secs.slice(1).map((s) => s.kind + ':' + s.type + ' ' + s.number)]).toEqual([format, ...numbers.map((n) => 'body:chapter ' + n)]);
+        expect([format, figures(g)]).toEqual([format, CLEAR]);
+      }
+    }, 120_000);
+  }
+});
+
 describe('the ways a chapter is labelled', () => {
   const two = (a: string, b: string) => [a, MR, b, MR];
   const cases: [string, string, string, string[][]][] = [
