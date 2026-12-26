@@ -63493,7 +63493,7 @@
         const acrossOpts = printIsAcross(s) ? { across: printAcrossCached(s) || {} } : undefined;
         /* BEUK:poemprint — poems that run on share one flow, each in a box of its own as each has its own section in print */
         const tocNo = s.type === "toc" ? printTocNoOf(state.sections.filter((x) => inBook(x) && x.type !== "cover")) : null; /* BEUK:tocnumbers */
-        const html = (x) => printContentsOpen(printUnlink(sectionHtml(x, true, true, tocNo ? { tocNo: tocNo } : acrossOpts)));
+        const html = (x) => printContentsOpen(printUnlink(sectionHtml(x, true, true, tocNo ? Object.assign({}, acrossOpts, { tocNo: tocNo }) : acrossOpts)));
         try { flow.innerHTML = run ? run.map((x, k) => '<div class="piv-run' + (k ? " poem-run" : "") + '">' + html(x) + "</div>").join("") : html(s); /* print sets a link's words only */ } finally { printNotesAtFootNow = false; printLayoutNow = false; }
         return flow;
       }
