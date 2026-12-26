@@ -70,6 +70,10 @@ function take(files) {
   else trouble('font');
 }
 
+/** The most pages a device is asked to read to the end. Two hundred close-set pages took 1.3 GB in a test, and a phone that
+ *  runs out closes the page with everything on it. Only some browsers tell how many gigabytes there are. */
+const ROOM = navigator.deviceMemory <= 2 ? 30 : navigator.deviceMemory <= 4 ? 150 : Infinity;
+
 const has = (bytes, ...b) => b.every((v, i) => bytes[i] === v);
 /** What a file is, by its own bytes and not by its name. */
 function kindOf(bytes) {
@@ -154,6 +158,7 @@ async function read(book) {
     const view = show(r, { kind, name: book.file.name, pages: answer.pages });
     if (r.facts.bare.length) missing(r.facts.bare);
     if (answer.whole || kind === 'docx') { halt(); view.found(r, answer.pages); return; }
+    if (answer.pages > ROOM) { halt(); view.failed('restLong'); return; }
     try {
       const all = await ask(message, new Uint8Array(await book.file.arrayBuffer()), (stage, done) => view.counting(share(stage, done)));
       if (mine !== run) return;
@@ -424,7 +429,7 @@ function show(r, about) {
       bar.value = Math.max(bar.value, done);
       line.textContent = say('counting', { p: Math.floor(100 * bar.value) });
     },
-    failed() { counts.replaceChildren(list([['pages', about.pages]]), el('p.counting', say('restFailed'))); },
+    failed(line = 'restFailed') { counts.replaceChildren(list([['pages', about.pages]]), el('p.counting', say(line))); },
     found(all, pages) {
       counts.replaceChildren(list([['pages', d.kind === 'pdf' ? pages : 0], ['words', all.words], ['toCheckWords', all.toCheck]]), el('p.small', say(all.toCheck > 0.25 * all.words ? 'rough' : 'honest')));
     },

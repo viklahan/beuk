@@ -134,7 +134,7 @@
 .whole dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
 .whole .counting{margin:12px 0 6px}
 .old-fonts .whole p{max-width:46em}
-.whole dl+p{margin-top:12px}
+.whole dl+p,.whole .btn+.small{margin-top:12px}
 @media(max-width:820px){.whole{grid-template-columns:1fr}.old-fonts .whole{padding:20px 18px 24px}}
 
 /* ---------- what people ask ---------- */

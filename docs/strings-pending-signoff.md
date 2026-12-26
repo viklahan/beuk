@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-26 (sections 88 and 89 added: the free page /old-fonts, 127 keys, and the studio's offer of the book it kept, 4 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
+Last updated 2026-12-26 (sections 88 and 89 added: the free page /old-fonts, 128 keys, and the studio's offer of the book it kept, 4 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
 Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
 Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
@@ -36192,7 +36192,7 @@ for both keys.
 - **ja** 日本語 *(UNSIGNED)*: `数式 {n} 件を 1 行の文字にしました:分数は a/b、根号は √`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 个公式排成一行文字:分数写作 a/b,根号用 √`
 
-## 88. The free page /old-fonts (127 keys, new, 2026-12-26 — all 14 non-English packs UNSIGNED)
+## 88. The free page /old-fonts (128 keys, new, 2026-12-26 — all 14 non-English packs UNSIGNED)
 
 Drafts by Claude, written by hand and not read by a native speaker. No translation service or API was called. Source:
 `src/i18n/site/oldfonts.json`. The page is made for readers of Hindi and Marathi: those two want a native reader first. The figures
@@ -37353,21 +37353,21 @@ translations elsewhere yet.
 
 ### `oldfonts.app.loading`
 
-- **en** (source, Claude's): Getting the reader ready (about 8 MB, the first time only)
-- **es** Español *(UNSIGNED)*: `Preparando el lector (unos 8 MB, solo la primera vez)`
-- **fr** Français *(UNSIGNED)*: `Préparation du lecteur (environ 8 Mo, la première fois seulement)`
-- **de** Deutsch *(UNSIGNED)*: `Das Leseprogramm wird vorbereitet (etwa 8 MB, nur beim ersten Mal)`
-- **it** Italiano *(UNSIGNED)*: `Preparazione del lettore (circa 8 MB, solo la prima volta)`
-- **pt** Português *(UNSIGNED)*: `A preparar o leitor (cerca de 8 MB, só na primeira vez)`
-- **nl** Nederlands *(UNSIGNED)*: `De lezer wordt klaargezet (ongeveer 8 MB, alleen de eerste keer)`
-- **pl** Polski *(UNSIGNED)*: `Przygotowywanie czytnika (około 8 MB, tylko za pierwszym razem)`
-- **ru** Русский *(UNSIGNED)*: `Подготовка программы чтения (около 8 МБ, только в первый раз)`
-- **tr** Türkçe *(UNSIGNED)*: `Okuyucu hazırlanıyor (yaklaşık 8 MB, yalnızca ilk seferde)`
-- **ar** العربية *(UNSIGNED)*: `يجري تجهيز القارئ (نحو 8 ميغابايت، في المرة الأولى فقط)`
-- **hi** हिन्दी *(UNSIGNED)*: `पढ़ने वाला हिस्सा तैयार हो रहा है (करीब 8 MB, केवल पहली बार)`
-- **mr** मराठी *(UNSIGNED)*: `वाचणारा भाग तयार होत आहे (सुमारे 8 MB, फक्त पहिल्यांदा)`
-- **ja** 日本語 *(UNSIGNED)*: `読み取りの準備をしています（約8 MB、初回のみ）`
-- **zh-Hans** 简体中文 *(UNSIGNED)*: `正在准备识读程序（约 8 MB，仅首次需要）`
+- **en** (source, Claude's): Getting the reader ready (about 6 MB, the first time only)
+- **es** Español *(UNSIGNED)*: `Preparando el lector (unos 6 MB, solo la primera vez)`
+- **fr** Français *(UNSIGNED)*: `Préparation du lecteur (environ 6 Mo, la première fois seulement)`
+- **de** Deutsch *(UNSIGNED)*: `Das Leseprogramm wird vorbereitet (etwa 6 MB, nur beim ersten Mal)`
+- **it** Italiano *(UNSIGNED)*: `Preparazione del lettore (circa 6 MB, solo la prima volta)`
+- **pt** Português *(UNSIGNED)*: `A preparar o leitor (cerca de 6 MB, só na primeira vez)`
+- **nl** Nederlands *(UNSIGNED)*: `De lezer wordt klaargezet (ongeveer 6 MB, alleen de eerste keer)`
+- **pl** Polski *(UNSIGNED)*: `Przygotowywanie czytnika (około 6 MB, tylko za pierwszym razem)`
+- **ru** Русский *(UNSIGNED)*: `Подготовка программы чтения (около 6 МБ, только в первый раз)`
+- **tr** Türkçe *(UNSIGNED)*: `Okuyucu hazırlanıyor (yaklaşık 6 MB, yalnızca ilk seferde)`
+- **ar** العربية *(UNSIGNED)*: `يجري تجهيز القارئ (نحو 6 ميغابايت، في المرة الأولى فقط)`
+- **hi** हिन्दी *(UNSIGNED)*: `पढ़ने वाला हिस्सा तैयार हो रहा है (करीब 6 MB, केवल पहली बार)`
+- **mr** मराठी *(UNSIGNED)*: `वाचणारा भाग तयार होत आहे (सुमारे 6 MB, फक्त पहिल्यांदा)`
+- **ja** 日本語 *(UNSIGNED)*: `読み取りの準備をしています（約6 MB、初回のみ）`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `正在准备识读程序（约 6 MB，仅首次需要）`
 
 ### `oldfonts.app.reading`
 
@@ -37692,6 +37692,24 @@ translations elsewhere yet.
 - **mr** मराठी *(UNSIGNED)*: `या ब्राउझरला उरलेले पुस्तक वाचता आले नाही, बहुधा मेमरी कमी पडली. वरची पाने तशीच राहतील. पूर्ण पुस्तक संगणकावर करून पाहा.`
 - **ja** 日本語 *(UNSIGNED)*: `このブラウザーは残りを読めませんでした。おそらくメモリー不足です。上のページは残ります。本全体はパソコンで試してください。`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `此浏览器未能读完其余部分，很可能是内存不足。上面的页面会保留。请在电脑上试整本书。`
+
+### `oldfonts.app.restLong`
+
+- **en** (source, Claude's): The book is long for this device's memory, so the rest was not read here. Open this page on a computer for the whole book.
+- **es** Español *(UNSIGNED)*: `El libro es largo para la memoria de este dispositivo, así que el resto no se ha leído aquí. Abre esta página en un ordenador para el libro entero.`
+- **fr** Français *(UNSIGNED)*: `Le livre est long pour la mémoire de cet appareil : le reste n’a donc pas été lu ici. Ouvrez cette page sur un ordinateur pour le livre entier.`
+- **de** Deutsch *(UNSIGNED)*: `Das Buch ist lang für den Speicher dieses Geräts, deshalb wurde der Rest hier nicht gelesen. Öffnen Sie diese Seite für das ganze Buch an einem Computer.`
+- **it** Italiano *(UNSIGNED)*: `Il libro è lungo per la memoria di questo dispositivo, quindi il resto non è stato letto qui. Per il libro intero apri questa pagina su un computer.`
+- **pt** Português *(UNSIGNED)*: `O livro é longo para a memória deste dispositivo, por isso o resto não foi lido aqui. Abra esta página num computador para o livro inteiro.`
+- **nl** Nederlands *(UNSIGNED)*: `Het boek is lang voor het geheugen van dit apparaat, dus is de rest hier niet gelezen. Open deze pagina op een computer voor het hele boek.`
+- **pl** Polski *(UNSIGNED)*: `Książka jest długa jak na pamięć tego urządzenia, więc reszty tu nie odczytano. Aby odczytać całą książkę, otwórz tę stronę na komputerze.`
+- **ru** Русский *(UNSIGNED)*: `Для памяти этого устройства книга длинная, поэтому остальное здесь не прочитано. Для всей книги откройте эту страницу на компьютере.`
+- **tr** Türkçe *(UNSIGNED)*: `Kitap bu cihazın belleği için uzun, bu yüzden kalanı burada okunmadı. Bütün kitap için bu sayfayı bir bilgisayarda açın.`
+- **ar** العربية *(UNSIGNED)*: `الكتاب طويل على ذاكرة هذا الجهاز، ولذلك لم تُقرأ بقيته هنا. افتح هذه الصفحة على حاسوب لقراءة الكتاب كله.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस डिवाइस की मेमोरी के लिए किताब लंबी है, इसलिए बाकी हिस्सा यहाँ नहीं पढ़ा गया। पूरी किताब के लिए यह पेज कंप्यूटर पर खोलें।`
+- **mr** मराठी *(UNSIGNED)*: `या डिव्हाइसच्या मेमरीसाठी पुस्तक मोठे आहे, म्हणून उरलेला भाग इथे वाचलेला नाही. पूर्ण पुस्तकासाठी हे पान संगणकावर उघडा.`
+- **ja** 日本語 *(UNSIGNED)*: `この端末のメモリーには本が長いため、残りはここでは読んでいません。本全体を読むには、このページをパソコンで開いてください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `对此设备的内存来说，这本书太长，因此其余部分没有在这里读取。要读整本书，请在电脑上打开本页。`
 
 ### `oldfonts.app.honest`
 

@@ -8558,7 +8558,9 @@ place on the page.
 - **Nothing heavy before it is asked for.** The page loads its script, its style and the sample (`npm run legacy` makes it, from
   `tools/legacy-import/sample.json`). The reader, its data, pdf.js and the fonts come with the first file.
 - **Two passes.** A PDF of more than ten pages is read twice: ten pages first, without the final check, then the whole book. Ten
-  pages or fewer, and any Word file, are read once. Cancel, another file or leaving the page ends the worker.
+  pages or fewer, and any Word file, are read once. Cancel, another file or leaving the page ends the worker. Where the browser
+  says the device has 4 GB or less, a book over 150 pages (30 at 2 GB) stops after the first ten: 200 dense pages took 1.3 GB in
+  desktop Chromium. The two numbers are guesses from that one measurement, not tried on phones.
 - **A hostile file.** Everything from the file is set as text (`textContent`, a canvas), never as HTML; a test reads the script for
   the ways round that. Limits: 100 MB, 1,500 pages, and the unpacked size of a .docx (`src/legacy-import/zip.ts`).
 - **Saying no.** `no.<reason>.h` and `.p` in `src/i18n/site/oldfonts.json`, one pair per way to fail. Over 60% of words to check is
