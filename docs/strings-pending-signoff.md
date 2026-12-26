@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
+Last updated 2026-12-26 (section 90 added: names of five pages and the numbers one to twenty in the 22 languages of India, read on import, every word UNSIGNED). Before that: 2026-12-26 (section 89 added: embedded objects that could not be read on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
 Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
 Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
@@ -36191,6 +36191,215 @@ for both keys.
 - **mr** मराठी *(UNSIGNED)*: `{n} सूत्रे एका ओळीत मजकूर म्हणून ठेवली आहेत: अपूर्णांक a/b असा, मूळ √ सह`
 - **ja** 日本語 *(UNSIGNED)*: `数式 {n} 件を 1 行の文字にしました:分数は a/b、根号は √`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 个公式排成一行文字:分数写作 a/b,根号用 √`
+
+## 88. Import: the names of a book's pages in the languages of India (new, 2026-12-26 — every word UNSIGNED)
+
+These words are read, never printed: a heading that is one of them opens that page of the book when a manuscript is imported
+(`INDIC_PAGES`, `INDIC_BY` and `INDIC_GENRE` in `client/index.html`, BEUK:indicheads). They are drafts, written without a native
+reader. A wrong word does little harm (nobody writes it), a missing one leaves the page as a preface or an appendix under the
+writer's own name for it, and a word that is also an everyday chapter title would take a chapter for a page: that is the thing to
+look for.
+
+| Language | The rights page | About the author | Afterword (read only in a book that numbers its chapters) | Glossary |
+| --- | --- | --- | --- | --- |
+| hi | कॉपीराइट, प्रकाशन विवरण, प्रतिलिप्यधिकार | लेखक परिचय, लेखक का परिचय, लेखक के बारे में (and लेखिका) | अंतिम शब्द, अन्तिम शब्द, पश्चलेख | शब्दार्थ, शब्दावली, शब्दकोश |
+| mr | कॉपीराइट, प्रकाशन तपशील, स्वामित्वहक्क | लेखक परिचय, लेखकाविषयी, लेखकाबद्दल (and लेखिके-) | शेवटचा शब्द | शब्दार्थ, शब्दसूची |
+| ne | कपीराइट, प्रतिलिप्यधिकार, प्रकाशन विवरण | लेखक परिचय, लेखकको बारेमा, लेखकका बारेमा | अन्तिम शब्द | शब्दार्थ, शब्दावली |
+| mai | कॉपीराइट, प्रकाशन विवरण | लेखकक परिचय, लेखकक विषयमे | अंतिम शब्द | शब्दार्थ |
+| kok | कॉपीराइट | लेखकाविशीं, बरोवप्याविशीं | निमाणें उतर | शब्दार्थ |
+| doi | कॉपीराइट | लेखक परिचय, लेखक दे बारे च | आखरी गल्ल | शब्दार्थ |
+| brx | कपिराइट | लिरगिरिनि सोमोन्दै | जोबथा बाथ्रा | सोदोब बिहुं |
+| sa | प्रकाशनविवरणम्, प्रतिलिप्यधिकारः | लेखकपरिचयः | पश्चलेखः | शब्दकोशः |
+| bn | প্রকাশনা তথ্য, প্রকাশনার তথ্য, কপিরাইট, গ্রন্থস্বত্ব | লেখক পরিচিতি, লেখক পরিচয়, লেখক সম্পর্কে | শেষ কথা | শব্দার্থ, শব্দকোষ |
+| as | প্ৰকাশনৰ তথ্য, প্ৰকাশন তথ্য, কপিৰাইট, গ্ৰন্থস্বত্ব | লেখক পৰিচয়, লেখকৰ পৰিচয়, লেখকৰ বিষয়ে | শেষ কথা | শব্দাৰ্থ, শব্দকোষ |
+| gu | પ્રકાશન વિગત, પ્રકાશન વિગતો, કૉપિરાઇટ, કોપીરાઇટ | લેખક પરિચય, લેખક વિશે (and લેખિકા) | શેષ કથા, છેલ્લી વાત | શબ્દકોશ, શબ્દાર્થ |
+| pa | ਪ੍ਰਕਾਸ਼ਨ ਵੇਰਵੇ, ਪ੍ਰਕਾਸ਼ਨ ਵੇਰਵਾ, ਕਾਪੀਰਾਈਟ | ਲੇਖਕ ਬਾਰੇ, ਲੇਖਕ ਦੇ ਬਾਰੇ, ਲੇਖਕ ਪਰਿਚੈ | ਆਖ਼ਰੀ ਸ਼ਬਦ, ਆਖਰੀ ਸ਼ਬਦ | ਸ਼ਬਦਾਵਲੀ, ਸ਼ਬਦਕੋਸ਼ |
+| or | ପ୍ରକାଶନ ବିବରଣୀ, ପ୍ରକାଶନ ବିବରଣ, କପିରାଇଟ | ଲେଖକ ପରିଚୟ, ଲେଖକଙ୍କ ପରିଚୟ, ଲେଖକଙ୍କ ବିଷୟରେ | ଶେଷ କଥା | ଶବ୍ଦକୋଷ, ଶବ୍ଦାର୍ଥ |
+| ta | பதிப்பு விவரங்கள், வெளியீட்டு விவரங்கள், பதிப்புரிமை, காப்புரிமை | ஆசிரியர் பற்றி, ஆசிரியரைப் பற்றி, நூலாசிரியர் பற்றி, எழுத்தாளர் பற்றி, ஆசிரியர் அறிமுகம் | பின்னுரை | சொற்களஞ்சியம், அருஞ்சொற்பொருள் |
+| te | ప్రచురణ వివరాలు, ప్రచురణ హక్కులు, కాపీరైట్ | రచయిత గురించి, రచయిత పరిచయం (and రచయిత్రి) | చివరి మాట, చివరిమాట, మలిమాట | పదకోశం |
+| kn | ಪ್ರಕಟಣೆಯ ವಿವರಗಳು, ಪ್ರಕಾಶನ ವಿವರಗಳು, ಹಕ್ಕುಸ್ವಾಮ್ಯ, ಕೃತಿಸ್ವಾಮ್ಯ | ಲೇಖಕರ ಬಗ್ಗೆ, ಲೇಖಕಿಯ ಬಗ್ಗೆ, ಲೇಖಕರ ಪರಿಚಯ | ಕೊನೆಯ ಮಾತು, ಹಿನ್ನುಡಿ | ಪದಕೋಶ, ಶಬ್ದಕೋಶ |
+| ml | പ്രസിദ്ധീകരണ വിവരങ്ങൾ, പകർപ്പവകാശം | എഴുത്തുകാരനെക്കുറിച്ച്, എഴുത്തുകാരിയെക്കുറിച്ച്, ഗ്രന്ഥകാരനെക്കുറിച്ച്, രചയിതാവിനെക്കുറിച്ച് | പിൻകുറിപ്പ്, അവസാന വാക്ക് | പദകോശം, ശബ്ദകോശം |
+| ur | حقوق اشاعت, کاپی رائٹ, اشاعت کی تفصیلات | مصنف کے بارے میں, مصنف کا تعارف, تعارف مصنف (and مصنفہ) | حرف آخر, آخری بات | فرہنگ, لغت |
+| ks | اشاعتٕچ تفصیل, کاپی رائٹ | مصنف متعلق | آخری کتھ | (Urdu's) |
+| sd | ڪاپي رائيٽ, اشاعت جا حق, اشاعت جا تفصيل | ليکڪ بابت, ليکڪ جي باري ۾, مصنف بابت | آخري لفظ | لغت |
+| sat | ᱠᱚᱯᱤᱨᱟᱭᱤᱴ | ᱚᱱᱚᱞᱤᱭᱟᱹ ᱵᱟᱵᱚᱛ | ᱢᱩᱪᱟᱹᱫ ᱠᱟᱛᱷᱟ | ᱥᱟᱵᱟᱫ ᱛᱟᱹᱞᱠᱟᱹ |
+| mni-Mtei | ꯀꯣꯄꯤꯔꯥꯏꯠ | ꯏꯕ ꯃꯤꯒꯤ ꯃꯔꯃꯗ | ꯑꯔꯣꯏꯕ ꯋꯥꯍꯩ | ꯋꯥꯍꯩ ꯄꯔꯤꯡ |
+
+The least certain: brx, sat, mni-Mtei, ks, doi and kok. These words mean an epilogue or a conclusion, and are read like the
+afterword (after the last chapter of a book that numbers its chapters, kept as a page at the back under the writer's own name for it):
+उपसंहार, উপসংহার, ઉપસંહાર, ਉਪਸੰਹਾਰ, ଉପସଂହାର, முடிவுரை, ముగింపు, ఉపసంహారం, ಉಪಸಂಹಾರ, ഉപസംഹാരം, اختتامیہ. A native reader should
+say whether a book of theirs means a last chapter by it. New too: ಸೂಚಿ (the index at the back), ಪ್ರಸ್ತಾವನೆ and ప్రస్తావన (a preface or a prologue), ಉಲ್ಲೇಖ
+(the quotation before the first chapter).
+
+- **"by"** before a colon and a name (`INDIC_BY`: लेखक, লেখক, લેખક, ਲੇਖਕ, ଲେଖକ, ஆசிரியர், రచన, ಲೇಖಕ, രചന, مصنف, ليکڪ …) and **"a novel"**
+  alone on a line of the title page (`INDIC_GENRE`: उपन्यास, कादंबरी, উপন্যাস, નવલકથા, ਨਾਵਲ, ଉପନ୍ୟାସ, நாவல், నవల, ಕಾದಂಬರಿ, നോവൽ, ناول …):
+  UNSIGNED too, the whole lists are beside those names in the code.
+
+## 89. Import: embedded objects that could not be read (2 keys, new, 2026-12-26 — all 14 non-English packs UNSIGNED)
+
+The import report's line for what an OpenDocument, RTF or Word file has set into it (a chart, a sheet, a drawing, a formula Beuk cannot
+read) and Beuk leaves out (BEUK:objects). English is Claude's, for V to confirm in the PR. All 14 other languages below are drafts
+written by Claude by hand: not approved, not read by a native speaker. No translation service or API was called. Polish, Russian, Turkish,
+Arabic, Japanese and Chinese use one wording for both keys.
+
+### `ir.k.objects`
+
+- **en** (source, Claude's): {n} embedded object (a chart, a sheet, a drawing or a formula) could not be read and is not in the book
+- **es** Español *(UNSIGNED)*: `{n} objeto incrustado (un gráfico, una hoja de cálculo, un dibujo o una fórmula) no se pudo leer y no está en el libro`
+- **fr** Français *(UNSIGNED)*: `{n} objet incorporé (un graphique, une feuille de calcul, un dessin ou une formule) n’a pas pu être lu et n’est pas dans le livre`
+- **de** Deutsch *(UNSIGNED)*: `{n} eingebettetes Objekt (ein Diagramm, eine Tabelle, eine Zeichnung oder eine Formel) ließ sich nicht lesen und steht nicht im Buch`
+- **it** Italiano *(UNSIGNED)*: `{n} oggetto incorporato (un grafico, un foglio di calcolo, un disegno o una formula) non è stato letto e non è nel libro`
+- **pt** Português *(UNSIGNED)*: `{n} objeto incorporado (um gráfico, uma folha de cálculo, um desenho ou uma fórmula) não pôde ser lido e não está no livro`
+- **nl** Nederlands *(UNSIGNED)*: `{n} ingesloten object (een grafiek, een rekenblad, een tekening of een formule) kon niet worden gelezen en staat niet in het boek`
+- **pl** Polski *(UNSIGNED)*: `Obiekty osadzone, których nie udało się odczytać i których nie ma w książce: {n} (wykres, arkusz, rysunek lub wzór)`
+- **ru** Русский *(UNSIGNED)*: `Встроенные объекты, которые не удалось прочитать и которых нет в книге: {n} (диаграмма, таблица, рисунок или формула)`
+- **tr** Türkçe *(UNSIGNED)*: `{n} gömülü nesne (grafik, hesap tablosu, çizim ya da formül) okunamadı ve kitapta yok`
+- **ar** العربية *(UNSIGNED)*: `كائنات مضمّنة تعذّرت قراءتها وليست في الكتاب: {n} (مخطط أو جدول بيانات أو رسم أو صيغة)`
+- **hi** हिन्दी *(UNSIGNED)*: `{n} एम्बेड किया गया ऑब्जेक्ट (चार्ट, शीट, ड्रॉइंग या सूत्र) पढ़ा नहीं जा सका और किताब में नहीं है`
+- **mr** मराठी *(UNSIGNED)*: `{n} एम्बेड केलेला ऑब्जेक्ट (चार्ट, शीट, रेखाचित्र किंवा सूत्र) वाचता आला नाही आणि तो पुस्तकात नाही`
+- **ja** 日本語 *(UNSIGNED)*: `埋め込みオブジェクト {n} 件(グラフ、表計算シート、図、数式)を読み取れず、本には入っていません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 个嵌入对象(图表、工作表、绘图或公式)无法读取,未收入书中`
+
+### `ir.k.objectsPlural`
+
+- **en** (source, Claude's): {n} embedded objects (charts, sheets, drawings or formulas) could not be read and are not in the book
+- **es** Español *(UNSIGNED)*: `{n} objetos incrustados (gráficos, hojas de cálculo, dibujos o fórmulas) no se pudieron leer y no están en el libro`
+- **fr** Français *(UNSIGNED)*: `{n} objets incorporés (graphiques, feuilles de calcul, dessins ou formules) n’ont pas pu être lus et ne sont pas dans le livre`
+- **de** Deutsch *(UNSIGNED)*: `{n} eingebettete Objekte (Diagramme, Tabellen, Zeichnungen oder Formeln) ließen sich nicht lesen und stehen nicht im Buch`
+- **it** Italiano *(UNSIGNED)*: `{n} oggetti incorporati (grafici, fogli di calcolo, disegni o formule) non sono stati letti e non sono nel libro`
+- **pt** Português *(UNSIGNED)*: `{n} objetos incorporados (gráficos, folhas de cálculo, desenhos ou fórmulas) não puderam ser lidos e não estão no livro`
+- **nl** Nederlands *(UNSIGNED)*: `{n} ingesloten objecten (grafieken, rekenbladen, tekeningen of formules) konden niet worden gelezen en staan niet in het boek`
+- **pl** Polski *(UNSIGNED)*: `Obiekty osadzone, których nie udało się odczytać i których nie ma w książce: {n} (wykres, arkusz, rysunek lub wzór)`
+- **ru** Русский *(UNSIGNED)*: `Встроенные объекты, которые не удалось прочитать и которых нет в книге: {n} (диаграмма, таблица, рисунок или формула)`
+- **tr** Türkçe *(UNSIGNED)*: `{n} gömülü nesne (grafik, hesap tablosu, çizim ya da formül) okunamadı ve kitapta yok`
+- **ar** العربية *(UNSIGNED)*: `كائنات مضمّنة تعذّرت قراءتها وليست في الكتاب: {n} (مخطط أو جدول بيانات أو رسم أو صيغة)`
+- **hi** हिन्दी *(UNSIGNED)*: `{n} एम्बेड किए गए ऑब्जेक्ट (चार्ट, शीट, ड्रॉइंग या सूत्र) पढ़े नहीं जा सके और किताब में नहीं हैं`
+- **mr** मराठी *(UNSIGNED)*: `{n} एम्बेड केलेले ऑब्जेक्ट (चार्ट, शीट, रेखाचित्र किंवा सूत्र) वाचता आले नाहीत आणि ते पुस्तकात नाहीत`
+- **ja** 日本語 *(UNSIGNED)*: `埋め込みオブジェクト {n} 件(グラフ、表計算シート、図、数式)を読み取れず、本には入っていません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 个嵌入对象(图表、工作表、绘图或公式)无法读取,未收入书中`
+
+## 90. Import: more names for five pages, and the numbers one to twenty as words (new, 2026-12-26 — every word UNSIGNED)
+
+Read, never printed, like section 88 (`INDIC_PAGES`, `INDIC_COUNT`, `INDIC_ORDER` in `client/index.html`, BEUK:indicheads). Drafts by Claude,
+written without a native reader; no translation service was called. The words of section 88 and the older ones (समर्पण, আভার, ಉಲ್ಲೇಖ …)
+are not repeated: a "–" means nothing was added, not that the language has no word.
+
+Words in *italics* are everyday words as well ("rights", "thanks", "a favour", "a quotation"). They name the page only in a book that
+numbers its chapters, before the first chapter or after the last, and never where the word is a chapter's title. What a native reader
+should look for: a word here that people do put over an unnumbered last chapter, and the usual word that is missing.
+
+| Language | The rights page | Dedication | The quotation before chapter 1 | Thanks | About the author |
+| --- | --- | --- | --- | --- | --- |
+| hi | स्वत्वाधिकार, प्रतिलिपि अधिकार, सर्वाधिकार सुरक्षित; *सर्वाधिकार* | – | *उद्धरण, सूक्ति* | कृतज्ञता ज्ञापन, आभार ज्ञापन, आभार प्रदर्शन; *धन्यवाद* | – |
+| mr | कॉपीराईट, सर्व हक्क सुरक्षित, सर्व हक्क राखीव; *हक्क* | – | *अवतरण, उद्धरण, सुविचार* | *धन्यवाद* | लेखका विषयी, लेखिके विषयी, लेखकाचा परिचय, लेखिकेचा परिचय, लेखकाची ओळख, लेखिकेची ओळख |
+| ne | प्रतिलिपि अधिकार, प्रतिलिपिअधिकार; *सर्वाधिकार* | – | *उद्धरण* | *धन्यवाद* | लेखिकाको बारेमा, लेखिकाका बारेमा, लेखकको परिचय, लेखिकाको परिचय, लेखकबारे, लेखिकाबारे |
+| mai | – | – | *उद्धरण* | *धन्यवाद* | लेखिकाक परिचय, लेखिकाक विषयमे |
+| kok | *हक्क* | – | *उक्ती* | *उपकार* | लेखिकेविशीं, लेखका विशीं, लेखिके विशीं, बरोवप्या विशीं |
+| doi | कापीराइट | समर्पण | *उद्धरण* | *धन्नवाद* | लेखिका दे बारे च |
+| brx | कॉपीराइट | *बावसोमनाय* | – | *साबायखर* | – |
+| sa | स्वत्वाधिकारः; *सर्वाधिकारः* | – | *उद्धरणम्, सुभाषितम्, सूक्तिः* | कृतज्ञताज्ञापनम्; *धन्यवादः, धन्यवादाः* | लेखिकापरिचयः, लेखकस्य परिचयः, लेखिकायाः परिचयः, ग्रन्थकारपरिचयः |
+| bn | স্বত্বাধিকার | উৎসর্গপত্র | *উদ্ধৃতি* | *ধন্যবাদ* | লেখিকা পরিচয়, লেখকের পরিচয়, লেখিকার পরিচয়, লেখিকা সম্পর্কে |
+| as | স্বত্বাধিকাৰ | *উছৰ্গা, উৎসৰ্গ* | *মূলমন্ত্ৰ, উদ্ধৃতি* | কৃতজ্ঞতা স্বীকাৰ; *ধন্যবাদ* | লেখিকা পৰিচয়, লেখিকাৰ পৰিচয়, লেখিকাৰ বিষয়ে, লেখক পৰিচিতি, লেখিকা পৰিচিতি |
+| gu | કૉપીરાઇટ, કોપિરાઇટ, ગ્રંથસ્વામિત્વ | *સમર્પણ* | *અવતરણ, સુવાક્ય* | ઋણસ્વીકાર; *ધન્યવાદ* | લેખકનો પરિચય, લેખિકાનો પરિચય, લેખક વિષે, લેખિકા વિષે |
+| pa | ਕਾਪੀਰਾਇਟ | – | *ਮੁੱਖ-ਬੋਲ, ਮੁੱਖ ਬੋਲ* | – | ਲੇਖਿਕਾ ਦੇ ਬਾਰੇ, ਲੇਖਿਕਾ ਪਰਿਚੈ, ਲੇਖਕਾ ਬਾਰੇ |
+| or | ସ୍ୱତ୍ୱାଧିକାର, ସ୍ବତ୍ବାଧିକାର, କପିରାଇଟ୍ | *ଉତ୍ସର୍ଗ* | *ଉଦ୍ଧୃତି* | କୃତଜ୍ଞତା ଜ୍ଞାପନ; *ଧନ୍ୟବାଦ* | ଲେଖିକାଙ୍କ ପରିଚୟ, ଲେଖିକାଙ୍କ ବିଷୟରେ, ଲେଖକଙ୍କ ସମ୍ପର୍କରେ, ଲେଖିକାଙ୍କ ସମ୍ପର୍କରେ |
+| ta | – | *காணிக்கை* | *மேற்கோள்* | *நன்றி* | நூலாசிரியரைப் பற்றி, எழுத்தாளரைப் பற்றி, நூலாசிரியர் அறிமுகம், ஆசிரியர் குறிப்பு |
+| te | కాపీరైటు, గ్రంథస్వామ్యం; *హక్కులు* | *అంకితము* | *ఉల్లేఖనం, సూక్తి* | *ధన్యవాదాలు, కృతజ్ఞత* | – |
+| kn | ಕಾಪಿರೈಟ್, ಗ್ರಂಥಸ್ವಾಮ್ಯ; *ಹಕ್ಕುಗಳು* | *ಸಮರ್ಪಣೆ* | *ಉದ್ಧರಣೆ, ಸೂಕ್ತಿ* | *ಧನ್ಯವಾದಗಳು, ಕೃತಜ್ಞತೆ* | ಲೇಖಕಿಯ ಪರಿಚಯ, ಲೇಖಕ ಪರಿಚಯ, ಲೇಖಕಿ ಪರಿಚಯ, ಲೇಖಕರ ಕುರಿತು, ಲೇಖಕಿಯ ಕುರಿತು |
+| ml | – | – | ആമുഖവാക്യം; *ഉദ്ധരണി* | നന്ദിപ്രകാശനം; *നന്ദി, കടപ്പാട്* | ഗ്രന്ഥകാരിയെക്കുറിച്ച്, രചയിത്രിയെക്കുറിച്ച്, ഗ്രന്ഥകർത്താവിനെക്കുറിച്ച്, ഗ്രന്ഥകർത്രിയെക്കുറിച്ച്, എഴുത്തുകാരനെ കുറിച്ച്, എഴുത്തുകാരിയെ കുറിച്ച്, ഗ്രന്ഥകാരനെ കുറിച്ച്, ഗ്രന്ഥകാരിയെ കുറിച്ച് |
+| ur | جملہ حقوق محفوظ, حق اشاعت; *جملہ حقوق, حقوق* | *نذر* | سرورق کی عبارت; *اقتباس* | اظہارِ تشکر; *شکریہ* | مصنف کا تعارف |
+| ks | – | – | *اقتباس* | *شکریہ, شُکریہ* | مصنفہ متعلق |
+| sd | ڪاپي رائيٽس; *حق ۽ واسطا* | *ارپنا* | *اقتباس* | *مهرباني, شڪريو* | ليکڪا بابت, ليکڪا جي باري ۾, ليکڪ جو تعارف, ليکڪا جو تعارف |
+| sat | – | – | – | *ᱥᱟᱨᱦᱟᱣ* | – |
+| mni-Mtei | – | *ꯀꯠꯊꯣꯀꯄ* | – | *ꯊꯥꯒꯠꯆꯔꯤ* | – |
+
+The least certain, language by language:
+
+- **brx, sat, mni-Mtei**: all of them. No word for the quotation page was found for these three, none for the dedication in sat, and none for a
+  woman author in any of the three (the word already read may serve for both; not known).
+- **ks**: شُکریہ and اقتباس are Urdu's words; مصنفہ متعلق is built from مصنف متعلق. **sd**: ارپنا, مهرباني (also "kindness"), ليکڪا جي باري ۾.
+- **doi**: धन्नवाद, लेखिका दे बारे च. **kok**: उक्ती ("a saying") and उपकार ("a favour") are one test book's own words; लेखका विशीं written apart.
+- **as**: মূলমন্ত্ৰ ("motto") for the quotation page is one test book's word. **pa**: ਮੁੱਖ-ਬੋਲ may be a foreword to some writers. **ml**: ആമുഖവാക്യം and **ur**: سرورق کی عبارت
+  ("the words of the title page") are one book's words each. **ta**: காணிக்கை ("offering"), **ur**: نذر ("offering") for the dedication.
+- **gu**: ગ્રંથસ્વામિત્વ, સુવાક્ય. **te**: గ్రంథస్వామ్యం. **sa**: सुभाषितम् and सूक्तिः, which are any well-said verse.
+
+**Other pages** (a preface or prologue before the chapters; a list of books, an afterword, "the author's own words", an appendix after them;
+italics as above):
+
+| Language | Before the chapters | After them |
+| --- | --- | --- |
+| hi | *पूर्वकथा, आरंभ* | सन्दर्भसूची, सन्दर्भ सूची; *लेखक की ओर से, लेखिका की ओर से, संदर्भ, सन्दर्भ* |
+| mr | *पूर्वकथा* | *लेखकाचे म्हणणे, लेखिकेचे म्हणणे, पुरवणी* |
+| ne | *पूर्वकथा* | सन्दर्भसूची; *लेखकीय टिप्पणी, लेखकीय, सन्दर्भ* |
+| mai | *पूर्वकथा* | सन्दर्भसूची |
+| kok | *आरंभ* | *लेखकाचें म्हणणें, लेखिकेचें म्हणणें, पुरवणी, संदर्भ* |
+| doi | *पूर्वकथा* | – |
+| sa | *पूर्वकथा* | *पश्चात्कथा, पश्चात्कथनम्* |
+| bn | প্রাককথন; *পূর্বকথা* | সহায়ক গ্রন্থ; *লেখকের কথা, লেখিকার কথা* |
+| as | আগকথা; *পূৰ্বকথা* | সহায়ক গ্ৰন্থ; *লেখকৰ কথা, লেখিকাৰ কথা* |
+| gu | *પૂર્વકથા* | ગ્રંથસૂચિ |
+| pa | ਪ੍ਰਸਤਾਵਨਾ | ਗ੍ਰੰਥ ਸੂਚੀ, ਗ੍ਰੰਥਸੂਚੀ; *ਪਿਛਲੇ ਸ਼ਬਦ, ਉਪਸੰਘਾਰ, ਸੂਚਕ, ਸੂਚੀ* |
+| or | ପ୍ରସ୍ତାବନା; *ପୂର୍ବକଥା* | *ସୂଚୀ, ଲେଖକଙ୍କ କଥା, ଲେଖିକାଙ୍କ କଥା* |
+| ta | அணிந்துரை, முகவுரை | நூற்பட்டியல் |
+| te | ఉపోద్ఘాతం | ఉపయుక్త గ్రంథాలు, ఆధార గ్రంథాలు |
+| kn | ಉಪೋದ್ಘಾತ | ಆಧಾರ ಗ್ರಂಥಗಳು |
+| ml | മുഖവുര | സഹായക ഗ്രന്ഥങ്ങൾ |
+| ur | *تمہید* | حوالہ جات; *پس نوشت* |
+
+Nothing was added for brx, ks, sd, sat and mni-Mtei. Least certain: the bn and as words for "the author's own words", which many books put at the
+front; पुरवणी, संदर्भ and ਸੂਚਕ, which are everyday words.
+
+**The numbers**, after the word for a chapter ("अध्यायः सप्त"); "/" stands between two forms of one number:
+
+| Language | One to twenty |
+| --- | --- |
+| hi | एक, दो, तीन, चार, पाँच / पांच, छह / छः / छ / छै, सात, आठ, नौ, दस, ग्यारह, बारह, तेरह, चौदह, पंद्रह / पन्द्रह / पंदरह, सोलह, सत्रह, अठारह / अट्ठारह, उन्नीस, बीस |
+| mr | एक, दोन, तीन, चार, पाच, सहा, सात, आठ, नऊ, दहा, अकरा, बारा, तेरा, चौदा, पंधरा, सोळा, सतरा, अठरा, एकोणीस / एकोणवीस, वीस |
+| ne | एक, दुई / दुइ, तीन, चार, पाँच / पाँच, छ, सात, आठ, नौ, दस / दश, एघार, बाह्र, तेह्र, चौध, पन्ध्र, सोह्र, सत्र, अठार, उन्नाइस / उन्नाईस, बीस |
+| mai | एक, दू / दुइ, तीन, चारि / चार, पाँच, छओ / छौ / छह, सात, आठ, नौ, दस, एगारह, बारह, तेरह, चौदह, पन्द्रह, सोलह, सत्रह, अठारह, उन्नैस, बीस |
+| kok | एक, दोन, तीन, चार, पांच, स, सात, आठ, णव, धा, इकरा, बारा, तेरा, चवदा, पंदरा, सोळा, सतरा, अठरा, एकुणीस, वीस |
+| doi | इक / इक्क, दो, त्रै / त्रे, चार, पंज, छे, सत्त, अट्ठ, नौ, दस, यारां / जारां, बारां, तेरां, चौदां, पंदरां, सोलां, सतारां, ठारां / अठारां, उन्नी, बीह |
+| brx | से, नै, थाम, ब्रै, बा, द, स्नि, दाइन, गु, जि, जिसे, जिनै, जिथाम, जिब्रै, जिबा, जिद, जिस्नि, जिदाइन, जिगु, नैजि |
+| sa | एकः / एकम् / एका, द्वौ / द्वे / द्वि, त्रयः / त्रीणि / तिस्रः / त्रि, चत्वारः / चत्वारि / चतस्रः, पञ्च / पंच, षट् / षड्, सप्त, अष्ट / अष्टौ, नव, दश, एकादश, द्वादश, त्रयोदश, चतुर्दश, पञ्चदश / पंचदश, षोडश, सप्तदश, अष्टादश, नवदश / एकोनविंशतिः / ऊनविंशतिः, विंशतिः / विंशति |
+| bn | এক, দুই, তিন, চার, পাঁচ, ছয়, সাত, আট, নয়, দশ, এগারো / এগার, বারো / বার, তেরো / তের, চোদ্দ / চৌদ্দ, পনেরো / পনের, ষোলো / ষোল, সতেরো / সতের, আঠারো / আঠার, উনিশ / ঊনিশ, বিশ / কুড়ি |
+| as | এক, দুই / দুটা, তিনি, চাৰি, পাঁচ, ছয়, সাত, আঠ, ন / নয়, দহ, এঘাৰ, বাৰ, তেৰ, চৈধ্য, পোন্ধৰ, ষোল্ল / ষোল, সোতৰ, ওঠৰ, ঊনৈশ / উনৈশ, বিশ |
+| gu | એક, બે, ત્રણ, ચાર, પાંચ / પાઁચ, છ / છઃ, સાત, આઠ, નવ, દસ / દશ, અગિયાર, બાર, તેર, ચૌદ, પંદર, સોળ, સત્તર, અઢાર, ઓગણીસ, વીસ |
+| pa | ਇੱਕ / ਇਕ, ਦੋ, ਤਿੰਨ, ਚਾਰ, ਪੰਜ, ਛੇ / ਛੇਂ, ਸੱਤ, ਅੱਠ, ਨੌਂ / ਨੌ, ਦਸ / ਦੱਸ, ਗਿਆਰਾਂ / ਗਿਆਰਾ, ਬਾਰਾਂ / ਬਾਰਾ, ਤੇਰਾਂ, ਚੌਦਾਂ, ਪੰਦਰਾਂ, ਸੋਲਾਂ, ਸਤਾਰਾਂ, ਅਠਾਰਾਂ, ਉੱਨੀ / ਉਨੀ, ਵੀਹ |
+| or | ଏକ, ଦୁଇ, ତିନି / ତିନ, ଚାରି / ଚାର, ପାଞ୍ଚ, ଛଅ, ସାତ, ଆଠ, ନଅ, ଦଶ, ଏଗାର, ବାର, ତେର, ଚଉଦ, ପନ୍ଦର, ଷୋଳ, ସତର, ଅଠର, ଉଣେଇଶ / ଊଣେଇଶ, କୋଡ଼ିଏ |
+| ta | ஒன்று, இரண்டு, மூன்று, நான்கு / நாலு, ஐந்து, ஆறு, ஏழு, எட்டு, ஒன்பது, பத்து, பதினொன்று, பன்னிரண்டு / பன்னிரெண்டு, பதின்மூன்று / பதிமூன்று, பதினான்கு, பதினைந்து, பதினாறு, பதினேழு, பதினெட்டு, பத்தொன்பது, இருபது |
+| te | ఒకటి, రెండు, మూడు, నాలుగు, ఐదు / అయిదు, ఆరు, ఏడు, ఎనిమిది, తొమ్మిది, పది, పదకొండు, పన్నెండు, పదమూడు, పద్నాలుగు / పదునాలుగు, పదిహేను / పదునైదు, పదహారు / పదునారు, పదిహేడు, పద్దెనిమిది / పదునెనిమిది, పంతొమ్మిది / పందొమ్మిది, ఇరవై |
+| kn | ಒಂದು, ಎರಡು, ಮೂರು, ನಾಲ್ಕು, ಐದು, ಆರು, ಏಳು, ಎಂಟು, ಒಂಬತ್ತು, ಹತ್ತು, ಹನ್ನೊಂದು, ಹನ್ನೆರಡು, ಹದಿಮೂರು, ಹದಿನಾಲ್ಕು, ಹದಿನೈದು, ಹದಿನಾರು, ಹದಿನೇಳು, ಹದಿನೆಂಟು, ಹತ್ತೊಂಬತ್ತು / ಹತ್ತೊಂಭತ್ತು, ಇಪ್ಪತ್ತು |
+| ml | ഒന്ന് / ഒന്നു, രണ്ട് / രണ്ടു, മൂന്ന് / മൂന്നു, നാല് / നാലു, അഞ്ച് / അഞ്ചു, ആറ് / ആറു, ഏഴ് / ഏഴു, എട്ട് / എട്ടു, ഒമ്പത് / ഒൻപത്, പത്ത് / പത്തു, പതിനൊന്ന്, പന്ത്രണ്ട്, പതിമൂന്ന്, പതിനാല്, പതിനഞ്ച്, പതിനാറ്, പതിനേഴ്, പതിനെട്ട്, പത്തൊമ്പത് / പത്തൊൻപത്, ഇരുപത് |
+| ur | ایک, دو, تین, چار, پانچ, چھ / چھے / چھہ, سات, آٹھ, نو, دس, گیارہ, بارہ, تیرہ, چودہ, پندرہ, سولہ, سترہ, اٹھارہ, انیس, بیس |
+| ks | اَکھ / اکھ, زٕ, ترٛے, ژور, پانٛژھ / پانژھ, شےٚ, ستھ / سَتھ, ٲٹھ, نَو, دٔہ / دَہ, کاہ, باہ, ترُٛواہ, ژۄداہ, پنداہ / پَنٛداہ, شُراہ, سَداہ, ارداہ, کُنوُہ, وُہ |
+| sd | هڪ, ٻه, ٽي, چار, پنج, ڇهه / ڇھ, ست, اٺ, نو / نوَ, ڏهه / ڏھ, يارهن / يارنهن, ٻارهن / ٻارنهن, تيرهن / تيرنهن, چوڏهن, پندرهن / پندرنهن, سورهن / سورنهن, سترهن / سترنهن, ارڙهن / ارڙنهن, اوڻيهه / اڻويهه, ويهه |
+| sat | ᱢᱤᱫ / ᱢᱤᱫᱴᱟᱝ, ᱵᱟᱨ, ᱯᱮ, ᱯᱩᱱ, ᱢᱚᱬᱮ, ᱛᱩᱨᱩᱭ, ᱮᱭᱟᱭ, ᱤᱨᱟᱹᱞ, ᱟᱨᱮ, ᱜᱮᱞ, ᱜᱮᱞ ᱢᱤᱫ, ᱜᱮᱞ ᱵᱟᱨ, ᱜᱮᱞ ᱯᱮ, ᱜᱮᱞ ᱯᱩᱱ, ᱜᱮᱞ ᱢᱚᱬᱮ, ᱜᱮᱞ ᱛᱩᱨᱩᱭ, ᱜᱮᱞ ᱮᱭᱟᱭ, ᱜᱮᱞ ᱤᱨᱟᱹᱞ, ᱜᱮᱞ ᱟᱨᱮ, ᱤᱥᱤ / ᱵᱟᱨ ᱜᱮᱞ / ᱢᱤᱫ ᱤᱥᱤ |
+| mni-Mtei | ꯑꯃ, ꯑꯅꯤ, ꯑꯍꯨꯝ, ꯃꯔꯤ, ꯃꯉꯥ, ꯇꯔꯨꯛ, ꯇꯔꯦꯠ, ꯅꯤꯄꯥꯟ, ꯃꯥꯄꯟ, ꯇꯔꯥ, ꯇꯔꯥꯃꯥꯊꯣꯏ, ꯇꯔꯥꯅꯤꯊꯣꯏ, ꯇꯔꯥꯍꯨꯝꯗꯣꯏ, ꯇꯔꯥꯃꯔꯤ, ꯇꯔꯥꯃꯉꯥ, ꯇꯔꯥꯇꯔꯨꯛ, ꯇꯔꯥꯇꯔꯦꯠ, ꯇꯔꯥꯅꯤꯄꯥꯟ, ꯇꯔꯥꯃꯥꯄꯟ, ꯀꯨꯟ |
+
+**"First", "second" …**, before it ("प्रथमः अध्यायः"):
+
+| Language | First to twentieth |
+| --- | --- |
+| hi | पहला, दूसरा, तीसरा, चौथा, पाँचवाँ / पांचवां / पाँचवां, छठा / छठवाँ / छठवां, सातवाँ / सातवां, आठवाँ / आठवां, नौवाँ / नौवां / नवाँ / नवां, दसवाँ / दसवां, ग्यारहवाँ / ग्यारहवां, बारहवाँ / बारहवां, तेरहवाँ / तेरहवां, चौदहवाँ / चौदहवां, पंद्रहवाँ / पंद्रहवां / पन्द्रहवाँ / पन्द्रहवां, सोलहवाँ / सोलहवां, सत्रहवाँ / सत्रहवां, अठारहवाँ / अठारहवां, उन्नीसवाँ / उन्नीसवां, बीसवाँ / बीसवां |
+| mr | पहिले / पहिला, दुसरे / दुसरा, तिसरे / तिसरा, चौथे / चौथा, पाचवे / पाचवा, सहावे / सहावा, सातवे / सातवा, आठवे / आठवा, नववे / नववा, दहावे / दहावा, अकरावे / अकरावा, बारावे / बारावा, तेरावे / तेरावा, चौदावे / चौदावा, पंधरावे / पंधरावा, सोळावे / सोळावा, सतरावे / सतरावा, अठरावे / अठरावा, एकोणिसावे / एकोणिसावा / एकोणीसावे, विसावे / विसावा |
+| ne | पहिलो, दोस्रो, तेस्रो, चौथो, पाँचौं / पाँचौँ, छैटौं / छैठौं / छैटौँ, सातौं / सातौँ, आठौं / आठौँ, नवौं / नवौँ / नौवौं, दसौं / दशौं / दसौँ, एघारौं / एघारौँ, बाह्रौं / बाह्रौँ, तेह्रौं / तेह्रौँ, चौधौं / चौधौँ, पन्ध्रौं / पन्ध्रौँ, सोह्रौं / सोह्रौँ, सत्रौं / सत्रौँ, अठारौं / अठारौँ, उन्नाइसौं / उन्नाइसौँ, बीसौं / बीसौँ |
+| sa | प्रथमः / प्रथमम्, द्वितीयः / द्वितीयम्, तृतीयः / तृतीयम्, चतुर्थः / चतुर्थम्, पञ्चमः / पञ्चमम् / पंचमः, षष्ठः / षष्ठम्, सप्तमः / सप्तमम्, अष्टमः / अष्टमम्, नवमः / नवमम्, दशमः / दशमम्, एकादशः / एकादशम्, द्वादशः / द्वादशम्, त्रयोदशः / त्रयोदशम्, चतुर्दशः / चतुर्दशम्, पञ्चदशः / पञ्चदशम्, षोडशः / षोडशम्, सप्तदशः / सप्तदशम्, अष्टादशः / अष्टादशम्, नवदशः / एकोनविंशः / नवदशम्, विंशः / विंशम् |
+| bn | প্রথম, দ্বিতীয়, তৃতীয়, চতুর্থ, পঞ্চম, ষষ্ঠ, সপ্তম, অষ্টম, নবম, দশম, একাদশ, দ্বাদশ, ত্রয়োদশ, চতুর্দশ, পঞ্চদশ, ষোড়শ, সপ্তদশ, অষ্টাদশ, ঊনবিংশ / উনবিংশ, বিংশ |
+| as | প্ৰথম, দ্বিতীয়, তৃতীয়, চতুৰ্থ, পঞ্চম, ষষ্ঠ, সপ্তম, অষ্টম, নৱম / নবম, দশম, একাদশ, দ্বাদশ, ত্ৰয়োদশ, চতুৰ্দশ, পঞ্চদশ, ষোড়শ, সপ্তদশ, অষ্টাদশ, ঊনবিংশ, বিংশ |
+| gu | પહેલું / પહેલો, બીજું / બીજો, ત્રીજું / ત્રીજો, ચોથું / ચોથો, પાંચમું / પાંચમો, છઠ્ઠું / છઠ્ઠો, સાતમું / સાતમો, આઠમું / આઠમો, નવમું / નવમો, દસમું / દસમો / દશમું, અગિયારમું / અગિયારમો, બારમું / બારમો, તેરમું / તેરમો, ચૌદમું / ચૌદમો, પંદરમું / પંદરમો, સોળમું / સોળમો, સત્તરમું / સત્તરમો, અઢારમું / અઢારમો, ઓગણીસમું / ઓગણીસમો, વીસમું / વીસમો |
+| pa | ਪਹਿਲਾ, ਦੂਜਾ, ਤੀਜਾ, ਚੌਥਾ, ਪੰਜਵਾਂ, ਛੇਵਾਂ, ਸੱਤਵਾਂ, ਅੱਠਵਾਂ, ਨੌਵਾਂ, ਦਸਵਾਂ, ਗਿਆਰਵਾਂ / ਗਿਆਰ੍ਹਵਾਂ / ਗਿਆਰਾਂਵਾਂ, ਬਾਰ੍ਹਵਾਂ / ਬਾਰਵਾਂ, ਤੇਰ੍ਹਵਾਂ / ਤੇਰਵਾਂ, ਚੌਦ੍ਹਵਾਂ / ਚੌਦਵਾਂ, ਪੰਦਰ੍ਹਵਾਂ / ਪੰਦਰਵਾਂ, ਸੋਲ੍ਹਵਾਂ / ਸੋਲਵਾਂ, ਸਤਾਰ੍ਹਵਾਂ / ਸਤਾਰਵਾਂ, ਅਠਾਰ੍ਹਵਾਂ / ਅਠਾਰਵਾਂ, ਉੱਨੀਵਾਂ / ਉਨ੍ਹੀਵਾਂ, ਵੀਹਵਾਂ |
+| or | ପ୍ରଥମ, ଦ୍ୱିତୀୟ / ଦ୍ବିତୀୟ, ତୃତୀୟ, ଚତୁର୍ଥ, ପଞ୍ଚମ, ଷଷ୍ଠ, ସପ୍ତମ, ଅଷ୍ଟମ, ନବମ, ଦଶମ, ଏକାଦଶ, ଦ୍ୱାଦଶ / ଦ୍ବାଦଶ, ତ୍ରୟୋଦଶ, ଚତୁର୍ଦ୍ଦଶ / ଚତୁର୍ଦଶ, ପଞ୍ଚଦଶ, ଷୋଡ଼ଶ, ସପ୍ତଦଶ, ଅଷ୍ଟାଦଶ, ଊନବିଂଶ, ବିଂଶ |
+| ta | முதல் / முதலாம், இரண்டாம், மூன்றாம், நான்காம், ஐந்தாம், ஆறாம், ஏழாம், எட்டாம், ஒன்பதாம், பத்தாம், பதினொன்றாம் / பதினோராம், பன்னிரண்டாம், பதின்மூன்றாம் / பதிமூன்றாம், பதினான்காம், பதினைந்தாம், பதினாறாம், பதினேழாம், பதினெட்டாம், பத்தொன்பதாம், இருபதாம் |
+| te | మొదటి, రెండవ / రెండో, మూడవ / మూడో, నాలుగవ / నాలుగో / నాల్గవ, ఐదవ / ఐదో, ఆరవ / ఆరో, ఏడవ / ఏడో, ఎనిమిదవ / ఎనిమిదో, తొమ్మిదవ / తొమ్మిదో, పదవ / పదో, పదకొండవ / పదకొండో, పన్నెండవ / పన్నెండో, పదమూడవ / పదమూడో, పద్నాలుగవ / పద్నాలుగో, పదిహేనవ / పదిహేనో, పదహారవ / పదహారో, పదిహేడవ / పదిహేడో, పద్దెనిమిదవ / పద్దెనిమిదో, పంతొమ్మిదవ / పంతొమ్మిదో, ఇరవయ్యవ / ఇరవయ్యో / ఇరవైవ |
+| kn | ಮೊದಲ / ಮೊದಲನೆಯ / ಮೊದಲನೇ / ಒಂದನೆಯ / ಒಂದನೇ, ಎರಡನೆಯ / ಎರಡನೇ, ಮೂರನೆಯ / ಮೂರನೇ, ನಾಲ್ಕನೆಯ / ನಾಲ್ಕನೇ, ಐದನೆಯ / ಐದನೇ, ಆರನೆಯ / ಆರನೇ, ಏಳನೆಯ / ಏಳನೇ, ಎಂಟನೆಯ / ಎಂಟನೇ, ಒಂಬತ್ತನೆಯ / ಒಂಬತ್ತನೇ, ಹತ್ತನೆಯ / ಹತ್ತನೇ, ಹನ್ನೊಂದನೆಯ / ಹನ್ನೊಂದನೇ, ಹನ್ನೆರಡನೆಯ / ಹನ್ನೆರಡನೇ, ಹದಿಮೂರನೆಯ / ಹದಿಮೂರನೇ, ಹದಿನಾಲ್ಕನೆಯ / ಹದಿನಾಲ್ಕನೇ, ಹದಿನೈದನೆಯ / ಹದಿನೈದನೇ, ಹದಿನಾರನೆಯ / ಹದಿನಾರನೇ, ಹದಿನೇಳನೆಯ / ಹದಿನೇಳನೇ, ಹದಿನೆಂಟನೆಯ / ಹದಿನೆಂಟನೇ, ಹತ್ತೊಂಬತ್ತನೆಯ / ಹತ್ತೊಂಬತ್ತನೇ, ಇಪ್ಪತ್ತನೆಯ / ಇಪ್ಪತ್ತನೇ |
+| ml | ഒന്നാം, രണ്ടാം, മൂന്നാം, നാലാം, അഞ്ചാം, ആറാം, ഏഴാം, എട്ടാം, ഒമ്പതാം / ഒൻപതാം, പത്താം, പതിനൊന്നാം, പന്ത്രണ്ടാം, പതിമൂന്നാം, പതിനാലാം, പതിനഞ്ചാം, പതിനാറാം, പതിനേഴാം, പതിനെട്ടാം, പത്തൊമ്പതാം / പത്തൊൻപതാം, ഇരുപതാം |
+| ur | پہلا / اول, دوسرا / دوم, تیسرا / سوم, چوتھا / چہارم, پانچواں / پنجم, چھٹا / ششم, ساتواں / ہفتم, آٹھواں / ہشتم, نواں / نہم, دسواں / دہم, گیارہواں, بارہواں, تیرہواں, چودہواں, پندرہواں, سولہواں, سترہواں, اٹھارہواں, انیسواں, بیسواں |
+| sd | پهريون, ٻيو, ٽيون, چوٿون, پنجون, ڇهون, ستون, اٺون, نائون, ڏهون |
+
+None is drafted for kok, mai, doi, brx, ks, sat and mni-Mtei; sd stops at ten. The least certain numbers: ks (spellings, and all from eleven on),
+brx (six is also written द', with an apostrophe, which is not read), sat, mni-Mtei, doi and kok from eleven on, the forms of as from eleven on.
+Some are other words too (से "from", नव "new", বার "times", स, ست …, `INDIC_COUNT_TIED`): they are a number only where nothing or a colon, dash or
+full stop follows.
 
 ## 91. Aris, Beuk's own editor: what she asks about now (115 keys, new; `ared.onlyRepeats` in section 82 changed; 2026-12-26 — all 14 non-English packs UNSIGNED)
 
