@@ -386,7 +386,7 @@ class Reader {
   /** The lines that read as a title of what follows them, though they are ordinary paragraphs: "NOTE 3", a line all in
    *  capitals or small capitals, a line centred on its own, one all in bold; and the one line a framed box opens with. A
    *  short paragraph all in bold over a table, a list, a picture or a centred formula is its heading and stays with it
-   *  (Word's "keep with next" does not reach the book, so this goes by what the page shows). Never speech, nor
+   *  (the book marks the captions of tables and formulas itself, "keep-next"; this is for what bears no mark). Never speech, nor
    *  the name under a letter ("Your servant, / COMTE DE WARDES"), which belongs to what stands above it. */
   private titles(): void {
     const centred = (b?: Block) => !!b && !!b.single && this.css(b.el).textAlign === 'center';
@@ -877,7 +877,7 @@ class Reader {
       b.under = around.foot;
       it.foot = prev ? closeBottom - prevBox.bottom + around.foot : 0;
       b.margin = outer - closeBottom;
-      const before = b.opens.map((e) => this.css(e).breakBefore), after = prev ? prev.closes.map((e) => this.css(e).breakAfter) : [];
+      const before = b.opens.map((e) => this.css(e).breakBefore), after = prev ? prev.closes.map((e) => (e.classList.contains('keep-next') ? 'avoid' : this.css(e).breakAfter)) : [];
       const marks = before.concat(after);
       it.breakBefore = prev && (marks.some((v) => FORCE.test(v)) || this.pageName(prev.el) !== this.pageName(b.el)) ? 'page' : b.beside || b.joined || marks.some((v) => AVOID.test(v)) ? 'avoid' : 'auto';
       if (prev && it.breakBefore === 'page') b.margin = this.ownMargin(b.met); // the space under the block before it stays on the page before

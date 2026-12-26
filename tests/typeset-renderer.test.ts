@@ -260,6 +260,19 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     assert.ok(words(long.pages).includes('Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft'));
   });
 
+  test('a paragraph marked to stay with the next does, whatever it looks like', async () => {
+    const things = (mark: string) => Array.from({ length: 160 }, (_, k) => paras(1 + ((k * 3) % 4), k * k) + `<p${mark}>Marked${k} in plain type, under which</p><p>Follower${k} stands.</p>`).join('');
+    const parted = async (mark: string) => {
+      const { pages, typeset } = await print(doc(CHAPTERS.replace(/<\/section>\s*$/, things(mark) + '</section>'), { head: META() }));
+      assert.match(typeset!, /^set=3; paragraphs/);
+      const on = (w: string) => pages.findIndex((p) => new RegExp(w + '(?!\\d)').test(p));
+      return Array.from({ length: 160 }, (_, k) => k).filter((k) => on(`Marked${k}`) < 0 || on(`Marked${k}`) !== on(`Follower${k}`));
+    };
+    assert.ok((await parted('')).length > 0, 'unmarked, some are parted');
+    assert.deepEqual(await parted(' class="keep-next"'), []);
+    assert.deepEqual(await parted(' style="break-after: avoid; page-break-after: avoid"'), []);
+  });
+
   test('a bold heading over a table, a list or a formula stays with it', async () => {
     const cells = (k: number, n: number) => `<div class="tbl"><table><tbody>${Array.from({ length: n }, (_, r) => `<tr><td>Cell${k}r${r}</td><td>value</td></tr>`).join('')}</tbody></table></div>`;
     const things = Array.from({ length: 90 }, (_, k) => paras(1 + (k % 3), k + 2) + `<p><strong>Heading${k} \u2014 of what is under it</strong></p>` +
