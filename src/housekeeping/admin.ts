@@ -41,6 +41,12 @@ export async function listAdmins(db: Db): Promise<string[]> {
   return result.rows.map((row) => row.email);
 }
 
+/** Whether this account is an admin, read live. */
+export async function isAdmin(db: Db, userId: string): Promise<boolean> {
+  const result = await db.query<{ is_admin: boolean }>('select is_admin from users where id = $1', [userId]);
+  return result.rows[0]?.is_admin === true;
+}
+
 interface AdminRow {
   id: string;
   email: string;

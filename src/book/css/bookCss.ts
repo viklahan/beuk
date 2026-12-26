@@ -52,8 +52,13 @@ export type BookCssInput = {
   headFf: string;
   /** The line-height: bookLeading(theme.lineHeight). */
   leading: unknown;
+  /** The least line-height the book's script can be set at (Nastaliq: 2), 0 for every other: bookMinLeading(). A title or a
+   *  block that sets its own, closer leading keeps at least this. */
+  minLeading?: number;
   /** The book's language reads right to left: isRtlLang(bookLang()). */
   rtl: boolean;
+  /** BEUK:nineindic — the language's letters join in a word (LANG_PACKS joined): the labels Beuk spaces out stand unspaced. */
+  joined?: boolean;
   /** A plate is shown whole (or across): bookHasWholePlate(). */
   wholePlate: boolean;
   /** A KDP package is being built (epubNoBackdrops): a file leaves the backdrop rules out. */
@@ -126,6 +131,9 @@ export function composeBookCss(input: BookCssInput): string {
   const boxSetVolumes = input.boxSetVolumes as readonly ({ sections?: unknown } | null | undefined)[] | null | undefined;
   const INSERT_CARD_LOOK = input.insertCardLook, MARGIN_INKS = input.marginInks, CHAPTER_TITLE_EM = input.chapterTitleEm;
   const poemLooks: BookCssPoemLooks = input.poemLooks || { right: false, gaps: [], breakOk: false, bgs: [] };
+  /* BEUK:scriptfonts — a rule's own leading, and in a script that needs more room between its lines, that much: a title of two
+     lines, or a cell of a table, printed over itself in Nastaliq */
+  const lead = (own: number): number => Math.max(own, input.minLeading || 0);
   /* BEUK:dropcapheight — the drop cap's size, from its faces' metrics (null: none to read, the size it had) */
   const dropFaces = input.dropcapFaces;
   const dropSize = dropFaces ? dropcapSize(t.dropDepth, leading, rtl, dropFaces.body, dropFaces.cap) : null;
@@ -246,7 +254,7 @@ export function composeBookCss(input: BookCssInput): string {
     S + ".texts .tx-gap { margin-top: 0.5em; }",
     S + ".texts .tx-sent { text-align: right; }",
     S + ".texts .tx-recv { text-align: left; }",
-    S + ".texts .tx-b { display: inline-block; max-width: 74%; padding: 0.28em 0.75em 0.32em 0.75em; border: 0.75px solid currentColor; border-radius: 0.95em; font-size: 0.92em; line-height: 1.32; text-align: left; }",
+    S + ".texts .tx-b { display: inline-block; max-width: 74%; padding: 0.28em 0.75em 0.32em 0.75em; border: 0.75px solid currentColor; border-radius: 0.95em; font-size: 0.92em; line-height: " + lead(1.32) + "; text-align: left; }",
     S + ".texts .tx-sent .tx-b { border-color: transparent; background: rgba(128, 128, 128, 0.2); border-bottom-right-radius: 0.25em; }",
     S + ".texts .tx-recv .tx-b { border-bottom-left-radius: 0.25em; }",
     S + ".texts .tx-who { font-size: 0.7em; letter-spacing: 0.06em; margin: 0 0.95em 0.12em 0.95em; opacity: 0.72; }",
@@ -269,7 +277,7 @@ export function composeBookCss(input: BookCssInput): string {
        type on a solid near-black panel (#f2f2f2 on #161616, a
        contrast of about 16:1), the panel inside the text block,
        closed on each page it runs over. */
-    S + ".log { margin: 1em 0; padding: 0.15em 0 0.15em 0.85em; border-left: 1.5px solid currentColor; font-family: 'Courier New', 'Liberation Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace; font-size: 0.78em; line-height: 1.45; text-align: left; text-indent: 0; hyphens: none; -webkit-hyphens: none; font-variant-ligatures: none; letter-spacing: 0; word-spacing: 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; }",
+    S + ".log { margin: 1em 0; padding: 0.15em 0 0.15em 0.85em; border-left: 1.5px solid currentColor; font-family: 'Courier New', 'Liberation Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace; font-size: 0.78em; line-height: " + lead(1.45) + "; text-align: left; text-indent: 0; hyphens: none; -webkit-hyphens: none; font-variant-ligatures: none; letter-spacing: 0; word-spacing: 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; }",
     S + ".log p.lg { margin: 0; padding-left: 2em; padding-right: 0; text-indent: -2em; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; word-wrap: break-word; hyphens: none; -webkit-hyphens: none; orphans: 1; widows: 1; }",
     S + ".log.log-dark { border-left: 0; padding: 0.8em 1em; background: #161616; background-color: #161616; color: #f2f2f2; }",
     S + ".log.log-dark p.lg { color: #f2f2f2; }",
@@ -298,7 +306,7 @@ export function composeBookCss(input: BookCssInput): string {
        in italic (the studio's surfaces in a handwriting face), the
        name above it in its ink. The floated copy (.mn-float) shows
        only where a margin column is open (marginColumnRules). */
-    S + ".mnote { display: block; margin: 0.45em 0 0.85em 1.6em; padding: 0.1em 0 0.1em 0.75em; border-left: 1.5px solid currentColor; font-style: italic; font-size: 0.86em; line-height: 1.35; text-align: left; text-indent: 0; hyphens: manual; -webkit-hyphens: manual; break-inside: avoid; page-break-inside: avoid; }",
+    S + ".mnote { display: block; margin: 0.45em 0 0.85em 1.6em; padding: 0.1em 0 0.1em 0.75em; border-left: 1.5px solid currentColor; font-style: italic; font-size: 0.86em; line-height: " + lead(1.35) + "; text-align: left; text-indent: 0; hyphens: manual; -webkit-hyphens: manual; break-inside: avoid; page-break-inside: avoid; }",
     ...(scope ? [S + ".mnote { font-family: 'Patrick Hand', " + bodyFf + "; }"] : []),
     S + ".mnote p { margin: 0 0 0.3em 0; text-indent: 0; text-align: left; orphans: 1; widows: 1; }",
     S + ".mnote p:last-child { margin-bottom: 0; }",
@@ -362,8 +370,8 @@ export function composeBookCss(input: BookCssInput): string {
        a short cell (.nb) never break. Tables of five, seven and
        nine columns and more step their type down. */
     S + ".tbl { margin: 1.15em 0; text-indent: 0; }",
-    S + ".tbl table { width: auto; min-width: 50%; max-width: 100%; margin: 0 auto; border-collapse: collapse; border-spacing: 0; border-top: 1px solid currentColor; border-bottom: 1px solid currentColor; font-size: 0.92em; line-height: 1.35; text-indent: 0; font-variant-numeric: lining-nums tabular-nums; }",
-    S + ".tbl caption { caption-side: top; padding: 0 0 0.5em 0; font-style: italic; line-height: 1.35; text-align: left; text-align: start; text-indent: 0; hyphens: manual; -webkit-hyphens: manual; page-break-after: avoid; break-after: avoid; }",
+    S + ".tbl table { width: auto; min-width: 50%; max-width: 100%; margin: 0 auto; border-collapse: collapse; border-spacing: 0; border-top: 1px solid currentColor; border-bottom: 1px solid currentColor; font-size: 0.92em; line-height: " + lead(1.35) + "; text-indent: 0; font-variant-numeric: lining-nums tabular-nums; }",
+    S + ".tbl caption { caption-side: top; padding: 0 0 0.5em 0; font-style: italic; line-height: " + lead(1.35) + "; text-align: left; text-align: start; text-indent: 0; hyphens: manual; -webkit-hyphens: manual; page-break-after: avoid; break-after: avoid; }",
     S + ".tbl caption em, " + S + ".tbl caption i { font-style: normal; }",
     S + ".tbl th, " + S + ".tbl td { padding: 0.34em 1.5em 0.34em 0; padding-inline-start: 0; padding-inline-end: 1.5em; border: 0; vertical-align: top; text-align: left; text-align: start; text-indent: 0; font-weight: inherit; overflow-wrap: anywhere; }",
     S + ".tbl thead th { vertical-align: bottom; font-weight: 600; border-bottom: 0.75px solid currentColor; }",
@@ -384,7 +392,7 @@ export function composeBookCss(input: BookCssInput): string {
     S + ".tbl + p { text-indent: 0; }",
     S + ".chapter-opening { text-align: center; margin: 2.2em 0 1.6em 0; page-break-after: avoid; }",
     S + ".chapter-number { font-family: " + headFf + "; font-size: 0.78em; letter-spacing: 0.32em; text-transform: uppercase; text-indent: 0; margin: 0 0 0.9em 0; opacity: 0.75; }",
-    S + ".chapter-title { font-family: " + headFf + "; font-weight: 600; font-size: " + CHAPTER_TITLE_EM.base + "em; line-height: 1.2; margin: 0; text-align: center; }",
+    S + ".chapter-title { font-family: " + headFf + "; font-weight: 600; font-size: " + CHAPTER_TITLE_EM.base + "em; line-height: " + lead(1.2) + "; margin: 0; text-align: center; }",
     S + ".chapter-title.small { font-size: " + CHAPTER_TITLE_EM.small + "em; }",
     S + ".chapter-subtitle { font-style: italic; font-size: 1.02em; margin: 0.55em 0 0 0; text-indent: 0; opacity: 0.85; }",
     S + ".chapter-rule { margin: 1.1em auto 0 auto; width: 7.5em; max-width: 60%; }",
@@ -535,11 +543,11 @@ export function composeBookCss(input: BookCssInput): string {
     S + ".ht-line2 { font-family: " + bodyFf + "; font-size: 1.02em; font-style: italic; text-indent: 0; margin-top: 0.7em; opacity: 0.85; }",
     S + ".titlepage { text-align: center; height: 100%; }",
     S + ".titlepage .tp-top { width: 6em; margin: 12% auto 0 auto; }",
-    S + ".tp-title { font-family: " + headFf + "; font-size: 2.5em; line-height: 1.15; margin: 0.7em 0 0 0; }",
+    S + ".tp-title { font-family: " + headFf + "; font-size: 2.5em; line-height: " + lead(1.15) + "; margin: 0.7em 0 0 0; }",
     S + ".tp-subtitle { font-style: italic; font-size: 1.12em; text-indent: 0; margin-top: 0.7em; opacity: 0.88; }",
     S + ".tp-author { font-family: " + headFf + "; font-size: 1.15em; letter-spacing: 0.14em; text-transform: uppercase; text-indent: 0; margin-top: 1.6em; }",
     S + ".tp-publisher { text-indent: 0; margin-top: 34%; font-size: 0.95em; letter-spacing: 0.08em; }",
-    S + ".copyright { font-size: 0.82em; line-height: 1.5; padding-top: 16%; }",
+    S + ".copyright { font-size: 0.82em; line-height: " + lead(1.5) + "; padding-top: 16%; }",
     S + ".copyright p { text-indent: 0; margin: 0 0 0.9em 0; text-align: left; }",
     S + ".toc-title { font-family: " + headFf + "; font-size: 1.6em; text-align: center; margin: 1.4em 0 1.2em 0; }",
     S + ".toc-list { list-style: none; margin: 0; padding: 0; }",
@@ -549,7 +557,7 @@ export function composeBookCss(input: BookCssInput): string {
     S + ".toc-link { color: inherit; text-decoration: none; }",
     S + ".part-divider { text-align: center; padding-top: 26%; page-break-inside: avoid; }",
     S + ".part-kicker { font-family: " + headFf + "; font-size: 0.8em; letter-spacing: 0.32em; text-transform: uppercase; text-indent: 0; margin: 0 0 1em 0; opacity: 0.75; }",
-    S + ".part-title { font-family: " + headFf + "; font-weight: 600; font-size: 2.1em; line-height: 1.18; margin: 0; text-align: center; }",
+    S + ".part-title { font-family: " + headFf + "; font-weight: 600; font-size: 2.1em; line-height: " + lead(1.18) + "; margin: 0; text-align: center; }",
     S + ".part-subtitle { font-style: italic; font-size: 1.05em; text-indent: 0; margin-top: 0.7em; opacity: 0.88; }",
     S + ".part-rule { margin: 1.4em auto 0 auto; width: 7.5em; max-width: 60%; }",
     S + ".part-body { margin-top: 2em; text-align: left; }",
@@ -557,10 +565,21 @@ export function composeBookCss(input: BookCssInput): string {
     S + ".toc-child { margin-left: 1.4em; }",
     S + ".vol-divider { text-align: center; padding-top: 26%; }",
     S + ".vol-kicker { font-family: " + headFf + "; font-size: 0.8em; letter-spacing: 0.32em; text-transform: uppercase; text-indent: 0; margin: 0 0 1em 0; opacity: 0.75; }",
-    S + ".vol-title { font-family: " + headFf + "; font-weight: 600; font-size: 2.1em; line-height: 1.18; margin: 0; text-align: center; }",
+    S + ".vol-title { font-family: " + headFf + "; font-weight: 600; font-size: 2.1em; line-height: " + lead(1.18) + "; margin: 0; text-align: center; }",
     S + ".vol-author { font-family: " + headFf + "; font-size: 1.02em; letter-spacing: 0.14em; text-transform: uppercase; text-indent: 0; margin-top: 1.2em; opacity: 0.85; }",
-    S + ".vol-rule { margin: 1.4em auto 0 auto; width: 7.5em; max-width: 60%; }"
+    S + ".vol-rule { margin: 1.4em auto 0 auto; width: 7.5em; max-width: 60%; }",
+    /* BEUK:wholetitles — a title or a head is never divided: the text's hyphens (inherited from the body) stop at it, and only
+       a soft hyphen the writer typed still counts. A single word wider than its line has no other place to break: it is
+       broken at the line's edge, with no hyphen, rather than run off the page (in print Chromium would shrink the whole
+       book to fit it). */
+    [".chapter-title", ".chapter-subtitle", ".part-title", ".part-subtitle", ".vol-title", ".tp-title", ".tp-subtitle", ".ht-title", ".toc-title", ".inhead"].map((x) => S + x).join(", ") + " { hyphens: manual; -webkit-hyphens: manual; overflow-wrap: break-word; }"
   ];
+  /* BEUK:nineindic — letter-spacing pulls joined letters apart (Devanagari's headline breaks between them), so a book in a
+     language whose pack says its letters join has none on the labels Beuk spaces out itself. Every other book: no rule. */
+  if (input.joined) {
+    css.push([".chapter-number", ".part-kicker", ".vol-kicker", ".endnotes-h", ".leadin", ".tp-author", ".tp-publisher", ".vol-author", ".texts .tx-who", ".texts .tx-meta",
+      ".transcript .tr-who", ".insert p.ins-title", ".mnote .mn-who"].map((x) => S + x).join(", ") + " { letter-spacing: normal; }");
+  }
   /* BEUK:scriptfonts — a right-to-left book (dir="rtl" on its
      documents and preview): what the rules above set flush left
      is set flush right, the editorial bar and the contents

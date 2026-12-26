@@ -781,3 +781,41 @@ test("the number word in brackets that hangs before a clause stays on its own li
     assert.equal(readLines(placed).replace(/ /g, ""), want.join("").replace(/ /g, ""), `${room} ${lines} ${mark}`);
   }
 });
+
+test("the first word of a line that stands where the numbers of a list hang is no note", () => {
+  const at = [{ x: 60, y: 760, s: "मखमलघर" }, { x: 94, y: 760, s: "कमल नयन सदन गगन पवन रजत अचल मन" }];
+  for (let i = 0; i < 7; i++) at.push({ x: 60, y: 744 - 16 * i, s: `${i + 1}.` }, { x: 94, y: 744 - 16 * i, s: Array.from({ length: 6 + ((i * 3) % 7) }, (_, k) => WORDS[(i * 5 + k * 7) % WORDS.length]).join(" ") });
+  for (const more of [[], [{ x: 24, y: 746 - 32, s: "नमक" }]]) assert.match(readLines(setLines([...at, ...more])), /^मखमलघर कमल नयन सदन/);
+});
+
+test("the names of the speakers in a play stay with what they say, line by line", () => {
+  const speech = entries(130, 360, 2, [1, 1, 3, 1, 1, 1, 2, 1, 1, 4]), at: typeof speech = [], names = ["शलय–", "करण–"];
+  let turn = 0;
+  speech.forEach((l, i) => { if (i === 0 || !speech[i - 1].gap) at.push({ x: 60, y: l.y, s: names[turn++ % 2] }); at.push(l); });
+  // one speech fills its line to the end
+  for (const l of at) if (l.x === 130 && l.y < 640 && l.y > 600) l.gap = (360 / 11 - [...l.s].filter((c) => c !== " ").length * 0.45) / (l.s.split(" ").length - 1);
+  assert.equal(readLines(setLines(at)), at.map((p) => p.s).join(" "));
+});
+
+test("the bullets of a list stay with their items where a word stands in the margin between them", () => {
+  const items = entries(150, 360, 2, [3, 2, 1, 2, 2, 1]), at: typeof items = [];
+  items.forEach((l, i) => { if (!i || !items[i - 1].gap) at.push({ x: 132, y: l.y, s: "•" }); at.push(l); });
+  const second = items.findIndex((l, i) => i > 0 && !items[i - 1].gap), got = readLines(setLines([...at, { x: 60, y: items[second].y - 20, s: "मखमल बचपन" }]));
+  assert.equal(got.replace(/मखमल बचपन /, ""), at.map((p) => p.s).join(" "));
+});
+
+test("a few words in the margin beside a few lines do not cut the paragraphs into lines", () => {
+  const body = entries(144, 390, 3, [5, 4, 4]).map((l) => ({ ...l, y: l.y - 40 }));
+  const words = [{ x: 60, y: 764, s: "नगर" }, { x: 50, y: 746, s: "मखमल" }, { x: 98, y: 730, s: "घर" }];
+  const { lines, notes } = layOut(setLines([...words, ...body].sort((a, b) => b.y - a.y || a.x - b.x)), []);
+  assert.equal(toParagraphs(lines, notes).filter((p) => p.length > 40).length, 3);
+});
+
+test("an item of a list begins a paragraph though the item before it fills its line", () => {
+  const lines = entries(60, 400, 5, [6]).slice(0, 5), more = entries(60, 400, 9, [3]).map((l) => ({ ...l, y: l.y - 14 * 12 }));
+  for (const marks of [["•", "•", "•", "•", "•"], ["१.", "२.", "३.", "४.", "५."], ["1.", "2.", "3.", "4.", "5."]]) {
+    const at = lines.map((l, i) => ({ ...l, s: marks[i] + l.s.slice(marks[i].length) }));
+    const { lines: laid, notes } = layOut(setLines([...at, ...more]), []);
+    assert.equal(toParagraphs(laid, notes).length, 6);
+  }
+});

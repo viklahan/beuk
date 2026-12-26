@@ -1,3 +1,4 @@
+import { isAdmin } from '../housekeeping/admin.js';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import express, { Router, type NextFunction, type Request, type Response } from 'express';
@@ -198,7 +199,7 @@ export function accountPortalRoutes(deps: PortalDeps): { pages: Router; api: Rou
       const plan = await accountPlan({ db, config, billing, now }, { id: user.id, createdAt: overview.user.createdAt });
       const billingReturn = req.query.billing === 'success' || req.query.billing === 'cancelled' ? req.query.billing : null;
       const twoStep = await twoStepStatus(db, user.id);
-      return res.type('html').send(accountPage(config, overview, plan, { emailConfigured: mailOn(), billingReturn, twoStep, lang }));
+      return res.type('html').send(accountPage(config, overview, plan, { emailConfigured: mailOn(), billingReturn, twoStep, admin: await isAdmin(db, user.id), lang }));
     } catch (err) {
       return next(err);
     }

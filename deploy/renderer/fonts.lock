@@ -49,7 +49,14 @@
 # resolved the same way the same day; V approved this one family): 400,
 # 500, 600 and 700. Urdu's own face, chosen by the book's language: an
 # Urdu book's stacks lead with it; no other book names it. SIL OFL 1.1, no
-# Reserved Font Name. Its lines follow the script faces'.
+# Reserved Font Name. Its lines follow the Indic faces'.
+#
+# Noto Sans Meetei Mayek and Noto Sans Ol Chiki (added 2026-12-25,
+# vendor-script-fonts.mjs --only, resolved the same way the same day):
+# 400, 500, 600 and 700, for the book languages Manipuri and Santali.
+# Each is chosen by the book's language, as Nastaliq is, and named only
+# in that language's books. SIL OFL 1.1, no Reserved Font Name. Their
+# lines follow Nastaliq's.
 #
 # Noto Serif SC (added 2026-12-26, resolved the same way the same day):
 # 400 only, 14.8 MB, for the Chinese and Japanese characters a book of
@@ -222,6 +229,16 @@ b6f46e3874b4b72b46aaf6a7cbf57b38664755caafd0824f1172743df3b232cb  notonastaliqur
 82be7c040ee35b186106377964b68a4c2e11d56c09a51a3d997c0d04b8350aae  notonastaliqurdu/Noto_Nastaliq_Urdu-normal-600.ttf  https://fonts.gstatic.com/s/notonastaliqurdu/v23/LhWNMUPbN-oZdNFcBy1-DJYsEoTq5pudQ9L940pGPkB3QgH5DK0.ttf
 436c780c80bebadeda9076051dfe5827a73c564a91326454916bd25d53fd95a1  notonastaliqurdu/Noto_Nastaliq_Urdu-normal-700.ttf  https://fonts.gstatic.com/s/notonastaliqurdu/v23/LhWNMUPbN-oZdNFcBy1-DJYsEoTq5pudQ9L940pGPkB3Qjj5DK0.ttf
 e90279e3fb2003c4d54f8685e25274bd7838b1b21c891520d71dbdb1d4a98907  notonastaliqurdu/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notonastaliqurdu/OFL.txt
+53c963b84b4eeec05837dcb697d22a9c806bf5b740e4e72bb91fb74cb7269e63  notosansmeeteimayek/Noto_Sans_Meetei_Mayek-normal-400.ttf  https://fonts.gstatic.com/s/notosansmeeteimayek/v20/HTxAL3QyKieByqY9eZPFweO0be7M21uSphSdhqILnmrRfJ8t_1TJ_vTW.ttf
+0cfa13f301f07c28e1b63b1387a882db8224a73a04d9c1a285de45c4777a97bd  notosansmeeteimayek/Noto_Sans_Meetei_Mayek-normal-500.ttf  https://fonts.gstatic.com/s/notosansmeeteimayek/v20/HTxAL3QyKieByqY9eZPFweO0be7M21uSphSdhqILnmrRfJ8t_1T7_vTW.ttf
+1f0d9cc4efaa08d7d751c34d4c5dc6241af7e0217d6bfeefbfbf09f29b149bc9  notosansmeeteimayek/Noto_Sans_Meetei_Mayek-normal-600.ttf  https://fonts.gstatic.com/s/notosansmeeteimayek/v20/HTxAL3QyKieByqY9eZPFweO0be7M21uSphSdhqILnmrRfJ8t_1QX-fTW.ttf
+3d001177f43a023ee8440dd3417b746ee5535d5f9383cfd5141d5a246231edba  notosansmeeteimayek/Noto_Sans_Meetei_Mayek-normal-700.ttf  https://fonts.gstatic.com/s/notosansmeeteimayek/v20/HTxAL3QyKieByqY9eZPFweO0be7M21uSphSdhqILnmrRfJ8t_1Qu-fTW.ttf
+5dbbaac416c9c5021f3409d1157419c0bfe5089ef39a373c49a632eefdc639d8  notosansmeeteimayek/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notosansmeeteimayek/OFL.txt
+0ccbdac61de5d2a2f17a2f841ddff3cef41af21028d3379bc016ae644da0e0a8  notosansolchiki/Noto_Sans_Ol_Chiki-normal-400.ttf  https://fonts.gstatic.com/s/notosansolchiki/v31/N0b92TJNOPt-eHmFZCdQbrL32r-4CvhzDzRwlxOQYuVALWk267I.ttf
+6a6192b5483665629765ae7daca2c93afd93643fa5212d4af69389d9eab070ad  notosansolchiki/Noto_Sans_Ol_Chiki-normal-500.ttf  https://fonts.gstatic.com/s/notosansolchiki/v31/N0b92TJNOPt-eHmFZCdQbrL32r-4CvhzDzRwlxOQYuVALVs267I.ttf
+20b0b89107dfbca40a206527d283663b67700d334663a3fac120182b64ddb52f  notosansolchiki/Noto_Sans_Ol_Chiki-normal-600.ttf  https://fonts.gstatic.com/s/notosansolchiki/v31/N0b92TJNOPt-eHmFZCdQbrL32r-4CvhzDzRwlxOQYuVALbcx67I.ttf
+0906de1281bdb209777e614e3069d2ad43143bedcb0562abe21c7e6fa1ed4b6f  notosansolchiki/Noto_Sans_Ol_Chiki-normal-700.ttf  https://fonts.gstatic.com/s/notosansolchiki/v31/N0b92TJNOPt-eHmFZCdQbrL32r-4CvhzDzRwlxOQYuVALY4x67I.ttf
+b30754bbe6bea30b666a60d513ae80435a197979c9500e8380f83acd99dc763b  notosansolchiki/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notosansolchiki/OFL.txt
 a513b97fa1503422d78ee1f40415db736926e2d0d8d99701bdcede8cf6f6058e  notoserifsc/Noto_Serif_SC-normal-400.ttf  https://fonts.gstatic.com/s/notoserifsc/v36/H4cyBXePl9DZ0Xe7gG9cyOj7uK2-n-D2rd4FY7SCqyWv.ttf
 5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6  notoserifsc/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoserifsc/OFL.txt
 11096421f41ef548175a671cd2a29f1150fcc59845e82ab211d82fa3ec2e3482  notosanssymbols/Noto_Sans_Symbols-normal-400.ttf  https://fonts.gstatic.com/s/notosanssymbols/v47/rP2up3q65FkAtHfwd-eIS2brbDN6gxP34F9jRRCe4W3gfQ8gag.ttf

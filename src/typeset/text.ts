@@ -258,7 +258,8 @@ export function longWordBreaks(word: string, h: Hyphenator | null, o: TypesetOpt
   for (let k = 0; k + 1 < stops.length; k++) {
     const a = stops[k], b = stops[k + 1];
     if (!wide(a, b)) continue;
-    letters ??= [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(word)].map((x) => x.index);
+    // (Ol Chiki's signs are letters to Unicode, not marks: each stays with the letter before it. BEUK:nineindic)
+    letters ??= [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(word)].map((x) => x.index).filter((q) => !/[\u1c78-\u1c7d]/.test(word[q]));
     let from = a;
     letters.forEach((q, n) => {
       if (q <= a || q >= b || !inside(q)) return;

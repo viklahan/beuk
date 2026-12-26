@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
+Last updated 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
 Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
 Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
@@ -36106,3 +36106,88 @@ The names of fonts stay as the file gives them.
 - **mr** मराठी: `Beuk ला माहीत असलेले हिंदी आणि मराठी शब्द विकिपीडियातून मोजले आहेत, जे त्याच्या योगदानकर्त्यांनी लिहिले आहे (CC BY-SA 4.0).`
 - **ja** 日本語: `Beukが知っているヒンディー語とマラーティー語の単語は、執筆者たちによるウィキペディアから数えたものです（CC BY-SA 4.0）。`
 - **zh-Hans** 简体中文: `Beuk 所认识的印地语和马拉地语词汇统计自维基百科，由其贡献者编写（CC BY-SA 4.0）。`
+
+## 86. Nine Indian book languages: the words the book prints itself (new, 2026-12-25 — every word UNSIGNED)
+
+V, 2026-12-25: "Add all nine". These are words in `LANG_PACKS` (`client/index.html`, BEUK:nineindic), printed in the
+writer's book. No native speaker has read any of them. Where they come from:
+
+- **chapter**: the owner's test bundle of 22 Indian languages. Its manifest calls itself a machine-generated test corpus, so
+  it is weak evidence; the word was not found in an authoritative list.
+- **contents**: the translated name of the contents box in MediaWiki (translatewiki.net), whose translators are volunteers.
+- the language's **name in itself**: Unicode CLDR 49.1.0, but Manipuri in Meetei Mayek from MediaWiki's list of names
+  (CLDR gives that name in Bengali letters).
+
+| Code | Name in itself | Chapter | Contents | To ask a native reader |
+| --- | --- | --- | --- | --- |
+| mai | मैथिली | अध्याय | विषय सूचीसभ | the contents word looks like a plural ("lists of subjects") |
+| kok | कोंकणी | अध्याय | विशय सुची | |
+| doi | डोगरी | अध्याय | (none: English) | a word for Contents |
+| brx | बर’ | अध्याय | (none: English) | a word for Contents; the test bundle writes the name बड़ो |
+| sa | संस्कृत भाषा | अध्यायः | अन्तर्विषयाः | |
+| ks | کٲشُر | باب | فِہرِست | whether a Kashmiri book should be set in Nastaliq: Beuk sets it in Amiri, a Naskh, whose letters cover the language; its Nastaliq lacks ۅ |
+| sd | سنڌي | باب | فھرست | |
+| sat | ᱥᱟᱱᱛᱟᱲᱤ | ᱦᱟᱹᱴᱤᱧ | ᱩᱱᱩᱫᱩᱜ | the chapter word: the test bundle uses the same word for a volume |
+| mni-Mtei | ꯃꯤꯇꯩ ꯂꯣꯟ | ꯄꯟꯗꯨꯞ | ꯑꯌꯥꯎꯕꯁꯤꯡ | both words |
+
+Every other word a book prints itself (Part, Notes, Cover, Title Page, Index of First Lines …) stays in English in these
+nine, as it does in Beuk's other book languages.
+
+### `ws.tip.language` (it no longer says "all": the Workshop's names cover 45 of the 54)
+
+- **en** (source): Choose from 45 of Beuk's book languages. Non-Latin scripts automatically include transliteration for names.
+- **es** Español *(UNSIGNED)*: `Elige entre 45 idiomas de Beuk. Las escrituras no latinas incluyen transliteración automática en los nombres.`
+- **fr** Français *(UNSIGNED)*: `Choisissez parmi 45 langues de Beuk. Les écritures non latines incluent la translittération.`
+- **de** Deutsch *(UNSIGNED)*: `Wähle aus 45 Buchsprachen. Nicht-lateinische Schriften enthalten automatische Transliteration.`
+- **it** Italiano *(UNSIGNED)*: `Scegli tra 45 lingue di Beuk. Le scritture non latine includono automaticamente la traslitterazione.`
+- **pt** Português *(UNSIGNED)*: `Escolha entre 45 idiomas do Beuk. Escritas não latinas incluem transliteração automática.`
+- **nl** Nederlands *(UNSIGNED)*: `Kies uit 45 boektalen van Beuk. Niet-Latijnse schriften krijgen automatisch transliteratie.`
+- **hi** हिन्दी *(UNSIGNED)*: `45 पुस्तक भाषाओं में से चुनें। गैर-लैटिन लिपियों के नामों में लिप्यंतरण स्वतः शामिल होता है।`
+- **mr** मराठी *(UNSIGNED)*: `४५ पुस्तक भाषांमधून निवडा. लॅटिनबाह्य लिपींतील नावांना आपोआप लिप्यंतरण मिळते.`
+- **ja** 日本語 *(UNSIGNED)*: `45言語から選択。非ラテン文字では人名・地名に音訳が自動で付きます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `从 45 种图书语言中选择。非拉丁文字名称自动包含音译。`
+
+Unchanged, because they never said "all": pl, ru, tr, ar.
+
+## 87. Import: formulas set as text (2 keys, new, 2026-12-25 — all 14 non-English packs UNSIGNED)
+
+The import report's line for the formulas of a Word file, an EPUB or a web page (BEUK:formulas). English is Claude's, for V to
+confirm in the PR. All 14 other languages below are drafts written by Claude by hand: not approved, not read by a native
+speaker. No translation service or API was called. Polish, Russian, Turkish, Arabic, Japanese and Chinese use one wording
+for both keys.
+
+### `ir.k.formulas`
+
+- **en** (source, Claude's): {n} formula is set as text on one line: a fraction as a/b, a root with √
+- **es** Español *(UNSIGNED)*: `{n} fórmula va como texto en una sola línea: una fracción como a/b, una raíz con √`
+- **fr** Français *(UNSIGNED)*: `{n} formule est mise en texte sur une ligne : une fraction en a/b, une racine avec √`
+- **de** Deutsch *(UNSIGNED)*: `{n} Formel steht als Text in einer Zeile: ein Bruch als a/b, eine Wurzel mit √`
+- **it** Italiano *(UNSIGNED)*: `{n} formula è resa come testo su una riga: una frazione come a/b, una radice con √`
+- **pt** Português *(UNSIGNED)*: `{n} fórmula fica como texto numa só linha: uma fração como a/b, uma raiz com √`
+- **nl** Nederlands *(UNSIGNED)*: `{n} formule staat als tekst op één regel: een breuk als a/b, een wortel met √`
+- **pl** Polski *(UNSIGNED)*: `Wzory zapisane jako tekst w jednym wierszu: {n} — ułamek jako a/b, pierwiastek ze znakiem √`
+- **ru** Русский *(UNSIGNED)*: `Формулы, записанные текстом в одну строку: {n} — дробь как a/b, корень со знаком √`
+- **tr** Türkçe *(UNSIGNED)*: `{n} formül tek satırda metin olarak yazıldı: kesir a/b biçiminde, kök √ ile`
+- **ar** العربية *(UNSIGNED)*: `صيغ كُتبت نصًا في سطر واحد: {n} — الكسر على هيئة a/b والجذر بالعلامة √`
+- **hi** हिन्दी *(UNSIGNED)*: `{n} सूत्र एक पंक्ति में पाठ के रूप में रखा गया है: भिन्न a/b की तरह, मूल √ के साथ`
+- **mr** मराठी *(UNSIGNED)*: `{n} सूत्र एका ओळीत मजकूर म्हणून ठेवले आहे: अपूर्णांक a/b असा, मूळ √ सह`
+- **ja** 日本語 *(UNSIGNED)*: `数式 {n} 件を 1 行の文字にしました:分数は a/b、根号は √`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 个公式排成一行文字:分数写作 a/b,根号用 √`
+
+### `ir.k.formulasPlural`
+
+- **en** (source, Claude's): {n} formulas are set as text on one line: a fraction as a/b, a root with √
+- **es** Español *(UNSIGNED)*: `{n} fórmulas van como texto en una sola línea: una fracción como a/b, una raíz con √`
+- **fr** Français *(UNSIGNED)*: `{n} formules sont mises en texte sur une ligne : une fraction en a/b, une racine avec √`
+- **de** Deutsch *(UNSIGNED)*: `{n} Formeln stehen als Text in einer Zeile: ein Bruch als a/b, eine Wurzel mit √`
+- **it** Italiano *(UNSIGNED)*: `{n} formule sono rese come testo su una riga: una frazione come a/b, una radice con √`
+- **pt** Português *(UNSIGNED)*: `{n} fórmulas ficam como texto numa só linha: uma fração como a/b, uma raiz com √`
+- **nl** Nederlands *(UNSIGNED)*: `{n} formules staan als tekst op één regel: een breuk als a/b, een wortel met √`
+- **pl** Polski *(UNSIGNED)*: `Wzory zapisane jako tekst w jednym wierszu: {n} — ułamek jako a/b, pierwiastek ze znakiem √`
+- **ru** Русский *(UNSIGNED)*: `Формулы, записанные текстом в одну строку: {n} — дробь как a/b, корень со знаком √`
+- **tr** Türkçe *(UNSIGNED)*: `{n} formül tek satırda metin olarak yazıldı: kesir a/b biçiminde, kök √ ile`
+- **ar** العربية *(UNSIGNED)*: `صيغ كُتبت نصًا في سطر واحد: {n} — الكسر على هيئة a/b والجذر بالعلامة √`
+- **hi** हिन्दी *(UNSIGNED)*: `{n} सूत्र एक पंक्ति में पाठ के रूप में रखे गए हैं: भिन्न a/b की तरह, मूल √ के साथ`
+- **mr** मराठी *(UNSIGNED)*: `{n} सूत्रे एका ओळीत मजकूर म्हणून ठेवली आहेत: अपूर्णांक a/b असा, मूळ √ सह`
+- **ja** 日本語 *(UNSIGNED)*: `数式 {n} 件を 1 行の文字にしました:分数は a/b、根号は √`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 个公式排成一行文字:分数写作 a/b,根号用 √`

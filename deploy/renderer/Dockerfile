@@ -21,7 +21,8 @@ RUN apt-get update \
 # families plus the script faces — Amiri (Arabic script), Noto Nastaliq
 # Urdu (Urdu books), Noto Serif
 # Devanagari and the Noto Serif faces for Bengali, Tamil, Telugu,
-# Gujarati, Kannada, Odia, Malayalam and Gurmukhi — and the display
+# Gujarati, Kannada, Odia, Malayalam and Gurmukhi, and Noto Sans
+# Meetei Mayek (Manipuri) and Ol Chiki (Santali) — and the display
 # faces; SIL OFL 1.1, each with its OFL.txt; and Noto Serif SC for the
 # Chinese and Japanese characters a book quotes, kept to what no other
 # face has by chinese-japanese.conf, and Noto Sans Symbols, Noto Music

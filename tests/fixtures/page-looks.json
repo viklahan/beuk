@@ -52,11 +52,6 @@
       "requires": ["<style>", "prefers-color-scheme: dark"],
       "forbids": ["rel=\"stylesheet\""]
     },
-    "invite-admin": {
-      "what": "The owner's invite sender (src/routes/invite.ts invitePage): one inline style that copies the site's tokens, no stylesheet. Light only.",
-      "requires": ["<style>", "--bg:#f8f4e9"],
-      "forbids": ["rel=\"stylesheet\""]
-    },
     "studio": {
       "what": "Beuk 2.0, the React studio (studio/ built to client/next/, not committed). Its colours are tokens only (studio/test/look.test.ts); Paper and Candlelight.",
       "requires": ["href=\"/studio/assets/index-[^\"]+\\.css\"", "/assets/fonts/fonts\\.css", "candlelight"],
@@ -190,7 +185,8 @@
     "GET /status/": { "look": "help", "samples": [{ "path": "/status/", "status": 200 }], "reason": "As /status." },
     "GET /reset": { "look": "warmth", "samples": [{ "path": "/reset?token=example", "status": 200 }], "reason": "The choose-a-new-password page (client/reset/index.html) on the warmth chrome." },
     "GET /reset/": { "look": "warmth", "samples": [{ "path": "/reset/", "status": 200 }], "reason": "As /reset." },
-    "GET /account/invite": { "look": "invite-admin", "samples": [{ "path": "/account/invite", "as": "admin", "status": 200 }], "reason": "The owner-only invite sender (admin; 404 to everyone else); its own inline style copying the site's tokens." },
+    "GET /account/invite": { "look": "account", "samples": [{ "path": "/account/invite", "as": "admin", "status": 200 }, { "path": "/account/invite", "as": "writer", "status": 403 }, { "path": "/account/invite", "status": 401 }], "reason": "The owner's invite sender, and what everyone else gets in its place (sign in, or which account this is); in the account look since 2026-12-26." },
+    "GET /account/invite.js": { "look": "not-a-page", "reason": "The invite page's script." },
     "GET /account/account.css": { "look": "not-a-page", "reason": "The account page's stylesheet." },
     "GET /account/account.js": { "look": "not-a-page", "reason": "The account page's script." },
     "GET /account/ai-key.js": { "look": "not-a-page", "reason": "The account page's AI key script." },

@@ -338,7 +338,7 @@ describe('the full account: the same report, part by part', () => {
     expect([...ids].sort(), 'every item in, a row out').toEqual(rep.items.map((it) => it.id).sort());
     const PART: Record<string, string[]> = {
       look: ['repairFlag', 'epubMissing', 'mdImage', 'noteOrphan', 'refOrphan', 'txtMarks', 'pdfHyphenAsk', 'pdfHyphenAskAll', 'pdfDashKept', 'pdfTableUnsure', 'pdfNoteUnsure', 'txtLinesKept', 'txtLinesUnsure', 'noteMark', 'pdfNoText', 'pdfBadGlyphs', 'pdfBadGlyphsMany', 'pdfRtl', 'pdfSpacedUnsure'],
-      looks: ['mono', 'smallcaps', 'underline', 'subsup', /* no 'strike': every reader keeps it as <s> (BEUK:supsubs) */ 'headers', 'fmtHeading', 'textbox', 'lists', 'nestedList', 'emphasis'],
+      looks: ['formulas', /* set as text on one line (BEUK:formulas) */ 'mono', 'smallcaps', 'underline', 'subsup', /* no 'strike': every reader keeps it as <s> (BEUK:supsubs) */ 'headers', 'fmtHeading', 'textbox', 'lists', 'nestedList', 'emphasis'],
       aside: ['pdfTableHeads', 'pdfNoteRules', 'bareHeading', 'break', 'comments', 'emptyHeading', 'links', 'mammoth', 'markup', 'toc', 'tracked', 'txtRules', 'lifted', 'pdfHeads', 'pdfToc', 'pdfHalfTitle', 'pdfTiny', 'pdfRotated', 'pdfLinks'],
       repair: ['repairFix'], // what the repair changed (BEUK:importrepair); what it only noticed stands under look
       typography: ['typography', 'typographyAll'],

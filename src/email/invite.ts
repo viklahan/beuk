@@ -70,8 +70,8 @@ export function inviteHtml(config: Config, firstName: string, logoSrc: string, m
 <body style="margin:0;padding:0;background:#f8f4e9;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8f4e9;">
 <tr><td align="center" style="padding:32px 16px;">
-<table role="presentation" width="540" cellpadding="0" cellspacing="0" style="width:540px;max-width:100%;background:#fffdf4;border:1px solid #d5dcc9;border-radius:16px;">
-<tr><td background="${watermark}" style="padding:36px 38px 30px;font-family:Arial,Helvetica,sans-serif;color:#22333a;background-color:#fffdf4;background-image:url('${watermark}');background-repeat:no-repeat;background-position:center;">
+<table role="presentation" width="540" cellpadding="0" cellspacing="0" style="width:100%;max-width:540px;background:#fffdf4;border:1px solid #d5dcc9;border-radius:16px;">
+<tr><td background="${watermark}" style="padding:36px 38px 30px;font-family:Arial,Helvetica,sans-serif;color:#22333a;background-color:#fffdf4;background-image:url('${watermark}');background-repeat:no-repeat;background-position:center;border-radius:16px;">
 
   <table role="presentation" cellpadding="0" cellspacing="0"><tr>
     <td style="padding-right:12px;vertical-align:middle;"><img src="${logoSrc}" width="42" alt="Beuk" style="display:block;border:0;width:42px;height:auto;"></td>

@@ -1,7 +1,7 @@
 /* BEUK:dictlocal — Whisper Base supported languages, verified against
    onnx-community/whisper-base@27a07b4b52b3a4c5886134bb4320e93e1a4bbc7c generation_config.json (99 tokens).
-   Book languages missing from 1.0's DICT_LANGS: pa (Punjabi) and as (Assamese) ARE in Whisper;
-   or (Odia) is NOT in Whisper and stays on dict.hearFallback. */
+   Book languages missing from 1.0's DICT_LANGS: pa (Punjabi), as (Assamese), sa (Sanskrit) and sd (Sindhi) ARE in Whisper;
+   or (Odia), mai, kok, doi, brx, ks, sat and mni are NOT in Whisper and stay on dict.hearFallback. */
 
 export const WHISPER_LANGUAGES: ReadonlySet<string> = new Set([
   'af', 'am', 'ar', 'as', 'az', 'ba', 'be', 'bg', 'bn', 'bo', 'br', 'bs', 'ca', 'cs', 'cy',
@@ -14,7 +14,7 @@ export const WHISPER_LANGUAGES: ReadonlySet<string> = new Set([
 ]);
 
 /** Beuk book languages that 1.0's DICT_LANGS lacks, but Whisper Base supports natively. */
-export const LOCAL_ONLY_BOOK_LANGS: ReadonlySet<string> = new Set(['pa', 'as']);
+export const LOCAL_ONLY_BOOK_LANGS: ReadonlySet<string> = new Set(['pa', 'as', 'sa', 'sd']);
 
 /** Special BCP-47 primary subtag aliases mapped to Whisper's token codes. */
 const ALIAS: Readonly<Record<string, string>> = {
