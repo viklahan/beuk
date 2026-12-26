@@ -137,6 +137,16 @@ describe('each rule in English and in the 22 languages', () => {
       expect(all(g)).toEqual([front, ch(1), ch(2), ch(3), ch(4, w + ' ' + w), ch(5)]);
       expect(figures(g)).toEqual(CLEAR);
     }, 120_000);
+    it(lang + ': a sentence that opens with the word and the missing number, or with the name of a page, stays a sentence', async () => {
+      /* in English a line that opens "Chapter 3" has always opened that chapter, whatever follows, and does still */
+      const said = [preface + ' ' + w + ' ' + w + ' ' + w + stop, c + ' ' + w + ' ' + w + stop, ...(lang === 'en' ? [] : [label(3) + ' ' + w + ' ' + w + ' ' + w + ' ' + w + stop])];
+      const lines = (h: string) => [h + preface, prose, ...[1, 2, 4, 5].flatMap((k) => [h + label(k) + ': ' + t(k), prose, ...(k === 2 ? said.flatMap((x) => [x, prose]) : [])])];
+      for (const g of [await md(lines('# ')), await txt(lines(''))]) {
+        expect(all(g)).toEqual([front, ch(1), ch(2), ch(4), ch(5)]);
+        for (const x of said) expect(written(g)[2]!.content).toContain(x);
+        expect(figures(g)).toEqual(CLEAR);
+      }
+    }, 120_000);
     if (part) it(lang + ': Parts on plain lines, in a file with no heading marked', async () => {
       const g = await txt([part + ' ' + n[0] + ': ' + t(8), prose, label(1) + ': ' + t(1), prose, label(2) + ': ' + t(2), prose, part + ' ' + n[1] + ': ' + t(9), prose, label(3) + ': ' + t(3), prose]);
       expect(all(g)).toEqual([['body:part', n[0], t(8)], ch(1), ch(2), ['body:part', n[1], t(9)], ch(3)]);
@@ -224,6 +234,11 @@ const PAGES: Record<string, [string, string, string]> = {
   mni: ['ꯄꯟꯗꯨꯞ', 'ꯀꯣꯄꯤꯔꯥꯏꯠ', 'ꯏꯕ ꯃꯤꯒꯤ ꯃꯔꯃꯗ'], sat: ['ᱦᱟᱹᱴᱤᱧ', 'ᱠᱚᱯᱤᱨᱟᱭᱤᱴ', 'ᱚᱱᱚᱞᱤᱭᱟᱹ ᱵᱟᱵᱚᱛ'],
 };
 describe("the book's pages before and after its chapters, named in its own language", () => {
+  it('ಸೂಚಿ is the index at the back, and an everyday word anywhere else', async () => {
+    const g = await txt(['ಅಧ್ಯಾಯ ೧: ದಡ', EN, 'ಸೂಚಿ', EN, 'ಅಧ್ಯಾಯ ೨: ಮಳೆ', EN, 'ಗ್ರಂಥಸೂಚಿ', EN, 'ಸೂಚಿ', EN]);
+    expect(shape(g)).toEqual([['body:chapter', 'ದಡ'], ['body:chapter', 'ಮಳೆ'], ['back:appendix', 'ಗ್ರಂಥಸೂಚಿ'], ['back:appendix', 'ಸೂಚಿ']]);
+    expect(figures(g)).toEqual(CLEAR);
+  }, 120_000);
   for (const [lang, [w, rights, author]] of Object.entries(PAGES)) it(lang + ': the rights page and the page about the author are those pages, and no empty one stands beside them', async () => {
     const own = OWN[lang] ? (OWN[lang] + '. ').repeat(3) : w + ' ' + EN;
     const g = await word([[rights, true], [w + ' ' + w + ' 2026'], [w + ' 1: ' + rights.split(' ')[0], true], [own], [w + ' 2: ' + author.split(' ')[0], true], [own], [author, true], [own]]);
@@ -246,6 +261,17 @@ describe('the title page', () => {
     expect(shape(g)).toEqual([['front:copyright', 'Copyright'], ['body:chapter', 'దీపం'], ['body:chapter', 'పాట']].map((x, i) => (i ? x : [x[0], shape(g)[0]![1]])));
     expect([meta(g).title, meta(g).subtitle || '', meta(g).author]).toEqual(['నది ఒడ్డున దీపం', '', 'సుజాత రావు']);
     expect(figures(g)).toEqual(CLEAR);
+  }, 120_000);
+  it('the title said again under itself is no text of a preface named after the book', async () => {
+    const p = (t: string) => '<p>' + t + '</p>', T = 'ನದಿಯಾಚೆಯ ಹಾಡು';
+    const body = '<h1>' + T + '</h1>' + [T, 'ವಸುಧಾ ಕಿರಣ್', 'ಕಾಳಿಂಗಿ ನದಿಯ ದಡದ ಒಂದು ಕಥೆ', 'ಮುನ್ನುಡಿ', EN, 'ಅಧ್ಯಾಯ ೧: ದಡ', EN, 'ಅಧ್ಯಾಯ ೨: ಮಳೆ', EN].map(p).join('');
+    const opf = '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + T + '</dc:title><dc:creator>ವಸುಧಾ ಕಿರಣ್</dc:creator></metadata><manifest><item id="c0" href="c0.xhtml" media-type="application/xhtml+xml"/><item id="c1" href="c1.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c0"/><itemref idref="c1"/></spine></package>';
+    const e = await epub([{ title: T, body: '<section epub:type="titlepage" class="titlepage"><h1 class="title">' + T + '</h1><p class="author">ವಸುಧಾ ಕಿರಣ್</p></section>' }, { title: 'c1.xhtml', body }], { 'OEBPS/content.opf': opf });
+    for (const g of [await importFile('book.html', null, '<html><head><title>' + T + '</title><meta name="author" content="ವಸುಧಾ ಕಿರಣ್"/></head><body>' + body + '</body></html>'), await importFile('book.epub', e, '')]) {
+      expect(shape(g)).toEqual([['front:preface', 'ಮುನ್ನುಡಿ'], ['body:chapter', 'ದಡ'], ['body:chapter', 'ಮಳೆ']]);
+      expect([meta(g).title, meta(g).author]).toEqual([T, 'ವಸುಧಾ ಕಿರಣ್']);
+      expect(figures(g)).toEqual(CLEAR);
+    }
   }, 120_000);
   it('a heading the book says nothing more about is not taken for it', async () => {
     const g = await word([['నది ఒడ్డున దీపం', true], ['ఊరి జ్ఞాపకం'], ...rest]);

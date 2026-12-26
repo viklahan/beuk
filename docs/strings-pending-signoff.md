@@ -36228,7 +36228,7 @@ look for.
 The least certain: brx, sat, mni-Mtei, ks, doi and kok. These words mean an epilogue or a conclusion, and are read like the
 afterword (after the last chapter of a book that numbers its chapters, kept as a page at the back under the writer's own name for it):
 उपसंहार, উপসংহার, ઉપસંહાર, ਉਪਸੰਹਾਰ, ଉପସଂହାର, முடிவுரை, ముగింపు, ఉపసంహారం, ಉಪಸಂಹಾರ, ഉപസംഹാരം, اختتامیہ. A native reader should
-say whether a book of theirs means a last chapter by it. New too: ಪ್ರಸ್ತಾವನೆ and ప్రస్తావన (a preface or a prologue), ಉಲ್ಲೇಖ
+say whether a book of theirs means a last chapter by it. New too: ಸೂಚಿ (the index at the back), ಪ್ರಸ್ತಾವನೆ and ప్రస్తావన (a preface or a prologue), ಉಲ್ಲೇಖ
 (the quotation before the first chapter).
 
 - **"by"** before a colon and a name (`INDIC_BY`: लेखक, লেখক, લેખક, ਲੇਖਕ, ଲେଖକ, ஆசிரியர், రచన, ಲೇಖಕ, രചന, مصنف, ليکڪ …) and **"a novel"**

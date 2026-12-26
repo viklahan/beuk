@@ -14,7 +14,8 @@ One chapter whose heading is missing or typed another way no longer changes the 
 as Chapter 4 and the first chapter as Chapter 7. If a chapter's heading lost its heading style, Beuk finds it by its number:
 the line "ಅಧ್ಯಾಯ ೯: …" between chapters 8 and 10 is Chapter ೯. A sentence that only begins with those words stays text. In a
 file with no heading styles at all, the lines "ಭಾಗ ೧: …", "ಭಾಗ ೨: …" are now the book's Parts, and so are "Part One: …" and
-"Part Two: …" in English.
+"Part Two: …" in English. A preface there is a preface, also where its name is an everyday word, such as "भूमिका". It used to come
+in as the dedication.
 
 If a heading says only "Chapter 3" and its title stands on the next line, the chapter takes that title. Beuk does this
 only when most of the book's other chapters have their titles in their headings. A date, a place or a sentence in that

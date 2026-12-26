@@ -43304,7 +43304,7 @@
         ["back", "appendix", true, "పదకోశం சொற்களஞ்சியம் அருஞ்சொற்பொருள் ಪದಕೋಶ പദകോശം ꯋꯥꯍꯩ_ꯄꯔꯤꯡ ᱥᱟᱵᱟᱫ_ᱛᱟᱹᱞᱠᱟᱹ"],
         /* an afterword. "Last word", "final talk" are a last chapter's title as well: read only in a book that counts its chapters. The words for an epilogue or a conclusion (उपसंहार, ముగింపు, முடிவுரை, اختتامیہ) stand with them: such a page keeps the writer's own name. */
         ["back", "appendix", "counted", "अंतिम_शब्द अन्तिम_शब्द पश्चलेख पश्चलेखः शेवटचा_शब्द निमाणें_उतर आखरी_गल्ल जोबथा_बाथ्रा শেষ_কথা શેષ_કથા છેલ્લી_વાત ਆਖ਼ਰੀ_ਸ਼ਬਦ ਆਖਰੀ_ਸ਼ਬਦ ଶେଷ_କଥା பின்னுரை చివరి_మాట చివరిమాట మలిమాట ಕೊನೆಯ_ಮಾತು ಹಿನ್ನುಡಿ പിൻകുറിപ്പ് അവസാന_വാക്ക് حرف_آخر آخری_بات آخری_کتھ آخري_لفظ ꯑꯔꯣꯏꯕ_ꯋꯥꯍꯩ ᱢᱩᱪᱟᱹᱫ_ᱠᱟᱛᱷᱟ उपसंहार उपसंहारः উপসংহার উপসংহাৰ ઉપસંહાર ਉਪਸੰਹਾਰ ଉପସଂହାର முடிவுரை ముగింపు ఉపసంహారం ಉಪಸಂಹಾರ ഉപസംഹാരം اختتامیہ"],
-        ["back", "appendix", false, "शब्दार्थ शब्दकोशः सोदोब_बिहुं শব্দার্থ শব্দাৰ্থ શબ્દકોશ શબ્દાર્થ ਸ਼ਬਦਾਵਲੀ ਸ਼ਬਦਕੋਸ਼ ଶବ୍ଦକୋଷ ଶବ୍ଦାର୍ଥ ಶಬ್ದಕೋಶ ശബ്ദകോശം لغت सूची शब्दसूची शब्दावली शब्दकोश दिन्थिफारि সূচী নির্দেশিকা নিৰ্দেশিকা শব্দকোষ সূচি સૂચિ ନିର୍ଘଣ୍ଟ சுட்டி సూచిక ಅನುಕ್ರಮಣಿಕೆ സൂചിക فرہنگ ꯏꯟꯗꯦꯛꯁ ᱥᱩᱪᱤ"],
+        ["back", "appendix", false, "शब्दार्थ शब्दकोशः सोदोब_बिहुं শব্দার্থ শব্দাৰ্থ શબ્દકોશ શબ્દાર્થ ਸ਼ਬਦਾਵਲੀ ਸ਼ਬਦਕੋਸ਼ ଶବ୍ଦକୋଷ ଶବ୍ଦାର୍ଥ ಶಬ್ದಕೋಶ ശബ്ദകോശം لغت सूची शब्दसूची शब्दावली शब्दकोश दिन्थिफारि সূচী নির্দেশিকা নিৰ্দেশিকা শব্দকোষ সূচি સૂચિ ନିର୍ଘଣ୍ଟ சுட்டி సూచిక ಅನುಕ್ರಮಣಿಕೆ ಸೂಚಿ സൂചിക فرہنگ ꯏꯟꯗꯦꯛꯁ ᱥᱩᱪᱤ"],
         /* a list of contents at the front of the book, an index at its back: the same word */
         ["both", "contents", true, "अनुक्रमणिका अनुक्रमणी विषयसूची विषय_सूची विषय-सूची অনুক্রমণিকা সূচিপত্র সূচীপত্র সূচীপত্ৰ અનુક્રમણિકા ਤਤਕਰਾ ସୂଚୀପତ୍ର பொருளடக்கம் విషయసూచిక విషయ_సూచిక ಪರಿವಿಡಿ ಅನುಕ್ರಮಣಿಕೆ ഉള്ളടക്കം فہرست_مضامین فہرست विषय_सूचीसभ विशय_सुची अन्तर्विषयाः فِہرِست فھرست ᱩᱱᱩᱫᱩᱜ ꯑꯌꯥꯎꯕꯁꯤꯡ"]
       ];
@@ -43518,7 +43518,9 @@
           if (r.h.kind !== "page") return;
           const at = zoneOf(r), page = r.h.page;
           if (counted(r) && !numbered) return;
-          if (!at || !(r.hash || r.joins || (alone(r) && (page.sure === true || (numbered && k > 0 && surely[at]))))) return;
+          /* "भूमिका" is a role as well, but alone on a line before the first numbered chapter, with a paragraph of prose under it, it is that page's name: its text came in as a dedication */
+          const opens = at === "front" && numbered && page.type === "preface" && !!next(k) && !next(k).hash && !next(k).h && next(k).words > 8 && /[.।॥۔!?…]["”’»)\]]*$/.test(next(k).t);
+          if (!at || !(r.hash || r.joins || (alone(r) && (page.sure === true || opens || (numbered && k > 0 && surely[at]))))) return;
           if (page.type === "contents") {
             if (at === "back") { out.set(r.i, Object.assign({}, r.h, { at, joins: r.joins, page: { kind: "back", type: "appendix" } })); return; }
             if (!r.joins) out.set(r.i, Object.assign({}, r.h, { at }));
@@ -44899,6 +44901,7 @@
         const h = String(heading || "").trim().replace(/^#{1,2}\s+/, "").trim();
         if (/^(?:chapter|part|book|act|volume)\b/i.test(h) || indicChapterNumber(h) || indicLabel(h) || !imTitleShape(h) || imFurniture(h)) return null;
         const ls = String(bodyText || "").split("\n").map((l) => l.trim()).filter(Boolean);
+        if (ls.length > 1 && imSameWords(ls[0], h)) ls.shift(); /* the title said again under itself, as an EPUB made without headings has it */
         if (!ls.length || ls.length > 3) return null;
         const by = imByline(ls[ls.length - 1]);
         let author = by;
