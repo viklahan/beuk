@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { LIMITS, oldFontsLangs } from '../src/routes/old-fonts-page.js';
+import { LIMITS, OLD_FONTS_OPEN, oldFontsLangs } from '../src/routes/old-fonts-page.js';
 import { legacyDocx, legacyPdf } from './legacy-fixture.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -67,6 +67,15 @@ describe('/old-fonts in a browser', () => {
     return { page, errors, asked, wide: () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth) as Promise<number>, done: () => context.close() };
   }
   const rescued = (page: Any) => page.innerText('.read') as Promise<string>;
+  /** What is kept for the studio: how many books, and whether there is a line for one. */
+  const waiting = (page: Any) => page.evaluate(() => new Promise((ok, no) => {
+    const db = indexedDB.open('beuk-bring', 1);
+    db.onerror = () => no(db.error);
+    db.onsuccess = () => {
+      const q = db.result.transaction('book').objectStore('book').count();
+      q.onsuccess = () => { db.result.close(); ok({ books: q.result, line: localStorage.getItem('beuk.bring.v1') !== null }); };
+    };
+  })) as Promise<{ books: number; line: boolean }>;
   const inHand = (page: Any) => page.evaluate(() => [...document.querySelectorAll('.ways b')].map((b) => b.textContent)) as Promise<string[]>;
 
   for (const width of [PHONE, LAPTOP]) {
@@ -190,11 +199,63 @@ describe('/old-fonts in a browser', () => {
     }
   });
 
+  test('a kept file nobody came for: the page deletes it after a day, and not before', { skip }, async () => {
+    const { page, done } = await open(LAPTOP);
+    try {
+      for (const [hours, left] of [[23.9, 1], [24.1, 0]] as const) {
+        await page.evaluate((h: number) => new Promise((ok) => {
+          const db = indexedDB.open('beuk-bring', 1);
+          db.onupgradeneeded = () => db.result.createObjectStore('book');
+          db.onsuccess = () => {
+            const tx = db.result.transaction('book', 'readwrite');
+            tx.objectStore('book').put({ file: new File(['x'], 'a.pdf'), fonts: [] }, 'book');
+            tx.oncomplete = () => { db.result.close(); localStorage.setItem('beuk.bring.v1', JSON.stringify({ name: 'a.pdf', at: Date.now() - h * 3_600_000 })); ok(null); };
+          };
+        }), hours);
+        await page.reload();
+        await page.waitForSelector('.ways');
+        assert.deepEqual(await waiting(page), { books: left, line: left === 1 }, `${hours} hours old`);
+      }
+    } finally {
+      await done();
+    }
+  });
+
+  test('a browser with no room: the file is not half kept, and the visitor is told', { skip }, async () => {
+    // either half fails: the line that says a book is there, or the book itself (its database)
+    for (const half of ['line', 'book']) {
+      const { page, done } = await open(LAPTOP);
+      try {
+        await page.setInputFiles('#file', word());
+        await page.waitForSelector('.whole a.btn', { timeout: 170_000 });
+        await page.evaluate((h: string) => {
+          Object.assign(h === 'line' ? Storage.prototype : IDBObjectStore.prototype, { [h === 'line' ? 'setItem' : 'put']() { throw new DOMException('full', 'QuotaExceededError'); } });
+        }, half);
+        await page.click('.whole a.btn');
+        await page.waitForFunction(() => /could not keep the file/.test(document.querySelector('.whole')!.textContent!));
+        assert.deepEqual(await waiting(page), { books: 0, line: false }, half);
+      } finally {
+        await done();
+      }
+    }
+  });
+
   test('every language on a phone: its own direction, nothing off the side, no error', { skip }, async () => {
+    // the open ones, and Arabic, opened for this test: the page is to work from right to left the day it opens
+    const parked = OLD_FONTS_OPEN.includes('ar') ? [] : ['ar'];
+    OLD_FONTS_OPEN.push(...parked);
+    try {
+      await everyLanguage();
+    } finally {
+      OLD_FONTS_OPEN.splice(OLD_FONTS_OPEN.length - parked.length);
+    }
+  });
+  async function everyLanguage() {
     for (const lang of oldFontsLangs()) {
       const { page, errors, wide, done } = await open(PHONE, `/old-fonts/${lang}`);
       try {
         assert.ok((await wide()) <= 0, `${lang} runs ${await wide()} px off the side`);
+        assert.equal(await page.evaluate(() => document.documentElement.lang), lang);
         assert.equal(await page.evaluate(() => getComputedStyle(document.body).direction), lang === 'ar' ? 'rtl' : 'ltr', lang);
         // no line of the script left without its words
         assert.doesNotMatch(await page.innerText('main'), /\{\w+\}|undefined|oldfonts\./, lang);
@@ -203,5 +264,5 @@ describe('/old-fonts in a browser', () => {
         await done();
       }
     }
-  });
+  }
 });

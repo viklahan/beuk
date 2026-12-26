@@ -1,5 +1,5 @@
 title: Privacy
-updated: 2026-12-24
+updated: 2026-12-26
 note: Drafted from the code on 2026-10-25 (docs/privacy-inventory.md has the file:line evidence for every statement). Not legal advice. Review with a lawyer before relying on it.
 ===
 # How Beuk handles your data
@@ -24,6 +24,14 @@ For anything on this page, write to {{contact}}.
 The studio saves your book in your browser's own storage (IndexedDB), on the device you're using. The studio also keeps a few small settings in your browser: your theme, interface language, sidebar layout, Zen scene and sound, your local writing log and streak, and the links of any reading copies you've shared. None of this is sent anywhere while you're signed out. Clearing your browser's site data removes it, and so can the browser itself when the device runs short of space, which is why the studio suggests exporting a backup now and then.
 
 Backup files (`.beuk-backup.json`) and exports (EPUB, Word, Markdown, HTML, print files) are files you download. Where you keep them is up to you, and Beuk doesn't see them.
+
+## Books in old Indian fonts
+
+[The page for books typed in old Indian fonts](/old-fonts) reads the file you choose in your own browser and doesn't send it anywhere. It keeps the file only if you press **Bring the whole book into Beuk**.
+
+- **What the button keeps:** the file, any font files you added to it, the file's name and the time. They're kept in your browser's own storage, on your device, so the studio can offer you the book after you sign up. If you read the page in Hindi or Marathi and haven't chosen a language for the studio, the button also sets that one, and it stays set.
+- **What reaches Beuk:** nothing, until you've signed up or signed in and brought the book in. After that it's a book in the studio like any other.
+- **When the kept file is deleted:** as soon as you say no to the studio's offer, or when the import ends, even if you cancelled it or it didn't work. If you never answer, it's deleted the next time you open the studio or the old-fonts page once a day has passed. If you open neither, it stays until your browser's site data is cleared.
 
 ## With an account: what the server keeps
 
@@ -169,6 +177,7 @@ The studio loads no scripts from anyone else: its libraries are served from Beuk
 ## How long things are kept
 
 - **Account, books, exports, authorship stamps, streak, checks, reading copies and comments:** until you delete them, or until the account is deleted.
+- **A file the old-fonts page keeps, in your own browser:** until you say no to it or the studio's import of it ends. Otherwise until you next open the studio or that page after a day.
 - **Sign-in sessions, with their device labels:** up to {{sessiondays}} days. Expired ones are cleared automatically.
 - **Two-step key and recovery codes:** until you turn two-step sign-in off, or until the account is deleted. A two-step setup you started but didn't finish keeps its key until you start again (which replaces it), until you finish (it then becomes the key two-step uses), or until the account is deleted.
 [[if byok]]

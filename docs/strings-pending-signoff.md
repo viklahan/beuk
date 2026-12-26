@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-26 (sections 88 and 89 added: the free page /old-fonts, 128 keys, and the studio's offer of the book it kept, 4 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
+Last updated 2026-12-26 (section 88: 12 of its 14 languages parked, Hindi and Marathi open). Before that: 2026-12-26 (sections 88 and 89 added: the free page /old-fonts, 128 keys, and the studio's offer of the book it kept, 4 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
 Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
 Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
@@ -36192,7 +36192,11 @@ for both keys.
 - **ja** 日本語 *(UNSIGNED)*: `数式 {n} 件を 1 行の文字にしました:分数は a/b、根号は √`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 个公式排成一行文字:分数写作 a/b,根号用 √`
 
-## 88. The free page /old-fonts (128 keys, new, 2026-12-26 — all 14 non-English packs UNSIGNED)
+## 88. The free page /old-fonts (128 keys, new, 2026-12-26 — all 14 non-English packs UNSIGNED; 12 of them PARKED)
+
+**Parked (V, 2026-12-26): es, fr, de, it, pt, nl, pl, ru, tr, ar, ja and zh-Hans.** The page opens in English, Hindi and Marathi
+only. The parked drafts below are kept but shown to nobody. Each needs V's sign-off before its code goes into `OLD_FONTS_OPEN`
+(`src/routes/old-fonts-page.ts`), which opens it. The studio's strings in section 89 are not parked.
 
 Drafts by Claude, written by hand and not read by a native speaker. No translation service or API was called. Source:
 `src/i18n/site/oldfonts.json`. The page is made for readers of Hindi and Marathi: those two want a native reader first. The figures

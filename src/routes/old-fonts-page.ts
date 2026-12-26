@@ -13,7 +13,8 @@ import { clientDir, SITE_FOOT, SITE_HOME_HREF, SITE_ICON_HTML, SITE_NAV } from '
  * into the studio. The reading is the studio's own import (src/legacy, src/legacy-import), in the same worker.
  *
  *   GET /old-fonts                  the page, in the visitor's language (words: src/i18n/site/oldfonts.json)
- *   GET /old-fonts/:lang            the same in one language, at an address of its own for search and for sharing
+ *   GET /old-fonts/:lang            the same in one language, at an address of its own for search and for sharing; a parked
+ *                                   language (OLD_FONTS_OPEN) redirects to the English one
  *   GET /old-fonts/old-fonts.css, .js, sample.js    its look, its script, its sample (client/old-fonts/)
  *   GET /old-fonts/reader.js        the worker (client/assets/legacyrescue.js) under a policy of its own
  *
@@ -61,8 +62,18 @@ const ASKED = [
 const NAMES: Record<string, string> = { en: 'English', hi: 'हिन्दी', mr: 'मराठी', es: 'Español', fr: 'Français', de: 'Deutsch', it: 'Italiano', pt: 'Português', nl: 'Nederlands', pl: 'Polski', ru: 'Русский', tr: 'Türkçe', ar: 'العربية', ja: '日本語', 'zh-Hans': '简体中文' };
 const FIRST = ['hi', 'mr', 'en'];
 
-/** The languages the page has in full, English first: each has its own address. */
-export const oldFontsLangs = (): string[] => siteStrings().langsOf(OLD_FONTS_FEATURES);
+/**
+ * The languages the page is open in, English first (V, 2026-12-26: English, Hindi and Marathi). The other translations in
+ * oldfonts.json are parked: no address, menu, hreflang, sitemap line or browser setting leads to one, and /old-fonts/<parked>
+ * goes to the English page. Adding a code here opens that language everywhere.
+ */
+export const OLD_FONTS_OPEN: string[] = ['en', 'hi', 'mr'];
+
+/** The open languages the page has in full: each has its own address. */
+export const oldFontsLangs = (): string[] => {
+  const full = siteStrings().langsOf(OLD_FONTS_FEATURES);
+  return OLD_FONTS_OPEN.filter((l) => full.includes(l));
+};
 /** English is /old-fonts itself for search; /old-fonts/en is for a reader whose browser asks for another language. */
 export const oldFontsPath = (lang: string): string => (lang === 'en' ? '/old-fonts' : `/old-fonts/${lang}`);
 
@@ -209,14 +220,17 @@ export function oldFontsPageRoutes(config: Config): Router {
   };
   router.get(['/old-fonts', '/old-fonts/'], (req, res, next) => {
     try {
-      return send(res, pickLang(req, res, OLD_FONTS_FEATURES, { secure: config.cookieSecure }).lang);
+      return send(res, pickLang(req, res, OLD_FONTS_FEATURES, { secure: config.cookieSecure, only: OLD_FONTS_OPEN }).lang);
     } catch (err) {
       return next(err);
     }
   });
   router.get('/old-fonts/:lang', (req, res, next) => {
     try {
-      return oldFontsLangs().includes(req.params.lang) ? send(res, req.params.lang) : next();
+      const { lang } = req.params;
+      if (oldFontsLangs().includes(lang)) return send(res, lang);
+      // parked: 302, since the address is to come back. To /en, not the bare address, which might answer in Hindi
+      return siteStrings().langsOf(OLD_FONTS_FEATURES).includes(lang) ? res.redirect(302, '/old-fonts/en') : next();
     } catch (err) {
       return next(err);
     }

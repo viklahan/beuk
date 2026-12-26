@@ -460,7 +460,7 @@ function kept(work) {
       const db = open.result, tx = db.transaction(KEPT.store, 'readwrite');
       tx.oncomplete = () => { db.close(); done(); };
       tx.onabort = tx.onerror = () => { db.close(); fail(tx.error); };
-      work(tx.objectStore(KEPT.store));
+      try { work(tx.objectStore(KEPT.store)); } catch (e) { fail(e); tx.abort(); }
     };
   });
 }
@@ -472,13 +472,16 @@ function bring() {
     e.preventDefault();
     try {
       const fonts = await Promise.all(held.fonts.map(async (f) => ({ name: f.name.replace(/\.\w+$/, ''), data: new Uint8Array(await f.arrayBuffer()) })));
-      await kept((s) => s.put({ file: held.file, fonts }, 'book'));
+      // the line first: a file is never kept without the line that has it deleted
       localStorage.setItem(KEPT.line, JSON.stringify({ name: held.file.name, at: Date.now() }));
+      await kept((s) => s.put({ file: held.file, fonts }, 'book'));
       // the studio opens in the language of this page, unless this browser already has one chosen there
       if (DATA.lang !== 'en' && !localStorage.getItem('beuk.uiLang.v1')) localStorage.setItem('beuk.uiLang.v1', DATA.lang);
       location.assign(go.href);
     } catch {
-      // no room, or a private window that keeps nothing
+      // no room, or a private window that keeps nothing: nor is a book from an earlier press left behind
+      try { localStorage.removeItem(KEPT.line); } catch { /* no storage at all */ }
+      await kept((s) => s.delete('book')).catch(() => {});
       go.dataset.kept = 'no';
       go.href = '/studio?signup';
       go.textContent = say('openBeuk');

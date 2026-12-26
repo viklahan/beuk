@@ -8581,13 +8581,18 @@ place on the page.
   the ways round that. Limits: 100 MB, 1,500 pages, and the unpacked size of a .docx (`src/legacy-import/zip.ts`).
 - **Saying no.** `no.<reason>.h` and `.p` in `src/i18n/site/oldfonts.json`, one pair per way to fail. Over 60% of words to check is
   "not read"; over 25% shows a warning above the text. Both numbers were set by hand on the practice files, not measured.
-- **The way into the studio.** The button writes the file, and any font files added to it, to IndexedDB `beuk-bring`, and a line
-  with its name and time to localStorage `beuk.bring.v1`, then opens `/studio?signup&then=bring`. `studio/src/import/bring.ts` asks once
-  someone is signed in, hands the file to the normal import and deletes the copy, also on "no". After a day either side deletes it
-  when it is next opened. No code runs while both are closed, so the copy can stay longer than a day: the page says so. 1.0's page
-  (`client/index.html` on its own) does not ask.
-- **Languages.** `/old-fonts` picks the visitor's language, `/old-fonts/<code>` is that language's own address, with `hreflang` and a
-  line in the sitemap. A language counts once it has every key. The page has its own copies of the site menu's words
+- **The way into the studio.** The button writes a line with the file's name and the time to localStorage `beuk.bring.v1`, then the
+  file, and any font files added to it, to IndexedDB `beuk-bring`, and opens `/studio?signup&then=bring`. If either write fails, both
+  are removed. `studio/src/import/bring.ts` asks once the sign-up form is closed (signed up or not), hands the file to the normal
+  import and deletes the copy when that ends, however it ends, and on "no". After a day either side deletes it when it is next
+  opened. No code runs while both are closed, so the copy can stay longer than a day: the page says so. 1.0's page
+  (`client/index.html` on its own) does not ask. `content/legal/privacy.md`, "Books in old Indian fonts", states all of this: change
+  the two together.
+- **Languages.** Open in English, Hindi and Marathi: `OLD_FONTS_OPEN` in `src/routes/old-fonts-page.ts`. `/old-fonts` picks the
+  visitor's language among those, `/old-fonts/<code>` is that language's own address, with `hreflang` and a line in the sitemap. The
+  other 12 translations in `src/i18n/site/oldfonts.json` are parked (V, 2026-12-26): named nowhere, and `/old-fonts/<parked>` answers
+  302 to `/old-fonts/en`. Adding a code to that list opens the language everywhere, provided it has every key. A new key still needs
+  all 14 translations, parked ones too. The page has its own copies of the site menu's words
   (`oldfonts.nav.*`), because `site.json` is English only; a test holds the English ones equal.
 - **Placing words** (`src/legacy-import/words.ts`) follows the converter's own record of which codes made which word
   (`Rescue.made`). It used to compare the two texts, and stopped the studio's import too when they differed in order.

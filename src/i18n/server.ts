@@ -303,10 +303,11 @@ function readCookieValue(req: Request, name: string): string | null {
  *   3. the request's Accept-Language, best supported match first;
  *   4. English.
  * When the page can be shown in more than one language its answer varies by those headers, and says so.
+ * `only`: the languages the page is open in, when it is not open in all that its features carry (/old-fonts).
  */
-export function pickLang(req: Request, res: Response | null, features: readonly string[], opts: { secure?: boolean } = {}): PageLang {
+export function pickLang(req: Request, res: Response | null, features: readonly string[], opts: { secure?: boolean; only?: readonly string[] } = {}): PageLang {
   const strings = current;
-  const supported = strings.langsOf(features);
+  const supported = strings.langsOf(features).filter((l) => !opts.only || opts.only.includes(l));
   const done = (lang: string): PageLang => ({ lang, dir: langDir(lang) });
   if (res && supported.length > 1) res.vary('Accept-Language').vary('Cookie');
 

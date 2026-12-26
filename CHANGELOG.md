@@ -13,12 +13,13 @@ holds it, and as rescued. You can copy that text or save it as .txt, without an 
 words and the words to check in the whole book.
 
 The file is read in your browser, and the page cannot send it anywhere. If you choose to bring the whole book into Beuk, the
-page keeps the file in that browser while you sign up, and the studio then offers to import it. The copy is deleted once the
-book is in, or when you say no. A copy nobody asks for is deleted when you next open Beuk or the page after a day.
+page keeps the file in that browser while you sign up, and the studio then offers to import it. The copy is deleted when the
+import ends, or when you say no. A copy nobody asks for is deleted when you next open the studio or the page after a day. The
+privacy page now says so too.
 
 It cannot read a scan, or any script but Devanagari, and Sanskrit verse is its weak spot. When it cannot read a file it says
-why and what to do. The page is in all fifteen languages of Beuk's interface. No native reader has checked the translations
-yet, so please tell us if a line is wrong.
+why and what to do. The page is in English, Hindi and Marathi. Native readers are
+still checking the Hindi and Marathi, so please tell us if a line is wrong.
 
 Bringing such a book into the studio used to stop on some files with "the converted text and the file part ways". It no longer
 does.

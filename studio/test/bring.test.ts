@@ -73,6 +73,18 @@ describe('a book brought from /old-fonts', () => {
     expect(await bringTake()).toBeNull();
   });
 
+  it('an import that fails or is cancelled deletes the copy too, as the privacy page says', async () => {
+    // (a cancelled import ends like any other: handleImportFile says it and returns)
+    for (const bring of [async () => Promise.reject(new Error('could not be read')), async () => undefined]) {
+      await keep({ file: file(), fonts: [] }, { name: 'katha.pdf', at: Date.now() });
+      bringOffer({ ask: async () => true, busy: () => false, bring }, 5);
+      await wait();
+      expect(localStorage.getItem(BRING_KEY)).toBeNull();
+      expect(await bringTake()).toBeNull();
+      bringReset();
+    }
+  });
+
   it('older than a day, or with a line that is not ours, it is deleted unasked', async () => {
     for (const line of [{ name: 'katha.pdf', at: Date.now() - BRING_DAY - 1 }, { name: 'katha.pdf', at: Date.now() + BRING_DAY }, '{', { name: 7 }]) {
       await keep({ file: file(), fonts: [] }, line);
