@@ -246,6 +246,20 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     }
   });
 
+  test('a title is not divided, but for a word that no line holds', async () => {
+    const heads = ['Extraordinary circumstances surrounding unparliamentary representation', 'The administration of incomprehensible responsibilities', 'Characteristically uncompromising correspondence notwithstanding'];
+    const h2 = (t: string) => `<h2 style="font-size: 2em; text-align: center">${t}</h2>` + paras(2, t.length);
+    const body = CHAPTERS.replace('</section>', heads.map(h2).join('') + '</section>');
+    const whole = (pages: string[]) => heads.join(' ').split(' ').filter((w) => pages.join(' ').includes(w)).length, all = heads.join(' ').split(' ').length;
+    assert.ok(whole((await print(doc(body))).pages) < all, 'the browser divides one of these');
+    const set = await print(doc(body, { head: META() }));
+    assert.match(set.typeset!, /^set=3; paragraphs/);
+    assert.equal(whole(set.pages), all);
+    const long = await print(doc(CHAPTERS.replace('</section>', h2('Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft') + '</section>'), { head: META() }));
+    assert.match(long.typeset!, /^set=3; paragraphs/);
+    assert.ok(words(long.pages).includes('Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft'));
+  });
+
   test('a note stands at the foot of its reference\'s page', async () => {
     const whole = await print(doc(CHAPTERS, { head: META() + NOTES }));
     assert.match(whole.typeset!, /^set=[23]; paragraphs/, 'and every line has its letters\' true width (no "unscaled")');

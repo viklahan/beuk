@@ -2444,6 +2444,7 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
           if (s.notes.heights.some((h) => h == null)) throw new Unsupported("note");
           for (const x of all(el, ".endnotes.fn-page")) x.style.display = "none";
         }
+        for (const x of all(el, "h1, h2, h3, h4, h5, h6, .chapter-subtitle")) if (getComputedStyle(x).getPropertyValue("hyphens") === "auto") x.style.setProperty("hyphens", "manual");
         divided.set(s.id, holdLongWords(el, g, o, longOf));
         if (typeof tooWide(el, g, rtl) === "number") throw new Unsupported("wide");
         const reader = new Reader(el, g, o, m, langOf, new Set(s.notes ? s.notes.refs : []), firsts);
