@@ -504,7 +504,9 @@ export function notesDoc(html, cfg, notes, room = null) {
     '.fn-wrap:last-child { break-after: auto; }',
     ...(room ? [
       // (Chromium cuts a page's ink off at its page area: the white is the note's own, on every page of it)
-      '.fn-wrap { width: auto; padding: ' + around + 'pt; -webkit-box-decoration-break: clone; box-decoration-break: clone; }',
+      '.fn-wrap { box-sizing: content-box; padding: ' + around + 'pt; -webkit-box-decoration-break: clone; box-decoration-break: clone; }',
+    ] : []),
+    ...(room && room.noteLine ? [
       '.beuk-fn-doc .fn-note { line-height: ' + cfg.noteLine + 'pt !important; orphans: 1 !important; widows: 1 !important; }',
       // room for one line and not for two
       ...['', ':left', ':right'].map((side) => '@page fn-line' + side + ' { size: ' + width + 'pt ' + (cfg.noteLine * 1.5 + 2 * around) + 'pt; margin: 0; ' + boxes + ' }'),
@@ -516,7 +518,7 @@ export function notesDoc(html, cfg, notes, room = null) {
   const items = notes.map((n, i) => {
     ids.push('fnn-' + i, 'fnne-' + i);
     return '<div class="fn-wrap"><div class="fn-note" id="fnn-' + i + '">' + n.body + '</div><div id="fnne-' + i + '" style="height:0"></div></div>';
-  }).join('') + (room ? room.lines : []).map((i) => {
+  }).join('') + (room && room.lines ? room.lines : []).map((i) => {
     ids.push('fnl-' + i, 'fnle-' + i);
     return '<div class="fn-wrap fn-lines"><div class="fn-note"><span id="fnl-' + i + '">' + ZWSP + '</span>' + notes[i].body.replace(/\sid="[^"]*"/g, '') + '<span id="fnle-' + i + '">' + ZWSP + '</span></div></div>';
   }).join('');
@@ -627,8 +629,11 @@ export function inkRoom(ink, cfg, heights) {
   const over = Math.max(0, above - (noteLine - cfg.noteLine) / 2);
   const lines = [];
   heights.forEach((h, i) => { if (Math.round(h.h / cfg.noteLine) > 1 && isFinite(h.h)) lines.push(i); });
-  return { noteLine, sep: Math.max(noteLine, Math.ceil(((over + 1) / RULE_AT) * 10) / 10), around: Math.ceil(noteLine * 2), lines };
+  return { noteLine, sep: Math.max(noteLine, Math.ceil(((over + 1) / RULE_AT) * 10) / 10), around: whiteOf(noteLine), lines };
 }
+/** The white around a note's own page: two lines, in whole px, so that
+ *  nothing in it falls on other dots than it would without. */
+const whiteOf = (noteLine) => Math.ceil(noteLine * 2 / 3) * 3;
 const RULE_AT = 0.45;
 
 /** Every named destination in a PDF: its page and its depth below the
@@ -1097,8 +1102,10 @@ export async function measureNotes({ html, render, ink = null }) {
   const secs = sectionSlices(html).map((sec) => ({ sec, notes: sectionNotes(sec.html) })).filter((s) => s.notes.length);
   if (!secs.length) return null;
   const all = secs.flatMap((s) => s.notes);
-  let notesPdf = await render(notesDoc(html, cfg, all));
-  let heights = noteHeights((await readDests(notesPdf)).dests, all.length);
+  // (white around each from the start: a raised number reaches out of the first line in any script)
+  const around = whiteOf(cfg.noteLine);
+  let notesPdf = await render(notesDoc(html, cfg, all, { around }));
+  let heights = noteHeights((await readDests(notesPdf)).dests, all.length).map((h) => ({ ...h, around, lines: null }));
   const room = inkRoom(ink ? await ink().catch(() => null) : null, cfg, heights);
   if (room) {
     cfg = { ...cfg, noteLine: room.noteLine, sep: room.sep };
@@ -1364,8 +1371,10 @@ export async function stampFootnotes(pdfBytes, notesPdfBytes, sections, cfg, str
         else for (let k = f.from; k < f.to; k++) await draw(n.lines + k, y - (k - f.from) * cfg.noteLine, cfg.noteLine);
       } else {
         const top = H - n.top - f.from * cfg.noteLine;
-        const emb = await doc.embedPage(sp, { left: n.around || 0, bottom: top - h, right: (n.around || 0) + cfg.colW, top });
-        page.drawPage(emb, { x: x0, y: y - h });
+        // (one divided between lines that keep apart is cut there, and nowhere else)
+        const side = n.around || 0, over = f.from === 0 ? side : 0, under = f.to * cfg.noteLine > n.h - 1 ? side : 0;
+        const emb = await doc.embedPage(sp, { left: 0, bottom: top - h - under, right: 2 * side + cfg.colW, top: top + over });
+        page.drawPage(emb, { x: x0 - side, y: y - h - under });
       }
       if (f.from === 0) name(ids[f.note], page, x0, Math.round(y * 100) / 100);
       y -= h;

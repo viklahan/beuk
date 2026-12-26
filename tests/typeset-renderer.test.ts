@@ -526,15 +526,15 @@ describe('the ink of the notes', { skip }, () => {
       return now;
     } finally { await p.close(); }
   };
-  /** How many dots of ink `a` has where `b` has none within `reach` dots, and the other way round, and `a` has in all. */
-  const apart = async (a: string, b: string, reach = 2): Promise<[number, number, number]> => {
+  /** (`side`: the left and right of the window that is not the page.) How many dots of ink `a` has where `b` has none within `reach` dots, and the other way round, and `a` has in all. */
+  const apart = async (a: string, b: string, reach = 2, side = 110): Promise<[number, number, number]> => {
     const p = await browser.newPage();
     try {
       return await p.evaluate(`(async () => {
         const ink = async (b64) => { const i = new Image(); i.src = 'data:image/png;base64,' + b64; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0);
           const d = x.getImageData(0, 0, c.width, c.height).data, at = (n) => (d[n * 4] + d[n * 4 + 1] + d[n * 4 + 2]) / 3; return { w: c.width, h: c.height, at }; };
         const [a, b] = [await ink('${a}'), await ink('${b}')];
-        const lone = (p, q) => { let n = 0, all = 0; for (let y = 12; y < p.h - 2; y++) for (let x = 210; x < p.w - 210; x++) { if (p.at(y * p.w + x) > 90) continue; all++; let near = false; for (let dy = -${reach}; dy <= ${reach} && !near; dy++) for (let dx = -${reach}; dx <= ${reach}; dx++) if (q.at((y + dy) * p.w + x + dx) < 170) { near = true; break; } if (!near) n++; } return [n, all]; };
+        const lone = (p, q) => { let n = 0, all = 0; for (let y = 12; y < p.h - 2; y++) for (let x = ${side}; x < p.w - ${side}; x++) { if (p.at(y * p.w + x) > 90) continue; all++; let near = false; for (let dy = -${reach}; dy <= ${reach} && !near; dy++) for (let dx = -${reach}; dx <= ${reach}; dx++) if (q.at((y + dy) * p.w + x + dx) < 170) { near = true; break; } if (!near) n++; } return [n, all]; };
         const [x, all] = lone(a, b), [y] = lone(b, a); return [x, y, all]; })()`);
     } finally { await p.close(); }
   };
@@ -587,13 +587,23 @@ describe('the ink of the notes', { skip }, () => {
     }
   });
 
-  test('notes whose letters keep to their lines are set and drawn as they always were', async () => {
-    const html = inkBook('en', null, ['The harbour book, kept in “Quay Street”, Âge Édition, folio (12).', 'A second note, long enough to run over the end of its line and on to the next: pages, quires, gatherings and signatures, all of them (jugged).']);
-    const { cfg, heights } = await stamped(html, new Map([[0, [0, 1]]]), 1);
+  test('notes whose letters keep to their lines are set as they always were, with the whole of their raised number', async () => {
+    // (five lines: they end on whole px, where the browser would set them too)
+    const texts = ['The harbour book, kept in “Quay Street”, Âge Édition, folio (12), long enough to run over the end of its line and on to the next: ' + 'pages, quires, gatherings and signatures, all of them (jugged); '.repeat(4) + 'and so on.'];
+    const html = inkBook('en', null, texts).replace('<sup>1</sup>', '<sup>68</sup>').replace("body { font-family:", `@font-face { font-family: Ink; src: url(data:font/woff2;base64,${readFileSync(path.join(REPO, 'client/assets/fonts/ebgaramond/ebgaramond-latin-normal-400_500_600.woff2')).toString('base64')}); }\nbody { font-family: Ink,`);
+    const { pdf, cfg, heights, placement } = await stamped(html, new Map([[0, [0]]]), 1);
     assert.equal(cfg.noteLine, INK.noteLine);
-    assert.ok(heights.every((h: { around?: number }) => h.around === undefined));
+    assert.equal(cfg.sep, fn.footnoteConfig(html).sep);
+    assert.ok(heights.every((h: { lines?: number | null }) => h.lines == null), 'none set line by line');
+    // the note on its page, printed there with nothing to cut it
+    assert.deepEqual(placement.map((p: { frags: Array<{ to: number }> }) => p.frags.map((f) => f.to)), [[5]]);
+    const top = INK.trimH - (INK.bottom + placement[0].area - cfg.sep), notes = fn.sectionNotes(html);
+    const ideal = await paper(html.replace('</head>', `<style>@page { size: ${INK.trimW}pt ${INK.trimH}pt; margin: 0; } html, body { margin: 0; }</style></head>`)
+      .replace(/<body>[\s\S]*<\/body>/, `<body class="beuk-fn-doc"><div style="position: relative; height: ${INK.trimH - 2}pt"><div style="position: absolute; left: 45pt; width: 306pt; top: ${top}pt">${notes.map((n: { body: string }) => `<div class="fn-note">${n.body}</div>`).join('')}</div>
+      <div style="position: absolute; left: 45pt; width: ${306 * 0.3}pt; height: .5pt; background: #000; top: ${top - cfg.sep * 0.45 - 0.25}pt"></div></div></body>`));
+    const [lost, extra, ink] = await apart(await picture(ideal), await picture(await onePage(pdf, 0)), 1);
+    assert.ok(ink > 2000 && lost === 0 && extra === 0, `of ${ink} dots of ink ${lost} cut, ${extra} that belong to nothing here`);
   });
-
   /** Two pages of 270 pt, the first full to its foot with one `line` as its last, the second opening with another; a box
    *  with a cut of its own between. `open`: printed with nothing in the margins to cut them. */
   const twoPages = (lang: string, line: string, open = false) => `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><style>${lang === 'ur' ? `@font-face { font-family: Ink; src: url(data:font/ttf;base64,${readFileSync(path.join(REPO, 'client/assets/fonts', FACES.ur[1])).toString('base64')}); }` : ''}
@@ -613,9 +623,9 @@ describe('the ink of the notes', { skip }, () => {
     let cut = 0;
     for (const k of [0, 1]) {
       const whole = await picture(await onePage(ideal, k));
-      const [lost, extra, ink] = await apart(whole, await picture(await onePage(got, k)));
+      const [lost, extra, ink] = await apart(whole, await picture(await onePage(got, k)), 2, 210);
       assert.ok(ink > 2000 && lost <= ink * 0.001 && extra <= ink * 0.001, `page ${k + 1}: of ${ink} dots of ink ${lost} cut, ${extra} of the other page`);
-      const [before, foreign] = await apart(whole, await picture(await onePage(raw, k)));
+      const [before, foreign] = await apart(whole, await picture(await onePage(raw, k)), 2, 210);
       cut += before + foreign;
     }
     assert.ok(cut > 40, `as Chromium prints it ${cut} dots are out of place: else this shows nothing`);
