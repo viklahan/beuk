@@ -41,9 +41,11 @@ function emptyPdf(pages: number): string {
   return `${out}xref\n0 ${at.length + 1}\n0000000000 65535 f \n${at.map((n) => `${String(n).padStart(10, '0')} 00000 n \n`).join('')}trailer<</Size ${at.length + 1}/Root 1 0 R>>\nstartxref\n${out.length}\n%%EOF`;
 }
 
-describe('/old-fonts in a browser', { skip }, () => {
+// each test is skipped by itself: a skipped group counts as "skipped 0", which CI would take for a full run
+describe('/old-fonts in a browser', () => {
   let server: Any, browser: Any;
   before(async () => {
+    if (!pw) return;
     const { startServer } = await import(pathToFileURL(path.join(ROOT, 'studio', 'e2e', 'serve.mjs')).href) as Any;
     server = await startServer({ repo: ROOT, api: true });
     browser = await pw.chromium.launch({ headless: true, ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
@@ -68,7 +70,7 @@ describe('/old-fonts in a browser', { skip }, () => {
   const inHand = (page: Any) => page.evaluate(() => [...document.querySelectorAll('.ways b')].map((b) => b.textContent)) as Promise<string[]>;
 
   for (const width of [PHONE, LAPTOP]) {
-    test(`${width} px: the sample is there at once and nothing heavy with it; a PDF is read, looked through, copied and saved`, async () => {
+    test(`${width} px: the sample is there at once and nothing heavy with it; a PDF is read, looked through, copied and saved`, { skip }, async () => {
       const { page, errors, asked, wide, done } = await open(width);
       try {
         assert.match(await rescued(page), /दिवाळी सणावर संक्रांत/);
@@ -106,7 +108,7 @@ describe('/old-fonts in a browser', { skip }, () => {
     });
   }
 
-  test("a stranger's file: what it is called and what it says are words, never the page's own code", async () => {
+  test("a stranger's file: what it is called and what it says are words, never the page's own code", { skip }, async () => {
     // the fixture's English line, for markup of the same length
     const bytes = Buffer.from(legacyDocx()), line = 'Printed at the old press, 1987.', evil = 'Printed at the &lt;b&gt;press 1';
     assert.equal(evil.length, line.length);
@@ -125,7 +127,7 @@ describe('/old-fonts in a browser', { skip }, () => {
     }
   });
 
-  test('the work ends when the visitor says so, and neither the page nor its reader can send anything', async () => {
+  test('the work ends when the visitor says so, and neither the page nor its reader can send anything', { skip }, async () => {
     const { page, done } = await open(PHONE);
     try {
       const started = page.waitForEvent('worker');
@@ -147,7 +149,7 @@ describe('/old-fonts in a browser', { skip }, () => {
     }
   });
 
-  test('a file it cannot read: what happened, what to do, and the way back', async () => {
+  test('a file it cannot read: what happened, what to do, and the way back', { skip }, async () => {
     const { page, errors, done } = await open(PHONE);
     try {
       const says = async (files: Any, head: string) => {
@@ -167,7 +169,7 @@ describe('/old-fonts in a browser', { skip }, () => {
     }
   });
 
-  test('on to the studio: the file waits in this browser under the name the studio looks for', async () => {
+  test('on to the studio: the file waits in this browser under the name the studio looks for', { skip }, async () => {
     const { page, errors, done } = await open(LAPTOP, '/old-fonts/hi');
     try {
       await page.setInputFiles('#file', word());
@@ -188,7 +190,7 @@ describe('/old-fonts in a browser', { skip }, () => {
     }
   });
 
-  test('every language on a phone: its own direction, nothing off the side, no error', async () => {
+  test('every language on a phone: its own direction, nothing off the side, no error', { skip }, async () => {
     for (const lang of oldFontsLangs()) {
       const { page, errors, wide, done } = await open(PHONE, `/old-fonts/${lang}`);
       try {
