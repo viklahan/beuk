@@ -8542,6 +8542,36 @@ After a change in `src/legacy*` run `npm run legacy` (`tests/legacy-import.test.
 worker serves assets cache-first: once this has shipped, a change to these files also needs `BEUK_CACHE` moved on in
 `client/assets/sw.js`. Not read: .doc, .rtf, .odt and HTML in such fonts, scripts other than Devanagari, sideways text.
 
+## The old-font page: /old-fonts (2026-12-26)
+
+`src/routes/old-fonts-page.ts` sends the page, `client/old-fonts/old-fonts.js` is its script. The reading is the studio's import
+in the studio's worker file; the page only shows it. `src/legacy-import/show.ts` cuts the first part and gives each word its
+place on the page.
+
+- **Nothing leaves the device, and the browser enforces it.** The page's CSP is `connect-src 'none'`. The worker needs the
+  converter's data, so it is not loaded from `/assets/` but from `/old-fonts/reader.js` (the same bytes), which carries a policy
+  of its own: it may connect to `shapes.net`, `hi.lm` and `mr.lm` and to nothing else, this site included. A policy names one file
+  only by its full address, so the route writes the request's Host into it. If a proxy in front changes Host, the reader says that
+  it did not load.
+- **Nothing heavy before it is asked for.** The page loads its script, its style and the sample (`npm run legacy` makes it, from
+  `tools/legacy-import/sample.json`). The reader, its data, pdf.js and the fonts come with the first file.
+- **Two passes.** A PDF of more than ten pages is read twice: ten pages first, without the final check, then the whole book. Ten
+  pages or fewer, and any Word file, are read once. Cancel, another file or leaving the page ends the worker.
+- **A hostile file.** Everything from the file is set as text (`textContent`, a canvas), never as HTML; a test reads the script for
+  the ways round that. Limits: 100 MB, 1,500 pages, and the unpacked size of a .docx (`src/legacy-import/zip.ts`).
+- **Saying no.** `no.<reason>.h` and `.p` in `src/i18n/site/oldfonts.json`, one pair per way to fail. Over 60% of words to check is
+  "not read"; over 25% shows a warning above the text. Both numbers were set by hand on the practice files, not measured.
+- **The way into the studio.** The button writes the file, and any font files added to it, to IndexedDB `beuk-bring`, and a line
+  with its name and time to localStorage `beuk.bring.v1`, then opens `/studio?signup&then=bring`. `studio/src/import/bring.ts` asks once
+  someone is signed in, hands the file to the normal import and deletes the copy, also on "no". After a day either side deletes it
+  when it is next opened. No code runs while both are closed, so the copy can stay longer than a day: the page says so. 1.0's page
+  (`client/index.html` on its own) does not ask.
+- **Languages.** `/old-fonts` picks the visitor's language, `/old-fonts/<code>` is that language's own address, with `hreflang` and a
+  line in the sitemap. A language counts once it has every key. The page has its own copies of the site menu's words
+  (`oldfonts.nav.*`), because `site.json` is English only; a test holds the English ones equal.
+- **Placing words** (`src/legacy-import/words.ts`) follows the converter's own record of which codes made which word
+  (`Rescue.made`). It used to compare the two texts, and stopped the studio's import too when they differed in order.
+
 ## What is deliberately NOT here yet
 
 - **Live billing** — everything is built (verified, deduplicated,
