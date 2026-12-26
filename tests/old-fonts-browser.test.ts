@@ -149,9 +149,13 @@ describe('/old-fonts in a browser', () => {
       }
       assert.equal(await page.evaluate(() => navigator.sendBeacon('/api/health', 'x') && performance.getEntriesByName(`${location.origin}/api/health`).length > 0), false);
 
+      /* Chromium lets a worker that is in the middle of a long step go two seconds after it is told to end (measured:
+         1.9 to 2.0 s; at once when it is idle), so its own end is waited for, not looked up in the moment of the click. */
+      const ended = worker.waitForEvent('close', { timeout: 15_000 }).then(() => true, () => false);
       await page.click('#busy .plain');
       await page.waitForFunction(() => document.getElementById('busy')!.hidden && !!document.querySelector('.ways'));
-      assert.equal(page.workers().length, 0, 'cancelled: the reader is gone');
+      assert.equal(await ended, true, 'cancelled: the reader is gone');
+      assert.equal(page.workers().length, 0, 'and no other took its place');
       assert.match(await rescued(page), /दिवाळी/);
     } finally {
       await done();
