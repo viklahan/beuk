@@ -1350,10 +1350,14 @@ JavaScript is disabled (the studio's `buildPrintHtml` emits CSS and
 markup only); Chromium's resolver maps every host to NOTFOUND and all
 traffic goes to a dead proxy; each job gets a fresh browser and
 profile in tmpfs, a hard timeout (`RENDER_TIMEOUT_MS`, default 90 s,
-then SIGKILL; a document that asks for the typesetting engine may take a
-quarter more, `RENDER_TYPESET_GRACE`, so that its plain print still has
-the whole 90 s when the engine gives way: keep the app's `JOB_TIMEOUT_MS`,
-default 120 s and a quarter more for such a document, above the two together), an input cap (`RENDER_MAX_BYTES`, defaults to
+then SIGKILL; a document that asks for the typesetting engine may take
+twice that more, `RENDER_TYPESET_GRACE`: 180 s for the engine to set the
+book, print it and see that it came out as set, 108 of them at most for
+the setting (`RENDER_TYPESET_SHARE`). If it gives way, the plain print
+still has the whole 90 s and what the engine did not use; if the print
+holds, the set book has all that is left to be finished in. 270 s in all. The app waits `JOB_TIMEOUT_MS`,
+default 120 s, and 2.4 times that, 288 s, for such a document: keep that
+above the renderer's and below 300 s, where Node's fetch stops waiting), an input cap (`RENDER_MAX_BYTES`, defaults to
 `EXPORT_MAX_BYTES`), and one render at a time. Chromium runs with
 `--no-sandbox` because its own sandbox needs user namespaces or a
 setuid helper, which Docker's default seccomp profile plus
@@ -1519,6 +1523,12 @@ EB Garamond, which sets tighter than DejaVu Serif.) What changed:
   OFL.txt, every file pinned by sha256 in `deploy/renderer/fonts.lock`).
   Static, not the google/fonts repository's variable files: Chromium
   embedded those as Type 3 fonts (measured).
+  Noto Serif SC (one weight, 14.8 MB in the image) is there for the Chinese
+  and Japanese characters a book quotes; `deploy/renderer/chinese-japanese.conf`
+  tells fontconfig that it lacks every sign another installed face has, so
+  no other text changes its face. A PDF carries only the letters used.
+  Japanese gets the letter forms of mainland China, and bold is made by
+  Chromium from the one weight (which the PDF holds as a Type 3 font).
 - **Measured, not assumed** (`press` on every pdfx result): the colour
   in force at every text-showing operator of the converted file
   (`press.text`), the pages that still carry text against the renderer's

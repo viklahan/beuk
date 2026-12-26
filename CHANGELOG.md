@@ -69,6 +69,11 @@ the page: type a soft hyphen in it to choose the place.
 In an Urdu book, a title of two lines, or a table cell of two, could print over itself. Titles and tables now have the room
 between their lines that the text already had, in print, in the EPUB and on screen. Such a book can be a few pages longer.
 
+## 2026-12-26 — Chinese and Japanese words print
+
+A Chinese or Japanese word quoted in your book used to come out of the PDF as a row of empty boxes. Its characters are now
+drawn, in the forms used in mainland China.
+
 ## 2026-12-26 — Old-font books come out in better order
 
 Books typed in old Hindi, Marathi and Sanskrit fonts now keep verse, contents pages, narrow columns, notes in the margin and

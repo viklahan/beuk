@@ -40,6 +40,11 @@ debugging protocol: the document cannot see it, call it or replace what it uses.
    laid out with letter spacing worth the same width, and `scaleText` replaces it with a horizontal scale in the PDF's
    text matrix. It stays the same text, tagged, selectable and copied as before.
 
+Letters that reach out of their line (Nastaliq, Kashmiri, some vowel signs) are given the room their ink needs. The
+notes' lines are set as far apart as the browser says their ink is high (`readNoteInk`), and `edges.mjs` gives the ink
+that Chromium cuts off at a page's edge, and shows on the page beside it, back to its own page. That runs with the engine
+off too, and only for books in such scripts.
+
 Whatever fails costs one chapter where it can and never the book: the rest is today's output.
 
 No letter may be lost. Every line is measured again as it is drawn, and a chapter where one runs out of its paragraph is
@@ -60,7 +65,8 @@ engine is off (`shrunk`) only when no single section is to blame. A named `@page
 ordinary page's; the sections on any other are left out (`page-size`).
 
 Nor may the engine cost a book its print. The plain print always has the job's whole time (`typesetUntil`): when the
-engine has not finished in its own, its browser is stopped and the book printed without it, `off; reason=time`.
+engine has not finished in its own, its browser is stopped and the book printed without it, `off; reason=time`. Once a print
+of the set book has come out as set, nothing is kept back any more: what is left to do is less than a plain print.
 
 The answer comes back in the `x-beuk-typeset` header: `off; reason=…` when nothing was set, else `set=` the number of
 sections, `left=id:reason,…` for those left alone, and the figures of the setting. `undivided=xx` says no word was

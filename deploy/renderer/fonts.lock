@@ -56,7 +56,17 @@
 # 400, 500, 600 and 700, for the book languages Manipuri and Santali.
 # Each is chosen by the book's language, as Nastaliq is, and named only
 # in that language's books. SIL OFL 1.1, no Reserved Font Name. Their
-# lines are the last.
+# lines follow Nastaliq's.
+#
+# Noto Serif SC (added 2026-12-26, resolved the same way the same day):
+# 400 only, 14.8 MB, for the Chinese and Japanese characters a book of
+# another language quotes, which printed as empty boxes. No stack names
+# it: Chromium finds it for a character no other face has, and
+# chinese-japanese.conf keeps it to those. Of the serif faces it is the
+# one with simplified Chinese, traditional Chinese and Japanese
+# characters; all are drawn in the forms of mainland China. Its bold is
+# made by Chromium. SIL OFL 1.1, no Reserved Font Name. Its lines are the
+# last.
 6ab296ea2b6ea95302e1c3ffd9ed203483ce1e9a3b2ef23646e7780459f5cbd7  alegreya/Alegreya-italic-400.ttf  https://fonts.gstatic.com/s/alegreya/v41/4UaSrEBBsBhlBjvfkSLk3abBFkvpkARTPlbgv6qm.ttf
 2f355df26680f857b950e338995b2945df5d5345dd4334fd61c60600d666fbb6  alegreya/Alegreya-normal-400.ttf  https://fonts.gstatic.com/s/alegreya/v41/4UacrEBBsBhlBjvfkQjt71kZfyBzPgNG9hUI_A.ttf
 3ae790f5b3f70bf2a9d990c07bbbfc22af476fb5835f309128f5978baf7a9bd6  alegreya/Alegreya-normal-500.ttf  https://fonts.gstatic.com/s/alegreya/v41/4UacrEBBsBhlBjvfkQjt71kZfyBzPgNGxBUI_A.ttf
@@ -222,3 +232,5 @@ e90279e3fb2003c4d54f8685e25274bd7838b1b21c891520d71dbdb1d4a98907  notonastaliqur
 20b0b89107dfbca40a206527d283663b67700d334663a3fac120182b64ddb52f  notosansolchiki/Noto_Sans_Ol_Chiki-normal-600.ttf  https://fonts.gstatic.com/s/notosansolchiki/v31/N0b92TJNOPt-eHmFZCdQbrL32r-4CvhzDzRwlxOQYuVALbcx67I.ttf
 0906de1281bdb209777e614e3069d2ad43143bedcb0562abe21c7e6fa1ed4b6f  notosansolchiki/Noto_Sans_Ol_Chiki-normal-700.ttf  https://fonts.gstatic.com/s/notosansolchiki/v31/N0b92TJNOPt-eHmFZCdQbrL32r-4CvhzDzRwlxOQYuVALY4x67I.ttf
 b30754bbe6bea30b666a60d513ae80435a197979c9500e8380f83acd99dc763b  notosansolchiki/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notosansolchiki/OFL.txt
+a513b97fa1503422d78ee1f40415db736926e2d0d8d99701bdcede8cf6f6058e  notoserifsc/Noto_Serif_SC-normal-400.ttf  https://fonts.gstatic.com/s/notoserifsc/v36/H4cyBXePl9DZ0Xe7gG9cyOj7uK2-n-D2rd4FY7SCqyWv.ttf
+5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6  notoserifsc/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoserifsc/OFL.txt

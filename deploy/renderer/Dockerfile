@@ -23,11 +23,15 @@ RUN apt-get update \
 # Devanagari and the Noto Serif faces for Bengali, Tamil, Telugu,
 # Gujarati, Kannada, Odia, Malayalam and Gurmukhi, and Noto Sans
 # Meetei Mayek (Manipuri) and Ol Chiki (Santali) — and the display
-# faces; SIL OFL 1.1, each with its OFL.txt), every file checked
+# faces; SIL OFL 1.1, each with its OFL.txt; and Noto Serif SC for the
+# Chinese and Japanese characters a book quotes, kept to what no other
+# face has by chinese-japanese.conf, which must be there before the
+# cache is built), every file checked
 # against its pinned sha256 in fonts.lock; then fontconfig's cache is
 # rebuilt so Chromium finds them by family name. Without them the print
 # interior fell back to DejaVu Serif. Static, not variable: Chromium
 # embeds variable fonts in a PDF as Type 3 (see fonts.lock).
+COPY chinese-japanese.conf /etc/fonts/conf.d/60-beuk-chinese-japanese.conf
 COPY fonts.lock fetch-fonts.mjs /tmp/fonts/
 RUN node /tmp/fonts/fetch-fonts.mjs /tmp/fonts/fonts.lock /usr/share/fonts/truetype/beuk \
  && fc-cache -f /usr/share/fonts/truetype/beuk \
@@ -35,7 +39,7 @@ RUN node /tmp/fonts/fetch-fonts.mjs /tmp/fonts/fonts.lock /usr/share/fonts/truet
 WORKDIR /renderer
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
-COPY server.mjs spreads.mjs footnotes.mjs bleed.mjs heads.mjs typeset.mjs typeset.page.js ./
+COPY server.mjs spreads.mjs footnotes.mjs bleed.mjs heads.mjs edges.mjs typeset.mjs typeset.page.js ./
 COPY hyphenation ./hyphenation/
 USER node
 EXPOSE 3100

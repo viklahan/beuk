@@ -519,3 +519,21 @@ test('README: the script-face section names every script face and its EPUB TrueT
   for (const F of FACES) assert.ok(section[1].includes(F.family), `the section names ${F.family}`);
   assert.ok(readme.includes(`fonts-scripts.css\` (${readFileSync(path.join(FONTS, 'fonts-scripts.css')).length} bytes)`), 'the stylesheet size');
 });
+
+test('the print renderer has a face for quoted Chinese and Japanese, with its licence, and it is kept from what other faces draw', () => {
+  const mine = lockLines().filter((l) => l.dest.startsWith('notoserifsc/'));
+  assert.deepEqual(mine.map((l) => l.dest), ['notoserifsc/Noto_Serif_SC-normal-400.ttf', 'notoserifsc/OFL.txt']);
+  assert.ok(mine[0].url.startsWith('https://fonts.gstatic.com/s/notoserifsc/'), mine[0].url);
+  assert.equal(mine[1].url, `https://raw.githubusercontent.com/google/fonts/${GF_COMMIT}/ofl/notoserifsc/OFL.txt`);
+  const conf = readFileSync(path.join(ROOT, 'deploy', 'renderer', 'chinese-japanese.conf'), 'utf8');
+  assert.match(conf, /<match target="scan">\s*<test name="family"><string>Noto Serif SC<\/string><\/test>\s*<edit name="charset" mode="assign">\s*<minus>\s*<name>charset<\/name>/);
+  const set = conf.slice(conf.indexOf('<charset>'), conf.indexOf('</charset>'));
+  const out = [...set.matchAll(/<range><int>(0x[0-9a-f]+)<\/int><int>(0x[0-9a-f]+)<\/int><\/range>|<int>(0x[0-9a-f]+)<\/int>/g)].map((m) => [Number(m[1] ?? m[3]), Number(m[2] ?? m[3])]);
+  const kept = (c: string) => !out.some(([a, b]) => c.codePointAt(0)! >= a && c.codePointAt(0)! <= b);
+  for (const c of 'Aé\u0416\u03a9\u2014\u201c\u2192\u2211\u2713\u2460\u2474\u25c6\u2605\ufb01') assert.ok(!kept(c), `${c} keeps the face it had`);
+  for (const c of '\u5b50\u7ebf\u5f55\u56f3\u9a13\u3068\u30ab\u3002\u3001\u300c\uff08\uff11\u{20000}') assert.ok(kept(c), `${c} is drawn`);
+  // the rule is in place when fontconfig reads the fonts
+  const docker = readFileSync(path.join(ROOT, 'deploy', 'renderer', 'Dockerfile'), 'utf8');
+  const at = docker.indexOf('COPY chinese-japanese.conf /etc/fonts/conf.d/');
+  assert.ok(at > 0 && at < docker.indexOf('fc-cache -f'));
+});

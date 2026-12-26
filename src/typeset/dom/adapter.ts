@@ -384,13 +384,18 @@ class Reader {
   }
 
   /** The lines that read as a title of what follows them, though they are ordinary paragraphs: "NOTE 3", a line all in
-   *  capitals or small capitals, a line centred on its own; and the one line a framed box opens with. Never speech, nor
+   *  capitals or small capitals, a line centred on its own, one all in bold; and the one line a framed box opens with. A
+   *  short paragraph all in bold over a table, a list, a picture or a centred formula is its heading and stays with it
+   *  (the book marks the captions of tables and formulas itself, "keep-next"; this is for what bears no mark). Never speech, nor
    *  the name under a letter ("Your servant, / COMTE DE WARDES"), which belongs to what stands above it. */
   private titles(): void {
     const centred = (b?: Block) => !!b && !!b.single && this.css(b.el).textAlign === 'center';
     this.blocks.forEach((b, i) => {
       const next = this.blocks[i + 1], before = this.blocks[i - 1];
-      if (!b.single || !next || next.item.breakBefore !== 'auto') return;
+      if (!next || next.item.breakBefore !== 'auto') return;
+      const bold = b.el.tagName === 'P' && Math.min(...b.item.variants.map((v) => v.lines)) <= 3 && this.allBold(b.el);
+      if (bold && this.headed(b, next)) { next.item.breakBefore = 'avoid'; return; }
+      if (!b.single && !bold) return;
       // (a letter's greeting: a frame that opens at a page's foot with one line in it is an empty box to the eye, so it is
       // kept with what follows as a heading is)
       if (b.opens.some((e) => e !== b.el && e.contains(next.el) && num(this.css(e).borderTopWidth) > 0)) { next.item.breakBefore = 'avoid'; return; }
@@ -399,8 +404,23 @@ class Reader {
       if (/["\u201c\u201d\u201e\u00ab\u00bb\u2039\u203a]|^['\u2018\u2010-\u2015-]|[,;!\u2026\u2010-\u2015-]$/.test(text)) return;
       if (before && /,\W*$/.test(before.el.textContent!)) return;
       b.item.leads = /^\p{L}+\.? (?:\d+|[IVXLC]+)\.?$/u.test(text) || (text === text.toUpperCase() && text !== text.toLowerCase())
-        || this.smallCaps(b.el) || (centred(b) && !centred(before) && !centred(next));
+        || bold || this.smallCaps(b.el) || (centred(b) && !centred(before) && !centred(next));
     });
+  }
+  /** Whether the block after a bold paragraph is a thing with a heading, and not more text. */
+  private headed(b: Block, next: Block): boolean {
+    const box = [next.el, ...next.opens].find((e) => !e.contains(b.el) && (/^(?:TABLE|UL|OL|DL|FIGURE|IMG|SVG)$/i.test(e.tagName) || !!e.querySelector('table, img, svg')));
+    return !!box || (this.css(next.el).textAlign === 'center' && this.css(b.el).textAlign !== 'center');
+  }
+  private allBold(el: Element): boolean {
+    let any = false;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+      if (!/\p{L}/u.test(n.data)) continue;
+      if (num(this.css(n.parentElement!).fontWeight) < 600) return false;
+      any = true;
+    }
+    return any && num(this.css(this.section).fontWeight) < 600;
   }
   private smallCaps(el: Element): boolean {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -484,10 +504,14 @@ class Reader {
       else if (d === 'table-row-group') { for (const t of Array.from(g.children)) { if (this.css(t).display !== 'table-row') return false; rows.push(t); } }
       else return false;
     }
-    if (rows.length < 4 || rows.some((t) => t.getBoundingClientRect().height > this.page.height * 0.45)) return false;
+    // a short table stays one block where that tears no great hole in a page; one of a few tall rows is divided between
+    // any two of them, since no row of it is a line left alone
+    const tall = rows.some((t) => t.getBoundingClientRect().height > this.page.height * 0.45);
+    const few = rows.length < 4 || tall;
+    if (rows.length < 2 || (few && table.getBoundingClientRect().height <= this.page.height * 0.45)) return false;
     // (Chromium prints the head again only where it is less than a quarter of the page and may not be divided itself)
-    const again = head ? head.getBoundingClientRect().height : 0;
-    if (head && again > this.page.height / 4 - 1) return false;
+    const high = head ? head.getBoundingClientRect().height : 0, again = high > this.page.height / 4 - 1 ? 0 : high;
+    if (rows.some((t, k) => t.getBoundingClientRect().height + (k ? again : high) > this.page.height)) return false;
     if (head) (head as HTMLElement).style.setProperty('break-inside', 'avoid', 'important');
     let held = 0; // rows a cell above still reaches into
     rows.forEach((t, k) => {
@@ -495,7 +519,7 @@ class Reader {
       this.leaf(t, this.css(t), k ? (first ? [t.parentElement!, t] : [t]) : opens.concat(lead, first ? [t.parentElement!, t] : [t]), false);
       const b = this.blocks[this.blocks.length - 1];
       b.closes.unshift(...(t === t.parentElement!.lastElementChild ? [t.parentElement!, t] : [t]));
-      b.joined = held > 0 || k === 1 || k === rows.length - 1; // no row alone at either end
+      b.joined = held > 0 || (!few && (k === 1 || k === rows.length - 1)); // no row alone at either end
       b.thead = k ? again : 0;
       held = Math.max(held - 1, ...Array.from(t.children).map((c) => ((c as HTMLTableCellElement).rowSpan || 1) - 1));
     });
@@ -594,8 +618,11 @@ class Reader {
         if (n) item.variants[0].notes = [n];
       }
       if (r.height > this.page.height + 0.5) throw new Unsupported('tall');
-      // a block the browser may divide (a table, columns) and that fills much of a page would tear a hole in the page before it
-      if (b.kind === 'box' && r.height > this.page.height * 0.45 && css.display !== 'table-row' && !AVOID.test(css.breakInside) && !(css.overflow !== 'visible' && css.overflow !== 'clip') && css.display !== 'block') throw new Unsupported(css.display);
+      // a table that is not divided by its rows is kept whole: it fits a page, and a hole before it costs less than the
+      // chapter's setting
+      if (css.display === 'table' && r.height > this.page.height * 0.45 && !AVOID.test(css.breakInside)) (el as HTMLElement).style.setProperty('break-inside', 'avoid', 'important');
+      // a block the browser may divide (a grid, columns) and that fills much of a page would tear a hole in the page before it
+      if (b.kind === 'box' && r.height > this.page.height * 0.45 && css.display !== 'table-row' && css.display !== 'table' && !AVOID.test(css.breakInside) && !(css.overflow !== 'visible' && css.overflow !== 'clip') && css.display !== 'block') throw new Unsupported(css.display);
       if (b.kind === 'box' && css.columnCount !== 'auto' && r.height > this.page.height * 0.45) throw new Unsupported('columns');
     }
     b.beside = !!this.cap && this.cap.bottom > r.top + 0.5 && !el.contains(this.capOf);
@@ -850,7 +877,7 @@ class Reader {
       b.under = around.foot;
       it.foot = prev ? closeBottom - prevBox.bottom + around.foot : 0;
       b.margin = outer - closeBottom;
-      const before = b.opens.map((e) => this.css(e).breakBefore), after = prev ? prev.closes.map((e) => this.css(e).breakAfter) : [];
+      const before = b.opens.map((e) => this.css(e).breakBefore), after = prev ? prev.closes.map((e) => (e.classList.contains('keep-next') ? 'avoid' : this.css(e).breakAfter)) : [];
       const marks = before.concat(after);
       it.breakBefore = prev && (marks.some((v) => FORCE.test(v)) || this.pageName(prev.el) !== this.pageName(b.el)) ? 'page' : b.beside || b.joined || marks.some((v) => AVOID.test(v)) ? 'avoid' : 'auto';
       if (prev && it.breakBefore === 'page') b.margin = this.ownMargin(b.met); // the space under the block before it stays on the page before
@@ -1325,6 +1352,8 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
         if (s.notes.heights.some((h) => h == null)) throw new Unsupported('note');
         for (const x of all(el, '.endnotes.fn-page')) (x as HTMLElement).style.display = 'none';
       }
+      // a title is never divided, unless one word of it is wider than the line (holdLongWords)
+      for (const x of all(el, 'h1, h2, h3, h4, h5, h6, .chapter-subtitle') as HTMLElement[]) if (getComputedStyle(x).getPropertyValue('hyphens') === 'auto') x.style.setProperty('hyphens', 'manual');
       divided.set(s.id, holdLongWords(el, g, o, longOf));
       if (typeof tooWide(el, g, rtl) === 'number') throw new Unsupported('wide');
       const reader = new Reader(el, g, o, m, langOf, new Set(s.notes ? s.notes.refs : []), firsts);
