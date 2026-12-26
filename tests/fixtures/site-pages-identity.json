@@ -180,12 +180,12 @@
   "bytes": 10104
  },
  "invite/html": {
-  "sha256": "9a7880883a394b16c111a9d3c4f733f4f9695274a496dabf3c556cc4bc076f3e",
-  "bytes": 5060
+  "sha256": "9c49e00263e24cb3190cdd5938abc5e64a7ee7921f03bf224923b53f7425d074",
+  "bytes": 5079
  },
  "invite/html-note": {
-  "sha256": "60a4343b1f310882312cf9db7c0b1e6ddd0b478b97b79c9ac5bd44455f8f6e53",
-  "bytes": 5180
+  "sha256": "1da8373b0a4ef2cdb220920380503d4c3b8c254874d2adaef69a814a96692aa7",
+  "bytes": 5199
  },
  "invite/text": {
   "sha256": "b68198766d89839d0d6ce09dbd9cfe46de7de3a318d25d7ff4ba3464cee25c9d",
@@ -196,12 +196,20 @@
   "bytes": 33
  },
  "invite/email": {
-  "sha256": "a9cb7d159078a4934026cebeee6351b28aa6d830dd0c783f41664a3034dc995b",
-  "bytes": 6007
+  "sha256": "d2c710589e51bca0f119bf5622bd4fbe0c630d5d78acb38f033203a7b4d5ddec",
+  "bytes": 6026
  },
  "invite/page": {
-  "sha256": "30081c7aad87526d244348f33fc6958f53f633f77ac6129eb68b989ee2695c13",
-  "bytes": 4513
+  "sha256": "2b308997928d999cf957caf95a26f844e149bf8323676f87d6affe3286260885",
+  "bytes": 4629
+ },
+ "invite/page-mail-off": {
+  "sha256": "953f79c57c4e618b913f444816971ad90fa501ecf2aee07f22f755b11c3022e5",
+  "bytes": 4632
+ },
+ "invite/closed": {
+  "sha256": "27ea08aa40e306a040bc399e9e1dde77950c545588e262a3145d2d131062519a",
+  "bytes": 4627
  },
  "help/home/well": {
   "sha256": "1b25208419234df14c3ade622c4af8e4b0d0d89cad6b44d6bdfe47cb3a7e0107",

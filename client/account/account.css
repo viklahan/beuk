@@ -171,3 +171,50 @@
 .ai-key-compat { display: grid; gap: 0.8rem; }
 .ai-key-acts { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
 .ai-keys li > details { flex-basis: 100%; margin: 0; }
+
+/* The owner's invite page (/account/invite): the form, and the email beside it. */
+.portal-wide .site-head,
+.portal-wide .page,
+.portal-wide .site-foot { max-width: 72rem; }
+.invite-desk { display: grid; gap: 1.5rem; margin-top: 1.4rem; }
+.invite-desk > * { min-width: 0; }
+.invite-desk .portal-card { margin: 0 0 1.2rem; max-width: none; }
+.invite-form { padding: 1.2rem 1.25rem; }
+.invite-form .portal-actions { margin: 0.3rem 0 0; }
+.portal-form textarea {
+  font: inherit;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fffdf8;
+  color: var(--ink);
+  width: 100%;
+  resize: vertical;
+}
+.portal-form button.quiet { background: transparent; color: var(--amber); }
+.portal-form button.quiet:hover { background: var(--amber-soft); }
+.invite-form button[disabled] { cursor: default; }
+.invite-msg { margin: 0; font-size: 1rem; }
+.invite-msg:empty { display: none; }
+.invite-msg.ok { color: #2e6b45; }
+.invite-msg.bad { color: #8b2f22; }
+.invite-preview { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--paper); }
+.invite-preview dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15rem 0.9rem;
+  margin: 0;
+  padding: 0.8rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  background: #fffdf4;
+  font-size: 1rem;
+}
+.invite-preview dt { color: var(--ink-soft); }
+.invite-preview dd { margin: 0; overflow-wrap: anywhere; }
+.invite-preview iframe { display: block; width: 100%; height: 60rem; border: 0; }
+@media (min-width: 64rem) {
+  .invite-desk { grid-template-columns: 23rem minmax(0, 1fr); align-items: start; }
+  .invite-desk > :first-child { position: sticky; top: 1rem; }
+}
