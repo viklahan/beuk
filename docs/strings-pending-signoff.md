@@ -36191,3 +36191,27 @@ for both keys.
 - **mr** मराठी *(UNSIGNED)*: `{n} सूत्रे एका ओळीत मजकूर म्हणून ठेवली आहेत: अपूर्णांक a/b असा, मूळ √ सह`
 - **ja** 日本語 *(UNSIGNED)*: `数式 {n} 件を 1 行の文字にしました:分数は a/b、根号は √`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 个公式排成一行文字:分数写作 a/b,根号用 √`
+
+## 92. Page numbers in Contents: a finished PDF that has none (1 key, new, 2026-12-26 — all 14 non-English packs UNSIGNED)
+
+The line a finished print-ready PDF's report adds when the page numbers of the Contents page could not be filled in
+(BEUK:tocnumbers). English is Claude's, for V to confirm in the PR. The 14 other languages are drafts written by Claude by
+hand: not approved, not read by a native speaker. No translation service or API was called.
+
+### `ft.contents`
+
+- **en** (source, Claude's): The Contents page has no page numbers in this PDF: they could not be filled in and checked. Make the PDF again to try once more.
+- **es** Español *(UNSIGNED)*: `La página de contenido no lleva números de página en este PDF: no se pudieron poner y comprobar. Vuelve a crear el PDF para intentarlo otra vez.`
+- **fr** Français *(UNSIGNED)*: `La table des matières n’a pas de numéros de page dans ce PDF : ils n’ont pas pu être ajoutés et vérifiés. Refaites le PDF pour réessayer.`
+- **de** Deutsch *(UNSIGNED)*: `Das Inhaltsverzeichnis hat in diesem PDF keine Seitenzahlen: Sie konnten nicht eingesetzt und geprüft werden. Erstelle das PDF noch einmal, um es erneut zu versuchen.`
+- **it** Italiano *(UNSIGNED)*: `L’indice non ha numeri di pagina in questo PDF: non è stato possibile inserirli e verificarli. Crea di nuovo il PDF per riprovare.`
+- **pt** Português *(UNSIGNED)*: `O sumário não tem números de página neste PDF: não foi possível colocá-los e conferi-los. Gere o PDF de novo para tentar outra vez.`
+- **nl** Nederlands *(UNSIGNED)*: `De inhoudsopgave heeft in deze PDF geen paginanummers: ze konden niet worden ingevuld en gecontroleerd. Maak de PDF opnieuw om het nog eens te proberen.`
+- **pl** Polski *(UNSIGNED)*: `Spis treści nie ma w tym pliku PDF numerów stron: nie udało się ich wstawić i sprawdzić. Utwórz PDF jeszcze raz, aby spróbować ponownie.`
+- **ru** Русский *(UNSIGNED)*: `В этом PDF в содержании нет номеров страниц: их не удалось проставить и проверить. Создайте PDF ещё раз, чтобы повторить попытку.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu PDF’te İçindekiler sayfasında sayfa numaraları yok: yerleştirilip denetlenemediler. Yeniden denemek için PDF’i bir kez daha oluşturun.`
+- **ar** العربية *(UNSIGNED)*: `لا تحمل صفحة المحتويات أرقام صفحات في ملف PDF هذا: تعذّر إدراجها والتحقق منها. أنشئ ملف PDF مرة أخرى للمحاولة من جديد.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस PDF में विषय-सूची पर पृष्ठ संख्याएँ नहीं हैं: उन्हें भरा और जाँचा नहीं जा सका। फिर कोशिश करने के लिए PDF दोबारा बनाएँ।`
+- **mr** मराठी *(UNSIGNED)*: `या PDF मध्ये अनुक्रमणिकेत पृष्ठ क्रमांक नाहीत: ते भरून तपासता आले नाहीत. पुन्हा प्रयत्न करण्यासाठी PDF परत तयार करा.`
+- **ja** 日本語 *(UNSIGNED)*: `この PDF の目次にはページ番号がありません。番号を入れて確かめることができませんでした。もう一度試すには、PDF を作り直してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此 PDF 的目录没有页码：页码未能填入并核对。请重新生成 PDF 再试一次。`
