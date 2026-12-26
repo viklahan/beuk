@@ -1529,6 +1529,14 @@ EB Garamond, which sets tighter than DejaVu Serif.) What changed:
   no other text changes its face. A PDF carries only the letters used.
   Japanese gets the letter forms of mainland China, and bold is made by
   Chromium from the one weight (which the PDF holds as a Type 3 font).
+  Noto Sans Symbols, Noto Music and Noto Sans Math (one weight each, 1.1 MB
+  together) are there for signs no other installed face has: alchemical,
+  astronomical, musical and mathematical ones. `deploy/renderer/signs.conf`
+  holds them back in the same way. Both rules keep every face in a paragraph
+  that has none of the new signs. In a paragraph that has one, other signs
+  may be drawn in its face: Chromium takes a face for the first sign that
+  still lacks one, and draws with it all it can (measured on Chromium 159;
+  before, a sign without a face left those after it as boxes too).
 - **Measured, not assumed** (`press` on every pdfx result): the colour
   in force at every text-showing operator of the converted file
   (`press.text`), the pages that still carry text against the renderer's

@@ -58,8 +58,15 @@
 # chinese-japanese.conf keeps it to those. Of the serif faces it is the
 # one with simplified Chinese, traditional Chinese and Japanese
 # characters; all are drawn in the forms of mainland China. Its bold is
-# made by Chromium. SIL OFL 1.1, no Reserved Font Name. Its lines are the
-# last.
+# made by Chromium. SIL OFL 1.1, no Reserved Font Name. Its lines follow
+# Urdu's.
+#
+# Noto Sans Symbols, Noto Music and Noto Sans Math (added 2026-12-26,
+# resolved the same way the same day): 400 only, 1.1 MB together, for
+# signs no other face has (alchemical and astronomical ones, music,
+# mathematical letters and operators), which printed as empty boxes. No
+# stack names them; signs.conf keeps them to those signs. SIL OFL 1.1, no
+# Reserved Font Name. Their lines are the last.
 6ab296ea2b6ea95302e1c3ffd9ed203483ce1e9a3b2ef23646e7780459f5cbd7  alegreya/Alegreya-italic-400.ttf  https://fonts.gstatic.com/s/alegreya/v41/4UaSrEBBsBhlBjvfkSLk3abBFkvpkARTPlbgv6qm.ttf
 2f355df26680f857b950e338995b2945df5d5345dd4334fd61c60600d666fbb6  alegreya/Alegreya-normal-400.ttf  https://fonts.gstatic.com/s/alegreya/v41/4UacrEBBsBhlBjvfkQjt71kZfyBzPgNG9hUI_A.ttf
 3ae790f5b3f70bf2a9d990c07bbbfc22af476fb5835f309128f5978baf7a9bd6  alegreya/Alegreya-normal-500.ttf  https://fonts.gstatic.com/s/alegreya/v41/4UacrEBBsBhlBjvfkQjt71kZfyBzPgNGxBUI_A.ttf
@@ -217,3 +224,9 @@ b6f46e3874b4b72b46aaf6a7cbf57b38664755caafd0824f1172743df3b232cb  notonastaliqur
 e90279e3fb2003c4d54f8685e25274bd7838b1b21c891520d71dbdb1d4a98907  notonastaliqurdu/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notonastaliqurdu/OFL.txt
 a513b97fa1503422d78ee1f40415db736926e2d0d8d99701bdcede8cf6f6058e  notoserifsc/Noto_Serif_SC-normal-400.ttf  https://fonts.gstatic.com/s/notoserifsc/v36/H4cyBXePl9DZ0Xe7gG9cyOj7uK2-n-D2rd4FY7SCqyWv.ttf
 5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6  notoserifsc/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoserifsc/OFL.txt
+11096421f41ef548175a671cd2a29f1150fcc59845e82ab211d82fa3ec2e3482  notosanssymbols/Noto_Sans_Symbols-normal-400.ttf  https://fonts.gstatic.com/s/notosanssymbols/v47/rP2up3q65FkAtHfwd-eIS2brbDN6gxP34F9jRRCe4W3gfQ8gag.ttf
+b118dd41337806a5d4797052c77caf3bd096aed783e5eb21b4d11154351e1ac0  notosanssymbols/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notosanssymbols/OFL.txt
+ddf01b886031f561718eb925071a21e512161bedd8d6eb6afaa9988cbcc21320  notomusic/Noto_Music-normal-400.ttf  https://fonts.gstatic.com/s/notomusic/v22/pe0rMIiSN5pO63htf1sxItc.ttf
+1679cb60544990b4c2445320c6d5298e4bb0c08ff00dbb5a526f3793fdaa1e6f  notomusic/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notomusic/OFL.txt
+3cbaf44af13f592bc7f7172a50edab4c73ac2f3d19af2d697a01ebd3288e322d  notosansmath/Noto_Sans_Math-normal-400.ttf  https://fonts.gstatic.com/s/notosansmath/v19/7Aump_cpkSecTWaHRlH2hyV5UHkG.ttf
+403a95275b469061b7d4371c328e0ada3bc7d63328abe2e88aad5cd243b2fe21  notosansmath/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notosansmath/OFL.txt
