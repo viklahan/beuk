@@ -95,6 +95,75 @@ describe('a book whose headings are marked, but for one or two', () => {
   }, 120_000);
 });
 
+/* language: [chapter, Part, preface, 1 to 5 as it writes them, words of its own to make titles and text of, the mark that ends a sentence].
+   Manipuri and Santali: no word for a Part is on the import's list yet, so none is tried. */
+const RULES: Record<string, [string, string, string, string, string, string]> = {
+  en: ['Chapter', 'Part', 'Preface', '12345', 'River', '.'],
+  as: ['অধ্যায়', 'খণ্ড', 'প্ৰস্তাৱনা', '১২৩৪৫', 'নদী', '।'], bn: ['অধ্যায়', 'খণ্ড', 'মুখবন্ধ', '১২৩৪৫', 'নদী', '।'], brx: ['अध्याय', 'खण्ड', 'सिगां बाथ्रा', '१२३४५', 'दैमा', '।'],
+  doi: ['अध्याय', 'भाग', 'भूमिका', '१२३४५', 'नदी', '।'], gu: ['પ્રકરણ', 'ભાગ', 'પ્રસ્તાવના', '૧૨૩૪૫', 'નદી', '.'], hi: ['अध्याय', 'भाग', 'प्रस्तावना', '१२३४५', 'नदी', '।'],
+  kn: ['ಅಧ್ಯಾಯ', 'ಭಾಗ', 'ಮುನ್ನುಡಿ', '೧೨೩೪೫', 'ನದಿ', '.'], kok: ['अध्याय', 'भाग', 'प्रस्तावना', '१२३४५', 'न्हंय', '.'], ks: ['باب', 'حصہ', 'ابتدائیہ', '۱۲۳۴۵', 'دٔریاو ہٕنٛز کتھ تہٕ لوٗکھ', '۔'],
+  mai: ['अध्याय', 'खण्ड', 'प्रस्तावना', '१२३४५', 'नदी', '।'], ml: ['അധ്യായം', 'ഭാഗം', 'ആമുഖം', '12345', 'നദി', '.'], mni: ['ꯄꯟꯗꯨꯞ', '', 'ꯍꯧꯔꯛꯄ', '꯱꯲꯳꯴꯵', 'ꯇꯨꯔꯦꯜ', '.'],
+  mr: ['प्रकरण', 'भाग', 'मनोगत', '१२३४५', 'नदी', '.'], ne: ['अध्याय', 'खण्ड', 'भूमिका', '१२३४५', 'नदी', '।'], or: ['ଅଧ୍ୟାୟ', 'ଭାଗ', 'ମୁଖବନ୍ଧ', '୧୨୩୪୫', 'ନଦୀ', '।'],
+  pa: ['ਅਧਿਆਇ', 'ਭਾਗ', 'ਭੂਮਿਕਾ', '੧੨੩੪੫', 'ਨਦੀ', '।'], sa: ['अध्यायः', 'भागः', 'प्राक्कथनम्', '१२३४५', 'नदी', '।'], sat: ['ᱦᱟᱹᱴᱤᱧ', '', 'ᱩᱯᱨᱩᱢ', '᱑᱒᱓᱔᱕', 'ᱜᱟᱰᱟ', '.'],
+  sd: ['باب', 'حصو', 'مھاڳ', '۱۲۳۴۵', 'سنڌو درياھ جي ڪھاڻي', '۔'], ta: ['அத்தியாயம்', 'பாகம்', 'முன்னுரை', '12345', 'நதி', '.'], te: ['అధ్యాయం', 'భాగం', 'ముందుమాట', '౧౨౩౪౫', 'నది', '.'],
+  ur: ['باب', 'حصہ', 'ابتدائیہ', '۱۲۳۴۵', 'دریا کے کنارے کی کہانی', '۔'],
+};
+describe('each rule in English and in the 22 languages', () => {
+  it('is tried in all of them', () => { expect(Object.keys(RULES)).toHaveLength(23); });
+  for (const [lang, [c, part, preface, digits, w, stop]] of Object.entries(RULES)) {
+    const n = Array.from(digits), t = (k: number) => w + ' ' + (10 + k), label = (k: number) => c + ' ' + n[k - 1];
+    const prose = w + ' ' + w + ' ' + EN, ch = (k: number, title = t(k)) => ['body:chapter', n[k - 1]!, title];
+    const all = (g: Got) => written(g).map((s) => [s.kind + ':' + s.type, s.number || '', s.title]);
+    const book = (lines: Record<number, string[]>) => md(['# ' + preface, prose, ...[1, 2, 3, 4, 5].flatMap((k) => (lines[k] || ['# ' + label(k) + ': ' + t(k), prose]))]);
+    const front = ['front:preface', '', preface];
+    it(lang + ': a preface before chapter one, in a book whose numbers have a gap, is no numbered chapter, and every label is still read', async () => {
+      const g = await book({ 3: [] });
+      expect(all(g)).toEqual([front, ch(1), ch(2), ch(4), ch(5)]);
+      expect(figures(g)).toEqual(CLEAR);
+    }, 120_000);
+    it(lang + ': the chapter whose heading lost its mark is found by the missing number', async () => {
+      const g = await book({ 3: [label(3) + ': ' + t(3), prose] });
+      expect(all(g)).toEqual([front, ch(1), ch(2), ch(3), ch(4), ch(5)]);
+      expect(figures(g)).toEqual(CLEAR);
+    }, 120_000);
+    it(lang + ': extra spaces and a full stop, on a marked heading and on a plain line', async () => {
+      const loose = (k: number) => c + '   ' + n[k - 1] + ':   ' + w + ' ' + w + stop, want = [front, ch(1), ch(2, w + ' ' + w + stop), ch(3, w + ' ' + w + stop), ch(4), ch(5)];
+      const g = await book({ 2: ['#   ' + loose(2), prose], 3: [loose(3), prose] });
+      expect(all(g)).toEqual(want);
+      expect(figures(g)).toEqual(CLEAR);
+    }, 120_000);
+    it(lang + ': a number alone takes its title from the next line', async () => {
+      const g = await book({ 4: ['# ' + label(4) + ':', w + ' ' + w, prose] });
+      expect(all(g)).toEqual([front, ch(1), ch(2), ch(3), ch(4, w + ' ' + w), ch(5)]);
+      expect(figures(g)).toEqual(CLEAR);
+    }, 120_000);
+    if (part) it(lang + ': Parts on plain lines, in a file with no heading marked', async () => {
+      const g = await txt([part + ' ' + n[0] + ': ' + t(8), prose, label(1) + ': ' + t(1), prose, label(2) + ': ' + t(2), prose, part + ' ' + n[1] + ': ' + t(9), prose, label(3) + ': ' + t(3), prose]);
+      expect(all(g)).toEqual([['body:part', n[0], t(8)], ch(1), ch(2), ['body:part', n[1], t(9)], ch(3)]);
+      expect(figures(g)).toEqual(CLEAR);
+    }, 120_000);
+  }
+});
+
+describe('Parts on plain lines in English', () => {
+  const book = (a: string, b: string) => txt([a, EN, 'Chapter 1: Fog', EN, b, EN, 'Chapter 2: Rain', EN]);
+  it('in words, in roman numerals, with a title or without', async () => {
+    for (const [a, b, want] of [['PART ONE', 'PART TWO', [['', 'PART ONE'], ['', 'PART TWO']]], ['Part I — Ebb', 'Part II — Flood', [['I', 'Ebb'], ['II', 'Flood']]]] as [string, string, string[][]][]) {
+      const g = await book(a, b);
+      expect(written(g).filter((s) => s.type === 'part').map((s) => [s.number || '', s.title])).toEqual(want);
+      expect(written(g).map((s) => s.type)).toEqual(['part', 'chapter', 'part', 'chapter']);
+      expect(figures(g)).toEqual(CLEAR);
+    }
+  }, 120_000);
+  it('a sentence, a number out of order or one alone is text', async () => {
+    for (const [a, b] of [['Part one: he never came back.', 'Part two: she did.'], ['Part 2: Ebb', 'Part 3: Flood'], ['Part of the quay fell', 'Part 1: Ebb']] as [string, string][]) {
+      const g = await book(a, b);
+      expect(g.secs.filter((s) => s.type === 'part')).toEqual([]);
+      expect(text(g)).toContain(b);
+    }
+  }, 120_000);
+});
+
 describe('a chapter named by its number alone, its title on the next line', () => {
   const book = (third: string[]) => ['# అధ్యాయం ౧: రేవు', TE, '# అధ్యాయం ౨: నీలం పుస్తకం', TE, '# అధ్యాయం ౩', ...third, '# అధ్యాయం ౪: చెక్క పెట్టె', TE];
   it('takes the line as its title, over prose and over a smaller heading', async () => {

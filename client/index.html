@@ -43765,13 +43765,31 @@
         const n = normHeading(t);
         return !!MATTER_HEADINGS[n] || n.indexOf("also by") === 0 || n === "contents" || n === "table of contents";
       }
+      /* BEUK:plainparts (2026-12-26) — "Part One: Ebb" on a plain line, in a file whose chapters are plain lines too: the Part's name stayed the
+         last line of the chapter before it, and the first one, with its text, was taken for a dedication. The same rule as in the languages of
+         India (indicLines): two or more, every such line of the file, counting 1, 2, 3, each standing apart and over a chapter of its own; a title
+         after a colon or a dash, or none, and no full stop. A file that marks any heading has its Parts there. Returns their line numbers. */
+      function plainPartLines(lines) {
+        const none = new Set(), found = [];
+        if (lines.some((l) => /^\s*#{1,2}\s+\S/.test(l))) return none;
+        const RE = new RegExp("^part\\s+(" + CHAPTER_NUM_TOKEN + ")(?![a-z])(?:[.:]?|(?:\\s*[:—–]\\s*|\\s+-\\s+)([^\\s].*))$", "i"), empty = (i) => i < 0 || i >= lines.length || !lines[i].trim();
+        const NAMES = [["1", "i", "one"], ["2", "ii", "two"], ["3", "iii", "three"], ["4", "iv", "four"], ["5", "v", "five"], ["6", "vi", "six"], ["7", "vii", "seven"], ["8", "viii", "eight"], ["9", "ix", "nine"], ["10", "x", "ten"], ["11", "xi", "eleven"], ["12", "xii", "twelve"]];
+        const chapters = [];
+        lines.forEach((l, i) => {
+          const t = l.trim(), m = RE.exec(t);
+          if (/^chapter\b/i.test(t) && CHAPTER_NUM_RE.test(t)) chapters.push(i);
+          if (m && empty(i - 1) && empty(i + 1) && (!m[2] || (wordCountOf(m[2]) <= 12 && !/[.!,;:…]["”’')\]]*$/.test(m[2])))) found.push([i, m[1].toLowerCase()]);
+        });
+        const ok = found.length >= 2 && chapters.length >= 2 && found.every(([i, n], k) => !!NAMES[k] && NAMES[k].indexOf(n) !== -1 && chapters.some((c) => c > i && (!found[k + 1] || c < found[k + 1][0])));
+        return ok ? new Set(found.map(([i]) => i)) : none;
+      }
       function splitSegments(text) {
         const lines = String(text).split("\n");
-        const segments = [], indic = indicLines(lines); /* BEUK:indicheads */
+        const segments = [], indic = indicLines(lines), partLine = plainPartLines(lines); /* BEUK:indicheads */
         let current = { heading: null, lines: [] };
         lines.forEach((line, li) => {
           const t = line.trim();
-          if (isSegmentBoundary(t) || indic.has(li)) {
+          if (isSegmentBoundary(t) || indic.has(li) || partLine.has(li)) {
             if (indic.has(li) && current.lines.length) current.lines.push(current.lines.pop().replace(/([^\\])\\$/, "$1")); /* the break before the heading's own line */
             segments.push(current); current = { heading: t, lines: [], indic: indic.get(li) }; }
           else current.lines.push(line);
