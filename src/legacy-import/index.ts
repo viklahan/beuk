@@ -12,6 +12,7 @@ import { openDocx, rewriteDocx } from "./docx.js";
 import { judgeRescue, type Gate } from "./gate.js";
 import { inkOf } from "./ink.js";
 import { runsOf, type Run } from "./pdf.js";
+import { factsOf, shownOf, type Facts, type Show, type Shown } from "./show.js";
 import { GAP, placeWords, type Placed } from "./words.js";
 
 /** A word for the author to look at. */
@@ -44,6 +45,9 @@ export interface Rescued extends Gate {
   checked?: "yes" | "nofonts" | "failed";
   docx?: Uint8Array;
   runs?: Run[];
+  /** For /old-fonts, which asks to be shown the first pages in place of a file to import (Env.show). */
+  shown?: Shown;
+  facts?: Facts;
 }
 export interface Env {
   reader: ShapeReader;
@@ -54,6 +58,9 @@ export interface Env {
   fonts?: { name: string; data: Uint8Array }[];
   readPdf?(bytes: Uint8Array): Promise<LegacyDocument>;
   progress?(stage: "solve" | "check", done: number): void;
+  /** Show the first pages instead of making a file to import; the boxes of the PDF's pages, by number. */
+  show?: Show;
+  views?: Map<number, number[]>;
 }
 
 export async function rescueFile(kind: "docx" | "pdf", bytes: Uint8Array, gibberish: number, env: Env): Promise<Rescued> {
@@ -61,7 +68,8 @@ export async function rescueFile(kind: "docx" | "pdf", bytes: Uint8Array, gibber
   const doc = open ? open.doc : await env.readPdf!(bytes);
   const result = rescue(doc, env.reader, env.models, (n) => env.progress?.("solve", n));
   const words = placeWords(doc, result), gate = judgeRescue(result.solution, words, env.models, gibberish);
-  if (gate.state !== "read") return gate;
+  const facts = env.show ? { facts: factsOf(doc, words) } : {};
+  if (gate.state !== "read") return { ...gate, ...facts };
   let checked: Rescued["checked"] = "nofonts", seen: CheckResult | undefined;
   const pens = await env.pens();
   if (pens.length) {
@@ -90,6 +98,10 @@ export async function rescueFile(kind: "docx" | "pdf", bytes: Uint8Array, gibber
     }
     d.n++;
   });
+  if (env.show) {
+    return { ...gate, ...facts, language: result.solution.language, words: words.filter((w) => w.kind !== "plain").length, toCheck, checked,
+      shown: shownOf(doc, words, (i) => words[i].unsure || off.has(i), env.show, env.views ?? new Map()) };
+  }
   return {
     ...gate, language: result.solution.language, words: words.filter((w) => w.kind !== "plain").length, unsure: words.filter((w) => w.kind !== "plain" && w.unsure).length,
     misfits: off.size, toCheck, doubts: [...list.values()].sort((a, b) => b.n - a.n),
