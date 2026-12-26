@@ -68,6 +68,22 @@ describe('the nine languages, in and out and in again', () => {
     }, 240_000);
   }
 
+  it('chapters Beuk numbered itself ("अध्याय 1: …" in its exports) are read back, in all nine', async () => {
+    for (const { lang, title, texts } of NINE) {
+      const g = await importFile('b.md', null, [`# ${title}`, ...texts, `# ${title.split(' ').reverse().join(' ')}`, ...texts].join('\n\n'));
+      const word = (g.api.LANG_PACKS as unknown as Record<string, { words: { chapter: string } }>)[lang]!.words.chapter;
+      const contents = (g.api.LANG_PACKS as unknown as Record<string, { words: { contents?: string } }>)[lang]!.words.contents ?? 'Contents';
+      const md = String(g.api.buildMarkdown!());
+      expect(md, lang).toContain(`${word} 1: ${title}`);
+      const want = chapters(g);
+      expect(want.map((c) => c[1]), lang).toEqual(['1', '2']);
+      for (const [how, b] of [['Markdown', await importFile('b.md', null, md)], ['Word', await importFile('b.docx', await zipOf(g.api.buildDocxFiles!() as File[]), '')], ['EPUB', await importFile('b.epub', await zipOf(g.api.epubFiles!('generic') as File[]), '')]] as [string, Got][]) {
+        expect(chapters(b), `${lang}, ${how}`).toEqual(want);
+        expect(written(b).map((x) => x.title), `${lang}, ${how}: the contents page Beuk prints is made afresh, never a page of the book`).not.toContain(contents);
+      }
+    }
+  }, 240_000);
+
   it('a number the writer spelled out in Latin letters, or gave a letter, is kept too', async () => {
     const { texts, title } = NINE.find((l) => l.lang === 'sa')!;
     for (const [lang, word] of [['sa', 'अध्यायः'], ['sd', 'باب']] as const) {
