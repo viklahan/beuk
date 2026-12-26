@@ -277,8 +277,8 @@ export function composeDocxSectionBody(d: DocxDocument, s: DocxSection, input: D
   }
   /* BEUK:wordback — a numbered Part is written "Part One: Ebb", as its chapters are, so the Word import reads it back as a Part */
   const chapterWord = input.chapterWord || "Chapter";
-  const heading = s.type === "chapter" ? ((chapterNumShown(s, chapterWord) ? chapterWord + " " + s.number + ": " : "") + (s.title || "Untitled Chapter")) /* BEUK:barechapter */
-    : s.type === "part" && s.number ? "Part " + s.number + (s.title ? ": " + s.title : "") : (s.title || "");
+  const heading = s.type === "chapter" ? ((chapterNumShown(s, chapterWord) ? headNumLine(chapterWord, s.number) + ": " : "") + (s.title || "Untitled Chapter")) /* BEUK:barechapter */
+    : s.type === "part" && s.number ? headNumLine("Part", s.number) + (s.title ? ": " + s.title : "") : (s.title || "");
   parts.push(docxPara(heading, "Heading1"));
   if (s.subtitle) parts.push(docxPara(s.subtitle, "Normal", Object.assign({ align: "center", rawRuns: docxRun(s.subtitle, { i: true }) }, ap)));
   if (s.epigraph && s.epigraph.text) { /* BEUK:generators — a chapter epigraph the Workshop attached */
@@ -432,6 +432,18 @@ export function composeDocxFiles(input: DocxFilesInput): DocxFile[] {
   ].concat(media.map((x) => ({ path: "word/media/" + x.name, content: x.data, base64: true }))); /* BEUK:signatures */
 }
 
+export function indicHeadWords(): { chapter: string[]; part: string[] } {
+  /* the words the import reads as "Chapter" and as "Part" in the languages of India: its INDIC_CHAPTER and INDIC_PART (tests/chapter-num-shown.test.ts keeps the lists one) */
+  return { chapter: 'अध्याय अध्यायः अध्यायम् प्रकरण प्रकरणम् परिच्छेद परिच्छेदः অধ্যায় পরিচ্ছেদ প্রকরণ পৰিচ্ছেদ પ્રકરણ અધ્યાય ਅਧਿਆਇ ਅਧਿਆਏ ਕਾਂਡ ଅଧ୍ୟାୟ ପରିଚ୍ଛେଦ அத்தியாயம் అధ్యాయం అధ్యాయము ప్రకరణం ಅಧ್ಯಾಯ ಪ್ರಕರಣ അധ്യായം അദ്ധ്യായം باب ꯄꯟꯗꯨꯞ ᱦᱟᱹᱴᱤᱧ'.normalize('NFC').split(' '),
+    part: 'भाग खंड खण्ड भागः खण्डः ভাগ খণ্ড পর্ব ભાગ ખંડ ਭਾਗ ਖੰਡ ଭାଗ ଖଣ୍ଡ பாகம் பகுதி భాగం భాగము ಭಾಗ ഭാഗം حصہ حصو'.normalize('NFC').split(' ') };
+}
+/* BEUK:indicheads — the line that names a chapter or a Part by its number: the book's word and the number ("Chapter 2"),
+   or, where the writer set the number before a word of their own ("మొదటి అధ్యాయం", "पहिला भाग": first chapter, first part),
+   that label as it is, which the import keeps as the number. "Chapter మొదటి" is right in no language. */
+export function headNumLine(word: string, number: unknown): string {
+  const n = String(number == null ? '' : number), [first, last, more] = n.trim().normalize('NFC').split(/\s+/), words = indicHeadWords();
+  return first && last && !more && (words.chapter.includes(last) || words.part.includes(last)) ? n.trim() : word + ' ' + n;
+}
 /* BEUK:barechapter (V, 2026-12-20) — a chapter whose heading was only its label and number ("Chapter One") holds that
    heading as its title and the number as its number (the import's parseChapterHeading), and every place that set the
    number before the title said it twice: "Ch. One — Chapter One" in the outline, "Chapter One" over "Chapter One" on its
@@ -444,10 +456,11 @@ export function chapterNumShown(s: { number?: unknown; title?: unknown }, word?:
   const n = String((s && s.number) || '').trim();
   if (!n) return '';
   const ti = String((s && s.title) || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  if (headNumLine('Chapter', n) === n && ti.normalize('NFC') === n.normalize('NFC').replace(/\s+/g, ' ').toLowerCase()) return ''; /* "पहिले प्रकरण", the number and the title alike */
   if (ti === ('chapter ' + n).toLowerCase() || (!!word && ti === (word + ' ' + n).toLowerCase())) return '';
   /* BEUK:indicheads — the same for a label in a language of India ("प्रकरण २", "पहिले प्रकरण"): the words the import reads
      as "Chapter" (its INDIC_CHAPTER; tests/chapter-num-shown.test.ts keeps the two lists one) */
-  const words = 'अध्याय अध्यायः अध्यायम् प्रकरण प्रकरणम् परिच्छेद परिच्छेदः অধ্যায় পরিচ্ছেদ প্রকরণ পৰিচ্ছেদ પ્રકરણ અધ્યાય ਅਧਿਆਇ ਅਧਿਆਏ ਕਾਂਡ ଅଧ୍ୟାୟ ପରିଚ୍ଛେଦ அத்தியாயம் అధ్యాయం అధ్యాయము ప్రకరణం ಅಧ್ಯಾಯ ಪ್ರಕರಣ അധ്യായം അദ്ധ്യായം باب ꯄꯟꯗꯨꯞ ᱦᱟᱹᱴᱤᱧ'.normalize('NFC').split(' ');
+  const words = indicHeadWords().chapter;
   const at = ti.normalize('NFC').replace(/[\u200B-\u200D\u2060]/g, '').split(/\s*[-–—:]\s*|\s+/), num = n.normalize('NFC').toLowerCase();
   return at.length === 2 && ((at[1] === num && words.includes(at[0])) || (at[0] === num && words.includes(at[1]))) ? '' : String(s.number);
 }
