@@ -260,6 +260,17 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     assert.ok(words(long.pages).includes('Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft'));
   });
 
+  test('a bold heading over a table, a list or a formula stays with it', async () => {
+    const cells = (k: number, n: number) => `<div class="tbl"><table><tbody>${Array.from({ length: n }, (_, r) => `<tr><td>Cell${k}r${r}</td><td>value</td></tr>`).join('')}</tbody></table></div>`;
+    const things = Array.from({ length: 90 }, (_, k) => paras(1 + (k % 3), k + 2) + `<p><strong>Heading${k} \u2014 of what is under it</strong></p>` +
+      (k % 3 === 0 ? cells(k, 3 + (k % 9)) : k % 3 === 1 ? `<div style="text-align: center"><p style="text-align: center">Cell${k}r0 = a + b (1.1)</p></div>` : `<ul><li>Cell${k}r0 of a list</li><li>and more</li></ul>`)).join('');
+    const { pages, typeset } = await print(doc(CHAPTERS.replace(/<\/section>\s*$/, things + '</section>'), { head: META() }));
+    assert.match(typeset!, /^set=3; paragraphs/);
+    const on = (w: string) => pages.findIndex((p) => new RegExp(w + '(?!\\d)').test(p));
+    const parted = Array.from({ length: 90 }, (_, k) => k).filter((k) => on(`Heading${k}`) < 0 || on(`Heading${k}`) !== on(`Cell${k}r0`));
+    assert.deepEqual(parted, []);
+  });
+
   test('a note stands at the foot of its reference\'s page', async () => {
     const whole = await print(doc(CHAPTERS, { head: META() + NOTES }));
     assert.match(whole.typeset!, /^set=[23]; paragraphs/, 'and every line has its letters\' true width (no "unscaled")');

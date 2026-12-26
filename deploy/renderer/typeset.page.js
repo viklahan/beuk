@@ -1447,13 +1447,21 @@ var beukTypeset = (() => {
       }
     }
     /** The lines that read as a title of what follows them, though they are ordinary paragraphs: "NOTE 3", a line all in
-     *  capitals or small capitals, a line centred on its own; and the one line a framed box opens with. Never speech, nor
+     *  capitals or small capitals, a line centred on its own, one all in bold; and the one line a framed box opens with. A
+     *  short paragraph all in bold over a table, a list, a picture or a centred formula is its heading and stays with it
+     *  (Word's "keep with next" does not reach the book, so this goes by what the page shows). Never speech, nor
      *  the name under a letter ("Your servant, / COMTE DE WARDES"), which belongs to what stands above it. */
     titles() {
       const centred = (b) => !!b && !!b.single && this.css(b.el).textAlign === "center";
       this.blocks.forEach((b, i) => {
         const next = this.blocks[i + 1], before = this.blocks[i - 1];
-        if (!b.single || !next || next.item.breakBefore !== "auto") return;
+        if (!next || next.item.breakBefore !== "auto") return;
+        const bold = b.el.tagName === "P" && Math.min(...b.item.variants.map((v) => v.lines)) <= 3 && this.allBold(b.el);
+        if (bold && this.headed(b, next)) {
+          next.item.breakBefore = "avoid";
+          return;
+        }
+        if (!b.single && !bold) return;
         if (b.opens.some((e) => e !== b.el && e.contains(next.el) && num2(this.css(e).borderTopWidth) > 0)) {
           next.item.breakBefore = "avoid";
           return;
@@ -1462,8 +1470,23 @@ var beukTypeset = (() => {
         if (align === "right" || align === "end" || !/\p{L}{2}|\p{L}.*\d/u.test(text)) return;
         if (/["\u201c\u201d\u201e\u00ab\u00bb\u2039\u203a]|^['\u2018\u2010-\u2015-]|[,;!\u2026\u2010-\u2015-]$/.test(text)) return;
         if (before && /,\W*$/.test(before.el.textContent)) return;
-        b.item.leads = /^\p{L}+\.? (?:\d+|[IVXLC]+)\.?$/u.test(text) || text === text.toUpperCase() && text !== text.toLowerCase() || this.smallCaps(b.el) || centred(b) && !centred(before) && !centred(next);
+        b.item.leads = /^\p{L}+\.? (?:\d+|[IVXLC]+)\.?$/u.test(text) || text === text.toUpperCase() && text !== text.toLowerCase() || bold || this.smallCaps(b.el) || centred(b) && !centred(before) && !centred(next);
       });
+    }
+    /** Whether the block after a bold paragraph is a thing with a heading, and not more text. */
+    headed(b, next) {
+      const box = [next.el, ...next.opens].find((e) => !e.contains(b.el) && (/^(?:TABLE|UL|OL|DL|FIGURE|IMG|SVG)$/i.test(e.tagName) || !!e.querySelector("table, img, svg")));
+      return !!box || this.css(next.el).textAlign === "center" && this.css(b.el).textAlign !== "center";
+    }
+    allBold(el) {
+      let any = false;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!/\p{L}/u.test(n.data)) continue;
+        if (num2(this.css(n.parentElement).fontWeight) < 600) return false;
+        any = true;
+      }
+      return any && num2(this.css(this.section).fontWeight) < 600;
     }
     smallCaps(el) {
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
