@@ -3,28 +3,45 @@
   "strings": {
     "en": {
       "invite.page.title": "Send an invite",
-      "invite.page.heading": "Send a founding-reader invite",
-      "invite.page.sub": "Goes out as a real Beuk email, from your Gmail — one at a time, personalised.",
+      "invite.page.heading": "Invite a founding reader",
+      "invite.page.sub": "One person at a time, in a real email from you. The preview is exactly what they get.",
       "invite.page.name": "Their name",
       "invite.page.namePlaceholder": "Marcus",
       "invite.page.email": "Their email",
       "invite.page.emailPlaceholder": "marcus@example.com",
       "invite.page.message": "Personal note (optional)",
       "invite.page.messagePlaceholder": "A line just for them — why you thought of them, or what to look at first.",
-      "invite.page.preview": "Preview",
       "invite.page.send": "Send invite",
-      "invite.page.noteHtml": "Preview opens the exact email below. Nothing sends until you press <b>Send invite</b>.",
       "invite.page.previewTitle": "Email preview",
       "invite.page.addName": "Add their name.",
       "invite.page.addEmail": "Add their email.",
       "invite.page.sending": "Sending…",
-      "invite.page.notSent": "Could not send.",
-      "invite.page.offline": "Could not reach the server."
+      "invite.page.notSent": "Beuk could not send it.",
+      "invite.page.offline": "Could not reach Beuk. Check your connection and try again.",
+      "invite.page.kicker": "By invitation",
+      "invite.page.sendMe": "Send it to me first",
+      "invite.page.sendMeNote": "“Send it to me first” goes to {email}, so you can read it in a real inbox.",
+      "invite.page.sent": "Sent to {email}.",
+      "invite.page.sentToMe": "Sent to you, at {email}. Nothing went to anyone else.",
+      "invite.page.sentHeading": "Sent just now",
+      "invite.page.sentNote": "This list is gone when you leave the page. Beuk keeps no record of invites.",
+      "invite.page.signedOut": "You are signed out. Sign in again in another tab, then press the button again; what you wrote is still here.",
+      "invite.page.previewFailed": "The preview could not be updated.",
+      "invite.page.mailOff": "Email is not set up on this server, so nothing can be sent from here yet.",
+      "invite.page.from": "From",
+      "invite.page.subject": "Subject",
+      "invite.closed.signInHeading": "Sign in to send invites",
+      "invite.closed.signInBody": "Invites are sent from the owner’s account. Sign in and you’ll come straight back here.",
+      "invite.closed.signIn": "Sign in",
+      "invite.closed.ownerHeading": "This page is for Beuk’s owner",
+      "invite.closed.ownerBody": "You’re signed in as {email}, and that account can’t send invites. If you have another account that can, sign out in the studio and sign in with it.",
+      "invite.closed.account": "Your account"
     }
   },
   "notes": {
     "invite.page.title": "The owner-only page that sends the founding-reader invitation (src/routes/invite.ts).",
-    "invite.page.noteHtml": "Send invite is the button's label (invite.page.send).",
-    "invite.page.namePlaceholder": "An example first name; invite.page.emailPlaceholder is the same person's example address."
+    "invite.page.namePlaceholder": "An example first name; invite.page.emailPlaceholder is the same person's example address.",
+    "invite.page.sent": "{email} is the address the invite went to; the page's script fills it in.",
+    "invite.page.sendMeNote": "The quoted words are the button's label (invite.page.sendMe)."
   }
 }
