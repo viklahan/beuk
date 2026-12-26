@@ -2440,6 +2440,7 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
       return words.for(tag) ?? (tag ? native.for(tag) : null);
     };
     const langOf = (el) => o.hyphens.on ? longOf(el) : null;
+    if (o.hyphens.on) learnWords(body, new Set(req.sections.filter((s) => !s.skip).map((s) => s.id)), (tag) => !words.for(tag), lang, native, o.hyphens.minWord);
     const m = new Measurer(body);
     const secs = /* @__PURE__ */ new Map();
     for (const e of Array.from(body.children)) if (e.tagName === "SECTION") secs.set(e.id, e);
@@ -2737,6 +2738,8 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
   var NativeHyphens = class {
     host = document.createElement("div");
     made = /* @__PURE__ */ new Map();
+    known = /* @__PURE__ */ new Map();
+    range = document.createRange();
     /** The languages a word was divided in. */
     divided = /* @__PURE__ */ new Set();
     constructor(root) {
@@ -2749,35 +2752,111 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
     for(tag) {
       let h = this.made.get(tag);
       if (h) return h;
-      const box = document.createElement("div");
-      box.lang = tag;
-      box.style.cssText = "position:absolute;width:0;margin:0;padding:0;text-indent:0;white-space:normal;hyphens:auto;font:16px/32px serif;letter-spacing:0;text-align:start";
-      const text = document.createTextNode("");
-      box.append(text);
-      this.host.append(box);
-      const range = document.createRange(), known = /* @__PURE__ */ new Map();
+      const known = this.of(tag);
       h = (word) => {
-        let at = known.get(word);
-        if (at) return at;
-        known.set(word, at = []);
-        text.data = word;
-        if (box.getBoundingClientRect().height < 48) return at;
-        let top = NaN;
-        for (let i = 0; i < word.length; i++) {
-          range.setStart(text, i);
-          range.setEnd(text, i + 1);
-          const q = Array.from(range.getClientRects()).filter((x) => x.width > 0).pop();
-          if (!q) continue;
-          if (q.top > top + 16) at.push(i);
-          top = q.top;
-        }
-        if (at.length) this.divided.add(tag);
-        return at;
+        if (!known.has(word)) this.learn(tag, [word]);
+        return known.get(word);
       };
       this.made.set(tag, h);
       return h;
     }
+    of(tag) {
+      let k = this.known.get(tag);
+      if (!k) this.known.set(tag, k = /* @__PURE__ */ new Map());
+      return k;
+    }
+    /** Where these words divide, many at once: a layout for each word took longer than all the rest of the setting. */
+    learn(tag, words) {
+      const known = this.of(tag), todo = Array.from(new Set(words)).filter((w) => !known.has(w));
+      for (let i = 0; i < todo.length; i += 500) this.lay(tag, todo.slice(i, i + 500), known);
+    }
+    lay(tag, words, known) {
+      const set = (word, width) => {
+        const box = document.createElement("div"), text = document.createTextNode(word);
+        box.style.width = width;
+        box.append(text);
+        sheet.append(box);
+        return text;
+      };
+      let sheet = document.createElement("div");
+      const fresh = () => {
+        sheet.remove();
+        sheet = document.createElement("div");
+        sheet.lang = tag;
+        sheet.style.cssText = "position:absolute;width:0;margin:0;padding:0;text-indent:0;white-space:normal;hyphens:auto;font:16px/32px serif;letter-spacing:0;text-align:start";
+      };
+      const rect = (t, i) => {
+        this.range.setStart(t, i);
+        this.range.setEnd(t, i + 1);
+        return Array.from(this.range.getClientRects()).filter((x) => x.width > 0).pop();
+      };
+      fresh();
+      const narrow = words.map((w) => set(w, "0"));
+      this.host.append(sheet);
+      const split = [];
+      words.forEach((word, n) => {
+        const at = [], t = narrow[n];
+        known.set(word, at);
+        if (t.parentElement.getBoundingClientRect().height < 48) return;
+        let top = NaN;
+        for (let i = 0; i < word.length; i++) {
+          const q = rect(t, i);
+          if (!q) continue;
+          if (q.top > top + 16) at.push(i);
+          top = q.top;
+        }
+        if (at.length) split.push({ word, at });
+      });
+      if (split.length) this.divided.add(tag);
+      const hidden = (word, at, i) => i < word.length - 1 && !at.includes(i) && !/[\p{M}\u200c\u200d]/u.test(word[i]);
+      let ask = split.flatMap(({ word, at }) => at.filter((p) => hidden(word, at, p + 1)).map((p) => ({ word, at, i: p + 1 })));
+      while (ask.length) {
+        fresh();
+        const whole = /* @__PURE__ */ new Map();
+        for (const { word } of ask) if (!whole.has(word)) whole.set(word, set(word, "max-content"));
+        this.host.append(sheet);
+        const room = ask.map(({ word, i }) => {
+          const t = whole.get(word), q = rect(t, i);
+          return q ? q.left - t.parentElement.getBoundingClientRect().left : 0;
+        });
+        fresh();
+        const tried = ask.map(({ word }, n) => set(word, room[n] + 8 + "px"));
+        this.host.append(sheet);
+        ask = ask.filter(({ at, i }, n) => {
+          const q = rect(tried[n], i), before = rect(tried[n], i - 1);
+          if (!(room[n] > 0 && q && before && q.top > before.top + 16)) return false;
+          at.push(i);
+          return true;
+        }).map(({ word, at, i }) => ({ word, at, i: i + 1 })).filter(({ word, at, i }) => hidden(word, at, i));
+      }
+      sheet.remove();
+      for (const { at } of split) at.sort((x, y) => x - y);
+    }
   };
+  function learnWords(body, ids, wanted, lang, native, least) {
+    const lists = /* @__PURE__ */ new Map();
+    for (const sec of Array.from(body.children)) {
+      if (!ids.has(sec.id)) continue;
+      const w = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT);
+      let from = null, list = null;
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        const el = n.parentElement;
+        if (el !== from) {
+          from = el;
+          const tag = el.closest("[lang]")?.lang || lang;
+          list = null;
+          if (tag && wanted(tag) && getComputedStyle(el).getPropertyValue("hyphens") === "auto") {
+            list = lists.get(tag) ?? /* @__PURE__ */ new Set();
+            lists.set(tag, list);
+          }
+        }
+        if (list) {
+          for (const m of n.data.matchAll(/\p{L}[\p{L}\p{M}\u200c\u200d]*/gu)) if (m[0].length >= least) list.add(m[0]);
+        }
+      }
+    }
+    for (const [tag, list] of lists) native.learn(tag, list);
+  }
   function bookScript(body) {
     const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
     let latin = 0;

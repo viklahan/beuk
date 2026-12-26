@@ -517,6 +517,15 @@ ${paras(3, 5)}
     assert.equal(words(set.pages), words(plain.pages));
   });
 
+  test('the browser\'s own division is known in full: a syllable of one letter does not hide the place after it', async (t) => {
+    // ഭൂ-പ-ട-ങ്ങൾ: on its narrowest lines the browser shows no place after the പ
+    const lines = Array.from({ length: 24 }, (_, k) => `<p style="text-indent: 0; margin-right: ${k * 3}px">${'ഭൂപടങ്ങൾ '.repeat(40)}</p>`).join('\n');
+    const set = await print(doc(`<section class="print-sec" id="ps-0"><h1>One</h1>${lines}</section>`, { head: META(), attrs: ' lang="ml"' }));
+    if (set.typeset!.includes('undivided=ml')) return t.skip('this browser has no dictionary for Malayalam');
+    assert.match(set.typeset!, /^set=1; paragraphs=24/);
+    assert.match(set.pages.join(''), /ഭൂപ[-‐]ടങ്ങൾ/, 'divided after the letter alone');
+  });
+
   test('what the engine cannot set is today\'s output, and the header says why', async () => {
     const cases: Array<[string, { head: string; attrs: string }, RegExp]> = [
       [CHAPTERS.replace(/<p>[^<]*<\/p>/g, '<p>これは長い物語です。</p>'), { head: META(), attrs: ' lang="en"' }, /^off; reason=script:(Han|Hiragana)$/],

@@ -114,7 +114,9 @@ level. A long table is divided between rows with its head printed again.
 
 `vendor/hyphenation` holds the TeX patterns whose licences allow it, each with its notice. For the others (Czech and
 Serbian patterns are GPL, Romanian ones state no licence) the engine asks the browser where it would divide each word
-and uses that, so nothing is lost against the browser's own setting. Indic (Ol Chiki and Meetei Mayek among them), Arabic
+and uses that, so nothing is lost against the browser's own setting. The words of the whole book are asked about in one
+go, and once more for the places the browser hides on so narrow a line: it never divides after the first letter of what
+is left of a word. Indic (Ol Chiki and Meetei Mayek among them), Arabic
 and Hebrew books are set; where letters join, only the word spaces give. Scripts written without spaces between words
 (Chinese, Japanese, Thai and others) are not set: `off; reason=script:…`.
 
