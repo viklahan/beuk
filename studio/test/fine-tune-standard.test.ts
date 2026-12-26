@@ -13,6 +13,7 @@ import { loadPrint, type PrintClosure } from '../src/print/print';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 import { installStandIns } from './across-fixture';
 import { fixtures } from './fixtures';
+import { stripTocNumbers } from './toc-numbers-strip';
 import { stripWholeTitles } from './whole-titles-strip';
 
 /* BEUK:finetune — "Standard" changes nothing. The Typography Studio's Fine-tune (theme.titleScale, theme.titleTracking)
@@ -122,7 +123,7 @@ async function files(fine: Rec | null): Promise<Record<string, string>> {
     // typesetting. It is there once, and with it taken out every byte is main's.
     const [before, after, ...more] = String(pc.vars.buildPrintHtml()).split('<meta name="beuk-typeset" content="{}"/>\n');
     expect(after !== undefined && more.length === 0, 'the fine typesetting line, once').toBe(true);
-    out[name + ' print'] = sha(stripWholeTitles(before! + after!));
+    out[name + ' print'] = sha(stripWholeTitles(stripTocNumbers(before! + after!)));
   }
   return out;
 }

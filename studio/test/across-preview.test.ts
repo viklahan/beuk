@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { createHash } from 'node:crypto';
+import { stripTocNumbers } from './toc-numbers-strip';
 import { beforeAll, describe, expect, it } from 'vitest';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
@@ -418,7 +419,7 @@ describe('Across both pages in the print preview (Task 4)', () => {
               // every value recorded before it still holds)
               const html = spreadEl().innerHTML.replaceAll('<div class="piv-runhead" dir="' + (lang === 'ar' ? 'rtl' : 'ltr') + '"', '<div class="piv-runhead"');
               plates += (html.match(fit === 'whole' ? /piv-plate-whole/g : /piv-plate-full/g) || []).length;
-              hash.update(html);
+              hash.update(stripTocNumbers(html));
             }
             // (what is pinned: spreads carrying the fixture's plate leaves, as fill or whole, and no across markup)
             expect(plates, `${f.name} ${fit}`).toBeGreaterThan(0);

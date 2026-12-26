@@ -62356,9 +62356,10 @@
         return (s) => at.get(s) || "";
       }
       /* The entry leaves the same room whatever the number is (four figures), so filling it in moves nothing. A title too long
-         for its line wraps, and the dots and the number stand on its last line. */
+         for its line wraps, and the dots and the number stand on its last line. The Interior View fills every slot, so its rules (scoped) name the entries
+         themselves: the studio's preview lets no :has() through (studio/src/preview/safe.ts). */
       function printContentsCss(scope) {
-        const S = scope ? scope + " " : "", on = S + ".toc-list li:has(> .toc-no:not(:empty))";
+        const S = scope ? scope + " " : "", on = S + (scope ? ".toc:not(.first-lines) > .toc-list > li" : ".toc-list li:has(> .toc-no:not(:empty))");
         return [
           S + ".toc-no { display: none; }",
           on + " { align-items: last baseline; }",
@@ -63461,7 +63462,7 @@
           /* BEUK:layout — margin notes, sideways and upside-down, as they print (a page is a column here). */
           "\n" + printLayoutCss(".piv-book", state.printTrim, true) +
           (printPoemStartOf() === "follow" ? "\n" + printPoemStartCss(".piv-book ", false, true)[1] : "") + /* BEUK:poemprint */
-          "\n" + printContentsCss(".piv-book") + /* BEUK:tocnumbers */
+          (printFolioPos() === "none" ? "" : "\n" + printContentsCss(".piv-book")) + /* BEUK:tocnumbers */
           /* The spread shows the press tints the print file carries (BEUK:print). */
           "\n" + printColourCss(".piv-book ") + printSolidTintCss(buildBookCss(".piv-book")) +
           /* (a percentage of the page: the print file's body has no height, so there it is none; a column here has one, and the
