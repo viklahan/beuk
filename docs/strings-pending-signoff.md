@@ -36192,9 +36192,9 @@ for both keys.
 - **ja** 日本語 *(UNSIGNED)*: `数式 {n} 件を 1 行の文字にしました:分数は a/b、根号は √`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 个公式排成一行文字:分数写作 a/b,根号用 √`
 
-## 90. Aris, Beuk's own editor: what she asks about now (115 keys, new; `ared.onlyRepeats` in section 82 changed; 2026-12-26 — all 14 non-English packs UNSIGNED)
+## 91. Aris, Beuk's own editor: what she asks about now (115 keys, new; `ared.onlyRepeats` in section 82 changed; 2026-12-26 — all 14 non-English packs UNSIGNED)
 
-Drafts by Claude, not read by a native speaker. Source: `src/i18n/strings/ariseditor.json`. Sections 88 and 89 are on
+Drafts by Claude, not read by a native speaker. Source: `src/i18n/strings/ariseditor.json`. Sections 88 to 90 are on
 other branches of the same day.
 The product name is `Aris` in every language.
 

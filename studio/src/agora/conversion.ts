@@ -17,10 +17,14 @@
 
 import { ackAgoraRemoval, getAgoraBook, startAgoraCircle } from './api';
 import { dropBookCache } from '../houseEditor/sceneCache';
-import { LEGACY_LINKS_KEY } from '../book/legacy10';
 import { getAgoraState, registerAgoraBookMapping, setActiveAgoraBook, setBlockingRemoval } from './state';
 import { clearPersistedAgoraBookState } from './transport';
 import { agoraDeviceStorageKey, type AgoraBookDetails } from './types';
+
+/** Which local book is linked to which shelf book: cloud.ts's LINKS_KEY. Written out here because the server's tests run this
+ *  module on Node, where neither cloud.ts nor legacy10.ts loads (they need the generated closure). legacy10.test.ts holds the
+ *  three together. */
+const SHELF_LINKS_KEY = 'beuk.next.shelfLinks.v1';
 
 export interface SaveShelfResult {
   ok: boolean;
@@ -131,7 +135,7 @@ function plainBookIdsOf(agoraBookId: string): string[] {
   );
   if (!shelf.size) return [];
   try {
-    const links: unknown = JSON.parse(localStorage.getItem(LEGACY_LINKS_KEY) || '{}');
+    const links: unknown = JSON.parse(localStorage.getItem(SHELF_LINKS_KEY) || '{}');
     if (!links || typeof links !== 'object') return [];
     return Object.entries(links as Record<string, { link?: { linkedId?: unknown } } | null>).flatMap(([id, e]) =>
       typeof e?.link?.linkedId === 'string' && shelf.has(e.link.linkedId) ? [id] : [],
