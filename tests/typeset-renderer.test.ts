@@ -232,6 +232,9 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
       ['one paragraph', '<p>' + Array.from({ length: 150 }, () => line + line).join('<br><br>') + '</p>'],
       ['kept whole', '<div style="break-inside: avoid">' + ('<p>' + line + line + '</p>').repeat(40) + '</div>'],
       ['a table', '<table><thead><tr><th>Ledgerhead</th><th>B</th></tr></thead><tbody>' + ('<tr style="break-inside: avoid"><td>Item</td><td>' + line + '</td></tr>').repeat(50) + '</tbody></table>'],
+      // (as Word books have them: three rows of long cells, more than half a page high)
+      ['a table of few tall rows', paras(3, 1) + '<table style="break-inside: auto"><thead><tr><th>Ledgerhead</th><th>B</th></tr></thead><tbody>' + ('<tr style="break-inside: avoid"><td style="width: 1.6in">Item</td><td>' + line.repeat(3) + '</td></tr>').repeat(3) + '</tbody></table>' + paras(4, 2)],
+      ['a table of one tall row', paras(3, 1) + '<table style="break-inside: auto"><tr><td style="width: 1.6in">Item</td><td>' + line.repeat(9) + '</td></tr></table>' + paras(4, 2)],
     ];
     for (const [name, html] of odd) {
       const body = CHAPTERS.replace('</section>', html + '</section>');

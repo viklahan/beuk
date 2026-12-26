@@ -1555,9 +1555,11 @@ var beukTypeset = (() => {
           }
         } else return false;
       }
-      if (rows.length < 4 || rows.some((t) => t.getBoundingClientRect().height > this.page.height * 0.45)) return false;
-      const again = head ? head.getBoundingClientRect().height : 0;
-      if (head && again > this.page.height / 4 - 1) return false;
+      const tall = rows.some((t) => t.getBoundingClientRect().height > this.page.height * 0.45);
+      const few = rows.length < 4 || tall;
+      if (rows.length < 2 || few && table.getBoundingClientRect().height <= this.page.height * 0.45) return false;
+      const high = head ? head.getBoundingClientRect().height : 0, again = high > this.page.height / 4 - 1 ? 0 : high;
+      if (rows.some((t, k) => t.getBoundingClientRect().height + (k ? again : high) > this.page.height)) return false;
       if (head) head.style.setProperty("break-inside", "avoid", "important");
       let held = 0;
       rows.forEach((t, k) => {
@@ -1565,7 +1567,7 @@ var beukTypeset = (() => {
         this.leaf(t, this.css(t), k ? first ? [t.parentElement, t] : [t] : opens.concat(lead, first ? [t.parentElement, t] : [t]), false);
         const b = this.blocks[this.blocks.length - 1];
         b.closes.unshift(...t === t.parentElement.lastElementChild ? [t.parentElement, t] : [t]);
-        b.joined = held > 0 || k === 1 || k === rows.length - 1;
+        b.joined = held > 0 || !few && (k === 1 || k === rows.length - 1);
         b.thead = k ? again : 0;
         held = Math.max(held - 1, ...Array.from(t.children).map((c) => (c.rowSpan || 1) - 1));
       });
@@ -1676,7 +1678,8 @@ var beukTypeset = (() => {
           if (n) item.variants[0].notes = [n];
         }
         if (r.height > this.page.height + 0.5) throw new Unsupported("tall");
-        if (b.kind === "box" && r.height > this.page.height * 0.45 && css.display !== "table-row" && !AVOID.test(css.breakInside) && !(css.overflow !== "visible" && css.overflow !== "clip") && css.display !== "block") throw new Unsupported(css.display);
+        if (css.display === "table" && r.height > this.page.height * 0.45 && !AVOID.test(css.breakInside)) el.style.setProperty("break-inside", "avoid", "important");
+        if (b.kind === "box" && r.height > this.page.height * 0.45 && css.display !== "table-row" && css.display !== "table" && !AVOID.test(css.breakInside) && !(css.overflow !== "visible" && css.overflow !== "clip") && css.display !== "block") throw new Unsupported(css.display);
         if (b.kind === "box" && css.columnCount !== "auto" && r.height > this.page.height * 0.45) throw new Unsupported("columns");
       }
       b.beside = !!this.cap && this.cap.bottom > r.top + 0.5 && !el.contains(this.capOf);
